@@ -54,7 +54,7 @@ function configureControls(){
   document.querySelector<HTMLElement>('#jungle-key-control')!.hidden=!session.jungle;
   if(session.prepared){
     const caster=session.prepared.casterHero==='angela'?'Angela':'Hou Yi';
-    document.querySelector('#combat-description')!.textContent=`Controlled scene: ${caster} casts ${caster==='Angela'?'S1 (rank 1) or S2':'S2'} at stationary Arthur through the real skill path. AI, waves and regeneration are disabled; the target's movement baseline is 3600. Remove the area to isolate slow expiry.${caster==='Angela'?' Input buttons buffer commands during startup; Direct buttons inspect rejection without buffering. Hold/release caster movement to test walking out of startup.':''}`;
+    document.querySelector('#combat-description')!.textContent=`Controlled scene: ${caster} casts ${caster==='Angela'?'S1 (rank 1) or S2':'S2'} at stationary Arthur through the real skill path. AI, waves and regeneration are disabled; the target's movement baseline is 3600. Remove the area to isolate slow expiry.${caster==='Angela'?' Input buttons buffer skill and attack commands during startup; Direct buttons inspect skill rejection without buffering. Hold/release caster movement to test walking out of startup.':''}`;
   }
 }
 function reset(){
@@ -214,7 +214,7 @@ spinTarget.addEventListener('change',()=>action(()=>{reset();show();}));
 minionKey.addEventListener('change',()=>action(()=>{reset();show();}));
 jungleKey.addEventListener('change',()=>action(()=>{reset();show();}));
 hero.addEventListener('change', () => action(() => { worldHero = hero.value as HeroId; reset(); show(); }));
-for(const id of ['hold-caster-move','release-caster-move','buffer-s1','buffer-s2','buffer-r','cast-s1','cast-s2','remove-pool','enter-fountain','leave-fountain','drain-resources','cast-spin','move-spin-caster','attack-once','ally-attack','cast-charge','recall','recover','recall-move','recall-hero-hit','recall-monster-hit','recall-ally-hit'] as const)
+for(const id of ['hold-caster-move','release-caster-move','buffer-s1','buffer-s2','buffer-r','buffer-basic','cast-s1','cast-s2','remove-pool','enter-fountain','leave-fountain','drain-resources','cast-spin','move-spin-caster','attack-once','ally-attack','cast-charge','recall','recover','recall-move','recall-hero-hit','recall-monster-hit','recall-ally-hit'] as const)
   document.querySelector('#'+id)!.addEventListener('click',()=>action(()=>show(timeline.command(id))));
 for(const kind of ['siege-attack','siege-auto-attack','siege-minion-enter','siege-minion-leave','siege-minion-die'] as const)
   document.querySelector('#'+kind)!.addEventListener('click',()=>action(()=>show(timeline.command(kind))));

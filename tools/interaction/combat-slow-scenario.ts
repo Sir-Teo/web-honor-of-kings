@@ -10,12 +10,14 @@ type PreparedGame = {
   castSkillFor(unit: Unit, index: number, target: {x: number; y: number}): boolean;
   requestSkillFor(unit: Unit,index: number,target: {x: number;y: number}): 'cast'|'buffered'|'rejected';
   requestMoveFor(unit:Unit,target:{x:number;y:number},deltaMs:number):boolean;
+  basicAttack(unit:Unit,target:Unit):void;
+  canRequestBasicAttack(unit:Unit):boolean;
   moveSpeed(unit: Unit): number;
   updateBot: (unit:Unit,dt:number,deltaMs:number) => void; advanceHeroRegeneration: () => void; advanceManaRegeneration: () => void;
   deliverArthurPassive: () => void; waveScheduler: {update: () => never[]; nextBatchSeconds: number};
   jungleCamps: {advanceTo: () => never[]}; playerNavigation: {reset: () => void};
 };
-export type SlowScenarioCommand = 'hold-caster-move' | 'release-caster-move' | 'buffer-s1' | 'buffer-s2' | 'buffer-r' | 'cast-s1' | 'cast-s2' | 'remove-pool';
+export type SlowScenarioCommand = 'hold-caster-move' | 'release-caster-move' | 'buffer-basic' | 'buffer-s1' | 'buffer-s2' | 'buffer-r' | 'cast-s1' | 'cast-s2' | 'remove-pool';
 
 /** Controlled development scene: real NPC casts and paired Game phases,
  * optional held caster movement, no AI/waves/regeneration, and speed3600. */
@@ -49,6 +51,12 @@ class Slot2SlowScenario {
     this.game.setInput({move: {x: 0, y: 0}, aim: {x: 1, y: 0}, pointerWorld: {...this.caster.pos}, attack: false});
   }
   command(command: SlowScenarioCommand) {
+    if(command==='buffer-basic'){
+      if(this.casterHero!=='angela')throw new Error('Buffered attack command requires Angela');
+      if(this.caster.dead||this.target.dead)return 'Basic input has no living target';
+      if(!this.prepared.canRequestBasicAttack(this.caster))return 'Basic input not accepted';
+      this.prepared.basicAttack(this.caster,this.target);return 'Basic input requested';
+    }
     if(command==='hold-caster-move'||command==='release-caster-move'){
       if(this.casterHero!=='angela')throw new Error('Caster movement commands require Angela');
       this.moveHeld=command==='hold-caster-move';this.moveUsed=true;

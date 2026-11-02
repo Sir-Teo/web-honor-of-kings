@@ -1,0 +1,3528 @@
+{
+  "schema": "native-angela-common-route-v1",
+  "scope": "Original type132 execute, compiled hero/ordinary constructors and initializer, configuration selector, ordinary request, common replay/denial/storage and release. Explicit source-base/endpoint qualifications.",
+  "generator": {
+    "path": "tools/extraction/build_native_angela_common_route.py",
+    "sha256": "210d3501a6ed170cab702a1a8728c04eb640bbf7e04746e86e05f0f093202cd0"
+  },
+  "harness": {
+    "path": "tools/extraction/native_angela_input_cache_fixture.py",
+    "sha256": "bd4705462896c7e4fb69713f511014741aecb7192d355407df57661b5fb51a29"
+  },
+  "nativeImage": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/gamecore-live-executable/libGameCore-live-code.so",
+    "sha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+  },
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/basic-input-route.json",
+      "sha256": "59c6b3b15d2406d1b5c822ed062c695c9b6bb82eca0b38116dafa8a3d603f57c"
+    },
+    {
+      "url": "/reference/native-combat/current-target-selection.json",
+      "sha256": "4aec7dba2f0c4535408f77cde5f7cbb0b3a3c0fae1941ee21c1b2bf24b17b608"
+    },
+    {
+      "url": "/reference/native-combat/basic-attack-cooldown.json",
+      "sha256": "ac50fe8fb8bdc5b193d344348d4e732de0dcc037cd0b90cdb8fae1871d828fa9"
+    },
+    {
+      "url": "/reference/native-combat/angela-common-cache.json",
+      "sha256": "42e2a828af5c4c5accd4c4bd002c1cc9b6e4b3eeba0985eb498d95459fcf2468"
+    }
+  ],
+  "classBindings": {
+    "0x4b71de8": "0x3a3ae0c",
+    "0x49eb740": "0x3a82600",
+    "0x4b7e948": "0x3a825f0",
+    "0x4a167e0": "0x2db5970",
+    "0x4b71dd8": "0x3a3ac84",
+    "0x49eb720": "0x3a825c4",
+    "0x4b7e928": "0x3a825b4",
+    "0x4a167c0": "0x2db6c34",
+    "0x474c330": "0x2db5f38",
+    "0x474c338": "0x2db5f60",
+    "0x474c450": "0x2db6b14",
+    "0x474c458": "0x2db6c28",
+    "0x4ad60c8": "0x2db5ea4",
+    "0x4ad60d8": "0x2db5f44",
+    "0x4ad6148": "0x2db673c",
+    "0x4ad6158": "0x2db6b20",
+    "0x4ad6080": "0x2db5624",
+    "0x4b35da8": "0x3688484"
+  },
+  "row": {
+    "skillId": 14200,
+    "index": 333,
+    "sourceSha256": "e55b7b39614455c4f30475a6f739241fadf25879e26bffbb316d1ac0777e8a33",
+    "bytesHex": "7837000000000000000000000000000000000000000000000000000000000000f9c55513476e9069000000000000000052c5335cc3a1933352c5335cc3a19333b27c72e4b0669a05b27c72e4b0669a050000000000000000000000000000000000000200000000000000000000000000000000000000000049f8a0f100227a0e00000000000000000000000000000000000000000000000049f8a0f10067350e49f8a0f10078350e000000000000000000000000000000000000000000000000e80300000000000049f8a0f100267a0e00000000000000000100000100000000000000000000000000000000641900001027000064190000342100001027000000000000d4300000d007000028230000000000005a230000102700000000000001010200000100000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000010000000000fe1adc2f8221919e49f8a0f100357a0e49f8a0f1003a7a0e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000d2000000d20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000049f8a0f1003e7a0e49f8a0f100527a0e49f8a0f100597a0e49f8a0f100687a0e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000049f8a0f100d2350e49f8a0f100313d0e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "sha256": "f6351e8c398c6a8362e0e51b4395d1b11f45bbe0ed13e10f25c728d5d1894c34",
+    "byte89": 0,
+    "word268": 0
+  },
+  "code": [
+    {
+      "name": "whole type132 execute",
+      "rva": "0x2279e38",
+      "length": 208,
+      "bytesHex": "fe57bea9f44f01a9a83e01b0f30301aaf40300aa01640091c0019052084545f92016a07200013fd6a83901d0e94901f008f947f9811640b9080140f9080140f900e941f9281144f900013fd6080040f9a80300b4090d40b9f50300aa0a0840b93f010a6b01030054096d40f9c90200b42a0d40b908e140b95f01086b41020054884501b020ad40f9831e40b9e10313aa82664039087141f900013fd640010036a80240f9e10313aaf44f41a9086d40f900ad40f9080040f9026541f9fe57c2a840001fd6f44f41a9fe57c2a8c0035fd6",
+      "sha256": "d5e0e294570e915fbf2b0578149fd7c492b3eace5b48f3d4888cf1685f683077",
+      "instructions": [
+        "2279e38: stp x30, x21, [sp, #-0x20]!",
+        "2279e3c: stp x20, x19, [sp, #0x10]",
+        "2279e40: adrp x8, #0x4a4e000",
+        "2279e44: mov x19, x1",
+        "2279e48: mov x20, x0",
+        "2279e4c: add x1, x0, #0x19",
+        "2279e50: mov w0, #0x800e",
+        "2279e54: ldr x8, [x8, #0xa88]",
+        "2279e58: movk w0, #0xb1, lsl #16",
+        "2279e5c: blr x8",
+        "2279e60: adrp x8, #0x49af000",
+        "2279e64: adrp x9, #0x4bb8000",
+        "2279e68: ldr x8, [x8, #0xff0]",
+        "2279e6c: ldr w1, [x20, #0x14]",
+        "2279e70: ldr x8, [x8]",
+        "2279e74: ldr x8, [x8]",
+        "2279e78: ldr x0, [x8, #0x3d0]",
+        "2279e7c: ldr x8, [x9, #0x820]",
+        "2279e80: blr x8",
+        "2279e84: ldr x8, [x0]",
+        "2279e88: cbz x8, #0x2279efc",
+        "2279e8c: ldr w9, [x8, #0xc]",
+        "2279e90: mov x21, x0",
+        "2279e94: ldr w10, [x0, #8]",
+        "2279e98: cmp w9, w10",
+        "2279e9c: b.ne #0x2279efc",
+        "2279ea0: ldr x9, [x8, #0xd8]",
+        "2279ea4: cbz x9, #0x2279efc",
+        "2279ea8: ldr w10, [x9, #0xc]",
+        "2279eac: ldr w8, [x8, #0xe0]",
+        "2279eb0: cmp w10, w8",
+        "2279eb4: b.ne #0x2279efc",
+        "2279eb8: adrp x8, #0x4b2a000",
+        "2279ebc: ldr x0, [x9, #0x158]",
+        "2279ec0: ldr w3, [x20, #0x1c]",
+        "2279ec4: mov x1, x19",
+        "2279ec8: ldrb w2, [x20, #0x19]",
+        "2279ecc: ldr x8, [x8, #0x2e0]",
+        "2279ed0: blr x8",
+        "2279ed4: tbz w0, #0, #0x2279efc",
+        "2279ed8: ldr x8, [x21]",
+        "2279edc: mov x1, x19",
+        "2279ee0: ldp x20, x19, [sp, #0x10]",
+        "2279ee4: ldr x8, [x8, #0xd8]",
+        "2279ee8: ldr x0, [x8, #0x158]",
+        "2279eec: ldr x8, [x0]",
+        "2279ef0: ldr x2, [x8, #0x2c8]",
+        "2279ef4: ldp x30, x21, [sp], #0x20",
+        "2279ef8: br x2",
+        "2279efc: ldp x20, x19, [sp, #0x10]",
+        "2279f00: ldp x30, x21, [sp], #0x20",
+        "2279f04: ret "
+      ]
+    },
+    {
+      "name": "type132 constructor",
+      "rva": "0x2279f14",
+      "length": 116,
+      "bytesHex": "fe0f1ef8f44f01a9683901d0f30300aa08a13c911f0800b9080000f9d7c7f397683901f07f0e00b908c10291680200f9e00313aad1c7f397e81701d07f0a00f9080131917f620039680200f9e00313aacac7f3972818019008610b91680200f9e00313aac5c7f397f44f41a9fe0742f8c0035fd6",
+      "sha256": "707eea99ee2afd307faa8f53d224999c3c8c1b98f998b685884515fe66bc719c",
+      "instructions": [
+        "2279f14: str x30, [sp, #-0x20]!",
+        "2279f18: stp x20, x19, [sp, #0x10]",
+        "2279f1c: adrp x8, #0x49a7000",
+        "2279f20: mov x19, x0",
+        "2279f24: add x8, x8, #0xf28",
+        "2279f28: str wzr, [x0, #8]",
+        "2279f2c: str x8, [x0]",
+        "2279f30: bl #0x1f6be8c",
+        "2279f34: adrp x8, #0x49a8000",
+        "2279f38: str wzr, [x19, #0xc]",
+        "2279f3c: add x8, x8, #0xb0",
+        "2279f40: str x8, [x19]",
+        "2279f44: mov x0, x19",
+        "2279f48: bl #0x1f6be8c",
+        "2279f4c: adrp x8, #0x4577000",
+        "2279f50: str xzr, [x19, #0x10]",
+        "2279f54: add x8, x8, #0xc40",
+        "2279f58: strb wzr, [x19, #0x18]",
+        "2279f5c: str x8, [x19]",
+        "2279f60: mov x0, x19",
+        "2279f64: bl #0x1f6be8c",
+        "2279f68: adrp x8, #0x457d000",
+        "2279f6c: add x8, x8, #0x2d8",
+        "2279f70: str x8, [x19]",
+        "2279f74: mov x0, x19",
+        "2279f78: bl #0x1f6be8c",
+        "2279f7c: ldp x20, x19, [sp, #0x10]",
+        "2279f80: ldr x30, [sp], #0x20",
+        "2279f84: ret "
+      ]
+    },
+    {
+      "name": "whole ordinary command controller",
+      "rva": "0x3589c5c",
+      "length": 720,
+      "bytesHex": "ff0301d1fe5f01a9f65702a9f44f03a9f40300aa28a600b0f70300aaa0028052f30301aa002ca072890e41f8080945f9f503032af603022a21d1009100013fd6c81e00121f150071c00300541f11007121050054e80240f9e00317aa08ed40f900013fd6e80300aa000040f9601200b4090c40b9080940b93f01086be111005408ab00b0e103152a082147f900013fd628a100d089ae00d0e2230091e10314aa08f947f9f50b00b9080140f9080140f900f541f9289145f900013fd67f000014e80240f9e00317aa08ed40f900013fd6080040f9280f00b4090d40b90a0840b93f010a6ba10e005420008052156100b973000014df1e0072c0040054e85240b91f05007120040054e8b240f9a80100b4090d40b9ea6a41b93f010a6b21010054690240f90a1140b9291140b95f01096b81000054086140391f11027161020054880240f908b940f9002141f9400100b4090c40b9084942b93f01086bc1000054680240f9a9b300b0011140b928a545f900013fd608ad00b0e00317aa08f941f900013fd660020036e0031f2a4c00001408a600f0e00314aa08dd44f900013fd6e80300aa000040f9a0faffb4090c40b9080940b93f01086b21faff5468b100d0e1031f2a08c147f900013fd6ccffff17df1e007200050054e80240f9e00317aa08ed40f900013fd6f70300aa000040f9600200b4080c40b9e90a40b91f01096be1010054c8260051081d00121ff50371e800005408ab00b0e103152a22008052080947f900013fd6e00240f908ab00b0e103162a084147f900013fd6880240f908b940f9002d41f9800300b4090c40b9086142b93f01086b01030054080040f9e10313aae203162a083940f900013fd612000014880240f908b940f9002d41f9200100b4090c40b9086142b93f01086ba1000054080040f9e10313aa083d40f900013fd6e80240f9e00317aae10313aa086941f900013fd620008052f44f43a9f65742a9fe5f41a9ff030191c0035fd6",
+      "sha256": "b0441f6e5d11788b7cb2c88a892de58258ce5cc6208e8773402fd41a06a6185b",
+      "instructions": [
+        "3589c5c: sub sp, sp, #0x40",
+        "3589c60: stp x30, x23, [sp, #0x10]",
+        "3589c64: stp x22, x21, [sp, #0x20]",
+        "3589c68: stp x20, x19, [sp, #0x30]",
+        "3589c6c: mov x20, x0",
+        "3589c70: adrp x8, #0x4a4e000",
+        "3589c74: mov x23, x0",
+        "3589c78: mov w0, #0x15",
+        "3589c7c: mov x19, x1",
+        "3589c80: movk w0, #0x160, lsl #16",
+        "3589c84: ldr x9, [x20, #0x10]!",
+        "3589c88: ldr x8, [x8, #0xa10]",
+        "3589c8c: mov w21, w3",
+        "3589c90: mov w22, w2",
+        "3589c94: add x1, x9, #0x34",
+        "3589c98: blr x8",
+        "3589c9c: and w8, w22, #0xff",
+        "3589ca0: cmp w8, #5",
+        "3589ca4: b.eq #0x3589d1c",
+        "3589ca8: cmp w8, #4",
+        "3589cac: b.ne #0x3589d50",
+        "3589cb0: ldr x8, [x23]",
+        "3589cb4: mov x0, x23",
+        "3589cb8: ldr x8, [x8, #0x1d8]",
+        "3589cbc: blr x8",
+        "3589cc0: mov x8, x0",
+        "3589cc4: ldr x0, [x0]",
+        "3589cc8: cbz x0, #0x3589f14",
+        "3589ccc: ldr w9, [x0, #0xc]",
+        "3589cd0: ldr w8, [x8, #8]",
+        "3589cd4: cmp w9, w8",
+        "3589cd8: b.ne #0x3589f14",
+        "3589cdc: adrp x8, #0x4aea000",
+        "3589ce0: mov w1, w21",
+        "3589ce4: ldr x8, [x8, #0xe40]",
+        "3589ce8: blr x8",
+        "3589cec: adrp x8, #0x49af000",
+        "3589cf0: adrp x9, #0x4b5b000",
+        "3589cf4: add x2, sp, #8",
+        "3589cf8: mov x1, x20",
+        "3589cfc: ldr x8, [x8, #0xff0]",
+        "3589d00: str w21, [sp, #8]",
+        "3589d04: ldr x8, [x8]",
+        "3589d08: ldr x8, [x8]",
+        "3589d0c: ldr x0, [x8, #0x3e8]",
+        "3589d10: ldr x8, [x9, #0xb20]",
+        "3589d14: blr x8",
+        "3589d18: b #0x3589f14",
+        "3589d1c: ldr x8, [x23]",
+        "3589d20: mov x0, x23",
+        "3589d24: ldr x8, [x8, #0x1d8]",
+        "3589d28: blr x8",
+        "3589d2c: ldr x8, [x0]",
+        "3589d30: cbz x8, #0x3589f14",
+        "3589d34: ldr w9, [x8, #0xc]",
+        "3589d38: ldr w10, [x0, #8]",
+        "3589d3c: cmp w9, w10",
+        "3589d40: b.ne #0x3589f14",
+        "3589d44: mov w0, #1",
+        "3589d48: str w21, [x8, #0x60]",
+        "3589d4c: b #0x3589f18",
+        "3589d50: tst w22, #0xff",
+        "3589d54: b.eq #0x3589dec",
+        "3589d58: ldr w8, [x23, #0x50]",
+        "3589d5c: cmp w8, #1",
+        "3589d60: b.eq #0x3589de4",
+        "3589d64: ldr x8, [x23, #0x160]",
+        "3589d68: cbz x8, #0x3589d9c",
+        "3589d6c: ldr w9, [x8, #0xc]",
+        "3589d70: ldr w10, [x23, #0x168]",
+        "3589d74: cmp w9, w10",
+        "3589d78: b.ne #0x3589d9c",
+        "3589d7c: ldr x9, [x19]",
+        "3589d80: ldr w10, [x8, #0x10]",
+        "3589d84: ldr w9, [x9, #0x10]",
+        "3589d88: cmp w10, w9",
+        "3589d8c: b.ne #0x3589d9c",
+        "3589d90: ldrb w8, [x8, #0x18]",
+        "3589d94: cmp w8, #0x84",
+        "3589d98: b.ne #0x3589de4",
+        "3589d9c: ldr x8, [x20]",
+        "3589da0: ldr x8, [x8, #0x170]",
+        "3589da4: ldr x0, [x8, #0x240]",
+        "3589da8: cbz x0, #0x3589dd0",
+        "3589dac: ldr w9, [x0, #0xc]",
+        "3589db0: ldr w8, [x8, #0x248]",
+        "3589db4: cmp w9, w8",
+        "3589db8: b.ne #0x3589dd0",
+        "3589dbc: ldr x8, [x19]",
+        "3589dc0: adrp x9, #0x4bfe000",
+        "3589dc4: ldr w1, [x8, #0x10]",
+        "3589dc8: ldr x8, [x9, #0xb48]",
+        "3589dcc: blr x8",
+        "3589dd0: adrp x8, #0x4b2a000",
+        "3589dd4: mov x0, x23",
+        "3589dd8: ldr x8, [x8, #0x3f0]",
+        "3589ddc: blr x8",
+        "3589de0: tbz w0, #0, #0x3589e2c",
+        "3589de4: mov w0, wzr",
+        "3589de8: b #0x3589f18",
+        "3589dec: adrp x8, #0x4a4c000",
+        "3589df0: mov x0, x20",
+        "3589df4: ldr x8, [x8, #0x9b8]",
+        "3589df8: blr x8",
+        "3589dfc: mov x8, x0",
+        "3589e00: ldr x0, [x0]",
+        "3589e04: cbz x0, #0x3589d58",
+        "3589e08: ldr w9, [x0, #0xc]",
+        "3589e0c: ldr w8, [x8, #8]",
+        "3589e10: cmp w9, w8",
+        "3589e14: b.ne #0x3589d58",
+        "3589e18: adrp x8, #0x4bb7000",
+        "3589e1c: mov w1, wzr",
+        "3589e20: ldr x8, [x8, #0xf80]",
+        "3589e24: blr x8",
+        "3589e28: b #0x3589d58",
+        "3589e2c: tst w22, #0xff",
+        "3589e30: b.eq #0x3589ed0",
+        "3589e34: ldr x8, [x23]",
+        "3589e38: mov x0, x23",
+        "3589e3c: ldr x8, [x8, #0x1d8]",
+        "3589e40: blr x8",
+        "3589e44: mov x23, x0",
+        "3589e48: ldr x0, [x0]",
+        "3589e4c: cbz x0, #0x3589e98",
+        "3589e50: ldr w8, [x0, #0xc]",
+        "3589e54: ldr w9, [x23, #8]",
+        "3589e58: cmp w8, w9",
+        "3589e5c: b.ne #0x3589e98",
+        "3589e60: sub w8, w22, #9",
+        "3589e64: and w8, w8, #0xff",
+        "3589e68: cmp w8, #0xfd",
+        "3589e6c: b.hi #0x3589e88",
+        "3589e70: adrp x8, #0x4aea000",
+        "3589e74: mov w1, w21",
+        "3589e78: mov w2, #1",
+        "3589e7c: ldr x8, [x8, #0xe10]",
+        "3589e80: blr x8",
+        "3589e84: ldr x0, [x23]",
+        "3589e88: adrp x8, #0x4aea000",
+        "3589e8c: mov w1, w22",
+        "3589e90: ldr x8, [x8, #0xe80]",
+        "3589e94: blr x8",
+        "3589e98: ldr x8, [x20]",
+        "3589e9c: ldr x8, [x8, #0x170]",
+        "3589ea0: ldr x0, [x8, #0x258]",
+        "3589ea4: cbz x0, #0x3589f14",
+        "3589ea8: ldr w9, [x0, #0xc]",
+        "3589eac: ldr w8, [x8, #0x260]",
+        "3589eb0: cmp w9, w8",
+        "3589eb4: b.ne #0x3589f14",
+        "3589eb8: ldr x8, [x0]",
+        "3589ebc: mov x1, x19",
+        "3589ec0: mov w2, w22",
+        "3589ec4: ldr x8, [x8, #0x70]",
+        "3589ec8: blr x8",
+        "3589ecc: b #0x3589f14",
+        "3589ed0: ldr x8, [x20]",
+        "3589ed4: ldr x8, [x8, #0x170]",
+        "3589ed8: ldr x0, [x8, #0x258]",
+        "3589edc: cbz x0, #0x3589f00",
+        "3589ee0: ldr w9, [x0, #0xc]",
+        "3589ee4: ldr w8, [x8, #0x260]",
+        "3589ee8: cmp w9, w8",
+        "3589eec: b.ne #0x3589f00",
+        "3589ef0: ldr x8, [x0]",
+        "3589ef4: mov x1, x19",
+        "3589ef8: ldr x8, [x8, #0x78]",
+        "3589efc: blr x8",
+        "3589f00: ldr x8, [x23]",
+        "3589f04: mov x0, x23",
+        "3589f08: mov x1, x19",
+        "3589f0c: ldr x8, [x8, #0x2d0]",
+        "3589f10: blr x8",
+        "3589f14: mov w0, #1",
+        "3589f18: ldp x20, x19, [sp, #0x30]",
+        "3589f1c: ldp x22, x21, [sp, #0x20]",
+        "3589f20: ldp x30, x23, [sp, #0x10]",
+        "3589f24: add sp, sp, #0x40",
+        "3589f28: ret "
+      ]
+    },
+    {
+      "name": "whole hero strategy-owner constructor",
+      "rva": "0x2db5970",
+      "length": 260,
+      "bytesHex": "fe57bea9f44f01a988df00d0f30300aa08a13c911f0800b9080000f940d9c69788df00f07f0e00b908c10291680200f9e00313aa3ad9c697a8cc00f0f40313aa08c108919f0e01f8680200f90800eed27fa201a9e00313aa31d9c697a8cc00f055e300b008010b9174c200917f2a00b9680200f9a8e241f9c80000b4e00314aa00013fd660220191a8e241f900013fd6e00313aa22d9c697f44f41a9fe57c2a8c0035fd6e80314aaf40300aae00308aa98ffff970f000014e80314aaf40300aae00308aaf1defd97e00313aae0965d94e00314aa03b9c897f40300aae00313aa93925d94e00314aafeb8c897f40300aae00313aa1affff97e00314aaf9b8c897fe57bea9",
+      "sha256": "b157d352c645e19b8c50b3f1139e6fcff1d99ce9bb3672dadd88904809466d25",
+      "instructions": [
+        "2db5970: stp x30, x21, [sp, #-0x20]!",
+        "2db5974: stp x20, x19, [sp, #0x10]",
+        "2db5978: adrp x8, #0x49a7000",
+        "2db597c: mov x19, x0",
+        "2db5980: add x8, x8, #0xf28",
+        "2db5984: str wzr, [x0, #8]",
+        "2db5988: str x8, [x0]",
+        "2db598c: bl #0x1f6be8c",
+        "2db5990: adrp x8, #0x49a8000",
+        "2db5994: str wzr, [x19, #0xc]",
+        "2db5998: add x8, x8, #0xb0",
+        "2db599c: str x8, [x19]",
+        "2db59a0: mov x0, x19",
+        "2db59a4: bl #0x1f6be8c",
+        "2db59a8: adrp x8, #0x474c000",
+        "2db59ac: mov x20, x19",
+        "2db59b0: add x8, x8, #0x230",
+        "2db59b4: str xzr, [x20, #0x10]!",
+        "2db59b8: str x8, [x19]",
+        "2db59bc: mov x8, #0x7000000000000000",
+        "2db59c0: stp xzr, x8, [x19, #0x18]",
+        "2db59c4: mov x0, x19",
+        "2db59c8: bl #0x1f6be8c",
+        "2db59cc: adrp x8, #0x474c000",
+        "2db59d0: adrp x21, #0x4a1e000",
+        "2db59d4: add x8, x8, #0x2c0",
+        "2db59d8: add x20, x19, #0x30",
+        "2db59dc: str wzr, [x19, #0x28]",
+        "2db59e0: str x8, [x19]",
+        "2db59e4: ldr x8, [x21, #0x3c0]",
+        "2db59e8: cbz x8, #0x2db5a00",
+        "2db59ec: mov x0, x20",
+        "2db59f0: blr x8",
+        "2db59f4: add x0, x19, #0x48",
+        "2db59f8: ldr x8, [x21, #0x3c0]",
+        "2db59fc: blr x8",
+        "2db5a00: mov x0, x19",
+        "2db5a04: bl #0x1f6be8c",
+        "2db5a08: ldp x20, x19, [sp, #0x10]",
+        "2db5a0c: ldp x30, x21, [sp], #0x20",
+        "2db5a10: ret ",
+        "2db5a14: mov x8, x20",
+        "2db5a18: mov x20, x0",
+        "2db5a1c: mov x0, x8",
+        "2db5a20: bl #0x2db5880",
+        "2db5a24: b #0x2db5a60",
+        "2db5a28: mov x8, x20",
+        "2db5a2c: mov x20, x0",
+        "2db5a30: mov x0, x8",
+        "2db5a34: bl #0x2d2d5f8",
+        "2db5a38: mov x0, x19",
+        "2db5a3c: bl #0x451b5bc",
+        "2db5a40: mov x0, x20",
+        "2db5a44: bl #0x1fe3e50",
+        "2db5a48: mov x20, x0",
+        "2db5a4c: mov x0, x19",
+        "2db5a50: bl #0x451a49c",
+        "2db5a54: mov x0, x20",
+        "2db5a58: bl #0x1fe3e50",
+        "2db5a5c: mov x20, x0",
+        "2db5a60: mov x0, x19",
+        "2db5a64: bl #0x2db56cc",
+        "2db5a68: mov x0, x20",
+        "2db5a6c: bl #0x1fe3e50",
+        "2db5a70: stp x30, x21, [sp, #-0x20]!"
+      ]
+    },
+    {
+      "name": "whole ordinary strategy constructor",
+      "rva": "0x2db6c34",
+      "length": 132,
+      "bytesHex": "fe0f1df8f65701a9f44f02a995df00b0f30300aab5a23c911f0800b9150000f98ed4c69796df00d07f0e00b9d6c20291760200f9e00313aa88d4c697a8cc00d0f40313aa08c108919f0e01f8680200f90800eed27fa201a9e00313aa7fd4c697a8cc00d008810f91680200f9e00313aa7ad4c697f44f42a9f65741a9fe0743f8c0035fd6",
+      "sha256": "305a528356b943ef6fed5e4b7a4c621c85ed1f9792aed15f3ffe78acfb148c08",
+      "instructions": [
+        "2db6c34: str x30, [sp, #-0x30]!",
+        "2db6c38: stp x22, x21, [sp, #0x10]",
+        "2db6c3c: stp x20, x19, [sp, #0x20]",
+        "2db6c40: adrp x21, #0x49a7000",
+        "2db6c44: mov x19, x0",
+        "2db6c48: add x21, x21, #0xf28",
+        "2db6c4c: str wzr, [x0, #8]",
+        "2db6c50: str x21, [x0]",
+        "2db6c54: bl #0x1f6be8c",
+        "2db6c58: adrp x22, #0x49a8000",
+        "2db6c5c: str wzr, [x19, #0xc]",
+        "2db6c60: add x22, x22, #0xb0",
+        "2db6c64: str x22, [x19]",
+        "2db6c68: mov x0, x19",
+        "2db6c6c: bl #0x1f6be8c",
+        "2db6c70: adrp x8, #0x474c000",
+        "2db6c74: mov x20, x19",
+        "2db6c78: add x8, x8, #0x230",
+        "2db6c7c: str xzr, [x20, #0x10]!",
+        "2db6c80: str x8, [x19]",
+        "2db6c84: mov x8, #0x7000000000000000",
+        "2db6c88: stp xzr, x8, [x19, #0x18]",
+        "2db6c8c: mov x0, x19",
+        "2db6c90: bl #0x1f6be8c",
+        "2db6c94: adrp x8, #0x474c000",
+        "2db6c98: add x8, x8, #0x3e0",
+        "2db6c9c: str x8, [x19]",
+        "2db6ca0: mov x0, x19",
+        "2db6ca4: bl #0x1f6be8c",
+        "2db6ca8: ldp x20, x19, [sp, #0x20]",
+        "2db6cac: ldp x22, x21, [sp, #0x10]",
+        "2db6cb0: ldr x30, [sp], #0x30",
+        "2db6cb4: ret "
+      ]
+    },
+    {
+      "name": "whole ordinary strategy-owner initializer including cleanup",
+      "rva": "0x2db5b40",
+      "length": 856,
+      "bytesHex": "ff8301d1fe1b00f9f65704a9f44f05a908e900b0f30301aaf40300aa084140f900013fd6e8ed0090e0031faa09ed46f9e803009120013fd60800eed2f50340f9ffff01a9e81700f9f50100b4a80e40b9e90b40b91f01096b41010054e083c03cf60315aaf50f00f9e003823ca80a40b908050011a80a00b9e82340b904000014f5031faaf6031faae8031f2a801a40f9893a40b91f0015eb610000543f01086b80030054e00100b40a0c40b9e80315aa5f01096b81010054080840b909050071e80315aa090800b9e1000054080040f9080940f900013fd6e80316aa02000014e80315aae003c23c881a00f98082833c080100b4090d40b90a00261e3f010a6b81000054090940b929050011090900b9b50100b4a80e40b9e92340b91f01096b21010054a80a40b908050071a80a00b9a1000054a80240f9080940f9e00315aa00013fd6e00340f9800100b4080c40b9e90b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6801a40f9e10313aa080040f9083540f900013fd6e8ed0090e0031faa09f146f9e803009120013fd60800eed2f50340f9ffff01a9e81700f9f50100b4a80e40b9e90b40b91f01096b41010054e083c03cf60315aaf50f00f9e003823ca80a40b908050011a80a00b9e82340b904000014f5031faaf6031faae8031f2a802640f9895240b91f0015eb610000543f01086b80030054e00100b40a0c40b9e80315aa5f01096b81010054080840b909050071e80315aa090800b9e1000054080040f9080940f900013fd6e80316aa02000014e80315aae003c23c882600f98016803d080100b4090d40b90a00261e3f010a6b81000054090940b929050011090900b9b50100b4a80e40b9e92340b91f01096b21010054a80a40b908050071a80a00b9a1000054a80240f9080940f9e00315aa00013fd6e00340f9800100b4080c40b9e90b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6802640f9e10313aa080040f9083540f900013fd6f44f45a9f65744a9fe1b40f9ff830191c0035fd6f30300aae0630091a390e997e0030091f307db97e00313aafcb7c897f30300aae06300919c90e997e00300912a08db97e00313aaf5b7c89702000014eecbc897ff7f00a9ff0b00f9ebcbc897eacbc897",
+      "sha256": "b62d4902544889d3a936c7ac30f277bf6c4cb8050557251ad85d4e770f540c34",
+      "instructions": [
+        "2db5b40: sub sp, sp, #0x60",
+        "2db5b44: str x30, [sp, #0x30]",
+        "2db5b48: stp x22, x21, [sp, #0x40]",
+        "2db5b4c: stp x20, x19, [sp, #0x50]",
+        "2db5b50: adrp x8, #0x4ad6000",
+        "2db5b54: mov x19, x1",
+        "2db5b58: mov x20, x0",
+        "2db5b5c: ldr x8, [x8, #0x80]",
+        "2db5b60: blr x8",
+        "2db5b64: adrp x8, #0x4b71000",
+        "2db5b68: mov x0, xzr",
+        "2db5b6c: ldr x9, [x8, #0xdd8]",
+        "2db5b70: mov x8, sp",
+        "2db5b74: blr x9",
+        "2db5b78: mov x8, #0x7000000000000000",
+        "2db5b7c: ldr x21, [sp]",
+        "2db5b80: stp xzr, xzr, [sp, #0x18]",
+        "2db5b84: str x8, [sp, #0x28]",
+        "2db5b88: cbz x21, #0x2db5bc4",
+        "2db5b8c: ldr w8, [x21, #0xc]",
+        "2db5b90: ldr w9, [sp, #8]",
+        "2db5b94: cmp w8, w9",
+        "2db5b98: b.ne #0x2db5bc0",
+        "2db5b9c: ldur q0, [sp, #8]",
+        "2db5ba0: mov x22, x21",
+        "2db5ba4: str x21, [sp, #0x18]",
+        "2db5ba8: stur q0, [sp, #0x20]",
+        "2db5bac: ldr w8, [x21, #8]",
+        "2db5bb0: add w8, w8, #1",
+        "2db5bb4: str w8, [x21, #8]",
+        "2db5bb8: ldr w8, [sp, #0x20]",
+        "2db5bbc: b #0x2db5bcc",
+        "2db5bc0: mov x21, xzr",
+        "2db5bc4: mov x22, xzr",
+        "2db5bc8: mov w8, wzr",
+        "2db5bcc: ldr x0, [x20, #0x30]",
+        "2db5bd0: ldr w9, [x20, #0x38]",
+        "2db5bd4: cmp x0, x21",
+        "2db5bd8: b.ne #0x2db5be4",
+        "2db5bdc: cmp w9, w8",
+        "2db5be0: b.eq #0x2db5c50",
+        "2db5be4: cbz x0, #0x2db5c20",
+        "2db5be8: ldr w10, [x0, #0xc]",
+        "2db5bec: mov x8, x21",
+        "2db5bf0: cmp w10, w9",
+        "2db5bf4: b.ne #0x2db5c24",
+        "2db5bf8: ldr w8, [x0, #8]",
+        "2db5bfc: subs w9, w8, #1",
+        "2db5c00: mov x8, x21",
+        "2db5c04: str w9, [x0, #8]",
+        "2db5c08: b.ne #0x2db5c24",
+        "2db5c0c: ldr x8, [x0]",
+        "2db5c10: ldr x8, [x8, #0x10]",
+        "2db5c14: blr x8",
+        "2db5c18: mov x8, x22",
+        "2db5c1c: b #0x2db5c24",
+        "2db5c20: mov x8, x21",
+        "2db5c24: ldur q0, [sp, #0x20]",
+        "2db5c28: str x8, [x20, #0x30]",
+        "2db5c2c: stur q0, [x20, #0x38]",
+        "2db5c30: cbz x8, #0x2db5c50",
+        "2db5c34: ldr w9, [x8, #0xc]",
+        "2db5c38: fmov w10, s0",
+        "2db5c3c: cmp w9, w10",
+        "2db5c40: b.ne #0x2db5c50",
+        "2db5c44: ldr w9, [x8, #8]",
+        "2db5c48: add w9, w9, #1",
+        "2db5c4c: str w9, [x8, #8]",
+        "2db5c50: cbz x21, #0x2db5c84",
+        "2db5c54: ldr w8, [x21, #0xc]",
+        "2db5c58: ldr w9, [sp, #0x20]",
+        "2db5c5c: cmp w8, w9",
+        "2db5c60: b.ne #0x2db5c84",
+        "2db5c64: ldr w8, [x21, #8]",
+        "2db5c68: subs w8, w8, #1",
+        "2db5c6c: str w8, [x21, #8]",
+        "2db5c70: b.ne #0x2db5c84",
+        "2db5c74: ldr x8, [x21]",
+        "2db5c78: ldr x8, [x8, #0x10]",
+        "2db5c7c: mov x0, x21",
+        "2db5c80: blr x8",
+        "2db5c84: ldr x0, [sp]",
+        "2db5c88: cbz x0, #0x2db5cb8",
+        "2db5c8c: ldr w8, [x0, #0xc]",
+        "2db5c90: ldr w9, [sp, #8]",
+        "2db5c94: cmp w8, w9",
+        "2db5c98: b.ne #0x2db5cb8",
+        "2db5c9c: ldr w8, [x0, #8]",
+        "2db5ca0: subs w8, w8, #1",
+        "2db5ca4: str w8, [x0, #8]",
+        "2db5ca8: b.ne #0x2db5cb8",
+        "2db5cac: ldr x8, [x0]",
+        "2db5cb0: ldr x8, [x8, #0x10]",
+        "2db5cb4: blr x8",
+        "2db5cb8: ldr x0, [x20, #0x30]",
+        "2db5cbc: mov x1, x19",
+        "2db5cc0: ldr x8, [x0]",
+        "2db5cc4: ldr x8, [x8, #0x68]",
+        "2db5cc8: blr x8",
+        "2db5ccc: adrp x8, #0x4b71000",
+        "2db5cd0: mov x0, xzr",
+        "2db5cd4: ldr x9, [x8, #0xde0]",
+        "2db5cd8: mov x8, sp",
+        "2db5cdc: blr x9",
+        "2db5ce0: mov x8, #0x7000000000000000",
+        "2db5ce4: ldr x21, [sp]",
+        "2db5ce8: stp xzr, xzr, [sp, #0x18]",
+        "2db5cec: str x8, [sp, #0x28]",
+        "2db5cf0: cbz x21, #0x2db5d2c",
+        "2db5cf4: ldr w8, [x21, #0xc]",
+        "2db5cf8: ldr w9, [sp, #8]",
+        "2db5cfc: cmp w8, w9",
+        "2db5d00: b.ne #0x2db5d28",
+        "2db5d04: ldur q0, [sp, #8]",
+        "2db5d08: mov x22, x21",
+        "2db5d0c: str x21, [sp, #0x18]",
+        "2db5d10: stur q0, [sp, #0x20]",
+        "2db5d14: ldr w8, [x21, #8]",
+        "2db5d18: add w8, w8, #1",
+        "2db5d1c: str w8, [x21, #8]",
+        "2db5d20: ldr w8, [sp, #0x20]",
+        "2db5d24: b #0x2db5d34",
+        "2db5d28: mov x21, xzr",
+        "2db5d2c: mov x22, xzr",
+        "2db5d30: mov w8, wzr",
+        "2db5d34: ldr x0, [x20, #0x48]",
+        "2db5d38: ldr w9, [x20, #0x50]",
+        "2db5d3c: cmp x0, x21",
+        "2db5d40: b.ne #0x2db5d4c",
+        "2db5d44: cmp w9, w8",
+        "2db5d48: b.eq #0x2db5db8",
+        "2db5d4c: cbz x0, #0x2db5d88",
+        "2db5d50: ldr w10, [x0, #0xc]",
+        "2db5d54: mov x8, x21",
+        "2db5d58: cmp w10, w9",
+        "2db5d5c: b.ne #0x2db5d8c",
+        "2db5d60: ldr w8, [x0, #8]",
+        "2db5d64: subs w9, w8, #1",
+        "2db5d68: mov x8, x21",
+        "2db5d6c: str w9, [x0, #8]",
+        "2db5d70: b.ne #0x2db5d8c",
+        "2db5d74: ldr x8, [x0]",
+        "2db5d78: ldr x8, [x8, #0x10]",
+        "2db5d7c: blr x8",
+        "2db5d80: mov x8, x22",
+        "2db5d84: b #0x2db5d8c",
+        "2db5d88: mov x8, x21",
+        "2db5d8c: ldur q0, [sp, #0x20]",
+        "2db5d90: str x8, [x20, #0x48]",
+        "2db5d94: str q0, [x20, #0x50]",
+        "2db5d98: cbz x8, #0x2db5db8",
+        "2db5d9c: ldr w9, [x8, #0xc]",
+        "2db5da0: fmov w10, s0",
+        "2db5da4: cmp w9, w10",
+        "2db5da8: b.ne #0x2db5db8",
+        "2db5dac: ldr w9, [x8, #8]",
+        "2db5db0: add w9, w9, #1",
+        "2db5db4: str w9, [x8, #8]",
+        "2db5db8: cbz x21, #0x2db5dec",
+        "2db5dbc: ldr w8, [x21, #0xc]",
+        "2db5dc0: ldr w9, [sp, #0x20]",
+        "2db5dc4: cmp w8, w9",
+        "2db5dc8: b.ne #0x2db5dec",
+        "2db5dcc: ldr w8, [x21, #8]",
+        "2db5dd0: subs w8, w8, #1",
+        "2db5dd4: str w8, [x21, #8]",
+        "2db5dd8: b.ne #0x2db5dec",
+        "2db5ddc: ldr x8, [x21]",
+        "2db5de0: ldr x8, [x8, #0x10]",
+        "2db5de4: mov x0, x21",
+        "2db5de8: blr x8",
+        "2db5dec: ldr x0, [sp]",
+        "2db5df0: cbz x0, #0x2db5e20",
+        "2db5df4: ldr w8, [x0, #0xc]",
+        "2db5df8: ldr w9, [sp, #8]",
+        "2db5dfc: cmp w8, w9",
+        "2db5e00: b.ne #0x2db5e20",
+        "2db5e04: ldr w8, [x0, #8]",
+        "2db5e08: subs w8, w8, #1",
+        "2db5e0c: str w8, [x0, #8]",
+        "2db5e10: b.ne #0x2db5e20",
+        "2db5e14: ldr x8, [x0]",
+        "2db5e18: ldr x8, [x8, #0x10]",
+        "2db5e1c: blr x8",
+        "2db5e20: ldr x0, [x20, #0x48]",
+        "2db5e24: mov x1, x19",
+        "2db5e28: ldr x8, [x0]",
+        "2db5e2c: ldr x8, [x8, #0x68]",
+        "2db5e30: blr x8",
+        "2db5e34: ldp x20, x19, [sp, #0x50]",
+        "2db5e38: ldp x22, x21, [sp, #0x40]",
+        "2db5e3c: ldr x30, [sp, #0x30]",
+        "2db5e40: add sp, sp, #0x60",
+        "2db5e44: ret ",
+        "2db5e48: mov x19, x0",
+        "2db5e4c: add x0, sp, #0x18",
+        "2db5e50: bl #0x281a0dc",
+        "2db5e54: mov x0, sp",
+        "2db5e58: bl #0x2477e24",
+        "2db5e5c: mov x0, x19",
+        "2db5e60: bl #0x1fe3e50",
+        "2db5e64: mov x19, x0",
+        "2db5e68: add x0, sp, #0x18",
+        "2db5e6c: bl #0x281a0dc",
+        "2db5e70: mov x0, sp",
+        "2db5e74: bl #0x2477f1c",
+        "2db5e78: mov x0, x19",
+        "2db5e7c: bl #0x1fe3e50",
+        "2db5e80: b #0x2db5e88",
+        "2db5e84: bl #0x1fe8e3c",
+        "2db5e88: stp xzr, xzr, [sp]",
+        "2db5e8c: str xzr, [sp, #0x10]",
+        "2db5e90: bl #0x1fe8e3c",
+        "2db5e94: bl #0x1fe8e3c"
+      ]
+    },
+    {
+      "name": "whole shared actor-reference initializer",
+      "rva": "0x2db5624",
+      "length": 156,
+      "bytesHex": "fe0f1ef8f44f01a9f30300aa000840f9290040f9f40301aa681a40b91f0009eb81000054890a40b91f01096b20030054600100b4090c40b93f01086b01010054080840b908050071080800b981000054080040f9080940f900013fd6880240f9680a00f9890640f9690e00f98a0a40f96a1200f9e80000b40a0d40b95f01096b81000054090940b929050011090900b9f44f41a9fe0742f8c0035fd6",
+      "sha256": "b041aa82382c8c454ed2d6fe18d4cb4b84b9e4ebc4062d41e219176bec13271a",
+      "instructions": [
+        "2db5624: str x30, [sp, #-0x20]!",
+        "2db5628: stp x20, x19, [sp, #0x10]",
+        "2db562c: mov x19, x0",
+        "2db5630: ldr x0, [x0, #0x10]",
+        "2db5634: ldr x9, [x1]",
+        "2db5638: mov x20, x1",
+        "2db563c: ldr w8, [x19, #0x18]",
+        "2db5640: cmp x0, x9",
+        "2db5644: b.ne #0x2db5654",
+        "2db5648: ldr w9, [x20, #8]",
+        "2db564c: cmp w8, w9",
+        "2db5650: b.eq #0x2db56b4",
+        "2db5654: cbz x0, #0x2db5680",
+        "2db5658: ldr w9, [x0, #0xc]",
+        "2db565c: cmp w9, w8",
+        "2db5660: b.ne #0x2db5680",
+        "2db5664: ldr w8, [x0, #8]",
+        "2db5668: subs w8, w8, #1",
+        "2db566c: str w8, [x0, #8]",
+        "2db5670: b.ne #0x2db5680",
+        "2db5674: ldr x8, [x0]",
+        "2db5678: ldr x8, [x8, #0x10]",
+        "2db567c: blr x8",
+        "2db5680: ldr x8, [x20]",
+        "2db5684: str x8, [x19, #0x10]",
+        "2db5688: ldr x9, [x20, #8]",
+        "2db568c: str x9, [x19, #0x18]",
+        "2db5690: ldr x10, [x20, #0x10]",
+        "2db5694: str x10, [x19, #0x20]",
+        "2db5698: cbz x8, #0x2db56b4",
+        "2db569c: ldr w10, [x8, #0xc]",
+        "2db56a0: cmp w10, w9",
+        "2db56a4: b.ne #0x2db56b4",
+        "2db56a8: ldr w9, [x8, #8]",
+        "2db56ac: add w9, w9, #1",
+        "2db56b0: str w9, [x8, #8]",
+        "2db56b4: ldp x20, x19, [sp, #0x10]",
+        "2db56b8: ldr x30, [sp], #0x20",
+        "2db56bc: ret "
+      ]
+    },
+    {
+      "name": "actor-reference init thunk",
+      "rva": "0x2db56c0",
+      "length": 12,
+      "bytesHex": "08e900b0024140f940001fd6",
+      "sha256": "dc85c374abef3033ae6af95183ce046aab5ae1946468e2c8038c9236df427a9f",
+      "instructions": [
+        "2db56c0: adrp x8, #0x4ad6000",
+        "2db56c4: ldr x2, [x8, #0x80]",
+        "2db56c8: br x2"
+      ]
+    },
+    {
+      "name": "reference constructor",
+      "rva": "0x281a084",
+      "length": 16,
+      "bytesHex": "0800eed21f7c00a9080800f9c0035fd6",
+      "sha256": "a820ef7e8d1344d497b5486308a0ffba22ecb13ba0ca5933a9a48c1e0372d754",
+      "instructions": [
+        "281a084: mov x8, #0x7000000000000000",
+        "281a088: stp xzr, xzr, [x0]",
+        "281a08c: str x8, [x0, #0x10]",
+        "281a090: ret "
+      ]
+    },
+    {
+      "name": "whole owner strategy selector",
+      "rva": "0x2db5ea4",
+      "length": 148,
+      "bytesHex": "fe57bea9f44f01a9080840f9e80300b4090d40b9f50300aa0a1840b93f010a6b4103005400b940f9000300b4090c40b9087941b93f01086b8102005408ec0090f40301aae1031f2af303022a08d546f900013fd60803805209004092e10314aae203132a2855089b09000012f44f41a9a92a00b9001940f9080040f9033940f9fe57c2a860001fd6f44f41a9fe57c2a8c0035fd6",
+      "sha256": "b3722892fd15d04ae104e68b0bcb451a3d2689265d3cc0db24a0c6967c0b472f",
+      "instructions": [
+        "2db5ea4: stp x30, x21, [sp, #-0x20]!",
+        "2db5ea8: stp x20, x19, [sp, #0x10]",
+        "2db5eac: ldr x8, [x0, #0x10]",
+        "2db5eb0: cbz x8, #0x2db5f2c",
+        "2db5eb4: ldr w9, [x8, #0xc]",
+        "2db5eb8: mov x21, x0",
+        "2db5ebc: ldr w10, [x0, #0x18]",
+        "2db5ec0: cmp w9, w10",
+        "2db5ec4: b.ne #0x2db5f2c",
+        "2db5ec8: ldr x0, [x8, #0x170]",
+        "2db5ecc: cbz x0, #0x2db5f2c",
+        "2db5ed0: ldr w9, [x0, #0xc]",
+        "2db5ed4: ldr w8, [x8, #0x178]",
+        "2db5ed8: cmp w9, w8",
+        "2db5edc: b.ne #0x2db5f2c",
+        "2db5ee0: adrp x8, #0x4b35000",
+        "2db5ee4: mov x20, x1",
+        "2db5ee8: mov w1, wzr",
+        "2db5eec: mov w19, w2",
+        "2db5ef0: ldr x8, [x8, #0xda8]",
+        "2db5ef4: blr x8",
+        "2db5ef8: mov w8, #0x18",
+        "2db5efc: and x9, x0, #1",
+        "2db5f00: mov x1, x20",
+        "2db5f04: mov w2, w19",
+        "2db5f08: madd x8, x9, x8, x21",
+        "2db5f0c: and w9, w0, #1",
+        "2db5f10: ldp x20, x19, [sp, #0x10]",
+        "2db5f14: str w9, [x21, #0x28]",
+        "2db5f18: ldr x0, [x8, #0x30]",
+        "2db5f1c: ldr x8, [x0]",
+        "2db5f20: ldr x3, [x8, #0x70]",
+        "2db5f24: ldp x30, x21, [sp], #0x20",
+        "2db5f28: br x3",
+        "2db5f2c: ldp x20, x19, [sp, #0x10]",
+        "2db5f30: ldp x30, x21, [sp], #0x20",
+        "2db5f34: ret "
+      ]
+    },
+    {
+      "name": "owner request thunk",
+      "rva": "0x2db5f38",
+      "length": 12,
+      "bytesHex": "08e900b0036540f960001fd6",
+      "sha256": "5c94abaaea438c26cfdb5aaa48d967bfda3e0ff155e575f92f00b82385e003e3",
+      "instructions": [
+        "2db5f38: adrp x8, #0x4ad6000",
+        "2db5f3c: ldr x3, [x8, #0xc8]",
+        "2db5f40: br x3"
+      ]
+    },
+    {
+      "name": "whole owner release dispatcher",
+      "rva": "0x2db5f44",
+      "length": 32,
+      "bytesHex": "082840b9090380520801099b001940f9080040f9023d40f940001fd608e900b0",
+      "sha256": "0667a8c4782b9c168108a792ed5512bf8fd835be4873fb72e97c5fe984d16be8",
+      "instructions": [
+        "2db5f44: ldr w8, [x0, #0x28]",
+        "2db5f48: mov w9, #0x18",
+        "2db5f4c: madd x8, x8, x9, x0",
+        "2db5f50: ldr x0, [x8, #0x30]",
+        "2db5f54: ldr x8, [x0]",
+        "2db5f58: ldr x2, [x8, #0x78]",
+        "2db5f5c: br x2",
+        "2db5f60: adrp x8, #0x4ad6000"
+      ]
+    },
+    {
+      "name": "owner release thunk",
+      "rva": "0x2db5f60",
+      "length": 12,
+      "bytesHex": "08e900b0026d40f940001fd6",
+      "sha256": "e7fdc7fe941ebce63ed779debf8ee82525b5983cfe88c45066c464390a3bcf57",
+      "instructions": [
+        "2db5f60: adrp x8, #0x4ad6000",
+        "2db5f64: ldr x2, [x8, #0xd8]",
+        "2db5f68: br x2"
+      ]
+    },
+    {
+      "name": "whole effective-slot policy selector including cleanup",
+      "rva": "0x3688484",
+      "length": 212,
+      "bytesHex": "ffc300d1fe4f02a968a500b0098545f9e823009120013fd6e00740f9000200b4080c40b9e91340b91f01096b8101005408f040f9880100b4080d40b90a80079109e841b90b8003911f01096b48018b9a090140f9e90000b510000014f3031f2a1600001408800391090140f9690100b42a0d40b9080940b95f01086be1000054284540f9a80000b4086942b91f010071f3079f1a02000014f3031f2a080840b908050071080800b981000054080040f9080940f900013fd6e003132afe4f42a9ffc30091c0035fd6ffff00a9ff0f00f93a82a597",
+      "sha256": "d4ab29fb559a4f8ad175cbe1c4f20e37f488ed89aea4daead31c897e518274a6",
+      "instructions": [
+        "3688484: sub sp, sp, #0x30",
+        "3688488: stp x30, x19, [sp, #0x20]",
+        "368848c: adrp x8, #0x4b35000",
+        "3688490: ldr x9, [x8, #0xb08]",
+        "3688494: add x8, sp, #8",
+        "3688498: blr x9",
+        "368849c: ldr x0, [sp, #8]",
+        "36884a0: cbz x0, #0x36884e0",
+        "36884a4: ldr w8, [x0, #0xc]",
+        "36884a8: ldr w9, [sp, #0x10]",
+        "36884ac: cmp w8, w9",
+        "36884b0: b.ne #0x36884e0",
+        "36884b4: ldr x8, [x0, #0x1e0]",
+        "36884b8: cbz x8, #0x36884e8",
+        "36884bc: ldr w8, [x8, #0xc]",
+        "36884c0: add x10, x0, #0x1e0",
+        "36884c4: ldr w9, [x0, #0x1e8]",
+        "36884c8: add x11, x0, #0xe0",
+        "36884cc: cmp w8, w9",
+        "36884d0: csel x8, x10, x11, eq",
+        "36884d4: ldr x9, [x8]",
+        "36884d8: cbnz x9, #0x36884f4",
+        "36884dc: b #0x368851c",
+        "36884e0: mov w19, wzr",
+        "36884e4: b #0x368853c",
+        "36884e8: add x8, x0, #0xe0",
+        "36884ec: ldr x9, [x8]",
+        "36884f0: cbz x9, #0x368851c",
+        "36884f4: ldr w10, [x9, #0xc]",
+        "36884f8: ldr w8, [x8, #8]",
+        "36884fc: cmp w10, w8",
+        "3688500: b.ne #0x368851c",
+        "3688504: ldr x8, [x9, #0x88]",
+        "3688508: cbz x8, #0x368851c",
+        "368850c: ldr w8, [x8, #0x268]",
+        "3688510: cmp w8, #0",
+        "3688514: cset w19, ne",
+        "3688518: b #0x3688520",
+        "368851c: mov w19, wzr",
+        "3688520: ldr w8, [x0, #8]",
+        "3688524: subs w8, w8, #1",
+        "3688528: str w8, [x0, #8]",
+        "368852c: b.ne #0x368853c",
+        "3688530: ldr x8, [x0]",
+        "3688534: ldr x8, [x8, #0x10]",
+        "3688538: blr x8",
+        "368853c: mov w0, w19",
+        "3688540: ldp x30, x19, [sp, #0x20]",
+        "3688544: add sp, sp, #0x30",
+        "3688548: ret ",
+        "368854c: stp xzr, xzr, [sp, #8]",
+        "3688550: str xzr, [sp, #0x18]",
+        "3688554: bl #0x1fe8e3c"
+      ]
+    },
+    {
+      "name": "whole ordinary strategy request including cleanup",
+      "rva": "0x2db673c",
+      "length": 984,
+      "bytesHex": "ff8301d1fe5f03a9f65704a9f44f05a9150840f9a8ae40f9081c00b4080d40b9a96241b91f01096b811b0054a9ba40f9491b00b4280d40b9aa7a41b91f010a6bc11a0054f40301aa0a00eed2286140f9ffff01a9ea1700f9880000b52ac940b9f3031faa2a090034f30308aa2081cc3ce80f00f9e003823c880800b4690e40b90a00261e3f010a6ba10000546a2641294a0500116a0a00b9ea2340b93f010a6b4107005469f240f9090100b4290d40b90b8107916aea41b9088103913f010a6b6801889a0200001408810391000140f9c00500b4090c40b90a0940b93f010a6b410500540081c03ce00300f9e083803c0824412908050011080800b9e80b40b93f01086b21040054084440f9080300b408254239c8020034a8eb0090a0ae40f908a144f9e1031f2a00013fd6a0010036a8eb0090a0ae40f9084144f9e1031f2a22008052e3031f2a00013fd6a8eb0090a0ae40f9080944f9e1031f2a00013fd6e0030091b463fa9780000014080840b908050071080800b981000054080040f9080940f900013fd6a8eb0090a0ae40f9087143f900013fd6b6ae40f9890240f9c0b240f9c86a41b91f0009eb81000054890a40b91f01096b20030054600100b4090c40b93f01086b01010054080840b908050071080800b981000054080040f9080940f900013fd6880240f9c8b200f9890640f9c9b600f98a0a40f9caba00f9e80000b40a0d40b95f01096b81000054090940b929050011090900b9e8eb00f0a0ba40f9085d47f900013fd6e803002aa0ae40f9c8010036a8eb0090081944f9e10314aae2031f2a00013fd660030037a0ae40f9080040f908e540f9e10314aae2031f2a00013fd614000014a8eb009008b141f981008052e2031f2ae3031f2ae4031f2a00013fd6a8eb0090a0ae40f908a144f9e1031f2a00013fd6e0000037a0ae40f9080040f908e540f9e10314aae2031f2a00013fd6a8ba40f9145540f9f40300b4890e40b90ab140b93f010a6b61030054d7e4009036008052e82645f9f603003940008052e1030091a01da07200013fd6e8034039f603003988920339a8ba40f9145540f9e82645f9c0008052e1030091a01da07200013fd6e803403989e800b088ae0239a8ba40f9005540f928e541f900013fd6a8ba40f9002141f9200100b4090c40b9084942b93f01086ba100005448f2009008ad45f92100805200013fd6b30100b4680e40b9e92340b91f01096b21010054680a40b908050071680a00b9a1000054680240f9080940f9e00313aa00013fd6f44f45a9f65744a9fe5f43a9ff830191c0035fd6d5c8c897f30300aae00300911f63fa9703000014d0c8c897f30300aae06300917a41fa97e00313aad0b4c897",
+      "sha256": "087ff5534828b5f4ce65267e05cb561d8b4f6af9ec59d19ebe3e86205a7a834b",
+      "instructions": [
+        "2db673c: sub sp, sp, #0x60",
+        "2db6740: stp x30, x23, [sp, #0x30]",
+        "2db6744: stp x22, x21, [sp, #0x40]",
+        "2db6748: stp x20, x19, [sp, #0x50]",
+        "2db674c: ldr x21, [x0, #0x10]",
+        "2db6750: ldr x8, [x21, #0x158]",
+        "2db6754: cbz x8, #0x2db6ad4",
+        "2db6758: ldr w8, [x8, #0xc]",
+        "2db675c: ldr w9, [x21, #0x160]",
+        "2db6760: cmp w8, w9",
+        "2db6764: b.ne #0x2db6ad4",
+        "2db6768: ldr x9, [x21, #0x170]",
+        "2db676c: cbz x9, #0x2db6ad4",
+        "2db6770: ldr w8, [x9, #0xc]",
+        "2db6774: ldr w10, [x21, #0x178]",
+        "2db6778: cmp w8, w10",
+        "2db677c: b.ne #0x2db6ad4",
+        "2db6780: mov x20, x1",
+        "2db6784: mov x10, #0x7000000000000000",
+        "2db6788: ldr x8, [x9, #0xc0]",
+        "2db678c: stp xzr, xzr, [sp, #0x18]",
+        "2db6790: str x10, [sp, #0x28]",
+        "2db6794: cbnz x8, #0x2db67a4",
+        "2db6798: ldr w10, [x9, #0xc8]",
+        "2db679c: mov x19, xzr",
+        "2db67a0: cbz w10, #0x2db68c4",
+        "2db67a4: mov x19, x8",
+        "2db67a8: ldur q0, [x9, #0xc8]",
+        "2db67ac: str x8, [sp, #0x18]",
+        "2db67b0: stur q0, [sp, #0x20]",
+        "2db67b4: cbz x8, #0x2db68c4",
+        "2db67b8: ldr w9, [x19, #0xc]",
+        "2db67bc: fmov w10, s0",
+        "2db67c0: cmp w9, w10",
+        "2db67c4: b.ne #0x2db67d8",
+        "2db67c8: ldp w10, w9, [x19, #8]",
+        "2db67cc: add w10, w10, #1",
+        "2db67d0: str w10, [x19, #8]",
+        "2db67d4: ldr w10, [sp, #0x20]",
+        "2db67d8: cmp w9, w10",
+        "2db67dc: b.ne #0x2db68c4",
+        "2db67e0: ldr x9, [x19, #0x1e0]",
+        "2db67e4: cbz x9, #0x2db6804",
+        "2db67e8: ldr w9, [x9, #0xc]",
+        "2db67ec: add x11, x8, #0x1e0",
+        "2db67f0: ldr w10, [x19, #0x1e8]",
+        "2db67f4: add x8, x8, #0xe0",
+        "2db67f8: cmp w9, w10",
+        "2db67fc: csel x8, x11, x8, eq",
+        "2db6800: b #0x2db6808",
+        "2db6804: add x8, x8, #0xe0",
+        "2db6808: ldr x0, [x8]",
+        "2db680c: cbz x0, #0x2db68c4",
+        "2db6810: ldr w9, [x0, #0xc]",
+        "2db6814: ldr w10, [x8, #8]",
+        "2db6818: cmp w9, w10",
+        "2db681c: b.ne #0x2db68c4",
+        "2db6820: ldur q0, [x8, #8]",
+        "2db6824: str x0, [sp]",
+        "2db6828: stur q0, [sp, #8]",
+        "2db682c: ldp w8, w9, [x0, #8]",
+        "2db6830: add w8, w8, #1",
+        "2db6834: str w8, [x0, #8]",
+        "2db6838: ldr w8, [sp, #8]",
+        "2db683c: cmp w9, w8",
+        "2db6840: b.ne #0x2db68c4",
+        "2db6844: ldr x8, [x0, #0x88]",
+        "2db6848: cbz x8, #0x2db68a8",
+        "2db684c: ldrb w8, [x8, #0x89]",
+        "2db6850: cbz w8, #0x2db68a8",
+        "2db6854: adrp x8, #0x4b2a000",
+        "2db6858: ldr x0, [x21, #0x158]",
+        "2db685c: ldr x8, [x8, #0x940]",
+        "2db6860: mov w1, wzr",
+        "2db6864: blr x8",
+        "2db6868: tbz w0, #0, #0x2db689c",
+        "2db686c: adrp x8, #0x4b2a000",
+        "2db6870: ldr x0, [x21, #0x158]",
+        "2db6874: ldr x8, [x8, #0x880]",
+        "2db6878: mov w1, wzr",
+        "2db687c: mov w2, #1",
+        "2db6880: mov w3, wzr",
+        "2db6884: blr x8",
+        "2db6888: adrp x8, #0x4b2a000",
+        "2db688c: ldr x0, [x21, #0x158]",
+        "2db6890: ldr x8, [x8, #0x810]",
+        "2db6894: mov w1, wzr",
+        "2db6898: blr x8",
+        "2db689c: mov x0, sp",
+        "2db68a0: bl #0x2c4f770",
+        "2db68a4: b #0x2db6aa4",
+        "2db68a8: ldr w8, [x0, #8]",
+        "2db68ac: subs w8, w8, #1",
+        "2db68b0: str w8, [x0, #8]",
+        "2db68b4: b.ne #0x2db68c4",
+        "2db68b8: ldr x8, [x0]",
+        "2db68bc: ldr x8, [x8, #0x10]",
+        "2db68c0: blr x8",
+        "2db68c4: adrp x8, #0x4b2a000",
+        "2db68c8: ldr x0, [x21, #0x158]",
+        "2db68cc: ldr x8, [x8, #0x6e0]",
+        "2db68d0: blr x8",
+        "2db68d4: ldr x22, [x21, #0x158]",
+        "2db68d8: ldr x9, [x20]",
+        "2db68dc: ldr x0, [x22, #0x160]",
+        "2db68e0: ldr w8, [x22, #0x168]",
+        "2db68e4: cmp x0, x9",
+        "2db68e8: b.ne #0x2db68f8",
+        "2db68ec: ldr w9, [x20, #8]",
+        "2db68f0: cmp w8, w9",
+        "2db68f4: b.eq #0x2db6958",
+        "2db68f8: cbz x0, #0x2db6924",
+        "2db68fc: ldr w9, [x0, #0xc]",
+        "2db6900: cmp w9, w8",
+        "2db6904: b.ne #0x2db6924",
+        "2db6908: ldr w8, [x0, #8]",
+        "2db690c: subs w8, w8, #1",
+        "2db6910: str w8, [x0, #8]",
+        "2db6914: b.ne #0x2db6924",
+        "2db6918: ldr x8, [x0]",
+        "2db691c: ldr x8, [x8, #0x10]",
+        "2db6920: blr x8",
+        "2db6924: ldr x8, [x20]",
+        "2db6928: str x8, [x22, #0x160]",
+        "2db692c: ldr x9, [x20, #8]",
+        "2db6930: str x9, [x22, #0x168]",
+        "2db6934: ldr x10, [x20, #0x10]",
+        "2db6938: str x10, [x22, #0x170]",
+        "2db693c: cbz x8, #0x2db6958",
+        "2db6940: ldr w10, [x8, #0xc]",
+        "2db6944: cmp w10, w9",
+        "2db6948: b.ne #0x2db6958",
+        "2db694c: ldr w9, [x8, #8]",
+        "2db6950: add w9, w9, #1",
+        "2db6954: str w9, [x8, #8]",
+        "2db6958: adrp x8, #0x4b35000",
+        "2db695c: ldr x0, [x21, #0x170]",
+        "2db6960: ldr x8, [x8, #0xeb8]",
+        "2db6964: blr x8",
+        "2db6968: mov w8, w0",
+        "2db696c: ldr x0, [x21, #0x158]",
+        "2db6970: tbz w8, #0, #0x2db69a8",
+        "2db6974: adrp x8, #0x4b2a000",
+        "2db6978: ldr x8, [x8, #0x830]",
+        "2db697c: mov x1, x20",
+        "2db6980: mov w2, wzr",
+        "2db6984: blr x8",
+        "2db6988: tbnz w0, #0, #0x2db69f4",
+        "2db698c: ldr x0, [x21, #0x158]",
+        "2db6990: ldr x8, [x0]",
+        "2db6994: ldr x8, [x8, #0x1c8]",
+        "2db6998: mov x1, x20",
+        "2db699c: mov w2, wzr",
+        "2db69a0: blr x8",
+        "2db69a4: b #0x2db69f4",
+        "2db69a8: adrp x8, #0x4b2a000",
+        "2db69ac: ldr x8, [x8, #0x360]",
+        "2db69b0: mov w1, #4",
+        "2db69b4: mov w2, wzr",
+        "2db69b8: mov w3, wzr",
+        "2db69bc: mov w4, wzr",
+        "2db69c0: blr x8",
+        "2db69c4: adrp x8, #0x4b2a000",
+        "2db69c8: ldr x0, [x21, #0x158]",
+        "2db69cc: ldr x8, [x8, #0x940]",
+        "2db69d0: mov w1, wzr",
+        "2db69d4: blr x8",
+        "2db69d8: tbnz w0, #0, #0x2db69f4",
+        "2db69dc: ldr x0, [x21, #0x158]",
+        "2db69e0: ldr x8, [x0]",
+        "2db69e4: ldr x8, [x8, #0x1c8]",
+        "2db69e8: mov x1, x20",
+        "2db69ec: mov w2, wzr",
+        "2db69f0: blr x8",
+        "2db69f4: ldr x8, [x21, #0x170]",
+        "2db69f8: ldr x20, [x8, #0xa8]",
+        "2db69fc: cbz x20, #0x2db6a78",
+        "2db6a00: ldr w9, [x20, #0xc]",
+        "2db6a04: ldr w10, [x8, #0xb0]",
+        "2db6a08: cmp w9, w10",
+        "2db6a0c: b.ne #0x2db6a78",
+        "2db6a10: adrp x23, #0x4a4e000",
+        "2db6a14: mov w22, #1",
+        "2db6a18: ldr x8, [x23, #0xa48]",
+        "2db6a1c: strb w22, [sp]",
+        "2db6a20: mov w0, #2",
+        "2db6a24: mov x1, sp",
+        "2db6a28: movk w0, #0xed, lsl #16",
+        "2db6a2c: blr x8",
+        "2db6a30: ldrb w8, [sp]",
+        "2db6a34: strb w22, [sp]",
+        "2db6a38: strb w8, [x20, #0xe4]",
+        "2db6a3c: ldr x8, [x21, #0x170]",
+        "2db6a40: ldr x20, [x8, #0xa8]",
+        "2db6a44: ldr x8, [x23, #0xa48]",
+        "2db6a48: mov w0, #6",
+        "2db6a4c: mov x1, sp",
+        "2db6a50: movk w0, #0xed, lsl #16",
+        "2db6a54: blr x8",
+        "2db6a58: ldrb w8, [sp]",
+        "2db6a5c: adrp x9, #0x4ac7000",
+        "2db6a60: strb w8, [x20, #0xab]",
+        "2db6a64: ldr x8, [x21, #0x170]",
+        "2db6a68: ldr x0, [x8, #0xa8]",
+        "2db6a6c: ldr x8, [x9, #0x3c8]",
+        "2db6a70: blr x8",
+        "2db6a74: ldr x8, [x21, #0x170]",
+        "2db6a78: ldr x0, [x8, #0x240]",
+        "2db6a7c: cbz x0, #0x2db6aa0",
+        "2db6a80: ldr w9, [x0, #0xc]",
+        "2db6a84: ldr w8, [x8, #0x248]",
+        "2db6a88: cmp w9, w8",
+        "2db6a8c: b.ne #0x2db6aa0",
+        "2db6a90: adrp x8, #0x4bfe000",
+        "2db6a94: ldr x8, [x8, #0xb58]",
+        "2db6a98: mov w1, #1",
+        "2db6a9c: blr x8",
+        "2db6aa0: cbz x19, #0x2db6ad4",
+        "2db6aa4: ldr w8, [x19, #0xc]",
+        "2db6aa8: ldr w9, [sp, #0x20]",
+        "2db6aac: cmp w8, w9",
+        "2db6ab0: b.ne #0x2db6ad4",
+        "2db6ab4: ldr w8, [x19, #8]",
+        "2db6ab8: subs w8, w8, #1",
+        "2db6abc: str w8, [x19, #8]",
+        "2db6ac0: b.ne #0x2db6ad4",
+        "2db6ac4: ldr x8, [x19]",
+        "2db6ac8: ldr x8, [x8, #0x10]",
+        "2db6acc: mov x0, x19",
+        "2db6ad0: blr x8",
+        "2db6ad4: ldp x20, x19, [sp, #0x50]",
+        "2db6ad8: ldp x22, x21, [sp, #0x40]",
+        "2db6adc: ldp x30, x23, [sp, #0x30]",
+        "2db6ae0: add sp, sp, #0x60",
+        "2db6ae4: ret ",
+        "2db6ae8: bl #0x1fe8e3c",
+        "2db6aec: mov x19, x0",
+        "2db6af0: mov x0, sp",
+        "2db6af4: bl #0x2c4f770",
+        "2db6af8: b #0x2db6b04",
+        "2db6afc: bl #0x1fe8e3c",
+        "2db6b00: mov x19, x0",
+        "2db6b04: add x0, sp, #0x18",
+        "2db6b08: bl #0x2c470f0",
+        "2db6b0c: mov x0, x19",
+        "2db6b10: bl #0x1fe3e50"
+      ]
+    },
+    {
+      "name": "ordinary request thunk",
+      "rva": "0x2db6b14",
+      "length": 12,
+      "bytesHex": "08e9009003a540f960001fd6",
+      "sha256": "57a084796791c0c517138917cf3c0d02f917736ef027299adeff482307cd3dba",
+      "instructions": [
+        "2db6b14: adrp x8, #0x4ad6000",
+        "2db6b18: ldr x3, [x8, #0x148]",
+        "2db6b1c: br x3"
+      ]
+    },
+    {
+      "name": "whole ordinary strategy release",
+      "rva": "0x2db6b20",
+      "length": 264,
+      "bytesHex": "fe0f1df8f65701a9f44f02a9130840f968ae40f9280700b4090d40b96a6241b93f010a6ba106005469ba40f9690600b4290d40b96a7a41b93f010a6be10500541f5500b968ba40f9095540f9290400b4290d40b90ab140b93f010a6ba1030054a8eb009060ae40f955008052b51da072087145f900013fd6d4e400904001003768ba40f9a0120011e1230091ff230039165540f9882645f900013fd6e8234039c8ae023968ba40f940008052e1330091a01da072ff330039155540f9882645f900013fd6e8334039a892033968ba40f9002141f9200100b4090c40b9084942b93f01086ba100005448f20090e1031f2a08ad45f900013fd6f44f42a9f65741a9fe0743f8c0035fd6",
+      "sha256": "7143a8535bc3b0bb07832fb59cc8679114c6e077fef75fc5d863507845189729",
+      "instructions": [
+        "2db6b20: str x30, [sp, #-0x30]!",
+        "2db6b24: stp x22, x21, [sp, #0x10]",
+        "2db6b28: stp x20, x19, [sp, #0x20]",
+        "2db6b2c: ldr x19, [x0, #0x10]",
+        "2db6b30: ldr x8, [x19, #0x158]",
+        "2db6b34: cbz x8, #0x2db6c18",
+        "2db6b38: ldr w9, [x8, #0xc]",
+        "2db6b3c: ldr w10, [x19, #0x160]",
+        "2db6b40: cmp w9, w10",
+        "2db6b44: b.ne #0x2db6c18",
+        "2db6b48: ldr x9, [x19, #0x170]",
+        "2db6b4c: cbz x9, #0x2db6c18",
+        "2db6b50: ldr w9, [x9, #0xc]",
+        "2db6b54: ldr w10, [x19, #0x178]",
+        "2db6b58: cmp w9, w10",
+        "2db6b5c: b.ne #0x2db6c18",
+        "2db6b60: str wzr, [x8, #0x54]",
+        "2db6b64: ldr x8, [x19, #0x170]",
+        "2db6b68: ldr x9, [x8, #0xa8]",
+        "2db6b6c: cbz x9, #0x2db6bf0",
+        "2db6b70: ldr w9, [x9, #0xc]",
+        "2db6b74: ldr w10, [x8, #0xb0]",
+        "2db6b78: cmp w9, w10",
+        "2db6b7c: b.ne #0x2db6bf0",
+        "2db6b80: adrp x8, #0x4b2a000",
+        "2db6b84: ldr x0, [x19, #0x158]",
+        "2db6b88: mov w21, #2",
+        "2db6b8c: movk w21, #0xed, lsl #16",
+        "2db6b90: ldr x8, [x8, #0xae0]",
+        "2db6b94: blr x8",
+        "2db6b98: adrp x20, #0x4a4e000",
+        "2db6b9c: tbnz w0, #0, #0x2db6bc4",
+        "2db6ba0: ldr x8, [x19, #0x170]",
+        "2db6ba4: add w0, w21, #4",
+        "2db6ba8: add x1, sp, #8",
+        "2db6bac: strb wzr, [sp, #8]",
+        "2db6bb0: ldr x22, [x8, #0xa8]",
+        "2db6bb4: ldr x8, [x20, #0xa48]",
+        "2db6bb8: blr x8",
+        "2db6bbc: ldrb w8, [sp, #8]",
+        "2db6bc0: strb w8, [x22, #0xab]",
+        "2db6bc4: ldr x8, [x19, #0x170]",
+        "2db6bc8: mov w0, #2",
+        "2db6bcc: add x1, sp, #0xc",
+        "2db6bd0: movk w0, #0xed, lsl #16",
+        "2db6bd4: strb wzr, [sp, #0xc]",
+        "2db6bd8: ldr x21, [x8, #0xa8]",
+        "2db6bdc: ldr x8, [x20, #0xa48]",
+        "2db6be0: blr x8",
+        "2db6be4: ldrb w8, [sp, #0xc]",
+        "2db6be8: strb w8, [x21, #0xe4]",
+        "2db6bec: ldr x8, [x19, #0x170]",
+        "2db6bf0: ldr x0, [x8, #0x240]",
+        "2db6bf4: cbz x0, #0x2db6c18",
+        "2db6bf8: ldr w9, [x0, #0xc]",
+        "2db6bfc: ldr w8, [x8, #0x248]",
+        "2db6c00: cmp w9, w8",
+        "2db6c04: b.ne #0x2db6c18",
+        "2db6c08: adrp x8, #0x4bfe000",
+        "2db6c0c: mov w1, wzr",
+        "2db6c10: ldr x8, [x8, #0xb58]",
+        "2db6c14: blr x8",
+        "2db6c18: ldp x20, x19, [sp, #0x20]",
+        "2db6c1c: ldp x22, x21, [sp, #0x10]",
+        "2db6c20: ldr x30, [sp], #0x30",
+        "2db6c24: ret "
+      ]
+    },
+    {
+      "name": "ordinary release thunk",
+      "rva": "0x2db6c28",
+      "length": 12,
+      "bytesHex": "08e9009002ad40f940001fd6",
+      "sha256": "3bd8ce1ca3bd24a02e71ee70f84efdd3ea67c114f0d5804b1bd88312f771156a",
+      "instructions": [
+        "2db6c28: adrp x8, #0x4ad6000",
+        "2db6c2c: ldr x2, [x8, #0x158]",
+        "2db6c30: br x2"
+      ]
+    },
+    {
+      "name": "whole current-skill/common-force branch selector",
+      "rva": "0x3689fa8",
+      "length": 80,
+      "bytesHex": "083c40f9a80000b4080d40b9098040b91f01096b40010054085440f9480100b4090d40b90ab040b93f010a6bc10000540895c2391f0100716d00005420008052c0035fd668a5009001fd46f920001fd6",
+      "sha256": "ecb0eb5ec9e659f02cc08f90a2d5981b32a08e910f17eb220d5a7485a160056f",
+      "instructions": [
+        "3689fa8: ldr x8, [x0, #0x78]",
+        "3689fac: cbz x8, #0x3689fc0",
+        "3689fb0: ldr w8, [x8, #0xc]",
+        "3689fb4: ldr w9, [x0, #0x80]",
+        "3689fb8: cmp w8, w9",
+        "3689fbc: b.eq #0x3689fe4",
+        "3689fc0: ldr x8, [x0, #0xa8]",
+        "3689fc4: cbz x8, #0x3689fec",
+        "3689fc8: ldr w9, [x8, #0xc]",
+        "3689fcc: ldr w10, [x0, #0xb0]",
+        "3689fd0: cmp w9, w10",
+        "3689fd4: b.ne #0x3689fec",
+        "3689fd8: ldrsb w8, [x8, #0xa5]",
+        "3689fdc: cmp w8, #0",
+        "3689fe0: b.le #0x3689fec",
+        "3689fe4: mov w0, #1",
+        "3689fe8: ret ",
+        "3689fec: adrp x8, #0x4b35000",
+        "3689ff0: ldr x1, [x8, #0xdf8]",
+        "3689ff4: br x1"
+      ]
+    },
+    {
+      "name": "whole common replay controller",
+      "rva": "0x358f348",
+      "length": 476,
+      "bytesHex": "ff4301d1fe5f02a9f65703a9f44f04a9e8a500f0090840f9f50300aaa0068052f40301aa002ca07221d10091080945f9f603022a00013fd6a85240b91f050071e0050054a80a40f929ad00d0e103162a00b940f928cd44f900013fd600050037a80a40f909a100b00a038052df42007108b940f9290142f91f2003d5c822aa9b290140f9080103910831899a130140f9730000b5090940b9290300340081c03cf30700f9e003813cb30200b4680e40b91700261e1f01176ba10000546922412929050011690a00b9f71340b91f01176b21010054a80240f961d64039087140f9e00315aae20314aae303162a00013fd640010036f5031f2a27000014f5031f2ae003152af44f44a9f65743a9fe5f42a9ff430191c0035fd6a85240b91f11007101020054a80a40f908b940f9005540f9000300b4090c40b908b140b93f01086b81020054c8a9009035008052083542f9e10314aa2200805200013fd60e000014c8ac00f0087143f9e00315aa00013fd6c8ac00f008b141f9e00315aa81008052e2031f2ae3031f2ae4031f2a00013fd635008052680e40b91f01176b21fbff54680a40b908050071680a00b9a1faff54680240f9080940f9e00313aa00013fd6d0ffff174c66a997f30300aae0230091f6deda97e00313aa4c52a997",
+      "sha256": "486aa6be92eaa0aeae05183da2937496ec9817907cfa885a5e262f291f08f917",
+      "instructions": [
+        "358f348: sub sp, sp, #0x50",
+        "358f34c: stp x30, x23, [sp, #0x20]",
+        "358f350: stp x22, x21, [sp, #0x30]",
+        "358f354: stp x20, x19, [sp, #0x40]",
+        "358f358: adrp x8, #0x4a4e000",
+        "358f35c: ldr x9, [x0, #0x10]",
+        "358f360: mov x21, x0",
+        "358f364: mov w0, #0x35",
+        "358f368: mov x20, x1",
+        "358f36c: movk w0, #0x160, lsl #16",
+        "358f370: add x1, x9, #0x34",
+        "358f374: ldr x8, [x8, #0xa10]",
+        "358f378: mov w22, w2",
+        "358f37c: blr x8",
+        "358f380: ldr w8, [x21, #0x50]",
+        "358f384: cmp w8, #1",
+        "358f388: b.eq #0x358f444",
+        "358f38c: ldr x8, [x21, #0x10]",
+        "358f390: adrp x9, #0x4b35000",
+        "358f394: mov w1, w22",
+        "358f398: ldr x0, [x8, #0x170]",
+        "358f39c: ldr x8, [x9, #0x998]",
+        "358f3a0: blr x8",
+        "358f3a4: tbnz w0, #0, #0x358f444",
+        "358f3a8: ldr x8, [x21, #0x10]",
+        "358f3ac: adrp x9, #0x49b0000",
+        "358f3b0: mov w10, #0x18",
+        "358f3b4: cmp w22, #0x10",
+        "358f3b8: ldr x8, [x8, #0x170]",
+        "358f3bc: ldr x9, [x9, #0x400]",
+        "358f3c0: nop ",
+        "358f3c4: umaddl x8, w22, w10, x8",
+        "358f3c8: ldr x9, [x9]",
+        "358f3cc: add x8, x8, #0xc0",
+        "358f3d0: csel x8, x8, x9, lo",
+        "358f3d4: ldr x19, [x8]",
+        "358f3d8: cbnz x19, #0x358f3e4",
+        "358f3dc: ldr w9, [x8, #8]",
+        "358f3e0: cbz w9, #0x358f444",
+        "358f3e4: ldur q0, [x8, #8]",
+        "358f3e8: str x19, [sp, #8]",
+        "358f3ec: stur q0, [sp, #0x10]",
+        "358f3f0: cbz x19, #0x358f444",
+        "358f3f4: ldr w8, [x19, #0xc]",
+        "358f3f8: fmov w23, s0",
+        "358f3fc: cmp w8, w23",
+        "358f400: b.ne #0x358f414",
+        "358f404: ldp w9, w8, [x19, #8]",
+        "358f408: add w9, w9, #1",
+        "358f40c: str w9, [x19, #8]",
+        "358f410: ldr w23, [sp, #0x10]",
+        "358f414: cmp w8, w23",
+        "358f418: b.ne #0x358f43c",
+        "358f41c: ldr x8, [x21]",
+        "358f420: ldrb w1, [x19, #0x35]",
+        "358f424: ldr x8, [x8, #0xe0]",
+        "358f428: mov x0, x21",
+        "358f42c: mov x2, x20",
+        "358f430: mov w3, w22",
+        "358f434: blr x8",
+        "358f438: tbz w0, #0, #0x358f460",
+        "358f43c: mov w21, wzr",
+        "358f440: b #0x358f4dc",
+        "358f444: mov w21, wzr",
+        "358f448: mov w0, w21",
+        "358f44c: ldp x20, x19, [sp, #0x40]",
+        "358f450: ldp x22, x21, [sp, #0x30]",
+        "358f454: ldp x30, x23, [sp, #0x20]",
+        "358f458: add sp, sp, #0x50",
+        "358f45c: ret ",
+        "358f460: ldr w8, [x21, #0x50]",
+        "358f464: cmp w8, #4",
+        "358f468: b.ne #0x358f4a8",
+        "358f46c: ldr x8, [x21, #0x10]",
+        "358f470: ldr x8, [x8, #0x170]",
+        "358f474: ldr x0, [x8, #0xa8]",
+        "358f478: cbz x0, #0x358f4d8",
+        "358f47c: ldr w9, [x0, #0xc]",
+        "358f480: ldr w8, [x8, #0xb0]",
+        "358f484: cmp w9, w8",
+        "358f488: b.ne #0x358f4d8",
+        "358f48c: adrp x8, #0x4ac7000",
+        "358f490: mov w21, #1",
+        "358f494: ldr x8, [x8, #0x468]",
+        "358f498: mov x1, x20",
+        "358f49c: mov w2, #1",
+        "358f4a0: blr x8",
+        "358f4a4: b #0x358f4dc",
+        "358f4a8: adrp x8, #0x4b2a000",
+        "358f4ac: ldr x8, [x8, #0x6e0]",
+        "358f4b0: mov x0, x21",
+        "358f4b4: blr x8",
+        "358f4b8: adrp x8, #0x4b2a000",
+        "358f4bc: ldr x8, [x8, #0x360]",
+        "358f4c0: mov x0, x21",
+        "358f4c4: mov w1, #4",
+        "358f4c8: mov w2, wzr",
+        "358f4cc: mov w3, wzr",
+        "358f4d0: mov w4, wzr",
+        "358f4d4: blr x8",
+        "358f4d8: mov w21, #1",
+        "358f4dc: ldr w8, [x19, #0xc]",
+        "358f4e0: cmp w8, w23",
+        "358f4e4: b.ne #0x358f448",
+        "358f4e8: ldr w8, [x19, #8]",
+        "358f4ec: subs w8, w8, #1",
+        "358f4f0: str w8, [x19, #8]",
+        "358f4f4: b.ne #0x358f448",
+        "358f4f8: ldr x8, [x19]",
+        "358f4fc: ldr x8, [x8, #0x10]",
+        "358f500: mov x0, x19",
+        "358f504: blr x8",
+        "358f508: b #0x358f448",
+        "358f50c: bl #0x1fe8e3c",
+        "358f510: mov x19, x0",
+        "358f514: add x0, sp, #8",
+        "358f518: bl #0x2c470f0",
+        "358f51c: mov x0, x19",
+        "358f520: bl #0x1fe3e50"
+      ]
+    },
+    {
+      "name": "whole ability-counter query",
+      "rva": "0x36853d0",
+      "length": 160,
+      "bytesHex": "fe57bea9f44f01a988a50090b3019052f403012af50300aab330a07208ed45f900013fd680000036a8ca348b08b542b9080200349f3e007189000054f4031f2a730600110f000014a84a348b087542b91f0500718b000054a822d0390825d41ac8000036f4031f2a730e001105000014f4031f2a03000014730a001134008052489e00b0e003132a08e544f900013fd6e003142af44f41a9fe57c2a8c0035fd6",
+      "sha256": "0953f404e808d49cc185ec227ea84c9598ad83c8b51dfc051b15ab7f1cb5f384",
+      "instructions": [
+        "36853d0: stp x30, x21, [sp, #-0x20]!",
+        "36853d4: stp x20, x19, [sp, #0x10]",
+        "36853d8: adrp x8, #0x4b35000",
+        "36853dc: mov w19, #0x800d",
+        "36853e0: mov w20, w1",
+        "36853e4: mov x21, x0",
+        "36853e8: movk w19, #0x185, lsl #16",
+        "36853ec: ldr x8, [x8, #0xbd8]",
+        "36853f0: blr x8",
+        "36853f4: tbz w0, #0, #0x3685404",
+        "36853f8: add x8, x21, w20, sxtw #2",
+        "36853fc: ldr w8, [x8, #0x2b4]",
+        "3685400: cbz w8, #0x3685440",
+        "3685404: cmp w20, #0xf",
+        "3685408: b.ls #0x3685418",
+        "368540c: mov w20, wzr",
+        "3685410: add w19, w19, #1",
+        "3685414: b #0x3685450",
+        "3685418: add x8, x21, w20, uxtw #2",
+        "368541c: ldr w8, [x8, #0x274]",
+        "3685420: cmp w8, #1",
+        "3685424: b.lt #0x3685434",
+        "3685428: ldrsb w8, [x21, #0x408]",
+        "368542c: lsr w8, w8, w20",
+        "3685430: tbz w8, #0, #0x3685448",
+        "3685434: mov w20, wzr",
+        "3685438: add w19, w19, #3",
+        "368543c: b #0x3685450",
+        "3685440: mov w20, wzr",
+        "3685444: b #0x3685450",
+        "3685448: add w19, w19, #2",
+        "368544c: mov w20, #1",
+        "3685450: adrp x8, #0x4a4e000",
+        "3685454: mov w0, w19",
+        "3685458: ldr x8, [x8, #0x9c8]",
+        "368545c: blr x8",
+        "3685460: mov w0, w20",
+        "3685464: ldp x20, x19, [sp, #0x10]",
+        "3685468: ldp x30, x21, [sp], #0x20",
+        "368546c: ret "
+      ]
+    },
+    {
+      "name": "common callback thunk",
+      "rva": "0x35a6f0c",
+      "length": 12,
+      "bytesHex": "28ac00b0044d46f980001fd6",
+      "sha256": "d2b147e67ec813aab8e5dcd3c8ea3a3282592f702f8b33c0017088daf5e91327",
+      "instructions": [
+        "35a6f0c: adrp x8, #0x4b2b000",
+        "35a6f10: ldr x4, [x8, #0xc98]",
+        "35a6f14: br x4"
+      ]
+    },
+    {
+      "name": "whole common callback",
+      "rva": "0x35a6ea8",
+      "length": 100,
+      "bytesHex": "fe0f1ef8f44f01a928ac0090f30302aaf40300aa086141f900013fd6880a40f909b940f9e803002a205540f9880000370894c2391f050071eb00005408a900b0e10313aa082d42f900013fd62000805202000014e0031f2af44f41a9fe0742f8c0035fd6",
+      "sha256": "58ce9f03fb8bcf3adf080b8d4d890e5ce78625172ee5cea05b935880c391400c",
+      "instructions": [
+        "35a6ea8: str x30, [sp, #-0x20]!",
+        "35a6eac: stp x20, x19, [sp, #0x10]",
+        "35a6eb0: adrp x8, #0x4b2a000",
+        "35a6eb4: mov x19, x2",
+        "35a6eb8: mov x20, x0",
+        "35a6ebc: ldr x8, [x8, #0x2c0]",
+        "35a6ec0: blr x8",
+        "35a6ec4: ldr x8, [x20, #0x10]",
+        "35a6ec8: ldr x9, [x8, #0x170]",
+        "35a6ecc: mov w8, w0",
+        "35a6ed0: ldr x0, [x9, #0xa8]",
+        "35a6ed4: tbnz w8, #0, #0x35a6ee4",
+        "35a6ed8: ldrsb w8, [x0, #0xa5]",
+        "35a6edc: cmp w8, #1",
+        "35a6ee0: b.lt #0x35a6efc",
+        "35a6ee4: adrp x8, #0x4ac7000",
+        "35a6ee8: mov x1, x19",
+        "35a6eec: ldr x8, [x8, #0x458]",
+        "35a6ef0: blr x8",
+        "35a6ef4: mov w0, #1",
+        "35a6ef8: b #0x35a6f00",
+        "35a6efc: mov w0, wzr",
+        "35a6f00: ldp x20, x19, [sp, #0x10]",
+        "35a6f04: ldr x30, [sp], #0x20",
+        "35a6f08: ret "
+      ]
+    },
+    {
+      "name": "whole common abort query",
+      "rva": "0x3589be0",
+      "length": 60,
+      "bytesHex": "81010036fe0f1ff8080840f969ad0090e103032a00b940f928c545f900013fd608000052fe0741f800010012c0035fd62800805200010012c0035fd6",
+      "sha256": "3833ee09c0611295730b117af10c6caa1f2bf5bcc52d16d99734818f3f02ae14",
+      "instructions": [
+        "3589be0: tbz w1, #0, #0x3589c10",
+        "3589be4: str x30, [sp, #-0x10]!",
+        "3589be8: ldr x8, [x0, #0x10]",
+        "3589bec: adrp x9, #0x4b35000",
+        "3589bf0: mov w1, w3",
+        "3589bf4: ldr x0, [x8, #0x170]",
+        "3589bf8: ldr x8, [x9, #0xb88]",
+        "3589bfc: blr x8",
+        "3589c00: eor w8, w0, #1",
+        "3589c04: ldr x30, [sp], #0x10",
+        "3589c08: and w0, w8, #1",
+        "3589c0c: ret ",
+        "3589c10: mov w8, #1",
+        "3589c14: and w0, w8, #1",
+        "3589c18: ret "
+      ]
+    },
+    {
+      "name": "whole common storage",
+      "rva": "0x2c5fd2c",
+      "length": 420,
+      "bytesHex": "fe0f1ef8f44f01a968ef00f0f40301aaf30300aa0170039180009052082545f9801da07200013fd668724339e806003468ea40b96801003429f9009029612991290140f9290140f929d141f9298140b93f01086b620000542800805268b2033968d64339a8000034684e40b92900805268fa00b969f20339602a40f9890240f9685a40b91f0009eb81000054890a40b91f01096b20030054600100b4090c40b93f01086b01010054080840b908050071080800b981000054080040f9080940f900013fd6880240f9682a00f9890640f9692e00f98a0a40f96a3200f9e80000b40a0d40b95f01096b81000054090940b929050011090900b9280080527f52033968b202392500001468da423968040034602a40f9890240f9685a40b91f0009eb81000054890a40b91f01096b20030054600100b4090c40b93f01086b01010054080840b908050071080800b981000054080040f9080940f900013fd6880240f9682a00f9890640f9692e00f98a0a40f96a3200f9e80000b40a0d40b95f01096b81000054090940b929050011090900b92800805268b200b9f44f41a9fe0742f8c0035fd6",
+      "sha256": "f73978ee0b05742f4c392c6364a86a1c79c43f32a4507f40c7e52e20887d6885",
+      "instructions": [
+        "2c5fd2c: str x30, [sp, #-0x20]!",
+        "2c5fd30: stp x20, x19, [sp, #0x10]",
+        "2c5fd34: adrp x8, #0x4a4e000",
+        "2c5fd38: mov x20, x1",
+        "2c5fd3c: mov x19, x0",
+        "2c5fd40: add x1, x0, #0xdc",
+        "2c5fd44: mov w0, #0x8004",
+        "2c5fd48: ldr x8, [x8, #0xa48]",
+        "2c5fd4c: movk w0, #0xec, lsl #16",
+        "2c5fd50: blr x8",
+        "2c5fd54: ldrb w8, [x19, #0xdc]",
+        "2c5fd58: cbz w8, #0x2c5fe34",
+        "2c5fd5c: ldr w8, [x19, #0xe8]",
+        "2c5fd60: cbz w8, #0x2c5fd8c",
+        "2c5fd64: adrp x9, #0x4b83000",
+        "2c5fd68: add x9, x9, #0xa58",
+        "2c5fd6c: ldr x9, [x9]",
+        "2c5fd70: ldr x9, [x9]",
+        "2c5fd74: ldr x9, [x9, #0x3a0]",
+        "2c5fd78: ldr w9, [x9, #0x80]",
+        "2c5fd7c: cmp w9, w8",
+        "2c5fd80: b.hs #0x2c5fd8c",
+        "2c5fd84: mov w8, #1",
+        "2c5fd88: strb w8, [x19, #0xec]",
+        "2c5fd8c: ldrb w8, [x19, #0xf5]",
+        "2c5fd90: cbz w8, #0x2c5fda4",
+        "2c5fd94: ldr w8, [x19, #0x4c]",
+        "2c5fd98: mov w9, #1",
+        "2c5fd9c: str w8, [x19, #0xf8]",
+        "2c5fda0: strb w9, [x19, #0xfc]",
+        "2c5fda4: ldr x0, [x19, #0x50]",
+        "2c5fda8: ldr x9, [x20]",
+        "2c5fdac: ldr w8, [x19, #0x58]",
+        "2c5fdb0: cmp x0, x9",
+        "2c5fdb4: b.ne #0x2c5fdc4",
+        "2c5fdb8: ldr w9, [x20, #8]",
+        "2c5fdbc: cmp w8, w9",
+        "2c5fdc0: b.eq #0x2c5fe24",
+        "2c5fdc4: cbz x0, #0x2c5fdf0",
+        "2c5fdc8: ldr w9, [x0, #0xc]",
+        "2c5fdcc: cmp w9, w8",
+        "2c5fdd0: b.ne #0x2c5fdf0",
+        "2c5fdd4: ldr w8, [x0, #8]",
+        "2c5fdd8: subs w8, w8, #1",
+        "2c5fddc: str w8, [x0, #8]",
+        "2c5fde0: b.ne #0x2c5fdf0",
+        "2c5fde4: ldr x8, [x0]",
+        "2c5fde8: ldr x8, [x8, #0x10]",
+        "2c5fdec: blr x8",
+        "2c5fdf0: ldr x8, [x20]",
+        "2c5fdf4: str x8, [x19, #0x50]",
+        "2c5fdf8: ldr x9, [x20, #8]",
+        "2c5fdfc: str x9, [x19, #0x58]",
+        "2c5fe00: ldr x10, [x20, #0x10]",
+        "2c5fe04: str x10, [x19, #0x60]",
+        "2c5fe08: cbz x8, #0x2c5fe24",
+        "2c5fe0c: ldr w10, [x8, #0xc]",
+        "2c5fe10: cmp w10, w9",
+        "2c5fe14: b.ne #0x2c5fe24",
+        "2c5fe18: ldr w9, [x8, #8]",
+        "2c5fe1c: add w9, w9, #1",
+        "2c5fe20: str w9, [x8, #8]",
+        "2c5fe24: mov w8, #1",
+        "2c5fe28: strb wzr, [x19, #0xd4]",
+        "2c5fe2c: strb w8, [x19, #0xac]",
+        "2c5fe30: b #0x2c5fec4",
+        "2c5fe34: ldrb w8, [x19, #0xb6]",
+        "2c5fe38: cbz w8, #0x2c5fec4",
+        "2c5fe3c: ldr x0, [x19, #0x50]",
+        "2c5fe40: ldr x9, [x20]",
+        "2c5fe44: ldr w8, [x19, #0x58]",
+        "2c5fe48: cmp x0, x9",
+        "2c5fe4c: b.ne #0x2c5fe5c",
+        "2c5fe50: ldr w9, [x20, #8]",
+        "2c5fe54: cmp w8, w9",
+        "2c5fe58: b.eq #0x2c5febc",
+        "2c5fe5c: cbz x0, #0x2c5fe88",
+        "2c5fe60: ldr w9, [x0, #0xc]",
+        "2c5fe64: cmp w9, w8",
+        "2c5fe68: b.ne #0x2c5fe88",
+        "2c5fe6c: ldr w8, [x0, #8]",
+        "2c5fe70: subs w8, w8, #1",
+        "2c5fe74: str w8, [x0, #8]",
+        "2c5fe78: b.ne #0x2c5fe88",
+        "2c5fe7c: ldr x8, [x0]",
+        "2c5fe80: ldr x8, [x8, #0x10]",
+        "2c5fe84: blr x8",
+        "2c5fe88: ldr x8, [x20]",
+        "2c5fe8c: str x8, [x19, #0x50]",
+        "2c5fe90: ldr x9, [x20, #8]",
+        "2c5fe94: str x9, [x19, #0x58]",
+        "2c5fe98: ldr x10, [x20, #0x10]",
+        "2c5fe9c: str x10, [x19, #0x60]",
+        "2c5fea0: cbz x8, #0x2c5febc",
+        "2c5fea4: ldr w10, [x8, #0xc]",
+        "2c5fea8: cmp w10, w9",
+        "2c5feac: b.ne #0x2c5febc",
+        "2c5feb0: ldr w9, [x8, #8]",
+        "2c5feb4: add w9, w9, #1",
+        "2c5feb8: str w9, [x8, #8]",
+        "2c5febc: mov w8, #1",
+        "2c5fec0: str w8, [x19, #0xb0]",
+        "2c5fec4: ldp x20, x19, [sp, #0x10]",
+        "2c5fec8: ldr x30, [sp], #0x20",
+        "2c5fecc: ret "
+      ]
+    },
+    {
+      "name": "whole accuracy common storage",
+      "rva": "0x2c5fed0",
+      "length": 316,
+      "bytesHex": "fe0f1df8f65701a9f44f02a968ef00f0f50301aaf30300aa0170039120019052f403022a082545f9801da07200013fd668da4239c807003428f9009008612991080140f9080140f908d141f9168140b9b400003768a65729df02086bc222497a62060054a90240f9690400b42a0d40b9a80a40b95f01086be1030054602a40f9685a40b91f0009eb610000541f010a6b20030054600100b4090c40b93f01086b01010054080840b908050071080800b981000054080040f9080940f900013fd6a80240f9682a00f9a90640f9692e00f9aa0a40f96a3200f9e80000b40a0d40b95f01096b81000054090940b929050011090900b968d64339a8000034684e40b92900805268fa00b969f203399400003768c640b9df02086b630000542800805268d202394800805268b200b9f44f42a9f65741a9fe0743f8c0035fd6",
+      "sha256": "96b477683c964a84a73e456b0bb29ffff43080505d485720e51a525d1d8c6e2a",
+      "instructions": [
+        "2c5fed0: str x30, [sp, #-0x30]!",
+        "2c5fed4: stp x22, x21, [sp, #0x10]",
+        "2c5fed8: stp x20, x19, [sp, #0x20]",
+        "2c5fedc: adrp x8, #0x4a4e000",
+        "2c5fee0: mov x21, x1",
+        "2c5fee4: mov x19, x0",
+        "2c5fee8: add x1, x0, #0xdc",
+        "2c5feec: mov w0, #0x8009",
+        "2c5fef0: mov w20, w2",
+        "2c5fef4: ldr x8, [x8, #0xa48]",
+        "2c5fef8: movk w0, #0xec, lsl #16",
+        "2c5fefc: blr x8",
+        "2c5ff00: ldrb w8, [x19, #0xb6]",
+        "2c5ff04: cbz w8, #0x2c5fffc",
+        "2c5ff08: adrp x8, #0x4b83000",
+        "2c5ff0c: add x8, x8, #0xa58",
+        "2c5ff10: ldr x8, [x8]",
+        "2c5ff14: ldr x8, [x8]",
+        "2c5ff18: ldr x8, [x8, #0x3a0]",
+        "2c5ff1c: ldr w22, [x8, #0x80]",
+        "2c5ff20: tbnz w20, #0, #0x2c5ff34",
+        "2c5ff24: ldp w8, w9, [x19, #0xbc]",
+        "2c5ff28: cmp w22, w8",
+        "2c5ff2c: ccmp w22, w9, #2, hs",
+        "2c5ff30: b.hs #0x2c5fffc",
+        "2c5ff34: ldr x9, [x21]",
+        "2c5ff38: cbz x9, #0x2c5ffc4",
+        "2c5ff3c: ldr w10, [x9, #0xc]",
+        "2c5ff40: ldr w8, [x21, #8]",
+        "2c5ff44: cmp w10, w8",
+        "2c5ff48: b.ne #0x2c5ffc4",
+        "2c5ff4c: ldr x0, [x19, #0x50]",
+        "2c5ff50: ldr w8, [x19, #0x58]",
+        "2c5ff54: cmp x0, x9",
+        "2c5ff58: b.ne #0x2c5ff64",
+        "2c5ff5c: cmp w8, w10",
+        "2c5ff60: b.eq #0x2c5ffc4",
+        "2c5ff64: cbz x0, #0x2c5ff90",
+        "2c5ff68: ldr w9, [x0, #0xc]",
+        "2c5ff6c: cmp w9, w8",
+        "2c5ff70: b.ne #0x2c5ff90",
+        "2c5ff74: ldr w8, [x0, #8]",
+        "2c5ff78: subs w8, w8, #1",
+        "2c5ff7c: str w8, [x0, #8]",
+        "2c5ff80: b.ne #0x2c5ff90",
+        "2c5ff84: ldr x8, [x0]",
+        "2c5ff88: ldr x8, [x8, #0x10]",
+        "2c5ff8c: blr x8",
+        "2c5ff90: ldr x8, [x21]",
+        "2c5ff94: str x8, [x19, #0x50]",
+        "2c5ff98: ldr x9, [x21, #8]",
+        "2c5ff9c: str x9, [x19, #0x58]",
+        "2c5ffa0: ldr x10, [x21, #0x10]",
+        "2c5ffa4: str x10, [x19, #0x60]",
+        "2c5ffa8: cbz x8, #0x2c5ffc4",
+        "2c5ffac: ldr w10, [x8, #0xc]",
+        "2c5ffb0: cmp w10, w9",
+        "2c5ffb4: b.ne #0x2c5ffc4",
+        "2c5ffb8: ldr w9, [x8, #8]",
+        "2c5ffbc: add w9, w9, #1",
+        "2c5ffc0: str w9, [x8, #8]",
+        "2c5ffc4: ldrb w8, [x19, #0xf5]",
+        "2c5ffc8: cbz w8, #0x2c5ffdc",
+        "2c5ffcc: ldr w8, [x19, #0x4c]",
+        "2c5ffd0: mov w9, #1",
+        "2c5ffd4: str w8, [x19, #0xf8]",
+        "2c5ffd8: strb w9, [x19, #0xfc]",
+        "2c5ffdc: tbnz w20, #0, #0x2c5ffec",
+        "2c5ffe0: ldr w8, [x19, #0xc4]",
+        "2c5ffe4: cmp w22, w8",
+        "2c5ffe8: b.lo #0x2c5fff4",
+        "2c5ffec: mov w8, #1",
+        "2c5fff0: strb w8, [x19, #0xb4]",
+        "2c5fff4: mov w8, #2",
+        "2c5fff8: str w8, [x19, #0xb0]",
+        "2c5fffc: ldp x20, x19, [sp, #0x20]",
+        "2c60000: ldp x22, x21, [sp, #0x10]",
+        "2c60004: ldr x30, [sp], #0x30",
+        "2c60008: ret "
+      ]
+    },
+    {
+      "name": "whole accuracy fallback including cleanup",
+      "rva": "0x35a6f18",
+      "length": 380,
+      "bytesHex": "ff4301d1fe1b00f9f44f04a9090840f908a900b0f30300aae2031f2a29b940f9083542f9205540f900013fd6e8ae00b008612991690a40f9080140f90a0140f90800eed2ff7f00a954f541f9e80b00f9690100b42a0d40b96b1a40b95f010b6be10000546082c13ce90300f9e083803c2a0940b94a0500112a0900b989a500d0ffff01a9e81700f9294143f9e0630091e10313aa20013fd6682a4129e9ad00f008050011294142f9ea2300b9680a00b9e1630091e2030091e00314aa20013fd6e00f40f9800100b4080c40b9e92340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e00340f9800100b4080c40b9e90b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6f44f44a9fe1b40f9ff430191c0035fd6ff7f00a9ff0b00f97907a997ffff01a9ff1700f97607a997f30300aae063009112d3c19704000014f30300aaffff01a9ff1700f9e00300915c19de97e00313aa70f3a897",
+      "sha256": "8c3b7a6d535eda06a843d2a0c029d930f7a0c7d957d19b527c2ccc414515f2c7",
+      "instructions": [
+        "35a6f18: sub sp, sp, #0x50",
+        "35a6f1c: str x30, [sp, #0x30]",
+        "35a6f20: stp x20, x19, [sp, #0x40]",
+        "35a6f24: ldr x9, [x0, #0x10]",
+        "35a6f28: adrp x8, #0x4ac7000",
+        "35a6f2c: mov x19, x0",
+        "35a6f30: mov w2, wzr",
+        "35a6f34: ldr x9, [x9, #0x170]",
+        "35a6f38: ldr x8, [x8, #0x468]",
+        "35a6f3c: ldr x0, [x9, #0xa8]",
+        "35a6f40: blr x8",
+        "35a6f44: adrp x8, #0x4b83000",
+        "35a6f48: add x8, x8, #0xa58",
+        "35a6f4c: ldr x9, [x19, #0x10]",
+        "35a6f50: ldr x8, [x8]",
+        "35a6f54: ldr x10, [x8]",
+        "35a6f58: mov x8, #0x7000000000000000",
+        "35a6f5c: stp xzr, xzr, [sp]",
+        "35a6f60: ldr x20, [x10, #0x3e8]",
+        "35a6f64: str x8, [sp, #0x10]",
+        "35a6f68: cbz x9, #0x35a6f94",
+        "35a6f6c: ldr w10, [x9, #0xc]",
+        "35a6f70: ldr w11, [x19, #0x18]",
+        "35a6f74: cmp w10, w11",
+        "35a6f78: b.ne #0x35a6f94",
+        "35a6f7c: ldur q0, [x19, #0x18]",
+        "35a6f80: str x9, [sp]",
+        "35a6f84: stur q0, [sp, #8]",
+        "35a6f88: ldr w10, [x9, #8]",
+        "35a6f8c: add w10, w10, #1",
+        "35a6f90: str w10, [x9, #8]",
+        "35a6f94: adrp x9, #0x4a58000",
+        "35a6f98: stp xzr, xzr, [sp, #0x18]",
+        "35a6f9c: str x8, [sp, #0x28]",
+        "35a6fa0: ldr x9, [x9, #0x680]",
+        "35a6fa4: add x0, sp, #0x18",
+        "35a6fa8: mov x1, x19",
+        "35a6fac: blr x9",
+        "35a6fb0: ldp w8, w10, [x19, #8]",
+        "35a6fb4: adrp x9, #0x4b65000",
+        "35a6fb8: add w8, w8, #1",
+        "35a6fbc: ldr x9, [x9, #0x480]",
+        "35a6fc0: str w10, [sp, #0x20]",
+        "35a6fc4: str w8, [x19, #8]",
+        "35a6fc8: add x1, sp, #0x18",
+        "35a6fcc: mov x2, sp",
+        "35a6fd0: mov x0, x20",
+        "35a6fd4: blr x9",
+        "35a6fd8: ldr x0, [sp, #0x18]",
+        "35a6fdc: cbz x0, #0x35a700c",
+        "35a6fe0: ldr w8, [x0, #0xc]",
+        "35a6fe4: ldr w9, [sp, #0x20]",
+        "35a6fe8: cmp w8, w9",
+        "35a6fec: b.ne #0x35a700c",
+        "35a6ff0: ldr w8, [x0, #8]",
+        "35a6ff4: subs w8, w8, #1",
+        "35a6ff8: str w8, [x0, #8]",
+        "35a6ffc: b.ne #0x35a700c",
+        "35a7000: ldr x8, [x0]",
+        "35a7004: ldr x8, [x8, #0x10]",
+        "35a7008: blr x8",
+        "35a700c: ldr x0, [sp]",
+        "35a7010: cbz x0, #0x35a7040",
+        "35a7014: ldr w8, [x0, #0xc]",
+        "35a7018: ldr w9, [sp, #8]",
+        "35a701c: cmp w8, w9",
+        "35a7020: b.ne #0x35a7040",
+        "35a7024: ldr w8, [x0, #8]",
+        "35a7028: subs w8, w8, #1",
+        "35a702c: str w8, [x0, #8]",
+        "35a7030: b.ne #0x35a7040",
+        "35a7034: ldr x8, [x0]",
+        "35a7038: ldr x8, [x8, #0x10]",
+        "35a703c: blr x8",
+        "35a7040: ldp x20, x19, [sp, #0x40]",
+        "35a7044: ldr x30, [sp, #0x30]",
+        "35a7048: add sp, sp, #0x50",
+        "35a704c: ret ",
+        "35a7050: stp xzr, xzr, [sp]",
+        "35a7054: str xzr, [sp, #0x10]",
+        "35a7058: bl #0x1fe8e3c",
+        "35a705c: stp xzr, xzr, [sp, #0x18]",
+        "35a7060: str xzr, [sp, #0x28]",
+        "35a7064: bl #0x1fe8e3c",
+        "35a7068: mov x19, x0",
+        "35a706c: add x0, sp, #0x18",
+        "35a7070: bl #0x261bcb8",
+        "35a7074: b #0x35a7084",
+        "35a7078: mov x19, x0",
+        "35a707c: stp xzr, xzr, [sp, #0x18]",
+        "35a7080: str xzr, [sp, #0x28]",
+        "35a7084: mov x0, sp",
+        "35a7088: bl #0x2d2d5f8",
+        "35a708c: mov x0, x19",
+        "35a7090: bl #0x1fe3e50"
+      ]
+    },
+    {
+      "name": "accuracy fallback thunk",
+      "rva": "0x35a7094",
+      "length": 12,
+      "bytesHex": "28ac0090035546f960001fd6",
+      "sha256": "46e76aa95c71bc0083353ad3acdf72fa838086c8fab2f74a345979825c8251b2",
+      "instructions": [
+        "35a7094: adrp x8, #0x4b2b000",
+        "35a7098: ldr x3, [x8, #0xca8]",
+        "35a709c: br x3"
+      ]
+    },
+    {
+      "name": "whole field AA/A9 synchronizer",
+      "rva": "0x2c5f524",
+      "length": 44,
+      "bytesHex": "fe4fbfa968ef00f0f30300aa20009052801da07208e544f900013fd668aa423968a60239fe4fc1a8c0035fd6",
+      "sha256": "e41980ae968f33c42af6ae1b9251d9f35a4bf04969b074ed946cbd62935d66da",
+      "instructions": [
+        "2c5f524: stp x30, x19, [sp, #-0x10]!",
+        "2c5f528: adrp x8, #0x4a4e000",
+        "2c5f52c: mov x19, x0",
+        "2c5f530: mov w0, #0x8001",
+        "2c5f534: movk w0, #0xec, lsl #16",
+        "2c5f538: ldr x8, [x8, #0x9c8]",
+        "2c5f53c: blr x8",
+        "2c5f540: ldrb w8, [x19, #0xaa]",
+        "2c5f544: strb w8, [x19, #0xa9]",
+        "2c5f548: ldp x30, x19, [sp], #0x10",
+        "2c5f54c: ret "
+      ]
+    },
+    {
+      "name": "whole state28 predicate",
+      "rva": "0x358af54",
+      "length": 16,
+      "bytesHex": "085040b91f710071e0179f1ac0035fd6",
+      "sha256": "92489a2ca39e5c42b03e3218ea23017d2851e905879eeac00d988bf058187a5f",
+      "instructions": [
+        "358af54: ldr w8, [x0, #0x50]",
+        "358af58: cmp w8, #0x1c",
+        "358af5c: cset w0, eq",
+        "358af60: ret "
+      ]
+    },
+    {
+      "name": "manual target intent getter",
+      "rva": "0x35a5dd0",
+      "length": 8,
+      "bytesHex": "00601091c0035fd6",
+      "sha256": "7a74745963e8d0b94c550ea96d8ac241da43da1e3b8fd9320bf4e997cac9b6c4",
+      "instructions": [
+        "35a5dd0: add x0, x0, #0x418",
+        "35a5dd4: ret "
+      ]
+    },
+    {
+      "name": "target handle getter thunk",
+      "rva": "0x35a5dd8",
+      "length": 12,
+      "bytesHex": "28ac00d0018545f920001fd6",
+      "sha256": "a20e6fcfab619d5cf34acc4f93dfd2db373d2ba79e6b1b12729d3011ffc32e0c",
+      "instructions": [
+        "35a5dd8: adrp x8, #0x4b2b000",
+        "35a5ddc: ldr x1, [x8, #0xb08]",
+        "35a5de0: br x1"
+      ]
+    },
+    {
+      "name": "whole manual target setter",
+      "rva": "0x2fc1f44",
+      "length": 112,
+      "bytesHex": "fe57bea9f44f01a9084840b9f403022af30300aaf503012a1f01016ba0010054680a40f9754a00b9480100b4090d40b96a1a40b93f010a6bc100005409e000b0003540b9e103152a28a142f900013fd6684e40b91f01156b6000005454000036754e00b9f44f41a9fe57c2a8c0035fd6",
+      "sha256": "de9fb844900d735fab1dc694582e61570569b315a8d08377f0bf3d1675d23c6f",
+      "instructions": [
+        "2fc1f44: stp x30, x21, [sp, #-0x20]!",
+        "2fc1f48: stp x20, x19, [sp, #0x10]",
+        "2fc1f4c: ldr w8, [x0, #0x48]",
+        "2fc1f50: mov w20, w2",
+        "2fc1f54: mov x19, x0",
+        "2fc1f58: mov w21, w1",
+        "2fc1f5c: cmp w8, w1",
+        "2fc1f60: b.eq #0x2fc1f94",
+        "2fc1f64: ldr x8, [x19, #0x10]",
+        "2fc1f68: str w21, [x19, #0x48]",
+        "2fc1f6c: cbz x8, #0x2fc1f94",
+        "2fc1f70: ldr w9, [x8, #0xc]",
+        "2fc1f74: ldr w10, [x19, #0x18]",
+        "2fc1f78: cmp w9, w10",
+        "2fc1f7c: b.ne #0x2fc1f94",
+        "2fc1f80: adrp x9, #0x4bc2000",
+        "2fc1f84: ldr w0, [x8, #0x34]",
+        "2fc1f88: mov w1, w21",
+        "2fc1f8c: ldr x8, [x9, #0x540]",
+        "2fc1f90: blr x8",
+        "2fc1f94: ldr w8, [x19, #0x4c]",
+        "2fc1f98: cmp w8, w21",
+        "2fc1f9c: b.eq #0x2fc1fa8",
+        "2fc1fa0: tbz w20, #0, #0x2fc1fa8",
+        "2fc1fa4: str w21, [x19, #0x4c]",
+        "2fc1fa8: ldp x20, x19, [sp, #0x10]",
+        "2fc1fac: ldp x30, x21, [sp], #0x20",
+        "2fc1fb0: ret "
+      ]
+    },
+    {
+      "name": "whole mode-byte setter",
+      "rva": "0x2fc24b0",
+      "length": 12,
+      "bytesHex": "281c0012086400b9c0035fd6",
+      "sha256": "43fb0fa70cb4fab27bf3007bf74649e61d1422229aae4bb240cd098111c3e62c",
+      "instructions": [
+        "2fc24b0: and w8, w1, #0xff",
+        "2fc24b4: str w8, [x0, #0x64]",
+        "2fc24b8: ret "
+      ]
+    },
+    {
+      "name": "normal command enqueue thunk",
+      "rva": "0x35a78cc",
+      "length": 12,
+      "bytesHex": "28ac0090028d46f940001fd6",
+      "sha256": "4f36808ab88f0934a9f488db7767ab2e439c2502eac0734500b59e312cd0422f",
+      "instructions": [
+        "35a78cc: adrp x8, #0x4b2b000",
+        "35a78d0: ldr x2, [x8, #0xd18]",
+        "35a78d4: br x2"
+      ]
+    },
+    {
+      "name": "whole normal command enqueue",
+      "rva": "0x35a78bc",
+      "length": 16,
+      "bytesHex": "28a800b000402391021144f940001fd6",
+      "sha256": "54d9f7d2c101f1ca31e60ef5c36371f155d16edc77c84ae4063ac9882e82d0c0",
+      "instructions": [
+        "35a78bc: adrp x8, #0x4aac000",
+        "35a78c0: add x0, x0, #0x8d0",
+        "35a78c4: ldr x2, [x8, #0x820]",
+        "35a78c8: br x2"
+      ]
+    },
+    {
+      "name": "whole optional release attachment predicate",
+      "rva": "0x359460c",
+      "length": 76,
+      "bytesHex": "fe0f1ff8c8a500900040009108dd44f900013fd6e80300aa000040f9200100b4090c40b9080940b93f01086ba100005408b100f0015947f9fe0741f820001fd6e0031f2afe0741f8c0035fd6",
+      "sha256": "8993b4bb021c804c123e3a2bf38c6c0e9a71c45ef38357d61d082b488bb4a775",
+      "instructions": [
+        "359460c: str x30, [sp, #-0x10]!",
+        "3594610: adrp x8, #0x4a4c000",
+        "3594614: add x0, x0, #0x10",
+        "3594618: ldr x8, [x8, #0x9b8]",
+        "359461c: blr x8",
+        "3594620: mov x8, x0",
+        "3594624: ldr x0, [x0]",
+        "3594628: cbz x0, #0x359464c",
+        "359462c: ldr w9, [x0, #0xc]",
+        "3594630: ldr w8, [x8, #8]",
+        "3594634: cmp w9, w8",
+        "3594638: b.ne #0x359464c",
+        "359463c: adrp x8, #0x4bb7000",
+        "3594640: ldr x1, [x8, #0xeb0]",
+        "3594644: ldr x30, [sp], #0x10",
+        "3594648: br x1",
+        "359464c: mov w0, wzr",
+        "3594650: ldr x30, [sp], #0x10",
+        "3594654: ret "
+      ]
+    },
+    {
+      "name": "whole hero owner factory including cleanup",
+      "rva": "0x3a3ae0c",
+      "length": 188,
+      "bytesHex": "fe5fbda9f65701a9f44f02a9f30308aa888900b0f40300aa081946f900013fd6897d00b0e884009029011d91f50300aa084940f9365d40a900013fd6888900b0e40300aae00315aae10314aae20316aae30317aa08ed46f9050c805200013fd60800eed27f7e00a9680a00f9800100b4e88000d0f40300aa084143f9e00313aae10314aa00013fd6880e40b9680a00b9880a40b908050011880a00b9f44f42a9f65741a9fe5fc3a8c0035fd67f7e00a97f0a00f9e4a39697a98900f0",
+      "sha256": "9ecae65bd9fe03188312abef9df845a44fd4bf98ec33522b5814c9749ed95475",
+      "instructions": [
+        "3a3ae0c: stp x30, x23, [sp, #-0x30]!",
+        "3a3ae10: stp x22, x21, [sp, #0x10]",
+        "3a3ae14: stp x20, x19, [sp, #0x20]",
+        "3a3ae18: mov x19, x8",
+        "3a3ae1c: adrp x8, #0x4b6b000",
+        "3a3ae20: mov x20, x0",
+        "3a3ae24: ldr x8, [x8, #0xc30]",
+        "3a3ae28: blr x8",
+        "3a3ae2c: adrp x9, #0x49eb000",
+        "3a3ae30: adrp x8, #0x4ad6000",
+        "3a3ae34: add x9, x9, #0x740",
+        "3a3ae38: mov x21, x0",
+        "3a3ae3c: ldr x8, [x8, #0x90]",
+        "3a3ae40: ldp x22, x23, [x9]",
+        "3a3ae44: blr x8",
+        "3a3ae48: adrp x8, #0x4b6b000",
+        "3a3ae4c: mov x4, x0",
+        "3a3ae50: mov x0, x21",
+        "3a3ae54: mov x1, x20",
+        "3a3ae58: mov x2, x22",
+        "3a3ae5c: mov x3, x23",
+        "3a3ae60: ldr x8, [x8, #0xdd8]",
+        "3a3ae64: mov w5, #0x60",
+        "3a3ae68: blr x8",
+        "3a3ae6c: mov x8, #0x7000000000000000",
+        "3a3ae70: stp xzr, xzr, [x19]",
+        "3a3ae74: str x8, [x19, #0x10]",
+        "3a3ae78: cbz x0, #0x3a3aea8",
+        "3a3ae7c: adrp x8, #0x4a58000",
+        "3a3ae80: mov x20, x0",
+        "3a3ae84: ldr x8, [x8, #0x680]",
+        "3a3ae88: mov x0, x19",
+        "3a3ae8c: mov x1, x20",
+        "3a3ae90: blr x8",
+        "3a3ae94: ldr w8, [x20, #0xc]",
+        "3a3ae98: str w8, [x19, #8]",
+        "3a3ae9c: ldr w8, [x20, #8]",
+        "3a3aea0: add w8, w8, #1",
+        "3a3aea4: str w8, [x20, #8]",
+        "3a3aea8: ldp x20, x19, [sp, #0x20]",
+        "3a3aeac: ldp x22, x21, [sp, #0x10]",
+        "3a3aeb0: ldp x30, x23, [sp], #0x30",
+        "3a3aeb4: ret ",
+        "3a3aeb8: stp xzr, xzr, [x19]",
+        "3a3aebc: str xzr, [x19, #0x10]",
+        "3a3aec0: bl #0x1fe3e50",
+        "3a3aec4: adrp x9, #0x4b71000"
+      ]
+    },
+    {
+      "name": "hero factory constructor callback",
+      "rva": "0x3a82600",
+      "length": 12,
+      "bytesHex": "e887009002a544f940001fd6",
+      "sha256": "4cb964c48493d5f52d458a91afb7c78712fb539a30096789ac4a926ff52f47a8",
+      "instructions": [
+        "3a82600: adrp x8, #0x4b7e000",
+        "3a82604: ldr x2, [x8, #0x948]",
+        "3a82608: br x2"
+      ]
+    },
+    {
+      "name": "hero placement constructor thunk",
+      "rva": "0x3a825f0",
+      "length": 16,
+      "bytesHex": "e00301aaa17c009021801f913ca69317",
+      "sha256": "b3025dbd27dd931f2871ffe1a30cd36296304d877e7d1a36f596dfe21f120ee6",
+      "instructions": [
+        "3a825f0: mov x0, x1",
+        "3a825f4: adrp x1, #0x4a16000",
+        "3a825f8: add x1, x1, #0x7e0",
+        "3a825fc: b #0x1f6beec"
+      ]
+    },
+    {
+      "name": "whole ordinary strategy factory including cleanup",
+      "rva": "0x3a3ac84",
+      "length": 196,
+      "bytesHex": "fe5fbda9f65701a9f44f02a9f30308aa888900b0f40300aa081946f900013fd6897d00b0e884009029811c91f50300aa089940f9365d40a900013fd6888900b0e40300aae00315aae10314aae20316aae30317aa08ed46f90505805200013fd60800eed27f7e00a9680a00f9800100b4e88000d0f40300aa084143f9e00313aae10314aa00013fd6880e40b9680a00b9880a40b908050011880a00b9f44f42a9f65741a9fe5fc3a8c0035fd67f7e00a97f0a00f946a49697a98900f021ed46f920001fd6",
+      "sha256": "00e90f1ca734becf2b5cb770d1de79e82c3a66ec55c7cab3f7cf45a9b9c20725",
+      "instructions": [
+        "3a3ac84: stp x30, x23, [sp, #-0x30]!",
+        "3a3ac88: stp x22, x21, [sp, #0x10]",
+        "3a3ac8c: stp x20, x19, [sp, #0x20]",
+        "3a3ac90: mov x19, x8",
+        "3a3ac94: adrp x8, #0x4b6b000",
+        "3a3ac98: mov x20, x0",
+        "3a3ac9c: ldr x8, [x8, #0xc30]",
+        "3a3aca0: blr x8",
+        "3a3aca4: adrp x9, #0x49eb000",
+        "3a3aca8: adrp x8, #0x4ad6000",
+        "3a3acac: add x9, x9, #0x720",
+        "3a3acb0: mov x21, x0",
+        "3a3acb4: ldr x8, [x8, #0x130]",
+        "3a3acb8: ldp x22, x23, [x9]",
+        "3a3acbc: blr x8",
+        "3a3acc0: adrp x8, #0x4b6b000",
+        "3a3acc4: mov x4, x0",
+        "3a3acc8: mov x0, x21",
+        "3a3accc: mov x1, x20",
+        "3a3acd0: mov x2, x22",
+        "3a3acd4: mov x3, x23",
+        "3a3acd8: ldr x8, [x8, #0xdd8]",
+        "3a3acdc: mov w5, #0x28",
+        "3a3ace0: blr x8",
+        "3a3ace4: mov x8, #0x7000000000000000",
+        "3a3ace8: stp xzr, xzr, [x19]",
+        "3a3acec: str x8, [x19, #0x10]",
+        "3a3acf0: cbz x0, #0x3a3ad20",
+        "3a3acf4: adrp x8, #0x4a58000",
+        "3a3acf8: mov x20, x0",
+        "3a3acfc: ldr x8, [x8, #0x680]",
+        "3a3ad00: mov x0, x19",
+        "3a3ad04: mov x1, x20",
+        "3a3ad08: blr x8",
+        "3a3ad0c: ldr w8, [x20, #0xc]",
+        "3a3ad10: str w8, [x19, #8]",
+        "3a3ad14: ldr w8, [x20, #8]",
+        "3a3ad18: add w8, w8, #1",
+        "3a3ad1c: str w8, [x20, #8]",
+        "3a3ad20: ldp x20, x19, [sp, #0x20]",
+        "3a3ad24: ldp x22, x21, [sp, #0x10]",
+        "3a3ad28: ldp x30, x23, [sp], #0x30",
+        "3a3ad2c: ret ",
+        "3a3ad30: stp xzr, xzr, [x19]",
+        "3a3ad34: str xzr, [x19, #0x10]",
+        "3a3ad38: bl #0x1fe3e50",
+        "3a3ad3c: adrp x9, #0x4b71000",
+        "3a3ad40: ldr x1, [x9, #0xdd8]",
+        "3a3ad44: br x1"
+      ]
+    },
+    {
+      "name": "ordinary factory constructor callback",
+      "rva": "0x3a825c4",
+      "length": 12,
+      "bytesHex": "e8870090029544f940001fd6",
+      "sha256": "83b15d5d4a23b736f4cbdcaa3322af62c526e768775ef5238361be8936d29981",
+      "instructions": [
+        "3a825c4: adrp x8, #0x4b7e000",
+        "3a825c8: ldr x2, [x8, #0x928]",
+        "3a825cc: br x2"
+      ]
+    },
+    {
+      "name": "ordinary placement constructor thunk",
+      "rva": "0x3a825b4",
+      "length": 16,
+      "bytesHex": "e00301aaa17c009021001f914ba69317",
+      "sha256": "ad1df5b0b4a046a79383c27419f76b6f3ce5335672e8bf756512f6f7739bf2be",
+      "instructions": [
+        "3a825b4: mov x0, x1",
+        "3a825b8: adrp x1, #0x4a16000",
+        "3a825bc: add x1, x1, #0x7c0",
+        "3a825c0: b #0x1f6beec"
+      ]
+    },
+    {
+      "name": "whole generic placement bridge",
+      "rva": "0x1f6beec",
+      "length": 48,
+      "bytesHex": "f44fbea9fd7b01a9fd430091280040f9f30300aa680000b4e00313aa00013fd6fd7b41a9e00313aaf44fc2a8c0035fd6",
+      "sha256": "afefbb1879bd7e8c66244c3d0eb6d1b257bb754eae92e2acb8a5d6924d12da43",
+      "instructions": [
+        "1f6beec: stp x20, x19, [sp, #-0x20]!",
+        "1f6bef0: stp x29, x30, [sp, #0x10]",
+        "1f6bef4: add x29, sp, #0x10",
+        "1f6bef8: ldr x8, [x1]",
+        "1f6befc: mov x19, x0",
+        "1f6bf00: cbz x8, #0x1f6bf0c",
+        "1f6bf04: mov x0, x19",
+        "1f6bf08: blr x8",
+        "1f6bf0c: ldp x29, x30, [sp, #0x10]",
+        "1f6bf10: mov x0, x19",
+        "1f6bf14: ldp x20, x19, [sp], #0x20",
+        "1f6bf18: ret "
+      ]
+    },
+    {
+      "name": "current Skill/Slot pair stores; outer admission remains prepared",
+      "rva": "0x3688e14",
+      "length": 248,
+      "bytesHex": "003f40f9098340b91f0014eb81000054e83340b93f01086b80030054e00100b40a0c40b9e80314aa5f01096b81010054080840b909050071e80314aa090800b9e1000054080040f9080940f900013fd6e8031baa02000014e80314aae003c33c083f00f90023803d080100b4090d40b90a00261e3f010a6b81000054090940b929050011090900b9004b40f9089b40b91f0013eb81000054e91b40b91f01096bc0020054600100b4090c40b93f01086b01010054080840b908050071080800b981000054080040f9080940f900013fd6e083c13c134b00f90083893c0900261e680e40b91f01096b81000054680a40b908050011680a00b9",
+      "sha256": "3d8ee7c9c3bd84b2e4c7dda7c23ed2400bbc93b02ef508b800f95c003b850162",
+      "instructions": [
+        "3688e14: ldr x0, [x24, #0x78]",
+        "3688e18: ldr w9, [x24, #0x80]",
+        "3688e1c: cmp x0, x20",
+        "3688e20: b.ne #0x3688e30",
+        "3688e24: ldr w8, [sp, #0x30]",
+        "3688e28: cmp w9, w8",
+        "3688e2c: b.eq #0x3688e9c",
+        "3688e30: cbz x0, #0x3688e6c",
+        "3688e34: ldr w10, [x0, #0xc]",
+        "3688e38: mov x8, x20",
+        "3688e3c: cmp w10, w9",
+        "3688e40: b.ne #0x3688e70",
+        "3688e44: ldr w8, [x0, #8]",
+        "3688e48: subs w9, w8, #1",
+        "3688e4c: mov x8, x20",
+        "3688e50: str w9, [x0, #8]",
+        "3688e54: b.ne #0x3688e70",
+        "3688e58: ldr x8, [x0]",
+        "3688e5c: ldr x8, [x8, #0x10]",
+        "3688e60: blr x8",
+        "3688e64: mov x8, x27",
+        "3688e68: b #0x3688e70",
+        "3688e6c: mov x8, x20",
+        "3688e70: ldur q0, [sp, #0x30]",
+        "3688e74: str x8, [x24, #0x78]",
+        "3688e78: str q0, [x24, #0x80]",
+        "3688e7c: cbz x8, #0x3688e9c",
+        "3688e80: ldr w9, [x8, #0xc]",
+        "3688e84: fmov w10, s0",
+        "3688e88: cmp w9, w10",
+        "3688e8c: b.ne #0x3688e9c",
+        "3688e90: ldr w9, [x8, #8]",
+        "3688e94: add w9, w9, #1",
+        "3688e98: str w9, [x8, #8]",
+        "3688e9c: ldr x0, [x24, #0x90]",
+        "3688ea0: ldr w8, [x24, #0x98]",
+        "3688ea4: cmp x0, x19",
+        "3688ea8: b.ne #0x3688eb8",
+        "3688eac: ldr w9, [sp, #0x18]",
+        "3688eb0: cmp w8, w9",
+        "3688eb4: b.eq #0x3688f0c",
+        "3688eb8: cbz x0, #0x3688ee4",
+        "3688ebc: ldr w9, [x0, #0xc]",
+        "3688ec0: cmp w9, w8",
+        "3688ec4: b.ne #0x3688ee4",
+        "3688ec8: ldr w8, [x0, #8]",
+        "3688ecc: subs w8, w8, #1",
+        "3688ed0: str w8, [x0, #8]",
+        "3688ed4: b.ne #0x3688ee4",
+        "3688ed8: ldr x8, [x0]",
+        "3688edc: ldr x8, [x8, #0x10]",
+        "3688ee0: blr x8",
+        "3688ee4: ldur q0, [sp, #0x18]",
+        "3688ee8: str x19, [x24, #0x90]",
+        "3688eec: stur q0, [x24, #0x98]",
+        "3688ef0: fmov w9, s0",
+        "3688ef4: ldr w8, [x19, #0xc]",
+        "3688ef8: cmp w8, w9",
+        "3688efc: b.ne #0x3688f0c",
+        "3688f00: ldr w8, [x19, #8]",
+        "3688f04: add w8, w8, #1",
+        "3688f08: str w8, [x19, #8]"
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "kind": "ordinary",
+      "ready": true,
+      "payload": 42,
+      "inputMode": 1,
+      "skillId": 14210,
+      "after": {
+        "cacheFrameIsInput": true,
+        "cachedInputMode": 1,
+        "commonAC": true,
+        "manualIntent": 42,
+        "historicalIntent": 42,
+        "modeByte": 1,
+        "strategy": 0,
+        "currentFrameIsInput": true,
+        "cacheFlagE4": true,
+        "cacheFlagAB": true,
+        "inputFrameKind": 132,
+        "normalCommandKinds": [
+          132
+        ]
+      },
+      "calls": [
+        {
+          "kind": "empty-target-intent-observers"
+        },
+        {
+          "kind": "owner-request",
+          "mode": 1
+        },
+        {
+          "kind": "ordinary-strategy-request"
+        },
+        {
+          "kind": "original-common-replay"
+        },
+        {
+          "kind": "mask-query",
+          "reason": 0
+        },
+        {
+          "kind": "original-common-store"
+        },
+        {
+          "kind": "original-accuracy-fallback"
+        }
+      ],
+      "released": null
+    },
+    {
+      "kind": "ordinary",
+      "ready": true,
+      "payload": 0,
+      "inputMode": 2,
+      "skillId": 14210,
+      "after": {
+        "cacheFrameIsInput": true,
+        "cachedInputMode": 2,
+        "commonAC": true,
+        "manualIntent": 0,
+        "historicalIntent": 0,
+        "modeByte": 2,
+        "strategy": 0,
+        "currentFrameIsInput": true,
+        "cacheFlagE4": true,
+        "cacheFlagAB": true,
+        "inputFrameKind": 132,
+        "normalCommandKinds": [
+          132
+        ]
+      },
+      "calls": [
+        {
+          "kind": "owner-request",
+          "mode": 2
+        },
+        {
+          "kind": "ordinary-strategy-request"
+        },
+        {
+          "kind": "original-common-replay"
+        },
+        {
+          "kind": "mask-query",
+          "reason": 0
+        },
+        {
+          "kind": "original-common-store"
+        },
+        {
+          "kind": "original-accuracy-fallback"
+        }
+      ],
+      "released": null
+    },
+    {
+      "kind": "ordinary",
+      "ready": true,
+      "payload": 4294967295,
+      "inputMode": 9,
+      "skillId": 14210,
+      "after": {
+        "cacheFrameIsInput": true,
+        "cachedInputMode": 9,
+        "commonAC": true,
+        "manualIntent": 4294967295,
+        "historicalIntent": 4294967295,
+        "modeByte": 9,
+        "strategy": 0,
+        "currentFrameIsInput": true,
+        "cacheFlagE4": true,
+        "cacheFlagAB": true,
+        "inputFrameKind": 132,
+        "normalCommandKinds": [
+          132
+        ]
+      },
+      "calls": [
+        {
+          "kind": "empty-target-intent-observers"
+        },
+        {
+          "kind": "owner-request",
+          "mode": 9
+        },
+        {
+          "kind": "ordinary-strategy-request"
+        },
+        {
+          "kind": "original-common-replay"
+        },
+        {
+          "kind": "mask-query",
+          "reason": 0
+        },
+        {
+          "kind": "original-common-store"
+        },
+        {
+          "kind": "original-accuracy-fallback"
+        }
+      ],
+      "released": null
+    },
+    {
+      "kind": "ordinary",
+      "ready": true,
+      "payload": 42,
+      "inputMode": 7,
+      "skillId": 14210,
+      "after": {
+        "cacheFrameIsInput": true,
+        "cachedInputMode": 7,
+        "commonAC": true,
+        "manualIntent": 0,
+        "historicalIntent": 0,
+        "modeByte": 7,
+        "strategy": 0,
+        "currentFrameIsInput": true,
+        "cacheFlagE4": true,
+        "cacheFlagAB": true,
+        "inputFrameKind": 132,
+        "normalCommandKinds": [
+          132
+        ]
+      },
+      "calls": [
+        {
+          "kind": "owner-request",
+          "mode": 7
+        },
+        {
+          "kind": "ordinary-strategy-request"
+        },
+        {
+          "kind": "original-common-replay"
+        },
+        {
+          "kind": "mask-query",
+          "reason": 0
+        },
+        {
+          "kind": "original-common-store"
+        },
+        {
+          "kind": "original-accuracy-fallback"
+        }
+      ],
+      "released": null
+    },
+    {
+      "kind": "ordinary",
+      "ready": true,
+      "payload": 42,
+      "inputMode": 8,
+      "skillId": 14210,
+      "after": {
+        "cacheFrameIsInput": true,
+        "cachedInputMode": 8,
+        "commonAC": true,
+        "manualIntent": 0,
+        "historicalIntent": 0,
+        "modeByte": 8,
+        "strategy": 0,
+        "currentFrameIsInput": true,
+        "cacheFlagE4": true,
+        "cacheFlagAB": true,
+        "inputFrameKind": 132,
+        "normalCommandKinds": [
+          132
+        ]
+      },
+      "calls": [
+        {
+          "kind": "owner-request",
+          "mode": 8
+        },
+        {
+          "kind": "ordinary-strategy-request"
+        },
+        {
+          "kind": "original-common-replay"
+        },
+        {
+          "kind": "mask-query",
+          "reason": 0
+        },
+        {
+          "kind": "original-common-store"
+        },
+        {
+          "kind": "original-accuracy-fallback"
+        }
+      ],
+      "released": null
+    },
+    {
+      "kind": "ordinary",
+      "ready": false,
+      "payload": 42,
+      "inputMode": 1,
+      "skillId": 14210,
+      "after": {
+        "cacheFrameIsInput": true,
+        "cachedInputMode": 1,
+        "commonAC": true,
+        "manualIntent": 42,
+        "historicalIntent": 42,
+        "modeByte": 1,
+        "strategy": 0,
+        "currentFrameIsInput": true,
+        "cacheFlagE4": true,
+        "cacheFlagAB": true,
+        "inputFrameKind": 132,
+        "normalCommandKinds": [
+          132
+        ]
+      },
+      "calls": [
+        {
+          "kind": "empty-target-intent-observers"
+        },
+        {
+          "kind": "owner-request",
+          "mode": 1
+        },
+        {
+          "kind": "ordinary-strategy-request"
+        },
+        {
+          "kind": "original-common-replay"
+        },
+        {
+          "kind": "original-common-store"
+        },
+        {
+          "kind": "original-accuracy-fallback"
+        }
+      ],
+      "released": null
+    },
+    {
+      "kind": "ordinary",
+      "ready": false,
+      "payload": 0,
+      "inputMode": 2,
+      "skillId": 14210,
+      "after": {
+        "cacheFrameIsInput": true,
+        "cachedInputMode": 2,
+        "commonAC": true,
+        "manualIntent": 0,
+        "historicalIntent": 0,
+        "modeByte": 2,
+        "strategy": 0,
+        "currentFrameIsInput": true,
+        "cacheFlagE4": true,
+        "cacheFlagAB": true,
+        "inputFrameKind": 132,
+        "normalCommandKinds": [
+          132
+        ]
+      },
+      "calls": [
+        {
+          "kind": "owner-request",
+          "mode": 2
+        },
+        {
+          "kind": "ordinary-strategy-request"
+        },
+        {
+          "kind": "original-common-replay"
+        },
+        {
+          "kind": "original-common-store"
+        },
+        {
+          "kind": "original-accuracy-fallback"
+        }
+      ],
+      "released": null
+    },
+    {
+      "kind": "ordinary",
+      "ready": false,
+      "payload": 4294967295,
+      "inputMode": 9,
+      "skillId": 14210,
+      "after": {
+        "cacheFrameIsInput": true,
+        "cachedInputMode": 9,
+        "commonAC": true,
+        "manualIntent": 4294967295,
+        "historicalIntent": 4294967295,
+        "modeByte": 9,
+        "strategy": 0,
+        "currentFrameIsInput": true,
+        "cacheFlagE4": true,
+        "cacheFlagAB": true,
+        "inputFrameKind": 132,
+        "normalCommandKinds": [
+          132
+        ]
+      },
+      "calls": [
+        {
+          "kind": "empty-target-intent-observers"
+        },
+        {
+          "kind": "owner-request",
+          "mode": 9
+        },
+        {
+          "kind": "ordinary-strategy-request"
+        },
+        {
+          "kind": "original-common-replay"
+        },
+        {
+          "kind": "original-common-store"
+        },
+        {
+          "kind": "original-accuracy-fallback"
+        }
+      ],
+      "released": null
+    },
+    {
+      "kind": "ordinary",
+      "ready": false,
+      "payload": 42,
+      "inputMode": 7,
+      "skillId": 14210,
+      "after": {
+        "cacheFrameIsInput": true,
+        "cachedInputMode": 7,
+        "commonAC": true,
+        "manualIntent": 0,
+        "historicalIntent": 0,
+        "modeByte": 7,
+        "strategy": 0,
+        "currentFrameIsInput": true,
+        "cacheFlagE4": true,
+        "cacheFlagAB": true,
+        "inputFrameKind": 132,
+        "normalCommandKinds": [
+          132
+        ]
+      },
+      "calls": [
+        {
+          "kind": "owner-request",
+          "mode": 7
+        },
+        {
+          "kind": "ordinary-strategy-request"
+        },
+        {
+          "kind": "original-common-replay"
+        },
+        {
+          "kind": "original-common-store"
+        },
+        {
+          "kind": "original-accuracy-fallback"
+        }
+      ],
+      "released": null
+    },
+    {
+      "kind": "ordinary",
+      "ready": false,
+      "payload": 42,
+      "inputMode": 8,
+      "skillId": 14210,
+      "after": {
+        "cacheFrameIsInput": true,
+        "cachedInputMode": 8,
+        "commonAC": true,
+        "manualIntent": 0,
+        "historicalIntent": 0,
+        "modeByte": 8,
+        "strategy": 0,
+        "currentFrameIsInput": true,
+        "cacheFlagE4": true,
+        "cacheFlagAB": true,
+        "inputFrameKind": 132,
+        "normalCommandKinds": [
+          132
+        ]
+      },
+      "calls": [
+        {
+          "kind": "owner-request",
+          "mode": 8
+        },
+        {
+          "kind": "ordinary-strategy-request"
+        },
+        {
+          "kind": "original-common-replay"
+        },
+        {
+          "kind": "original-common-store"
+        },
+        {
+          "kind": "original-accuracy-fallback"
+        }
+      ],
+      "released": null
+    },
+    {
+      "kind": "ordinary",
+      "ready": true,
+      "payload": 42,
+      "inputMode": 1,
+      "skillId": 14220,
+      "after": {
+        "cacheFrameIsInput": true,
+        "cachedInputMode": 1,
+        "commonAC": true,
+        "manualIntent": 42,
+        "historicalIntent": 42,
+        "modeByte": 1,
+        "strategy": 0,
+        "currentFrameIsInput": true,
+        "cacheFlagE4": true,
+        "cacheFlagAB": true,
+        "inputFrameKind": 132,
+        "normalCommandKinds": [
+          132
+        ]
+      },
+      "calls": [
+        {
+          "kind": "empty-target-intent-observers"
+        },
+        {
+          "kind": "owner-request",
+          "mode": 1
+        },
+        {
+          "kind": "ordinary-strategy-request"
+        },
+        {
+          "kind": "original-common-replay"
+        },
+        {
+          "kind": "mask-query",
+          "reason": 0
+        },
+        {
+          "kind": "original-common-store"
+        },
+        {
+          "kind": "original-accuracy-fallback"
+        }
+      ],
+      "released": null
+    },
+    {
+      "kind": "ordinary",
+      "ready": true,
+      "payload": 0,
+      "inputMode": 2,
+      "skillId": 14220,
+      "after": {
+        "cacheFrameIsInput": true,
+        "cachedInputMode": 2,
+        "commonAC": true,
+        "manualIntent": 0,
+        "historicalIntent": 0,
+        "modeByte": 2,
+        "strategy": 0,
+        "currentFrameIsInput": true,
+        "cacheFlagE4": true,
+        "cacheFlagAB": true,
+        "inputFrameKind": 132,
+        "normalCommandKinds": [
+          132
+        ]
+      },
+      "calls": [
+        {
+          "kind": "owner-request",
+          "mode": 2
+        },
+        {
+          "kind": "ordinary-strategy-request"
+        },
+        {
+          "kind": "original-common-replay"
+        },
+        {
+          "kind": "mask-query",
+          "reason": 0
+        },
+        {
+          "kind": "original-common-store"
+        },
+        {
+          "kind": "original-accuracy-fallback"
+        }
+      ],
+      "released": null
+    },
+    {
+      "kind": "ordinary",
+      "ready": true,
+      "payload": 4294967295,
+      "inputMode": 9,
+      "skillId": 14220,
+      "after": {
+        "cacheFrameIsInput": true,
+        "cachedInputMode": 9,
+        "commonAC": true,
+        "manualIntent": 4294967295,
+        "historicalIntent": 4294967295,
+        "modeByte": 9,
+        "strategy": 0,
+        "currentFrameIsInput": true,
+        "cacheFlagE4": true,
+        "cacheFlagAB": true,
+        "inputFrameKind": 132,
+        "normalCommandKinds": [
+          132
+        ]
+      },
+      "calls": [
+        {
+          "kind": "empty-target-intent-observers"
+        },
+        {
+          "kind": "owner-request",
+          "mode": 9
+        },
+        {
+          "kind": "ordinary-strategy-request"
+        },
+        {
+          "kind": "original-common-replay"
+        },
+        {
+          "kind": "mask-query",
+          "reason": 0
+        },
+        {
+          "kind": "original-common-store"
+        },
+        {
+          "kind": "original-accuracy-fallback"
+        }
+      ],
+      "released": null
+    },
+    {
+      "kind": "ordinary",
+      "ready": true,
+      "payload": 42,
+      "inputMode": 7,
+      "skillId": 14220,
+      "after": {
+        "cacheFrameIsInput": true,
+        "cachedInputMode": 7,
+        "commonAC": true,
+        "manualIntent": 0,
+        "historicalIntent": 0,
+        "modeByte": 7,
+        "strategy": 0,
+        "currentFrameIsInput": true,
+        "cacheFlagE4": true,
+        "cacheFlagAB": true,
+        "inputFrameKind": 132,
+        "normalCommandKinds": [
+          132
+        ]
+      },
+      "calls": [
+        {
+          "kind": "owner-request",
+          "mode": 7
+        },
+        {
+          "kind": "ordinary-strategy-request"
+        },
+        {
+          "kind": "original-common-replay"
+        },
+        {
+          "kind": "mask-query",
+          "reason": 0
+        },
+        {
+          "kind": "original-common-store"
+        },
+        {
+          "kind": "original-accuracy-fallback"
+        }
+      ],
+      "released": null
+    },
+    {
+      "kind": "ordinary",
+      "ready": true,
+      "payload": 42,
+      "inputMode": 8,
+      "skillId": 14220,
+      "after": {
+        "cacheFrameIsInput": true,
+        "cachedInputMode": 8,
+        "commonAC": true,
+        "manualIntent": 0,
+        "historicalIntent": 0,
+        "modeByte": 8,
+        "strategy": 0,
+        "currentFrameIsInput": true,
+        "cacheFlagE4": true,
+        "cacheFlagAB": true,
+        "inputFrameKind": 132,
+        "normalCommandKinds": [
+          132
+        ]
+      },
+      "calls": [
+        {
+          "kind": "owner-request",
+          "mode": 8
+        },
+        {
+          "kind": "ordinary-strategy-request"
+        },
+        {
+          "kind": "original-common-replay"
+        },
+        {
+          "kind": "mask-query",
+          "reason": 0
+        },
+        {
+          "kind": "original-common-store"
+        },
+        {
+          "kind": "original-accuracy-fallback"
+        }
+      ],
+      "released": null
+    },
+    {
+      "kind": "ordinary",
+      "ready": false,
+      "payload": 42,
+      "inputMode": 1,
+      "skillId": 14220,
+      "after": {
+        "cacheFrameIsInput": true,
+        "cachedInputMode": 1,
+        "commonAC": true,
+        "manualIntent": 42,
+        "historicalIntent": 42,
+        "modeByte": 1,
+        "strategy": 0,
+        "currentFrameIsInput": true,
+        "cacheFlagE4": true,
+        "cacheFlagAB": true,
+        "inputFrameKind": 132,
+        "normalCommandKinds": [
+          132
+        ]
+      },
+      "calls": [
+        {
+          "kind": "empty-target-intent-observers"
+        },
+        {
+          "kind": "owner-request",
+          "mode": 1
+        },
+        {
+          "kind": "ordinary-strategy-request"
+        },
+        {
+          "kind": "original-common-replay"
+        },
+        {
+          "kind": "original-common-store"
+        },
+        {
+          "kind": "original-accuracy-fallback"
+        }
+      ],
+      "released": null
+    },
+    {
+      "kind": "ordinary",
+      "ready": false,
+      "payload": 0,
+      "inputMode": 2,
+      "skillId": 14220,
+      "after": {
+        "cacheFrameIsInput": true,
+        "cachedInputMode": 2,
+        "commonAC": true,
+        "manualIntent": 0,
+        "historicalIntent": 0,
+        "modeByte": 2,
+        "strategy": 0,
+        "currentFrameIsInput": true,
+        "cacheFlagE4": true,
+        "cacheFlagAB": true,
+        "inputFrameKind": 132,
+        "normalCommandKinds": [
+          132
+        ]
+      },
+      "calls": [
+        {
+          "kind": "owner-request",
+          "mode": 2
+        },
+        {
+          "kind": "ordinary-strategy-request"
+        },
+        {
+          "kind": "original-common-replay"
+        },
+        {
+          "kind": "original-common-store"
+        },
+        {
+          "kind": "original-accuracy-fallback"
+        }
+      ],
+      "released": null
+    },
+    {
+      "kind": "ordinary",
+      "ready": false,
+      "payload": 4294967295,
+      "inputMode": 9,
+      "skillId": 14220,
+      "after": {
+        "cacheFrameIsInput": true,
+        "cachedInputMode": 9,
+        "commonAC": true,
+        "manualIntent": 4294967295,
+        "historicalIntent": 4294967295,
+        "modeByte": 9,
+        "strategy": 0,
+        "currentFrameIsInput": true,
+        "cacheFlagE4": true,
+        "cacheFlagAB": true,
+        "inputFrameKind": 132,
+        "normalCommandKinds": [
+          132
+        ]
+      },
+      "calls": [
+        {
+          "kind": "empty-target-intent-observers"
+        },
+        {
+          "kind": "owner-request",
+          "mode": 9
+        },
+        {
+          "kind": "ordinary-strategy-request"
+        },
+        {
+          "kind": "original-common-replay"
+        },
+        {
+          "kind": "original-common-store"
+        },
+        {
+          "kind": "original-accuracy-fallback"
+        }
+      ],
+      "released": null
+    },
+    {
+      "kind": "ordinary",
+      "ready": false,
+      "payload": 42,
+      "inputMode": 7,
+      "skillId": 14220,
+      "after": {
+        "cacheFrameIsInput": true,
+        "cachedInputMode": 7,
+        "commonAC": true,
+        "manualIntent": 0,
+        "historicalIntent": 0,
+        "modeByte": 7,
+        "strategy": 0,
+        "currentFrameIsInput": true,
+        "cacheFlagE4": true,
+        "cacheFlagAB": true,
+        "inputFrameKind": 132,
+        "normalCommandKinds": [
+          132
+        ]
+      },
+      "calls": [
+        {
+          "kind": "owner-request",
+          "mode": 7
+        },
+        {
+          "kind": "ordinary-strategy-request"
+        },
+        {
+          "kind": "original-common-replay"
+        },
+        {
+          "kind": "original-common-store"
+        },
+        {
+          "kind": "original-accuracy-fallback"
+        }
+      ],
+      "released": null
+    },
+    {
+      "kind": "ordinary",
+      "ready": false,
+      "payload": 42,
+      "inputMode": 8,
+      "skillId": 14220,
+      "after": {
+        "cacheFrameIsInput": true,
+        "cachedInputMode": 8,
+        "commonAC": true,
+        "manualIntent": 0,
+        "historicalIntent": 0,
+        "modeByte": 8,
+        "strategy": 0,
+        "currentFrameIsInput": true,
+        "cacheFlagE4": true,
+        "cacheFlagAB": true,
+        "inputFrameKind": 132,
+        "normalCommandKinds": [
+          132
+        ]
+      },
+      "calls": [
+        {
+          "kind": "owner-request",
+          "mode": 8
+        },
+        {
+          "kind": "ordinary-strategy-request"
+        },
+        {
+          "kind": "original-common-replay"
+        },
+        {
+          "kind": "original-common-store"
+        },
+        {
+          "kind": "original-accuracy-fallback"
+        }
+      ],
+      "released": null
+    },
+    {
+      "kind": "missing-actor",
+      "ready": true,
+      "payload": 42,
+      "inputMode": 1,
+      "skillId": 14210,
+      "after": {
+        "cacheFrameIsInput": false,
+        "cachedInputMode": null,
+        "commonAC": false,
+        "manualIntent": 0,
+        "historicalIntent": 0,
+        "modeByte": 0,
+        "strategy": 0,
+        "currentFrameIsInput": false,
+        "cacheFlagE4": false,
+        "cacheFlagAB": false,
+        "inputFrameKind": 132,
+        "normalCommandKinds": []
+      },
+      "calls": [],
+      "released": null
+    },
+    {
+      "kind": "stale-actor-info",
+      "ready": true,
+      "payload": 42,
+      "inputMode": 1,
+      "skillId": 14210,
+      "after": {
+        "cacheFrameIsInput": false,
+        "cachedInputMode": null,
+        "commonAC": false,
+        "manualIntent": 0,
+        "historicalIntent": 0,
+        "modeByte": 0,
+        "strategy": 0,
+        "currentFrameIsInput": false,
+        "cacheFlagE4": false,
+        "cacheFlagAB": false,
+        "inputFrameKind": 132,
+        "normalCommandKinds": []
+      },
+      "calls": [],
+      "released": null
+    },
+    {
+      "kind": "stale-owner",
+      "ready": true,
+      "payload": 42,
+      "inputMode": 1,
+      "skillId": 14210,
+      "after": {
+        "cacheFrameIsInput": false,
+        "cachedInputMode": null,
+        "commonAC": false,
+        "manualIntent": 42,
+        "historicalIntent": 42,
+        "modeByte": 1,
+        "strategy": 0,
+        "currentFrameIsInput": false,
+        "cacheFlagE4": false,
+        "cacheFlagAB": false,
+        "inputFrameKind": 132,
+        "normalCommandKinds": [
+          132
+        ]
+      },
+      "calls": [
+        {
+          "kind": "empty-target-intent-observers"
+        }
+      ],
+      "released": null
+    },
+    {
+      "kind": "stale-controller",
+      "ready": true,
+      "payload": 42,
+      "inputMode": 1,
+      "skillId": 14210,
+      "after": {
+        "cacheFrameIsInput": false,
+        "cachedInputMode": null,
+        "commonAC": false,
+        "manualIntent": 42,
+        "historicalIntent": 42,
+        "modeByte": 1,
+        "strategy": 0,
+        "currentFrameIsInput": false,
+        "cacheFlagE4": false,
+        "cacheFlagAB": false,
+        "inputFrameKind": 132,
+        "normalCommandKinds": [
+          132
+        ]
+      },
+      "calls": [
+        {
+          "kind": "empty-target-intent-observers"
+        },
+        {
+          "kind": "owner-request",
+          "mode": 1
+        },
+        {
+          "kind": "ordinary-strategy-request"
+        }
+      ],
+      "released": null
+    },
+    {
+      "kind": "stale-basic-slot",
+      "ready": true,
+      "payload": 42,
+      "inputMode": 1,
+      "skillId": 14210,
+      "after": {
+        "cacheFrameIsInput": false,
+        "cachedInputMode": null,
+        "commonAC": false,
+        "manualIntent": 42,
+        "historicalIntent": 42,
+        "modeByte": 1,
+        "strategy": 0,
+        "currentFrameIsInput": true,
+        "cacheFlagE4": true,
+        "cacheFlagAB": true,
+        "inputFrameKind": 132,
+        "normalCommandKinds": [
+          132
+        ]
+      },
+      "calls": [
+        {
+          "kind": "empty-target-intent-observers"
+        },
+        {
+          "kind": "owner-request",
+          "mode": 1
+        },
+        {
+          "kind": "ordinary-strategy-request"
+        },
+        {
+          "kind": "original-common-replay"
+        },
+        {
+          "kind": "original-accuracy-fallback"
+        }
+      ],
+      "released": null
+    },
+    {
+      "kind": "state1",
+      "ready": true,
+      "payload": 42,
+      "inputMode": 1,
+      "skillId": 14210,
+      "after": {
+        "cacheFrameIsInput": false,
+        "cachedInputMode": null,
+        "commonAC": false,
+        "manualIntent": 0,
+        "historicalIntent": 0,
+        "modeByte": 0,
+        "strategy": 0,
+        "currentFrameIsInput": false,
+        "cacheFlagE4": false,
+        "cacheFlagAB": false,
+        "inputFrameKind": 132,
+        "normalCommandKinds": []
+      },
+      "calls": [],
+      "released": null
+    },
+    {
+      "kind": "closed-cache",
+      "ready": true,
+      "payload": 42,
+      "inputMode": 1,
+      "skillId": 14210,
+      "after": {
+        "cacheFrameIsInput": false,
+        "cachedInputMode": null,
+        "commonAC": false,
+        "manualIntent": 42,
+        "historicalIntent": 42,
+        "modeByte": 1,
+        "strategy": 0,
+        "currentFrameIsInput": true,
+        "cacheFlagE4": true,
+        "cacheFlagAB": true,
+        "inputFrameKind": 132,
+        "normalCommandKinds": [
+          132
+        ]
+      },
+      "calls": [
+        {
+          "kind": "empty-target-intent-observers"
+        },
+        {
+          "kind": "owner-request",
+          "mode": 1
+        },
+        {
+          "kind": "ordinary-strategy-request"
+        },
+        {
+          "kind": "original-common-replay"
+        },
+        {
+          "kind": "mask-query",
+          "reason": 0
+        },
+        {
+          "kind": "original-common-store"
+        },
+        {
+          "kind": "original-accuracy-fallback"
+        }
+      ],
+      "released": null
+    },
+    {
+      "kind": "alternate-config",
+      "ready": true,
+      "payload": 42,
+      "inputMode": 1,
+      "skillId": 14210,
+      "after": {
+        "cacheFrameIsInput": false,
+        "cachedInputMode": null,
+        "commonAC": false,
+        "manualIntent": 42,
+        "historicalIntent": 42,
+        "modeByte": 1,
+        "strategy": 1,
+        "currentFrameIsInput": false,
+        "cacheFlagE4": false,
+        "cacheFlagAB": false,
+        "inputFrameKind": 132,
+        "normalCommandKinds": [
+          132
+        ]
+      },
+      "calls": [
+        {
+          "kind": "empty-target-intent-observers"
+        },
+        {
+          "kind": "owner-request",
+          "mode": 1
+        },
+        {
+          "kind": "alternate-strategy-endpoint"
+        }
+      ],
+      "released": null
+    },
+    {
+      "kind": "request-release",
+      "ready": true,
+      "payload": 42,
+      "inputMode": 1,
+      "skillId": 14210,
+      "after": {
+        "cacheFrameIsInput": true,
+        "cachedInputMode": 1,
+        "commonAC": true,
+        "manualIntent": 42,
+        "historicalIntent": 42,
+        "modeByte": 1,
+        "strategy": 0,
+        "currentFrameIsInput": true,
+        "cacheFlagE4": true,
+        "cacheFlagAB": true,
+        "inputFrameKind": 132,
+        "normalCommandKinds": [
+          132
+        ]
+      },
+      "calls": [
+        {
+          "kind": "empty-target-intent-observers"
+        },
+        {
+          "kind": "owner-request",
+          "mode": 1
+        },
+        {
+          "kind": "ordinary-strategy-request"
+        },
+        {
+          "kind": "original-common-replay"
+        },
+        {
+          "kind": "mask-query",
+          "reason": 0
+        },
+        {
+          "kind": "original-common-store"
+        },
+        {
+          "kind": "original-accuracy-fallback"
+        }
+      ],
+      "released": {
+        "after": {
+          "cacheFrameIsInput": true,
+          "cachedInputMode": 1,
+          "commonAC": true,
+          "manualIntent": 42,
+          "historicalIntent": 42,
+          "modeByte": 1,
+          "strategy": 0,
+          "currentFrameIsInput": true,
+          "cacheFlagE4": false,
+          "cacheFlagAB": false,
+          "inputFrameKind": 132,
+          "normalCommandKinds": [
+            132,
+            132
+          ]
+        },
+        "calls": [
+          {
+            "kind": "ordinary-release"
+          }
+        ]
+      }
+    }
+  ],
+  "contract": [
+    "The source hero factory callback49eb740->3a82600->4b7e948=3a825f0 uses4a167e0=2db5970, which installs474c2c0. Adjacent4a167f0 is not this constructor. Owner initialization constructs both strategy references through declared allocation endpoints and executes their actual shared actor-reference initialization.",
+    "Whole owner selector queries actual effective slot0 config through3688484. The ordinary14200 source row has word268zero and byte89zero; it selects constructed ordinary strategy474c3e0. The alternate nonzero selector is covered only to its endpoint.",
+    "Original type132 executor forwards source frame fields to3589c5c. Prepared nonzero input modes select owner virtual70 and ordinary strategy2db673c. Modes7/8 skip the manual target setter; selected other modes write payload1c to source manual intent48/4c before common admission. Existing target-selection proof identifies those fields as actor-ID intent, not an observed recipient.",
+    "Under a prepared valid current Skill/Slot pair and no external ability counters, the ordinary strategy stores current input at controller160 and calls whole common replay358f348. That invokes actualE0 callback35a6ea8 and cache producer2c5fd2c on active mask denial or readyfalse. This closes the conditional type132-to-common-cache classification left prepared in the priority proof.",
+    "Whole ordinary release virtual78 clears the selected cacheE4/AB flags while preserving common50/AC under declared empty observers. Release therefore does not itself prove cached basic intent is discarded.",
+    "Missing/stale source references, state1, closed admission and a nonzero alternate configuration remain separately exercised. Command processing/handled outcomes are not attack acceptance."
+  ],
+  "limits": [
+    "Compiled source-base constructors with identity relocation callbacks, prepared current Skill/Slot pair and raw14200 configuration; no current runtime constructor/subclass override or mode enum/UI publication observation.",
+    "Actor lookup, allocation, optional notifications, ability policy, empty current-common cleanup, remaining movement, physical FSM, alternate strategy and optional release attachment are endpoints. Actual common replay/controller/Slot mask and storage execute; no accepted attack/hit is asserted.",
+    "Input modes remain literal byte values. DefaultAttackMode intent fields are independently source-bound; target lookup/search/repair, recovery, actual basic-slot installation and native global input scheduling remain separate. Full Android12.1.1.6/rev5193994 parity incomplete."
+  ]
+}

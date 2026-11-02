@@ -23,7 +23,7 @@ const allowedCommands:Record<ScenarioKind,readonly SimulationCommand['kind'][]>=
   world:[],fountain:['enter-fountain','leave-fountain','drain-resources'],
   'minion-basic':MINION_COMMANDS,
   'jungle-attack':JUNGLE_COMMANDS,
-  'arthur-s2':['cast-spin','move-spin-caster'],'angela-s2':['cast-s1','cast-s2','buffer-s1','buffer-s2','buffer-r','hold-caster-move','release-caster-move','remove-pool'],'hou-yi-s2':['cast-s2','remove-pool'],
+  'arthur-s2':['cast-spin','move-spin-caster'],'angela-s2':['cast-s1','cast-s2','buffer-s1','buffer-s2','buffer-r','buffer-basic','hold-caster-move','release-caster-move','remove-pool'],'hou-yi-s2':['cast-s2','remove-pool'],
   'arthur-basic':['attack-once','ally-attack','cast-charge'],
   'tower-siege':['siege-attack','siege-auto-attack','siege-minion-enter','siege-minion-leave','siege-minion-die'],
   'crystal-siege':['siege-attack','siege-auto-attack','siege-minion-enter','siege-minion-leave','siege-minion-die'],
@@ -106,7 +106,7 @@ export class SimulationSession{
       if(this.minions)return this.minions.command(kind as MinionCommand); // Scoped by allowedCommands above.
       if(this.jungle)return this.jungle.command(kind as JungleCommand);
       if(kind==='siege-attack'||kind==='siege-auto-attack'||kind==='siege-minion-enter'||kind==='siege-minion-leave'||kind==='siege-minion-die')return this.siege!.command(kind);
-      if(kind==='cast-s1'||kind==='cast-s2'||kind==='buffer-s1'||kind==='buffer-s2'||kind==='buffer-r'||kind==='hold-caster-move'||kind==='release-caster-move'||kind==='remove-pool')return this.prepared!.command(kind);
+      if(kind==='cast-s1'||kind==='cast-s2'||kind==='buffer-s1'||kind==='buffer-s2'||kind==='buffer-r'||kind==='buffer-basic'||kind==='hold-caster-move'||kind==='release-caster-move'||kind==='remove-pool')return this.prepared!.command(kind);
       if(kind==='cast-spin'||kind==='move-spin-caster')return this.spin!.command(kind);
       if(kind==='attack-once'||kind==='ally-attack'||kind==='cast-charge')return this.basic!.command(kind);
       if(kind==='recall'||kind==='recover'||kind==='recall-move'||kind==='recall-hero-hit'||kind==='recall-monster-hit'||kind==='recall-ally-hit')return this.spells!.command(kind);

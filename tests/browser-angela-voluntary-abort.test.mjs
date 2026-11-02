@@ -69,7 +69,7 @@ test('old parent cleanup after a same-slot cooldown reset preserves the newer pe
 });
 
 test('basic and prepared Flash become eligible after the window and queue ordinary parent stops',()=>{
- const basic=fixture();basic.action(350);basic.g.basicAttack(basic.p,basic.target);assert.equal(basic.g.ordinaryBasicCasts.length,0);basic.action(1);const old=basic.root();basic.g.basicAttack(basic.p,basic.target);assert.equal(basic.g.ordinaryBasicCasts.length,1);assert.equal(old.stopQueued,true);assert.equal(basic.g.heroBasicOwners.has(basic.p),true);basic.g.flushTargetActionStops('post');assert.equal(old.ended,true);assert.equal(basic.g.heroBasicOwners.has(basic.p),true);
+ const basic=fixture();basic.action(351);const old=basic.root();basic.g.basicAttack(basic.p,basic.target);assert.equal(basic.g.ordinaryBasicCasts.length,1);assert.equal(old.stopQueued,true);assert.equal(basic.g.heroBasicOwners.has(basic.p),true);basic.g.flushTargetActionStops('post');assert.equal(old.ended,true);assert.equal(basic.g.heroBasicOwners.has(basic.p),true);
  const flash=fixture();flash.action(350);assert.equal(flash.g.flash(),false);flash.action(1);const r=flash.root(),position={...flash.p.pos};assert.equal(flash.g.flash(),true);assert.equal(r.stopQueued,true);flash.action(66);assert.equal(r.ended,true);assert.notDeepEqual(flash.p.pos,position);assert.equal(flash.g.renderState().flash.accepted,1);assert.equal(flash.g.renderState().angelaS1Root.cooldownStarts,1);
 });
 

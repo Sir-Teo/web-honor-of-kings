@@ -507,7 +507,7 @@ export class Game {
   private houYiExtraFanouts:HouYiExtraFanout[]=[];
   private houYiPlayerExtraEmissions=0;
   private playerNavigation=new BrowserPlayerNavigation();
-  private ordinaryBasicCasts:{source:number;target:number;skillId:14200|16900;rootId:NativeRangedBasicRoot;rootMs:number;rate:NativeActionRate;
+  private ordinaryBasicCasts:{source:number;target:number;skillId:14200|16900;rootId:NativeRangedBasicRoot;rootMs:number;rate:NativeActionRate;deferFirstUpdate?:boolean;
     durationMs:number;forbidMove:{startMs:number;durationMs:number};released:boolean;ended:boolean}[]=[];
   private houYiStrengthenedFanouts:{source:number;target:number;localMs:number;attackSnapshot:number;magicSnapshot:number}[]=[];
   private areas: Area[] = [];
@@ -1827,11 +1827,15 @@ export class Game {
   private basicAttack(unit: Unit, target: Unit) {
     // Selected uninterrupted browser policy also gates voluntary basic requests.
     // Angela's entered ordinary roots additionally apply the source abort mask
-    // below. Native input-cache production/replay remains outside this path.
+    // below. A blocked ordinary Angela request can retain common input even
+    // while slot0 is not ready; readiness must not abort its current parent.
     if (this.isStunned(unit) || unit.channel > 0 || this.arthurUltimateInputBlocked(unit)||this.houYiUltimate.inputBlocked(unit.id)) return;
     if(unit.nativeJungleSpawnId){this.acceptJungleAttack(unit,target);return;}
     if(configuredMinionAttack(unit.nativeUnitKey)!==undefined){this.acceptMinionAttack(unit,target);return;}
-    if(!this.prepareAngelaVoluntaryInput(unit,0))return;
+    if(unit.heroId==='angela'&&((this.angelaInputRoot(unit)!==undefined&&!this.basicCooldownReady(unit))||!this.prepareAngelaVoluntaryInput(unit,0))){
+      if(this.angelaInputRoot(unit)&&this.angelaInputCache(unit).storeCommon(target.id,this.angelaInputClockMs)==='stored')this.angelaInputUsed=true;
+      return;
+    }
     // Latest accepted skill owns the prepared current-slot producer. Older
     // roots/children retain their own lifetimes and identity-safe completion.
     const beam=this.angelaRBindings.get(unit);if(beam)beam.current=false;
@@ -2125,6 +2129,10 @@ export class Game {
     if(configuredMinionAttack(unit.nativeUnitKey)!==undefined)return !this.minionRoots.has(unit);
     if(unit.nativeJungleSpawnId)return this.jungleCombat.canAttack(this.jungleLifeId(unit),this.jungleAttackHost());
     const state=this.basicCooldowns.get(unit);return state?nativeBasicCooldownReadyGate(state):unit.attackTimer<=0;
+  }
+
+  private canRequestBasicAttack(unit:Unit){
+    return this.basicCooldownReady(unit)||this.angelaInputRoot(unit)!==undefined;
   }
 
   private structureSourceConfig(unit:Unit):NativeStructureSourceCfg|undefined{
@@ -3096,6 +3104,7 @@ export class Game {
       // Parent completion and accepted child ownership are independent. The
       // existing victim/life policy cancels only an unreleased request here.
       if(!cast.released&&(!target||target.dead||source.team===target.team)){cast.ended=true;this.forgetHeroBasicOwner(source,cast);return false;}
+      if(cast.deferFirstUpdate){cast.deferFirstUpdate=false;return true;}
       const requested=nativeBasicActionClockStep(cast.rootMs,deltaMs,cast.rate);cast.rootMs=Math.min(requested,cast.durationMs);
       if(!cast.released&&cast.rootMs>NATIVE_ORDINARY_BASIC_ATTACK_INPUTS[cast.skillId].releaseActionMs){
         cast.released=true;
@@ -3533,7 +3542,7 @@ export class Game {
       const rayLength = WORLD.width + WORLD.height;
       this.requestMoveFor(unit, { x: unit.pos.x + direction.x * rayLength, y: unit.pos.y + direction.y * rayLength }, deltaMs);
     }else this.playerNavigation.stop();
-    if (this.input.attack && this.basicCooldownReady(unit)) {
+    if (this.input.attack && this.canRequestBasicAttack(unit)) {
       this.recallChannel.cancel();
       const target = this.nearestBasicEnemy(unit, (enemy) => this.input.targetMode === 'structure' ? ['tower', 'base'].includes(enemy.kind) : this.input.targetMode === 'minion' ? ['minion', 'monster'].includes(enemy.kind) : true);
       if (target) this.basicAttack(unit, target);
@@ -3772,12 +3781,17 @@ export class Game {
       if(source.heroId==='angela'&&index<2)this.angelaInputCache(source);
       return 'cast' as const;
     }
-    const binding=this.angelaCastBindings.get(source),root=binding?.cast.root;
     if(source.heroId!=='angela'||source.dead||source.channel>0||this.isStunned(source)||this.isSkillSilenced(source)||
-      !binding?.current||binding.cast.ownerLifeId!==this.jungleLifeId(source)||!root?.entered||root.ended||root.stopQueued||root.delayLeft)return 'rejected' as const;
+      !this.angelaInputRoot(source))return 'rejected' as const;
     const stored=this.angelaInputCache(source).store({slot:(index+1) as 1|2|3,target:{...target}},this.angelaInputClockMs);
     if(stored==='closed'||stored==='full')return 'rejected' as const;
     this.angelaInputUsed=true;return 'buffered' as const;
+  }
+
+  private angelaInputRoot(source:Unit){
+    if(source.heroId!=='angela')return;
+    const binding=this.angelaCastBindings.get(source),root=binding?.cast.root;
+    if(binding?.current&&binding.cast.ownerLifeId===this.jungleLifeId(source)&&root?.entered&&!root.ended&&!root.stopQueued&&!root.delayLeft)return root;
   }
 
   private angelaInputCache(source:Unit){
@@ -3795,7 +3809,17 @@ export class Game {
     // Native cache-use checks requested-slot readiness before controller replay.
     // It consumes one attempt, even when that controller then rejects the cast.
     const result=state.cache.consume(this.angelaInputClockMs,frame=>!!this.refreshHeroCooldownCaches(source)?.state((frame.slot-1) as 0|1|2).ready,
-      frame=>this.castSkillFor(source,frame.slot-1,{...frame.target}));
+      frame=>this.castSkillFor(source,frame.slot-1,{...frame.target}),targetId=>{
+        if(this.isStunned(source)||source.channel>0||!this.basicCooldownReady(source)||!this.prepareAngelaVoluntaryInput(source,0))return false;
+        // Keep the existing Game target/search bridge. The native frame's actor
+        // ID is intent, not a retained actor pointer or guaranteed hit recipient.
+        const target=this.nearestBasicEnemy(source,enemy=>enemy.id===targetId);if(!target)return false;
+        this.basicAttack(source,target);
+        // This new root was accepted inside an old root's cache Tick, after
+        // the native manager snapshot. Its normal update starts next pass.
+        const root=this.ordinaryBasicCasts.at(-1);if(root?.source===source.id)root.deferFirstUpdate=this.targetActionPhase;
+        return true;
+      });
     // Ordinary default rotation counter is0 in this Game profile. The native
     // query precedes current108 validation: release can still stop the parent,
     // but only current held input can request movement in the Actor phase.
