@@ -33,6 +33,6 @@ export function prepareBrowserHouYiS1Action(effectiveProperty18:number,condition
     minimumRate:{numerator:100n,denominator:1000n}});
   const animation=nativeHouYiS1AnimationPrepared(rate,condition0,{verifiedSourceSpell1ClipAndInstalledLegacyPath:true,unchangedSourceClampedWindow:true});
   const clip=NATIVE_HOU_YI_S1_ACTION.clip;
-  return{rate,animation:{skillId:16903,clipName:clip.name,clipSha256:NATIVE_HOU_YI_S1_ACTION.clip.curveSha256,legacy:clip.legacy,clipStartSeconds:clip.start,clipEndSeconds:clip.stop,
+  return{rate,rootDeclaredMs:NATIVE_HOU_YI_S1_ACTION.rootActionMs,forbidMove:{startMs:0,durationMs:350},animation:{skillId:16903,clipName:clip.name,clipSha256:NATIVE_HOU_YI_S1_ACTION.clip.curveSha256,legacy:clip.legacy,clipStartSeconds:clip.start,clipEndSeconds:clip.stop,
     clipLengthSeconds:clip.stop-clip.start,speed:animation.clipSpeed}};
 }

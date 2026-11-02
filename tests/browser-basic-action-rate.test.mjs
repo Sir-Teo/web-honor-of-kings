@@ -36,7 +36,7 @@ test('all ordinary source cycle clips get legacy duration normalization while Ar
 });
 test('charged fallback excludes ordinary animation while unbuffed strengthened uses its root event',()=>{
  const{g,t}=fixture('arthur');g.basicAttack(g.player,t);assert.ok(g.player.basicAnimation);g.player.charge=3;g.basicAttack(g.player,t);assert.equal(g.player.basicAnimation,undefined);
- const h=fixture('hou-yi');h.g.player.attackStacks=3;h.g.basicAttack(h.g.player,h.t);assert.equal(h.g.player.basicAnimation.skillId,16900);assert.equal(h.g.ordinaryBasicCasts.length,0);assert.equal(h.g.houYiStrengthenedCasts.length,1);
+ const h=fixture('hou-yi');h.g.player.attackStacks=3;h.g.basicAttack(h.g.player,h.t);assert.equal(h.g.player.basicAnimation.skillId,16900);assert.equal(h.g.ordinaryBasicCasts.length,1);
 });
 test('pause freezes root clock while unpaused source rate remains installed',()=>{
  const{g,t}=fixture();g.basicAttack(g.player,t);g.paused=true;g.update(.04);assert.equal(g.ordinaryBasicCasts[0].rootMs,0);

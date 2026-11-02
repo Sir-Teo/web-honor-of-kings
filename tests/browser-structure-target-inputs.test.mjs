@@ -16,7 +16,7 @@ test('ordinary Angela/HouYi flights use native tower/crystal surface and height 
 });
 test('unbuffed strengthened attacks against known structures use nested sourcechildren and resolvedsurface',()=>{
  for(const kind of['tower','base']){
-  const{g,t,p}=fixture('hou-yi',kind);for(let i=0;i<3;i++)g.applyHouYiPassiveHit(g.player,'ordinary-main',16);g.basicAttack(g.player,t);assert.equal(g.projectiles.length,0);assert.equal(g.houYiStrengthenedCasts.length,1);
+  const{g,t,p}=fixture('hou-yi',kind);for(let i=0;i<3;i++)g.applyHouYiPassiveHit(g.player,'ordinary-main',16);g.basicAttack(g.player,t);assert.equal(g.projectiles.length,0);assert.equal(g.ordinaryBasicCasts.length,1);
   frame(g,201);frame(g,16);const shots=[...g.projectiles];assert.equal(shots.length,3);for(let i=0;i<14;i++)frame(g,66);
   const size=kind==='tower'?450:2400,height=kind==='tower'?1140:400;
   for(const shot of shots){const point=shot.nativeHouYiStrengthened.positionRaw;assert.equal(shot.nativeHouYiStrengthened.hitConsumed,true);assert.ok(Math.abs(Math.hypot(point.x-p.x,point.z-p.z)-size)<3);assert.equal(point.y,Math.round(t.nativeElevation*1000)+height);assert.equal(shot.nativeHouYiImpactRequests[1].combineId,169011);}

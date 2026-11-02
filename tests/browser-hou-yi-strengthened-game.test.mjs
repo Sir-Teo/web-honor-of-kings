@@ -10,7 +10,7 @@ function fixture(distance=6000){
 const frame=(g,ms)=>g.updateProjectiles(ms/1000,ms);
 function children(g,t){g.basicAttack(g.player,t);frame(g,201);frame(g,16);return[...g.projectiles];}
 test('root200 equality does notfire; fanout and movingchildren each wait a distinct later snapshot',()=>{
- const{g,t}=fixture();g.basicAttack(g.player,t);assert.equal(g.projectiles.length,0);frame(g,200);assert.equal(g.houYiStrengthenedCasts[0].rootMs,200);assert.equal(g.houYiStrengthenedFanouts.length,0);
+ const{g,t}=fixture();g.basicAttack(g.player,t);assert.equal(g.projectiles.length,0);frame(g,200);assert.equal(g.ordinaryBasicCasts[0].rootMs,200);assert.equal(g.houYiStrengthenedFanouts.length,0);
  frame(g,1);assert.equal(g.houYiStrengthenedFanouts.length,1);assert.equal(g.projectiles.length,0);frame(g,0);assert.equal(g.projectiles.length,0);
  frame(g,16);assert.equal(g.houYiStrengthenedFanouts.length,0);assert.equal(g.projectiles.length,3);assert.ok(g.projectiles.every(p=>p.nativeHouYiStrengthenedPending&&!p.nativeHouYiStrengthened));frame(g,0);assert.ok(g.projectiles.every(p=>p.nativeHouYiStrengthenedPending));
  frame(g,16);assert.ok(g.projectiles.every(p=>p.nativeHouYiStrengthened.clock.requestedTimeMs===16));assert.equal(g.projectiles[0].nativeHouYiStrengthened.clock.entered,true);assert.equal(g.projectiles[1].nativeHouYiStrengthened.clock.entered,false);assert.equal(t.hp,10000);
@@ -39,6 +39,6 @@ test('source death cancels pendingroot but released children persist; targetloss
  const q=fixture();const shots=children(q.g,q.t);q.t.dead=true;frame(q.g,66);assert.equal(q.g.projectiles.length,0);assert.ok(shots.every(p=>p.life===0));
 });
 test('pausefreezes root/fanout/child clocks; unsupported targets explicitly keep genericproxy',()=>{
- const{g,t}=fixture();g.basicAttack(g.player,t);g.paused=true;g.update(.04);assert.equal(g.houYiStrengthenedCasts[0].rootMs,0);g.paused=false;frame(g,201);g.paused=true;g.update(.04);assert.equal(g.houYiStrengthenedFanouts[0].localMs,0);
- const q=fixture();q.t.heroId=undefined;q.g.basicAttack(q.g.player,q.t);assert.equal(q.g.projectiles.length,3);assert.equal(q.g.houYiStrengthenedCasts.length,0);assert.ok(q.g.projectiles.every(p=>!p.nativeHouYiStrengthened));
+ const{g,t}=fixture();g.basicAttack(g.player,t);g.paused=true;g.update(.04);assert.equal(g.ordinaryBasicCasts[0].rootMs,0);g.paused=false;frame(g,201);g.paused=true;g.update(.04);assert.equal(g.houYiStrengthenedFanouts[0].localMs,0);
+ const q=fixture();q.t.heroId=undefined;q.g.basicAttack(q.g.player,q.t);assert.equal(q.g.projectiles.length,3);assert.equal(q.g.ordinaryBasicCasts.length,0);assert.ok(q.g.projectiles.every(p=>!p.nativeHouYiStrengthened));
 });

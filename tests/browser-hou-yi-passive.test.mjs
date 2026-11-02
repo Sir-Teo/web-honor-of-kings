@@ -31,7 +31,7 @@ test('ordinary native flight appliesSELF once even when a shield absorbsdamage',
  g.basicAttack(g.player,t);g.updateProjectiles(.2,200);g.updateProjectiles(.1,100);assert.equal(layersAtHurt,1,'source SELF precedes target hurt');assert.equal(g.player.attackStacks,1);assert.equal(g.houYiPassives.get(g.player).state.effects[0].actionCurrentMs,100);assert.equal(t.hp,10000);g.updateProjectiles(.1,100);assert.equal(g.player.attackStacks,1);
 });
 test('Game strengthened/S1fallback projectiles carry distinct main/side/extra producers',()=>{
- const{g,t}=fixture();for(let i=0;i<3;i++)g.applyHouYiPassiveHit(g.player,'ordinary-main',16);g.basicAttack(g.player,t);assert.equal(g.projectiles.length,0);assert.equal(g.houYiStrengthenedCasts.length,1);
+ const{g,t}=fixture();for(let i=0;i<3;i++)g.applyHouYiPassiveHit(g.player,'ordinary-main',16);g.basicAttack(g.player,t);assert.equal(g.projectiles.length,0);assert.equal(g.ordinaryBasicCasts.length,1);
  g.projectiles=[];g.player.volley=5;const other=g.createUnit('hero','red',{x:t.pos.x+5,y:t.pos.y},{heroId:'arthur',hp:10000,maxHp:10000});g.basicAttack(g.player,t);assert.deepEqual(g.projectiles.map(p=>p.houYiHitProducer),['s1-strengthened-main','s1-strengthened-side','s1-strengthened-side','s1-extra']);assert.ok(other);
  const layerId=g.houYiPassives.get(g.player).state.effects.find(e=>e.combineId===169920).id;g.resolveProjectileHit(g.projectiles[1],g.player,t,true,16);assert.equal(g.player.attackStacks,3);assert.equal(g.houYiPassives.get(g.player).state.effects.find(e=>e.combineId===169920).id,layerId);
 });

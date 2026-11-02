@@ -344,7 +344,7 @@ test('Hou Yi volley enhances basic attacks and targets additional enemies instea
   game.castSkill(0); assert.equal(game.projectiles.length, 0); game.basicAttack(game.player, first); assert.equal(game.projectiles.length,0);assert.equal(game.houYiS1Casts.length,1);
   for (let i = 0; i < 80; i++) game.updateProjectiles(.02);assert.equal(emitted.filter(p=>p.houYiHitProducer==='s1-extra').length,2); assert.equal(game.player.attackStacks,1,'extra target arrows do not add passive layers');
   game.applyHouYiPassiveHit(game.player,'ordinary-main',20);game.applyHouYiPassiveHit(game.player,'ordinary-main',20);
-  game.advanceHouYiVolley(game.player,4001); game.projectiles = []; game.basicAttack(game.player, first); assert.equal(game.projectiles.length,0);assert.equal(game.houYiStrengthenedCasts.length,1);
+  game.advanceHouYiVolley(game.player,4001); game.projectiles = []; game.basicAttack(game.player, first); assert.equal(game.projectiles.length,0);assert.equal(game.ordinaryBasicCasts.length,1);
 });
 test('Hou Yi ultimate passes an early minion and controls the first eligible configured hero', () => {
   const game=isolate('hou-yi');game.player.pos=sourceToSimulation({x:-20,z:-20});game.player.skillRanks[2]=1;

@@ -482,13 +482,12 @@ export class Game {
   private arthurPassives=new WeakMap<Unit,{delivery:NativeArthurPassiveDeliveryState;actions:BrowserArthurPassive}>();
   private arthurPassiveDiagnostics={deliveredPrograms:0,healRequests:0,appliedHeals:0,appliedHealth:0,deadRejected:0,unsupported:0};
   private houYiVolleys=new WeakMap<Unit,BrowserHouYiS1>();
-  private houYiS1Casts:{source:number;target:number;rootMs:number;rate:NativeActionRate;mainReleased:boolean;query?:BrowserHouYiS1ExtraQuery}[]=[];
+  private houYiS1Casts:{source:number;target:number;rootMs:number;rate:NativeActionRate;durationMs:number;forbidMove:{startMs:number;durationMs:number};ended:boolean;mainReleased:boolean;queryCancelled:boolean;query?:BrowserHouYiS1ExtraQuery}[]=[];
   private houYiExtraFanouts:HouYiExtraFanout[]=[];
   private houYiPlayerExtraEmissions=0;
   private playerNavigation=new BrowserPlayerNavigation();
   private ordinaryBasicCasts:{source:number;target:number;skillId:14200|16900;rootId:NativeRangedBasicRoot;rootMs:number;rate:NativeActionRate;
     durationMs:number;forbidMove:{startMs:number;durationMs:number};released:boolean;ended:boolean}[]=[];
-  private houYiStrengthenedCasts:{source:number;target:number;rootMs:number;rate:NativeActionRate}[]=[];
   private houYiStrengthenedFanouts:{source:number;target:number;localMs:number;attackSnapshot:number;magicSnapshot:number}[]=[];
   private areas: Area[] = [];
   private particles: Particle[] = [];
@@ -1474,6 +1473,7 @@ export class Game {
     if(target.heroId){
       for(const cast of this.arthurBasicCasts)if(cast.source===target.id)cast.action.ended=true;
       for(const cast of this.ordinaryBasicCasts)if(cast.source===target.id)cast.ended=true;
+      for(const cast of this.houYiS1Casts)if(cast.source===target.id)cast.ended=true;
       for(const cast of this.arthurChargedRoots)if(cast.source===target.id)stopBrowserArthurChargedRoot(cast.root);
     }
     this.arthurSilence.removeTarget(target.id);
@@ -1703,7 +1703,8 @@ export class Game {
 
   private ordinaryHeroBasicMoveBlocked(unit:Unit){
     return this.arthurBasicCasts.some(c=>c.source===unit.id&&!c.action.ended&&!c.action.unsupported&&c.action.rootMs>0&&c.action.rootMs<=500)||
-      this.ordinaryBasicCasts.some(c=>c.source===unit.id&&!c.ended&&c.rootMs>c.forbidMove.startMs&&c.rootMs<=c.forbidMove.startMs+c.forbidMove.durationMs);
+      this.ordinaryBasicCasts.some(c=>c.source===unit.id&&!c.ended&&c.rootMs>c.forbidMove.startMs&&c.rootMs<=c.forbidMove.startMs+c.forbidMove.durationMs)||
+      this.houYiS1Casts.some(c=>c.source===unit.id&&!c.ended&&c.rootMs>c.forbidMove.startMs&&c.rootMs<=c.forbidMove.startMs+c.forbidMove.durationMs);
   }
 
   private chargedBasicMoveBlocked(unit:Unit){return this.arthurChargedRoots.some(c=>c.source===unit.id&&!c.root.ended&&c.root.rootMs>0&&c.root.rootMs<=500);}
@@ -1834,11 +1835,11 @@ export class Game {
       this.arthurBasicCasts.push({source:unit.id,action:root});this.heroBasicOwners.set(unit,{root,skillId:basicRoot,animationSequence:unit.animationSequence});return;
     } else if (unit.ranged) {
       const stacked = unit.heroId === 'hou-yi' && this.houYiStrengthened(unit);
-      if(sourceVolley&&this.basicTargetInputs(target)){this.houYiS1Casts.push({source:unit.id,target:target.id,rootMs:0,rate:action!.rate,mainReleased:false});return;}
-      if(unit.heroId==='hou-yi'&&stacked&&unit.volley<=0&&this.basicTargetInputs(target)){
-        this.houYiStrengthenedCasts.push({source:unit.id,target:target.id,rootMs:0,rate:action!.rate});return;
+      if(sourceVolley&&this.basicTargetInputs(target)){
+        const root={source:unit.id,target:target.id,rootMs:0,rate:action!.rate,durationMs:action!.rootDeclaredMs,forbidMove:action!.forbidMove,ended:false,mainReleased:false,queryCancelled:false};
+        this.houYiS1Casts.push(root);this.heroBasicOwners.set(unit,{root,skillId:16903,animationSequence:unit.animationSequence});return;
       }
-      if(unit.heroId==='angela'||(unit.heroId==='hou-yi'&&!stacked&&unit.volley<=0)){
+      if(unit.heroId==='angela'||(unit.heroId==='hou-yi'&&unit.volley<=0&&(!stacked||!!this.basicTargetInputs(target)))){
         // Root rate is sampled at accepted entry under the prepared context.
         // Spawned A1B1 has its own independently installed unit action rate.
         const root={source:unit.id,target:target.id,skillId:(unit.heroId==='angela'?14200:16900) as 14200|16900,rootId:basicRoot as NativeRangedBasicRoot,rootMs:0,rate:action!.rate,
@@ -2969,14 +2970,20 @@ export class Game {
       const requested=nativeBasicActionClockStep(cast.rootMs,deltaMs,cast.rate);cast.rootMs=Math.min(requested,cast.durationMs);
       if(!cast.released&&cast.rootMs>NATIVE_ORDINARY_BASIC_ATTACK_INPUTS[cast.skillId].releaseActionMs){
         cast.released=true;
-        // Prepared snapshot phase is release; this browser has no property36
-        // contribution or optional modifiers. Native snapshot phase is unjoined.
-        const amount=nativeOrdinaryBasicAmount(cast.skillId===14200?142000:169000,{physicalAttackSnapshot:Math.max(0,Math.trunc(source.attack)),attackIntensitySnapshot:0,
-          hurtComponentAttackIntensityEnabled:true,originalSourceRecord:true,ordinaryNoSplit:true,noOptionalTermsOrHooks:true,singleUnmodifiedOverlay:true});
-        // Actor2 is born on the child's first chosen manager pass, not at root
-        // release. Pending children are excluded from the render layer.
-        this.fireProjectile(source,target!.pos,amount.rawBeforeModifiers,{pos:{...source.pos},velocity:{x:0,y:0},nativeBasicPending:{rootId:cast.rootId,targetId:target!.id},life:NATIVE_BASIC_ATTACK_LIFECYCLE_INPUTS[cast.skillId].declaredChildMs/1000,damageType:NATIVE_DAMAGE_TYPE.physical});
-        created.add(this.projectiles[this.projectiles.length-1]);
+        // Strengthening changes the released child, not the ordinary root.
+        // Function113 is sampled now, independently of entry animation.
+        if(cast.skillId===16900&&this.houYiStrengthened(source)){
+          this.houYiStrengthenedFanouts.push({source:source.id,target:target!.id,localMs:0,attackSnapshot:Math.max(0,Math.trunc(source.attack)),magicSnapshot:Math.max(0,Math.trunc(source.power))});
+        }else{
+          // Prepared snapshot phase is release; this browser has no property36
+          // contribution or optional modifiers. Native snapshot phase is unjoined.
+          const amount=nativeOrdinaryBasicAmount(cast.skillId===14200?142000:169000,{physicalAttackSnapshot:Math.max(0,Math.trunc(source.attack)),attackIntensitySnapshot:0,
+            hurtComponentAttackIntensityEnabled:true,originalSourceRecord:true,ordinaryNoSplit:true,noOptionalTermsOrHooks:true,singleUnmodifiedOverlay:true});
+          // Actor2 is born on the child's first chosen manager pass, not at root
+          // release. Pending children are excluded from the render layer.
+          this.fireProjectile(source,target!.pos,amount.rawBeforeModifiers,{pos:{...source.pos},velocity:{x:0,y:0},nativeBasicPending:{rootId:cast.rootId,targetId:target!.id},life:NATIVE_BASIC_ATTACK_LIFECYCLE_INPUTS[cast.skillId].declaredChildMs/1000,damageType:NATIVE_DAMAGE_TYPE.physical});
+          created.add(this.projectiles[this.projectiles.length-1]);
+        }
       }
       cast.ended=requested>cast.durationMs;
       if(cast.ended)this.forgetHeroBasicOwner(source,cast);return !cast.ended;
@@ -2984,24 +2991,15 @@ export class Game {
     return created;
   }
 
-  private releaseHouYiStrengthenedCasts(deltaMs:number){
-    this.houYiStrengthenedCasts=this.houYiStrengthenedCasts.filter(cast=>{
-      const source=this.units.find(u=>u.id===cast.source),target=this.units.find(u=>u.id===cast.target);
-      if(!source||source.dead||!target||target.dead||source.team===target.team)return false;
-      cast.rootMs=nativeBasicActionClockStep(cast.rootMs,deltaMs,cast.rate);
-      if(cast.rootMs<=200)return true;
-      // Same chosen release snapshot as ordinary basics; property36 is0.
-      this.houYiStrengthenedFanouts.push({source:source.id,target:target.id,localMs:0,attackSnapshot:Math.max(0,Math.trunc(source.attack)),magicSnapshot:Math.max(0,Math.trunc(source.power))});
-      return false;
-    });
-  }
-
   private releaseHouYiS1Casts(deltaMs:number){
     const created=new Set<Projectile>();
     this.houYiS1Casts=this.houYiS1Casts.filter(cast=>{
       const source=this.units.find(u=>u.id===cast.source),target=this.units.find(u=>u.id===cast.target);
-      if(!source||source.dead||!target||target.dead||source.team===target.team)return false;
-      cast.rootMs=nativeBasicActionClockStep(cast.rootMs,deltaMs,cast.rate);
+      if(!source||source.dead||cast.ended){if(source)this.forgetHeroBasicOwner(source,cast);return false;}
+      const targetValid=!!target&&!target.dead&&source.team!==target.team;
+      if(!targetValid){cast.queryCancelled=true;cast.query=undefined;if(!cast.mainReleased){cast.ended=true;this.forgetHeroBasicOwner(source,cast);return false;}}
+      const requested=nativeBasicActionClockStep(cast.rootMs,deltaMs,cast.rate);cast.rootMs=Math.min(requested,cast.durationMs);
+      if(cast.rootMs>400){cast.queryCancelled=true;cast.query=undefined;}
       if(!cast.mainReleased&&cast.rootMs>200){
         cast.mainReleased=true;
         const strengthened=this.houYiStrengthened(source); // function113 is sampled at SpawnBullet release, independently of animation condition.
@@ -3016,8 +3014,8 @@ export class Game {
             noPayloadOrForcedDamageTypeOverride:true,actualSnapshotsAndHurtFlagResolved:true});
           const magic=nativeHouYiS1MagicNormalAmount(row.magicCombineId,magicAttack,{actualSelectedRequestAndMagicSnapshot:true,
             unchangedSourceSingleOverlayNoOptionalTerms:true,noPayloadOrForcedTypeOverride:true});
-          this.fireProjectile(source,target.pos,amount.rawNormalAmount,{pos:{...source.pos},velocity:{x:0,y:0},life:5,
-            nativeHouYiS1Pending:{childIndex,targetId:target.id},nativeHouYiMagicAmount:magic});
+          this.fireProjectile(source,target!.pos,amount.rawNormalAmount,{pos:{...source.pos},velocity:{x:0,y:0},life:5,
+            nativeHouYiS1Pending:{childIndex,targetId:target!.id},nativeHouYiMagicAmount:magic});
           const projectile=this.projectiles[this.projectiles.length-1];created.add(projectile);
           // A4B0 is immediate with the FULL current logical delta. A4B00's
           // fanout is inline, but its moving children wait the next snapshot.
@@ -3027,12 +3025,13 @@ export class Game {
       // Source SpawnObject track11 starts at200 and precedes query track13.
       // Capture its actor2 pose here; later parent-follow is explicit browser
       // frozen-pose policy, separate from the source shape arithmetic.
-      if(!cast.query&&cast.rootMs>=200&&cast.rootMs<=400&&deltaMs>0){
+      if(!cast.queryCancelled&&!cast.query&&cast.rootMs>=200&&cast.rootMs<=400&&deltaMs>0){
         const forward=nativeProjectileNormalize1000(this.movementRawDirection(source.pos,{x:Math.cos(source.heading),y:Math.sin(source.heading)}));
         cast.query=new BrowserHouYiS1ExtraQuery({...this.movementRawPosition(source.pos),y:Math.round((source.nativeElevation??0)*1000)},forward);
       }
-      if(cast.query?.advance(cast.rootMs))this.dispatchHouYiExtras(source,target,cast.query,cast.rootMs,deltaMs,created);
-      return !cast.mainReleased||cast.rootMs<=400;
+      if(!cast.queryCancelled&&cast.query?.advance(cast.rootMs))this.dispatchHouYiExtras(source,target!,cast.query,cast.rootMs,deltaMs,created);
+      cast.ended=requested>cast.durationMs;
+      if(cast.ended)this.forgetHeroBasicOwner(source,cast);return !cast.ended;
     });
     return created;
   }
@@ -3755,7 +3754,6 @@ export class Game {
     const newS1Children=this.releaseHouYiS1Casts(integerDeltaMs);
     for(const fanout of oldExtraFanouts)this.advanceHouYiExtraFanout(fanout,integerDeltaMs,newS1Children);
     const fanoutSnapshot=this.houYiStrengthenedFanouts;this.houYiStrengthenedFanouts=[];
-    this.releaseHouYiStrengthenedCasts(integerDeltaMs);
     const newStrengthenedChildren=this.advanceHouYiStrengthenedFanouts(fanoutSnapshot,integerDeltaMs);
     this.releaseAngelaCinderCasts(integerDeltaMs);
     const oldMinionHurts=this.minionHurts;this.minionHurts=[];
