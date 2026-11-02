@@ -3531,13 +3531,23 @@ export class Game {
       // Input gives a ray in the existing simulation bridge. A distant point
       // defines its direction; normalization happens only inside native space.
       const rayLength = WORLD.width + WORLD.height;
-      this.moveUniform(unit, { x: unit.pos.x + direction.x * rayLength, y: unit.pos.y + direction.y * rayLength }, deltaMs);
+      this.requestMoveFor(unit, { x: unit.pos.x + direction.x * rayLength, y: unit.pos.y + direction.y * rayLength }, deltaMs);
     }else this.playerNavigation.stop();
     if (this.input.attack && this.basicCooldownReady(unit)) {
       this.recallChannel.cancel();
       const target = this.nearestBasicEnemy(unit, (enemy) => this.input.targetMode === 'structure' ? ['tower', 'base'].includes(enemy.kind) : this.input.targetMode === 'minion' ? ['minion', 'monster'].includes(enemy.kind) : true);
       if (target) this.basicAttack(unit, target);
     }
+  }
+
+  /** Held player/lab movement after ordinary actor admission. The source move
+   * query aborts the current cast with reason14 before later movement checks.
+   * This does not manufacture a cached tap or replay an old move frame. */
+  private requestMoveFor(unit:Unit,target:Point,deltaMs:number){
+    if(unit.heroId==='angela'&&!this.prepareAngelaVoluntaryInput(unit,14)){
+      if(unit.player)this.playerNavigation.stop();return false;
+    }
+    this.moveUniform(unit,target,deltaMs);return true;
   }
 
   private updateBot(unit: Unit, dt: number, deltaMs = 0,forceAgentUpdate=false) {
@@ -3786,7 +3796,7 @@ export class Game {
       frame=>this.castSkillFor(source,frame.slot-1,{...frame.target}));
   }
 
-  private prepareAngelaVoluntaryInput(source:Unit,reason:0|1|2|3|6){
+  private prepareAngelaVoluntaryInput(source:Unit,reason:0|1|2|3|6|14){
     const binding=this.angelaCastBindings.get(source);
     if(!binding?.current||binding.cast.ownerLifeId!==this.jungleLifeId(source))return true;
     const result=requestBrowserAngelaCastInput(binding.cast.root,reason);

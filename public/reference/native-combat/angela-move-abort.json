@@ -1,0 +1,398 @@
+{
+  "schema": "native-angela-move-abort-v1",
+  "scope": "Offline original ARM64 movement controller callback/query/storage and shared original mask/stop bodies with declared profiling, queue, recovery and remaining-query endpoints. No target process or REA execution.",
+  "generator": {
+    "path": "tools/extraction/build_native_angela_move_abort.py",
+    "sha256": "c93b2ff967ab071a1af41c0df5f8246394a8e2d13c7f65d4b902acc8d5f66a94"
+  },
+  "harness": {
+    "path": "tools/extraction/native_angela_input_cache_fixture.py",
+    "sha256": "bd4705462896c7e4fb69713f511014741aecb7192d355407df57661b5fb51a29"
+  },
+  "nativeImage": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/gamecore-live-executable/libGameCore-live-code.so",
+    "sha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+  },
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/angela-voluntary-abort.json",
+      "sha256": "1ac3ab615f884cc625ed8fba4dd678b898ffbb95b71653e590f8ba840aeda165"
+    },
+    {
+      "url": "/reference/native-combat/angela-input-cache.json",
+      "sha256": "74fa76750b719fb7dac81dbdb73d4c8027f1fc9f3e344ab10eee87c2707213e7"
+    }
+  ],
+  "pointerJoins": {
+    "0x4b2bc88": "0x35a6e40",
+    "0x4b2a2b0": "0x3589b8c",
+    "0x4b35b88": "0x3686a00",
+    "0x4b35df8": "0x3688860",
+    "0x4ac7478": "0x2c6000c"
+  },
+  "code": [
+    {
+      "name": "complete movement blocking query",
+      "rva": "0x3589b8c",
+      "length": 72,
+      "bytesHex": "fe4fbfa968ad0090090840f9f30300aac101805220b940f908c545f900013fd6e0000036680a40f900b940f968ad009001fd46f9fe4fc1a820001fd620008052fe4fc1a8c0035fd6",
+      "sha256": "aa50d0a39f71e21691dd9cf5a66d9dd352a6a2043583f826395f9396f8bc6ac8",
+      "instructions": [
+        "3589b8c: stp x30, x19, [sp, #-0x10]!",
+        "3589b90: adrp x8, #0x4b35000",
+        "3589b94: ldr x9, [x0, #0x10]",
+        "3589b98: mov x19, x0",
+        "3589b9c: mov w1, #0xe",
+        "3589ba0: ldr x0, [x9, #0x170]",
+        "3589ba4: ldr x8, [x8, #0xb88]",
+        "3589ba8: blr x8",
+        "3589bac: tbz w0, #0, #0x3589bc8",
+        "3589bb0: ldr x8, [x19, #0x10]",
+        "3589bb4: ldr x0, [x8, #0x170]",
+        "3589bb8: adrp x8, #0x4b35000",
+        "3589bbc: ldr x1, [x8, #0xdf8]",
+        "3589bc0: ldp x30, x19, [sp], #0x10",
+        "3589bc4: br x1",
+        "3589bc8: mov w0, #1",
+        "3589bcc: ldp x30, x19, [sp], #0x10",
+        "3589bd0: ret "
+      ]
+    },
+    {
+      "name": "complete controller movement-cache callback",
+      "rva": "0x35a6e40",
+      "length": 92,
+      "bytesHex": "fe4fbfa928ac0090f30300aa085941f900013fd6680a40f909b940f9e803002a205540f988000037089cc2391f0500710b01005408a900b061220491083d42f900013fd620008052fe4fc1a8c0035fd6e0031f2afe4fc1a8c0035fd6",
+      "sha256": "d4d5753f7babd6d6cb4087789d6ff87a4e01e1cfe309e2daafe521b71759c693",
+      "instructions": [
+        "35a6e40: stp x30, x19, [sp, #-0x10]!",
+        "35a6e44: adrp x8, #0x4b2a000",
+        "35a6e48: mov x19, x0",
+        "35a6e4c: ldr x8, [x8, #0x2b0]",
+        "35a6e50: blr x8",
+        "35a6e54: ldr x8, [x19, #0x10]",
+        "35a6e58: ldr x9, [x8, #0x170]",
+        "35a6e5c: mov w8, w0",
+        "35a6e60: ldr x0, [x9, #0xa8]",
+        "35a6e64: tbnz w8, #0, #0x35a6e74",
+        "35a6e68: ldrsb w8, [x0, #0xa7]",
+        "35a6e6c: cmp w8, #1",
+        "35a6e70: b.lt #0x35a6e90",
+        "35a6e74: adrp x8, #0x4ac7000",
+        "35a6e78: add x1, x19, #0x108",
+        "35a6e7c: ldr x8, [x8, #0x478]",
+        "35a6e80: blr x8",
+        "35a6e84: mov w0, #1",
+        "35a6e88: ldp x30, x19, [sp], #0x10",
+        "35a6e8c: ret ",
+        "35a6e90: mov w0, wzr",
+        "35a6e94: ldp x30, x19, [sp], #0x10",
+        "35a6e98: ret "
+      ]
+    },
+    {
+      "name": "complete move-frame storage",
+      "rva": "0x2c6000c",
+      "length": 204,
+      "bytesHex": "fe0f1ef8f44f01a968ef00d0f40301aaf30300aa01900291a0009052084545f9801da07200013fd66892c2391f0500718b04005468a2423948040035603640f9890240f9687240b91f0009eb81000054890a40b91f01096b20030054600100b4090c40b93f01086b01010054080840b908050071080800b981000054080040f9080940f900013fd6880240f9683600f9890640f9693a00f98a0a40f96a3e00f9e80000b40a0d40b95f01096b81000054090940b929050011090900b97f520d78f44f41a9fe0742f8c0035fd6",
+      "sha256": "9928ee6383c6137878c63f467e49747df4f0f9ee6ee85f27768fe374a6d0a0fa",
+      "instructions": [
+        "2c6000c: str x30, [sp, #-0x20]!",
+        "2c60010: stp x20, x19, [sp, #0x10]",
+        "2c60014: adrp x8, #0x4a4e000",
+        "2c60018: mov x20, x1",
+        "2c6001c: mov x19, x0",
+        "2c60020: add x1, x0, #0xa4",
+        "2c60024: mov w0, #0x8005",
+        "2c60028: ldr x8, [x8, #0xa88]",
+        "2c6002c: movk w0, #0xec, lsl #16",
+        "2c60030: blr x8",
+        "2c60034: ldrsb w8, [x19, #0xa4]",
+        "2c60038: cmp w8, #1",
+        "2c6003c: b.lt #0x2c600cc",
+        "2c60040: ldrb w8, [x19, #0xa8]",
+        "2c60044: cbnz w8, #0x2c600cc",
+        "2c60048: ldr x0, [x19, #0x68]",
+        "2c6004c: ldr x9, [x20]",
+        "2c60050: ldr w8, [x19, #0x70]",
+        "2c60054: cmp x0, x9",
+        "2c60058: b.ne #0x2c60068",
+        "2c6005c: ldr w9, [x20, #8]",
+        "2c60060: cmp w8, w9",
+        "2c60064: b.eq #0x2c600c8",
+        "2c60068: cbz x0, #0x2c60094",
+        "2c6006c: ldr w9, [x0, #0xc]",
+        "2c60070: cmp w9, w8",
+        "2c60074: b.ne #0x2c60094",
+        "2c60078: ldr w8, [x0, #8]",
+        "2c6007c: subs w8, w8, #1",
+        "2c60080: str w8, [x0, #8]",
+        "2c60084: b.ne #0x2c60094",
+        "2c60088: ldr x8, [x0]",
+        "2c6008c: ldr x8, [x8, #0x10]",
+        "2c60090: blr x8",
+        "2c60094: ldr x8, [x20]",
+        "2c60098: str x8, [x19, #0x68]",
+        "2c6009c: ldr x9, [x20, #8]",
+        "2c600a0: str x9, [x19, #0x70]",
+        "2c600a4: ldr x10, [x20, #0x10]",
+        "2c600a8: str x10, [x19, #0x78]",
+        "2c600ac: cbz x8, #0x2c600c8",
+        "2c600b0: ldr w10, [x8, #0xc]",
+        "2c600b4: cmp w10, w9",
+        "2c600b8: b.ne #0x2c600c8",
+        "2c600bc: ldr w9, [x8, #8]",
+        "2c600c0: add w9, w9, #1",
+        "2c600c4: str w9, [x8, #8]",
+        "2c600c8: sturh wzr, [x19, #0xd5]",
+        "2c600cc: ldp x20, x19, [sp, #0x10]",
+        "2c600d0: ldr x30, [sp], #0x20",
+        "2c600d4: ret "
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "phase": "forbid",
+      "cacheOpen": false,
+      "remainingBlocked": false,
+      "calls": [
+        {
+          "kind": "mask-query",
+          "reason": 14
+        },
+        {
+          "kind": "native-move-cache-store"
+        }
+      ],
+      "after": {
+        "result": 1,
+        "queued": false,
+        "actionHandleCleared": false,
+        "cachedFrame": false
+      }
+    },
+    {
+      "phase": "forbid",
+      "cacheOpen": false,
+      "remainingBlocked": true,
+      "calls": [
+        {
+          "kind": "mask-query",
+          "reason": 14
+        },
+        {
+          "kind": "native-move-cache-store"
+        }
+      ],
+      "after": {
+        "result": 1,
+        "queued": false,
+        "actionHandleCleared": false,
+        "cachedFrame": false
+      }
+    },
+    {
+      "phase": "forbid",
+      "cacheOpen": true,
+      "remainingBlocked": false,
+      "calls": [
+        {
+          "kind": "mask-query",
+          "reason": 14
+        },
+        {
+          "kind": "native-move-cache-store"
+        }
+      ],
+      "after": {
+        "result": 1,
+        "queued": false,
+        "actionHandleCleared": false,
+        "cachedFrame": true
+      }
+    },
+    {
+      "phase": "forbid",
+      "cacheOpen": true,
+      "remainingBlocked": true,
+      "calls": [
+        {
+          "kind": "mask-query",
+          "reason": 14
+        },
+        {
+          "kind": "native-move-cache-store"
+        }
+      ],
+      "after": {
+        "result": 1,
+        "queued": false,
+        "actionHandleCleared": false,
+        "cachedFrame": true
+      }
+    },
+    {
+      "phase": "left",
+      "cacheOpen": false,
+      "remainingBlocked": false,
+      "calls": [
+        {
+          "kind": "mask-query",
+          "reason": 14
+        },
+        {
+          "kind": "ActionStop",
+          "forced": 0,
+          "reason": 0
+        },
+        {
+          "kind": "queue-endpoint"
+        },
+        {
+          "kind": "ChangeUnit-abort",
+          "incomingReason": 14
+        },
+        {
+          "kind": "recovery-endpoint"
+        },
+        {
+          "kind": "remaining-move-query-endpoint",
+          "result": 0
+        }
+      ],
+      "after": {
+        "result": 0,
+        "queued": true,
+        "actionHandleCleared": true,
+        "cachedFrame": false
+      }
+    },
+    {
+      "phase": "left",
+      "cacheOpen": false,
+      "remainingBlocked": true,
+      "calls": [
+        {
+          "kind": "mask-query",
+          "reason": 14
+        },
+        {
+          "kind": "ActionStop",
+          "forced": 0,
+          "reason": 0
+        },
+        {
+          "kind": "queue-endpoint"
+        },
+        {
+          "kind": "ChangeUnit-abort",
+          "incomingReason": 14
+        },
+        {
+          "kind": "recovery-endpoint"
+        },
+        {
+          "kind": "remaining-move-query-endpoint",
+          "result": 1
+        },
+        {
+          "kind": "native-move-cache-store"
+        }
+      ],
+      "after": {
+        "result": 1,
+        "queued": true,
+        "actionHandleCleared": true,
+        "cachedFrame": false
+      }
+    },
+    {
+      "phase": "left",
+      "cacheOpen": true,
+      "remainingBlocked": false,
+      "calls": [
+        {
+          "kind": "mask-query",
+          "reason": 14
+        },
+        {
+          "kind": "ActionStop",
+          "forced": 0,
+          "reason": 0
+        },
+        {
+          "kind": "queue-endpoint"
+        },
+        {
+          "kind": "ChangeUnit-abort",
+          "incomingReason": 14
+        },
+        {
+          "kind": "recovery-endpoint"
+        },
+        {
+          "kind": "remaining-move-query-endpoint",
+          "result": 0
+        }
+      ],
+      "after": {
+        "result": 0,
+        "queued": true,
+        "actionHandleCleared": true,
+        "cachedFrame": false
+      }
+    },
+    {
+      "phase": "left",
+      "cacheOpen": true,
+      "remainingBlocked": true,
+      "calls": [
+        {
+          "kind": "mask-query",
+          "reason": 14
+        },
+        {
+          "kind": "ActionStop",
+          "forced": 0,
+          "reason": 0
+        },
+        {
+          "kind": "queue-endpoint"
+        },
+        {
+          "kind": "ChangeUnit-abort",
+          "incomingReason": 14
+        },
+        {
+          "kind": "recovery-endpoint"
+        },
+        {
+          "kind": "remaining-move-query-endpoint",
+          "result": 1
+        },
+        {
+          "kind": "native-move-cache-store"
+        }
+      ],
+      "after": {
+        "result": 1,
+        "queued": true,
+        "actionHandleCleared": true,
+        "cachedFrame": true
+      }
+    }
+  ],
+  "contract": [
+    "Whole3589b8c passes literal incoming reason14 to actual component3686a00 before its remaining-query tail. Whole controller35a6e40 invokes that original query and actual move-frame storage2c6000c when denied.",
+    "The original Forbid helper denies reason14 until its matching selected mask-restore Leave prefix. Denial does not queue SkillStop/ActionStop or clear the current Skill Action handle. Callback handled1 can still retain no frame when move-cache counterA4 is0.",
+    "After mask restoration, actual component/Slot/SkillStop/ActionStop queue nonforcedreason0 and clear the old Skill Action handle; actual ChangeUnit gets incomingreason14. The remaining movement query runs afterward. Its false or true outcome does not undo that stop.",
+    "Move storage requires signedcounterA4>=1 andA8false, then replaces its single frame and clearsD5/D6. The selected counter is a prepared independent input here, not proof of an installed movement-cache Duration at every phase."
+  ],
+  "limits": [
+    "Ordinary14210/14220 source Forbid endpoints350/300 are retained independently; these fixtures execute mask entry/restoration, not a new native clock or publication capture.",
+    "Prepared valid current actor/component/slot/Skill/Action and moveframe131 references, no attached-unit recursion or shared mask writer. Remaining move query3688860 is an explicit endpoint; no complete controller movement acceptance is claimed.",
+    "Movement-cache counter producer, forceA7 alternative, A8writers, cached tap replay, fresh input publication, native UI/global order and other heroes remain separate. Game integration selects repeated held input and keeps its existing pre-first-Action behavior.",
+    "No unused component AD/AC field is admitted here. The assembled component cache handle atA8 is kept intact. Existing independent delayed reaction policy is not inferred from this fixture."
+  ]
+}

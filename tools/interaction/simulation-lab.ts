@@ -41,7 +41,7 @@ function configureControls(){
   document.querySelector<HTMLElement>('#rank-control')!.hidden=!session.prepared&&!session.spin;
   document.querySelector<HTMLElement>('#combat-controls')!.hidden=!session.prepared;
   document.querySelector<HTMLElement>('#cast-s1')!.hidden=c.scenario!=='angela-s2';
-  for(const button of document.querySelectorAll<HTMLElement>('[data-angela-buffer]'))button.hidden=c.scenario!=='angela-s2';
+  for(const button of document.querySelectorAll<HTMLElement>('[data-angela-buffer],[data-angela-move]'))button.hidden=c.scenario!=='angela-s2';
   document.querySelector<HTMLElement>('#fountain-controls')!.hidden=!session.fountain;
   document.querySelector<HTMLElement>('#spin-controls')!.hidden=!session.spin;
   document.querySelector<HTMLElement>('#spin-target-control')!.hidden=!session.spin&&!session.basic;
@@ -54,7 +54,7 @@ function configureControls(){
   document.querySelector<HTMLElement>('#jungle-key-control')!.hidden=!session.jungle;
   if(session.prepared){
     const caster=session.prepared.casterHero==='angela'?'Angela':'Hou Yi';
-    document.querySelector('#combat-description')!.textContent=`Controlled scene: stationary ${caster} casts ${caster==='Angela'?'S1 (rank 1) or S2':'S2'} at Arthur through the real skill path. AI, waves and regeneration are disabled; the target's movement baseline is 3600. Remove the area to isolate slow expiry.${caster==='Angela'?' Input buttons buffer commands during startup; Direct buttons inspect rejection without buffering.':''}`;
+    document.querySelector('#combat-description')!.textContent=`Controlled scene: ${caster} casts ${caster==='Angela'?'S1 (rank 1) or S2':'S2'} at stationary Arthur through the real skill path. AI, waves and regeneration are disabled; the target's movement baseline is 3600. Remove the area to isolate slow expiry.${caster==='Angela'?' Input buttons buffer commands during startup; Direct buttons inspect rejection without buffering. Hold/release caster movement to test walking out of startup.':''}`;
   }
 }
 function reset(){
@@ -76,7 +76,7 @@ function show(message = '',difference:ReplayDifference|null=null) {
   timelineStatus.hidden=timeline.recordedThrough<=session.frames;
   timelineStatus.textContent=`Recorded through frame ${timeline.recordedThrough}. Forward steps retain recorded commands. A new command starts a branch here.`;
   summary.textContent = `Frame ${session.frames} · ${state.time.toFixed(2)} s simulated · ${totalCpuMs.toFixed(1)} ms CPU · ${scene.units.length} actors${message ? ' · ' + message : ''}`;
-  if (slow) document.querySelector('#combat-status')!.textContent = `Control ${slow.control.active ? 'active' : 'inactive'} · ${slow.control.remainingActionMs} ms remaining. Slow ${slow.slowPercent}% · movement ${slow.movementRaw} / ${slow.baselineMovementRaw} · active areas ${slow.activeAreas}`;
+  if (slow) document.querySelector('#combat-status')!.textContent = `Control ${slow.control.active ? 'active' : 'inactive'} · ${slow.control.remainingActionMs} ms remaining. Slow ${slow.slowPercent}% · movement ${slow.movementRaw} / ${slow.baselineMovementRaw} · active areas ${slow.activeAreas}${data.casterMove?' · caster movement '+(data.casterMove.held?'held':'released'):''}`;
   if (fountain) {
     const f = data.fountain!;
     document.querySelector('#fountain-status')!.textContent = `${f.inside ? 'Inside' : 'Outside'} fountain · HP ${f.health}/${f.maximumHealth} · mana ${f.mana}/${f.maximumMana} · next query in ${f.areas[0].clock.remainingMs} ms · ${f.hpPackets} HP packets`;
@@ -214,7 +214,7 @@ spinTarget.addEventListener('change',()=>action(()=>{reset();show();}));
 minionKey.addEventListener('change',()=>action(()=>{reset();show();}));
 jungleKey.addEventListener('change',()=>action(()=>{reset();show();}));
 hero.addEventListener('change', () => action(() => { worldHero = hero.value as HeroId; reset(); show(); }));
-for(const id of ['buffer-s1','buffer-s2','buffer-r','cast-s1','cast-s2','remove-pool','enter-fountain','leave-fountain','drain-resources','cast-spin','move-spin-caster','attack-once','ally-attack','cast-charge','recall','recover','recall-move','recall-hero-hit','recall-monster-hit','recall-ally-hit'] as const)
+for(const id of ['hold-caster-move','release-caster-move','buffer-s1','buffer-s2','buffer-r','cast-s1','cast-s2','remove-pool','enter-fountain','leave-fountain','drain-resources','cast-spin','move-spin-caster','attack-once','ally-attack','cast-charge','recall','recover','recall-move','recall-hero-hit','recall-monster-hit','recall-ally-hit'] as const)
   document.querySelector('#'+id)!.addEventListener('click',()=>action(()=>show(timeline.command(id))));
 for(const kind of ['siege-attack','siege-auto-attack','siege-minion-enter','siege-minion-leave','siege-minion-die'] as const)
   document.querySelector('#'+kind)!.addEventListener('click',()=>action(()=>show(timeline.command(kind))));

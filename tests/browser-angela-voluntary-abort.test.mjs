@@ -31,7 +31,7 @@ test('both authored positive Forbid windows deny direct reasons through their ex
  for(const [id,end]of [[14210,350],[14220,300]])for(const reason of [0,1,2,3,6]){
   const r=createBrowserAngelaCastRoot(id,{numerator:1n,denominator:1n});assert.equal(requestBrowserAngelaCastInput(r,reason),'unselected');assert.equal(r.stopQueued,false);advanceBrowserAngelaCastRoot(r,1);assert.equal(requestBrowserAngelaCastInput(r,reason),'denied');advanceBrowserAngelaCastRoot(r,end-1);assert.equal(requestBrowserAngelaCastInput(r,reason),'denied');assert.equal(r.pendingAC,false);advanceBrowserAngelaCastRoot(r,1);assert.equal(requestBrowserAngelaCastInput(r,reason),'requested');assert.equal(r.stopQueued,true);assert.equal(r.pendingAC,false);assert.equal(requestBrowserAngelaCastInput(r,reason),'unselected');
  }
- const r=createBrowserAngelaCastRoot(14210,{numerator:1n,denominator:1n});assert.throws(()=>requestBrowserAngelaCastInput(r,14),/reason/);
+ const r=createBrowserAngelaCastRoot(14210,{numerator:1n,denominator:1n});assert.throws(()=>requestBrowserAngelaCastInput(r,15),/reason/);
 });
 
 test('voluntary mask rejection preserves delayed reactions and never borrows AD as permission',()=>{

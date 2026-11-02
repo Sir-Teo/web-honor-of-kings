@@ -9,20 +9,24 @@ type PreparedGame = {
   createUnit(kind: 'hero', team: 'red', pos: {x: number; y: number}, options: Partial<Unit>): Unit;
   castSkillFor(unit: Unit, index: number, target: {x: number; y: number}): boolean;
   requestSkillFor(unit: Unit,index: number,target: {x: number;y: number}): 'cast'|'buffered'|'rejected';
+  requestMoveFor(unit:Unit,target:{x:number;y:number},deltaMs:number):boolean;
   moveSpeed(unit: Unit): number;
-  updateBot: () => void; advanceHeroRegeneration: () => void; advanceManaRegeneration: () => void;
+  updateBot: (unit:Unit,dt:number,deltaMs:number) => void; advanceHeroRegeneration: () => void; advanceManaRegeneration: () => void;
   deliverArthurPassive: () => void; waveScheduler: {update: () => never[]; nextBatchSeconds: number};
   jungleCamps: {advanceTo: () => never[]}; playerNavigation: {reset: () => void};
 };
-export type SlowScenarioCommand = 'buffer-s1' | 'buffer-s2' | 'buffer-r' | 'cast-s1' | 'cast-s2' | 'remove-pool';
+export type SlowScenarioCommand = 'hold-caster-move' | 'release-caster-move' | 'buffer-s1' | 'buffer-s2' | 'buffer-r' | 'cast-s1' | 'cast-s2' | 'remove-pool';
 
-/** Controlled development scene: real NPC S2 cast/area and paired Game
- * phases, with stationary actors, no AI/waves/regeneration, and speed3600. */
+/** Controlled development scene: real NPC casts and paired Game phases,
+ * optional held caster movement, no AI/waves/regeneration, and speed3600. */
 class Slot2SlowScenario {
   readonly game = new Game('arthur');
   private readonly prepared = this.game as unknown as PreparedGame;
   private readonly target = this.prepared.player;
   private readonly caster: Unit;
+  private moveHeld=false;
+  private moveUsed=false;
+  get movementInput(){return this.moveUsed?{held:this.moveHeld,position:{...this.caster.pos}}:undefined;}
   constructor(readonly rank: number, readonly casterHero: 'angela' | 'hou-yi') {
     if (!Number.isInteger(rank) || rank < 1 || rank > 6) throw new RangeError('Configured S2 rank1..6 required');
     const f = this.prepared;
@@ -33,7 +37,11 @@ class Slot2SlowScenario {
       heroId: casterHero, hp: 50000, maxHp: 50000, mana: 10000, maxMana: 10000, level: 15,
       skillRanks: [1, rank, 1], speed: 3600,
     });
-    f.updateBot = () => {}; f.advanceHeroRegeneration = () => {}; f.advanceManaRegeneration = () => {}; f.deliverArthurPassive = () => {};
+    f.updateBot = (unit,_dt,deltaMs) => {
+      if(unit===this.caster&&this.moveHeld&&!unit.dead&&unit.root<=0&&unit.stun<=0&&unit.channel<=0)
+        f.requestMoveFor(unit,{x:unit.pos.x+500,y:unit.pos.y},deltaMs);
+    };
+    f.advanceHeroRegeneration = () => {}; f.advanceManaRegeneration = () => {}; f.deliverArthurPassive = () => {};
     f.waveScheduler = {update: () => [], nextBatchSeconds: Infinity}; f.jungleCamps.advanceTo = () => [];
     this.prepareInput();
   }
@@ -41,6 +49,11 @@ class Slot2SlowScenario {
     this.game.setInput({move: {x: 0, y: 0}, aim: {x: 1, y: 0}, pointerWorld: {...this.caster.pos}, attack: false});
   }
   command(command: SlowScenarioCommand) {
+    if(command==='hold-caster-move'||command==='release-caster-move'){
+      if(this.casterHero!=='angela')throw new Error('Caster movement commands require Angela');
+      this.moveHeld=command==='hold-caster-move';this.moveUsed=true;
+      return this.moveHeld?'Caster movement held':'Caster movement released';
+    }
     if(command==='buffer-s1'||command==='buffer-s2'||command==='buffer-r'){
       if(this.casterHero!=='angela')throw new Error('Buffered commands require Angela');
       const index=command==='buffer-s1'?0:command==='buffer-s2'?1:2;
