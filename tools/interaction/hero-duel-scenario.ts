@@ -28,6 +28,7 @@ export const DUEL_COMMANDS = [
   'duel-target-near', 'duel-target-far', 'duel-target-side', 'duel-low-health', 'duel-enemy-attack',
   'duel-player-die', 'duel-target-die', 'duel-recall', 'duel-recovery', 'duel-flash',
   'duel-buy-critical', 'duel-sell-critical', 'duel-buy-lifesteal', 'duel-sell-lifesteal', 'duel-player-low-health', 'duel-buy-magic-lifesteal', 'duel-sell-magic-lifesteal',
+  'duel-opponent-buy-lifesteal', 'duel-opponent-sell-lifesteal', 'duel-target-half-health', 'duel-fund-equipment',
 ] as const;
 export type DuelCommand = typeof DUEL_COMMANDS[number];
 
@@ -45,6 +46,7 @@ export class HeroDuelScenario {
   private equipmentTouched = false;
   private lifestealTouched = false;
   private magicalLifestealTouched = false;
+  private opponentEquipmentTouched = false;
 
   constructor(hero: HeroId, rank: number,readonly targetKind:DuelTargetKind='hero') {
     this.game = new Game(hero);
@@ -95,6 +97,24 @@ export class HeroDuelScenario {
   }
 
   command(kind: DuelCommand) {
+    if(kind==='duel-fund-equipment'){
+      for(const hero of [this.player,this.target])if(hero.kind==='hero')hero.gold+=3000;
+      return 'Prepared 3,000 additional gold per hero; purchases retain real prices and inventory rules';
+    }
+    if(kind==='duel-target-half-health'){
+      if(this.target.dead)return 'Target is dead; step through respawn or reset';
+      this.target.hp=Math.trunc(this.target.maxHp/2);return 'Target prepared at half HP to inspect recovery';
+    }
+    if(kind==='duel-opponent-buy-lifesteal'||kind==='duel-opponent-sell-lifesteal'){
+      if(this.target.kind!=='hero')return 'Opponent equipment requires a hero target';
+      this.opponentEquipmentTouched=true;
+      if(kind==='duel-opponent-buy-lifesteal'){
+        const quote=this.game.getEquipmentQuote('1114',this.target.id);
+        return this.game.buyItem('1114',this.target.id)?'Opponent bought Vampiric Scythe through Game':quote.reason;
+      }
+      const index=this.target.inventory.lastIndexOf('1114');
+      return index>=0&&this.game.sellItem(index,this.target.id)?'Opponent sold one Vampiric Scythe through Game':'Opponent has no scythe to sell';
+    }
     if(kind==='duel-buy-critical'||kind==='duel-sell-critical'||kind==='duel-buy-lifesteal'||kind==='duel-sell-lifesteal'||kind==='duel-buy-magic-lifesteal'||kind==='duel-sell-magic-lifesteal'){
       this.equipmentTouched=true;
       const magical=kind.endsWith('magic-lifesteal'),lifesteal=!magical&&kind.endsWith('lifesteal');
@@ -160,6 +180,8 @@ export class HeroDuelScenario {
       pending: this.pending.slice(), lastBatch: this.lastBatch.slice(), lastSkillResults: this.lastSkillResults.map(r => ({ ...r })),
       ...(this.targetKind==='hero'?{}:{targetKind:this.targetKind,targetName:this.target.name}),
       ...(this.equipmentTouched?{equipment:{inventory:[...this.player.inventory],critical:combat!.criticalHits,...(this.lifestealTouched?{lifesteal:combat!.physicalLifesteal}:{}),...(this.magicalLifestealTouched?{magicalLifesteal:combat!.magicalLifesteal}:{})}}:{}),
+      ...(this.opponentEquipmentTouched?{opponentEquipment:{inventory:[...this.target.inventory],...this.game.equipmentRecoveryState(this.target.id)!},
+        playerEquipmentRecovery:this.game.equipmentRecoveryState(this.player.id)!}:{}),
       heroIncomePolicy: 'current Game practice rewards' as const };
   }
 }

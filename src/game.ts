@@ -572,6 +572,7 @@ export class Game {
   private equipmentCriticalExtra54=new WeakMap<Unit,number>();
   private equipmentLifestealExtra54=new WeakMap<Unit,number>();
   private equipmentMagicalLifestealExtra54=new WeakMap<Unit,number>();
+  private recoveryBySource=new WeakMap<Unit,{physical:number;magical:number}>();
   private lifestealDiagnostics={requests:0,appliedHealth:0,latest:null as {sourceId:number;targetId:number;combineId:number;rateRaw:number;coefficientRaw:number;stageDamage:number;amount:number;appliedHealth:number}|null};
   private magicalLifestealDiagnostics:typeof this.lifestealDiagnostics={requests:0,appliedHealth:0,latest:null};
   private criticalHitDiagnostics={rolls:0,hits:0,latest:null as {sourceId:number;targetId:number;combineId:number;rateRaw:number;bonusRaw:number;randomReturnedU16:number;critical:boolean;before:number;after:number}|null};
@@ -926,21 +927,27 @@ export class Game {
     return true;
   }
 
-  getEquipmentQuote(id: string) {
-    const recipe = quoteEquipmentRecipe(id, this.player.inventory);
+  private equipmentOwner(unitId=this.player.id){
+    return unitId===this.player.id?this.player:this.units.find(unit=>unit.id===unitId&&unit.kind==='hero'&&unit.heroId!==undefined);
+  }
+
+  getEquipmentQuote(id: string,unitId?:number) {
+    const unit=this.equipmentOwner(unitId);
+    if(!unit)return{price:0,canBuy:false,reason:'Unknown hero',consumedIndices:[] as number[]};
+    const recipe = quoteEquipmentRecipe(id, unit.inventory);
     if (!recipe) return { price: 0, canBuy: false, reason: 'Unknown equipment', consumedIndices: [] as number[] };
     const { item, price, consumedIndices } = recipe;
-    const remaining = this.player.inventory.filter((_, index) => !consumedIndices.includes(index));
+    const remaining = unit.inventory.filter((_, index) => !consumedIndices.includes(index));
     const count = remaining.filter(owned => getEquipment(owned)?.slot === item.slot).length;
     const maxOwn = item.native.raw.wMaxOwnCount;
     const reason = this.result ? 'Match complete' : item.native.raw.bForbidInShop ? 'Unavailable' : maxOwn > 0 && remaining.filter(owned => owned === id).length >= maxOwn ? 'Equipment limit' :
-      count >= (item.slot === 'horizon' ? 1 : 6) ? 'Inventory full' : this.player.gold < price ? 'Not enough gold' : '';
+      count >= (item.slot === 'horizon' ? 1 : 6) ? 'Inventory full' : unit.gold < price ? 'Not enough gold' : '';
     return { price, canBuy: !reason, reason, consumedIndices, salePrice: item.salePrice, canSell: !this.result };
   }
 
-  private changeEquipmentBasis(id: string, sign: 1 | -1) {
+  private changeEquipmentBasis(id: string, sign: 1 | -1,unit=this.player) {
     const item = getEquipment(id); if (!item) return { health: 0, mana: 0 };
-    const unit = this.player, health = sign * item.health, mana = unit.maxMana > 0 ? sign * item.mana : 0;
+    const health = sign * item.health, mana = unit.maxMana > 0 ? sign * item.mana : 0;
     unit.attack += sign * item.attack; unit.power += sign * item.power; unit.armor += sign * item.armor; unit.magicArmor += sign * item.magicArmor;
     unit.itemMoveSpeedBasisRaw = (unit.itemMoveSpeedBasisRaw + sign * item.moveSpeedBasisRaw) | 0;
     unit.itemAttackSpeedRaw=(unit.itemAttackSpeedRaw+sign*item.native.raw.dwAttackSpeed)|0;
@@ -956,75 +963,74 @@ export class Game {
     return { health, mana };
   }
 
-  private applyEquipmentPools(health: number, mana: number) {
-    const unit = this.player;
+  private applyEquipmentPools(health: number, mana: number,unit=this.player) {
     if (health !== 0) unit.hp = unit.dead ? 0 : rescaleNativePool(unit.hp, unit.maxHp - health, unit.maxHp);
     if (mana !== 0) unit.mana = rescaleNativePool(unit.mana, unit.maxMana - mana, unit.maxMana);
   }
 
-  private assertInventoryInstanceHistory() {
-    const unit = this.player;
+  private assertInventoryInstanceHistory(unit=this.player) {
     if (unit.inventory.length !== unit.inventoryInstances.length || unit.inventoryInstances.some((entry, index) => entry.itemId !== unit.inventory[index]))
       throw new Error('Equipment inventory changed without explicit item-instance events');
   }
 
-  private reconcileBootMovementEffects() {
-    const unit = this.player, result = reconcileNativeBootMovement(unit.bootMovementEffects);
+  private reconcileBootMovementEffects(unit=this.player) {
+    const result = reconcileNativeBootMovement(unit.bootMovementEffects);
     unit.bootMovementEffects = result.entries;
     unit.bootFlatMovementRaw = result.flatMovementRaw;
   }
 
-  private addBootMovementEffect(id: string, key: string) {
+  private addBootMovementEffect(id: string, key: string,unit=this.player) {
     const definition = nativeBootMovementDefinition(Number(id));
     if (!definition) return;
-    const unit = this.player;
     // Browser history starts empty and counts only these recognized boot effects.
     // This is not the native global counter of all effect groups. Other buff
     // invalidation/override/respawn lifecycles are not inferred from inventory.
     const sequence = unit.nextBootEffectSequence;
     unit.nextBootEffectSequence = nativeNextBootEffectSequence(sequence);
     unit.bootMovementEffects.push({ key, itemId: definition.id, sequence, active: false, pendingRemoval: false });
-    this.reconcileBootMovementEffects();
+    this.reconcileBootMovementEffects(unit);
   }
 
-  private removeBootMovementEffect(key: string) {
-    if (!this.player.bootMovementEffects.some(entry => entry.key === key)) return;
-    this.player.bootMovementEffects = this.player.bootMovementEffects.map(entry => entry.key === key ? { ...entry, pendingRemoval: true } : entry);
-    this.reconcileBootMovementEffects();
+  private removeBootMovementEffect(key: string,unit=this.player) {
+    if (!unit.bootMovementEffects.some(entry => entry.key === key)) return;
+    unit.bootMovementEffects = unit.bootMovementEffects.map(entry => entry.key === key ? { ...entry, pendingRemoval: true } : entry);
+    this.reconcileBootMovementEffects(unit);
   }
 
-  buyItem(id: string) {
-    const quote = this.getEquipmentQuote(id), item = getEquipment(id);
+  buyItem(id: string,unitId?:number) {
+    const unit=this.equipmentOwner(unitId);if(!unit)return false;
+    const quote = this.getEquipmentQuote(id,unit.id), item = getEquipment(id);
     if (!item || !quote.canBuy) return false;
-    this.assertInventoryInstanceHistory();
-    this.prepareEquipmentCooldownTransaction(this.player);
+    this.assertInventoryInstanceHistory(unit);
+    this.prepareEquipmentCooldownTransaction(unit);
     const consumed = new Set(quote.consumedIndices);
     // Normal native purchase removes each reserved ingredient (including its
     // synchronous pool rounding) before adding the resulting item.
     for (const index of quote.consumedIndices) {
-      const delta = this.changeEquipmentBasis(this.player.inventory[index], -1);
-      this.applyEquipmentPools(delta.health, delta.mana);
-      this.removeBootMovementEffect(this.player.inventoryInstances[index].key);
+      const delta = this.changeEquipmentBasis(unit.inventory[index], -1,unit);
+      this.applyEquipmentPools(delta.health, delta.mana,unit);
+      this.removeBootMovementEffect(unit.inventoryInstances[index].key,unit);
     }
-    this.player.inventoryInstances = this.player.inventoryInstances.filter((_, index) => !consumed.has(index));
-    this.player.inventory = this.player.inventory.filter((_, index) => !consumed.has(index));
-    this.player.gold -= quote.price; this.player.inventory.push(id);
+    unit.inventoryInstances = unit.inventoryInstances.filter((_, index) => !consumed.has(index));
+    unit.inventory = unit.inventory.filter((_, index) => !consumed.has(index));
+    unit.gold -= quote.price; unit.inventory.push(id);
     const instanceKey = `equipment-${this.nextInventoryInstanceKey++}`;
-    this.player.inventoryInstances.push({ key: instanceKey, itemId: id });
-    const added = this.changeEquipmentBasis(id, 1); this.applyEquipmentPools(added.health, added.mana);
-    this.addBootMovementEffect(id, instanceKey);
+    unit.inventoryInstances.push({ key: instanceKey, itemId: id });
+    const added = this.changeEquipmentBasis(id, 1,unit); this.applyEquipmentPools(added.health, added.mana,unit);
+    this.addBootMovementEffect(id, instanceKey,unit);
     this.announcement = { text: item.name.toUpperCase(), subtext: item.description, life: 1.7 };
     return true;
   }
 
-  sellItem(index: number) {
+  sellItem(index: number,unitId?:number) {
+    const unit=this.equipmentOwner(unitId);if(!unit)return false;
     if (this.result || !Number.isInteger(index)) return false;
-    const id = this.player.inventory[index], item = getEquipment(id); if (!item) return false;
-    this.assertInventoryInstanceHistory();
-    this.prepareEquipmentCooldownTransaction(this.player);
-    const delta = this.changeEquipmentBasis(id, -1); this.applyEquipmentPools(delta.health, delta.mana);
-    this.removeBootMovementEffect(this.player.inventoryInstances[index].key);
-    this.player.inventory.splice(index, 1); this.player.inventoryInstances.splice(index, 1); this.player.gold += item.salePrice;
+    const id = unit.inventory[index], item = getEquipment(id); if (!item) return false;
+    this.assertInventoryInstanceHistory(unit);
+    this.prepareEquipmentCooldownTransaction(unit);
+    const delta = this.changeEquipmentBasis(id, -1,unit); this.applyEquipmentPools(delta.health, delta.mana,unit);
+    this.removeBootMovementEffect(unit.inventoryInstances[index].key,unit);
+    unit.inventory.splice(index, 1); unit.inventoryInstances.splice(index, 1); unit.gold += item.salePrice;
     return true;
   }
 
@@ -3078,6 +3084,14 @@ export class Game {
     this.arthurBasicControls.set(target,controls);this.arthurBasicDiagnostics.controlEnters++;
   }
 
+  /** Actor-scoped inspection for equipment/duel tools; no inventory scan. */
+  equipmentRecoveryState(unitId=this.player.id){
+    const unit=this.equipmentOwner(unitId);if(!unit)return;
+    const healed=this.recoveryBySource.get(unit);
+    return{physicalRateRaw:this.captureOrdinaryLifesteal(unit)?.rateRaw??0,magicalRateRaw:this.captureOrdinaryLifesteal(unit,1)?.rateRaw??0,
+      healedPhysical:healed?.physical??0,healedMagical:healed?.magical??0};
+  }
+
   private captureOrdinaryLifesteal(source:Unit,damageType:0|1=0):NativePreparedLifestealSnapshot|undefined{
     if(!source.heroId)return;
     const extra54=(damageType===0?this.equipmentLifestealExtra54:this.equipmentMagicalLifestealExtra54).get(source)??0;if(extra54===0)return;
@@ -3104,6 +3118,8 @@ export class Game {
     const appliedHealth=source.hp-previous;
     const diagnostics=damageType===0?this.lifestealDiagnostics:this.magicalLifestealDiagnostics;
     diagnostics.requests++;diagnostics.appliedHealth+=appliedHealth;
+    let recovered=this.recoveryBySource.get(source);if(!recovered){recovered={physical:0,magical:0};this.recoveryBySource.set(source,recovered);}
+    if(damageType===0)recovered.physical+=appliedHealth;else recovered.magical+=appliedHealth;
     diagnostics.latest={sourceId:source.id,targetId:target.id,combineId,rateRaw:snapshot.rateRaw,coefficientRaw:row.hurt118,stageDamage:Math.trunc(stageDamage),amount,appliedHealth};
     if(appliedHealth>0)this.floaters.push({pos:{...source.pos},text:`+${Math.round(appliedHealth)}`,color:'#85e8a2',life:.8});
   }
