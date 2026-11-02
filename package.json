@@ -17,6 +17,8 @@
     "test": "node --import ./scripts/reference-fixtures.mjs --test --test-concurrency=4 tests/*.test.mjs",
     "test:smoke": "node --test tests/browser-simulation-smoke.test.mjs",
     "test:game": "node scripts/test-game.mjs",
+    "pretest:browser": "npm run assets:runtime",
+    "test:browser": "node scripts/test-touch-browser.mjs",
     "check": "npm run test:smoke && tsc --noEmit",
     "sim": "node scripts/simulate.mjs",
     "perf": "node scripts/simulate.mjs --perf",

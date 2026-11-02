@@ -21,6 +21,7 @@ For quick development, use the smallest relevant check:
 npm run check                      # Three-hero smoke tests + TypeScript
 npm run test:smoke                  # All three heroes, deterministic replay, under a second locally
 npm run test:game -- angela         # Browser gameplay tests matching a name
+npm run test:browser               # Six real-browser touch-lab cases; owns its server and Chrome
 npm run sim -- --hero angela --seconds 120 --seed 42
 npm run sim -- --replay /path/to/replay.json # Reproduce a saved lab scenario; fail on changed result
 npm run perf -- --hero angela       # Simulation and scene/diagnostic CPU timings
@@ -29,6 +30,8 @@ npm run perf -- --hero angela       # Simulation and scene/diagnostic CPU timing
 With the dev server running, open [the simulation lab](http://127.0.0.1:5173/tools/interaction/simulation-lab.html). It runs the full simulation without loading 3D assets, supports forward/backward frame inspection, exact frame targets and cancellable time runs/replays. Seeking backward retains recorded future commands; a new command starts a branch. The lab also fits a phone viewport. For a phone on the same trusted Wi-Fi network, run `npm run dev:mobile` and open the printed **Network** URL. Use landscape orientation for the game; append `/tools/interaction/simulation-lab.html` to that origin for fast simulation. Asset integrity checks work over ordinary Wi-Fi HTTP as well as HTTPS/localhost.
 
 For [combat input ordering](docs/browser-combat-input.md), open the [attack input scene](http://127.0.0.1:5173/tools/interaction/attack-input-scene.html). Queue attacks, skills or Recall/Recovery/Flash, sample renders, then advance Action/Actor phases separately. It uses the real Game and input controls with simple markers, without loading 3D assets.
+
+`npm run test:browser` starts an isolated Vite server and headless Chrome/Chromium, checks movement/aim/release and three-control pause cancellation for all three heroes at390px, then closes its browser, profile and server. It needs an installed browser and Node's built-in WebSocket; it installs no automation dependency and does not attach to your browser. Use `-- --hero angela` for two cases, `-- --headed` to see the test browser, `-- --chrome /absolute/path/to/chrome` (or `HOK_CHROME_BIN`) to select its executable, and `-- --url http://127.0.0.1:5173/` to use an already running dev server. A failing assertion returns a nonzero exit status and saves its result/cleanup status to `artifacts/browser/touch-smoke.json`; `-- --out /absolute/path/report.json` selects another report. Run stateful browser checks after the full generator-backed suite finishes. See [browser smoke checks](docs/browser-smoke-checks.md).
 
 **Save replay** exports settings, ordered commands and the expected diagnostic state. **Load replay** restores it in the lab; the same JSON runs through the CLI and returns a failing exit status if the result changes. Mismatches identify the first differing field with expected and actual values. [Replay format and checks](docs/simulation-replays.md) cover all nine scenarios, including commands at the final frame.
 
