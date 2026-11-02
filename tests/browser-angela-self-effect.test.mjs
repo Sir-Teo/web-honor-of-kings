@@ -1,8 +1,9 @@
+import {assertProfileRegeneration} from './helpers/profile-regeneration.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {spawnSync} from 'node:child_process';
+
 import {build} from 'esbuild';
 const built=await build({stdin:{contents:"export{Game}from'./src/game';export{BrowserAngelaSelfEffect}from'./src/browser-angela-self-effect';export*from'./src/browser-angela-self-effect-profile';",resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const {Game,BrowserAngelaSelfEffect:Effect,BROWSER_ANGELA_SELF_EFFECT_SOURCE:source,BROWSER_ANGELA_CONTROL_ROWS:rows}=await import('data:text/javascript;base64,'+Buffer.from(built.outputFiles[0].text).toString('base64'));
@@ -15,7 +16,7 @@ function fixture(){const g=new Game('angela'),p=g.player;g.units=[p];p.skillRank
 test('selected composition reproduces profile without altering preceding source dependencies',()=>{
  const sha=b=>createHash('sha256').update(b).digest('hex');for(const d of [...source.dependencies,source.generator])assert.equal(sha(readFileSync(d.path)),d.sha256);
  assert.equal(Object.keys(rows).length,20);assert.equal(rows[206001].effectType,2);
- const before=readFileSync('src/browser-angela-self-effect-profile.ts');const r=spawnSync('python3',[source.generator.path],{encoding:'utf8'});assert.equal(r.status,0,r.stderr);assert.deepEqual(readFileSync('src/browser-angela-self-effect-profile.ts'),before);
+ assertProfileRegeneration(source.generator.path,'src/browser-angela-self-effect-profile.ts');
 });
 test('Game R has no self effect on acceptance or zero Action, then samples rank/AP once at actual self-hit entry',()=>{
  const f=fixture();assert.equal(f.g.castSkill(2),true);assert.equal(f.p.shield,0);assert.equal(f.p.immune,0);assert.equal(f.effect(),null);

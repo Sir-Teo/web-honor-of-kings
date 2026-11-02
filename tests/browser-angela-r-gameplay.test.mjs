@@ -1,8 +1,9 @@
+import {assertProfileRegeneration} from './helpers/profile-regeneration.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {spawnSync} from 'node:child_process';
+
 import {build} from 'esbuild';
 const built=await build({stdin:{contents:"export{Game}from'./src/game';export{sourceToSimulation}from'./src/native-layout';",resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const {Game,sourceToSimulation}=await import('data:text/javascript;base64,'+Buffer.from(built.outputFiles[0].text).toString('base64'));
@@ -19,7 +20,7 @@ test('historical R proxy policy remains reproducible after its explicit gameplay
  const source=JSON.parse(parts[0].split('export const BROWSER_ANGELA_R_SELF_EFFECT_SOURCE = ')[1].replace(/ as const;\n$/,''));
  const sha=b=>createHash('sha256').update(b).digest('hex');assert.equal(sha(readFileSync('public'+source.proofUrl)),source.proofSha256);assert.equal(sha(readFileSync(source.retainedBrowserGame.path)),source.retainedBrowserGame.sha256);
  assert.equal(policy.effectDurationActionMs,3300);assert.equal(policy.strictPastEnd,true);assert.equal(policy.rootStopClearsProxy,false);assert.deepEqual([policy.shieldCalibration.flat,policy.shieldCalibration.perSoulLevel],[380,15]);assert.match(policy.shieldCalibration.authority,/not-native/);
- const run=spawnSync('python3',['tools/reference/build_angela_r_self_effect_policy.py'],{encoding:'utf8'});assert.equal(run.status,0,run.stderr);assert.equal(readFileSync('src/browser-angela-r-self-effect-policy.ts','utf8'),text);
+ assertProfileRegeneration('tools/reference/build_angela_r_self_effect_policy.py','src/browser-angela-r-self-effect-policy.ts');
 });
 test('Game R does not start CD at acceptance and rejects a second press through exact500 without another energy cost',()=>{
  const f=fixture();assert.equal(f.g.castSkill(2),true);const energy=f.p.mana;

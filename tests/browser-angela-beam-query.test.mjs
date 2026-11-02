@@ -1,4 +1,5 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {build} from 'esbuild';import {readFileSync} from 'node:fs';import {createHash} from 'node:crypto';import {spawnSync} from 'node:child_process';
+import {assertProfileRegeneration} from './helpers/profile-regeneration.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {build} from 'esbuild';import {readFileSync} from 'node:fs';import {createHash} from 'node:crypto';
 const b=await build({stdin:{contents:"export*from'./src/browser-angela-beam-query';export*from'./src/browser-angela-beam-query-profile';",resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'}),{BrowserAngelaBeamQuery:Beam,BROWSER_ANGELA_BEAM_QUERY_SOURCE:source}=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0].text).toString('base64'));
 test('staged R pair binds source dependencies and matches all six original whole-cadence schedules',()=>{
  const sha=b=>createHash('sha256').update(b).digest('hex');for(const r of [...source.dependencies,source.generator])assert.equal(sha(readFileSync(r.path)),r.sha256);
@@ -7,7 +8,7 @@ test('staged R pair binds source dependencies and matches all six original whole
   const t=fixture.times[i],eligible=!fixture.ineligible.includes(t);const queries=c.advance(t+300,{28:eligible,29:eligible});
   for(const state of c.inspect().tracks){assert.equal(queries.includes(state.track),fixture.results[i].workerCalls===1);assert.equal(state.previousRelativeMs,fixture.results[i].previous);assert.equal(state.accumulatorMs,fixture.results[i].accumulator);}
  }}
- const before=readFileSync('src/browser-angela-beam-query-profile.ts');const run=spawnSync('python3',[source.generator.path],{encoding:'utf8'});assert.equal(run.status,0,run.stderr);assert.deepEqual(readFileSync('src/browser-angela-beam-query-profile.ts'),before);
+ assertProfileRegeneration(source.generator.path,'src/browser-angela-beam-query-profile.ts');
 });
 test('independent beam components wait until300 and first late entry does not consume overshoot',()=>{
  const c=new Beam();assert.deepEqual(c.advance(299),[]);assert.deepEqual(c.advance(400),[28,29]);assert.deepEqual(c.advance(649),[]);assert.deepEqual(c.advance(650),[28,29]);assert.ok(c.inspect().tracks.every(s=>s.accumulatorMs===0));

@@ -1,8 +1,9 @@
+import {assertProfileRegeneration} from './helpers/profile-regeneration.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {spawnSync} from 'node:child_process';
+
 import {build} from 'esbuild';
 const built=await build({stdin:{contents:"export{BrowserAngelaRCooldownLifecycle as R}from'./src/browser-angela-r-cooldown-lifecycle';export{BrowserHeroCooldowns as CD}from'./src/browser-hero-cooldowns';export{NATIVE_ANGELA_R_LIFECYCLE_SOURCE as S,NATIVE_ANGELA_R_LIFECYCLE_PROFILE as P}from'./src/native-angela-r-lifecycle-profile';",resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const {R,CD,S,P}=await import('data:text/javascript;base64,'+Buffer.from(built.outputFiles[0].text).toString('base64'));
@@ -16,7 +17,7 @@ function actionTo(f,local){while(f.r.inspect().root.currentMs<local)f.r.advanceA
 test('R lifecycle profile retains exact independent source proofs and regenerates',()=>{
  for(const d of S.dependencies)assert.equal(createHash('sha256').update(readFileSync('public'+d.url)).digest('hex'),d.sha256);
  assert.deepEqual([P.declaredRootMs,P.effectMs,P.abortBoundaryMs,P.stopCooldownTrack],[3750,3300,500,37]);
- const path='src/native-angela-r-lifecycle-profile.ts',before=readFileSync(path),run=spawnSync('python3',['tools/reference/build_angela_r_lifecycle_profile.py'],{encoding:'utf8'});assert.equal(run.status,0,run.stderr);assert.deepEqual(readFileSync(path),before);
+ assertProfileRegeneration('tools/reference/build_angela_r_lifecycle_profile.py','src/native-angela-r-lifecycle-profile.ts');
 });
 test('ordinary R starts replacement on positive Action, recovers after3300 Actor ms and restarts CD at same-pass natural stop',()=>{
  const f=fixture();f.r.advanceActions(0,f.host);assert.equal(f.r.inspect().activations,0);assert.equal(f.cd.state(2).remainingMs,0);

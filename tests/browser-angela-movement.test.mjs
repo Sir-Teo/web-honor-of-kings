@@ -1,9 +1,10 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {createHash} from 'node:crypto';import {spawnSync} from 'node:child_process';import {build} from 'esbuild';
+import {assertProfileRegeneration} from './helpers/profile-regeneration.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {createHash} from 'node:crypto';import {build} from 'esbuild';
 const built=await build({stdin:{contents:"export*from'./src/browser-angela-movement';export*from'./src/browser-angela-movement-profile';",resolveDir:process.cwd()},bundle:true,write:false,platform:'node',format:'esm'});
 const {BrowserAngelaMovement:Movement,BROWSER_ANGELA_MOVEMENT_SOURCE:source}=await import('data:text/javascript;base64,'+Buffer.from(built.outputFiles[0].text).toString('base64'));
 test('prepared movement profile authenticates original own-layer and ordinary additive initializer evidence',()=>{
  const sha=b=>createHash('sha256').update(b).digest('hex');for(const r of [...source.dependencies,source.generator])assert.equal(sha(readFileSync(r.path)),r.sha256);
- const before=readFileSync('src/browser-angela-movement-profile.ts'),run=spawnSync('python3',[source.generator.path],{encoding:'utf8'});assert.equal(run.status,0,run.stderr);assert.deepEqual(readFileSync('src/browser-angela-movement-profile.ts'),before);
+ assertProfileRegeneration(source.generator.path,'src/browser-angela-movement-profile.ts');
  const p=JSON.parse(readFileSync(source.dependencies[0].path));
  for(const fixture of p.amountFixtures){const c=new Movement('actor@1');for(let i=0;i<fixture.ownBuffOverlay;i++)c.apply(1);assert.equal(c.movementPercentBasisPoints(),fixture.nextPercent64);assert.equal(c.inspect().effect.savedApplied114,fixture.saved114);}
 });

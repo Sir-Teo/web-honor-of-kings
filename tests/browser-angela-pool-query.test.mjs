@@ -1,4 +1,5 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {createHash} from 'node:crypto';import {spawnSync} from 'node:child_process';import {build} from 'esbuild';
+import {assertProfileRegeneration} from './helpers/profile-regeneration.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {createHash} from 'node:crypto';import {build} from 'esbuild';
 const built=await build({stdin:{contents:"export*from'./src/browser-angela-pool-query';export*from'./src/native-angela-mode0-selection';export*from'./src/browser-angela-auxiliary-profile';",resolveDir:process.cwd()},bundle:true,write:false,platform:'node',format:'esm'});
 const {BrowserAngelaPoolQuery:Pool,nativeAngelaMode0SelectedIndicesPrepared:select,BROWSER_ANGELA_AUXILIARY_SOURCE:source}=await import('data:text/javascript;base64,'+Buffer.from(built.outputFiles[0].text).toString('base64'));
 const admission={unchangedMode0AndSourcePositiveBudget:true,suppliedVectorAndRangeSample:true,noDynamicSelectionOverrides:true};
@@ -7,7 +8,7 @@ test('mode0 budgets1/32 match all20 original whole dispatcher fixtures and bind 
  const p=JSON.parse(readFileSync(source.dependencies[0].path));for(const r of [...p.dependencies,p.generator])assert.equal(sha(readFileSync(r.path)),r.sha256);
  assert.equal(p.fixtures.length,20);for(const f of p.fixtures)assert.deepEqual(select(f.candidateCount,f.budget,f.preparedRandomStart,admission),f.selectedIndices);
  for(const c of p.code){const b=Buffer.from(c.bytesHex,'hex');assert.equal(b.length,c.length);assert.equal(sha(b),c.sha256);}
- const before=readFileSync('src/browser-angela-auxiliary-profile.ts'),run=spawnSync('python3',[source.generator.path],{encoding:'utf8'});assert.equal(run.status,0,run.stderr);assert.deepEqual(readFileSync('src/browser-angela-auxiliary-profile.ts'),before);
+ assertProfileRegeneration(source.generator.path,'src/browser-angela-auxiliary-profile.ts');
 });
 test('both independently admitted pool components match all three original cadence schedules',()=>{
  const proof=JSON.parse(readFileSync(source.dependencies[2].path));for(const fixture of proof.cadenceFixtures.filter(f=>f.kind==='pool')){const c=new Pool();for(let i=0;i<fixture.times.length;i++){
