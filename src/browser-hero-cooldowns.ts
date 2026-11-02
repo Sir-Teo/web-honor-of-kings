@@ -2,6 +2,7 @@ import {nativeTickHeroCooldown,type NativeHeroCooldownState} from './native-hero
 import {nativeSkillCooldownCacheRefreshPrepared} from './native-skill-cd-cache';
 import {nativeArthurU1DefaultCdStartRequestPrepared} from './native-arthur-u1-cd-trigger';
 import {nativeArthurCdStartArithmeticPrepared} from './native-arthur-cd-start-arithmetic';
+import {nativeArthurUltimateSubtractCdPrepared} from './native-arthur-ultimate-cd-order';
 type Index=0|1|2;
 export type BrowserHeroCooldownClock={flag10:number;flag11:number;rateCount:number;rateValue:number};
 const slots=[0,1,2]as const;
@@ -15,7 +16,7 @@ const copy=(s:NativeHeroCooldownState)=>({...s});
 export class BrowserHeroCooldowns {
  private states:NativeHeroCooldownState[];
  private pending:(string|null)[]=[null,null,null];
- private diagnostics={ordinaryAccepted:0,starts:0,cancelledPending:0,cacheChanges:0,actorTicks:0,readyCallbacks:0};
+ private diagnostics={ordinaryAccepted:0,starts:0,cancelledPending:0,cacheChanges:0,actorTicks:0,readyCallbacks:0,delivered11018:0};
  constructor(readonly baseSkillIds:readonly[number,number,number],initialCacheMs:readonly[number,number,number]){
   const hero=Math.trunc(baseSkillIds[0]/100);
   if(baseSkillIds.length!==3||initialCacheMs.length!==3||![142,166,169].includes(hero)||baseSkillIds.some((id,i)=>id!==hero*100+(i+1)*10))throw new RangeError('Configured Arthur/Angela/HouYi base slots required');
@@ -39,6 +40,13 @@ export class BrowserHeroCooldowns {
   index(i);const before=this.states[i],started=nativeArthurCdStartArithmeticPrepared({cache:before.cachedCalculatedMs,ratio:request.ratio,elapsed:request.elapsed,override:request.override});
   this.states[i]={remainingMs:started.remaining,totalMs:started.total,cachedCalculatedMs:before.cachedCalculatedMs,ready:started.ready};this.diagnostics.starts++;
   return copy(this.states[i]);
+ }
+ /** Actual delivered11018 function16/op0/mask8, independently of CDStart. */
+ subtractDelivered11018(){
+  const before=this.states[2],out=nativeArthurUltimateSubtractCdPrepared({remaining:before.remainingMs,total:before.totalMs,cache:before.cachedCalculatedMs,ready:before.ready});
+  this.states[2]={remainingMs:out.remaining,totalMs:out.total,cachedCalculatedMs:out.cache,ready:out.ready};
+  this.diagnostics.delivered11018++;if(out.readyCallback)this.diagnostics.readyCallbacks++;
+  return copy(this.states[2]);
  }
  refreshCalculatedCache(i:Index,calculatedMs:number,notify=true,cacheDisabled38=false){
   index(i);const result=nativeSkillCooldownCacheRefreshPrepared(this.states[i],calculatedMs,{slotIndex:(i+1)as 1|2|3,

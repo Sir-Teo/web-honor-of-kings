@@ -1,20 +1,22 @@
 import {BrowserHouYi16930,type BrowserHouYi16930Provider,type BrowserHouYi16930Result} from './browser-hou-yi-16930';
-import {createBrowserHouYi16930Root,advanceBrowserHouYi16930Root,type BrowserHouYi16930Root,type BrowserHouYi16930RootGuards} from './browser-hou-yi-16930-root';
+import {createBrowserHouYi16930Root,advanceBrowserHouYi16930Root,requestBrowserHouYi16930RootStop,stopBrowserHouYi16930Root,type BrowserHouYi16930Root,type BrowserHouYi16930RootGuards} from './browser-hou-yi-16930-root';
 import {BrowserHouYi16930Receivers,type BrowserHouYi16930ReceiverFrame,type BrowserHouYi16930ReceiverEvent} from './browser-hou-yi-16930-receivers';
 import type {NativeHouYi16930ReceiverCombine} from './native-hou-yi-16930-receivers';
 import type {NativeHouYi16930MotionAdmission} from './native-hou-yi-16930-flight';
 import {nativeBasicActionClockStep,type NativeActionRate} from './native-basic-attack-action-speed';
 
 export interface BrowserHouYi16930Cast {
- readonly id:number;readonly sourceId:number;readonly root:BrowserHouYi16930Root;
+ readonly id:number;readonly sourceId:number;readonly ownerLifeId:string;readonly root:BrowserHouYi16930Root;
  readonly childRate:NativeActionRate;readonly graph:BrowserHouYi16930;
- childInitialized:boolean;rootCancelled:boolean;unsupported?:string;
+ childInitialized:boolean;rootCancelled:boolean;refundPending:boolean;unsupported?:string;
 }
 export interface BrowserHouYi16930RuntimeHost {
  sourceState(sourceId:number):{alive:boolean;slotReady:boolean}|undefined;
  provider(cast:Readonly<BrowserHouYi16930Cast>):BrowserHouYi16930Provider;
  receiverFrame:BrowserHouYi16930ReceiverFrame;
  rootStep(cast:Readonly<BrowserHouYi16930Cast>,step:ReturnType<typeof advanceBrowserHouYi16930Root>):void;
+ rootStopped(cast:Readonly<BrowserHouYi16930Cast>,step:ReturnType<typeof stopBrowserHouYi16930Root>):void;
+ subtractEarlyStopCooldown(cast:Readonly<BrowserHouYi16930Cast>):void;
  childResult(cast:Readonly<BrowserHouYi16930Cast>,result:BrowserHouYi16930Result):void;
  receiverEvents(events:readonly BrowserHouYi16930ReceiverEvent[]):void;
  auxiliaryActionIds():readonly number[];
@@ -34,12 +36,23 @@ export class BrowserHouYi16930Runtime {
  constructor(private readonly motionAdmission:NativeHouYi16930MotionAdmission,
   private readonly profile:{levelD72:boolean;levelD73:boolean;actorRemovalEnabled:boolean}){}
  private register(kind:Entry['kind'],id:number){if(this.nextKey>=0xffffffff)throw new RangeError('Selected nonwrapping Action keys exhausted');this.entries.push({kind,id,key:++this.nextKey});}
- request(sourceId:number,rootRate:NativeActionRate,childRate:NativeActionRate,guards:BrowserHouYi16930RootGuards){
+ request(sourceId:number,ownerLifeId:string,rootRate:NativeActionRate,childRate:NativeActionRate,guards:BrowserHouYi16930RootGuards){
   if(!Number.isInteger(sourceId)||sourceId<1||sourceId>0xffffffff)throw new RangeError('Stable source generation ID required');
+  if(!ownerLifeId)throw new RangeError('Stable owner life required');
   nativeBasicActionClockStep(0,0,childRate);
-  const cast:BrowserHouYi16930Cast={id:this.nextCast++,sourceId,root:createBrowserHouYi16930Root(rootRate,guards),childRate:{...childRate},
-   graph:new BrowserHouYi16930(this.motionAdmission),childInitialized:false,rootCancelled:false};
+  const cast:BrowserHouYi16930Cast={id:this.nextCast++,sourceId,ownerLifeId,root:createBrowserHouYi16930Root(rootRate,guards),childRate:{...childRate},
+   graph:new BrowserHouYi16930(this.motionAdmission),childInitialized:false,rootCancelled:false,refundPending:false};
   this.casts.push(cast);this.register('root',cast.id);return cast.id;
+ }
+ rootForCast(id:number){return this.casts.find(c=>c.id===id)?.root;}
+ requestRootStop(id:number,delayed:boolean){const cast=this.casts.find(c=>c.id===id);return cast&&!cast.rootCancelled?requestBrowserHouYi16930RootStop(cast.root,delayed):'inactive' as const;}
+ /** Prepared ordinary context stop. Accepted children and receiver entries stay
+  * registered. Immediate11018 waits for positive startup when the drain is0. */
+ flushRootStops(deltaMs:number,host:BrowserHouYi16930RuntimeHost){
+  for(const cast of this.casts){
+   if(cast.root.stopQueued&&!cast.rootCancelled){const step=stopBrowserHouYi16930Root(cast.root);cast.rootCancelled=true;cast.refundPending=step.refundRequested;host.rootStopped(cast,step);}
+   if(cast.refundPending&&deltaMs>0){cast.refundPending=false;host.subtractEarlyStopCooldown(cast);}
+  }
  }
  requestReceiver(input:{sourceId:number;targetId:number;combineId:NativeHouYi16930ReceiverCombine;currentFrameDeltaMs:number},host:BrowserHouYi16930RuntimeHost){
   const result=this.receivers.request({...input,actualExecutionSlotC8:3,actualLevelD73:this.profile.levelD73},host.receiverFrame);
@@ -56,6 +69,7 @@ export class BrowserHouYi16930Runtime {
  }
  advanceActions(deltaMs:number,host:BrowserHouYi16930RuntimeHost){
   if(!Number.isInteger(deltaMs)||deltaMs<0||deltaMs>1000)throw new RangeError('Bounded whole Action delta required');
+  this.flushRootStops(deltaMs,host);
   host.receiverEvents(this.receivers.flushStops(host.receiverFrame));
   host.flushAuxiliaryStops();
   for(const entry of [...this.entries]){
@@ -78,7 +92,7 @@ export class BrowserHouYi16930Runtime {
    }
   }
   for(const cast of this.casts)if(cast.childInitialized)host.childResult(cast,cast.graph.drainActionStops(true));
-  host.receiverEvents(this.receivers.flushStops(host.receiverFrame));host.flushAuxiliaryStops();this.compact(host);
+  host.receiverEvents(this.receivers.flushStops(host.receiverFrame));host.flushAuxiliaryStops();this.flushRootStops(deltaMs,host);this.compact(host);
  }
  advanceActors(deltaMs:number,host:BrowserHouYi16930RuntimeHost){
   for(const cast of this.casts)if(cast.childInitialized){
@@ -95,12 +109,12 @@ export class BrowserHouYi16930Runtime {
  private compact(host:BrowserHouYi16930RuntimeHost){
   const receiverIds=new Set(this.receivers.actionIds());
   const auxiliaryIds=new Set(host.auxiliaryActionIds());
-  this.casts=this.casts.filter(c=>{const s=c.graph.snapshot();return !(c.root.ended||c.rootCancelled)||c.childInitialized&&(!s.childEnded||s.actors.some(a=>!a.removed));});
+  this.casts=this.casts.filter(c=>{const s=c.graph.snapshot();return c.refundPending||!(c.root.ended||c.rootCancelled)||c.childInitialized&&(!s.childEnded||s.actors.some(a=>!a.removed));});
   this.entries=this.entries.filter(e=>{if(e.kind==='receiver')return receiverIds.has(e.id);if(e.kind==='auxiliary')return auxiliaryIds.has(e.id);const c=this.casts.find(c=>c.id===e.id);return !!c&&(e.kind==='root'?!c.root.ended&&!c.rootCancelled:c.childInitialized&&!c.graph.snapshot().childEnded);});
  }
  movementForbidden(sourceId:number){return this.casts.some(c=>c.sourceId===sourceId&&!c.rootCancelled&&!c.root.ended&&[2,3].some(t=>c.root.duration[t].entered&&!c.root.duration[t].left));}
- /** Uninterrupted browser input policy; native cache/replay is not synthesized. */
+ /** Browser windup admission; native cache/replay is not synthesized. */
  inputBlocked(sourceId:number){return this.casts.some(c=>c.sourceId===sourceId&&!c.rootCancelled&&!c.root.ended&&c.root.rootMs<=700);}
- snapshots(){return this.casts.map(c=>({castId:c.id,sourceId:c.sourceId,rootMs:c.root.rootMs,rootEnded:c.root.ended||c.rootCancelled,unsupported:c.unsupported??null,...c.graph.snapshot()}));}
+ snapshots(){return this.casts.map(c=>({castId:c.id,sourceId:c.sourceId,rootMs:c.root.rootMs,rootEnded:c.root.ended||c.rootCancelled,delayAD:c.root.delayAD,pendingAC:c.root.pendingAC,stopQueued:c.root.stopQueued,refundPending:c.refundPending,unsupported:c.unsupported??null,...c.graph.snapshot()}));}
  presentation(){return{casts:this.casts.length,actionEntries:this.entries.length,receivers:this.receivers.presentation()};}
 }

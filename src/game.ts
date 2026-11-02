@@ -418,10 +418,12 @@ export class Game {
   private houYiUltimateVision=new WeakMap<Unit,{camp1:number;camp2:number;instances:Set<number>}>();
   private houYiUltimateAuxiliary:{id:number;target:number;clock:NativeHouYi11002Clock;stopRequested:boolean}[]=[];
   private nextHouYiAuxiliary=1;
+  private houYiUltimateBindings=new WeakMap<Unit,{castId:number;ownerLifeId:string;current:boolean;animationSequence?:number}>();
   private houYiUltimateDiagnostics={rootsCreated:0,releases:0,cooldownStarts:0,births:0,motionSteps:0,flightQueries:0,burstQueries:0,
     flightRequests:0,burstRequests:0,appliedHurts:0,controlEntries:0,controlLeaves:0,slowEntries:0,slowLeaves:0,
     cameraRequests:0,visibilityRequests:0,secondaryAdds:0,secondaryRemoves:0,particleEnters:0,particleLeaves:0,
-    removalRequests:0,removals:0,actionStops:0,unsupportedChildren:0,unsupportedReceivers:0,rootPolicyRequests:0};
+    removalRequests:0,removals:0,actionStops:0,unsupportedChildren:0,unsupportedReceivers:0,rootPolicyRequests:0,
+    reactionStops:0,deferredStops:0,earlyCooldownRequests:0};
   private arthurUltimateDiagnostics={rootsCreated:0,completedRoots:0,cancelledRoots:0,motionSteps:0,motionLeaves:0,unsupportedMotion:0,
     directPublications:0,directRequests:0,fieldBirths:0,fieldQueries:0,unsupportedFields:0,knockupRequests:0,unsupportedKnockups:0,
     appliedImpactHurts:0,appliedFieldHurts:0,controlEntries:0,controlLeaves:0,cooldownStarts:0,selfCooldownRequests:0,unresolvedCooldownRequests:0,
@@ -1104,7 +1106,8 @@ export class Game {
     this.angelaRSelfEffects.delete(unit);unit.shield=0;this.angelaRDiagnostics.selfEffectLeaves++;
   }
 
-  private flushTargetActionStops(phase:'pre'|'post'){
+  private flushTargetActionStops(phase:'pre'|'post',deltaMs=0){
+    this.houYiUltimate.flushRootStops(deltaMs,this.houYiUltimateHost(deltaMs));
     this.arthurBasicHurts.flushStops();
     for(const unit of this.units){
       const lifecycle=this.angelaR.get(unit);if(lifecycle?.stopQueued)lifecycle.flushStops(phase,this.angelaRHost(unit,lifecycle));
@@ -1807,6 +1810,7 @@ export class Game {
     // Latest accepted skill owns the prepared current-slot producer. Older
     // roots/children retain their own lifetimes and identity-safe completion.
     const beam=this.angelaRBindings.get(unit);if(beam)beam.current=false;
+    const sun=this.houYiUltimateBindings.get(unit);if(sun)sun.current=false;
     this.heroBasicOwners.delete(unit);
     const charged=this.chargedBasicSelected(unit);
     const basicRoot=unit.heroId?(charged?16603:this.selectedBasicSkill(unit)):0;
@@ -1890,6 +1894,11 @@ export class Game {
   }
 
   private interruptCurrentSkill(source:Unit,delayed=false){
+    const sun=this.houYiUltimateBindings.get(source);
+    if(sun?.current&&sun.ownerLifeId===this.jungleLifeId(source)){
+      if(this.houYiUltimate.requestRootStop(sun.castId,delayed)==='deferred')this.houYiUltimateDiagnostics.deferredStops++;
+      return;
+    }
     const beam=this.angelaRBindings.get(source);
     if(beam?.current&&beam.ownerLifeId===this.jungleLifeId(source)){
       // Exact14230 ordinary slot3, authored AD absent/no external contributor.
@@ -2368,10 +2377,24 @@ export class Game {
       }},
       rootStep:(cast,step)=>{
         const unit=this.units.find(u=>u.id===cast.sourceId);if(!unit)return;
-        if(step.firstPositive){unit.basicAnimation=cast.root.animation;unit.animationName='Spell3';unit.animationSequence++;}
+        if(step.firstPositive){unit.basicAnimation=cast.root.animation;unit.animationName='Spell3';unit.animationSequence++;const binding=this.houYiUltimateBindings.get(unit);if(binding?.castId===cast.id)binding.animationSequence=unit.animationSequence;}
         if(step.cdRequest){this.startHeroCooldown(unit,2,{ratio:step.cdRequest.ratioW2,elapsed:step.cdRequest.elapsedW3,override:step.cdRequest.overrideW4});this.houYiUltimateDiagnostics.cooldownStarts++;}
         if(step.releaseRequested)this.houYiUltimateDiagnostics.releases++;
         this.houYiUltimateDiagnostics.rootPolicyRequests+=step.requests.filter(r=>(r.operation==='enter'||r.operation==='tick')&&[0,1,4,5,13].includes(r.track)).length;
+      },
+      rootStopped:(cast)=>{
+        this.houYiUltimateDiagnostics.reactionStops++;
+        const unit=this.units.find(u=>u.id===cast.sourceId);if(!unit)return;
+        const binding=this.houYiUltimateBindings.get(unit);
+        if(binding?.castId===cast.id&&binding.ownerLifeId===this.jungleLifeId(unit)&&binding.current&&binding.animationSequence===unit.animationSequence&&unit.animationName==='Spell3'){
+          unit.basicAnimation=undefined;unit.animationName='';unit.animationSequence++;
+        }
+      },
+      subtractEarlyStopCooldown:cast=>{
+        const unit=this.units.find(u=>u.id===cast.sourceId),binding=unit&&this.houYiUltimateBindings.get(unit);
+        if(!unit||cast.ownerLifeId!==this.jungleLifeId(unit)||binding?.ownerLifeId!==cast.ownerLifeId)return;
+        const slots=this.refreshHeroCooldownCaches(unit);if(!slots)return;
+        slots.subtractDelivered11018();this.publishHeroCooldownView(unit,slots);this.houYiUltimateDiagnostics.earlyCooldownRequests++;
       },
       childResult:(cast,result)=>this.applyHouYiUltimateResult(cast,result,deltaMs),
       receiverEvents:events=>this.applyHouYiUltimateReceiverEvents(events),
@@ -2881,14 +2904,16 @@ export class Game {
     for(const event of events){
       if(event.kind!=='behaviour-request')continue;
       const target=this.units.find(unit=>unit.id===event.targetId);if(!target||target.dead)continue;
-      const basic=this.heroBasicOwners.get(target),beam=this.angelaRBindings.get(target);
+      const basic=this.heroBasicOwners.get(target),beam=this.angelaRBindings.get(target),sun=this.houYiUltimateBindings.get(target);
       const currentBeam=!!beam?.current&&beam.ownerLifeId===this.jungleLifeId(target);
-      if(!basic&&!currentBeam)continue; // Other nonbasic producers are not yet admitted.
-      const request=nativeArthurSilenceDelayedStopPrepared({activeSkillSlot:currentBeam?3:0,
-        activeSkillHandleValid:currentBeam||!!basic&&!basic.root.ended,currentSlotHandleValid:true,
-        delaySkillAbortAD:currentBeam?false:basic?.charged?.delayAD??false,pendingAC:currentBeam?false:basic?.charged?.pendingAC??false},
+      const sunRoot=sun?.current&&sun.ownerLifeId===this.jungleLifeId(target)?this.houYiUltimate.rootForCast(sun.castId):undefined;
+      const nonbasic=currentBeam||!!sunRoot;
+      if(!basic&&!nonbasic)continue; // Other nonbasic producers are not yet admitted.
+      const request=nativeArthurSilenceDelayedStopPrepared({activeSkillSlot:nonbasic?3:0,
+        activeSkillHandleValid:nonbasic||!!basic&&!basic.root.ended,currentSlotHandleValid:true,
+        delaySkillAbortAD:sunRoot?.delayAD??(currentBeam?false:basic?.charged?.delayAD??false),pendingAC:sunRoot?.pendingAC??(currentBeam?false:basic?.charged?.pendingAC??false)},
         {literalS1E9DelayStopMaskOne:true,actualResolvedControllerAndCommandDispatch:true,noReentrantMutation:true});
-      if(request.abortRequest)this.interruptCurrentSkill(target,true);
+      if(request.abortRequest||request.outcome==='deferred')this.interruptCurrentSkill(target,true);
     }
   }
 
@@ -3582,10 +3607,11 @@ export class Game {
     else if (kind === 'afterglow') this.afterglowCasts.push({source:unit.id,rootMs:0,targetRaw:this.movementRawPosition(this.preparedAfterglowTarget(unit,target))});
     else if (kind === 'burning-sun-arrow') {
       if(unit.heroId!=='hou-yi')return false;
-      this.houYiUltimate.request(unit.id,{numerator:this.houYiUltimateClockPolicy.rootNumerator,denominator:this.houYiUltimateClockPolicy.rootDenominator},
+      const castId=this.houYiUltimate.request(unit.id,this.jungleLifeId(unit),{numerator:this.houYiUltimateClockPolicy.rootNumerator,denominator:this.houYiUltimateClockPolicy.rootDenominator},
         {numerator:this.houYiUltimateClockPolicy.childNumerator,denominator:this.houYiUltimateClockPolicy.childDenominator},{
           actual16930RootAndInstalledRateNoLaterMutation:true,ordinaryEffectiveSkin16900AndNoAvatarOrConditionalOverrides:true,
           ordinaryActionStartNoStopPhaseOrReentrantCallbacks:true,actualActor0SkillComponentAndContextSlot3:true,selectedExportedSpell3AndNamedManagedLegacyPath:true});
+      this.houYiUltimateBindings.set(unit,{castId,ownerLifeId:this.jungleLifeId(unit),current:true});
       this.houYiUltimateDiagnostics.rootsCreated++;
     }
     return true;
@@ -3615,6 +3641,7 @@ export class Game {
       (95 + unit.skillRanks[index] * 38 + unit.attack * .65 + unit.power * .7) * (index === 2 ? 1.45 : 1);
     if (!this.skillEffect(unit, skill.kind, target, damage)) return false;
     this.heroBasicOwners.delete(unit);
+    if(skill.kind!=='burning-sun-arrow'){const sun=this.houYiUltimateBindings.get(unit);if(sun)sun.current=false;}
     if(skill.kind!=='blazing-brilliance'){const beam=this.angelaRBindings.get(unit);if(beam)beam.current=false;}
     if(unit.player&&skill.kind==='excalibur')this.playerNavigation.reset();
     if(skill.kind!=='excalibur'&&skill.kind!=='burning-sun-arrow'&&skill.kind!=='whirling-strike'){
@@ -3754,8 +3781,8 @@ export class Game {
   }
 
   private updateProjectiles(dt:number,integerDeltaMs=Math.trunc(dt*1000)){
-    const ownPhase=!this.targetActionPhase;if(ownPhase)this.flushTargetActionStops('pre');
-    try{this.advanceProjectiles(dt,integerDeltaMs);}finally{if(ownPhase)this.flushTargetActionStops('post');}
+    const ownPhase=!this.targetActionPhase;if(ownPhase)this.flushTargetActionStops('pre',integerDeltaMs);
+    try{this.advanceProjectiles(dt,integerDeltaMs);}finally{if(ownPhase)this.flushTargetActionStops('post',integerDeltaMs);}
   }
 
   private advanceProjectiles(dt: number,integerDeltaMs=Math.trunc(dt*1000)) {
@@ -4322,6 +4349,7 @@ export class Game {
   }
 
   private resetHouYiUltimateGeneration(unit:Unit){
+    this.houYiUltimateBindings.delete(unit);
     const host=this.houYiUltimateHost();this.houYiUltimate.removeActorGeneration(unit.id,host);
     for(const action of this.houYiUltimateAuxiliary)if(action.target===unit.id)action.stopRequested=true;
     host.flushAuxiliaryStops();this.houYiUltimateControls.delete(unit);this.houYiUltimateSlows.delete(unit);this.houYiUltimateVision.delete(unit);
@@ -4434,8 +4462,8 @@ export class Game {
   }
 
   private advanceActions(dt:number,waveDelta:number,sourcePhases:boolean){
-    this.flushTargetActionStops('pre');this.targetActionPhase=true;
-    try{this.advanceActionPhase(dt,waveDelta,sourcePhases);}finally{this.targetActionPhase=false;this.flushTargetActionStops('post');}
+    this.flushTargetActionStops('pre',waveDelta);this.targetActionPhase=true;
+    try{this.advanceActionPhase(dt,waveDelta,sourcePhases);}finally{this.targetActionPhase=false;this.flushTargetActionStops('post',waveDelta);}
   }
 
   private advanceActionPhase(dt:number,waveDelta:number,sourcePhases:boolean){
