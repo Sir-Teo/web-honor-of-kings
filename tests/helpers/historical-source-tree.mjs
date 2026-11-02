@@ -9,7 +9,7 @@ export async function withHistoricalGame(sourceBytes,run){
  try{
   for(const name of ['public','docs','tests','test-fixtures'])await symlink(join(process.cwd(),name),join(root,name));
   await cp('tools',join(root,'tools'),{recursive:true});await mkdir(join(root,'src'));
-  const frozen=['main','native-battlefield','native-monster-overhead','browser-hero-cooldowns'];
+  const frozen=['main','native-battlefield','native-monster-overhead','browser-hero-cooldowns','browser-angela-r-cooldown-lifecycle'];
   const frozenFiles=['game.ts',...frozen.map(name=>name+'.ts')];
   for(const name of await readdir('src'))if(!frozenFiles.includes(name))await symlink(join(process.cwd(),'src',name),join(root,'src',name));
   await writeFile(join(root,'src/game.ts'),sourceBytes);

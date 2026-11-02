@@ -116,6 +116,18 @@ export class BrowserAngelaRCooldownLifecycle {
   if(actualCallerReasonResolved!==true||!Number.isInteger(reason)||reason<0||reason>0xffffffff)throw new RangeError('Resolved native ActionStop reason required');
   const events:BrowserAngelaRCooldownEvent[]=[];this.queueStop(reason,'external',events,host);return events;
  }
+ /** Reason13 controller -> ordinary context virtual78(0,0) -> ActionStop(0,0).
+  * Detach the context now; no Slot-abort/replacement recovery is requested. */
+ requestReactionStop(host:BrowserAngelaRCooldownHost){
+  const events:BrowserAngelaRCooldownEvent[]=[];
+  if(!this.root?.contextActionAttached||this.root.stopped)return events;
+  this.queueStop(0,'external',events,host);this.root.contextActionAttached=false;return events;
+ }
+ get stopQueued(){return !!this.root?.stopQueued;}
+ /** Shared manager drain, without another root clock update or activation. */
+ flushStops(where:'pre'|'post',host:BrowserAngelaRCooldownHost){
+  const events:BrowserAngelaRCooldownEvent[]=[];this.drain(where,events,host);return events;
+ }
  installPreparedPause(paused:boolean,actualPausedByteResolved:true){
   if(actualPausedByteResolved!==true||typeof paused!=='boolean')throw new RangeError('Resolved ChangeUnit paused88 required');this.change.paused=paused;
  }

@@ -1,0 +1,744 @@
+{
+  "schemaVersion": 1,
+  "authority": "Offline original reason13 controller/ordinary context/ActionStop/manager/TrackStop replay with actual HitTriggerDuration virtualC0 and full selected ordinary component leave. No native process execution or current-slot capture.",
+  "dependencies": [
+    {
+      "path": "public/reference/native-combat/angela-r-context-stop.json",
+      "sha256": "8003ad7612192b6064090ff1230b6b20ad9c94485ae66eddd5a78dc29586d469"
+    },
+    {
+      "path": "public/reference/native-combat/arthur-knockup-delayed-stop.json",
+      "sha256": "1d82d974db6613e616d03f15e26971a5019fde7e4f27c8a1a01bcd54089a81fe"
+    },
+    {
+      "path": "public/reference/native-combat/arthur-delayed-stop-teardown.json",
+      "sha256": "fe035119fe07c281a043838c81d3c12ddfee1a1f88661453bf93ac58cbb15b3b"
+    },
+    {
+      "path": "public/reference/native-combat/angela-r-queued-stop.json",
+      "sha256": "ab9c9c6688e293c81d0b40c43ea08fba341ac67e854576116cee65f51aa62c04"
+    },
+    {
+      "path": "public/reference/native-combat/angela-r-hit-scheduler.json",
+      "sha256": "3f629a26ef0990fe781e97c724c1514595b70dd4878187f24f57d0b862f51b34"
+    },
+    {
+      "path": "public/reference/native-combat/skill-damage-types.json",
+      "sha256": "4a4e17910499a5a649caffa48cb4dff9385d831aa31b7f45e96d406dc587d4fe"
+    },
+    {
+      "path": "public/reference/native-combat/angela-s3-self-effect.json",
+      "sha256": "82802be40c8ba605260bd8302e85a42c3b1148e3bc40eaaf908ee8f26d3d8ad0"
+    },
+    {
+      "path": "docs/native-beam-code.json",
+      "sha256": "59fce58b76a5f2f6f50b1124d47962a5aeab3cebdf51f08dd0c598912c8e8fcc"
+    },
+    {
+      "path": "docs/native-beam-clock.json",
+      "sha256": "859f32e0fa7fd9b6529a64079154c5232c827603773090add640a0514c7d958b"
+    }
+  ],
+  "nativeImage": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/gamecore-live-executable/libGameCore-live-code.so",
+    "sha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+  },
+  "sourceRows": [
+    {
+      "skillId": 14230,
+      "rowIndex": 341,
+      "bytesHex": "9637000000000000000000000000000000000000000000000000000000000000bc7708b2476e906990e40ab2476e906995dde11a1b5e9c3395dde11a1b5e9c338fd90b8aa70d30fe8fd90b8aa70d30fe0000000000000000000000000000000000000200000000000000000000000000000000000000000049f8a0f100607b0e000000000000000000000000000000000000000000000000000000000000000049f8a0f1001c360e000000000000000000000000000000000000000000000000a86100000000000049f8a0f100647b0e00000000000000000300000100000000000000000000000000000000e02e0000e02e0000e02e0000e02e0000e02e0000000000000000000000000000e02e000000000000182e00000032000000000000001e0200000100000000000000000000d22b020004000000000000000000000000000000000000005a00000000000000000000003cf6ffff00000100000000005b6eb80ca669919e49f8a0f100d1420e49f8a0f100485c0e00000000000000001c72b80ca669919e49f8a0f100737b0e49f8a0f100787b0e0000000000000000dd75b80ca669919e49f8a0f1007d7b0e49f8a0f100827b0e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000d2000000d200000000000000d007000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000049f8a0f100877b0e000000000004000000000000fa000000000100000000000000000000000000000000000000000000000000000000000049f8a0f100907b0e49f8a0f100a17b0e49f8a0f100b27b0e49f8a0f100be7b0e49f8a0f100c57b0e49f8a0f100d17b0e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000049f8a0f1008d460e49f8a0f100bd360e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000af97d67dae5a7dc8010000000500000000000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000001b000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "sha256": "1701ab68b7ec2e49d7604b3e401a951148a64bed2f007e4ff64b87135e364c81",
+      "sameSlotBreak": 0,
+      "cmdUseNoAbort": 0,
+      "canAbortBeforeAction": 0
+    },
+    {
+      "skillId": 14231,
+      "rowIndex": 342,
+      "bytesHex": "97370000000000000000000000000000000000000000000000000000000000005b50bdb3476e90692fbdbfb3476e906995dde11a1b5e9c3395dde11a1b5e9c338fd90b8aa70d30fe8fd90b8aa70d30fe0000000000000000000000000000000000000200000000000000000000000000000000000000000049f8a0f100607b0e0000000000000000000000000000000049f8a0f100ed460e00000000000000000000000000000000000000000000000000000000000000000000000000000000204e00000000000049f8a0f100d87b0e00000000000000000100000100000000000000000000000000000000c4090000c4090000e02e0000e02e0000e02e0000000000000000000000000000e02e000000000000182e000000320000000000000002020000010000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000001de1fca06c6a919e49f8a0f100737b0e49f8a0f100787b0e0000000000000000dee4fca06c6a919e49f8a0f1007d7b0e49f8a0f100827b0e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000d2000000d200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000c4090000000000000000000000000000000000000000000000000100000000000000000049f8a0f100907b0e49f8a0f100a17b0e49f8a0f100b27b0e49f8a0f100be7b0e49f8a0f100c57b0e49f8a0f100d17b0e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000049f8a0f1008d460e49f8a0f100bd360e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "sha256": "a8a0b8fce5c47d3c82bd93ed3e1dfd1fc25923c57e1cbe13809328c07083abd6",
+      "sameSlotBreak": 0,
+      "cmdUseNoAbort": 0,
+      "canAbortBeforeAction": 0
+    }
+  ],
+  "sourceRoot": {
+    "key": "f095c06a024f39f9",
+    "sha256": "0d75f5969bc74da9543568519d0368f392f3903b89db9d2662413dbd1c06bf3f",
+    "durationMs": 3750,
+    "tracks": [
+      {
+        "index": 5,
+        "typeHash": "0x353f4812",
+        "eventClass": "AGE::HitTriggerTick",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 568,
+            "startMs": 0,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 88,
+                "sourceByteOffset": 580,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "SelfSkillCombineID_1",
+                "value": 142310,
+                "propertyIndex": 7,
+                "nativeType": "int32",
+                "nativeFieldOffset": 104,
+                "sourceByteOffset": 590,
+                "rawHex": "00e62b0200"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 10,
+        "typeHash": "0x6c29c8ce",
+        "eventClass": "AGE::ForbidAbilityDuration",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 835,
+            "startMs": 0,
+            "durationMs": 500,
+            "properties": [
+              {
+                "name": "attackerId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 144,
+                "sourceByteOffset": 847,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "forbidSkill",
+                "value": true,
+                "propertyIndex": 4,
+                "nativeType": "bool",
+                "nativeFieldOffset": 167,
+                "sourceByteOffset": 857,
+                "rawHex": "0001"
+              },
+              {
+                "name": "forbidFilterSkill4",
+                "value": true,
+                "propertyIndex": 10,
+                "nativeType": "bool",
+                "nativeFieldOffset": 173,
+                "sourceByteOffset": 864,
+                "rawHex": "0001"
+              },
+              {
+                "name": "forbidFilterSkill9",
+                "value": true,
+                "propertyIndex": 15,
+                "nativeType": "bool",
+                "nativeFieldOffset": 178,
+                "sourceByteOffset": 871,
+                "rawHex": "0001"
+              },
+              {
+                "name": "forbidFilterJointSkillUniqueID",
+                "value": 20240005,
+                "propertyIndex": 21,
+                "nativeType": "int32",
+                "nativeFieldOffset": 148,
+                "sourceByteOffset": 878,
+                "rawHex": "0085d63401"
+              },
+              {
+                "name": "forbidSkillAbort",
+                "value": true,
+                "propertyIndex": 23,
+                "nativeType": "bool",
+                "nativeFieldOffset": 184,
+                "sourceByteOffset": 888,
+                "rawHex": "0001"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 11,
+        "typeHash": "0x6c29c8ce",
+        "eventClass": "AGE::ForbidAbilityDuration",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 921,
+            "startMs": 500,
+            "durationMs": 2800,
+            "properties": [
+              {
+                "name": "attackerId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 144,
+                "sourceByteOffset": 933,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "forbidSkill",
+                "value": true,
+                "propertyIndex": 4,
+                "nativeType": "bool",
+                "nativeFieldOffset": 167,
+                "sourceByteOffset": 943,
+                "rawHex": "0001"
+              },
+              {
+                "name": "forbidFilterSkill3",
+                "value": true,
+                "propertyIndex": 9,
+                "nativeType": "bool",
+                "nativeFieldOffset": 172,
+                "sourceByteOffset": 950,
+                "rawHex": "0001"
+              },
+              {
+                "name": "forbidFilterSkill4",
+                "value": true,
+                "propertyIndex": 10,
+                "nativeType": "bool",
+                "nativeFieldOffset": 173,
+                "sourceByteOffset": 957,
+                "rawHex": "0001"
+              },
+              {
+                "name": "forbidFilterSkill9",
+                "value": true,
+                "propertyIndex": 15,
+                "nativeType": "bool",
+                "nativeFieldOffset": 178,
+                "sourceByteOffset": 964,
+                "rawHex": "0001"
+              },
+              {
+                "name": "forbidFilterJointSkillUniqueID",
+                "value": 20240005,
+                "propertyIndex": 21,
+                "nativeType": "int32",
+                "nativeFieldOffset": 148,
+                "sourceByteOffset": 971,
+                "rawHex": "0085d63401"
+              },
+              {
+                "name": "forbidSkillAbort",
+                "value": true,
+                "propertyIndex": 23,
+                "nativeType": "bool",
+                "nativeFieldOffset": 184,
+                "sourceByteOffset": 981,
+                "rawHex": "0001"
+              },
+              {
+                "name": "abortFilterSkill3",
+                "value": true,
+                "propertyIndex": 28,
+                "nativeType": "bool",
+                "nativeFieldOffset": 189,
+                "sourceByteOffset": 988,
+                "rawHex": "0001"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 28,
+        "typeHash": "0xe8c0442",
+        "eventClass": "AGE::HitTriggerDuration",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 2801,
+            "startMs": 300,
+            "durationMs": 3000,
+            "properties": [
+              {
+                "name": "triggerId",
+                "value": 2,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 304,
+                "sourceByteOffset": 2813,
+                "rawHex": "0002000000"
+              },
+              {
+                "name": "attackerId",
+                "value": 0,
+                "propertyIndex": 1,
+                "nativeType": "int32",
+                "nativeFieldOffset": 308,
+                "sourceByteOffset": 2823,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "triggerInterval",
+                "value": 250,
+                "propertyIndex": 4,
+                "nativeType": "int32",
+                "nativeFieldOffset": 320,
+                "sourceByteOffset": 2833,
+                "rawHex": "00fa000000"
+              },
+              {
+                "name": "bFileterOrgan",
+                "value": true,
+                "propertyIndex": 28,
+                "nativeType": "bool",
+                "nativeFieldOffset": 610,
+                "sourceByteOffset": 2843,
+                "rawHex": "0001"
+              },
+              {
+                "name": "TargetSkillCombine_1",
+                "value": 142300,
+                "propertyIndex": 88,
+                "nativeType": "int32",
+                "nativeFieldOffset": 448,
+                "sourceByteOffset": 2850,
+                "rawHex": "00dc2b0200"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 29,
+        "typeHash": "0xe8c0442",
+        "eventClass": "AGE::HitTriggerDuration",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 2886,
+            "startMs": 300,
+            "durationMs": 3000,
+            "properties": [
+              {
+                "name": "triggerId",
+                "value": 2,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 304,
+                "sourceByteOffset": 2898,
+                "rawHex": "0002000000"
+              },
+              {
+                "name": "attackerId",
+                "value": 0,
+                "propertyIndex": 1,
+                "nativeType": "int32",
+                "nativeFieldOffset": 308,
+                "sourceByteOffset": 2908,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "triggerInterval",
+                "value": 250,
+                "propertyIndex": 4,
+                "nativeType": "int32",
+                "nativeFieldOffset": 320,
+                "sourceByteOffset": 2918,
+                "rawHex": "00fa000000"
+              },
+              {
+                "name": "bFileterMonter",
+                "value": true,
+                "propertyIndex": 18,
+                "nativeType": "bool",
+                "nativeFieldOffset": 602,
+                "sourceByteOffset": 2928,
+                "rawHex": "0001"
+              },
+              {
+                "name": "bFileterOrgan",
+                "value": true,
+                "propertyIndex": 28,
+                "nativeType": "bool",
+                "nativeFieldOffset": 610,
+                "sourceByteOffset": 2935,
+                "rawHex": "0001"
+              },
+              {
+                "name": "TargetSkillCombine_1",
+                "value": 142101,
+                "propertyIndex": 88,
+                "nativeType": "int32",
+                "nativeFieldOffset": 448,
+                "sourceByteOffset": 2942,
+                "rawHex": "00152b0200"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 37,
+        "typeHash": "0xf16f957a",
+        "eventClass": "AGE::SkillCDTriggerTick",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 1,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 4007,
+            "startMs": 0,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 72,
+                "sourceByteOffset": 4019,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "useSlotType",
+                "value": true,
+                "propertyIndex": 1,
+                "nativeType": "bool",
+                "nativeFieldOffset": 96,
+                "sourceByteOffset": 4029,
+                "rawHex": "0001"
+              },
+              {
+                "name": "slotType",
+                "value": 3,
+                "propertyIndex": 2,
+                "nativeType": "int32",
+                "nativeFieldOffset": 76,
+                "sourceByteOffset": 4036,
+                "rawHex": "0003000000"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "bindings": {
+    "0x47677e0": "0x2f571e8",
+    "0x4ae5370": "0x2f57194",
+    "0x4ae4f98": "0x2f485a4",
+    "0x4ab5280": "0x2af3474"
+  },
+  "fixtures": [
+    {
+      "triggerWhenLeaveOverride": false,
+      "before": {
+        "contextAction": 0,
+        "queueCount": 1,
+        "trace": []
+      },
+      "trace": [
+        {
+          "kind": "event-C0",
+          "event": "0x230000"
+        },
+        {
+          "kind": "component-leave"
+        },
+        {
+          "kind": "result-publication",
+          "flags": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "kind": "event-C0",
+          "event": "0x231000"
+        },
+        {
+          "kind": "component-leave"
+        },
+        {
+          "kind": "result-publication",
+          "flags": [
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "managerEvents": [
+        {
+          "kind": "ActionStop-entry",
+          "forcedW1": 0,
+          "reasonW2": 0,
+          "phase": "external"
+        },
+        {
+          "kind": "original-queue-append-entry",
+          "phase": "external",
+          "queueCountBefore": 0
+        },
+        {
+          "kind": "original-queue-append-exit",
+          "phase": "external",
+          "queueCountAfter": 1,
+          "storedPointer": "0x200000",
+          "storedGeneration": 7,
+          "storedHandleHex": "00002000000000000700000000002000ffffdfffffffff7f",
+          "flag23aAtQueue": 1
+        },
+        {
+          "kind": "manager-enter",
+          "queueCount": 1
+        },
+        {
+          "kind": "ActionStop-entry",
+          "forcedW1": 1,
+          "reasonW2": 0,
+          "phase": "pre-action-drain"
+        },
+        {
+          "kind": "track37-event-entry",
+          "actionCurrent148": 600,
+          "actionDelta108": 3750,
+          "phase": "pre-action-drain"
+        },
+        {
+          "kind": "manager-removal-endpoint",
+          "phase": "pre-action-drain"
+        }
+      ],
+      "remainingQueue": 0,
+      "trackActive": [
+        false,
+        false,
+        false
+      ],
+      "defaults": [
+        {
+          "0x29e": 0,
+          "0x2a3": 0,
+          "0x2ad": 0
+        },
+        {
+          "0x29e": 0,
+          "0x2a3": 0,
+          "0x2ad": 0
+        }
+      ]
+    },
+    {
+      "triggerWhenLeaveOverride": true,
+      "before": {
+        "contextAction": 0,
+        "queueCount": 1,
+        "trace": []
+      },
+      "trace": [
+        {
+          "kind": "event-C0",
+          "event": "0x230000"
+        },
+        {
+          "kind": "component-leave"
+        },
+        {
+          "kind": "leave-worker",
+          "forceLeave": 1
+        },
+        {
+          "kind": "result-publication",
+          "flags": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "kind": "event-C0",
+          "event": "0x231000"
+        },
+        {
+          "kind": "component-leave"
+        },
+        {
+          "kind": "leave-worker",
+          "forceLeave": 1
+        },
+        {
+          "kind": "result-publication",
+          "flags": [
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "managerEvents": [
+        {
+          "kind": "ActionStop-entry",
+          "forcedW1": 0,
+          "reasonW2": 0,
+          "phase": "external"
+        },
+        {
+          "kind": "original-queue-append-entry",
+          "phase": "external",
+          "queueCountBefore": 0
+        },
+        {
+          "kind": "original-queue-append-exit",
+          "phase": "external",
+          "queueCountAfter": 1,
+          "storedPointer": "0x200000",
+          "storedGeneration": 7,
+          "storedHandleHex": "00002000000000000700000000002000ffffdfffffffff7f",
+          "flag23aAtQueue": 1
+        },
+        {
+          "kind": "manager-enter",
+          "queueCount": 1
+        },
+        {
+          "kind": "ActionStop-entry",
+          "forcedW1": 1,
+          "reasonW2": 0,
+          "phase": "pre-action-drain"
+        },
+        {
+          "kind": "track37-event-entry",
+          "actionCurrent148": 600,
+          "actionDelta108": 3750,
+          "phase": "pre-action-drain"
+        },
+        {
+          "kind": "manager-removal-endpoint",
+          "phase": "pre-action-drain"
+        }
+      ],
+      "remainingQueue": 0,
+      "trackActive": [
+        false,
+        false,
+        false
+      ],
+      "defaults": [
+        {
+          "0x29e": 0,
+          "0x2a3": 1,
+          "0x2ad": 0
+        },
+        {
+          "0x29e": 0,
+          "0x2a3": 1,
+          "0x2ad": 0
+        }
+      ]
+    }
+  ],
+  "code": [
+    {
+      "name": "HitTrigger C0 wrapper and body",
+      "rva": "0x2f57194",
+      "length": 96,
+      "bytesHex": "fe0f1ef8f44f01a9a8d700f0f40300aa60008052f30301aac006a07208e544f900013fd668dc00b080e20091e10313aa08cd47f900013fd6e8da00d0e00314aae10313aaf44f41a9024141f9fe0742f840001fd668dc00d002b941f940001fd6",
+      "sha256": "7d1826c27fc264e57acf587459cd327ebc408bce1158a73356ffa2ecb2f150bf"
+    },
+    {
+      "name": "Complete component leave including alternate branches",
+      "rva": "0x2f485a4",
+      "length": 2152,
+      "bytesHex": "ff0305d1fd7300f9fe6f0fa9fa6710a9f85f11a9f65712a9f44f13a928d800d0f30300aa40008052f40301aaa027a07208e544f900013fd668d240b908010034606640f908744439880130370028049108004039c80200351b000014606640f9080ccb394801f837008c0a9108004039e80100351400001468da00d0626e40f903280491c10380520500001468da00d0626e40f9038c0a91e1138052084544f900013fd608004039e8000034e8dc00b0e00313aae10314aa2200805208dd40f900013fd668d240b928010034f44f53a9f65752a9f85f51a9fa6750a9fe6f4fa9fd7340f9ff030591c0035fd6606640f9080c4b39a800003700780a910800403948010035bf00001468da00d0626e40f903780a9101138052084544f900013fd608004039e8160034683640b975620091881000340a078052e9830191f7031faa34610091187d0a9b1900eed23add0090fb03019104000014f7e200911f0317eb000f0054a80240f9ff7f06a9f93b00f9166977f8160200b40901178bca0e40b92b0940b95f010b6b41010054f63300f92a0540f9ea3700f9290940f9e93b00f9c90a40b929050011c90a00b902000014f6031faa0901178b9f7e00a9f94700f92a0d40f9ca0100b44b0d40b92c2140b97f010c6b410100540801178bea3f00f90b1140f9eb4300f9081540f9e84700f9480940b908050011480900b9213140b9e19300b9960600b4c80e40b9e96b40b91f01096b01060054c00241f9c00500b4080c40b9c90a42b91f01096b4105005448b340f9ff7f02a9f91b00f9ff7f04a9f92b00f9e2031f2ae4031f2ae6031f2ae78300912300805225008052fb0b00f9ff230039ff03003900013fd6e02340f9800100b4080c40b9e94b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e01340f9800100b4080c40b9e92b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e03f40f9800100b4080c40b9e98340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd696f2ffb4c80e40b9e96b40b91f01096b01f2ff54c80a40b908050071c80a00b981f1ff54c80240f9080940f9e00316aa00013fd687ffff17a8d900d0e00315aa085d47f900013fd668d240b9c8ebff35606640f908044b3968003037005c0a910700001468da00d0626e40f9035c0a91c1118052084544f900013fd608004039c803003468d240b9c8000034606640f908744439080118370020049111000014606640f908f04a390801003700180a910c00001468da00d0626e40f903200491610380520500001468da00d0626e40f903180a91010c8052084544f900013fd608004039a8000034e8db00f0600240f908e140f900013fd668d240b948e6ff35606640f908144b396800303700b40a910700001468da00d0626e40f903b40a91c1158052084544f900013fd608004039a8e4ff34682a41f968e4ffb4090d40b96a5a42b93f010a6be1e3ff5409b940f9a9e3ffb42a0d40b9087941b95f01086b21e3ff544ad30090284540b929a100914a2142f91f0100714801899a150140f9a80240f908e2ffb4080d40b9a90a40b91f01096b81e1ff540800ecd2ff7f02a9ff3b00b956d30090e81b00f9ff3f00b9a80240f969d240b9140940f9d63640f969000034c00240f90c000014606640f908144b3968002837008004910700001468da00d0626e40f903800491085d44f9a115805200013fd608d800b00000c03d084545f9e01b803de1830191e2830091e00314aa00013fd608dc00f061a20991080145f9e083009100013fd6a80240f969d240b9140940f969000034c00240f90c000014606640f908144b3968002837008004910700001468da00d0626e40f903800491085d44f9a115805200013fd60000c03de013803de0830191e1830091bbb02d94880240f9f5830191083540f9e1030191e2830191e00314aa00013fd6e8e100b008ed42f9e083019100013fd6e08300918febf597c3feff1707000014e8e100b0f30300aa08ed42f9e083019100013fd60c00001400e4006fffdb00b9a082863ca082853ca082843ce083893ce083883ca780c2970200001401000014f30300aae08300917aebf597e00313aaa56cc297ff7f02a9ff1b00f99d80c297ff7f04a9ff2b00f99a80c297f30300aae00301918692f797e08300918492f797e00314aa8292f797e08301918092f797e00313aa946cc2978e80c2978d80c297fe0f1ff808d040b9c8000034086440f909754439090130370029049113000014086440f9090dcb392901f837008d0a910e00001469da00d0026c40f903290491e00308aac10380520600001469da00d0026c40f9038d0a91e00308aae1138052294544f920013fd600004039fe0741f8c0035fd6fe0f1ff809d040b989000034e0031f2afe0741f8c0035fd6e80300aa006440f9090c4b396900003700780a910700001469da00d0026d40f903780a9101138052284544f900013fd6080040391f010071e0079f1afe0741f8c0035fd6fe0f1ff809d040b989000034e0031f2afe0741f8c0035fd6e80300aa006440f909044b3969003037005c0a910700001469da00d0026d40f9035c0a91c1118052284544f900013fd6080040391f010071e0079f1afe0741f8c0035fd6fe0f1ff808d040b9c8000034086440f909754439090118370021049113000014086440f909f14a392901003700190a910e00001469da00d0026c40f903210491e00308aa610380520600001469da00d0026c40f903190a91e00308aa010c8052294544f920013fd600004039fe0741f8c0035fd6fe0f1df8f65701a9f44f02a928d800d0f30300aa60008052f503022aa027a072f40301aa08e544f900013fd6682a41f9880200b4080d40b9695a42b91f01096b0102005468124339c801003568ee4c398801003568d240b97fd60c39751603b9",
+      "sha256": "4b8c40568c8bafe161c274ccd5506fd570058b3079c9d4a9ec27584529f3ddac"
+    },
+    {
+      "name": "Complete template constructor",
+      "rva": "0x3512ac8",
+      "length": 604,
+      "bytesHex": "fe0f1cf8f85f01a9f65702a9f44f03a9298a00d0f30300aa00e4006f0800ecd229213b911f0800b91f3800b9081800f9090000f9008000ad1f3c00b91f2000f9e164a997288a00d07f4a00b908213c91680200f9e00313aadb64a997c89c00900900ecd208a11691f40313aa00e4006ff50313aaf60313aa693200f9680200f9e8a400d07f6a00b9f70313aa800e853c7f6e00b9cad8feb0a00e873c694200f96cd206917f8a00b9435dc23d7f8e00b96a920691c00e893c695200f90b0080927faa00b978c20a91083540f97fae00b9e00e8b3c696200f9c9d8fed0080140f97fca00b97fce00b92245c23dc9d8feb00101c03d6136803d0101c03d613a803d0101c03d613e803d0101c03d6142803d0101c03d6146803d0101c03dc8d8fef0620e0aad22ddc33d691206914001803d614a803d0175c23dcad8feb0080080123f1100b962060bade1e7076f2001803de9d8fe90425dc33dcad8feb06b2e13a9688201b98b0c805261ce00fd2155c03d6962079168a201b9683602b968920991810900ad41f1c33d6a9208913f1100f9200100ad090280526bd601b9cbd8fef04001803d2a208052692202b969e208910a20a07262f5c13d2b0080527f7602b93f0900f93f7101b82001803d695209910a0100f9282080526aba0991610a10ad2001803d0920805268da047908dffed05f0100b9490900796aee099101d942fd68520a916b4e09397ff204796bea09395f7100f85f0100f981610dfc692605791f2100790001803d6b9a0a399f310ff86bbe0a391ff300f860ae803de00313aa6164a997782200f9f44f43a9f65742a9f85f41a9fe0744f8c0035fd6",
+      "sha256": "89d3b1b30df50d2207c5c41d7cb8ab82e2c23507fa5a7a8e19387b71b6b76877"
+    },
+    {
+      "name": "Complete active TrackStop",
+      "rva": "0x2d20180",
+      "length": 320,
+      "bytesHex": "ff8301d1fe1300f9f85f03a9f65704a9f44f05a908ec413928040034f40300aaf30300aa884e43b81f39007280020054f6031faaf7031faa9812009195720091090340f9087d1e531f010071e10315aa0803899a006976f8080040f9086140f900013fd6880240b9f7060091d662009109394092ff0209eb43feff5448f500b0e00314aa08c544f900013fd6680a40f908b14139080100347fee0139f44f45a9f65744a9f85f43a9fe1340f9ff830191c0035fd6c8e90090742a40f90900eed2ffff00a9084143f9e90f00f9e0230091e10313aa00013fd6682a412989ed009063ea413908050011296142f9ea1300b9680a00b9e1230091e00314aae2031f2ae4031f2a20013fd6e00740f960fcffb4080c40b9e91340b91f01096be1fbff54080840b908050071080800b961fbff54080040f9080940f900013fd6d7ffff17",
+      "sha256": "3e131994c681b4fee25714fa8d8696095a20b4865ced4b3ba90bd0407a0ef59b"
+    }
+  ],
+  "harnesses": [
+    {
+      "path": "tools/extraction/build_native_angela_r_natural_stop.py",
+      "sha256": "37a104bd59f261acba956f809cfc279688dfa9e022d313a2d34f09148555fc50"
+    },
+    {
+      "path": "tools/extraction/build_native_angela_r_queued_stop.py",
+      "sha256": "173df4bfbca1a1b952699e9edc197efa44e05943fe7cce83182d4456fe8363ff"
+    }
+  ],
+  "contract": [
+    "Current14230 slot3/base ordinary context and no external AD is the prepared Game producer. Preferred14231 does not imply it became current. Both source locks omit AD; ordinary forbidSkillAbort masks do not deny reason13 reaction stop.",
+    "Reason13 controller supplies ordinary virtual78(0,0), clears its context Action and queues ActionStop(false,0). This does not call the separate old-Slot abort/replacement recovery route.",
+    "Actual manager drain invokes both active HitTrigger C0 callbacks and the stop-only37 CD event once. Actual template constructor clears bTriggerMode29e, bTriggerWhenLeave2a3 and loopTransmitUntilFindFinalPos2ad. Beam authors none of those fields; no dynamic override is admitted.",
+    "Ordinary full component leave takes neither final-hit worker, TriggerMode cleanup nor loop-transmit path. A sole2a3true counterfactual requests two leave workers withforceLeave1, establishing a positive control.",
+    "Game stops only the bound beam/query and own channel/pose at its selected shared drain. Already accepted auxiliary/self children and independent replacement timer remain alive; unrelated controls and areas retain ownership."
+  ],
+  "limits": [
+    "Native actor/control/current-slot publication, optional observer mutation/reentrancy, external AD writers, positive execution-depth resume and global cross-family scheduling remain caller boundaries.",
+    "Preallocated native vectors and empty Action subscribers use retained bounded adapters. Constructor ownership initializer, profiling, result publication, list clear and final dictionary removal are explicit nonmutating or bounded recording endpoints. Leave worker in the positive control records rather than applying hits.",
+    "Actual Forbid controller-counter C0 effects are not executed here. Game represents its existing own movement/input restriction through the root lifecycle and releases that ownership; no external contributor is cleared.",
+    "No camera/particles/Unity controller teardown parity, preferred14231 execution, generalized ability interruption or physical-phone benchmark is claimed."
+  ]
+}

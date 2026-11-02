@@ -43,6 +43,12 @@
       "historicalSha256": "4164af6b34cb650ef7da1ef7d990b973a51927d0f0a68d33e7e34617c365c1af",
       "archive": "test-fixtures/runtime-history/browser-jungle-gameplay.ts.gz",
       "archiveSha256": "80d095d4dd03d7380b88e9139d4f1a7ccd276b8bdb03130d4db677dba4662649"
+    },
+    {
+      "path": "src/browser-angela-r-cooldown-lifecycle.ts",
+      "historicalSha256": "17bfb6d8ef45610c17e9fe8aae54913a0e2c004a1d207f46e2bbe2537e44412d",
+      "archive": "test-fixtures/runtime-history/browser-angela-r-cooldown-lifecycle.ts.gz",
+      "archiveSha256": "02aebd89049b32e15ecff185cac183c5b020918aaa34574ac418081ca23f856e"
     }
   ]
 }

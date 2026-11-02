@@ -72,7 +72,7 @@ test('an actual incoming Arthur ultimate records pending while the charged root 
 
 
 test('a pending old root cannot clear a newer accepted basic owner or its pose',()=>{
- const f=fixture();frame(f,100);f.g.interruptAttackCommands(f.p,true);assert.equal(f.root.pendingAC,true);f.g.basicAttack(f.p,f.victim);const next=f.g.heroBasicOwners.get(f.p);assert.ok(next);assert.notEqual(next.root,f.root);const sequence=f.p.animationSequence;frame(f,231);assert.equal(f.root.ended,true);assert.equal(f.g.heroBasicOwners.get(f.p),next);assert.equal(f.p.animationSequence,sequence);assert.equal(next.root.ended,false);
+ const f=fixture();frame(f,100);f.g.interruptCurrentSkill(f.p,true);assert.equal(f.root.pendingAC,true);f.g.basicAttack(f.p,f.victim);const next=f.g.heroBasicOwners.get(f.p);assert.ok(next);assert.notEqual(next.root,f.root);const sequence=f.p.animationSequence;frame(f,231);assert.equal(f.root.ended,true);assert.equal(f.g.heroBasicOwners.get(f.p),next);assert.equal(f.p.animationSequence,sequence);assert.equal(next.root.ended,false);
 });
 
 

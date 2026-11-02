@@ -537,9 +537,10 @@ export class Game {
   private equipmentCooldownExtra54=new WeakMap<Unit,number>();
   private equipmentCooldownDiagnostics={writes:0,latest:[] as {extra54:number;total:number;cachesMs:number[]}[]};
   private angelaR=new WeakMap<Unit,BrowserAngelaRCooldownLifecycle>();
+  private angelaRBindings=new WeakMap<Unit,{lifecycle:BrowserAngelaRCooldownLifecycle;area:Area;ownerLifeId:string;current:boolean}>();
   private angelaRSelfEffects=new WeakMap<Unit,BrowserAngelaSelfEffect>();
   private targetActionPhase=false;
-  private angelaRDiagnostics={accepted:0,cancels:0,deniedCancels:0,rootStops:0,ownerLossStops:0,staleCooldownRequests:0,unsupportedExecution:0,selfEffectEntries:0,selfEffectLeaves:0,selfEffectDepletions:0,selfEffectPreDrains:0,selfEffectPostDrains:0,kind3Rejections:0};
+  private angelaRDiagnostics={accepted:0,cancels:0,deniedCancels:0,rootStops:0,reactionStops:0,ownerLossStops:0,staleCooldownRequests:0,unsupportedExecution:0,selfEffectEntries:0,selfEffectLeaves:0,selfEffectDepletions:0,selfEffectPreDrains:0,selfEffectPostDrains:0,kind3Rejections:0};
   private terrain: HTMLCanvasElement | null = null;
   private skillPreview: { index: number; target: Point; guideRadiusWorld?:number;effectRadiiWorld?:readonly number[] } | null = null;
   private monsterRespawns: { unit: Unit; remaining: number }[] = [];
@@ -1082,9 +1083,17 @@ export class Game {
       },
       cooldownReady:()=>this.heroCooldownManager(unit)!.state(2).ready,
       onEvent:event=>{if(event.kind==='root-stopped'){
-        this.angelaRDiagnostics.rootStops++;unit.channel=0;
-        for(const area of this.areas)if(area.kind==='beam'&&area.source===unit.id)area.duration=0;
-        if(!unit.dead&&!this.isStunned(unit)&&unit.animationName.startsWith('Spell3')){unit.animationName='Idle';unit.animationSequence++;}
+        this.angelaRDiagnostics.rootStops++;
+        const binding=this.angelaRBindings.get(unit);
+        if(binding?.lifecycle===lifecycle){
+          binding.area.nativeBeam!.query.stop();binding.area.duration=0;
+          this.areas=this.areas.filter(area=>area!==binding.area);
+          if(binding.current&&binding.ownerLifeId===this.jungleLifeId(unit)){
+            unit.channel=0;
+            if(!unit.dead&&!this.isStunned(unit)&&unit.animationName.startsWith('Spell3')){unit.animationName='Idle';unit.animationSequence++;}
+          }
+          this.angelaRBindings.delete(unit);
+        }
       }},
     };
   }
@@ -1097,6 +1106,7 @@ export class Game {
   private flushTargetActionStops(phase:'pre'|'post'){
     this.arthurBasicHurts.flushStops();
     for(const unit of this.units){
+      const lifecycle=this.angelaR.get(unit);if(lifecycle?.stopQueued)lifecycle.flushStops(phase,this.angelaRHost(unit,lifecycle));
       const basicControls=this.arthurBasicControls.get(unit);
       if(basicControls){
         let retained=0;
@@ -1172,7 +1182,7 @@ export class Game {
         else oldEffect.advanceAction(deltaMs,{rank:unit.skillRanks[2],effectiveAp:Math.trunc(unit.power)});
         unit.shield=oldEffect.inspect().remainingShield;
       }
-      lifecycle.advanceActions(deltaMs,host);unit.channel=this.angelaRMovementBlocked(unit)?1:0;
+      lifecycle.advanceActions(deltaMs,host);if(this.angelaRBindings.get(unit)?.current)unit.channel=this.angelaRMovementBlocked(unit)?1:0;
     }
   }
 
@@ -1612,7 +1622,7 @@ export class Game {
     if(target.dead||target.kind==='tower'||target.kind==='base'||target.immune>0||this.angelaRBlocksCombine(target,142291))return;
     const lifeId=this.jungleLifeId(target);
     let control=this.cinderControls.get(target);
-    if(!control||control.ownerLifeId!==lifeId){control=new BrowserAngelaS2Control(lifeId,()=>this.interruptAttackCommands(target,true));this.cinderControls.set(target,control);}
+    if(!control||control.ownerLifeId!==lifeId){control=new BrowserAngelaS2Control(lifeId,()=>this.interruptCurrentSkill(target,true));this.cinderControls.set(target,control);}
     // Selected unmodified duration/unit rate; current channel/recall cancellation
     // remains a browser policy, separate from native delayed skill interruption.
     control.apply(source.id,this.jungleLifeId(source),fullFrameDeltaMs);
@@ -1795,6 +1805,7 @@ export class Game {
     if(configuredMinionAttack(unit.nativeUnitKey)!==undefined){this.acceptMinionAttack(unit,target);return;}
     // Latest accepted skill owns the prepared current-slot producer. Older
     // roots/children retain their own lifetimes and identity-safe completion.
+    const beam=this.angelaRBindings.get(unit);if(beam)beam.current=false;
     this.heroBasicOwners.delete(unit);
     const charged=this.chargedBasicSelected(unit);
     const basicRoot=unit.heroId?(charged?16603:this.selectedBasicSkill(unit)):0;
@@ -1877,7 +1888,14 @@ export class Game {
     }
   }
 
-  private interruptAttackCommands(source:Unit,delayed=false){
+  private interruptCurrentSkill(source:Unit,delayed=false){
+    const beam=this.angelaRBindings.get(source);
+    if(beam?.current&&beam.ownerLifeId===this.jungleLifeId(source)){
+      // Exact14230 ordinary slot3, authored AD absent/no external contributor.
+      // Stop only its attached context; shared drain owns concrete cleanup.
+      if(beam.lifecycle.requestReactionStop(this.angelaRHost(source,beam.lifecycle)).length)this.angelaRDiagnostics.reactionStops++;
+      return;
+    }
     const hero=this.heroBasicOwners.get(source);
     if(hero?.charged){
       const result=requestBrowserArthurChargedStop(hero.charged,delayed);
@@ -2401,7 +2419,7 @@ export class Game {
         this.houYiUltimateDiagnostics.rootPolicyRequests++;
         // Authored delayed mask0 request. Ordinary roots request now;
         // charged16603 retains pending AC through its active delay window.
-        if(!target.dead&&target.immune<=0)this.interruptAttackCommands(target,true);
+        if(!target.dead&&target.immune<=0)this.interruptCurrentSkill(target,true);
         continue;
       }
       if(event.kind==='control-request'){
@@ -2629,7 +2647,7 @@ export class Game {
     for(const event of events){const source=this.units.find(u=>u.id===event.sourceId),target=this.units.find(u=>u.id===event.targetId);if(!target)continue;
       if(event.kind==='control'){this.setArthurUltimateControl(target,'hurt:'+event.actionId,event.operation);continue;}
       if(target.dead||!source||source.team===target.team)continue;
-      if(event.kind==='behavior-request'){if(target.immune<=0){this.interruptAttackCommands(target);target.animationName='Hit';target.animationSequence++;}continue;}
+      if(event.kind==='behavior-request'){if(target.immune<=0){this.interruptCurrentSkill(target);target.animationName='Hit';target.animationSequence++;}continue;}
       const armor=nativeArmorStage({amount:event.rawAmount,defense:Math.trunc(target.magicArmor),targetLevel:target.level,flatPenetration:0,percentPenetrationBasisPoints:0,damageType:NATIVE_DAMAGE_TYPE.magical});
       if(event.combineId===166300)this.arthurUltimateDiagnostics.appliedImpactHurts++;else this.arthurUltimateDiagnostics.appliedFieldHurts++;
       if(armor.damage>0)this.applyDamageAmount(source,target,armor.damage,3);
@@ -2644,7 +2662,7 @@ export class Game {
         this.arthurUltimateDiagnostics.deferredStopRequests++;
         // Tick6 selects delayed mask0. Charged16603's authored AD windows
         // defer this request; ordinary roots have no AD contributor.
-        if(!target.dead&&target.immune<=0)this.interruptAttackCommands(target,true);
+        if(!target.dead&&target.immune<=0)this.interruptCurrentSkill(target,true);
         continue;
       }
       if(event.kind==='flight-request'){
@@ -2894,7 +2912,7 @@ export class Game {
     // keeps the existing live-target/immunity policy; native abort hooks stay open.
     target.channel=0;target.basicAnimation=undefined;target.animationName='Hit';target.animationSequence++;
     const controls=this.arthurBasicControls.get(target)??[];
-    controls.push({model:new BrowserHitControl(this.jungleLifeId(target),deltaMs,NATIVE_ARTHUR_BASIC.primaryDeclaredMs,()=>this.interruptAttackCommands(target)),animationToken:target.animationSequence,combineId,actionId});
+    controls.push({model:new BrowserHitControl(this.jungleLifeId(target),deltaMs,NATIVE_ARTHUR_BASIC.primaryDeclaredMs,()=>this.interruptCurrentSkill(target)),animationToken:target.animationSequence,combineId,actionId});
     this.arthurBasicControls.set(target,controls);this.arthurBasicDiagnostics.controlEnters++;
   }
 
@@ -3542,7 +3560,8 @@ export class Game {
       const lifecycle=this.angelaRLifecycle(unit);if(!lifecycle.accept(this.jungleLifeId(unit)))return false;
       this.angelaRDiagnostics.accepted++;
       unit.channel=1;unit.heading=angle;
-      this.areas.push({ pos: { ...unit.pos }, radius: UNC.beamWidth, team: unit.team as Team, source: unit.id, delay: NATIVE_BEAM_TIMING.startSeconds, duration: NATIVE_BEAM_TIMING.endSeconds, tick: 0, damage: damage * .22, damageType, color, kind: 'beam', angle, length: 620, nativeBeam:{query:new BrowserAngelaBeamQuery(),ownerLifeId:this.jungleLifeId(unit)} });
+      const area:Area={ pos: { ...unit.pos }, radius: UNC.beamWidth, team: unit.team as Team, source: unit.id, delay: NATIVE_BEAM_TIMING.startSeconds, duration: NATIVE_BEAM_TIMING.endSeconds, tick: 0, damage: damage * .22, damageType, color, kind: 'beam', angle, length: 620, nativeBeam:{query:new BrowserAngelaBeamQuery(),ownerLifeId:this.jungleLifeId(unit)} };
+      this.areas.push(area);this.angelaRBindings.set(unit,{lifecycle,area,ownerLifeId:this.jungleLifeId(unit),current:true});
     } else if (kind === 'arrow-volley') this.enterHouYiVolley(unit);
     else if (kind === 'afterglow') this.afterglowCasts.push({source:unit.id,rootMs:0,targetRaw:this.movementRawPosition(this.preparedAfterglowTarget(unit,target))});
     else if (kind === 'burning-sun-arrow') {
@@ -3580,6 +3599,7 @@ export class Game {
       (95 + unit.skillRanks[index] * 38 + unit.attack * .65 + unit.power * .7) * (index === 2 ? 1.45 : 1);
     if (!this.skillEffect(unit, skill.kind, target, damage)) return false;
     this.heroBasicOwners.delete(unit);
+    if(skill.kind!=='blazing-brilliance'){const beam=this.angelaRBindings.get(unit);if(beam)beam.current=false;}
     if(unit.player&&skill.kind==='excalibur')this.playerNavigation.reset();
     if(skill.kind!=='excalibur'&&skill.kind!=='burning-sun-arrow'&&skill.kind!=='whirling-strike'){
       if(skill.kind!=='blazing-brilliance')unit.forbidMove = Math.max(unit.forbidMove, nativeSkillMovementSeconds(skill.nativeSkillId));
@@ -3880,7 +3900,7 @@ export class Game {
     // handle. The restriction blocks the next command; released shots survive.
     this.arthurSpinDiagnostics.clearMoveRequests++;this.arthurSpinDiagnostics.stopSkillRequests++;
     target.channel=0;target.basicAnimation=undefined;target.animationName='Hit';target.animationSequence++;
-    this.arthurSpinControls.set(target,{model:new BrowserArthurSpinControl(this.jungleLifeId(target),deltaMs,()=>this.interruptAttackCommands(target)),animationToken:target.animationSequence});
+    this.arthurSpinControls.set(target,{model:new BrowserArthurSpinControl(this.jungleLifeId(target),deltaMs,()=>this.interruptCurrentSkill(target)),animationToken:target.animationSequence});
     this.arthurSpinDiagnostics.controlEnters++;
   }
 
@@ -4035,9 +4055,12 @@ export class Game {
 
   private updateAngelaBeam(area:Area,dt:number,fullFrameDeltaMs=0){
     const beam=area.nativeBeam!,source=this.units.find(u=>u.id===area.source),root=source&&this.angelaR.get(source)?.inspect().root;
-    if(beam.query.inspect().ended||!source||source.dead||beam.ownerLifeId!==this.jungleLifeId(source)||!root||root.stopped||this.isStunned(source)){
+    if(beam.query.inspect().ended||!source||source.dead||beam.ownerLifeId!==this.jungleLifeId(source)||!root||root.stopped){
       beam.query.stop();area.duration=0;return;
     }
+    // This root's ordinary update was already visited before the reaction.
+    // Suppress later Game query work; C0/stop-only CD wait for the shared drain.
+    if(root.stopQueued)return;
     area.pos={...source.pos};
     // Existing browser steering calibration is retained. Native conversion and
     // integer trig remain unresolved; source45 is not assumed degrees/second.
