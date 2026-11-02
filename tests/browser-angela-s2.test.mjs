@@ -8,8 +8,8 @@ const step=(g,count)=>{for(let i=0;i<count;i++)g.updateProjectiles(.04,40);};
 test('S2 waits past exact root200 and includes one full initial child frame with a retained parent',()=>{
  const g=fixture(),p=cast(g);assert.equal(g.projectiles.length,0);
  step(g,4);assert.equal(g.projectiles.length,0);
- step(g,1);assert.equal(g.projectiles.length,0);assert.equal(g.angelaCinderCasts[0].root.rootMs,200);
- step(g,1);assert.equal(g.angelaCinderCasts.length,1);assert.equal(g.projectiles.length,1);
+ step(g,1);assert.equal(g.projectiles.length,0);assert.equal(g.angelaCasts[0].root.rootMs,200);
+ step(g,1);assert.equal(g.angelaCasts.length,1);assert.equal(g.projectiles.length,1);
  const s=g.projectiles[0].nativeCinder.motion;
  assert.equal(s.childActionMs,40);assert.deepEqual(s.position,{x:p.x+580,y:1000,z:p.z});
  assert.equal(s.previousMovementRelativeMs,40);assert.equal(g.areas.length,0);
@@ -42,7 +42,7 @@ test('pool uses its entry direction across caster turns, moves at1000, and leave
  const endpoint={...pool.motion.position};g.updateAreas(.001,1);assert.equal(g.areas.length,0);assert.deepEqual(pool.motion.position,endpoint);
 });
 test('a source removed before root dispatch cancels its pending cast',()=>{
- const g=fixture();cast(g);step(g,4);g.units=[];step(g,1);assert.equal(g.projectiles.length,0);assert.equal(g.angelaCinderCasts.length,0);
+ const g=fixture();cast(g);step(g,4);g.units=[];step(g,1);assert.equal(g.projectiles.length,0);assert.equal(g.angelaCasts.length,0);
 });
 
 test('initial control blocks through1000 integer milliseconds, freezes while paused, then releases on crossing',()=>{

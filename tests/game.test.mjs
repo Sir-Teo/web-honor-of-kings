@@ -5,6 +5,8 @@ import { build } from 'esbuild';
 const result = await build({ stdin: { contents: "export { Game } from './src/game'; export { sourceToSimulation, simulationToSource } from './src/native-layout';", resolveDir: process.cwd() }, bundle: true, write: false, format: 'esm', platform: 'node', target: 'es2022' });
 const { Game, sourceToSimulation, simulationToSource } = await import(`data:text/javascript;base64,${Buffer.from(result.outputFiles[0].text + '\n//# sourceURL=virtual:game-test-bundle\n').toString('base64')}`);
 const beamStep = (game, ms) => { game.updateProjectiles(ms/1000,ms); game.updateAreas(ms/1000,ms); };
+// Explicit one-millisecond Action visits: parent emission, then deferred child Enter.
+const enterS1Children=game=>{game.updateProjectiles(.001,1);game.updateProjectiles(.001,1);};
 const step = (game, seconds) => { for (let i = 0; i < Math.ceil(seconds * 30); i++) game.update(1 / 30); };
 const isolate = (hero = 'hou-yi') => {
   const game = new Game(hero);
@@ -70,7 +72,7 @@ test('Angela S1 excludes normal towers/crystals without consuming its projectile
     for(let i=0;i<25;i++)game.updateProjectiles(.02);
     assert.equal(organ.hp,10000);assert.ok(hero.hp<10000);assert.equal(game.projectiles.length,0);
   }
-  const game=isolate('angela');game.skillEffect(game.player,'scorching-barrage',{x:1200,y:800},100);
+  const game=isolate('angela');game.skillEffect(game.player,'scorching-barrage',{x:1200,y:800},100);enterS1Children(game);
   assert.equal(game.projectiles.length,5);assert.ok(game.projectiles.every(p=>p.effect==='scorching-barrage'));
 });
 
@@ -280,7 +282,7 @@ test('touch aim is bounded by ability range and casts toward the preview target'
   const game = isolate('angela'); assert.equal(game.previewSkill(1), false);
   assert.equal(game.previewSkill(0, { x: -3, y: 0 }), true);
   const origin = { ...game.player.pos }; assert.equal(game.castSkill(0), true);
-  const before=game.projectiles[0].nativeMotion.positionRaw.x;game.updateProjectiles(.23);
+  assert.equal(game.projectiles.length,0);enterS1Children(game);const before=game.projectiles[0].nativeMotion.positionRaw.x;game.updateProjectiles(.23);
   assert.ok(game.projectiles[0].nativeMotion.forwardRaw.x<0);assert.ok(game.projectiles[0].nativeMotion.positionRaw.x<before);assert.equal(game.player.pos.x, origin.x);
   game.previewSkill(null); assert.equal(game.skillPreview, null);
 });
@@ -290,7 +292,7 @@ test('Angela prepared touch preview uses source guide distance in native units a
   const game=isolate('angela'),raw=game.movementRawPosition(game.player.pos),before={x:raw.x/1000,z:raw.z/1000};game.previewSkill(0,direction);
   const target=simulationToSource(game.skillPreview.target);
   assert.ok(Math.abs(Math.hypot(target.x-before.x,target.z-before.z)-expected)<.0001,'prepared axes use native-world guide, independent of simulation aspect');
-  assert.equal(game.skillPreview.guideRadiusWorld,11);assert.equal(game.castSkill(0),true);
+  assert.equal(game.skillPreview.guideRadiusWorld,11);assert.equal(game.castSkill(0),true);enterS1Children(game);
   assert.deepEqual(game.projectiles[0].nativeMotion.resolvedTargetRaw,game.movementRawPosition(game.skillPreview.target));
  }
 });
@@ -312,7 +314,7 @@ test('Arthur spin follows him and damages enemies over multiple ticks without mo
 });
 test('Angela fires multiple fireballs and her cinder stuns then leaves a slow pool', () => {
   const game = isolate('angela'); const target = enemy(game, { x: 1200, y: 800 }, {speed:3600});
-  game.skillEffect(game.player, 'scorching-barrage', target.pos, 100); assert.equal(game.projectiles.length, 5);assert.ok(game.projectiles.every(p=>p.nativeMotion.requestedTimeMs===0));game.projectiles = [];
+  game.skillEffect(game.player, 'scorching-barrage', target.pos, 100);enterS1Children(game);assert.equal(game.projectiles.length, 5);assert.ok(game.projectiles.every(p=>p.nativeMotion.requestedTimeMs===1));game.projectiles = [];
   game.player.skillRanks[1]=1;game.skillEffect(game.player, 'chaos-cinder', target.pos, 100); assert.equal(game.projectiles.length,0); for (let i = 0; i < 60; i++) game.updateProjectiles(.02);
   assert.equal(game.isStunned(target),true); assert.equal(target.hp,1000,'initial control combine has no standalone hurt');assert.deepEqual(target.burns,{});
   assert.ok(game.areas.some((area) => area.kind === 'cinder')); game.updateAreas(.01);
@@ -371,8 +373,8 @@ test('Arthur retains no mana resource after leveling, as in the official native 
 // S1 now uses source local events; Arthur retains the separate video timing below.
 test('Angela S1 cast at the actual fountain survives the old practice rectangle until its source action ends',()=>{
   const game=new Game('angela');game.units=[game.player];game.waveScheduler={update:()=>[],nextBatchSeconds:Infinity};
-  assert.equal(game.castSkill(0),true);assert.equal(game.projectiles.length,5);
-  game.updateProjectiles(.2);assert.equal(game.projectiles.length,5);
+  assert.equal(game.castSkill(0),true);assert.equal(game.projectiles.length,0);game.updateProjectiles(.001,1);
+  assert.equal(game.renderState().angelaS1Root.children.length,5);game.updateProjectiles(.2);assert.equal(game.projectiles.length,5);
   assert.ok(game.projectiles.every(p=>p.nativeMotion.requestedTimeMs===200));
   game.updateProjectiles(.066);assert.equal(game.projectiles.length,5);
   game.updateProjectiles(.734);assert.equal(game.projectiles.length,5,'exact1000ms remains live');
@@ -381,9 +383,9 @@ test('Angela S1 cast at the actual fountain survives the old practice rectangle 
 test('Angela source logical children stay in their row before200, then use native motion and independent hit damage', () => {
   const game = isolate('angela'),raw=game.movementRawPosition(game.player.pos);
   const target=enemy(game,sourceToSimulation({x:raw.x/1000,z:raw.z/1000+10}),{heroId:'arthur',hp:10000,maxHp:10000,magicArmor:0});
-  game.skillEffect(game.player, 'scorching-barrage', target.pos, 100);
+  game.player.heading=-Math.PI/2;game.skillEffect(game.player, 'scorching-barrage', target.pos, 100);enterS1Children(game);
   assert.equal(game.projectiles.length,5);const positions=game.projectiles.map(p=>({...p.nativeMotion.positionRaw}));
-  game.updateProjectiles(.2);assert.deepEqual(game.projectiles.map(p=>p.nativeMotion.positionRaw),positions);assert.equal(target.hp,10000);
+  game.updateProjectiles(.199);assert.deepEqual(game.projectiles.map(p=>p.nativeMotion.positionRaw),positions);assert.equal(target.hp,10000);
   game.updateProjectiles(.066);assert.equal(game.projectiles[0].nativeMotion.positionRaw.z-positions[0].z,901);assert.equal(game.projectiles[0].nativeMotion.velocityRaw,14320);
   for(let i=0;i<60;i++)game.updateProjectiles(.02);
   assert.equal(game.projectiles.length,0);assert.equal(target.hp,9234,'five accepted source active/passive hurts');assert.equal(target.burns[game.player.id].count,5);
@@ -391,7 +393,7 @@ test('Angela source logical children stay in their row before200, then use nativ
 
 test('S1 configured sphere selection uses raw source box tangency rather than legacy simulation radii',()=>{
   const game=isolate('angela'),raw=game.movementRawPosition(game.player.pos),aim=sourceToSimulation({x:raw.x/1000,z:raw.z/1000+10});
-  game.skillEffect(game.player,'scorching-barrage',aim,100);const p=game.projectiles[0],origin=p.nativeMotion.positionRaw;
+  game.player.heading=-Math.PI/2;game.skillEffect(game.player,'scorching-barrage',aim,100);enterS1Children(game);const p=game.projectiles[0],origin=p.nativeMotion.positionRaw;
   const target=enemy(game,sourceToSimulation({x:(origin.x+1150)/1000,z:(origin.z-500)/1000}),{heroId:'arthur',radius:9999});
   assert.equal(game.projectileOverlaps(p,target),true,'750 box halfwidth +400 configured sphere includes tangency');
   target.pos=sourceToSimulation({x:(origin.x+1151)/1000,z:(origin.z-500)/1000});assert.equal(game.projectileOverlaps(p,target),false);
@@ -399,9 +401,9 @@ test('S1 configured sphere selection uses raw source box tangency rather than le
 
 test('S1B1 hero component cannot dispatch before its own200ms window',()=>{
   const game=isolate('angela'),raw=game.movementRawPosition(game.player.pos);
-  game.skillEffect(game.player,'scorching-barrage',sourceToSimulation({x:raw.x/1000,z:raw.z/1000+10}),100);const p=game.projectiles[0];game.projectiles=[p];
+  game.player.heading=-Math.PI/2;game.skillEffect(game.player,'scorching-barrage',sourceToSimulation({x:raw.x/1000,z:raw.z/1000+10}),100);enterS1Children(game);const p=game.projectiles[0];game.projectiles=[p];
   const born=p.nativeMotion.positionRaw,target=enemy(game,sourceToSimulation({x:born.x/1000,z:(born.z-500)/1000}),{heroId:'arthur',hp:10000,maxHp:10000,magicArmor:0});
-  game.updateProjectiles(.195);assert.equal(target.hp,10000);game.updateProjectiles(.001);assert.equal(target.hp,10000);
+  game.updateProjectiles(.194);assert.equal(target.hp,10000);game.updateProjectiles(.001);assert.equal(target.hp,10000);
   game.updateProjectiles(.004);assert.equal(target.hp,9710);assert.equal(game.projectiles.length,0);
 });
 test('Arthur ultimate root retains its authored2000ms life independently of the released field', () => {
@@ -474,7 +476,7 @@ test('lane minions keep native lane identities and remain available through thei
 test('source root movement restrictions expire without becoming crowd-control or blocking basic attacks', () => {
   const game = isolate('angela'); const target = enemy(game, { x: 1100, y: 800 });
   game.setInput({ move: { x: 1, y: 0 }, aim: { x: 1, y: 0 }, pointerWorld: target.pos, attack: false });
-  assert.equal(game.castSkill(0), true); assert.equal(game.player.forbidMove, .35);
+  assert.equal(game.castSkill(0), true);assert.equal(game.player.forbidMove,0);game.updateProjectiles(.001,1);assert.equal(game.moveSpeed(game.player),0);
   const start = { ...game.player.pos };
   game.updatePlayer(.1); assert.deepEqual(game.player.pos, start);
   assert.equal(game.player.root, 0); assert.equal(game.player.stun, 0);
@@ -609,7 +611,7 @@ test('native configured skill types propagate through projectile, area, and dela
   const mage=isolate('angela'),target=enemy(mage,{x:1200,y:800},{armor:600,magicArmor:0,hp:10000,maxHp:10000});
   mage.player.skillRanks[1]=1;
   mage.skillEffect(mage.player,'chaos-cinder',target.pos,100);
-  assert.equal(mage.angelaCinderCasts[0].damageType,1);assert.equal(mage.projectiles.length,0);
+  assert.equal(mage.angelaCasts[0].damageType,1);assert.equal(mage.projectiles.length,0);
   for(let i=0;i<60;i++)mage.updateProjectiles(.02);
   assert.equal(target.hp,10000,'initial control has no standalone hurt');
   assert.equal(mage.areas.find(area=>area.kind==='cinder').damageType,1);

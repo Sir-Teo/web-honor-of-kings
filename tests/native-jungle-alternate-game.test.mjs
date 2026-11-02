@@ -51,7 +51,7 @@ test('prepared LizardStop camp keeps the native one-metre altitude in combat geo
  const physical=g.arthurUltimateRawPosition(monster);assert.deepEqual(physical,{x:-38600,y:1000,z:3900});
  const shape=api.nativeJungleConfiguredSpherePrepared('266023:1',physical,{chosenConfiguredSizeXSphereAndUnchangedShape:true,actualCurrentPhysicalPoseInCommonFrameZero:true});
  assert.deepEqual(shape.sphereCenterRaw,{x:-38600,y:1200,z:3900});assert.equal(shape.effectiveSphereRadiusRaw,500);
- assert.equal(g.houYiUltimatePose(monster).positionRaw.y,1000);
+ assert.equal(g.nativeSpellPose(monster).positionRaw.y,1000);
 });
 
 test('five additional models load all8 exported skins and53 source clips through the production loader',async()=>{

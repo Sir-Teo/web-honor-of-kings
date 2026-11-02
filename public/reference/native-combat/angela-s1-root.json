@@ -1,0 +1,668 @@
+{
+  "schemaVersion": 1,
+  "authority": "Static exact14210 row/parent association with retained original factory, child startup, spawn space/context, delay byte and CD evidence. No new native execution or current-slot capture.",
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/skill-damage-types.json",
+      "sha256": "4a4e17910499a5a649caffa48cb4dff9385d831aa31b7f45e96d406dc587d4fe"
+    },
+    {
+      "url": "/reference/native-combat/child-action-startup.json",
+      "sha256": "6a5d41a88504117699204082216d36147f855aad6bd774c1233ed8da4d1dd4d4"
+    },
+    {
+      "url": "/reference/native-combat/angela-s1-spawn-space.json",
+      "sha256": "cb07cae26ac1717d94c203fc04cef70048531e6c60eebe79998913467eaa349f"
+    },
+    {
+      "url": "/reference/native-combat/angela-s1-spawn-context.json",
+      "sha256": "0dea71cdd73bf0637a159717a32486ffa2a7cd60f4df76f88976fadacde360af"
+    },
+    {
+      "url": "/reference/native-combat/angela-s1-direction.json",
+      "sha256": "f41cd08b6a27fc018b2f2c987169a03692c0ded5859bf2b8e44fe38287134423"
+    },
+    {
+      "url": "/reference/native-combat/arthur-silence-delayed-stop.json",
+      "sha256": "2cdcaad3f68aa1c7d9fca68714bd4d14ea97346aac7cb26b638025a28a17e78c"
+    },
+    {
+      "url": "/reference/native-combat/arthur-charged-interruption.json",
+      "sha256": "0ec95e8114647fa01a119a815b3c2424487ceda7fca2eee5160851eb955a2308"
+    },
+    {
+      "url": "/reference/native-combat/angela-r-context-stop.json",
+      "sha256": "8003ad7612192b6064090ff1230b6b20ad9c94485ae66eddd5a78dc29586d469"
+    },
+    {
+      "url": "/reference/native-combat/buff-context-startup.json",
+      "sha256": "f0c9dba3303aea5cc8fa6064f1f7980aea9a4810219fd60e0222b9aeb0a31bf0"
+    },
+    {
+      "url": "/reference/native-combat/arthur-u1-current-cd-event.json",
+      "sha256": "c0035fbb3f63d9c0c3de324b5d79a0098b3a4e9a1c135e97d41366c0afabb867"
+    },
+    {
+      "url": "/reference/native-combat/arthur-ultimate-cd-track-order.json",
+      "sha256": "0ae4f3f035a67ff33aad47ed1fcfe2ce37811b8f6f2205fe506da4189ab4c89c"
+    },
+    {
+      "url": "/reference/native-combat/hou-yi-16930-root.json",
+      "sha256": "ff0fe68982de2a1024a9702a7cd7379a3d68c6187dd24399ec0af36bffb5dbbb"
+    }
+  ],
+  "skillRow": {
+    "skillId": 14210,
+    "rowIndex": 339,
+    "byteOffset": 368984,
+    "sha256": "a1d4570c357b1c508e101eafae41fd65c0819b19af63ef953de9a4ac0f4a5fd1",
+    "bytesHex": "82370000000000000000000000000000000000000000000000000000000000003a013c48476e90690e6e3e48476e9069137818f1358b9633137818f1358b9633514650c6adf37658514650c6adf376580000000000000000000000000000000000000200000000000000000000000000000000000000000049f8a0f100c37a0e000000000000000000000000000000000000000000000000000000000000000049f8a0f1001c360e000000000000000000000000000000000000000000000000881300000000000049f8a0f100c77a0e00000000000000000200000100000000000000000000000000000000f82a0000f82a0000f82a0000f82a0000f82a0000000000000000000000000000f82a000000000000302a0000182e000000000000001e0200000100000000000000000000d22b0200040000000000000000000000000000000000000028000000000000000000000038ffffff00000100000000001d8c25248e39919e49f8a0f10075390e49f8a0f10078390e0000000000000000de8f25248e39919e49f8a0f100d67a0e49f8a0f100db7a0e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000d2000000d200000000000000e803000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000049f8a0f10085390e000000000004000000000000c8000000000100000000000000000000000000000000000000000000000000000000000049f8a0f100e07a0e49f8a0f100f17a0e49f8a0f100fd7a0e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000049f8a0f100c0360e49f8a0f100cf350e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000039000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "kind60": 0,
+    "resolvedPrefab": {
+      "idHex": "0x0e7ac700f1a0f849",
+      "kind": "StaticStringId",
+      "dictionaryOffset": 3795740,
+      "text": "Prefab_Characters/Prefab_Hero/142_CaiWenJi/skill/S1",
+      "textHash": "0x7468a385bfe7c4f6"
+    },
+    "bAgeImmeExcute": 1,
+    "wBCanBeAbortBeforeAction": 0
+  },
+  "root": {
+    "key": "b6dce0f3c45d047d",
+    "logicalPath": "Prefab_Characters/Prefab_Hero/142_CaiWenJi/skill/S1",
+    "canonicalRawPath": "/rawassets/shared/prefab_characters/prefab_hero/142_caiwenji/skill/s1.bytes",
+    "sourceSha256": "4b888ff9a45983216ee47173f5b469a3c668f7a99f4ce08d063642c5a4b8d759",
+    "bytes": 2027,
+    "declaredDurationMs": 1066,
+    "flags": 2,
+    "tracks": [
+      {
+        "index": 0,
+        "typeHash": "0x8ea6d68a",
+        "eventClass": "AGE::SetBehaviourModeTick",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 143,
+            "startMs": 0,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 72,
+                "sourceByteOffset": 155,
+                "rawHex": "0000000000"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "typeHash": "0x51ec7d74",
+        "eventClass": "AGE::SetAttackDirDuration",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 191,
+            "startMs": 0,
+            "durationMs": 50,
+            "properties": [
+              {
+                "name": "attackerId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 76,
+                "sourceByteOffset": 203,
+                "rawHex": "0000000000"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "typeHash": "0x6c29c8ce",
+        "eventClass": "AGE::ForbidAbilityDuration",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 239,
+            "startMs": 0,
+            "durationMs": 350,
+            "properties": [
+              {
+                "name": "attackerId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 144,
+                "sourceByteOffset": 251,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "forbidMove",
+                "value": true,
+                "propertyIndex": 1,
+                "nativeType": "bool",
+                "nativeFieldOffset": 164,
+                "sourceByteOffset": 261,
+                "rawHex": "0001"
+              },
+              {
+                "name": "forbidSkillAbort",
+                "value": true,
+                "propertyIndex": 23,
+                "nativeType": "bool",
+                "nativeFieldOffset": 184,
+                "sourceByteOffset": 268,
+                "rawHex": "0001"
+              },
+              {
+                "name": "delaySkillAbort",
+                "value": true,
+                "propertyIndex": 40,
+                "nativeType": "bool",
+                "nativeFieldOffset": 201,
+                "sourceByteOffset": 275,
+                "rawHex": "0001"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 3,
+        "typeHash": "0x83c28ced",
+        "eventClass": "AGE::SkillInputCacheDuration",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 308,
+            "startMs": 0,
+            "durationMs": 350,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 76,
+                "sourceByteOffset": 320,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "cacheSkill",
+                "value": true,
+                "propertyIndex": 1,
+                "nativeType": "bool",
+                "nativeFieldOffset": 96,
+                "sourceByteOffset": 330,
+                "rawHex": "0001"
+              },
+              {
+                "name": "cacheIgnoreCommonAttackDuration",
+                "value": 350,
+                "propertyIndex": 14,
+                "nativeType": "int32",
+                "nativeFieldOffset": 80,
+                "sourceByteOffset": 337,
+                "rawHex": "005e010000"
+              },
+              {
+                "name": "cacheSkillList",
+                "value": true,
+                "propertyIndex": 19,
+                "nativeType": "bool",
+                "nativeFieldOffset": 113,
+                "sourceByteOffset": 347,
+                "rawHex": "0001"
+              },
+              {
+                "name": "cacheSkillListTimeBegin",
+                "value": 10,
+                "propertyIndex": 21,
+                "nativeType": "int32",
+                "nativeFieldOffset": 84,
+                "sourceByteOffset": 354,
+                "rawHex": "000a000000"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 4,
+        "typeHash": "0x83c28ced",
+        "eventClass": "AGE::SkillInputCacheDuration",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 390,
+            "startMs": 250,
+            "durationMs": 100,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 76,
+                "sourceByteOffset": 402,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "cacheMove",
+                "value": true,
+                "propertyIndex": 10,
+                "nativeType": "bool",
+                "nativeFieldOffset": 105,
+                "sourceByteOffset": 412,
+                "rawHex": "0001"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 5,
+        "typeHash": "0x9ff39e9b",
+        "eventClass": "AGE::PlayAnimDuration",
+        "enabled": true,
+        "kind": 11,
+        "skinOrAvatarIds": [
+          14207,
+          14208,
+          14211
+        ],
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 461,
+            "startMs": 0,
+            "durationMs": 1066,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 96,
+                "sourceByteOffset": 473,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "clipName",
+                "value": "Spell1",
+                "propertyIndex": 1,
+                "nativeType": "StringId",
+                "nativeFieldOffset": 80,
+                "sourceByteOffset": 483,
+                "rawHex": "00060000005370656c6c31"
+              },
+              {
+                "name": "crossFadeTime",
+                "value": 0.15000000596046448,
+                "propertyIndex": 4,
+                "nativeType": "float",
+                "nativeFieldOffset": 104,
+                "sourceByteOffset": 499,
+                "rawHex": "009a99193e"
+              },
+              {
+                "name": "applyActionSpeed",
+                "value": false,
+                "propertyIndex": 9,
+                "nativeType": "bool",
+                "nativeFieldOffset": 145,
+                "sourceByteOffset": 509,
+                "rawHex": "0000"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 7,
+        "typeHash": "0x6da996a2",
+        "eventClass": "AGE::SpawnBulletTick",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 641,
+            "startMs": 0,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 280,
+                "sourceByteOffset": 653,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "ActionName",
+                "value": "prefab_characters/prefab_hero/142_caiwenji/skill/s1b1",
+                "propertyIndex": 3,
+                "nativeType": "StringId",
+                "nativeFieldOffset": 200,
+                "sourceByteOffset": 663,
+                "rawHex": "00350000007072656661625f636861726163746572732f7072656661625f6865726f2f3134325f63616977656e6a692f736b696c6c2f73316231"
+              },
+              {
+                "name": "bDestroyedBySpecialBullet",
+                "value": true,
+                "propertyIndex": 34,
+                "nativeType": "bool",
+                "nativeFieldOffset": 362,
+                "sourceByteOffset": 726,
+                "rawHex": "0001"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 8,
+        "typeHash": "0x6da996a2",
+        "eventClass": "AGE::SpawnBulletTick",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 759,
+            "startMs": 0,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 280,
+                "sourceByteOffset": 771,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "ActionName",
+                "value": "prefab_characters/prefab_hero/142_caiwenji/skill/s1b2",
+                "propertyIndex": 3,
+                "nativeType": "StringId",
+                "nativeFieldOffset": 200,
+                "sourceByteOffset": 781,
+                "rawHex": "00350000007072656661625f636861726163746572732f7072656661625f6865726f2f3134325f63616977656e6a692f736b696c6c2f73316232"
+              },
+              {
+                "name": "bDestroyedBySpecialBullet",
+                "value": true,
+                "propertyIndex": 34,
+                "nativeType": "bool",
+                "nativeFieldOffset": 362,
+                "sourceByteOffset": 844,
+                "rawHex": "0001"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 9,
+        "typeHash": "0x6da996a2",
+        "eventClass": "AGE::SpawnBulletTick",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 877,
+            "startMs": 0,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 280,
+                "sourceByteOffset": 889,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "ActionName",
+                "value": "prefab_characters/prefab_hero/142_caiwenji/skill/s1b3",
+                "propertyIndex": 3,
+                "nativeType": "StringId",
+                "nativeFieldOffset": 200,
+                "sourceByteOffset": 899,
+                "rawHex": "00350000007072656661625f636861726163746572732f7072656661625f6865726f2f3134325f63616977656e6a692f736b696c6c2f73316233"
+              },
+              {
+                "name": "bDestroyedBySpecialBullet",
+                "value": true,
+                "propertyIndex": 34,
+                "nativeType": "bool",
+                "nativeFieldOffset": 362,
+                "sourceByteOffset": 962,
+                "rawHex": "0001"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 10,
+        "typeHash": "0x6da996a2",
+        "eventClass": "AGE::SpawnBulletTick",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 995,
+            "startMs": 0,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 280,
+                "sourceByteOffset": 1007,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "ActionName",
+                "value": "prefab_characters/prefab_hero/142_caiwenji/skill/s1b4",
+                "propertyIndex": 3,
+                "nativeType": "StringId",
+                "nativeFieldOffset": 200,
+                "sourceByteOffset": 1017,
+                "rawHex": "00350000007072656661625f636861726163746572732f7072656661625f6865726f2f3134325f63616977656e6a692f736b696c6c2f73316234"
+              },
+              {
+                "name": "bDestroyedBySpecialBullet",
+                "value": true,
+                "propertyIndex": 34,
+                "nativeType": "bool",
+                "nativeFieldOffset": 362,
+                "sourceByteOffset": 1080,
+                "rawHex": "0001"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 11,
+        "typeHash": "0x6da996a2",
+        "eventClass": "AGE::SpawnBulletTick",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 1113,
+            "startMs": 0,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 280,
+                "sourceByteOffset": 1125,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "ActionName",
+                "value": "prefab_characters/prefab_hero/142_caiwenji/skill/s1b5",
+                "propertyIndex": 3,
+                "nativeType": "StringId",
+                "nativeFieldOffset": 200,
+                "sourceByteOffset": 1135,
+                "rawHex": "00350000007072656661625f636861726163746572732f7072656661625f6865726f2f3134325f63616977656e6a692f736b696c6c2f73316235"
+              },
+              {
+                "name": "bDestroyedBySpecialBullet",
+                "value": true,
+                "propertyIndex": 34,
+                "nativeType": "bool",
+                "nativeFieldOffset": 362,
+                "sourceByteOffset": 1198,
+                "rawHex": "0001"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 12,
+        "typeHash": "0xf16f957a",
+        "eventClass": "AGE::SkillCDTriggerTick",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 1231,
+            "startMs": 0,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 72,
+                "sourceByteOffset": 1243,
+                "rawHex": "0000000000"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "profile": {
+    "skillId": 14210,
+    "contextSlot": 1,
+    "rootDurationMs": 1066,
+    "releaseTickMs": 0,
+    "forbidEndMs": 350,
+    "animationClip": "Spell1"
+  },
+  "contract": [
+    "Exact14210 kind60zero uses the retained ordinary factory; Game supplies current slot1, owner generation, unit root rate and nonmutating callbacks.",
+    "Forbid2 enters after0, retains movement/AD through350 and leaves after350. A delayed reaction setsAC; default noDelayfalse matching Leave consumes it and may queue a stop. The current source pass still visits later tracks.",
+    "Spawn7..11 run once in authored order after0, before default CD12 on contextSlot1. All five omit bAgeImmeExcute: constructor defaultfalse, with selected level d72false, gives no initial child update.",
+    "Game queues accepted children for its next fixed Action snapshot; zero deltas do not enter. Each eligible child receives that pass full positive delta, without fake1 or root overshoot.",
+    "Ordinary fresh copied context retains coordinate-override1eafalse. At child Enter, objectSpace0 resolves the admitted actor0 position and raw forward; refreshed parent+68 is not an active birth override. The copied kind2 target remains separate and fixed.",
+    "Parent stop after emission cannot revoke accepted children. Before CD12, stop removes only matching pending slot1 without refunding cost. Own movement/pose cleanup does not clear newer effects."
+  ],
+  "limits": [
+    "Root acceptance scheduling, installed unit rate, next-snapshot ordering, current-slot publication, input caches and rotation remain explicit Game policies. Skill-row bAgeImmeExcute is source data, not proof of its root startup consumer.",
+    "Actual native level d72 installation, cross-family/global queue order, actor generation and handle lifetime, reentrancy, external sharedAD/AC mutations, full skin/controller behavior and Android parity are unjoined.",
+    "Game resolves an existing actor ID at child Enter even when dead; an absent actor cancels the pending child. This is the existing selected actor resolver policy, not a native generation-lifetime claim. Target/nav/geometry/trajectory guards retain their earlier scope. No phone performance measurement."
+  ]
+}

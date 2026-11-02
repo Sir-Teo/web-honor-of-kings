@@ -12,7 +12,7 @@ function fixture(start=true){
  const victim=g.createUnit('hero','red',point(6000),{heroId:'angela',hp:50000,maxHp:50000,armor:0,magicArmor:0});
  const incoming=g.createUnit('hero','red',point(0,3000),{heroId:'arthur',hp:50000,maxHp:50000,attack:333,mana:10000,maxMana:10000,skillRanks:[1,1,1]});
  if(start)assert.equal(g.castSkillFor(p,1,victim.pos),true);
- return{g,p,victim,incoming,active:()=>g.angelaCinderBindings.get(p)?.cast.root,action:ms=>g.advanceActions(ms/1000,ms,false),view:()=>g.renderState().angelaS2Root};
+ return{g,p,victim,incoming,active:()=>g.angelaCastBindings.get(p)?.cast.root,action:ms=>g.advanceActions(ms/1000,ms,false),view:()=>g.renderState().angelaS2Root};
 }
 const silence=(f,delta=66)=>{f.g.arthurPendingRootCommands.push({source:f.incoming.id,target:f.p.id,combineId:166190,route:'direct'});f.g.advanceArthurChargedPrimary(delta);};
 
@@ -54,7 +54,7 @@ test('immediate pre-release stop removes only its pending CD gate and leaves spe
 
 test('an accepted reaction before this root visit suppresses CD/pose entry and cannot borrow another pending slot',()=>{
  const f=fixture(false);f.g.enterCinderControl(f.incoming,f.p,0);assert.equal(f.g.castSkillFor(f.p,1,f.victim.pos),true);const r=f.active(),sequence=f.p.animationSequence;f.action(1);assert.equal(r.ended,true);assert.equal(r.rootMs,0);assert.equal(f.view().cooldownStarts,0);assert.equal(f.p.animationSequence,sequence);assert.equal(f.p.cooldowns[1],0);assert.equal(f.g.isStunned(f.p),true);
- const other=fixture();assert.equal(other.g.castSkillFor(other.p,0,other.victim.pos),true);request(other.active(),false);other.g.flushTargetActionStops('post');assert.equal(other.g.heroCooldownManager(other.p).canCast(0),false);other.action(1);assert.ok(other.p.cooldowns[0]>0);assert.equal(other.p.cooldowns[1],0);
+ const other=fixture(),oldRoot=other.active();assert.equal(other.g.castSkillFor(other.p,0,other.victim.pos),true);request(oldRoot,false);other.g.flushTargetActionStops('post');assert.equal(other.g.heroCooldownManager(other.p).canCast(0),false);other.action(1);assert.ok(other.p.cooldowns[0]>0);assert.equal(other.p.cooldowns[1],0);
 });
 
 test('delayed silence retains the parent through300, then stops it while the accepted missile/pool still resolves',()=>{
@@ -68,9 +68,9 @@ test('ordinary parent lifetime holds at1000, clears only its owned pose and does
 });
 
 test('newer context ownership, another caster, immunity and generation reset stay independent',()=>{
- const f=fixture();f.action(66);const r=f.active();f.g.basicAttack(f.p,f.victim);assert.equal(f.g.angelaCinderBindings.get(f.p).current,false);f.g.interruptCurrentSkill(f.p,true);assert.equal(r.pendingAC,false);assert.equal(r.ended,false);assert.equal(f.g.heroBasicOwners.has(f.p),false);
+ const f=fixture();f.action(66);const r=f.active();f.g.basicAttack(f.p,f.victim);assert.equal(f.g.angelaCastBindings.get(f.p).current,false);f.g.interruptCurrentSkill(f.p,true);assert.equal(r.pendingAC,false);assert.equal(r.ended,false);assert.equal(f.g.heroBasicOwners.has(f.p),false);
  const immune=fixture();immune.action(66);immune.p.immune=1;silence(immune);assert.equal(immune.active().pendingAC,false);assert.equal(immune.g.arthurSilence.presentation().admitted,0);
- const pair=fixture(),ally=pair.g.createUnit('hero','blue',point(0,-3000),{heroId:'angela',hp:10000,maxHp:10000,mana:10000,maxMana:10000,skillRanks:[1,1,1]});assert.equal(pair.g.castSkillFor(ally,1,pair.victim.pos),true);pair.action(66);const other=pair.g.angelaCinderBindings.get(ally).cast.root;pair.p.forbidMove=1;pair.g.interruptCurrentSkill(pair.p);pair.g.flushTargetActionStops('post');assert.equal(other.ended,false);assert.equal(pair.p.forbidMove,1);assert.equal(pair.g.moveSpeed(ally),0);pair.g.resetAngelaCinderGeneration(ally);assert.equal(pair.g.angelaCinderBindings.has(ally),false);assert.equal(other.ended,true);assert.ok(pair.g.moveSpeed(ally)>0);
+ const pair=fixture(),ally=pair.g.createUnit('hero','blue',point(0,-3000),{heroId:'angela',hp:10000,maxHp:10000,mana:10000,maxMana:10000,skillRanks:[1,1,1]});assert.equal(pair.g.castSkillFor(ally,1,pair.victim.pos),true);pair.action(66);const other=pair.g.angelaCastBindings.get(ally).cast.root;pair.p.forbidMove=1;pair.g.interruptCurrentSkill(pair.p);pair.g.flushTargetActionStops('post');assert.equal(other.ended,false);assert.equal(pair.p.forbidMove,1);assert.equal(pair.g.moveSpeed(ally),0);pair.g.resetAngelaCastGeneration(ally);assert.equal(pair.g.angelaCastBindings.has(ally),false);assert.equal(other.ended,true);assert.ok(pair.g.moveSpeed(ally)>0);
 });
 
 test('owner loss cancels an unreleased parent and pending CD without directly disposing a released missile',()=>{

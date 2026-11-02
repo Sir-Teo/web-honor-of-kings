@@ -13,7 +13,7 @@ type PreparedGame = {
   deliverArthurPassive: () => void; waveScheduler: {update: () => never[]; nextBatchSeconds: number};
   jungleCamps: {advanceTo: () => never[]}; playerNavigation: {reset: () => void};
 };
-export type SlowScenarioCommand = 'cast-s2' | 'remove-pool';
+export type SlowScenarioCommand = 'cast-s1' | 'cast-s2' | 'remove-pool';
 
 /** Controlled development scene: real NPC S2 cast/area and paired Game
  * phases, with stationary actors, no AI/waves/regeneration, and speed3600. */
@@ -40,6 +40,10 @@ class Slot2SlowScenario {
     this.game.setInput({move: {x: 0, y: 0}, aim: {x: 1, y: 0}, pointerWorld: {...this.caster.pos}, attack: false});
   }
   command(command: SlowScenarioCommand) {
+    if (command === 'cast-s1') {
+      if(this.casterHero!=='angela')throw new Error('S1 command requires Angela');
+      return this.prepared.castSkillFor(this.caster,0,{...this.target.pos})?'S1 accepted (rank1)':'S1 not ready';
+    }
     if (command === 'cast-s2') return this.prepared.castSkillFor(this.caster, 1, {...this.target.pos}) ? 'S2 accepted' : 'S2 not ready';
     this.prepared.areas = this.prepared.areas.filter(area => this.casterHero === 'angela' ? !area.nativePool : !area.nativeAfterglow);
     return 'Active area removed';

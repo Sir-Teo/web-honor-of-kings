@@ -73,7 +73,7 @@ test('zero-time root reaction prevents a self child or replacement activation fr
 });
 
 test('accepted later skill invalidates old beam producer; natural old cleanup preserves newer pose',()=>{
- const f=fixture();for(const ms of [1000,1000,1000,301])f.action(ms);assert.equal(f.p.channel,0);assert.equal(f.g.castSkillFor(f.p,0,f.victim.pos),true);const sequence=f.p.animationSequence;reaction(f,'cinder');assert.equal(f.lifecycle().inspect().root.stopQueued,false);assert.equal(f.view().reactionStops,0);f.action(450);assert.equal(f.lifecycle().inspect().root.stopped,true);assert.equal(f.p.animationName,'Spell1');assert.equal(f.p.animationSequence,sequence);
+ const f=fixture();for(const ms of [1000,1000,1000,700])f.action(ms);assert.equal(f.p.channel,0);assert.equal(f.g.castSkillFor(f.p,0,f.victim.pos),true);f.action(1);const sequence=f.p.animationSequence;reaction(f,'cinder');assert.equal(f.lifecycle().inspect().root.stopQueued,false);assert.equal(f.view().reactionStops,0);f.action(50);assert.equal(f.lifecycle().inspect().root.stopped,true);assert.equal(f.p.animationName,'Spell1');assert.equal(f.p.animationSequence,sequence);
 });
 
 test('cleanup targets the bound area and preserves another caster beam and newer Stun animation',()=>{
