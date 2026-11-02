@@ -163,7 +163,7 @@ import {BrowserArthurMarks,type BrowserArthurMarkActor,type BrowserArthurAuraSel
 import {nativeArthurAuraSpherePairPrepared} from './native-arthur-mark-aura';
 import {BrowserHouYiPassive,type BrowserHouYiHitProducer} from './browser-hou-yi-passive';
 import {BrowserArthurPassive} from './browser-arthur-passive';
-import {createBrowserArthurUltimateRoot,advanceBrowserArthurUltimateRootClock,type BrowserArthurUltimateRoot} from './browser-arthur-ultimate-root';
+import {createBrowserArthurUltimateRoot,advanceBrowserArthurUltimateRootClock,requestBrowserArthurUltimateRootStop,stopBrowserArthurUltimateRoot,type BrowserArthurUltimateRoot} from './browser-arthur-ultimate-root';
 import {BrowserArthurUltimateHurts,type BrowserArthurUltimateHurtEvent} from './browser-arthur-ultimate-hurts';
 import {BrowserArthurKnockup,type BrowserArthurKnockupEvent} from './browser-arthur-knockup';
 import {createNativeArthurKnockupComposedState,nativeArthurKnockupComposedEnterPrepared,nativeArthurKnockupComposedLeavePrepared,nativeArthurKnockupComposedActorPrepared,nativeArthurKnockupForbidMoveContributionPrepared,
@@ -394,7 +394,9 @@ const toward = (from: Point, to: Point, amount: number): Point => {
 export class Game {
   private units: Unit[] = [];
   private projectiles: Projectile[] = [];
-  private arthurUltimateRoots:{source:number;root:BrowserArthurUltimateRoot}[]=[];
+  private arthurUltimateRoots:{source:number;ownerLifeId:string;root:BrowserArthurUltimateRoot}[]=[];
+  private arthurUltimateBindings=new WeakMap<Unit,{root:BrowserArthurUltimateRoot;ownerLifeId:string;current:boolean;animationSequence?:number}>();
+  private arthurUltimateRefunds:{source:number;ownerLifeId:string}[]=[];
   private arthurUltimateFields:{source:number;graph:BrowserArthurUltimate;requestedMs:number;unsupported?:string}[]=[];
   private arthurUltimateHurts=new BrowserArthurUltimateHurts();
   private arthurUltimateControls=new Map<number,Set<string>>();
@@ -427,7 +429,8 @@ export class Game {
   private arthurUltimateDiagnostics={rootsCreated:0,completedRoots:0,cancelledRoots:0,motionSteps:0,motionLeaves:0,unsupportedMotion:0,
     directPublications:0,directRequests:0,fieldBirths:0,fieldQueries:0,unsupportedFields:0,knockupRequests:0,unsupportedKnockups:0,
     appliedImpactHurts:0,appliedFieldHurts:0,controlEntries:0,controlLeaves:0,cooldownStarts:0,selfCooldownRequests:0,unresolvedCooldownRequests:0,
-    unknownFieldCandidates:0,deferredStopRequests:0,physicalFlightUnavailable:0,flightInstalls:0,flightLeaves:0,flightLandings:0,unsupportedFlightSteps:0};
+    unknownFieldCandidates:0,deferredStopRequests:0,physicalFlightUnavailable:0,flightInstalls:0,flightLeaves:0,flightLandings:0,unsupportedFlightSteps:0,
+    reactionStops:0,rootDeferredStops:0,earlyCooldownRequests:0,unsupportedStopMotion:0};
   private angelaCinderCasts:{source:number;rootMs:number;target:Point;direction:NativeRawPoint;damage:number;damageType:NativeSkillDamageType}[]=[];
   private angelaRepeats = createNativeAngelaRepeatState();
   private angelaMovement=new WeakMap<Unit,BrowserAngelaMovement>();
@@ -1107,7 +1110,8 @@ export class Game {
   }
 
   private flushTargetActionStops(phase:'pre'|'post',deltaMs=0){
-    this.houYiUltimate.flushRootStops(deltaMs,this.houYiUltimateHost(deltaMs));
+    this.flushArthurUltimateRootStops(deltaMs);
+    if(this.houYiUltimate.rootStopsPending)this.houYiUltimate.flushRootStops(deltaMs,this.houYiUltimateHost(deltaMs));
     this.arthurBasicHurts.flushStops();
     for(const unit of this.units){
       const lifecycle=this.angelaR.get(unit);if(lifecycle?.stopQueued)lifecycle.flushStops(phase,this.angelaRHost(unit,lifecycle));
@@ -1811,6 +1815,7 @@ export class Game {
     // roots/children retain their own lifetimes and identity-safe completion.
     const beam=this.angelaRBindings.get(unit);if(beam)beam.current=false;
     const sun=this.houYiUltimateBindings.get(unit);if(sun)sun.current=false;
+    const leap=this.arthurUltimateBindings.get(unit);if(leap)leap.current=false;
     this.heroBasicOwners.delete(unit);
     const charged=this.chargedBasicSelected(unit);
     const basicRoot=unit.heroId?(charged?16603:this.selectedBasicSkill(unit)):0;
@@ -1894,6 +1899,11 @@ export class Game {
   }
 
   private interruptCurrentSkill(source:Unit,delayed=false){
+    const leap=this.arthurUltimateBindings.get(source);
+    if(leap?.current&&leap.ownerLifeId===this.jungleLifeId(source)){
+      if(requestBrowserArthurUltimateRootStop(leap.root,delayed)==='deferred')this.arthurUltimateDiagnostics.rootDeferredStops++;
+      return;
+    }
     const sun=this.houYiUltimateBindings.get(source);
     if(sun?.current&&sun.ownerLifeId===this.jungleLifeId(source)){
       if(this.houYiUltimate.requestRootStop(sun.castId,delayed)==='deferred')this.houYiUltimateDiagnostics.deferredStops++;
@@ -2540,8 +2550,8 @@ export class Game {
   private queueArthurUltimateDispatch(source:Unit,dispatches:readonly BrowserArthurUltimateDispatch[]){
     for(const request of dispatches){
       if(request.combineId===11018){
-        // Special early-stop/refund still requires the actual root23a and
-        // context/controller stop admission. Normal Start keeps18 inactive.
+        // A forward-graph request alone cannot establish stop-phase delivery.
+        // Admitted ordinary early stops use flushArthurUltimateRootStops.
         this.arthurUltimateDiagnostics.selfCooldownRequests++;this.arthurUltimateDiagnostics.unresolvedCooldownRequests++;continue;
       }
       const target=this.units.find(u=>u.id===request.targetId);if(!target||target.dead||target.team===source.team)continue;
@@ -2571,17 +2581,46 @@ export class Game {
     return ids;
   }
 
+  private flushArthurUltimateRootStops(deltaMs:number){
+    if(!this.arthurUltimateRefunds.length&&!this.arthurUltimateRoots.some(c=>c.root.stopQueued))return;
+    for(const cast of this.arthurUltimateRoots){
+      const root=cast.root;if(!root.stopQueued)continue;
+      const source=this.units.find(u=>u.id===cast.source);
+      if(source&&cast.ownerLifeId===this.jungleLifeId(source)){
+        const motion=root.motion.stop(this.arthurUltimateRawPosition(source));
+        if(motion.status==='unsupported')this.arthurUltimateDiagnostics.unsupportedStopMotion++;
+        else if(motion.positionRequest){const display=nativeDisplayLocalPoint(motion.positionRequest);source.pos=sourceToSimulation(display);source.nativeElevation=display.y;this.arthurUltimateDiagnostics.motionLeaves++;}
+        const binding=this.arthurUltimateBindings.get(source);
+        if(binding?.root===root&&binding.current&&binding.animationSequence===source.animationSequence&&source.animationName==='Spell3'){
+          source.basicAnimation=undefined;source.animationName='';source.animationSequence++;
+        }
+      }
+      if(stopBrowserArthurUltimateRoot(root).refundRequested)this.arthurUltimateRefunds.push({source:cast.source,ownerLifeId:cast.ownerLifeId});
+      this.arthurUltimateDiagnostics.reactionStops++;this.arthurUltimateDiagnostics.cancelledRoots++;
+    }
+    this.arthurUltimateRoots=this.arthurUltimateRoots.filter(c=>!c.root.ended);
+    if(deltaMs<=0||!this.arthurUltimateRefunds.length)return;
+    const pending=this.arthurUltimateRefunds;this.arthurUltimateRefunds=[];
+    for(const request of pending){
+      const source=this.units.find(u=>u.id===request.source);if(!source||request.ownerLifeId!==this.jungleLifeId(source))continue;
+      const slots=this.refreshHeroCooldownCaches(source);if(!slots)continue;
+      slots.subtractDelivered11018();this.publishHeroCooldownView(source,slots);this.arthurUltimateDiagnostics.earlyCooldownRequests++;
+    }
+  }
+
   private updateArthurUltimateRoots(deltaMs:number){
     this.arthurUltimateRoots=this.arthurUltimateRoots.filter(cast=>{
       const source=this.units.find(u=>u.id===cast.source),target=this.units.find(u=>u.id===cast.root.targetId),root=cast.root;
-      if(!source||source.dead){root.graph.stopRoot();this.arthurUltimateDiagnostics.cancelledRoots++;return false;}
+      if(!source||source.dead||cast.ownerLifeId!==this.jungleLifeId(source)){root.graph.stopRoot();this.arthurUltimateDiagnostics.cancelledRoots++;return false;}
+      if(root.stopQueued)return true; // A request before this Action visit cannot run new root ticks.
       const step=advanceBrowserArthurUltimateRootClock(root,deltaMs);
       if(step.firstPositive){
         source.basicAnimation=root.animation;source.animationName='Spell3';source.animationSequence++;
+        const binding=this.arthurUltimateBindings.get(source);if(binding?.root===root)binding.animationSequence=source.animationSequence;
         // Actual ordinary root7 resolves the valid context's slotC8=3. Its
         // omitted defaults start CD even if already not ready. The browser
         // supplies the configured ordinary owner/property19 integer cache;
-        // other actor/cache hooks and early-stop refund remain separate.
+        // Early-stop11018 uses the shared drain; other native hooks remain separate.
         const request=nativeArthurU1DefaultCdStartRequestPrepared({contextSlotC8:3,
           contextGenerationValid:true,slotGenerationValid:true,slotReady:this.heroCooldownReady(source,2)},true)!;
         this.startHeroCooldown(source,2,{ratio:request.ratioW2,elapsed:request.elapsedW3,override:request.overrideW4});this.arthurUltimateDiagnostics.cooldownStarts++;
@@ -2790,6 +2829,7 @@ export class Game {
   }
 
   private resetArthurUltimateGeneration(unit:Unit){
+    this.arthurUltimateBindings.delete(unit);this.arthurUltimateRefunds=this.arthurUltimateRefunds.filter(r=>r.source!==unit.id);
     this.arthurUltimateRoots=this.arthurUltimateRoots.filter(cast=>{if(cast.source!==unit.id)return true;cast.root.graph.stopRoot();return false;});
     this.arthurUltimateFields=this.arthurUltimateFields.filter(field=>{if(field.source!==unit.id)return true;field.graph.stopField();return false;});
     this.applyArthurUltimateHurts(this.arthurUltimateHurts.removeTarget(unit.id));
@@ -2904,14 +2944,16 @@ export class Game {
     for(const event of events){
       if(event.kind!=='behaviour-request')continue;
       const target=this.units.find(unit=>unit.id===event.targetId);if(!target||target.dead)continue;
-      const basic=this.heroBasicOwners.get(target),beam=this.angelaRBindings.get(target),sun=this.houYiUltimateBindings.get(target);
+      const basic=this.heroBasicOwners.get(target),beam=this.angelaRBindings.get(target),sun=this.houYiUltimateBindings.get(target),leap=this.arthurUltimateBindings.get(target);
       const currentBeam=!!beam?.current&&beam.ownerLifeId===this.jungleLifeId(target);
       const sunRoot=sun?.current&&sun.ownerLifeId===this.jungleLifeId(target)?this.houYiUltimate.rootForCast(sun.castId):undefined;
-      const nonbasic=currentBeam||!!sunRoot;
+      const leapRoot=leap?.current&&leap.ownerLifeId===this.jungleLifeId(target)?leap.root:undefined;
+      const delayedRoot=leapRoot??sunRoot;
+      const nonbasic=currentBeam||!!delayedRoot;
       if(!basic&&!nonbasic)continue; // Other nonbasic producers are not yet admitted.
       const request=nativeArthurSilenceDelayedStopPrepared({activeSkillSlot:nonbasic?3:0,
         activeSkillHandleValid:nonbasic||!!basic&&!basic.root.ended,currentSlotHandleValid:true,
-        delaySkillAbortAD:sunRoot?.delayAD??(currentBeam?false:basic?.charged?.delayAD??false),pendingAC:sunRoot?.pendingAC??(currentBeam?false:basic?.charged?.pendingAC??false)},
+        delaySkillAbortAD:delayedRoot?.delayAD??(currentBeam?false:basic?.charged?.delayAD??false),pendingAC:delayedRoot?.pendingAC??(currentBeam?false:basic?.charged?.pendingAC??false)},
         {literalS1E9DelayStopMaskOne:true,actualResolvedControllerAndCommandDispatch:true,noReentrantMutation:true});
       if(request.abortRequest||request.outcome==='deferred')this.interruptCurrentSkill(target,true);
     }
@@ -3588,7 +3630,8 @@ export class Game {
       const aim=this.movementRawPosition(target),aimDistance=(candidate:Unit)=>{const p=this.movementRawPosition(candidate.pos);return(p.x-aim.x)**2+(p.z-aim.z)**2;};
       const victim = this.enemiesOf(unit).filter(enemy=>this.preparedArthurUltimateTarget(unit,enemy)).sort((a,b)=>aimDistance(a)-aimDistance(b))[0];
       if (!victim) return false;
-      this.arthurUltimateRoots.push({source:unit.id,root:createBrowserArthurUltimateRoot(victim.id)});this.arthurUltimateDiagnostics.rootsCreated++;
+      const root=createBrowserArthurUltimateRoot(victim.id),ownerLifeId=this.jungleLifeId(unit);
+      this.arthurUltimateRoots.push({source:unit.id,ownerLifeId,root});this.arthurUltimateBindings.set(unit,{root,ownerLifeId,current:true});this.arthurUltimateDiagnostics.rootsCreated++;
     } else if (kind === 'scorching-barrage') {
       this.startAngelaBarrage(unit,target,damage,damageType);
     } else if (kind === 'chaos-cinder') {
@@ -3641,6 +3684,7 @@ export class Game {
       (95 + unit.skillRanks[index] * 38 + unit.attack * .65 + unit.power * .7) * (index === 2 ? 1.45 : 1);
     if (!this.skillEffect(unit, skill.kind, target, damage)) return false;
     this.heroBasicOwners.delete(unit);
+    if(skill.kind!=='excalibur'){const leap=this.arthurUltimateBindings.get(unit);if(leap)leap.current=false;}
     if(skill.kind!=='burning-sun-arrow'){const sun=this.houYiUltimateBindings.get(unit);if(sun)sun.current=false;}
     if(skill.kind!=='blazing-brilliance'){const beam=this.angelaRBindings.get(unit);if(beam)beam.current=false;}
     if(unit.player&&skill.kind==='excalibur')this.playerNavigation.reset();

@@ -69,30 +69,41 @@ export class BrowserArthurPreparedUltimateMove9{
   const stored=nativeArthurAcceptedPositionAndGround({current:copy(current),candidate:copy(candidate),ownerLockY:false,entityMode:1,groundHeightRaw:outputs.heightRaw},{candidateResolvedAfterAllSourceConstraints:true,sourcePointValidatorAccepted:true,installedCommonReceiverAndOwnerSelectionResolved:true,initializedFrame0NoParentOrOverrides:true,separateGroundOutputsAndNoCallbackPositionMutation:true});
   return{status:'resolved' as const,positionRaw:stored.positionRaw,height:stored.transformBaseHeightRaw,groundCallbackRequested:outputs.groundCallbackRequested,groundCallbackAccepted:callback?.callbackAccepted??null};
  }
+ private result(status:BrowserArthurPreparedUltimateMove9Result['status'],extra:Partial<BrowserArthurPreparedUltimateMove9Result>={}):BrowserArthurPreparedUltimateMove9Result{
+  return{status,completionResult:this.state.completed,publication:null,positionRequest:null,requestedDelta:null,eventDeltaMs:0,effectiveDeltaMs:0,initialSearchInvoked:false,destinationSearchInvoked:false,destinationSearchSuccess:null,groundCallbackRequested:false,groundCallbackAccepted:null,actorPositionCommitted:false,...extra};
+ }
+ private leave(current:Point,next:State):BrowserArthurPreparedUltimateMove9Result{
+  if(next.zeroEnterCompleted){nativeArthurMove12ZeroEnterLifecyclePrepared({actualZeroXZInitializerSet1a4TrueAnd1a5True:true,freshCCFalseAndSameEventContext:true,literalCheckType0AndNoOverrides:true,nonMutatingCompletionAndPublicationCallbacks:true});next.eventEnded=true;this.state=next;return this.result('left',{publication:nativeArthurUltimateMovePublicationPrepared(true,true)});}
+  if(!next.protection)return this.result('unsupported',{reason:'missing-actual-Leave-destination'});
+  const destination=obj(next.protection.destination94),accepted=nativeArthurFiveMapCorePointResult({positionRaw:arr(destination)},fiveMap);
+  if(accepted.status!=='resolved'||!accepted.accepted)return this.result('unsupported',{reason:'Leave-final-point-not-accepted'});
+  const height=ground(destination);if(height.status!=='resolved')return this.result('unsupported',{reason:'Leave-height-unresolved:'+height.reason});
+  const leave=nativeArthurValidDestinationLeaveRequest(destination,height.outputHeightRaw,{outerMoveActorLeaveReaches381221c:true,selectedContext1901911a8CdC4FlagsZero:true,contextType0AndTemplateMoveType0:true,noFieldReferencesAndTemplate170False:true,targetDimensionLookupFalse:true,currentDimensionZeroAndSameInitializedFrame:true,sourceDestinationValid:true,nativeDestinationHeightQueryResolved:true,finalPointValidatorAccepted:true,sourceGroundingLeavesDestinationUnchanged:true,frameServiceCallbacksDoNotMutate:true});
+  // Selected valid381221c already writes resolved ground height into rawB0
+  // at3812a30; the later flagfalse physical call must not query ground again.
+  const physical=this.store(current,leave.physicalCommitRequest.position,false,height.outputHeightRaw);if(physical.status==='unsupported')return this.result('unsupported',{reason:physical.reason});
+  next.transformBaseHeightRaw=physical.height;next.eventEnded=true;next.completed=true;this.state=next;
+  return this.result('left',{positionRequest:copy(physical.positionRaw),groundCallbackRequested:physical.groundCallbackRequested,groundCallbackAccepted:physical.groundCallbackAccepted,publication:nativeArthurUltimateMovePublicationPrepared(true,true)});
+ }
+ /** Entered C0 uses the same selected Leave correction at its current clock.
+  * An unentered/previously left event cannot acquire a destination or publish. */
+ stop(current:Point):BrowserArthurPreparedUltimateMove9Result{
+  if(this.busy)throw new Error('Stop outside movement callbacks');point(current);
+  if(!this.state.entered||this.state.eventEnded){this.state.eventEnded=true;return this.result('left');}
+  this.busy=true;try{return this.leave(current,clone(this.state));}finally{this.busy=false;}
+ }
  advance(actualRootMs:number,current:Point,target:Point|null):BrowserArthurPreparedUltimateMove9Result{
   if(this.busy)throw new Error('Reentrant ultimate movement provider is outside this composition');
   if(!Number.isInteger(actualRootMs)||actualRootMs<this.state.rootMs||actualRootMs>2000)throw new RangeError('Actual monotonic clamped U1root0..2000 required');
   point(current);if(target)point(target);
-  const out=(status:BrowserArthurPreparedUltimateMove9Result['status'],extra:Partial<BrowserArthurPreparedUltimateMove9Result>={}):BrowserArthurPreparedUltimateMove9Result=>({status,completionResult:this.state.completed,publication:null,positionRequest:null,requestedDelta:null,eventDeltaMs:0,effectiveDeltaMs:0,initialSearchInvoked:false,destinationSearchInvoked:false,destinationSearchSuccess:null,groundCallbackRequested:false,groundCallbackAccepted:null,actorPositionCommitted:false,...extra});
+  const out=(status:BrowserArthurPreparedUltimateMove9Result['status'],extra:Partial<BrowserArthurPreparedUltimateMove9Result>={})=>this.result(status,extra);
   if(this.state.eventEnded)return out('left');
   if(!this.state.entered&&actualRootMs<=150){this.state.rootMs=actualRootMs;return out('waiting');}
   if(!this.state.entered&&actualRootMs>350)return out('unsupported',{reason:'fresh-Move9-window-skipped'});
   this.busy=true;
   try{
    const next=clone(this.state);next.rootMs=actualRootMs;
-   if(actualRootMs>350){
-    if(next.zeroEnterCompleted){nativeArthurMove12ZeroEnterLifecyclePrepared({actualZeroXZInitializerSet1a4TrueAnd1a5True:true,freshCCFalseAndSameEventContext:true,literalCheckType0AndNoOverrides:true,nonMutatingCompletionAndPublicationCallbacks:true});next.eventEnded=true;this.state=next;return out('left',{publication:nativeArthurUltimateMovePublicationPrepared(true,true)});}
-    if(!next.protection)return out('unsupported',{reason:'missing-actual-Leave-destination'});
-    const destination=obj(next.protection.destination94),accepted=nativeArthurFiveMapCorePointResult({positionRaw:arr(destination)},fiveMap);
-    if(accepted.status!=='resolved'||!accepted.accepted)return out('unsupported',{reason:'Leave-final-point-not-accepted'});
-    const height=ground(destination);if(height.status!=='resolved')return out('unsupported',{reason:'Leave-height-unresolved:'+height.reason});
-    const leave=nativeArthurValidDestinationLeaveRequest(destination,height.outputHeightRaw,{outerMoveActorLeaveReaches381221c:true,selectedContext1901911a8CdC4FlagsZero:true,contextType0AndTemplateMoveType0:true,noFieldReferencesAndTemplate170False:true,targetDimensionLookupFalse:true,currentDimensionZeroAndSameInitializedFrame:true,sourceDestinationValid:true,nativeDestinationHeightQueryResolved:true,finalPointValidatorAccepted:true,sourceGroundingLeavesDestinationUnchanged:true,frameServiceCallbacksDoNotMutate:true});
-    // Selected valid381221c already writes resolved ground height into rawB0
-    // at3812a30; the later flagfalse physical call must not query ground again.
-    const physical=this.store(current,leave.physicalCommitRequest.position,false,height.outputHeightRaw);if(physical.status==='unsupported')return out('unsupported',{reason:physical.reason});
-    next.transformBaseHeightRaw=physical.height;next.eventEnded=true;next.completed=true;this.state=next;
-    return out('left',{positionRequest:copy(physical.positionRaw),groundCallbackRequested:physical.groundCallbackRequested,groundCallbackAccepted:physical.groundCallbackAccepted,publication:nativeArthurUltimateMovePublicationPrepared(true,true)});
-   }
+   if(actualRootMs>350)return this.leave(current,next);
    if(next.completed){this.state=next;return out('completed',{publication:nativeArthurUltimateMovePublicationPrepared(true,true)});}
    if(!target)return out('unsupported',{reason:'invalid-target-Move9-fallback-unresolved'});
    let initialSearchInvoked=false,destinationSearchInvoked=false,destinationSearchSuccess:boolean|null=null;

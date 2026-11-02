@@ -45,6 +45,7 @@ export class BrowserHouYi16930Runtime {
   this.casts.push(cast);this.register('root',cast.id);return cast.id;
  }
  rootForCast(id:number){return this.casts.find(c=>c.id===id)?.root;}
+ get rootStopsPending(){return this.casts.some(c=>c.root.stopQueued||c.refundPending);}
  requestRootStop(id:number,delayed:boolean){const cast=this.casts.find(c=>c.id===id);return cast&&!cast.rootCancelled?requestBrowserHouYi16930RootStop(cast.root,delayed):'inactive' as const;}
  /** Prepared ordinary context stop. Accepted children and receiver entries stay
   * registered. Immediate11018 waits for positive startup when the drain is0. */

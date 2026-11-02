@@ -1,0 +1,690 @@
+{
+  "schemaVersion": 1,
+  "authority": "Exact16630 static stop association plus offline original MoveActor virtualC0/outerLeave prefix to selected correction entry. No native process/current-slot capture.",
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/arthur-16630.json",
+      "sha256": "548a64dbe8adef03de0698f16d97f3f349b67eb302f138fe6bbe9dd69bed18f4"
+    },
+    {
+      "url": "/reference/native-combat/arthur-silence-delayed-stop.json",
+      "sha256": "2cdcaad3f68aa1c7d9fca68714bd4d14ea97346aac7cb26b638025a28a17e78c"
+    },
+    {
+      "url": "/reference/native-combat/arthur-charged-interruption.json",
+      "sha256": "0ec95e8114647fa01a119a815b3c2424487ceda7fca2eee5160851eb955a2308"
+    },
+    {
+      "url": "/reference/native-combat/angela-r-context-stop.json",
+      "sha256": "8003ad7612192b6064090ff1230b6b20ad9c94485ae66eddd5a78dc29586d469"
+    },
+    {
+      "url": "/reference/native-combat/arthur-move12-zero-leave.json",
+      "sha256": "6b401e168ccd0828b0453cab7e3d55e8f661d5f208666c48757ef102fa6e083c"
+    },
+    {
+      "url": "/reference/native-combat/arthur-ultimate-move-adapter.json",
+      "sha256": "3557b271b177861975dc3040a6fcc0ace8c55c00f50ad7dec489fa07371f9aad"
+    },
+    {
+      "url": "/reference/native-combat/arthur-ultimate-move-store.json",
+      "sha256": "7eb7163881c5117238b63fc4459283f4c368d8dd65cc7906e3b27bfb6282ee02"
+    },
+    {
+      "url": "/reference/native-combat/arthur-ultimate-cd-track-order.json",
+      "sha256": "0ae4f3f035a67ff33aad47ed1fcfe2ce37811b8f6f2205fe506da4189ab4c89c"
+    },
+    {
+      "url": "/reference/native-combat/buff-context-startup.json",
+      "sha256": "f0c9dba3303aea5cc8fa6064f1f7980aea9a4810219fd60e0222b9aeb0a31bf0"
+    },
+    {
+      "url": "/reference/native-combat/hou-yi-ultimate-interruption.json",
+      "sha256": "f857cc2f1a8be7e4820e6130f20ac9bccac3ed27229ef8d26ea9e30e16a6355c"
+    }
+  ],
+  "nativeImage": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/gamecore-live-executable/libGameCore-live-code.so",
+    "sha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+  },
+  "relocationImage": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/libGameCore-valid.so",
+    "sha256": "faa93bebc938dc2161d883adf447035b59610129ca3aa56ce2ad48fee4fa29ea"
+  },
+  "skillRow": {
+    "skillId": 16630,
+    "rowIndex": 478,
+    "byteOffset": 520216,
+    "sha256": "a28328f2aba1f0ede66fdaad0d0bc450cffd4e49a199f16d46b1b079bfa97fe5",
+    "bytesHex": "f6400000000000000000000000000000000000000000000000000000000000003a09167aee6f90690e76187aee6f90691380ae16dd1fe24a1380ae16dd1fe24a513e9db4bcdade3c513e9db4bcdade3c1380ae16dd1fe24a000000000000000000000200040000000000000000000000000000000000000049f8a0f1008c970e000000000000000000000000000000000000000000000000000000000000000049f8a0f1001c360e00000000000000000000000000000000000000000000000010a400000000000049f8a0f10090970e00000000000000000100000100000000000000000000000000000000701700007017000070170000701700001027000000000000d4300000e8030000102700000000000048260000302a00000000000001010200000100000000000000000000000000001601000008000000000000000000000000000000000000000000000000000000a8e4ffff00000000000000001d84ae6f3099519f49f8a0f1009f970e49f8a0f100a4970e0000000000000000de87ae6f3099519f49f8a0f100885e0e49f8a0f1001b4a0e01000000000000009f8bae6f3099519f49f8a0f10095550e49f8a0f10099550e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000af000000af000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000049f8a0f100a9970e000000000003000000000000c4090000000100000000000000000000000000000000005a00000000000000000000000049f8a0f100b2970e49f8a0f100be970e000000000000000049f8a0f100bd360e49f8a0f10051380e49f8a0f100c0360e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000049f8a0f100bd360e49f8a0f100c0360e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000022000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "kind60": 0
+  },
+  "root": {
+    "key": "93e986ef6115390c",
+    "logicalPath": "Prefab_Characters/Prefab_Hero/166_YaSeWang/skill/U1",
+    "canonicalRawPath": "/rawassets/shared/prefab_characters/prefab_hero/166_yasewang/skill/u1.bytes",
+    "sourceSha256": "d0d381df4986895a83c6c98a94a84f37c61e1c1bd265fe79e4ddc7d9b139aa7d",
+    "bytes": 1660,
+    "declaredDurationMs": 2000,
+    "flags": 0,
+    "tracks": [
+      {
+        "index": 2,
+        "typeHash": "0x6c29c8ce",
+        "eventClass": "AGE::ForbidAbilityDuration",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 225,
+            "startMs": 0,
+            "durationMs": 750,
+            "properties": [
+              {
+                "name": "attackerId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 144,
+                "sourceByteOffset": 237,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "forbidMove",
+                "value": true,
+                "propertyIndex": 1,
+                "nativeType": "bool",
+                "nativeFieldOffset": 164,
+                "sourceByteOffset": 247,
+                "rawHex": "0001"
+              },
+              {
+                "name": "forbidSkillAbort",
+                "value": true,
+                "propertyIndex": 23,
+                "nativeType": "bool",
+                "nativeFieldOffset": 184,
+                "sourceByteOffset": 254,
+                "rawHex": "0001"
+              },
+              {
+                "name": "delaySkillAbort",
+                "value": true,
+                "propertyIndex": 40,
+                "nativeType": "bool",
+                "nativeFieldOffset": 201,
+                "sourceByteOffset": 261,
+                "rawHex": "0001"
+              },
+              {
+                "name": "bNoDelaySkillAbortWhenLeave",
+                "value": true,
+                "propertyIndex": 41,
+                "nativeType": "bool",
+                "nativeFieldOffset": 202,
+                "sourceByteOffset": 268,
+                "rawHex": "0001"
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "sourceByteOffset": 275,
+            "startMs": 750,
+            "durationMs": 200,
+            "properties": [
+              {
+                "name": "attackerId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 144,
+                "sourceByteOffset": 287,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "forbidMove",
+                "value": true,
+                "propertyIndex": 1,
+                "nativeType": "bool",
+                "nativeFieldOffset": 164,
+                "sourceByteOffset": 297,
+                "rawHex": "0001"
+              },
+              {
+                "name": "forbidSkillAbort",
+                "value": true,
+                "propertyIndex": 23,
+                "nativeType": "bool",
+                "nativeFieldOffset": 184,
+                "sourceByteOffset": 304,
+                "rawHex": "0001"
+              },
+              {
+                "name": "abortIgnoreImmediateUseSkill",
+                "value": true,
+                "propertyIndex": 24,
+                "nativeType": "bool",
+                "nativeFieldOffset": 185,
+                "sourceByteOffset": 311,
+                "rawHex": "0001"
+              },
+              {
+                "name": "abortFilterSkill2",
+                "value": true,
+                "propertyIndex": 27,
+                "nativeType": "bool",
+                "nativeFieldOffset": 188,
+                "sourceByteOffset": 318,
+                "rawHex": "0001"
+              },
+              {
+                "name": "delaySkillAbort",
+                "value": true,
+                "propertyIndex": 40,
+                "nativeType": "bool",
+                "nativeFieldOffset": 201,
+                "sourceByteOffset": 325,
+                "rawHex": "0001"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 6,
+        "typeHash": "0xd9be6ffe",
+        "eventClass": "AGE::StopTrack",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 559,
+            "startMs": 150,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "trackId",
+                "value": 18,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 72,
+                "sourceByteOffset": 571,
+                "rawHex": "0012000000"
+              },
+              {
+                "name": "alsoStopNotStartedTrack",
+                "value": true,
+                "propertyIndex": 1,
+                "nativeType": "bool",
+                "nativeFieldOffset": 76,
+                "sourceByteOffset": 581,
+                "rawHex": "0001"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 7,
+        "typeHash": "0xf16f957a",
+        "eventClass": "AGE::SkillCDTriggerTick",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 614,
+            "startMs": 0,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 72,
+                "sourceByteOffset": 626,
+                "rawHex": "0000000000"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 9,
+        "typeHash": "0xd7ed222f",
+        "eventClass": "AGE::MoveActorDuration",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 700,
+            "startMs": 150,
+            "durationMs": 200,
+            "properties": [
+              {
+                "name": "actorId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 160,
+                "sourceByteOffset": 712,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "destId",
+                "value": 1,
+                "propertyIndex": 7,
+                "nativeType": "int32",
+                "nativeFieldOffset": 172,
+                "sourceByteOffset": 722,
+                "rawHex": "0001000000"
+              },
+              {
+                "name": "bMoveToRealTimePosition",
+                "value": true,
+                "propertyIndex": 8,
+                "nativeType": "bool",
+                "nativeFieldOffset": 328,
+                "sourceByteOffset": 732,
+                "rawHex": "0001"
+              },
+              {
+                "name": "moveDistance",
+                "value": -1000,
+                "propertyIndex": 9,
+                "nativeType": "int32",
+                "nativeFieldOffset": 176,
+                "sourceByteOffset": 739,
+                "rawHex": "0018fcffff"
+              },
+              {
+                "name": "realTargetEnableDistance",
+                "value": -1000,
+                "propertyIndex": 10,
+                "nativeType": "int32",
+                "nativeFieldOffset": 180,
+                "sourceByteOffset": 749,
+                "rawHex": "0018fcffff"
+              },
+              {
+                "name": "maxMoveDistance",
+                "value": 16000,
+                "propertyIndex": 12,
+                "nativeType": "int32",
+                "nativeFieldOffset": 188,
+                "sourceByteOffset": 759,
+                "rawHex": "00803e0000"
+              },
+              {
+                "name": "realTimeMoveProtectTime",
+                "value": 66,
+                "propertyIndex": 14,
+                "nativeType": "int32",
+                "nativeFieldOffset": 192,
+                "sourceByteOffset": 769,
+                "rawHex": "0042000000"
+              },
+              {
+                "name": "forceMoveProjectPos",
+                "value": true,
+                "propertyIndex": 15,
+                "nativeType": "bool",
+                "nativeFieldOffset": 330,
+                "sourceByteOffset": 779,
+                "rawHex": "0001"
+              },
+              {
+                "name": "realTimeMoveProtectDis",
+                "value": 10000,
+                "propertyIndex": 16,
+                "nativeType": "int32",
+                "nativeFieldOffset": 196,
+                "sourceByteOffset": 786,
+                "rawHex": "0010270000"
+              },
+              {
+                "name": "moveSpeed",
+                "value": 25000,
+                "propertyIndex": 20,
+                "nativeType": "int32",
+                "nativeFieldOffset": 212,
+                "sourceByteOffset": 796,
+                "rawHex": "00a8610000"
+              },
+              {
+                "name": "bNoYRot",
+                "value": true,
+                "propertyIndex": 30,
+                "nativeType": "bool",
+                "nativeFieldOffset": 333,
+                "sourceByteOffset": 806,
+                "rawHex": "0001"
+              },
+              {
+                "name": "useLCCD",
+                "value": true,
+                "propertyIndex": 35,
+                "nativeType": "bool",
+                "nativeFieldOffset": 337,
+                "sourceByteOffset": 813,
+                "rawHex": "0001"
+              },
+              {
+                "name": "IgnoreCollision",
+                "value": true,
+                "propertyIndex": 37,
+                "nativeType": "bool",
+                "nativeFieldOffset": 339,
+                "sourceByteOffset": 820,
+                "rawHex": "0001"
+              },
+              {
+                "name": "bContinuousFowDetection",
+                "value": true,
+                "propertyIndex": 49,
+                "nativeType": "bool",
+                "nativeFieldOffset": 349,
+                "sourceByteOffset": 827,
+                "rawHex": "0001"
+              },
+              {
+                "name": "bUseFlushMoveOptimization",
+                "value": true,
+                "propertyIndex": 81,
+                "nativeType": "bool",
+                "nativeFieldOffset": 362,
+                "sourceByteOffset": 834,
+                "rawHex": "0001"
+              },
+              {
+                "name": "optSearchRaidus",
+                "value": 1000,
+                "propertyIndex": 82,
+                "nativeType": "int32",
+                "nativeFieldOffset": 312,
+                "sourceByteOffset": 841,
+                "rawHex": "00e8030000"
+              },
+              {
+                "name": "bIgnoreYDir",
+                "value": true,
+                "propertyIndex": 88,
+                "nativeType": "bool",
+                "nativeFieldOffset": 366,
+                "sourceByteOffset": 851,
+                "rawHex": "0001"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 17,
+        "typeHash": "0x6da996a2",
+        "eventClass": "AGE::SpawnBulletTick",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 1503,
+            "startMs": 350,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 280,
+                "sourceByteOffset": 1515,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "ActionName",
+                "value": "prefab_characters/prefab_hero/166_yasewang/skill/u1b1",
+                "propertyIndex": 3,
+                "nativeType": "StringId",
+                "nativeFieldOffset": 200,
+                "sourceByteOffset": 1525,
+                "rawHex": "00350000007072656661625f636861726163746572732f7072656661625f6865726f2f3136365f7961736577616e672f736b696c6c2f75316231"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 18,
+        "typeHash": "0x353f4812",
+        "eventClass": "AGE::HitTriggerTick",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 1,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 1614,
+            "startMs": 0,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 88,
+                "sourceByteOffset": 1626,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "triggerId",
+                "value": 0,
+                "propertyIndex": 2,
+                "nativeType": "int32",
+                "nativeFieldOffset": 96,
+                "sourceByteOffset": 1636,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "SelfSkillCombineID_1",
+                "value": 11018,
+                "propertyIndex": 7,
+                "nativeType": "int32",
+                "nativeFieldOffset": 104,
+                "sourceByteOffset": 1646,
+                "rawHex": "000a2b0000"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "bindings": {
+    "0x48e5388": "0x381f974",
+    "0x4b4b4b0": "0x381f920",
+    "0x4b4ae78": "0x380ebc0",
+    "0x4b2a760": "0x358e2b0"
+  },
+  "fixtures": [
+    {
+      "rootMs": 198,
+      "zeroEnterSkip1a5": false,
+      "completion1a4": false,
+      "trace": [
+        "0x381f974",
+        "0x381f920",
+        "0x380ebc0",
+        "cleanup1e0",
+        "counter-notify",
+        "actor-notify",
+        "counter-notify",
+        "pose-provider",
+        "pose-provider"
+      ],
+      "reachedCorrection": true,
+      "movementCounter": 0,
+      "abortCounter": 0
+    },
+    {
+      "rootMs": 264,
+      "zeroEnterSkip1a5": false,
+      "completion1a4": false,
+      "trace": [
+        "0x381f974",
+        "0x381f920",
+        "0x380ebc0",
+        "cleanup1e0",
+        "counter-notify",
+        "actor-notify",
+        "counter-notify",
+        "pose-provider",
+        "pose-provider"
+      ],
+      "reachedCorrection": true,
+      "movementCounter": 0,
+      "abortCounter": 0
+    },
+    {
+      "rootMs": 330,
+      "zeroEnterSkip1a5": false,
+      "completion1a4": false,
+      "trace": [
+        "0x381f974",
+        "0x381f920",
+        "0x380ebc0",
+        "cleanup1e0",
+        "counter-notify",
+        "actor-notify",
+        "counter-notify",
+        "pose-provider",
+        "pose-provider"
+      ],
+      "reachedCorrection": true,
+      "movementCounter": 0,
+      "abortCounter": 0
+    },
+    {
+      "rootMs": 198,
+      "zeroEnterSkip1a5": true,
+      "completion1a4": true,
+      "trace": [
+        "0x381f974",
+        "0x381f920",
+        "0x380ebc0",
+        "result"
+      ],
+      "reachedCorrection": false,
+      "movementCounter": 1,
+      "abortCounter": 1
+    },
+    {
+      "rootMs": 264,
+      "zeroEnterSkip1a5": true,
+      "completion1a4": true,
+      "trace": [
+        "0x381f974",
+        "0x381f920",
+        "0x380ebc0",
+        "result"
+      ],
+      "reachedCorrection": false,
+      "movementCounter": 1,
+      "abortCounter": 1
+    },
+    {
+      "rootMs": 330,
+      "zeroEnterSkip1a5": true,
+      "completion1a4": true,
+      "trace": [
+        "0x381f974",
+        "0x381f920",
+        "0x380ebc0",
+        "result"
+      ],
+      "reachedCorrection": false,
+      "movementCounter": 1,
+      "abortCounter": 1
+    }
+  ],
+  "code": [
+    {
+      "name": "Whole MoveActor Leave",
+      "rva": "0x380ebc0",
+      "length": 3528,
+      "sha256": "89f2bd51bda12ed4f099c8a952ae60d7161cc8d77d0f2fd0fbf674a9e54aab5d",
+      "bytesHex": "ff8304d1fd7b0da9fa670ea9f85f0fa9f65710a9f44f11a908920090f40300aaa0009052f60301aa6008a07208e544f900013fd6f30314aa688e4ef8685f00b4090d40b98af240b93f010a6be15e005489964639a95e003509ad40f9695e00b4290d40b9086141b93f01086be15d0054e899009080820791080147f900013fd6881a4339891e43390801092a48030034880a40f9080300b4090d40b98a1a40b93f010a6b810200540a00eed2ff0300f9ffab00a90a0d40b95f01096be10000548082c13ce80300f9e083803c090940b929050011090900b9a89900b0084540f9e1030091e00313aa00013fd6e0030091392d049495be40f9750700b4a80e40b9898241b91f01096be1060054680240f9a80600b4090d40b98af240b93f010a6b21060054a09a40f9e00500b4090c40b9aa3a41b93f010a6b61050054085940b928050035085840b9e8040035e10313aa4da1c89780040036a89a40f90a8d00d009ad40f94aed41f92b4540b9291540f94a0140f97f1d007129a1029129818a9a200140f9000300b40a0c40b9290940b95f01096b8102005489be40f90b2f80528c7640f9ad3a41b92a7941b9825640b95f0100718a4480524a018b9a8bf240b99f0108eb889600f0ec179f1abf010b6b21696ab8e9179f1a089944f98301090a00013fd6887640f9f89800902100805200ad40f908b343f900013fd6f703002a0a00eed2897640f9e8430291ff7f09a9ea7f0aa9ff2b0ba9690000b58af240b9ea010034803ec03de94b00f9e083893c890100b42a0d40b90b00261e5f010b6be10000542a0940b94a0500112a0900b9e05740f9e9b340b903000014e9031f2ae0031faaca0240f9156100911f000aeb81000054c80a40b93f01086b00030054600100b4080c40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6c80240f9c082c03ce85700f9e02f803d080100b4090d40b90a00261e3f010a6b81000054090940b929050011090900b9088d00b08a9a009008f947f9f7c300b9ff1303391a0140f9088d00d0082940f9490340f9010140f920f541f9481141f9e243029100013fd6680240f900ad40f908b343f9e103805200013fd6880a40b968020035800240f908e0c5396800f837006c05910700001448940090820a40f9036c0591084544f9e105805200013fd608004039c8000034680240f900ad40f908b343f90101805200013fd6680240f9094942b9e9000034083541f9095140b9c9000034091940f929054079040000140841099105000014e9031faa080940f90a03805228210a9b299a0090000140f928fd41f900013fd608304039f60300aa89c24239999202911f01096ba0000054c936403988c64239e9010034c8010034c80240b9290340b91f01096ba1040054c80a40b989ae40b91f01096b21040054c80640b989aa40b91f01096ba10300542400001489000034d70240f9d80a40b908000014089f00d0087d47f9e00316aa00013fd6f70300aaf80301aa88c642398800003480424af881ae40b905000014089f00b0087d47f9e00319aa00013fd6ff02006be10000541f03016ba1000054e8fe60d309fc60d31f01096b20010054e8990090087d40f9e00314aa00013fd6e8990090080540f9e00314aa00013fd68816433908010034889e4639c8000035680240f909ad40f9297542b93f010071cd12005488424639c8020034e8990090089d40f9e00314aa00013fd6e8990090084540f9e00314aa00013fd688be40f9480300b4090d40b98a8241b93f010a6ba1020054097941b98a4480523f010071092f80524901899a086969b80f00001488a24639893643390801092a0821003588124339281d0034880a40b988200035800240f908e04539281f003700580591fd000014e8031f2a895202910c00eed28b7640f9ffff05a98a5640b9ec3700f96b0100b46c0d40b98df240b99f010d6be1000054803ec03deb2f00f9e003863c6c0940b98c0500116c0900b92001c03dff130239e82b1129699a00f0e003873c480340f900f541f928f942f9e2630191e10313aa00013fd6e8990090084d40f9e00314aae1031f2ae2031f2a00013fd6e899009008b540f9e00314aa2100805200013fd6c89900f09faa063908b547f9e00314aa00013fd680020036809a40f9400200b4080c40b9893a41b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6489200b080c20491084143f9e1031faa00013fd69f3a01b9c89900f008bd47f9e00314aa00013fd68002003680a640f9400200b4080c40b9895241b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6489200b080220591084143f9e1031faa00013fd69f5201b9e8990090082540f9e00314aa00013fd6e8990090083d40f9e00314aa00013fd6178d00b0880a40b9f71e40f908010034088d00d008b542f9080140f9080140b91f05007100070054b8000014800240f908dc4539880518370044059130000014899a4639490d0034299200b000c10b91288545f9e10316aae2031f2a00013fd660ec0737600240f98ad0a997887640f9699a0090e0030039087941f9299141f917e141b9e00308aa20013fd6289200b096820491e303002a082146f9e1030091e00316aae203172a00013fd6600240f9e1034039394fd797600240f9e10316aae2031f2a10c0b597e89100f0080145f9c0009052e10316aa6008a07200013fd643ffff17289400f0820a40f903440591084544f96104805200013fd60800403988f8ff34680240f9167941f988008052d8aa40f9dfde0339e8930179580300b4080f40b9c95a41b91f01096bc1020054489200b00900eed2ff7f00a9084143f9e90b00f9e0030091e10316aa00013fd6c80e40b9699e00d000330b91e80b00b9292946f9c80a40b908050011c80a00b9e1230391e203009120013fd6e00300915c2b0494680240f9097941f9286140b9e8010034284140f9880b00b40a0d40b9298940b95f01096b010b00540a2d40b9095140b95f01096b800a0054a90200340a1940f94b05407913000014283540f9c80900b4080d40b92a7140b91f010a6b4109005428a101913c000014c89900f0089547f9e00314aa00013fd6fcfeff17e00314aa2101009460df07371a000014eb031faa0a0380526c7d0a9b0a0940f94c696cf82c0700b40d0380528c0d40b91f2003d56b290d9b6b0940b99f010b6b4106005449040034081940f90805407920000014289400f0820a40f903580591084544f90105805200013fd60800403928dcff35a8990090084940f9e00313aa00013fd680db0737089a0090600240f908a947f900013fd6680240f9600000364100805205000014097941f9299d43393f010071e1079f1a299200b000c10b91289546f900013fd6cbfeff17e8031faa090380520829099b080140f909c140396900283729011b3207000014ea0240f929791a124b0940b94a0140f90b8100b90a3d00f909c10039e8990090081541f9e00314aa00013fd6e10314aa288c46f8280100b4080d40b9897240b91f01096ba1000054089a00b0600240f9085941f900013fd689be40f9e80313aae90000b42a0d40b9e80313aa8b8241b95f010b6b4100005428c104910a00eed2690240f9ff7f00a9ea0b00f9690100b42b0d40b98cf240b97f010c6be1000054803ec03de90300f9e083803c2b0940b96b0500112b0900b90b0140f9e9030091ffff01a9ea1700f9ab0100b46a0d40b90c0940b95f010c6b21010054eb0f00f90a0540f9ea1300f9080940f9e81700f9680940b908050011680900b9e80240f9ff4b01390a208052346100910b0140f9080940b9ea7b0079ff4300b96a9a00f0ff430139e83b00b9eb1b00f9480340f900f541f9482141f9e2030091e10313aa00013fd6e00f40f9800100b4080c40b9e92340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e00340f99f7e00a99f0a00f9800100b4080c40b9e90b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e02f40f9800100b4080c40b9e96340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e05740f9800100b4080c40b9e9b340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e04b40f9bf7e00a9bf0a00f9800100b4080c40b9e99b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6f44f51a9f65750a9f85f4fa9fa674ea9fd7b4da9ff830491c0035fd6ff7f09a9ff5300f98c659f97bf7e00a9bf0a00f989659f97ffff05a9ff3700f986659f97ff7f00a9ff0b00f983659f979f7e00a99f0a00f980659f97f30300aae0030091532a0494e00313aa80519f97f30300aae00300914e2a049414000014f30300aaff7f00a9ff0b00f910000014f30300aa10000014f30300aa0e000014f30300aae00314aa5b77d497e00300915977d49706000014f30300aa06000014f30300aa04000014f30300aae06301915177d497e00315aad972d397e04302914d77d497e00313aa61519f97fe0f1ff8090840b989000034e0031f2afe0741f8c0035fd6e80300aa000040f909e04539690000370058059107000014299400f0020940f90358059101058052284544f900013fd6080040391f010071e0079f1afe0741f8c0035fd6fe0f1ff8090840b989000034e0031f2afe0741f8c0035fd6e80300aa000040f909f845396900103700c0059107000014299400f0020940f903c00591410b8052284544f900013fd6080040391f010071e0079f1afe0741f8c0035fd6"
+    },
+    {
+      "name": "Outer Leave and C0 wrapper",
+      "rva": "0x381f920",
+      "length": 96,
+      "sha256": "d5482f698dac2ee0b09a37a1f492880b523f2d43ae460ed800def80995954793",
+      "bytesHex": "fe0f1ef8f44f01a9689100f0f40300aa60008052f30301aa6008a07208e544f900013fd6489900f080e20091e10313aa083d47f900013fd6a89400d0e00314aae10313aaf44f41a9024141f9fe0742f840001fd668990090025942f940001fd6"
+    },
+    {
+      "name": "Movement counter decrement",
+      "rva": "0x358e2b0",
+      "length": 108,
+      "sha256": "4c135a65a735a4184baa65208e59a6f1ba1ec236f0486a4a873d35122663abe9",
+      "bytesHex": "ffc300d1fe5701a9f44f02a908a60090f40300aa00068052f303012ae1330039e1330091083145f9002ca07200013fd695ca338be9ac0090e00314aae103132ae2031f2aa83e42b9290144f908050051a83e02b920013fd6a03e42b9f44f42a9fe5741a9ffc30091c0035fd6"
+    }
+  ],
+  "harness": {
+    "path": "tools/extraction/build_native_angela_r_natural_stop.py",
+    "sha256": "37a104bd59f261acba956f809cfc279688dfa9e022d313a2d34f09148555fc50"
+  },
+  "contract": [
+    "Current ordinary16630 slot3 and frozen owner generation are Game admissions; exactkind60zero selects the retained ordinary factory.",
+    "Track2 first0..750 has noDelayWhenLeaveTRUE: matchingLeave clearsAD but keeps pendingAC and requests no stop. Second750..950 defaultfalse can consumeAC and request reason13 stop at strict>950.",
+    "Queued stop preserves the current root pass and accepted direct/field/hurt/mark/knockup children. Immediate stop bypassesAD. First-window cleanup does not invent anAC reset.",
+    "Actual virtualC0 cell48e5388 reaches381f974->381f920->380ebc0. Selected valid ordinary entered context invokes381221c even at early198/264/330 roottimes. This fixture stops before that correction function; its selected body/storage is independently retained in dependencies.",
+    "Zero earlyEnter1a5 returns without contextcleanup/correction and outerwrapper reaches result publication. Game never enters an unentered Move9 merely to stop it.",
+    "Source track6 disables stop-only18 at strict>150. Earlier eligible reason0 cleanup can request shared immediate11018; existing function16/op0/mask8 subtracts100000 with native strictnegative ready semantics, not mana refund orCDStart."
+  ],
+  "adapters": [
+    "Prepared generation-valid actor/controller, C5true,1901911a8CdC4zero, ordinary no-external-flag profile.",
+    "Original counter decrement executes with own1 contributions at controller240 and2b8; post-counter and actor notifications are nonmutating recorders. Context1e0 cleanup endpoint records only.",
+    "Two original point-getter calls are explicit identical packed-zero provider outputs for route comparison. No actual physical actor getter/pose or navigation computation is claimed by the new prefix fixture.",
+    "Entered fixture stops at381221c before selected correction or remaining outer cleanup; existing original correction/store proofs cover admitted valid destinations and resolved ground. Zero-skip fixture executes wrapper return with result publication recorder."
+  ],
+  "limits": [
+    "Complete native current/slot publication, shared mutable AC across replacement/new contexts, externalAD, reentrancy, inputcache, nonzero-depth resume and globalcrossfamily ordering remain open.",
+    "Other Move9 flags/providers, failed or missing destination, full outer cleanup after selected correction and animation/controller recovery are not established by this fixture. Game uses the existing prepared physical helper and reports unsupported correction.",
+    "Root new-instance state remains a prepared fresh baseline; retained first-window AC is not evidence of native reset on next cast. No full Android parity/physical-phone benchmark."
+  ]
+}

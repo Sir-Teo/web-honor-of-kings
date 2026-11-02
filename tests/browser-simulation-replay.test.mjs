@@ -9,6 +9,22 @@ const {Game,SimulationSession,validateReplay,replayFingerprintsMatch,replayFinge
 const config=(scenario='arthur-s2',extra={})=>({scenario,hero:'angela',seed:42,rank:1,spinTarget:'minion',...extra});
 const json=value=>JSON.parse(JSON.stringify(value));
 
+test('legacy ultimate fingerprints omit only absent zero diagnostics while nonzero interruption data still mismatches',()=>{
+  for(const scenario of ['minion-basic','jungle-attack']){
+    const s=new SimulationSession(config(scenario,{hero:'arthur'}));s.command(scenario==='minion-basic'?'minion-hero-ultimate':'jungle-hero-ultimate');s.advance(8);
+    const state=()=>JSON.parse(s.fingerprint()),select=p=>scenario==='minion-basic'?p.minions.heroUltimate:p.jungle.ultimate;
+    const keys=['reactionStops','rootDeferredStops','earlyCooldownRequests','unsupportedStopMotion'];
+    for(const k of keys)assert.equal(Object.hasOwn(select(state()),k),false,k);
+    assert.equal(SimulationSession.fromReplay(s.toReplay()).matched,true);
+    for(const k of keys){
+      s.game.arthurUltimateDiagnostics[k]=1;assert.equal(select(state())[k],1,k);
+      const replay=SimulationSession.fromReplay(s.toReplay());assert.equal(replay.matched,false);assert.match(replay.difference.path,new RegExp('\\.'+k+'$'));
+      s.game.arthurUltimateDiagnostics[k]=0;
+    }
+    assert.equal(SimulationSession.fromReplay(s.toReplay()).matched,true);
+  }
+});
+
 test('portable minion replay retains birth timing, same-frame ordering and endpoint commands',()=>{
   const session=new SimulationSession(config());session.command('cast-spin');session.advance(4);
   assert.equal(session.report().spin.targetHealth,1873);assert.equal(session.report().spin.targetControl.remainingActionMs,434);
