@@ -15,7 +15,7 @@ test('all117 runtime equipment rows preserve source prices, text, recipes, icon 
   const full=api.nativeEquipmentProfile,rows=api.nativeEquipmentRuntimeProfile;
   assert.equal(rows.length,117);assert.deepEqual(rows.map(r=>r.id),full.map(r=>r.id));
   const fields=['id','name','buyPriceRaw','salePriceRaw','usageMaskRaw','prerequisiteIds','description','description2','additionalDescription','iconUrl'];
-  const raw=['bType','bLevel','bShowID','wMaxOwnCount','bForbidInShop','dwPhyAttack','dwMagicAttack','dwHealthPoint','dwMagicPoint','dwPhyDefence','dwMagicDefence','dwCDReduce','dwMoveSpeed','dwAttackSpeed','dwCriticalHit','dwHealthSteal'];
+  const raw=['bType','bLevel','bShowID','wMaxOwnCount','bForbidInShop','dwPhyAttack','dwMagicAttack','dwHealthPoint','dwMagicPoint','dwPhyDefence','dwMagicDefence','dwCDReduce','dwMoveSpeed','dwAttackSpeed','dwCriticalHit','dwHealthSteal','dwMgcHemophagia'];
   for(let i=0;i<rows.length;i++){
     assert.deepEqual(pick(rows[i],fields),pick(full[i],fields));assert.deepEqual(rows[i].raw,pick(full[i].raw,raw));
     assert.deepEqual(Object.keys(rows[i]).sort(),[...fields,'raw'].sort());

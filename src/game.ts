@@ -22,7 +22,8 @@ import {BROWSER_CRITICAL_PROFILE} from './browser-critical-profile';
 import {BROWSER_CRITICAL_PACKET_MODES} from './browser-critical-packet-profile';
 import {BROWSER_PHYSICAL_LIFESTEAL_PROFILE} from './browser-physical-lifesteal-profile';
 import {nativeOrdinaryEquipmentPropertyPrepared,nativeOrdinaryEquipmentStatDelta} from './native-ordinary-equipment-stat';
-import {nativePhysicalLifestealPrepared,nativePhysicalLifestealHPPrepared,type NativePreparedPhysicalLifestealSnapshot} from './native-physical-lifesteal';
+import {nativeOrdinaryLifestealPrepared,nativeLifestealHPPrepared,type NativePreparedLifestealSnapshot} from './native-lifesteal';
+import {BROWSER_MAGICAL_LIFESTEAL_PROFILE} from './browser-magical-lifesteal-profile';
 import {nativeOrdinaryCriticalPropertyPrepared,nativeOrdinaryEquipmentCriticalDelta,nativeOrdinaryCriticalRollPrepared,nativeOrdinaryCriticalDamagePrepared,type NativePreparedCriticalSnapshot} from './native-critical-hit';
 import {BrowserAngelaRCooldownLifecycle,type BrowserAngelaRCooldownHost} from './browser-angela-r-cooldown-lifecycle';
 import {NATIVE_ANGELA_R_LIFECYCLE_PROFILE as ANGELA_R} from './native-angela-r-lifecycle-profile';
@@ -202,7 +203,7 @@ import {createBrowserHouYiExtraFlight,advanceBrowserHouYiExtraFlight,type Browse
 import {nativeHouYiExtraBirthPrepared,nativeHouYiExtraDestinationPrepared,NATIVE_HOU_YI_EXTRA_MOTION,NATIVE_HOU_YI_EXTRA_FANOUT} from './native-hou-yi-extra-motion';
 type HouYiExtraLeaf=keyof typeof NATIVE_HOU_YI_EXTRA_MOTION;
 type ArthurRootCommand={source:number;target:number;combineId:166100|166101|166120|166130|166190|166300|166310|166390|'legacy';route:'direct'|'query'|'ultimate-direct'|'ultimate-field'};
-type HouYiExtraFanout={source:number;target:number;program:keyof typeof NATIVE_HOU_YI_EXTRA_FANOUT;childMs:number;released:Set<number>;attack:number;magic:number;rank:number;critical?:NativePreparedCriticalSnapshot;lifesteal?:NativePreparedPhysicalLifestealSnapshot};
+type HouYiExtraFanout={source:number;target:number;program:keyof typeof NATIVE_HOU_YI_EXTRA_FANOUT;childMs:number;released:Set<number>;attack:number;magic:number;rank:number;critical?:NativePreparedCriticalSnapshot;lifesteal?:NativePreparedLifestealSnapshot;magicLifesteal?:NativePreparedLifestealSnapshot};
 
 const WORLD = SIMULATION_WORLD;
 const BLUE_BASE = SIMULATION_CRYSTALS.blue;
@@ -332,7 +333,8 @@ interface Projectile {
   nativeBasic?:BrowserOrdinaryBasicFlight;
   nativeBasicPending?:{rootId:NativeRangedBasicRoot;targetId:number};
   nativeCritical?:NativePreparedCriticalSnapshot;
-  nativeLifesteal?:NativePreparedPhysicalLifestealSnapshot;
+  nativeLifesteal?:NativePreparedLifestealSnapshot;
+  nativeMagicLifesteal?:NativePreparedLifestealSnapshot;
   houYiHitProducer?:BrowserHouYiHitProducer;
   nativeHouYiExtra?:BrowserHouYiExtraFlight;
   nativeHouYiExtraProgram?:HouYiExtraLeaf;
@@ -520,7 +522,7 @@ export class Game {
   private playerNavigation=new BrowserPlayerNavigation();
   private ordinaryBasicCasts:{source:number;target:number;skillId:14200|16900;rootId:NativeRangedBasicRoot;rootMs:number;rate:NativeActionRate;deferFirstUpdate?:boolean;
     durationMs:number;forbidMove:{startMs:number;durationMs:number};released:boolean;ended:boolean}[]=[];
-  private houYiStrengthenedFanouts:{source:number;target:number;localMs:number;attackSnapshot:number;magicSnapshot:number;critical?:NativePreparedCriticalSnapshot;lifesteal?:NativePreparedPhysicalLifestealSnapshot}[]=[];
+  private houYiStrengthenedFanouts:{source:number;target:number;localMs:number;attackSnapshot:number;magicSnapshot:number;critical?:NativePreparedCriticalSnapshot;lifesteal?:NativePreparedLifestealSnapshot;magicLifesteal?:NativePreparedLifestealSnapshot}[]=[];
   private areas: Area[] = [];
   private particles: Particle[] = [];
   private floaters: Floater[] = [];
@@ -569,7 +571,9 @@ export class Game {
   private equipmentCooldownExtra54=new WeakMap<Unit,number>();
   private equipmentCriticalExtra54=new WeakMap<Unit,number>();
   private equipmentLifestealExtra54=new WeakMap<Unit,number>();
+  private equipmentMagicalLifestealExtra54=new WeakMap<Unit,number>();
   private lifestealDiagnostics={requests:0,appliedHealth:0,latest:null as {sourceId:number;targetId:number;combineId:number;rateRaw:number;coefficientRaw:number;stageDamage:number;amount:number;appliedHealth:number}|null};
+  private magicalLifestealDiagnostics:typeof this.lifestealDiagnostics={requests:0,appliedHealth:0,latest:null};
   private criticalHitDiagnostics={rolls:0,hits:0,latest:null as {sourceId:number;targetId:number;combineId:number;rateRaw:number;bonusRaw:number;randomReturnedU16:number;critical:boolean;before:number;after:number}|null};
   private equipmentCooldownDiagnostics={writes:0,latest:[] as {extra54:number;total:number;cachesMs:number[]}[]};
   private angelaR=new WeakMap<Unit,BrowserAngelaRCooldownLifecycle>();
@@ -944,6 +948,8 @@ export class Game {
       ((this.equipmentCriticalExtra54.get(unit)??0)+nativeOrdinaryEquipmentCriticalDelta(item.native.raw.dwCriticalHit,sign))|0);
     if(item.native.raw.dwHealthSteal!==0)this.equipmentLifestealExtra54.set(unit,
       ((this.equipmentLifestealExtra54.get(unit)??0)+nativeOrdinaryEquipmentStatDelta(item.native.raw.dwHealthSteal,sign))|0);
+    if(item.native.raw.dwMgcHemophagia!==0)this.equipmentMagicalLifestealExtra54.set(unit,
+      ((this.equipmentMagicalLifestealExtra54.get(unit)??0)+nativeOrdinaryEquipmentStatDelta(item.native.raw.dwMgcHemophagia,sign))|0);
     const cooldownDelta=sign*item.native.raw.dwCDReduce;
     if(cooldownDelta!==0)this.changeEquipmentCooldownProperty(unit,cooldownDelta);
     unit.maxHp += health; unit.maxMana += mana;
@@ -1429,7 +1435,7 @@ export class Game {
       const baseline=nativeAngelaS23Baseline(angelaSkillId,rank,Math.trunc(source.power),1);
       const armor=nativeArmorStage({amount:baseline,defense:Math.trunc(target.magicArmor),targetLevel:target.level,
         flatPenetration:0,percentPenetrationBasisPoints:0,damageType:NATIVE_DAMAGE_TYPE.magical});
-      this.applyDamageAmount(source,target,nativeAngelaS23PostArmorStage(angelaSkillId,armor.damage),angelaSkillId===14220?2:3);
+      this.applyDamageAmount(source,target,nativeAngelaS23PostArmorStage(angelaSkillId,armor.damage),angelaSkillId===14220?2:3,this.captureOrdinaryLifesteal(source,1),angelaSkillId===14220?142200:142300,1);
       this.applyAngelaSkillMark(source,target,angelaSkillId,fullFrameDeltaMs);
       return;
     }
@@ -1454,7 +1460,7 @@ export class Game {
     const amount=nativeAngelaPassiveBaseline(Math.trunc(source.power),mark.count);
     const armor=nativeArmorStage({amount,defense:Math.trunc(target.magicArmor),targetLevel:target.level,
       flatPenetration:0,percentPenetrationBasisPoints:0,damageType:NATIVE_DAMAGE_TYPE.magical});
-    this.applyDamageAmount(source,target,nativeAngelaPassivePostArmorStage(armor.damage));
+    this.applyDamageAmount(source,target,nativeAngelaPassivePostArmorStage(armor.damage),0,this.captureOrdinaryLifesteal(source,1),142900,1);
     // Selected successful P1E2 caster-self route, after the existing immediate
     // damage child. Fresh clear-context142901 owns its layers and Action time.
     let movement=this.angelaMovement.get(source);
@@ -1473,7 +1479,7 @@ export class Game {
     const armor=nativeArmorStage({amount,defense:Math.trunc(target.magicArmor),targetLevel:target.level,
       flatPenetration:0,percentPenetrationBasisPoints:0,damageType:NATIVE_DAMAGE_TYPE.magical});
     const active=nativeAngelaS1RepeatStage(armor.damage,consumed.basis);
-    this.applyDamageAmount(source,target,active);
+    this.applyDamageAmount(source,target,active,1,this.captureOrdinaryLifesteal(source,1),142100,1);
     // Independent142900 gets its own armor and integer factors; active142100's
     // target repeat factor never attenuates this amount.
     this.applyAngelaSkillMark(source,target,14210,fullFrameDeltaMs);
@@ -1495,7 +1501,7 @@ export class Game {
     }
   }
 
-  private applyDamageAmount(source: Unit, target: Unit, amount: number, originatingSlot:0|1|2|3=0,lifesteal?:NativePreparedPhysicalLifestealSnapshot,physicalCombineId=0) {
+  private applyDamageAmount(source: Unit, target: Unit, amount: number, originatingSlot:0|1|2|3=0,lifesteal?:NativePreparedLifestealSnapshot,lifestealCombineId=0,lifestealType:0|1=0) {
     if (target.dead || source.team===target.team || this.structureProtected(target)) return;
     // Admitted ordinary incoming-hurt bridge: packet13b=false and valid
     // source Unit. Native rule6 clearing happens before shield/HP application,
@@ -1521,7 +1527,7 @@ export class Game {
       this.floaters.push({ pos: { ...target.pos }, text: `${Math.round(absorbed)}`, color: '#8eeaff', life: 0.7 });
     }
     if (remaining <= 0) return;
-    if(lifesteal)this.applyOrdinaryPhysicalLifesteal(source,target,remaining,lifesteal,physicalCombineId);
+    if(lifesteal)this.applyOrdinaryLifesteal(source,target,remaining,lifesteal,lifestealCombineId,lifestealType);
     if(target.nativeJungleCampId&&source.kind==='hero'){
       // Browser retaliation/group-help bridge. The ordinary authored Idle
       // trees wake on an attacker/help request, not proximity alone. Native
@@ -2343,7 +2349,7 @@ export class Game {
       if(!source||!target||target.dead||source.team===target.team)continue;
       const armor=nativeArmorStage({amount:event.rawAmount,defense:Math.trunc(target.magicArmor),targetLevel:target.level,
         flatPenetration:0,percentPenetrationBasisPoints:0,damageType:NATIVE_DAMAGE_TYPE.magical});
-      this.arthurMarkDamageRequests++;this.applyDamageAmount(source,target,armor.damage);
+      this.arthurMarkDamageRequests++;this.applyDamageAmount(source,target,armor.damage,0,this.captureOrdinaryLifesteal(source,1),166141,1);
     }
     // Root commands flush only after the old mark and primary snapshots have
     // both updated. Fresh non-immediate contexts cannot enter this pass.
@@ -2782,7 +2788,7 @@ export class Game {
       if(event.kind==='behavior-request'){if(target.immune<=0){this.interruptCurrentSkill(target);target.animationName='Hit';target.animationSequence++;}continue;}
       const armor=nativeArmorStage({amount:event.rawAmount,defense:Math.trunc(target.magicArmor),targetLevel:target.level,flatPenetration:0,percentPenetrationBasisPoints:0,damageType:NATIVE_DAMAGE_TYPE.magical});
       if(event.combineId===166300)this.arthurUltimateDiagnostics.appliedImpactHurts++;else this.arthurUltimateDiagnostics.appliedFieldHurts++;
-      if(armor.damage>0)this.applyDamageAmount(source,target,armor.damage,3);
+      if(armor.damage>0)this.applyDamageAmount(source,target,armor.damage,3,this.captureOrdinaryLifesteal(source,1),event.combineId,1);
     }
   }
 
@@ -3072,30 +3078,33 @@ export class Game {
     this.arthurBasicControls.set(target,controls);this.arthurBasicDiagnostics.controlEnters++;
   }
 
-  private captureOrdinaryLifesteal(source:Unit):NativePreparedPhysicalLifestealSnapshot|undefined{
+  private captureOrdinaryLifesteal(source:Unit,damageType:0|1=0):NativePreparedLifestealSnapshot|undefined{
     if(!source.heroId)return;
-    const extra54=this.equipmentLifestealExtra54.get(source)??0;if(extra54===0)return;
-    const rateRaw=nativeOrdinaryEquipmentPropertyPrepared({baseRaw:BROWSER_PHYSICAL_LIFESTEAL_PROFILE.baseRaw,extra54,upper6c:BROWSER_PHYSICAL_LIFESTEAL_PROFILE.upperRaw},true);
+    const extra54=(damageType===0?this.equipmentLifestealExtra54:this.equipmentMagicalLifestealExtra54).get(source)??0;if(extra54===0)return;
+    const profile=damageType===0?BROWSER_PHYSICAL_LIFESTEAL_PROFILE:BROWSER_MAGICAL_LIFESTEAL_PROFILE;
+    const rateRaw=nativeOrdinaryEquipmentPropertyPrepared({baseRaw:profile.baseRaw,extra54,upper6c:profile.upperRaw},true);
     return rateRaw>0?{rateRaw}:undefined;
   }
 
-  private applyOrdinaryPhysicalLifesteal(source:Unit,target:Unit,stageDamage:number,snapshot:NativePreparedPhysicalLifestealSnapshot,combineId:number){
+  private applyOrdinaryLifesteal(source:Unit,target:Unit,stageDamage:number,snapshot:NativePreparedLifestealSnapshot,combineId:number,damageType:0|1){
     if(source.dead||!source.heroId||target.kind==='tower'||target.kind==='base')return;
     const configuredMonster=target.kind==='minion'&&target.nativeUnitKey!==undefined||target.kind==='monster'&&target.nativeJungleKey!==undefined;
     if(!target.heroId&&(!configuredMonster||!this.basicTargetInputs(target)))return;
-    const row=BROWSER_PHYSICAL_LIFESTEAL_PROFILE.coefficients[String(combineId) as keyof typeof BROWSER_PHYSICAL_LIFESTEAL_PROFILE.coefficients];if(!row)return;
-    // Browser preparation: execution selector0, Property25/47=0, no recovery
+    const coefficients:Readonly<Partial<Record<number,{hurt118:number;hurt11C:number}>>>=damageType===0?BROWSER_PHYSICAL_LIFESTEAL_PROFILE.coefficients:BROWSER_MAGICAL_LIFESTEAL_PROFILE.coefficients;
+    const row=coefficients[combineId];if(!row)return;
+    // Browser preparation: execution selector0, Property25/26/47=0, no recovery
     // modifiers/hooks or redirect; source snapshot timing follows the existing
-    // physical amount. Hero selector production remains unbound in the source.
+    // damage amount. Hero selector production remains unbound in the source.
     // Basis is post-shield damage, before final HP: overkill is not subtracted.
-    const amount=nativePhysicalLifestealPrepared({stageDamage:Math.trunc(stageDamage),rate9:snapshot.rateRaw,allVamp47:0,
+    const amount=nativeOrdinaryLifestealPrepared({stageDamage:Math.trunc(stageDamage),rateRaw:snapshot.rateRaw,allVamp47:0,
       coefficient118:row.hurt118,coefficient11c:row.hurt11C,selector12c:0,targetKind:target.kind==='hero'?0:1,sourceInhibit308:0,sourceValid:true},true);
     if(amount<=0)return;
     const previous=source.hp;
-    source.hp=nativePhysicalLifestealHPPrepared({currentHP:Math.trunc(source.hp),maximumHP:Math.trunc(source.maxHp),amount,state:4,positiveInhibit32c:0},true);
+    source.hp=nativeLifestealHPPrepared({currentHP:Math.trunc(source.hp),maximumHP:Math.trunc(source.maxHp),amount,state:4,positiveInhibit32c:0},true);
     const appliedHealth=source.hp-previous;
-    this.lifestealDiagnostics.requests++;this.lifestealDiagnostics.appliedHealth+=appliedHealth;
-    this.lifestealDiagnostics.latest={sourceId:source.id,targetId:target.id,combineId,rateRaw:snapshot.rateRaw,coefficientRaw:row.hurt118,stageDamage:Math.trunc(stageDamage),amount,appliedHealth};
+    const diagnostics=damageType===0?this.lifestealDiagnostics:this.magicalLifestealDiagnostics;
+    diagnostics.requests++;diagnostics.appliedHealth+=appliedHealth;
+    diagnostics.latest={sourceId:source.id,targetId:target.id,combineId,rateRaw:snapshot.rateRaw,coefficientRaw:row.hurt118,stageDamage:Math.trunc(stageDamage),amount,appliedHealth};
     if(appliedHealth>0)this.floaters.push({pos:{...source.pos},text:`+${Math.round(appliedHealth)}`,color:'#85e8a2',life:.8});
   }
 
@@ -3207,8 +3216,8 @@ export class Game {
         // Strengthening changes the released child, not the ordinary root.
         // Function113 is sampled now, independently of entry animation.
         if(cast.skillId===16900&&this.houYiStrengthened(source)){
-          const critical=this.captureOrdinaryCritical(source),lifesteal=this.captureOrdinaryLifesteal(source);
-          this.houYiStrengthenedFanouts.push({source:source.id,target:target!.id,localMs:0,attackSnapshot:Math.max(0,Math.trunc(source.attack)),magicSnapshot:Math.max(0,Math.trunc(source.power)),...(critical?{critical}:{}),...(lifesteal?{lifesteal}:{})});
+          const critical=this.captureOrdinaryCritical(source),lifesteal=this.captureOrdinaryLifesteal(source),magicLifesteal=this.captureOrdinaryLifesteal(source,1);
+          this.houYiStrengthenedFanouts.push({source:source.id,target:target!.id,localMs:0,attackSnapshot:Math.max(0,Math.trunc(source.attack)),magicSnapshot:Math.max(0,Math.trunc(source.power)),...(critical?{critical}:{}),...(lifesteal?{lifesteal}:{}),...(magicLifesteal?{magicLifesteal}:{})});
         }else{
           // Prepared snapshot phase is release; this browser has no property36
           // contribution or optional modifiers. Native snapshot phase is unjoined.
@@ -3242,7 +3251,7 @@ export class Game {
         const startup=nativeHouYiS1MainStartup(deltaMs,strengthened,{freshStandardChildNoAuxOrOverride:true,contextD72False:true,
           insideCurrentActionManagerSnapshot:true,noReentrantOrExtraManagerPass:true});
         const attack=Math.max(0,Math.trunc(source.attack)),magicAttack=Math.max(0,Math.trunc(source.power));
-        const critical=this.captureOrdinaryCritical(source),lifesteal=this.captureOrdinaryLifesteal(source);
+        const critical=this.captureOrdinaryCritical(source),lifesteal=this.captureOrdinaryLifesteal(source),magicLifesteal=this.captureOrdinaryLifesteal(source,1);
         const indices:readonly(0|1|2|3)[]=strengthened?[1,2,3]:[0];
         for(const childIndex of indices){
           const row=NATIVE_HOU_YI_S1.children[childIndex];
@@ -3252,7 +3261,7 @@ export class Game {
           const magic=nativeHouYiS1MagicNormalAmount(row.magicCombineId,magicAttack,{actualSelectedRequestAndMagicSnapshot:true,
             unchangedSourceSingleOverlayNoOptionalTerms:true,noPayloadOrForcedTypeOverride:true});
           this.fireProjectile(source,target!.pos,amount.rawNormalAmount,{pos:{...source.pos},velocity:{x:0,y:0},life:5,
-            nativeHouYiS1Pending:{childIndex,targetId:target!.id},nativeHouYiMagicAmount:magic,...(critical?{nativeCritical:critical}:{}),...(lifesteal?{nativeLifesteal:lifesteal}:{})});
+            nativeHouYiS1Pending:{childIndex,targetId:target!.id},nativeHouYiMagicAmount:magic,...(critical?{nativeCritical:critical}:{}),...(lifesteal?{nativeLifesteal:lifesteal}:{}),...(magicLifesteal?{nativeMagicLifesteal:magicLifesteal}:{})});
           const projectile=this.projectiles[this.projectiles.length-1];created.add(projectile);
           // A4B0 is immediate with the FULL current logical delta. A4B00's
           // fanout is inline, but its moving children wait the next snapshot.
@@ -3287,8 +3296,8 @@ export class Game {
       // Each accepted emission samples the CURRENT113 map; an immediate first
       // child can mutate state before the next accepted candidate dispatch.
       const program=query.accept(enemy.id,rootMs,this.houYiStrengthened(source)?[1]:[]);if(!program)continue;
-      const critical=this.captureOrdinaryCritical(source),lifesteal=this.captureOrdinaryLifesteal(source);
-      const snapshot={attack:Math.max(0,Math.trunc(source.attack)),magic:Math.max(0,Math.trunc(source.power)),rank:Math.max(1,source.skillRanks[0]),...(critical?{critical}:{}),...(lifesteal?{lifesteal}:{})};
+      const critical=this.captureOrdinaryCritical(source),lifesteal=this.captureOrdinaryLifesteal(source),magicLifesteal=this.captureOrdinaryLifesteal(source,1);
+      const snapshot={attack:Math.max(0,Math.trunc(source.attack)),magic:Math.max(0,Math.trunc(source.power)),rank:Math.max(1,source.skillRanks[0]),...(critical?{critical}:{}),...(lifesteal?{lifesteal}:{}),...(magicLifesteal?{magicLifesteal}:{})};
       if(program==='a4b11'||program==='a4b12')this.spawnHouYiExtraLeaf(source,enemy,program,snapshot,deltaMs,created);
       else this.advanceHouYiExtraFanout({source:source.id,target:enemy.id,program:program as keyof typeof NATIVE_HOU_YI_EXTRA_FANOUT,
         childMs:0,released:new Set(),...snapshot},deltaMs,created);
@@ -3310,7 +3319,7 @@ export class Game {
     if(fanout.childMs<=profile.actionDurationMs)this.houYiExtraFanouts.push(fanout);
   }
 
-  private spawnHouYiExtraLeaf(source:Unit,target:Unit,program:HouYiExtraLeaf,snapshot:{attack:number;magic:number;rank:number;critical?:NativePreparedCriticalSnapshot;lifesteal?:NativePreparedPhysicalLifestealSnapshot},deltaMs:number,created:Set<Projectile>){
+  private spawnHouYiExtraLeaf(source:Unit,target:Unit,program:HouYiExtraLeaf,snapshot:{attack:number;magic:number;rank:number;critical?:NativePreparedCriticalSnapshot;lifesteal?:NativePreparedLifestealSnapshot;magicLifesteal?:NativePreparedLifestealSnapshot},deltaMs:number,created:Set<Projectile>){
     const ordinary=program==='a4b11'||program==='a4b12',combineId=ordinary?169030:169050;
     const amount=nativeHouYiS1PhysicalNormalAmount(combineId,snapshot.rank,snapshot.attack,0,true,{unchangedSelectedSourceRow:true,
       nativeS1Slot1GrowthLevelResolved:true,singleOverlayNoSplitNoOptionalTerms:true,noPayloadOrForcedDamageTypeOverride:true,actualSnapshotsAndHurtFlagResolved:true});
@@ -3320,17 +3329,17 @@ export class Game {
       this.fireProjectile(source,target.pos,amount.rawNormalAmount,{life:distance(source.pos,target.pos)/680+.15,color:'#ffdc81',houYiHitProducer:'s1-extra'});return;
     }
     this.fireProjectile(source,target.pos,amount.rawNormalAmount,{pos:{...source.pos},velocity:{x:0,y:0},life:NATIVE_HOU_YI_EXTRA_MOTION[program].actionDurationMs/1000,
-      nativeHouYiExtraPending:{program,targetId:target.id},nativeHouYiExtraProgram:program,houYiHitProducer:'s1-extra',nativeHouYiExtraPhysicalCombineId:combineId,nativeHouYiMagicAmount:magic,...(snapshot.critical?{nativeCritical:snapshot.critical}:{}),...(snapshot.lifesteal?{nativeLifesteal:snapshot.lifesteal}:{}),color:'#ffdc81',damageType:NATIVE_DAMAGE_TYPE.physical});
+      nativeHouYiExtraPending:{program,targetId:target.id},nativeHouYiExtraProgram:program,houYiHitProducer:'s1-extra',nativeHouYiExtraPhysicalCombineId:combineId,nativeHouYiMagicAmount:magic,...(snapshot.critical?{nativeCritical:snapshot.critical}:{}),...(snapshot.lifesteal?{nativeLifesteal:snapshot.lifesteal}:{}),...(snapshot.magicLifesteal?{nativeMagicLifesteal:snapshot.magicLifesteal}:{}),color:'#ffdc81',damageType:NATIVE_DAMAGE_TYPE.physical});
     if(source.player)this.houYiPlayerExtraEmissions++;
     const projectile=this.projectiles[this.projectiles.length-1];created.add(projectile);this.updateHouYiExtraProjectile(projectile,deltaMs);
   }
 
-  private applyHouYiImpactPackets(source:Unit,target:Unit,packets:NonNullable<Projectile['nativeHouYiImpactRequests']>,critical?:NativePreparedCriticalSnapshot,lifesteal?:NativePreparedPhysicalLifestealSnapshot){
+  private applyHouYiImpactPackets(source:Unit,target:Unit,packets:NonNullable<Projectile['nativeHouYiImpactRequests']>,critical?:NativePreparedCriticalSnapshot,lifesteal?:NativePreparedLifestealSnapshot,magicLifesteal?:NativePreparedLifestealSnapshot){
     for(const packet of packets){
       const defense=packet.damageType===NATIVE_DAMAGE_TYPE.magical?target.magicArmor:target.armor;
       const amount=this.ordinaryCriticalAmount(source,target,packet.rawNormalAmount,critical,packet.combineId);
       const armor=nativeArmorStage({amount,defense:Math.trunc(defense),targetLevel:target.level,flatPenetration:0,percentPenetrationBasisPoints:0,damageType:packet.damageType as NativeSkillDamageType});
-      this.applyDamageAmount(source,target,armor.damage,0,packet.damageType===NATIVE_DAMAGE_TYPE.physical?lifesteal:undefined,packet.combineId);
+      this.applyDamageAmount(source,target,armor.damage,0,packet.damageType===NATIVE_DAMAGE_TYPE.physical?lifesteal:magicLifesteal,packet.combineId,packet.damageType as 0|1);
     }
   }
 
@@ -3359,7 +3368,7 @@ export class Game {
     // no magical request. Keep the ordinary extra's opaque Param15 separately.
     projectile.nativeHouYiImpactRequests=[{combineId:projectile.nativeHouYiExtraPhysicalCombineId!,rawNormalAmount:projectile.damage,damageType:NATIVE_DAMAGE_TYPE.physical}];
     if(projectile.nativeHouYiMagicAmount)projectile.nativeHouYiImpactRequests.push({combineId:169031,rawNormalAmount:projectile.nativeHouYiMagicAmount.rawNormalAmount,damageType:NATIVE_DAMAGE_TYPE.magical,param15Raw:10});
-    this.applyHouYiImpactPackets(source,target,projectile.nativeHouYiImpactRequests,projectile.nativeCritical,projectile.nativeLifesteal);
+    this.applyHouYiImpactPackets(source,target,projectile.nativeHouYiImpactRequests,projectile.nativeCritical,projectile.nativeLifesteal,projectile.nativeMagicLifesteal);
   }
 
   private updateHouYiS1Projectile(projectile:Projectile,deltaMs:number){
@@ -3387,7 +3396,7 @@ export class Game {
     // full output hooks remain unported, as in unbuffed strengthened basics.
     projectile.nativeHouYiImpactRequests=[{combineId:request.physicalCombineId,rawNormalAmount:projectile.damage,damageType:NATIVE_DAMAGE_TYPE.physical},
       {combineId:request.magicCombineId,rawNormalAmount:projectile.nativeHouYiMagicAmount!.rawNormalAmount,damageType:NATIVE_DAMAGE_TYPE.magical,param15Raw:10}];
-    this.applyHouYiImpactPackets(source,target,projectile.nativeHouYiImpactRequests,projectile.nativeCritical,projectile.nativeLifesteal);
+    this.applyHouYiImpactPackets(source,target,projectile.nativeHouYiImpactRequests,projectile.nativeCritical,projectile.nativeLifesteal,projectile.nativeMagicLifesteal);
   }
 
   private advanceHouYiStrengthenedFanouts(snapshot:typeof this.houYiStrengthenedFanouts,deltaMs:number){
@@ -3405,7 +3414,7 @@ export class Game {
         const magic=nativeHouYiStrengthenedMagicNormalAmount(fanout.magicSnapshot,{actual169011Request:true,unchangedSourceRowAndParameters:true,actualMagicAttackSnapshotResolved:true,
           ordinarySingleOverlayNoSplit:true,noOptionalKeyedOrTargetTerms:true,noPayloadCoefficientOrSelectorOverride:true,noForcedDamageTypeOverride:true,normalCalculatorStageOnly:true});
         this.fireProjectile(source,target.pos,amount.rawBeforeModifiers,{pos:{...source.pos},velocity:{x:0,y:0},life:5,
-          nativeHouYiStrengthenedPending:{childIndex,targetId:target.id},nativeHouYiMagicAmount:magic,...(fanout.critical?{nativeCritical:fanout.critical}:{}),...(fanout.lifesteal?{nativeLifesteal:fanout.lifesteal}:{})});
+          nativeHouYiStrengthenedPending:{childIndex,targetId:target.id},nativeHouYiMagicAmount:magic,...(fanout.critical?{nativeCritical:fanout.critical}:{}),...(fanout.lifesteal?{nativeLifesteal:fanout.lifesteal}:{}),...(fanout.magicLifesteal?{nativeMagicLifesteal:fanout.magicLifesteal}:{})});
         created.add(this.projectiles[this.projectiles.length-1]);
       }
     }
@@ -3440,7 +3449,7 @@ export class Game {
     // output hooks remain explicitly unresolved rather than invented flat10.
     projectile.nativeHouYiImpactRequests=[{combineId:request.physicalCombineId,rawNormalAmount:projectile.damage,damageType:NATIVE_DAMAGE_TYPE.physical},
       {combineId:request.magicCombineId,rawNormalAmount:magic.rawNormalAmount,damageType:NATIVE_DAMAGE_TYPE.magical,param15Raw:request.param15Raw}];
-    this.applyHouYiImpactPackets(source,target,projectile.nativeHouYiImpactRequests,projectile.nativeCritical,projectile.nativeLifesteal);
+    this.applyHouYiImpactPackets(source,target,projectile.nativeHouYiImpactRequests,projectile.nativeCritical,projectile.nativeLifesteal,projectile.nativeMagicLifesteal);
   }
 
   private updateOrdinaryBasicProjectile(projectile:Projectile,deltaMs:number){
@@ -4514,7 +4523,7 @@ export class Game {
         const base=getHeroLevelBaseline('hou-yi',source.level).attack;
         const amount=nativeHouYiS2OrdinaryAmount(source.skillRanks[1],Math.trunc(source.attack),Math.trunc(base));
         const armor=nativeArmorStage({amount,defense:Math.trunc(enemy.magicArmor),targetLevel:enemy.level,flatPenetration:0,percentPenetrationBasisPoints:0,damageType:NATIVE_DAMAGE_TYPE.magical});
-        this.applyDamageAmount(source,enemy,armor.damage,2);
+        this.applyDamageAmount(source,enemy,armor.damage,2,this.captureOrdinaryLifesteal(source,1),NATIVE_HOU_YI_S2_PROFILE[track.part].damageCombineId,1);
         this.enterAfterglowSlow(source,enemy,track.slowCombineId,deltaMs);
         // This records the adapter's admitted combine dispatch, even when a
         // shield absorbs HP damage. Native global/death interleaving is separate.
@@ -4928,6 +4937,8 @@ export class Game {
       criticalHits:{...this.criticalHitDiagnostics,playerExtra54:this.equipmentCriticalExtra54.get(this.player)??0,
         scope:'configured-hero-basic-packets;normal-heroes-and-monsters;organ-immunity11' as const,rngPolicy:'browser-uniform-seeded-session;zero-rate-no-draw' as const,nativePipelineComplete:false as const},
       physicalLifesteal:{...this.lifestealDiagnostics,playerExtra54:this.equipmentLifestealExtra54.get(this.player)??0,
+        executionSelectorPolicy:0 as const,recoveryModifiersPolicy:'neutral' as const,integerHPBridge:'truncate-current-and-maximum' as const,nativePipelineComplete:false as const},
+      magicalLifesteal:{...this.magicalLifestealDiagnostics,playerExtra54:this.equipmentMagicalLifestealExtra54.get(this.player)??0,
         executionSelectorPolicy:0 as const,recoveryModifiersPolicy:'neutral' as const,integerHPBridge:'truncate-current-and-maximum' as const,nativePipelineComplete:false as const},
       arthurSelf:this.arthurSelf.get(this.player)?.presentation()??null,
       heroRegeneration:{...this.heroRegenerationDiagnostics,playerAccumulatorMs:this.heroRegeneration.get(this.player)?.accumulatorMs??0,

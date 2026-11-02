@@ -8,7 +8,7 @@ const root=fileURLToPath(new URL('../',import.meta.url));
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const pick=(row,keys)=>Object.fromEntries(keys.map(key=>{assert.ok(Object.hasOwn(row,key),`Missing runtime field ${key}`);return[key,row[key]];}));
 const equipmentFields=['id','name','buyPriceRaw','salePriceRaw','usageMaskRaw','prerequisiteIds','description','description2','additionalDescription'];
-const rawFields=['bType','bLevel','bShowID','wMaxOwnCount','bForbidInShop','dwPhyAttack','dwMagicAttack','dwHealthPoint','dwMagicPoint','dwPhyDefence','dwMagicDefence','dwCDReduce','dwMoveSpeed','dwAttackSpeed','dwCriticalHit','dwHealthSteal'];
+const rawFields=['bType','bLevel','bShowID','wMaxOwnCount','bForbidInShop','dwPhyAttack','dwMagicAttack','dwHealthPoint','dwMagicPoint','dwPhyDefence','dwMagicDefence','dwCDReduce','dwMoveSpeed','dwAttackSpeed','dwCriticalHit','dwHealthSteal','dwMgcHemophagia'];
 
 /** Derived delivery projections. Full source records and evidence stay intact. */
 export async function prepareRuntimeProfiles({outputRoot=root,check=false}={}){

@@ -27,7 +27,7 @@ export const DUEL_COMMANDS = [
   'duel-attack', 'duel-hold-attack', 'duel-s1', 'duel-s2', 'duel-r',
   'duel-target-near', 'duel-target-far', 'duel-target-side', 'duel-low-health', 'duel-enemy-attack',
   'duel-player-die', 'duel-target-die', 'duel-recall', 'duel-recovery', 'duel-flash',
-  'duel-buy-critical', 'duel-sell-critical', 'duel-buy-lifesteal', 'duel-sell-lifesteal', 'duel-player-low-health',
+  'duel-buy-critical', 'duel-sell-critical', 'duel-buy-lifesteal', 'duel-sell-lifesteal', 'duel-player-low-health', 'duel-buy-magic-lifesteal', 'duel-sell-magic-lifesteal',
 ] as const;
 export type DuelCommand = typeof DUEL_COMMANDS[number];
 
@@ -44,6 +44,7 @@ export class HeroDuelScenario {
   private lastBatch: PlayerInputCommand[] = [];
   private equipmentTouched = false;
   private lifestealTouched = false;
+  private magicalLifestealTouched = false;
 
   constructor(hero: HeroId, rank: number,readonly targetKind:DuelTargetKind='hero') {
     this.game = new Game(hero);
@@ -94,9 +95,11 @@ export class HeroDuelScenario {
   }
 
   command(kind: DuelCommand) {
-    if(kind==='duel-buy-critical'||kind==='duel-sell-critical'||kind==='duel-buy-lifesteal'||kind==='duel-sell-lifesteal'){
+    if(kind==='duel-buy-critical'||kind==='duel-sell-critical'||kind==='duel-buy-lifesteal'||kind==='duel-sell-lifesteal'||kind==='duel-buy-magic-lifesteal'||kind==='duel-sell-magic-lifesteal'){
       this.equipmentTouched=true;
-      const lifesteal=kind.endsWith('lifesteal'),id=lifesteal?'1114':'1113',name=lifesteal?'Vampiric Scythe':'Pugilist’s Gauntlet';
+      const magical=kind.endsWith('magic-lifesteal'),lifesteal=!magical&&kind.endsWith('lifesteal');
+      const id=magical?'1217':lifesteal?'1114':'1113',name=magical?'Mystic Page':lifesteal?'Vampiric Scythe':'Pugilist’s Gauntlet';
+      if(magical)this.magicalLifestealTouched=true;
       if(lifesteal)this.lifestealTouched=true;
       if(kind.startsWith('duel-buy-')){
         const quote=this.game.getEquipmentQuote(id);
@@ -148,7 +151,7 @@ export class HeroDuelScenario {
     return 'Input queued in order for the next logical frame';
   }
 
-  report(diagnostics?:Pick<ReturnType<Game['renderState']>,'criticalHits'|'physicalLifesteal'>) {
+  report(diagnostics?:Pick<ReturnType<Game['renderState']>,'criticalHits'|'physicalLifesteal'|'magicalLifesteal'>) {
     const combat=this.equipmentTouched?(diagnostics??this.game.renderState()):undefined;
     const actor = (u: Unit) => ({ id: u.id, hero: u.heroId, health: u.hp, maximumHealth: u.maxHp, mana: u.mana, maximumMana: u.maxMana,
       dead: u.dead, respawnSeconds: u.respawn, gold: u.gold, level: u.level, xp: u.xp, kills: u.kills, deaths: u.deaths,
@@ -156,7 +159,7 @@ export class HeroDuelScenario {
     return { player: actor(this.player), target: actor(this.target), heldAttack: this.heldAttack, enemyAttackPending: this.enemyAttackPending,
       pending: this.pending.slice(), lastBatch: this.lastBatch.slice(), lastSkillResults: this.lastSkillResults.map(r => ({ ...r })),
       ...(this.targetKind==='hero'?{}:{targetKind:this.targetKind,targetName:this.target.name}),
-      ...(this.equipmentTouched?{equipment:{inventory:[...this.player.inventory],critical:combat!.criticalHits,...(this.lifestealTouched?{lifesteal:combat!.physicalLifesteal}:{})}}:{}),
+      ...(this.equipmentTouched?{equipment:{inventory:[...this.player.inventory],critical:combat!.criticalHits,...(this.lifestealTouched?{lifesteal:combat!.physicalLifesteal}:{}),...(this.magicalLifestealTouched?{magicalLifesteal:combat!.magicalLifesteal}:{})}}:{}),
       heroIncomePolicy: 'current Game practice rewards' as const };
   }
 }

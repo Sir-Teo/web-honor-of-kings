@@ -1,0 +1,1244 @@
+{
+  "schemaVersion": 1,
+  "authority": "Exact magical snapshot source joins and whole original shared lifesteal/healing-service execution; controlled magical/physical wrong-slot cases. Offline host only; no target calls.",
+  "nativeImage": {
+    "sourceSha256": "faa93bebc938dc2161d883adf447035b59610129ca3aa56ce2ad48fee4fa29ea",
+    "derivedSha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+  },
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/physical-lifesteal.json",
+      "sha256": "4afa2a433b272762aa4947ff3fa1828fdc3febee4ca2aab5af4897b099bb29cc"
+    },
+    {
+      "url": "/reference/native-equipment/stat-application.json",
+      "sha256": "dd0e79ce849b87d29c761b5ed2c92dfb536918b88620f368109c9f9480fbf424"
+    }
+  ],
+  "originalRelativeRelocations": [
+    {
+      "slotRva": "0x4773200",
+      "targetRva": "0x2fea13c"
+    },
+    {
+      "slotRva": "0x4aecc20",
+      "targetRva": "0x2fe9470"
+    },
+    {
+      "slotRva": "0x4aecbb0",
+      "targetRva": "0x2fe8784"
+    },
+    {
+      "slotRva": "0x4ac4b48",
+      "targetRva": "0x2c2e208"
+    },
+    {
+      "slotRva": "0x4b2ad30",
+      "targetRva": "0x35962b8"
+    }
+  ],
+  "code": [
+    {
+      "name": "magical versus physical snapshot selection",
+      "rva": "0x2fe9528",
+      "length": 120,
+      "sha256": "93a8179eb3faa77c1b41dd6318d26b08199310a0d6b009290b048a7d60dc2542",
+      "bytesHex": "88fe40b91f090071000100541f05007140010054fb031f2a8801003597ca40b988ba40b90b000014f7031f2a88c240b99b9a40b90700001497ce40b9fb031f2a88be40b903000014f7031f2ae8031f2a89c640b93601080b1701003408d800f0e0031aaae10314aae203172a08d945f900013fd61600160b",
+      "assembly": [
+        "2fe9528: ldr w8, [x20, #0xfc]",
+        "2fe952c: cmp w8, #2",
+        "2fe9530: b.eq #0x2fe9550",
+        "2fe9534: cmp w8, #1",
+        "2fe9538: b.eq #0x2fe9560",
+        "2fe953c: mov w27, wzr",
+        "2fe9540: cbnz w8, #0x2fe9570",
+        "2fe9544: ldr w23, [x20, #0xc8]",
+        "2fe9548: ldr w8, [x20, #0xb8]",
+        "2fe954c: b #0x2fe9578",
+        "2fe9550: mov w23, wzr",
+        "2fe9554: ldr w8, [x20, #0xc0]",
+        "2fe9558: ldr w27, [x20, #0x98]",
+        "2fe955c: b #0x2fe9578",
+        "2fe9560: ldr w23, [x20, #0xcc]",
+        "2fe9564: mov w27, wzr",
+        "2fe9568: ldr w8, [x20, #0xbc]",
+        "2fe956c: b #0x2fe9578",
+        "2fe9570: mov w23, wzr",
+        "2fe9574: mov w8, wzr",
+        "2fe9578: ldr w9, [x20, #0xc4]",
+        "2fe957c: add w22, w9, w8",
+        "2fe9580: cbz w23, #0x2fe95a0",
+        "2fe9584: adrp x8, #0x4aec000",
+        "2fe9588: mov x0, x26",
+        "2fe958c: mov x1, x20",
+        "2fe9590: mov w2, w23",
+        "2fe9594: ldr x8, [x8, #0xbb0]",
+        "2fe9598: blr x8",
+        "2fe959c: add w22, w0, w22"
+      ]
+    },
+    {
+      "name": "sourceController special live-stat route",
+      "rva": "0x2fe94ac",
+      "length": 124,
+      "sha256": "1c4ac9a12fa118daab02a661159fc37aa70fe1f887334677d6e88660a32f3c38",
+      "bytesHex": "0a2440f9f903022afa0300aa09ad40f953294139490300b42a0d40b90b6141b95f010b6bc102005429b542b93f0500716b02005489fe40b9d6d600f03f090071605500543f050071605600546958003508c540f921008052e2031f2a00e942f9c8a645f900013fd6a80240f9f703002a08c540f9006941f9b1020014",
+      "assembly": [
+        "2fe94ac: ldr x10, [x0, #0x48]",
+        "2fe94b0: mov w25, w2",
+        "2fe94b4: mov x26, x0",
+        "2fe94b8: ldr x9, [x8, #0x158]",
+        "2fe94bc: ldrb w19, [x10, #0x4a]",
+        "2fe94c0: cbz x9, #0x2fe9528",
+        "2fe94c4: ldr w10, [x9, #0xc]",
+        "2fe94c8: ldr w11, [x8, #0x160]",
+        "2fe94cc: cmp w10, w11",
+        "2fe94d0: b.ne #0x2fe9528",
+        "2fe94d4: ldr w9, [x9, #0x2b4]",
+        "2fe94d8: cmp w9, #1",
+        "2fe94dc: b.lt #0x2fe9528",
+        "2fe94e0: ldr w9, [x20, #0xfc]",
+        "2fe94e4: adrp x22, #0x4ac4000",
+        "2fe94e8: cmp w9, #2",
+        "2fe94ec: b.eq #0x2fe9f98",
+        "2fe94f0: cmp w9, #1",
+        "2fe94f4: b.eq #0x2fe9fc0",
+        "2fe94f8: cbnz w9, #0x2fea004",
+        "2fe94fc: ldr x8, [x8, #0x188]",
+        "2fe9500: mov w1, #1",
+        "2fe9504: mov w2, wzr",
+        "2fe9508: ldr x0, [x8, #0x5d0]",
+        "2fe950c: ldr x8, [x22, #0xb48]",
+        "2fe9510: blr x8",
+        "2fe9514: ldr x8, [x21]",
+        "2fe9518: mov w23, w0",
+        "2fe951c: ldr x8, [x8, #0x188]",
+        "2fe9520: ldr x0, [x8, #0x2d0]",
+        "2fe9524: b #0x2fe9fe8"
+      ]
+    },
+    {
+      "name": "magical Property10 snapshot writer",
+      "rva": "0x2c7afa0",
+      "length": 32,
+      "sha256": "9f0f6bbefcb8cf3860a7f9e48c61b453f3bc4f4bde4f922f4c8cb5e72088dd15",
+      "bytesHex": "08a745f9a90240f921008052e2031f2a29c540f9208141f900013fd6c04e00b9",
+      "assembly": [
+        "2c7afa0: ldr x8, [x24, #0xb48]",
+        "2c7afa4: ldr x9, [x21]",
+        "2c7afa8: mov w1, #1",
+        "2c7afac: mov w2, wzr",
+        "2c7afb0: ldr x9, [x9, #0x188]",
+        "2c7afb4: ldr x0, [x9, #0x300]",
+        "2c7afb8: blr x8",
+        "2c7afbc: str w0, [x22, #0x4c]"
+      ]
+    },
+    {
+      "name": "Property25 and26 snapshot writers",
+      "rva": "0x2c7af6c",
+      "length": 52,
+      "sha256": "19a8ab08b61b0549ec62f0228db53c6074807c27a19ac11ab593b7e2a61ef704",
+      "bytesHex": "a90240f929c540f9200143f900013fd6c05e00b908a745f9a90240f921008052e2031f2a29c540f920e942f900013fd6c05a00b9",
+      "assembly": [
+        "2c7af6c: ldr x9, [x21]",
+        "2c7af70: ldr x9, [x9, #0x188]",
+        "2c7af74: ldr x0, [x9, #0x600]",
+        "2c7af78: blr x8",
+        "2c7af7c: str w0, [x22, #0x5c]",
+        "2c7af80: ldr x8, [x24, #0xb48]",
+        "2c7af84: ldr x9, [x21]",
+        "2c7af88: mov w1, #1",
+        "2c7af8c: mov w2, wzr",
+        "2c7af90: ldr x9, [x9, #0x188]",
+        "2c7af94: ldr x0, [x9, #0x5d0]",
+        "2c7af98: blr x8",
+        "2c7af9c: str w0, [x22, #0x58]"
+      ]
+    },
+    {
+      "name": "snapshot fields40..5F copied into HurtB0..CF",
+      "rva": "0x412e4fc",
+      "length": 52,
+      "sha256": "96266ef0253c8145b1fa2a48822befe25dc21cba2447bf5d85dffa5486cfc8fd",
+      "bytesHex": "81824cad880206918262c03d610204ad607240f969ea40b9621e803d82064ead00c1c53c836ec03d60c28c3c628605ad632a803d",
+      "assembly": [
+        "412e4fc: ldp q1, q0, [x20, #0x190]",
+        "412e500: add x8, x20, #0x180",
+        "412e504: ldr q2, [x20, #0x180]",
+        "412e508: stp q1, q0, [x19, #0x80]",
+        "412e50c: ldr x0, [x19, #0xe0]",
+        "412e510: ldr w9, [x19, #0xe8]",
+        "412e514: str q2, [x19, #0x70]",
+        "412e518: ldp q2, q1, [x20, #0x1c0]",
+        "412e51c: ldur q0, [x8, #0x5c]",
+        "412e520: ldr q3, [x20, #0x1b0]",
+        "412e524: stur q0, [x19, #0xcc]",
+        "412e528: stp q2, q1, [x19, #0xb0]",
+        "412e52c: str q3, [x19, #0xa0]"
+      ]
+    },
+    {
+      "name": "ordinary Property10 zero initializer",
+      "rva": "0x2fd1214",
+      "length": 48,
+      "sha256": "5a0c6d6cbdeab45dfd9f8891408bd52e5ea5925a22fab11d487b665da096f108",
+      "bytesHex": "680240f9e1430091e00313aa42018052e3031f2ae4031f2a088540f9e5031f2ae6031f2a27008052ff03003900013fd6",
+      "assembly": [
+        "2fd1214: ldr x8, [x19]",
+        "2fd1218: add x1, sp, #0x10",
+        "2fd121c: mov x0, x19",
+        "2fd1220: mov w2, #0xa",
+        "2fd1224: mov w3, wzr",
+        "2fd1228: mov w4, wzr",
+        "2fd122c: ldr x8, [x8, #0x108]",
+        "2fd1230: mov w5, wzr",
+        "2fd1234: mov w6, wzr",
+        "2fd1238: mov w7, #1",
+        "2fd123c: strb wzr, [sp]",
+        "2fd1240: blr x8"
+      ]
+    },
+    {
+      "name": "equipment raw magical lifesteal selector",
+      "rva": "0x431e92c",
+      "length": 12,
+      "sha256": "dd8f805d877d92b47e2f14ff8adfa6a4d617c80c587bf5f412b1cd537cb22f83",
+      "bytesHex": "080140f9004142b9c0035fd6",
+      "assembly": [
+        "431e92c: ldr x8, [x8]",
+        "431e930: ldr w0, [x8, #0x240]",
+        "431e934: ret "
+      ]
+    },
+    {
+      "name": "magical value26 coefficient M/N consumer",
+      "rva": "0x2fe8784",
+      "length": 104,
+      "sha256": "9f3e076f4a9e6577781e4978671c8a0a64ecaf293183ce87529a201c7751b201",
+      "bytesHex": "082440f9c80100b429fc40b9c90000343f05007121010054090680528a05805203000014090580528a0480520a696ab8086969b803000014e8031f2aea031f2a297040b90801020b28210a1b1f050071ab00005409e28452497c091b200dc81ac0035fd6e0031f2a",
+      "assembly": [
+        "2fe8784: ldr x8, [x0, #0x48]",
+        "2fe8788: cbz x8, #0x2fe87c0",
+        "2fe878c: ldr w9, [x1, #0xfc]",
+        "2fe8790: cbz w9, #0x2fe87a8",
+        "2fe8794: cmp w9, #1",
+        "2fe8798: b.ne #0x2fe87bc",
+        "2fe879c: mov w9, #0x30",
+        "2fe87a0: mov w10, #0x2c",
+        "2fe87a4: b #0x2fe87b0",
+        "2fe87a8: mov w9, #0x28",
+        "2fe87ac: mov w10, #0x24",
+        "2fe87b0: ldr w10, [x8, x10]",
+        "2fe87b4: ldr w8, [x8, x9]",
+        "2fe87b8: b #0x2fe87c4",
+        "2fe87bc: mov w8, wzr",
+        "2fe87c0: mov w10, wzr",
+        "2fe87c4: ldr w9, [x1, #0x70]",
+        "2fe87c8: add w8, w8, w2",
+        "2fe87cc: madd w8, w9, w10, w8",
+        "2fe87d0: cmp w8, #1",
+        "2fe87d4: b.lt #0x2fe87e8",
+        "2fe87d8: mov w9, #0x2710",
+        "2fe87dc: mul w9, w2, w9",
+        "2fe87e0: sdiv w0, w9, w8",
+        "2fe87e4: ret ",
+        "2fe87e8: mov w0, wzr"
+      ]
+    },
+    {
+      "name": "shared two-stage truncation and coefficient selector",
+      "rva": "0x2fe9c44",
+      "length": 128,
+      "sha256": "63dbceb8ccd3df48e2391f7da560b3c7b4de65662395d0b136fec3d559b07e24",
+      "bytesHex": "6803190ba9759152691bad728b2e41b9ca7e081be87e081b7f0500714a7d299b087d299ba9c39c1a4bfd7fd34afd6c934a010b0beb4f40b90cfd7fd308fd6c9308010c0b297d0a1b6bc1981aaa7591526a1bad72687d081b297d2a9b087d2a9b2afd7fd329fd6c930bfd7fd308fd6c9329010a0b08010b0b3601080b13040034",
+      "assembly": [
+        "2fe9c44: add w8, w27, w25",
+        "2fe9c48: mov w9, #0x8bad",
+        "2fe9c4c: movk w9, #0x68db, lsl #16",
+        "2fe9c50: ldr w11, [x20, #0x12c]",
+        "2fe9c54: mul w10, w22, w8",
+        "2fe9c58: mul w8, w23, w8",
+        "2fe9c5c: cmp w11, #1",
+        "2fe9c60: smull x10, w10, w9",
+        "2fe9c64: smull x8, w8, w9",
+        "2fe9c68: csel w9, w29, w28, gt",
+        "2fe9c6c: lsr x11, x10, #0x3f",
+        "2fe9c70: asr x10, x10, #0x2c",
+        "2fe9c74: add w10, w10, w11",
+        "2fe9c78: ldr w11, [sp, #0x4c]",
+        "2fe9c7c: lsr x12, x8, #0x3f",
+        "2fe9c80: asr x8, x8, #0x2c",
+        "2fe9c84: add w8, w8, w12",
+        "2fe9c88: mul w9, w9, w10",
+        "2fe9c8c: csel w11, w11, w24, gt",
+        "2fe9c90: mov w10, #0x8bad",
+        "2fe9c94: movk w10, #0x68db, lsl #16",
+        "2fe9c98: mul w8, w11, w8",
+        "2fe9c9c: smull x9, w9, w10",
+        "2fe9ca0: smull x8, w8, w10",
+        "2fe9ca4: lsr x10, x9, #0x3f",
+        "2fe9ca8: asr x9, x9, #0x2c",
+        "2fe9cac: lsr x11, x8, #0x3f",
+        "2fe9cb0: asr x8, x8, #0x2c",
+        "2fe9cb4: add w9, w9, w10",
+        "2fe9cb8: add w8, w8, w11",
+        "2fe9cbc: add w22, w9, w8",
+        "2fe9cc0: cbz w19, #0x2fe9d40"
+      ]
+    },
+    {
+      "name": "target Organ exclusion before consumer",
+      "rva": "0x2fe6b98",
+      "length": 60,
+      "sha256": "4e083411e3de763bc282058205ce7f99a59e421f6ad8252d7c9202d30ea58ac4",
+      "bytesHex": "280340f9c80100b4090d40b98a6240b93f010a6b41010054085940b91f090071e0000054e80240f9086140f9e00317aae10314aa00013fd6620340b9",
+      "assembly": [
+        "2fe6b98: ldr x8, [x25]",
+        "2fe6b9c: cbz x8, #0x2fe6bd4",
+        "2fe6ba0: ldr w9, [x8, #0xc]",
+        "2fe6ba4: ldr w10, [x20, #0x60]",
+        "2fe6ba8: cmp w9, w10",
+        "2fe6bac: b.ne #0x2fe6bd4",
+        "2fe6bb0: ldr w8, [x8, #0x58]",
+        "2fe6bb4: cmp w8, #2",
+        "2fe6bb8: b.eq #0x2fe6bd4",
+        "2fe6bbc: ldr x8, [x23]",
+        "2fe6bc0: ldr x8, [x8, #0xc0]",
+        "2fe6bc4: mov x0, x23",
+        "2fe6bc8: mov x1, x20",
+        "2fe6bcc: blr x8",
+        "2fe6bd0: ldr w2, [x27]"
+      ]
+    },
+    {
+      "name": "source positiveheal and inhibit308 request",
+      "rva": "0x2fe9dc8",
+      "length": 208,
+      "sha256": "c3849545e4608f425b1d487097cd49efa4b9b3f8c5bc72c3cc985f946de6f277",
+      "bytesHex": "df0600712b0a00540900eed2a80240f9ff7f05a9e93300f9680100b4090d40b98a4a40b93f010a6be10000548082c43ce82b00f9e083853c090940b929050011090900b928ce00d089db00d008f947f9f66b00b9180140f9080340f900f541f9280944f9e2430191e1031aaa00013fd6a80240f919d800d000c540f9284b43f9e1031f2ae2031f2a00013fd6a80240f9f703002a00ad40f9c00100b4090c40b90a6141b93f010a6b41010054080843b909da00b01f010071289946f9f6c3961ae103162aa200805200013fd6a80240f9",
+      "assembly": [
+        "2fe9dc8: cmp w22, #1",
+        "2fe9dcc: b.lt #0x2fe9f10",
+        "2fe9dd0: mov x9, #0x7000000000000000",
+        "2fe9dd4: ldr x8, [x21]",
+        "2fe9dd8: stp xzr, xzr, [sp, #0x50]",
+        "2fe9ddc: str x9, [sp, #0x60]",
+        "2fe9de0: cbz x8, #0x2fe9e0c",
+        "2fe9de4: ldr w9, [x8, #0xc]",
+        "2fe9de8: ldr w10, [x20, #0x48]",
+        "2fe9dec: cmp w9, w10",
+        "2fe9df0: b.ne #0x2fe9e0c",
+        "2fe9df4: ldur q0, [x20, #0x48]",
+        "2fe9df8: str x8, [sp, #0x50]",
+        "2fe9dfc: stur q0, [sp, #0x58]",
+        "2fe9e00: ldr w9, [x8, #8]",
+        "2fe9e04: add w9, w9, #1",
+        "2fe9e08: str w9, [x8, #8]",
+        "2fe9e0c: adrp x8, #0x49af000",
+        "2fe9e10: adrp x9, #0x4b5b000",
+        "2fe9e14: ldr x8, [x8, #0xff0]",
+        "2fe9e18: str w22, [sp, #0x68]",
+        "2fe9e1c: ldr x24, [x8]",
+        "2fe9e20: ldr x8, [x24]",
+        "2fe9e24: ldr x0, [x8, #0x3e8]",
+        "2fe9e28: ldr x8, [x9, #0x810]",
+        "2fe9e2c: add x2, sp, #0x50",
+        "2fe9e30: mov x1, x26",
+        "2fe9e34: blr x8",
+        "2fe9e38: ldr x8, [x21]",
+        "2fe9e3c: adrp x25, #0x4aeb000",
+        "2fe9e40: ldr x0, [x8, #0x188]",
+        "2fe9e44: ldr x8, [x25, #0x690]",
+        "2fe9e48: mov w1, wzr",
+        "2fe9e4c: mov w2, wzr",
+        "2fe9e50: blr x8",
+        "2fe9e54: ldr x8, [x21]",
+        "2fe9e58: mov w23, w0",
+        "2fe9e5c: ldr x0, [x8, #0x158]",
+        "2fe9e60: cbz x0, #0x2fe9e98",
+        "2fe9e64: ldr w9, [x0, #0xc]",
+        "2fe9e68: ldr w10, [x8, #0x160]",
+        "2fe9e6c: cmp w9, w10",
+        "2fe9e70: b.ne #0x2fe9e98",
+        "2fe9e74: ldr w8, [x0, #0x308]",
+        "2fe9e78: adrp x9, #0x4b2a000",
+        "2fe9e7c: cmp w8, #0",
+        "2fe9e80: ldr x8, [x9, #0xd30]",
+        "2fe9e84: csel w22, wzr, w22, gt",
+        "2fe9e88: mov w1, w22",
+        "2fe9e8c: mov w2, #5",
+        "2fe9e90: blr x8",
+        "2fe9e94: ldr x8, [x21]"
+      ]
+    }
+  ],
+  "battleParameterSource": {
+    "tableId": 208,
+    "key": "2903ea52db98459f",
+    "sha256": "a8a45fc80e59b29556f283476167f9720c53b2099d866610efd301c721d7d3bf",
+    "rowOffset": 152,
+    "rowSha256": "e7b05e5cc30ac67c7745c4f6caf6c9b85d5da9092119dc8aa5f900e24ab7eae8",
+    "magicValueM": 10,
+    "magicValueN": 70,
+    "hemophagiaUseTherapicFormulaByte4a": 1,
+    "recoveryUseMultiplicationByte49": 0
+  },
+  "consumerFixtures": [
+    {
+      "input": {
+        "stageDamage": 333,
+        "rate10": 2000,
+        "coefficient118": 10000,
+        "selector12c": 0,
+        "coefficient11c": 0,
+        "allVamp47": 0,
+        "value26": 0,
+        "targetKind": 0,
+        "sourceInhibit308": 0,
+        "sourceValid": true,
+        "physicalRate9": 0,
+        "physicalValue25": 0
+      },
+      "requests": [
+        {
+          "controller": "0x205000",
+          "amount": 66,
+          "type": 5
+        }
+      ],
+      "externalCalls": [
+        "0x4a93330",
+        "0x4a93330",
+        "0x4a40f10",
+        "0x4a4e9c8",
+        "0x4a4e9c8",
+        "0x4b370f8",
+        "0x20e860",
+        "0x4a40f10",
+        "0x4a93330",
+        "0x4b5b810",
+        "0x4b2ad30",
+        "0x4b5b820"
+      ],
+      "sourceHpUnchanged": true
+    },
+    {
+      "input": {
+        "stageDamage": 333,
+        "rate10": 2000,
+        "coefficient118": 3000,
+        "selector12c": 0,
+        "coefficient11c": 0,
+        "allVamp47": 0,
+        "value26": 0,
+        "targetKind": 0,
+        "sourceInhibit308": 0,
+        "sourceValid": true,
+        "physicalRate9": 0,
+        "physicalValue25": 0
+      },
+      "requests": [
+        {
+          "controller": "0x205000",
+          "amount": 19,
+          "type": 5
+        }
+      ],
+      "externalCalls": [
+        "0x4a93330",
+        "0x4a93330",
+        "0x4a40f10",
+        "0x4a4e9c8",
+        "0x4a4e9c8",
+        "0x4b370f8",
+        "0x20e860",
+        "0x4a40f10",
+        "0x4a93330",
+        "0x4b5b810",
+        "0x4b2ad30",
+        "0x4b5b820"
+      ],
+      "sourceHpUnchanged": true
+    },
+    {
+      "input": {
+        "stageDamage": 333,
+        "rate10": 2000,
+        "coefficient118": 10000,
+        "selector12c": 1,
+        "coefficient11c": 0,
+        "allVamp47": 0,
+        "value26": 0,
+        "targetKind": 0,
+        "sourceInhibit308": 0,
+        "sourceValid": true,
+        "physicalRate9": 0,
+        "physicalValue25": 0
+      },
+      "requests": [
+        {
+          "controller": "0x205000",
+          "amount": 66,
+          "type": 5
+        }
+      ],
+      "externalCalls": [
+        "0x4a93330",
+        "0x4a93330",
+        "0x4a40f10",
+        "0x4a4e9c8",
+        "0x4a4e9c8",
+        "0x4b370f8",
+        "0x20e860",
+        "0x4a40f10",
+        "0x4a93330",
+        "0x4b5b810",
+        "0x4b2ad30",
+        "0x4b5b820"
+      ],
+      "sourceHpUnchanged": true
+    },
+    {
+      "input": {
+        "stageDamage": 333,
+        "rate10": 2000,
+        "coefficient118": 10000,
+        "selector12c": 2,
+        "coefficient11c": 0,
+        "allVamp47": 0,
+        "value26": 0,
+        "targetKind": 0,
+        "sourceInhibit308": 0,
+        "sourceValid": true,
+        "physicalRate9": 0,
+        "physicalValue25": 0
+      },
+      "requests": [],
+      "externalCalls": [
+        "0x4a93330",
+        "0x4a93330",
+        "0x4a40f10",
+        "0x4a4e9c8",
+        "0x4a4e9c8",
+        "0x4b370f8",
+        "0x20e860",
+        "0x4a40f10",
+        "0x4a93330"
+      ],
+      "sourceHpUnchanged": true
+    },
+    {
+      "input": {
+        "stageDamage": 333,
+        "rate10": 2000,
+        "coefficient118": 10000,
+        "selector12c": 2,
+        "coefficient11c": 10000,
+        "allVamp47": 0,
+        "value26": 0,
+        "targetKind": 0,
+        "sourceInhibit308": 0,
+        "sourceValid": true,
+        "physicalRate9": 0,
+        "physicalValue25": 0
+      },
+      "requests": [
+        {
+          "controller": "0x205000",
+          "amount": 66,
+          "type": 5
+        }
+      ],
+      "externalCalls": [
+        "0x4a93330",
+        "0x4a93330",
+        "0x4a40f10",
+        "0x4a4e9c8",
+        "0x4a4e9c8",
+        "0x4b370f8",
+        "0x20e860",
+        "0x4a40f10",
+        "0x4a93330",
+        "0x4b5b810",
+        "0x4b2ad30",
+        "0x4b5b820"
+      ],
+      "sourceHpUnchanged": true
+    },
+    {
+      "input": {
+        "stageDamage": 333,
+        "rate10": 0,
+        "coefficient118": 10000,
+        "selector12c": 0,
+        "coefficient11c": 0,
+        "allVamp47": 0,
+        "value26": 0,
+        "targetKind": 0,
+        "sourceInhibit308": 0,
+        "sourceValid": true,
+        "physicalRate9": 0,
+        "physicalValue25": 0
+      },
+      "requests": [],
+      "externalCalls": [
+        "0x4a93330",
+        "0x4a93330",
+        "0x4a40f10",
+        "0x4a4e9c8",
+        "0x4a4e9c8",
+        "0x4b370f8",
+        "0x20e860",
+        "0x4a40f10",
+        "0x4a93330"
+      ],
+      "sourceHpUnchanged": true
+    },
+    {
+      "input": {
+        "stageDamage": 333,
+        "rate10": -1000,
+        "coefficient118": 10000,
+        "selector12c": 0,
+        "coefficient11c": 0,
+        "allVamp47": 0,
+        "value26": 0,
+        "targetKind": 0,
+        "sourceInhibit308": 0,
+        "sourceValid": true,
+        "physicalRate9": 0,
+        "physicalValue25": 0
+      },
+      "requests": [],
+      "externalCalls": [
+        "0x4a93330",
+        "0x4a93330",
+        "0x4a40f10",
+        "0x4a4e9c8",
+        "0x4a4e9c8",
+        "0x4b370f8",
+        "0x20e860",
+        "0x4a40f10",
+        "0x4a93330"
+      ],
+      "sourceHpUnchanged": true
+    },
+    {
+      "input": {
+        "stageDamage": 0,
+        "rate10": 2000,
+        "coefficient118": 10000,
+        "selector12c": 0,
+        "coefficient11c": 0,
+        "allVamp47": 0,
+        "value26": 0,
+        "targetKind": 0,
+        "sourceInhibit308": 0,
+        "sourceValid": true,
+        "physicalRate9": 0,
+        "physicalValue25": 0
+      },
+      "requests": [],
+      "externalCalls": [
+        "0x4a93330",
+        "0x4a93330",
+        "0x4a40f10",
+        "0x4a4e9c8",
+        "0x4a4e9c8",
+        "0x4b370f8",
+        "0x20e860",
+        "0x4a40f10",
+        "0x4a93330"
+      ],
+      "sourceHpUnchanged": true
+    },
+    {
+      "input": {
+        "stageDamage": 333,
+        "rate10": 1234,
+        "coefficient118": 3000,
+        "selector12c": 0,
+        "coefficient11c": 0,
+        "allVamp47": 0,
+        "value26": 0,
+        "targetKind": 0,
+        "sourceInhibit308": 0,
+        "sourceValid": true,
+        "physicalRate9": 0,
+        "physicalValue25": 0
+      },
+      "requests": [
+        {
+          "controller": "0x205000",
+          "amount": 12,
+          "type": 5
+        }
+      ],
+      "externalCalls": [
+        "0x4a93330",
+        "0x4a93330",
+        "0x4a40f10",
+        "0x4a4e9c8",
+        "0x4a4e9c8",
+        "0x4b370f8",
+        "0x20e860",
+        "0x4a40f10",
+        "0x4a93330",
+        "0x4b5b810",
+        "0x4b2ad30",
+        "0x4b5b820"
+      ],
+      "sourceHpUnchanged": true
+    },
+    {
+      "input": {
+        "stageDamage": 333,
+        "rate10": 2000,
+        "coefficient118": 10000,
+        "selector12c": 0,
+        "coefficient11c": 0,
+        "allVamp47": 1000,
+        "value26": 0,
+        "targetKind": 0,
+        "sourceInhibit308": 0,
+        "sourceValid": true,
+        "physicalRate9": 0,
+        "physicalValue25": 0
+      },
+      "requests": [
+        {
+          "controller": "0x205000",
+          "amount": 99,
+          "type": 5
+        }
+      ],
+      "externalCalls": [
+        "0x4a93330",
+        "0x4a93330",
+        "0x4a40f10",
+        "0x4a4e9c8",
+        "0x4a4e9c8",
+        "0x4b370f8",
+        "0x20e860",
+        "0x4a40f10",
+        "0x4a93330",
+        "0x4b5b810",
+        "0x4b2ad30",
+        "0x4b5b820"
+      ],
+      "sourceHpUnchanged": true
+    },
+    {
+      "input": {
+        "stageDamage": 333,
+        "rate10": 2000,
+        "coefficient118": 10000,
+        "selector12c": 0,
+        "coefficient11c": 0,
+        "allVamp47": 0,
+        "value26": 80,
+        "targetKind": 0,
+        "sourceInhibit308": 0,
+        "sourceValid": true,
+        "physicalRate9": 0,
+        "physicalValue25": 0
+      },
+      "requests": [
+        {
+          "controller": "0x205000",
+          "amount": 233,
+          "type": 5
+        }
+      ],
+      "externalCalls": [
+        "0x4a93330",
+        "0x4a93330",
+        "0x4a40f10",
+        "0x4a4e9c8",
+        "0x4a4e9c8",
+        "0x4b370f8",
+        "0x20e860",
+        "0x4a40f10",
+        "0x4a93330",
+        "0x4b5b810",
+        "0x4b2ad30",
+        "0x4b5b820"
+      ],
+      "sourceHpUnchanged": true
+    },
+    {
+      "input": {
+        "stageDamage": 333,
+        "rate10": 2000,
+        "coefficient118": 10000,
+        "selector12c": 0,
+        "coefficient11c": 0,
+        "allVamp47": 0,
+        "value26": 0,
+        "targetKind": 1,
+        "sourceInhibit308": 0,
+        "sourceValid": true,
+        "physicalRate9": 0,
+        "physicalValue25": 0
+      },
+      "requests": [
+        {
+          "controller": "0x205000",
+          "amount": 66,
+          "type": 5
+        }
+      ],
+      "externalCalls": [
+        "0x4a93330",
+        "0x4a93330",
+        "0x4a40f10",
+        "0x4a4e9c8",
+        "0x4a4e9c8",
+        "0x4b370f8",
+        "0x20e860",
+        "0x4a40f10",
+        "0x4a93330",
+        "0x4b5b810",
+        "0x4b2ad30",
+        "0x4b5b820"
+      ],
+      "sourceHpUnchanged": true
+    },
+    {
+      "input": {
+        "stageDamage": 333,
+        "rate10": 2000,
+        "coefficient118": 10000,
+        "selector12c": 0,
+        "coefficient11c": 0,
+        "allVamp47": 0,
+        "value26": 0,
+        "targetKind": 2,
+        "sourceInhibit308": 0,
+        "sourceValid": true,
+        "physicalRate9": 0,
+        "physicalValue25": 0
+      },
+      "requests": [],
+      "externalCalls": [],
+      "sourceHpUnchanged": true
+    },
+    {
+      "input": {
+        "stageDamage": 333,
+        "rate10": 2000,
+        "coefficient118": 10000,
+        "selector12c": 0,
+        "coefficient11c": 0,
+        "allVamp47": 0,
+        "value26": 0,
+        "targetKind": 0,
+        "sourceInhibit308": 0,
+        "sourceValid": false,
+        "physicalRate9": 0,
+        "physicalValue25": 0
+      },
+      "requests": [],
+      "externalCalls": [],
+      "sourceHpUnchanged": true
+    },
+    {
+      "input": {
+        "stageDamage": 333,
+        "rate10": 2000,
+        "coefficient118": 10000,
+        "selector12c": 0,
+        "coefficient11c": 0,
+        "allVamp47": 0,
+        "value26": 0,
+        "targetKind": 0,
+        "sourceInhibit308": 1,
+        "sourceValid": true,
+        "physicalRate9": 0,
+        "physicalValue25": 0
+      },
+      "requests": [
+        {
+          "controller": "0x205000",
+          "amount": 0,
+          "type": 5
+        }
+      ],
+      "externalCalls": [
+        "0x4a93330",
+        "0x4a93330",
+        "0x4a40f10",
+        "0x4a4e9c8",
+        "0x4a4e9c8",
+        "0x4b370f8",
+        "0x20e860",
+        "0x4a40f10",
+        "0x4a93330",
+        "0x4b5b810",
+        "0x4b2ad30",
+        "0x4b5b820"
+      ],
+      "sourceHpUnchanged": true
+    },
+    {
+      "input": {
+        "stageDamage": 2147483647,
+        "rate10": 10000,
+        "coefficient118": 10000,
+        "selector12c": 0,
+        "coefficient11c": 0,
+        "allVamp47": 0,
+        "value26": 0,
+        "targetKind": 0,
+        "sourceInhibit308": 0,
+        "sourceValid": true,
+        "physicalRate9": 0,
+        "physicalValue25": 0
+      },
+      "requests": [],
+      "externalCalls": [
+        "0x4a93330",
+        "0x4a93330",
+        "0x4a40f10",
+        "0x4a4e9c8",
+        "0x4a4e9c8",
+        "0x4b370f8",
+        "0x20e860",
+        "0x4a40f10",
+        "0x4a93330"
+      ],
+      "sourceHpUnchanged": true
+    },
+    {
+      "input": {
+        "stageDamage": 333,
+        "rate10": 0,
+        "coefficient118": 10000,
+        "selector12c": 0,
+        "coefficient11c": 0,
+        "allVamp47": 0,
+        "value26": 0,
+        "targetKind": 0,
+        "sourceInhibit308": 0,
+        "sourceValid": true,
+        "physicalRate9": 10000,
+        "physicalValue25": 0
+      },
+      "requests": [],
+      "externalCalls": [
+        "0x4a93330",
+        "0x4a93330",
+        "0x4a40f10",
+        "0x4a4e9c8",
+        "0x4a4e9c8",
+        "0x4b370f8",
+        "0x20e860",
+        "0x4a40f10",
+        "0x4a93330"
+      ],
+      "sourceHpUnchanged": true
+    },
+    {
+      "input": {
+        "stageDamage": 333,
+        "rate10": 2000,
+        "coefficient118": 10000,
+        "selector12c": 0,
+        "coefficient11c": 0,
+        "allVamp47": 0,
+        "value26": 0,
+        "targetKind": 0,
+        "sourceInhibit308": 0,
+        "sourceValid": true,
+        "physicalRate9": 10000,
+        "physicalValue25": 0
+      },
+      "requests": [
+        {
+          "controller": "0x205000",
+          "amount": 66,
+          "type": 5
+        }
+      ],
+      "externalCalls": [
+        "0x4a93330",
+        "0x4a93330",
+        "0x4a40f10",
+        "0x4a4e9c8",
+        "0x4a4e9c8",
+        "0x4b370f8",
+        "0x20e860",
+        "0x4a40f10",
+        "0x4a93330",
+        "0x4b5b810",
+        "0x4b2ad30",
+        "0x4b5b820"
+      ],
+      "sourceHpUnchanged": true
+    },
+    {
+      "input": {
+        "stageDamage": 333,
+        "rate10": 0,
+        "coefficient118": 10000,
+        "selector12c": 0,
+        "coefficient11c": 0,
+        "allVamp47": 0,
+        "value26": 0,
+        "targetKind": 0,
+        "sourceInhibit308": 0,
+        "sourceValid": true,
+        "physicalRate9": 0,
+        "physicalValue25": 80
+      },
+      "requests": [],
+      "externalCalls": [
+        "0x4a93330",
+        "0x4a93330",
+        "0x4a40f10",
+        "0x4a4e9c8",
+        "0x4a4e9c8",
+        "0x4b370f8",
+        "0x20e860",
+        "0x4a40f10",
+        "0x4a93330"
+      ],
+      "sourceHpUnchanged": true
+    },
+    {
+      "input": {
+        "stageDamage": 333,
+        "rate10": 2000,
+        "coefficient118": 10000,
+        "selector12c": 0,
+        "coefficient11c": 0,
+        "allVamp47": 0,
+        "value26": 80,
+        "targetKind": 0,
+        "sourceInhibit308": 0,
+        "sourceValid": true,
+        "physicalRate9": 0,
+        "physicalValue25": 2147483647
+      },
+      "requests": [
+        {
+          "controller": "0x205000",
+          "amount": 233,
+          "type": 5
+        }
+      ],
+      "externalCalls": [
+        "0x4a93330",
+        "0x4a93330",
+        "0x4a40f10",
+        "0x4a4e9c8",
+        "0x4a4e9c8",
+        "0x4b370f8",
+        "0x20e860",
+        "0x4a40f10",
+        "0x4a93330",
+        "0x4b5b810",
+        "0x4b2ad30",
+        "0x4b5b820"
+      ],
+      "sourceHpUnchanged": true
+    },
+    {
+      "input": {
+        "stageDamage": -333,
+        "rate10": 2000,
+        "coefficient118": 10000,
+        "selector12c": 0,
+        "coefficient11c": 0,
+        "allVamp47": 0,
+        "value26": 0,
+        "targetKind": 0,
+        "sourceInhibit308": 0,
+        "sourceValid": true,
+        "physicalRate9": 0,
+        "physicalValue25": 0
+      },
+      "requests": [],
+      "externalCalls": [
+        "0x4a93330",
+        "0x4a93330",
+        "0x4a40f10",
+        "0x4a4e9c8",
+        "0x4a4e9c8",
+        "0x4b370f8",
+        "0x20e860",
+        "0x4a40f10",
+        "0x4a93330"
+      ],
+      "sourceHpUnchanged": true
+    },
+    {
+      "input": {
+        "stageDamage": 333,
+        "rate10": 2000,
+        "coefficient118": -10000,
+        "selector12c": 0,
+        "coefficient11c": 0,
+        "allVamp47": 0,
+        "value26": 0,
+        "targetKind": 0,
+        "sourceInhibit308": 0,
+        "sourceValid": true,
+        "physicalRate9": 0,
+        "physicalValue25": 0
+      },
+      "requests": [],
+      "externalCalls": [
+        "0x4a93330",
+        "0x4a93330",
+        "0x4a40f10",
+        "0x4a4e9c8",
+        "0x4a4e9c8",
+        "0x4b370f8",
+        "0x20e860",
+        "0x4a40f10",
+        "0x4a93330"
+      ],
+      "sourceHpUnchanged": true
+    },
+    {
+      "input": {
+        "stageDamage": 333,
+        "rate10": 2000,
+        "coefficient118": 0,
+        "selector12c": 0,
+        "coefficient11c": 0,
+        "allVamp47": 0,
+        "value26": 0,
+        "targetKind": 0,
+        "sourceInhibit308": 0,
+        "sourceValid": true,
+        "physicalRate9": 0,
+        "physicalValue25": 0
+      },
+      "requests": [],
+      "externalCalls": [
+        "0x4a93330",
+        "0x4a93330",
+        "0x4a40f10",
+        "0x4a4e9c8",
+        "0x4a4e9c8",
+        "0x4b370f8",
+        "0x20e860",
+        "0x4a40f10",
+        "0x4a93330"
+      ],
+      "sourceHpUnchanged": true
+    }
+  ],
+  "hpFixtures": [
+    {
+      "input": {
+        "currentHP": 1000,
+        "maximumHP": 2000,
+        "amount": 66,
+        "state": 4,
+        "positiveInhibit32c": 0
+      },
+      "storedHP": 1066,
+      "nativeStoreReached": true,
+      "stop": "after nativeHPstore",
+      "externalCalls": [
+        "0x4aeb6c0",
+        "0x4a4e9c0",
+        "0x4a4e9c0"
+      ]
+    },
+    {
+      "input": {
+        "currentHP": 1990,
+        "maximumHP": 2000,
+        "amount": 66,
+        "state": 4,
+        "positiveInhibit32c": 0
+      },
+      "storedHP": 2000,
+      "nativeStoreReached": true,
+      "stop": "after nativeHPstore",
+      "externalCalls": [
+        "0x4aeb6c0",
+        "0x4a4e9c0",
+        "0x4a4e9c0"
+      ]
+    },
+    {
+      "input": {
+        "currentHP": 1000,
+        "maximumHP": 2000,
+        "amount": 66,
+        "state": 1,
+        "positiveInhibit32c": 0
+      },
+      "storedHP": 1000,
+      "nativeStoreReached": false,
+      "stop": "originalrejection/nochange",
+      "externalCalls": []
+    },
+    {
+      "input": {
+        "currentHP": 1000,
+        "maximumHP": 2000,
+        "amount": 66,
+        "state": 28,
+        "positiveInhibit32c": 0
+      },
+      "storedHP": 1000,
+      "nativeStoreReached": false,
+      "stop": "originalrejection/nochange",
+      "externalCalls": []
+    },
+    {
+      "input": {
+        "currentHP": 1000,
+        "maximumHP": 2000,
+        "amount": 66,
+        "state": 4,
+        "positiveInhibit32c": 1
+      },
+      "storedHP": 1000,
+      "nativeStoreReached": false,
+      "stop": "originalrejection/nochange",
+      "externalCalls": []
+    }
+  ],
+  "contract": {
+    "snapshot": "Property10Total ValueProperty+300\u21922C7AFBC snapshot4C\u2192412E518/528 HurtBC. Property26Total+600\u2192snapshot5C\u2192HurtCC. Actualeffective getter results required; source rawinitializer alone doesnotprove runtime totals.",
+    "equipment": "SourceequipmentProperty10 selector431E92C readsrawrow240=576 dwMgcHemophagia. Existing stat-application proof joins thisselector toordinaryextra54 itemmutation; thisaddendumdoesnotreplace caps/selectedpropertypolicy.",
+    "magical": "HurtFC==1 selectsHurtBC +HurtC4(ALLVAMP47)+nonlinearHurtCC(Property26) contribution. It ignoresphysicalHurtB8(Property9) andC8(Property25); wrong-slot fixtures proveboth independently.",
+    "coefficient": "Same signedlow32 two-product/separate-truncation arithmetic andHurt12C>1 selector asphysical consumer:118forsinglebranch,11Cforotherbranch; event10B120/124 contribution neutral. This addendum supplies coefficients explicitly, ratherthan inferring magicalskill values.",
+    "request": "Same targetOrgan exclusion, source308inhibit, healingservice, directtype5controllerrequest andintegerHPclamp asphysicalproof. Consumerdoesnotrequire a basic-onlyflag. Postarmor/postordinaryshield versuspreprotection/pretargetHPstage position follows sharedconsumer callsite.",
+    "selector": "Hurt12C remains explicitprepared input. Browser selector0 isproductpolicy; this doesnot establish universalnativehero execution194 production."
+  },
+  "fixtureExecution": {
+    "actual": [
+      "originaltargetkindguard+whole2FE9470 withFC1/BC/CC",
+      "original2FE8784 magicalvaluecoefficientbranch usingtable208+2C/+30",
+      "wholeoriginalneutralhealingservice/functor/serioushurt logic reusedfromphysicalbuilder",
+      "five originalcontroller/HPstorechains reusedwithsame outcome asphysicalproof"
+    ],
+    "synthetic": [
+      "Resolved sourceProperty10/26/47 snapshots andpacketcoefficients supplied",
+      "Physicalwrongslot fields nonzeroinnamedcontrols only",
+      "Same declared neutralexternal endpoints asphysicalproof; no healingamount/resultstub"
+    ],
+    "physicalComparison": "First16magicalcases differonlyinFC/snapshotfieldslots andmatchthecorrespondingphysicalrequests exactly."
+  },
+  "admissions": [
+    "Unchangedordinaryphysical/magicalsharedHurt receiver andsourcecontroller2B4zero; actualacceptedpacketdamage supplied atconsumerstage.",
+    "Defaulttable208therapicformula selected, neutral35/43modifiers, equalselfrecipient37skip, no serioushurt/event10B/101/hook/redirect contribution.",
+    "ActualselectedProperty10 effective value andchosenprepared12Cselector; Property26/ALLVAMP47zeroexceptexplicitpositivecontrols."
+  ],
+  "limits": [
+    "Notcomplete native magicaldamage/HPparity, source snapshot timing, actualbattle observation orall-mode component installation.",
+    "Coefficientinputs here are explicitfixtures. Originaltable1259 magicaleffect coefficients andtheir packet delivery requireseparate sourceprofile joins.",
+    "SourceProperty10 cap/policy/equipmentcatalog admission remains outside thisconsumeraddendum.",
+    "Live-statcontroller2B4 route, optionalbuff/providerterms, nativehealingredirect andpublication/reentrancy remainqualified byphysicalproof.",
+    "HPfixturesstopafteractualencodedstore; remaining setterpublicationcallbacks notexecuted."
+  ]
+}

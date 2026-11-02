@@ -1,0 +1,649 @@
+{
+  "schemaVersion": 1,
+  "authority": "Retained source instructions/configuration and whole original ARM64 getters on synthetic inputs; no native target calls.",
+  "nativeImage": {
+    "sourceSha256": "faa93bebc938dc2161d883adf447035b59610129ca3aa56ce2ad48fee4fa29ea",
+    "derivedSha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+  },
+  "metadataSha256": "e3603340d4eeb0bbdfa168209cc195f15937382c7811251373381d904f30b204",
+  "metadataEnums": [
+    {
+      "fieldIndex": 102820,
+      "name": "RES_FUNCEFT_MGCVAMP",
+      "value": 10,
+      "metadataByteOffset": 29279412
+    },
+    {
+      "fieldIndex": 102836,
+      "name": "RES_PROPERTY_MAGICHEM",
+      "value": 26,
+      "metadataByteOffset": 29279428
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "public/reference/native-combat/map-property-cap-policy.json",
+      "sha256": "0a58caa221a4b513e3530dd661336ba0acf2d179efd5704f4a6ea2590e06e2b7"
+    },
+    {
+      "path": "public/reference/native-combat/mitigation.json",
+      "sha256": "3b6d6c7aead55c317e1793c85664703195c074abf6fa7b946817a240e8824a94"
+    },
+    {
+      "path": "public/reference/native-equipment/profile.json",
+      "sha256": "445f7f718bc1fae2ddac8a3d95b282b596309e7ea7572b2ec595fc04d72b8d02"
+    },
+    {
+      "path": "public/reference/native-equipment/stat-application.json",
+      "sha256": "dd0e79ce849b87d29c761b5ed2c92dfb536918b88620f368109c9f9480fbf424"
+    },
+    {
+      "path": "public/reference/native-combat/skill-damage-types.json",
+      "sha256": "4a4e17910499a5a649caffa48cb4dff9385d831aa31b7f45e96d406dc587d4fe"
+    },
+    {
+      "path": "public/reference/native-combat/angela-passive-layer-amount.json",
+      "sha256": "398f097acca6fecf2671aa0f22cd2f673dbbc2ec58b5e3f9e43d192c0451fe7d"
+    },
+    {
+      "path": "public/reference/native-combat/arthur-s1-combat.json",
+      "sha256": "567ddca63ba823cf2e5322b89956dbd88092b19ef412f336a7ac9f51de4eaf48"
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-16930-impact.json",
+      "sha256": "73853cb5709a8a5f83cd19b9eb405ade3c0fbf74ad405d2cad73be8aa1b2f85c"
+    }
+  ],
+  "properties": {
+    "magicalFlat": {
+      "id": 10,
+      "baseRaw": 0,
+      "upperRaw": 10000,
+      "lowerRaw": 0,
+      "policy": 0
+    },
+    "magicalRating": {
+      "id": 26,
+      "baseRaw": 0
+    }
+  },
+  "equipment": {
+    "sourceSha256": "480fdbc1b2a945adcc4fde29f007c813c20cfdd4069146c83842ddf60ce41d03",
+    "field": "dwMgcHemophagia",
+    "recordOffset": 576,
+    "ordinaryAccumulator": "extra54",
+    "admission": "matchesDefaultCategoryListAdmission",
+    "items": [
+      {
+        "id": 1217,
+        "raw": 800,
+        "sourceRow": 63,
+        "byteOffset": 36944,
+        "rowSha256": "f8a2f8c2798fd019c76ed218aa7b5410919876c9c528faef44a5108902cfa3f5"
+      },
+      {
+        "id": 1222,
+        "raw": 1200,
+        "sourceRow": 70,
+        "byteOffset": 41032,
+        "rowSha256": "256b490b66fc389accb3dd9a9d85e277fc9f970a11f7507466f7cc7ff4d97749"
+      },
+      {
+        "id": 1227,
+        "raw": 1200,
+        "sourceRow": 76,
+        "byteOffset": 44536,
+        "rowSha256": "dcf21586d83643c3a1adb58230f2c3bb162b073db9fba0ff8942050b6e5ca378"
+      },
+      {
+        "id": 1239,
+        "raw": 1200,
+        "sourceRow": 87,
+        "byteOffset": 50960,
+        "rowSha256": "c31dbdaa9c195da51e8f16a3a0d9a831725ee070be51dff4c8848b585df2a183"
+      },
+      {
+        "id": 1240,
+        "raw": 2400,
+        "sourceRow": 88,
+        "byteOffset": 51544,
+        "rowSha256": "f34e006d7ee66304de2da192c200cf0b85b6217e69729a0412ae12599e5da870"
+      },
+      {
+        "id": 1242,
+        "raw": 1200,
+        "sourceRow": 96,
+        "byteOffset": 56216,
+        "rowSha256": "754a1ce92ec26cd578ffc6c20e41572554936c129da1254938e04ba325014f6e"
+      }
+    ]
+  },
+  "packets": {
+    "table79Sha256": "7c9d730f7404faa8c88a44f9f92863c576bf3883c4d5ed06485c1950091c3052",
+    "rows": [
+      {
+        "combineId": 142100,
+        "functionType": 1,
+        "byteOffset": 1162384,
+        "rowSha256": "81971d62b3e7ca94a219d5a987fc59b00942d8946ffa8c3a78cfa14b9f9e4065"
+      },
+      {
+        "combineId": 142200,
+        "functionType": 1,
+        "byteOffset": 1164480,
+        "rowSha256": "06de034b9466f8d0e9ab01a04a015ce8d70030fb8d8ac4829357a22a9a2c3f25"
+      },
+      {
+        "combineId": 142300,
+        "functionType": 1,
+        "byteOffset": 1167624,
+        "rowSha256": "c9ff0247559fecab0c995d5fc03668ba37e35244e83a5d0459b86d3bbe0583ae"
+      },
+      {
+        "combineId": 142900,
+        "functionType": 1,
+        "byteOffset": 1171816,
+        "rowSha256": "ff31f6a07ae91396872248bf4bc47ca64512ea5a5b63e07f41035d4a6ea445f4"
+      },
+      {
+        "combineId": 166141,
+        "functionType": 1,
+        "byteOffset": 1341592,
+        "rowSha256": "2a5f32c9a6afa80cd400a45804f3b7af3dd35915306d9007517cf56f71493257"
+      },
+      {
+        "combineId": 166300,
+        "functionType": 1,
+        "byteOffset": 1352072,
+        "rowSha256": "e19fbba0bdec78fcb0decfebeb4e3943380ece1038a63d39ab6fe421e114d0f8"
+      },
+      {
+        "combineId": 166310,
+        "functionType": 1,
+        "byteOffset": 1353120,
+        "rowSha256": "12facbac2e7f732c03aa1e2c027839c8fb7e631b1524223f811bfe8ceec9c609"
+      },
+      {
+        "combineId": 169011,
+        "functionType": 1,
+        "byteOffset": 13209144,
+        "rowSha256": "fc9321b51ea06eb6185df15f41cd1aa35a1a0fe137de4b2169d58eb3c0f65604"
+      },
+      {
+        "combineId": 169021,
+        "functionType": 1,
+        "byteOffset": 13211240,
+        "rowSha256": "98619c3661d50736912223712d224ca5fe2e2d4c4b230a1a003313dde7b6ac3b"
+      },
+      {
+        "combineId": 169031,
+        "functionType": 1,
+        "byteOffset": 13212288,
+        "rowSha256": "c0ee6ca778e70a7e5088388d31bb93e1cb10c8555081f5420217a2e2e551822d"
+      },
+      {
+        "combineId": 169041,
+        "functionType": 1,
+        "byteOffset": 13213336,
+        "rowSha256": "683439e5c82aca67a1c0682dc01744b43daae39b3e3f16c5334af7811e8239c8"
+      },
+      {
+        "combineId": 169200,
+        "functionType": 1,
+        "byteOffset": 1384560,
+        "rowSha256": "0d7f3d5b5fc909ac3299ddf2c2de8c9a2355bde5bc6b7c37d66f50080e735c5a"
+      },
+      {
+        "combineId": 169210,
+        "functionType": 1,
+        "byteOffset": 1385608,
+        "rowSha256": "8c1c76ae0e97c00b47533eff798754a26efbc2ba869c9271a72443b4d46ddaef"
+      }
+    ],
+    "excludedHouYiUltimate": {
+      "combineId": 169300,
+      "functionType": 0,
+      "reason": "Configured physical; not part of the magical packet set."
+    }
+  },
+  "auxiliary1259": {
+    "key": "2d0b780ddf900601",
+    "sha256": "b81c2ecd4fef499db9c3e374caa3ec4dbff6c3a62155734bde65b59ffa92d88b",
+    "stride": 84,
+    "bodyOffset": 152,
+    "coefficients": [
+      {
+        "combineId": 142100,
+        "sourceRow": 907,
+        "byteOffset": 76340,
+        "rowSha256": "25fbfa8ef47d929e9103ac353c16aa45ddc6764672688e87176108da587c6611",
+        "hurt118": 10000,
+        "hurt11C": 0,
+        "hurt120": 0,
+        "hurt124": 0
+      },
+      {
+        "combineId": 142200,
+        "sourceRow": 909,
+        "byteOffset": 76508,
+        "rowSha256": "117103c6822d3c6202759aa987dd5ab87c835555de08aad8a35f344accb6bc44",
+        "hurt118": 5000,
+        "hurt11C": 5000,
+        "hurt120": 0,
+        "hurt124": 0
+      },
+      {
+        "combineId": 142300,
+        "sourceRow": 912,
+        "byteOffset": 76760,
+        "rowSha256": "01f2c52e1b9642cf8ff4ca980315ea995aed8410a2aed79e189789b932af7206",
+        "hurt118": 5000,
+        "hurt11C": 5000,
+        "hurt120": 0,
+        "hurt124": 0
+      },
+      {
+        "combineId": 142900,
+        "sourceRow": 915,
+        "byteOffset": 77012,
+        "rowSha256": "11ab7ac17b6b4044aac62ff77ad425f93ec4ed752a55aa6ca75f392606e6ec91",
+        "hurt118": 5000,
+        "hurt11C": 5000,
+        "hurt120": 0,
+        "hurt124": 0
+      },
+      {
+        "combineId": 166141,
+        "sourceRow": 1053,
+        "byteOffset": 88604,
+        "rowSha256": "a2d887bdb631d277b9d362601f27a97c1499a926fc0520fc409f7c1991bcc2b1",
+        "hurt118": 10000,
+        "hurt11C": 0,
+        "hurt120": 0,
+        "hurt124": 0
+      },
+      {
+        "combineId": 166300,
+        "sourceRow": 1055,
+        "byteOffset": 88772,
+        "rowSha256": "cc86a0e8790c2b175ce570d55f86f9ee6b1128eb326d207af1d4469d362a3624",
+        "hurt118": 10000,
+        "hurt11C": 0,
+        "hurt120": 0,
+        "hurt124": 0
+      },
+      {
+        "combineId": 166310,
+        "sourceRow": 1056,
+        "byteOffset": 88856,
+        "rowSha256": "f2bcf19a86fc82f5ddba919ff436cfcd0af1994c39fc08bd8e860c815c9b3a16",
+        "hurt118": 10000,
+        "hurt11C": 0,
+        "hurt120": 0,
+        "hurt124": 0
+      },
+      {
+        "combineId": 169011,
+        "sourceRow": 9205,
+        "byteOffset": 773372,
+        "rowSha256": "ae5f088a65afd8f64d96fcff93163ee3d5177c64908234dd9db48c2c18d4d99e",
+        "hurt118": 10000,
+        "hurt11C": 0,
+        "hurt120": 0,
+        "hurt124": 0
+      },
+      {
+        "combineId": 169021,
+        "sourceRow": 9207,
+        "byteOffset": 773540,
+        "rowSha256": "29837bad2ad1618b246a55637eb89f07503b0895e0c41cb9be30fdcb0494c629",
+        "hurt118": 10000,
+        "hurt11C": 0,
+        "hurt120": 0,
+        "hurt124": 0
+      },
+      {
+        "combineId": 169031,
+        "sourceRow": 9208,
+        "byteOffset": 773624,
+        "rowSha256": "4bcf6f3e6ce0aee98f1f8230011eb966fd10428a2842d536979a66d59abde969",
+        "hurt118": 10000,
+        "hurt11C": 0,
+        "hurt120": 0,
+        "hurt124": 0
+      },
+      {
+        "combineId": 169041,
+        "sourceRow": 9209,
+        "byteOffset": 773708,
+        "rowSha256": "b3cbaebd2c8a769a666bb855113501bd2edf68bcd36d578d8ba03b470ab49334",
+        "hurt118": 10000,
+        "hurt11C": 0,
+        "hurt120": 0,
+        "hurt124": 0
+      },
+      {
+        "combineId": 169200,
+        "sourceRow": 1080,
+        "byteOffset": 90872,
+        "rowSha256": "16b1fdd792b8ca3ab21c81a98187a32d469f813fa46851f7175b21623c71734b",
+        "hurt118": 5000,
+        "hurt11C": 5000,
+        "hurt120": 0,
+        "hurt124": 0
+      },
+      {
+        "combineId": 169210,
+        "sourceRow": 1081,
+        "byteOffset": 90956,
+        "rowSha256": "7ce043e6b73b44151c85585e9757a1881f7413f103aea491737864a2323a0ea3",
+        "hurt118": 5000,
+        "hurt11C": 5000,
+        "hurt120": 0,
+        "hurt124": 0
+      }
+    ]
+  },
+  "physicalSkillCoefficients": [
+    {
+      "combineId": 166200,
+      "functionType": 0,
+      "sourceRow": 1054,
+      "byteOffset": 88688,
+      "rowSha256": "c24ec424dbf98ce0d1ae630f1500dbc844964ce31649bd53ee0b27f631e40805",
+      "hurt118": 0,
+      "hurt11C": 0,
+      "hurt120": 5000,
+      "hurt124": 5000
+    },
+    {
+      "combineId": 169300,
+      "functionType": 0,
+      "sourceRow": 1085,
+      "byteOffset": 91292,
+      "rowSha256": "e3b3939b2590839652422dda41a4e1c621d4acafdc87a5016369e2bb165e63d8",
+      "hurt118": 0,
+      "hurt11C": 0,
+      "hurt120": 5000,
+      "hurt124": 5000
+    }
+  ],
+  "table208": {
+    "sha256": "a8a45fc80e59b29556f283476167f9720c53b2099d866610efd301c721d7d3bf",
+    "selectedRowId": 1,
+    "hemophagiaUseTherapicFormula": 1
+  },
+  "fixtures": [
+    {
+      "input": {
+        "propertyId": 10,
+        "baseRaw": 0,
+        "extra54": 0,
+        "upper6c": 10000
+      },
+      "result": 0
+    },
+    {
+      "input": {
+        "propertyId": 10,
+        "baseRaw": 0,
+        "extra54": 800,
+        "upper6c": 10000
+      },
+      "result": 800
+    },
+    {
+      "input": {
+        "propertyId": 10,
+        "baseRaw": 0,
+        "extra54": 1200,
+        "upper6c": 10000
+      },
+      "result": 1200
+    },
+    {
+      "input": {
+        "propertyId": 10,
+        "baseRaw": 0,
+        "extra54": 2400,
+        "upper6c": 10000
+      },
+      "result": 2400
+    },
+    {
+      "input": {
+        "propertyId": 10,
+        "baseRaw": 0,
+        "extra54": 10000,
+        "upper6c": 10000
+      },
+      "result": 10000
+    },
+    {
+      "input": {
+        "propertyId": 10,
+        "baseRaw": 0,
+        "extra54": 10001,
+        "upper6c": 10000
+      },
+      "result": 10000
+    },
+    {
+      "input": {
+        "propertyId": 10,
+        "baseRaw": 0,
+        "extra54": 12000,
+        "upper6c": 10000
+      },
+      "result": 10000
+    },
+    {
+      "input": {
+        "propertyId": 10,
+        "baseRaw": 0,
+        "extra54": -1,
+        "upper6c": 10000
+      },
+      "result": 0
+    },
+    {
+      "input": {
+        "propertyId": 26,
+        "baseRaw": 0,
+        "extra54": 0,
+        "upper6c": 0
+      },
+      "result": 0
+    }
+  ],
+  "code": [
+    {
+      "name": "Property10 zero initializer",
+      "rva": "0x2fd1214",
+      "length": 48,
+      "sha256": "5a0c6d6cbdeab45dfd9f8891408bd52e5ea5925a22fab11d487b665da096f108",
+      "bytesHex": "680240f9e1430091e00313aa42018052e3031f2ae4031f2a088540f9e5031f2ae6031f2a27008052ff03003900013fd6",
+      "assembly": [
+        "2fd1214: ldr x8, [x19]",
+        "2fd1218: add x1, sp, #0x10",
+        "2fd121c: mov x0, x19",
+        "2fd1220: mov w2, #0xa",
+        "2fd1224: mov w3, wzr",
+        "2fd1228: mov w4, wzr",
+        "2fd122c: ldr x8, [x8, #0x108]",
+        "2fd1230: mov w5, wzr",
+        "2fd1234: mov w6, wzr",
+        "2fd1238: mov w7, #1",
+        "2fd123c: strb wzr, [sp]",
+        "2fd1240: blr x8"
+      ]
+    },
+    {
+      "name": "Property26 zero initializer",
+      "rva": "0x2fd1380",
+      "length": 48,
+      "sha256": "122052b2852a707d985420e275d056b63898245fb7723b939028b430744ed661",
+      "bytesHex": "680240f9e1430091e00313aa42038052e3031f2ae4031f2a088540f9e5031f2ae6031f2a27008052ff03003900013fd6",
+      "assembly": [
+        "2fd1380: ldr x8, [x19]",
+        "2fd1384: add x1, sp, #0x10",
+        "2fd1388: mov x0, x19",
+        "2fd138c: mov w2, #0x1a",
+        "2fd1390: mov w3, wzr",
+        "2fd1394: mov w4, wzr",
+        "2fd1398: ldr x8, [x8, #0x108]",
+        "2fd139c: mov w5, wzr",
+        "2fd13a0: mov w6, wzr",
+        "2fd13a4: mov w7, #1",
+        "2fd13a8: strb wzr, [sp]",
+        "2fd13ac: blr x8"
+      ]
+    },
+    {
+      "name": "Magical lifesteal snapshots and installed flag",
+      "rva": "0x2c7af68",
+      "length": 288,
+      "sha256": "510454aa4953c74b980caf5cfcfab16102f56db12a4716b8b4f22076706daf9d",
+      "bytesHex": "c94600b9a90240f929c540f9200143f900013fd6c05e00b908a745f9a90240f921008052e2031f2a29c540f920e942f900013fd6c05a00b908a745f9a90240f921008052e2031f2a29c540f9208141f900013fd6c04e00b908a745f9a90240f921008052e2031f2a29c540f9206941f900013fd6c04a00b908a745f9a90240f921008052e2031f2a29c540f9206944f900013fd6c05200b908a745f9a90240f921008052e2031f2a29c540f920f944f900013fd6390340f9c05600b9280340f908ad41f9089543f908294139a802003528ee00b0088947f900013fd668ee00d0e10315aa08cd42f900013fd6c082c43c010c044ea8759152681bad72019ca14e020d044e23c0a24e21c0a20e2158834e2204344f2214216f4084a04ec082843c",
+      "assembly": [
+        "2c7af68: str w9, [x22, #0x44]",
+        "2c7af6c: ldr x9, [x21]",
+        "2c7af70: ldr x9, [x9, #0x188]",
+        "2c7af74: ldr x0, [x9, #0x600]",
+        "2c7af78: blr x8",
+        "2c7af7c: str w0, [x22, #0x5c]",
+        "2c7af80: ldr x8, [x24, #0xb48]",
+        "2c7af84: ldr x9, [x21]",
+        "2c7af88: mov w1, #1",
+        "2c7af8c: mov w2, wzr",
+        "2c7af90: ldr x9, [x9, #0x188]",
+        "2c7af94: ldr x0, [x9, #0x5d0]",
+        "2c7af98: blr x8",
+        "2c7af9c: str w0, [x22, #0x58]",
+        "2c7afa0: ldr x8, [x24, #0xb48]",
+        "2c7afa4: ldr x9, [x21]",
+        "2c7afa8: mov w1, #1",
+        "2c7afac: mov w2, wzr",
+        "2c7afb0: ldr x9, [x9, #0x188]",
+        "2c7afb4: ldr x0, [x9, #0x300]",
+        "2c7afb8: blr x8",
+        "2c7afbc: str w0, [x22, #0x4c]",
+        "2c7afc0: ldr x8, [x24, #0xb48]",
+        "2c7afc4: ldr x9, [x21]",
+        "2c7afc8: mov w1, #1",
+        "2c7afcc: mov w2, wzr",
+        "2c7afd0: ldr x9, [x9, #0x188]",
+        "2c7afd4: ldr x0, [x9, #0x2d0]",
+        "2c7afd8: blr x8",
+        "2c7afdc: str w0, [x22, #0x48]",
+        "2c7afe0: ldr x8, [x24, #0xb48]",
+        "2c7afe4: ldr x9, [x21]",
+        "2c7afe8: mov w1, #1",
+        "2c7afec: mov w2, wzr",
+        "2c7aff0: ldr x9, [x9, #0x188]",
+        "2c7aff4: ldr x0, [x9, #0x8d0]",
+        "2c7aff8: blr x8",
+        "2c7affc: str w0, [x22, #0x50]",
+        "2c7b000: ldr x8, [x24, #0xb48]",
+        "2c7b004: ldr x9, [x21]",
+        "2c7b008: mov w1, #1",
+        "2c7b00c: mov w2, wzr",
+        "2c7b010: ldr x9, [x9, #0x188]",
+        "2c7b014: ldr x0, [x9, #0x9f0]",
+        "2c7b018: blr x8",
+        "2c7b01c: ldr x25, [x25]",
+        "2c7b020: str w0, [x22, #0x54]",
+        "2c7b024: ldr x8, [x25]",
+        "2c7b028: ldr x8, [x8, #0x358]",
+        "2c7b02c: ldr x8, [x8, #0x728]",
+        "2c7b030: ldrb w8, [x8, #0x4a]",
+        "2c7b034: cbnz w8, #0x2c7b088",
+        "2c7b038: adrp x8, #0x4a40000",
+        "2c7b03c: ldr x8, [x8, #0xf10]",
+        "2c7b040: blr x8",
+        "2c7b044: adrp x8, #0x4a49000",
+        "2c7b048: mov x1, x21",
+        "2c7b04c: ldr x8, [x8, #0x598]",
+        "2c7b050: blr x8",
+        "2c7b054: ldur q0, [x22, #0x48]",
+        "2c7b058: dup v1.4s, w0",
+        "2c7b05c: mov w8, #0x8bad",
+        "2c7b060: movk w8, #0x68db, lsl #16",
+        "2c7b064: mul v1.4s, v0.4s, v1.4s",
+        "2c7b068: dup v2.4s, w8",
+        "2c7b06c: smull2 v3.2d, v1.4s, v2.4s",
+        "2c7b070: smull v1.2d, v1.2s, v2.2s",
+        "2c7b074: uzp2 v1.4s, v1.4s, v3.4s",
+        "2c7b078: sshr v2.4s, v1.4s, #0xc",
+        "2c7b07c: usra v2.4s, v1.4s, #0x1f",
+        "2c7b080: add v0.4s, v2.4s, v0.4s",
+        "2c7b084: stur q0, [x22, #0x48]"
+      ]
+    },
+    {
+      "name": "Snapshot copy to HurtData",
+      "rva": "0x412e4fc",
+      "length": 52,
+      "sha256": "96266ef0253c8145b1fa2a48822befe25dc21cba2447bf5d85dffa5486cfc8fd",
+      "bytesHex": "81824cad880206918262c03d610204ad607240f969ea40b9621e803d82064ead00c1c53c836ec03d60c28c3c628605ad632a803d",
+      "assembly": [
+        "412e4fc: ldp q1, q0, [x20, #0x190]",
+        "412e500: add x8, x20, #0x180",
+        "412e504: ldr q2, [x20, #0x180]",
+        "412e508: stp q1, q0, [x19, #0x80]",
+        "412e50c: ldr x0, [x19, #0xe0]",
+        "412e510: ldr w9, [x19, #0xe8]",
+        "412e514: str q2, [x19, #0x70]",
+        "412e518: ldp q2, q1, [x20, #0x1c0]",
+        "412e51c: ldur q0, [x8, #0x5c]",
+        "412e520: ldr q3, [x20, #0x1b0]",
+        "412e524: stur q0, [x19, #0xcc]",
+        "412e528: stp q2, q1, [x19, #0xb0]",
+        "412e52c: str q3, [x19, #0xa0]"
+      ]
+    },
+    {
+      "name": "Auxiliary coefficient copy",
+      "rva": "0x412e984",
+      "length": 80,
+      "sha256": "e78c6d9b209eb65d7574c40336bdf01a7116bea8afd70f4b9d684a3b3b9e4d2d",
+      "bytesHex": "88b640f9086940f9480000b4080540b9681a01b988b640f9086940f9480000b4080940b9681e01b988b640f9086940f9480000b4080d40b9682201b988b640f9086940f9480000b4081140b9682601b9",
+      "assembly": [
+        "412e984: ldr x8, [x20, #0x168]",
+        "412e988: ldr x8, [x8, #0xd0]",
+        "412e98c: cbz x8, #0x412e994",
+        "412e990: ldr w8, [x8, #4]",
+        "412e994: str w8, [x19, #0x118]",
+        "412e998: ldr x8, [x20, #0x168]",
+        "412e99c: ldr x8, [x8, #0xd0]",
+        "412e9a0: cbz x8, #0x412e9a8",
+        "412e9a4: ldr w8, [x8, #8]",
+        "412e9a8: str w8, [x19, #0x11c]",
+        "412e9ac: ldr x8, [x20, #0x168]",
+        "412e9b0: ldr x8, [x8, #0xd0]",
+        "412e9b4: cbz x8, #0x412e9bc",
+        "412e9b8: ldr w8, [x8, #0xc]",
+        "412e9bc: str w8, [x19, #0x120]",
+        "412e9c0: ldr x8, [x20, #0x168]",
+        "412e9c4: ldr x8, [x8, #0xd0]",
+        "412e9c8: cbz x8, #0x412e9d0",
+        "412e9cc: ldr w8, [x8, #0x10]",
+        "412e9d0: str w8, [x19, #0x124]"
+      ]
+    }
+  ],
+  "contract": [
+    "Properties10/26 initialize base/growth/function/dynamic to zero; runtime neutrality requires explicit no additional modifiers/overrides/callbacks/parent/conversion contributions.",
+    "Property10 wrapper300\u2192snapshot4C\u2192HurtBC; Property26 wrapper600\u2192snapshot5C\u2192HurtCC. Whole original getters are called with1,0.",
+    "Installed table208 row1 byte4A=1 skips snapshot48..54 global amplification; later therapeutic-service adjustment remains separate.",
+    "SSFContext168\u2192auxiliaryD0 offsets4/8/C/10 copy to Hurt118/11C/120/124. Coefficients remain packet-specific.",
+    "Separate physical166200/169300 rows have118/11C=0 and120/124=5000; a nonzero event10B term needs its own admission. These are not magical packets.",
+    "Fixtures execute the complete original getter, encoded decoders, clamp and conversion-map miss without result stubs."
+  ],
+  "limits": [
+    "Hurt12C selector producer/meaning remains unresolved. Browser selector0 is an explicit product policy, not a proven native default for all packets.",
+    "Configured magical type can be overridden by native actor state; actual dispatch, final type, damage basis, service adjustment and HP acceptance remain separate.",
+    "Default-category list admission does not establish live purchase eligibility. No equipment passives or excluded special rows are admitted.",
+    "No current live property total or complete final healing claim."
+  ]
+}

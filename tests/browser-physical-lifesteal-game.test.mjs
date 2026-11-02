@@ -11,8 +11,8 @@ function fixture(hero='angela',armor=0){
 function attack(f){f.g.basicAttack(f.p,f.target);for(let i=0;i<40;i++)frame(f.g);return f.g.renderState().physicalLifesteal;}
 function buy(f,id='1114'){assert.equal(f.g.buyItem(id),true);}
 function observe(g){
-  const original=g.applyOrdinaryPhysicalLifesteal.bind(g),hits=[];
-  g.applyOrdinaryPhysicalLifesteal=(...args)=>{const before=g.renderState().physicalLifesteal.requests;original(...args);const d=g.renderState().physicalLifesteal;if(d.requests>before)hits.push({...d.latest});};
+  const original=g.applyOrdinaryLifesteal.bind(g),hits=[];
+  g.applyOrdinaryLifesteal=(...args)=>{const before=g.renderState().physicalLifesteal.requests;original(...args);const d=g.renderState().physicalLifesteal;if(d.requests>before)hits.push({...d.latest});};
   return hits;
 }
 test('all three ordinary heroes heal from integer post-armor physical damage and cap at maximum HP',()=>{
