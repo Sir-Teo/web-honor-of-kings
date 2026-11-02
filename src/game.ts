@@ -3540,11 +3540,13 @@ export class Game {
     }
   }
 
-  /** Held player/lab movement after ordinary actor admission. The source move
-   * query aborts the current cast with reason14 before later movement checks.
-   * This does not manufacture a cached tap or replay an old move frame. */
+  /** Held player/lab movement after ordinary actor admission. Denied input in
+   * the authored late window retains a default cache-Tick visit. Displacement
+   * still uses live held input, never an old released direction. */
   private requestMoveFor(unit:Unit,target:Point,deltaMs:number){
     if(unit.heroId==='angela'&&!this.prepareAngelaVoluntaryInput(unit,14)){
+      const root=this.angelaCastBindings.get(unit)!.cast.root;
+      if(this.angelaInputCache(unit).storeMove(root.skillId,root.rootMs))this.angelaInputUsed=true;
       if(unit.player)this.playerNavigation.stop();return false;
     }
     this.moveUniform(unit,target,deltaMs);return true;
@@ -3792,8 +3794,12 @@ export class Game {
     const state=this.angelaInputCaches.get(source);if(!state||state.ownerLifeId!==this.jungleLifeId(source)||source.dead)return;
     // Native cache-use checks requested-slot readiness before controller replay.
     // It consumes one attempt, even when that controller then rejects the cast.
-    state.cache.consume(this.angelaInputClockMs,frame=>!!this.refreshHeroCooldownCaches(source)?.state((frame.slot-1) as 0|1|2).ready,
+    const result=state.cache.consume(this.angelaInputClockMs,frame=>!!this.refreshHeroCooldownCaches(source)?.state((frame.slot-1) as 0|1|2).ready,
       frame=>this.castSkillFor(source,frame.slot-1,{...frame.target}));
+    // Ordinary default rotation counter is0 in this Game profile. The native
+    // query precedes current108 validation: release can still stop the parent,
+    // but only current held input can request movement in the Actor phase.
+    state.cache.consumeMove(result!=='empty',()=>this.prepareAngelaVoluntaryInput(source,14));
   }
 
   private prepareAngelaVoluntaryInput(source:Unit,reason:0|1|2|3|6|14){

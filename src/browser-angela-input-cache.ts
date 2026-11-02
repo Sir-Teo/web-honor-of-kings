@@ -1,18 +1,25 @@
 import {NATIVE_ANGELA_INPUT_CACHE_PROFILE as P} from './native-angela-input-cache-profile';
+import {NATIVE_ANGELA_MOVE_TICK_PROFILE as M} from './native-angela-move-tick-profile';
 export {NATIVE_ANGELA_INPUT_CACHE_SOURCE} from './native-angela-input-cache-profile';
+export {NATIVE_ANGELA_MOVE_TICK_SOURCE} from './native-angela-move-tick-profile';
 
 export interface AngelaCachedSkill {readonly slot:1|2|3}
 const clock=(ms:number)=>{if(!Number.isInteger(ms)||ms<0||ms>0xffffffff)throw new RangeError('Unsigned32 logical clock required');return ms;};
 
 /** Ordinary14210/14220 skill frames with immutable caller-owned payloads.
- * No common/move/immediate cache, accuracy/force flags, external mask writers,
- * target-actor repair or reentrant cache mutation during replay. */
+ * Movement retains only the default rotation-disabled Tick's one-visit marker;
+ * live direction remains the caller's current command. No synthetic tap motion,
+ * common/immediate cache, external mask writers or reentrant replay mutation. */
 export class BrowserAngelaInputCache<T extends AngelaCachedSkill>{
  private frames:T[]=[];
  private enabled=false;
  private enteredAt=0;
  private listStartsAt=0;
  private ignoreCommonUntil=0;
+ private moveStored=0;
+ private moveVisited=true;
+ private moveAttempts=0;
+ private moveSuppressed=0;
  private counts={stored:0,replaced:0,appended:0,full:0,duplicates:0,uses:0,replayed:0,accepted:0,rejected:0,unready:0,expired:0};
 
  enter(skillId:14210|14220,logicalMs:number){
@@ -22,6 +29,22 @@ export class BrowserAngelaInputCache<T extends AngelaCachedSkill>{
   const ignore=P.ignoreCommonAttackMs[skillId];if(ignore>0)this.ignoreCommonUntil=(logicalMs+ignore)>>>0;
  }
  leave(){this.enabled=false;this.listStartsAt=0;}
+
+ storeMove(skillId:14210|14220,rootMs:number){
+  if(skillId!==14210&&skillId!==14220)throw new RangeError('Selected ordinary Angela cache required');
+  if(!Number.isInteger(rootMs)||rootMs<0)throw new RangeError('Nonnegative integer Action clock required');
+  if(rootMs<=M.moveCacheStartMs[skillId]||rootMs>M.moveCacheEndMs[skillId])return false;
+  this.moveStored++;this.moveVisited=false;return true;
+ }
+
+ /** Native default Tick queries reason14 before validating current movement.
+  * Skill attempts suppress that query, including unready/rejected attempts.
+  * Release does not invent a new move or discard this separate visit marker. */
+ consumeMove(skillAttempt:boolean,abort:()=>boolean){
+  if(!this.moveStored||this.moveVisited)return 'inactive' as const;
+  if(skillAttempt)this.moveSuppressed++;else{this.moveAttempts++;abort();}
+  this.moveVisited=true;return skillAttempt?'skill-priority' as const:'attempted' as const;
+ }
 
  store(frame:T,logicalMs:number){
   clock(logicalMs);if(frame.slot!==1&&frame.slot!==2&&frame.slot!==3)throw new RangeError('Hero skill frame slot1/2/3 required');
@@ -53,7 +76,8 @@ export class BrowserAngelaInputCache<T extends AngelaCachedSkill>{
   this.frames.shift();this.ignoreCommonUntil=0;return result;
  }
 
- get used(){return this.counts.stored>0||this.counts.full>0;}
+ get used(){return this.counts.stored>0||this.counts.full>0||this.moveStored>0;}
  inspect(){return{enabled:this.enabled,enteredAt:this.enteredAt,listStartsAt:this.listStartsAt,maxCacheNum:0,
-  commonAttackIgnoredUntil:this.ignoreCommonUntil,frames:[...this.frames],...this.counts};}
+  commonAttackIgnoredUntil:this.ignoreCommonUntil,frames:[...this.frames],...this.counts,
+  ...(this.moveStored?{movement:{stored:this.moveStored,visited:this.moveVisited,attempts:this.moveAttempts,suppressed:this.moveSuppressed}}:{})};}
 }

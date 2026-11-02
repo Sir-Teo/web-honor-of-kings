@@ -34,11 +34,17 @@ test('held movement uses the authored strict Forbid endpoint for both ordinary r
 });
 
 for(const [index,end]of [[0,350],[1,300]])test(`player held move stops slot${index+1} parent only after exact${end}`,()=>{
- const f=fixture(index),start={...f.p.pos},root=f.root();f.action(66);const mana=f.p.mana;f.move();assert.deepEqual(f.p.pos,start);assert.equal(root.stopQueued,false);f.action(end-66);f.move();assert.deepEqual(f.p.pos,start);assert.equal(root.rootMs,end);assert.equal(root.stopQueued,false);f.action(1);const children=f.g.projectiles.length;assert.ok(children>0);f.move();assert.notDeepEqual(f.p.pos,start);assert.equal(root.stopQueued,true);assert.equal(root.pendingAC,false);assert.equal(f.g.angelaCastBindings.get(f.p).current,false);assert.equal(f.p.mana,mana);f.g.flushTargetActionStops('post');assert.equal(root.ended,true);assert.equal(f.g.projectiles.length,children);const d=f.g.renderState();assert.equal((index===0?d.angelaS1Root:d.angelaS2Root).interrupted,1);assert.equal((index===0?d.angelaS1Root:d.angelaS2Root).cooldownStarts,1);assert.equal(d.angelaInput,null);
+ const f=fixture(index),start={...f.p.pos},root=f.root();f.action(66);const mana=f.p.mana;f.move();assert.deepEqual(f.p.pos,start);assert.equal(root.stopQueued,false);
+ f.action(end-66);f.move();assert.deepEqual(f.p.pos,start);assert.equal(root.rootMs,end);assert.equal(root.ended,false);
+ f.action(1);const children=f.g.projectiles.length;assert.ok(children>0);assert.equal(root.ended,true,'stored movement stops the parent in its cache Tick');
+ f.move();assert.notDeepEqual(f.p.pos,start);assert.equal(f.g.angelaCastBindings.get(f.p).current,false);assert.equal(f.p.mana,mana);assert.equal(f.g.projectiles.length,children);
+ const d=f.g.renderState();assert.equal((index===0?d.angelaS1Root:d.angelaS2Root).interrupted,1);assert.equal((index===0?d.angelaS1Root:d.angelaS2Root).cooldownStarts,1);assert.equal(d.angelaInput.actors[0].movement.attempts,1);
 });
 
 for(const [index,blockedFrames]of [[0,5],[1,4]])test(`paired native phases hand slot${index+1} to held movement at its first allowed Actor phase`,()=>{
- const f=fixture(index),root=f.root(),start={...f.p.pos};for(let i=0;i<blockedFrames;i++)f.paired();assert.deepEqual(f.p.pos,start);assert.equal(root.stopQueued,false);f.paired();assert.equal(root.stopQueued,true);assert.equal(root.ended,false);assert.notDeepEqual(f.p.pos,start);f.paired();assert.equal(root.ended,true);assert.equal(f.g.renderState().frame.logicFrames,blockedFrames+2);
+ const f=fixture(index),root=f.root(),start={...f.p.pos};for(let i=0;i<blockedFrames;i++)f.paired();assert.deepEqual(f.p.pos,start);assert.equal(root.ended,false);
+ assert.equal(f.g.updateNativeLogic(66),true);assert.equal(root.ended,true);assert.deepEqual(f.p.pos,start,'Action-phase stop cannot displace the player');
+ assert.equal(f.g.updateNativeActors(66),true);assert.notDeepEqual(f.p.pos,start);assert.equal(f.g.renderState().frame.logicFrames,blockedFrames+1);
 });
 
 test('later movement prohibition cannot undo an admitted old-parent stop',()=>{
@@ -63,11 +69,11 @@ test('lab held/released caster commands reproduce Q and E movement handoff and p
  assert.throws(()=>new SimulationSession({scenario:'hou-yi-s2',hero:'arthur',seed:42,rank:1,spinTarget:'hero'}).command('hold-caster-move'),/belong/);
 });
 
-test('released player movement remains stationary through both complete ordinary casts',()=>{
+test('released player movement stays stationary while late cached input stops both parents',()=>{
  for(const index of [0,1]){
   const f=fixture(index),start={...f.p.pos};for(let i=0;i<4;i++)f.paired();assert.deepEqual(f.p.pos,start);
   f.input({x:0,y:0});for(let i=0;i<20;i++)f.paired();assert.deepEqual(f.p.pos,start);assert.equal(f.root().ended,true);
-  const d=f.g.renderState(),cast=index===0?d.angelaS1Root:d.angelaS2Root;assert.equal(cast.interrupted,0);assert.equal(cast.cooldownStarts,1);
+  const d=f.g.renderState(),cast=index===0?d.angelaS1Root:d.angelaS2Root;assert.equal(cast.interrupted,1);assert.equal(cast.cooldownStarts,1);
  }
 });
 
@@ -81,4 +87,48 @@ test('release also stops a pending Actor phase while paused in the held-input pr
  const f=fixture(),start={...f.p.pos};f.action(351);assert.equal(f.g.updateNativeLogic(66),true);f.input({x:0,y:0});f.g.paused=true;
  assert.equal(f.g.updateNativeActors(66),true);assert.deepEqual(f.p.pos,start);assert.equal(f.root().stopQueued,false);assert.equal(f.g.updateNativeLogic(66),false);
  f.g.paused=false;f.paired();assert.deepEqual(f.p.pos,start);
+});
+
+test('release before either movement window leaves the parent on its normal lifetime',()=>{
+ for(const index of [0,1]){
+  const f=fixture(index),start={...f.p.pos};for(let i=0;i<3;i++)f.paired();f.input({x:0,y:0});for(let i=0;i<20;i++)f.paired();
+  const d=f.g.renderState();assert.deepEqual(f.p.pos,start);assert.equal((index===0?d.angelaS1Root:d.angelaS2Root).interrupted,0);assert.equal(d.angelaInput,null);
+ }
+});
+
+test('released late movement stops each parent at its Action Tick without an Actor-phase step',()=>{
+ for(const [index,frames]of [[0,2],[1,1]]){
+  const f=fixture(index),root=f.root(),start={...f.p.pos};for(let i=0;i<4;i++)f.paired();const mana=f.p.mana;f.input({x:0,y:0});
+  for(let i=0;i<frames;i++){assert.equal(f.g.updateNativeLogic(66),true);assert.deepEqual(f.p.pos,start);if(i===frames-1)assert.equal(root.ended,true);assert.equal(f.g.updateNativeActors(66),true);assert.deepEqual(f.p.pos,start);}
+  const state=f.g.renderState();assert.equal(f.p.mana,mana);assert.equal((index===0?state.angelaS1Root:state.angelaS2Root).interrupted,1);assert.equal(state.angelaInput.actors[0].movement.attempts,1);
+  assert.ok(f.g.projectiles.length>0,'accepted children survive the parent stop');
+ }
+});
+
+test('an unready queued skill consumes the movement visit and release prevents a later move retry',()=>{
+ const f=fixture(),root=f.root(),start={...f.p.pos};f.paired();assert.equal(f.g.castSkill(1),true);for(let i=0;i<3;i++)f.paired();
+ f.p.cooldowns[1]=5;f.input({x:0,y:0});f.paired();f.paired();let d=f.g.renderState();assert.equal(root.ended,false);assert.equal(d.angelaS1Root.interrupted,0);
+ assert.equal(d.angelaInput.actors[0].unready,1);assert.deepEqual(d.angelaInput.actors[0].movement,{stored:1,visited:true,attempts:0,suppressed:1});
+ for(let i=0;i<16;i++)f.paired();d=f.g.renderState();assert.equal(root.ended,true);assert.equal(d.angelaS1Root.interrupted,0);assert.deepEqual(f.p.pos,start);assert.equal(d.angelaInput.actors[0].movement.attempts,0);
+});
+
+test('lab late-release recipe preserves position, native stop timing and deterministic replay',()=>{
+ for(const command of ['cast-s1','cast-s2']){
+  const s=new SimulationSession({scenario:'angela-s2',hero:'arthur',seed:42,rank:1,spinTarget:'hero'});s.command(command);s.command('hold-caster-move');s.advance(4);
+  const position=s.report().casterMove.position;s.command('release-caster-move');s.advance(command==='cast-s1'?2:1);const r=s.report();
+  assert.deepEqual(r.casterMove.position,position);assert.equal((command==='cast-s1'?r.angelaS1Root:r.angelaS2Root).interrupted,1);assert.equal(r.angelaInput.actors[0].movement.attempts,1);assert.equal(SimulationSession.fromReplay(s.toReplay()).matched,true);
+ }
+});
+
+test('ready E replay takes priority over a late released movement marker',()=>{
+ const f=fixture(),old=f.root(),start={...f.p.pos};f.paired();assert.equal(f.g.castSkill(1),true);for(let i=0;i<3;i++)f.paired();f.input({x:0,y:0});f.paired();f.paired();
+ const next=f.root(),d=f.g.renderState();assert.notEqual(next,old);assert.equal(old.ended,true);assert.equal(next.rootMs,0);assert.equal(next.ended,false);assert.deepEqual(f.p.pos,start);
+ assert.equal(d.angelaS2Root.accepted,1);assert.equal(d.angelaInput.actors[0].movement.attempts,0);assert.equal(d.angelaInput.actors[0].movement.suppressed,1);
+ f.paired();assert.equal(next.rootMs,66);assert.equal(next.ended,false);assert.equal(f.g.renderState().angelaS2Root.cooldownStarts,1);
+});
+
+test('generation reset drops a retained movement visit before the next root',()=>{
+ const f=fixture();for(let i=0;i<4;i++)f.paired();assert.equal(f.g.renderState().angelaInput.actors[0].movement.visited,false);
+ f.g.resetAngelaCastGeneration(f.p);assert.equal(f.g.angelaInputCaches.has(f.p),false);f.input({x:0,y:0});assert.equal(f.g.castSkillFor(f.p,1,f.target.pos),true);
+ for(let i=0;i<6;i++)f.paired();assert.equal(f.g.renderState().angelaS2Root.interrupted,0);assert.equal(f.g.renderState().angelaInput.actors.length,0);
 });

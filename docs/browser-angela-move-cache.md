@@ -14,6 +14,8 @@ The original Slot6 companion resolver at2c61b04 runs through cell4ac7528 and tai
 
 No tap replay is added to Game from these prepared cases. [Held player movement](browser-angela-move-abort.md) remains the verified gameplay behavior. Adding tap replay before joining release semantics could replay movement after the joystick was released; its priority must also respect the source skill-attempt rule above.
 
+The later [composed default Tick/stop integration](browser-angela-move-tick.md) establishes a narrower distinction: the Tick queries reason14 before checking current108, then requires a valid current command before movement-state publication. Game now retains the late visit to stop the parent while release preserves stationary movement. It honors skill-attempt priority and does not replay the stored angle. The original explicit-flag fixtures above retain their original scope.
+
 Regenerate with `/Users/teodev/Developer/hok-reference/.venv/bin/python tools/extraction/build_native_angela_move_cache.py`. Run `npm run test:game -- browser-angela-move-cache browser-angela-move-abort browser-angela-input-cache browser-angela-cache-callers`. These are offline source-bound host fixtures, not native process execution or phone benchmarks. Full Android12.1.1.6/rev5193994 parity remains incomplete.
 
 Verification: all68 focused cache/movement checks and smoke/TypeScript pass. The122,877-byte source proof has SHA256 `b8e6143873474b420f7ffeefa7ee2257ef5255a5020b97e9327480600f2ac04a` and regenerates with zero writes. No runtime code changed in this source follow-up, so the preceding3,346-test integration, Pages build and20 matching saved recipes remain the runtime checkpoint. They are not reported as new full-suite, build or browser runs.
