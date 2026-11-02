@@ -157,7 +157,8 @@ import {nativeArthurBoxSphere3DPrepared,nativeArthurQueryBirthPrepared,NATIVE_AR
 import {nativeArthurChargedTypePredicatesPrepared,nativeArthurChargedDistance31Prepared,nativeArthurChargedBonusFromSlot1Prepared} from './native-arthur-s1-charged';
 import {nativeArthurChargedBasePacket} from './native-arthur-s1-combat';
 import {BrowserArthurChargedPrimary,type BrowserArthurChargedPrimaryDamage,type BrowserArthurChargedPrimaryTick} from './browser-arthur-charged-primary';
-import {BrowserArthurSilence} from './browser-arthur-silence';
+import {BrowserArthurSilence,type BrowserArthurSilenceEvent} from './browser-arthur-silence';
+import {nativeArthurSilenceDelayedStopPrepared} from './native-arthur-silence-delayed-stop';
 import {BrowserArthurMarks,type BrowserArthurMarkActor,type BrowserArthurAuraSelection} from './browser-arthur-marks';
 import {nativeArthurAuraSpherePairPrepared} from './native-arthur-mark-aura';
 import {BrowserHouYiPassive,type BrowserHouYiHitProducer} from './browser-hou-yi-passive';
@@ -2876,9 +2877,24 @@ export class Game {
     }
   }
 
+  private applyArthurSilenceEvents(events:readonly BrowserArthurSilenceEvent[]){
+    for(const event of events){
+      if(event.kind!=='behaviour-request')continue;
+      const target=this.units.find(unit=>unit.id===event.targetId);if(!target||target.dead)continue;
+      const basic=this.heroBasicOwners.get(target),beam=this.angelaRBindings.get(target);
+      const currentBeam=!!beam?.current&&beam.ownerLifeId===this.jungleLifeId(target);
+      if(!basic&&!currentBeam)continue; // Other nonbasic producers are not yet admitted.
+      const request=nativeArthurSilenceDelayedStopPrepared({activeSkillSlot:currentBeam?3:0,
+        activeSkillHandleValid:currentBeam||!!basic&&!basic.root.ended,currentSlotHandleValid:true,
+        delaySkillAbortAD:currentBeam?false:basic?.charged?.delayAD??false,pendingAC:currentBeam?false:basic?.charged?.pendingAC??false},
+        {literalS1E9DelayStopMaskOne:true,actualResolvedControllerAndCommandDispatch:true,noReentrantMutation:true});
+      if(request.abortRequest)this.interruptCurrentSkill(target,true);
+    }
+  }
+
   private advanceArthurChargedPrimary(deltaMs:number){
     const frame={amountAtTick:(tick:Readonly<BrowserArthurChargedPrimaryTick>)=>this.arthurChargedAmountAtTick(tick)};
-    this.arthurSilence.advance(deltaMs);
+    this.applyArthurSilenceEvents(this.arthurSilence.advance(deltaMs));
     this.applyArthurChargedPrimary(this.arthurChargedPrimary.advance(deltaMs,frame));
     // Chosen browser phase: both old manager snapshots precede root commands.
     // Publish source per-route order without regrouping by combine kind. Rule2
@@ -2896,7 +2912,7 @@ export class Game {
         const actor=this.arthurMarkActor(target.id);
         // Prepared nominal duration, no target resistance/override. Preserve
         // the existing Game control-immunity pre-gate as a browser policy.
-        if(actor&&target.immune<=0)this.arthurSilence.request(source.id,target.id,deltaMs,actor.category,1250);
+        if(actor&&target.immune<=0)this.applyArthurSilenceEvents(this.arthurSilence.request(source.id,target.id,deltaMs,actor.category,1250).events);
       }
       else if(combineId==='legacy'){this.arthurChargedDiagnostics.unknownTargetFallbacks++;this.dealDamage(source,target,source.attack*1.8,true);this.applyControl(target,'silence',UNC.silence);}
       else this.applyArthurChargedPrimary(this.arthurChargedPrimary.request(combineId,source.id,target.id,deltaMs,frame).events);
