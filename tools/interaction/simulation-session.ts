@@ -1,4 +1,5 @@
 import {Game} from '../../src/game';
+import {getEquipment} from '../../src/items';
 import type {HeroId} from '../../src/heroes';
 import {AngelaS2SlowScenario,HouYiS2SlowScenario,type SlowScenarioCommand} from './combat-slow-scenario';
 import {FountainScenario,type FountainCommand} from './fountain-scenario';
@@ -8,14 +9,14 @@ import {RecallRecoveryScenario,type RecallRecoveryCommand} from './recall-recove
 import {StructureSiegeScenario,type SiegeCommand} from './structure-siege-scenario';
 import {MinionBasicScenario,MINION_COMMANDS,type MinionCommand} from './minion-basic-scenario';
 import {JungleAttackScenario,JUNGLE_COMMANDS,configuredJungleLabKey,type JungleCommand} from './jungle-attack-scenario';
-import {HeroDuelScenario,DUEL_COMMANDS,type DuelCommand,type DuelTargetKind} from './hero-duel-scenario';
+import {HeroDuelScenario,DUEL_COMMANDS,type DuelCommand,type DuelTargetKind,type DuelEquipmentSelection} from './hero-duel-scenario';
 import {configuredMinionAttack} from '../../src/browser-minion-attack';
 import {replayFingerprintDifference} from './simulation-comparison';
 export {replayFingerprintDifference,replayFingerprintsMatch} from './simulation-comparison';
 
 export type ScenarioKind='world'|'fountain'|'arthur-s2'|'angela-s2'|'hou-yi-s2'|'arthur-basic'|'recall-recovery'|'tower-siege'|'crystal-siege'|'minion-basic'|'jungle-attack'|'hero-duel';
 export type SimulationConfig={scenario:ScenarioKind;hero:HeroId;seed:number;rank:number;spinTarget:'hero'|'minion';minionKey?:string;jungleKey?:string;duelTarget?:DuelTargetKind};
-export type SimulationCommand={frame:number;kind:SlowScenarioCommand|FountainCommand|SpinCommand|BasicCommand|RecallRecoveryCommand|SiegeCommand|MinionCommand|JungleCommand|DuelCommand};
+export type SimulationCommand={frame:number;equipment?:DuelEquipmentSelection;kind:SlowScenarioCommand|FountainCommand|SpinCommand|BasicCommand|RecallRecoveryCommand|SiegeCommand|MinionCommand|JungleCommand|DuelCommand};
 export type SimulationReplay={version:1;config:SimulationConfig;frames:number;commands:SimulationCommand[];expectedFingerprint?:string};
 export const REPLAY_COMPARISON='exact state; scene unit headings allow 4 scaled Number.EPSILON';
 export const SIMULATION_FRAME_LIMIT=Math.ceil(3600*1000/66);
@@ -38,6 +39,20 @@ function record(value:unknown):Record<string,unknown>{
 function integer(value:unknown,min:number,max:number,label:string):number{
   if(typeof value!=='number'||!Number.isSafeInteger(value)||value<min||value>max)throw Error(`${label} must be an integer between ${min} and ${max}`);
   return value;
+}
+function equipmentSelection(kind:SimulationCommand['kind'],value:unknown):DuelEquipmentSelection|undefined{
+  if(kind!=='duel-buy-equipment'&&kind!=='duel-sell-equipment'){
+    if(value!==undefined)throw Error('Equipment selection only belongs to catalog purchase/sale commands');
+    return;
+  }
+  if(value===undefined)throw Error('Catalog purchase/sale requires an equipment selection');
+  const selected=record(value);
+  if(typeof selected.itemId!=='string'||!getEquipment(selected.itemId))throw Error('Unknown catalog equipment');
+  if(selected.owner!=='player'&&selected.owner!=='opponent')throw Error('Unknown equipment owner');
+  return{itemId:selected.itemId,owner:selected.owner};
+}
+function copyCommand(command:SimulationCommand):SimulationCommand{
+  return{...command,...(command.equipment?{equipment:{...command.equipment}}:{})};
 }
 function configFrom(value:unknown):SimulationConfig{
   const c=record(value);
@@ -64,7 +79,8 @@ export function validateReplay(value:unknown):SimulationReplay{
   const commands=r.commands.map(value=>{
     const c=record(value),frame=integer(c.frame,previousFrame,frames,'Command frame');previousFrame=frame;
     if(!allowedCommands[config.scenario].includes(c.kind as SimulationCommand['kind']))throw Error('Command does not belong to this scenario');
-    return{frame,kind:c.kind as SimulationCommand['kind']};
+    const kind=c.kind as SimulationCommand['kind'],equipment=equipmentSelection(kind,c.equipment);
+    return{frame,kind,...(equipment?{equipment}:{})};
   });
   if(r.expectedFingerprint!==undefined&&(typeof r.expectedFingerprint!=='string'||r.expectedFingerprint.length>10_000_000))throw Error('Invalid expected replay state');
   return{version:1,config,frames,commands,expectedFingerprint:r.expectedFingerprint as string|undefined};
@@ -106,13 +122,14 @@ export class SimulationSession{
     Math.random=()=>{this.randomState=(Math.imul(this.randomState,1664525)+1013904223)>>>0;return this.randomState/4294967296;};
     try{return run();}finally{Math.random=previous;}
   }
-  command(kind:SimulationCommand['kind']){
+  command(kind:SimulationCommand['kind'],selection?:DuelEquipmentSelection){
     if(!allowedCommands[this.config.scenario].includes(kind))throw Error('Command does not belong to this scenario');
     if(this.commands.length>=MAX_COMMANDS)throw Error('Replay command limit reached');
+    const equipment=equipmentSelection(kind,selection);
     const message=this.seeded(()=>{
       if(this.minions)return this.minions.command(kind as MinionCommand); // Scoped by allowedCommands above.
       if(this.jungle)return this.jungle.command(kind as JungleCommand);
-      if(this.duel)return this.duel.command(kind as DuelCommand);
+      if(this.duel)return this.duel.command(kind as DuelCommand,equipment);
       if(kind==='siege-attack'||kind==='siege-auto-attack'||kind==='siege-minion-enter'||kind==='siege-minion-leave'||kind==='siege-minion-die')return this.siege!.command(kind);
       if(kind==='cast-s1'||kind==='cast-s2'||kind==='buffer-s1'||kind==='buffer-s2'||kind==='buffer-r'||kind==='buffer-basic'||kind==='hold-caster-move'||kind==='release-caster-move'||kind==='remove-pool')return this.prepared!.command(kind);
       if(kind==='cast-spin'||kind==='move-spin-caster')return this.spin!.command(kind);
@@ -120,7 +137,7 @@ export class SimulationSession{
       if(kind==='recall'||kind==='recover'||kind==='recall-move'||kind==='recall-hero-hit'||kind==='recall-monster-hit'||kind==='recall-ally-hit')return this.spells!.command(kind);
       return this.fountain!.command(kind as FountainCommand); // Remaining family is scoped by allowedCommands.
     });
-    this.commands.push({frame:this.frames,kind});return message;
+    this.commands.push({frame:this.frames,kind,...(equipment?{equipment}:{})});return message;
   }
   advance(count:number){
     integer(count,0,SIMULATION_FRAME_LIMIT-this.frames,'Additional frames');
@@ -170,7 +187,7 @@ export class SimulationSession{
   }
   get commandCount(){return this.commands.length;}
   inputReplay():SimulationReplay{
-    return{version:1,config:{...this.config},frames:this.frames,commands:this.commands.map(c=>({...c}))};
+    return{version:1,config:{...this.config},frames:this.frames,commands:this.commands.map(copyCommand)};
   }
   toReplay():SimulationReplay{
     return{...this.inputReplay(),expectedFingerprint:this.fingerprint()};
@@ -180,7 +197,7 @@ export class SimulationSession{
     for(const c of r.commands){
       session.advance(c.frame-session.frames);
       if(session.frames!==c.frame)throw Error('Replay command occurs after the match ended');
-      session.command(c.kind);
+      session.command(c.kind,c.equipment);
     }
     session.advance(r.frames-session.frames);
     if(session.frames!==r.frames)throw Error('Replay continues after the match ended');
@@ -197,6 +214,6 @@ export class SimulationSession{
       angelaS1Root:d.angelaS1Root.accepted?d.angelaS1Root:undefined,
       angelaS2Root:d.angelaS2Root.accepted?d.angelaS2Root:undefined,
       spells:this.spells?.report(d,state),siege:this.siege?.report(d),minions:this.minions?.report(d),jungle:this.jungle?.report(d),duel:this.duel?.report(d),
-      commands:this.commands.map(c=>({...c})),message};
+      commands:this.commands.map(copyCommand),message};
   }
 }

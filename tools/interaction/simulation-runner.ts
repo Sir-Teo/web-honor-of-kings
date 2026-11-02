@@ -20,7 +20,7 @@ async function run(session:SimulationSession,target:number,commands:readonly Sim
     const deadline=now()+8;
     do{
       const command=commands[nextCommand];
-      if(command?.frame===session.frames){session.command(command.kind);nextCommand++;}
+      if(command?.frame===session.frames){session.command(command.kind,command.equipment);nextCommand++;}
       else if(session.frames===target)return'reached' as const;
       else if(session.game.matchResult){
         if(strictReplay)throw Error(command?'Replay command occurs after the match ended':'Replay continues after the match ended');
@@ -55,8 +55,8 @@ export class SimulationTimeline{
   constructor(session:SimulationSession){this.current=session;}
   get session(){return this.current;}
   get recordedThrough(){return Math.max(this.current.frames,this.future?.frames??0);}
-  command(kind:SimulationCommand['kind']){
-    const message=this.current.command(kind);
+  command(kind:SimulationCommand['kind'],equipment?:SimulationCommand['equipment']){
+    const message=this.current.command(kind,equipment);
     this.future=null;
     return message;
   }

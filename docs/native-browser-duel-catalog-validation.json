@@ -1,0 +1,102 @@
+{
+  "checkpointParent": "dd364fa",
+  "scope": "Reusable117-item two-owner hero-duel catalog transactions with copied portable replay payloads; positive native boot level-refresh source join and bounded duplicate-removal investigation.",
+  "verification": {
+    "check": "four seeded smoke checks and TypeScript passed",
+    "newCatalogTests": 6,
+    "focusedReplayAndTimelineTests": 37,
+    "fullTests": 3698,
+    "fullSuiteSeconds": 32.454,
+    "production": "Pages build and exact237 packed-mesh verifier passed",
+    "diffCheck": "passed",
+    "nativeFixtures": {
+      "wholeSoulLevelSetterRefresh": 7,
+      "equipmentEnable": 6,
+      "equipmentDisable": 8,
+      "executionCopyAndFlagReset": 2
+    }
+  },
+  "production": {
+    "entry": "index-BhAw4l9_.js",
+    "runtimeChunk": "match-runtime-BWEfykiv.js",
+    "runtimeMinifiedKB": 1407.02,
+    "runtimeGzipKB": 323.3,
+    "gameRuntimeChunkUnchanged": true,
+    "files": 5364,
+    "bytes": 771641383,
+    "packedMeshes": 237
+  },
+  "browser": {
+    "scope": "Owned desktop Chrome390CSSpx; native DOM select changes and actual touch purchase/sale/seek controls in graphics-free lab, not physical phone/GPU measurements.",
+    "cases": 6,
+    "catalogItems": 117,
+    "reusableTransactionKinds": 2,
+    "minimumControlHeightCSSPx": 44,
+    "horizontalOverflow": false,
+    "errors": 0,
+    "replays": 9,
+    "casesCovered": [
+      {
+        "hero": "arthur",
+        "kind": "hero"
+      },
+      {
+        "hero": "angela",
+        "kind": "hero"
+      },
+      {
+        "hero": "hou-yi",
+        "kind": "hero"
+      },
+      {
+        "hero": "angela",
+        "kind": "minion"
+      },
+      {
+        "hero": "angela",
+        "kind": "jungle"
+      },
+      {
+        "hero": "angela",
+        "kind": "tower"
+      }
+    ],
+    "cleanup": {
+      "browserExited": true,
+      "profileRemoved": true,
+      "pid": 99353,
+      "port": 51427
+    }
+  },
+  "cliReplays": {
+    "new": 9,
+    "prior": 18,
+    "matched": 27
+  },
+  "sourceFindings": {
+    "positive": [
+      "Native2F72324\u21922F7155C\u21922FDBE4C/2FDBE98\u21922FDBFE4 refreshes both exactArcane boot rows after a genuine soul-level commit; same/capped/growth-disabled controls skip.",
+      "Equipment enable produces UseContext54=16,C8=itemId,C0=record10?4:1; ordinary callerrecord10=0 andexecution220 copy isbound.",
+      "Equipment disable iscombine-scoped; anotheractivecopy selectscontext158.bit0 filter. Source doesnot retain acreatedBuffhandle perrecord.",
+      "Completeeffectadd/remove entries36C0634..0A40 and36C0F94..12CC bindargumentflow but leave theirupstream transaction/count gating unjoined."
+    ],
+    "remaining": [
+      "Final context158 preservation/writer through ordinary activation/helper observers. Resetzero alone doesnotprove selectedremoval-time zero.",
+      "Incoming purchase/sale countgate anditem-list/reconcile ordering; no automatic per-purchase restoration inferred.",
+      "Fullcomposition ofgroupadd/sort/reconcile, Buffadmission/rule4 andfn25 callbacks remains unjoined."
+    ],
+    "rootAdditionalReadBounds": [
+      "TypedBuffContextVT48BEBC0 first0xF0 slots; do notextend into adjacentvtable starting+100. ReadselectedC0/C8/D0/D8/E0/E8 targets andvirtual38/78 bodies; no positive158writer wasbound. This is not an exhaustiveclass/caller absence claim."
+    ]
+  },
+  "limits": [
+    "Desktop responsive/touch lab checks are not physical phone or GPU benchmarks. No CPU speedup is claimed; shipping game runtime chunk is unchanged.",
+    "Catalog applies existing Game behavior; unimplemented native item passives are not enabled by purchasing.",
+    "Prepared gold/placement remains lab setup. Nonhero targets cannot own equipment.",
+    "Arcane boots runtime passive remains staged while duplicate removal/flag preservation is unresolved."
+  ],
+  "next": [
+    "Continue native item lifecycle at exactupstream equipment countgate orpositivecontext158 writer; reuseallstagedproofs anddocumentednegativebounds.",
+    "Use generic catalog selections forfuture equipment regressions instead ofaddingnewper-item controls/command kinds."
+  ]
+}

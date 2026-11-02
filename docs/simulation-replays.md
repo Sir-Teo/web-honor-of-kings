@@ -30,6 +30,18 @@ Choose **Hero duel** and any player hero, or open `/tools/interaction/simulation
 
 **Duel target** also offers a source lane minion, Azure Golem or outer tower. They keep source HP/defenses and a flat prepared placement. Tower AI is disabled while its normal damage protection and critical immunity stay active. Only hero targets respawn; reset restores a defeated nonhero. URL parameter `duelTarget=minion`, `jungle` or `tower` and the saved optional replay field select these preparations. Unknown replay target families are rejected; the omitted/default hero choice preserves the older config shape.
 
+**Test any equipment** opens a catalog shop for either hero. Choose an owner and any of the117 recovered items, then buy or sell through the real Game transaction. Quotes include owned recipe ingredients, native prices and current inventory limits. The opponent selector is disabled for nonhero targets. Add test gold when needed. The lab reports both owners' inventory instances, stats and implemented passive state after the first catalog transaction.
+
+Catalog purchases and sales use two reusable command kinds, with an explicit copied payload:
+
+```json
+{"frame":0,"kind":"duel-buy-equipment","equipment":{"itemId":"1231","owner":"opponent"}}
+```
+
+Use `duel-sell-equipment` with the same selection to sell one instance. Input validation checks the catalog identity and owner before constructing a replay or changing a live session. Selection UI changes are not gameplay commands; the chosen item/owner are captured when the transaction is requested. Normal, asynchronous and CLI replay, backward seeking, cancellation and branching carry the same payload. Existing version1 commands retain their serialized shape. This avoids adding another pair of command kinds and buttons for every equipment feature. The older focused quick actions remain available.
+
+The catalog uses implemented Game behavior. An item may still have unimplemented native passives; buying it in the lab does not infer or enable those effects. Prepared gold and controlled actor placement remain lab setup, not native economy claims.
+
 **Buy critical gauntlet** spends the starting300gold through Game; **Sell critical gauntlet** sells one owned instance. The lab shows current equipment rate and critical rolls/hits. With Angela and seed42, buy, hold attack and advance180frames to reproduce critical damage. Purchase/sale commands and critical outcomes are fingerprinted after first use and replay through the CLI, including rewind branches. See [ordinary critical hits](native-critical-hits.md) for the admitted combat subset and native-source limits.
 
 **Buy lifesteal scythe** spends the starting300gold on Vampiric Scythe through Game. **Set player to half HP** makes recovery visible without waiting for opponent attacks. Hold attack, advance60frames, release and sell the scythe; the report shows current lifesteal and recovered HP. These commands survive save/replay and rewind. Shields reduce the recovery basis; overkill retains the damage stage before the target HP write. Towers provide no lifesteal. See [physical equipment lifesteal](native-physical-lifesteal.md) for supported packets and the explicit browser selector/recovery policies.

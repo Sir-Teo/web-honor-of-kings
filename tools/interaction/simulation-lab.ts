@@ -1,4 +1,5 @@
 import {getHero,type HeroId} from '../../src/heroes';
+import {EQUIPMENT,getEquipment} from '../../src/items';
 import {SimulationSession,SIMULATION_FRAME_LIMIT,type SimulationConfig} from './simulation-session';
 import {SimulationTimeline,replaySimulation,type SimulationRunOptions} from './simulation-runner';
 import {formatReplayDifference,type ReplayDifference} from './simulation-comparison';
@@ -20,6 +21,17 @@ const spinTarget=document.querySelector<HTMLSelectElement>('#spin-target')!;
 const minionKey=document.querySelector<HTMLSelectElement>('#minion-key')!;
 const jungleKey=document.querySelector<HTMLSelectElement>('#jungle-key')!;
 const duelTarget=document.querySelector<HTMLSelectElement>('#duel-target')!;
+const equipmentOwner=document.querySelector<HTMLSelectElement>('#duel-equipment-owner')!;
+const equipmentItem=document.querySelector<HTMLSelectElement>('#duel-equipment-item')!;
+for(const category of [...new Set(EQUIPMENT.map(item=>item.category))]){
+  const group=document.createElement('optgroup');group.label=category;
+  for(const item of EQUIPMENT.filter(item=>item.category===category)){
+    const option=document.createElement('option');option.value=item.id;option.textContent=`${item.name} (${item.id})`;group.append(option);
+  }
+  equipmentItem.append(group);
+}
+equipmentItem.value='1231';
+
 for(const row of JUNGLE_LAB_OPTIONS){const option=document.createElement('option');option.value=row.key;option.textContent=`${row.key}${row.label===row.key?'':' · '+row.label} · skill ${row.skillId}`;jungleKey.append(option);}
 jungleKey.value='266008:1';
 for(const [key,skillId]of Object.entries(NATIVE_MINION_ATTACK_SLOTS)){
@@ -104,6 +116,13 @@ function show(message = '',difference:ReplayDifference|null=null) {
     opponentBuy.textContent=`Opponent buy scythe (${opponentQuote.price}g)`;opponentBuy.disabled=duel.targetKind!=='hero'||!opponentQuote.canBuy;
     opponentBuy.title=duel.targetKind==='hero'?opponentQuote.reason:'Choose a hero target';
     document.querySelector<HTMLButtonElement>('#duel-opponent-sell-lifesteal')!.disabled=duel.targetKind!=='hero'||!duel.target.inventory.includes('1114');
+    const opponentOption=equipmentOwner.querySelector<HTMLOptionElement>('option[value="opponent"]')!;
+    opponentOption.disabled=duel.targetKind!=='hero';if(opponentOption.disabled)equipmentOwner.value='player';
+    const owner=equipmentOwner.value==='opponent'?duel.target:duel.player,selected=getEquipment(equipmentItem.value)!;
+    const catalogQuote=game.getEquipmentQuote(selected.id,owner.id),catalogBuy=document.querySelector<HTMLButtonElement>('#duel-buy-equipment')!,catalogSell=document.querySelector<HTMLButtonElement>('#duel-sell-equipment')!;
+    catalogBuy.textContent=`Buy (${catalogQuote.price}g)`;catalogBuy.disabled=!catalogQuote.canBuy;catalogBuy.title=catalogQuote.reason;
+    const owned=owner.inventory.filter(id=>id===selected.id).length;catalogSell.textContent=`Sell one (${selected.salePrice}g)`;catalogSell.disabled=!owned||!catalogQuote.canSell;
+    document.querySelector('#duel-catalog-status')!.textContent=`${equipmentOwner.value==='opponent'?'Opponent':'Player'}: ${owner.gold} gold · ${owner.inventory.length} items · ${owned} ${selected.name} owned${catalogQuote.reason?' · '+catalogQuote.reason:''}`;
     document.querySelector('#duel-penetration-status')!.textContent=d.penetration?
       `Magical penetration ${d.penetration.magicalPercent/100}% · target magic defense ${d.penetration.targetMagicDefense} → ${d.penetration.effectiveMagicDefense} effective · armor reduction ${(d.penetration.reductionBasisPoints/100).toFixed(2)}%`:
       'Buy Void Staff to inspect magical penetration separately from its MATK.';
@@ -265,7 +284,9 @@ for(const kind of MINION_COMMANDS)
 for(const kind of JUNGLE_COMMANDS)
   document.querySelector('#'+kind)!.addEventListener('click',()=>action(()=>show(timeline.command(kind))));
 for(const kind of DUEL_COMMANDS)
-  document.querySelector('#'+kind)!.addEventListener('click',()=>action(()=>show(timeline.command(kind))));
+  document.querySelector('#'+kind)!.addEventListener('click',()=>action(()=>show(timeline.command(kind,
+    kind==='duel-buy-equipment'||kind==='duel-sell-equipment'?{itemId:equipmentItem.value,owner:equipmentOwner.value==='opponent'?'opponent':'player'}:undefined))));
+for(const select of [equipmentOwner,equipmentItem])select.addEventListener('change',()=>show());
 document.querySelector('#siege-before-deadline')!.addEventListener('click',()=>advanceTo(3636));
 document.querySelector('#siege-after-deadline')!.addEventListener('click',()=>advanceTo(3637));
 document.querySelector('#step')!.addEventListener('click',()=>advanceTo(session.frames+1));

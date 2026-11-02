@@ -1,4 +1,5 @@
 import { Game } from '../../src/game';
+import {getEquipment} from '../../src/items';
 import {nativeArmorStage,NATIVE_DAMAGE_TYPE} from '../../src/native-mitigation';
 import type { HeroId } from '../../src/heroes';
 import type { PlayerInputCommand } from '../../src/browser-player-input';
@@ -7,6 +8,7 @@ import { sourceToSimulation } from '../../src/native-layout';
 import {configuredJungleLabSpawn} from './jungle-attack-scenario';
 import type {BrowserJungleSpawn} from '../../src/browser-jungle-camps';
 export type DuelTargetKind='hero'|'minion'|'jungle'|'tower';
+export interface DuelEquipmentSelection {itemId:string;owner:'player'|'opponent'}
 
 type ViewUnit = ReturnType<Game['sceneState']>['units'][number];
 type Unit = { -readonly [K in keyof ViewUnit]: ViewUnit[K] };
@@ -29,6 +31,7 @@ export const DUEL_COMMANDS = [
   'duel-target-near', 'duel-target-far', 'duel-target-side', 'duel-low-health', 'duel-enemy-attack',
   'duel-player-die', 'duel-target-die', 'duel-recall', 'duel-recovery', 'duel-flash',
   'duel-buy-critical', 'duel-sell-critical', 'duel-buy-lifesteal', 'duel-sell-lifesteal', 'duel-player-low-health', 'duel-buy-magic-lifesteal', 'duel-sell-magic-lifesteal',
+  'duel-buy-equipment', 'duel-sell-equipment',
   'duel-buy-void-staff', 'duel-sell-void-staff',
   'duel-buy-mortal-punisher', 'duel-sell-mortal-punisher', 'duel-buy-venomous-staff', 'duel-sell-venomous-staff',
   'duel-opponent-buy-lifesteal', 'duel-opponent-sell-lifesteal', 'duel-target-half-health', 'duel-fund-equipment',
@@ -52,6 +55,7 @@ export class HeroDuelScenario {
   private opponentEquipmentTouched = false;
   private healingReductionTouched = false;
   private penetrationTouched = false;
+  private catalogEquipmentTouched = false;
 
   constructor(hero: HeroId, rank: number,readonly targetKind:DuelTargetKind='hero') {
     this.game = new Game(hero);
@@ -101,7 +105,20 @@ export class HeroDuelScenario {
     return advanced;
   }
 
-  command(kind: DuelCommand) {
+  command(kind: DuelCommand,selection?:DuelEquipmentSelection) {
+    if(kind==='duel-buy-equipment'||kind==='duel-sell-equipment'){
+      if(!selection||!getEquipment(selection.itemId))throw Error('Known catalog equipment required');
+      const unit=selection.owner==='player'?this.player:this.target;
+      if(unit.kind!=='hero')return 'Opponent equipment requires a hero target';
+      this.catalogEquipmentTouched=true;
+      const item=getEquipment(selection.itemId)!;
+      if(kind==='duel-buy-equipment'){
+        const quote=this.game.getEquipmentQuote(item.id,unit.id);
+        return this.game.buyItem(item.id,unit.id)?`${selection.owner==='player'?'Player':'Opponent'} bought ${item.name} through Game`:quote.reason;
+      }
+      const index=unit.inventory.lastIndexOf(item.id);
+      return index>=0&&this.game.sellItem(index,unit.id)?`${selection.owner==='player'?'Player':'Opponent'} sold one ${item.name} through Game`:`No ${item.name} to sell`;
+    }
     if(kind==='duel-buy-void-staff'||kind==='duel-sell-void-staff'){
       this.penetrationTouched=true;
       if(kind==='duel-buy-void-staff'){
@@ -193,6 +210,13 @@ export class HeroDuelScenario {
     return 'Input queued in order for the next logical frame';
   }
 
+  private equipmentReport(unit:Unit){
+    return{inventory:[...unit.inventory],instances:unit.inventoryInstances.map(instance=>({...instance})),gold:unit.gold,
+      maximumHealth:unit.maxHp,maximumMana:unit.maxMana,attack:unit.attack,power:unit.power,physicalDefense:unit.armor,magicDefense:unit.magicArmor,
+      attackSpeedRaw:unit.itemAttackSpeedRaw,cooldownReduction:unit.haste,
+      recovery:this.game.equipmentRecoveryState(unit.id),penetration:this.game.equipmentPenetrationState(unit.id),healing:this.game.equipmentHealingState(unit.id)};
+  }
+
   report(diagnostics?:Pick<ReturnType<Game['renderState']>,'criticalHits'|'physicalLifesteal'|'magicalLifesteal'>) {
     const combat=this.equipmentTouched?(diagnostics??this.game.renderState()):undefined;
     const actor = (u: Unit) => ({ id: u.id, hero: u.heroId, health: u.hp, maximumHealth: u.maxHp, mana: u.mana, maximumMana: u.maxMana,
@@ -209,6 +233,7 @@ export class HeroDuelScenario {
         playerEquipmentRecovery:this.game.equipmentRecoveryState(this.player.id)!}:{}),
       ...(this.healingReductionTouched?{healingReduction:{inventory:[...this.player.inventory],player:this.game.equipmentHealingState(this.player.id),target:this.game.equipmentHealingState(this.target.id)}}:{}),
       ...(penetration?{penetration:{inventory:[...this.player.inventory],...penetration,targetMagicDefense:this.target.magicArmor,effectiveMagicDefense:armor!.effectiveDefense,reductionBasisPoints:armor!.reductionBasisPoints}}:{}),
+      ...(this.catalogEquipmentTouched?{catalogEquipment:{player:this.equipmentReport(this.player),opponent:this.target.kind==='hero'?this.equipmentReport(this.target):null}}:{}),
       heroIncomePolicy: 'current Game practice rewards' as const };
   }
 }
