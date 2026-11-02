@@ -26,6 +26,8 @@ import {nativeOrdinaryLifestealPrepared,nativeLifestealHPPrepared,type NativePre
 import {BrowserEquipmentHealing} from './browser-equipment-healing';
 import {BROWSER_EQUIPMENT_PROC_PROFILE} from './browser-equipment-proc-profile';
 import {BROWSER_PERCENT_PIERCE_PROFILE} from './browser-percent-pierce-profile';
+import {BrowserArcaneBoots} from './browser-arcane-boots';
+import {BROWSER_ARCANE_BOOTS_PROFILE} from './browser-arcane-boots-profile';
 import {nativeHealingWithPercent35,nativeHealingMinimum} from './native-healing';
 import {BROWSER_MAGICAL_LIFESTEAL_PROFILE} from './browser-magical-lifesteal-profile';
 import {nativeOrdinaryCriticalPropertyPrepared,nativeOrdinaryEquipmentCriticalDelta,nativeOrdinaryCriticalRollPrepared,nativeOrdinaryCriticalDamagePrepared,type NativePreparedCriticalSnapshot} from './native-critical-hit';
@@ -581,6 +583,8 @@ export class Game {
   private equipmentMagicalLifestealExtra54=new WeakMap<Unit,number>();
   private recoveryBySource=new WeakMap<Unit,{physical:number;magical:number}>();
   private equipmentHealingSources=new WeakMap<Unit,number>();
+  private equipmentArcaneBoots=new WeakMap<Unit,BrowserArcaneBoots>();
+  // count tracks Void Staff copies; the immutable snapshot also includes Arcane flat58.
   private equipmentMagicalPierce=new WeakMap<Unit,{count:number;snapshot:MagicPenetrationSnapshot}>();
   private equipmentHealingTargets=new Map<Unit,BrowserEquipmentHealing>();
   private equipmentProcDeltaMs=0;
@@ -961,10 +965,7 @@ export class Game {
     if(id==='11210'||id==='12211')this.equipmentHealingSources.set(unit,(this.equipmentHealingSources.get(unit)??0)+sign);
     if(Number(id)===BROWSER_PERCENT_PIERCE_PROFILE.itemId){
       const previous=this.equipmentMagicalPierce.get(unit),count=(previous?.count??0)+sign;
-      // The unique passive group installs one selected effect, including when
-      // several copies are owned. Snapshot objects are never mutated in flight.
-      if(count>0)this.equipmentMagicalPierce.set(unit,{count,snapshot:previous?.snapshot??{flat:0,percent:BROWSER_PERCENT_PIERCE_PROFILE.amountRaw}});
-      else this.equipmentMagicalPierce.delete(unit);
+      this.publishEquipmentMagicPenetration(unit,count);
     }
     const health = sign * item.health, mana = unit.maxMana > 0 ? sign * item.mana : 0;
     unit.attack += sign * item.attack; unit.power += sign * item.power; unit.armor += sign * item.armor; unit.magicArmor += sign * item.magicArmor;
@@ -1008,10 +1009,19 @@ export class Game {
     unit.nextBootEffectSequence = nativeNextBootEffectSequence(sequence);
     unit.bootMovementEffects.push({ key, itemId: definition.id, sequence, active: false, pendingRemoval: false });
     this.reconcileBootMovementEffects(unit);
+    if(Number(id)===BROWSER_ARCANE_BOOTS_PROFILE.itemId){
+      let arcane=this.equipmentArcaneBoots.get(unit);
+      // Browser ordinary passive admission: actual item-instance events, cleared
+      // static flags and nonmutating observers. Full native count gating remains separate.
+      if(!arcane){arcane=new BrowserArcaneBoots(true);this.equipmentArcaneBoots.set(unit,arcane);}
+      arcane.add(key,sequence,unit.level);this.publishEquipmentMagicPenetration(unit);
+    }
   }
 
   private removeBootMovementEffect(key: string,unit=this.player) {
     if (!unit.bootMovementEffects.some(entry => entry.key === key)) return;
+    const arcane=this.equipmentArcaneBoots.get(unit);
+    if(arcane){arcane.remove(key,unit.level);if(arcane.empty())this.equipmentArcaneBoots.delete(unit);this.publishEquipmentMagicPenetration(unit);}
     unit.bootMovementEffects = unit.bootMovementEffects.map(entry => entry.key === key ? { ...entry, pendingRemoval: true } : entry);
     this.reconcileBootMovementEffects(unit);
   }
@@ -1664,6 +1674,8 @@ export class Game {
     for(const level of result.levelSetterRequests){
       if(level===unit.level){this.heroXp.capRefreshes++;continue;}
       const previousLevel=unit.level;unit.level=level;this.heroXp.levelChanges++;
+      const arcane=this.equipmentArcaneBoots.get(unit);
+      if(arcane){arcane.refreshLevel(level);this.publishEquipmentMagicPenetration(unit);}
       unit.skillPoints++;
       if (!unit.player) { const index = unit.level >= 4 && unit.skillRanks[2] < Math.floor(unit.level / 4) ? 2 : unit.skillRanks[1] <= unit.skillRanks[0] ? 1 : 0; unit.skillRanks[index]++; unit.skillPoints--; this.refreshHeroCooldownCaches(unit); }
       const before = getHeroLevelBaseline(unit.heroId, previousLevel), after = getHeroLevelBaseline(unit.heroId, unit.level);
@@ -3155,6 +3167,17 @@ export class Game {
 
   private advanceEquipmentHealingActions(deltaMs:number){
     for(const effect of this.equipmentHealingTargets.values())effect.advance(deltaMs);
+  }
+
+  private publishEquipmentMagicPenetration(unit:Unit,count=this.equipmentMagicalPierce.get(unit)?.count??0){
+    const flat=this.equipmentArcaneBoots.get(unit)?.flatPenetration()??0,percent=count>0?BROWSER_PERCENT_PIERCE_PROFILE.amountRaw:0;
+    if(!flat&&!percent){this.equipmentMagicalPierce.delete(unit);return;}
+    const previous=this.equipmentMagicalPierce.get(unit)?.snapshot;
+    this.equipmentMagicalPierce.set(unit,{count,snapshot:previous?.flat===flat&&previous.percent===percent?previous:{flat,percent}});
+  }
+
+  equipmentArcaneBootsState(unitId=this.player.id){
+    const unit=this.equipmentOwner(unitId);return unit?this.equipmentArcaneBoots.get(unit)?.inspect():undefined;
   }
 
   equipmentPenetrationState(unitId=this.player.id){

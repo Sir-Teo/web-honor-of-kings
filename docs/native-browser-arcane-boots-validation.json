@@ -1,0 +1,211 @@
+{
+  "checkpointParent": "1c33ac6",
+  "scope": "Arcane boot flat magical penetration using native amount/getter/level-refresh and explicit ordinary cleared-static-flag/per-item-instance browser admission; catalog real XP level preparation.",
+  "verification": {
+    "check": "four seeded smoke checks and TypeScript passed",
+    "newGameplayTests": 11,
+    "focusedRelatedTests": 32,
+    "fullTests": 3709,
+    "fullSuiteSeconds": 31.573,
+    "production": "Pages build and exact237 packed-mesh verifier passed",
+    "projectionReuse": "assets:runtime --check passed; written0 for unchanged projections",
+    "diffCheck": "passed",
+    "nativeFixtures": {
+      "staticFlagWriterCallback": 9,
+      "staticFlagWriterConstructor": 1,
+      "property8WholeGetter": 4,
+      "priorModifierGrowthAndRemoval": 14,
+      "priorSoulLevelSetterRefresh": 7
+    },
+    "sourceConsistencyReview": "No actionable contradiction found in selected clear158/per-instance branch; not an assertion of universal native admission."
+  },
+  "production": {
+    "entry": "index-DHS8y5qA.js",
+    "runtimeChunk": "match-runtime-CkEwJK0e.js",
+    "runtimeMinifiedKB": 1409.92,
+    "runtimeGzipKB": 324.15,
+    "files": 5367,
+    "bytes": 771680922,
+    "packedMeshes": 237
+  },
+  "browser": {
+    "scope": "Owned desktop Chrome390CSSpx; native DOM selects and actual touch purchase/sale/level/seek controls in graphics-free lab, not physical phone/GPU measurements.",
+    "cases": 6,
+    "minimumControlHeightCSSPx": 44,
+    "horizontalOverflow": false,
+    "errors": 0,
+    "replays": 27,
+    "casesCovered": [
+      {
+        "hero": "arthur",
+        "kind": "hero"
+      },
+      {
+        "hero": "angela",
+        "kind": "hero"
+      },
+      {
+        "hero": "hou-yi",
+        "kind": "hero"
+      },
+      {
+        "hero": "angela",
+        "kind": "minion"
+      },
+      {
+        "hero": "angela",
+        "kind": "jungle"
+      },
+      {
+        "hero": "angela",
+        "kind": "tower"
+      }
+    ],
+    "cleanup": {
+      "browserExited": true,
+      "profileRemoved": true,
+      "pid": 4199,
+      "port": 51638
+    }
+  },
+  "cliReplays": {
+    "new": 27,
+    "prior": 9,
+    "matched": 36
+  },
+  "cpu": {
+    "scope": "Desktop Node CPU, identical seeded full-world scenarios without Arcane boots; neutral overhead regression check. No renderer, phone or GPU benchmark.",
+    "baseline": "1c33ac6",
+    "results": [
+      {
+        "hero": "arthur",
+        "seconds": 120,
+        "seed": 1,
+        "samples": 7,
+        "beforeMsPerFrame": [
+          0.4515439114898297,
+          0.4550982451896646,
+          0.4147806030786146,
+          0.4066483875755912,
+          0.40361427982407944,
+          0.40071124244090217,
+          0.3971953908741068
+        ],
+        "afterMsPerFrame": [
+          0.4258268735568992,
+          0.42473905112699295,
+          0.41666547553600874,
+          0.41336643320505784,
+          0.3989038845519514,
+          0.4014359999999994,
+          0.4004914101154481
+        ],
+        "beforeMedian": 0.4066483875755912,
+        "afterMedian": 0.41336643320505784,
+        "ratio": 1.0165205269090556,
+        "stateMatched": true
+      },
+      {
+        "hero": "angela",
+        "seconds": 120,
+        "seed": 1,
+        "samples": 7,
+        "beforeMsPerFrame": [
+          0.40144658273776807,
+          0.39344988125343483,
+          0.39178539032435394,
+          0.3935329851566782,
+          0.38839751676745354,
+          0.3907742578339741,
+          0.3921794942275965
+        ],
+        "afterMsPerFrame": [
+          0.4008214216602523,
+          0.39460426992853115,
+          0.39068558768554273,
+          0.3926403474436515,
+          0.39251500384826987,
+          0.39247670423309683,
+          0.39342718086860906
+        ],
+        "beforeMedian": 0.3921794942275965,
+        "afterMedian": 0.3926403474436515,
+        "ratio": 1.0011751078851348,
+        "stateMatched": true
+      },
+      {
+        "hero": "hou-yi",
+        "seconds": 120,
+        "seed": 1,
+        "samples": 7,
+        "beforeMsPerFrame": [
+          0.4435910302363932,
+          0.41113594942276,
+          0.4066451577789993,
+          0.40437300714678304,
+          0.3996430500274878,
+          0.40087536668499163,
+          0.40122544420010825
+        ],
+        "afterMsPerFrame": [
+          0.4131590621220453,
+          0.40691215393073127,
+          0.40103028202308816,
+          0.4026868697086311,
+          0.40246211324903736,
+          0.4015922671797668,
+          0.4015165382078071
+        ],
+        "beforeMedian": 0.40437300714678304,
+        "afterMedian": 0.40246211324903736,
+        "ratio": 0.995274427659678,
+        "stateMatched": true
+      }
+    ]
+  },
+  "runtimeBehavior": {
+    "oneBoot": {
+      "level1": 60,
+      "level4": 73,
+      "level15": 120
+    },
+    "flatBeforePercentExample": {
+      "defense": 600,
+      "flat8": 60,
+      "percent34": 4500,
+      "effectiveDefense": 297,
+      "input": 1000,
+      "armorStageDamage": 668
+    },
+    "selectedDuplicateBranch": {
+      "twoLevel4Copies": 73,
+      "sellLaterCopy": 72,
+      "auxiliaryContextAfterSale": null,
+      "laterLevel7Refresh": 84
+    },
+    "snapshotPolicy": "Immutable source snapshot alongside each existing magical amount preparation; released arrows retain flat penetration through sale/level changes."
+  },
+  "admissions": [
+    "Existing browser per-purchase item-instance events and uint32 recognized-boot sequence history; native global sequence/countgate not claimed.",
+    "Cleared Buff158 and no optional flag-setting observers/alternate program; program absence and reset alone are not treated as proof of all runtime flags.",
+    "Ordinary accepted contexts and transaction-boundary composition; no reentrant property callbacks; existing browser gear persistence across death/revive."
+  ],
+  "limits": [
+    "Desktop CPU and responsive/touch checks are not physical-phone/GPU benchmarks; no speedup is claimed.",
+    "Upstream native item-count gating, selected flag preservation through arbitrary observers, full Action scheduling and universal death behavior remain outside this prepared branch.",
+    "Periodic58 mana passive remains unimplemented; raw maximum mana stats continue independently.",
+    "Final native damage/HP pipeline and unrelated equipment passives remain incomplete."
+  ],
+  "sourceInvestigation": {
+    "newSeed": "Opcode-filtered candidate search after prior exact bounds found2AC0B28; typed registry/constructor/vtable and whole callbacks established optional AGE::AddBuffStaticFlagTick.",
+    "broadSearchArtifact": "artifacts/task-artifacts/buff158-writer-candidates.json",
+    "coverageLimit": "Candidate opcode filters only, including unrelated stack/class/vector matches. Not an exhaustive absence or identity proof; do not rerun now that typed writer is bound.",
+    "rejectedCandidates": "36AFC58/36AFF24 and2FDDBC0/2FDE198 write execution-handle metadata at148..158, not the Buff158 flag field.",
+    "selectedProgram": "Both boot rows use complete247-byte1424E5 with Duration25/Particle/Periodic58; no static-flag tick. Missing template property-member metadata remains explicit."
+  },
+  "next": [
+    "Continue the separately authored Periodic58 mana passive using existing native mana receiver helpers; bind enter/periodic timing and level-refresh vs HP/MP snapshot/rescale ordering before composing recovery.",
+    "Do not repeat fn25/growth/getter, soul-level refresh, optional static-flag writer or1424E5 program discovery.",
+    "Use the generic catalog and real XP level commands for equipment regression scenarios."
+  ]
+}

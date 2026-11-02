@@ -116,13 +116,15 @@ function show(message = '',difference:ReplayDifference|null=null) {
     opponentBuy.textContent=`Opponent buy scythe (${opponentQuote.price}g)`;opponentBuy.disabled=duel.targetKind!=='hero'||!opponentQuote.canBuy;
     opponentBuy.title=duel.targetKind==='hero'?opponentQuote.reason:'Choose a hero target';
     document.querySelector<HTMLButtonElement>('#duel-opponent-sell-lifesteal')!.disabled=duel.targetKind!=='hero'||!duel.target.inventory.includes('1114');
+    document.querySelector<HTMLButtonElement>('#duel-level-player')!.disabled=duel.player.dead||duel.player.level>=15;
+    document.querySelector<HTMLButtonElement>('#duel-level-opponent')!.disabled=duel.targetKind!=='hero'||duel.target.dead||duel.target.level>=15;
     const opponentOption=equipmentOwner.querySelector<HTMLOptionElement>('option[value="opponent"]')!;
     opponentOption.disabled=duel.targetKind!=='hero';if(opponentOption.disabled)equipmentOwner.value='player';
     const owner=equipmentOwner.value==='opponent'?duel.target:duel.player,selected=getEquipment(equipmentItem.value)!;
     const catalogQuote=game.getEquipmentQuote(selected.id,owner.id),catalogBuy=document.querySelector<HTMLButtonElement>('#duel-buy-equipment')!,catalogSell=document.querySelector<HTMLButtonElement>('#duel-sell-equipment')!;
     catalogBuy.textContent=`Buy (${catalogQuote.price}g)`;catalogBuy.disabled=!catalogQuote.canBuy;catalogBuy.title=catalogQuote.reason;
     const owned=owner.inventory.filter(id=>id===selected.id).length;catalogSell.textContent=`Sell one (${selected.salePrice}g)`;catalogSell.disabled=!owned||!catalogQuote.canSell;
-    document.querySelector('#duel-catalog-status')!.textContent=`${equipmentOwner.value==='opponent'?'Opponent':'Player'}: ${owner.gold} gold · ${owner.inventory.length} items · ${owned} ${selected.name} owned${catalogQuote.reason?' · '+catalogQuote.reason:''}`;
+    document.querySelector('#duel-catalog-status')!.textContent=`${equipmentOwner.value==='opponent'?'Opponent':'Player'}: level ${owner.level} · ${owner.gold} gold · ${owner.inventory.length} items · ${owned} ${selected.name} owned · magic penetration ${game.equipmentPenetrationState(owner.id)?.magicalFlat??0} flat / ${(game.equipmentPenetrationState(owner.id)?.magicalPercent??0)/100}%${catalogQuote.reason?' · '+catalogQuote.reason:''}`;
     document.querySelector('#duel-penetration-status')!.textContent=d.penetration?
       `Magical penetration ${d.penetration.magicalPercent/100}% · target magic defense ${d.penetration.targetMagicDefense} → ${d.penetration.effectiveMagicDefense} effective · armor reduction ${(d.penetration.reductionBasisPoints/100).toFixed(2)}%`:
       'Buy Void Staff to inspect magical penetration separately from its MATK.';

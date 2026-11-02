@@ -1,0 +1,532 @@
+{
+  "schemaVersion": 1,
+  "authority": "Retained typed class registry/descriptors and original AddBuffStaticFlagTick callback host execution; no target calls or new capture.",
+  "nativeImage": {
+    "sourceSha256": "faa93bebc938dc2161d883adf447035b59610129ca3aa56ce2ad48fee4fa29ea",
+    "derivedSha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+  },
+  "registry": {
+    "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-native-class-registry-map.bin",
+    "sha256": "da8cf3cebcab7c71ec9c89702cade6afaf07fb0c7283aef4811b756a7add7aae",
+    "receipt": {
+      "authority": "passive observation of selected running Android process",
+      "timeUtc": "2026-10-27T20:39:41.394675+00:00",
+      "serial": "emulator-5554",
+      "package": "com.levelinfinite.sgameGlobal.midaspay",
+      "pid": 3236,
+      "address": "0x75a8d0a000",
+      "length": 262144,
+      "sha256": "da8cf3cebcab7c71ec9c89702cade6afaf07fb0c7283aef4811b756a7add7aae",
+      "method": "existing su0 procfs read; no ptrace or target invocation",
+      "output": "/Users/teodev/Developer/hok-reference/android-runtime/age-native-class-registry-map.bin",
+      "limits": [
+        "Addresses and pointer values are specific to this process lifetime.",
+        "Bytes may change while reading; no freeze or atomic snapshot claimed."
+      ]
+    },
+    "namesSha256": "339e3a4bea8a28759f5a6418a9f80fec334a5fc21dc0c4c2fd407265660ecbe7",
+    "classes": [
+      {
+        "name": "AGE::AddBuffStaticFlagTick",
+        "hash": "0xaaa1e4a0",
+        "descriptor": "0x7373c70b10",
+        "descriptorBytesHex": "b80686f9720000b41a0000006c00000090f79903750000b4a0e4a1aa13090000000000003800000038000000000000000000000000000000000000000000000000000000000000600000000000000000907aa7e3730000b400000000907aa2e26f8558bcacffff6b100000000100000030ada7e3730000b40000000030a8a2e2cf5258bcacffff6b10000000030000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000600000000000000000008001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000044508afe72000000",
+        "factory160Rva": "0x39df044"
+      },
+      {
+        "name": "AGETemplate::AddBuffStaticFlagTick",
+        "hash": "0x50154e01",
+        "descriptor": "0x7373e065d0",
+        "descriptorBytesHex": "58188ef9720000b4220000008c0000005096a7d3730000b4014e1550ffffffff000000005000000050000000000000000000000000000000000000000000000000000000000000600000000000000000d07bc9e3730000b400000000d07ac8e22f8436bcacffff6b1000000001000000d072c9e3730000b400000000d072c8e22f8d36bcacffff6b1000000002000000000000000000000000000000000000000000000000000060000000000000000080b39883730000b40000000080b298827f4c67fcacffff6b100000000100000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000600000000000000000008001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000001c9376fd72000000349376fd720000000000000000000000",
+        "factory160Rva": null
+      }
+    ],
+    "usedPageReceipts": [
+      {
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T00:33:11.068179+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x7373c70000",
+          "length": 65536,
+          "sha256": "1bc25214f3cd926a4a23c12a50a9c0b60bbcc3c668af5f420b57a0672b227617",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-native-class-name-page-0x7373c70000.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      },
+      {
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T00:33:16.573599+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x7503990000",
+          "length": 65536,
+          "sha256": "9b5760fdf073f3561c4ca64170ddcdcd33423bec7f84661d4fb9a87d406d2549",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-native-class-name-page-0x7503990000.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      },
+      {
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T00:33:13.478485+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x7373e00000",
+          "length": 65536,
+          "sha256": "774da608973950cb87cf934bc7c3a3be44ad0c0537ac3d2070ce32bbc2340e14",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-native-class-name-page-0x7373e00000.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      },
+      {
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T00:33:15.035669+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x73d3a70000",
+          "length": 65536,
+          "sha256": "ec5c28f355e999f7df8ef6800912f6cfa5e2904883848b3baffde53187a5a8a6",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-native-class-name-page-0x73d3a70000.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      }
+    ]
+  },
+  "constructorFixture": {
+    "installedVtableRva": "0x4703028",
+    "qualification": "Original ctor body; base constructor and debug identity are inert endpoints."
+  },
+  "callbackFixtures": [
+    {
+      "input": {
+        "flagSigned32": 1,
+        "initialHex": "0x0",
+        "validGeneration": true,
+        "present": true,
+        "reference": false
+      },
+      "buff158Hex": "0x1",
+      "bit0": true,
+      "queries": [
+        {
+          "bag": "0x205000",
+          "key": "0x207000"
+        }
+      ]
+    },
+    {
+      "input": {
+        "flagSigned32": 4,
+        "initialHex": "0x1",
+        "validGeneration": true,
+        "present": true,
+        "reference": false
+      },
+      "buff158Hex": "0x5",
+      "bit0": true,
+      "queries": [
+        {
+          "bag": "0x205000",
+          "key": "0x207000"
+        }
+      ]
+    },
+    {
+      "input": {
+        "flagSigned32": 0,
+        "initialHex": "0x5",
+        "validGeneration": true,
+        "present": true,
+        "reference": false
+      },
+      "buff158Hex": "0x5",
+      "bit0": true,
+      "queries": [
+        {
+          "bag": "0x205000",
+          "key": "0x207000"
+        }
+      ]
+    },
+    {
+      "input": {
+        "flagSigned32": 8,
+        "initialHex": "0x2",
+        "validGeneration": true,
+        "present": true,
+        "reference": false
+      },
+      "buff158Hex": "0xa",
+      "bit0": false,
+      "queries": [
+        {
+          "bag": "0x205000",
+          "key": "0x207000"
+        }
+      ]
+    },
+    {
+      "input": {
+        "flagSigned32": -1,
+        "initialHex": "0x0",
+        "validGeneration": true,
+        "present": true,
+        "reference": false
+      },
+      "buff158Hex": "0xffffffffffffffff",
+      "bit0": true,
+      "queries": [
+        {
+          "bag": "0x205000",
+          "key": "0x207000"
+        }
+      ]
+    },
+    {
+      "input": {
+        "flagSigned32": -2147483648,
+        "initialHex": "0x1",
+        "validGeneration": true,
+        "present": true,
+        "reference": false
+      },
+      "buff158Hex": "0xffffffff80000001",
+      "bit0": true,
+      "queries": [
+        {
+          "bag": "0x205000",
+          "key": "0x207000"
+        }
+      ]
+    },
+    {
+      "input": {
+        "flagSigned32": 1,
+        "initialHex": "0x4",
+        "validGeneration": false,
+        "present": true,
+        "reference": false
+      },
+      "buff158Hex": "0x4",
+      "bit0": false,
+      "queries": [
+        {
+          "bag": "0x205000",
+          "key": "0x207000"
+        }
+      ]
+    },
+    {
+      "input": {
+        "flagSigned32": 1,
+        "initialHex": "0x4",
+        "validGeneration": true,
+        "present": false,
+        "reference": false
+      },
+      "buff158Hex": "0x4",
+      "bit0": false,
+      "queries": [
+        {
+          "bag": "0x205000",
+          "key": "0x207000"
+        }
+      ]
+    },
+    {
+      "input": {
+        "flagSigned32": 1,
+        "initialHex": "0x4",
+        "validGeneration": true,
+        "present": true,
+        "reference": true
+      },
+      "buff158Hex": "0x5",
+      "bit0": true,
+      "queries": [
+        {
+          "bag": "0x205000",
+          "key": "0x207000"
+        }
+      ]
+    }
+  ],
+  "relocations": [
+    {
+      "slotRva": "0x4b6da10",
+      "targetRva": "0x39def8c"
+    },
+    {
+      "slotRva": "0x49e45f0",
+      "targetRva": "0x3a70dd0"
+    },
+    {
+      "slotRva": "0x4b772f8",
+      "targetRva": "0x3a70dc0"
+    },
+    {
+      "slotRva": "0x4a02fa0",
+      "targetRva": "0x2ac0ae4"
+    },
+    {
+      "slotRva": "0x47030d8",
+      "targetRva": "0x2ac0c34"
+    },
+    {
+      "slotRva": "0x4ab25e8",
+      "targetRva": "0x2ac0b28"
+    }
+  ],
+  "code": [
+    {
+      "name": "typed factory trampoline",
+      "rva": "0x39df044",
+      "length": 12,
+      "sha256": "59ed38c7e5704a2b9d34a55ac5d40d097030f95c196ee749c03466f52acb5084",
+      "bytesHex": "698c00d0210945f920001fd6",
+      "assembly": [
+        "39df044: adrp x9, #0x4b6d000",
+        "39df048: ldr x1, [x9, #0xa10]",
+        "39df04c: br x1"
+      ]
+    },
+    {
+      "name": "typed pooled factory andconstructorpair",
+      "rva": "0x39def8c",
+      "length": 168,
+      "sha256": "8e42a718c716a1a3baf7ac8b93a3fb4243c7209c82b8a1d4947639109d44b747",
+      "bytesHex": "fe5fbda9f65701a9f44f02a9f30308aa688c00b0f40300aa081946f900013fd6298000d0a886009029c11791f50300aa08e942f9365d40a900013fd6688c00b0e40300aae00315aae10314aae20316aae30317aa08ed46f90507805200013fd60800eed27f7e00a9680a00f9800100b4c88300d0f40300aa084143f9e00313aae10314aa00013fd6880e40b9680a00b9880a40b908050011880a00b9f44f42a9f65741a9fe5fc3a8",
+      "assembly": [
+        "39def8c: stp x30, x23, [sp, #-0x30]!",
+        "39def90: stp x22, x21, [sp, #0x10]",
+        "39def94: stp x20, x19, [sp, #0x20]",
+        "39def98: mov x19, x8",
+        "39def9c: adrp x8, #0x4b6b000",
+        "39defa0: mov x20, x0",
+        "39defa4: ldr x8, [x8, #0xc30]",
+        "39defa8: blr x8",
+        "39defac: adrp x9, #0x49e4000",
+        "39defb0: adrp x8, #0x4ab2000",
+        "39defb4: add x9, x9, #0x5f0",
+        "39defb8: mov x21, x0",
+        "39defbc: ldr x8, [x8, #0x5d0]",
+        "39defc0: ldp x22, x23, [x9]",
+        "39defc4: blr x8",
+        "39defc8: adrp x8, #0x4b6b000",
+        "39defcc: mov x4, x0",
+        "39defd0: mov x0, x21",
+        "39defd4: mov x1, x20",
+        "39defd8: mov x2, x22",
+        "39defdc: mov x3, x23",
+        "39defe0: ldr x8, [x8, #0xdd8]",
+        "39defe4: mov w5, #0x38",
+        "39defe8: blr x8",
+        "39defec: mov x8, #0x7000000000000000",
+        "39deff0: stp xzr, xzr, [x19]",
+        "39deff4: str x8, [x19, #0x10]",
+        "39deff8: cbz x0, #0x39df028",
+        "39deffc: adrp x8, #0x4a58000",
+        "39df000: mov x20, x0",
+        "39df004: ldr x8, [x8, #0x680]",
+        "39df008: mov x0, x19",
+        "39df00c: mov x1, x20",
+        "39df010: blr x8",
+        "39df014: ldr w8, [x20, #0xc]",
+        "39df018: str w8, [x19, #8]",
+        "39df01c: ldr w8, [x20, #8]",
+        "39df020: add w8, w8, #1",
+        "39df024: str w8, [x20, #8]",
+        "39df028: ldp x20, x19, [sp, #0x20]",
+        "39df02c: ldp x22, x21, [sp, #0x10]",
+        "39df030: ldp x30, x23, [sp], #0x30"
+      ]
+    },
+    {
+      "name": "placement wrapper",
+      "rva": "0x3a70dc0",
+      "length": 28,
+      "sha256": "7c60996a5d384446ec97efb1889b13152b0cfc96f7c3680253b9dad5cc427053",
+      "bytesHex": "e00301aa817c00d021803e9148ec9317288800f0027d41f940001fd6",
+      "assembly": [
+        "3a70dc0: mov x0, x1",
+        "3a70dc4: adrp x1, #0x4a02000",
+        "3a70dc8: add x1, x1, #0xfa0",
+        "3a70dcc: b #0x1f6beec",
+        "3a70dd0: adrp x8, #0x4b77000",
+        "3a70dd4: ldr x2, [x8, #0x2f8]",
+        "3a70dd8: br x2"
+      ]
+    },
+    {
+      "name": "concreteconstructor",
+      "rva": "0x2ac0ae4",
+      "length": 48,
+      "sha256": "088f2742818662baa0b000bf54595f3638b2c03eb10c9c343ba08620459d0160",
+      "bytesHex": "fe0f1ef8f44f01a9f30300aa87ccfd9708e200f008a10091680200f9e00313aae2acd297f44f41a9fe0742f8c0035fd6",
+      "assembly": [
+        "2ac0ae4: str x30, [sp, #-0x20]!",
+        "2ac0ae8: stp x20, x19, [sp, #0x10]",
+        "2ac0aec: mov x19, x0",
+        "2ac0af0: bl #0x2a33d0c",
+        "2ac0af4: adrp x8, #0x4703000",
+        "2ac0af8: add x8, x8, #0x28",
+        "2ac0afc: str x8, [x19]",
+        "2ac0b00: mov x0, x19",
+        "2ac0b04: bl #0x1f6be8c",
+        "2ac0b08: ldp x20, x19, [sp, #0x10]",
+        "2ac0b0c: ldr x30, [sp], #0x20",
+        "2ac0b10: ret "
+      ]
+    },
+    {
+      "name": "virtualB0 trampoline",
+      "rva": "0x2ac0c34",
+      "length": 12,
+      "sha256": "073a884204be41b2711b6fa0225762c6d9197065ee2411d8edbcbd4e7462ff6e",
+      "bytesHex": "88ff00d002f542f940001fd6",
+      "assembly": [
+        "2ac0c34: adrp x8, #0x4ab2000",
+        "2ac0c38: ldr x2, [x8, #0x5e8]",
+        "2ac0c3c: br x2"
+      ]
+    },
+    {
+      "name": "wholeAddBuffStaticFlagTick callback",
+      "rva": "0x2ac0b28",
+      "length": 236,
+      "sha256": "f38eef46e52f101928dd18b5da5bb0c6375cd334f587acba27eb387d66637c2d",
+      "bytesHex": "ff0301d1fe1300f9f44f03a988f700908a000190f40300aa082546f9ffff00a9290040f9010140f90800eed220e940f9493540f9e80f00f9e223009120013fd6f30740f9d30400b4680e40b9e91340b91f01096bc1020054800a40f908304139c8000037084880b969ae40f9280108aa68ae00f90e000014a8fe00d003200191083d44f9e1031f2ae20314aa00013fd6080080b969ae40f9ea0740f9280108aa68ae00f9f3030aaaaa0100b4680e40b9e91340b91f01096b21010054680a40b908050071680a00b9a1000054680240f9080940f9e00313aa00013fd6f44f43a9fe1340f9ff030191c0035fd6",
+      "assembly": [
+        "2ac0b28: sub sp, sp, #0x40",
+        "2ac0b2c: str x30, [sp, #0x20]",
+        "2ac0b30: stp x20, x19, [sp, #0x30]",
+        "2ac0b34: adrp x8, #0x49b0000",
+        "2ac0b38: adrp x10, #0x4ad0000",
+        "2ac0b3c: mov x20, x0",
+        "2ac0b40: ldr x8, [x8, #0xc48]",
+        "2ac0b44: stp xzr, xzr, [sp, #8]",
+        "2ac0b48: ldr x9, [x1]",
+        "2ac0b4c: ldr x1, [x8]",
+        "2ac0b50: mov x8, #0x7000000000000000",
+        "2ac0b54: ldr x0, [x9, #0x1d0]",
+        "2ac0b58: ldr x9, [x10, #0x68]",
+        "2ac0b5c: str x8, [sp, #0x18]",
+        "2ac0b60: add x2, sp, #8",
+        "2ac0b64: blr x9",
+        "2ac0b68: ldr x19, [sp, #8]",
+        "2ac0b6c: cbz x19, #0x2ac0c04",
+        "2ac0b70: ldr w8, [x19, #0xc]",
+        "2ac0b74: ldr w9, [sp, #0x10]",
+        "2ac0b78: cmp w8, w9",
+        "2ac0b7c: b.ne #0x2ac0bd4",
+        "2ac0b80: ldr x0, [x20, #0x10]",
+        "2ac0b84: ldrb w8, [x0, #0x4c]",
+        "2ac0b88: tbnz w8, #0, #0x2ac0ba0",
+        "2ac0b8c: ldrsw x8, [x0, #0x48]",
+        "2ac0b90: ldr x9, [x19, #0x158]",
+        "2ac0b94: orr x8, x9, x8",
+        "2ac0b98: str x8, [x19, #0x158]",
+        "2ac0b9c: b #0x2ac0bd4",
+        "2ac0ba0: adrp x8, #0x4a96000",
+        "2ac0ba4: add x3, x0, #0x48",
+        "2ac0ba8: ldr x8, [x8, #0x878]",
+        "2ac0bac: mov w1, wzr",
+        "2ac0bb0: mov x2, x20",
+        "2ac0bb4: blr x8",
+        "2ac0bb8: ldrsw x8, [x0]",
+        "2ac0bbc: ldr x9, [x19, #0x158]",
+        "2ac0bc0: ldr x10, [sp, #8]",
+        "2ac0bc4: orr x8, x9, x8",
+        "2ac0bc8: str x8, [x19, #0x158]",
+        "2ac0bcc: mov x19, x10",
+        "2ac0bd0: cbz x10, #0x2ac0c04",
+        "2ac0bd4: ldr w8, [x19, #0xc]",
+        "2ac0bd8: ldr w9, [sp, #0x10]",
+        "2ac0bdc: cmp w8, w9",
+        "2ac0be0: b.ne #0x2ac0c04",
+        "2ac0be4: ldr w8, [x19, #8]",
+        "2ac0be8: subs w8, w8, #1",
+        "2ac0bec: str w8, [x19, #8]",
+        "2ac0bf0: b.ne #0x2ac0c04",
+        "2ac0bf4: ldr x8, [x19]",
+        "2ac0bf8: ldr x8, [x8, #0x10]",
+        "2ac0bfc: mov x0, x19",
+        "2ac0c00: blr x8",
+        "2ac0c04: ldp x20, x19, [sp, #0x30]",
+        "2ac0c08: ldr x30, [sp, #0x20]",
+        "2ac0c0c: add sp, sp, #0x40",
+        "2ac0c10: ret "
+      ]
+    },
+    {
+      "name": "destructor VTidentity control",
+      "rva": "0x2ac0c40",
+      "length": 44,
+      "sha256": "bb29f1926bab08bb1471faca7c7aee0abbee0532ce6c80f763e65ab03edecb7c",
+      "bytesHex": "fe0f1ef8f44f01a908e200f0f30300aa08a10091080000f98dacd297c8e000b008212491680200f9e00313aa",
+      "assembly": [
+        "2ac0c40: str x30, [sp, #-0x20]!",
+        "2ac0c44: stp x20, x19, [sp, #0x10]",
+        "2ac0c48: adrp x8, #0x4703000",
+        "2ac0c4c: mov x19, x0",
+        "2ac0c50: add x8, x8, #0x28",
+        "2ac0c54: str x8, [x0]",
+        "2ac0c58: bl #0x1f6be8c",
+        "2ac0c5c: adrp x8, #0x46d9000",
+        "2ac0c60: add x8, x8, #0x908",
+        "2ac0c64: str x8, [x19]",
+        "2ac0c68: mov x0, x19"
+      ]
+    }
+  ],
+  "contract": {
+    "identity": "TypedAGEhashAAA1E4A0 descriptor7373C70B10 factory160\u219239DF044\u219239DEF8C usesconstructorpair49E45F0\u21923A70DD0\u21923A70DC0\u2192placement4A02FA0=2AC0AE4. ConstructorinstallsVT4703028;virtualB0slot47030D8\u21922AC0C34\u21922AC0B28.",
+    "writer": "Callbackqueries ActionContext1D0 bag through4AD0068 withopaque key from49B0C48. WithvalidreturnedBuffhandle, reads signed32eventconfig48 (literal orreference), signextends64, ORswithBuff158 andstores64. It doesnot clearbits. Invalidgeneration/nullhandle leave158unchanged.",
+    "scope": "This establishes a positivepossible158writer, notthatany selectedArcane boot program contains or executesit. The root-owned exactAGE analysis determines selectedtracks/order. Constructor/resetzero alone remainsinsufficient toclaim end158zero.",
+    "identityControls": "2AC0C40 isdestructor VTassignment, notadditionalflagwriter. Prior36AFC58/36AFF24 candidates concernexecution-handle metadata158, notBuff158; thosecandidates are notused aswriter evidence."
+  },
+  "fixtureContract": {
+    "actual": [
+      "wholeoriginal2AC0B28 literal/reference branch andvalidityguards",
+      "sourcevirtualB0 trampoline",
+      "original concreteconstructor VTstore"
+    ],
+    "endpoints": [
+      "Baglookup returns explicitpreparedBuffhandle; actualbagproducer/key semantic binding isnotexecuted",
+      "Reference resolver returns explicitconfig48 pointer; arbitrarypropertyexpressionevaluation excluded",
+      "Buffrefcount2 prevents disposal; nocallbackcleanup destructor sideeffects",
+      "Constructorbase/debug functions inert; objectallocation lifecycle excluded"
+    ],
+    "targetCalls": 0
+  },
+  "limits": [
+    "No currentnativeeventexecution, selectedprogrammembership orgenericflag0proof.",
+    "No generalclear/remove lifecycle: thiseventonlyORsflags.",
+    "Retained descriptorpages authenticate historicalinitializedregistration; notcurrentprocessmemory.",
+    "Opaquebagkey storage/publisher andpossibleotherwritepaths remainseparate."
+  ]
+}

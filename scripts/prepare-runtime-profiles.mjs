@@ -16,8 +16,8 @@ export async function prepareRuntimeProfiles({outputRoot=root,check=false}={}){
     'public/reference/native-hud-overhead/monster-policy.json','public/reference/native-combat/minion-attack-actions.json',
     'public/reference/native-minion-behavior/profile.json','public/reference/native-minion-behavior/current-line.json',
     'public/reference/native-minion-behavior/update-defaults.json',
-    'public/reference/native-entities/hero-respawn-duration.json'].map(path=>readFile(resolve(root,path))));
-  const [profile,icons,monster,minion,behavior,line,update,respawn]=inputs.map(bytes=>JSON.parse(bytes));
+    'public/reference/native-entities/hero-respawn-duration.json','public/reference/native-equipment/flat-pierce.json'].map(path=>readFile(resolve(root,path))));
+  const [profile,icons,monster,minion,behavior,line,update,respawn,arcane]=inputs.map(bytes=>JSON.parse(bytes));
   const rows=profile.rows.filter(row=>row.matchesDefaultCategoryListAdmission).map(row=>{
     const icon=icons.icons.find(icon=>icon.equipmentIds.includes(row.id)),texture=icons.textures[icon?.textureId];
     assert.ok(icon&&texture,`Missing source icon for equipment ${row.id}`);
@@ -76,6 +76,18 @@ export async function prepareRuntimeProfiles({outputRoot=root,check=false}={}){
   outputs.push(['src/native-minion-update-runtime-profile.ts',header+
     `export const NATIVE_MINION_AI_UPDATE_SOURCE = ${JSON.stringify({url:'/reference/native-minion-behavior/update-defaults.json',sha256:sha(inputs[6])})} as const;\n`+
     `export const NATIVE_MINION_AI_DEFAULT_PERIOD = ${JSON.stringify(update.defaultPeriodRaw)} as const;\n`]);
+  assert.equal(arcane.item.id,1424);assert.equal(arcane.growthCapSource.cap,15);
+  const main=arcane.selectedRows.find(row=>row.combineId===914245),auxiliary=arcane.selectedRows.find(row=>row.combineId===9142451);
+  for(const row of [main,auxiliary]){
+    assert.equal(row.overlayRule,4);assert.equal(row.maximum,1);assert.equal(row.parameters[0],0);
+    const raw=Buffer.from(row.rowBytesHex,'hex');assert.equal(sha(raw),row.rowSha256);
+    assert.ok(row.parameters.slice(2).every(value=>value===0));assert.ok(row.growth.slice(2).every(value=>value===0));
+  }
+  assert.deepEqual([main.growthMode,main.parameters[1],main.growth[1]],[1,60,4]);
+  assert.deepEqual([auxiliary.growthMode,auxiliary.parameters[1],auxiliary.growth[1]],[31,0,1]);
+  outputs.push(['src/browser-arcane-boots-profile.ts',header+
+    `export const BROWSER_ARCANE_BOOTS_PROFILE = ${JSON.stringify({proofUrl:'/reference/native-equipment/flat-pierce.json',proofSha256:sha(inputs[8]),itemId:1424,levelCap:arcane.growthCapSource.cap,
+      mainCombineId:main.combineId,mainBase:main.parameters[1],mainGrowth:main.growth[1],auxiliaryCombineId:auxiliary.combineId,auxiliaryDivisor:Math.trunc(auxiliary.growthMode/10),auxiliaryGrowth:auxiliary.growth[1]})} as const;\n`]);
   let written=0;
   for(const [path,text] of outputs){
     const destination=resolve(outputRoot,path);let previous;

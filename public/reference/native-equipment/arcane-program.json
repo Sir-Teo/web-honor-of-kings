@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "authority": "Exact selected equipment/combine rows and complete parsed source AGE program, existing registered property schemas and receipt-bound class names. No target calls.",
+  "dependencies": [
+    {
+      "path": "public/reference/native-equipment/flat-pierce.json",
+      "sha256": "d1d81ef3b0ee649b585229302eac13cec31f3ddc99aa30d502a5e06702f0f563"
+    }
+  ],
+  "selectedRows": [
+    {
+      "combineId": 914245,
+      "sourceRow": 3350,
+      "byteOffset": 3510952,
+      "rowSha256": "661774f509083ad988e5c1f83ed45890ca29b72882003e55b720cd441a59acd0",
+      "prefab": "Prefab_Gear/Movement/1424E5"
+    },
+    {
+      "combineId": 9142451,
+      "sourceRow": 12493,
+      "byteOffset": 13092816,
+      "rowSha256": "72bd7c06163673d0f1ddd149d441cdad91a39baadc7adb4b716a379c4b9900f0",
+      "prefab": "Prefab_Gear/Movement/1424E5"
+    }
+  ],
+  "program": {
+    "logicalPath": "Prefab_Gear/Movement/1424E5",
+    "key": "bf374c6a0dc77545",
+    "sha256": "fc5919d0b14753bcad6c4c5e0e117819c314cc093e13751d941bead6946a343b",
+    "bytes": 247,
+    "declaredDurationMs": 2000,
+    "flags": 0,
+    "tracks": [
+      {
+        "index": 0,
+        "typeHash": "0xf671a164",
+        "eventClass": "AGE::SkillFuncDuration",
+        "enabled": true,
+        "kind": 0,
+        "conditions": [],
+        "flags": 0,
+        "events": [
+          {
+            "index": 0,
+            "startMs": 0,
+            "durationMs": 2000,
+            "properties": [
+              {
+                "index": 0,
+                "name": "SkillFuncType",
+                "nativeType": "int32",
+                "nativeFieldOffset": 76,
+                "sourceByteOffset": 127,
+                "rawHex": "0019000000",
+                "value": 25
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "typeHash": "0x11e40d76",
+        "eventClass": "AGE::TriggerParticle",
+        "enabled": true,
+        "kind": 0,
+        "conditions": [],
+        "flags": 0,
+        "events": [
+          {
+            "index": 0,
+            "startMs": 0,
+            "durationMs": 2000,
+            "properties": [
+              {
+                "index": 0,
+                "name": "targetId",
+                "nativeType": "int32",
+                "nativeFieldOffset": 292,
+                "sourceByteOffset": 175,
+                "rawHex": "0000000000",
+                "value": 0
+              },
+              {
+                "index": 4,
+                "name": "objectSpaceId",
+                "nativeType": "int32",
+                "nativeFieldOffset": 296,
+                "sourceByteOffset": 185,
+                "rawHex": "0000000000",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "typeHash": "0x9f63a942",
+        "eventClass": "AGE::SkillFuncPerioidc",
+        "enabled": true,
+        "kind": 0,
+        "conditions": [],
+        "flags": 0,
+        "events": [
+          {
+            "index": 0,
+            "startMs": 0,
+            "durationMs": 2000,
+            "properties": [
+              {
+                "index": 1,
+                "name": "SkillFuncType",
+                "nativeType": "int32",
+                "nativeFieldOffset": 76,
+                "sourceByteOffset": 233,
+                "rawHex": "003a000000",
+                "value": 58
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "registeredSchemas": {
+    "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-damage-schemas/schemas.json",
+    "sha256": "40f5b4b99299e7c5291b02647ef053929a8b81e988e4e8fc77ad3d162e3aea58"
+  },
+  "staticFlagClassBinding": {
+    "registrySha256": "da8cf3cebcab7c71ec9c89702cade6afaf07fb0c7283aef4811b756a7add7aae",
+    "nameIndexSha256": "339e3a4bea8a28759f5a6418a9f80fec334a5fc21dc0c4c2fd407265660ecbe7",
+    "bindings": [
+      {
+        "name": "AGE::AddBuffStaticFlagTick",
+        "typeHash": "0xaaa1e4a0",
+        "descriptor": "0x7373c70b10",
+        "descriptorPrefixHex": "b80686f9720000b41a0000006c00000090f79903750000b4a0e4a1aa13090000"
+      },
+      {
+        "name": "AGETemplate::AddBuffStaticFlagTick",
+        "typeHash": "0x50154e01",
+        "descriptor": "0x7373e065d0",
+        "descriptorPrefixHex": "58188ef9720000b4220000008c0000005096a7d3730000b4014e1550ffffffff",
+        "propertyCount": 1,
+        "propertyArray": "0x738398b380"
+      }
+    ],
+    "pageReceipts": [
+      {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:33:11.068179+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7373c70000",
+        "length": 65536,
+        "sha256": "1bc25214f3cd926a4a23c12a50a9c0b60bbcc3c668af5f420b57a0672b227617",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-native-class-name-page-0x7373c70000.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:33:16.573599+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7503990000",
+        "length": 65536,
+        "sha256": "9b5760fdf073f3561c4ca64170ddcdcd33423bec7f84661d4fb9a87d406d2549",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-native-class-name-page-0x7503990000.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:33:13.478485+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7373e00000",
+        "length": 65536,
+        "sha256": "774da608973950cb87cf934bc7c3a3be44ad0c0537ac3d2070ce32bbc2340e14",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-native-class-name-page-0x7373e00000.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:33:15.035669+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x73d3a70000",
+        "length": 65536,
+        "sha256": "ec5c28f355e999f7df8ef6800912f6cfa5e2904883848b3baffde53187a5a8a6",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-native-class-name-page-0x73d3a70000.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    ]
+  },
+  "findings": [
+    "Both selected Arcane Boots rows point to the same exact1424E5 AGE program.",
+    "The complete247-byte selected program contains exactly three tracks: SkillFuncDuration25, TriggerParticle and SkillFuncPeriodic58. No AddBuffStaticFlagTick event exists in this program.",
+    "Registered static-flag event/template identities are AAA1E4A0/50154E01. The template has one reflected property; absence uses the event type identity and does not require guessing that property name, width or value."
+  ],
+  "limits": [
+    "Absence is bounded to this exact selected program. Other actions, runtime replacements, native flag writers and external observers remain separate.",
+    "No flag1 is inferred for BuffContext158. Ordinary default0 and nonmutating observers require their own source/runtime admissions.",
+    "The static-flag template property array8bytes at738398B380 is not present in the retained receipts checked during this investigation; full property name/type remains unresolved. This does not weaken event-type absence in the complete selected program.",
+    "Track presence does not prove all function58 mana behavior, every scheduled phase or final gameplay effects.",
+    "Historical page/name/schema captures authenticate their recorded process lifetime and source revisions only. No new capture, target invocation or Game edit."
+  ]
+}

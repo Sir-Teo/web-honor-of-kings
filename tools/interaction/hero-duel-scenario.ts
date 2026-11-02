@@ -16,6 +16,7 @@ type PreparedGame = {
   player: Unit; units: Unit[];
   basicAttack(source: Unit, target: Unit): void;
   killUnit(source: Unit, target: Unit): void;
+  gainXp(unit:Unit,amount:number):void;
   updateBot(unit: Unit): void;
   updateStructure(unit:Unit):void;
   advanceHeroRegeneration(): void; advanceManaRegeneration(): void;
@@ -31,6 +32,7 @@ export const DUEL_COMMANDS = [
   'duel-target-near', 'duel-target-far', 'duel-target-side', 'duel-low-health', 'duel-enemy-attack',
   'duel-player-die', 'duel-target-die', 'duel-recall', 'duel-recovery', 'duel-flash',
   'duel-buy-critical', 'duel-sell-critical', 'duel-buy-lifesteal', 'duel-sell-lifesteal', 'duel-player-low-health', 'duel-buy-magic-lifesteal', 'duel-sell-magic-lifesteal',
+  'duel-level-player', 'duel-level-opponent',
   'duel-buy-equipment', 'duel-sell-equipment',
   'duel-buy-void-staff', 'duel-sell-void-staff',
   'duel-buy-mortal-punisher', 'duel-sell-mortal-punisher', 'duel-buy-venomous-staff', 'duel-sell-venomous-staff',
@@ -106,6 +108,14 @@ export class HeroDuelScenario {
   }
 
   command(kind: DuelCommand,selection?:DuelEquipmentSelection) {
+    if(kind==='duel-level-player'||kind==='duel-level-opponent'){
+      const unit=kind==='duel-level-player'?this.player:this.target;
+      if(unit.kind!=='hero')return 'Level preparation requires a hero';
+      if(unit.dead)return 'Hero is dead; step through respawn or reset';
+      if(unit.level>=15)return 'Hero is already at the configured level cap';
+      const amount=Math.max(0,unit.xpNext-unit.xp);(this.game as unknown as PreparedGame).gainXp(unit,amount);
+      return `Prepared ${amount} XP through Game; hero is now level ${unit.level}`;
+    }
     if(kind==='duel-buy-equipment'||kind==='duel-sell-equipment'){
       if(!selection||!getEquipment(selection.itemId))throw Error('Known catalog equipment required');
       const unit=selection.owner==='player'?this.player:this.target;
@@ -211,8 +221,9 @@ export class HeroDuelScenario {
   }
 
   private equipmentReport(unit:Unit){
+    const arcaneBoots=this.game.equipmentArcaneBootsState(unit.id);
     return{inventory:[...unit.inventory],instances:unit.inventoryInstances.map(instance=>({...instance})),gold:unit.gold,
-      maximumHealth:unit.maxHp,maximumMana:unit.maxMana,attack:unit.attack,power:unit.power,physicalDefense:unit.armor,magicDefense:unit.magicArmor,
+      ...(arcaneBoots?{arcaneBoots}:{}),maximumHealth:unit.maxHp,maximumMana:unit.maxMana,attack:unit.attack,power:unit.power,physicalDefense:unit.armor,magicDefense:unit.magicArmor,
       attackSpeedRaw:unit.itemAttackSpeedRaw,cooldownReduction:unit.haste,
       recovery:this.game.equipmentRecoveryState(unit.id),penetration:this.game.equipmentPenetrationState(unit.id),healing:this.game.equipmentHealingState(unit.id)};
   }

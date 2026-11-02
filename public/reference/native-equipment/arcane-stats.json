@@ -1,0 +1,235 @@
+{
+  "schemaVersion": 1,
+  "authority": "Original source zero initializer and whole ordinary Property8 ARM64 total getter on explicit encoded flat58 inputs; no target calls.",
+  "nativeImage": {
+    "sourceSha256": "faa93bebc938dc2161d883adf447035b59610129ca3aa56ce2ad48fee4fa29ea",
+    "derivedSha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+  },
+  "dependencies": [
+    {
+      "path": "public/reference/native-combat/map-property-cap-policy.json",
+      "sha256": "0a58caa221a4b513e3530dd661336ba0acf2d179efd5704f4a6ea2590e06e2b7"
+    },
+    {
+      "path": "public/reference/native-combat/mitigation.json",
+      "sha256": "3b6d6c7aead55c317e1793c85664703195c074abf6fa7b946817a240e8824a94"
+    },
+    {
+      "path": "public/reference/native-equipment/flat-pierce.json",
+      "sha256": "d1d81ef3b0ee649b585229302eac13cec31f3ddc99aa30d502a5e06702f0f563"
+    }
+  ],
+  "property": {
+    "id": 8,
+    "metadataIdentity": {
+      "fieldIndex": 102818,
+      "name": "RES_FUNCEFT_MGCARMORHURT",
+      "value": 8,
+      "metadataByteOffset": 29279410
+    },
+    "baseRaw": 0,
+    "growthRaw": 0,
+    "functionRaw": 0,
+    "dynamicRaw": 0,
+    "selectedMap": 20011,
+    "selectedPolicy": 0,
+    "upperRaw": 0
+  },
+  "fixtures": [
+    {
+      "input": {
+        "propertyId": 8,
+        "baseRaw": 0,
+        "extra54": 0,
+        "flat58": 0,
+        "ratio60": 10000,
+        "upper6c": 0
+      },
+      "getterTotal": 0
+    },
+    {
+      "input": {
+        "propertyId": 8,
+        "baseRaw": 0,
+        "extra54": 0,
+        "flat58": 60,
+        "ratio60": 10000,
+        "upper6c": 0
+      },
+      "getterTotal": 60
+    },
+    {
+      "input": {
+        "propertyId": 8,
+        "baseRaw": 0,
+        "extra54": 0,
+        "flat58": 73,
+        "ratio60": 10000,
+        "upper6c": 0
+      },
+      "getterTotal": 73
+    },
+    {
+      "input": {
+        "propertyId": 8,
+        "baseRaw": 0,
+        "extra54": 0,
+        "flat58": 120,
+        "ratio60": 10000,
+        "upper6c": 0
+      },
+      "getterTotal": 120
+    }
+  ],
+  "code": [
+    {
+      "name": "Property8 zero initializer",
+      "rva": "0x2fd11b4",
+      "length": 48,
+      "sha256": "5f1bf4007636e063539de2070cf47ff2fe3f481f55fc157df5d26433c4c31adc",
+      "bytesHex": "680240f9e1430091e00313aa02018052e3031f2ae4031f2a088540f9e5031f2ae6031f2a27008052ff03003900013fd6",
+      "assembly": [
+        "2fd11b4: ldr x8, [x19]",
+        "2fd11b8: add x1, sp, #0x10",
+        "2fd11bc: mov x0, x19",
+        "2fd11c0: mov w2, #8",
+        "2fd11c4: mov w3, wzr",
+        "2fd11c8: mov w4, wzr",
+        "2fd11cc: ldr x8, [x8, #0x108]",
+        "2fd11d0: mov w5, wzr",
+        "2fd11d4: mov w6, wzr",
+        "2fd11d8: mov w7, #1",
+        "2fd11dc: strb wzr, [sp]",
+        "2fd11e0: blr x8"
+      ]
+    }
+  ],
+  "getterCode": [
+    {
+      "name": "outer getter",
+      "rva": "0x2c2e208",
+      "length": 568,
+      "sha256": "ffdbc33c7c970715a1cc1c83a49d902eac3b396320030859e3fdbcfa18bc2ebe"
+    },
+    {
+      "name": "baseline callback and outer finalratio",
+      "rva": "0x2c2e440",
+      "length": 508,
+      "sha256": "b7effb1796dfd7667daaead56108b6462490535fe873dcd83d12e3539196ad82"
+    },
+    {
+      "name": "encoded integer decoder",
+      "rva": "0x40d46cc",
+      "length": 12,
+      "sha256": "2ab46f073d5b545a4b3e13623ec3207af25576cc68dd005e438b832fa427072a"
+    },
+    {
+      "name": "actual function wrapper virtual10",
+      "rva": "0x3b07d08",
+      "length": 16,
+      "sha256": "9a587f162b5d0a067df1c35eed503b12dae727c2a2f377cdeb7c7513d9f47702"
+    },
+    {
+      "name": "dynamic callback trampoline",
+      "rva": "0x2fcf6dc",
+      "length": 12,
+      "sha256": "6e97e9bfa52051e868a580950cabf293cd7521df97e7ffc515abc24cf9dbe9cd"
+    },
+    {
+      "name": "dynamic callback selector",
+      "rva": "0x2fcf684",
+      "length": 88,
+      "sha256": "046a73b71c575c2a410b01f6339c363e1b0c298f41c5099f57507f57c9a4687d"
+    },
+    {
+      "name": "dynamic base zero id exit",
+      "rva": "0x260c478",
+      "length": 300,
+      "sha256": "516289fc7c96379d16c2c88745f6dc2b097b092dfcc656f16ce0580fe2431b8e"
+    },
+    {
+      "name": "callback level handle resolver",
+      "rva": "0x2fcefb0",
+      "length": 100,
+      "sha256": "247e22dd08cd39c8bf89a30f8ebfed047ac3ea77929b2ac1c3c0164a27e6f983"
+    },
+    {
+      "name": "callback total arithmetic",
+      "rva": "0x2fcf014",
+      "length": 360,
+      "sha256": "85e5b804d85c6fdf0951b02b2af87f36ca4cf2206bae7f94ef4cd02c60b0c9b7"
+    },
+    {
+      "name": "clamp helper",
+      "rva": "0x2c300fc",
+      "length": 148,
+      "sha256": "7f73506c8be1f4ec5c92a5dc0ae78f990db604760f87d79b4eadc6347e983b18"
+    },
+    {
+      "name": "conversion map key search",
+      "rva": "0x2a2b760",
+      "length": 116,
+      "sha256": "106e81c459f118431a056f1abae3e12dbce9f1b1cb5683b9dffad02dcbedbd09"
+    },
+    {
+      "name": "final conversion miss return",
+      "rva": "0x2a2c6d8",
+      "length": 252,
+      "sha256": "16923ba1f59e9bfca4dc72921cb909a31fa882fed070bdfcaf610ebc25cb2a51"
+    }
+  ],
+  "originalRelativeRelocations": [
+    {
+      "slotRva": "0x4ac4b48",
+      "targetRva": "0x2c2e208"
+    },
+    {
+      "slotRva": "0x4ac4b58",
+      "targetRva": "0x2c2e440"
+    },
+    {
+      "slotRva": "0x4bdadb0",
+      "targetRva": "0x40d46cc"
+    },
+    {
+      "slotRva": "0x4ac4cc8",
+      "targetRva": "0x2c300fc"
+    },
+    {
+      "slotRva": "0x4aebb40",
+      "targetRva": "0x2fcf684"
+    },
+    {
+      "slotRva": "0x4a73c20",
+      "targetRva": "0x260c478"
+    },
+    {
+      "slotRva": "0x4aebaf0",
+      "targetRva": "0x2fcefb0"
+    },
+    {
+      "slotRva": "0x4aebaf8",
+      "targetRva": "0x2fcf014"
+    },
+    {
+      "slotRva": "0x4aac340",
+      "targetRva": "0x2a2c6d8"
+    },
+    {
+      "slotRva": "0x4aac2e8",
+      "targetRva": "0x2a2b760"
+    }
+  ],
+  "contract": [
+    "Property8 initializer is2FD11B4..11E0, with explicit propertyId8 andzero function/base/growth/dynamic arguments. Nearby2FD10F4 initializesProperty22 and is not this initializer.",
+    "Selected map20011 policy0 has no Property8 cap row. upperRaw0 denotes no configured upper cap in this ordinary getter admission.",
+    "Actual flat58 inputs0/60/73/120 produce exact total0/60/73/120 through whole2C2E208, baseline arithmetic, decoder, clamp and conversion-map miss. No result stubs or extra54 substitution.",
+    "Flat-pierce.json independently binds item function25 grants to Property8 flat58. These getter fixtures close ordinary total input aggregation; final armor/damage application remains separate."
+  ],
+  "limits": [
+    "Explicit ordinary neutral owner, ratio10000, no parent contribution, dynamic callback, property override, transform, observer, conversion match or other accumulator.",
+    "No BuffContext158 flag value is inferred from this proof or AGE program absence. Cleared158 is an independent browser baseline admission.",
+    "Historical bytes/configuration authenticate their retained source revision; no current native actor total, equipment lifecycle or damage observation is claimed.",
+    "No new native capture, target invocation or Game edits."
+  ]
+}
