@@ -14,7 +14,7 @@ export function prepareBrowserBasicAction(skillId:number,effectiveProperty18:num
   const animation={skillId,clipName:step.animation.clipName,clipSha256:clip.sha256,legacy:clip.legacy,clipStartSeconds:clip.start,clipEndSeconds:clip.stop,clipLengthSeconds:clip.stop-clip.start,
     speed:nativeBasicAnimationSpeed({installedOrdinaryManagedPathAdmitted:true,installedRate:rate,playSpeed:1,speedRatio:1,
       legacy:clip.legacy,loop:false,clampedStartSeconds:clip.start,clampedEndSeconds:clip.stop,eventDurationMs:step.animation.durationMs})};
-  return{rate,animation};
+  return{rate,animation,rootDeclaredMs:step.rootDeclaredMs,forbidMove:step.forbidEvent};
 }
 export interface BrowserBasicAnimation {
   skillId:number;clipName:string;clipSha256:string;legacy:boolean;

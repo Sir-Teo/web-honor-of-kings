@@ -465,6 +465,8 @@ export class Game {
   private arthurChargeReplacements=new WeakMap<Unit,NativeArthurChargeReplacement>();
   private arthurSelf=new WeakMap<Unit,BrowserArthurS1Self>();
   private arthurBasicCasts:{source:number;action:BrowserArthurBasicAction}[]=[];
+  private heroBasicOwners=new WeakMap<Unit,{root:{rootMs:number;ended:boolean};skillId:number;animationSequence:number}>();
+  private heroBasicInterruptedRoots=0;
   private arthurBasicHurts=new BrowserArthurBasicHurts();
   private arthurBasicControls=new WeakMap<Unit,{model:BrowserHitControl;animationToken:number;combineId:166000|166100;actionId:number}[]>();
   private arthurBasicDiagnostics={queryWorkers:0,acceptedVictims:0,appliedPrimaryHurts:0,unsupportedRoots:0,controlEnters:0,controlLeaves:0};
@@ -484,7 +486,8 @@ export class Game {
   private houYiExtraFanouts:HouYiExtraFanout[]=[];
   private houYiPlayerExtraEmissions=0;
   private playerNavigation=new BrowserPlayerNavigation();
-  private ordinaryBasicCasts:{source:number;target:number;skillId:14200|16900;rootId:NativeRangedBasicRoot;rootMs:number;rate:NativeActionRate}[]=[];
+  private ordinaryBasicCasts:{source:number;target:number;skillId:14200|16900;rootId:NativeRangedBasicRoot;rootMs:number;rate:NativeActionRate;
+    durationMs:number;forbidMove:{startMs:number;durationMs:number};released:boolean;ended:boolean}[]=[];
   private houYiStrengthenedCasts:{source:number;target:number;rootMs:number;rate:NativeActionRate}[]=[];
   private houYiStrengthenedFanouts:{source:number;target:number;localMs:number;attackSnapshot:number;magicSnapshot:number}[]=[];
   private areas: Area[] = [];
@@ -1467,6 +1470,11 @@ export class Game {
 
   private killUnit(source: Unit, target: Unit) {
     if(target.dead)return;
+    this.heroBasicOwners.delete(target);
+    if(target.heroId){
+      for(const cast of this.arthurBasicCasts)if(cast.source===target.id)cast.action.ended=true;
+      for(const cast of this.ordinaryBasicCasts)if(cast.source===target.id)cast.ended=true;
+    }
     this.arthurSilence.removeTarget(target.id);
     this.arthurChargedPrimary.removeTarget(target.id);
     this.arthurPendingRootCommands=this.arthurPendingRootCommands.filter(request=>request.target!==target.id);
@@ -1688,12 +1696,21 @@ export class Game {
     return nativeBootMovementBaselineRaw(unit.speed,unit.bootFlatMovementRaw,percent64).afterPercentRaw;
   }
 
+  private forgetHeroBasicOwner(unit:Unit,root:{rootMs:number;ended:boolean}){
+    if(this.heroBasicOwners.get(unit)?.root===root)this.heroBasicOwners.delete(unit);
+  }
+
+  private ordinaryHeroBasicMoveBlocked(unit:Unit){
+    return this.arthurBasicCasts.some(c=>c.source===unit.id&&!c.action.ended&&!c.action.unsupported&&c.action.rootMs>0&&c.action.rootMs<=500)||
+      this.ordinaryBasicCasts.some(c=>c.source===unit.id&&!c.ended&&c.rootMs>c.forbidMove.startMs&&c.rootMs<=c.forbidMove.startMs+c.forbidMove.durationMs);
+  }
+
   private moveSpeed(unit: Unit) {
     if(this.arthurBasicControls.get(unit)?.length)return 0;
     if(this.arthurSpinControls.get(unit)?.model.blocksAbilities())return 0;
     if(this.houYiUltimate.movementForbidden(unit.id))return 0;
     if(this.arthurUltimateRoots.some(cast=>cast.source===unit.id&&!cast.root.ended&&cast.root.rootMs>0&&cast.root.rootMs<=950))return 0;
-    if (unit.forbidMove > 0||this.angelaRMovementBlocked(unit)||this.arthurBasicCasts.some(cast=>cast.source===unit.id&&cast.action.rootMs>0&&cast.action.rootMs<=500&&!cast.action.unsupported)) return 0;
+    if (unit.forbidMove > 0||this.angelaRMovementBlocked(unit)||this.ordinaryHeroBasicMoveBlocked(unit)) return 0;
     if(this.arthurChargedRoots.some(cast=>cast.source===unit.id&&cast.root.rootMs>0&&cast.root.rootMs<=500&&!cast.root.ended))return 0;
     return nativeMovementBaseSpeed(Math.trunc(this.movementPropertyRaw(unit) * (unit.slow > 0 ? .58 : 1)));
   }
@@ -1772,11 +1789,15 @@ export class Game {
     if (this.isStunned(unit) || unit.channel > 0 || this.arthurUltimateInputBlocked(unit)||this.houYiUltimate.inputBlocked(unit.id)) return;
     if(unit.nativeJungleSpawnId){this.acceptJungleAttack(unit,target);return;}
     if(configuredMinionAttack(unit.nativeUnitKey)!==undefined){this.acceptMinionAttack(unit,target);return;}
+    // Latest accepted skill owns the prepared current-slot producer. Older
+    // roots/children retain their own lifetimes and identity-safe completion.
+    this.heroBasicOwners.delete(unit);
     const charged=this.chargedBasicSelected(unit);
     const basicRoot=unit.heroId?(charged?16603:this.selectedBasicSkill(unit)):0;
     const sourceVolley=basicRoot===16903;
     const ordinary=!!unit.heroId&&!charged&&!(unit.heroId==='hou-yi'&&unit.volley>0);
-    const action=sourceVolley?prepareBrowserHouYiS1Action(this.preparedHeroAttackSpeedRaw(unit)!,this.houYiStrengthened(unit)):ordinary?prepareBrowserBasicAction(basicRoot,this.preparedHeroAttackSpeedRaw(unit)!,unit.heroId==='hou-yi'&&this.houYiStrengthened(unit)):undefined;
+    const ordinaryAction=ordinary&&!sourceVolley?prepareBrowserBasicAction(basicRoot,this.preparedHeroAttackSpeedRaw(unit)!,unit.heroId==='hou-yi'&&this.houYiStrengthened(unit)):undefined;
+    const action=sourceVolley?prepareBrowserHouYiS1Action(this.preparedHeroAttackSpeedRaw(unit)!,this.houYiStrengthened(unit)):ordinaryAction;
     unit.basicAnimation=action?.animation;
     // Charged track8 requests Spell1 only at positive root entry. Ordinary
     // accepted animation/controller phases retain their existing adapter.
@@ -1805,7 +1826,8 @@ export class Game {
         selfToken:this.arthurSelf.get(unit)?.acceptChargedRoot()});
       unit.charge = 0;
     } else if(unit.heroId==='arthur'&&this.arthurBasicSphereConfig(target)){
-      this.arthurBasicCasts.push({source:unit.id,action:createBrowserArthurBasicAction(basicRoot as 16600|16601,target.id,action!.rate)});return;
+      const root=createBrowserArthurBasicAction(basicRoot as 16600|16601,target.id,action!.rate);
+      this.arthurBasicCasts.push({source:unit.id,action:root});this.heroBasicOwners.set(unit,{root,skillId:basicRoot,animationSequence:unit.animationSequence});return;
     } else if (unit.ranged) {
       const stacked = unit.heroId === 'hou-yi' && this.houYiStrengthened(unit);
       if(sourceVolley&&this.basicTargetInputs(target)){this.houYiS1Casts.push({source:unit.id,target:target.id,rootMs:0,rate:action!.rate,mainReleased:false});return;}
@@ -1815,7 +1837,9 @@ export class Game {
       if(unit.heroId==='angela'||(unit.heroId==='hou-yi'&&!stacked&&unit.volley<=0)){
         // Root rate is sampled at accepted entry under the prepared context.
         // Spawned A1B1 has its own independently installed unit action rate.
-        this.ordinaryBasicCasts.push({source:unit.id,target:target.id,skillId:unit.heroId==='angela'?14200:16900,rootId:basicRoot as NativeRangedBasicRoot,rootMs:0,rate:action!.rate});return;
+        const root={source:unit.id,target:target.id,skillId:(unit.heroId==='angela'?14200:16900) as 14200|16900,rootId:basicRoot as NativeRangedBasicRoot,rootMs:0,rate:action!.rate,
+          durationMs:ordinaryAction!.rootDeclaredMs,forbidMove:ordinaryAction!.forbidMove,released:false,ended:false};
+        this.ordinaryBasicCasts.push(root);this.heroBasicOwners.set(unit,{root,skillId:basicRoot,animationSequence:unit.animationSequence});return;
       }
       const shots = stacked ? UNC.stackedShots : 1;
       const damage = unit.attack * (unit.volley > 0 ? 1.35 : 1) * (stacked ? UNC.stackedDamage / shots : 1);
@@ -1839,6 +1863,11 @@ export class Game {
   }
 
   private interruptAttackCommands(source:Unit){
+    const hero=this.heroBasicOwners.get(source);
+    if(hero){
+      hero.root.ended=true;this.heroBasicOwners.delete(source);this.heroBasicInterruptedRoots++;
+      if(source.animationSequence===hero.animationSequence){source.basicAnimation=undefined;source.animationName='';source.animationSequence++;}
+    }
     if(source.nativeJungleSpawnId){
       const life=this.jungleLifeId(source),root=this.jungleCombat.currentRoot(life);
       if(root&&this.jungleCombat.interruptAttack(life,this.jungleAttackHost())){
@@ -2620,7 +2649,7 @@ export class Game {
   }as const;}
 
   private arthurKnockupUntrackedControl(target:Unit){return target.stun>0||target.forbidMove>0||
-    (!!target.nativeJungleSpawnId&&!this.jungleCombat.canMove(this.jungleLifeId(target)))||!!this.houYiUltimateControls.get(target)?.size||
+    this.ordinaryHeroBasicMoveBlocked(target)|| (!!target.nativeJungleSpawnId&&!this.jungleCombat.canMove(this.jungleLifeId(target)))||!!this.houYiUltimateControls.get(target)?.size||
     !!this.arthurBasicControls.get(target)?.length||!!this.arthurSpinControls.get(target)?.model.blocksAbilities()||!!this.cinderControls.get(target)?.blocksAbilities()||this.arthurUltimateInputBlocked(target);}
 
   /** Qualified Game physical profile: initialized no-parent/common frame, flat
@@ -2865,8 +2894,9 @@ export class Game {
   private updateArthurBasicActions(deltaMs:number){
     this.arthurBasicCasts=this.arthurBasicCasts.filter(cast=>{
       const source=this.units.find(u=>u.id===cast.source);if(!source||source.dead)return false;
+      if(cast.action.ended){this.forgetHeroBasicOwner(source,cast.action);return false;}
       const action=cast.action,result=advanceBrowserArthurBasicAction(action,deltaMs);
-      if(action.unsupported){this.arthurBasicDiagnostics.unsupportedRoots++;return false;}
+      if(action.unsupported){this.arthurBasicDiagnostics.unsupportedRoots++;this.forgetHeroBasicOwner(source,action);return false;}
       const branch=action.skillId===16600?'basic16600':'basic16601',profile=NATIVE_ARTHUR_QUERY_BOXES[branch];
       if(result.birthRequested){
         const forward=nativeProjectileNormalize1000(this.movementRawDirection(source.pos,{x:Math.cos(source.heading),y:Math.sin(source.heading)}));
@@ -2894,7 +2924,7 @@ export class Game {
           }
         }
       }
-      return !action.ended;
+      if(action.ended)this.forgetHeroBasicOwner(source,action);return !action.ended;
     });
   }
 
@@ -2902,19 +2932,24 @@ export class Game {
     const created=new Set<Projectile>();
     this.ordinaryBasicCasts=this.ordinaryBasicCasts.filter(cast=>{
       const source=this.units.find(u=>u.id===cast.source),target=this.units.find(u=>u.id===cast.target);
-      // Existing browser cancellation policy: dead/removed victim or source
-      // before release cancels. Full native root interruption remains separate.
-      if(!source||source.dead||!target||target.dead||source.team===target.team)return false;
-      cast.rootMs=nativeBasicActionClockStep(cast.rootMs,deltaMs,cast.rate);if(cast.rootMs<=NATIVE_ORDINARY_BASIC_ATTACK_INPUTS[cast.skillId].releaseActionMs)return true;
-      // Prepared snapshot phase is release; this browser has no property36
-      // contribution or optional modifiers. Native snapshot phase is unjoined.
-      const amount=nativeOrdinaryBasicAmount(cast.skillId===14200?142000:169000,{physicalAttackSnapshot:Math.max(0,Math.trunc(source.attack)),attackIntensitySnapshot:0,
-        hurtComponentAttackIntensityEnabled:true,originalSourceRecord:true,ordinaryNoSplit:true,noOptionalTermsOrHooks:true,singleUnmodifiedOverlay:true});
-      // Actor2 is born on the child's first chosen manager pass, not at root
-      // release. Pending children are excluded from the render layer.
-      this.fireProjectile(source,target.pos,amount.rawBeforeModifiers,{pos:{...source.pos},velocity:{x:0,y:0},nativeBasicPending:{rootId:cast.rootId,targetId:target.id},life:NATIVE_BASIC_ATTACK_LIFECYCLE_INPUTS[cast.skillId].declaredChildMs/1000,damageType:NATIVE_DAMAGE_TYPE.physical});
-      created.add(this.projectiles[this.projectiles.length-1]);
-      return false;
+      if(!source||source.dead||cast.ended){if(source)this.forgetHeroBasicOwner(source,cast);return false;}
+      // Parent completion and accepted child ownership are independent. The
+      // existing victim/life policy cancels only an unreleased request here.
+      if(!cast.released&&(!target||target.dead||source.team===target.team)){cast.ended=true;this.forgetHeroBasicOwner(source,cast);return false;}
+      const requested=nativeBasicActionClockStep(cast.rootMs,deltaMs,cast.rate);cast.rootMs=Math.min(requested,cast.durationMs);
+      if(!cast.released&&cast.rootMs>NATIVE_ORDINARY_BASIC_ATTACK_INPUTS[cast.skillId].releaseActionMs){
+        cast.released=true;
+        // Prepared snapshot phase is release; this browser has no property36
+        // contribution or optional modifiers. Native snapshot phase is unjoined.
+        const amount=nativeOrdinaryBasicAmount(cast.skillId===14200?142000:169000,{physicalAttackSnapshot:Math.max(0,Math.trunc(source.attack)),attackIntensitySnapshot:0,
+          hurtComponentAttackIntensityEnabled:true,originalSourceRecord:true,ordinaryNoSplit:true,noOptionalTermsOrHooks:true,singleUnmodifiedOverlay:true});
+        // Actor2 is born on the child's first chosen manager pass, not at root
+        // release. Pending children are excluded from the render layer.
+        this.fireProjectile(source,target!.pos,amount.rawBeforeModifiers,{pos:{...source.pos},velocity:{x:0,y:0},nativeBasicPending:{rootId:cast.rootId,targetId:target!.id},life:NATIVE_BASIC_ATTACK_LIFECYCLE_INPUTS[cast.skillId].declaredChildMs/1000,damageType:NATIVE_DAMAGE_TYPE.physical});
+        created.add(this.projectiles[this.projectiles.length-1]);
+      }
+      cast.ended=requested>cast.durationMs;
+      if(cast.ended)this.forgetHeroBasicOwner(source,cast);return !cast.ended;
     });
     return created;
   }
@@ -3515,6 +3550,7 @@ export class Game {
     const damage = unit.heroId==='angela' && index===0 ? nativeAngelaS1Baseline(unit.skillRanks[0],Math.trunc(unit.power)) :
       (95 + unit.skillRanks[index] * 38 + unit.attack * .65 + unit.power * .7) * (index === 2 ? 1.45 : 1);
     if (!this.skillEffect(unit, skill.kind, target, damage)) return false;
+    this.heroBasicOwners.delete(unit);
     if(unit.player&&skill.kind==='excalibur')this.playerNavigation.reset();
     if(skill.kind!=='excalibur'&&skill.kind!=='burning-sun-arrow'&&skill.kind!=='whirling-strike'){
       if(skill.kind!=='blazing-brilliance')unit.forbidMove = Math.max(unit.forbidMove, nativeSkillMovementSeconds(skill.nativeSkillId));
@@ -4431,6 +4467,10 @@ export class Game {
         actorEligibilityPolicy:'ordinary-hero-property-byteAD-clear' as const},
       structures:{...this.structureDiagnostics,pendingRoots:this.structureCasts.length,pendingHurts:this.structureHurts.length,
         liveChildren:this.projectiles.filter(p=>p.nativeStructure||p.nativeStructurePending).length,counterContextPolicy:'source-kind1-pvp16-true' as const},
+      ordinaryHeroBasics:{interruptedRoots:this.heroBasicInterruptedRoots,
+        current:this.units.flatMap(unit=>{const owner=this.heroBasicOwners.get(unit);return owner?[{sourceId:unit.id,skillId:owner.skillId,rootMs:owner.root.rootMs}]:[];}),
+        rangedParents:this.ordinaryBasicCasts.map(c=>({sourceId:c.source,skillId:c.rootId,rootMs:c.rootMs,durationMs:c.durationMs,released:c.released,ended:c.ended})),
+        policy:'prepared-latest-accepted-ordinary-root-no-external-AD' as const},
       arthurSelf:this.arthurSelf.get(this.player)?.presentation()??null,
       heroRegeneration:{...this.heroRegenerationDiagnostics,playerAccumulatorMs:this.heroRegeneration.get(this.player)?.accumulatorMs??0,
         flat58Policy:0 as const,initialAccumulatorPolicy:0 as const,integerHPBridge:'truncate-into-native-setter' as const},

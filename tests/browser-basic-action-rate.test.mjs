@@ -9,7 +9,7 @@ const frame=(g,ms)=>g.updateProjectiles(ms/1000,ms);
 test('baseline source AS shortens authored200ms release without changing authored threshold',()=>{
  for(const[hero,first,last,local]of[['angela',190,1,199],['hou-yi',181,1,199]]){
   const{g,t}=fixture(hero);g.basicAttack(g.player,t);frame(g,first);assert.equal(g.projectiles.length,0);assert.equal(g.ordinaryBasicCasts[0].rootMs,local);
-  frame(g,last);assert.equal(g.ordinaryBasicCasts[0].rootMs,200);assert.equal(g.projectiles.length,0);frame(g,1);assert.equal(g.ordinaryBasicCasts.length,0);assert.equal(g.projectiles.length,1);assert.ok(g.projectiles[0].nativeBasicPending);
+  frame(g,last);assert.equal(g.ordinaryBasicCasts[0].rootMs,200);assert.equal(g.projectiles.length,0);frame(g,1);assert.equal(g.ordinaryBasicCasts.length,1);assert.equal(g.ordinaryBasicCasts[0].released,true);assert.equal(g.projectiles.length,1);assert.ok(g.projectiles[0].nativeBasicPending);
  }
 });
 test('root integer step loses fractions each pass and never borrows Game global carry',()=>{
