@@ -15,17 +15,18 @@ type PreparedGame={player:Unit;units:Unit[];
  basicAttack(source:Unit,target:Unit):void;basicCooldownReady(source:Unit):boolean;basicSearchContains(source:Unit,target:Unit):boolean;
  isStunned(source:Unit):boolean;
  basicSearchRangeRaw(source:Unit):number;killUnit(source:Unit,target:Unit):void;
- movementRawPosition(position:{x:number;y:number}):{x:number;z:number};
+ movementRawPosition(position:{x:number;y:number}):{x:number;y:number;z:number};
  minionReplacements:WeakMap<Unit,BrowserMinionReplacement>;
  normalMinionBots:WeakMap<Unit,{brain:NativeMinionAttackPath;lastFrame:number;treeStepped:boolean}>;
  normalMinionUpdatePeriod:number;
+ arthurUltimateControls:Map<number,Set<string>>;
  enterCinderControl(source:Unit,target:Unit,deltaMs:number):void;cinderControls:WeakMap<Unit,BrowserAngelaS2Control>;
  nearestNormalMinionEnemy(source:Unit,sightRaw:number,abandonId?:number,currentLine?:boolean):Unit|undefined;
  nearestEnemy(source:Unit,range:number,predicate:(target:Unit)=>boolean):Unit|undefined;
  updateBot:(unit:Unit,dt:number,deltaMs:number)=>void;updateStructure:()=>void;advanceHeroRegeneration:()=>void;advanceManaRegeneration:()=>void;
  deliverArthurPassive:()=>void;advanceArthurPassiveActions:()=>void;
  waveScheduler:{update:()=>never[];nextBatchSeconds:number};jungleCamps:{advanceTo:()=>never[]}};
-export const MINION_COMMANDS=['minion-attack','minion-auto-attack','minion-target-near','minion-target-far','minion-source-die','minion-target-die','minion-source-forbid','minion-hero-attack','minion-ai-toggle','minion-target-pair','minion-target-boundary','minion-priority-target','minion-follow-route','minion-route-next'] as const;
+export const MINION_COMMANDS=['minion-attack','minion-auto-attack','minion-target-near','minion-target-far','minion-source-die','minion-target-die','minion-source-forbid','minion-hero-attack','minion-hero-ultimate','minion-ai-toggle','minion-target-pair','minion-target-boundary','minion-priority-target','minion-follow-route','minion-route-next'] as const;
 export type MinionCommand=typeof MINION_COMMANDS[number];
 /** Prepared source/receivers. Manual requests use Game's search/root path;
  * optional AI delegates to the ordinary Game bot with controlled candidates. */
@@ -43,6 +44,10 @@ export class MinionBasicScenario{
  private heroAttackUsed=false;
  private secondTarget:Unit|null=null;
  private laneTarget:Unit|null=null;
+ private ultimateTarget:Unit|null=null;
+ private ultimateAttempts=0;
+ private ultimateAccepted=0;
+ private ultimateLastAccepted=false;
  readonly sightRaw:number|null;
  private point=(meters:number)=>sourceToSimulation({x:-20+meters,z:-20});
  private prepareAiControls(){
@@ -91,6 +96,18 @@ export class MinionBasicScenario{
   if(command==='minion-hero-attack'){
    if(this.target.heroId!=='arthur')return'Choose Arthur to test the ordinary minion hit reaction';
    this.heroAttackUsed=true;this.heroAttackPending=true;return'Arthur attack input queued for the next Actor; place the target near the source to hit';
+  }
+  if(command==='minion-hero-ultimate'){
+   if(this.target.heroId!=='arthur')return'Choose Arthur to test the ultimate field';
+   if(!this.ultimateTarget){
+    const a=f.movementRawPosition(this.source.pos);
+    this.ultimateTarget=f.createUnit('hero','red',sourceToSimulation({x:(a.x+3000)/1000,z:a.z/1000}),{heroId:'angela',name:'Ultimate target',hp:10000,maxHp:10000,armor:0,magicArmor:0});
+    this.target.skillRanks[2]=1;
+   }
+   this.game.setInput({move:{x:0,y:0},aim:{x:this.ultimateTarget.pos.x-this.target.pos.x,y:this.ultimateTarget.pos.y-this.target.pos.y},pointerWorld:{...this.ultimateTarget.pos},attack:false});
+   this.ultimateAttempts++;this.ultimateLastAccepted=this.game.castSkill(2);
+   if(this.ultimateLastAccepted)this.ultimateAccepted++;
+   return this.ultimateLastAccepted?'Arthur rank1 ultimate accepted; step to inspect the real dash, field and minion reaction':'Ultimate not accepted; cooldown, range and control gates remain active. Reset for a fresh setup';
   }
   if(command==='minion-source-forbid'){
    if(this.sightRaw===null)return'Prepared142291 AI admission is available for the23 normal keys; siege controls remain qualified';
@@ -159,6 +176,10 @@ export class MinionBasicScenario{
    ...(this.routeUsed?{route:{team:'red' as const,lane:'top' as const,attackRouteId:this.source.nativeAttackRouteId!,
     waypointIndex:this.source.pathIndex,waypointCount:this.source.routePoints!.length,goalPositionRaw:f.movementRawPosition(this.source.routePoints![this.source.pathIndex])}}:{}),
    ...(this.heroAttackUsed?{heroAttack:{pending:this.heroAttackPending,controls:state.arthurBasic.controls.filter(c=>c.targetId===this.source.id)}}:{}),
+   ...(this.ultimateTarget?{heroUltimate:{attempts:this.ultimateAttempts,accepted:this.ultimateAccepted,lastAccepted:this.ultimateLastAccepted,
+    targetId:this.ultimateTarget.id,targetHealth:this.ultimateTarget.hp,targetDead:this.ultimateTarget.dead,targetPositionRaw:f.movementRawPosition(this.ultimateTarget.pos),
+    playerPositionRaw:b,cooldownMs:Math.round(this.target.cooldowns[2]*1000),sourceElevationRaw:Math.round((this.source.nativeElevation??0)*1000),
+    sourceControls:[...(f.arthurUltimateControls.get(this.source.id)??[])],...state.arthurUltimate}}:{}),
    ...(this.sourceForbidUsed?{sourceRestriction:{active:restriction?.blocksAbilities()??false,remainingActionMs:restriction?.remainingActionMs()??0,...restriction?.inspect()}}:{}),
    ...(this.aiUsed?{ai:{enabled:this.aiEnabled,sightRaw:this.sightRaw,
     ...(behavior?{behavior}:{}),

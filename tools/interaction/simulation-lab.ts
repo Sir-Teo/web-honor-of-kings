@@ -90,6 +90,9 @@ function show(message = '',difference:ReplayDifference|null=null) {
     document.querySelector('#minion-status')!.textContent+=` · skill gate: ${minions.attackReadiness()}`;
     if(m.sourceRestriction)document.querySelector('#minion-status')!.textContent+=` · source restriction ${m.sourceRestriction.active?'active: '+m.sourceRestriction.remainingActionMs+' Action ms left':m.sourceRestriction.effects?.length?'pending':'released'}`;
     document.querySelector<HTMLButtonElement>('#minion-hero-attack')!.disabled=minions.target.heroId!=='arthur'||m.sourceDead||m.targetDead;
+    document.querySelector<HTMLButtonElement>('#minion-hero-ultimate')!.disabled=minions.target.heroId!=='arthur'||m.sourceDead||m.targetDead;
+    const ultimateStatus=document.querySelector<HTMLElement>('#minion-ultimate-status')!,ultimate=m.heroUltimate;
+    ultimateStatus.hidden=!ultimate;ultimateStatus.textContent=ultimate?`Arthur ultimate · ${ultimate.accepted} accepted / ${ultimate.attempts} requests · ${ultimate.lastAccepted?'last request accepted':'last request rejected'} · root ${ultimate.playerRootMs===null?'inactive':ultimate.playerRootMs+' ms'} · ${ultimate.pendingFields} fields · hero target HP ${ultimate.targetHealth} · minion control ${ultimate.sourceControls.length?ultimate.sourceControls.map(t=>t.startsWith('knock:')?'knockup':'hurt').join(', '):'none'} · height ${ultimate.sourceElevationRaw} raw · cooldown ${ultimate.cooldownMs/1000}s`:'';
     if(m.heroAttack)document.querySelector('#minion-status')!.textContent+=m.heroAttack.pending?' · Arthur attack queued':m.heroAttack.controls.length?' · Arthur hit reaction: '+m.heroAttack.controls[0].remainingActionMs+' Action ms left':'';
     document.querySelector<HTMLButtonElement>('#minion-source-forbid')!.disabled=minions.sightRaw===null||m.sourceDead;
     document.querySelector('#minion-auto-attack')!.textContent=m.autoAttack?'Release repeated attacks':'Repeat attacks';
@@ -131,6 +134,11 @@ function show(message = '',difference:ReplayDifference|null=null) {
     const x=mapPoint(sourceToSimulation({x:(a.x+r)/1000,z:a.z/1000})),z=mapPoint(sourceToSimulation({x:a.x/1000,z:(a.z+r)/1000}));
     ctx.beginPath();ctx.ellipse(source.x,source.y,Math.abs(x.x-source.x),Math.abs(z.y-source.y),0,0,Math.PI*2);ctx.strokeStyle='#8edabb';ctx.stroke();
   }
+  if(minions&&data.minions?.heroUltimate)for(const field of data.minions.heroUltimate.fieldSectors){
+    const a=field.centerRaw,r=field.radiusRaw,center=mapPoint(sourceToSimulation({x:a.x/1000,z:a.z/1000}));
+    const x=mapPoint(sourceToSimulation({x:(a.x+r)/1000,z:a.z/1000})),z=mapPoint(sourceToSimulation({x:a.x/1000,z:(a.z+r)/1000}));
+    ctx.beginPath();ctx.ellipse(center.x,center.y,Math.abs(x.x-center.x),Math.abs(z.y-center.y),0,0,Math.PI*2);ctx.strokeStyle='#e6ba57';ctx.stroke();
+  }
   for (const unit of scene.units) {
     if (unit.dead) continue;
     ctx.fillStyle = unit.player ? '#ffe382' : unit.team === 'blue' ? '#6bd5fa' : unit.team === 'red' ? '#ff7f87' : '#8c9ca7';
@@ -138,11 +146,11 @@ function show(message = '',difference:ReplayDifference|null=null) {
     ctx.beginPath(); ctx.arc(x, y, (unit.player ? 5 : unit.kind === 'hero' ? 4 : 2.5)*minionPixelScale, 0, Math.PI * 2); ctx.fill();
     if (prepared) { ctx.font = '14px system-ui'; ctx.fillText(unit.player ? 'Arthur target' : prepared.casterHero === 'angela' ? 'Angela caster' : 'Hou Yi caster', x + 10, y - 10); }
     if(siege){ctx.font='14px system-ui';ctx.fillText(unit.player?'Player':unit.kind==='minion'?'Lane minion':unit.kind==='base'?'Crystal':'Tower',x+10,y-10);}
-    if(minions){const source=unit.id===minions.source.id,label=data.minions?.ai?.targets.find(t=>t.id===unit.id)?.label;
+    if(minions){const source=unit.id===minions.source.id,label=data.minions?.ai?.targets.find(t=>t.id===unit.id)?.label,ultimateTarget=unit.id===data.minions?.heroUltimate?.targetId;
       ctx.font=`${14*minionPixelScale}px system-ui`;ctx.textAlign=source?'right':'left';
-      const text=source?'Lane minion':label?'Target '+label:'Target';
+      const text=source?'Lane minion':ultimateTarget?'Ultimate target':unit.player&&data.minions?.heroUltimate?'Arthur':label?'Target '+label:'Target';
       const labelX=source?x-10*minionPixelScale:Math.max(6*minionPixelScale,Math.min(x+10*minionPixelScale,map.width-ctx.measureText(text).width-6*minionPixelScale));
-      const below=source?!!data.minions?.route:label!==undefined&&label!=='A';
+      const below=source?!!data.minions?.route:ultimateTarget||label!==undefined&&label!=='A';
       if(x>=0&&x<=map.width&&y>=0&&y<=map.height)ctx.fillText(text,labelX,y+(below?22:-10)*minionPixelScale);
     }
     if (fountain) {ctx.font = '14px system-ui'; ctx.fillText('Player', x + 10, y - 10);}
