@@ -2577,7 +2577,13 @@ export class Game {
     for(const event of events){const target=this.units.find(u=>u.id===event.targetId);if(!target)continue;
       if(event.kind==='control-request'){this.setArthurUltimateControl(target,'knock:'+event.actionId,event.operation);continue;}
       if(event.kind==='unsupported'){this.arthurUltimateDiagnostics.unsupportedKnockups++;continue;}
-      if(event.kind==='behaviour-request'){this.arthurUltimateDiagnostics.deferredStopRequests++;continue;}
+      if(event.kind==='behaviour-request'){
+        this.arthurUltimateDiagnostics.deferredStopRequests++;
+        // Tick6 selects delayed mask0. Ordinary minion slot0 has no AD
+        // contribution, so its current root takes the reason13 stop now.
+        if(!target.dead&&target.immune<=0)this.interruptMinionCommands(target);
+        continue;
+      }
       if(event.kind==='flight-request'){
         const prior=this.arthurKnockupMotions.get(target);
         if(event.operation==='leave'){
