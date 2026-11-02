@@ -1582,7 +1582,7 @@ export class Game {
     if (kind === 'stun') { target.channel = 0; if (target.player) this.recallChannel.cancel(); }
   }
 
-  private isStunned(unit:Unit){return unit.stun>0||!!this.houYiUltimateControls.get(unit)?.size||!!this.arthurUltimateControls.get(unit.id)?.size||!!this.arthurBasicControls.get(unit)?.length||(this.arthurSpinControls.get(unit)?.model.blocksAbilities()??false)||(this.cinderControls.get(unit)?.blocksAbilities()??false);}
+  private isStunned(unit:Unit,includeCinder=true){return unit.stun>0||!!this.houYiUltimateControls.get(unit)?.size||!!this.arthurUltimateControls.get(unit.id)?.size||!!this.arthurBasicControls.get(unit)?.length||(this.arthurSpinControls.get(unit)?.model.blocksAbilities()??false)||(includeCinder&&(this.cinderControls.get(unit)?.blocksAbilities()??false));}
   private isSkillSilenced(unit:Unit){return unit.silence>0||this.arthurSilence.skillsForbidden(unit.id);}
 
   private enterCinderControl(source:Unit,target:Unit,fullFrameDeltaMs:number){
@@ -3258,7 +3258,7 @@ export class Game {
           const reach=this.basicSearchRangeRaw(unit)!+(this.arthurBasicSphereConfig(target)?.browserRadiusRaw??0);
           return (b.x-a.x)**2+(b.z-a.z)**2>reach*reach;
         },
-        canMove:()=>this.moveSpeed(unit)>0?1:2,
+        canMove:()=>!this.cinderControls.get(unit)?.blocksAbilities()&&this.moveSpeed(unit)>0?1:2,
         moveToTarget:range=>{
           const result=moveStatus(range);
           if(result===3){state.destination=state.selected!.pos;state.destinationTargetId=state.selected!.id;}
@@ -3266,7 +3266,7 @@ export class Game {
           return result;
         },
         idle:()=>{state.destination=undefined;},
-        canUseSkill:()=>this.basicCooldownReady(unit)&&!this.houYiUltimate.inputBlocked(unit.id)?1:2,
+        canUseSkill:()=>!this.cinderControls.get(unit)?.blocksAbilities()&&this.basicCooldownReady(unit)&&!this.houYiUltimate.inputBlocked(unit.id)?1:2,
         useSkill:()=>{
           if(!attackable(state.selected))return 2;
           this.acceptMinionAttack(unit,state.selected!,true);state.destination=undefined;
@@ -3276,7 +3276,7 @@ export class Game {
         followRoute:()=>{
           state.selected=undefined;
           if(!unit.routePoints?.[unit.pathIndex]){state.destination=undefined;state.destinationTargetId=0;return 1;}
-          if(this.moveSpeed(unit)<=0)return 2;
+          if(this.cinderControls.get(unit)?.blocksAbilities()||this.moveSpeed(unit)<=0)return 2;
           state.destination=this.currentMinionWaypoint(unit);state.destinationTargetId=0;return 1;
         },
         abortAttackTask:()=>{state.destination=undefined;}, // Accepted AGE roots/children keep their independent owner.
@@ -3289,7 +3289,7 @@ export class Game {
     bot.treeStepped=forceAgentUpdate||nativeMinionFrameSelected(unit.id,this.actorDecisionFrame,this.normalMinionUpdatePeriod);
     if(bot.treeStepped)bot.brain.step();
     if(bot.destinationTargetId&&bot.destinationTargetId!==bot.brain.targetId)bot.destination=undefined;
-    if(bot.destination&&!this.minionRoots.has(unit))this.moveUniform(unit,bot.destination,deltaMs);
+    if(bot.destination&&!this.minionRoots.has(unit)&&!this.cinderControls.get(unit)?.blocksAbilities())this.moveUniform(unit,bot.destination,deltaMs);
   }
 
   private updatePlayer(_dt: number, deltaMs = 0) {
@@ -3311,9 +3311,12 @@ export class Game {
   }
 
   private updateBot(unit: Unit, dt: number, deltaMs = 0,forceAgentUpdate=false) {
-    if (unit.root > 0 || this.isStunned(unit) || unit.channel > 0 || this.arthurUltimateInputBlocked(unit)) return;
     const sight=unit.kind==='minion'&&unit.nativeUnitKey!==undefined&&Object.hasOwn(NATIVE_NORMAL_MINION_SIGHT_RANGES,unit.nativeUnitKey)?
       NATIVE_NORMAL_MINION_SIGHT_RANGES[unit.nativeUnitKey as keyof typeof NATIVE_NORMAL_MINION_SIGHT_RANGES]:undefined;
+    // Ordinary142291 ForbidAbility counters block movement/new skill requests,
+    // rather than disabling the agent clock. Other control-state joins remain
+    // qualified (reference/native-minion-behavior/forbid-admission.json).
+    if (unit.root > 0 || this.isStunned(unit,sight===undefined) || unit.channel > 0 || this.arthurUltimateInputBlocked(unit)) return;
     if(sight!==undefined){this.updateNormalMinion(unit,sight,deltaMs,forceAgentUpdate);return;}
     if(this.minionRoots.has(unit))return;
     if (unit.kind === 'monster') {

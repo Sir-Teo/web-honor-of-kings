@@ -87,6 +87,8 @@ function show(message = '',difference:ReplayDifference|null=null) {
   }
   if(minions){const m=data.minions!,a=m.attacks,root=a.roots[0];
     document.querySelector('#minion-status')!.textContent=`Target HP ${m.targetHealth}/${m.targetMaximumHealth} · selected skill ${m.selectedSkillId} · range ${m.searchRangeRaw} · root ${root?root.skillId+' at '+root.rootMs+' ms':'inactive'} · ${a.releases} releases · ${a.projectiles} projectiles · ${a.appliedHurts} damage requests · source ${m.sourceDead?'dead':m.sourceAnimation||'ordinary'}${m.attackPending?' · attack queued':''}`;
+    if(m.sourceRestriction)document.querySelector('#minion-status')!.textContent+=` · source restriction ${m.sourceRestriction.active?'active: '+m.sourceRestriction.remainingActionMs+' Action ms left':m.sourceRestriction.effects?.length?'pending':'released'}`;
+    document.querySelector<HTMLButtonElement>('#minion-source-forbid')!.disabled=minions.sightRaw===null||m.sourceDead;
     document.querySelector('#minion-auto-attack')!.textContent=m.autoAttack?'Release repeated attacks':'Repeat attacks';
     document.querySelector('#minion-ai-toggle')!.textContent=m.ai?.enabled?'Stop minion AI':'Run minion AI';
     const name=(id:number|null)=>m.ai?.targets.find(t=>t.id===id)?.label??'none';

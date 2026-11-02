@@ -5,6 +5,7 @@ import {NATIVE_WAVE_UNITS,NATIVE_WAVE_PROFILE} from '../../src/native-wave-profi
 import {nativeMinionStats} from '../../src/native-minion-stats';
 import {configuredMinionAttack,type BrowserMinionReplacement} from '../../src/browser-minion-attack';
 import {NATIVE_NORMAL_MINION_SIGHT_RANGES} from '../../src/native-minion-sight-runtime-profile';
+import type {BrowserAngelaS2Control} from '../../src/browser-angela-s2-control';
 import type {NativeMinionAttackPath} from '../../src/native-minion-attack-path';
 type ViewUnit=ReturnType<Game['sceneState']>['units'][number];
 type Unit={-readonly[K in keyof ViewUnit]:ViewUnit[K]};
@@ -17,12 +18,13 @@ type PreparedGame={player:Unit;units:Unit[];
  minionReplacements:WeakMap<Unit,BrowserMinionReplacement>;
  normalMinionBots:WeakMap<Unit,{brain:NativeMinionAttackPath;lastFrame:number;treeStepped:boolean}>;
  normalMinionUpdatePeriod:number;
+ enterCinderControl(source:Unit,target:Unit,deltaMs:number):void;cinderControls:WeakMap<Unit,BrowserAngelaS2Control>;
  nearestNormalMinionEnemy(source:Unit,sightRaw:number,abandonId?:number,currentLine?:boolean):Unit|undefined;
  nearestEnemy(source:Unit,range:number,predicate:(target:Unit)=>boolean):Unit|undefined;
  updateBot:(unit:Unit,dt:number,deltaMs:number)=>void;updateStructure:()=>void;advanceHeroRegeneration:()=>void;advanceManaRegeneration:()=>void;
  deliverArthurPassive:()=>void;advanceArthurPassiveActions:()=>void;
  waveScheduler:{update:()=>never[];nextBatchSeconds:number};jungleCamps:{advanceTo:()=>never[]}};
-export const MINION_COMMANDS=['minion-attack','minion-auto-attack','minion-target-near','minion-target-far','minion-source-die','minion-target-die','minion-ai-toggle','minion-target-pair','minion-target-boundary','minion-priority-target','minion-follow-route','minion-route-next'] as const;
+export const MINION_COMMANDS=['minion-attack','minion-auto-attack','minion-target-near','minion-target-far','minion-source-die','minion-target-die','minion-source-forbid','minion-ai-toggle','minion-target-pair','minion-target-boundary','minion-priority-target','minion-follow-route','minion-route-next'] as const;
 export type MinionCommand=typeof MINION_COMMANDS[number];
 /** Prepared source/receivers. Manual requests use Game's search/root path;
  * optional AI delegates to the ordinary Game bot with controlled candidates. */
@@ -35,6 +37,7 @@ export class MinionBasicScenario{
  private aiEnabled=false;
  private aiUsed=false;
  private routeUsed=false;
+ private sourceForbidUsed=false;
  private secondTarget:Unit|null=null;
  private laneTarget:Unit|null=null;
  readonly sightRaw:number|null;
@@ -78,6 +81,11 @@ export class MinionBasicScenario{
    f.killUnit(attacker,victim);return'Prepared death through the ordinary Game receiver; released Actions continue';
   }
   if(this.source.dead||this.target.dead)return'Reset to repeat with a living source and target';
+  if(command==='minion-source-forbid'){
+   if(this.sightRaw===null)return'Prepared142291 AI admission is available for the23 normal keys; siege controls remain qualified';
+   this.sourceForbidUsed=true;f.enterCinderControl(this.target,this.source,0);
+   return'Prepared142291 source restriction: next positive Action begins1000ms of movement/skill blocking; AI decisions continue';
+  }
   if(command==='minion-follow-route'){
    const profile=NATIVE_WAVE_PROFILE.red.top;
    f.normalMinionBots.delete(this.source);
@@ -131,7 +139,7 @@ export class MinionBasicScenario{
  }
  report(state=this.game.renderState()){
   const f=this.game as unknown as PreparedGame,replacement=f.minionReplacements.get(this.source),bot=f.normalMinionBots.get(this.source),brain=bot?.brain;
-  const behavior=brain?.inspect();
+  const behavior=brain?.inspect(),restriction=this.sourceForbidUsed?f.cinderControls.get(this.source):undefined;
   const a=f.movementRawPosition(this.source.pos),b=f.movementRawPosition(this.target.pos);
   return{unitKey:this.unitKey,sourceId:this.source.id,sourceHealth:this.source.hp,sourceDead:this.source.dead,sourceAnimation:this.source.animationName,
    targetId:this.target.id,targetHealth:this.target.hp,targetMaximumHealth:this.target.maxHp,targetDead:this.target.dead,targetDistanceRaw:Math.hypot(b.x-a.x,b.z-a.z),
@@ -139,6 +147,7 @@ export class MinionBasicScenario{
    searchRangeRaw:f.basicSearchRangeRaw(this.source),attackPending:this.attackPending,autoAttack:this.autoAttack,attacks:state.minionAttacks,
    ...(this.routeUsed?{route:{team:'red' as const,lane:'top' as const,attackRouteId:this.source.nativeAttackRouteId!,
     waypointIndex:this.source.pathIndex,waypointCount:this.source.routePoints!.length,goalPositionRaw:f.movementRawPosition(this.source.routePoints![this.source.pathIndex])}}:{}),
+   ...(this.sourceForbidUsed?{sourceRestriction:{active:restriction?.blocksAbilities()??false,remainingActionMs:restriction?.remainingActionMs()??0,...restriction?.inspect()}}:{}),
    ...(this.aiUsed?{ai:{enabled:this.aiEnabled,sightRaw:this.sightRaw,
     ...(behavior?{behavior}:{}),
     ...(bot?{agent:{lastFrame:bot.lastFrame,period:f.normalMinionUpdatePeriod,treeStepped:bot.treeStepped}}:{}),
