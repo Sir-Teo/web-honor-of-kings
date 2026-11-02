@@ -70,6 +70,10 @@ export function mountCombatControls(canvas:HTMLCanvasElement,buttons:Iterable<HT
       const command=host.captureSkill(index);if(!command)return false;
       pending.push(command);sample();return true;
     },
+    queueUpgrade(index:number){
+      if(!host.canUse()||pending.length>=BROWSER_PLAYER_INPUT_CAPACITY||![0,1,2].includes(index))return false;
+      pending.push({kind:'upgrade',index:index as 0|1|2});sample();return true;
+    },
     queueUtility(kind:PlayerUtilityKind){
       if(!host.canUse()||pending.length>=BROWSER_PLAYER_INPUT_CAPACITY)return false;
       const command=host.captureUtility(kind);if(!command)return false;

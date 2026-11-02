@@ -218,7 +218,7 @@ async function startMatch(heroId: HeroId) {
     if (down) keys.add(key); else keys.delete(key);
     combatControls.keyChange(key,down,event.repeat);
     if (down && !event.repeat) {
-      if (event.shiftKey && /^Digit[123]$/.test(event.code)) game?.upgradeSkill(Number(event.code.slice(-1)) - 1);
+      if (event.shiftKey && /^Digit[123]$/.test(event.code)) combatControls.queueUpgrade(Number(event.code.slice(-1)) - 1);
       else {
         if (['q', '1'].includes(key)) castSkill(0);
         if (['e', '2'].includes(key)) castSkill(1);
@@ -291,7 +291,7 @@ async function startMatch(heroId: HeroId) {
   }
   app.querySelectorAll<HTMLButtonElement>('[data-upgrade]').forEach((button) => button.addEventListener('pointerdown', (event) => {
     event.preventDefault(); event.stopPropagation();
-    game?.upgradeSkill(Number(button.dataset.upgrade));
+    if(event.pointerType!=='mouse'||event.button===0)combatControls.queueUpgrade(Number(button.dataset.upgrade));
   }));
 
   function closeHelp() {

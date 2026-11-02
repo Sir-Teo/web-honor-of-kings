@@ -44,6 +44,25 @@ test('Recall, Recovery and Flash preserve barriers between attacks and share the
  f.tap();f.controls.queueUtility('recall');f.controls.queueUtility('recovery');f.controls.queueUtility('flash');f.tap();f.tick();assert.deepEqual(f.commands.map(c=>c.kind),['attack','recall','recovery','flash','attack']);
  for(let i=0;i<BROWSER_PLAYER_INPUT_CAPACITY;i++)assert.equal(f.controls.queueUtility('recall'),true);assert.equal(f.controls.queueUtility('flash'),false);
 }));
+test('skill upgrades preserve input barriers, validate slots and share the bounded combat queue',()=>run(f=>{
+ f.tap();assert.equal(f.controls.queueUpgrade(1),true);f.tap(1,2);f.controls.queueSkill(1);f.tick();
+ assert.deepEqual(f.commands.map(c=>c.kind),['attack','upgrade','attack','skill']);
+ assert.deepEqual(f.commands[1],{kind:'upgrade',index:1});
+ for(const n of[-1,3,.5,NaN,Infinity])assert.equal(f.controls.queueUpgrade(n),false);
+ for(let i=0;i<BROWSER_PLAYER_INPUT_CAPACITY;i++)assert.equal(f.controls.queueUpgrade(0),true);
+ assert.equal(f.controls.queueUpgrade(0),false);assert.equal(f.controls.queueSkill(0),false);
+ f.tick();assert.equal(f.commands.length,4+BROWSER_PLAYER_INPUT_CAPACITY);
+}));
+test('upgrade batches survive a missing logical frame and are cancelled by the same browser boundaries',()=>{
+ for(const reason of['blur','resize','hidden','cancel','disabled','abort'])run(f=>{
+  f.controls.queueUpgrade(1);f.advance=false;assert.equal(f.controls.advanceLogic(66),false);assert.deepEqual(f.commands,[]);
+  if(reason==='hidden'){f.doc.hidden=true;f.doc.dispatchEvent(new Event('visibilitychange'));}
+  else if(reason==='cancel')f.controls.cancel();else if(reason==='abort')f.controller.abort();
+  else if(reason==='disabled'){f.allowed=false;f.controls.sample();}else f.win.dispatchEvent(new Event(reason));
+  f.allowed=true;f.advance=true;f.tick();assert.deepEqual(f.commands,[],reason);
+ });
+ run(f=>{f.allowed=false;assert.equal(f.controls.queueUpgrade(1),false);});
+});
 test('held inputs are suppressed through their dispatched frame, then continue with existing target priority',()=>run(f=>{
  f.buttons[1].send('pointerdown',1);f.tick();assert.equal(f.samples.at(-1).attack,false);f.tick();assert.deepEqual(f.samples.at(-1),{attack:true,mode:'minion'});
  f.buttons[2].send('pointerdown',2);f.tick();f.release(2);f.tick();assert.deepEqual(f.samples.at(-1),{attack:true,mode:'minion'});f.release(1);f.tick();assert.equal(f.samples.at(-1).attack,false);
@@ -91,6 +110,26 @@ function gameFixture(hero='angela'){
  const target=g.createUnit('hero','red',point(3000),{heroId:'arthur',hp:50000,maxHp:50000,armor:0}),f=fixture(g),clock=new BrowserNativeFrameClock();
  return{...f,g,p,target,step(now,running=true){f.controls.sample();for(const e of clock.advance(now,running).events){if(e.kind==='logic')f.controls.advanceLogic(e.delta);else if(e.kind==='micro')f.controls.advanceActors(e.delta);}}};
 }
+for(const hero of['angela','arthur','hou-yi'])for(const upgradeFirst of[false,true])test(`${hero} ${upgradeFirst?'learn then cast':'cast then learn'} dispatches against the skill rank at that position in the batch`,()=>{
+ const f=gameFixture(hero);try{
+  f.p.skillRanks[1]=0;f.p.level=2;f.p.skillPoints=1;f.step(0);
+  if(upgradeFirst)f.controls.queueUpgrade(1);f.controls.queueSkill(1);if(!upgradeFirst)f.controls.queueUpgrade(1);
+  for(let i=0;i<10;i++)f.controls.sample();assert.equal(f.p.skillRanks[1],0);assert.equal(f.p.skillPoints,1);assert.equal(f.p.mana,10000);
+  f.step(66);assert.deepEqual(f.results,[{index:1,accepted:upgradeFirst}]);assert.equal(f.p.skillRanks[1],1);assert.equal(f.p.skillPoints,0);
+  assert.equal(f.p.mana<10000,upgradeFirst&&hero!=='arthur');assert.deepEqual(f.commands.map(c=>c.kind),upgradeFirst?['upgrade','skill']:['skill','upgrade']);
+  f.step(83);f.step(132);f.step(149);assert.equal(f.results.length,1,'a rejected pre-learning cast is not retried');
+ }finally{f.dispose();}
+});
+test('queued upgrades recheck points and level once, permit the existing dead-player path and respect pause cancellation',()=>{
+ const f=gameFixture();try{
+  f.p.level=2;f.p.skillPoints=1;f.p.dead=true;f.controls.queueUpgrade(0);f.controls.queueUpgrade(0);f.tick();
+  assert.equal(f.p.skillRanks[0],2);assert.equal(f.p.skillPoints,0);
+  f.p.dead=false;f.p.skillPoints=1;f.p.skillRanks[2]=0;f.controls.queueUpgrade(2);f.tick();assert.equal(f.p.skillRanks[2],0);assert.equal(f.p.skillPoints,1);
+  f.p.level=4;f.tick();assert.equal(f.p.skillRanks[2],0,'rejected upgrade does not wait for eligibility');
+  f.controls.queueUpgrade(2);f.g.setPaused(true);f.controls.sample();f.g.setPaused(false);f.tick();assert.equal(f.p.skillRanks[2],0);assert.equal(f.p.skillPoints,1);
+  f.controls.queueUpgrade(2);f.tick();assert.equal(f.p.skillRanks[2],1);assert.equal(f.p.skillPoints,0);
+ }finally{f.dispose();}
+});
 test('a short touch accepts one real attack before Actions and cannot retry after its cooldown becomes ready',()=>{
  const f=gameFixture();try{
   f.step(0);f.tap();for(const t of[16,33,50])f.step(t);assert.equal(f.g.ordinaryBasicCasts.length,0);f.step(66);assert.equal(f.g.ordinaryBasicCasts.length,1);assert.ok(f.g.ordinaryBasicCasts[0].rootMs>0);assert.equal(f.g.renderState().frame.actorFrames,0);f.step(83);assert.equal(f.samples.at(-1).attack,false);

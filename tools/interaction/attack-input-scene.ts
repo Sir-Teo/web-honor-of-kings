@@ -5,6 +5,9 @@ import type {InputState} from '../../src/types';
 import type {PlayerInputCommand} from '../../src/browser-player-input';
 
 const requested=new URL(location.href).searchParams.get('hero'),hero=requested==='arthur'||requested==='hou-yi'?requested:'angela';
+const learning=new URL(location.href).searchParams.has('learning');
+document.querySelector<HTMLAnchorElement>('a[href="?learning"]')!.href=`?learning&hero=${hero}`;
+if(learning)for(const link of document.querySelectorAll<HTMLAnchorElement>('a[href^="?hero="]'))link.href+='&learning';
 const game=new Game(hero),canvas=document.querySelector<HTMLCanvasElement>('#attack-canvas')!;
 type ViewUnit=ReturnType<Game['sceneState']>['units'][number];type Unit={-readonly[P in keyof ViewUnit]:ViewUnit[P]};
 const prepared=game as unknown as {player:Unit;units:Unit[];createUnit(kind:string,team:string,pos:{x:number;y:number},options:Partial<Unit>):Unit;
@@ -13,6 +16,7 @@ const prepared=game as unknown as {player:Unit;units:Unit[];createUnit(kind:stri
   ordinaryBasicCasts:{skillId:number;target:number;rootMs:number}[];arthurBasicCasts:{action:{rootMs:number}}[]};
 const player=prepared.player,point=(x:number)=>sourceToSimulation({x:-20+x/1000,z:-20});
 player.pos=point(0);player.hp=player.maxHp=player.mana=player.maxMana=10000;player.attack=333;player.power=0;player.skillRanks=[1,1,1];
+if(learning){player.level=2;player.skillRanks=[1,0,0];player.skillPoints=1;}
 prepared.units=[player];
 const target=prepared.createUnit('hero','red',point(2000),{heroId:'arthur',hp:50000,maxHp:50000,armor:0,magicArmor:0});
 prepared.createUnit('minion','red',point(2200),{hp:50000,maxHp:50000,armor:0});prepared.createUnit('tower','red',point(2500),{hp:50000,maxHp:50000,armor:0});
@@ -33,7 +37,7 @@ const report=document.querySelector<HTMLElement>('#report')!,status=document.que
 function show(message?:string){
   if(message)status.textContent=message;
   const state=game.renderState(),receipt={hero,paused:game.isPaused,timeMs:Math.round(state.time*1000),frame:state.frame,input:{attack:input.attack,targetMode:input.targetMode??'all'},
-    inputs,skillResults,samples,basic:prepared.ordinaryBasicCasts.map(c=>({skillId:c.skillId,target:c.target,rootMs:c.rootMs})),arthurBasic:prepared.arthurBasicCasts.map(c=>({rootMs:c.action.rootMs})),
+    inputs,skillResults,samples,learning,skillRanks:[...player.skillRanks],skillPoints:player.skillPoints,mana:player.mana,cooldowns:[...player.cooldowns],basic:prepared.ordinaryBasicCasts.map(c=>({skillId:c.skillId,target:c.target,rootMs:c.rootMs})),arthurBasic:prepared.arthurBasicCasts.map(c=>({rootMs:c.action.rootMs})),
     targetHp:target.hp,angelaInput:state.angelaInput,angelaS1:state.angelaS1Root,angelaS2:state.angelaS2Root,recall:state.recallChannel,recovery:state.recovery,flash:state.flash};
   report.dataset.receipt=JSON.stringify(receipt);report.textContent=JSON.stringify(receipt,null,2);
   document.querySelector<HTMLButtonElement>('#action')!.disabled=game.isPaused||state.frame.pendingActorMs!==null;
@@ -52,6 +56,7 @@ const commands:Record<string,()=>string>={
   action:()=>`Action advanced: ${action()}`,actor:()=>`Actor advanced: ${controls.advanceActors(66)}`,
   step:()=>{action();controls.advanceActors(66);return 'Advanced one paired 66ms frame';},
   q:()=>`Q queued: ${controls.queueSkill(0)}`,e:()=>`E queued: ${controls.queueSkill(1)}`,
+  'learn-q':()=>`Learn Q queued: ${controls.queueUpgrade(0)}`,'learn-e':()=>`Learn E queued: ${controls.queueUpgrade(1)}`,'learn-r':()=>`Learn R queued: ${controls.queueUpgrade(2)}`,
   recall:()=>`Recall queued: ${controls.queueUtility('recall')}`,recovery:()=>`Recovery queued: ${controls.queueUtility('recovery')}`,flash:()=>`Flash queued: ${controls.queueUtility('flash')}`,
   pause:()=>{controls.cancel();game.setPaused(!game.isPaused);return game.isPaused?'Paused; input cleared':'Resumed; fresh input required';},
   reset:()=>{location.reload();return 'Resetting';},

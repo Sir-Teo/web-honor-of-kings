@@ -4468,6 +4468,7 @@ export class Game {
     if(commands)for(const command of commands){
       if(command.kind==='attack')this.requestPlayerBasicAttack(command.targetMode);
       else if(command.kind==='skill'){const accepted=this.castSkillInput(command);skillResult?.(command.index,accepted);}
+      else if(command.kind==='upgrade')this.upgradeSkill(command.index);
       else if(command.kind==='recall')this.recall();
       else if(command.kind==='recovery')this.recover();
       else if(command.kind==='flash')this.castFlash(command.direction);
