@@ -16,6 +16,8 @@ Normal selection uses the [recovered nearest kernel](native-minion-nearest-gamep
 
 ## Arthur hit reaction
 
+The status line's **skill gate** separates **ready**, **active attack**, **restricted** and **source dead**. A ready skill still needs an eligible target and an admitted AI visit. The diagnostic changes no replay state. The [readiness verification](native-minion-readiness.md) supports the existing gate in the selected66ms/default profile without adding a cooldown clock.
+
 Choose **Arthur**, a normal wizard such as `166001:1`, place A at1 metre and enable AI. Seek7 to accept the minion root, then click **Arthur attacks minion**. This queues real player attack input for Actor8. The hit reaches the minion at13, stops its unreleased root and enters the500ms reaction. The bot clock keeps advancing. At19 the reaction has38 Action ms left;20 releases on a held tree frame and21 accepts a new root. Save/replay/rewind includes the pending hero input. Moving Arthur out of range on a timeline branch can prevent the hit. [Reaction-stop verification](native-minion-reaction-stop-gameplay.md) also covers charged attacks, Whirling Strike and Angela S2.
 
 ## Source restriction control

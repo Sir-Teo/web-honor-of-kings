@@ -23,7 +23,7 @@ Immediate stop follows35946f8→3686920. Delayed stop follows3594734→368697c: 
 
 The original ordinary context route473c798.virtual78→2d29268 clears its Action handle, marks the Action stopped and queues teardown. At depth0 the original manager drain reaches active track Leave; positive execution depth defers that teardown. Fixtures also cover invalid generations, masks0/1/2/high-bit/−1 and W32 shift wrapping. The source constructor and executed code bytes, selected source programs, exact relocation joins and producer limits are retained. Regeneration reuses unchanged output.
 
-This is a declared ordinary-context composition, not a recovered current minion context factory. Other context subclasses, reentrant callbacks, native navigation/cache cleanup, complete cross-family manager ordering, animation recovery and exact skill-readiness consumers remain open. Game's existing minion root readiness is still a prepared host producer; the lab's recast frame does not prove native attack cadence. The existing category/immunity admission and independent hurt pipeline remain qualified.
+This is a declared ordinary-context composition, not a recovered current minion context factory. Other context subclasses, reentrant callbacks, native navigation/cache cleanup, complete cross-family manager ordering and animation recovery remain open. The subsequent [readiness composition](native-minion-readiness.md) executes the original readiness consumers under explicit default admissions; the post-stop active-handle publication remains a prepared handoff. The lab's recast frame does not prove complete native attack cadence. The existing category/immunity admission and independent hurt pipeline remain qualified.
 
 ## Fast reproduction
 

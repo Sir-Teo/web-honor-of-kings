@@ -1988,6 +1988,8 @@ export class Game {
   }
 
   private basicCooldownReady(unit:Unit){
+    // Selected66ms minion profile computes zero CD. Root/Forbid gates own its
+    // ordinary eligibility; see reference/native-minion-behavior/readiness.json.
     if(configuredMinionAttack(unit.nativeUnitKey)!==undefined)return !this.minionRoots.has(unit);
     if(unit.nativeJungleSpawnId)return this.jungleCombat.canAttack(this.jungleLifeId(unit),this.jungleAttackHost());
     const state=this.basicCooldowns.get(unit);return state?nativeBasicCooldownReadyGate(state):unit.attackTimer<=0;

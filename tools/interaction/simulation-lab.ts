@@ -87,6 +87,7 @@ function show(message = '',difference:ReplayDifference|null=null) {
   }
   if(minions){const m=data.minions!,a=m.attacks,root=a.roots[0];
     document.querySelector('#minion-status')!.textContent=`Target HP ${m.targetHealth}/${m.targetMaximumHealth} · selected skill ${m.selectedSkillId} · range ${m.searchRangeRaw} · root ${root?root.skillId+' at '+root.rootMs+' ms':'inactive'} · ${a.releases} releases · ${a.projectiles} projectiles · ${a.appliedHurts} damage requests · source ${m.sourceDead?'dead':m.sourceAnimation||'ordinary'}${m.attackPending?' · attack queued':''}`;
+    document.querySelector('#minion-status')!.textContent+=` · skill gate: ${minions.attackReadiness()}`;
     if(m.sourceRestriction)document.querySelector('#minion-status')!.textContent+=` · source restriction ${m.sourceRestriction.active?'active: '+m.sourceRestriction.remainingActionMs+' Action ms left':m.sourceRestriction.effects?.length?'pending':'released'}`;
     document.querySelector<HTMLButtonElement>('#minion-hero-attack')!.disabled=minions.target.heroId!=='arthur'||m.sourceDead||m.targetDead;
     if(m.heroAttack)document.querySelector('#minion-status')!.textContent+=m.heroAttack.pending?' · Arthur attack queued':m.heroAttack.controls.length?' · Arthur hit reaction: '+m.heroAttack.controls[0].remainingActionMs+' Action ms left':'';

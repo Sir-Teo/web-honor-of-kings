@@ -10,7 +10,7 @@ from angela_death_static import read
 from unicorn import Uc,UC_ARCH_ARM64,UC_MODE_ARM,UC_HOOK_CODE
 from unicorn.arm64_const import *
 CODE=[(0x358e034,120),(0x358e0b8,120),(0x3685640,196),(0x358e244,108),(0x358e2b0,108),(0x2d05574,536),(0x2d0ecb4,272),(0x3592204,172),(0x36853d0,160),(0x35922b0,20)]
-def fixture(operations,*,entity_can_move=1,ready=True,root_valid=True):
+def fixture(operations,*,entity_can_move=1,ready=True,root_valid=True,readiness_initializer=None):
  u=Uc(UC_ARCH_ARM64,UC_MODE_ARM);pages=set()
  def W(a,b):
   for p in range(a&~4095,(a+len(b)+4095)&~4095,4096):
@@ -31,6 +31,7 @@ def fixture(operations,*,entity_can_move=1,ready=True,root_valid=True):
   a=stub+len(callbacks)*16;callbacks[a]=name;W(a,bytes.fromhex('c0035fd6'))
   for cell in cells:Q(cell,a)
  stubcall('profile',[0x4a4ea50,0x4a4ea60,0x4a4e9c8]);stubcall('profile-off',[0x4a4e9e8]);stubcall('notification',[0x4b2a800]);stubcall('dict-empty',[0x4ab9630]);stubcall('bt-only-provider',[0x4b35bd8]);stubcall('slot',[0x4b35b18]);stubcall('skill-ready',[0x4b35b38])
+ initialization=readiness_initializer(u,W,Q,I,dict(agent=agent,controller=ctrl,actor=root,component=skill,base=row,empty=empty))if readiness_initializer else None
  def hook(c,a,n,_):
   name=callbacks.get(a)
   if name in ['profile-off','dict-empty','bt-only-provider']:c.reg_write(UC_ARM64_REG_W0,0)
@@ -54,5 +55,5 @@ def fixture(operations,*,entity_can_move=1,ready=True,root_valid=True):
   elif op in ['skill-enter','skill-leave']:run(0x358e034 if op=='skill-enter'else 0x358e0b8,ctrl,0)
   else:raise ValueError(op)
   results.append(dict(operation=op,**snapshot()))
- return dict(entityCanMove=entity_can_move,skillReady=ready,rootGenerationValid=root_valid,operations=operations,steps=results,notifications=notifications)
+ return dict(entityCanMove=entity_can_move,skillReady=ready,rootGenerationValid=root_valid,operations=operations,steps=results,notifications=notifications,**({'readinessInitialization':initialization}if initialization is not None else{}))
 if __name__=='__main__':print(json.dumps(fixture(['enter','enter','leave','leave']),indent=2))

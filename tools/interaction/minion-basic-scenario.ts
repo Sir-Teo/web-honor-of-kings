@@ -13,6 +13,7 @@ type PreparedGame={player:Unit;units:Unit[];
  createUnit(kind:'minion'|'hero',team:'red'|'blue',pos:{x:number;y:number},options:Partial<Unit>):Unit;
  spawnNativeMinion(request:{team:'blue';lane:'top';unitKey:string;waveId:number;slotIndex:number}):void;
  basicAttack(source:Unit,target:Unit):void;basicCooldownReady(source:Unit):boolean;basicSearchContains(source:Unit,target:Unit):boolean;
+ isStunned(source:Unit):boolean;
  basicSearchRangeRaw(source:Unit):number;killUnit(source:Unit,target:Unit):void;
  movementRawPosition(position:{x:number;y:number}):{x:number;z:number};
  minionReplacements:WeakMap<Unit,BrowserMinionReplacement>;
@@ -68,6 +69,10 @@ export class MinionBasicScenario{
   };
   f.updateStructure=f.advanceHeroRegeneration=f.advanceManaRegeneration=f.deliverArthurPassive=f.advanceArthurPassiveActions=()=>{};
   f.waveScheduler={update:()=>[],nextBatchSeconds:Infinity};f.jungleCamps.advanceTo=()=>[];
+ }
+ attackReadiness(){
+  const f=this.game as unknown as PreparedGame;
+  return this.source.dead?'source dead':f.isStunned(this.source)||this.source.channel>0?'restricted':f.basicCooldownReady(this.source)?'ready':'active attack';
  }
  prepareInput(){this.game.setInput({move:{x:0,y:0},aim:{x:1,y:0},pointerWorld:{...this.source.pos},attack:this.heroAttackPending,targetMode:'all'});this.heroAttackPending=false;}
  command(command:MinionCommand){
