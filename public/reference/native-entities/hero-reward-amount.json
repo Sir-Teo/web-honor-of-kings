@@ -1,0 +1,5315 @@
+{
+  "schemaVersion": 1,
+  "authority": "Original hero amount getter with prepared endpoints; no selected hero allocation or final payout admission.",
+  "imageSha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40",
+  "relocationImageSha256": "faa93bebc938dc2161d883adf447035b59610129ca3aa56ce2ad48fee4fa29ea",
+  "relocationSlots": [
+    {
+      "slotRva": "0x49f1960",
+      "targetRva": "0x2cdf6a0"
+    },
+    {
+      "slotRva": "0x4acca70",
+      "targetRva": "0x2cdf658"
+    },
+    {
+      "slotRva": "0x4a7de28",
+      "targetRva": "0x26afea4"
+    },
+    {
+      "slotRva": "0x4a7de48",
+      "targetRva": "0x26b0224"
+    },
+    {
+      "slotRva": "0x4a7de58",
+      "targetRva": "0x26b02d0"
+    },
+    {
+      "slotRva": "0x4a28260",
+      "targetRva": "0x3ae4714"
+    },
+    {
+      "slotRva": "0x4904168",
+      "targetRva": "0x3ae48cc"
+    },
+    {
+      "slotRva": "0x4b891d0",
+      "targetRva": "0x3ae48b0"
+    },
+    {
+      "slotRva": "0x4bda208",
+      "targetRva": "0x40cd620"
+    },
+    {
+      "slotRva": "0x4aedc80",
+      "targetRva": "0x3007258"
+    },
+    {
+      "slotRva": "0x4bb26d0",
+      "targetRva": "0x3d9d99c"
+    },
+    {
+      "slotRva": "0x4ac8958",
+      "targetRva": "0x2c76c94"
+    }
+  ],
+  "dependencies": [
+    {
+      "url": "/reference/native-entities/hero-xp-progression.json",
+      "sha256": "79fc22e127dcde31d142d9c7950134768f7eab6bc3a76aa52b32c2c1fcb38d2b"
+    }
+  ],
+  "rows": [
+    {
+      "level": 1,
+      "experience": 48,
+      "extraExperience": 0,
+      "gold": 150,
+      "extraGold": 75,
+      "sourceRowIndex": 0,
+      "sourceOffset": 152,
+      "sha256": "ce0cb1c31e7cdcceb3a2027ea01c8cde88f83d9765cdb78f265f26bc37019919",
+      "rawRowHex": "0100000001000000a0000000300000000000000000000000000000000000000096004b000e0000003c00000000000000"
+    },
+    {
+      "level": 2,
+      "experience": 81,
+      "extraExperience": 0,
+      "gold": 150,
+      "extraGold": 75,
+      "sourceRowIndex": 1,
+      "sourceOffset": 200,
+      "sha256": "f8c741256d7112dab68afe3dbf4ed67c5568c66cdc3fbfa2ef8ba37badbf1c6f",
+      "rawRowHex": "01000000020000002a010000510000000000000000000000000000000000000096004b00180000003c00000000000000"
+    },
+    {
+      "level": 3,
+      "experience": 111,
+      "extraExperience": 0,
+      "gold": 150,
+      "extraGold": 75,
+      "sourceRowIndex": 2,
+      "sourceOffset": 248,
+      "sha256": "1b99a8fc9597e6eff93428fb7eac0b47c5f990ec9cae9c9838294ff044bf93ce",
+      "rawRowHex": "0100000003000000be0100006f0000000000000000000000000000000000000096004b00210000003c00000000000000"
+    },
+    {
+      "level": 4,
+      "experience": 117,
+      "extraExperience": 0,
+      "gold": 175,
+      "extraGold": 75,
+      "sourceRowIndex": 3,
+      "sourceOffset": 296,
+      "sha256": "292982873888a4990fa79eaa1a371b307727df579bdaaf4480b28fff6448e3cb",
+      "rawRowHex": "01000000040000000c0200007500000000000000000000000000000000000000af004b00230000003c00000000000000"
+    },
+    {
+      "level": 5,
+      "experience": 122,
+      "extraExperience": 0,
+      "gold": 175,
+      "extraGold": 75,
+      "sourceRowIndex": 4,
+      "sourceOffset": 344,
+      "sha256": "12dc27e78d4e7ac78196b8626ec70a299b9ce59ad565ba28cecd64c6bdb9cf0a",
+      "rawRowHex": "0100000005000000650200007a00000000000000000000000000000000000000af004b00240000003c00000000000000"
+    },
+    {
+      "level": 6,
+      "experience": 142,
+      "extraExperience": 0,
+      "gold": 175,
+      "extraGold": 75,
+      "sourceRowIndex": 5,
+      "sourceOffset": 392,
+      "sha256": "74aec568f35192a4e64e4304f73a35ec5e5279903bc459b649613cafe19a8124",
+      "rawRowHex": "0100000006000000c90200008e00000000000000000000000000000000000000af004b002a0000003c00000000000000"
+    },
+    {
+      "level": 7,
+      "experience": 165,
+      "extraExperience": 0,
+      "gold": 175,
+      "extraGold": 75,
+      "sourceRowIndex": 6,
+      "sourceOffset": 440,
+      "sha256": "6aa87de9d7340db9bc095da822deaba34d64a1f9ccaab131551327efcedb3008",
+      "rawRowHex": "010000000700000039030000a500000000000000000000000000000000000000af004b00310000003c00000000000000"
+    },
+    {
+      "level": 8,
+      "experience": 190,
+      "extraExperience": 0,
+      "gold": 200,
+      "extraGold": 75,
+      "sourceRowIndex": 7,
+      "sourceOffset": 488,
+      "sha256": "8db28f9caee1d91544c45804ea27521d7d905ff5972a5e37081f9f41d10c5eda",
+      "rawRowHex": "0100000008000000b6030000be00000000000000000000000000000000000000c8004b00390000003c00000000000000"
+    },
+    {
+      "level": 9,
+      "experience": 217,
+      "extraExperience": 0,
+      "gold": 200,
+      "extraGold": 75,
+      "sourceRowIndex": 8,
+      "sourceOffset": 536,
+      "sha256": "f81da051a474c69f7a177c568ac8d739d86ff77a1eec79d3fcb90ed435e1e484",
+      "rawRowHex": "010000000900000040040000d900000000000000000000000000000000000000c8004b00410000003c00000000000000"
+    },
+    {
+      "level": 10,
+      "experience": 248,
+      "extraExperience": 0,
+      "gold": 200,
+      "extraGold": 75,
+      "sourceRowIndex": 9,
+      "sourceOffset": 584,
+      "sha256": "53b48beb9246199ef4dbb48532f8207f3dadc9647cb7dc2b73f0f4932eeebd36",
+      "rawRowHex": "010000000a000000d8040000f800000000000000000000000000000000000000c8004b004a0000003c00000000000000"
+    },
+    {
+      "level": 11,
+      "experience": 281,
+      "extraExperience": 0,
+      "gold": 200,
+      "extraGold": 75,
+      "sourceRowIndex": 10,
+      "sourceOffset": 632,
+      "sha256": "1e1e9afeb95a77ee57486f81f81353ade44af4655432166400bb972ebcb7760f",
+      "rawRowHex": "010000000b0000007e0500001901000000000000000000000000000000000000c8004b00540000003c00000000000000"
+    },
+    {
+      "level": 12,
+      "experience": 317,
+      "extraExperience": 0,
+      "gold": 200,
+      "extraGold": 75,
+      "sourceRowIndex": 11,
+      "sourceOffset": 680,
+      "sha256": "2e36d750a3feb8f6ff533e79e96a12833d843219217184732462889045de91ca",
+      "rawRowHex": "010000000c000000310600003d01000000000000000000000000000000000000c8004b005f0000003c00000000000000"
+    },
+    {
+      "level": 13,
+      "experience": 355,
+      "extraExperience": 0,
+      "gold": 200,
+      "extraGold": 75,
+      "sourceRowIndex": 12,
+      "sourceOffset": 728,
+      "sha256": "f8751553e4bacee3b4f928584b64612ef920263964d3aa42a313322902bd0026",
+      "rawRowHex": "010000000d000000f20600006301000000000000000000000000000000000000c8004b006a0000003c00000000000000"
+    },
+    {
+      "level": 14,
+      "experience": 396,
+      "extraExperience": 0,
+      "gold": 200,
+      "extraGold": 75,
+      "sourceRowIndex": 13,
+      "sourceOffset": 776,
+      "sha256": "a92fa14dda8a027079f22f27ee1d5669b5c6a836ff650373fecaf00dd1a3374c",
+      "rawRowHex": "010000000e000000c00700008c01000000000000000000000000000000000000c8004b00760000003c00000000000000"
+    },
+    {
+      "level": 15,
+      "experience": 440,
+      "extraExperience": 0,
+      "gold": 200,
+      "extraGold": 75,
+      "sourceRowIndex": 14,
+      "sourceOffset": 824,
+      "sha256": "f206f12767e29b244b1554d6f49fff90607223fc745fda7427b4049dc5b316be",
+      "rawRowHex": "010000000f0000009a080000b801000000000000000000000000000000000000c8004b00840000003c00000000000000"
+    }
+  ],
+  "fixtures": [
+    {
+      "rowHex": "0100000001000000a0000000300000000000000000000000000000000000000096004b000e0000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 1,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 48,
+      "levelRowCalls": [
+        {
+          "level": 1,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000001000000a0000000300000000000000000000000000000000000000096004b000e0000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 1,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 62,
+      "levelRowCalls": [
+        {
+          "level": 1,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000001000000a0000000300000000000000000000000000000000000000096004b000e0000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 1,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 48,
+      "levelRowCalls": [
+        {
+          "level": 1,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000001000000a0000000300000000000000000000000000000000000000096004b000e0000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 1,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 62,
+      "levelRowCalls": [
+        {
+          "level": 1,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000001000000a0000000300000000000000000000000000000000000000096004b000e0000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 1,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 150,
+      "levelRowCalls": [
+        {
+          "level": 1,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000001000000a0000000300000000000000000000000000000000000000096004b000e0000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 1,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 195,
+      "levelRowCalls": [
+        {
+          "level": 1,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000001000000a0000000300000000000000000000000000000000000000096004b000e0000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 1,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 225,
+      "levelRowCalls": [
+        {
+          "level": 1,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000001000000a0000000300000000000000000000000000000000000000096004b000e0000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 1,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 270,
+      "levelRowCalls": [
+        {
+          "level": 1,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "01000000020000002a010000510000000000000000000000000000000000000096004b00180000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 2,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 81,
+      "levelRowCalls": [
+        {
+          "level": 2,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "01000000020000002a010000510000000000000000000000000000000000000096004b00180000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 2,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 105,
+      "levelRowCalls": [
+        {
+          "level": 2,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "01000000020000002a010000510000000000000000000000000000000000000096004b00180000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 2,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 81,
+      "levelRowCalls": [
+        {
+          "level": 2,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "01000000020000002a010000510000000000000000000000000000000000000096004b00180000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 2,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 105,
+      "levelRowCalls": [
+        {
+          "level": 2,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "01000000020000002a010000510000000000000000000000000000000000000096004b00180000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 2,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 150,
+      "levelRowCalls": [
+        {
+          "level": 2,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "01000000020000002a010000510000000000000000000000000000000000000096004b00180000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 2,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 195,
+      "levelRowCalls": [
+        {
+          "level": 2,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "01000000020000002a010000510000000000000000000000000000000000000096004b00180000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 2,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 225,
+      "levelRowCalls": [
+        {
+          "level": 2,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "01000000020000002a010000510000000000000000000000000000000000000096004b00180000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 2,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 270,
+      "levelRowCalls": [
+        {
+          "level": 2,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000003000000be0100006f0000000000000000000000000000000000000096004b00210000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 3,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 111,
+      "levelRowCalls": [
+        {
+          "level": 3,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000003000000be0100006f0000000000000000000000000000000000000096004b00210000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 3,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 144,
+      "levelRowCalls": [
+        {
+          "level": 3,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000003000000be0100006f0000000000000000000000000000000000000096004b00210000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 3,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 111,
+      "levelRowCalls": [
+        {
+          "level": 3,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000003000000be0100006f0000000000000000000000000000000000000096004b00210000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 3,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 144,
+      "levelRowCalls": [
+        {
+          "level": 3,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000003000000be0100006f0000000000000000000000000000000000000096004b00210000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 3,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 150,
+      "levelRowCalls": [
+        {
+          "level": 3,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000003000000be0100006f0000000000000000000000000000000000000096004b00210000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 3,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 195,
+      "levelRowCalls": [
+        {
+          "level": 3,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000003000000be0100006f0000000000000000000000000000000000000096004b00210000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 3,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 225,
+      "levelRowCalls": [
+        {
+          "level": 3,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000003000000be0100006f0000000000000000000000000000000000000096004b00210000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 3,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 270,
+      "levelRowCalls": [
+        {
+          "level": 3,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "01000000040000000c0200007500000000000000000000000000000000000000af004b00230000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 4,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 117,
+      "levelRowCalls": [
+        {
+          "level": 4,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "01000000040000000c0200007500000000000000000000000000000000000000af004b00230000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 4,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 152,
+      "levelRowCalls": [
+        {
+          "level": 4,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "01000000040000000c0200007500000000000000000000000000000000000000af004b00230000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 4,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 117,
+      "levelRowCalls": [
+        {
+          "level": 4,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "01000000040000000c0200007500000000000000000000000000000000000000af004b00230000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 4,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 152,
+      "levelRowCalls": [
+        {
+          "level": 4,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "01000000040000000c0200007500000000000000000000000000000000000000af004b00230000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 4,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 175,
+      "levelRowCalls": [
+        {
+          "level": 4,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "01000000040000000c0200007500000000000000000000000000000000000000af004b00230000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 4,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 227,
+      "levelRowCalls": [
+        {
+          "level": 4,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "01000000040000000c0200007500000000000000000000000000000000000000af004b00230000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 4,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 250,
+      "levelRowCalls": [
+        {
+          "level": 4,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "01000000040000000c0200007500000000000000000000000000000000000000af004b00230000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 4,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 302,
+      "levelRowCalls": [
+        {
+          "level": 4,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000005000000650200007a00000000000000000000000000000000000000af004b00240000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 5,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 122,
+      "levelRowCalls": [
+        {
+          "level": 5,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000005000000650200007a00000000000000000000000000000000000000af004b00240000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 5,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 158,
+      "levelRowCalls": [
+        {
+          "level": 5,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000005000000650200007a00000000000000000000000000000000000000af004b00240000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 5,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 122,
+      "levelRowCalls": [
+        {
+          "level": 5,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000005000000650200007a00000000000000000000000000000000000000af004b00240000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 5,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 158,
+      "levelRowCalls": [
+        {
+          "level": 5,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000005000000650200007a00000000000000000000000000000000000000af004b00240000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 5,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 175,
+      "levelRowCalls": [
+        {
+          "level": 5,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000005000000650200007a00000000000000000000000000000000000000af004b00240000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 5,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 227,
+      "levelRowCalls": [
+        {
+          "level": 5,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000005000000650200007a00000000000000000000000000000000000000af004b00240000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 5,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 250,
+      "levelRowCalls": [
+        {
+          "level": 5,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000005000000650200007a00000000000000000000000000000000000000af004b00240000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 5,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 302,
+      "levelRowCalls": [
+        {
+          "level": 5,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000006000000c90200008e00000000000000000000000000000000000000af004b002a0000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 6,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 142,
+      "levelRowCalls": [
+        {
+          "level": 6,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000006000000c90200008e00000000000000000000000000000000000000af004b002a0000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 6,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 184,
+      "levelRowCalls": [
+        {
+          "level": 6,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000006000000c90200008e00000000000000000000000000000000000000af004b002a0000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 6,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 142,
+      "levelRowCalls": [
+        {
+          "level": 6,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000006000000c90200008e00000000000000000000000000000000000000af004b002a0000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 6,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 184,
+      "levelRowCalls": [
+        {
+          "level": 6,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000006000000c90200008e00000000000000000000000000000000000000af004b002a0000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 6,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 175,
+      "levelRowCalls": [
+        {
+          "level": 6,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000006000000c90200008e00000000000000000000000000000000000000af004b002a0000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 6,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 227,
+      "levelRowCalls": [
+        {
+          "level": 6,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000006000000c90200008e00000000000000000000000000000000000000af004b002a0000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 6,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 250,
+      "levelRowCalls": [
+        {
+          "level": 6,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000006000000c90200008e00000000000000000000000000000000000000af004b002a0000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 6,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 302,
+      "levelRowCalls": [
+        {
+          "level": 6,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000700000039030000a500000000000000000000000000000000000000af004b00310000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 7,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 165,
+      "levelRowCalls": [
+        {
+          "level": 7,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000700000039030000a500000000000000000000000000000000000000af004b00310000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 7,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 214,
+      "levelRowCalls": [
+        {
+          "level": 7,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000700000039030000a500000000000000000000000000000000000000af004b00310000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 7,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 165,
+      "levelRowCalls": [
+        {
+          "level": 7,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000700000039030000a500000000000000000000000000000000000000af004b00310000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 7,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 214,
+      "levelRowCalls": [
+        {
+          "level": 7,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000700000039030000a500000000000000000000000000000000000000af004b00310000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 7,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 175,
+      "levelRowCalls": [
+        {
+          "level": 7,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000700000039030000a500000000000000000000000000000000000000af004b00310000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 7,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 227,
+      "levelRowCalls": [
+        {
+          "level": 7,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000700000039030000a500000000000000000000000000000000000000af004b00310000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 7,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 250,
+      "levelRowCalls": [
+        {
+          "level": 7,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000700000039030000a500000000000000000000000000000000000000af004b00310000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 7,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 302,
+      "levelRowCalls": [
+        {
+          "level": 7,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000008000000b6030000be00000000000000000000000000000000000000c8004b00390000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 8,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 190,
+      "levelRowCalls": [
+        {
+          "level": 8,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000008000000b6030000be00000000000000000000000000000000000000c8004b00390000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 8,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 247,
+      "levelRowCalls": [
+        {
+          "level": 8,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000008000000b6030000be00000000000000000000000000000000000000c8004b00390000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 8,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 190,
+      "levelRowCalls": [
+        {
+          "level": 8,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000008000000b6030000be00000000000000000000000000000000000000c8004b00390000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 8,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 247,
+      "levelRowCalls": [
+        {
+          "level": 8,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000008000000b6030000be00000000000000000000000000000000000000c8004b00390000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 8,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 200,
+      "levelRowCalls": [
+        {
+          "level": 8,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000008000000b6030000be00000000000000000000000000000000000000c8004b00390000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 8,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 260,
+      "levelRowCalls": [
+        {
+          "level": 8,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000008000000b6030000be00000000000000000000000000000000000000c8004b00390000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 8,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 275,
+      "levelRowCalls": [
+        {
+          "level": 8,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000008000000b6030000be00000000000000000000000000000000000000c8004b00390000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 8,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 335,
+      "levelRowCalls": [
+        {
+          "level": 8,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000900000040040000d900000000000000000000000000000000000000c8004b00410000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 9,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 217,
+      "levelRowCalls": [
+        {
+          "level": 9,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000900000040040000d900000000000000000000000000000000000000c8004b00410000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 9,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 282,
+      "levelRowCalls": [
+        {
+          "level": 9,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000900000040040000d900000000000000000000000000000000000000c8004b00410000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 9,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 217,
+      "levelRowCalls": [
+        {
+          "level": 9,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000900000040040000d900000000000000000000000000000000000000c8004b00410000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 9,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 282,
+      "levelRowCalls": [
+        {
+          "level": 9,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000900000040040000d900000000000000000000000000000000000000c8004b00410000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 9,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 200,
+      "levelRowCalls": [
+        {
+          "level": 9,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000900000040040000d900000000000000000000000000000000000000c8004b00410000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 9,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 260,
+      "levelRowCalls": [
+        {
+          "level": 9,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000900000040040000d900000000000000000000000000000000000000c8004b00410000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 9,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 275,
+      "levelRowCalls": [
+        {
+          "level": 9,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000900000040040000d900000000000000000000000000000000000000c8004b00410000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 9,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 335,
+      "levelRowCalls": [
+        {
+          "level": 9,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000a000000d8040000f800000000000000000000000000000000000000c8004b004a0000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 10,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 248,
+      "levelRowCalls": [
+        {
+          "level": 10,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000a000000d8040000f800000000000000000000000000000000000000c8004b004a0000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 10,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 322,
+      "levelRowCalls": [
+        {
+          "level": 10,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000a000000d8040000f800000000000000000000000000000000000000c8004b004a0000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 10,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 248,
+      "levelRowCalls": [
+        {
+          "level": 10,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000a000000d8040000f800000000000000000000000000000000000000c8004b004a0000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 10,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 322,
+      "levelRowCalls": [
+        {
+          "level": 10,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000a000000d8040000f800000000000000000000000000000000000000c8004b004a0000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 10,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 200,
+      "levelRowCalls": [
+        {
+          "level": 10,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000a000000d8040000f800000000000000000000000000000000000000c8004b004a0000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 10,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 260,
+      "levelRowCalls": [
+        {
+          "level": 10,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000a000000d8040000f800000000000000000000000000000000000000c8004b004a0000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 10,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 275,
+      "levelRowCalls": [
+        {
+          "level": 10,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000a000000d8040000f800000000000000000000000000000000000000c8004b004a0000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 10,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 335,
+      "levelRowCalls": [
+        {
+          "level": 10,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000b0000007e0500001901000000000000000000000000000000000000c8004b00540000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 11,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 281,
+      "levelRowCalls": [
+        {
+          "level": 11,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000b0000007e0500001901000000000000000000000000000000000000c8004b00540000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 11,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 365,
+      "levelRowCalls": [
+        {
+          "level": 11,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000b0000007e0500001901000000000000000000000000000000000000c8004b00540000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 11,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 281,
+      "levelRowCalls": [
+        {
+          "level": 11,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000b0000007e0500001901000000000000000000000000000000000000c8004b00540000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 11,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 365,
+      "levelRowCalls": [
+        {
+          "level": 11,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000b0000007e0500001901000000000000000000000000000000000000c8004b00540000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 11,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 200,
+      "levelRowCalls": [
+        {
+          "level": 11,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000b0000007e0500001901000000000000000000000000000000000000c8004b00540000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 11,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 260,
+      "levelRowCalls": [
+        {
+          "level": 11,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000b0000007e0500001901000000000000000000000000000000000000c8004b00540000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 11,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 275,
+      "levelRowCalls": [
+        {
+          "level": 11,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000b0000007e0500001901000000000000000000000000000000000000c8004b00540000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 11,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 335,
+      "levelRowCalls": [
+        {
+          "level": 11,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000c000000310600003d01000000000000000000000000000000000000c8004b005f0000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 12,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 317,
+      "levelRowCalls": [
+        {
+          "level": 12,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000c000000310600003d01000000000000000000000000000000000000c8004b005f0000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 12,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 412,
+      "levelRowCalls": [
+        {
+          "level": 12,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000c000000310600003d01000000000000000000000000000000000000c8004b005f0000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 12,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 317,
+      "levelRowCalls": [
+        {
+          "level": 12,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000c000000310600003d01000000000000000000000000000000000000c8004b005f0000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 12,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 412,
+      "levelRowCalls": [
+        {
+          "level": 12,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000c000000310600003d01000000000000000000000000000000000000c8004b005f0000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 12,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 200,
+      "levelRowCalls": [
+        {
+          "level": 12,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000c000000310600003d01000000000000000000000000000000000000c8004b005f0000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 12,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 260,
+      "levelRowCalls": [
+        {
+          "level": 12,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000c000000310600003d01000000000000000000000000000000000000c8004b005f0000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 12,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 275,
+      "levelRowCalls": [
+        {
+          "level": 12,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000c000000310600003d01000000000000000000000000000000000000c8004b005f0000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 12,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 335,
+      "levelRowCalls": [
+        {
+          "level": 12,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000d000000f20600006301000000000000000000000000000000000000c8004b006a0000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 13,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 355,
+      "levelRowCalls": [
+        {
+          "level": 13,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000d000000f20600006301000000000000000000000000000000000000c8004b006a0000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 13,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 461,
+      "levelRowCalls": [
+        {
+          "level": 13,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000d000000f20600006301000000000000000000000000000000000000c8004b006a0000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 13,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 355,
+      "levelRowCalls": [
+        {
+          "level": 13,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000d000000f20600006301000000000000000000000000000000000000c8004b006a0000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 13,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 461,
+      "levelRowCalls": [
+        {
+          "level": 13,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000d000000f20600006301000000000000000000000000000000000000c8004b006a0000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 13,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 200,
+      "levelRowCalls": [
+        {
+          "level": 13,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000d000000f20600006301000000000000000000000000000000000000c8004b006a0000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 13,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 260,
+      "levelRowCalls": [
+        {
+          "level": 13,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000d000000f20600006301000000000000000000000000000000000000c8004b006a0000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 13,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 275,
+      "levelRowCalls": [
+        {
+          "level": 13,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000d000000f20600006301000000000000000000000000000000000000c8004b006a0000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 13,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 335,
+      "levelRowCalls": [
+        {
+          "level": 13,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000e000000c00700008c01000000000000000000000000000000000000c8004b00760000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 14,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 396,
+      "levelRowCalls": [
+        {
+          "level": 14,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000e000000c00700008c01000000000000000000000000000000000000c8004b00760000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 14,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 514,
+      "levelRowCalls": [
+        {
+          "level": 14,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000e000000c00700008c01000000000000000000000000000000000000c8004b00760000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 14,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 396,
+      "levelRowCalls": [
+        {
+          "level": 14,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000e000000c00700008c01000000000000000000000000000000000000c8004b00760000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 14,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 514,
+      "levelRowCalls": [
+        {
+          "level": 14,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000e000000c00700008c01000000000000000000000000000000000000c8004b00760000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 14,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 200,
+      "levelRowCalls": [
+        {
+          "level": 14,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000e000000c00700008c01000000000000000000000000000000000000c8004b00760000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 14,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 260,
+      "levelRowCalls": [
+        {
+          "level": 14,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000e000000c00700008c01000000000000000000000000000000000000c8004b00760000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 14,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 275,
+      "levelRowCalls": [
+        {
+          "level": 14,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000e000000c00700008c01000000000000000000000000000000000000c8004b00760000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 14,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 335,
+      "levelRowCalls": [
+        {
+          "level": 14,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000f0000009a080000b801000000000000000000000000000000000000c8004b00840000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 15,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 440,
+      "levelRowCalls": [
+        {
+          "level": 15,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000f0000009a080000b801000000000000000000000000000000000000c8004b00840000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 15,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 572,
+      "levelRowCalls": [
+        {
+          "level": 15,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000f0000009a080000b801000000000000000000000000000000000000c8004b00840000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 15,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 440,
+      "levelRowCalls": [
+        {
+          "level": 15,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000f0000009a080000b801000000000000000000000000000000000000c8004b00840000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 15,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 572,
+      "levelRowCalls": [
+        {
+          "level": 15,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000f0000009a080000b801000000000000000000000000000000000000c8004b00840000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 15,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 200,
+      "levelRowCalls": [
+        {
+          "level": 15,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000f0000009a080000b801000000000000000000000000000000000000c8004b00840000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 15,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 260,
+      "levelRowCalls": [
+        {
+          "level": 15,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000f0000009a080000b801000000000000000000000000000000000000c8004b00840000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          10000,
+          10000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 15,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 275,
+      "levelRowCalls": [
+        {
+          "level": 15,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "010000000f0000009a080000b801000000000000000000000000000000000000c8004b00840000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          13000,
+          13000
+        ]
+      ],
+      "coefficient": 13000,
+      "level": 15,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 335,
+      "levelRowCalls": [
+        {
+          "level": 15,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000001000000a0000000300000000000000000000000000000000000000096004b000e0000003c00000000000000",
+      "kind": 0,
+      "state": -3,
+      "stateRows": [
+        [
+          2,
+          11000,
+          12000
+        ],
+        [
+          -3,
+          15000,
+          17000
+        ]
+      ],
+      "coefficient": 15000,
+      "level": 1,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 72,
+      "levelRowCalls": [
+        {
+          "level": 1,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000001000000a0000000300000000000000000000000000000000000000096004b000e0000003c00000000000000",
+      "kind": 1,
+      "state": -3,
+      "stateRows": [
+        [
+          2,
+          11000,
+          12000
+        ],
+        [
+          -3,
+          15000,
+          17000
+        ]
+      ],
+      "coefficient": 17000,
+      "level": 1,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 255,
+      "levelRowCalls": [
+        {
+          "level": 1,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000001000000a0000000300000000000000000000000000000000000000096004b000e0000003c00000000000000",
+      "kind": 2,
+      "state": -3,
+      "stateRows": [
+        [
+          2,
+          11000,
+          12000
+        ],
+        [
+          -3,
+          15000,
+          17000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 1,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 0,
+      "levelRowCalls": [
+        {
+          "level": 1,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000001000000a0000000300000000000000000000000000000000000000096004b000e0000003c00000000000000",
+      "kind": 0,
+      "state": 2,
+      "stateRows": [
+        [
+          2,
+          11000,
+          12000
+        ],
+        [
+          -3,
+          15000,
+          17000
+        ]
+      ],
+      "coefficient": 11000,
+      "level": 1,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 52,
+      "levelRowCalls": [
+        {
+          "level": 1,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000001000000a0000000300000000000000000000000000000000000000096004b000e0000003c00000000000000",
+      "kind": 1,
+      "state": 2,
+      "stateRows": [
+        [
+          2,
+          11000,
+          12000
+        ],
+        [
+          -3,
+          15000,
+          17000
+        ]
+      ],
+      "coefficient": 12000,
+      "level": 1,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 180,
+      "levelRowCalls": [
+        {
+          "level": 1,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000001000000a0000000300000000000000000000000000000000000000096004b000e0000003c00000000000000",
+      "kind": 2,
+      "state": 2,
+      "stateRows": [
+        [
+          2,
+          11000,
+          12000
+        ],
+        [
+          -3,
+          15000,
+          17000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 1,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 0,
+      "levelRowCalls": [
+        {
+          "level": 1,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000001000000a0000000300000000000000000000000000000000000000096004b000e0000003c00000000000000",
+      "kind": 0,
+      "state": 19,
+      "stateRows": [
+        [
+          2,
+          11000,
+          12000
+        ],
+        [
+          -3,
+          15000,
+          17000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 1,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 48,
+      "levelRowCalls": [
+        {
+          "level": 1,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000001000000a0000000300000000000000000000000000000000000000096004b000e0000003c00000000000000",
+      "kind": 1,
+      "state": 19,
+      "stateRows": [
+        [
+          2,
+          11000,
+          12000
+        ],
+        [
+          -3,
+          15000,
+          17000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 1,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 150,
+      "levelRowCalls": [
+        {
+          "level": 1,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000001000000a0000000300000000000000000000000000000000000000096004b000e0000003c00000000000000",
+      "kind": 2,
+      "state": 19,
+      "stateRows": [
+        [
+          2,
+          11000,
+          12000
+        ],
+        [
+          -3,
+          15000,
+          17000
+        ]
+      ],
+      "coefficient": 10000,
+      "level": 1,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 0,
+      "levelRowCalls": [
+        {
+          "level": 1,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000001000000a0000000300000000000000000000000000000000000000096004b000e0000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [],
+      "coefficient": 10000,
+      "level": 1,
+      "validVictim": false,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 0,
+      "levelRowCalls": [],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000001000000a0000000300000000000000000000000000000000000000096004b000e0000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [],
+      "coefficient": 10000,
+      "level": 9,
+      "validVictim": true,
+      "validLevel": false,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 150,
+      "levelRowCalls": [
+        {
+          "level": 1,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000001000000a0000000300000000000000000000000000000000000000096004b000e0000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [],
+      "coefficient": 10000,
+      "level": 1,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": false,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": false,
+      "result": 150,
+      "levelRowCalls": [
+        {
+          "level": 1,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000001000000a0000000300000000000000000000000000000000000000096004b000e0000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [],
+      "coefficient": 10000,
+      "level": 1,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        0,
+        1
+      ],
+      "extraRewardGate": true,
+      "result": 225,
+      "levelRowCalls": [
+        {
+          "level": 1,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000001000000a0000000300000000000000000000000000000000000000096004b000e0000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [],
+      "coefficient": 10000,
+      "level": 1,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        4294967295,
+        2
+      ],
+      "extraRewardGate": true,
+      "result": 225,
+      "levelRowCalls": [
+        {
+          "level": 1,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000001000000a0000000300000000000000000000000000000000000000096004b000e0000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [],
+      "coefficient": 10000,
+      "level": 1,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        0,
+        0
+      ],
+      "extraRewardGate": false,
+      "result": 150,
+      "levelRowCalls": [
+        {
+          "level": 1,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": null,
+      "kind": 0,
+      "state": 0,
+      "stateRows": [],
+      "coefficient": 10000,
+      "level": 1,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 0,
+      "levelRowCalls": [
+        {
+          "level": 1,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": null,
+      "kind": 1,
+      "state": 0,
+      "stateRows": [],
+      "coefficient": 10000,
+      "level": 1,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 0,
+      "levelRowCalls": [
+        {
+          "level": 1,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": null,
+      "kind": 2,
+      "state": 0,
+      "stateRows": [],
+      "coefficient": 10000,
+      "level": 1,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 0,
+      "levelRowCalls": [
+        {
+          "level": 1,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000001000000a0000000300000000000000000000000000000000000000096004b000e0000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          -1,
+          -1
+        ]
+      ],
+      "coefficient": -1,
+      "level": 1,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 429496,
+      "levelRowCalls": [
+        {
+          "level": 1,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000001000000a0000000300000000000000000000000000000000000000096004b000e0000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          -1,
+          -1
+        ]
+      ],
+      "coefficient": -1,
+      "level": 1,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 429496,
+      "levelRowCalls": [
+        {
+          "level": 1,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000001000000a0000000300000000000000000000000000000000000000096004b000e0000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          -2147483648,
+          -2147483648
+        ]
+      ],
+      "coefficient": -2147483648,
+      "level": 1,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 0,
+      "levelRowCalls": [
+        {
+          "level": 1,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000001000000a0000000300000000000000000000000000000000000000096004b000e0000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          -2147483648,
+          -2147483648
+        ]
+      ],
+      "coefficient": -2147483648,
+      "level": 1,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 0,
+      "levelRowCalls": [
+        {
+          "level": 1,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000001000000a0000000300000000000000000000000000000000000000096004b000e0000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          2147483647,
+          2147483647
+        ]
+      ],
+      "coefficient": 2147483647,
+      "level": 1,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 429496,
+      "levelRowCalls": [
+        {
+          "level": 1,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000001000000a0000000300000000000000000000000000000000000000096004b000e0000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          2147483647,
+          2147483647
+        ]
+      ],
+      "coefficient": 2147483647,
+      "level": 1,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 429496,
+      "levelRowCalls": [
+        {
+          "level": 1,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000001000000a0000000300000000000000000000000000000000000000096004b000e0000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "coefficient": 0,
+      "level": 1,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 0,
+      "levelRowCalls": [
+        {
+          "level": 1,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000001000000a0000000300000000000000000000000000000000000000096004b000e0000003c00000000000000",
+      "kind": 1,
+      "state": 0,
+      "stateRows": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "coefficient": 0,
+      "level": 1,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        1
+      ],
+      "extraRewardGate": false,
+      "result": 0,
+      "levelRowCalls": [
+        {
+          "level": 1,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    },
+    {
+      "rowHex": "0100000001000000a0000000ffffffff0000008000000000000000000000000096004b000e0000003c00000000000000",
+      "kind": 0,
+      "state": 0,
+      "stateRows": [],
+      "coefficient": 10000,
+      "level": 1,
+      "validVictim": true,
+      "validLevel": true,
+      "validManager": true,
+      "teamStatisticWords": [
+        1,
+        0
+      ],
+      "extraRewardGate": true,
+      "result": 2147913143,
+      "levelRowCalls": [
+        {
+          "level": 1,
+          "actorId": 169
+        }
+      ],
+      "originalAmountAndStateLookup": true,
+      "originalStateReaderAndTeamAggregation": true,
+      "endpointsPrepared": true,
+      "payoutCommitted": false,
+      "targetCalls": 0
+    }
+  ],
+  "code": [
+    {
+      "rva": "0x26afea4",
+      "length": 632,
+      "bytesHex": "ff4301d1fe6701a9f85f02a9f65703a9f44f04a9f71c01f0f40300aaa0008052b6008052401ba072f303022ae8e644f9f50301aa561ba07200013fd6a80240f9c80300b4080d40b9a90a40b91f01096b41030054482901f0e00315aa080541f900013fd6f81c01f0c8060011e00f00b9e1330091e003082a09e344f920013fd6681e01d0e10f40b9e00314aa082547f900013fd608e28452e80b00b9000200b47f060071e0000054b301003508200091c00a001105000014e0031f2a6900001408300091c00e0011080140b9e123009109e344f9e80b00b920013fd6a80240f909c540f9283d40f9480100b40a0d40b9298140b95f01096bc1000054492901f000a1009128d946f900013fd60200001420008052c812001109e344f9e00700b9e1130091e003082a20013fd6a80240f9691e01d0e10740b9e00314aa025d40b9282d47f900013fd6c00000b47f060071e00000547300003508d0412906000014e8031f2af4031f2a030000140840407914444079e90b40b9c0160011e1030091287d081b29eb8252e936ba72087da99be91c01d008fd6dd3290945f9e80300b920013fd6882601f008612991150140f9a80240f900a942f9200500b4090c40b9085945b93f01086ba1040054f82101b0084346f900013fd6080040f9080400b4080d40b9090840b91f01096b81030054a80240f900a942f9084346f900013fd6192801d0000040f921008052286b43f900013fd6a80240f9f303002a00a942f9084346f900013fd6286b43f941008052000040f900013fd60800130b1f050071e1000054e8e644f9c01a001100013fd6e80340b90801140be80300b9e00340b9f44f44a9f65743a9f85f42a9fe6741a9ff430191c0035fd6",
+      "sha256": "4ca7f38e9b713d7e818b90bea464f090e49a1da0391099f5976e86fe58087023"
+    },
+    {
+      "rva": "0x26b0224",
+      "length": 172,
+      "bytesHex": "fe0f1ef8f44f01a9e81c01d0f40300aa60028052f303012a401ba07208e544f900013fd6e80080527f0200710801134b68a2881a4801f837897640b91f01096bea00005408e97bd3892e40f9206968f8080440b91f01136b40020054882e40f9897640b9c9010034e9031faa060000148a7640b929050091088100913f010aebe2000054000140f940ffffb40a0440b95f01136be1feff5402000014e0031faaf44f41a9fe0742f8c0035fd6",
+      "sha256": "f3d9f174451487eddb8c2271d8fbd39b0fa42f94baca3d43cc9d39f39a57cbbb"
+    },
+    {
+      "rva": "0x26b02d0",
+      "length": 484,
+      "bytesHex": "ff4301d1fe5703a9f44f04a9e81c01d0f40300aa20028052f303012a401ba072e22700b908e544f900013fd60800ecd2ff7f00a9ff1b00b9e80b00f9ff1f00b988c24039e8020034c81d01b095e20091ff2f00b908bd46f9e1930091e2a30091e3b30091e00315aa00013fd660020036e82f40b91f05003100020054a90240f90a058052cb1d01b008250a9b0121009168cd46f9e003009100013fd60c000014c81d01b08142009108cd46f9e003009100013fd606000014c81d01b08142009108cd46f9e003009100013fd6ea1f40b969060051e80340f93f010a6bc200005429e97bd3146969f8890640b93f01136b40020054e91f40b9e9010034e9031faaea0308aa06000014eb1f40b9290500914a8100913f010bebe2000054540140f954ffffb48b0640b97f01136be1feff5402000014f4031faae91f40b9a9020034e0e7076f1ffd00a91f0100f9000d00fde81f40b91f090071c3010054e0e7076fe8031faa29008052ea0340f9290500914a01088b08810091401d00fd5ffd02a95f1100f9ea1f40b93f010aebe3feff54ff1f00b9e81b40b9c8000034c82501f0ff1b00b9081947f9e003009100013fd6e00314aaf44f44a9fe5743a9ff430191c0035fd6ff7f00a9ff0b00f968e2e497f30300aae0030091d9d0fa97e00313aa68cee497",
+      "sha256": "72c3762f5c7e93d342b27e3bda95d71888024ca296be2b6df790688c53bff1c5"
+    },
+    {
+      "rva": "0x26b08f4",
+      "length": 304,
+      "bytesHex": "fe0f1df8f65701a9f44f02a9e81c01d0f50300aa20008052f40301aae1330091401ba072082945f936008052f303022a561ba072e233003900013fd6880240f9e80600b4090d40b98a0a40b93f010a6b61060054095940b93f110071c000005489010035a03e40f9080c41f8080940f904000014681e01b0e00315aa085d47f9e10314aae203132a00013fd6250000147f06007100020054b3030035892601f0296129910a6540f9035d40b9290140f9419940b9428140b9290140f928dd41f9091e01f0007540f9281546f900013fd614000014892601f0296129910a6540f9045d40b9290140f9428d5029419940b9290140f928dd41f9091e01f0007540f9281d46f900013fd606000014e81c01d0c006001108e544f900013fd6e0031f2af44f42a9f65741a9fe0743f8c0035fd6",
+      "sha256": "450ccb06909bb0fa80d7765892ae1e0cd938b44a48e9bc5e4bd4211402d7ffce"
+    },
+    {
+      "rva": "0x2cdf658",
+      "length": 72,
+      "bytesHex": "89e600908ae600b0e8ec00d029f947f9290140f9290140f929dd41f9295d40f94af946f92b2d40b9290940f94a0140f97f0d0071031547f92921019129818a9a200140f960001fd6",
+      "sha256": "bf3a90d60aad176a323e7cfae258a2b3fd12075c30f87b7061f884de4f33b5a4"
+    },
+    {
+      "rva": "0x2cdf6a0",
+      "length": 12,
+      "bytesHex": "68ef00b0033945f960001fd6",
+      "sha256": "f38c464dab304b4884ffa7a62b978ea9aeef4009f1e38bee5a222e47b71eb564"
+    },
+    {
+      "rva": "0x4529034",
+      "length": 320,
+      "bytesHex": "ff4302d1fe5707a9f44f08a9e82700f0f40301aaf30300aa083141f9e80000b449260090810240f929812591e0030091220d40a900013fd62800805269e2413975420091e8a3013929010034680a40f9e00315aa080140f900013fd6e8a3413968e20139680000350f00001468e20139e80340f9081540f9e0030091e2030091e10315aa030d805200013fd6e8a34139a8000034e80340f9e0030091080140f900013fd6e82700f0083941f9e80000b449260090810240f929c12591e0030091220d40a900013fd6280080526992433975f20191e8a301392901003468c247f8e00315aa080140f900013fd6e8a3413968920339680000350f00001468920339e80340f9081540f9e0030091e2030091e10315aa030d805200013fd6e8a34139a8000034e80340f9e0030091080140f900013fd6e82700f0084141f9e80000b4",
+      "sha256": "996dfb5c175a56e949ae59f68f78f898369f4372074a9ce48c168ad9ec3c88c4"
+    },
+    {
+      "rva": "0x3ae4714",
+      "length": 272,
+      "bytesHex": "fe0f1bf8fa6701a9f85f02a9f65703a9f44f04a9e8700090f80303aaf70302aaf30300aaf40301aaf50300aa08e13b910900fcd2bf8e00f8080000f91f2401a9ce1d9297198500f028db43f9e00313aa00013fd60871009008610491680200f9e00313aac51d929708710090691a40f908610591ba7b00900a00ecd2758200912aed40b37f2a00b9680200f9484343f96a1a00f9e00315aae10314aa00013fd6f60313aa0800f2d2494343f9dffe83a9c85e01a9d81200f9e00316aae10317aa20013fd6e00313aaac1d929728db43f9e00313aa00013fd6340200b4880240f9080d40f9e00314aa00013fd6c8880090f70300aa086942f900013fd6e10300aae80240f9085d40f9e00317aa00013fd6",
+      "sha256": "fab7f3be3a304cffe076e28eae5da67459315522b6cf6ab2b2480d2cfb635196"
+    },
+    {
+      "rva": "0x3ae48b0",
+      "length": 40,
+      "bytesHex": "032445a9081040f90005898b69000036080040f9036963f860001fd6288500b003e940f960001fd6",
+      "sha256": "affdb530e18eed46c57f1a95c1a00906c3c87d4ecb04ed597dcee4c2154a45f0"
+    },
+    {
+      "rva": "0x40cd620",
+      "length": 72,
+      "bytesHex": "080040f9e80000b4090d40b90a0840b93f010a6b61000054095940b969000034e0031f2ac0035fd609ad40f9a9ffffb42a0d40b9086141b95f01086b21ffff54206546b9c0035fd6",
+      "sha256": "c246bca2678d11588d45603dd644f2f263fca02b16fa22c90217ca2c1541248a"
+    },
+    {
+      "rva": "0x3007258",
+      "length": 44,
+      "bytesHex": "081440f9e80000b4090d40b90a3040b93f010a6b6100005400410091c0035fd620eb00b000a03b91c0035fd6",
+      "sha256": "76747a879aa4937aa596ce7d9ca43c2421b0eb083c12082ddc07db674cab7505"
+    },
+    {
+      "rva": "0x3d9d99c",
+      "length": 228,
+      "bytesHex": "fe6fbba9fa6701a9f85f02a9f65703a9f44f04a9089840b9891280528a0e80521f0100714901899a0a6869b8e9179f1aaa040034f303012af40300aaf6031faaf7031faaf5031f2a586900f0991280529a0e80521b038052090000141f010071f70600914903999ad66200918a6a69b8e9179f1aff020aeb8202005489000036892e40f9206976f807000014893e40f98a2e40f9297977b8e902090b297dbb9b406969f8096c40b93f01136b81fdff5408af44f900013fd6889a40b91500150be7ffff17f5031f2ae003152af44f44a9f65743a9f85f42a9fa6741a9fe6fc5a8c0035fd6",
+      "sha256": "c9946eff87cf349b0d99e8a06a27fc2f034bbd07fb4c2e61aa187258b6bebe8c"
+    },
+    {
+      "rva": "0x2c76c94",
+      "length": 56,
+      "bytesHex": "090840f9082c40b948010034ea031faae8031f2a2b8541f84a0500916b1542b90c2c40b96801080b5f010ceb43ffff54e003082ac0035fd6",
+      "sha256": "6435aa5f80d7bc3945a9dafe779d70b5450b15de0483ec0ea35f1affac737747"
+    }
+  ],
+  "consumer": {
+    "getter": "26afea4; 26b08f4 raw ActorType0 calls IncomeProxy first callable.",
+    "binding": "Prepared default proxy: 4529034 uses member pair49f1960\u21922cdf6a0\u21922cdf658, selects IncomeRule entry3, tails4a7de28\u219226afea4. Config928 branch selection is not observed.",
+    "state": "Original40cd620 reads valid rawActorType0 controller ref158/160, controller664; original26b0224 searches prepared Rule58 vector by row4, with direct index state>=0 ? state : 7-state and linear fallback.",
+    "row": "Prepared26b02d0 endpoint receives victim level (fallback1 on invalid level ref) and victim Actor5C. Row0C/10 signed32 XP/extra; row20/22 unsigned16 gold/extra.",
+    "math": "Unsigned(low32(base*coefficient))/10000, floor. Missing state row defaults10000. Missing level row or invalid kind gives base/extra0. Invalid victim ref returns0.",
+    "extra": "Original3007258 resolves manager reference; original3d9d99c filters teams by raw6C and sums original2c76c94 member words214. If unsigned32(team1Statistic+team2Statistic)==1, add extra after division with low32 wrap. Statistic meaning and event update ordering remain unbound."
+  },
+  "admission": {
+    "originalAmountAndStateLookup": true,
+    "authenticatedGroup1LevelRows": true,
+    "originalStateReaderAndTeamAggregation": true,
+    "currentStateRows": false,
+    "currentConfig928": false,
+    "heroRecipients": false,
+    "finalPayout": false,
+    "gameChanges": false
+  },
+  "limits": [
+    "Trace/log endpoints are prepared no-ops; native hooks may alter inputs or output.",
+    "State rows are prepared test values, not authenticated SoulAddition table174. Candidate source73f85da641606be3 remains unbound.",
+    "Current group1 XP rows authenticate captured installed level data; current hero reward callback/mode selection is not observed.",
+    "Recipient switches use retained encrypted data; inferred XOR decoding is not admitted as initialized bytes.",
+    "Game kill rewards remain practice constants until credit, recipient, allocation and downstream modifiers are bound.",
+    "All fixtures execute original ARM64 locally in Unicorn; no target execution, capture, or native payout."
+  ]
+}
