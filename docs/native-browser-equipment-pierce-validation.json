@@ -1,0 +1,240 @@
+{
+  "checkpointParent": "b1b2cb1",
+  "scope": "Void Staff1231 unique magical percent penetration in all supported magical armor stages; Arcane boot source proof staged without speculative lifecycle.",
+  "verification": {
+    "check": "four seeded smoke checks and TypeScript passed",
+    "newGameplayTests": 11,
+    "focusedRelatedTests": 36,
+    "fullTests": 3692,
+    "fullSuiteSeconds": 31.884,
+    "production": "Pages build and exact packed-mesh artifact verifier passed",
+    "diffCheck": "passed",
+    "nativeFixtures": {
+      "voidStaffModifierAndGetter": 6,
+      "sourceSnapshotAndPayloadCopy": 5,
+      "stagedBootFlatPierceGrowthAndRemoval": 14
+    }
+  },
+  "production": {
+    "entry": "index-BhAw4l9_.js",
+    "runtimeChunk": "match-runtime-BWEfykiv.js",
+    "runtimeMinifiedKB": 1407.02,
+    "runtimeGzipKB": 323.3,
+    "files": 5362,
+    "bytes": 771517202,
+    "packedMeshes": 237
+  },
+  "browser": {
+    "scope": "Owned desktop Chrome390CSSpx; actual touch controls and graphics-free Game lab, not physical phone/GPU measurements.",
+    "cases": 6,
+    "controls": 32,
+    "minimumTouchHeightCSSPx": 44,
+    "horizontalOverflow": false,
+    "errors": 0,
+    "replays": 18,
+    "armorInspection": [
+      {
+        "hero": "arthur",
+        "kind": "hero",
+        "equipped": {
+          "inventory": [
+            "1231"
+          ],
+          "magicalFlat": 0,
+          "magicalPercent": 4500,
+          "targetMagicDefense": 75,
+          "effectiveMagicDefense": 41,
+          "reductionBasisPoints": 639
+        },
+        "damage": 577
+      },
+      {
+        "hero": "angela",
+        "kind": "hero",
+        "equipped": {
+          "inventory": [
+            "1231"
+          ],
+          "magicalFlat": 0,
+          "magicalPercent": 4500,
+          "targetMagicDefense": 75,
+          "effectiveMagicDefense": 41,
+          "reductionBasisPoints": 639
+        },
+        "damage": 901
+      },
+      {
+        "hero": "hou-yi",
+        "kind": "hero",
+        "equipped": {
+          "inventory": [
+            "1231"
+          ],
+          "magicalFlat": 0,
+          "magicalPercent": 4500,
+          "targetMagicDefense": 75,
+          "effectiveMagicDefense": 41,
+          "reductionBasisPoints": 639
+        },
+        "damage": 448
+      },
+      {
+        "hero": "angela",
+        "kind": "minion",
+        "equipped": {
+          "inventory": [
+            "1231"
+          ],
+          "magicalFlat": 0,
+          "magicalPercent": 4500,
+          "targetMagicDefense": 60,
+          "effectiveMagicDefense": 33,
+          "reductionBasisPoints": 521
+        },
+        "damage": 911
+      },
+      {
+        "hero": "angela",
+        "kind": "jungle",
+        "equipped": {
+          "inventory": [
+            "1231"
+          ],
+          "magicalFlat": 0,
+          "magicalPercent": 4500,
+          "targetMagicDefense": 150,
+          "effectiveMagicDefense": 82,
+          "reductionBasisPoints": 1202
+        },
+        "damage": 844
+      },
+      {
+        "hero": "angela",
+        "kind": "tower",
+        "equipped": {
+          "inventory": [
+            "1231"
+          ],
+          "magicalFlat": 0,
+          "magicalPercent": 4500,
+          "targetMagicDefense": 200,
+          "effectiveMagicDefense": 110,
+          "reductionBasisPoints": 1549
+        },
+        "damage": 0
+      }
+    ],
+    "cleanup": {
+      "browserExited": true,
+      "profileRemoved": true,
+      "pid": 95481,
+      "port": 51217
+    }
+  },
+  "cliReplays": {
+    "new": 18,
+    "prior": 18,
+    "matched": 36
+  },
+  "cpu": {
+    "scope": "Desktop Node CPU, identical seeded full-world scenarios without penetration items; neutral overhead regression check. No renderer, phone or GPU benchmark.",
+    "baseline": "b1b2cb1",
+    "results": [
+      {
+        "hero": "arthur",
+        "seconds": 120,
+        "seed": 1,
+        "samples": 7,
+        "beforeMsPerFrame": [
+          0.46216739967014836,
+          0.41881764266080285,
+          0.4240042605827373,
+          0.45988310885101685,
+          0.42107696536558564,
+          0.4157945299615178,
+          0.4138712204507968
+        ],
+        "afterMsPerFrame": [
+          0.4381730577240241,
+          0.41772610830126433,
+          0.4268491616272676,
+          0.4171515942825728,
+          0.4194194156129742,
+          0.41284130511269973,
+          0.4103801770203406
+        ],
+        "beforeMedian": 0.42107696536558564,
+        "afterMedian": 0.41772610830126433,
+        "ratio": 0.9920421743768101,
+        "stateMatched": true
+      },
+      {
+        "hero": "angela",
+        "seconds": 120,
+        "seed": 1,
+        "samples": 7,
+        "beforeMsPerFrame": [
+          0.4131397058823533,
+          0.40922173336998335,
+          0.4076929406267178,
+          0.4028513606377134,
+          0.40361153106102327,
+          0.4058229109400772,
+          0.4022255590984066
+        ],
+        "afterMsPerFrame": [
+          0.407849390324354,
+          0.40679120890599196,
+          0.40891648323254454,
+          0.40872090929081917,
+          0.40850240516767466,
+          0.4002743034634427,
+          0.4001113018141827
+        ],
+        "beforeMedian": 0.4058229109400772,
+        "afterMedian": 0.407849390324354,
+        "ratio": 1.0049935066001634,
+        "stateMatched": true
+      },
+      {
+        "hero": "hou-yi",
+        "seconds": 120,
+        "seed": 1,
+        "samples": 7,
+        "beforeMsPerFrame": [
+          0.4516547553600887,
+          0.41612000604727817,
+          0.40592021715228155,
+          0.4037308730071473,
+          0.40632027652556474,
+          0.4050820274876278,
+          0.4039646553051133
+        ],
+        "afterMsPerFrame": [
+          0.4088258889499721,
+          0.40963869763606375,
+          0.40502393732820186,
+          0.4047679125893343,
+          0.4037453958218811,
+          0.3983246289169862,
+          0.399854018141839
+        ],
+        "beforeMedian": 0.40592021715228155,
+        "afterMedian": 0.4047679125893343,
+        "ratio": 0.9971612535807376,
+        "stateMatched": true
+      }
+    ]
+  },
+  "limits": [
+    "Desktop CPU and responsive Chrome checks are not physical phone/GPU benchmarks and do not establish a speedup.",
+    "Penetration source capture follows each existing browser amount preparation phase; universal native ingress and live-stat override controllers remain qualified.",
+    "Full native final damage/HP pipeline, unrelated equipment effects and universal passive activation/death ordering remain incomplete.",
+    "Arcane boot source grant is proved, but automatic level refresh and duplicate ownership/removal are not. No speculative boot runtime effect is enabled.",
+    "Tower target touch case verifies armor inspection and replay; Angela S1 does not damage that target under its existing query admission."
+  ],
+  "next": [
+    "Join Arcane boot level-refresh and duplicate ownership/removal from exact existing level/equipment event source; reuse the staged fn25/growth proof.",
+    "Continue gameplay and usability with the focused test loop and deterministic lab; do not rediscover fn25/fn60 or repeat native capture."
+  ]
+}

@@ -1,4 +1,5 @@
 import { Game } from '../../src/game';
+import {nativeArmorStage,NATIVE_DAMAGE_TYPE} from '../../src/native-mitigation';
 import type { HeroId } from '../../src/heroes';
 import type { PlayerInputCommand } from '../../src/browser-player-input';
 import { BROWSER_PLAYER_INPUT_CAPACITY } from '../../src/browser-combat-controls';
@@ -28,6 +29,7 @@ export const DUEL_COMMANDS = [
   'duel-target-near', 'duel-target-far', 'duel-target-side', 'duel-low-health', 'duel-enemy-attack',
   'duel-player-die', 'duel-target-die', 'duel-recall', 'duel-recovery', 'duel-flash',
   'duel-buy-critical', 'duel-sell-critical', 'duel-buy-lifesteal', 'duel-sell-lifesteal', 'duel-player-low-health', 'duel-buy-magic-lifesteal', 'duel-sell-magic-lifesteal',
+  'duel-buy-void-staff', 'duel-sell-void-staff',
   'duel-buy-mortal-punisher', 'duel-sell-mortal-punisher', 'duel-buy-venomous-staff', 'duel-sell-venomous-staff',
   'duel-opponent-buy-lifesteal', 'duel-opponent-sell-lifesteal', 'duel-target-half-health', 'duel-fund-equipment',
 ] as const;
@@ -49,6 +51,7 @@ export class HeroDuelScenario {
   private magicalLifestealTouched = false;
   private opponentEquipmentTouched = false;
   private healingReductionTouched = false;
+  private penetrationTouched = false;
 
   constructor(hero: HeroId, rank: number,readonly targetKind:DuelTargetKind='hero') {
     this.game = new Game(hero);
@@ -99,6 +102,14 @@ export class HeroDuelScenario {
   }
 
   command(kind: DuelCommand) {
+    if(kind==='duel-buy-void-staff'||kind==='duel-sell-void-staff'){
+      this.penetrationTouched=true;
+      if(kind==='duel-buy-void-staff'){
+        const quote=this.game.getEquipmentQuote('1231');return this.game.buyItem('1231')?'Bought Void Staff through Game':quote.reason;
+      }
+      const index=this.player.inventory.lastIndexOf('1231');
+      return index>=0&&this.game.sellItem(index)?'Sold one Void Staff through Game':'No Void Staff to sell';
+    }
     if(kind==='duel-buy-mortal-punisher'||kind==='duel-sell-mortal-punisher'||kind==='duel-buy-venomous-staff'||kind==='duel-sell-venomous-staff'){
       this.healingReductionTouched=true;
       const mortal=kind.endsWith('mortal-punisher'),id=mortal?'11210':'12211',name=mortal?'Mortal Punisher':'Venomous Staff';
@@ -187,6 +198,9 @@ export class HeroDuelScenario {
     const actor = (u: Unit) => ({ id: u.id, hero: u.heroId, health: u.hp, maximumHealth: u.maxHp, mana: u.mana, maximumMana: u.maxMana,
       dead: u.dead, respawnSeconds: u.respawn, gold: u.gold, level: u.level, xp: u.xp, kills: u.kills, deaths: u.deaths,
       skillRanks: [...u.skillRanks], cooldowns: [...u.cooldowns], animation: u.animationName });
+    const penetration=this.penetrationTouched?this.game.equipmentPenetrationState(this.player.id):undefined;
+    const armor=penetration?nativeArmorStage({amount:0,defense:Math.trunc(this.target.magicArmor),targetLevel:this.target.level,
+      flatPenetration:penetration.magicalFlat,percentPenetrationBasisPoints:penetration.magicalPercent,damageType:NATIVE_DAMAGE_TYPE.magical}):undefined;
     return { player: actor(this.player), target: actor(this.target), heldAttack: this.heldAttack, enemyAttackPending: this.enemyAttackPending,
       pending: this.pending.slice(), lastBatch: this.lastBatch.slice(), lastSkillResults: this.lastSkillResults.map(r => ({ ...r })),
       ...(this.targetKind==='hero'?{}:{targetKind:this.targetKind,targetName:this.target.name}),
@@ -194,6 +208,7 @@ export class HeroDuelScenario {
       ...(this.opponentEquipmentTouched?{opponentEquipment:{inventory:[...this.target.inventory],...this.game.equipmentRecoveryState(this.target.id)!},
         playerEquipmentRecovery:this.game.equipmentRecoveryState(this.player.id)!}:{}),
       ...(this.healingReductionTouched?{healingReduction:{inventory:[...this.player.inventory],player:this.game.equipmentHealingState(this.player.id),target:this.game.equipmentHealingState(this.target.id)}}:{}),
+      ...(penetration?{penetration:{inventory:[...this.player.inventory],...penetration,targetMagicDefense:this.target.magicArmor,effectiveMagicDefense:armor!.effectiveDefense,reductionBasisPoints:armor!.reductionBasisPoints}}:{}),
       heroIncomePolicy: 'current Game practice rewards' as const };
   }
 }

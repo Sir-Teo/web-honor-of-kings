@@ -1,0 +1,288 @@
+{
+  "schemaVersion": 1,
+  "authority": "Original ARM64 snapshot/read-copy fragments on explicit effective getter inputs; no native target calls.",
+  "nativeImage": {
+    "sourceSha256": "faa93bebc938dc2161d883adf447035b59610129ca3aa56ce2ad48fee4fa29ea",
+    "derivedSha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+  },
+  "dependencies": [
+    {
+      "path": "public/reference/native-combat/mitigation.json",
+      "sha256": "3b6d6c7aead55c317e1793c85664703195c074abf6fa7b946817a240e8824a94"
+    }
+  ],
+  "fixtures": [
+    {
+      "effectiveGetterInputs": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "readPropertyIds": [
+        7,
+        8,
+        33,
+        34
+      ],
+      "getterArguments": [
+        1,
+        0
+      ],
+      "snapshot": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sourceValuesAfterSnapshot": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hurt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "getterCalls": 4,
+      "builderDoesNotRereadSource": true
+    },
+    {
+      "effectiveGetterInputs": [
+        0,
+        0,
+        0,
+        4500
+      ],
+      "readPropertyIds": [
+        7,
+        8,
+        33,
+        34
+      ],
+      "getterArguments": [
+        1,
+        0
+      ],
+      "snapshot": [
+        0,
+        0,
+        0,
+        4500
+      ],
+      "sourceValuesAfterSnapshot": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hurt": [
+        0,
+        0,
+        0,
+        4500
+      ],
+      "getterCalls": 4,
+      "builderDoesNotRereadSource": true
+    },
+    {
+      "effectiveGetterInputs": [
+        0,
+        60,
+        0,
+        4500
+      ],
+      "readPropertyIds": [
+        7,
+        8,
+        33,
+        34
+      ],
+      "getterArguments": [
+        1,
+        0
+      ],
+      "snapshot": [
+        0,
+        60,
+        0,
+        4500
+      ],
+      "sourceValuesAfterSnapshot": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hurt": [
+        0,
+        60,
+        0,
+        4500
+      ],
+      "getterCalls": 4,
+      "builderDoesNotRereadSource": true
+    },
+    {
+      "effectiveGetterInputs": [
+        17,
+        120,
+        2300,
+        4500
+      ],
+      "readPropertyIds": [
+        7,
+        8,
+        33,
+        34
+      ],
+      "getterArguments": [
+        1,
+        0
+      ],
+      "snapshot": [
+        17,
+        120,
+        2300,
+        4500
+      ],
+      "sourceValuesAfterSnapshot": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hurt": [
+        17,
+        120,
+        2300,
+        4500
+      ],
+      "getterCalls": 4,
+      "builderDoesNotRereadSource": true
+    },
+    {
+      "effectiveGetterInputs": [
+        -1,
+        -2,
+        12000,
+        15000
+      ],
+      "readPropertyIds": [
+        7,
+        8,
+        33,
+        34
+      ],
+      "getterArguments": [
+        1,
+        0
+      ],
+      "snapshot": [
+        -1,
+        -2,
+        12000,
+        15000
+      ],
+      "sourceValuesAfterSnapshot": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hurt": [
+        -1,
+        -2,
+        12000,
+        15000
+      ],
+      "getterCalls": 4,
+      "builderDoesNotRereadSource": true
+    }
+  ],
+  "code": [
+    {
+      "name": "Four source penetration getters and snapshot stores",
+      "rva": "0x2c7ad80",
+      "length": 128,
+      "sha256": "faa89e536f512bca98ddd0738b18c6fdd4de404d1a49759196899916fbf87750",
+      "bytesHex": "08a745f9a90240f921008052e2031f2a29c540f9203941f900013fd6c01a00b908a745f9a90240f921008052e2031f2a29c540f9205141f900013fd6c01e00b908a745f9a90240f921008052e2031f2a29c540f920a943f900013fd6c02200b908a745f9a90240f921008052e2031f2a29c540f920c143f900013fd6c02600b9",
+      "assembly": [
+        "2c7ad80: ldr x8, [x24, #0xb48]",
+        "2c7ad84: ldr x9, [x21]",
+        "2c7ad88: mov w1, #1",
+        "2c7ad8c: mov w2, wzr",
+        "2c7ad90: ldr x9, [x9, #0x188]",
+        "2c7ad94: ldr x0, [x9, #0x270]",
+        "2c7ad98: blr x8",
+        "2c7ad9c: str w0, [x22, #0x18]",
+        "2c7ada0: ldr x8, [x24, #0xb48]",
+        "2c7ada4: ldr x9, [x21]",
+        "2c7ada8: mov w1, #1",
+        "2c7adac: mov w2, wzr",
+        "2c7adb0: ldr x9, [x9, #0x188]",
+        "2c7adb4: ldr x0, [x9, #0x2a0]",
+        "2c7adb8: blr x8",
+        "2c7adbc: str w0, [x22, #0x1c]",
+        "2c7adc0: ldr x8, [x24, #0xb48]",
+        "2c7adc4: ldr x9, [x21]",
+        "2c7adc8: mov w1, #1",
+        "2c7adcc: mov w2, wzr",
+        "2c7add0: ldr x9, [x9, #0x188]",
+        "2c7add4: ldr x0, [x9, #0x750]",
+        "2c7add8: blr x8",
+        "2c7addc: str w0, [x22, #0x20]",
+        "2c7ade0: ldr x8, [x24, #0xb48]",
+        "2c7ade4: ldr x9, [x21]",
+        "2c7ade8: mov w1, #1",
+        "2c7adec: mov w2, wzr",
+        "2c7adf0: ldr x9, [x9, #0x188]",
+        "2c7adf4: ldr x0, [x9, #0x780]",
+        "2c7adf8: blr x8",
+        "2c7adfc: str w0, [x22, #0x24]"
+      ]
+    },
+    {
+      "name": "SSF snapshot copy into HurtData",
+      "rva": "0x412e4fc",
+      "length": 52,
+      "sha256": "96266ef0253c8145b1fa2a48822befe25dc21cba2447bf5d85dffa5486cfc8fd",
+      "bytesHex": "81824cad880206918262c03d610204ad607240f969ea40b9621e803d82064ead00c1c53c836ec03d60c28c3c628605ad632a803d",
+      "assembly": [
+        "412e4fc: ldp q1, q0, [x20, #0x190]",
+        "412e500: add x8, x20, #0x180",
+        "412e504: ldr q2, [x20, #0x180]",
+        "412e508: stp q1, q0, [x19, #0x80]",
+        "412e50c: ldr x0, [x19, #0xe0]",
+        "412e510: ldr w9, [x19, #0xe8]",
+        "412e514: str q2, [x19, #0x70]",
+        "412e518: ldp q2, q1, [x20, #0x1c0]",
+        "412e51c: ldur q0, [x8, #0x5c]",
+        "412e520: ldr q3, [x20, #0x1b0]",
+        "412e524: stur q0, [x19, #0xcc]",
+        "412e528: stp q2, q1, [x19, #0xb0]",
+        "412e52c: str q3, [x19, #0xa0]"
+      ]
+    }
+  ],
+  "relocations": [
+    {
+      "slotRva": "0x4ac4b48",
+      "targetRva": "0x2c2e208"
+    }
+  ],
+  "contract": [
+    "Source property7/8/33/34 getters use arguments1,0; source values supplied explicitly at getter endpoints.",
+    "Source snapshot offsets18/1C/20/24 become Hurt88/8C/90/94. Builder copies existing snapshot bytes rather than rereading equipment.",
+    "Browser capture phases follow each existing packet amount preparation: active amount ticks and released/queried HouYi companion snapshots remain distinct."
+  ],
+  "limits": [
+    "Bounded original instruction fragments only; preceding valid-handle/source admission is supplied.",
+    "Does not establish universal native root/query snapshot-production time or optional controller live-stat overrides.",
+    "Target armor is a separate impact-time input; this source snapshot is not a defender snapshot.",
+    "No item/property accumulation, cap or actor growth is inferred from endpoint inputs."
+  ]
+}

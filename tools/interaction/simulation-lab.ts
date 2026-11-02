@@ -93,7 +93,7 @@ function show(message = '',difference:ReplayDifference|null=null) {
     document.querySelector('#duel-hold-attack')!.textContent=d.heldAttack?'Release held attack':'Hold attack';
     document.querySelector<HTMLButtonElement>('#duel-target-die')!.disabled=duel.targetKind!=='hero';
     document.querySelector<HTMLButtonElement>('#duel-enemy-attack')!.disabled=duel.targetKind==='tower';
-    for(const [kind,id,name] of [['critical','1113','critical gauntlet'],['lifesteal','1114','lifesteal scythe'],['magic-lifesteal','1217','magic lifesteal page'],['mortal-punisher','11210','Mortal Punisher'],['venomous-staff','12211','Venomous Staff']] as const){
+    for(const [kind,id,name] of [['critical','1113','critical gauntlet'],['lifesteal','1114','lifesteal scythe'],['magic-lifesteal','1217','magic lifesteal page'],['void-staff','1231','Void Staff'],['mortal-punisher','11210','Mortal Punisher'],['venomous-staff','12211','Venomous Staff']] as const){
       const quote=game.getEquipmentQuote(id),buy=document.querySelector<HTMLButtonElement>(`#duel-buy-${kind}`)!;
       buy.textContent=`Buy ${name} (${quote.price}g)`;buy.disabled=!quote.canBuy;buy.title=quote.reason;
       document.querySelector<HTMLButtonElement>(`#duel-sell-${kind}`)!.disabled=!duel.player.inventory.includes(id);
@@ -104,6 +104,9 @@ function show(message = '',difference:ReplayDifference|null=null) {
     opponentBuy.textContent=`Opponent buy scythe (${opponentQuote.price}g)`;opponentBuy.disabled=duel.targetKind!=='hero'||!opponentQuote.canBuy;
     opponentBuy.title=duel.targetKind==='hero'?opponentQuote.reason:'Choose a hero target';
     document.querySelector<HTMLButtonElement>('#duel-opponent-sell-lifesteal')!.disabled=duel.targetKind!=='hero'||!duel.target.inventory.includes('1114');
+    document.querySelector('#duel-penetration-status')!.textContent=d.penetration?
+      `Magical penetration ${d.penetration.magicalPercent/100}% · target magic defense ${d.penetration.targetMagicDefense} → ${d.penetration.effectiveMagicDefense} effective · armor reduction ${(d.penetration.reductionBasisPoints/100).toFixed(2)}%`:
+      'Buy Void Staff to inspect magical penetration separately from its MATK.';
     const healing=d.healingReduction;
     document.querySelector('#duel-healing-reduction-status')!.textContent=healing?
       `Healing reduction: ${healing.player?.enabled?'equipped':'unequipped'} · target Property35 ${healing.target?.percent35??0} basis points · ${healing.target?.effects.length??0} timed effects`:
