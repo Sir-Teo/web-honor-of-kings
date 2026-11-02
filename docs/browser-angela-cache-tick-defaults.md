@@ -1,0 +1,17 @@
+# Ordinary Angela cache Tick defaults
+
+The exact AGETemplate::SkillUseCacheTick constructor sets useSkillFlag0, executeMove=true, executeRotation=false, executeCommonAtk=false, immediate-only=false and charging=false. Its target defaults to-1; both ordinary Q/E source Ticks override only targetId0. Thus the original Tick calls cache use with arguments2..6 equal to0/1/0/0/0. These are source-base defaults under an explicit identity constructor-relocation endpoint, not a new observation of current runtime overrides.
+
+An existing October29 passive typed-registry capture binds the full template name/hash93302c55 to maker15028e9d44. It brackets the used metadata with matching end reads, preserved mappings and source registry/dispatch guards. The source route is28e9d44→4a9fb30→28e9d38→1f6beec, whose callback49fec00 points to28e9d7c. The placement thunk, generic bridge and complete original constructor execute offline with the relocation callback declared an identity. The compiled vtable is4664fc8 and the dynamic-operand mask is at55.
+
+The original own stores28e9dcc..28e9dec also execute separately against poison, stopping before the following relocation callback. They write target48=-1, skill mask4c=0, rotation50=false, move51=true and zero52..55. Following poison remains unclaimed. This separate check avoids treating opaque base callbacks as initialization evidence.
+
+Eight whole original Tick fixtures apply only the authored targetId0 override, then execute2a6c8a8→2c60fec. Both roots cover empty cache, ready skill, unready slot and rejected controller. They supply no stored movement frame and retain the existing one-skill-attempt/removal behavior. The browser skill-only cache matches those traces. [The separate movement-cache fixtures](browser-angela-move-cache.md) establish the explicitly prepared move-frame path and its skill-attempt priority.
+
+The preserved capture is a paused HOU169 metadata endpoint, not a current Angela cast, loaded template or delivered event. It authenticates shared type identity at its captured revision. Current relocation-table field records, different providers, dynamic fields and constructor substitutions remain qualified. No new native process, target invocation, hook, memory write or UI gesture was used.
+
+Release/stop commands, the separate D6 consumer2c600d8 and complete movement-controller effects still need their own joins before cached tap behavior can be added to Game. Knowing that the default tick requests movement does not prove that a released joystick should move. Existing held-input gameplay remains unchanged.
+
+Regenerate with `/Users/teodev/Developer/hok-reference/.venv/bin/python tools/extraction/build_native_angela_cache_tick_defaults.py`. Run `npm run test:game -- browser-angela-cache-tick-defaults`. The builder reuses the existing typed capture and source helpers and preserves unchanged outputs. Full Android12.1.1.6/rev5193994 parity remains incomplete; no phone-performance improvement is claimed.
+
+Verification: all79 focused cache/movement checks and smoke/TypeScript pass, including11 new typed-binding/default regressions. The39,226-byte proof has SHA256 `4fa371d8871bf8aca58edbb0f919920d700ffd32c8ff8944e617bf1252cf71bb` and regenerates with zero writes. No runtime code changed; the preceding3,346-test integration, Pages build and20 matching recipes remain the runtime checkpoint. No additional full suite, build, browser or native capture was run for this source follow-up.

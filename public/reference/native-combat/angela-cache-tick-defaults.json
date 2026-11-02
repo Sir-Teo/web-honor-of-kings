@@ -1,0 +1,1289 @@
+{
+  "schema": "native-angela-cache-tick-defaults-v1",
+  "scope": "Historical exact typed maker binding, original placement/constructor own stores and whole Q/E cache Tick under source-base defaults. No new native process/capture or REA invocation.",
+  "generator": {
+    "path": "tools/extraction/build_native_angela_cache_tick_defaults.py",
+    "sha256": "d8afc8ccd20ab123f1c8e47aec173eb0102ace3bf57bebe2150b87aa0ba4b972"
+  },
+  "harness": {
+    "path": "tools/extraction/native_angela_input_cache_fixture.py",
+    "sha256": "bd4705462896c7e4fb69713f511014741aecb7192d355407df57661b5fb51a29"
+  },
+  "nativeImage": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/gamecore-live-executable/libGameCore-live-code.so",
+    "sha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+  },
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/angela-move-cache.json",
+      "sha256": "b8e6143873474b420f7ffeefa7ee2257ef5255a5020b97e9327480600f2ac04a"
+    },
+    {
+      "url": "/reference/native-combat/angela-input-cache.json",
+      "sha256": "74fa76750b719fb7dac81dbdb73d4c8027f1fc9f3e344ab10eee87c2707213e7"
+    }
+  ],
+  "typedMakerCapture": {
+    "directory": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/skill-use-cache-makers-1029-ex",
+    "summarySha256": "f6eecb275b8688555eb1e15452502befdb79c9bf1814947db76f707543d6f775",
+    "summary": {
+      "authority": "Passive typed registry metadata only; no target calls, hooks, writes, UI or process launch",
+      "pid": 3236,
+      "bias": "0x72faec6000",
+      "root": "0x6ee72ab000",
+      "host": "0x6ee8ac4fb8",
+      "hostGeneration": 2393,
+      "hero": 169,
+      "frameRunning48": false,
+      "frame5c": 273465,
+      "logical80": 18048690,
+      "classes": [
+        {
+          "name": "AGE::SkillUseCacheTick",
+          "hash": "0xd544a85",
+          "descriptor": "0x7373cb3850",
+          "registryPath": [
+            4365,
+            2182,
+            1091,
+            545,
+            272,
+            409,
+            477,
+            443,
+            460,
+            452
+          ],
+          "makers": [
+            null,
+            null,
+            "0x39fe320",
+            null
+          ]
+        },
+        {
+          "name": "AGETemplate::SkillUseCacheTick",
+          "hash": "0x93302c55",
+          "descriptor": "0x7373db5f90",
+          "registryPath": [
+            4365,
+            6548,
+            5457,
+            4911,
+            5184,
+            5048,
+            4980,
+            4946,
+            4963,
+            4972,
+            4976,
+            4978,
+            4977
+          ],
+          "makers": [
+            "0x28e9d44",
+            "0x28e9d5c",
+            null,
+            null
+          ]
+        }
+      ],
+      "stableUsedBytes": true,
+      "changedRanges": [],
+      "usedMappingsEqual": true,
+      "mapsEqual": true,
+      "limits": [
+        "Sequential reads are not atomic or event delivery observations. Existing process must match explicit caller identities; no current Action, camera setting, cast or subscriber observed."
+      ]
+    },
+    "ptLoadAddendumSha256": "300363f92a217d1ef5a1c8c9baa92334e068c7dc3c7c6473cb3556cd11076730",
+    "retained": [
+      {
+        "name": "AGE::SkillUseCacheTick-descriptor",
+        "receipt": {
+          "name": "AGE::SkillUseCacheTick-descriptor",
+          "address": "0x7373cb3850",
+          "length": 32,
+          "sha256": "a583e970c78298176790965800ea648a38c8136470a2d79a8b0f609cc5df10e1",
+          "beforeUtc": "2026-10-29T19:23:28.799741+00:00",
+          "afterUtc": "2026-10-29T19:23:28.831667+00:00"
+        },
+        "bytesHex": "b80686f9720000b4160000005c00000070b09a03750000b4854a540dbc000000"
+      },
+      {
+        "name": "AGE::SkillUseCacheTick-name",
+        "receipt": {
+          "name": "AGE::SkillUseCacheTick-name",
+          "address": "0x75039ab070",
+          "length": 64,
+          "sha256": "ca33c659a4ca159bc0c875257728fd0e9288040d7ca20f927fbbc24be7686554",
+          "beforeUtc": "2026-10-29T19:23:28.832072+00:00",
+          "afterUtc": "2026-10-29T19:23:28.869807+00:00"
+        },
+        "bytesHex": "4147453a3a536b696c6c55736543616368655469636b0000000000000000000002a101000000ee1100000000000000004147453a3a486967684c69676874536b"
+      },
+      {
+        "name": "AGE::SkillUseCacheTick-makers150-168",
+        "receipt": {
+          "name": "AGE::SkillUseCacheTick-makers150-168",
+          "address": "0x7373cb39a0",
+          "length": 32,
+          "sha256": "224bfdfa0e76ba6a7f9835883f43882b6312a9c0a74d083e2d5c77fb90ed4cc6",
+          "beforeUtc": "2026-10-29T19:23:28.870203+00:00",
+          "afterUtc": "2026-10-29T19:23:28.900995+00:00"
+        },
+        "bytesHex": "0000000000000000000000000000000020438cfe720000000000000000000000"
+      },
+      {
+        "name": "AGETemplate::SkillUseCacheTick-descriptor",
+        "receipt": {
+          "name": "AGETemplate::SkillUseCacheTick-descriptor",
+          "address": "0x7373db5f90",
+          "length": 32,
+          "sha256": "71c7b1b44a0946a59fd16a024a086cbb5e4b5963473a2bbdb63f3edd8428dacd",
+          "beforeUtc": "2026-10-29T19:23:29.305594+00:00",
+          "afterUtc": "2026-10-29T19:23:29.338743+00:00"
+        },
+        "bytesHex": "58188ef9720000b41e0000007c000000a01a9d03750000b4552c3093ffffffff"
+      },
+      {
+        "name": "AGETemplate::SkillUseCacheTick-name",
+        "receipt": {
+          "name": "AGETemplate::SkillUseCacheTick-name",
+          "address": "0x75039d1aa0",
+          "length": 64,
+          "sha256": "5fb5ffe12cd066996824f781ddd70985e326141d99163d1d7980c08fe97bf557",
+          "beforeUtc": "2026-10-29T19:23:29.339186+00:00",
+          "afterUtc": "2026-10-29T19:23:29.370463+00:00"
+        },
+        "bytesHex": "41474554656d706c6174653a3a536b696c6c55736543616368655469636b0000027101000000d6cc0000000000000000624465616452656d6f76654e6f496d6d"
+      },
+      {
+        "name": "AGETemplate::SkillUseCacheTick-makers150-168",
+        "receipt": {
+          "name": "AGETemplate::SkillUseCacheTick-makers150-168",
+          "address": "0x7373db60e0",
+          "length": 32,
+          "sha256": "050ced0ba6adddc96df127623a6b058e0e0b9265ff7d25894ffe412dc25b11dd",
+          "beforeUtc": "2026-10-29T19:23:29.370956+00:00",
+          "afterUtc": "2026-10-29T19:23:29.401370+00:00"
+        },
+        "bytesHex": "44fd7afd720000005cfd7afd7200000000000000000000000000000000000000"
+      },
+      {
+        "name": "class-registry-global",
+        "receipt": {
+          "name": "class-registry-global",
+          "address": "0x72ffac6cd8",
+          "length": 8,
+          "sha256": "68da62261783cb0d70e71069ed50a460ec0e23f093d3b06a5bf66692199031fa",
+          "beforeUtc": "2026-10-29T19:23:28.407866+00:00",
+          "afterUtc": "2026-10-29T19:23:28.441188+00:00"
+        },
+        "bytesHex": "b0198203750000b4"
+      },
+      {
+        "name": "class-registry-header",
+        "receipt": {
+          "name": "class-registry-header",
+          "address": "0x75038219b0",
+          "length": 32,
+          "sha256": "c9b76288277279f0411f2bf26b1693de88f4c022de554e4897375573d6e61786",
+          "beforeUtc": "2026-10-29T19:23:28.441596+00:00",
+          "afterUtc": "2026-10-29T19:23:28.471185+00:00"
+        },
+        "bytesHex": "00a0d0a8750000b40000000000a0d0a8ff5f2ff7aaffff6b004000001b220000"
+      },
+      {
+        "name": "registry-row-272",
+        "receipt": {
+          "name": "registry-row-272",
+          "address": "0x75a8d0b100",
+          "length": 16,
+          "sha256": "4aca93ca2c60fb5c00840c991bceac8f7ef4d4fbf7aaf3ffe7ef37d1060300aa",
+          "beforeUtc": "2026-10-29T19:23:28.602396+00:00",
+          "afterUtc": "2026-10-29T19:23:28.636822+00:00"
+        },
+        "bytesHex": "eddc47086e6e656c901ea773730000b4"
+      },
+      {
+        "name": "registry-row-409",
+        "receipt": {
+          "name": "registry-row-409",
+          "address": "0x75a8d0b990",
+          "length": 16,
+          "sha256": "bc19591a70dc41e2c1be3d1073d2881a6da1efe4595d48093dd84e4b7a09497e",
+          "beforeUtc": "2026-10-29T19:23:28.637250+00:00",
+          "afterUtc": "2026-10-29T19:23:28.667309+00:00"
+        },
+        "bytesHex": "2c34d50b6e6e656cd027c273730000b4"
+      },
+      {
+        "name": "registry-row-443",
+        "receipt": {
+          "name": "registry-row-443",
+          "address": "0x75a8d0bbb0",
+          "length": 16,
+          "sha256": "55e23aaa07958c70a2dea0f8931cdfa82a273de8613969d06af61327aa76f425",
+          "beforeUtc": "2026-10-29T19:23:28.698822+00:00",
+          "afterUtc": "2026-10-29T19:23:28.735120+00:00"
+        },
+        "bytesHex": "18a9f80c6e6e656c1095d273730000b4"
+      },
+      {
+        "name": "registry-row-452",
+        "receipt": {
+          "name": "registry-row-452",
+          "address": "0x75a8d0bc40",
+          "length": 16,
+          "sha256": "5d27f094ad02b09ba54c19b6a7615637e77dc6f37a1c228d3fb36d4ed52c7105",
+          "beforeUtc": "2026-10-29T19:23:28.768666+00:00",
+          "afterUtc": "2026-10-29T19:23:28.799341+00:00"
+        },
+        "bytesHex": "854a540d6e6e656c5038cb73730000b4"
+      },
+      {
+        "name": "registry-row-460",
+        "receipt": {
+          "name": "registry-row-460",
+          "address": "0x75a8d0bcc0",
+          "length": 16,
+          "sha256": "97fc588f683ec4b6e24b34a020b760a59f92be72b4f9451cf982367f3a878c44",
+          "beforeUtc": "2026-10-29T19:23:28.735556+00:00",
+          "afterUtc": "2026-10-29T19:23:28.768231+00:00"
+        },
+        "bytesHex": "fcf8840d6e6e656c105bb373730000b4"
+      },
+      {
+        "name": "registry-row-477",
+        "receipt": {
+          "name": "registry-row-477",
+          "address": "0x75a8d0bdd0",
+          "length": 16,
+          "sha256": "80ac107582442e5235390c44640485aff3fc35b4a6af5fd3b55deae177323866",
+          "beforeUtc": "2026-10-29T19:23:28.667752+00:00",
+          "afterUtc": "2026-10-29T19:23:28.698370+00:00"
+        },
+        "bytesHex": "7378e80d6e6e656c5007b673730000b4"
+      },
+      {
+        "name": "registry-row-545",
+        "receipt": {
+          "name": "registry-row-545",
+          "address": "0x75a8d0c210",
+          "length": 16,
+          "sha256": "5cf6f08e33012ff1845e688942027502746e051503856e2e009ab4f3039b3a0b",
+          "beforeUtc": "2026-10-29T19:23:28.571204+00:00",
+          "afterUtc": "2026-10-29T19:23:28.601968+00:00"
+        },
+        "bytesHex": "bd1428106e6e656c5083c173730000b4"
+      },
+      {
+        "name": "registry-row-1091",
+        "receipt": {
+          "name": "registry-row-1091",
+          "address": "0x75a8d0e430",
+          "length": 16,
+          "sha256": "77c602fc21a7c2fb27f9eaca52d8a180e799f888010be192030668a4c312848a",
+          "beforeUtc": "2026-10-29T19:23:28.539940+00:00",
+          "afterUtc": "2026-10-29T19:23:28.570738+00:00"
+        },
+        "bytesHex": "fa8242206e6e656c90d8b473730000b4"
+      },
+      {
+        "name": "registry-row-2182",
+        "receipt": {
+          "name": "registry-row-2182",
+          "address": "0x75a8d12860",
+          "length": 16,
+          "sha256": "c4302625a37fb9644501bfacee4c2f7c1d6e79d5c67a16da9f53fa70abfa668d",
+          "beforeUtc": "2026-10-29T19:23:28.502882+00:00",
+          "afterUtc": "2026-10-29T19:23:28.539423+00:00"
+        },
+        "bytesHex": "e112b6406e6e656c1006d173730000b4"
+      },
+      {
+        "name": "registry-row-4365",
+        "receipt": {
+          "name": "registry-row-4365",
+          "address": "0x75a8d1b0d0",
+          "length": 16,
+          "sha256": "7cae4968861d09d0aa8790ef6a4676108aa13b323381fd7c46f584d19d5fc518",
+          "beforeUtc": "2026-10-29T19:23:28.471661+00:00",
+          "afterUtc": "2026-10-29T19:23:28.502302+00:00"
+        },
+        "bytesHex": "9a9e90816e6e656c10c6d973730000b4"
+      },
+      {
+        "name": "registry-row-4911",
+        "receipt": {
+          "name": "registry-row-4911",
+          "address": "0x75a8d1d2f0",
+          "length": 16,
+          "sha256": "7c0e4b775d252c99edb7237f3df01fdf746a5883cecf9e00419551bef40cff9b",
+          "beforeUtc": "2026-10-29T19:23:28.971718+00:00",
+          "afterUtc": "2026-10-29T19:23:29.003021+00:00"
+        },
+        "bytesHex": "c67ae6906e6e656cd049d973730000b4"
+      },
+      {
+        "name": "registry-row-4946",
+        "receipt": {
+          "name": "registry-row-4946",
+          "address": "0x75a8d1d520",
+          "length": 16,
+          "sha256": "dd061023ed19a64232a903e22be56afc342316f2c26d34d20af50ccb04eb9687",
+          "beforeUtc": "2026-10-29T19:23:29.098020+00:00",
+          "afterUtc": "2026-10-29T19:23:29.135786+00:00"
+        },
+        "bytesHex": "0b4d19926e6e656cd044c073730000b4"
+      },
+      {
+        "name": "registry-row-4963",
+        "receipt": {
+          "name": "registry-row-4963",
+          "address": "0x75a8d1d630",
+          "length": 16,
+          "sha256": "2369e2b35230deafe718842e1aad022fa7832ec754cb0dcecb23425869d336c8",
+          "beforeUtc": "2026-10-29T19:23:29.136265+00:00",
+          "afterUtc": "2026-10-29T19:23:29.169503+00:00"
+        },
+        "bytesHex": "88249d926e6e656cd0dedc73730000b4"
+      },
+      {
+        "name": "registry-row-4972",
+        "receipt": {
+          "name": "registry-row-4972",
+          "address": "0x75a8d1d6c0",
+          "length": 16,
+          "sha256": "732530a30b7dddc6415f7a4de21b89b4a6a7394b12fdf4cf97f37bacb7017023",
+          "beforeUtc": "2026-10-29T19:23:29.169991+00:00",
+          "afterUtc": "2026-10-29T19:23:29.210565+00:00"
+        },
+        "bytesHex": "f3a4e5926e6e656c509dc573730000b4"
+      },
+      {
+        "name": "registry-row-4976",
+        "receipt": {
+          "name": "registry-row-4976",
+          "address": "0x75a8d1d700",
+          "length": 16,
+          "sha256": "85f0e686914c31230b7683c90f6828c47e489244332b2171cc9875df54f0b99a",
+          "beforeUtc": "2026-10-29T19:23:29.210986+00:00",
+          "afterUtc": "2026-10-29T19:23:29.241809+00:00"
+        },
+        "bytesHex": "51762f936e6e656c5079d573730000b4"
+      },
+      {
+        "name": "registry-row-4977",
+        "receipt": {
+          "name": "registry-row-4977",
+          "address": "0x75a8d1d710",
+          "length": 16,
+          "sha256": "07709414d2109c564ef19f9be1efc2f0c4c90de3445dee0f1ebd4a09c6600659",
+          "beforeUtc": "2026-10-29T19:23:29.275395+00:00",
+          "afterUtc": "2026-10-29T19:23:29.305189+00:00"
+        },
+        "bytesHex": "552c30936e6e656c905fdb73730000b4"
+      },
+      {
+        "name": "registry-row-4978",
+        "receipt": {
+          "name": "registry-row-4978",
+          "address": "0x75a8d1d720",
+          "length": 16,
+          "sha256": "155e505df2c8edeb01847ac63be8db1f8f9dfc21eace88a8d4f0ad9a757a3958",
+          "beforeUtc": "2026-10-29T19:23:29.242241+00:00",
+          "afterUtc": "2026-10-29T19:23:29.274948+00:00"
+        },
+        "bytesHex": "284a31936e6e656c50f46074730000b4"
+      },
+      {
+        "name": "registry-row-4980",
+        "receipt": {
+          "name": "registry-row-4980",
+          "address": "0x75a8d1d740",
+          "length": 16,
+          "sha256": "b58b3bd47594b526225c70338a57c296a04bf44e5b8a19d8a2ad411bbb2be13c",
+          "beforeUtc": "2026-10-29T19:23:29.066386+00:00",
+          "afterUtc": "2026-10-29T19:23:29.097533+00:00"
+        },
+        "bytesHex": "51343e936e6e656c9020bf73730000b4"
+      },
+      {
+        "name": "registry-row-5048",
+        "receipt": {
+          "name": "registry-row-5048",
+          "address": "0x75a8d1db80",
+          "length": 16,
+          "sha256": "1f14be91e9b65f316304e3fa647bbcc85642e31c75d684c87755b14988fdee99",
+          "beforeUtc": "2026-10-29T19:23:29.035582+00:00",
+          "afterUtc": "2026-10-29T19:23:29.065957+00:00"
+        },
+        "bytesHex": "eda931956e6e656c1068bc73730000b4"
+      },
+      {
+        "name": "registry-row-5184",
+        "receipt": {
+          "name": "registry-row-5184",
+          "address": "0x75a8d1e400",
+          "length": 16,
+          "sha256": "63986a6af1c9ce044d6165f1d26882d9a26f9a38b6a58d64ef3becdf69301d50",
+          "beforeUtc": "2026-10-29T19:23:29.003454+00:00",
+          "afterUtc": "2026-10-29T19:23:29.035152+00:00"
+        },
+        "bytesHex": "f5007d996e6e656c5010c073730000b4"
+      },
+      {
+        "name": "registry-row-5457",
+        "receipt": {
+          "name": "registry-row-5457",
+          "address": "0x75a8d1f510",
+          "length": 16,
+          "sha256": "1320328cc523d8ae84dee3ab8ed613acde1717e965a47c615de10d8d4871ff57",
+          "beforeUtc": "2026-10-29T19:23:28.933477+00:00",
+          "afterUtc": "2026-10-29T19:23:28.971269+00:00"
+        },
+        "bytesHex": "afb6b1a16e6e656c505db973730000b4"
+      },
+      {
+        "name": "registry-row-6548",
+        "receipt": {
+          "name": "registry-row-6548",
+          "address": "0x75a8d23940",
+          "length": 16,
+          "sha256": "2981d8e6145f6f02f9399fe900063f700bb657bfc606a2f8b8b1e7126862bce2",
+          "beforeUtc": "2026-10-29T19:23:28.901609+00:00",
+          "afterUtc": "2026-10-29T19:23:28.933008+00:00"
+        },
+        "bytesHex": "87ebfcc1223a3336504ed073730000b4"
+      }
+    ],
+    "qualification": "October29 metadata endpoint, host HOU169 paused; shared class identity only, not a current Angela cast/template instance. Sequential equality is not atomicity."
+  },
+  "pointerJoins": {
+    "0x4a9fb30": "0x28e9d38",
+    "0x49fec00": "0x28e9d7c",
+    "0x4aaec68": "0x2a6cab8",
+    "0x4ac74b8": "0x2c60fec"
+  },
+  "code": [
+    {
+      "name": "whole typed default maker thunk",
+      "rva": "0x28e9d44",
+      "length": 12,
+      "bytesHex": "a80d01d0019945f920001fd6",
+      "sha256": "d1ead8e6a1e7c043bd2c0fb9b59a8df90039111e5f54200ff63c8f615af58bbf",
+      "instructions": [
+        "28e9d44: adrp x8, #0x4a9f000",
+        "28e9d48: ldr x1, [x8, #0xb30]",
+        "28e9d4c: br x1"
+      ]
+    },
+    {
+      "name": "whole placement bridge thunk",
+      "rva": "0x28e9d38",
+      "length": 12,
+      "bytesHex": "a10801b0210030916b08da17",
+      "sha256": "621efe21b9e9dab34260c7b01ad0ac111c5e53e4364e01781d5ef2e1d013d86c",
+      "instructions": [
+        "28e9d38: adrp x1, #0x49fe000",
+        "28e9d3c: add x1, x1, #0xc00",
+        "28e9d40: b #0x1f6beec"
+      ]
+    },
+    {
+      "name": "whole generic placement bridge",
+      "rva": "0x1f6beec",
+      "length": 48,
+      "bytesHex": "f44fbea9fd7b01a9fd430091280040f9f30300aa680000b4e00313aa00013fd6fd7b41a9e00313aaf44fc2a8c0035fd6",
+      "sha256": "afefbb1879bd7e8c66244c3d0eb6d1b257bb754eae92e2acb8a5d6924d12da43",
+      "instructions": [
+        "1f6beec: stp x20, x19, [sp, #-0x20]!",
+        "1f6bef0: stp x29, x30, [sp, #0x10]",
+        "1f6bef4: add x29, sp, #0x10",
+        "1f6bef8: ldr x8, [x1]",
+        "1f6befc: mov x19, x0",
+        "1f6bf00: cbz x8, #0x1f6bf0c",
+        "1f6bf04: mov x0, x19",
+        "1f6bf08: blr x8",
+        "1f6bf0c: ldp x29, x30, [sp, #0x10]",
+        "1f6bf10: mov x0, x19",
+        "1f6bf14: ldp x20, x19, [sp], #0x20",
+        "1f6bf18: ret "
+      ]
+    },
+    {
+      "name": "whole selected template constructor",
+      "rva": "0x28e9d7c",
+      "length": 140,
+      "bytesHex": "fe0f1ef8f44f01a969eb00f0f30300aa00e4006f0800ecd229213b911f0800b91f3800b9081800f9090000f9008000ad1f3c00b91f2000f93608da97a8eb00b008212e91680200f9e00313aa3108da97e0e5002fc9eb00f00820805229213f917f2205b8690200f968a20079602600fde00313aa2708da9768560191682200f9f44f41a9fe0742f8c0035fd6",
+      "sha256": "caaba83e4921084f4f696369b46a94d92db6e7cc6cd5fdffb0ab40fc7b1e6ecd",
+      "instructions": [
+        "28e9d7c: str x30, [sp, #-0x20]!",
+        "28e9d80: stp x20, x19, [sp, #0x10]",
+        "28e9d84: adrp x9, #0x4658000",
+        "28e9d88: mov x19, x0",
+        "28e9d8c: movi v0.2d, #0000000000000000",
+        "28e9d90: mov x8, #0x6000000000000000",
+        "28e9d94: add x9, x9, #0xec8",
+        "28e9d98: str wzr, [x0, #8]",
+        "28e9d9c: str wzr, [x0, #0x38]",
+        "28e9da0: str x8, [x0, #0x30]",
+        "28e9da4: str x9, [x0]",
+        "28e9da8: stp q0, q0, [x0, #0x10]",
+        "28e9dac: str wzr, [x0, #0x3c]",
+        "28e9db0: str xzr, [x0, #0x40]",
+        "28e9db4: bl #0x1f6be8c",
+        "28e9db8: adrp x8, #0x465e000",
+        "28e9dbc: add x8, x8, #0xb88",
+        "28e9dc0: str x8, [x19]",
+        "28e9dc4: mov x0, x19",
+        "28e9dc8: bl #0x1f6be8c",
+        "28e9dcc: movi d0, #0x000000ffffffff",
+        "28e9dd0: adrp x9, #0x4664000",
+        "28e9dd4: mov w8, #0x100",
+        "28e9dd8: add x9, x9, #0xfc8",
+        "28e9ddc: stur wzr, [x19, #0x52]",
+        "28e9de0: str x9, [x19]",
+        "28e9de4: strh w8, [x19, #0x50]",
+        "28e9de8: str d0, [x19, #0x48]",
+        "28e9dec: mov x0, x19",
+        "28e9df0: bl #0x1f6be8c",
+        "28e9df4: add x8, x19, #0x55",
+        "28e9df8: str x8, [x19, #0x40]",
+        "28e9dfc: ldp x20, x19, [sp, #0x10]",
+        "28e9e00: ldr x30, [sp], #0x20",
+        "28e9e04: ret "
+      ]
+    }
+  ],
+  "ownDerivedStores": {
+    "start": "0x28e9dcc",
+    "stopBefore": "0x28e9df0",
+    "relative48Through55BytesHex": "ffffffff00000000000100000000",
+    "followingPoisonUntouched": true,
+    "fields": {
+      "targetId": -1,
+      "useSkillFlag": 0,
+      "excuteRotation": false,
+      "excuteMoveCmd": true,
+      "excuteCommonAtk": false,
+      "onlyExecImmediateSkill": false,
+      "useChargingCache": false,
+      "dynamicMask": 0
+    }
+  },
+  "defaults": {
+    "targetId": -1,
+    "useSkillFlag": 0,
+    "excuteRotation": false,
+    "excuteMoveCmd": true,
+    "excuteCommonAtk": false,
+    "onlyExecImmediateSkill": false,
+    "useChargingCache": false,
+    "dynamicMask": 0
+  },
+  "roots": [
+    {
+      "skillId": 14210,
+      "track": {
+        "index": 13,
+        "typeHash": "0xd544a85",
+        "eventClass": "AGE::SkillUseCacheTick",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 1279,
+            "startMs": 350,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 72,
+                "sourceByteOffset": 1291,
+                "rawHex": "0000000000"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "skillId": 14220,
+      "track": {
+        "index": 11,
+        "typeHash": "0xd544a85",
+        "eventClass": "AGE::SkillUseCacheTick",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 914,
+            "startMs": 300,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 72,
+                "sourceByteOffset": 926,
+                "rawHex": "0000000000"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "fixtures": [
+    {
+      "skillId": 14210,
+      "kind": "empty",
+      "sourceOverrides": {
+        "targetId": 0
+      },
+      "effectiveFields": {
+        "targetId": 0,
+        "useSkillFlag": 0,
+        "excuteRotation": false,
+        "excuteMoveCmd": true,
+        "excuteCommonAtk": false,
+        "onlyExecImmediateSkill": false,
+        "useChargingCache": false,
+        "dynamicMask": 0
+      },
+      "nativeCalls": [
+        {
+          "kind": "native-cache-use",
+          "flags": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "controllerCalls": [
+        {
+          "kind": "global-row-lookup",
+          "key": 1198
+        }
+      ],
+      "after": {
+        "enabled": false,
+        "enteredAt": 66,
+        "listStartsAt": 0,
+        "maxCacheNum": 0,
+        "commonAttackIgnoredUntil": 416,
+        "slots": [],
+        "tags": []
+      },
+      "constructor": {
+        "fields": {
+          "targetId": -1,
+          "useSkillFlag": 0,
+          "excuteRotation": false,
+          "excuteMoveCmd": true,
+          "excuteCommonAtk": false,
+          "onlyExecImmediateSkill": false,
+          "useChargingCache": false,
+          "dynamicMask": 0
+        },
+        "compiledVtable": "0x4664fc8",
+        "dynamicMaskRelativeOffset": 85,
+        "calls": [
+          {
+            "kind": "identity-constructor-relocation-endpoint"
+          },
+          {
+            "kind": "identity-constructor-relocation-endpoint"
+          },
+          {
+            "kind": "identity-constructor-relocation-endpoint"
+          }
+        ]
+      }
+    },
+    {
+      "skillId": 14210,
+      "kind": "ready",
+      "sourceOverrides": {
+        "targetId": 0
+      },
+      "effectiveFields": {
+        "targetId": 0,
+        "useSkillFlag": 0,
+        "excuteRotation": false,
+        "excuteMoveCmd": true,
+        "excuteCommonAtk": false,
+        "onlyExecImmediateSkill": false,
+        "useChargingCache": false,
+        "dynamicMask": 0
+      },
+      "nativeCalls": [
+        {
+          "kind": "native-cache-use",
+          "flags": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "controllerCalls": [
+        {
+          "kind": "global-row-lookup",
+          "key": 1198
+        },
+        {
+          "kind": "admitted-ready-owner"
+        },
+        {
+          "kind": "controller-replay",
+          "slot": 2,
+          "tag": 7,
+          "frameIndex": 6,
+          "fromCache": 1,
+          "queueSlots": [
+            2
+          ]
+        },
+        {
+          "kind": "success-notification",
+          "slot": 2
+        }
+      ],
+      "after": {
+        "enabled": false,
+        "enteredAt": 66,
+        "listStartsAt": 0,
+        "maxCacheNum": 0,
+        "commonAttackIgnoredUntil": 0,
+        "slots": [],
+        "tags": []
+      },
+      "constructor": {
+        "fields": {
+          "targetId": -1,
+          "useSkillFlag": 0,
+          "excuteRotation": false,
+          "excuteMoveCmd": true,
+          "excuteCommonAtk": false,
+          "onlyExecImmediateSkill": false,
+          "useChargingCache": false,
+          "dynamicMask": 0
+        },
+        "compiledVtable": "0x4664fc8",
+        "dynamicMaskRelativeOffset": 85,
+        "calls": [
+          {
+            "kind": "identity-constructor-relocation-endpoint"
+          },
+          {
+            "kind": "identity-constructor-relocation-endpoint"
+          },
+          {
+            "kind": "identity-constructor-relocation-endpoint"
+          }
+        ]
+      }
+    },
+    {
+      "skillId": 14210,
+      "kind": "unready",
+      "sourceOverrides": {
+        "targetId": 0
+      },
+      "effectiveFields": {
+        "targetId": 0,
+        "useSkillFlag": 0,
+        "excuteRotation": false,
+        "excuteMoveCmd": true,
+        "excuteCommonAtk": false,
+        "onlyExecImmediateSkill": false,
+        "useChargingCache": false,
+        "dynamicMask": 0
+      },
+      "nativeCalls": [
+        {
+          "kind": "native-cache-use",
+          "flags": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "controllerCalls": [
+        {
+          "kind": "global-row-lookup",
+          "key": 1198
+        }
+      ],
+      "after": {
+        "enabled": false,
+        "enteredAt": 66,
+        "listStartsAt": 0,
+        "maxCacheNum": 0,
+        "commonAttackIgnoredUntil": 0,
+        "slots": [],
+        "tags": []
+      },
+      "constructor": {
+        "fields": {
+          "targetId": -1,
+          "useSkillFlag": 0,
+          "excuteRotation": false,
+          "excuteMoveCmd": true,
+          "excuteCommonAtk": false,
+          "onlyExecImmediateSkill": false,
+          "useChargingCache": false,
+          "dynamicMask": 0
+        },
+        "compiledVtable": "0x4664fc8",
+        "dynamicMaskRelativeOffset": 85,
+        "calls": [
+          {
+            "kind": "identity-constructor-relocation-endpoint"
+          },
+          {
+            "kind": "identity-constructor-relocation-endpoint"
+          },
+          {
+            "kind": "identity-constructor-relocation-endpoint"
+          }
+        ]
+      }
+    },
+    {
+      "skillId": 14210,
+      "kind": "rejected",
+      "sourceOverrides": {
+        "targetId": 0
+      },
+      "effectiveFields": {
+        "targetId": 0,
+        "useSkillFlag": 0,
+        "excuteRotation": false,
+        "excuteMoveCmd": true,
+        "excuteCommonAtk": false,
+        "onlyExecImmediateSkill": false,
+        "useChargingCache": false,
+        "dynamicMask": 0
+      },
+      "nativeCalls": [
+        {
+          "kind": "native-cache-use",
+          "flags": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "controllerCalls": [
+        {
+          "kind": "global-row-lookup",
+          "key": 1198
+        },
+        {
+          "kind": "admitted-ready-owner"
+        },
+        {
+          "kind": "controller-replay",
+          "slot": 2,
+          "tag": 7,
+          "frameIndex": 6,
+          "fromCache": 1,
+          "queueSlots": [
+            2
+          ]
+        },
+        {
+          "kind": "failure-notification",
+          "slot": 2
+        }
+      ],
+      "after": {
+        "enabled": false,
+        "enteredAt": 66,
+        "listStartsAt": 0,
+        "maxCacheNum": 0,
+        "commonAttackIgnoredUntil": 0,
+        "slots": [],
+        "tags": []
+      },
+      "constructor": {
+        "fields": {
+          "targetId": -1,
+          "useSkillFlag": 0,
+          "excuteRotation": false,
+          "excuteMoveCmd": true,
+          "excuteCommonAtk": false,
+          "onlyExecImmediateSkill": false,
+          "useChargingCache": false,
+          "dynamicMask": 0
+        },
+        "compiledVtable": "0x4664fc8",
+        "dynamicMaskRelativeOffset": 85,
+        "calls": [
+          {
+            "kind": "identity-constructor-relocation-endpoint"
+          },
+          {
+            "kind": "identity-constructor-relocation-endpoint"
+          },
+          {
+            "kind": "identity-constructor-relocation-endpoint"
+          }
+        ]
+      }
+    },
+    {
+      "skillId": 14220,
+      "kind": "empty",
+      "sourceOverrides": {
+        "targetId": 0
+      },
+      "effectiveFields": {
+        "targetId": 0,
+        "useSkillFlag": 0,
+        "excuteRotation": false,
+        "excuteMoveCmd": true,
+        "excuteCommonAtk": false,
+        "onlyExecImmediateSkill": false,
+        "useChargingCache": false,
+        "dynamicMask": 0
+      },
+      "nativeCalls": [
+        {
+          "kind": "native-cache-use",
+          "flags": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "controllerCalls": [
+        {
+          "kind": "global-row-lookup",
+          "key": 1198
+        }
+      ],
+      "after": {
+        "enabled": false,
+        "enteredAt": 66,
+        "listStartsAt": 0,
+        "maxCacheNum": 0,
+        "commonAttackIgnoredUntil": 0,
+        "slots": [],
+        "tags": []
+      },
+      "constructor": {
+        "fields": {
+          "targetId": -1,
+          "useSkillFlag": 0,
+          "excuteRotation": false,
+          "excuteMoveCmd": true,
+          "excuteCommonAtk": false,
+          "onlyExecImmediateSkill": false,
+          "useChargingCache": false,
+          "dynamicMask": 0
+        },
+        "compiledVtable": "0x4664fc8",
+        "dynamicMaskRelativeOffset": 85,
+        "calls": [
+          {
+            "kind": "identity-constructor-relocation-endpoint"
+          },
+          {
+            "kind": "identity-constructor-relocation-endpoint"
+          },
+          {
+            "kind": "identity-constructor-relocation-endpoint"
+          }
+        ]
+      }
+    },
+    {
+      "skillId": 14220,
+      "kind": "ready",
+      "sourceOverrides": {
+        "targetId": 0
+      },
+      "effectiveFields": {
+        "targetId": 0,
+        "useSkillFlag": 0,
+        "excuteRotation": false,
+        "excuteMoveCmd": true,
+        "excuteCommonAtk": false,
+        "onlyExecImmediateSkill": false,
+        "useChargingCache": false,
+        "dynamicMask": 0
+      },
+      "nativeCalls": [
+        {
+          "kind": "native-cache-use",
+          "flags": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "controllerCalls": [
+        {
+          "kind": "global-row-lookup",
+          "key": 1198
+        },
+        {
+          "kind": "admitted-ready-owner"
+        },
+        {
+          "kind": "controller-replay",
+          "slot": 1,
+          "tag": 7,
+          "frameIndex": 6,
+          "fromCache": 1,
+          "queueSlots": [
+            1
+          ]
+        },
+        {
+          "kind": "success-notification",
+          "slot": 1
+        }
+      ],
+      "after": {
+        "enabled": false,
+        "enteredAt": 66,
+        "listStartsAt": 0,
+        "maxCacheNum": 0,
+        "commonAttackIgnoredUntil": 0,
+        "slots": [],
+        "tags": []
+      },
+      "constructor": {
+        "fields": {
+          "targetId": -1,
+          "useSkillFlag": 0,
+          "excuteRotation": false,
+          "excuteMoveCmd": true,
+          "excuteCommonAtk": false,
+          "onlyExecImmediateSkill": false,
+          "useChargingCache": false,
+          "dynamicMask": 0
+        },
+        "compiledVtable": "0x4664fc8",
+        "dynamicMaskRelativeOffset": 85,
+        "calls": [
+          {
+            "kind": "identity-constructor-relocation-endpoint"
+          },
+          {
+            "kind": "identity-constructor-relocation-endpoint"
+          },
+          {
+            "kind": "identity-constructor-relocation-endpoint"
+          }
+        ]
+      }
+    },
+    {
+      "skillId": 14220,
+      "kind": "unready",
+      "sourceOverrides": {
+        "targetId": 0
+      },
+      "effectiveFields": {
+        "targetId": 0,
+        "useSkillFlag": 0,
+        "excuteRotation": false,
+        "excuteMoveCmd": true,
+        "excuteCommonAtk": false,
+        "onlyExecImmediateSkill": false,
+        "useChargingCache": false,
+        "dynamicMask": 0
+      },
+      "nativeCalls": [
+        {
+          "kind": "native-cache-use",
+          "flags": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "controllerCalls": [
+        {
+          "kind": "global-row-lookup",
+          "key": 1198
+        }
+      ],
+      "after": {
+        "enabled": false,
+        "enteredAt": 66,
+        "listStartsAt": 0,
+        "maxCacheNum": 0,
+        "commonAttackIgnoredUntil": 0,
+        "slots": [],
+        "tags": []
+      },
+      "constructor": {
+        "fields": {
+          "targetId": -1,
+          "useSkillFlag": 0,
+          "excuteRotation": false,
+          "excuteMoveCmd": true,
+          "excuteCommonAtk": false,
+          "onlyExecImmediateSkill": false,
+          "useChargingCache": false,
+          "dynamicMask": 0
+        },
+        "compiledVtable": "0x4664fc8",
+        "dynamicMaskRelativeOffset": 85,
+        "calls": [
+          {
+            "kind": "identity-constructor-relocation-endpoint"
+          },
+          {
+            "kind": "identity-constructor-relocation-endpoint"
+          },
+          {
+            "kind": "identity-constructor-relocation-endpoint"
+          }
+        ]
+      }
+    },
+    {
+      "skillId": 14220,
+      "kind": "rejected",
+      "sourceOverrides": {
+        "targetId": 0
+      },
+      "effectiveFields": {
+        "targetId": 0,
+        "useSkillFlag": 0,
+        "excuteRotation": false,
+        "excuteMoveCmd": true,
+        "excuteCommonAtk": false,
+        "onlyExecImmediateSkill": false,
+        "useChargingCache": false,
+        "dynamicMask": 0
+      },
+      "nativeCalls": [
+        {
+          "kind": "native-cache-use",
+          "flags": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "controllerCalls": [
+        {
+          "kind": "global-row-lookup",
+          "key": 1198
+        },
+        {
+          "kind": "admitted-ready-owner"
+        },
+        {
+          "kind": "controller-replay",
+          "slot": 1,
+          "tag": 7,
+          "frameIndex": 6,
+          "fromCache": 1,
+          "queueSlots": [
+            1
+          ]
+        },
+        {
+          "kind": "failure-notification",
+          "slot": 1
+        }
+      ],
+      "after": {
+        "enabled": false,
+        "enteredAt": 66,
+        "listStartsAt": 0,
+        "maxCacheNum": 0,
+        "commonAttackIgnoredUntil": 0,
+        "slots": [],
+        "tags": []
+      },
+      "constructor": {
+        "fields": {
+          "targetId": -1,
+          "useSkillFlag": 0,
+          "excuteRotation": false,
+          "excuteMoveCmd": true,
+          "excuteCommonAtk": false,
+          "onlyExecImmediateSkill": false,
+          "useChargingCache": false,
+          "dynamicMask": 0
+        },
+        "compiledVtable": "0x4664fc8",
+        "dynamicMaskRelativeOffset": 85,
+        "calls": [
+          {
+            "kind": "identity-constructor-relocation-endpoint"
+          },
+          {
+            "kind": "identity-constructor-relocation-endpoint"
+          },
+          {
+            "kind": "identity-constructor-relocation-endpoint"
+          }
+        ]
+      }
+    }
+  ],
+  "contract": [
+    "The preserved typed registry binds AGETemplate::SkillUseCacheTick to maker15028e9d44. Actual thunk4a9fb30\u219228e9d38\u21921f6beec uses callback49fec00\u219228e9d7c. Source own stores set move=true, rotation/common/immediate/charging=false, skill mask0 and target-1.",
+    "Own derived stores execute against poison before a base callback. Whole original typed placement and constructor also execute under an explicit identity relocation endpoint; no current runtime override is inferred.",
+    "Both ordinary source cache Ticks override only targetId0. Whole original Tick2a6c8a8 calls actual cache use2c60fec with flags0/1/0/0/0. Empty, ready, unready and rejected-controller cases preserve the existing source skill-frame attempt/removal behavior with no stored movement frame."
+  ],
+  "limits": [
+    "The capture authenticates its October29 metadata endpoint, not present publication. Current relocation-table field overrides, different constructors/providers, dynamic operands and loaded template instances remain unobserved.",
+    "No move frame is supplied in the default Tick fixtures. Independent explicitly prepared movement fixtures establish move-state priority, while release/stop routing, D6 processing, complete controller acceptance and cached-tap Game integration remain separate.",
+    "No runtime performance or physical-phone claim; full Android12.1.1.6/rev5193994 parity is incomplete."
+  ]
+}
