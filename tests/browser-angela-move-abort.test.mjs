@@ -62,3 +62,23 @@ test('lab held/released caster commands reproduce Q and E movement handoff and p
  }
  assert.throws(()=>new SimulationSession({scenario:'hou-yi-s2',hero:'arthur',seed:42,rank:1,spinTarget:'hero'}).command('hold-caster-move'),/belong/);
 });
+
+test('released player movement remains stationary through both complete ordinary casts',()=>{
+ for(const index of [0,1]){
+  const f=fixture(index),start={...f.p.pos};for(let i=0;i<4;i++)f.paired();assert.deepEqual(f.p.pos,start);
+  f.input({x:0,y:0});for(let i=0;i<20;i++)f.paired();assert.deepEqual(f.p.pos,start);assert.equal(f.root().ended,true);
+  const d=f.g.renderState(),cast=index===0?d.angelaS1Root:d.angelaS2Root;assert.equal(cast.interrupted,0);assert.equal(cast.cooldownStarts,1);
+ }
+});
+
+test('player release preserves a queued E and spends its cost only at its cache Tick',()=>{
+ const f=fixture(),start={...f.p.pos};f.action(66);const mana=f.p.mana;assert.equal(f.g.castSkill(1),true);assert.equal(f.p.mana,mana);
+ f.input({x:0,y:0});f.action(285);assert.equal(f.g.renderState().angelaS2Root.accepted,1);assert.ok(f.p.mana<mana);assert.deepEqual(f.p.pos,start);
+ f.action(66);f.move();assert.deepEqual(f.p.pos,start);assert.equal(f.g.renderState().angelaS2Root.cooldownStarts,1);assert.equal(f.root().stopQueued,false);
+});
+
+test('release also stops a pending Actor phase while paused in the held-input profile',()=>{
+ const f=fixture(),start={...f.p.pos};f.action(351);assert.equal(f.g.updateNativeLogic(66),true);f.input({x:0,y:0});f.g.paused=true;
+ assert.equal(f.g.updateNativeActors(66),true);assert.deepEqual(f.p.pos,start);assert.equal(f.root().stopQueued,false);assert.equal(f.g.updateNativeLogic(66),false);
+ f.g.paused=false;f.paired();assert.deepEqual(f.p.pos,start);
+});

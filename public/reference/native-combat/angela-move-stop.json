@@ -1,0 +1,1149 @@
+{
+  "schema": "native-angela-move-stop-v1",
+  "scope": "Offline original named StopMoveCmd raw handler/producer/constructor/executor, ordinary actor-role dispatch and historically captured normal-command callback. Deferred queue execution and managed release-to-packet publication remain separate.",
+  "generator": {
+    "path": "tools/extraction/build_native_angela_move_stop.py",
+    "sha256": "21c024c3d7944723edf5514e95baca026e1f9b111ca1b9d3c35032f3d462f7cb"
+  },
+  "harness": {
+    "path": "tools/extraction/native_angela_input_cache_fixture.py",
+    "sha256": "bd4705462896c7e4fb69713f511014741aecb7192d355407df57661b5fb51a29"
+  },
+  "nativeImage": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/gamecore-live-executable/libGameCore-live-code.so",
+    "sha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+  },
+  "dependencies": [
+    {
+      "url": "/reference/native-navigation/player-request-routes.json",
+      "sha256": "5e5dcec1f9be3520319e45ad936853e929a517fb5d40093b1e412d7d0fde0f06"
+    },
+    {
+      "url": "/reference/native-navigation/joystick-direction-observation.json",
+      "sha256": "640ea6b215220f8344cab841d87e56bc2a3309cc16decd162ccad92884f9adab"
+    },
+    {
+      "url": "/reference/native-combat/angela-move-cache.json",
+      "sha256": "b8e6143873474b420f7ffeefa7ee2257ef5255a5020b97e9327480600f2ac04a"
+    }
+  ],
+  "classBinding": {
+    "name": "StopMoveCmd",
+    "nameRva": "0x104d7d5",
+    "nameBytesHex": "53746f704d6f7665436d6400",
+    "classInfoGetter": "0x227d0a8",
+    "factory": "0x39bbc98",
+    "constructor": "0x227d4a4",
+    "compiledVtable": "0x457d7a0",
+    "executeVirtualOffset": "0x68",
+    "executeThunk": "0x227d498",
+    "executor": "0x227d15c",
+    "commandType": 3
+  },
+  "capturedControllerCallback": {
+    "bias": "0x72faec6000",
+    "slot": "0x2c8",
+    "target": "0x35a78bc",
+    "slotCapture": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T23:56:45.994244+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72f986b270",
+        "length": 8,
+        "sha256": "dc815b2ea15e8cd2f8a38bbaa13007c11cf3c574379041d6659d1b7cf2d44819",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-direction-route-slots-1028-i-controller-slot0x2c8.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "bcd846fe72000000"
+    },
+    "codeCapture": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T23:56:46.110238+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fe46d8bc",
+        "length": 144,
+        "sha256": "0bc699abd32fd9bef161ac531f439b5134d2eac00f5fdff30994afe8d3ba99c3",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-direction-route-slots-1028-i-controller-code0x2c8.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "28a800b000402391021144f940001fd628ac0090028d46f940001fd628a800b000c02391021144f940001fd628ac0090029546f940001fd6fe0f1ef8f44f01a934a800b0f30300aa0040239188da43f900013fd660c2239181da43f9f44f41a9fe0742f820001fd628ac0090019d46f920001fd6080840f9086540f900814339c0035fd628ac009001a546f920001fd6"
+    },
+    "qualification": "Historical HOU169/gen14 slot endpoint, not current stop delivery; callback appends normal queue8d0, distinct from other event queue8f0."
+  },
+  "pointerJoins": {
+    "0x4bbf2f8": "0x3ea9fe8",
+    "0x4b6c330": "0x39bbc98",
+    "0x4a462b0": "0x227d0a8",
+    "0x49e25f0": "0x3a6b950",
+    "0x4b75118": "0x3a6b940",
+    "0x49fc2e0": "0x227d4a4",
+    "0x457d808": "0x227d498",
+    "0x4a462c8": "0x227d15c",
+    "0x4bd72a8": "0x40a68b0",
+    "0x4ade870": "0x2ebc34c",
+    "0x4ade7f0": "0x2ebbe64",
+    "0x4aac820": "0x2a30b44"
+  },
+  "code": [
+    {
+      "name": "whole raw/packed handler body; protocol table index not inferred",
+      "rva": "0x3eb65b0",
+      "length": 192,
+      "bytesHex": "ffc300d1fe5701a9f44f02a9f30300aa61010036680240f9fe5741a909210091690200f9496800b0f44f42a900054029227d41f9ffc3009140001fd6f403022a756800d05f04007220020054a83240f9e0330091e10313aae203142a2300805200013fd69f061e7280010054a83240f9e0230091e10313aae203142a8300805200013fd6e10b40b906000014ff0f00b99f061e72c1feff54e1031f2aff0b00b9486800b0e00f40b9087d41f900013fd6f44f42a9fe5741a9ffc30091c0035fd6",
+      "sha256": "5d8a038a2484481e4cb733d491ffbff991f35519dd2bcf2e76b50853e5750510",
+      "instructions": [
+        "3eb65b0: sub sp, sp, #0x30",
+        "3eb65b4: stp x30, x21, [sp, #0x10]",
+        "3eb65b8: stp x20, x19, [sp, #0x20]",
+        "3eb65bc: mov x19, x0",
+        "3eb65c0: tbz w1, #0, #0x3eb65ec",
+        "3eb65c4: ldr x8, [x19]",
+        "3eb65c8: ldp x30, x21, [sp, #0x10]",
+        "3eb65cc: add x9, x8, #8",
+        "3eb65d0: str x9, [x19]",
+        "3eb65d4: adrp x9, #0x4bbf000",
+        "3eb65d8: ldp x20, x19, [sp, #0x20]",
+        "3eb65dc: ldp w0, w1, [x8]",
+        "3eb65e0: ldr x2, [x9, #0x2f8]",
+        "3eb65e4: add sp, sp, #0x30",
+        "3eb65e8: br x2",
+        "3eb65ec: mov w20, w2",
+        "3eb65f0: adrp x21, #0x4bc4000",
+        "3eb65f4: tst w2, #3",
+        "3eb65f8: b.eq #0x3eb663c",
+        "3eb65fc: ldr x8, [x21, #0x60]",
+        "3eb6600: add x0, sp, #0xc",
+        "3eb6604: mov x1, x19",
+        "3eb6608: mov w2, w20",
+        "3eb660c: mov w3, #1",
+        "3eb6610: blr x8",
+        "3eb6614: tst w20, #0xc",
+        "3eb6618: b.eq #0x3eb6648",
+        "3eb661c: ldr x8, [x21, #0x60]",
+        "3eb6620: add x0, sp, #8",
+        "3eb6624: mov x1, x19",
+        "3eb6628: mov w2, w20",
+        "3eb662c: mov w3, #4",
+        "3eb6630: blr x8",
+        "3eb6634: ldr w1, [sp, #8]",
+        "3eb6638: b #0x3eb6650",
+        "3eb663c: str wzr, [sp, #0xc]",
+        "3eb6640: tst w20, #0xc",
+        "3eb6644: b.ne #0x3eb661c",
+        "3eb6648: mov w1, wzr",
+        "3eb664c: str wzr, [sp, #8]",
+        "3eb6650: adrp x8, #0x4bbf000",
+        "3eb6654: ldr w0, [sp, #0xc]",
+        "3eb6658: ldr x8, [x8, #0x2f8]",
+        "3eb665c: blr x8",
+        "3eb6660: ldp x20, x19, [sp, #0x20]",
+        "3eb6664: ldp x30, x21, [sp, #0x10]",
+        "3eb6668: add sp, sp, #0x30",
+        "3eb666c: ret "
+      ]
+    },
+    {
+      "name": "whole StopMoveCmd producer",
+      "rva": "0x3ea9fe8",
+      "length": 160,
+      "bytesHex": "ff0301d1fe5702a9f44f03a9285800d0096600f0f403002ae0031faaf303012a08f947f9299941f9150140f9e823009120013fd6e80740f96900805209610039e96300b0144d0229a80240f900d141f928c140f9e123009100013fd6e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6f44f43a9fe5742a9ff030191c0035fd6",
+      "sha256": "ea50519934cd944ec2d6832293d0f3a7a34ae85eca8b6ae900122c5aae6048cc",
+      "instructions": [
+        "3ea9fe8: sub sp, sp, #0x40",
+        "3ea9fec: stp x30, x21, [sp, #0x20]",
+        "3ea9ff0: stp x20, x19, [sp, #0x30]",
+        "3ea9ff4: adrp x8, #0x49af000",
+        "3ea9ff8: adrp x9, #0x4b6c000",
+        "3ea9ffc: mov w20, w0",
+        "3eaa000: mov x0, xzr",
+        "3eaa004: mov w19, w1",
+        "3eaa008: ldr x8, [x8, #0xff0]",
+        "3eaa00c: ldr x9, [x9, #0x330]",
+        "3eaa010: ldr x21, [x8]",
+        "3eaa014: add x8, sp, #8",
+        "3eaa018: blr x9",
+        "3eaa01c: ldr x8, [sp, #8]",
+        "3eaa020: mov w9, #3",
+        "3eaa024: strb w9, [x8, #0x18]",
+        "3eaa028: adrp x9, #0x4b27000",
+        "3eaa02c: stp w20, w19, [x8, #0x10]",
+        "3eaa030: ldr x8, [x21]",
+        "3eaa034: ldr x0, [x8, #0x3a0]",
+        "3eaa038: ldr x8, [x9, #0x180]",
+        "3eaa03c: add x1, sp, #8",
+        "3eaa040: blr x8",
+        "3eaa044: ldr x0, [sp, #8]",
+        "3eaa048: cbz x0, #0x3eaa078",
+        "3eaa04c: ldr w8, [x0, #0xc]",
+        "3eaa050: ldr w9, [sp, #0x10]",
+        "3eaa054: cmp w8, w9",
+        "3eaa058: b.ne #0x3eaa078",
+        "3eaa05c: ldr w8, [x0, #8]",
+        "3eaa060: subs w8, w8, #1",
+        "3eaa064: str w8, [x0, #8]",
+        "3eaa068: b.ne #0x3eaa078",
+        "3eaa06c: ldr x8, [x0]",
+        "3eaa070: ldr x8, [x8, #0x10]",
+        "3eaa074: blr x8",
+        "3eaa078: ldp x20, x19, [sp, #0x30]",
+        "3eaa07c: ldp x30, x21, [sp, #0x20]",
+        "3eaa080: add sp, sp, #0x40",
+        "3eaa084: ret "
+      ]
+    },
+    {
+      "name": "StopMoveCmd named ClassInfo getter",
+      "rva": "0x227d0a8",
+      "length": 156,
+      "bytesHex": "fe0f1ef8f44f01a9344c01b0805e47f9000400b5002d8052c8248b94c83b01f0f30300aa086146f9080100b4816eff90e00313aa21541f91e2031faae3031faa0404805200013fd6e83901b0293e01d0935e07f9086d46f929a946f968b200f920013fd6680240f9e10300aae00313aae2031f2a080940f900013fd6680240f9e00313aa080d40f900013fd6805e47f9f44f41a9fe0742f8c0035fd6",
+      "sha256": "4a207903b3208bbcd3c959e7d1dadfea1d23c75aa9db4ee18e378c80b98c5b80",
+      "instructions": [
+        "227d0a8: str x30, [sp, #-0x20]!",
+        "227d0ac: stp x20, x19, [sp, #0x10]",
+        "227d0b0: adrp x20, #0x4c02000",
+        "227d0b4: ldr x0, [x20, #0xeb8]",
+        "227d0b8: cbnz x0, #0x227d138",
+        "227d0bc: mov w0, #0x168",
+        "227d0c0: bl #0x45463e0",
+        "227d0c4: adrp x8, #0x49f8000",
+        "227d0c8: mov x19, x0",
+        "227d0cc: ldr x8, [x8, #0xcc0]",
+        "227d0d0: cbz x8, #0x227d0f0",
+        "227d0d4: adrp x1, #0x104d000",
+        "227d0d8: mov x0, x19",
+        "227d0dc: add x1, x1, #0x7d5",
+        "227d0e0: mov x2, xzr",
+        "227d0e4: mov x3, xzr",
+        "227d0e8: mov w4, #0x20",
+        "227d0ec: blr x8",
+        "227d0f0: adrp x8, #0x49ba000",
+        "227d0f4: adrp x9, #0x4a43000",
+        "227d0f8: str x19, [x20, #0xeb8]",
+        "227d0fc: ldr x8, [x8, #0xcd8]",
+        "227d100: ldr x9, [x9, #0xd50]",
+        "227d104: str x8, [x19, #0x160]",
+        "227d108: blr x9",
+        "227d10c: ldr x8, [x19]",
+        "227d110: mov x1, x0",
+        "227d114: mov x0, x19",
+        "227d118: mov w2, wzr",
+        "227d11c: ldr x8, [x8, #0x10]",
+        "227d120: blr x8",
+        "227d124: ldr x8, [x19]",
+        "227d128: mov x0, x19",
+        "227d12c: ldr x8, [x8, #0x18]",
+        "227d130: blr x8",
+        "227d134: ldr x0, [x20, #0xeb8]",
+        "227d138: ldp x20, x19, [sp, #0x10]",
+        "227d13c: ldr x30, [sp], #0x20",
+        "227d140: ret "
+      ]
+    },
+    {
+      "name": "whole selected StopMoveCmd constructor",
+      "rva": "0x227d4a4",
+      "length": 116,
+      "bytesHex": "fe0f1ef8f44f01a9483901d0f30300aa08a13c911f0800b9080000f973baf397483901f07f0e00b908c10291680200f9e00313aa6dbaf397c81701d07f0a00f9080131917f620039680200f9e00313aa66baf3970818019008811e91680200f9e00313aa61baf397f44f41a9fe0742f8c0035fd6",
+      "sha256": "3b2db8efb88bbab5dfce03a7a0d1578b23662fb0e02e8648c1bc3cb1cb8d39a8",
+      "instructions": [
+        "227d4a4: str x30, [sp, #-0x20]!",
+        "227d4a8: stp x20, x19, [sp, #0x10]",
+        "227d4ac: adrp x8, #0x49a7000",
+        "227d4b0: mov x19, x0",
+        "227d4b4: add x8, x8, #0xf28",
+        "227d4b8: str wzr, [x0, #8]",
+        "227d4bc: str x8, [x0]",
+        "227d4c0: bl #0x1f6be8c",
+        "227d4c4: adrp x8, #0x49a8000",
+        "227d4c8: str wzr, [x19, #0xc]",
+        "227d4cc: add x8, x8, #0xb0",
+        "227d4d0: str x8, [x19]",
+        "227d4d4: mov x0, x19",
+        "227d4d8: bl #0x1f6be8c",
+        "227d4dc: adrp x8, #0x4577000",
+        "227d4e0: str xzr, [x19, #0x10]",
+        "227d4e4: add x8, x8, #0xc40",
+        "227d4e8: strb wzr, [x19, #0x18]",
+        "227d4ec: str x8, [x19]",
+        "227d4f0: mov x0, x19",
+        "227d4f4: bl #0x1f6be8c",
+        "227d4f8: adrp x8, #0x457d000",
+        "227d4fc: add x8, x8, #0x7a0",
+        "227d500: str x8, [x19]",
+        "227d504: mov x0, x19",
+        "227d508: bl #0x1f6be8c",
+        "227d50c: ldp x20, x19, [sp, #0x10]",
+        "227d510: ldr x30, [sp], #0x20",
+        "227d514: ret "
+      ]
+    },
+    {
+      "name": "StopMoveCmd execute thunk",
+      "rva": "0x227d498",
+      "length": 12,
+      "bytesHex": "483e01b0026541f940001fd6",
+      "sha256": "9a66406281f26e4389832f96140d3052cd5f2c5ca53a5618ec429dde5ae41238",
+      "instructions": [
+        "227d498: adrp x8, #0x4a46000",
+        "227d49c: ldr x2, [x8, #0x2c8]",
+        "227d4a0: br x2"
+      ]
+    },
+    {
+      "name": "whole StopMoveCmd executor including cleanup tails",
+      "rva": "0x227d15c",
+      "length": 840,
+      "bytesHex": "ff8301d1fe5f03a9f65704a9f44f05a9883e01b0f40300aa60009052f30301aa2016a07208e544f900013fd6883901d0c94901f008f947f9811640b9080140f9080140f900e941f9281144f900013fd6080040f9a81500b4090d40b9f50300aa0a0840b93f010a6b01150054096d40f9c91400b4290d40b908e140b93f01086b41140054883901d00900eed208f147f9ffff00a9e90f00f9170140f9f40240f9b40100b4880e40b9e90a40b91f01096b01010054e082c03cf40700f9e003813c880a40b908050011880a00b902000014f4031faaa80240f9096d40f928ad40f9e80800b40a0d40b9296141b95f01096b61080054e941019016811791ff2700b9ff2f00b9281943f9e1930091e2a30091e3b30091e00316aa00013fd6e82f40b9e92740b9ca0240f91f050031e8179f1a0801202a4915098b292100911f010072f612899ae81340b9c90240f99f0209eb81000054c90a40b91f01096b20030054940100b4890e40b93f01086b21010054880a40b908050071880a00b9a1000054880240f9080940f9e00314aa00013fd6d40240f9c082c03cf40700f9e003813c140100b4880e40b90900261e1f01096b81000054880a40b908050011880a00b9a80240f98a3901f0086d40f908ad40f9094540b908a100914a0d42f93f010071094301b04801889a080140f9000140f9283944f9e1031f2a00013fd6740100b4880e40b9ea1340b91f010a6b60030054a80240f9e90308aa2b8d4df89f020bebe000005409000014a80240f9e90308aa2a8d4df8aa0000b5ea1340b90be140b95f010b6ba0010054340140f90039c03df40700f9e003813c140100b4880e40b90900261e1f01096b81000054880a40b908050011880a00b988ae40f9280200b4090d40b98a6241b93f010a6ba10100548a3901f0094540b908a100914a0d42f93f010071094301b04801889a080140f9000140f928f943f9e1031f2a00013fd6c84a01d0085541f9e1230091e00313aa00013fd6e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6f44f45a9f65744a9fe5f43a9ff830191c0035fd6ffff00a9ff0f00f96faef597f30300aae02300915bc02a94e00313aa6f9af597483e01b0026541f940001fd6",
+      "sha256": "4733a1291fd0ff38779442b94a88046c70fbda5acd07d640488601dc4e9a3509",
+      "instructions": [
+        "227d15c: sub sp, sp, #0x60",
+        "227d160: stp x30, x23, [sp, #0x30]",
+        "227d164: stp x22, x21, [sp, #0x40]",
+        "227d168: stp x20, x19, [sp, #0x50]",
+        "227d16c: adrp x8, #0x4a4e000",
+        "227d170: mov x20, x0",
+        "227d174: mov w0, #0x8003",
+        "227d178: mov x19, x1",
+        "227d17c: movk w0, #0xb1, lsl #16",
+        "227d180: ldr x8, [x8, #0x9c8]",
+        "227d184: blr x8",
+        "227d188: adrp x8, #0x49af000",
+        "227d18c: adrp x9, #0x4bb8000",
+        "227d190: ldr x8, [x8, #0xff0]",
+        "227d194: ldr w1, [x20, #0x14]",
+        "227d198: ldr x8, [x8]",
+        "227d19c: ldr x8, [x8]",
+        "227d1a0: ldr x0, [x8, #0x3d0]",
+        "227d1a4: ldr x8, [x9, #0x820]",
+        "227d1a8: blr x8",
+        "227d1ac: ldr x8, [x0]",
+        "227d1b0: cbz x8, #0x227d464",
+        "227d1b4: ldr w9, [x8, #0xc]",
+        "227d1b8: mov x21, x0",
+        "227d1bc: ldr w10, [x0, #8]",
+        "227d1c0: cmp w9, w10",
+        "227d1c4: b.ne #0x227d464",
+        "227d1c8: ldr x9, [x8, #0xd8]",
+        "227d1cc: cbz x9, #0x227d464",
+        "227d1d0: ldr w9, [x9, #0xc]",
+        "227d1d4: ldr w8, [x8, #0xe0]",
+        "227d1d8: cmp w9, w8",
+        "227d1dc: b.ne #0x227d464",
+        "227d1e0: adrp x8, #0x49af000",
+        "227d1e4: mov x9, #0x7000000000000000",
+        "227d1e8: ldr x8, [x8, #0xfe0]",
+        "227d1ec: stp xzr, xzr, [sp, #8]",
+        "227d1f0: str x9, [sp, #0x18]",
+        "227d1f4: ldr x23, [x8]",
+        "227d1f8: ldr x20, [x23]",
+        "227d1fc: cbz x20, #0x227d230",
+        "227d200: ldr w8, [x20, #0xc]",
+        "227d204: ldr w9, [x23, #8]",
+        "227d208: cmp w8, w9",
+        "227d20c: b.ne #0x227d22c",
+        "227d210: ldur q0, [x23, #8]",
+        "227d214: str x20, [sp, #8]",
+        "227d218: stur q0, [sp, #0x10]",
+        "227d21c: ldr w8, [x20, #8]",
+        "227d220: add w8, w8, #1",
+        "227d224: str w8, [x20, #8]",
+        "227d228: b #0x227d230",
+        "227d22c: mov x20, xzr",
+        "227d230: ldr x8, [x21]",
+        "227d234: ldr x9, [x8, #0xd8]",
+        "227d238: ldr x8, [x9, #0x158]",
+        "227d23c: cbz x8, #0x227d358",
+        "227d240: ldr w10, [x8, #0xc]",
+        "227d244: ldr w9, [x9, #0x160]",
+        "227d248: cmp w10, w9",
+        "227d24c: b.ne #0x227d358",
+        "227d250: adrp x9, #0x4ab9000",
+        "227d254: add x22, x8, #0x5e0",
+        "227d258: str wzr, [sp, #0x24]",
+        "227d25c: str wzr, [sp, #0x2c]",
+        "227d260: ldr x8, [x9, #0x630]",
+        "227d264: add x1, sp, #0x24",
+        "227d268: add x2, sp, #0x28",
+        "227d26c: add x3, sp, #0x2c",
+        "227d270: mov x0, x22",
+        "227d274: blr x8",
+        "227d278: ldr w8, [sp, #0x2c]",
+        "227d27c: ldr w9, [sp, #0x24]",
+        "227d280: ldr x10, [x22]",
+        "227d284: cmn w8, #1",
+        "227d288: cset w8, eq",
+        "227d28c: orn w8, w8, w0",
+        "227d290: add x9, x10, x9, lsl #5",
+        "227d294: add x9, x9, #8",
+        "227d298: tst w8, #1",
+        "227d29c: csel x22, x23, x9, ne",
+        "227d2a0: ldr w8, [sp, #0x10]",
+        "227d2a4: ldr x9, [x22]",
+        "227d2a8: cmp x20, x9",
+        "227d2ac: b.ne #0x227d2bc",
+        "227d2b0: ldr w9, [x22, #8]",
+        "227d2b4: cmp w8, w9",
+        "227d2b8: b.eq #0x227d31c",
+        "227d2bc: cbz x20, #0x227d2ec",
+        "227d2c0: ldr w9, [x20, #0xc]",
+        "227d2c4: cmp w9, w8",
+        "227d2c8: b.ne #0x227d2ec",
+        "227d2cc: ldr w8, [x20, #8]",
+        "227d2d0: subs w8, w8, #1",
+        "227d2d4: str w8, [x20, #8]",
+        "227d2d8: b.ne #0x227d2ec",
+        "227d2dc: ldr x8, [x20]",
+        "227d2e0: ldr x8, [x8, #0x10]",
+        "227d2e4: mov x0, x20",
+        "227d2e8: blr x8",
+        "227d2ec: ldr x20, [x22]",
+        "227d2f0: ldur q0, [x22, #8]",
+        "227d2f4: str x20, [sp, #8]",
+        "227d2f8: stur q0, [sp, #0x10]",
+        "227d2fc: cbz x20, #0x227d31c",
+        "227d300: ldr w8, [x20, #0xc]",
+        "227d304: fmov w9, s0",
+        "227d308: cmp w8, w9",
+        "227d30c: b.ne #0x227d31c",
+        "227d310: ldr w8, [x20, #8]",
+        "227d314: add w8, w8, #1",
+        "227d318: str w8, [x20, #8]",
+        "227d31c: ldr x8, [x21]",
+        "227d320: adrp x10, #0x49b0000",
+        "227d324: ldr x8, [x8, #0xd8]",
+        "227d328: ldr x8, [x8, #0x158]",
+        "227d32c: ldr w9, [x8, #0x44]",
+        "227d330: add x8, x8, #0x28",
+        "227d334: ldr x10, [x10, #0x418]",
+        "227d338: cmp w9, #0",
+        "227d33c: adrp x9, #0x4ade000",
+        "227d340: csel x8, x10, x8, eq",
+        "227d344: ldr x8, [x8]",
+        "227d348: ldr x0, [x8]",
+        "227d34c: ldr x8, [x9, #0x870]",
+        "227d350: mov w1, wzr",
+        "227d354: blr x8",
+        "227d358: cbz x20, #0x227d384",
+        "227d35c: ldr w8, [x20, #0xc]",
+        "227d360: ldr w10, [sp, #0x10]",
+        "227d364: cmp w8, w10",
+        "227d368: b.eq #0x227d3d4",
+        "227d36c: ldr x8, [x21]",
+        "227d370: mov x9, x8",
+        "227d374: ldr x11, [x9, #0xd8]!",
+        "227d378: cmp x20, x11",
+        "227d37c: b.eq #0x227d398",
+        "227d380: b #0x227d3a4",
+        "227d384: ldr x8, [x21]",
+        "227d388: mov x9, x8",
+        "227d38c: ldr x10, [x9, #0xd8]!",
+        "227d390: cbnz x10, #0x227d3a4",
+        "227d394: ldr w10, [sp, #0x10]",
+        "227d398: ldr w11, [x8, #0xe0]",
+        "227d39c: cmp w10, w11",
+        "227d3a0: b.eq #0x227d3d4",
+        "227d3a4: ldr x20, [x9]",
+        "227d3a8: ldr q0, [x8, #0xe0]",
+        "227d3ac: str x20, [sp, #8]",
+        "227d3b0: stur q0, [sp, #0x10]",
+        "227d3b4: cbz x20, #0x227d3d4",
+        "227d3b8: ldr w8, [x20, #0xc]",
+        "227d3bc: fmov w9, s0",
+        "227d3c0: cmp w8, w9",
+        "227d3c4: b.ne #0x227d3d4",
+        "227d3c8: ldr w8, [x20, #8]",
+        "227d3cc: add w8, w8, #1",
+        "227d3d0: str w8, [x20, #8]",
+        "227d3d4: ldr x8, [x20, #0x158]",
+        "227d3d8: cbz x8, #0x227d41c",
+        "227d3dc: ldr w9, [x8, #0xc]",
+        "227d3e0: ldr w10, [x20, #0x160]",
+        "227d3e4: cmp w9, w10",
+        "227d3e8: b.ne #0x227d41c",
+        "227d3ec: adrp x10, #0x49b0000",
+        "227d3f0: ldr w9, [x8, #0x44]",
+        "227d3f4: add x8, x8, #0x28",
+        "227d3f8: ldr x10, [x10, #0x418]",
+        "227d3fc: cmp w9, #0",
+        "227d400: adrp x9, #0x4ade000",
+        "227d404: csel x8, x10, x8, eq",
+        "227d408: ldr x8, [x8]",
+        "227d40c: ldr x0, [x8]",
+        "227d410: ldr x8, [x9, #0x7f0]",
+        "227d414: mov w1, wzr",
+        "227d418: blr x8",
+        "227d41c: adrp x8, #0x4bd7000",
+        "227d420: ldr x8, [x8, #0x2a8]",
+        "227d424: add x1, sp, #8",
+        "227d428: mov x0, x19",
+        "227d42c: blr x8",
+        "227d430: ldr x0, [sp, #8]",
+        "227d434: cbz x0, #0x227d464",
+        "227d438: ldr w8, [x0, #0xc]",
+        "227d43c: ldr w9, [sp, #0x10]",
+        "227d440: cmp w8, w9",
+        "227d444: b.ne #0x227d464",
+        "227d448: ldr w8, [x0, #8]",
+        "227d44c: subs w8, w8, #1",
+        "227d450: str w8, [x0, #8]",
+        "227d454: b.ne #0x227d464",
+        "227d458: ldr x8, [x0]",
+        "227d45c: ldr x8, [x8, #0x10]",
+        "227d460: blr x8",
+        "227d464: ldp x20, x19, [sp, #0x50]",
+        "227d468: ldp x22, x21, [sp, #0x40]",
+        "227d46c: ldp x30, x23, [sp, #0x30]",
+        "227d470: add sp, sp, #0x60",
+        "227d474: ret ",
+        "227d478: stp xzr, xzr, [sp, #8]",
+        "227d47c: str xzr, [sp, #0x18]",
+        "227d480: bl #0x1fe8e3c",
+        "227d484: mov x19, x0",
+        "227d488: add x0, sp, #8",
+        "227d48c: bl #0x2d2d5f8",
+        "227d490: mov x0, x19",
+        "227d494: bl #0x1fe3e50",
+        "227d498: adrp x8, #0x4a46000",
+        "227d49c: ldr x2, [x8, #0x2c8]",
+        "227d4a0: br x2"
+      ]
+    },
+    {
+      "name": "whole actor-role stop dispatcher",
+      "rva": "0x40a68b0",
+      "length": 84,
+      "bytesHex": "fe0f1ef8f44f01a9280040f9f30300aaf40301aa00ad40f9080040f9086540f900013fd620010036880240f9e10313aaf44f41a900ad40f9080040f9026541f9fe0742f840001fd6f44f41a9fe0742f8c0035fd6",
+      "sha256": "85611cb217337496e739bc0b829f2963bbaa407e4d5f35223fbd913ccac1e953",
+      "instructions": [
+        "40a68b0: str x30, [sp, #-0x20]!",
+        "40a68b4: stp x20, x19, [sp, #0x10]",
+        "40a68b8: ldr x8, [x1]",
+        "40a68bc: mov x19, x0",
+        "40a68c0: mov x20, x1",
+        "40a68c4: ldr x0, [x8, #0x158]",
+        "40a68c8: ldr x8, [x0]",
+        "40a68cc: ldr x8, [x8, #0xc8]",
+        "40a68d0: blr x8",
+        "40a68d4: tbz w0, #0, #0x40a68f8",
+        "40a68d8: ldr x8, [x20]",
+        "40a68dc: mov x1, x19",
+        "40a68e0: ldp x20, x19, [sp, #0x10]",
+        "40a68e4: ldr x0, [x8, #0x158]",
+        "40a68e8: ldr x8, [x0]",
+        "40a68ec: ldr x2, [x8, #0x2c8]",
+        "40a68f0: ldr x30, [sp], #0x20",
+        "40a68f4: br x2",
+        "40a68f8: ldp x20, x19, [sp, #0x10]",
+        "40a68fc: ldr x30, [sp], #0x20",
+        "40a6900: ret "
+      ]
+    },
+    {
+      "name": "whole captured normal-command enqueue callback",
+      "rva": "0x35a78bc",
+      "length": 16,
+      "bytesHex": "28a800b000402391021144f940001fd6",
+      "sha256": "54d9f7d2c101f1ca31e60ef5c36371f155d16edc77c84ae4063ac9882e82d0c0",
+      "instructions": [
+        "35a78bc: adrp x8, #0x4aac000",
+        "35a78c0: add x0, x0, #0x8d0",
+        "35a78c4: ldr x2, [x8, #0x820]",
+        "35a78c8: br x2"
+      ]
+    },
+    {
+      "name": "direction input flag setter",
+      "rva": "0x2ebbe64",
+      "length": 8,
+      "bytesHex": "01040239c0035fd6",
+      "sha256": "a41e1b4b6cbc3fd8e498a3bb4d952ace4bca05d8bcc7be6b9a7b26f008c8f654",
+      "instructions": [
+        "2ebbe64: strb w1, [x0, #0x81]",
+        "2ebbe68: ret "
+      ]
+    },
+    {
+      "name": "other movement input flag setter",
+      "rva": "0x2ebc34c",
+      "length": 8,
+      "bytesHex": "01200239c0035fd6",
+      "sha256": "e224d27870ba852bbd6bf1a7ae3a784d327f0f253c1fe3c7213f68f3d246c324",
+      "instructions": [
+        "2ebc34c: strb w1, [x0, #0x88]",
+        "2ebc350: ret "
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "kind": "normal-open",
+      "packetInput": {
+        "frameNumber": 1001,
+        "actorId": 17
+      },
+      "packetCalls": [
+        {
+          "kind": "preallocated-StopMoveCmd-factory"
+        },
+        {
+          "kind": "frame-synchronizer-enqueue-endpoint",
+          "type": 3,
+          "frameNumber": 1001,
+          "actorId": 17
+        }
+      ],
+      "before": {
+        "direction81": true,
+        "movement88": true,
+        "cachedMoveTag": 11,
+        "currentMoveTag": 11,
+        "counterA4": 1,
+        "usedD5": false,
+        "usedD6": false,
+        "skillSlots": [
+          2
+        ],
+        "normalKinds": []
+      },
+      "executorCalls": [
+        {
+          "kind": "prepared-actor-info-lookup"
+        },
+        {
+          "kind": "empty-controlled-actor-map"
+        },
+        {
+          "kind": "original-driver-flag-clear",
+          "offset": "0x88"
+        },
+        {
+          "kind": "original-driver-flag-clear",
+          "offset": "0x81"
+        },
+        {
+          "kind": "prepared-controller-input-gate",
+          "allowed": true
+        },
+        {
+          "kind": "normal-command-append",
+          "queueOffset": "0x8d0",
+          "type": 3
+        }
+      ],
+      "after": {
+        "direction81": false,
+        "movement88": false,
+        "cachedMoveTag": 11,
+        "currentMoveTag": 11,
+        "counterA4": 1,
+        "usedD5": false,
+        "usedD6": false,
+        "skillSlots": [
+          2
+        ],
+        "normalKinds": [
+          3
+        ]
+      },
+      "repeated": null
+    },
+    {
+      "kind": "storage-closed",
+      "packetInput": {
+        "frameNumber": 1001,
+        "actorId": 17
+      },
+      "packetCalls": [
+        {
+          "kind": "preallocated-StopMoveCmd-factory"
+        },
+        {
+          "kind": "frame-synchronizer-enqueue-endpoint",
+          "type": 3,
+          "frameNumber": 1001,
+          "actorId": 17
+        }
+      ],
+      "before": {
+        "direction81": true,
+        "movement88": true,
+        "cachedMoveTag": 11,
+        "currentMoveTag": 11,
+        "counterA4": 0,
+        "usedD5": false,
+        "usedD6": false,
+        "skillSlots": [
+          2
+        ],
+        "normalKinds": []
+      },
+      "executorCalls": [
+        {
+          "kind": "prepared-actor-info-lookup"
+        },
+        {
+          "kind": "empty-controlled-actor-map"
+        },
+        {
+          "kind": "original-driver-flag-clear",
+          "offset": "0x88"
+        },
+        {
+          "kind": "original-driver-flag-clear",
+          "offset": "0x81"
+        },
+        {
+          "kind": "prepared-controller-input-gate",
+          "allowed": true
+        },
+        {
+          "kind": "normal-command-append",
+          "queueOffset": "0x8d0",
+          "type": 3
+        }
+      ],
+      "after": {
+        "direction81": false,
+        "movement88": false,
+        "cachedMoveTag": 11,
+        "currentMoveTag": 11,
+        "counterA4": 0,
+        "usedD5": false,
+        "usedD6": false,
+        "skillSlots": [
+          2
+        ],
+        "normalKinds": [
+          3
+        ]
+      },
+      "repeated": null
+    },
+    {
+      "kind": "gate-declined",
+      "packetInput": {
+        "frameNumber": 1001,
+        "actorId": 17
+      },
+      "packetCalls": [
+        {
+          "kind": "preallocated-StopMoveCmd-factory"
+        },
+        {
+          "kind": "frame-synchronizer-enqueue-endpoint",
+          "type": 3,
+          "frameNumber": 1001,
+          "actorId": 17
+        }
+      ],
+      "before": {
+        "direction81": true,
+        "movement88": true,
+        "cachedMoveTag": 11,
+        "currentMoveTag": 11,
+        "counterA4": 1,
+        "usedD5": false,
+        "usedD6": false,
+        "skillSlots": [
+          2
+        ],
+        "normalKinds": []
+      },
+      "executorCalls": [
+        {
+          "kind": "prepared-actor-info-lookup"
+        },
+        {
+          "kind": "empty-controlled-actor-map"
+        },
+        {
+          "kind": "original-driver-flag-clear",
+          "offset": "0x88"
+        },
+        {
+          "kind": "original-driver-flag-clear",
+          "offset": "0x81"
+        },
+        {
+          "kind": "prepared-controller-input-gate",
+          "allowed": false
+        }
+      ],
+      "after": {
+        "direction81": false,
+        "movement88": false,
+        "cachedMoveTag": 11,
+        "currentMoveTag": 11,
+        "counterA4": 1,
+        "usedD5": false,
+        "usedD6": false,
+        "skillSlots": [
+          2
+        ],
+        "normalKinds": []
+      },
+      "repeated": null
+    },
+    {
+      "kind": "actor-absent",
+      "packetInput": {
+        "frameNumber": 1001,
+        "actorId": 17
+      },
+      "packetCalls": [
+        {
+          "kind": "preallocated-StopMoveCmd-factory"
+        },
+        {
+          "kind": "frame-synchronizer-enqueue-endpoint",
+          "type": 3,
+          "frameNumber": 1001,
+          "actorId": 17
+        }
+      ],
+      "before": {
+        "direction81": true,
+        "movement88": true,
+        "cachedMoveTag": 11,
+        "currentMoveTag": 11,
+        "counterA4": 1,
+        "usedD5": false,
+        "usedD6": false,
+        "skillSlots": [
+          2
+        ],
+        "normalKinds": []
+      },
+      "executorCalls": [
+        {
+          "kind": "prepared-actor-info-lookup"
+        }
+      ],
+      "after": {
+        "direction81": true,
+        "movement88": true,
+        "cachedMoveTag": 11,
+        "currentMoveTag": 11,
+        "counterA4": 1,
+        "usedD5": false,
+        "usedD6": false,
+        "skillSlots": [
+          2
+        ],
+        "normalKinds": []
+      },
+      "repeated": null
+    },
+    {
+      "kind": "actor-info-stale",
+      "packetInput": {
+        "frameNumber": 1001,
+        "actorId": 17
+      },
+      "packetCalls": [
+        {
+          "kind": "preallocated-StopMoveCmd-factory"
+        },
+        {
+          "kind": "frame-synchronizer-enqueue-endpoint",
+          "type": 3,
+          "frameNumber": 1001,
+          "actorId": 17
+        }
+      ],
+      "before": {
+        "direction81": true,
+        "movement88": true,
+        "cachedMoveTag": 11,
+        "currentMoveTag": 11,
+        "counterA4": 1,
+        "usedD5": false,
+        "usedD6": false,
+        "skillSlots": [
+          2
+        ],
+        "normalKinds": []
+      },
+      "executorCalls": [
+        {
+          "kind": "prepared-actor-info-lookup"
+        }
+      ],
+      "after": {
+        "direction81": true,
+        "movement88": true,
+        "cachedMoveTag": 11,
+        "currentMoveTag": 11,
+        "counterA4": 1,
+        "usedD5": false,
+        "usedD6": false,
+        "skillSlots": [
+          2
+        ],
+        "normalKinds": []
+      },
+      "repeated": null
+    },
+    {
+      "kind": "actor-root-stale",
+      "packetInput": {
+        "frameNumber": 1001,
+        "actorId": 17
+      },
+      "packetCalls": [
+        {
+          "kind": "preallocated-StopMoveCmd-factory"
+        },
+        {
+          "kind": "frame-synchronizer-enqueue-endpoint",
+          "type": 3,
+          "frameNumber": 1001,
+          "actorId": 17
+        }
+      ],
+      "before": {
+        "direction81": true,
+        "movement88": true,
+        "cachedMoveTag": 11,
+        "currentMoveTag": 11,
+        "counterA4": 1,
+        "usedD5": false,
+        "usedD6": false,
+        "skillSlots": [
+          2
+        ],
+        "normalKinds": []
+      },
+      "executorCalls": [
+        {
+          "kind": "prepared-actor-info-lookup"
+        }
+      ],
+      "after": {
+        "direction81": true,
+        "movement88": true,
+        "cachedMoveTag": 11,
+        "currentMoveTag": 11,
+        "counterA4": 1,
+        "usedD5": false,
+        "usedD6": false,
+        "skillSlots": [
+          2
+        ],
+        "normalKinds": []
+      },
+      "repeated": null
+    },
+    {
+      "kind": "repeat-stop",
+      "packetInput": {
+        "frameNumber": 1001,
+        "actorId": 17
+      },
+      "packetCalls": [
+        {
+          "kind": "preallocated-StopMoveCmd-factory"
+        },
+        {
+          "kind": "frame-synchronizer-enqueue-endpoint",
+          "type": 3,
+          "frameNumber": 1001,
+          "actorId": 17
+        }
+      ],
+      "before": {
+        "direction81": true,
+        "movement88": true,
+        "cachedMoveTag": 11,
+        "currentMoveTag": 11,
+        "counterA4": 1,
+        "usedD5": false,
+        "usedD6": false,
+        "skillSlots": [
+          2
+        ],
+        "normalKinds": []
+      },
+      "executorCalls": [
+        {
+          "kind": "prepared-actor-info-lookup"
+        },
+        {
+          "kind": "empty-controlled-actor-map"
+        },
+        {
+          "kind": "original-driver-flag-clear",
+          "offset": "0x88"
+        },
+        {
+          "kind": "original-driver-flag-clear",
+          "offset": "0x81"
+        },
+        {
+          "kind": "prepared-controller-input-gate",
+          "allowed": true
+        },
+        {
+          "kind": "normal-command-append",
+          "queueOffset": "0x8d0",
+          "type": 3
+        }
+      ],
+      "after": {
+        "direction81": false,
+        "movement88": false,
+        "cachedMoveTag": 11,
+        "currentMoveTag": 11,
+        "counterA4": 1,
+        "usedD5": false,
+        "usedD6": false,
+        "skillSlots": [
+          2
+        ],
+        "normalKinds": [
+          3
+        ]
+      },
+      "repeated": {
+        "after": {
+          "direction81": false,
+          "movement88": false,
+          "cachedMoveTag": 11,
+          "currentMoveTag": 11,
+          "counterA4": 1,
+          "usedD5": false,
+          "usedD6": false,
+          "skillSlots": [
+            2
+          ],
+          "normalKinds": [
+            3,
+            3
+          ]
+        },
+        "calls": [
+          {
+            "kind": "prepared-actor-info-lookup"
+          },
+          {
+            "kind": "empty-controlled-actor-map"
+          },
+          {
+            "kind": "original-driver-flag-clear",
+            "offset": "0x88"
+          },
+          {
+            "kind": "original-driver-flag-clear",
+            "offset": "0x81"
+          },
+          {
+            "kind": "prepared-controller-input-gate",
+            "allowed": true
+          },
+          {
+            "kind": "normal-command-append",
+            "queueOffset": "0x8d0",
+            "type": 3
+          }
+        ]
+      }
+    },
+    {
+      "kind": "large-frame-number",
+      "packetInput": {
+        "frameNumber": 4294967295,
+        "actorId": 17
+      },
+      "packetCalls": [
+        {
+          "kind": "preallocated-StopMoveCmd-factory"
+        },
+        {
+          "kind": "frame-synchronizer-enqueue-endpoint",
+          "type": 3,
+          "frameNumber": 4294967295,
+          "actorId": 17
+        }
+      ],
+      "before": {
+        "direction81": true,
+        "movement88": true,
+        "cachedMoveTag": 11,
+        "currentMoveTag": 11,
+        "counterA4": 1,
+        "usedD5": false,
+        "usedD6": false,
+        "skillSlots": [
+          2
+        ],
+        "normalKinds": []
+      },
+      "executorCalls": [
+        {
+          "kind": "prepared-actor-info-lookup"
+        },
+        {
+          "kind": "empty-controlled-actor-map"
+        },
+        {
+          "kind": "original-driver-flag-clear",
+          "offset": "0x88"
+        },
+        {
+          "kind": "original-driver-flag-clear",
+          "offset": "0x81"
+        },
+        {
+          "kind": "prepared-controller-input-gate",
+          "allowed": true
+        },
+        {
+          "kind": "normal-command-append",
+          "queueOffset": "0x8d0",
+          "type": 3
+        }
+      ],
+      "after": {
+        "direction81": false,
+        "movement88": false,
+        "cachedMoveTag": 11,
+        "currentMoveTag": 11,
+        "counterA4": 1,
+        "usedD5": false,
+        "usedD6": false,
+        "skillSlots": [
+          2
+        ],
+        "normalKinds": [
+          3
+        ]
+      },
+      "repeated": null
+    }
+  ],
+  "contract": [
+    "Original handler3eb65b0 raw branch consumes8bytes and forwards frameNumber/actorId to producer3ea9fe8. That producer creates named StopMoveCmd type3 and queues it through the declared frame-synchronizer endpoint. No protocol table key is inferred from handler adjacency.",
+    "Original executor resolves the prepared ordinary actor, selects its first input driver with no controlled-actor override, clears driver88 then81 through original setters, and invokes the actor-role dispatcher.",
+    "The dispatcher independently calls its C8 input gate. Allowed input tail-dispatches2c8 to historically bound35a78bc, which appends the command reference to normal queue8d0. Declined gate does not undo already cleared flags. Actor-info/root generation failures exit before these changes.",
+    "Under the declared nonmutating gate and admitted vector endpoints, immediate execution leaves storedmove68/currentmove108, D5/D6, movement counterA4 and the skill queue unchanged. The normal-command consumer is not executed; these observations do not certify later lifetime or motion."
+  ],
+  "limits": [
+    "Raw handler mode only; compressed-field decoding and managed pointerup/SGW table-key publication remain unjoined.",
+    "Prepared ordinary actor/controller/input-driver fields and empty controlled-actor map. Actor lookup, C8 input gate, frame factory allocation, synchronizer append and TArray storage/reference bookkeeping are endpoints. Constructor relocation is identity; no current runtime override is inferred.",
+    "No normal queue drain, actual movement-state stop/acceptance, D6 processing, caster/world scheduling, current native publication or physical-phone performance is claimed. Full Android12.1.1.6/rev5193994 parity remains incomplete."
+  ]
+}
