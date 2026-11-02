@@ -8,13 +8,14 @@ import {RecallRecoveryScenario,type RecallRecoveryCommand} from './recall-recove
 import {StructureSiegeScenario,type SiegeCommand} from './structure-siege-scenario';
 import {MinionBasicScenario,MINION_COMMANDS,type MinionCommand} from './minion-basic-scenario';
 import {JungleAttackScenario,JUNGLE_COMMANDS,configuredJungleLabKey,type JungleCommand} from './jungle-attack-scenario';
+import {HeroDuelScenario,DUEL_COMMANDS,type DuelCommand} from './hero-duel-scenario';
 import {configuredMinionAttack} from '../../src/browser-minion-attack';
 import {replayFingerprintDifference} from './simulation-comparison';
 export {replayFingerprintDifference,replayFingerprintsMatch} from './simulation-comparison';
 
-export type ScenarioKind='world'|'fountain'|'arthur-s2'|'angela-s2'|'hou-yi-s2'|'arthur-basic'|'recall-recovery'|'tower-siege'|'crystal-siege'|'minion-basic'|'jungle-attack';
+export type ScenarioKind='world'|'fountain'|'arthur-s2'|'angela-s2'|'hou-yi-s2'|'arthur-basic'|'recall-recovery'|'tower-siege'|'crystal-siege'|'minion-basic'|'jungle-attack'|'hero-duel';
 export type SimulationConfig={scenario:ScenarioKind;hero:HeroId;seed:number;rank:number;spinTarget:'hero'|'minion';minionKey?:string;jungleKey?:string};
-export type SimulationCommand={frame:number;kind:SlowScenarioCommand|FountainCommand|SpinCommand|BasicCommand|RecallRecoveryCommand|SiegeCommand|MinionCommand|JungleCommand};
+export type SimulationCommand={frame:number;kind:SlowScenarioCommand|FountainCommand|SpinCommand|BasicCommand|RecallRecoveryCommand|SiegeCommand|MinionCommand|JungleCommand|DuelCommand};
 export type SimulationReplay={version:1;config:SimulationConfig;frames:number;commands:SimulationCommand[];expectedFingerprint?:string};
 export const REPLAY_COMPARISON='exact state; scene unit headings allow 4 scaled Number.EPSILON';
 export const SIMULATION_FRAME_LIMIT=Math.ceil(3600*1000/66);
@@ -23,6 +24,7 @@ const allowedCommands:Record<ScenarioKind,readonly SimulationCommand['kind'][]>=
   world:[],fountain:['enter-fountain','leave-fountain','drain-resources'],
   'minion-basic':MINION_COMMANDS,
   'jungle-attack':JUNGLE_COMMANDS,
+  'hero-duel':DUEL_COMMANDS,
   'arthur-s2':['cast-spin','move-spin-caster'],'angela-s2':['cast-s1','cast-s2','buffer-s1','buffer-s2','buffer-r','buffer-basic','hold-caster-move','release-caster-move','remove-pool'],'hou-yi-s2':['cast-s2','remove-pool'],
   'arthur-basic':['attack-once','ally-attack','cast-charge'],
   'tower-siege':['siege-attack','siege-auto-attack','siege-minion-enter','siege-minion-leave','siege-minion-die'],
@@ -76,6 +78,7 @@ export class SimulationSession{
   readonly siege:StructureSiegeScenario|null;
   readonly minions:MinionBasicScenario|null;
   readonly jungle:JungleAttackScenario|null;
+  readonly duel:HeroDuelScenario|null;
   frames=0;
   totalCpuMs=0;
   private randomState:number;
@@ -92,7 +95,8 @@ export class SimulationSession{
     this.siege=c.scenario==='tower-siege'||c.scenario==='crystal-siege'?this.seeded(()=>new StructureSiegeScenario(c.hero,c.scenario==='tower-siege'?'tower':'base')):null;
     this.minions=c.scenario==='minion-basic'?this.seeded(()=>new MinionBasicScenario(c.hero,c.minionKey!)):null;
     this.jungle=c.scenario==='jungle-attack'?this.seeded(()=>new JungleAttackScenario(c.hero,c.jungleKey!)):null;
-    this.game=this.prepared?.game??this.fountain?.game??this.spin?.game??this.basic?.game??this.spells?.game??this.siege?.game??this.minions?.game??this.jungle?.game??this.seeded(()=>new Game(c.hero));
+    this.duel=c.scenario==='hero-duel'?this.seeded(()=>new HeroDuelScenario(c.hero,c.rank)):null;
+    this.game=this.prepared?.game??this.fountain?.game??this.spin?.game??this.basic?.game??this.spells?.game??this.siege?.game??this.minions?.game??this.jungle?.game??this.duel?.game??this.seeded(()=>new Game(c.hero));
   }
   private seeded<T>(run:()=>T):T{
     const previous=Math.random;
@@ -105,6 +109,7 @@ export class SimulationSession{
     const message=this.seeded(()=>{
       if(this.minions)return this.minions.command(kind as MinionCommand); // Scoped by allowedCommands above.
       if(this.jungle)return this.jungle.command(kind as JungleCommand);
+      if(this.duel)return this.duel.command(kind as DuelCommand);
       if(kind==='siege-attack'||kind==='siege-auto-attack'||kind==='siege-minion-enter'||kind==='siege-minion-leave'||kind==='siege-minion-die')return this.siege!.command(kind);
       if(kind==='cast-s1'||kind==='cast-s2'||kind==='buffer-s1'||kind==='buffer-s2'||kind==='buffer-r'||kind==='buffer-basic'||kind==='hold-caster-move'||kind==='release-caster-move'||kind==='remove-pool')return this.prepared!.command(kind);
       if(kind==='cast-spin'||kind==='move-spin-caster')return this.spin!.command(kind);
@@ -126,12 +131,14 @@ export class SimulationSession{
       else if(this.siege)this.siege.prepareInput();
       else if(this.minions)this.minions.prepareInput();
       else if(this.jungle)this.jungle.prepareInput();
+      else if(this.duel)this.duel.prepareInput();
       else{
         const moves=[{x:1,y:-1},{x:0,y:-1},{x:-1,y:0},{x:0,y:0}];
         this.game.setInput({move:moves[Math.floor(this.frames/90)%4],aim:{x:1,y:-1},pointerWorld:{x:0,y:0},attack:true,targetMode:'all'});
         if(this.frames%45===0)this.game.castSkill(Math.floor(this.frames/45)%3);
       }
-      this.game.updateNativeLogic(66);this.game.updateNativeActors(66);
+      if(this.duel)this.duel.advanceLogic(66);else this.game.updateNativeLogic(66);
+      this.game.updateNativeActors(66);
     }});
     this.totalCpuMs+=performance.now()-started;
   }
@@ -156,7 +163,7 @@ export class SimulationSession{
       basicCharge:this.basic&&d.arthurSelf?{self:d.arthurSelf,marks:d.arthurMarks,silence:d.arthurSilence}:undefined,
       spells:this.spells?.report(d),siege:this.siege?.report(d),
       minions:minions?.heroUltimate?{...minions,heroUltimate:ultimate(minions.heroUltimate)}:minions,
-      jungle:jungle?.ultimate?{...jungle,ultimate:ultimate(jungle.ultimate)}:jungle,minionAttacks:d.minionAttacks.accepted?d.minionAttacks:undefined});
+      jungle:jungle?.ultimate?{...jungle,ultimate:ultimate(jungle.ultimate)}:jungle,duel:this.duel?.report(),minionAttacks:d.minionAttacks.accepted?d.minionAttacks:undefined});
   }
   get commandCount(){return this.commands.length;}
   inputReplay():SimulationReplay{
@@ -186,7 +193,7 @@ export class SimulationSession{
       casterMove:this.prepared?.movementInput,
       angelaS1Root:d.angelaS1Root.accepted?d.angelaS1Root:undefined,
       angelaS2Root:d.angelaS2Root.accepted?d.angelaS2Root:undefined,
-      spells:this.spells?.report(d,state),siege:this.siege?.report(d),minions:this.minions?.report(d),jungle:this.jungle?.report(d),
+      spells:this.spells?.report(d,state),siege:this.siege?.report(d),minions:this.minions?.report(d),jungle:this.jungle?.report(d),duel:this.duel?.report(),
       commands:this.commands.map(c=>({...c})),message};
   }
 }

@@ -1,0 +1,124 @@
+import { Game } from '../../src/game';
+import type { HeroId } from '../../src/heroes';
+import type { PlayerInputCommand } from '../../src/browser-player-input';
+import { BROWSER_PLAYER_INPUT_CAPACITY } from '../../src/browser-combat-controls';
+import { sourceToSimulation } from '../../src/native-layout';
+
+type ViewUnit = ReturnType<Game['sceneState']>['units'][number];
+type Unit = { -readonly [K in keyof ViewUnit]: ViewUnit[K] };
+type PreparedGame = {
+  player: Unit; units: Unit[];
+  basicAttack(source: Unit, target: Unit): void;
+  killUnit(source: Unit, target: Unit): void;
+  updateBot(unit: Unit): void;
+  advanceHeroRegeneration(): void; advanceManaRegeneration(): void;
+  deliverArthurPassive(): void; advanceArthurPassiveActions(): void;
+  waveScheduler: { update: () => never[]; nextBatchSeconds: number };
+  jungleCamps: { advanceTo: () => never[] };
+};
+
+export const DUEL_COMMANDS = [
+  'duel-attack', 'duel-hold-attack', 'duel-s1', 'duel-s2', 'duel-r',
+  'duel-target-near', 'duel-target-far', 'duel-target-side', 'duel-low-health', 'duel-enemy-attack',
+  'duel-player-die', 'duel-target-die', 'duel-recall', 'duel-recovery', 'duel-flash',
+] as const;
+export type DuelCommand = typeof DUEL_COMMANDS[number];
+
+/** Two existing source-configured heroes; explicit lab placement/ranks and
+ * stationary opponent. Combat, input order, cooldowns and respawns use Game. */
+export class HeroDuelScenario {
+  readonly game: Game;
+  readonly player: Unit;
+  readonly target: Unit;
+  private readonly pending: PlayerInputCommand[] = [];
+  private heldAttack = false;
+  private enemyAttackPending = false;
+  private lastSkillResults: { index: number; accepted: boolean }[] = [];
+  private lastBatch: PlayerInputCommand[] = [];
+
+  constructor(hero: HeroId, rank: number) {
+    this.game = new Game(hero);
+    const f = this.game as unknown as PreparedGame;
+    this.player = f.player;
+    this.target = f.units.find(u => u.kind === 'hero' && u.team === 'red' && u.heroId !== hero)!;
+    f.units = [this.player, this.target];
+    this.player.pos = sourceToSimulation({ x: -20, z: -20 });
+    this.target.pos = sourceToSimulation({ x: -18.5, z: -20 });
+    this.player.spawn = { ...this.player.pos }; this.target.spawn = { ...this.target.pos };
+    this.player.skillRanks = [rank, rank, Math.min(3, rank)];
+    f.updateBot = unit => {
+      if (unit !== this.target || !this.enemyAttackPending) return;
+      this.enemyAttackPending = false;
+      if (!this.player.dead && Math.hypot(unit.pos.x - this.player.pos.x, unit.pos.y - this.player.pos.y) <= unit.range) {
+        f.basicAttack(unit, this.player);
+      }
+    };
+    f.advanceHeroRegeneration = f.advanceManaRegeneration = f.deliverArthurPassive = f.advanceArthurPassiveActions = () => {};
+    f.waveScheduler = { update: () => [], nextBatchSeconds: Infinity };
+    f.jungleCamps.advanceTo = () => [];
+    this.prepareInput();
+  }
+
+  prepareInput() {
+    this.game.setInput({ move: { x: 0, y: 0 }, aim: { x: this.target.pos.x - this.player.pos.x, y: this.target.pos.y - this.player.pos.y },
+      pointerWorld: { ...this.target.pos }, attack: this.heldAttack && this.pending.length === 0, targetMode: 'all' });
+  }
+
+  advanceLogic(deltaMs: number) {
+    if (!this.pending.length) return this.game.updateNativeLogic(deltaMs);
+    const results: { index: number; accepted: boolean }[] = [];
+    const advanced = this.game.updateNativeLogic(deltaMs, this.pending, (index, accepted) => results.push({ index, accepted }));
+    if (advanced && this.pending.length) {
+      this.lastBatch = this.pending.slice(); this.lastSkillResults = results;
+      this.pending.length = 0;
+    }
+    return advanced;
+  }
+
+  command(kind: DuelCommand) {
+    if (kind === 'duel-hold-attack') {
+      this.heldAttack = !this.heldAttack;
+      return this.heldAttack ? 'Attack input held; ordinary target and cooldown gates remain active' : 'Held attack released; accepted Actions continue';
+    }
+    if (kind === 'duel-target-near' || kind === 'duel-target-far' || kind === 'duel-target-side') {
+      const offset = sourceToSimulation({ x: kind === 'duel-target-side' ? 0 : kind === 'duel-target-near' ? 1.5 : 12, z: kind === 'duel-target-side' ? 12 : 0 });
+      const zero = sourceToSimulation({ x: 0, z: 0 });
+      this.target.pos = { x: this.player.pos.x + offset.x - zero.x, y: this.player.pos.y + offset.y - zero.y };
+      return kind === 'duel-target-near' ? 'Target placed at 1.5 metres' : kind === 'duel-target-far' ? 'Target placed at 12 metres ahead' : 'Target placed 12 metres to the side';
+    }
+    if (kind === 'duel-low-health') {
+      if (this.target.dead) return 'Target is dead; step through respawn or reset';
+      this.target.hp = 1; return 'Target prepared with 1 HP; the next real damage packet can kill';
+    }
+    if (kind === 'duel-player-die' || kind === 'duel-target-die') {
+      const victim = kind === 'duel-player-die' ? this.player : this.target;
+      if (victim.dead) return 'Already dead; step through respawn or reset';
+      this.heldAttack = this.enemyAttackPending = false;
+      (this.game as unknown as PreparedGame).killUnit(victim === this.player ? this.target : this.player, victim);
+      return 'Prepared death through Game; the current respawn path stays active';
+    }
+    if (kind === 'duel-enemy-attack') {
+      if (this.player.dead || this.target.dead) return 'Both heroes must be alive to request an opponent attack';
+      this.enemyAttackPending = true; return 'One opponent attack queued for its next Actor pass';
+    }
+    if (this.pending.length >= BROWSER_PLAYER_INPUT_CAPACITY) return 'Input queue full; step a frame before adding commands';
+    this.prepareInput();
+    let command: PlayerInputCommand | undefined;
+    if (kind === 'duel-attack') command = { kind: 'attack', targetMode: 'all' };
+    else if (kind === 'duel-s1' || kind === 'duel-s2' || kind === 'duel-r') {
+      command = this.game.captureSkillInput(kind === 'duel-s1' ? 0 : kind === 'duel-s2' ? 1 : 2);
+    } else command = this.game.captureUtilityInput(kind === 'duel-recall' ? 'recall' : kind === 'duel-recovery' ? 'recovery' : 'flash');
+    if (!command) return 'Input could not be captured';
+    this.pending.push(command);
+    return 'Input queued in order for the next logical frame';
+  }
+
+  report() {
+    const actor = (u: Unit) => ({ id: u.id, hero: u.heroId, health: u.hp, maximumHealth: u.maxHp, mana: u.mana, maximumMana: u.maxMana,
+      dead: u.dead, respawnSeconds: u.respawn, gold: u.gold, level: u.level, xp: u.xp, kills: u.kills, deaths: u.deaths,
+      skillRanks: [...u.skillRanks], cooldowns: [...u.cooldowns], animation: u.animationName });
+    return { player: actor(this.player), target: actor(this.target), heldAttack: this.heldAttack, enemyAttackPending: this.enemyAttackPending,
+      pending: this.pending.slice(), lastBatch: this.lastBatch.slice(), lastSkillResults: this.lastSkillResults.map(r => ({ ...r })),
+      heroIncomePolicy: 'current Game practice rewards' as const };
+  }
+}
