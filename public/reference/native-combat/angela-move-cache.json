@@ -1,0 +1,4545 @@
+{
+  "schema": "native-angela-move-cache-v1",
+  "scope": "Offline original Duration/callback/storage/cache Tick/cache use with explicitly prepared literal Tick flags and declared controller/vector/publication endpoints. No native process or REA execution.",
+  "generator": {
+    "path": "tools/extraction/build_native_angela_move_cache.py",
+    "sha256": "4e2c2a25ec39ca1dd73924b42e3c5ae01d4510c1616b9f5a1ded002ce92af775"
+  },
+  "harness": {
+    "path": "tools/extraction/native_angela_input_cache_fixture.py",
+    "sha256": "bd4705462896c7e4fb69713f511014741aecb7192d355407df57661b5fb51a29"
+  },
+  "nativeImage": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/gamecore-live-executable/libGameCore-live-code.so",
+    "sha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+  },
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/angela-input-cache.json",
+      "sha256": "74fa76750b719fb7dac81dbdb73d4c8027f1fc9f3e344ab10eee87c2707213e7"
+    },
+    {
+      "url": "/reference/native-combat/angela-move-abort.json",
+      "sha256": "e6ccde08c3b5b46c6afc8af0783be7c92782f57c90352cd98230124a7e5b421c"
+    }
+  ],
+  "schemaSource": {
+    "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-damage-schemas/schemas.json",
+    "sha256": "40f5b4b99299e7c5291b02647ef053929a8b81e988e4e8fc77ad3d162e3aea58",
+    "selected": {
+      "eventTypeHash": "0xd544a85",
+      "eventClass": "AGE::SkillUseCacheTick",
+      "eventDescriptorPointer": "0x7373cb3850",
+      "templateClass": "AGETemplate::SkillUseCacheTick",
+      "templateTypeHash": "0x93302c55",
+      "templateDescriptorPointer": "0x7373db5f90",
+      "propertyCount": 7,
+      "properties": [
+        {
+          "propertyIndex": 0,
+          "name": "targetId",
+          "memberPointer": "0x73838b68f0",
+          "ownerDescriptorPointer": "0x7373db5f90",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 72,
+          "flagsRaw": "0x18001",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 1,
+          "name": "useSkillFlag",
+          "memberPointer": "0x73838b6aa0",
+          "ownerDescriptorPointer": "0x7373db5f90",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 76,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 2,
+          "name": "excuteRotation",
+          "memberPointer": "0x73838b7940",
+          "ownerDescriptorPointer": "0x7373db5f90",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 80,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 3,
+          "name": "excuteMoveCmd",
+          "memberPointer": "0x73838b6590",
+          "ownerDescriptorPointer": "0x7373db5f90",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 81,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 4,
+          "name": "excuteCommonAtk",
+          "memberPointer": "0x73838b7790",
+          "ownerDescriptorPointer": "0x7373db5f90",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 82,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 5,
+          "name": "onlyExecImmediateSkill",
+          "memberPointer": "0x73838b7160",
+          "ownerDescriptorPointer": "0x7373db5f90",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 83,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 6,
+          "name": "useChargingCache",
+          "memberPointer": "0x73838b71f0",
+          "ownerDescriptorPointer": "0x7373db5f90",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 84,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        }
+      ]
+    }
+  },
+  "eventClassBinding": {
+    "name": "AGE::SkillUseCacheTick",
+    "nameRva": "0x106bc37",
+    "nameBytesHex": "4147453a3a536b696c6c55736543616368655469636b",
+    "classInfoGetter": "0x2a6c7f4",
+    "derivedConstructor": "0x2a6cd30",
+    "compiledVtable": "0x46e3370",
+    "classInfoVirtual": "0x18",
+    "tickVirtual": "0xb0",
+    "templateConstructorDefaultsEstablished": false
+  },
+  "roots": [
+    {
+      "skillId": 14210,
+      "moveTrack": {
+        "index": 4,
+        "typeHash": "0x83c28ced",
+        "eventClass": "AGE::SkillInputCacheDuration",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 390,
+            "startMs": 250,
+            "durationMs": 100,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 76,
+                "sourceByteOffset": 402,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "cacheMove",
+                "value": true,
+                "propertyIndex": 10,
+                "nativeType": "bool",
+                "nativeFieldOffset": 105,
+                "sourceByteOffset": 412,
+                "rawHex": "0001"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "skillId": 14220,
+      "moveTrack": {
+        "index": 4,
+        "typeHash": "0x83c28ced",
+        "eventClass": "AGE::SkillInputCacheDuration",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 382,
+            "startMs": 200,
+            "durationMs": 100,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 76,
+                "sourceByteOffset": 394,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "cacheMove",
+                "value": true,
+                "propertyIndex": 10,
+                "nativeType": "bool",
+                "nativeFieldOffset": 105,
+                "sourceByteOffset": 404,
+                "rawHex": "0001"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "pointerJoins": {
+    "0x4b2bc88": "0x35a6e40",
+    "0x4b2a2b0": "0x3589b8c",
+    "0x4ac7478": "0x2c6000c",
+    "0x4aaec68": "0x2a6cab8",
+    "0x4ac74b8": "0x2c60fec",
+    "0x4ac7528": "0x2c61b04",
+    "0x4ad9f50": "0x2e2834c",
+    "0x4b4a668": "0x38017cc",
+    "0x4b2a360": "0x358aa04",
+    "0x46e3388": "0x2a6c89c",
+    "0x46e3420": "0x2a6caac",
+    "0x4aaec40": "0x2a6c7f4",
+    "0x4aaec48": "0x2a6c890",
+    "0x4aaec58": "0x2a6c8a8"
+  },
+  "code": [
+    {
+      "name": "whole movement callback",
+      "rva": "0x35a6e40",
+      "length": 92,
+      "bytesHex": "fe4fbfa928ac0090f30300aa085941f900013fd6680a40f909b940f9e803002a205540f988000037089cc2391f0500710b01005408a900b061220491083d42f900013fd620008052fe4fc1a8c0035fd6e0031f2afe4fc1a8c0035fd6",
+      "sha256": "d4d5753f7babd6d6cb4087789d6ff87a4e01e1cfe309e2daafe521b71759c693",
+      "instructions": [
+        "35a6e40: stp x30, x19, [sp, #-0x10]!",
+        "35a6e44: adrp x8, #0x4b2a000",
+        "35a6e48: mov x19, x0",
+        "35a6e4c: ldr x8, [x8, #0x2b0]",
+        "35a6e50: blr x8",
+        "35a6e54: ldr x8, [x19, #0x10]",
+        "35a6e58: ldr x9, [x8, #0x170]",
+        "35a6e5c: mov w8, w0",
+        "35a6e60: ldr x0, [x9, #0xa8]",
+        "35a6e64: tbnz w8, #0, #0x35a6e74",
+        "35a6e68: ldrsb w8, [x0, #0xa7]",
+        "35a6e6c: cmp w8, #1",
+        "35a6e70: b.lt #0x35a6e90",
+        "35a6e74: adrp x8, #0x4ac7000",
+        "35a6e78: add x1, x19, #0x108",
+        "35a6e7c: ldr x8, [x8, #0x478]",
+        "35a6e80: blr x8",
+        "35a6e84: mov w0, #1",
+        "35a6e88: ldp x30, x19, [sp], #0x10",
+        "35a6e8c: ret ",
+        "35a6e90: mov w0, wzr",
+        "35a6e94: ldp x30, x19, [sp], #0x10",
+        "35a6e98: ret "
+      ]
+    },
+    {
+      "name": "whole movement abort query",
+      "rva": "0x3589b8c",
+      "length": 72,
+      "bytesHex": "fe4fbfa968ad0090090840f9f30300aac101805220b940f908c545f900013fd6e0000036680a40f900b940f968ad009001fd46f9fe4fc1a820001fd620008052fe4fc1a8c0035fd6",
+      "sha256": "aa50d0a39f71e21691dd9cf5a66d9dd352a6a2043583f826395f9396f8bc6ac8",
+      "instructions": [
+        "3589b8c: stp x30, x19, [sp, #-0x10]!",
+        "3589b90: adrp x8, #0x4b35000",
+        "3589b94: ldr x9, [x0, #0x10]",
+        "3589b98: mov x19, x0",
+        "3589b9c: mov w1, #0xe",
+        "3589ba0: ldr x0, [x9, #0x170]",
+        "3589ba4: ldr x8, [x8, #0xb88]",
+        "3589ba8: blr x8",
+        "3589bac: tbz w0, #0, #0x3589bc8",
+        "3589bb0: ldr x8, [x19, #0x10]",
+        "3589bb4: ldr x0, [x8, #0x170]",
+        "3589bb8: adrp x8, #0x4b35000",
+        "3589bbc: ldr x1, [x8, #0xdf8]",
+        "3589bc0: ldp x30, x19, [sp], #0x10",
+        "3589bc4: br x1",
+        "3589bc8: mov w0, #1",
+        "3589bcc: ldp x30, x19, [sp], #0x10",
+        "3589bd0: ret "
+      ]
+    },
+    {
+      "name": "whole movement-frame storage",
+      "rva": "0x2c6000c",
+      "length": 204,
+      "bytesHex": "fe0f1ef8f44f01a968ef00d0f40301aaf30300aa01900291a0009052084545f9801da07200013fd66892c2391f0500718b04005468a2423948040035603640f9890240f9687240b91f0009eb81000054890a40b91f01096b20030054600100b4090c40b93f01086b01010054080840b908050071080800b981000054080040f9080940f900013fd6880240f9683600f9890640f9693a00f98a0a40f96a3e00f9e80000b40a0d40b95f01096b81000054090940b929050011090900b97f520d78f44f41a9fe0742f8c0035fd6",
+      "sha256": "9928ee6383c6137878c63f467e49747df4f0f9ee6ee85f27768fe374a6d0a0fa",
+      "instructions": [
+        "2c6000c: str x30, [sp, #-0x20]!",
+        "2c60010: stp x20, x19, [sp, #0x10]",
+        "2c60014: adrp x8, #0x4a4e000",
+        "2c60018: mov x20, x1",
+        "2c6001c: mov x19, x0",
+        "2c60020: add x1, x0, #0xa4",
+        "2c60024: mov w0, #0x8005",
+        "2c60028: ldr x8, [x8, #0xa88]",
+        "2c6002c: movk w0, #0xec, lsl #16",
+        "2c60030: blr x8",
+        "2c60034: ldrsb w8, [x19, #0xa4]",
+        "2c60038: cmp w8, #1",
+        "2c6003c: b.lt #0x2c600cc",
+        "2c60040: ldrb w8, [x19, #0xa8]",
+        "2c60044: cbnz w8, #0x2c600cc",
+        "2c60048: ldr x0, [x19, #0x68]",
+        "2c6004c: ldr x9, [x20]",
+        "2c60050: ldr w8, [x19, #0x70]",
+        "2c60054: cmp x0, x9",
+        "2c60058: b.ne #0x2c60068",
+        "2c6005c: ldr w9, [x20, #8]",
+        "2c60060: cmp w8, w9",
+        "2c60064: b.eq #0x2c600c8",
+        "2c60068: cbz x0, #0x2c60094",
+        "2c6006c: ldr w9, [x0, #0xc]",
+        "2c60070: cmp w9, w8",
+        "2c60074: b.ne #0x2c60094",
+        "2c60078: ldr w8, [x0, #8]",
+        "2c6007c: subs w8, w8, #1",
+        "2c60080: str w8, [x0, #8]",
+        "2c60084: b.ne #0x2c60094",
+        "2c60088: ldr x8, [x0]",
+        "2c6008c: ldr x8, [x8, #0x10]",
+        "2c60090: blr x8",
+        "2c60094: ldr x8, [x20]",
+        "2c60098: str x8, [x19, #0x68]",
+        "2c6009c: ldr x9, [x20, #8]",
+        "2c600a0: str x9, [x19, #0x70]",
+        "2c600a4: ldr x10, [x20, #0x10]",
+        "2c600a8: str x10, [x19, #0x78]",
+        "2c600ac: cbz x8, #0x2c600c8",
+        "2c600b0: ldr w10, [x8, #0xc]",
+        "2c600b4: cmp w10, w9",
+        "2c600b8: b.ne #0x2c600c8",
+        "2c600bc: ldr w9, [x8, #8]",
+        "2c600c0: add w9, w9, #1",
+        "2c600c4: str w9, [x8, #8]",
+        "2c600c8: sturh wzr, [x19, #0xd5]",
+        "2c600cc: ldp x20, x19, [sp, #0x10]",
+        "2c600d0: ldr x30, [sp], #0x20",
+        "2c600d4: ret "
+      ]
+    },
+    {
+      "name": "whole source cache Tick",
+      "rva": "0x2a6c8a8",
+      "length": 516,
+      "bytesHex": "fe67bca9f85f01a9f65702a9f44f03a908ff00d0f30300aa20008052f40301aa400ea07208e544f900013fd6600a40f9940240f90854413903200191e8000036480101d0e1031f2ae20313aa083d44f900013fd6e30300aa28030190610040b9e00314aa08f941f900013fd6150040f9150c00b4a80e40b9f40300aa090840b91f01096b610b0054a8ba40f9280b00b4090d40b9aa7a41b93f010a6ba10a0054095540f9690a00b4290d40b908b140b93f01086be1090054080201d0e00313aae10314aa083546f900013fd6600a40f9a9ba40f90854413903300191355540f928010836480101d021008052e20313aa083d44f900013fd6e30300aa600a40f908544139760040b90344019128011836480101d061008052e20313aa084544f900013fd6e30300aa600a40f908544139770040390340019128011036480101d041008052e20313aa084544f900013fd6e30300aa600a40f90854413978004039034c019128012836480101d0a1008052e20313aa084544f900013fd6e30300aa600a40f9085441397900403903500191e8003036480101d0c1008052e20313aa084544f900013fd6e30300aa3f030071c80201f0e5079f1a1f030071e4079f1aff020071e00315aae10314aae203162a66004039f44f43a9e3079f1af65742a9f85f41a9075d42f9fe67c4a8e0001fd6f44f43a9f65742a9f85f41a9fe67c4a8c0035fd6",
+      "sha256": "fda59b9e165e0a2f43ff6e0ff96135ebcc8714734e8233ede6cbea48d5a3d014",
+      "instructions": [
+        "2a6c8a8: stp x30, x25, [sp, #-0x40]!",
+        "2a6c8ac: stp x24, x23, [sp, #0x10]",
+        "2a6c8b0: stp x22, x21, [sp, #0x20]",
+        "2a6c8b4: stp x20, x19, [sp, #0x30]",
+        "2a6c8b8: adrp x8, #0x4a4e000",
+        "2a6c8bc: mov x19, x0",
+        "2a6c8c0: mov w0, #1",
+        "2a6c8c4: mov x20, x1",
+        "2a6c8c8: movk w0, #0x72, lsl #16",
+        "2a6c8cc: ldr x8, [x8, #0x9c8]",
+        "2a6c8d0: blr x8",
+        "2a6c8d4: ldr x0, [x19, #0x10]",
+        "2a6c8d8: ldr x20, [x20]",
+        "2a6c8dc: ldrb w8, [x0, #0x55]",
+        "2a6c8e0: add x3, x0, #0x48",
+        "2a6c8e4: tbz w8, #0, #0x2a6c900",
+        "2a6c8e8: adrp x8, #0x4a96000",
+        "2a6c8ec: mov w1, wzr",
+        "2a6c8f0: mov x2, x19",
+        "2a6c8f4: ldr x8, [x8, #0x878]",
+        "2a6c8f8: blr x8",
+        "2a6c8fc: mov x3, x0",
+        "2a6c900: adrp x8, #0x4ad0000",
+        "2a6c904: ldr w1, [x3]",
+        "2a6c908: mov x0, x20",
+        "2a6c90c: ldr x8, [x8, #0x3f0]",
+        "2a6c910: blr x8",
+        "2a6c914: ldr x21, [x0]",
+        "2a6c918: cbz x21, #0x2a6ca98",
+        "2a6c91c: ldr w8, [x21, #0xc]",
+        "2a6c920: mov x20, x0",
+        "2a6c924: ldr w9, [x0, #8]",
+        "2a6c928: cmp w8, w9",
+        "2a6c92c: b.ne #0x2a6ca98",
+        "2a6c930: ldr x8, [x21, #0x170]",
+        "2a6c934: cbz x8, #0x2a6ca98",
+        "2a6c938: ldr w9, [x8, #0xc]",
+        "2a6c93c: ldr w10, [x21, #0x178]",
+        "2a6c940: cmp w9, w10",
+        "2a6c944: b.ne #0x2a6ca98",
+        "2a6c948: ldr x9, [x8, #0xa8]",
+        "2a6c94c: cbz x9, #0x2a6ca98",
+        "2a6c950: ldr w9, [x9, #0xc]",
+        "2a6c954: ldr w8, [x8, #0xb0]",
+        "2a6c958: cmp w9, w8",
+        "2a6c95c: b.ne #0x2a6ca98",
+        "2a6c960: adrp x8, #0x4aae000",
+        "2a6c964: mov x0, x19",
+        "2a6c968: mov x1, x20",
+        "2a6c96c: ldr x8, [x8, #0xc68]",
+        "2a6c970: blr x8",
+        "2a6c974: ldr x0, [x19, #0x10]",
+        "2a6c978: ldr x9, [x21, #0x170]",
+        "2a6c97c: ldrb w8, [x0, #0x55]",
+        "2a6c980: add x3, x0, #0x4c",
+        "2a6c984: ldr x21, [x9, #0xa8]",
+        "2a6c988: tbz w8, #1, #0x2a6c9ac",
+        "2a6c98c: adrp x8, #0x4a96000",
+        "2a6c990: mov w1, #1",
+        "2a6c994: mov x2, x19",
+        "2a6c998: ldr x8, [x8, #0x878]",
+        "2a6c99c: blr x8",
+        "2a6c9a0: mov x3, x0",
+        "2a6c9a4: ldr x0, [x19, #0x10]",
+        "2a6c9a8: ldrb w8, [x0, #0x55]",
+        "2a6c9ac: ldr w22, [x3]",
+        "2a6c9b0: add x3, x0, #0x51",
+        "2a6c9b4: tbz w8, #3, #0x2a6c9d8",
+        "2a6c9b8: adrp x8, #0x4a96000",
+        "2a6c9bc: mov w1, #3",
+        "2a6c9c0: mov x2, x19",
+        "2a6c9c4: ldr x8, [x8, #0x888]",
+        "2a6c9c8: blr x8",
+        "2a6c9cc: mov x3, x0",
+        "2a6c9d0: ldr x0, [x19, #0x10]",
+        "2a6c9d4: ldrb w8, [x0, #0x55]",
+        "2a6c9d8: ldrb w23, [x3]",
+        "2a6c9dc: add x3, x0, #0x50",
+        "2a6c9e0: tbz w8, #2, #0x2a6ca04",
+        "2a6c9e4: adrp x8, #0x4a96000",
+        "2a6c9e8: mov w1, #2",
+        "2a6c9ec: mov x2, x19",
+        "2a6c9f0: ldr x8, [x8, #0x888]",
+        "2a6c9f4: blr x8",
+        "2a6c9f8: mov x3, x0",
+        "2a6c9fc: ldr x0, [x19, #0x10]",
+        "2a6ca00: ldrb w8, [x0, #0x55]",
+        "2a6ca04: ldrb w24, [x3]",
+        "2a6ca08: add x3, x0, #0x53",
+        "2a6ca0c: tbz w8, #5, #0x2a6ca30",
+        "2a6ca10: adrp x8, #0x4a96000",
+        "2a6ca14: mov w1, #5",
+        "2a6ca18: mov x2, x19",
+        "2a6ca1c: ldr x8, [x8, #0x888]",
+        "2a6ca20: blr x8",
+        "2a6ca24: mov x3, x0",
+        "2a6ca28: ldr x0, [x19, #0x10]",
+        "2a6ca2c: ldrb w8, [x0, #0x55]",
+        "2a6ca30: ldrb w25, [x3]",
+        "2a6ca34: add x3, x0, #0x54",
+        "2a6ca38: tbz w8, #6, #0x2a6ca54",
+        "2a6ca3c: adrp x8, #0x4a96000",
+        "2a6ca40: mov w1, #6",
+        "2a6ca44: mov x2, x19",
+        "2a6ca48: ldr x8, [x8, #0x888]",
+        "2a6ca4c: blr x8",
+        "2a6ca50: mov x3, x0",
+        "2a6ca54: cmp w25, #0",
+        "2a6ca58: adrp x8, #0x4ac7000",
+        "2a6ca5c: cset w5, ne",
+        "2a6ca60: cmp w24, #0",
+        "2a6ca64: cset w4, ne",
+        "2a6ca68: cmp w23, #0",
+        "2a6ca6c: mov x0, x21",
+        "2a6ca70: mov x1, x20",
+        "2a6ca74: mov w2, w22",
+        "2a6ca78: ldrb w6, [x3]",
+        "2a6ca7c: ldp x20, x19, [sp, #0x30]",
+        "2a6ca80: cset w3, ne",
+        "2a6ca84: ldp x22, x21, [sp, #0x20]",
+        "2a6ca88: ldp x24, x23, [sp, #0x10]",
+        "2a6ca8c: ldr x7, [x8, #0x4b8]",
+        "2a6ca90: ldp x30, x25, [sp], #0x40",
+        "2a6ca94: br x7",
+        "2a6ca98: ldp x20, x19, [sp, #0x30]",
+        "2a6ca9c: ldp x22, x21, [sp, #0x20]",
+        "2a6caa0: ldp x24, x23, [sp, #0x10]",
+        "2a6caa4: ldp x30, x25, [sp], #0x40",
+        "2a6caa8: ret "
+      ]
+    },
+    {
+      "name": "whole Tick common prepass",
+      "rva": "0x2a6cab8",
+      "length": 612,
+      "bytesHex": "ff4301d1fe5f02a9f65703a9f44f04a9360040f9c8ae40f9c81100b4080d40b9c96241b91f01096b41110054e20300aa000840f9f30301aa08544139a800203700480191080040392801003581000014480101d00348019181008052084544f900013fd608004039480f0034c8ba40f9085540f9092d40b969000034084d40b9880e0035680240f900ad40f9080040f908ed40f900013fd6080040f9a80d00b4080d40b9f40300aa090840b91f01096b010d0054e80501d0c0ae40f9e1031f2ae2031f2a08d941f900013fd6f503002a800240f9e103152a080040f9084d40f900013fd6600b003408fa00f0490a01f0e103002a08f947f9080140f9080140f900c541f9286145f900013fd6080040f9080a00b4090d40b9f40300aa0a0840b93f010a6b6109005400ad40f9200900b4090c40b9086141b93f01086ba1080054080040f9b57e4093087940f900013fd6680240f9b7c2208be00308aa3657df97f50300aa800240f93357df97e10300aae00315aa8efede97087c209b297c219bea7e179b2801088b1f010aeb2c060054c0ae40f9e10314aae2031f2a080040f9080141f900013fd640050036080701f0800240f9e10313aa082147f900013fd6800400360800eed2ffff00a9c0ae40f9e80f00f9880240f9680100b4090d40b98a0a40b93f010a6be10000548082c03ce80700f9e003813c090940b929050011090900b9080040f908c540f9e123009100013fd6e02300914a020b94e80501d0c0ae40f9e1031f2ae2031f2ae3031f2a084144f900013fd6c0000036c0ae40f9e1031f2a080040f908e940f900013fd6f44f44a9f65743a9fe5f42a9ff430191c0035fd6",
+      "sha256": "e30ffecfc37a37f7adb7999f0883c0a002bfad9bacecc059d03afb846dec7ef7",
+      "instructions": [
+        "2a6cab8: sub sp, sp, #0x50",
+        "2a6cabc: stp x30, x23, [sp, #0x20]",
+        "2a6cac0: stp x22, x21, [sp, #0x30]",
+        "2a6cac4: stp x20, x19, [sp, #0x40]",
+        "2a6cac8: ldr x22, [x1]",
+        "2a6cacc: ldr x8, [x22, #0x158]",
+        "2a6cad0: cbz x8, #0x2a6cd08",
+        "2a6cad4: ldr w8, [x8, #0xc]",
+        "2a6cad8: ldr w9, [x22, #0x160]",
+        "2a6cadc: cmp w8, w9",
+        "2a6cae0: b.ne #0x2a6cd08",
+        "2a6cae4: mov x2, x0",
+        "2a6cae8: ldr x0, [x0, #0x10]",
+        "2a6caec: mov x19, x1",
+        "2a6caf0: ldrb w8, [x0, #0x55]",
+        "2a6caf4: tbnz w8, #4, #0x2a6cb08",
+        "2a6caf8: add x0, x0, #0x52",
+        "2a6cafc: ldrb w8, [x0]",
+        "2a6cb00: cbnz w8, #0x2a6cb24",
+        "2a6cb04: b #0x2a6cd08",
+        "2a6cb08: adrp x8, #0x4a96000",
+        "2a6cb0c: add x3, x0, #0x52",
+        "2a6cb10: mov w1, #4",
+        "2a6cb14: ldr x8, [x8, #0x888]",
+        "2a6cb18: blr x8",
+        "2a6cb1c: ldrb w8, [x0]",
+        "2a6cb20: cbz w8, #0x2a6cd08",
+        "2a6cb24: ldr x8, [x22, #0x170]",
+        "2a6cb28: ldr x8, [x8, #0xa8]",
+        "2a6cb2c: ldr w9, [x8, #0x2c]",
+        "2a6cb30: cbz w9, #0x2a6cb3c",
+        "2a6cb34: ldr w8, [x8, #0x4c]",
+        "2a6cb38: cbnz w8, #0x2a6cd08",
+        "2a6cb3c: ldr x8, [x19]",
+        "2a6cb40: ldr x0, [x8, #0x158]",
+        "2a6cb44: ldr x8, [x0]",
+        "2a6cb48: ldr x8, [x8, #0x1d8]",
+        "2a6cb4c: blr x8",
+        "2a6cb50: ldr x8, [x0]",
+        "2a6cb54: cbz x8, #0x2a6cd08",
+        "2a6cb58: ldr w8, [x8, #0xc]",
+        "2a6cb5c: mov x20, x0",
+        "2a6cb60: ldr w9, [x0, #8]",
+        "2a6cb64: cmp w8, w9",
+        "2a6cb68: b.ne #0x2a6cd08",
+        "2a6cb6c: adrp x8, #0x4b2a000",
+        "2a6cb70: ldr x0, [x22, #0x158]",
+        "2a6cb74: mov w1, wzr",
+        "2a6cb78: mov w2, wzr",
+        "2a6cb7c: ldr x8, [x8, #0x3b0]",
+        "2a6cb80: blr x8",
+        "2a6cb84: mov w21, w0",
+        "2a6cb88: ldr x0, [x20]",
+        "2a6cb8c: mov w1, w21",
+        "2a6cb90: ldr x8, [x0]",
+        "2a6cb94: ldr x8, [x8, #0x98]",
+        "2a6cb98: blr x8",
+        "2a6cb9c: cbz w0, #0x2a6cd08",
+        "2a6cba0: adrp x8, #0x49af000",
+        "2a6cba4: adrp x9, #0x4bb7000",
+        "2a6cba8: mov w1, w0",
+        "2a6cbac: ldr x8, [x8, #0xff0]",
+        "2a6cbb0: ldr x8, [x8]",
+        "2a6cbb4: ldr x8, [x8]",
+        "2a6cbb8: ldr x0, [x8, #0x388]",
+        "2a6cbbc: ldr x8, [x9, #0xac0]",
+        "2a6cbc0: blr x8",
+        "2a6cbc4: ldr x8, [x0]",
+        "2a6cbc8: cbz x8, #0x2a6cd08",
+        "2a6cbcc: ldr w9, [x8, #0xc]",
+        "2a6cbd0: mov x20, x0",
+        "2a6cbd4: ldr w10, [x0, #8]",
+        "2a6cbd8: cmp w9, w10",
+        "2a6cbdc: b.ne #0x2a6cd08",
+        "2a6cbe0: ldr x0, [x8, #0x158]",
+        "2a6cbe4: cbz x0, #0x2a6cd08",
+        "2a6cbe8: ldr w9, [x0, #0xc]",
+        "2a6cbec: ldr w8, [x8, #0x160]",
+        "2a6cbf0: cmp w9, w8",
+        "2a6cbf4: b.ne #0x2a6cd08",
+        "2a6cbf8: ldr x8, [x0]",
+        "2a6cbfc: sxtw x21, w21",
+        "2a6cc00: ldr x8, [x8, #0xf0]",
+        "2a6cc04: blr x8",
+        "2a6cc08: ldr x8, [x19]",
+        "2a6cc0c: add x23, x21, w0, sxtw",
+        "2a6cc10: mov x0, x8",
+        "2a6cc14: bl #0x22428ec",
+        "2a6cc18: mov x21, x0",
+        "2a6cc1c: ldr x0, [x20]",
+        "2a6cc20: bl #0x22428ec",
+        "2a6cc24: mov x1, x0",
+        "2a6cc28: mov x0, x21",
+        "2a6cc2c: bl #0x222c664",
+        "2a6cc30: smull x8, w0, w0",
+        "2a6cc34: smull x9, w1, w1",
+        "2a6cc38: mul x10, x23, x23",
+        "2a6cc3c: add x8, x9, x8",
+        "2a6cc40: cmp x8, x10",
+        "2a6cc44: b.gt #0x2a6cd08",
+        "2a6cc48: ldr x0, [x22, #0x158]",
+        "2a6cc4c: mov x1, x20",
+        "2a6cc50: mov w2, wzr",
+        "2a6cc54: ldr x8, [x0]",
+        "2a6cc58: ldr x8, [x8, #0x200]",
+        "2a6cc5c: blr x8",
+        "2a6cc60: tbz w0, #0, #0x2a6cd08",
+        "2a6cc64: adrp x8, #0x4b4f000",
+        "2a6cc68: ldr x0, [x20]",
+        "2a6cc6c: mov x1, x19",
+        "2a6cc70: ldr x8, [x8, #0xe40]",
+        "2a6cc74: blr x8",
+        "2a6cc78: tbz w0, #0, #0x2a6cd08",
+        "2a6cc7c: mov x8, #0x7000000000000000",
+        "2a6cc80: stp xzr, xzr, [sp, #8]",
+        "2a6cc84: ldr x0, [x22, #0x158]",
+        "2a6cc88: str x8, [sp, #0x18]",
+        "2a6cc8c: ldr x8, [x20]",
+        "2a6cc90: cbz x8, #0x2a6ccbc",
+        "2a6cc94: ldr w9, [x8, #0xc]",
+        "2a6cc98: ldr w10, [x20, #8]",
+        "2a6cc9c: cmp w9, w10",
+        "2a6cca0: b.ne #0x2a6ccbc",
+        "2a6cca4: ldur q0, [x20, #8]",
+        "2a6cca8: str x8, [sp, #8]",
+        "2a6ccac: stur q0, [sp, #0x10]",
+        "2a6ccb0: ldr w9, [x8, #8]",
+        "2a6ccb4: add w9, w9, #1",
+        "2a6ccb8: str w9, [x8, #8]",
+        "2a6ccbc: ldr x8, [x0]",
+        "2a6ccc0: ldr x8, [x8, #0x188]",
+        "2a6ccc4: add x1, sp, #8",
+        "2a6ccc8: blr x8",
+        "2a6cccc: add x0, sp, #8",
+        "2a6ccd0: bl #0x2d2d5f8",
+        "2a6ccd4: adrp x8, #0x4b2a000",
+        "2a6ccd8: ldr x0, [x22, #0x158]",
+        "2a6ccdc: mov w1, wzr",
+        "2a6cce0: mov w2, wzr",
+        "2a6cce4: mov w3, wzr",
+        "2a6cce8: ldr x8, [x8, #0x880]",
+        "2a6ccec: blr x8",
+        "2a6ccf0: tbz w0, #0, #0x2a6cd08",
+        "2a6ccf4: ldr x0, [x22, #0x158]",
+        "2a6ccf8: mov w1, wzr",
+        "2a6ccfc: ldr x8, [x0]",
+        "2a6cd00: ldr x8, [x8, #0x1d0]",
+        "2a6cd04: blr x8",
+        "2a6cd08: ldp x20, x19, [sp, #0x40]",
+        "2a6cd0c: ldp x22, x21, [sp, #0x30]",
+        "2a6cd10: ldp x30, x23, [sp, #0x20]",
+        "2a6cd14: add sp, sp, #0x50",
+        "2a6cd18: ret "
+      ]
+    },
+    {
+      "name": "Tick named ClassInfo getter",
+      "rva": "0x2a6c7f4",
+      "length": 156,
+      "bytesHex": "fe0f1ef8f44f01a9941701b0805a43f9000400b5002d8052f5666b9468fc0090f30300aa086146f9080100b4e12ffff0e00313aa21dc3091e2031faae3031faa0407805200013fd688fa00b009020190935a03f9082141f9294545f968b200f920013fd6680240f9e10300aae00313aae2031f2a080940f900013fd6680240f9e00313aa080d40f900013fd6805a43f9f44f41a9fe0742f8c0035fd6",
+      "sha256": "9ab3c156d9c65fc667d489137056607d43ca2ed056ac5857fe618bdb156ee205",
+      "instructions": [
+        "2a6c7f4: str x30, [sp, #-0x20]!",
+        "2a6c7f8: stp x20, x19, [sp, #0x10]",
+        "2a6c7fc: adrp x20, #0x4d5d000",
+        "2a6c800: ldr x0, [x20, #0x6b0]",
+        "2a6c804: cbnz x0, #0x2a6c884",
+        "2a6c808: mov w0, #0x168",
+        "2a6c80c: bl #0x45463e0",
+        "2a6c810: adrp x8, #0x49f8000",
+        "2a6c814: mov x19, x0",
+        "2a6c818: ldr x8, [x8, #0xcc0]",
+        "2a6c81c: cbz x8, #0x2a6c83c",
+        "2a6c820: adrp x1, #0x106b000",
+        "2a6c824: mov x0, x19",
+        "2a6c828: add x1, x1, #0xc37",
+        "2a6c82c: mov x2, xzr",
+        "2a6c830: mov x3, xzr",
+        "2a6c834: mov w4, #0x38",
+        "2a6c838: blr x8",
+        "2a6c83c: adrp x8, #0x49bd000",
+        "2a6c840: adrp x9, #0x4aac000",
+        "2a6c844: str x19, [x20, #0x6b0]",
+        "2a6c848: ldr x8, [x8, #0x240]",
+        "2a6c84c: ldr x9, [x9, #0xa88]",
+        "2a6c850: str x8, [x19, #0x160]",
+        "2a6c854: blr x9",
+        "2a6c858: ldr x8, [x19]",
+        "2a6c85c: mov x1, x0",
+        "2a6c860: mov x0, x19",
+        "2a6c864: mov w2, wzr",
+        "2a6c868: ldr x8, [x8, #0x10]",
+        "2a6c86c: blr x8",
+        "2a6c870: ldr x8, [x19]",
+        "2a6c874: mov x0, x19",
+        "2a6c878: ldr x8, [x8, #0x18]",
+        "2a6c87c: blr x8",
+        "2a6c880: ldr x0, [x20, #0x6b0]",
+        "2a6c884: ldp x20, x19, [sp, #0x10]",
+        "2a6c888: ldr x30, [sp], #0x20",
+        "2a6c88c: ret "
+      ]
+    },
+    {
+      "name": "Tick derived constructor",
+      "rva": "0x2a6cd30",
+      "length": 48,
+      "bytesHex": "fe0f1ef8f44f01a9f30300aaf41bff97a8e300f008c10d91680200f9e00313aa4ffcd397f44f41a9fe0742f8c0035fd6",
+      "sha256": "50b3da82f9788755db05a373ded8958f635a5c171e47f8fe067bf561a2af4a39",
+      "instructions": [
+        "2a6cd30: str x30, [sp, #-0x20]!",
+        "2a6cd34: stp x20, x19, [sp, #0x10]",
+        "2a6cd38: mov x19, x0",
+        "2a6cd3c: bl #0x2a33d0c",
+        "2a6cd40: adrp x8, #0x46e3000",
+        "2a6cd44: add x8, x8, #0x370",
+        "2a6cd48: str x8, [x19]",
+        "2a6cd4c: mov x0, x19",
+        "2a6cd50: bl #0x1f6be8c",
+        "2a6cd54: ldp x20, x19, [sp, #0x10]",
+        "2a6cd58: ldr x30, [sp], #0x20",
+        "2a6cd5c: ret "
+      ]
+    },
+    {
+      "name": "Tick ClassInfo thunk",
+      "rva": "0x2a6c89c",
+      "length": 12,
+      "bytesHex": "080201d0012546f920001fd6",
+      "sha256": "3e3c3ad5bc05f1e095ac8095ac3d804549ba61e5122c3fa48c95fa38cf96906f",
+      "instructions": [
+        "2a6c89c: adrp x8, #0x4aae000",
+        "2a6c8a0: ldr x1, [x8, #0xc48]",
+        "2a6c8a4: br x1"
+      ]
+    },
+    {
+      "name": "Tick execution thunk",
+      "rva": "0x2a6caac",
+      "length": 12,
+      "bytesHex": "080201d0022d46f940001fd6",
+      "sha256": "4a5c11b388d515419ada7855837df9497f1389aafb21f84b8bac83ed5d78e43c",
+      "instructions": [
+        "2a6caac: adrp x8, #0x4aae000",
+        "2a6cab0: ldr x2, [x8, #0xc58]",
+        "2a6cab4: br x2"
+      ]
+    },
+    {
+      "name": "whole Slot6 companion resolver",
+      "rva": "0x2c61b04",
+      "length": 96,
+      "bytesHex": "290040f928b940f9a80200b40a0d40b9297941b95f01096b21020054094540b96a080190081540f94a813c913f1900710841029108818a9a000140f9000100b4090c40b9080940b93f01086b81000054c8f3009001a947f920001fd6c0035fd6",
+      "sha256": "a45d2dd8b745a6531ecc32330e47bfe279a8359665c6341407c1f3f4a27419a4",
+      "instructions": [
+        "2c61b04: ldr x9, [x1]",
+        "2c61b08: ldr x8, [x9, #0x170]",
+        "2c61b0c: cbz x8, #0x2c61b60",
+        "2c61b10: ldr w10, [x8, #0xc]",
+        "2c61b14: ldr w9, [x9, #0x178]",
+        "2c61b18: cmp w10, w9",
+        "2c61b1c: b.ne #0x2c61b60",
+        "2c61b20: ldr w9, [x8, #0x44]",
+        "2c61b24: adrp x10, #0x4d6d000",
+        "2c61b28: ldr x8, [x8, #0x28]",
+        "2c61b2c: add x10, x10, #0xf20",
+        "2c61b30: cmp w9, #6",
+        "2c61b34: add x8, x8, #0x90",
+        "2c61b38: csel x8, x8, x10, hi",
+        "2c61b3c: ldr x0, [x8]",
+        "2c61b40: cbz x0, #0x2c61b60",
+        "2c61b44: ldr w9, [x0, #0xc]",
+        "2c61b48: ldr w8, [x8, #8]",
+        "2c61b4c: cmp w9, w8",
+        "2c61b50: b.ne #0x2c61b60",
+        "2c61b54: adrp x8, #0x4ad9000",
+        "2c61b58: ldr x1, [x8, #0xf50]",
+        "2c61b5c: br x1",
+        "2c61b60: ret "
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "skillId": 14210,
+      "preparedFlags": {
+        "move": false,
+        "rotate": false,
+        "abortAllowed": true,
+        "queuedSkill": false,
+        "slotReady": true,
+        "controllerAccepted": true
+      },
+      "trace": [
+        {
+          "operation": "before movement Duration",
+          "result": 1,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": null,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 0
+            }
+          ]
+        },
+        {
+          "operation": "movement Duration enter",
+          "result": null,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": null,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "empty-move-duration-observers"
+            }
+          ]
+        },
+        {
+          "operation": "first stored move",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 2,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "replacement stored move",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "movement Duration leave",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": []
+        },
+        {
+          "operation": "closed storage ignores new frame",
+          "result": 1,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 0
+            }
+          ]
+        },
+        {
+          "operation": "prepared cache Tick",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "operation": "same retained frame is not used twice",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "operation": "next movement Duration enter",
+          "result": null,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "empty-move-duration-observers"
+            }
+          ]
+        },
+        {
+          "operation": "new frame resets used markers",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "next movement Duration leave",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": []
+        },
+        {
+          "operation": "new frame has one new visit",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14210,
+      "preparedFlags": {
+        "move": true,
+        "rotate": false,
+        "abortAllowed": true,
+        "queuedSkill": false,
+        "slotReady": true,
+        "controllerAccepted": true
+      },
+      "trace": [
+        {
+          "operation": "before movement Duration",
+          "result": 1,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": null,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 0
+            }
+          ]
+        },
+        {
+          "operation": "movement Duration enter",
+          "result": null,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": null,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "empty-move-duration-observers"
+            }
+          ]
+        },
+        {
+          "operation": "first stored move",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 2,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "replacement stored move",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "movement Duration leave",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": []
+        },
+        {
+          "operation": "closed storage ignores new frame",
+          "result": 1,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 0
+            }
+          ]
+        },
+        {
+          "operation": "prepared cache Tick",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "movement-state-endpoint",
+              "args": [
+                2,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "movement-publication-endpoint"
+            }
+          ]
+        },
+        {
+          "operation": "same retained frame is not used twice",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "operation": "next movement Duration enter",
+          "result": null,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "empty-move-duration-observers"
+            }
+          ]
+        },
+        {
+          "operation": "new frame resets used markers",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "next movement Duration leave",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": []
+        },
+        {
+          "operation": "new frame has one new visit",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "movement-state-endpoint",
+              "args": [
+                2,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "movement-publication-endpoint"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14210,
+      "preparedFlags": {
+        "move": true,
+        "rotate": true,
+        "abortAllowed": false,
+        "queuedSkill": false,
+        "slotReady": true,
+        "controllerAccepted": true
+      },
+      "trace": [
+        {
+          "operation": "before movement Duration",
+          "result": 1,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": null,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 0
+            }
+          ]
+        },
+        {
+          "operation": "movement Duration enter",
+          "result": null,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": null,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "empty-move-duration-observers"
+            }
+          ]
+        },
+        {
+          "operation": "first stored move",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 2,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "replacement stored move",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "movement Duration leave",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": []
+        },
+        {
+          "operation": "closed storage ignores new frame",
+          "result": 1,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 0
+            }
+          ]
+        },
+        {
+          "operation": "prepared cache Tick",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "direction-provider-endpoint",
+              "angle": 103
+            },
+            {
+              "kind": "rotation-endpoint",
+              "vector": [
+                1000,
+                0,
+                0
+              ],
+              "flags": [
+                1,
+                0
+              ]
+            },
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            }
+          ]
+        },
+        {
+          "operation": "same retained frame is not used twice",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "operation": "next movement Duration enter",
+          "result": null,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "empty-move-duration-observers"
+            }
+          ]
+        },
+        {
+          "operation": "new frame resets used markers",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "next movement Duration leave",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": []
+        },
+        {
+          "operation": "new frame has one new visit",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "direction-provider-endpoint",
+              "angle": 105
+            },
+            {
+              "kind": "rotation-endpoint",
+              "vector": [
+                1000,
+                0,
+                0
+              ],
+              "flags": [
+                1,
+                0
+              ]
+            },
+            {
+              "kind": "movement-state-endpoint",
+              "args": [
+                2,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "movement-publication-endpoint"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14210,
+      "preparedFlags": {
+        "move": true,
+        "rotate": true,
+        "abortAllowed": true,
+        "queuedSkill": true,
+        "slotReady": true,
+        "controllerAccepted": true
+      },
+      "trace": [
+        {
+          "operation": "before movement Duration",
+          "result": 1,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": null,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 0
+            }
+          ]
+        },
+        {
+          "operation": "movement Duration enter",
+          "result": null,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": null,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": [
+            {
+              "kind": "empty-move-duration-observers"
+            }
+          ]
+        },
+        {
+          "operation": "first stored move",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 2,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "replacement stored move",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "movement Duration leave",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": []
+        },
+        {
+          "operation": "closed storage ignores new frame",
+          "result": 1,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 0
+            }
+          ]
+        },
+        {
+          "operation": "prepared cache Tick",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "native-slot-readiness",
+              "slot": 2
+            },
+            {
+              "kind": "skill-replay",
+              "slot": 2
+            },
+            {
+              "kind": "Slot6-companion-endpoint"
+            },
+            {
+              "kind": "direction-provider-endpoint",
+              "angle": 103
+            },
+            {
+              "kind": "rotation-endpoint",
+              "vector": [
+                1000,
+                0,
+                0
+              ],
+              "flags": [
+                1,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "operation": "same retained frame is not used twice",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "operation": "next movement Duration enter",
+          "result": null,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "empty-move-duration-observers"
+            }
+          ]
+        },
+        {
+          "operation": "new frame resets used markers",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "next movement Duration leave",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": []
+        },
+        {
+          "operation": "new frame has one new visit",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "direction-provider-endpoint",
+              "angle": 105
+            },
+            {
+              "kind": "rotation-endpoint",
+              "vector": [
+                1000,
+                0,
+                0
+              ],
+              "flags": [
+                1,
+                0
+              ]
+            },
+            {
+              "kind": "movement-state-endpoint",
+              "args": [
+                2,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "movement-publication-endpoint"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14210,
+      "preparedFlags": {
+        "move": true,
+        "rotate": true,
+        "abortAllowed": true,
+        "queuedSkill": true,
+        "slotReady": false,
+        "controllerAccepted": true
+      },
+      "trace": [
+        {
+          "operation": "before movement Duration",
+          "result": 1,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": null,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 0
+            }
+          ]
+        },
+        {
+          "operation": "movement Duration enter",
+          "result": null,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": null,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": [
+            {
+              "kind": "empty-move-duration-observers"
+            }
+          ]
+        },
+        {
+          "operation": "first stored move",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 2,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "replacement stored move",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "movement Duration leave",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": []
+        },
+        {
+          "operation": "closed storage ignores new frame",
+          "result": 1,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 0
+            }
+          ]
+        },
+        {
+          "operation": "prepared cache Tick",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "native-slot-readiness",
+              "slot": 2
+            },
+            {
+              "kind": "Slot6-companion-endpoint"
+            },
+            {
+              "kind": "direction-provider-endpoint",
+              "angle": 103
+            },
+            {
+              "kind": "rotation-endpoint",
+              "vector": [
+                1000,
+                0,
+                0
+              ],
+              "flags": [
+                1,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "operation": "same retained frame is not used twice",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "operation": "next movement Duration enter",
+          "result": null,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "empty-move-duration-observers"
+            }
+          ]
+        },
+        {
+          "operation": "new frame resets used markers",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "next movement Duration leave",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": []
+        },
+        {
+          "operation": "new frame has one new visit",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "direction-provider-endpoint",
+              "angle": 105
+            },
+            {
+              "kind": "rotation-endpoint",
+              "vector": [
+                1000,
+                0,
+                0
+              ],
+              "flags": [
+                1,
+                0
+              ]
+            },
+            {
+              "kind": "movement-state-endpoint",
+              "args": [
+                2,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "movement-publication-endpoint"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14210,
+      "preparedFlags": {
+        "move": true,
+        "rotate": true,
+        "abortAllowed": true,
+        "queuedSkill": true,
+        "slotReady": true,
+        "controllerAccepted": false
+      },
+      "trace": [
+        {
+          "operation": "before movement Duration",
+          "result": 1,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": null,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 0
+            }
+          ]
+        },
+        {
+          "operation": "movement Duration enter",
+          "result": null,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": null,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": [
+            {
+              "kind": "empty-move-duration-observers"
+            }
+          ]
+        },
+        {
+          "operation": "first stored move",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 2,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "replacement stored move",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "movement Duration leave",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": []
+        },
+        {
+          "operation": "closed storage ignores new frame",
+          "result": 1,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 0
+            }
+          ]
+        },
+        {
+          "operation": "prepared cache Tick",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "native-slot-readiness",
+              "slot": 2
+            },
+            {
+              "kind": "skill-replay",
+              "slot": 2
+            },
+            {
+              "kind": "Slot6-companion-endpoint"
+            },
+            {
+              "kind": "direction-provider-endpoint",
+              "angle": 103
+            },
+            {
+              "kind": "rotation-endpoint",
+              "vector": [
+                1000,
+                0,
+                0
+              ],
+              "flags": [
+                1,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "operation": "same retained frame is not used twice",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "operation": "next movement Duration enter",
+          "result": null,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "empty-move-duration-observers"
+            }
+          ]
+        },
+        {
+          "operation": "new frame resets used markers",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "next movement Duration leave",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": []
+        },
+        {
+          "operation": "new frame has one new visit",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "direction-provider-endpoint",
+              "angle": 105
+            },
+            {
+              "kind": "rotation-endpoint",
+              "vector": [
+                1000,
+                0,
+                0
+              ],
+              "flags": [
+                1,
+                0
+              ]
+            },
+            {
+              "kind": "movement-state-endpoint",
+              "args": [
+                2,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "movement-publication-endpoint"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14220,
+      "preparedFlags": {
+        "move": false,
+        "rotate": false,
+        "abortAllowed": true,
+        "queuedSkill": false,
+        "slotReady": true,
+        "controllerAccepted": true
+      },
+      "trace": [
+        {
+          "operation": "before movement Duration",
+          "result": 1,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": null,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 0
+            }
+          ]
+        },
+        {
+          "operation": "movement Duration enter",
+          "result": null,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": null,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "empty-move-duration-observers"
+            }
+          ]
+        },
+        {
+          "operation": "first stored move",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 2,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "replacement stored move",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "movement Duration leave",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": []
+        },
+        {
+          "operation": "closed storage ignores new frame",
+          "result": 1,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 0
+            }
+          ]
+        },
+        {
+          "operation": "prepared cache Tick",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "operation": "same retained frame is not used twice",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "operation": "next movement Duration enter",
+          "result": null,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "empty-move-duration-observers"
+            }
+          ]
+        },
+        {
+          "operation": "new frame resets used markers",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "next movement Duration leave",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": []
+        },
+        {
+          "operation": "new frame has one new visit",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14220,
+      "preparedFlags": {
+        "move": true,
+        "rotate": false,
+        "abortAllowed": true,
+        "queuedSkill": false,
+        "slotReady": true,
+        "controllerAccepted": true
+      },
+      "trace": [
+        {
+          "operation": "before movement Duration",
+          "result": 1,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": null,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 0
+            }
+          ]
+        },
+        {
+          "operation": "movement Duration enter",
+          "result": null,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": null,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "empty-move-duration-observers"
+            }
+          ]
+        },
+        {
+          "operation": "first stored move",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 2,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "replacement stored move",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "movement Duration leave",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": []
+        },
+        {
+          "operation": "closed storage ignores new frame",
+          "result": 1,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 0
+            }
+          ]
+        },
+        {
+          "operation": "prepared cache Tick",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "movement-state-endpoint",
+              "args": [
+                2,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "movement-publication-endpoint"
+            }
+          ]
+        },
+        {
+          "operation": "same retained frame is not used twice",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "operation": "next movement Duration enter",
+          "result": null,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "empty-move-duration-observers"
+            }
+          ]
+        },
+        {
+          "operation": "new frame resets used markers",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "next movement Duration leave",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": []
+        },
+        {
+          "operation": "new frame has one new visit",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "movement-state-endpoint",
+              "args": [
+                2,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "movement-publication-endpoint"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14220,
+      "preparedFlags": {
+        "move": true,
+        "rotate": true,
+        "abortAllowed": false,
+        "queuedSkill": false,
+        "slotReady": true,
+        "controllerAccepted": true
+      },
+      "trace": [
+        {
+          "operation": "before movement Duration",
+          "result": 1,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": null,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 0
+            }
+          ]
+        },
+        {
+          "operation": "movement Duration enter",
+          "result": null,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": null,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "empty-move-duration-observers"
+            }
+          ]
+        },
+        {
+          "operation": "first stored move",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 2,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "replacement stored move",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "movement Duration leave",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": []
+        },
+        {
+          "operation": "closed storage ignores new frame",
+          "result": 1,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 0
+            }
+          ]
+        },
+        {
+          "operation": "prepared cache Tick",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "direction-provider-endpoint",
+              "angle": 103
+            },
+            {
+              "kind": "rotation-endpoint",
+              "vector": [
+                1000,
+                0,
+                0
+              ],
+              "flags": [
+                1,
+                0
+              ]
+            },
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            }
+          ]
+        },
+        {
+          "operation": "same retained frame is not used twice",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "operation": "next movement Duration enter",
+          "result": null,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "empty-move-duration-observers"
+            }
+          ]
+        },
+        {
+          "operation": "new frame resets used markers",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "next movement Duration leave",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": []
+        },
+        {
+          "operation": "new frame has one new visit",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "direction-provider-endpoint",
+              "angle": 105
+            },
+            {
+              "kind": "rotation-endpoint",
+              "vector": [
+                1000,
+                0,
+                0
+              ],
+              "flags": [
+                1,
+                0
+              ]
+            },
+            {
+              "kind": "movement-state-endpoint",
+              "args": [
+                2,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "movement-publication-endpoint"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14220,
+      "preparedFlags": {
+        "move": true,
+        "rotate": true,
+        "abortAllowed": true,
+        "queuedSkill": true,
+        "slotReady": true,
+        "controllerAccepted": true
+      },
+      "trace": [
+        {
+          "operation": "before movement Duration",
+          "result": 1,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": null,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 0
+            }
+          ]
+        },
+        {
+          "operation": "movement Duration enter",
+          "result": null,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": null,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": [
+            {
+              "kind": "empty-move-duration-observers"
+            }
+          ]
+        },
+        {
+          "operation": "first stored move",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 2,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "replacement stored move",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "movement Duration leave",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": []
+        },
+        {
+          "operation": "closed storage ignores new frame",
+          "result": 1,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 0
+            }
+          ]
+        },
+        {
+          "operation": "prepared cache Tick",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "native-slot-readiness",
+              "slot": 2
+            },
+            {
+              "kind": "skill-replay",
+              "slot": 2
+            },
+            {
+              "kind": "Slot6-companion-endpoint"
+            },
+            {
+              "kind": "direction-provider-endpoint",
+              "angle": 103
+            },
+            {
+              "kind": "rotation-endpoint",
+              "vector": [
+                1000,
+                0,
+                0
+              ],
+              "flags": [
+                1,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "operation": "same retained frame is not used twice",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "operation": "next movement Duration enter",
+          "result": null,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "empty-move-duration-observers"
+            }
+          ]
+        },
+        {
+          "operation": "new frame resets used markers",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "next movement Duration leave",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": []
+        },
+        {
+          "operation": "new frame has one new visit",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "direction-provider-endpoint",
+              "angle": 105
+            },
+            {
+              "kind": "rotation-endpoint",
+              "vector": [
+                1000,
+                0,
+                0
+              ],
+              "flags": [
+                1,
+                0
+              ]
+            },
+            {
+              "kind": "movement-state-endpoint",
+              "args": [
+                2,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "movement-publication-endpoint"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14220,
+      "preparedFlags": {
+        "move": true,
+        "rotate": true,
+        "abortAllowed": true,
+        "queuedSkill": true,
+        "slotReady": false,
+        "controllerAccepted": true
+      },
+      "trace": [
+        {
+          "operation": "before movement Duration",
+          "result": 1,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": null,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 0
+            }
+          ]
+        },
+        {
+          "operation": "movement Duration enter",
+          "result": null,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": null,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": [
+            {
+              "kind": "empty-move-duration-observers"
+            }
+          ]
+        },
+        {
+          "operation": "first stored move",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 2,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "replacement stored move",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "movement Duration leave",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": []
+        },
+        {
+          "operation": "closed storage ignores new frame",
+          "result": 1,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 0
+            }
+          ]
+        },
+        {
+          "operation": "prepared cache Tick",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "native-slot-readiness",
+              "slot": 2
+            },
+            {
+              "kind": "Slot6-companion-endpoint"
+            },
+            {
+              "kind": "direction-provider-endpoint",
+              "angle": 103
+            },
+            {
+              "kind": "rotation-endpoint",
+              "vector": [
+                1000,
+                0,
+                0
+              ],
+              "flags": [
+                1,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "operation": "same retained frame is not used twice",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "operation": "next movement Duration enter",
+          "result": null,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "empty-move-duration-observers"
+            }
+          ]
+        },
+        {
+          "operation": "new frame resets used markers",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "next movement Duration leave",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": []
+        },
+        {
+          "operation": "new frame has one new visit",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "direction-provider-endpoint",
+              "angle": 105
+            },
+            {
+              "kind": "rotation-endpoint",
+              "vector": [
+                1000,
+                0,
+                0
+              ],
+              "flags": [
+                1,
+                0
+              ]
+            },
+            {
+              "kind": "movement-state-endpoint",
+              "args": [
+                2,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "movement-publication-endpoint"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14220,
+      "preparedFlags": {
+        "move": true,
+        "rotate": true,
+        "abortAllowed": true,
+        "queuedSkill": true,
+        "slotReady": true,
+        "controllerAccepted": false
+      },
+      "trace": [
+        {
+          "operation": "before movement Duration",
+          "result": 1,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": null,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 0
+            }
+          ]
+        },
+        {
+          "operation": "movement Duration enter",
+          "result": null,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": null,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": [
+            {
+              "kind": "empty-move-duration-observers"
+            }
+          ]
+        },
+        {
+          "operation": "first stored move",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 2,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "replacement stored move",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "movement Duration leave",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": []
+        },
+        {
+          "operation": "closed storage ignores new frame",
+          "result": 1,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": [
+              2
+            ]
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 0
+            }
+          ]
+        },
+        {
+          "operation": "prepared cache Tick",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "native-slot-readiness",
+              "slot": 2
+            },
+            {
+              "kind": "skill-replay",
+              "slot": 2
+            },
+            {
+              "kind": "Slot6-companion-endpoint"
+            },
+            {
+              "kind": "direction-provider-endpoint",
+              "angle": 103
+            },
+            {
+              "kind": "rotation-endpoint",
+              "vector": [
+                1000,
+                0,
+                0
+              ],
+              "flags": [
+                1,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "operation": "same retained frame is not used twice",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "operation": "next movement Duration enter",
+          "result": null,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 3,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "empty-move-duration-observers"
+            }
+          ]
+        },
+        {
+          "operation": "new frame resets used markers",
+          "result": 1,
+          "after": {
+            "counter": 1,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-abort-mask",
+              "reason": 14
+            },
+            {
+              "kind": "native-move-store",
+              "counter": 1
+            }
+          ]
+        },
+        {
+          "operation": "next movement Duration leave",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": false,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": []
+        },
+        {
+          "operation": "new frame has one new visit",
+          "result": null,
+          "after": {
+            "counter": 0,
+            "forceCounter": 0,
+            "checkNoMove": false,
+            "frameTag": 5,
+            "usedD5": true,
+            "usedD6": false,
+            "skillSlots": []
+          },
+          "calls": [
+            {
+              "kind": "native-cache-use",
+              "flags": [
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "direction-provider-endpoint",
+              "angle": 105
+            },
+            {
+              "kind": "rotation-endpoint",
+              "vector": [
+                1000,
+                0,
+                0
+              ],
+              "flags": [
+                1,
+                0
+              ]
+            },
+            {
+              "kind": "movement-state-endpoint",
+              "args": [
+                2,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "movement-publication-endpoint"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "contract": [
+    "Source Q movement track250..350 and E200..300 have cacheMove=true with omitted clear-on-leave false. Original Duration Enter increments signedA4; Leave decrements it and preserves the cached frame under the selected defaults.",
+    "Actual controller callback still returns handled1 while counterA4=0, but storage retains no frame. Inside the entered movement Duration, whole original storage replaces its single frame and clears D5/D6. After Leave, an incoming frame cannot replace the retained one under forcecounter0.",
+    "Whole source Tick2a6c8a8 reads the named literal fields and calls actual2c60fec with useSkillFlag/executeMove/executeRotation/onlyImmediate/useCharging in arguments2..6. Omitted constructor defaults are NOT established by these explicitly prepared flag fixtures.",
+    "Cache use attempts the selected skill before its retained move-frame section. Entering the main skill/common attempt path explicitly clears the move-execution boolean at2c6146c, including selected-slot not-ready and controller rejection. Rotation can still be requested; this is not a move-state2 callback after a selected skill attempt. Optional rotation decodes the retained angle through an admitted vector provider and calls the original-selected movement method endpoint; move=true then queries actual abort reason14 and can call controller state2 plus publication endpoints.",
+    "The move frame remains retained but is marked D5used after this visit, including when both selected flags are false or the current abort mask denies movement. Repeating cache use does not repeat rotation or movement for that frame.",
+    "Cell4ac7528 resolves the original Slot6 companion wrapper2c61b04 and tail4ad9f50; it is not itself the cached move-frame replay. The older skill-only fixture declared that call a no-op endpoint. The actual move-frame processing is the later section of2c60fec."
+  ],
+  "limits": [
+    "Valid prepared actor/component/slot/Action references, frame131 and point skill input, no attached units or dynamic operand hooks. Duration observer callbacks are declared empty mutable endpoints.",
+    "The prepared rotation vector is1000/0/0; the provider conversion itself, rotation controller, movement-state2 controller and publication acceptance/effects are endpoints. No displacement or real current command execution is claimed.",
+    "The allowed-abort case has no current Action; denied has a current Action and zero mask. New Skill acceptance/mask installation and controller side effects are not inferred from the replay endpoint.",
+    "Actual omitted SkillUseCacheTick template defaults, common-attack prepass enabled path, forced counters, A8writers, charging/immediate buffers, release/stop frame handling, native ingress/global scheduling and cached-tap Game integration remain separate."
+  ]
+}
