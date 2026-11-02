@@ -94,7 +94,7 @@ test('frozen generator regenerates the same seal and refuses an absent productio
  for(const row of p.profileBindings)args.push('--profile-binding',`${p.implementation.find(r=>r.path===row.path).role}=${row.constant}`);
  const rejected=spawnSync('python3',args.filter(r=>r!=='--source-frozen'),{encoding:'utf8'});assert.notEqual(rejected.status,0);assert.match(rejected.stderr,/Explicit parent production source freeze is required/);
  // Replay the immutable old generator against its actual historical Game
- // bytes in an isolated source tree. All other inputs remain hash checked by
+ // bytes and helper revisions in an isolated tree. All inputs remain checked by
  // that generator. This works in shallow CI clones without Git history.
  const snapshot=await realpath(await mkdtemp(join(tmpdir(),'hok-jungle-attack-history-')));
  try{
@@ -102,7 +102,8 @@ test('frozen generator regenerates the same seal and refuses an absent productio
   assert.equal(sha(historical),p.implementation.find(r=>r.role==='game').sha256);
   for(const name of ['public','docs','tests','test-fixtures'])await symlink(join(process.cwd(),name),join(snapshot,name));
   await cp('tools',join(snapshot,'tools'),{recursive:true});await mkdir(join(snapshot,'src'));
-  for(const name of await readdir('src'))if(!['game.ts','main.ts','native-battlefield.ts','native-monster-overhead.ts'].includes(name))await symlink(join(process.cwd(),'src',name),join(snapshot,'src',name));
+  for(const name of await readdir('src'))if(!['game.ts','main.ts','native-battlefield.ts','native-monster-overhead.ts','browser-jungle-gameplay.ts'].includes(name))await symlink(join(process.cwd(),'src',name),join(snapshot,'src',name));
+  await writeFile(join(snapshot,'src/browser-jungle-gameplay.ts'),await historicalSource('src/browser-jungle-gameplay.ts'));
   await writeFile(join(snapshot,'src/native-battlefield.ts'),await historicalSource('src/native-battlefield.ts'));
   await writeFile(join(snapshot,'src/native-monster-overhead.ts'),await historicalSource('src/native-monster-overhead.ts'));
   await writeFile(join(snapshot,'src/game.ts'),historical);

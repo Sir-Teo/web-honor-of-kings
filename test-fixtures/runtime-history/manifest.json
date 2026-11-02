@@ -37,6 +37,12 @@
       "historicalSha256": "b923064fda8665172328b1ad6d087ab63f1c28e20124505782366448e0d008da",
       "archive": "test-fixtures/runtime-history/browser-hero-cooldowns.ts.gz",
       "archiveSha256": "a09bae158c12ad781131479315adc8e483cbe8fdd6986860ac9455fdf3d7aca5"
+    },
+    {
+      "path": "src/browser-jungle-gameplay.ts",
+      "historicalSha256": "4164af6b34cb650ef7da1ef7d990b973a51927d0f0a68d33e7e34617c365c1af",
+      "archive": "test-fixtures/runtime-history/browser-jungle-gameplay.ts.gz",
+      "archiveSha256": "80d095d4dd03d7380b88e9139d4f1a7ccd276b8bdb03130d4db677dba4662649"
     }
   ]
 }

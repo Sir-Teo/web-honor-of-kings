@@ -545,12 +545,12 @@ export class Game {
   private jungleCombat=new BrowserJungleGameplay({releasedChildrenOnSourceDeath:'continue'});
   private jungleActorLives=new WeakMap<Unit,number>();
   private retiredJungleSources=new Map<string,Unit>();
-  private jungleAnimationOwners=new WeakMap<Unit,string>();
+  private jungleAnimationOwners=new WeakMap<Unit,{rootId:string;sequence:number}>();
   private jungleRootPoses=new Map<string,{forwardRaw:NativeRawPoint;boxCenterRaw?:NativeRawPoint;boxActive?:boolean}>();
   private jungleProjectileViews=new Map<string,JungleGameplayProjectile>();
   private jungleProjectileSlows=new Map<string,{sourceLifeId:string;targetLifeId:string;ownLayers:number;localMs:number;durationMs:number;state?:NativeJungleProjectileSlowState}>();
   private pendingSlowAuxiliaryRegistration=new Set<number>();
-  private jungleAttackDiagnostics={acceptedRoots:0,boxWorkers:0,boxAcceptedTargets:0,projectileBirths:0,projectileEnds:0,
+  private jungleAttackDiagnostics={acceptedRoots:0,interruptedRoots:0,boxWorkers:0,boxAcceptedTargets:0,projectileBirths:0,projectileEnds:0,
     slowBirths:0,slowEnters:0,slowLeaves:0,slowReplacements:0,auxiliaryAdds:0,auxiliaryRemoves:0,
     damageRequests:0,hpDamage:0,unsupported:{} as Record<string,number>,
     latestDamage:null as ({sourceId:number;targetId:number;hpBefore:number;hpAfter:number}&Parameters<BrowserJungleGameplayHost['applyPhysicalDamage']>[0])|null};
@@ -708,8 +708,11 @@ export class Game {
       },
       onRootEvent:(attack,event)=>{
         const unit=this.jungleActorForLife(attack.sourceLifeId);if(!unit||event.authored.eventClass!=='AGE::PlayAnimDuration')return;
-        if(event.phase==='enter'&&!unit.dead){unit.basicAnimation=undefined;unit.animationName=String(event.authored.properties.clipName);unit.animationSequence++;this.jungleAnimationOwners.set(unit,attack.rootId);}
-        else if(event.phase==='leave'&&this.jungleAnimationOwners.get(unit)===attack.rootId){this.jungleAnimationOwners.delete(unit);if(!unit.dead){unit.animationName='';unit.animationSequence++;}}
+        if(event.phase==='enter'&&!unit.dead){unit.basicAnimation=undefined;unit.animationName=String(event.authored.properties.clipName);unit.animationSequence++;this.jungleAnimationOwners.set(unit,{rootId:attack.rootId,sequence:unit.animationSequence});}
+        else if(event.phase==='leave'){
+          const owner=this.jungleAnimationOwners.get(unit);
+          if(owner?.rootId===attack.rootId){this.jungleAnimationOwners.delete(unit);if(!unit.dead&&unit.animationSequence===owner.sequence){unit.animationName='';unit.animationSequence++;}}
+        }
       },
       onBoxEvent:(attack,event)=>{
         const pose=this.jungleRootPoses.get(attack.rootId);if(!pose)return;
@@ -1600,7 +1603,7 @@ export class Game {
     if(target.dead||target.kind==='tower'||target.kind==='base'||target.immune>0||this.angelaRBlocksCombine(target,142291))return;
     const lifeId=this.jungleLifeId(target);
     let control=this.cinderControls.get(target);
-    if(!control||control.ownerLifeId!==lifeId){control=new BrowserAngelaS2Control(lifeId,()=>this.interruptMinionCommands(target));this.cinderControls.set(target,control);}
+    if(!control||control.ownerLifeId!==lifeId){control=new BrowserAngelaS2Control(lifeId,()=>this.interruptAttackCommands(target));this.cinderControls.set(target,control);}
     // Selected unmodified duration/unit rate; current channel/recall cancellation
     // remains a browser policy, separate from native delayed skill interruption.
     control.apply(source.id,this.jungleLifeId(source),fullFrameDeltaMs);
@@ -1835,7 +1838,13 @@ export class Game {
     this.minionRoots.set(source,{action,animationSequence:source.animationSequence});this.minionAttackDiagnostics.accepted++;
   }
 
-  private interruptMinionCommands(source:Unit){
+  private interruptAttackCommands(source:Unit){
+    if(source.nativeJungleSpawnId){
+      const life=this.jungleLifeId(source),root=this.jungleCombat.currentRoot(life);
+      if(root&&this.jungleCombat.interruptAttack(life,this.jungleAttackHost())){
+        this.jungleRootPoses.delete(root);this.jungleAttackDiagnostics.interruptedRoots++;
+      }
+    }
     const bot=this.normalMinionBots.get(source);if(bot)bot.destination=undefined;
     const entry=this.minionRoots.get(source);if(!entry)return;
     // Selected ordinary slot0 stop: terminate this root's later ticks. Already
@@ -2566,7 +2575,7 @@ export class Game {
     for(const event of events){const source=this.units.find(u=>u.id===event.sourceId),target=this.units.find(u=>u.id===event.targetId);if(!target)continue;
       if(event.kind==='control'){this.setArthurUltimateControl(target,'hurt:'+event.actionId,event.operation);continue;}
       if(target.dead||!source||source.team===target.team)continue;
-      if(event.kind==='behavior-request'){if(target.immune<=0){this.interruptMinionCommands(target);target.animationName='Hit';target.animationSequence++;}continue;}
+      if(event.kind==='behavior-request'){if(target.immune<=0){this.interruptAttackCommands(target);target.animationName='Hit';target.animationSequence++;}continue;}
       const armor=nativeArmorStage({amount:event.rawAmount,defense:Math.trunc(target.magicArmor),targetLevel:target.level,flatPenetration:0,percentPenetrationBasisPoints:0,damageType:NATIVE_DAMAGE_TYPE.magical});
       if(event.combineId===166300)this.arthurUltimateDiagnostics.appliedImpactHurts++;else this.arthurUltimateDiagnostics.appliedFieldHurts++;
       if(armor.damage>0)this.applyDamageAmount(source,target,armor.damage,3);
@@ -2579,9 +2588,9 @@ export class Game {
       if(event.kind==='unsupported'){this.arthurUltimateDiagnostics.unsupportedKnockups++;continue;}
       if(event.kind==='behaviour-request'){
         this.arthurUltimateDiagnostics.deferredStopRequests++;
-        // Tick6 selects delayed mask0. Ordinary minion slot0 has no AD
+        // Tick6 selects delayed mask0. Selected ordinary attack slot0 has no AD
         // contribution, so its current root takes the reason13 stop now.
-        if(!target.dead&&target.immune<=0)this.interruptMinionCommands(target);
+        if(!target.dead&&target.immune<=0)this.interruptAttackCommands(target);
         continue;
       }
       if(event.kind==='flight-request'){
@@ -2610,7 +2619,8 @@ export class Game {
     noCallbacksOrWorldCommitMutation:true,
   }as const;}
 
-  private arthurKnockupUntrackedControl(target:Unit){return target.stun>0||target.forbidMove>0||!!this.houYiUltimateControls.get(target)?.size||
+  private arthurKnockupUntrackedControl(target:Unit){return target.stun>0||target.forbidMove>0||
+    (!!target.nativeJungleSpawnId&&!this.jungleCombat.canMove(this.jungleLifeId(target)))||!!this.houYiUltimateControls.get(target)?.size||
     !!this.arthurBasicControls.get(target)?.length||!!this.arthurSpinControls.get(target)?.model.blocksAbilities()||!!this.cinderControls.get(target)?.blocksAbilities()||this.arthurUltimateInputBlocked(target);}
 
   /** Qualified Game physical profile: initialized no-parent/common frame, flat
@@ -2653,10 +2663,9 @@ export class Game {
     }};
     const knockupFrame={resolveTarget:(id:number)=>{
       const unit=this.units.find(u=>u.id===id);if(!unit)return;
-      const motion=this.arthurKnockupMotions.get(unit),request=this.arthurKnockupRequests.get(unit);
-      if(motion&&motion.actionId===request?.actionId)return{alive:!unit.dead,forbidCallbacksAdmitted:unit.immune<=0,pickFly:'prepared-ordinary-motion' as const};
-      const ground=this.preparedArthurKnockupGround(unit);if(ground===undefined)this.reportArthurKnockupUnavailable(unit);
-      return{alive:!unit.dead,forbidCallbacksAdmitted:unit.immune<=0,pickFly:ground===undefined?'physical-unavailable' as const:'prepared-ordinary-motion' as const};
+      // Earlier delivered Tick6 can remove the current attack's ForbidMove.
+      // The flight receiver validates the resulting state in callback order.
+      return{alive:!unit.dead,forbidCallbacksAdmitted:unit.immune<=0,pickFly:'resolve-on-delivery' as const};
     }};
     // Selected hurt/knockup subset of the source's one sorted Action map.
     // Fresh successful activation registers synchronously; a fixed snapshot
@@ -2825,7 +2834,7 @@ export class Game {
     // keeps the existing live-target/immunity policy; native abort hooks stay open.
     target.channel=0;target.basicAnimation=undefined;target.animationName='Hit';target.animationSequence++;
     const controls=this.arthurBasicControls.get(target)??[];
-    controls.push({model:new BrowserHitControl(this.jungleLifeId(target),deltaMs,NATIVE_ARTHUR_BASIC.primaryDeclaredMs,()=>this.interruptMinionCommands(target)),animationToken:target.animationSequence,combineId,actionId});
+    controls.push({model:new BrowserHitControl(this.jungleLifeId(target),deltaMs,NATIVE_ARTHUR_BASIC.primaryDeclaredMs,()=>this.interruptAttackCommands(target)),animationToken:target.animationSequence,combineId,actionId});
     this.arthurBasicControls.set(target,controls);this.arthurBasicDiagnostics.controlEnters++;
   }
 
@@ -3807,7 +3816,7 @@ export class Game {
     // handle. The restriction blocks the next command; released shots survive.
     this.arthurSpinDiagnostics.clearMoveRequests++;this.arthurSpinDiagnostics.stopSkillRequests++;
     target.channel=0;target.basicAnimation=undefined;target.animationName='Hit';target.animationSequence++;
-    this.arthurSpinControls.set(target,{model:new BrowserArthurSpinControl(this.jungleLifeId(target),deltaMs,()=>this.interruptMinionCommands(target)),animationToken:target.animationSequence});
+    this.arthurSpinControls.set(target,{model:new BrowserArthurSpinControl(this.jungleLifeId(target),deltaMs,()=>this.interruptAttackCommands(target)),animationToken:target.animationSequence});
     this.arthurSpinDiagnostics.controlEnters++;
   }
 

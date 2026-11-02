@@ -67,3 +67,35 @@ test('paired followup root1254 and damage792 clocks are compatible under66ms bro
  // ownership/parentage, native conditional result or full HP parity.
  d[0].localMs=0;assert.equal(f.game.inspect().damageClocks[0].localMs,792);
 });
+
+test('admitted interruption stops all14 roots once without spending later attack or change ticks',()=>{
+ for(const id of Object.keys(api.BROWSER_JUNGLE_ATTACK_ROOTS)){
+  const f=fixture(),skill=Number(id);accept(f,skill);f.game.advanceActions(1,f.host);const slots=f.game.inspect().slots;
+  assert.equal(f.game.interruptAttack('monster@1',f.host),true,id);assert.equal(f.game.currentRoot('monster@1'),null,id);assert.deepEqual(f.game.inspect().slots,slots,id);
+  const leaves=f.events.filter(e=>e.e.browserCleanup).length;assert.ok(leaves>0,id);assert.equal(f.game.interruptAttack('monster@1',f.host),false,id);assert.equal(f.events.filter(e=>e.e.browserCleanup).length,leaves,id);
+  f.game.advanceActions(3000,f.host);assert.equal(f.births,0,id);assert.equal(f.damage.length,0,id);assert.deepEqual(f.game.inspect().slots,slots,id);
+ }
+});
+
+test('interruption preserves released projectile and damage children under either source-death policy',()=>{
+ for(const policy of ['cancel','continue'])for(const skill of [20600,20660]){
+  const f=fixture(policy);accept(f,skill);f.game.advanceActions(301,f.host);
+  const root=f.game.currentRoot('monster@1'),children=f.game.inspect();assert.equal(children.projectiles.length+children.damageChildren.length,1);
+  assert.equal(f.game.interruptAttack('monster@1',f.host),true);assert.equal(f.game.canAttack('monster@1',f.host),true);
+  assert.deepEqual(f.game.inspect().projectiles,children.projectiles);assert.deepEqual(f.game.inspect().damageChildren,children.damageChildren);
+  f.game.advanceActions(100,f.host);f.game.advanceActions(1,f.host);assert.equal(f.damage.length,1);assert.equal(f.damage[0].rootId,root);assert.equal(f.damage[0].targetLifeId,'hero@1');
+ }
+});
+
+test('interruption preserves installed replacement expiry and its Actor fence rather than resetting source state',()=>{
+ const f=fixture();accept(f,20664);f.game.advanceActions(1,f.host);assert.equal(f.game.selectedSkill('monster@1',20664),20660);
+ f.game.interruptAttack('monster@1',f.host);f.game.advanceActor('monster@1',2500,f.host);assert.equal(f.game.inspect().slots[0].remainingMs,0);
+ f.game.advanceActor('monster@1',1,f.host);assert.equal(f.game.inspect().slots[0].remainingMs,-1);assert.equal(f.game.canAttack('monster@1',f.host),false);
+ f.game.advanceActor('monster@1',0,f.host);assert.equal(f.game.canAttack('monster@1',f.host),true);assert.equal(f.game.selectedSkill('monster@1',20664),20660);
+});
+
+test('an obsolete actor life interruption cannot clear another life or its active root',()=>{
+ const f=fixture();f.actors.set('monster@2',{alive:true,physicalAttackRaw:123});
+ assert.equal(f.game.acceptAttack('monster@2','hero@1',20630,f.host),true);const root=f.game.currentRoot('monster@2');
+ assert.equal(f.game.interruptAttack('monster@1',f.host),false);assert.equal(f.game.currentRoot('monster@2'),root);
+});

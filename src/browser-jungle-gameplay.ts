@@ -50,6 +50,12 @@ export class BrowserJungleGameplay{
  acceptAttack(sourceLifeId:string,targetLifeId:string,initialSkillId:JungleAttackSkill,host:BrowserJungleGameplayHost){skill(initialSkillId);if(!this.canAttack(sourceLifeId,host)||host.getActor(targetLifeId)?.alive!==true)return false;let s=this.sources.get(sourceLifeId);if(!s){s={initialSkill:initialSkillId,selectedSkill:initialSkillId,cdActorFence:0};this.sources.set(sourceLifeId,s);}if(host.canUseAttack?.(sourceLifeId,s.selectedSkill)===false)return false;const ad=host.getActor(sourceLifeId)!.physicalAttackRaw;if(!Number.isInteger(ad)||ad<0||ad>0x7fffffff)throw new RangeError('nonnegative integer source AD snapshot');const rootId=`jungle-root:${++this.serial}`;const r:Root={rootId,sourceLifeId,targetLifeId,skillId:s.selectedSkill,localMs:0,declaredDurationMs:BROWSER_JUNGLE_ATTACK_ROOTS[s.selectedSkill].declaredDurationMs,physicalAttackSnapshot:ad,events:new Map()};this.runtime.acceptRoot({rootId,sourceId:sourceLifeId,targetSnapshotId:targetLifeId,skillId:r.skillId,admitted:true});this.roots.set(rootId,r);return true;}
  private projectile(c:ProjectileChild):JungleGameplayProjectile{return{...c.attack,childId:c.childId,positionRaw:{...c.positionRaw},childLocalMs:c.localMs};}
  private endRoot(r:Root,host:BrowserJungleGameplayHost){for(const e of r.events.values())host.onRootEvent?.(r,{...e,phase:'leave',browserCleanup:true});r.events.clear();this.runtime.finishRoot(r.rootId);this.roots.delete(r.rootId);}
+ /** Caller has admitted the actual ordinary current-slot stop. Slot changes
+  * and released children keep their independent state; death cleanup differs. */
+ interruptAttack(sourceLifeId:string,host:BrowserJungleGameplayHost){
+  const root=this.roots.get(this.currentRoot(sourceLifeId)??'');if(!root)return false;
+  this.endRoot(root,host);return true;
+ }
  private endBullet(c:ProjectileChild,host:BrowserJungleGameplayHost){host.onProjectile?.(this.projectile(c),'end');this.runtime.finishChild(c.childId);this.bullets.delete(c.childId);}
  private endDamage(c:DamageChild){this.runtime.finishChild(c.childId);this.damage.delete(c.childId);}
  private requests(requests:readonly JungleAttackRequest[],attack:Root,host:BrowserJungleGameplayHost){for(const q of requests){
