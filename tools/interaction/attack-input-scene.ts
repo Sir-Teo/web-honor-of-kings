@@ -1,7 +1,8 @@
 import {Game} from '../../src/game';
-import {mountAttackControls} from '../../src/browser-attack-controls';
+import {mountCombatControls} from '../../src/browser-combat-controls';
 import {sourceToSimulation} from '../../src/native-layout';
 import type {InputState} from '../../src/types';
+import type {PlayerInputCommand} from '../../src/browser-player-input';
 
 const requested=new URL(location.href).searchParams.get('hero'),hero=requested==='arthur'||requested==='hou-yi'?requested:'angela';
 const game=new Game(hero),canvas=document.querySelector<HTMLCanvasElement>('#attack-canvas')!;
@@ -18,9 +19,12 @@ prepared.createUnit('minion','red',point(2200),{hp:50000,maxHp:50000,armor:0});p
 prepared.waveScheduler={update:()=>[],nextBatchSeconds:Infinity};prepared.jungleCamps.advanceTo=()=>[];
 prepared.updateBot=prepared.advanceHeroRegeneration=prepared.advanceManaRegeneration=prepared.deliverArthurPassive=prepared.advanceArthurPassiveActions=()=>{};
 const input:InputState={move:{x:0,y:0},aim:{x:1,y:0},pointerWorld:{...target.pos},attack:false};game.setInput(input);
-const controller=new AbortController(),samples:({attack:boolean;mode:InputState['targetMode']})[]=[];
-const controls=mountAttackControls(canvas,document.querySelectorAll<HTMLButtonElement>('#attack-button,[data-target]'),input,{
-  canUse:()=>!game.isPaused&&!game.matchResult,aim:()=>{},advanceActors:delta=>{
+const controller=new AbortController(),samples:({attack:boolean;mode:InputState['targetMode']})[]=[],inputs:PlayerInputCommand[]=[],skillResults:{index:number;accepted:boolean}[]=[];
+const controls=mountCombatControls(canvas,document.querySelectorAll<HTMLButtonElement>('#attack-button,[data-target]'),input,{
+  canUse:()=>!game.isPaused&&!game.matchResult,aim:()=>{},captureSkill:index=>game.captureSkillInput(index),captureUtility:kind=>game.captureUtilityInput(kind),advanceLogic:(delta,commands)=>{
+    const advanced=game.updateNativeLogic(delta,commands,(index,accepted)=>{skillResults.push({index,accepted});if(skillResults.length>12)skillResults.shift();});
+    if(advanced)for(const command of commands){inputs.push(command);if(inputs.length>12)inputs.shift();}return advanced;
+  },advanceActors:delta=>{
     const sample={attack:input.attack,mode:input.targetMode};const advanced=game.updateNativeActors(delta);
     if(advanced){samples.push(sample);if(samples.length>12)samples.shift();}return advanced;
   },
@@ -29,8 +33,8 @@ const report=document.querySelector<HTMLElement>('#report')!,status=document.que
 function show(message?:string){
   if(message)status.textContent=message;
   const state=game.renderState(),receipt={hero,paused:game.isPaused,timeMs:Math.round(state.time*1000),frame:state.frame,input:{attack:input.attack,targetMode:input.targetMode??'all'},
-    samples,basic:prepared.ordinaryBasicCasts.map(c=>({skillId:c.skillId,target:c.target,rootMs:c.rootMs})),arthurBasic:prepared.arthurBasicCasts.map(c=>({rootMs:c.action.rootMs})),
-    targetHp:target.hp,angelaInput:state.angelaInput,angelaS1:state.angelaS1Root,angelaS2:state.angelaS2Root};
+    inputs,skillResults,samples,basic:prepared.ordinaryBasicCasts.map(c=>({skillId:c.skillId,target:c.target,rootMs:c.rootMs})),arthurBasic:prepared.arthurBasicCasts.map(c=>({rootMs:c.action.rootMs})),
+    targetHp:target.hp,angelaInput:state.angelaInput,angelaS1:state.angelaS1Root,angelaS2:state.angelaS2Root,recall:state.recallChannel,recovery:state.recovery,flash:state.flash};
   report.dataset.receipt=JSON.stringify(receipt);report.textContent=JSON.stringify(receipt,null,2);
   document.querySelector<HTMLButtonElement>('#action')!.disabled=game.isPaused||state.frame.pendingActorMs!==null;
   document.querySelector<HTMLButtonElement>('#step')!.disabled=game.isPaused||state.frame.pendingActorMs!==null;
@@ -41,13 +45,14 @@ function show(message?:string){
   ctx.textAlign='right';ctx.fillText(`${receipt.timeMs}ms`,width-18,28);ctx.textAlign='left';ctx.fillStyle='#edc595';ctx.fillText(`Target: ${target.hp} HP`,18,55);
   ctx.fillStyle='#bacdd0';ctx.font='12px system-ui';ctx.fillText('Hero 2m · Minion 2.2m · Tower 2.5m',18,85);
 }
-function action(){return game.updateNativeLogic(66);}
+function action(){return controls.advanceLogic(66);}
 const commands:Record<string,()=>string>={
   'short-tap':()=>{controls.keyChange(' ',true,false);controls.keyChange(' ',false,false);return 'Short Space tap retained';},
   samples:()=>{for(let i=0;i<10;i++)controls.sample();return 'Sampled 10 renders without advancing Actors';},
   action:()=>`Action advanced: ${action()}`,actor:()=>`Actor advanced: ${controls.advanceActors(66)}`,
   step:()=>{action();controls.advanceActors(66);return 'Advanced one paired 66ms frame';},
-  q:()=>`Q accepted: ${game.castSkill(0)}`,e:()=>`E accepted: ${game.castSkill(1)}`,
+  q:()=>`Q queued: ${controls.queueSkill(0)}`,e:()=>`E queued: ${controls.queueSkill(1)}`,
+  recall:()=>`Recall queued: ${controls.queueUtility('recall')}`,recovery:()=>`Recovery queued: ${controls.queueUtility('recovery')}`,flash:()=>`Flash queued: ${controls.queueUtility('flash')}`,
   pause:()=>{controls.cancel();game.setPaused(!game.isPaused);return game.isPaused?'Paused; input cleared':'Resumed; fresh input required';},
   reset:()=>{location.reload();return 'Resetting';},
 };

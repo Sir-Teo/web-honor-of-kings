@@ -81,6 +81,7 @@ import {NATIVE_MINION_AI_DEFAULT_PERIOD} from './native-minion-update-runtime-pr
 import {nativeRouteDistanceRaw} from './native-route-distance';
 import { getHero, getHeroLevelBaseline, HEROES, type HeroId, type SkillKind } from './heroes';
 import type { InputState, Lane, Point, Snapshot, Team, UnitKind } from './types';
+import type {PlayerInputCommand,PlayerSkillInput,PlayerUtilityInput,PlayerUtilityKind} from './browser-player-input';
 import type { PracticeHeroKill } from './native-kill-queue';
 import { getEquipment, quoteEquipmentRecipe } from './items';
 import { nativeSkillMovementSeconds } from './native-skill-movement';
@@ -1227,11 +1228,23 @@ export class Game {
   }
 
   flash() {
+    return this.castFlash();
+  }
+
+  private flashDirection():NativeRawInt3{
+    const aim=this.input.pointerWorld.x||this.input.pointerWorld.y?{x:this.input.pointerWorld.x-this.player.pos.x,y:this.input.pointerWorld.y-this.player.pos.y}:this.input.aim;
+    const direction=this.movementRawDirection(this.player.pos,{x:aim.x*1000,y:aim.y*1000});return[direction.x,0,direction.z];
+  }
+
+  captureUtilityInput(kind:PlayerUtilityKind):PlayerUtilityInput|undefined{
+    if(this.paused||this.result||this.player.dead)return;
+    return kind==='flash'?{kind,direction:this.flashDirection()}:{kind};
+  }
+
+  private castFlash(direction?:readonly[number,number,number]){
     if (this.paused || this.result || this.player.dead || this.isStunned(this.player) || this.player.channel > 0 || this.houYiUltimate.inputBlocked(this.player.id)) return false;
     if(!this.prepareAngelaVoluntaryInput(this.player,6)||!this.flashAction.canCast)return false;
-    const aim = this.input.pointerWorld.x || this.input.pointerWorld.y ? { x: this.input.pointerWorld.x - this.player.pos.x, y: this.input.pointerWorld.y - this.player.pos.y } : this.input.aim;
-    const direction=this.movementRawDirection(this.player.pos,{x:aim.x*1000,y:aim.y*1000});
-    const accepted=this.flashAction.accept(this.jungleLifeId(this.player),[direction.x,0,direction.z]);
+    const accepted=this.flashAction.accept(this.jungleLifeId(this.player),direction?[...direction]:this.flashDirection());
     if(accepted){this.recallChannel.cancel();this.flashPositionCache=null;}
     return accepted;
   }
@@ -3542,11 +3555,15 @@ export class Game {
       const rayLength = WORLD.width + WORLD.height;
       this.requestMoveFor(unit, { x: unit.pos.x + direction.x * rayLength, y: unit.pos.y + direction.y * rayLength }, deltaMs);
     }else this.playerNavigation.stop();
-    if (this.input.attack && this.canRequestBasicAttack(unit)) {
-      this.recallChannel.cancel();
-      const target = this.nearestBasicEnemy(unit, (enemy) => this.input.targetMode === 'structure' ? ['tower', 'base'].includes(enemy.kind) : this.input.targetMode === 'minion' ? ['minion', 'monster'].includes(enemy.kind) : true);
-      if (target) this.basicAttack(unit, target);
-    }
+    if(this.input.attack)this.requestPlayerBasicAttack(this.input.targetMode);
+  }
+
+  private requestPlayerBasicAttack(mode:InputState['targetMode']){
+    const unit=this.player;
+    if(unit.dead||this.isStunned(unit)||unit.channel>0||this.arthurUltimateInputBlocked(unit)||!this.canRequestBasicAttack(unit))return;
+    this.recallChannel.cancel();
+    const target=this.nearestBasicEnemy(unit,enemy=>mode==='structure'?['tower','base'].includes(enemy.kind):mode==='minion'?['minion','monster'].includes(enemy.kind):true);
+    if(target)this.basicAttack(unit,target);
   }
 
   /** Held player/lab movement after ordinary actor admission. Denied input in
@@ -3644,13 +3661,24 @@ export class Game {
   }
 
   castSkill(index: number): boolean {
-    if (this.player.dead || this.paused || this.result || ![0, 1, 2].includes(index)) return false;
+    const command=this.captureSkillInput(index);return command?this.castSkillInput(command):false;
+  }
+
+  /** Copy the release-time world aim before the touch preview is cleared. The
+   * ordered browser ingress checks gameplay readiness again when dispatched. */
+  captureSkillInput(index:number):PlayerSkillInput|undefined{
+    if (this.player.dead || this.paused || this.result || ![0, 1, 2].includes(index)) return;
     const range = getHero(this.heroId).skills[index].range;
     const direction = normalize(this.input.aim);
     const target = this.skillPreview?.index === index ? this.skillPreview.target : this.input.pointerWorld.x === 0 && this.input.pointerWorld.y === 0
       ? { x: this.player.pos.x + direction.x * range, y: this.player.pos.y + direction.y * range }
       : this.input.pointerWorld;
-    const cast = this.requestSkillFor(this.player, index, toward(this.player.pos, target, Math.min(range, distance(this.player.pos, target))))!=='rejected';
+    return{kind:'skill',index:index as 0|1|2,target:toward(this.player.pos,target,Math.min(range,distance(this.player.pos,target)))};
+  }
+
+  private castSkillInput(command:PlayerSkillInput){
+    if(this.player.dead||this.paused||this.result||![0,1,2].includes(command.index))return false;
+    const cast = this.requestSkillFor(this.player,command.index,{...command.target})!=='rejected';
     if (cast) this.recallChannel.cancel();
     return cast;
   }
@@ -4428,13 +4456,22 @@ export class Game {
    * configured whole logical delta, independently of rAF. Browser command and
    * BattleLogic component mapping remains prepared; no render interpolation is
    * inferred from these phases. A deferred actor phase can flush while paused. */
-  updateNativeLogic(deltaMs:number){
+  updateNativeLogic(deltaMs:number,commands?:readonly PlayerInputCommand[],skillResult?:(index:number,accepted:boolean)=>void){
     if(!Number.isInteger(deltaMs)||deltaMs<1||deltaMs>1000)throw new RangeError('Bounded configured logical delta required');
     if(this.nativePendingActorMs!==null)throw new Error('Previous native actor phase must flush first');
     if(this.paused||this.result)return false;
     const dt=deltaMs/1000,delta=this.advanceFrameClock(dt);
     this.nativePresentationMotionActive=true;
     this.nativePendingActorMs=delta;this.nativeLogicFrames++;this.nativeLastDeltaMs=delta;
+    // Explicit browser ingress before this frame's Actions. Keep event order
+    // and copied aim; full original FrameSynchr/UI command scheduling is open.
+    if(commands)for(const command of commands){
+      if(command.kind==='attack')this.requestPlayerBasicAttack(command.targetMode);
+      else if(command.kind==='skill'){const accepted=this.castSkillInput(command);skillResult?.(command.index,accepted);}
+      else if(command.kind==='recall')this.recall();
+      else if(command.kind==='recovery')this.recover();
+      else if(command.kind==='flash')this.castFlash(command.direction);
+    }
     this.captureNativePresentationMotion('actions',()=>this.advanceActions(dt,delta,true));this.advanceWorld(dt,delta);return true;
   }
 

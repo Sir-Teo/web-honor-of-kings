@@ -1,5 +1,7 @@
 # Short attack taps at the Actor boundary
 
+This records the6a69bb7 checkpoint. The subsequent [ordered combat ingress](browser-combat-input.md) supersedes Actor-only tap delivery, joins skill and utility requests at the before-Action frame boundary and fixes the cross-input ordering gap recorded below.
+
 A touch or keyboard attack press released between Actor updates now reaches one actual Actor phase. Previously, the render loop rebuilt attack input from currently held pointers/keys, losing a completed tap before it could be sampled. The new browser adapter retains the latest unsampled press and its target mode. It does not change the selected66ms frame clock, accelerate simulation time or accept an attack directly from a DOM event.
 
 Normal pointer/key release preserves that pending press. Unexpected capture loss or cancellation discards the owning active pointer's press without cancelling another finger. Blur, resize, hidden visibility, explicit reset and match disposal clear pending and held input and release owned captures. Repeated keydown events cannot rearm cancelled input. Canvas attack remains left-mouse-only; touch attacks use the attack buttons.

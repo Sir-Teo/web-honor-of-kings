@@ -126,7 +126,7 @@ async function startMatch(heroId: HeroId) {
     return;
   }
   if (generation !== matchGeneration) return;
-  const {Game,getEquipment,mountNativeEquipmentShop,layoutNativeHud,mountNativeJoystick,PracticeKillQueue,mountNativeKillBanner,browserAngelaS1ActiveTouchAxes,BrowserNativeFrameClock,BrowserPresentationGate,mountSkillControls,mountAttackControls} = runtime;
+  const {Game,getEquipment,mountNativeEquipmentShop,layoutNativeHud,mountNativeJoystick,PracticeKillQueue,mountNativeKillBanner,browserAngelaS1ActiveTouchAxes,BrowserNativeFrameClock,BrowserPresentationGate,mountSkillControls,mountCombatControls} = runtime;
   app.innerHTML = gameTemplate(heroId);
   game = new Game(heroId);
   const jungleTemplateKeys=game.nativeJungleTemplateKeys;
@@ -216,7 +216,7 @@ async function startMatch(heroId: HeroId) {
     if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'q', 'e', 'r', '1', '2', '3', ' ', 'escape', 'b', 'f', 'g', 'h', 'z', 'c', 'tab'].includes(key)) event.preventDefault();
     if (battlefieldLoading && key !== 'escape') return;
     if (down) keys.add(key); else keys.delete(key);
-    attackControls.keyChange(key,down,event.repeat);
+    combatControls.keyChange(key,down,event.repeat);
     if (down && !event.repeat) {
       if (event.shiftKey && /^Digit[123]$/.test(event.code)) game?.upgradeSkill(Number(event.code.slice(-1)) - 1);
       else {
@@ -227,9 +227,9 @@ async function startMatch(heroId: HeroId) {
       if (key === 'escape') { if (helpVisible) closeHelp(); else if (overlay) closeOverlay(); else togglePause(); }
       if (key === 'b' && !game?.isPaused) toggleOverlay('shop');
       if (key === 'tab' && !game?.isPaused) toggleOverlay('scores');
-      if (!overlay && key === 'f') game?.recall();
-      if (!overlay && key === 'g') game?.recover();
-      if (!overlay && key === 'h') game?.flash();
+      if (key === 'f') combatControls.queueUtility('recall');
+      if (key === 'g') combatControls.queueUtility('recovery');
+      if (key === 'h') combatControls.queueUtility('flash');
     }
   };
   window.addEventListener('keydown', (event) => keyChange(event, true), { signal });
@@ -239,7 +239,10 @@ async function startMatch(heroId: HeroId) {
 
   function castSkill(index: number) {
     if (!game || !canUseControls()) return;
-    if (!game.castSkill(index)) return;
+    combatControls.queueSkill(index);
+  }
+  function skillResult(index:number,accepted:boolean){
+    if(!accepted)return;
     document.querySelector(`[data-skill="${index}"]`)?.classList.add('cast');
     setTimeout(() => { if (generation === matchGeneration) document.querySelector(`[data-skill="${index}"]`)?.classList.remove('cast'); }, 180);
   }
@@ -252,13 +255,14 @@ async function startMatch(heroId: HeroId) {
       ?browserAngelaS1ActiveTouchAxes(pixels,{width:canvas.clientWidth,height:canvas.clientHeight})
       :{x:pixels.x/85,y:pixels.y/85},
   },signal);
-  const attackControls=mountAttackControls(canvas,app.querySelectorAll<HTMLButtonElement>('#attack-button,[data-target]'),input,{
-    canUse:canUseControls,aim:aimFromScreen,advanceActors:deltaMs=>game!.updateNativeActors(deltaMs),
+  const combatControls=mountCombatControls(canvas,app.querySelectorAll<HTMLButtonElement>('#attack-button,[data-target]'),input,{
+    canUse:canUseControls,aim:aimFromScreen,captureSkill:index=>game?.captureSkillInput(index),captureUtility:kind=>game?.captureUtilityInput(kind),
+    advanceLogic:(deltaMs,commands)=>game!.updateNativeLogic(deltaMs,commands,skillResult),advanceActors:deltaMs=>game!.updateNativeActors(deltaMs),
   },signal);
 
   const joystick = document.querySelector<HTMLDivElement>('#joystick')!;
   const joystickControl = mountNativeJoystick(joystick, input, signal, canUseControls);
-  function resetInput(){keys.clear();attackControls.cancel();skillControls.cancel();joystickControl.release();input.move={x:0,y:0};}
+  function resetInput(){keys.clear();combatControls.cancel();skillControls.cancel();joystickControl.release();input.move={x:0,y:0};}
   window.addEventListener('resize',resetInput,{signal});signal.addEventListener('abort',resetInput,{once:true});
 
 
@@ -306,9 +310,9 @@ async function startMatch(heroId: HeroId) {
     if (action === 'shop') toggleOverlay('shop');
     if (action === 'scores') toggleOverlay('scores');
     if (action === 'close-shop' || action === 'close-scores') closeOverlay();
-    if (action === 'recall') game?.recall();
-    if (action === 'recover') game?.recover();
-    if (action === 'flash') game?.flash();
+    if (action === 'recall') combatControls.queueUtility('recall');
+    if (action === 'recover') combatControls.queueUtility('recovery');
+    if (action === 'flash') combatControls.queueUtility('flash');
     if (action === 'pause') togglePause(true);
     if (action === 'resume') togglePause(false);
     if (action === 'restart') startMatch(selectedHero);
@@ -332,7 +336,7 @@ async function startMatch(heroId: HeroId) {
     lastTime = now;
     const horizontal = Number(keys.has('d') || keys.has('arrowright')) - Number(keys.has('a') || keys.has('arrowleft'));
     const vertical = Number(keys.has('s') || keys.has('arrowdown')) - Number(keys.has('w') || keys.has('arrowup'));
-    attackControls.sample();
+    combatControls.sample();
     if (overlay || helpVisible) { input.move = { x: 0, y: 0 }; input.attack = false; }
     else if (horizontal || vertical) input.move = { x: horizontal, y: vertical };
     else if (!joystickControl.active) input.move = { x: 0, y: 0 };
@@ -344,8 +348,8 @@ async function startMatch(heroId: HeroId) {
     const running=canRunMatch();
     game.observeRenderDelta(uiDelta);
     for(const event of nativeFrameClock.advance(now,running).events){
-      if(event.kind==='logic')game.updateNativeLogic(event.delta!);
-      else if(event.kind==='micro')attackControls.advanceActors(event.delta!);
+      if(event.kind==='logic')combatControls.advanceLogic(event.delta!);
+      else if(event.kind==='micro')combatControls.advanceActors(event.delta!);
     }
     // Consume after the clock flushes any pending Actor phase on pause. Keep
     // one final image, including cleared aim guides and the latest minimap.
