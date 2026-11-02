@@ -13,3 +13,13 @@ export function sourceMap20011HeroRespawnMs(managerMilliseconds: number): number
     Math.ceil(managerMilliseconds / NATIVE_HERO_RESPAWN_THRESHOLD_MS) - 2));
   return Math.trunc(NATIVE_HERO_RESPAWN_BASE_MS * NATIVE_HERO_RESPAWN_RATES[index]! / 10000);
 }
+
+/** Original35867C8 ordinary stage: caller admits raw state1 and zero2E8/52F/530 gates.
+ * A result<=0 requests revival; completion and spawn cleanup belong to the caller. */
+export function nativeOrdinaryHeroRespawnCountdownMs(remainingMs: number, actorDeltaMs: number): number {
+  if (!Number.isInteger(remainingMs) || remainingMs < -2147483648 || remainingMs > 2147483647 ||
+      !Number.isInteger(actorDeltaMs) || actorDeltaMs < -2147483648 || actorDeltaMs > 2147483647) {
+    throw new RangeError('Expected signed32 respawn countdown inputs');
+  }
+  return (remainingMs - actorDeltaMs) | 0;
+}

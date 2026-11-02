@@ -19,16 +19,36 @@ test('Game samples match time at death for either team and ignores hero level wi
   }
 });
 
-test('chosen browser countdown freezes during pause, survives changing dynamic rows, and restores the hero at spawn', () => {
+test('ordinary source countdown freezes during pause, survives changing dynamic rows, and restores the hero at spawn', () => {
   const { g, p, t } = fixture(); g.killUnit(t, p);
   g.setPaused(true); g.updateNativeLogic(1000); g.updateNativeActors(1000);
   assert.equal(p.respawn, 8.1); assert.equal(g.logicalElapsedMs, 0);
   g.setPaused(false); g.logicalElapsedMs = 1000000;
   for (let i = 0; i < 122; i++) { g.updateNativeLogic(66); g.updateNativeActors(66); }
-  assert.equal(p.dead, true); assert.ok(Math.abs(p.respawn - .048) < 1e-9);
+  assert.equal(p.dead, true); assert.equal(p.respawn, .048);
   g.updateNativeLogic(66); g.updateNativeActors(66);
   assert.equal(p.dead, false); assert.deepEqual(p.pos, p.spawn); assert.equal(p.hp, p.maxHp);
   assert.equal(p.mana, p.maxMana); assert.equal(p.stun, 0); assert.equal(p.nativeElevation, 0);
+  assert.equal(p.respawn, -.018, 'source countdown retains integer-ms overshoot');
+});
+
+test('each admitted Actor pass publishes exact integer milliseconds with no render or Action-only countdown', () => {
+  const { g, p, t } = fixture(); g.killUnit(t, p);
+  for (let i = 0; i < 10; i++) { g.observeRenderDelta(.1); g.advanceActions(.066, 66, true); }
+  assert.equal(p.respawn, 8.1);
+  for (let frame = 1; frame <= 123; frame++) {
+    g.updateNativeLogic(66); g.updateNativeActors(66);
+    assert.equal(p.respawn, (8100 - frame * 66) / 1000, 'frame' + frame);
+  }
+  assert.equal(p.dead, false);
+});
+
+test('public fixture countdowns round to milliseconds, preserve Infinity and revive at exact zero', () => {
+  for (const [start, next, dead] of [[.066, 0, false], [.0664, 0, false], [.0666, .001, true], [Infinity, Infinity, true]]) {
+    const { g, p, t } = fixture(); g.killUnit(t, p); p.respawn = start;
+    g.updateNativeLogic(66); g.updateNativeActors(66);
+    assert.equal(p.respawn, next); assert.equal(p.dead, dead);
+  }
 });
 
 test('duel prepared death stays dead for122 ticks, revives on123 and exports a reproducible replay for every hero', () => {

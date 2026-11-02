@@ -1,0 +1,481 @@
+{
+  "schemaVersion": 1,
+  "scope": "Original integer countdown and conditional virtual180 request; no complete native revive admission.",
+  "imageSha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40",
+  "relocationImageSha256": "faa93bebc938dc2161d883adf447035b59610129ca3aa56ce2ad48fee4fa29ea",
+  "dependencies": [
+    {
+      "url": "/reference/native-entities/hero-respawn-duration.json",
+      "sha256": "ea6d5ae7162c34badf0aad1825c9f1faee3e4c0d4839e23066ccee2a586fe23e"
+    },
+    {
+      "url": "/reference/native-entities/jungle-state-death-dispatch.json",
+      "sha256": "48d62d7c243bb6fbf272bc681183dbbc55f899fea185e102712653d75444958f"
+    }
+  ],
+  "relocationSlots": [
+    {
+      "slotRva": "0x48af890",
+      "targetRva": "0x35a47a8"
+    },
+    {
+      "slotRva": "0x4b2ba08",
+      "targetRva": "0x35a44dc"
+    },
+    {
+      "slotRva": "0x4b2a0f0",
+      "targetRva": "0x3586494"
+    },
+    {
+      "slotRva": "0x4b2a150",
+      "targetRva": "0x3586cc0"
+    },
+    {
+      "slotRva": "0x48af980",
+      "targetRva": "0x35a58dc"
+    },
+    {
+      "slotRva": "0x4b2bad8",
+      "targetRva": "0x35a5818"
+    }
+  ],
+  "code": [
+    {
+      "rva": "0x3586494",
+      "length": 1148,
+      "bytesHex": "ff4302d1fe5f06a9f65707a9f44f08a948a60090090840f9f40300aa80008052f303012a002ca072080945f921d1009100013fd688c240b96800f8370801130b88c200b988e640b96800f8370801130b88e600b988e240b91f0500714b0100540801134b1f01007188e200b9cc00005428ad0090e00314aae101805208b143f900013fd689a643b988a243b93f01086b2a0100542901130b3f01086b89a603b9ab00005428ad0090e00314aa08a942f900013fd689ae43b988aa43b93f01086b2a0100542901130b3f01086b89ae03b9ab00005428ad0090e00314aa08b142f900013fd6885240b91f09007161120054888640f9081200b4090d40b98a1241b93f010a6b81110054086140391f0d0271800100541f050071e110005428ad0090e00314aa61008052e2031f2ae3031f2ae4031f2a08b141f900013fd67e00001449a100b0882241b929f947f915050011360140f9952201b989ad00b0c80240f9000142f9283d42f900013fd6bf02206b2d0e0054880240f9e00314aa95220491086540f900013fd64aa100d0c90240f90800eed24a2940f9ff7f00a920f541f9e87f01a9890a40f9ff2302a9410140f9690100b42a0d40b98b1a40b95f010b6be10000548082c13ce90f00f9e003823c2a0940b94a0500112a0900b9a90240f9f6630091ff7f03a9e82300f9690100b4280d40b98a1241b91f010a6be10000548046c03de91b00f9e083833c280940b908050011280900b9a8ae00b00900eed2ffff04a9087145f9e92f00f9e263009100013fd6e02740f9d7c20091800100b4080c40b9e95340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e01b40f9d6620091ff7e00a9ff0a00f9800100b4080c40b9e93b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e00f40f9df7e00a9df0a00f9800100b4080c40b9e92340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6a00240f9400200b4080c40b9891241b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd688a600d0e00315aae1031faa084143f900013fd69f1201b9885240b91f050071e102005488ea42b91f0100718c02005488b243b90801134b1f01007188b203b9ec01005488be5439c800003428ad0090e00314aa08a940f900013fd60001003688c25439c8000035880240f9e00314aa2100805208c140f900013fd648a100d0080d42f9894640b98a1640f9150140f93f010071c9aa0090a8028a9a000140f928e143f900013fd6884640b9e103132a891640f91f010071a802899a000140f9080040f9084940f900013fd6880a40f9009141f9200100b4090c40b9082943b93f01086ba1000054080040f9e103132a083540f900013fd648a100d008e941f9894640b98a1640f9080140f93f0500714a6100914881889a080140f9f31b00b9011140b94101003448a100d029b10090e3630091a201805208bd41f9080140f9000140f928e147f900013fd6f44f48a9f65747a9fe5f46a9ff430291c0035fd6",
+      "sha256": "d2f07dee5654d0f6560190cd5a507330251019fa889b02fb754f4c6ec0002813"
+    },
+    {
+      "rva": "0x35a44dc",
+      "length": 116,
+      "bytesHex": "fe0f1df8f65701a9f44f02a9f50300aa48a500d0f40300aa60009052f303012aa02ea072a90e41f8080945f921d1009100013fd6a80240f9009540f9200100b4090c40b9083141b93f01086ba1000054080040f9e103132a084140f900013fd628ac00d0e00314aae103132a087940f900013fd6",
+      "sha256": "ccefe41afd59558e26835216f2f36cbf3463ffbb5fe3bbc249e655f43cfaade2"
+    },
+    {
+      "rva": "0x35a47a8",
+      "length": 12,
+      "bytesHex": "28ac00f0020545f940001fd6",
+      "sha256": "1df6d21ac7c8c861e12de070711807feba3f3dca19b7023f7621d21c42647c36"
+    },
+    {
+      "rva": "0x38770c4",
+      "length": 128,
+      "bytesHex": "fe0f1ef8f44f01a9a88e00f0f303012af40300aa01d00091a0019052080945f9402da07200013fd688164e3948100034800e41f9200100b4080c40b9892242b91f01096ba1000054080040f9e103132a084940f900013fd680ae40f9200100b4080c40b9896241b91f01096ba1000054080040f9e103132a084940f900013fd6",
+      "sha256": "a2c607366b6de399a3625c01e3ec13a4a9c2afc06d817f36127d3d67d4c09c8d"
+    },
+    {
+      "rva": "0x358724c",
+      "length": 116,
+      "bytesHex": "69a208910a2080526b96149100e4006f0c20a052081d40f960220d91080140f90d0140f9080940b91f0300b92a19007969e208916c0100b9683202b988a900d07f2205b97f5605b9083943f9200100ad6d1601f9200101ad200102ad200103ad200104ad200105ad200106ad200107ad2041803d",
+      "sha256": "a3f13dd9d3df8cfd0328118ebddd3b1aa23bc75367d4d41666f1d6785715ec0b"
+    },
+    {
+      "rva": "0x35872e4",
+      "length": 28,
+      "bytesHex": "68be14910aa600d000e4006f69ce149160e20e917fc614391f010079",
+      "sha256": "89f3da1461ec5f4d0c3fa5b0cef3bad42a96b82c1042c24fc243e820faa62849"
+    },
+    {
+      "rva": "0x3586cc0",
+      "length": 8,
+      "bytesHex": "00544f39c0035fd6",
+      "sha256": "58af84336b5f331e2e5bd639c470589475f133b5ab680429b7c796df62d2cf73"
+    },
+    {
+      "rva": "0x35a5818",
+      "length": 196,
+      "bytesHex": "fe0f1ef8f44f01a948a500b0090840f9f30300aa20029052e1330039a02ea0720a0945f928d10091e10308aa34029052b42ea07240013fd648a500b080060011e1330091082545f900013fd6e8ae00d008612991080140f9080140f9000142f9600100b4090c40b9080944b93f01086be100005488ac00d0084d42f900013fd660000036290080520200001469564f39e83340393f01086b0101005429ac00b01f010071e1079f1ae00313aa685e2439294943f920013fd6f44f41a9fe0742f8c0035fd6",
+      "sha256": "418752aadb82e23944e9c9127f5bcbecb1a9a9bf3520f6aec8d2a6d237cb85d6"
+    },
+    {
+      "rva": "0x35a58dc",
+      "length": 12,
+      "bytesHex": "28ac00d0026d45f940001fd6",
+      "sha256": "9cd87ebd238f0b0c240715ccebb318a2ee34c4093364b6516660b42d3b9c065d"
+    }
+  ],
+  "fixtures": [
+    {
+      "remainingMs": 8100,
+      "deltaMs": 66,
+      "rawState50": 1,
+      "blocker2E8": 0,
+      "conditional52F": false,
+      "predicate3D5": false,
+      "disabled530": false,
+      "nextRemainingMs": 8034,
+      "virtual180Requests": [],
+      "originalStage": true,
+      "finalReviveEndpointPrepared": true
+    },
+    {
+      "remainingMs": 66,
+      "deltaMs": 66,
+      "rawState50": 1,
+      "blocker2E8": 0,
+      "conditional52F": false,
+      "predicate3D5": false,
+      "disabled530": false,
+      "nextRemainingMs": 0,
+      "virtual180Requests": [
+        {
+          "argument": 1,
+          "remainingMs": 0
+        }
+      ],
+      "originalStage": true,
+      "finalReviveEndpointPrepared": true
+    },
+    {
+      "remainingMs": 65,
+      "deltaMs": 66,
+      "rawState50": 1,
+      "blocker2E8": 0,
+      "conditional52F": false,
+      "predicate3D5": false,
+      "disabled530": false,
+      "nextRemainingMs": -1,
+      "virtual180Requests": [
+        {
+          "argument": 1,
+          "remainingMs": -1
+        }
+      ],
+      "originalStage": true,
+      "finalReviveEndpointPrepared": true
+    },
+    {
+      "remainingMs": 0,
+      "deltaMs": 0,
+      "rawState50": 1,
+      "blocker2E8": 0,
+      "conditional52F": false,
+      "predicate3D5": false,
+      "disabled530": false,
+      "nextRemainingMs": 0,
+      "virtual180Requests": [
+        {
+          "argument": 1,
+          "remainingMs": 0
+        }
+      ],
+      "originalStage": true,
+      "finalReviveEndpointPrepared": true
+    },
+    {
+      "remainingMs": 0,
+      "deltaMs": 66,
+      "rawState50": 1,
+      "blocker2E8": 0,
+      "conditional52F": false,
+      "predicate3D5": false,
+      "disabled530": false,
+      "nextRemainingMs": -66,
+      "virtual180Requests": [
+        {
+          "argument": 1,
+          "remainingMs": -66
+        }
+      ],
+      "originalStage": true,
+      "finalReviveEndpointPrepared": true
+    },
+    {
+      "remainingMs": -18,
+      "deltaMs": 66,
+      "rawState50": 1,
+      "blocker2E8": 0,
+      "conditional52F": false,
+      "predicate3D5": false,
+      "disabled530": false,
+      "nextRemainingMs": -84,
+      "virtual180Requests": [
+        {
+          "argument": 1,
+          "remainingMs": -84
+        }
+      ],
+      "originalStage": true,
+      "finalReviveEndpointPrepared": true
+    },
+    {
+      "remainingMs": 60000,
+      "deltaMs": 1,
+      "rawState50": 1,
+      "blocker2E8": 0,
+      "conditional52F": false,
+      "predicate3D5": false,
+      "disabled530": false,
+      "nextRemainingMs": 59999,
+      "virtual180Requests": [],
+      "originalStage": true,
+      "finalReviveEndpointPrepared": true
+    },
+    {
+      "remainingMs": 2147483647,
+      "deltaMs": -1,
+      "rawState50": 1,
+      "blocker2E8": 0,
+      "conditional52F": false,
+      "predicate3D5": false,
+      "disabled530": false,
+      "nextRemainingMs": -2147483648,
+      "virtual180Requests": [
+        {
+          "argument": 1,
+          "remainingMs": -2147483648
+        }
+      ],
+      "originalStage": true,
+      "finalReviveEndpointPrepared": true
+    },
+    {
+      "remainingMs": -2147483648,
+      "deltaMs": 1,
+      "rawState50": 1,
+      "blocker2E8": 0,
+      "conditional52F": false,
+      "predicate3D5": false,
+      "disabled530": false,
+      "nextRemainingMs": 2147483647,
+      "virtual180Requests": [],
+      "originalStage": true,
+      "finalReviveEndpointPrepared": true
+    },
+    {
+      "remainingMs": 2147483647,
+      "deltaMs": 2147483647,
+      "rawState50": 1,
+      "blocker2E8": 0,
+      "conditional52F": false,
+      "predicate3D5": false,
+      "disabled530": false,
+      "nextRemainingMs": 0,
+      "virtual180Requests": [
+        {
+          "argument": 1,
+          "remainingMs": 0
+        }
+      ],
+      "originalStage": true,
+      "finalReviveEndpointPrepared": true
+    },
+    {
+      "remainingMs": 1,
+      "deltaMs": 66,
+      "rawState50": 0,
+      "blocker2E8": 0,
+      "conditional52F": false,
+      "predicate3D5": false,
+      "disabled530": false,
+      "nextRemainingMs": 1,
+      "virtual180Requests": [],
+      "originalStage": true,
+      "finalReviveEndpointPrepared": true
+    },
+    {
+      "remainingMs": 1,
+      "deltaMs": 66,
+      "rawState50": 2,
+      "blocker2E8": 0,
+      "conditional52F": false,
+      "predicate3D5": false,
+      "disabled530": false,
+      "nextRemainingMs": 1,
+      "virtual180Requests": [],
+      "originalStage": true,
+      "finalReviveEndpointPrepared": true
+    },
+    {
+      "remainingMs": 1,
+      "deltaMs": 66,
+      "rawState50": 24,
+      "blocker2E8": 0,
+      "conditional52F": false,
+      "predicate3D5": false,
+      "disabled530": false,
+      "nextRemainingMs": 1,
+      "virtual180Requests": [],
+      "originalStage": true,
+      "finalReviveEndpointPrepared": true
+    },
+    {
+      "remainingMs": 1,
+      "deltaMs": 66,
+      "rawState50": 1,
+      "blocker2E8": -1,
+      "conditional52F": false,
+      "predicate3D5": false,
+      "disabled530": false,
+      "nextRemainingMs": -65,
+      "virtual180Requests": [
+        {
+          "argument": 1,
+          "remainingMs": -65
+        }
+      ],
+      "originalStage": true,
+      "finalReviveEndpointPrepared": true
+    },
+    {
+      "remainingMs": 1,
+      "deltaMs": 66,
+      "rawState50": 1,
+      "blocker2E8": 1,
+      "conditional52F": false,
+      "predicate3D5": false,
+      "disabled530": false,
+      "nextRemainingMs": 1,
+      "virtual180Requests": [],
+      "originalStage": true,
+      "finalReviveEndpointPrepared": true
+    },
+    {
+      "remainingMs": 1,
+      "deltaMs": 66,
+      "rawState50": 1,
+      "blocker2E8": 2147483647,
+      "conditional52F": false,
+      "predicate3D5": false,
+      "disabled530": false,
+      "nextRemainingMs": 1,
+      "virtual180Requests": [],
+      "originalStage": true,
+      "finalReviveEndpointPrepared": true
+    },
+    {
+      "remainingMs": 1,
+      "deltaMs": 66,
+      "rawState50": 1,
+      "blocker2E8": 0,
+      "conditional52F": false,
+      "predicate3D5": false,
+      "disabled530": false,
+      "nextRemainingMs": -65,
+      "virtual180Requests": [
+        {
+          "argument": 1,
+          "remainingMs": -65
+        }
+      ],
+      "originalStage": true,
+      "finalReviveEndpointPrepared": true
+    },
+    {
+      "remainingMs": 1,
+      "deltaMs": 66,
+      "rawState50": 1,
+      "blocker2E8": 0,
+      "conditional52F": false,
+      "predicate3D5": false,
+      "disabled530": true,
+      "nextRemainingMs": -65,
+      "virtual180Requests": [],
+      "originalStage": true,
+      "finalReviveEndpointPrepared": true
+    },
+    {
+      "remainingMs": 1,
+      "deltaMs": 66,
+      "rawState50": 1,
+      "blocker2E8": 0,
+      "conditional52F": false,
+      "predicate3D5": true,
+      "disabled530": false,
+      "nextRemainingMs": -65,
+      "virtual180Requests": [
+        {
+          "argument": 1,
+          "remainingMs": -65
+        }
+      ],
+      "originalStage": true,
+      "finalReviveEndpointPrepared": true
+    },
+    {
+      "remainingMs": 1,
+      "deltaMs": 66,
+      "rawState50": 1,
+      "blocker2E8": 0,
+      "conditional52F": false,
+      "predicate3D5": true,
+      "disabled530": true,
+      "nextRemainingMs": -65,
+      "virtual180Requests": [],
+      "originalStage": true,
+      "finalReviveEndpointPrepared": true
+    },
+    {
+      "remainingMs": 1,
+      "deltaMs": 66,
+      "rawState50": 1,
+      "blocker2E8": 0,
+      "conditional52F": true,
+      "predicate3D5": false,
+      "disabled530": false,
+      "nextRemainingMs": -65,
+      "virtual180Requests": [],
+      "originalStage": true,
+      "finalReviveEndpointPrepared": true
+    },
+    {
+      "remainingMs": 1,
+      "deltaMs": 66,
+      "rawState50": 1,
+      "blocker2E8": 0,
+      "conditional52F": true,
+      "predicate3D5": false,
+      "disabled530": true,
+      "nextRemainingMs": -65,
+      "virtual180Requests": [],
+      "originalStage": true,
+      "finalReviveEndpointPrepared": true
+    },
+    {
+      "remainingMs": 1,
+      "deltaMs": 66,
+      "rawState50": 1,
+      "blocker2E8": 0,
+      "conditional52F": true,
+      "predicate3D5": true,
+      "disabled530": false,
+      "nextRemainingMs": -65,
+      "virtual180Requests": [
+        {
+          "argument": 1,
+          "remainingMs": -65
+        }
+      ],
+      "originalStage": true,
+      "finalReviveEndpointPrepared": true
+    },
+    {
+      "remainingMs": 1,
+      "deltaMs": 66,
+      "rawState50": 1,
+      "blocker2E8": 0,
+      "conditional52F": true,
+      "predicate3D5": true,
+      "disabled530": true,
+      "nextRemainingMs": -65,
+      "virtual180Requests": [],
+      "originalStage": true,
+      "finalReviveEndpointPrepared": true
+    }
+  ],
+  "consumer": {
+    "clock": "ActorRoot38770c4 preserves w1 in w19; valid controller158/160 receives unchanged delta through virtual90. Hero VT48af800+90\u219235a47a8\u21924b2ba08\u219235a44dc passes unchanged w19 into4b2a0f0\u21923586494.",
+    "countdown": "35867C8..358682C: rawstate50==1 and signed2E8<=0 subtract incoming w19 from3B0 with low32 wrap. Negative result is retained. No clamp and no skip for old remaining<=0.",
+    "request": "When next remaining<=0: if52F true,4b2a150\u21923586CC0 byte3D5 must be nonzero. Byte530 must be zero. Then invoke virtual180 with bool1. Denied requests leave the decremented negative value.",
+    "defaults": "Reset3587258 zeroesv0;358727C setsx9=this+238;35872B0 zeroes2D8..2F7 including2E8. Reset35872E4 setsx8=this+52F;35872FC clears52F/530 together. Constructor chain retained in duration dependency.",
+    "completion": "Hero virtual180\u219235a58DC\u21924b2bAD8\u219235a5818 has context/3D5 branch gates before4b2a690. Recording virtual180 is a request, not a completed native revive."
+  },
+  "limits": [
+    "Fixtures execute only original countdown stage35867C8..358682C plus original3D5 predicate locally in Unicorn; final virtual180 is a recorder.",
+    "Browser maps its dead hero state to prepared numeric1, with fresh ordinary2E8/52F/530 defaults. Named enum association, HP0 producer and native death transition remain separately qualified.",
+    "ActorRoot385 gate, valid handles, no native patch/callback mutation and incoming integer delta are caller obligations; no current active actor or timer observed.",
+    "Game preserves its chosen spawn/cleanup policy after the timer request. This proof does not supply all native completion gates, revive amounts or location.",
+    "Public Game respawn seconds remain a compatibility view; per-tick values round to integer milliseconds. Positive Infinity is an explicit browser fixture override."
+  ]
+}
