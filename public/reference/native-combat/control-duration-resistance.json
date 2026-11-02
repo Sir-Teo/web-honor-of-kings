@@ -1,0 +1,2004 @@
+{
+  "schemaVersion": 1,
+  "authority": "Authenticated original ARM64 target adjuster executed whole with prepared effective property getters; installed table208 and exact selected source rows. No live target calls.",
+  "nativeImage": {
+    "sourceSha256": "faa93bebc938dc2161d883adf447035b59610129ca3aa56ce2ad48fee4fa29ea",
+    "derivedSha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+  },
+  "dependencies": [
+    {
+      "path": "public/reference/native-combat/mitigation.json",
+      "sha256": "3b6d6c7aead55c317e1793c85664703195c074abf6fa7b946817a240e8824a94"
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-s2-slow-duration.json",
+      "sha256": "623cd176d8ca66713c7210107288b5ba8c134a8f8e43be61f3b648a6579e4599"
+    },
+    {
+      "path": "public/reference/native-jungle-combat/projectile-slow.json",
+      "sha256": "67f7baeb9a8ddd830be425572a15a190dc59408fa9d564b52ccdc1e24e052b24"
+    },
+    {
+      "path": "public/reference/native-combat/angela-s2-initial-control.json",
+      "sha256": "76f07ce3d763d4816956ad87a036105723e9bda87d58b9c22606c39d317b393c"
+    },
+    {
+      "path": "public/reference/native-combat/arthur-silence.json",
+      "sha256": "a365421e2d154945a1edfe27e2e70b4fda9620f0459d6e515cbc4d2e5a29d5be"
+    },
+    {
+      "path": "public/reference/native-combat/arthur-knockup-lifecycle.json",
+      "sha256": "032bc6e1b293e254b9dd5f6c4eaba4d841aab55333dd3ff2c95591998e633384"
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-16930-impact.json",
+      "sha256": "73853cb5709a8a5f83cd19b9eb405ade3c0fbf74ad405d2cad73be8aa1b2f85c"
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-16930-receivers.json",
+      "sha256": "efc5cd10345189d05493887a52d78ec2715482b43b57fc6b84b4390393035659"
+    }
+  ],
+  "configuration": {
+    "nativeTableId": 208,
+    "sourceKey": "2903ea52db98459f",
+    "tableSha256": "a8a45fc80e59b29556f283476167f9720c53b2099d866610efd301c721d7d3bf",
+    "rowId": 1,
+    "installation": {
+      "joined": true,
+      "contextClass": "GameDeskStaticMembers",
+      "rootHandleOffset": 856,
+      "initializerRva": "0x3dcc1c0",
+      "nestedBlockOffset": 1776,
+      "nestedInitializerRva": "0x2c4f9bc",
+      "nestedDataRefOffset": 56,
+      "contextDataRefOffset": 1832,
+      "globalTableWrapperRva": "0x4d0d188",
+      "nativeTableId": 208,
+      "getByIndexRva": "0x29ce440",
+      "selectedIndex": 0,
+      "selectedRowId": 1,
+      "rowBytesEqualPackagedRow": true,
+      "activeBattleObserved": false
+    },
+    "fields": [
+      {
+        "name": "dwM_Tenacity",
+        "rawOffset": 52,
+        "registeredOffset": 60,
+        "metadataFieldIndex": 72602
+      },
+      {
+        "name": "dwN_Tenacity",
+        "rawOffset": 56,
+        "registeredOffset": 64,
+        "metadataFieldIndex": 72603
+      }
+    ],
+    "coefficient": 6,
+    "base": 45,
+    "residentReceipt": {
+      "authority": "passive observation of selected running Android process",
+      "timeUtc": "2026-10-27T22:49:32.025482+00:00",
+      "serial": "emulator-5554",
+      "package": "com.levelinfinite.sgameGlobal.midaspay",
+      "pid": 3236,
+      "address": "0x7069eb1e24",
+      "length": 240,
+      "sha256": "a8a45fc80e59b29556f283476167f9720c53b2099d866610efd301c721d7d3bf",
+      "method": "existing su0 procfs read; no ptrace or target invocation",
+      "output": "/Users/teodev/Developer/hok-reference/android-runtime/combat-table-208-resident.bin",
+      "limits": [
+        "Addresses and pointer values are specific to this process lifetime.",
+        "Bytes may change while reading; no freeze or atomic snapshot claimed."
+      ]
+    },
+    "registeredOffsetReceipt": {
+      "authority": "passive observation of selected running Android process",
+      "timeUtc": "2026-10-27T22:55:13.371375+00:00",
+      "serial": "emulator-5554",
+      "package": "com.levelinfinite.sgameGlobal.midaspay",
+      "pid": 3236,
+      "address": "0x715d5cdfbc",
+      "length": 96,
+      "sha256": "83d2dc97961ee4de0a728137829b358233ca9107c8c16d8d9234a172cab29ebc",
+      "method": "existing su0 procfs read; no ptrace or target invocation",
+      "output": "/Users/teodev/Developer/hok-reference/android-runtime/combat-battleparam-complete-field-offsets.bin",
+      "limits": [
+        "Addresses and pointer values are specific to this process lifetime.",
+        "Bytes may change while reading; no freeze or atomic snapshot claimed."
+      ]
+    }
+  },
+  "combineTable": {
+    "key": "d87f9dff4a929959",
+    "sha256": "7c9d730f7404faa8c88a44f9f92863c576bf3883c4d5ed06485c1950091c3052",
+    "recordSize": 1048,
+    "decodedSha256": "7fc1fa8ec0e7caf5904f32a141ca102687c346749e7d9c378fdda8ec4f22a5ba"
+  },
+  "sourceRows": [
+    {
+      "combineId": 206001,
+      "sourceRow": 90,
+      "byteOffset": 94472,
+      "rowSha256": "599fa3fb5df50260edfcb627e5754e2d26769e5eaf0b0f13b8c5b7ef3dbe5d01",
+      "durationMs": 2000,
+      "bEffectType": 2,
+      "bEffectSubType": 0,
+      "bClearRule": 0,
+      "iDurationMax": 0,
+      "prefab": "Prefab_Characters/Prefab_Monster/PVPMonster_ Lizard/skill/S1E1"
+    },
+    {
+      "combineId": 142291,
+      "sourceRow": 1113,
+      "byteOffset": 1166576,
+      "rowSha256": "abbd5acd3e769b2d607300033cbfa2b64480a43cdd0660a152365b40e4131ce0",
+      "durationMs": 1000,
+      "bEffectType": 2,
+      "bEffectSubType": 0,
+      "bClearRule": 0,
+      "iDurationMax": 0,
+      "prefab": "Prefab_Characters/Prefab_Hero/142_CaiWenJi/skill/S2E91"
+    },
+    {
+      "combineId": 142290,
+      "sourceRow": 1112,
+      "byteOffset": 1165528,
+      "rowSha256": "3d49e1e8f27c5d43e07eaf2110ee1b1f2aaffdcba70ddd231a5cfd09e77f6ff0",
+      "durationMs": 1500,
+      "bEffectType": 2,
+      "bEffectSubType": 0,
+      "bClearRule": 0,
+      "iDurationMax": 0,
+      "prefab": "Prefab_Characters/Prefab_Hero/142_CaiWenJi/skill/S2E9"
+    },
+    {
+      "combineId": 169290,
+      "sourceRow": 1324,
+      "byteOffset": 1387704,
+      "rowSha256": "f0cd66b1d789aa61e9a212f0238785e266e432b116f8c4d630dd523780c31b7a",
+      "durationMs": 2000,
+      "bEffectType": 2,
+      "bEffectSubType": 0,
+      "bClearRule": 0,
+      "iDurationMax": 0,
+      "prefab": "Prefab_Characters/Prefab_Hero/169_HouYi/skill/S2E9"
+    },
+    {
+      "combineId": 169291,
+      "sourceRow": 1325,
+      "byteOffset": 1388752,
+      "rowSha256": "0b6c38793050f579a0484164151f418bd17b59b14352084c8a8bfee2d902a228",
+      "durationMs": 2000,
+      "bEffectType": 2,
+      "bEffectSubType": 0,
+      "bClearRule": 0,
+      "iDurationMax": 0,
+      "prefab": "Prefab_Characters/Prefab_Hero/169_HouYi/skill/S2E91"
+    },
+    {
+      "combineId": 166190,
+      "sourceRow": 1287,
+      "byteOffset": 1348928,
+      "rowSha256": "43458eaa4c2849de8393a79f90824e38f8fe5fa6050d7c7dbe2aa71e125260a0",
+      "durationMs": 1250,
+      "bEffectType": 2,
+      "bEffectSubType": 0,
+      "bClearRule": 0,
+      "iDurationMax": 0,
+      "prefab": "Prefab_Characters/Prefab_Hero/166_YaSeWang/skill/S1E9"
+    },
+    {
+      "combineId": 166390,
+      "sourceRow": 1292,
+      "byteOffset": 1354168,
+      "rowSha256": "5340a02e7f9464284e18a52c8226768441225cde345d7f13fbd6dcb4e58b3704",
+      "durationMs": 500,
+      "bEffectType": 2,
+      "bEffectSubType": 0,
+      "bClearRule": 0,
+      "iDurationMax": 0,
+      "prefab": "Prefab_Characters/Prefab_Hero/166_YaSeWang/skill/U1E9"
+    },
+    {
+      "combineId": 169310,
+      "sourceRow": 1327,
+      "byteOffset": 1390848,
+      "rowSha256": "23c28d390ca26f8b88bc1b547f0328e625c795241cece3f11f6b0b9478badff5",
+      "durationMs": 1000,
+      "bEffectType": 2,
+      "bEffectSubType": 0,
+      "bClearRule": 0,
+      "iDurationMax": 0,
+      "prefab": "Prefab_Characters/Prefab_Hero/169_HouYi/skill/U1E2"
+    },
+    {
+      "combineId": 169390,
+      "sourceRow": 1328,
+      "byteOffset": 1391896,
+      "rowSha256": "2f27f82cf246b945dea971a48d9622f2fdabb82adc21a07c13037f491dd191db",
+      "durationMs": 750,
+      "bEffectType": 2,
+      "bEffectSubType": 0,
+      "bClearRule": 0,
+      "iDurationMax": 0,
+      "prefab": "Prefab_Characters/Prefab_Hero/169_HouYi/skill/U1E9"
+    },
+    {
+      "combineId": 169391,
+      "sourceRow": 1329,
+      "byteOffset": 1392944,
+      "rowSha256": "a32adafd25666e412601cfb91f07c491842bcd939d3baac74d05bdfbd1e853f0",
+      "durationMs": 1000,
+      "bEffectType": 2,
+      "bEffectSubType": 0,
+      "bClearRule": 0,
+      "iDurationMax": 0,
+      "prefab": "Prefab_Characters/Prefab_Hero/169_HouYi/skill/U1E9"
+    },
+    {
+      "combineId": 169392,
+      "sourceRow": 1330,
+      "byteOffset": 1393992,
+      "rowSha256": "ab593469e3ce035de084f2b9ff615d14d14f7a0ab67a3e2ce2e56741f8c1fb7b",
+      "durationMs": 1500,
+      "bEffectType": 2,
+      "bEffectSubType": 0,
+      "bClearRule": 0,
+      "iDurationMax": 0,
+      "prefab": "Prefab_Characters/Prefab_Hero/169_HouYi/skill/U1E9"
+    },
+    {
+      "combineId": 169393,
+      "sourceRow": 1331,
+      "byteOffset": 1395040,
+      "rowSha256": "9064b106adc901fe81e6e662b2893dc3883df2030ea2f91397a6554821bb6b7b",
+      "durationMs": 2000,
+      "bEffectType": 2,
+      "bEffectSubType": 0,
+      "bClearRule": 0,
+      "iDurationMax": 0,
+      "prefab": "Prefab_Characters/Prefab_Hero/169_HouYi/skill/U1E9"
+    },
+    {
+      "combineId": 169394,
+      "sourceRow": 1332,
+      "byteOffset": 1396088,
+      "rowSha256": "532ea3d87f46d91186b93111cd8b47830e2718af893e6ba3b18d688dd488b831",
+      "durationMs": 2500,
+      "bEffectType": 2,
+      "bEffectSubType": 0,
+      "bClearRule": 0,
+      "iDurationMax": 0,
+      "prefab": "Prefab_Characters/Prefab_Hero/169_HouYi/skill/U1E9"
+    },
+    {
+      "combineId": 169395,
+      "sourceRow": 1333,
+      "byteOffset": 1397136,
+      "rowSha256": "15bea56f5c85417d6166b3684a85b36056032927b072a10312fa23756029d962",
+      "durationMs": 3000,
+      "bEffectType": 2,
+      "bEffectSubType": 0,
+      "bClearRule": 0,
+      "iDurationMax": 0,
+      "prefab": "Prefab_Characters/Prefab_Hero/169_HouYi/skill/U1E9"
+    },
+    {
+      "combineId": 169396,
+      "sourceRow": 1334,
+      "byteOffset": 1398184,
+      "rowSha256": "24ebc31b533ccc8b775f85147c9f1e5d58f6488249c5c6ff715e76dc81dcd60e",
+      "durationMs": 3500,
+      "bEffectType": 2,
+      "bEffectSubType": 0,
+      "bClearRule": 0,
+      "iDurationMax": 0,
+      "prefab": "Prefab_Characters/Prefab_Hero/169_HouYi/skill/U1E9"
+    }
+  ],
+  "slotCaptures": [
+    {
+      "name": "duration-adjuster-slot",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:31:11.587182+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff9fe050",
+        "length": 8,
+        "sha256": "c594be04271aaf3ebcc0024ed72fe5949157eabebd65c62fba5ad90c8dd29825",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/duration-adjuster-slot.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:31:11.819862+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff9fe050",
+        "length": 8,
+        "sha256": "c594be04271aaf3ebcc0024ed72fe5949157eabebd65c62fba5ad90c8dd29825",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/duration-adjuster-slot-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "005657fe72000000"
+    },
+    {
+      "name": "duration-postmodifier-slot",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:31:56.402401+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff9fde88",
+        "length": 8,
+        "sha256": "1e54266fe0578add42d3abdc46c80403fa3d200d3097f282b3b97a4c67144249",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/duration-postmodifier-slot.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:31:56.758557+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff9fde88",
+        "length": 8,
+        "sha256": "1e54266fe0578add42d3abdc46c80403fa3d200d3097f282b3b97a4c67144249",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/duration-postmodifier-slot-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "c43257fe72000000"
+    },
+    {
+      "name": "duration-modifier-three-slots",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:32:09.368221+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff9fde08",
+        "length": 40,
+        "sha256": "6947c77ab993202ea42baaa0924d6c7c43c2c4e85b396c7ad9bd1190e007856a",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/duration-modifier-three-slots.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:32:09.561414+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff9fde08",
+        "length": 40,
+        "sha256": "6947c77ab993202ea42baaa0924d6c7c43c2c4e85b396c7ad9bd1190e007856a",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/duration-modifier-three-slots-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "8c1857fe720000000000000000000000881b57fe720000000000000000000000b01c57fe72000000"
+    }
+  ],
+  "relocations": [
+    {
+      "slotRva": "0x4b37e18",
+      "targetRva": "0x36abb88"
+    },
+    {
+      "slotRva": "0x4b37e08",
+      "targetRva": "0x36ab88c"
+    },
+    {
+      "slotRva": "0x4b37e28",
+      "targetRva": "0x36abcb0"
+    },
+    {
+      "slotRva": "0x4b37e88",
+      "targetRva": "0x36ad2c4"
+    },
+    {
+      "slotRva": "0x4b38040",
+      "targetRva": "0x36af39c"
+    },
+    {
+      "slotRva": "0x4b38050",
+      "targetRva": "0x36af600"
+    },
+    {
+      "slotRva": "0x4ad0460",
+      "targetRva": "0x2d27844"
+    },
+    {
+      "slotRva": "0x4bdadb0",
+      "targetRva": "0x40d46cc"
+    }
+  ],
+  "code": [
+    {
+      "name": "Target resistance adjuster",
+      "rva": "0x36abb88",
+      "length": 296,
+      "sha256": "3298051efb1612a19b4760f02a62bcbf3815fd0aa954c4d2a6d8fe0b729a85e0",
+      "bytesHex": "fe5fbda9f65701a9f44f02a9085840f909d141393f09007101080054095141393f0d0071a007005408d541391f41007140070054089d00f040009052201da072f30302aaf40301aa08e544f900013fd6880240f9d6a000b021008052e2031f2a08c540f9003143f9c8a645f900013fd6289800906aa900f0f503002a08f947f9890240f9080140f929c540f9080140f920d1029117ad41f948d946f900013fd6e89643f909a146292955001b2801082ba000005409e28452a97e091b350dc81a02000014f5031f2a880240f921008052e2031f2a08c540f9002942f9c8a645f900013fd60800152b80010054690240b90ae284524801084b287d081ba9759152691bad72087d299b09fd7fd308fd6c930801090b680200b9f44f42a9f65741a9fe5fc3a8c0035fd6",
+      "assembly": [
+        "36abb88: stp x30, x23, [sp, #-0x30]!",
+        "36abb8c: stp x22, x21, [sp, #0x10]",
+        "36abb90: stp x20, x19, [sp, #0x20]",
+        "36abb94: ldr x8, [x0, #0xb0]",
+        "36abb98: ldrb w9, [x8, #0x74]",
+        "36abb9c: cmp w9, #2",
+        "36abba0: b.ne #0x36abca0",
+        "36abba4: ldrb w9, [x8, #0x54]",
+        "36abba8: cmp w9, #3",
+        "36abbac: b.eq #0x36abca0",
+        "36abbb0: ldrb w8, [x8, #0x75]",
+        "36abbb4: cmp w8, #0x10",
+        "36abbb8: b.eq #0x36abca0",
+        "36abbbc: adrp x8, #0x4a4e000",
+        "36abbc0: mov w0, #0x8002",
+        "36abbc4: movk w0, #0xe9, lsl #16",
+        "36abbc8: mov x19, x2",
+        "36abbcc: mov x20, x1",
+        "36abbd0: ldr x8, [x8, #0x9c8]",
+        "36abbd4: blr x8",
+        "36abbd8: ldr x8, [x20]",
+        "36abbdc: adrp x22, #0x4ac4000",
+        "36abbe0: mov w1, #1",
+        "36abbe4: mov w2, wzr",
+        "36abbe8: ldr x8, [x8, #0x188]",
+        "36abbec: ldr x0, [x8, #0x660]",
+        "36abbf0: ldr x8, [x22, #0xb48]",
+        "36abbf4: blr x8",
+        "36abbf8: adrp x8, #0x49af000",
+        "36abbfc: adrp x10, #0x4bda000",
+        "36abc00: mov w21, w0",
+        "36abc04: ldr x8, [x8, #0xff0]",
+        "36abc08: ldr x9, [x20]",
+        "36abc0c: ldr x8, [x8]",
+        "36abc10: ldr x9, [x9, #0x188]",
+        "36abc14: ldr x8, [x8]",
+        "36abc18: add x0, x9, #0xb4",
+        "36abc1c: ldr x23, [x8, #0x358]",
+        "36abc20: ldr x8, [x10, #0xdb0]",
+        "36abc24: blr x8",
+        "36abc28: ldr x8, [x23, #0x728]",
+        "36abc2c: ldp w9, w8, [x8, #0x34]",
+        "36abc30: madd w9, w9, w0, w21",
+        "36abc34: adds w8, w9, w8",
+        "36abc38: b.eq #0x36abc4c",
+        "36abc3c: mov w9, #0x2710",
+        "36abc40: mul w9, w21, w9",
+        "36abc44: sdiv w21, w9, w8",
+        "36abc48: b #0x36abc50",
+        "36abc4c: mov w21, wzr",
+        "36abc50: ldr x8, [x20]",
+        "36abc54: mov w1, #1",
+        "36abc58: mov w2, wzr",
+        "36abc5c: ldr x8, [x8, #0x188]",
+        "36abc60: ldr x0, [x8, #0x450]",
+        "36abc64: ldr x8, [x22, #0xb48]",
+        "36abc68: blr x8",
+        "36abc6c: adds w8, w0, w21",
+        "36abc70: b.eq #0x36abca0",
+        "36abc74: ldr w9, [x19]",
+        "36abc78: mov w10, #0x2710",
+        "36abc7c: sub w8, w10, w8",
+        "36abc80: mul w8, w9, w8",
+        "36abc84: mov w9, #0x8bad",
+        "36abc88: movk w9, #0x68db, lsl #16",
+        "36abc8c: smull x8, w8, w9",
+        "36abc90: lsr x9, x8, #0x3f",
+        "36abc94: asr x8, x8, #0x2c",
+        "36abc98: add w8, w8, w9",
+        "36abc9c: str w8, [x19]",
+        "36abca0: ldp x20, x19, [sp, #0x20]",
+        "36abca4: ldp x22, x21, [sp, #0x10]",
+        "36abca8: ldp x30, x23, [sp], #0x30",
+        "36abcac: ret "
+      ]
+    },
+    {
+      "name": "Setup and initial Action duration installation",
+      "rva": "0x36ad01c",
+      "length": 252,
+      "sha256": "79ed6b2a9d70c8b59da6f2a716d62a335e87fa2fb8cb17481d0c5e74af42582c",
+      "bytesHex": "fe0f1ef8f44f01a9f30300aa01a040b94101003408a100f0601640f9f44f41a9e2031f2ae3031f2a053142f9e4031f2afe0742f8a0001fd648a400f0e00313aa082140f900013fd648a400f0e00f00b9e1330091e00313aa082940f900013fd608000012e10f40b968ba043940000036613201b914a100f0601640f9e2031f2ae3031f2ae4031f2a883242f900013fd6681640f949a400d0e1330091e00313aa082141b9294547f9e80f00b920013fd6e10f40b9601640f941010034082041b93f00086b60010054883242f9e2031f2ae3031f2ae4031f2a00013fd60500001408a100f0e2031f2a08b941f900013fd6f44f41a9fe0742f8c0035fd6",
+      "assembly": [
+        "36ad01c: str x30, [sp, #-0x20]!",
+        "36ad020: stp x20, x19, [sp, #0x10]",
+        "36ad024: mov x19, x0",
+        "36ad028: ldr w1, [x0, #0xa0]",
+        "36ad02c: cbz w1, #0x36ad054",
+        "36ad030: adrp x8, #0x4ad0000",
+        "36ad034: ldr x0, [x19, #0x28]",
+        "36ad038: ldp x20, x19, [sp, #0x10]",
+        "36ad03c: mov w2, wzr",
+        "36ad040: mov w3, wzr",
+        "36ad044: ldr x5, [x8, #0x460]",
+        "36ad048: mov w4, wzr",
+        "36ad04c: ldr x30, [sp], #0x20",
+        "36ad050: br x5",
+        "36ad054: adrp x8, #0x4b38000",
+        "36ad058: mov x0, x19",
+        "36ad05c: ldr x8, [x8, #0x40]",
+        "36ad060: blr x8",
+        "36ad064: adrp x8, #0x4b38000",
+        "36ad068: str w0, [sp, #0xc]",
+        "36ad06c: add x1, sp, #0xc",
+        "36ad070: mov x0, x19",
+        "36ad074: ldr x8, [x8, #0x50]",
+        "36ad078: blr x8",
+        "36ad07c: and w8, w0, #1",
+        "36ad080: ldr w1, [sp, #0xc]",
+        "36ad084: strb w8, [x19, #0x12e]",
+        "36ad088: tbz w0, #0, #0x36ad090",
+        "36ad08c: str w1, [x19, #0x130]",
+        "36ad090: adrp x20, #0x4ad0000",
+        "36ad094: ldr x0, [x19, #0x28]",
+        "36ad098: mov w2, wzr",
+        "36ad09c: mov w3, wzr",
+        "36ad0a0: mov w4, wzr",
+        "36ad0a4: ldr x8, [x20, #0x460]",
+        "36ad0a8: blr x8",
+        "36ad0ac: ldr x8, [x19, #0x28]",
+        "36ad0b0: adrp x9, #0x4b37000",
+        "36ad0b4: add x1, sp, #0xc",
+        "36ad0b8: mov x0, x19",
+        "36ad0bc: ldr w8, [x8, #0x120]",
+        "36ad0c0: ldr x9, [x9, #0xe88]",
+        "36ad0c4: str w8, [sp, #0xc]",
+        "36ad0c8: blr x9",
+        "36ad0cc: ldr w1, [sp, #0xc]",
+        "36ad0d0: ldr x0, [x19, #0x28]",
+        "36ad0d4: cbz w1, #0x36ad0fc",
+        "36ad0d8: ldr w8, [x0, #0x120]",
+        "36ad0dc: cmp w1, w8",
+        "36ad0e0: b.eq #0x36ad10c",
+        "36ad0e4: ldr x8, [x20, #0x460]",
+        "36ad0e8: mov w2, wzr",
+        "36ad0ec: mov w3, wzr",
+        "36ad0f0: mov w4, wzr",
+        "36ad0f4: blr x8",
+        "36ad0f8: b #0x36ad10c",
+        "36ad0fc: adrp x8, #0x4ad0000",
+        "36ad100: mov w2, wzr",
+        "36ad104: ldr x8, [x8, #0x370]",
+        "36ad108: blr x8",
+        "36ad10c: ldp x20, x19, [sp, #0x10]",
+        "36ad110: ldr x30, [sp], #0x20",
+        "36ad114: ret "
+      ]
+    },
+    {
+      "name": "Ordered postmodifier owner and duration cap",
+      "rva": "0x36ad2c4",
+      "length": 592,
+      "sha256": "c59ef93a515ba3f8f7197d4e6a8f63dd1c4ea0fa7fc6bfaad8d42de0d0af133a",
+      "bytesHex": "ffc302d1fe4300f9f65709a9f44f0aa948a400d0092440f9f40301aa350040b9e20314aaf30300aa21c10491080547f900013fd6682640f949a400d0e00313aae20314aa960240b901610491280d47f900013fd6880240b91601166b40070054682640f9099940f9e90600b42a0d40b90b3941b95f010b6b61060054295940b929060035e99c00f000c1049101610491282145f900013fd660050036089800d00b9800f00c00eed208f947f9090140f9682640f92a0140f96b2940f9ff7f00a9098d40f9ec0b00f940f541f9610140f9690100b42a0d40b90b2141b95f010b6be10000540049c03de90300f9e083803c280940b908050011280900b968a500d0f61b00b9088946f9e203009100013fd6e00340f9800100b4080c40b9e90b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd648a400d0e00313aae10314aa081547f900013fd6685a40f909b540b9880240b93f050071ab0000541f01096b6d000054e803092a890200b915060034bf02086bc005005409e28452087d091b080dd51ae88f00b928050034682640f909ccfe90ea0300910b00f8d253a1009155010191140541f9a8a600d0203dc23dffc302f8ff4302f8086947f9ff3700b9ff7f04a9eb1f00f9e017803de00313aae1031faa00013fd6c8a600900900f4d2ff7f06a9ff7b00b9088d43f9e93b00f9e0030091e133029100013fd6089800f0084546f9890240f9010140f9283540f9e2030091e00314aa00013fd6c8a6009008ed42f9e003009100013fd6f44f4aa9f65749a9fe4340f9ffc30291c0035fd6",
+      "assembly": [
+        "36ad2c4: sub sp, sp, #0xb0",
+        "36ad2c8: str x30, [sp, #0x80]",
+        "36ad2cc: stp x22, x21, [sp, #0x90]",
+        "36ad2d0: stp x20, x19, [sp, #0xa0]",
+        "36ad2d4: adrp x8, #0x4b37000",
+        "36ad2d8: ldr x9, [x0, #0x48]",
+        "36ad2dc: mov x20, x1",
+        "36ad2e0: ldr w21, [x1]",
+        "36ad2e4: mov x2, x20",
+        "36ad2e8: mov x19, x0",
+        "36ad2ec: add x1, x9, #0x130",
+        "36ad2f0: ldr x8, [x8, #0xe08]",
+        "36ad2f4: blr x8",
+        "36ad2f8: ldr x8, [x19, #0x48]",
+        "36ad2fc: adrp x9, #0x4b37000",
+        "36ad300: mov x0, x19",
+        "36ad304: mov x2, x20",
+        "36ad308: ldr w22, [x20]",
+        "36ad30c: add x1, x8, #0x118",
+        "36ad310: ldr x8, [x9, #0xe18]",
+        "36ad314: blr x8",
+        "36ad318: ldr w8, [x20]",
+        "36ad31c: subs w22, w8, w22",
+        "36ad320: b.eq #0x36ad408",
+        "36ad324: ldr x8, [x19, #0x48]",
+        "36ad328: ldr x9, [x8, #0x130]",
+        "36ad32c: cbz x9, #0x36ad408",
+        "36ad330: ldr w10, [x9, #0xc]",
+        "36ad334: ldr w11, [x8, #0x138]",
+        "36ad338: cmp w10, w11",
+        "36ad33c: b.ne #0x36ad408",
+        "36ad340: ldr w9, [x9, #0x58]",
+        "36ad344: cbnz w9, #0x36ad408",
+        "36ad348: adrp x9, #0x4a4c000",
+        "36ad34c: add x0, x8, #0x130",
+        "36ad350: add x1, x8, #0x118",
+        "36ad354: ldr x8, [x9, #0xa40]",
+        "36ad358: blr x8",
+        "36ad35c: tbz w0, #0, #0x36ad408",
+        "36ad360: adrp x8, #0x49af000",
+        "36ad364: adrp x11, #0x49b0000",
+        "36ad368: mov x12, #0x7000000000000000",
+        "36ad36c: ldr x8, [x8, #0xff0]",
+        "36ad370: ldr x9, [x8]",
+        "36ad374: ldr x8, [x19, #0x48]",
+        "36ad378: ldr x10, [x9]",
+        "36ad37c: ldr x11, [x11, #0x50]",
+        "36ad380: stp xzr, xzr, [sp]",
+        "36ad384: ldr x9, [x8, #0x118]",
+        "36ad388: str x12, [sp, #0x10]",
+        "36ad38c: ldr x0, [x10, #0x3e8]",
+        "36ad390: ldr x1, [x11]",
+        "36ad394: cbz x9, #0x36ad3c0",
+        "36ad398: ldr w10, [x9, #0xc]",
+        "36ad39c: ldr w11, [x8, #0x120]",
+        "36ad3a0: cmp w10, w11",
+        "36ad3a4: b.ne #0x36ad3c0",
+        "36ad3a8: ldr q0, [x8, #0x120]",
+        "36ad3ac: str x9, [sp]",
+        "36ad3b0: stur q0, [sp, #8]",
+        "36ad3b4: ldr w8, [x9, #8]",
+        "36ad3b8: add w8, w8, #1",
+        "36ad3bc: str w8, [x9, #8]",
+        "36ad3c0: adrp x8, #0x4b5b000",
+        "36ad3c4: str w22, [sp, #0x18]",
+        "36ad3c8: ldr x8, [x8, #0xd10]",
+        "36ad3cc: mov x2, sp",
+        "36ad3d0: blr x8",
+        "36ad3d4: ldr x0, [sp]",
+        "36ad3d8: cbz x0, #0x36ad408",
+        "36ad3dc: ldr w8, [x0, #0xc]",
+        "36ad3e0: ldr w9, [sp, #8]",
+        "36ad3e4: cmp w8, w9",
+        "36ad3e8: b.ne #0x36ad408",
+        "36ad3ec: ldr w8, [x0, #8]",
+        "36ad3f0: subs w8, w8, #1",
+        "36ad3f4: str w8, [x0, #8]",
+        "36ad3f8: b.ne #0x36ad408",
+        "36ad3fc: ldr x8, [x0]",
+        "36ad400: ldr x8, [x8, #0x10]",
+        "36ad404: blr x8",
+        "36ad408: adrp x8, #0x4b37000",
+        "36ad40c: mov x0, x19",
+        "36ad410: mov x1, x20",
+        "36ad414: ldr x8, [x8, #0xe28]",
+        "36ad418: blr x8",
+        "36ad41c: ldr x8, [x19, #0xb0]",
+        "36ad420: ldr w9, [x8, #0xb4]",
+        "36ad424: ldr w8, [x20]",
+        "36ad428: cmp w9, #1",
+        "36ad42c: b.lt #0x36ad440",
+        "36ad430: cmp w8, w9",
+        "36ad434: b.le #0x36ad440",
+        "36ad438: mov w8, w9",
+        "36ad43c: str w9, [x20]",
+        "36ad440: cbz w21, #0x36ad500",
+        "36ad444: cmp w21, w8",
+        "36ad448: b.eq #0x36ad500",
+        "36ad44c: mov w9, #0x2710",
+        "36ad450: mul w8, w8, w9",
+        "36ad454: sdiv w8, w8, w21",
+        "36ad458: str w8, [sp, #0x8c]",
+        "36ad45c: cbz w8, #0x36ad500",
+        "36ad460: ldr x8, [x19, #0x48]",
+        "36ad464: adrp x9, #0x102d000",
+        "36ad468: mov x10, sp",
+        "36ad46c: mov x11, #-0x4000000000000000",
+        "36ad470: add x19, x10, #0x28",
+        "36ad474: add x21, x10, #0x40",
+        "36ad478: ldr x20, [x8, #0x208]",
+        "36ad47c: adrp x8, #0x4b83000",
+        "36ad480: ldr q0, [x9, #0x8f0]",
+        "36ad484: stur xzr, [sp, #0x2c]",
+        "36ad488: stur xzr, [sp, #0x24]",
+        "36ad48c: ldr x8, [x8, #0xed0]",
+        "36ad490: str wzr, [sp, #0x34]",
+        "36ad494: stp xzr, xzr, [sp, #0x40]",
+        "36ad498: str x11, [sp, #0x38]",
+        "36ad49c: str q0, [sp, #0x50]",
+        "36ad4a0: mov x0, x19",
+        "36ad4a4: mov x1, xzr",
+        "36ad4a8: blr x8",
+        "36ad4ac: adrp x8, #0x4b85000",
+        "36ad4b0: mov x9, #-0x6000000000000000",
+        "36ad4b4: stp xzr, xzr, [sp, #0x60]",
+        "36ad4b8: str wzr, [sp, #0x78]",
+        "36ad4bc: ldr x8, [x8, #0x718]",
+        "36ad4c0: str x9, [sp, #0x70]",
+        "36ad4c4: mov x0, sp",
+        "36ad4c8: add x1, sp, #0x8c",
+        "36ad4cc: blr x8",
+        "36ad4d0: adrp x8, #0x49b0000",
+        "36ad4d4: ldr x8, [x8, #0xc88]",
+        "36ad4d8: ldr x9, [x20]",
+        "36ad4dc: ldr x1, [x8]",
+        "36ad4e0: ldr x8, [x9, #0x68]",
+        "36ad4e4: mov x2, sp",
+        "36ad4e8: mov x0, x20",
+        "36ad4ec: blr x8",
+        "36ad4f0: adrp x8, #0x4b85000",
+        "36ad4f4: ldr x8, [x8, #0x5d8]",
+        "36ad4f8: mov x0, sp",
+        "36ad4fc: blr x8",
+        "36ad500: ldp x20, x19, [sp, #0xa0]",
+        "36ad504: ldp x22, x21, [sp, #0x90]",
+        "36ad508: ldr x30, [sp, #0x80]",
+        "36ad50c: add sp, sp, #0xb0",
+        "36ad510: ret "
+      ]
+    },
+    {
+      "name": "Source function148 duration adjustment",
+      "rva": "0x36ab88c",
+      "length": 764,
+      "sha256": "3a9d5a68ba468752b0492a9daa0234d2e8a9bb3927541571efc9a120af8e1673",
+      "bytesHex": "ff0302d1fd7b02a9fc6f03a9fa6704a9f85f05a9f65706a9f44f07a9290040f9091400b4280d40b92a0840b91f010a6b81130054280141f9481300b40a0d40b9290942b95f01096bc1120054095840f9f40300aa2a5141395f0d00712012005429d541393f410071c0110054499f0090f30302aa0a00eed2004540f9ffff00a9289941f9ea0f00f9e22300918112805200013fd6e00740f9401000b4080c40b9e91340b91f01096ba10e00540a2c40b96a0e0034f9031faafa031faa1ba100907ca400907da4009007000014e00740f95a07009139630091082c40b95f0308eba20c0054080840f9006979f868a340f900013fd6f50300aa000040f980feffb4080c40b9a90a40b91f01096b01feff54887f47f98112805200013fd6f603002a60fdff37a00240f9a8a747f9e103162a42008052e3031f2a2400805200013fd6f803002aa00240f9a8a747f9e103162a62008052e3031f2a2400805200013fd6f703002aa00240f9a8a747f9e103162a82008052e3031f2a2400805200013fd61f070071cb000054885a40f908d141390827c81a080100120200001428008052ff060071ab000054895a40f929dd4139e926c91a2801080a1f040071eb000054895a40f929d541390924c91a0801090ae8f7073602000014a8f7ff34a00240f9a8a747f9e103162ae2031f2ae3031f2a2400805200013fd6f703002aa00240f9a8a747f9e103162a22008052e3031f2a2400805200013fd6ff060071c000005437020035680240b90801000b680200b90e000014680240b909e284520900090b087d091ba9759152691bad72087d299b09fd7fd308fd6c930801090b680200b902000014680240b928f3ff367f0200b997ffff17080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6f44f47a9f65746a9f85f45a9fa6744a9fc6f43a9fd7b42a9ff030291c0035fd6ffff00a9ff0f00f9baf4a49707000014060000140500001404000014030000140200001401000014f30300aae0230091125cbe97e00313aab3e0a497",
+      "assembly": [
+        "36ab88c: sub sp, sp, #0x80",
+        "36ab890: stp x29, x30, [sp, #0x20]",
+        "36ab894: stp x28, x27, [sp, #0x30]",
+        "36ab898: stp x26, x25, [sp, #0x40]",
+        "36ab89c: stp x24, x23, [sp, #0x50]",
+        "36ab8a0: stp x22, x21, [sp, #0x60]",
+        "36ab8a4: stp x20, x19, [sp, #0x70]",
+        "36ab8a8: ldr x9, [x1]",
+        "36ab8ac: cbz x9, #0x36abb2c",
+        "36ab8b0: ldr w8, [x9, #0xc]",
+        "36ab8b4: ldr w10, [x1, #8]",
+        "36ab8b8: cmp w8, w10",
+        "36ab8bc: b.ne #0x36abb2c",
+        "36ab8c0: ldr x8, [x9, #0x200]",
+        "36ab8c4: cbz x8, #0x36abb2c",
+        "36ab8c8: ldr w10, [x8, #0xc]",
+        "36ab8cc: ldr w9, [x9, #0x208]",
+        "36ab8d0: cmp w10, w9",
+        "36ab8d4: b.ne #0x36abb2c",
+        "36ab8d8: ldr x9, [x0, #0xb0]",
+        "36ab8dc: mov x20, x0",
+        "36ab8e0: ldrb w10, [x9, #0x54]",
+        "36ab8e4: cmp w10, #3",
+        "36ab8e8: b.eq #0x36abb2c",
+        "36ab8ec: ldrb w9, [x9, #0x75]",
+        "36ab8f0: cmp w9, #0x10",
+        "36ab8f4: b.eq #0x36abb2c",
+        "36ab8f8: adrp x9, #0x4a93000",
+        "36ab8fc: mov x19, x2",
+        "36ab900: mov x10, #0x7000000000000000",
+        "36ab904: ldr x0, [x8, #0x88]",
+        "36ab908: stp xzr, xzr, [sp, #8]",
+        "36ab90c: ldr x8, [x9, #0x330]",
+        "36ab910: str x10, [sp, #0x18]",
+        "36ab914: add x2, sp, #8",
+        "36ab918: mov w1, #0x94",
+        "36ab91c: blr x8",
+        "36ab920: ldr x0, [sp, #8]",
+        "36ab924: cbz x0, #0x36abb2c",
+        "36ab928: ldr w8, [x0, #0xc]",
+        "36ab92c: ldr w9, [sp, #0x10]",
+        "36ab930: cmp w8, w9",
+        "36ab934: b.ne #0x36abb08",
+        "36ab938: ldr w10, [x0, #0x2c]",
+        "36ab93c: cbz w10, #0x36abb08",
+        "36ab940: mov x25, xzr",
+        "36ab944: mov x26, xzr",
+        "36ab948: adrp x27, #0x4acb000",
+        "36ab94c: adrp x28, #0x4b37000",
+        "36ab950: adrp x29, #0x4b37000",
+        "36ab954: b #0x36ab970",
+        "36ab958: ldr x0, [sp, #8]",
+        "36ab95c: add x26, x26, #1",
+        "36ab960: add x25, x25, #0x18",
+        "36ab964: ldr w8, [x0, #0x2c]",
+        "36ab968: cmp x26, x8",
+        "36ab96c: b.hs #0x36abb00",
+        "36ab970: ldr x8, [x0, #0x10]",
+        "36ab974: ldr x0, [x8, x25]",
+        "36ab978: ldr x8, [x27, #0x140]",
+        "36ab97c: blr x8",
+        "36ab980: mov x21, x0",
+        "36ab984: ldr x0, [x0]",
+        "36ab988: cbz x0, #0x36ab958",
+        "36ab98c: ldr w8, [x0, #0xc]",
+        "36ab990: ldr w9, [x21, #8]",
+        "36ab994: cmp w8, w9",
+        "36ab998: b.ne #0x36ab958",
+        "36ab99c: ldr x8, [x28, #0xef8]",
+        "36ab9a0: mov w1, #0x94",
+        "36ab9a4: blr x8",
+        "36ab9a8: mov w22, w0",
+        "36ab9ac: tbnz w0, #0x1f, #0x36ab958",
+        "36ab9b0: ldr x0, [x21]",
+        "36ab9b4: ldr x8, [x29, #0xf48]",
+        "36ab9b8: mov w1, w22",
+        "36ab9bc: mov w2, #2",
+        "36ab9c0: mov w3, wzr",
+        "36ab9c4: mov w4, #1",
+        "36ab9c8: blr x8",
+        "36ab9cc: mov w24, w0",
+        "36ab9d0: ldr x0, [x21]",
+        "36ab9d4: ldr x8, [x29, #0xf48]",
+        "36ab9d8: mov w1, w22",
+        "36ab9dc: mov w2, #3",
+        "36ab9e0: mov w3, wzr",
+        "36ab9e4: mov w4, #1",
+        "36ab9e8: blr x8",
+        "36ab9ec: mov w23, w0",
+        "36ab9f0: ldr x0, [x21]",
+        "36ab9f4: ldr x8, [x29, #0xf48]",
+        "36ab9f8: mov w1, w22",
+        "36ab9fc: mov w2, #4",
+        "36aba00: mov w3, wzr",
+        "36aba04: mov w4, #1",
+        "36aba08: blr x8",
+        "36aba0c: cmp w24, #1",
+        "36aba10: b.lt #0x36aba28",
+        "36aba14: ldr x8, [x20, #0xb0]",
+        "36aba18: ldrb w8, [x8, #0x74]",
+        "36aba1c: lsr w8, w24, w8",
+        "36aba20: and w8, w8, #1",
+        "36aba24: b #0x36aba2c",
+        "36aba28: mov w8, #1",
+        "36aba2c: cmp w23, #1",
+        "36aba30: b.lt #0x36aba44",
+        "36aba34: ldr x9, [x20, #0xb0]",
+        "36aba38: ldrb w9, [x9, #0x77]",
+        "36aba3c: lsr w9, w23, w9",
+        "36aba40: and w8, w9, w8",
+        "36aba44: cmp w0, #1",
+        "36aba48: b.lt #0x36aba64",
+        "36aba4c: ldr x9, [x20, #0xb0]",
+        "36aba50: ldrb w9, [x9, #0x75]",
+        "36aba54: lsr w9, w0, w9",
+        "36aba58: and w8, w8, w9",
+        "36aba5c: tbz w8, #0, #0x36ab958",
+        "36aba60: b #0x36aba68",
+        "36aba64: cbz w8, #0x36ab958",
+        "36aba68: ldr x0, [x21]",
+        "36aba6c: ldr x8, [x29, #0xf48]",
+        "36aba70: mov w1, w22",
+        "36aba74: mov w2, wzr",
+        "36aba78: mov w3, wzr",
+        "36aba7c: mov w4, #1",
+        "36aba80: blr x8",
+        "36aba84: mov w23, w0",
+        "36aba88: ldr x0, [x21]",
+        "36aba8c: ldr x8, [x29, #0xf48]",
+        "36aba90: mov w1, w22",
+        "36aba94: mov w2, #1",
+        "36aba98: mov w3, wzr",
+        "36aba9c: mov w4, #1",
+        "36abaa0: blr x8",
+        "36abaa4: cmp w23, #1",
+        "36abaa8: b.eq #0x36abac0",
+        "36abaac: cbnz w23, #0x36abaf0",
+        "36abab0: ldr w8, [x19]",
+        "36abab4: add w8, w8, w0",
+        "36abab8: str w8, [x19]",
+        "36ababc: b #0x36abaf4",
+        "36abac0: ldr w8, [x19]",
+        "36abac4: mov w9, #0x2710",
+        "36abac8: add w9, w0, w9",
+        "36abacc: mul w8, w8, w9",
+        "36abad0: mov w9, #0x8bad",
+        "36abad4: movk w9, #0x68db, lsl #16",
+        "36abad8: smull x8, w8, w9",
+        "36abadc: lsr x9, x8, #0x3f",
+        "36abae0: asr x8, x8, #0x2c",
+        "36abae4: add w8, w8, w9",
+        "36abae8: str w8, [x19]",
+        "36abaec: b #0x36abaf4",
+        "36abaf0: ldr w8, [x19]",
+        "36abaf4: tbz w8, #0x1f, #0x36ab958",
+        "36abaf8: str wzr, [x19]",
+        "36abafc: b #0x36ab958",
+        "36abb00: ldr w8, [x0, #0xc]",
+        "36abb04: ldr w9, [sp, #0x10]",
+        "36abb08: cmp w8, w9",
+        "36abb0c: b.ne #0x36abb2c",
+        "36abb10: ldr w8, [x0, #8]",
+        "36abb14: subs w8, w8, #1",
+        "36abb18: str w8, [x0, #8]",
+        "36abb1c: b.ne #0x36abb2c",
+        "36abb20: ldr x8, [x0]",
+        "36abb24: ldr x8, [x8, #0x10]",
+        "36abb28: blr x8",
+        "36abb2c: ldp x20, x19, [sp, #0x70]",
+        "36abb30: ldp x22, x21, [sp, #0x60]",
+        "36abb34: ldp x24, x23, [sp, #0x50]",
+        "36abb38: ldp x26, x25, [sp, #0x40]",
+        "36abb3c: ldp x28, x27, [sp, #0x30]",
+        "36abb40: ldp x29, x30, [sp, #0x20]",
+        "36abb44: add sp, sp, #0x80",
+        "36abb48: ret ",
+        "36abb4c: stp xzr, xzr, [sp, #8]",
+        "36abb50: str xzr, [sp, #0x18]",
+        "36abb54: bl #0x1fe8e3c",
+        "36abb58: b #0x36abb74",
+        "36abb5c: b #0x36abb74",
+        "36abb60: b #0x36abb74",
+        "36abb64: b #0x36abb74",
+        "36abb68: b #0x36abb74",
+        "36abb6c: b #0x36abb74",
+        "36abb70: b #0x36abb74",
+        "36abb74: mov x19, x0",
+        "36abb78: add x0, sp, #8",
+        "36abb7c: bl #0x2642bc4",
+        "36abb80: mov x0, x19",
+        "36abb84: bl #0x1fe3e50"
+      ]
+    },
+    {
+      "name": "Conditional overlay duration adjustment",
+      "rva": "0x36abcb0",
+      "length": 152,
+      "sha256": "5f3ac64ac90cdc081ec1e7bb986aa6c2f4dc013e303d0b91bebb6a297e93a297",
+      "bytesHex": "fe0f1ef8f44f01a9f30301aa015840f9286440b908050051087d04531fc1097168030054092440f9f40300aa288d40f9e80200b40a0d40b9292141b95f01096b6102005409a200b0000141f9286141f900013fd6c0010036885a40f9690240b9086540b9087d091ba9759152691bad72087d299b899a40b90afd7fd308fd6c9308010a0b0801090b680200b9f44f41a9fe0742f8c0035fd6",
+      "assembly": [
+        "36abcb0: str x30, [sp, #-0x20]!",
+        "36abcb4: stp x20, x19, [sp, #0x10]",
+        "36abcb8: mov x19, x1",
+        "36abcbc: ldr x1, [x0, #0xb0]",
+        "36abcc0: ldr w8, [x1, #0x64]",
+        "36abcc4: sub w8, w8, #1",
+        "36abcc8: lsr w8, w8, #4",
+        "36abccc: cmp w8, #0x270",
+        "36abcd0: b.hi #0x36abd3c",
+        "36abcd4: ldr x9, [x0, #0x48]",
+        "36abcd8: mov x20, x0",
+        "36abcdc: ldr x8, [x9, #0x118]",
+        "36abce0: cbz x8, #0x36abd3c",
+        "36abce4: ldr w10, [x8, #0xc]",
+        "36abce8: ldr w9, [x9, #0x120]",
+        "36abcec: cmp w10, w9",
+        "36abcf0: b.ne #0x36abd3c",
+        "36abcf4: adrp x9, #0x4aec000",
+        "36abcf8: ldr x0, [x8, #0x200]",
+        "36abcfc: ldr x8, [x9, #0x2c0]",
+        "36abd00: blr x8",
+        "36abd04: tbz w0, #0, #0x36abd3c",
+        "36abd08: ldr x8, [x20, #0xb0]",
+        "36abd0c: ldr w9, [x19]",
+        "36abd10: ldr w8, [x8, #0x64]",
+        "36abd14: mul w8, w8, w9",
+        "36abd18: mov w9, #0x8bad",
+        "36abd1c: movk w9, #0x68db, lsl #16",
+        "36abd20: smull x8, w8, w9",
+        "36abd24: ldr w9, [x20, #0x98]",
+        "36abd28: lsr x10, x8, #0x3f",
+        "36abd2c: asr x8, x8, #0x2c",
+        "36abd30: add w8, w8, w10",
+        "36abd34: add w8, w8, w9",
+        "36abd38: str w8, [x19]",
+        "36abd3c: ldp x20, x19, [sp, #0x10]",
+        "36abd40: ldr x30, [sp], #0x20",
+        "36abd44: ret "
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "input": {
+        "combineId": 206001,
+        "durationMs": 2000,
+        "property17CtrlReduce": 0,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 2000
+    },
+    {
+      "input": {
+        "combineId": 206001,
+        "durationMs": 2000,
+        "property17CtrlReduce": 2500,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 1500
+    },
+    {
+      "input": {
+        "combineId": 206001,
+        "durationMs": 2000,
+        "property17CtrlReduce": 6000,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 800
+    },
+    {
+      "input": {
+        "combineId": 142291,
+        "durationMs": 1000,
+        "property17CtrlReduce": 0,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 1000
+    },
+    {
+      "input": {
+        "combineId": 142291,
+        "durationMs": 1000,
+        "property17CtrlReduce": 2500,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 750
+    },
+    {
+      "input": {
+        "combineId": 142291,
+        "durationMs": 1000,
+        "property17CtrlReduce": 6000,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 400
+    },
+    {
+      "input": {
+        "combineId": 142290,
+        "durationMs": 1500,
+        "property17CtrlReduce": 0,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 1500
+    },
+    {
+      "input": {
+        "combineId": 142290,
+        "durationMs": 1500,
+        "property17CtrlReduce": 2500,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 1125
+    },
+    {
+      "input": {
+        "combineId": 142290,
+        "durationMs": 1500,
+        "property17CtrlReduce": 6000,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 600
+    },
+    {
+      "input": {
+        "combineId": 169290,
+        "durationMs": 2000,
+        "property17CtrlReduce": 0,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 2000
+    },
+    {
+      "input": {
+        "combineId": 169290,
+        "durationMs": 2000,
+        "property17CtrlReduce": 2500,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 1500
+    },
+    {
+      "input": {
+        "combineId": 169290,
+        "durationMs": 2000,
+        "property17CtrlReduce": 6000,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 800
+    },
+    {
+      "input": {
+        "combineId": 169291,
+        "durationMs": 2000,
+        "property17CtrlReduce": 0,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 2000
+    },
+    {
+      "input": {
+        "combineId": 169291,
+        "durationMs": 2000,
+        "property17CtrlReduce": 2500,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 1500
+    },
+    {
+      "input": {
+        "combineId": 169291,
+        "durationMs": 2000,
+        "property17CtrlReduce": 6000,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 800
+    },
+    {
+      "input": {
+        "combineId": 166190,
+        "durationMs": 1250,
+        "property17CtrlReduce": 0,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 1250
+    },
+    {
+      "input": {
+        "combineId": 166190,
+        "durationMs": 1250,
+        "property17CtrlReduce": 2500,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 937
+    },
+    {
+      "input": {
+        "combineId": 166190,
+        "durationMs": 1250,
+        "property17CtrlReduce": 6000,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 500
+    },
+    {
+      "input": {
+        "combineId": 166390,
+        "durationMs": 500,
+        "property17CtrlReduce": 0,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 500
+    },
+    {
+      "input": {
+        "combineId": 166390,
+        "durationMs": 500,
+        "property17CtrlReduce": 2500,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 375
+    },
+    {
+      "input": {
+        "combineId": 166390,
+        "durationMs": 500,
+        "property17CtrlReduce": 6000,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 200
+    },
+    {
+      "input": {
+        "combineId": 169310,
+        "durationMs": 1000,
+        "property17CtrlReduce": 0,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 1000
+    },
+    {
+      "input": {
+        "combineId": 169310,
+        "durationMs": 1000,
+        "property17CtrlReduce": 2500,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 750
+    },
+    {
+      "input": {
+        "combineId": 169310,
+        "durationMs": 1000,
+        "property17CtrlReduce": 6000,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 400
+    },
+    {
+      "input": {
+        "combineId": 169390,
+        "durationMs": 750,
+        "property17CtrlReduce": 0,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 750
+    },
+    {
+      "input": {
+        "combineId": 169390,
+        "durationMs": 750,
+        "property17CtrlReduce": 2500,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 562
+    },
+    {
+      "input": {
+        "combineId": 169390,
+        "durationMs": 750,
+        "property17CtrlReduce": 6000,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 300
+    },
+    {
+      "input": {
+        "combineId": 169391,
+        "durationMs": 1000,
+        "property17CtrlReduce": 0,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 1000
+    },
+    {
+      "input": {
+        "combineId": 169391,
+        "durationMs": 1000,
+        "property17CtrlReduce": 2500,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 750
+    },
+    {
+      "input": {
+        "combineId": 169391,
+        "durationMs": 1000,
+        "property17CtrlReduce": 6000,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 400
+    },
+    {
+      "input": {
+        "combineId": 169392,
+        "durationMs": 1500,
+        "property17CtrlReduce": 0,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 1500
+    },
+    {
+      "input": {
+        "combineId": 169392,
+        "durationMs": 1500,
+        "property17CtrlReduce": 2500,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 1125
+    },
+    {
+      "input": {
+        "combineId": 169392,
+        "durationMs": 1500,
+        "property17CtrlReduce": 6000,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 600
+    },
+    {
+      "input": {
+        "combineId": 169393,
+        "durationMs": 2000,
+        "property17CtrlReduce": 0,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 2000
+    },
+    {
+      "input": {
+        "combineId": 169393,
+        "durationMs": 2000,
+        "property17CtrlReduce": 2500,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 1500
+    },
+    {
+      "input": {
+        "combineId": 169393,
+        "durationMs": 2000,
+        "property17CtrlReduce": 6000,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 800
+    },
+    {
+      "input": {
+        "combineId": 169394,
+        "durationMs": 2500,
+        "property17CtrlReduce": 0,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 2500
+    },
+    {
+      "input": {
+        "combineId": 169394,
+        "durationMs": 2500,
+        "property17CtrlReduce": 2500,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 1875
+    },
+    {
+      "input": {
+        "combineId": 169394,
+        "durationMs": 2500,
+        "property17CtrlReduce": 6000,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 1000
+    },
+    {
+      "input": {
+        "combineId": 169395,
+        "durationMs": 3000,
+        "property17CtrlReduce": 0,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 3000
+    },
+    {
+      "input": {
+        "combineId": 169395,
+        "durationMs": 3000,
+        "property17CtrlReduce": 2500,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 2250
+    },
+    {
+      "input": {
+        "combineId": 169395,
+        "durationMs": 3000,
+        "property17CtrlReduce": 6000,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 1200
+    },
+    {
+      "input": {
+        "combineId": 169396,
+        "durationMs": 3500,
+        "property17CtrlReduce": 0,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 3500
+    },
+    {
+      "input": {
+        "combineId": 169396,
+        "durationMs": 3500,
+        "property17CtrlReduce": 2500,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 2625
+    },
+    {
+      "input": {
+        "combineId": 169396,
+        "durationMs": 3500,
+        "property17CtrlReduce": 6000,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 1400
+    },
+    {
+      "input": {
+        "combineId": 142291,
+        "durationMs": 1000,
+        "property17CtrlReduce": 0,
+        "property28Tenacity": 51,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 5000,
+      "resultDurationMs": 500
+    },
+    {
+      "input": {
+        "combineId": 142291,
+        "durationMs": 1000,
+        "property17CtrlReduce": 2500,
+        "property28Tenacity": 51,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 5000,
+      "resultDurationMs": 250
+    },
+    {
+      "input": {
+        "combineId": 142291,
+        "durationMs": 1000,
+        "property17CtrlReduce": 0,
+        "property28Tenacity": 51,
+        "recipientSoulLevel": 15,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 2741,
+      "resultDurationMs": 725
+    },
+    {
+      "input": {
+        "combineId": 142291,
+        "durationMs": 1,
+        "property17CtrlReduce": 2500,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 0
+    },
+    {
+      "input": {
+        "combineId": 142291,
+        "durationMs": 2,
+        "property17CtrlReduce": 6000,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 0
+    },
+    {
+      "input": {
+        "combineId": 142291,
+        "durationMs": 1000,
+        "property17CtrlReduce": 10000,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 0
+    },
+    {
+      "input": {
+        "combineId": 142291,
+        "durationMs": 1000,
+        "property17CtrlReduce": 15000,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {}
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": -500
+    },
+    {
+      "input": {
+        "combineId": 142291,
+        "durationMs": 1000,
+        "property17CtrlReduce": 2500,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {
+          "0x74": 1
+        }
+      },
+      "admitted": false,
+      "propertyReads": [],
+      "resolvedRatingReductionRaw": null,
+      "resultDurationMs": 1000
+    },
+    {
+      "input": {
+        "combineId": 142291,
+        "durationMs": 1000,
+        "property17CtrlReduce": 2500,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {
+          "0x54": 3
+        }
+      },
+      "admitted": false,
+      "propertyReads": [],
+      "resolvedRatingReductionRaw": null,
+      "resultDurationMs": 1000
+    },
+    {
+      "input": {
+        "combineId": 142291,
+        "durationMs": 1000,
+        "property17CtrlReduce": 2500,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {
+          "0x75": 16
+        }
+      },
+      "admitted": false,
+      "propertyReads": [],
+      "resolvedRatingReductionRaw": null,
+      "resultDurationMs": 1000
+    },
+    {
+      "input": {
+        "combineId": 142291,
+        "durationMs": 1000,
+        "property17CtrlReduce": 2500,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {
+          "0x54": 2
+        }
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 750
+    },
+    {
+      "input": {
+        "combineId": 142291,
+        "durationMs": 1000,
+        "property17CtrlReduce": 2500,
+        "property28Tenacity": 0,
+        "recipientSoulLevel": 1,
+        "rowByteOverrides": {
+          "0x75": 15
+        }
+      },
+      "admitted": true,
+      "propertyReads": [
+        28,
+        17
+      ],
+      "resolvedRatingReductionRaw": 0,
+      "resultDurationMs": 750
+    }
+  ],
+  "semantics": {
+    "gates": "bEffectType(raw74)==2; bClearRule(raw54)!=3; bEffectSubType(raw75)!=16. Gate failure skips both property reads.",
+    "formula": "ratingRaw=trunc32(Property28*10000/(Property28+recipientSoulLevel*6+45)); zero denominator produces ratingRaw0. totalRaw=wrap32(ratingRaw+Property17). If totalRaw is nonzero: duration=trunc32(wrap32(duration*(10000-totalRaw))/10000). All arithmetic honors native signed32 widths.",
+    "minimum": "No minimum-duration clamp or special stun/silence/slow/knockup predicate exists in this adjuster. Prepared1ms at2500 becomes0; out-of-policy Property17 values can produce0 or negative results. This does not bypass the actual getter cap.",
+    "order": "Setup36AD01C computes base/growth and invokes source duration observer list36AF600, installs initial Action length, then calls36AD2C4. Its order is source function148 adjustment36AB88C, target resistance36ABB88, conditional overlay adjustment36ABCB0, then positive row iDurationMax upper cap. It may then notify the Action duration ratio; setup resubmits changed nonzero duration or stops the Action for zero.",
+    "snapshot": "The target adjuster reads current recipient properties at initialization through36AD01C. The resulting Action length is stored; existing Action clock proofs consume that length. These sources do not establish retroactive rescaling of an already-active effect when equipment changes.",
+    "controls": "Every listed supported source row passes the same gates, including166390 knockup Action nominal500ms. Its PickFly physical curve and fallback are separately modeled by existing knockup proofs; Action-duration adjustment is not proof that the physical curve400 is multiplied by the same factor.",
+    "browserSpecialization": "With prepared effective Property28=0 and no other duration modifiers, duration=trunc(duration*(10000-Property17)/10000). Boot function41 and its Property17 initializer/getter/cap are independent source scope."
+  },
+  "fixtureContract": {
+    "actual": [
+      "Whole original36ABB88 and original encoded integer decoder.",
+      "Raw selected combine rows and installed table208 coefficients."
+    ],
+    "prepared": [
+      "Effective Property17/28 getters and encoded recipient soul level.",
+      "Valid target layout and neutral debug endpoint.",
+      "Row-byte overrides and out-of-policy Property17 values are diagnostic controls, not selected source claims."
+    ]
+  },
+  "limits": [
+    "Whole BuffContext activation, source148 list, overlay branch, final Action duration setter and control receivers are not jointly executed by this grid.",
+    "No whole gameplay immunity, controller arbitration or physical knockup duration equality claimed.",
+    "Equipment fn41 production/unique group lifecycle and effective getter caps are separate evidence.",
+    "Historical captures bind their original source revision only; no new native capture or Game edits."
+  ]
+}

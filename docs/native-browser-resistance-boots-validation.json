@@ -1,0 +1,216 @@
+{
+  "checkpointParent": "86f0f20",
+  "scope": "Boots of Resistance1422: selected non178 function41/Property17 passive, ordinary deferred group ownership, initialization-time duration snapshot across all15 supported recipient rows, and source-rescaled knockup motion.",
+  "verification": {
+    "check": "four seeded smoke checks and TypeScript passed",
+    "newGameplayTests": 16,
+    "focusedRelatedTests": 132,
+    "finalFocusedTests": 20,
+    "fullTests": 3740,
+    "fullSuiteSeconds": 34.479552875,
+    "production": "Pages build and exact237 packed-mesh verifier passed",
+    "projectionReuse": "normal preparation/check passed;9 outputs; unchanged written0",
+    "diffCheck": "passed",
+    "sourceBuilders": "all4 py_compile passed",
+    "nativeFixtures": {
+      "modifierApplyUndo": 3,
+      "effectiveGetter": 6,
+      "wholeConfigPredicate": 4,
+      "targetDurationAdjuster": 57,
+      "assertedDurationRescale": 17,
+      "assertedTickStartRescale": 3,
+      "wholePhysicalLifecycleSequences": 8,
+      "actorPhysicalParitySamples": 28
+    },
+    "evidenceReviewCorrection": "An initial offline rescale fixture lacked generation tags and incorrectly skipped events. The corrected fixture models GetType/Duration classification explicitly and asserts every changed endpoint and Tick start; only corrected results support runtime integration."
+  },
+  "production": {
+    "base": "/web-honor-of-kings/",
+    "entry": "/web-honor-of-kings/assets/index-CGr3FGWq.js",
+    "files": 5373,
+    "bytes": 772319510,
+    "packedMeshes": 237,
+    "verified": true,
+    "runtimeChunk": "match-runtime-Bs42qARA.js",
+    "runtimeMinifiedKB": 1419.93,
+    "runtimeGzipKB": 326.46,
+    "previousRuntimeGzipKB": 324.76
+  },
+  "browser": {
+    "scope": "Owned desktop Chrome390CSSpx; actual touch purchases, real S2/R casts, both owners, duplicate sales, pending stops, rewind and replay in graphics-free lab. Not a physical phone/GPU benchmark.",
+    "cases": 6,
+    "minimumControlHeightCSSPx": 44,
+    "horizontalOverflow": false,
+    "errors": 0,
+    "newExports": 30,
+    "casesCovered": [
+      {
+        "hero": "arthur",
+        "kind": "hero",
+        "firstControlledFrame": 9
+      },
+      {
+        "hero": "angela",
+        "kind": "hero",
+        "firstControlledFrame": 5
+      },
+      {
+        "hero": "hou-yi",
+        "kind": "hero",
+        "firstControlledFrame": 7
+      },
+      {
+        "hero": "angela",
+        "kind": "minion",
+        "firstControlledFrame": null
+      },
+      {
+        "hero": "angela",
+        "kind": "jungle",
+        "firstControlledFrame": null
+      },
+      {
+        "hero": "angela",
+        "kind": "tower",
+        "firstControlledFrame": null
+      }
+    ],
+    "cleanup": {
+      "browserExited": true,
+      "profileRemoved": true,
+      "pid": 19026,
+      "port": 52632
+    }
+  },
+  "replayCompatibility": {
+    "actualCliChecks": 72,
+    "newExports": 30,
+    "priorInactiveFeatureExports": 42,
+    "allExpectedMatched": true,
+    "priorScopes": "33 Arcane mana +9 catalog exports"
+  },
+  "cpu": {
+    "scope": "Desktop Node CPU, identical seeded full-world scenarios without Resistance boots; neutral overhead regression check. No renderer, phone or GPU benchmark.",
+    "baseline": "86f0f20",
+    "results": [
+      {
+        "hero": "arthur",
+        "seconds": 120,
+        "seed": 1,
+        "samples": 7,
+        "beforeMsPerFrame": [
+          0.48215738922484863,
+          0.44221545739417284,
+          0.4520823479934029,
+          0.43550634469488775,
+          0.44261464595931893,
+          0.455222557998901,
+          0.47896820615722957
+        ],
+        "afterMsPerFrame": [
+          0.45787678669598664,
+          0.44020888345244613,
+          0.4591906492578341,
+          0.43959160252886237,
+          0.43398790544255134,
+          0.4269803238042878,
+          0.586332485981309
+        ],
+        "beforeMedian": 0.4520823479934029,
+        "afterMedian": 0.44020888345244613,
+        "ratio": 0.9737360580574359,
+        "stateMatched": true
+      },
+      {
+        "hero": "angela",
+        "seconds": 120,
+        "seed": 1,
+        "samples": 7,
+        "beforeMsPerFrame": [
+          0.42435337603078593,
+          0.40866192468389173,
+          0.411841785596482,
+          0.409004879054426,
+          0.4087631709730613,
+          0.40880758658603583,
+          0.40524967894447456
+        ],
+        "afterMsPerFrame": [
+          0.41888265035733996,
+          0.41161370753161014,
+          0.41041478834524464,
+          0.4061501968114357,
+          0.4060747432655315,
+          0.408757146783947,
+          0.4072053556899395
+        ],
+        "beforeMedian": 0.40880758658603583,
+        "afterMedian": 0.408757146783947,
+        "ratio": 0.9998766172552959,
+        "stateMatched": true
+      },
+      {
+        "hero": "hou-yi",
+        "seconds": 120,
+        "seed": 1,
+        "samples": 7,
+        "beforeMsPerFrame": [
+          0.453684946124245,
+          0.4196779593183076,
+          0.4174394810335344,
+          0.4123240335349068,
+          0.4110435909840566,
+          0.41322924683892487,
+          0.41238645354590536
+        ],
+        "afterMsPerFrame": [
+          0.42633200494777385,
+          0.4216808455195156,
+          0.41492266794942206,
+          0.4120293655854838,
+          0.4116384233095113,
+          0.4082328658603617,
+          0.4083779549202869
+        ],
+        "beforeMedian": 0.41322924683892487,
+        "afterMedian": 0.4120293655854838,
+        "ratio": 0.997096330275217,
+        "stateMatched": true
+      }
+    ]
+  },
+  "implementation": {
+    "property17Amount": 2500,
+    "effectiveProperty17Cap": 6000,
+    "property28": "explicit neutral0; rating formula remains separate",
+    "property44": "magnitude unchanged",
+    "activation": "source0 immediateExecute and immediateStop: deferred positive Action entry and queued Leave",
+    "duplicates": "active same-combine preference; one main; inactive copy purchase/sale preserves it; active removal may promote a fresh deferred context",
+    "duration": "source recipient gates, signed32 multiplication/truncation; snapshot at initialization",
+    "knockup": "Action500\u2192375; Forbid/animation375 and PickFly300; Tick6\u21925. At cap: Action200/PickFly160/Tick2. Q32 curve setup uses actual event interval; real Leave preservesY then existing fallback handles landing.",
+    "schedule": "owner Map only; no per-frame inventory scan; final queued stop deletes entry",
+    "lab": "existing117-item catalog, optional control booleans and resistance context report; no new per-feature command pair"
+  },
+  "limits": [
+    "Retained source-revision proofs; no universal current-client parity claim.",
+    "Ordinary effective config142/166/169 and cleared static flags/neutral observers are explicit integration inputs; special178 blueprint consumer remains outside scope.",
+    "Full native item-count gating, global Action ordering, callbacks and overrides remain qualified.",
+    "Game retains existing gear across death/revive. Native complete death/buff ordering is not established.",
+    "Rating28 and slow magnitude44 remain neutral prepared inputs; this feature adds direct control-duration17 only.",
+    "Physical Game receiver retains grounded, no-prior-motion and tracked-counter admission. Elevated numeric primitive parity is not a broader Game admission.",
+    "Native rescaler fixtures execute actual callbacks with prepared GetType descriptor ancestry; full reflection/runtime object construction is not jointly executed.",
+    "Old Resistance-active replay expectations can change; unrelated feature replay compatibility is checked separately.",
+    "CPU is neutral desktop Node scenarios; responsive touch checks are desktop Chrome, not physical phone/GPU benchmarks."
+  ],
+  "artifacts": [
+    "artifacts/performance/resistance-boots-check.log",
+    "artifacts/performance/resistance-boots-related.log",
+    "artifacts/performance/resistance-boots-final-focused.log",
+    "artifacts/performance/resistance-boots-tests.log",
+    "artifacts/performance/resistance-boots-build.log",
+    "artifacts/performance/resistance-boots-pages-verification.log",
+    "artifacts/performance/resistance-boots-cpu.json",
+    "artifacts/performance/resistance-boots-browser.json",
+    "artifacts/performance/resistance-boots-replays.json"
+  ]
+}

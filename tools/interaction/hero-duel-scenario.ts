@@ -63,6 +63,7 @@ export class HeroDuelScenario {
   private healingReductionTouched = false;
   private penetrationTouched = false;
   private catalogEquipmentTouched = false;
+  private resistanceTouched = false;
 
   constructor(hero: HeroId, rank: number,readonly targetKind:DuelTargetKind='hero') {
     this.game = new Game(hero);
@@ -133,7 +134,7 @@ export class HeroDuelScenario {
       const unit=selection.owner==='player'?this.player:this.target;
       if(unit.kind!=='hero')return 'Opponent equipment requires a hero target';
       this.catalogEquipmentTouched=true;
-      const item=getEquipment(selection.itemId)!;
+      const item=getEquipment(selection.itemId)!;if(item.id==='1422')this.resistanceTouched=true;
       if(kind==='duel-buy-equipment'){
         const quote=this.game.getEquipmentQuote(item.id,unit.id);
         return this.game.buyItem(item.id,unit.id)?`${selection.owner==='player'?'Player':'Opponent'} bought ${item.name} through Game`:quote.reason;
@@ -233,9 +234,9 @@ export class HeroDuelScenario {
   }
 
   private equipmentReport(unit:Unit){
-    const arcaneBoots=this.game.equipmentArcaneBootsState(unit.id);
+    const arcaneBoots=this.game.equipmentArcaneBootsState(unit.id),resistanceBoots=this.game.equipmentResistanceState(unit.id);
     return{inventory:[...unit.inventory],instances:unit.inventoryInstances.map(instance=>({...instance})),gold:unit.gold,
-      ...(arcaneBoots?{arcaneBoots}:{}),maximumHealth:unit.maxHp,maximumMana:unit.maxMana,attack:unit.attack,power:unit.power,physicalDefense:unit.armor,magicDefense:unit.magicArmor,
+      ...(arcaneBoots?{arcaneBoots}:{}),...(resistanceBoots?{resistanceBoots}:{}),...(this.resistanceTouched?{control:this.game.equipmentControlState(unit.id)}:{}),maximumHealth:unit.maxHp,maximumMana:unit.maxMana,attack:unit.attack,power:unit.power,physicalDefense:unit.armor,magicDefense:unit.magicArmor,
       attackSpeedRaw:unit.itemAttackSpeedRaw,cooldownReduction:unit.haste,
       recovery:this.game.equipmentRecoveryState(unit.id),penetration:this.game.equipmentPenetrationState(unit.id),healing:this.game.equipmentHealingState(unit.id)};
   }

@@ -5,7 +5,7 @@ export interface PercentSlowHost {
 }
 interface Effect {
   combineId: number; sourceId: number; sourceLifeId: string; currentMs: number; entered: boolean;
-  stopRequested: boolean; savedApplied114: number; snapshot: PercentSlowInputs | null;
+  stopRequested: boolean; durationMs?:number; savedApplied114: number; snapshot: PercentSlowInputs | null;
 }
 function delta(ms: number) {
   if (!Number.isInteger(ms) || ms < 0 || ms > 2147481647) throw new RangeError('Bounded nonnegative integer Action delta required');
@@ -24,8 +24,9 @@ export class BrowserPercentSlow {
   }
   private idle() { if (this.busy) throw new Error('Reentrant slow callbacks unsupported'); }
 
-  request(combineId: number, sourceId: number, sourceLifeId: string, fullFrameDeltaMs: number, host: PercentSlowHost) {
+  request(combineId: number, sourceId: number, sourceLifeId: string, fullFrameDeltaMs: number, host: PercentSlowHost,effectiveDurationMs=this.profile.durationMs) {
     this.idle(); delta(fullFrameDeltaMs);
+    if(!Number.isInteger(effectiveDurationMs)||effectiveDurationMs<=0)throw new RangeError('Positive effective slow duration required');
     if (!this.profile.combineIds.includes(combineId)) throw new RangeError('Admitted slow combine required');
     if (!Number.isInteger(sourceId) || sourceId < 1 || sourceId > 4294967295 || !sourceLifeId) throw new RangeError('Stable source identity required');
     this.busy = true;
@@ -34,7 +35,7 @@ export class BrowserPercentSlow {
         this.effects[i].stopRequested = true; this.replacements++;
         this.pendingStops = true;
       }
-      const effect: Effect = {combineId, sourceId, sourceLifeId, currentMs: 0, entered: false, stopRequested: false, savedApplied114: 0, snapshot: null};
+      const effect: Effect = {combineId, sourceId, sourceLifeId, currentMs: 0, entered: false, stopRequested: false, savedApplied114: 0, snapshot: null,...(effectiveDurationMs===this.profile.durationMs?{}:{durationMs:effectiveDurationMs})};
       this.effects.push(effect); this.requests++;
       this.step(effect, fullFrameDeltaMs, host);
     } finally { this.busy = false; }
@@ -54,8 +55,9 @@ export class BrowserPercentSlow {
       // Suppression skips the movement mutation, not the separate11002 request.
       host.auxiliary(0, effect.sourceId);
     }
-    effect.currentMs = Math.min(requested, this.profile.durationMs);
-    if (requested > this.profile.durationMs) { effect.stopRequested = true; this.pendingStops = true; }
+    const duration=effect.durationMs??this.profile.durationMs;
+    effect.currentMs = Math.min(requested, duration);
+    if (requested > duration) { effect.stopRequested = true; this.pendingStops = true; }
   }
 
   advance(ms: number, host: PercentSlowHost) {

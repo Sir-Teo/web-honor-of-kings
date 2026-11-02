@@ -27,6 +27,9 @@ import {BrowserEquipmentHealing} from './browser-equipment-healing';
 import {BROWSER_EQUIPMENT_PROC_PROFILE} from './browser-equipment-proc-profile';
 import {BROWSER_PERCENT_PIERCE_PROFILE} from './browser-percent-pierce-profile';
 import {BrowserArcaneBoots} from './browser-arcane-boots';
+import {BrowserResistanceBoots} from './browser-resistance-boots';
+import {BROWSER_RESISTANCE_BOOTS_PROFILE,BROWSER_RESISTED_CONTROL_DURATIONS} from './browser-resistance-boots-profile';
+import {nativeControlDurationPrepared} from './native-control-duration';
 import {BROWSER_ARCANE_BOOTS_PROFILE} from './browser-arcane-boots-profile';
 import {nativeHealingWithPercent35,nativeHealingMinimum} from './native-healing';
 import {BROWSER_MAGICAL_LIFESTEAL_PROFILE} from './browser-magical-lifesteal-profile';
@@ -584,6 +587,7 @@ export class Game {
   private recoveryBySource=new WeakMap<Unit,{physical:number;magical:number}>();
   private equipmentHealingSources=new WeakMap<Unit,number>();
   private equipmentArcaneBoots=new Map<Unit,BrowserArcaneBoots>();
+  private equipmentResistanceBoots=new Map<Unit,BrowserResistanceBoots>();
   // count tracks Void Staff copies; the immutable snapshot also includes Arcane flat58.
   private equipmentMagicalPierce=new WeakMap<Unit,{count:number;snapshot:MagicPenetrationSnapshot}>();
   private equipmentHealingTargets=new Map<Unit,BrowserEquipmentHealing>();
@@ -833,7 +837,7 @@ export class Game {
       {effectiveMax3NoObserverOrGrowthChange:true,ordinaryRule3NoStopBypassOrCasterFilter:true});
     if(old){this.leaveJungleProjectileSlow(targetLifeId);this.jungleAttackDiagnostics.slowReplacements++;}
     const nominal=nativeJungleProjectileSlowNominalDurationPrepared({noOverrideSourceObserversFunction148OrTargetDurationModifiers:true,ordinaryScalableDurationAndUnchangedRows:true});
-    this.jungleProjectileSlows.set(targetLifeId,{sourceLifeId,targetLifeId,ownLayers:replacement.incomingLayers,localMs:0,durationMs:nominal.actionDurationMs});
+    this.jungleProjectileSlows.set(targetLifeId,{sourceLifeId,targetLifeId,ownLayers:replacement.incomingLayers,localMs:0,durationMs:this.controlDurationMs(target,206001,nominal.actionDurationMs)});
     this.jungleAttackDiagnostics.slowBirths++;
   }
 
@@ -1010,6 +1014,11 @@ export class Game {
     unit.nextBootEffectSequence = nativeNextBootEffectSequence(sequence);
     unit.bootMovementEffects.push({ key, itemId: definition.id, sequence, active: false, pendingRemoval: false });
     this.reconcileBootMovementEffects(unit);
+    if(Number(id)===BROWSER_RESISTANCE_BOOTS_PROFILE.itemId){
+      let effect=this.equipmentResistanceBoots.get(unit);
+      if(!effect){effect=new BrowserResistanceBoots(true);this.equipmentResistanceBoots.set(unit,effect);}
+      effect.add(key,sequence);
+    }
     if(Number(id)===BROWSER_ARCANE_BOOTS_PROFILE.itemId){
       let arcane=this.equipmentArcaneBoots.get(unit);
       // Browser ordinary passive admission: actual item-instance events, cleared
@@ -1021,6 +1030,7 @@ export class Game {
 
   private removeBootMovementEffect(key: string,unit=this.player) {
     if (!unit.bootMovementEffects.some(entry => entry.key === key)) return;
+    this.equipmentResistanceBoots.get(unit)?.remove(key);
     const arcane=this.equipmentArcaneBoots.get(unit);
     if(arcane){arcane.remove(key,unit.level,this.equipmentStartupDelta());if(arcane.empty())this.equipmentArcaneBoots.delete(unit);this.publishEquipmentMagicPenetration(unit);}
     unit.bootMovementEffects = unit.bootMovementEffects.map(entry => entry.key === key ? { ...entry, pendingRemoval: true } : entry);
@@ -1186,6 +1196,7 @@ export class Game {
   }
 
   private flushTargetActionStops(phase:'pre'|'post',deltaMs=0){
+    for(const [unit,effect] of this.equipmentResistanceBoots){effect.flushStops();if(effect.empty())this.equipmentResistanceBoots.delete(unit);}
     this.flushAngelaCastStops();
     this.flushArthurUltimateRootStops(deltaMs);
     if(this.houYiUltimate.rootStopsPending)this.houYiUltimate.flushRootStops(deltaMs,this.houYiUltimateHost(deltaMs));
@@ -1737,9 +1748,9 @@ export class Game {
     const lifeId=this.jungleLifeId(target);
     let control=this.cinderControls.get(target);
     if(!control||control.ownerLifeId!==lifeId){control=new BrowserAngelaS2Control(lifeId,()=>this.interruptCurrentSkill(target,true));this.cinderControls.set(target,control);}
-    // Selected unmodified duration/unit rate; current channel/recall cancellation
+    // Selected unit rate and sampled recipient duration; channel/recall cancellation
     // remains a browser policy, separate from native delayed skill interruption.
-    control.apply(source.id,this.jungleLifeId(source),fullFrameDeltaMs);
+    control.apply(source.id,this.jungleLifeId(source),fullFrameDeltaMs,this.controlDurationMs(target,142291,1000));
     if(control.blocksAbilities()){target.channel=0;if(target.player)this.recallChannel.cancel();}
   }
 
@@ -1749,7 +1760,7 @@ export class Game {
         const actor=this.units.find(unit=>unit.id===sourceId);
         if(!actor||this.jungleLifeId(actor)!==sourceLifeId||this.jungleLifeId(target)!==ownerLifeId||target.dead)return;
         const rank=actor.skillRanks[1];if(rank<1)return;
-        // Selected Game baseline: neutral resistance44/duration modifiers.
+        // Slow magnitude keeps neutral44; duration is sampled separately at request.
         return{rank,resistance44:0,suppressed:target.immune>0};
       },
       auxiliary:phase=>{if(this.jungleLifeId(target)===ownerLifeId)this.dispatchSlowAuxiliary(target,phase,diagnostics);},
@@ -1765,7 +1776,7 @@ export class Game {
       state={model:new BrowserHouYiS2Slow(ownerLifeId),host:this.slot2SlowHost(target,ownerLifeId,this.afterglowSlowDiagnostics)};
       this.afterglowSlows.set(target,state);
     }
-    state.model.apply(combineId,source.id,this.jungleLifeId(source),fullFrameDeltaMs,state.host);this.afterglowSlowDiagnostics.requests++;
+    state.model.apply(combineId,source.id,this.jungleLifeId(source),fullFrameDeltaMs,state.host,this.controlDurationMs(target,combineId,2000));this.afterglowSlowDiagnostics.requests++;
   }
 
   private enterAngelaS2Slow(source:Unit,target:Unit,fullFrameDeltaMs:number){
@@ -1779,7 +1790,7 @@ export class Game {
       const host=this.slot2SlowHost(target,ownerLifeId,this.angelaSlowDiagnostics);
       state={model:new BrowserAngelaS2Slow(ownerLifeId),host};this.angelaS2Slows.set(target,state);
     }
-    state.model.apply(source.id,this.jungleLifeId(source),fullFrameDeltaMs,state.host);this.angelaSlowDiagnostics.requests++;
+    state.model.apply(source.id,this.jungleLifeId(source),fullFrameDeltaMs,state.host,this.controlDurationMs(target,142290,1500));this.angelaSlowDiagnostics.requests++;
   }
 
   private advanceTargetStatusActions(deltaMs:number){
@@ -2503,7 +2514,7 @@ export class Game {
     return{
       sourceState:id=>{const unit=this.units.find(u=>u.id===id);return unit?{alive:!unit.dead,slotReady:this.heroCooldownReady(unit,2)}:undefined;},
       provider:cast=>this.houYiUltimateProvider(cast),
-      receiverFrame:{resolveActor:id=>{const unit=this.units.find(u=>u.id===id),actor=this.arthurMarkActor(id);if(!unit||!actor)return;
+      receiverFrame:{durationMs:(targetId,combineId,nominalMs)=>{const unit=this.units.find(u=>u.id===targetId);return unit?this.controlDurationMs(unit,combineId,nominalMs):nominalMs;},resolveActor:id=>{const unit=this.units.find(u=>u.id===id),actor=this.arthurMarkActor(id);if(!unit||!actor)return;
         return{alive:!unit.dead,category:actor.category,sourceSlot3RawRank:unit.skillRanks[2],slot36PlusOne:false,
           currentExtraPhysicalAD:unit.heroId?(Math.trunc(unit.attack)-getHeroLevelBaseline(unit.heroId,unit.level).attack)|0:0,resistanceProperty44:0,
           slow:{sameEffectSnapshotAndRoleDispatchAdmitted:true,controllerSuppressed:unit.immune>0,ordinaryPercentMode94:true,auxiliaryControllerAndExecutionHandlesAdmitted:true}};
@@ -2860,7 +2871,7 @@ export class Game {
           if(ground===undefined){this.reportArthurKnockupUnavailable(target);continue;}
           const entered=nativeArthurKnockupComposedEnterPrepared(prior?.state??createNativeArthurKnockupComposedState(),{
             targetHandleValid:!target.dead,physicalReady:true,existingMotionCount:prior?.state.installed?1:0,
-            currentPoint:this.arthurUltimateRawPosition(target),actualGroundYRaw:ground},this.arthurKnockupPhysicalAdmission());
+            currentPoint:this.arthurUltimateRawPosition(target),actualGroundYRaw:ground,actualPickFlyDurationMs:event.effectiveDurationMs??400},this.arthurKnockupPhysicalAdmission(event.effectiveDurationMs??400));
           if(entered.status==='installed'){this.arthurKnockupMotions.set(target,{actionId:event.actionId,state:entered.state,groundYRaw:ground});this.arthurUltimateDiagnostics.flightInstalls++;}
           else this.reportArthurKnockupUnavailable(target);
         }
@@ -2870,8 +2881,8 @@ export class Game {
     }
   }
 
-  private arthurKnockupPhysicalAdmission(){return{
-    actualSourceAcceptedUnmodified500And400Child:true,ordinaryValidNonimmuneControllerAndPhysicalOwner:true,
+  private arthurKnockupPhysicalAdmission(pickFlyDurationMs=400){return{
+    ...(pickFlyDurationMs===400?{actualSourceAcceptedUnmodified500And400Child:true as const}:{actualSourceAcceptedNativeRescaledPickFly:true as const}),ordinaryValidNonimmuneControllerAndPhysicalOwner:true,
     noOtherMotionsOrUntrackedController1Contributions:true,originalGroundedEntryFlatCommonFrameAndUnitFactor:true,
     actualF9FalseEdFalseEcFalseAndNoSpecialHeightMode:true,noParameterFrameGravityVelocityHangOverrides:true,
     noCallbacksOrWorldCommitMutation:true,
@@ -2906,7 +2917,7 @@ export class Game {
     if(!motion.state.installed&&!motion.state.floatingF3)return; // Retain pure Forbid counters until their exact Leaves.
     if(this.arthurKnockupUntrackedControl(target)){this.arthurUltimateDiagnostics.unsupportedFlightSteps++;return;}
     const wasFloating=motion.state.floatingF3;
-    const step=nativeArthurKnockupComposedActorPrepared(motion.state,deltaMs,this.arthurUltimateRawPosition(target),motion.groundYRaw,this.arthurKnockupPhysicalAdmission());
+    const step=nativeArthurKnockupComposedActorPrepared(motion.state,deltaMs,this.arthurUltimateRawPosition(target),motion.groundYRaw,this.arthurKnockupPhysicalAdmission(motion.state.pickFlyDurationMs??400));
     if(step.status==='unsupported'){this.arthurUltimateDiagnostics.unsupportedFlightSteps++;return;}
     motion.state=step.state;
     if(step.positionRequest){const display=nativeDisplayLocalPoint(step.positionRequest);target.pos=sourceToSimulation(display);target.nativeElevation=display.y;}
@@ -3101,12 +3112,12 @@ export class Game {
       if(combineId!=='legacy'&&this.angelaRBlocksCombine(target,combineId))continue;
       if(combineId===166120||combineId===166130)this.arthurMarks.request(combineId,source.id,target.id,deltaMs);
       else if(combineId===166300||combineId===166310)this.registerArthurUltimateAction('hurt',this.arthurUltimateHurts.request(combineId,source.id,target.id,deltaMs),deltaMs);
-      else if(combineId===166390){const actionId=this.arthurKnockups.request(source.id,target.id,true);this.arthurKnockupRequests.set(target,{actionId,unavailableReported:false});this.registerArthurUltimateAction('knockup',actionId,deltaMs);}
+      else if(combineId===166390){const actionId=this.arthurKnockups.request(source.id,target.id,true,this.controlDurationMs(target,166390,500));this.arthurKnockupRequests.set(target,{actionId,unavailableReported:false});this.registerArthurUltimateAction('knockup',actionId,deltaMs);}
       else if(combineId===166190){
         const actor=this.arthurMarkActor(target.id);
-        // Prepared nominal duration, no target resistance/override. Preserve
+        // Sample the recipient duration with neutral28/other source hooks. Preserve
         // the existing Game control-immunity pre-gate as a browser policy.
-        if(actor&&target.immune<=0)this.applyArthurSilenceEvents(this.arthurSilence.request(source.id,target.id,deltaMs,actor.category,1250).events);
+        if(actor&&target.immune<=0)this.applyArthurSilenceEvents(this.arthurSilence.request(source.id,target.id,deltaMs,actor.category,this.controlDurationMs(target,166190,1250)).events);
       }
       else if(combineId==='legacy'){this.arthurChargedDiagnostics.unknownTargetFallbacks++;this.dealDamage(source,target,source.attack*1.8,true);this.applyControl(target,'silence',UNC.silence);}
       else this.applyArthurChargedPrimary(this.arthurChargedPrimary.request(combineId,source.id,target.id,deltaMs,frame).events);
@@ -3187,6 +3198,25 @@ export class Game {
   }
 
   private equipmentStartupDelta(){return this.paused?0:this.equipmentFrameDeltaMs;}
+
+  equipmentResistanceState(unitId=this.player.id){
+    const unit=this.equipmentOwner(unitId);return unit?this.equipmentResistanceBoots.get(unit)?.inspect():undefined;
+  }
+
+  equipmentControlState(unitId=this.player.id){
+    const unit=this.equipmentOwner(unitId);return unit?{stunned:this.isStunned(unit),silenced:this.isSkillSilenced(unit)}:undefined;
+  }
+
+  private controlDurationMs(unit:Unit,combineId:number,nominalMs:number){
+    const selected=BROWSER_RESISTED_CONTROL_DURATIONS[combineId];
+    // Other source effects (damage/camera, for example) have separate gates.
+    if(selected===undefined)return nominalMs;
+    if(selected!==nominalMs)throw new Error('Selected source control duration mismatch');
+    const reduction=this.equipmentResistanceBoots.get(unit)?.controlReduction17()??0;
+    if(!reduction)return nominalMs;
+    return nativeControlDurationPrepared({durationMs:nominalMs,controlReduction17:reduction,effectType:2,clearRule:0,effectSubType:0},
+      {effectiveProperty28Zero:true,ordinarySourceSetupAndNoOtherDurationModifiers:true});
+  }
 
   private restoreArcaneBootsMana(unit:Unit,phase:0|1){
     // Browser inventory survives death. Its clocks continue, with dead-owner
@@ -4990,6 +5020,7 @@ export class Game {
     }
     this.recovery.advanceActions(waveDelta,this.recoveryHost());
     this.advanceArcaneBootsActions(waveDelta);
+    for(const effect of this.equipmentResistanceBoots.values())effect.advanceActions(waveDelta);
     this.advanceJungleActions(waveDelta);
     if(sourcePhases)for(const unit of this.units)this.advanceArthurPassiveActions(unit,waveDelta);
     this.advanceAngelaRepeatActions(waveDelta);

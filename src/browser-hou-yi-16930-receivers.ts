@@ -6,7 +6,7 @@ export interface BrowserHouYi16930ReceiverActor{
  alive:boolean;category:NativeArthurPreparedTargetCategory;sourceSlot3RawRank:number;slot36PlusOne:boolean;currentExtraPhysicalAD:number;resistanceProperty44:number;
  slow?:{sameEffectSnapshotAndRoleDispatchAdmitted:boolean;controllerSuppressed:boolean;ordinaryPercentMode94:boolean;auxiliaryControllerAndExecutionHandlesAdmitted:boolean};
 }
-export interface BrowserHouYi16930ReceiverFrame{resolveActor(id:number):BrowserHouYi16930ReceiverActor|undefined}
+export interface BrowserHouYi16930ReceiverFrame{resolveActor(id:number):BrowserHouYi16930ReceiverActor|undefined;durationMs?(targetId:number,combineId:Combine,nominalMs:number):number}
 interface Identity{actionId:number;sourceId:number;targetId:number;combineId:Combine}
 export type BrowserHouYi16930ReceiverEvent=Identity&(
  |{kind:'damage-request';damageType:'physical';rawAmount:number}
@@ -20,10 +20,11 @@ export type BrowserHouYi16930ReceiverEvent=Identity&(
  |{kind:'unsupported';reason:string}
 );
 type Payload<T=BrowserHouYi16930ReceiverEvent>=T extends unknown?Omit<T,keyof Identity>:never;
-interface Action{ id:number;sourceId:number;targetId:number;combineId:Combine;slot:number;nominalMs:number;requestedMs:number;entered:boolean;contextActive:boolean;stopRequested:boolean;disposed:boolean;controlActive:boolean;cameraActive:boolean;function75Active:boolean;slowSetup:boolean;savedSlow:number|null;}
+interface Action{ id:number;sourceId:number;targetId:number;combineId:Combine;slot:number;nominalMs:number;effectiveMs?:number;requestedMs:number;entered:boolean;contextActive:boolean;stopRequested:boolean;disposed:boolean;controlActive:boolean;cameraActive:boolean;function75Active:boolean;slowSetup:boolean;savedSlow:number|null;}
 const nonnegative=(v:number)=>{if(!Number.isInteger(v)||v<0||v>2147483647)throw new RangeError('Actual nonnegative signed32 clock required');};
 const actorId=(v:number)=>{if(!Number.isInteger(v)||v<1||v>4294967295)throw new RangeError('Stable positive generation ID required');};
-/** Prepared unit-rate, unmodified nominal receiver model. It emits requests,
+/** Prepared unit-rate receiver model with an optional initialization-time
+ * effective duration provider. Nominal startup defaults remain source-owned. It emits requests,
  * never HP/controller/camera writes. IDs represent a single actor generation.
  * Actual acceptance, same-effect slow snapshot/role and auxiliary handles stay
  * explicit providers. Default own pass uses shared-manager stop-drain phases;
@@ -37,7 +38,9 @@ export class BrowserHouYi16930Receivers{
   const start=nativeHouYi16930ReceiverStartupPrepared(input.combineId,input.currentFrameDeltaMs,input.actualLevelD73,{ordinaryUnmodifiedUnitRateFreshBuffContext:true,requestInsideExistingSnapshot:true,noStopReplacementOrOverrideDuringStartup:true});
   const old=this.actions.filter(a=>!a.disposed&&a.targetId===input.targetId),plan=nativeHouYi16930ReceiverReadmissionPrepared(input.combineId,old.map(a=>({combineId:a.combineId,contextGenerationValid:true,actionHandleValid:a.contextActive,actionEnded231:a.stopRequested,alreadyStopped76:false,overlayCount:1})),{originalTargetListGetterEmptyOriginatorRule3MaxOne:true,noReentrantStopOrListMutation:true});
   for(const i of plan.stopIndicesInSourceOrder){old[i].contextActive=false;old[i].stopRequested=true;}
-  const a:Action={id:this.nextId++,sourceId:input.sourceId,targetId:input.targetId,combineId:input.combineId,slot:input.actualExecutionSlotC8,nominalMs:start.nominalMs,requestedMs:0,entered:false,contextActive:true,stopRequested:false,disposed:false,controlActive:false,cameraActive:false,function75Active:false,slowSetup:false,savedSlow:null};this.actions.push(a);
+  const effectiveMs=frame.durationMs?.(input.targetId,input.combineId,start.nominalMs)??start.nominalMs;nonnegative(effectiveMs);
+  if(effectiveMs===0)throw new RangeError('Positive effective receiver duration required');
+  const a:Action={...(effectiveMs===start.nominalMs?{}:{effectiveMs}),id:this.nextId++,sourceId:input.sourceId,targetId:input.targetId,combineId:input.combineId,slot:input.actualExecutionSlotC8,nominalMs:start.nominalMs,requestedMs:0,entered:false,contextActive:true,stopRequested:false,disposed:false,controlActive:false,cameraActive:false,function75Active:false,slowSetup:false,savedSlow:null};this.actions.push(a);
   const events:BrowserHouYi16930ReceiverEvent[]=[];this.busy=true;try{if(start.initialUpdateDeltaMs!==null)this.step(a,start.initialUpdateDeltaMs,frame,events);}finally{this.busy=false;}this.compact();return{actionId:a.id,events};
  }
  private rank(a:Action,source:BrowserHouYi16930ReceiverActor,out:BrowserHouYi16930ReceiverEvent[]){if(a.slot!==3||!Number.isInteger(source.sourceSlot3RawRank)||source.sourceSlot3RawRank<1||source.sourceSlot3RawRank>65535||typeof source.slot36PlusOne!=='boolean'){this.emit(a,{kind:'unsupported',reason:'actual-slot3-positive-raw-rank-or-storage-unresolved'},out);return null;}return nativeHouYi16930GrowthPrepared({actualExecutionSlotC8:a.slot,resolvedSlotRank:source.sourceSlot3RawRank,slot36PlusOne:source.slot36PlusOne,slotA4OverrideFalse:true,ordinaryGrowthType0:true});}
@@ -52,7 +55,7 @@ export class BrowserHouYi16930Receivers{
  }
  private step(a:Action,delta:number,frame:BrowserHouYi16930ReceiverFrame,out:BrowserHouYi16930ReceiverEvent[]){if(a.disposed||a.stopRequested)return;const source=frame.resolveActor(a.sourceId),target=frame.resolveActor(a.targetId);
   // Browser generation/death policy; released effects can outlive source death.
-  if(!source||!target||!target.alive){this.leave(a,frame,out);return;}nonnegative(a.requestedMs+delta);a.requestedMs+=delta;const now=Math.min(a.requestedMs,a.nominalMs);
+  if(!source||!target||!target.alive){this.leave(a,frame,out);return;}nonnegative(a.requestedMs+delta);a.requestedMs+=delta;const now=Math.min(a.requestedMs,a.effectiveMs??a.nominalMs);
   if(!a.entered&&now>0){a.entered=true;
    if(a.combineId>=169390){if(nativeHouYi16930ReceiverControlCategoryPrepared(target.category,true)){this.emit(a,{kind:'behaviour-request',stopMove:true,clearMove:false,stopCurSkill:false,delayStopCurSkill:true,delayStopSkillIgnoreSlotParam:0},out);this.emit(a,{kind:'animation-request',operation:'enter',clip:'Stun',layer:5,applyActionSpeed:false,playNextAnim:true,nominalDurationMs:a.nominalMs},out);this.emit(a,{kind:'control-request',operation:'enter',forbidMove:true,forbidSkill:true,forbidMoveRotate:true,nominalDurationMs:a.nominalMs},out);a.controlActive=true;}}
    else if(a.combineId===169320){this.emit(a,{kind:'camera-request',operation:'enter',sourceActor:0,targetActor:1,nominalDurationMs:2000},out);a.cameraActive=true;}
@@ -67,7 +70,7 @@ export class BrowserHouYi16930Receivers{
   // Ordinary Action end forwards the clamped final sample, then queues
   // Stop(false,false). Shared-manager postfix forces the actual leave/undo;
   // later snapshot entries must still observe this contribution until then.
-  if(a.requestedMs>a.nominalMs)a.stopRequested=true;
+  if(a.requestedMs>(a.effectiveMs??a.nominalMs))a.stopRequested=true;
  }
  /** Source selected queued stop cleanup at manager prefix/postfix. No implicit
   * immediate undo occurs inside request/replacement. Depth/reentrancy excluded. */

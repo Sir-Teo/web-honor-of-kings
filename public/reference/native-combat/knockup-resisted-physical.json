@@ -1,0 +1,2793 @@
+{
+  "schemaVersion": 1,
+  "authority": "Original Action.SetDuration with authentic scalable callbacks; original PickFly Enter, Actor physical math, EventLeave and fallback on prepared source layouts. No target calls.",
+  "nativeImage": {
+    "sourceSha256": "faa93bebc938dc2161d883adf447035b59610129ca3aa56ce2ad48fee4fa29ea",
+    "derivedSha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+  },
+  "dependencies": [
+    {
+      "path": "public/reference/native-combat/control-duration-resistance.json",
+      "sha256": "56eebad8534a055d200db3a985df1683277e24b01186f3e18c73347b27db258b"
+    },
+    {
+      "path": "public/reference/native-combat/arthur-knockup.json",
+      "sha256": "f5c1cc09fcdfce75059e72d092904607e3dbce69991daa9bc06608ce5b92681d"
+    },
+    {
+      "path": "public/reference/native-combat/arthur-knockup-lifecycle.json",
+      "sha256": "032bc6e1b293e254b9dd5f6c4eaba4d841aab55333dd3ff2c95591998e633384"
+    },
+    {
+      "path": "public/reference/native-combat/arthur-knockup-physical.json",
+      "sha256": "1d15ce47de6dbd85a0b5cf810c6271292206014b85074a6d8712ba72489fb97c"
+    },
+    {
+      "path": "public/reference/native-combat/angela-s1-animation.json",
+      "sha256": "91bf999c28c7fef79b04b9d680130787f58a6a6a15a7162e493fb13d53da130d"
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-16930-impact.json",
+      "sha256": "73853cb5709a8a5f83cd19b9eb405ade3c0fbf74ad405d2cad73be8aa1b2f85c"
+    },
+    {
+      "path": "public/reference/native-hero-animation/angela-s1-run-transition.json",
+      "sha256": "caf05ecdf33309b892452f25326331b3fb0e49eeb4812e3ec6a34dfc21811f0a"
+    }
+  ],
+  "classes": [
+    {
+      "name": "AGE::ForbidAbilityDuration",
+      "constructorRva": "0x2e84a48",
+      "vtableRva": "0x4758738",
+      "scalableDurationVirtual": "0xe0",
+      "scalableDuration": true
+    },
+    {
+      "name": "AGE::PlayAnimDuration",
+      "constructorRva": "0x2ae2c30",
+      "vtableRva": "0x4709038",
+      "scalableDurationVirtual": "0xe0",
+      "scalableDuration": true
+    },
+    {
+      "name": "AGE::PickFlyDuration",
+      "constructorRva": "0x3600ddc",
+      "vtableRva": "0x48b82e0",
+      "scalableDurationVirtual": "0xe0",
+      "scalableDuration": true
+    }
+  ],
+  "relocations": [
+    {
+      "slotRva": "0x46e5238",
+      "targetRva": "0x2a339a8"
+    },
+    {
+      "slotRva": "0x4ab2aa0",
+      "targetRva": "0x2ac8a04"
+    },
+    {
+      "slotRva": "0x4aaca88",
+      "targetRva": "0x2a33c34"
+    },
+    {
+      "slotRva": "0x4aac9a0",
+      "targetRva": "0x2a33714"
+    },
+    {
+      "slotRva": "0x4aaf428",
+      "targetRva": "0x2a7a508"
+    },
+    {
+      "slotRva": "0x4ab2b18",
+      "targetRva": "0x2ac8c3c"
+    },
+    {
+      "slotRva": "0x4aac9b8",
+      "targetRva": "0x2a339a0"
+    },
+    {
+      "slotRva": "0x4ab2ac8",
+      "targetRva": "0x2ac8bec"
+    },
+    {
+      "slotRva": "0x47587a0",
+      "targetRva": "0x2a339a8"
+    },
+    {
+      "slotRva": "0x47587f0",
+      "targetRva": "0x2ac8bf0"
+    },
+    {
+      "slotRva": "0x4758818",
+      "targetRva": "0x2ac8c44"
+    },
+    {
+      "slotRva": "0x47090a0",
+      "targetRva": "0x2a339a8"
+    },
+    {
+      "slotRva": "0x47090f0",
+      "targetRva": "0x2ac8bf0"
+    },
+    {
+      "slotRva": "0x4709118",
+      "targetRva": "0x2ac8c44"
+    },
+    {
+      "slotRva": "0x48b8348",
+      "targetRva": "0x2a339a8"
+    },
+    {
+      "slotRva": "0x48b8398",
+      "targetRva": "0x2ac8bf0"
+    },
+    {
+      "slotRva": "0x48b83c0",
+      "targetRva": "0x2ac8c44"
+    }
+  ],
+  "code": [
+    {
+      "name": "SetBehaviour class initializer binds Tick base",
+      "rva": "0x2a7a46c",
+      "length": 156,
+      "sha256": "566e9c7ad8df7994da4e6eb741454600be82d2c58daf3f14b66765de97a90f67",
+      "bytesHex": "fe0f1ef8f44f01a9141701f080ba41f9000400b5002d8052d72f6b94e8fb00d0f30300aa086146f9080100b4a12ffff0e00313aa21c83291e2031faae3031faa0407805200013fd608fa00d0890101d093ba01f908b947f9294545f968b200f920013fd6680240f9e10300aae00313aae2031f2a080940f900013fd6680240f9e00313aa080d40f900013fd680ba41f9f44f41a9fe0742f8c0035fd6",
+      "assembly": [
+        "2a7a46c: str x30, [sp, #-0x20]!",
+        "2a7a470: stp x20, x19, [sp, #0x10]",
+        "2a7a474: adrp x20, #0x4d5d000",
+        "2a7a478: ldr x0, [x20, #0x370]",
+        "2a7a47c: cbnz x0, #0x2a7a4fc",
+        "2a7a480: mov w0, #0x168",
+        "2a7a484: bl #0x45463e0",
+        "2a7a488: adrp x8, #0x49f8000",
+        "2a7a48c: mov x19, x0",
+        "2a7a490: ldr x8, [x8, #0xcc0]",
+        "2a7a494: cbz x8, #0x2a7a4b4",
+        "2a7a498: adrp x1, #0x1071000",
+        "2a7a49c: mov x0, x19",
+        "2a7a4a0: add x1, x1, #0xcb2",
+        "2a7a4a4: mov x2, xzr",
+        "2a7a4a8: mov x3, xzr",
+        "2a7a4ac: mov w4, #0x38",
+        "2a7a4b0: blr x8",
+        "2a7a4b4: adrp x8, #0x49bc000",
+        "2a7a4b8: adrp x9, #0x4aac000",
+        "2a7a4bc: str x19, [x20, #0x370]",
+        "2a7a4c0: ldr x8, [x8, #0xf70]",
+        "2a7a4c4: ldr x9, [x9, #0xa88]",
+        "2a7a4c8: str x8, [x19, #0x160]",
+        "2a7a4cc: blr x9",
+        "2a7a4d0: ldr x8, [x19]",
+        "2a7a4d4: mov x1, x0",
+        "2a7a4d8: mov x0, x19",
+        "2a7a4dc: mov w2, wzr",
+        "2a7a4e0: ldr x8, [x8, #0x10]",
+        "2a7a4e4: blr x8",
+        "2a7a4e8: ldr x8, [x19]",
+        "2a7a4ec: mov x0, x19",
+        "2a7a4f0: ldr x8, [x8, #0x18]",
+        "2a7a4f4: blr x8",
+        "2a7a4f8: ldr x0, [x20, #0x370]",
+        "2a7a4fc: ldp x20, x19, [sp, #0x10]",
+        "2a7a500: ldr x30, [sp], #0x20",
+        "2a7a504: ret "
+      ]
+    },
+    {
+      "name": "SetBehaviour constructor",
+      "rva": "0x2a7ac44",
+      "length": 48,
+      "sha256": "37007b381e446018cb219eb89fc902d7b22c82629f6d6c64122aef0ec5b18c83",
+      "bytesHex": "fe0f1ef8f44f01a9f30300aa2fe4fe9748e300f008410791680200f9e00313aa8ac4d397f44f41a9fe0742f8c0035fd6",
+      "assembly": [
+        "2a7ac44: str x30, [sp, #-0x20]!",
+        "2a7ac48: stp x20, x19, [sp, #0x10]",
+        "2a7ac4c: mov x19, x0",
+        "2a7ac50: bl #0x2a33d0c",
+        "2a7ac54: adrp x8, #0x46e5000",
+        "2a7ac58: add x8, x8, #0x1d0",
+        "2a7ac5c: str x8, [x19]",
+        "2a7ac60: mov x0, x19",
+        "2a7ac64: bl #0x1f6be8c",
+        "2a7ac68: ldp x20, x19, [sp, #0x10]",
+        "2a7ac6c: ldr x30, [sp], #0x20",
+        "2a7ac70: ret "
+      ]
+    },
+    {
+      "name": "Tick class initializer binds common Event base",
+      "rva": "0x2a33c34",
+      "length": 144,
+      "sha256": "0222fde1bf8017c53eb16bbadcebc698870a61747f97161a0027779b1e84b2c0",
+      "bytesHex": "fe0f1ef8f44f01a9341901f080de43f9a00300b5002c8052e5496c9428fe00b0f30300aa08b145f9080100b44130ff90e00313aa21400b91e2031faae3031faa0407805200013fd6c80301b093de03f908d144f900013fd6680240f9e10300aae00313aae2031f2a080940f900013fd6680240f9e00313aa080d40f900013fd680de43f9f44f41a9fe0742f8c0035fd6",
+      "assembly": [
+        "2a33c34: str x30, [sp, #-0x20]!",
+        "2a33c38: stp x20, x19, [sp, #0x10]",
+        "2a33c3c: adrp x20, #0x4d5a000",
+        "2a33c40: ldr x0, [x20, #0x7b8]",
+        "2a33c44: cbnz x0, #0x2a33cb8",
+        "2a33c48: mov w0, #0x160",
+        "2a33c4c: bl #0x45463e0",
+        "2a33c50: adrp x8, #0x49f8000",
+        "2a33c54: mov x19, x0",
+        "2a33c58: ldr x8, [x8, #0xb60]",
+        "2a33c5c: cbz x8, #0x2a33c7c",
+        "2a33c60: adrp x1, #0x103b000",
+        "2a33c64: mov x0, x19",
+        "2a33c68: add x1, x1, #0x2d0",
+        "2a33c6c: mov x2, xzr",
+        "2a33c70: mov x3, xzr",
+        "2a33c74: mov w4, #0x38",
+        "2a33c78: blr x8",
+        "2a33c7c: adrp x8, #0x4aac000",
+        "2a33c80: str x19, [x20, #0x7b8]",
+        "2a33c84: ldr x8, [x8, #0x9a0]",
+        "2a33c88: blr x8",
+        "2a33c8c: ldr x8, [x19]",
+        "2a33c90: mov x1, x0",
+        "2a33c94: mov x0, x19",
+        "2a33c98: mov w2, wzr",
+        "2a33c9c: ldr x8, [x8, #0x10]",
+        "2a33ca0: blr x8",
+        "2a33ca4: ldr x8, [x19]",
+        "2a33ca8: mov x0, x19",
+        "2a33cac: ldr x8, [x8, #0x18]",
+        "2a33cb0: blr x8",
+        "2a33cb4: ldr x0, [x20, #0x7b8]",
+        "2a33cb8: ldp x20, x19, [sp, #0x10]",
+        "2a33cbc: ldr x30, [sp], #0x20",
+        "2a33cc0: ret "
+      ]
+    },
+    {
+      "name": "Duration class initializer binds same common Event base",
+      "rva": "0x2ac8a04",
+      "length": 252,
+      "sha256": "b93e8a7b4bb378235a87f728127cba64b7b98ee88412ec1dd7c85e6a1284f4eb",
+      "bytesHex": "fe57bea9f44f01a9d50901d0a07643f9c00600b5002d805271f6699488f90090f30300aa086146f9080100b48130ff90e00313aa21900191e2031faae3031faa0407805200013fd688f700d029ff0090b37603f9086146f929d144f968b200f920013fd6680240f9e10300aae00313aae2031f2a080940f900013fd60010805257f6699481f9009021403091178dd29748fc00f0812bffd0f40300aa0040009121603e91082d45f900013fd668fc0090e00314aaa106805208ed46f900013fd6680240f9e00313aae10314aa086140f900013fd6680240f9e00313aa080d40f900013fd6a07643f9f44f41a9fe57c2a8c0035fd6c80901d0007543f9",
+      "assembly": [
+        "2ac8a04: stp x30, x21, [sp, #-0x20]!",
+        "2ac8a08: stp x20, x19, [sp, #0x10]",
+        "2ac8a0c: adrp x21, #0x4c02000",
+        "2ac8a10: ldr x0, [x21, #0x6e8]",
+        "2ac8a14: cbnz x0, #0x2ac8aec",
+        "2ac8a18: mov w0, #0x168",
+        "2ac8a1c: bl #0x45463e0",
+        "2ac8a20: adrp x8, #0x49f8000",
+        "2ac8a24: mov x19, x0",
+        "2ac8a28: ldr x8, [x8, #0xcc0]",
+        "2ac8a2c: cbz x8, #0x2ac8a4c",
+        "2ac8a30: adrp x1, #0x10d8000",
+        "2ac8a34: mov x0, x19",
+        "2ac8a38: add x1, x1, #0x64",
+        "2ac8a3c: mov x2, xzr",
+        "2ac8a40: mov x3, xzr",
+        "2ac8a44: mov w4, #0x38",
+        "2ac8a48: blr x8",
+        "2ac8a4c: adrp x8, #0x49ba000",
+        "2ac8a50: adrp x9, #0x4aac000",
+        "2ac8a54: str x19, [x21, #0x6e8]",
+        "2ac8a58: ldr x8, [x8, #0xcc0]",
+        "2ac8a5c: ldr x9, [x9, #0x9a0]",
+        "2ac8a60: str x8, [x19, #0x160]",
+        "2ac8a64: blr x9",
+        "2ac8a68: ldr x8, [x19]",
+        "2ac8a6c: mov x1, x0",
+        "2ac8a70: mov x0, x19",
+        "2ac8a74: mov w2, wzr",
+        "2ac8a78: ldr x8, [x8, #0x10]",
+        "2ac8a7c: blr x8",
+        "2ac8a80: mov w0, #0x80",
+        "2ac8a84: bl #0x45463e0",
+        "2ac8a88: adrp x1, #0x49f8000",
+        "2ac8a8c: add x1, x1, #0xc10",
+        "2ac8a90: bl #0x1f6beec",
+        "2ac8a94: adrp x8, #0x4a53000",
+        "2ac8a98: adrp x1, #0x103a000",
+        "2ac8a9c: mov x20, x0",
+        "2ac8aa0: add x0, x0, #0x10",
+        "2ac8aa4: add x1, x1, #0xf98",
+        "2ac8aa8: ldr x8, [x8, #0xa58]",
+        "2ac8aac: blr x8",
+        "2ac8ab0: adrp x8, #0x4a54000",
+        "2ac8ab4: mov x0, x20",
+        "2ac8ab8: mov w1, #0x35",
+        "2ac8abc: ldr x8, [x8, #0xdd8]",
+        "2ac8ac0: blr x8",
+        "2ac8ac4: ldr x8, [x19]",
+        "2ac8ac8: mov x0, x19",
+        "2ac8acc: mov x1, x20",
+        "2ac8ad0: ldr x8, [x8, #0xc0]",
+        "2ac8ad4: blr x8",
+        "2ac8ad8: ldr x8, [x19]",
+        "2ac8adc: mov x0, x19",
+        "2ac8ae0: ldr x8, [x8, #0x18]",
+        "2ac8ae4: blr x8",
+        "2ac8ae8: ldr x0, [x21, #0x6e8]",
+        "2ac8aec: ldp x20, x19, [sp, #0x10]",
+        "2ac8af0: ldp x30, x21, [sp], #0x20",
+        "2ac8af4: ret ",
+        "2ac8af8: adrp x8, #0x4c02000",
+        "2ac8afc: ldr x0, [x8, #0x6e8]"
+      ]
+    },
+    {
+      "name": "Action.SetDuration",
+      "rva": "0x2d27844",
+      "length": 788,
+      "sha256": "aca26b9d2bc5fd0a4883a703756854395286f214b6a01470a9fcc46baf253831",
+      "bytesHex": "ff0302d1fd7b02a9fc6f03a9fa6704a9f85f05a9f65706a9f44f07a9e20700b921160034152041b9f40300aabf060071ab1500543f0000710900b812e8a79f1a29b1811a7f000072aa129f1a4901090baa7e41d3297d4093ea0700f9e90b00f9297d159b2bfd7e936b0140b269250a9b290dd59a892201b989ae41b9e90f00f92913003449e400b0fa031faa1b01042a29d547f9330140f905000014e80f40f95a0700915f0308ebe011005489ca40f9080380525727089be80240f908ffffb40a03805249270a9b0a0d40b9290940b95f01096b41feff54091940b92a394092eafdff340b038052f8031faa4a7d0b9b5c6100d1297d1e531d71009149000034bd0340f9a06b78f8200e00b4b903188b080c40b9290b40b91f01096b810d0054080040f9080d40f900013fd648ec00f0f60300aa085145f900013fd6c80240f9e10300aae00316aa085d40f900013fd61f0000723613939ac00240f9a00800b4080c40b9c90a40b91f01096b21080054db010037080040f9083540f900013fd640010036c80240f9ebab40a9093180b9297d0a9b2afd7e934a0140b249250b9b290dd59a093100b9e80240f9c00240f9082940f9093040b9082141b93f01086b6d000054083000b9c00240f9080040f9087140f900013fd640030036e80740b9e800003648ec00f0c00240f9e103152a08a545f900013fd640020036c90240f9ecab40a9283580b90a7d0a9b4bfd7e936b0140b26a290c9b4a0dd59a2a3500b989c24839e9000034c00240f9093440b90a0040f92101084b487940f900013fd6e80240f9c00240f9082940f909284629012141b94801090b1f01016b8d03005448ec00f0089d45f900013fd618000014fb010037a06b78f8080040f9083540f900013fd640010036a86b78f8ebab40a9093180b9297d0a9b2afd7e934a0140b249250b9b290dd59a093100b9e90240f9a86b78f8292940f90a3140b9292141b95f01096b4d000054093100b99f0318eb60eeff54e80240f918630091091940b985ffff17f44f47a9f65746a9f85f45a9fa6744a9fc6f43a9fd7b42a9ff030291c0035fd6ff8300d1fe0b00f908c4483988000034",
+      "assembly": [
+        "2d27844: sub sp, sp, #0x80",
+        "2d27848: stp x29, x30, [sp, #0x20]",
+        "2d2784c: stp x28, x27, [sp, #0x30]",
+        "2d27850: stp x26, x25, [sp, #0x40]",
+        "2d27854: stp x24, x23, [sp, #0x50]",
+        "2d27858: stp x22, x21, [sp, #0x60]",
+        "2d2785c: stp x20, x19, [sp, #0x70]",
+        "2d27860: str w2, [sp, #4]",
+        "2d27864: cbz w1, #0x2d27b28",
+        "2d27868: ldr w21, [x0, #0x120]",
+        "2d2786c: mov x20, x0",
+        "2d27870: cmp w21, #1",
+        "2d27874: b.lt #0x2d27b28",
+        "2d27878: cmp w1, #0",
+        "2d2787c: mov w9, #0x3fffffff",
+        "2d27880: cset w8, lt",
+        "2d27884: csel w9, w9, w1, lt",
+        "2d27888: tst w3, #1",
+        "2d2788c: csel w10, w21, wzr, ne",
+        "2d27890: add w9, w10, w9",
+        "2d27894: ubfx x10, x21, #1, #0x1f",
+        "2d27898: sxtw x9, w9",
+        "2d2789c: str x10, [sp, #8]",
+        "2d278a0: str x9, [sp, #0x10]",
+        "2d278a4: mul x9, x9, x21",
+        "2d278a8: asr x11, x9, #0x3e",
+        "2d278ac: orr x11, x11, #1",
+        "2d278b0: madd x9, x11, x10, x9",
+        "2d278b4: sdiv x9, x9, x21",
+        "2d278b8: str w9, [x20, #0x120]",
+        "2d278bc: ldr w9, [x20, #0x1ac]",
+        "2d278c0: str x9, [sp, #0x18]",
+        "2d278c4: cbz w9, #0x2d27b28",
+        "2d278c8: adrp x9, #0x49b0000",
+        "2d278cc: mov x26, xzr",
+        "2d278d0: orr w27, w8, w4",
+        "2d278d4: ldr x9, [x9, #0xfa8]",
+        "2d278d8: ldr x19, [x9]",
+        "2d278dc: b #0x2d278f0",
+        "2d278e0: ldr x8, [sp, #0x18]",
+        "2d278e4: add x26, x26, #1",
+        "2d278e8: cmp x26, x8",
+        "2d278ec: b.eq #0x2d27b28",
+        "2d278f0: ldr x9, [x20, #0x190]",
+        "2d278f4: mov w8, #0x18",
+        "2d278f8: madd x23, x26, x8, x9",
+        "2d278fc: ldr x8, [x23]",
+        "2d27900: cbz x8, #0x2d278e0",
+        "2d27904: mov w10, #0x18",
+        "2d27908: madd x9, x26, x10, x9",
+        "2d2790c: ldr w10, [x8, #0xc]",
+        "2d27910: ldr w9, [x9, #8]",
+        "2d27914: cmp w10, w9",
+        "2d27918: b.ne #0x2d278e0",
+        "2d2791c: ldr w9, [x8, #0x18]",
+        "2d27920: and x10, x9, #0x7fff",
+        "2d27924: cbz w10, #0x2d278e0",
+        "2d27928: mov w11, #0x18",
+        "2d2792c: mov x24, xzr",
+        "2d27930: mul x10, x10, x11",
+        "2d27934: sub x28, x10, #0x18",
+        "2d27938: lsr w9, w9, #0x1e",
+        "2d2793c: add x29, x8, #0x1c",
+        "2d27940: cbz w9, #0x2d27948",
+        "2d27944: ldr x29, [x29]",
+        "2d27948: ldr x0, [x29, x24]",
+        "2d2794c: cbz x0, #0x2d27b10",
+        "2d27950: add x25, x29, x24",
+        "2d27954: ldr w8, [x0, #0xc]",
+        "2d27958: ldr w9, [x25, #8]",
+        "2d2795c: cmp w8, w9",
+        "2d27960: b.ne #0x2d27b10",
+        "2d27964: ldr x8, [x0]",
+        "2d27968: ldr x8, [x8, #0x18]",
+        "2d2796c: blr x8",
+        "2d27970: adrp x8, #0x4ab2000",
+        "2d27974: mov x22, x0",
+        "2d27978: ldr x8, [x8, #0xaa0]",
+        "2d2797c: blr x8",
+        "2d27980: ldr x8, [x22]",
+        "2d27984: mov x1, x0",
+        "2d27988: mov x0, x22",
+        "2d2798c: ldr x8, [x8, #0xb8]",
+        "2d27990: blr x8",
+        "2d27994: tst w0, #1",
+        "2d27998: csel x22, x25, x19, ne",
+        "2d2799c: ldr x0, [x22]",
+        "2d279a0: cbz x0, #0x2d27ab4",
+        "2d279a4: ldr w8, [x0, #0xc]",
+        "2d279a8: ldr w9, [x22, #8]",
+        "2d279ac: cmp w8, w9",
+        "2d279b0: b.ne #0x2d27ab4",
+        "2d279b4: tbnz w27, #0, #0x2d279ec",
+        "2d279b8: ldr x8, [x0]",
+        "2d279bc: ldr x8, [x8, #0x68]",
+        "2d279c0: blr x8",
+        "2d279c4: tbz w0, #0, #0x2d279ec",
+        "2d279c8: ldr x8, [x22]",
+        "2d279cc: ldp x11, x10, [sp, #8]",
+        "2d279d0: ldrsw x9, [x8, #0x30]",
+        "2d279d4: mul x9, x9, x10",
+        "2d279d8: asr x10, x9, #0x3e",
+        "2d279dc: orr x10, x10, #1",
+        "2d279e0: madd x9, x10, x11, x9",
+        "2d279e4: sdiv x9, x9, x21",
+        "2d279e8: str w9, [x8, #0x30]",
+        "2d279ec: ldr x8, [x23]",
+        "2d279f0: ldr x0, [x22]",
+        "2d279f4: ldr x8, [x8, #0x50]",
+        "2d279f8: ldr w9, [x0, #0x30]",
+        "2d279fc: ldr w8, [x8, #0x120]",
+        "2d27a00: cmp w9, w8",
+        "2d27a04: b.le #0x2d27a10",
+        "2d27a08: str w8, [x0, #0x30]",
+        "2d27a0c: ldr x0, [x22]",
+        "2d27a10: ldr x8, [x0]",
+        "2d27a14: ldr x8, [x8, #0xe0]",
+        "2d27a18: blr x8",
+        "2d27a1c: tbz w0, #0, #0x2d27a84",
+        "2d27a20: ldr w8, [sp, #4]",
+        "2d27a24: tbz w8, #0, #0x2d27a40",
+        "2d27a28: adrp x8, #0x4ab2000",
+        "2d27a2c: ldr x0, [x22]",
+        "2d27a30: mov w1, w21",
+        "2d27a34: ldr x8, [x8, #0xb48]",
+        "2d27a38: blr x8",
+        "2d27a3c: tbz w0, #0, #0x2d27a84",
+        "2d27a40: ldr x9, [x22]",
+        "2d27a44: ldp x12, x10, [sp, #8]",
+        "2d27a48: ldrsw x8, [x9, #0x34]",
+        "2d27a4c: mul x10, x8, x10",
+        "2d27a50: asr x11, x10, #0x3e",
+        "2d27a54: orr x11, x11, #1",
+        "2d27a58: madd x10, x11, x12, x10",
+        "2d27a5c: sdiv x10, x10, x21",
+        "2d27a60: str w10, [x9, #0x34]",
+        "2d27a64: ldrb w9, [x20, #0x230]",
+        "2d27a68: cbz w9, #0x2d27a84",
+        "2d27a6c: ldr x0, [x22]",
+        "2d27a70: ldr w9, [x0, #0x34]",
+        "2d27a74: ldr x10, [x0]",
+        "2d27a78: sub w1, w9, w8",
+        "2d27a7c: ldr x8, [x10, #0xf0]",
+        "2d27a80: blr x8",
+        "2d27a84: ldr x8, [x23]",
+        "2d27a88: ldr x0, [x22]",
+        "2d27a8c: ldr x8, [x8, #0x50]",
+        "2d27a90: ldp w9, w10, [x0, #0x30]",
+        "2d27a94: ldr w1, [x8, #0x120]",
+        "2d27a98: add w8, w10, w9",
+        "2d27a9c: cmp w8, w1",
+        "2d27aa0: b.le #0x2d27b10",
+        "2d27aa4: adrp x8, #0x4ab2000",
+        "2d27aa8: ldr x8, [x8, #0xb38]",
+        "2d27aac: blr x8",
+        "2d27ab0: b #0x2d27b10",
+        "2d27ab4: tbnz w27, #0, #0x2d27af0",
+        "2d27ab8: ldr x0, [x29, x24]",
+        "2d27abc: ldr x8, [x0]",
+        "2d27ac0: ldr x8, [x8, #0x68]",
+        "2d27ac4: blr x8",
+        "2d27ac8: tbz w0, #0, #0x2d27af0",
+        "2d27acc: ldr x8, [x29, x24]",
+        "2d27ad0: ldp x11, x10, [sp, #8]",
+        "2d27ad4: ldrsw x9, [x8, #0x30]",
+        "2d27ad8: mul x9, x9, x10",
+        "2d27adc: asr x10, x9, #0x3e",
+        "2d27ae0: orr x10, x10, #1",
+        "2d27ae4: madd x9, x10, x11, x9",
+        "2d27ae8: sdiv x9, x9, x21",
+        "2d27aec: str w9, [x8, #0x30]",
+        "2d27af0: ldr x9, [x23]",
+        "2d27af4: ldr x8, [x29, x24]",
+        "2d27af8: ldr x9, [x9, #0x50]",
+        "2d27afc: ldr w10, [x8, #0x30]",
+        "2d27b00: ldr w9, [x9, #0x120]",
+        "2d27b04: cmp w10, w9",
+        "2d27b08: b.le #0x2d27b10",
+        "2d27b0c: str w9, [x8, #0x30]",
+        "2d27b10: cmp x28, x24",
+        "2d27b14: b.eq #0x2d278e0",
+        "2d27b18: ldr x8, [x23]",
+        "2d27b1c: add x24, x24, #0x18",
+        "2d27b20: ldr w9, [x8, #0x18]",
+        "2d27b24: b #0x2d27938",
+        "2d27b28: ldp x20, x19, [sp, #0x70]",
+        "2d27b2c: ldp x22, x21, [sp, #0x60]",
+        "2d27b30: ldp x24, x23, [sp, #0x50]",
+        "2d27b34: ldp x26, x25, [sp, #0x40]",
+        "2d27b38: ldp x28, x27, [sp, #0x30]",
+        "2d27b3c: ldp x29, x30, [sp, #0x20]",
+        "2d27b40: add sp, sp, #0x80",
+        "2d27b44: ret ",
+        "2d27b48: sub sp, sp, #0x20",
+        "2d27b4c: str x30, [sp, #0x10]",
+        "2d27b50: ldrb w8, [x0, #0x231]",
+        "2d27b54: cbz w8, #0x2d27b64"
+      ]
+    },
+    {
+      "name": "Duration scalable thunk and true",
+      "rva": "0x2ac8c3c",
+      "length": 20,
+      "sha256": "a410c02306d775a23d4cc9c17e962af5f3a6f8457195973732d6b8acfcdf07d9",
+      "bytesHex": "20008052c0035fd648ff00d0018d45f920001fd6",
+      "assembly": [
+        "2ac8c3c: mov w0, #1",
+        "2ac8c40: ret ",
+        "2ac8c44: adrp x8, #0x4ab2000",
+        "2ac8c48: ldr x1, [x8, #0xb18]",
+        "2ac8c4c: br x1"
+      ]
+    },
+    {
+      "name": "Event scalable-start thunk and true",
+      "rva": "0x2a339a0",
+      "length": 20,
+      "sha256": "35a7cabfa5011a8cffaf843b548624174fabe7d91d7a4123678f6f8767dd7c3c",
+      "bytesHex": "20008052c0035fd6c80301b001dd44f920001fd6",
+      "assembly": [
+        "2a339a0: mov w0, #1",
+        "2a339a4: ret ",
+        "2a339a8: adrp x8, #0x4aac000",
+        "2a339ac: ldr x1, [x8, #0x9b8]",
+        "2a339b0: br x1"
+      ]
+    },
+    {
+      "name": "Duration duration-changed no-op thunk",
+      "rva": "0x2ac8bec",
+      "length": 16,
+      "sha256": "0fb5ff0994f0f7d05b5c2a81d2790acecbb2f19c03d29b93e6bf2557b58d0b31",
+      "bytesHex": "c0035fd648ff00d0046545f980001fd6",
+      "assembly": [
+        "2ac8bec: ret ",
+        "2ac8bf0: adrp x8, #0x4ab2000",
+        "2ac8bf4: ldr x4, [x8, #0xac8]",
+        "2ac8bf8: br x4"
+      ]
+    },
+    {
+      "name": "PickFly constructor",
+      "rva": "0x3600ddc",
+      "length": 124,
+      "sha256": "9701535f1d3669f460490711330f1e6e21cb01beca71916b7bd2d115b8bd2e0e",
+      "bytesHex": "fe0f1df8f65701a9f44f02a9f30300aa8acad0972888009008612891680200f9e00313aa23aca597488800f008c12191680200f9e00313aa1eaca597c8950090f60313aa08810b91f50313aadf0e04f8680200f90800eed2bf0e06f87fa204a97fa206a9e00313aa12aca597f44f42a9f65741a9fe0743f8c0035fd6",
+      "assembly": [
+        "3600ddc: str x30, [sp, #-0x30]!",
+        "3600de0: stp x22, x21, [sp, #0x10]",
+        "3600de4: stp x20, x19, [sp, #0x20]",
+        "3600de8: mov x19, x0",
+        "3600dec: bl #0x2a33814",
+        "3600df0: adrp x8, #0x4704000",
+        "3600df4: add x8, x8, #0xa18",
+        "3600df8: str x8, [x19]",
+        "3600dfc: mov x0, x19",
+        "3600e00: bl #0x1f6be8c",
+        "3600e04: adrp x8, #0x470b000",
+        "3600e08: add x8, x8, #0x870",
+        "3600e0c: str x8, [x19]",
+        "3600e10: mov x0, x19",
+        "3600e14: bl #0x1f6be8c",
+        "3600e18: adrp x8, #0x48b8000",
+        "3600e1c: mov x22, x19",
+        "3600e20: add x8, x8, #0x2e0",
+        "3600e24: mov x21, x19",
+        "3600e28: str xzr, [x22, #0x40]!",
+        "3600e2c: str x8, [x19]",
+        "3600e30: mov x8, #0x7000000000000000",
+        "3600e34: str xzr, [x21, #0x60]!",
+        "3600e38: stp xzr, x8, [x19, #0x48]",
+        "3600e3c: stp xzr, x8, [x19, #0x68]",
+        "3600e40: mov x0, x19",
+        "3600e44: bl #0x1f6be8c",
+        "3600e48: ldp x20, x19, [sp, #0x20]",
+        "3600e4c: ldp x22, x21, [sp, #0x10]",
+        "3600e50: ldr x30, [sp], #0x30",
+        "3600e54: ret "
+      ]
+    },
+    {
+      "name": "Forbid constructor",
+      "rva": "0x2e84a48",
+      "length": 104,
+      "sha256": "ecad65892f30c5154575477e007cbe0ee6281b44ea0fb1fce0d56c1a82b01217",
+      "bytesHex": "fe5fbda9f65701a9f44f02a9f30300aa6fbbee9708c4009008612891680200f9e00313aa089dc397a8c60090f40313aa08e11c91f70313aaf60313aa9f8e03f8680200f90800eed2ff0e05f8df8e06f87f2204a97fa205a97f2207a9e00313aaf99cc397f44f42a9",
+      "assembly": [
+        "2e84a48: stp x30, x23, [sp, #-0x30]!",
+        "2e84a4c: stp x22, x21, [sp, #0x10]",
+        "2e84a50: stp x20, x19, [sp, #0x20]",
+        "2e84a54: mov x19, x0",
+        "2e84a58: bl #0x2a33814",
+        "2e84a5c: adrp x8, #0x4704000",
+        "2e84a60: add x8, x8, #0xa18",
+        "2e84a64: str x8, [x19]",
+        "2e84a68: mov x0, x19",
+        "2e84a6c: bl #0x1f6be8c",
+        "2e84a70: adrp x8, #0x4758000",
+        "2e84a74: mov x20, x19",
+        "2e84a78: add x8, x8, #0x738",
+        "2e84a7c: mov x23, x19",
+        "2e84a80: mov x22, x19",
+        "2e84a84: str xzr, [x20, #0x38]!",
+        "2e84a88: str x8, [x19]",
+        "2e84a8c: mov x8, #0x7000000000000000",
+        "2e84a90: str xzr, [x23, #0x50]!",
+        "2e84a94: str xzr, [x22, #0x68]!",
+        "2e84a98: stp xzr, x8, [x19, #0x40]",
+        "2e84a9c: stp xzr, x8, [x19, #0x58]",
+        "2e84aa0: stp xzr, x8, [x19, #0x70]",
+        "2e84aa4: mov x0, x19",
+        "2e84aa8: bl #0x1f6be8c",
+        "2e84aac: ldp x20, x19, [sp, #0x20]"
+      ]
+    },
+    {
+      "name": "PlayAnim constructor",
+      "rva": "0x2ae2c30",
+      "length": 72,
+      "sha256": "98fee8e997f24a020def40ae7d6990993a06bf4042a2c96e56911ed79b695412",
+      "bytesHex": "fe0f1ef8f44f01a9f30300aaf642fd9708e100d008612891680200f9e00313aa8f24d29728e100f07f7e04a908e10091680200f9e00313aa8924d297f44f41a9fe0742f8c0035fd6",
+      "assembly": [
+        "2ae2c30: str x30, [sp, #-0x20]!",
+        "2ae2c34: stp x20, x19, [sp, #0x10]",
+        "2ae2c38: mov x19, x0",
+        "2ae2c3c: bl #0x2a33814",
+        "2ae2c40: adrp x8, #0x4704000",
+        "2ae2c44: add x8, x8, #0xa18",
+        "2ae2c48: str x8, [x19]",
+        "2ae2c4c: mov x0, x19",
+        "2ae2c50: bl #0x1f6be8c",
+        "2ae2c54: adrp x8, #0x4709000",
+        "2ae2c58: stp xzr, xzr, [x19, #0x40]",
+        "2ae2c5c: add x8, x8, #0x38",
+        "2ae2c60: str x8, [x19]",
+        "2ae2c64: mov x0, x19",
+        "2ae2c68: bl #0x1f6be8c",
+        "2ae2c6c: ldp x20, x19, [sp, #0x10]",
+        "2ae2c70: ldr x30, [sp], #0x20",
+        "2ae2c74: ret "
+      ]
+    },
+    {
+      "name": "PickFly actual duration selection",
+      "rva": "0x35ff6dc",
+      "length": 448,
+      "sha256": "93c44e3c1ae4f4308d33c9dcb63711c52dcd4d21e0dfcd90190bc151911393f3",
+      "bytesHex": "082c423903900191e8003036a8a400f0c1008052e20313aa083d44f900013fd6e30300aa680040b91f050071ab050054600a40f9082c42390390019148053036a8a400f0c1008052e20313aa083d44f900013fd6e30300aa23000014b80240f900af40f920f4ffb4080c40b9096341b91f01096ba1f3ff5448a900f008e142f900013fd60a00eed2692240f9e8030191ff7f04a9ea7f05a9ff2b06a9690000b56a4a40b98a0e00346082c43ce92300f9e083843c290e00b42a0d40b90b00261e5f010b6b810d00542a0940b94a0500112a0900b9e02f40f9e96340b96800001463d2009188a900b0770040b9e1f30091e2e30091e00313aae30314aa08c142f9ff1f00f900013fd6ea234729693e40b9600a40f92801080b693640b94a01170b03300191683e00b95f01096b38c18a1a082c4239970240f9e8000036a8a400f0e1031f2ae20313aa083d44f900013fd6e30300aa610040b9e00317aa68fb41f900013fd6f70300aa080040f9c80500b4080d40b9e90a40b91f01096b41050054a80240f900ad40f9e00400b4090c40b9086141b93f01086b610400540800eed2ff7f02a9e81b00f9e80240f9680100b4090d40b9ea0a40b93f010a6be1000054",
+      "assembly": [
+        "35ff6dc: ldrb w8, [x0, #0x8b]",
+        "35ff6e0: add x3, x0, #0x64",
+        "35ff6e4: tbz w8, #6, #0x35ff700",
+        "35ff6e8: adrp x8, #0x4a96000",
+        "35ff6ec: mov w1, #6",
+        "35ff6f0: mov x2, x19",
+        "35ff6f4: ldr x8, [x8, #0x878]",
+        "35ff6f8: blr x8",
+        "35ff6fc: mov x3, x0",
+        "35ff700: ldr w8, [x3]",
+        "35ff704: cmp w8, #1",
+        "35ff708: b.lt #0x35ff7bc",
+        "35ff70c: ldr x0, [x19, #0x10]",
+        "35ff710: ldrb w8, [x0, #0x8b]",
+        "35ff714: add x3, x0, #0x64",
+        "35ff718: tbz w8, #6, #0x35ff7c0",
+        "35ff71c: adrp x8, #0x4a96000",
+        "35ff720: mov w1, #6",
+        "35ff724: mov x2, x19",
+        "35ff728: ldr x8, [x8, #0x878]",
+        "35ff72c: blr x8",
+        "35ff730: mov x3, x0",
+        "35ff734: b #0x35ff7c0",
+        "35ff738: ldr x24, [x21]",
+        "35ff73c: ldr x0, [x24, #0x158]",
+        "35ff740: cbz x0, #0x35ff5c4",
+        "35ff744: ldr w8, [x0, #0xc]",
+        "35ff748: ldr w9, [x24, #0x160]",
+        "35ff74c: cmp w8, w9",
+        "35ff750: b.ne #0x35ff5c4",
+        "35ff754: adrp x8, #0x4b2a000",
+        "35ff758: ldr x8, [x8, #0x5c0]",
+        "35ff75c: blr x8",
+        "35ff760: mov x10, #0x7000000000000000",
+        "35ff764: ldr x9, [x19, #0x40]",
+        "35ff768: add x8, sp, #0x40",
+        "35ff76c: stp xzr, xzr, [sp, #0x40]",
+        "35ff770: stp x10, xzr, [sp, #0x50]",
+        "35ff774: stp xzr, x10, [sp, #0x60]",
+        "35ff778: cbnz x9, #0x35ff784",
+        "35ff77c: ldr w10, [x19, #0x48]",
+        "35ff780: cbz w10, #0x35ff950",
+        "35ff784: ldur q0, [x19, #0x48]",
+        "35ff788: str x9, [sp, #0x40]",
+        "35ff78c: stur q0, [sp, #0x48]",
+        "35ff790: cbz x9, #0x35ff954",
+        "35ff794: ldr w10, [x9, #0xc]",
+        "35ff798: fmov w11, s0",
+        "35ff79c: cmp w10, w11",
+        "35ff7a0: b.ne #0x35ff950",
+        "35ff7a4: ldr w10, [x9, #8]",
+        "35ff7a8: add w10, w10, #1",
+        "35ff7ac: str w10, [x9, #8]",
+        "35ff7b0: ldr x0, [sp, #0x58]",
+        "35ff7b4: ldr w9, [sp, #0x60]",
+        "35ff7b8: b #0x35ff958",
+        "35ff7bc: add x3, x19, #0x34",
+        "35ff7c0: adrp x8, #0x4b30000",
+        "35ff7c4: ldr w23, [x3]",
+        "35ff7c8: add x1, sp, #0x3c",
+        "35ff7cc: add x2, sp, #0x38",
+        "35ff7d0: mov x0, x19",
+        "35ff7d4: mov x3, x20",
+        "35ff7d8: ldr x8, [x8, #0x580]",
+        "35ff7dc: str xzr, [sp, #0x38]",
+        "35ff7e0: blr x8",
+        "35ff7e4: ldp w10, w8, [sp, #0x38]",
+        "35ff7e8: ldr w9, [x19, #0x3c]",
+        "35ff7ec: ldr x0, [x19, #0x10]",
+        "35ff7f0: add w8, w9, w8",
+        "35ff7f4: ldr w9, [x19, #0x34]",
+        "35ff7f8: add w10, w10, w23",
+        "35ff7fc: add x3, x0, #0x4c",
+        "35ff800: str w8, [x19, #0x3c]",
+        "35ff804: cmp w10, w9",
+        "35ff808: csel w24, w9, w10, gt",
+        "35ff80c: ldrb w8, [x0, #0x8b]",
+        "35ff810: ldr x23, [x20]",
+        "35ff814: tbz w8, #0, #0x35ff830",
+        "35ff818: adrp x8, #0x4a96000",
+        "35ff81c: mov w1, wzr",
+        "35ff820: mov x2, x19",
+        "35ff824: ldr x8, [x8, #0x878]",
+        "35ff828: blr x8",
+        "35ff82c: mov x3, x0",
+        "35ff830: ldr w1, [x3]",
+        "35ff834: mov x0, x23",
+        "35ff838: ldr x8, [x27, #0x3f0]",
+        "35ff83c: blr x8",
+        "35ff840: mov x23, x0",
+        "35ff844: ldr x8, [x0]",
+        "35ff848: cbz x8, #0x35ff900",
+        "35ff84c: ldr w8, [x8, #0xc]",
+        "35ff850: ldr w9, [x23, #8]",
+        "35ff854: cmp w8, w9",
+        "35ff858: b.ne #0x35ff900",
+        "35ff85c: ldr x8, [x21]",
+        "35ff860: ldr x0, [x8, #0x158]",
+        "35ff864: cbz x0, #0x35ff900",
+        "35ff868: ldr w9, [x0, #0xc]",
+        "35ff86c: ldr w8, [x8, #0x160]",
+        "35ff870: cmp w9, w8",
+        "35ff874: b.ne #0x35ff900",
+        "35ff878: mov x8, #0x7000000000000000",
+        "35ff87c: stp xzr, xzr, [sp, #0x20]",
+        "35ff880: str x8, [sp, #0x30]",
+        "35ff884: ldr x8, [x23]",
+        "35ff888: cbz x8, #0x35ff8b4",
+        "35ff88c: ldr w9, [x8, #0xc]",
+        "35ff890: ldr w10, [x23, #8]",
+        "35ff894: cmp w9, w10",
+        "35ff898: b.ne #0x35ff8b4"
+      ]
+    }
+  ],
+  "rescaleFixtures": [
+    {
+      "oldActionMs": 500,
+      "newActionMs": 500,
+      "eventLengthsBefore": [
+        500,
+        500,
+        400
+      ],
+      "eventLengthsAfter": [
+        500,
+        500,
+        400
+      ],
+      "isDurationClass": true,
+      "eventStartsBefore": [
+        0,
+        0,
+        0
+      ],
+      "eventStartsAfter": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "oldActionMs": 500,
+      "newActionMs": 375,
+      "eventLengthsBefore": [
+        500,
+        500,
+        400
+      ],
+      "eventLengthsAfter": [
+        375,
+        375,
+        300
+      ],
+      "isDurationClass": true,
+      "eventStartsBefore": [
+        0,
+        0,
+        0
+      ],
+      "eventStartsAfter": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "oldActionMs": 500,
+      "newActionMs": 200,
+      "eventLengthsBefore": [
+        500,
+        500,
+        400
+      ],
+      "eventLengthsAfter": [
+        200,
+        200,
+        160
+      ],
+      "isDurationClass": true,
+      "eventStartsBefore": [
+        0,
+        0,
+        0
+      ],
+      "eventStartsAfter": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "oldActionMs": 2000,
+      "newActionMs": 750,
+      "eventLengthsBefore": [
+        2000,
+        2000
+      ],
+      "eventLengthsAfter": [
+        750,
+        750
+      ],
+      "isDurationClass": true,
+      "eventStartsBefore": [
+        0,
+        0
+      ],
+      "eventStartsAfter": [
+        0,
+        0
+      ]
+    },
+    {
+      "oldActionMs": 2000,
+      "newActionMs": 1000,
+      "eventLengthsBefore": [
+        2000,
+        2000
+      ],
+      "eventLengthsAfter": [
+        1000,
+        1000
+      ],
+      "isDurationClass": true,
+      "eventStartsBefore": [
+        0,
+        0
+      ],
+      "eventStartsAfter": [
+        0,
+        0
+      ]
+    },
+    {
+      "oldActionMs": 2000,
+      "newActionMs": 1500,
+      "eventLengthsBefore": [
+        2000,
+        2000
+      ],
+      "eventLengthsAfter": [
+        1500,
+        1500
+      ],
+      "isDurationClass": true,
+      "eventStartsBefore": [
+        0,
+        0
+      ],
+      "eventStartsAfter": [
+        0,
+        0
+      ]
+    },
+    {
+      "oldActionMs": 2000,
+      "newActionMs": 2000,
+      "eventLengthsBefore": [
+        2000,
+        2000
+      ],
+      "eventLengthsAfter": [
+        2000,
+        2000
+      ],
+      "isDurationClass": true,
+      "eventStartsBefore": [
+        0,
+        0
+      ],
+      "eventStartsAfter": [
+        0,
+        0
+      ]
+    },
+    {
+      "oldActionMs": 2000,
+      "newActionMs": 2500,
+      "eventLengthsBefore": [
+        2000,
+        2000
+      ],
+      "eventLengthsAfter": [
+        2500,
+        2500
+      ],
+      "isDurationClass": true,
+      "eventStartsBefore": [
+        0,
+        0
+      ],
+      "eventStartsAfter": [
+        0,
+        0
+      ]
+    },
+    {
+      "oldActionMs": 2000,
+      "newActionMs": 3000,
+      "eventLengthsBefore": [
+        2000,
+        2000
+      ],
+      "eventLengthsAfter": [
+        3000,
+        3000
+      ],
+      "isDurationClass": true,
+      "eventStartsBefore": [
+        0,
+        0
+      ],
+      "eventStartsAfter": [
+        0,
+        0
+      ]
+    },
+    {
+      "oldActionMs": 2000,
+      "newActionMs": 3500,
+      "eventLengthsBefore": [
+        2000,
+        2000
+      ],
+      "eventLengthsAfter": [
+        3500,
+        3500
+      ],
+      "isDurationClass": true,
+      "eventStartsBefore": [
+        0,
+        0
+      ],
+      "eventStartsAfter": [
+        0,
+        0
+      ]
+    },
+    {
+      "oldActionMs": 750,
+      "newActionMs": 562,
+      "eventLengthsBefore": [
+        750,
+        750
+      ],
+      "eventLengthsAfter": [
+        562,
+        562
+      ],
+      "isDurationClass": true,
+      "eventStartsBefore": [
+        0,
+        0
+      ],
+      "eventStartsAfter": [
+        0,
+        0
+      ]
+    },
+    {
+      "oldActionMs": 1000,
+      "newActionMs": 750,
+      "eventLengthsBefore": [
+        1000,
+        1000
+      ],
+      "eventLengthsAfter": [
+        750,
+        750
+      ],
+      "isDurationClass": true,
+      "eventStartsBefore": [
+        0,
+        0
+      ],
+      "eventStartsAfter": [
+        0,
+        0
+      ]
+    },
+    {
+      "oldActionMs": 1500,
+      "newActionMs": 1125,
+      "eventLengthsBefore": [
+        1500,
+        1500
+      ],
+      "eventLengthsAfter": [
+        1125,
+        1125
+      ],
+      "isDurationClass": true,
+      "eventStartsBefore": [
+        0,
+        0
+      ],
+      "eventStartsAfter": [
+        0,
+        0
+      ]
+    },
+    {
+      "oldActionMs": 2000,
+      "newActionMs": 1500,
+      "eventLengthsBefore": [
+        2000,
+        2000
+      ],
+      "eventLengthsAfter": [
+        1500,
+        1500
+      ],
+      "isDurationClass": true,
+      "eventStartsBefore": [
+        0,
+        0
+      ],
+      "eventStartsAfter": [
+        0,
+        0
+      ]
+    },
+    {
+      "oldActionMs": 2500,
+      "newActionMs": 1875,
+      "eventLengthsBefore": [
+        2500,
+        2500
+      ],
+      "eventLengthsAfter": [
+        1875,
+        1875
+      ],
+      "isDurationClass": true,
+      "eventStartsBefore": [
+        0,
+        0
+      ],
+      "eventStartsAfter": [
+        0,
+        0
+      ]
+    },
+    {
+      "oldActionMs": 3000,
+      "newActionMs": 2250,
+      "eventLengthsBefore": [
+        3000,
+        3000
+      ],
+      "eventLengthsAfter": [
+        2250,
+        2250
+      ],
+      "isDurationClass": true,
+      "eventStartsBefore": [
+        0,
+        0
+      ],
+      "eventStartsAfter": [
+        0,
+        0
+      ]
+    },
+    {
+      "oldActionMs": 3500,
+      "newActionMs": 2625,
+      "eventLengthsBefore": [
+        3500,
+        3500
+      ],
+      "eventLengthsAfter": [
+        2625,
+        2625
+      ],
+      "isDurationClass": true,
+      "eventStartsBefore": [
+        0,
+        0
+      ],
+      "eventStartsAfter": [
+        0,
+        0
+      ]
+    }
+  ],
+  "tickStartFixtures": [
+    {
+      "oldActionMs": 500,
+      "newActionMs": 375,
+      "eventLengthsBefore": [
+        0
+      ],
+      "eventLengthsAfter": [
+        0
+      ],
+      "isDurationClass": false,
+      "eventStartsBefore": [
+        6
+      ],
+      "eventStartsAfter": [
+        5
+      ]
+    },
+    {
+      "oldActionMs": 500,
+      "newActionMs": 200,
+      "eventLengthsBefore": [
+        0
+      ],
+      "eventLengthsAfter": [
+        0
+      ],
+      "isDurationClass": false,
+      "eventStartsBefore": [
+        6
+      ],
+      "eventStartsAfter": [
+        2
+      ]
+    },
+    {
+      "oldActionMs": 500,
+      "newActionMs": 375,
+      "eventLengthsBefore": [
+        0
+      ],
+      "eventLengthsAfter": [
+        0
+      ],
+      "isDurationClass": true,
+      "eventStartsBefore": [
+        6
+      ],
+      "eventStartsAfter": [
+        5
+      ]
+    }
+  ],
+  "physicalFixtures": [
+    {
+      "flyTimeMs": 400,
+      "actorDeltas": [
+        66,
+        66,
+        66,
+        66,
+        66,
+        66
+      ],
+      "validController": true,
+      "initialYRaw": 0,
+      "motionSetupRequests": [
+        {
+          "operation": "nativeMotionSetup",
+          "flyTimeMs": 400,
+          "distance": 0,
+          "gravity": 4294966846
+        }
+      ],
+      "samples": [
+        {
+          "stage": "enter-prefix-installed",
+          "physicalY": 0,
+          "motionClock": 0,
+          "curveHeightRaw": 0,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x200000",
+          "commits": []
+        },
+        {
+          "stage": "actor-66",
+          "physicalY": 495,
+          "motionClock": 66,
+          "curveHeightRaw": 495,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 495,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              495,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-132",
+          "physicalY": 795,
+          "motionClock": 132,
+          "curveHeightRaw": 795,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 795,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              795,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-198",
+          "physicalY": 899,
+          "motionClock": 198,
+          "curveHeightRaw": 899,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 899,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              899,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-264",
+          "physicalY": 807,
+          "motionClock": 264,
+          "curveHeightRaw": 807,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 807,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              807,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-330",
+          "physicalY": 519,
+          "motionClock": 330,
+          "curveHeightRaw": 519,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 519,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              519,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-396",
+          "physicalY": 35,
+          "motionClock": 396,
+          "curveHeightRaw": 35,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 35,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              35,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actual-event-leave",
+          "physicalY": 35,
+          "motionClock": 396,
+          "curveHeightRaw": 35,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 35,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        },
+        {
+          "stage": "actor-after-leave-1",
+          "physicalY": 0,
+          "motionClock": 396,
+          "curveHeightRaw": 35,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": [
+            [
+              123,
+              0,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-after-leave-2",
+          "physicalY": 0,
+          "motionClock": 396,
+          "curveHeightRaw": 35,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        },
+        {
+          "stage": "actor-after-leave-3",
+          "physicalY": 0,
+          "motionClock": 396,
+          "curveHeightRaw": 35,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        },
+        {
+          "stage": "actor-after-leave-4",
+          "physicalY": 0,
+          "motionClock": 396,
+          "curveHeightRaw": 35,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        }
+      ]
+    },
+    {
+      "flyTimeMs": 300,
+      "actorDeltas": [
+        66,
+        66,
+        66,
+        66
+      ],
+      "validController": true,
+      "initialYRaw": 0,
+      "motionSetupRequests": [
+        {
+          "operation": "nativeMotionSetup",
+          "flyTimeMs": 300,
+          "distance": 0,
+          "gravity": 4294966846
+        }
+      ],
+      "samples": [
+        {
+          "stage": "enter-prefix-installed",
+          "physicalY": 0,
+          "motionClock": 0,
+          "curveHeightRaw": 0,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x200000",
+          "commits": []
+        },
+        {
+          "stage": "actor-66",
+          "physicalY": 347,
+          "motionClock": 66,
+          "curveHeightRaw": 347,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 347,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              347,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-132",
+          "physicalY": 498,
+          "motionClock": 132,
+          "curveHeightRaw": 498,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 498,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              498,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-198",
+          "physicalY": 454,
+          "motionClock": 198,
+          "curveHeightRaw": 454,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 454,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              454,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-264",
+          "physicalY": 213,
+          "motionClock": 264,
+          "curveHeightRaw": 213,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 213,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              213,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actual-event-leave",
+          "physicalY": 213,
+          "motionClock": 264,
+          "curveHeightRaw": 213,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 213,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        },
+        {
+          "stage": "actor-after-leave-1",
+          "physicalY": 0,
+          "motionClock": 264,
+          "curveHeightRaw": 213,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": [
+            [
+              123,
+              0,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-after-leave-2",
+          "physicalY": 0,
+          "motionClock": 264,
+          "curveHeightRaw": 213,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        },
+        {
+          "stage": "actor-after-leave-3",
+          "physicalY": 0,
+          "motionClock": 264,
+          "curveHeightRaw": 213,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        },
+        {
+          "stage": "actor-after-leave-4",
+          "physicalY": 0,
+          "motionClock": 264,
+          "curveHeightRaw": 213,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        }
+      ]
+    },
+    {
+      "flyTimeMs": 300,
+      "actorDeltas": [
+        66,
+        66,
+        66,
+        66,
+        36
+      ],
+      "validController": true,
+      "initialYRaw": 0,
+      "motionSetupRequests": [
+        {
+          "operation": "nativeMotionSetup",
+          "flyTimeMs": 300,
+          "distance": 0,
+          "gravity": 4294966846
+        }
+      ],
+      "samples": [
+        {
+          "stage": "enter-prefix-installed",
+          "physicalY": 0,
+          "motionClock": 0,
+          "curveHeightRaw": 0,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x200000",
+          "commits": []
+        },
+        {
+          "stage": "actor-66",
+          "physicalY": 347,
+          "motionClock": 66,
+          "curveHeightRaw": 347,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 347,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              347,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-132",
+          "physicalY": 498,
+          "motionClock": 132,
+          "curveHeightRaw": 498,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 498,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              498,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-198",
+          "physicalY": 454,
+          "motionClock": 198,
+          "curveHeightRaw": 454,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 454,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              454,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-264",
+          "physicalY": 213,
+          "motionClock": 264,
+          "curveHeightRaw": 213,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 213,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              213,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-300",
+          "physicalY": 0,
+          "motionClock": 300,
+          "curveHeightRaw": 0,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              0,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actual-event-leave",
+          "physicalY": 0,
+          "motionClock": 300,
+          "curveHeightRaw": 0,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        },
+        {
+          "stage": "actor-after-leave-1",
+          "physicalY": 0,
+          "motionClock": 300,
+          "curveHeightRaw": 0,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": [
+            [
+              123,
+              0,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-after-leave-2",
+          "physicalY": 0,
+          "motionClock": 300,
+          "curveHeightRaw": 0,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        },
+        {
+          "stage": "actor-after-leave-3",
+          "physicalY": 0,
+          "motionClock": 300,
+          "curveHeightRaw": 0,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        },
+        {
+          "stage": "actor-after-leave-4",
+          "physicalY": 0,
+          "motionClock": 300,
+          "curveHeightRaw": 0,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        }
+      ]
+    },
+    {
+      "flyTimeMs": 160,
+      "actorDeltas": [
+        66,
+        66
+      ],
+      "validController": true,
+      "initialYRaw": 0,
+      "motionSetupRequests": [
+        {
+          "operation": "nativeMotionSetup",
+          "flyTimeMs": 160,
+          "distance": 0,
+          "gravity": 4294966846
+        }
+      ],
+      "samples": [
+        {
+          "stage": "enter-prefix-installed",
+          "physicalY": 0,
+          "motionClock": 0,
+          "curveHeightRaw": 0,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x200000",
+          "commits": []
+        },
+        {
+          "stage": "actor-66",
+          "physicalY": 139,
+          "motionClock": 66,
+          "curveHeightRaw": 139,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 139,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              139,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-132",
+          "physicalY": 83,
+          "motionClock": 132,
+          "curveHeightRaw": 83,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 83,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              83,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actual-event-leave",
+          "physicalY": 83,
+          "motionClock": 132,
+          "curveHeightRaw": 83,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 83,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        },
+        {
+          "stage": "actor-after-leave-1",
+          "physicalY": 0,
+          "motionClock": 132,
+          "curveHeightRaw": 83,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": [
+            [
+              123,
+              0,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-after-leave-2",
+          "physicalY": 0,
+          "motionClock": 132,
+          "curveHeightRaw": 83,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        },
+        {
+          "stage": "actor-after-leave-3",
+          "physicalY": 0,
+          "motionClock": 132,
+          "curveHeightRaw": 83,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        },
+        {
+          "stage": "actor-after-leave-4",
+          "physicalY": 0,
+          "motionClock": 132,
+          "curveHeightRaw": 83,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        }
+      ]
+    },
+    {
+      "flyTimeMs": 160,
+      "actorDeltas": [
+        66,
+        66,
+        28
+      ],
+      "validController": true,
+      "initialYRaw": 0,
+      "motionSetupRequests": [
+        {
+          "operation": "nativeMotionSetup",
+          "flyTimeMs": 160,
+          "distance": 0,
+          "gravity": 4294966846
+        }
+      ],
+      "samples": [
+        {
+          "stage": "enter-prefix-installed",
+          "physicalY": 0,
+          "motionClock": 0,
+          "curveHeightRaw": 0,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x200000",
+          "commits": []
+        },
+        {
+          "stage": "actor-66",
+          "physicalY": 139,
+          "motionClock": 66,
+          "curveHeightRaw": 139,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 139,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              139,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-132",
+          "physicalY": 83,
+          "motionClock": 132,
+          "curveHeightRaw": 83,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 83,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              83,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-160",
+          "physicalY": 0,
+          "motionClock": 160,
+          "curveHeightRaw": 0,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              0,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actual-event-leave",
+          "physicalY": 0,
+          "motionClock": 160,
+          "curveHeightRaw": 0,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        },
+        {
+          "stage": "actor-after-leave-1",
+          "physicalY": 0,
+          "motionClock": 160,
+          "curveHeightRaw": 0,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": [
+            [
+              123,
+              0,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-after-leave-2",
+          "physicalY": 0,
+          "motionClock": 160,
+          "curveHeightRaw": 0,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        },
+        {
+          "stage": "actor-after-leave-3",
+          "physicalY": 0,
+          "motionClock": 160,
+          "curveHeightRaw": 0,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        },
+        {
+          "stage": "actor-after-leave-4",
+          "physicalY": 0,
+          "motionClock": 160,
+          "curveHeightRaw": 0,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        }
+      ]
+    },
+    {
+      "flyTimeMs": 300,
+      "actorDeltas": [
+        66,
+        66,
+        66
+      ],
+      "validController": true,
+      "initialYRaw": 0,
+      "motionSetupRequests": [
+        {
+          "operation": "nativeMotionSetup",
+          "flyTimeMs": 300,
+          "distance": 0,
+          "gravity": 4294966846
+        }
+      ],
+      "samples": [
+        {
+          "stage": "enter-prefix-installed",
+          "physicalY": 0,
+          "motionClock": 0,
+          "curveHeightRaw": 0,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x200000",
+          "commits": []
+        },
+        {
+          "stage": "actor-66",
+          "physicalY": 347,
+          "motionClock": 66,
+          "curveHeightRaw": 347,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 347,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              347,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-132",
+          "physicalY": 498,
+          "motionClock": 132,
+          "curveHeightRaw": 498,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 498,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              498,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-198",
+          "physicalY": 454,
+          "motionClock": 198,
+          "curveHeightRaw": 454,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 454,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              454,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actual-event-leave",
+          "physicalY": 454,
+          "motionClock": 198,
+          "curveHeightRaw": 454,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 454,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        },
+        {
+          "stage": "actor-after-leave-1",
+          "physicalY": 241,
+          "motionClock": 198,
+          "curveHeightRaw": 454,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 66,
+          "appliedHeightAccumulator80": 241,
+          "eventMotionHandle": "0x0",
+          "commits": [
+            [
+              123,
+              241,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-after-leave-2",
+          "physicalY": 0,
+          "motionClock": 198,
+          "curveHeightRaw": 454,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": [
+            [
+              123,
+              0,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-after-leave-3",
+          "physicalY": 0,
+          "motionClock": 198,
+          "curveHeightRaw": 454,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        },
+        {
+          "stage": "actor-after-leave-4",
+          "physicalY": 0,
+          "motionClock": 198,
+          "curveHeightRaw": 454,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        }
+      ]
+    },
+    {
+      "flyTimeMs": 160,
+      "actorDeltas": [
+        66
+      ],
+      "validController": true,
+      "initialYRaw": 0,
+      "motionSetupRequests": [
+        {
+          "operation": "nativeMotionSetup",
+          "flyTimeMs": 160,
+          "distance": 0,
+          "gravity": 4294966846
+        }
+      ],
+      "samples": [
+        {
+          "stage": "enter-prefix-installed",
+          "physicalY": 0,
+          "motionClock": 0,
+          "curveHeightRaw": 0,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x200000",
+          "commits": []
+        },
+        {
+          "stage": "actor-66",
+          "physicalY": 139,
+          "motionClock": 66,
+          "curveHeightRaw": 139,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 139,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              139,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actual-event-leave",
+          "physicalY": 139,
+          "motionClock": 66,
+          "curveHeightRaw": 139,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 139,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        },
+        {
+          "stage": "actor-after-leave-1",
+          "physicalY": 0,
+          "motionClock": 66,
+          "curveHeightRaw": 139,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": [
+            [
+              123,
+              0,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-after-leave-2",
+          "physicalY": 0,
+          "motionClock": 66,
+          "curveHeightRaw": 139,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        },
+        {
+          "stage": "actor-after-leave-3",
+          "physicalY": 0,
+          "motionClock": 66,
+          "curveHeightRaw": 139,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        },
+        {
+          "stage": "actor-after-leave-4",
+          "physicalY": 0,
+          "motionClock": 66,
+          "curveHeightRaw": 139,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        }
+      ]
+    },
+    {
+      "flyTimeMs": 300,
+      "actorDeltas": [
+        66,
+        66,
+        66,
+        66
+      ],
+      "validController": true,
+      "initialYRaw": 1000,
+      "motionSetupRequests": [
+        {
+          "operation": "nativeMotionSetup",
+          "flyTimeMs": 300,
+          "distance": 0,
+          "gravity": 4294966846
+        }
+      ],
+      "samples": [
+        {
+          "stage": "enter-prefix-installed",
+          "physicalY": 1000,
+          "motionClock": 0,
+          "curveHeightRaw": 0,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x200000",
+          "commits": []
+        },
+        {
+          "stage": "actor-66",
+          "physicalY": 1347,
+          "motionClock": 66,
+          "curveHeightRaw": 347,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 347,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              1347,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-132",
+          "physicalY": 1498,
+          "motionClock": 132,
+          "curveHeightRaw": 498,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 498,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              1498,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-198",
+          "physicalY": 1454,
+          "motionClock": 198,
+          "curveHeightRaw": 454,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 454,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              1454,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-264",
+          "physicalY": 1213,
+          "motionClock": 264,
+          "curveHeightRaw": 213,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 213,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              1213,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actual-event-leave",
+          "physicalY": 1213,
+          "motionClock": 264,
+          "curveHeightRaw": 213,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 213,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        },
+        {
+          "stage": "actor-after-leave-1",
+          "physicalY": 1000,
+          "motionClock": 264,
+          "curveHeightRaw": 213,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 66,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": [
+            [
+              123,
+              1000,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-after-leave-2",
+          "physicalY": 360,
+          "motionClock": 264,
+          "curveHeightRaw": 213,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 132,
+          "appliedHeightAccumulator80": -640,
+          "eventMotionHandle": "0x0",
+          "commits": [
+            [
+              123,
+              360,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-after-leave-3",
+          "physicalY": 0,
+          "motionClock": 264,
+          "curveHeightRaw": 213,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": [
+            [
+              123,
+              0,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-after-leave-4",
+          "physicalY": 0,
+          "motionClock": 264,
+          "curveHeightRaw": 213,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        }
+      ]
+    }
+  ],
+  "classGate": {
+    "requestedDescriptorGetterRva": "0x2ac8a04",
+    "requestedNameRva": "0x10d8064",
+    "requestedName": "AGE::DurationEvent",
+    "tickBaseGetterRva": "0x2a33c34",
+    "tickBaseNameRva": "0x103b2d0",
+    "tickBaseName": "AGE::TickEvent",
+    "tickDirectBaseRegistrationSlot": "0x4aaca88",
+    "commonEventBaseSlot": "0x4aac9a0",
+    "setBehaviourConstructorBase": "0x2a33d0c"
+  },
+  "adaptation": {
+    "sourceBuilder": "tools/extraction/native_arthur_knockup_full_sequence_fixtures.py",
+    "sourceSha256": "0fe6376c0d1b87635fb1ac70240efe23e53b2bbb36b8815ae0ed7f163fdbbe04",
+    "adaptedFixtureSha256": "66022e958a2e539a8b00bbaa06ed171a134d086bd317c8baee5b4f5bb09de5be",
+    "adaptedFixtureSource": "def sequence(fly_time,actor_deltas,initialYRaw=0,validController=True):\n actorSteps=len(actor_deltas)\n ready=True;oldCount=0\n initialY=initialYRaw;groundY=0\n u=Uc(UC_ARCH_ARM64,UC_MODE_ARM)\n for a,n in[(0x2399000,4096),(0x358c000,4096),(0x358e000,4096),(0x10fa000,4096),(0x4b2a000,4096),(0x4b5e000,4096),(0x35ff000,0x2000),(0x3878000,4096),(0x28f8000,4096),(0x4ab5000,4096),(0x4ad0000,4096),(0x49af000,4096),(0x49b0000,4096),(0x4acf000,4096),(0x4a49000,4096),(0x4b30000,4096),(0x4b6c000,4096),(0x4aa0000,4096),(0x4a58000,4096),(0x4a1e000,4096),(0x4bc1000,4096),(0x220000,0x10000),(0x2238000,4096),(0x223b000,8192),(0x386e000,0x3000),(0x4324000,4096),(0x4bef000,4096),(0x4bf8000,4096),(0x4b4f000,4096),(0x4b52000,4096),(0x4a43000,4096),(0x4a4e000,4096),(0x100000,4096),(0x200000,0x10000),(0x300000,0x10000)]:u.mem_map(a,n)\n for a,n in[(0x2399cf0,0x48),(0x3600338,0x5d8),(0x386fb64,0x1c8),(0x28f8150,0xa0),(0x223b774,0xb0),(0x223b758,8),(0x358c608,0xa8),(0x358e244,0xd8),(0x358ea6c,0x350),(0x35ff444,0xe64),(0x386f888,0x1e0),(0x386fea8,8),(0x38780c0,0xc4),(0x28f84dc,0x21c),(0x223b830,0x164),(0x223baf4,0x180),(0x223c1c0,0x48),(0x223c278,0x84),(0x223836c,0x54),(0x4324138,0x220),(0x386efa0,0x8c8),(0x3870064,0x5c),(0x386ffd8,0x8c)]:u.mem_write(a,data(a,n))\n Q=lambda a,v:u.mem_write(a,struct.pack('<Q',v&0xffffffffffffffff));W=lambda a,v:u.mem_write(a,struct.pack('<I',v&0xffffffff));B=lambda a,v:u.mem_write(a,bytes([v]));R=lambda a:struct.unpack('<i',u.mem_read(a,4))[0]\n RET=0x100000;NOP=RET+16;POINT=RET+32;COMMIT=RET+48;NOTIFY=RET+64;LOOKUP=RET+80;ALLOC=RET+96;EXTRAS=RET+112;PARAM=RET+128;FALSE=RET+144;COPY=RET+160\n for a in[RET,NOP,POINT,COMMIT,NOTIFY,LOOKUP,ALLOC,EXTRAS,PARAM,FALSE,COPY]:u.mem_write(a,bytes.fromhex('c0035fd6'))\n motion=0x200000;mvt=0x201000;zero=0x202000;one=0x203000;C=0x204000;entity=0x205000;owner=0x206000;vt=0x207000;items=0x208000\n Q(motion,mvt);W(motion+0xc,7);Q(motion+0x18,1);Q(motion+0x20,1);Q(mvt+0x68,0x223baf4);Q(mvt+0x70,0x223c278);Q(mvt+0xc0,0x223c1c0)\n Q(0x4bf8100,zero);Q(zero,0);Q(0x4bf8150,one);Q(one,1);Q(one+8,1)\n for s,v in[(0x4bef8e0,0x43241ac),(0x4bef8d8,0x4324138),(0x4a43758,0x223bb80),(0x4a434c8,0x223836c),(0x4b4f9c0,0x3870064),(0x4b4f9b0,0x386ffd8),(0x4b523f8,POINT),(0x4a4ea10,NOP)]:Q(s,v)\n Q(C+0x68,entity);Q(entity+0x30,owner);B(entity+0xf3,1);Q(owner,vt);Q(vt+0x138,COMMIT);Q(vt+0x1b8,NOTIFY);W(owner+0xb0,groundY);Q(C+0x10,items);W(C+0x2c,1);Q(items,motion);W(items+8,7);W(owner+0x90,123);W(owner+0x94,initialY);W(owner+0x98,456);B(owner+0x9d,1)\n \n u.mem_write(0x10fa733,TABLE)\n event=0x20d000;template=0x20e000;execution=0x20f000;actor=0x20b000;targetHandle=0x20c000;emptyHandle=0x20c100\n Q(event+0x10,template);W(event+0x34,fly_time);W(event+0x3c,-45);W(template+0x4c,-1);W(template+0x50,1);W(template+0x54,-45);B(template+0x8a,1);W(template+0x7c,0x3dcccccd)\n Q(execution,0x220000);W(execution+8,23);W(0x22000c,23);W(0x220008,10);Q(0x220000+0x1d0,0x221000);Q(targetHandle,actor);W(targetHandle+8,17);W(actor+0xc,17);W(actor+8,10);Q(actor+0x2f0,entity);B(entity+0xf4,int(ready));B(entity+0xf3,0);Q(entity+0xb0,C);W(entity+0xb8,8);W(C+0xc,8);W(C+8,10);W(motion+8,10)\n Q(C+0x68,entity);W(entity+0xc,11);W(entity+8,10);W(C+0x70,11);W(C+0x2c,oldCount);W(C+0x28,16);\n for j in range(oldCount):Q(items+j*24,0x225000+j*0x100);W(items+j*24+8,7);W(0x22500c+j*0x100,7);W(0x225008+j*0x100,10);\n Q(mvt+0xa8,0x223b830);Q(mvt+0x10,NOP)\n Q(0x49b0070,0x224000);Q(0x49b0c88,0x224010);Q(0x49afff0,0x222000);Q(0x222000,0x222100);Q(0x222100,0x222200);Q(0x222200+0x3a0,0x222400);Q(0x222200+0x3e8,0x222300);Q(0x49b0050,0x224020)\n if validController:Q(actor+0x158,0x226000);W(actor+0x160,21);W(0x22600c,21);Q(0x226010,actor)\n Q(0x223000,0x223100);Q(0x223100+0x208,0x223200)\n for slot,target in[(0x4a4e9e8,FALSE),(0x4bc1680,NOP),(0x4a436e8,0x223b758),(0x4aa0698,0x28f8150),(0x4aa06a8,0x28f81a0),(0x4aa0688,0x28f8098),(0x4b4f920,0x386fb64),(0x4b2a760,0x358e2b0),(0x4a4ea60,NOP),(0x4b2a5c0,0x358c608),(0x4b2a750,0x358e244),(0x4b2a800,0x358ea6c),(0x4b5e600,NOP),(0x4b5e220,NOP),(0x4bc1a98,NOP),(0x4bc1678,NOP),(0x4a4e9c8,NOP),(0x4ab5270,NOP),(0x4ad03f0,LOOKUP),(0x4b6cc20,ALLOC),(0x4b30580,EXTRAS),(0x4acff78,PARAM),(0x4a49a78,FALSE),(0x4b4f970,0x386fea8),(0x4b4f910,0x386f888),(0x4b4ff60,0x38780c0),(0x4aa0708,0x28f84dc),(0x4a58680,0x2399cf0),(0x4ab5280,NOP),(0x4a1e7a0,COPY)]:Q(slot,target)\n calls=[];commits=[]\n def hook(c,a,n,_):\n  if a==0x223b830:calls.append({'operation':'nativeMotionSetup','flyTimeMs':c.reg_read(UC_ARM64_REG_W1),'distance':c.reg_read(UC_ARM64_REG_W2),'gravity':c.reg_read(UC_ARM64_REG_W3)})\n  elif a==RET:c.emu_stop()\n  elif a==LOOKUP:\n   calls.append({'operation':'lookupActor','id':c.reg_read(UC_ARM64_REG_W1)});c.reg_write(UC_ARM64_REG_X0,targetHandle if c.reg_read(UC_ARM64_REG_W1)==1 else emptyHandle)\n  elif a==ALLOC:\n   out=c.reg_read(UC_ARM64_REG_X8);Q(out,motion);W(out+8,7);Q(out+16,0);calls.append({'operation':'allocatePreparedContext'})\n  elif a==EXTRAS:W(c.reg_read(UC_ARM64_REG_X1),0);W(c.reg_read(UC_ARM64_REG_X2),0)\n  elif a==PARAM:c.reg_write(UC_ARM64_REG_X0,0x223000)\n  elif a==FALSE:c.reg_write(UC_ARM64_REG_W0,0)\n  elif a==COPY:\n   dest=c.reg_read(UC_ARM64_REG_X0);source=c.reg_read(UC_ARM64_REG_X1);c.mem_write(dest,bytes(c.mem_read(source,24))if source else bytes(24))\n  elif a==POINT:c.reg_write(UC_ARM64_REG_X0,c.reg_read(UC_ARM64_REG_X0)+0x90)\n  elif a==COMMIT:\n   packet=bytes(c.mem_read(c.reg_read(UC_ARM64_REG_X1),16));c.mem_write(owner+0x90,packet);commits.append(list(struct.unpack_from('<3i',packet)))\n u.hook_add(UC_HOOK_CODE,hook)\n def run(a,x0,args=[]):\n  for r,v in[(UC_ARM64_REG_X0,x0),(UC_ARM64_REG_SP,0x30fff0),(UC_ARM64_REG_LR,RET)]+[(UC_ARM64_REG_W1+i,v)for i,v in enumerate(args)]:u.reg_write(r,v)\n  try:u.emu_start(a,RET,count=50000)\n  except UcError:print('physicalPC',hex(u.reg_read(UC_ARM64_REG_PC)));raise\n\n for r,v in[(UC_ARM64_REG_X0,event),(UC_ARM64_REG_X1,execution),(UC_ARM64_REG_SP,0x30fff0),(UC_ARM64_REG_LR,RET)]:u.reg_write(r,v)\n \n for address in[0x28f81a0,0x28f8098]:u.mem_write(address,data(address,0x200))\n Q(0x222200+0x298,0x228000);Q(0x228000,0x228100);Q(0x228100+0xb8,NOP);Q(0x49b0020,0x224030)\n fallback=0x227000;Q(fallback,mvt);Q(fallback+0x18,1);Q(fallback+0x20,1);Q(C+0x50,fallback);run(0x223b774,fallback,[0,-980])\n for r,v in[(UC_ARM64_REG_X0,event),(UC_ARM64_REG_X1,execution),(UC_ARM64_REG_SP,0x30fff0),(UC_ARM64_REG_LR,RET)]:u.reg_write(r,v)\n debug=[];u.hook_add(UC_HOOK_CODE,lambda c,a,n,d:(debug.append(hex(a)),debug.pop(0)if len(debug)>12 else None))\n try:u.emu_start(0x35ff444,0x35ffe1c,count=100000)\n except UcError:print('enterPC',hex(u.reg_read(UC_ARM64_REG_PC)),debug,calls);raise\n\n output=[]\n def snapshot(stage):return {'stage':stage,'physicalY':R(owner+0x94),'motionClock':R(motion+0x30),'curveHeightRaw':R(motion+0x34),'floatingF3':bool(u.mem_read(entity+0xf3,1)[0]),'physicalF9':u.mem_read(entity+0xf9,1)[0],'physicalEa':u.mem_read(entity+0xea,1)[0],'controllerCounter240':R(0x226240),'motionListCount':R(C+0x2c),'fallbackClock':R(fallback+0x30),'appliedHeightAccumulator80':R(C+0x80),'eventMotionHandle':hex(struct.unpack('<Q',u.mem_read(event+0x60,8))[0]),'commits':list(commits)}\n commits.clear();output.append(snapshot('enter-prefix-installed'))\n for i,delta in enumerate(actor_deltas):commits.clear();run(0x386efa0,C,[delta]);output.append(snapshot('actor-'+str(sum(actor_deltas[:i+1]))))\n commits.clear();W(0x220000+0x148,sum(actor_deltas)+66)\n for r,v in[(UC_ARM64_REG_X0,event),(UC_ARM64_REG_X1,execution),(UC_ARM64_REG_SP,0x30fff0),(UC_ARM64_REG_LR,RET)]:u.reg_write(r,v)\n try:u.emu_start(0x3600338,RET,count=100000)\n except UcError:print('leavePC',hex(u.reg_read(UC_ARM64_REG_PC)),debug);raise\n output.append(snapshot('actual-event-leave'))\n for i in range(4):commits.clear();run(0x386efa0,C,[66]);output.append(snapshot('actor-after-leave-'+str(i+1)))\n return {'flyTimeMs':fly_time,'actorDeltas':actor_deltas,'validController':validController,'initialYRaw':initialYRaw,'motionSetupRequests':[c for c in calls if c['operation']=='nativeMotionSetup'],'samples':output}\n"
+  },
+  "conclusions": {
+    "tickStart": "SetBehaviourModeTick registers TickEvent as its direct base; its virtual68 shares native start-scalable true. For non-Duration events SetDuration separately scales start at2D27AB4..AEC. Tick start6 becomes5 for Action500\u2192375 and2 for500\u2192200, using nearest rounding. Duration-class start6 also becomes5. DurationEvent classification gates duration scaling, not this separate Tick-start branch.",
+    "eventRescale": "ForbidAbility, PlayAnim and PickFly all inherit true Duration virtualE0. Action500\u2192375 scales their event ends500/500/400\u2192375/375/300; Action500\u2192200 scales to200/200/160. HouYi authored2000 full control events scale to selected row duration, then resistance rescales them again.",
+    "motionDuration": "Selected PickFly template64 is0. Enter35FF7BC falls back to event34;35FF7C4 reads it and35FF808 caps requested fly time to event34. Native motion setup receives rescaled300 or160, distance0, gravity\u2212450. Fixed400 is not valid after this rescale.",
+    "physics": "Curve initial velocity changes with flyTime through original Q32 setup. Actor advances its own motion clock; it adds curve-height differences to currentY and clamps ground. EventLeave removes the context/counter without a Ywrite; subsequent Actor phases use the same native builtin0/\u2212980 fallback.",
+    "sourceClock": "Actor deltas and actual AGE EventLeave delivery remain separate inputs. Fixtures intentionally test exact-end, earlier leave and elevatedY. They do not invent a final curve sample or equate Action clock with Actor clock."
+  },
+  "fixtureContract": {
+    "actual": [
+      "Whole original Action.SetDuration with native scalable-start/duration callbacks.",
+      "Original Enter physics prefix and setup/whole Actor physical/whole EventLeave/fallback from inherited fixture."
+    ],
+    "prepared": [
+      "SetDuration virtual18 GetType returns a prepared descriptor; descriptor virtualB8 reports the independently source-bound Duration ancestry. Event virtual68/E0 execute original callbacks. No complete reflection registry execution.",
+      "Existing explicit no-override/no-extra-gravity/no-hang/one-motion/flat-frame/controller endpoints and mutation-free position receiver retained.",
+      "Native fixture EventLeave delivered explicitly after listed Actor samples; gameplay scheduling belongs to caller."
+    ]
+  },
+  "limits": [
+    "Actual source accepted effect and physical readiness/generation must be admitted; no category-derived permission inferred.",
+    "Optional controller/state machine, observer/render tails and world commit mutation remain outside fixture.",
+    "Parameterized physical helper covers normal mode0 Q32 curve and ground clamp, not arbitrary gravity/distance/curve mode."
+  ]
+}

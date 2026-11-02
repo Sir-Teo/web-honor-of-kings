@@ -5,7 +5,7 @@ export const ANGELA_S2_CONTROL_SOURCE = {
 } as const;
 export const ANGELA_S2_CONTROL_PROFILE = {combineId: 142291, durationMs: 1000,
   overlayRule: 4, maxOwnLayers: 1, immediateExecute: true, immediateStop: false} as const;
-interface Effect {sourceId: number; sourceLifeId: string; currentMs: number; entered: boolean; stopRequested: boolean}
+interface Effect {sourceId: number; sourceLifeId: string; currentMs: number; entered: boolean; stopRequested: boolean; durationMs?:number}
 function delta(ms: number) {
   if (!Number.isInteger(ms) || ms < 0 || ms > 1000) throw new RangeError('Bounded nonnegative integer Action delta required');
 }
@@ -19,21 +19,23 @@ export class BrowserAngelaS2Control {
   constructor(readonly ownerLifeId: string,private readonly beforeEnter?:()=>void) {
     if (!ownerLifeId) throw new RangeError('Stable target life required');
   }
-  apply(sourceId: number, sourceLifeId: string, fullFrameDeltaMs: number) {
+  apply(sourceId: number, sourceLifeId: string, fullFrameDeltaMs: number,effectiveDurationMs:number=ANGELA_S2_CONTROL_PROFILE.durationMs) {
     delta(fullFrameDeltaMs);
+    if(!Number.isInteger(effectiveDurationMs)||effectiveDurationMs<=0)throw new RangeError('Positive effective control duration required');
     if (!Number.isInteger(sourceId) || sourceId < 1 || sourceId > 4294967295 || !sourceLifeId) throw new RangeError('Stable source identity required');
     for (const effect of this.effects) if (!effect.stopRequested) {
       effect.stopRequested = true; this.pendingStops = true;
     }
-    const effect: Effect = {sourceId, sourceLifeId, currentMs: 0, entered: false, stopRequested: false};
+    const effect: Effect = {sourceId, sourceLifeId, currentMs: 0, entered: false, stopRequested: false,...(effectiveDurationMs===ANGELA_S2_CONTROL_PROFILE.durationMs?{}:{durationMs:effectiveDurationMs})};
     this.effects.push(effect); this.step(effect, fullFrameDeltaMs);
   }
   private step(effect: Effect, ms: number) {
     if (effect.stopRequested) return;
     const requested = effect.currentMs + ms;
     if (!effect.entered && requested > 0) {this.beforeEnter?.();effect.entered = true; this.contributions++;}
-    effect.currentMs = Math.min(requested, ANGELA_S2_CONTROL_PROFILE.durationMs);
-    if (requested > ANGELA_S2_CONTROL_PROFILE.durationMs) {effect.stopRequested = true; this.pendingStops = true;}
+    const duration=effect.durationMs??ANGELA_S2_CONTROL_PROFILE.durationMs;
+    effect.currentMs = Math.min(requested, duration);
+    if (requested > duration) {effect.stopRequested = true; this.pendingStops = true;}
   }
   advance(ms: number) {delta(ms); for (const effect of this.effects) this.step(effect, ms);}
   requestOwnerLoss() {
@@ -52,7 +54,7 @@ export class BrowserAngelaS2Control {
   blocksAbilities() {return this.contributions > 0;}
   remainingActionMs() {
     let remaining = 0;
-    for (const effect of this.effects) if (effect.entered) remaining = Math.max(remaining, ANGELA_S2_CONTROL_PROFILE.durationMs - effect.currentMs);
+    for (const effect of this.effects) if (effect.entered) remaining = Math.max(remaining, (effect.durationMs??ANGELA_S2_CONTROL_PROFILE.durationMs) - effect.currentMs);
     return remaining;
   }
   inspect() {return {ownerLifeId: this.ownerLifeId, contributions: this.contributions, effects: this.effects.map(effect => ({...effect}))};}

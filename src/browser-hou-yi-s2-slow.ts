@@ -10,7 +10,7 @@ const profile = {...AFTERGLOW_SLOW_PROFILE, amount: (rank: number, resistance44:
   sourceOverlayOne: true, ordinaryPercentMode: true, controllerAllowsMutation: true}).removedAmount};
 export class BrowserHouYiS2Slow extends BrowserPercentSlow {
   constructor(ownerLifeId: string) {super(ownerLifeId, profile);}
-  apply(combineId: 169290 | 169291, sourceId: number, sourceLifeId: string, fullFrameDeltaMs: number, host: PercentSlowHost) {
-    this.request(combineId, sourceId, sourceLifeId, fullFrameDeltaMs, host);
+  apply(combineId: 169290 | 169291, sourceId: number, sourceLifeId: string, fullFrameDeltaMs: number, host: PercentSlowHost,effectiveDurationMs:number=AFTERGLOW_SLOW_PROFILE.durationMs) {
+    this.request(combineId, sourceId, sourceLifeId, fullFrameDeltaMs, host,effectiveDurationMs);
   }
 }

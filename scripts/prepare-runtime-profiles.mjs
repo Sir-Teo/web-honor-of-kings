@@ -17,8 +17,9 @@ export async function prepareRuntimeProfiles({outputRoot=root,check=false}={}){
     'public/reference/native-minion-behavior/profile.json','public/reference/native-minion-behavior/current-line.json',
     'public/reference/native-minion-behavior/update-defaults.json',
     'public/reference/native-entities/hero-respawn-duration.json','public/reference/native-equipment/flat-pierce.json',
-    'public/reference/native-equipment/arcane-mana-timing.json'].map(path=>readFile(resolve(root,path))));
-  const [profile,icons,monster,minion,behavior,line,update,respawn,arcane,arcaneMana]=inputs.map(bytes=>JSON.parse(bytes));
+    'public/reference/native-equipment/arcane-mana-timing.json','public/reference/native-equipment/resistance-stat.json',
+    'public/reference/native-equipment/resistance-program.json','public/reference/native-combat/control-duration-resistance.json'].map(path=>readFile(resolve(root,path))));
+  const [profile,icons,monster,minion,behavior,line,update,respawn,arcane,arcaneMana,resistance,resistanceProgram,controlDuration]=inputs.map(bytes=>JSON.parse(bytes));
   const rows=profile.rows.filter(row=>row.matchesDefaultCategoryListAdmission).map(row=>{
     const icon=icons.icons.find(icon=>icon.equipmentIds.includes(row.id)),texture=icons.textures[icon?.textureId];
     assert.ok(icon&&texture,`Missing source icon for equipment ${row.id}`);
@@ -101,6 +102,22 @@ export async function prepareRuntimeProfiles({outputRoot=root,check=false}={}){
     `export const BROWSER_ARCANE_BOOTS_PROFILE = ${JSON.stringify({proofUrl:'/reference/native-equipment/flat-pierce.json',proofSha256:sha(inputs[8]),itemId:1424,levelCap:arcane.growthCapSource.cap,
       manaProofUrl:'/reference/native-equipment/arcane-mana-timing.json',manaProofSha256:sha(inputs[9]),manaAmount:mana.parameters[1],manaFrequencyMs:mana.frequency9c,manaCalculationType:mana.parameters[0],manaResourceKind:manaInput.resolvedConfigKind,actionDurationMs,
       mainCombineId:main.combineId,mainBase:main.parameters[1],mainGrowth:main.growth[1],auxiliaryCombineId:auxiliary.combineId,auxiliaryDivisor:Math.trunc(auxiliary.growthMode/10),auxiliaryGrowth:auxiliary.growth[1]})} as const;\n`]);
+  assert.deepEqual([resistance.source.itemId,resistance.source.combineId,resistance.property.id,resistance.property.upperRaw],[1422,914221,17,6000]);
+  assert.deepEqual(resistance.source.parameters,[0,2500,...Array(17).fill(0)]);
+  assert.ok([...resistance.source.growth,...resistance.source.extras].every(value=>value===0));
+  assert.deepEqual(resistanceProgram.selectedRowFields,{bAgeImmeExcute:0,bAgeImmeStop:0,bOverlayRule:4,iOverlayMax:1,iDuration:-1});
+  assert.deepEqual(resistanceProgram.filterFields,{targetId:1,bFilterConfigID:true,configIds:[178],bAnd:true});
+  const durations=Object.fromEntries(controlDuration.sourceRows.map(row=>{
+    assert.deepEqual([row.bEffectType,row.bClearRule,row.bEffectSubType,row.iDurationMax],[2,0,0,0]);
+    return[row.combineId,row.durationMs];
+  }));
+  outputs.push(['src/browser-resistance-boots-profile.ts',header+
+    `export const BROWSER_RESISTANCE_BOOTS_PROFILE = ${JSON.stringify({itemId:resistance.source.itemId,combineId:resistance.source.combineId,
+      amount:resistance.source.parameters[1],cap:resistance.property.upperRaw,actionDurationMs,
+      statProofUrl:'/reference/native-equipment/resistance-stat.json',statProofSha256:sha(inputs[10]),
+      programProofUrl:'/reference/native-equipment/resistance-program.json',programProofSha256:sha(inputs[11]),
+      durationProofUrl:'/reference/native-combat/control-duration-resistance.json',durationProofSha256:sha(inputs[12])})} as const;\n`+
+    `export const BROWSER_RESISTED_CONTROL_DURATIONS:Readonly<Partial<Record<number,number>>> = ${JSON.stringify(durations)};\n`]);
   let written=0;
   for(const [path,text] of outputs){
     const destination=resolve(outputRoot,path);let previous;
