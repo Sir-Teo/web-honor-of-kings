@@ -1,0 +1,207 @@
+{
+  "checkpointParent": "51c6ec7",
+  "scope": "Arcane Boots1424 ordinary main914245 function58 mana passive; selected native record/timing and saved-pool level ordering, with explicit browser startup, energy-store and death policies.",
+  "verification": {
+    "check": "four seeded smoke checks and TypeScript passed",
+    "newGameplayTests": 15,
+    "focusedRelatedTests": 43,
+    "finalProjectionAndGameplayTests": 30,
+    "fullTests": 3724,
+    "fullSuiteSeconds": 34.882156417,
+    "production": "Pages build and exact237 packed-mesh verifier passed",
+    "projectionReuse": "assets:runtime --check passed; written0 for unchanged projections",
+    "diffCheck": "passed",
+    "nativeFixtures": {
+      "wholePeriodicEnterUpdateLeaveTraces": 5,
+      "wholeManaRequests": 6,
+      "wholeLevelWrapperOrder": 9,
+      "originalSelectedFunctionLookups": 2,
+      "originalTemplateConstructor": 1,
+      "negativeActionAndEventDurationRows": 2
+    },
+    "postSuiteEvidenceRefinement": "After the full pass, native record-copy fixtures also retained all19 parameters,19 zero growth terms and4 zero extra parameters. Runtime numeric values unchanged; all30 focused Arcane/projection tests and production TypeScript/build passed afterward."
+  },
+  "production": {
+    "base": "/web-honor-of-kings/",
+    "entry": "/web-honor-of-kings/assets/index-Bvj5m-Rh.js",
+    "files": 5369,
+    "bytes": 771871415,
+    "packedMeshes": 237,
+    "verified": true,
+    "runtimeChunk": "match-runtime-BY07kFby.js",
+    "runtimeMinifiedKB": 1411.96,
+    "runtimeGzipKB": 324.76,
+    "previousRuntimeGzipKB": 324.15
+  },
+  "browser": {
+    "scope": "Owned desktop Chrome390CSSpx; actual touch mana preparation, purchases, pulses, level refresh, duplicate sales, owner selection, rewind and replay in graphics-free lab. Not a physical phone or GPU benchmark.",
+    "cases": 6,
+    "minimumControlHeightCSSPx": 44,
+    "horizontalOverflow": false,
+    "errors": 0,
+    "newExports": 33,
+    "casesCovered": [
+      {
+        "hero": "arthur",
+        "kind": "hero"
+      },
+      {
+        "hero": "angela",
+        "kind": "hero"
+      },
+      {
+        "hero": "hou-yi",
+        "kind": "hero"
+      },
+      {
+        "hero": "angela",
+        "kind": "minion"
+      },
+      {
+        "hero": "angela",
+        "kind": "jungle"
+      },
+      {
+        "hero": "angela",
+        "kind": "tower"
+      }
+    ],
+    "cleanup": {
+      "browserExited": true,
+      "profileRemoved": true,
+      "pid": 11519,
+      "port": 52064
+    }
+  },
+  "cpu": {
+    "scope": "Desktop Node CPU, identical seeded full-world scenarios without Arcane boots; neutral overhead regression check. No renderer, phone or GPU benchmark.",
+    "baseline": "51c6ec7",
+    "results": [
+      {
+        "hero": "arthur",
+        "seconds": 120,
+        "seed": 1,
+        "samples": 7,
+        "beforeMsPerFrame": [
+          0.4725427432655307,
+          0.44711620395821916,
+          0.43378626113249064,
+          0.42690768719076466,
+          0.42994701759208404,
+          0.41934586311159955,
+          0.41552572402418864
+        ],
+        "afterMsPerFrame": [
+          0.43897938427707545,
+          0.42023969213853773,
+          0.43584982572842196,
+          0.4235809967014846,
+          0.4213344332050575,
+          0.422381230896097,
+          0.43273591258933547
+        ],
+        "beforeMedian": 0.42994701759208404,
+        "afterMedian": 0.4235809967014846,
+        "ratio": 0.9851934758699983,
+        "stateMatched": true
+      },
+      {
+        "hero": "angela",
+        "seconds": 120,
+        "seed": 1,
+        "samples": 7,
+        "beforeMsPerFrame": [
+          0.41543707641561295,
+          0.4110077883452455,
+          0.4155806761957119,
+          0.4115960918086859,
+          0.4250920835623971,
+          0.4090646190214411,
+          0.40871660252886205
+        ],
+        "afterMsPerFrame": [
+          0.4153935085211651,
+          0.4188974255085219,
+          0.41001074326553,
+          0.40587467894447465,
+          0.4117283534909304,
+          0.4060439576690498,
+          0.4119917075316114
+        ],
+        "beforeMedian": 0.4115960918086859,
+        "afterMedian": 0.4117283534909304,
+        "ratio": 1.0003213385279324,
+        "stateMatched": true
+      },
+      {
+        "hero": "hou-yi",
+        "seconds": 120,
+        "seed": 1,
+        "samples": 7,
+        "beforeMsPerFrame": [
+          0.45326484332050604,
+          0.42447631445849476,
+          0.4166888400219893,
+          0.41589767729521593,
+          0.41713885816382756,
+          0.4655666805937311,
+          0.4443950659703133
+        ],
+        "afterMsPerFrame": [
+          0.4262762045079712,
+          0.42606493952721336,
+          0.42200730731170877,
+          0.4160811110500275,
+          0.42716618581638066,
+          0.470529091258935,
+          0.43739747113799
+        ],
+        "beforeMedian": 0.42447631445849476,
+        "afterMedian": 0.4262762045079712,
+        "ratio": 1.0042402602646336,
+        "stateMatched": true
+      }
+    ]
+  },
+  "implementation": {
+    "nativeFlatMana": 10,
+    "frequencyMs": 5000,
+    "entryPhase": 0,
+    "periodicPhase": 1,
+    "leaveManaRequest": false,
+    "overshoot": "one request; reset accumulator0; no catch-up",
+    "auxiliary9142451ManaWorker": false,
+    "actionDurationMs": 1073741823,
+    "resource": "Magic0; NoEnergy1 rejected independently of displayed maximum pool",
+    "ownership": "active-main preference; inactive duplicate purchases/sales preserve main clock; promotion and real level refresh enter/reset",
+    "levelManaOrder": "snapshot before commit; publish new maxima for refresh callback; outer rescale uses saved current mana",
+    "scheduler": "actual-owner Map; no inventory scan or diagnostic snapshots per tick; last sale deletes owner entry",
+    "lab": "two explicit empty-mana preparations and existing catalog/XP controls; isolated ordinary regeneration disabled, equipment passive active"
+  },
+  "limits": [
+    "Source captures authenticate retained source revision, not current-client universal parity.",
+    "Full native initializer gates, item-count transaction ordering, optional flag observers and global AGE/UI scheduling remain separate prepared inputs.",
+    "Browser startup uses full current admitted delta; before first frame or paused transaction0, between passes last frame delta.",
+    "Browser keeps inventory through death/revive: clock advances, dead restoration suppressed, no catch-up. Native death ordering unjoined.",
+    "Shared request math is native-backed; final energy clamp/store is the existing prepared browser receiver.",
+    "Old Arcane-active replay expectations may change due to newly implemented mana and inspection clocks; inactive-feature replay compatibility checked independently.",
+    "CPU is desktop Node only; responsive touch checks are desktop Chrome, not physical phone/GPU benchmarks."
+  ],
+  "artifacts": [
+    "artifacts/performance/arcane-mana-check.log",
+    "artifacts/performance/arcane-mana-focused.log",
+    "artifacts/performance/arcane-mana-tests.log",
+    "artifacts/performance/arcane-mana-build.log",
+    "artifacts/performance/arcane-mana-pages-verification.log",
+    "artifacts/performance/arcane-mana-cpu.json",
+    "artifacts/performance/arcane-mana-browser.json",
+    "artifacts/performance/arcane-mana-replays.json"
+  ],
+  "replayCompatibility": {
+    "actualCliChecks": 60,
+    "newExports": 33,
+    "priorInactiveFeatureExports": 27,
+    "allExpectedMatched": true,
+    "priorScopes": "9 catalog +18 Void Staff exports"
+  }
+}

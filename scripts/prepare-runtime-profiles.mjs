@@ -16,8 +16,9 @@ export async function prepareRuntimeProfiles({outputRoot=root,check=false}={}){
     'public/reference/native-hud-overhead/monster-policy.json','public/reference/native-combat/minion-attack-actions.json',
     'public/reference/native-minion-behavior/profile.json','public/reference/native-minion-behavior/current-line.json',
     'public/reference/native-minion-behavior/update-defaults.json',
-    'public/reference/native-entities/hero-respawn-duration.json','public/reference/native-equipment/flat-pierce.json'].map(path=>readFile(resolve(root,path))));
-  const [profile,icons,monster,minion,behavior,line,update,respawn,arcane]=inputs.map(bytes=>JSON.parse(bytes));
+    'public/reference/native-entities/hero-respawn-duration.json','public/reference/native-equipment/flat-pierce.json',
+    'public/reference/native-equipment/arcane-mana-timing.json'].map(path=>readFile(resolve(root,path))));
+  const [profile,icons,monster,minion,behavior,line,update,respawn,arcane,arcaneMana]=inputs.map(bytes=>JSON.parse(bytes));
   const rows=profile.rows.filter(row=>row.matchesDefaultCategoryListAdmission).map(row=>{
     const icon=icons.icons.find(icon=>icon.equipmentIds.includes(row.id)),texture=icons.textures[icon?.textureId];
     assert.ok(icon&&texture,`Missing source icon for equipment ${row.id}`);
@@ -85,8 +86,20 @@ export async function prepareRuntimeProfiles({outputRoot=root,check=false}={}){
   }
   assert.deepEqual([main.growthMode,main.parameters[1],main.growth[1]],[1,60,4]);
   assert.deepEqual([auxiliary.growthMode,auxiliary.parameters[1],auxiliary.growth[1]],[31,0,1]);
+  const mana=arcaneMana.selectedRows.find(row=>row.combineId===main.combineId).lookup;
+  assert.deepEqual([mana.found,mana.functionIndex,mana.copiedFunctionType,mana.frequency9c],[true,1,58,5000]);
+  assert.deepEqual(mana.parameters,[0,10,...Array(17).fill(0)]);
+  assert.ok([...mana.groups,...mana.extraParameters].every(value=>value===0));
+  assert.equal(arcaneMana.selectedRows.find(row=>row.combineId===auxiliary.combineId).lookup.found,false);
+  assert.deepEqual(arcaneMana.templateConstructor,{accurateTiming58:false,openClientRender59:false,functionIndex54:-1});
+  const actionDurationMs=arcaneMana.durationFixtures[0].actionRescale.actionLength;
+  assert.equal(actionDurationMs,1073741823);
+  assert.ok(arcaneMana.durationFixtures.every(row=>row.actionRescale.eventDuration===actionDurationMs));
+  const manaInput=arcaneMana.manaRequestFixtures[0].input;
+  assert.deepEqual([manaInput.calculationType,manaInput.amount,manaInput.resolvedConfigKind],[0,mana.parameter1,0]);
   outputs.push(['src/browser-arcane-boots-profile.ts',header+
     `export const BROWSER_ARCANE_BOOTS_PROFILE = ${JSON.stringify({proofUrl:'/reference/native-equipment/flat-pierce.json',proofSha256:sha(inputs[8]),itemId:1424,levelCap:arcane.growthCapSource.cap,
+      manaProofUrl:'/reference/native-equipment/arcane-mana-timing.json',manaProofSha256:sha(inputs[9]),manaAmount:mana.parameters[1],manaFrequencyMs:mana.frequency9c,manaCalculationType:mana.parameters[0],manaResourceKind:manaInput.resolvedConfigKind,actionDurationMs,
       mainCombineId:main.combineId,mainBase:main.parameters[1],mainGrowth:main.growth[1],auxiliaryCombineId:auxiliary.combineId,auxiliaryDivisor:Math.trunc(auxiliary.growthMode/10),auxiliaryGrowth:auxiliary.growth[1]})} as const;\n`]);
   let written=0;
   for(const [path,text] of outputs){

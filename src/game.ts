@@ -583,11 +583,12 @@ export class Game {
   private equipmentMagicalLifestealExtra54=new WeakMap<Unit,number>();
   private recoveryBySource=new WeakMap<Unit,{physical:number;magical:number}>();
   private equipmentHealingSources=new WeakMap<Unit,number>();
-  private equipmentArcaneBoots=new WeakMap<Unit,BrowserArcaneBoots>();
+  private equipmentArcaneBoots=new Map<Unit,BrowserArcaneBoots>();
   // count tracks Void Staff copies; the immutable snapshot also includes Arcane flat58.
   private equipmentMagicalPierce=new WeakMap<Unit,{count:number;snapshot:MagicPenetrationSnapshot}>();
   private equipmentHealingTargets=new Map<Unit,BrowserEquipmentHealing>();
   private equipmentProcDeltaMs=0;
+  private equipmentFrameDeltaMs=0;
   private lifestealDiagnostics={requests:0,appliedHealth:0,latest:null as {sourceId:number;targetId:number;combineId:number;rateRaw:number;coefficientRaw:number;stageDamage:number;amount:number;appliedHealth:number}|null};
   private magicalLifestealDiagnostics:typeof this.lifestealDiagnostics={requests:0,appliedHealth:0,latest:null};
   private criticalHitDiagnostics={rolls:0,hits:0,latest:null as {sourceId:number;targetId:number;combineId:number;rateRaw:number;bonusRaw:number;randomReturnedU16:number;critical:boolean;before:number;after:number}|null};
@@ -1013,15 +1014,15 @@ export class Game {
       let arcane=this.equipmentArcaneBoots.get(unit);
       // Browser ordinary passive admission: actual item-instance events, cleared
       // static flags and nonmutating observers. Full native count gating remains separate.
-      if(!arcane){arcane=new BrowserArcaneBoots(true);this.equipmentArcaneBoots.set(unit,arcane);}
-      arcane.add(key,sequence,unit.level);this.publishEquipmentMagicPenetration(unit);
+      if(!arcane){arcane=new BrowserArcaneBoots(true,phase=>this.restoreArcaneBootsMana(unit,phase));this.equipmentArcaneBoots.set(unit,arcane);}
+      arcane.add(key,sequence,unit.level,this.equipmentStartupDelta());this.publishEquipmentMagicPenetration(unit);
     }
   }
 
   private removeBootMovementEffect(key: string,unit=this.player) {
     if (!unit.bootMovementEffects.some(entry => entry.key === key)) return;
     const arcane=this.equipmentArcaneBoots.get(unit);
-    if(arcane){arcane.remove(key,unit.level);if(arcane.empty())this.equipmentArcaneBoots.delete(unit);this.publishEquipmentMagicPenetration(unit);}
+    if(arcane){arcane.remove(key,unit.level,this.equipmentStartupDelta());if(arcane.empty())this.equipmentArcaneBoots.delete(unit);this.publishEquipmentMagicPenetration(unit);}
     unit.bootMovementEffects = unit.bootMovementEffects.map(entry => entry.key === key ? { ...entry, pendingRemoval: true } : entry);
     this.reconcileBootMovementEffects(unit);
   }
@@ -1673,19 +1674,24 @@ export class Game {
     unit.xp=result.xp;unit.xpNext=result.xpNext;
     for(const level of result.levelSetterRequests){
       if(level===unit.level){this.heroXp.capRefreshes++;continue;}
+      // Native wrapper saves both pools before committing level/buff refresh.
+      // A refreshed mana passive can request +10 during commit, but the outer
+      // proportional setter still uses the pre-refresh current mana snapshot.
+      const oldHp=unit.hp,oldMana=unit.mana,oldMaxHp=unit.maxHp,oldMaxMana=unit.maxMana;
       const previousLevel=unit.level;unit.level=level;this.heroXp.levelChanges++;
-      const arcane=this.equipmentArcaneBoots.get(unit);
-      if(arcane){arcane.refreshLevel(level);this.publishEquipmentMagicPenetration(unit);}
-      unit.skillPoints++;
-      if (!unit.player) { const index = unit.level >= 4 && unit.skillRanks[2] < Math.floor(unit.level / 4) ? 2 : unit.skillRanks[1] <= unit.skillRanks[0] ? 1 : 0; unit.skillRanks[index]++; unit.skillPoints--; this.refreshHeroCooldownCaches(unit); }
       const before = getHeroLevelBaseline(unit.heroId, previousLevel), after = getHeroLevelBaseline(unit.heroId, unit.level);
-      const oldMaxHp = unit.maxHp, oldMaxMana = unit.maxMana;
+      // Native level-dependent getters already expose the new maxima inside
+      // buff callbacks. Publish the browser's cached base stats at that commit.
       unit.maxHp += after.health - before.health;
-      unit.hp = unit.dead ? 0 : rescaleNativePool(unit.hp, oldMaxHp, unit.maxHp);
       unit.attack += after.attack - before.attack;
       unit.armor += after.physicalDefense - before.physicalDefense; unit.magicArmor += after.magicalDefense - before.magicalDefense;
       if (unit.maxMana > 0) unit.maxMana += after.mana - before.mana;
-      if (unit.maxMana >= 1) unit.mana = rescaleNativePool(unit.mana, oldMaxMana, unit.maxMana);
+      const arcane=this.equipmentArcaneBoots.get(unit);
+      if(arcane){arcane.refreshLevel(level,this.equipmentStartupDelta());this.publishEquipmentMagicPenetration(unit);}
+      unit.skillPoints++;
+      if (!unit.player) { const index = unit.level >= 4 && unit.skillRanks[2] < Math.floor(unit.level / 4) ? 2 : unit.skillRanks[1] <= unit.skillRanks[0] ? 1 : 0; unit.skillRanks[index]++; unit.skillPoints--; this.refreshHeroCooldownCaches(unit); }
+      unit.hp = unit.dead ? 0 : rescaleNativePool(oldHp, oldMaxHp, unit.maxHp);
+      if (unit.maxMana >= 1) unit.mana = rescaleNativePool(oldMana, oldMaxMana, unit.maxMana);
       if (unit.player) this.announcement = { text: `LEVEL ${unit.level}`, subtext: 'Skill point available · use + above an ability', life: 2.7 };
     }
   }
@@ -3178,6 +3184,26 @@ export class Game {
 
   equipmentArcaneBootsState(unitId=this.player.id){
     const unit=this.equipmentOwner(unitId);return unit?this.equipmentArcaneBoots.get(unit)?.inspect():undefined;
+  }
+
+  private equipmentStartupDelta(){return this.paused?0:this.equipmentFrameDeltaMs;}
+
+  private restoreArcaneBootsMana(unit:Unit,phase:0|1){
+    // Browser inventory survives death. Its clocks continue, with dead-owner
+    // requests suppressed and no catch-up on revival. This is a host policy.
+    if(unit.dead||!unit.heroId)return;
+    const resourceKind=BROWSER_MANA_REGENERATION_PROFILE.rows[getHero(unit.heroId).officialId as 142|166|169].energyType;
+    const request=nativeRecoveryManaRequestPrepared({currentMana:Math.trunc(unit.mana),maximumMana:Math.trunc(unit.maxMana),
+      calculationType:BROWSER_ARCANE_BOOTS_PROFILE.manaCalculationType,amount:BROWSER_ARCANE_BOOTS_PROFILE.manaAmount,phase,
+      resourceKind,resolvedConfigKind:BROWSER_ARCANE_BOOTS_PROFILE.manaResourceKind},
+      {actualFunction58AndLiteralParameters:true,validTargetAndResourceHandles:true,noOtherAmountTermsOrParameterOverrides:true,neutralEnergyPreSetterHooks:true});
+    if(request)unit.mana=Math.min(Math.trunc(unit.maxMana),Math.max(0,request.desiredMana));
+  }
+
+  private advanceArcaneBootsActions(deltaMs:number){
+    // Only actual owners are scheduled: no inventory scan or per-tick snapshots.
+    for(const [unit,effect] of this.equipmentArcaneBoots)
+      if(effect.advanceActions(deltaMs))this.publishEquipmentMagicPenetration(unit);
   }
 
   equipmentPenetrationState(unitId=this.player.id){
@@ -4702,6 +4728,10 @@ export class Game {
     const waveDelta = Math.floor(this.waveDeltaRemainder + 1e-9);
     this.waveDeltaRemainder -= waveDelta;
     this.logicalElapsedMs+=waveDelta;
+    // Immediate equipment startup uses the full admitted frame delta, including
+    // Actor-phase level refresh. Between passes the last frame is the prepared
+    // browser transaction clock; before the first frame it is zero.
+    this.equipmentFrameDeltaMs=waveDelta;
     return waveDelta;
   }
 
@@ -4959,6 +4989,7 @@ export class Game {
       this.announcement={text:'RETURNED TO BASE',subtext:'The fountain restores health and mana',life:2};
     }
     this.recovery.advanceActions(waveDelta,this.recoveryHost());
+    this.advanceArcaneBootsActions(waveDelta);
     this.advanceJungleActions(waveDelta);
     if(sourcePhases)for(const unit of this.units)this.advanceArthurPassiveActions(unit,waveDelta);
     this.advanceAngelaRepeatActions(waveDelta);

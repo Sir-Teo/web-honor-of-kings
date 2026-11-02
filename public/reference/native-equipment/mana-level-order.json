@@ -1,0 +1,1082 @@
+{
+  "schemaVersion": 1,
+  "authority": "Offline original whole soul-level setter, commit and active-buff refresh path; original native58 request with explicit phase0 literal10; modeled final mana receiver.",
+  "nativeImage": {
+    "sourceSha256": "faa93bebc938dc2161d883adf447035b59610129ca3aa56ce2ad48fee4fa29ea",
+    "derivedSha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+  },
+  "dependencies": [
+    {
+      "path": "tools/extraction/build_native_equipment_soul_level_refresh.py",
+      "sha256": "b20f9b6678c882e77143a157a297b92f1cae4792834737e53710c8060f2c53e7"
+    },
+    {
+      "path": "tools/extraction/build_native_recovery_mana.py",
+      "sha256": "c03a6ffc8f6309579bab19cc4af6598e7632e3f07042fa9775927dffd17614b4"
+    },
+    {
+      "path": "public/reference/native-equipment/soul-level-refresh.json",
+      "sha256": "ea4df16a75e511ee55432f0487ae2c92760a77511aa2e0363550f63e85d0aee5"
+    },
+    {
+      "path": "public/reference/native-equipment/flat-pierce.json",
+      "sha256": "d1d81ef3b0ee649b585229302eac13cec31f3ddc99aa30d502a5e06702f0f563"
+    },
+    {
+      "path": "public/reference/native-combat/recovery-mana.json",
+      "sha256": "83e7bcc03dbb0a03b3677fa3e1808619f3552d9efadad3682dc2b567b3450c41"
+    }
+  ],
+  "sourceManaFunction": {
+    "combineId": 914245,
+    "rowSha256": "661774f509083ad988e5c1f83ed45890ca29b72882003e55b720cd441a59acd0",
+    "rawFunctionOffset": "0x168",
+    "functionType": 58,
+    "frequencyMs": 5000,
+    "parameters": [
+      0,
+      10,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "growth": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "extra": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "decodedCaptureSha256": "7fc1fa8ec0e7caf5904f32a141ca102687c346749e7d9c378fdda8ec4f22a5ba"
+  },
+  "scalarCallTargets": [
+    {
+      "slotRva": "0x4aeb690",
+      "targetRva": "0x2fcc1cc"
+    },
+    {
+      "slotRva": "0x4aeb6c0",
+      "targetRva": "0x2fcc514"
+    },
+    {
+      "slotRva": "0x4aeb800",
+      "targetRva": "0x2fccf9c"
+    },
+    {
+      "slotRva": "0x4aeb860",
+      "targetRva": "0x2fcd254"
+    },
+    {
+      "slotRva": "0x4ac4b48",
+      "targetRva": "0x2c2e208"
+    },
+    {
+      "slotRva": "0x4aeb6a0",
+      "targetRva": "0x2fcc214"
+    },
+    {
+      "slotRva": "0x4aeb810",
+      "targetRva": "0x2fccfcc"
+    }
+  ],
+  "fixtureAdaptation": {
+    "sourceBuilder": "tools/extraction/build_native_equipment_soul_level_refresh.py",
+    "adaptedFixtureSha256": "488212bc67a237ff49a9e529d106fcddd8b38ed86bad345145a9f6e210fa3061",
+    "adaptedFixtureSource": "def fixture(old_level,new_level,current_mana,old_mana_max,new_mana_max,growth=True,stop_flag=1):\n    v = VM()\n    timeline=[]; mana_requests=[]; mp_setters=[]\n    state={'mana':current_mana}\n    def current_max():return old_mana_max if decode(level+0x28)==old_level else new_mana_max\n    def scalar_read(name,getter):\n        def read(m):\n            amount=getter();timeline.append(dict(event=name,amount=amount));m.reg(UC_ARM64_REG_W0,amount)\n        return read\n    for _,a,n in regions:v.code(a,n)\n    for a,b in links.items():v.slot(a,b)\n    value,actor,level,component,holder,entries,zero_prop,actor_handle,root,root1,root2,settings = range(0x200000,0x20c000,0x1000)\n    def encode(n):return (((n&0xffffffff)>>19)|((n&0xffffffff)<<13))&0xffffffff\n    def decode(address):\n        n=v.read(address)&0xffffffff;n=((n>>13)|(n<<19))&0xffffffff\n        return n-2**32 if n>>31 else n\n    def handle(address,obj,generation=7):\n        v.q(address,obj);v.w(address+8,generation);v.w(obj+0xc,generation);v.w(obj+8,100)\n    handle(actor_handle,actor);v.q(value+0x10,actor)\n    handle(value+0x78,level,11);handle(level+0x10,actor)\n    v.w(level+0x28,encode(old_level));v.w(level+0x2c,encode(15));v.w(level+0x34,encode(100))\n    handle(actor+0x200,component,13)\n    for ident in range(52):v.q(value+0x120+ident*48,zero_prop)\n    vector = 0x20c000;v.q(component+0x28,vector);v.w(component+0x44,12)\n    handle(vector+0x108,holder,17);v.q(holder+0x10,entries);v.w(holder+0x2c,2)\n    v.q(0x49afff0,root);v.q(root,root1);v.q(root1,root2)\n    v.q(root2+0x400,settings);v.u.mem_write(settings+0xe7,bytes([int(growth)]))\n    v.q(root2+0x3e8,0x20d000);v.q(0x49affe0,0x20e000)\n    for slot in [0x4a4e9c0,0x4a4ea10,0x4a4eae8]:v.stub(slot,lambda m:None)\n    v.stub(0x4a4e9e8,lambda m:m.reg(UC_ARM64_REG_W0,0))\n    v.stub(0x4aeb690,scalar_read('snapshotHp',lambda:1000))\n    v.stub(0x4aeb6c0,scalar_read('readMaxHp',lambda:2000 if decode(level+0x28)==old_level else 2400))\n    v.stub(0x4aeb800,scalar_read('snapshotMana',lambda:state['mana']))\n    v.stub(0x4aeb860,scalar_read('snapshotMaxMana',lambda:old_mana_max))\n    v.stub(0x4ac4b48,scalar_read('readCurrentMaxMana',current_max))\n    def mp_set(m):\n        desired=m.u.reg_read(UC_ARM64_REG_W1)\n        mp_setters.append(desired)\n        timeline.append(dict(event='outerMpSetter',desiredMana=desired,modeledManaBefore=state['mana']))\n        state['mana']=min(current_max(),max(0,desired))\n    v.stub(0x4aeb810,mp_set)\n    def commit_observer(u,address,size,user):\n        if address==0x2f7241c:timeline.append(dict(event='soulLevelCommitted',level=decode(level+0x28)))\n    v.u.hook_add(UC_HOOK_CODE,commit_observer)\n    pool_requests=[]\n    def hp_set(m):\n        desired=m.u.reg_read(UC_ARM64_REG_W1);pool_requests.append(desired)\n        timeline.append(dict(event='outerHpSetter',desiredHp=desired))\n    v.stub(0x4aeb6a0,hp_set)\n    v.stub(0x4ae6dd8,lambda m:m.w(level+0x34,encode(100)))\n    for slot in [0x4ae6e58,0x4b5cbd0,0x4aeba70]:v.stub(slot,lambda m:None)\n    events=[]\n    for i,(ident,row) in enumerate(rows.items()):\n        buff,vt,config = 0x210000+i*0x3000,0x211000+i*0x3000,0x212000+i*0x3000\n        v.q(buff,vt);handle(entries+i*24,buff,20+i)\n        v.q(buff,vt);v.q(buff+0xb0,config);v.u.mem_write(config,row)\n        v.u.mem_write(config+0x3b2,bytes([stop_flag]));v.w(buff+0x10,ident);v.w(buff+0x70,1)\n        v.q(buff+0x48,0x216000)\n        for offset in [0x80,0x88]:\n            address=0x100800+i*0x100+offset\n            v.ensure(address,4);v.u.mem_write(address,bytes.fromhex('c0035fd6'))\n            v.stubs[address]=(f'actorhandle-{ident}',lambda m:m.reg(UC_ARM64_REG_X0,actor_handle));v.q(vt+offset,address)\n        address=0x100800+i*0x100+0x78;v.ensure(address,4);v.u.mem_write(address,bytes.fromhex('c0035fd6'))\n        v.stubs[address]=(f'stop-{ident}',lambda m,ident=ident:events.append(dict(event='stop',combineId=ident,level=decode(level+0x28))))\n        v.q(vt+0x78,address)\n    def clone_alloc(m):\n        handle(m.u.reg_read(UC_ARM64_REG_X8),0x217000,31)\n    v.stub(0x4b6c718,clone_alloc)\n    v.stub(0x4ae89c8,lambda m:None)\n    def reapply(m):\n        ident=m.u.reg_read(UC_ARM64_REG_W3)\n        events.append(dict(event='reapply',combineId=ident,level=decode(level+0x28),overlay=m.u.reg_read(UC_ARM64_REG_W7)))\n        timeline.append(dict(event='buffReapplyRequest',combineId=ident,level=decode(level+0x28)))\n        if ident==914245:\n            request=native_mana_fixture(state['mana'],current_max(),0,10,phase=0)\n            assert request['callbackAccepted'] and request['request']['desiredMana']==state['mana']+10,request\n            mana_requests.append(request)\n            timeline.append(dict(event='native58SetterRequest',desiredMana=request['request']['desiredMana'],modeledManaBefore=state['mana']))\n            state['mana']=min(current_max(),max(0,request['request']['desiredMana']))\n        m.u.mem_write(m.u.reg_read(UC_ARM64_REG_X4),bytes(24))\n    v.stub(0x4aec310,reapply)\n    v.ensure(0x2f8fa18,4);v.u.mem_write(0x2f8fa18,bytes.fromhex('c0035fd6'))\n    v.stubs[0x2f8fa18]=('reference cleanup',lambda m:None)\n    v.reg(UC_ARM64_REG_X0,value);v.reg(UC_ARM64_REG_W1,new_level)\n    v.start(0x2fcd428)\n    assert v.u.reg_read(UC_ARM64_REG_PC)==0x100000\n    expected_level=min(new_level,15) if growth else old_level\n    assert decode(level+0x28)==expected_level\n    refresh = growth and old_level!=expected_level and not(old_level<2 and expected_level==1) and stop_flag==1\n    assert [e['event']for e in events]==(['stop','reapply','stop','reapply'] if refresh else []),(old_level,new_level,growth,events)\n    if refresh:assert all(e['level']==expected_level for e in events)\n    expected_mana=current_mana\n    if growth:\n        expected_mana=(current_mana*current_max()+old_mana_max//2)//old_mana_max\n        assert mp_setters==[expected_mana],mp_setters\n        assert [e['event'] for e in timeline].index('outerHpSetter') < [e['event'] for e in timeline].index('outerMpSetter')\n    else:assert not mp_setters\n    assert state['mana']==min(current_max(),expected_mana)\n    assert len(mana_requests)==int(refresh)\n    if refresh:\n        names=[e['event'] for e in timeline]\n        assert names.index('snapshotMana') < names.index('soulLevelCommitted') < names.index('native58SetterRequest') < names.index('outerHpSetter') < names.index('outerMpSetter')\n        assert sum(e['event']=='snapshotMana' for e in timeline)==1\n    return dict(input=dict(oldSoulLevel=old_level,requestedSoulLevel=new_level,currentMana=current_mana,oldMaxMana=old_mana_max,newMaxManaAfterChange=new_mana_max,growthAllowed=growth,rowImmediateStop=stop_flag),committedSoulLevel=decode(level+0x28),events=events,timeline=timeline,native58Requests=mana_requests,hpSetterRequests=pool_requests,mpSetterRequests=mp_setters,modeledFinalMana=state['mana'])"
+  },
+  "order": [
+    {
+      "rva": "0x2fcd554",
+      "operation": "snapshot current HP into saved w23"
+    },
+    {
+      "rva": "0x2fcd570",
+      "operation": "snapshot maximum HP into saved w24"
+    },
+    {
+      "rva": "0x2fcd588",
+      "operation": "snapshot current MP into saved w20"
+    },
+    {
+      "rva": "0x2fcd59c",
+      "operation": "snapshot maximum MP into saved w21"
+    },
+    {
+      "rva": "0x2fcd5b4",
+      "operation": "commit level and run changed-level buff refresh before returning"
+    },
+    {
+      "rva": "0x2fcd5cc",
+      "operation": "read new maximum HP"
+    },
+    {
+      "rva": "0x2fcd618",
+      "operation": "request rounded oldHP multiplied by newMaxHP divided by oldMaxHP"
+    },
+    {
+      "rva": "0x2fcd630",
+      "operation": "read Property31 and skip MP rescale if maximum below1"
+    },
+    {
+      "rva": "0x2fcd648",
+      "operation": "read Property31 new maximum again"
+    },
+    {
+      "rva": "0x2fcd658",
+      "operation": "calculate rounded saved oldMP multiplied by newMaxMP divided by oldMaxMP"
+    },
+    {
+      "rva": "0x2fcd68c",
+      "operation": "request rescaled MP after refresh and HP setter"
+    }
+  ],
+  "fixtures": [
+    {
+      "input": {
+        "oldSoulLevel": 1,
+        "requestedSoulLevel": 2,
+        "currentMana": 100,
+        "oldMaxMana": 300,
+        "newMaxManaAfterChange": 360,
+        "growthAllowed": true,
+        "rowImmediateStop": 1
+      },
+      "committedSoulLevel": 2,
+      "events": [
+        {
+          "event": "stop",
+          "combineId": 9142451,
+          "level": 2
+        },
+        {
+          "event": "reapply",
+          "combineId": 9142451,
+          "level": 2,
+          "overlay": 1
+        },
+        {
+          "event": "stop",
+          "combineId": 914245,
+          "level": 2
+        },
+        {
+          "event": "reapply",
+          "combineId": 914245,
+          "level": 2,
+          "overlay": 1
+        }
+      ],
+      "timeline": [
+        {
+          "event": "snapshotHp",
+          "amount": 1000
+        },
+        {
+          "event": "readMaxHp",
+          "amount": 2000
+        },
+        {
+          "event": "snapshotMana",
+          "amount": 100
+        },
+        {
+          "event": "snapshotMaxMana",
+          "amount": 300
+        },
+        {
+          "event": "soulLevelCommitted",
+          "level": 2
+        },
+        {
+          "event": "buffReapplyRequest",
+          "combineId": 9142451,
+          "level": 2
+        },
+        {
+          "event": "buffReapplyRequest",
+          "combineId": 914245,
+          "level": 2
+        },
+        {
+          "event": "native58SetterRequest",
+          "desiredMana": 110,
+          "modeledManaBefore": 100
+        },
+        {
+          "event": "readMaxHp",
+          "amount": 2400
+        },
+        {
+          "event": "outerHpSetter",
+          "desiredHp": 1200
+        },
+        {
+          "event": "readCurrentMaxMana",
+          "amount": 360
+        },
+        {
+          "event": "readCurrentMaxMana",
+          "amount": 360
+        },
+        {
+          "event": "outerMpSetter",
+          "desiredMana": 120,
+          "modeledManaBefore": 110
+        }
+      ],
+      "native58Requests": [
+        {
+          "input": {
+            "currentMana": 100,
+            "maximumMana": 360,
+            "calculationType": 0,
+            "amount": 10,
+            "phase": 0,
+            "resourceKind": 0,
+            "resolvedConfigKind": 0
+          },
+          "request": {
+            "desiredMana": 110,
+            "notify": 0
+          },
+          "callbackAccepted": true,
+          "preSetterMaximumDeltas": [
+            -250
+          ],
+          "parameterReads": [
+            9,
+            11,
+            1,
+            2,
+            3,
+            4,
+            5,
+            7,
+            12,
+            13,
+            15,
+            0,
+            10
+          ]
+        }
+      ],
+      "hpSetterRequests": [
+        1200
+      ],
+      "mpSetterRequests": [
+        120
+      ],
+      "modeledFinalMana": 120
+    },
+    {
+      "input": {
+        "oldSoulLevel": 2,
+        "requestedSoulLevel": 3,
+        "currentMana": 299,
+        "oldMaxMana": 300,
+        "newMaxManaAfterChange": 360,
+        "growthAllowed": true,
+        "rowImmediateStop": 1
+      },
+      "committedSoulLevel": 3,
+      "events": [
+        {
+          "event": "stop",
+          "combineId": 9142451,
+          "level": 3
+        },
+        {
+          "event": "reapply",
+          "combineId": 9142451,
+          "level": 3,
+          "overlay": 1
+        },
+        {
+          "event": "stop",
+          "combineId": 914245,
+          "level": 3
+        },
+        {
+          "event": "reapply",
+          "combineId": 914245,
+          "level": 3,
+          "overlay": 1
+        }
+      ],
+      "timeline": [
+        {
+          "event": "snapshotHp",
+          "amount": 1000
+        },
+        {
+          "event": "readMaxHp",
+          "amount": 2000
+        },
+        {
+          "event": "snapshotMana",
+          "amount": 299
+        },
+        {
+          "event": "snapshotMaxMana",
+          "amount": 300
+        },
+        {
+          "event": "soulLevelCommitted",
+          "level": 3
+        },
+        {
+          "event": "buffReapplyRequest",
+          "combineId": 9142451,
+          "level": 3
+        },
+        {
+          "event": "buffReapplyRequest",
+          "combineId": 914245,
+          "level": 3
+        },
+        {
+          "event": "native58SetterRequest",
+          "desiredMana": 309,
+          "modeledManaBefore": 299
+        },
+        {
+          "event": "readMaxHp",
+          "amount": 2400
+        },
+        {
+          "event": "outerHpSetter",
+          "desiredHp": 1200
+        },
+        {
+          "event": "readCurrentMaxMana",
+          "amount": 360
+        },
+        {
+          "event": "readCurrentMaxMana",
+          "amount": 360
+        },
+        {
+          "event": "outerMpSetter",
+          "desiredMana": 359,
+          "modeledManaBefore": 309
+        }
+      ],
+      "native58Requests": [
+        {
+          "input": {
+            "currentMana": 299,
+            "maximumMana": 360,
+            "calculationType": 0,
+            "amount": 10,
+            "phase": 0,
+            "resourceKind": 0,
+            "resolvedConfigKind": 0
+          },
+          "request": {
+            "desiredMana": 309,
+            "notify": 0
+          },
+          "callbackAccepted": true,
+          "preSetterMaximumDeltas": [
+            -51
+          ],
+          "parameterReads": [
+            9,
+            11,
+            1,
+            2,
+            3,
+            4,
+            5,
+            7,
+            12,
+            13,
+            15,
+            0,
+            10
+          ]
+        }
+      ],
+      "hpSetterRequests": [
+        1200
+      ],
+      "mpSetterRequests": [
+        359
+      ],
+      "modeledFinalMana": 359
+    },
+    {
+      "input": {
+        "oldSoulLevel": 1,
+        "requestedSoulLevel": 2,
+        "currentMana": 0,
+        "oldMaxMana": 300,
+        "newMaxManaAfterChange": 360,
+        "growthAllowed": true,
+        "rowImmediateStop": 1
+      },
+      "committedSoulLevel": 2,
+      "events": [
+        {
+          "event": "stop",
+          "combineId": 9142451,
+          "level": 2
+        },
+        {
+          "event": "reapply",
+          "combineId": 9142451,
+          "level": 2,
+          "overlay": 1
+        },
+        {
+          "event": "stop",
+          "combineId": 914245,
+          "level": 2
+        },
+        {
+          "event": "reapply",
+          "combineId": 914245,
+          "level": 2,
+          "overlay": 1
+        }
+      ],
+      "timeline": [
+        {
+          "event": "snapshotHp",
+          "amount": 1000
+        },
+        {
+          "event": "readMaxHp",
+          "amount": 2000
+        },
+        {
+          "event": "snapshotMana",
+          "amount": 0
+        },
+        {
+          "event": "snapshotMaxMana",
+          "amount": 300
+        },
+        {
+          "event": "soulLevelCommitted",
+          "level": 2
+        },
+        {
+          "event": "buffReapplyRequest",
+          "combineId": 9142451,
+          "level": 2
+        },
+        {
+          "event": "buffReapplyRequest",
+          "combineId": 914245,
+          "level": 2
+        },
+        {
+          "event": "native58SetterRequest",
+          "desiredMana": 10,
+          "modeledManaBefore": 0
+        },
+        {
+          "event": "readMaxHp",
+          "amount": 2400
+        },
+        {
+          "event": "outerHpSetter",
+          "desiredHp": 1200
+        },
+        {
+          "event": "readCurrentMaxMana",
+          "amount": 360
+        },
+        {
+          "event": "readCurrentMaxMana",
+          "amount": 360
+        },
+        {
+          "event": "outerMpSetter",
+          "desiredMana": 0,
+          "modeledManaBefore": 10
+        }
+      ],
+      "native58Requests": [
+        {
+          "input": {
+            "currentMana": 0,
+            "maximumMana": 360,
+            "calculationType": 0,
+            "amount": 10,
+            "phase": 0,
+            "resourceKind": 0,
+            "resolvedConfigKind": 0
+          },
+          "request": {
+            "desiredMana": 10,
+            "notify": 0
+          },
+          "callbackAccepted": true,
+          "preSetterMaximumDeltas": [
+            -350
+          ],
+          "parameterReads": [
+            9,
+            11,
+            1,
+            2,
+            3,
+            4,
+            5,
+            7,
+            12,
+            13,
+            15,
+            0,
+            10
+          ]
+        }
+      ],
+      "hpSetterRequests": [
+        1200
+      ],
+      "mpSetterRequests": [
+        0
+      ],
+      "modeledFinalMana": 0
+    },
+    {
+      "input": {
+        "oldSoulLevel": 2,
+        "requestedSoulLevel": 3,
+        "currentMana": 300,
+        "oldMaxMana": 300,
+        "newMaxManaAfterChange": 360,
+        "growthAllowed": true,
+        "rowImmediateStop": 1
+      },
+      "committedSoulLevel": 3,
+      "events": [
+        {
+          "event": "stop",
+          "combineId": 9142451,
+          "level": 3
+        },
+        {
+          "event": "reapply",
+          "combineId": 9142451,
+          "level": 3,
+          "overlay": 1
+        },
+        {
+          "event": "stop",
+          "combineId": 914245,
+          "level": 3
+        },
+        {
+          "event": "reapply",
+          "combineId": 914245,
+          "level": 3,
+          "overlay": 1
+        }
+      ],
+      "timeline": [
+        {
+          "event": "snapshotHp",
+          "amount": 1000
+        },
+        {
+          "event": "readMaxHp",
+          "amount": 2000
+        },
+        {
+          "event": "snapshotMana",
+          "amount": 300
+        },
+        {
+          "event": "snapshotMaxMana",
+          "amount": 300
+        },
+        {
+          "event": "soulLevelCommitted",
+          "level": 3
+        },
+        {
+          "event": "buffReapplyRequest",
+          "combineId": 9142451,
+          "level": 3
+        },
+        {
+          "event": "buffReapplyRequest",
+          "combineId": 914245,
+          "level": 3
+        },
+        {
+          "event": "native58SetterRequest",
+          "desiredMana": 310,
+          "modeledManaBefore": 300
+        },
+        {
+          "event": "readMaxHp",
+          "amount": 2400
+        },
+        {
+          "event": "outerHpSetter",
+          "desiredHp": 1200
+        },
+        {
+          "event": "readCurrentMaxMana",
+          "amount": 360
+        },
+        {
+          "event": "readCurrentMaxMana",
+          "amount": 360
+        },
+        {
+          "event": "outerMpSetter",
+          "desiredMana": 360,
+          "modeledManaBefore": 310
+        }
+      ],
+      "native58Requests": [
+        {
+          "input": {
+            "currentMana": 300,
+            "maximumMana": 360,
+            "calculationType": 0,
+            "amount": 10,
+            "phase": 0,
+            "resourceKind": 0,
+            "resolvedConfigKind": 0
+          },
+          "request": {
+            "desiredMana": 310,
+            "notify": 0
+          },
+          "callbackAccepted": true,
+          "preSetterMaximumDeltas": [
+            -50
+          ],
+          "parameterReads": [
+            9,
+            11,
+            1,
+            2,
+            3,
+            4,
+            5,
+            7,
+            12,
+            13,
+            15,
+            0,
+            10
+          ]
+        }
+      ],
+      "hpSetterRequests": [
+        1200
+      ],
+      "mpSetterRequests": [
+        360
+      ],
+      "modeledFinalMana": 360
+    },
+    {
+      "input": {
+        "oldSoulLevel": 3,
+        "requestedSoulLevel": 3,
+        "currentMana": 100,
+        "oldMaxMana": 300,
+        "newMaxManaAfterChange": 360,
+        "growthAllowed": true,
+        "rowImmediateStop": 1
+      },
+      "committedSoulLevel": 3,
+      "events": [],
+      "timeline": [
+        {
+          "event": "snapshotHp",
+          "amount": 1000
+        },
+        {
+          "event": "readMaxHp",
+          "amount": 2000
+        },
+        {
+          "event": "snapshotMana",
+          "amount": 100
+        },
+        {
+          "event": "snapshotMaxMana",
+          "amount": 300
+        },
+        {
+          "event": "soulLevelCommitted",
+          "level": 3
+        },
+        {
+          "event": "readMaxHp",
+          "amount": 2000
+        },
+        {
+          "event": "outerHpSetter",
+          "desiredHp": 1000
+        },
+        {
+          "event": "readCurrentMaxMana",
+          "amount": 300
+        },
+        {
+          "event": "readCurrentMaxMana",
+          "amount": 300
+        },
+        {
+          "event": "outerMpSetter",
+          "desiredMana": 100,
+          "modeledManaBefore": 100
+        }
+      ],
+      "native58Requests": [],
+      "hpSetterRequests": [
+        1000
+      ],
+      "mpSetterRequests": [
+        100
+      ],
+      "modeledFinalMana": 100
+    },
+    {
+      "input": {
+        "oldSoulLevel": 15,
+        "requestedSoulLevel": 16,
+        "currentMana": 100,
+        "oldMaxMana": 300,
+        "newMaxManaAfterChange": 360,
+        "growthAllowed": true,
+        "rowImmediateStop": 1
+      },
+      "committedSoulLevel": 15,
+      "events": [],
+      "timeline": [
+        {
+          "event": "snapshotHp",
+          "amount": 1000
+        },
+        {
+          "event": "readMaxHp",
+          "amount": 2000
+        },
+        {
+          "event": "snapshotMana",
+          "amount": 100
+        },
+        {
+          "event": "snapshotMaxMana",
+          "amount": 300
+        },
+        {
+          "event": "soulLevelCommitted",
+          "level": 15
+        },
+        {
+          "event": "readMaxHp",
+          "amount": 2000
+        },
+        {
+          "event": "outerHpSetter",
+          "desiredHp": 1000
+        },
+        {
+          "event": "readCurrentMaxMana",
+          "amount": 300
+        },
+        {
+          "event": "readCurrentMaxMana",
+          "amount": 300
+        },
+        {
+          "event": "outerMpSetter",
+          "desiredMana": 100,
+          "modeledManaBefore": 100
+        }
+      ],
+      "native58Requests": [],
+      "hpSetterRequests": [
+        1000
+      ],
+      "mpSetterRequests": [
+        100
+      ],
+      "modeledFinalMana": 100
+    },
+    {
+      "input": {
+        "oldSoulLevel": 1,
+        "requestedSoulLevel": 2,
+        "currentMana": 100,
+        "oldMaxMana": 300,
+        "newMaxManaAfterChange": 360,
+        "growthAllowed": false,
+        "rowImmediateStop": 1
+      },
+      "committedSoulLevel": 1,
+      "events": [],
+      "timeline": [],
+      "native58Requests": [],
+      "hpSetterRequests": [],
+      "mpSetterRequests": [],
+      "modeledFinalMana": 100
+    },
+    {
+      "input": {
+        "oldSoulLevel": 1,
+        "requestedSoulLevel": 2,
+        "currentMana": 100,
+        "oldMaxMana": 300,
+        "newMaxManaAfterChange": 360,
+        "growthAllowed": true,
+        "rowImmediateStop": 0
+      },
+      "committedSoulLevel": 2,
+      "events": [],
+      "timeline": [
+        {
+          "event": "snapshotHp",
+          "amount": 1000
+        },
+        {
+          "event": "readMaxHp",
+          "amount": 2000
+        },
+        {
+          "event": "snapshotMana",
+          "amount": 100
+        },
+        {
+          "event": "snapshotMaxMana",
+          "amount": 300
+        },
+        {
+          "event": "soulLevelCommitted",
+          "level": 2
+        },
+        {
+          "event": "readMaxHp",
+          "amount": 2400
+        },
+        {
+          "event": "outerHpSetter",
+          "desiredHp": 1200
+        },
+        {
+          "event": "readCurrentMaxMana",
+          "amount": 360
+        },
+        {
+          "event": "readCurrentMaxMana",
+          "amount": 360
+        },
+        {
+          "event": "outerMpSetter",
+          "desiredMana": 120,
+          "modeledManaBefore": 100
+        }
+      ],
+      "native58Requests": [],
+      "hpSetterRequests": [
+        1200
+      ],
+      "mpSetterRequests": [
+        120
+      ],
+      "modeledFinalMana": 120
+    },
+    {
+      "input": {
+        "oldSoulLevel": 3,
+        "requestedSoulLevel": 2,
+        "currentMana": 180,
+        "oldMaxMana": 360,
+        "newMaxManaAfterChange": 300,
+        "growthAllowed": true,
+        "rowImmediateStop": 1
+      },
+      "committedSoulLevel": 2,
+      "events": [
+        {
+          "event": "stop",
+          "combineId": 9142451,
+          "level": 2
+        },
+        {
+          "event": "reapply",
+          "combineId": 9142451,
+          "level": 2,
+          "overlay": 1
+        },
+        {
+          "event": "stop",
+          "combineId": 914245,
+          "level": 2
+        },
+        {
+          "event": "reapply",
+          "combineId": 914245,
+          "level": 2,
+          "overlay": 1
+        }
+      ],
+      "timeline": [
+        {
+          "event": "snapshotHp",
+          "amount": 1000
+        },
+        {
+          "event": "readMaxHp",
+          "amount": 2000
+        },
+        {
+          "event": "snapshotMana",
+          "amount": 180
+        },
+        {
+          "event": "snapshotMaxMana",
+          "amount": 360
+        },
+        {
+          "event": "soulLevelCommitted",
+          "level": 2
+        },
+        {
+          "event": "buffReapplyRequest",
+          "combineId": 9142451,
+          "level": 2
+        },
+        {
+          "event": "buffReapplyRequest",
+          "combineId": 914245,
+          "level": 2
+        },
+        {
+          "event": "native58SetterRequest",
+          "desiredMana": 190,
+          "modeledManaBefore": 180
+        },
+        {
+          "event": "readMaxHp",
+          "amount": 2400
+        },
+        {
+          "event": "outerHpSetter",
+          "desiredHp": 1200
+        },
+        {
+          "event": "readCurrentMaxMana",
+          "amount": 300
+        },
+        {
+          "event": "readCurrentMaxMana",
+          "amount": 300
+        },
+        {
+          "event": "outerMpSetter",
+          "desiredMana": 150,
+          "modeledManaBefore": 190
+        }
+      ],
+      "native58Requests": [
+        {
+          "input": {
+            "currentMana": 180,
+            "maximumMana": 300,
+            "calculationType": 0,
+            "amount": 10,
+            "phase": 0,
+            "resourceKind": 0,
+            "resolvedConfigKind": 0
+          },
+          "request": {
+            "desiredMana": 190,
+            "notify": 0
+          },
+          "callbackAccepted": true,
+          "preSetterMaximumDeltas": [
+            -110
+          ],
+          "parameterReads": [
+            9,
+            11,
+            1,
+            2,
+            3,
+            4,
+            5,
+            7,
+            12,
+            13,
+            15,
+            0,
+            10
+          ]
+        }
+      ],
+      "hpSetterRequests": [
+        1200
+      ],
+      "mpSetterRequests": [
+        150
+      ],
+      "modeledFinalMana": 150
+    }
+  ],
+  "conclusion": "The wrapper does not reread current MP after the refresh callback. A restore requested during refresh is followed by a setter computed from the pre-commit MP snapshot. Under the modeled ordinary scalar receiver, this overwrites the restore.",
+  "fixtureContract": {
+    "actual": [
+      "Original entire2FCD428/2F72324 and original refresh filter/helper reused from authenticated source fixture.",
+      "Original native58 callback/amount/energy-dispatch request path, phase0, resource Magic0, literal10."
+    ],
+    "endpoints": [
+      "Buff replacement acceptance is injected at the reapply request: main914245 invokes isolated original native58; no full AGE scheduler claim.",
+      "Current/max HP/MP getters are prepared scalar endpoints; maxima change with committed soul level.",
+      "Final mana receiver clamps and stores prepared scalar in Python; both native setter requests are recorded separately.",
+      "Other optional observers and notifications remain inert, matching the inherited fixture."
+    ]
+  },
+  "limits": [
+    "This establishes source ordering and native setter requests, not live gameplay or full native resource-setter behavior.",
+    "BuffContext158 cleared-flag admission and accepted replacement lifecycle remain separate browser policies.",
+    "No inference of all observers preserving MP, no Game edits and no new native collection."
+  ]
+}

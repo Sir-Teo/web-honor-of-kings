@@ -8,7 +8,8 @@ import {NATIVE_WAVE_UNITS} from '../../src/native-wave-profile';
 import {sourceToSimulation} from '../../src/native-layout';
 import {MINION_COMMANDS} from './minion-basic-scenario';
 import {JUNGLE_COMMANDS,JUNGLE_LAB_OPTIONS,configuredJungleLabKey} from './jungle-attack-scenario';
-import {DUEL_COMMANDS,type DuelTargetKind} from './hero-duel-scenario';
+import {BROWSER_ARCANE_BOOTS_PROFILE} from '../../src/browser-arcane-boots-profile';
+import {DUEL_COMMANDS,duelUsesMagic,type DuelTargetKind} from './hero-duel-scenario';
 const hero = document.querySelector<HTMLSelectElement>('#hero')!;
 const seed = document.querySelector<HTMLInputElement>('#seed')!;
 const summary = document.querySelector<HTMLElement>('#summary')!;
@@ -116,6 +117,8 @@ function show(message = '',difference:ReplayDifference|null=null) {
     opponentBuy.textContent=`Opponent buy scythe (${opponentQuote.price}g)`;opponentBuy.disabled=duel.targetKind!=='hero'||!opponentQuote.canBuy;
     opponentBuy.title=duel.targetKind==='hero'?opponentQuote.reason:'Choose a hero target';
     document.querySelector<HTMLButtonElement>('#duel-opponent-sell-lifesteal')!.disabled=duel.targetKind!=='hero'||!duel.target.inventory.includes('1114');
+    document.querySelector<HTMLButtonElement>('#duel-player-empty-mana')!.disabled=duel.player.dead||!duelUsesMagic(duel.player);
+    document.querySelector<HTMLButtonElement>('#duel-opponent-empty-mana')!.disabled=duel.targetKind!=='hero'||duel.target.dead||!duelUsesMagic(duel.target);
     document.querySelector<HTMLButtonElement>('#duel-level-player')!.disabled=duel.player.dead||duel.player.level>=15;
     document.querySelector<HTMLButtonElement>('#duel-level-opponent')!.disabled=duel.targetKind!=='hero'||duel.target.dead||duel.target.level>=15;
     const opponentOption=equipmentOwner.querySelector<HTMLOptionElement>('option[value="opponent"]')!;
@@ -124,7 +127,8 @@ function show(message = '',difference:ReplayDifference|null=null) {
     const catalogQuote=game.getEquipmentQuote(selected.id,owner.id),catalogBuy=document.querySelector<HTMLButtonElement>('#duel-buy-equipment')!,catalogSell=document.querySelector<HTMLButtonElement>('#duel-sell-equipment')!;
     catalogBuy.textContent=`Buy (${catalogQuote.price}g)`;catalogBuy.disabled=!catalogQuote.canBuy;catalogBuy.title=catalogQuote.reason;
     const owned=owner.inventory.filter(id=>id===selected.id).length;catalogSell.textContent=`Sell one (${selected.salePrice}g)`;catalogSell.disabled=!owned||!catalogQuote.canSell;
-    document.querySelector('#duel-catalog-status')!.textContent=`${equipmentOwner.value==='opponent'?'Opponent':'Player'}: level ${owner.level} · ${owner.gold} gold · ${owner.inventory.length} items · ${owned} ${selected.name} owned · magic penetration ${game.equipmentPenetrationState(owner.id)?.magicalFlat??0} flat / ${(game.equipmentPenetrationState(owner.id)?.magicalPercent??0)/100}%${catalogQuote.reason?' · '+catalogQuote.reason:''}`;
+    const arcane=game.equipmentArcaneBootsState(owner.id)?.main;
+    document.querySelector('#duel-catalog-status')!.textContent=`${equipmentOwner.value==='opponent'?'Opponent':'Player'}: level ${owner.level} · ${owner.gold} gold · ${owner.inventory.length} items · ${owned} ${selected.name} owned · magic penetration ${game.equipmentPenetrationState(owner.id)?.magicalFlat??0} flat / ${(game.equipmentPenetrationState(owner.id)?.magicalPercent??0)/100}%${arcane?.manaAccumulatorMs!==undefined?' · next boots mana in '+(BROWSER_ARCANE_BOOTS_PROFILE.manaFrequencyMs-arcane.manaAccumulatorMs)+' ms':''}${catalogQuote.reason?' · '+catalogQuote.reason:''}`;
     document.querySelector('#duel-penetration-status')!.textContent=d.penetration?
       `Magical penetration ${d.penetration.magicalPercent/100}% · target magic defense ${d.penetration.targetMagicDefense} → ${d.penetration.effectiveMagicDefense} effective · armor reduction ${(d.penetration.reductionBasisPoints/100).toFixed(2)}%`:
       'Buy Void Staff to inspect magical penetration separately from its MATK.';

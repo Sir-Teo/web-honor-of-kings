@@ -1,7 +1,8 @@
 import { Game } from '../../src/game';
 import {getEquipment} from '../../src/items';
 import {nativeArmorStage,NATIVE_DAMAGE_TYPE} from '../../src/native-mitigation';
-import type { HeroId } from '../../src/heroes';
+import {getHero,type HeroId} from '../../src/heroes';
+import {BROWSER_MANA_REGENERATION_PROFILE} from '../../src/browser-mana-regeneration-profile';
 import type { PlayerInputCommand } from '../../src/browser-player-input';
 import { BROWSER_PLAYER_INPUT_CAPACITY } from '../../src/browser-combat-controls';
 import { sourceToSimulation } from '../../src/native-layout';
@@ -12,6 +13,9 @@ export interface DuelEquipmentSelection {itemId:string;owner:'player'|'opponent'
 
 type ViewUnit = ReturnType<Game['sceneState']>['units'][number];
 type Unit = { -readonly [K in keyof ViewUnit]: ViewUnit[K] };
+export function duelUsesMagic(unit:Pick<Unit,'heroId'>){
+  return !!unit.heroId&&BROWSER_MANA_REGENERATION_PROFILE.rows[getHero(unit.heroId).officialId as 142|166|169].energyType===0;
+}
 type PreparedGame = {
   player: Unit; units: Unit[];
   basicAttack(source: Unit, target: Unit): void;
@@ -33,6 +37,7 @@ export const DUEL_COMMANDS = [
   'duel-player-die', 'duel-target-die', 'duel-recall', 'duel-recovery', 'duel-flash',
   'duel-buy-critical', 'duel-sell-critical', 'duel-buy-lifesteal', 'duel-sell-lifesteal', 'duel-player-low-health', 'duel-buy-magic-lifesteal', 'duel-sell-magic-lifesteal',
   'duel-level-player', 'duel-level-opponent',
+  'duel-player-empty-mana', 'duel-opponent-empty-mana',
   'duel-buy-equipment', 'duel-sell-equipment',
   'duel-buy-void-staff', 'duel-sell-void-staff',
   'duel-buy-mortal-punisher', 'duel-sell-mortal-punisher', 'duel-buy-venomous-staff', 'duel-sell-venomous-staff',
@@ -108,6 +113,13 @@ export class HeroDuelScenario {
   }
 
   command(kind: DuelCommand,selection?:DuelEquipmentSelection) {
+    if(kind==='duel-player-empty-mana'||kind==='duel-opponent-empty-mana'){
+      const unit=kind==='duel-player-empty-mana'?this.player:this.target;
+      if(unit.kind!=='hero')return 'Mana preparation requires a hero';
+      if(unit.dead)return 'Hero is dead; step through respawn or reset';
+      if(!duelUsesMagic(unit))return 'Hero has no Magic resource';
+      unit.mana=0;return 'Prepared empty mana; equipment passives remain active';
+    }
     if(kind==='duel-level-player'||kind==='duel-level-opponent'){
       const unit=kind==='duel-level-player'?this.player:this.target;
       if(unit.kind!=='hero')return 'Level preparation requires a hero';
