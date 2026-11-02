@@ -93,7 +93,7 @@ function show(message = '',difference:ReplayDifference|null=null) {
     document.querySelector('#duel-hold-attack')!.textContent=d.heldAttack?'Release held attack':'Hold attack';
     document.querySelector<HTMLButtonElement>('#duel-target-die')!.disabled=duel.targetKind!=='hero';
     document.querySelector<HTMLButtonElement>('#duel-enemy-attack')!.disabled=duel.targetKind==='tower';
-    for(const [kind,id,name] of [['critical','1113','critical gauntlet'],['lifesteal','1114','lifesteal scythe'],['magic-lifesteal','1217','magic lifesteal page']] as const){
+    for(const [kind,id,name] of [['critical','1113','critical gauntlet'],['lifesteal','1114','lifesteal scythe'],['magic-lifesteal','1217','magic lifesteal page'],['mortal-punisher','11210','Mortal Punisher'],['venomous-staff','12211','Venomous Staff']] as const){
       const quote=game.getEquipmentQuote(id),buy=document.querySelector<HTMLButtonElement>(`#duel-buy-${kind}`)!;
       buy.textContent=`Buy ${name} (${quote.price}g)`;buy.disabled=!quote.canBuy;buy.title=quote.reason;
       document.querySelector<HTMLButtonElement>(`#duel-sell-${kind}`)!.disabled=!duel.player.inventory.includes(id);
@@ -104,6 +104,10 @@ function show(message = '',difference:ReplayDifference|null=null) {
     opponentBuy.textContent=`Opponent buy scythe (${opponentQuote.price}g)`;opponentBuy.disabled=duel.targetKind!=='hero'||!opponentQuote.canBuy;
     opponentBuy.title=duel.targetKind==='hero'?opponentQuote.reason:'Choose a hero target';
     document.querySelector<HTMLButtonElement>('#duel-opponent-sell-lifesteal')!.disabled=duel.targetKind!=='hero'||!duel.target.inventory.includes('1114');
+    const healing=d.healingReduction;
+    document.querySelector('#duel-healing-reduction-status')!.textContent=healing?
+      `Healing reduction: ${healing.player?.enabled?'equipped':'unequipped'} · target Property35 ${healing.target?.percent35??0} basis points · ${healing.target?.effects.length??0} timed effects`:
+      'Buy Mortal Punisher or Venomous Staff to inspect timed healing reduction.';
     document.querySelector('#duel-opponent-equipment-status')!.textContent=d.opponentEquipment?`Opponent: ${d.opponentEquipment.inventory.length} items · physical lifesteal ${d.opponentEquipment.physicalRateRaw/100}% · healed ${Math.round(d.opponentEquipment.healedPhysical)} HP`:'Choose a hero target to test opponent equipment and recovery.';
     const equipment=document.querySelector<HTMLElement>('#duel-equipment-status')!;
     equipment.textContent=d.equipment?`${d.equipment.inventory.length} items · critical ${d.equipment.critical.hits}/${d.equipment.critical.rolls} rolls · current equipment rate ${d.equipment.critical.playerExtra54/100}%${d.equipment.lifesteal?` · lifesteal ${d.equipment.lifesteal.playerExtra54/100}% · healed ${Math.round(d.playerEquipmentRecovery?.healedPhysical??d.equipment.lifesteal.appliedHealth)} HP`:''}${d.equipment.magicalLifesteal?` · magic lifesteal ${d.equipment.magicalLifesteal.playerExtra54/100}% · healed ${Math.round(d.playerEquipmentRecovery?.healedMagical??d.equipment.magicalLifesteal.appliedHealth)} HP`:''}`:'Buy a gauntlet, scythe or page with the starting gold to test critical hits or lifesteal. Purchases and sales are saved in the replay.';

@@ -1,0 +1,631 @@
+{
+  "schemaVersion": 1,
+  "authority": "Exact Recovery/fountain function3 records and original native producer/branch host fixtures; no target calls.",
+  "nativeImage": {
+    "sourceSha256": "faa93bebc938dc2161d883adf447035b59610129ca3aa56ce2ad48fee4fa29ea",
+    "derivedSha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+  },
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/recovery-source.json",
+      "sha256": "ee0a1c72154019c050b90ba2b145e527eaedd9bea62d0b4a5d808eefccfa1299"
+    },
+    {
+      "url": "/reference/native-combat/fountain-amount.json",
+      "sha256": "a13bc8e78678b906d802d18f70d4729e9ae1ca91ba7599223d19295e6aa7901b"
+    },
+    {
+      "url": "/reference/native-combat/buff-context-startup.json",
+      "sha256": "f0c9dba3303aea5cc8fa6064f1f7980aea9a4810219fd60e0222b9aeb0a31bf0"
+    }
+  ],
+  "sourceTable": {
+    "key": "d87f9dff4a929959",
+    "sha256": "7c9d730f7404faa8c88a44f9f92863c576bf3883c4d5ed06485c1950091c3052",
+    "stride": 1048,
+    "bodyOffset": 152
+  },
+  "selected": [
+    {
+      "combineId": 90019,
+      "byteOffset": 420400,
+      "rowSha256": "866b59622acdcefa73263cfac363bc028a3fb31cd84071ed6110d1db24ab6f42",
+      "functionRecordOffset": 184,
+      "functionRecordSha256": "3b20a8dbe82ad0adefdee1c582dded8762d161e2734429a783ce6ecfc0d50bd3",
+      "functionRecordBytesHex": "03000000e8030000000000006a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "parameters": [
+        0,
+        106,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "growth": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "extra": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "producerFixture": {
+        "sourceParam6": 0,
+        "sourceExtra2": 0,
+        "ssfParam6": 0,
+        "ssfExtra2": 0,
+        "hurt160": 0,
+        "hurt1cBit5": false
+      }
+    },
+    {
+      "combineId": 90015,
+      "byteOffset": 416208,
+      "rowSha256": "41379d51fa851e734bade1e88da0dfd748d1b74a3008c3976b0e18c20bbf3df2",
+      "functionRecordOffset": 184,
+      "functionRecordSha256": "78a93f4bde919a7e5652a1f12b2e7dd97b7335883411a9554b92d492f11a54e5",
+      "functionRecordBytesHex": "0300000000000000010000000500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "parameters": [
+        1,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "growth": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "extra": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "producerFixture": {
+        "sourceParam6": 0,
+        "sourceExtra2": 0,
+        "ssfParam6": 0,
+        "ssfExtra2": 0,
+        "hurt160": 0,
+        "hurt1cBit5": false
+      }
+    }
+  ],
+  "producerControls": [
+    {
+      "sourceParam6": 3,
+      "sourceExtra2": 0,
+      "ssfParam6": 3,
+      "ssfExtra2": 0,
+      "hurt160": 3,
+      "hurt1cBit5": false
+    },
+    {
+      "sourceParam6": 0,
+      "sourceExtra2": 1,
+      "ssfParam6": 0,
+      "ssfExtra2": 1,
+      "hurt160": 0,
+      "hurt1cBit5": true
+    },
+    {
+      "sourceParam6": 17,
+      "sourceExtra2": 0,
+      "ssfParam6": 17,
+      "ssfExtra2": 0,
+      "hurt160": 17,
+      "hurt1cBit5": false
+    }
+  ],
+  "serviceBranchFixtures": [
+    {
+      "input": {
+        "hurt160": 0,
+        "hurt1cBit5": false
+      },
+      "calls": [
+        {
+          "stage": "22B57EC shared35/43 service",
+          "amount": 106,
+          "sourceCategory": 5,
+          "skip35": 0
+        }
+      ]
+    },
+    {
+      "input": {
+        "hurt160": 3,
+        "hurt1cBit5": false
+      },
+      "calls": []
+    },
+    {
+      "input": {
+        "hurt160": 0,
+        "hurt1cBit5": true
+      },
+      "calls": [
+        {
+          "stage": "22B57EC shared35/43 service",
+          "amount": 106,
+          "sourceCategory": 5,
+          "skip35": 1
+        }
+      ]
+    },
+    {
+      "input": {
+        "hurt160": 17,
+        "hurt1cBit5": false
+      },
+      "calls": [
+        {
+          "stage": "22B57EC shared35/43 service",
+          "amount": 106,
+          "sourceCategory": 5,
+          "skip35": 0
+        }
+      ]
+    }
+  ],
+  "relocations": [
+    {
+      "slotRva": "0x4addec8",
+      "targetRva": "0x2eaccdc"
+    },
+    {
+      "slotRva": "0x4added8",
+      "targetRva": "0x2eacddc"
+    },
+    {
+      "slotRva": "0x4a49638",
+      "targetRva": "0x22b668c"
+    },
+    {
+      "slotRva": "0x4a495a8",
+      "targetRva": "0x22b57ec"
+    },
+    {
+      "slotRva": "0x4a495f8",
+      "targetRva": "0x22b62c0"
+    }
+  ],
+  "code": [
+    {
+      "name": "function record raw copy",
+      "rva": "0x2aabf5c",
+      "length": 64,
+      "sha256": "48829e5a4126b0f0e07c89ddc8949266b72de6ebb5e6be5cf36477cf83f28329",
+      "bytesHex": "e18240ade202c03d618203ade85b40b960aa40f9621a803de18242ade38a41ad618205ad638a04ade08644ade28e43ad68d20839608607ad7f1201b9628e06ad",
+      "assembly": [
+        "2aabf5c: ldp q1, q0, [x23, #0x10]",
+        "2aabf60: ldr q2, [x23]",
+        "2aabf64: stp q1, q0, [x19, #0x70]",
+        "2aabf68: ldr w8, [sp, #0x58]",
+        "2aabf6c: ldr x0, [x19, #0x150]",
+        "2aabf70: str q2, [x19, #0x60]",
+        "2aabf74: ldp q1, q0, [x23, #0x50]",
+        "2aabf78: ldp q3, q2, [x23, #0x30]",
+        "2aabf7c: stp q1, q0, [x19, #0xb0]",
+        "2aabf80: stp q3, q2, [x19, #0x90]",
+        "2aabf84: ldp q0, q1, [x23, #0x90]",
+        "2aabf88: ldp q2, q3, [x23, #0x70]",
+        "2aabf8c: strb w8, [x19, #0x234]",
+        "2aabf90: stp q0, q1, [x19, #0xf0]",
+        "2aabf94: str wzr, [x19, #0x110]",
+        "2aabf98: stp q2, q3, [x19, #0xd0]"
+      ]
+    },
+    {
+      "name": "ordinary parameter reader",
+      "rva": "0x2eaccdc",
+      "length": 256,
+      "sha256": "ef0c4e0b8460745ac8d8f2feafa563914fa65605a5ead3370ee572d5fc2b4c95",
+      "bytesHex": "fe57bea9f44f01a93f48007169000054f4031f2a37000014e803012a01800191f30300aa09b440f92a48288b15a00591540940b9890300b42a0d40b96b7241b95f010b6b010300542a7d41b92a0100342a7d41b95f01086bcd000054ea03082a2bb140f96a796ab85f01007194028a1a02040036295940f9890100b429a543b93f0500712b01005489e100b0e00315aae203082ae3031f2a296147f920013fd6070000146202003689e100b0e00313aae103082a295147f920013fd6692642b90800140b49010035a90240f9e90000b42a0d40b96b7241b95f010b6b61000054297140b90200001429008052347d081be003142af44f41a9fe57c2a8c0035fd6",
+      "assembly": [
+        "2eaccdc: stp x30, x21, [sp, #-0x20]!",
+        "2eacce0: stp x20, x19, [sp, #0x10]",
+        "2eacce4: cmp w1, #0x12",
+        "2eacce8: b.ls #0x2eaccf4",
+        "2eaccec: mov w20, wzr",
+        "2eaccf0: b #0x2eacdcc",
+        "2eaccf4: mov w8, w1",
+        "2eaccf8: add x1, x0, #0x60",
+        "2eaccfc: mov x19, x0",
+        "2eacd00: ldr x9, [x0, #0x168]",
+        "2eacd04: add x10, x1, w8, uxtw #2",
+        "2eacd08: add x21, x0, #0x168",
+        "2eacd0c: ldr w20, [x10, #8]",
+        "2eacd10: cbz x9, #0x2eacd80",
+        "2eacd14: ldr w10, [x9, #0xc]",
+        "2eacd18: ldr w11, [x19, #0x170]",
+        "2eacd1c: cmp w10, w11",
+        "2eacd20: b.ne #0x2eacd80",
+        "2eacd24: ldr w10, [x9, #0x17c]",
+        "2eacd28: cbz w10, #0x2eacd4c",
+        "2eacd2c: ldr w10, [x9, #0x17c]",
+        "2eacd30: cmp w10, w8",
+        "2eacd34: b.le #0x2eacd4c",
+        "2eacd38: mov w10, w8",
+        "2eacd3c: ldr x11, [x9, #0x160]",
+        "2eacd40: ldr w10, [x11, x10, lsl #2]",
+        "2eacd44: cmp w10, #0",
+        "2eacd48: csel w20, w20, w10, eq",
+        "2eacd4c: tbz w2, #0, #0x2eacdcc",
+        "2eacd50: ldr x9, [x9, #0xb0]",
+        "2eacd54: cbz x9, #0x2eacd84",
+        "2eacd58: ldr w9, [x9, #0x3a4]",
+        "2eacd5c: cmp w9, #1",
+        "2eacd60: b.lt #0x2eacd84",
+        "2eacd64: adrp x9, #0x4add000",
+        "2eacd68: mov x0, x21",
+        "2eacd6c: mov w2, w8",
+        "2eacd70: mov w3, wzr",
+        "2eacd74: ldr x9, [x9, #0xec0]",
+        "2eacd78: blr x9",
+        "2eacd7c: b #0x2eacd98",
+        "2eacd80: tbz w2, #0, #0x2eacdcc",
+        "2eacd84: adrp x9, #0x4add000",
+        "2eacd88: mov x0, x19",
+        "2eacd8c: mov w1, w8",
+        "2eacd90: ldr x9, [x9, #0xea0]",
+        "2eacd94: blr x9",
+        "2eacd98: ldr w9, [x19, #0x224]",
+        "2eacd9c: add w8, w0, w20",
+        "2eacda0: cbnz w9, #0x2eacdc8",
+        "2eacda4: ldr x9, [x21]",
+        "2eacda8: cbz x9, #0x2eacdc4",
+        "2eacdac: ldr w10, [x9, #0xc]",
+        "2eacdb0: ldr w11, [x19, #0x170]",
+        "2eacdb4: cmp w10, w11",
+        "2eacdb8: b.ne #0x2eacdc4",
+        "2eacdbc: ldr w9, [x9, #0x70]",
+        "2eacdc0: b #0x2eacdc8",
+        "2eacdc4: mov w9, #1",
+        "2eacdc8: mul w20, w9, w8",
+        "2eacdcc: mov w0, w20",
+        "2eacdd0: ldp x20, x19, [sp, #0x10]",
+        "2eacdd4: ldp x30, x21, [sp], #0x20",
+        "2eacdd8: ret "
+      ]
+    },
+    {
+      "name": "extra parameter literal reader",
+      "rva": "0x2eacddc",
+      "length": 28,
+      "sha256": "6c9e0cfd23fb376d1e75c9648832d9133f8696d2547091e2abe14c20db1c573d",
+      "bytesHex": "3f0c007169000054e0031f2ac0035fd60848218b000141b9c0035fd6",
+      "assembly": [
+        "2eacddc: cmp w1, #3",
+        "2eacde0: b.ls #0x2eacdec",
+        "2eacde4: mov w0, wzr",
+        "2eacde8: ret ",
+        "2eacdec: add x8, x0, w1, uxtw #2",
+        "2eacdf0: ldr w0, [x8, #0x100]",
+        "2eacdf4: ret "
+      ]
+    },
+    {
+      "name": "Hurt160 fromParameter6",
+      "rva": "0x412e6bc",
+      "length": 28,
+      "sha256": "14f4e9fed2f3ea07ac8baca4b7aba1adfedfe0c5c0435ad5df7993112c4dfd82",
+      "bytesHex": "086747f9e00314aac1008052e2031f2a00013fd6086747f9606201b9",
+      "assembly": [
+        "412e6bc: ldr x8, [x24, #0xec8]",
+        "412e6c0: mov x0, x20",
+        "412e6c4: mov w1, #6",
+        "412e6c8: mov w2, wzr",
+        "412e6cc: blr x8",
+        "412e6d0: ldr x8, [x24, #0xec8]",
+        "412e6d4: str w0, [x19, #0x160]"
+      ]
+    },
+    {
+      "name": "type3 branch and Extra2 skip35 flag",
+      "rva": "0x412e75c",
+      "length": 212,
+      "sha256": "743bebdda8baf6c9397f7b861ee7fc273503b99eac5f797b47e2c52dab5c64cc",
+      "bytesHex": "bf0f0071606a01b921030054e86e47f9e00314aae1031f2a00013fd61f000071681e40b9e9079f1ae00313aac1038052e2031f2a28011833681e00b9685b43f900013fd6e86e47f9e00314aa4100805200013fd61f000071691e40b9ea079f1ae8031f2a49011b3316000014681e40b9e00314aae1031f2a08791712681e00b9e86e47f900013fd6e203002a685b43f9e00313aac103805200013fd6681e40b9e00314aa4100805208791a12681e00b9e86e47f900013fd6691e40b90800195329791812e00314aa2801082a21008052681e00b9",
+      "assembly": [
+        "412e75c: cmp w29, #3",
+        "412e760: str w0, [x19, #0x168]",
+        "412e764: b.ne #0x412e7c8",
+        "412e768: ldr x8, [x23, #0xed8]",
+        "412e76c: mov x0, x20",
+        "412e770: mov w1, wzr",
+        "412e774: blr x8",
+        "412e778: cmp w0, #0",
+        "412e77c: ldr w8, [x19, #0x1c]",
+        "412e780: cset w9, ne",
+        "412e784: mov x0, x19",
+        "412e788: mov w1, #0x1e",
+        "412e78c: mov w2, wzr",
+        "412e790: bfi w8, w9, #8, #1",
+        "412e794: str w8, [x19, #0x1c]",
+        "412e798: ldr x8, [x27, #0x6b0]",
+        "412e79c: blr x8",
+        "412e7a0: ldr x8, [x23, #0xed8]",
+        "412e7a4: mov x0, x20",
+        "412e7a8: mov w1, #2",
+        "412e7ac: blr x8",
+        "412e7b0: cmp w0, #0",
+        "412e7b4: ldr w9, [x19, #0x1c]",
+        "412e7b8: cset w10, ne",
+        "412e7bc: mov w8, wzr",
+        "412e7c0: bfi w9, w10, #5, #1",
+        "412e7c4: b #0x412e81c",
+        "412e7c8: ldr w8, [x19, #0x1c]",
+        "412e7cc: mov x0, x20",
+        "412e7d0: mov w1, wzr",
+        "412e7d4: and w8, w8, #0xfffffeff",
+        "412e7d8: str w8, [x19, #0x1c]",
+        "412e7dc: ldr x8, [x23, #0xed8]",
+        "412e7e0: blr x8",
+        "412e7e4: mov w2, w0",
+        "412e7e8: ldr x8, [x27, #0x6b0]",
+        "412e7ec: mov x0, x19",
+        "412e7f0: mov w1, #0x1e",
+        "412e7f4: blr x8",
+        "412e7f8: ldr w8, [x19, #0x1c]",
+        "412e7fc: mov x0, x20",
+        "412e800: mov w1, #2",
+        "412e804: and w8, w8, #0xffffffdf",
+        "412e808: str w8, [x19, #0x1c]",
+        "412e80c: ldr x8, [x23, #0xed8]",
+        "412e810: blr x8",
+        "412e814: ldr w9, [x19, #0x1c]",
+        "412e818: ubfiz w8, w0, #7, #1",
+        "412e81c: and w9, w9, #0xffffff7f",
+        "412e820: mov x0, x20",
+        "412e824: orr w8, w9, w8",
+        "412e828: mov w1, #1",
+        "412e82c: str w8, [x19, #0x1c]"
+      ]
+    },
+    {
+      "name": "sourceProperty37 preceding modifier",
+      "rva": "0x22b62c0",
+      "length": 272,
+      "sha256": "0068762e1de62822a3237d9d3feeb4766171dc0e05954a2c0bef6029802648ad",
+      "bytesHex": "fe0f1cf8f85f01a9f65702a9f44f03a9c83c019080009052201fa072f303022af40301aa08e544f900013fd6880240f9480600b4090d40b98a0a40b93f010a6bc105005408c540f938490190170944f908db46f9e052019100013fd6f503002ae082019108db46f900013fd6b6759152087c151b761bad72e0620191087d369b09fd7fd308fd6c931501090b08db46f900013fd6880240f9b702000b08c540f9080944f90091019108db46f900013fd6880240f9f503002a08c540f9080944f900c1019108db46f900013fd655010034bf02006b04b8407a0810951a087d131b087d369b09fd7fd308fd6c930801090b1301130bf302130be003132af44f43a9f65742a9f85f41a9fe0744f8c0035fd6",
+      "assembly": [
+        "22b62c0: str x30, [sp, #-0x40]!",
+        "22b62c4: stp x24, x23, [sp, #0x10]",
+        "22b62c8: stp x22, x21, [sp, #0x20]",
+        "22b62cc: stp x20, x19, [sp, #0x30]",
+        "22b62d0: adrp x8, #0x4a4e000",
+        "22b62d4: mov w0, #0x8004",
+        "22b62d8: movk w0, #0xf9, lsl #16",
+        "22b62dc: mov w19, w2",
+        "22b62e0: mov x20, x1",
+        "22b62e4: ldr x8, [x8, #0x9c8]",
+        "22b62e8: blr x8",
+        "22b62ec: ldr x8, [x20]",
+        "22b62f0: cbz x8, #0x22b63b8",
+        "22b62f4: ldr w9, [x8, #0xc]",
+        "22b62f8: ldr w10, [x20, #8]",
+        "22b62fc: cmp w9, w10",
+        "22b6300: b.ne #0x22b63b8",
+        "22b6304: ldr x8, [x8, #0x188]",
+        "22b6308: adrp x24, #0x4bda000",
+        "22b630c: ldr x23, [x8, #0x810]",
+        "22b6310: ldr x8, [x24, #0xdb0]",
+        "22b6314: add x0, x23, #0x54",
+        "22b6318: blr x8",
+        "22b631c: mov w21, w0",
+        "22b6320: add x0, x23, #0x60",
+        "22b6324: ldr x8, [x24, #0xdb0]",
+        "22b6328: blr x8",
+        "22b632c: mov w22, #0x8bad",
+        "22b6330: mul w8, w0, w21",
+        "22b6334: movk w22, #0x68db, lsl #16",
+        "22b6338: add x0, x23, #0x58",
+        "22b633c: smull x8, w8, w22",
+        "22b6340: lsr x9, x8, #0x3f",
+        "22b6344: asr x8, x8, #0x2c",
+        "22b6348: add w21, w8, w9",
+        "22b634c: ldr x8, [x24, #0xdb0]",
+        "22b6350: blr x8",
+        "22b6354: ldr x8, [x20]",
+        "22b6358: add w23, w21, w0",
+        "22b635c: ldr x8, [x8, #0x188]",
+        "22b6360: ldr x8, [x8, #0x810]",
+        "22b6364: add x0, x8, #0x64",
+        "22b6368: ldr x8, [x24, #0xdb0]",
+        "22b636c: blr x8",
+        "22b6370: ldr x8, [x20]",
+        "22b6374: mov w21, w0",
+        "22b6378: ldr x8, [x8, #0x188]",
+        "22b637c: ldr x8, [x8, #0x810]",
+        "22b6380: add x0, x8, #0x70",
+        "22b6384: ldr x8, [x24, #0xdb0]",
+        "22b6388: blr x8",
+        "22b638c: cbz w21, #0x22b63b4",
+        "22b6390: cmp w21, w0",
+        "22b6394: ccmp w0, #0, #4, lt",
+        "22b6398: csel w8, w0, w21, ne",
+        "22b639c: mul w8, w8, w19",
+        "22b63a0: smull x8, w8, w22",
+        "22b63a4: lsr x9, x8, #0x3f",
+        "22b63a8: asr x8, x8, #0x2c",
+        "22b63ac: add w8, w8, w9",
+        "22b63b0: add w19, w8, w19",
+        "22b63b4: add w19, w23, w19",
+        "22b63b8: mov w0, w19",
+        "22b63bc: ldp x20, x19, [sp, #0x30]",
+        "22b63c0: ldp x22, x21, [sp, #0x20]",
+        "22b63c4: ldp x24, x23, [sp, #0x10]",
+        "22b63c8: ldr x30, [sp], #0x40",
+        "22b63cc: ret "
+      ]
+    },
+    {
+      "name": "generic heal service wrapper",
+      "rva": "0x22b56b8",
+      "length": 104,
+      "sha256": "ff8bc444d252e43624e8d6931b2d238dbaca1ffabc69aa13034178f73e112be8",
+      "bytesHex": "fe57bea9f44f01a9485441b9a9759152691bad72f30302aaf40301aaf50300aa087d031b087d299ba93c01900afd7fd308fd6c9303010a0b281d43f900013fd6a83c019062020191e10314aae30313aaf44f41a9e403002ae00315aa05f542f9fe57c2a8a0001fd6",
+      "assembly": [
+        "22b56b8: stp x30, x21, [sp, #-0x20]!",
+        "22b56bc: stp x20, x19, [sp, #0x10]",
+        "22b56c0: ldr w8, [x2, #0x154]",
+        "22b56c4: mov w9, #0x8bad",
+        "22b56c8: movk w9, #0x68db, lsl #16",
+        "22b56cc: mov x19, x2",
+        "22b56d0: mov x20, x1",
+        "22b56d4: mov x21, x0",
+        "22b56d8: mul w8, w8, w3",
+        "22b56dc: smull x8, w8, w9",
+        "22b56e0: adrp x9, #0x4a49000",
+        "22b56e4: lsr x10, x8, #0x3f",
+        "22b56e8: asr x8, x8, #0x2c",
+        "22b56ec: add w3, w8, w10",
+        "22b56f0: ldr x8, [x9, #0x638]",
+        "22b56f4: blr x8",
+        "22b56f8: adrp x8, #0x4a49000",
+        "22b56fc: add x2, x19, #0x40",
+        "22b5700: mov x1, x20",
+        "22b5704: mov x3, x19",
+        "22b5708: ldp x20, x19, [sp, #0x10]",
+        "22b570c: mov w4, w0",
+        "22b5710: mov x0, x21",
+        "22b5714: ldr x5, [x8, #0x5e8]",
+        "22b5718: ldp x30, x21, [sp], #0x20",
+        "22b571c: br x5"
+      ]
+    },
+    {
+      "name": "generic heal selector and service bypass flag",
+      "rva": "0x22b668c",
+      "length": 132,
+      "sha256": "09850d94bc0ddc812ff269124b1b0ee4d5948f8a3b60902acdc74a3e5cdb198a",
+      "bytesHex": "fe0f1df8f65701a9f44f02a9486041b91f0d0071c1000054f44f42a9e003032af65741a9fe0743f8c0035fd6883c01f056000191f40302aaf30301aae10316aae203032a08fd42f9f50300aa00013fd6893c01f0e203002a881e40b9e00315aa83fa40b9e10313aae40316aa26d542f9f44f42a905150553f65741a9fe0743f8c0001fd6",
+      "assembly": [
+        "22b668c: str x30, [sp, #-0x30]!",
+        "22b6690: stp x22, x21, [sp, #0x10]",
+        "22b6694: stp x20, x19, [sp, #0x20]",
+        "22b6698: ldr w8, [x2, #0x160]",
+        "22b669c: cmp w8, #3",
+        "22b66a0: b.ne #0x22b66b8",
+        "22b66a4: ldp x20, x19, [sp, #0x20]",
+        "22b66a8: mov w0, w3",
+        "22b66ac: ldp x22, x21, [sp, #0x10]",
+        "22b66b0: ldr x30, [sp], #0x30",
+        "22b66b4: ret ",
+        "22b66b8: adrp x8, #0x4a49000",
+        "22b66bc: add x22, x2, #0x40",
+        "22b66c0: mov x20, x2",
+        "22b66c4: mov x19, x1",
+        "22b66c8: mov x1, x22",
+        "22b66cc: mov w2, w3",
+        "22b66d0: ldr x8, [x8, #0x5f8]",
+        "22b66d4: mov x21, x0",
+        "22b66d8: blr x8",
+        "22b66dc: adrp x9, #0x4a49000",
+        "22b66e0: mov w2, w0",
+        "22b66e4: ldr w8, [x20, #0x1c]",
+        "22b66e8: mov x0, x21",
+        "22b66ec: ldr w3, [x20, #0xf8]",
+        "22b66f0: mov x1, x19",
+        "22b66f4: mov x4, x22",
+        "22b66f8: ldr x6, [x9, #0x5a8]",
+        "22b66fc: ldp x20, x19, [sp, #0x20]",
+        "22b6700: ubfx w5, w8, #5, #1",
+        "22b6704: ldp x22, x21, [sp, #0x10]",
+        "22b6708: ldr x30, [sp], #0x30",
+        "22b670c: br x6"
+      ]
+    }
+  ],
+  "contract": {
+    "selected": "Recovery90003 selectedself90019 andfountain90015 literalfunction3 records haveParameter6=0 andExtra2=0. Rawfunctionrecord copy maps parameters toSSF68 andextras toSSF100. Original readers produceHurt160=0 andHurt1Cbit5=false.",
+    "service": "Generic22B56B8 scalespacket154 then22B668C. Selector160==3 bypasses sharedmodifiers; selected0 enters sourceProperty37 helper22B62C0 then22B57EC withw5=Hurt1Cbit5=0, soProperty35 reader is enabled. Bit5true skipsProperty35 only, nottheentire43 service.",
+    "qualification": "Original unmodified parameter arrays, no linked replacement/override and admitted sourcepacketbuilding. This positively joins sharedmodifier service; it doesnot prove every preceding/following healhook is neutral.",
+    "startup": "Existingbuff-context-startup proof:row3B1==1\u2192owner60=true;36ACCA4 choosesimmediatebranch independentD73 andforwards fullFrameSynchr58 toAction.Update, including0. It doesnot guarantee event entry atzero or entireActioninstall/lifecycle."
+  },
+  "fixtureContract": {
+    "actual": [
+      "rawrecord SIMD copy",
+      "originalParameter6 andExtra2 readers",
+      "originalHurt160 andbit5 stores",
+      "original22B668C controlflow, original neutralProperty37 helper andtailcall arguments"
+    ],
+    "endpoints": [
+      "Original22B62C0 sourceProperty37 stage executes with neutral encoded54/58/64/70 andratio60=10000; no result stub",
+      "Shared22B57EC endpoint records callerarguments; original arithmetic covered by separate healing-reduction proof",
+      "Parameter6 uses neutral no linked override andw2=0; literalExtra2 has no override initsreader"
+    ],
+    "targetCalls": 0
+  },
+  "limits": [
+    "Not a generic regeneration multiplier. DirectProperty16/32 setters are separate paths.",
+    "No full Recovery/fountain nominal-to-finalHP pipeline; cross-target/event98/key25 and other hooks need explicit neutral admission.",
+    "No native running heal or equipment proc observed.",
+    "Startup sourcejoin is conditional; allocation/install/evententry and exactcurrentframe timing remain separate."
+  ]
+}

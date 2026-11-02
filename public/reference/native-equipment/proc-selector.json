@@ -1,0 +1,514 @@
+{
+  "schemaVersion": 1,
+  "authority": "Retained exact source auxiliary rows and original ARM64 category copy/override execution on host. No target calls or new capture.",
+  "nativeImage": {
+    "sourceSha256": "faa93bebc938dc2161d883adf447035b59610129ca3aa56ce2ad48fee4fa29ea",
+    "derivedSha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+  },
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/angela-passive-parent-defaults.json",
+      "sha256": "f46c50854052ca102badf140e732d58857c02edb58cad5e0120cb629e85622f1"
+    },
+    {
+      "url": "/reference/native-entities/jungle-born-request-prepare.json",
+      "sha256": "f4ec4e41cc4b951c811798c1b6d53f709aa635929909022d070b7e87d12aa525"
+    },
+    {
+      "url": "/reference/native-combat/basic-projectile-action-rate.json",
+      "sha256": "9b40fbedb9d8970119aa21d11025e202f2a1315ce29a6d2ddecc24aa2a792ecf"
+    }
+  ],
+  "source1259": {
+    "key": "2d0b780ddf900601",
+    "sha256": "b81c2ecd4fef499db9c3e374caa3ec4dbff6c3a62155734bde65b59ffa92d88b",
+    "bodyOffset": 152,
+    "stride": 84,
+    "selected": [
+      {
+        "combineId": 142000,
+        "rowIndex": 906,
+        "byteOffset": 76256,
+        "rowSha256": "8e5d56de53006f172860f1fe995a1581412d7703452ec89b4c6aa73b2a7bbc5c",
+        "rowBytesHex": "b02a0200102700000000000000000000000000000000010400000000000000000000000000000000ffffffff10270000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "categoryOverride28": -1
+      },
+      {
+        "combineId": 142100,
+        "rowIndex": 907,
+        "byteOffset": 76340,
+        "rowSha256": "25fbfa8ef47d929e9103ac353c16aa45ddc6764672688e87176108da587c6611",
+        "rowBytesHex": "142b0200102700000000000000000000000000000000000a00000000000000000000000000000000ffffffff10270000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "categoryOverride28": -1
+      },
+      {
+        "combineId": 142200,
+        "rowIndex": 909,
+        "byteOffset": 76508,
+        "rowSha256": "117103c6822d3c6202759aa987dd5ab87c835555de08aad8a35f344accb6bc44",
+        "rowBytesHex": "782b0200881300008813000000000000000000000000000900000000000000000000000000000000ffffffff10270000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "categoryOverride28": -1
+      },
+      {
+        "combineId": 142300,
+        "rowIndex": 912,
+        "byteOffset": 76760,
+        "rowSha256": "01f2c52e1b9642cf8ff4ca980315ea995aed8410a2aed79e189789b932af7206",
+        "rowBytesHex": "dc2b0200881300008813000000000000000000000000000900000000000000000000000000000000ffffffff10270000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "categoryOverride28": -1
+      },
+      {
+        "combineId": 142900,
+        "rowIndex": 915,
+        "byteOffset": 77012,
+        "rowSha256": "11ab7ac17b6b4044aac62ff77ad425f93ec4ed752a55aa6ca75f392606e6ec91",
+        "rowBytesHex": "342e0200881300008813000000000000000000000000000000000000000000000000000000000000ffffffff10270000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "categoryOverride28": -1
+      },
+      {
+        "combineId": 166000,
+        "rowIndex": 1050,
+        "byteOffset": 88352,
+        "rowSha256": "c98aedd1ba861728e362bfe21ba582dd02e306b73be2b8ec32ef03ed7f448a9d",
+        "rowBytesHex": "70880200102700000000000000000000000000000000010300000000000000000000000000000000ffffffff10270000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "categoryOverride28": -1
+      },
+      {
+        "combineId": 166100,
+        "rowIndex": 1051,
+        "byteOffset": 88436,
+        "rowSha256": "9fac669f88597fa2d97216963943fbd21c5e8c8427bfdf74eee6add7137a1893",
+        "rowBytesHex": "d4880200102700000000000000000000000000000000010300000000000000000000000000000000ffffffff10270000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "categoryOverride28": -1
+      },
+      {
+        "combineId": 166101,
+        "rowIndex": 1052,
+        "byteOffset": 88520,
+        "rowSha256": "ae12f4431d4423fcd18d31990a8fea3a4c2a8ee82eb447c4ea4d914e9a57475b",
+        "rowBytesHex": "d5880200102700000000000000000000000000000000000300000000000000000000000000000000ffffffff10270000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "categoryOverride28": -1
+      },
+      {
+        "combineId": 166141,
+        "rowIndex": 1053,
+        "byteOffset": 88604,
+        "rowSha256": "a2d887bdb631d277b9d362601f27a97c1499a926fc0520fc409f7c1991bcc2b1",
+        "rowBytesHex": "fd880200102700000000000000000000000000000000000300000000190000000000000000000000ffffffff10270000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "categoryOverride28": -1
+      },
+      {
+        "combineId": 166200,
+        "rowIndex": 1054,
+        "byteOffset": 88688,
+        "rowSha256": "c24ec424dbf98ce0d1ae630f1500dbc844964ce31649bd53ee0b27f631e40805",
+        "rowBytesHex": "38890200000000000000000088130000881300000000000a00000000000000000000000000000000ffffffff10270000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "categoryOverride28": -1
+      },
+      {
+        "combineId": 166300,
+        "rowIndex": 1055,
+        "byteOffset": 88772,
+        "rowSha256": "cc86a0e8790c2b175ce570d55f86f9ee6b1128eb326d207af1d4469d362a3624",
+        "rowBytesHex": "9c8902001027000000000000000000000000000000000000000000002c0100000000000000000000ffffffff10270000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "categoryOverride28": -1
+      },
+      {
+        "combineId": 166310,
+        "rowIndex": 1056,
+        "byteOffset": 88856,
+        "rowSha256": "f2bcf19a86fc82f5ddba919ff436cfcd0af1994c39fc08bd8e860c815c9b3a16",
+        "rowBytesHex": "a6890200102700000000000000000000000000000000000000000000000000000000000000000000ffffffff10270000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "categoryOverride28": -1
+      },
+      {
+        "combineId": 169000,
+        "rowIndex": 1073,
+        "byteOffset": 90284,
+        "rowSha256": "fcbac4980c712bb75bc9e758994c5d8ad558f30acf62eb0dfdfd31a8fd567a4a",
+        "rowBytesHex": "28940200102700000000000000000000000000000000010400000000000000000000000000000000ffffffff10270000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "categoryOverride28": -1
+      },
+      {
+        "combineId": 169010,
+        "rowIndex": 1074,
+        "byteOffset": 90368,
+        "rowSha256": "534460e42da94290112bb31bee6f449b9963430445690320cf1520ce07df5841",
+        "rowBytesHex": "32940200102700000000000000000000000000000000010400000000000000000000000000000000ffffffff10270000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "categoryOverride28": -1
+      },
+      {
+        "combineId": 169011,
+        "rowIndex": 9205,
+        "byteOffset": 773372,
+        "rowSha256": "ae5f088a65afd8f64d96fcff93163ee3d5177c64908234dd9db48c2c18d4d99e",
+        "rowBytesHex": "33940200102700000000000000000000000000000100000100000000000000000000000000000000ffffffff10270000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "categoryOverride28": -1
+      },
+      {
+        "combineId": 169012,
+        "rowIndex": 9206,
+        "byteOffset": 773456,
+        "rowSha256": "44cb861b7b389f3461726629fb824c414dbbd764ad57a8f07c30071448fe7678",
+        "rowBytesHex": "34940200102700000000000000000000000000000100010400000000000000000000000000000000ffffffff10270000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "categoryOverride28": -1
+      },
+      {
+        "combineId": 169020,
+        "rowIndex": 1075,
+        "byteOffset": 90452,
+        "rowSha256": "f18b3360e880637bbfe6b6e1fb49b9f6a592709272ce06cf57413a5fa9565359",
+        "rowBytesHex": "3c940200102700000000000000000000000000000000010400000000000000000000000000000000ffffffff10270000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "categoryOverride28": -1
+      },
+      {
+        "combineId": 169021,
+        "rowIndex": 9207,
+        "byteOffset": 773540,
+        "rowSha256": "29837bad2ad1618b246a55637eb89f07503b0895e0c41cb9be30fdcb0494c629",
+        "rowBytesHex": "3d940200102700000000000000000000000000000100000100000000000000000000000000000000ffffffff10270000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "categoryOverride28": -1
+      },
+      {
+        "combineId": 169030,
+        "rowIndex": 1076,
+        "byteOffset": 90536,
+        "rowSha256": "47f9e7e483e72fd3c6d4b5baf852877f874b5a7d7a022ddb59f88a35045dc6be",
+        "rowBytesHex": "46940200b80b000000000000000000000000000000000104000000000000000000000000000000000c00000010270000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "categoryOverride28": 12
+      },
+      {
+        "combineId": 169031,
+        "rowIndex": 9208,
+        "byteOffset": 773624,
+        "rowSha256": "4bcf6f3e6ce0aee98f1f8230011eb966fd10428a2842d536979a66d59abde969",
+        "rowBytesHex": "47940200102700000000000000000000000000000100000100000000000000000000000000000000ffffffff10270000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "categoryOverride28": -1
+      },
+      {
+        "combineId": 169040,
+        "rowIndex": 1077,
+        "byteOffset": 90620,
+        "rowSha256": "98173a46dc5f8f7a21b1a289133107a1d5c4616deced8a4ddcdfb8f842a98694",
+        "rowBytesHex": "50940200102700000000000000000000000000000000010400000000000000000000000000000000ffffffff10270000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "categoryOverride28": -1
+      },
+      {
+        "combineId": 169041,
+        "rowIndex": 9209,
+        "byteOffset": 773708,
+        "rowSha256": "b3cbaebd2c8a769a666bb855113501bd2edf68bcd36d578d8ba03b470ab49334",
+        "rowBytesHex": "51940200102700000000000000000000000000000100000100000000000000000000000000000000ffffffff10270000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "categoryOverride28": -1
+      },
+      {
+        "combineId": 169042,
+        "rowIndex": 9210,
+        "byteOffset": 773792,
+        "rowSha256": "98353058cb4d128c7aca413dc7a5b0fe7385c6ed9bdaee8a922a9268f58328be",
+        "rowBytesHex": "52940200102700000000000000000000000000000100010400000000000000000000000000000000ffffffff10270000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "categoryOverride28": -1
+      },
+      {
+        "combineId": 169050,
+        "rowIndex": 1078,
+        "byteOffset": 90704,
+        "rowSha256": "7e8a2ef28a89cf9b8f8578602cd08287cdbcf129b1ee9eb78c796bbbdb863b1d",
+        "rowBytesHex": "5a940200b80b000000000000000000000000000000000104000000000000000000000000000000000c00000010270000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "categoryOverride28": 12
+      },
+      {
+        "combineId": 169200,
+        "rowIndex": 1080,
+        "byteOffset": 90872,
+        "rowSha256": "16b1fdd792b8ca3ab21c81a98187a32d469f813fa46851f7175b21623c71734b",
+        "rowBytesHex": "f0940200881300008813000000000000000000000000000a00000000000000000000000000000000ffffffff10270000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "categoryOverride28": -1
+      },
+      {
+        "combineId": 169210,
+        "rowIndex": 1081,
+        "byteOffset": 90956,
+        "rowSha256": "7ce043e6b73b44151c85585e9757a1881f7413f103aea491737864a2323a0ea3",
+        "rowBytesHex": "fa940200881300008813000000000000000000000000000000000000000000000000000000000000ffffffff10270000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "categoryOverride28": -1
+      },
+      {
+        "combineId": 169300,
+        "rowIndex": 1085,
+        "byteOffset": 91292,
+        "rowSha256": "e3b3939b2590839652422dda41a4e1c621d4acafdc87a5016369e2bb165e63d8",
+        "rowBytesHex": "54950200000000000000000088130000881300000000000000000000000000000000000000000000ffffffff10270000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "categoryOverride28": -1
+      }
+    ]
+  },
+  "fixtures": [
+    {
+      "input": {
+        "useContext54": 0,
+        "auxPresent": true,
+        "aux28": -1,
+        "globalFallback": -1
+      },
+      "executionC8": 0,
+      "childExecutionC8": 0,
+      "hurtF8": 0,
+      "hurt178": 0
+    },
+    {
+      "input": {
+        "useContext54": 1,
+        "auxPresent": true,
+        "aux28": -1,
+        "globalFallback": -1
+      },
+      "executionC8": 1,
+      "childExecutionC8": 1,
+      "hurtF8": 1,
+      "hurt178": 1
+    },
+    {
+      "input": {
+        "useContext54": 2,
+        "auxPresent": true,
+        "aux28": -1,
+        "globalFallback": -1
+      },
+      "executionC8": 2,
+      "childExecutionC8": 2,
+      "hurtF8": 2,
+      "hurt178": 2
+    },
+    {
+      "input": {
+        "useContext54": 3,
+        "auxPresent": true,
+        "aux28": -1,
+        "globalFallback": -1
+      },
+      "executionC8": 3,
+      "childExecutionC8": 3,
+      "hurtF8": 3,
+      "hurt178": 3
+    },
+    {
+      "input": {
+        "useContext54": 4,
+        "auxPresent": true,
+        "aux28": -1,
+        "globalFallback": -1
+      },
+      "executionC8": 4,
+      "childExecutionC8": 4,
+      "hurtF8": 4,
+      "hurt178": 4
+    },
+    {
+      "input": {
+        "useContext54": 16,
+        "auxPresent": true,
+        "aux28": -1,
+        "globalFallback": -1
+      },
+      "executionC8": 16,
+      "childExecutionC8": 16,
+      "hurtF8": 16,
+      "hurt178": 16
+    },
+    {
+      "input": {
+        "useContext54": 0,
+        "auxPresent": true,
+        "aux28": 12,
+        "globalFallback": -1
+      },
+      "executionC8": 0,
+      "childExecutionC8": 0,
+      "hurtF8": 0,
+      "hurt178": 12
+    },
+    {
+      "input": {
+        "useContext54": 1,
+        "auxPresent": true,
+        "aux28": 12,
+        "globalFallback": -1
+      },
+      "executionC8": 1,
+      "childExecutionC8": 1,
+      "hurtF8": 1,
+      "hurt178": 12
+    },
+    {
+      "input": {
+        "useContext54": 3,
+        "auxPresent": false,
+        "aux28": -1,
+        "globalFallback": -1
+      },
+      "executionC8": 3,
+      "childExecutionC8": 3,
+      "hurtF8": 3,
+      "hurt178": 3
+    },
+    {
+      "input": {
+        "useContext54": 3,
+        "auxPresent": false,
+        "aux28": -1,
+        "globalFallback": 0
+      },
+      "executionC8": 3,
+      "childExecutionC8": 3,
+      "hurtF8": 3,
+      "hurt178": 0
+    }
+  ],
+  "code": [
+    {
+      "name": "UseContext54 to executionC8",
+      "rva": "0x2f8edb4",
+      "length": 48,
+      "sha256": "bf91e2a0f44f41ebafdc65ec18682f6a9bc586c2d00c0bfd68f7e5daf41d1ae0",
+      "bytesHex": "fe57bea9f44f01a9290040f9e8d800d0f30301aaf40300aa295540b9088540f909c800b9290040f9295d40b9091001b9",
+      "assembly": [
+        "2f8edb4: stp x30, x21, [sp, #-0x20]!",
+        "2f8edb8: stp x20, x19, [sp, #0x10]",
+        "2f8edbc: ldr x9, [x1]",
+        "2f8edc0: adrp x8, #0x4aac000",
+        "2f8edc4: mov x19, x1",
+        "2f8edc8: mov x20, x0",
+        "2f8edcc: ldr w9, [x9, #0x54]",
+        "2f8edd0: ldr x8, [x8, #0x108]",
+        "2f8edd4: str w9, [x0, #0xc8]",
+        "2f8edd8: ldr x9, [x1]",
+        "2f8eddc: ldr w9, [x9, #0x5c]",
+        "2f8ede0: str w9, [x0, #0x110]"
+      ]
+    },
+    {
+      "name": "child execution clone preservesC8",
+      "rva": "0x2f8f288",
+      "length": 48,
+      "sha256": "ad52b7de14df4968b2a6f4033744926a6f18534457b0d333ece4f600ac610269",
+      "bytesHex": "fe57bea9f44f01a9290040f9a8d900d0f40301aaf30300aa29c940b9088541f909c800b9290040f9291141b9091001b9",
+      "assembly": [
+        "2f8f288: stp x30, x21, [sp, #-0x20]!",
+        "2f8f28c: stp x20, x19, [sp, #0x10]",
+        "2f8f290: ldr x9, [x1]",
+        "2f8f294: adrp x8, #0x4ac5000",
+        "2f8f298: mov x20, x1",
+        "2f8f29c: mov x19, x0",
+        "2f8f2a0: ldr w9, [x9, #0xc8]",
+        "2f8f2a4: ldr x8, [x8, #0x308]",
+        "2f8f2a8: str w9, [x0, #0xc8]",
+        "2f8f2ac: ldr x9, [x1]",
+        "2f8f2b0: ldr w9, [x9, #0x110]",
+        "2f8f2b4: str w9, [x0, #0x110]"
+      ]
+    },
+    {
+      "name": "executionC8 to HurtF8",
+      "rva": "0x412e5a8",
+      "length": 32,
+      "sha256": "058d166a6aeb1f1940aa07d64b5c06a379c4e0e622975ae128f89b76d4d3962f",
+      "bytesHex": "881a40f9784d00f0e00314aae1031f2ae2031f2a08c940b9096747f968761f29",
+      "assembly": [
+        "412e5a8: ldr x8, [x20, #0x30]",
+        "412e5ac: adrp x24, #0x4add000",
+        "412e5b0: mov x0, x20",
+        "412e5b4: mov w1, wzr",
+        "412e5b8: mov w2, wzr",
+        "412e5bc: ldr w8, [x8, #0xc8]",
+        "412e5c0: ldr x9, [x24, #0xec8]",
+        "412e5c4: stp w8, w29, [x19, #0xf8]"
+      ]
+    },
+    {
+      "name": "auxiliary category override or origin fallback to Hurt178",
+      "rva": "0x412ef4c",
+      "length": 60,
+      "sha256": "5e8b3e6bad820f920a8abe820bc3ab2808195cf8bb507009e35220406d140771",
+      "bytesHex": "88b640f9086940f9a80000b4082940b91f0500312101005407000014885600f008494fb91f05003160000054e8031f2a0200001468fa40b9687a01b9",
+      "assembly": [
+        "412ef4c: ldr x8, [x20, #0x168]",
+        "412ef50: ldr x8, [x8, #0xd0]",
+        "412ef54: cbz x8, #0x412ef68",
+        "412ef58: ldr w8, [x8, #0x28]",
+        "412ef5c: cmn w8, #1",
+        "412ef60: b.ne #0x412ef84",
+        "412ef64: b #0x412ef80",
+        "412ef68: adrp x8, #0x4c01000",
+        "412ef6c: ldr w8, [x8, #0xf48]",
+        "412ef70: cmn w8, #1",
+        "412ef74: b.eq #0x412ef80",
+        "412ef78: mov w8, wzr",
+        "412ef7c: b #0x412ef84",
+        "412ef80: ldr w8, [x19, #0xf8]",
+        "412ef84: str w8, [x19, #0x178]"
+      ]
+    },
+    {
+      "name": "mark category16 initializer",
+      "rva": "0x2f9083c",
+      "length": 16,
+      "sha256": "822c70256f88228fd310125b03294da226d6ecd3b8df9dd53831934d43adb7e4",
+      "bytesHex": "080280521fa80339085400b9c0035fd6",
+      "assembly": [
+        "2f9083c: mov w8, #0x10",
+        "2f90840: strb wzr, [x0, #0xea]",
+        "2f90844: str w8, [x0, #0x54]",
+        "2f90848: ret "
+      ]
+    },
+    {
+      "name": "slot/category initializer",
+      "rva": "0x2f9084c",
+      "length": 24,
+      "sha256": "c16b6af52d043a5876a93c9f5c6fd3146d3626e01a2166e2498cf9c04887afe8",
+      "bytesHex": "28008052015400b91fa8033901c800b9085c00b9c0035fd6",
+      "assembly": [
+        "2f9084c: mov w8, #1",
+        "2f90850: str w1, [x0, #0x54]",
+        "2f90854: strb wzr, [x0, #0xea]",
+        "2f90858: str w1, [x0, #0xc8]",
+        "2f9085c: str w8, [x0, #0x5c]",
+        "2f90860: ret "
+      ]
+    }
+  ],
+  "contract": {
+    "producer": "2F8EDCC..D4 copies originating UseContext54 into executionC8. 412E5A8..C4 copies executionC8 into HurtF8. 412EF4C..84 selects aux1259+28 unless -1, then HurtF8; absent aux instead uses global4C01F48, whose -1 selects HurtF8 and any other value selects0.",
+    "inheritance": "2F8F2A0..A8 preserves executionC8 for child contexts. This is originating source category, not current damage FC, current skill slot, or a classification inferred from damage amount.",
+    "selectedRows": "169030 and169050 explicitly override category12. The other25 selected auxiliary rows retain originating category with-1. Thus these two extra packets cannot be treated as ordinary category0 merely because physical.",
+    "knownProducers": "Existing positive slot initializer2F9084C writes supplied slot/category intoUseContext54 andUseContextC8. Mark initializer2F9083C explicitly writes16. Existing ordinary request evidence calls54 slotID; execution category can remain originating root through child contexts.",
+    "maskImplication": "For explicit originating category0, mask1 matches andmask30 doesnot. Categories1..4 matchmask30 andnotmask1. Explicit category12/16 matchneither. These implications are conditional on actual originating category and belong to the separately proven fn33 consumer.",
+    "admission": "Browser may supply an explicit source category0 or selected skill category1..4 as product policy; these fixtures do not observe or universally prove native hero request ingress values."
+  },
+  "limits": [
+    "Basic opcode/controller ingress to selectedUseContext54 remains open in the existing basic-projectile action-rate proof; isolated zero caller is not universal input proof.",
+    "No blanket current hero basic/skill/companion assignment established by category names. Retained mark16 and explicit auxiliary12 are positive distinct producers.",
+    "Auxiliary installer/row selection is inherited from existing combine proofs; no alternate overlays or runtime row replacement admitted.",
+    "Source category may be overwritten by alternate initialization or callbacks; no full lifecycle or native hit observed.",
+    "Function33 caller/phase/w7, childtarget/action delivery and actual modifier activation remain separately owned."
+  ],
+  "rootMaskSource": {
+    "url": "/reference/native-equipment/healing-reduction.json",
+    "sha256": "3536868198fcf82cdd4afbd45bd1a07ac400d75f3481e8ed09af3c4a0e5855a9",
+    "masks": {
+      "911300": 1,
+      "911302": 30
+    }
+  },
+  "sourceProfileInputs": [
+    {
+      "path": "src/browser-physical-lifesteal-profile.ts",
+      "sha256": "780f4618cb6c58abdde88aa024fce6268358cb205a9c0f2ab10cfe26d3028815"
+    },
+    {
+      "path": "src/browser-magical-lifesteal-profile.ts",
+      "sha256": "bd73b4e21ed14eb2eddb359e4d94df9eba0eea2926dffb20704c8cd1ad5f1daf"
+    }
+  ]
+}

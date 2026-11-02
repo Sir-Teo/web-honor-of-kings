@@ -28,6 +28,7 @@ export const DUEL_COMMANDS = [
   'duel-target-near', 'duel-target-far', 'duel-target-side', 'duel-low-health', 'duel-enemy-attack',
   'duel-player-die', 'duel-target-die', 'duel-recall', 'duel-recovery', 'duel-flash',
   'duel-buy-critical', 'duel-sell-critical', 'duel-buy-lifesteal', 'duel-sell-lifesteal', 'duel-player-low-health', 'duel-buy-magic-lifesteal', 'duel-sell-magic-lifesteal',
+  'duel-buy-mortal-punisher', 'duel-sell-mortal-punisher', 'duel-buy-venomous-staff', 'duel-sell-venomous-staff',
   'duel-opponent-buy-lifesteal', 'duel-opponent-sell-lifesteal', 'duel-target-half-health', 'duel-fund-equipment',
 ] as const;
 export type DuelCommand = typeof DUEL_COMMANDS[number];
@@ -47,6 +48,7 @@ export class HeroDuelScenario {
   private lifestealTouched = false;
   private magicalLifestealTouched = false;
   private opponentEquipmentTouched = false;
+  private healingReductionTouched = false;
 
   constructor(hero: HeroId, rank: number,readonly targetKind:DuelTargetKind='hero') {
     this.game = new Game(hero);
@@ -97,6 +99,15 @@ export class HeroDuelScenario {
   }
 
   command(kind: DuelCommand) {
+    if(kind==='duel-buy-mortal-punisher'||kind==='duel-sell-mortal-punisher'||kind==='duel-buy-venomous-staff'||kind==='duel-sell-venomous-staff'){
+      this.healingReductionTouched=true;
+      const mortal=kind.endsWith('mortal-punisher'),id=mortal?'11210':'12211',name=mortal?'Mortal Punisher':'Venomous Staff';
+      if(kind.startsWith('duel-buy-')){
+        const quote=this.game.getEquipmentQuote(id);return this.game.buyItem(id)?`Bought ${name} through Game`:quote.reason;
+      }
+      const index=this.player.inventory.lastIndexOf(id);
+      return index>=0&&this.game.sellItem(index)?`Sold one ${name} through Game`:`No ${name} to sell`;
+    }
     if(kind==='duel-fund-equipment'){
       for(const hero of [this.player,this.target])if(hero.kind==='hero')hero.gold+=3000;
       return 'Prepared 3,000 additional gold per hero; purchases retain real prices and inventory rules';
@@ -182,6 +193,7 @@ export class HeroDuelScenario {
       ...(this.equipmentTouched?{equipment:{inventory:[...this.player.inventory],critical:combat!.criticalHits,...(this.lifestealTouched?{lifesteal:combat!.physicalLifesteal}:{}),...(this.magicalLifestealTouched?{magicalLifesteal:combat!.magicalLifesteal}:{})}}:{}),
       ...(this.opponentEquipmentTouched?{opponentEquipment:{inventory:[...this.target.inventory],...this.game.equipmentRecoveryState(this.target.id)!},
         playerEquipmentRecovery:this.game.equipmentRecoveryState(this.player.id)!}:{}),
+      ...(this.healingReductionTouched?{healingReduction:{inventory:[...this.player.inventory],player:this.game.equipmentHealingState(this.player.id),target:this.game.equipmentHealingState(this.target.id)}}:{}),
       heroIncomePolicy: 'current Game practice rewards' as const };
   }
 }

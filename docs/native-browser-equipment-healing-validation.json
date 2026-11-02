@@ -1,0 +1,197 @@
+{
+  "checkpointParent": "8a387f6",
+  "scope": "Mortal Punisher/Venomous Staff healing reduction against live hero targets; qualified ordinary event and target admission.",
+  "verification": {
+    "check": "passed: four seeded smoke scenarios and TypeScript",
+    "focusedGameplayTests": 15,
+    "fullTests": 3681,
+    "fullSuiteSeconds": 34.366,
+    "production": "Pages build and exact packed-mesh artifact verifier passed",
+    "diffCheck": "passed",
+    "nativeFixtures": {
+      "procConsumer": 36,
+      "selector": 10,
+      "rule4Admission": 16,
+      "duration": 2,
+      "callerWindow": 22,
+      "suppressionFlag": 5,
+      "property35Initializer": 3,
+      "arthurMarkCategory": 1,
+      "recoveryFountainProducers": 2,
+      "producerControls": 3,
+      "healingBranch": 4
+    }
+  },
+  "production": {
+    "entry": "index-CnnINDZF.js",
+    "runtimeChunk": "match-runtime-D-Qr7v6g.js",
+    "runtimeMinifiedKB": 1406.31,
+    "runtimeGzipKB": 322.95,
+    "files": 5359,
+    "bytes": 771359467,
+    "packedMeshes": 237
+  },
+  "browser": {
+    "scope": "Owned desktop Chrome390CSSpx; actual touch controls and graphics-free Game lab, not physical phone/GPU measurements.",
+    "cases": 6,
+    "controls": 30,
+    "minimumTouchHeightCSSPx": 44,
+    "horizontalOverflow": false,
+    "errors": 0,
+    "replays": 18,
+    "recoveryComparisons": [
+      {
+        "hero": "arthur",
+        "item": "mortal-punisher",
+        "baseline": 10,
+        "reduced": 6,
+        "afterExpiry": 10
+      },
+      {
+        "hero": "arthur",
+        "item": "venomous-staff",
+        "baseline": 10,
+        "reduced": 6,
+        "afterExpiry": 10
+      },
+      {
+        "hero": "angela",
+        "item": "mortal-punisher",
+        "baseline": 10,
+        "reduced": 6,
+        "afterExpiry": 10
+      },
+      {
+        "hero": "angela",
+        "item": "venomous-staff",
+        "baseline": 10,
+        "reduced": 6,
+        "afterExpiry": 10
+      },
+      {
+        "hero": "hou-yi",
+        "item": "mortal-punisher",
+        "baseline": 10,
+        "reduced": 6,
+        "afterExpiry": 10
+      },
+      {
+        "hero": "hou-yi",
+        "item": "venomous-staff",
+        "baseline": 10,
+        "reduced": 6,
+        "afterExpiry": 10
+      }
+    ],
+    "cleanup": {
+      "browserExited": true,
+      "profileRemoved": true,
+      "pid": 91466,
+      "port": 50951
+    }
+  },
+  "cliReplays": {
+    "new": 18,
+    "prior": 9,
+    "matched": 27
+  },
+  "cpu": {
+    "scope": "Desktop Node CPU, identical seeded full-world scenarios without healing-reduction items; neutral overhead regression check. No renderer, phone or GPU benchmark.",
+    "baseline": "8a387f6",
+    "results": [
+      {
+        "hero": "arthur",
+        "seconds": 120,
+        "seed": 1,
+        "samples": 7,
+        "beforeMsPerFrame": [
+          0.4833906679494227,
+          0.46921525123694346,
+          0.4424003347993405,
+          0.4354635327102804,
+          0.4308960967564592,
+          0.4306044073666857,
+          0.43047077130291356
+        ],
+        "afterMsPerFrame": [
+          0.45574333424958785,
+          0.4914299527212753,
+          0.4654712067069821,
+          0.44179588125343583,
+          0.43198325563496415,
+          0.4357484194612423,
+          0.43146930511269854
+        ],
+        "beforeMedian": 0.4354635327102804,
+        "afterMedian": 0.44179588125343583,
+        "ratio": 1.0145416276392734,
+        "stateMatched": true
+      },
+      {
+        "hero": "angela",
+        "seconds": 120,
+        "seed": 1,
+        "samples": 7,
+        "beforeMsPerFrame": [
+          0.43297283287520627,
+          0.5304107795492031,
+          0.42213365860362806,
+          0.4233217652556336,
+          0.41848463001649244,
+          0.4206234194612432,
+          0.4214909747113808
+        ],
+        "afterMsPerFrame": [
+          0.42990993238042857,
+          0.42426353765805397,
+          0.42368886311159887,
+          0.4221477916437606,
+          0.42510360582737655,
+          0.41780302858713586,
+          0.4191965365585477
+        ],
+        "beforeMedian": 0.42213365860362806,
+        "afterMedian": 0.42368886311159887,
+        "ratio": 1.0036841518705597,
+        "stateMatched": true
+      },
+      {
+        "hero": "hou-yi",
+        "seconds": 120,
+        "seed": 1,
+        "samples": 7,
+        "beforeMsPerFrame": [
+          0.464259230896096,
+          0.44113578889499694,
+          0.4279520109950517,
+          0.42129682078064923,
+          0.4226981858163821,
+          0.4161960324354033,
+          0.4210309697636063
+        ],
+        "afterMsPerFrame": [
+          0.42756177844969867,
+          0.42629386586036366,
+          0.4186235568993951,
+          0.41989731115997975,
+          0.4226212204507969,
+          0.4201751418361756,
+          0.4166612380428816
+        ],
+        "beforeMedian": 0.4226981858163821,
+        "afterMedian": 0.4201751418361756,
+        "ratio": 0.9940310981573447,
+        "stateMatched": true
+      }
+    ]
+  },
+  "limits": [
+    "No physical phone or GPU benchmark; desktop neutral overhead comparison does not establish a runtime speedup.",
+    "Browser supplies ordinary Hurt138=false and explicit basic/active originating categories; full native ingress remains qualified.",
+    "Nonhero buff admission, other healing hooks/Property46, universal death ordering and full effect/audio presentation remain open."
+  ],
+  "next": [
+    "Continue gameplay and usability using the fast focused tests and seeded lab.",
+    "Keep native source investigations bounded to an exact missing runtime requirement."
+  ]
+}

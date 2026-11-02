@@ -23,6 +23,9 @@ import {BROWSER_CRITICAL_PACKET_MODES} from './browser-critical-packet-profile';
 import {BROWSER_PHYSICAL_LIFESTEAL_PROFILE} from './browser-physical-lifesteal-profile';
 import {nativeOrdinaryEquipmentPropertyPrepared,nativeOrdinaryEquipmentStatDelta} from './native-ordinary-equipment-stat';
 import {nativeOrdinaryLifestealPrepared,nativeLifestealHPPrepared,type NativePreparedLifestealSnapshot} from './native-lifesteal';
+import {BrowserEquipmentHealing} from './browser-equipment-healing';
+import {BROWSER_EQUIPMENT_PROC_PROFILE} from './browser-equipment-proc-profile';
+import {nativeHealingWithPercent35,nativeHealingMinimum} from './native-healing';
 import {BROWSER_MAGICAL_LIFESTEAL_PROFILE} from './browser-magical-lifesteal-profile';
 import {nativeOrdinaryCriticalPropertyPrepared,nativeOrdinaryEquipmentCriticalDelta,nativeOrdinaryCriticalRollPrepared,nativeOrdinaryCriticalDamagePrepared,type NativePreparedCriticalSnapshot} from './native-critical-hit';
 import {BrowserAngelaRCooldownLifecycle,type BrowserAngelaRCooldownHost} from './browser-angela-r-cooldown-lifecycle';
@@ -573,6 +576,9 @@ export class Game {
   private equipmentLifestealExtra54=new WeakMap<Unit,number>();
   private equipmentMagicalLifestealExtra54=new WeakMap<Unit,number>();
   private recoveryBySource=new WeakMap<Unit,{physical:number;magical:number}>();
+  private equipmentHealingSources=new WeakMap<Unit,number>();
+  private equipmentHealingTargets=new Map<Unit,BrowserEquipmentHealing>();
+  private equipmentProcDeltaMs=0;
   private lifestealDiagnostics={requests:0,appliedHealth:0,latest:null as {sourceId:number;targetId:number;combineId:number;rateRaw:number;coefficientRaw:number;stageDamage:number;amount:number;appliedHealth:number}|null};
   private magicalLifestealDiagnostics:typeof this.lifestealDiagnostics={requests:0,appliedHealth:0,latest:null};
   private criticalHitDiagnostics={rolls:0,hits:0,latest:null as {sourceId:number;targetId:number;combineId:number;rateRaw:number;bonusRaw:number;randomReturnedU16:number;critical:boolean;before:number;after:number}|null};
@@ -947,6 +953,7 @@ export class Game {
 
   private changeEquipmentBasis(id: string, sign: 1 | -1,unit=this.player) {
     const item = getEquipment(id); if (!item) return { health: 0, mana: 0 };
+    if(id==='11210'||id==='12211')this.equipmentHealingSources.set(unit,(this.equipmentHealingSources.get(unit)??0)+sign);
     const health = sign * item.health, mana = unit.maxMana > 0 ? sign * item.mana : 0;
     unit.attack += sign * item.attack; unit.power += sign * item.power; unit.armor += sign * item.armor; unit.magicArmor += sign * item.magicArmor;
     unit.itemMoveSpeedBasisRaw = (unit.itemMoveSpeedBasisRaw + sign * item.moveSpeedBasisRaw) | 0;
@@ -1160,6 +1167,12 @@ export class Game {
     this.flushArthurUltimateRootStops(deltaMs);
     if(this.houYiUltimate.rootStopsPending)this.houYiUltimate.flushRootStops(deltaMs,this.houYiUltimateHost(deltaMs));
     this.arthurBasicHurts.flushStops();
+    for(const [unit,healing] of this.equipmentHealingTargets){
+      // Browser target life-loss policy; native universal death ordering is
+      // separate from the selected positive-entry/expiry/Leave behavior.
+      if(unit.dead||healing.ownerLifeId!==this.jungleLifeId(unit))healing.requestOwnerLoss();
+      healing.flushStops();if(healing.empty())this.equipmentHealingTargets.delete(unit);
+    }
     for(const unit of this.units){
       const lifecycle=this.angelaR.get(unit);if(lifecycle?.stopQueued)lifecycle.flushStops(phase,this.angelaRHost(unit,lifecycle));
       const basicControls=this.arthurBasicControls.get(unit);
@@ -1326,11 +1339,11 @@ export class Game {
       getOwner:lifeId=>{const p=current(lifeId);if(!p||!p.heroId)return null;
         return{maximumHp:Math.trunc(p.maxHp),currentMana:Math.trunc(p.mana),maximumMana:Math.trunc(p.maxMana),
           resourceKind:BROWSER_MANA_REGENERATION_PROFILE.rows[getHero(p.heroId).officialId as 142|166|169].energyType};},
-      // Prepared ordinary receivers: neutral heal/energy modifiers and no
-      // setter-hook mutation. Source request production is independently
-      // bound; these caps do not claim the complete native output pipeline.
+      // Prepared ordinary receivers: selected Property35 healing service,
+      // neutral other heal/energy modifiers and no setter-hook mutation.
+      // These caps do not claim the complete native output pipeline.
       heal:(lifeId,request)=>{const p=current(lifeId);if(!p)return;
-        const hp=Math.min(Math.trunc(p.maxHp),Math.max(0,(Math.trunc(p.hp)+request.amount)|0));
+        const hp=Math.min(Math.trunc(p.maxHp),Math.max(0,(Math.trunc(p.hp)+this.ordinaryHealingAmount(p,request.amount))|0));
         this.recoveryDiagnostics.appliedHealth+=Math.max(0,hp-p.hp);this.recoveryDiagnostics.healthBridgeLoss+=Math.max(0,p.hp-hp);p.hp=hp;},
       restoreMana:(lifeId,request)=>{const p=current(lifeId);if(!p)return;
         const mana=Math.min(Math.trunc(p.maxMana),Math.max(0,request.desiredMana));
@@ -1507,8 +1520,9 @@ export class Game {
     }
   }
 
-  private applyDamageAmount(source: Unit, target: Unit, amount: number, originatingSlot:0|1|2|3=0,lifesteal?:NativePreparedLifestealSnapshot,lifestealCombineId=0,lifestealType:0|1=0) {
+  private applyDamageAmount(source: Unit, target: Unit, amount: number, originatingSlot:0|1|2|3=0,lifesteal?:NativePreparedLifestealSnapshot,damageCombineId=0,lifestealType:0|1=0) {
     if (target.dead || source.team===target.team || this.structureProtected(target)) return;
+    this.applyEquipmentHealingProc(source,target,damageCombineId,originatingSlot);
     // Admitted ordinary incoming-hurt bridge: packet13b=false and valid
     // source Unit. Native rule6 clearing happens before shield/HP application,
     // so a fully absorbed hit can still interrupt Recovery. Jungle and lane
@@ -1533,7 +1547,7 @@ export class Game {
       this.floaters.push({ pos: { ...target.pos }, text: `${Math.round(absorbed)}`, color: '#8eeaff', life: 0.7 });
     }
     if (remaining <= 0) return;
-    if(lifesteal)this.applyOrdinaryLifesteal(source,target,remaining,lifesteal,lifestealCombineId,lifestealType);
+    if(lifesteal)this.applyOrdinaryLifesteal(source,target,remaining,lifesteal,damageCombineId,lifestealType);
     if(target.nativeJungleCampId&&source.kind==='hero'){
       // Browser retaliation/group-help bridge. The ordinary authored Idle
       // trees wake on an attacker/help request, not proximity alone. Native
@@ -1828,10 +1842,11 @@ export class Game {
       if(request.kind==='unsupported'){this.arthurPassiveDiagnostics.unsupported++;continue;}
       if(request.kind!=='heal-request')continue;
       this.arthurPassiveDiagnostics.healRequests++;
-      // Prepared ordinary HP receiver: no healing bonus/reduction/override.
-      // This cap/death policy is separate from the proved nominal request.
+      // Prepared ordinary type3 healing receiver; Arthur selector17 reaches the
+      // shared service. Other healing modifiers and setter hooks remain zero.
       if(unit.dead){this.arthurPassiveDiagnostics.deadRejected++;continue;}
-      const amount=Math.max(0,Math.min(unit.maxHp-unit.hp,request.rawAmount));
+      const adjusted=this.ordinaryHealingAmount(unit,request.rawAmount);
+      const amount=Math.max(0,Math.min(unit.maxHp-unit.hp,adjusted));
       unit.hp+=amount;
       if(amount>0){this.arthurPassiveDiagnostics.appliedHeals++;this.arthurPassiveDiagnostics.appliedHealth+=amount;}
     }
@@ -2582,7 +2597,7 @@ export class Game {
       if(event.kind==='camera-request'){this.houYiUltimateDiagnostics.cameraRequests++;continue;}
       if(event.kind==='damage-request'&&source&&!target.dead&&source.team!==target.team){
         const armor=nativeArmorStage({amount:event.rawAmount,defense:Math.trunc(target.armor),targetLevel:target.level,flatPenetration:0,percentPenetrationBasisPoints:0,damageType:NATIVE_DAMAGE_TYPE.physical});
-        this.houYiUltimateDiagnostics.appliedHurts++;if(armor.damage>0)this.applyDamageAmount(source,target,armor.damage,3);
+        this.houYiUltimateDiagnostics.appliedHurts++;if(armor.damage>0)this.applyDamageAmount(source,target,armor.damage,3,undefined,169300);
       }
     }
   }
@@ -3092,6 +3107,47 @@ export class Game {
       healedPhysical:healed?.physical??0,healedMagical:healed?.magical??0};
   }
 
+  equipmentHealingState(unitId=this.player.id){
+    const unit=this.equipmentOwner(unitId);if(!unit)return;
+    const effect=this.equipmentHealingTargets.get(unit);
+    return{enabled:(this.equipmentHealingSources.get(unit)??0)>0,percent35:this.equipmentHealingPercent(unit),
+      effects:effect?.ownerLifeId===this.jungleLifeId(unit)?effect.inspect().effects:[]};
+  }
+
+  private equipmentHealingPercent(unit:Unit){
+    const effect=this.equipmentHealingTargets.get(unit);
+    return effect?.ownerLifeId===this.jungleLifeId(unit)&&!unit.dead?effect.healingPercent64():0;
+  }
+
+  private ordinaryHealingAmount(unit:Unit,nominal:number){
+    return nativeHealingMinimum(nominal,nativeHealingWithPercent35(nominal,this.equipmentHealingPercent(unit)));
+  }
+
+  private applyEquipmentHealingProc(source:Unit,target:Unit,combineId:number,slot:number){
+    // Prepared ordinary138=false caller, valid live hero holders/recipient,
+    // no target immunity or other fn33 filters. Nonhero buff admission remains
+    // separate. Equipment ownership is sampled at impact, not release.
+    if(source.dead||!source.heroId||!target.heroId||!(this.equipmentHealingSources.get(source)??0))return;
+    const override=BROWSER_EQUIPMENT_PROC_PROFILE.categoryOverrides[combineId];if(override===undefined)return;
+    // Both standalone passive parents initialize category16, which matches
+    // neither root mask (even though they produce magical damage).
+    if(combineId===142900||combineId===166141)return;
+    const category=override===-1?slot:override;
+    const mask=1<<category;
+    const child=mask&(BROWSER_EQUIPMENT_PROC_PROFILE.rootMasks[911300]??0)?911301:
+      mask&(BROWSER_EQUIPMENT_PROC_PROFILE.rootMasks[911302]??0)?911303:undefined;
+    if(!child)return;
+    let effect=this.equipmentHealingTargets.get(target);
+    if(!effect||effect.ownerLifeId!==this.jungleLifeId(target)){
+      effect=new BrowserEquipmentHealing(this.jungleLifeId(target));this.equipmentHealingTargets.set(target,effect);
+    }
+    effect.request(child,source.id,this.equipmentProcDeltaMs);
+  }
+
+  private advanceEquipmentHealingActions(deltaMs:number){
+    for(const effect of this.equipmentHealingTargets.values())effect.advance(deltaMs);
+  }
+
   private captureOrdinaryLifesteal(source:Unit,damageType:0|1=0):NativePreparedLifestealSnapshot|undefined{
     if(!source.heroId)return;
     const extra54=(damageType===0?this.equipmentLifestealExtra54:this.equipmentMagicalLifestealExtra54).get(source)??0;if(extra54===0)return;
@@ -3107,11 +3163,13 @@ export class Game {
     const coefficients:Readonly<Partial<Record<number,{hurt118:number;hurt11C:number}>>>=damageType===0?BROWSER_PHYSICAL_LIFESTEAL_PROFILE.coefficients:BROWSER_MAGICAL_LIFESTEAL_PROFILE.coefficients;
     const row=coefficients[combineId];if(!row)return;
     // Browser preparation: execution selector0, Property25/26/47=0, no recovery
-    // modifiers/hooks or redirect; source snapshot timing follows the existing
+    // hooks or redirect; Property35 comes from the selected item children.
+    // Other recovery modifiers are zero; source snapshot timing follows the existing
     // damage amount. Hero selector production remains unbound in the source.
     // Basis is post-shield damage, before final HP: overkill is not subtracted.
-    const amount=nativeOrdinaryLifestealPrepared({stageDamage:Math.trunc(stageDamage),rateRaw:snapshot.rateRaw,allVamp47:0,
+    const nominal=nativeOrdinaryLifestealPrepared({stageDamage:Math.trunc(stageDamage),rateRaw:snapshot.rateRaw,allVamp47:0,
       coefficient118:row.hurt118,coefficient11c:row.hurt11C,selector12c:0,targetKind:target.kind==='hero'?0:1,sourceInhibit308:0,sourceValid:true},true);
+    const amount=this.ordinaryHealingAmount(source,nominal);
     if(amount<=0)return;
     const previous=source.hp;
     source.hp=nativeLifestealHPPrepared({currentHP:Math.trunc(source.hp),maximumHP:Math.trunc(source.maxHp),amount,state:4,positiveInhibit32c:0},true);
@@ -4130,8 +4188,9 @@ export class Game {
   }
 
   private updateProjectiles(dt:number,integerDeltaMs=Math.trunc(dt*1000)){
-    const ownPhase=!this.targetActionPhase;if(ownPhase)this.flushTargetActionStops('pre',integerDeltaMs);
-    try{this.advanceProjectiles(dt,integerDeltaMs);}finally{if(ownPhase)this.flushTargetActionStops('post',integerDeltaMs);}
+    const ownPhase=!this.targetActionPhase,previous=this.equipmentProcDeltaMs;
+    if(ownPhase){this.equipmentProcDeltaMs=integerDeltaMs;this.flushTargetActionStops('pre',integerDeltaMs);this.advanceEquipmentHealingActions(integerDeltaMs);}
+    try{this.advanceProjectiles(dt,integerDeltaMs);}finally{if(ownPhase){this.flushTargetActionStops('post',integerDeltaMs);this.equipmentProcDeltaMs=previous;}}
   }
 
   private advanceProjectiles(dt: number,integerDeltaMs=Math.trunc(dt*1000)) {
@@ -4285,7 +4344,7 @@ export class Game {
       if(category&&target.immune<=0&&arthurSpinControlEligible(category))this.enterArthurSpinControl(target,deltaMs);
       const amount=nativeArthurSpinBaseline(source.skillRanks[1],Math.trunc(source.attack));
       const armor=nativeArmorStage({amount,defense:Math.trunc(target.armor),targetLevel:target.level,flatPenetration:0,percentPenetrationBasisPoints:0,damageType:NATIVE_DAMAGE_TYPE.physical});
-      this.applyDamageAmount(source,target,armor.damage,2);this.arthurSpinDiagnostics.hurtPackets++;
+      this.applyDamageAmount(source,target,armor.damage,2,undefined,166200);this.arthurSpinDiagnostics.hurtPackets++;
     }
   }
 
@@ -4643,7 +4702,8 @@ export class Game {
         // Source simpleUpdate ignores dead actors after the query budget.
         if(!unit.dead){
           const currentHp=Math.trunc(unit.hp),maximumHp=Math.trunc(unit.maxHp);
-          const amount=nativeRecoveryHealthBaselinePrepared(maximumHp,1,NATIVE_FOUNTAIN_PROFILE.hpPercent,true);
+          const nominal=nativeRecoveryHealthBaselinePrepared(maximumHp,1,NATIVE_FOUNTAIN_PROFILE.hpPercent,true);
+          const amount=this.ordinaryHealingAmount(unit,nominal);
           const hp=nativeHeroRegenerationHPCommitPrepared({currentHP:currentHp,desiredHP:(currentHp+amount)|0,maximumHP:maximumHp},
             {positiveDeltaPermissionResolved:true,ordinarySetterNoOverride:true,noSetterHookMutation:true});
           this.fountainDiagnostics.hpPackets++;this.fountainDiagnostics.appliedHealth+=Math.max(0,hp-unit.hp);
@@ -4840,8 +4900,10 @@ export class Game {
   }
 
   private advanceActions(dt:number,waveDelta:number,sourcePhases:boolean){
+    const previous=this.equipmentProcDeltaMs;this.equipmentProcDeltaMs=waveDelta;
     this.flushTargetActionStops('pre',waveDelta);this.targetActionPhase=true;
-    try{this.advanceActionPhase(dt,waveDelta,sourcePhases);}finally{this.targetActionPhase=false;this.flushTargetActionStops('post',waveDelta);}
+    this.advanceEquipmentHealingActions(waveDelta);
+    try{this.advanceActionPhase(dt,waveDelta,sourcePhases);}finally{this.targetActionPhase=false;this.flushTargetActionStops('post',waveDelta);this.equipmentProcDeltaMs=previous;}
   }
 
   private advanceActionPhase(dt:number,waveDelta:number,sourcePhases:boolean){
@@ -4953,9 +5015,9 @@ export class Game {
       criticalHits:{...this.criticalHitDiagnostics,playerExtra54:this.equipmentCriticalExtra54.get(this.player)??0,
         scope:'configured-hero-basic-packets;normal-heroes-and-monsters;organ-immunity11' as const,rngPolicy:'browser-uniform-seeded-session;zero-rate-no-draw' as const,nativePipelineComplete:false as const},
       physicalLifesteal:{...this.lifestealDiagnostics,playerExtra54:this.equipmentLifestealExtra54.get(this.player)??0,
-        executionSelectorPolicy:0 as const,recoveryModifiersPolicy:'neutral' as const,integerHPBridge:'truncate-current-and-maximum' as const,nativePipelineComplete:false as const},
+        executionSelectorPolicy:0 as const,recoveryModifiersPolicy:this.equipmentHealingPercent(this.player)?'selected-item-Property35' as const:'neutral' as const,integerHPBridge:'truncate-current-and-maximum' as const,nativePipelineComplete:false as const},
       magicalLifesteal:{...this.magicalLifestealDiagnostics,playerExtra54:this.equipmentMagicalLifestealExtra54.get(this.player)??0,
-        executionSelectorPolicy:0 as const,recoveryModifiersPolicy:'neutral' as const,integerHPBridge:'truncate-current-and-maximum' as const,nativePipelineComplete:false as const},
+        executionSelectorPolicy:0 as const,recoveryModifiersPolicy:this.equipmentHealingPercent(this.player)?'selected-item-Property35' as const:'neutral' as const,integerHPBridge:'truncate-current-and-maximum' as const,nativePipelineComplete:false as const},
       arthurSelf:this.arthurSelf.get(this.player)?.presentation()??null,
       heroRegeneration:{...this.heroRegenerationDiagnostics,playerAccumulatorMs:this.heroRegeneration.get(this.player)?.accumulatorMs??0,
         flat58Policy:0 as const,initialAccumulatorPolicy:0 as const,integerHPBridge:'truncate-into-native-setter' as const},
