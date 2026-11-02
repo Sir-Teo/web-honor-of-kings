@@ -2378,6 +2378,13 @@ export class Game {
   private applyHouYiUltimateReceiverEvents(events:readonly BrowserHouYi16930ReceiverEvent[]){
     for(const event of events){const target=this.units.find(u=>u.id===event.targetId),source=this.units.find(u=>u.id===event.sourceId);if(!target)continue;
       if(event.kind==='unsupported'){this.houYiUltimateDiagnostics.unsupportedReceivers++;continue;}
+      if(event.kind==='behaviour-request'){
+        this.houYiUltimateDiagnostics.rootPolicyRequests++;
+        // Authored delayed mask0 request. The admitted current ordinary
+        // attack has no AD contributor, so delivery takes reason13 now.
+        if(!target.dead&&target.immune<=0)this.interruptAttackCommands(target);
+        continue;
+      }
       if(event.kind==='control-request'){
         const controls=this.houYiUltimateControls.get(target)??new Set<number>();
         if(event.operation==='enter'){if(!target.dead&&target.immune<=0&&!controls.has(event.actionId)){controls.add(event.actionId);this.houYiUltimateDiagnostics.controlEntries++;}}
@@ -2421,7 +2428,6 @@ export class Game {
         this.houYiUltimateVision.set(target,vision);continue;
       }
       if(event.kind==='camera-request'){this.houYiUltimateDiagnostics.cameraRequests++;continue;}
-      if(event.kind==='behaviour-request'){this.houYiUltimateDiagnostics.rootPolicyRequests++;continue;}
       if(event.kind==='damage-request'&&source&&!target.dead&&source.team!==target.team){
         const armor=nativeArmorStage({amount:event.rawAmount,defense:Math.trunc(target.armor),targetLevel:target.level,flatPenetration:0,percentPenetrationBasisPoints:0,damageType:NATIVE_DAMAGE_TYPE.physical});
         this.houYiUltimateDiagnostics.appliedHurts++;if(armor.damage>0)this.applyDamageAmount(source,target,armor.damage,3);

@@ -1,0 +1,13 @@
+# Hou Yi ultimate attack interruption
+
+Game now consumes the ultimate receiver's existing `behaviour-request` before installing Stun and restrictions. Previously the manager emitted this request, but Game skipped it, allowing an accepted wind-up to release during control. The request selects delayed stop, ignore-slot mask 0, stopMove true and clearMove false. Under the existing ordinary current-attack/no-AD profile, delivery stops that root immediately through `interruptAttackCommands`.
+
+No new receiver timing, native extraction or manager is introduced. The seven 169390..169396 duration bins retain their authored startup, control-category filtering and shared stop drain. Source fields and original category fixtures remain authenticated by `public/reference/native-combat/hou-yi-16930-receivers.json`; ordinary reaction execution is retained by the existing minion reaction-stop proof. Hero ownership uses the qualified prepared producer described in `browser-hero-basic-interruption.md`. Actual native current-slot publication and AD-true pending cancellation remain separate.
+
+The fix preserves accepted children, cooldowns and replacement state. Immune/dead targets do not receive a stop. Advanced jungle monsters remain rejected by this receiver's category filter, so they do not inherit an ordinary-minion stun or interruption. StopMove's full native controller and cached movement consumption are not newly implemented here.
+
+`npm run test:game -- hou-yi-ultimate-stop` passes six focused regressions: all seven duration bins against all seven ordinary hero roots, already accepted damage, immunity/death, all 31 configured minion roots, advanced-jungle exclusion and actual incoming Hou Yi casts against all three heroes. No new runtime dependency or per-frame scan was added.
+
+All 3,192 tests, smoke/TypeScript, the 68-test affected batch and Pages production build pass. Existing policy-request diagnostics retain their count. All 15 saved minion/jungle replays still match. Production entry is `index-CreA2cFE.js`, runtime `match-runtime-BWfloq4f.js`, with 5,322 delivery files / 769,253,015 bytes; all 237 mesh outputs are reused.
+
+Owned desktop Chrome also runs actual incoming Hou Yi casts against three hero wind-ups and separately checks already accepted damage for all seven basic roots. Each wind-up stops once and its original victim remains undamaged; each released child still deals 333. These use Vite Game modules, prepared positions and disabled unrelated systems, with no page errors. The browser exits and its exact temporary profile is removed. Ignored receipts use `artifacts/performance/hou-yi-ultimate-stop-*`. No physical-phone or CPU improvement is claimed.
