@@ -6,6 +6,7 @@ import {NATIVE_MINION_ATTACK_SLOTS} from '../../src/native-minion-attack-profile
 import {NATIVE_WAVE_UNITS} from '../../src/native-wave-profile';
 import {sourceToSimulation} from '../../src/native-layout';
 import {MINION_COMMANDS} from './minion-basic-scenario';
+import {JUNGLE_COMMANDS,JUNGLE_LAB_OPTIONS,configuredJungleLabKey} from './jungle-attack-scenario';
 const hero = document.querySelector<HTMLSelectElement>('#hero')!;
 const seed = document.querySelector<HTMLInputElement>('#seed')!;
 const summary = document.querySelector<HTMLElement>('#summary')!;
@@ -16,6 +17,9 @@ const scenario = document.querySelector<HTMLSelectElement>('#scenario')!;
 const rank = document.querySelector<HTMLSelectElement>('#rank')!;
 const spinTarget=document.querySelector<HTMLSelectElement>('#spin-target')!;
 const minionKey=document.querySelector<HTMLSelectElement>('#minion-key')!;
+const jungleKey=document.querySelector<HTMLSelectElement>('#jungle-key')!;
+for(const row of JUNGLE_LAB_OPTIONS){const option=document.createElement('option');option.value=row.key;option.textContent=`${row.key}${row.label===row.key?'':' · '+row.label} · skill ${row.skillId}`;jungleKey.append(option);}
+jungleKey.value='266008:1';
 for(const [key,skillId]of Object.entries(NATIVE_MINION_ATTACK_SLOTS)){
   const option=document.createElement('option');option.value=key;
   option.textContent=`${key} · ${NATIVE_WAVE_UNITS[key as keyof typeof NATIVE_WAVE_UNITS].localizedName??'Lane minion'} · ${skillId}`;
@@ -32,6 +36,7 @@ function configureControls(){
   scenario.value=c.scenario;hero.value=c.hero;hero.disabled=combat;
   seed.value=String(c.seed);rank.value=String(c.rank);spinTarget.value=c.spinTarget;
   if(c.minionKey)minionKey.value=c.minionKey;
+  if(c.jungleKey)jungleKey.value=c.jungleKey;
   if(!combat)worldHero=c.hero;
   document.querySelector<HTMLElement>('#rank-control')!.hidden=!session.prepared&&!session.spin;
   document.querySelector<HTMLElement>('#combat-controls')!.hidden=!session.prepared;
@@ -43,6 +48,8 @@ function configureControls(){
   document.querySelector<HTMLElement>('#siege-controls')!.hidden=!session.siege;
   document.querySelector<HTMLElement>('#minion-controls')!.hidden=!session.minions;
   document.querySelector<HTMLElement>('#minion-key-control')!.hidden=!session.minions;
+  document.querySelector<HTMLElement>('#jungle-controls')!.hidden=!session.jungle;
+  document.querySelector<HTMLElement>('#jungle-key-control')!.hidden=!session.jungle;
   if(session.prepared){
     const caster=session.prepared.casterHero==='angela'?'Angela':'Hou Yi';
     document.querySelector('#combat-description')!.textContent=`Controlled scene: stationary ${caster} casts S2 at Arthur through the real skill and area path. AI, waves and regeneration are disabled; the target's movement baseline is 3600. Remove the area to isolate slow expiry.`;
@@ -50,12 +57,12 @@ function configureControls(){
 }
 function reset(){
   session=new SimulationSession({scenario:scenario.value as SimulationConfig['scenario'],hero:worldHero,
-    seed:Number(seed.value),rank:Number(rank.value),spinTarget:spinTarget.value as 'hero'|'minion',minionKey:minionKey.value});
+    seed:Number(seed.value),rank:Number(rank.value),spinTarget:spinTarget.value as 'hero'|'minion',minionKey:minionKey.value,jungleKey:jungleKey.value});
   timeline=new SimulationTimeline(session);
   configureControls();
 }
 function show(message = '',difference:ReplayDifference|null=null) {
-  const {game,prepared,fountain,spin,basic,spells,siege,minions,totalCpuMs}=session;
+  const {game,prepared,fountain,spin,basic,spells,siege,minions,jungle,totalCpuMs}=session;
   const diagnostics=game.renderState(),scene=diagnostics,state=game.snapshot();
   const data={...session.report(message,diagnostics,state),replayDifference:difference},slow=data.slow;
   const mismatch=document.querySelector<HTMLElement>('#replay-difference')!;
@@ -106,17 +113,26 @@ function show(message = '',difference:ReplayDifference|null=null) {
     const routeStatus=document.querySelector<HTMLElement>('#minion-route-status')!;
     routeStatus.hidden=!m.route;routeStatus.textContent=m.route?`Red top route ${m.route.attackRouteId} · goal ${m.route.waypointIndex+1} / ${m.route.waypointCount} · raw position ${m.ai!.sourcePositionRaw.x}, ${m.ai!.sourcePositionRaw.z}`:'';
   }
+  if(jungle){const j=data.jungle!,root=j.roots[0],slot=j.slots[0];
+    document.querySelector('#jungle-status')!.textContent=`${j.sourceName} · HP ${j.sourceHealth}/${j.sourceMaximumHealth} · player HP ${j.targetHealth}/${j.targetMaximumHealth} · skill gate: ${j.readiness} · selected ${slot?.selectedSkill??j.initialSkillId} · root ${root?root.skillId+' at '+root.localMs+' ms':'inactive'} · ${j.projectiles.length} projectiles · ${j.damageChildren.length} damage children · ${j.damageRequests} damage requests · ${j.interruptedRoots} interruptions · replacement ${slot?.remainingMs==null?'inactive':slot.remainingMs+' ms'} · height ${j.sourceElevationRaw} raw${j.attackPending?' · attack queued':''}`;
+    document.querySelector('#jungle-repeat')!.textContent=j.repeat?'Release repeated attacks':'Repeat attacks';
+    document.querySelector('#jungle-ai-toggle')!.textContent=j.aiEnabled?'Stop jungle AI':'Run jungle AI';
+    document.querySelector<HTMLButtonElement>('#jungle-hero-ultimate')!.disabled=jungle.target.heroId!=='arthur'||j.sourceDead||j.targetDead;
+    const status=document.querySelector<HTMLElement>('#jungle-ultimate-status')!,u=j.ultimate;
+    status.hidden=!u;status.textContent=u?`Arthur ultimate · ${u.accepted} accepted / ${u.attempts} requests · root ${u.playerRootMs===null?'inactive':u.playerRootMs+' ms'} · fields ${u.pendingFields} · source controls ${j.sourceControls.length?j.sourceControls.join(', '):'none'} · cooldown ${u.cooldownMs/1000}s`:'';
+  }
   ctx.clearRect(0, 0, map.width, map.height);ctx.textAlign='left';
-  const minionPixelScale=minions?map.width/(map.clientWidth||map.width):1;
-  ctx.lineWidth=minionPixelScale;
-  const controlled = prepared || fountain || spin || basic || spells || siege || minions;
+  const combatSource=minions?.source??jungle?.source;
+  const combatPixelScale=combatSource?map.width/(map.clientWidth||map.width):1;
+  ctx.lineWidth=combatPixelScale;
+  const controlled = prepared || fountain || spin || basic || spells || siege || minions || jungle;
   const mapPoint = (pos: {x: number; y: number}) => controlled
-    ? {x: map.width / 2 + (pos.x - (siege?.region.center??minions?.source.pos??scene.player.pos).x) / 480 * map.width, y: map.height / 2 + (pos.y - (siege?.region.center??minions?.source.pos??scene.player.pos).y) / 480 * map.width}
+    ? {x: map.width / 2 + (pos.x - (siege?.region.center??combatSource?.pos??scene.player.pos).x) / 480 * map.width, y: map.height / 2 + (pos.y - (siege?.region.center??combatSource?.pos??scene.player.pos).y) / 480 * map.width}
     : {x: pos.x / scene.world.width * map.width, y: pos.y / scene.world.height * map.height};
   if(minions&&data.minions?.route){const points=minions.source.routePoints!,current=data.minions.route.waypointIndex;
     ctx.beginPath();points.forEach((p,i)=>{const q=mapPoint(p);if(i===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);});ctx.strokeStyle='#63869b';ctx.stroke();
-    points.forEach((p,i)=>{const q=mapPoint(p);ctx.fillStyle=i===current?'#ffe382':'#63869b';ctx.beginPath();ctx.arc(q.x,q.y,(i===current?5:3)*minionPixelScale,0,Math.PI*2);ctx.fill();
-      if(q.x>=0&&q.x<=map.width&&q.y>=0&&q.y<=map.height){ctx.font=`${14*minionPixelScale}px system-ui`;ctx.fillText('Waypoint '+(i+1),q.x+10*minionPixelScale,q.y-10*minionPixelScale);}
+    points.forEach((p,i)=>{const q=mapPoint(p);ctx.fillStyle=i===current?'#ffe382':'#63869b';ctx.beginPath();ctx.arc(q.x,q.y,(i===current?5:3)*combatPixelScale,0,Math.PI*2);ctx.fill();
+      if(q.x>=0&&q.x<=map.width&&q.y>=0&&q.y<=map.height){ctx.font=`${14*combatPixelScale}px system-ui`;ctx.fillText('Waypoint '+(i+1),q.x+10*combatPixelScale,q.y-10*combatPixelScale);}
     });
   }
   if (fountain) {
@@ -129,12 +145,13 @@ function show(message = '',difference:ReplayDifference|null=null) {
   }
   if(spin)for(const area of scene.areas)if(area.nativeSpin){const point=mapPoint(area.pos),scale=map.width/480;
     ctx.beginPath();ctx.ellipse(point.x,point.y,spin.ringRadius.x*scale,spin.ringRadius.y*scale,0,0,Math.PI*2);ctx.strokeStyle='#e6ba57';ctx.stroke();}
-  if(minions)for(const projectile of scene.projectiles){const p=mapPoint(projectile.pos);ctx.fillStyle='#e6ba57';ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill();}
+  if(combatSource)for(const projectile of scene.projectiles){const p=mapPoint(projectile.pos);ctx.fillStyle='#e6ba57';ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill();}
   if(minions&&data.minions?.ai?.sightRaw){const source=mapPoint(minions.source.pos),a=data.minions.ai.sourcePositionRaw,r=data.minions.ai.sightRaw;
     const x=mapPoint(sourceToSimulation({x:(a.x+r)/1000,z:a.z/1000})),z=mapPoint(sourceToSimulation({x:a.x/1000,z:(a.z+r)/1000}));
     ctx.beginPath();ctx.ellipse(source.x,source.y,Math.abs(x.x-source.x),Math.abs(z.y-source.y),0,0,Math.PI*2);ctx.strokeStyle='#8edabb';ctx.stroke();
   }
-  if(minions&&data.minions?.heroUltimate)for(const field of data.minions.heroUltimate.fieldSectors){
+  const combatUltimate=data.minions?.heroUltimate??data.jungle?.ultimate;
+  if(combatUltimate)for(const field of combatUltimate.fieldSectors){
     const a=field.centerRaw,r=field.radiusRaw,center=mapPoint(sourceToSimulation({x:a.x/1000,z:a.z/1000}));
     const x=mapPoint(sourceToSimulation({x:(a.x+r)/1000,z:a.z/1000})),z=mapPoint(sourceToSimulation({x:a.x/1000,z:(a.z+r)/1000}));
     ctx.beginPath();ctx.ellipse(center.x,center.y,Math.abs(x.x-center.x),Math.abs(z.y-center.y),0,0,Math.PI*2);ctx.strokeStyle='#e6ba57';ctx.stroke();
@@ -143,15 +160,15 @@ function show(message = '',difference:ReplayDifference|null=null) {
     if (unit.dead) continue;
     ctx.fillStyle = unit.player ? '#ffe382' : unit.team === 'blue' ? '#6bd5fa' : unit.team === 'red' ? '#ff7f87' : '#8c9ca7';
     const {x, y} = mapPoint(unit.pos);
-    ctx.beginPath(); ctx.arc(x, y, (unit.player ? 5 : unit.kind === 'hero' ? 4 : 2.5)*minionPixelScale, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, (unit.player ? 5 : unit.kind === 'hero' ? 4 : 2.5)*combatPixelScale, 0, Math.PI * 2); ctx.fill();
     if (prepared) { ctx.font = '14px system-ui'; ctx.fillText(unit.player ? 'Arthur target' : prepared.casterHero === 'angela' ? 'Angela caster' : 'Hou Yi caster', x + 10, y - 10); }
     if(siege){ctx.font='14px system-ui';ctx.fillText(unit.player?'Player':unit.kind==='minion'?'Lane minion':unit.kind==='base'?'Crystal':'Tower',x+10,y-10);}
-    if(minions){const source=unit.id===minions.source.id,label=data.minions?.ai?.targets.find(t=>t.id===unit.id)?.label,ultimateTarget=unit.id===data.minions?.heroUltimate?.targetId;
-      ctx.font=`${14*minionPixelScale}px system-ui`;ctx.textAlign=source?'right':'left';
-      const text=source?'Lane minion':ultimateTarget?'Ultimate target':unit.player&&data.minions?.heroUltimate?'Arthur':label?'Target '+label:'Target';
-      const labelX=source?x-10*minionPixelScale:Math.max(6*minionPixelScale,Math.min(x+10*minionPixelScale,map.width-ctx.measureText(text).width-6*minionPixelScale));
+    if(combatSource){const source=unit.id===combatSource.id,label=data.minions?.ai?.targets.find(t=>t.id===unit.id)?.label,ultimateTarget=unit.id===(data.minions?.heroUltimate??data.jungle?.ultimate)?.targetId;
+      ctx.font=`${14*combatPixelScale}px system-ui`;ctx.textAlign=source?'right':'left';
+      const text=source?jungle?'Jungle source':'Lane minion':ultimateTarget?'Ultimate target':unit.player&&combatUltimate?'Arthur':jungle?'Player':label?'Target '+label:'Target';
+      const labelX=source?x-10*combatPixelScale:Math.max(6*combatPixelScale,Math.min(x+10*combatPixelScale,map.width-ctx.measureText(text).width-6*combatPixelScale));
       const below=source?!!data.minions?.route:ultimateTarget||label!==undefined&&label!=='A';
-      if(x>=0&&x<=map.width&&y>=0&&y<=map.height)ctx.fillText(text,labelX,y+(below?22:-10)*minionPixelScale);
+      if(x>=0&&x<=map.width&&y>=0&&y<=map.height)ctx.fillText(text,labelX,y+(below?22:-10)*combatPixelScale);
     }
     if (fountain) {ctx.font = '14px system-ui'; ctx.fillText('Player', x + 10, y - 10);}
     if (spells) {ctx.font='14px system-ui';ctx.fillText(unit.player?'Player':unit.team==='blue'?'Ally':unit.kind==='monster'?'Jungle source':'Hero source',x+10,y-10);}
@@ -193,12 +210,15 @@ scenario.addEventListener('change', () => action(() => { reset(); show(); }));
 rank.addEventListener('change', () => action(() => { reset(); show(); }));
 spinTarget.addEventListener('change',()=>action(()=>{reset();show();}));
 minionKey.addEventListener('change',()=>action(()=>{reset();show();}));
+jungleKey.addEventListener('change',()=>action(()=>{reset();show();}));
 hero.addEventListener('change', () => action(() => { worldHero = hero.value as HeroId; reset(); show(); }));
 for(const id of ['cast-s2','remove-pool','enter-fountain','leave-fountain','drain-resources','cast-spin','move-spin-caster','attack-once','ally-attack','cast-charge','recall','recover','recall-move','recall-hero-hit','recall-monster-hit','recall-ally-hit'] as const)
   document.querySelector('#'+id)!.addEventListener('click',()=>action(()=>show(timeline.command(id))));
 for(const kind of ['siege-attack','siege-auto-attack','siege-minion-enter','siege-minion-leave','siege-minion-die'] as const)
   document.querySelector('#'+kind)!.addEventListener('click',()=>action(()=>show(timeline.command(kind))));
 for(const kind of MINION_COMMANDS)
+  document.querySelector('#'+kind)!.addEventListener('click',()=>action(()=>show(timeline.command(kind))));
+for(const kind of JUNGLE_COMMANDS)
   document.querySelector('#'+kind)!.addEventListener('click',()=>action(()=>show(timeline.command(kind))));
 document.querySelector('#siege-before-deadline')!.addEventListener('click',()=>advanceTo(3636));
 document.querySelector('#siege-after-deadline')!.addEventListener('click',()=>advanceTo(3637));
@@ -226,7 +246,9 @@ replayFile.addEventListener('change',()=>{
   });
 });
 const initialScenario = new URLSearchParams(location.search).get('scenario');
-if (initialScenario === 'angela-s2' || initialScenario === 'hou-yi-s2' || initialScenario === 'fountain' || initialScenario === 'arthur-s2'||initialScenario==='arthur-basic'||initialScenario==='recall-recovery'||initialScenario==='tower-siege'||initialScenario==='crystal-siege'||initialScenario==='minion-basic') scenario.value = initialScenario;
+if (initialScenario === 'angela-s2' || initialScenario === 'hou-yi-s2' || initialScenario === 'fountain' || initialScenario === 'arthur-s2'||initialScenario==='arthur-basic'||initialScenario==='recall-recovery'||initialScenario==='tower-siege'||initialScenario==='crystal-siege'||initialScenario==='minion-basic'||initialScenario==='jungle-attack') scenario.value = initialScenario;
 const initialMinionKey=new URLSearchParams(location.search).get('minionKey');
 if(initialMinionKey&&Object.hasOwn(NATIVE_MINION_ATTACK_SLOTS,initialMinionKey))minionKey.value=initialMinionKey;
+const initialJungleKey=new URLSearchParams(location.search).get('jungleKey');
+if(configuredJungleLabKey(initialJungleKey))jungleKey.value=initialJungleKey;
 reset(); show();
