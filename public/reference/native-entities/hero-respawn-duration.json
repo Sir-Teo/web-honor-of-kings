@@ -1,0 +1,6673 @@
+{
+  "schemaVersion": 1,
+  "scope": "Prepared source Map20011 ordinary hero initial respawn duration; browser lifecycle remains explicit.",
+  "imageSha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40",
+  "relocationImageSha256": "faa93bebc938dc2161d883adf447035b59610129ca3aa56ce2ad48fee4fa29ea",
+  "dependencies": [
+    {
+      "url": "/reference/native-entities/passive-battle-gold.json",
+      "sha256": "476b71a057f49f1fd5562878af09795afcdfb5e324c14b6f6924b4ec12565b5b"
+    },
+    {
+      "url": "/reference/native-entities/minion-economy-level-policy.json",
+      "sha256": "b47350113d44134aed72c37e00351e338493ce122039c4b77e096609e20d0602"
+    }
+  ],
+  "sourceMode": {
+    "mapId": 20011,
+    "rowIndex": 7,
+    "sha256": "ac7f9fc5b9bab16fb2757560aa1bdc576c3d7ac038112654b9699ce014047725",
+    "commonReviveTime": 0,
+    "defaultBaseMs": 15000,
+    "dynamicId": 1,
+    "currentInstalled": false
+  },
+  "rows": [
+    {
+      "sourceRowIndex": 0,
+      "thresholdMs": 30000,
+      "normalRate": 5400,
+      "deadControlRate": 8000,
+      "rawHex": "010000000100000030750000000000000000000000000000000000000000000000000000000000001027000018150000401f0000000000000000000010270000000000000000000000000000",
+      "sha256": "97ddb1a282ec2b40505e98680847230c4ee13a134146847cf5388d2957aac241"
+    },
+    {
+      "sourceRowIndex": 1,
+      "thresholdMs": 60000,
+      "normalRate": 6500,
+      "deadControlRate": 8800,
+      "rawHex": "010000000100000060ea000000000000000000000000000000000000000000000000000000000000102700006419000060220000000000000000000010270000000000000000000000000000",
+      "sha256": "ceac025abb2550333308993f7ed2fa6c483fe47592bf245183b27d3943abc5af"
+    },
+    {
+      "sourceRowIndex": 2,
+      "thresholdMs": 90000,
+      "normalRate": 7600,
+      "deadControlRate": 9600,
+      "rawHex": "0100000001000000905f01000000000000000000000000000000000000000000000000000000000010270000b01d000080250000000000000000000010270000000000000000000000000000",
+      "sha256": "b14f2b5bf5d9b1f951da23df44c4542847d3341e6e2c7bed81d8909de868273b"
+    },
+    {
+      "sourceRowIndex": 3,
+      "thresholdMs": 120000,
+      "normalRate": 8700,
+      "deadControlRate": 10400,
+      "rawHex": "0100000001000000c0d401000000000000000000000000000000000000000000000000000000000010270000fc210000a0280000000000000000000010270000000000000000000000000000",
+      "sha256": "a3d9dcd422dcd7cf35f18438f4e8ee21cde740165a368efc1c19755161c5b697"
+    },
+    {
+      "sourceRowIndex": 4,
+      "thresholdMs": 150000,
+      "normalRate": 9800,
+      "deadControlRate": 11200,
+      "rawHex": "0100000001000000f0490200000000000000000000000000000000000000000000000000000000001027000048260000c02b0000000000000000000010270000000000000000000000000000",
+      "sha256": "04459bb78344e6ae8d430244dc0161ca9b48d228f2d1193ed04433e624d6a7bd"
+    },
+    {
+      "sourceRowIndex": 5,
+      "thresholdMs": 180000,
+      "normalRate": 10900,
+      "deadControlRate": 12000,
+      "rawHex": "010000000100000020bf02000000000000000000000000000000000000000000000000000000000010270000942a0000e02e0000000000000000000010270000000000000000000000000000",
+      "sha256": "411df8ef4a3bb9a04475a7bf768f3f6de15fd9b7b3b260faedd01574607c9fce"
+    },
+    {
+      "sourceRowIndex": 6,
+      "thresholdMs": 210000,
+      "normalRate": 12000,
+      "deadControlRate": 12800,
+      "rawHex": "0100000001000000503403000000000000000000000000000000000000000000000000000000000010270000e02e000000320000000000000000000010270000000000000000000000000000",
+      "sha256": "a34fd282a55ffe5b3f0a0d7da147546ab2423adf141fee849eb91ce5d033c82e"
+    },
+    {
+      "sourceRowIndex": 7,
+      "thresholdMs": 240000,
+      "normalRate": 13600,
+      "deadControlRate": 13600,
+      "rawHex": "010000000100000080a9030000000000000000000000000000000000000000000000000000000000102700002035000020350000000000000000000010270000000000000000000000000000",
+      "sha256": "586bd273ee93691866f81a3dc15d358ce8f4ddca68d6619b75a8bfa4ba896f30"
+    },
+    {
+      "sourceRowIndex": 8,
+      "thresholdMs": 270000,
+      "normalRate": 14400,
+      "deadControlRate": 14400,
+      "rawHex": "0100000001000000b01e040000000000000000000000000000000000000000000000000000000000102700004038000040380000000000000000000010270000000000000000000000000000",
+      "sha256": "19e90a8b0a7234b328d9b01b7d73db481406de151b334d48039cb0042b6b8207"
+    },
+    {
+      "sourceRowIndex": 9,
+      "thresholdMs": 300000,
+      "normalRate": 15200,
+      "deadControlRate": 15200,
+      "rawHex": "0100000001000000e09304000000000000000000000000000000000000000000000000000000000010270000603b0000603b0000000000000000000010270000000000000000000000000000",
+      "sha256": "8dc6eb2a2af7a4cb2013cccb99c7a1f32f218c7fe03f358eb8eb068dddd03143"
+    },
+    {
+      "sourceRowIndex": 10,
+      "thresholdMs": 330000,
+      "normalRate": 16000,
+      "deadControlRate": 16000,
+      "rawHex": "0100000001000000100905000000000000000000000000000000000000000000000000000000000010270000803e0000803e0000000000000000000010270000000000000000000000000000",
+      "sha256": "cc02dc883f4185c4ee809f621f0627bf15435499600b0444e89e688f08db3ac5"
+    },
+    {
+      "sourceRowIndex": 11,
+      "thresholdMs": 360000,
+      "normalRate": 16800,
+      "deadControlRate": 16800,
+      "rawHex": "0100000001000000407e05000000000000000000000000000000000000000000000000000000000010270000a0410000a0410000000000000000000010270000000000000000000000000000",
+      "sha256": "769bcff57c398b2ad6e12b4eafbe7525adf387efbb47f7ae95337294bafa24a8"
+    },
+    {
+      "sourceRowIndex": 12,
+      "thresholdMs": 390000,
+      "normalRate": 17600,
+      "deadControlRate": 17600,
+      "rawHex": "010000000100000070f305000000000000000000000000000000000000000000000000000000000010270000c0440000c0440000000000000000000010270000000000000000000000000000",
+      "sha256": "28b872f479e366ca049ad58f2f6392ec2476b8b40aaa64d9f48373887aa9b22b"
+    },
+    {
+      "sourceRowIndex": 13,
+      "thresholdMs": 420000,
+      "normalRate": 18400,
+      "deadControlRate": 18400,
+      "rawHex": "0100000001000000a06806000000000000000000000000000000000000000000000000000000000010270000e0470000e0470000000000000000000010270000000000000000000000000000",
+      "sha256": "1041a66c993e3f358fc7954d5385f9d90d1ed24b3cb8af2c3e544b35f7ac750d"
+    },
+    {
+      "sourceRowIndex": 14,
+      "thresholdMs": 450000,
+      "normalRate": 19200,
+      "deadControlRate": 19200,
+      "rawHex": "0100000001000000d0dd06000000000000000000000000000000000000000000000000000000000010270000004b0000004b0000000000000000000010270000000000000000000000000000",
+      "sha256": "5f4ea78aa812332791db4898d7576f1d9cc18817d22ee7ed18cd21ff3a9396d6"
+    },
+    {
+      "sourceRowIndex": 15,
+      "thresholdMs": 480000,
+      "normalRate": 20000,
+      "deadControlRate": 20000,
+      "rawHex": "0100000001000000005307000000000000000000000000000000000000000000000000000000000010270000204e0000204e0000000000000000000010270000000000000000000000000000",
+      "sha256": "7215d85216351e894acfedf2b42b3197065fa97c1bc64d482469e79b01ac672e"
+    },
+    {
+      "sourceRowIndex": 16,
+      "thresholdMs": 510000,
+      "normalRate": 20800,
+      "deadControlRate": 20800,
+      "rawHex": "010000000100000030c8070000000000000000000000000000000000000000000000000000000000102700004051000040510000000000000000000010270000000000000000000000000000",
+      "sha256": "d20a11bad28090fd1b204f1935fb900f478b40949d3001c8cd6bd4cfc8013d36"
+    },
+    {
+      "sourceRowIndex": 17,
+      "thresholdMs": 540000,
+      "normalRate": 21600,
+      "deadControlRate": 21600,
+      "rawHex": "0100000001000000603d080000000000000000000000000000000000000000000000000000000000102700006054000060540000000000000000000010270000000000000000000000000000",
+      "sha256": "9e6decde406ef2490682a8c5f6bb9bc63b524aa99633775173af204ddf3d3508"
+    },
+    {
+      "sourceRowIndex": 18,
+      "thresholdMs": 570000,
+      "normalRate": 22400,
+      "deadControlRate": 22400,
+      "rawHex": "010000000100000090b2080000000000000000000000000000000000000000000000000000000000102700008057000080570000000000000000000010270000000000000000000000000000",
+      "sha256": "4fde727e8381ceda39ff3d58c07624edce5ec9bd4dd76aac3535b790afcc4b36"
+    },
+    {
+      "sourceRowIndex": 19,
+      "thresholdMs": 600000,
+      "normalRate": 23200,
+      "deadControlRate": 23200,
+      "rawHex": "0100000001000000c02709000000000000000000000000000000000000000000000000000000000010270000a05a0000a05a0000000000000000000010270000000000000000000000000000",
+      "sha256": "8f9393865b492695be110b60b17d5a80dd9d25b3a2d7cdfaa49d3bc668aaf8b9"
+    },
+    {
+      "sourceRowIndex": 20,
+      "thresholdMs": 630000,
+      "normalRate": 24000,
+      "deadControlRate": 24000,
+      "rawHex": "0100000001000000f09c09000000000000000000000000000000000000000000000000000000000010270000c05d0000c05d0000000000000000000010270000000000000000000000000000",
+      "sha256": "2151360065dc59217740c54be965bc5fb8b63b319145f12d78acea1f5c6340a8"
+    },
+    {
+      "sourceRowIndex": 21,
+      "thresholdMs": 660000,
+      "normalRate": 24800,
+      "deadControlRate": 24800,
+      "rawHex": "010000000100000020120a000000000000000000000000000000000000000000000000000000000010270000e0600000e0600000000000000000000010270000000000000000000000000000",
+      "sha256": "1df61e31013dbe0f6724cfe48bc159b4c28a3f3471056dcacc503f160808ebfb"
+    },
+    {
+      "sourceRowIndex": 22,
+      "thresholdMs": 690000,
+      "normalRate": 25600,
+      "deadControlRate": 25600,
+      "rawHex": "010000000100000050870a0000000000000000000000000000000000000000000000000000000000102700000064000000640000000000000000000010270000000000000000000000000000",
+      "sha256": "30379f27562d0bc64525438afb533b753546bf22e401dad9e31166c8030614b9"
+    },
+    {
+      "sourceRowIndex": 23,
+      "thresholdMs": 720000,
+      "normalRate": 26400,
+      "deadControlRate": 26400,
+      "rawHex": "010000000100000080fc0a0000000000000000000000000000000000000000000000000000000000102700002067000020670000000000000000000010270000000000000000000000000000",
+      "sha256": "7d0976985efe7060f40b8c116d8fea28ebe3158ce5c7bcdf5797c99ab9273fb9"
+    },
+    {
+      "sourceRowIndex": 24,
+      "thresholdMs": 750000,
+      "normalRate": 27200,
+      "deadControlRate": 27200,
+      "rawHex": "0100000001000000b0710b000000000000000000000000000000000000000000000000000000000010270000406a0000406a0000000000000000000010270000000000000000000000000000",
+      "sha256": "0c2e6aada25a782bb0cbec830bc27f402b6ee458b2a21835b251167e7ab80de2"
+    },
+    {
+      "sourceRowIndex": 25,
+      "thresholdMs": 780000,
+      "normalRate": 28000,
+      "deadControlRate": 28000,
+      "rawHex": "0100000001000000e0e60b000000000000000000000000000000000000000000000000000000000010270000606d0000606d0000000000000000000010270000000000000000000000000000",
+      "sha256": "8f6f6dbba3e7e81ed58c2133813ed91f176508f7c724397f583d440a02091cd9"
+    },
+    {
+      "sourceRowIndex": 26,
+      "thresholdMs": 810000,
+      "normalRate": 28800,
+      "deadControlRate": 28800,
+      "rawHex": "0100000001000000105c0c0000000000000000000000000000000000000000000000000000000000102700008070000080700000000000000000000010270000000000000000000000000000",
+      "sha256": "526852d25d19a4f804428559978c0af93c2b9fe3b9209fee95f79d5f0adea172"
+    },
+    {
+      "sourceRowIndex": 27,
+      "thresholdMs": 840000,
+      "normalRate": 29600,
+      "deadControlRate": 29600,
+      "rawHex": "010000000100000040d10c000000000000000000000000000000000000000000000000000000000010270000a0730000a0730000000000000000000010270000000000000000000000000000",
+      "sha256": "c2d4a05bb4f253df0e2bf075b14361d564e2a9f259f50c76a37794089a7697ae"
+    },
+    {
+      "sourceRowIndex": 28,
+      "thresholdMs": 870000,
+      "normalRate": 30400,
+      "deadControlRate": 30400,
+      "rawHex": "010000000100000070460d000000000000000000000000000000000000000000000000000000000010270000c0760000c0760000000000000000000010270000000000000000000000000000",
+      "sha256": "60be704c44cb133d16e117cbe58cafc2ec7838babf3895dddec127a8c91c44d2"
+    },
+    {
+      "sourceRowIndex": 29,
+      "thresholdMs": 900000,
+      "normalRate": 31200,
+      "deadControlRate": 31200,
+      "rawHex": "0100000001000000a0bb0d000000000000000000000000000000000000000000000000000000000010270000e0790000e0790000000000000000000010270000000000000000000000000000",
+      "sha256": "bfc37b3b405931bea633a85ea8b3d6f8d435b5558ad2af75fa6e4bb8f7924ae7"
+    },
+    {
+      "sourceRowIndex": 30,
+      "thresholdMs": 930000,
+      "normalRate": 31200,
+      "deadControlRate": 31200,
+      "rawHex": "0100000001000000d0300e000000000000000000000000000000000000000000000000000000000010270000e0790000e0790000000000000000000010270000000000000000000000000000",
+      "sha256": "ed5dc84f6b193c587bd0d03bc24da8ee73ee8d8bdba60180262ca47be5b793b4"
+    },
+    {
+      "sourceRowIndex": 31,
+      "thresholdMs": 960000,
+      "normalRate": 31200,
+      "deadControlRate": 31200,
+      "rawHex": "010000000100000000a60e000000000000000000000000000000000000000000000000000000000010270000e0790000e0790000000000000000000010270000000000000000000000000000",
+      "sha256": "860f7a679045f0fe70fed547850b48ab2d83829ba9d92ab3b5f67b1b17ddd80d"
+    },
+    {
+      "sourceRowIndex": 32,
+      "thresholdMs": 990000,
+      "normalRate": 31200,
+      "deadControlRate": 31200,
+      "rawHex": "0100000001000000301b0f000000000000000000000000000000000000000000000000000000000010270000e0790000e0790000000000000000000010270000000000000000000000000000",
+      "sha256": "e183d24761100f850e7ff97e55f9aa715d265cdcfafbbdc489b56b2a63e03fb4"
+    },
+    {
+      "sourceRowIndex": 33,
+      "thresholdMs": 1020000,
+      "normalRate": 31200,
+      "deadControlRate": 31200,
+      "rawHex": "010000000100000060900f000000000000000000000000000000000000000000000000000000000010270000e0790000e0790000000000000000000010270000000000000000000000000000",
+      "sha256": "b5ce2e54e66c32237e31355308ef4f1d4c5f0ef1f73104361f802970f5b204af"
+    },
+    {
+      "sourceRowIndex": 34,
+      "thresholdMs": 1050000,
+      "normalRate": 31200,
+      "deadControlRate": 31200,
+      "rawHex": "0100000001000000900510000000000000000000000000000000000000000000000000000000000010270000e0790000e0790000000000000000000010270000000000000000000000000000",
+      "sha256": "a7e7f8f3aa2cc0c44d917ab6b4e73693c48aff2479ae7c44d0a17d1d3d967c3d"
+    },
+    {
+      "sourceRowIndex": 35,
+      "thresholdMs": 1080000,
+      "normalRate": 31200,
+      "deadControlRate": 31200,
+      "rawHex": "0100000001000000c07a10000000000000000000000000000000000000000000000000000000000010270000e0790000e0790000000000000000000010270000000000000000000000000000",
+      "sha256": "12103ac3a6f9f0965a0d9edc6e4cffc8e075088955305d6ef2a78f95db6ace51"
+    },
+    {
+      "sourceRowIndex": 36,
+      "thresholdMs": 1110000,
+      "normalRate": 31200,
+      "deadControlRate": 31200,
+      "rawHex": "0100000001000000f0ef10000000000000000000000000000000000000000000000000000000000010270000e0790000e0790000000000000000000010270000000000000000000000000000",
+      "sha256": "3db78b414df28a168616378b57a313f97816427a35aa0c660ef60f120f8dfb98"
+    },
+    {
+      "sourceRowIndex": 37,
+      "thresholdMs": 1140000,
+      "normalRate": 31200,
+      "deadControlRate": 31200,
+      "rawHex": "0100000001000000206511000000000000000000000000000000000000000000000000000000000010270000e0790000e0790000000000000000000010270000000000000000000000000000",
+      "sha256": "a8c27dcb1807ee65645228c3b70f6418ac7e6a3163dd8e9cb617bb87aa03e629"
+    },
+    {
+      "sourceRowIndex": 38,
+      "thresholdMs": 1170000,
+      "normalRate": 31200,
+      "deadControlRate": 31200,
+      "rawHex": "010000000100000050da11000000000000000000000000000000000000000000000000000000000010270000e0790000e0790000000000000000000010270000000000000000000000000000",
+      "sha256": "0a797374a6324b163273b895e7fd6017b898085201ab6cbe0dbd7d735cfa1512"
+    },
+    {
+      "sourceRowIndex": 39,
+      "thresholdMs": 1200000,
+      "normalRate": 31200,
+      "deadControlRate": 31200,
+      "rawHex": "0100000001000000804f12000000000000000000000000000000000000000000000000000000000010270000e0790000e0790000000000000000000010270000000000000000000000000000",
+      "sha256": "ae5b2c578b4f62d06933b1e7446ae06c0ace1b2e2ec6c28c6aa1df29cbd67313"
+    },
+    {
+      "sourceRowIndex": 40,
+      "thresholdMs": 1230000,
+      "normalRate": 31493,
+      "deadControlRate": 31493,
+      "rawHex": "0100000001000000b0c412000000000000000000000000000000000000000000000000000000000010270000057b0000057b0000000000000000000010270000000000000000000000000000",
+      "sha256": "485c4a2bdbbe794f59d5ddcf9c78ea3fe882ed34c6695c9bf4d049f1a2eff9cb"
+    },
+    {
+      "sourceRowIndex": 41,
+      "thresholdMs": 1260000,
+      "normalRate": 31786,
+      "deadControlRate": 31786,
+      "rawHex": "0100000001000000e039130000000000000000000000000000000000000000000000000000000000102700002a7c00002a7c0000000000000000000010270000000000000000000000000000",
+      "sha256": "959a0bf1c38d3c0aba1f9d0e2d12623f92aabbf43497bcba1bf689e309fdebfa"
+    },
+    {
+      "sourceRowIndex": 42,
+      "thresholdMs": 1290000,
+      "normalRate": 32079,
+      "deadControlRate": 32079,
+      "rawHex": "010000000100000010af130000000000000000000000000000000000000000000000000000000000102700004f7d00004f7d0000000000000000000010270000000000000000000000000000",
+      "sha256": "2723a92fb4dfc33a254aa977aa6183deab09247ae0aaeb824f76d522ca6e8752"
+    },
+    {
+      "sourceRowIndex": 43,
+      "thresholdMs": 1320000,
+      "normalRate": 32372,
+      "deadControlRate": 32372,
+      "rawHex": "0100000001000000402414000000000000000000000000000000000000000000000000000000000010270000747e0000747e0000000000000000000010270000000000000000000000000000",
+      "sha256": "791adc56131c53c337b4332dee02eeb1dc22f615e03b07f2331a38ba090e7fbe"
+    },
+    {
+      "sourceRowIndex": 44,
+      "thresholdMs": 1350000,
+      "normalRate": 32665,
+      "deadControlRate": 32665,
+      "rawHex": "0100000001000000709914000000000000000000000000000000000000000000000000000000000010270000997f0000997f0000000000000000000010270000000000000000000000000000",
+      "sha256": "c1ee1c7f38b5e9c66999aa02893fc2cb9cd53cfbf9dcac00c189d972118c33f9"
+    },
+    {
+      "sourceRowIndex": 45,
+      "thresholdMs": 1380000,
+      "normalRate": 32958,
+      "deadControlRate": 32958,
+      "rawHex": "0100000001000000a00e15000000000000000000000000000000000000000000000000000000000010270000be800000be800000000000000000000010270000000000000000000000000000",
+      "sha256": "2ec014b8174eb9852205d2ddfdee193ee2fcbaef15de1d03224784eb138e6bb3"
+    },
+    {
+      "sourceRowIndex": 46,
+      "thresholdMs": 1410000,
+      "normalRate": 33251,
+      "deadControlRate": 33251,
+      "rawHex": "0100000001000000d08315000000000000000000000000000000000000000000000000000000000010270000e3810000e3810000000000000000000010270000000000000000000000000000",
+      "sha256": "1ec5fc25c41cada50b9a83f875b57f82fc5929dda47d73af8910582d5247fa78"
+    },
+    {
+      "sourceRowIndex": 47,
+      "thresholdMs": 1440000,
+      "normalRate": 33544,
+      "deadControlRate": 33544,
+      "rawHex": "010000000100000000f9150000000000000000000000000000000000000000000000000000000000102700000883000008830000000000000000000010270000000000000000000000000000",
+      "sha256": "4e845226dcbd4b58962a4503e0831174b133b991448bb90798c674f17e442216"
+    },
+    {
+      "sourceRowIndex": 48,
+      "thresholdMs": 1470000,
+      "normalRate": 33837,
+      "deadControlRate": 33837,
+      "rawHex": "0100000001000000306e160000000000000000000000000000000000000000000000000000000000102700002d8400002d840000000000000000000010270000000000000000000000000000",
+      "sha256": "4be0e851fc5ab6055dad83019b9aba683716b539258fccc9537772b29d93297d"
+    },
+    {
+      "sourceRowIndex": 49,
+      "thresholdMs": 1500000,
+      "normalRate": 34130,
+      "deadControlRate": 34130,
+      "rawHex": "010000000100000060e3160000000000000000000000000000000000000000000000000000000000102700005285000052850000000000000000000010270000000000000000000000000000",
+      "sha256": "82047134d4243d481a2d776cc987fde8598befe4117a14afbeff16dd76245041"
+    },
+    {
+      "sourceRowIndex": 50,
+      "thresholdMs": 1530000,
+      "normalRate": 34423,
+      "deadControlRate": 34423,
+      "rawHex": "01000000010000009058170000000000000000000000000000000000000000000000000000000000102700007786000077860000000000000000000010270000000000000000000000000000",
+      "sha256": "3053a8480aa587f4be50ff3d92e1edb4f963661512a1e5b3bb49d7ca1549290c"
+    },
+    {
+      "sourceRowIndex": 51,
+      "thresholdMs": 1560000,
+      "normalRate": 34716,
+      "deadControlRate": 34716,
+      "rawHex": "0100000001000000c0cd170000000000000000000000000000000000000000000000000000000000102700009c8700009c870000000000000000000010270000000000000000000000000000",
+      "sha256": "74872e236e682a10a3ab1cbb8b529c6b6f2b1373f3474fa0df673424a55faf72"
+    },
+    {
+      "sourceRowIndex": 52,
+      "thresholdMs": 1590000,
+      "normalRate": 35009,
+      "deadControlRate": 35009,
+      "rawHex": "0100000001000000f04218000000000000000000000000000000000000000000000000000000000010270000c1880000c1880000000000000000000010270000000000000000000000000000",
+      "sha256": "a2288010b598c4f39e551b1eb73268ead1439e2afd089093cd6bba2152786f20"
+    },
+    {
+      "sourceRowIndex": 53,
+      "thresholdMs": 1620000,
+      "normalRate": 35302,
+      "deadControlRate": 35302,
+      "rawHex": "010000000100000020b818000000000000000000000000000000000000000000000000000000000010270000e6890000e6890000000000000000000010270000000000000000000000000000",
+      "sha256": "0ca7885bfdbf64601a046412dd11f178231add5b9d43ce33d8fb9a7d6ba41c17"
+    },
+    {
+      "sourceRowIndex": 54,
+      "thresholdMs": 1650000,
+      "normalRate": 35595,
+      "deadControlRate": 35595,
+      "rawHex": "0100000001000000502d190000000000000000000000000000000000000000000000000000000000102700000b8b00000b8b0000000000000000000010270000000000000000000000000000",
+      "sha256": "aa14441734e6f1e103aed8332c0b63dacbeb922d260b53921b7f55ccdf571e92"
+    },
+    {
+      "sourceRowIndex": 55,
+      "thresholdMs": 1680000,
+      "normalRate": 35888,
+      "deadControlRate": 35888,
+      "rawHex": "010000000100000080a219000000000000000000000000000000000000000000000000000000000010270000308c0000308c0000000000000000000010270000000000000000000000000000",
+      "sha256": "2f6fdbc81bafd047082420cc6b897787dae241712148be4bd712386b9c6c44cc"
+    },
+    {
+      "sourceRowIndex": 56,
+      "thresholdMs": 1710000,
+      "normalRate": 36181,
+      "deadControlRate": 36181,
+      "rawHex": "0100000001000000b0171a000000000000000000000000000000000000000000000000000000000010270000558d0000558d0000000000000000000010270000000000000000000000000000",
+      "sha256": "25fa8d2a27c6946581053e2e5c52739e741e323291019f93833ca9ca6d4c837a"
+    },
+    {
+      "sourceRowIndex": 57,
+      "thresholdMs": 1740000,
+      "normalRate": 36474,
+      "deadControlRate": 36474,
+      "rawHex": "0100000001000000e08c1a0000000000000000000000000000000000000000000000000000000000102700007a8e00007a8e0000000000000000000010270000000000000000000000000000",
+      "sha256": "d049aa09c294aadd9a4ae687dd37a01aa5621a60926324bcb1dbcbdd5e1a5c09"
+    },
+    {
+      "sourceRowIndex": 58,
+      "thresholdMs": 1770000,
+      "normalRate": 36767,
+      "deadControlRate": 36767,
+      "rawHex": "010000000100000010021b0000000000000000000000000000000000000000000000000000000000102700009f8f00009f8f0000000000000000000010270000000000000000000000000000",
+      "sha256": "ecb8236369963ef3769edd196f5debbd0dcc9289980c27913baed8f25197ab11"
+    },
+    {
+      "sourceRowIndex": 59,
+      "thresholdMs": 1800000,
+      "normalRate": 37060,
+      "deadControlRate": 37060,
+      "rawHex": "010000000100000040771b000000000000000000000000000000000000000000000000000000000010270000c4900000c4900000000000000000000010270000000000000000000000000000",
+      "sha256": "254e77306a7cd2eb1df05f637eff07635d2c07feafc354a6b1364c8bf05530c2"
+    },
+    {
+      "sourceRowIndex": 60,
+      "thresholdMs": 1830000,
+      "normalRate": 37353,
+      "deadControlRate": 37353,
+      "rawHex": "010000000100000070ec1b000000000000000000000000000000000000000000000000000000000010270000e9910000e9910000000000000000000010270000000000000000000000000000",
+      "sha256": "8565cb4d10923c03ac6b1b73344f87030088adfd2b5453b3968840ac62aca323"
+    },
+    {
+      "sourceRowIndex": 61,
+      "thresholdMs": 1860000,
+      "normalRate": 37646,
+      "deadControlRate": 37646,
+      "rawHex": "0100000001000000a0611c0000000000000000000000000000000000000000000000000000000000102700000e9300000e930000000000000000000010270000000000000000000000000000",
+      "sha256": "acfb1b4f98fc04d85e8e3b04405bfeb0c48da31a4af6e7c30e9e79ca0cca03ca"
+    },
+    {
+      "sourceRowIndex": 62,
+      "thresholdMs": 1890000,
+      "normalRate": 37939,
+      "deadControlRate": 37939,
+      "rawHex": "0100000001000000d0d61c0000000000000000000000000000000000000000000000000000000000102700003394000033940000000000000000000010270000000000000000000000000000",
+      "sha256": "22743a8a57147031d7df8ce955246483d9ad4a417e729d1828db4a2970410545"
+    },
+    {
+      "sourceRowIndex": 63,
+      "thresholdMs": 1920000,
+      "normalRate": 38232,
+      "deadControlRate": 38232,
+      "rawHex": "0100000001000000004c1d0000000000000000000000000000000000000000000000000000000000102700005895000058950000000000000000000010270000000000000000000000000000",
+      "sha256": "56a09a0a04b0e455c26c458ffbae6180f407f25b8c9f13375f47ec6d5302f3d5"
+    },
+    {
+      "sourceRowIndex": 64,
+      "thresholdMs": 1950000,
+      "normalRate": 38525,
+      "deadControlRate": 38525,
+      "rawHex": "010000000100000030c11d0000000000000000000000000000000000000000000000000000000000102700007d9600007d960000000000000000000010270000000000000000000000000000",
+      "sha256": "ec5881bff5431ebc61ae02c6414f71c0db7de8f96fbe0435bea6e9d9dbfcf567"
+    },
+    {
+      "sourceRowIndex": 65,
+      "thresholdMs": 1980000,
+      "normalRate": 38818,
+      "deadControlRate": 38818,
+      "rawHex": "010000000100000060361e000000000000000000000000000000000000000000000000000000000010270000a2970000a2970000000000000000000010270000000000000000000000000000",
+      "sha256": "dd5db8973b15379a8680643e715e0484ffe60c543560dd6a425a932854564ae5"
+    },
+    {
+      "sourceRowIndex": 66,
+      "thresholdMs": 2010000,
+      "normalRate": 39111,
+      "deadControlRate": 39111,
+      "rawHex": "010000000100000090ab1e000000000000000000000000000000000000000000000000000000000010270000c7980000c7980000000000000000000010270000000000000000000000000000",
+      "sha256": "ad2d819cc633dab566f8eaf99ea0e6cff213487f43b3be940ef4bac1810b5763"
+    },
+    {
+      "sourceRowIndex": 67,
+      "thresholdMs": 2040000,
+      "normalRate": 39404,
+      "deadControlRate": 39404,
+      "rawHex": "0100000001000000c0201f000000000000000000000000000000000000000000000000000000000010270000ec990000ec990000000000000000000010270000000000000000000000000000",
+      "sha256": "19943651be55afde23ea1ef60b123d3490561ae3b6fec9e39927940cdf9fb8d5"
+    },
+    {
+      "sourceRowIndex": 68,
+      "thresholdMs": 2070000,
+      "normalRate": 39697,
+      "deadControlRate": 39697,
+      "rawHex": "0100000001000000f0951f000000000000000000000000000000000000000000000000000000000010270000119b0000119b0000000000000000000010270000000000000000000000000000",
+      "sha256": "06fd3c1b4311c02ddc4443fa46025ceb0edd3519b784f927436449a079073983"
+    },
+    {
+      "sourceRowIndex": 69,
+      "thresholdMs": 2100000,
+      "normalRate": 40000,
+      "deadControlRate": 40000,
+      "rawHex": "0100000001000000200b20000000000000000000000000000000000000000000000000000000000010270000409c0000409c0000000000000000000010270000000000000000000000000000",
+      "sha256": "cfc97fe87599f1968bc4b799391f0d1f4c0c6dbba96d883c363923fc65a0564f"
+    }
+  ],
+  "fixtures": [
+    {
+      "sourceRowIndex": 0,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 8100,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 0,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 12000,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 0,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 8100,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 0,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 12000,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 1,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 9750,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 1,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 13200,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 1,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 9750,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 1,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 13200,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 2,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 11400,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 2,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 14400,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 2,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 11400,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 2,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 14400,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 3,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 13050,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 3,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 15600,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 3,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 13050,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 3,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 15600,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 4,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 14700,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 4,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 16800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 4,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 14700,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 4,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 16800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 5,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 16350,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 5,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 18000,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 5,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 16350,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 5,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 18000,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 6,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 18000,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 6,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 19200,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 6,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 18000,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 6,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 19200,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 7,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 20400,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 7,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 20400,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 7,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 20400,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 7,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 20400,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 8,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 21600,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 8,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 21600,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 8,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 21600,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 8,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 21600,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 9,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 22800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 9,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 22800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 9,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 22800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 9,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 22800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 10,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 24000,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 10,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 24000,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 10,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 24000,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 10,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 24000,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 11,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 25200,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 11,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 25200,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 11,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 25200,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 11,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 25200,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 12,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 26400,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 12,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 26400,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 12,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 26400,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 12,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 26400,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 13,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 27600,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 13,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 27600,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 13,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 27600,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 13,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 27600,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 14,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 28800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 14,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 28800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 14,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 28800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 14,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 28800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 15,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 30000,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 15,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 30000,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 15,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 30000,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 15,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 30000,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 16,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 31200,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 16,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 31200,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 16,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 31200,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 16,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 31200,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 17,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 32400,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 17,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 32400,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 17,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 32400,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 17,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 32400,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 18,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 33600,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 18,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 33600,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 18,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 33600,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 18,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 33600,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 19,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 34800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 19,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 34800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 19,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 34800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 19,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 34800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 20,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 36000,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 20,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 36000,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 20,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 36000,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 20,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 36000,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 21,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 37200,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 21,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 37200,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 21,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 37200,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 21,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 37200,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 22,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 38400,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 22,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 38400,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 22,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 38400,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 22,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 38400,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 23,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 39600,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 23,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 39600,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 23,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 39600,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 23,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 39600,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 24,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 40800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 24,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 40800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 24,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 40800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 24,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 40800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 25,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 42000,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 25,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 42000,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 25,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 42000,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 25,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 42000,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 26,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 43200,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 26,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 43200,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 26,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 43200,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 26,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 43200,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 27,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 44400,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 27,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 44400,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 27,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 44400,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 27,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 44400,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 28,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 45600,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 28,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 45600,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 28,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 45600,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 28,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 45600,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 29,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 29,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 29,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 29,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 30,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 30,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 30,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 30,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 31,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 31,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 31,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 31,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 32,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 32,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 32,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 32,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 33,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 33,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 33,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 33,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 34,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 34,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 34,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 34,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 35,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 35,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 35,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 35,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 36,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 36,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 36,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 36,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 37,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 37,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 37,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 37,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 38,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 38,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 38,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 38,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 39,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 39,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 39,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 39,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 46800,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 40,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 47239,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 40,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 47239,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 40,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 47239,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 40,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 47239,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 41,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 47679,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 41,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 47679,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 41,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 47679,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 41,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 47679,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 42,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 48118,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 42,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 48118,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 42,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 48118,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 42,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 48118,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 43,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 48558,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 43,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 48558,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 43,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 48558,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 43,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 48558,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 44,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 48997,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 44,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 48997,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 44,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 48997,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 44,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 48997,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 45,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 49437,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 45,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 49437,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 45,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 49437,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 45,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 49437,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 46,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 49876,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 46,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 49876,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 46,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 49876,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 46,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 49876,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 47,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 50316,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 47,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 50316,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 47,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 50316,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 47,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 50316,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 48,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 50755,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 48,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 50755,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 48,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 50755,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 48,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 50755,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 49,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 51195,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 49,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 51195,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 49,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 51195,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 49,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 51195,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 50,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 51634,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 50,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 51634,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 50,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 51634,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 50,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 51634,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 51,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 52074,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 51,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 52074,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 51,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 52074,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 51,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 52074,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 52,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 52513,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 52,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 52513,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 52,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 52513,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 52,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 52513,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 53,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 52953,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 53,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 52953,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 53,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 52953,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 53,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 52953,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 54,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 53392,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 54,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 53392,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 54,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 53392,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 54,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 53392,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 55,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 53832,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 55,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 53832,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 55,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 53832,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 55,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 53832,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 56,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 54271,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 56,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 54271,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 56,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 54271,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 56,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 54271,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 57,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 54711,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 57,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 54711,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 57,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 54711,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 57,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 54711,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 58,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 55150,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 58,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 55150,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 58,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 55150,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 58,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 55150,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 59,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 55590,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 59,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 55590,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 59,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 55590,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 59,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 55590,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 60,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 56029,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 60,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 56029,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 60,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 56029,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 60,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 56029,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 61,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 56469,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 61,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 56469,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 61,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 56469,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 61,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 56469,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 62,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 56908,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 62,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 56908,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 62,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 56908,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 62,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 56908,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 63,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 57348,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 63,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 57348,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 63,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 57348,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 63,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 57348,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 64,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 57787,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 64,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 57787,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 64,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 57787,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 64,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 57787,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 65,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 58227,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 65,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 58227,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 65,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 58227,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 65,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 58227,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 66,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 58666,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 66,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 58666,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 66,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 58666,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 66,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 58666,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 67,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 59106,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 67,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 59106,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 67,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 59106,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 67,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 59106,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 68,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 59545,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 68,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 59545,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 68,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 59545,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 68,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 59545,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 69,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 60000,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 69,
+      "level": 1,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 60000,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 69,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": false,
+      "resultMs": 60000,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    },
+    {
+      "sourceRowIndex": 69,
+      "level": 15,
+      "baseMilliseconds": 15000,
+      "deadControl": true,
+      "resultMs": 60000,
+      "lookupArguments": [
+        [
+          1,
+          1,
+          169
+        ],
+        [
+          1,
+          1,
+          169
+        ]
+      ],
+      "originalHeroAndOuterGetter": true,
+      "endpointsPrepared": true
+    }
+  ],
+  "relocationSlots": [
+    {
+      "slotRva": "0x48af930",
+      "targetRva": "0x35a4914"
+    },
+    {
+      "slotRva": "0x4b2ba58",
+      "targetRva": "0x35a4814"
+    },
+    {
+      "slotRva": "0x4b2a4a0",
+      "targetRva": "0x358b0a4"
+    },
+    {
+      "slotRva": "0x4b2ae90",
+      "targetRva": "0x3596f70"
+    },
+    {
+      "slotRva": "0x4a73c48",
+      "targetRva": "0x260c674"
+    },
+    {
+      "slotRva": "0x4a73c58",
+      "targetRva": "0x260c6c8"
+    },
+    {
+      "slotRva": "0x4a73c68",
+      "targetRva": "0x260c71c"
+    },
+    {
+      "slotRva": "0x4b370f8",
+      "targetRva": "0x36a53d0"
+    },
+    {
+      "slotRva": "0x4b2a480",
+      "targetRva": "0x358b088"
+    },
+    {
+      "slotRva": "0x4b2a490",
+      "targetRva": "0x358b090"
+    },
+    {
+      "slotRva": "0x4b2a170",
+      "targetRva": "0x3586cd0"
+    },
+    {
+      "slotRva": "0x4a49f50",
+      "targetRva": "0x22c355c"
+    }
+  ],
+  "code": [
+    {
+      "rva": "0x35a4814",
+      "length": 256,
+      "bytesHex": "fe0f1df8f65701a9f44f02a949a000f088ac00f0f30300aa29f947f9087d40f9350140f9a90240f9200142f900013fd6680a40f9f60300aa096540f92a11433969a600f029613191ea0000350aad40f96ba600f06b2131914ad14e395f0100716901899aaa0240f9c2864f29035d40b94add41f9280140f9407540f900013fd6a90240f9f403002a680a40f9d68240b929dd41f90ac540f9357540f9493d40f9890100b42b0d40b94a8140b97f010a6b01010054a8b100d020a1009108d946f900013fd6e203002a680a40f9020000142200805269a600f0035d40b9e00315aae103162a283546f900013fd60000140bf44f42a9f65741a9fe0743f8c0035fd6",
+      "sha256": "dab14f59fdd63034fde4587a2790014c5a0f3e1bb247e1c6076afd612e4318a1"
+    },
+    {
+      "rva": "0x35a4914",
+      "length": 12,
+      "bytesHex": "28ac00f0012d45f920001fd6",
+      "sha256": "d2b0a73e0e54cc8ae629aad2f56784f9bf01f2f164c981b3479443f21d2afd86"
+    },
+    {
+      "rva": "0x358b0a4",
+      "length": 128,
+      "bytesHex": "fe0f1ef8f44f01a908544f39f30300aa09584f390801092ac8000035680240f9e00313aa089940f900013fd60200001460ba43b9e8ac00f0147c4093e00313aa084947f900013fd608e2845269298bd20801004bc910a7f2c9bad8f2087d149ba98de6f2f44f41a9087d499b09fd7fd308fd4bd30001090bfe0742f8c0035fd6",
+      "sha256": "229fa2b6baf3ab458ec36f95b376702a080a8b0ce1a907dd86c7fb5f6abe4499"
+    },
+    {
+      "rva": "0x3596f70",
+      "length": 20,
+      "bytesHex": "08d445b909e284521f01096b00b1891ac0035fd6",
+      "sha256": "9251afd2a20ec61b8063700a42356d3d5cd74d13d7b0b8004ab1c61cf60ada2e"
+    },
+    {
+      "rva": "0x260c674",
+      "length": 84,
+      "bytesHex": "fe4fbfa9282301f0f303022a22008052087d46f900013fd6800100b4082c80b9697e4093087d099b69298bd2c910a7f2c9bad8f2a98de6f2087d499b09fd7fd308fd4bd31301090be003132afe4fc1a8c0035fd6",
+      "sha256": "382a424550e8d740e7858203b3b80446dec0ce41c9c57cce4454f6f1ff9231fb"
+    },
+    {
+      "rva": "0x260c6c8",
+      "length": 84,
+      "bytesHex": "fe4fbfa9282301f0f303022a22008052087d46f900013fd6800100b4083080b9697e4093087d099b69298bd2c910a7f2c9bad8f2a98de6f2087d499b09fd7fd308fd4bd31301090be003132afe4fc1a8c0035fd6",
+      "sha256": "a0ae6a485a655bae07c1ec313887031252a4b9cbacafb7405cff711cccd504a7"
+    },
+    {
+      "rva": "0x260c71c",
+      "length": 96,
+      "bytesHex": "fe0f1ef8f44f01a9c83a01b0292301f0f303022a2200805214394cb9287d46f900013fd6800100b49f02136b093480b988b2931a087d4093287d089be9e703b2e9cc8cf2087d499b09fd7fd308fd42d30001090bf44f41a9fe0742f8c0035fd6",
+      "sha256": "ac1dc5fb8d97803aef4122a2b9cdf1cdd685dbd04b57ba021c52b16a8bb5eac5"
+    },
+    {
+      "rva": "0x36a6344",
+      "length": 40,
+      "bytesHex": "09538752e0b201f9f7a300f0995e00b960068052c87a42b91f01007108c1891ae95e40f9888e00b9",
+      "sha256": "914d888c84972471bc8df0935c72acd6416ea2e084f43a6fb93b44fd25a9708f"
+    },
+    {
+      "rva": "0x36a65c8",
+      "length": 8,
+      "bytesHex": "68de40b9889200b9",
+      "sha256": "15ed1acbcc17ab33f526330a70499b1fbca5be81e2016ca1d2a9aa1d5a10b37e"
+    },
+    {
+      "rva": "0x36a53d0",
+      "length": 8,
+      "bytesHex": "00400091c0035fd6",
+      "sha256": "d60c548e22f29b67a32d78da1ca68084585d4bea1d736e16b6ce6a98526be6c7"
+    },
+    {
+      "rva": "0x2a1c708",
+      "length": 20,
+      "bytesHex": "285842b91f050071480040f9e9179f1a09110339",
+      "sha256": "eb82d5ea339d6bf4833f4b83c2c24937071bc2e8c4b848bf8f50242f9aab9c14"
+    },
+    {
+      "rva": "0x358b088",
+      "length": 8,
+      "bytesHex": "00b043b9c0035fd6",
+      "sha256": "8edf894b4b0e63107f35eb8aeef220471a9064860f9e129ff7f64df9ba965939"
+    },
+    {
+      "rva": "0x358b090",
+      "length": 20,
+      "bytesHex": "287ca10ae90300aae003082a28b103b9c0035fd6",
+      "sha256": "92807d2b995f74300e7f2589d46763f0f86c1e941c32b89566aa4304cf6d8fbc"
+    },
+    {
+      "rva": "0x3598384",
+      "length": 24,
+      "bytesHex": "88ac00d0e00313aa085142f900013fd6770a40f960b203b9",
+      "sha256": "3cc1ad8fc1bffa6e8a67ba145579210e1a843d416ddab94750dc7a1b2ae8ca5c"
+    },
+    {
+      "rva": "0x32fbe78",
+      "length": 556,
+      "bytesHex": "fe0f1df8f65701a9f44f02a9080840b9f303042af40303aaf50300aa16300091087d1e5368000035e80316aa02000014c80240f9090940f9284940b91f050031c0020054291540f9292540f92ab140b929d102914b7d1e534b000034290140f94a3900120b0380524a050051087d0b9b4a7dab9b29696af8295940f9206968f8080040f9081540f900013fd6080040f9a80000b55800001420c10091080040f9a80a00b4080d40b9090840b91f01096b210a0054a80a40b9087d1e5368000035e80316aa02000014c80240f9090940f9284940b91f05003180020054291540f9292540f92ab140b929d102914b7d1e534b000034290140f94a3900120b0380524a050051087d0b9b4a7dab9b29696af8295940f9206968f8080040f9081540f900013fd60200001420c10091080040f9085940b908060035a80a40b9087d1e5368000035e80316aa02000014c80240f9090940f9284940b91f05003180020054291540f9292540f92ab140b929d102914b7d1e534b000034290140f94a3900120b0380524a050051087d0b9b4a7dab9b29696af8295940f9206968f8080040f9081540f900013fd60200001420c10091080040f969c100d000ad40f9285142f900013fd6a80a40b9e00f00b9087d1e5368000035e80316aa02000014c80240f969c20090000d40f9e133009128cd47f900013fd6a80a40b9087d1e5348000034d60240f968c200b0c00640f9e10314aae203132a085d44f900013fd6f44f42a9f65741a9fe0743f8c0035fd6",
+      "sha256": "97cd6869905d14488c994d105eead7499d886327fe25082247d24b0260197b9d"
+    },
+    {
+      "rva": "0x35a3030",
+      "length": 96,
+      "bytesHex": "fe67bca9f85f01a9f65702a9f44f03a9f30300aa498aff9700e4006f689800901700eed20801209174e21a911900ecd275621b917fd206b9680200f9774a03f960a2813d8002803d990a00f99f1e00b9e00315aade77e99700e4006f76422391",
+      "sha256": "93f5cd5e413d131ee61cd844e01bd68c091aab68a3addb3334a7db2476c4fa51"
+    },
+    {
+      "rva": "0x3585c3c",
+      "length": 36,
+      "bytesHex": "e00313aa9398a79728ad00b008b940f9e00313aa00013fd6f44f4ea9f6574da9f85f4ca9",
+      "sha256": "3c8ef31171c5423c5c26e660ae75799c07b8293156890c09309ce0d92e470944"
+    },
+    {
+      "rva": "0x3586ce4",
+      "length": 32,
+      "bytesHex": "f40300aaf30300aa97a600d0004dc03d800e46f89f6a05b980829e3c9f821f78",
+      "sha256": "393944ca48e442e110fa997d7ce4472ea957e25b7a5ca4953ed1d4be90e87e6c"
+    },
+    {
+      "rva": "0x35871f8",
+      "length": 12,
+      "bytesHex": "600a41f998261391400200b4",
+      "sha256": "405d4219bd1b8bbe1588a4d53f17fab3e618ec36145c297e93f936f7e129661f"
+    },
+    {
+      "rva": "0x35872e4",
+      "length": 60,
+      "bytesHex": "68be14910aa600d000e4006f69ce149160e20e917fc614391f010079080280524aa947f97fb203b960ea803d2001803d3f410039681205b940013fd6",
+      "sha256": "5bb8991a5e4deec16b6fb31c1180d0080e526fc8ce14a840ec98b2642fb7970b"
+    },
+    {
+      "rva": "0x22c358c",
+      "length": 24,
+      "bytesHex": "690140f96b3701b01fa000391fd001b808700039000800fd",
+      "sha256": "fe78b4021676243cc0fda437cdc8dffc6c1d03e4ca3e77f1b2dae7ac8166ecb9"
+    },
+    {
+      "rva": "0x3587560",
+      "length": 28,
+      "bytesHex": "00e4006f34aa009060a215917f6205b97f02193900b30afcc00200fd",
+      "sha256": "8e0ca626b55bbf255d4437a2db3e081a6308744d1c641b914a288ccc306f388e"
+    },
+    {
+      "rva": "0x35875d8",
+      "length": 16,
+      "bytesHex": "00e4006f7fca14397fd20e397f321939",
+      "sha256": "3d853d27c70361fa00815fb8d34a9ab4ba72ba13675cbb7bf96f2c6a08ea9e9e"
+    }
+  ],
+  "consumer": {
+    "context": "36a62bc commonInfo+278 positive override else15000 \u2192 LevelContext8C; gameplay+DC \u219290. Getter36a53d0 returnscontext+10.",
+    "hero": "HeroControler virtual130\u219235a4814 selects normal260c674 unless staticC4 or controller3B4. Signed64(base*row2C)/10000 truncation. Level contribution260c71c row34 is0 in all6617 source rows.",
+    "selection": "Existing original260ce68 type1 selector uses strictly preceding threshold, clamped first/last. Exact60000 selects first row;60001 selects second. ManagerF0 caller clock; no interpolation.",
+    "defaults": "Hero ctor35a3030 calls3585968 then installsVT48af800. Base constructor calls4b2a170\u21923586cd0. Reset clears3B4 at35875e0; helper22c3598 clears3D5/3D6 via(this+3B8)+1D. Reset3587574 zeroes5D4 through(this+529)+AB. Later writes remain separate.",
+    "outer": "358b0a4 uses virtual130 when flags3D5/3D6 false; otherwise fixed3B8. Applies3596f70 reduction5D4 capped10000. Prepared ordinary flags/reduction0 preserve inner amount.",
+    "deadEntry": "3598384 calls computed getter and stores3B0 at3598398. Raw cooldown getter358b088 reads3B0. Named GetReviveTimeNode32fbe78 calls computed getter4b2a4a0."
+  },
+  "limits": [
+    "No live mode, death, countdown or respawn observed. Original getter execution is local Unicorn with prepared refs, row lookup and level endpoints.",
+    "Browser explicitly prepares source Map20011 dynamicID1, no actor remap, static/controller dead-control false, flags3D5/3D6 false and reduction5D4=0. This does not infer current native modifier state.",
+    "Native timer scheduling, HP0/death admission, special revive modes and spawn cleanup remain separate; Game retains its existing browser lifecycle.",
+    "Source rows are authoritative; generated delivery contains only normal rates. No hero reward changes."
+  ]
+}

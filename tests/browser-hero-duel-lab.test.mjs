@@ -93,7 +93,7 @@ test('duel input queue is bounded, queued skill gates recheck death, and opponen
   assert.equal(s.report().duel.lastSkillResults.length, 32);
   assert.ok(s.report().duel.lastSkillResults.every(r => !r.accepted));
   assert.equal(s.report().duel.enemyAttackPending, false);
-  s.advance(120);
+  s.advance(124);
   assert.equal(s.report().duel.player.dead, false);
   assert.equal(s.report().duel.player.health, s.report().duel.player.maximumHealth);
   assert.equal(SimulationSession.fromReplay(s.toReplay()).matched, true);

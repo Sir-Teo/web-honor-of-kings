@@ -17,6 +17,7 @@ import { nativeSkillEnergyCost } from './native-skill-energy';
 import {nativeSkillRankCooldownMs} from './native-skill-rank-cooldown';
 import {nativeOrdinaryEquipmentCdrPropertyPrepared,nativeSkillOwnerCooldownPrepared} from './native-skill-cdr';
 import {BrowserHeroCooldowns} from './browser-hero-cooldowns';
+import {sourceMap20011HeroRespawnMs} from './native-hero-respawn';
 import {BrowserAngelaRCooldownLifecycle,type BrowserAngelaRCooldownHost} from './browser-angela-r-cooldown-lifecycle';
 import {NATIVE_ANGELA_R_LIFECYCLE_PROFILE as ANGELA_R} from './native-angela-r-lifecycle-profile';
 import {BrowserAngelaSelfEffect} from './browser-angela-self-effect';
@@ -1548,7 +1549,9 @@ export class Game {
       if (target.player) { this.recovery.cancelForLife(this.jungleLifeId(target)); this.flashAction.cancelForLife(this.jungleLifeId(target)); this.recallChannel.cancel(); }
       target.deaths++;
       if (source.kind === 'hero') { source.kills++; source.gold += 200; }
-      target.respawn = 7 + target.level * 0.6;
+      // Prepared source Map20011 ordinary duration; countdown and spawn cleanup
+      // remain the browser actor-lifecycle policy below.
+      target.respawn = sourceMap20011HeroRespawnMs(this.logicalElapsedMs >>> 0) / 1000;
       if (target.team === 'red') this.blueKills++; else this.redKills++;
       if (source.kind === 'hero') this.gainXp(source, 130);
       const killer = source.kind === 'hero' ? source.name : source.team === 'blue' ? 'Blue team' : 'Red team';

@@ -15,8 +15,9 @@ export async function prepareRuntimeProfiles({outputRoot=root,check=false}={}){
   const inputs=await Promise.all(['public/reference/native-equipment/profile.json','public/assets/native/equipment-icons/manifest.json',
     'public/reference/native-hud-overhead/monster-policy.json','public/reference/native-combat/minion-attack-actions.json',
     'public/reference/native-minion-behavior/profile.json','public/reference/native-minion-behavior/current-line.json',
-    'public/reference/native-minion-behavior/update-defaults.json'].map(path=>readFile(resolve(root,path))));
-  const [profile,icons,monster,minion,behavior,line,update]=inputs.map(bytes=>JSON.parse(bytes));
+    'public/reference/native-minion-behavior/update-defaults.json',
+    'public/reference/native-entities/hero-respawn-duration.json'].map(path=>readFile(resolve(root,path))));
+  const [profile,icons,monster,minion,behavior,line,update,respawn]=inputs.map(bytes=>JSON.parse(bytes));
   const rows=profile.rows.filter(row=>row.matchesDefaultCategoryListAdmission).map(row=>{
     const icon=icons.icons.find(icon=>icon.equipmentIds.includes(row.id)),texture=icons.textures[icon?.textureId];
     assert.ok(icon&&texture,`Missing source icon for equipment ${row.id}`);
@@ -37,6 +38,19 @@ export async function prepareRuntimeProfiles({outputRoot=root,check=false}={}){
     ['src/native-monster-overhead-runtime-profile.ts',header+
     `export const NATIVE_MONSTER_OVERHEAD_ACTORS_SOURCE = ${JSON.stringify({url:'/reference/native-hud-overhead/monster-policy.json',sha256:sha(inputs[2])})} as const;\n`+
     `export const NATIVE_MONSTER_OVERHEAD_ACTORS = ${JSON.stringify(actors)} as const;\n`]];
+  assert.equal(respawn.sourceMode.mapId,20011);assert.equal(respawn.sourceMode.dynamicId,1);
+  assert.equal(respawn.sourceMode.defaultBaseMs,15000);assert.equal(respawn.rows.length,70);
+  respawn.rows.forEach((row,index)=>{
+    assert.equal(row.thresholdMs,30000*(index+1));
+    assert.ok(Number.isInteger(row.normalRate)&&row.normalRate>0&&row.normalRate<=40000);
+    const raw=Buffer.from(row.rawHex,'hex');assert.equal(sha(raw),row.sha256);
+    assert.equal(raw.readInt32LE(44),row.normalRate);assert.equal(raw.readInt32LE(52),0);
+  });
+  outputs.push(['src/native-hero-respawn-profile.ts',header+
+    `export const NATIVE_HERO_RESPAWN_SOURCE = ${JSON.stringify({url:'/reference/native-entities/hero-respawn-duration.json',sha256:sha(inputs[7])})} as const;\n`+
+    `export const NATIVE_HERO_RESPAWN_BASE_MS = ${respawn.sourceMode.defaultBaseMs};\n`+
+    'export const NATIVE_HERO_RESPAWN_THRESHOLD_MS = 30000;\n'+
+    `export const NATIVE_HERO_RESPAWN_RATES = ${JSON.stringify(respawn.rows.map(row=>row.normalRate))} as const;\n`]);
   assert.equal(minion.schemaVersion,1);
   outputs.push(['src/native-minion-attack-profile.ts',header+
     `export const NATIVE_MINION_ATTACK_SOURCE = ${JSON.stringify({url:'/reference/native-combat/minion-attack-actions.json',sha256:sha(inputs[3])},null,2)} as const;\n`+
