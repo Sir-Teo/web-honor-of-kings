@@ -7,7 +7,7 @@ import {NATIVE_WAVE_UNITS} from '../../src/native-wave-profile';
 import {sourceToSimulation} from '../../src/native-layout';
 import {MINION_COMMANDS} from './minion-basic-scenario';
 import {JUNGLE_COMMANDS,JUNGLE_LAB_OPTIONS,configuredJungleLabKey} from './jungle-attack-scenario';
-import {DUEL_COMMANDS} from './hero-duel-scenario';
+import {DUEL_COMMANDS,type DuelTargetKind} from './hero-duel-scenario';
 const hero = document.querySelector<HTMLSelectElement>('#hero')!;
 const seed = document.querySelector<HTMLInputElement>('#seed')!;
 const summary = document.querySelector<HTMLElement>('#summary')!;
@@ -19,6 +19,7 @@ const rank = document.querySelector<HTMLSelectElement>('#rank')!;
 const spinTarget=document.querySelector<HTMLSelectElement>('#spin-target')!;
 const minionKey=document.querySelector<HTMLSelectElement>('#minion-key')!;
 const jungleKey=document.querySelector<HTMLSelectElement>('#jungle-key')!;
+const duelTarget=document.querySelector<HTMLSelectElement>('#duel-target')!;
 for(const row of JUNGLE_LAB_OPTIONS){const option=document.createElement('option');option.value=row.key;option.textContent=`${row.key}${row.label===row.key?'':' · '+row.label} · skill ${row.skillId}`;jungleKey.append(option);}
 jungleKey.value='266008:1';
 for(const [key,skillId]of Object.entries(NATIVE_MINION_ATTACK_SLOTS)){
@@ -38,6 +39,7 @@ function configureControls(){
   seed.value=String(c.seed);rank.value=String(c.rank);spinTarget.value=c.spinTarget;
   if(c.minionKey)minionKey.value=c.minionKey;
   if(c.jungleKey)jungleKey.value=c.jungleKey;
+  duelTarget.value=c.duelTarget??'hero';
   if(!combat)worldHero=c.hero;
   document.querySelector<HTMLElement>('#rank-control')!.hidden=!session.prepared&&!session.spin&&!session.duel;
   document.querySelector<HTMLElement>('#combat-controls')!.hidden=!session.prepared;
@@ -54,6 +56,7 @@ function configureControls(){
   document.querySelector<HTMLElement>('#jungle-controls')!.hidden=!session.jungle;
   document.querySelector<HTMLElement>('#jungle-key-control')!.hidden=!session.jungle;
   document.querySelector<HTMLElement>('#duel-controls')!.hidden=!session.duel;
+  document.querySelector<HTMLElement>('#duel-target-control')!.hidden=!session.duel;
   if(session.prepared){
     const caster=session.prepared.casterHero==='angela'?'Angela':'Hou Yi';
     document.querySelector('#combat-description')!.textContent=`Controlled scene: ${caster} casts ${caster==='Angela'?'S1 (rank 1) or S2':'S2'} at stationary Arthur through the real skill path. AI, waves and regeneration are disabled; the target's movement baseline is 3600. Remove the area to isolate slow expiry.${caster==='Angela'?' Input buttons buffer skill and attack commands during startup; Direct buttons inspect skill rejection without buffering. Hold/release caster movement to test walking out of startup.':''}`;
@@ -61,7 +64,7 @@ function configureControls(){
 }
 function reset(){
   session=new SimulationSession({scenario:scenario.value as SimulationConfig['scenario'],hero:worldHero,
-    seed:Number(seed.value),rank:Number(rank.value),spinTarget:spinTarget.value as 'hero'|'minion',minionKey:minionKey.value,jungleKey:jungleKey.value});
+    seed:Number(seed.value),rank:Number(rank.value),spinTarget:spinTarget.value as 'hero'|'minion',minionKey:minionKey.value,jungleKey:jungleKey.value,duelTarget:duelTarget.value as DuelTargetKind});
   timeline=new SimulationTimeline(session);
   configureControls();
 }
@@ -80,9 +83,16 @@ function show(message = '',difference:ReplayDifference|null=null) {
   summary.textContent = `Frame ${session.frames} · ${state.time.toFixed(2)} s simulated · ${totalCpuMs.toFixed(1)} ms CPU · ${scene.units.length} actors${message ? ' · ' + message : ''}`;
   if (slow) document.querySelector('#combat-status')!.textContent = `Control ${slow.control.active ? 'active' : 'inactive'} · ${slow.control.remainingActionMs} ms remaining. Slow ${slow.slowPercent}% · movement ${slow.movementRaw} / ${slow.baselineMovementRaw} · active areas ${slow.activeAreas}${data.casterMove?' · caster movement '+(data.casterMove.held?'held':'released'):''}`;
   if(duel){const d=data.duel!;
-    const actor=(a:typeof d.player,role:string)=>`${role} ${a.hero?getHero(a.hero).name:'hero'}: ${a.dead?'dead · respawn '+Math.max(0,a.respawnSeconds).toFixed(2)+'s':'HP '+Math.round(a.health)+'/'+a.maximumHealth} · mana ${Math.round(a.mana)}/${a.maximumMana} · K/D ${a.kills}/${a.deaths} · gold ${a.gold} · level ${a.level} · XP ${a.xp}`;
+    const actor=(a:typeof d.player,role:string)=>{
+      const name=a.hero?getHero(a.hero).name:d.targetName??'unit';
+      const health=a.dead?a.hero?'dead · respawn '+Math.max(0,a.respawnSeconds).toFixed(2)+'s':'dead · reset to restore':'HP '+Math.round(a.health)+'/'+a.maximumHealth;
+      const text=`${role} ${name}: ${health}`;
+      return a.hero?`${text} · mana ${Math.round(a.mana)}/${a.maximumMana} · K/D ${a.kills}/${a.deaths} · gold ${a.gold} · level ${a.level} · XP ${a.xp}`:text;
+    };
     document.querySelector('#duel-status')!.textContent=`${actor(d.player,'Player')}\n${actor(d.target,'Target')}\nS1 / S2 / R cooldown: ${d.player.cooldowns.map(c=>c.toFixed(2)+'s').join(' / ')}\n${d.pending.length} queued inputs${d.lastSkillResults.length?' · last skills '+d.lastSkillResults.map(r=>(r.index===2?'R':'S'+(r.index+1))+': '+(r.accepted?'accepted':'rejected')).join(', '):''}`;
     document.querySelector('#duel-hold-attack')!.textContent=d.heldAttack?'Release held attack':'Hold attack';
+    document.querySelector<HTMLButtonElement>('#duel-target-die')!.disabled=duel.targetKind!=='hero';
+    document.querySelector<HTMLButtonElement>('#duel-enemy-attack')!.disabled=duel.targetKind==='tower';
     const quote=game.getEquipmentQuote('1113');
     const buy=document.querySelector<HTMLButtonElement>('#duel-buy-critical')!;
     buy.textContent=`Buy critical gauntlet (${quote.price}g)`;buy.disabled=!quote.canBuy;buy.title=quote.reason;
@@ -229,6 +239,7 @@ rank.addEventListener('change', () => action(() => { reset(); show(); }));
 spinTarget.addEventListener('change',()=>action(()=>{reset();show();}));
 minionKey.addEventListener('change',()=>action(()=>{reset();show();}));
 jungleKey.addEventListener('change',()=>action(()=>{reset();show();}));
+duelTarget.addEventListener('change',()=>action(()=>{reset();show();}));
 hero.addEventListener('change', () => action(() => { worldHero = hero.value as HeroId; reset(); show(); }));
 for(const id of ['hold-caster-move','release-caster-move','buffer-s1','buffer-s2','buffer-r','buffer-basic','cast-s1','cast-s2','remove-pool','enter-fountain','leave-fountain','drain-resources','cast-spin','move-spin-caster','attack-once','ally-attack','cast-charge','recall','recover','recall-move','recall-hero-hit','recall-monster-hit','recall-ally-hit'] as const)
   document.querySelector('#'+id)!.addEventListener('click',()=>action(()=>show(timeline.command(id))));
@@ -273,4 +284,6 @@ const initialMinionKey=new URLSearchParams(location.search).get('minionKey');
 if(initialMinionKey&&Object.hasOwn(NATIVE_MINION_ATTACK_SLOTS,initialMinionKey))minionKey.value=initialMinionKey;
 const initialJungleKey=new URLSearchParams(location.search).get('jungleKey');
 if(configuredJungleLabKey(initialJungleKey))jungleKey.value=initialJungleKey;
+const initialDuelTarget=new URLSearchParams(location.search).get('duelTarget');
+if(initialDuelTarget&&['hero','minion','jungle','tower'].includes(initialDuelTarget))duelTarget.value=initialDuelTarget;
 reset(); show();

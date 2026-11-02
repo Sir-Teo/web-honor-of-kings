@@ -21,6 +21,7 @@ export const JUNGLE_LAB_OPTIONS=[...new Set(spawns.map(s=>s.plan.member.configur
 export const JUNGLE_COMMANDS=['jungle-attack','jungle-repeat','jungle-ai-toggle','jungle-target-near','jungle-target-far','jungle-source-die','jungle-target-die','jungle-hero-ultimate'] as const;
 export type JungleCommand=typeof JUNGLE_COMMANDS[number];
 export const configuredJungleLabKey=(key:unknown):key is string=>typeof key==='string'&&JUNGLE_LAB_OPTIONS.some(row=>row.key===key);
+export const configuredJungleLabSpawn=(key:string)=>spawns.find(spawn=>spawn.plan.member.configuredKey===key);
 /** One source-backed camp actor in a prepared flat scene; real Game combat
  * and optional current bot policy, with other actors/waves/regen disabled. */
 export class JungleAttackScenario{
@@ -29,7 +30,7 @@ export class JungleAttackScenario{
  private ultimateTarget:Unit|null=null;private ultimateAttempts=0;private ultimateAccepted=0;private lastUltimateAccepted=false;
  private point=(metres:number)=>sourceToSimulation({x:-20+metres,z:-20});
  constructor(hero:HeroId,readonly unitKey:string){
-  const spawn=spawns.find(s=>s.plan.member.configuredKey===unitKey);if(!spawn)throw Error('Unknown configured jungle lab key');
+  const spawn=configuredJungleLabSpawn(unitKey);if(!spawn)throw Error('Unknown configured jungle lab key');
   this.game=new Game(hero);const f=this.game as unknown as PreparedGame;this.target=f.player;f.units=[this.target];
   this.target.pos=this.point(1);this.target.spawn=this.point(1);this.target.hp=this.target.maxHp=10000;this.target.armor=0;
   f.spawnBrowserJungleMonster(spawn);this.source=f.units.at(-1)!;this.source.pos=this.point(0);this.source.spawn=this.point(0);this.source.nativeElevation=0;

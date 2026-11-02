@@ -52,7 +52,7 @@ test('a released ranged attack retains its prepared critical equipment snapshot 
     assert.equal(f.g.renderState().criticalHits.hits,1);
   }
 });
-test('ordinary critical bridge leaves nonhero targets and unrelated skill damage outside this admitted subset',()=>{
+test('ordinary critical bridge leaves unconfigured targets and unrelated skill damage outside this admitted subset',()=>{
   const f=fixture();f.g.buyItem('1113');f.target.heroId=undefined;
   const damage=attack(f,0);assert.ok(damage>0);assert.equal(f.g.renderState().criticalHits.rolls,0);
   const s=fixture();s.g.buyItem('1113');s.g.castSkill(0);random(0,()=>{for(let i=0;i<40;i++)s.frame();});

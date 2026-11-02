@@ -3,6 +3,9 @@ import type { HeroId } from '../../src/heroes';
 import type { PlayerInputCommand } from '../../src/browser-player-input';
 import { BROWSER_PLAYER_INPUT_CAPACITY } from '../../src/browser-combat-controls';
 import { sourceToSimulation } from '../../src/native-layout';
+import {configuredJungleLabSpawn} from './jungle-attack-scenario';
+import type {BrowserJungleSpawn} from '../../src/browser-jungle-camps';
+export type DuelTargetKind='hero'|'minion'|'jungle'|'tower';
 
 type ViewUnit = ReturnType<Game['sceneState']>['units'][number];
 type Unit = { -readonly [K in keyof ViewUnit]: ViewUnit[K] };
@@ -11,10 +14,13 @@ type PreparedGame = {
   basicAttack(source: Unit, target: Unit): void;
   killUnit(source: Unit, target: Unit): void;
   updateBot(unit: Unit): void;
+  updateStructure(unit:Unit):void;
   advanceHeroRegeneration(): void; advanceManaRegeneration(): void;
   deliverArthurPassive(): void; advanceArthurPassiveActions(): void;
   waveScheduler: { update: () => never[]; nextBatchSeconds: number };
   jungleCamps: { advanceTo: () => never[] };
+  spawnNativeMinion(request:{team:'red';lane:'top';unitKey:'166000:1';waveId:number;slotIndex:number}):void;
+  spawnBrowserJungleMonster(spawn:BrowserJungleSpawn):void;
 };
 
 export const DUEL_COMMANDS = [
@@ -25,7 +31,7 @@ export const DUEL_COMMANDS = [
 ] as const;
 export type DuelCommand = typeof DUEL_COMMANDS[number];
 
-/** Two existing source-configured heroes; explicit lab placement/ranks and
+/** One hero and a configured target; explicit lab placement/ranks and
  * stationary opponent. Combat, input order, cooldowns and respawns use Game. */
 export class HeroDuelScenario {
   readonly game: Game;
@@ -38,14 +44,22 @@ export class HeroDuelScenario {
   private lastBatch: PlayerInputCommand[] = [];
   private equipmentTouched = false;
 
-  constructor(hero: HeroId, rank: number) {
+  constructor(hero: HeroId, rank: number,readonly targetKind:DuelTargetKind='hero') {
     this.game = new Game(hero);
     const f = this.game as unknown as PreparedGame;
     this.player = f.player;
-    this.target = f.units.find(u => u.kind === 'hero' && u.team === 'red' && u.heroId !== hero)!;
+    if(targetKind==='minion'){
+      f.spawnNativeMinion({team:'red',lane:'top',unitKey:'166000:1',waveId:0,slotIndex:0});this.target=f.units.at(-1)!;
+    }else if(targetKind==='jungle'){
+      const spawn=configuredJungleLabSpawn('266010:1');if(!spawn)throw Error('Configured duel jungle spawn missing');
+      f.spawnBrowserJungleMonster(spawn);this.target=f.units.at(-1)!;
+    }else this.target=f.units.find(u=>targetKind==='tower'?u.kind==='tower'&&u.team==='red'&&u.towerOrder===2:
+      u.kind==='hero'&&u.team==='red'&&u.heroId!==hero)!;
+    if(!this.target)throw Error('Configured duel target missing');
     f.units = [this.player, this.target];
     this.player.pos = sourceToSimulation({ x: -20, z: -20 });
     this.target.pos = sourceToSimulation({ x: -18.5, z: -20 });
+    if(targetKind!=='hero')this.player.nativeElevation=this.target.nativeElevation=0; // Prepared flat lab placement.
     this.player.spawn = { ...this.player.pos }; this.target.spawn = { ...this.target.pos };
     this.player.skillRanks = [rank, rank, Math.min(3, rank)];
     f.updateBot = unit => {
@@ -55,6 +69,7 @@ export class HeroDuelScenario {
         f.basicAttack(unit, this.player);
       }
     };
+    f.updateStructure=()=>{};
     f.advanceHeroRegeneration = f.advanceManaRegeneration = f.deliverArthurPassive = f.advanceArthurPassiveActions = () => {};
     f.waveScheduler = { update: () => [], nextBatchSeconds: Infinity };
     f.jungleCamps.advanceTo = () => [];
@@ -103,13 +118,15 @@ export class HeroDuelScenario {
     }
     if (kind === 'duel-player-die' || kind === 'duel-target-die') {
       const victim = kind === 'duel-player-die' ? this.player : this.target;
+      if(victim===this.target&&victim.kind!=='hero')return 'Nonhero targets do not use hero respawn; reset the scenario to restore them';
       if (victim.dead) return 'Already dead; step through respawn or reset';
       this.heldAttack = this.enemyAttackPending = false;
       (this.game as unknown as PreparedGame).killUnit(victim === this.player ? this.target : this.player, victim);
       return 'Prepared death through Game; the current respawn path stays active';
     }
     if (kind === 'duel-enemy-attack') {
-      if (this.player.dead || this.target.dead) return 'Both heroes must be alive to request an opponent attack';
+      if(this.target.kind==='tower')return 'Choose a hero, lane or jungle target for a prepared opponent attack';
+      if (this.player.dead || this.target.dead) return 'Both combatants must be alive to request an opponent attack';
       this.enemyAttackPending = true; return 'One opponent attack queued for its next Actor pass';
     }
     if (this.pending.length >= BROWSER_PLAYER_INPUT_CAPACITY) return 'Input queue full; step a frame before adding commands';
@@ -130,6 +147,7 @@ export class HeroDuelScenario {
       skillRanks: [...u.skillRanks], cooldowns: [...u.cooldowns], animation: u.animationName });
     return { player: actor(this.player), target: actor(this.target), heldAttack: this.heldAttack, enemyAttackPending: this.enemyAttackPending,
       pending: this.pending.slice(), lastBatch: this.lastBatch.slice(), lastSkillResults: this.lastSkillResults.map(r => ({ ...r })),
+      ...(this.targetKind==='hero'?{}:{targetKind:this.targetKind,targetName:this.target.name}),
       ...(this.equipmentTouched?{equipment:{inventory:[...this.player.inventory],critical:(diagnostics??this.game.renderState()).criticalHits}}:{}),
       heroIncomePolicy: 'current Game practice rewards' as const };
   }

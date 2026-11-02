@@ -8,13 +8,13 @@ import {RecallRecoveryScenario,type RecallRecoveryCommand} from './recall-recove
 import {StructureSiegeScenario,type SiegeCommand} from './structure-siege-scenario';
 import {MinionBasicScenario,MINION_COMMANDS,type MinionCommand} from './minion-basic-scenario';
 import {JungleAttackScenario,JUNGLE_COMMANDS,configuredJungleLabKey,type JungleCommand} from './jungle-attack-scenario';
-import {HeroDuelScenario,DUEL_COMMANDS,type DuelCommand} from './hero-duel-scenario';
+import {HeroDuelScenario,DUEL_COMMANDS,type DuelCommand,type DuelTargetKind} from './hero-duel-scenario';
 import {configuredMinionAttack} from '../../src/browser-minion-attack';
 import {replayFingerprintDifference} from './simulation-comparison';
 export {replayFingerprintDifference,replayFingerprintsMatch} from './simulation-comparison';
 
 export type ScenarioKind='world'|'fountain'|'arthur-s2'|'angela-s2'|'hou-yi-s2'|'arthur-basic'|'recall-recovery'|'tower-siege'|'crystal-siege'|'minion-basic'|'jungle-attack'|'hero-duel';
-export type SimulationConfig={scenario:ScenarioKind;hero:HeroId;seed:number;rank:number;spinTarget:'hero'|'minion';minionKey?:string;jungleKey?:string};
+export type SimulationConfig={scenario:ScenarioKind;hero:HeroId;seed:number;rank:number;spinTarget:'hero'|'minion';minionKey?:string;jungleKey?:string;duelTarget?:DuelTargetKind};
 export type SimulationCommand={frame:number;kind:SlowScenarioCommand|FountainCommand|SpinCommand|BasicCommand|RecallRecoveryCommand|SiegeCommand|MinionCommand|JungleCommand|DuelCommand};
 export type SimulationReplay={version:1;config:SimulationConfig;frames:number;commands:SimulationCommand[];expectedFingerprint?:string};
 export const REPLAY_COMPARISON='exact state; scene unit headings allow 4 scaled Number.EPSILON';
@@ -49,8 +49,11 @@ function configFrom(value:unknown):SimulationConfig{
   if(minionKey!==undefined&&(typeof minionKey!=='string'||configuredMinionAttack(minionKey)===undefined))throw Error('Unknown lane-minion key');
   const jungleKey=scenario==='jungle-attack'?(c.jungleKey??'266008:1'):undefined;
   if(jungleKey!==undefined&&!configuredJungleLabKey(jungleKey))throw Error('Unknown configured jungle lab key');
+  const duelTarget=scenario==='hero-duel'?(c.duelTarget===undefined?'hero':c.duelTarget):undefined;
+  if(duelTarget!==undefined&&!['hero','minion','jungle','tower'].includes(duelTarget as string))throw Error('Unknown duel target');
   return{scenario,hero:scenario.endsWith('-s2')||scenario==='arthur-basic'?'arthur':c.hero,seed:integer(c.seed,0,0xffffffff,'Seed'),
-    rank:integer(c.rank,1,6,'Rank'),spinTarget:c.spinTarget,...(minionKey===undefined?{}:{minionKey:minionKey as string}),...(jungleKey===undefined?{}:{jungleKey:jungleKey as string})};
+    rank:integer(c.rank,1,6,'Rank'),spinTarget:c.spinTarget,...(minionKey===undefined?{}:{minionKey:minionKey as string}),...(jungleKey===undefined?{}:{jungleKey:jungleKey as string}),
+    ...(duelTarget===undefined||duelTarget==='hero'?{}:{duelTarget:duelTarget as DuelTargetKind})};
 }
 /** Validate the complete recipe before constructing or advancing Game. */
 export function validateReplay(value:unknown):SimulationReplay{
@@ -95,7 +98,7 @@ export class SimulationSession{
     this.siege=c.scenario==='tower-siege'||c.scenario==='crystal-siege'?this.seeded(()=>new StructureSiegeScenario(c.hero,c.scenario==='tower-siege'?'tower':'base')):null;
     this.minions=c.scenario==='minion-basic'?this.seeded(()=>new MinionBasicScenario(c.hero,c.minionKey!)):null;
     this.jungle=c.scenario==='jungle-attack'?this.seeded(()=>new JungleAttackScenario(c.hero,c.jungleKey!)):null;
-    this.duel=c.scenario==='hero-duel'?this.seeded(()=>new HeroDuelScenario(c.hero,c.rank)):null;
+    this.duel=c.scenario==='hero-duel'?this.seeded(()=>new HeroDuelScenario(c.hero,c.rank,c.duelTarget)):null;
     this.game=this.prepared?.game??this.fountain?.game??this.spin?.game??this.basic?.game??this.spells?.game??this.siege?.game??this.minions?.game??this.jungle?.game??this.duel?.game??this.seeded(()=>new Game(c.hero));
   }
   private seeded<T>(run:()=>T):T{

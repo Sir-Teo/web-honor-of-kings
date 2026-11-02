@@ -3073,11 +3073,16 @@ export class Game {
   }
 
   private ordinaryCriticalAmount(source:Unit,target:Unit,amount:number,snapshot:NativePreparedCriticalSnapshot|undefined,combineId:number){
-    // Selected mode1 hero-vs-hero packets only: no keyed rate/resistance,
-    // forced flags, event hooks or status filters. Snapshot phase is the same
-    // explicit browser query/release phase as the existing physical amount.
+    // Selected mode1 hero packets with neutral keyed rate/resistance and no
+    // forced flags, event hooks or additional status overrides. Snapshots use
+    // the same explicit browser phase as the existing physical amount.
     // Mode0 reads SkillCritRate38, prepared0, rather than equipment Property6.
-    if(!snapshot||!source.heroId||!target.heroId||BROWSER_CRITICAL_PACKET_MODES[combineId]!==1)return amount;
+    if(!snapshot||!source.heroId||BROWSER_CRITICAL_PACKET_MODES[combineId]!==1)return amount;
+    // Organ virtual80 installs immunity11. These source packets have no
+    // immunity11 exemption, so the native filter rejects before drawing RNG.
+    if(target.kind==='tower'||target.kind==='base')return amount;
+    const configuredMonster=target.kind==='minion'&&target.nativeUnitKey!==undefined||target.kind==='monster'&&target.nativeJungleKey!==undefined;
+    if(!target.heroId&&(!configuredMonster||!this.basicTargetInputs(target)))return amount;
     // Browser uniform RNG is seedable by SimulationSession. Native generator
     // consumption/sequence is unbound; zero-rate packets retain no-draw policy.
     const randomReturnedU16=Math.floor(Math.random()*10000);
@@ -4884,7 +4889,7 @@ export class Game {
         rangedParents:this.ordinaryBasicCasts.map(c=>({sourceId:c.source,skillId:c.rootId,rootMs:c.rootMs,durationMs:c.durationMs,released:c.released,ended:c.ended})),
         policy:'prepared-latest-accepted-ordinary-root-no-external-AD' as const},
       criticalHits:{...this.criticalHitDiagnostics,playerExtra54:this.equipmentCriticalExtra54.get(this.player)??0,
-        scope:'configured-hero-basic-packets-vs-heroes' as const,rngPolicy:'browser-uniform-seeded-session;zero-rate-no-draw' as const,nativePipelineComplete:false as const},
+        scope:'configured-hero-basic-packets;normal-heroes-and-monsters;organ-immunity11' as const,rngPolicy:'browser-uniform-seeded-session;zero-rate-no-draw' as const,nativePipelineComplete:false as const},
       arthurSelf:this.arthurSelf.get(this.player)?.presentation()??null,
       heroRegeneration:{...this.heroRegenerationDiagnostics,playerAccumulatorMs:this.heroRegeneration.get(this.player)?.accumulatorMs??0,
         flat58Policy:0 as const,initialAccumulatorPolicy:0 as const,integerHPBridge:'truncate-into-native-setter' as const},
