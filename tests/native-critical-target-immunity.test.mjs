@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {nativeOrdinaryCriticalRollPrepared} from '../src/native-critical-hit.ts';
+import {compileSimulation} from '../scripts/simulation.mjs';
+const {nativeOrdinaryCriticalRollPrepared}=await compileSimulation("export{nativeOrdinaryCriticalRollPrepared}from'./native-critical-hit';");
 const read=path=>readFileSync(new URL('../'+path,import.meta.url)),sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const proof=JSON.parse(read('public/reference/native-combat/critical-target-immunity.json'));
 test('actual Organ immunity insertion blocks critical before RNG; neutral receiver and explicit exemption remain distinct',()=>{

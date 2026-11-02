@@ -27,7 +27,7 @@ export const DUEL_COMMANDS = [
   'duel-attack', 'duel-hold-attack', 'duel-s1', 'duel-s2', 'duel-r',
   'duel-target-near', 'duel-target-far', 'duel-target-side', 'duel-low-health', 'duel-enemy-attack',
   'duel-player-die', 'duel-target-die', 'duel-recall', 'duel-recovery', 'duel-flash',
-  'duel-buy-critical', 'duel-sell-critical',
+  'duel-buy-critical', 'duel-sell-critical', 'duel-buy-lifesteal', 'duel-sell-lifesteal', 'duel-player-low-health',
 ] as const;
 export type DuelCommand = typeof DUEL_COMMANDS[number];
 
@@ -43,6 +43,7 @@ export class HeroDuelScenario {
   private lastSkillResults: { index: number; accepted: boolean }[] = [];
   private lastBatch: PlayerInputCommand[] = [];
   private equipmentTouched = false;
+  private lifestealTouched = false;
 
   constructor(hero: HeroId, rank: number,readonly targetKind:DuelTargetKind='hero') {
     this.game = new Game(hero);
@@ -93,14 +94,20 @@ export class HeroDuelScenario {
   }
 
   command(kind: DuelCommand) {
-    if(kind==='duel-buy-critical'||kind==='duel-sell-critical'){
+    if(kind==='duel-buy-critical'||kind==='duel-sell-critical'||kind==='duel-buy-lifesteal'||kind==='duel-sell-lifesteal'){
       this.equipmentTouched=true;
-      if(kind==='duel-buy-critical'){
-        const quote=this.game.getEquipmentQuote('1113');
-        return this.game.buyItem('1113')?'Bought Pugilist’s Gauntlet through Game':quote.reason;
+      const lifesteal=kind.endsWith('lifesteal'),id=lifesteal?'1114':'1113',name=lifesteal?'Vampiric Scythe':'Pugilist’s Gauntlet';
+      if(lifesteal)this.lifestealTouched=true;
+      if(kind.startsWith('duel-buy-')){
+        const quote=this.game.getEquipmentQuote(id);
+        return this.game.buyItem(id)?`Bought ${name} through Game`:quote.reason;
       }
-      const index=this.player.inventory.lastIndexOf('1113');
-      return index>=0&&this.game.sellItem(index)?'Sold one Pugilist’s Gauntlet through Game':'No critical gauntlet to sell';
+      const index=this.player.inventory.lastIndexOf(id);
+      return index>=0&&this.game.sellItem(index)?`Sold one ${name} through Game`:`No ${name} to sell`;
+    }
+    if(kind==='duel-player-low-health'){
+      if(this.player.dead)return 'Player is dead; step through respawn or reset';
+      this.player.hp=Math.trunc(this.player.maxHp/2);return 'Player prepared at half HP to inspect recovery';
     }
     if (kind === 'duel-hold-attack') {
       this.heldAttack = !this.heldAttack;
@@ -141,14 +148,15 @@ export class HeroDuelScenario {
     return 'Input queued in order for the next logical frame';
   }
 
-  report(diagnostics?:Pick<ReturnType<Game['renderState']>,'criticalHits'>) {
+  report(diagnostics?:Pick<ReturnType<Game['renderState']>,'criticalHits'|'physicalLifesteal'>) {
+    const combat=this.equipmentTouched?(diagnostics??this.game.renderState()):undefined;
     const actor = (u: Unit) => ({ id: u.id, hero: u.heroId, health: u.hp, maximumHealth: u.maxHp, mana: u.mana, maximumMana: u.maxMana,
       dead: u.dead, respawnSeconds: u.respawn, gold: u.gold, level: u.level, xp: u.xp, kills: u.kills, deaths: u.deaths,
       skillRanks: [...u.skillRanks], cooldowns: [...u.cooldowns], animation: u.animationName });
     return { player: actor(this.player), target: actor(this.target), heldAttack: this.heldAttack, enemyAttackPending: this.enemyAttackPending,
       pending: this.pending.slice(), lastBatch: this.lastBatch.slice(), lastSkillResults: this.lastSkillResults.map(r => ({ ...r })),
       ...(this.targetKind==='hero'?{}:{targetKind:this.targetKind,targetName:this.target.name}),
-      ...(this.equipmentTouched?{equipment:{inventory:[...this.player.inventory],critical:(diagnostics??this.game.renderState()).criticalHits}}:{}),
+      ...(this.equipmentTouched?{equipment:{inventory:[...this.player.inventory],critical:combat!.criticalHits,...(this.lifestealTouched?{lifesteal:combat!.physicalLifesteal}:{})}}:{}),
       heroIncomePolicy: 'current Game practice rewards' as const };
   }
 }

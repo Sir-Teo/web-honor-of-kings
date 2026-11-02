@@ -93,12 +93,14 @@ function show(message = '',difference:ReplayDifference|null=null) {
     document.querySelector('#duel-hold-attack')!.textContent=d.heldAttack?'Release held attack':'Hold attack';
     document.querySelector<HTMLButtonElement>('#duel-target-die')!.disabled=duel.targetKind!=='hero';
     document.querySelector<HTMLButtonElement>('#duel-enemy-attack')!.disabled=duel.targetKind==='tower';
-    const quote=game.getEquipmentQuote('1113');
-    const buy=document.querySelector<HTMLButtonElement>('#duel-buy-critical')!;
-    buy.textContent=`Buy critical gauntlet (${quote.price}g)`;buy.disabled=!quote.canBuy;buy.title=quote.reason;
-    document.querySelector<HTMLButtonElement>('#duel-sell-critical')!.disabled=!duel.player.inventory.includes('1113');
+    for(const [kind,id,name] of [['critical','1113','critical gauntlet'],['lifesteal','1114','lifesteal scythe']] as const){
+      const quote=game.getEquipmentQuote(id),buy=document.querySelector<HTMLButtonElement>(`#duel-buy-${kind}`)!;
+      buy.textContent=`Buy ${name} (${quote.price}g)`;buy.disabled=!quote.canBuy;buy.title=quote.reason;
+      document.querySelector<HTMLButtonElement>(`#duel-sell-${kind}`)!.disabled=!duel.player.inventory.includes(id);
+    }
+    document.querySelector<HTMLButtonElement>('#duel-player-low-health')!.disabled=duel.player.dead;
     const equipment=document.querySelector<HTMLElement>('#duel-equipment-status')!;
-    equipment.textContent=d.equipment?`${d.equipment.inventory.length} items · critical ${d.equipment.critical.hits}/${d.equipment.critical.rolls} rolls · current equipment rate ${d.equipment.critical.playerExtra54/100}%`:'Buy a gauntlet with the starting gold to test ordinary critical hits. Purchases and sales are saved in the replay.';
+    equipment.textContent=d.equipment?`${d.equipment.inventory.length} items · critical ${d.equipment.critical.hits}/${d.equipment.critical.rolls} rolls · current equipment rate ${d.equipment.critical.playerExtra54/100}%${d.equipment.lifesteal?` · lifesteal ${d.equipment.lifesteal.playerExtra54/100}% · healed ${Math.round(d.equipment.lifesteal.appliedHealth)} HP`:''}`:'Buy a gauntlet or scythe with the starting gold to test critical hits or lifesteal. Purchases and sales are saved in the replay.';
   }
   if (fountain) {
     const f = data.fountain!;

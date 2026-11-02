@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {nativeOrdinaryCriticalRollPrepared} from '../src/native-critical-hit.ts';
 import {BROWSER_CRITICAL_PACKET_MODES,BROWSER_CRITICAL_PACKET_PROFILE} from '../src/browser-critical-packet-profile.ts';
+import {compileSimulation} from '../scripts/simulation.mjs';
+const {nativeOrdinaryCriticalRollPrepared}=await compileSimulation("export{nativeOrdinaryCriticalRollPrepared}from'./native-critical-hit';");
 const read=path=>readFileSync(new URL('../'+path,import.meta.url)),sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const bytes=read('public/reference/native-combat/critical-packet-modes.json'),proof=JSON.parse(bytes);
 

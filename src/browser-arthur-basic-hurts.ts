@@ -1,8 +1,9 @@
 import {NATIVE_ARTHUR_BASIC,nativeArthurBasicHurtStartupPrepared,nativeArthurBasicHurtTickPrepared} from './native-arthur-basic';
 import {nativeArthurRule3ReadmissionPrepared} from './native-arthur-primary-readmission';
+import type {NativePreparedPhysicalLifestealSnapshot} from './native-physical-lifesteal';
 import type {NativePreparedCriticalSnapshot} from './native-critical-hit';
 
-export interface BrowserArthurBasicHurtRequest{source:number;target:number;sourceLife:string;targetLife:string;amount:number;critical?:NativePreparedCriticalSnapshot}
+export interface BrowserArthurBasicHurtRequest{source:number;target:number;sourceLife:string;targetLife:string;amount:number;critical?:NativePreparedCriticalSnapshot;lifesteal?:NativePreparedPhysicalLifestealSnapshot}
 interface Action extends BrowserArthurBasicHurtRequest{
   actionId:number;actionMs:number;consumed:boolean;contextActive:boolean;stopRequested:boolean;
 }

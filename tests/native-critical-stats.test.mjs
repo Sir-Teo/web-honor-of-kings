@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {nativeOrdinaryCriticalPropertyPrepared,nativeOrdinaryEquipmentCriticalDelta} from '../src/native-critical-hit.ts';
+import {compileSimulation} from '../scripts/simulation.mjs';
+const {nativeOrdinaryCriticalPropertyPrepared,nativeOrdinaryEquipmentCriticalDelta}=await compileSimulation("export{nativeOrdinaryCriticalPropertyPrepared,nativeOrdinaryEquipmentCriticalDelta}from'./native-critical-hit';");
 const read=path=>readFileSync(new URL('../'+path,import.meta.url));
 const proof=JSON.parse(read('public/reference/native-combat/critical-stats.json'));
 test('ordinary critical properties match complete original getter executions, including cap and low32 overflow',()=>{

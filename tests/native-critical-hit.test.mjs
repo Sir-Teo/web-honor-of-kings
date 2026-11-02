@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {nativeOrdinaryCriticalRollPrepared,nativeOrdinaryCriticalDamagePrepared} from '../src/native-critical-hit.ts';
+import {compileSimulation} from '../scripts/simulation.mjs';
+const {nativeOrdinaryCriticalRollPrepared,nativeOrdinaryCriticalDamagePrepared}=await compileSimulation("export{nativeOrdinaryCriticalRollPrepared,nativeOrdinaryCriticalDamagePrepared}from'./native-critical-hit';");
 const read=path=>readFileSync(new URL('../'+path,import.meta.url));
 const proof=JSON.parse(read('public/reference/native-combat/critical-hit.json'));
 test('neutral critical probability agrees with original whole native probability routine at strict boundaries',()=>{
