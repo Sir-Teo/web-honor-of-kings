@@ -11,5 +11,5 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["src", "tools/interaction/simulation-lab.ts"]
+  "include": ["src", "tools/interaction/simulation-lab.ts", "tools/interaction/attack-input-scene.ts"]
 }

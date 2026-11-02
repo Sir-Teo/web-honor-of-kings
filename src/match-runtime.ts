@@ -11,3 +11,4 @@ export {browserAngelaS1ActiveTouchAxes} from './browser-angela-touch-input';
 export {BrowserNativeFrameClock} from './browser-native-frame-clock';
 export {BrowserPresentationGate} from './browser-presentation-gate';
 export {mountSkillControls} from './browser-skill-controls';
+export {mountAttackControls} from './browser-attack-controls';

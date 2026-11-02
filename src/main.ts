@@ -126,7 +126,7 @@ async function startMatch(heroId: HeroId) {
     return;
   }
   if (generation !== matchGeneration) return;
-  const {Game,getEquipment,mountNativeEquipmentShop,layoutNativeHud,mountNativeJoystick,PracticeKillQueue,mountNativeKillBanner,browserAngelaS1ActiveTouchAxes,BrowserNativeFrameClock,BrowserPresentationGate,mountSkillControls} = runtime;
+  const {Game,getEquipment,mountNativeEquipmentShop,layoutNativeHud,mountNativeJoystick,PracticeKillQueue,mountNativeKillBanner,browserAngelaS1ActiveTouchAxes,BrowserNativeFrameClock,BrowserPresentationGate,mountSkillControls,mountAttackControls} = runtime;
   app.innerHTML = gameTemplate(heroId);
   game = new Game(heroId);
   const jungleTemplateKeys=game.nativeJungleTemplateKeys;
@@ -170,7 +170,6 @@ async function startMatch(heroId: HeroId) {
   const minimapCtx = minimap.getContext('2d')!;
   const input: InputState = { move: { x: 0, y: 0 }, aim: { x: 1, y: 0 }, pointerWorld: { x: 0, y: 0 }, attack: false };
   const keys = new Set<string>();
-  const attackPointers = new Map<number, 'all' | 'minion' | 'structure'>();
   let helpVisible = false;
   let pointerAimed = false;
   let resultShown = false;
@@ -199,7 +198,8 @@ async function startMatch(heroId: HeroId) {
   };
   resize(); window.addEventListener('resize', resize, { signal });
 
-  function canUseControls(){return !!game&&!game.isPaused&&!game.matchResult&&!overlay&&!helpVisible&&!battlefieldLoading;}
+  function canRunMatch(){return !!game&&!game.isPaused&&!game.matchResult&&!battlefieldLoading&&!(window.innerWidth<900&&window.innerHeight>window.innerWidth);}
+  function canUseControls(){return canRunMatch()&&!overlay&&!helpVisible;}
   const aimFromScreen = (clientX: number, clientY: number) => {
     if (!game || !canUseControls()) return;
     const bounds = canvas.getBoundingClientRect();
@@ -208,8 +208,6 @@ async function startMatch(heroId: HeroId) {
     pointerAimed = true;
   };
   canvas.addEventListener('pointermove', (event) => { if (event.pointerType === 'mouse') aimFromScreen(event.clientX, event.clientY); });
-  canvas.addEventListener('pointerdown', (event) => { if (canUseControls() && event.pointerType === 'mouse' && event.button === 0) { aimFromScreen(event.clientX, event.clientY); attackPointers.set(event.pointerId, 'all'); input.attack = true; canvas.setPointerCapture(event.pointerId); } });
-  for(const name of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(name,event=>attackPointers.delete((event as PointerEvent).pointerId),{signal});
   canvas.addEventListener('contextmenu', (event) => event.preventDefault());
 
   const keyChange = (event: KeyboardEvent, down: boolean) => {
@@ -218,6 +216,7 @@ async function startMatch(heroId: HeroId) {
     if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'q', 'e', 'r', '1', '2', '3', ' ', 'escape', 'b', 'f', 'g', 'h', 'z', 'c', 'tab'].includes(key)) event.preventDefault();
     if (battlefieldLoading && key !== 'escape') return;
     if (down) keys.add(key); else keys.delete(key);
+    attackControls.keyChange(key,down,event.repeat);
     if (down && !event.repeat) {
       if (event.shiftKey && /^Digit[123]$/.test(event.code)) game?.upgradeSkill(Number(event.code.slice(-1)) - 1);
       else {
@@ -232,8 +231,6 @@ async function startMatch(heroId: HeroId) {
       if (!overlay && key === 'g') game?.recover();
       if (!overlay && key === 'h') game?.flash();
     }
-    if (!overlay && key === ' ') input.attack = down;
-    if (!overlay && ['z', 'c'].includes(key)) { input.attack = down; input.targetMode = down ? key === 'z' ? 'minion' : 'structure' : 'all'; }
   };
   window.addEventListener('keydown', (event) => keyChange(event, true), { signal });
   window.addEventListener('keyup', (event) => keyChange(event, false), { signal });
@@ -255,12 +252,13 @@ async function startMatch(heroId: HeroId) {
       ?browserAngelaS1ActiveTouchAxes(pixels,{width:canvas.clientWidth,height:canvas.clientHeight})
       :{x:pixels.x/85,y:pixels.y/85},
   },signal);
-  const attackButton = document.querySelector<HTMLButtonElement>('#attack-button')!;
-  attackButton.addEventListener('pointerdown', (event) => { event.preventDefault(); if(!canUseControls())return;attackPointers.set(event.pointerId, 'all'); input.attack = true; attackButton.setPointerCapture(event.pointerId); });
+  const attackControls=mountAttackControls(canvas,app.querySelectorAll<HTMLButtonElement>('#attack-button,[data-target]'),input,{
+    canUse:canUseControls,aim:aimFromScreen,advanceActors:deltaMs=>game!.updateNativeActors(deltaMs),
+  },signal);
 
   const joystick = document.querySelector<HTMLDivElement>('#joystick')!;
   const joystickControl = mountNativeJoystick(joystick, input, signal, canUseControls);
-  function resetInput(){keys.clear();attackPointers.clear();skillControls.cancel();joystickControl.release();input.attack=false;input.move={x:0,y:0};input.targetMode='all';}
+  function resetInput(){keys.clear();attackControls.cancel();skillControls.cancel();joystickControl.release();input.move={x:0,y:0};}
   window.addEventListener('resize',resetInput,{signal});signal.addEventListener('abort',resetInput,{once:true});
 
 
@@ -291,9 +289,6 @@ async function startMatch(heroId: HeroId) {
     event.preventDefault(); event.stopPropagation();
     game?.upgradeSkill(Number(button.dataset.upgrade));
   }));
-  app.querySelectorAll<HTMLButtonElement>('[data-target]').forEach((button) => {
-    button.addEventListener('pointerdown', (event) => { event.preventDefault();if(!canUseControls())return;input.targetMode = button.dataset.target as 'minion' | 'structure'; attackPointers.set(event.pointerId, input.targetMode); input.attack = true; button.setPointerCapture(event.pointerId); });
-  });
 
   function closeHelp() {
     helpVisible = false; ui('game-help-modal').classList.add('hidden'); game?.setPaused(false);
@@ -337,9 +332,7 @@ async function startMatch(heroId: HeroId) {
     lastTime = now;
     const horizontal = Number(keys.has('d') || keys.has('arrowright')) - Number(keys.has('a') || keys.has('arrowleft'));
     const vertical = Number(keys.has('s') || keys.has('arrowdown')) - Number(keys.has('w') || keys.has('arrowup'));
-    input.attack = attackPointers.size > 0 || keys.has(' ') || keys.has('z') || keys.has('c');
-    let pointerTarget:'all'|'minion'|'structure'='all';for(const mode of attackPointers.values())pointerTarget=mode;
-    input.targetMode = keys.has('z') ? 'minion' : keys.has('c') ? 'structure' : pointerTarget;
+    attackControls.sample();
     if (overlay || helpVisible) { input.move = { x: 0, y: 0 }; input.attack = false; }
     else if (horizontal || vertical) input.move = { x: horizontal, y: vertical };
     else if (!joystickControl.active) input.move = { x: 0, y: 0 };
@@ -348,11 +341,11 @@ async function startMatch(heroId: HeroId) {
       input.aim = direction;
     }
     game.setInput(input);
-    const running=!game.isPaused&&!game.matchResult&&!battlefieldLoading&&!(window.innerWidth<900&&window.innerHeight>window.innerWidth);
+    const running=canRunMatch();
     game.observeRenderDelta(uiDelta);
     for(const event of nativeFrameClock.advance(now,running).events){
       if(event.kind==='logic')game.updateNativeLogic(event.delta!);
-      else if(event.kind==='micro')game.updateNativeActors(event.delta!);
+      else if(event.kind==='micro')attackControls.advanceActors(event.delta!);
     }
     // Consume after the clock flushes any pending Actor phase on pause. Keep
     // one final image, including cleared aim guides and the latest minimap.
