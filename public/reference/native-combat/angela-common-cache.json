@@ -1,0 +1,4133 @@
+{
+  "schema": "native-angela-common-cache-v1",
+  "scope": "Offline original common abort-denial callback/producer and whole default cache Tick priority/clear policy. Incoming common-frame classification and replay controller are declared endpoints.",
+  "generator": {
+    "path": "tools/extraction/build_native_angela_common_cache.py",
+    "sha256": "a4ddaffeeb8c294305475cce0f02e7f453588459a04ef7404f08ec062a68f4bd"
+  },
+  "harness": {
+    "path": "tools/extraction/native_angela_input_cache_fixture.py",
+    "sha256": "bd4705462896c7e4fb69713f511014741aecb7192d355407df57661b5fb51a29"
+  },
+  "nativeImage": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/gamecore-live-executable/libGameCore-live-code.so",
+    "sha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+  },
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/angela-input-cache.json",
+      "sha256": "74fa76750b719fb7dac81dbdb73d4c8027f1fc9f3e344ab10eee87c2707213e7"
+    },
+    {
+      "url": "/reference/native-combat/angela-cache-callers.json",
+      "sha256": "229d9fb4ee3aa169b5b47245e4224e0114c9c69b860dccf9b6bac3b3d428e861"
+    },
+    {
+      "url": "/reference/native-combat/angela-cache-tick-defaults.json",
+      "sha256": "4fa371d8871bf8aca58edbb0f919920d700ffd32c8ff8944e617bf1252cf71bb"
+    },
+    {
+      "url": "/reference/native-combat/angela-move-cache.json",
+      "sha256": "b8e6143873474b420f7ffeefa7ee2257ef5255a5020b97e9327480600f2ac04a"
+    },
+    {
+      "url": "/reference/native-combat/basic-input-route.json",
+      "sha256": "59c6b3b15d2406d1b5c822ed062c695c9b6bb82eca0b38116dafa8a3d603f57c"
+    }
+  ],
+  "pointerJoins": {
+    "0x4b2bc98": "0x35a6ea8",
+    "0x4b2a2c0": "0x3589be0",
+    "0x4ac7458": "0x2c5fd2c",
+    "0x4b2a830": "0x358f348",
+    "0x4ac74b8": "0x2c60fec"
+  },
+  "code": [
+    {
+      "name": "whole ordinary common callback",
+      "rva": "0x35a6ea8",
+      "length": 100,
+      "bytesHex": "fe0f1ef8f44f01a928ac0090f30302aaf40300aa086141f900013fd6880a40f909b940f9e803002a205540f9880000370894c2391f050071eb00005408a900b0e10313aa082d42f900013fd62000805202000014e0031f2af44f41a9fe0742f8c0035fd6",
+      "sha256": "58ce9f03fb8bcf3adf080b8d4d890e5ce78625172ee5cea05b935880c391400c",
+      "instructions": [
+        "35a6ea8: str x30, [sp, #-0x20]!",
+        "35a6eac: stp x20, x19, [sp, #0x10]",
+        "35a6eb0: adrp x8, #0x4b2a000",
+        "35a6eb4: mov x19, x2",
+        "35a6eb8: mov x20, x0",
+        "35a6ebc: ldr x8, [x8, #0x2c0]",
+        "35a6ec0: blr x8",
+        "35a6ec4: ldr x8, [x20, #0x10]",
+        "35a6ec8: ldr x9, [x8, #0x170]",
+        "35a6ecc: mov w8, w0",
+        "35a6ed0: ldr x0, [x9, #0xa8]",
+        "35a6ed4: tbnz w8, #0, #0x35a6ee4",
+        "35a6ed8: ldrsb w8, [x0, #0xa5]",
+        "35a6edc: cmp w8, #1",
+        "35a6ee0: b.lt #0x35a6efc",
+        "35a6ee4: adrp x8, #0x4ac7000",
+        "35a6ee8: mov x1, x19",
+        "35a6eec: ldr x8, [x8, #0x458]",
+        "35a6ef0: blr x8",
+        "35a6ef4: mov w0, #1",
+        "35a6ef8: b #0x35a6f00",
+        "35a6efc: mov w0, wzr",
+        "35a6f00: ldp x20, x19, [sp, #0x10]",
+        "35a6f04: ldr x30, [sp], #0x20",
+        "35a6f08: ret "
+      ]
+    },
+    {
+      "name": "whole common abort/ready query",
+      "rva": "0x3589be0",
+      "length": 60,
+      "bytesHex": "81010036fe0f1ff8080840f969ad0090e103032a00b940f928c545f900013fd608000052fe0741f800010012c0035fd62800805200010012c0035fd6",
+      "sha256": "3833ee09c0611295730b117af10c6caa1f2bf5bcc52d16d99734818f3f02ae14",
+      "instructions": [
+        "3589be0: tbz w1, #0, #0x3589c10",
+        "3589be4: str x30, [sp, #-0x10]!",
+        "3589be8: ldr x8, [x0, #0x10]",
+        "3589bec: adrp x9, #0x4b35000",
+        "3589bf0: mov w1, w3",
+        "3589bf4: ldr x0, [x8, #0x170]",
+        "3589bf8: ldr x8, [x9, #0xb88]",
+        "3589bfc: blr x8",
+        "3589c00: eor w8, w0, #1",
+        "3589c04: ldr x30, [sp], #0x10",
+        "3589c08: and w0, w8, #1",
+        "3589c0c: ret ",
+        "3589c10: mov w8, #1",
+        "3589c14: and w0, w8, #1",
+        "3589c18: ret "
+      ]
+    },
+    {
+      "name": "whole common frame producer",
+      "rva": "0x2c5fd2c",
+      "length": 420,
+      "bytesHex": "fe0f1ef8f44f01a968ef00f0f40301aaf30300aa0170039180009052082545f9801da07200013fd668724339e806003468ea40b96801003429f9009029612991290140f9290140f929d141f9298140b93f01086b620000542800805268b2033968d64339a8000034684e40b92900805268fa00b969f20339602a40f9890240f9685a40b91f0009eb81000054890a40b91f01096b20030054600100b4090c40b93f01086b01010054080840b908050071080800b981000054080040f9080940f900013fd6880240f9682a00f9890640f9692e00f98a0a40f96a3200f9e80000b40a0d40b95f01096b81000054090940b929050011090900b9280080527f52033968b202392500001468da423968040034602a40f9890240f9685a40b91f0009eb81000054890a40b91f01096b20030054600100b4090c40b93f01086b01010054080840b908050071080800b981000054080040f9080940f900013fd6880240f9682a00f9890640f9692e00f98a0a40f96a3200f9e80000b40a0d40b95f01096b81000054090940b929050011090900b92800805268b200b9f44f41a9fe0742f8c0035fd6",
+      "sha256": "f73978ee0b05742f4c392c6364a86a1c79c43f32a4507f40c7e52e20887d6885",
+      "instructions": [
+        "2c5fd2c: str x30, [sp, #-0x20]!",
+        "2c5fd30: stp x20, x19, [sp, #0x10]",
+        "2c5fd34: adrp x8, #0x4a4e000",
+        "2c5fd38: mov x20, x1",
+        "2c5fd3c: mov x19, x0",
+        "2c5fd40: add x1, x0, #0xdc",
+        "2c5fd44: mov w0, #0x8004",
+        "2c5fd48: ldr x8, [x8, #0xa48]",
+        "2c5fd4c: movk w0, #0xec, lsl #16",
+        "2c5fd50: blr x8",
+        "2c5fd54: ldrb w8, [x19, #0xdc]",
+        "2c5fd58: cbz w8, #0x2c5fe34",
+        "2c5fd5c: ldr w8, [x19, #0xe8]",
+        "2c5fd60: cbz w8, #0x2c5fd8c",
+        "2c5fd64: adrp x9, #0x4b83000",
+        "2c5fd68: add x9, x9, #0xa58",
+        "2c5fd6c: ldr x9, [x9]",
+        "2c5fd70: ldr x9, [x9]",
+        "2c5fd74: ldr x9, [x9, #0x3a0]",
+        "2c5fd78: ldr w9, [x9, #0x80]",
+        "2c5fd7c: cmp w9, w8",
+        "2c5fd80: b.hs #0x2c5fd8c",
+        "2c5fd84: mov w8, #1",
+        "2c5fd88: strb w8, [x19, #0xec]",
+        "2c5fd8c: ldrb w8, [x19, #0xf5]",
+        "2c5fd90: cbz w8, #0x2c5fda4",
+        "2c5fd94: ldr w8, [x19, #0x4c]",
+        "2c5fd98: mov w9, #1",
+        "2c5fd9c: str w8, [x19, #0xf8]",
+        "2c5fda0: strb w9, [x19, #0xfc]",
+        "2c5fda4: ldr x0, [x19, #0x50]",
+        "2c5fda8: ldr x9, [x20]",
+        "2c5fdac: ldr w8, [x19, #0x58]",
+        "2c5fdb0: cmp x0, x9",
+        "2c5fdb4: b.ne #0x2c5fdc4",
+        "2c5fdb8: ldr w9, [x20, #8]",
+        "2c5fdbc: cmp w8, w9",
+        "2c5fdc0: b.eq #0x2c5fe24",
+        "2c5fdc4: cbz x0, #0x2c5fdf0",
+        "2c5fdc8: ldr w9, [x0, #0xc]",
+        "2c5fdcc: cmp w9, w8",
+        "2c5fdd0: b.ne #0x2c5fdf0",
+        "2c5fdd4: ldr w8, [x0, #8]",
+        "2c5fdd8: subs w8, w8, #1",
+        "2c5fddc: str w8, [x0, #8]",
+        "2c5fde0: b.ne #0x2c5fdf0",
+        "2c5fde4: ldr x8, [x0]",
+        "2c5fde8: ldr x8, [x8, #0x10]",
+        "2c5fdec: blr x8",
+        "2c5fdf0: ldr x8, [x20]",
+        "2c5fdf4: str x8, [x19, #0x50]",
+        "2c5fdf8: ldr x9, [x20, #8]",
+        "2c5fdfc: str x9, [x19, #0x58]",
+        "2c5fe00: ldr x10, [x20, #0x10]",
+        "2c5fe04: str x10, [x19, #0x60]",
+        "2c5fe08: cbz x8, #0x2c5fe24",
+        "2c5fe0c: ldr w10, [x8, #0xc]",
+        "2c5fe10: cmp w10, w9",
+        "2c5fe14: b.ne #0x2c5fe24",
+        "2c5fe18: ldr w9, [x8, #8]",
+        "2c5fe1c: add w9, w9, #1",
+        "2c5fe20: str w9, [x8, #8]",
+        "2c5fe24: mov w8, #1",
+        "2c5fe28: strb wzr, [x19, #0xd4]",
+        "2c5fe2c: strb w8, [x19, #0xac]",
+        "2c5fe30: b #0x2c5fec4",
+        "2c5fe34: ldrb w8, [x19, #0xb6]",
+        "2c5fe38: cbz w8, #0x2c5fec4",
+        "2c5fe3c: ldr x0, [x19, #0x50]",
+        "2c5fe40: ldr x9, [x20]",
+        "2c5fe44: ldr w8, [x19, #0x58]",
+        "2c5fe48: cmp x0, x9",
+        "2c5fe4c: b.ne #0x2c5fe5c",
+        "2c5fe50: ldr w9, [x20, #8]",
+        "2c5fe54: cmp w8, w9",
+        "2c5fe58: b.eq #0x2c5febc",
+        "2c5fe5c: cbz x0, #0x2c5fe88",
+        "2c5fe60: ldr w9, [x0, #0xc]",
+        "2c5fe64: cmp w9, w8",
+        "2c5fe68: b.ne #0x2c5fe88",
+        "2c5fe6c: ldr w8, [x0, #8]",
+        "2c5fe70: subs w8, w8, #1",
+        "2c5fe74: str w8, [x0, #8]",
+        "2c5fe78: b.ne #0x2c5fe88",
+        "2c5fe7c: ldr x8, [x0]",
+        "2c5fe80: ldr x8, [x8, #0x10]",
+        "2c5fe84: blr x8",
+        "2c5fe88: ldr x8, [x20]",
+        "2c5fe8c: str x8, [x19, #0x50]",
+        "2c5fe90: ldr x9, [x20, #8]",
+        "2c5fe94: str x9, [x19, #0x58]",
+        "2c5fe98: ldr x10, [x20, #0x10]",
+        "2c5fe9c: str x10, [x19, #0x60]",
+        "2c5fea0: cbz x8, #0x2c5febc",
+        "2c5fea4: ldr w10, [x8, #0xc]",
+        "2c5fea8: cmp w10, w9",
+        "2c5feac: b.ne #0x2c5febc",
+        "2c5feb0: ldr w9, [x8, #8]",
+        "2c5feb4: add w9, w9, #1",
+        "2c5feb8: str w9, [x8, #8]",
+        "2c5febc: mov w8, #1",
+        "2c5fec0: str w8, [x19, #0xb0]",
+        "2c5fec4: ldp x20, x19, [sp, #0x10]",
+        "2c5fec8: ldr x30, [sp], #0x20",
+        "2c5fecc: ret "
+      ]
+    },
+    {
+      "name": "whole common clear",
+      "rva": "0x2c61790",
+      "length": 172,
+      "bytesHex": "fe0f1ef8f44f01a968f300f0f30300aa002840f9147144f9685a40b9890240f98a0a40b91f0009eb00014a7a20030054600100b4090c40b93f01086b01010054080840b908050071080800b981000054080040f9080940f900013fd6880240f9682a00f9890640f9692e00f98a0a40f96a3200f9e80000b40a0d40b95f01096b81000054090940b929050011090900b9080080127fb202392000805268fa00b9f44f41a9fe0742f8c0035fd6",
+      "sha256": "2fb3267da765b0eb1b73313a8384068358b7190118deca5a244578546315295b",
+      "instructions": [
+        "2c61790: str x30, [sp, #-0x20]!",
+        "2c61794: stp x20, x19, [sp, #0x10]",
+        "2c61798: adrp x8, #0x4ad0000",
+        "2c6179c: mov x19, x0",
+        "2c617a0: ldr x0, [x0, #0x50]",
+        "2c617a4: ldr x20, [x8, #0x8e0]",
+        "2c617a8: ldr w8, [x19, #0x58]",
+        "2c617ac: ldr x9, [x20]",
+        "2c617b0: ldr w10, [x20, #8]",
+        "2c617b4: cmp x0, x9",
+        "2c617b8: ccmp w8, w10, #0, eq",
+        "2c617bc: b.eq #0x2c61820",
+        "2c617c0: cbz x0, #0x2c617ec",
+        "2c617c4: ldr w9, [x0, #0xc]",
+        "2c617c8: cmp w9, w8",
+        "2c617cc: b.ne #0x2c617ec",
+        "2c617d0: ldr w8, [x0, #8]",
+        "2c617d4: subs w8, w8, #1",
+        "2c617d8: str w8, [x0, #8]",
+        "2c617dc: b.ne #0x2c617ec",
+        "2c617e0: ldr x8, [x0]",
+        "2c617e4: ldr x8, [x8, #0x10]",
+        "2c617e8: blr x8",
+        "2c617ec: ldr x8, [x20]",
+        "2c617f0: str x8, [x19, #0x50]",
+        "2c617f4: ldr x9, [x20, #8]",
+        "2c617f8: str x9, [x19, #0x58]",
+        "2c617fc: ldr x10, [x20, #0x10]",
+        "2c61800: str x10, [x19, #0x60]",
+        "2c61804: cbz x8, #0x2c61820",
+        "2c61808: ldr w10, [x8, #0xc]",
+        "2c6180c: cmp w10, w9",
+        "2c61810: b.ne #0x2c61820",
+        "2c61814: ldr w9, [x8, #8]",
+        "2c61818: add w9, w9, #1",
+        "2c6181c: str w9, [x8, #8]",
+        "2c61820: mov w8, #-1",
+        "2c61824: strb wzr, [x19, #0xac]",
+        "2c61828: mov w0, #1",
+        "2c6182c: str w8, [x19, #0xf8]",
+        "2c61830: ldp x20, x19, [sp, #0x10]",
+        "2c61834: ldr x30, [sp], #0x20",
+        "2c61838: ret "
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "skillId": 14210,
+      "plan": "common-only",
+      "expectedFirstSelection": "common",
+      "trace": [
+        {
+          "operation": "common1",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 76,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [],
+            "tags": [],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": true,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 0
+            },
+            {
+              "kind": "common-producer"
+            }
+          ]
+        },
+        {
+          "operation": "Duration leave",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [],
+            "tags": [],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": true,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": []
+        },
+        {
+          "operation": "default Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "common-replay-endpoint",
+              "frameKind": 132,
+              "payload": 1,
+              "slotsAtCallback": []
+            }
+          ]
+        },
+        {
+          "operation": "second explicit Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14210,
+      "plan": "common-not-ready",
+      "expectedFirstSelection": "common",
+      "trace": [
+        {
+          "operation": "common1",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 76,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [],
+            "tags": [],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": true,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "common-producer"
+            }
+          ]
+        },
+        {
+          "operation": "Duration leave",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [],
+            "tags": [],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": true,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": []
+        },
+        {
+          "operation": "default Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "common-replay-endpoint",
+              "frameKind": 132,
+              "payload": 1,
+              "slotsAtCallback": []
+            }
+          ]
+        },
+        {
+          "operation": "second explicit Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14210,
+      "plan": "skill-then-common",
+      "expectedFirstSelection": "skill",
+      "trace": [
+        {
+          "operation": "store skill2",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 76,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [
+              2
+            ],
+            "tags": [
+              7
+            ],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 2
+            }
+          ]
+        },
+        {
+          "operation": "common1",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 76,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [
+              2
+            ],
+            "tags": [
+              7
+            ],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": true,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 0
+            },
+            {
+              "kind": "common-producer"
+            }
+          ]
+        },
+        {
+          "operation": "Duration leave",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [
+              2
+            ],
+            "tags": [
+              7
+            ],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": true,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": []
+        },
+        {
+          "operation": "default Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "skill-readiness",
+              "slot": 2
+            },
+            {
+              "kind": "skill-replay",
+              "slot": 2
+            }
+          ]
+        },
+        {
+          "operation": "second explicit Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "common-replay-endpoint",
+              "frameKind": 132,
+              "payload": 1,
+              "slotsAtCallback": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14210,
+      "plan": "common-then-skill",
+      "expectedFirstSelection": "skill",
+      "trace": [
+        {
+          "operation": "common1",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 76,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [],
+            "tags": [],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": true,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 0
+            },
+            {
+              "kind": "common-producer"
+            }
+          ]
+        },
+        {
+          "operation": "store skill2",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 76,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [
+              2
+            ],
+            "tags": [
+              7
+            ],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": true,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 2
+            }
+          ]
+        },
+        {
+          "operation": "Duration leave",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [
+              2
+            ],
+            "tags": [
+              7
+            ],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": true,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": []
+        },
+        {
+          "operation": "default Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "skill-readiness",
+              "slot": 2
+            },
+            {
+              "kind": "skill-replay",
+              "slot": 2
+            }
+          ]
+        },
+        {
+          "operation": "second explicit Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14210,
+      "plan": "common-replacement",
+      "expectedFirstSelection": "common",
+      "trace": [
+        {
+          "operation": "common1",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 76,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [],
+            "tags": [],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": true,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 0
+            },
+            {
+              "kind": "common-producer"
+            }
+          ]
+        },
+        {
+          "operation": "common2",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 76,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [],
+            "tags": [],
+            "commonPayload": 2,
+            "commonAC": true,
+            "ignoredEC": true,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 0
+            },
+            {
+              "kind": "common-producer"
+            }
+          ]
+        },
+        {
+          "operation": "Duration leave",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [],
+            "tags": [],
+            "commonPayload": 2,
+            "commonAC": true,
+            "ignoredEC": true,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": []
+        },
+        {
+          "operation": "default Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "common-replay-endpoint",
+              "frameKind": 132,
+              "payload": 2,
+              "slotsAtCallback": []
+            }
+          ]
+        },
+        {
+          "operation": "second explicit Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14210,
+      "plan": "common-rejected",
+      "expectedFirstSelection": "common",
+      "trace": [
+        {
+          "operation": "common1",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 76,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [],
+            "tags": [],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": true,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 0
+            },
+            {
+              "kind": "common-producer"
+            }
+          ]
+        },
+        {
+          "operation": "Duration leave",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [],
+            "tags": [],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": true,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": []
+        },
+        {
+          "operation": "default Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "common-replay-endpoint",
+              "frameKind": 132,
+              "payload": 1,
+              "slotsAtCallback": []
+            }
+          ]
+        },
+        {
+          "operation": "second explicit Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14210,
+      "plan": "unready-skill-then-common",
+      "expectedFirstSelection": "skill",
+      "trace": [
+        {
+          "operation": "store skill2",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 76,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [
+              2
+            ],
+            "tags": [
+              7
+            ],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 2
+            }
+          ]
+        },
+        {
+          "operation": "common1",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 76,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [
+              2
+            ],
+            "tags": [
+              7
+            ],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": true,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 0
+            },
+            {
+              "kind": "common-producer"
+            }
+          ]
+        },
+        {
+          "operation": "Duration leave",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [
+              2
+            ],
+            "tags": [
+              7
+            ],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": true,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": []
+        },
+        {
+          "operation": "default Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "skill-readiness",
+              "slot": 2
+            }
+          ]
+        },
+        {
+          "operation": "second explicit Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "common-replay-endpoint",
+              "frameKind": 132,
+              "payload": 1,
+              "slotsAtCallback": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14210,
+      "plan": "closed-common",
+      "expectedFirstSelection": "empty",
+      "trace": [
+        {
+          "operation": "leave before common",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": []
+        },
+        {
+          "operation": "common1",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 0
+            },
+            {
+              "kind": "common-producer"
+            }
+          ]
+        },
+        {
+          "operation": "default Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "operation": "second explicit Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14210,
+      "plan": "expiry-exact",
+      "expectedFirstSelection": "common",
+      "trace": [
+        {
+          "operation": "common1",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 76,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [],
+            "tags": [],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": true,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 0
+            },
+            {
+              "kind": "common-producer"
+            }
+          ]
+        },
+        {
+          "operation": "Duration leave",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [],
+            "tags": [],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": true,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": []
+        },
+        {
+          "operation": "default Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "common-replay-endpoint",
+              "frameKind": 132,
+              "payload": 1,
+              "slotsAtCallback": []
+            }
+          ]
+        },
+        {
+          "operation": "second explicit Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14210,
+      "plan": "expiry-cross",
+      "expectedFirstSelection": "empty",
+      "trace": [
+        {
+          "operation": "common1",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 76,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [],
+            "tags": [],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": true,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 0
+            },
+            {
+              "kind": "common-producer"
+            }
+          ]
+        },
+        {
+          "operation": "Duration leave",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [],
+            "tags": [],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": true,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": []
+        },
+        {
+          "operation": "default Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "operation": "second explicit Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14220,
+      "plan": "common-only",
+      "expectedFirstSelection": "common",
+      "trace": [
+        {
+          "operation": "common1",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 0
+            },
+            {
+              "kind": "common-producer"
+            }
+          ]
+        },
+        {
+          "operation": "Duration leave",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": []
+        },
+        {
+          "operation": "default Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "common-replay-endpoint",
+              "frameKind": 132,
+              "payload": 1,
+              "slotsAtCallback": []
+            }
+          ]
+        },
+        {
+          "operation": "second explicit Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14220,
+      "plan": "common-not-ready",
+      "expectedFirstSelection": "common",
+      "trace": [
+        {
+          "operation": "common1",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "common-producer"
+            }
+          ]
+        },
+        {
+          "operation": "Duration leave",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": []
+        },
+        {
+          "operation": "default Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "common-replay-endpoint",
+              "frameKind": 132,
+              "payload": 1,
+              "slotsAtCallback": []
+            }
+          ]
+        },
+        {
+          "operation": "second explicit Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14220,
+      "plan": "skill-then-common",
+      "expectedFirstSelection": "common",
+      "trace": [
+        {
+          "operation": "store skill2",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [
+              2
+            ],
+            "tags": [
+              7
+            ],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 2
+            }
+          ]
+        },
+        {
+          "operation": "common1",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [
+              2
+            ],
+            "tags": [
+              7
+            ],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 0
+            },
+            {
+              "kind": "common-producer"
+            }
+          ]
+        },
+        {
+          "operation": "Duration leave",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [
+              2
+            ],
+            "tags": [
+              7
+            ],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": []
+        },
+        {
+          "operation": "default Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "common-replay-endpoint",
+              "frameKind": 132,
+              "payload": 1,
+              "slotsAtCallback": [
+                2
+              ]
+            }
+          ]
+        },
+        {
+          "operation": "second explicit Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14220,
+      "plan": "common-then-skill",
+      "expectedFirstSelection": "skill",
+      "trace": [
+        {
+          "operation": "common1",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 0
+            },
+            {
+              "kind": "common-producer"
+            }
+          ]
+        },
+        {
+          "operation": "store skill2",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [
+              2
+            ],
+            "tags": [
+              7
+            ],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 2
+            }
+          ]
+        },
+        {
+          "operation": "Duration leave",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [
+              2
+            ],
+            "tags": [
+              7
+            ],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": []
+        },
+        {
+          "operation": "default Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "skill-readiness",
+              "slot": 2
+            },
+            {
+              "kind": "skill-replay",
+              "slot": 2
+            }
+          ]
+        },
+        {
+          "operation": "second explicit Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14220,
+      "plan": "common-replacement",
+      "expectedFirstSelection": "common",
+      "trace": [
+        {
+          "operation": "common1",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 0
+            },
+            {
+              "kind": "common-producer"
+            }
+          ]
+        },
+        {
+          "operation": "common2",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": 2,
+            "commonAC": true,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 0
+            },
+            {
+              "kind": "common-producer"
+            }
+          ]
+        },
+        {
+          "operation": "Duration leave",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": 2,
+            "commonAC": true,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": []
+        },
+        {
+          "operation": "default Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "common-replay-endpoint",
+              "frameKind": 132,
+              "payload": 2,
+              "slotsAtCallback": []
+            }
+          ]
+        },
+        {
+          "operation": "second explicit Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14220,
+      "plan": "common-rejected",
+      "expectedFirstSelection": "common",
+      "trace": [
+        {
+          "operation": "common1",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 0
+            },
+            {
+              "kind": "common-producer"
+            }
+          ]
+        },
+        {
+          "operation": "Duration leave",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": []
+        },
+        {
+          "operation": "default Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "common-replay-endpoint",
+              "frameKind": 132,
+              "payload": 1,
+              "slotsAtCallback": []
+            }
+          ]
+        },
+        {
+          "operation": "second explicit Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14220,
+      "plan": "unready-skill-then-common",
+      "expectedFirstSelection": "common",
+      "trace": [
+        {
+          "operation": "store skill2",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [
+              2
+            ],
+            "tags": [
+              7
+            ],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 2
+            }
+          ]
+        },
+        {
+          "operation": "common1",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [
+              2
+            ],
+            "tags": [
+              7
+            ],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 0
+            },
+            {
+              "kind": "common-producer"
+            }
+          ]
+        },
+        {
+          "operation": "Duration leave",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [
+              2
+            ],
+            "tags": [
+              7
+            ],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": []
+        },
+        {
+          "operation": "default Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "common-replay-endpoint",
+              "frameKind": 132,
+              "payload": 1,
+              "slotsAtCallback": [
+                2
+              ]
+            }
+          ]
+        },
+        {
+          "operation": "second explicit Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14220,
+      "plan": "closed-common",
+      "expectedFirstSelection": "empty",
+      "trace": [
+        {
+          "operation": "leave before common",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": []
+        },
+        {
+          "operation": "common1",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 0
+            },
+            {
+              "kind": "common-producer"
+            }
+          ]
+        },
+        {
+          "operation": "default Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "operation": "second explicit Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14220,
+      "plan": "expiry-exact",
+      "expectedFirstSelection": "common",
+      "trace": [
+        {
+          "operation": "common1",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 0
+            },
+            {
+              "kind": "common-producer"
+            }
+          ]
+        },
+        {
+          "operation": "Duration leave",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": []
+        },
+        {
+          "operation": "default Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "common-replay-endpoint",
+              "frameKind": 132,
+              "payload": 1,
+              "slotsAtCallback": []
+            }
+          ]
+        },
+        {
+          "operation": "second explicit Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14220,
+      "plan": "expiry-cross",
+      "expectedFirstSelection": "empty",
+      "trace": [
+        {
+          "operation": "common1",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 0
+            },
+            {
+              "kind": "common-producer"
+            }
+          ]
+        },
+        {
+          "operation": "Duration leave",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": []
+        },
+        {
+          "operation": "default Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "operation": "second explicit Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14210,
+      "plan": "before-ignore-boundary",
+      "expectedFirstSelection": "skill",
+      "trace": [
+        {
+          "operation": "store skill2",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 76,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [
+              2
+            ],
+            "tags": [
+              7
+            ],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 2
+            }
+          ]
+        },
+        {
+          "operation": "common1",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 76,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [
+              2
+            ],
+            "tags": [
+              7
+            ],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": true,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 0
+            },
+            {
+              "kind": "common-producer"
+            }
+          ]
+        },
+        {
+          "operation": "Duration leave",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [
+              2
+            ],
+            "tags": [
+              7
+            ],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": true,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": []
+        },
+        {
+          "operation": "default Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "skill-readiness",
+              "slot": 2
+            },
+            {
+              "kind": "skill-replay",
+              "slot": 2
+            }
+          ]
+        },
+        {
+          "operation": "second explicit Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "common-replay-endpoint",
+              "frameKind": 132,
+              "payload": 1,
+              "slotsAtCallback": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14210,
+      "plan": "at-ignore-boundary",
+      "expectedFirstSelection": "common",
+      "trace": [
+        {
+          "operation": "store skill2",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 76,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [
+              2
+            ],
+            "tags": [
+              7
+            ],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 2
+            }
+          ]
+        },
+        {
+          "operation": "common1",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 76,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [
+              2
+            ],
+            "tags": [
+              7
+            ],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 0
+            },
+            {
+              "kind": "common-producer"
+            }
+          ]
+        },
+        {
+          "operation": "Duration leave",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [
+              2
+            ],
+            "tags": [
+              7
+            ],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": []
+        },
+        {
+          "operation": "default Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "common-replay-endpoint",
+              "frameKind": 132,
+              "payload": 1,
+              "slotsAtCallback": [
+                2
+              ]
+            }
+          ]
+        },
+        {
+          "operation": "second explicit Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14210,
+      "plan": "after-ignore-boundary",
+      "expectedFirstSelection": "common",
+      "trace": [
+        {
+          "operation": "store skill2",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 76,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [
+              2
+            ],
+            "tags": [
+              7
+            ],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 2
+            }
+          ]
+        },
+        {
+          "operation": "common1",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 76,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [
+              2
+            ],
+            "tags": [
+              7
+            ],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 0
+            },
+            {
+              "kind": "common-producer"
+            }
+          ]
+        },
+        {
+          "operation": "Duration leave",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [
+              2
+            ],
+            "tags": [
+              7
+            ],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": []
+        },
+        {
+          "operation": "default Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "common-replay-endpoint",
+              "frameKind": 132,
+              "payload": 1,
+              "slotsAtCallback": [
+                2
+              ]
+            }
+          ]
+        },
+        {
+          "operation": "second explicit Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14210,
+      "plan": "sticky-ignore",
+      "expectedFirstSelection": "skill",
+      "trace": [
+        {
+          "operation": "store skill2",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 76,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [
+              2
+            ],
+            "tags": [
+              7
+            ],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 2
+            }
+          ]
+        },
+        {
+          "operation": "common1",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 76,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [
+              2
+            ],
+            "tags": [
+              7
+            ],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": true,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 0
+            },
+            {
+              "kind": "common-producer"
+            }
+          ]
+        },
+        {
+          "operation": "common2",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 76,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [
+              2
+            ],
+            "tags": [
+              7
+            ],
+            "commonPayload": 2,
+            "commonAC": true,
+            "ignoredEC": true,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 0
+            },
+            {
+              "kind": "common-producer"
+            }
+          ]
+        },
+        {
+          "operation": "Duration leave",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [
+              2
+            ],
+            "tags": [
+              7
+            ],
+            "commonPayload": 2,
+            "commonAC": true,
+            "ignoredEC": true,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": []
+        },
+        {
+          "operation": "default Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": 2,
+            "commonAC": true,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "skill-readiness",
+              "slot": 2
+            },
+            {
+              "kind": "skill-replay",
+              "slot": 2
+            }
+          ]
+        },
+        {
+          "operation": "second explicit Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "common-replay-endpoint",
+              "frameKind": 132,
+              "payload": 2,
+              "slotsAtCallback": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14210,
+      "plan": "full-list-skill-after-common",
+      "expectedFirstSelection": "skill",
+      "trace": [
+        {
+          "operation": "store skill2",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 76,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [
+              2
+            ],
+            "tags": [
+              7
+            ],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 2
+            }
+          ]
+        },
+        {
+          "operation": "store skill3",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 76,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [
+              2,
+              3
+            ],
+            "tags": [
+              7,
+              8
+            ],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 3
+            }
+          ]
+        },
+        {
+          "operation": "common1",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 76,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [
+              2,
+              3
+            ],
+            "tags": [
+              7,
+              8
+            ],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": true,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 0
+            },
+            {
+              "kind": "common-producer"
+            }
+          ]
+        },
+        {
+          "operation": "full list skill2 attempt",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 76,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [
+              2,
+              3
+            ],
+            "tags": [
+              7,
+              8
+            ],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": true,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 2
+            }
+          ]
+        },
+        {
+          "operation": "Duration leave",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [
+              2,
+              3
+            ],
+            "tags": [
+              7,
+              8
+            ],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": true,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": []
+        },
+        {
+          "operation": "default Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [
+              3
+            ],
+            "tags": [
+              8
+            ],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "skill-readiness",
+              "slot": 2
+            },
+            {
+              "kind": "skill-replay",
+              "slot": 2
+            }
+          ]
+        },
+        {
+          "operation": "second explicit Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "skill-readiness",
+              "slot": 3
+            },
+            {
+              "kind": "skill-replay",
+              "slot": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skillId": 14210,
+      "plan": "duplicate-skill-after-common",
+      "expectedFirstSelection": "skill",
+      "trace": [
+        {
+          "operation": "store skill2",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 76,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [
+              2
+            ],
+            "tags": [
+              7
+            ],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 2
+            }
+          ]
+        },
+        {
+          "operation": "common1",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 76,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [
+              2
+            ],
+            "tags": [
+              7
+            ],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": true,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 0
+            },
+            {
+              "kind": "common-producer"
+            }
+          ]
+        },
+        {
+          "operation": "duplicate skill2 attempt",
+          "after": {
+            "enabled": true,
+            "enteredAt": 66,
+            "listStartsAt": 76,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [
+              2
+            ],
+            "tags": [
+              7
+            ],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": true,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "mask-query",
+              "reason": 2
+            }
+          ]
+        },
+        {
+          "operation": "Duration leave",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 416,
+            "slots": [
+              2
+            ],
+            "tags": [
+              7
+            ],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": true,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": []
+        },
+        {
+          "operation": "default Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": 1,
+            "commonAC": true,
+            "ignoredEC": false,
+            "noPendingD4": false,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "skill-readiness",
+              "slot": 2
+            },
+            {
+              "kind": "skill-replay",
+              "slot": 2
+            }
+          ]
+        },
+        {
+          "operation": "second explicit Tick",
+          "after": {
+            "enabled": false,
+            "enteredAt": 66,
+            "listStartsAt": 0,
+            "maxCacheNum": 0,
+            "commonAttackIgnoredUntil": 0,
+            "slots": [],
+            "tags": [],
+            "commonPayload": null,
+            "commonAC": false,
+            "ignoredEC": false,
+            "noPendingD4": true,
+            "preserveSkillsFC": false,
+            "commonPriorityIndex": 4294967295,
+            "forceA5": 0
+          },
+          "calls": [
+            {
+              "kind": "cache-use",
+              "flags": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "common-replay-endpoint",
+              "frameKind": 132,
+              "payload": 1,
+              "slotsAtCallback": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "contract": [
+    "Original callback35a6ea8 invokes reason0 through actual component/Slot/mask query when readytrue; blocked input calls2c5fd2c. Callback handled1 does not prove retention if DCclosed and accuracyB6false.",
+    "A readyfalse callback directly reports blocked and reaches storage without a mask query. With DCopen the producer replaces common50, setsAC and clearsD4. A pre-deadline input setsEC; equality does not. Later replacements do not clear an already setEC.",
+    "EC affects priority against a valid selected skill, not an unconditional rejection of the common frame: without a selected skill the fallback can still replay common. The false template excuteCommonAtk field controls a separate prepass; it does not disable this normal common selection.",
+    "An admitted skill input under ordinary F4false clears the previous common frame, including a full-list storage failure. A duplicate frame rejected by the earlier filter preserves common. Common input after a skill can take priority when ECfalse. Selected common invokes its controller endpoint then slot0 removal; with ordinary FCfalse removal discards queued skills even when controller rejects.",
+    "When ECtrue and a selected skill exists, it gets one readiness/attempt and removal; even an unready attempt leaves common for a later explicit cache-use call. That call is not an admitted automatic retry scheduler.",
+    "Expiry at5000 remains eligible; strict5001 clears pending common/skills before selection. Actual original Duration leave closes admission but retains the selected cached references."
+  ],
+  "limits": [
+    "Prepared incoming type132 fields match the independently recovered SGW common-frame shape, but ordinary input/derived control producer classification into35a6ea8 remains admitted. No semantic name is inferred for payload1c.",
+    "Common replay358f348 and its target/control/FSM path are endpoints. No attack acceptance, target repair, hit/damage, Game common buffering or live native input ordering is certified.",
+    "Prepared ordinary active Slot with Action mask0; nonmutating observers, vector storage/ref ownership, skill replay/ready-owner suffix, default constructor identity and no external F4/F5/FC/index/force mutation. Full native/UI/phone fidelity remains incomplete."
+  ]
+}
