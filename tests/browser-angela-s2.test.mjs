@@ -5,10 +5,11 @@ function fixture(){const g=new Game('angela');g.units=[g.player];g.player.pos={x
 const display=p=>sourceToSimulation({x:p.x/1000,z:p.z/1000});
 const cast=g=>{const p=g.movementRawPosition(g.player.pos);g.skillEffect(g.player,'chaos-cinder',display({...p,x:p.x+10000}),100);return p;};
 const step=(g,count)=>{for(let i=0;i<count;i++)g.updateProjectiles(.04,40);};
-test('S2 waits for root200 and includes one full initial child frame with a two-pass displacement',()=>{
+test('S2 waits past exact root200 and includes one full initial child frame with a retained parent',()=>{
  const g=fixture(),p=cast(g);assert.equal(g.projectiles.length,0);
  step(g,4);assert.equal(g.projectiles.length,0);
- step(g,1);assert.equal(g.angelaCinderCasts.length,0);assert.equal(g.projectiles.length,1);
+ step(g,1);assert.equal(g.projectiles.length,0);assert.equal(g.angelaCinderCasts[0].root.rootMs,200);
+ step(g,1);assert.equal(g.angelaCinderCasts.length,1);assert.equal(g.projectiles.length,1);
  const s=g.projectiles[0].nativeCinder.motion;
  assert.equal(s.childActionMs,40);assert.deepEqual(s.position,{x:p.x+580,y:1000,z:p.z});
  assert.equal(s.previousMovementRelativeMs,40);assert.equal(g.areas.length,0);
@@ -18,7 +19,7 @@ test('source midpoint geometry and attacker-distance selection stop on the rear 
  const g=fixture(),p=g.movementRawPosition(g.player.pos);
  const rear=g.createUnit('hero','red',display({...p,x:p.x-600}),{heroId:'arthur',hp:10000,maxHp:10000,magicArmor:0});
  const front=g.createUnit('hero','red',display({...p,x:p.x+700}),{heroId:'arthur',hp:10000,maxHp:10000,magicArmor:0});
- cast(g);step(g,5);
+ cast(g);step(g,6);
  assert.equal(g.isStunned(rear),true);assert.equal(g.isStunned(front),false);assert.equal(rear.hp,10000);assert.deepEqual(rear.burns,{});
  assert.equal(g.projectiles.length,0);assert.equal(g.areas.length,1);
  const a=g.areas[0],pool=a.nativePool;assert.deepEqual(pool.motion.position,{x:p.x+290,y:1000,z:p.z});
@@ -30,7 +31,7 @@ test('source midpoint geometry and attacker-distance selection stop on the rear 
 test('S2 direct3D collision rejects vertically distant configured targets while travel completion still starts a pool',()=>{
  const g=fixture(),p=g.movementRawPosition(g.player.pos);
  const high=g.createUnit('hero','red',display({...p,x:p.x+500}),{heroId:'arthur',hp:10000,maxHp:10000,nativeElevation:10});
- cast(g);step(g,5);assert.equal(g.isStunned(high),false);assert.equal(g.projectiles.length,1);
+ cast(g);step(g,6);assert.equal(g.isStunned(high),false);assert.equal(g.projectiles.length,1);
  step(g,18);assert.equal(g.projectiles.length,0);assert.equal(high.hp,10000);assert.equal(g.areas.length,1);
  assert.equal(g.areas[0].nativePool.motion.position.x,p.x+10000);
 });

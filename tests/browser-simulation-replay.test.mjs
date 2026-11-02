@@ -9,6 +9,12 @@ const {Game,SimulationSession,validateReplay,replayFingerprintsMatch,replayFinge
 const config=(scenario='arthur-s2',extra={})=>({scenario,hero:'angela',seed:42,rank:1,spinTarget:'minion',...extra});
 const json=value=>JSON.parse(JSON.stringify(value));
 
+test('Cinder portable replay verifies its retained parent and delayed-abort state',()=>{
+  const s=new SimulationSession(config('angela-s2'));assert.equal(JSON.parse(s.fingerprint()).angelaS2Root,undefined);s.command('cast-s2');assert.equal(s.report().angelaS2Root.casts[0].rootMs,0);assert.equal(SimulationSession.fromReplay(s.toReplay()).matched,true);s.advance(4);
+  const recipe=s.toReplay(),state=JSON.parse(recipe.expectedFingerprint);assert.equal(state.angelaS2Root.casts[0].rootMs,264);assert.equal(state.angelaS2Root.casts[0].released,true);assert.equal(state.angelaS2Root.casts[0].delayAD,true);assert.equal(SimulationSession.fromReplay(recipe).matched,true);
+  state.angelaS2Root.casts[0].delayAD=false;recipe.expectedFingerprint=JSON.stringify(state);const changed=SimulationSession.fromReplay(recipe);assert.equal(changed.matched,false);assert.equal(changed.difference.path,'$.angelaS2Root.casts[0].delayAD');
+});
+
 test('legacy ultimate fingerprints omit only absent zero diagnostics while nonzero interruption data still mismatches',()=>{
   for(const scenario of ['minion-basic','jungle-attack']){
     const s=new SimulationSession(config(scenario,{hero:'arthur'}));s.command(scenario==='minion-basic'?'minion-hero-ultimate':'jungle-hero-ultimate');s.advance(8);

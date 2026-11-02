@@ -149,6 +149,7 @@ export class SimulationSession{
       // Retain older fingerprints when this new gameplay state is absent.
       // Actual interruption/pending data stays part of replay verification.
       charged:{...charged,...(interruptedRoots?{interruptedRoots}:{}),...(deferredStopRequests?{deferredStopRequests}:{}),...(playerDelayAbort.length?{playerDelayAbort}:{})},basicInputPending:this.basic?.pendingAttack,
+      angelaS2Root:d.angelaS2Root.accepted?d.angelaS2Root:undefined,
       basicCharge:this.basic&&d.arthurSelf?{self:d.arthurSelf,marks:d.arthurMarks,silence:d.arthurSilence}:undefined,
       spells:this.spells?.report(d),siege:this.siege?.report(d),
       minions:minions?.heroUltimate?{...minions,heroUltimate:ultimate(minions.heroUltimate)}:minions,
@@ -178,6 +179,7 @@ export class SimulationSession{
       simulationCpuMs:this.totalCpuMs,millisecondsPerTick:this.frames?this.totalCpuMs/this.frames:0,
       actors:d.units.length,playerHealth:state.playerHealth,playerLevel:state.playerLevel,result:state.result,
       nativePhases:d.frame,minionAttacks:d.minionAttacks,slow:this.prepared?.report(d),fountain:this.fountain?.report(d),spin:this.spin?.report(d),basic:this.basic?.report(d),
+      angelaS2Root:d.angelaS2Root.accepted?d.angelaS2Root:undefined,
       spells:this.spells?.report(d,state),siege:this.siege?.report(d),minions:this.minions?.report(d),jungle:this.jungle?.report(d),
       commands:this.commands.map(c=>({...c})),message};
   }

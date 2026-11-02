@@ -1,0 +1,516 @@
+{
+  "schemaVersion": 1,
+  "authority": "Static exact14220 row/parent association with existing original ordinary factory, delay-byte, Action traversal, immediate-child and default-CD evidence. No new native execution/current-slot capture.",
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/skill-damage-types.json",
+      "sha256": "4a4e17910499a5a649caffa48cb4dff9385d831aa31b7f45e96d406dc587d4fe"
+    },
+    {
+      "url": "/reference/native-combat/angela-s2-flight.json",
+      "sha256": "69e2e911748fb075d88cb18a0de5efb65d1f64a7d618427571cca52d75a6c4fc"
+    },
+    {
+      "url": "/reference/native-combat/arthur-silence-delayed-stop.json",
+      "sha256": "2cdcaad3f68aa1c7d9fca68714bd4d14ea97346aac7cb26b638025a28a17e78c"
+    },
+    {
+      "url": "/reference/native-combat/arthur-charged-interruption.json",
+      "sha256": "0ec95e8114647fa01a119a815b3c2424487ceda7fca2eee5160851eb955a2308"
+    },
+    {
+      "url": "/reference/native-combat/angela-r-context-stop.json",
+      "sha256": "8003ad7612192b6064090ff1230b6b20ad9c94485ae66eddd5a78dc29586d469"
+    },
+    {
+      "url": "/reference/native-combat/buff-context-startup.json",
+      "sha256": "f0c9dba3303aea5cc8fa6064f1f7980aea9a4810219fd60e0222b9aeb0a31bf0"
+    },
+    {
+      "url": "/reference/native-combat/arthur-u1-current-cd-event.json",
+      "sha256": "c0035fbb3f63d9c0c3de324b5d79a0098b3a4e9a1c135e97d41366c0afabb867"
+    },
+    {
+      "url": "/reference/native-combat/arthur-ultimate-cd-track-order.json",
+      "sha256": "0ae4f3f035a67ff33aad47ed1fcfe2ce37811b8f6f2205fe506da4189ab4c89c"
+    },
+    {
+      "url": "/reference/native-combat/hou-yi-16930-root.json",
+      "sha256": "ff0fe68982de2a1024a9702a7cd7379a3d68c6187dd24399ec0af36bffb5dbbb"
+    }
+  ],
+  "skillRow": {
+    "skillId": 14220,
+    "rowIndex": 340,
+    "byteOffset": 370072,
+    "sha256": "bbf6dfd1e6421287450b3904b42086c04d308c4faa8dcfd69ccf1bab545bd57a",
+    "bytesHex": "8c370000000000000000000000000000000000000000000000000000000000007b3c227d476e90694fa9247d476e9069d42afd85a8749933d42afd85a8749933f00f2ea8aa8053abf00f2ea8aa8053ab0000000000000000000000000000000000000200040000000000000000000000000000000000000049f8a0f100047b0e000000000000000000000000000000000000000000000000000000000000000049f8a0f1001c360e000000000000000000000000000000000000000000000000102700000000000049f8a0f100087b0e000000000000000003000001000000000000000000000000000000001027000010270000102700001027000010270000000000000000000000000000102700000000000048260000302a000000000000000102000001000000000000000000000000000004000000000000000000000000000000000000003c0000000a0000000000000070feffff00000100000000003cfd6e189a51919e49f8a0f1003b360e49f8a0f1003f360e0000000000000000fd006f189a51919e49f8a0f100177b0e49f8a0f1001c7b0e0000000000000000be046f189a51919e49f8a0f100217b0e49f8a0f100277b0e01000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000d2000000d200000000000000d007000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000049f8a0f10085390e0000000000040000000000008c0a0000000100000000000000000000000000000000000000000000000000000000000049f8a0f1002d7b0e49f8a0f1003e7b0e49f8a0f1004a7b0e49f8a0f100517b0e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000049f8a0f10051380e49f8a0f100bd360e49f8a0f100b0390e49f8a0f100f4390e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c800000000000000000000000000000000001b000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "kind60": 0,
+    "resolvedPrefab": {
+      "idHex": "0x0e7b0800f1a0f849",
+      "kind": "StaticStringId",
+      "dictionaryOffset": 3796000,
+      "text": "Prefab_Characters/Prefab_Hero/142_CaiWenJi/skill/S2",
+      "textHash": "0x54ff38cdb8564c12"
+    },
+    "bAgeImmeExcute": 1,
+    "wBCanBeAbortBeforeAction": 0
+  },
+  "root": {
+    "key": "358860a2070bc182",
+    "logicalPath": "Prefab_Characters/Prefab_Hero/142_CaiWenJi/skill/S2",
+    "canonicalRawPath": "/rawassets/shared/prefab_characters/prefab_hero/142_caiwenji/skill/s2.bytes",
+    "sourceSha256": "9db7596a56f6ebdfe59bc6ca82f1ff63dfff792f866bf2711a8098c47ad86ff0",
+    "bytes": 1937,
+    "declaredDurationMs": 1000,
+    "flags": 2,
+    "tracks": [
+      {
+        "index": 0,
+        "typeHash": "0x8ea6d68a",
+        "eventClass": "AGE::SetBehaviourModeTick",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 128,
+            "startMs": 2,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 72,
+                "sourceByteOffset": 140,
+                "rawHex": "0000000000"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "typeHash": "0x51ec7d74",
+        "eventClass": "AGE::SetAttackDirDuration",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 176,
+            "startMs": 0,
+            "durationMs": 150,
+            "properties": [
+              {
+                "name": "attackerId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 76,
+                "sourceByteOffset": 188,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "bChangeRotateByFlash",
+                "value": true,
+                "propertyIndex": 2,
+                "nativeType": "bool",
+                "nativeFieldOffset": 81,
+                "sourceByteOffset": 198,
+                "rawHex": "0001"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "typeHash": "0x6c29c8ce",
+        "eventClass": "AGE::ForbidAbilityDuration",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 231,
+            "startMs": 0,
+            "durationMs": 300,
+            "properties": [
+              {
+                "name": "attackerId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 144,
+                "sourceByteOffset": 243,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "forbidMove",
+                "value": true,
+                "propertyIndex": 1,
+                "nativeType": "bool",
+                "nativeFieldOffset": 164,
+                "sourceByteOffset": 253,
+                "rawHex": "0001"
+              },
+              {
+                "name": "forbidSkillAbort",
+                "value": true,
+                "propertyIndex": 23,
+                "nativeType": "bool",
+                "nativeFieldOffset": 184,
+                "sourceByteOffset": 260,
+                "rawHex": "0001"
+              },
+              {
+                "name": "delaySkillAbort",
+                "value": true,
+                "propertyIndex": 40,
+                "nativeType": "bool",
+                "nativeFieldOffset": 201,
+                "sourceByteOffset": 267,
+                "rawHex": "0001"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 3,
+        "typeHash": "0x83c28ced",
+        "eventClass": "AGE::SkillInputCacheDuration",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 300,
+            "startMs": 0,
+            "durationMs": 300,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 76,
+                "sourceByteOffset": 312,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "cacheSkill",
+                "value": true,
+                "propertyIndex": 1,
+                "nativeType": "bool",
+                "nativeFieldOffset": 96,
+                "sourceByteOffset": 322,
+                "rawHex": "0001"
+              },
+              {
+                "name": "cacheIgnoreCommonAttackDuration",
+                "value": 300,
+                "propertyIndex": 14,
+                "nativeType": "int32",
+                "nativeFieldOffset": 80,
+                "sourceByteOffset": 329,
+                "rawHex": "002c010000"
+              },
+              {
+                "name": "cacheSkillList",
+                "value": true,
+                "propertyIndex": 19,
+                "nativeType": "bool",
+                "nativeFieldOffset": 113,
+                "sourceByteOffset": 339,
+                "rawHex": "0001"
+              },
+              {
+                "name": "cacheSkillListTimeBegin",
+                "value": 10,
+                "propertyIndex": 21,
+                "nativeType": "int32",
+                "nativeFieldOffset": 84,
+                "sourceByteOffset": 346,
+                "rawHex": "000a000000"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 4,
+        "typeHash": "0x83c28ced",
+        "eventClass": "AGE::SkillInputCacheDuration",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 382,
+            "startMs": 200,
+            "durationMs": 100,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 76,
+                "sourceByteOffset": 394,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "cacheMove",
+                "value": true,
+                "propertyIndex": 10,
+                "nativeType": "bool",
+                "nativeFieldOffset": 105,
+                "sourceByteOffset": 404,
+                "rawHex": "0001"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 5,
+        "typeHash": "0x9ff39e9b",
+        "eventClass": "AGE::PlayAnimDuration",
+        "enabled": true,
+        "kind": 11,
+        "skinOrAvatarIds": [
+          14207,
+          14208,
+          14211
+        ],
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 453,
+            "startMs": 0,
+            "durationMs": 1000,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 96,
+                "sourceByteOffset": 465,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "clipName",
+                "value": "Spell2",
+                "propertyIndex": 1,
+                "nativeType": "StringId",
+                "nativeFieldOffset": 80,
+                "sourceByteOffset": 475,
+                "rawHex": "00060000005370656c6c32"
+              },
+              {
+                "name": "applyActionSpeed",
+                "value": false,
+                "propertyIndex": 9,
+                "nativeType": "bool",
+                "nativeFieldOffset": 145,
+                "sourceByteOffset": 491,
+                "rawHex": "0000"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 7,
+        "typeHash": "0x6da996a2",
+        "eventClass": "AGE::SpawnBulletTick",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 613,
+            "startMs": 200,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 280,
+                "sourceByteOffset": 625,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "ActionName",
+                "value": "prefab_characters/prefab_hero/142_caiwenji/skill/s2b1",
+                "propertyIndex": 3,
+                "nativeType": "StringId",
+                "nativeFieldOffset": 200,
+                "sourceByteOffset": 635,
+                "rawHex": "00350000007072656661625f636861726163746572732f7072656661625f6865726f2f3134325f63616977656e6a692f736b696c6c2f73326231"
+              },
+              {
+                "name": "bAgeImmeExcute",
+                "value": true,
+                "propertyIndex": 22,
+                "nativeType": "bool",
+                "nativeFieldOffset": 357,
+                "sourceByteOffset": 698,
+                "rawHex": "0001"
+              },
+              {
+                "name": "bulletTypeId",
+                "value": 1421101,
+                "propertyIndex": 29,
+                "nativeType": "int32",
+                "nativeFieldOffset": 316,
+                "sourceByteOffset": 705,
+                "rawHex": "002daf1500"
+              },
+              {
+                "name": "bDestroyedBySpecialBullet",
+                "value": true,
+                "propertyIndex": 34,
+                "nativeType": "bool",
+                "nativeFieldOffset": 362,
+                "sourceByteOffset": 715,
+                "rawHex": "0001"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 9,
+        "typeHash": "0xf16f957a",
+        "eventClass": "AGE::SkillCDTriggerTick",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 786,
+            "startMs": 0,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 72,
+                "sourceByteOffset": 798,
+                "rawHex": "0000000000"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 11,
+        "typeHash": "0xd544a85",
+        "eventClass": "AGE::SkillUseCacheTick",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 914,
+            "startMs": 300,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 72,
+                "sourceByteOffset": 926,
+                "rawHex": "0000000000"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "profile": {
+    "skillId": 14220,
+    "contextSlot": 2,
+    "rootDurationMs": 1000,
+    "releaseTickMs": 200,
+    "forbidEndMs": 300,
+    "animationClip": "Spell2"
+  },
+  "childStartup": {
+    "path": "SpawnBullet property22\u2192request13\u2192context60; explicittrue causes synchronous Action.Update at2d2a384, before manager insertion. Reuses shared child-action-startup positive mapping; S1 omitted flag caveat does not apply to this S2 true flag.",
+    "clock": "2d25e7c resets child action148 to0 on firstAction.Update;2d26784..9c can scale delta by110/118;2d267ac adds resulting delta to148. Caller supplies already-resolved action time or unity-speed delta; no frame cadence chosen.",
+    "root": "Root tick is authored200, but its actual dispatch is on caller-admitted action update. No absolute child time=root\u2212200 assumption or manager duplicate-update claim.",
+    "initialUpdate": "Under enabled/unpaused unityspeed/nohook ordinary action, initial child update advances0 by the supplied FrameSynchr58 frame delta, not necessarily0. API initialization leaves this delta explicit."
+  },
+  "contract": [
+    "Exact14220 kind60zero selects the retained ordinary factory. Game supplies current slot2, owner generation, unit root rate and nonmutating callbacks.",
+    "Forbid2 enters at positive0, keeps movement/AD through exact300, and leaves after300. A delayed reaction duringAD setsAC; matching defaultnoDelayfalse Leave consumes it and can queue reason13 stop.",
+    "Spawn7 is a Tick at200, requiring strict crossing. It authors bAgeImmeExcutetrue; the existing original startup proof advances the child by the supplied full frame, never root-minus200. Its first flight update belongs inside Spawn7 before later CD9 and is not repeated in the ordinary projectile snapshot.",
+    "Root1000 is retained after release; accepted missile/pool/control/slow/hurt/auxiliary lifetimes are independent. Stop before a root visit suppresses later root ticks; a queued stop from within its current pass does not short-circuit later source tracks.",
+    "Default CD9 only authors target0 and contextSlot2; a root-owned pending gate waits for actual first-positive delivery. Stop before that Tick removes only its own pending slot2 gate, without starting CD or refunding cost.",
+    "No stop-only track or11018 refund is authored in this root. Own Game movement/pose cleanup cannot clear newer controls or another cast."
+  ],
+  "limits": [
+    "Root acceptance-to-Action scheduling and unit rate remain existing Game policies. The skill-row bAgeImmeExcute flag is retained as source data, not treated as proof of its root startup consumer; Spawn7 immediate startup is independently established.",
+    "Root0 stopMoveTick at2, native input caches/useCache11, direction/rotation controllers, full skin/animation speed/controller behavior and native current/slot publication remain outside the selected parent consumers.",
+    "The existing Game input admission, source direction/target snapshots and downstream conditional pool/hurt phase policies remain explicit. Global cross-family ordering, reentrancy, externalAD/sharedslotmutation and complete Android runtime parity are unjoined.",
+    "The selected existing missile adapter requires initial childdelta<=858. Fixed66ms Game scenarios stay within it; arbitrary root deltas do not certify all skipped child windows. No new native process/device or phone performance observation."
+  ]
+}
