@@ -1582,8 +1582,18 @@ export class Game {
     if (kind === 'stun') { target.channel = 0; if (target.player) this.recallChannel.cancel(); }
   }
 
-  private preparedForbidAbility(unit:Unit){return !!this.arthurBasicControls.get(unit)?.length||(this.arthurSpinControls.get(unit)?.model.blocksAbilities()??false)||(this.cinderControls.get(unit)?.blocksAbilities()??false);}
-  private isStunned(unit:Unit,includeForbid=true){return unit.stun>0||!!this.houYiUltimateControls.get(unit)?.size||!!this.arthurUltimateControls.get(unit.id)?.size||(includeForbid&&this.preparedForbidAbility(unit));}
+  private preparedForbidAbility(unit:Unit){
+    if(this.arthurBasicControls.get(unit)?.length||this.arthurSpinControls.get(unit)?.model.blocksAbilities()||this.cinderControls.get(unit)?.blocksAbilities())return true;
+    const controls=this.arthurUltimateControls.get(unit.id);
+    if(controls)for(const token of controls)if(token.startsWith('hurt:'))return true;
+    return false;
+  }
+  private isStunned(unit:Unit,includeForbid=true){
+    if(unit.stun>0||this.houYiUltimateControls.get(unit)?.size)return true;
+    const controls=this.arthurUltimateControls.get(unit.id);
+    if(controls)for(const token of controls)if(includeForbid||token.startsWith('knock:'))return true;
+    return includeForbid&&this.preparedForbidAbility(unit);
+  }
   private isSkillSilenced(unit:Unit){return unit.silence>0||this.arthurSilence.skillsForbidden(unit.id);}
 
   private enterCinderControl(source:Unit,target:Unit,fullFrameDeltaMs:number){
@@ -2556,7 +2566,7 @@ export class Game {
     for(const event of events){const source=this.units.find(u=>u.id===event.sourceId),target=this.units.find(u=>u.id===event.targetId);if(!target)continue;
       if(event.kind==='control'){this.setArthurUltimateControl(target,'hurt:'+event.actionId,event.operation);continue;}
       if(target.dead||!source||source.team===target.team)continue;
-      if(event.kind==='behavior-request'){if(target.immune<=0){target.animationName='Hit';target.animationSequence++;}continue;}
+      if(event.kind==='behavior-request'){if(target.immune<=0){this.interruptMinionCommands(target);target.animationName='Hit';target.animationSequence++;}continue;}
       const armor=nativeArmorStage({amount:event.rawAmount,defense:Math.trunc(target.magicArmor),targetLevel:target.level,flatPenetration:0,percentPenetrationBasisPoints:0,damageType:NATIVE_DAMAGE_TYPE.magical});
       if(event.combineId===166300)this.arthurUltimateDiagnostics.appliedImpactHurts++;else this.arthurUltimateDiagnostics.appliedFieldHurts++;
       if(armor.damage>0)this.applyDamageAmount(source,target,armor.damage,3);
@@ -3325,7 +3335,7 @@ export class Game {
   private updateBot(unit: Unit, dt: number, deltaMs = 0,forceAgentUpdate=false) {
     const sight=unit.kind==='minion'&&unit.nativeUnitKey!==undefined&&Object.hasOwn(NATIVE_NORMAL_MINION_SIGHT_RANGES,unit.nativeUnitKey)?
       NATIVE_NORMAL_MINION_SIGHT_RANGES[unit.nativeUnitKey as keyof typeof NATIVE_NORMAL_MINION_SIGHT_RANGES]:undefined;
-    // Selected Arthur reactions/142291 ForbidAbility block commands without
+    // Selected Arthur reactions/ultimate hurts/142291 block commands without
     // disabling the agent clock. Their preceding stop Tick is delivered once
     // at positive Action entry; other control-state joins remain qualified.
     if (unit.root > 0 || this.isStunned(unit,sight===undefined) || unit.channel > 0 || this.arthurUltimateInputBlocked(unit)) return;

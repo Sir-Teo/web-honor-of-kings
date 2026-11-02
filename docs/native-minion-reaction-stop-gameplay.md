@@ -4,6 +4,8 @@ Arthur's ordinary hit, charged hit and Whirling Strike now stop a selected minio
 
 A root stopped before release cannot emit its later projectile, hurt or ChangeSkill Tick. Children already accepted retain their own victims and clocks, and an earlier installed skill replacement keeps its separate expiry timer. The Game adapter releases only that root's owned animation and pending destination; it preserves the normal bot's target and decision state. Restriction entry callbacks run once at positive Action time, including when a zero-time prepared effect waits for its first update. Superseded pending effects cannot deliver a late stop.
 
+The subsequent [ultimate hurt integration](native-minion-ultimate-stop.md) connects the matching immediate stop in Arthur166300/166310 and distinguishes that1000ms contribution from knockup. The verification below retains this earlier checkpoint's scope.
+
 ## Source joins
 
 `public/reference/native-minion-behavior/reaction-stop.json` records146 bounded original-code executions. The complete SetBehaviourModeTick consumer2a7a520 runs with the original template constructor28e29ec, then composes with the selected controller, SkillComponent, ordinary context, Action stop queue and manager/track teardown. Actor lookup, motion requests, optional auxiliary lookup and nonmutating observers remain declared producers.
