@@ -1,0 +1,718 @@
+{
+  "schema": "native-angela-cache-callers-v1",
+  "scope": "Offline original ARM64 whole callers with direct prepared actor references, opaque common frame classification and declared cache-use/FSM continuation endpoints. No native process or REA execution.",
+  "generator": {
+    "path": "tools/extraction/build_native_angela_cache_callers.py",
+    "sha256": "52545d9f1da3518c06e7be01612118f3e92806c1f49653f4855211fb6d52d1d2"
+  },
+  "harness": {
+    "path": "tools/extraction/native_angela_input_cache_fixture.py",
+    "sha256": "bd4705462896c7e4fb69713f511014741aecb7192d355407df57661b5fb51a29"
+  },
+  "nativeImage": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/gamecore-live-executable/libGameCore-live-code.so",
+    "sha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+  },
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/angela-input-cache.json",
+      "sha256": "74fa76750b719fb7dac81dbdb73d4c8027f1fc9f3e344ab10eee87c2707213e7"
+    }
+  ],
+  "relocations": [
+    {
+      "cell": "0x4ac74b8",
+      "target": "0x2c60fec"
+    },
+    {
+      "cell": "0x4b02150",
+      "target": "0x31f3334"
+    },
+    {
+      "cell": "0x4b498b8",
+      "target": "0x37eed3c"
+    }
+  ],
+  "code": [
+    {
+      "name": "complete actor-context caller",
+      "rva": "0x2d0f0a0",
+      "length": 140,
+      "bytesHex": "fe4fbfa9e8e900f0f30300aae00190528012a07208e544f900013fd6618640f9280c41f808b940f9005540f9400100b4090c40b908b140b93f01086bc10000540850433909b042391f0100712409407aa1000054f3031f2ae003132afe4fc1a8c0035fd6c8ed0090e2031f2ae3031f2a24008052e5031f2ae6031f2a085d42f93300805200013fd6f4ffff17",
+      "sha256": "52d6ed7ed6f97e37a77e94d564e270c65e9b3629ae8d9b3d40dc21a73ffda001",
+      "instructions": [
+        "2d0f0a0: stp x30, x19, [sp, #-0x10]!",
+        "2d0f0a4: adrp x8, #0x4a4e000",
+        "2d0f0a8: mov x19, x0",
+        "2d0f0ac: mov w0, #0x800f",
+        "2d0f0b0: movk w0, #0x94, lsl #16",
+        "2d0f0b4: ldr x8, [x8, #0x9c8]",
+        "2d0f0b8: blr x8",
+        "2d0f0bc: ldr x1, [x19, #0x108]",
+        "2d0f0c0: ldr x8, [x1, #0x10]!",
+        "2d0f0c4: ldr x8, [x8, #0x170]",
+        "2d0f0c8: ldr x0, [x8, #0xa8]",
+        "2d0f0cc: cbz x0, #0x2d0f0f4",
+        "2d0f0d0: ldr w9, [x0, #0xc]",
+        "2d0f0d4: ldr w8, [x8, #0xb0]",
+        "2d0f0d8: cmp w9, w8",
+        "2d0f0dc: b.ne #0x2d0f0f4",
+        "2d0f0e0: ldrb w8, [x0, #0xd4]",
+        "2d0f0e4: ldrb w9, [x0, #0xac]",
+        "2d0f0e8: cmp w8, #0",
+        "2d0f0ec: ccmp w9, #0, #4, eq",
+        "2d0f0f0: b.ne #0x2d0f104",
+        "2d0f0f4: mov w19, wzr",
+        "2d0f0f8: mov w0, w19",
+        "2d0f0fc: ldp x30, x19, [sp], #0x10",
+        "2d0f100: ret ",
+        "2d0f104: adrp x8, #0x4ac7000",
+        "2d0f108: mov w2, wzr",
+        "2d0f10c: mov w3, wzr",
+        "2d0f110: mov w4, #1",
+        "2d0f114: mov w5, wzr",
+        "2d0f118: mov w6, wzr",
+        "2d0f11c: ldr x8, [x8, #0x4b8]",
+        "2d0f120: mov w19, #1",
+        "2d0f124: blr x8",
+        "2d0f128: b #0x2d0f0f8"
+      ]
+    },
+    {
+      "name": "complete FSM caller",
+      "rva": "0x31f3334",
+      "length": 624,
+      "bytesHex": "fe5fbda9f65701a9f44f02a9c8c200f0f50300aac0409052f303042ae019a072f40303aa08e544f900013fd6a80a40b9b7320091087d1e5368000035e80317aa02000014e80240f9090d40f9284940b91f050031c0020054291540f9292540f92ab140b929d102914b7d1e534b000034290140f94a3900120b0380524a050051087d0b9b4a7dab9b29696af8295940f9206968f8080040f9081540f900013fd6080040f9a80000b50d00001420c10091080040f9480100b4080d40b9090840b91f01096bc1000054a80a40b9087d1e53e8000035e80317aa06000014f44f42a9f65741a9fe5fc3a8c0035fd6e80240f9090d40f9284940b91f05003180020054291540f9292540f92ab140b929d102914b7d1e534b000034290140f94a3900120b0380524a050051087d0b9b4a7dab9b29696af8295940f9206968f8080040f9081540f900013fd60200001420c10091080040f908b940f9165540f9d60100b4c90e40b908b140b93f01086b41010054c852433908010035c8b24239c8000034a80a40b9087d1e5328020035e80317aa10000014a80a40b9087d1e5348000034f70240f9e8420091000140f9a8ca00d0e10314aae203132af44f42a9f65741a9035d44f9fe5fc3a860001fd6e80240f9090d40f9284940b91f050031a0020054291540f9292540f92ab140b929d102914b7d1e534b000034290140f94a3900120b0380524a050051087d0b9b4a7dab9b29696af8295940f9206968f8080040f9081540f900013fd6e10300aa0200001421c10091a8c60090e00316aae2031f2ae3031f2a24008052e5031f2a085d42f9e6031f2a00013fd6a80a40b9087d1e5348000034f70240f9e8220091cfffff17",
+      "sha256": "0ff21b7a207461ea63ca17a15e3feee83c3820efe675963d243a9356b118cc86",
+      "instructions": [
+        "31f3334: stp x30, x23, [sp, #-0x30]!",
+        "31f3338: stp x22, x21, [sp, #0x10]",
+        "31f333c: stp x20, x19, [sp, #0x20]",
+        "31f3340: adrp x8, #0x4a4e000",
+        "31f3344: mov x21, x0",
+        "31f3348: mov w0, #0x8206",
+        "31f334c: mov w19, w4",
+        "31f3350: movk w0, #0xcf, lsl #16",
+        "31f3354: mov x20, x3",
+        "31f3358: ldr x8, [x8, #0x9c8]",
+        "31f335c: blr x8",
+        "31f3360: ldr w8, [x21, #8]",
+        "31f3364: add x23, x21, #0xc",
+        "31f3368: lsr w8, w8, #0x1e",
+        "31f336c: cbnz w8, #0x31f3378",
+        "31f3370: mov x8, x23",
+        "31f3374: b #0x31f337c",
+        "31f3378: ldr x8, [x23]",
+        "31f337c: ldr x9, [x8, #0x18]",
+        "31f3380: ldr w8, [x9, #0x48]",
+        "31f3384: cmn w8, #1",
+        "31f3388: b.eq #0x31f33e0",
+        "31f338c: ldr x9, [x9, #0x28]",
+        "31f3390: ldr x9, [x9, #0x48]",
+        "31f3394: ldr w10, [x9, #0xb0]",
+        "31f3398: add x9, x9, #0xb4",
+        "31f339c: lsr w11, w10, #0x1e",
+        "31f33a0: cbz w11, #0x31f33a8",
+        "31f33a4: ldr x9, [x9]",
+        "31f33a8: and w10, w10, #0x7fff",
+        "31f33ac: mov w11, #0x18",
+        "31f33b0: sub w10, w10, #1",
+        "31f33b4: mul x8, x8, x11",
+        "31f33b8: umull x10, w10, w11",
+        "31f33bc: ldr x9, [x9, x10]",
+        "31f33c0: ldr x9, [x9, #0xb0]",
+        "31f33c4: ldr x0, [x9, x8]",
+        "31f33c8: ldr x8, [x0]",
+        "31f33cc: ldr x8, [x8, #0x28]",
+        "31f33d0: blr x8",
+        "31f33d4: ldr x8, [x0]",
+        "31f33d8: cbnz x8, #0x31f33ec",
+        "31f33dc: b #0x31f3410",
+        "31f33e0: add x0, x9, #0x30",
+        "31f33e4: ldr x8, [x0]",
+        "31f33e8: cbz x8, #0x31f3410",
+        "31f33ec: ldr w8, [x8, #0xc]",
+        "31f33f0: ldr w9, [x0, #8]",
+        "31f33f4: cmp w8, w9",
+        "31f33f8: b.ne #0x31f3410",
+        "31f33fc: ldr w8, [x21, #8]",
+        "31f3400: lsr w8, w8, #0x1e",
+        "31f3404: cbnz w8, #0x31f3420",
+        "31f3408: mov x8, x23",
+        "31f340c: b #0x31f3424",
+        "31f3410: ldp x20, x19, [sp, #0x20]",
+        "31f3414: ldp x22, x21, [sp, #0x10]",
+        "31f3418: ldp x30, x23, [sp], #0x30",
+        "31f341c: ret ",
+        "31f3420: ldr x8, [x23]",
+        "31f3424: ldr x9, [x8, #0x18]",
+        "31f3428: ldr w8, [x9, #0x48]",
+        "31f342c: cmn w8, #1",
+        "31f3430: b.eq #0x31f3480",
+        "31f3434: ldr x9, [x9, #0x28]",
+        "31f3438: ldr x9, [x9, #0x48]",
+        "31f343c: ldr w10, [x9, #0xb0]",
+        "31f3440: add x9, x9, #0xb4",
+        "31f3444: lsr w11, w10, #0x1e",
+        "31f3448: cbz w11, #0x31f3450",
+        "31f344c: ldr x9, [x9]",
+        "31f3450: and w10, w10, #0x7fff",
+        "31f3454: mov w11, #0x18",
+        "31f3458: sub w10, w10, #1",
+        "31f345c: mul x8, x8, x11",
+        "31f3460: umull x10, w10, w11",
+        "31f3464: ldr x9, [x9, x10]",
+        "31f3468: ldr x9, [x9, #0xb0]",
+        "31f346c: ldr x0, [x9, x8]",
+        "31f3470: ldr x8, [x0]",
+        "31f3474: ldr x8, [x8, #0x28]",
+        "31f3478: blr x8",
+        "31f347c: b #0x31f3484",
+        "31f3480: add x0, x9, #0x30",
+        "31f3484: ldr x8, [x0]",
+        "31f3488: ldr x8, [x8, #0x170]",
+        "31f348c: ldr x22, [x8, #0xa8]",
+        "31f3490: cbz x22, #0x31f34c8",
+        "31f3494: ldr w9, [x22, #0xc]",
+        "31f3498: ldr w8, [x8, #0xb0]",
+        "31f349c: cmp w9, w8",
+        "31f34a0: b.ne #0x31f34c8",
+        "31f34a4: ldrb w8, [x22, #0xd4]",
+        "31f34a8: cbnz w8, #0x31f34c8",
+        "31f34ac: ldrb w8, [x22, #0xac]",
+        "31f34b0: cbz w8, #0x31f34c8",
+        "31f34b4: ldr w8, [x21, #8]",
+        "31f34b8: lsr w8, w8, #0x1e",
+        "31f34bc: cbnz w8, #0x31f3500",
+        "31f34c0: mov x8, x23",
+        "31f34c4: b #0x31f3504",
+        "31f34c8: ldr w8, [x21, #8]",
+        "31f34cc: lsr w8, w8, #0x1e",
+        "31f34d0: cbz w8, #0x31f34d8",
+        "31f34d4: ldr x23, [x23]",
+        "31f34d8: add x8, x23, #0x10",
+        "31f34dc: ldr x0, [x8]",
+        "31f34e0: adrp x8, #0x4b49000",
+        "31f34e4: mov x1, x20",
+        "31f34e8: mov w2, w19",
+        "31f34ec: ldp x20, x19, [sp, #0x20]",
+        "31f34f0: ldp x22, x21, [sp, #0x10]",
+        "31f34f4: ldr x3, [x8, #0x8b8]",
+        "31f34f8: ldp x30, x23, [sp], #0x30",
+        "31f34fc: br x3",
+        "31f3500: ldr x8, [x23]",
+        "31f3504: ldr x9, [x8, #0x18]",
+        "31f3508: ldr w8, [x9, #0x48]",
+        "31f350c: cmn w8, #1",
+        "31f3510: b.eq #0x31f3564",
+        "31f3514: ldr x9, [x9, #0x28]",
+        "31f3518: ldr x9, [x9, #0x48]",
+        "31f351c: ldr w10, [x9, #0xb0]",
+        "31f3520: add x9, x9, #0xb4",
+        "31f3524: lsr w11, w10, #0x1e",
+        "31f3528: cbz w11, #0x31f3530",
+        "31f352c: ldr x9, [x9]",
+        "31f3530: and w10, w10, #0x7fff",
+        "31f3534: mov w11, #0x18",
+        "31f3538: sub w10, w10, #1",
+        "31f353c: mul x8, x8, x11",
+        "31f3540: umull x10, w10, w11",
+        "31f3544: ldr x9, [x9, x10]",
+        "31f3548: ldr x9, [x9, #0xb0]",
+        "31f354c: ldr x0, [x9, x8]",
+        "31f3550: ldr x8, [x0]",
+        "31f3554: ldr x8, [x8, #0x28]",
+        "31f3558: blr x8",
+        "31f355c: mov x1, x0",
+        "31f3560: b #0x31f3568",
+        "31f3564: add x1, x9, #0x30",
+        "31f3568: adrp x8, #0x4ac7000",
+        "31f356c: mov x0, x22",
+        "31f3570: mov w2, wzr",
+        "31f3574: mov w3, wzr",
+        "31f3578: mov w4, #1",
+        "31f357c: mov w5, wzr",
+        "31f3580: ldr x8, [x8, #0x4b8]",
+        "31f3584: mov w6, wzr",
+        "31f3588: blr x8",
+        "31f358c: ldr w8, [x21, #8]",
+        "31f3590: lsr w8, w8, #0x1e",
+        "31f3594: cbz w8, #0x31f359c",
+        "31f3598: ldr x23, [x23]",
+        "31f359c: add x8, x23, #8",
+        "31f35a0: b #0x31f34dc"
+      ]
+    },
+    {
+      "name": "complete common-frame producer",
+      "rva": "0x2c5fd2c",
+      "length": 420,
+      "bytesHex": "fe0f1ef8f44f01a968ef00f0f40301aaf30300aa0170039180009052082545f9801da07200013fd668724339e806003468ea40b96801003429f9009029612991290140f9290140f929d141f9298140b93f01086b620000542800805268b2033968d64339a8000034684e40b92900805268fa00b969f20339602a40f9890240f9685a40b91f0009eb81000054890a40b91f01096b20030054600100b4090c40b93f01086b01010054080840b908050071080800b981000054080040f9080940f900013fd6880240f9682a00f9890640f9692e00f98a0a40f96a3200f9e80000b40a0d40b95f01096b81000054090940b929050011090900b9280080527f52033968b202392500001468da423968040034602a40f9890240f9685a40b91f0009eb81000054890a40b91f01096b20030054600100b4090c40b93f01086b01010054080840b908050071080800b981000054080040f9080940f900013fd6880240f9682a00f9890640f9692e00f98a0a40f96a3200f9e80000b40a0d40b95f01096b81000054090940b929050011090900b92800805268b200b9f44f41a9fe0742f8c0035fd6",
+      "sha256": "f73978ee0b05742f4c392c6364a86a1c79c43f32a4507f40c7e52e20887d6885",
+      "instructions": [
+        "2c5fd2c: str x30, [sp, #-0x20]!",
+        "2c5fd30: stp x20, x19, [sp, #0x10]",
+        "2c5fd34: adrp x8, #0x4a4e000",
+        "2c5fd38: mov x20, x1",
+        "2c5fd3c: mov x19, x0",
+        "2c5fd40: add x1, x0, #0xdc",
+        "2c5fd44: mov w0, #0x8004",
+        "2c5fd48: ldr x8, [x8, #0xa48]",
+        "2c5fd4c: movk w0, #0xec, lsl #16",
+        "2c5fd50: blr x8",
+        "2c5fd54: ldrb w8, [x19, #0xdc]",
+        "2c5fd58: cbz w8, #0x2c5fe34",
+        "2c5fd5c: ldr w8, [x19, #0xe8]",
+        "2c5fd60: cbz w8, #0x2c5fd8c",
+        "2c5fd64: adrp x9, #0x4b83000",
+        "2c5fd68: add x9, x9, #0xa58",
+        "2c5fd6c: ldr x9, [x9]",
+        "2c5fd70: ldr x9, [x9]",
+        "2c5fd74: ldr x9, [x9, #0x3a0]",
+        "2c5fd78: ldr w9, [x9, #0x80]",
+        "2c5fd7c: cmp w9, w8",
+        "2c5fd80: b.hs #0x2c5fd8c",
+        "2c5fd84: mov w8, #1",
+        "2c5fd88: strb w8, [x19, #0xec]",
+        "2c5fd8c: ldrb w8, [x19, #0xf5]",
+        "2c5fd90: cbz w8, #0x2c5fda4",
+        "2c5fd94: ldr w8, [x19, #0x4c]",
+        "2c5fd98: mov w9, #1",
+        "2c5fd9c: str w8, [x19, #0xf8]",
+        "2c5fda0: strb w9, [x19, #0xfc]",
+        "2c5fda4: ldr x0, [x19, #0x50]",
+        "2c5fda8: ldr x9, [x20]",
+        "2c5fdac: ldr w8, [x19, #0x58]",
+        "2c5fdb0: cmp x0, x9",
+        "2c5fdb4: b.ne #0x2c5fdc4",
+        "2c5fdb8: ldr w9, [x20, #8]",
+        "2c5fdbc: cmp w8, w9",
+        "2c5fdc0: b.eq #0x2c5fe24",
+        "2c5fdc4: cbz x0, #0x2c5fdf0",
+        "2c5fdc8: ldr w9, [x0, #0xc]",
+        "2c5fdcc: cmp w9, w8",
+        "2c5fdd0: b.ne #0x2c5fdf0",
+        "2c5fdd4: ldr w8, [x0, #8]",
+        "2c5fdd8: subs w8, w8, #1",
+        "2c5fddc: str w8, [x0, #8]",
+        "2c5fde0: b.ne #0x2c5fdf0",
+        "2c5fde4: ldr x8, [x0]",
+        "2c5fde8: ldr x8, [x8, #0x10]",
+        "2c5fdec: blr x8",
+        "2c5fdf0: ldr x8, [x20]",
+        "2c5fdf4: str x8, [x19, #0x50]",
+        "2c5fdf8: ldr x9, [x20, #8]",
+        "2c5fdfc: str x9, [x19, #0x58]",
+        "2c5fe00: ldr x10, [x20, #0x10]",
+        "2c5fe04: str x10, [x19, #0x60]",
+        "2c5fe08: cbz x8, #0x2c5fe24",
+        "2c5fe0c: ldr w10, [x8, #0xc]",
+        "2c5fe10: cmp w10, w9",
+        "2c5fe14: b.ne #0x2c5fe24",
+        "2c5fe18: ldr w9, [x8, #8]",
+        "2c5fe1c: add w9, w9, #1",
+        "2c5fe20: str w9, [x8, #8]",
+        "2c5fe24: mov w8, #1",
+        "2c5fe28: strb wzr, [x19, #0xd4]",
+        "2c5fe2c: strb w8, [x19, #0xac]",
+        "2c5fe30: b #0x2c5fec4",
+        "2c5fe34: ldrb w8, [x19, #0xb6]",
+        "2c5fe38: cbz w8, #0x2c5fec4",
+        "2c5fe3c: ldr x0, [x19, #0x50]",
+        "2c5fe40: ldr x9, [x20]",
+        "2c5fe44: ldr w8, [x19, #0x58]",
+        "2c5fe48: cmp x0, x9",
+        "2c5fe4c: b.ne #0x2c5fe5c",
+        "2c5fe50: ldr w9, [x20, #8]",
+        "2c5fe54: cmp w8, w9",
+        "2c5fe58: b.eq #0x2c5febc",
+        "2c5fe5c: cbz x0, #0x2c5fe88",
+        "2c5fe60: ldr w9, [x0, #0xc]",
+        "2c5fe64: cmp w9, w8",
+        "2c5fe68: b.ne #0x2c5fe88",
+        "2c5fe6c: ldr w8, [x0, #8]",
+        "2c5fe70: subs w8, w8, #1",
+        "2c5fe74: str w8, [x0, #8]",
+        "2c5fe78: b.ne #0x2c5fe88",
+        "2c5fe7c: ldr x8, [x0]",
+        "2c5fe80: ldr x8, [x8, #0x10]",
+        "2c5fe84: blr x8",
+        "2c5fe88: ldr x8, [x20]",
+        "2c5fe8c: str x8, [x19, #0x50]",
+        "2c5fe90: ldr x9, [x20, #8]",
+        "2c5fe94: str x9, [x19, #0x58]",
+        "2c5fe98: ldr x10, [x20, #0x10]",
+        "2c5fe9c: str x10, [x19, #0x60]",
+        "2c5fea0: cbz x8, #0x2c5febc",
+        "2c5fea4: ldr w10, [x8, #0xc]",
+        "2c5fea8: cmp w10, w9",
+        "2c5feac: b.ne #0x2c5febc",
+        "2c5feb0: ldr w9, [x8, #8]",
+        "2c5feb4: add w9, w9, #1",
+        "2c5feb8: str w9, [x8, #8]",
+        "2c5febc: mov w8, #1",
+        "2c5fec0: str w8, [x19, #0xb0]",
+        "2c5fec4: ldp x20, x19, [sp, #0x10]",
+        "2c5fec8: ldr x30, [sp], #0x20",
+        "2c5fecc: ret "
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "caller": "actor-context",
+      "state": "skill-only",
+      "skillOnlyFlags": {
+        "d4": 0,
+        "commonAC": 0
+      },
+      "flags": {
+        "d4": 0,
+        "commonAC": 0,
+        "ignoredCommon": false
+      },
+      "calls": [],
+      "returned": 0,
+      "slotsBefore": [
+        2,
+        3
+      ],
+      "slotsAfter": [
+        2,
+        3
+      ]
+    },
+    {
+      "caller": "actor-context",
+      "state": "common-present",
+      "skillOnlyFlags": {
+        "d4": 0,
+        "commonAC": 0
+      },
+      "flags": {
+        "d4": 0,
+        "commonAC": 1,
+        "ignoredCommon": true
+      },
+      "calls": [
+        {
+          "kind": "cache-use-endpoint",
+          "cache": true,
+          "actor": true,
+          "actorGeneration": 7,
+          "flags": [
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "returned": 1,
+      "slotsBefore": [
+        2,
+        3
+      ],
+      "slotsAfter": [
+        2,
+        3
+      ]
+    },
+    {
+      "caller": "actor-context",
+      "state": "common-cleared",
+      "skillOnlyFlags": {
+        "d4": 0,
+        "commonAC": 0
+      },
+      "flags": {
+        "d4": 0,
+        "commonAC": 0,
+        "ignoredCommon": true
+      },
+      "calls": [],
+      "returned": 0,
+      "slotsBefore": [
+        2,
+        3
+      ],
+      "slotsAfter": [
+        2,
+        3
+      ]
+    },
+    {
+      "caller": "actor-context",
+      "state": "no-pending",
+      "skillOnlyFlags": {
+        "d4": 0,
+        "commonAC": 0
+      },
+      "flags": {
+        "d4": 1,
+        "commonAC": 1,
+        "ignoredCommon": false
+      },
+      "calls": [],
+      "returned": 0,
+      "slotsBefore": [
+        2,
+        3
+      ],
+      "slotsAfter": [
+        2,
+        3
+      ]
+    },
+    {
+      "caller": "actor-context",
+      "state": "invalid-cache-generation",
+      "skillOnlyFlags": {
+        "d4": 0,
+        "commonAC": 0
+      },
+      "flags": {
+        "d4": 0,
+        "commonAC": 1,
+        "ignoredCommon": true
+      },
+      "calls": [],
+      "returned": 0,
+      "slotsBefore": [
+        2,
+        3
+      ],
+      "slotsAfter": [
+        2,
+        3
+      ]
+    },
+    {
+      "caller": "actor-context",
+      "state": "null-cache",
+      "skillOnlyFlags": {
+        "d4": 0,
+        "commonAC": 0
+      },
+      "flags": {
+        "d4": 0,
+        "commonAC": 1,
+        "ignoredCommon": true
+      },
+      "calls": [],
+      "returned": 0,
+      "slotsBefore": [
+        2,
+        3
+      ],
+      "slotsAfter": [
+        2,
+        3
+      ]
+    },
+    {
+      "caller": "FSM",
+      "state": "skill-only",
+      "skillOnlyFlags": {
+        "d4": 0,
+        "commonAC": 0
+      },
+      "flags": {
+        "d4": 0,
+        "commonAC": 0,
+        "ignoredCommon": false
+      },
+      "calls": [
+        {
+          "kind": "FSM-continuation-endpoint",
+          "branch": "other",
+          "payload": 4660,
+          "status": 23
+        }
+      ],
+      "returned": 119,
+      "slotsBefore": [
+        2,
+        3
+      ],
+      "slotsAfter": [
+        2,
+        3
+      ]
+    },
+    {
+      "caller": "FSM",
+      "state": "common-present",
+      "skillOnlyFlags": {
+        "d4": 0,
+        "commonAC": 0
+      },
+      "flags": {
+        "d4": 0,
+        "commonAC": 1,
+        "ignoredCommon": true
+      },
+      "calls": [
+        {
+          "kind": "cache-use-endpoint",
+          "cache": true,
+          "actor": true,
+          "actorGeneration": 7,
+          "flags": [
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "FSM-continuation-endpoint",
+          "branch": "common",
+          "payload": 4660,
+          "status": 23
+        }
+      ],
+      "returned": 119,
+      "slotsBefore": [
+        2,
+        3
+      ],
+      "slotsAfter": [
+        2,
+        3
+      ]
+    },
+    {
+      "caller": "FSM",
+      "state": "common-cleared",
+      "skillOnlyFlags": {
+        "d4": 0,
+        "commonAC": 0
+      },
+      "flags": {
+        "d4": 0,
+        "commonAC": 0,
+        "ignoredCommon": true
+      },
+      "calls": [
+        {
+          "kind": "FSM-continuation-endpoint",
+          "branch": "other",
+          "payload": 4660,
+          "status": 23
+        }
+      ],
+      "returned": 119,
+      "slotsBefore": [
+        2,
+        3
+      ],
+      "slotsAfter": [
+        2,
+        3
+      ]
+    },
+    {
+      "caller": "FSM",
+      "state": "no-pending",
+      "skillOnlyFlags": {
+        "d4": 0,
+        "commonAC": 0
+      },
+      "flags": {
+        "d4": 1,
+        "commonAC": 1,
+        "ignoredCommon": false
+      },
+      "calls": [
+        {
+          "kind": "FSM-continuation-endpoint",
+          "branch": "other",
+          "payload": 4660,
+          "status": 23
+        }
+      ],
+      "returned": 119,
+      "slotsBefore": [
+        2,
+        3
+      ],
+      "slotsAfter": [
+        2,
+        3
+      ]
+    },
+    {
+      "caller": "FSM",
+      "state": "invalid-cache-generation",
+      "skillOnlyFlags": {
+        "d4": 0,
+        "commonAC": 0
+      },
+      "flags": {
+        "d4": 0,
+        "commonAC": 1,
+        "ignoredCommon": true
+      },
+      "calls": [
+        {
+          "kind": "FSM-continuation-endpoint",
+          "branch": "other",
+          "payload": 4660,
+          "status": 23
+        }
+      ],
+      "returned": 119,
+      "slotsBefore": [
+        2,
+        3
+      ],
+      "slotsAfter": [
+        2,
+        3
+      ]
+    },
+    {
+      "caller": "FSM",
+      "state": "null-cache",
+      "skillOnlyFlags": {
+        "d4": 0,
+        "commonAC": 0
+      },
+      "flags": {
+        "d4": 0,
+        "commonAC": 1,
+        "ignoredCommon": true
+      },
+      "calls": [
+        {
+          "kind": "FSM-continuation-endpoint",
+          "branch": "other",
+          "payload": 4660,
+          "status": 23
+        }
+      ],
+      "returned": 119,
+      "slotsBefore": [
+        2,
+        3
+      ],
+      "slotsAfter": [
+        2,
+        3
+      ]
+    }
+  ],
+  "contract": [
+    "Both complete callers require a valid cache component reference, no-pendingD4==0 and common-frame flagAC!=0 before making one cache-use call. A nonempty skill list alone is insufficient.",
+    "Actual original skill admission/storage produces slots2/3 withD4=0 andAC=0. Prepared common producer2c5fd2c setsAC=1; original common clear2c61790 resets it. Source-common classification/dispatch remains admitted.",
+    "Both pass flags2/3/5/6=0,4=1. The cache-use endpoint returnsfalse; actor-context caller still returns1 and FSM chooses its common continuation. Neither return nor continuation proves a successfully accepted replay.",
+    "No extra skill-only drain/retry is justified by these two callers. Their scheduling, actual tree/class installation, externalAC writers, control-protection2c620d8 and all other cache-use callers remain separate joins."
+  ],
+  "limits": [
+    "Prepared direct actor reference branch (FSM context index-1); indexed/indirect parameter storage is present in original bytes but not claimed exercised.",
+    "Profiling hook remains unchanged, cache-use body and FSM continuation are explicit endpoints. Existing independent source proof covers cache-use attempts. No common command execution, target repair, global input ordering or mobile performance claim."
+  ]
+}

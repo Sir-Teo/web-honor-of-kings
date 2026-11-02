@@ -42,6 +42,13 @@ test('a ready replay that fails its mana gate still consumes one frame and prese
  const f=fixture();f.action(66);assert.equal(f.request(1),'buffered');f.p.mana=0;const old=f.root();f.action(285);assert.equal(old.ended,true);assert.equal(f.cache().inspect().rejected,1);assert.equal(f.cache().inspect().frames.length,0);assert.equal(f.g.renderState().angelaS2Root.accepted,0);assert.equal(f.p.cooldowns[1],0);assert.equal(f.p.mana,0);assert.equal(f.g.projectiles.filter(p=>p.nativeMotion).length,5);
 });
 
+test('an unready skill attempt never starts a synthetic idle retry after the parent completes',()=>{
+ const f=fixture();f.action(66);assert.equal(f.request(1),'buffered');f.action(66);assert.equal(f.request(2),'buffered');f.p.cooldowns[1]=5;f.action(264);
+ assert.equal(f.cache().inspect().unready,1);assert.deepEqual(f.cache().inspect().frames.map(f=>f.slot),[3]);
+ for(let i=0;i<12;i++)f.action(66);
+ assert.equal(f.root().ended,true);assert.equal(f.g.renderState().angelaR.accepted,0);assert.equal(f.cache().inspect().uses,1);assert.deepEqual(f.cache().inspect().frames.map(f=>f.slot),[3]);
+});
+
 test('parent stop preserves cached skills for a later cache Tick; generation reset drops its own cache',()=>{
  const f=fixture();f.action(66);assert.equal(f.request(2),'buffered');f.g.interruptCurrentSkill(f.p);f.g.flushTargetActionStops('post');assert.equal(f.cache().inspect().enabled,false);assert.equal(f.cache().inspect().frames.length,1);f.action(400);assert.equal(f.g.renderState().angelaR.accepted,0);assert.equal(f.request(1),'cast');f.action(301);assert.equal(f.g.renderState().angelaR.accepted,1);
  const reset=fixture();reset.action(66);assert.equal(reset.request(1),'buffered');reset.g.resetAngelaCastGeneration(reset.p);assert.equal(reset.g.angelaInputCaches.has(reset.p),false);assert.equal(reset.view().actors.length,0);assert.equal(reset.g.renderState().angelaS2Root.accepted,0);
