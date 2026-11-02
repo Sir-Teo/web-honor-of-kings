@@ -38,6 +38,7 @@ import {nativeHeroRegenerationPulse,nativeHeroRegenerationProperty16Prepared,nat
 import {BROWSER_HERO_REGENERATION_PROFILE} from './browser-hero-regeneration-profile';
 import {nativeManaRegenerationStep,nativeManaRegenerationProperty32Prepared} from './native-mana-regeneration';
 import {BROWSER_MANA_REGENERATION_PROFILE} from './browser-mana-regeneration-profile';
+import {nativeHeroReviveResourcesPrepared} from './native-hero-revive';
 import {BrowserRecovery,type BrowserRecoveryHost} from './browser-recovery';
 import {BrowserRecall} from './browser-recall';
 import {BrowserFlash,type BrowserFlashHost} from './browser-flash';
@@ -4636,6 +4637,17 @@ export class Game {
     unit.mana=mana;
   }
 
+  private restoreHeroReviveResources(unit:Unit){
+    if(!unit.heroId){unit.hp=unit.maxHp;unit.mana=unit.maxMana;return;}
+    const resourceKind=BROWSER_MANA_REGENERATION_PROFILE.rows[getHero(unit.heroId).officialId as 142|166|169].energyType;
+    // Full HP remains an explicit browser choice: the native HP-default
+    // literal is unbound. MP10000 and ratio mode1 are source immediate defaults.
+    const resources=nativeHeroReviveResourcesPrepared({maximumHP:Math.trunc(unit.maxHp),maximumMana:Math.trunc(unit.maxMana),
+      currentMana:Math.trunc(unit.mana),healthRatio:10000,resourceKind},
+      {unmodifiedRestorationGettersAndObservers:true,ordinaryHpSetterAccepted:true});
+    unit.hp=resources.health;if(resources.mana!==null)unit.mana=resources.mana;
+  }
+
   private advanceActors(dt:number,waveDelta:number,sourcePhases:boolean){
     // Source counter5c advances before logic/micro consumers. This Actor-pass
     // epoch supplies the same observed value for AI, including the legacy seam.
@@ -4706,7 +4718,7 @@ export class Game {
             this.resetHouYiUltimateGeneration(unit);
             this.resetAngelaCastGeneration(unit);
             this.angelaR.delete(unit);this.clearAngelaRSelfEffect(unit);
-            unit.dead = false; unit.nativeElevation=0; unit.hp = unit.maxHp; unit.mana = unit.maxMana; unit.channel = 0; unit.forbidMove = 0; unit.immune = 0; unit.shield = 0; unit.stun = 0; unit.silence = 0; unit.charge = 0; unit.volley = 0; unit.attackStacks = 0; this.angelaMovement.get(unit)?.stop(); this.angelaMovement.delete(unit); unit.burns = {}; unit.auxiliaryBurns = {}; this.cinderControls.delete(unit); this.afterglowSlows.delete(unit); this.basicReplacements.delete(unit); this.arthurChargeReplacements.delete(unit); this.arthurSelf.get(unit)?.reset(); this.arthurSelf.delete(unit); this.arthurBasicControls.delete(unit); this.arthurChargedRoots=this.arthurChargedRoots.filter(cast=>cast.source!==unit.id); this.arthurChargedPrimary.removeTarget(unit.id); this.arthurChargedPrimary.removeSource(unit.id); this.arthurSilence.removeTarget(unit.id); this.arthurSilence.removeSource(unit.id); this.arthurPendingRootCommands=this.arthurPendingRootCommands.filter(request=>request.target!==unit.id&&request.source!==unit.id); this.arthurMarks.removeTarget(unit.id); this.arthurBasicCasts=this.arthurBasicCasts.filter(c=>c.source!==unit.id); this.arthurBasicHurts.removeTarget(unit.id); this.houYiPassives.delete(unit); this.houYiVolleys.delete(unit); unit.animationName = ''; unit.animationSequence++; unit.pos = { ...unit.spawn }; unit.pathIndex = 1;
+            unit.dead = false; unit.nativeElevation=0; this.restoreHeroReviveResources(unit); unit.channel = 0; unit.forbidMove = 0; unit.immune = 0; unit.shield = 0; unit.stun = 0; unit.silence = 0; unit.charge = 0; unit.volley = 0; unit.attackStacks = 0; this.angelaMovement.get(unit)?.stop(); this.angelaMovement.delete(unit); unit.burns = {}; unit.auxiliaryBurns = {}; this.cinderControls.delete(unit); this.afterglowSlows.delete(unit); this.basicReplacements.delete(unit); this.arthurChargeReplacements.delete(unit); this.arthurSelf.get(unit)?.reset(); this.arthurSelf.delete(unit); this.arthurBasicControls.delete(unit); this.arthurChargedRoots=this.arthurChargedRoots.filter(cast=>cast.source!==unit.id); this.arthurChargedPrimary.removeTarget(unit.id); this.arthurChargedPrimary.removeSource(unit.id); this.arthurSilence.removeTarget(unit.id); this.arthurSilence.removeSource(unit.id); this.arthurPendingRootCommands=this.arthurPendingRootCommands.filter(request=>request.target!==unit.id&&request.source!==unit.id); this.arthurMarks.removeTarget(unit.id); this.arthurBasicCasts=this.arthurBasicCasts.filter(c=>c.source!==unit.id); this.arthurBasicHurts.removeTarget(unit.id); this.houYiPassives.delete(unit); this.houYiVolleys.delete(unit); unit.animationName = ''; unit.animationSequence++; unit.pos = { ...unit.spawn }; unit.pathIndex = 1;
             if (unit.player) {unit.nativeElevation=0;this.playerNavigation.reset();this.announcement = { text: 'BACK IN THE FIGHT', subtext: 'Your legend continues', life: 2 };}
           }
         }

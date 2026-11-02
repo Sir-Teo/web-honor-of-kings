@@ -61,3 +61,24 @@ test('duel prepared death stays dead for122 ticks, revives on123 and exports a r
     assert.equal(SimulationSession.fromReplay(s.toReplay()).matched, true);
   }
 });
+
+test('configured player and bot revival uses integer HP/Magic restoration and preserves NoEnergy',()=>{
+  for(const hero of ['arthur','angela','hou-yi'])for(const player of [true,false]){
+    const {g,p,t}=fixture(hero),victim=player?p:t,source=player?t:p;
+    victim.heroId=hero;victim.maxHp=1000.75;victim.maxMana=640.75;victim.mana=123.75;
+    g.killUnit(source,victim);victim.respawn=.001;
+    g.updateNativeLogic(66);g.updateNativeActors(66);
+    assert.equal(victim.dead,false);assert.equal(victim.hp,1000);
+    assert.equal(victim.mana,hero==='arthur'?123.75:640,hero+(player?' player':' bot'));
+  }
+});
+
+test('revival preserves the retained Magic recovery remainder and existing cooldowns',()=>{
+  const {g,p,t}=fixture();p.pos={x:765,y:1089};p.mana=10;p.cooldowns=[2,3,4];
+  g.manaRegeneration.set(p,{remainingMs:777});g.killUnit(t,p);p.respawn=.001;
+  g.updateNativeLogic(66);g.updateNativeActors(66);
+  assert.equal(p.mana,p.maxMana);assert.equal(g.renderState().manaRegeneration.playerRemainingMs,711);
+  assert.ok(p.cooldowns.every(value=>value>0));
+  g.updateNativeLogic(66);g.updateNativeActors(66);
+  assert.equal(g.renderState().manaRegeneration.playerRemainingMs,645);
+});

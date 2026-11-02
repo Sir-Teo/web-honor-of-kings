@@ -1,0 +1,554 @@
+{
+  "schemaVersion": 1,
+  "scope": "Original controller revival resource stage and integer initializer; prepared HP policy, source MP default, no full revival claim.",
+  "imageSha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40",
+  "relocationImageSha256": "faa93bebc938dc2161d883adf447035b59610129ca3aa56ce2ad48fee4fa29ea",
+  "dependencies": [
+    {
+      "url": "/reference/native-entities/hero-respawn-clock.json",
+      "sha256": "64e64f90706ed68933a26fa9e3b329bc39ba72a39dcb56dbbcb33b890726d0da"
+    },
+    {
+      "url": "/reference/native-equipment/energy-factory.json",
+      "sha256": "62c5f70df74bccf7c86f9b1c601f1510e8fbd2ec1d2df983cda49ec9fe2cfb21"
+    },
+    {
+      "url": "/reference/native-combat/hero-regeneration-rows-setter.json",
+      "sha256": "d3389f477e6978a1b83c5a8c2e2819f2b0d302e7a9a134622951b0dac717cfbc"
+    },
+    {
+      "url": "/reference/native-combat/mana-regeneration.json",
+      "sha256": "1a6502bd9db8deec4c798d3f21e37232b4d8d013f14670b8f30152e11af1c61b"
+    }
+  ],
+  "relocationSlots": [
+    {
+      "slotRva": "0x4b2b100",
+      "targetRva": "0x3598998"
+    },
+    {
+      "slotRva": "0x48afaf8",
+      "targetRva": "0x35a2f10"
+    },
+    {
+      "slotRva": "0x4b2b938",
+      "targetRva": "0x35a2480"
+    },
+    {
+      "slotRva": "0x4b2a690",
+      "targetRva": "0x358dac8"
+    },
+    {
+      "slotRva": "0x48af968",
+      "targetRva": "0x358ca30"
+    },
+    {
+      "slotRva": "0x4b2a5f0",
+      "targetRva": "0x358c898"
+    },
+    {
+      "slotRva": "0x4aeb9a0",
+      "targetRva": "0x2fcdbac"
+    },
+    {
+      "slotRva": "0x476b5e0",
+      "targetRva": "0x2f75534"
+    },
+    {
+      "slotRva": "0x4ae7370",
+      "targetRva": "0x2f754c8"
+    },
+    {
+      "slotRva": "0x476b768",
+      "targetRva": "0x2f7589c"
+    },
+    {
+      "slotRva": "0x4ae73e8",
+      "targetRva": "0x2f75898"
+    },
+    {
+      "slotRva": "0x476b560",
+      "targetRva": "0x2f73510"
+    },
+    {
+      "slotRva": "0x4ae6f38",
+      "targetRva": "0x2f733b4"
+    },
+    {
+      "slotRva": "0x4bdadb0",
+      "targetRva": "0x40d46cc"
+    },
+    {
+      "slotRva": "0x4ae7128",
+      "targetRva": "0x2f73e3c"
+    },
+    {
+      "slotRva": "0x476b5f8",
+      "targetRva": "0x2f743b0"
+    },
+    {
+      "slotRva": "0x4ae71a8",
+      "targetRva": "0x2f74284"
+    },
+    {
+      "slotRva": "0x476b600",
+      "targetRva": "0x2f743c0"
+    },
+    {
+      "slotRva": "0x4ae71b8",
+      "targetRva": "0x2f743bc"
+    }
+  ],
+  "fixtures": [
+    {
+      "input": {
+        "maximumHP": 3328,
+        "maximumMana": 640,
+        "currentMana": 0,
+        "healthValue": 10000,
+        "manaValue": 10000,
+        "resourceKind": 0,
+        "ratioMode": true,
+        "validEnergy": true
+      },
+      "requestedHP": 3328,
+      "storedMana": 640,
+      "manaNotifications": [
+        {
+          "desired": 640,
+          "notify": 0
+        }
+      ],
+      "recoveryCountdownBefore": 777,
+      "recoveryCountdownAfter": 777,
+      "originalControllerStageAndInitializer": true,
+      "originalManaRatioSetterAndStore": true
+    },
+    {
+      "input": {
+        "maximumHP": 3328,
+        "maximumMana": 640,
+        "currentMana": 0,
+        "healthValue": 10000,
+        "manaValue": 10000,
+        "resourceKind": 1,
+        "ratioMode": true,
+        "validEnergy": true
+      },
+      "requestedHP": 3328,
+      "storedMana": 0,
+      "manaNotifications": [],
+      "recoveryCountdownBefore": 777,
+      "recoveryCountdownAfter": 777,
+      "originalControllerStageAndInitializer": true,
+      "originalManaRatioSetterAndStore": true
+    },
+    {
+      "input": {
+        "maximumHP": 7200,
+        "maximumMana": 1720,
+        "currentMana": 75,
+        "healthValue": 10000,
+        "manaValue": 10000,
+        "resourceKind": 0,
+        "ratioMode": true,
+        "validEnergy": true
+      },
+      "requestedHP": 7200,
+      "storedMana": 1720,
+      "manaNotifications": [
+        {
+          "desired": 1720,
+          "notify": 0
+        }
+      ],
+      "recoveryCountdownBefore": 777,
+      "recoveryCountdownAfter": 777,
+      "originalControllerStageAndInitializer": true,
+      "originalManaRatioSetterAndStore": true
+    },
+    {
+      "input": {
+        "maximumHP": 7200,
+        "maximumMana": 1720,
+        "currentMana": 75,
+        "healthValue": 10000,
+        "manaValue": 10000,
+        "resourceKind": 1,
+        "ratioMode": true,
+        "validEnergy": true
+      },
+      "requestedHP": 7200,
+      "storedMana": 75,
+      "manaNotifications": [],
+      "recoveryCountdownBefore": 777,
+      "recoveryCountdownAfter": 777,
+      "originalControllerStageAndInitializer": true,
+      "originalManaRatioSetterAndStore": true
+    },
+    {
+      "input": {
+        "maximumHP": 1000,
+        "maximumMana": 1000,
+        "currentMana": 1000,
+        "healthValue": 10000,
+        "manaValue": 10000,
+        "resourceKind": 0,
+        "ratioMode": true,
+        "validEnergy": true
+      },
+      "requestedHP": 1000,
+      "storedMana": 1000,
+      "manaNotifications": [],
+      "recoveryCountdownBefore": 777,
+      "recoveryCountdownAfter": 777,
+      "originalControllerStageAndInitializer": true,
+      "originalManaRatioSetterAndStore": true
+    },
+    {
+      "input": {
+        "maximumHP": 1000,
+        "maximumMana": 1000,
+        "currentMana": 1000,
+        "healthValue": 10000,
+        "manaValue": 10000,
+        "resourceKind": 1,
+        "ratioMode": true,
+        "validEnergy": true
+      },
+      "requestedHP": 1000,
+      "storedMana": 1000,
+      "manaNotifications": [],
+      "recoveryCountdownBefore": 777,
+      "recoveryCountdownAfter": 777,
+      "originalControllerStageAndInitializer": true,
+      "originalManaRatioSetterAndStore": true
+    },
+    {
+      "input": {
+        "maximumHP": 0,
+        "maximumMana": 0,
+        "currentMana": 0,
+        "healthValue": 10000,
+        "manaValue": 10000,
+        "resourceKind": 0,
+        "ratioMode": true,
+        "validEnergy": true
+      },
+      "requestedHP": 0,
+      "storedMana": 0,
+      "manaNotifications": [],
+      "recoveryCountdownBefore": 777,
+      "recoveryCountdownAfter": 777,
+      "originalControllerStageAndInitializer": true,
+      "originalManaRatioSetterAndStore": true
+    },
+    {
+      "input": {
+        "maximumHP": 0,
+        "maximumMana": 0,
+        "currentMana": 0,
+        "healthValue": 10000,
+        "manaValue": 10000,
+        "resourceKind": 1,
+        "ratioMode": true,
+        "validEnergy": true
+      },
+      "requestedHP": 0,
+      "storedMana": 0,
+      "manaNotifications": [],
+      "recoveryCountdownBefore": 777,
+      "recoveryCountdownAfter": 777,
+      "originalControllerStageAndInitializer": true,
+      "originalManaRatioSetterAndStore": true
+    },
+    {
+      "input": {
+        "maximumHP": 3333,
+        "maximumMana": 640,
+        "currentMana": 0,
+        "healthValue": 3000,
+        "manaValue": 1562,
+        "resourceKind": 0,
+        "ratioMode": true,
+        "validEnergy": true
+      },
+      "requestedHP": 999,
+      "storedMana": 99,
+      "manaNotifications": [
+        {
+          "desired": 99,
+          "notify": 0
+        }
+      ],
+      "recoveryCountdownBefore": 777,
+      "recoveryCountdownAfter": 777,
+      "originalControllerStageAndInitializer": true,
+      "originalManaRatioSetterAndStore": true
+    },
+    {
+      "input": {
+        "maximumHP": 1000,
+        "maximumMana": 500,
+        "currentMana": 0,
+        "healthValue": -1,
+        "manaValue": -1,
+        "resourceKind": 0,
+        "ratioMode": true,
+        "validEnergy": true
+      },
+      "requestedHP": 0,
+      "storedMana": 0,
+      "manaNotifications": [],
+      "recoveryCountdownBefore": 777,
+      "recoveryCountdownAfter": 777,
+      "originalControllerStageAndInitializer": true,
+      "originalManaRatioSetterAndStore": true
+    },
+    {
+      "input": {
+        "maximumHP": 2147483647,
+        "maximumMana": 2147483647,
+        "currentMana": 0,
+        "healthValue": 2147483647,
+        "manaValue": 10000,
+        "resourceKind": 0,
+        "ratioMode": true,
+        "validEnergy": true
+      },
+      "requestedHP": 782972538,
+      "storedMana": 0,
+      "manaNotifications": [],
+      "recoveryCountdownBefore": 777,
+      "recoveryCountdownAfter": 777,
+      "originalControllerStageAndInitializer": true,
+      "originalManaRatioSetterAndStore": true
+    },
+    {
+      "input": {
+        "maximumHP": 1000,
+        "maximumMana": 214749,
+        "currentMana": 0,
+        "healthValue": 10000,
+        "manaValue": 10000,
+        "resourceKind": 0,
+        "ratioMode": true,
+        "validEnergy": true
+      },
+      "requestedHP": 1000,
+      "storedMana": 0,
+      "manaNotifications": [],
+      "recoveryCountdownBefore": 777,
+      "recoveryCountdownAfter": 777,
+      "originalControllerStageAndInitializer": true,
+      "originalManaRatioSetterAndStore": true
+    },
+    {
+      "input": {
+        "maximumHP": 1000,
+        "maximumMana": 429497,
+        "currentMana": 0,
+        "healthValue": 10000,
+        "manaValue": 10000,
+        "resourceKind": 0,
+        "ratioMode": true,
+        "validEnergy": true
+      },
+      "requestedHP": 1000,
+      "storedMana": 0,
+      "manaNotifications": [],
+      "recoveryCountdownBefore": 777,
+      "recoveryCountdownAfter": 777,
+      "originalControllerStageAndInitializer": true,
+      "originalManaRatioSetterAndStore": true
+    },
+    {
+      "input": {
+        "maximumHP": 1,
+        "maximumMana": 1,
+        "currentMana": 0,
+        "healthValue": 1,
+        "manaValue": 1,
+        "resourceKind": 0,
+        "ratioMode": true,
+        "validEnergy": true
+      },
+      "requestedHP": 0,
+      "storedMana": 0,
+      "manaNotifications": [],
+      "recoveryCountdownBefore": 777,
+      "recoveryCountdownAfter": 777,
+      "originalControllerStageAndInitializer": true,
+      "originalManaRatioSetterAndStore": true
+    },
+    {
+      "input": {
+        "maximumHP": 3333,
+        "maximumMana": 640,
+        "currentMana": 0,
+        "healthValue": 100,
+        "manaValue": 100,
+        "resourceKind": 0,
+        "ratioMode": false,
+        "validEnergy": true
+      },
+      "requestedHP": 99,
+      "storedMana": 99,
+      "manaNotifications": [
+        {
+          "desired": 99,
+          "notify": 0
+        }
+      ],
+      "recoveryCountdownBefore": 777,
+      "recoveryCountdownAfter": 777,
+      "originalControllerStageAndInitializer": true,
+      "originalManaRatioSetterAndStore": true
+    },
+    {
+      "input": {
+        "maximumHP": 1000,
+        "maximumMana": 1000,
+        "currentMana": 25,
+        "healthValue": 10000,
+        "manaValue": 10000,
+        "resourceKind": 0,
+        "ratioMode": true,
+        "validEnergy": false
+      },
+      "requestedHP": 1000,
+      "storedMana": 25,
+      "manaNotifications": [],
+      "recoveryCountdownBefore": 777,
+      "recoveryCountdownAfter": 777,
+      "originalControllerStageAndInitializer": true,
+      "originalManaRatioSetterAndStore": true
+    }
+  ],
+  "code": [
+    {
+      "rva": "0x3598998",
+      "length": 368,
+      "bytesHex": "ff8303d1fe6f09a9fa670aa9f85f0ba9f6570ca9f44f0da9f40300aaa8a500d0f30300aaa0008052002ca072b7008052890e41f8080945f9172ca07221d1009100013fd6880240f99f7a14398a924e39096540f92911433929010a2a29020035004141f9e00100b4090c40b90a8942b93f010a6b61010054085940b969564f391f01007188aa00f0ea179f1a3f010071e9079f1a4101090a087542f900013fd6b8a500d068be43b9e0060011e133029175c243b909e344f9e88f00b920013fd668d243b968040035880240f989aa00f0e1031f2ae2031f2a00c540f9286143f900013fd6880240f989aa00f0e01b00b908c540f9293144f9e00308aa20013fd6f603002a08e344f9e00a0011e163009100013fd6e81b40b91f050071cb000054e98f80b90ae28452297d0a9b280dc89ae88f00b9df060071cb000054a87e409309e28452087d099be903162a150dc99a680a40f989aa00f0e18f40b9e203152ae3031f2a00c540f928d144f900013fd6",
+      "sha256": "b5161b77985922b921be0e17e1b17e7a1771d1bf1a797717d039db12348be67f"
+    },
+    {
+      "rva": "0x2fcdbac",
+      "length": 376,
+      "bytesHex": "fe0f1cf8f85f01a9f65702a9f44f03a908d400b0f50300aa20008052f403032a4031a072f303022a08f544f9f603012a00013fd62004003648e100f008410691a90a40f9170140f908e100d0213540b9e00240f908cd42f900013fd6e8d800d0e00315aae1031f2ae2031f2a084943f900013fd618e100d0e103002ae00240f908c742f900013fd6e00240f9e103162a08c742f900013fd6e00240f9e103132a08c742f900013fd608e100d0e00240f9082543f900013fd6e8d800d0e00315aae1031f2ae2031f2a086143f900013fd668298bd209cf00d0c810a7f20a7c369bc8bad8f2e00315aaa88de6f229f147f922008052e3031f2a487d489bead800d0250140f9e4031f2a0bfd7fd308fd4bd301010b0b485143f900013fd6a02640f9200200b4080c40b9a95240b91f01096ba10100549f0200720823805209248052e103132a2811889a090040f9f44f43a9f65742a9f85f41a9226968f8fe0744f840001fd6f44f43a9f65742a9f85f41a9fe0744f8c0035fd6",
+      "sha256": "e3061e78452fafce4dad7edd4cb7d8e8eec4875e3fe25bf075265ad166a0b15e"
+    },
+    {
+      "rva": "0x2f754c8",
+      "length": 120,
+      "bytesHex": "fe0f1ef8f44f01a9c8d600b0f40300aa20009052f303012a4013a07208e544f900013fd6880240f9e00314aa085940f900013fd6a8759152097c131b681bad728a0240f9e00314aae2031f2af44f41a9287d289b434d40f909fd7fd308fd6c930101090bfe0742f860001fd688db00d002b941f940001fd6",
+      "sha256": "7e004dae410aa882d4da47dfcebfa041629279c70e22e964afab66d4531fdd20"
+    },
+    {
+      "rva": "0x2f75898",
+      "length": 20,
+      "bytesHex": "c0035fd688db00d002f541f940001fd6c0035fd6",
+      "sha256": "b43707cd70dc187b459079eb8553052885afaf52134c0fb5da64040008410cec"
+    },
+    {
+      "rva": "0x2f733b4",
+      "length": 360,
+      "bytesHex": "ff4301d1fe6701a9f85f02a9f65703a9f44f04a9d8d600f0f30300aa80008052e10f00b9e13300914013a07208e344f997008052f403022a5713a07200013fd639e300f075220191e00315aaf60f40b928db46f900013fd6df02006bad000054680240f9e00313aa089d40f900013fd6680240f9e00313aa085940f900013fd6e806001109e344f9e00b00b9e1230091e003082a20013fd6e9234129e00315aa0a7da80a1f01096b28db46f936c18a1a00013fd6e80a001109e344f9e00700b9e1130091e003082a20013fd6e80740b91f01166b40020054a8db0090e20b40b9e00313aae103162a089540f900013fd6680240f984020012e38b4029e00313aae103162a089940f900013fd6681a40f9095940b93f791d72e0000054f44f44a9f65743a9f85f42a9fe6741a9ff430191c0035fd600b940f920ffffb4090c40b9087941b93f01086ba1feff5408de00d0083546f900013fd6f1ffff1788db00f0039d47f960001fd6",
+      "sha256": "945b93b1a9150f06b7c02cb7304dbd43b86cb8b71d2c7c8491269560bda41c48"
+    },
+    {
+      "rva": "0x2f73e3c",
+      "length": 140,
+      "bytesHex": "ff8300d1fe4f01a9f30300aac20200346b2a45a9287c4093497c40936b7d099be82700a94a7d089b5f010beba0020054603a40f9400100b40a0c40b96b7a40b95f010b6bc1000054c8d900b0e1030091087540f900013fd6e82740a9682605a90800001428e400b008610591080140f9090140f9692a00f9080540f9682e00f9fe4f41a9ff830091c0035fd6",
+      "sha256": "e702fcc43cbcb1e876249da4ee1057f5007ca1afb10de15b645aecf5c5e36c26"
+    },
+    {
+      "rva": "0x2f74284",
+      "length": 328,
+      "bytesHex": "fe0f1df8f65701a9f44f02a9c8d600d0f60300aa00018052e10f00b9e13300914013a07208e144f9f503042af303032af403022a00013fd6e80f40b9a80000341f01146b21010054280580520200001408058052c90240f9e00316aa287968f800013fd6e80f40b9897e01133f01136bad0000541f01096b6b00005448058052060000143f01136b0c0100541f01096bca00005468058052c90240f9e00316aa287968f800013fd6b30000347f02146b01010054a80580520200001488058052c90240f9e00316aa287968f800013fd6e20f40b95f00136bea000054c80240f9e00316aae103132a08b940f900013fd6e20f40b988db00f0494c8213a4020012e00316aae103022ae203142a086540f9e303132ac94a00b900013fd6f44f42a9f65741a9fe0743f8c0035fd688db00f005d540f9a0001fd6c0035fd688db00f001dd40f920001fd6",
+      "sha256": "cd5c4201401001f880615552b511fb9a728cf6b3c3935a8109747381423125bf"
+    },
+    {
+      "rva": "0x2f73510",
+      "length": 12,
+      "bytesHex": "88db00f0039d47f960001fd6",
+      "sha256": "e6cbf1c1743c5c6dd10b5defc7256f01db50485e79c34b4fddf186feb5903bff"
+    },
+    {
+      "rva": "0x40d46cc",
+      "length": 12,
+      "bytesHex": "080040b900358813c0035fd6",
+      "sha256": "2ab46f073d5b545a4b3e13623ec3207af25576cc68dd005e438b832fa427072a"
+    },
+    {
+      "rva": "0x22c355c",
+      "length": 140,
+      "bytesHex": "8871ff906b3701b08a71ffb009e284520c20805200b947fd280080526b1d40f9090400f91f2400b9000000fd401540fd690140f96b3701b01fa000391fd001b808700039000800fd081800b92a0140f9290940b96b4140f90c7000790ac002f8093400b9690140f91f2001392a0940b9290140f9082401391f2800f90a4400b909c003f81f4c00b9c0035fd6",
+      "sha256": "f805759c518b5ed1053394d549a277f8a99fec4497c5fa78342c162bf699ece7"
+    },
+    {
+      "rva": "0x358dac8",
+      "length": 216,
+      "bytesHex": "fe0f1ef8f44f01a908a600b0090840f9f30300aa400c8052e1330039002ca0720a0945f928d10091e10308aa540c8052142ca07240013fd608a600b080020032e1330091082545f900013fd6680a40f9009540f9000100b4090c40b90a3141b93f010a6b8100005408aa00b008613b9109000014006541f9200100b4090c40b908d142b93f01086ba100005408b100f008c10d91080140f900013fd668a9009060e21091087944f900013fd6e8ac00b0e00313aae1031f2ae2031f2ae3031f2ae4031f2a08b141f900013fd6f44f41a9fe0742f8c0035fd6",
+      "sha256": "e9937fc7223a15e9fd1c957a3849ab025a210ee915121a9de0b24ad5d34c2237"
+    },
+    {
+      "rva": "0x358abf8",
+      "length": 204,
+      "bytesHex": "885240b91f01166be0010054890a40f988da0929285940b928020034df7a1e7220040054880240f9a3020012814e40b964020012e00314aae203162a08b540f900013fd6f44f45a9f65744a9f85f43a9fe6742a9ff830191c0035fd628b940f9175540f9d7fdffb4e90e40b908b140b93f01086b41fdff5428a60090a0008052e1730091a01da072ff730039082545f900013fd6e8734039ffa60239e8aa0239dfffff17880a40f909b940f9285540f9a8fbffb40a0d40b929b140b95f01096b21fbff541ff10339d7ffff17",
+      "sha256": "65fb165c9c7c4eff08b789b45a1b4df0853d186df5c4bebb9dc85f7b28467126"
+    },
+    {
+      "rva": "0x358c898",
+      "length": 132,
+      "bytesHex": "ff8301d1fe1300f9f85f03a9f65704a9f44f05a908a600d0f60300aac0048052f703012ae1030091002ca072082945f9f303042af503032af403022ae203003900013fd69f060071a00000549f720071a1000054080c805207000014c80b805205000014ff060071e1000054d4000035e80b8052c90240f9e00316aa287968f800013fd6",
+      "sha256": "eda04b8e4d8df4035488d48a7166791b808e7a8e1f5e37e298a0ab73471fb4c1"
+    },
+    {
+      "rva": "0x35a2f10",
+      "length": 12,
+      "bytesHex": "48ac00b0019d44f920001fd6",
+      "sha256": "c726e0998a03f8ff78a8618dca1a469942c81c8aef8eef27cbc8c26d0a9d507b"
+    },
+    {
+      "rva": "0x35a2c64",
+      "length": 16,
+      "bytesHex": "48ac00b0088140f9e00313aa00013fd6",
+      "sha256": "993cac5809c948971cc1af8d4d469ac796e22f9a1234f2b99464bd569209cafe"
+    },
+    {
+      "rva": "0x332d038",
+      "length": 800,
+      "bytesHex": "ff8301d1fe6f01a9fa6702a9f85f03a9f65704a9f44f05a9080840b9f303042af40303aaf50300aa19300091097d1e5369000035e90319aa02000014290340f92a0940f9494940b93f05003120030054481540f9082540f90ab140b908d102914b7d1e534b000034080140f94a3900120b0380524a050051297d0b9b4a7dab9b08696af8085940f9006969f8080040f9081540f900013fd6f60300aaa80a40b9097d1e53c9000035e90319aa0500001456c10091097d1e5389ffff34290340f92a0d40f9494940b93f050031c0020054481540f9082540f90ab140b908d102914b7d1e534b000034080140f94a3900120b0380524a050051297d0b9b4a7dab9b08696af8085940f9006969f8080040f9081540f900013fd6f70300aaa80a40b90200001457c10091087d1e53ff0f00b968000035e80319aa02000014280340f9dac000f0001540f9e133009148cf47f900013fd6a80a40b9087d1e5368000035e80319aa02000014280340f9091140f9283540b91f05003180020054291540f9292540f92ab140b929d102914b7d1e534b000034290140f94a3900120b0380524a050051087d0b9b4a7dab9b29696af8295940f9206968f8080040f9081540f900013fd60200001420c10091180040b9c80240f9f80b00b9280800b4080d40b9c90a40b91f01096ba1070054e80240f9680700b4080d40b9e90a40b91f01096be1060054d80600349bb800f0688b47f900013fd6e8b80090e10316aae203182a08fd42f900013fd6688b47f9f803002a00013fd6e8b80090e10317aae203182a03028052e40316aae5031f2a08d542f900013fd608b900b0e00b00b9a00f9052e1230091e019a07208e144f900013fd6e80240f9e9bf00b0e10b40b9e2031f2a00ad40f9289946f900013fd6e8b800b0e303002ae20b40b9e00700b9e00317aae10316aa08d144f9640080520502805200013fd6a80a40b9087d1e5368000035e80319aa02000014280340f9001540f9e113009148cf47f900013fd6a80a40b9087d1e5348000034390340f9e8c00090200740f9e10314aae203132a085d44f900013fd6f44f45a9f65744a9f85f43a9fa6742a9fe6f41a9ff830191c0035fd6",
+      "sha256": "ab7a95344c67de913817b1bd64cefccbda09104aeecba88859f4a23d90e01ac0"
+    },
+    {
+      "rva": "0x35962b8",
+      "length": 52,
+      "bytesHex": "fe57bea9f44f01a9085040b91f0500710419587aa1000054f44f41a9e0031f2afe57c2a8c0035fd6a8ac0090f303022af50300aa",
+      "sha256": "dd6d35a0d5888c696088fcf9a1f43cc569886139a50d363375f8064f3aabfffd"
+    }
+  ],
+  "defaults": {
+    "manaRatio": 10000,
+    "ratioMode": 1,
+    "healthRatio": null,
+    "encryptedHealthLiteralRva": "0x10f3f70",
+    "source": "22c3568 immediate2710\u219222c357c QWORD(this+3B8)+8 givesMP3C0=10000;22c35a4 stores1 at+18\u21923D0. HP3BC comes from encrypted D0 literal and is not admitted."
+  },
+  "consumer": {
+    "entry": "State1\u21920 invokes shared358c898 computed index5F/virtual2F8; Hero VT48afAF8\u219235a2f10\u21924b2b938\u219235a2480 calls4b2b100\u21923598998 at35a2c70. Full preceding placement/controller branches remain separate.",
+    "restore": "3598A38 reads3BC/3C0, ratioMode3D0. Mode0 converts amounts into truncated ratios using maxHP/maxMP before2fcdbac; mode1 passes ratios unchanged.",
+    "hp": "2fcdbac signed64(maxHP*healthRatio)/10000, truncation, low32 return passed to ordinary HP setter withargs1/0/0. Final HP setter permissions/hooks remain caller admissions.",
+    "mana": "Valid energy48/50, w3=0 selects virtual118. Magic\u21922f754c8 uses signed low32(maxMP*ratio)/10000, truncation, virtual98 withnotify0. NoEnergy\u21922f75898 returns without mutation.",
+    "commit": "Original2f733b4 clamps request, original2f74284 stores ROR19(newMana) at48 with neutral notification endpoints; ratio state50/58 updated by2f73e3c. Recovery timer60 not written in these retained stages.",
+    "nameExclusion": "ActorReviveHp node332d038 reaches35962b8, which rejects controllerstate1/24. It is an authored healing route, not evidence for automatic full-HP revival."
+  },
+  "limits": [
+    "Host Unicorn only; original controller resource slice, initializer, Magic ratio/setter/callback/store execute. Maximum getters, HP setter and observers are prepared endpoints.",
+    "Browser explicitly supplies HP ratio10000. Encrypted literal EB-XOR candidate is not initialized-byte evidence; no matching retained literal/capture found in the bounded search.",
+    "Normal MP10000/ratioMode1 immediate defaults are authenticated; later native ReviveContext mutations, other resource classes and current mode are not observed.",
+    "Native timer virtual180 admission/context gate, placement, post-revive event observers and complete spawn cleanup remain separate browser bridges.",
+    "Profiling/event hooks and valid resource references are admitted unchanged. Optional equipment/buff/permission modifiers remain separate."
+  ]
+}
