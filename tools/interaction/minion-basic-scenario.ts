@@ -24,7 +24,7 @@ type PreparedGame={player:Unit;units:Unit[];
  updateBot:(unit:Unit,dt:number,deltaMs:number)=>void;updateStructure:()=>void;advanceHeroRegeneration:()=>void;advanceManaRegeneration:()=>void;
  deliverArthurPassive:()=>void;advanceArthurPassiveActions:()=>void;
  waveScheduler:{update:()=>never[];nextBatchSeconds:number};jungleCamps:{advanceTo:()=>never[]}};
-export const MINION_COMMANDS=['minion-attack','minion-auto-attack','minion-target-near','minion-target-far','minion-source-die','minion-target-die','minion-source-forbid','minion-ai-toggle','minion-target-pair','minion-target-boundary','minion-priority-target','minion-follow-route','minion-route-next'] as const;
+export const MINION_COMMANDS=['minion-attack','minion-auto-attack','minion-target-near','minion-target-far','minion-source-die','minion-target-die','minion-source-forbid','minion-hero-attack','minion-ai-toggle','minion-target-pair','minion-target-boundary','minion-priority-target','minion-follow-route','minion-route-next'] as const;
 export type MinionCommand=typeof MINION_COMMANDS[number];
 /** Prepared source/receivers. Manual requests use Game's search/root path;
  * optional AI delegates to the ordinary Game bot with controlled candidates. */
@@ -38,6 +38,8 @@ export class MinionBasicScenario{
  private aiUsed=false;
  private routeUsed=false;
  private sourceForbidUsed=false;
+ private heroAttackPending=false;
+ private heroAttackUsed=false;
  private secondTarget:Unit|null=null;
  private laneTarget:Unit|null=null;
  readonly sightRaw:number|null;
@@ -67,7 +69,7 @@ export class MinionBasicScenario{
   f.updateStructure=f.advanceHeroRegeneration=f.advanceManaRegeneration=f.deliverArthurPassive=f.advanceArthurPassiveActions=()=>{};
   f.waveScheduler={update:()=>[],nextBatchSeconds:Infinity};f.jungleCamps.advanceTo=()=>[];
  }
- prepareInput(){this.game.setInput({move:{x:0,y:0},aim:{x:1,y:0},pointerWorld:{...this.source.pos},attack:false,targetMode:'all'});}
+ prepareInput(){this.game.setInput({move:{x:0,y:0},aim:{x:1,y:0},pointerWorld:{...this.source.pos},attack:this.heroAttackPending,targetMode:'all'});this.heroAttackPending=false;}
  command(command:MinionCommand){
   const f=this.game as unknown as PreparedGame;
   if(command==='minion-ai-toggle'){
@@ -81,6 +83,10 @@ export class MinionBasicScenario{
    f.killUnit(attacker,victim);return'Prepared death through the ordinary Game receiver; released Actions continue';
   }
   if(this.source.dead||this.target.dead)return'Reset to repeat with a living source and target';
+  if(command==='minion-hero-attack'){
+   if(this.target.heroId!=='arthur')return'Choose Arthur to test the ordinary minion hit reaction';
+   this.heroAttackUsed=true;this.heroAttackPending=true;return'Arthur attack input queued for the next Actor; place the target near the source to hit';
+  }
   if(command==='minion-source-forbid'){
    if(this.sightRaw===null)return'Prepared142291 AI admission is available for the23 normal keys; siege controls remain qualified';
    this.sourceForbidUsed=true;f.enterCinderControl(this.target,this.source,0);
@@ -147,6 +153,7 @@ export class MinionBasicScenario{
    searchRangeRaw:f.basicSearchRangeRaw(this.source),attackPending:this.attackPending,autoAttack:this.autoAttack,attacks:state.minionAttacks,
    ...(this.routeUsed?{route:{team:'red' as const,lane:'top' as const,attackRouteId:this.source.nativeAttackRouteId!,
     waypointIndex:this.source.pathIndex,waypointCount:this.source.routePoints!.length,goalPositionRaw:f.movementRawPosition(this.source.routePoints![this.source.pathIndex])}}:{}),
+   ...(this.heroAttackUsed?{heroAttack:{pending:this.heroAttackPending,controls:state.arthurBasic.controls.filter(c=>c.targetId===this.source.id)}}:{}),
    ...(this.sourceForbidUsed?{sourceRestriction:{active:restriction?.blocksAbilities()??false,remainingActionMs:restriction?.remainingActionMs()??0,...restriction?.inspect()}}:{}),
    ...(this.aiUsed?{ai:{enabled:this.aiEnabled,sightRaw:this.sightRaw,
     ...(behavior?{behavior}:{}),

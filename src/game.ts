@@ -1582,14 +1582,15 @@ export class Game {
     if (kind === 'stun') { target.channel = 0; if (target.player) this.recallChannel.cancel(); }
   }
 
-  private isStunned(unit:Unit,includeCinder=true){return unit.stun>0||!!this.houYiUltimateControls.get(unit)?.size||!!this.arthurUltimateControls.get(unit.id)?.size||!!this.arthurBasicControls.get(unit)?.length||(this.arthurSpinControls.get(unit)?.model.blocksAbilities()??false)||(includeCinder&&(this.cinderControls.get(unit)?.blocksAbilities()??false));}
+  private preparedForbidAbility(unit:Unit){return !!this.arthurBasicControls.get(unit)?.length||(this.arthurSpinControls.get(unit)?.model.blocksAbilities()??false)||(this.cinderControls.get(unit)?.blocksAbilities()??false);}
+  private isStunned(unit:Unit,includeForbid=true){return unit.stun>0||!!this.houYiUltimateControls.get(unit)?.size||!!this.arthurUltimateControls.get(unit.id)?.size||(includeForbid&&this.preparedForbidAbility(unit));}
   private isSkillSilenced(unit:Unit){return unit.silence>0||this.arthurSilence.skillsForbidden(unit.id);}
 
   private enterCinderControl(source:Unit,target:Unit,fullFrameDeltaMs:number){
     if(target.dead||target.kind==='tower'||target.kind==='base'||target.immune>0||this.angelaRBlocksCombine(target,142291))return;
     const lifeId=this.jungleLifeId(target);
     let control=this.cinderControls.get(target);
-    if(!control||control.ownerLifeId!==lifeId){control=new BrowserAngelaS2Control(lifeId);this.cinderControls.set(target,control);}
+    if(!control||control.ownerLifeId!==lifeId){control=new BrowserAngelaS2Control(lifeId,()=>this.interruptMinionCommands(target));this.cinderControls.set(target,control);}
     // Selected unmodified duration/unit rate; current channel/recall cancellation
     // remains a browser policy, separate from native delayed skill interruption.
     control.apply(source.id,this.jungleLifeId(source),fullFrameDeltaMs);
@@ -1822,6 +1823,15 @@ export class Game {
     source.heading=Math.atan2(target.pos.y-source.pos.y,target.pos.x-source.pos.x);
     source.basicAnimation=undefined;source.animationName=action.clipName;source.animationSequence++;source.attackTimer=0;
     this.minionRoots.set(source,{action,animationSequence:source.animationSequence});this.minionAttackDiagnostics.accepted++;
+  }
+
+  private interruptMinionCommands(source:Unit){
+    const bot=this.normalMinionBots.get(source);if(bot)bot.destination=undefined;
+    const entry=this.minionRoots.get(source);if(!entry)return;
+    // Selected ordinary slot0 stop: terminate this root's later ticks. Already
+    // spawned children and installed replacement state retain their ownership.
+    entry.action.ended=true;this.minionRoots.delete(source);this.minionAttackDiagnostics.cancelledRoots++;
+    if(source.animationSequence===entry.animationSequence){source.animationName='';source.animationSequence++;}
   }
 
   private releaseMinionAttacks(deltaMs:number){
@@ -2797,7 +2807,7 @@ export class Game {
     // keeps the existing live-target/immunity policy; native abort hooks stay open.
     target.channel=0;target.basicAnimation=undefined;target.animationName='Hit';target.animationSequence++;
     const controls=this.arthurBasicControls.get(target)??[];
-    controls.push({model:new BrowserHitControl(this.jungleLifeId(target),deltaMs,NATIVE_ARTHUR_BASIC.primaryDeclaredMs),animationToken:target.animationSequence,combineId,actionId});
+    controls.push({model:new BrowserHitControl(this.jungleLifeId(target),deltaMs,NATIVE_ARTHUR_BASIC.primaryDeclaredMs,()=>this.interruptMinionCommands(target)),animationToken:target.animationSequence,combineId,actionId});
     this.arthurBasicControls.set(target,controls);this.arthurBasicDiagnostics.controlEnters++;
   }
 
@@ -3258,7 +3268,7 @@ export class Game {
           const reach=this.basicSearchRangeRaw(unit)!+(this.arthurBasicSphereConfig(target)?.browserRadiusRaw??0);
           return (b.x-a.x)**2+(b.z-a.z)**2>reach*reach;
         },
-        canMove:()=>!this.cinderControls.get(unit)?.blocksAbilities()&&this.moveSpeed(unit)>0?1:2,
+        canMove:()=>!this.preparedForbidAbility(unit)&&this.moveSpeed(unit)>0?1:2,
         moveToTarget:range=>{
           const result=moveStatus(range);
           if(result===3){state.destination=state.selected!.pos;state.destinationTargetId=state.selected!.id;}
@@ -3266,7 +3276,7 @@ export class Game {
           return result;
         },
         idle:()=>{state.destination=undefined;},
-        canUseSkill:()=>!this.cinderControls.get(unit)?.blocksAbilities()&&this.basicCooldownReady(unit)&&!this.houYiUltimate.inputBlocked(unit.id)?1:2,
+        canUseSkill:()=>!this.preparedForbidAbility(unit)&&this.basicCooldownReady(unit)&&!this.houYiUltimate.inputBlocked(unit.id)?1:2,
         useSkill:()=>{
           if(!attackable(state.selected))return 2;
           this.acceptMinionAttack(unit,state.selected!,true);state.destination=undefined;
@@ -3276,7 +3286,7 @@ export class Game {
         followRoute:()=>{
           state.selected=undefined;
           if(!unit.routePoints?.[unit.pathIndex]){state.destination=undefined;state.destinationTargetId=0;return 1;}
-          if(this.cinderControls.get(unit)?.blocksAbilities()||this.moveSpeed(unit)<=0)return 2;
+          if(this.preparedForbidAbility(unit)||this.moveSpeed(unit)<=0)return 2;
           state.destination=this.currentMinionWaypoint(unit);state.destinationTargetId=0;return 1;
         },
         abortAttackTask:()=>{state.destination=undefined;}, // Accepted AGE roots/children keep their independent owner.
@@ -3289,7 +3299,7 @@ export class Game {
     bot.treeStepped=forceAgentUpdate||nativeMinionFrameSelected(unit.id,this.actorDecisionFrame,this.normalMinionUpdatePeriod);
     if(bot.treeStepped)bot.brain.step();
     if(bot.destinationTargetId&&bot.destinationTargetId!==bot.brain.targetId)bot.destination=undefined;
-    if(bot.destination&&!this.minionRoots.has(unit)&&!this.cinderControls.get(unit)?.blocksAbilities())this.moveUniform(unit,bot.destination,deltaMs);
+    if(bot.destination&&!this.minionRoots.has(unit)&&!this.preparedForbidAbility(unit))this.moveUniform(unit,bot.destination,deltaMs);
   }
 
   private updatePlayer(_dt: number, deltaMs = 0) {
@@ -3313,9 +3323,9 @@ export class Game {
   private updateBot(unit: Unit, dt: number, deltaMs = 0,forceAgentUpdate=false) {
     const sight=unit.kind==='minion'&&unit.nativeUnitKey!==undefined&&Object.hasOwn(NATIVE_NORMAL_MINION_SIGHT_RANGES,unit.nativeUnitKey)?
       NATIVE_NORMAL_MINION_SIGHT_RANGES[unit.nativeUnitKey as keyof typeof NATIVE_NORMAL_MINION_SIGHT_RANGES]:undefined;
-    // Ordinary142291 ForbidAbility counters block movement/new skill requests,
-    // rather than disabling the agent clock. Other control-state joins remain
-    // qualified (reference/native-minion-behavior/forbid-admission.json).
+    // Selected Arthur reactions/142291 ForbidAbility block commands without
+    // disabling the agent clock. Their preceding stop Tick is delivered once
+    // at positive Action entry; other control-state joins remain qualified.
     if (unit.root > 0 || this.isStunned(unit,sight===undefined) || unit.channel > 0 || this.arthurUltimateInputBlocked(unit)) return;
     if(sight!==undefined){this.updateNormalMinion(unit,sight,deltaMs,forceAgentUpdate);return;}
     if(this.minionRoots.has(unit))return;
@@ -3779,7 +3789,7 @@ export class Game {
     // handle. The restriction blocks the next command; released shots survive.
     this.arthurSpinDiagnostics.clearMoveRequests++;this.arthurSpinDiagnostics.stopSkillRequests++;
     target.channel=0;target.basicAnimation=undefined;target.animationName='Hit';target.animationSequence++;
-    this.arthurSpinControls.set(target,{model:new BrowserArthurSpinControl(this.jungleLifeId(target),deltaMs),animationToken:target.animationSequence});
+    this.arthurSpinControls.set(target,{model:new BrowserArthurSpinControl(this.jungleLifeId(target),deltaMs,()=>this.interruptMinionCommands(target)),animationToken:target.animationSequence});
     this.arthurSpinDiagnostics.controlEnters++;
   }
 

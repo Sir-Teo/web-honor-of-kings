@@ -16,7 +16,7 @@ export class BrowserAngelaS2Control {
   private effects: Effect[] = [];
   private contributions = 0;
   private pendingStops = false;
-  constructor(readonly ownerLifeId: string) {
+  constructor(readonly ownerLifeId: string,private readonly beforeEnter?:()=>void) {
     if (!ownerLifeId) throw new RangeError('Stable target life required');
   }
   apply(sourceId: number, sourceLifeId: string, fullFrameDeltaMs: number) {
@@ -31,7 +31,7 @@ export class BrowserAngelaS2Control {
   private step(effect: Effect, ms: number) {
     if (effect.stopRequested) return;
     const requested = effect.currentMs + ms;
-    if (!effect.entered && requested > 0) {effect.entered = true; this.contributions++;}
+    if (!effect.entered && requested > 0) {this.beforeEnter?.();effect.entered = true; this.contributions++;}
     effect.currentMs = Math.min(requested, ANGELA_S2_CONTROL_PROFILE.durationMs);
     if (requested > ANGELA_S2_CONTROL_PROFILE.durationMs) {effect.stopRequested = true; this.pendingStops = true;}
   }

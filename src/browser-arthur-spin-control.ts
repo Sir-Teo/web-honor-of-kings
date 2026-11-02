@@ -12,5 +12,5 @@ export function arthurSpinControlEligible(category:NativeArthurPreparedTargetCat
 /** Selected nominal500ms S2E1 restriction, sharing its hurt Action's birth
  * delta. Strict crossing queues Leave; Actor updates do not advance this clock. */
 export class BrowserArthurSpinControl extends BrowserHitControl{
-  constructor(ownerLifeId:string,deltaMs:number){super(ownerLifeId,deltaMs,P.durationMs);}
+  constructor(ownerLifeId:string,deltaMs:number,beforeEnter?:()=>void){super(ownerLifeId,deltaMs,P.durationMs,beforeEnter);}
 }

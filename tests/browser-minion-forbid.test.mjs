@@ -60,9 +60,9 @@ test('an existing chase holds position under142291 then resumes on a skipped tre
  assert.deepEqual(s.minions.source.pos,before);s.advance(1);
  assert.equal(receipt(s).ai.agent.treeStepped,false);assert.notDeepEqual(s.minions.source.pos,before);assert.equal(receipt(s).ai.approachTargetId,receipt(s).targetId);
 });
-test('ForbidAbility does not erase an accepted wizard root or stop its independent release clock',()=>{
- const s=prepare();s.advance(7);const victim=receipt(s).ai.activeTargetId;forbid(s);s.advance(8);const r=receipt(s);
- assert.equal(r.ai.behavior.clock.currentD8,8);assert.equal(r.attacks.accepted,1);assert.equal(r.attacks.releases,1);assert.equal(r.attacks.cancelledRoots,0);assert.equal(r.ai.activeTargetId,victim);
+test('142291 stop Tick cancels an unreleased wizard root while its decision clock keeps advancing',()=>{
+ const s=prepare();s.advance(7);forbid(s);s.advance(8);const r=receipt(s);
+ assert.equal(r.ai.behavior.clock.currentD8,8);assert.equal(r.attacks.accepted,1);assert.equal(r.attacks.releases,0);assert.equal(r.attacks.cancelledRoots,1);assert.equal(r.ai.activeTargetId,null);
 });
 test('replacing142291 keeps the new contribution active and does not reset the normal decision clock',()=>{
  const s=prepare();forbid(s);s.advance(7);forbid(s);assert.equal(s.game.cinderControls.get(s.minions.source).inspect().contributions,2);

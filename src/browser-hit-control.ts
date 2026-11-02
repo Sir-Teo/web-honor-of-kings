@@ -5,7 +5,7 @@ export class BrowserHitControl{
   private entered=false;
   private stopRequested=false;
   private disposed=false;
-  constructor(readonly ownerLifeId:string,deltaMs:number,private readonly durationMs:number){
+  constructor(readonly ownerLifeId:string,deltaMs:number,private readonly durationMs:number,private readonly beforeEnter?:()=>void){
     if(!ownerLifeId)throw new RangeError('Stable target life required');
     if(!Number.isSafeInteger(durationMs)||durationMs<=0)throw new RangeError('Positive integer control duration required');
     this.advance(deltaMs);
@@ -14,7 +14,7 @@ export class BrowserHitControl{
     if(!Number.isInteger(deltaMs)||deltaMs<0||deltaMs>1000)throw new RangeError('Bounded integer Action delta required');
     if(this.stopRequested)return;
     const requested=this.currentMs+deltaMs;
-    if(requested>0)this.entered=true;
+    if(!this.entered&&requested>0){this.beforeEnter?.();this.entered=true;}
     this.currentMs=Math.min(requested,this.durationMs);if(requested>this.durationMs)this.stopRequested=true;
   }
   requestStop(){this.stopRequested=true;}

@@ -2,7 +2,7 @@
 
 Normal minions now keep their admitted decision clocks running while the selected Angela S2 initial control142291 blocks movement and new skill requests. Previously, Game's shared stunned-input check froze the entire bot. The change applies to the23 configured normal keys. Other controls, hero input, siege AI and complete taunt/fear behavior remain qualified.
 
-The existing Cinder control model owns entry, strict-after1000ms completion, rule4 replacement and deferred own-contribution removal. The bot's outer period2 and inner gate3 keep their existing source ordering. Movement remains held even when a chase already has a destination. Once the restriction leaves, physical movement can resume on an Actor frame whose tree step is skipped. Accepted roots and released projectiles keep their separate clocks under the selected force-false profile.
+The existing Cinder control model owns entry, strict-after1000ms completion, rule4 replacement and deferred own-contribution removal. The bot's outer period2 and inner gate3 keep their existing source ordering. Movement remains held even when a chase already has a destination. Once the restriction leaves, physical movement can resume on an Actor frame whose tree step is skipped. The later [reaction-stop integration](native-minion-reaction-stop-gameplay.md) adds the preceding authored stop Tick: an active basic root stops at positive entry, while released projectiles keep their independent clocks. This corrects the earlier counter-only checkpoint's accepted-root-survival assumption.
 
 ## Original instruction evidence
 
@@ -29,7 +29,7 @@ Seek15:10 Action ms remain, eight tree steps have completed and no root is accep
 
 Reapply at15 to inspect replacement: the old contribution survives until its stop drain, the new one keeps movement/skills blocked, and no bot clock resets. At30 there are15 completed tree steps,10 Action ms remain and no root is accepted. At31 the restriction leaves and the next root starts. The lab distinguishes pending/active/released restriction state, exposes the contribution list only after using this control and records `minion-source-forbid` for save/load, replay, rewind and branching. Older recipes retain their report shape. The button is disabled for siege keys.
 
-## Verification
+## Earlier counter-admission checkpoint
 
 All3,125 tests, routine smoke/TypeScript and the Pages production build pass. The60 focused controller/lab/control checks pass. After adding notification receipts, all8 dedicated regressions recheck the final ledger and Game behavior. They cover every normal key, movement between tree visits, accepted-root release, replacement, unchanged qualification for other controls and portable pending/active/released recipes.
 
