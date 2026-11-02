@@ -127,3 +127,20 @@ test('duel commands remain scoped and legacy replay/report shapes stay unchanged
   assert.throws(() => validateReplay(replay), /does not belong/);
   for (const rank of [0, 7, 1.5]) assert.throws(() => new SimulationSession(config('angela', rank)), /Rank/);
 });
+
+test('duel critical purchase, real damage, sale and rewind share exact seeded replay state', async () => {
+  const s=create('angela');assert.equal(Object.hasOwn(s.report().duel,'equipment'),false);
+  assert.match(s.command('duel-buy-critical'),/Bought/);assert.deepEqual(s.report().duel.equipment.inventory,['1113']);
+  s.command('duel-hold-attack');s.advance(180);s.command('duel-hold-attack');
+  const beforeSale=s.report().duel.equipment.critical;
+  assert.ok(beforeSale.rolls>=5);assert.ok(beforeSale.hits>0,'seed42 produces a critical through actual Game attacks');
+  assert.equal(beforeSale.playerExtra54,800);assert.equal(SimulationSession.fromReplay(s.toReplay()).matched,true);
+  s.command('duel-sell-critical');assert.deepEqual(s.report().duel.equipment.inventory,[]);
+  assert.equal(s.report().duel.equipment.critical.playerExtra54,0);
+  const replay=s.toReplay();assert.equal((await replaySimulation(replay,options())).matched,true);
+  const timeline=new SimulationTimeline(s);await timeline.seek(0,options());await timeline.seek(180,options());
+  assert.deepEqual(timeline.session.toReplay(),replay);
+  await timeline.seek(0,options());timeline.command('duel-sell-critical');await timeline.seek(180,options());
+  assert.equal(timeline.session.report().duel.equipment.critical.rolls,0);
+  assert.equal(SimulationSession.fromReplay(timeline.session.toReplay()).matched,true);
+});

@@ -1,0 +1,281 @@
+{
+  "schemaVersion": 1,
+  "scope": "Ordinary neutral Property6/12 source inputs and whole original getters; not probability or damage acceptance.",
+  "nativeImageSha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40",
+  "sourceRows": [
+    {
+      "heroId": 142,
+      "source": {
+        "tableKey": "02cdbf7c50706834",
+        "sha256": "2120e789fbed0e185bf7a00a85dd01ca2d5b43459406e90aed4e0bb2ffffe627",
+        "row": 36,
+        "byteOffset": 34712,
+        "stride": 960
+      },
+      "rowSha256": "f121f901499cbe7e686f038996f4f1ebdbb61e913b69e3bd8580abb1d3cae346",
+      "rateBaseRaw": 0,
+      "effectBaseRaw": 8500
+    },
+    {
+      "heroId": 166,
+      "source": {
+        "tableKey": "02cdbf7c50706834",
+        "sha256": "2120e789fbed0e185bf7a00a85dd01ca2d5b43459406e90aed4e0bb2ffffe627",
+        "row": 51,
+        "byteOffset": 49112,
+        "stride": 960
+      },
+      "rowSha256": "74236fb18da2782844b749966c89c09a2c89b6ee7a34db71293ad8be3286874c",
+      "rateBaseRaw": 0,
+      "effectBaseRaw": 8500
+    },
+    {
+      "heroId": 169,
+      "source": {
+        "tableKey": "02cdbf7c50706834",
+        "sha256": "2120e789fbed0e185bf7a00a85dd01ca2d5b43459406e90aed4e0bb2ffffe627",
+        "row": 54,
+        "byteOffset": 51992,
+        "stride": 960
+      },
+      "rowSha256": "74acb13568c20d72935bbca9c5e9c7e2420332105676542183cc6788307df0c7",
+      "rateBaseRaw": 0,
+      "effectBaseRaw": 8500
+    }
+  ],
+  "selectedPolicy": 0,
+  "rateUpper": 0,
+  "effectUpper": 15000,
+  "dependencies": [
+    {
+      "path": "public/reference/native-roster/roster.json",
+      "sha256": "5cbb1b2b1b33f3e41e14b399b6f5e88b80f034ccb36b280c96159e415bd6feee"
+    },
+    {
+      "path": "public/reference/native-combat/map-property-cap-policy.json",
+      "sha256": "0a58caa221a4b513e3530dd661336ba0acf2d179efd5704f4a6ea2590e06e2b7"
+    }
+  ],
+  "fixtures": [
+    {
+      "input": {
+        "propertyId": 6,
+        "baseRaw": 0,
+        "extra54": 0,
+        "upper6c": 0
+      },
+      "result": 0
+    },
+    {
+      "input": {
+        "propertyId": 6,
+        "baseRaw": 0,
+        "extra54": 800,
+        "upper6c": 0
+      },
+      "result": 800
+    },
+    {
+      "input": {
+        "propertyId": 6,
+        "baseRaw": 0,
+        "extra54": 1200,
+        "upper6c": 0
+      },
+      "result": 1200
+    },
+    {
+      "input": {
+        "propertyId": 6,
+        "baseRaw": 0,
+        "extra54": 2000,
+        "upper6c": 0
+      },
+      "result": 2000
+    },
+    {
+      "input": {
+        "propertyId": 6,
+        "baseRaw": 0,
+        "extra54": 4800,
+        "upper6c": 0
+      },
+      "result": 4800
+    },
+    {
+      "input": {
+        "propertyId": 6,
+        "baseRaw": 0,
+        "extra54": 10000,
+        "upper6c": 0
+      },
+      "result": 10000
+    },
+    {
+      "input": {
+        "propertyId": 6,
+        "baseRaw": 0,
+        "extra54": 12000,
+        "upper6c": 0
+      },
+      "result": 12000
+    },
+    {
+      "input": {
+        "propertyId": 6,
+        "baseRaw": 0,
+        "extra54": 2147483647,
+        "upper6c": 0
+      },
+      "result": 0
+    },
+    {
+      "input": {
+        "propertyId": 6,
+        "baseRaw": 0,
+        "extra54": -1,
+        "upper6c": 0
+      },
+      "result": 0
+    },
+    {
+      "input": {
+        "propertyId": 12,
+        "baseRaw": 8500,
+        "extra54": 0,
+        "upper6c": 15000
+      },
+      "result": 8500
+    },
+    {
+      "input": {
+        "propertyId": 12,
+        "baseRaw": 8500,
+        "extra54": 1000,
+        "upper6c": 15000
+      },
+      "result": 9500
+    },
+    {
+      "input": {
+        "propertyId": 12,
+        "baseRaw": 8500,
+        "extra54": 6500,
+        "upper6c": 15000
+      },
+      "result": 15000
+    },
+    {
+      "input": {
+        "propertyId": 12,
+        "baseRaw": 8500,
+        "extra54": 6501,
+        "upper6c": 15000
+      },
+      "result": 15000
+    },
+    {
+      "input": {
+        "propertyId": 12,
+        "baseRaw": 8500,
+        "extra54": -8500,
+        "upper6c": 15000
+      },
+      "result": 0
+    },
+    {
+      "input": {
+        "propertyId": 12,
+        "baseRaw": 8500,
+        "extra54": -8501,
+        "upper6c": 15000
+      },
+      "result": 0
+    },
+    {
+      "input": {
+        "propertyId": 11,
+        "baseRaw": 0,
+        "extra54": 0,
+        "upper6c": 0
+      },
+      "result": 0
+    },
+    {
+      "input": {
+        "propertyId": 23,
+        "baseRaw": 0,
+        "extra54": 0,
+        "upper6c": 0
+      },
+      "result": 0
+    },
+    {
+      "input": {
+        "propertyId": 24,
+        "baseRaw": 0,
+        "extra54": 0,
+        "upper6c": 0
+      },
+      "result": 0
+    },
+    {
+      "input": {
+        "propertyId": 45,
+        "baseRaw": 0,
+        "extra54": 0,
+        "upper6c": 0
+      },
+      "result": 0
+    }
+  ],
+  "code": [
+    {
+      "name": "Hero critical scalar copy",
+      "rva": "0x2a1c650",
+      "length": 24,
+      "bytesHex": "288840b9490040f9287900b9288c40b9490040f9287d00b9",
+      "sha256": "9ef49e24f9cf5f52af916fda8a7e6e16daceb2314c7b87afce5e01f9811d7b5a"
+    },
+    {
+      "name": "Property6 and12 initialization",
+      "rva": "0x2fd1034",
+      "length": 96,
+      "bytesHex": "680240f9e1430091c37a40b9e00313aac2008052e4031f2a088540f9e5031f2ae6031f2a27008052ff03003900013fd6680240f9e1430091c37e40b9e00313aa82018052e4031f2a088540f9e5031f2ae6031f2a27008052ff03003900013fd6",
+      "sha256": "5ad54d1db69e2f1b70d2d0863fdb5c8f0132e5d529e0d0b7615084782e209ac5"
+    },
+    {
+      "name": "Property11 initialization",
+      "rva": "0x2fd1094",
+      "length": 48,
+      "bytesHex": "680240f9e1430091e00313aa62018052e3031f2ae4031f2a088540f9e5031f2ae6031f2a27008052ff03003900013fd6",
+      "sha256": "defd9793a941237b1e902cf9efd7627fa34065bb626b48ce9865768a7e387b4c"
+    },
+    {
+      "name": "Property23 and24 initialization",
+      "rva": "0x2fd12f0",
+      "length": 96,
+      "bytesHex": "680240f9e1430091e00313aae2028052e3031f2ae4031f2a088540f9e5031f2ae6031f2a27008052ff03003900013fd6680240f9e1430091e00313aa02038052e3031f2ae4031f2a088540f9e5031f2ae6031f2a27008052ff03003900013fd6",
+      "sha256": "fab9cbfbd6c88b45e994bc9c7a925d9171b3f22021685e864b582ca9a8841c76"
+    },
+    {
+      "name": "Property45 initialization",
+      "rva": "0x2fd15e4",
+      "length": 48,
+      "bytesHex": "680240f9e1430091e00313aaa2058052e3031f2ae4031f2a088540f9e5031f2ae6031f2a27008052f403003900013fd6",
+      "sha256": "658281996200a79f5077c166bfc8329f2cd60785d5dc3add022fa6bd04b3e494"
+    }
+  ],
+  "contract": [
+    "Hero raw88/8c -> static78/7c -> properties6/12 with function0, growth0, dynamic0.",
+    "Properties11/23/24/45 initialize with base0/growth0/function0/dynamic0; current neutral modifiers are a separate browser admission.",
+    "Equipment critical field contributes to extra54 through the separately retained ordinary equipment path.",
+    "Map20011 policy0 has no Property6 upper row; Property12 upper15000. Ordinary hero override86 is cleared by the previously executed whole hero copy.",
+    "Getter fixtures execute original outer and baseline code, encoded decoders, clamps and conversion-map miss; no result stubs."
+  ],
+  "limits": [
+    "No parent, callback, override, transform or additional accumulators; ratio60=10000, neutral remaining fields.",
+    "Current live actor values and optional equipment passives remain separate.",
+    "No RNG, critical eligibility or final HP claim from these property fixtures."
+  ]
+}

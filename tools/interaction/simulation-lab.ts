@@ -83,6 +83,12 @@ function show(message = '',difference:ReplayDifference|null=null) {
     const actor=(a:typeof d.player,role:string)=>`${role} ${a.hero?getHero(a.hero).name:'hero'}: ${a.dead?'dead · respawn '+Math.max(0,a.respawnSeconds).toFixed(2)+'s':'HP '+Math.round(a.health)+'/'+a.maximumHealth} · mana ${Math.round(a.mana)}/${a.maximumMana} · K/D ${a.kills}/${a.deaths} · gold ${a.gold} · level ${a.level} · XP ${a.xp}`;
     document.querySelector('#duel-status')!.textContent=`${actor(d.player,'Player')}\n${actor(d.target,'Target')}\nS1 / S2 / R cooldown: ${d.player.cooldowns.map(c=>c.toFixed(2)+'s').join(' / ')}\n${d.pending.length} queued inputs${d.lastSkillResults.length?' · last skills '+d.lastSkillResults.map(r=>(r.index===2?'R':'S'+(r.index+1))+': '+(r.accepted?'accepted':'rejected')).join(', '):''}`;
     document.querySelector('#duel-hold-attack')!.textContent=d.heldAttack?'Release held attack':'Hold attack';
+    const quote=game.getEquipmentQuote('1113');
+    const buy=document.querySelector<HTMLButtonElement>('#duel-buy-critical')!;
+    buy.textContent=`Buy critical gauntlet (${quote.price}g)`;buy.disabled=!quote.canBuy;buy.title=quote.reason;
+    document.querySelector<HTMLButtonElement>('#duel-sell-critical')!.disabled=!duel.player.inventory.includes('1113');
+    const equipment=document.querySelector<HTMLElement>('#duel-equipment-status')!;
+    equipment.textContent=d.equipment?`${d.equipment.inventory.length} items · critical ${d.equipment.critical.hits}/${d.equipment.critical.rolls} rolls · current equipment rate ${d.equipment.critical.playerExtra54/100}%`:'Buy a gauntlet with the starting gold to test ordinary critical hits. Purchases and sales are saved in the replay.';
   }
   if (fountain) {
     const f = data.fountain!;

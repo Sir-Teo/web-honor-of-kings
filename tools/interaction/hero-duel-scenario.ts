@@ -21,6 +21,7 @@ export const DUEL_COMMANDS = [
   'duel-attack', 'duel-hold-attack', 'duel-s1', 'duel-s2', 'duel-r',
   'duel-target-near', 'duel-target-far', 'duel-target-side', 'duel-low-health', 'duel-enemy-attack',
   'duel-player-die', 'duel-target-die', 'duel-recall', 'duel-recovery', 'duel-flash',
+  'duel-buy-critical', 'duel-sell-critical',
 ] as const;
 export type DuelCommand = typeof DUEL_COMMANDS[number];
 
@@ -35,6 +36,7 @@ export class HeroDuelScenario {
   private enemyAttackPending = false;
   private lastSkillResults: { index: number; accepted: boolean }[] = [];
   private lastBatch: PlayerInputCommand[] = [];
+  private equipmentTouched = false;
 
   constructor(hero: HeroId, rank: number) {
     this.game = new Game(hero);
@@ -76,6 +78,15 @@ export class HeroDuelScenario {
   }
 
   command(kind: DuelCommand) {
+    if(kind==='duel-buy-critical'||kind==='duel-sell-critical'){
+      this.equipmentTouched=true;
+      if(kind==='duel-buy-critical'){
+        const quote=this.game.getEquipmentQuote('1113');
+        return this.game.buyItem('1113')?'Bought Pugilist’s Gauntlet through Game':quote.reason;
+      }
+      const index=this.player.inventory.lastIndexOf('1113');
+      return index>=0&&this.game.sellItem(index)?'Sold one Pugilist’s Gauntlet through Game':'No critical gauntlet to sell';
+    }
     if (kind === 'duel-hold-attack') {
       this.heldAttack = !this.heldAttack;
       return this.heldAttack ? 'Attack input held; ordinary target and cooldown gates remain active' : 'Held attack released; accepted Actions continue';
@@ -113,12 +124,13 @@ export class HeroDuelScenario {
     return 'Input queued in order for the next logical frame';
   }
 
-  report() {
+  report(diagnostics?:Pick<ReturnType<Game['renderState']>,'criticalHits'>) {
     const actor = (u: Unit) => ({ id: u.id, hero: u.heroId, health: u.hp, maximumHealth: u.maxHp, mana: u.mana, maximumMana: u.maxMana,
       dead: u.dead, respawnSeconds: u.respawn, gold: u.gold, level: u.level, xp: u.xp, kills: u.kills, deaths: u.deaths,
       skillRanks: [...u.skillRanks], cooldowns: [...u.cooldowns], animation: u.animationName });
     return { player: actor(this.player), target: actor(this.target), heldAttack: this.heldAttack, enemyAttackPending: this.enemyAttackPending,
       pending: this.pending.slice(), lastBatch: this.lastBatch.slice(), lastSkillResults: this.lastSkillResults.map(r => ({ ...r })),
+      ...(this.equipmentTouched?{equipment:{inventory:[...this.player.inventory],critical:(diagnostics??this.game.renderState()).criticalHits}}:{}),
       heroIncomePolicy: 'current Game practice rewards' as const };
   }
 }

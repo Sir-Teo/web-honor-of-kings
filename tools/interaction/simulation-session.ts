@@ -163,7 +163,7 @@ export class SimulationSession{
       basicCharge:this.basic&&d.arthurSelf?{self:d.arthurSelf,marks:d.arthurMarks,silence:d.arthurSilence}:undefined,
       spells:this.spells?.report(d),siege:this.siege?.report(d),
       minions:minions?.heroUltimate?{...minions,heroUltimate:ultimate(minions.heroUltimate)}:minions,
-      jungle:jungle?.ultimate?{...jungle,ultimate:ultimate(jungle.ultimate)}:jungle,duel:this.duel?.report(),minionAttacks:d.minionAttacks.accepted?d.minionAttacks:undefined});
+      jungle:jungle?.ultimate?{...jungle,ultimate:ultimate(jungle.ultimate)}:jungle,duel:this.duel?.report(d),minionAttacks:d.minionAttacks.accepted?d.minionAttacks:undefined});
   }
   get commandCount(){return this.commands.length;}
   inputReplay():SimulationReplay{
@@ -193,7 +193,7 @@ export class SimulationSession{
       casterMove:this.prepared?.movementInput,
       angelaS1Root:d.angelaS1Root.accepted?d.angelaS1Root:undefined,
       angelaS2Root:d.angelaS2Root.accepted?d.angelaS2Root:undefined,
-      spells:this.spells?.report(d,state),siege:this.siege?.report(d),minions:this.minions?.report(d),jungle:this.jungle?.report(d),duel:this.duel?.report(),
+      spells:this.spells?.report(d,state),siege:this.siege?.report(d),minions:this.minions?.report(d),jungle:this.jungle?.report(d),duel:this.duel?.report(d),
       commands:this.commands.map(c=>({...c})),message};
   }
 }
