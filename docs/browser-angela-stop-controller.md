@@ -1,0 +1,11 @@
+# Angela source stop callback and current command cleanup
+
+The compiled HeroControler C8 method is a stop operation, not a pure admission predicate. Vtable48af800+C8 reaches35a8054→35a8008, which calls base3587d44, sets a valid AI component's stop flag and returns true. This source-base binding is separate from any current runtime override. The earlier [StopMoveCmd proof](browser-angela-move-stop.md) deliberately replaced C8 with a prepared return value; its unchanged-current-command result applies only to that endpoint.
+
+Eight original ARM64 cases execute the complete derived/base callbacks and current/secondary command cleanup, with no valid physical component. Non-idle cases clear current108 and secondary128. Idle state50=1 skips this cleanup when field48=3 or counter268<1. The selected idle counter branch clears both commands. State28 sets field48=1. State2 with absent or stale physical input attempts FSM state0 through an explicit endpoint.
+
+Current-command cleanup358d3d8 publishes message1a4 with the old movement command, clears current108, then publishes27. Those observers are prepared empty endpoints. Cached movement68, D5/D6, A4 and the queued skill remain unchanged under that qualification. This does not establish their behavior with actual observers. The role dispatcher appends to the normal queue after C8 returns; a deferred queue consumer is not needed to explain these immediate source-base effects.
+
+The valid physical PlayerMovement stop path, actual notification observers, D6 processing, managed pointer-release publication and current C8 substitutions remain separate joins. Game retains its tested held-input profile. No native process, capture, gesture or phone benchmark was used.
+
+Regenerate with `/Users/teodev/Developer/hok-reference/.venv/bin/python tools/extraction/build_native_angela_stop_controller.py`. Run `npm run test:game -- browser-angela-stop-controller browser-angela-move-stop`. All101 combined focused cache/movement tests and smoke/TypeScript pass. The39,546-byte proof has SHA256 `a71afd6a6f52d6e573b4383f8c97490804723ede0efe363c9f9cf4e40ab0b096` and regenerates without writes. This source/test follow-up changes no runtime code; the preceding3,346-test integration, Pages build and20 matching recipes remain the runtime checkpoint. Full Android12.1.1.6/rev5193994 parity remains incomplete.
