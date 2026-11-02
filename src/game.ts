@@ -97,7 +97,7 @@ import { NATIVE_ANGELA_S1_COLLISION_PROFILE, NATIVE_ANGELA_SKILL_HURT_PROFILE } 
 import { SIMULATION_WORLD, SIMULATION_CRYSTALS, SIMULATION_SPAWNS, sourceToSimulation, simulationToSource } from './native-layout';
 import {createNativeS2QueryClock,advanceNativeS2QueryClock,nativeS2PoolSpherePair,nativeS2MissileBoxSphere3D,compareNativeS2SelectMode3,type NativeS2QueryClock} from './native-angela-s2-collision';
 import {startNativeS2Flight,advanceNativeS2Flight,type NativeS2FlightState} from './native-angela-s2-flight';
-import {createBrowserAngelaCastRoot,advanceBrowserAngelaCastRoot,requestBrowserAngelaCastRootStop,stopBrowserAngelaCastRoot,browserAngelaCastProfile,type BrowserAngelaCastRoot} from './browser-angela-cast-root';
+import {createBrowserAngelaCastRoot,advanceBrowserAngelaCastRoot,requestBrowserAngelaCastRootStop,requestBrowserAngelaCastInput,stopBrowserAngelaCastRoot,browserAngelaCastProfile,type BrowserAngelaCastRoot} from './browser-angela-cast-root';
 import {planNativeS2ConditionalActivation} from './native-angela-s2-conditional-lifecycle';
 import {prepareNativeS2PoolMotion,advanceNativeS2PoolMotion,type NativeS2PoolMotionState} from './native-angela-s2-pool-motion';
 import {BROWSER_ANGELA_S2_FLIGHT,BROWSER_ANGELA_S2_CONDITIONAL,BROWSER_ANGELA_S2_POOL} from './browser-angela-s2-policy';
@@ -1222,7 +1222,8 @@ export class Game {
   }
 
   flash() {
-    if (this.paused || this.result || this.player.dead || this.isStunned(this.player) || this.player.channel > 0 || !this.flashAction.canCast || this.houYiUltimate.inputBlocked(this.player.id)) return false;
+    if (this.paused || this.result || this.player.dead || this.isStunned(this.player) || this.player.channel > 0 || this.houYiUltimate.inputBlocked(this.player.id)) return false;
+    if(!this.prepareAngelaVoluntaryInput(this.player,6)||!this.flashAction.canCast)return false;
     const aim = this.input.pointerWorld.x || this.input.pointerWorld.y ? { x: this.input.pointerWorld.x - this.player.pos.x, y: this.input.pointerWorld.y - this.player.pos.y } : this.input.aim;
     const direction=this.movementRawDirection(this.player.pos,{x:aim.x*1000,y:aim.y*1000});
     const accepted=this.flashAction.accept(this.jungleLifeId(this.player),[direction.x,0,direction.z]);
@@ -1820,10 +1821,12 @@ export class Game {
 
   private basicAttack(unit: Unit, target: Unit) {
     // Selected uninterrupted browser policy also gates voluntary basic requests.
-    // Native skill/move cache, abort and replay consumers remain unported.
+    // Angela's entered ordinary roots additionally apply the source abort mask
+    // below. Native input-cache production/replay remains outside this path.
     if (this.isStunned(unit) || unit.channel > 0 || this.arthurUltimateInputBlocked(unit)||this.houYiUltimate.inputBlocked(unit.id)) return;
     if(unit.nativeJungleSpawnId){this.acceptJungleAttack(unit,target);return;}
     if(configuredMinionAttack(unit.nativeUnitKey)!==undefined){this.acceptMinionAttack(unit,target);return;}
+    if(!this.prepareAngelaVoluntaryInput(unit,0))return;
     // Latest accepted skill owns the prepared current-slot producer. Older
     // roots/children retain their own lifetimes and identity-safe completion.
     const beam=this.angelaRBindings.get(unit);if(beam)beam.current=false;
@@ -3691,6 +3694,7 @@ export class Game {
       // execute U11 or spend another skill cost; readytrue is left explicit.
       return false;
     }
+    if(!this.prepareAngelaVoluntaryInput(unit,(index+1) as 1|2|3))return false;
     if(!this.heroCooldownReady(unit,index)||!unit.skillRanks[index])return false;
     if (unit.channel > 0 || this.arthurUltimateInputBlocked(unit)||this.houYiUltimate.inputBlocked(unit.id)) return false;
     const skill = getHero(unit.heroId).skills[index];
@@ -3742,11 +3746,24 @@ export class Game {
 
   private angelaCastDiagnostics(cast:AngelaCast){return cast.root.skillId===14210?this.angelaS1Diagnostics:this.angelaCinderDiagnostics;}
 
+  private prepareAngelaVoluntaryInput(source:Unit,reason:0|1|2|3|6){
+    const binding=this.angelaCastBindings.get(source);
+    if(!binding?.current||binding.cast.ownerLifeId!==this.jungleLifeId(source))return true;
+    const result=requestBrowserAngelaCastInput(binding.cast.root,reason);
+    if(result==='denied')return false;
+    // Native SkillStop clears its own Action handle before later readiness.
+    // Existing Game pre/post drains own the actual parent track cleanup.
+    if(result==='requested')binding.current=false;
+    return true;
+  }
+
   private finishAngelaCast(cast:AngelaCast,source?:Unit){
     stopBrowserAngelaCastRoot(cast.root);
     if(!source||cast.ownerLifeId!==this.jungleLifeId(source))return;
     const profile=browserAngelaCastProfile(cast.root.skillId);
-    this.heroCooldownManager(source)?.cancelPendingOrdinaryRoot(profile.contextSlot===1?0:1,cast.ownerLifeId);
+    // After the first CD Tick this root owns no pending gate. A newer cast
+    // may already own the same slot (for example after an external CD reset).
+    if(!cast.root.entered)this.heroCooldownManager(source)?.cancelPendingOrdinaryRoot(profile.contextSlot===1?0:1,cast.ownerLifeId);
     if(source.animationSequence===cast.animationSequence&&source.animationName===profile.animationClip){
       source.animationName='';source.basicAnimation=undefined;source.animationSequence++;
     }

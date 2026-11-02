@@ -65,7 +65,7 @@ test('own movement ends after350; natural parent completion cannot clear a newer
 });
 
 test('new current contexts, immunity and other caster roots do not share interruption ownership',()=>{
- const f=fixture();f.action(66);const old=f.active();assert.equal(f.g.castSkillFor(f.p,1,f.victim.pos),true);f.g.interruptCurrentSkill(f.p,true);assert.equal(old.pendingAC,false);assert.equal(f.active().stopQueued,true);
+ const f=fixture();f.action(351);const old=f.active();assert.equal(f.g.castSkillFor(f.p,1,f.victim.pos),true);f.g.interruptCurrentSkill(f.p,true);assert.equal(old.pendingAC,false);assert.equal(f.active().stopQueued,true);
  const immune=fixture();immune.action(66);immune.p.immune=1;immune.g.arthurPendingRootCommands.push({source:immune.incoming.id,target:immune.p.id,combineId:166190,route:'direct'});immune.g.advanceArthurChargedPrimary(66);assert.equal(immune.active().pendingAC,false);assert.equal(immune.g.arthurSilence.presentation().admitted,0);
  const pair=fixture(),ally=pair.g.createUnit('hero','blue',point(0,-3000),{heroId:'angela',hp:10000,maxHp:10000,mana:10000,maxMana:10000,skillRanks:[1,1,1]});assert.equal(pair.g.castSkillFor(ally,0,pair.victim.pos),true);pair.action(66);const other=pair.g.angelaCastBindings.get(ally).cast.root;pair.g.interruptCurrentSkill(pair.p);pair.g.flushTargetActionStops('post');assert.equal(other.ended,false);assert.equal(pair.view().children.length,10);pair.g.resetAngelaCastGeneration(ally);assert.equal(other.ended,true);assert.equal(pair.view().children.length,10);
 });

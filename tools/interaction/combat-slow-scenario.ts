@@ -42,9 +42,9 @@ class Slot2SlowScenario {
   command(command: SlowScenarioCommand) {
     if (command === 'cast-s1') {
       if(this.casterHero!=='angela')throw new Error('S1 command requires Angela');
-      return this.prepared.castSkillFor(this.caster,0,{...this.target.pos})?'S1 accepted (rank1)':'S1 not ready';
+      return this.prepared.castSkillFor(this.caster,0,{...this.target.pos})?'S1 accepted (rank1)':'S1 not accepted';
     }
-    if (command === 'cast-s2') return this.prepared.castSkillFor(this.caster, 1, {...this.target.pos}) ? 'S2 accepted' : 'S2 not ready';
+    if (command === 'cast-s2') return this.prepared.castSkillFor(this.caster, 1, {...this.target.pos}) ? 'S2 accepted' : 'S2 not accepted';
     this.prepared.areas = this.prepared.areas.filter(area => this.casterHero === 'angela' ? !area.nativePool : !area.nativeAfterglow);
     return 'Active area removed';
   }

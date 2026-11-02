@@ -43,6 +43,7 @@ test('buy, sell and skill-rank changes synchronously refresh Game cache without 
  assert.equal(f.g.buyItem('1214'),true);assert.deepEqual(slot(f),{...running,cachedCalculatedMs:4625});
  assert.equal(f.g.sellItem(0),true);assert.deepEqual(slot(f),running);
  f.p.level=2;f.p.skillPoints=1;assert.equal(f.g.upgradeSkill(0),true);assert.deepEqual(slot(f),{...running,cachedCalculatedMs:4800});
+ f.g.updateProjectiles(.285,285); // Finish the independent Action-owned abort window.
  f.g.advanceHeroCooldownActor(f.p,4934);assert.equal(f.g.heroCooldownReady(f.p,0),true);assert.equal(cast(f),true);f.g.updateProjectiles(.001,1);
  assert.deepEqual(slot(f),{remainingMs:4800,totalMs:4800,cachedCalculatedMs:4800,ready:false});
 });

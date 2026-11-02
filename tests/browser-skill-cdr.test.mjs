@@ -37,8 +37,8 @@ test('ordinary raw equipment CDR accumulates per instance, caps at the selected4
  const f=fixture();f.p.gold=10000;
  for(let i=0;i<3;i++)assert.equal(f.g.buyItem('1423'),true);
  assert.equal(f.p.inventory.length,3);assert.equal(f.p.haste,.4);assert.equal(cast(f,0),3000);
- assert.equal(f.g.sellItem(0),true);assert.equal(f.p.haste,.3);f.p.cooldowns[0]=0;assert.equal(cast(f,0),3500);
- assert.equal(f.g.sellItem(0),true);assert.equal(f.p.haste,.15);f.p.cooldowns[0]=0;assert.equal(cast(f,0),4250);
+ assert.equal(f.g.sellItem(0),true);assert.equal(f.p.haste,.3);f.g.updateProjectiles(.351,351);f.p.cooldowns[0]=0;assert.equal(cast(f,0),3500);
+ assert.equal(f.g.sellItem(0),true);assert.equal(f.p.haste,.15);f.g.updateProjectiles(.351,351);f.p.cooldowns[0]=0;assert.equal(cast(f,0),4250);
 });
 test('prepared Flash retains its configured120000 when only ordinary equipment property19 changes',()=>{
  const f=fixture();f.p.gold=10000;for(let i=0;i<3;i++)f.g.buyItem('1423');

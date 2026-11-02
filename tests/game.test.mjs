@@ -473,16 +473,16 @@ test('lane minions keep native lane identities and remain available through thei
 });
 
 
-test('source root movement restrictions expire without becoming crowd-control or blocking basic attacks', () => {
+test('source root restrictions expire without crowd-control and the active abort mask gates basic requests', () => {
   const game = isolate('angela'); const target = enemy(game, { x: 1100, y: 800 });
   game.setInput({ move: { x: 1, y: 0 }, aim: { x: 1, y: 0 }, pointerWorld: target.pos, attack: false });
   assert.equal(game.castSkill(0), true);assert.equal(game.player.forbidMove,0);game.updateProjectiles(.001,1);assert.equal(game.moveSpeed(game.player),0);
   const start = { ...game.player.pos };
   game.updatePlayer(.1); assert.deepEqual(game.player.pos, start);
   assert.equal(game.player.root, 0); assert.equal(game.player.stun, 0);
-  game.basicAttack(game.player, target); assert.equal(game.ordinaryBasicCasts.length, 1);
+  game.basicAttack(game.player, target);assert.equal(game.ordinaryBasicCasts.length,0);
   step(game, .3); assert.deepEqual(game.player.pos, start);
-  step(game, .1); assert.ok(game.player.pos.x > start.x);
+  step(game, .1); assert.ok(game.player.pos.x > start.x);game.basicAttack(game.player,target);assert.equal(game.ordinaryBasicCasts.length,1);
 });
 
 test('practice consumes native queued births and pause freezes the initial 10-second wait', () => {

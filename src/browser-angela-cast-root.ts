@@ -3,7 +3,7 @@ import {nativeArthurDelayAbortEnterPrepared,nativeArthurDelayAbortLeavePrepared}
 import {NATIVE_ANGELA_S2_ROOT_PROFILE as S2} from './native-angela-s2-root-profile';
 import {NATIVE_ANGELA_S1_ROOT_PROFILE as S1} from './native-angela-s1-root-profile';
 export const browserAngelaCastProfile=(skillId:14210|14220)=>skillId===14210?S1:S2;
-
+export {NATIVE_ANGELA_VOLUNTARY_ABORT_SOURCE} from './native-angela-voluntary-abort-profile';
 
 /** Selected14210/14220 ordinary root, supplied installed rate and nonmutating callbacks.
  * Own Forbid/Spawn/CD/pose timing only; input caches and rotation stay external. */
@@ -19,6 +19,15 @@ export function requestBrowserAngelaCastRootStop(root:BrowserAngelaCastRoot,dela
  if(root.ended||root.stopQueued)return 'inactive' as const;
  if(delayed&&root.delayAD){root.pendingAC=true;return 'deferred' as const;}
  root.stopQueued=true;return 'requested' as const;
+}
+/** Selected direct-command reasons, valid current root and no other mask writer.
+ * Pre-entry mask installation/cache replay remain outside this positive-window
+ * adapter. Voluntary abort is independent of delayed reaction AD/AC. */
+export function requestBrowserAngelaCastInput(root:BrowserAngelaCastRoot,reason:0|1|2|3|6){
+ if(reason!==0&&reason!==1&&reason!==2&&reason!==3&&reason!==6)throw new RangeError('Selected basic/skill/Flash reason required');
+ if(!root.entered||root.ended||root.stopQueued)return 'unselected' as const;
+ if(root.delayEntered&&!root.delayLeft)return 'denied' as const;
+ requestBrowserAngelaCastRootStop(root,false);return 'requested' as const;
 }
 function leaveDelay(root:BrowserAngelaCastRoot){
  const out=nativeArthurDelayAbortLeavePrepared({cachedSlotHandleValid:true,cachedActiveSkillHandleValid:true,
