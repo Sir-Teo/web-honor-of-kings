@@ -25,7 +25,7 @@ export function mountNativeJoystick(zone: HTMLElement, input: InputState, signal
     state = null; surface = null; input.move = { x: 0, y: 0 }; ring.style.transform = ''; knob.style.transform = '';
   };
   zone.addEventListener('pointerdown', (event) => {
-    if (pointer !== null || !canMove()) return;
+    if (pointer !== null || !canMove() || event.pointerType === 'mouse' && event.button !== 0) return;
     event.preventDefault(); ring.style.transform = ''; knob.style.transform = '';
     const r = ring.getBoundingClientRect();
     surface = {rect:shell.getBoundingClientRect(),screen:{width:shell.clientWidth,height:shell.clientHeight}};

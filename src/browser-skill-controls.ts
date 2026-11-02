@@ -31,7 +31,7 @@ export function mountSkillControls(buttons:Iterable<HTMLButtonElement>,host:Skil
     const index=Number(button.dataset.skill);
     button.addEventListener('pointerdown',event=>{
       event.preventDefault();
-      if(active||!host.canUse())return;
+      if(active||!host.canUse()||event.pointerType==='mouse'&&event.button!==0)return;
       if(event.pointerType==='mouse'){host.cast(index);return;}
       if(!host.preview(index))return;
       active={button,index,id:event.pointerId,x:event.clientX,y:event.clientY,lastX:event.clientX,lastY:event.clientY,cancel:false};

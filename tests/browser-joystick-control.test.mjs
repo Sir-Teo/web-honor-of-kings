@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {compileSimulation} from '../scripts/simulation.mjs';
 const {mountNativeJoystick,clientToNativeScreen,downNativeJoystick,moveNativeJoystick,solveHudRect}=await compileSimulation(
   "export{mountNativeJoystick}from'./native-joystick-control';export{clientToNativeScreen,downNativeJoystick,moveNativeJoystick}from'./native-joystick';export{solveHudRect}from'./native-hud-layout';");
-const pointer=(type,id=1,options={})=>Object.assign(new Event(type,{cancelable:true}),{pointerId:id,clientX:190,clientY:230,...options});
+const pointer=(type,id=1,options={})=>Object.assign(new Event(type,{cancelable:true}),{pointerId:id,pointerType:'touch',button:0,clientX:190,clientY:230,...options});
 function fixture(){
   const saved=['window','document'].map(k=>Object.getOwnPropertyDescriptor(globalThis,k));
   const win=new EventTarget(),doc=Object.assign(new EventTarget(),{hidden:false}),controller=new AbortController();
@@ -28,6 +28,13 @@ function reference(f,down,moves){
   return{input:{x:axis.x/denominator,y:-axis.y/denominator},ring:`translate(${state.currentScreen.x-state.originalScreen.x}px,${state.originalScreen.y-state.currentScreen.y}px)`,knob:`translate(${state.cursorAnchor.x*scale}px,${-state.cursorAnchor.y*scale}px)`};
 }
 const run=fn=>{const f=fixture();try{fn(f);}finally{f.dispose();}};
+test('secondary mouse buttons do not capture or read geometry; a nonprimary touch still moves',()=>run(f=>{
+  for(const button of [1,2,3,4])f.send('pointerdown',1,{pointerType:'mouse',button});
+  assert.equal(f.controls.active,false);assert.equal(f.captured.size,0);assert.deepEqual(f.reads,{surface:0,width:0,height:0,ring:0});
+  f.send('pointerdown',2,{isPrimary:false});f.send('pointermove',2,{isPrimary:false,clientX:260});
+  assert.equal(f.controls.active,true);assert.ok(f.input.move.x>0);f.send('pointerup',2);assert.equal(f.controls.active,false);
+  f.send('pointerdown',1,{pointerType:'mouse',button:0});assert.equal(f.controls.active,true);
+}));
 test('joystick snapshots layout once per gesture and performs no geometry reads during120 moves',()=>run(f=>{
   f.send('pointerdown');const initial={...f.reads};
   for(let i=0;i<120;i++)f.send('pointermove',1,{clientX:200+i,clientY:220-i/2});

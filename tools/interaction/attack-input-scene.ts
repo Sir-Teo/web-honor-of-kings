@@ -1,13 +1,19 @@
 import {Game} from '../../src/game';
 import {mountCombatControls} from '../../src/browser-combat-controls';
+import {mountSkillControls} from '../../src/browser-skill-controls';
+import {mountNativeJoystick} from '../../src/native-joystick-control';
+import {browserAngelaS1ActiveTouchAxes} from '../../src/browser-angela-touch-input';
 import {sourceToSimulation} from '../../src/native-layout';
 import type {InputState} from '../../src/types';
 import type {PlayerInputCommand} from '../../src/browser-player-input';
 
 const requested=new URL(location.href).searchParams.get('hero'),hero=requested==='arthur'||requested==='hou-yi'?requested:'angela';
 const learning=new URL(location.href).searchParams.has('learning');
-document.querySelector<HTMLAnchorElement>('a[href="?learning"]')!.href=`?learning&hero=${hero}`;
-if(learning)for(const link of document.querySelectorAll<HTMLAnchorElement>('a[href^="?hero="]'))link.href+='&learning';
+const touch=new URL(location.href).searchParams.has('touch');
+document.querySelector<HTMLAnchorElement>('a[href="?learning"]')!.href=`?learning&hero=${hero}${touch?'&touch':''}`;
+document.querySelector<HTMLAnchorElement>('a[href="?touch"]')!.href=`?touch&hero=${hero}${learning?'&learning':''}`;
+for(const link of document.querySelectorAll<HTMLAnchorElement>('a[href^="?hero="]'))link.href+=`${learning?'&learning':''}${touch?'&touch':''}`;
+const touchSurface=document.querySelector<HTMLElement>('#touch-controls')!;touchSurface.hidden=!touch;
 const game=new Game(hero),canvas=document.querySelector<HTMLCanvasElement>('#attack-canvas')!;
 type ViewUnit=ReturnType<Game['sceneState']>['units'][number];type Unit={-readonly[P in keyof ViewUnit]:ViewUnit[P]};
 const prepared=game as unknown as {player:Unit;units:Unit[];createUnit(kind:string,team:string,pos:{x:number;y:number},options:Partial<Unit>):Unit;
@@ -24,7 +30,7 @@ prepared.waveScheduler={update:()=>[],nextBatchSeconds:Infinity};prepared.jungle
 prepared.updateBot=prepared.advanceHeroRegeneration=prepared.advanceManaRegeneration=prepared.deliverArthurPassive=prepared.advanceArthurPassiveActions=()=>{};
 const input:InputState={move:{x:0,y:0},aim:{x:1,y:0},pointerWorld:{...target.pos},attack:false};game.setInput(input);
 const controller=new AbortController(),samples:({attack:boolean;mode:InputState['targetMode']})[]=[],inputs:PlayerInputCommand[]=[],skillResults:{index:number;accepted:boolean}[]=[];
-const controls=mountCombatControls(canvas,document.querySelectorAll<HTMLButtonElement>('#attack-button,[data-target]'),input,{
+const controls=mountCombatControls(canvas,document.querySelectorAll<HTMLButtonElement>('#attack-button,#touch-attack,[data-target]'),input,{
   canUse:()=>!game.isPaused&&!game.matchResult,aim:()=>{},captureSkill:index=>game.captureSkillInput(index),captureUtility:kind=>game.captureUtilityInput(kind),advanceLogic:(delta,commands)=>{
     const advanced=game.updateNativeLogic(delta,commands,(index,accepted)=>{skillResults.push({index,accepted});if(skillResults.length>12)skillResults.shift();});
     if(advanced)for(const command of commands){inputs.push(command);if(inputs.length>12)inputs.shift();}return advanced;
@@ -33,11 +39,21 @@ const controls=mountCombatControls(canvas,document.querySelectorAll<HTMLButtonEl
     if(advanced){samples.push(sample);if(samples.length>12)samples.shift();}return advanced;
   },
 },controller.signal);
+const canUse=()=>!game.isPaused&&!game.matchResult;
+const skillControls=touch?mountSkillControls(touchSurface.querySelectorAll<HTMLButtonElement>('[data-skill]'),{
+  canUse,preview:(index,direction)=>game.previewSkill(index,direction),cast:index=>{controls.queueSkill(index);},
+  dragDirection:(index,pixels)=>hero==='angela'&&index===0
+    ?browserAngelaS1ActiveTouchAxes(pixels,{width:touchSurface.clientWidth,height:touchSurface.clientHeight})
+    :{x:pixels.x/85,y:pixels.y/85},
+},controller.signal):undefined;
+const joystick=touch?mountNativeJoystick(document.querySelector<HTMLElement>('#touch-joystick')!,input,controller.signal,canUse):undefined;
+function cancelInput(){controls.cancel();skillControls?.cancel();joystick?.release();}
 const report=document.querySelector<HTMLElement>('#report')!,status=document.querySelector<HTMLElement>('#status')!;
 function show(message?:string){
   if(message)status.textContent=message;
   const state=game.renderState(),receipt={hero,paused:game.isPaused,timeMs:Math.round(state.time*1000),frame:state.frame,input:{attack:input.attack,targetMode:input.targetMode??'all'},
     inputs,skillResults,samples,learning,skillRanks:[...player.skillRanks],skillPoints:player.skillPoints,mana:player.mana,cooldowns:[...player.cooldowns],basic:prepared.ordinaryBasicCasts.map(c=>({skillId:c.skillId,target:c.target,rootMs:c.rootMs})),arthurBasic:prepared.arthurBasicCasts.map(c=>({rootMs:c.action.rootMs})),
+    touch:touch?{move:{...input.move},position:{...player.pos},joystickActive:joystick!.active,skillActive:skillControls!.active,preview:state.preview}:undefined,
     targetHp:target.hp,angelaInput:state.angelaInput,angelaS1:state.angelaS1Root,angelaS2:state.angelaS2Root,recall:state.recallChannel,recovery:state.recovery,flash:state.flash};
   report.dataset.receipt=JSON.stringify(receipt);report.textContent=JSON.stringify(receipt,null,2);
   document.querySelector<HTMLButtonElement>('#action')!.disabled=game.isPaused||state.frame.pendingActorMs!==null;
@@ -58,13 +74,16 @@ const commands:Record<string,()=>string>={
   q:()=>`Q queued: ${controls.queueSkill(0)}`,e:()=>`E queued: ${controls.queueSkill(1)}`,
   'learn-q':()=>`Learn Q queued: ${controls.queueUpgrade(0)}`,'learn-e':()=>`Learn E queued: ${controls.queueUpgrade(1)}`,'learn-r':()=>`Learn R queued: ${controls.queueUpgrade(2)}`,
   recall:()=>`Recall queued: ${controls.queueUtility('recall')}`,recovery:()=>`Recovery queued: ${controls.queueUtility('recovery')}`,flash:()=>`Flash queued: ${controls.queueUtility('flash')}`,
-  pause:()=>{controls.cancel();game.setPaused(!game.isPaused);return game.isPaused?'Paused; input cleared':'Resumed; fresh input required';},
+  pause:()=>{cancelInput();game.setPaused(!game.isPaused);return game.isPaused?'Paused; input cleared':'Resumed; fresh input required';},
   reset:()=>{location.reload();return 'Resetting';},
 };
 for(const [id,run]of Object.entries(commands))document.querySelector('#'+id)!.addEventListener('click',()=>show(run()));
 for(const type of ['keydown','keyup']as const)window.addEventListener(type,event=>{
   const key=event.key.toLowerCase();if(![' ','z','c'].includes(key))return;
   event.preventDefault();controls.keyChange(key,type==='keydown',event.repeat);show();
+},{signal:controller.signal});
+for(const type of ['pointerdown','pointermove']as const)window.addEventListener(type,event=>{
+  if(touch&&(type==='pointerdown'||joystick!.active||skillControls!.active)&&touchSurface.contains(event.target as Node))show();
 },{signal:controller.signal});
 for(const type of ['pointerup','pointercancel','lostpointercapture','blur','resize'])window.addEventListener(type,()=>show(),{signal:controller.signal});
 document.addEventListener('visibilitychange',()=>show(),{signal:controller.signal});

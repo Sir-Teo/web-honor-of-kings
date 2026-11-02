@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {compileSimulation} from '../scripts/simulation.mjs';
 const {mountSkillControls}=await compileSimulation("export{mountSkillControls}from'./browser-skill-controls';");
-const pointer=(type,id=1,options={})=>Object.assign(new Event(type,{cancelable:true}),{pointerId:id,pointerType:'touch',clientX:100,clientY:100,...options});
+const pointer=(type,id=1,options={})=>Object.assign(new Event(type,{cancelable:true}),{pointerId:id,pointerType:'touch',button:0,clientX:100,clientY:100,...options});
 class Button extends EventTarget{
   dataset;captured=new Set();classes=new Set();
   constructor(index){super();this.dataset={skill:String(index)};this.classList={remove:name=>this.classes.delete(name),toggle:(name,on)=>on?this.classes.add(name):this.classes.delete(name)};}
@@ -33,6 +33,13 @@ test('touch aims without casting, then consumes its owned preview exactly once a
 test('mouse preserves press-to-cast and never creates a touch gesture',()=>run(f=>{
   f.buttons[1].send('pointerdown',1,{pointerType:'mouse'});f.buttons[1].send('pointerup',1,{pointerType:'mouse'});
   assert.deepEqual(f.casts.map(c=>c.index),[1]);assert.equal(f.previews.length,0);assert.equal(f.controls.active,false);
+}));
+test('secondary mouse buttons cannot cast, while a nonprimary touch finger can own skill aim',()=>run(f=>{
+  for(const button of [1,2,3,4])f.buttons[0].send('pointerdown',1,{pointerType:'mouse',button});
+  assert.equal(f.casts.length,0);assert.equal(f.previews.length,0);assert.equal(f.controls.active,false);
+  f.buttons[0].send('pointerdown',2,{isPrimary:false});assert.equal(f.controls.active,true);
+  f.buttons[0].send('pointerup',2,{isPrimary:false});assert.deepEqual(f.casts.map(c=>c.index),[0]);
+  f.buttons[1].send('pointerdown',1,{pointerType:'mouse',button:0});assert.deepEqual(f.casts.map(c=>c.index),[0,1]);
 }));
 test('a second skill finger cannot steal aim or cancel the owning finger',()=>run(f=>{
   f.buttons[0].send('pointerdown',1);f.buttons[1].send('pointerdown',2);
