@@ -98,6 +98,7 @@ import { SIMULATION_WORLD, SIMULATION_CRYSTALS, SIMULATION_SPAWNS, sourceToSimul
 import {createNativeS2QueryClock,advanceNativeS2QueryClock,nativeS2PoolSpherePair,nativeS2MissileBoxSphere3D,compareNativeS2SelectMode3,type NativeS2QueryClock} from './native-angela-s2-collision';
 import {startNativeS2Flight,advanceNativeS2Flight,type NativeS2FlightState} from './native-angela-s2-flight';
 import {createBrowserAngelaCastRoot,advanceBrowserAngelaCastRoot,requestBrowserAngelaCastRootStop,requestBrowserAngelaCastInput,stopBrowserAngelaCastRoot,browserAngelaCastProfile,type BrowserAngelaCastRoot} from './browser-angela-cast-root';
+import {BrowserAngelaInputCache} from './browser-angela-input-cache';
 import {planNativeS2ConditionalActivation} from './native-angela-s2-conditional-lifecycle';
 import {prepareNativeS2PoolMotion,advanceNativeS2PoolMotion,type NativeS2PoolMotionState} from './native-angela-s2-pool-motion';
 import {BROWSER_ANGELA_S2_FLIGHT,BROWSER_ANGELA_S2_CONDITIONAL,BROWSER_ANGELA_S2_POOL} from './browser-angela-s2-policy';
@@ -341,8 +342,9 @@ interface Projectile {
 
 interface AngelaCast {
  source:number;ownerLifeId:string;root:BrowserAngelaCastRoot;target:Point;direction:NativeRawPoint;
- damage:number;damageType:NativeSkillDamageType;animationSequence?:number;
+ damage:number;damageType:NativeSkillDamageType;animationSequence?:number;cacheEnteredAtMs?:number;
 }
+interface AngelaInputFrame {readonly slot:1|2|3;readonly target:Readonly<Point>}
 
 interface Area {
   pos: Point;
@@ -439,6 +441,9 @@ export class Game {
     reactionStops:0,rootDeferredStops:0,earlyCooldownRequests:0,unsupportedStopMotion:0};
   private angelaCasts:AngelaCast[]=[];
   private angelaCastBindings=new WeakMap<Unit,{cast:AngelaCast;current:boolean}>();
+  private angelaInputCaches=new WeakMap<Unit,{ownerLifeId:string;cache:BrowserAngelaInputCache<AngelaInputFrame>}>();
+  private angelaInputClockMs=0;
+  private angelaInputUsed=false;
   private angelaS1Children:{source:number;childIndex:number;target:Point;targetRaw:NativeRawPoint;damage:number;damageType:NativeSkillDamageType}[]=[];
   private angelaS1Diagnostics={accepted:0,releases:0,completed:0,cancelled:0,interrupted:0,deferredStops:0,cooldownStarts:0,births:0,missingSources:0};
   private angelaCinderDiagnostics={accepted:0,releases:0,completed:0,cancelled:0,interrupted:0,deferredStops:0,cooldownStarts:0};
@@ -3624,7 +3629,7 @@ export class Game {
     const target = this.skillPreview?.index === index ? this.skillPreview.target : this.input.pointerWorld.x === 0 && this.input.pointerWorld.y === 0
       ? { x: this.player.pos.x + direction.x * range, y: this.player.pos.y + direction.y * range }
       : this.input.pointerWorld;
-    const cast = this.castSkillFor(this.player, index, toward(this.player.pos, target, Math.min(range, distance(this.player.pos, target))));
+    const cast = this.requestSkillFor(this.player, index, toward(this.player.pos, target, Math.min(range, distance(this.player.pos, target))))!=='rejected';
     if (cast) this.recallChannel.cancel();
     return cast;
   }
@@ -3746,6 +3751,41 @@ export class Game {
 
   private angelaCastDiagnostics(cast:AngelaCast){return cast.root.skillId===14210?this.angelaS1Diagnostics:this.angelaCinderDiagnostics;}
 
+  /** Player command route; AI and direct lab casts retain their explicit lower
+   * level controller path. Native buffering admits abort denial, not arbitrary
+   * cooldown/mana failure. Stored point payloads are immutable snapshots. */
+  private requestSkillFor(source:Unit,index:number,target:Point){
+    if(this.paused||this.result||!Number.isInteger(index)||index<0||index>2)return 'rejected' as const;
+    if(this.castSkillFor(source,index,target)){
+      if(source.heroId==='angela'&&index<2)this.angelaInputCache(source);
+      return 'cast' as const;
+    }
+    const binding=this.angelaCastBindings.get(source),root=binding?.cast.root;
+    if(source.heroId!=='angela'||source.dead||source.channel>0||this.isStunned(source)||this.isSkillSilenced(source)||
+      !binding?.current||binding.cast.ownerLifeId!==this.jungleLifeId(source)||!root?.entered||root.ended||root.stopQueued||root.delayLeft)return 'rejected' as const;
+    const stored=this.angelaInputCache(source).store({slot:(index+1) as 1|2|3,target:{...target}},this.angelaInputClockMs);
+    if(stored==='closed'||stored==='full')return 'rejected' as const;
+    this.angelaInputUsed=true;return 'buffered' as const;
+  }
+
+  private angelaInputCache(source:Unit){
+    const ownerLifeId=this.jungleLifeId(source);let state=this.angelaInputCaches.get(source);
+    if(!state||state.ownerLifeId!==ownerLifeId){
+      state={ownerLifeId,cache:new BrowserAngelaInputCache<AngelaInputFrame>()};this.angelaInputCaches.set(source,state);
+      const binding=this.angelaCastBindings.get(source),cast=binding?.cast;
+      if(binding?.current&&cast?.ownerLifeId===ownerLifeId&&cast.cacheEnteredAtMs!==undefined&&!cast.root.delayLeft&&!cast.root.ended)state.cache.enter(cast.root.skillId,cast.cacheEnteredAtMs);
+    }
+    return state.cache;
+  }
+
+  private consumeAngelaInput(source:Unit){
+    const state=this.angelaInputCaches.get(source);if(!state||state.ownerLifeId!==this.jungleLifeId(source)||source.dead)return;
+    // Native cache-use checks requested-slot readiness before controller replay.
+    // It consumes one attempt, even when that controller then rejects the cast.
+    state.cache.consume(this.angelaInputClockMs,frame=>!!this.refreshHeroCooldownCaches(source)?.state((frame.slot-1) as 0|1|2).ready,
+      frame=>this.castSkillFor(source,frame.slot-1,{...frame.target}));
+  }
+
   private prepareAngelaVoluntaryInput(source:Unit,reason:0|1|2|3|6){
     const binding=this.angelaCastBindings.get(source);
     if(!binding?.current||binding.cast.ownerLifeId!==this.jungleLifeId(source))return true;
@@ -3758,8 +3798,10 @@ export class Game {
   }
 
   private finishAngelaCast(cast:AngelaCast,source?:Unit){
+    const cacheActive=cast.root.entered&&!cast.root.delayLeft;
     stopBrowserAngelaCastRoot(cast.root);
     if(!source||cast.ownerLifeId!==this.jungleLifeId(source))return;
+    if(cacheActive)this.angelaInputCaches.get(source)?.cache.leave();
     const profile=browserAngelaCastProfile(cast.root.skillId);
     // After the first CD Tick this root owns no pending gate. A newer cast
     // may already own the same slot (for example after an external CD reset).
@@ -3780,17 +3822,20 @@ export class Game {
   private resetAngelaCastGeneration(unit:Unit){
     this.angelaCasts=this.angelaCasts.filter(cast=>{
       if(cast.source!==unit.id)return true;this.finishAngelaCast(cast,unit);return false;
-    });this.angelaCastBindings.delete(unit);
+    });this.angelaCastBindings.delete(unit);this.angelaInputCaches.delete(unit);
   }
 
   private advanceAngelaCasts(deltaMs:number){
     if(!this.angelaCasts.length)return;
-    let created:Set<Projectile>|undefined;
+    let created:Set<Projectile>|undefined,cacheTicks:Unit[]|undefined;
     this.angelaCasts=this.angelaCasts.filter(cast=>{
       const source=this.units.find(unit=>unit.id===cast.source),root=cast.root,profile=browserAngelaCastProfile(root.skillId),diagnostics=this.angelaCastDiagnostics(cast);
       if(!source||source.dead||cast.ownerLifeId!==this.jungleLifeId(source)){this.finishAngelaCast(cast,source);diagnostics.cancelled++;return false;}
       if(root.stopQueued)return true;
-      const step=advanceBrowserAngelaCastRoot(root,deltaMs),binding=this.angelaCastBindings.get(source);
+      const wasLeft=root.delayLeft,step=advanceBrowserAngelaCastRoot(root,deltaMs),binding=this.angelaCastBindings.get(source);
+      const input=this.angelaInputCaches.get(source);
+      if(step.firstPositive){cast.cacheEnteredAtMs=this.angelaInputClockMs;if(input?.ownerLifeId===cast.ownerLifeId)input.cache.enter(root.skillId,this.angelaInputClockMs);}
+      if(!wasLeft&&root.delayLeft&&input?.ownerLifeId===cast.ownerLifeId){input.cache.leave();(cacheTicks??=[]).push(source);}
       if(step.firstPositive&&binding?.current&&binding.cast===cast){source.basicAnimation=undefined;source.animationName=profile.animationClip;source.animationSequence++;cast.animationSequence=source.animationSequence;}
       if(step.releaseRequested){
         if(root.skillId===14210){
@@ -3810,6 +3855,10 @@ export class Game {
       if(step.firstPositive){const slots=this.refreshHeroCooldownCaches(source);if(slots?.deliverOrdinaryRootCd(profile.contextSlot===1?0:1,cast.ownerLifeId)){this.publishHeroCooldownView(source,slots);diagnostics.cooldownStarts++;}}
       if(root.ended){this.finishAngelaCast(cast,source);diagnostics.completed++;return false;}return true;
     });
+    // A cache Tick can accept a new root. Run it after committing this old-root
+    // snapshot so filter cannot discard a newly appended cast. New roots wait
+    // for the next selected Game Action snapshot, without a synthetic update.
+    if(cacheTicks)for(const source of cacheTicks)this.consumeAngelaInput(source);
     return created;
   }
 
@@ -3909,6 +3958,7 @@ export class Game {
   }
 
   private advanceProjectiles(dt: number,integerDeltaMs=Math.trunc(dt*1000)) {
+    this.angelaInputClockMs=(this.angelaInputClockMs+integerDeltaMs)>>>0;
     const oldAngelaS1Children=this.angelaS1Children.length?this.angelaS1Children:undefined;
     if(oldAngelaS1Children)this.angelaS1Children=[];
     this.advanceTargetStatusActions(integerDeltaMs);
@@ -4663,6 +4713,8 @@ export class Game {
       afterglowSlow:{...this.afterglowSlowDiagnostics,
         targets:this.units.flatMap(unit=>{const state=this.afterglowSlows.get(unit);return state?[{target:unit.id,...state.model.inspect()}]:[];}),
         policy:'prepared169290-169291-rule3-max1;nominal2000-Action;immediate-full-frame;queued-pre-post-Leave;neutral-resistance;shared11002' as const},
+      angelaInput:this.angelaInputUsed?{logicalMs:this.angelaInputClockMs,actors:this.units.flatMap(source=>{const state=this.angelaInputCaches.get(source);return state?.cache.used?[{sourceId:source.id,ownerLifeId:state.ownerLifeId,...state.cache.inspect()}]:[];}),
+        policy:'prepared14210-14220-skill-frames;abort-denial-only;source-base-cap2;one-use-per-authored-Tick;fixed-point-snapshot;next-root-snapshot' as const}:null,
       angelaS1Root:{...this.angelaS1Diagnostics,casts:this.angelaCasts.filter(c=>c.root.skillId===14210).map(c=>({sourceId:c.source,ownerLifeId:c.ownerLifeId,rootMs:c.root.rootMs,entered:c.root.entered,released:c.root.released,delayAD:c.root.delayAD,pendingAC:c.root.pendingAC,stopQueued:c.root.stopQueued})),
         children:this.angelaS1Children.map(c=>({...c})),policy:'prepared14210-unit-rate;positive-Forbid350;Spawn7-11-before-CD12;d72false-next-positive-snapshot;live-actor0-birth;fixed-target;retained1066-parent' as const},
       angelaS2Root:{...this.angelaCinderDiagnostics,casts:this.angelaCasts.filter(c=>c.root.skillId===14220).map(c=>({sourceId:c.source,ownerLifeId:c.ownerLifeId,rootMs:c.root.rootMs,entered:c.root.entered,released:c.root.released,delayAD:c.root.delayAD,pendingAC:c.root.pendingAC,stopQueued:c.root.stopQueued})),

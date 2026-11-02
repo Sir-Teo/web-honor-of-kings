@@ -8,12 +8,13 @@ type PreparedGame = {
   player: Unit; units: Unit[]; camera: {x: number; y: number}; areas: {nativePool?: unknown; nativeAfterglow?: unknown}[];
   createUnit(kind: 'hero', team: 'red', pos: {x: number; y: number}, options: Partial<Unit>): Unit;
   castSkillFor(unit: Unit, index: number, target: {x: number; y: number}): boolean;
+  requestSkillFor(unit: Unit,index: number,target: {x: number;y: number}): 'cast'|'buffered'|'rejected';
   moveSpeed(unit: Unit): number;
   updateBot: () => void; advanceHeroRegeneration: () => void; advanceManaRegeneration: () => void;
   deliverArthurPassive: () => void; waveScheduler: {update: () => never[]; nextBatchSeconds: number};
   jungleCamps: {advanceTo: () => never[]}; playerNavigation: {reset: () => void};
 };
-export type SlowScenarioCommand = 'cast-s1' | 'cast-s2' | 'remove-pool';
+export type SlowScenarioCommand = 'buffer-s1' | 'buffer-s2' | 'buffer-r' | 'cast-s1' | 'cast-s2' | 'remove-pool';
 
 /** Controlled development scene: real NPC S2 cast/area and paired Game
  * phases, with stationary actors, no AI/waves/regeneration, and speed3600. */
@@ -40,6 +41,12 @@ class Slot2SlowScenario {
     this.game.setInput({move: {x: 0, y: 0}, aim: {x: 1, y: 0}, pointerWorld: {...this.caster.pos}, attack: false});
   }
   command(command: SlowScenarioCommand) {
+    if(command==='buffer-s1'||command==='buffer-s2'||command==='buffer-r'){
+      if(this.casterHero!=='angela')throw new Error('Buffered commands require Angela');
+      const index=command==='buffer-s1'?0:command==='buffer-s2'?1:2;
+      const result=this.prepared.requestSkillFor(this.caster,index,{...this.target.pos});
+      return `${index===2?'R':'S'+(index+1)} ${result==='cast'?'accepted':result}`;
+    }
     if (command === 'cast-s1') {
       if(this.casterHero!=='angela')throw new Error('S1 command requires Angela');
       return this.prepared.castSkillFor(this.caster,0,{...this.target.pos})?'S1 accepted (rank1)':'S1 not accepted';
