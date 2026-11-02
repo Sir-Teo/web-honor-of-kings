@@ -1,0 +1,295 @@
+{
+  "schemaVersion": 1,
+  "authority": "Static exact16603 association plus bounded original manager/Action dispatcher/stop replay. No live current-slot capture.",
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/arthur-s1-combat.json",
+      "sha256": "567ddca63ba823cf2e5322b89956dbd88092b19ef412f336a7ac9f51de4eaf48"
+    },
+    {
+      "url": "/reference/native-combat/arthur-charged-action-rate.json",
+      "sha256": "c43e3511bf598c20df039ee02bb78b9ea47101ad2f8c3e6fcf5184556027be80"
+    },
+    {
+      "url": "/reference/native-combat/arthur-silence-delayed-stop.json",
+      "sha256": "2cdcaad3f68aa1c7d9fca68714bd4d14ea97346aac7cb26b638025a28a17e78c"
+    },
+    {
+      "url": "/reference/native-combat/arthur-knockup-delayed-stop.json",
+      "sha256": "1d82d974db6613e616d03f15e26971a5019fde7e4f27c8a1a01bcd54089a81fe"
+    },
+    {
+      "url": "/reference/native-combat/arthur-delayed-stop-teardown.json",
+      "sha256": "fe035119fe07c281a043838c81d3c12ddfee1a1f88661453bf93ac58cbb15b3b"
+    },
+    {
+      "url": "/reference/native-combat/angela-r-queued-stop.json",
+      "sha256": "ab9c9c6688e293c81d0b40c43ea08fba341ac67e854576116cee65f51aa62c04"
+    },
+    {
+      "url": "/reference/native-jungle-combat/ai-action-end.json",
+      "sha256": "0345453f50781359dcd260d28a88ba8bd9c2c1bd3258b66cfbc7607ecb4bd273"
+    }
+  ],
+  "skillRow": {
+    "index": 475,
+    "recordSize": 1088,
+    "sourceKey": "d98d347e2b0c0ac5",
+    "sourceSha256": "e55b7b39614455c4f30475a6f739241fadf25879e26bffbb316d1ac0777e8a33",
+    "rowSha256": "3ad122311e41dcb60434eace198d3cb6091917a4ed77242779111a529ad70f06",
+    "bytesHex": "db4000000000000000000000000000000000000000000000000000000000000054e181e0ed6f9069284e84e0ed6f9069d06700588563d94ad06700588563d94a74e1030fc633494474e1030fc6334944d06700588563d94a000000000000000000000000000000000000000000000000000000000000000049f8a0f10008960e00000000000000000000000000000000000000000000000049f8a0f10067350e49f8a0f10078350e000000000000000000000000000000000000000000000000e80300000000000049f8a0f100e2960e00000000000000000100000100000000000000000000000000000000701700001027000070170000201c00001027000000000000d4300000c4090000581b000001000000901a0000102700000000000001010200000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000c37d9f4f6053519f49f8a0f1001b960e49f8a0f10096960e000000000000000084819f4f6053519f49f8a0f1001b960e49f8a0f10096960e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000d2000000d20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000049f8a0f10033960e49f8a0f10047960e49f8a0f10056960e49f8a0f1005d960e49f8a0f10071960e49f8a0f1009a960e49f8a0f10031390e49f8a0f10051380e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000049f8a0f10031390e49f8a0f10031390e49f8a0f10031390e49f8a0f10031390e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000",
+    "skillId": 16603,
+    "noInfluenceAnimationByte": 0
+  },
+  "forbidTracks": [
+    {
+      "index": 4,
+      "typeHash": "0x6c29c8ce",
+      "eventClass": "AGE::ForbidAbilityDuration",
+      "enabled": true,
+      "kind": 0,
+      "skinOrAvatarIds": null,
+      "conditions": [],
+      "flags": 0,
+      "eventFlags9": 0,
+      "eventFlagsAB": 0,
+      "events": [
+        {
+          "index": 0,
+          "sourceByteOffset": 345,
+          "startMs": 0,
+          "durationMs": 330,
+          "properties": [
+            {
+              "name": "attackerId",
+              "value": 0,
+              "propertyIndex": 0,
+              "nativeType": "int32",
+              "nativeFieldOffset": 144,
+              "sourceByteOffset": 357,
+              "rawHex": "0000000000"
+            },
+            {
+              "name": "forbidMove",
+              "value": true,
+              "propertyIndex": 1,
+              "nativeType": "bool",
+              "nativeFieldOffset": 164,
+              "sourceByteOffset": 367,
+              "rawHex": "0001"
+            },
+            {
+              "name": "forbidSkillAbort",
+              "value": true,
+              "propertyIndex": 23,
+              "nativeType": "bool",
+              "nativeFieldOffset": 184,
+              "sourceByteOffset": 374,
+              "rawHex": "0001"
+            },
+            {
+              "name": "delaySkillAbort",
+              "value": true,
+              "propertyIndex": 40,
+              "nativeType": "bool",
+              "nativeFieldOffset": 201,
+              "sourceByteOffset": 381,
+              "rawHex": "0001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "typeHash": "0x6c29c8ce",
+      "eventClass": "AGE::ForbidAbilityDuration",
+      "enabled": true,
+      "kind": 0,
+      "skinOrAvatarIds": null,
+      "conditions": [],
+      "flags": 0,
+      "eventFlags9": 0,
+      "eventFlagsAB": 0,
+      "events": [
+        {
+          "index": 0,
+          "sourceByteOffset": 414,
+          "startMs": 330,
+          "durationMs": 170,
+          "properties": [
+            {
+              "name": "attackerId",
+              "value": 0,
+              "propertyIndex": 0,
+              "nativeType": "int32",
+              "nativeFieldOffset": 144,
+              "sourceByteOffset": 426,
+              "rawHex": "0000000000"
+            },
+            {
+              "name": "forbidMove",
+              "value": true,
+              "propertyIndex": 1,
+              "nativeType": "bool",
+              "nativeFieldOffset": 164,
+              "sourceByteOffset": 436,
+              "rawHex": "0001"
+            },
+            {
+              "name": "forbidSkillAbort",
+              "value": true,
+              "propertyIndex": 23,
+              "nativeType": "bool",
+              "nativeFieldOffset": 184,
+              "sourceByteOffset": 443,
+              "rawHex": "0001"
+            },
+            {
+              "name": "abortFilterSkill1",
+              "value": true,
+              "propertyIndex": 26,
+              "nativeType": "bool",
+              "nativeFieldOffset": 187,
+              "sourceByteOffset": 450,
+              "rawHex": "0001"
+            },
+            {
+              "name": "abortFilterSkill2",
+              "value": true,
+              "propertyIndex": 27,
+              "nativeType": "bool",
+              "nativeFieldOffset": 188,
+              "sourceByteOffset": 457,
+              "rawHex": "0001"
+            },
+            {
+              "name": "abortFilterSkill3",
+              "value": true,
+              "propertyIndex": 28,
+              "nativeType": "bool",
+              "nativeFieldOffset": 189,
+              "sourceByteOffset": 464,
+              "rawHex": "0001"
+            },
+            {
+              "name": "delaySkillAbort",
+              "value": true,
+              "propertyIndex": 40,
+              "nativeType": "bool",
+              "nativeFieldOffset": 201,
+              "sourceByteOffset": 471,
+              "rawHex": "0001"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "fixture": {
+    "calls": [
+      {
+        "track": 4,
+        "phase": "active-action-updates"
+      },
+      {
+        "track": 5,
+        "phase": "active-action-updates"
+      },
+      {
+        "track": 4,
+        "phase": "post-action-drain"
+      }
+    ],
+    "events": [
+      {
+        "kind": "manager-enter",
+        "queueCount": 0
+      },
+      {
+        "kind": "original-action-wrapper",
+        "phase": "active-action-updates",
+        "incomingDelta": 1
+      },
+      {
+        "kind": "track-update-request",
+        "requestedLocalMs": 331,
+        "actionCurrent148": 331,
+        "actionDelta108": 1
+      },
+      {
+        "kind": "ActionStop-entry",
+        "forcedW1": 0,
+        "reasonW2": 0,
+        "phase": "active-action-updates"
+      },
+      {
+        "kind": "original-queue-append-entry",
+        "phase": "active-action-updates",
+        "queueCountBefore": 0
+      },
+      {
+        "kind": "original-queue-append-exit",
+        "phase": "active-action-updates",
+        "queueCountAfter": 1,
+        "storedPointer": "0x200000",
+        "storedGeneration": 7,
+        "storedHandleHex": "00002000000000000700000000002000ffffdfffffffff7f",
+        "flag23aAtQueue": 1
+      },
+      {
+        "kind": "ActionStop-entry",
+        "forcedW1": 1,
+        "reasonW2": 0,
+        "phase": "post-action-drain"
+      },
+      {
+        "kind": "manager-removal-endpoint",
+        "phase": "post-action-drain"
+      }
+    ],
+    "finalExecutionDepth": 0,
+    "remainingStopQueue": 0
+  },
+  "code": [
+    {
+      "rva": "0x2d26e90",
+      "length": 684,
+      "sha256": "ccb3aac92d342c299b64994de28a43bf82a7dfef0874409de7a93ac2542dbf42",
+      "bytesHex": "ff0302d1fd7b02a9fc6f03a9fa6704a9f85f05a9f65706a9f44f07a948e90090f30300aa80009052e11700b9e15300914000a07208e144f9940090525400a07200013fd677ae41b9684641b908050011684601b97711003469e248392911003548e400d049e400d0f8031faa5ce90090940600115df600b008c941f93b00805229bd41f91a0140f9360140f979ca40f93503188ba80240f908f14139080100347f0317ebc20e005468e248397b07009118630091c8feff347100001488f744f9e003142a00013fd640020036286b78f8400340f9017540b9a8c742f900013fd648ed00b0206b78f8084147f900013fd6e103002a400340f9a8c742f900013fd648f600b0400340f9082543f900013fd6206b78f8080840f9081140791f3900724006005448ed00b0085147f900013fd680fb073768d6483988070034206b78f808ec413928070035087040b9e806003548ed00b0f60700f9083147f900013fd6286b78f8f603002a611240b9087540b9e81b00b901010034e80740f9e363009142008052000140f908f400f008e147f900013fd696038037d6030037c87e1853f60740f91f0d007101040054286b78f809ed4139a9030035000940f968eb00f0087941f900013fd60003003648ed00b0e00313aae10315aa62008052086942f900013fd61100001408ec4139a8f5ff3448ed0090e11740b908e946f900013fd6a8ffff17286b78f82900805209e1013948ed0090206b78f8c1220853082147f900013fd6f60740f9206b78f808ec413988f3ff34086840b9690a41b92101080b48ed009008e946f900013fd6206b78f848ed0090084147f9156840b900013fd6bf02006bedf1ff5448ed0090206b78f8082947f900013fd68affff17684641b9080500517fd60839f65746a9684601b9f44f47a9f85f45a9fa6744a9fc6f43a9fd7b42a9ff030291c0035fd6"
+    },
+    {
+      "rva": "0x2d26068",
+      "length": 1348,
+      "sha256": "9044568b333d8acab1b298155c4b68bde4aeb300adcf2f62549c49c0e12e6a08",
+      "bytesHex": "ff0302d1fd7b02a9fc6f03a9fa6704a9f85f05a9f65706a9f44f07a9f30300aa09e0483908c44839890000356ade48394a000034280d00346aea48398a0000345f040071ea079f1a6aea08398108003769080035280c003548e90090c90090524900a0722001003208f544f900013fd68002003648e400d008c941f9690e40f9140140f948f600b0290940f9800240f921410091081543f900013fd648f600b0800240f961da4839080543f900013fd648f600b0800240f9082543f900013fd648e400b0290080520a00eed208f947f969c6083969de083989e900d0080140f9080140f9ffff00a9ea0f00f9143142f9284143f9e0230091e10313aa00013fd6682a4129e9ef00d008050011295140f9ea1300b9680a00b9e1230091e00314aa20013fd6e00740f9800500b4080c40b9e91340b91f01096b01050054080840b908050071080800b981040054080040f9080940f900013fd62000001448e90090c00090524000a07208f544f900013fd68002003648e400d008c941f9690e40f9140140f948f600b0290940f9800240f921410091081543f900013fd648f600b0800240f961da4839080543f900013fd648f600b0800240f9082543f900013fd6694641b9280080523f05007168de08394b01005468e20839f44f47a9f65746a9f85f45a9fa6744a9fc6f43a9fd7b42a9ff030291c0035fd67fe20839744206917fc6083968ae41b9e80300f9c80a003448e400d0f7031faa5ced00b05ded00b008bd41f9e90340f9784a41b9792241b92905098b1b0140f93af17dd31300001448ed00b0c06a77f861da4839082147f900013fd6612241b9750a41b9a8eb46f9610a01b9c06a77f800013fd6c06a77f8882b47f900013fd6750a01b9f76200915f0317eb00070054960240f9c06a77f8080840f909a541396900003509a14139c900003409e441396aea48393f0100714419407ae10000541f03196b4a03005409e441390903003409a94139c9020034081140791f3900720003005448ed00b0083147f900013fd6c86a77f8f503002a611240b9087540b9e80b00b9e100003428f40090600340f9e32300914200805208e147f900013fd6a882001228f9ff35d7ffff1708ec4139a8faff34882b47f900013fd6d2ffff17087440b9611240b9e80b00b9e1f7ff3428f40090600340f9e32300914200805208e147f900013fd6b8ffff1797e900d00800eed2ffff00a9e94243f9e80f00f9e0230091e10313aa20013fd6682a4129a9f500d06082019108050011292544f9ea1300b9680a00b9e123009120013fd6e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6680e40f9080400b4090d40b96a2240b93f010a6b81030054080940f908b1413928030034750e41f9f50200b4a80e40b9692242b91f01096b610200540800eed2e94243f9ffff00a9e80f00f9e0230091e10313aa20013fd66826412908050011e91300b9680a00b9a80240f9084d40f9e1230091e00315aa00013fd6e0230091d717ff97e80340f9880100340805088bf5031faa16f17dd3880240f9006975f8080040f9080940f900013fd6b5620091df0215eb21ffff5468ec00f0e00314aa086d47f900013fd648e400b008f947f9080140f9080140f9143142f914e9ffb4890e40b9086944b93f01086b81e8ff540800eed2e94243f9ffff00a9e80f00f9e0230091e10313aa20013fd6682a4129e9ef00d008050011294940f9ea1300b9680a00b9e1230091e00314aa20013fd6e00740f940e6ffb4080c40b9e91340b91f01096bc1e5ff54080840b908050071080800b941e5ff54080040f9080940f900013fd626ffff17"
+    },
+    {
+      "rva": "0x3502c18",
+      "length": 508,
+      "sha256": "43af397c75cb35139db4d75971ec02a554c755b138134b34e947099b66a22110",
+      "bytesHex": "fe0f1bf8fa6701a9f85f02a9f65703a9f44f04a9084c4839680e0034f30300aaf503012a1f8c41b914c00591088c41b977ae00d0c8020034f6031faaf8031faa06000014688e41b918070091d66200911f0308ebc2010054880240f9006976f820ffffb40801168b090c40b9080940b93f01086b81feff54e8ba41f921008052e2031f2a00013fd6efffff17f8ab0090e00314aa080743f900013fd676620191799e40b9080743f9e00316aa00013fd6b9020034f8031faa39eb7bd3faab009004000014188300913f0318ebc0010054684240f90801188be10308aa298c40f829ffffb4290d40b9081140b93f01086ba1feff54487f43f9e00316aa00013fd6f1ffff17687640b9e80200340805088bf8031faa19f17dd37aae00d004000014186300913f0318ebe0010054c80240f9006978f860ffffb40801188b090c40b9080940b93f01086bc1feff5408c4483988feff3548c341f9e103152a00013fd6f0ffff17688e41b9c8020034f5031faaf6031faa06000014688e41b9d6060091b5620091df0208ebc2010054880240f9006975f820ffffb40801158b090c40b9080940b93f01086b81feff54e8ba41f921008052e2031f2a00013fd6efffff17e8ab0090e00314aaf44f44a9f65743a9f85f42a9fa6741a901fd42f9fe0745f820001fd6f44f44a9f65743a9f85f42a9fa6741a9fe0745f8c0035fd6"
+    }
+  ],
+  "harnesses": [
+    {
+      "path": "tools/extraction/build_native_angela_r_natural_stop.py",
+      "sha256": "37a104bd59f261acba956f809cfc279688dfa9e022d313a2d34f09148555fc50"
+    },
+    {
+      "path": "tools/extraction/build_native_angela_r_queued_stop.py",
+      "sha256": "173df4bfbca1a1b952699e9edc197efa44e05943fe7cce83182d4456fe8363ff"
+    }
+  ],
+  "contract": [
+    "Exact16603 kind60zero selects the retained ordinary factory; Game supplies same-generation current slot0/no other AD writers.",
+    "Both authored delay windows storeAD rather than incrementing a contributor count. At positive crossing330, track4leave clearsAD and drainsAC before track5entry restoresAD.",
+    "Selected original dispatcher continues track5 after track4 queues non-immediate stop: it checks pending238, not ended231, between tracks. Complete manager drains the queue at postfix after active snapshot work.",
+    "Game finishes the selected charged root pass before its chosen depth-zero drain. Accepted child commands, self effects, cooldown and replacements retain independent ownership."
+  ],
+  "limits": [
+    "The two original dispatcher track-update endpoints are recorders; the first explicitly invokes original ActionStop(false,false). Real Forbid entry/leave and controller handle resolution are independently retained dependencies, not executed by this fixture.",
+    "Prepared one Action/two enabled ordinary tracks; original manager/dispatcher/stop and original queue storage execute. Allocation buffers and final dictionary removal are inherited bounded host adapters.",
+    "No native current producer, cross-family global Action ordering, reentrancy/callback mutation, dynamic flags, nonzero execution-depth resume or general ability cancellation claim."
+  ]
+}

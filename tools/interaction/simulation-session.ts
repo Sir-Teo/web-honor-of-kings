@@ -137,8 +137,12 @@ export class SimulationSession{
   }
   fingerprint(){
     const d=this.game.renderState();
+    const {interruptedRoots,deferredStopRequests,playerDelayAbort,...charged}=d.arthurCharged;
     return JSON.stringify({scene:this.game.sceneState(),hud:this.game.snapshot(),frame:d.frame,slow:d.angelaSlow,
-      control:d.angelaControl,afterglowSlow:d.afterglowSlow,fountain:d.fountain,spin:d.arthurSpin,basic:d.arthurBasic,charged:d.arthurCharged,basicInputPending:this.basic?.pendingAttack,
+      control:d.angelaControl,afterglowSlow:d.afterglowSlow,fountain:d.fountain,spin:d.arthurSpin,basic:d.arthurBasic,
+      // Retain older fingerprints when this new gameplay state is absent.
+      // Actual interruption/pending data stays part of replay verification.
+      charged:{...charged,...(interruptedRoots?{interruptedRoots}:{}),...(deferredStopRequests?{deferredStopRequests}:{}),...(playerDelayAbort.length?{playerDelayAbort}:{})},basicInputPending:this.basic?.pendingAttack,
       basicCharge:this.basic&&d.arthurSelf?{self:d.arthurSelf,marks:d.arthurMarks,silence:d.arthurSilence}:undefined,
       spells:this.spells?.report(d),siege:this.siege?.report(d),minions:this.minions?.report(d),jungle:this.jungle?.report(d),minionAttacks:d.minionAttacks.accepted?d.minionAttacks:undefined});
   }
