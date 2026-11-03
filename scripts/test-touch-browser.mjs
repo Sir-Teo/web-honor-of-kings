@@ -8,12 +8,13 @@ import {createServer} from 'vite';
 import {launchTestBrowser} from './browser-test-session.mjs';
 import {checkMatchControls} from './browser-match-checks.mjs';
 import {checkSparkforgedChain} from './browser-sparkforged-checks.mjs';
+import {checkSparkforgedVisual} from './browser-sparkforged-visual-checks.mjs';
 
-const {values}=parseArgs({options:{hero:{type:'string'},url:{type:'string'},chrome:{type:'string'},headed:{type:'boolean',default:false},out:{type:'string'},match:{type:'boolean',default:false},sparkforged:{type:'boolean',default:false}}});
-assert.ok(!(values.match&&values.sparkforged),'Choose one browser scenario');
+const {values}=parseArgs({options:{hero:{type:'string'},url:{type:'string'},chrome:{type:'string'},headed:{type:'boolean',default:false},out:{type:'string'},match:{type:'boolean',default:false},sparkforged:{type:'boolean',default:false},'sparkforged-visual':{type:'boolean',default:false}}});
+assert.ok([values.match,values.sparkforged,values['sparkforged-visual']].filter(Boolean).length<=1,'Choose one browser scenario');
 const heroes=values.hero?[values.hero]:['arthur','angela','hou-yi'];
 assert.ok(heroes.every(hero=>['arthur','angela','hou-yi'].includes(hero)),'Unknown hero');
-const root=fileURLToPath(new URL('../',import.meta.url)),out=resolve(values.out??resolve(root,values.match?'artifacts/browser/match-smoke.json':values.sparkforged?'artifacts/browser/sparkforged-chain.json':'artifacts/browser/touch-smoke.json'));
+const root=fileURLToPath(new URL('../',import.meta.url)),out=resolve(values.out??resolve(root,values.match?'artifacts/browser/match-smoke.json':values.sparkforged?'artifacts/browser/sparkforged-chain.json':values['sparkforged-visual']?'artifacts/browser/sparkforged-visual.json':'artifacts/browser/touch-smoke.json'));
 await mkdir(dirname(out),{recursive:true});
 const started=performance.now(),results=[];
 let server,http,browser,launch,cleanup,failure;
@@ -66,6 +67,7 @@ try{
   }finally{await probe.close();}
   if(values.match)await checkMatchControls(browser,values.url,heroes,results);
   else if(values.sparkforged)await checkSparkforgedChain(browser,values.url,heroes,results,dirname(out));
+  else if(values['sparkforged-visual'])await checkSparkforgedVisual(browser,values.url,results,dirname(out));
   else for(const hero of heroes){
     let page=await openLab(hero);
     try{
@@ -101,7 +103,7 @@ try{
 finally{
   try{cleanup=(await browser?.close())??cleanup;}catch(error){failure??=error.stack;process.exitCode=1;}
   await closeServer();process.removeListener('SIGINT',stop);process.removeListener('SIGTERM',stop);
-  const report={scope:values.match?'Owned desktop Chrome match screen; CDP keyboard with controlled RAF, real Game, graphics loading/rendering stubbed. No phone/GPU benchmark.':values.sparkforged?'Owned desktop Chrome390px simulation lab; real CDP touch, catalog transactions, current Game attacks, replay and rewind. Diagnostic canvas, no native graphics/phone benchmark.':'Owned desktop Chrome input lab; CDP touch starts/moves/all-finger end; manual Game steps. No phone/GPU benchmark.',
+  const report={scope:values.match?'Owned desktop Chrome match screen; CDP keyboard with controlled RAF, real Game, graphics loading/rendering stubbed. No phone/GPU benchmark.':values.sparkforged?'Owned desktop Chrome390px simulation lab; real CDP touch, catalog transactions, current Game attacks, replay and rewind. Diagnostic canvas, no native graphics/phone benchmark.':values['sparkforged-visual']?'Owned desktop Chrome source beam inspector; actual WebGL material, atlas/framebuffer pixels and prepared native mesh fixtures at1024px/390px. No native display or phone/GPU benchmark.':'Owned desktop Chrome input lab; CDP touch starts/moves/all-finger end; manual Game steps. No phone/GPU benchmark.',
     results,cleanup,origin:values.url,ownedServerClosed:http?!http.listening:null,wallMs:performance.now()-started,failure:failure??null};
   await mkdir(dirname(out),{recursive:true});await writeFile(out,JSON.stringify(report,null,2)+'\n');
   console.log(JSON.stringify({cases:results.length,wallMs:Math.round(report.wallMs),cleanup,out,failure:failure??null}));

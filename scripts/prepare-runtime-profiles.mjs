@@ -19,7 +19,7 @@ export async function prepareRuntimeProfiles({outputRoot=root,check=false}={}){
     'public/reference/native-minion-behavior/update-defaults.json',
     'public/reference/native-entities/hero-respawn-duration.json','public/reference/native-equipment/flat-pierce.json',
     'public/reference/native-equipment/arcane-mana-timing.json','public/reference/native-equipment/resistance-stat.json',
-    'public/reference/native-equipment/resistance-program.json','public/reference/native-combat/control-duration-resistance.json',...['entry','consumer','adg-producer','adg-writer','factory'].map(name=>'public/reference/native-equipment/fortitude-'+name+'.json'),...['program','critical-stat','conversion'].map(name=>'public/reference/native-equipment/eternity-'+name+'.json'),'public/reference/native-equipment/savant-program.json','public/reference/native-equipment/savant-ratio.json','public/reference/native-combat/magical-attack-stats.json',...['program','proc','receiver','recursion','amount','packets','proc-fade'].map(name=>'public/reference/native-equipment/doomsday-'+name+'.json'),...['program','proc','amount','packets'].map(name=>'public/reference/native-equipment/sparkforged-'+name+'.json'),...sparkChainNames.map(name=>'public/reference/native-equipment/sparkforged-'+name+'.json')].map(path=>readFile(resolve(root,path))));
+    'public/reference/native-equipment/resistance-program.json','public/reference/native-combat/control-duration-resistance.json',...['entry','consumer','adg-producer','adg-writer','factory'].map(name=>'public/reference/native-equipment/fortitude-'+name+'.json'),...['program','critical-stat','conversion'].map(name=>'public/reference/native-equipment/eternity-'+name+'.json'),'public/reference/native-equipment/savant-program.json','public/reference/native-equipment/savant-ratio.json','public/reference/native-combat/magical-attack-stats.json',...['program','proc','receiver','recursion','amount','packets','proc-fade'].map(name=>'public/reference/native-equipment/doomsday-'+name+'.json'),...['program','proc','amount','packets'].map(name=>'public/reference/native-equipment/sparkforged-'+name+'.json'),...sparkChainNames.map(name=>'public/reference/native-equipment/sparkforged-'+name+'.json'),'public/reference/native-equipment/sparkforged-visual.json','public/assets/native/effects/sparkforged/manifest.json'].map(path=>readFile(resolve(root,path))));
   const [profile,icons,monster,minion,behavior,line,update,respawn,arcane,arcaneMana,resistance,resistanceProgram,controlDuration,fortitude,fortitudeConsumer,fortitudeProducer,fortitudeWriter,fortitudeFactory,eternityProgram,eternityStat,eternityConversion,savantProgram,savantRatio,magicAttack,doomProgram,doomProc,doomReceiver,doomRecursion,doomAmount,doomPackets,doomFade,sparkProgram,sparkProc,sparkAmount,sparkPackets]=inputs.map(bytes=>JSON.parse(bytes));
   const rows=profile.rows.filter(row=>row.matchesDefaultCategoryListAdmission).map(row=>{
     const icon=icons.icons.find(icon=>icon.equipmentIds.includes(row.id)),texture=icons.textures[icon?.textureId];
@@ -176,7 +176,7 @@ export async function prepareRuntimeProfiles({outputRoot=root,check=false}={}){
       flatBase:sparkAmount.source.base,flatGrowth:sparkAmount.source.growth,levelCap:sparkAmount.source.cap,origin:sparkAmount.source.equipmentOrigin,
       lifesteal:{hurt118:sparkPackets.auxiliary.coefficients[0],hurt11C:sparkPackets.auxiliary.coefficients[1]},inheritedExtraEffectFactor:10000,categoryOverride:-1,
       proofs:Object.fromEntries(['program','proc','amount','packets'].map((name,i)=>[name,{url:'/reference/native-equipment/sparkforged-'+name+'.json',sha256:sha(inputs[31+i])}]))})} as const;\n`]);
-  const [sparkBounce,sparkChainLife,sparkBounceDamage,sparkBounceEvent,sparkChainRuntime,sparkFlight]=inputs.slice(35).map(bytes=>JSON.parse(bytes));
+  const [sparkBounce,sparkChainLife,sparkBounceDamage,sparkBounceEvent,sparkChainRuntime,sparkFlight]=inputs.slice(35,41).map(bytes=>JSON.parse(bytes));
   const chainRoot=sparkProgram.rows.find(row=>row.combineId===911350),arm=sparkProgram.rows.find(row=>row.combineId===911355);
   const bounceDamage=sparkProgram.rows.find(row=>row.combineId===911352),bounce=sparkBounce.bounce.effectiveFields,mark=sparkBounce.mark.selectedSource.mark.fields;
   assert.deepEqual(chainRoot.functions[0].parameters,[911356,1,0,3,0,1,...Array(13).fill(0)]);
@@ -198,6 +198,20 @@ export async function prepareRuntimeProfiles({outputRoot=root,check=false}={}){
       velocityRaw:bounce.velocity,searchRadiusRaw:bounce.searchRadius,maxEffectCount:bounce.maxEffectCount,maxTargetCount:bounce.maxTargetCount,heroPriority:true,
       damageBase:bounceDamage.functions[0].parameters[1],damageGrowth:bounceDamage.functions[0].growth[1],levelCap:sparkAmount.source.cap,origin:1135,
       proofs:Object.fromEntries(sparkChainNames.map((name,i)=>[name,{url:'/reference/native-equipment/sparkforged-'+name+'.json',sha256:sha(inputs[35+i])}]))})} as const;\n`]);
+  const visual=JSON.parse(inputs[41]),material=JSON.parse(inputs[42]).material;
+  assert.equal(material.proof.sha256,sha(inputs[41]));
+  assert.equal(material.materialSource.identity,'455ab97777f336af:9091000639536932322');
+  assert.deepEqual([material.variant.blobIndex,material.variant.keywords,material.renderState.zTest],[8,['_DUMMY'],4]);
+  assert.equal(visual.line.fixtures.length,6);assert.equal(visual.sprite.uvFixtures.length,6);
+  const visualMaterial={variant:pick(material.variant,['blobIndex','keywords','programUrl','programSha256']),
+    materialSource:pick(material.materialSource,['name','identity']),savedUniforms:material.savedUniforms,
+    renderState:material.renderState,texture:pick(material.texture,['url','sha256','width','height']),proof:material.proof};
+  outputs.push(['src/native-sparkforged-visual-profile.ts',header+
+    `export const NATIVE_SPARKFORGED_VISUAL_PROFILE = ${JSON.stringify({material:visualMaterial,
+      geometry:visual.line.fixtures.map(row=>pick(row,['name','vertexBytesHex','indices'])),
+      atlas:visual.sprite.uvFixtures.map(row=>pick(row,['index','offset','scale'])),
+      source:{url:'/reference/native-equipment/sparkforged-visual.json',sha256:sha(inputs[41])},
+      manifest:{url:'/assets/native/effects/sparkforged/manifest.json',sha256:sha(inputs[42])}})} as const;\n`]);
   let written=0;
   for(const [path,text] of outputs){
     const destination=resolve(outputRoot,path);let previous;

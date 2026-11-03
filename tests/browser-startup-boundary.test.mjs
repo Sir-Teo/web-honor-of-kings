@@ -18,9 +18,10 @@ test('hero-selection static import closure excludes match simulation, equipment 
   visit(Object.keys(outputs).find(path => outputs[path].entryPoint === 'src/main.ts'));
   const initial = [...visited].flatMap(path => Object.keys(outputs[path].inputs));
   assert.ok(initial.includes('src/heroes.ts'));
-  for (const path of initial) assert.ok(!/node_modules\/three\/|src\/(?:game|items|native-equipment-profile|native-loading-manager|match-runtime)\.ts$/.test(path), path);
+  for (const path of initial) assert.ok(!/node_modules\/three\/|src\/(?:game|items|native-equipment-profile|native-loading-manager|match-runtime|native-sparkforged-visual-profile)\.ts$/.test(path), path);
   const runtime = Object.values(outputs).find(output => output.entryPoint === 'src/match-runtime.ts');
   assert.ok(runtime, 'match remains an explicit dynamic import boundary');
+  assert.ok(Object.values(outputs).some(output=>output.entryPoint==='src/native-sparkforged-viewer.ts'),'equipment inspection remains a separate lazy entry');
   assert.ok(Object.values(outputs).some(output => 'src/game.ts' in output.inputs));
 });
 

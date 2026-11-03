@@ -250,6 +250,8 @@ The additional roster inspector at `/?inspectNative=hero-105` loads18 further re
 
 Supported hero-kill notifications now use source camp art, exact native portrait/frame assets and recovered clip curves. The source queue duration is separate from animation time; first-blood art can be inspected at `/?inspectKill` without inferring native award rules. Queue priorities and some effects remain incomplete; see [kill banner scope](docs/native-kill-banner-integration.md).
 
+The Sparkforged inspector at `/?inspectSparkforged` displays six original prepared ribbon meshes and six manually selected atlas tiles with the recovered beam texture/material. Its fixed white-gradient geometry is separate from live match attachment, camera-facing generation and automatic animation. `npm run test:browser -- --sparkforged-visual` checks real WebGL pixels at desktop and390px widths. See [the source and inspection scope](docs/native-equipment-sparkforged.md).
+
 The conditional shader inspector at `/?inspectBody=arthur` renders the recovered plain body program on all three weighted rigs. It preserves native color transfer and source material values, with visible lighting/output probes. Active battle shader selection remains unresolved; [body shader integration](docs/native-body-shader-integration.md) records the inputs and GPU checks.
 
 

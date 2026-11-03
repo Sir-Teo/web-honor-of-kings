@@ -456,9 +456,12 @@ async function startMatch(heroId: HeroId) {
 }
 
 const nativeInspection = new URLSearchParams(location.search).get('inspectNative');
-if (nativeInspection || ['inspectBeam','inspectProjectile','inspectBody'].some(key=>new URLSearchParams(location.search).has(key)))
+if (nativeInspection || ['inspectBeam','inspectSparkforged','inspectProjectile','inspectBody'].some(key=>new URLSearchParams(location.search).has(key)))
   await import('./native-loading-manager');
-if (new URLSearchParams(location.search).has('inspectBeam')) {
+if (new URLSearchParams(location.search).has('inspectSparkforged')) {
+  document.getElementById('orientation-guard')!.hidden=true;
+  void import('./native-sparkforged-viewer').then(({mountNativeSparkforgedViewer})=>mountNativeSparkforgedViewer(app)).catch((error:unknown)=>{console.error(error);app.textContent='Sparkforged preview could not load; inspect browser diagnostics.';});
+} else if (new URLSearchParams(location.search).has('inspectBeam')) {
   void import('./native-angela-s3-viewer').then(({mountNativeAngelaS3Viewer})=>mountNativeAngelaS3Viewer(app)).catch((error:unknown)=>{console.error(error);app.textContent='Native ultimate preview could not load; inspect browser diagnostics.';});
 } else if (new URLSearchParams(location.search).has('inspectProjectile')) {
   void import('./native-projectile-viewer').then(({mountNativeProjectileViewer})=>mountNativeProjectileViewer(app)).catch((error:unknown)=>{console.error(error);app.textContent='Native particle preview could not load; inspect browser diagnostics.';});

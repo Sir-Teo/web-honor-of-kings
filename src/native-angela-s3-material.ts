@@ -19,6 +19,15 @@ export interface NativeAngelaS3MaterialInputs {
   mainTexture: THREE.Texture;
   sampler: { filterMode: 1; wrapU: 0; wrapV: 0; anisotropy: 1; mipBias: 0; mipCount: 1; flipY: boolean; colorDomain: 'native-encoded-rgb' };
 }
+/** Exact source Additive profile supplied by a generated material projection. */
+export interface NativeSourceAdditiveProfile {
+  variant:{blobIndex:number;keywords:readonly string[];programSha256:string;programUrl:string};
+  materialSource:{name:string};
+  savedUniforms:Readonly<Record<string,number|readonly number[]>>;
+  renderState:{zTest:number};
+  texture:{url:string;sha256:string};
+  proof:{url:string;sha256:string};
+}
 const finite = (v: number, label: string) => { if (!Number.isFinite(v)) throw new Error(`Finite native particle ${label} required`); return v; };
 function vector(value: readonly number[], label: string) {
   if (!Array.isArray(value) || value.length !== 4) throw new Error(`Explicit native particle ${label} vec4 required`);
@@ -88,10 +97,15 @@ export function updateNativeAngelaS3Material(material: THREE.ShaderMaterial, mat
  * selection are separate from this material factory. Owns only its texture clone. */
 export async function createNativeAngelaS3Material(input: NativeAngelaS3MaterialInputs) {
   if(input.layer!=='glow'&&input.layer!=='beam')throw new Error('Exact S3 beam/glow material layer required');
-  const PROFILE=PROFILES[input.layer];
+  return createNativeSourceAdditiveMaterial(input,PROFILES[input.layer]);
+}
+/** Shared original Additive shader ABI, with each effect's own authenticated
+ * material values and texture. Geometry and active global variants stay upstream. */
+export async function createNativeSourceAdditiveMaterial(input:NativeAngelaS3MaterialInputs,PROFILE:NativeSourceAdditiveProfile){
   if(input.rgbWriteMaskContract!=='opaque-default-no-alpha-bits')throw new Error('Explicit RGB-only opaque default framebuffer contract required');
+  if(PROFILE.renderState.zTest!==4&&PROFILE.renderState.zTest!==8)throw new Error('Supported source Additive depth comparison required');
   if (input.passIndex !== 0 || input.blobIndex !== PROFILE.variant.blobIndex || input.keywords.length !== PROFILE.variant.keywords.length ||
-      [...input.keywords].sort().join('|') !== [...PROFILE.variant.keywords].sort().join('|')) throw new Error('Explicit native S3 selected material variant required');
+      [...input.keywords].sort().join('|') !== [...PROFILE.variant.keywords].sort().join('|')) throw new Error('Explicit native Additive selected material variant required');
   reflection(input.localSpace);
   const hash = await assetSha256(input.programCode);
   if (hash !== PROFILE.variant.programSha256) throw new Error('Native particle program SHA256 mismatch');
@@ -118,7 +132,7 @@ export async function createNativeAngelaS3Material(input: NativeAngelaS3Material
     stencilWrite: true, stencilWriteMask: 255, stencilFuncMask: 255, stencilRef: 0,
     stencilFunc: THREE.AlwaysStencilFunc, stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.KeepStencilOp, stencilZPass: THREE.KeepStencilOp,
     toneMapped: false});
-  material.name=`Native source Angela S3 LOD4 ${input.layer} Additive blob${input.blobIndex}`;
+  material.name=`Native source ${PROFILE.materialSource.name} Additive blob${input.blobIndex}`;
   material.onBeforeRender=(renderer)=>assertNativeS3OpaquePresentation(renderer);
   material.userData.nativeExtraTextures = [texture];
   material.userData.nativeProjectileVisual = {proof: PROFILE.proof, sourceRenderQueue: 3000, passIndex: 0, blobIndex: input.blobIndex, sourceColorMask:14, rgbWriteMaskContract:input.rgbWriteMaskContract, layer:input.layer, conditionalOnly: true, localSpace: input.localSpace};
@@ -129,15 +143,18 @@ export async function createNativeAngelaS3Material(input: NativeAngelaS3Material
  * exact active target has no alpha storage. RGBA/offscreen draws reject. */
 export function assertNativeS3OpaquePresentation(renderer:THREE.WebGLRenderer){
   const gl=renderer.getContext();
-  if(renderer.getRenderTarget()!==null||gl.getContextAttributes()?.alpha!==false||gl.getParameter(gl.ALPHA_BITS)!==0)throw new Error('S3 source RGB mask requires opaque default framebuffer with ALPHA_BITS=0');
+  if(renderer.getRenderTarget()!==null||gl.getContextAttributes()?.alpha!==false||gl.getParameter(gl.ALPHA_BITS)!==0)throw new Error('Source Additive RGB mask requires opaque default framebuffer with ALPHA_BITS=0');
 }
 /** Authenticate both selected program and its own source PNG; input texture remains caller-owned. */
 export async function loadNativeAngelaS3MaterialAssets(layer:'glow'|'beam'){
   const profile=PROFILES[layer];if(!profile)throw new Error('Exact S3 material layer required');
+  return loadNativeSourceAdditiveAssets(profile);
+}
+export async function loadNativeSourceAdditiveAssets(profile:NativeSourceAdditiveProfile){
   async function checked(url:string,sha:string){
-    const response=await fetch(url);if(!response.ok)throw new Error(`S3 source HTTP${response.status}`);
+    const response=await fetch(url);if(!response.ok)throw new Error(`Native Additive source HTTP${response.status}`);
     const bytes=await response.arrayBuffer(),hash=await assetSha256(bytes);
-    if(hash!==sha)throw new Error('S3 source hash mismatch');return bytes;
+    if(hash!==sha)throw new Error('Native Additive source hash mismatch');return bytes;
   }
   const[program,png]=await Promise.all([checked(profile.variant.programUrl,profile.variant.programSha256),checked(profile.texture.url,profile.texture.sha256)]);
   const image=new Image(),url=URL.createObjectURL(new Blob([png],{type:'image/png'}));image.src=url;

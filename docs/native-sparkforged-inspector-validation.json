@@ -1,0 +1,793 @@
+{
+  "checkpointParent": "756cfeb",
+  "scope": "Separate source beam inspector with fixed original native ribbon fixtures and manual atlas frames. Match beam presentation remains unimplemented.",
+  "verification": {
+    "fullTests": 3893,
+    "fullSuiteSeconds": 59.810267584,
+    "focusedTests": 13,
+    "check": "four smoke checks and TypeScript passed",
+    "runtimeProjections": 16,
+    "unchangedPreparationWrites": 0,
+    "exportRerunWrites": [],
+    "diffCheck": "passed",
+    "lastFollowUp": "Final inspector-only portrait overlay/layout and fixed buffer update changes passed routine checks,13 focused checks and actual development/built browser checks."
+  },
+  "production": {
+    "base": "/web-honor-of-kings/",
+    "entry": "/web-honor-of-kings/assets/index-ChnkxVf-.js",
+    "files": 5407,
+    "bytes": 776019751,
+    "packedMeshes": 237,
+    "verified": true,
+    "viewerChunk": "native-sparkforged-viewer-CrtPRUrp.js",
+    "viewerMinifiedKB": 9.27,
+    "viewerGzipKB": 3.94,
+    "runtimeChunk": "match-runtime-BekPRyYk.js",
+    "runtimeMinifiedKB": 1448.68,
+    "runtimeGzipKB": 333.22
+  },
+  "source": {
+    "manifest": {
+      "path": "public/assets/native/effects/sparkforged/manifest.json",
+      "sha256": "555ca3d94bca26e96e750e54c1a64a99fe3037d6010a5bb81e7a29bc7b125e6f"
+    },
+    "material": {
+      "identity": "455ab97777f336af:9091000639536932322",
+      "fileKey": "455ab97777f336af",
+      "pathId": "9091000639536932322",
+      "name": "shandian_bo_0016",
+      "fileSha256": "7960289401b7d6f0d60f3de23c250152b04f054440f00184f51913ca7b4e32fb"
+    },
+    "texture": {
+      "identity": "d796fac7e57c413d:8703212771753656162",
+      "sourceFileKey": "d796fac7e57c413d",
+      "sourcePathId": "8703212771753656162",
+      "sourceSha256": "5c31897d07a4a7fc233acb058dba362209723dab9f7d38771c0812511def5d22",
+      "sourceFormatRaw": 47,
+      "stream": {
+        "fileKey": "e978839d9b6b3bf5",
+        "path": "/Users/teodev/Developer/hok-reference/volume-0/e978839d9b6b3bf5.bin",
+        "sha256": "a42f1f3153efb0f2cd1aa39d32202c7f608528e332a8936b045abc7d40c281c5",
+        "offset": 0,
+        "size": 65536,
+        "extentSha256": "a42f1f3153efb0f2cd1aa39d32202c7f608528e332a8936b045abc7d40c281c5"
+      },
+      "url": "/assets/native/effects/sparkforged/d796fac7e57c413d-8703212771753656162.png",
+      "sha256": "1748c2fcb2b5e2b1aede050a55d03494d4fad2d0eac885156bff536b20d79e0d",
+      "width": 256,
+      "height": 256,
+      "flip": "UnityPy native decode vertical flip; same parse_image_data(..., True) convention as export_angela_s1_visual.py",
+      "sampler": {
+        "m_FilterMode": 1,
+        "m_Aniso": 1,
+        "m_MipBias": 0,
+        "m_WrapU": 0,
+        "m_WrapV": 0,
+        "m_WrapW": 0
+      },
+      "mipCount": 1,
+      "sourceColorSpaceRaw": 1,
+      "colorContract": "Explicit native-encoded-rgb input; decoded PNG alone is not native GPU color-space observation."
+    },
+    "variant": {
+      "subshaderIndex": 0,
+      "passIndex": 0,
+      "blobIndex": 8,
+      "parameterBlobIndex": 0,
+      "keywords": [
+        "_DUMMY"
+      ],
+      "programUrl": "/assets/native/effects/sparkforged/programs/7f734b51cd46c2a5-9-blob8.glsl",
+      "programSha256": "41338573af0c13d0550d85086bbb3802cbe336cd3038a7956a30b0f300417e24",
+      "reusedDecodedSource": {
+        "url": "/assets/native/effects/angela-s3/programs/7f734b51cd46c2a5-9-blob8.glsl",
+        "sha256": "41338573af0c13d0550d85086bbb3802cbe336cd3038a7956a30b0f300417e24"
+      },
+      "recordSha256": "bd1d96bba37be8f50d1a4ed5527e44a8f73c2fd10cbf8dd71ab0c414a6777359",
+      "originalStageReferences": [
+        {
+          "stage": "progVertex",
+          "playerGroup": 3,
+          "blobIndex": 8,
+          "parameterBlobIndex": 0,
+          "keywords": [
+            "_DUMMY"
+          ],
+          "codeUrl": "/assets/native/effects/angela-s3/programs/7f734b51cd46c2a5-9-blob8.glsl",
+          "codeSha256": "41338573af0c13d0550d85086bbb3802cbe336cd3038a7956a30b0f300417e24"
+        }
+      ]
+    },
+    "nativeReferences": {
+      "proofUrl": "/reference/native-equipment/sparkforged-visual.json",
+      "proofSha256": "9a954766449f3e8af608c8c64cf4736bf6d721e06cee83aff89dab6d91900f14",
+      "geometrySection": "line",
+      "atlasSection": "sprite",
+      "atlas": {
+        "tiling": [
+          2,
+          3
+        ],
+        "frameCount": 6,
+        "fps": 16,
+        "delaySeconds": 0.029999999329447746,
+        "uvFixtures": [
+          {
+            "index": 0,
+            "offset": [
+              0,
+              0.6666666269302368
+            ],
+            "scale": [
+              0.5,
+              0.3333333432674408
+            ],
+            "events": [
+              {
+                "kind": "textureOffset",
+                "value": [
+                  0,
+                  0.6666666269302368
+                ]
+              },
+              {
+                "kind": "textureScale",
+                "value": [
+                  0.5,
+                  0.3333333432674408
+                ]
+              }
+            ],
+            "after": {
+              "enabled": false,
+              "delay": 0.029999999329447746,
+              "lastIndex": 0,
+              "lastSequence": 0
+            },
+            "meshUvResults": [
+              0
+            ],
+            "absentMeshQueries": 1
+          },
+          {
+            "index": 1,
+            "offset": [
+              0.5,
+              0.6666666269302368
+            ],
+            "scale": [
+              0.5,
+              0.3333333432674408
+            ],
+            "events": [
+              {
+                "kind": "textureOffset",
+                "value": [
+                  0.5,
+                  0.6666666269302368
+                ]
+              },
+              {
+                "kind": "textureScale",
+                "value": [
+                  0.5,
+                  0.3333333432674408
+                ]
+              }
+            ],
+            "after": {
+              "enabled": false,
+              "delay": 0.029999999329447746,
+              "lastIndex": 1,
+              "lastSequence": 1
+            },
+            "meshUvResults": [
+              0
+            ],
+            "absentMeshQueries": 1
+          },
+          {
+            "index": 2,
+            "offset": [
+              0,
+              0.333333283662796
+            ],
+            "scale": [
+              0.5,
+              0.3333333432674408
+            ],
+            "events": [
+              {
+                "kind": "textureOffset",
+                "value": [
+                  0,
+                  0.333333283662796
+                ]
+              },
+              {
+                "kind": "textureScale",
+                "value": [
+                  0.5,
+                  0.3333333432674408
+                ]
+              }
+            ],
+            "after": {
+              "enabled": false,
+              "delay": 0.029999999329447746,
+              "lastIndex": 2,
+              "lastSequence": 2
+            },
+            "meshUvResults": [
+              0
+            ],
+            "absentMeshQueries": 1
+          },
+          {
+            "index": 3,
+            "offset": [
+              0.5,
+              0.333333283662796
+            ],
+            "scale": [
+              0.5,
+              0.3333333432674408
+            ],
+            "events": [
+              {
+                "kind": "textureOffset",
+                "value": [
+                  0.5,
+                  0.333333283662796
+                ]
+              },
+              {
+                "kind": "textureScale",
+                "value": [
+                  0.5,
+                  0.3333333432674408
+                ]
+              }
+            ],
+            "after": {
+              "enabled": false,
+              "delay": 0.029999999329447746,
+              "lastIndex": 3,
+              "lastSequence": 3
+            },
+            "meshUvResults": [
+              0
+            ],
+            "absentMeshQueries": 1
+          },
+          {
+            "index": 4,
+            "offset": [
+              0,
+              -5.960464477539063e-8
+            ],
+            "scale": [
+              0.5,
+              0.3333333432674408
+            ],
+            "events": [
+              {
+                "kind": "textureOffset",
+                "value": [
+                  0,
+                  -5.960464477539063e-8
+                ]
+              },
+              {
+                "kind": "textureScale",
+                "value": [
+                  0.5,
+                  0.3333333432674408
+                ]
+              }
+            ],
+            "after": {
+              "enabled": false,
+              "delay": 0.029999999329447746,
+              "lastIndex": 4,
+              "lastSequence": 4
+            },
+            "meshUvResults": [
+              0
+            ],
+            "absentMeshQueries": 1
+          },
+          {
+            "index": 5,
+            "offset": [
+              0.5,
+              -5.960464477539063e-8
+            ],
+            "scale": [
+              0.5,
+              0.3333333432674408
+            ],
+            "events": [
+              {
+                "kind": "textureOffset",
+                "value": [
+                  0.5,
+                  -5.960464477539063e-8
+                ]
+              },
+              {
+                "kind": "textureScale",
+                "value": [
+                  0.5,
+                  0.3333333432674408
+                ]
+              }
+            ],
+            "after": {
+              "enabled": false,
+              "delay": 0.029999999329447746,
+              "lastIndex": 5,
+              "lastSequence": 5
+            },
+            "meshUvResults": [
+              0
+            ],
+            "absentMeshQueries": 1
+          }
+        ]
+      }
+    }
+  },
+  "browser": {
+    "scope": "Owned desktop Chrome source beam inspector; actual WebGL material, atlas/framebuffer pixels and prepared native mesh fixtures at1024px/390px. No native display or phone/GPU benchmark.",
+    "development": {
+      "scope": "Owned desktop Chrome source beam inspector; actual WebGL material, atlas/framebuffer pixels and prepared native mesh fixtures at1024px/390px. No native display or phone/GPU benchmark.",
+      "results": [
+        {
+          "case": "sparkforged-source-WebGL-frames-and-shapes",
+          "width": 1024,
+          "height": 768,
+          "samples": [
+            {
+              "shape": 0,
+              "frame": 0,
+              "drawCalls": 1,
+              "alphaBits": 0,
+              "failed": false,
+              "changed": 19751,
+              "hash": 2170143229,
+              "error": 0
+            },
+            {
+              "shape": 0,
+              "frame": 1,
+              "drawCalls": 1,
+              "alphaBits": 0,
+              "failed": false,
+              "changed": 19888,
+              "hash": 3193588700,
+              "error": 0
+            },
+            {
+              "shape": 0,
+              "frame": 2,
+              "drawCalls": 1,
+              "alphaBits": 0,
+              "failed": false,
+              "changed": 19817,
+              "hash": 541618795,
+              "error": 0
+            },
+            {
+              "shape": 0,
+              "frame": 3,
+              "drawCalls": 1,
+              "alphaBits": 0,
+              "failed": false,
+              "changed": 17392,
+              "hash": 2822015782,
+              "error": 0
+            },
+            {
+              "shape": 0,
+              "frame": 4,
+              "drawCalls": 1,
+              "alphaBits": 0,
+              "failed": false,
+              "changed": 16583,
+              "hash": 1562280932,
+              "error": 0
+            },
+            {
+              "shape": 0,
+              "frame": 5,
+              "drawCalls": 1,
+              "alphaBits": 0,
+              "failed": false,
+              "changed": 10893,
+              "hash": 3944775330,
+              "error": 0
+            }
+          ],
+          "shapes": 6,
+          "layout": {
+            "width": 1024,
+            "scroll": 1024,
+            "canvasExposed": true,
+            "controls": [
+              {
+                "width": 81.6875,
+                "height": 44,
+                "exposed": true
+              },
+              {
+                "width": 317.328125,
+                "height": 44,
+                "exposed": true
+              },
+              {
+                "width": 317.34375,
+                "height": 44,
+                "exposed": true
+              },
+              {
+                "width": 317.328125,
+                "height": 44,
+                "exposed": true
+              }
+            ]
+          },
+          "screenshot": "/Users/teodev/Developer/web-honor-of-kings/artifacts/browser/sparkforged-visual-1024.png"
+        },
+        {
+          "case": "sparkforged-source-WebGL-frames-and-shapes",
+          "width": 390,
+          "height": 844,
+          "samples": [
+            {
+              "shape": 0,
+              "frame": 0,
+              "drawCalls": 1,
+              "alphaBits": 0,
+              "failed": false,
+              "changed": 12197,
+              "hash": 2877509664,
+              "error": 0
+            },
+            {
+              "shape": 0,
+              "frame": 1,
+              "drawCalls": 1,
+              "alphaBits": 0,
+              "failed": false,
+              "changed": 12303,
+              "hash": 3446210752,
+              "error": 0
+            },
+            {
+              "shape": 0,
+              "frame": 2,
+              "drawCalls": 1,
+              "alphaBits": 0,
+              "failed": false,
+              "changed": 12263,
+              "hash": 3677184240,
+              "error": 0
+            },
+            {
+              "shape": 0,
+              "frame": 3,
+              "drawCalls": 1,
+              "alphaBits": 0,
+              "failed": false,
+              "changed": 10721,
+              "hash": 1852320083,
+              "error": 0
+            },
+            {
+              "shape": 0,
+              "frame": 4,
+              "drawCalls": 1,
+              "alphaBits": 0,
+              "failed": false,
+              "changed": 10234,
+              "hash": 740750201,
+              "error": 0
+            },
+            {
+              "shape": 0,
+              "frame": 5,
+              "drawCalls": 1,
+              "alphaBits": 0,
+              "failed": false,
+              "changed": 6611,
+              "hash": 4004612347,
+              "error": 0
+            }
+          ],
+          "shapes": 6,
+          "layout": {
+            "width": 390,
+            "scroll": 390,
+            "canvasExposed": true,
+            "controls": [
+              {
+                "width": 81.6875,
+                "height": 44,
+                "exposed": true
+              },
+              {
+                "width": 165,
+                "height": 44,
+                "exposed": true
+              },
+              {
+                "width": 165,
+                "height": 44,
+                "exposed": true
+              },
+              {
+                "width": 342,
+                "height": 44,
+                "exposed": true
+              }
+            ]
+          },
+          "screenshot": "/Users/teodev/Developer/web-honor-of-kings/artifacts/browser/sparkforged-visual-390.png"
+        }
+      ],
+      "cleanup": {
+        "browserExited": true,
+        "profileRemoved": true,
+        "pid": 27082,
+        "port": 51723
+      },
+      "origin": "http://127.0.0.1:51720/",
+      "ownedServerClosed": true,
+      "wallMs": 3260.399292,
+      "failure": null
+    },
+    "builtPages": {
+      "scope": "Owned desktop Chrome source beam inspector; actual WebGL material, atlas/framebuffer pixels and prepared native mesh fixtures at1024px/390px. No native display or phone/GPU benchmark.",
+      "results": [
+        {
+          "case": "sparkforged-source-WebGL-frames-and-shapes",
+          "width": 1024,
+          "height": 768,
+          "samples": [
+            {
+              "shape": 0,
+              "frame": 0,
+              "drawCalls": 1,
+              "alphaBits": 0,
+              "failed": false,
+              "changed": 19751,
+              "hash": 2170143229,
+              "error": 0
+            },
+            {
+              "shape": 0,
+              "frame": 1,
+              "drawCalls": 1,
+              "alphaBits": 0,
+              "failed": false,
+              "changed": 19888,
+              "hash": 3193588700,
+              "error": 0
+            },
+            {
+              "shape": 0,
+              "frame": 2,
+              "drawCalls": 1,
+              "alphaBits": 0,
+              "failed": false,
+              "changed": 19817,
+              "hash": 541618795,
+              "error": 0
+            },
+            {
+              "shape": 0,
+              "frame": 3,
+              "drawCalls": 1,
+              "alphaBits": 0,
+              "failed": false,
+              "changed": 17392,
+              "hash": 2822015782,
+              "error": 0
+            },
+            {
+              "shape": 0,
+              "frame": 4,
+              "drawCalls": 1,
+              "alphaBits": 0,
+              "failed": false,
+              "changed": 16583,
+              "hash": 1562280932,
+              "error": 0
+            },
+            {
+              "shape": 0,
+              "frame": 5,
+              "drawCalls": 1,
+              "alphaBits": 0,
+              "failed": false,
+              "changed": 10893,
+              "hash": 3944775330,
+              "error": 0
+            }
+          ],
+          "shapes": 6,
+          "layout": {
+            "width": 1024,
+            "scroll": 1024,
+            "canvasExposed": true,
+            "controls": [
+              {
+                "width": 81.6875,
+                "height": 44,
+                "exposed": true
+              },
+              {
+                "width": 317.328125,
+                "height": 44,
+                "exposed": true
+              },
+              {
+                "width": 317.34375,
+                "height": 44,
+                "exposed": true
+              },
+              {
+                "width": 317.328125,
+                "height": 44,
+                "exposed": true
+              }
+            ]
+          },
+          "screenshot": "/Users/teodev/Developer/web-honor-of-kings/artifacts/browser/sparkforged-visual-1024.png"
+        },
+        {
+          "case": "sparkforged-source-WebGL-frames-and-shapes",
+          "width": 390,
+          "height": 844,
+          "samples": [
+            {
+              "shape": 0,
+              "frame": 0,
+              "drawCalls": 1,
+              "alphaBits": 0,
+              "failed": false,
+              "changed": 12197,
+              "hash": 2877509664,
+              "error": 0
+            },
+            {
+              "shape": 0,
+              "frame": 1,
+              "drawCalls": 1,
+              "alphaBits": 0,
+              "failed": false,
+              "changed": 12303,
+              "hash": 3446210752,
+              "error": 0
+            },
+            {
+              "shape": 0,
+              "frame": 2,
+              "drawCalls": 1,
+              "alphaBits": 0,
+              "failed": false,
+              "changed": 12263,
+              "hash": 3677184240,
+              "error": 0
+            },
+            {
+              "shape": 0,
+              "frame": 3,
+              "drawCalls": 1,
+              "alphaBits": 0,
+              "failed": false,
+              "changed": 10721,
+              "hash": 1852320083,
+              "error": 0
+            },
+            {
+              "shape": 0,
+              "frame": 4,
+              "drawCalls": 1,
+              "alphaBits": 0,
+              "failed": false,
+              "changed": 10234,
+              "hash": 740750201,
+              "error": 0
+            },
+            {
+              "shape": 0,
+              "frame": 5,
+              "drawCalls": 1,
+              "alphaBits": 0,
+              "failed": false,
+              "changed": 6611,
+              "hash": 4004612347,
+              "error": 0
+            }
+          ],
+          "shapes": 6,
+          "layout": {
+            "width": 390,
+            "scroll": 390,
+            "canvasExposed": true,
+            "controls": [
+              {
+                "width": 81.6875,
+                "height": 44,
+                "exposed": true
+              },
+              {
+                "width": 165,
+                "height": 44,
+                "exposed": true
+              },
+              {
+                "width": 165,
+                "height": 44,
+                "exposed": true
+              },
+              {
+                "width": 342,
+                "height": 44,
+                "exposed": true
+              }
+            ]
+          },
+          "screenshot": "/Users/teodev/Developer/web-honor-of-kings/artifacts/browser/sparkforged-visual-390.png"
+        }
+      ],
+      "cleanup": {
+        "browserExited": true,
+        "profileRemoved": true,
+        "pid": 28433,
+        "port": 51839
+      },
+      "origin": "http://127.0.0.1:51834/web-honor-of-kings/",
+      "ownedServerClosed": null,
+      "wallMs": 5322.7071670000005,
+      "failure": null
+    },
+    "previewCleanup": {
+      "url": "http://127.0.0.1:51834/web-honor-of-kings/",
+      "code": 0,
+      "previewClosed": true
+    },
+    "reviewedScreenshots": [
+      "artifacts/browser/sparkforged-visual-1024.png",
+      "artifacts/browser/sparkforged-visual-390.png"
+    ],
+    "coverage": [
+      "Six distinct nonempty actual framebuffer results per viewport, with source program and PNG loaded.",
+      "All six original prepared meshes selected and drawn, including native degenerate output.",
+      "Actual ALPHA_BITS0, GL error0 and one draw per state.",
+      "390px/1024px controls at least44px and exposed to hit testing; canvas exposed and no horizontal overflow.",
+      "No browser errors, Game module or mesh/binary assets loaded.",
+      "Owned browser/profile/server cleanup verified; built Pages assets load under/web-honor-of-kings/."
+    ]
+  },
+  "remainingLimits": [
+    "Geometry is fixed original native output under prepared white-gradient and identity-matrix inputs. It is not a live actor/camera ribbon generator.",
+    "Atlas frames are manually selected original SetIndex UV values; native timer/script scheduling is not integrated into this inspector.",
+    "LOD4 material/texture and explicit noTint/noCutoff/noLinear shader branch are source selections, not current native GPU/LOD observations.",
+    "Live Game beam binding, source gradient packing, impact particle simulation, material flashes and audio remain unfinished.",
+    "Responsive desktop Chrome actual WebGL checks are not native display comparisons or physical-phone/GPU benchmarks. No performance improvement is claimed."
+  ],
+  "artifacts": [
+    "artifacts/performance/sparkforged-viewer-check.log",
+    "artifacts/performance/sparkforged-viewer-focused.log",
+    "artifacts/performance/sparkforged-viewer-npm-test.log",
+    "artifacts/performance/sparkforged-viewer-build-pages.log",
+    "artifacts/performance/sparkforged-viewer-pages-verification.json",
+    "artifacts/performance/sparkforged-viewer-browser.log",
+    "artifacts/performance/sparkforged-viewer-built-browser.log",
+    "artifacts/performance/sparkforged-viewer-preview-cleanup.json",
+    "artifacts/performance/sparkforged-viewer-export-rerun.json"
+  ]
+}
