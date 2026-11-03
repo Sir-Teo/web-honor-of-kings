@@ -1,5 +1,7 @@
 # Fidelity target and verification ledger
 
+The [nearby-minion duel setup](simulation-replays.md#nearby-duel-minions) adds a replayable multi-target control using four configured lane actors and explicit stationary lab placement. Real attacks from all three heroes and either equipment owner exercise three Sparkforged chain deliveries, friendly exclusion, active-flight replay and group removal/restoration through rewind. The preset does not change ordinary match simulation or native spawn/AI claims. [Validation](browser-duel-nearby-minions-validation.json) records the checks.
+
 The [Sparkforged ordinary chain integration](native-equipment-sparkforged.md) now connects both roots, source mark/one-shot lifecycle, physical-source birth, integer travel and up to three distinct targets with hero priority and strict5000 planar radius. Separate magical911352 damage retains160–400 current-level growth under the admitted equipment-origin fallback,50% magical lifesteal, shields/penetration and recursion suppression. All3,878 tests pass; [current validation](native-browser-sparkforged-chain-validation.json) records production, mobile-width touch, replay and seeded-world checks. Scene/provider/receiver policy, cross-family native scheduling, full HP publication and native beams/audio remain qualified. No physical-phone performance improvement is claimed.
 
 The following Sparkforged source checkpoints are historical; the integration above supersedes their browser-pending statements while preserving their native endpoint limits.

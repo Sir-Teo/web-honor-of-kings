@@ -27,13 +27,13 @@ type PreparedGame = {
   deliverArthurPassive(): void; advanceArthurPassiveActions(): void;
   waveScheduler: { update: () => never[]; nextBatchSeconds: number };
   jungleCamps: { advanceTo: () => never[] };
-  spawnNativeMinion(request:{team:'red';lane:'top';unitKey:'166000:1';waveId:number;slotIndex:number}):void;
+  spawnNativeMinion(request:{team:'blue'|'red';lane:'top';unitKey:'166000:1';waveId:number;slotIndex:number}):void;
   spawnBrowserJungleMonster(spawn:BrowserJungleSpawn):void;
 };
 
 export const DUEL_COMMANDS = [
   'duel-attack', 'duel-hold-attack', 'duel-s1', 'duel-s2', 'duel-r',
-  'duel-target-near', 'duel-target-far', 'duel-target-side', 'duel-low-health', 'duel-enemy-attack',
+  'duel-target-near', 'duel-target-far', 'duel-target-side', 'duel-add-minions', 'duel-low-health', 'duel-enemy-attack',
   'duel-player-die', 'duel-target-die', 'duel-recall', 'duel-recovery', 'duel-flash',
   'duel-buy-critical', 'duel-sell-critical', 'duel-buy-lifesteal', 'duel-sell-lifesteal', 'duel-player-low-health', 'duel-buy-magic-lifesteal', 'duel-sell-magic-lifesteal',
   'duel-level-player', 'duel-level-opponent',
@@ -64,6 +64,7 @@ export class HeroDuelScenario {
   private penetrationTouched = false;
   private catalogEquipmentTouched = false;
   private resistanceTouched = false;
+  private nearbyMinions: Unit[] | null = null;
 
   constructor(hero: HeroId, rank: number,readonly targetKind:DuelTargetKind='hero') {
     this.game = new Game(hero);
@@ -114,6 +115,21 @@ export class HeroDuelScenario {
   }
 
   command(kind: DuelCommand,selection?:DuelEquipmentSelection) {
+    if(kind==='duel-add-minions'){
+      if(this.targetKind!=='hero')return 'Nearby minions require a hero duel';
+      if(this.nearbyMinions)return 'Nearby minions already added; reset to restore them';
+      if(this.player.dead||this.target.dead)return 'Both heroes must be alive to add nearby minions';
+      const f=this.game as unknown as PreparedGame,zero=sourceToSimulation({x:0,z:0});
+      this.nearbyMinions=[];
+      for(const anchor of [this.player,this.target])for(let slot=0;slot<2;slot++){
+        f.spawnNativeMinion({team:anchor.team as 'blue'|'red',lane:'top',unitKey:'166000:1',waveId:0,slotIndex:slot});
+        const minion=f.units.at(-1)!,offset=sourceToSimulation({x:(slot+1)*1.5*(anchor===this.player?-1:1),z:0});
+        minion.pos={x:anchor.pos.x+offset.x-zero.x,y:anchor.pos.y+offset.y-zero.y};
+        minion.spawn={...minion.pos};minion.nativeElevation=0;
+        this.nearbyMinions.push(minion);
+      }
+      return 'Added two stationary configured minions behind each hero; reset to restore the single-target duel';
+    }
     if(kind==='duel-player-empty-mana'||kind==='duel-opponent-empty-mana'){
       const unit=kind==='duel-player-empty-mana'?this.player:this.target;
       if(unit.kind!=='hero')return 'Mana preparation requires a hero';
@@ -252,6 +268,7 @@ export class HeroDuelScenario {
     return { player: actor(this.player), target: actor(this.target), heldAttack: this.heldAttack, enemyAttackPending: this.enemyAttackPending,
       pending: this.pending.slice(), lastBatch: this.lastBatch.slice(), lastSkillResults: this.lastSkillResults.map(r => ({ ...r })),
       ...(this.targetKind==='hero'?{}:{targetKind:this.targetKind,targetName:this.target.name}),
+      ...(this.nearbyMinions?{nearbyMinions:this.nearbyMinions.map(u=>({id:u.id,team:u.team,health:u.hp,maximumHealth:u.maxHp,dead:u.dead}))}:{}),
       ...(this.equipmentTouched?{equipment:{inventory:[...this.player.inventory],critical:combat!.criticalHits,...(this.lifestealTouched?{lifesteal:combat!.physicalLifesteal}:{}),...(this.magicalLifestealTouched?{magicalLifesteal:combat!.magicalLifesteal}:{})}}:{}),
       ...(this.opponentEquipmentTouched?{opponentEquipment:{inventory:[...this.target.inventory],...this.game.equipmentRecoveryState(this.target.id)!},
         playerEquipmentRecovery:this.game.equipmentRecoveryState(this.player.id)!}:{}),

@@ -22,12 +22,13 @@ async function seek(page,frame){
 /** Real mobile-width lab controls and current Game, with actual CDP touch.
  * The canvas is a diagnostic view; this is not native graphics/phone parity. */
 export async function checkSparkforgedChain(browser,base,heroes,results,screenshotDirectory){
-  for(const hero of heroes)for(const owner of['player','opponent']){
+  for(const hero of heroes)for(const owner of['player','opponent'])for(const nearby of[false,true]){
     const url=new URL('tools/interaction/simulation-lab.html',base.endsWith('/')?base:base+'/');
     url.search=new URLSearchParams({scenario:'hero-duel',hero}).toString();
     const page=await browser.page({url:url.href});
     try{
       await page.waitFor('duel lab ready',()=>!!document.querySelector('#report')?.dataset.receipt);
+      if(nearby)await tap(page,'#duel-add-minions');
       await tap(page,'#duel-fund-equipment');
       await tap(page,'#duel-catalog summary');
       await page.evaluate(owner=>{
@@ -43,7 +44,12 @@ export async function checkSparkforgedChain(browser,base,heroes,results,screensh
         await seek(page,36+i*35);
       }
       data=await receipt(page);const equipment=data.duel.catalogEquipment[owner],chain=equipment.sparkforged.chain;
-      assert.ok(chain.markTriggers>=1);assert.ok(chain.damage.delivered>=1);assert.ok(chain.damage.hpDamage>0);
+      assert.ok(chain.markTriggers>=1);assert.equal(chain.damage.delivered,nearby?3:1);assert.ok(chain.damage.hpDamage>0);
+      if(nearby){
+        assert.equal(data.duel.nearbyMinions.length,4);
+        for(const minion of data.duel.nearbyMinions)assert.equal(minion.health<minion.maximumHealth,minion.team!==(owner==='player'?'blue':'red'));
+        assert.equal(await page.evaluate(()=>document.querySelector('#duel-add-minions').disabled),true);
+      }
       const status=await page.evaluate(()=>document.querySelector('#duel-catalog-status').textContent);
       assert.match(status,/chain \d+ hits/);assert.match(status,/marks \d\/3/);
       await tap(page,'#replay');
@@ -55,14 +61,19 @@ export async function checkSparkforgedChain(browser,base,heroes,results,screensh
       assert.equal(layout.width,390);assert.equal(layout.scroll,390);
       assert.deepEqual(page.errors,[]);
       assert.deepEqual(page.requests.filter(url=>/\.(?:png|jpe?g|webp|mesh|bin)(?:\?|$)/i.test(url)),[]);
-      let screenshot;
+      let screenshot,mapScreenshot;
       if(owner==='player'){
-        await page.evaluate(()=>document.querySelector('#duel-catalog').scrollIntoView({block:'start'}));
+        await page.evaluate(selector=>document.querySelector(selector).scrollIntoView({block:'start'}),nearby?'#duel-minions-status':'#duel-catalog');
         const capture=await page.call('Page.captureScreenshot',{format:'png'});
-        screenshot=resolve(screenshotDirectory,`sparkforged-chain-${hero}.png`);await writeFile(screenshot,Buffer.from(capture.data,'base64'));
+        screenshot=resolve(screenshotDirectory,`sparkforged-chain-${hero}${nearby?'-nearby':''}.png`);await writeFile(screenshot,Buffer.from(capture.data,'base64'));
+        if(nearby){
+          await page.evaluate(()=>document.querySelector('#map').scrollIntoView({block:'center'}));
+          const mapCapture=await page.call('Page.captureScreenshot',{format:'png'});
+          mapScreenshot=resolve(screenshotDirectory,`sparkforged-chain-${hero}-nearby-map.png`);await writeFile(mapScreenshot,Buffer.from(mapCapture.data,'base64'));
+        }
       }
-      results.push({hero,owner,case:'sparkforged-whole-item-touch-replay-rewind',frames:106,
-        flat:equipment.sparkforged.delivered,chain:chain.damage,marks:chain.mark,layout,status,screenshot});
+      results.push({hero,owner,nearby,case:'sparkforged-whole-item-touch-replay-rewind',frames:106,nearbyMinions:data.duel.nearbyMinions,
+        flat:equipment.sparkforged.delivered,chain:chain.damage,marks:chain.mark,layout,status,screenshot,mapScreenshot});
     }finally{await page.close();}
   }
 }

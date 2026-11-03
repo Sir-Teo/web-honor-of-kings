@@ -1,0 +1,406 @@
+{
+  "checkpointParent": "3d85460",
+  "scope": "Optional hero-duel lab command adds two configured stationary lane minions per team. Ordinary match behavior and source asset contents unchanged.",
+  "verification": {
+    "check": "four smoke checks and TypeScript passed",
+    "focusedTests": 18,
+    "newScenarioTests": 4,
+    "fullTests": 3882,
+    "fullSuiteSeconds": 38.860272,
+    "production": "Pages build and237 packed-mesh verification passed",
+    "diffCheck": "passed"
+  },
+  "production": {
+    "base": "/web-honor-of-kings/",
+    "entry": "/web-honor-of-kings/assets/index-CddjzIGI.js",
+    "files": 5401,
+    "bytes": 775259653,
+    "packedMeshes": 237,
+    "verified": true
+  },
+  "browser": {
+    "scope": "Owned desktop Chrome390px simulation lab; real CDP touch, catalog transactions, current Game attacks, replay and rewind. Diagnostic canvas, no native graphics/phone benchmark.",
+    "cases": 12,
+    "singleTargetCases": 6,
+    "multiTargetCases": 6,
+    "results": [
+      {
+        "hero": "arthur",
+        "owner": "player",
+        "nearby": false,
+        "delivered": 1,
+        "hpDamage": 142,
+        "layout": {
+          "width": 390,
+          "scroll": 390
+        },
+        "screenshot": "/Users/teodev/Developer/web-honor-of-kings/artifacts/browser/sparkforged-chain-arthur.png"
+      },
+      {
+        "hero": "arthur",
+        "owner": "player",
+        "nearby": true,
+        "delivered": 3,
+        "hpDamage": 432,
+        "nearbyMinions": [
+          {
+            "id": 31,
+            "team": "blue",
+            "health": 2046,
+            "maximumHealth": 2046,
+            "dead": false
+          },
+          {
+            "id": 32,
+            "team": "blue",
+            "health": 2046,
+            "maximumHealth": 2046,
+            "dead": false
+          },
+          {
+            "id": 33,
+            "team": "red",
+            "health": 1901,
+            "maximumHealth": 2046,
+            "dead": false
+          },
+          {
+            "id": 34,
+            "team": "red",
+            "health": 1901,
+            "maximumHealth": 2046,
+            "dead": false
+          }
+        ],
+        "layout": {
+          "width": 390,
+          "scroll": 390
+        },
+        "screenshot": "/Users/teodev/Developer/web-honor-of-kings/artifacts/browser/sparkforged-chain-arthur-nearby.png"
+      },
+      {
+        "hero": "arthur",
+        "owner": "opponent",
+        "nearby": false,
+        "delivered": 1,
+        "hpDamage": 142,
+        "layout": {
+          "width": 390,
+          "scroll": 390
+        }
+      },
+      {
+        "hero": "arthur",
+        "owner": "opponent",
+        "nearby": true,
+        "delivered": 3,
+        "hpDamage": 432,
+        "nearbyMinions": [
+          {
+            "id": 31,
+            "team": "blue",
+            "health": 1901,
+            "maximumHealth": 2046,
+            "dead": false
+          },
+          {
+            "id": 32,
+            "team": "blue",
+            "health": 1901,
+            "maximumHealth": 2046,
+            "dead": false
+          },
+          {
+            "id": 33,
+            "team": "red",
+            "health": 2046,
+            "maximumHealth": 2046,
+            "dead": false
+          },
+          {
+            "id": 34,
+            "team": "red",
+            "health": 2046,
+            "maximumHealth": 2046,
+            "dead": false
+          }
+        ],
+        "layout": {
+          "width": 390,
+          "scroll": 390
+        }
+      },
+      {
+        "hero": "angela",
+        "owner": "player",
+        "nearby": false,
+        "delivered": 1,
+        "hpDamage": 142,
+        "layout": {
+          "width": 390,
+          "scroll": 390
+        },
+        "screenshot": "/Users/teodev/Developer/web-honor-of-kings/artifacts/browser/sparkforged-chain-angela.png"
+      },
+      {
+        "hero": "angela",
+        "owner": "player",
+        "nearby": true,
+        "delivered": 3,
+        "hpDamage": 432,
+        "nearbyMinions": [
+          {
+            "id": 31,
+            "team": "blue",
+            "health": 2046,
+            "maximumHealth": 2046,
+            "dead": false
+          },
+          {
+            "id": 32,
+            "team": "blue",
+            "health": 2046,
+            "maximumHealth": 2046,
+            "dead": false
+          },
+          {
+            "id": 33,
+            "team": "red",
+            "health": 1901,
+            "maximumHealth": 2046,
+            "dead": false
+          },
+          {
+            "id": 34,
+            "team": "red",
+            "health": 1901,
+            "maximumHealth": 2046,
+            "dead": false
+          }
+        ],
+        "layout": {
+          "width": 390,
+          "scroll": 390
+        },
+        "screenshot": "/Users/teodev/Developer/web-honor-of-kings/artifacts/browser/sparkforged-chain-angela-nearby.png"
+      },
+      {
+        "hero": "angela",
+        "owner": "opponent",
+        "nearby": false,
+        "delivered": 1,
+        "hpDamage": 142,
+        "layout": {
+          "width": 390,
+          "scroll": 390
+        }
+      },
+      {
+        "hero": "angela",
+        "owner": "opponent",
+        "nearby": true,
+        "delivered": 3,
+        "hpDamage": 432,
+        "nearbyMinions": [
+          {
+            "id": 31,
+            "team": "blue",
+            "health": 1901,
+            "maximumHealth": 2046,
+            "dead": false
+          },
+          {
+            "id": 32,
+            "team": "blue",
+            "health": 1901,
+            "maximumHealth": 2046,
+            "dead": false
+          },
+          {
+            "id": 33,
+            "team": "red",
+            "health": 2046,
+            "maximumHealth": 2046,
+            "dead": false
+          },
+          {
+            "id": 34,
+            "team": "red",
+            "health": 2046,
+            "maximumHealth": 2046,
+            "dead": false
+          }
+        ],
+        "layout": {
+          "width": 390,
+          "scroll": 390
+        }
+      },
+      {
+        "hero": "hou-yi",
+        "owner": "player",
+        "nearby": false,
+        "delivered": 1,
+        "hpDamage": 142,
+        "layout": {
+          "width": 390,
+          "scroll": 390
+        },
+        "screenshot": "/Users/teodev/Developer/web-honor-of-kings/artifacts/browser/sparkforged-chain-hou-yi.png"
+      },
+      {
+        "hero": "hou-yi",
+        "owner": "player",
+        "nearby": true,
+        "delivered": 3,
+        "hpDamage": 432,
+        "nearbyMinions": [
+          {
+            "id": 31,
+            "team": "blue",
+            "health": 2046,
+            "maximumHealth": 2046,
+            "dead": false
+          },
+          {
+            "id": 32,
+            "team": "blue",
+            "health": 2046,
+            "maximumHealth": 2046,
+            "dead": false
+          },
+          {
+            "id": 33,
+            "team": "red",
+            "health": 1901,
+            "maximumHealth": 2046,
+            "dead": false
+          },
+          {
+            "id": 34,
+            "team": "red",
+            "health": 1901,
+            "maximumHealth": 2046,
+            "dead": false
+          }
+        ],
+        "layout": {
+          "width": 390,
+          "scroll": 390
+        },
+        "screenshot": "/Users/teodev/Developer/web-honor-of-kings/artifacts/browser/sparkforged-chain-hou-yi-nearby.png"
+      },
+      {
+        "hero": "hou-yi",
+        "owner": "opponent",
+        "nearby": false,
+        "delivered": 1,
+        "hpDamage": 142,
+        "layout": {
+          "width": 390,
+          "scroll": 390
+        }
+      },
+      {
+        "hero": "hou-yi",
+        "owner": "opponent",
+        "nearby": true,
+        "delivered": 3,
+        "hpDamage": 432,
+        "nearbyMinions": [
+          {
+            "id": 31,
+            "team": "blue",
+            "health": 1901,
+            "maximumHealth": 2046,
+            "dead": false
+          },
+          {
+            "id": 32,
+            "team": "blue",
+            "health": 1901,
+            "maximumHealth": 2046,
+            "dead": false
+          },
+          {
+            "id": 33,
+            "team": "red",
+            "health": 2046,
+            "maximumHealth": 2046,
+            "dead": false
+          },
+          {
+            "id": 34,
+            "team": "red",
+            "health": 2046,
+            "maximumHealth": 2046,
+            "dead": false
+          }
+        ],
+        "layout": {
+          "width": 390,
+          "scroll": 390
+        }
+      }
+    ],
+    "minimumTappedSizeCSSPx": 44,
+    "horizontalOverflow": false,
+    "errors": 0,
+    "failure": null,
+    "cleanup": {
+      "browserExited": true,
+      "profileRemoved": true,
+      "pid": 17081,
+      "port": 50726
+    },
+    "ownedServerClosed": true,
+    "visualReview": {
+      "scope": "Hou Yi390px retest after staggering nearby actor labels; catalog, HP report and diagnostic map inspected.",
+      "cases": 4,
+      "failure": null,
+      "cleanup": {
+        "browserExited": true,
+        "profileRemoved": true,
+        "pid": 18243,
+        "port": 50884
+      },
+      "ownedServerClosed": true,
+      "screenshot": "artifacts/browser/sparkforged-chain-hou-yi-nearby-map.png"
+    }
+  },
+  "replays": {
+    "fresh": 12,
+    "matched": 12,
+    "previousMatchingRecipesUnchanged": 137,
+    "endpoints": [
+      "active chain flight",
+      "all three magical children delivered"
+    ],
+    "allHeroes": true,
+    "bothOwners": true
+  },
+  "behavior": [
+    "Four new actor IDs with configured166000:1 combat stats;1.5m and3m behind each hero at command time.",
+    "One addition per reset; requires a hero duel and both heroes alive. Prepared nonhero/dead attempts do not add actors.",
+    "Minion movement/attack AI remains disabled by the existing duel override. Area and chain damage still use real Game consumers.",
+    "Three real attacks deliver one chain child in the single-target duel or three with nearby enemies, leaving friendly minions untouched.",
+    "Commands and optional HP report survive exact replay; seeking before the command removes the group and seeking forward restores active-flight state."
+  ],
+  "limits": [
+    "Positions and stationary AI are explicit lab inputs, not native spawn/formation/AI evidence.",
+    "Canvas is diagnostic; native beam/material/audio presentation and physical-phone performance remain unverified.",
+    "No performance improvement is claimed."
+  ],
+  "artifacts": [
+    "artifacts/performance/duel-nearby-minions-check.log",
+    "artifacts/performance/duel-nearby-minions-focused.log",
+    "artifacts/performance/duel-nearby-minions-npm-test.log",
+    "artifacts/performance/duel-nearby-minions-build.log",
+    "artifacts/performance/duel-nearby-minions-pages.json",
+    "artifacts/performance/duel-nearby-minions-browser.log",
+    "artifacts/browser/sparkforged-chain.json",
+    "artifacts/performance/duel-nearby-minions-replays.json",
+    "artifacts/browser/duel-nearby-map.json",
+    "artifacts/performance/duel-nearby-minions-map-browser.log"
+  ]
+}

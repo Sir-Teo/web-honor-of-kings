@@ -106,6 +106,10 @@ function show(message = '',difference:ReplayDifference|null=null) {
     document.querySelector('#duel-hold-attack')!.textContent=d.heldAttack?'Release held attack':'Hold attack';
     document.querySelector<HTMLButtonElement>('#duel-target-die')!.disabled=duel.targetKind!=='hero';
     document.querySelector<HTMLButtonElement>('#duel-enemy-attack')!.disabled=duel.targetKind==='tower';
+    document.querySelector<HTMLButtonElement>('#duel-add-minions')!.disabled=duel.targetKind!=='hero'||!!d.nearbyMinions||duel.player.dead||duel.target.dead;
+    const nearbyMinions=document.querySelector<HTMLElement>('#duel-minions-status')!;
+    nearbyMinions.hidden=!d.nearbyMinions;
+    nearbyMinions.textContent=d.nearbyMinions?'Stationary nearby minions: '+d.nearbyMinions.map(u=>`${u.team} #${u.id} ${u.dead?'dead':Math.round(u.health)+'/'+u.maximumHealth+' HP'}`).join(' · '):'';
     for(const [kind,id,name] of [['critical','1113','critical gauntlet'],['lifesteal','1114','lifesteal scythe'],['magic-lifesteal','1217','magic lifesteal page'],['void-staff','1231','Void Staff'],['mortal-punisher','11210','Mortal Punisher'],['venomous-staff','12211','Venomous Staff']] as const){
       const quote=game.getEquipmentQuote(id),buy=document.querySelector<HTMLButtonElement>(`#duel-buy-${kind}`)!;
       buy.textContent=`Buy ${name} (${quote.price}g)`;buy.disabled=!quote.canBuy;buy.title=quote.reason;
@@ -238,7 +242,12 @@ function show(message = '',difference:ReplayDifference|null=null) {
       if(x>=0&&x<=map.width&&y>=0&&y<=map.height)ctx.fillText(text,labelX,y+(below?22:-10)*combatPixelScale);
     }
     if (fountain) {ctx.font = '14px system-ui'; ctx.fillText('Player', x + 10, y - 10);}
-    if(duel){ctx.font=`${14*combatPixelScale}px system-ui`;ctx.textAlign=unit.player?'right':'left';ctx.fillText(unit.player?'Player':'Target',x+(unit.player?-10:10)*combatPixelScale,y-10*combatPixelScale);}
+    if(duel){
+      const nearby=unit.id!==duel.player.id&&unit.id!==duel.target.id;
+      const nearbyIndex=data.duel!.nearbyMinions?.findIndex(minion=>minion.id===unit.id)??0;
+      ctx.font=`${14*combatPixelScale}px system-ui`;ctx.textAlign=nearby?'center':unit.player?'right':'left';
+      ctx.fillText(nearby?'#'+unit.id:unit.player?'Player':'Target',x+(nearby?0:unit.player?-10:10)*combatPixelScale,y+(nearby?22+(nearbyIndex%2)*18:-10)*combatPixelScale);
+    }
     if (spells) {ctx.font='14px system-ui';ctx.fillText(unit.player?'Player':unit.team==='blue'?'Ally':unit.kind==='monster'?'Jungle source':'Hero source',x+10,y-10);}
     if(spin||basic){ctx.font='24px system-ui';ctx.textAlign=unit.player?'right':'left';ctx.fillText(unit.player?'Arthur':basic&&unit.heroId==='arthur'?'Ally':'Target',x+(unit.player?-16:16),y+(unit.player?-18:28));}
   }
