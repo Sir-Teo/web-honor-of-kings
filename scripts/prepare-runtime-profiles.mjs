@@ -18,8 +18,8 @@ export async function prepareRuntimeProfiles({outputRoot=root,check=false}={}){
     'public/reference/native-minion-behavior/update-defaults.json',
     'public/reference/native-entities/hero-respawn-duration.json','public/reference/native-equipment/flat-pierce.json',
     'public/reference/native-equipment/arcane-mana-timing.json','public/reference/native-equipment/resistance-stat.json',
-    'public/reference/native-equipment/resistance-program.json','public/reference/native-combat/control-duration-resistance.json',...['entry','consumer','adg-producer','adg-writer','factory'].map(name=>'public/reference/native-equipment/fortitude-'+name+'.json')].map(path=>readFile(resolve(root,path))));
-  const [profile,icons,monster,minion,behavior,line,update,respawn,arcane,arcaneMana,resistance,resistanceProgram,controlDuration,fortitude,fortitudeConsumer,fortitudeProducer,fortitudeWriter,fortitudeFactory]=inputs.map(bytes=>JSON.parse(bytes));
+    'public/reference/native-equipment/resistance-program.json','public/reference/native-combat/control-duration-resistance.json',...['entry','consumer','adg-producer','adg-writer','factory'].map(name=>'public/reference/native-equipment/fortitude-'+name+'.json'),...['program','critical-stat','conversion'].map(name=>'public/reference/native-equipment/eternity-'+name+'.json')].map(path=>readFile(resolve(root,path))));
+  const [profile,icons,monster,minion,behavior,line,update,respawn,arcane,arcaneMana,resistance,resistanceProgram,controlDuration,fortitude,fortitudeConsumer,fortitudeProducer,fortitudeWriter,fortitudeFactory,eternityProgram,eternityStat,eternityConversion]=inputs.map(bytes=>JSON.parse(bytes));
   const rows=profile.rows.filter(row=>row.matchesDefaultCategoryListAdmission).map(row=>{
     const icon=icons.icons.find(icon=>icon.equipmentIds.includes(row.id)),texture=icons.textures[icon?.textureId];
     assert.ok(icon&&texture,`Missing source icon for equipment ${row.id}`);
@@ -132,6 +132,15 @@ export async function prepareRuntimeProfiles({outputRoot=root,check=false}={}){
   outputs.push(['src/browser-fortitude-boots-profile.ts',header+
     `export const BROWSER_FORTITUDE_BOOTS_PROFILE = ${JSON.stringify({itemId:1421,mainCombineId:914211,graphCombineId:914212,rawRate:600,rates,actionDurationMs,
       proofs:Object.fromEntries(['entry','consumer','adg-producer','adg-writer','factory'].map((name,i)=>[name,{url:'/reference/native-equipment/fortitude-'+name+'.json',sha256:sha(inputs[13+i])}]))})} as const;\n`]);
+  assert.deepEqual(eternityProgram.item.effects.map(e=>[e.dwID,e.wUniquePassiveGroup]),[[911330,11330],[911332,11332]]);
+  assert.deepEqual(eternityProgram.selectedRows.map(row=>row.functionType),[57,101]);
+  for(const row of eternityProgram.selectedRows)assert.deepEqual(row.fields,{bOverlayRule:4,iOverlayMax:1,iDuration:-1,bAgeImmeExcute:0,bAgeImmeStop:0,bDynamicUpdateRule:0,bGrowthType:0});
+  assert.deepEqual(eternityStat.source.parameters,[0,2000,...Array(17).fill(0)]);
+  assert.deepEqual(eternityConversion.source.parameters,[0,6,12,5000,3000,...Array(14).fill(0)]);
+  assert.equal(eternityConversion.source.combineId,911332);
+  outputs.push(['src/browser-eternity-blade-profile.ts',header+
+    `export const BROWSER_ETERNITY_BLADE_PROFILE = ${JSON.stringify({itemId:1133,flatCombineId:911330,conversionCombineId:911332,flatCriticalEffect:eternityStat.source.parameters[1],conversionCoefficient:eternityConversion.source.parameters[3],conversionCap:eternityConversion.source.parameters[4],actionDurationMs,
+      proofs:Object.fromEntries(['program','critical-stat','conversion'].map((name,i)=>[name,{url:'/reference/native-equipment/eternity-'+name+'.json',sha256:sha(inputs[18+i])}]))})} as const;\n`]);
   let written=0;
   for(const [path,text] of outputs){
     const destination=resolve(outputRoot,path);let previous;

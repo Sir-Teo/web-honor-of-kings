@@ -1,0 +1,214 @@
+{
+  "checkpointParent": "1c81c44",
+  "scope": "Eternity Blade1133 selected57 flat critical-effect passive and101 source critical-rate conversion, deferred unique ownership, cached source updates and released-arrow snapshots.",
+  "verification": {
+    "check": "four seeded smoke checks and TypeScript passed",
+    "newGameplayTests": 15,
+    "focusedRelatedTests": 53,
+    "fullTests": 3771,
+    "fullSuiteSeconds": 32.0893185,
+    "production": "Pages build and exact237 packed-mesh verifier passed",
+    "projectionReuse": "11 outputs; unchanged written0; no forced rewrites",
+    "diffCheck": "passed",
+    "sourceBuilders": "all3 py_compile passed; asserted original57/101 fixture sets and static typed-program builder passed",
+    "nativeFixtures": {
+      "modifierApplyUndo": 3,
+      "targetTotals": 7,
+      "accumulatorOrder": 7,
+      "wholeConversionLifecycle": 19,
+      "neutralPreparedConversionSequencesMatched": 18,
+      "neutralPreparedConversionSamplesMatched": 56
+    }
+  },
+  "production": {
+    "base": "/web-honor-of-kings/",
+    "entry": "/web-honor-of-kings/assets/index-BKSBoH3h.js",
+    "files": 5381,
+    "bytes": 773076676,
+    "packedMeshes": 237,
+    "verified": true,
+    "runtimeChunk": "match-runtime-Di0y5Ew-.js",
+    "runtimeMinifiedKB": 1427.51,
+    "runtimeGzipKB": 327.98,
+    "previousRuntimeGzipKB": 327.22
+  },
+  "browser": {
+    "scope": "Owned desktop Chrome390CSSpx; actual touch purchases, real attacks,100% critical rate against eligible targets (tower immunity remains independent), both owners, capped/raw source changes, duplicate/final sales, deferred Leave, rewind/replay in graphics-free lab. Not a physical phone/GPU benchmark.",
+    "cases": 6,
+    "minimumControlHeightCSSPx": 44,
+    "horizontalOverflow": false,
+    "errors": 0,
+    "newExports": 51,
+    "casesCovered": [
+      {
+        "hero": "arthur",
+        "kind": "hero",
+        "targetHpBeforeAttack": 3328,
+        "targetHpAfterAttack": 1872
+      },
+      {
+        "hero": "angela",
+        "kind": "hero",
+        "targetHpBeforeAttack": 3362,
+        "targetHpAfterAttack": 1911
+      },
+      {
+        "hero": "hou-yi",
+        "kind": "hero",
+        "targetHpBeforeAttack": 3328,
+        "targetHpAfterAttack": 1888
+      },
+      {
+        "hero": "hou-yi",
+        "kind": "minion",
+        "targetHpBeforeAttack": 2046,
+        "targetHpAfterAttack": 662
+      },
+      {
+        "hero": "hou-yi",
+        "kind": "jungle",
+        "targetHpBeforeAttack": 6300,
+        "targetHpAfterAttack": 4967
+      },
+      {
+        "hero": "hou-yi",
+        "kind": "tower",
+        "targetHpBeforeAttack": 7500,
+        "targetHpAfterAttack": 7245
+      }
+    ],
+    "cleanup": {
+      "browserExited": true,
+      "profileRemoved": true,
+      "pid": 32317,
+      "port": 55718
+    }
+  },
+  "replays": {
+    "newExports": 51,
+    "priorExports": 54,
+    "cliMatches": 105,
+    "allMatched": true,
+    "compatibility": "Prior Fortitude and generic catalog exports match; older recipes owning1133 can intentionally change now that both selected passives execute."
+  },
+  "cpu": {
+    "scope": "Desktop Node CPU, identical seeded full-world scenarios without Eternity Blade; neutral overhead regression check. No renderer, phone or GPU benchmark.",
+    "baseline": "1c81c44",
+    "results": [
+      {
+        "hero": "arthur",
+        "seconds": 120,
+        "seed": 1,
+        "samples": 7,
+        "beforeMsPerFrame": [
+          0.44964540956569554,
+          0.41649134139637156,
+          0.4145591440351844,
+          0.40399177680044007,
+          0.40636400494777347,
+          0.4050517916437606,
+          0.4027112880703688
+        ],
+        "afterMsPerFrame": [
+          0.429021302913689,
+          0.40751690489279807,
+          0.4174084892798242,
+          0.4102856652006601,
+          0.40754020065970376,
+          0.4065056575041229,
+          0.4010346118746568
+        ],
+        "beforeMedian": 0.40636400494777347,
+        "afterMedian": 0.40754020065970376,
+        "ratio": 1.0028944387239256,
+        "stateMatched": true
+      },
+      {
+        "hero": "angela",
+        "seconds": 120,
+        "seed": 1,
+        "samples": 7,
+        "beforeMsPerFrame": [
+          0.39958818966465076,
+          0.39440363276525536,
+          0.3978749081913134,
+          0.3982896509070913,
+          0.3952927432655297,
+          0.39469969763606466,
+          0.39022313084112165
+        ],
+        "afterMsPerFrame": [
+          0.4022859857064317,
+          0.39691057394172613,
+          0.39734900164925807,
+          0.3914121544804833,
+          0.3910827377680039,
+          0.3920558916987344,
+          0.39429922594832334
+        ],
+        "beforeMedian": 0.3952927432655297,
+        "afterMedian": 0.39429922594832334,
+        "ratio": 0.9974866290005759,
+        "stateMatched": true
+      },
+      {
+        "hero": "hou-yi",
+        "seconds": 120,
+        "seed": 1,
+        "samples": 7,
+        "beforeMsPerFrame": [
+          0.44576413358988354,
+          0.4155578840021989,
+          0.41401591973611757,
+          0.4121975211654758,
+          0.40994255085211634,
+          0.4077458993952705,
+          0.40431468719076374
+        ],
+        "afterMsPerFrame": [
+          0.4198798559648143,
+          0.4145123694337546,
+          0.4125061159978023,
+          0.40809467179769005,
+          0.4075560973062114,
+          0.4108786195711913,
+          0.41546000549752843
+        ],
+        "beforeMedian": 0.4121975211654758,
+        "afterMedian": 0.4125061159978023,
+        "ratio": 1.0007486576616325,
+        "stateMatched": true
+      }
+    ]
+  },
+  "sourceProofs": {
+    "eternity-conversion": {
+      "path": "public/reference/native-equipment/eternity-conversion.json",
+      "sha256": "64b267824ce11cce1e5fc2c5ce0b0e832fbed9d12c7915459958ebcf13d3a793"
+    },
+    "eternity-critical-stat": {
+      "path": "public/reference/native-equipment/eternity-critical-stat.json",
+      "sha256": "f83a18f40c0ebb7ee45542398e6599b3927b3dcafe9679d6e6b73074bd53c8d5"
+    },
+    "eternity-program": {
+      "path": "public/reference/native-equipment/eternity-program.json",
+      "sha256": "1ce88cc1b62a74cdaa110c8471ff722cf27a3cb811e3bc629ae1c6928d4ce24b"
+    }
+  },
+  "collection": "Retained source/typed captures and offline execution only; no new emulator session, device collection or native target calls.",
+  "remainingLimits": [
+    "Desktop CPU/responsive checks are not physical phone or GPU measurements.",
+    "Ordinary self-owner, cleared static flags, neutral adjacent modifiers/observers and absent legacy911331 remain explicit admissions.",
+    "Native graph/delegate storage and automatic notification delivery are declared fixture endpoints. Game supplies critical-stat writes and Action Enter/Leave as its cached refresh boundaries.",
+    "Full global equipment counters/Action insertion order, alternate item variants, arbitrary overlapping replacements, later critical-resistance/immunity changes and nonzero skill-critical rates remain outside this integration.",
+    "Critical snapshot phases and browser uniform RNG are existing Game policies; no native RNG or complete live HP parity is claimed."
+  ],
+  "artifacts": [
+    "artifacts/performance/eternity-blade-tests.log",
+    "artifacts/performance/eternity-blade-focused.log",
+    "artifacts/performance/eternity-blade-build.log",
+    "artifacts/performance/eternity-blade-browser.json",
+    "artifacts/performance/eternity-blade-replays.json",
+    "artifacts/performance/eternity-blade-cpu.json"
+  ]
+}

@@ -1,0 +1,283 @@
+{
+  "schemaVersion": 1,
+  "authority": "Exact admitted item1133, source table79 rows and complete typed AGE programs; static source, no target calls.",
+  "dependencies": [
+    {
+      "path": "public/reference/native-equipment/profile.json",
+      "sha256": "445f7f718bc1fae2ddac8a3d95b282b596309e7ea7572b2ec595fc04d72b8d02"
+    }
+  ],
+  "table": {
+    "key": "d87f9dff4a929959",
+    "sha256": "7c9d730f7404faa8c88a44f9f92863c576bf3883c4d5ed06485c1950091c3052",
+    "headerBytes": 152,
+    "recordBytes": 1048
+  },
+  "item": {
+    "id": 1133,
+    "name": "Eternity Blade",
+    "effects": [
+      {
+        "dwID": 911330,
+        "strIdDesc": {
+          "idHex": "0x05df128c1be4862a",
+          "kind": "StaticStringId2"
+        },
+        "wUniquePassiveGroup": 11330
+      },
+      {
+        "dwID": 911332,
+        "strIdDesc": {
+          "idHex": "0x0000000000000000",
+          "kind": "StaticStringId2"
+        },
+        "wUniquePassiveGroup": 11332
+      }
+    ]
+  },
+  "selectedRows": [
+    {
+      "combineId": 911330,
+      "functionType": 57,
+      "parameters": [
+        0,
+        2000,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fields": {
+        "bOverlayRule": 4,
+        "iOverlayMax": 1,
+        "iDuration": -1,
+        "bAgeImmeExcute": 0,
+        "bAgeImmeStop": 0,
+        "bDynamicUpdateRule": 0,
+        "bGrowthType": 0
+      },
+      "sourceRow": 3201,
+      "byteOffset": 3354800,
+      "rowSha256": "7c19d698f498400f24d07d317479740be79608be5d35aec4b2ba1163ded19474",
+      "rowBytesHex": "e2e70d00000000000000000000000000ffffffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000400000000000000000000000000000000000000000000000001000000030000000000000000000000d59617656a77cc8a539519656a77cc8a0000000000000000b8ffd3aa00051c37ffffffff0000000000000000000000000000000000000000390000000000000000000000d007000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "prefab": "Prefab_Gear/Attack/1133E1",
+      "program": {
+        "key": "73764ddbc12b4db8",
+        "sha256": "8d1d435031e2d203dbaf2d08e4357b75bafcb66812fbae9e9081bd8077cd1504",
+        "bytes": 261,
+        "bytesHex": "e9030000050100000000000000000000020000000400000073656c66000000000600000074617267657401000000010000000a0000005f42756c6c65744469726119f372000000000000000000000000d007000000030000009b8e2e31360000000001000000000000000000000000010000000000000000000000020000000005000000000000000003090000000001000000e3e70d00760de4113200000000010000000000000000000000000100000000000000d007000002000000000500000000000000000405000000000000000064a171f62800000000010000000000000000000000000100000000000000d0070000010000000005000000003900000034120000",
+        "tracks": [
+          {
+            "index": 0,
+            "eventClass": "AGE::RemoveBuffTick",
+            "typeHash": "0x312e8e9b",
+            "enabled": true,
+            "kind": 0,
+            "conditions": [],
+            "flags": 0,
+            "events": [
+              {
+                "startMs": 0,
+                "durationMs": 0,
+                "properties": [
+                  {
+                    "index": 0,
+                    "sourceByteOffset": 127,
+                    "rawHex": "0000000000",
+                    "name": "targetId",
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 136,
+                    "value": 0
+                  },
+                  {
+                    "index": 3,
+                    "sourceByteOffset": 137,
+                    "rawHex": "0001000000e3e70d00",
+                    "name": "buffIds",
+                    "nativeType": "TArray<int32>",
+                    "nativeFieldOffset": 72,
+                    "value": [
+                      911331
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "eventClass": "AGE::TriggerParticle",
+            "typeHash": "0x11e40d76",
+            "enabled": true,
+            "kind": 0,
+            "conditions": [],
+            "flags": 0,
+            "events": [
+              {
+                "startMs": 0,
+                "durationMs": 2000,
+                "properties": [
+                  {
+                    "index": 0,
+                    "sourceByteOffset": 189,
+                    "rawHex": "0000000000",
+                    "name": "targetId",
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 292,
+                    "value": 0
+                  },
+                  {
+                    "index": 4,
+                    "sourceByteOffset": 199,
+                    "rawHex": "0000000000",
+                    "name": "objectSpaceId",
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 296,
+                    "value": 0
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "eventClass": "AGE::SkillFuncDuration",
+            "typeHash": "0xf671a164",
+            "enabled": true,
+            "kind": 0,
+            "conditions": [],
+            "flags": 0,
+            "events": [
+              {
+                "startMs": 0,
+                "durationMs": 2000,
+                "properties": [
+                  {
+                    "index": 0,
+                    "sourceByteOffset": 247,
+                    "rawHex": "0039000000",
+                    "name": "SkillFuncType",
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 76,
+                    "value": 57
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "combineId": 911332,
+      "functionType": 101,
+      "parameters": [
+        0,
+        6,
+        12,
+        5000,
+        3000,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fields": {
+        "bOverlayRule": 4,
+        "iOverlayMax": 1,
+        "iDuration": -1,
+        "bAgeImmeExcute": 0,
+        "bAgeImmeStop": 0,
+        "bDynamicUpdateRule": 0,
+        "bGrowthType": 0
+      },
+      "sourceRow": 4236,
+      "byteOffset": 4439480,
+      "rowSha256": "d0321f028d7a25a9ddfb0b01eba18eb9a38222612fa1af3debabacc175806c48",
+      "rowBytesHex": "e4e70d00000000000000000000000000ffffffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000400000000000000000000000000000000000000000000000001000000030000000000000000000000134881686a77cc8a914683686a77cc8a0000000000000000b8ffd3aa003c4d37ffffffff0000000000000000000000000000000000000000650000000000000000000000060000000c00000088130000b80b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "prefab": "Prefab_Gear/Attack/1133E3",
+      "program": {
+        "key": "71f07b6c43497795",
+        "sha256": "7ae41d0a835857de23157345127d85a6d82d1a0ab4547b19b85449e0be90a2ca",
+        "bytes": 141,
+        "bytesHex": "e90300008d0000000000000000000000020000000400000073656c66000000000600000074617267657401000000010000000a0000005f42756c6c65744469726119f372000000000000000000000000d0070000000100000064a171f62800000000010000000000000000000000000100000000000000d0070000010000000005000000006500000034120000",
+        "tracks": [
+          {
+            "index": 0,
+            "eventClass": "AGE::SkillFuncDuration",
+            "typeHash": "0xf671a164",
+            "enabled": true,
+            "kind": 0,
+            "conditions": [],
+            "flags": 0,
+            "events": [
+              {
+                "startMs": 0,
+                "durationMs": 2000,
+                "properties": [
+                  {
+                    "index": 0,
+                    "sourceByteOffset": 127,
+                    "rawHex": "0065000000",
+                    "name": "SkillFuncType",
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 76,
+                    "value": 101
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "absentLegacyDirectEffect": {
+    "combineId": 911331,
+    "admittedDefaultCatalogRows": 117,
+    "directReferences": 0
+  },
+  "schemaInputs": [
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-native-schemas/schemas.json",
+      "sha256": "3d21aac799c8d380433c6054be0c8d1d352e1aace92c0d1ae1dc515856a3545f"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-damage-schemas/schemas.json",
+      "sha256": "40f5b4b99299e7c5291b02647ef053929a8b81e988e4e8fc77ad3d162e3aea58"
+    }
+  ],
+  "contract": {
+    "source": "Both source effects use nonzero unique groups11330/11332, rule4/max1, duration\u22121, deferred Execute/Stop0. Typed program last tracks install57 and101; native handlers/amounts remain separate proofs.",
+    "legacy": "Main Tick requests removal of911331 from Actor0. No default admitted item directly installs911331; browser integration explicitly supplies its absence. This bounded direct-reference result does not prove arbitrary native producer absence.",
+    "ordering": "Programs have no conditions. Browser Action-manager/transaction ordering and self-owner/cleared flags are separate explicit inputs; source row presence does not imply synchronous purchase-time execution."
+  },
+  "limits": [
+    "No current actor state, complete equipment-count gating, global Action ordering, mutating observers, particle presentation or other catalog variants inferred.",
+    "Parameter conversion arithmetic/caps and exact modifier field belong to independent entry/getter proofs.",
+    "No native execution, new collection or Game edits."
+  ]
+}

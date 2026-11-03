@@ -4,6 +4,8 @@ Critical-rate equipment now affects ordinary Arthur166000, Angela142000 and Hou 
 
 The three source hero rows have critical rate0 and critical effect8500. Property6 has no upper row in the selected Map20011 policy0; Property12 caps at15000. VirtualA8 returns Property12 total unchanged, while virtualA0 returns the separately initialized Property45. With the admitted neutral Property45/11/23/24 values, absent event hooks and ordinary status filter, the original probability reduces to `rate > returnedU16`. A successful ordinary critical returns the nonnegative effect as an additional basis factor. Thus8500 scales172 to318 and333 to616 before armor, shield and HP processing. It does not imply a universal double-damage multiplier.
 
+The later [Eternity Blade integration](native-equipment-eternity.md) extends Property12 with its selected flat57 and cached101 conversion passives. One activated blade and its own20% critical rate yield215% ordinary critical damage; the conversion reaches its cap at60% critical rate. Deferred entry/Leave, duplicate ownership and source snapshot timing are covered separately there. The baseline8500 and packet/immunity rules below remain unchanged.
+
 The runtime uses a browser uniform draw over0..9999, seeded by the existing simulation session. The native RNG algorithm and consumption sequence are unbound. Zero-rate packets keep the browser's no-draw policy. The diagnostic `criticalHits` block reports equipment extra54, roll/hit counts and the latest input/output. There is no per-frame inventory scan; item transactions update the accumulator, and zero-rate attacks return before creating a snapshot.
 
 ## Separate packet rules
@@ -31,7 +33,7 @@ Structures have a positive intrinsic rule. Organ controller virtual80 dispatches
 
 Six composed original ARM64 fixtures execute the Organ insertion prefix, actual entry/list insertion, source exception lookup, target filter and whole ordinary critical effect. They distinguish neutral count0, immunity count1, native Organ insertion and a separately labeled synthetic exemption. This is stronger than inferring immunity from a target's name or treating zero as a permanent native counter value.
 
-This checkpoint admits configured normal receivers and the selected Organ immunity policy. Equipment passives, later immunity/resistance changes, nonzero skill-critical rate, forced/keyed critical flags, status/event overrides, complete creator/lifecycle selection and final damage parity remain separate. No generic browser `immune` timer is substituted for native immunity11.
+This checkpoint admits configured normal receivers and the selected Organ immunity policy. Equipment passives beyond that selected Eternity integration, later immunity/resistance changes, nonzero skill-critical rate, forced/keyed critical flags, status/event overrides, complete creator/lifecycle selection and final damage parity remain separate. No generic browser `immune` timer is substituted for native immunity11.
 
 ## Reproduce
 

@@ -27,6 +27,9 @@ import {BrowserEquipmentHealing} from './browser-equipment-healing';
 import {BROWSER_EQUIPMENT_PROC_PROFILE} from './browser-equipment-proc-profile';
 import {BROWSER_PERCENT_PIERCE_PROFILE} from './browser-percent-pierce-profile';
 import {BrowserArcaneBoots} from './browser-arcane-boots';
+import {BrowserEternityBlade} from './browser-eternity-blade';
+import {BROWSER_ETERNITY_BLADE_PROFILE} from './browser-eternity-blade-profile';
+import {nativeEternityCriticalEffectPrepared} from './native-eternity-critical';
 import {BrowserFortitudeBoots} from './browser-fortitude-boots';
 import {BROWSER_FORTITUDE_BOOTS_PROFILE} from './browser-fortitude-boots-profile';
 import {nativeFortitudePhysicalDamagePrepared} from './native-fortitude-damage';
@@ -590,6 +593,7 @@ export class Game {
   private recoveryBySource=new WeakMap<Unit,{physical:number;magical:number}>();
   private equipmentHealingSources=new WeakMap<Unit,number>();
   private equipmentArcaneBoots=new Map<Unit,BrowserArcaneBoots>();
+  private equipmentEternityBlade=new Map<Unit,BrowserEternityBlade>();
   private equipmentFortitudeBoots=new Map<Unit,BrowserFortitudeBoots>();
   private equipmentResistanceBoots=new Map<Unit,BrowserResistanceBoots>();
   // count tracks Void Staff copies; the immutable snapshot also includes Arcane flat58.
@@ -980,8 +984,11 @@ export class Game {
     unit.attack += sign * item.attack; unit.power += sign * item.power; unit.armor += sign * item.armor; unit.magicArmor += sign * item.magicArmor;
     unit.itemMoveSpeedBasisRaw = (unit.itemMoveSpeedBasisRaw + sign * item.moveSpeedBasisRaw) | 0;
     unit.itemAttackSpeedRaw=(unit.itemAttackSpeedRaw+sign*item.native.raw.dwAttackSpeed)|0;
-    if(item.native.raw.dwCriticalHit!==0)this.equipmentCriticalExtra54.set(unit,
-      ((this.equipmentCriticalExtra54.get(unit)??0)+nativeOrdinaryEquipmentCriticalDelta(item.native.raw.dwCriticalHit,sign))|0);
+    if(item.native.raw.dwCriticalHit!==0){
+      this.equipmentCriticalExtra54.set(unit,((this.equipmentCriticalExtra54.get(unit)??0)+nativeOrdinaryEquipmentCriticalDelta(item.native.raw.dwCriticalHit,sign))|0);
+      // Ordinary source Property6 notification updates101's cached conversion.
+      this.equipmentEternityBlade.get(unit)?.sourceRateChanged(this.ordinaryCriticalRate(unit));
+    }
     if(item.native.raw.dwHealthSteal!==0)this.equipmentLifestealExtra54.set(unit,
       ((this.equipmentLifestealExtra54.get(unit)??0)+nativeOrdinaryEquipmentStatDelta(item.native.raw.dwHealthSteal,sign))|0);
     if(item.native.raw.dwMgcHemophagia!==0)this.equipmentMagicalLifestealExtra54.set(unit,
@@ -1059,6 +1066,7 @@ export class Game {
     for (const index of quote.consumedIndices) {
       const delta = this.changeEquipmentBasis(unit.inventory[index], -1,unit);
       this.applyEquipmentPools(delta.health, delta.mana,unit);
+      this.equipmentEternityBlade.get(unit)?.remove(unit.inventoryInstances[index].key);
       this.removeBootMovementEffect(unit.inventoryInstances[index].key,unit);
     }
     unit.inventoryInstances = unit.inventoryInstances.filter((_, index) => !consumed.has(index));
@@ -1067,6 +1075,11 @@ export class Game {
     const instanceKey = `equipment-${this.nextInventoryInstanceKey++}`;
     unit.inventoryInstances.push({ key: instanceKey, itemId: id });
     const added = this.changeEquipmentBasis(id, 1,unit); this.applyEquipmentPools(added.health, added.mana,unit);
+    if(Number(id)===BROWSER_ETERNITY_BLADE_PROFILE.itemId){
+      let effect=this.equipmentEternityBlade.get(unit);
+      if(!effect){effect=new BrowserEternityBlade(true);this.equipmentEternityBlade.set(unit,effect);effect.sourceRateChanged(this.ordinaryCriticalRate(unit));}
+      effect.add(instanceKey);
+    }
     this.addBootMovementEffect(id, instanceKey,unit);
     this.announcement = { text: item.name.toUpperCase(), subtext: item.description, life: 1.7 };
     return true;
@@ -1079,6 +1092,7 @@ export class Game {
     this.assertInventoryInstanceHistory(unit);
     this.prepareEquipmentCooldownTransaction(unit);
     const delta = this.changeEquipmentBasis(id, -1,unit); this.applyEquipmentPools(delta.health, delta.mana,unit);
+    this.equipmentEternityBlade.get(unit)?.remove(unit.inventoryInstances[index].key);
     this.removeBootMovementEffect(unit.inventoryInstances[index].key,unit);
     unit.inventory.splice(index, 1); unit.inventoryInstances.splice(index, 1); unit.gold += item.salePrice;
     return true;
@@ -1206,6 +1220,7 @@ export class Game {
   }
 
   private flushTargetActionStops(phase:'pre'|'post',deltaMs=0){
+    for(const [unit,effect] of this.equipmentEternityBlade){effect.flushStops();if(effect.empty())this.equipmentEternityBlade.delete(unit);}
     for(const [unit,effect] of this.equipmentFortitudeBoots){effect.flushStops();if(effect.empty())this.equipmentFortitudeBoots.delete(unit);}
     for(const [unit,effect] of this.equipmentResistanceBoots){effect.flushStops();if(effect.empty())this.equipmentResistanceBoots.delete(unit);}
     this.flushAngelaCastStops();
@@ -3217,6 +3232,12 @@ export class Game {
 
   private equipmentStartupDelta(){return this.paused?0:this.equipmentFrameDeltaMs;}
 
+  equipmentEternityState(unitId=this.player.id){
+    const unit=this.equipmentOwner(unitId),effect=unit&&this.equipmentEternityBlade.get(unit);if(!unit?.heroId||!effect)return;
+    const row=BROWSER_CRITICAL_PROFILE.rows[getHero(unit.heroId).officialId as 142|166|169];
+    return{...effect.inspect(),bonusRaw:nativeEternityCriticalEffectPrepared(row.effectBaseRaw,effect.flat58(),effect.convertedEffect(),BROWSER_CRITICAL_PROFILE.effectUpper,true)};
+  }
+
   equipmentFortitudeState(unitId=this.player.id){
     const unit=this.equipmentOwner(unitId);return unit?this.equipmentFortitudeBoots.get(unit)?.inspect():undefined;
   }
@@ -3305,14 +3326,19 @@ export class Game {
     if(appliedHealth>0)this.floaters.push({pos:{...source.pos},text:`+${Math.round(appliedHealth)}`,color:'#85e8a2',life:.8});
   }
 
+  private ordinaryCriticalRate(source:Unit){
+    if(!source.heroId)return 0;
+    const row=BROWSER_CRITICAL_PROFILE.rows[getHero(source.heroId).officialId as 142|166|169],extra54=this.equipmentCriticalExtra54.get(source)??0;
+    if(row.rateBaseRaw===0&&extra54===0)return 0;
+    return nativeOrdinaryCriticalPropertyPrepared({baseRaw:row.rateBaseRaw,extra54,upper6c:0},true);
+  }
+
   private captureOrdinaryCritical(source:Unit):NativePreparedCriticalSnapshot|undefined{
     if(!source.heroId)return;
-    const row=BROWSER_CRITICAL_PROFILE.rows[getHero(source.heroId).officialId as 142|166|169];
-    const extra54=this.equipmentCriticalExtra54.get(source)??0;
-    if(row.rateBaseRaw===0&&extra54===0)return;
-    const rateRaw=nativeOrdinaryCriticalPropertyPrepared({baseRaw:row.rateBaseRaw,extra54,upper6c:0},true);
-    if(rateRaw===0)return;
-    return{rateRaw,bonusRaw:nativeOrdinaryCriticalPropertyPrepared({baseRaw:row.effectBaseRaw,extra54:0,upper6c:BROWSER_CRITICAL_PROFILE.effectUpper},true)};
+    const rateRaw=this.ordinaryCriticalRate(source);if(rateRaw===0)return;
+    const row=BROWSER_CRITICAL_PROFILE.rows[getHero(source.heroId).officialId as 142|166|169],effect=this.equipmentEternityBlade.get(source);
+    return{rateRaw,bonusRaw:effect?nativeEternityCriticalEffectPrepared(row.effectBaseRaw,effect.flat58(),effect.convertedEffect(),BROWSER_CRITICAL_PROFILE.effectUpper,true):
+      nativeOrdinaryCriticalPropertyPrepared({baseRaw:row.effectBaseRaw,extra54:0,upper6c:BROWSER_CRITICAL_PROFILE.effectUpper},true)};
   }
 
   private ordinaryCriticalAmount(source:Unit,target:Unit,amount:number,snapshot:NativePreparedCriticalSnapshot|undefined,combineId:number){
@@ -5044,6 +5070,7 @@ export class Game {
     this.advanceArcaneBootsActions(waveDelta);
     for(const effect of this.equipmentResistanceBoots.values())effect.advanceActions(waveDelta);
     for(const effect of this.equipmentFortitudeBoots.values())effect.advanceActions(waveDelta);
+    for(const effect of this.equipmentEternityBlade.values())effect.advanceActions(waveDelta);
     this.advanceJungleActions(waveDelta);
     if(sourcePhases)for(const unit of this.units)this.advanceArthurPassiveActions(unit,waveDelta);
     this.advanceAngelaRepeatActions(waveDelta);
