@@ -1,0 +1,184 @@
+{
+  "checkpointParent": "005716e",
+  "scope": "Delivered Sparkforged911352 children to recovered source material/ribbon/atlas through explicit Game and browser scene providers. Native journal, scene camera/LOD and full visual parity remain unobserved.",
+  "verification": {
+    "fullTests": 3917,
+    "fullSuiteSeconds": 72.587318833,
+    "fullSuiteLog": "artifacts/performance/sparkforged-live-npm-test.log",
+    "finalAffectedTests": 53,
+    "sourceAndLineLayerFocusedTests": 20,
+    "routineCheck": "four smoke scenarios and TypeScript passed",
+    "runtimeProjections": 17,
+    "unchangedPreparationWrites": 0,
+    "unchangedProofBuildWrites": 0,
+    "historicalVisualProofUnchanged": true,
+    "diffCheck": "passed",
+    "lastFollowUp": "After the full suite, the pending lazy-loader disposal guard and inspector copy passed routine checks,53 affected tests, the final Pages build/verifier and final browser checks. Additional death/target-life/499\u2192500ms assertions passed in the affected set."
+  },
+  "source": {
+    "public/reference/native-equipment/sparkforged-beam-presentation.json": "06d7192014aa6958e0c36f129fed69a23c1b171a302d5fa22debf9d57fc21c76",
+    "public/reference/native-equipment/sparkforged-visual.json": "9a954766449f3e8af608c8c64cf4736bf6d721e06cee83aff89dab6d91900f14",
+    "public/assets/native/effects/sparkforged/manifest.json": "555ca3d94bca26e96e750e54c1a64a99fe3037d6010a5bb81e7a29bc7b125e6f",
+    "src/native-sparkforged-beam-profile.ts": "2997b02a0a2d0749c0180361054314a841dc28cb80180b272c13b8c9823aa21a",
+    "src/native-sparkforged-line.ts": "b115aa3d9a7015ee176e7c5fa5650224bc42edd038716bc93546ef85ee886204",
+    "src/native-sparkforged-atlas-clock.ts": "2b993d81c1712e823a0997500a7fb81e7a7c502ba67a10d4da0152cfa37c9339",
+    "src/native-sparkforged-visual-layer.ts": "cb4b61cb0118eb379b1f5a0f698afa4523b605d6aff4309f5da2d1807509a0a1"
+  },
+  "proofContract": {
+    "targetHelperCalls": 0,
+    "freshPassiveMetadata": true,
+    "originalRecipientAndCommandBodies": true,
+    "originalNativeGeometry": true,
+    "activeCommandJournalAcceptance": false,
+    "actualNativeBeamRender": false,
+    "actualLiveCameraSelection": false
+  },
+  "production": {
+    "base": "/web-honor-of-kings/",
+    "entry": "/web-honor-of-kings/assets/index-BzrnMLYG.js",
+    "files": 5410,
+    "bytes": 776693397,
+    "packedMeshes": 237,
+    "verified": true
+  },
+  "chunks": {
+    "beamLayer": {
+      "file": "native-sparkforged-visual-layer-CsYhW3n_.js",
+      "minifiedKB": 11.09,
+      "gzipKB": 4.86
+    },
+    "battlefield": {
+      "file": "native-battlefield-CtPISCOR.js",
+      "minifiedKB": 308.06,
+      "gzipKB": 52.52
+    },
+    "matchRuntime": {
+      "file": "match-runtime-BtQpODfb.js",
+      "minifiedKB": 1449.24,
+      "gzipKB": 333.36
+    }
+  },
+  "browser": {
+    "live": {
+      "cases": 2,
+      "receipt": "artifacts/browser/sparkforged-live.json",
+      "failure": null,
+      "cleanup": {
+        "browserExited": true,
+        "profileRemoved": true,
+        "pid": 55711,
+        "port": 52967
+      },
+      "ownedServerClosed": true,
+      "scenarios": [
+        {
+          "width": 1024,
+          "height": 768,
+          "samples": 31,
+          "targets": [
+            22,
+            33,
+            34
+          ],
+          "delivered": 3,
+          "sourceAutomaticTiles": 6,
+          "pause": true,
+          "allPixelsNonempty": true,
+          "allGLerrorZero": true,
+          "screenshot": "artifacts/browser/sparkforged-live-1024.png",
+          "cpu": {
+            "static": {
+              "samples": 300,
+              "medianMs": 0.09999990463256836,
+              "p95Ms": 0.20000028610229492,
+              "meanMs": 0.09166666666666666
+            },
+            "movingEndpoint": {
+              "samples": 300,
+              "medianMs": 0.19999980926513672,
+              "p95Ms": 0.2999997138977051,
+              "meanMs": 0.1590000009536743
+            },
+            "activeBeams": 1,
+            "scope": "Desktop performance.now around NativeBattlefield.render CPU submission with dt0, current camera, six diagnostic roots and source beams. Same scene/viewport; map/models/overhead assets omitted. No GPU duration/phone measurement or prior-version speedup claim."
+          }
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "samples": 31,
+          "targets": [
+            22,
+            33,
+            34
+          ],
+          "delivered": 3,
+          "sourceAutomaticTiles": 6,
+          "pause": true,
+          "allPixelsNonempty": true,
+          "allGLerrorZero": true,
+          "screenshot": "artifacts/browser/sparkforged-live-844.png",
+          "cpu": {
+            "static": {
+              "samples": 300,
+              "medianMs": 0.09999990463256836,
+              "p95Ms": 0.20000028610229492,
+              "meanMs": 0.10166666666666667
+            },
+            "movingEndpoint": {
+              "samples": 300,
+              "medianMs": 0.10000038146972656,
+              "p95Ms": 0.20000028610229492,
+              "meanMs": 0.14666666507720946
+            },
+            "activeBeams": 1,
+            "scope": "Desktop performance.now around NativeBattlefield.render CPU submission with dt0, current camera, six diagnostic roots and source beams. Same scene/viewport; map/models/overhead assets omitted. No GPU duration/phone measurement or prior-version speedup claim."
+          }
+        }
+      ]
+    },
+    "touchChain": {
+      "cases": 12,
+      "receipt": "artifacts/browser/sparkforged-chain.json",
+      "failure": null,
+      "cleanup": {
+        "browserExited": true,
+        "profileRemoved": true,
+        "pid": 55904,
+        "port": 53004
+      },
+      "ownedServerClosed": true
+    },
+    "builtInspector": {
+      "cases": 2,
+      "receipt": "artifacts/browser/sparkforged-live-inspector-built.json",
+      "failure": null,
+      "cleanup": {
+        "browserExited": true,
+        "profileRemoved": true,
+        "pid": 56157,
+        "port": 53069
+      },
+      "previewCleanup": {
+        "url": "http://127.0.0.1:53065/web-honor-of-kings/",
+        "code": 0,
+        "previewClosed": true
+      }
+    }
+  },
+  "policies": [
+    "Delivered-child Game Action drain starts a separate half-open500ms visual lifetime; damage path is unchanged.",
+    "Scene enumeration, current root TransformPoint and affine browser camera matrices are supplied. All-visible policy, fixed LOD4, fresh/no-pool presentation scheduling and render engine time are explicit browser admissions.",
+    "Raw local offsets use float32 integer\u00d7.001 conversion; no bind-name or positive cutoff variant selected. Current original source/current recipient roles are retained.",
+    "Target life replacement rejects an old beam. Source sale/death and target death alone do not imply invisibility; root pose remains available after a model clip is removed.",
+    "Projection-collinear native output is NaN; browser suppresses that and unsupported subnormal/overflow inputs. No guessed geometry fallback.",
+    "Original30ms/FPS16/6frame nonloop atlas behavior is used with a browser engine-time provider. Pause neither births nor advances a sprite; completion retains last displayed frame while disabling drawing."
+  ],
+  "limits": [
+    "No native active journal/command-array acceptance, current full-module identity, active engine camera/LOD, native display or phone benchmark.",
+    "Fresh callback metadata cells and headers repeated; names/code prefixes were single reads. The task-owned cold read-only AVD exited without a saved snapshot.",
+    "Live WebGL harness omits map/model/overhead loading and exercises the battlefield current-Game fallback root provider. It validates real source-material GPU draws, not scene occlusion or phone graphics.",
+    "Desktop CPU samples cover NativeBattlefield.render CPU submission with dt0 and one active source beam; they exclude GPU timing and full scene costs and make no prior-version speedup claim.",
+    "Impact particles, material flashes, sound, arbitrary renderer modes and complete native equipment/global scheduling remain separate."
+  ]
+}

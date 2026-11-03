@@ -25,6 +25,7 @@ import { addNativeHeroOutlineDraws } from './native-hero-outline';
 import { createNativePresentationRenderer } from './native-presentation-renderer';
 import { NativeProjectileVisualLayer } from './native-projectile-visual-layer';
 import { NativeAngelaS3VisualLayer } from './native-angela-s3-visual-layer';
+import type {NativeSparkforgedVisualLayer} from './native-sparkforged-visual-layer';
 import type { Point } from './types';
 
 type SceneState = ReturnType<Game['sceneState']>;
@@ -68,6 +69,8 @@ export class NativeBattlefield {
   private monsterOverhead = new NativeMonsterOverheadRenderer();
   private projectileVisuals:NativeProjectileVisualLayer|null=null;
   private beamVisuals:NativeAngelaS3VisualLayer|null=null;
+  private sparkforgedVisuals:NativeSparkforgedVisualLayer|null=null;
+  private sparkforgedLoadStarted=false;
   private minimapImage = document.createElement('canvas');
   readonly canvas = document.createElement('canvas');
 
@@ -398,6 +401,23 @@ export class NativeBattlefield {
       yaw:nativeBridgeYaw(area.angle??0,state.world.width,state.world.height,groundSize.x,groundSize.z),
     }));
     if(diagnostics)this.canvas.dataset.nativeUltimateMainMeshes=String(this.beamVisuals?.activeCount??0);
+    if(!this.sparkforgedLoadStarted&&(state.sparkforgedBeams?.length||state.units.some(unit=>unit.inventory.includes('1135')))){
+      this.sparkforgedLoadStarted=true;this.canvas.dataset.nativeSparkforgedVisual='loading';
+      void import('./native-sparkforged-visual-layer').then(module=>this.closed?null:module.NativeSparkforgedVisualLayer.create(this.renderer)).then(layer=>{
+        if(!layer)return;
+        if(this.closed){layer.dispose();return;}
+        this.sparkforgedVisuals=layer;this.scene.add(layer.group);this.canvas.dataset.nativeSparkforgedVisual='source-lod4-browser-providers';
+      }).catch(error=>{if(!this.closed){this.canvas.dataset.nativeSparkforgedVisual='failed';console.error('Sparkforged source beam assets',error);}});
+    }
+    this.sparkforgedVisuals?.sync(state.sparkforgedBeams??[],this.camera,id=>{
+      const actor=this.actors.get(id)??this.staticActors.get(id);if(actor)return actor;
+      // A dead actor may have finished its model clip while its Game life still
+      // owns this beam. Retain the current root pose; death is not invisibility.
+      const unit=state.units.find(unit=>unit.id===id);if(!unit)return;
+      const root=new THREE.Object3D();root.position.copy(this.nativePoint(unit.pos,state,unit.nativeElevation??0));
+      root.rotation.y=nativeBridgeYaw(unit.heading,state.world.width,state.world.height,groundSize.x,groundSize.z);return root;
+    },dt);
+    if(diagnostics)this.canvas.dataset.nativeSparkforgedBeams=String(this.sparkforgedVisuals?.activeCount??0);
     this.renderer.render(this.scene, this.camera);
     ctx.clearRect(0, 0, this.width, this.height);
     for (const area of state.areas) {
@@ -536,6 +556,7 @@ export class NativeBattlefield {
     this.heroOutlineMaterials.forEach(material => material.dispose()); this.heroOutlineMaterials.clear();
     this.projectileVisuals?.dispose();this.projectileVisuals=null;
     this.beamVisuals?.dispose();this.beamVisuals=null;
+    this.sparkforgedVisuals?.dispose();this.sparkforgedVisuals=null;
     this.overhead.dispose();this.monsterOverhead.dispose(); disposeNativeObject(this.scene); this.scene.clear();this.terrainGroup=null;this.animationSources.clear(); this.renderer.dispose(); this.canvas.remove();
   }
 }

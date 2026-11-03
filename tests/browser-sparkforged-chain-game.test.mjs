@@ -92,6 +92,9 @@ test('Sparkforged failed immune child still consumes a hop and later admitted vi
 test('Sparkforged queued bounce survives source sale/death and discards changed target lives or immunity',()=>{
   const f=fixture();arm(f);f.g.sellItem(0);f.p.dead=true;step(f.g);
   assert.equal(state(f).damage.hpDamage,160);assert.equal(f.g.equipmentSparkforgedState().roots,null);
+  assert.deepEqual(f.g.sceneState().sparkforgedBeams.map(beam=>[beam.sourceId,beam.targetId]),[[f.p.id,f.t.id]]);
+  f.t.dead=true;assert.equal(f.g.sceneState().sparkforgedBeams.length,1,'Death alone is not invisibility');
+  f.g.jungleActorLives.set(f.t,2);assert.equal(f.g.sceneState().sparkforgedBeams.length,0,'Replacement life rejects the old beam');
   for(const change of['dead','life','immune']){
     const x=fixture();arm(x);if(change==='dead')x.t.dead=true;else if(change==='immune')x.t.immune=1;else x.g.jungleActorLives.set(x.t,2);
     step(x.g);assert.equal(state(x).damage.discarded,1,change);assert.equal(state(x).damage.hpDamage,0,change);

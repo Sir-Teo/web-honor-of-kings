@@ -212,6 +212,20 @@ export async function prepareRuntimeProfiles({outputRoot=root,check=false}={}){
       atlas:visual.sprite.uvFixtures.map(row=>pick(row,['index','offset','scale'])),
       source:{url:'/reference/native-equipment/sparkforged-visual.json',sha256:sha(inputs[41])},
       manifest:{url:'/assets/native/effects/sparkforged/manifest.json',sha256:sha(inputs[42])}})} as const;\n`]);
+  const beamBytes=await readFile(resolve(root,'public/reference/native-equipment/sparkforged-beam-presentation.json'));
+  const beam=JSON.parse(beamBytes),gradient=beam.line.sourceGradient.source.gradient;
+  assert.equal(beam.dependency.sha256,sha(inputs[41]));
+  assert.equal(beam.line.applyActiveColorSpace.sourceValue,false);
+  assert.deepEqual([gradient.m_Mode,gradient.m_NumColorKeys,gradient.m_NumAlphaKeys],[0,2,2]);
+  assert.equal(beam.line.reciprocalEstimate.table.length,256);
+  outputs.push(['src/native-sparkforged-beam-profile.ts',header+
+    `export const NATIVE_SPARKFORGED_BEAM_PROFILE = ${JSON.stringify({
+      widthMultiplier:beam.line.sourceAsset.widthMultiplier,widthKeys:beam.line.sourceAsset.widthKeys.map(row=>pick(row,['time','value','inSlope','outSlope'])),
+      gradient:pick(gradient,['key0','key1','ctime0','ctime1','atime0','atime1','m_Mode','m_ColorSpace']),
+      reciprocalEstimate:beam.line.reciprocalEstimate.table,
+      sprite:visual.sprite.asset.selectedFields,durationMs:visual.beam.selectedSource.track.events[0].durationMs,
+      bindOffsetRaw:visual.beam.requestControls[1].calls.find(call=>call.kind==='presentation request').property6Tuple,
+      source:{url:'/reference/native-equipment/sparkforged-beam-presentation.json',sha256:sha(beamBytes)}})} as const;\n`]);
   let written=0;
   for(const [path,text] of outputs){
     const destination=resolve(outputRoot,path);let previous;

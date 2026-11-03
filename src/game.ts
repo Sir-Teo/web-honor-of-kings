@@ -616,6 +616,7 @@ export class Game {
   private equipmentSparkforged=new Map<Unit,BrowserSparkforgedChain>();
   private sparkforgedChildren:{source:Unit;target:Unit;targetLifeId:string;childId:911358|911352;sequence:number}[]=[];
   private sparkforgedFlights:SparkforgedFlight[]=[];
+  private sparkforgedBeams:{sequence:number;source:Unit;target:Unit;targetLifeId:string;startedMs:number}[]=[];
   private nextSparkforgedActionSequence=0;
   private sparkforgedChainStats=new WeakMap<Unit,{requested:number;delivered:number;discarded:number;hpDamage:number;flightsStarted:number;flightsEnded:number;discardedFlights:number;latest:null|{sourceLevel:number;raw:number;postArmor:number;hpDamage:number}}>();
   private sparkforgedStats=new WeakMap<Unit,{requested:number;delivered:number;filtered:number;discarded:number;hpDamage:number;latest:null|{sourceLevel:number;raw:number;postArmor:number;hpDamage:number}}>();
@@ -3359,6 +3360,10 @@ export class Game {
   private deliverSparkforgedChild(child:typeof this.sparkforgedChildren[number]){
     const {source,target}=child,stats=child.childId===911358?this.sparkforgedStats.get(source)!:this.sparkforgedChainStats.get(source)!;
     if(target.dead||target.immune>0||child.targetLifeId!==this.jungleLifeId(target)){stats.discarded++;return;}
+    // Browser presentation bridge: a delivered352 starts one fresh500ms E3
+    // beam. Source actor/current recipient stay distinct. This uses the Game
+    // child drain clock; native global receiver scheduling remains unobserved.
+    if(child.childId===911352)this.sparkforgedBeams.push({sequence:child.sequence,source,target,targetLifeId:child.targetLifeId,startedMs:this.logicalElapsedMs});
     const sourceLevel=source.level,raw=child.childId===911358?nativeSparkforgedAmountPrepared(sourceLevel):nativeSparkforgedBounceAmountPrepared(sourceLevel);
     const faded=nativeSparkforgedInheritedFadePrepared(raw,BROWSER_SPARKFORGED_PROFILE.inheritedExtraEffectFactor);
     const armor=this.magicalArmorStage(target,faded,this.captureMagicPenetration(source));
@@ -5035,6 +5040,7 @@ export class Game {
     const waveDelta = Math.floor(this.waveDeltaRemainder + 1e-9);
     this.waveDeltaRemainder -= waveDelta;
     this.logicalElapsedMs+=waveDelta;
+    this.sparkforgedBeams=this.sparkforgedBeams.filter(beam=>this.logicalElapsedMs-beam.startedMs<500&&beam.targetLifeId===this.jungleLifeId(beam.target));
     // Immediate equipment startup uses the full admitted frame delta, including
     // Actor-phase level refresh. Between passes the last frame is the prepared
     // browser transaction clock; before the first frame it is zero.
@@ -5332,7 +5338,8 @@ export class Game {
     return { units: this.units.map(unit=>this.presentationUnit(unit)) as readonly Readonly<Unit>[], projectiles: [...this.projectiles,...sun.projectiles,...this.jungleProjectilePresentation()] as readonly Readonly<Projectile>[],
       areas: [...this.areas,...sun.areas] as readonly Readonly<Area>[], floaters: this.floaters as readonly Readonly<Floater>[],
       camera: { ...this.camera }, player: this.presentationUnit(this.player), preview: this.skillPreview,
-      recall: this.recallRemaining, world: WORLD, time: this.elapsed };
+      recall: this.recallRemaining, world: WORLD, time: this.elapsed,
+      ...(this.sparkforgedBeams.length?{sparkforgedBeams:this.sparkforgedBeams.filter(beam=>beam.targetLifeId===this.jungleLifeId(beam.target)).map(beam=>({sequence:beam.sequence,sourceId:beam.source.id,targetId:beam.target.id,ageMs:this.logicalElapsedMs-beam.startedMs}))}:{}) };
   }
 
   /** Explicit inspection snapshot. Avoid collecting source histories in the render loop. */
