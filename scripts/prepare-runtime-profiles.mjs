@@ -12,13 +12,14 @@ const rawFields=['bType','bLevel','bShowID','wMaxOwnCount','bForbidInShop','dwPh
 
 /** Derived delivery projections. Full source records and evidence stay intact. */
 export async function prepareRuntimeProfiles({outputRoot=root,check=false}={}){
+  const sparkChainNames=['bounce','chain-lifecycle','bounce-damage','bounce-event','chain-runtime','bounce-flight'];
   const inputs=await Promise.all(['public/reference/native-equipment/profile.json','public/assets/native/equipment-icons/manifest.json',
     'public/reference/native-hud-overhead/monster-policy.json','public/reference/native-combat/minion-attack-actions.json',
     'public/reference/native-minion-behavior/profile.json','public/reference/native-minion-behavior/current-line.json',
     'public/reference/native-minion-behavior/update-defaults.json',
     'public/reference/native-entities/hero-respawn-duration.json','public/reference/native-equipment/flat-pierce.json',
     'public/reference/native-equipment/arcane-mana-timing.json','public/reference/native-equipment/resistance-stat.json',
-    'public/reference/native-equipment/resistance-program.json','public/reference/native-combat/control-duration-resistance.json',...['entry','consumer','adg-producer','adg-writer','factory'].map(name=>'public/reference/native-equipment/fortitude-'+name+'.json'),...['program','critical-stat','conversion'].map(name=>'public/reference/native-equipment/eternity-'+name+'.json'),'public/reference/native-equipment/savant-program.json','public/reference/native-equipment/savant-ratio.json','public/reference/native-combat/magical-attack-stats.json',...['program','proc','receiver','recursion','amount','packets','proc-fade'].map(name=>'public/reference/native-equipment/doomsday-'+name+'.json'),...['program','proc','amount','packets'].map(name=>'public/reference/native-equipment/sparkforged-'+name+'.json')].map(path=>readFile(resolve(root,path))));
+    'public/reference/native-equipment/resistance-program.json','public/reference/native-combat/control-duration-resistance.json',...['entry','consumer','adg-producer','adg-writer','factory'].map(name=>'public/reference/native-equipment/fortitude-'+name+'.json'),...['program','critical-stat','conversion'].map(name=>'public/reference/native-equipment/eternity-'+name+'.json'),'public/reference/native-equipment/savant-program.json','public/reference/native-equipment/savant-ratio.json','public/reference/native-combat/magical-attack-stats.json',...['program','proc','receiver','recursion','amount','packets','proc-fade'].map(name=>'public/reference/native-equipment/doomsday-'+name+'.json'),...['program','proc','amount','packets'].map(name=>'public/reference/native-equipment/sparkforged-'+name+'.json'),...sparkChainNames.map(name=>'public/reference/native-equipment/sparkforged-'+name+'.json')].map(path=>readFile(resolve(root,path))));
   const [profile,icons,monster,minion,behavior,line,update,respawn,arcane,arcaneMana,resistance,resistanceProgram,controlDuration,fortitude,fortitudeConsumer,fortitudeProducer,fortitudeWriter,fortitudeFactory,eternityProgram,eternityStat,eternityConversion,savantProgram,savantRatio,magicAttack,doomProgram,doomProc,doomReceiver,doomRecursion,doomAmount,doomPackets,doomFade,sparkProgram,sparkProc,sparkAmount,sparkPackets]=inputs.map(bytes=>JSON.parse(bytes));
   const rows=profile.rows.filter(row=>row.matchesDefaultCategoryListAdmission).map(row=>{
     const icon=icons.icons.find(icon=>icon.equipmentIds.includes(row.id)),texture=icons.textures[icon?.textureId];
@@ -175,6 +176,28 @@ export async function prepareRuntimeProfiles({outputRoot=root,check=false}={}){
       flatBase:sparkAmount.source.base,flatGrowth:sparkAmount.source.growth,levelCap:sparkAmount.source.cap,origin:sparkAmount.source.equipmentOrigin,
       lifesteal:{hurt118:sparkPackets.auxiliary.coefficients[0],hurt11C:sparkPackets.auxiliary.coefficients[1]},inheritedExtraEffectFactor:10000,categoryOverride:-1,
       proofs:Object.fromEntries(['program','proc','amount','packets'].map((name,i)=>[name,{url:'/reference/native-equipment/sparkforged-'+name+'.json',sha256:sha(inputs[31+i])}]))})} as const;\n`]);
+  const [sparkBounce,sparkChainLife,sparkBounceDamage,sparkBounceEvent,sparkChainRuntime,sparkFlight]=inputs.slice(35).map(bytes=>JSON.parse(bytes));
+  const chainRoot=sparkProgram.rows.find(row=>row.combineId===911350),arm=sparkProgram.rows.find(row=>row.combineId===911355);
+  const bounceDamage=sparkProgram.rows.find(row=>row.combineId===911352),bounce=sparkBounce.bounce.effectiveFields,mark=sparkBounce.mark.selectedSource.mark.fields;
+  assert.deepEqual(chainRoot.functions[0].parameters,[911356,1,0,3,0,1,...Array(13).fill(0)]);
+  assert.deepEqual(arm.functions[0].parameters,[911351,1,0,0,0,-1,...Array(13).fill(0)]);
+  assert.deepEqual([mark.maxLayer,mark.triggerLayer,mark.costLayer,mark.lastMaxTime,mark.ageImmediate],[3,3,2,3000,1]);
+  assert.deepEqual([bounce.velocity,bounce.searchRadius,bounce.maxEffectCount,bounce.maxTargetCount,bounce.bHeroWithPrioritySelection,bounce.bExtraBuff],[30000,5000,3,1,true,true]);
+  assert.deepEqual(bounceDamage.functions[0].parameters,[10,1600000,...Array(17).fill(0)]);
+  assert.deepEqual(bounceDamage.functions[0].growth,[0,171429,...Array(17).fill(0)]);
+  assert.equal(sparkBounceDamage.auxiliary.identicalBytesExcludingId,true);
+  assert.equal(sparkChainLife.oneShot.source.combineId,911355);
+  assert.equal(sparkBounceEvent.selectedFields.TargetSkillCombine_1,911352);
+  assert.equal(sparkChainRuntime.targets.policy.selectedRadius,5000);
+  assert.equal(sparkFlight.birth.ordinaryFlags.bTargetPosition145,false);
+  outputs.push(['src/browser-sparkforged-chain-profile.ts',header+
+    `export const BROWSER_SPARKFORGED_CHAIN_PROFILE = ${JSON.stringify({itemId:1135,root:{combineId:911350,childId:911356,immediateExecute:true},actionDurationMs,
+      guardCombineId:911354,markerCombineId:911357,armedCombineId:911355,bounceCombineId:911351,damageCombineId:911352,
+      mark:{id:911350,maxLayer:mark.maxLayer,triggerLayer:mark.triggerLayer,costLayer:mark.costLayer,lifetimeMs:mark.lastMaxTime},
+      markerLifetimeMs:3000,armedLifetimeMs:arm.fields.iDuration,motionDurationMs:sparkBounce.bounce.durationMs,objectLifetimeMs:5000,
+      velocityRaw:bounce.velocity,searchRadiusRaw:bounce.searchRadius,maxEffectCount:bounce.maxEffectCount,maxTargetCount:bounce.maxTargetCount,heroPriority:true,
+      damageBase:bounceDamage.functions[0].parameters[1],damageGrowth:bounceDamage.functions[0].growth[1],levelCap:sparkAmount.source.cap,origin:1135,
+      proofs:Object.fromEntries(sparkChainNames.map((name,i)=>[name,{url:'/reference/native-equipment/sparkforged-'+name+'.json',sha256:sha(inputs[35+i])}]))})} as const;\n`]);
   let written=0;
   for(const [path,text] of outputs){
     const destination=resolve(outputRoot,path);let previous;

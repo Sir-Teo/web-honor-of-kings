@@ -7,14 +7,15 @@ import json
 from native_sparkforged_bounce_birth_fixtures import run_fixtures as birth_fixtures
 from native_sparkforged_bounce_step_fixtures import run_fixtures as step_fixtures
 from native_sparkforged_category_fixtures import run_fixtures as category_fixtures
+from native_sparkforged_bounce_tail_fixtures import run_fixtures as tail_fixtures
 
 ROOT = Path(__file__).resolve().parents[2]
 sha = lambda raw: hashlib.sha256(raw).hexdigest()
 
 
 def build():
-    birth, step, category = birth_fixtures(), step_fixtures(), category_fixtures()
-    images = [section.pop('nativeImage') for section in [birth, step, category]]
+    birth, step, category, tail = birth_fixtures(), step_fixtures(), category_fixtures(), tail_fixtures()
+    images = [section.pop('nativeImage') for section in [birth, step, category, tail]]
     identity = {key: images[0][key] for key in ['sourceSha256', 'derivedSha256']}
     assert all(all(image[key] == value for key, value in identity.items()) for image in images)
     dependencies = []
@@ -23,7 +24,7 @@ def build():
         dependencies.append(dict(path=str(path.relative_to(ROOT)), sha256=sha(path.read_bytes())))
     return dict(schemaVersion=1, nativeImage=identity, dependencies=dependencies,
                 authority='Original ordinary SpawnObject pose, bounded source/target role copies, whole selected Bounce movement kernel and actual event-relative runner D0 fragment. No target calls.',
-                birth=birth, step=step, childCategory=category,
+                birth=birth, step=step, childCategory=category, tail=tail,
                 fixtureContract=dict(targetCalls=0, jointAttackToBounce=False,
                                      actualActorAllocation=False, actualPositionReceiver=False, actualDamage=False),
                 limits=['Standard direct BuffContext source/request-target roles and original ordinary SpawnObject flags are explicit admissions.',

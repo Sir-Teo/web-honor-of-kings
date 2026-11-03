@@ -30,9 +30,11 @@ import {BrowserArcaneBoots} from './browser-arcane-boots';
 import {BrowserDoomsday,type DoomsdayChild} from './browser-doomsday';
 import {BROWSER_DOOMSDAY_PROFILE} from './browser-doomsday-profile';
 import {nativeDoomsdayAmountPrepared,nativeDoomsdayInheritedFadePrepared,nativeDoomsdayPostArmorPrepared,nativeDoomsdayPostShieldCapPrepared} from './native-doomsday-damage';
-import {BrowserEquipmentAttackEffects} from './browser-equipment-attack-effects';
 import {BROWSER_SPARKFORGED_PROFILE} from './browser-sparkforged-profile';
 import {nativeSparkforgedAmountPrepared,nativeSparkforgedInheritedFadePrepared,nativeSparkforgedPostArmorPrepared} from './native-sparkforged-damage';
+import {BrowserSparkforgedChain,type SparkforgedBounceRequest} from './browser-sparkforged-chain';
+import {BROWSER_SPARKFORGED_CHAIN_PROFILE as SPARK_CHAIN} from './browser-sparkforged-chain-profile';
+import {nativeSparkforgedBounceAmountPrepared,nativeSparkforgedBounceStepPrepared,nativeSparkforgedCandidatePrepared} from './native-sparkforged-chain';
 import {BrowserSavantWrath} from './browser-savant-wrath';
 import {BROWSER_SAVANT_WRATH_PROFILE} from './browser-savant-wrath-profile';
 import {nativeSavantMagicalAttackPrepared} from './native-savant-power';
@@ -331,6 +333,11 @@ type PracticeConfiguredSphere = {typeRaw:number;centerRaw:readonly number[];brow
 
 interface MagicPenetrationSnapshot {readonly flat:number;readonly percent:number}
 
+interface SparkforgedFlight {
+  sequence:number;source:Unit;target:Unit|null;targetLifeId:string|null;cache:Unit|null;cacheLifeId:string|null;
+  currentMs:number;previousMs:number;position:NativeRawPoint|null;effectCount:number;history:Map<number,number>;stopped:boolean;
+}
+
 interface Projectile {
   pos: Point;
   velocity: Point;
@@ -606,8 +613,11 @@ export class Game {
   private doomsdayChildren:{source:Unit;target:Unit;targetLifeId:string;childId:DoomsdayChild}[]=[];
   private doomsdayBaseHealth=new WeakMap<Unit,{level:number;health:number}>();
   private doomsdayStats=new WeakMap<Unit,{requested:number;delivered:number;filtered:number;discarded:number;hpDamage:number;latest:null|{childId:DoomsdayChild;sourceLevel:number;extraMaxHP:number;raw:number;postArmor:number;hpDamage:number}}>();
-  private equipmentSparkforged=new Map<Unit,BrowserEquipmentAttackEffects<911358>>();
-  private sparkforgedChildren:{source:Unit;target:Unit;targetLifeId:string}[]=[];
+  private equipmentSparkforged=new Map<Unit,BrowserSparkforgedChain>();
+  private sparkforgedChildren:{source:Unit;target:Unit;targetLifeId:string;childId:911358|911352;sequence:number}[]=[];
+  private sparkforgedFlights:SparkforgedFlight[]=[];
+  private nextSparkforgedActionSequence=0;
+  private sparkforgedChainStats=new WeakMap<Unit,{requested:number;delivered:number;discarded:number;hpDamage:number;flightsStarted:number;flightsEnded:number;discardedFlights:number;latest:null|{sourceLevel:number;raw:number;postArmor:number;hpDamage:number}}>();
   private sparkforgedStats=new WeakMap<Unit,{requested:number;delivered:number;filtered:number;discarded:number;hpDamage:number;latest:null|{sourceLevel:number;raw:number;postArmor:number;hpDamage:number}}>();
   private equipmentSavantWrath=new Map<Unit,{model:BrowserSavantWrath;baseRaw:number;extra54:number}>();
   private equipmentEternityBlade=new Map<Unit,BrowserEternityBlade>();
@@ -1089,7 +1099,7 @@ export class Game {
       const delta = this.changeEquipmentBasis(unit.inventory[index], -1,unit);
       this.applyEquipmentPools(delta.health, delta.mana,unit);
       this.equipmentDoomsday.get(unit)?.remove(unit.inventoryInstances[index].key,this.equipmentStartupDelta());
-      this.equipmentSparkforged.get(unit)?.remove(unit.inventoryInstances[index].key,this.equipmentStartupDelta());
+      this.equipmentSparkforged.get(unit)?.removeItem(unit.inventoryInstances[index].key,this.equipmentStartupDelta());
       this.equipmentSavantWrath.get(unit)?.model.remove(unit.inventoryInstances[index].key);
       this.equipmentEternityBlade.get(unit)?.remove(unit.inventoryInstances[index].key);
       this.removeBootMovementEffect(unit.inventoryInstances[index].key,unit);
@@ -1108,9 +1118,10 @@ export class Game {
     }
     if(Number(id)===BROWSER_SPARKFORGED_PROFILE.itemId){
       let effect=this.equipmentSparkforged.get(unit);
-      if(!effect){effect=new BrowserEquipmentAttackEffects(true,BROWSER_SPARKFORGED_PROFILE.roots,BROWSER_SPARKFORGED_PROFILE.actionDurationMs);this.equipmentSparkforged.set(unit,effect);}
+      if(!effect){effect=new BrowserSparkforgedChain(this.jungleLifeId(unit));this.equipmentSparkforged.set(unit,effect);}
       if(!this.sparkforgedStats.has(unit))this.sparkforgedStats.set(unit,{requested:0,delivered:0,filtered:0,discarded:0,hpDamage:0,latest:null});
-      effect.add(instanceKey,this.equipmentStartupDelta());
+      if(!this.sparkforgedChainStats.has(unit))this.sparkforgedChainStats.set(unit,{requested:0,delivered:0,discarded:0,hpDamage:0,flightsStarted:0,flightsEnded:0,discardedFlights:0,latest:null});
+      effect.addItem(instanceKey,this.equipmentStartupDelta());
     }
     if(Number(id)===BROWSER_SAVANT_WRATH_PROFILE.itemId)this.equipmentSavantWrath.get(unit)!.model.add(instanceKey);
     if(Number(id)===BROWSER_ETERNITY_BLADE_PROFILE.itemId){
@@ -1131,7 +1142,7 @@ export class Game {
     this.prepareEquipmentCooldownTransaction(unit);
     const delta = this.changeEquipmentBasis(id, -1,unit); this.applyEquipmentPools(delta.health, delta.mana,unit);
     this.equipmentDoomsday.get(unit)?.remove(unit.inventoryInstances[index].key,this.equipmentStartupDelta());
-    this.equipmentSparkforged.get(unit)?.remove(unit.inventoryInstances[index].key,this.equipmentStartupDelta());
+    this.equipmentSparkforged.get(unit)?.removeItem(unit.inventoryInstances[index].key,this.equipmentStartupDelta());
     this.equipmentSavantWrath.get(unit)?.model.remove(unit.inventoryInstances[index].key);
     this.equipmentEternityBlade.get(unit)?.remove(unit.inventoryInstances[index].key);
     this.removeBootMovementEffect(unit.inventoryInstances[index].key,unit);
@@ -3253,12 +3264,17 @@ export class Game {
 
   equipmentSparkforgedState(unitId=this.player.id){
     const unit=this.equipmentOwner(unitId),stats=unit&&this.sparkforgedStats.get(unit);if(!unit||!stats)return;
-    return{...stats,roots:this.equipmentSparkforged.get(unit)?.inspect()??null,pending:this.sparkforgedChildren.filter(child=>child.source===unit).length};
+    const model=this.equipmentSparkforged.get(unit),damage=this.sparkforgedChainStats.get(unit);
+    return{...stats,roots:model?.flatState()??null,pending:this.sparkforgedChildren.filter(child=>child.source===unit&&child.childId===911358).length,
+      ...(model?{chain:{...model.inspect(),damage:{...damage,pending:this.sparkforgedChildren.filter(child=>child.source===unit&&child.childId===911352).length},
+        flights:this.sparkforgedFlights.filter(flight=>flight.source===unit).map(flight=>({sequence:flight.sequence,targetId:flight.target?.id??null,
+          targetLifeId:flight.targetLifeId,currentMs:flight.currentMs,previousMs:flight.previousMs,position:flight.position?{...flight.position}:null,
+          effectCount:flight.effectCount,history:[...flight.history].map(([id,count])=>({id,count})),stopped:flight.stopped}))}}:{})};
   }
 
   private equipmentProcCategory(combineId:number,slot:number){
     if(combineId===142900||combineId===166141)return 16;
-    const override=BROWSER_EQUIPMENT_PROC_PROFILE.categoryOverrides[combineId]??BROWSER_DOOMSDAY_PROFILE.childCategories[combineId as DoomsdayChild]??(combineId===911358?BROWSER_SPARKFORGED_PROFILE.categoryOverride:undefined);
+    const override=BROWSER_EQUIPMENT_PROC_PROFILE.categoryOverrides[combineId]??BROWSER_DOOMSDAY_PROFILE.childCategories[combineId as DoomsdayChild]??(combineId===911358||combineId===911352?BROWSER_SPARKFORGED_PROFILE.categoryOverride:undefined);
     return override===undefined?undefined:override===-1?slot:override;
   }
 
@@ -3267,30 +3283,89 @@ export class Game {
     const effect=this.equipmentSparkforged.get(source);if(!effect)return;
     if(this.equipmentProcCategory(combineId,slot)!==0)return;
     const stats=this.sparkforgedStats.get(source)!;
-    for(const _root of effect.registeredRoots()){
+    effect.resetOwnerLife(this.jungleLifeId(source));
+    const actorType=target.kind==='hero'?0:target.kind==='tower'||target.kind==='base'?2:1;
+    effect.requestBasicHit({id:target.id,lifeId:this.jungleLifeId(target),actorType},this.equipmentStartupDelta(),
+      request=>this.startSparkforgedFlight(source,request),()=>{
       // Original33 mask3/submask0 admits represented Hero0/Monster1 only.
-      if(target.kind==='tower'||target.kind==='base'){stats.filtered++;continue;}
-      this.sparkforgedChildren.push({source,target,targetLifeId:this.jungleLifeId(target)});stats.requested++;
-    }
+      if(actorType===2){stats.filtered++;return;}
+      this.sparkforgedChildren.push({source,target,targetLifeId:this.jungleLifeId(target),childId:911358,sequence:this.nextSparkforgedActionSequence++});stats.requested++;
+    });
   }
 
   private advanceSparkforgedActions(deltaMs:number){
-    for(const effect of this.equipmentSparkforged.values())effect.advanceActions(deltaMs);
-    if(deltaMs<=0||!this.sparkforgedChildren.length)return;
-    // Same fixed child snapshot and retained source sale/death policy as the
-    // established ordinary equipment/projectile bridge. Bounce root is separate.
+    for(const [unit,effect] of this.equipmentSparkforged){effect.resetOwnerLife(this.jungleLifeId(unit));effect.advanceActions(deltaMs);}
+    if(deltaMs<=0)return;
+    // Fixed shared snapshot of this equipment family's ordinary creation order.
+    // New deferred damage children wait for the next pass, even when a flight
+    // reaches during its immediate startup or this update. Other families keep
+    // their existing explicit browser ordering; native global counters differ.
     const pending=this.sparkforgedChildren;this.sparkforgedChildren=[];
-    for(const child of pending){
-      const {source,target}=child,stats=this.sparkforgedStats.get(source)!;
-      if(target.dead||target.immune>0||child.targetLifeId!==this.jungleLifeId(target)){stats.discarded++;continue;}
-      const sourceLevel=source.level,raw=nativeSparkforgedAmountPrepared(sourceLevel);
-      const faded=nativeSparkforgedInheritedFadePrepared(raw,BROWSER_SPARKFORGED_PROFILE.inheritedExtraEffectFactor);
-      const armor=this.magicalArmorStage(target,faded,this.captureMagicPenetration(source));
-      const postArmor=nativeSparkforgedPostArmorPrepared(armor.damage),before=target.hp;
-      this.applyDamageAmount(source,target,postArmor,0,this.captureOrdinaryLifesteal(source,1),911358,NATIVE_DAMAGE_TYPE.magical,{suppressEquipmentProcs:true});
-      const hpDamage=Math.max(0,before-target.hp);stats.delivered++;stats.hpDamage+=hpDamage;
-      stats.latest={sourceLevel,raw,postArmor,hpDamage};
+    const work=[...pending.map(child=>({sequence:child.sequence,child})),...this.sparkforgedFlights.map(flight=>({sequence:flight.sequence,flight}))].sort((a,b)=>a.sequence-b.sequence);
+    for(const entry of work){
+      if('flight' in entry)this.advanceSparkforgedFlight(entry.flight,deltaMs);
+      else this.deliverSparkforgedChild(entry.child);
     }
+    this.sparkforgedFlights=this.sparkforgedFlights.filter(flight=>!flight.stopped);
+  }
+
+  private sparkforgedRawPosition(unit:Unit):NativeRawPoint{return{...this.movementRawPosition(unit.pos),y:Math.round((unit.nativeElevation??0)*1000)|0};}
+
+  private startSparkforgedFlight(source:Unit,request:SparkforgedBounceRequest){
+    const stats=this.sparkforgedChainStats.get(source)!,target=this.units.find(unit=>unit.id===request.target.id);
+    // The ordinary item chain starts on mask3 targets. A separately armed
+    // mask0 listener can request an organ, but that arrival/controller branch
+    // is outside the represented bridge and consumes its request without HP.
+    if(!target||request.target.lifeId!==this.jungleLifeId(target)||request.target.actorType===2){stats.discardedFlights++;return;}
+    const flight:SparkforgedFlight={sequence:this.nextSparkforgedActionSequence++,source,target,targetLifeId:request.target.lifeId,
+      cache:null,cacheLifeId:null,currentMs:0,previousMs:0,position:null,effectCount:0,history:new Map(),stopped:false};
+    this.sparkforgedFlights.push(flight);this.advanceSparkforgedFlight(flight,request.initialDeltaMs);
+  }
+
+  private finishSparkforgedFlight(flight:SparkforgedFlight){
+    if(flight.stopped)return;
+    flight.stopped=true;this.sparkforgedChainStats.get(flight.source)!.flightsEnded++;
+  }
+
+  private advanceSparkforgedFlight(flight:SparkforgedFlight,deltaMs:number){
+    if(flight.stopped||deltaMs<=0)return;
+    const {source,target}=flight,stats=this.sparkforgedChainStats.get(source)!;
+    flight.currentMs+=deltaMs;
+    if(flight.currentMs>SPARK_CHAIN.motionDurationMs||!this.units.includes(source)||!target||!this.units.includes(target)||flight.targetLifeId!==this.jungleLifeId(target)){
+      this.finishSparkforgedFlight(flight);return;
+    }
+    if(!flight.position){flight.position=this.sparkforgedRawPosition(source);stats.flightsStarted++;}
+    const step=nativeSparkforgedBounceStepPrepared(flight.position,this.sparkforgedRawPosition(target),flight.previousMs,flight.currentMs);
+    // Same requested-point publication policy as the existing ordinary
+    // projectile adapters; native collision/terrain receivers remain separate.
+    flight.position=step.position;flight.previousMs=step.previousMs;
+    if(!step.reached)return;
+    flight.effectCount++;flight.history.set(target.id,(flight.history.get(target.id)??0)+1);
+    this.sparkforgedChildren.push({source,target,targetLifeId:this.jungleLifeId(target),childId:911352,sequence:this.nextSparkforgedActionSequence++});stats.requested++;
+    if(flight.effectCount>=SPARK_CHAIN.maxEffectCount){this.finishSparkforgedFlight(flight);return;}
+    const center=flight.cache&&this.units.includes(flight.cache)&&flight.cacheLifeId===this.jungleLifeId(flight.cache)?this.sparkforgedRawPosition(flight.cache):flight.position;
+    // Explicit browser scene provider: current enemy list order, common frame,
+    // absent search shape and neutral optional controller/buff-filter terms.
+    // Immune targets remain candidates; failed child damage still spends a hop.
+    const candidates=this.units.filter(unit=>this.isEnemyOf(source,unit)).map(unit=>({unit,id:unit.id,
+      actorType:(unit.kind==='hero'?0:unit.kind==='tower'||unit.kind==='base'?2:1) as 0|1|2,
+      position:this.sparkforgedRawPosition(unit),hitCount:flight.history.get(unit.id)??0,rejected:false}));
+    const next=nativeSparkforgedCandidatePrepared(center,candidates)?.unit??null;
+    flight.target=next;flight.targetLifeId=next?this.jungleLifeId(next):null;flight.cache=next;flight.cacheLifeId=flight.targetLifeId;
+    // No unused travel is carried into a second arrival. Empty selection
+    // clears the destination; next Process deactivates it, matching the source.
+  }
+
+  private deliverSparkforgedChild(child:typeof this.sparkforgedChildren[number]){
+    const {source,target}=child,stats=child.childId===911358?this.sparkforgedStats.get(source)!:this.sparkforgedChainStats.get(source)!;
+    if(target.dead||target.immune>0||child.targetLifeId!==this.jungleLifeId(target)){stats.discarded++;return;}
+    const sourceLevel=source.level,raw=child.childId===911358?nativeSparkforgedAmountPrepared(sourceLevel):nativeSparkforgedBounceAmountPrepared(sourceLevel);
+    const faded=nativeSparkforgedInheritedFadePrepared(raw,BROWSER_SPARKFORGED_PROFILE.inheritedExtraEffectFactor);
+    const armor=this.magicalArmorStage(target,faded,this.captureMagicPenetration(source));
+    const postArmor=nativeSparkforgedPostArmorPrepared(armor.damage),before=target.hp;
+    this.applyDamageAmount(source,target,postArmor,0,this.captureOrdinaryLifesteal(source,1),child.childId,NATIVE_DAMAGE_TYPE.magical,{suppressEquipmentProcs:true});
+    const hpDamage=Math.max(0,before-target.hp);stats.delivered++;stats.hpDamage+=hpDamage;
+    stats.latest={sourceLevel,raw,postArmor,hpDamage};
   }
 
   private requestDoomsdayChildren(source:Unit,target:Unit,combineId:number,slot:number){
@@ -3459,7 +3534,7 @@ export class Game {
     const configuredMonster=target.kind==='minion'&&target.nativeUnitKey!==undefined||target.kind==='monster'&&target.nativeJungleKey!==undefined;
     if(!target.heroId&&(!configuredMonster||!this.basicTargetInputs(target)))return;
     const coefficients:Readonly<Partial<Record<number,{hurt118:number;hurt11C:number}>>>=damageType===0?BROWSER_PHYSICAL_LIFESTEAL_PROFILE.coefficients:BROWSER_MAGICAL_LIFESTEAL_PROFILE.coefficients;
-    const row=coefficients[combineId]??(damageType===NATIVE_DAMAGE_TYPE.magical&&combineId===911358?BROWSER_SPARKFORGED_PROFILE.lifesteal:undefined);if(!row)return;
+    const row=coefficients[combineId]??(damageType===NATIVE_DAMAGE_TYPE.magical&&(combineId===911358||combineId===911352)?BROWSER_SPARKFORGED_PROFILE.lifesteal:undefined);if(!row)return;
     // Browser preparation: execution selector0, Property25/26/47=0, no recovery
     // hooks or redirect; Property35 comes from the selected item children.
     // Other recovery modifiers are zero; source snapshot timing follows the existing
@@ -5160,6 +5235,8 @@ export class Game {
         unit[status] = Math.max(0, unit[status] - dt);
       }
       this.arthurMarks.advanceActorMarks(unit.id,waveDelta);
+      const sparkforged=this.equipmentSparkforged.get(unit);
+      if(sparkforged){sparkforged.resetOwnerLife(this.jungleLifeId(unit));sparkforged.advanceActorTime(waveDelta);}
       this.advanceHouYiVolley(unit,waveDelta);
       this.advanceBasicReplacement(unit,waveDelta);
       const minionReplacement=this.minionReplacements.get(unit);

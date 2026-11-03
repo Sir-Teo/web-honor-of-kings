@@ -68,13 +68,15 @@ test('basic, charged and companion categories trigger while skills, extra12, sta
   assert.equal(f.g.equipmentSparkforgedState().requested,3);assert.equal(f.g.equipmentSparkforgedState().hpDamage,120);
 });
 
-test('all three real basic attacks deliver one deferred magical child without installing the bounce root',()=>{
+test('all three real basic attacks deliver one flat child alongside the untriggered bounce counter',()=>{
   for(const hero of['arthur','angela','hou-yi']){
     const f=fixture(hero);equip(f);f.t.magicArmor=0;const packets=[],original=f.g.applyDamageAmount.bind(f.g);
     f.g.applyDamageAmount=(...args)=>{if(args[5]===911358)packets.push([args[2],args[5],args[6],args[7].suppressEquipmentProcs]);return original(...args);};
     f.s.command('duel-attack');f.s.advance(35);assert.deepEqual(packets,[[40,911358,1,true]],hero);
     assert.equal(f.g.equipmentSparkforgedState().requested,1);assert.equal(f.g.equipmentSparkforgedState().hpDamage,40);
     assert.deepEqual(f.g.equipmentSparkforgedState().roots.roots.map(root=>root.combineId),[911359]);
+    assert.deepEqual(f.g.equipmentSparkforgedState().chain.roots.registeredChildren,[911356]);
+    assert.equal(f.g.equipmentSparkforgedState().chain.mark.layers,1);
   }
 });
 

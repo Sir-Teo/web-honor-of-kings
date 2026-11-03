@@ -1,0 +1,354 @@
+{
+  "checkpointParent": "48d6511",
+  "scope": "Ordinary item1135 roots911350/911359, mark lifecycle, one-shot listener, moving up-to-three-target bounce and separate magical911352/911358 damage. Explicit browser scene/scheduling/receiver policies.",
+  "verification": {
+    "check": "four smoke checks and TypeScript passed",
+    "chainPreparedCoreTests": 4,
+    "chainLifecycleTests": 9,
+    "chainGameTests": 14,
+    "flatGameTests": 16,
+    "focusedTests": 47,
+    "fullTests": 3878,
+    "fullSuiteSeconds": 39.233567416,
+    "runtimeProjections": 15,
+    "unchangedPreparationWrites": 0,
+    "flightBuilderRerunWrites": 0,
+    "shippingGraph": "Compact profiles included; all ten full Sparkforged proof JSONs excluded.",
+    "diffCheck": "passed"
+  },
+  "production": {
+    "base": "/web-honor-of-kings/",
+    "entry": "/web-honor-of-kings/assets/index-CddjzIGI.js",
+    "files": 5401,
+    "bytes": 775259653,
+    "packedMeshes": 237,
+    "verified": true,
+    "runtimeChunk": "match-runtime-DdXzYAsy.js",
+    "runtimeMinifiedKB": 1448.68,
+    "runtimeGzipKB": 333.22
+  },
+  "browser": {
+    "scope": "Owned desktop Chrome390px simulation lab; real CDP touch, catalog transactions, current Game attacks, replay and rewind. Diagnostic canvas, no native graphics/phone benchmark.",
+    "chainCases": 6,
+    "matchCases": 39,
+    "touchCases": 6,
+    "horizontalOverflow": false,
+    "errors": 0,
+    "minimumTappedTargetSizeCSSPx": 44,
+    "chainResults": [
+      {
+        "hero": "arthur",
+        "owner": "player",
+        "flat": 3,
+        "chain": {
+          "requested": 1,
+          "delivered": 1,
+          "discarded": 0,
+          "hpDamage": 142,
+          "flightsStarted": 1,
+          "flightsEnded": 1,
+          "discardedFlights": 0,
+          "latest": {
+            "sourceLevel": 1,
+            "raw": 160,
+            "postArmor": 142,
+            "hpDamage": 142
+          },
+          "pending": 0
+        },
+        "marks": {
+          "layers": 1,
+          "elapsedMs": 2112
+        },
+        "layout": {
+          "width": 390,
+          "scroll": 390
+        },
+        "screenshot": "/Users/teodev/Developer/web-honor-of-kings/artifacts/browser/sparkforged-chain-arthur.png"
+      },
+      {
+        "hero": "arthur",
+        "owner": "opponent",
+        "flat": 3,
+        "chain": {
+          "requested": 1,
+          "delivered": 1,
+          "discarded": 0,
+          "hpDamage": 142,
+          "flightsStarted": 1,
+          "flightsEnded": 1,
+          "discardedFlights": 0,
+          "latest": {
+            "sourceLevel": 1,
+            "raw": 160,
+            "postArmor": 142,
+            "hpDamage": 142
+          },
+          "pending": 0
+        },
+        "marks": {
+          "layers": 1,
+          "elapsedMs": 1980
+        },
+        "layout": {
+          "width": 390,
+          "scroll": 390
+        }
+      },
+      {
+        "hero": "angela",
+        "owner": "player",
+        "flat": 3,
+        "chain": {
+          "requested": 1,
+          "delivered": 1,
+          "discarded": 0,
+          "hpDamage": 142,
+          "flightsStarted": 1,
+          "flightsEnded": 1,
+          "discardedFlights": 0,
+          "latest": {
+            "sourceLevel": 1,
+            "raw": 160,
+            "postArmor": 142,
+            "hpDamage": 142
+          },
+          "pending": 0
+        },
+        "marks": {
+          "layers": 1,
+          "elapsedMs": 2046
+        },
+        "layout": {
+          "width": 390,
+          "scroll": 390
+        },
+        "screenshot": "/Users/teodev/Developer/web-honor-of-kings/artifacts/browser/sparkforged-chain-angela.png"
+      },
+      {
+        "hero": "angela",
+        "owner": "opponent",
+        "flat": 3,
+        "chain": {
+          "requested": 1,
+          "delivered": 1,
+          "discarded": 0,
+          "hpDamage": 142,
+          "flightsStarted": 1,
+          "flightsEnded": 1,
+          "discardedFlights": 0,
+          "latest": {
+            "sourceLevel": 1,
+            "raw": 160,
+            "postArmor": 142,
+            "hpDamage": 142
+          },
+          "pending": 0
+        },
+        "marks": {
+          "layers": 1,
+          "elapsedMs": 2046
+        },
+        "layout": {
+          "width": 390,
+          "scroll": 390
+        }
+      },
+      {
+        "hero": "hou-yi",
+        "owner": "player",
+        "flat": 3,
+        "chain": {
+          "requested": 1,
+          "delivered": 1,
+          "discarded": 0,
+          "hpDamage": 142,
+          "flightsStarted": 1,
+          "flightsEnded": 1,
+          "discardedFlights": 0,
+          "latest": {
+            "sourceLevel": 1,
+            "raw": 160,
+            "postArmor": 142,
+            "hpDamage": 142
+          },
+          "pending": 0
+        },
+        "marks": {
+          "layers": 1,
+          "elapsedMs": 2112
+        },
+        "layout": {
+          "width": 390,
+          "scroll": 390
+        },
+        "screenshot": "/Users/teodev/Developer/web-honor-of-kings/artifacts/browser/sparkforged-chain-hou-yi.png"
+      },
+      {
+        "hero": "hou-yi",
+        "owner": "opponent",
+        "flat": 3,
+        "chain": {
+          "requested": 1,
+          "delivered": 1,
+          "discarded": 0,
+          "hpDamage": 142,
+          "flightsStarted": 1,
+          "flightsEnded": 1,
+          "discardedFlights": 0,
+          "latest": {
+            "sourceLevel": 1,
+            "raw": 160,
+            "postArmor": 142,
+            "hpDamage": 142
+          },
+          "pending": 0
+        },
+        "marks": {
+          "layers": 1,
+          "elapsedMs": 1980
+        },
+        "layout": {
+          "width": 390,
+          "scroll": 390
+        }
+      }
+    ],
+    "cleanup": {
+      "chain": {
+        "browserExited": true,
+        "profileRemoved": true,
+        "pid": 13468,
+        "port": 50408
+      },
+      "match": {
+        "browserExited": true,
+        "profileRemoved": true,
+        "pid": 13756,
+        "port": 50481
+      },
+      "touch": {
+        "browserExited": true,
+        "profileRemoved": true,
+        "pid": 14443,
+        "port": 50620
+      },
+      "ownedServersClosed": true
+    },
+    "failure": [
+      null,
+      null,
+      null
+    ]
+  },
+  "replays": {
+    "fresh": 24,
+    "freshMatched": 24,
+    "prior": 162,
+    "priorMatched": 113,
+    "intentionallyChanged": 49,
+    "reason": "Every changed prior recipe purchased1135; the new chain diagnostics/lifecycle intentionally change its fingerprint. All prior recipes without1135 match."
+  },
+  "worlds": {
+    "scope": "Three single host CPU functional runs; no paired performance comparison or phone/GPU measurement.",
+    "results": [
+      {
+        "hero": "arthur",
+        "seed": 42,
+        "requestedSeconds": 120,
+        "simulatedSeconds": 120.05400000000316,
+        "frames": 1819,
+        "simulationMs": 1672.458,
+        "millisecondsPerFrame": 0.919438152831226,
+        "units": 76,
+        "digest": "065d5770a8b5a06506524039c2a4764fb7cfcf17ab64ce43eec40c7e130ab742"
+      },
+      {
+        "hero": "angela",
+        "seed": 42,
+        "requestedSeconds": 120,
+        "simulatedSeconds": 120.05400000000316,
+        "frames": 1819,
+        "simulationMs": 1024.279375,
+        "millisecondsPerFrame": 0.5631002611324905,
+        "units": 79,
+        "digest": "bcb6606202da383fff30efa3f1ff18b497c9ce4f20df7fcab69a8a2933e5f4a2"
+      },
+      {
+        "hero": "hou-yi",
+        "seed": 42,
+        "requestedSeconds": 120,
+        "simulatedSeconds": 120.05400000000316,
+        "frames": 1819,
+        "simulationMs": 1177.6018749999998,
+        "millisecondsPerFrame": 0.6473897058823529,
+        "units": 76,
+        "digest": "db033720fa4adb5be2678a2d066ab118fff396b1d59739183dc52d22f7d47219"
+      }
+    ]
+  },
+  "sourceProofs": {
+    "program": {
+      "path": "public/reference/native-equipment/sparkforged-program.json",
+      "sha256": "76ccc435352472fced55c1caf1252a000715bb6f2c6477b6e6b5349795df874d"
+    },
+    "proc": {
+      "path": "public/reference/native-equipment/sparkforged-proc.json",
+      "sha256": "7db698818aa036917dc4cccd0723e85d90ab0bde30e1f18c29604b352ca77735"
+    },
+    "amount": {
+      "path": "public/reference/native-equipment/sparkforged-amount.json",
+      "sha256": "bf869badb336bdda251a6667d7e073323ff8186c77d61148f801dcc99b2f369b"
+    },
+    "packets": {
+      "path": "public/reference/native-equipment/sparkforged-packets.json",
+      "sha256": "922a3523d1ddad7e4f0336b7cd603bc1e2fd531630b4c29f2d68d0ea448aa8cc"
+    },
+    "bounce": {
+      "path": "public/reference/native-equipment/sparkforged-bounce.json",
+      "sha256": "9a257cb3ff5a84cffaf113b53a4c8b19a0a194079709a6913a1961dfb722680c"
+    },
+    "chain-lifecycle": {
+      "path": "public/reference/native-equipment/sparkforged-chain-lifecycle.json",
+      "sha256": "6fe241dd64c9f86e5f133bfc2cfda69d4f088532cfefcf700adf9e9af34b38b7"
+    },
+    "bounce-damage": {
+      "path": "public/reference/native-equipment/sparkforged-bounce-damage.json",
+      "sha256": "956bc43eb152907e4ae104338fcae37762730a6a08692148709ae82331f34802"
+    },
+    "bounce-event": {
+      "path": "public/reference/native-equipment/sparkforged-bounce-event.json",
+      "sha256": "f80161cb1e82f919155695c78920cb6103d111eda0a2eb354ae87458cad081a1"
+    },
+    "chain-runtime": {
+      "path": "public/reference/native-equipment/sparkforged-chain-runtime.json",
+      "sha256": "65229cb686d55505c3333135601a9a36534ffef59ffe3dbc8cab34709e82a505"
+    },
+    "bounce-flight": {
+      "path": "public/reference/native-equipment/sparkforged-bounce-flight.json",
+      "sha256": "675d454eb55ccc78f9ee0f9efba9d18dd4bec9136a220bddb4f2ee23a1e1897b"
+    }
+  },
+  "collection": "Retained source and typed captures plus offline original ARM fixtures. This integration adds no native app/device/account calls.",
+  "remainingLimits": [
+    "Game supplies current scene enumeration, enemy/filter eligibility, common coordinates and physical-position publication; arbitrary search shapes, native controller/terrain/receiver branches remain qualified.",
+    "Own-family creation order and fixed snapshots do not establish native global counters/cross-family manager scheduling or arbitrary callback-driven Buff replacement.",
+    "Ordinary item-origin1135, missing originating skill-slot sentinel, neutral optional terms and source cap15 are explicit admissions; valid-slot growth remains separate.",
+    "Queued source sale/death retention and target-life rejection are explicit browser projectile policies; separately armed mask0 organ arrival is outside this bridge.",
+    "911353 true damage is not authorized by this selected route. Full HP/healing publication, native beams/materials/audio and complete display parity remain unfulfilled.",
+    "Desktop touch/layout and host simulations are not physical-phone/GPU benchmarks. No performance improvement is claimed."
+  ],
+  "artifacts": [
+    "artifacts/performance/sparkforged-chain-check.log",
+    "artifacts/performance/sparkforged-chain-focused.log",
+    "artifacts/performance/sparkforged-chain-npm-test.log",
+    "artifacts/performance/sparkforged-chain-build-pages.log",
+    "artifacts/performance/sparkforged-chain-pages-verification.json",
+    "artifacts/browser/sparkforged-chain.json",
+    "artifacts/browser/match-smoke.json",
+    "artifacts/browser/touch-smoke.json",
+    "artifacts/performance/sparkforged-chain-replays.json",
+    "artifacts/performance/sparkforged-chain-worlds.json",
+    "artifacts/performance/sparkforged-chain-flight-rerun.json"
+  ]
+}

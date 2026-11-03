@@ -83,3 +83,20 @@ test('Sparkforged original consumer overwrites initializer category16 while keep
     assert.equal(sha(raw), code.sha256);
   }
 });
+
+test('Sparkforged whole motion retargets once, preserves time and stops after the third actual arrival',()=>{
+  for(const dep of proof.tail.dependencies)assert.equal(sha(read(dep.path)),dep.sha256);
+  const cases=proof.tail.fixtures;
+  assert.equal(cases.length,6);
+  assert.deepEqual(cases.map(f=>[f.countAfter,f.destAfter,f.cache80After,f.stop118]),[
+    [1,'0x0','0x0',false],[1,'0x210000','0x210000',false],
+    [2,'0x0','0x0',false],[2,'0x210000','0x210000',false],
+    [3,'0x205000','0x205000',true],[3,'0x205000','0x205000',true],
+  ]);
+  for(const f of cases){
+    assert.equal(f.lastTime,1000);assert.deepEqual(f.positionAfter,[3000,0,0]);
+    assert.equal(f.events.filter(e=>e.kind==='arrivalReceiver').length,1);
+    assert.equal(f.events.filter(e=>e.kind==='selector').length,f.countAfter<3?1:0);
+  }
+  for(const code of proof.tail.code){const raw=Buffer.from(code.bytesHex,'hex');assert.equal(raw.length,code.length);assert.equal(sha(raw),code.sha256);}
+});
