@@ -1,0 +1,163 @@
+{
+  "checkpointParent": "0ee0655",
+  "scope": "Sparkforged1135 selected flat magical root911359→911358 only. Sibling911350 bounce chain remains unimplemented.",
+  "verification": {
+    "check": "four seeded smoke checks and TypeScript passed",
+    "newGameplayTests": 16,
+    "staticProgramTests": 3,
+    "focusedRelatedTests": 83,
+    "fullTests": 3822,
+    "fullSuiteSeconds": 32.967196583,
+    "production": "Pages build and237 packed-mesh verifier passed",
+    "runtimeProjections": 14,
+    "unchangedPreparationWrites": 0,
+    "sourceBuilders": "all four py_compile and unchanged-output reruns passed",
+    "originalNativeCases": {
+      "proc": 30,
+      "growth": 25,
+      "amount": 25,
+      "equipmentAndContext": 3,
+      "packetWindows": 17
+    },
+    "diffCheck": "passed",
+    "shippingGraph": "compact scalar projection included; all four full Sparkforged proof JSONs excluded"
+  },
+  "production": {
+    "base": "/web-honor-of-kings/",
+    "entry": "/web-honor-of-kings/assets/index-DdjLqUaQ.js",
+    "files": 5395,
+    "bytes": 773913776,
+    "packedMeshes": 237,
+    "verified": true,
+    "runtimeChunk": "match-runtime-D7vwGY3X.js",
+    "runtimeMinifiedKB": 1439.84,
+    "runtimeGzipKB": 330.78
+  },
+  "browser": {
+    "scope": "Owned desktop Chrome390CSSpx; real touch controls and Game basics in graphics-free lab. Pending/delivered flat damage, source sale, magic leech, structure filtering, duplicates, both owners, XP, rewind and replay. No physical-phone/GPU benchmark.",
+    "cases": 6,
+    "minimumControlHeightCSSPx": 44,
+    "horizontalOverflow": false,
+    "errors": 0,
+    "casesCovered": [
+      {
+        "hero": "arthur",
+        "kind": "hero",
+        "parentHp": 3156,
+        "extraHp": 35,
+        "extraHeal": 1
+      },
+      {
+        "hero": "angela",
+        "kind": "hero",
+        "parentHp": 3193,
+        "extraHp": 35,
+        "extraHeal": 1
+      },
+      {
+        "hero": "hou-yi",
+        "kind": "hero",
+        "parentHp": 3164,
+        "extraHp": 35,
+        "extraHeal": 1
+      },
+      {
+        "hero": "hou-yi",
+        "kind": "minion",
+        "parentHp": 1888,
+        "extraHp": 36,
+        "extraHeal": 1
+      },
+      {
+        "hero": "hou-yi",
+        "kind": "jungle",
+        "parentHp": 6148,
+        "extraHp": 32,
+        "extraHeal": 1
+      },
+      {
+        "hero": "hou-yi",
+        "kind": "tower",
+        "parentHp": 7432,
+        "extraHp": 0,
+        "extraHeal": 0
+      }
+    ],
+    "cleanup": {
+      "browserExited": true,
+      "profileRemoved": true,
+      "pid": 81991,
+      "port": 62494
+    },
+    "ownedServerClosed": true,
+    "matchControlCases": 39
+  },
+  "replays": {
+    "fresh": 51,
+    "prior": 111,
+    "matched": 162,
+    "intentionallyChanged": 0
+  },
+  "worlds": {
+    "scope": "Single desktop Node functional runs, no paired performance comparison or phone/GPU measurement.",
+    "results": [
+      {
+        "hero": "arthur",
+        "seed": 42,
+        "frames": 1819,
+        "units": 76,
+        "digest": "065d5770a8b5a06506524039c2a4764fb7cfcf17ab64ce43eec40c7e130ab742"
+      },
+      {
+        "hero": "angela",
+        "seed": 42,
+        "frames": 1819,
+        "units": 79,
+        "digest": "bcb6606202da383fff30efa3f1ff18b497c9ce4f20df7fcab69a8a2933e5f4a2"
+      },
+      {
+        "hero": "hou-yi",
+        "seed": 42,
+        "frames": 1819,
+        "units": 76,
+        "digest": "db033720fa4adb5be2678a2d066ab118fff396b1d59739183dc52d22f7d47219"
+      }
+    ]
+  },
+  "sourceProofs": {
+    "program": {
+      "path": "public/reference/native-equipment/sparkforged-program.json",
+      "sha256": "76ccc435352472fced55c1caf1252a000715bb6f2c6477b6e6b5349795df874d"
+    },
+    "proc": {
+      "path": "public/reference/native-equipment/sparkforged-proc.json",
+      "sha256": "7db698818aa036917dc4cccd0723e85d90ab0bde30e1f18c29604b352ca77735"
+    },
+    "amount": {
+      "path": "public/reference/native-equipment/sparkforged-amount.json",
+      "sha256": "bf869badb336bdda251a6667d7e073323ff8186c77d61148f801dcc99b2f369b"
+    },
+    "packets": {
+      "path": "public/reference/native-equipment/sparkforged-packets.json",
+      "sha256": "922a3523d1ddad7e4f0336b7cd603bc1e2fd531630b4c29f2d68d0ea448aa8cc"
+    }
+  },
+  "collection": "Retained source/typed captures and offline ARM execution only. No new device/native app calls or account actions.",
+  "remainingLimits": [
+    "Sibling root911350, counter/bounce execution, visuals and audio remain unimplemented.",
+    "Ordinary base equipment item-origin1135, empty invalid-index sentinel, neutral source wrappers/callbacks and current cap15 remain explicit admissions; valid-slot growth is not replaced universally by soul level.",
+    "Fresh root/child snapshots, source sale/death retention, per-feature manager ordering and relative item history remain browser policies; full native global equipment counters and lifecycle parity remain open.",
+    "Neutral skill-critical38/keyed terms, selected lifesteal/recovery inputs and ordinary damage stages do not establish universal native HP/output parity.",
+    "Desktop touch/layout/CPU checks are not physical-phone/GPU benchmarks; no performance improvement is claimed."
+  ],
+  "artifacts": [
+    "artifacts/performance/sparkforged-tests.log",
+    "artifacts/performance/sparkforged-focused.log",
+    "artifacts/performance/sparkforged-build.log",
+    "artifacts/performance/sparkforged-pages.json",
+    "artifacts/performance/sparkforged-browser.json",
+    "artifacts/performance/sparkforged-replays.json",
+    "artifacts/performance/sparkforged-worlds.json",
+    "artifacts/browser/match-smoke.json"
+  ]
+}

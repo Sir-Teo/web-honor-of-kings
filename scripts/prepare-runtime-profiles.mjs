@@ -18,8 +18,8 @@ export async function prepareRuntimeProfiles({outputRoot=root,check=false}={}){
     'public/reference/native-minion-behavior/update-defaults.json',
     'public/reference/native-entities/hero-respawn-duration.json','public/reference/native-equipment/flat-pierce.json',
     'public/reference/native-equipment/arcane-mana-timing.json','public/reference/native-equipment/resistance-stat.json',
-    'public/reference/native-equipment/resistance-program.json','public/reference/native-combat/control-duration-resistance.json',...['entry','consumer','adg-producer','adg-writer','factory'].map(name=>'public/reference/native-equipment/fortitude-'+name+'.json'),...['program','critical-stat','conversion'].map(name=>'public/reference/native-equipment/eternity-'+name+'.json'),'public/reference/native-equipment/savant-program.json','public/reference/native-equipment/savant-ratio.json','public/reference/native-combat/magical-attack-stats.json',...['program','proc','receiver','recursion','amount','packets','proc-fade'].map(name=>'public/reference/native-equipment/doomsday-'+name+'.json')].map(path=>readFile(resolve(root,path))));
-  const [profile,icons,monster,minion,behavior,line,update,respawn,arcane,arcaneMana,resistance,resistanceProgram,controlDuration,fortitude,fortitudeConsumer,fortitudeProducer,fortitudeWriter,fortitudeFactory,eternityProgram,eternityStat,eternityConversion,savantProgram,savantRatio,magicAttack,doomProgram,doomProc,doomReceiver,doomRecursion,doomAmount,doomPackets,doomFade]=inputs.map(bytes=>JSON.parse(bytes));
+    'public/reference/native-equipment/resistance-program.json','public/reference/native-combat/control-duration-resistance.json',...['entry','consumer','adg-producer','adg-writer','factory'].map(name=>'public/reference/native-equipment/fortitude-'+name+'.json'),...['program','critical-stat','conversion'].map(name=>'public/reference/native-equipment/eternity-'+name+'.json'),'public/reference/native-equipment/savant-program.json','public/reference/native-equipment/savant-ratio.json','public/reference/native-combat/magical-attack-stats.json',...['program','proc','receiver','recursion','amount','packets','proc-fade'].map(name=>'public/reference/native-equipment/doomsday-'+name+'.json'),...['program','proc','amount','packets'].map(name=>'public/reference/native-equipment/sparkforged-'+name+'.json')].map(path=>readFile(resolve(root,path))));
+  const [profile,icons,monster,minion,behavior,line,update,respawn,arcane,arcaneMana,resistance,resistanceProgram,controlDuration,fortitude,fortitudeConsumer,fortitudeProducer,fortitudeWriter,fortitudeFactory,eternityProgram,eternityStat,eternityConversion,savantProgram,savantRatio,magicAttack,doomProgram,doomProc,doomReceiver,doomRecursion,doomAmount,doomPackets,doomFade,sparkProgram,sparkProc,sparkAmount,sparkPackets]=inputs.map(bytes=>JSON.parse(bytes));
   const rows=profile.rows.filter(row=>row.matchesDefaultCategoryListAdmission).map(row=>{
     const icon=icons.icons.find(icon=>icon.equipmentIds.includes(row.id)),texture=icons.textures[icon?.textureId];
     assert.ok(icon&&texture,`Missing source icon for equipment ${row.id}`);
@@ -162,6 +162,19 @@ export async function prepareRuntimeProfiles({outputRoot=root,check=false}={}){
       extraHpPercent:doomChildren[0].parameters[1],flatBase:doomChildren[1].parameters[1],flatGrowth:doomChildren[1].growth[1],levelCap:doomAmount.source.growthCapSource.cap,monsterDamageCap:doomPacket.kind1Cap1c,
       inheritedExtraEffectFactor:10000,childCategories:{911261:-1,911262:-1},
       proofs:Object.fromEntries(['program','proc','receiver','recursion','amount','packets','proc-fade'].map((name,i)=>[name,{url:'/reference/native-equipment/doomsday-'+name+'.json',sha256:sha(inputs[24+i])}]))})} as const;\n`]);
+  const sparkRoot=sparkProgram.rows.find(row=>row.combineId===911359),sparkChild=sparkProgram.rows.find(row=>row.combineId===911358);
+  assert.deepEqual(sparkRoot.functions[0].parameters,[911358,1,0,3,...Array(15).fill(0)]);
+  assert.deepEqual(sparkProc.selectedRoot.parameters,sparkRoot.functions[0].parameters);
+  assert.deepEqual([sparkRoot.fields.bAgeImmeExcute,sparkRoot.fields.bAgeImmeStop,sparkRoot.fields.iDuration],[1,0,-1]);
+  assert.deepEqual([sparkChild.functions[0].type,sparkChild.fields.bAgeImmeExcute,sparkChild.fields.bGrowthType],[1,0,0]);
+  assert.deepEqual([sparkAmount.source.equipmentOrigin,sparkAmount.source.base,sparkAmount.source.growth,sparkAmount.source.cap],[1135,400000,28572,15]);
+  assert.deepEqual(sparkPackets.auxiliary.coefficients,[5000,5000,0,0]);
+  assert.deepEqual([sparkPackets.auxiliary.criticalMode16,sparkPackets.auxiliary.categoryOverride28,sparkPackets.auxiliary.monsterCap1c],[0,-1,0]);
+  outputs.push(['src/browser-sparkforged-profile.ts',header+
+    `export const BROWSER_SPARKFORGED_PROFILE = ${JSON.stringify({itemId:1135,roots:[{combineId:911359,childId:911358,immediateExecute:true}],actionDurationMs,
+      flatBase:sparkAmount.source.base,flatGrowth:sparkAmount.source.growth,levelCap:sparkAmount.source.cap,origin:sparkAmount.source.equipmentOrigin,
+      lifesteal:{hurt118:sparkPackets.auxiliary.coefficients[0],hurt11C:sparkPackets.auxiliary.coefficients[1]},inheritedExtraEffectFactor:10000,categoryOverride:-1,
+      proofs:Object.fromEntries(['program','proc','amount','packets'].map((name,i)=>[name,{url:'/reference/native-equipment/sparkforged-'+name+'.json',sha256:sha(inputs[31+i])}]))})} as const;\n`]);
   let written=0;
   for(const [path,text] of outputs){
     const destination=resolve(outputRoot,path);let previous;

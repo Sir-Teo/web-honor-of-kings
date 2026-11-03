@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "authority": "Exact selected source auxiliary row and original packet-field installation/factor/cap windows. Offline only; no target calls.",
+  "nativeImage": {
+    "sourceSha256": "faa93bebc938dc2161d883adf447035b59610129ca3aa56ce2ad48fee4fa29ea",
+    "derivedSha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+  },
+  "dependencies": [
+    {
+      "path": "public/reference/native-equipment/sparkforged-program.json",
+      "sha256": "76ccc435352472fced55c1caf1252a000715bb6f2c6477b6e6b5349795df874d"
+    },
+    {
+      "path": "public/reference/native-equipment/doomsday-packets.json",
+      "sha256": "125fb07f56e232877834847f83d6db66303921108abb0a5c54f53fc4b5d74811"
+    },
+    {
+      "path": "public/reference/native-combat/magical-lifesteal.json",
+      "sha256": "c9e69f6b70f132c9d8f2c3808192941f61619f93d22b2595073da13f1efddb97"
+    }
+  ],
+  "auxiliary": {
+    "combineId": 911358,
+    "tableKey": "2d0b780ddf900601",
+    "tableSha256": "b81c2ecd4fef499db9c3e374caa3ec4dbff6c3a62155734bde65b59ffa92d88b",
+    "byteOffset": 270128,
+    "bytesHex": "fee70d00881300008813000000000000000000000000000000000000000000000000000000000000ffffffff10270000000000050000000000000000000000000000000000000000000000000000000000000000",
+    "sha256": "3ee832571fb1856bfff90ae7a3ce3914f124a147a84cc4b565377640c4298458",
+    "coefficients": [
+      5000,
+      5000,
+      0,
+      0
+    ],
+    "criticalMode16": 0,
+    "categoryOverride28": -1,
+    "monsterCap1c": 0,
+    "extraEffectFactor2c": 10000,
+    "reductionMode15": 0,
+    "reduction38": 0,
+    "minimum3c": 0
+  },
+  "combine": {
+    "combineId": 911358,
+    "sourceRowSha256": "dad344b20ca32859b83adeeb4c9d8280d090f1c8b6a15d74b5492d9a25d8e463",
+    "growthType39b": 0,
+    "extraParams": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "rowFade5c": 0
+  },
+  "installationFixtures": [
+    {
+      "auxPresent": true,
+      "auxCoefficients": [
+        5000,
+        5000,
+        0,
+        0
+      ],
+      "auxMode": 0,
+      "stalePoolValue": 0,
+      "hurt118_11c_120_124": [
+        5000,
+        5000,
+        0,
+        0
+      ],
+      "hurt140": 0
+    },
+    {
+      "auxPresent": true,
+      "auxCoefficients": [
+        5000,
+        5000,
+        0,
+        0
+      ],
+      "auxMode": 0,
+      "stalePoolValue": 305419896,
+      "hurt118_11c_120_124": [
+        5000,
+        5000,
+        0,
+        0
+      ],
+      "hurt140": 0
+    },
+    {
+      "auxPresent": true,
+      "auxCoefficients": [
+        5000,
+        5000,
+        0,
+        0
+      ],
+      "auxMode": 0,
+      "stalePoolValue": -1,
+      "hurt118_11c_120_124": [
+        5000,
+        5000,
+        0,
+        0
+      ],
+      "hurt140": 0
+    }
+  ],
+  "factorFixtures": [
+    {
+      "auxPresent": true,
+      "count": 1,
+      "duration158": 10000,
+      "fade154": 10000
+    },
+    {
+      "auxPresent": true,
+      "count": 3,
+      "duration158": 10000,
+      "fade154": 10000
+    },
+    {
+      "auxPresent": true,
+      "count": 10,
+      "duration158": 10000,
+      "fade154": 10000
+    }
+  ],
+  "capFixtures": [
+    {
+      "targetKind": 0,
+      "amount": 7,
+      "hurt150": 0,
+      "skipBit7": false,
+      "result": 7
+    },
+    {
+      "targetKind": 0,
+      "amount": 80,
+      "hurt150": 0,
+      "skipBit7": false,
+      "result": 80
+    },
+    {
+      "targetKind": 0,
+      "amount": 140,
+      "hurt150": 0,
+      "skipBit7": false,
+      "result": 140
+    },
+    {
+      "targetKind": 1,
+      "amount": 7,
+      "hurt150": 0,
+      "skipBit7": false,
+      "result": 7
+    },
+    {
+      "targetKind": 1,
+      "amount": 80,
+      "hurt150": 0,
+      "skipBit7": false,
+      "result": 80
+    },
+    {
+      "targetKind": 1,
+      "amount": 140,
+      "hurt150": 0,
+      "skipBit7": false,
+      "result": 140
+    },
+    {
+      "targetKind": 2,
+      "amount": 7,
+      "hurt150": 0,
+      "skipBit7": false,
+      "result": 7
+    },
+    {
+      "targetKind": 2,
+      "amount": 80,
+      "hurt150": 0,
+      "skipBit7": false,
+      "result": 80
+    },
+    {
+      "targetKind": 2,
+      "amount": 140,
+      "hurt150": 0,
+      "skipBit7": false,
+      "result": 140
+    }
+  ],
+  "bypassFixtures": [
+    {
+      "ssfExtra2": 0,
+      "oldFlags": 0,
+      "monsterCapBypassBit7": false
+    },
+    {
+      "ssfExtra2": 0,
+      "oldFlags": -1,
+      "monsterCapBypassBit7": false
+    }
+  ],
+  "contract": {
+    "coefficients": "Original present-row windows copy5000/5000/0/0 intoHurt118/11C/120/124 and overwrite stale pooled values. Selected neutral magical consumer therefore has the same50% packet coefficient for prepared execution selector0/1 and>1; effectiveProperty10 and snapshot timing remain separately supplied.",
+    "critical": "Aux16mode0 selects the existing Property38 critical path, not equipment basic Property6. This is not an unconditional critical disable; neutral38/keyed terms remain an ordinary bridge admission.",
+    "caps": "Aux1C0 gives no positive kind1 cap; admitted original cap consumer preserves all selected diagnostic amounts. Root target admission is separate from this downstream cap helper.",
+    "factors": "Selected aux15/38/3C and combine5C arezero. Original factor helpers return duration158=fade154=10000; keep both wrapping integer stages. Parent inherited factor transport has its own source proof.",
+    "suppression": "Selected ExtraParam2=0 clears cap-bypass bit7. Function33 creation option1 propagating to childHurt138 and suppressing recursive equipment listeners remains the separate existing recursion chain.",
+    "category": "Presentaux28\u22121 retains the originating category. Do not substitute a missing-aux default branch."
+  },
+  "limits": [
+    "Not whole packet execution, target admission, growth selection, amount binding, damage timing or final HP parity.",
+    "Effective magical lifesteal, healing reduction, critical/keyed values and optional observers require explicit current inputs.",
+    "The reused factor fixture supplies selected relevant zero fields; it does not execute full source auxiliary lookup or a whole purchase.",
+    "No new runtime import, native capture or target call."
+  ]
+}

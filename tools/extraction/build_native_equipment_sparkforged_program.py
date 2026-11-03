@@ -26,6 +26,10 @@ catalog = json.loads(catalog_path.read_bytes())
 item = next(row for row in catalog['rows'] if row['id'] == 1135)
 effects = [entry['value'] for entry in item['effects']['nonzeroElements'] if entry['value']['dwID']]
 assert [(entry['dwID'], entry['wUniquePassiveGroup']) for entry in effects] == [(911350, 1135), (911359, 11359)]
+group_owners = [(row['id'], entry['value']['dwID'], entry['value']['wUniquePassiveGroup'])
+                for row in catalog['rows'] if row['matchesDefaultCategoryListAdmission']
+                for entry in row['effects']['nonzeroElements'] if entry['value']['wUniquePassiveGroup'] in [1135, 11359]]
+assert group_owners == [(1135, 911350, 1135), (1135, 911359, 11359)]
 source = REF / 'volume-0/d87f9dff4a929959.bin'
 table = source.read_bytes()
 decoded_path = REF / 'recovered/boot-effect-rows.json'

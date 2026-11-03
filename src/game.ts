@@ -30,6 +30,9 @@ import {BrowserArcaneBoots} from './browser-arcane-boots';
 import {BrowserDoomsday,type DoomsdayChild} from './browser-doomsday';
 import {BROWSER_DOOMSDAY_PROFILE} from './browser-doomsday-profile';
 import {nativeDoomsdayAmountPrepared,nativeDoomsdayInheritedFadePrepared,nativeDoomsdayPostArmorPrepared,nativeDoomsdayPostShieldCapPrepared} from './native-doomsday-damage';
+import {BrowserEquipmentAttackEffects} from './browser-equipment-attack-effects';
+import {BROWSER_SPARKFORGED_PROFILE} from './browser-sparkforged-profile';
+import {nativeSparkforgedAmountPrepared,nativeSparkforgedInheritedFadePrepared,nativeSparkforgedPostArmorPrepared} from './native-sparkforged-damage';
 import {BrowserSavantWrath} from './browser-savant-wrath';
 import {BROWSER_SAVANT_WRATH_PROFILE} from './browser-savant-wrath-profile';
 import {nativeSavantMagicalAttackPrepared} from './native-savant-power';
@@ -603,6 +606,9 @@ export class Game {
   private doomsdayChildren:{source:Unit;target:Unit;targetLifeId:string;childId:DoomsdayChild}[]=[];
   private doomsdayBaseHealth=new WeakMap<Unit,{level:number;health:number}>();
   private doomsdayStats=new WeakMap<Unit,{requested:number;delivered:number;filtered:number;discarded:number;hpDamage:number;latest:null|{childId:DoomsdayChild;sourceLevel:number;extraMaxHP:number;raw:number;postArmor:number;hpDamage:number}}>();
+  private equipmentSparkforged=new Map<Unit,BrowserEquipmentAttackEffects<911358>>();
+  private sparkforgedChildren:{source:Unit;target:Unit;targetLifeId:string}[]=[];
+  private sparkforgedStats=new WeakMap<Unit,{requested:number;delivered:number;filtered:number;discarded:number;hpDamage:number;latest:null|{sourceLevel:number;raw:number;postArmor:number;hpDamage:number}}>();
   private equipmentSavantWrath=new Map<Unit,{model:BrowserSavantWrath;baseRaw:number;extra54:number}>();
   private equipmentEternityBlade=new Map<Unit,BrowserEternityBlade>();
   private equipmentFortitudeBoots=new Map<Unit,BrowserFortitudeBoots>();
@@ -1083,6 +1089,7 @@ export class Game {
       const delta = this.changeEquipmentBasis(unit.inventory[index], -1,unit);
       this.applyEquipmentPools(delta.health, delta.mana,unit);
       this.equipmentDoomsday.get(unit)?.remove(unit.inventoryInstances[index].key,this.equipmentStartupDelta());
+      this.equipmentSparkforged.get(unit)?.remove(unit.inventoryInstances[index].key,this.equipmentStartupDelta());
       this.equipmentSavantWrath.get(unit)?.model.remove(unit.inventoryInstances[index].key);
       this.equipmentEternityBlade.get(unit)?.remove(unit.inventoryInstances[index].key);
       this.removeBootMovementEffect(unit.inventoryInstances[index].key,unit);
@@ -1097,6 +1104,12 @@ export class Game {
       let effect=this.equipmentDoomsday.get(unit);
       if(!effect){effect=new BrowserDoomsday(true);this.equipmentDoomsday.set(unit,effect);}
       if(!this.doomsdayStats.has(unit))this.doomsdayStats.set(unit,{requested:0,delivered:0,filtered:0,discarded:0,hpDamage:0,latest:null});
+      effect.add(instanceKey,this.equipmentStartupDelta());
+    }
+    if(Number(id)===BROWSER_SPARKFORGED_PROFILE.itemId){
+      let effect=this.equipmentSparkforged.get(unit);
+      if(!effect){effect=new BrowserEquipmentAttackEffects(true,BROWSER_SPARKFORGED_PROFILE.roots,BROWSER_SPARKFORGED_PROFILE.actionDurationMs);this.equipmentSparkforged.set(unit,effect);}
+      if(!this.sparkforgedStats.has(unit))this.sparkforgedStats.set(unit,{requested:0,delivered:0,filtered:0,discarded:0,hpDamage:0,latest:null});
       effect.add(instanceKey,this.equipmentStartupDelta());
     }
     if(Number(id)===BROWSER_SAVANT_WRATH_PROFILE.itemId)this.equipmentSavantWrath.get(unit)!.model.add(instanceKey);
@@ -1118,6 +1131,7 @@ export class Game {
     this.prepareEquipmentCooldownTransaction(unit);
     const delta = this.changeEquipmentBasis(id, -1,unit); this.applyEquipmentPools(delta.health, delta.mana,unit);
     this.equipmentDoomsday.get(unit)?.remove(unit.inventoryInstances[index].key,this.equipmentStartupDelta());
+    this.equipmentSparkforged.get(unit)?.remove(unit.inventoryInstances[index].key,this.equipmentStartupDelta());
     this.equipmentSavantWrath.get(unit)?.model.remove(unit.inventoryInstances[index].key);
     this.equipmentEternityBlade.get(unit)?.remove(unit.inventoryInstances[index].key);
     this.removeBootMovementEffect(unit.inventoryInstances[index].key,unit);
@@ -1248,6 +1262,7 @@ export class Game {
 
   private flushTargetActionStops(phase:'pre'|'post',deltaMs=0){
     for(const [unit,effect] of this.equipmentDoomsday){effect.flushStops();if(effect.empty())this.equipmentDoomsday.delete(unit);}
+    for(const [unit,effect] of this.equipmentSparkforged){effect.flushStops();if(effect.empty())this.equipmentSparkforged.delete(unit);}
     for(const [unit,state] of this.equipmentSavantWrath){
       if(state.model.flushStops())this.publishSavantPower(unit,state);
       if(state.model.empty())this.equipmentSavantWrath.delete(unit);
@@ -1615,6 +1630,7 @@ export class Game {
     if(!preparedPacket?.suppressEquipmentProcs){
       this.applyEquipmentHealingProc(source,target,damageCombineId,originatingSlot);
       if(this.equipmentDoomsday.size)this.requestDoomsdayChildren(source,target,damageCombineId,originatingSlot);
+      if(this.equipmentSparkforged.size)this.requestSparkforgedChild(source,target,damageCombineId,originatingSlot);
     }
     // Admitted ordinary incoming-hurt bridge: packet13b=false and valid
     // source Unit. Native rule6 clearing happens before shield/HP application,
@@ -3235,13 +3251,52 @@ export class Game {
     return{...stats,roots:this.equipmentDoomsday.get(unit)?.inspect()??null,pending:this.doomsdayChildren.filter(child=>child.source===unit).length};
   }
 
+  equipmentSparkforgedState(unitId=this.player.id){
+    const unit=this.equipmentOwner(unitId),stats=unit&&this.sparkforgedStats.get(unit);if(!unit||!stats)return;
+    return{...stats,roots:this.equipmentSparkforged.get(unit)?.inspect()??null,pending:this.sparkforgedChildren.filter(child=>child.source===unit).length};
+  }
+
+  private equipmentProcCategory(combineId:number,slot:number){
+    if(combineId===142900||combineId===166141)return 16;
+    const override=BROWSER_EQUIPMENT_PROC_PROFILE.categoryOverrides[combineId]??BROWSER_DOOMSDAY_PROFILE.childCategories[combineId as DoomsdayChild]??(combineId===911358?BROWSER_SPARKFORGED_PROFILE.categoryOverride:undefined);
+    return override===undefined?undefined:override===-1?slot:override;
+  }
+
+  private requestSparkforgedChild(source:Unit,target:Unit,combineId:number,slot:number){
+    if(source.dead||!source.heroId)return;
+    const effect=this.equipmentSparkforged.get(source);if(!effect)return;
+    if(this.equipmentProcCategory(combineId,slot)!==0)return;
+    const stats=this.sparkforgedStats.get(source)!;
+    for(const _root of effect.registeredRoots()){
+      // Original33 mask3/submask0 admits represented Hero0/Monster1 only.
+      if(target.kind==='tower'||target.kind==='base'){stats.filtered++;continue;}
+      this.sparkforgedChildren.push({source,target,targetLifeId:this.jungleLifeId(target)});stats.requested++;
+    }
+  }
+
+  private advanceSparkforgedActions(deltaMs:number){
+    for(const effect of this.equipmentSparkforged.values())effect.advanceActions(deltaMs);
+    if(deltaMs<=0||!this.sparkforgedChildren.length)return;
+    // Same fixed child snapshot and retained source sale/death policy as the
+    // established ordinary equipment/projectile bridge. Bounce root is separate.
+    const pending=this.sparkforgedChildren;this.sparkforgedChildren=[];
+    for(const child of pending){
+      const {source,target}=child,stats=this.sparkforgedStats.get(source)!;
+      if(target.dead||target.immune>0||child.targetLifeId!==this.jungleLifeId(target)){stats.discarded++;continue;}
+      const sourceLevel=source.level,raw=nativeSparkforgedAmountPrepared(sourceLevel);
+      const faded=nativeSparkforgedInheritedFadePrepared(raw,BROWSER_SPARKFORGED_PROFILE.inheritedExtraEffectFactor);
+      const armor=this.magicalArmorStage(target,faded,this.captureMagicPenetration(source));
+      const postArmor=nativeSparkforgedPostArmorPrepared(armor.damage),before=target.hp;
+      this.applyDamageAmount(source,target,postArmor,0,this.captureOrdinaryLifesteal(source,1),911358,NATIVE_DAMAGE_TYPE.magical,{suppressEquipmentProcs:true});
+      const hpDamage=Math.max(0,before-target.hp);stats.delivered++;stats.hpDamage+=hpDamage;
+      stats.latest={sourceLevel,raw,postArmor,hpDamage};
+    }
+  }
+
   private requestDoomsdayChildren(source:Unit,target:Unit,combineId:number,slot:number){
     if(source.dead||!source.heroId)return;
     const effect=this.equipmentDoomsday.get(source);if(!effect)return;
-    // Existing prepared source categories; standalone marks have category16.
-    if(combineId===142900||combineId===166141)return;
-    const override=BROWSER_EQUIPMENT_PROC_PROFILE.categoryOverrides[combineId]??BROWSER_DOOMSDAY_PROFILE.childCategories[combineId as DoomsdayChild];
-    if(override===undefined||(override===-1?slot:override)!==0)return;
+    if(this.equipmentProcCategory(combineId,slot)!==0)return;
     const stats=this.doomsdayStats.get(source)!;
     for(const root of effect.registeredRoots()){
       this.doomsdayChildren.push({source,target,targetLifeId:this.jungleLifeId(target),childId:root.childId});stats.requested++;
@@ -3285,11 +3340,7 @@ export class Game {
     // no target immunity or other fn33 filters. Nonhero buff admission remains
     // separate. Equipment ownership is sampled at impact, not release.
     if(source.dead||!source.heroId||!target.heroId||!(this.equipmentHealingSources.get(source)??0))return;
-    const override=BROWSER_EQUIPMENT_PROC_PROFILE.categoryOverrides[combineId];if(override===undefined)return;
-    // Both standalone passive parents initialize category16, which matches
-    // neither root mask (even though they produce magical damage).
-    if(combineId===142900||combineId===166141)return;
-    const category=override===-1?slot:override;
+    const category=this.equipmentProcCategory(combineId,slot);if(category===undefined)return;
     const mask=1<<category;
     const child=mask&(BROWSER_EQUIPMENT_PROC_PROFILE.rootMasks[911300]??0)?911301:
       mask&(BROWSER_EQUIPMENT_PROC_PROFILE.rootMasks[911302]??0)?911303:undefined;
@@ -3408,7 +3459,7 @@ export class Game {
     const configuredMonster=target.kind==='minion'&&target.nativeUnitKey!==undefined||target.kind==='monster'&&target.nativeJungleKey!==undefined;
     if(!target.heroId&&(!configuredMonster||!this.basicTargetInputs(target)))return;
     const coefficients:Readonly<Partial<Record<number,{hurt118:number;hurt11C:number}>>>=damageType===0?BROWSER_PHYSICAL_LIFESTEAL_PROFILE.coefficients:BROWSER_MAGICAL_LIFESTEAL_PROFILE.coefficients;
-    const row=coefficients[combineId];if(!row)return;
+    const row=coefficients[combineId]??(damageType===NATIVE_DAMAGE_TYPE.magical&&combineId===911358?BROWSER_SPARKFORGED_PROFILE.lifesteal:undefined);if(!row)return;
     // Browser preparation: execution selector0, Property25/26/47=0, no recovery
     // hooks or redirect; Property35 comes from the selected item children.
     // Other recovery modifiers are zero; source snapshot timing follows the existing
@@ -5176,6 +5227,7 @@ export class Game {
     for(const effect of this.equipmentEternityBlade.values())effect.advanceActions(waveDelta);
     for(const [unit,state] of this.equipmentSavantWrath)if(state.model.advanceActions(waveDelta))this.publishSavantPower(unit,state);
     this.advanceDoomsdayActions(waveDelta);
+    this.advanceSparkforgedActions(waveDelta);
     this.advanceJungleActions(waveDelta);
     if(sourcePhases)for(const unit of this.units)this.advanceArthurPassiveActions(unit,waveDelta);
     this.advanceAngelaRepeatActions(waveDelta);
