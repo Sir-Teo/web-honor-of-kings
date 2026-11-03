@@ -1,0 +1,2458 @@
+{
+  "schemaVersion": 1,
+  "authority": "Whole original118/119 consumer, original parameter lookup/dynamic map reader and signed arithmetic on explicit actor/bucket fixtures. No target calls.",
+  "nativeImage": {
+    "sourceSha256": "faa93bebc938dc2161d883adf447035b59610129ca3aa56ce2ad48fee4fa29ea",
+    "derivedSha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+  },
+  "dependencies": [
+    {
+      "path": "public/reference/native-equipment/fortitude-entry.json",
+      "sha256": "b8a73feaa6dfff838ccd62b4b926a56e4b9fb4b355c445ae1f1affadcc17f04e"
+    },
+    {
+      "path": "public/reference/native-combat/critical-hit.json",
+      "sha256": "e29b2443615f4469b55e8d5e5ac6f996c8b6cd95a797b57877337edf5dcec493"
+    },
+    {
+      "path": "public/reference/native-combat/mitigation.json",
+      "sha256": "3b6d6c7aead55c317e1793c85664703195c074abf6fa7b946817a240e8824a94"
+    },
+    {
+      "path": "public/reference/native-combat/physical-lifesteal.json",
+      "sha256": "4afa2a433b272762aa4947ff3fa1828fdc3febee4ca2aab5af4897b099bb29cc"
+    },
+    {
+      "path": "public/reference/native-combat/structure-flat-block.json",
+      "sha256": "05aa07618c166c697f9e892c62b778b0f076408870d2d3c6a190adf34a94099b"
+    }
+  ],
+  "source": {
+    "itemId": 1421,
+    "combineId": 914211,
+    "functionType": 119,
+    "parameters": [
+      0,
+      600,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "rowSha256": "0befa354b58a9e8287637ddbea4e832dfb6d2023bca43e2caba57bf23e6173df"
+  },
+  "fixtures": [
+    {
+      "input": {
+        "amount": 0,
+        "damageType": 0,
+        "originatingSlot": 0,
+        "targetActorType": 0,
+        "reductionContexts": [
+          {}
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": 0
+    },
+    {
+      "input": {
+        "amount": 1,
+        "damageType": 0,
+        "originatingSlot": 0,
+        "targetActorType": 0,
+        "reductionContexts": [
+          {}
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": 0
+    },
+    {
+      "input": {
+        "amount": 2,
+        "damageType": 0,
+        "originatingSlot": 0,
+        "targetActorType": 0,
+        "reductionContexts": [
+          {}
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": 1
+    },
+    {
+      "input": {
+        "amount": 16,
+        "damageType": 0,
+        "originatingSlot": 0,
+        "targetActorType": 0,
+        "reductionContexts": [
+          {}
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": 15
+    },
+    {
+      "input": {
+        "amount": 17,
+        "damageType": 0,
+        "originatingSlot": 0,
+        "targetActorType": 0,
+        "reductionContexts": [
+          {}
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": 15
+    },
+    {
+      "input": {
+        "amount": 99,
+        "damageType": 0,
+        "originatingSlot": 0,
+        "targetActorType": 0,
+        "reductionContexts": [
+          {}
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": 93
+    },
+    {
+      "input": {
+        "amount": 100,
+        "damageType": 0,
+        "originatingSlot": 0,
+        "targetActorType": 0,
+        "reductionContexts": [
+          {}
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": 94
+    },
+    {
+      "input": {
+        "amount": 101,
+        "damageType": 0,
+        "originatingSlot": 0,
+        "targetActorType": 0,
+        "reductionContexts": [
+          {}
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": 94
+    },
+    {
+      "input": {
+        "amount": 300000,
+        "damageType": 0,
+        "originatingSlot": 0,
+        "targetActorType": 0,
+        "reductionContexts": [
+          {}
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": -147496
+    },
+    {
+      "input": {
+        "amount": -100,
+        "damageType": 0,
+        "originatingSlot": 0,
+        "targetActorType": 0,
+        "reductionContexts": [
+          {}
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": -94
+    },
+    {
+      "input": {
+        "amount": 100,
+        "damageType": 0,
+        "originatingSlot": 0,
+        "targetActorType": 0,
+        "reductionContexts": [
+          {}
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": 94
+    },
+    {
+      "input": {
+        "amount": 100,
+        "damageType": 0,
+        "originatingSlot": 1,
+        "targetActorType": 0,
+        "reductionContexts": [
+          {}
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": 94
+    },
+    {
+      "input": {
+        "amount": 100,
+        "damageType": 0,
+        "originatingSlot": 3,
+        "targetActorType": 0,
+        "reductionContexts": [
+          {}
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": 94
+    },
+    {
+      "input": {
+        "amount": 100,
+        "damageType": 1,
+        "originatingSlot": 0,
+        "targetActorType": 0,
+        "reductionContexts": [
+          {}
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": 100
+    },
+    {
+      "input": {
+        "amount": 100,
+        "damageType": 1,
+        "originatingSlot": 1,
+        "targetActorType": 0,
+        "reductionContexts": [
+          {}
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": 100
+    },
+    {
+      "input": {
+        "amount": 100,
+        "damageType": 1,
+        "originatingSlot": 3,
+        "targetActorType": 0,
+        "reductionContexts": [
+          {}
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": 100
+    },
+    {
+      "input": {
+        "amount": 100,
+        "damageType": 2,
+        "originatingSlot": 0,
+        "targetActorType": 0,
+        "reductionContexts": [
+          {}
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": 100
+    },
+    {
+      "input": {
+        "amount": 100,
+        "damageType": 2,
+        "originatingSlot": 1,
+        "targetActorType": 0,
+        "reductionContexts": [
+          {}
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": 100
+    },
+    {
+      "input": {
+        "amount": 100,
+        "damageType": 2,
+        "originatingSlot": 3,
+        "targetActorType": 0,
+        "reductionContexts": [
+          {}
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": 100
+    },
+    {
+      "input": {
+        "amount": 100,
+        "damageType": 0,
+        "originatingSlot": 0,
+        "targetActorType": 1,
+        "reductionContexts": [
+          {}
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": 94
+    },
+    {
+      "input": {
+        "amount": 100,
+        "damageType": 0,
+        "originatingSlot": 0,
+        "targetActorType": 2,
+        "reductionContexts": [
+          {}
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": 94
+    },
+    {
+      "input": {
+        "amount": 100,
+        "damageType": 0,
+        "originatingSlot": 0,
+        "targetActorType": 3,
+        "reductionContexts": [
+          {}
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": 94
+    },
+    {
+      "input": {
+        "amount": 100,
+        "damageType": 0,
+        "originatingSlot": 0,
+        "targetActorType": 4,
+        "reductionContexts": [
+          {}
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": 94
+    },
+    {
+      "input": {
+        "amount": 100,
+        "damageType": 0,
+        "originatingSlot": 0,
+        "targetActorType": 5,
+        "reductionContexts": [
+          {}
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": 94
+    },
+    {
+      "input": {
+        "amount": 100,
+        "damageType": 0,
+        "originatingSlot": 0,
+        "targetActorType": 0,
+        "reductionContexts": [],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [],
+      "result": 100
+    },
+    {
+      "input": {
+        "amount": 100,
+        "damageType": 0,
+        "originatingSlot": 0,
+        "targetActorType": 0,
+        "reductionContexts": [
+          {},
+          {}
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": 88
+    },
+    {
+      "input": {
+        "amount": 100,
+        "damageType": 0,
+        "originatingSlot": 0,
+        "targetActorType": 0,
+        "reductionContexts": [
+          {
+            "baseOverride": 1200
+          }
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": 88
+    },
+    {
+      "input": {
+        "amount": 100,
+        "damageType": 0,
+        "originatingSlot": 0,
+        "targetActorType": 0,
+        "reductionContexts": [
+          {
+            "growthOverride": 10,
+            "level": 3,
+            "overlay": 2
+          }
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": 87
+    },
+    {
+      "input": {
+        "amount": 100,
+        "damageType": 0,
+        "originatingSlot": 0,
+        "targetActorType": 0,
+        "reductionContexts": [
+          {
+            "baseOverride": 10000
+          }
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": 100
+    },
+    {
+      "input": {
+        "amount": 100,
+        "damageType": 0,
+        "originatingSlot": 0,
+        "targetActorType": 0,
+        "reductionContexts": [
+          {
+            "baseOverride": 9999
+          }
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": 0
+    },
+    {
+      "input": {
+        "amount": 100,
+        "damageType": 0,
+        "originatingSlot": 0,
+        "targetActorType": 0,
+        "reductionContexts": [
+          {
+            "baseOverride": 10001
+          }
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": 100
+    },
+    {
+      "input": {
+        "amount": 100,
+        "damageType": 0,
+        "originatingSlot": 0,
+        "targetActorType": 0,
+        "reductionContexts": [
+          {
+            "baseOverride": -600
+          }
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": 106
+    },
+    {
+      "input": {
+        "amount": 100,
+        "damageType": 0,
+        "originatingSlot": 0,
+        "targetActorType": 0,
+        "reductionContexts": [
+          {
+            "slotMask": 1
+          }
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": 94
+    },
+    {
+      "input": {
+        "amount": 100,
+        "damageType": 0,
+        "originatingSlot": 0,
+        "targetActorType": 0,
+        "reductionContexts": [
+          {
+            "slotMask": 2
+          }
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": 100
+    },
+    {
+      "input": {
+        "amount": 100,
+        "damageType": 1,
+        "originatingSlot": 0,
+        "targetActorType": 0,
+        "reductionContexts": [
+          {
+            "damageType": -1
+          }
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": 94
+    },
+    {
+      "input": {
+        "amount": 100,
+        "damageType": 0,
+        "originatingSlot": 0,
+        "targetActorType": 0,
+        "reductionContexts": [
+          {}
+        ],
+        "amplificationContexts": [
+          {
+            "baseOverride": 1000
+          }
+        ]
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": 103
+    },
+    {
+      "input": {
+        "amount": 100,
+        "damageType": 0,
+        "originatingSlot": 0,
+        "targetActorType": 0,
+        "reductionContexts": [
+          {
+            "baseOverride": 1000
+          },
+          {
+            "baseOverride": 2000
+          }
+        ],
+        "amplificationContexts": []
+      },
+      "lookupKeys": [
+        118,
+        119
+      ],
+      "nativeParameterReads": [
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 0,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 1,
+          "dynamicMode": 1,
+          "growthOverlayMode": 1
+        },
+        {
+          "functionIndex": 0,
+          "parameterIndex": 2,
+          "dynamicMode": 0,
+          "growthOverlayMode": 1
+        }
+      ],
+      "result": 72
+    }
+  ],
+  "relocations": [
+    {
+      "slotRva": "0x4add668",
+      "targetRva": "0x2e9ac70"
+    },
+    {
+      "slotRva": "0x4add478",
+      "targetRva": "0x2e937b4"
+    },
+    {
+      "slotRva": "0x4add488",
+      "targetRva": "0x2e939e4"
+    },
+    {
+      "slotRva": "0x4b37ef8",
+      "targetRva": "0x36ad8e8"
+    },
+    {
+      "slotRva": "0x4b37f48",
+      "targetRva": "0x36adbac"
+    },
+    {
+      "slotRva": "0x4ab60a0",
+      "targetRva": "0x2b04520"
+    }
+  ],
+  "code": [
+    {
+      "name": "Whole118 then119 wrapper",
+      "rva": "0x2e9ac70",
+      "length": 64,
+      "sha256": "285fa573baf49a2468c5c68072005feed4f684ff7b19183bc89296a82904bd0c",
+      "bytesHex": "fe57bea9f44f01a915e200f023008052f30301aaf40300aaa83e42f900013fd6e203002ae00314aae10313aaa43e42f9f44f41a9e3031f2afe57c2a880001fd6",
+      "assembly": [
+        "2e9ac70: stp x30, x21, [sp, #-0x20]!",
+        "2e9ac74: stp x20, x19, [sp, #0x10]",
+        "2e9ac78: adrp x21, #0x4add000",
+        "2e9ac7c: mov w3, #1",
+        "2e9ac80: mov x19, x1",
+        "2e9ac84: mov x20, x0",
+        "2e9ac88: ldr x8, [x21, #0x478]",
+        "2e9ac8c: blr x8",
+        "2e9ac90: mov w2, w0",
+        "2e9ac94: mov x0, x20",
+        "2e9ac98: mov x1, x19",
+        "2e9ac9c: ldr x4, [x21, #0x478]",
+        "2e9aca0: ldp x20, x19, [sp, #0x10]",
+        "2e9aca4: mov w3, wzr",
+        "2e9aca8: ldp x30, x21, [sp], #0x20",
+        "2e9acac: br x4"
+      ]
+    },
+    {
+      "name": "Whole target amount modifier",
+      "rva": "0x2e937b4",
+      "length": 508,
+      "sha256": "f6ad0141df4451a1f64712c0a3ffb59dd1ae32aafffa42977a909b6e10fe64fd",
+      "bytesHex": "ff0302d1fd7b02a9fc6f03a9fa6704a9f85f05a9f65706a9f44f07a9282c40f90900eed20ae000907f000072f403032af303022a080141f9ff2701a9c90e8052f50301aaf60300aa3715891a004540f9ff0700f9489941f9e2230091e103172a00013fd6e80740f9880b00b4090d40b9ea1340b93f010a6bc10900540b2d40b98b090034f60300f9fc031faafd031faad6e100903be5009008000014fb0318aae80740f9bd0700919c630091092d40b9bf0309eba2070054080940f900697cf8c8a240f900013fd6f80300aa000040f980feffb4080c40b9090b40b91f01096b01feff5428e50090087d47f9e103172a00013fd6f903002a40fdff37000340f968a747f9e103192ae2031f2ae3031f2a2400805200013fd6fa03002a000340f968a747f9e103192a22008052230080522400805200013fd6e8031baafb03002a000340f9f80308aa08a547f9e103192a42008052e3031f2a2400805200013fd65f07003180000054a8fe40b95f03086b61f9ff5480000034a8fa40b90824c81ae8f8073648e200d09f02007262179b5a084542f9e00340f9e103132a00013fd6f303002abeffff17090d40b9ea1340b93f010a6b21010054090940b929050071090900b9a1000054090140f9290940f9e00308aa20013fd6e003132af44f47a9f65746a9f85f45a9fa6744a9fc6f43a9fd7b42a9ff030291c0035fd6",
+      "assembly": [
+        "2e937b4: sub sp, sp, #0x80",
+        "2e937b8: stp x29, x30, [sp, #0x20]",
+        "2e937bc: stp x28, x27, [sp, #0x30]",
+        "2e937c0: stp x26, x25, [sp, #0x40]",
+        "2e937c4: stp x24, x23, [sp, #0x50]",
+        "2e937c8: stp x22, x21, [sp, #0x60]",
+        "2e937cc: stp x20, x19, [sp, #0x70]",
+        "2e937d0: ldr x8, [x1, #0x58]",
+        "2e937d4: mov x9, #0x7000000000000000",
+        "2e937d8: adrp x10, #0x4a93000",
+        "2e937dc: tst w3, #1",
+        "2e937e0: mov w20, w3",
+        "2e937e4: mov w19, w2",
+        "2e937e8: ldr x8, [x8, #0x200]",
+        "2e937ec: stp xzr, x9, [sp, #0x10]",
+        "2e937f0: mov w9, #0x76",
+        "2e937f4: mov x21, x1",
+        "2e937f8: mov x22, x0",
+        "2e937fc: cinc w23, w9, eq",
+        "2e93800: ldr x0, [x8, #0x88]",
+        "2e93804: str xzr, [sp, #8]",
+        "2e93808: ldr x8, [x10, #0x330]",
+        "2e9380c: add x2, sp, #8",
+        "2e93810: mov w1, w23",
+        "2e93814: blr x8",
+        "2e93818: ldr x8, [sp, #8]",
+        "2e9381c: cbz x8, #0x2e9398c",
+        "2e93820: ldr w9, [x8, #0xc]",
+        "2e93824: ldr w10, [sp, #0x10]",
+        "2e93828: cmp w9, w10",
+        "2e9382c: b.ne #0x2e93964",
+        "2e93830: ldr w11, [x8, #0x2c]",
+        "2e93834: cbz w11, #0x2e93964",
+        "2e93838: str x22, [sp]",
+        "2e9383c: mov x28, xzr",
+        "2e93840: mov x29, xzr",
+        "2e93844: adrp x22, #0x4acb000",
+        "2e93848: adrp x27, #0x4b37000",
+        "2e9384c: b #0x2e9386c",
+        "2e93850: mov x27, x24",
+        "2e93854: ldr x8, [sp, #8]",
+        "2e93858: add x29, x29, #1",
+        "2e9385c: add x28, x28, #0x18",
+        "2e93860: ldr w9, [x8, #0x2c]",
+        "2e93864: cmp x29, x9",
+        "2e93868: b.hs #0x2e9395c",
+        "2e9386c: ldr x8, [x8, #0x10]",
+        "2e93870: ldr x0, [x8, x28]",
+        "2e93874: ldr x8, [x22, #0x140]",
+        "2e93878: blr x8",
+        "2e9387c: mov x24, x0",
+        "2e93880: ldr x0, [x0]",
+        "2e93884: cbz x0, #0x2e93854",
+        "2e93888: ldr w8, [x0, #0xc]",
+        "2e9388c: ldr w9, [x24, #8]",
+        "2e93890: cmp w8, w9",
+        "2e93894: b.ne #0x2e93854",
+        "2e93898: adrp x8, #0x4b37000",
+        "2e9389c: ldr x8, [x8, #0xef8]",
+        "2e938a0: mov w1, w23",
+        "2e938a4: blr x8",
+        "2e938a8: mov w25, w0",
+        "2e938ac: tbnz w0, #0x1f, #0x2e93854",
+        "2e938b0: ldr x0, [x24]",
+        "2e938b4: ldr x8, [x27, #0xf48]",
+        "2e938b8: mov w1, w25",
+        "2e938bc: mov w2, wzr",
+        "2e938c0: mov w3, wzr",
+        "2e938c4: mov w4, #1",
+        "2e938c8: blr x8",
+        "2e938cc: mov w26, w0",
+        "2e938d0: ldr x0, [x24]",
+        "2e938d4: ldr x8, [x27, #0xf48]",
+        "2e938d8: mov w1, w25",
+        "2e938dc: mov w2, #1",
+        "2e938e0: mov w3, #1",
+        "2e938e4: mov w4, #1",
+        "2e938e8: blr x8",
+        "2e938ec: mov x8, x27",
+        "2e938f0: mov w27, w0",
+        "2e938f4: ldr x0, [x24]",
+        "2e938f8: mov x24, x8",
+        "2e938fc: ldr x8, [x8, #0xf48]",
+        "2e93900: mov w1, w25",
+        "2e93904: mov w2, #2",
+        "2e93908: mov w3, wzr",
+        "2e9390c: mov w4, #1",
+        "2e93910: blr x8",
+        "2e93914: cmn w26, #1",
+        "2e93918: b.eq #0x2e93928",
+        "2e9391c: ldr w8, [x21, #0xfc]",
+        "2e93920: cmp w26, w8",
+        "2e93924: b.ne #0x2e93850",
+        "2e93928: cbz w0, #0x2e93938",
+        "2e9392c: ldr w8, [x21, #0xf8]",
+        "2e93930: lsr w8, w0, w8",
+        "2e93934: tbz w8, #0, #0x2e93850",
+        "2e93938: adrp x8, #0x4add000",
+        "2e9393c: tst w20, #1",
+        "2e93940: cneg w2, w27, eq",
+        "2e93944: ldr x8, [x8, #0x488]",
+        "2e93948: ldr x0, [sp]",
+        "2e9394c: mov w1, w19",
+        "2e93950: blr x8",
+        "2e93954: mov w19, w0",
+        "2e93958: b #0x2e93850",
+        "2e9395c: ldr w9, [x8, #0xc]",
+        "2e93960: ldr w10, [sp, #0x10]",
+        "2e93964: cmp w9, w10",
+        "2e93968: b.ne #0x2e9398c",
+        "2e9396c: ldr w9, [x8, #8]",
+        "2e93970: subs w9, w9, #1",
+        "2e93974: str w9, [x8, #8]",
+        "2e93978: b.ne #0x2e9398c",
+        "2e9397c: ldr x9, [x8]",
+        "2e93980: ldr x9, [x9, #0x10]",
+        "2e93984: mov x0, x8",
+        "2e93988: blr x9",
+        "2e9398c: mov w0, w19",
+        "2e93990: ldp x20, x19, [sp, #0x70]",
+        "2e93994: ldp x22, x21, [sp, #0x60]",
+        "2e93998: ldp x24, x23, [sp, #0x50]",
+        "2e9399c: ldp x26, x25, [sp, #0x40]",
+        "2e939a0: ldp x28, x27, [sp, #0x30]",
+        "2e939a4: ldp x29, x30, [sp, #0x20]",
+        "2e939a8: add sp, sp, #0x80",
+        "2e939ac: ret "
+      ]
+    },
+    {
+      "name": "Whole signed percentage arithmetic",
+      "rva": "0x2e939e4",
+      "length": 68,
+      "sha256": "08cf8367cc4f2396a37f851f63825ae87932dbf00fc6da650a1771b027bc941d",
+      "bytesHex": "e003012a5f000071ac000054a2010034c8e184125f00086b4b01005408e28452a97591524800080b691bad72087d001b087d299b09fd7fd308fd6c930001090bc0035fd6",
+      "assembly": [
+        "2e939e4: mov w0, w1",
+        "2e939e8: cmp w2, #0",
+        "2e939ec: b.gt #0x2e93a00",
+        "2e939f0: cbz w2, #0x2e93a24",
+        "2e939f4: mov w8, #-0x270f",
+        "2e939f8: cmp w2, w8",
+        "2e939fc: b.lt #0x2e93a24",
+        "2e93a00: mov w8, #0x2710",
+        "2e93a04: mov w9, #0x8bad",
+        "2e93a08: add w8, w2, w8",
+        "2e93a0c: movk w9, #0x68db, lsl #16",
+        "2e93a10: mul w8, w8, w0",
+        "2e93a14: smull x8, w8, w9",
+        "2e93a18: lsr x9, x8, #0x3f",
+        "2e93a1c: asr x8, x8, #0x2c",
+        "2e93a20: add w0, w8, w9",
+        "2e93a24: ret "
+      ]
+    },
+    {
+      "name": "Whole function index lookup",
+      "rva": "0x36ad8e8",
+      "length": 168,
+      "sha256": "922e8ef5b71be87788109b3c17b9de474b78e5b22f44a9dda8c16d2cc46cb873",
+      "bytesHex": "fe0f1df8f65701a9f44f02a9169d00b0f40300aa8003905295039052201da072f303012ac8e644f9351da07200013fd6885a40f9080300b40971c1793f01136b61000054e0031f2a1400001409d1c2793f01136b61000054200080520f0000140931c4793f01136b61000054400080520a0000140891c5791f01136b610000546000805205000014c8e644f9a006001100013fd600008012f44f42a9f65741a9fe0743f8c0035fd6",
+      "assembly": [
+        "36ad8e8: str x30, [sp, #-0x30]!",
+        "36ad8ec: stp x22, x21, [sp, #0x10]",
+        "36ad8f0: stp x20, x19, [sp, #0x20]",
+        "36ad8f4: adrp x22, #0x4a4e000",
+        "36ad8f8: mov x20, x0",
+        "36ad8fc: mov w0, #0x801c",
+        "36ad900: mov w21, #0x801c",
+        "36ad904: movk w0, #0xe9, lsl #16",
+        "36ad908: mov w19, w1",
+        "36ad90c: ldr x8, [x22, #0x9c8]",
+        "36ad910: movk w21, #0xe9, lsl #16",
+        "36ad914: blr x8",
+        "36ad918: ldr x8, [x20, #0xb0]",
+        "36ad91c: cbz x8, #0x36ad97c",
+        "36ad920: ldrsh w9, [x8, #0xb8]",
+        "36ad924: cmp w9, w19",
+        "36ad928: b.ne #0x36ad934",
+        "36ad92c: mov w0, wzr",
+        "36ad930: b #0x36ad980",
+        "36ad934: ldrsh w9, [x8, #0x168]",
+        "36ad938: cmp w9, w19",
+        "36ad93c: b.ne #0x36ad948",
+        "36ad940: mov w0, #1",
+        "36ad944: b #0x36ad980",
+        "36ad948: ldrsh w9, [x8, #0x218]",
+        "36ad94c: cmp w9, w19",
+        "36ad950: b.ne #0x36ad95c",
+        "36ad954: mov w0, #2",
+        "36ad958: b #0x36ad980",
+        "36ad95c: ldrsh w8, [x8, #0x2c8]",
+        "36ad960: cmp w8, w19",
+        "36ad964: b.ne #0x36ad970",
+        "36ad968: mov w0, #3",
+        "36ad96c: b #0x36ad980",
+        "36ad970: ldr x8, [x22, #0x9c8]",
+        "36ad974: add w0, w21, #1",
+        "36ad978: blr x8",
+        "36ad97c: mov w0, #-1",
+        "36ad980: ldp x20, x19, [sp, #0x20]",
+        "36ad984: ldp x22, x21, [sp, #0x10]",
+        "36ad988: ldr x30, [sp], #0x30",
+        "36ad98c: ret "
+      ]
+    },
+    {
+      "name": "Whole literal/dynamic reader",
+      "rva": "0x36adbac",
+      "length": 520,
+      "sha256": "d5572b0a651dfe8c56e9363c5b6ea36266105d2078090e46999a2d8723c2bde1",
+      "bytesHex": "ff0302d1fe1300f9fc6f03a9fa6704a9f85f05a9f65706a9f44f07a9089d00b0f40300aac0039052f303042a201da072f703032a08e544f9f503022af603012a00013fd6e0031f2abf4a0071e80c0054df0e0071a80c0054995a40f9790c00b4fa03162ad7020036480180525ba000b097e20491e1b30091a85a081be2a30091695340f9e3230091e00317aa1cf90211ff0b00b9e85b007920013fd6a0010036e80b40b91f05003140010054e90240f9280d088b180540b90a000014081680524867089b0849358b00c140b947000014081680524867089b0849358b18c140b9685340f9e1b30091e2a30091e3230091e00317aafc5b0079ff0b00b900013fd600010036e80b40b91f050031a0000054e90240f9280d088b170540b905000014081680524867089b0849358b170d41b9885a40f908a543b91f050071ab040054489d00f00900eed2ffff00a9084143f9e90f00f9e0230091e10314aa00013fd6081680528aa10090892e41291f2003d5c866a89b01e10291486147f929050011eb1300b9890a00b9e0230091e203152ae303172a00013fd6f703002ae00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd688a64d297f0200720805005108159f1a0861171b007d091bf44f47a9f65746a9f85f45a9fa6744a9fc6f43a9fe1340f9ff030291c0035fd6",
+      "assembly": [
+        "36adbac: sub sp, sp, #0x80",
+        "36adbb0: str x30, [sp, #0x20]",
+        "36adbb4: stp x28, x27, [sp, #0x30]",
+        "36adbb8: stp x26, x25, [sp, #0x40]",
+        "36adbbc: stp x24, x23, [sp, #0x50]",
+        "36adbc0: stp x22, x21, [sp, #0x60]",
+        "36adbc4: stp x20, x19, [sp, #0x70]",
+        "36adbc8: adrp x8, #0x4a4e000",
+        "36adbcc: mov x20, x0",
+        "36adbd0: mov w0, #0x801e",
+        "36adbd4: mov w19, w4",
+        "36adbd8: movk w0, #0xe9, lsl #16",
+        "36adbdc: mov w23, w3",
+        "36adbe0: ldr x8, [x8, #0x9c8]",
+        "36adbe4: mov w21, w2",
+        "36adbe8: mov w22, w1",
+        "36adbec: blr x8",
+        "36adbf0: mov w0, wzr",
+        "36adbf4: cmp w21, #0x12",
+        "36adbf8: b.hi #0x36add94",
+        "36adbfc: cmp w22, #3",
+        "36adc00: b.hi #0x36add94",
+        "36adc04: ldr x25, [x20, #0xb0]",
+        "36adc08: cbz x25, #0x36add94",
+        "36adc0c: mov w26, w22",
+        "36adc10: tbz w23, #0, #0x36adc68",
+        "36adc14: mov w8, #0xa",
+        "36adc18: adrp x27, #0x4ab6000",
+        "36adc1c: add x23, x20, #0x138",
+        "36adc20: add x1, sp, #0x2c",
+        "36adc24: madd w8, w21, w8, w22",
+        "36adc28: add x2, sp, #0x28",
+        "36adc2c: ldr x9, [x27, #0xa0]",
+        "36adc30: add x3, sp, #8",
+        "36adc34: mov x0, x23",
+        "36adc38: add w28, w8, #0xbe",
+        "36adc3c: str wzr, [sp, #8]",
+        "36adc40: strh w8, [sp, #0x2c]",
+        "36adc44: blr x9",
+        "36adc48: tbz w0, #0, #0x36adc7c",
+        "36adc4c: ldr w8, [sp, #8]",
+        "36adc50: cmn w8, #1",
+        "36adc54: b.eq #0x36adc7c",
+        "36adc58: ldr x9, [x23]",
+        "36adc5c: add x8, x9, x8, lsl #3",
+        "36adc60: ldr w24, [x8, #4]",
+        "36adc64: b #0x36adc8c",
+        "36adc68: mov w8, #0xb0",
+        "36adc6c: madd x8, x26, x8, x25",
+        "36adc70: add x8, x8, w21, uxtw #2",
+        "36adc74: ldr w0, [x8, #0xc0]",
+        "36adc78: b #0x36add94",
+        "36adc7c: mov w8, #0xb0",
+        "36adc80: madd x8, x26, x8, x25",
+        "36adc84: add x8, x8, w21, uxtw #2",
+        "36adc88: ldr w24, [x8, #0xc0]",
+        "36adc8c: ldr x8, [x27, #0xa0]",
+        "36adc90: add x1, sp, #0x2c",
+        "36adc94: add x2, sp, #0x28",
+        "36adc98: add x3, sp, #8",
+        "36adc9c: mov x0, x23",
+        "36adca0: strh w28, [sp, #0x2c]",
+        "36adca4: str wzr, [sp, #8]",
+        "36adca8: blr x8",
+        "36adcac: tbz w0, #0, #0x36adccc",
+        "36adcb0: ldr w8, [sp, #8]",
+        "36adcb4: cmn w8, #1",
+        "36adcb8: b.eq #0x36adccc",
+        "36adcbc: ldr x9, [x23]",
+        "36adcc0: add x8, x9, x8, lsl #3",
+        "36adcc4: ldr w23, [x8, #4]",
+        "36adcc8: b #0x36adcdc",
+        "36adccc: mov w8, #0xb0",
+        "36adcd0: madd x8, x26, x8, x25",
+        "36adcd4: add x8, x8, w21, uxtw #2",
+        "36adcd8: ldr w23, [x8, #0x10c]",
+        "36adcdc: ldr x8, [x20, #0xb0]",
+        "36adce0: ldr w8, [x8, #0x3a4]",
+        "36adce4: cmp w8, #1",
+        "36adce8: b.lt #0x36add7c",
+        "36adcec: adrp x8, #0x4a58000",
+        "36adcf0: mov x9, #0x7000000000000000",
+        "36adcf4: stp xzr, xzr, [sp, #8]",
+        "36adcf8: ldr x8, [x8, #0x680]",
+        "36adcfc: str x9, [sp, #0x18]",
+        "36add00: add x0, sp, #8",
+        "36add04: mov x1, x20",
+        "36add08: blr x8",
+        "36add0c: mov w8, #0xb0",
+        "36add10: adrp x10, #0x4add000",
+        "36add14: ldp w9, w11, [x20, #8]",
+        "36add18: nop ",
+        "36add1c: umaddl x8, w22, w8, x25",
+        "36add20: add x1, x8, #0xb8",
+        "36add24: ldr x8, [x10, #0xec0]",
+        "36add28: add w9, w9, #1",
+        "36add2c: str w11, [sp, #0x10]",
+        "36add30: str w9, [x20, #8]",
+        "36add34: add x0, sp, #8",
+        "36add38: mov w2, w21",
+        "36add3c: mov w3, w23",
+        "36add40: blr x8",
+        "36add44: mov w23, w0",
+        "36add48: ldr x0, [sp, #8]",
+        "36add4c: cbz x0, #0x36add7c",
+        "36add50: ldr w8, [x0, #0xc]",
+        "36add54: ldr w9, [sp, #0x10]",
+        "36add58: cmp w8, w9",
+        "36add5c: b.ne #0x36add7c",
+        "36add60: ldr w8, [x0, #8]",
+        "36add64: subs w8, w8, #1",
+        "36add68: str w8, [x0, #8]",
+        "36add6c: b.ne #0x36add7c",
+        "36add70: ldr x8, [x0]",
+        "36add74: ldr x8, [x8, #0x10]",
+        "36add78: blr x8",
+        "36add7c: ldp w8, w9, [x20, #0x6c]",
+        "36add80: tst w19, #1",
+        "36add84: sub w8, w8, #1",
+        "36add88: csinc w8, w8, wzr, ne",
+        "36add8c: madd w8, w8, w23, w24",
+        "36add90: mul w0, w8, w9",
+        "36add94: ldp x20, x19, [sp, #0x70]",
+        "36add98: ldp x22, x21, [sp, #0x60]",
+        "36add9c: ldp x24, x23, [sp, #0x50]",
+        "36adda0: ldp x26, x25, [sp, #0x40]",
+        "36adda4: ldp x28, x27, [sp, #0x30]",
+        "36adda8: ldr x30, [sp, #0x20]",
+        "36addac: add sp, sp, #0x80",
+        "36addb0: ret "
+      ]
+    },
+    {
+      "name": "Whole sorted-map reader",
+      "rva": "0x2b04520",
+      "length": 108,
+      "sha256": "faec88b21bf28d8a707ba99e2d4bb82c30a89e1327e844602e0a9979029f8bf4",
+      "bytesHex": "081c40b9680000b988020034e9031f2a050000146a0000b9e8030a2a5f01096bc90100542a01080b0c0040f94a7d01534bf17dd38b696b782c0040799f010b6ba3feff547f010c6bc200005449050011ea03082af1ffff17e0031f2ac0035fd6200080526a0000b9c0035fd6",
+      "assembly": [
+        "2b04520: ldr w8, [x0, #0x1c]",
+        "2b04524: str w8, [x3]",
+        "2b04528: cbz w8, #0x2b04578",
+        "2b0452c: mov w9, wzr",
+        "2b04530: b #0x2b04544",
+        "2b04534: str w10, [x3]",
+        "2b04538: mov w8, w10",
+        "2b0453c: cmp w10, w9",
+        "2b04540: b.ls #0x2b04578",
+        "2b04544: add w10, w9, w8",
+        "2b04548: ldr x12, [x0]",
+        "2b0454c: lsr w10, w10, #1",
+        "2b04550: lsl x11, x10, #3",
+        "2b04554: ldrh w11, [x12, x11]",
+        "2b04558: ldrh w12, [x1]",
+        "2b0455c: cmp w12, w11",
+        "2b04560: b.lo #0x2b04534",
+        "2b04564: cmp w11, w12",
+        "2b04568: b.hs #0x2b04580",
+        "2b0456c: add w9, w10, #1",
+        "2b04570: mov w10, w8",
+        "2b04574: b #0x2b04538",
+        "2b04578: mov w0, wzr",
+        "2b0457c: ret ",
+        "2b04580: mov w0, #1",
+        "2b04584: str w10, [x3]",
+        "2b04588: ret "
+      ]
+    },
+    {
+      "name": "Common critical/armor/final pipeline",
+      "rva": "0x2fe64c0",
+      "length": 1616,
+      "sha256": "a46417a8a2c3672589d51884ef67594c34c0e2674fbcc5eca5ec6864de37facb",
+      "bytesHex": "680340b91de2845293031d0bba7591527a1bad72899a40b9087d131baa0240f9f903002a2901004b087d3a9b4a5940b90bfd7fd308fd6c9308010b0b2801080be83300b9aa0a003528d300d096020191082145f9e00315aae10316aa00013fd6c009003648ce00b00a00eed208f947f9a90240f98082c83c080140f90b0140f9ff7f04a988fe40b9ea2b00f960f541f9690100b42b0d40b9ec1a40b97f010c6be1000054e282c13ce92300f9e283843c2b0940b96b0500112b0900b9cb0240f9e9030191ffff05a9ea3700f96b0100b46a0d40b98c4a40b95f010c6be10000548282c43ceb2f00f9e21b803d6a0940b94a0500116a0900b90140006e2ae10091abdb00b036610091f88b00b94089000cea3340b969e143f9ea230e29e2030191e10315aa20013fd6e02f40f9800100b4080c40b9e96340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e02340f9df7e00a9df0a00f9800100b4080c40b9e94b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6680340b9a903184beb1740f9087d091b087d3a9b09fd7fd308fd6c930801090b899a40b9087d131b2901194b087d3a9b0afd7fd308fd6c9308010a0b2801080b680300b9680140b9899a40b9087d131b087d3a9b0afd7fd308fd6c9308010a0b0801090b29d800d0680100b9780340b928c946f9e00317aae10314aae203182a00013fd6e99741f90803004b600300b9280100b9b800003409e28452087d091b1d0dd81a02000014fd031f2ae80240f9620340b9086940f9e00317aae10314aa00013fd6dad200d0f603002affd30939489347f900013fd608d300f0089943f9e4d30991e10314aae20315aae31340f900013fd6f303002ae8d3493988000034881e40b908011732881e00b9489347f900013fd608d300f08102019199620191660340b99f030071083943f9e5079f1ae20319aae30314aae41340f9e11f00f900013fd6600300b97302160ba80240f9085940b9280a003528d300d0082145f9e00315aae11f40f900013fd66009003648ce00b008f947f9a90240f9080140f90a0140f90800eed2ff7f04a940f541f9e82b00f9690100b42a0d40b9eb1a40b95f010b6be1000054e082c13ce92300f9e083843c2a0940b94a0500112a0900b9e91f40f9ffff05a9e83700f92a0140f9e90301916a0100b4480d40b98b4a40b91f010b6be10000548082c43cea2f00f9e01b803d480940b908050011480900b9a8db00b0ea3340b936610091ffff0f29f37b00b908e943f9ea770e29e2030191e10315aa00013fd6e02f40f9800100b4080c40b9e96340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e02340f9df7e00a9df0a00f9800100b4080c40b9e94b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e93340b9aa759152680340b96a1bad72fd9b41f9697e091b087d131b297d2a9b087d2a9b2afd7fd329fd6c9329010a0b4ace00b00bfd7fd308fd6c9308010b0b4af947f9680300b94a0140f9a90300b989da00b0480140f9ea1b00f9000142f9287d40f900013fd6e91340f908e44839290140390801092ac8010035e82640f9a9759152691bad72085140b9087d181b087d299b690340b90afd7fd308fd6c9308010a0b3f01086b28c1881a680300b928d800d008f146f9e00317aae10314aa00013fd6680340b969ba8952490ca272f603002a087d001b087d299b09fd7fd308fd66930801090b680300b9489347f900013fd608d300f008a943f9e10314aae20315aa00013fd6680340b9a9759152691bad72fa0f40f9087d001b087d299b0afd7fd308fd6c9308010a0bea1740f9680300b9480140b9087d131b087d299b09fd7fd308fd6c930801090b69ba8952490ca272087d161b087d299b09fd7fd308fd66930801090b480100b9760340b97600f836f6031f2a7f0300b9e81f40f9080140f9680300b4090d40b98a4a40b93f010a6be1020054e91b40f9aa0240f9086540f9290140f94b6540f9019d40b928d4009029dd41f9629d40b9435d40b920bd40f9084140f900013fd6680340b9a9759152691bad72087d001b087d299b09fd7fd308fd6c931601090b760300b9a80240f929d800d0000141f9282141f9e10314aae203162ae3031c2a00013fd6e203002adf060071600300b94b010054",
+      "assembly": [
+        "2fe64c0: ldr w8, [x27]",
+        "2fe64c4: mov w29, #0x2710",
+        "2fe64c8: add w19, w28, w29",
+        "2fe64cc: mov w26, #0x8bad",
+        "2fe64d0: movk w26, #0x68db, lsl #16",
+        "2fe64d4: ldr w9, [x20, #0x98]",
+        "2fe64d8: mul w8, w8, w19",
+        "2fe64dc: ldr x10, [x21]",
+        "2fe64e0: mov w25, w0",
+        "2fe64e4: sub w9, w9, w0",
+        "2fe64e8: smull x8, w8, w26",
+        "2fe64ec: ldr w10, [x10, #0x58]",
+        "2fe64f0: lsr x11, x8, #0x3f",
+        "2fe64f4: asr x8, x8, #0x2c",
+        "2fe64f8: add w8, w8, w11",
+        "2fe64fc: add w8, w9, w8",
+        "2fe6500: str w8, [sp, #0x30]",
+        "2fe6504: cbnz w10, #0x2fe6658",
+        "2fe6508: adrp x8, #0x4a4c000",
+        "2fe650c: add x22, x20, #0x40",
+        "2fe6510: ldr x8, [x8, #0xa40]",
+        "2fe6514: mov x0, x21",
+        "2fe6518: mov x1, x22",
+        "2fe651c: blr x8",
+        "2fe6520: tbz w0, #0, #0x2fe6658",
+        "2fe6524: adrp x8, #0x49af000",
+        "2fe6528: mov x10, #0x7000000000000000",
+        "2fe652c: ldr x8, [x8, #0xff0]",
+        "2fe6530: ldr x9, [x21]",
+        "2fe6534: ldur q0, [x20, #0x88]",
+        "2fe6538: ldr x8, [x8]",
+        "2fe653c: ldr x11, [x8]",
+        "2fe6540: stp xzr, xzr, [sp, #0x40]",
+        "2fe6544: ldr w8, [x20, #0xfc]",
+        "2fe6548: str x10, [sp, #0x50]",
+        "2fe654c: ldr x0, [x11, #0x3e8]",
+        "2fe6550: cbz x9, #0x2fe657c",
+        "2fe6554: ldr w11, [x9, #0xc]",
+        "2fe6558: ldr w12, [x23, #0x18]",
+        "2fe655c: cmp w11, w12",
+        "2fe6560: b.ne #0x2fe657c",
+        "2fe6564: ldur q2, [x23, #0x18]",
+        "2fe6568: str x9, [sp, #0x40]",
+        "2fe656c: stur q2, [sp, #0x48]",
+        "2fe6570: ldr w11, [x9, #8]",
+        "2fe6574: add w11, w11, #1",
+        "2fe6578: str w11, [x9, #8]",
+        "2fe657c: ldr x11, [x22]",
+        "2fe6580: add x9, sp, #0x40",
+        "2fe6584: stp xzr, xzr, [sp, #0x58]",
+        "2fe6588: str x10, [sp, #0x68]",
+        "2fe658c: cbz x11, #0x2fe65b8",
+        "2fe6590: ldr w10, [x11, #0xc]",
+        "2fe6594: ldr w12, [x20, #0x48]",
+        "2fe6598: cmp w10, w12",
+        "2fe659c: b.ne #0x2fe65b8",
+        "2fe65a0: ldur q2, [x20, #0x48]",
+        "2fe65a4: str x11, [sp, #0x58]",
+        "2fe65a8: str q2, [sp, #0x60]",
+        "2fe65ac: ldr w10, [x11, #8]",
+        "2fe65b0: add w10, w10, #1",
+        "2fe65b4: str w10, [x11, #8]",
+        "2fe65b8: ext v1.16b, v0.16b, v0.16b, #8",
+        "2fe65bc: add x10, x9, #0x38",
+        "2fe65c0: adrp x11, #0x4b5b000",
+        "2fe65c4: add x22, x9, #0x18",
+        "2fe65c8: str w24, [sp, #0x88]",
+        "2fe65cc: st2 {v0.2s, v1.2s}, [x10]",
+        "2fe65d0: ldr w10, [sp, #0x30]",
+        "2fe65d4: ldr x9, [x11, #0x7c0]",
+        "2fe65d8: stp w10, w8, [sp, #0x70]",
+        "2fe65dc: add x2, sp, #0x40",
+        "2fe65e0: mov x1, x21",
+        "2fe65e4: blr x9",
+        "2fe65e8: ldr x0, [sp, #0x58]",
+        "2fe65ec: cbz x0, #0x2fe661c",
+        "2fe65f0: ldr w8, [x0, #0xc]",
+        "2fe65f4: ldr w9, [sp, #0x60]",
+        "2fe65f8: cmp w8, w9",
+        "2fe65fc: b.ne #0x2fe661c",
+        "2fe6600: ldr w8, [x0, #8]",
+        "2fe6604: subs w8, w8, #1",
+        "2fe6608: str w8, [x0, #8]",
+        "2fe660c: b.ne #0x2fe661c",
+        "2fe6610: ldr x8, [x0]",
+        "2fe6614: ldr x8, [x8, #0x10]",
+        "2fe6618: blr x8",
+        "2fe661c: ldr x0, [sp, #0x40]",
+        "2fe6620: stp xzr, xzr, [x22]",
+        "2fe6624: str xzr, [x22, #0x10]",
+        "2fe6628: cbz x0, #0x2fe6658",
+        "2fe662c: ldr w8, [x0, #0xc]",
+        "2fe6630: ldr w9, [sp, #0x48]",
+        "2fe6634: cmp w8, w9",
+        "2fe6638: b.ne #0x2fe6658",
+        "2fe663c: ldr w8, [x0, #8]",
+        "2fe6640: subs w8, w8, #1",
+        "2fe6644: str w8, [x0, #8]",
+        "2fe6648: b.ne #0x2fe6658",
+        "2fe664c: ldr x8, [x0]",
+        "2fe6650: ldr x8, [x8, #0x10]",
+        "2fe6654: blr x8",
+        "2fe6658: ldr w8, [x27]",
+        "2fe665c: sub w9, w29, w24",
+        "2fe6660: ldr x11, [sp, #0x28]",
+        "2fe6664: mul w8, w8, w9",
+        "2fe6668: smull x8, w8, w26",
+        "2fe666c: lsr x9, x8, #0x3f",
+        "2fe6670: asr x8, x8, #0x2c",
+        "2fe6674: add w8, w8, w9",
+        "2fe6678: ldr w9, [x20, #0x98]",
+        "2fe667c: mul w8, w8, w19",
+        "2fe6680: sub w9, w9, w25",
+        "2fe6684: smull x8, w8, w26",
+        "2fe6688: lsr x10, x8, #0x3f",
+        "2fe668c: asr x8, x8, #0x2c",
+        "2fe6690: add w8, w8, w10",
+        "2fe6694: add w8, w9, w8",
+        "2fe6698: str w8, [x27]",
+        "2fe669c: ldr w8, [x11]",
+        "2fe66a0: ldr w9, [x20, #0x98]",
+        "2fe66a4: mul w8, w8, w19",
+        "2fe66a8: smull x8, w8, w26",
+        "2fe66ac: lsr x10, x8, #0x3f",
+        "2fe66b0: asr x8, x8, #0x2c",
+        "2fe66b4: add w8, w8, w10",
+        "2fe66b8: add w8, w8, w9",
+        "2fe66bc: adrp x9, #0x4aec000",
+        "2fe66c0: str w8, [x11]",
+        "2fe66c4: ldr w24, [x27]",
+        "2fe66c8: ldr x8, [x9, #0xd90]",
+        "2fe66cc: mov x0, x23",
+        "2fe66d0: mov x1, x20",
+        "2fe66d4: mov w2, w24",
+        "2fe66d8: blr x8",
+        "2fe66dc: ldr x9, [sp, #0x328]",
+        "2fe66e0: sub w8, w24, w0",
+        "2fe66e4: str w0, [x27]",
+        "2fe66e8: str w8, [x9]",
+        "2fe66ec: cbz w24, #0x2fe6700",
+        "2fe66f0: mov w9, #0x2710",
+        "2fe66f4: mul w8, w8, w9",
+        "2fe66f8: sdiv w29, w8, w24",
+        "2fe66fc: b #0x2fe6704",
+        "2fe6700: mov w29, wzr",
+        "2fe6704: ldr x8, [x23]",
+        "2fe6708: ldr w2, [x27]",
+        "2fe670c: ldr x8, [x8, #0xd0]",
+        "2fe6710: mov x0, x23",
+        "2fe6714: mov x1, x20",
+        "2fe6718: blr x8",
+        "2fe671c: adrp x26, #0x4a40000",
+        "2fe6720: mov w22, w0",
+        "2fe6724: strb wzr, [sp, #0x274]",
+        "2fe6728: ldr x8, [x26, #0xf20]",
+        "2fe672c: blr x8",
+        "2fe6730: adrp x8, #0x4a49000",
+        "2fe6734: ldr x8, [x8, #0x730]",
+        "2fe6738: add x4, sp, #0x274",
+        "2fe673c: mov x1, x20",
+        "2fe6740: mov x2, x21",
+        "2fe6744: ldr x3, [sp, #0x20]",
+        "2fe6748: blr x8",
+        "2fe674c: mov w19, w0",
+        "2fe6750: ldrb w8, [sp, #0x274]",
+        "2fe6754: cbz w8, #0x2fe6764",
+        "2fe6758: ldr w8, [x20, #0x1c]",
+        "2fe675c: orr w8, w8, #0x200",
+        "2fe6760: str w8, [x20, #0x1c]",
+        "2fe6764: ldr x8, [x26, #0xf20]",
+        "2fe6768: blr x8",
+        "2fe676c: adrp x8, #0x4a49000",
+        "2fe6770: add x1, x20, #0x40",
+        "2fe6774: add x25, x20, #0x58",
+        "2fe6778: ldr w6, [x27]",
+        "2fe677c: cmp w28, #0",
+        "2fe6780: ldr x8, [x8, #0x670]",
+        "2fe6784: cset w5, ne",
+        "2fe6788: mov x2, x25",
+        "2fe678c: mov x3, x20",
+        "2fe6790: ldr x4, [sp, #0x20]",
+        "2fe6794: str x1, [sp, #0x38]",
+        "2fe6798: blr x8",
+        "2fe679c: str w0, [x27]",
+        "2fe67a0: add w19, w19, w22",
+        "2fe67a4: ldr x8, [x21]",
+        "2fe67a8: ldr w8, [x8, #0x58]",
+        "2fe67ac: cbnz w8, #0x2fe68f0",
+        "2fe67b0: adrp x8, #0x4a4c000",
+        "2fe67b4: ldr x8, [x8, #0xa40]",
+        "2fe67b8: mov x0, x21",
+        "2fe67bc: ldr x1, [sp, #0x38]",
+        "2fe67c0: blr x8",
+        "2fe67c4: tbz w0, #0, #0x2fe68f0",
+        "2fe67c8: adrp x8, #0x49af000",
+        "2fe67cc: ldr x8, [x8, #0xff0]",
+        "2fe67d0: ldr x9, [x21]",
+        "2fe67d4: ldr x8, [x8]",
+        "2fe67d8: ldr x10, [x8]",
+        "2fe67dc: mov x8, #0x7000000000000000",
+        "2fe67e0: stp xzr, xzr, [sp, #0x40]",
+        "2fe67e4: ldr x0, [x10, #0x3e8]",
+        "2fe67e8: str x8, [sp, #0x50]",
+        "2fe67ec: cbz x9, #0x2fe6818",
+        "2fe67f0: ldr w10, [x9, #0xc]",
+        "2fe67f4: ldr w11, [x23, #0x18]",
+        "2fe67f8: cmp w10, w11",
+        "2fe67fc: b.ne #0x2fe6818",
+        "2fe6800: ldur q0, [x23, #0x18]",
+        "2fe6804: str x9, [sp, #0x40]",
+        "2fe6808: stur q0, [sp, #0x48]",
+        "2fe680c: ldr w10, [x9, #8]",
+        "2fe6810: add w10, w10, #1",
+        "2fe6814: str w10, [x9, #8]",
+        "2fe6818: ldr x9, [sp, #0x38]",
+        "2fe681c: stp xzr, xzr, [sp, #0x58]",
+        "2fe6820: str x8, [sp, #0x68]",
+        "2fe6824: ldr x10, [x9]",
+        "2fe6828: add x9, sp, #0x40",
+        "2fe682c: cbz x10, #0x2fe6858",
+        "2fe6830: ldr w8, [x10, #0xc]",
+        "2fe6834: ldr w11, [x20, #0x48]",
+        "2fe6838: cmp w8, w11",
+        "2fe683c: b.ne #0x2fe6858",
+        "2fe6840: ldur q0, [x20, #0x48]",
+        "2fe6844: str x10, [sp, #0x58]",
+        "2fe6848: str q0, [sp, #0x60]",
+        "2fe684c: ldr w8, [x10, #8]",
+        "2fe6850: add w8, w8, #1",
+        "2fe6854: str w8, [x10, #8]",
+        "2fe6858: adrp x8, #0x4b5b000",
+        "2fe685c: ldr w10, [sp, #0x30]",
+        "2fe6860: add x22, x9, #0x18",
+        "2fe6864: stp wzr, wzr, [sp, #0x7c]",
+        "2fe6868: str w19, [sp, #0x78]",
+        "2fe686c: ldr x8, [x8, #0x7d0]",
+        "2fe6870: stp w10, w29, [sp, #0x70]",
+        "2fe6874: add x2, sp, #0x40",
+        "2fe6878: mov x1, x21",
+        "2fe687c: blr x8",
+        "2fe6880: ldr x0, [sp, #0x58]",
+        "2fe6884: cbz x0, #0x2fe68b4",
+        "2fe6888: ldr w8, [x0, #0xc]",
+        "2fe688c: ldr w9, [sp, #0x60]",
+        "2fe6890: cmp w8, w9",
+        "2fe6894: b.ne #0x2fe68b4",
+        "2fe6898: ldr w8, [x0, #8]",
+        "2fe689c: subs w8, w8, #1",
+        "2fe68a0: str w8, [x0, #8]",
+        "2fe68a4: b.ne #0x2fe68b4",
+        "2fe68a8: ldr x8, [x0]",
+        "2fe68ac: ldr x8, [x8, #0x10]",
+        "2fe68b0: blr x8",
+        "2fe68b4: ldr x0, [sp, #0x40]",
+        "2fe68b8: stp xzr, xzr, [x22]",
+        "2fe68bc: str xzr, [x22, #0x10]",
+        "2fe68c0: cbz x0, #0x2fe68f0",
+        "2fe68c4: ldr w8, [x0, #0xc]",
+        "2fe68c8: ldr w9, [sp, #0x48]",
+        "2fe68cc: cmp w8, w9",
+        "2fe68d0: b.ne #0x2fe68f0",
+        "2fe68d4: ldr w8, [x0, #8]",
+        "2fe68d8: subs w8, w8, #1",
+        "2fe68dc: str w8, [x0, #8]",
+        "2fe68e0: b.ne #0x2fe68f0",
+        "2fe68e4: ldr x8, [x0]",
+        "2fe68e8: ldr x8, [x8, #0x10]",
+        "2fe68ec: blr x8",
+        "2fe68f0: ldr w9, [sp, #0x30]",
+        "2fe68f4: mov w10, #0x8bad",
+        "2fe68f8: ldr w8, [x27]",
+        "2fe68fc: movk w10, #0x68db, lsl #16",
+        "2fe6900: ldr x29, [sp, #0x330]",
+        "2fe6904: mul w9, w19, w9",
+        "2fe6908: mul w8, w8, w19",
+        "2fe690c: smull x9, w9, w10",
+        "2fe6910: smull x8, w8, w10",
+        "2fe6914: lsr x10, x9, #0x3f",
+        "2fe6918: asr x9, x9, #0x2c",
+        "2fe691c: add w9, w9, w10",
+        "2fe6920: adrp x10, #0x49af000",
+        "2fe6924: lsr x11, x8, #0x3f",
+        "2fe6928: asr x8, x8, #0x2c",
+        "2fe692c: add w8, w8, w11",
+        "2fe6930: ldr x10, [x10, #0xff0]",
+        "2fe6934: str w8, [x27]",
+        "2fe6938: ldr x10, [x10]",
+        "2fe693c: str w9, [x29]",
+        "2fe6940: adrp x9, #0x4b37000",
+        "2fe6944: ldr x8, [x10]",
+        "2fe6948: str x10, [sp, #0x30]",
+        "2fe694c: ldr x0, [x8, #0x400]",
+        "2fe6950: ldr x8, [x9, #0xf8]",
+        "2fe6954: blr x8",
+        "2fe6958: ldr x9, [sp, #0x20]",
+        "2fe695c: ldrb w8, [x0, #0x239]",
+        "2fe6960: ldrb w9, [x9]",
+        "2fe6964: orr w8, w8, w9",
+        "2fe6968: cbnz w8, #0x2fe69a0",
+        "2fe696c: ldr x8, [x23, #0x48]",
+        "2fe6970: mov w9, #0x8bad",
+        "2fe6974: movk w9, #0x68db, lsl #16",
+        "2fe6978: ldr w8, [x8, #0x50]",
+        "2fe697c: mul w8, w8, w24",
+        "2fe6980: smull x8, w8, w9",
+        "2fe6984: ldr w9, [x27]",
+        "2fe6988: lsr x10, x8, #0x3f",
+        "2fe698c: asr x8, x8, #0x2c",
+        "2fe6990: add w8, w8, w10",
+        "2fe6994: cmp w9, w8",
+        "2fe6998: csel w8, w9, w8, gt",
+        "2fe699c: str w8, [x27]",
+        "2fe69a0: adrp x8, #0x4aec000",
+        "2fe69a4: ldr x8, [x8, #0xde0]",
+        "2fe69a8: mov x0, x23",
+        "2fe69ac: mov x1, x20",
+        "2fe69b0: blr x8",
+        "2fe69b4: ldr w8, [x27]",
+        "2fe69b8: mov w9, #0x4dd3",
+        "2fe69bc: movk w9, #0x1062, lsl #16",
+        "2fe69c0: mov w22, w0",
+        "2fe69c4: mul w8, w8, w0",
+        "2fe69c8: smull x8, w8, w9",
+        "2fe69cc: lsr x9, x8, #0x3f",
+        "2fe69d0: asr x8, x8, #0x26",
+        "2fe69d4: add w8, w8, w9",
+        "2fe69d8: str w8, [x27]",
+        "2fe69dc: ldr x8, [x26, #0xf20]",
+        "2fe69e0: blr x8",
+        "2fe69e4: adrp x8, #0x4a49000",
+        "2fe69e8: ldr x8, [x8, #0x750]",
+        "2fe69ec: mov x1, x20",
+        "2fe69f0: mov x2, x21",
+        "2fe69f4: blr x8",
+        "2fe69f8: ldr w8, [x27]",
+        "2fe69fc: mov w9, #0x8bad",
+        "2fe6a00: movk w9, #0x68db, lsl #16",
+        "2fe6a04: ldr x26, [sp, #0x18]",
+        "2fe6a08: mul w8, w8, w0",
+        "2fe6a0c: smull x8, w8, w9",
+        "2fe6a10: lsr x10, x8, #0x3f",
+        "2fe6a14: asr x8, x8, #0x2c",
+        "2fe6a18: add w8, w8, w10",
+        "2fe6a1c: ldr x10, [sp, #0x28]",
+        "2fe6a20: str w8, [x27]",
+        "2fe6a24: ldr w8, [x10]",
+        "2fe6a28: mul w8, w8, w19",
+        "2fe6a2c: smull x8, w8, w9",
+        "2fe6a30: lsr x9, x8, #0x3f",
+        "2fe6a34: asr x8, x8, #0x2c",
+        "2fe6a38: add w8, w8, w9",
+        "2fe6a3c: mov w9, #0x4dd3",
+        "2fe6a40: movk w9, #0x1062, lsl #16",
+        "2fe6a44: mul w8, w8, w22",
+        "2fe6a48: smull x8, w8, w9",
+        "2fe6a4c: lsr x9, x8, #0x3f",
+        "2fe6a50: asr x8, x8, #0x26",
+        "2fe6a54: add w8, w8, w9",
+        "2fe6a58: str w8, [x10]",
+        "2fe6a5c: ldr w22, [x27]",
+        "2fe6a60: tbz w22, #0x1f, #0x2fe6a6c",
+        "2fe6a64: mov w22, wzr",
+        "2fe6a68: str wzr, [x27]",
+        "2fe6a6c: ldr x8, [sp, #0x38]",
+        "2fe6a70: ldr x8, [x8]",
+        "2fe6a74: cbz x8, #0x2fe6ae0",
+        "2fe6a78: ldr w9, [x8, #0xc]",
+        "2fe6a7c: ldr w10, [x20, #0x48]",
+        "2fe6a80: cmp w9, w10",
+        "2fe6a84: b.ne #0x2fe6ae0",
+        "2fe6a88: ldr x9, [sp, #0x30]",
+        "2fe6a8c: ldr x10, [x21]",
+        "2fe6a90: ldr x8, [x8, #0xc8]",
+        "2fe6a94: ldr x9, [x9]",
+        "2fe6a98: ldr x11, [x10, #0xc8]",
+        "2fe6a9c: ldr w1, [x8, #0x9c]",
+        "2fe6aa0: adrp x8, #0x4a6a000",
+        "2fe6aa4: ldr x9, [x9, #0x3b8]",
+        "2fe6aa8: ldr w2, [x11, #0x9c]",
+        "2fe6aac: ldr w3, [x10, #0x5c]",
+        "2fe6ab0: ldr x0, [x9, #0x178]",
+        "2fe6ab4: ldr x8, [x8, #0x80]",
+        "2fe6ab8: blr x8",
+        "2fe6abc: ldr w8, [x27]",
+        "2fe6ac0: mov w9, #0x8bad",
+        "2fe6ac4: movk w9, #0x68db, lsl #16",
+        "2fe6ac8: mul w8, w8, w0",
+        "2fe6acc: smull x8, w8, w9",
+        "2fe6ad0: lsr x9, x8, #0x3f",
+        "2fe6ad4: asr x8, x8, #0x2c",
+        "2fe6ad8: add w22, w8, w9",
+        "2fe6adc: str w22, [x27]",
+        "2fe6ae0: ldr x8, [x21]",
+        "2fe6ae4: adrp x9, #0x4aec000",
+        "2fe6ae8: ldr x0, [x8, #0x200]",
+        "2fe6aec: ldr x8, [x9, #0x240]",
+        "2fe6af0: mov x1, x20",
+        "2fe6af4: mov w2, w22",
+        "2fe6af8: mov w3, w28",
+        "2fe6afc: blr x8",
+        "2fe6b00: mov w2, w0",
+        "2fe6b04: cmp w22, #1",
+        "2fe6b08: str w0, [x27]",
+        "2fe6b0c: b.lt #0x2fe6b34"
+      ]
+    },
+    {
+      "name": "119 wrapper call and following hooks",
+      "rva": "0x2fe6bd4",
+      "length": 156,
+      "sha256": "8a497d31e8f526a38f33a3c3970648ac1c64a1552b94e265759f92226dfe29ae",
+      "bytesHex": "33d800d068b245f9e00317aae103022ae20314aa00013fd6600300b9010340b968b245f9e00317aae20314aa00013fd6000300b9a9d700f0a80240f9e04f41f983fa40b901010891640340b9287543f9e20314aa00013fd6a8d700f0e203002a600300b9e04f41f9083543f9e10314aa00013fd6600300b9a9d700f0a80240f9e303002ae04f41f901010891280d43f9e20314aa00013fd6600300b9",
+      "assembly": [
+        "2fe6bd4: adrp x19, #0x4aec000",
+        "2fe6bd8: ldr x8, [x19, #0xb60]",
+        "2fe6bdc: mov x0, x23",
+        "2fe6be0: mov w1, w2",
+        "2fe6be4: mov x2, x20",
+        "2fe6be8: blr x8",
+        "2fe6bec: str w0, [x27]",
+        "2fe6bf0: ldr w1, [x24]",
+        "2fe6bf4: ldr x8, [x19, #0xb60]",
+        "2fe6bf8: mov x0, x23",
+        "2fe6bfc: mov x2, x20",
+        "2fe6c00: blr x8",
+        "2fe6c04: str w0, [x24]",
+        "2fe6c08: adrp x9, #0x4add000",
+        "2fe6c0c: ldr x8, [x21]",
+        "2fe6c10: ldr x0, [sp, #0x298]",
+        "2fe6c14: ldr w3, [x20, #0xf8]",
+        "2fe6c18: add x1, x8, #0x200",
+        "2fe6c1c: ldr w4, [x27]",
+        "2fe6c20: ldr x8, [x9, #0x6e8]",
+        "2fe6c24: mov x2, x20",
+        "2fe6c28: blr x8",
+        "2fe6c2c: adrp x8, #0x4add000",
+        "2fe6c30: mov w2, w0",
+        "2fe6c34: str w0, [x27]",
+        "2fe6c38: ldr x0, [sp, #0x298]",
+        "2fe6c3c: ldr x8, [x8, #0x668]",
+        "2fe6c40: mov x1, x20",
+        "2fe6c44: blr x8",
+        "2fe6c48: str w0, [x27]",
+        "2fe6c4c: adrp x9, #0x4add000",
+        "2fe6c50: ldr x8, [x21]",
+        "2fe6c54: mov w3, w0",
+        "2fe6c58: ldr x0, [sp, #0x298]",
+        "2fe6c5c: add x1, x8, #0x200",
+        "2fe6c60: ldr x8, [x9, #0x618]",
+        "2fe6c64: mov x2, x20",
+        "2fe6c68: blr x8",
+        "2fe6c6c: str w0, [x27]"
+      ]
+    },
+    {
+      "name": "Alternate amount path",
+      "rva": "0x2feff30",
+      "length": 120,
+      "sha256": "c142238ccbd2fe426bf1ede2239b9150c6c1815c163a47e4157ae959e36ac494",
+      "bytesHex": "e8d700b0e203002aff1300b908c145f9e3430091e00314aae10313aa00013fd6e8d700b0e203002a08b945f9e3430091e00314aae10313aa00013fd6e103002ae8d700b008b145f9e00314aae20313aa00013fd6f403002ac88e47f900013fd668d700d0083543f9e10313aae203142a00013fd6f303002a",
+      "assembly": [
+        "2feff30: adrp x8, #0x4aec000",
+        "2feff34: mov w2, w0",
+        "2feff38: str wzr, [sp, #0x10]",
+        "2feff3c: ldr x8, [x8, #0xb80]",
+        "2feff40: add x3, sp, #0x10",
+        "2feff44: mov x0, x20",
+        "2feff48: mov x1, x19",
+        "2feff4c: blr x8",
+        "2feff50: adrp x8, #0x4aec000",
+        "2feff54: mov w2, w0",
+        "2feff58: ldr x8, [x8, #0xb70]",
+        "2feff5c: add x3, sp, #0x10",
+        "2feff60: mov x0, x20",
+        "2feff64: mov x1, x19",
+        "2feff68: blr x8",
+        "2feff6c: mov w1, w0",
+        "2feff70: adrp x8, #0x4aec000",
+        "2feff74: ldr x8, [x8, #0xb60]",
+        "2feff78: mov x0, x20",
+        "2feff7c: mov x2, x19",
+        "2feff80: blr x8",
+        "2feff84: mov w20, w0",
+        "2feff88: ldr x8, [x22, #0xf18]",
+        "2feff8c: blr x8",
+        "2feff90: adrp x8, #0x4add000",
+        "2feff94: ldr x8, [x8, #0x668]",
+        "2feff98: mov x1, x19",
+        "2feff9c: mov w2, w20",
+        "2feffa0: blr x8",
+        "2feffa4: mov w19, w0"
+      ]
+    }
+  ],
+  "contract": {
+    "key": "2E937F0 MOV118 plus conditional increment chooses118 for w3bit0true and119 forfalse.2E9AC70 invokes118 first, then119 on its result.",
+    "ownership": "Lookup is Hurt58 recipient Actor200+88. No actor category filter in the whole consumer. Source/target accepted packet and generation validity remain caller admission.",
+    "selector": "Param0 uses literal reader mode0: \u22121 accepts every HurtFC damage type, otherwise exact equality. Selected0 admits physical only. Param2mode0 is originating HurtF8 slot bitmask; selected0 accepts all slots. Damage type is not originating slot.",
+    "parameter": "Param1 uses original36ADBAC w3=1,w4=1: typed Buff138 overrides, source growth level6C\u22121 and overlay70 are honored. Literal600 is baseline input, not proof that current dynamic context value stays600.",
+    "arithmetic": "Each matching context is applied sequentially.119 negates Param1,118 preserves it.2E939E4 preserves amount for delta0 or delta<\u22129999; otherwise trunc(wrap32(amount*wrap32(10000+delta))/10000). No minimum or clamp in this worker;1 damage at600 becomes0; native signed32 overflow retained.",
+    "ordering": "Shared normal Hurt path: armor/critical then output/floor/cancellation modifiers;2FE6AFC\u21922FDA0A4 consumes shields;2FE6BCC requests leech;flat block6190,limit6088,organ reduction6048 and further hooks precede119 wrapper at2FE6C44. TargetHPapply2FE7270 follows. Alternate2FEFFA0 also calls119 wrapper. Earlier shield/leech requests are not retroactively recomputed by119.",
+    "scope": "Accepted ordinary physical basic/critical/skill packets share selector0 regardless actor category. This consumer has no comboID or basic-only predicate. Special hurt branches that bypass the common caller remain outside this proof."
+  },
+  "fixtureContract": {
+    "actual": [
+      "Whole2E9AC70\u21922E937B4\u21922E939E4",
+      "Whole native functionindex and parameter/growth/overlay/map lookup"
+    ],
+    "endpoints": [
+      "Prepared per-key118/119 unit buckets and BuffContext-handle accessor; concrete unit factory/storage not executed.",
+      "Row914211 raw body, except named diagnostic selector/mask/key118 controls.",
+      "Explicit typed parameter maps, actors and packet damageType/slot; debug endpoints inert."
+    ]
+  },
+  "limits": [
+    "Dynamic ADG writer/initialization and accepted unit registration are separate evidence; no level-dependent amount inferred from UI/description.",
+    "Caller order is retained source composition, not joint whole hit\u2192shield\u2192leech\u2192HP emulation.",
+    "No direct stat/property grant or universal final HP parity claimed.",
+    "All-path caller completeness beyond bounded common/alternate Hurt paths remains unproved; no new native collection or Game edits."
+  ]
+}

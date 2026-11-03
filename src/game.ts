@@ -27,6 +27,9 @@ import {BrowserEquipmentHealing} from './browser-equipment-healing';
 import {BROWSER_EQUIPMENT_PROC_PROFILE} from './browser-equipment-proc-profile';
 import {BROWSER_PERCENT_PIERCE_PROFILE} from './browser-percent-pierce-profile';
 import {BrowserArcaneBoots} from './browser-arcane-boots';
+import {BrowserFortitudeBoots} from './browser-fortitude-boots';
+import {BROWSER_FORTITUDE_BOOTS_PROFILE} from './browser-fortitude-boots-profile';
+import {nativeFortitudePhysicalDamagePrepared} from './native-fortitude-damage';
 import {BrowserResistanceBoots} from './browser-resistance-boots';
 import {BROWSER_RESISTANCE_BOOTS_PROFILE,BROWSER_RESISTED_CONTROL_DURATIONS} from './browser-resistance-boots-profile';
 import {nativeControlDurationPrepared} from './native-control-duration';
@@ -587,6 +590,7 @@ export class Game {
   private recoveryBySource=new WeakMap<Unit,{physical:number;magical:number}>();
   private equipmentHealingSources=new WeakMap<Unit,number>();
   private equipmentArcaneBoots=new Map<Unit,BrowserArcaneBoots>();
+  private equipmentFortitudeBoots=new Map<Unit,BrowserFortitudeBoots>();
   private equipmentResistanceBoots=new Map<Unit,BrowserResistanceBoots>();
   // count tracks Void Staff copies; the immutable snapshot also includes Arcane flat58.
   private equipmentMagicalPierce=new WeakMap<Unit,{count:number;snapshot:MagicPenetrationSnapshot}>();
@@ -1014,6 +1018,11 @@ export class Game {
     unit.nextBootEffectSequence = nativeNextBootEffectSequence(sequence);
     unit.bootMovementEffects.push({ key, itemId: definition.id, sequence, active: false, pendingRemoval: false });
     this.reconcileBootMovementEffects(unit);
+    if(Number(id)===BROWSER_FORTITUDE_BOOTS_PROFILE.itemId){
+      let effect=this.equipmentFortitudeBoots.get(unit);
+      if(!effect){effect=new BrowserFortitudeBoots(true);this.equipmentFortitudeBoots.set(unit,effect);}
+      effect.add(key,sequence,unit.level,this.equipmentStartupDelta());
+    }
     if(Number(id)===BROWSER_RESISTANCE_BOOTS_PROFILE.itemId){
       let effect=this.equipmentResistanceBoots.get(unit);
       if(!effect){effect=new BrowserResistanceBoots(true);this.equipmentResistanceBoots.set(unit,effect);}
@@ -1030,6 +1039,7 @@ export class Game {
 
   private removeBootMovementEffect(key: string,unit=this.player) {
     if (!unit.bootMovementEffects.some(entry => entry.key === key)) return;
+    this.equipmentFortitudeBoots.get(unit)?.remove(key,this.equipmentStartupDelta());
     this.equipmentResistanceBoots.get(unit)?.remove(key);
     const arcane=this.equipmentArcaneBoots.get(unit);
     if(arcane){arcane.remove(key,unit.level,this.equipmentStartupDelta());if(arcane.empty())this.equipmentArcaneBoots.delete(unit);this.publishEquipmentMagicPenetration(unit);}
@@ -1196,6 +1206,7 @@ export class Game {
   }
 
   private flushTargetActionStops(phase:'pre'|'post',deltaMs=0){
+    for(const [unit,effect] of this.equipmentFortitudeBoots){effect.flushStops();if(effect.empty())this.equipmentFortitudeBoots.delete(unit);}
     for(const [unit,effect] of this.equipmentResistanceBoots){effect.flushStops();if(effect.empty())this.equipmentResistanceBoots.delete(unit);}
     this.flushAngelaCastStops();
     this.flushArthurUltimateRootStops(deltaMs);
@@ -1498,7 +1509,7 @@ export class Game {
     const penetration=damageType===NATIVE_DAMAGE_TYPE.magical?this.captureMagicPenetration(source):undefined;
     const reduction = nativeArmorReductionBasis({ defense: Math.trunc(defense), targetLevel: target.level,
       flatPenetration: penetration?.flat??0, percentPenetrationBasisPoints: penetration?.percent??0, damageType });
-    this.applyDamageAmount(source, target, amount * (10000 - reduction) / 10000,originatingSlot);
+    this.applyDamageAmount(source, target, amount * (10000 - reduction) / 10000,originatingSlot,undefined,0,damageType);
   }
 
   /** Ordinary practice adapter: selected hurt, then ADDMARK/TRIGGERMARK with
@@ -1552,7 +1563,7 @@ export class Game {
     }
   }
 
-  private applyDamageAmount(source: Unit, target: Unit, amount: number, originatingSlot:0|1|2|3=0,lifesteal?:NativePreparedLifestealSnapshot,damageCombineId=0,lifestealType:0|1=0) {
+  private applyDamageAmount(source: Unit, target: Unit, amount: number, originatingSlot:0|1|2|3=0,lifesteal?:NativePreparedLifestealSnapshot,damageCombineId=0,damageType:NativeSkillDamageType=NATIVE_DAMAGE_TYPE.physical) {
     if (target.dead || source.team===target.team || this.structureProtected(target)) return;
     this.applyEquipmentHealingProc(source,target,damageCombineId,originatingSlot);
     // Admitted ordinary incoming-hurt bridge: packet13b=false and valid
@@ -1579,7 +1590,13 @@ export class Game {
       this.floaters.push({ pos: { ...target.pos }, text: `${Math.round(absorbed)}`, color: '#8eeaff', life: 0.7 });
     }
     if (remaining <= 0) return;
-    if(lifesteal)this.applyOrdinaryLifesteal(source,target,remaining,lifesteal,damageCombineId,lifestealType);
+    if(lifesteal&&damageType!==NATIVE_DAMAGE_TYPE.trueDamage)this.applyOrdinaryLifesteal(source,target,remaining,lifesteal,damageCombineId,damageType);
+    // Recipient119 is after shield consumption and the earlier leech request.
+    // Only this admitted physical stage bridges generic fractional hurt to the
+    // native integer packet; magic/true and unequipped paths retain their basis.
+    const fortitude=damageType===NATIVE_DAMAGE_TYPE.physical?this.equipmentFortitudeBoots.get(target):undefined;
+    if(fortitude?.rate())remaining=nativeFortitudePhysicalDamagePrepared(Math.trunc(remaining),damageType,fortitude.rate(),
+      {actualRecipient119ContextAndLiteralPhysicalAnySlot:true,neutral118AndOtherHurtListeners:true});
     if(target.nativeJungleCampId&&source.kind==='hero'){
       // Browser retaliation/group-help bridge. The ordinary authored Idle
       // trees wake on an attacker/help request, not proximity alone. Native
@@ -1699,6 +1716,7 @@ export class Game {
       if (unit.maxMana > 0) unit.maxMana += after.mana - before.mana;
       const arcane=this.equipmentArcaneBoots.get(unit);
       if(arcane){arcane.refreshLevel(level,this.equipmentStartupDelta());this.publishEquipmentMagicPenetration(unit);}
+      this.equipmentFortitudeBoots.get(unit)?.levelChanged(level,this.equipmentStartupDelta());
       unit.skillPoints++;
       if (!unit.player) { const index = unit.level >= 4 && unit.skillRanks[2] < Math.floor(unit.level / 4) ? 2 : unit.skillRanks[1] <= unit.skillRanks[0] ? 1 : 0; unit.skillRanks[index]++; unit.skillPoints--; this.refreshHeroCooldownCaches(unit); }
       unit.hp = unit.dead ? 0 : rescaleNativePool(oldHp, oldMaxHp, unit.maxHp);
@@ -3198,6 +3216,10 @@ export class Game {
   }
 
   private equipmentStartupDelta(){return this.paused?0:this.equipmentFrameDeltaMs;}
+
+  equipmentFortitudeState(unitId=this.player.id){
+    const unit=this.equipmentOwner(unitId);return unit?this.equipmentFortitudeBoots.get(unit)?.inspect():undefined;
+  }
 
   equipmentResistanceState(unitId=this.player.id){
     const unit=this.equipmentOwner(unitId);return unit?this.equipmentResistanceBoots.get(unit)?.inspect():undefined;
@@ -5021,6 +5043,7 @@ export class Game {
     this.recovery.advanceActions(waveDelta,this.recoveryHost());
     this.advanceArcaneBootsActions(waveDelta);
     for(const effect of this.equipmentResistanceBoots.values())effect.advanceActions(waveDelta);
+    for(const effect of this.equipmentFortitudeBoots.values())effect.advanceActions(waveDelta);
     this.advanceJungleActions(waveDelta);
     if(sourcePhases)for(const unit of this.units)this.advanceArthurPassiveActions(unit,waveDelta);
     this.advanceAngelaRepeatActions(waveDelta);

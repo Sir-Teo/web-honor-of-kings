@@ -18,8 +18,8 @@ export async function prepareRuntimeProfiles({outputRoot=root,check=false}={}){
     'public/reference/native-minion-behavior/update-defaults.json',
     'public/reference/native-entities/hero-respawn-duration.json','public/reference/native-equipment/flat-pierce.json',
     'public/reference/native-equipment/arcane-mana-timing.json','public/reference/native-equipment/resistance-stat.json',
-    'public/reference/native-equipment/resistance-program.json','public/reference/native-combat/control-duration-resistance.json'].map(path=>readFile(resolve(root,path))));
-  const [profile,icons,monster,minion,behavior,line,update,respawn,arcane,arcaneMana,resistance,resistanceProgram,controlDuration]=inputs.map(bytes=>JSON.parse(bytes));
+    'public/reference/native-equipment/resistance-program.json','public/reference/native-combat/control-duration-resistance.json',...['entry','consumer','adg-producer','adg-writer','factory'].map(name=>'public/reference/native-equipment/fortitude-'+name+'.json')].map(path=>readFile(resolve(root,path))));
+  const [profile,icons,monster,minion,behavior,line,update,respawn,arcane,arcaneMana,resistance,resistanceProgram,controlDuration,fortitude,fortitudeConsumer,fortitudeProducer,fortitudeWriter,fortitudeFactory]=inputs.map(bytes=>JSON.parse(bytes));
   const rows=profile.rows.filter(row=>row.matchesDefaultCategoryListAdmission).map(row=>{
     const icon=icons.icons.find(icon=>icon.equipmentIds.includes(row.id)),texture=icons.textures[icon?.textureId];
     assert.ok(icon&&texture,`Missing source icon for equipment ${row.id}`);
@@ -118,6 +118,20 @@ export async function prepareRuntimeProfiles({outputRoot=root,check=false}={}){
       programProofUrl:'/reference/native-equipment/resistance-program.json',programProofSha256:sha(inputs[11]),
       durationProofUrl:'/reference/native-combat/control-duration-resistance.json',durationProofSha256:sha(inputs[12])})} as const;\n`+
     `export const BROWSER_RESISTED_CONTROL_DURATIONS:Readonly<Partial<Record<number,number>>> = ${JSON.stringify(durations)};\n`]);
+  assert.deepEqual([fortitude.source.itemId,fortitude.source.combineId],[1421,914211]);
+  assert.deepEqual(fortitude.source.parameters,[0,600,...Array(17).fill(0)]);
+  assert.ok([...fortitude.source.growth,...fortitude.source.extra].every(value=>value===0));
+  assert.deepEqual(fortitude.source.fields,{bAgeImmeExcute:1,bAgeImmeStop:1,bOverlayRule:3,iOverlayMax:1,iDuration:-1,bGrowthType:1,iGrowthBuffID:0});
+  assert.equal(fortitudeConsumer.source.functionType,119);
+  assert.deepEqual(fortitudeWriter.source.targetParameterVector,[2]);
+  assert.deepEqual(fortitudeWriter.source.namedVariables,['1421num1']);assert.equal(fortitudeWriter.source.operationType,2);
+  assert.deepEqual(fortitudeWriter.program.header.tracks[1].events[0].properties.map(p=>p.propertyIndex),[1,3,6,7]);
+  const rates=fortitudeProducer.expectedLevel1Through15;
+  assert.deepEqual(rates,Array.from({length:15},(_,i)=>600+Math.trunc(i*600/14)));
+  assert.equal(fortitudeFactory.conclusion.typedFactoryCanAdmit119FromThisSnapshot,false);
+  outputs.push(['src/browser-fortitude-boots-profile.ts',header+
+    `export const BROWSER_FORTITUDE_BOOTS_PROFILE = ${JSON.stringify({itemId:1421,mainCombineId:914211,graphCombineId:914212,rawRate:600,rates,actionDurationMs,
+      proofs:Object.fromEntries(['entry','consumer','adg-producer','adg-writer','factory'].map((name,i)=>[name,{url:'/reference/native-equipment/fortitude-'+name+'.json',sha256:sha(inputs[13+i])}]))})} as const;\n`]);
   let written=0;
   for(const [path,text] of outputs){
     const destination=resolve(outputRoot,path);let previous;

@@ -1,0 +1,240 @@
+{
+  "checkpointParent": "71bf598",
+  "scope": "Boots of Fortitude1421: live recipient physical reduction, native integer soul-level ADG curve6\u201312%, post-shield/post-leech ordering, ordinary same-combine ownership and main/graph lifecycle.",
+  "verification": {
+    "check": "four seeded smoke checks and TypeScript passed; final Pages build also typechecked",
+    "newGameplayTests": 16,
+    "focusedRelatedTests": 61,
+    "finalFocusedTests": 32,
+    "fullTests": 3755,
+    "fullSuiteSeconds": 35.732861042,
+    "integrationOrder": "Full suite passed with15 new tests. A stale uncommitted proof dependency was then regenerated, and its chain validator plus an additional real tower regression passed in the final32-test focused set. Runtime behavior remained unchanged; final Pages build/verifier passed.",
+    "production": "Pages build and exact237 packed-mesh verifier passed",
+    "projectionReuse": "10 outputs; unchanged written0; no forced rewrites",
+    "diffCheck": "passed",
+    "sourceBuilders": "all5 py_compile passed; native builders asserted their fixtures; consumer/writer rerun against final dependency chain",
+    "nativeFixtures": {
+      "registration": 7,
+      "parameterReader": 8,
+      "wholeConsumer": 37,
+      "wholeInputSampler": 7,
+      "lexerParserExpressionClamp": 19,
+      "writer": 8,
+      "rule3Refresh": 3,
+      "factoryDescriptors": 13,
+      "factoryLocalAttributeKeys": 11,
+      "factoryStableRanges": 45
+    }
+  },
+  "production": {
+    "base": "/web-honor-of-kings/",
+    "entry": "/web-honor-of-kings/assets/index-8jlemJDA.js",
+    "files": 5378,
+    "bytes": 772815694,
+    "packedMeshes": 237,
+    "verified": true,
+    "runtimeChunk": "match-runtime-Cj5_CdFo.js",
+    "runtimeMinifiedKB": 1423.71,
+    "runtimeGzipKB": 327.22,
+    "previousRuntimeGzipKB": 326.46
+  },
+  "browser": {
+    "scope": "Owned desktop Chrome390CSSpx; actual touch purchases, real attacks with hero/minion/jungle/tower targets (tower case checks outgoing attack/catalog; incoming tower is a focused Game regression), both owners, level XP, duplicate sales, immediate main Stop/deferred graph Leave, rewind and replay in graphics-free lab. Not a physical phone/GPU benchmark.",
+    "cases": 6,
+    "minimumControlHeightCSSPx": 44,
+    "horizontalOverflow": false,
+    "errors": 0,
+    "newExports": 45,
+    "casesCovered": [
+      {
+        "hero": "arthur",
+        "kind": "hero",
+        "hpBeforeAttack": 3328,
+        "hpAfterAttack": 3213
+      },
+      {
+        "hero": "angela",
+        "kind": "hero",
+        "hpBeforeAttack": 3362,
+        "hpAfterAttack": 3249
+      },
+      {
+        "hero": "hou-yi",
+        "kind": "hero",
+        "hpBeforeAttack": 3328,
+        "hpAfterAttack": 3219
+      },
+      {
+        "hero": "angela",
+        "kind": "minion",
+        "hpBeforeAttack": 3328,
+        "hpAfterAttack": 3263
+      },
+      {
+        "hero": "angela",
+        "kind": "jungle",
+        "hpBeforeAttack": 3328,
+        "hpAfterAttack": 3203
+      },
+      {
+        "hero": "angela",
+        "kind": "tower",
+        "hpBeforeAttack": 7500,
+        "hpAfterAttack": 7443
+      }
+    ],
+    "cleanup": {
+      "browserExited": true,
+      "profileRemoved": true,
+      "pid": 28021,
+      "port": 55440
+    }
+  },
+  "replays": {
+    "newExports": 45,
+    "priorExports": 39,
+    "cliMatches": 84,
+    "allMatched": true,
+    "compatibility": "Prior Resistance and generic catalog exports match; older Fortitude recipes can intentionally change now that its passive exists."
+  },
+  "cpu": {
+    "scope": "Desktop Node CPU, identical seeded full-world scenarios without Fortitude boots; neutral overhead regression check. No renderer, phone or GPU benchmark.",
+    "baseline": "71bf598",
+    "results": [
+      {
+        "hero": "arthur",
+        "seconds": 120,
+        "seed": 1,
+        "samples": 7,
+        "beforeMsPerFrame": [
+          0.47987596206706973,
+          0.43682536173721825,
+          0.4363724573941729,
+          0.4277080126443099,
+          0.42555401319406244,
+          0.4378403424958766,
+          0.4329256003298517
+        ],
+        "afterMsPerFrame": [
+          0.4426603446948874,
+          0.4301786695986803,
+          0.44504549202858734,
+          0.43723016327652564,
+          0.43797445959318354,
+          0.4288720219901044,
+          0.427656221550302
+        ],
+        "beforeMedian": 0.4363724573941729,
+        "afterMedian": 0.43723016327652564,
+        "ratio": 1.0019655362473483,
+        "stateMatched": true
+      },
+      {
+        "hero": "angela",
+        "seconds": 120,
+        "seed": 1,
+        "samples": 7,
+        "beforeMsPerFrame": [
+          0.42576198020890643,
+          0.41332091808686144,
+          0.4181154018691591,
+          0.4158568119846072,
+          0.41141948433205205,
+          0.41464151566795004,
+          0.42102810610225244
+        ],
+        "afterMsPerFrame": [
+          0.42524193732820265,
+          0.4106545492028588,
+          0.4127962710280371,
+          0.4085568081363382,
+          0.4099688246289174,
+          0.41232050577240364,
+          0.42713752941176547
+        ],
+        "beforeMedian": 0.4158568119846072,
+        "afterMedian": 0.41232050577240364,
+        "ratio": 0.9914963369354776,
+        "stateMatched": true
+      },
+      {
+        "hero": "hou-yi",
+        "seconds": 120,
+        "seed": 1,
+        "samples": 7,
+        "beforeMsPerFrame": [
+          0.4520361462341965,
+          0.419226338097856,
+          0.42155776965365543,
+          0.41257032270478255,
+          0.4154683205057737,
+          0.4693549802089066,
+          0.41470157559098125
+        ],
+        "afterMsPerFrame": [
+          0.4245533260032989,
+          0.42015271632765255,
+          0.522943100604727,
+          0.4147673859263336,
+          0.4154520797141278,
+          0.4264163227047839,
+          0.41418687025838175
+        ],
+        "beforeMedian": 0.419226338097856,
+        "afterMedian": 0.42015271632765255,
+        "ratio": 1.0022097328951225,
+        "stateMatched": true
+      }
+    ]
+  },
+  "sourceProofs": {
+    "fortitude-adg-producer": {
+      "path": "public/reference/native-equipment/fortitude-adg-producer.json",
+      "sha256": "3f069e0faac599db03a8f37974b26b7d81e31a96f85935c21b806a3d952860c8"
+    },
+    "fortitude-adg-writer": {
+      "path": "public/reference/native-equipment/fortitude-adg-writer.json",
+      "sha256": "af04765c3c0b20c1c99eae87332e5032e01c417dd45f11326536991c9d917ae9"
+    },
+    "fortitude-consumer": {
+      "path": "public/reference/native-equipment/fortitude-consumer.json",
+      "sha256": "86992c9c8fc1779d9513d7cf7ac952b4a6de8a9a0f42bfc7bb90762bb997a948"
+    },
+    "fortitude-entry": {
+      "path": "public/reference/native-equipment/fortitude-entry.json",
+      "sha256": "b8a73feaa6dfff838ccd62b4b926a56e4b9fb4b355c445ae1f1affadcc17f04e"
+    },
+    "fortitude-factory": {
+      "path": "public/reference/native-equipment/fortitude-factory.json",
+      "sha256": "d2ea6db4992c640515f522f78fda2ff4f7ea8088fc308ee84904ddc2180b68b9"
+    }
+  },
+  "freshRead": {
+    "scope": "Owned copy-on-write cloned reference AVD; installed app launch and bounded procfs read only; no target calls, hooks, target memory writes or account sign-in.",
+    "stableUsedRanges": 60,
+    "stableUsedBytes": 7184,
+    "cleanup": {
+      "emulatorExited": true,
+      "ownedAvdRemoved": true,
+      "sourceImageStatsUnchanged": true,
+      "nativeMemoryWrites": false,
+      "accountSignIn": false
+    },
+    "receipt": "artifacts/task-artifacts/fortitude-native-session.json"
+  },
+  "remainingLimits": [
+    "Desktop CPU/responsive checks are not physical phone or GPU measurements.",
+    "Ordinary self-owner, cleared static flags, neutral other listeners and browser Action/transaction phase policy remain explicit admissions.",
+    "Full global native Action insertion order, complete equipment-count gating, mutable callbacks, runtime metadata/prototype changes and arbitrary owner remaps remain outside the integration.",
+    "Generic fractional physical damage is truncated only at the active119 bridge; native scalar arithmetic remains separate.",
+    "Factory proof authenticates its stable initialized registry snapshot; static code and controlled fixture executions do not prove universal live HP parity."
+  ],
+  "artifacts": [
+    "artifacts/performance/fortitude-boots-tests.log",
+    "artifacts/performance/fortitude-boots-final-focused.log",
+    "artifacts/performance/fortitude-boots-build.log",
+    "artifacts/performance/fortitude-boots-browser.json",
+    "artifacts/performance/fortitude-boots-replays.json",
+    "artifacts/performance/fortitude-boots-cpu.json"
+  ]
+}

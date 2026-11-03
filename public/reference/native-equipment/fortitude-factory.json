@@ -1,0 +1,2108 @@
+{
+  "schemaVersion": 1,
+  "authority": "Complete stable captured BuffAbilityObj descendant graph and all local attributes analyzed against original native factory filters; original generic fallback constructor/binding/accessor. No native calls or new collection by this builder.",
+  "nativeImage": {
+    "sourceSha256": "faa93bebc938dc2161d883adf447035b59610129ca3aa56ce2ad48fee4fa29ea",
+    "derivedSha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+  },
+  "dependencies": [
+    {
+      "path": "public/reference/native-equipment/fortitude-entry.json",
+      "sha256": "b8a73feaa6dfff838ccd62b4b926a56e4b9fb4b355c445ae1f1affadcc17f04e"
+    }
+  ],
+  "snapshot": {
+    "sourceSession": "artifacts/task-artifacts/fortitude-native-session.json",
+    "sourceSessionSha256": "57ffb19ee023f4d98bfe93e68f361b4338df0817c71cd303f1b16932dc706f5f",
+    "captureDirectory": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8",
+    "nativeBase": "0x76ff850000",
+    "nativeOnDiskSha256": "faa93bebc938dc2161d883adf447035b59610129ca3aa56ce2ad48fee4fa29ea",
+    "cleanup": {
+      "emulatorExited": true,
+      "ownedAvdRemoved": true,
+      "sourceImageStatsUnchanged": true,
+      "nativeMemoryWrites": false,
+      "accountSignIn": false
+    },
+    "factoryCacheRva": "0x4d6ec90",
+    "factoryCacheNull": true,
+    "defaultPrototypeRva": "0x4d6db58",
+    "defaultPrototypeCanonicalNull": true,
+    "rootDescriptor": "0x7810a21310",
+    "soleChildDescriptor": "0x7810a76b90",
+    "usedRangeCount": 45,
+    "usedBytes": 6066
+  },
+  "tree": [
+    {
+      "descriptor": "0x7810a21310",
+      "name": "SGSkill::BuffAbilityObj",
+      "childArrayPointer": "0x782061dc20",
+      "children": [
+        "0x7810a76b90"
+      ],
+      "packedLocalAttributeCount": "0x18000",
+      "localAttributes": []
+    },
+    {
+      "descriptor": "0x7810a76b90",
+      "name": "CustomAbilityObj",
+      "childArrayPointer": "0x782061e7f0",
+      "children": [
+        "0x7810a76110",
+        "0x7810a96550",
+        "0x7810a97350",
+        "0x7810a92b90",
+        "0x7810a95ad0",
+        "0x7810a961d0",
+        "0x7810a94090",
+        "0x7810a95910",
+        "0x7810b4e4d0",
+        "0x7810b6f010",
+        "0x7810b714d0"
+      ],
+      "packedLocalAttributeCount": "0x18000",
+      "localAttributes": []
+    },
+    {
+      "descriptor": "0x7810b714d0",
+      "name": "AddCoinAbility",
+      "childArrayPointer": "0x0",
+      "children": [],
+      "packedLocalAttributeCount": "0x18001",
+      "localAttributes": [
+        {
+          "address": "0x77b05e9b90",
+          "rawKeyC": 71,
+          "rawVtable": "0xb4000076fe0774c0"
+        }
+      ]
+    },
+    {
+      "descriptor": "0x7810b6f010",
+      "name": "AddExpAbility",
+      "childArrayPointer": "0x0",
+      "children": [],
+      "packedLocalAttributeCount": "0x18001",
+      "localAttributes": [
+        {
+          "address": "0x77b05e99b0",
+          "rawKeyC": 49,
+          "rawVtable": "0xb4000076fe0774c0"
+        }
+      ]
+    },
+    {
+      "descriptor": "0x7810b4e4d0",
+      "name": "StealTowerDamageLimitAbility",
+      "childArrayPointer": "0x0",
+      "children": [],
+      "packedLocalAttributeCount": "0x18001",
+      "localAttributes": [
+        {
+          "address": "0x77b05e7db0",
+          "rawKeyC": 278,
+          "rawVtable": "0xb4000076fe0774c0"
+        }
+      ]
+    },
+    {
+      "descriptor": "0x7810a95910",
+      "name": "CritRateConvertCritEffectAbility",
+      "childArrayPointer": "0x0",
+      "children": [],
+      "packedLocalAttributeCount": "0x18001",
+      "localAttributes": [
+        {
+          "address": "0x77b05e0ad0",
+          "rawKeyC": 98,
+          "rawVtable": "0xb4000076fe0774c0"
+        }
+      ]
+    },
+    {
+      "descriptor": "0x7810a94090",
+      "name": "AttackDirConvertCritRateAbility",
+      "childArrayPointer": "0x0",
+      "children": [],
+      "packedLocalAttributeCount": "0x18001",
+      "localAttributes": [
+        {
+          "address": "0x77b05e0d50",
+          "rawKeyC": 277,
+          "rawVtable": "0xb4000076fe0774c0"
+        }
+      ]
+    },
+    {
+      "descriptor": "0x7810a961d0",
+      "name": "AmplifySkillFuncChangeValuePropertyAbility",
+      "childArrayPointer": "0x0",
+      "children": [],
+      "packedLocalAttributeCount": "0x18001",
+      "localAttributes": [
+        {
+          "address": "0x77b05e0fd0",
+          "rawKeyC": 266,
+          "rawVtable": "0xb4000076fe0774c0"
+        }
+      ]
+    },
+    {
+      "descriptor": "0x7810a95ad0",
+      "name": "EquipApplyRateAbility",
+      "childArrayPointer": "0x0",
+      "children": [],
+      "packedLocalAttributeCount": "0x18001",
+      "localAttributes": [
+        {
+          "address": "0x77b05e0af0",
+          "rawKeyC": 251,
+          "rawVtable": "0xb4000076fe0774c0"
+        }
+      ]
+    },
+    {
+      "descriptor": "0x7810a92b90",
+      "name": "SpreadDamageAbility",
+      "childArrayPointer": "0x0",
+      "children": [],
+      "packedLocalAttributeCount": "0x18001",
+      "localAttributes": [
+        {
+          "address": "0x77b05e0a10",
+          "rawKeyC": 216,
+          "rawVtable": "0xb4000076fe0774c0"
+        }
+      ]
+    },
+    {
+      "descriptor": "0x7810a97350",
+      "name": "ModifyDamageAbility",
+      "childArrayPointer": "0x0",
+      "children": [],
+      "packedLocalAttributeCount": "0x18001",
+      "localAttributes": [
+        {
+          "address": "0x77b05e0e90",
+          "rawKeyC": 199,
+          "rawVtable": "0xb4000076fe0774c0"
+        }
+      ]
+    },
+    {
+      "descriptor": "0x7810a96550",
+      "name": "StrikeBackAbility",
+      "childArrayPointer": "0x0",
+      "children": [],
+      "packedLocalAttributeCount": "0x18001",
+      "localAttributes": [
+        {
+          "address": "0x77b05e0d90",
+          "rawKeyC": 198,
+          "rawVtable": "0xb4000076fe0774c0"
+        }
+      ]
+    },
+    {
+      "descriptor": "0x7810a76110",
+      "name": "ShareProtectAbility",
+      "childArrayPointer": "0x0",
+      "children": [],
+      "packedLocalAttributeCount": "0x18001",
+      "localAttributes": [
+        {
+          "address": "0x77b05df710",
+          "rawKeyC": 260,
+          "rawVtable": "0xb4000076fe0774c0"
+        }
+      ]
+    }
+  ],
+  "unfilteredLocalAttributeSuperset": [
+    {
+      "owner": "AddCoinAbility",
+      "descriptor": "0x7810b714d0",
+      "address": "0x77b05e9b90",
+      "rawKeyC": 71,
+      "rawVtable": "0xb4000076fe0774c0"
+    },
+    {
+      "owner": "AddExpAbility",
+      "descriptor": "0x7810b6f010",
+      "address": "0x77b05e99b0",
+      "rawKeyC": 49,
+      "rawVtable": "0xb4000076fe0774c0"
+    },
+    {
+      "owner": "StealTowerDamageLimitAbility",
+      "descriptor": "0x7810b4e4d0",
+      "address": "0x77b05e7db0",
+      "rawKeyC": 278,
+      "rawVtable": "0xb4000076fe0774c0"
+    },
+    {
+      "owner": "CritRateConvertCritEffectAbility",
+      "descriptor": "0x7810a95910",
+      "address": "0x77b05e0ad0",
+      "rawKeyC": 98,
+      "rawVtable": "0xb4000076fe0774c0"
+    },
+    {
+      "owner": "AttackDirConvertCritRateAbility",
+      "descriptor": "0x7810a94090",
+      "address": "0x77b05e0d50",
+      "rawKeyC": 277,
+      "rawVtable": "0xb4000076fe0774c0"
+    },
+    {
+      "owner": "AmplifySkillFuncChangeValuePropertyAbility",
+      "descriptor": "0x7810a961d0",
+      "address": "0x77b05e0fd0",
+      "rawKeyC": 266,
+      "rawVtable": "0xb4000076fe0774c0"
+    },
+    {
+      "owner": "EquipApplyRateAbility",
+      "descriptor": "0x7810a95ad0",
+      "address": "0x77b05e0af0",
+      "rawKeyC": 251,
+      "rawVtable": "0xb4000076fe0774c0"
+    },
+    {
+      "owner": "SpreadDamageAbility",
+      "descriptor": "0x7810a92b90",
+      "address": "0x77b05e0a10",
+      "rawKeyC": 216,
+      "rawVtable": "0xb4000076fe0774c0"
+    },
+    {
+      "owner": "ModifyDamageAbility",
+      "descriptor": "0x7810a97350",
+      "address": "0x77b05e0e90",
+      "rawKeyC": 199,
+      "rawVtable": "0xb4000076fe0774c0"
+    },
+    {
+      "owner": "StrikeBackAbility",
+      "descriptor": "0x7810a96550",
+      "address": "0x77b05e0d90",
+      "rawKeyC": 198,
+      "rawVtable": "0xb4000076fe0774c0"
+    },
+    {
+      "owner": "ShareProtectAbility",
+      "descriptor": "0x7810a76110",
+      "address": "0x77b05df710",
+      "rawKeyC": 260,
+      "rawVtable": "0xb4000076fe0774c0"
+    }
+  ],
+  "unfilteredFull32Keys": [
+    49,
+    71,
+    98,
+    198,
+    199,
+    216,
+    251,
+    260,
+    266,
+    277,
+    278
+  ],
+  "captures": [
+    {
+      "name": "buff-ability-class-cache",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:45:59.563564+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x77045aa9b0",
+        "length": 8,
+        "sha256": "3705ca2d4c87138c730ef7d9a8f141f3ae55192d17e7cd5a690ffa6929a27d72",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/buff-ability-class-cache.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "3705ca2d4c87138c730ef7d9a8f141f3ae55192d17e7cd5a690ffa6929a27d72",
+      "bytesHex": "1013a210780000b4",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/buff-ability-class-cache-end.bin",
+      "stable": true
+    },
+    {
+      "name": "buff-ability-child-cache",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:45:59.790371+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x77045ad508",
+        "length": 8,
+        "sha256": "610492b95b41509fa73bc0227a0d64692c8a15bc9a4996e8b39682e5e6521467",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/buff-ability-child-cache.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "610492b95b41509fa73bc0227a0d64692c8a15bc9a4996e8b39682e5e6521467",
+      "bytesHex": "906ba710780000b4",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/buff-ability-child-cache-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-desc-0x7810a21310",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:48:14.493089+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x7810a21310",
+        "length": 360,
+        "sha256": "51c4467b6be2d40bfe58ac147854b159da63f36367e1dcd1e84ed435f8b1b2b3",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-desc-0x7810a21310.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "51c4467b6be2d40bfe58ac147854b159da63f36367e1dcd1e84ed435f8b1b2b3",
+      "bytesHex": "b846fefd760000b41700000060000000504f7660770000b4385ed418550100000000000070000000700000000000000020dc6120780000b40000000020d86020df239effa7ffff6b1000000001000000f0be8290770000b400000000f0ba82900f417defa8ffff6b1000000001000000f0e28290770000b400000000f0e282900f1d7defa8ffff6b100000000100000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000006000000000000000000080010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000b85f220377000000",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-desc-0x7810a21310-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-name-0x7810a21310",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:48:14.600871+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x7760764f50",
+        "length": 23,
+        "sha256": "3c3461605956162fff8d384f51788fabe211281d2b7e43378004ac1d8e415103",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-name-0x7810a21310.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "3c3461605956162fff8d384f51788fabe211281d2b7e43378004ac1d8e415103",
+      "bytesHex": "5347536b696c6c3a3a427566664162696c6974794f626a",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-name-0x7810a21310-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-children-0x7810a21310",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:48:14.709637+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x782061dc20",
+        "length": 8,
+        "sha256": "610492b95b41509fa73bc0227a0d64692c8a15bc9a4996e8b39682e5e6521467",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-children-0x7810a21310.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "610492b95b41509fa73bc0227a0d64692c8a15bc9a4996e8b39682e5e6521467",
+      "bytesHex": "906ba710780000b4",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-children-0x7810a21310-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-desc-0x7810a76b90",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:48:14.815546+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x7810a76b90",
+        "length": 360,
+        "sha256": "e07ca069c7a5844ba0a9ea213f69adea0add8e5b3835c2082f27005f5f363633",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-desc-0x7810a76b90.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "e07ca069c7a5844ba0a9ea213f69adea0add8e5b3835c2082f27005f5f363633",
+      "bytesHex": "c035fefd760000b4100000004400000070437760770000b47132e009ffffffff00000000700000007000000000000000f0e76120780000b400000000f0e260200f189effa7ffff6b100000000b00000090778a90770000b40000000090728a906f8875efa8ffff6b1000000001000000f0688a90770000b400000000f0688a900f9775efa8ffff6b1000000002000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000060000000000000000000800100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-desc-0x7810a76b90-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-name-0x7810a76b90",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:48:14.926335+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x7760774370",
+        "length": 16,
+        "sha256": "b76ad41c85ef87790ccb6cb0ef59d42537f15bf10885376cfd537ab82a60b540",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-name-0x7810a76b90.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "b76ad41c85ef87790ccb6cb0ef59d42537f15bf10885376cfd537ab82a60b540",
+      "bytesHex": "437573746f6d4162696c6974794f626a",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-name-0x7810a76b90-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-children-0x7810a76b90",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:48:15.030331+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x782061e7f0",
+        "length": 88,
+        "sha256": "38acbd1c2f6b88460c0e41f396c013e1c36d2896f92b3d36e428f60f3bf2f057",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-children-0x7810a76b90.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "38acbd1c2f6b88460c0e41f396c013e1c36d2896f92b3d36e428f60f3bf2f057",
+      "bytesHex": "1061a710780000b45065a910780000b45073a910780000b4902ba910780000b4d05aa910780000b4d061a910780000b49040a910780000b41059a910780000b4d0e4b410780000b410f0b610780000b4d014b710780000b4",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-children-0x7810a76b90-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-desc-0x7810b714d0",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:48:15.139981+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x7810b714d0",
+        "length": 360,
+        "sha256": "94f056b7f09b458f56c18107249f27320673e8e892be6b1b455888db4011b52c",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-desc-0x7810b714d0.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "94f056b7f09b458f56c18107249f27320673e8e892be6b1b455888db4011b52c",
+      "bytesHex": "b846fefd760000b40e0000003c000000b09c5eb0770000b4ef8b868eb107000000000000980000009800000000000000000000000000000000000000000000000000000000000060000000000000000090db9e90770000b40000000090da9a906f2461efa8ffff6b1000000001000000f0cc9e90770000b400000000f0c89a900f3361efa8ffff6b1000000003000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000060000000000000000001800100909b5eb0770000b400000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000001c862b0377000000",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-desc-0x7810b714d0-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-name-0x7810b714d0",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:48:15.245573+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x77b05e9cb0",
+        "length": 14,
+        "sha256": "fba420731df6d57c374c7652ef19e135299c52a121334fc0dfa90f0787020880",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-name-0x7810b714d0.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "fba420731df6d57c374c7652ef19e135299c52a121334fc0dfa90f0787020880",
+      "bytesHex": "416464436f696e4162696c697479",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-name-0x7810b714d0-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-attr-0x77b05e9b90",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:51:45.053402+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x77b05e9b90",
+        "length": 16,
+        "sha256": "d288f267986a737acec279630f05865194437a959f6b9cbf969a25e004c3cb01",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-attr-0x77b05e9b90.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "d288f267986a737acec279630f05865194437a959f6b9cbf969a25e004c3cb01",
+      "bytesHex": "c07407fe760000b40100000047000000",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-attr-0x77b05e9b90-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-desc-0x7810b6f010",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:48:15.351824+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x7810b6f010",
+        "length": 360,
+        "sha256": "5b9c2ac9721c55aef26f2968bba8d4230faa09e4d3ba87ec223bc51e1e0b0f5f",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-desc-0x7810b6f010.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "5b9c2ac9721c55aef26f2968bba8d4230faa09e4d3ba87ec223bc51e1e0b0f5f",
+      "bytesHex": "b846fefd760000b40d00000038000000d09a5eb0770000b46f14b0b170090000000000009000000090000000000000000000000000000000000000000000000000000000000000600000000000000000b0d39e90770000b400000000b0d29a904f2c61efa8ffff6b1000000001000000b0c19e90770000b400000000b0c09a904f3e61efa8ffff6b1000000003000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000060000000000000000001800100b0995eb0770000b4000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000058852b0377000000",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-desc-0x7810b6f010-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-name-0x7810b6f010",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:48:15.457766+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x77b05e9ad0",
+        "length": 13,
+        "sha256": "3db9b0ae4105f669bd322627efab560f3e59165b961c9aacf1c0a47fbabcc77c",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-name-0x7810b6f010.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "3db9b0ae4105f669bd322627efab560f3e59165b961c9aacf1c0a47fbabcc77c",
+      "bytesHex": "4164644578704162696c697479",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-name-0x7810b6f010-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-attr-0x77b05e99b0",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:51:45.174652+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x77b05e99b0",
+        "length": 16,
+        "sha256": "afd2751e29b3eca8b8aba861d6680ac851b8069843a44a99b7d06a5613b9552a",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-attr-0x77b05e99b0.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "afd2751e29b3eca8b8aba861d6680ac851b8069843a44a99b7d06a5613b9552a",
+      "bytesHex": "c07407fe760000b40100000031000000",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-attr-0x77b05e99b0-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-desc-0x7810b4e4d0",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:48:15.567424+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x7810b4e4d0",
+        "length": 360,
+        "sha256": "30f9d90bdfead09dafa7ed0baee9772a18e300fca0ac47b13d393c3facf8ac68",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-desc-0x7810b4e4d0.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "30f9d90bdfead09dafa7ed0baee9772a18e300fca0ac47b13d393c3facf8ac68",
+      "bytesHex": "b846fefd760000b41c00000074000000d0357960770000b4a5cb88c6950a0000000000007800000078000000000000000000000000000000000000000000000000000000000000600000000000000000d0fb9b90770000b400000000d0fa9a902f0464efa8ffff6b1000000001000000f00e9c90770000b400000000f00a98900ff163efa8ffff6b1000000003000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000060000000000000000001800100b07d5eb0770000b4000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000008872a0377000000",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-desc-0x7810b4e4d0-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-name-0x7810b4e4d0",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:48:15.673202+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x77607935d0",
+        "length": 28,
+        "sha256": "03a50f1aa0752b44e75e8abd3be288957c4450bbbab1b8aa1691ed10120a5b75",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-name-0x7810b4e4d0.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "03a50f1aa0752b44e75e8abd3be288957c4450bbbab1b8aa1691ed10120a5b75",
+      "bytesHex": "537465616c546f77657244616d6167654c696d69744162696c697479",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-name-0x7810b4e4d0-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-attr-0x77b05e7db0",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:51:45.292144+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x77b05e7db0",
+        "length": 16,
+        "sha256": "f692c186f97406b9b61887731662e186b501adc7f2abb6bccb02acbdf8212e54",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-attr-0x77b05e7db0.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "f692c186f97406b9b61887731662e186b501adc7f2abb6bccb02acbdf8212e54",
+      "bytesHex": "c07407fe760000b40100000016010000",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-attr-0x77b05e7db0-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-desc-0x7810a95910",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:48:15.778320+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x7810a95910",
+        "length": 360,
+        "sha256": "73785157e6c9c886daf73424dcb777563f9c88d15aeda9988bedff635b010692",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-desc-0x7810a95910.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "73785157e6c9c886daf73424dcb777563f9c88d15aeda9988bedff635b010692",
+      "bytesHex": "b846fefd760000b4200000008400000010bf81f0780000b447d9e8cdff0a000000000000780000007800000000000000000000000000000000000000000000000000000000000060000000000000000050b58c90770000b40000000050b08890af4a73efa8ffff6b100000000100000050918c90770000b40000000050908890af6e73efa8ffff6b1000000003000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000060000000000000000001800100d00a5eb0770000b400000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000003486250377000000",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-desc-0x7810a95910-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-name-0x7810a95910",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:48:15.884287+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x78f081bf10",
+        "length": 32,
+        "sha256": "dce7d44ae8ea96debecbbd57c46a7f134d9724d44271b6f282bd75417cac306e",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-name-0x7810a95910.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "dce7d44ae8ea96debecbbd57c46a7f134d9724d44271b6f282bd75417cac306e",
+      "bytesHex": "4372697452617465436f6e76657274437269744566666563744162696c697479",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-name-0x7810a95910-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-attr-0x77b05e0ad0",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:51:45.404065+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x77b05e0ad0",
+        "length": 16,
+        "sha256": "be972a4f944addf71e7f174d73840f58884fc778de01b62b9d1e515a88e284ba",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-attr-0x77b05e0ad0.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "be972a4f944addf71e7f174d73840f58884fc778de01b62b9d1e515a88e284ba",
+      "bytesHex": "c07407fe760000b40100000062000000",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-attr-0x77b05e0ad0-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-desc-0x7810a94090",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:48:15.995263+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x7810a94090",
+        "length": 360,
+        "sha256": "6d9abbd15b646f0fc56411806e9b88e5e51db2c96ef029588c4bad3033c40714",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-desc-0x7810a94090.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "6d9abbd15b646f0fc56411806e9b88e5e51db2c96ef029588c4bad3033c40714",
+      "bytesHex": "b846fefd760000b41f00000080000000f0867760770000b4d0122a525804000000000000800000008000000000000000000000000000000000000000000000000000000000000060000000000000000070ad8c90770000b40000000070a888908f5273efa8ffff6b1000000001000000f08d8c90770000b400000000f08888900f7273efa8ffff6b1000000003000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000060000000000000000001800100500d5eb0770000b400000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000007085250377000000",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-desc-0x7810a94090-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-name-0x7810a94090",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:48:16.098957+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x77607786f0",
+        "length": 31,
+        "sha256": "5b9f79bb57e7d20b77d4ab960abd7aceac0f9820c673f64140fa8175a4a337b4",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-name-0x7810a94090.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "5b9f79bb57e7d20b77d4ab960abd7aceac0f9820c673f64140fa8175a4a337b4",
+      "bytesHex": "41747461636b446972436f6e7665727443726974526174654162696c697479",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-name-0x7810a94090-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-attr-0x77b05e0d50",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:51:45.529894+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x77b05e0d50",
+        "length": 16,
+        "sha256": "442dc6c736858c2830cbdaf8a159b8454bb12d94cb70b998ef9c1099b13cfee2",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-attr-0x77b05e0d50.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "442dc6c736858c2830cbdaf8a159b8454bb12d94cb70b998ef9c1099b13cfee2",
+      "bytesHex": "c07407fe760000b40100000015010000",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-attr-0x77b05e0d50-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-desc-0x7810a961d0",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:48:16.203817+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x7810a961d0",
+        "length": 360,
+        "sha256": "d666b763a427c1980421da5c7d680c3094f8fa5d0c3652b4ec8d7855ae8c6a04",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-desc-0x7810a961d0.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "d666b763a427c1980421da5c7d680c3094f8fa5d0c3652b4ec8d7855ae8c6a04",
+      "bytesHex": "b846fefd760000b42a000000ac00000050b981f0780000b461649f10e500000000000000800000008000000000000000000000000000000000000000000000000000000000000060000000000000000070a48c90770000b40000000070a088908f5b73efa8ffff6b100000000100000050be8c90770000b40000000050ba8890af4173efa8ffff6b1000000003000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000060000000000000000001800100d00f5eb0770000b40000000000000000000000000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000ac84250377000000",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-desc-0x7810a961d0-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-name-0x7810a961d0",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:48:16.309033+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x78f081b950",
+        "length": 42,
+        "sha256": "0da1c9dd0ef3dd9d3596e88142fe9f30d38673345963b2f2b68df43690851730",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-name-0x7810a961d0.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "0da1c9dd0ef3dd9d3596e88142fe9f30d38673345963b2f2b68df43690851730",
+      "bytesHex": "416d706c696679536b696c6c46756e634368616e676556616c756550726f70657274794162696c697479",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-name-0x7810a961d0-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-attr-0x77b05e0fd0",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:51:45.649962+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x77b05e0fd0",
+        "length": 16,
+        "sha256": "2ee7fd03dcd392d56e2a737b5fda2885bbcd19254d9630ee960cdd86f78f9b3e",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-attr-0x77b05e0fd0.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "2ee7fd03dcd392d56e2a737b5fda2885bbcd19254d9630ee960cdd86f78f9b3e",
+      "bytesHex": "c07407fe760000b4010000000a010000",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-attr-0x77b05e0fd0-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-desc-0x7810a95ad0",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:48:16.413632+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x7810a95ad0",
+        "length": 360,
+        "sha256": "82aa6eea86b12c221903adf573891c56bb0f025e85801551a456a004faf15c6b",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-desc-0x7810a95ad0.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "82aa6eea86b12c221903adf573891c56bb0f025e85801551a456a004faf15c6b",
+      "bytesHex": "b846fefd760000b41500000058000000f0897760770000b43ffa22c3620a0000000000007800000078000000000000000000000000000000000000000000000000000000000000600000000000000000909c8c90770000b400000000909888906f6373efa8ffff6b1000000001000000108f8c90770000b400000000108a8890ef7073efa8ffff6b1000000003000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000060000000000000000001800100f00a5eb0770000b40000000000000000000000000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000e883250377000000",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-desc-0x7810a95ad0-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-name-0x7810a95ad0",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:48:16.517121+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x77607789f0",
+        "length": 21,
+        "sha256": "f4a44a0b5656765de70056e3b0f4c3c22c8180ddbd1b186483716401006d6a4a",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-name-0x7810a95ad0.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "f4a44a0b5656765de70056e3b0f4c3c22c8180ddbd1b186483716401006d6a4a",
+      "bytesHex": "45717569704170706c79526174654162696c697479",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-name-0x7810a95ad0-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-attr-0x77b05e0af0",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:51:45.778021+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x77b05e0af0",
+        "length": 16,
+        "sha256": "b925cad773d3b045265788eec5bd746e78d3b5d15589c2800175ec8f6ab29b28",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-attr-0x77b05e0af0.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "b925cad773d3b045265788eec5bd746e78d3b5d15589c2800175ec8f6ab29b28",
+      "bytesHex": "c07407fe760000b401000000fb000000",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-attr-0x77b05e0af0-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-desc-0x7810a92b90",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:48:16.624135+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x7810a92b90",
+        "length": 360,
+        "sha256": "5c818e23868fcdd80d7edd018ecc69c7b45849dcd14dc4491e5d89f712e70fc3",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-desc-0x7810a92b90.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "5c818e23868fcdd80d7edd018ecc69c7b45849dcd14dc4491e5d89f712e70fc3",
+      "bytesHex": "b846fefd760000b41300000050000000a0857760770000b471b2c9bf2e0a000000000000d0000000d000000000000000000000000000000000000000000000000000000000000060000000000000000030998c90770000b40000000030988890cf6673efa8ffff6b1000000001000000b0948c90770000b400000000b09088904f6b73efa8ffff6b1000000003000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000060000000000000000001800100100a5eb0770000b400000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000002483250377000000",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-desc-0x7810a92b90-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-name-0x7810a92b90",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:48:16.732096+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x77607785a0",
+        "length": 19,
+        "sha256": "bb0fab000031b4559cc917d6973c2912f13f08d89ab21fac51851f65afd68655",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-name-0x7810a92b90.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "bb0fab000031b4559cc917d6973c2912f13f08d89ab21fac51851f65afd68655",
+      "bytesHex": "53707265616444616d6167654162696c697479",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-name-0x7810a92b90-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-attr-0x77b05e0a10",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:51:45.895616+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x77b05e0a10",
+        "length": 16,
+        "sha256": "1ff60f358dde135323e2cc3654079939e099cf5f35815526c9781f96b69af8b3",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-attr-0x77b05e0a10.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "1ff60f358dde135323e2cc3654079939e099cf5f35815526c9781f96b69af8b3",
+      "bytesHex": "c07407fe760000b401000000d8000000",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-attr-0x77b05e0a10-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-desc-0x7810a97350",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:48:16.838639+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x7810a97350",
+        "length": 360,
+        "sha256": "ea4ce1efc18334d4c2ffbc7f28bff0858803ac40439f726a7087fba9c76dc47b",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-desc-0x7810a97350.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "ea4ce1efc18334d4c2ffbc7f28bff0858803ac40439f726a7087fba9c76dc47b",
+      "bytesHex": "b846fefd760000b4130000005000000020877760770000b422a533184b010000000000008000000080000000000000000000000000000000000000000000000000000000000000600000000000000000f0968c90770000b400000000f09288900f6973efa8ffff6b1000000001000000d08c8c90770000b400000000d08888902f7373efa8ffff6b1000000003000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000060000000000000000001800100900e5eb0770000b400000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000006082250377000000",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-desc-0x7810a97350-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-name-0x7810a97350",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:48:16.942968+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x7760778720",
+        "length": 19,
+        "sha256": "072ca3da8a8c7d65682d791fb59ed1977445edf4ecd724a715d21c3515d377e7",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-name-0x7810a97350.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "072ca3da8a8c7d65682d791fb59ed1977445edf4ecd724a715d21c3515d377e7",
+      "bytesHex": "4d6f6469667944616d6167654162696c697479",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-name-0x7810a97350-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-attr-0x77b05e0e90",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:51:46.015014+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x77b05e0e90",
+        "length": 16,
+        "sha256": "e5dd7a577a5b9c33d20289d21cf84c2b25085016fc1662b95aaa801635eb7ee1",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-attr-0x77b05e0e90.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "e5dd7a577a5b9c33d20289d21cf84c2b25085016fc1662b95aaa801635eb7ee1",
+      "bytesHex": "c07407fe760000b401000000c7000000",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-attr-0x77b05e0e90-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-desc-0x7810a96550",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:48:17.050303+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x7810a96550",
+        "length": 360,
+        "sha256": "4da7565e51e6b53b994de0ce460a4b11d0c37b3b44ef4cd5c86c369533a0d711",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-desc-0x7810a96550.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "4da7565e51e6b53b994de0ce460a4b11d0c37b3b44ef4cd5c86c369533a0d711",
+      "bytesHex": "b846fefd760000b4110000004800000000897760770000b4009f3f130f01000000000000880000008800000000000000000000000000000000000000000000000000000000000060000000000000000050ac8c90770000b40000000050a88890af5373efa8ffff6b1000000001000000d09e8c90770000b400000000d09a88902f6173efa8ffff6b1000000003000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000060000000000000000001800100900d5eb0770000b400000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000009c81250377000000",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-desc-0x7810a96550-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-name-0x7810a96550",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:48:17.157244+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x7760778900",
+        "length": 17,
+        "sha256": "a20b0e003ce6d464200a6a40df4892bb8467724cf01905a4279c450b199e3102",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-name-0x7810a96550.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "a20b0e003ce6d464200a6a40df4892bb8467724cf01905a4279c450b199e3102",
+      "bytesHex": "537472696b654261636b4162696c697479",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-name-0x7810a96550-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-attr-0x77b05e0d90",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:51:46.130039+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x77b05e0d90",
+        "length": 16,
+        "sha256": "e9921f5428658e70deabd879727c2a571d8a6cfd4e1140db7699f911dc373b9e",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-attr-0x77b05e0d90.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "e9921f5428658e70deabd879727c2a571d8a6cfd4e1140db7699f911dc373b9e",
+      "bytesHex": "c07407fe760000b401000000c6000000",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-attr-0x77b05e0d90-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-desc-0x7810a76110",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:48:17.263247+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x7810a76110",
+        "length": 360,
+        "sha256": "72b81c03888d1c8f44b3c278e2f5768e65fd188fbc785029e5f370b53d267032",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-desc-0x7810a76110.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "72b81c03888d1c8f44b3c278e2f5768e65fd188fbc785029e5f370b53d267032",
+      "bytesHex": "b846fefd760000b4130000005000000060447760770000b4c19d2535d002000000000000c8000000c8000000000000000000000000000000000000000000000000000000000000600000000000000000f07a8a90770000b400000000f07a8a900f8575efa8ffff6b1000000001000000b04b8a90770000b400000000b04a8a904fb475efa8ffff6b100000000300000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000006000000000000000000180010010f75db0770000b4000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000070c1240377000000",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-desc-0x7810a76110-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-name-0x7810a76110",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:48:17.367686+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x7760774460",
+        "length": 19,
+        "sha256": "d4ac368c3c7735a247a5ad8c185d5f49efb7bbedd6f4d0557b9e5da05a14a87d",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-name-0x7810a76110.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "d4ac368c3c7735a247a5ad8c185d5f49efb7bbedd6f4d0557b9e5da05a14a87d",
+      "bytesHex": "536861726550726f746563744162696c697479",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-name-0x7810a76110-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-attr-0x77b05df710",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:51:46.243941+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x77b05df710",
+        "length": 16,
+        "sha256": "5d2241253fda69a626ad33e697f2d56f88ad824a79cbf49dd002b77f0bfada44",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-attr-0x77b05df710.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "5d2241253fda69a626ad33e697f2d56f88ad824a79cbf49dd002b77f0bfada44",
+      "bytesHex": "c07407fe760000b40100000004010000",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-attr-0x77b05df710-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-default-handle",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:51:46.580466+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x77045bdb58",
+        "length": 24,
+        "sha256": "2b68d342c1a3cca96605e535f1ee2b08f446357080293266b7aaa34d19dffbad",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-default-handle.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "2b68d342c1a3cca96605e535f1ee2b08f446357080293266b7aaa34d19dffbad",
+      "bytesHex": "000000000000000000000000000000000000000000000070",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-default-handle-end.bin",
+      "stable": true
+    },
+    {
+      "name": "factory-instance-cache",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:51:46.693002+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x77045bec90",
+        "length": 8,
+        "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-instance-cache.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "bytesHex": "0000000000000000",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/factory-instance-cache-end.bin",
+      "stable": true
+    },
+    {
+      "name": "original-adg-evaluator-code",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:34:23.610375+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x7703202370",
+        "length": 340,
+        "sha256": "68cd9b90a4383b4e9e98e891f43a86c4b5c3b15740822e1833e249cd386d8c78",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/original-adg-evaluator-code.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "68cd9b90a4383b4e9e98e891f43a86c4b5c3b15740822e1833e249cd386d8c78",
+      "bytesHex": "ff8301d1fe1300f9f85f03a9f65704a9f44f05a9e10300aaf30300aa344c4bb828a47d2935c05f381f01096be10200546ae24239e803142ae903152aca0200354890009060c20191086d46f900013fd60900001268b640b969c20239400700366a2655291f01096b28c1881a290080521f010a6b48b1881a68b600b9bf02096be000005408000014e9031f2ae803142a7fc20239bf02096b610000549f02086b60040054288500d00900ecd2e0230091e10313aaff1300b9084143f9e90f00f900013fd6f60313aac84640b81f390072e0020054f7031faaf8031faa0f0000140001178bbf020071e1079f1ae3230091e203142a080040f9080940f900013fd6680240b918070091f7b20191093940921f0309ebc2000054097d1e53e80316aa09feff34c80240f9eeffff17f44f45a9f65744a9f85f43a9fe1340f9ff830191c0035fd6e9031f2abf02096b80faff54d5ffff17",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/original-adg-evaluator-code-end.bin",
+      "stable": true
+    },
+    {
+      "name": "original-dynamic-parameter-code",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-11-02T23:34:23.723740+00:00",
+        "serial": "emulator-5568",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3986,
+        "address": "0x7702efdbac",
+        "length": 432,
+        "sha256": "73c7c05bb52ded3c8367a5ca13d76d93bab4f1d9f3b2023c966b4a3e1a7b52a2",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/original-dynamic-parameter-code.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sha256": "73c7c05bb52ded3c8367a5ca13d76d93bab4f1d9f3b2023c966b4a3e1a7b52a2",
+      "bytesHex": "ff0302d1fe1300f9fc6f03a9fa6704a9f85f05a9f65706a9f44f07a9089d00b0f40300aac0039052f303042a201da072f703032a08e544f9f503022af603012a00013fd6e0031f2abf4a0071e80c0054df0e0071a80c0054995a40f9790c00b4fa03162ad7020036480180525ba000b097e20491e1b30091a85a081be2a30091695340f9e3230091e00317aa1cf90211ff0b00b9e85b007920013fd6a0010036e80b40b91f05003140010054e90240f9280d088b180540b90a000014081680524867089b0849358b00c140b947000014081680524867089b0849358b18c140b9685340f9e1b30091e2a30091e3230091e00317aafc5b0079ff0b00b900013fd600010036e80b40b91f050031a0000054e90240f9280d088b170540b905000014081680524867089b0849358b170d41b9885a40f908a543b91f050071ab040054489d00f00900eed2ffff00a9084143f9e90f00f9e0230091e10314aa00013fd6081680528aa10090892e41291f2003d5c866a89b01e10291486147f929050011eb1300b9890a00b9e0230091e203152ae303172a00013fd6f703002ae00740f9800100b4080c40b9e91340b91f01096b",
+      "endPath": "/Users/teodev/Developer/hok-reference/android-runtime/fortitude-adg-native-iyea5wd8/capture/original-dynamic-parameter-code-end.bin",
+      "stable": true
+    }
+  ],
+  "relocations": [
+    {
+      "slotRva": "0x4acb0f8",
+      "targetRva": "0x2cb8d34"
+    },
+    {
+      "slotRva": "0x4a536d8",
+      "targetRva": "0x236c644"
+    },
+    {
+      "slotRva": "0x4b9f280",
+      "targetRva": "0x3c51cdc"
+    },
+    {
+      "slotRva": "0x4b9f270",
+      "targetRva": "0x3c51bf4"
+    },
+    {
+      "slotRva": "0x4ab8fb8",
+      "targetRva": "0x2b3ee08"
+    },
+    {
+      "slotRva": "0x4b6d400",
+      "targetRva": "0x39d5f00"
+    },
+    {
+      "slotRva": "0x49e3b30",
+      "targetRva": "0x3a6f53c"
+    },
+    {
+      "slotRva": "0x4b767f8",
+      "targetRva": "0x3a6f528"
+    },
+    {
+      "slotRva": "0x4a01fa0",
+      "targetRva": "0x2cb9090"
+    },
+    {
+      "slotRva": "0x4737c50",
+      "targetRva": "0x2cb8f38"
+    },
+    {
+      "slotRva": "0x4737c58",
+      "targetRva": "0x2cb8f50"
+    },
+    {
+      "slotRva": "0x4acb130",
+      "targetRva": "0x2cb8e98"
+    },
+    {
+      "slotRva": "0x4acb140",
+      "targetRva": "0x2cb8f44"
+    },
+    {
+      "slotRva": "0x4acb150",
+      "targetRva": "0x2cb8f4c"
+    }
+  ],
+  "code": [
+    {
+      "name": "Factory initialization and unmodified attr+C key",
+      "rva": "0x2b3ecb8",
+      "length": 284,
+      "sha256": "7a3bc4c1b322feebda4f6264278e92d842309d2481fa98487364b28382662e9a",
+      "bytesHex": "ff8301d1fe5f03a9f65704a9f44f05a90800ecd21f7c00a91f1800b9f30300aa080800f91f1c00b9e81300f968fc00b0ff7f01a9ff2b00b9ff2f00b9087d40f900013fd6a8f800b0f50300aa086d43f900013fd6080301b0f40300aa084141f9e1430091e00315aae20314aa23008052e4031f2a00013fd6e82f40b9c8020034f5031faa160301b0d7fb00d0e80b40f9007975f8c83a41f9e00700f9e10314aae2031f2a00013fd6080c40b9e9ce47f9e80700b9e1130091e2230091e00313aa20013fd6e82f40b9b5060091bf0208ebe3fdff5408008012e92f40b9080500111f01096ba3ffff54ff2f00b9e82b40b9c8000034680101b0ff2b00b9081947f9e043009100013fd6f44f45a9f65744a9fe5f43a9ff830191c0035fd6",
+      "assembly": [
+        "2b3ecb8: sub sp, sp, #0x60",
+        "2b3ecbc: stp x30, x23, [sp, #0x30]",
+        "2b3ecc0: stp x22, x21, [sp, #0x40]",
+        "2b3ecc4: stp x20, x19, [sp, #0x50]",
+        "2b3ecc8: mov x8, #0x6000000000000000",
+        "2b3eccc: stp xzr, xzr, [x0]",
+        "2b3ecd0: str wzr, [x0, #0x18]",
+        "2b3ecd4: mov x19, x0",
+        "2b3ecd8: str x8, [x0, #0x10]",
+        "2b3ecdc: str wzr, [x0, #0x1c]",
+        "2b3ece0: str x8, [sp, #0x20]",
+        "2b3ece4: adrp x8, #0x4acb000",
+        "2b3ece8: stp xzr, xzr, [sp, #0x10]",
+        "2b3ecec: str wzr, [sp, #0x28]",
+        "2b3ecf0: str wzr, [sp, #0x2c]",
+        "2b3ecf4: ldr x8, [x8, #0xf8]",
+        "2b3ecf8: blr x8",
+        "2b3ecfc: adrp x8, #0x4a53000",
+        "2b3ed00: mov x21, x0",
+        "2b3ed04: ldr x8, [x8, #0x6d8]",
+        "2b3ed08: blr x8",
+        "2b3ed0c: adrp x8, #0x4b9f000",
+        "2b3ed10: mov x20, x0",
+        "2b3ed14: ldr x8, [x8, #0x280]",
+        "2b3ed18: add x1, sp, #0x10",
+        "2b3ed1c: mov x0, x21",
+        "2b3ed20: mov x2, x20",
+        "2b3ed24: mov w3, #1",
+        "2b3ed28: mov w4, wzr",
+        "2b3ed2c: blr x8",
+        "2b3ed30: ldr w8, [sp, #0x2c]",
+        "2b3ed34: cbz w8, #0x2b3ed8c",
+        "2b3ed38: mov x21, xzr",
+        "2b3ed3c: adrp x22, #0x4b9f000",
+        "2b3ed40: adrp x23, #0x4ab8000",
+        "2b3ed44: ldr x8, [sp, #0x10]",
+        "2b3ed48: ldr x0, [x8, x21, lsl #3]",
+        "2b3ed4c: ldr x8, [x22, #0x270]",
+        "2b3ed50: str x0, [sp, #8]",
+        "2b3ed54: mov x1, x20",
+        "2b3ed58: mov w2, wzr",
+        "2b3ed5c: blr x8",
+        "2b3ed60: ldr w8, [x0, #0xc]",
+        "2b3ed64: ldr x9, [x23, #0xf98]",
+        "2b3ed68: str w8, [sp, #4]",
+        "2b3ed6c: add x1, sp, #4",
+        "2b3ed70: add x2, sp, #8",
+        "2b3ed74: mov x0, x19",
+        "2b3ed78: blr x9",
+        "2b3ed7c: ldr w8, [sp, #0x2c]",
+        "2b3ed80: add x21, x21, #1",
+        "2b3ed84: cmp x21, x8",
+        "2b3ed88: b.lo #0x2b3ed44",
+        "2b3ed8c: mov w8, #-1",
+        "2b3ed90: ldr w9, [sp, #0x2c]",
+        "2b3ed94: add w8, w8, #1",
+        "2b3ed98: cmp w8, w9",
+        "2b3ed9c: b.lo #0x2b3ed90",
+        "2b3eda0: str wzr, [sp, #0x2c]",
+        "2b3eda4: ldr w8, [sp, #0x28]",
+        "2b3eda8: cbz w8, #0x2b3edc0",
+        "2b3edac: adrp x8, #0x4b6b000",
+        "2b3edb0: str wzr, [sp, #0x28]",
+        "2b3edb4: ldr x8, [x8, #0xe30]",
+        "2b3edb8: add x0, sp, #0x10",
+        "2b3edbc: blr x8",
+        "2b3edc0: ldp x20, x19, [sp, #0x50]",
+        "2b3edc4: ldp x22, x21, [sp, #0x40]",
+        "2b3edc8: ldp x30, x23, [sp, #0x30]",
+        "2b3edcc: add sp, sp, #0x60",
+        "2b3edd0: ret "
+      ]
+    },
+    {
+      "name": "Recursive descendant filter",
+      "rva": "0x3c51cdc",
+      "length": 284,
+      "sha256": "4f425beb7f2ae078f1bf2a7715ba4e58fef8eff5aa55d74f19661242ab6dded5",
+      "bytesHex": "ffc301d1fd7b01a9fc6f02a9fa6703a9f85f04a9f65705a9f44f06a9080040f9f303042af403032af50300aaf60302aaf70301aa081d40f900013fd640000036d4010037687a00d062020012e00315aae10316aa083941f900013fd6e00000b4687a0090e1230091e00317aaf50700f908c940f900013fd6a84e40b90804003499a3fe907aa1fe90fba3fef0fd031faa395b0b91787a00d05a7704917bbf1991a81a40f9e09efef000f82c91e10319aa1c797df8087d0090e2031aaae4031baa084d43f99f0300f1e3079f1a00013fd6084341f98302001264020012e0031caae10317aae20316aa00013fd6a84e40b9bd070091bf0308eb43fdff54f44f46a9f65745a9f85f44a9fa6743a9fc6f42a9fd7b41a9ffc30191c0035fd6",
+      "assembly": [
+        "3c51cdc: sub sp, sp, #0x70",
+        "3c51ce0: stp x29, x30, [sp, #0x10]",
+        "3c51ce4: stp x28, x27, [sp, #0x20]",
+        "3c51ce8: stp x26, x25, [sp, #0x30]",
+        "3c51cec: stp x24, x23, [sp, #0x40]",
+        "3c51cf0: stp x22, x21, [sp, #0x50]",
+        "3c51cf4: stp x20, x19, [sp, #0x60]",
+        "3c51cf8: ldr x8, [x0]",
+        "3c51cfc: mov w19, w4",
+        "3c51d00: mov w20, w3",
+        "3c51d04: mov x21, x0",
+        "3c51d08: mov x22, x2",
+        "3c51d0c: mov x23, x1",
+        "3c51d10: ldr x8, [x8, #0x38]",
+        "3c51d14: blr x8",
+        "3c51d18: tbz w0, #0, #0x3c51d20",
+        "3c51d1c: tbnz w20, #0, #0x3c51d54",
+        "3c51d20: adrp x8, #0x4b9f000",
+        "3c51d24: and w2, w19, #1",
+        "3c51d28: mov x0, x21",
+        "3c51d2c: mov x1, x22",
+        "3c51d30: ldr x8, [x8, #0x270]",
+        "3c51d34: blr x8",
+        "3c51d38: cbz x0, #0x3c51d54",
+        "3c51d3c: adrp x8, #0x4b9d000",
+        "3c51d40: add x1, sp, #8",
+        "3c51d44: mov x0, x23",
+        "3c51d48: str x21, [sp, #8]",
+        "3c51d4c: ldr x8, [x8, #0x190]",
+        "3c51d50: blr x8",
+        "3c51d54: ldr w8, [x21, #0x4c]",
+        "3c51d58: cbz w8, #0x3c51dd8",
+        "3c51d5c: adrp x25, #0x10c1000",
+        "3c51d60: adrp x26, #0x107d000",
+        "3c51d64: adrp x27, #0x10d0000",
+        "3c51d68: mov x29, xzr",
+        "3c51d6c: add x25, x25, #0x2d6",
+        "3c51d70: adrp x24, #0x4b9f000",
+        "3c51d74: add x26, x26, #0x11d",
+        "3c51d78: add x27, x27, #0x66f",
+        "3c51d7c: ldr x8, [x21, #0x30]",
+        "3c51d80: adrp x0, #0x1030000",
+        "3c51d84: add x0, x0, #0xb3e",
+        "3c51d88: mov x1, x25",
+        "3c51d8c: ldr x28, [x8, x29, lsl #3]",
+        "3c51d90: adrp x8, #0x4bf1000",
+        "3c51d94: mov x2, x26",
+        "3c51d98: mov x4, x27",
+        "3c51d9c: ldr x8, [x8, #0x698]",
+        "3c51da0: cmp x28, #0",
+        "3c51da4: cset w3, ne",
+        "3c51da8: blr x8",
+        "3c51dac: ldr x8, [x24, #0x280]",
+        "3c51db0: and w3, w20, #1",
+        "3c51db4: and w4, w19, #1",
+        "3c51db8: mov x0, x28",
+        "3c51dbc: mov x1, x23",
+        "3c51dc0: mov x2, x22",
+        "3c51dc4: blr x8",
+        "3c51dc8: ldr w8, [x21, #0x4c]",
+        "3c51dcc: add x29, x29, #1",
+        "3c51dd0: cmp x29, x8",
+        "3c51dd4: b.lo #0x3c51d7c",
+        "3c51dd8: ldp x20, x19, [sp, #0x60]",
+        "3c51ddc: ldp x22, x21, [sp, #0x50]",
+        "3c51de0: ldp x24, x23, [sp, #0x40]",
+        "3c51de4: ldp x26, x25, [sp, #0x30]",
+        "3c51de8: ldp x28, x27, [sp, #0x20]",
+        "3c51dec: ldp x29, x30, [sp, #0x10]",
+        "3c51df0: add sp, sp, #0x70",
+        "3c51df4: ret "
+      ]
+    },
+    {
+      "name": "Local attribute identity lookup",
+      "rva": "0x3c51bf4",
+      "length": 232,
+      "sha256": "4db733107d509858759921fc9ba0b77b71b3bbbe6040c07caa260b01e0bd0add",
+      "bytesHex": "fe0f1cf8f85f01a9f65702a9f44f03a9081041b9f503022af30300aaf40301aa1f390072c0020054f7031faa78520491097d1e53e80318aa49000034080340f9167977f8c80240f9e00316aa080940f900013fd6080040f9e10314aa085d40f900013fd620030037681241b9f706009109394092ff0209ebc3fdff5455020036688e40b908020034f5031faaf7031faa787a00d0683a40f9e10314aae2031f2a006975f8083b41f900013fd6a00100b5688e40b9f7060091b5420091ff0208eba3feff54f6031faae00316aaf44f43a9f65742a9f85f41a9fe0744f8c0035fd6f60300aaf9ffff17",
+      "assembly": [
+        "3c51bf4: str x30, [sp, #-0x40]!",
+        "3c51bf8: stp x24, x23, [sp, #0x10]",
+        "3c51bfc: stp x22, x21, [sp, #0x20]",
+        "3c51c00: stp x20, x19, [sp, #0x30]",
+        "3c51c04: ldr w8, [x0, #0x110]",
+        "3c51c08: mov w21, w2",
+        "3c51c0c: mov x19, x0",
+        "3c51c10: mov x20, x1",
+        "3c51c14: tst w8, #0x7fff",
+        "3c51c18: b.eq #0x3c51c70",
+        "3c51c1c: mov x23, xzr",
+        "3c51c20: add x24, x19, #0x114",
+        "3c51c24: lsr w9, w8, #0x1e",
+        "3c51c28: mov x8, x24",
+        "3c51c2c: cbz w9, #0x3c51c34",
+        "3c51c30: ldr x8, [x24]",
+        "3c51c34: ldr x22, [x8, x23, lsl #3]",
+        "3c51c38: ldr x8, [x22]",
+        "3c51c3c: mov x0, x22",
+        "3c51c40: ldr x8, [x8, #0x10]",
+        "3c51c44: blr x8",
+        "3c51c48: ldr x8, [x0]",
+        "3c51c4c: mov x1, x20",
+        "3c51c50: ldr x8, [x8, #0xb8]",
+        "3c51c54: blr x8",
+        "3c51c58: tbnz w0, #0, #0x3c51cbc",
+        "3c51c5c: ldr w8, [x19, #0x110]",
+        "3c51c60: add x23, x23, #1",
+        "3c51c64: and x9, x8, #0x7fff",
+        "3c51c68: cmp x23, x9",
+        "3c51c6c: b.lo #0x3c51c24",
+        "3c51c70: tbz w21, #0, #0x3c51cb8",
+        "3c51c74: ldr w8, [x19, #0x8c]",
+        "3c51c78: cbz w8, #0x3c51cb8",
+        "3c51c7c: mov x21, xzr",
+        "3c51c80: mov x23, xzr",
+        "3c51c84: adrp x24, #0x4b9f000",
+        "3c51c88: ldr x8, [x19, #0x70]",
+        "3c51c8c: mov x1, x20",
+        "3c51c90: mov w2, wzr",
+        "3c51c94: ldr x0, [x8, x21]",
+        "3c51c98: ldr x8, [x24, #0x270]",
+        "3c51c9c: blr x8",
+        "3c51ca0: cbnz x0, #0x3c51cd4",
+        "3c51ca4: ldr w8, [x19, #0x8c]",
+        "3c51ca8: add x23, x23, #1",
+        "3c51cac: add x21, x21, #0x10",
+        "3c51cb0: cmp x23, x8",
+        "3c51cb4: b.lo #0x3c51c88",
+        "3c51cb8: mov x22, xzr",
+        "3c51cbc: mov x0, x22",
+        "3c51cc0: ldp x20, x19, [sp, #0x30]",
+        "3c51cc4: ldp x22, x21, [sp, #0x20]",
+        "3c51cc8: ldp x24, x23, [sp, #0x10]",
+        "3c51ccc: ldr x30, [sp], #0x40",
+        "3c51cd0: ret ",
+        "3c51cd4: mov x22, x0",
+        "3c51cd8: b #0x3c51cbc"
+      ]
+    },
+    {
+      "name": "Factory lookup/miss/default prototype",
+      "rva": "0x2b3ee08",
+      "length": 380,
+      "sha256": "442859b0c176d51780bcc6d602d3e776ff68bbb5110b3eabd001eed7fa7dcf5d",
+      "bytesHex": "ff0301d1fe1300f9f44f03a9f30308aa08f80090e02f00b908c946f900013fd6c8fb00d0e1b30091e2a30091e3230091f40300aaff0b00b908ad47f900013fd6a0030036e80b40b91f05003140030054890240f9e1031faa2811088b000540f9080040f9091940f9e823009120013fd6e00740f9400400b4080040f9080d40f900013fd668fc00b0f40300aa087d40f900013fd6e10300aa880240f9085d40f9e00314aa00013fd6a0020036e823009115000014681101f00900eed27f7e00a908ad45f9690a00f9680500b4691101f00a0d40b92b614bb95f010b6bc10400540a0940b9680200f920d9c23d490500116082803c090900b91f000014681101f008612d910a00eed2090140f97f7e00a96a0a00f9690100b42a0d40b90b0940b95f010b6be10000542a0940b9690200f90081c03c480500116082803c280900b9e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6f44f43a9fe1340f9",
+      "assembly": [
+        "2b3ee08: sub sp, sp, #0x40",
+        "2b3ee0c: str x30, [sp, #0x20]",
+        "2b3ee10: stp x20, x19, [sp, #0x30]",
+        "2b3ee14: mov x19, x8",
+        "2b3ee18: adrp x8, #0x4a3e000",
+        "2b3ee1c: str w0, [sp, #0x2c]",
+        "2b3ee20: ldr x8, [x8, #0xd90]",
+        "2b3ee24: blr x8",
+        "2b3ee28: adrp x8, #0x4ab8000",
+        "2b3ee2c: add x1, sp, #0x2c",
+        "2b3ee30: add x2, sp, #0x28",
+        "2b3ee34: add x3, sp, #8",
+        "2b3ee38: mov x20, x0",
+        "2b3ee3c: str wzr, [sp, #8]",
+        "2b3ee40: ldr x8, [x8, #0xf58]",
+        "2b3ee44: blr x8",
+        "2b3ee48: tbz w0, #0, #0x2b3eebc",
+        "2b3ee4c: ldr w8, [sp, #8]",
+        "2b3ee50: cmn w8, #1",
+        "2b3ee54: b.eq #0x2b3eebc",
+        "2b3ee58: ldr x9, [x20]",
+        "2b3ee5c: mov x1, xzr",
+        "2b3ee60: add x8, x9, x8, lsl #4",
+        "2b3ee64: ldr x0, [x8, #8]",
+        "2b3ee68: ldr x8, [x0]",
+        "2b3ee6c: ldr x9, [x8, #0x30]",
+        "2b3ee70: add x8, sp, #8",
+        "2b3ee74: blr x9",
+        "2b3ee78: ldr x0, [sp, #8]",
+        "2b3ee7c: cbz x0, #0x2b3ef04",
+        "2b3ee80: ldr x8, [x0]",
+        "2b3ee84: ldr x8, [x8, #0x18]",
+        "2b3ee88: blr x8",
+        "2b3ee8c: adrp x8, #0x4acb000",
+        "2b3ee90: mov x20, x0",
+        "2b3ee94: ldr x8, [x8, #0xf8]",
+        "2b3ee98: blr x8",
+        "2b3ee9c: mov x1, x0",
+        "2b3eea0: ldr x8, [x20]",
+        "2b3eea4: ldr x8, [x8, #0xb8]",
+        "2b3eea8: mov x0, x20",
+        "2b3eeac: blr x8",
+        "2b3eeb0: tbz w0, #0, #0x2b3ef04",
+        "2b3eeb4: add x8, sp, #8",
+        "2b3eeb8: b #0x2b3ef0c",
+        "2b3eebc: adrp x8, #0x4d6d000",
+        "2b3eec0: mov x9, #0x7000000000000000",
+        "2b3eec4: stp xzr, xzr, [x19]",
+        "2b3eec8: ldr x8, [x8, #0xb58]",
+        "2b3eecc: str x9, [x19, #0x10]",
+        "2b3eed0: cbz x8, #0x2b3ef7c",
+        "2b3eed4: adrp x9, #0x4d6d000",
+        "2b3eed8: ldr w10, [x8, #0xc]",
+        "2b3eedc: ldr w11, [x9, #0xb60]",
+        "2b3eee0: cmp w10, w11",
+        "2b3eee4: b.ne #0x2b3ef7c",
+        "2b3eee8: ldr w10, [x8, #8]",
+        "2b3eeec: str x8, [x19]",
+        "2b3eef0: ldr q0, [x9, #0xb60]",
+        "2b3eef4: add w9, w10, #1",
+        "2b3eef8: stur q0, [x19, #8]",
+        "2b3eefc: str w9, [x8, #8]",
+        "2b3ef00: b #0x2b3ef7c",
+        "2b3ef04: adrp x8, #0x4d6d000",
+        "2b3ef08: add x8, x8, #0xb58",
+        "2b3ef0c: mov x10, #0x7000000000000000",
+        "2b3ef10: ldr x9, [x8]",
+        "2b3ef14: stp xzr, xzr, [x19]",
+        "2b3ef18: str x10, [x19, #0x10]",
+        "2b3ef1c: cbz x9, #0x2b3ef48",
+        "2b3ef20: ldr w10, [x9, #0xc]",
+        "2b3ef24: ldr w11, [x8, #8]",
+        "2b3ef28: cmp w10, w11",
+        "2b3ef2c: b.ne #0x2b3ef48",
+        "2b3ef30: ldr w10, [x9, #8]",
+        "2b3ef34: str x9, [x19]",
+        "2b3ef38: ldur q0, [x8, #8]",
+        "2b3ef3c: add w8, w10, #1",
+        "2b3ef40: stur q0, [x19, #8]",
+        "2b3ef44: str w8, [x9, #8]",
+        "2b3ef48: ldr x0, [sp, #8]",
+        "2b3ef4c: cbz x0, #0x2b3ef7c",
+        "2b3ef50: ldr w8, [x0, #0xc]",
+        "2b3ef54: ldr w9, [sp, #0x10]",
+        "2b3ef58: cmp w8, w9",
+        "2b3ef5c: b.ne #0x2b3ef7c",
+        "2b3ef60: ldr w8, [x0, #8]",
+        "2b3ef64: subs w8, w8, #1",
+        "2b3ef68: str w8, [x0, #8]",
+        "2b3ef6c: b.ne #0x2b3ef7c",
+        "2b3ef70: ldr x8, [x0]",
+        "2b3ef74: ldr x8, [x8, #0x10]",
+        "2b3ef78: blr x8",
+        "2b3ef7c: ldp x20, x19, [sp, #0x30]",
+        "2b3ef80: ldr x30, [sp, #0x20]"
+      ]
+    },
+    {
+      "name": "Unit creation and generic fallback",
+      "rva": "0x280e10c",
+      "length": 488,
+      "sha256": "430ed379226cc1caa9e204ddf4effa66dbfb7656ab6041fd9886feac943cae6e",
+      "bytesHex": "ff4301d1fe5f02a9f65703a9f44f04a9f503032af30308aaf60301aaf40300aa0800eed25f4004717f7e00a9680a00f9c0040054481501d009dd47f9e8230091e003022a20013fd6e00740f9600000b5e81340b9e8020034e003c13c600200f96082803c600200b4080c40b90900261e1f01096b81000054080840b908050011080800b9080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6770240f9b70000b4e80e40b9690a40b91f01096ba0060054e81a01f0090142f9e8230091e0031faa20013fd6680240f9e00740f9690a40b91f0100ebc1000054ea1340b93f010a6b61000054e00308aa19000014a80100b40a0d40b95f01096b41010054090940b929050071090900b9c1000054090140f9290940f9e00308aa20013fd6e00740f9e003c13c600200f96082803c000100b4080c40b90900261e1f01096b81000054080840b908050011080800b9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6770240f9e80240f9083540f9e00317aae10316aae203152a00013fd6e80240f9083940f9e00317aa00013fd6281401b08042009108e140f9e10313aa00013fd6f44f44a9f65743a9fe5f42a9ff430191c0035fd6",
+      "assembly": [
+        "280e10c: sub sp, sp, #0x50",
+        "280e110: stp x30, x23, [sp, #0x20]",
+        "280e114: stp x22, x21, [sp, #0x30]",
+        "280e118: stp x20, x19, [sp, #0x40]",
+        "280e11c: mov w21, w3",
+        "280e120: mov x19, x8",
+        "280e124: mov x22, x1",
+        "280e128: mov x20, x0",
+        "280e12c: mov x8, #0x7000000000000000",
+        "280e130: cmp w2, #0x110",
+        "280e134: stp xzr, xzr, [x19]",
+        "280e138: str x8, [x19, #0x10]",
+        "280e13c: b.eq #0x280e1d4",
+        "280e140: adrp x8, #0x4ab8000",
+        "280e144: ldr x9, [x8, #0xfb8]",
+        "280e148: add x8, sp, #8",
+        "280e14c: mov w0, w2",
+        "280e150: blr x9",
+        "280e154: ldr x0, [sp, #8]",
+        "280e158: cbnz x0, #0x280e164",
+        "280e15c: ldr w8, [sp, #0x10]",
+        "280e160: cbz w8, #0x280e1bc",
+        "280e164: ldur q0, [sp, #0x10]",
+        "280e168: str x0, [x19]",
+        "280e16c: stur q0, [x19, #8]",
+        "280e170: cbz x0, #0x280e1bc",
+        "280e174: ldr w8, [x0, #0xc]",
+        "280e178: fmov w9, s0",
+        "280e17c: cmp w8, w9",
+        "280e180: b.ne #0x280e190",
+        "280e184: ldr w8, [x0, #8]",
+        "280e188: add w8, w8, #1",
+        "280e18c: str w8, [x0, #8]",
+        "280e190: ldr w8, [x0, #0xc]",
+        "280e194: ldr w9, [sp, #0x10]",
+        "280e198: cmp w8, w9",
+        "280e19c: b.ne #0x280e1bc",
+        "280e1a0: ldr w8, [x0, #8]",
+        "280e1a4: subs w8, w8, #1",
+        "280e1a8: str w8, [x0, #8]",
+        "280e1ac: b.ne #0x280e1bc",
+        "280e1b0: ldr x8, [x0]",
+        "280e1b4: ldr x8, [x8, #0x10]",
+        "280e1b8: blr x8",
+        "280e1bc: ldr x23, [x19]",
+        "280e1c0: cbz x23, #0x280e1d4",
+        "280e1c4: ldr w8, [x23, #0xc]",
+        "280e1c8: ldr w9, [x19, #8]",
+        "280e1cc: cmp w8, w9",
+        "280e1d0: b.eq #0x280e2a4",
+        "280e1d4: adrp x8, #0x4b6d000",
+        "280e1d8: ldr x9, [x8, #0x400]",
+        "280e1dc: add x8, sp, #8",
+        "280e1e0: mov x0, xzr",
+        "280e1e4: blr x9",
+        "280e1e8: ldr x8, [x19]",
+        "280e1ec: ldr x0, [sp, #8]",
+        "280e1f0: ldr w9, [x19, #8]",
+        "280e1f4: cmp x8, x0",
+        "280e1f8: b.ne #0x280e210",
+        "280e1fc: ldr w10, [sp, #0x10]",
+        "280e200: cmp w9, w10",
+        "280e204: b.ne #0x280e210",
+        "280e208: mov x0, x8",
+        "280e20c: b #0x280e270",
+        "280e210: cbz x8, #0x280e244",
+        "280e214: ldr w10, [x8, #0xc]",
+        "280e218: cmp w10, w9",
+        "280e21c: b.ne #0x280e244",
+        "280e220: ldr w9, [x8, #8]",
+        "280e224: subs w9, w9, #1",
+        "280e228: str w9, [x8, #8]",
+        "280e22c: b.ne #0x280e244",
+        "280e230: ldr x9, [x8]",
+        "280e234: ldr x9, [x9, #0x10]",
+        "280e238: mov x0, x8",
+        "280e23c: blr x9",
+        "280e240: ldr x0, [sp, #8]",
+        "280e244: ldur q0, [sp, #0x10]",
+        "280e248: str x0, [x19]",
+        "280e24c: stur q0, [x19, #8]",
+        "280e250: cbz x0, #0x280e270",
+        "280e254: ldr w8, [x0, #0xc]",
+        "280e258: fmov w9, s0",
+        "280e25c: cmp w8, w9",
+        "280e260: b.ne #0x280e270",
+        "280e264: ldr w8, [x0, #8]",
+        "280e268: add w8, w8, #1",
+        "280e26c: str w8, [x0, #8]",
+        "280e270: cbz x0, #0x280e2a0",
+        "280e274: ldr w8, [x0, #0xc]",
+        "280e278: ldr w9, [sp, #0x10]",
+        "280e27c: cmp w8, w9",
+        "280e280: b.ne #0x280e2a0",
+        "280e284: ldr w8, [x0, #8]",
+        "280e288: subs w8, w8, #1",
+        "280e28c: str w8, [x0, #8]",
+        "280e290: b.ne #0x280e2a0",
+        "280e294: ldr x8, [x0]",
+        "280e298: ldr x8, [x8, #0x10]",
+        "280e29c: blr x8",
+        "280e2a0: ldr x23, [x19]",
+        "280e2a4: ldr x8, [x23]",
+        "280e2a8: ldr x8, [x8, #0x68]",
+        "280e2ac: mov x0, x23",
+        "280e2b0: mov x1, x22",
+        "280e2b4: mov w2, w21",
+        "280e2b8: blr x8",
+        "280e2bc: ldr x8, [x23]",
+        "280e2c0: ldr x8, [x8, #0x70]",
+        "280e2c4: mov x0, x23",
+        "280e2c8: blr x8",
+        "280e2cc: adrp x8, #0x4a93000",
+        "280e2d0: add x0, x20, #0x10",
+        "280e2d4: ldr x8, [x8, #0x1c0]",
+        "280e2d8: mov x1, x19",
+        "280e2dc: blr x8",
+        "280e2e0: ldp x20, x19, [sp, #0x40]",
+        "280e2e4: ldp x22, x21, [sp, #0x30]",
+        "280e2e8: ldp x30, x23, [sp, #0x20]",
+        "280e2ec: add sp, sp, #0x50",
+        "280e2f0: ret "
+      ]
+    },
+    {
+      "name": "Generic unit pooled factory",
+      "rva": "0x39d5f00",
+      "length": 172,
+      "sha256": "d6cbbb7971bef4aee834720fad5118a4519bf7fe2be7f93e44b06f9ab06fc6f8",
+      "bytesHex": "fe5fbda9f65701a9f44f02a9f30308aaa88c00d0f40300aa081946f900013fd6698000d0a88700d029c12c91f50300aa087d40f9365d40a900013fd6a88c00d0e40300aae00315aae10314aae20316aae30317aa08ed46f9050e805200013fd60800eed27f7e00a9680a00f9800100b4088400f0f40300aa084143f9e00313aae10314aa00013fd6880e40b9680a00b9880a40b908050011880a00b9f44f42a9f65741a9fe5fc3a8c0035fd6",
+      "assembly": [
+        "39d5f00: stp x30, x23, [sp, #-0x30]!",
+        "39d5f04: stp x22, x21, [sp, #0x10]",
+        "39d5f08: stp x20, x19, [sp, #0x20]",
+        "39d5f0c: mov x19, x8",
+        "39d5f10: adrp x8, #0x4b6b000",
+        "39d5f14: mov x20, x0",
+        "39d5f18: ldr x8, [x8, #0xc30]",
+        "39d5f1c: blr x8",
+        "39d5f20: adrp x9, #0x49e3000",
+        "39d5f24: adrp x8, #0x4acb000",
+        "39d5f28: add x9, x9, #0xb30",
+        "39d5f2c: mov x21, x0",
+        "39d5f30: ldr x8, [x8, #0xf8]",
+        "39d5f34: ldp x22, x23, [x9]",
+        "39d5f38: blr x8",
+        "39d5f3c: adrp x8, #0x4b6b000",
+        "39d5f40: mov x4, x0",
+        "39d5f44: mov x0, x21",
+        "39d5f48: mov x1, x20",
+        "39d5f4c: mov x2, x22",
+        "39d5f50: mov x3, x23",
+        "39d5f54: ldr x8, [x8, #0xdd8]",
+        "39d5f58: mov w5, #0x70",
+        "39d5f5c: blr x8",
+        "39d5f60: mov x8, #0x7000000000000000",
+        "39d5f64: stp xzr, xzr, [x19]",
+        "39d5f68: str x8, [x19, #0x10]",
+        "39d5f6c: cbz x0, #0x39d5f9c",
+        "39d5f70: adrp x8, #0x4a58000",
+        "39d5f74: mov x20, x0",
+        "39d5f78: ldr x8, [x8, #0x680]",
+        "39d5f7c: mov x0, x19",
+        "39d5f80: mov x1, x20",
+        "39d5f84: blr x8",
+        "39d5f88: ldr w8, [x20, #0xc]",
+        "39d5f8c: str w8, [x19, #8]",
+        "39d5f90: ldr w8, [x20, #8]",
+        "39d5f94: add w8, w8, #1",
+        "39d5f98: str w8, [x20, #8]",
+        "39d5f9c: ldp x20, x19, [sp, #0x20]",
+        "39d5fa0: ldp x22, x21, [sp, #0x10]",
+        "39d5fa4: ldp x30, x23, [sp], #0x30",
+        "39d5fa8: ret "
+      ]
+    },
+    {
+      "name": "Ctor placement wrapper",
+      "rva": "0x3a6f53c",
+      "length": 12,
+      "sha256": "b1df96c71a4bc5d333b5a9ade419e4ec04302baa6e8facef86e8d26f5011d61d",
+      "bytesHex": "288800f002fd43f940001fd6",
+      "assembly": [
+        "3a6f53c: adrp x8, #0x4b76000",
+        "3a6f540: ldr x2, [x8, #0x7f8]",
+        "3a6f544: br x2"
+      ]
+    },
+    {
+      "name": "Ctor pair thunk",
+      "rva": "0x3a6f528",
+      "length": 20,
+      "sha256": "e2b8214b5f21253a43e9e5b7a01f8de844578a3119c9cbe60b5450966e516e2e",
+      "bytesHex": "e00301aa817c00d021803e91020e80525af29317",
+      "assembly": [
+        "3a6f528: mov x0, x1",
+        "3a6f52c: adrp x1, #0x4a01000",
+        "3a6f530: add x1, x1, #0xfa0",
+        "3a6f534: mov w2, #0x70",
+        "3a6f538: b #0x1f6bea0"
+      ]
+    },
+    {
+      "name": "Generic constructor entry wrapper",
+      "rva": "0x2cb9090",
+      "length": 4,
+      "sha256": "3cbc78c11f1f264a24529244abec1306722536842231d355b9c4289d1e06666d",
+      "bytesHex": "c9ffff17",
+      "assembly": [
+        "2cb9090: b #0x2cb8fb4"
+      ]
+    },
+    {
+      "name": "Generic BuffAbilityObj constructor",
+      "rva": "0x2cb8fb4",
+      "length": 156,
+      "sha256": "27a864db8f92b64eecf8ddee5c75f22a9eb12b74d95450ab08d38a1ee0ca662a",
+      "bytesHex": "fe5fbda9f65701a9f44f02a968e700f0f30300aa08a13c911f0800b9080000f9aecbca9788e700907f0e00b908c10291680200f9e00313aaa8cbca97e8d300f0f40313aa08a12f91f70313aa7f2a00b9f60313aa9f0e01f8680200f90800ecd27fa201a97f2e00b97fa203a90800eed2ff0e03f87f4a00b97f4e00b9df8e05f87f2206a9e00313aa94cbca97f44f42a9f65741a9fe5fc3a8c0035fd6",
+      "assembly": [
+        "2cb8fb4: stp x30, x23, [sp, #-0x30]!",
+        "2cb8fb8: stp x22, x21, [sp, #0x10]",
+        "2cb8fbc: stp x20, x19, [sp, #0x20]",
+        "2cb8fc0: adrp x8, #0x49a7000",
+        "2cb8fc4: mov x19, x0",
+        "2cb8fc8: add x8, x8, #0xf28",
+        "2cb8fcc: str wzr, [x0, #8]",
+        "2cb8fd0: str x8, [x0]",
+        "2cb8fd4: bl #0x1f6be8c",
+        "2cb8fd8: adrp x8, #0x49a8000",
+        "2cb8fdc: str wzr, [x19, #0xc]",
+        "2cb8fe0: add x8, x8, #0xb0",
+        "2cb8fe4: str x8, [x19]",
+        "2cb8fe8: mov x0, x19",
+        "2cb8fec: bl #0x1f6be8c",
+        "2cb8ff0: adrp x8, #0x4737000",
+        "2cb8ff4: mov x20, x19",
+        "2cb8ff8: add x8, x8, #0xbe8",
+        "2cb8ffc: mov x23, x19",
+        "2cb9000: str wzr, [x19, #0x28]",
+        "2cb9004: mov x22, x19",
+        "2cb9008: str xzr, [x20, #0x10]!",
+        "2cb900c: str x8, [x19]",
+        "2cb9010: mov x8, #0x6000000000000000",
+        "2cb9014: stp xzr, x8, [x19, #0x18]",
+        "2cb9018: str wzr, [x19, #0x2c]",
+        "2cb901c: stp xzr, x8, [x19, #0x38]",
+        "2cb9020: mov x8, #0x7000000000000000",
+        "2cb9024: str xzr, [x23, #0x30]!",
+        "2cb9028: str wzr, [x19, #0x48]",
+        "2cb902c: str wzr, [x19, #0x4c]",
+        "2cb9030: str xzr, [x22, #0x58]!",
+        "2cb9034: stp xzr, x8, [x19, #0x60]",
+        "2cb9038: mov x0, x19",
+        "2cb903c: bl #0x1f6be8c",
+        "2cb9040: ldp x20, x19, [sp, #0x20]",
+        "2cb9044: ldp x22, x21, [sp, #0x10]",
+        "2cb9048: ldp x30, x23, [sp], #0x30",
+        "2cb904c: ret "
+      ]
+    },
+    {
+      "name": "Generic context/function binding",
+      "rva": "0x2cb8e98",
+      "length": 160,
+      "sha256": "158e8c948932177f60990a3c5ceaea7e02b9c2af55a3bbed0539bc22d630abec",
+      "bytesHex": "fe0f1ef8f44f01a9f30300aa025000b9002c40f9f40301aa290040f9686240b91f0009eb81000054890a40b91f01096b20030054600100b4090c40b93f01086b01010054080840b908050071080800b981000054080040f9080940f900013fd6880240f9682e00f9890640f9693200f98a0a40f96a3600f9e80000b40a0d40b95f01096b81000054090940b929050011090900b9f44f41a9fe0742f8c0035fd6",
+      "assembly": [
+        "2cb8e98: str x30, [sp, #-0x20]!",
+        "2cb8e9c: stp x20, x19, [sp, #0x10]",
+        "2cb8ea0: mov x19, x0",
+        "2cb8ea4: str w2, [x0, #0x50]",
+        "2cb8ea8: ldr x0, [x0, #0x58]",
+        "2cb8eac: mov x20, x1",
+        "2cb8eb0: ldr x9, [x1]",
+        "2cb8eb4: ldr w8, [x19, #0x60]",
+        "2cb8eb8: cmp x0, x9",
+        "2cb8ebc: b.ne #0x2cb8ecc",
+        "2cb8ec0: ldr w9, [x20, #8]",
+        "2cb8ec4: cmp w8, w9",
+        "2cb8ec8: b.eq #0x2cb8f2c",
+        "2cb8ecc: cbz x0, #0x2cb8ef8",
+        "2cb8ed0: ldr w9, [x0, #0xc]",
+        "2cb8ed4: cmp w9, w8",
+        "2cb8ed8: b.ne #0x2cb8ef8",
+        "2cb8edc: ldr w8, [x0, #8]",
+        "2cb8ee0: subs w8, w8, #1",
+        "2cb8ee4: str w8, [x0, #8]",
+        "2cb8ee8: b.ne #0x2cb8ef8",
+        "2cb8eec: ldr x8, [x0]",
+        "2cb8ef0: ldr x8, [x8, #0x10]",
+        "2cb8ef4: blr x8",
+        "2cb8ef8: ldr x8, [x20]",
+        "2cb8efc: str x8, [x19, #0x58]",
+        "2cb8f00: ldr x9, [x20, #8]",
+        "2cb8f04: str x9, [x19, #0x60]",
+        "2cb8f08: ldr x10, [x20, #0x10]",
+        "2cb8f0c: str x10, [x19, #0x68]",
+        "2cb8f10: cbz x8, #0x2cb8f2c",
+        "2cb8f14: ldr w10, [x8, #0xc]",
+        "2cb8f18: cmp w10, w9",
+        "2cb8f1c: b.ne #0x2cb8f2c",
+        "2cb8f20: ldr w9, [x8, #8]",
+        "2cb8f24: add w9, w9, #1",
+        "2cb8f28: str w9, [x8, #8]",
+        "2cb8f2c: ldp x20, x19, [sp, #0x10]",
+        "2cb8f30: ldr x30, [sp], #0x20",
+        "2cb8f34: ret "
+      ]
+    },
+    {
+      "name": "Generic binding trampoline and Buff handle getter",
+      "rva": "0x2cb8f38",
+      "length": 36,
+      "sha256": "c5d11e10590296080cdf45e77a3ae16e0ce11566c4bfa5489af66d4eac1d85e4",
+      "bytesHex": "88f000f0039940f960001fd600600191c0035fd6c0035fd688f000f001a940f920001fd6",
+      "assembly": [
+        "2cb8f38: adrp x8, #0x4acb000",
+        "2cb8f3c: ldr x3, [x8, #0x130]",
+        "2cb8f40: br x3",
+        "2cb8f44: add x0, x0, #0x58",
+        "2cb8f48: ret ",
+        "2cb8f4c: ret ",
+        "2cb8f50: adrp x8, #0x4acb000",
+        "2cb8f54: ldr x1, [x8, #0x150]",
+        "2cb8f58: br x1"
+      ]
+    },
+    {
+      "name": "Default unit enter callback",
+      "rva": "0x2cb8f4c",
+      "length": 16,
+      "sha256": "a9a6ed8b5e23d72580c926fce63b51ebc48490e38dd3a9b2d87d30a3c197c536",
+      "bytesHex": "c0035fd688f000f001a940f920001fd6",
+      "assembly": [
+        "2cb8f4c: ret ",
+        "2cb8f50: adrp x8, #0x4acb000",
+        "2cb8f54: ldr x1, [x8, #0x150]",
+        "2cb8f58: br x1"
+      ]
+    }
+  ],
+  "conclusion": {
+    "selectedKey": 119,
+    "typedFactoryCanAdmit119FromThisSnapshot": false,
+    "selectedFallback": "SGSkill::BuffAbilityObj",
+    "fallbackVtableRva": "0x4737be8"
+  },
+  "contract": {
+    "superset": "Factory initialization collects descendants from BuffAbilityObj with skip-abstract=true and inherited-attributes=false. Local lookup returns one of the original attribute pointers unchanged. The factory reads that object+C as full32 key. All11 local attributes across all13 recursively reached descriptors have keys other than119 BEFORE either abstract/type filter. Removing candidates cannot introduce119.",
+    "default": "Captured factory instance cache isnull, so no already-built map overrides exist in this snapshot. Captured default prototype handle iscanonicalnull. On key119 miss,2B3EE08 returns that null handle;280E10C therefore takes generic39D5F00 allocation.",
+    "generic": "39D5F00\u219249E3B30=3A6F53C\u21924B767F8=3A6F528\u21924A01FA0=2CB9090\u21922CB8FB4 constructs generic object withVT4737BE8. Virtual68\u21922CB8E98 stores functionIndex50 and retains supplied Buff handle58. Virtual70\u21922CB8F4C isRET.4ACB140\u21922CB8F44 returns address obj+58 unchanged.280E10C then appends that object to holder vector10.",
+    "externalTypes": "No external descriptor/attribute vtable identity, type predicate result or abstract status is inferred. The key superset eliminates the need to classify those objects.",
+    "admission": "This is the original factory evaluated against the captured stable metadata graph and null default prototype. Browser promotion must retain unchanged registry/original binding/no optional prototype replacement admissions; this is not an observed119 allocation."
+  },
+  "limits": [
+    "Future class registration, registry mutation, side effects that change metadata during type/abstract checks, runtime prototype replacement and patched factory bindings are excluded.",
+    "The retained snapshot is a readonly owned-clone lifetime; no account sign-in, target writes or native function calls occurred, and cleanup/source-image checks are retained.",
+    "Static source proves generic constructor/binding/accessor semantics; pool allocation/vector storage are not jointly executed here.",
+    "No Game edits; original consumer fixtures keep their synthetic actor/bucket ownership scope."
+  ]
+}
