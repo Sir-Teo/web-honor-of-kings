@@ -84,7 +84,17 @@ export function mountNativeEquipmentShop(container: HTMLElement, options: Native
   const horizon = inventoryButton('Vision equipment'); horizon.classList.add('native-equip-horizon-slot'); horizon.hidden = true;
   buy.addEventListener('click', () => { if (options.quote?.(selectedId)?.canBuy) options.buy(selectedId); }, { signal });
   sale.addEventListener('click', () => { if (inventoryIndex !== null && state.inventory[inventoryIndex] === selectedId && options.quote?.(selectedId)?.canSell !== false) options.sell?.(inventoryIndex); }, { signal });
-  root.addEventListener('keydown', event => { event.stopPropagation(); if (event.key === 'Escape' || event.key.toLowerCase() === 'b') { event.preventDefault(); options.close(); } }, { signal });
+  root.addEventListener('keydown', event => {
+    event.stopPropagation();
+    if (event.key === 'Escape' || event.key.toLowerCase() === 'b') { event.preventDefault(); options.close(); }
+    if (event.key === 'Tab') {
+      const buttons = [...root.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')].filter(button => button.getClientRects().length > 0);
+      const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+      if (event.shiftKey ? index <= 0 : index < 0 || index === buttons.length - 1) {
+        event.preventDefault(); (event.shiftKey ? buttons.at(-1) : buttons[0])?.focus();
+      }
+    }
+  }, { signal });
   for (const event of ['pointerdown', 'pointerup', 'click', 'dblclick', 'wheel', 'keyup'] as const) root.addEventListener(event, e => e.stopPropagation(), { signal });
   root.addEventListener('contextmenu', event => { event.preventDefault(); event.stopPropagation(); }, { signal });
   function applyChrome(node: HTMLElement, entry?: ChromeEntry) {

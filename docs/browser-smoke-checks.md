@@ -12,7 +12,11 @@ npm run test:browser -- --headed
 npm run test:browser -- --chrome /absolute/path/to/chrome
 npm run test:browser -- --url http://127.0.0.1:5173/
 npm run test:browser -- --out /absolute/path/touch-result.json
+npm run test:browser -- --match                  # Actual match keyboard cancellation
+npm run test:browser -- --match --hero angela
 ```
+
+`--match` runs the actual match screen at844×390 with real CDP keyboard presses and auto-repeat. It checks movement cancellation on resize, focus loss, hidden document, portrait rotation, pause, help, shop and scoreboard, plus fresh movement attempts while menus block input. Every movement case verifies stationary Game position after cancellation, rejection of auto-repeat after resuming, and movement/release with a fresh press. It also checks overlay focus restoration, forward/backward Tab wrapping inside the shop, quote/purchase refresh and cached reopening. All three heroes run by default (36 cases). The runner uses the exact Vite Game module and controls its animation timestamps; battlefield loading/rendering are stubbed in the owned page. Rotation waits for Chrome's actual resize event before manually advancing frames. This requires a Vite development server, including when using `--url`; it does not validate production graphics, native keyboard behavior or physical-phone performance. Results default to `artifacts/browser/match-smoke.json`. The default six-case touch lab is unchanged.
 
 Chrome is found in common macOS, Linux and Windows installation paths; `HOK_CHROME_BIN` or `--chrome` selects another installation. Node must provide its built-in WebSocket. There are no new package dependencies. Without `--url`, an owned Node HTTP server hosts Vite middleware: Vite's normal listener treats port0 as its default port, so calling its normal listen path would collide with an existing5173 server. With `--url`, the runner leaves the supplied server running.
 

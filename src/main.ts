@@ -215,7 +215,9 @@ async function startMatch(heroId: HeroId) {
     const key = event.key.toLowerCase();
     if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'q', 'e', 'r', '1', '2', '3', ' ', 'escape', 'b', 'f', 'g', 'h', 'z', 'c', 'tab'].includes(key)) event.preventDefault();
     if (battlefieldLoading && key !== 'escape') return;
-    if (down) keys.add(key); else keys.delete(key);
+    // Cancellation requires a fresh press, just like held attack input. OS
+    // repeats after resize/focus/menu transitions must not rearm movement.
+    if (!down) keys.delete(key); else if (!event.repeat && canUseControls()) keys.add(key);
     combatControls.keyChange(key,down,event.repeat);
     if (down && !event.repeat) {
       if (event.shiftKey && /^Digit[123]$/.test(event.code)) combatControls.queueUpgrade(Number(event.code.slice(-1)) - 1);
@@ -267,9 +269,11 @@ async function startMatch(heroId: HeroId) {
 
 
   function closeOverlay() {
+    const previous = overlay;
     overlay = null; game?.previewSkill(null);
     ui('shop-panel').classList.add('hidden'); ui('score-modal').classList.add('hidden');
     resetInput();
+    if (previous) app.querySelector<HTMLButtonElement>(`[data-game-action="${previous}"]`)?.focus({ preventScroll: true });
   }
   function toggleOverlay(kind: 'shop' | 'scores') {
     if (!game || game.isPaused || game.snapshot().result) return;
@@ -287,7 +291,7 @@ async function startMatch(heroId: HeroId) {
       equipmentShop.update({gold:state.gold,inventory:state.inventory.map(Number)});
       shopStateKey=`${state.gold}:${state.inventory.join('|')}:${state.result??''}`;
       ui('shop-panel').querySelector<HTMLButtonElement>('.native-equip-close')?.focus();
-    }
+    } else app.querySelector<HTMLButtonElement>('[data-game-action="close-scores"]')?.focus({ preventScroll: true });
   }
   app.querySelectorAll<HTMLButtonElement>('[data-upgrade]').forEach((button) => button.addEventListener('pointerdown', (event) => {
     event.preventDefault(); event.stopPropagation();
@@ -337,7 +341,7 @@ async function startMatch(heroId: HeroId) {
     const horizontal = Number(keys.has('d') || keys.has('arrowright')) - Number(keys.has('a') || keys.has('arrowleft'));
     const vertical = Number(keys.has('s') || keys.has('arrowdown')) - Number(keys.has('w') || keys.has('arrowup'));
     combatControls.sample();
-    if (overlay || helpVisible) { input.move = { x: 0, y: 0 }; input.attack = false; }
+    if (!canUseControls()) { input.move = { x: 0, y: 0 }; input.attack = false; }
     else if (horizontal || vertical) input.move = { x: horizontal, y: vertical };
     else if (!joystickControl.active) input.move = { x: 0, y: 0 };
     if (!pointerAimed && Math.hypot(input.move.x, input.move.y) > 0.05) {

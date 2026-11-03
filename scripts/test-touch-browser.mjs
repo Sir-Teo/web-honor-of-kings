@@ -6,11 +6,12 @@ import {parseArgs} from 'node:util';
 import {createServer as createHttpServer} from 'node:http';
 import {createServer} from 'vite';
 import {launchTestBrowser} from './browser-test-session.mjs';
+import {checkMatchControls} from './browser-match-checks.mjs';
 
-const {values}=parseArgs({options:{hero:{type:'string'},url:{type:'string'},chrome:{type:'string'},headed:{type:'boolean',default:false},out:{type:'string'}}});
+const {values}=parseArgs({options:{hero:{type:'string'},url:{type:'string'},chrome:{type:'string'},headed:{type:'boolean',default:false},out:{type:'string'},match:{type:'boolean',default:false}}});
 const heroes=values.hero?[values.hero]:['arthur','angela','hou-yi'];
 assert.ok(heroes.every(hero=>['arthur','angela','hou-yi'].includes(hero)),'Unknown hero');
-const root=fileURLToPath(new URL('../',import.meta.url)),out=resolve(values.out??resolve(root,'artifacts/browser/touch-smoke.json'));
+const root=fileURLToPath(new URL('../',import.meta.url)),out=resolve(values.out??resolve(root,values.match?'artifacts/browser/match-smoke.json':'artifacts/browser/touch-smoke.json'));
 const started=performance.now(),results=[];
 let server,http,browser,launch,cleanup,failure;
 const abort=new AbortController();
@@ -60,7 +61,8 @@ try{
     await assert.rejects(probe.call('Runtime.evaluate',{expression:'new Promise(()=>{})',awaitPromise:true},50),/response timed out/);
     assert.throws(()=>probe.touch('touchEnd',[{id:1,x:0,y:0}]),/empty point list/);
   }finally{await probe.close();}
-  for(const hero of heroes){
+  if(values.match)await checkMatchControls(browser,values.url,heroes,results);
+  else for(const hero of heroes){
     let page=await openLab(hero);
     try{
       const p=await points(page),move={id:1,x:p.joystick.x+30,y:p.joystick.y},skill={id:2,x:p.skill.x,y:p.skill.y};
@@ -95,7 +97,7 @@ try{
 finally{
   try{cleanup=(await browser?.close())??cleanup;}catch(error){failure??=error.stack;process.exitCode=1;}
   await closeServer();process.removeListener('SIGINT',stop);process.removeListener('SIGTERM',stop);
-  const report={scope:'Owned desktop Chrome input lab; CDP touch starts/moves/all-finger end; manual Game steps. No phone/GPU benchmark.',
+  const report={scope:values.match?'Owned desktop Chrome match screen; CDP keyboard with controlled RAF, real Game, graphics loading/rendering stubbed. No phone/GPU benchmark.':'Owned desktop Chrome input lab; CDP touch starts/moves/all-finger end; manual Game steps. No phone/GPU benchmark.',
     results,cleanup,origin:values.url,ownedServerClosed:http?!http.listening:null,wallMs:performance.now()-started,failure:failure??null};
   await mkdir(dirname(out),{recursive:true});await writeFile(out,JSON.stringify(report,null,2)+'\n');
   console.log(JSON.stringify({cases:results.length,wallMs:Math.round(report.wallMs),cleanup,out,failure:failure??null}));

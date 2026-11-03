@@ -22,6 +22,7 @@ npm run check                      # Three-hero smoke tests + TypeScript
 npm run test:smoke                  # All three heroes, deterministic replay, under a second locally
 npm run test:game -- angela         # Browser gameplay tests matching a name
 npm run test:browser               # Six real-browser touch-lab cases; owns its server and Chrome
+npm run test:browser -- --match    # Match-screen keyboard cancellation for all three heroes
 npm run sim -- --hero angela --seconds 120 --seed 42
 npm run sim -- --replay /path/to/replay.json # Reproduce a saved lab scenario; fail on changed result
 npm run perf -- --hero angela       # Simulation and scene/diagnostic CPU timings
