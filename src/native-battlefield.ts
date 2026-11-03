@@ -416,8 +416,11 @@ export class NativeBattlefield {
       const unit=state.units.find(unit=>unit.id===id);if(!unit)return;
       const root=new THREE.Object3D();root.position.copy(this.nativePoint(unit.pos,state,unit.nativeElevation??0));
       root.rotation.y=nativeBridgeYaw(unit.heading,state.world.width,state.world.height,groundSize.x,groundSize.z);return root;
-    },dt);
-    if(diagnostics)this.canvas.dataset.nativeSparkforgedBeams=String(this.sparkforgedVisuals?.activeCount??0);
+    },dt,this.nativePitchDegrees);
+    if(diagnostics){
+      this.canvas.dataset.nativeSparkforgedBeams=String(this.sparkforgedVisuals?.activeCount??0);
+      this.canvas.dataset.nativeSparkforgedImpacts=String(this.sparkforgedVisuals?.impactCount??0);
+    }
     this.renderer.render(this.scene, this.camera);
     ctx.clearRect(0, 0, this.width, this.height);
     for (const area of state.areas) {

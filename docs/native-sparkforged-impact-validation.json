@@ -1,0 +1,30 @@
+{
+  "checkpointParent": "af483ef",
+  "scope": "Sparkforged LOD4 hit impacts using recovered particle stages and explicit browser actor, camera, scale and seed providers.",
+  "verification": {
+    "fullTests": 3944,
+    "fullSuitePassed": true,
+    "fullSuiteSeconds": 85.24770375,
+    "fullSuiteLog": "artifacts/performance/sparkforged-impact/npm-test.log",
+    "focusedTests": 44,
+    "focusedLog": "artifacts/performance/sparkforged-impact/focused-tests.log",
+    "routineCheck": "four smoke scenarios and TypeScript passed",
+    "routineCheckLog": "artifacts/performance/sparkforged-impact/final-check.log",
+    "runtimeProjections": 18,
+    "unchangedPreparationWrites": 0,
+    "unchangedProofBuildWrites": 0,
+    "unchangedExportWrites": 0,
+    "impactBrowserGpuCheck": "pending; updated harness has not been run for this addition",
+    "impactProductionBuild": "pending; prior beam build does not validate this addition"
+  },
+  "source": {
+    "public/reference/native-equipment/sparkforged-impact.json": "07154b4a2e8d342f0db2194f21cb1cafd0bc4ade3604818f66ffa42eefd462b6",
+    "public/assets/native/effects/sparkforged-impact/manifest.json": "265ddc876f6fb6330ad95bc19dbb9b40bb22f4174bc239314ec3fa1c5c519fe3"
+  },
+  "qualifications": [
+    "Native geometry controls match 1464 position, color and UV words across 21 controls.",
+    "Current actor pose, empty height overrides, fresh identity parent, unit effect root and deterministic visual seeds are explicit browser providers.",
+    "Effective native Tick scale, pooling, active camera/LOD and complete renderer-age publication remain unobserved.",
+    "Material flashes and audio are not integrated. No GPU, physical-phone performance or full native display parity claim is made."
+  ]
+}

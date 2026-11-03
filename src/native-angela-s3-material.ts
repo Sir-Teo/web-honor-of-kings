@@ -150,13 +150,15 @@ export async function loadNativeAngelaS3MaterialAssets(layer:'glow'|'beam'){
   const profile=PROFILES[layer];if(!profile)throw new Error('Exact S3 material layer required');
   return loadNativeSourceAdditiveAssets(profile);
 }
-export async function loadNativeSourceAdditiveAssets(profile:NativeSourceAdditiveProfile){
+export async function loadNativeSourceAdditiveAssets(profile:NativeSourceAdditiveProfile,sharedProgramCode?:string){
   async function checked(url:string,sha:string){
     const response=await fetch(url);if(!response.ok)throw new Error(`Native Additive source HTTP${response.status}`);
     const bytes=await response.arrayBuffer(),hash=await assetSha256(bytes);
     if(hash!==sha)throw new Error('Native Additive source hash mismatch');return bytes;
   }
-  const[program,png]=await Promise.all([checked(profile.variant.programUrl,profile.variant.programSha256),checked(profile.texture.url,profile.texture.sha256)]);
+  const shared=sharedProgramCode===undefined?undefined:new TextEncoder().encode(sharedProgramCode);
+  if(shared&&await assetSha256(shared.buffer)!==profile.variant.programSha256)throw new Error('Shared native Additive source hash mismatch');
+  const[program,png]=await Promise.all([shared??checked(profile.variant.programUrl,profile.variant.programSha256),checked(profile.texture.url,profile.texture.sha256)]);
   const image=new Image(),url=URL.createObjectURL(new Blob([png],{type:'image/png'}));image.src=url;
   try{await image.decode();}finally{URL.revokeObjectURL(url);}
   const texture=new THREE.Texture(image);texture.needsUpdate=true;

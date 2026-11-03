@@ -4,6 +4,7 @@ import {NATIVE_SPARKFORGED_BEAM_PROFILE as B} from './native-sparkforged-beam-pr
 import {prepareSparkforgedLiveRibbon} from './native-sparkforged-line';
 import {SparkforgedAtlasClock} from './native-sparkforged-atlas-clock';
 import {sparkforgedAtlasTile} from './native-sparkforged-visual';
+import {NativeSparkforgedImpactLayer} from './native-sparkforged-impact-layer';
 import {assertNativeS3OpaquePresentation,createNativeSourceAdditiveMaterial,loadNativeSourceAdditiveAssets,updateNativeAngelaS3Material} from './native-angela-s3-material';
 
 type Beam={sequence:number;sourceId:number;targetId:number;ageMs:number};
@@ -11,8 +12,8 @@ type Entry={mesh:THREE.Mesh<THREE.BufferGeometry,THREE.ShaderMaterial>;clock:Spa
 const globals={_Time:[0,0,0,0]as const,_UVTime:[0,0,0,0]as const};
 /** Fresh fixed LOD4 source beam under the browser Game/render clocks. Actor
  * roots and camera matrices are explicit browser providers; all-visible Game
- * policy applies. Source offsets use TransformPoint; impact particles, flashes
- * and sound are separate. Source/target death is not invisibility. */
+ * policy applies. Source offsets use TransformPoint; the impact has its own
+ * explicit providers/clock. Flashes and sound remain separate. */
 export class NativeSparkforgedVisualLayer {
   readonly group=new THREE.Group();
   private entries=new Map<number,Entry>();
@@ -21,7 +22,9 @@ export class NativeSparkforgedVisualLayer {
   private readonly reflection=new THREE.Matrix4().makeScale(-1,1,1);
   private vp=new THREE.Matrix4();
   private identity=new THREE.Matrix4();
-  private constructor(private material:THREE.ShaderMaterial,private texture:THREE.Texture){this.group.name='Sparkforged source two-point ribbon · browser scene providers';}
+  private constructor(private material:THREE.ShaderMaterial,private texture:THREE.Texture,private impact:NativeSparkforgedImpactLayer|null=null){
+    this.group.name='Sparkforged source ribbon and impact · browser scene providers';if(impact)this.group.add(impact.group);
+  }
   static async create(renderer:THREE.WebGLRenderer){
     assertNativeS3OpaquePresentation(renderer);
     const assets=await loadNativeSourceAdditiveAssets(P.material);
@@ -30,11 +33,16 @@ export class NativeSparkforgedVisualLayer {
         keywords:P.material.variant.keywords,rgbWriteMaskContract:'opaque-default-no-alpha-bits',programCode:assets.programCode,
         localSpace:'unity-native',matrices:{objectToWorld:new THREE.Matrix4(),viewProjection:new THREE.Matrix4()},globals,mainTexture:assets.texture,
         sampler:{filterMode:1,wrapU:0,wrapV:0,anisotropy:1,mipBias:0,mipCount:1,flipY:true,colorDomain:'native-encoded-rgb'}},P.material);
-      return new NativeSparkforgedVisualLayer(material,assets.texture);
+      let impact:NativeSparkforgedImpactLayer|null=null;
+      try{impact=await NativeSparkforgedImpactLayer.create(renderer,assets.programCode);}
+      catch(error){console.error('Sparkforged source impact assets',error);}
+      return new NativeSparkforgedVisualLayer(material,assets.texture,impact);
     }catch(error){assets.texture.dispose();throw error;}
   }
   get activeCount(){return [...this.entries.values()].filter(entry=>entry.mesh.visible).length;}
-  sync(beams:readonly Beam[],camera:THREE.Camera,actor:(id:number)=>THREE.Object3D|undefined,dt:number){
+  get impactCount(){return this.impact?.activeCount??0;}
+  get impactReady(){return this.impact!==null;}
+  sync(beams:readonly Beam[],camera:THREE.Camera,actor:(id:number)=>THREE.Object3D|undefined,dt:number,fixedUnrolledPitchDegrees=NaN){
     if(this.closed)return;
     if(!Number.isFinite(dt)||dt<0||dt>.1)throw new Error('Sparkforged browser render delta in [0,.1] required');
     this.engineTime+=dt;
@@ -80,10 +88,11 @@ export class NativeSparkforgedVisualLayer {
       entry.mesh.visible=clock.visible&&entry.mesh.userData.renderable===true;
     }
     for(const[key,entry]of this.entries)if(!live.has(key)){this.group.remove(entry.mesh);entry.mesh.geometry.dispose();this.entries.delete(key);}
+    this.impact?.sync(beams,camera,actor,dt,fixedUnrolledPitchDegrees);
   }
   dispose(){
     if(this.closed)return;this.closed=true;this.group.removeFromParent();
-    for(const entry of this.entries.values())entry.mesh.geometry.dispose();this.entries.clear();this.group.clear();
+    for(const entry of this.entries.values())entry.mesh.geometry.dispose();this.entries.clear();this.impact?.dispose();this.impact=null;this.group.clear();
     for(const texture of this.material.userData.nativeExtraTextures??[])texture.dispose();this.material.dispose();this.texture.dispose();
   }
 }

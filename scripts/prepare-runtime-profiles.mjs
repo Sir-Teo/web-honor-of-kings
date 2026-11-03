@@ -226,6 +226,38 @@ export async function prepareRuntimeProfiles({outputRoot=root,check=false}={}){
       sprite:visual.sprite.asset.selectedFields,durationMs:visual.beam.selectedSource.track.events[0].durationMs,
       bindOffsetRaw:visual.beam.requestControls[1].calls.find(call=>call.kind==='presentation request').property6Tuple,
       source:{url:'/reference/native-equipment/sparkforged-beam-presentation.json',sha256:sha(beamBytes)}})} as const;\n`]);
+  const [impactBytes,impactManifestBytes]=await Promise.all([
+    'public/reference/native-equipment/sparkforged-impact.json','public/assets/native/effects/sparkforged-impact/manifest.json',
+  ].map(path=>readFile(resolve(root,path))));
+  const impact=JSON.parse(impactBytes),impactMaterial=JSON.parse(impactManifestBytes).material;
+  assert.equal(impactMaterial.proof.sha256,sha(impactBytes));
+  const gradientBytes=Buffer.from(impact.modules.color.nativeGradientBytesHex,'hex');
+  assert.deepEqual([...gradientBytes.subarray(160,164)],[2,3,0,255]);
+  const channelKeys=(count,timeOffset,channel)=>Array.from({length:count},(_,i)=>[
+    gradientBytes.readUInt16LE(timeOffset+i*2),gradientBytes.readFloatLE(i*16+channel*4),
+  ]);
+  const fields=impact.geometry.sourceAsset.selectedFields,initial=impact.modules.sourceAsset.initial;
+  const impactParticle=impact.assets.prefabs.find(row=>row.join.suffix==='_LOD4').objects.find(row=>row.type==='ParticleSystem').data;
+  const bindOffset=impact.placement.adjustmentControls.find(row=>row.contextMapRows.length===0).outputBindPosOffset;
+  assert.deepEqual(bindOffset,[0,1,0]);
+  assert.deepEqual([fields.m_RenderMode,fields.m_RenderAlignment,initial.maxNumParticles,initial.startSize.scalar],[0,0,1,4]);
+  assert.ok(fields.m_UseTextureCutout&&fields.m_HasCutoutMesh&&!fields.m_ApplyActiveColorSpace);
+  assert.equal(impact.modules.size.coefficients.length,9);assert.ok(impact.modules.size.coefficients.every(Number.isFinite));
+  const preparedImpactMaterial={variant:pick(impactMaterial.variant,['blobIndex','keywords','programUrl','programSha256']),
+    materialSource:pick(impactMaterial.materialSource,['name','identity']),savedUniforms:impactMaterial.savedUniforms,
+    renderState:impactMaterial.renderState,texture:pick(impactMaterial.texture,['url','sha256','width','height']),proof:impactMaterial.proof};
+  outputs.push(['src/native-sparkforged-impact-profile.ts',header+
+    `export const NATIVE_SPARKFORGED_IMPACT_PROFILE = ${JSON.stringify({material:preparedImpactMaterial,
+      startSize:initial.startSize.scalar,sizeCoefficients:impact.modules.size.coefficients,
+      rgbKeys:[0,1,2].map(channel=>channelKeys(2,128,channel)),alphaKeys:channelKeys(3,144,3),
+      lifetimeSeconds:initial.startLifetime.scalar,reciprocalLifetime:5,systemDurationSeconds:impactParticle.lengthInSec,
+      rotationMin:impact.modules.birth.rotationConstants[0],rotationMax:impact.modules.birth.rotationConstants[1],
+      preparedFlipRotation:impact.modules.birth.preparedFlipRotation,preparedRotationOffset:impact.modules.birth.preparedRotationOffset,
+      uv:fields.m_CutoutMesh,indices:impact.indexBuffer.selectedThreeQuadIndices,
+      minimumParticleSize:fields.m_MinParticleSize,maximumParticleSize:fields.m_MaxParticleSize,
+      bindOffsetLiteral:bindOffset,browserAdmission:{emptyContextHeightOverrides:true,freshIdentityParent:true,unitEffectRootScale:true,fixedUnrolledPitchDegrees:42,preparedRollCorrection:0},
+      source:{url:'/reference/native-equipment/sparkforged-impact.json',sha256:sha(impactBytes)},
+      manifest:{url:'/assets/native/effects/sparkforged-impact/manifest.json',sha256:sha(impactManifestBytes)}})} as const;\n`]);
   let written=0;
   for(const [path,text] of outputs){
     const destination=resolve(outputRoot,path);let previous;

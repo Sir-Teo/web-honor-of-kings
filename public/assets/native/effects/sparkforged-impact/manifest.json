@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "sourceVersion": "12.1.1.6",
+  "material": {
+    "materialSource": {
+      "name": "Glow_CPgt_yym_003_zts",
+      "identity": "09b7ea23fb5bd229:4579119006663583952"
+    },
+    "variant": {
+      "blobIndex": 8,
+      "keywords": [
+        "_DUMMY"
+      ],
+      "programUrl": "/assets/native/effects/sparkforged/programs/7f734b51cd46c2a5-9-blob8.glsl",
+      "programSha256": "41338573af0c13d0550d85086bbb3802cbe336cd3038a7956a30b0f300417e24"
+    },
+    "texture": {
+      "identity": "183a693b0a5d5e1d:812159291947694009",
+      "url": "/assets/native/effects/sparkforged-impact/183a693b0a5d5e1d-812159291947694009.png",
+      "sha256": "9109c5319f89fc2969bca8715525273ec4884d54b7ff7527c2dc233a358d09a8",
+      "width": 128,
+      "height": 128,
+      "stream": {
+        "fileKey": "1a64ad9e88c1056e",
+        "path": "/Users/teodev/Developer/hok-reference/volume-0/1a64ad9e88c1056e.bin",
+        "sha256": "e5c105df88739cf3b71c56977658c88fc6a6e82c0a26d1f77ce50022e661bf93",
+        "offset": 0,
+        "size": 16384,
+        "extentSha256": "e5c105df88739cf3b71c56977658c88fc6a6e82c0a26d1f77ce50022e661bf93"
+      },
+      "sampler": {
+        "m_FilterMode": 1,
+        "m_Aniso": 1,
+        "m_MipBias": 0.0,
+        "m_WrapU": 0,
+        "m_WrapV": 0,
+        "m_WrapW": 0
+      },
+      "sourceColorSpaceRaw": 1
+    },
+    "savedUniforms": {
+      "_AGE_AlphaFade": 0.0,
+      "_CullMode": 0.0,
+      "_CutOff": 0.5,
+      "_FadeFactor": 1.0,
+      "_Saturation": 0.0,
+      "_TintColorMultiplier": 2.0,
+      "_TriggerLevelOffset": 0.0,
+      "_ZTestMode": 8.0,
+      "_TintColor": [
+        0.501960813999176,
+        0.501960813999176,
+        0.501960813999176,
+        0.501960813999176
+      ],
+      "_VisualClarity": [
+        1.0,
+        1.0,
+        1.0,
+        0.0
+      ],
+      "_MainTex_ST": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    "renderState": {
+      "sourceRenderQueue": 3000,
+      "blendRGB": [
+        5.0,
+        1.0
+      ],
+      "blendAlpha": [
+        5.0,
+        1.0
+      ],
+      "blendOp": 0.0,
+      "blendOpAlpha": 0.0,
+      "cull": 0.0,
+      "zWrite": 0.0,
+      "zTest": 8.0,
+      "colorMask": 14.0
+    },
+    "proof": {
+      "url": "/reference/native-equipment/sparkforged-impact.json",
+      "sha256": "07154b4a2e8d342f0db2194f21cb1cafd0bc4ade3604818f66ffa42eefd462b6"
+    }
+  },
+  "dependencies": {
+    "shaderProof": {
+      "path": "public/reference/native-projectiles/angela-s3-material.json",
+      "sha256": "859ad27f0a9fb057a156140350ae36019145aa71b7584714a78618d868873e80"
+    }
+  },
+  "files": [
+    {
+      "url": "/assets/native/effects/sparkforged-impact/183a693b0a5d5e1d-812159291947694009.png",
+      "bytes": 22803,
+      "sha256": "9109c5319f89fc2969bca8715525273ec4884d54b7ff7527c2dc233a358d09a8"
+    }
+  ],
+  "limits": [
+    "Own impact texture/material with the same authenticated Additive program as the beam.",
+    "Fixed noTint/noCutoff/noLinear program choice; no current native LOD/keyword/renderer/GPU observation.",
+    "Source encoded-RGB and opaque-default/no-alpha-storage presentation contract; source RGB mask14 remains explicit."
+  ]
+}
