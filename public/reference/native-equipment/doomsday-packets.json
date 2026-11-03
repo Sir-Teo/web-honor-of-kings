@@ -1,0 +1,1032 @@
+{
+  "schemaVersion": 1,
+  "authority": "Exhaustive selected source table1259 row search and original packet-field windows; no target calls.",
+  "nativeImage": {
+    "sourceSha256": "faa93bebc938dc2161d883adf447035b59610129ca3aa56ce2ad48fee4fa29ea",
+    "derivedSha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+  },
+  "dependencies": [
+    {
+      "path": "public/reference/native-combat/angela-s1-repeat.json",
+      "sha256": "2431697c6a1da0de0a24bd69894e07d842505e70921ec203d5a98b4ef6c647e0"
+    },
+    {
+      "path": "public/reference/native-combat/critical-packet-modes.json",
+      "sha256": "171cfedecbf9ddd2e769ba3afcdb8780b013d71a5aa5a5401623b7b6dafaadc7"
+    },
+    {
+      "path": "public/reference/native-combat/physical-lifesteal.json",
+      "sha256": "4afa2a433b272762aa4947ff3fa1828fdc3febee4ca2aab5af4897b099bb29cc"
+    },
+    {
+      "path": "public/reference/native-equipment/doomsday-amount.json",
+      "sha256": "a3b0d01b6e2f66ad241e45da7fad861fbf895e2343a3213bae7ccc2b22e293c7"
+    }
+  ],
+  "selectedRecordExtras": [
+    {
+      "combineId": 911261,
+      "extraParams": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "rowFade5c": 0
+    },
+    {
+      "combineId": 911262,
+      "extraParams": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "rowFade5c": 0
+    }
+  ],
+  "auxiliaryTable": {
+    "key": "2d0b780ddf900601",
+    "sha256": "b81c2ecd4fef499db9c3e374caa3ec4dbff6c3a62155734bde65b59ffa92d88b",
+    "headerBytes": 152,
+    "rowStride": 84,
+    "rows": 9795,
+    "selectedRows": [
+      {
+        "combineId": 911261,
+        "rowIndex": 2372,
+        "byteOffset": 199400,
+        "rowSha256": "0172580d381799044a0b5c1fbaf1293685e8db1a13610b4dd607bbd5ac4d02ed",
+        "bytesHex": "9de70d00000000000000000000000000000000000000000000000000500000000000000000000000ffffffff10270000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "coefficients": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "criticalMode16": 0,
+        "categoryOverride28": -1,
+        "kind1Cap1c": 80,
+        "unjoinedField2c": 10000,
+        "reductionMode15": 0,
+        "reduction38": 0,
+        "minimum3c": 0
+      }
+    ],
+    "absentIds": [
+      911262
+    ]
+  },
+  "fixtures": [
+    {
+      "auxPresent": true,
+      "auxCoefficients": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "auxMode": 0,
+      "stalePoolValue": 0,
+      "hurt118_11c_120_124": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hurt140": 0
+    },
+    {
+      "auxPresent": true,
+      "auxCoefficients": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "auxMode": 0,
+      "stalePoolValue": 305419896,
+      "hurt118_11c_120_124": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hurt140": 0
+    },
+    {
+      "auxPresent": true,
+      "auxCoefficients": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "auxMode": 0,
+      "stalePoolValue": -1,
+      "hurt118_11c_120_124": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hurt140": 0
+    },
+    {
+      "auxPresent": false,
+      "auxCoefficients": null,
+      "auxMode": 0,
+      "stalePoolValue": 0,
+      "hurt118_11c_120_124": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hurt140": 0
+    },
+    {
+      "auxPresent": false,
+      "auxCoefficients": null,
+      "auxMode": 0,
+      "stalePoolValue": 305419896,
+      "hurt118_11c_120_124": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hurt140": 0
+    },
+    {
+      "auxPresent": false,
+      "auxCoefficients": null,
+      "auxMode": 0,
+      "stalePoolValue": -1,
+      "hurt118_11c_120_124": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hurt140": 0
+    },
+    {
+      "auxPresent": true,
+      "auxCoefficients": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "auxMode": 1,
+      "stalePoolValue": 0,
+      "hurt118_11c_120_124": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "hurt140": 1
+    },
+    {
+      "auxPresent": true,
+      "auxCoefficients": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "auxMode": 1,
+      "stalePoolValue": 305419896,
+      "hurt118_11c_120_124": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "hurt140": 1
+    },
+    {
+      "auxPresent": true,
+      "auxCoefficients": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "auxMode": 1,
+      "stalePoolValue": -1,
+      "hurt118_11c_120_124": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "hurt140": 1
+    }
+  ],
+  "installationFixture": {
+    "combineId": 911262,
+    "priorD0": "0xabcdef",
+    "installedD0": 0,
+    "preparedLookupLayers": "Both wrapper table layers absent: executes original409CD58 null result plus originalcopy. Exact nonempty table miss derives separately from exhaustive source row absence; no virtual search result stub."
+  },
+  "capFixtures": [
+    {
+      "targetKind": 0,
+      "amount": 7,
+      "hurt150": 80,
+      "skipBit7": false,
+      "result": 7
+    },
+    {
+      "targetKind": 0,
+      "amount": 7,
+      "hurt150": 80,
+      "skipBit7": true,
+      "result": 7
+    },
+    {
+      "targetKind": 0,
+      "amount": 80,
+      "hurt150": 80,
+      "skipBit7": false,
+      "result": 80
+    },
+    {
+      "targetKind": 0,
+      "amount": 80,
+      "hurt150": 80,
+      "skipBit7": true,
+      "result": 80
+    },
+    {
+      "targetKind": 0,
+      "amount": 140,
+      "hurt150": 80,
+      "skipBit7": false,
+      "result": 140
+    },
+    {
+      "targetKind": 0,
+      "amount": 140,
+      "hurt150": 80,
+      "skipBit7": true,
+      "result": 140
+    },
+    {
+      "targetKind": 1,
+      "amount": 7,
+      "hurt150": 80,
+      "skipBit7": false,
+      "result": 7
+    },
+    {
+      "targetKind": 1,
+      "amount": 7,
+      "hurt150": 80,
+      "skipBit7": true,
+      "result": 7
+    },
+    {
+      "targetKind": 1,
+      "amount": 80,
+      "hurt150": 80,
+      "skipBit7": false,
+      "result": 80
+    },
+    {
+      "targetKind": 1,
+      "amount": 80,
+      "hurt150": 80,
+      "skipBit7": true,
+      "result": 80
+    },
+    {
+      "targetKind": 1,
+      "amount": 140,
+      "hurt150": 80,
+      "skipBit7": false,
+      "result": 80
+    },
+    {
+      "targetKind": 1,
+      "amount": 140,
+      "hurt150": 80,
+      "skipBit7": true,
+      "result": 140
+    },
+    {
+      "targetKind": 2,
+      "amount": 7,
+      "hurt150": 80,
+      "skipBit7": false,
+      "result": 7
+    },
+    {
+      "targetKind": 2,
+      "amount": 7,
+      "hurt150": 80,
+      "skipBit7": true,
+      "result": 7
+    },
+    {
+      "targetKind": 2,
+      "amount": 80,
+      "hurt150": 80,
+      "skipBit7": false,
+      "result": 80
+    },
+    {
+      "targetKind": 2,
+      "amount": 80,
+      "hurt150": 80,
+      "skipBit7": true,
+      "result": 80
+    },
+    {
+      "targetKind": 2,
+      "amount": 140,
+      "hurt150": 80,
+      "skipBit7": false,
+      "result": 140
+    },
+    {
+      "targetKind": 2,
+      "amount": 140,
+      "hurt150": 80,
+      "skipBit7": true,
+      "result": 140
+    }
+  ],
+  "factorFixtures": [
+    {
+      "auxPresent": false,
+      "count": 1,
+      "duration158": 10000,
+      "fade154": 10000
+    },
+    {
+      "auxPresent": false,
+      "count": 3,
+      "duration158": 10000,
+      "fade154": 10000
+    },
+    {
+      "auxPresent": false,
+      "count": 10,
+      "duration158": 10000,
+      "fade154": 10000
+    },
+    {
+      "auxPresent": true,
+      "count": 1,
+      "duration158": 10000,
+      "fade154": 10000
+    },
+    {
+      "auxPresent": true,
+      "count": 3,
+      "duration158": 10000,
+      "fade154": 10000
+    },
+    {
+      "auxPresent": true,
+      "count": 10,
+      "duration158": 10000,
+      "fade154": 10000
+    }
+  ],
+  "bypassFixtures": [
+    {
+      "ssfExtra2": 0,
+      "oldFlags": 0,
+      "monsterCapBypassBit7": false
+    },
+    {
+      "ssfExtra2": 0,
+      "oldFlags": -1,
+      "monsterCapBypassBit7": false
+    },
+    {
+      "ssfExtra2": 1,
+      "oldFlags": 0,
+      "monsterCapBypassBit7": true
+    },
+    {
+      "ssfExtra2": 1,
+      "oldFlags": -1,
+      "monsterCapBypassBit7": true
+    },
+    {
+      "ssfExtra2": 2,
+      "oldFlags": 0,
+      "monsterCapBypassBit7": false
+    },
+    {
+      "ssfExtra2": 2,
+      "oldFlags": -1,
+      "monsterCapBypassBit7": false
+    }
+  ],
+  "code": [
+    {
+      "name": "Auxiliary row lookup returns null on missing layers",
+      "rva": "0x409cd58",
+      "length": 176,
+      "sha256": "14c585b47c334d645f87ef00aa40314542df3be7c88b5ee88e9283574e010f40",
+      "assembly": [
+        "409cd58: sub sp, sp, #0x40",
+        "409cd5c: stp x30, x21, [sp, #0x20]",
+        "409cd60: stp x20, x19, [sp, #0x30]",
+        "409cd64: movi v0.2d, #0xffffffffffffffff",
+        "409cd68: mov x20, x1",
+        "409cd6c: mov x21, x0",
+        "409cd70: mov x19, x8",
+        "409cd74: mov x8, #-0x3000000000000000",
+        "409cd78: ldr x0, [x0, #0x10]",
+        "409cd7c: stp xzr, xzr, [x19]",
+        "409cd80: str x8, [x19, #0x10]",
+        "409cd84: str d0, [x19, #0x18]",
+        "409cd88: cbz x0, #0x409cdc0",
+        "409cd8c: adrp x8, #0x4aa4000",
+        "409cd90: ldr x9, [x8, #0x348]",
+        "409cd94: mov x8, sp",
+        "409cd98: mov x1, x20",
+        "409cd9c: blr x9",
+        "409cda0: ldp q0, q1, [sp]",
+        "409cda4: fmov x8, d0",
+        "409cda8: stp q0, q1, [x19]",
+        "409cdac: cmp x8, #0",
+        "409cdb0: cset w8, ne",
+        "409cdb4: ldrb w9, [x21, #0x18]",
+        "409cdb8: cbz w9, #0x409cdcc",
+        "409cdbc: b #0x409cdf4",
+        "409cdc0: mov w8, wzr",
+        "409cdc4: ldrb w9, [x21, #0x18]",
+        "409cdc8: cbnz w9, #0x409cdf4",
+        "409cdcc: tbnz w8, #0, #0x409cdf4",
+        "409cdd0: ldr x0, [x21, #8]",
+        "409cdd4: cbz x0, #0x409cdf4",
+        "409cdd8: adrp x8, #0x4aa4000",
+        "409cddc: ldr x9, [x8, #0x348]",
+        "409cde0: mov x8, sp",
+        "409cde4: mov x1, x20",
+        "409cde8: blr x9",
+        "409cdec: ldp q0, q1, [sp]",
+        "409cdf0: stp q0, q1, [x19]",
+        "409cdf4: ldp x20, x19, [sp, #0x30]",
+        "409cdf8: ldp x30, x21, [sp, #0x20]",
+        "409cdfc: add sp, sp, #0x40",
+        "409ce00: ret ",
+        "409ce04: b #0x409ce08"
+      ]
+    },
+    {
+      "name": "CombineID lookup and copy toBuffD0",
+      "rva": "0x36ad638",
+      "length": 120,
+      "sha256": "05ff498a7fb650c542c1063a8a87e6cbdc30c8dfc348d539bcc4b2c47f408016",
+      "assembly": [
+        "36ad638: sub sp, sp, #0x50",
+        "36ad63c: stp x30, x21, [sp, #0x30]",
+        "36ad640: stp x20, x19, [sp, #0x40]",
+        "36ad644: adrp x8, #0x4ad0000",
+        "36ad648: mov w20, w1",
+        "36ad64c: mov x19, x0",
+        "36ad650: str w1, [sp, #0x2c]",
+        "36ad654: ldr x8, [x8, #0x598]",
+        "36ad658: blr x8",
+        "36ad65c: adrp x8, #0x49b0000",
+        "36ad660: add x1, sp, #0x2c",
+        "36ad664: ldr x8, [x8, #8]",
+        "36ad668: str w20, [x19, #0x10]",
+        "36ad66c: ldr x21, [x8]",
+        "36ad670: adrp x8, #0x4bd6000",
+        "36ad674: ldr x0, [x21, #0x18]",
+        "36ad678: ldr x9, [x8, #0x378]",
+        "36ad67c: mov x8, sp",
+        "36ad680: blr x9",
+        "36ad684: ldp q0, q1, [sp]",
+        "36ad688: adrp x8, #0x4bd6000",
+        "36ad68c: add x1, sp, #0x2c",
+        "36ad690: stp q0, q1, [x19, #0xb0]",
+        "36ad694: ldr x9, [x8, #0x258]",
+        "36ad698: ldr x0, [x21, #0x20]",
+        "36ad69c: mov x8, sp",
+        "36ad6a0: blr x9",
+        "36ad6a4: ldp q0, q1, [sp]",
+        "36ad6a8: ldr x8, [x19, #0xb0]",
+        "36ad6ac: stp q0, q1, [x19, #0xd0]"
+      ]
+    },
+    {
+      "name": "All four coefficient writes including null path",
+      "rva": "0x412e984",
+      "length": 80,
+      "sha256": "e78c6d9b209eb65d7574c40336bdf01a7116bea8afd70f4b9d684a3b3b9e4d2d",
+      "assembly": [
+        "412e984: ldr x8, [x20, #0x168]",
+        "412e988: ldr x8, [x8, #0xd0]",
+        "412e98c: cbz x8, #0x412e994",
+        "412e990: ldr w8, [x8, #4]",
+        "412e994: str w8, [x19, #0x118]",
+        "412e998: ldr x8, [x20, #0x168]",
+        "412e99c: ldr x8, [x8, #0xd0]",
+        "412e9a0: cbz x8, #0x412e9a8",
+        "412e9a4: ldr w8, [x8, #8]",
+        "412e9a8: str w8, [x19, #0x11c]",
+        "412e9ac: ldr x8, [x20, #0x168]",
+        "412e9b0: ldr x8, [x8, #0xd0]",
+        "412e9b4: cbz x8, #0x412e9bc",
+        "412e9b8: ldr w8, [x8, #0xc]",
+        "412e9bc: str w8, [x19, #0x120]",
+        "412e9c0: ldr x8, [x20, #0x168]",
+        "412e9c4: ldr x8, [x8, #0xd0]",
+        "412e9c8: cbz x8, #0x412e9d0",
+        "412e9cc: ldr w8, [x8, #0x10]",
+        "412e9d0: str w8, [x19, #0x124]"
+      ]
+    },
+    {
+      "name": "Critical mode null/present selection and optional overrides",
+      "rva": "0x412ec64",
+      "length": 208,
+      "sha256": "de3fe5a441208443e847df07122d761d487031a19cd6ad4184d06c397ed7e0a0",
+      "assembly": [
+        "412ec64: ldr x8, [x20, #0x168]",
+        "412ec68: ldr x10, [x8, #0xd0]",
+        "412ec6c: cbz x10, #0x412ed28",
+        "412ec70: ldr x9, [x25]",
+        "412ec74: ldrb w8, [x10, #0x16]",
+        "412ec78: cbz x9, #0x412ed20",
+        "412ec7c: ldr w11, [x9, #0xc]",
+        "412ec80: ldr w12, [x25, #8]",
+        "412ec84: cmp w11, w12",
+        "412ec88: b.ne #0x412ed20",
+        "412ec8c: ldr x26, [x9, #0x218]",
+        "412ec90: cbz x26, #0x412ed20",
+        "412ec94: ldr w11, [x26, #0xc]",
+        "412ec98: ldr w9, [x9, #0x220]",
+        "412ec9c: cmp w11, w9",
+        "412eca0: b.ne #0x412ed20",
+        "412eca4: ldr w9, [x26, #0xd4]",
+        "412eca8: str w8, [sp, #0x38]",
+        "412ecac: tst w9, #0x7fff",
+        "412ecb0: b.eq #0x412ed30",
+        "412ecb4: ldp w24, w25, [x19, #0xf8]",
+        "412ecb8: mov x21, xzr",
+        "412ecbc: mov x28, xzr",
+        "412ecc0: ldr w23, [x10]",
+        "412ecc4: add x22, x26, #0xd8",
+        "412ecc8: ldr x8, [x26, #0xd8]",
+        "412eccc: lsr w9, w9, #0x1e",
+        "412ecd0: cmp w9, #0",
+        "412ecd4: add x1, sp, #0x38",
+        "412ecd8: mov w2, w23",
+        "412ecdc: mov w3, #2",
+        "412ece0: csel x8, x22, x8, eq",
+        "412ece4: mov w4, w24",
+        "412ece8: add x0, x8, x21",
+        "412ecec: mov w5, w25",
+        "412ecf0: ldr x8, [x0]",
+        "412ecf4: ldr x8, [x8, #0x10]",
+        "412ecf8: blr x8",
+        "412ecfc: ldr w9, [x26, #0xd4]",
+        "412ed00: add x28, x28, #1",
+        "412ed04: add x21, x21, #0x6c",
+        "412ed08: and x8, x9, #0x7fff",
+        "412ed0c: cmp x28, x8",
+        "412ed10: b.lo #0x412ecc8",
+        "412ed14: ldr w8, [sp, #0x38]",
+        "412ed18: ldr x25, [sp, #0x10]",
+        "412ed1c: b #0x412ed30",
+        "412ed20: str w8, [sp, #0x38]",
+        "412ed24: b #0x412ed30",
+        "412ed28: mov w8, wzr",
+        "412ed2c: str wzr, [sp, #0x38]",
+        "412ed30: str w8, [x19, #0x140]"
+      ]
+    },
+    {
+      "name": "Property38 snapshot intoHurtD8",
+      "rva": "0x412e4fc",
+      "length": 52,
+      "sha256": "96266ef0253c8145b1fa2a48822befe25dc21cba2447bf5d85dffa5486cfc8fd",
+      "assembly": [
+        "412e4fc: ldp q1, q0, [x20, #0x190]",
+        "412e500: add x8, x20, #0x180",
+        "412e504: ldr q2, [x20, #0x180]",
+        "412e508: stp q1, q0, [x19, #0x80]",
+        "412e50c: ldr x0, [x19, #0xe0]",
+        "412e510: ldr w9, [x19, #0xe8]",
+        "412e514: str q2, [x19, #0x70]",
+        "412e518: ldp q2, q1, [x20, #0x1c0]",
+        "412e51c: ldur q0, [x8, #0x5c]",
+        "412e520: ldr q3, [x20, #0x1b0]",
+        "412e524: stur q0, [x19, #0xcc]",
+        "412e528: stp q2, q1, [x19, #0xb0]",
+        "412e52c: str q3, [x19, #0xa0]"
+      ]
+    },
+    {
+      "name": "Mode0 critical fallback",
+      "rva": "0x2fe8d04",
+      "length": 64,
+      "sha256": "1238d5ff645e081ddc56fcf0b03d00977f0e00a95916a963b186debdcf56646b",
+      "assembly": [
+        "2fe8d04: ldr w8, [sp, #0x5c]",
+        "2fe8d08: ldr w9, [x19, #0xb4]",
+        "2fe8d0c: add w22, w9, w8",
+        "2fe8d10: b #0x2fe8e38",
+        "2fe8d14: adrp x8, #0x4aec000",
+        "2fe8d18: mov x0, x20",
+        "2fe8d1c: mov x1, x19",
+        "2fe8d20: ldr x8, [x8, #0xb40]",
+        "2fe8d24: blr x8",
+        "2fe8d28: b #0x2fe8d44",
+        "2fe8d2c: ldr x8, [x20]",
+        "2fe8d30: mov x0, x20",
+        "2fe8d34: mov x1, x19",
+        "2fe8d38: mov w2, #1",
+        "2fe8d3c: ldr x8, [x8, #0xa8]",
+        "2fe8d40: blr x8"
+      ]
+    },
+    {
+      "name": "Coefficient physical leech composition",
+      "rva": "0x2fe8784",
+      "length": 104,
+      "sha256": "9f3e076f4a9e6577781e4978671c8a0a64ecaf293183ce87529a201c7751b201",
+      "assembly": [
+        "2fe8784: ldr x8, [x0, #0x48]",
+        "2fe8788: cbz x8, #0x2fe87c0",
+        "2fe878c: ldr w9, [x1, #0xfc]",
+        "2fe8790: cbz w9, #0x2fe87a8",
+        "2fe8794: cmp w9, #1",
+        "2fe8798: b.ne #0x2fe87bc",
+        "2fe879c: mov w9, #0x30",
+        "2fe87a0: mov w10, #0x2c",
+        "2fe87a4: b #0x2fe87b0",
+        "2fe87a8: mov w9, #0x28",
+        "2fe87ac: mov w10, #0x24",
+        "2fe87b0: ldr w10, [x8, x10]",
+        "2fe87b4: ldr w8, [x8, x9]",
+        "2fe87b8: b #0x2fe87c4",
+        "2fe87bc: mov w8, wzr",
+        "2fe87c0: mov w10, wzr",
+        "2fe87c4: ldr w9, [x1, #0x70]",
+        "2fe87c8: add w8, w8, w2",
+        "2fe87cc: madd w8, w9, w10, w8",
+        "2fe87d0: cmp w8, #1",
+        "2fe87d4: b.lt #0x2fe87e8",
+        "2fe87d8: mov w9, #0x2710",
+        "2fe87dc: mul w9, w2, w9",
+        "2fe87e0: sdiv w0, w9, w8",
+        "2fe87e4: ret ",
+        "2fe87e8: mov w0, wzr"
+      ]
+    },
+    {
+      "name": "Packetcapdefaultcopy",
+      "rva": "0x412ed44",
+      "length": 236,
+      "sha256": "3d5c624a76f139d3522dba8ecef7ac174e7918d997115df41f978754714a1450",
+      "assembly": [
+        "412ed44: ldr x8, [x20, #0x168]",
+        "412ed48: ldr x8, [x8, #0xd0]",
+        "412ed4c: cbz x8, #0x412ed54",
+        "412ed50: ldr w8, [x8, #0x18]",
+        "412ed54: str w8, [x19, #0x14c]",
+        "412ed58: ldr x8, [x20, #0x168]",
+        "412ed5c: str w29, [sp, #0xc]",
+        "412ed60: ldr x8, [x8, #0xd0]",
+        "412ed64: cbz x8, #0x412ee2c",
+        "412ed68: ldr x9, [x25]",
+        "412ed6c: cbz x9, #0x412ee28",
+        "412ed70: ldr w10, [x9, #0xc]",
+        "412ed74: ldr w11, [x25, #8]",
+        "412ed78: cmp w10, w11",
+        "412ed7c: b.ne #0x412ee28",
+        "412ed80: ldr x10, [x9, #0x218]",
+        "412ed84: cbz x10, #0x412ee28",
+        "412ed88: ldr w10, [x10, #0xc]",
+        "412ed8c: ldr w9, [x9, #0x220]",
+        "412ed90: cmp w10, w9",
+        "412ed94: b.ne #0x412ee28",
+        "412ed98: ldr w8, [x8, #0x1c]",
+        "412ed9c: str w8, [x19, #0x150]",
+        "412eda0: ldr x8, [x25]",
+        "412eda4: ldr x29, [x8, #0x218]",
+        "412eda8: ldr w8, [x29, #0xb8]",
+        "412edac: tst w8, #0x7fff",
+        "412edb0: b.eq #0x412ee30",
+        "412edb4: ldr x9, [x20, #0x168]",
+        "412edb8: mov x21, xzr",
+        "412edbc: ldp w25, w26, [x19, #0xf8]",
+        "412edc0: mov x28, xzr",
+        "412edc4: add x24, x19, #0x150",
+        "412edc8: ldr x9, [x9, #0xd0]",
+        "412edcc: add x22, x29, #0xbc",
+        "412edd0: ldr w23, [x9]",
+        "412edd4: b #0x412ee14",
+        "412edd8: add x0, x8, x21",
+        "412eddc: mov x1, x24",
+        "412ede0: mov w2, w23",
+        "412ede4: mov w3, #1",
+        "412ede8: mov w4, w25",
+        "412edec: mov w5, w26",
+        "412edf0: ldr x8, [x0]",
+        "412edf4: ldr x8, [x8, #0x10]",
+        "412edf8: blr x8",
+        "412edfc: ldr w8, [x29, #0xb8]",
+        "412ee00: add x28, x28, #1",
+        "412ee04: add x21, x21, #0x6c",
+        "412ee08: and x9, x8, #0x7fff",
+        "412ee0c: cmp x28, x9",
+        "412ee10: b.hs #0x412ee30",
+        "412ee14: lsr w9, w8, #0x1e",
+        "412ee18: mov x8, x22",
+        "412ee1c: cbz w9, #0x412edd8",
+        "412ee20: ldr x8, [x22]",
+        "412ee24: b #0x412edd8",
+        "412ee28: ldr w8, [x8, #0x1c]",
+        "412ee2c: str w8, [x19, #0x150]"
+      ]
+    },
+    {
+      "name": "Cap wholeconsumer",
+      "rva": "0x2fe6088",
+      "length": 264,
+      "sha256": "95af5d722ba3fd35f4642842536bc0364a077484f02ea3455ab5d17902d49a63",
+      "assembly": [
+        "2fe6088: stp x30, x21, [sp, #-0x20]!",
+        "2fe608c: stp x20, x19, [sp, #0x10]",
+        "2fe6090: mov w19, w2",
+        "2fe6094: ldrb w8, [x1, #0x1c]",
+        "2fe6098: mov x20, x0",
+        "2fe609c: tbnz w8, #7, #0x2fe6110",
+        "2fe60a0: ldr x9, [x1, #0x58]",
+        "2fe60a4: ldr w8, [x1, #0x14c]",
+        "2fe60a8: cbz x9, #0x2fe60f0",
+        "2fe60ac: ldr w10, [x9, #0xc]",
+        "2fe60b0: ldr w11, [x1, #0x60]",
+        "2fe60b4: cmp w10, w11",
+        "2fe60b8: b.ne #0x2fe60f0",
+        "2fe60bc: ldr w9, [x9, #0x58]",
+        "2fe60c0: cmp w9, #1",
+        "2fe60c4: b.ne #0x2fe60f0",
+        "2fe60c8: ldr w9, [x1, #0x150]",
+        "2fe60cc: cmp w8, #1",
+        "2fe60d0: b.lt #0x2fe60e8",
+        "2fe60d4: cmp w9, #1",
+        "2fe60d8: b.lt #0x2fe60e8",
+        "2fe60dc: cmp w8, w9",
+        "2fe60e0: csel w8, w8, w9, lo",
+        "2fe60e4: b #0x2fe60f8",
+        "2fe60e8: cmp w9, #0",
+        "2fe60ec: csel w8, w9, w8, gt",
+        "2fe60f0: cmp w8, #1",
+        "2fe60f4: b.lt #0x2fe6110",
+        "2fe60f8: ldr w9, [x3]",
+        "2fe60fc: cmp w8, w19",
+        "2fe6100: csel w19, w19, w8, gt",
+        "2fe6104: cmp w9, w8",
+        "2fe6108: csel w8, w9, w8, lt",
+        "2fe610c: str w8, [x3]",
+        "2fe6110: adrp x8, #0x4b83000",
+        "2fe6114: add x8, x8, #0xa58",
+        "2fe6118: ldr x8, [x8]",
+        "2fe611c: ldr x21, [x8]",
+        "2fe6120: ldr x0, [x21, #0x400]",
+        "2fe6124: cbz x0, #0x2fe6180",
+        "2fe6128: ldr w8, [x0, #0xc]",
+        "2fe612c: ldr w9, [x21, #0x408]",
+        "2fe6130: cmp w8, w9",
+        "2fe6134: b.ne #0x2fe6180",
+        "2fe6138: adrp x8, #0x4b37000",
+        "2fe613c: ldr x8, [x8, #0x498]",
+        "2fe6140: blr x8",
+        "2fe6144: tbnz w0, #0, #0x2fe6160",
+        "2fe6148: ldr x8, [x20, #0x48]",
+        "2fe614c: cbz x8, #0x2fe6160",
+        "2fe6150: ldr w8, [x8, #0x44]",
+        "2fe6154: cmp w8, w19",
+        "2fe6158: ccmp w8, #0, #4, le",
+        "2fe615c: csel w19, w19, w8, eq",
+        "2fe6160: adrp x8, #0x4b37000",
+        "2fe6164: ldr x0, [x21, #0x400]",
+        "2fe6168: ldr x8, [x8, #0xf8]",
+        "2fe616c: blr x8",
+        "2fe6170: ldrb w8, [x0, #0x24e]",
+        "2fe6174: cbz w8, #0x2fe6180",
+        "2fe6178: cmp w19, #1",
+        "2fe617c: csinc w19, w19, wzr, gt",
+        "2fe6180: mov w0, w19",
+        "2fe6184: ldp x20, x19, [sp, #0x10]",
+        "2fe6188: ldp x30, x21, [sp], #0x20",
+        "2fe618c: ret "
+      ]
+    },
+    {
+      "name": "Durationmultiplier",
+      "rva": "0x2be6098",
+      "length": 160,
+      "sha256": "4e32b77cf1680745a28a845c6352cc7d687d0e2606badce83f01b92ccb72ab41",
+      "assembly": [
+        "2be6098: ldr x9, [x0, #0x168]",
+        "2be609c: ldr x10, [x9, #0xd0]",
+        "2be60a0: cbz x10, #0x2be60d0",
+        "2be60a4: ldrb w11, [x10, #0x15]",
+        "2be60a8: mov x8, x0",
+        "2be60ac: ldp w10, w9, [x10, #0x38]",
+        "2be60b0: mov w0, #0x2710",
+        "2be60b4: cmp w11, #2",
+        "2be60b8: b.eq #0x2be60f8",
+        "2be60bc: cmp w11, #1",
+        "2be60c0: b.eq #0x2be60dc",
+        "2be60c4: cbnz w11, #0x2be60f4",
+        "2be60c8: ldr w8, [x8, #0x214]",
+        "2be60cc: b #0x2be60e0",
+        "2be60d0: mov w9, wzr",
+        "2be60d4: mov w0, #0x2710",
+        "2be60d8: b #0x2be60ec",
+        "2be60dc: ldr w8, [x8, #0x218]",
+        "2be60e0: sub w8, w8, #1",
+        "2be60e4: mov w11, #0x2710",
+        "2be60e8: msub w0, w8, w10, w11",
+        "2be60ec: cmp w0, w9",
+        "2be60f0: csel w0, w9, w0, lt",
+        "2be60f4: ret ",
+        "2be60f8: ldr w11, [x8, #0x214]",
+        "2be60fc: cmp w11, #2",
+        "2be6100: b.lt #0x2be60ec",
+        "2be6104: sub w8, w0, w10",
+        "2be6108: sub w10, w11, #1",
+        "2be610c: mov w11, #0x8bad",
+        "2be6110: mov w0, #0x2710",
+        "2be6114: movk w11, #0x68db, lsl #16",
+        "2be6118: mul w12, w0, w8",
+        "2be611c: subs w10, w10, #1",
+        "2be6120: smull x12, w12, w11",
+        "2be6124: lsr x13, x12, #0x3f",
+        "2be6128: asr x12, x12, #0x2c",
+        "2be612c: add w0, w12, w13",
+        "2be6130: b.ne #0x2be6118",
+        "2be6134: b #0x2be60ec"
+      ]
+    },
+    {
+      "name": "Fadeordinaryzero bypass",
+      "rva": "0x2be6144",
+      "length": 260,
+      "sha256": "466516c9429d12c84730b8a8a7b2873bda752912d3f13a5960aa7d45c4e949cf",
+      "assembly": [
+        "2be6144: sub sp, sp, #0x50",
+        "2be6148: stp x30, x23, [sp, #0x20]",
+        "2be614c: stp x22, x21, [sp, #0x30]",
+        "2be6150: stp x20, x19, [sp, #0x40]",
+        "2be6154: ldr x8, [x0, #0x168]",
+        "2be6158: cbz x8, #0x2be622c",
+        "2be615c: ldr w9, [x8, #0xc]",
+        "2be6160: mov x20, x0",
+        "2be6164: ldr w10, [x0, #0x170]",
+        "2be6168: cmp w9, w10",
+        "2be616c: b.ne #0x2be622c",
+        "2be6170: ldr x9, [x8, #0xb0]",
+        "2be6174: mov w19, #0x2710",
+        "2be6178: cbz x9, #0x2be6230",
+        "2be617c: ldr w23, [x9, #0x5c]",
+        "2be6180: cbz w23, #0x2be6230",
+        "2be6184: mov w9, #0x2710",
+        "2be6188: cmp w23, w9",
+        "2be618c: b.hi #0x2be6228",
+        "2be6190: ldr x9, [x20]",
+        "2be6194: cbz x9, #0x2be622c",
+        "2be6198: ldr w10, [x9, #0xc]",
+        "2be619c: ldr w11, [x20, #8]",
+        "2be61a0: cmp w10, w11",
+        "2be61a4: b.ne #0x2be622c",
+        "2be61a8: ldr x0, [x9, #0x200]",
+        "2be61ac: cbz x0, #0x2be622c",
+        "2be61b0: ldr w10, [x0, #0xc]",
+        "2be61b4: ldr w9, [x9, #0x208]",
+        "2be61b8: cmp w10, w9",
+        "2be61bc: b.ne #0x2be622c",
+        "2be61c0: ldrb w9, [x8, #0x135]",
+        "2be61c4: cbnz w9, #0x2be6280",
+        "2be61c8: adrp x9, #0x4aec000",
+        "2be61cc: ldr w21, [x8, #0x10]",
+        "2be61d0: mov x8, #0x7000000000000000",
+        "2be61d4: stp xzr, xzr, [sp, #8]",
+        "2be61d8: ldr x9, [x9, #0x200]",
+        "2be61dc: str x8, [sp, #0x18]",
+        "2be61e0: add x2, sp, #8",
+        "2be61e4: mov w1, w21",
+        "2be61e8: blr x9",
+        "2be61ec: mov w22, w0",
+        "2be61f0: add x0, sp, #8",
+        "2be61f4: sub w19, w19, w23",
+        "2be61f8: bl #0x2d2d5f8",
+        "2be61fc: cmp w22, #1",
+        "2be6200: b.gt #0x2be6230",
+        "2be6204: ldrb w8, [x20, #0x236]",
+        "2be6208: cbz w8, #0x2be62dc",
+        "2be620c: cmp w22, #1",
+        "2be6210: b.eq #0x2be6230",
+        "2be6214: ldr x8, [x20]",
+        "2be6218: adrp x9, #0x4aec000",
+        "2be621c: mov w1, w21",
+        "2be6220: mov w2, wzr",
+        "2be6224: b #0x2be62ec",
+        "2be6228: tbnz w23, #0x1f, #0x2be6248",
+        "2be622c: mov w19, #0x2710",
+        "2be6230: mov w0, w19",
+        "2be6234: ldp x20, x19, [sp, #0x40]",
+        "2be6238: ldp x22, x21, [sp, #0x30]",
+        "2be623c: ldp x30, x23, [sp, #0x20]",
+        "2be6240: add sp, sp, #0x50",
+        "2be6244: ret "
+      ]
+    },
+    {
+      "name": "SelectedrecordtoSSFcopy",
+      "rva": "0x2aabf5c",
+      "length": 64,
+      "sha256": "48829e5a4126b0f0e07c89ddc8949266b72de6ebb5e6be5cf36477cf83f28329",
+      "assembly": [
+        "2aabf5c: ldp q1, q0, [x23, #0x10]",
+        "2aabf60: ldr q2, [x23]",
+        "2aabf64: stp q1, q0, [x19, #0x70]",
+        "2aabf68: ldr w8, [sp, #0x58]",
+        "2aabf6c: ldr x0, [x19, #0x150]",
+        "2aabf70: str q2, [x19, #0x60]",
+        "2aabf74: ldp q1, q0, [x23, #0x50]",
+        "2aabf78: ldp q3, q2, [x23, #0x30]",
+        "2aabf7c: stp q1, q0, [x19, #0xb0]",
+        "2aabf80: stp q3, q2, [x19, #0x90]",
+        "2aabf84: ldp q0, q1, [x23, #0x90]",
+        "2aabf88: ldp q2, q3, [x23, #0x70]",
+        "2aabf8c: strb w8, [x19, #0x234]",
+        "2aabf90: stp q0, q1, [x19, #0xf0]",
+        "2aabf94: str wzr, [x19, #0x110]",
+        "2aabf98: stp q2, q3, [x19, #0xd0]"
+      ]
+    },
+    {
+      "name": "Ordinaryphysicalbit7producer",
+      "rva": "0x412e7f8",
+      "length": 56,
+      "sha256": "195feba2fd0128185a47802ca538915e30f2b7a1063831ed55bd8af0bdd7dd57",
+      "assembly": [
+        "412e7f8: ldr w8, [x19, #0x1c]",
+        "412e7fc: mov x0, x20",
+        "412e800: mov w1, #2",
+        "412e804: and w8, w8, #0xffffffdf",
+        "412e808: str w8, [x19, #0x1c]",
+        "412e80c: ldr x8, [x23, #0xed8]",
+        "412e810: blr x8",
+        "412e814: ldr w9, [x19, #0x1c]",
+        "412e818: ubfiz w8, w0, #7, #1",
+        "412e81c: and w9, w9, #0xffffff7f",
+        "412e820: mov x0, x20",
+        "412e824: orr w8, w9, w8",
+        "412e828: mov w1, #1",
+        "412e82c: str w8, [x19, #0x1c]"
+      ]
+    },
+    {
+      "name": "ExtraParam2reader",
+      "rva": "0x2eacddc",
+      "length": 28,
+      "sha256": "6c9e0cfd23fb376d1e75c9648832d9133f8696d2547091e2abe14c20db1c573d",
+      "assembly": [
+        "2eacddc: cmp w1, #3",
+        "2eacde0: b.ls #0x2eacdec",
+        "2eacde4: mov w0, wzr",
+        "2eacde8: ret ",
+        "2eacdec: add x8, x0, w1, uxtw #2",
+        "2eacdf0: ldr w0, [x8, #0x100]",
+        "2eacdf4: ret "
+      ]
+    }
+  ],
+  "contract": {
+    "installation": "36AD638 looks up exactcombineID throughDataMgr20 wrapper409CD58 then copies returned32-byte record toBuffD0. Exhaustive unchanged source table1259 has911261 butnot911262; source-equal ordinary table withnooverlays yieldsnull for911262. Overrides or replacement tables require independent admission.",
+    "defaults": "Absent aux explicitly overwrites Hurt118/11C/120/124 with0, andHurt140 with0. These do not rely on new/zeroed pooled packet memory. Present911261 copies identicalzero coefficients/mode.",
+    "critical": "Mode0 routes probability toProperty38 ratherthan basicrateProperty6. Neutral38/23/24/target11 yieldsnocrit under separatelyprovedordinaryreaction/keyedroutes; equipmentProperty6 alone doesnotaddchance. Mode0 itself isnotanunconditionalcriticaldisable.",
+    "lifesteal": "Bothchildren havezero coefficients118/11C, so selected ordinaryProperty9physical-lifesteal term iszero. SeparateProperty47/additiveevents, servicehooks and forced/keyedpaths require existingneutraladmissions; no universalall-healingdisable.",
+    "bypass": "Original176Bselectedrecordcopy2AABF5C mapsExtraParam2 recordA8 toSSF108; selectedchildphysicalrecordextra2=0. Original412E7F8 readsactual2EACDDC(index2) thenoverwritesHurt1Cbit7 withextra2&1, clearingstalevalue. Sixassertedbranchfixtures; optionalparameterrecordreplacement remainsoutsideadmission.",
+    "caps": "911261aux1C80\u2192Hurt150 capsamount80 onlyforrecipientActor58kind1withHurt1Cbit7clear. Hero0/organ2 do notuse150; Hurt14Cselected0disablesgenericcap. Nullaux911262writes1500. Originalconsumerfixtures coverkinds0/1/2 andskipbit. Sourcekindsemantics requireexistingActorRootenumadmission.",
+    "factors": "Selectedaux15/38/3Callzero androw79+5C0: originalhelpersreturnduration158=fade154=10000 forpresentorabsentaux. These thenuseexistingstagedsigned32folds. Aux2C=10000 isretainedbutitsconsumernotyetjoined; no claimitinert.",
+    "category": "911261aux28=-1 preservesorigin. Noaux911262 usesglobal4C01F48 branch: global\u22121 preservesorigin, otherwise0. Forordinaryorigin0bothbranchesproduce0; genericnonbasicoriginrequiresactualglobalvalue."
+  },
+  "limits": [
+    "No whole activation/recipient/armor/HP execution inthisproof.",
+    "Nonempty table lookup virtualimplementation notexecuted: absence isexhaustive authoritative source row fact composed with originallookup/installsemantics; sourceequaltable/nooverlays explicit.",
+    "Optional recipient critical mode overrides absent andsourcecontextdefault unchanged.",
+    "Aux2C10000consumer unresolved afterexactpacketbuilder/ordinaryamount/duration/fade ranges; cannotclaimgloballyinert.",
+    "No Game/runtime edits or newcapture."
+  ]
+}

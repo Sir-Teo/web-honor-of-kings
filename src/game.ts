@@ -27,6 +27,9 @@ import {BrowserEquipmentHealing} from './browser-equipment-healing';
 import {BROWSER_EQUIPMENT_PROC_PROFILE} from './browser-equipment-proc-profile';
 import {BROWSER_PERCENT_PIERCE_PROFILE} from './browser-percent-pierce-profile';
 import {BrowserArcaneBoots} from './browser-arcane-boots';
+import {BrowserDoomsday,type DoomsdayChild} from './browser-doomsday';
+import {BROWSER_DOOMSDAY_PROFILE} from './browser-doomsday-profile';
+import {nativeDoomsdayAmountPrepared,nativeDoomsdayInheritedFadePrepared,nativeDoomsdayPostArmorPrepared,nativeDoomsdayPostShieldCapPrepared} from './native-doomsday-damage';
 import {BrowserSavantWrath} from './browser-savant-wrath';
 import {BROWSER_SAVANT_WRATH_PROFILE} from './browser-savant-wrath-profile';
 import {nativeSavantMagicalAttackPrepared} from './native-savant-power';
@@ -596,6 +599,10 @@ export class Game {
   private recoveryBySource=new WeakMap<Unit,{physical:number;magical:number}>();
   private equipmentHealingSources=new WeakMap<Unit,number>();
   private equipmentArcaneBoots=new Map<Unit,BrowserArcaneBoots>();
+  private equipmentDoomsday=new Map<Unit,BrowserDoomsday>();
+  private doomsdayChildren:{source:Unit;target:Unit;targetLifeId:string;childId:DoomsdayChild}[]=[];
+  private doomsdayBaseHealth=new WeakMap<Unit,{level:number;health:number}>();
+  private doomsdayStats=new WeakMap<Unit,{requested:number;delivered:number;filtered:number;discarded:number;hpDamage:number;latest:null|{childId:DoomsdayChild;sourceLevel:number;extraMaxHP:number;raw:number;postArmor:number;hpDamage:number}}>();
   private equipmentSavantWrath=new Map<Unit,{model:BrowserSavantWrath;baseRaw:number;extra54:number}>();
   private equipmentEternityBlade=new Map<Unit,BrowserEternityBlade>();
   private equipmentFortitudeBoots=new Map<Unit,BrowserFortitudeBoots>();
@@ -1075,6 +1082,7 @@ export class Game {
     for (const index of quote.consumedIndices) {
       const delta = this.changeEquipmentBasis(unit.inventory[index], -1,unit);
       this.applyEquipmentPools(delta.health, delta.mana,unit);
+      this.equipmentDoomsday.get(unit)?.remove(unit.inventoryInstances[index].key,this.equipmentStartupDelta());
       this.equipmentSavantWrath.get(unit)?.model.remove(unit.inventoryInstances[index].key);
       this.equipmentEternityBlade.get(unit)?.remove(unit.inventoryInstances[index].key);
       this.removeBootMovementEffect(unit.inventoryInstances[index].key,unit);
@@ -1085,6 +1093,12 @@ export class Game {
     const instanceKey = `equipment-${this.nextInventoryInstanceKey++}`;
     unit.inventoryInstances.push({ key: instanceKey, itemId: id });
     const added = this.changeEquipmentBasis(id, 1,unit); this.applyEquipmentPools(added.health, added.mana,unit);
+    if(Number(id)===BROWSER_DOOMSDAY_PROFILE.itemId){
+      let effect=this.equipmentDoomsday.get(unit);
+      if(!effect){effect=new BrowserDoomsday(true);this.equipmentDoomsday.set(unit,effect);}
+      if(!this.doomsdayStats.has(unit))this.doomsdayStats.set(unit,{requested:0,delivered:0,filtered:0,discarded:0,hpDamage:0,latest:null});
+      effect.add(instanceKey,this.equipmentStartupDelta());
+    }
     if(Number(id)===BROWSER_SAVANT_WRATH_PROFILE.itemId)this.equipmentSavantWrath.get(unit)!.model.add(instanceKey);
     if(Number(id)===BROWSER_ETERNITY_BLADE_PROFILE.itemId){
       let effect=this.equipmentEternityBlade.get(unit);
@@ -1103,6 +1117,7 @@ export class Game {
     this.assertInventoryInstanceHistory(unit);
     this.prepareEquipmentCooldownTransaction(unit);
     const delta = this.changeEquipmentBasis(id, -1,unit); this.applyEquipmentPools(delta.health, delta.mana,unit);
+    this.equipmentDoomsday.get(unit)?.remove(unit.inventoryInstances[index].key,this.equipmentStartupDelta());
     this.equipmentSavantWrath.get(unit)?.model.remove(unit.inventoryInstances[index].key);
     this.equipmentEternityBlade.get(unit)?.remove(unit.inventoryInstances[index].key);
     this.removeBootMovementEffect(unit.inventoryInstances[index].key,unit);
@@ -1232,6 +1247,7 @@ export class Game {
   }
 
   private flushTargetActionStops(phase:'pre'|'post',deltaMs=0){
+    for(const [unit,effect] of this.equipmentDoomsday){effect.flushStops();if(effect.empty())this.equipmentDoomsday.delete(unit);}
     for(const [unit,state] of this.equipmentSavantWrath){
       if(state.model.flushStops())this.publishSavantPower(unit,state);
       if(state.model.empty())this.equipmentSavantWrath.delete(unit);
@@ -1594,9 +1610,12 @@ export class Game {
     }
   }
 
-  private applyDamageAmount(source: Unit, target: Unit, amount: number, originatingSlot:0|1|2|3=0,lifesteal?:NativePreparedLifestealSnapshot,damageCombineId=0,damageType:NativeSkillDamageType=NATIVE_DAMAGE_TYPE.physical) {
+  private applyDamageAmount(source: Unit, target: Unit, amount: number, originatingSlot:0|1|2|3=0,lifesteal?:NativePreparedLifestealSnapshot,damageCombineId=0,damageType:NativeSkillDamageType=NATIVE_DAMAGE_TYPE.physical,preparedPacket?:{suppressEquipmentProcs?:boolean;monsterDamageCap?:number}) {
     if (target.dead || source.team===target.team || this.structureProtected(target)) return;
-    this.applyEquipmentHealingProc(source,target,damageCombineId,originatingSlot);
+    if(!preparedPacket?.suppressEquipmentProcs){
+      this.applyEquipmentHealingProc(source,target,damageCombineId,originatingSlot);
+      if(this.equipmentDoomsday.size)this.requestDoomsdayChildren(source,target,damageCombineId,originatingSlot);
+    }
     // Admitted ordinary incoming-hurt bridge: packet13b=false and valid
     // source Unit. Native rule6 clearing happens before shield/HP application,
     // so a fully absorbed hit can still interrupt Recovery. Jungle and lane
@@ -1625,6 +1644,7 @@ export class Game {
     // Recipient119 is after shield consumption and the earlier leech request.
     // Only this admitted physical stage bridges generic fractional hurt to the
     // native integer packet; magic/true and unequipped paths retain their basis.
+    if(preparedPacket?.monsterDamageCap)remaining=nativeDoomsdayPostShieldCapPrepared(Math.trunc(remaining),target.kind==='minion'||target.kind==='monster'?1:target.kind==='tower'||target.kind==='base'?2:0,preparedPacket.monsterDamageCap);
     const fortitude=damageType===NATIVE_DAMAGE_TYPE.physical?this.equipmentFortitudeBoots.get(target):undefined;
     if(fortitude?.rate())remaining=nativeFortitudePhysicalDamagePrepared(Math.trunc(remaining),damageType,fortitude.rate(),
       {actualRecipient119ContextAndLiteralPhysicalAnySlot:true,neutral118AndOtherHurtListeners:true});
@@ -3208,6 +3228,56 @@ export class Game {
 
   private ordinaryHealingAmount(unit:Unit,nominal:number){
     return nativeHealingMinimum(nominal,nativeHealingWithPercent35(nominal,this.equipmentHealingPercent(unit)));
+  }
+
+  equipmentDoomsdayState(unitId=this.player.id){
+    const unit=this.equipmentOwner(unitId),stats=unit&&this.doomsdayStats.get(unit);if(!unit||!stats)return;
+    return{...stats,roots:this.equipmentDoomsday.get(unit)?.inspect()??null,pending:this.doomsdayChildren.filter(child=>child.source===unit).length};
+  }
+
+  private requestDoomsdayChildren(source:Unit,target:Unit,combineId:number,slot:number){
+    if(source.dead||!source.heroId)return;
+    const effect=this.equipmentDoomsday.get(source);if(!effect)return;
+    // Existing prepared source categories; standalone marks have category16.
+    if(combineId===142900||combineId===166141)return;
+    const override=BROWSER_EQUIPMENT_PROC_PROFILE.categoryOverrides[combineId]??BROWSER_DOOMSDAY_PROFILE.childCategories[combineId as DoomsdayChild];
+    if(override===undefined||(override===-1?slot:override)!==0)return;
+    const stats=this.doomsdayStats.get(source)!;
+    for(const root of effect.registeredRoots()){
+      this.doomsdayChildren.push({source,target,targetLifeId:this.jungleLifeId(target),childId:root.childId});stats.requested++;
+    }
+  }
+
+  private doomsdayExtraMaxHealth(target:Unit){
+    // Ordinary configured NPCs currently have no bonus-HP modifier: their
+    // unchanged Total and Base are equal. Hero Base includes current growth.
+    if(!target.heroId)return 0;
+    let base=this.doomsdayBaseHealth.get(target);
+    if(!base||base.level!==target.level){base={level:target.level,health:getHeroLevelBaseline(target.heroId,target.level).health};this.doomsdayBaseHealth.set(target,base);}
+    return(Math.trunc(target.maxHp)-Math.trunc(base.health))|0;
+  }
+
+  private advanceDoomsdayActions(deltaMs:number){
+    for(const effect of this.equipmentDoomsday.values())effect.advanceActions(deltaMs);
+    if(deltaMs<=0||!this.doomsdayChildren.length)return;
+    // A fixed manager snapshot: children born during later impacts wait for
+    // the next positive Action pass. Sale/death does not retract queued hits.
+    const pending=this.doomsdayChildren;this.doomsdayChildren=[];
+    for(const child of pending){
+      const {source,target,childId}=child,stats=this.doomsdayStats.get(source)!;
+      if(target.dead||target.immune>0||child.targetLifeId!==this.jungleLifeId(target)){stats.discarded++;continue;}
+      if(target.kind==='tower'||target.kind==='base'){stats.filtered++;continue;}
+      const sourceLevel=source.level,extraMaxHP=this.doomsdayExtraMaxHealth(target),raw=nativeDoomsdayAmountPrepared(childId,sourceLevel,extraMaxHP);
+      const faded=nativeDoomsdayInheritedFadePrepared(raw,BROWSER_DOOMSDAY_PROFILE.inheritedExtraEffectFactor);
+      const armor=nativeArmorStage({amount:faded,defense:Math.trunc(target.armor),targetLevel:target.level,flatPenetration:0,percentPenetrationBasisPoints:0,damageType:NATIVE_DAMAGE_TYPE.physical});
+      const postArmor=nativeDoomsdayPostArmorPrepared(armor.damage),before=target.hp;
+      // Actual fn33 child flag becomes Hurt138. Zero coefficients/mode0 with
+      // neutral skill-critical38 exclude ordinary leech/equipment criticals.
+      this.applyDamageAmount(source,target,postArmor,0,undefined,childId,NATIVE_DAMAGE_TYPE.physical,
+        {suppressEquipmentProcs:true,monsterDamageCap:childId===911261?BROWSER_DOOMSDAY_PROFILE.monsterDamageCap:0});
+      const hpDamage=Math.max(0,before-target.hp);stats.delivered++;stats.hpDamage+=hpDamage;
+      stats.latest={childId,sourceLevel,extraMaxHP,raw,postArmor,hpDamage};
+    }
   }
 
   private applyEquipmentHealingProc(source:Unit,target:Unit,combineId:number,slot:number){
@@ -5105,6 +5175,7 @@ export class Game {
     for(const effect of this.equipmentFortitudeBoots.values())effect.advanceActions(waveDelta);
     for(const effect of this.equipmentEternityBlade.values())effect.advanceActions(waveDelta);
     for(const [unit,state] of this.equipmentSavantWrath)if(state.model.advanceActions(waveDelta))this.publishSavantPower(unit,state);
+    this.advanceDoomsdayActions(waveDelta);
     this.advanceJungleActions(waveDelta);
     if(sourcePhases)for(const unit of this.units)this.advanceArthurPassiveActions(unit,waveDelta);
     this.advanceAngelaRepeatActions(waveDelta);

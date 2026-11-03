@@ -1,0 +1,239 @@
+{
+  "checkpointParent": "86ec849",
+  "scope": "Doomsday1126 selected two-root basic-category triggers, deferred physical children, bonus maximum HP/current-level amounts, inherited fade, monster cap and nonrecursive packet delivery.",
+  "verification": {
+    "check": "four seeded smoke checks and TypeScript passed",
+    "newGameplayTests": 17,
+    "focusedRelatedTests": 69,
+    "fullTests": 3803,
+    "fullSuiteSeconds": 33.120786708,
+    "production": "Pages build and exact237 packed-mesh verifier passed",
+    "projectionReuse": "13 outputs; unchanged written0; no forced rewrites",
+    "diffCheck": "passed",
+    "sourceBuilders": "all7 py_compile passed; complete static program plus180 original native fixture/assertion cases",
+    "nativeFixtures": {
+      "procCallerRegistrationOrder": 35,
+      "receiver": 7,
+      "recursionChain": 4,
+      "amountGrowthGetBase": 42,
+      "packetDefaultsCapFactorBypass": 40,
+      "inheritedFadeTransportFold": 52
+    },
+    "cacheBehavior": "Action updates visit actual owners and impact requests read cached registrations; target hero level-grown HP baseline is lazily cached. No inventory scan is added to impact processing."
+  },
+  "production": {
+    "base": "/web-honor-of-kings/",
+    "entry": "/web-honor-of-kings/assets/index-Df2o5JjD.js",
+    "files": 5391,
+    "bytes": 773727005,
+    "packedMeshes": 237,
+    "verified": true,
+    "runtimeChunk": "match-runtime-R_LSRa4Y.js",
+    "runtimeMinifiedKB": 1436.54,
+    "runtimeGzipKB": 330.1,
+    "previousRuntimeGzipKB": 328.8
+  },
+  "browser": {
+    "scope": "Owned desktop Chrome390CSSpx; real basic hits, before/after pending-child snapshots, sale with queued children, no extra leech/recursion, structure filtering, reentry, duplicates, both owners, XP, rewind/replay in graphics-free lab. Not a physical phone/GPU benchmark.",
+    "cases": 6,
+    "minimumControlHeightCSSPx": 44,
+    "horizontalOverflow": false,
+    "errors": 0,
+    "newExports": 51,
+    "casesCovered": [
+      {
+        "hero": "arthur",
+        "kind": "hero",
+        "hpBefore": 3928,
+        "parentHp": 3756,
+        "extraHp": 97
+      },
+      {
+        "hero": "angela",
+        "kind": "hero",
+        "hpBefore": 3962,
+        "parentHp": 3793,
+        "extraHp": 97
+      },
+      {
+        "hero": "hou-yi",
+        "kind": "hero",
+        "hpBefore": 3928,
+        "parentHp": 3764,
+        "extraHp": 97
+      },
+      {
+        "hero": "hou-yi",
+        "kind": "minion",
+        "hpBefore": 2046,
+        "parentHp": 1888,
+        "extraHp": 61
+      },
+      {
+        "hero": "hou-yi",
+        "kind": "jungle",
+        "hpBefore": 6300,
+        "parentHp": 6148,
+        "extraHp": 59
+      },
+      {
+        "hero": "hou-yi",
+        "kind": "tower",
+        "hpBefore": 7500,
+        "parentHp": 7432,
+        "extraHp": 0
+      }
+    ],
+    "cleanup": {
+      "browserExited": true,
+      "profileRemoved": true,
+      "pid": 45749,
+      "port": 56567
+    }
+  },
+  "replays": {
+    "newExports": 51,
+    "priorExports": 60,
+    "cliMatches": 111,
+    "allMatched": true,
+    "compatibility": "Prior Savant and generic catalog exports match; older1126 recipes can intentionally change now that its selected attack triggers execute."
+  },
+  "cpu": {
+    "scope": "Desktop Node CPU, identical seeded full-world scenarios without Doomsday; neutral overhead regression check. No renderer, phone or GPU benchmark.",
+    "baseline": "86ec849",
+    "results": [
+      {
+        "hero": "arthur",
+        "seconds": 120,
+        "seed": 1,
+        "samples": 7,
+        "beforeMsPerFrame": [
+          0.5073900038482684,
+          0.46589284387025826,
+          0.4775797141286425,
+          0.4887884826827931,
+          0.4724578526663002,
+          0.527124427157779,
+          0.45345072842220935
+        ],
+        "afterMsPerFrame": [
+          0.5020306025288618,
+          0.49808250907091806,
+          0.455929448598131,
+          0.6685280599230347,
+          0.45970240076965396,
+          0.4848937146783942,
+          0.5098697086311157
+        ],
+        "beforeMedian": 0.4775797141286425,
+        "afterMedian": 0.49808250907091806,
+        "ratio": 1.042930623591673,
+        "stateMatched": true
+      },
+      {
+        "hero": "angela",
+        "seconds": 120,
+        "seed": 1,
+        "samples": 7,
+        "beforeMsPerFrame": [
+          0.5114073205057708,
+          0.6048002336448588,
+          0.4753495964815817,
+          0.450491433205058,
+          0.454493517317208,
+          0.447642775151182,
+          0.49092582902693666
+        ],
+        "afterMsPerFrame": [
+          0.5005002286970865,
+          0.6594786058273786,
+          0.4723765118196822,
+          0.4531772039582198,
+          0.46195890599230394,
+          0.48351028477185193,
+          0.48866735404068345
+        ],
+        "beforeMedian": 0.4753495964815817,
+        "afterMedian": 0.48351028477185193,
+        "ratio": 1.017167761055597,
+        "stateMatched": true
+      },
+      {
+        "hero": "hou-yi",
+        "seconds": 120,
+        "seed": 1,
+        "samples": 7,
+        "beforeMsPerFrame": [
+          0.5063260720175942,
+          0.46431264870808253,
+          0.4510927707531588,
+          0.4602088372732292,
+          0.44524479989004845,
+          0.45446802308960965,
+          0.4529130016492604
+        ],
+        "afterMsPerFrame": [
+          0.47479922594832247,
+          0.466343664101155,
+          0.45930410500274893,
+          0.4613162908191284,
+          0.46028014458493516,
+          0.4504064958768552,
+          0.47058594502473955
+        ],
+        "beforeMedian": 0.45446802308960965,
+        "afterMedian": 0.4613162908191284,
+        "ratio": 1.0150687559555063,
+        "stateMatched": true
+      }
+    ]
+  },
+  "sourceProofs": {
+    "doomsday-program": {
+      "path": "public/reference/native-equipment/doomsday-program.json",
+      "sha256": "840b1aafc34bc4b9e3538318054c7cf1ae580bb54ee9b21a3b1d7547886d5aaa"
+    },
+    "doomsday-proc": {
+      "path": "public/reference/native-equipment/doomsday-proc.json",
+      "sha256": "a39d9e3373b59fc5793e921b253413de973e8b76cd424ea0792d1a41f37291b3"
+    },
+    "doomsday-receiver": {
+      "path": "public/reference/native-equipment/doomsday-receiver.json",
+      "sha256": "cfcdf7cd0aab4a95a05220403c2569c3a3a0c1b9e4d4f9a0637297d48f176f5b"
+    },
+    "doomsday-recursion": {
+      "path": "public/reference/native-equipment/doomsday-recursion.json",
+      "sha256": "3aa9e197ce4665fec8af4992e2cf0eeae1364b6db9cfad4875157b85d3791c22"
+    },
+    "doomsday-amount": {
+      "path": "public/reference/native-equipment/doomsday-amount.json",
+      "sha256": "a3b0d01b6e2f66ad241e45da7fad861fbf895e2343a3213bae7ccc2b22e293c7"
+    },
+    "doomsday-packets": {
+      "path": "public/reference/native-equipment/doomsday-packets.json",
+      "sha256": "125fb07f56e232877834847f83d6db66303921108abb0a5c54f53fc4b5d74811"
+    },
+    "doomsday-proc-fade": {
+      "path": "public/reference/native-equipment/doomsday-proc-fade.json",
+      "sha256": "22ee42926383d195d66dd144f52c5b2cea318c1cbd5e78b49b5e51d4536c1d97"
+    }
+  },
+  "collection": "Retained source/typed captures and offline execution only; no new emulator session, device collection or native target calls.",
+  "remainingLimits": [
+    "Desktop CPU and responsive touch checks are not physical phone or GPU measurements. Equivalent seeded worlds without Doomsday match state; paired CPU medians increased1.5\u20134.3%, so no performance improvement is claimed.",
+    "Prepared source categories, ordinary self-owner/unchanged parameters, cleared static flags, neutral observers, shared stop drains, fixed child snapshots and source sale/death policies remain explicit browser admissions.",
+    "Child skill-critical38/keyed terms, ordinary lifesteal coefficients, all-vamp and adjacent listeners retain their neutral admissions; particle presentation and universal native HP parity remain open.",
+    "Ordinary configured NPCs supply Total=Base; arbitrary NPC bonus-HP producers, dynamic/custom HP providers, actor remaps and later native flag mutators are outside this integration.",
+    "Native full equipment counters, global manager insertion order, callback-driven replacements and alternate catalog variants remain outside this integration.",
+    "The packets artifact retains its earlier bounded aux2C qualification; the separate proc-fade proof closes the selected present-parent cohort only."
+  ],
+  "artifacts": [
+    "artifacts/performance/doomsday-tests.log",
+    "artifacts/performance/doomsday-focused.log",
+    "artifacts/performance/doomsday-build.log",
+    "artifacts/performance/doomsday-pages.json",
+    "artifacts/performance/doomsday-browser.json",
+    "artifacts/performance/doomsday-replays.json",
+    "artifacts/performance/doomsday-cpu.json"
+  ]
+}

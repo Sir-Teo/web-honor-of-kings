@@ -234,9 +234,9 @@ export class HeroDuelScenario {
   }
 
   private equipmentReport(unit:Unit){
-    const arcaneBoots=this.game.equipmentArcaneBootsState(unit.id),resistanceBoots=this.game.equipmentResistanceState(unit.id),fortitudeBoots=this.game.equipmentFortitudeState(unit.id),eternityBlade=this.game.equipmentEternityState(unit.id),savantWrath=this.game.equipmentSavantState(unit.id);
+    const arcaneBoots=this.game.equipmentArcaneBootsState(unit.id),resistanceBoots=this.game.equipmentResistanceState(unit.id),fortitudeBoots=this.game.equipmentFortitudeState(unit.id),eternityBlade=this.game.equipmentEternityState(unit.id),savantWrath=this.game.equipmentSavantState(unit.id),doomsday=this.game.equipmentDoomsdayState(unit.id);
     return{inventory:[...unit.inventory],instances:unit.inventoryInstances.map(instance=>({...instance})),gold:unit.gold,
-      ...(arcaneBoots?{arcaneBoots}:{}),...(resistanceBoots?{resistanceBoots}:{}),...(fortitudeBoots?{fortitudeBoots}:{}),...(eternityBlade?{eternityBlade}:{}),...(savantWrath?{savantWrath}:{}),...(this.resistanceTouched?{control:this.game.equipmentControlState(unit.id)}:{}),maximumHealth:unit.maxHp,maximumMana:unit.maxMana,attack:unit.attack,power:unit.power,physicalDefense:unit.armor,magicDefense:unit.magicArmor,
+      ...(arcaneBoots?{arcaneBoots}:{}),...(resistanceBoots?{resistanceBoots}:{}),...(fortitudeBoots?{fortitudeBoots}:{}),...(eternityBlade?{eternityBlade}:{}),...(savantWrath?{savantWrath}:{}),...(doomsday?{doomsday}:{}),...(this.resistanceTouched?{control:this.game.equipmentControlState(unit.id)}:{}),maximumHealth:unit.maxHp,maximumMana:unit.maxMana,attack:unit.attack,power:unit.power,physicalDefense:unit.armor,magicDefense:unit.magicArmor,
       attackSpeedRaw:unit.itemAttackSpeedRaw,cooldownReduction:unit.haste,
       recovery:this.game.equipmentRecoveryState(unit.id),penetration:this.game.equipmentPenetrationState(unit.id),healing:this.game.equipmentHealingState(unit.id)};
   }

@@ -198,3 +198,9 @@ The existing catalog commands record purchases, duplicate sales, source-stat cha
 In hero-duel's equipment catalog, select **Savant's Wrath** for either hero. Before the first positive frame it contributes210 raw power; one step enters the selected30% passive and publishes273. The recovered item description's35% text is preserved, while the lab displays the installed30% parameter. Two copies publish546 with one passive. Add a35AP Spell Tome to one activated Savant and observe318; selling the tome returns273 without rounding drift.
 
 Real casts use their existing AP sampling phases. Purchases, duplicate sales, raw AP changes, both owners, level XP, deferred Leave and rewind/replay use the existing commands. Selling Savant while the tome remains gives45AP until Leave, then35. Source limits and validation are in `native-equipment-savant.md`.
+
+## Doomsday pending attack effects
+
+In hero-duel, buy **Doomsday** through **Test any equipment**, then step once and queue **Attack once**. The real basic hit requests two separate physical extras. The report exposes pending children before the next positive Action pass and delivery/filter counts afterward. Equip the hero opponent with **Staves of Sorcery**1236 to add600 maximum HP: the bonus-HP child starts from42 raw damage, alongside the level1 flat80 child. Armor/shields and the selected later stages still apply. Structure targets filter both extras.
+
+Sell Doomsday while those children are pending to verify that queued effects still resolve. Rebuying between positive frames registers the immediate first root before the deferred second root. Duplicate purchases/sales, both owners, level XP, pending children and damage history use existing portable commands and survive rewind/replay. The source formulas, cap ordering and recursion flag are documented in `native-equipment-doomsday.md`.
