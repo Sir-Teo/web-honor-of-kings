@@ -18,8 +18,8 @@ export async function prepareRuntimeProfiles({outputRoot=root,check=false}={}){
     'public/reference/native-minion-behavior/update-defaults.json',
     'public/reference/native-entities/hero-respawn-duration.json','public/reference/native-equipment/flat-pierce.json',
     'public/reference/native-equipment/arcane-mana-timing.json','public/reference/native-equipment/resistance-stat.json',
-    'public/reference/native-equipment/resistance-program.json','public/reference/native-combat/control-duration-resistance.json',...['entry','consumer','adg-producer','adg-writer','factory'].map(name=>'public/reference/native-equipment/fortitude-'+name+'.json'),...['program','critical-stat','conversion'].map(name=>'public/reference/native-equipment/eternity-'+name+'.json')].map(path=>readFile(resolve(root,path))));
-  const [profile,icons,monster,minion,behavior,line,update,respawn,arcane,arcaneMana,resistance,resistanceProgram,controlDuration,fortitude,fortitudeConsumer,fortitudeProducer,fortitudeWriter,fortitudeFactory,eternityProgram,eternityStat,eternityConversion]=inputs.map(bytes=>JSON.parse(bytes));
+    'public/reference/native-equipment/resistance-program.json','public/reference/native-combat/control-duration-resistance.json',...['entry','consumer','adg-producer','adg-writer','factory'].map(name=>'public/reference/native-equipment/fortitude-'+name+'.json'),...['program','critical-stat','conversion'].map(name=>'public/reference/native-equipment/eternity-'+name+'.json'),'public/reference/native-equipment/savant-program.json','public/reference/native-equipment/savant-ratio.json','public/reference/native-combat/magical-attack-stats.json'].map(path=>readFile(resolve(root,path))));
+  const [profile,icons,monster,minion,behavior,line,update,respawn,arcane,arcaneMana,resistance,resistanceProgram,controlDuration,fortitude,fortitudeConsumer,fortitudeProducer,fortitudeWriter,fortitudeFactory,eternityProgram,eternityStat,eternityConversion,savantProgram,savantRatio,magicAttack]=inputs.map(bytes=>JSON.parse(bytes));
   const rows=profile.rows.filter(row=>row.matchesDefaultCategoryListAdmission).map(row=>{
     const icon=icons.icons.find(icon=>icon.equipmentIds.includes(row.id)),texture=icons.textures[icon?.textureId];
     assert.ok(icon&&texture,`Missing source icon for equipment ${row.id}`);
@@ -141,6 +141,14 @@ export async function prepareRuntimeProfiles({outputRoot=root,check=false}={}){
   outputs.push(['src/browser-eternity-blade-profile.ts',header+
     `export const BROWSER_ETERNITY_BLADE_PROFILE = ${JSON.stringify({itemId:1133,flatCombineId:911330,conversionCombineId:911332,flatCriticalEffect:eternityStat.source.parameters[1],conversionCoefficient:eternityConversion.source.parameters[3],conversionCap:eternityConversion.source.parameters[4],actionDurationMs,
       proofs:Object.fromEntries(['program','critical-stat','conversion'].map((name,i)=>[name,{url:'/reference/native-equipment/eternity-'+name+'.json',sha256:sha(inputs[18+i])}]))})} as const;\n`]);
+  assert.deepEqual(savantProgram.item.effects.map(e=>[e.dwID,e.wUniquePassiveGroup]),[[912320,1232]]);
+  assert.deepEqual(savantProgram.selectedRow.parameters,[1,0,0,3000,...Array(15).fill(0)]);
+  assert.deepEqual(savantRatio.source.parameters,savantProgram.selectedRow.parameters);
+  assert.equal(magicAttack.propertyId,2);assert.equal(magicAttack.baseRaw,0);assert.equal(magicAttack.growthRaw,0);
+  assert.equal(magicAttack.upperRaw,0);assert.deepEqual(magicAttack.property2CapRows,[]);
+  outputs.push(['src/browser-savant-wrath-profile.ts',header+
+    `export const BROWSER_SAVANT_WRATH_PROFILE = ${JSON.stringify({itemId:1232,combineId:912320,amount:savantRatio.source.parameters[3],upper6c:magicAttack.upperRaw,actionDurationMs,
+      proofs:{program:{url:'/reference/native-equipment/savant-program.json',sha256:sha(inputs[21])},ratio:{url:'/reference/native-equipment/savant-ratio.json',sha256:sha(inputs[22])},stats:{url:'/reference/native-combat/magical-attack-stats.json',sha256:sha(inputs[23])}}})} as const;\n`]);
   let written=0;
   for(const [path,text] of outputs){
     const destination=resolve(outputRoot,path);let previous;

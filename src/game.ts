@@ -27,6 +27,9 @@ import {BrowserEquipmentHealing} from './browser-equipment-healing';
 import {BROWSER_EQUIPMENT_PROC_PROFILE} from './browser-equipment-proc-profile';
 import {BROWSER_PERCENT_PIERCE_PROFILE} from './browser-percent-pierce-profile';
 import {BrowserArcaneBoots} from './browser-arcane-boots';
+import {BrowserSavantWrath} from './browser-savant-wrath';
+import {BROWSER_SAVANT_WRATH_PROFILE} from './browser-savant-wrath-profile';
+import {nativeSavantMagicalAttackPrepared} from './native-savant-power';
 import {BrowserEternityBlade} from './browser-eternity-blade';
 import {BROWSER_ETERNITY_BLADE_PROFILE} from './browser-eternity-blade-profile';
 import {nativeEternityCriticalEffectPrepared} from './native-eternity-critical';
@@ -593,6 +596,7 @@ export class Game {
   private recoveryBySource=new WeakMap<Unit,{physical:number;magical:number}>();
   private equipmentHealingSources=new WeakMap<Unit,number>();
   private equipmentArcaneBoots=new Map<Unit,BrowserArcaneBoots>();
+  private equipmentSavantWrath=new Map<Unit,{model:BrowserSavantWrath;baseRaw:number;extra54:number}>();
   private equipmentEternityBlade=new Map<Unit,BrowserEternityBlade>();
   private equipmentFortitudeBoots=new Map<Unit,BrowserFortitudeBoots>();
   private equipmentResistanceBoots=new Map<Unit,BrowserResistanceBoots>();
@@ -981,7 +985,11 @@ export class Game {
       this.publishEquipmentMagicPenetration(unit,count);
     }
     const health = sign * item.health, mana = unit.maxMana > 0 ? sign * item.mana : 0;
-    unit.attack += sign * item.attack; unit.power += sign * item.power; unit.armor += sign * item.armor; unit.magicArmor += sign * item.magicArmor;
+    unit.attack += sign * item.attack; unit.armor += sign * item.armor; unit.magicArmor += sign * item.magicArmor;
+    const savant=this.equipmentSavantWrath.get(unit);
+    if(savant){
+      if(item.native.raw.dwMagicAttack!==0){savant.extra54=(savant.extra54+nativeOrdinaryEquipmentStatDelta(item.native.raw.dwMagicAttack,sign))|0;this.publishSavantPower(unit,savant);}
+    }else unit.power+=sign*item.power;
     unit.itemMoveSpeedBasisRaw = (unit.itemMoveSpeedBasisRaw + sign * item.moveSpeedBasisRaw) | 0;
     unit.itemAttackSpeedRaw=(unit.itemAttackSpeedRaw+sign*item.native.raw.dwAttackSpeed)|0;
     if(item.native.raw.dwCriticalHit!==0){
@@ -1060,12 +1068,14 @@ export class Game {
     if (!item || !quote.canBuy) return false;
     this.assertInventoryInstanceHistory(unit);
     this.prepareEquipmentCooldownTransaction(unit);
+    if(Number(id)===BROWSER_SAVANT_WRATH_PROFILE.itemId)this.prepareSavantOwner(unit);
     const consumed = new Set(quote.consumedIndices);
     // Normal native purchase removes each reserved ingredient (including its
     // synchronous pool rounding) before adding the resulting item.
     for (const index of quote.consumedIndices) {
       const delta = this.changeEquipmentBasis(unit.inventory[index], -1,unit);
       this.applyEquipmentPools(delta.health, delta.mana,unit);
+      this.equipmentSavantWrath.get(unit)?.model.remove(unit.inventoryInstances[index].key);
       this.equipmentEternityBlade.get(unit)?.remove(unit.inventoryInstances[index].key);
       this.removeBootMovementEffect(unit.inventoryInstances[index].key,unit);
     }
@@ -1075,6 +1085,7 @@ export class Game {
     const instanceKey = `equipment-${this.nextInventoryInstanceKey++}`;
     unit.inventoryInstances.push({ key: instanceKey, itemId: id });
     const added = this.changeEquipmentBasis(id, 1,unit); this.applyEquipmentPools(added.health, added.mana,unit);
+    if(Number(id)===BROWSER_SAVANT_WRATH_PROFILE.itemId)this.equipmentSavantWrath.get(unit)!.model.add(instanceKey);
     if(Number(id)===BROWSER_ETERNITY_BLADE_PROFILE.itemId){
       let effect=this.equipmentEternityBlade.get(unit);
       if(!effect){effect=new BrowserEternityBlade(true);this.equipmentEternityBlade.set(unit,effect);effect.sourceRateChanged(this.ordinaryCriticalRate(unit));}
@@ -1092,6 +1103,7 @@ export class Game {
     this.assertInventoryInstanceHistory(unit);
     this.prepareEquipmentCooldownTransaction(unit);
     const delta = this.changeEquipmentBasis(id, -1,unit); this.applyEquipmentPools(delta.health, delta.mana,unit);
+    this.equipmentSavantWrath.get(unit)?.model.remove(unit.inventoryInstances[index].key);
     this.equipmentEternityBlade.get(unit)?.remove(unit.inventoryInstances[index].key);
     this.removeBootMovementEffect(unit.inventoryInstances[index].key,unit);
     unit.inventory.splice(index, 1); unit.inventoryInstances.splice(index, 1); unit.gold += item.salePrice;
@@ -1220,6 +1232,10 @@ export class Game {
   }
 
   private flushTargetActionStops(phase:'pre'|'post',deltaMs=0){
+    for(const [unit,state] of this.equipmentSavantWrath){
+      if(state.model.flushStops())this.publishSavantPower(unit,state);
+      if(state.model.empty())this.equipmentSavantWrath.delete(unit);
+    }
     for(const [unit,effect] of this.equipmentEternityBlade){effect.flushStops();if(effect.empty())this.equipmentEternityBlade.delete(unit);}
     for(const [unit,effect] of this.equipmentFortitudeBoots){effect.flushStops();if(effect.empty())this.equipmentFortitudeBoots.delete(unit);}
     for(const [unit,effect] of this.equipmentResistanceBoots){effect.flushStops();if(effect.empty())this.equipmentResistanceBoots.delete(unit);}
@@ -3232,6 +3248,23 @@ export class Game {
 
   private equipmentStartupDelta(){return this.paused?0:this.equipmentFrameDeltaMs;}
 
+  private prepareSavantOwner(unit:Unit){
+    if(this.equipmentSavantWrath.has(unit))return;
+    const extra54=unit.inventory.reduce((sum,id)=>(sum+nativeOrdinaryEquipmentStatDelta(getEquipment(id)?.native.raw.dwMagicAttack??0,1))|0,0);
+    // Admit the existing integer power basis before the first Savant transaction.
+    // Raw equipment stays separate; effective power is never divided/inverted.
+    this.equipmentSavantWrath.set(unit,{model:new BrowserSavantWrath(true),baseRaw:(Math.trunc(unit.power)-extra54)|0,extra54});
+  }
+
+  private publishSavantPower(unit:Unit,state:{model:BrowserSavantWrath;baseRaw:number;extra54:number}){
+    unit.power=nativeSavantMagicalAttackPrepared({baseRaw:state.baseRaw,extra54:state.extra54,finalRatio68:state.model.finalRatio68(),upper6c:BROWSER_SAVANT_WRATH_PROFILE.upper6c},true);
+  }
+
+  equipmentSavantState(unitId=this.player.id){
+    const unit=this.equipmentOwner(unitId),state=unit&&this.equipmentSavantWrath.get(unit);
+    return unit&&state?{...state.model.inspect(),baseRaw:state.baseRaw,extra54:state.extra54,effectivePower:unit.power}:undefined;
+  }
+
   equipmentEternityState(unitId=this.player.id){
     const unit=this.equipmentOwner(unitId),effect=unit&&this.equipmentEternityBlade.get(unit);if(!unit?.heroId||!effect)return;
     const row=BROWSER_CRITICAL_PROFILE.rows[getHero(unit.heroId).officialId as 142|166|169];
@@ -5071,6 +5104,7 @@ export class Game {
     for(const effect of this.equipmentResistanceBoots.values())effect.advanceActions(waveDelta);
     for(const effect of this.equipmentFortitudeBoots.values())effect.advanceActions(waveDelta);
     for(const effect of this.equipmentEternityBlade.values())effect.advanceActions(waveDelta);
+    for(const [unit,state] of this.equipmentSavantWrath)if(state.model.advanceActions(waveDelta))this.publishSavantPower(unit,state);
     this.advanceJungleActions(waveDelta);
     if(sourcePhases)for(const unit of this.units)this.advanceArthurPassiveActions(unit,waveDelta);
     this.advanceAngelaRepeatActions(waveDelta);

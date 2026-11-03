@@ -192,3 +192,9 @@ Duplicate purchases preserve the active context. Selling the final pair stops da
 Use **Test any equipment** in hero-duel and choose **Eternity Blade** for either hero. Its raw20% critical rate applies immediately; step once to enter its deferred passives and see215% critical damage. Extra critical-rate purchases update the conversion without restarting the passive. Two blades show225%; three or more cap this contribution at235%. Five blades give100% ordinary critical rate for deterministic eligible attack checks; tower immunity remains independent.
 
 The existing catalog commands record purchases, duplicate sales, source-stat changes, both owners, pending entry/Leave, attacks and rewind/replay. Selling the final blade changes raw stats immediately, while entered passive contributions leave at the next stop drain. Released arrows retain their source snapshots. Details and native evidence boundaries are in `native-equipment-eternity.md`.
+
+## Savant's Wrath and cached magical attack
+
+In hero-duel's equipment catalog, select **Savant's Wrath** for either hero. Before the first positive frame it contributes210 raw power; one step enters the selected30% passive and publishes273. The recovered item description's35% text is preserved, while the lab displays the installed30% parameter. Two copies publish546 with one passive. Add a35AP Spell Tome to one activated Savant and observe318; selling the tome returns273 without rounding drift.
+
+Real casts use their existing AP sampling phases. Purchases, duplicate sales, raw AP changes, both owners, level XP, deferred Leave and rewind/replay use the existing commands. Selling Savant while the tome remains gives45AP until Leave, then35. Source limits and validation are in `native-equipment-savant.md`.

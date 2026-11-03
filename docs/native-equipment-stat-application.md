@@ -2,6 +2,8 @@
 
 The retained ARM64 code establishes raw equipment fields, application arithmetic, and ActorProperty accumulator order. This extends the description-unit proof; no browser mechanics have been changed by this investigation.
 
+The later [Savant integration](native-equipment-savant.md) applies the selected Property2 final68 modifier with separately cached raw equipment power, and adds source-bound active-getter/cap coverage. The retained investigation and historical evidence below keep their original scope.
+
 Evidence: `public/reference/native-equipment/stat-application.json`. Reproduce its hash, source-relocation, jump-table and retained-capture validation with:
 
 ```sh

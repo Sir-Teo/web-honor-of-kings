@@ -1,0 +1,1337 @@
+{
+  "schemaVersion": 1,
+  "authority": "Raw selected hero rows, registered relative field offsets, original copy/initializer windows and whole active-function1 dynamicCfg0 current Property2 getter. No target calls.",
+  "nativeImage": {
+    "sourceSha256": "faa93bebc938dc2161d883adf447035b59610129ca3aa56ce2ad48fee4fa29ea",
+    "derivedSha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+  },
+  "dependencies": [
+    {
+      "path": "public/reference/native-roster/roster.json",
+      "sha256": "5cbb1b2b1b33f3e41e14b399b6f5e88b80f034ccb36b280c96159e415bd6feee"
+    },
+    {
+      "path": "public/reference/native-roster/field-offset-validation.json",
+      "sha256": "2aa11039178838fdab0bb57f2c8be2f388278d12cf58bef6240ed9b700ea3ede"
+    },
+    {
+      "path": "public/reference/native-combat/map-property-cap-policy.json",
+      "sha256": "0a58caa221a4b513e3530dd661336ba0acf2d179efd5704f4a6ea2590e06e2b7"
+    },
+    {
+      "path": "public/reference/native-equipment/profile.json",
+      "sha256": "445f7f718bc1fae2ddac8a3d95b282b596309e7ea7572b2ec595fc04d72b8d02"
+    },
+    {
+      "path": "public/reference/native-equipment/stat-application.json",
+      "sha256": "dd0e79ce849b87d29c761b5ed2c92dfb536918b88620f368109c9f9480fbf424"
+    },
+    {
+      "path": "public/reference/native-equipment/savant-ratio.json",
+      "sha256": "829700d2468c72f36d085820fe4bca8a79457a3da744e0b5a798cf65caa089b7"
+    },
+    {
+      "path": "public/reference/native-combat/angela-stat-getter-branches.json",
+      "sha256": "71e823ef37e1ef588b3802c3bfad5384340bf23bec1745bc3f318bee87f2a207"
+    }
+  ],
+  "heroFields": {
+    "fields": [
+      {
+        "field": "iBaseINT",
+        "tdrOffset": 108,
+        "registeredOffset": 116,
+        "difference": 8
+      },
+      {
+        "field": "iSpellGrowth",
+        "tdrOffset": 152,
+        "registeredOffset": 160,
+        "difference": 8
+      }
+    ],
+    "offsetReceipt": {
+      "authority": "passive observation of selected running Android process",
+      "timeUtc": "2026-10-27T16:29:31.664480+00:00",
+      "serial": "emulator-5554",
+      "package": "com.levelinfinite.sgameGlobal.midaspay",
+      "pid": 3236,
+      "address": "0x715d5cd464",
+      "length": 704,
+      "sha256": "dd8b229929a46dc7711a5723420c83b0ccb17889ec3a8c5ad3be40bfbc7d8175",
+      "method": "existing su0 procfs read; no ptrace or target invocation",
+      "output": "/Users/teodev/Developer/hok-reference/android-runtime/field-offsets/13591-offsets.bin",
+      "limits": [
+        "Addresses and pointer values are specific to this process lifetime.",
+        "Bytes may change while reading; no freeze or atomic snapshot claimed."
+      ]
+    }
+  },
+  "source": {
+    "propertyId": 2,
+    "base48": 0,
+    "growth4c": 0,
+    "upper6c": 0,
+    "rows": [
+      {
+        "heroId": 142,
+        "source": {
+          "tableKey": "02cdbf7c50706834",
+          "sha256": "2120e789fbed0e185bf7a00a85dd01ca2d5b43459406e90aed4e0bb2ffffe627",
+          "row": 36,
+          "byteOffset": 34712,
+          "stride": 960
+        },
+        "rowSha256": "f121f901499cbe7e686f038996f4f1ebdbb61e913b69e3bd8580abb1d3cae346",
+        "baseRaw": 0,
+        "growthRaw": 0
+      },
+      {
+        "heroId": 166,
+        "source": {
+          "tableKey": "02cdbf7c50706834",
+          "sha256": "2120e789fbed0e185bf7a00a85dd01ca2d5b43459406e90aed4e0bb2ffffe627",
+          "row": 51,
+          "byteOffset": 49112,
+          "stride": 960
+        },
+        "rowSha256": "74236fb18da2782844b749966c89c09a2c89b6ee7a34db71293ad8be3286874c",
+        "baseRaw": 0,
+        "growthRaw": 0
+      },
+      {
+        "heroId": 169,
+        "source": {
+          "tableKey": "02cdbf7c50706834",
+          "sha256": "2120e789fbed0e185bf7a00a85dd01ca2d5b43459406e90aed4e0bb2ffffe627",
+          "row": 54,
+          "byteOffset": 51992,
+          "stride": 960
+        },
+        "rowSha256": "74acb13568c20d72935bbca9c5e9c7e2420332105676542183cc6788307df0c7",
+        "baseRaw": 0,
+        "growthRaw": 0
+      }
+    ]
+  },
+  "sourceHeroRows": [
+    {
+      "heroId": 142,
+      "source": {
+        "tableKey": "02cdbf7c50706834",
+        "sha256": "2120e789fbed0e185bf7a00a85dd01ca2d5b43459406e90aed4e0bb2ffffe627",
+        "row": 36,
+        "byteOffset": 34712,
+        "stride": 960
+      },
+      "rowSha256": "f121f901499cbe7e686f038996f4f1ebdbb61e913b69e3bd8580abb1d3cae346",
+      "baseRaw": 0,
+      "growthRaw": 0
+    },
+    {
+      "heroId": 166,
+      "source": {
+        "tableKey": "02cdbf7c50706834",
+        "sha256": "2120e789fbed0e185bf7a00a85dd01ca2d5b43459406e90aed4e0bb2ffffe627",
+        "row": 51,
+        "byteOffset": 49112,
+        "stride": 960
+      },
+      "rowSha256": "74236fb18da2782844b749966c89c09a2c89b6ee7a34db71293ad8be3286874c",
+      "baseRaw": 0,
+      "growthRaw": 0
+    },
+    {
+      "heroId": 169,
+      "source": {
+        "tableKey": "02cdbf7c50706834",
+        "sha256": "2120e789fbed0e185bf7a00a85dd01ca2d5b43459406e90aed4e0bb2ffffe627",
+        "row": 54,
+        "byteOffset": 51992,
+        "stride": 960
+      },
+      "rowSha256": "74acb13568c20d72935bbca9c5e9c7e2420332105676542183cc6788307df0c7",
+      "baseRaw": 0,
+      "growthRaw": 0
+    }
+  ],
+  "initializerFixtures": [
+    {
+      "heroId": 142,
+      "staticBase58": 0,
+      "staticGrowth5c": 0,
+      "initializer": {
+        "propertyId": 2,
+        "base": 0,
+        "growth": 0,
+        "function": 1,
+        "argumentW6": 0,
+        "boundsLookupEnabled": 1,
+        "ninthBool": false
+      }
+    },
+    {
+      "heroId": 166,
+      "staticBase58": 0,
+      "staticGrowth5c": 0,
+      "initializer": {
+        "propertyId": 2,
+        "base": 0,
+        "growth": 0,
+        "function": 1,
+        "argumentW6": 0,
+        "boundsLookupEnabled": 1,
+        "ninthBool": false
+      }
+    },
+    {
+      "heroId": 169,
+      "staticBase58": 0,
+      "staticGrowth5c": 0,
+      "initializer": {
+        "propertyId": 2,
+        "base": 0,
+        "growth": 0,
+        "function": 1,
+        "argumentW6": 0,
+        "boundsLookupEnabled": 1,
+        "ninthBool": false
+      }
+    }
+  ],
+  "equipment": {
+    "field": "dwMagicAttack",
+    "recordOffset": 120,
+    "ordinaryAccumulator": "extra54",
+    "items": [
+      {
+        "itemId": 1232,
+        "name": "Savant's Wrath",
+        "magicAttackExtra54": 210,
+        "source": {
+          "row": 80,
+          "byteOffset": 46872
+        }
+      },
+      {
+        "itemId": 1231,
+        "name": "Void Staff",
+        "magicAttackExtra54": 210,
+        "source": {
+          "row": 79,
+          "byteOffset": 46288
+        }
+      },
+      {
+        "itemId": 1221,
+        "name": "Grand Staff",
+        "magicAttackExtra54": 120,
+        "source": {
+          "row": 69,
+          "byteOffset": 40448
+        }
+      }
+    ]
+  },
+  "selectedMap": 20011,
+  "selectedPolicy": 0,
+  "propertyId": 2,
+  "baseRaw": 0,
+  "growthRaw": 0,
+  "upperRaw": 0,
+  "property2CapRows": [],
+  "fixtures": [
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": 0,
+        "finalRatio68": 0,
+        "level": 1,
+        "base48": 0,
+        "growth4c": 0,
+        "flat58": 0,
+        "extraRatio60": 10000,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 0
+      },
+      "growthTerm": 0,
+      "extraTerm": 0,
+      "subtotalBeforePercent64": 0,
+      "innerBeforeFinal68": 0,
+      "result": 0
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": 0,
+        "finalRatio68": 0,
+        "level": 15,
+        "base48": 0,
+        "growth4c": 0,
+        "flat58": 0,
+        "extraRatio60": 10000,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 0
+      },
+      "growthTerm": 0,
+      "extraTerm": 0,
+      "subtotalBeforePercent64": 0,
+      "innerBeforeFinal68": 0,
+      "result": 0
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": 0,
+        "finalRatio68": 3000,
+        "level": 1,
+        "base48": 0,
+        "growth4c": 0,
+        "flat58": 0,
+        "extraRatio60": 10000,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 0
+      },
+      "growthTerm": 0,
+      "extraTerm": 0,
+      "subtotalBeforePercent64": 0,
+      "innerBeforeFinal68": 0,
+      "result": 0
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": 0,
+        "finalRatio68": 3000,
+        "level": 15,
+        "base48": 0,
+        "growth4c": 0,
+        "flat58": 0,
+        "extraRatio60": 10000,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 0
+      },
+      "growthTerm": 0,
+      "extraTerm": 0,
+      "subtotalBeforePercent64": 0,
+      "innerBeforeFinal68": 0,
+      "result": 0
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": 210,
+        "finalRatio68": 0,
+        "level": 1,
+        "base48": 0,
+        "growth4c": 0,
+        "flat58": 0,
+        "extraRatio60": 10000,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 0
+      },
+      "growthTerm": 0,
+      "extraTerm": 210,
+      "subtotalBeforePercent64": 210,
+      "innerBeforeFinal68": 210,
+      "result": 210
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": 210,
+        "finalRatio68": 0,
+        "level": 15,
+        "base48": 0,
+        "growth4c": 0,
+        "flat58": 0,
+        "extraRatio60": 10000,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 0
+      },
+      "growthTerm": 0,
+      "extraTerm": 210,
+      "subtotalBeforePercent64": 210,
+      "innerBeforeFinal68": 210,
+      "result": 210
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": 210,
+        "finalRatio68": 3000,
+        "level": 1,
+        "base48": 0,
+        "growth4c": 0,
+        "flat58": 0,
+        "extraRatio60": 10000,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 0
+      },
+      "growthTerm": 0,
+      "extraTerm": 210,
+      "subtotalBeforePercent64": 210,
+      "innerBeforeFinal68": 210,
+      "result": 273
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": 210,
+        "finalRatio68": 3000,
+        "level": 15,
+        "base48": 0,
+        "growth4c": 0,
+        "flat58": 0,
+        "extraRatio60": 10000,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 0
+      },
+      "growthTerm": 0,
+      "extraTerm": 210,
+      "subtotalBeforePercent64": 210,
+      "innerBeforeFinal68": 210,
+      "result": 273
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": 211,
+        "finalRatio68": 0,
+        "level": 1,
+        "base48": 0,
+        "growth4c": 0,
+        "flat58": 0,
+        "extraRatio60": 10000,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 0
+      },
+      "growthTerm": 0,
+      "extraTerm": 211,
+      "subtotalBeforePercent64": 211,
+      "innerBeforeFinal68": 211,
+      "result": 211
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": 211,
+        "finalRatio68": 0,
+        "level": 15,
+        "base48": 0,
+        "growth4c": 0,
+        "flat58": 0,
+        "extraRatio60": 10000,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 0
+      },
+      "growthTerm": 0,
+      "extraTerm": 211,
+      "subtotalBeforePercent64": 211,
+      "innerBeforeFinal68": 211,
+      "result": 211
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": 211,
+        "finalRatio68": 3000,
+        "level": 1,
+        "base48": 0,
+        "growth4c": 0,
+        "flat58": 0,
+        "extraRatio60": 10000,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 0
+      },
+      "growthTerm": 0,
+      "extraTerm": 211,
+      "subtotalBeforePercent64": 211,
+      "innerBeforeFinal68": 211,
+      "result": 274
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": 211,
+        "finalRatio68": 3000,
+        "level": 15,
+        "base48": 0,
+        "growth4c": 0,
+        "flat58": 0,
+        "extraRatio60": 10000,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 0
+      },
+      "growthTerm": 0,
+      "extraTerm": 211,
+      "subtotalBeforePercent64": 211,
+      "innerBeforeFinal68": 211,
+      "result": 274
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": 330,
+        "finalRatio68": 0,
+        "level": 1,
+        "base48": 0,
+        "growth4c": 0,
+        "flat58": 0,
+        "extraRatio60": 10000,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 0
+      },
+      "growthTerm": 0,
+      "extraTerm": 330,
+      "subtotalBeforePercent64": 330,
+      "innerBeforeFinal68": 330,
+      "result": 330
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": 330,
+        "finalRatio68": 0,
+        "level": 15,
+        "base48": 0,
+        "growth4c": 0,
+        "flat58": 0,
+        "extraRatio60": 10000,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 0
+      },
+      "growthTerm": 0,
+      "extraTerm": 330,
+      "subtotalBeforePercent64": 330,
+      "innerBeforeFinal68": 330,
+      "result": 330
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": 330,
+        "finalRatio68": 3000,
+        "level": 1,
+        "base48": 0,
+        "growth4c": 0,
+        "flat58": 0,
+        "extraRatio60": 10000,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 0
+      },
+      "growthTerm": 0,
+      "extraTerm": 330,
+      "subtotalBeforePercent64": 330,
+      "innerBeforeFinal68": 330,
+      "result": 429
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": 330,
+        "finalRatio68": 3000,
+        "level": 15,
+        "base48": 0,
+        "growth4c": 0,
+        "flat58": 0,
+        "extraRatio60": 10000,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 0
+      },
+      "growthTerm": 0,
+      "extraTerm": 330,
+      "subtotalBeforePercent64": 330,
+      "innerBeforeFinal68": 330,
+      "result": 429
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": 420,
+        "finalRatio68": 0,
+        "level": 1,
+        "base48": 0,
+        "growth4c": 0,
+        "flat58": 0,
+        "extraRatio60": 10000,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 0
+      },
+      "growthTerm": 0,
+      "extraTerm": 420,
+      "subtotalBeforePercent64": 420,
+      "innerBeforeFinal68": 420,
+      "result": 420
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": 420,
+        "finalRatio68": 0,
+        "level": 15,
+        "base48": 0,
+        "growth4c": 0,
+        "flat58": 0,
+        "extraRatio60": 10000,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 0
+      },
+      "growthTerm": 0,
+      "extraTerm": 420,
+      "subtotalBeforePercent64": 420,
+      "innerBeforeFinal68": 420,
+      "result": 420
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": 420,
+        "finalRatio68": 3000,
+        "level": 1,
+        "base48": 0,
+        "growth4c": 0,
+        "flat58": 0,
+        "extraRatio60": 10000,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 0
+      },
+      "growthTerm": 0,
+      "extraTerm": 420,
+      "subtotalBeforePercent64": 420,
+      "innerBeforeFinal68": 420,
+      "result": 546
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": 420,
+        "finalRatio68": 3000,
+        "level": 15,
+        "base48": 0,
+        "growth4c": 0,
+        "flat58": 0,
+        "extraRatio60": 10000,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 0
+      },
+      "growthTerm": 0,
+      "extraTerm": 420,
+      "subtotalBeforePercent64": 420,
+      "innerBeforeFinal68": 420,
+      "result": 546
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": 5,
+        "finalRatio68": 3000,
+        "level": 1,
+        "base48": 0,
+        "growth4c": 0,
+        "flat58": 0,
+        "extraRatio60": 3333,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 0
+      },
+      "growthTerm": 0,
+      "extraTerm": 1,
+      "subtotalBeforePercent64": 1,
+      "innerBeforeFinal68": 1,
+      "result": 1
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": 210,
+        "finalRatio68": 3000,
+        "level": 1,
+        "base48": 0,
+        "growth4c": 0,
+        "flat58": 100,
+        "extraRatio60": 10000,
+        "percent64": 1000,
+        "postFlat5c": 0,
+        "upper6c": 0
+      },
+      "growthTerm": 0,
+      "extraTerm": 210,
+      "subtotalBeforePercent64": 310,
+      "innerBeforeFinal68": 341,
+      "result": 443
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": 0,
+        "finalRatio68": 3000,
+        "level": 1,
+        "base48": 1000000000,
+        "growth4c": 0,
+        "flat58": 0,
+        "extraRatio60": 10000,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 0
+      },
+      "growthTerm": 0,
+      "extraTerm": 0,
+      "subtotalBeforePercent64": 1000000000,
+      "innerBeforeFinal68": 1000000000,
+      "result": 1300000000
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": 0,
+        "finalRatio68": 3000,
+        "level": 1,
+        "base48": 2147483647,
+        "growth4c": 0,
+        "flat58": 0,
+        "extraRatio60": 10000,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 0
+      },
+      "growthTerm": 0,
+      "extraTerm": 0,
+      "subtotalBeforePercent64": 2147483647,
+      "innerBeforeFinal68": 2147483647,
+      "result": 0
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": 214749,
+        "finalRatio68": 3000,
+        "level": 1,
+        "base48": 0,
+        "growth4c": 0,
+        "flat58": 0,
+        "extraRatio60": 10000,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 0
+      },
+      "growthTerm": 0,
+      "extraTerm": -214747,
+      "subtotalBeforePercent64": -214747,
+      "innerBeforeFinal68": -214747,
+      "result": 0
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": 2147483647,
+        "finalRatio68": 3000,
+        "level": 1,
+        "base48": 0,
+        "growth4c": 0,
+        "flat58": 0,
+        "extraRatio60": 10000,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 0
+      },
+      "growthTerm": 0,
+      "extraTerm": -1,
+      "subtotalBeforePercent64": -1,
+      "innerBeforeFinal68": -1,
+      "result": 0
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": -1,
+        "finalRatio68": 3000,
+        "level": 1,
+        "base48": 0,
+        "growth4c": 0,
+        "flat58": 0,
+        "extraRatio60": 10000,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 0
+      },
+      "growthTerm": 0,
+      "extraTerm": -1,
+      "subtotalBeforePercent64": -1,
+      "innerBeforeFinal68": -1,
+      "result": 0
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": 0,
+        "finalRatio68": 3000,
+        "level": 1,
+        "base48": -1,
+        "growth4c": 0,
+        "flat58": 0,
+        "extraRatio60": 10000,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 0
+      },
+      "growthTerm": 0,
+      "extraTerm": 0,
+      "subtotalBeforePercent64": -1,
+      "innerBeforeFinal68": -1,
+      "result": 0
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": 210,
+        "finalRatio68": -10000,
+        "level": 1,
+        "base48": 0,
+        "growth4c": 0,
+        "flat58": 0,
+        "extraRatio60": 10000,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 0
+      },
+      "growthTerm": 0,
+      "extraTerm": 210,
+      "subtotalBeforePercent64": 210,
+      "innerBeforeFinal68": 210,
+      "result": 0
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": 210,
+        "finalRatio68": 2147483647,
+        "level": 1,
+        "base48": 0,
+        "growth4c": 0,
+        "flat58": 0,
+        "extraRatio60": 10000,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 0
+      },
+      "growthTerm": 0,
+      "extraTerm": 210,
+      "subtotalBeforePercent64": 210,
+      "innerBeforeFinal68": 210,
+      "result": 0
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": 420,
+        "finalRatio68": 6000,
+        "level": 1,
+        "base48": 0,
+        "growth4c": 0,
+        "flat58": 0,
+        "extraRatio60": 10000,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 0
+      },
+      "growthTerm": 0,
+      "extraTerm": 420,
+      "subtotalBeforePercent64": 420,
+      "innerBeforeFinal68": 420,
+      "result": 672
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": 0,
+        "finalRatio68": 3000,
+        "level": 4,
+        "base48": 100,
+        "growth4c": 33333,
+        "flat58": 0,
+        "extraRatio60": 10000,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 0
+      },
+      "growthTerm": 9,
+      "extraTerm": 0,
+      "subtotalBeforePercent64": 109,
+      "innerBeforeFinal68": 109,
+      "result": 141
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": 420,
+        "finalRatio68": 3000,
+        "level": 1,
+        "base48": 0,
+        "growth4c": 0,
+        "flat58": 0,
+        "extraRatio60": 10000,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 500
+      },
+      "growthTerm": 0,
+      "extraTerm": 420,
+      "subtotalBeforePercent64": 420,
+      "innerBeforeFinal68": 420,
+      "result": 500
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": -100,
+        "finalRatio68": -20000,
+        "level": 1,
+        "base48": 0,
+        "growth4c": 0,
+        "flat58": 0,
+        "extraRatio60": 10000,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 0
+      },
+      "growthTerm": 0,
+      "extraTerm": -100,
+      "subtotalBeforePercent64": -100,
+      "innerBeforeFinal68": -100,
+      "result": 100
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": 600,
+        "finalRatio68": -3000,
+        "level": 1,
+        "base48": 0,
+        "growth4c": 0,
+        "flat58": 0,
+        "extraRatio60": 10000,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 500
+      },
+      "growthTerm": 0,
+      "extraTerm": 600,
+      "subtotalBeforePercent64": 600,
+      "innerBeforeFinal68": 500,
+      "result": 350
+    },
+    {
+      "input": {
+        "propertyId": 2,
+        "extra54": 0,
+        "finalRatio68": 2147483647,
+        "level": 1,
+        "base48": 1000000000,
+        "growth4c": 0,
+        "flat58": 0,
+        "extraRatio60": 10000,
+        "percent64": 0,
+        "postFlat5c": 0,
+        "upper6c": 0
+      },
+      "growthTerm": 0,
+      "extraTerm": 0,
+      "subtotalBeforePercent64": 1000000000,
+      "innerBeforeFinal68": 1000000000,
+      "result": 999900000
+    }
+  ],
+  "code": [
+    {
+      "name": "Hero raw magical attack/growth copy",
+      "rva": "0x2a1c5c0",
+      "length": 24,
+      "sha256": "cd407e2f7ed30c11bdaf1d7362e37c6b21c90fe38edf032ce9df68649f426f04",
+      "bytesHex": "286c40b9490040f9285900b9289840b9490040f9285d00b9",
+      "assembly": [
+        "2a1c5c0: ldr w8, [x1, #0x6c]",
+        "2a1c5c4: ldr x9, [x2]",
+        "2a1c5c8: str w8, [x9, #0x58]",
+        "2a1c5cc: ldr w8, [x1, #0x98]",
+        "2a1c5d0: ldr x9, [x2]",
+        "2a1c5d4: str w8, [x9, #0x5c]"
+      ]
+    },
+    {
+      "name": "Hero Property2 initializer source window",
+      "rva": "0x2fd0dc4",
+      "length": 44,
+      "sha256": "e4ff8b89915611d008d9b2277df55f0c5089a14b3d7fe81c5113d73ab56a06ac",
+      "bytesHex": "680240f9e1430091c3124b29e00313aa42008052088540f925008052e603142a27008052ff03003900013fd6",
+      "assembly": [
+        "2fd0dc4: ldr x8, [x19]",
+        "2fd0dc8: add x1, sp, #0x10",
+        "2fd0dcc: ldp w3, w4, [x22, #0x58]",
+        "2fd0dd0: mov x0, x19",
+        "2fd0dd4: mov w2, #2",
+        "2fd0dd8: ldr x8, [x8, #0x108]",
+        "2fd0ddc: mov w5, #1",
+        "2fd0de0: mov w6, w20",
+        "2fd0de4: mov w7, #1",
+        "2fd0de8: strb wzr, [sp]",
+        "2fd0dec: blr x8"
+      ]
+    },
+    {
+      "name": "Source function1 callback total arithmetic",
+      "rva": "0x2fcf014",
+      "length": 360,
+      "sha256": "85e5b804d85c6fdf0951b02b2af87f36ca4cf2206bae7f94ef4cd02c60b0c9b7",
+      "bytesHex": "fe0f1af8fc6f01a9fa6702a9f85f03a9f65704a9f44f05a95be000f0f30300aa00300191f503022af403012a68db46f900013fd6f703002a6052019168db46f900013fd6f603002a6082019168db46f900013fd6f903002a6062019168db46f900013fd6f803002a6042019168db46f900013fd6fa03002a6092019168db46f900013fd6fc03002a6072019168db46f900013fd6680a40f9fb03002a480100b4090d40b96a1a40b93f010a6bc1000054a9d700b0e00308aa29a144f920013fd602000014e0031f2aa8060051a9759152691bad722a7f161be87e081bf65744a9087d299b497d299b0afd7fd308fd6c9308010a0b2afd7fd329fd6c930801140b29010a0b0801180b0801090b09e2845208011a4b8903090bf85f43a9287d289b69298bd2c910a7f2c9bad8f2a98de6f2fa6742a9087d499b09fd7fd308fd4bd30801090ba9d700b06803080b0101000be00313aaf44f45a9fc6f41a9226546f9fe0746f840001fd6",
+      "assembly": [
+        "2fcf014: str x30, [sp, #-0x60]!",
+        "2fcf018: stp x28, x27, [sp, #0x10]",
+        "2fcf01c: stp x26, x25, [sp, #0x20]",
+        "2fcf020: stp x24, x23, [sp, #0x30]",
+        "2fcf024: stp x22, x21, [sp, #0x40]",
+        "2fcf028: stp x20, x19, [sp, #0x50]",
+        "2fcf02c: adrp x27, #0x4bda000",
+        "2fcf030: mov x19, x0",
+        "2fcf034: add x0, x0, #0x4c",
+        "2fcf038: mov w21, w2",
+        "2fcf03c: mov w20, w1",
+        "2fcf040: ldr x8, [x27, #0xdb0]",
+        "2fcf044: blr x8",
+        "2fcf048: mov w23, w0",
+        "2fcf04c: add x0, x19, #0x54",
+        "2fcf050: ldr x8, [x27, #0xdb0]",
+        "2fcf054: blr x8",
+        "2fcf058: mov w22, w0",
+        "2fcf05c: add x0, x19, #0x60",
+        "2fcf060: ldr x8, [x27, #0xdb0]",
+        "2fcf064: blr x8",
+        "2fcf068: mov w25, w0",
+        "2fcf06c: add x0, x19, #0x58",
+        "2fcf070: ldr x8, [x27, #0xdb0]",
+        "2fcf074: blr x8",
+        "2fcf078: mov w24, w0",
+        "2fcf07c: add x0, x19, #0x50",
+        "2fcf080: ldr x8, [x27, #0xdb0]",
+        "2fcf084: blr x8",
+        "2fcf088: mov w26, w0",
+        "2fcf08c: add x0, x19, #0x64",
+        "2fcf090: ldr x8, [x27, #0xdb0]",
+        "2fcf094: blr x8",
+        "2fcf098: mov w28, w0",
+        "2fcf09c: add x0, x19, #0x5c",
+        "2fcf0a0: ldr x8, [x27, #0xdb0]",
+        "2fcf0a4: blr x8",
+        "2fcf0a8: ldr x8, [x19, #0x10]",
+        "2fcf0ac: mov w27, w0",
+        "2fcf0b0: cbz x8, #0x2fcf0d8",
+        "2fcf0b4: ldr w9, [x8, #0xc]",
+        "2fcf0b8: ldr w10, [x19, #0x18]",
+        "2fcf0bc: cmp w9, w10",
+        "2fcf0c0: b.ne #0x2fcf0d8",
+        "2fcf0c4: adrp x9, #0x4ac4000",
+        "2fcf0c8: mov x0, x8",
+        "2fcf0cc: ldr x9, [x9, #0x940]",
+        "2fcf0d0: blr x9",
+        "2fcf0d4: b #0x2fcf0dc",
+        "2fcf0d8: mov w0, wzr",
+        "2fcf0dc: sub w8, w21, #1",
+        "2fcf0e0: mov w9, #0x8bad",
+        "2fcf0e4: movk w9, #0x68db, lsl #16",
+        "2fcf0e8: mul w10, w25, w22",
+        "2fcf0ec: mul w8, w23, w8",
+        "2fcf0f0: ldp x22, x21, [sp, #0x40]",
+        "2fcf0f4: smull x8, w8, w9",
+        "2fcf0f8: smull x9, w10, w9",
+        "2fcf0fc: lsr x10, x8, #0x3f",
+        "2fcf100: asr x8, x8, #0x2c",
+        "2fcf104: add w8, w8, w10",
+        "2fcf108: lsr x10, x9, #0x3f",
+        "2fcf10c: asr x9, x9, #0x2c",
+        "2fcf110: add w8, w8, w20",
+        "2fcf114: add w9, w9, w10",
+        "2fcf118: add w8, w8, w24",
+        "2fcf11c: add w8, w8, w9",
+        "2fcf120: mov w9, #0x2710",
+        "2fcf124: sub w8, w8, w26",
+        "2fcf128: add w9, w28, w9",
+        "2fcf12c: ldp x24, x23, [sp, #0x30]",
+        "2fcf130: smull x8, w9, w8",
+        "2fcf134: mov x9, #0x594b",
+        "2fcf138: movk x9, #0x3886, lsl #16",
+        "2fcf13c: movk x9, #0xc5d6, lsl #32",
+        "2fcf140: movk x9, #0x346d, lsl #48",
+        "2fcf144: ldp x26, x25, [sp, #0x20]",
+        "2fcf148: smulh x8, x8, x9",
+        "2fcf14c: lsr x9, x8, #0x3f",
+        "2fcf150: lsr x8, x8, #0xb",
+        "2fcf154: add w8, w8, w9",
+        "2fcf158: adrp x9, #0x4ac4000",
+        "2fcf15c: add w8, w27, w8",
+        "2fcf160: add w1, w8, w0",
+        "2fcf164: mov x0, x19",
+        "2fcf168: ldp x20, x19, [sp, #0x50]",
+        "2fcf16c: ldp x28, x27, [sp, #0x10]",
+        "2fcf170: ldr x2, [x9, #0xcc8]",
+        "2fcf174: ldr x30, [sp], #0x60",
+        "2fcf178: br x2"
+      ]
+    },
+    {
+      "name": "Baseline final68 ordering",
+      "rva": "0x2c2e440",
+      "length": 508,
+      "sha256": "b7effb1796dfd7667daaead56108b6462490535fe873dcd83d12e3539196ad82",
+      "bytesHex": "fe5fbda9f65701a9f44f02a908004539c8000034f44f42a9e0031f2af65741a9fe5fc3a8c0035fd6f30300aaf403012a005c40f976fd0090600100b408a0413928010034080040f9e10313aa22008052080940f900013fd6f503002a140800374d00001460520191c8da46f900013fd6f503002a60820191c8da46f900013fd6a8759152097c151b681bad7260620191287d289b09fd7fd308fd6c931501090bc8da46f900013fd668720191b702000bc9da46f9e00308aa20013fd6680a40f9f503002a480100b4090d40b96a1a40b93f010a6bc1000054a9f400d0e00308aa29a144f920013fd602000014e0031f2a1500150b60220191c8da46f900013fd668420191f702000bc9da46f9e00308aa20013fd668920191f702004bc9da46f9e00308aa20013fd608e2845269298bd20800080bc910a7f2c9bad8f2087d379ba98de6f2087d499b09fd7fd308fd4bd30801090bb502080bf401003660a20191c8da46f900013fd608e2845269298bd20800080bc910a7f2c9bad8f2087d359ba98de6f2087d499b09fd7fd308fd4bd31501090b60c20191c8da46f900013fd660010035688640b91fc5007108020054290080522821c89a8900acd22920c0f26900e0f21f0109ea20010054a8f400d0e00313aae103152af44f42a9f65741a9026546f9fe5fc3a840001fd6685a4239e8feff35b57eb50af5ffff17",
+      "assembly": [
+        "2c2e440: stp x30, x23, [sp, #-0x30]!",
+        "2c2e444: stp x22, x21, [sp, #0x10]",
+        "2c2e448: stp x20, x19, [sp, #0x20]",
+        "2c2e44c: ldrb w8, [x0, #0x140]",
+        "2c2e450: cbz w8, #0x2c2e468",
+        "2c2e454: ldp x20, x19, [sp, #0x20]",
+        "2c2e458: mov w0, wzr",
+        "2c2e45c: ldp x22, x21, [sp, #0x10]",
+        "2c2e460: ldp x30, x23, [sp], #0x30",
+        "2c2e464: ret ",
+        "2c2e468: mov x19, x0",
+        "2c2e46c: mov w20, w1",
+        "2c2e470: ldr x0, [x0, #0xb8]",
+        "2c2e474: adrp x22, #0x4bda000",
+        "2c2e478: cbz x0, #0x2c2e4a4",
+        "2c2e47c: ldrb w8, [x0, #0x68]",
+        "2c2e480: cbz w8, #0x2c2e4a4",
+        "2c2e484: ldr x8, [x0]",
+        "2c2e488: mov x1, x19",
+        "2c2e48c: mov w2, #1",
+        "2c2e490: ldr x8, [x8, #0x10]",
+        "2c2e494: blr x8",
+        "2c2e498: mov w21, w0",
+        "2c2e49c: tbnz w20, #0, #0x2c2e59c",
+        "2c2e4a0: b #0x2c2e5d4",
+        "2c2e4a4: add x0, x19, #0x54",
+        "2c2e4a8: ldr x8, [x22, #0xdb0]",
+        "2c2e4ac: blr x8",
+        "2c2e4b0: mov w21, w0",
+        "2c2e4b4: add x0, x19, #0x60",
+        "2c2e4b8: ldr x8, [x22, #0xdb0]",
+        "2c2e4bc: blr x8",
+        "2c2e4c0: mov w8, #0x8bad",
+        "2c2e4c4: mul w9, w0, w21",
+        "2c2e4c8: movk w8, #0x68db, lsl #16",
+        "2c2e4cc: add x0, x19, #0x58",
+        "2c2e4d0: smull x8, w9, w8",
+        "2c2e4d4: lsr x9, x8, #0x3f",
+        "2c2e4d8: asr x8, x8, #0x2c",
+        "2c2e4dc: add w21, w8, w9",
+        "2c2e4e0: ldr x8, [x22, #0xdb0]",
+        "2c2e4e4: blr x8",
+        "2c2e4e8: add x8, x19, #0x5c",
+        "2c2e4ec: add w23, w21, w0",
+        "2c2e4f0: ldr x9, [x22, #0xdb0]",
+        "2c2e4f4: mov x0, x8",
+        "2c2e4f8: blr x9",
+        "2c2e4fc: ldr x8, [x19, #0x10]",
+        "2c2e500: mov w21, w0",
+        "2c2e504: cbz x8, #0x2c2e52c",
+        "2c2e508: ldr w9, [x8, #0xc]",
+        "2c2e50c: ldr w10, [x19, #0x18]",
+        "2c2e510: cmp w9, w10",
+        "2c2e514: b.ne #0x2c2e52c",
+        "2c2e518: adrp x9, #0x4ac4000",
+        "2c2e51c: mov x0, x8",
+        "2c2e520: ldr x9, [x9, #0x940]",
+        "2c2e524: blr x9",
+        "2c2e528: b #0x2c2e530",
+        "2c2e52c: mov w0, wzr",
+        "2c2e530: add w21, w0, w21",
+        "2c2e534: add x0, x19, #0x48",
+        "2c2e538: ldr x8, [x22, #0xdb0]",
+        "2c2e53c: blr x8",
+        "2c2e540: add x8, x19, #0x50",
+        "2c2e544: add w23, w23, w0",
+        "2c2e548: ldr x9, [x22, #0xdb0]",
+        "2c2e54c: mov x0, x8",
+        "2c2e550: blr x9",
+        "2c2e554: add x8, x19, #0x64",
+        "2c2e558: sub w23, w23, w0",
+        "2c2e55c: ldr x9, [x22, #0xdb0]",
+        "2c2e560: mov x0, x8",
+        "2c2e564: blr x9",
+        "2c2e568: mov w8, #0x2710",
+        "2c2e56c: mov x9, #0x594b",
+        "2c2e570: add w8, w0, w8",
+        "2c2e574: movk x9, #0x3886, lsl #16",
+        "2c2e578: movk x9, #0xc5d6, lsl #32",
+        "2c2e57c: smull x8, w8, w23",
+        "2c2e580: movk x9, #0x346d, lsl #48",
+        "2c2e584: smulh x8, x8, x9",
+        "2c2e588: lsr x9, x8, #0x3f",
+        "2c2e58c: lsr x8, x8, #0xb",
+        "2c2e590: add w8, w8, w9",
+        "2c2e594: add w21, w21, w8",
+        "2c2e598: tbz w20, #0, #0x2c2e5d4",
+        "2c2e59c: add x0, x19, #0x68",
+        "2c2e5a0: ldr x8, [x22, #0xdb0]",
+        "2c2e5a4: blr x8",
+        "2c2e5a8: mov w8, #0x2710",
+        "2c2e5ac: mov x9, #0x594b",
+        "2c2e5b0: add w8, w0, w8",
+        "2c2e5b4: movk x9, #0x3886, lsl #16",
+        "2c2e5b8: movk x9, #0xc5d6, lsl #32",
+        "2c2e5bc: smull x8, w8, w21",
+        "2c2e5c0: movk x9, #0x346d, lsl #48",
+        "2c2e5c4: smulh x8, x8, x9",
+        "2c2e5c8: lsr x9, x8, #0x3f",
+        "2c2e5cc: lsr x8, x8, #0xb",
+        "2c2e5d0: add w21, w8, w9",
+        "2c2e5d4: add x0, x19, #0x70",
+        "2c2e5d8: ldr x8, [x22, #0xdb0]",
+        "2c2e5dc: blr x8",
+        "2c2e5e0: cbnz w0, #0x2c2e60c",
+        "2c2e5e4: ldr w8, [x19, #0x84]",
+        "2c2e5e8: cmp w8, #0x31",
+        "2c2e5ec: b.hi #0x2c2e62c",
+        "2c2e5f0: mov w9, #1",
+        "2c2e5f4: lsl x8, x9, x8",
+        "2c2e5f8: mov x9, #0x60040000",
+        "2c2e5fc: movk x9, #0x101, lsl #32",
+        "2c2e600: movk x9, #3, lsl #48",
+        "2c2e604: tst x8, x9",
+        "2c2e608: b.eq #0x2c2e62c",
+        "2c2e60c: adrp x8, #0x4ac4000",
+        "2c2e610: mov x0, x19",
+        "2c2e614: mov w1, w21",
+        "2c2e618: ldp x20, x19, [sp, #0x20]",
+        "2c2e61c: ldp x22, x21, [sp, #0x10]",
+        "2c2e620: ldr x2, [x8, #0xcc8]",
+        "2c2e624: ldp x30, x23, [sp], #0x30",
+        "2c2e628: br x2",
+        "2c2e62c: ldrb w8, [x19, #0x96]",
+        "2c2e630: cbnz w8, #0x2c2e60c",
+        "2c2e634: bic w21, w21, w21, asr #31",
+        "2c2e638: b #0x2c2e60c"
+      ]
+    }
+  ],
+  "getterCode": [
+    {
+      "name": "outer getter",
+      "rva": "0x2c2e208",
+      "length": 568,
+      "sha256": "ffdbc33c7c970715a1cc1c83a49d902eac3b396320030859e3fdbcfa18bc2ebe"
+    },
+    {
+      "name": "baseline callback and outer finalratio",
+      "rva": "0x2c2e440",
+      "length": 508,
+      "sha256": "b7effb1796dfd7667daaead56108b6462490535fe873dcd83d12e3539196ad82"
+    },
+    {
+      "name": "encoded integer decoder",
+      "rva": "0x40d46cc",
+      "length": 12,
+      "sha256": "2ab46f073d5b545a4b3e13623ec3207af25576cc68dd005e438b832fa427072a"
+    },
+    {
+      "name": "actual function wrapper virtual10",
+      "rva": "0x3b07d08",
+      "length": 16,
+      "sha256": "9a587f162b5d0a067df1c35eed503b12dae727c2a2f377cdeb7c7513d9f47702"
+    },
+    {
+      "name": "dynamic callback trampoline",
+      "rva": "0x2fcf6dc",
+      "length": 12,
+      "sha256": "6e97e9bfa52051e868a580950cabf293cd7521df97e7ffc515abc24cf9dbe9cd"
+    },
+    {
+      "name": "dynamic callback selector",
+      "rva": "0x2fcf684",
+      "length": 88,
+      "sha256": "046a73b71c575c2a410b01f6339c363e1b0c298f41c5099f57507f57c9a4687d"
+    },
+    {
+      "name": "dynamic base zero id exit",
+      "rva": "0x260c478",
+      "length": 300,
+      "sha256": "516289fc7c96379d16c2c88745f6dc2b097b092dfcc656f16ce0580fe2431b8e"
+    },
+    {
+      "name": "callback level handle resolver",
+      "rva": "0x2fcefb0",
+      "length": 100,
+      "sha256": "247e22dd08cd39c8bf89a30f8ebfed047ac3ea77929b2ac1c3c0164a27e6f983"
+    },
+    {
+      "name": "callback total arithmetic",
+      "rva": "0x2fcf014",
+      "length": 360,
+      "sha256": "85e5b804d85c6fdf0951b02b2af87f36ca4cf2206bae7f94ef4cd02c60b0c9b7"
+    },
+    {
+      "name": "clamp helper",
+      "rva": "0x2c300fc",
+      "length": 148,
+      "sha256": "7f73506c8be1f4ec5c92a5dc0ae78f990db604760f87d79b4eadc6347e983b18"
+    },
+    {
+      "name": "conversion map key search",
+      "rva": "0x2a2b760",
+      "length": 116,
+      "sha256": "106e81c459f118431a056f1abae3e12dbce9f1b1cb5683b9dffad02dcbedbd09"
+    },
+    {
+      "name": "final conversion miss return",
+      "rva": "0x2a2c6d8",
+      "length": 252,
+      "sha256": "16923ba1f59e9bfca4dc72921cb909a31fa882fed070bdfcaf610ebc25cb2a51"
+    }
+  ],
+  "contract": {
+    "source": "Hero142/166/169 raw6C iBaseINT and98 iSpellGrowth are0/0, copied to static58/5C; original2FD0DC4 initializer passesProperty2,function1,base/growth. Supplied ordinary dynamicCfg0 callback reads current soullevel; selected growth0 makes these hero baselines level-independent.",
+    "formula": "Source callback growthTerm=trunc(wrap32(growth4C*(level\u22121))/10000), extraTerm=trunc(wrap32(extra54*ratio60)/10000). Sum base/growth/flat58/extra with signed32 ADD, subtract reduction50, multiply by wrap32(10000+percent64) using signed64 SMULL, trunc10000, addpostFlat5C, apply positiveupper/nonzerolower bounds (no nonnegative clamp yet). Baseline then multiplies innerTotal by wrap32(10000+final68) using signed64 SMULL, trunc10000 and signed32 result, then applies Property2 nonnegative policy and bounds again.",
+    "selected": "With selected base/growth0, ratio60=10000 and neutral remaining fields: finalAP=max(0,wrap32(trunc(trunc(wrap32(extra54*10000)/10000)*13000/10000))). Ordinary admitted equipment values avoid intermediate overflow;210\u2192273,211\u2192274,420\u2192546. Earlier low32 multiply and staged truncation are still native behavior.",
+    "bounds": "The retained cap table contains no Property2 row under any policy; selected map20011/policy0 upper0 disables the positive upper-cap branch. Property2 nonnegative clamp applies only AFTER final68; the function1 innerbounds helper has no implicit zero floor. Negativeinput\u2212100/final68\u221220000 returnspositive100. Diagnostic supplied upper500 proves the ordinary getter applies it before and after final68; it is not a selected source cap.",
+    "distinction": "fn62 changes finalRatio68, notpercent64/ratio60. Its3000 is a30% final multiplier for the admitted source. No UI35% assumption. Item extra54 belongs to the separate ordinary equipment path.",
+    "runtime": "These source rows permit cache updates on equipment writes and actual62 Enter/Leave for the admitted three heroes. Current AP snapshots, other modifiers, nonzero dynamic configs and owner/observer/cap replacements remain caller admissions."
+  },
+  "fixtureContract": {
+    "actual": [
+      "Original raw-to-static copies and initializer instruction window",
+      "Whole getter2C2E208 through active function1 callback/dynamicCfg0/growth arithmetic/final68/clamp",
+      "Original encoded reads and final empty transformation map path; no getter result stubs"
+    ],
+    "endpoints": [
+      "Initializer virtual108 records exact original arguments; full property allocation is independently sourced.",
+      "Relocated prepared owner/currentlevel/provider and ordinary neutral callback/override/transform/conversion inputs.",
+      "Diagnostic base/growth/negative/overflow/upper values are not claims about selected hero row values."
+    ]
+  },
+  "limits": [
+    "Historical field-offset registration does not establish live retained table equality; selected source bytes are independently hashed.",
+    "No new native capture or full equipment/AGE activation; function62 is independently proved.",
+    "No parent/converter/context override or other optional Property2 providers are admitted.",
+    "No Game/runtime edits or universal final damage claim."
+  ]
+}

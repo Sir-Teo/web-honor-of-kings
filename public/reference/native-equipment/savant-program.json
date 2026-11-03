@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "authority": "Exact admitted item1232, source table79 row and complete typed AGE program; static source, no target calls.",
+  "dependencies": [
+    {
+      "path": "public/reference/native-equipment/profile.json",
+      "sha256": "445f7f718bc1fae2ddac8a3d95b282b596309e7ea7572b2ec595fc04d72b8d02"
+    }
+  ],
+  "table": {
+    "key": "d87f9dff4a929959",
+    "sha256": "7c9d730f7404faa8c88a44f9f92863c576bf3883c4d5ed06485c1950091c3052",
+    "headerBytes": 152,
+    "recordBytes": 1048
+  },
+  "item": {
+    "id": 1232,
+    "name": "Savant's Wrath",
+    "effects": [
+      {
+        "dwID": 912320,
+        "strIdDesc": {
+          "idHex": "0x03a5ce0a873ce9ea",
+          "kind": "StaticStringId2"
+        },
+        "wUniquePassiveGroup": 1232
+      }
+    ]
+  },
+  "selectedRow": {
+    "combineId": 912320,
+    "functionType": 62,
+    "parameters": [
+      1,
+      0,
+      0,
+      3000,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "fields": {
+      "bOverlayRule": 4,
+      "iOverlayMax": 1,
+      "iDuration": -1,
+      "bAgeImmeExcute": 0,
+      "bAgeImmeStop": 0,
+      "bDynamicUpdateRule": 0,
+      "bGrowthType": 0
+    },
+    "sourceRow": 3257,
+    "byteOffset": 3413488,
+    "rowSha256": "f6ce7556850f0c6d71333ec242df5e3556b1eb00b0d19c63162dfc641940e0d9",
+    "rowBytesHex": "c0eb0d00000000000000000000000000ffffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000040000000000000000000000000000000000000000000000000100000003000000000000000000000095ca75c43078cc8a13c977c43078cc8a0000000000000000b8ffd3aa001c1e37ffffffff00000000000000000000000000000000000000003e00000000000000010000000000000000000000b80b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "prefab": "Prefab_Gear/Magic/1232E1",
+    "program": {
+      "key": "5862555bca6ac2df",
+      "sha256": "f28eecb3eedfe7739e329f836edeaa7589a3343952a12a214a90d22ecfd9a235",
+      "bytes": 199,
+      "bytesHex": "e9030000c70000000000000000000000020000000400000073656c66000000000600000074617267657401000000010000000a0000005f42756c6c65744469726119f372000000000000000000000000d00700000002000000760de4113200000000010000000000000000000000000100000000000000d007000002000000000500000000000000000405000000000000000064a171f62800000000010000000000000000000000000100000000000000d0070000010000000005000000003e00000034120000",
+      "tracks": [
+        {
+          "index": 0,
+          "eventClass": "AGE::TriggerParticle",
+          "typeHash": "0x11e40d76",
+          "enabled": true,
+          "kind": 0,
+          "conditions": [],
+          "flags": 0,
+          "events": [
+            {
+              "startMs": 0,
+              "durationMs": 2000,
+              "properties": [
+                {
+                  "index": 0,
+                  "sourceByteOffset": 127,
+                  "rawHex": "0000000000",
+                  "name": "targetId",
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 292,
+                  "value": 0
+                },
+                {
+                  "index": 4,
+                  "sourceByteOffset": 137,
+                  "rawHex": "0000000000",
+                  "name": "objectSpaceId",
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 296,
+                  "value": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "eventClass": "AGE::SkillFuncDuration",
+          "typeHash": "0xf671a164",
+          "enabled": true,
+          "kind": 0,
+          "conditions": [],
+          "flags": 0,
+          "events": [
+            {
+              "startMs": 0,
+              "durationMs": 2000,
+              "properties": [
+                {
+                  "index": 0,
+                  "sourceByteOffset": 185,
+                  "rawHex": "003e000000",
+                  "name": "SkillFuncType",
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 76,
+                  "value": 62
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "schemaInputs": [
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-native-schemas/schemas.json",
+      "sha256": "3d21aac799c8d380433c6054be0c8d1d352e1aace92c0d1ae1dc515856a3545f"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-damage-schemas/schemas.json",
+      "sha256": "40f5b4b99299e7c5291b02647ef053929a8b81e988e4e8fc77ad3d162e3aea58"
+    }
+  ],
+  "contract": {
+    "source": "Single nonzero group1232, rule4/max1, duration\u22121, deferred Execute/Stop0. Unconditional typed62 Duration; selected registered modifier semantics belong to independent proof.",
+    "ordering": "No conditions or child requests. Browser Action-manager/transaction ordering and self-owner/cleared flags remain explicit inputs; row presence does not imply synchronous purchase-time execution."
+  },
+  "limits": [
+    "No current actor state, complete equipment-count gating, global Action ordering, mutating observers, particle presentation or other catalog variants inferred.",
+    "Literal sourceParam3=3000 is retained independently of UI35% description. Registered62 handler proves its meaning; text does not determine the runtime amount.",
+    "No native execution, new collection or Game edits."
+  ]
+}

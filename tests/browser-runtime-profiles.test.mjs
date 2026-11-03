@@ -52,13 +52,13 @@ test('preparation detects stale projections and reuses identical files without r
   const outputRoot=await mkdtemp(join(tmpdir(),'hok-runtime-profiles-'));
   try{
     await mkdir(join(outputRoot,'src'));
-    assert.equal((await prepareRuntimeProfiles({outputRoot})).written,11);
+    assert.equal((await prepareRuntimeProfiles({outputRoot})).written,12);
     const path=join(outputRoot,'src/native-equipment-runtime-profile.ts'),before=await stat(path);
     assert.equal((await prepareRuntimeProfiles({outputRoot})).written,0);assert.equal((await stat(path)).mtimeMs,before.mtimeMs);
     await prepareRuntimeProfiles({outputRoot,check:true});await writeFile(path,'stale');
     await assert.rejects(prepareRuntimeProfiles({outputRoot,check:true}),/Stale runtime projection/);
     assert.equal(await readFile(path,'utf8'),'stale');assert.equal((await prepareRuntimeProfiles({outputRoot})).written,1);
-    for(const name of ['native-equipment-runtime-profile.ts','native-monster-overhead-runtime-profile.ts','native-minion-attack-profile.ts','native-minion-sight-runtime-profile.ts','native-minion-line-runtime-profile.ts','native-minion-update-runtime-profile.ts','native-hero-respawn-profile.ts','browser-arcane-boots-profile.ts','browser-resistance-boots-profile.ts','browser-fortitude-boots-profile.ts','browser-eternity-blade-profile.ts'])
+    for(const name of ['native-equipment-runtime-profile.ts','native-monster-overhead-runtime-profile.ts','native-minion-attack-profile.ts','native-minion-sight-runtime-profile.ts','native-minion-line-runtime-profile.ts','native-minion-update-runtime-profile.ts','native-hero-respawn-profile.ts','browser-arcane-boots-profile.ts','browser-resistance-boots-profile.ts','browser-fortitude-boots-profile.ts','browser-eternity-blade-profile.ts','browser-savant-wrath-profile.ts'])
       assert.equal(await readFile(join(outputRoot,'src',name),'utf8'),await readFile('src/'+name,'utf8'));
   }finally{await rm(outputRoot,{recursive:true,force:true});}
 });
