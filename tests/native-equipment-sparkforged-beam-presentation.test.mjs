@@ -25,15 +25,27 @@ test('beam presentation retains its visual dependency and qualified source autho
   });
 });
 
-test('typed event57 registration joins the concrete recipient to commands452 and453',()=>{
+test('typed descriptor registry index2082 registration joins the concrete recipient to commands452 and453',()=>{
   const r=s.typedRegistration;
-  assert.deepEqual([r.typeIndex,r.stride,r.flag,r.identityLiteral],[57,24,0,'MoveBeamDuration_filter']);
+  assert.deepEqual([r.typeIndex,r.stride,r.flag,r.identityLiteral],[2082,24,0,'MoveBeamDuration_filter']);
+  assert.equal(r.registryIndex,2082);assert.equal(r.descriptorAttributeKey,57);
+  assert.deepEqual([s.joins.registryIndex,s.joins.descriptorAttributeKey],[2082,57]);
+  const descriptor=r.retainedDescriptor,rawDescriptor=bytes(descriptor.bytesHex);
+  assert.equal(rawDescriptor.length,0x168);
+  assert.equal(descriptor.pageSha256,'141a037b68989fb74f1de87c49c022a9594cdff8c180abbef85a2c5993532c0c');
+  assert.equal(descriptor.receipt.sha256,descriptor.pageSha256);
+  assert.equal(descriptor.receipt.length,65536);assert.equal(descriptor.receipt.pid,3236);
+  assert.equal(BigInt(descriptor.receipt.address)+BigInt(descriptor.sliceOffset),BigInt(descriptor.address));
+  assert.equal(rawDescriptor.readUInt32LE(0x18),0x97a84c8a);
+  assert.equal(rawDescriptor.readUInt32LE(0x1c),2082);
+  assert.equal(descriptor.registryIndexOffset,'0x1c');assert.equal(descriptor.registryIndex,2082);
+  assert.notEqual(r.registryIndex,r.descriptorAttributeKey);
   assert.equal(bytes(r.entryBytesHex).length,24);assert.equal(bytes(r.entryBytesHex)[16],0);
   assert.equal(r.descriptorEndpoint,'2AFCAF4 via4AB59A0');
   assert.equal(r.factoryEndpoint,'3910388 via4B59D30');
   assert.deepEqual([s.joins.registration,s.joins.registryWriter,s.joins.factoryFinalVtable,s.joins.virtual48],
     ['0x3910b0c','0x3cdc2fc','0x48fe518','0x3910b00→0x39104a0']);
-  assert.deepEqual([s.joins.eventType,s.joins.enterCommand,s.joins.leaveCommand],[57,452,453]);
+  assert.deepEqual([s.joins.eventType,s.joins.enterCommand,s.joins.leaveCommand],[2082,452,453]);
   const rel=new Map(s.relocations.map(r=>[r.slot,r.target]));
   for(const [slot,target] of [['0x4b59d30','0x3910388'],['0x4baaf68','0x3cdc2fc'],
     ['0x4b59d78','0x39104a0'],['0x4bc0e80','0x3ed2ed8'],['0x4bc0e88','0x3ed2fdc']])assert.equal(rel.get(slot),target);

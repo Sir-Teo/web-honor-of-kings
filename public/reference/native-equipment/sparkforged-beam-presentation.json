@@ -1099,7 +1099,36 @@
       }
     ],
     "typedRegistration": {
-      "typeIndex": 57,
+      "typeIndex": 2082,
+      "registryIndex": 2082,
+      "descriptorAttributeKey": 57,
+      "retainedDescriptor": {
+        "path": "/Users/teodev/Developer/hok-reference/android-runtime/movement-native-class-name-page-0x7373ca0000.bin",
+        "pageSha256": "141a037b68989fb74f1de87c49c022a9594cdff8c180abbef85a2c5993532c0c",
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T00:33:11.204981+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x7373ca0000",
+          "length": 65536,
+          "sha256": "141a037b68989fb74f1de87c49c022a9594cdff8c180abbef85a2c5993532c0c",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-native-class-name-page-0x7373ca0000.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "address": "0x7373ca69d0",
+        "sliceOffset": 27088,
+        "bytesHex": "b80686f9720000b4150000005800000080769a03750000b48a4ca89722080000000000004000000040000000000000000000000000000000000000000000000000000000000000600000000000000000b004ace3730000b400000000b000a8e24ffb53bcacffff6b10000000010000001023ace3730000b4000000001022a8e2efdc53bcacffff6b1000000004000000d00eace3730000b400000000d00aa8e22ff153bcacffff6b1000000001000000a0518683730000b400000000a05082825fae79fcacffff6b1000000001000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000006000000000000000000080010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000b8b48bfe72000000",
+        "typeHash": "0x97a84c8a",
+        "registryIndexOffset": "0x1c",
+        "registryIndex": 2082,
+        "qualification": "Historical PID3236 descriptor value; no current registry-index/table observation. The separate descriptor attribute key57 is not this field."
+      },
       "stride": 24,
       "entryBytesHex": "000020000000000000102000000000000000000000000000",
       "flag": 0,
@@ -2870,7 +2899,7 @@
         "sha256": "97082516b9751c15353a17434226d1a9200f3355713bdd5e7934c45e6180e1bd",
         "qualification": "Original retained method-map rows; runtime_address columns are historical and are never used to compute fresh addresses. Fresh bindings use validated ASLR base plus source RVA."
       },
-      "admitted": "Original typed event57 recipient emits452/453; original SGW cctor assigns those arrayindices from exactMethodInfo cells, freshly bound to SGWCore.MoveBeamDurationEnter/Leave.",
+      "admitted": "Original MoveBeam descriptor registry index2082 recipient emits452/453; original SGW cctor assigns those arrayindices from exactMethodInfo cells, freshly bound to SGWCore.MoveBeamDurationEnter/Leave.",
       "limits": [
         "Fresh PID1483/lifetime addresses are capture-only; no historicalpointer reused for current reads.",
         "Only3 selected64-byte codeprefixes equalretainedILsource; notfullcurrentmodule/functionidentity. Cctor452/453assignment remains originalsource-backed beyond these prefixes.",
@@ -2879,7 +2908,9 @@
       ]
     },
     "joins": {
-      "eventType": 57,
+      "eventType": 2082,
+      "registryIndex": 2082,
+      "descriptorAttributeKey": 57,
       "descriptorGetter": "0x2afcaf4",
       "registration": "0x3910b0c",
       "registryWriter": "0x3cdc2fc",

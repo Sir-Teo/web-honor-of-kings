@@ -1,5 +1,5 @@
 {
-  "checkpointParent": "005716e",
+  "checkpointParent": "cd42d23",
   "scope": "Delivered Sparkforged911352 children to recovered source material/ribbon/atlas through explicit Game and browser scene providers. Native journal, scene camera/LOD and full visual parity remain unobserved.",
   "verification": {
     "fullTests": 3917,
@@ -13,13 +13,27 @@
     "unchangedProofBuildWrites": 0,
     "historicalVisualProofUnchanged": true,
     "diffCheck": "passed",
-    "lastFollowUp": "After the full suite, the pending lazy-loader disposal guard and inspector copy passed routine checks,53 affected tests, the final Pages build/verifier and final browser checks. Additional death/target-life/499\u2192500ms assertions passed in the affected set."
+    "lastFollowUp": "After the full suite, the pending lazy-loader disposal guard and inspector copy passed routine checks,53 affected tests, the final Pages build/verifier and final browser checks. Additional death/target-life/499\u2192500ms assertions passed in the affected set. Subsequent descriptor audit corrected a synthetic57 registry-index label to retained2082 and preserved57 as the distinct attribute key. Current production contains the corrected proof/profile; prior browser receipts remain behavioral evidence because rendering input values are unchanged.",
+    "registryIndexCorrection": {
+      "actualHistoricalDescriptorIndex": 2082,
+      "separateDescriptorAttributeKey": 57,
+      "descriptorOffset": "0x1c",
+      "descriptorPageSha256": "141a037b68989fb74f1de87c49c022a9594cdff8c180abbef85a2c5993532c0c",
+      "sourceAndLineLayerChecks": 20,
+      "runtimeProfileChecks": 4,
+      "routineCheckPassed": true,
+      "sourceBuildRerunWrites": 0,
+      "runtimeRenderingInputsUnchanged": true,
+      "runtimeInputComparison": "artifacts/performance/sparkforged-registry-correction-runtime-inputs.json",
+      "fullSuiteRepeated": false,
+      "fullSuiteQualification": "3917 passing tests are the prior beam integration checkpoint. Correction changes source registry fixture/labels and proof digest only; all runtime rendering input values compare unchanged. Focused corrected source/projection checks, routine check and production build/verifier passed."
+    }
   },
   "source": {
-    "public/reference/native-equipment/sparkforged-beam-presentation.json": "06d7192014aa6958e0c36f129fed69a23c1b171a302d5fa22debf9d57fc21c76",
+    "public/reference/native-equipment/sparkforged-beam-presentation.json": "08475107ee1c31076c8e772f6e796893e2bbec57cf6761d2c25a20d6c1547736",
     "public/reference/native-equipment/sparkforged-visual.json": "9a954766449f3e8af608c8c64cf4736bf6d721e06cee83aff89dab6d91900f14",
     "public/assets/native/effects/sparkforged/manifest.json": "555ca3d94bca26e96e750e54c1a64a99fe3037d6010a5bb81e7a29bc7b125e6f",
-    "src/native-sparkforged-beam-profile.ts": "2997b02a0a2d0749c0180361054314a841dc28cb80180b272c13b8c9823aa21a",
+    "src/native-sparkforged-beam-profile.ts": "4338573f2a72cfa6ea0aa7054409b98963652dd5b5367993d2db08e93669ac41",
     "src/native-sparkforged-line.ts": "b115aa3d9a7015ee176e7c5fa5650224bc42edd038716bc93546ef85ee886204",
     "src/native-sparkforged-atlas-clock.ts": "2b993d81c1712e823a0997500a7fb81e7a7c502ba67a10d4da0152cfa37c9339",
     "src/native-sparkforged-visual-layer.ts": "cb4b61cb0118eb379b1f5a0f698afa4523b605d6aff4309f5da2d1807509a0a1"
@@ -35,20 +49,20 @@
   },
   "production": {
     "base": "/web-honor-of-kings/",
-    "entry": "/web-honor-of-kings/assets/index-BzrnMLYG.js",
+    "entry": "/web-honor-of-kings/assets/index-UI8EsPPb.js",
     "files": 5410,
-    "bytes": 776693397,
+    "bytes": 776695741,
     "packedMeshes": 237,
     "verified": true
   },
   "chunks": {
     "beamLayer": {
-      "file": "native-sparkforged-visual-layer-CsYhW3n_.js",
+      "file": "native-sparkforged-visual-layer-BchY1OUD.js",
       "minifiedKB": 11.09,
-      "gzipKB": 4.86
+      "gzipKB": 4.85
     },
     "battlefield": {
-      "file": "native-battlefield-CtPISCOR.js",
+      "file": "native-battlefield-tl27Z7-W.js",
       "minifiedKB": 308.06,
       "gzipKB": 52.52
     },
@@ -179,6 +193,7 @@
     "Fresh callback metadata cells and headers repeated; names/code prefixes were single reads. The task-owned cold read-only AVD exited without a saved snapshot.",
     "Live WebGL harness omits map/model/overhead loading and exercises the battlefield current-Game fallback root provider. It validates real source-material GPU draws, not scene occlusion or phone graphics.",
     "Desktop CPU samples cover NativeBattlefield.render CPU submission with dt0 and one active source beam; they exclude GPU timing and full scene costs and make no prior-version speedup claim.",
-    "Impact particles, material flashes, sound, arbitrary renderer modes and complete native equipment/global scheduling remain separate."
+    "Impact particles, material flashes, sound, arbitrary renderer modes and complete native equipment/global scheduling remain separate.",
+    "Registry index2082 is authenticated by the historical captured descriptor; the fresh passive callback pass did not observe a current registry table/index."
   ]
 }
