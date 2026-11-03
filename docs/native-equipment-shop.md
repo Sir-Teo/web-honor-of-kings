@@ -17,6 +17,8 @@ Quote fields are `price`, `canBuy`, optional `reason`, `salePrice`, and `canSell
 
 Tab and Shift+Tab wrap through currently visible, enabled shop buttons. Escape/B close the view; the match host restores focus to its Shop button when hiding the cached view. Scoreboard opening focuses Close, and closure returns focus to its HUD button. This is browser keyboard behavior, separate from native UI parity. `npm run test:browser -- --match` exercises the actual match screen for all three heroes, including changing quotes, an owned inventory slot and cached reopening.
 
+Successful match purchases and sales refresh gold, quotes and inventory synchronously. Inventory changes clear an old slot selection even when another copy of the same item shifts into that slot; two rapid Sell clicks therefore cannot sell a different inventory entry through a stale index. Ordinary HUD gold refreshes preserve the current selection. Item descriptions and component buttons rebuild only when the selected item changes, preserving recipe focus during income/quote updates. Host callbacks still enforce transactions, prices and source stat application; the view never edits inventory locally.
+
 ## Preserved geometry and visuals
 
 The normal match mounts this view only on the first shop opening. It retains the view for later openings, refreshes current gold/inventory and disposes it with the match. An unopened match creates no shop DOM or equipment icon/chrome requests. Explicit standalone mounts retain their existing behavior. [The performance audit](runtime-performance.md#build-the-equipment-shop-on-first-use) records the resource counts and purchase/reopen/restart checks.

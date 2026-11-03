@@ -275,6 +275,12 @@ async function startMatch(heroId: HeroId) {
     resetInput();
     if (previous) app.querySelector<HTMLButtonElement>(`[data-game-action="${previous}"]`)?.focus({ preventScroll: true });
   }
+  function refreshEquipmentShop() {
+    if (!game || !equipmentShop) return;
+    const state = game.snapshot();
+    equipmentShop.update({ gold: state.gold, inventory: state.inventory.map(Number) });
+    shopStateKey = `${state.gold}:${state.inventory.join('|')}:${state.result ?? ''}`;
+  }
   function toggleOverlay(kind: 'shop' | 'scores') {
     if (!game || game.isPaused || game.snapshot().result) return;
     if (overlay === kind) { closeOverlay(); return; }
@@ -284,12 +290,12 @@ async function startMatch(heroId: HeroId) {
       // Hidden image elements still fetch. Build the shop only on first use,
       // then retain its category/selection and DOM for later openings.
       equipmentShop??=mountNativeEquipmentShop(ui('shop-panel'), {
-        close: () => closeOverlay(), buy: id => { game?.buyItem(String(id)); }, sell: index => { game?.sellItem(index); },
+        close: () => closeOverlay(),
+        buy: id => { if (game?.buyItem(String(id))) refreshEquipmentShop(); },
+        sell: index => { if (game?.sellItem(index)) refreshEquipmentShop(); },
         quote: id => game?.getEquipmentQuote(String(id)),
       });
-      const state=game.snapshot();
-      equipmentShop.update({gold:state.gold,inventory:state.inventory.map(Number)});
-      shopStateKey=`${state.gold}:${state.inventory.join('|')}:${state.result??''}`;
+      refreshEquipmentShop();
       ui('shop-panel').querySelector<HTMLButtonElement>('.native-equip-close')?.focus();
     } else app.querySelector<HTMLButtonElement>('[data-game-action="close-scores"]')?.focus({ preventScroll: true });
   }

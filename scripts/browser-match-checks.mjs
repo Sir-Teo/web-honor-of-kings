@@ -121,5 +121,37 @@ export async function checkMatchControls(browser,url,heroes,results){
       await click(page,'shop');assert.equal((await focus()).index,0,'Cached shop restores its initial focus');
       assert.deepEqual(page.errors,[]);results.push({hero,case:'shop-keyboard-focus'});
     }finally{await page.close();}
+    const transactions=await openMatch(browser,base,hero);
+    try{
+      await transactions.evaluate(()=>{
+        const game=window.matchTestGame;game.player.gold=30000;
+        for(const id of ['1111','1111','1211'])if(!game.buyItem(id))throw new Error('Shop transaction setup failed');
+        document.querySelector('[data-game-action="shop"]').click();
+        document.querySelector('.native-equip-slot[data-inventory-index="0"]').click();
+        const sell=document.querySelector('.native-equip-sell');sell.click();sell.click();
+      });
+      const sold=await transactions.evaluate(()=>({inventory:[...window.matchTestGame.player.inventory],saleHidden:document.querySelector('.native-equip-sell').hidden,
+        slots:[...document.querySelectorAll('.native-equip-slot:not(:disabled)')].map(slot=>slot.title),gold:document.querySelector('.native-equip-gold').textContent,actualGold:window.matchTestGame.player.gold.toLocaleString('en-US')}));
+      assert.deepEqual(sold.inventory,['1111','1211'],'A rapid repeated sale must not consume the next item');
+      assert.equal(sold.saleHidden,true);assert.deepEqual(sold.slots,['Iron Sword','Spell Tome']);assert.equal(sold.gold,sold.actualGold);
+      await transactions.evaluate(()=>{
+        document.querySelector('.native-equip-card[data-item-id="1121"]').click();
+        document.querySelector('.native-equip-buy').click();
+      });
+      const bought=await transactions.evaluate(()=>({inventory:[...window.matchTestGame.player.inventory],slots:[...document.querySelectorAll('.native-equip-slot:not(:disabled)')].map(slot=>slot.title),
+        gold:document.querySelector('.native-equip-gold').textContent,actualGold:window.matchTestGame.player.gold.toLocaleString('en-US')}));
+      assert.deepEqual(bought.inventory,['1211','1121']);assert.deepEqual(bought.slots,['Spell Tome','Storm Sword']);assert.equal(bought.gold,bought.actualGold);
+      await transactions.evaluate(()=>{
+        window.matchTestRecipeFocus=document.querySelector('.native-equip-component');window.matchTestRecipeFocus.focus();
+        window.matchTestGame.player.gold+=100;
+      });
+      await advance(transactions);
+      assert.equal(await transactions.evaluate(()=>document.activeElement===window.matchTestRecipeFocus&&window.matchTestRecipeFocus.isConnected),true,'A gold refresh must preserve focused recipe controls');
+      await transactions.call('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:'\r',unmodifiedText:'\r'});
+      await transactions.call('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+      assert.equal(await transactions.evaluate(()=>document.querySelector('.native-equip-name').textContent),'Iron Sword','The retained component still navigates with Enter');
+      assert.equal(await transactions.evaluate(()=>document.querySelectorAll('.native-equip-component').length),0);
+      assert.deepEqual(transactions.errors,[]);results.push({hero,case:'shop-immediate-transactions',sold,bought});
+    }finally{await transactions.close();}
   }
 }

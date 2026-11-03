@@ -72,6 +72,7 @@ export function mountNativeEquipmentShop(container: HTMLElement, options: Native
   let tierRows = groupNativeShopTiers(nativeShopCategory(category));
   const info = place(el('div', 'native-equip-info'), `${MAIN}/Panel_InfoRoot/Panel_EquipInfo`);
   const name = el('h2', 'native-equip-name'); const description = el('div', 'native-equip-description'); const recipe = el('div', 'native-equip-recipe'); info.append(name, description, recipe);
+  let renderedId: number | undefined;
   const buy = place(el('button', 'native-equip-buy'), `${MAIN}/Panel_InfoRoot/Panel_BuyEquip/buyBtn`, true) as HTMLButtonElement; buy.type = 'button';
   const sale = place(el('button', 'native-equip-sell'), `${MAIN}/Panel_InfoRoot/Panel_SaleEquip/saleBtn`, true) as HTMLButtonElement; sale.type = 'button';
   const buyLabel = el('span', 'native-equip-button-label'), saleLabel = el('span', 'native-equip-button-label'); buy.append(buyLabel); sale.append(saleLabel);
@@ -133,12 +134,17 @@ export function mountNativeEquipmentShop(container: HTMLElement, options: Native
   }
   function renderSelection() {
     const row = byId.get(selectedId)!; const quote = options.quote?.(selectedId);
-    name.textContent = row.name ?? String(row.id);
-    description.textContent = [...new Set([row.description, row.description2, row.additionalDescription].map(textOnly).filter(Boolean))].join('\n\n');
-    recipe.replaceChildren();
-    if (row.prerequisiteIds.length) {
-      recipe.append(el('h3', 'native-equip-recipe-title', 'Components'));
-      for (const id of row.prerequisiteIds) { const ingredient = byId.get(id); if (!ingredient) continue; const button = el('button', 'native-equip-component'); button.type = 'button'; button.append(icon(ingredient), el('span', '', ingredient.name ?? String(id))); button.addEventListener('click', () => { selectedId = id; inventoryIndex = null; renderSelection(); }); recipe.append(button); }
+    // Source descriptions/recipes are immutable. Quote and inventory refreshes
+    // must not replace a focused component or reset description scroll.
+    if (renderedId !== selectedId) {
+      name.textContent = row.name ?? String(row.id);
+      description.textContent = [...new Set([row.description, row.description2, row.additionalDescription].map(textOnly).filter(Boolean))].join('\n\n');
+      recipe.replaceChildren();
+      if (row.prerequisiteIds.length) {
+        recipe.append(el('h3', 'native-equip-recipe-title', 'Components'));
+        for (const id of row.prerequisiteIds) { const ingredient = byId.get(id); if (!ingredient) continue; const button = el('button', 'native-equip-component'); button.type = 'button'; button.append(icon(ingredient), el('span', '', ingredient.name ?? String(id))); button.addEventListener('click', () => { selectedId = id; inventoryIndex = null; renderSelection(); }); recipe.append(button); }
+      }
+      renderedId = selectedId;
     }
     buyLabel.textContent = `Buy  ${formatGold(quote?.price ?? row.buyPriceRaw)}`; buy.disabled = quote?.canBuy !== true; buy.title = quote?.reason ?? ''; buy.hidden = inventoryIndex !== null;
     sale.hidden = inventoryIndex === null || !options.sell; saleLabel.textContent = `Sell  ${formatGold(quote?.salePrice ?? row.salePriceRaw)}`; sale.disabled = quote?.canSell === false;
@@ -193,7 +199,14 @@ export function mountNativeEquipmentShop(container: HTMLElement, options: Native
   }).catch(() => { /* Keep synchronous source geometry/catalog available if optional chrome cannot load. */ });
   gold.textContent = formatGold(state.gold); renderItems(); renderSelection(); resize(); close.focus({ preventScroll: true });
   return {
-    update(next: NativeEquipmentShopState) { state = { gold: next.gold, inventory: [...next.inventory] }; gold.textContent = formatGold(state.gold); if (inventoryIndex !== null && state.inventory[inventoryIndex] !== selectedId) inventoryIndex = null; renderSelection(); },
+    update(next: NativeEquipmentShopState) {
+      // Slot indices identify this inventory snapshot. Even an identical copy
+      // shifting into a sold slot must not inherit the old Sell selection.
+      const changed = next.inventory.length !== state.inventory.length || next.inventory.some((id, index) => id !== state.inventory[index]);
+      state = { gold: next.gold, inventory: [...next.inventory] }; gold.textContent = formatGold(state.gold);
+      if (changed) inventoryIndex = null;
+      renderSelection();
+    },
     dispose() { if (disposed) return; disposed = true; controller.abort(); observer.disconnect(); root.remove(); previousFocus?.focus({ preventScroll: true }); },
   };
 }
