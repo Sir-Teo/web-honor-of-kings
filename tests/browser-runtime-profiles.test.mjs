@@ -45,7 +45,7 @@ test('shipping JavaScript graph excludes full evidence profiles and retains the 
   const r=await build({entryPoints:['src/main.ts'],bundle:true,write:false,splitting:true,format:'esm',outdir:'/tmp/hok-graph-check',metafile:true,external:['*.css'],define:{'import.meta.env.BASE_URL':'"/"'}});
   const inputs=Object.keys(r.metafile.inputs);
   assert.ok(!inputs.some(name=>name.endsWith('native-minion-behavior/update-defaults.json')));
-  for(const name of ['program','proc','amount','packets','bounce','chain-lifecycle','bounce-damage','bounce-event','chain-runtime','bounce-flight'])assert.ok(!inputs.some(path=>path.endsWith(`native-equipment/sparkforged-${name}.json`)));
+  for(const name of ['program','proc','amount','packets','bounce','chain-lifecycle','bounce-damage','bounce-event','chain-runtime','bounce-flight','visual'])assert.ok(!inputs.some(path=>path.endsWith(`native-equipment/sparkforged-${name}.json`)));
   for(const name of ['native-equipment-profile','native-monster-overhead-profile'])assert.ok(!inputs.includes(`src/${name}.ts`),name);
   for(const name of ['native-equipment-runtime-profile','native-monster-overhead-runtime-profile','native-minion-sight-runtime-profile','native-minion-line-runtime-profile','native-minion-update-runtime-profile','browser-sparkforged-profile','browser-sparkforged-chain-profile'])assert.ok(inputs.includes(`src/${name}.ts`),name);
 });
