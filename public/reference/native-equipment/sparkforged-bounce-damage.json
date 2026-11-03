@@ -1,0 +1,712 @@
+{
+  "schemaVersion": 1,
+  "authority": "Exact original911352 magical selector10 row, original prepared type0 growth/amount execution, scalar origin-copy windows and auxiliary-body equality. No target calls.",
+  "dependencies": [
+    {
+      "path": "public/reference/native-equipment/sparkforged-program.json",
+      "sha256": "76ccc435352472fced55c1caf1252a000715bb6f2c6477b6e6b5349795df874d"
+    },
+    {
+      "path": "public/reference/native-equipment/sparkforged-amount.json",
+      "sha256": "bf869badb336bdda251a6667d7e073323ff8186c77d61148f801dcc99b2f369b"
+    },
+    {
+      "path": "public/reference/native-equipment/sparkforged-packets.json",
+      "sha256": "922a3523d1ddad7e4f0336b7cd603bc1e2fd531630b4c29f2d68d0ea448aa8cc"
+    }
+  ],
+  "source": {
+    "combineId": 911352,
+    "sourceRow": 3207,
+    "byteOffset": 3361088,
+    "rowBytesHex": "f8e70d00000000000000000000000000ffffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000100000001000000000000000000000095be4dd26a77cc8a13bd4fd26a77cc8a0000000000000000b8ffd3aa003b1c3700000000000000000000000000000000000000000000000001000000000000000a000000006a1800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a59d0200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "rowSha256": "04a0971402f0ef7e781c751135811cb27ae6b989fc356674ac4c431aa3e7eec9",
+    "prefab": "Prefab_Gear/Attack/1135E3",
+    "programKey": "7790c8cdc504625d",
+    "functions": [
+      {
+        "index": 0,
+        "type": 1,
+        "frequency": 0,
+        "parameters": [
+          10,
+          1600000,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "growth": [
+          0,
+          171429,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "extra": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "fields": {
+      "bAgeImmeExcute": 0,
+      "bAgeImmeStop": 0,
+      "bOverlayRule": 4,
+      "iOverlayMax": 1,
+      "iDuration": 0,
+      "bGrowthType": 0,
+      "bDynamicUpdateRule": 0,
+      "bEffectType": 1,
+      "bClearRule": 0,
+      "iGrowthLevelMax": 0
+    }
+  },
+  "auxiliary": {
+    "tableKey": "2d0b780ddf900601",
+    "tableSha256": "b81c2ecd4fef499db9c3e374caa3ec4dbff6c3a62155734bde65b59ffa92d88b",
+    "stride": 84,
+    "rows": [
+      {
+        "combineId": 911352,
+        "byteOffset": 201080,
+        "bytesHex": "f8e70d00881300008813000000000000000000000000000000000000000000000000000000000000ffffffff10270000000000050000000000000000000000000000000000000000000000000000000000000000",
+        "sha256": "114e123ea254c0a1337696e5c6b54db060232a8a4bf2f25be260a7103df386ec"
+      },
+      {
+        "combineId": 911358,
+        "byteOffset": 270128,
+        "bytesHex": "fee70d00881300008813000000000000000000000000000000000000000000000000000000000000ffffffff10270000000000050000000000000000000000000000000000000000000000000000000000000000",
+        "sha256": "3ee832571fb1856bfff90ae7a3ce3914f124a147a84cc4b565377640c4298458"
+      }
+    ],
+    "identicalBytesExcludingId": true,
+    "contract": "All80 bytes after ID match the integrated flat911358 auxiliary row; its selected coefficients5000/5000, critical mode0, category override\u22121 and neutral cap/fade fields are shared."
+  },
+  "growthFixtures": [
+    {
+      "sourceSoulLevel": 1,
+      "originatingSlot": 1135,
+      "selectedGrowthLevel": 1,
+      "growthType": 0,
+      "selectedGrowthCap": 15,
+      "overlay": 1,
+      "base": 1600000,
+      "growth": 171429,
+      "resolvedParam1": 1600000,
+      "selector10Baseline": 160
+    },
+    {
+      "sourceSoulLevel": 2,
+      "originatingSlot": 1135,
+      "selectedGrowthLevel": 2,
+      "growthType": 0,
+      "selectedGrowthCap": 15,
+      "overlay": 1,
+      "base": 1600000,
+      "growth": 171429,
+      "resolvedParam1": 1771429,
+      "selector10Baseline": 177
+    },
+    {
+      "sourceSoulLevel": 3,
+      "originatingSlot": 1135,
+      "selectedGrowthLevel": 3,
+      "growthType": 0,
+      "selectedGrowthCap": 15,
+      "overlay": 1,
+      "base": 1600000,
+      "growth": 171429,
+      "resolvedParam1": 1942858,
+      "selector10Baseline": 194
+    },
+    {
+      "sourceSoulLevel": 4,
+      "originatingSlot": 1135,
+      "selectedGrowthLevel": 4,
+      "growthType": 0,
+      "selectedGrowthCap": 15,
+      "overlay": 1,
+      "base": 1600000,
+      "growth": 171429,
+      "resolvedParam1": 2114287,
+      "selector10Baseline": 211
+    },
+    {
+      "sourceSoulLevel": 5,
+      "originatingSlot": 1135,
+      "selectedGrowthLevel": 5,
+      "growthType": 0,
+      "selectedGrowthCap": 15,
+      "overlay": 1,
+      "base": 1600000,
+      "growth": 171429,
+      "resolvedParam1": 2285716,
+      "selector10Baseline": 228
+    },
+    {
+      "sourceSoulLevel": 6,
+      "originatingSlot": 1135,
+      "selectedGrowthLevel": 6,
+      "growthType": 0,
+      "selectedGrowthCap": 15,
+      "overlay": 1,
+      "base": 1600000,
+      "growth": 171429,
+      "resolvedParam1": 2457145,
+      "selector10Baseline": 245
+    },
+    {
+      "sourceSoulLevel": 7,
+      "originatingSlot": 1135,
+      "selectedGrowthLevel": 7,
+      "growthType": 0,
+      "selectedGrowthCap": 15,
+      "overlay": 1,
+      "base": 1600000,
+      "growth": 171429,
+      "resolvedParam1": 2628574,
+      "selector10Baseline": 262
+    },
+    {
+      "sourceSoulLevel": 8,
+      "originatingSlot": 1135,
+      "selectedGrowthLevel": 8,
+      "growthType": 0,
+      "selectedGrowthCap": 15,
+      "overlay": 1,
+      "base": 1600000,
+      "growth": 171429,
+      "resolvedParam1": 2800003,
+      "selector10Baseline": 280
+    },
+    {
+      "sourceSoulLevel": 9,
+      "originatingSlot": 1135,
+      "selectedGrowthLevel": 9,
+      "growthType": 0,
+      "selectedGrowthCap": 15,
+      "overlay": 1,
+      "base": 1600000,
+      "growth": 171429,
+      "resolvedParam1": 2971432,
+      "selector10Baseline": 297
+    },
+    {
+      "sourceSoulLevel": 10,
+      "originatingSlot": 1135,
+      "selectedGrowthLevel": 10,
+      "growthType": 0,
+      "selectedGrowthCap": 15,
+      "overlay": 1,
+      "base": 1600000,
+      "growth": 171429,
+      "resolvedParam1": 3142861,
+      "selector10Baseline": 314
+    },
+    {
+      "sourceSoulLevel": 11,
+      "originatingSlot": 1135,
+      "selectedGrowthLevel": 11,
+      "growthType": 0,
+      "selectedGrowthCap": 15,
+      "overlay": 1,
+      "base": 1600000,
+      "growth": 171429,
+      "resolvedParam1": 3314290,
+      "selector10Baseline": 331
+    },
+    {
+      "sourceSoulLevel": 12,
+      "originatingSlot": 1135,
+      "selectedGrowthLevel": 12,
+      "growthType": 0,
+      "selectedGrowthCap": 15,
+      "overlay": 1,
+      "base": 1600000,
+      "growth": 171429,
+      "resolvedParam1": 3485719,
+      "selector10Baseline": 348
+    },
+    {
+      "sourceSoulLevel": 13,
+      "originatingSlot": 1135,
+      "selectedGrowthLevel": 13,
+      "growthType": 0,
+      "selectedGrowthCap": 15,
+      "overlay": 1,
+      "base": 1600000,
+      "growth": 171429,
+      "resolvedParam1": 3657148,
+      "selector10Baseline": 365
+    },
+    {
+      "sourceSoulLevel": 14,
+      "originatingSlot": 1135,
+      "selectedGrowthLevel": 14,
+      "growthType": 0,
+      "selectedGrowthCap": 15,
+      "overlay": 1,
+      "base": 1600000,
+      "growth": 171429,
+      "resolvedParam1": 3828577,
+      "selector10Baseline": 382
+    },
+    {
+      "sourceSoulLevel": 15,
+      "originatingSlot": 1135,
+      "selectedGrowthLevel": 15,
+      "growthType": 0,
+      "selectedGrowthCap": 15,
+      "overlay": 1,
+      "base": 1600000,
+      "growth": 171429,
+      "resolvedParam1": 4000006,
+      "selector10Baseline": 400
+    },
+    {
+      "sourceSoulLevel": 16,
+      "originatingSlot": 1135,
+      "selectedGrowthLevel": 15,
+      "growthType": 0,
+      "selectedGrowthCap": 15,
+      "overlay": 1,
+      "base": 1600000,
+      "growth": 171429,
+      "resolvedParam1": 4000006,
+      "selector10Baseline": 400
+    },
+    {
+      "sourceSoulLevel": 1,
+      "originatingSlot": 0,
+      "selectedGrowthLevel": 8,
+      "growthType": 0,
+      "selectedGrowthCap": 15,
+      "overlay": 1,
+      "base": 1600000,
+      "growth": 171429,
+      "resolvedParam1": 2800003,
+      "selector10Baseline": 280
+    },
+    {
+      "sourceSoulLevel": 8,
+      "originatingSlot": 0,
+      "selectedGrowthLevel": 8,
+      "growthType": 0,
+      "selectedGrowthCap": 15,
+      "overlay": 1,
+      "base": 1600000,
+      "growth": 171429,
+      "resolvedParam1": 2800003,
+      "selector10Baseline": 280
+    },
+    {
+      "sourceSoulLevel": 15,
+      "originatingSlot": 0,
+      "selectedGrowthLevel": 8,
+      "growthType": 0,
+      "selectedGrowthCap": 15,
+      "overlay": 1,
+      "base": 1600000,
+      "growth": 171429,
+      "resolvedParam1": 2800003,
+      "selector10Baseline": 280
+    },
+    {
+      "sourceSoulLevel": 1,
+      "originatingSlot": 2,
+      "selectedGrowthLevel": 6,
+      "growthType": 0,
+      "selectedGrowthCap": 15,
+      "overlay": 1,
+      "base": 1600000,
+      "growth": 171429,
+      "resolvedParam1": 2457145,
+      "selector10Baseline": 245
+    },
+    {
+      "sourceSoulLevel": 8,
+      "originatingSlot": 2,
+      "selectedGrowthLevel": 6,
+      "growthType": 0,
+      "selectedGrowthCap": 15,
+      "overlay": 1,
+      "base": 1600000,
+      "growth": 171429,
+      "resolvedParam1": 2457145,
+      "selector10Baseline": 245
+    },
+    {
+      "sourceSoulLevel": 15,
+      "originatingSlot": 2,
+      "selectedGrowthLevel": 6,
+      "growthType": 0,
+      "selectedGrowthCap": 15,
+      "overlay": 1,
+      "base": 1600000,
+      "growth": 171429,
+      "resolvedParam1": 2457145,
+      "selector10Baseline": 245
+    },
+    {
+      "sourceSoulLevel": 1,
+      "originatingSlot": 16,
+      "selectedGrowthLevel": 1,
+      "growthType": 0,
+      "selectedGrowthCap": 15,
+      "overlay": 1,
+      "base": 1600000,
+      "growth": 171429,
+      "resolvedParam1": 1600000,
+      "selector10Baseline": 160
+    },
+    {
+      "sourceSoulLevel": 8,
+      "originatingSlot": 16,
+      "selectedGrowthLevel": 8,
+      "growthType": 0,
+      "selectedGrowthCap": 15,
+      "overlay": 1,
+      "base": 1600000,
+      "growth": 171429,
+      "resolvedParam1": 2800003,
+      "selector10Baseline": 280
+    },
+    {
+      "sourceSoulLevel": 15,
+      "originatingSlot": 16,
+      "selectedGrowthLevel": 15,
+      "growthType": 0,
+      "selectedGrowthCap": 15,
+      "overlay": 1,
+      "base": 1600000,
+      "growth": 171429,
+      "resolvedParam1": 4000006,
+      "selector10Baseline": 400
+    }
+  ],
+  "amountFixtures": [
+    {
+      "selector": 10,
+      "flat": 1600000,
+      "targetProperty5Total": 1000,
+      "targetProperty5Base": 900,
+      "targetCurrentHp": 1,
+      "extraMaximumHp": 100,
+      "amount": 160
+    },
+    {
+      "selector": 10,
+      "flat": 1771429,
+      "targetProperty5Total": 1000,
+      "targetProperty5Base": 900,
+      "targetCurrentHp": 1,
+      "extraMaximumHp": 100,
+      "amount": 177
+    },
+    {
+      "selector": 10,
+      "flat": 1942858,
+      "targetProperty5Total": 1000,
+      "targetProperty5Base": 900,
+      "targetCurrentHp": 1,
+      "extraMaximumHp": 100,
+      "amount": 194
+    },
+    {
+      "selector": 10,
+      "flat": 2114287,
+      "targetProperty5Total": 1000,
+      "targetProperty5Base": 900,
+      "targetCurrentHp": 1,
+      "extraMaximumHp": 100,
+      "amount": 211
+    },
+    {
+      "selector": 10,
+      "flat": 2285716,
+      "targetProperty5Total": 1000,
+      "targetProperty5Base": 900,
+      "targetCurrentHp": 1,
+      "extraMaximumHp": 100,
+      "amount": 228
+    },
+    {
+      "selector": 10,
+      "flat": 2457145,
+      "targetProperty5Total": 1000,
+      "targetProperty5Base": 900,
+      "targetCurrentHp": 1,
+      "extraMaximumHp": 100,
+      "amount": 245
+    },
+    {
+      "selector": 10,
+      "flat": 2628574,
+      "targetProperty5Total": 1000,
+      "targetProperty5Base": 900,
+      "targetCurrentHp": 1,
+      "extraMaximumHp": 100,
+      "amount": 262
+    },
+    {
+      "selector": 10,
+      "flat": 2800003,
+      "targetProperty5Total": 1000,
+      "targetProperty5Base": 900,
+      "targetCurrentHp": 1,
+      "extraMaximumHp": 100,
+      "amount": 280
+    },
+    {
+      "selector": 10,
+      "flat": 2971432,
+      "targetProperty5Total": 1000,
+      "targetProperty5Base": 900,
+      "targetCurrentHp": 1,
+      "extraMaximumHp": 100,
+      "amount": 297
+    },
+    {
+      "selector": 10,
+      "flat": 3142861,
+      "targetProperty5Total": 1000,
+      "targetProperty5Base": 900,
+      "targetCurrentHp": 1,
+      "extraMaximumHp": 100,
+      "amount": 314
+    },
+    {
+      "selector": 10,
+      "flat": 3314290,
+      "targetProperty5Total": 1000,
+      "targetProperty5Base": 900,
+      "targetCurrentHp": 1,
+      "extraMaximumHp": 100,
+      "amount": 331
+    },
+    {
+      "selector": 10,
+      "flat": 3485719,
+      "targetProperty5Total": 1000,
+      "targetProperty5Base": 900,
+      "targetCurrentHp": 1,
+      "extraMaximumHp": 100,
+      "amount": 348
+    },
+    {
+      "selector": 10,
+      "flat": 3657148,
+      "targetProperty5Total": 1000,
+      "targetProperty5Base": 900,
+      "targetCurrentHp": 1,
+      "extraMaximumHp": 100,
+      "amount": 365
+    },
+    {
+      "selector": 10,
+      "flat": 3828577,
+      "targetProperty5Total": 1000,
+      "targetProperty5Base": 900,
+      "targetCurrentHp": 1,
+      "extraMaximumHp": 100,
+      "amount": 382
+    },
+    {
+      "selector": 10,
+      "flat": 4000006,
+      "targetProperty5Total": 1000,
+      "targetProperty5Base": 900,
+      "targetCurrentHp": 1,
+      "extraMaximumHp": 100,
+      "amount": 400
+    },
+    {
+      "selector": 10,
+      "flat": 4000006,
+      "targetProperty5Total": 1000,
+      "targetProperty5Base": 900,
+      "targetCurrentHp": 1,
+      "extraMaximumHp": 100,
+      "amount": 400
+    },
+    {
+      "selector": 10,
+      "flat": 2800003,
+      "targetProperty5Total": 1000,
+      "targetProperty5Base": 900,
+      "targetCurrentHp": 1,
+      "extraMaximumHp": 100,
+      "amount": 280
+    },
+    {
+      "selector": 10,
+      "flat": 2800003,
+      "targetProperty5Total": 1000,
+      "targetProperty5Base": 900,
+      "targetCurrentHp": 1,
+      "extraMaximumHp": 100,
+      "amount": 280
+    },
+    {
+      "selector": 10,
+      "flat": 2800003,
+      "targetProperty5Total": 1000,
+      "targetProperty5Base": 900,
+      "targetCurrentHp": 1,
+      "extraMaximumHp": 100,
+      "amount": 280
+    },
+    {
+      "selector": 10,
+      "flat": 2457145,
+      "targetProperty5Total": 1000,
+      "targetProperty5Base": 900,
+      "targetCurrentHp": 1,
+      "extraMaximumHp": 100,
+      "amount": 245
+    },
+    {
+      "selector": 10,
+      "flat": 2457145,
+      "targetProperty5Total": 1000,
+      "targetProperty5Base": 900,
+      "targetCurrentHp": 1,
+      "extraMaximumHp": 100,
+      "amount": 245
+    },
+    {
+      "selector": 10,
+      "flat": 2457145,
+      "targetProperty5Total": 1000,
+      "targetProperty5Base": 900,
+      "targetCurrentHp": 1,
+      "extraMaximumHp": 100,
+      "amount": 245
+    },
+    {
+      "selector": 10,
+      "flat": 1600000,
+      "targetProperty5Total": 1000,
+      "targetProperty5Base": 900,
+      "targetCurrentHp": 1,
+      "extraMaximumHp": 100,
+      "amount": 160
+    },
+    {
+      "selector": 10,
+      "flat": 2800003,
+      "targetProperty5Total": 1000,
+      "targetProperty5Base": 900,
+      "targetCurrentHp": 1,
+      "extraMaximumHp": 100,
+      "amount": 280
+    },
+    {
+      "selector": 10,
+      "flat": 4000006,
+      "targetProperty5Total": 1000,
+      "targetProperty5Base": 900,
+      "targetCurrentHp": 1,
+      "extraMaximumHp": 100,
+      "amount": 400
+    }
+  ],
+  "originCopyFixtures": [
+    {
+      "inputOrigin": 1135,
+      "clonedMarkExecution224": 1135,
+      "markUseC8": 1135,
+      "markUseCategory54": 16,
+      "markExecution224": 1135,
+      "hitTriggerChildExecution224": 1135
+    },
+    {
+      "inputOrigin": 0,
+      "clonedMarkExecution224": 0,
+      "markUseC8": 0,
+      "markUseCategory54": 16,
+      "markExecution224": 0,
+      "hitTriggerChildExecution224": 0
+    },
+    {
+      "inputOrigin": 16,
+      "clonedMarkExecution224": 16,
+      "markUseC8": 16,
+      "markUseCategory54": 16,
+      "markExecution224": 16,
+      "hitTriggerChildExecution224": 16
+    }
+  ],
+  "code": [
+    {
+      "name": "Execution clone origin224",
+      "rva": "0x2f8f658",
+      "length": 12,
+      "bytesHex": "880240f9082542b9682602b9",
+      "sha256": "38bb24b512738ba3c22bada8aa59efb21a2adc5aa8e89de6523e451b5202f437"
+    },
+    {
+      "name": "Mark spawn origin224 to SUC C8",
+      "rva": "0x2ebac60",
+      "length": 12,
+      "bytesHex": "a80240f9082542b928c900b9",
+      "sha256": "5750dd0a71a13b078b613804df79edc7b3fa746a07272f1061c4b70420783ecb"
+    },
+    {
+      "name": "SUC C8 to Execution224",
+      "rva": "0x2f8f0e4",
+      "length": 12,
+      "bytesHex": "680240f908c940b9882602b9",
+      "sha256": "a5d79e2ac5348d65695a8e10953316c50cf9829ee152c0777d59684155afc969"
+    }
+  ],
+  "fixtureContract": {
+    "targetCalls": 0,
+    "actual": [
+      "Original parameter/growth workers with actual type0 source-slot lookup and configured soul cap15.",
+      "Original selector10 amount calculation with supplied neutral optional terms.",
+      "Exact scalar origin-copy instruction windows with prepared holders/registers."
+    ],
+    "endpoints": [
+      "Invalid-index slot sentinel is empty; control slots0..3 have ranks8/4/6/3.",
+      "Source/receiver wrappers and cleanup remain the existing bounded amount-fixture endpoints.",
+      "Origin copies are independently composed fragments; full context construction, observers and branch eligibility do not execute."
+    ]
+  },
+  "limits": [
+    "Origin1135 remains a prepared ordinary equipment-chain admission. Scalar copies alone do not prove the complete actual context graph through P2, Instant33 and Bounce target dispatch.",
+    "For admitted origin1135/missing slot and neutral layer1, source levels1/2/8/15 produce160/177/280/400 before critical/armor/final output. Valid-slot controls deliberately differ.",
+    "Auxiliary equality does not prove actual bounce hit count, admission, request timing, flag inheritance, effective critical/lifesteal totals or final HP.",
+    "No true-damage911353 route is authorized by this proof. Browser bounce integration remains unimplemented."
+  ]
+}
