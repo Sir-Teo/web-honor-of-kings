@@ -164,6 +164,260 @@ def run_fixtures():
                         'No device collection, emulator/app launch, target function call, process-memory read or output write is performed.'])
 
 
+def run_manager_fixtures():
+    """Original method7 callback registration, clone, guards and invocation.
+
+    This materializes a native manager entry from authenticated metadata; it
+    does not claim that a retained live manager was populated (known snapshots
+    of that global are null). No method enumeration result is invented.
+    """
+    seed = ROOT / 'tools/extraction/build_native_critical_hit.py'
+    core = {'__file__': str(seed), '__name__': 'sparkforged_manager_core'}
+    exec(compile(seed.read_text().split("\nif __name__=='__main__':")[0], str(seed), 'exec'), core)
+    data, dis, rel = (core[name] for name in ['data', 'dis', 'rel'])
+    machine_path = ROOT / 'tools/extraction/build_native_angela_r_natural_stop.py'
+    env = {'__file__': str(machine_path), '__name__': 'sparkforged_manager_machine'}
+    exec(compile(machine_path.read_text().split('\nnaturalFixtures=')[0], str(machine_path), 'exec'), env)
+    typed_path = ROOT / 'public/reference/native-equipment/doomsday-proc.json'
+    typed = json.loads(typed_path.read_bytes())['typedRegistration']
+    method = next(capture for capture in typed['pairedCaptures'] if capture['name'] == 'SkillFuncHurtDelegator-method-7')
+    attribute = next(capture for capture in typed['pairedCaptures'] if capture['name'] == 'SkillFuncHurtDelegator-attribute-7')
+    method_bytes, attribute_bytes = bytes.fromhex(method['bytesHex']), bytes.fromhex(attribute['bytesHex'])
+    assert sha(method_bytes) == method['receipt']['sha256']
+    assert sha(attribute_bytes) == attribute['receipt']['sha256']
+    assert struct.unpack_from('<II', attribute_bytes, 8) == (1, 33)
+    callback = struct.unpack_from('<Q', method_bytes, 104)[0] - 0x72faec6000
+    assert callback == 0x4134980
+    program_path = ROOT / 'public/reference/native-equipment/sparkforged-program.json'
+    row = next(row for row in json.loads(program_path.read_bytes())['rows'] if row['combineId'] == 911355)
+    row_bytes = bytes.fromhex(row['rowBytesHex'])
+    assert sha(row_bytes) == row['rowSha256']
+
+    # Resolve the original ELF's PLT relocation, rather than guessing that the
+    # generic delegate clone is a callback constructor. It is a0x68-byte memcpy.
+    from elftools.elf.elffile import ELFFile
+    with (REF / 'recovered/libGameCore-valid.so').open('rb') as stream:
+        elf = ELFFile(stream)
+        memcpy = []
+        for section in elf.iter_sections():
+            if section.header.sh_type not in ['SHT_RELA', 'SHT_REL']:
+                continue
+            symbols = elf.get_section(section.header.sh_link)
+            for relocation in section.iter_relocations():
+                if relocation.entry.r_offset == 0x49b2338:
+                    memcpy.append(dict(slotRva='0x49b2338', section=section.name,
+                                       symbol=symbols.get_symbol(relocation.entry.r_info_sym).name,
+                                       symbolIndex=relocation.entry.r_info_sym, type=relocation.entry.r_info_type))
+        assert len(memcpy) == 1 and memcpy[0]['symbol'] == 'memcpy'
+
+    X0, X1, X2, X8, W0, W1, W2 = (env[name] for name in ['UC_ARM64_REG_X0', 'UC_ARM64_REG_X1', 'UC_ARM64_REG_X2',
+                                                        'UC_ARM64_REG_X8', 'UC_ARM64_REG_W0', 'UC_ARM64_REG_W1', 'UC_ARM64_REG_W2'])
+
+    def fixture(phase=0, enabled=True, valid_source=True):
+        machine = env['Machine']()
+        manager = machine.A
+        machine.put(manager, bytes(0x10000))
+        ssf, actor, component, holder, bucket, buff, config, selected_method, execution = [manager + n * 0x1000 for n in range(3, 12)]
+        machine.put(selected_method, method_bytes)
+        # Method code addresses are rebased to the source-RVA emulator image;
+        # every other source metadata field remains unchanged and is unused.
+        machine.q(selected_method + 0x68, callback)
+        machine.q(0x4bf1698, machine.S)
+        machine.put(0x1f6be8c, bytes.fromhex('c0035fd6'))
+        machine.q(0x49b2338, machine.S + 0x48)
+        events = []
+
+        def hook(uc, pc, size, unused):
+            if pc == machine.S + 0x48:
+                destination, source, length = (uc.reg_read(reg) for reg in [X0, X1, X2])
+                assert length == 0x68
+                machine.put(destination, bytes(uc.mem_read(source, length)))
+                events.append(dict(kind='memcpy', bytes=length))
+            elif pc == machine.S + 0x40:
+                output = uc.reg_read(X8)
+                machine.q(output, bucket)
+                machine.w(output + 8, 10)
+                events.append(dict(kind='findHolderKey', key=uc.reg_read(W1)))
+            elif pc == machine.S + 0x44:
+                handle = uc.reg_read(X1)
+                events.append(dict(kind='registerHolderKey', key=uc.reg_read(W2),
+                                   buff=hex(struct.unpack('<Q', uc.mem_read(handle, 8))[0])))
+                machine.put(uc.reg_read(X8), bytes(24))
+            elif pc == machine.S + 0x4c:
+                handle = uc.reg_read(X2)
+                events.append(dict(kind='removeHolderKey', key=uc.reg_read(W1),
+                                   buff=hex(struct.unpack('<Q', uc.mem_read(handle, 8))[0])))
+            elif pc == callback:
+                events.append(dict(kind='actualFunction33Callback', context=hex(uc.reg_read(X0))))
+            elif pc == 0x2e97a20:
+                events.append(dict(kind='unexpectedImmediateProcConsumer'))
+
+        machine.u.hook_add(env['UC_HOOK_CODE'], hook)
+        if enabled:
+            machine.run(0x22103a8, [manager, 33, selected_method])
+        entry = manager + 33 * 0x6c + 0x10
+        record = bytes(machine.u.mem_read(entry, 0x69))
+        assert record[0x68] == int(enabled)
+        if enabled:
+            assert struct.unpack_from('<Q', record, 0x20)[0] == callback
+        machine.put(config, row_bytes)
+        machine.put(ssf + 0x60, row_bytes[0xb8:0xb8 + 0xb0])
+        machine.q(ssf, actor)
+        machine.w(ssf + 8, 7)
+        machine.w(actor + 12, 7 if valid_source else 8)
+        machine.w(actor + 8, 100)
+        machine.q(actor + 0x200, component)
+        machine.q(component + 0x88, holder)
+        machine.q(ssf + 0x168, buff)
+        machine.w(ssf + 0x170, 9)
+        machine.w(buff + 12, 9)
+        machine.w(buff + 8, 100)
+        machine.q(buff + 0xb0, config)
+        machine.q(ssf + 0x30, execution)
+        machine.w(ssf + 0x110, phase)
+        machine.put(ssf + 0x234, b'\0')
+        machine.w(bucket + 12, 10)
+        machine.w(bucket + 8, 100)
+        for slot, endpoint in [(0x4a4ea60, machine.S), (0x4a93340, machine.S + 0x40),
+                               (0x4a931f8, machine.S + 0x44), (0x4a93350, machine.S + 0x4c)]:
+            machine.q(slot, endpoint)
+        machine.run(0x221025c, [manager, 33, ssf])
+        result = machine.u.reg_read(W0)
+        expected = enabled and valid_source
+        assert result == int(expected)
+        assert [event['kind'] for event in events] == ([] if not enabled else
+                ['memcpy'] if not valid_source else
+                ['memcpy', 'actualFunction33Callback', 'findHolderKey', 'registerHolderKey'] if phase == 0 else
+                ['memcpy', 'actualFunction33Callback', 'removeHolderKey'] if phase == 2 else
+                ['memcpy', 'actualFunction33Callback'])
+        return dict(input=dict(phase=phase, registeredSourceMethod7=enabled, validSourceGeneration=valid_source),
+                    managerEntryBytesHex=record.hex(), returned=result, events=events)
+
+    fixtures = [fixture(phase) for phase in [0, 1, 2]] + [fixture(enabled=False), fixture(valid_source=False)]
+    ranges = [('whole native register callback entry', 0x22103a8, 0xd4),
+              ('whole native callback constructor', 0x3ae6428, 0xb8),
+              ('native clone invokes libc memcpy', 0x3ae640c, 0x10),
+              ('clone virtual thunk', 0x3ae641c, 12),
+              ('native stored callback invocation', 0x3ae652c, 12),
+              ('invoke virtual thunk', 0x3ae6538, 12),
+              ('whole temporary delegate destructor', 0x3ae65c0, 0x60),
+              ('whole native manager invocation', 0x221025c, 0x128),
+              ('whole source component prohibition guard', 0x221047c, 0x98),
+              ('whole execution special-state guard', 0x2210514, 0x50),
+              ('whole function33 entry and zero-side guard', 0x4134920, 0x30c),
+              ('whole generic key33 holder registration', 0x22cb084, 0x198)]
+    links = {0x4a25a00: 0x3ae6428, 0x4a40fb0: 0x22103a8, 0x4a40fc0: 0x221047c, 0x4a40fd0: 0x2210514,
+             0x4b893b0: 0x3ae640c, 0x4b893c0: 0x3ae652c, 0x4a58680: 0x2399cf0,
+             0x4904528: 0x3ae6538, 0x4904540: 0x3ae641c}
+    assert all(rel[slot] == target for slot, target in links.items())
+    return dict(schemaVersion=1, nativeImage=core['manifest'], fixtures=fixtures,
+                dependencies=[dict(path=str(path.relative_to(ROOT)), sha256=sha(path.read_bytes()))
+                              for path in [typed_path, program_path, machine_path]],
+                typedMethod=method, typedAttribute=attribute, memcpyRelocation=memcpy[0],
+                relocations=[dict(slotRva=hex(slot), targetRva=hex(target)) for slot, target in links.items()],
+                code=[dict(name=name, rva=hex(address), length=length, sha256=sha(data(address, length)),
+                           bytesHex=data(address, length).hex(), assembly=dis(address, length))
+                      for name, address, length in ranges],
+                endpoints=['Explicit selected method7 captured callback and attribute33 feed original register22103A8; outer descriptor/method enumeration is not run.',
+                           'Constructor bookkeeping1F6BE8C and diagnostic probes are inert, matching prior constructor fixtures.',
+                           'libc memcpy copies the exact requested104 bytes; original clone/invoke/temporary-destructor and both manager guards execute.',
+                           'Valid SSF actor/Buff/Execution and source parameters are supplied. Actor component158 is absent; Execution274 is zero.',
+                           'Holder lookup/add/remove are recorded endpoints. No child allocation, immediate future-hit proc or Buff removal is fabricated.'],
+                limits=['This proves a conditional populated-manager product of source method7, not observation that a live manager contains this entry.',
+                        'Known retained manager global snapshots are null; no fresh collection or manager getter call is made.',
+                        'Full Instant producer/SSF construction and selected native388/38B routing remain caller admissions; the original selected record/phase0 setup is proved separately.',
+                        'Phase0 invokes registration only. Phase2 removes the matching Buff handle only when a producer actually dispatches phase2.',
+                        'Owner-Buff expiry/Action stop→phase2 or unit deletion remains distinct from temporary delegate/SSF destruction.'])
+
+
+def run_cleanup_fixtures():
+    """Pool-return invalidation followed by the whole original stale consumer."""
+    seed = ROOT / 'tools/extraction/build_native_equipment_healing_proc.py'
+    source = seed.read_text()
+    env = {'__file__': str(seed), '__name__': 'sparkforged_cleanup_setup'}
+    exec(compile(source.split('\nfixtures =')[0], str(seed), 'exec'), env)
+    program = json.loads((ROOT / 'public/reference/native-equipment/sparkforged-program.json').read_bytes())
+    row = next(row for row in program['rows'] if row['combineId'] == 911355)
+    raw = bytes.fromhex(row['rowBytesHex'])
+    table = (REF / 'volume-0/d87f9dff4a929959.bin').read_bytes()
+    assert sha(table) == program['sourceTable']['sha256']
+    assert table[row['byteOffset']:row['byteOffset'] + 1048] == raw and sha(raw) == row['rowSha256']
+    env['rows'][911355] = {'functions': [{'parameters': row['functions'][0]['parameters']}]}
+    node = next(node for node in ast.parse(source).body if isinstance(node, ast.FunctionDef) and node.name == 'fixture')
+    adapted = ast.get_source_segment(source, node).replace('def fixture(', 'def cleanup_fixture(', 1)
+    adapted = adapted.replace('target_type=0):', 'target_type=0,recycled=False):')
+    adapted = adapted.replace('requests = []', '''requests = []
+    removals = []
+    v.stub(0x4aec170, lambda m: removals.append('ownerBuffStopRequested'))
+    pool_events = []''')
+    adapted = adapted.replace('    for reg,value in [(UC_ARM64_REG_X0,control)', '''    if recycled:
+        v.code(0x39b4eb8,0x64)
+        v.q(context,0x21d000)
+        v.q(0x21e268,0x21f000)
+        v.w(0x22001c,0)
+        v.stub(0x21d038,lambda m:pool_events.append('virtual38Reset'))
+        v.stub(0x21d018,lambda m:m.reg(UC_ARM64_REG_X0,0x220000))
+        v.stub(0x4a630e0,lambda m:pool_events.append('poolAppend'))
+        v.reg(UC_ARM64_REG_X0,0x21e000)
+        v.reg(UC_ARM64_REG_X1,context)
+        v.start(0x39b4eb8)
+        assert v.read(context+0xc)==0 and v.read(unit+0x60)==7
+    for reg,value in [(UC_ARM64_REG_X0,control)''')
+    adapted = adapted.replace('and category == 0 and bool(params[1]', 'and not recycled and category == 0 and bool(params[1]')
+    adapted = adapted.replace('targetActorType58=target_type)', 'targetActorType58=target_type,completedPoolReturn=recycled)')
+    adapted = adapted.replace('holderLookups=holder_lookups,requests=requests,returnedDamage=returned)',
+                              'holderLookups=holder_lookups,requests=requests,returnedDamage=returned,removalRequests=removals,poolEvents=pool_events,bucketCount=v.read(bucket+0x2c),buffGeneration=v.read(context+0xc),retainedGeneration=v.read(unit+0x60))')
+    exec(compile(adapted, str(seed), 'exec'), env)
+    fixtures = [env['cleanup_fixture'](911355, 0, target_type=kind, recycled=recycled)
+                for kind in [0, 1, 2] for recycled in [False, True]]
+    for fixture in fixtures:
+        recycled = fixture['input']['completedPoolReturn']
+        assert fixture['bucketCount'] == 1 and fixture['retainedGeneration'] == 7
+        assert fixture['buffGeneration'] == (0 if recycled else 7)
+        assert len(fixture['requests']) == len(fixture['removalRequests']) == int(not recycled)
+    return dict(fixtures=fixtures, poolReturn=run_pool_return_fixture(),
+                adaptedDefinitionSha256=sha(adapted.encode()),
+                sourceRowSha256=sha(raw), nativeImage=env['manifest'],
+                limits=['Whole original consumer follows actual original pool return in each recycled fixture; bucket entry/count remain present and old generation7 is retained.',
+                        'Pool virtual38 reset, type metadata and pool append are explicit endpoints. Whole Buff removal/callback/Action scheduling remain source joins.',
+                        'This proves stale-handle suppression after completed pool return, not immediate key33 deletion or suppression before queued cleanup runs.'])
+
+
+def run_pool_return_fixture():
+    """Original pool return invalidates a retained Buff handle after removal.
+
+    This does not execute the Action completion/removal caller or virtual38.
+    It preserves that caller boundary instead of equating Stop with recycling.
+    """
+    seed = ROOT / 'tools/extraction/build_native_critical_hit.py'
+    env = {'__file__': str(seed), '__name__': 'sparkforged_pool_setup'}
+    exec(compile(seed.read_text().split("if __name__=='__main__':")[0], str(seed), 'exec'), env)
+    from unicorn.arm64_const import UC_ARM64_REG_X0, UC_ARM64_REG_X1
+    v = env['VM']()
+    v.code(0x39b4eb8, 0x64)
+    v.q(0x200000, 0x201000)
+    v.w(0x20000c, 7)
+    v.q(0x202268, 0x203000)
+    v.w(0x20401c, 0)
+    events = []
+    v.stub(0x201038, lambda m: events.append(dict(kind='virtual38Reset')))
+    v.stub(0x201018, lambda m: m.reg(UC_ARM64_REG_X0, 0x204000))
+    v.stub(0x4a630e0, lambda m: events.append(dict(kind='poolAppend', container=hex(m.u.reg_read(UC_ARM64_REG_X0)))))
+    v.reg(UC_ARM64_REG_X0, 0x202000)
+    v.reg(UC_ARM64_REG_X1, 0x200000)
+    v.start(0x39b4eb8)
+    assert v.read(0x20000c) == 0
+    links = {0x48bebd0: 0x451b450, 0x4bfc4f8: 0x451b428, 0x4b6be10: 0x39b4eb8}
+    assert all(env['rel'][slot] == target for slot, target in links.items())
+    return dict(initialGeneration=7, finalGeneration=0, events=events,
+                relocations=[dict(slotRva=hex(slot), targetRva=hex(target)) for slot, target in links.items()],
+                code=[dict(rva=hex(a), length=n, sha256=sha(env['data'](a, n)), bytesHex=env['data'](a, n).hex(),
+                           assembly=env['dis'](a, n)) for a, n in [(0x2fd806c, 16), (0x451b450, 12), (0x451b428, 40), (0x39b4eb8, 0x64)]],
+                limits=['Original pool return executes with prepared pool/type metadata; virtual38 reset, descriptor getter and pool append are explicit endpoints.',
+                        'Normal Buff removal2FD7E38 reaches Buff virtual10 unconditionally at2FD8078; full Action completion/callback/removal is source-joined, not jointly executed here.',
+                        'Generation invalidation makes a retained old handle stale after pool return. It does not prove immediate listener unregistration, stop-to-drain scheduling or immunity to reentrancy before recycling.'])
+
+
 if __name__ == '__main__':
     result = run_fixtures()
     print(json.dumps(dict(fixtures=len(result['fixtures']), appendFixtures=len(result['appendFixtures']),
