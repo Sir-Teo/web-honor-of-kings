@@ -12,3 +12,4 @@ export {BrowserNativeFrameClock} from './browser-native-frame-clock';
 export {BrowserPresentationGate} from './browser-presentation-gate';
 export {mountSkillControls} from './browser-skill-controls';
 export {mountCombatControls} from './browser-combat-controls';
+export {mountLaneMap} from './lane-map';

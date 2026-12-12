@@ -29,6 +29,7 @@ export class BrowserStructureProtection{
     const range=nativeStructureSourceCatalog[String(profile.cfgId) as keyof typeof nativeStructureSourceCatalog].rawMaxAttackDistance;
     this.structures.set(actorId,{id:actorId,cfgId:profile.cfgId,camp:profile.camp,organType:profile.nativeOrganType,rangeSquared:range*range,row:profile.kind==='base'?BROWSER_CRYSTAL_PROTECTION_PROFILE.row:BROWSER_TOWER_PROTECTION_PROFILE.row,state:{counter6d0:0,tracked:[]}});
   }
+  minionCount(actorId:number){return this.structures.get(actorId)?.state.counter6d0 ?? 0;}
   remove(actorId:number){this.structures.delete(actorId);}
   advance(frameIndex:number,actors:readonly BrowserStructureProtectionActor[]){
     for(const structure of this.structures.values()){

@@ -115,6 +115,7 @@ import {nativeMinionFrameSelected} from './native-minion-update';
 import {NATIVE_MINION_AI_DEFAULT_PERIOD} from './native-minion-update-runtime-profile';
 import {nativeRouteDistanceRaw} from './native-route-distance';
 import { getHero, getHeroLevelBaseline, HEROES, type HeroId, type SkillKind } from './heroes';
+import { advanceAlongLane, assignAllies, frontStructure, type Assignment, type LaneCall } from './practice-lanes';
 import type { InputState, Lane, Point, Snapshot, Team, UnitKind } from './types';
 import type {PlayerInputCommand,PlayerSkillInput,PlayerUtilityInput,PlayerUtilityKind} from './browser-player-input';
 import type { PracticeHeroKill } from './native-kill-queue';
@@ -1733,6 +1734,7 @@ export class Game {
       } else this.announcement = { text: `${killer} defeated ${target.name}`, subtext: target.player ? `Respawning in ${Math.ceil(target.respawn)}s` : 'A legend has fallen', life: 2.6 };
       if (source.player) this.shake = 0.25;
     } else if (target.kind === 'base') {
+      this.assignment = null;
       this.result = source.team === 'blue' ? 'blue' : 'red';
       this.announcement = { text: this.result === 'blue' ? 'VICTORY' : 'DEFEAT', subtext: 'The enemy crystal has fallen', life: 99 };
     } else {
@@ -4128,6 +4130,109 @@ export class Game {
     this.moveUniform(unit,target,deltaMs);return true;
   }
 
+  private assignment: Assignment | null = null;
+  private regrouping = new WeakSet<Unit>();
+
+  issueLaneCall(call: LaneCall | null) {
+    if (this.paused || this.result) return false;
+    if (call && (!LANE_NAMES.includes(call.lane) || !['push', 'defend'].includes(call.intent))) return false;
+    const next = call && assignAllies(this.units, call);
+    if (call && !next) return false;
+    this.assignment = next;
+    return true;
+  }
+
+  laneStatus() {
+    const order = this.assignment;
+    const objective = (team: Team, lane: Lane) => {
+      const unit = frontStructure(this.units, team, lane);
+      if (!unit) return null;
+      const pressure = this.structureProtection.minionCount(unit.id);
+      return { id: unit.id, pos: { ...unit.pos }, hp: unit.hp, maxHp: unit.maxHp, pressure,
+        name: unit.kind === 'base' ? 'Crystal' : ['High ground', 'Inner tower', 'Outer tower'][unit.towerOrder] };
+    };
+    return {
+      order: order && { ...order, allies: [...order.allies] },
+      lanes: LANE_NAMES.map(lane => ({ lane, blue: objective('blue', lane), red: objective('red', lane) })),
+    };
+  }
+
+  // Practice strategy only. Orders change destinations and target priority,
+  // never actor position, skill admission, damage, or the structure counters.
+  private updateLaneHero(unit: Unit, dt: number, deltaMs: number) {
+    if (unit.team === 'neutral' || !unit.lane) return;
+    if (unit.hp < unit.maxHp * .22) this.regrouping.add(unit);
+    if (this.regrouping.has(unit)) {
+      if (unit.hp < unit.maxHp * .8) { this.moveUniform(unit, unit.spawn, deltaMs); return; }
+      this.regrouping.delete(unit);
+    }
+
+    const order = this.assignment?.allies.includes(unit.id) ? this.assignment : null;
+    const lane = order?.lane ?? unit.lane;
+    const defending = order?.intent === 'defend';
+    const enemy = unit.team === 'blue' ? 'red' : 'blue';
+    const objective = frontStructure(this.units, defending ? unit.team : enemy, lane);
+    const origin = this.movementRawPosition(unit.pos);
+    const gap = (point: Point, from = origin) => {
+      const p = this.movementRawPosition(point);
+      return Math.hypot(p.x - from.x, p.z - from.z);
+    };
+    // Stay outside an uncovered tower even if a nearby hero would draw us in.
+    // A small buffer leaves room for one movement step as the last minion dies.
+    let danger: Unit | undefined, margin = 550;
+    for (const tower of this.units) {
+      if (tower.team !== enemy || tower.dead || (tower.kind !== 'tower' && tower.kind !== 'base')) continue;
+      if (this.structureProtection.minionCount(tower.id)) continue;
+      const clearance = gap(tower.pos) - (this.basicSearchRangeRaw(tower) ?? 0) - 650;
+      if (clearance < margin) { margin = clearance; danger = tower; }
+    }
+    if (danger && margin < 0) {
+      const dx = unit.pos.x - danger.pos.x, dy = unit.pos.y - danger.pos.y;
+      this.moveUniform(unit, dx || dy ? { x: unit.pos.x + dx, y: unit.pos.y + dy } : unit.spawn, deltaMs);
+      return;
+    }
+
+    const approach = (destination: Point) => {
+      if (danger && gap(destination, this.movementRawPosition(danger.pos)) < gap(danger.pos)) return;
+      this.moveUniform(unit, destination, deltaMs);
+    };
+    const range = this.basicSearchRangeRaw(unit) ?? 0;
+    const anchor = objective && this.movementRawPosition(objective.pos);
+    const targetDistance = objective ? gap(objective.pos) : Infinity;
+    const holding = defending && objective && targetDistance <= 16000;
+    const sieging = !defending && objective && targetDistance < 15000 && this.structureProtection.minionCount(objective.id) > 0;
+    let target = sieging ? objective : undefined;
+    let closest = order && !holding ? Math.max(8500, range) : 14500;
+    if (!target) {
+      for (const other of this.units) {
+        if (other.dead || other.team !== enemy || (other.kind !== 'minion' && other.kind !== 'hero')) continue;
+        const distance = gap(other.pos);
+        if (distance >= closest || (holding && gap(other.pos, anchor) > 14500)) continue;
+        closest = distance;
+        target = other;
+      }
+    }
+    if (!target) {
+      if (defending && objective) {
+        if (targetDistance > 2400) approach(objective.pos);
+      } else approach(advanceAlongLane(unit.team, lane, unit.pos));
+      return;
+    }
+
+    const distance = gap(target.pos);
+    if (distance > range * .9) approach(target.pos);
+    else if (!sieging && unit.ranged && distance < range * .45) {
+      const away = { x: 2 * unit.pos.x - target.pos.x, y: 2 * unit.pos.y - target.pos.y };
+      this.moveUniform(unit, away, deltaMs, .65);
+    }
+    if (this.basicSearchContains(unit, target) && this.basicCooldownReady(unit)) this.basicAttack(unit, target);
+    if (!sieging && Math.random() < dt * .24) {
+      const skill = unit.cooldowns.findIndex((_, index) => this.heroCooldownReady(unit,index) && unit.skillRanks[index] > 0 &&
+        unit.mana >= nativeSkillEnergyCost(getHero(unit.heroId!).skills[index].nativeSkillId!, unit.skillRanks[index], unit.maxMana > 0));
+      if (skill >= 0) this.castSkillFor(unit, skill, target.pos);
+    }
+  }
+
   private updateBot(unit: Unit, dt: number, deltaMs = 0,forceAgentUpdate=false) {
     const sight=unit.kind==='minion'&&unit.nativeUnitKey!==undefined&&Object.hasOwn(NATIVE_NORMAL_MINION_SIGHT_RANGES,unit.nativeUnitKey)?
       NATIVE_NORMAL_MINION_SIGHT_RANGES[unit.nativeUnitKey as keyof typeof NATIVE_NORMAL_MINION_SIGHT_RANGES]:undefined;
@@ -4161,14 +4266,8 @@ export class Game {
       }
       return;
     }
-    const nearby=this.nearestEnemy(unit,unit.kind==='hero'?430:unit.range+65,enemy=>enemy.team!=='neutral');
-    const lowHealth = unit.kind === 'hero' && unit.hp < unit.maxHp * 0.22;
-    if (lowHealth) {
-      const home = unit.spawn;
-      this.moveUniform(unit, home, deltaMs);
-      if (nearby && this.basicSearchContains(unit,nearby) && this.basicCooldownReady(unit)) this.basicAttack(unit, nearby);
-      return;
-    }
+    if (unit.kind === 'hero') return this.updateLaneHero(unit, dt, deltaMs);
+    const nearby=this.nearestEnemy(unit,unit.range+65,enemy=>enemy.team!=='neutral');
     if (nearby) {
       const rawRange=this.basicSearchRangeRaw(unit),a=this.movementRawPosition(unit.pos),b=this.movementRawPosition(nearby.pos);
       const minionTargetShape=unit.kind==='minion'&&configuredMinionAttack(unit.nativeUnitKey)!==undefined?this.arthurBasicSphereConfig(nearby):undefined;
@@ -4193,11 +4292,7 @@ export class Game {
         this.moveUniform(unit, away, deltaMs, .65); // Existing unverified bot retreat multiplier.
       }
       if (this.basicSearchContains(unit,nearby) && this.basicCooldownReady(unit)) this.basicAttack(unit, nearby);
-      if (unit.kind === 'hero' && Math.random() < dt * 0.24) {
-        const skill = unit.cooldowns.findIndex((_, index) => this.heroCooldownReady(unit,index) && unit.skillRanks[index] > 0 && unit.mana >= nativeSkillEnergyCost(getHero(unit.heroId!).skills[index].nativeSkillId!, unit.skillRanks[index], unit.maxMana > 0));
-        if (skill >= 0) this.castSkillFor(unit, skill, nearby.pos);
-      }
-    } else if (unit.kind === 'hero' || unit.kind === 'minion') this.followLane(unit, deltaMs);
+    } else if (unit.kind === 'minion') this.followLane(unit, deltaMs);
   }
 
   private updateStructure(unit: Unit) {

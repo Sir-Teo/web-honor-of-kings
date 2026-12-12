@@ -504,11 +504,6 @@ export class NativeBattlefield {
   renderMinimap(ctx: CanvasRenderingContext2D, width: number, height: number, state: SceneState) {
     if (!this.ready) return;
     ctx.clearRect(0, 0, width, height); ctx.drawImage(this.minimapImage, 0, 0, width, height);
-    for (const unit of state.units) {
-      if (unit.dead || unit.kind === 'minion' || unit.kind === 'monster') continue;
-      ctx.fillStyle = unit.player ? '#9ee95b' : unit.team === 'blue' ? '#5bd8ee' : '#ef7878';
-      ctx.beginPath(); ctx.arc(unit.pos.x / state.world.width * width, unit.pos.y / state.world.height * height, unit.kind === 'hero' ? 3 : 4, 0, Math.PI * 2); ctx.fill();
-    }
     ctx.strokeStyle = '#e8f8ff99'; ctx.lineWidth = 1; ctx.beginPath();
     const corners = [{ x: 0, y: 0 }, { x: this.width, y: 0 }, { x: this.width, y: this.height }, { x: 0, y: this.height }];
     corners.forEach((corner, index) => {
@@ -517,6 +512,7 @@ export class NativeBattlefield {
       if (!index) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     });
     ctx.closePath(); ctx.stroke();
+    return this.minimapImage;
   }
   /** Load exact identities requested by an admitted scene/fixture. This does
    * not associate placeholder monsters with source configurations. */

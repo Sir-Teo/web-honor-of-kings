@@ -14,15 +14,26 @@ import {configuredMinionAttack} from '../../src/browser-minion-attack';
 import {replayFingerprintDifference} from './simulation-comparison';
 export {replayFingerprintDifference,replayFingerprintsMatch} from './simulation-comparison';
 
+import type { LaneCall } from '../../src/practice-lanes';
+
+export const laneActions = {
+  'push-top': { intent: 'push', lane: 'top' },
+  'push-mid': { intent: 'push', lane: 'mid' },
+  'push-bottom': { intent: 'push', lane: 'bottom' },
+  'defend-top': { intent: 'defend', lane: 'top' },
+  'defend-mid': { intent: 'defend', lane: 'mid' },
+  'defend-bottom': { intent: 'defend', lane: 'bottom' },
+  'release-order': null,
+} satisfies Record<string, LaneCall | null>;
 export type ScenarioKind='world'|'fountain'|'arthur-s2'|'angela-s2'|'hou-yi-s2'|'arthur-basic'|'recall-recovery'|'tower-siege'|'crystal-siege'|'minion-basic'|'jungle-attack'|'hero-duel';
 export type SimulationConfig={scenario:ScenarioKind;hero:HeroId;seed:number;rank:number;spinTarget:'hero'|'minion';minionKey?:string;jungleKey?:string;duelTarget?:DuelTargetKind};
-export type SimulationCommand={frame:number;equipment?:DuelEquipmentSelection;kind:SlowScenarioCommand|FountainCommand|SpinCommand|BasicCommand|RecallRecoveryCommand|SiegeCommand|MinionCommand|JungleCommand|DuelCommand};
+export type SimulationCommand={frame:number;equipment?:DuelEquipmentSelection;kind:keyof typeof laneActions|SlowScenarioCommand|FountainCommand|SpinCommand|BasicCommand|RecallRecoveryCommand|SiegeCommand|MinionCommand|JungleCommand|DuelCommand};
 export type SimulationReplay={version:1;config:SimulationConfig;frames:number;commands:SimulationCommand[];expectedFingerprint?:string};
 export const REPLAY_COMPARISON='exact state; scene unit headings allow 4 scaled Number.EPSILON';
 export const SIMULATION_FRAME_LIMIT=Math.ceil(3600*1000/66);
 const MAX_COMMANDS=10000;
 const allowedCommands:Record<ScenarioKind,readonly SimulationCommand['kind'][]>={
-  world:[],fountain:['enter-fountain','leave-fountain','drain-resources'],
+  world:Object.keys(laneActions) as (keyof typeof laneActions)[],fountain:['enter-fountain','leave-fountain','drain-resources'],
   'minion-basic':MINION_COMMANDS,
   'jungle-attack':JUNGLE_COMMANDS,
   'hero-duel':DUEL_COMMANDS,
@@ -127,6 +138,11 @@ export class SimulationSession{
     if(this.commands.length>=MAX_COMMANDS)throw Error('Replay command limit reached');
     const equipment=equipmentSelection(kind,selection);
     const message=this.seeded(()=>{
+      if(this.config.scenario==='world'){
+        const call=laneActions[kind as keyof typeof laneActions];
+        if(!this.game.issueLaneCall(call))throw Error('Lane order unavailable');
+        return call ? `Two allies assigned to ${call.intent} ${call.lane}` : 'Order released';
+      }
       if(this.minions)return this.minions.command(kind as MinionCommand); // Scoped by allowedCommands above.
       if(this.jungle)return this.jungle.command(kind as JungleCommand);
       if(this.duel)return this.duel.command(kind as DuelCommand,equipment);
@@ -171,7 +187,7 @@ export class SimulationSession{
         ...(earlyCooldownRequests?{earlyCooldownRequests}:{}),...(unsupportedStopMotion?{unsupportedStopMotion}:{})};
     };
     const minions=this.minions?.report(d),jungle=this.jungle?.report(d);
-    return JSON.stringify({scene:this.game.sceneState(),hud:this.game.snapshot(),frame:d.frame,slow:d.angelaSlow,
+    return JSON.stringify({scene:this.game.sceneState(),order:this.config.scenario==='world'?this.game.laneStatus().order??undefined:undefined,hud:this.game.snapshot(),frame:d.frame,slow:d.angelaSlow,
       control:d.angelaControl,afterglowSlow:d.afterglowSlow,fountain:d.fountain,spin:d.arthurSpin,basic:d.arthurBasic,
       // Retain older fingerprints when this new gameplay state is absent.
       // Actual interruption/pending data stays part of replay verification.
@@ -207,6 +223,7 @@ export class SimulationSession{
   report(message='',d=this.game.renderState(),state=this.game.snapshot()){
     return{scenario:this.config.scenario,hero:this.config.hero,seed:this.config.seed,config:{...this.config},comparisonPolicy:REPLAY_COMPARISON,frames:this.frames,simulatedSeconds:state.time,
       simulationCpuMs:this.totalCpuMs,millisecondsPerTick:this.frames?this.totalCpuMs/this.frames:0,
+      tactics:this.config.scenario==='world'?this.game.laneStatus():undefined,
       actors:d.units.length,playerHealth:state.playerHealth,playerLevel:state.playerLevel,result:state.result,
       nativePhases:d.frame,minionAttacks:d.minionAttacks,slow:this.prepared?.report(d),fountain:this.fountain?.report(d),spin:this.spin?.report(d),basic:this.basic?.report(d),
       angelaInput:d.angelaInput??undefined,

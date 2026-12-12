@@ -24,6 +24,10 @@ The lab displays the same explanation below its result summary, with wrapping fo
 
 Version1 JSON contains `config` (`scenario`, `hero`, uint32 `seed`, skill `rank`1..6, `spinTarget`, and `minionKey`/`jungleKey` for their respective scenarios), completed `frames`, ordered `commands` (`frame`, `kind`) and an optional `expectedFingerprint`. A command at frameN executes before the next tick; commands at the saved final frame execute even when no additional tick follows. Order is retained for multiple commands on the same frame. Failed cast attempts are retained too. Advancing and replaying use paired66ms logic/Actor ticks, with one continuous seeded RNG stream across construction, commands and chunks; the surrounding RNG is always restored.
 
+## Lane orders
+
+Full battlefield accepts `push-top`, `push-mid`, `push-bottom`, `defend-top`, `defend-mid`, `defend-bottom` and `release-order`. Orders are recorded at the current frame, including before the first tick and after the last one. The world report includes `tactics` with objectives, HP, minion counts and the active pair. The fingerprint includes active orders. Earlier full-world replays can diverge because autonomous hero movement has changed. See [Lane command](lane-command.md) for decisions and example runs.
+
 ## Hero duels
 
 Choose **Hero duel** and any player hero, or open `/tools/interaction/simulation-lab.html?scenario=hero-duel&hero=arthur`. Two existing source-configured heroes retain their normal HP, attack, defenses and mana. The lab places them 1.5 metres apart, disables other actors, waves, camps and ordinary regeneration, and learns the selected S1/S2 rank plus R capped at rank3. These are explicit test preparations. Both heroes respawn at their lab positions using the current Game lifecycle.

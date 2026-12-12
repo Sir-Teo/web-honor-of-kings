@@ -41,7 +41,7 @@ function landingTemplate() {
     </section>
     <section class="hero-roster" aria-label="Hero roster"><header><h2>Heroes</h2><span>${HEROES.length}</span></header><div class="hero-cards" role="radiogroup" aria-label="Choose your hero">${HEROES.map((choice) => `<button class="hero-card ${selectedHero === choice.id ? 'selected' : ''}" data-hero="${choice.id}" role="radio" aria-checked="${selectedHero === choice.id}" style="--card-color:${choice.color}"><img src="${choice.portrait}" alt=""/><span><strong>${choice.name}</strong><small>${choice.role}</small></span><i>${selectedHero === choice.id ? '✓' : ''}</i></button>`).join('')}</div><button class="confirm-hero" data-action="start">Confirm</button><p class="selection-control-hint">WASD move · Q E R skills</p></section>
     <footer class="selection-footer"><span>HONOR OF KINGS <i>王者荣耀</i></span><button data-action="help">Controls</button></footer>
-    <div class="modal-backdrop hidden" id="help-modal"><section class="dialog help-dialog" role="dialog" aria-modal="true" aria-labelledby="help-title"><button class="dialog-close" data-action="close-help" aria-label="Close">×</button><small class="dialog-kicker">PRACTICE</small><h2 id="help-title">Controls</h2><div class="guide-grid"><div><b>01</b><h3>Move and attack</h3><p>WASD or the joystick moves your hero. Aim with the mouse. Hold click or Space for basic attacks. Hold Z for minions, C for structures.</p></div><div><b>02</b><h3>Use your skills</h3><p>Q, E and R cast skills. On touch, drag a skill to aim and release to cast. Use + to learn skills as you level up.</p></div><div><b>03</b><h3>Push to the crystal</h3><p>Fight with allied minions, buy equipment with B, and clear the towers in a lane. F recalls to base and G activates Recovery.</p></div></div><button class="primary-small" data-action="close-help">Close</button></section></div>
+    <div class="modal-backdrop hidden" id="help-modal"><section class="dialog help-dialog" role="dialog" aria-modal="true" aria-labelledby="help-title"><button class="dialog-close" data-action="close-help" aria-label="Close">×</button><small class="dialog-kicker">PRACTICE</small><h2 id="help-title">Controls</h2><div class="guide-grid"><div><b>01</b><h3>Move and attack</h3><p>WASD or the joystick moves your hero. Aim with the mouse. Hold click or Space for basic attacks. Hold Z for minions, C for structures.</p></div><div><b>02</b><h3>Use your skills</h3><p>Q, E and R cast skills. On touch, drag a skill to aim and release to cast. Use + to learn skills as you level up.</p></div><div><b>03</b><h3>Push to the crystal</h3><p>Tap the map or press M to send two allies. Push behind minions, clear a lane and destroy the crystal. B buys gear.</p></div></div><button class="primary-small" data-action="close-help">Close</button></section></div>
   </main>`;
 }
 
@@ -77,7 +77,7 @@ function gameTemplate(heroId: HeroId) {
       <div class="match-score"><div class="team-score blue"><span>BLUE</span><b id="blue-score">0</b></div><div class="match-clock"><small>HONOR OF KINGS</small><b id="match-time">00:00</b></div><div class="team-score red"><b id="red-score">0</b><span>RED</span></div></div>
       <div class="hud-actions"><button class="hud-icon score-toggle" data-game-action="scores" aria-label="Open scoreboard">≡</button><span class="fps" id="fps">60 FPS</span><button class="hud-icon" data-game-action="help" aria-label="Show controls">?</button></div>
     </div>
-    <div class="minimap-frame"><canvas id="minimap" width="200" height="200" aria-label="Battlefield minimap"></canvas><span>HONOR OF KINGS</span></div>
+    <button class="minimap-frame" data-game-action="lanes" aria-label="Open lane commands (M)" aria-haspopup="dialog"><canvas id="minimap" width="320" height="320" aria-label="Battlefield minimap"></canvas><strong class="lane-chip"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 18V2l12 3-4 3 4 4-12-2"/></svg><span><b class="lane-label">Lane command</b><small class="lane-detail"></small></span><kbd>M</kbd></strong></button>
     <div class="team-portraits" id="team-portraits" aria-label="Allied heroes"></div><div class="objective-strip"><span id="tower-count">♜ 9 : 9</span><span id="wave-time">Wave in 10s</span></div>
     <div class="announcement" id="announcement"><b></b><span></span></div>
     <div class="player-panel">
@@ -126,7 +126,7 @@ async function startMatch(heroId: HeroId) {
     return;
   }
   if (generation !== matchGeneration) return;
-  const {Game,getEquipment,mountNativeEquipmentShop,layoutNativeHud,mountNativeJoystick,PracticeKillQueue,mountNativeKillBanner,browserAngelaS1ActiveTouchAxes,BrowserNativeFrameClock,BrowserPresentationGate,mountSkillControls,mountCombatControls} = runtime;
+  const {Game,getEquipment,mountNativeEquipmentShop,layoutNativeHud,mountNativeJoystick,PracticeKillQueue,mountNativeKillBanner,browserAngelaS1ActiveTouchAxes,BrowserNativeFrameClock,BrowserPresentationGate,mountSkillControls,mountCombatControls,mountLaneMap} = runtime;
   app.innerHTML = gameTemplate(heroId);
   game = new Game(heroId);
   const jungleTemplateKeys=game.nativeJungleTemplateKeys;
@@ -176,7 +176,9 @@ async function startMatch(heroId: HeroId) {
   let lastTime = performance.now();
   const nativeFrameClock=new BrowserNativeFrameClock();
   let frame = 0;
-  let overlay: 'shop' | 'scores' | null = null;
+  type Overlay = 'shop' | 'scores' | 'lanes';
+  let overlay: Overlay | null = null;
+  const laneMap = mountLaneMap(game, minimapCtx, closeOverlay);
   let inventoryKey = 'initial';
   const ui = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
   let equipmentShop:ReturnType<typeof mountNativeEquipmentShop>|null=null;
@@ -213,6 +215,14 @@ async function startMatch(heroId: HeroId) {
   const keyChange = (event: KeyboardEvent, down: boolean) => {
     if (['INPUT', 'TEXTAREA'].includes((event.target as HTMLElement).tagName)) return;
     const key = event.key.toLowerCase();
+    if (overlay === 'lanes') {
+      if (down && !event.repeat && (key === 'm' || key === 'escape')) { event.preventDefault(); closeOverlay(); }
+      return;
+    }
+    if (key === 'm' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      if (down && !event.repeat && canUseControls()) toggleOverlay('lanes');
+      return;
+    }
     if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'q', 'e', 'r', '1', '2', '3', ' ', 'escape', 'b', 'f', 'g', 'h', 'z', 'c', 'tab'].includes(key)) event.preventDefault();
     if (battlefieldLoading && key !== 'escape') return;
     // Cancellation requires a fresh press, just like held attack input. OS
@@ -271,6 +281,7 @@ async function startMatch(heroId: HeroId) {
   function closeOverlay() {
     const previous = overlay;
     overlay = null; game?.previewSkill(null);
+    if (previous === 'lanes') laneMap.close();
     ui('shop-panel').classList.add('hidden'); ui('score-modal').classList.add('hidden');
     resetInput();
     if (previous) app.querySelector<HTMLButtonElement>(`[data-game-action="${previous}"]`)?.focus({ preventScroll: true });
@@ -281,10 +292,11 @@ async function startMatch(heroId: HeroId) {
     equipmentShop.update({ gold: state.gold, inventory: state.inventory.map(Number) });
     shopStateKey = `${state.gold}:${state.inventory.join('|')}:${state.result ?? ''}`;
   }
-  function toggleOverlay(kind: 'shop' | 'scores') {
+  function toggleOverlay(kind: Overlay) {
     if (!game || game.isPaused || game.snapshot().result) return;
     if (overlay === kind) { closeOverlay(); return; }
     closeOverlay(); overlay = kind;
+    if (kind === 'lanes') { laneMap.open(); return; }
     ui(kind === 'shop' ? 'shop-panel' : 'score-modal').classList.remove('hidden');
     if (kind === 'shop') {
       // Hidden image elements still fetch. Build the shop only on first use,
@@ -317,6 +329,7 @@ async function startMatch(heroId: HeroId) {
   }
   app.querySelectorAll<HTMLElement>('[data-game-action]').forEach((element) => element.addEventListener('click', () => {
     const action = element.dataset.gameAction;
+    if (action === 'lanes' && canUseControls()) toggleOverlay('lanes');
     if (action === 'shop') toggleOverlay('shop');
     if (action === 'scores') toggleOverlay('scores');
     if (action === 'close-shop' || action === 'close-scores') closeOverlay();
@@ -375,7 +388,10 @@ async function startMatch(heroId: HeroId) {
           if('minionAttacks' in renderState)canvas.dataset.minionAttacks=JSON.stringify(renderState.minionAttacks);
           canvas.dataset.jungleActors=JSON.stringify(renderState.units.filter(u=>u.nativeJungleSpawnId).map(u=>({id:u.id,key:u.nativeJungleKey,spawnId:u.nativeJungleSpawnId,pos:u.pos,elevation:u.nativeElevation,hp:u.hp,maxHp:u.maxHp})));
         }
-        if (nativeBattlefield) nativeBattlefield.renderMinimap(minimapCtx, minimap.width, minimap.height, renderState);
+        if (nativeBattlefield) {
+          const terrain = nativeBattlefield.renderMinimap(minimapCtx, minimap.width, minimap.height, renderState);
+          laneMap.update(renderState, terrain);
+        }
         else game.renderMinimap(minimapCtx, minimap.width, minimap.height);
       }
     }
@@ -412,7 +428,7 @@ async function startMatch(heroId: HeroId) {
         }));
       }
       if (frame++ % 2 === 0) {
-        ui('team-portraits').innerHTML = state.scores.filter((score) => score.team === 'blue' && !score.player).map((score) => `<span class="${score.alive ? '' : 'is-dead'}" title="${score.name}">${heroEmblem(score.heroId)}</span>`).join('');
+        ui('team-portraits').innerHTML = state.scores.filter((score) => score.team === 'blue' && !score.player).map((score) => `<span class="${score.alive ? '' : 'is-dead'} ${laneMap.isAssigned(score.id) ? 'is-assigned' : ''}" title="${score.name}">${heroEmblem(score.heroId)}</span>`).join('');
         if (overlay === 'scores') ui('scoreboard').innerHTML = (['blue', 'red'] as const).map((team) => `<div class="score-team ${team}"><h3>${team === 'blue' ? 'BLUE' : 'RED'}<span>LVL &nbsp; K / D &nbsp; GOLD</span></h3>${state.scores.filter((score) => score.team === team).map((score) => `<div class="score-row ${score.player ? 'is-player' : ''} ${score.alive ? '' : 'is-dead'}"><span>${heroEmblem(score.heroId)}</span><b>${score.name}${score.player ? ' · YOU' : ''}</b><small>${score.level}</small><strong>${score.kills} / ${score.deaths}</strong><em>${score.gold}</em></div>`).join('')}</div>`).join('');
       }
       document.querySelector('#blue-score')!.textContent = String(state.blueKills);

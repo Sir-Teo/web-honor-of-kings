@@ -53,7 +53,7 @@ async function openMatch(browser,base,hero){
 export async function checkMatchControls(browser,url,heroes,results){
   const base=new URL(url.endsWith('/')?url:url+'/').href;
   for(const hero of heroes){
-    for(const boundary of ['resize','blur','hidden','portrait','pause','help','shop','scores','blocked-pause','blocked-help','blocked-scores']){
+    for(const boundary of ['resize','blur','hidden','portrait','pause','help','shop','scores','lanes','blocked-lanes','blocked-pause','blocked-help','blocked-scores']){
       const page=await openMatch(browser,base,hero);
       try{
         const movementKey=boundary==='resize'?'ArrowRight':'d';
@@ -79,6 +79,19 @@ export async function checkMatchControls(browser,url,heroes,results){
         if(boundary.includes('help'))await click(page,'close-help');
         if(boundary==='shop')await page.evaluate(()=>document.querySelector('.native-equip-close').click());
         if(boundary.includes('scores'))await click(page,'close-scores');
+        if(boundary.includes('lanes')){
+          await page.evaluate(()=>{
+            document.querySelector('[data-lane="bottom"]').click();
+            document.querySelector('[data-order="push"]').click();
+          });
+          const order=await page.evaluate(()=>window.matchTestGame.laneStatus().order);
+          assert.equal(order.lane,'bottom');assert.equal(order.intent,'push');assert.equal(order.allies.length,2);
+          assert.equal(await page.evaluate(()=>document.activeElement.dataset.gameAction),'lanes');
+          await key(page,'m');await key(page,'m',false);
+          assert.equal(await page.evaluate(()=>document.querySelector('.lane-map').open),true);
+          await page.evaluate(()=>document.querySelector('.lane-release').click());
+          assert.equal(await page.evaluate(()=>window.matchTestGame.laneStatus().order),null);
+        }
         if(boundary==='shop'||boundary.includes('scores'))assert.equal(await page.evaluate(()=>document.activeElement.dataset.gameAction),boundary==='shop'?'shop':'scores','Closing a cached overlay must restore HUD focus');
         if(boundary==='portrait'){
           await resize(page,844,390);

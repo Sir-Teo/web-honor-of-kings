@@ -1,6 +1,6 @@
 import {getHero,type HeroId} from '../../src/heroes';
 import {EQUIPMENT,getEquipment} from '../../src/items';
-import {SimulationSession,SIMULATION_FRAME_LIMIT,type SimulationConfig} from './simulation-session';
+import {laneActions,SimulationSession,SIMULATION_FRAME_LIMIT,type SimulationConfig} from './simulation-session';
 import {SimulationTimeline,replaySimulation,type SimulationRunOptions} from './simulation-runner';
 import {formatReplayDifference,type ReplayDifference} from './simulation-comparison';
 import {NATIVE_MINION_ATTACK_SLOTS} from '../../src/native-minion-attack-profile';
@@ -54,6 +54,7 @@ function configureControls(){
   if(c.jungleKey)jungleKey.value=c.jungleKey;
   duelTarget.value=c.duelTarget??'hero';
   if(!combat)worldHero=c.hero;
+  document.querySelector<HTMLElement>('#lane-controls')!.hidden=c.scenario!=='world';
   document.querySelector<HTMLElement>('#rank-control')!.hidden=!session.prepared&&!session.spin&&!session.duel;
   document.querySelector<HTMLElement>('#combat-controls')!.hidden=!session.prepared;
   document.querySelector<HTMLElement>('#cast-s1')!.hidden=c.scenario!=='angela-s2';
@@ -85,6 +86,12 @@ function show(message = '',difference:ReplayDifference|null=null) {
   const {game,prepared,fountain,spin,basic,spells,siege,minions,jungle,duel,totalCpuMs}=session;
   const diagnostics=game.renderState(),scene=diagnostics,state=game.snapshot();
   const data={...session.report(message,diagnostics,state),replayDifference:difference},slow=data.slow;
+  if(data.tactics){
+    const order=data.tactics.order;
+    document.querySelector('#lane-status')!.textContent=order
+      ? `Order · ${order.intent} ${order.lane} · Allies #${order.allies.join(' and #')}`
+      : 'No order · Allies follow their assigned lanes';
+  }
   const mismatch=document.querySelector<HTMLElement>('#replay-difference')!;
   mismatch.hidden=!difference;mismatch.textContent=difference?formatReplayDifference(difference):'';
   report.textContent = JSON.stringify(data, null, 2);
@@ -293,6 +300,8 @@ hero.addEventListener('change', () => action(() => { worldHero = hero.value as H
 for(const id of ['hold-caster-move','release-caster-move','buffer-s1','buffer-s2','buffer-r','buffer-basic','cast-s1','cast-s2','remove-pool','enter-fountain','leave-fountain','drain-resources','cast-spin','move-spin-caster','attack-once','ally-attack','cast-charge','recall','recover','recall-move','recall-hero-hit','recall-monster-hit','recall-ally-hit'] as const)
   document.querySelector('#'+id)!.addEventListener('click',()=>action(()=>show(timeline.command(id))));
 for(const kind of ['siege-attack','siege-auto-attack','siege-minion-enter','siege-minion-leave','siege-minion-die'] as const)
+  document.querySelector('#'+kind)!.addEventListener('click',()=>action(()=>show(timeline.command(kind))));
+for(const kind of Object.keys(laneActions) as (keyof typeof laneActions)[])
   document.querySelector('#'+kind)!.addEventListener('click',()=>action(()=>show(timeline.command(kind))));
 for(const kind of MINION_COMMANDS)
   document.querySelector('#'+kind)!.addEventListener('click',()=>action(()=>show(timeline.command(kind))));
