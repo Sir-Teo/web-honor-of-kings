@@ -1,3 +1,4 @@
+import {createOriel,animateOriel} from './oriel-model';
 import {mistPockets,mistRadius,riverRadius,watchGap} from './river-watch';
 import * as THREE from 'three';
 import {loadNativeJungleEntity,cloneNativeJungleEntity,disposeNativeJungleEntity,NativeJungleAnimator,nativeJungleModelForCfg,type NativeJungleEntity} from './native-jungle';
@@ -353,8 +354,9 @@ export class NativeBattlefield {
       live.add(unit.id);
       let actor = this.actors.get(unit.id);
       if (!actor) {
-        actor=new THREE.Group();
-        if(unit.kind==='monster'&&unit.nativeJungleKey){
+        actor=unit.oriel?createOriel():new THREE.Group();
+        if(unit.oriel){ /* The astrolabe owns its model and animation. */ }
+        else if(unit.kind==='monster'&&unit.nativeJungleKey){
           const [cfgId,difficulty]=unit.nativeJungleKey.split(':').map(Number),entry=nativeJungleModelForCfg(cfgId,difficulty);
           const prototype=entry?this.junglePrototypes.get(entry.modelId):undefined;if(!prototype)continue;
           const instance=cloneNativeJungleEntity(prototype);
@@ -380,6 +382,7 @@ export class NativeBattlefield {
       const legacyMoving=motionSampleChanged?!!previous&&Math.hypot(previous.x-unit.pos.x,previous.y-unit.pos.y)>.05:this.actorMoving.get(unit.id)??false;
       const moving=browserPresentationAnimatorMoving(unit.presentationMoving,legacyMoving);
       if(unit.presentationMoving===undefined&&motionSampleChanged){this.actorPositions.set(unit.id, { ...unit.pos });this.actorMoving.set(unit.id,legacyMoving);}
+      if(unit.oriel)animateOriel(actor,state.time,moving);
       this.animators.get(unit.id)?.update(dt, unit, moving);
       actor.position.copy(this.nativePoint(unit.pos, state, unit.nativeElevation ?? 0));
       // Use the derivative of the same affine bridge as actor.position; its
@@ -425,6 +428,18 @@ export class NativeBattlefield {
     this.renderer.render(this.scene, this.camera);
     ctx.clearRect(0, 0, this.width, this.height);
     const watch=state.watch;
+    if(watch) for(const field of watch.fields){
+      const radius=field.radius*110.894/state.world.height;
+      const color=field.team!==state.player.team?'#ff808e':field.slot===1?'#8dffbf':'#56f7e8';
+      ctx.save();
+      this.worldRadiusRing(ctx,field.pos,radius,state,color,true);
+      this.worldRadiusRing(ctx,field.pos,radius*(1-field.ms%(field.slot===2?2000:650)/(field.slot===2?2000:650)),state,color);
+      if(field.slot===2){
+        const p=this.project(field.pos,state,1.4);
+        ctx.fillStyle='#ffeb93';ctx.font='bold 26px sans-serif';ctx.textAlign='center';ctx.fillText('✦',p.x,p.y);
+      }
+      ctx.restore();
+    }
     if(watch) for(const pos of mistPockets) {
       if(watchGap(pos,state.camera)>400)continue;
       ctx.save();
@@ -553,6 +568,7 @@ export class NativeBattlefield {
   }
 
   private disposeActorVisual(id:number,actor:THREE.Group){
+    if(actor.userData.oriel)disposeNativeObject(actor);
     this.scene.remove(actor);this.animators.get(id)?.dispose();this.animators.delete(id);
     const jungle=this.jungleInstances.get(id);
     if(jungle){disposeNativeJungleEntity(jungle);this.jungleInstances.delete(id);}else this.disposeActorSkeletons(actor);

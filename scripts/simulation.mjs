@@ -44,7 +44,7 @@ export function withSeed(seed, run) {
 
 /** Full Game, including AI, lane waves and jungle. No renderer or disabled systems. */
 export function simulate(Game, {hero = 'angela', seconds = 60, seed = 1, mode = 'practice'} = {}) {
-  if (!heroes.includes(hero)) throw new Error('Unknown hero: ' + hero);
+  if (!heroes.includes(hero) && !(mode==='river' && hero==='oriel')) throw new Error('Unknown hero: ' + hero);
   if (!Number.isFinite(seconds) || seconds <= 0 || seconds > 3600) throw new Error('seconds must be in (0, 3600]');
   if (!Number.isSafeInteger(seed) || seed < 0 || seed > 0xffffffff) throw new Error('seed must be a uint32');
   return withSeed(seed, () => {

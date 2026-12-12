@@ -52,6 +52,10 @@ export function drawLaneMap(ctx: CanvasRenderingContext2D, scene: MapScene, stat
     ctx.beginPath(); ctx.arc(px,py,radius,0,Math.PI * 2);
   }
   if (scene.watch) {
+    for (const field of scene.watch.fields) {
+      circle(x(field.pos),y(field.pos),field.radius*(400-2*inset)/scene.world.height);
+      ctx.strokeStyle=field.team==='blue'?blue:red;ctx.lineWidth=2;ctx.stroke();
+    }
     for (const mist of mistPockets) {
       circle(x(mist),y(mist),mistRadius*(400-2*inset)/scene.world.height);
       ctx.fillStyle='#9983f68a';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#ddccff';ctx.stroke();
@@ -162,7 +166,7 @@ export function mountLaneMap(game: Game, mini: CanvasRenderingContext2D, close: 
     if(river && latest?.watch) {
       const w=latest.watch;
       river.dataset.team=w.owner ?? w.leading ?? 'neutral';
-      river.querySelector('b')!.textContent=(w.concealed?'Concealed':w.site.name) + (w.guestId ? ' · Duo' : '');
+      river.querySelector('b')!.textContent=(w.concealed?'Concealed':w.site.name) + (w.humans.length ? ' · '+(w.humans.length+1)+'/10' : '');
       river.querySelector('small')!.textContent=watchLabel(w);
       river.querySelector('i')!.style.width=(w.active?w.progress:0)+'%';
     }

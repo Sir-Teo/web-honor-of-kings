@@ -6,9 +6,9 @@ import {WebSocketServer,WebSocket} from 'ws';
 export function installRiverRooms(server) {
   if (!server.httpServer) return;
   const rooms = new Map();
-  const sockets = new WebSocketServer({noServer:true,maxPayload:65536,perMessageDeflate:false});
+  const sockets = new WebSocketServer({noServer:true,maxPayload:262144,perMessageDeflate:false});
   const send=(ws,data)=>{
-    if(ws?.readyState===WebSocket.OPEN && ws.bufferedAmount<131072)ws.send(JSON.stringify(data));
+    if(ws?.readyState===WebSocket.OPEN && ws.bufferedAmount<524288)ws.send(JSON.stringify(data));
   };
   server.httpServer.on('upgrade',(request,socket,head)=>{
     if(request.url!=='/river-room')return;
@@ -20,7 +20,7 @@ export function installRiverRooms(server) {
     sockets.handleUpgrade(request,socket,head,ws=>sockets.emit('connection',ws));
   });
   sockets.on('connection',ws=>{
-    let room, lastSequence=-1, budget=30, tick=Date.now();
+    let room, slot, lastSequence=-1, budget=30, tick=Date.now();
     const timer=setTimeout(()=>{if(!room)ws.close(1008,'Join timeout');},5000);
     ws.on('error',()=>ws.terminate());
     ws.on('message',(bytes,binary)=>{
@@ -33,25 +33,44 @@ export function installRiverRooms(server) {
       if(!room){
         if(m?.type==='create'){
           const key=randomBytes(16).toString('hex');
-          room={key,host:ws};rooms.set(key,room);send(ws,{type:'created',key});
+          const redKey=m.match?randomBytes(16).toString('hex'):undefined;
+          room={key,redKey,host:ws,guests:new Map()};
+          rooms.set(key,room);
+          if(redKey)rooms.set(redKey,room);
+          send(ws,{type:'created',key,redKey});
         }else if(m?.type==='join'){
           const candidate=rooms.get(m.key);
-          if(!candidate || candidate.guest)return ws.close(1008,'Invite expired or seat taken');
-          room=candidate;room.guest=ws;
-          send(room.host,{type:'joined'});send(ws,{type:'joined'});
+          if(!candidate)return ws.close(1008,'Invite expired');
+          const available=!candidate.redKey?[1]:m.key===candidate.key?[1,2,3,4]:[5,6,7,8,9];
+          slot=available.find(id=>!candidate.guests.has(id));
+          if(!slot)return ws.close(1008,'Team full');
+          room=candidate;room.guests.set(slot,ws);
+          const joined={type:'joined',slot:room.redKey?slot:undefined};
+          send(room.host,joined);send(ws,joined);
         }else ws.close(1008);
         return;
       }
       if(!Number.isSafeInteger(m?.sequence) || m.sequence<=lastSequence)return;
       lastSequence=m.sequence;
-      if(ws===room.host && m.type==='state') send(room.guest,m);
-      if(ws===room.guest && m.type==='command' && bytes.length<512)send(room.host,m);
+      if(ws===room.host && m.type==='state'){
+        // Only send the host's view for this side. Never trust guest claims
+        // about team, seat or actor identity.
+        for(const [id,guest] of room.guests){
+          if(!room.redKey || m.team===(id<=4?'blue':'red'))send(guest,m);
+        }
+      }
+      if(room.guests.get(slot)===ws && m.type==='command' && bytes.length<512)
+        send(room.host,{type:'command',command:m.command,sequence:m.sequence,slot:room.redKey?slot:undefined});
     });
     ws.on('close',()=>{
       clearTimeout(timer);
       if(!room)return;
-      if(room.host===ws){rooms.delete(room.key);room.guest?.close(1000,'Host left');}
-      else if(room.guest===ws){room.guest=undefined;send(room.host,{type:'left'});}
+      if(room.host===ws){
+        rooms.delete(room.key);rooms.delete(room.redKey);
+        for(const guest of room.guests.values())guest.close(1000,'Host left');
+      }else if(room.guests.get(slot)===ws){
+        room.guests.delete(slot);send(room.host,{type:'left',slot:room.redKey?slot:undefined});
+      }
     });
   });
   // A silent network loss must hand control back to the bot.

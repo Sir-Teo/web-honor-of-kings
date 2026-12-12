@@ -1,11 +1,11 @@
-import type { HeroId } from './heroes';
+import type { PickId } from './river-roster';
 import { nativeKillQueueStart, nativeKillQueueTick } from './native-kill-banner-policy';
 import { enqueueNativeKillPending, popNativeKillPending, type NativeKillPendingItem } from './native-kill-queue-policy';
 
 export interface PracticeHeroKill {
   sequence: number;
-  killer: HeroId;
-  victim: HeroId;
+  killer: PickId;
+  victim: PickId;
   killerAllied: boolean;
   victimAllied: boolean;
 }

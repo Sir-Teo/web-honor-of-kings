@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {compileSimulation,withSeed} from '../scripts/simulation.mjs';
-const {Game,RiverWatch,mistPockets,riverSites,watchGap,mesh,node}=await compileSimulation(`
-  export {Game} from './game'; export * from './river-watch';
+const {Game,teamFrame,localFrame,RiverWatch,mistPockets,riverSites,watchGap,mesh,node}=await compileSimulation(`
+  export {Game} from './game'; export * from './river-sync'; export * from './river-watch';
   export {NATIVE_PREPARED_PATH_MESH as mesh} from './native-navigation-path-mesh-profile';
   export {nativeFlatNavPointNode as node} from './native-flat-navigation-resolver';`);
 const tick=(g,n)=>{for(let i=0;i<n;i++){g.updateNativeLogic(66);g.updateNativeActors(66);}};
@@ -102,4 +102,91 @@ test('river scenario preserves orders and the map through replay',async()=>{
   s.command('defend-mid');s.advance(500);
   assert.equal(s.report().river.active,true);
   assert.equal(SimulationSession.fromReplay(s.toReplay()).matched,true);
+});
+
+test('River Watch mirrors role, hero, lane and base stats for each pick',()=>{
+  for(const pick of ['arthur','angela','hou-yi','oriel']){
+    const g=new Game(pick,'river');
+    const roster=team=>actors(g,team).map(u=>[u.name,u.lane,u.maxHp,u.attack,u.maxMana]);
+    assert.deepEqual(roster('blue'),roster('red'));
+    assert.equal(new Set(actors(g,'blue').map(u=>u.name)).size,4);
+    assert.equal(g.player.name==='Oriel',pick==='oriel');
+  }
+});
+
+test('nine seats have their own sight, moves, skill casts and bot handoff',()=>withSeed(73,()=>{
+  const g=new Game('arthur','river');
+  g.issueLaneCall({intent:'defend',lane:'mid'});
+  for(let slot=1;slot<=9;slot++)g.setCompanion(true,slot);
+  assert.equal(g.laneStatus().order,null);assert.equal(g.issueLaneCall({intent:'push',lane:'top'}),false);
+  const ids=new Set();
+  const initial=new Map();
+  for(let slot=1;slot<=9;slot++){
+    const team=slot<=4?'blue':'red';
+    const packet=teamFrame(g,team);
+    assert.ok(packet.map.units.every(u=>!u.heroId||u.team===team));
+    assert.equal(packet.map.watch.team,team);
+    assert.equal(localFrame(packet,team==='blue'?5:1),undefined);
+    const actor=localFrame(packet,slot).map.player;
+    assert.equal(actor.team,team);ids.add(actor.id);
+    initial.set(slot,actor.pos.x);
+    assert.ok(g.companionCommand({kind:'move',point:{x:1200+slot,y:800}},slot));
+    assert.equal(g.companionCommand({kind:'cast',slot:0,aim:{x:0,y:NaN}},slot),false);
+  }
+  assert.equal(ids.size,9);assert.ok(!ids.has(g.player.id));
+  tick(g,25);
+  for(let slot=1;slot<=9;slot++){
+    const data=localFrame(teamFrame(g,slot<=4?'blue':'red'),slot);
+    assert.notEqual(data.map.player.pos.x,initial.get(slot));
+    assert.equal(data.destination.x,1200+slot);
+  }
+  g.setCompanion(false,6);assert.equal(g.companionCommand({kind:'stop'},6),false);
+  assert.equal(g.watch.seats.size,8);assert.equal(g.watch.seats.get(7).target.x,1207);
+  g.setCompanion(true,6);assert.equal(g.watch.seats.get(6).target,undefined);
+}));
+
+test('Oriel heals allies, obeys skill costs and cooldowns and reveals mist for six seconds',()=>{
+  const g=new Game('oriel','river'),p=g.player;
+  const ally=actors(g,'blue')[1],foe=actors(g,'red')[0];
+  p.skillRanks=[1,1,1];p.mana=400;
+  foe.pos={...mistPockets[0]};p.pos={x:foe.pos.x,y:foe.pos.y+125};ally.pos={...p.pos};
+  p.hp-=300;ally.hp-=300;
+  g.watch.refreshSight(g.units);
+  assert.equal(g.watch.spotted('blue',foe.id),false);
+  assert.ok(g.castSkillFor(p,1,p.pos));
+  assert.ok(p.hp>p.maxHp-300 && ally.hp>ally.maxHp-300);
+  assert.equal(p.mana,335);assert.equal(p.cooldowns[1],12);
+  assert.equal(g.castSkillFor(p,1,p.pos),false);
+  assert.ok(g.castSkillFor(p,0,foe.pos));assert.ok(foe.hp<foe.maxHp);
+  assert.ok(g.castSkillFor(p,2,foe.pos));
+  g.watch.refreshSight(g.units);assert.ok(g.watch.spotted('blue',foe.id));
+  const before=foe.hp;
+  for(let slot=1;slot<=9;slot++)g.setCompanion(true,slot);
+  tick(g,32);assert.ok(foe.hp<before);
+  tick(g,60);assert.equal(g.watch.fields.length,0);assert.equal(p.cooldowns[0],0);
+});
+
+test('mirrored heroes alternate first action without changing the roster or Practice order',()=>{
+  for(const mode of ['river','practice']){
+    const g=new Game('arthur',mode),initial=g.units.map(u=>u.id),seen=[];
+    const record=u=>{if(u.heroId)seen.push(u.team);};
+    g.updateBot=record;g.updatePlayer=()=>record(g.player);
+    tick(g,2);
+    assert.deepEqual(g.units.filter(u=>initial.includes(u.id)).map(u=>u.id),initial);
+    assert.deepEqual(seen.slice(0,2),['blue','red']);
+    assert.deepEqual(seen.slice(10,12),mode==='river'?['red','blue']:['blue','red']);
+  }
+});
+
+test('Oriel keeps her identity in battle notices and seeded River Watch replays',async()=>{
+  const g=new Game('oriel','river');
+  g.killUnit(g.player,actors(g,'red')[1]);
+  assert.equal(g.drainHeroKillEvents()[0].killer,'oriel');
+  assert.ok(g.snapshot().scores.find(s=>s.player).oriel);
+  const {SimulationSession}=await compileSimulation("export {SimulationSession} from '../tools/interaction/simulation-session'");
+  const s=new SimulationSession({scenario:'river',hero:'oriel',rank:1,spinTarget:'minion',seed:73});
+  s.command('defend-mid');s.advance(120);
+  assert.ok(s.game.player.oriel);
+  assert.equal(SimulationSession.fromReplay(s.toReplay()).matched,true);
+  assert.throws(()=>new SimulationSession({...s.config,scenario:'world'}),/Unknown replay hero/);
 });

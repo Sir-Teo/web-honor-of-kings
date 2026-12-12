@@ -1,13 +1,15 @@
 import './style.css';
 import type { Game } from './game';
-import { getHero, HEROES, type HeroId } from './heroes';
+import {HEROES} from './heroes';
+import {pickHero, riverDraft, riverRoster, type PickId} from './river-roster';
 import type { InputState, Point } from './types';
 import type { NativeBattlefield } from './native-battlefield';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
-let selectedHero: HeroId = 'arthur';
+let selectedHero: PickId = 'arthur';
 let previewAbility = 0;
 let mode: 'practice' | 'river' = new URLSearchParams(location.search).has('river') ? 'river' : 'practice';
+if(mode==='river' && new URLSearchParams(location.search).get('hero')==='oriel')selectedHero='oriel';
 let game: Game | null = null;
 let animationFrame = 0;
 let matchEvents: AbortController | null = null;
@@ -15,16 +17,18 @@ let matchGeneration = 0;
 let nativeBattlefield: NativeBattlefield | null = null;
 const diagnosticsEnabled = new URLSearchParams(location.search).has('diagnostics');
 
-function heroEmblem(heroId: HeroId) {
-  const hero = getHero(heroId);
+function heroEmblem(heroId: PickId) {
+  const hero = pickHero(heroId);
   return `<img src="${hero.portrait}" alt="" draggable="false" />`;
 }
 
 function landingTemplate() {
-  const hero = getHero(selectedHero);
+  const hero = pickHero(selectedHero);
+  const choices=mode==='river'?riverRoster:HEROES;
+  const draft=mode==='river'?riverDraft(selectedHero):undefined;
   const abilities = [hero.passive, ...hero.skills];
   const ability = abilities[previewAbility];
-  return `<main class="hero-selection" style="--hero-color:${hero.color};--hero-art:url('${hero.splash}')">
+  return `<main class="hero-selection" data-match="${mode}" style="--hero-color:${hero.color};--hero-art:url('${hero.splash}')">
     <div class="selection-background" aria-hidden="true"></div>
     <header class="selection-header">
       <div class="selection-heading"><span class="hok-symbol" aria-hidden="true">♜</span><div><small>HONOR OF KINGS</small><h1>Hero Selection</h1></div></div>
@@ -32,7 +36,7 @@ function landingTemplate() {
       <div class="selection-actions"><button class="icon-button" data-action="help" aria-label="Show controls">?</button></div>
     </header>
     <aside class="draft-team" aria-label="Your team">
-      ${Array.from({ length: 5 }, (_, index) => { const teammate = index === 0 ? hero : HEROES[index % HEROES.length]; return `<div class="draft-team-member ${index === 0 ? 'is-player' : ''}"><span class="team-member-portrait">${heroEmblem(teammate.id)}</span><span><b>${index === 0 ? 'You' : `Teammate ${index}`}</b><small>${teammate.name}</small></span><i>${index === 0 ? '✓' : '·'}</i></div>`; }).join('')}
+      ${Array.from({ length: 5 }, (_, index) => { const teammate = draft ? pickHero(draft[index].id) : index === 0 ? hero : HEROES[index % HEROES.length]; return `<div class="draft-team-member ${index === 0 ? 'is-player' : ''}"><span class="team-member-portrait">${heroEmblem(teammate.id)}</span><span><b>${index === 0 ? 'You' : `Teammate ${index}`}</b><small>${teammate.name}</small></span><i>${index === 0 ? '✓' : '·'}</i></div>`; }).join('')}
     </aside>
     <section class="selected-hero-detail" aria-labelledby="selected-hero-name">
       <span class="hero-role-label">${hero.role} <i>·</i> ${hero.lane}</span>
@@ -40,7 +44,7 @@ function landingTemplate() {
       <div class="hero-ability-tabs" aria-label="Hero abilities">${abilities.map((skill, index) => `<button data-preview="${index}" class="${previewAbility === index ? 'selected' : ''}" aria-label="${skill.name}" aria-pressed="${previewAbility === index}"><img src="${skill.icon}" alt=""/><small>${index === 0 ? 'PASSIVE' : index === 3 ? 'ULTIMATE' : `SKILL ${index}`}</small></button>`).join('')}</div>
       <article class="ability-detail"><span>${previewAbility === 0 ? 'PASSIVE' : previewAbility === 3 ? 'ULTIMATE' : `SKILL ${previewAbility}`}</span><h3>${ability.name}</h3><p>${ability.description}</p></article>
     </section>
-    <section class="hero-roster" aria-label="Hero roster"><header><h2>Heroes</h2><span>${HEROES.length}</span></header><div class="hero-cards" role="radiogroup" aria-label="Choose your hero">${HEROES.map((choice) => `<button class="hero-card ${selectedHero === choice.id ? 'selected' : ''}" data-hero="${choice.id}" role="radio" aria-checked="${selectedHero === choice.id}" style="--card-color:${choice.color}"><img src="${choice.portrait}" alt=""/><span><strong>${choice.name}</strong><small>${choice.role}</small></span><i>${selectedHero === choice.id ? '✓' : ''}</i></button>`).join('')}</div><button class="confirm-hero" data-action="start">${mode==='river'?'Play River Watch':'Confirm'}</button><p class="selection-control-hint">${mode==='river'?'Fog of war · Capture zones · Co-op':'WASD move · Q E R skills'}</p></section>
+    <section class="hero-roster" aria-label="Hero roster"><header><h2>Heroes</h2><span>${choices.length}</span></header><div class="hero-cards" role="radiogroup" aria-label="Choose your hero">${choices.map((choice) => `<button class="hero-card ${selectedHero === choice.id ? 'selected' : ''}" data-hero="${choice.id}" role="radio" aria-checked="${selectedHero === choice.id}" style="--card-color:${choice.color}"><img src="${choice.portrait}" alt=""/><span><strong>${choice.name}</strong><small>${choice.role}</small></span><i>${selectedHero === choice.id ? '✓' : ''}</i></button>`).join('')}</div><button class="confirm-hero" data-action="start">${mode==='river'?'Play River Watch':'Confirm'}</button><p class="selection-control-hint">${mode==='river'?'4 heroes · Private 5v5 rooms':'WASD move · Q E R skills'}</p></section>
     <footer class="selection-footer"><span>HONOR OF KINGS <i>王者荣耀</i></span><button data-action="help">Controls</button></footer>
     <div class="modal-backdrop hidden" id="help-modal"><section class="dialog help-dialog" role="dialog" aria-modal="true" aria-labelledby="help-title"><button class="dialog-close" data-action="close-help" aria-label="Close">×</button><small class="dialog-kicker">PRACTICE</small><h2 id="help-title">Controls</h2><div class="guide-grid"><div><b>01</b><h3>Move and attack</h3><p>WASD or the joystick moves your hero. Aim with the mouse. Hold click or Space for basic attacks. Hold Z for minions, C for structures.</p></div><div><b>02</b><h3>Use your skills</h3><p>Q, E and R cast skills. On touch, drag a skill to aim and release to cast. Use + to learn skills as you level up.</p></div><div><b>03</b><h3>Push to the crystal</h3><p>Tap the map or press M to send two allies. Push behind minions, clear a lane and destroy the crystal. B buys gear.</p></div></div><button class="primary-small" data-action="close-help">Close</button></section></div>
   </main>`;
@@ -52,10 +56,10 @@ function showLanding() {
   animationFrame = 0; game = null;
   app.innerHTML = landingTemplate();
   for (const button of app.querySelectorAll<HTMLButtonElement>('[data-mode]')) {
-    button.onclick=()=>{ mode=button.dataset.mode==='river'?'river':'practice';showLanding(); };
+    button.onclick=()=>{ mode=button.dataset.mode==='river'?'river':'practice';if(mode==='practice' && selectedHero==='oriel')selectedHero='arthur';showLanding(); };
   }
   app.querySelectorAll<HTMLButtonElement>('[data-hero]').forEach((button) => button.addEventListener('click', () => {
-    selectedHero = button.dataset.hero as HeroId; previewAbility = 0;
+    selectedHero = button.dataset.hero as PickId; previewAbility = 0;
     showLanding();
     requestAnimationFrame(() => document.querySelector(`[data-hero="${selectedHero}"]`)?.scrollIntoView({ block: 'nearest', inline: 'center' }));
   }));
@@ -72,8 +76,8 @@ function showLanding() {
   }));
 }
 
-function gameTemplate(heroId: HeroId) {
-  const hero = getHero(heroId);
+function gameTemplate(heroId: PickId) {
+  const hero = pickHero(heroId);
   return `<main class="game-shell">
     <canvas id="game-canvas" aria-label="Honor of Kings battlefield"></canvas>
     <div class="game-topbar">
@@ -101,13 +105,13 @@ function gameTemplate(heroId: HeroId) {
     <div class="death-overlay hidden" id="death-overlay"><small>YOU HAVE FALLEN</small><b id="respawn-time">7</b><span>Return to the fight. </span></div>
     <div class="shop-overlay hidden" id="shop-panel"></div>
     <div class="modal-backdrop hidden" id="score-modal"><section class="dialog scoreboard-dialog" role="dialog" aria-modal="true" aria-labelledby="score-title"><button class="dialog-close" data-game-action="close-scores" aria-label="Close scoreboard">×</button><small class="dialog-kicker">5 vs 5 · HONOR OF KINGS</small><h2 id="score-title">Battle overview</h2><div id="scoreboard"></div><p>Clear a full lane of towers, then destroy the enemy crystal.</p></section></div>
-    <div class="modal-backdrop hidden" id="pause-modal"><section class="dialog pause-dialog"><small class="dialog-kicker">${mode==='river'?'RIVER WATCH':'PRACTICE'} PAUSED</small><h2>Paused</h2>${mode==='river'?'<div class="invite"><button class="invite-action">Host co-op</button><input hidden readonly aria-label="Co-op invite link"/><span class="invite-status">Invite a teammate to control an ally on the map.</span></div>':'<p>The practice match is paused.</p>'}<button class="primary-small" data-game-action="resume">Resume</button><button class="secondary-small" data-game-action="restart">Restart</button><button class="text-button" data-game-action="quit">Hero selection</button><div class="pause-controls">WASD · Move &nbsp; Q E R · Skills &nbsp; Click · Attack</div></section></div>
+    <div class="modal-backdrop hidden" id="pause-modal"><section class="dialog pause-dialog"><small class="dialog-kicker">${mode==='river'?'RIVER WATCH':'PRACTICE'} PAUSED</small><h2>Paused</h2>${mode==='river'?'<div class="invite"><button class="invite-action">Host 5v5</button><div class="invite-links" hidden><label>Blue<input readonly aria-label="Blue invite link"/></label><label>Red<input readonly aria-label="Red invite link"/></label></div><span class="invite-status">Invite four allies and five opponents. Bots fill open seats.</span></div>':'<p>The practice match is paused.</p>'}<button class="primary-small" data-game-action="resume">Resume</button><button class="secondary-small" data-game-action="restart">Restart</button><button class="text-button" data-game-action="quit">Hero selection</button><div class="pause-controls">WASD · Move &nbsp; Q E R · Skills &nbsp; Click · Attack</div></section></div>
     <div class="modal-backdrop hidden" id="result-modal"><section class="dialog result-dialog"><small class="dialog-kicker">MATCH COMPLETE</small><h2 id="result-title">VICTORY</h2><p id="result-copy">The Red Crystal has been destroyed.</p><div class="result-stats"><div><b id="result-kills">0</b><span>TEAM KILLS</span></div><div><b id="result-time">00:00</b><span>MATCH TIME</span></div><div><b id="result-level">1</b><span>HERO LEVEL</span></div></div><button class="primary-small" data-game-action="restart">PLAY AGAIN</button><button class="text-button" data-game-action="quit">Choose another hero</button></section></div>
     <div class="modal-backdrop hidden" id="game-help-modal"><section class="dialog help-dialog" role="dialog" aria-modal="true"><button class="dialog-close" data-game-action="close-help">×</button><small class="dialog-kicker">${hero.role.toUpperCase()}</small><h2>${hero.name}'s abilities</h2><p>Earn XP near defeated enemies. Tap + to learn or upgrade a skill. Your ultimate unlocks at level 4. On touch, drag a skill to aim and release to cast.</p><div class="ability-guide">${hero.skills.map((skill, index) => `<div><span style="color:${hero.color}"><img src="${skill.icon}" alt=""/></span><section><small>${['Q', 'E', 'R'][index]} · ${skill.cooldown}s cooldown</small><h3>${skill.name}</h3><p>${skill.description}</p></section></div>`).join('')}</div><button class="primary-small" data-game-action="close-help">BACK TO BATTLE</button></section></div>
   </main>`;
 }
 
-async function startMatch(heroId: HeroId) {
+async function startMatch(heroId: PickId) {
   if (animationFrame) cancelAnimationFrame(animationFrame);
   matchEvents?.abort(); nativeBattlefield?.dispose(); nativeBattlefield = null; matchEvents = new AbortController();
   const signal = matchEvents.signal;
@@ -434,7 +438,7 @@ async function startMatch(heroId: HeroId) {
         }));
       }
       if (frame++ % 2 === 0) {
-        ui('team-portraits').innerHTML = state.scores.filter((score) => score.team === 'blue' && !score.player).map((score) => `<span class="${score.alive ? '' : 'is-dead'} ${laneMap.isAssigned(score.id) ? 'is-assigned' : ''}" title="${score.name}">${heroEmblem(score.heroId)}</span>`).join('');
+        ui('team-portraits').innerHTML = state.scores.filter((score) => score.team === 'blue' && !score.player).map((score) => `<span class="${score.alive ? '' : 'is-dead'} ${laneMap.isAssigned(score.id) ? 'is-assigned' : ''}" title="${score.name}">${heroEmblem(score.oriel?'oriel':score.heroId)}</span>`).join('');
         if (overlay === 'scores') {
           const watch=game.watch?.snapshot();
           ui('scoreboard').innerHTML = (['blue', 'red'] as const).map(team => {
@@ -443,9 +447,9 @@ async function startMatch(heroId: HeroId) {
                 const item=getEquipment(id);
                 return item ? `<img src="${item.icon}" alt="${item.name}" title="${item.name}"/>` : '';
               }).join('') : '';
-              const role=score.player?' · YOU':watch?.guestId===score.id?' · DUO':'';
+              const role=score.player?' · YOU':watch?.humans.includes(score.id)?' · LIVE':'';
               return `<div class="score-row ${score.player ? 'is-player' : ''} ${score.alive ? '' : 'is-dead'}">
-                <span>${heroEmblem(score.heroId)}</span><b>${score.name}${role}<span class="score-items">${items}</span></b>
+                <span>${heroEmblem(score.oriel?'oriel':score.heroId)}</span><b>${score.name}${role}<span class="score-items">${items}</span></b>
                 <small>${score.level}</small><strong>${score.kills} / ${score.deaths}</strong><em>${score.gold}</em>
               </div>`;
             });

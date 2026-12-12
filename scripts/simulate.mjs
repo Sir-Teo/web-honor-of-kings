@@ -10,7 +10,7 @@ const {values} = parseArgs({options: {
   replay: {type: 'string'}, river: {type: 'boolean', default: false},
 }});
 if(values.replay&&process.argv.slice(2).some(a=>/^--(?:hero|seed|seconds|river)(?:=|$)/.test(a)))throw Error('--replay uses the saved hero, seed and frames; omit --hero/--seed/--seconds/--river');
-const selected = values.hero === 'all' ? heroes : [values.hero];
+const selected = values.hero === 'all' ? (values.river?[...heroes,'oriel']:heroes) : [values.hero];
 const started = performance.now();
 const module = values.replay ? await compileSimulation("export{SimulationSession}from'../tools/interaction/simulation-session';") : await loadSimulation();
 const bundleAndLoadMs = performance.now() - started;

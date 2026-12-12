@@ -1,6 +1,6 @@
 import {Game} from '../../src/game';
 import {getEquipment} from '../../src/items';
-import type {HeroId} from '../../src/heroes';
+import {statId,type PickId} from '../../src/river-roster';
 import {AngelaS2SlowScenario,HouYiS2SlowScenario,type SlowScenarioCommand} from './combat-slow-scenario';
 import {FountainScenario,type FountainCommand} from './fountain-scenario';
 import {ArthurSpinScenario,type SpinCommand} from './arthur-spin-scenario';
@@ -26,7 +26,7 @@ export const laneActions = {
   'release-order': null,
 } satisfies Record<string, LaneCall | null>;
 export type ScenarioKind='world'|'river'|'fountain'|'arthur-s2'|'angela-s2'|'hou-yi-s2'|'arthur-basic'|'recall-recovery'|'tower-siege'|'crystal-siege'|'minion-basic'|'jungle-attack'|'hero-duel';
-export type SimulationConfig={scenario:ScenarioKind;hero:HeroId;seed:number;rank:number;spinTarget:'hero'|'minion';minionKey?:string;jungleKey?:string;duelTarget?:DuelTargetKind};
+export type SimulationConfig={scenario:ScenarioKind;hero:PickId;seed:number;rank:number;spinTarget:'hero'|'minion';minionKey?:string;jungleKey?:string;duelTarget?:DuelTargetKind};
 export type SimulationCommand={frame:number;equipment?:DuelEquipmentSelection;kind:keyof typeof laneActions|SlowScenarioCommand|FountainCommand|SpinCommand|BasicCommand|RecallRecoveryCommand|SiegeCommand|MinionCommand|JungleCommand|DuelCommand};
 export type SimulationReplay={version:1;config:SimulationConfig;frames:number;commands:SimulationCommand[];expectedFingerprint?:string};
 export const REPLAY_COMPARISON='exact state; scene unit headings allow 4 scaled Number.EPSILON';
@@ -68,7 +68,7 @@ function copyCommand(command:SimulationCommand):SimulationCommand{
 function configFrom(value:unknown):SimulationConfig{
   const c=record(value);
   if(typeof c.scenario!=='string'||!Object.hasOwn(allowedCommands,c.scenario))throw Error('Unknown replay scenario');
-  if(c.hero!=='arthur'&&c.hero!=='angela'&&c.hero!=='hou-yi')throw Error('Unknown replay hero');
+  if(c.hero!=='arthur'&&c.hero!=='angela'&&c.hero!=='hou-yi'&&!(c.hero==='oriel'&&c.scenario==='river'))throw Error('Unknown replay hero');
   if(c.spinTarget!=='hero'&&c.spinTarget!=='minion')throw Error('Unknown spin target');
   const scenario=c.scenario as ScenarioKind;
   const minionKey=scenario==='minion-basic'?(c.minionKey??'166000:1'):undefined;
@@ -118,14 +118,14 @@ export class SimulationSession{
     const c=this.config;
     this.prepared=c.scenario==='angela-s2'?this.seeded(()=>new AngelaS2SlowScenario(c.rank))
       :c.scenario==='hou-yi-s2'?this.seeded(()=>new HouYiS2SlowScenario(c.rank)):null;
-    this.fountain=c.scenario==='fountain'?this.seeded(()=>new FountainScenario(c.hero)):null;
+    this.fountain=c.scenario==='fountain'?this.seeded(()=>new FountainScenario(statId(c.hero))):null;
     this.spin=c.scenario==='arthur-s2'?this.seeded(()=>new ArthurSpinScenario(c.rank,c.spinTarget)):null;
     this.basic=c.scenario==='arthur-basic'?this.seeded(()=>new ArthurBasicScenario(c.spinTarget)):null;
-    this.spells=c.scenario==='recall-recovery'?this.seeded(()=>new RecallRecoveryScenario(c.hero)):null;
-    this.siege=c.scenario==='tower-siege'||c.scenario==='crystal-siege'?this.seeded(()=>new StructureSiegeScenario(c.hero,c.scenario==='tower-siege'?'tower':'base')):null;
-    this.minions=c.scenario==='minion-basic'?this.seeded(()=>new MinionBasicScenario(c.hero,c.minionKey!)):null;
-    this.jungle=c.scenario==='jungle-attack'?this.seeded(()=>new JungleAttackScenario(c.hero,c.jungleKey!)):null;
-    this.duel=c.scenario==='hero-duel'?this.seeded(()=>new HeroDuelScenario(c.hero,c.rank,c.duelTarget)):null;
+    this.spells=c.scenario==='recall-recovery'?this.seeded(()=>new RecallRecoveryScenario(statId(c.hero))):null;
+    this.siege=c.scenario==='tower-siege'||c.scenario==='crystal-siege'?this.seeded(()=>new StructureSiegeScenario(statId(c.hero),c.scenario==='tower-siege'?'tower':'base')):null;
+    this.minions=c.scenario==='minion-basic'?this.seeded(()=>new MinionBasicScenario(statId(c.hero),c.minionKey!)):null;
+    this.jungle=c.scenario==='jungle-attack'?this.seeded(()=>new JungleAttackScenario(statId(c.hero),c.jungleKey!)):null;
+    this.duel=c.scenario==='hero-duel'?this.seeded(()=>new HeroDuelScenario(statId(c.hero),c.rank,c.duelTarget)):null;
     this.game=this.prepared?.game??this.fountain?.game??this.spin?.game??this.basic?.game??this.spells?.game??this.siege?.game??this.minions?.game??this.jungle?.game??this.duel?.game??this.seeded(()=>new Game(c.hero,c.scenario==='river'?'river':'practice'));
   }
   private seeded<T>(run:()=>T):T{

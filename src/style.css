@@ -220,3 +220,22 @@ kbd { font: 10px Arial, sans-serif; }
   .game-shell:has(.river-banner) .hud-actions { right:4px; top:45px; }
   .game-shell:has(.river-banner) .lane-chip { left:calc(100% + 5px); }
 }
+@media (orientation:landscape) {
+  [data-match=river] .hero-cards { gap:clamp(4px,1vh,10px); min-height:0; overflow-y:auto; }
+  [data-match=river] .hero-card { min-height:clamp(36px,9vh,70px); }
+  [data-match=river] .hero-card > img { width:clamp(34px,8.5vh,68px);height:clamp(34px,8.5vh,68px); }
+  [data-match=river] .confirm-hero { flex-shrink:0; margin-top:auto; }
+}
+@media (orientation:landscape) and (max-height:425px) {
+  [data-match=river] .hero-roster > header,[data-match=river] .selection-control-hint { display:none; }
+  [data-match=river] .hero-roster { padding:8px; gap:6px; }
+}
+@media (orientation:landscape) and (max-width:700px) {
+  [data-match=river] .draft-team { left:10px; }
+  [data-match=river] .draft-team-member { width:86px; }
+  [data-match=river] .selected-hero-detail { left:110px; max-width:190px; bottom:44px; }
+  [data-match=river] .selected-hero-detail h2 { font-size:32px; }
+  [data-match=river] .hero-roster { width:136px;right:10px;bottom:36px; }
+  [data-match=river] .hero-card { gap:6px; }
+  [data-match=river] .hero-roster .confirm-hero { font-size:11px;letter-spacing:0;padding:0; }
+}

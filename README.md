@@ -11,7 +11,7 @@ npm run dev
 
 Use a landscape viewport. Choose Arthur, Angela, or Hou Yi and confirm to enter the current practice simulation. WASD moves; mouse aims; click/Space attacks; Q/E/R cast; B opens equipment; F recalls; G activates Recovery; H activates Flash; Tab opens the scoreboard. Touch uses a joystick and drag-to-aim skills.
 
-**[River Watch](docs/river-watch.md)** adds an optional mode with terrain-aware bots, equipment purchases, rotating river objectives, fog of war and tactical two-player co-op. Select it at hero selection or use `/?river`. Pause to host a room on the dev or preview server. Static hosting supports solo play.
+**[River Watch](docs/river-watch.md)** adds an optional mode with terrain-aware bots, equipment purchases, rotating river objectives, fog of war, Oriel the support hero and private 5v5 rooms. Select it at hero selection or use `/?river`. Pause to host a room on the dev or preview server. Blue and Red have separate invite links. Guests can switch between a tactical map and 3D. Static hosting supports solo play.
 
 **[Lane command](docs/lane-command.md)** — Tap the minimap or press **M** to direct two allied bots. Select a lane, then **Push** with minion cover or **Defend** the next friendly structure. Gold rings identify the pair. **Release** restores normal lanes. The match continues while the map is open. These are original practice rules.
 

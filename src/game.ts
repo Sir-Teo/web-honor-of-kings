@@ -1,4 +1,5 @@
-import {RiverWatch,watchGap} from './river-watch';
+import {oriel,riverDraft,statId,type PickId} from './river-roster';
+import {RiverWatch,watchGap,type LightField} from './river-watch';
 import {RiverNavigation} from './river-navigation';
 import { nativeUnambiguousSkillDamageType, type NativeSkillDamageType } from './native-skill-damage-profile';
 import { nativeArmorReductionBasis, nativeArmorStage, NATIVE_DAMAGE_TYPE } from './native-mitigation';
@@ -297,6 +298,7 @@ interface Unit {
   attackTimer: number;
   dead: boolean;
   heroId?: HeroId;
+  oriel?:boolean;
   name: string;
   player?: boolean;
   lane?: Lane;
@@ -667,9 +669,13 @@ export class Game {
 
   readonly watch?: RiverWatch;
   private routes = new Map<number,RiverNavigation>();
+  private readonly counterparts = new Map<Unit,Unit>();
 
-  constructor(private heroId: HeroId, mode: 'practice' | 'river' = 'practice') {
-    this.createWorld();
+  private heroId: HeroId;
+  constructor(pick: PickId, mode: 'practice' | 'river' = 'practice') {
+    if(pick==='oriel' && mode!=='river')throw Error('Oriel requires River Watch');
+    this.heroId=statId(pick);
+    this.createWorld(mode==='river'?riverDraft(pick):undefined);
     if (mode==='river') {
       this.watch=new RiverWatch();
       this.watch.refreshSight(this.units);
@@ -705,7 +711,7 @@ export class Game {
     });
   }
 
-  private createWorld() {
+  private createWorld(draft?: ReturnType<typeof riverDraft>) {
     for (const profile of NATIVE_BASE_PROFILES) {
       const stats=this.preparedStructureStats(profile.cfgId,0);
       const base=this.createUnit('base', profile.team, sourceToSimulation(profile.position), { name: profile.localizedName ?? 'Crystal', ...stats, radius: 70, range: 410, ranged: true,
@@ -719,6 +725,17 @@ export class Game {
       this.structureProtection.register(tower.id,profile.id);
     }
     for (let index = 0; index < 5; index++) {
+      if(draft) {
+        const {id,lane}=draft[index];
+        const blue=this.createHero('blue',statId(id),lane,index);
+        const red=this.createHero('red',statId(id),lane,index);
+        this.counterparts.set(blue,red);this.counterparts.set(red,blue);
+        for(const u of [blue,red]){
+          if(id==='oriel'){u.oriel=true;u.name=oriel.name;}
+          if(u===blue && index===0){u.player=true;this.player=u;}
+        }
+        continue;
+      }
       const lane = index === 0 ? this.heroId === 'angela' ? 'mid' : this.heroId === 'hou-yi' ? 'bottom' : 'top' : LANE_NAMES[(index - 1) % 3];
       const blue = this.createHero('blue', index === 0 ? this.heroId : HEROES[index % 3].id, lane, index);
       if (index === 0) { blue.player = true; blue.name = getHero(this.heroId).name; this.player = blue; }
@@ -949,6 +966,12 @@ export class Game {
     const vector = direction ?? normalize(this.input.aim);
     const strength=clamp(Math.hypot(vector.x,vector.y),.15,1);
     const aim = normalize(vector);
+    if(this.player.oriel){
+      const {range,radius}=oriel.skills[index],extent=range*strength/Math.hypot(aim.x*2/3,aim.y||1e-6);
+      this.skillPreview={index,target:{x:this.player.pos.x+aim.x*extent,y:this.player.pos.y+aim.y*extent},
+        guideRadiusWorld:(range||radius)*110.894/WORLD.height,effectRadiiWorld:[radius*110.894/WORLD.height]};
+      return true;
+    }
     if(this.heroId==='arthur'&&index===1){this.skillPreview={index,target:{...this.player.pos},guideRadiusWorld:3.5};return true;}
     if(this.heroId==='arthur'&&index===2){
       const origin=this.movementRawPosition(this.player.pos),direction=this.movementRawDirection(this.player.pos,{x:aim.x*1000,y:aim.y*1000});
@@ -1721,7 +1744,8 @@ export class Game {
     // different unit; a hero respawn retains its ID after this cleanup.
     this.angelaRepeats={...this.angelaRepeats,contexts:this.angelaRepeats.contexts.filter(context=>context.targetKey!==String(target.id))};
     this.routes.delete(target.id);
-    if (this.watch?.guestId===target.id) { this.watch.guestTarget=undefined; this.watch.guestCast=undefined; }
+    const remote=this.watch?.seatFor(target.id);
+    if(remote){remote.target=undefined;remote.aim=undefined;remote.cast=undefined;}
     target.dead = true; target.animationName = 'Dead'; target.animationSequence++;
     if(target.kind==='tower'||target.kind==='base')this.structureProtection.remove(target.id);
     if(target.kind==='minion'){if(this.minionRoots.delete(target))this.minionAttackDiagnostics.cancelledRoots++;this.minionReplacements.delete(target);this.normalMinionBots.delete(target);}
@@ -1744,7 +1768,7 @@ export class Game {
       if (source.kind === 'hero') this.gainXp(source, 130);
       const killer = source.kind === 'hero' ? source.name : source.team === 'blue' ? 'Blue team' : 'Red team';
       if (source.kind === 'hero' && source.heroId && target.heroId && source.id !== target.id) {
-        this.heroKillEvents.push({ sequence: ++this.heroKillSequence, killer: source.heroId, victim: target.heroId,
+        this.heroKillEvents.push({ sequence: ++this.heroKillSequence, killer: source.oriel?'oriel':source.heroId, victim: target.oriel?'oriel':target.heroId,
           killerAllied: source.team === this.player.team, victimAllied: target.team === this.player.team });
       } else this.announcement = { text: `${killer} defeated ${target.name}`, subtext: target.player ? `Respawning in ${Math.ceil(target.respawn)}s` : 'A legend has fallen', life: 2.6 };
       if (source.player) this.shake = 0.25;
@@ -4154,26 +4178,32 @@ export class Game {
   private assignment: Assignment | null = null;
   private regrouping = new WeakSet<Unit>();
 
-  setCompanion(connected: boolean) {
-    const watch=this.watch;
-    if (!watch) return;
-    if (!connected) {
-      watch.guestId=undefined;watch.guestTarget=undefined;watch.guestCast=undefined;
-    } else if (!watch.guestId) {
-      const eligible=this.units.filter(u=>u.team==='blue' && !u.player && u.heroId && !this.assignment?.allies.includes(u.id));
-      watch.guestId=(eligible.find(u=>!u.dead) ?? eligible[0])?.id;
+  setCompanion(connected:boolean, slot=1) {
+    const w=this.watch;
+    if(!w || !Number.isInteger(slot) || slot<1 || slot>9)return;
+    if(!connected){w.seats.delete(slot);return;}
+    if(w.seats.has(slot))return;
+    const team=slot<=4?'blue':'red';
+    const eligible=this.units.filter(u=>u.team===team && !u.player && u.heroId && !w.seatFor(u.id));
+    const weight=(u:Unit)=>Number(!!this.assignment?.allies.includes(u.id))*2+Number(u.dead);
+    const actor=eligible.sort((a,b)=>weight(a)-weight(b))[0];
+    if(!actor)return;
+    w.seats.set(slot,{team,id:actor.id});
+    if(this.assignment?.allies.includes(actor.id)){
+      this.assignment.allies=this.assignment.allies.filter(id=>id!==actor.id);
+      if(!this.assignment.allies.length)this.assignment=null;
     }
   }
 
-  companionCommand(command: {kind:'move'; point:Point} | {kind:'cast'; slot:number} | {kind:'stop'}) {
-    const watch=this.watch;
-    if (!watch?.guestId || this.paused || this.result || !this.units.some(u=>u.id===watch.guestId && !u.dead)) return false;
-    if (command.kind==='move') {
-      const p=command.point;
-      if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y) || p.x<0 || p.y<0 || p.x>WORLD.width || p.y>WORLD.height) return false;
-      watch.guestTarget={x:p.x,y:p.y};
-    } else if (command.kind==='cast' && [0,1,2].includes(command.slot)) watch.guestCast=command.slot;
-    else if (command.kind==='stop') watch.guestTarget=undefined;
+  companionCommand(command: {kind:'move';point:Point}|{kind:'cast';slot:number;aim?:Point}|{kind:'stop'}, slot=1) {
+    const seat=this.watch?.seats.get(slot);
+    if(!seat||this.paused||this.result||!this.units.some(u=>u.id===seat.id&&!u.dead))return false;
+    const valid=(p:Point)=>p && Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=WORLD.width&&p.y>=0&&p.y<=WORLD.height;
+    if(command.kind==='move'&&valid(command.point))seat.target={x:command.point.x,y:command.point.y};
+    else if(command.kind==='cast'&&[0,1,2].includes(command.slot)){
+      if(command.aim!==undefined&&!valid(command.aim))return false;
+      seat.cast=command.slot;seat.aim=command.aim && {x:command.aim.x,y:command.aim.y};
+    } else if(command.kind==='stop')seat.target=undefined;
     else return false;
     return true;
   }
@@ -4181,7 +4211,7 @@ export class Game {
   issueLaneCall(call: LaneCall | null) {
     if (this.paused || this.result) return false;
     if (call && (!LANE_NAMES.includes(call.lane) || !['push', 'defend'].includes(call.intent))) return false;
-    const next = call && assignAllies(this.watch?.guestId ? this.units.filter(u=>u.id!==this.watch?.guestId) : this.units, call);
+    const next = call && assignAllies(this.watch?.seats.size ? this.units.filter(u=>!this.watch?.seatFor(u.id)) : this.units, call);
     if (call && !next) return false;
     this.assignment = next;
     return true;
@@ -4206,20 +4236,23 @@ export class Game {
   // never actor position, skill admission, damage, or the structure counters.
   private updateLaneHero(unit: Unit, dt: number, deltaMs: number) {
     if (unit.team === 'neutral' || !unit.lane) return;
-    if (this.watch?.guestId===unit.id) {
-      const dest=this.watch.guestTarget;
+    const remote=this.watch?.seatFor(unit.id);
+    if (remote) {
+      const dest=remote.target;
       if (dest && watchGap(dest,unit.pos)>9) this.moveUniform(unit,dest,deltaMs);
-      else this.watch.guestTarget=undefined;
-      const skill=this.watch.guestCast;
-      this.watch.guestCast=undefined;
+      else remote.target=undefined;
+      const skill=remote.cast,aim=remote.aim;
+      remote.cast=undefined;remote.aim=undefined;
       if (skill!==undefined) {
-        const target=this.nearestEnemy(unit,400,u=>u.kind==='hero' && this.watch!.spotted('blue',u.id));
-        this.castSkillFor(unit,skill,target?.pos ?? dest ?? unit.pos);
+        const target=this.nearestEnemy(unit,400,u=>u.kind==='hero' && this.watch!.spotted(remote.team,u.id));
+        this.castSkillFor(unit,skill,aim ?? target?.pos ?? dest ?? unit.pos);
       }
       const target=this.nearestBasicEnemy(unit,u=>u.team!=='neutral');
       if (target && this.basicCooldownReady(unit)) this.basicAttack(unit,target);
       return;
     }
+    if(unit.oriel && unit.skillRanks[1] && unit.cooldowns[1]<=0 && this.units.some(o=>o.heroId&&!o.dead&&o.team===unit.team&&o.hp<.7*o.maxHp&&watchGap(o.pos,unit.pos)<145))
+      this.castSkillFor(unit,1,unit.pos);
     if (unit.hp < unit.maxHp * .22) this.regrouping.add(unit);
     if (this.regrouping.has(unit)) {
       if (unit.hp < unit.maxHp * .8) { this.moveUniform(unit, unit.spawn, deltaMs); return; }
@@ -4291,6 +4324,10 @@ export class Game {
     }
     if (this.basicSearchContains(unit, target) && this.basicCooldownReady(unit)) this.basicAttack(unit, target);
     if (!sieging && Math.random() < dt * .24) {
+      if(unit.oriel){
+        this.castSkillFor(unit,target.heroId && unit.skillRanks[2] && !unit.cooldowns[2]?2:0,target.pos);
+        return;
+      }
       const skill = unit.cooldowns.findIndex((_, index) => this.heroCooldownReady(unit,index) && unit.skillRanks[index] > 0 &&
         unit.mana >= nativeSkillEnergyCost(getHero(unit.heroId!).skills[index].nativeSkillId!, unit.skillRanks[index], unit.maxMana > 0));
       if (skill >= 0) this.castSkillFor(unit, skill, target.pos);
@@ -4377,7 +4414,7 @@ export class Game {
    * ordered browser ingress checks gameplay readiness again when dispatched. */
   captureSkillInput(index:number):PlayerSkillInput|undefined{
     if (this.player.dead || this.paused || this.result || ![0, 1, 2].includes(index)) return;
-    const range = getHero(this.heroId).skills[index].range;
+    const range = this.player.oriel?oriel.skills[index].range*1.5:getHero(this.heroId).skills[index].range;
     const direction = normalize(this.input.aim);
     const target = this.skillPreview?.index === index ? this.skillPreview.target : this.input.pointerWorld.x === 0 && this.input.pointerWorld.y === 0
       ? { x: this.player.pos.x + direction.x * range, y: this.player.pos.y + direction.y * range }
@@ -4446,6 +4483,37 @@ export class Game {
     return true;
   }
 
+  private pulseLight(source:Unit,field:LightField) {
+    const {pos,slot,radius}=field,rank=source.skillRanks[slot];
+    for(const u of this.units){
+      if(u.dead||watchGap(pos,u.pos)>radius)continue;
+      if(slot===1 && u.heroId && u.team===source.team){
+        const amount=Math.min(u.maxHp-u.hp,Math.round(170+55*rank+.3*source.power));
+        if(amount<=0)continue;
+        u.hp+=amount;
+        this.floaters.push({pos:{...u.pos},color:'#8dffbf',text:'+'+amount,life:.8});
+      } else if(slot!==1 && u.team!==source.team && (u.heroId||u.kind==='minion')){
+        const amount=slot===0 ? 240+65*rank+source.power*.52 : 155+75*rank+source.power*.34;
+        this.dealDamage(source,u,amount,true,NATIVE_DAMAGE_TYPE.magical);
+      }
+    }
+  }
+
+  private castLight(unit:Unit,slot:number,target:Point){
+    const skill=oriel.skills[slot];
+    if(!this.watch||unit.team==='neutral'||unit.mana<skill.mana)return false;
+    const ratio=Math.min(1,skill.range/Math.max(1,watchGap(unit.pos,target)));
+    const pos={x:unit.pos.x+(target.x-unit.pos.x)*ratio,y:unit.pos.y+(target.y-unit.pos.y)*ratio};
+    const field={team:unit.team as Team,source:unit.id,pos,slot,radius:skill.radius,ms:slot===2?6000:650};
+    this.watch.fields.push(field);
+    unit.mana-=skill.mana;
+    unit.cooldowns[slot]=skill.cooldown*(1-unit.haste);
+    this.heroCooldownManager(unit);
+    unit.animationSequence++;
+    this.pulseLight(unit,field);
+    return true;
+  }
+
   private castSkillFor(unit: Unit, index: number, target: Point): boolean {
     if (!unit.heroId || unit.dead || this.isStunned(unit) || this.isSkillSilenced(unit)) return false;
     if(index===2&&this.angelaRInputOwned(unit)){
@@ -4460,6 +4528,7 @@ export class Game {
     if(!this.prepareAngelaVoluntaryInput(unit,(index+1) as 1|2|3))return false;
     if(!this.heroCooldownReady(unit,index)||!unit.skillRanks[index])return false;
     if (unit.channel > 0 || this.arthurUltimateInputBlocked(unit)||this.houYiUltimate.inputBlocked(unit.id)) return false;
+    if(unit.oriel)return this.castLight(unit,index,target);
     const skill = getHero(unit.heroId).skills[index];
     if(skill.kind==='afterglow')target=this.preparedAfterglowTarget(unit,target);
     const energyCost = nativeSkillEnergyCost(skill.nativeSkillId!, unit.skillRanks[index], unit.maxMana > 0);
@@ -5232,6 +5301,15 @@ export class Game {
     this.waveTimer = this.waveScheduler.nextBatchSeconds;
     this.advanceFountain(waveDelta);
     if (this.watch) {
+      this.watch.fields=this.watch.fields.filter(f=>{
+        const before=f.ms;
+        f.ms-=waveDelta;
+        if(f.slot===2 && [4000,2000].some(t=>before>t && f.ms<=t)){
+          const source=this.units.find(u=>u.id===f.source);
+          if(source&&!source.dead)this.pulseLight(source,f);
+        }
+        return f.ms>0;
+      });
       const winner=this.watch.advance(waveDelta,this.units,(id,owner)=>this.buyItem(id,owner),this.assignment?.allies ?? []);
       if (winner) this.announcement={text:(winner==='blue'?'BLUE':'RED')+' CLAIMED '+this.watch.site.name.toUpperCase(),
         subtext:'100 gold per hero · 35s of river vision',life:3};
@@ -5370,7 +5448,11 @@ export class Game {
     // epoch supplies the same observed value for AI, including the legacy seam.
     this.actorDecisionFrame=(this.actorDecisionFrame+1)>>>0;
     this.flashAction.advanceActors(waveDelta);
-    for (const unit of this.units) {
+    // Give the two mirrored heroes alternating first action. Do not reorder
+    // the source unit list used by structure scans, collision or targeting.
+    const redFirst=this.watch && this.actorDecisionFrame%2===0;
+    for (const entry of this.units) {
+      const unit=redFirst && entry.heroId ? this.counterparts.get(entry)??entry : entry;
       const structureCfg=this.structureSourceConfig(unit);
       if(structureCfg&&!unit.dead){
         const stats=this.preparedStructureStats(Number(structureCfg),this.logicalElapsedMs);
@@ -5497,18 +5579,18 @@ export class Game {
 
   /** Read-only scene view for the native asset renderer. Simulation numbers
    * and legacy map coordinates remain calibration work, separate from art. */
-  sceneState() {
+  sceneState(viewer:Team='blue') {
     const sun=this.houYiUltimatePresentation();
-    const watch=this.watch?.snapshot();
+    const watch=this.watch?.snapshot(viewer);
     const visible=(p:Point)=>watch?.sight.some(s=>watchGap(p,s.pos)<=s.radius);
     const projectiles=[...this.projectiles,...sun.projectiles,...this.jungleProjectilePresentation()];
     const areas=[...this.areas,...sun.areas];
-    const shown=this.watch?this.units.filter(u=>this.watch!.spotted('blue',u.id)):this.units;
+    const shown=this.watch?this.units.filter(u=>this.watch!.spotted(viewer,u.id)):this.units;
     return { ...(watch?{watch}:{}), units: shown.map(unit=>this.presentationUnit(unit)) as readonly Readonly<Unit>[], projectiles: (watch?projectiles.filter(p=>visible(p.pos)):projectiles) as readonly Readonly<Projectile>[],
       areas: (watch?areas.filter(a=>visible(a.pos)):areas) as readonly Readonly<Area>[], floaters: (watch?this.floaters.filter(f=>visible(f.pos)):this.floaters) as readonly Readonly<Floater>[],
       camera: { ...this.camera }, player: this.presentationUnit(this.player), preview: this.skillPreview,
       recall: this.recallRemaining, world: WORLD, time: this.elapsed,
-      ...(this.sparkforgedBeams.length?{sparkforgedBeams:this.sparkforgedBeams.filter(beam=>(!this.watch || this.watch.spotted('blue',beam.target.id)) && beam.targetLifeId===this.jungleLifeId(beam.target)).map(beam=>({sequence:beam.sequence,sourceId:beam.source.id,targetId:beam.target.id,ageMs:this.logicalElapsedMs-beam.startedMs}))}:{}) };
+      ...(this.sparkforgedBeams.length?{sparkforgedBeams:this.sparkforgedBeams.filter(beam=>(!this.watch || this.watch.spotted(viewer,beam.target.id)) && beam.targetLifeId===this.jungleLifeId(beam.target)).map(beam=>({sequence:beam.sequence,sourceId:beam.source.id,targetId:beam.target.id,ageMs:this.logicalElapsedMs-beam.startedMs}))}:{}) };
   }
 
   /** Explicit inspection snapshot. Avoid collecting source histories in the render loop. */
@@ -5642,7 +5724,7 @@ export class Game {
       recall: this.recallRemaining, recallDuration:this.recallChannel.inspect().channelMs/1000, recoveryCooldown: this.recovery.inspect().cooldownMs/1000, flashCooldown: this.flashAction.inspect().cooldownMs/1000, nextWave: this.waveTimer,
       blueTowers: this.units.filter((unit) => unit.kind === 'tower' && unit.team === 'blue' && !unit.dead).length,
       redTowers: this.units.filter((unit) => unit.kind === 'tower' && unit.team === 'red' && !unit.dead).length,
-      scores: this.units.filter((unit) => unit.kind === 'hero').map((unit) => ({ id: unit.id, heroId: unit.heroId!, name: unit.name, team: unit.team as Team, player: !!unit.player, level: unit.level, kills: unit.kills, deaths: unit.deaths, gold: Math.floor(unit.gold), alive: !unit.dead, inventory: [...unit.inventory] })),
+      scores: this.units.filter((unit) => unit.kind === 'hero').map((unit) => ({ id: unit.id, heroId: unit.heroId!, ...(unit.oriel?{oriel:true}:{}), name: unit.name, team: unit.team as Team, player: !!unit.player, level: unit.level, kills: unit.kills, deaths: unit.deaths, gold: Math.floor(unit.gold), alive: !unit.dead, inventory: [...unit.inventory] })),
     };
   }
 

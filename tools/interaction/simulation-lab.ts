@@ -1,4 +1,5 @@
-import {getHero,type HeroId} from '../../src/heroes';
+import {getHero} from '../../src/heroes';
+import type {PickId} from '../../src/river-roster';
 import {EQUIPMENT,getEquipment} from '../../src/items';
 import {laneActions,SimulationSession,SIMULATION_FRAME_LIMIT,type SimulationConfig} from './simulation-session';
 import {SimulationTimeline,replaySimulation,type SimulationRunOptions} from './simulation-runner';
@@ -44,11 +45,12 @@ for(const [key,skillId]of Object.entries(NATIVE_MINION_ATTACK_SLOTS)){
 const targetFrame=document.querySelector<HTMLInputElement>('#target-frame')!;
 const cancelRun=document.querySelector<HTMLButtonElement>('#cancel-run')!;
 targetFrame.max=String(SIMULATION_FRAME_LIMIT);
-let session:SimulationSession,worldHero=hero.value as HeroId;
+let session:SimulationSession,worldHero=hero.value as PickId;
 let timeline:SimulationTimeline;
 let activeRun:{controller:AbortController}|null=null;
 function configureControls(){
   const c=session.config,combat=c.scenario.endsWith('-s2')||!!session.basic;
+  hero.querySelector<HTMLOptionElement>('[value=oriel]')!.hidden=c.scenario!=='river';
   scenario.value=c.scenario;hero.value=c.hero;hero.disabled=combat;
   seed.value=String(c.seed);rank.value=String(c.rank);spinTarget.value=c.spinTarget;
   if(c.minionKey)minionKey.value=c.minionKey;
@@ -78,6 +80,7 @@ function configureControls(){
   }
 }
 function reset(){
+  if(scenario.value!=='river' && worldHero==='oriel')worldHero='angela';
   session=new SimulationSession({scenario:scenario.value as SimulationConfig['scenario'],hero:worldHero,
     seed:Number(seed.value),rank:Number(rank.value),spinTarget:spinTarget.value as 'hero'|'minion',minionKey:minionKey.value,jungleKey:jungleKey.value,duelTarget:duelTarget.value as DuelTargetKind});
   timeline=new SimulationTimeline(session);
@@ -307,7 +310,7 @@ spinTarget.addEventListener('change',()=>action(()=>{reset();show();}));
 minionKey.addEventListener('change',()=>action(()=>{reset();show();}));
 jungleKey.addEventListener('change',()=>action(()=>{reset();show();}));
 duelTarget.addEventListener('change',()=>action(()=>{reset();show();}));
-hero.addEventListener('change', () => action(() => { worldHero = hero.value as HeroId; reset(); show(); }));
+hero.addEventListener('change', () => action(() => { worldHero = hero.value as PickId; reset(); show(); }));
 for(const id of ['hold-caster-move','release-caster-move','buffer-s1','buffer-s2','buffer-r','buffer-basic','cast-s1','cast-s2','remove-pool','enter-fountain','leave-fountain','drain-resources','cast-spin','move-spin-caster','attack-once','ally-attack','cast-charge','recall','recover','recall-move','recall-hero-hit','recall-monster-hit','recall-ally-hit'] as const)
   document.querySelector('#'+id)!.addEventListener('click',()=>action(()=>show(timeline.command(id))));
 for(const kind of ['siege-attack','siege-auto-attack','siege-minion-enter','siege-minion-leave','siege-minion-die'] as const)
@@ -350,7 +353,7 @@ replayFile.addEventListener('change',()=>{
 const initialScenario = new URLSearchParams(location.search).get('scenario');
 if (initialScenario === 'river' || initialScenario === 'angela-s2' || initialScenario === 'hou-yi-s2' || initialScenario === 'fountain' || initialScenario === 'arthur-s2'||initialScenario==='arthur-basic'||initialScenario==='recall-recovery'||initialScenario==='tower-siege'||initialScenario==='crystal-siege'||initialScenario==='minion-basic'||initialScenario==='jungle-attack'||initialScenario==='hero-duel') scenario.value = initialScenario;
 const initialHero=new URLSearchParams(location.search).get('hero');
-if(initialHero==='arthur'||initialHero==='angela'||initialHero==='hou-yi'){hero.value=initialHero;worldHero=initialHero;}
+if(initialHero==='arthur'||initialHero==='angela'||initialHero==='hou-yi'||(initialHero==='oriel'&&scenario.value==='river')){hero.value=initialHero;worldHero=initialHero;}
 const initialMinionKey=new URLSearchParams(location.search).get('minionKey');
 if(initialMinionKey&&Object.hasOwn(NATIVE_MINION_ATTACK_SLOTS,initialMinionKey))minionKey.value=initialMinionKey;
 const initialJungleKey=new URLSearchParams(location.search).get('jungleKey');

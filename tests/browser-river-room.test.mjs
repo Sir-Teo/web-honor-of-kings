@@ -45,3 +45,47 @@ test('co-op relay pairs one guest with its host, drops repeated commands, and cl
     httpServer.close();
   }
 });
+
+test('5v5 room assigns nine independent seats, routes team-only frames, reuses a vacant seat and closes both invites', {timeout:10000},async()=>{
+  const httpServer=createServer();installRiverRooms({httpServer});
+  httpServer.listen(0,'127.0.0.1');await once(httpServer,'listening');
+  const address='127.0.0.1:'+httpServer.address().port,clients=[];
+  async function open(){
+    const ws=new WebSocket('ws://'+address+'/river-room',{origin:'http://'+address});
+    clients.push(ws);await once(ws,'open');return ws;
+  }
+  const read=async ws=>JSON.parse((await once(ws,'message'))[0].toString());
+  const send=(ws,msg)=>ws.send(JSON.stringify(msg));
+  try{
+    const host=await open();
+    send(host,{type:'create',match:true});
+    const {key,redKey}=await read(host);
+    assert.match(redKey,/^[0-9a-f]{32}$/);assert.notEqual(key,redKey);
+    const seats=[];
+    async function take(slot){
+      const guest=await open(),join=Promise.all([read(host),read(guest)]);
+      send(guest,{type:'join',key:slot<5?key:redKey,slot:1});
+      for(const message of await join)assert.deepEqual(message,{type:'joined',slot});
+      seats[slot]=guest;
+    }
+    for(let i=1;i<=9;i++)await take(i);
+    for(const k of [key,redKey]){
+      const extra=await open();send(extra,{type:'join',key:k});assert.equal((await once(extra,'close'))[0],1008);
+    }
+    const packets=seats.slice(1).map(read);
+    send(host,{type:'state',team:'blue',sequence:0,data:'blue vision'});
+    send(host,{type:'state',team:'red',sequence:1,data:'red vision'});
+    for(const [i,packet] of (await Promise.all(packets)).entries())assert.equal(packet.data,i<4?'blue vision':'red vision');
+    for(let slot=1;slot<=9;slot++){
+      send(seats[slot],{type:'command',slot:1,sequence:0,command:{kind:'stop'}});
+      assert.equal((await read(host)).slot,slot);
+    }
+    seats[8].close();
+    assert.deepEqual(await read(host),{type:'left',slot:8});
+    await take(8);
+    const closed=seats.slice(1).map(ws=>once(ws,'close'));host.close();await Promise.all(closed);
+    for(const k of [key,redKey]){
+      const late=await open();send(late,{type:'join',key:k});assert.equal((await once(late,'close'))[0],1008);
+    }
+  } finally {for(const ws of clients)ws.terminate();httpServer.close();}
+});

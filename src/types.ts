@@ -13,6 +13,7 @@ export interface InputState {
   targetMode?: 'all' | 'minion' | 'structure';
 }
 export interface HeroScore {
+  oriel?:boolean;
   id: number;
   heroId: HeroId;
   name: string;

@@ -5,7 +5,7 @@ import type { HeroId } from './heroes';
 export interface WatchUnit {
   id:number; kind:UnitKind; team:Team|'neutral'; dead:boolean; pos:Point;
   heroId?:HeroId; player?:boolean; inventory:string[]; hp:number; maxHp:number; gold:number;
-  lane?:Lane;
+  lane?:Lane; oriel?:boolean;
 }
 
 export const riverSites = [
@@ -25,6 +25,13 @@ export const watchGap = (a:Point,b:Point) => Math.hypot((a.x-b.x)*2/3,a.y-b.y);
 export type Sight = {pos:Point; radius:number};
 export type WatchState = ReturnType<RiverWatch['snapshot']>;
 
+export interface Seat {
+  id:number; team:Team; target?:Point; cast?:number; aim?:Point;
+}
+export interface LightField {
+  team:Team; source:number; slot:number; pos:Point; radius:number; ms:number;
+}
+
 export class RiverWatch {
   private elapsed = 0;
   private siteIndex = 0;
@@ -40,9 +47,13 @@ export class RiverWatch {
   private rotating = new Set<number>();
   private concealed = false;
   private totals = {blue:0,red:0};
-  guestId?: number;
-  guestTarget?: Point;
-  guestCast?: number;
+  readonly seats=new Map<number,Seat>();
+  fields:LightField[]=[];
+  get guestId(){return this.seats.get(1)?.id;}
+  get guestTarget(){return this.seats.get(1)?.target;}
+  seatFor(id:number){
+    for(const seat of this.seats.values())if(seat.id===id)return seat;
+  }
   get site() { return riverSites[this.siteIndex]; }
   get active() { return this.elapsed>=this.starts && !this.owner; }
   isRotating(id:number) { return this.active && this.rotating.has(id); }
@@ -59,15 +70,16 @@ export class RiverWatch {
     for (const team of ['blue','red'] as const) {
       const sources: Sight[] = [];
       if (team===this.owner) sources.push({pos:this.site.pos,radius:410});
+      for(const f of this.fields)if(f.team===team && f.slot===2)sources.push({pos:f.pos,radius:300});
       for (const u of units) if (u.team===team && !u.dead) {
-        sources.push({pos:u.pos, radius:u.kind==='hero'?225:u.kind==='minion'?114:175});
+        sources.push({pos:u.pos, radius:u.oriel?293:u.kind==='hero'?225:u.kind==='minion'?114:175});
       }
       this.sight[team]=sources;
       const seen=this.visible[team];seen.clear();
       for (const u of units) {
         const inMist=u.kind==='hero' && mistPockets.some(p=>watchGap(p,u.pos)<=mistRadius);
         if (u.team===team || u.kind==='tower' || u.kind==='base' || this.revealed.has(u.id) ||
-          sources.some(s=>watchGap(s.pos,u.pos)<=(inMist && s.radius<410?60:s.radius))) seen.add(u.id);
+          sources.some(s=>watchGap(s.pos,u.pos)<=(inMist && s.radius<300?60:s.radius))) seen.add(u.id);
         if (team==='red' && u.player) this.concealed=inMist && !seen.has(u.id) && !u.dead;
       }
     }
@@ -105,7 +117,7 @@ export class RiverWatch {
       for (const team of ['blue','red'] as const) {
         const heroes=units.filter(u=>u.kind==='hero' && u.team===team && !u.dead);
         inside[team]=heroes.some(u=>watchGap(u.pos,this.site.pos)<=riverRadius);
-        const pair=heroes.filter(u=>!u.player && u.id!==this.guestId && u.hp>u.maxHp*.35 && !assigned.includes(u.id))
+        const pair=heroes.filter(u=>!u.player && !this.seatFor(u.id) && u.hp>u.maxHp*.35 && !assigned.includes(u.id))
           .sort((a,b)=>watchGap(a.pos,this.site.pos)-watchGap(b.pos,this.site.pos)||a.id-b.id);
         for (const u of pair.slice(0,2)) this.rotating.add(u.id);
       }
@@ -125,16 +137,18 @@ export class RiverWatch {
     return claimed;
   }
 
-  snapshot() {
-    return { site:this.site, concealed:this.concealed, active:this.active, owner:this.owner, contested:this.contested,
+  snapshot(team: Team='blue') {
+    return { site:this.site, team, concealed:team==='blue' && this.concealed, active:this.active, owner:this.owner, contested:this.contested,
       seconds:Math.ceil(((this.elapsed<this.starts?this.starts:this.finish)-this.elapsed)/1000),
       progress:Math.min(100,Math.floor(Math.abs(this.meter)/50)),
       leading:this.meter===0?null:this.meter>0?'blue':'red', totals:{...this.totals},
-      sight:this.sight.blue, guestId:this.guestId, guestTarget:this.guestTarget };
+      sight:this.sight[team], fields:this.fields.filter(f=>f.team===team||this.sight[team].some(s=>watchGap(s.pos,f.pos)<=s.radius)),
+      guestId:team==='blue'?this.guestId:undefined, guestTarget:team==='blue'?this.guestTarget:undefined,
+      humans:[...this.seats.values()].map(s=>s.id) };
   }
 }
 export function watchLabel(s:WatchState) {
-  if (s.owner) return (s.owner==='blue'?'Allied':'Enemy')+' vision · '+s.seconds+'s';
+  if (s.owner) return (s.owner===s.team?'Allied':'Enemy')+' vision · '+s.seconds+'s';
   if (!s.active) return 'Opens in '+s.seconds+'s';
   if (s.contested) return 'Contested · '+s.progress+'%';
   return s.leading ? (s.leading==='blue'?'Blue':'Red')+' · '+s.progress+'%' : 'Capture · '+s.seconds+'s';

@@ -1,3 +1,4 @@
+import {pickHero,oriel} from './river-roster';
 import { getHero } from './heroes';
 import { nativeHeroKillPresentation, nativeKillBannerPolicy } from './native-kill-banner-policy';
 import { nativeNotificationBannerRect } from './native-notification-policy';
@@ -35,7 +36,7 @@ export function mountNativeKillBanner(parent: HTMLElement) {
       ['KillerHead', event.killer, p.heads.killerX, p.killerFrame],
       ['VictimHead', event.victim, p.heads.victimX, p.victimFrame],
     ] as const) {
-      const portrait = nativeKillBannerPolicy.portraits.find(item => item.heroId === getHero(heroId).officialId)!;
+      const portrait = heroId==='oriel'?{png:oriel.portrait}:nativeKillBannerPolicy.portraits.find(item => item.heroId === getHero(heroId).officialId)!;
       image(side, portrait.png, p.heads.imageSize, p.heads.imageSize, x);
       image(`${side}_Frame`, frame.png, p.heads.frameSize, p.heads.frameSize, x);
     }
@@ -43,7 +44,7 @@ export function mountNativeKillBanner(parent: HTMLElement) {
     const c = p.mainText.color;
     Object.assign(text.style, { color: `rgba(${c.r*255},${c.g*255},${c.b*255},${c.a})`, fontSize: `${p.mainText.fontSize}px` });
     group.append(text);
-    shell.setAttribute('aria-label', `${getHero(event.killer).name} ${p.text} ${getHero(event.victim).name}`);
+    shell.setAttribute('aria-label', `${pickHero(event.killer).name} ${p.text} ${pickHero(event.victim).name}`);
   }
   function resize(width: number, height: number) {
     const rect = nativeNotificationBannerRect({ width, height });
