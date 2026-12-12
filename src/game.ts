@@ -1,3 +1,5 @@
+import {RiverWatch,watchGap} from './river-watch';
+import {RiverNavigation} from './river-navigation';
 import { nativeUnambiguousSkillDamageType, type NativeSkillDamageType } from './native-skill-damage-profile';
 import { nativeArmorReductionBasis, nativeArmorStage, NATIVE_DAMAGE_TYPE } from './native-mitigation';
 import { nativeAngelaS1Baseline, nativeAngelaS1RepeatStage, nativeAngelaPassivePostArmorStage } from './native-angela-damage';
@@ -663,8 +665,16 @@ export class Game {
   private battleGold={workerInvocations:0,heroAwards:0,goldAwarded:0,
     latest:null as {logicalMs:number;rowIndex:number;baseGoldAmount:number;rawSoulXp:number;heroAwards:number}|null};
 
-  constructor(private heroId: HeroId) {
+  readonly watch?: RiverWatch;
+  private routes = new Map<number,RiverNavigation>();
+
+  constructor(private heroId: HeroId, mode: 'practice' | 'river' = 'practice') {
     this.createWorld();
+    if (mode==='river') {
+      this.watch=new RiverWatch();
+      this.watch.refreshSight(this.units);
+      this.announcement={text:'RIVER WATCH',subtext:'Hold a ford for 5s to gain vision and team gold',life:5};
+    }
   }
 
   private createUnit(kind: UnitKind, team: Team | 'neutral', pos: Point, options: Partial<Unit> = {}): Unit {
@@ -1132,7 +1142,7 @@ export class Game {
       effect.add(instanceKey);
     }
     this.addBootMovementEffect(id, instanceKey,unit);
-    this.announcement = { text: item.name.toUpperCase(), subtext: item.description, life: 1.7 };
+    if (unit.player || !this.watch) this.announcement = { text: item.name.toUpperCase(), subtext: item.description, life: 1.7 };
     return true;
   }
 
@@ -1483,6 +1493,7 @@ export class Game {
     let nearest: Unit | undefined;
     let best = range;
     for (const target of this.units) {
+      if (this.watch && unit.team!=='neutral' && !this.watch.spotted(unit.team,target.id)) continue;
       if (!this.isEnemyOf(unit, target) || !predicate(target) || this.structureProtected(target)) continue;
       const gap = distance(unit.pos, target.pos) - target.radius;
       if (gap < best) { best = gap; nearest = target; }
@@ -1516,6 +1527,7 @@ export class Game {
     if(range===undefined)return this.nearestEnemy(unit,unit.range+(unit.charge>0?200:45),predicate);
     const origin=this.movementRawPosition(unit.pos);let nearest:Unit|undefined,best=Infinity;
     for(const target of this.units){
+      if (this.watch && unit.team!=='neutral' && !this.watch.spotted(unit.team,target.id)) continue;
       if(!this.isEnemyOf(unit,target)||!predicate(target)||this.structureProtected(target))continue;
       const candidate=this.movementRawPosition(target.pos);
       if(!nativeAttackSearchReachRaw({originRaw:[origin.x,origin.y,origin.z],candidateRaw:[candidate.x,candidate.y,candidate.z],effectiveSlotRangeRaw:range,commonNativeFrame:true}))continue;
@@ -1640,6 +1652,7 @@ export class Game {
 
   private applyDamageAmount(source: Unit, target: Unit, amount: number, originatingSlot:0|1|2|3=0,lifesteal?:NativePreparedLifestealSnapshot,damageCombineId=0,damageType:NativeSkillDamageType=NATIVE_DAMAGE_TYPE.physical,preparedPacket?:{suppressEquipmentProcs?:boolean;monsterDamageCap?:number}) {
     if (target.dead || source.team===target.team || this.structureProtected(target)) return;
+    if (this.watch && amount>0) this.watch.expose(source);
     if(!preparedPacket?.suppressEquipmentProcs){
       this.applyEquipmentHealingProc(source,target,damageCombineId,originatingSlot);
       if(this.equipmentDoomsday.size)this.requestDoomsdayChildren(source,target,damageCombineId,originatingSlot);
@@ -1707,6 +1720,8 @@ export class Game {
     // entry classification remains separate. IDs are never reassigned to a
     // different unit; a hero respawn retains its ID after this cleanup.
     this.angelaRepeats={...this.angelaRepeats,contexts:this.angelaRepeats.contexts.filter(context=>context.targetKey!==String(target.id))};
+    this.routes.delete(target.id);
+    if (this.watch?.guestId===target.id) { this.watch.guestTarget=undefined; this.watch.guestCast=undefined; }
     target.dead = true; target.animationName = 'Dead'; target.animationSequence++;
     if(target.kind==='tower'||target.kind==='base')this.structureProtection.remove(target.id);
     if(target.kind==='minion'){if(this.minionRoots.delete(target))this.minionAttackDiagnostics.cancelledRoots++;this.minionReplacements.delete(target);this.normalMinionBots.delete(target);}
@@ -2004,19 +2019,25 @@ export class Game {
     const speed = Math.trunc(this.moveSpeed(unit) * multiplier);
     if (deltaMs <= 0 || speed <= 0) return;
     const current={...this.movementRawPosition(unit.pos)},target={...this.movementRawPosition(destination)};
-    if(unit.player){current.y=Math.round((unit.nativeElevation??0)*1000);target.y=current.y;}
+    let navigation = unit.player ? this.playerNavigation : undefined;
+    if (this.watch && unit.heroId && !unit.player) {
+      let route=this.routes.get(unit.id);
+      if (!route) { route=new RiverNavigation(); this.routes.set(unit.id,route); }
+      const waypoint=route.steer([current.x,0,current.z],[target.x,0,target.z],this.logicalElapsedMs);
+      target.x=waypoint[0]; target.z=waypoint[2]; navigation=route.collision;
+    }
+    if(navigation){current.y=Math.round((unit.nativeElevation??0)*1000);target.y=current.y;}
     let next = nativeUniformMovementRaw(current,target,speed,deltaMs);
-    if(unit.player){
+    if(navigation){
       const command=nativeProjectileNormalize1000({x:(target.x-current.x)|0,y:0,z:(target.z-current.z)|0});
-      this.playerNavigation.request([command.x,command.y,command.z]);
-      const resolved=this.playerNavigation.step([current.x,current.y,current.z],[next.x,next.y,next.z]);
+      navigation.request([command.x,command.y,command.z]);
+      const resolved=navigation.step([current.x,current.y,current.z],[next.x,next.y,next.z]);
       next={x:resolved[0],y:resolved[1],z:resolved[2]};unit.nativeElevation=nativeDisplayLocalPoint(next).y;
     }
-    // Player direction movement uses the admitted retained-mesh resolver.
-    // Bot pathfinding and its old simulation bounds remain separate work.
+    // Practice bots retain the original simulation bounds.
     const display = sourceToSimulation(nativeDisplayLocalPoint(next));
     const previous = unit.pos;
-    unit.pos = unit.player?display:{ x: clamp(display.x, PROXY_BOUNDS.minX, PROXY_BOUNDS.maxX), y: clamp(display.y, PROXY_BOUNDS.minY, PROXY_BOUNDS.maxY) };
+    unit.pos = navigation?display:{ x: clamp(display.x, PROXY_BOUNDS.minX, PROXY_BOUNDS.maxX), y: clamp(display.y, PROXY_BOUNDS.minY, PROXY_BOUNDS.maxY) };
     // Browser walking faces its resulting path. Native rotation interpolation
     // and independent facing restrictions still require their own consumers.
     if (unit.pos.x !== previous.x || unit.pos.y !== previous.y)
@@ -4133,10 +4154,34 @@ export class Game {
   private assignment: Assignment | null = null;
   private regrouping = new WeakSet<Unit>();
 
+  setCompanion(connected: boolean) {
+    const watch=this.watch;
+    if (!watch) return;
+    if (!connected) {
+      watch.guestId=undefined;watch.guestTarget=undefined;watch.guestCast=undefined;
+    } else if (!watch.guestId) {
+      const eligible=this.units.filter(u=>u.team==='blue' && !u.player && u.heroId && !this.assignment?.allies.includes(u.id));
+      watch.guestId=(eligible.find(u=>!u.dead) ?? eligible[0])?.id;
+    }
+  }
+
+  companionCommand(command: {kind:'move'; point:Point} | {kind:'cast'; slot:number} | {kind:'stop'}) {
+    const watch=this.watch;
+    if (!watch?.guestId || this.paused || this.result || !this.units.some(u=>u.id===watch.guestId && !u.dead)) return false;
+    if (command.kind==='move') {
+      const p=command.point;
+      if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y) || p.x<0 || p.y<0 || p.x>WORLD.width || p.y>WORLD.height) return false;
+      watch.guestTarget={x:p.x,y:p.y};
+    } else if (command.kind==='cast' && [0,1,2].includes(command.slot)) watch.guestCast=command.slot;
+    else if (command.kind==='stop') watch.guestTarget=undefined;
+    else return false;
+    return true;
+  }
+
   issueLaneCall(call: LaneCall | null) {
     if (this.paused || this.result) return false;
     if (call && (!LANE_NAMES.includes(call.lane) || !['push', 'defend'].includes(call.intent))) return false;
-    const next = call && assignAllies(this.units, call);
+    const next = call && assignAllies(this.watch?.guestId ? this.units.filter(u=>u.id!==this.watch?.guestId) : this.units, call);
     if (call && !next) return false;
     this.assignment = next;
     return true;
@@ -4161,6 +4206,20 @@ export class Game {
   // never actor position, skill admission, damage, or the structure counters.
   private updateLaneHero(unit: Unit, dt: number, deltaMs: number) {
     if (unit.team === 'neutral' || !unit.lane) return;
+    if (this.watch?.guestId===unit.id) {
+      const dest=this.watch.guestTarget;
+      if (dest && watchGap(dest,unit.pos)>9) this.moveUniform(unit,dest,deltaMs);
+      else this.watch.guestTarget=undefined;
+      const skill=this.watch.guestCast;
+      this.watch.guestCast=undefined;
+      if (skill!==undefined) {
+        const target=this.nearestEnemy(unit,400,u=>u.kind==='hero' && this.watch!.spotted('blue',u.id));
+        this.castSkillFor(unit,skill,target?.pos ?? dest ?? unit.pos);
+      }
+      const target=this.nearestBasicEnemy(unit,u=>u.team!=='neutral');
+      if (target && this.basicCooldownReady(unit)) this.basicAttack(unit,target);
+      return;
+    }
     if (unit.hp < unit.maxHp * .22) this.regrouping.add(unit);
     if (this.regrouping.has(unit)) {
       if (unit.hp < unit.maxHp * .8) { this.moveUniform(unit, unit.spawn, deltaMs); return; }
@@ -4200,12 +4259,15 @@ export class Game {
     const anchor = objective && this.movementRawPosition(objective.pos);
     const targetDistance = objective ? gap(objective.pos) : Infinity;
     const holding = defending && objective && targetDistance <= 16000;
-    const sieging = !defending && objective && targetDistance < 15000 && this.structureProtection.minionCount(objective.id) > 0;
+    const ford = this.watch?.isRotating(unit.id) ? this.watch.site.pos : undefined;
+    const sieging = !ford && !defending && objective && targetDistance < 15000 && this.structureProtection.minionCount(objective.id) > 0;
     let target = sieging ? objective : undefined;
     let closest = order && !holding ? Math.max(8500, range) : 14500;
     if (!target) {
       for (const other of this.units) {
         if (other.dead || other.team !== enemy || (other.kind !== 'minion' && other.kind !== 'hero')) continue;
+        if (this.watch && !this.watch.spotted(unit.team,other.id)) continue;
+        if (ford && gap(other.pos,this.movementRawPosition(ford))>9200) continue;
         const distance = gap(other.pos);
         if (distance >= closest || (holding && gap(other.pos, anchor) > 14500)) continue;
         closest = distance;
@@ -4213,7 +4275,9 @@ export class Game {
       }
     }
     if (!target) {
-      if (defending && objective) {
+      if (ford) {
+        if (gap(ford)>2300) approach(ford);
+      } else if (defending && objective) {
         if (targetDistance > 2400) approach(objective.pos);
       } else approach(advanceAlongLane(unit.team, lane, unit.pos));
       return;
@@ -5167,6 +5231,11 @@ export class Game {
     for (const request of this.waveScheduler.update(waveDelta)) this.spawnNativeMinion(request);
     this.waveTimer = this.waveScheduler.nextBatchSeconds;
     this.advanceFountain(waveDelta);
+    if (this.watch) {
+      const winner=this.watch.advance(waveDelta,this.units,(id,owner)=>this.buyItem(id,owner),this.assignment?.allies ?? []);
+      if (winner) this.announcement={text:(winner==='blue'?'BLUE':'RED')+' CLAIMED '+this.watch.site.name.toUpperCase(),
+        subtext:'100 gold per hero · 35s of river vision',life:3};
+    }
     this.structureProtection.advance(++this.structureProtectionFrame,this.units.map(unit=>{
       const raw=this.movementRawPosition(unit.pos);
       return{id:unit.id,kind:unit.kind,team:unit.team,dead:unit.dead,nativeUnitKey:unit.nativeUnitKey,
@@ -5430,11 +5499,16 @@ export class Game {
    * and legacy map coordinates remain calibration work, separate from art. */
   sceneState() {
     const sun=this.houYiUltimatePresentation();
-    return { units: this.units.map(unit=>this.presentationUnit(unit)) as readonly Readonly<Unit>[], projectiles: [...this.projectiles,...sun.projectiles,...this.jungleProjectilePresentation()] as readonly Readonly<Projectile>[],
-      areas: [...this.areas,...sun.areas] as readonly Readonly<Area>[], floaters: this.floaters as readonly Readonly<Floater>[],
+    const watch=this.watch?.snapshot();
+    const visible=(p:Point)=>watch?.sight.some(s=>watchGap(p,s.pos)<=s.radius);
+    const projectiles=[...this.projectiles,...sun.projectiles,...this.jungleProjectilePresentation()];
+    const areas=[...this.areas,...sun.areas];
+    const shown=this.watch?this.units.filter(u=>this.watch!.spotted('blue',u.id)):this.units;
+    return { ...(watch?{watch}:{}), units: shown.map(unit=>this.presentationUnit(unit)) as readonly Readonly<Unit>[], projectiles: (watch?projectiles.filter(p=>visible(p.pos)):projectiles) as readonly Readonly<Projectile>[],
+      areas: (watch?areas.filter(a=>visible(a.pos)):areas) as readonly Readonly<Area>[], floaters: (watch?this.floaters.filter(f=>visible(f.pos)):this.floaters) as readonly Readonly<Floater>[],
       camera: { ...this.camera }, player: this.presentationUnit(this.player), preview: this.skillPreview,
       recall: this.recallRemaining, world: WORLD, time: this.elapsed,
-      ...(this.sparkforgedBeams.length?{sparkforgedBeams:this.sparkforgedBeams.filter(beam=>beam.targetLifeId===this.jungleLifeId(beam.target)).map(beam=>({sequence:beam.sequence,sourceId:beam.source.id,targetId:beam.target.id,ageMs:this.logicalElapsedMs-beam.startedMs}))}:{}) };
+      ...(this.sparkforgedBeams.length?{sparkforgedBeams:this.sparkforgedBeams.filter(beam=>(!this.watch || this.watch.spotted('blue',beam.target.id)) && beam.targetLifeId===this.jungleLifeId(beam.target)).map(beam=>({sequence:beam.sequence,sourceId:beam.source.id,targetId:beam.target.id,ageMs:this.logicalElapsedMs-beam.startedMs}))}:{}) };
   }
 
   /** Explicit inspection snapshot. Avoid collecting source histories in the render loop. */

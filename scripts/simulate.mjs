@@ -7,9 +7,9 @@ import {heroes, loadSimulation, compileSimulation, simulate, measureProjection} 
 const {values} = parseArgs({options: {
   hero: {type: 'string', default: 'all'}, seconds: {type: 'string', default: '60'},
   seed: {type: 'string', default: '1'}, perf: {type: 'boolean', default: false}, out: {type: 'string'},
-  replay: {type: 'string'},
+  replay: {type: 'string'}, river: {type: 'boolean', default: false},
 }});
-if(values.replay&&process.argv.slice(2).some(a=>/^--(?:hero|seed|seconds)(?:=|$)/.test(a)))throw Error('--replay uses the saved hero, seed and frames; omit --hero/--seed/--seconds');
+if(values.replay&&process.argv.slice(2).some(a=>/^--(?:hero|seed|seconds|river)(?:=|$)/.test(a)))throw Error('--replay uses the saved hero, seed and frames; omit --hero/--seed/--seconds/--river');
 const selected = values.hero === 'all' ? heroes : [values.hero];
 const started = performance.now();
 const module = values.replay ? await compileSimulation("export{SimulationSession}from'../tools/interaction/simulation-session';") : await loadSimulation();
@@ -24,7 +24,7 @@ const results = (values.replay ? [null] : selected).map(hero => {
     report.replayDifference=result.difference;
     report.digest=createHash('sha256').update(result.session.fingerprint()).digest('hex');
     if(result.matched===false)process.exitCode=1;
-  }else ({game,report}=simulate(module.Game,{hero,seconds:Number(values.seconds),seed:Number(values.seed)}));
+  }else ({game,report}=simulate(module.Game,{hero,mode:values.river?'river':'practice',seconds:Number(values.seconds),seed:Number(values.seed)}));
   if (values.perf) {
     report.diagnostics = measureProjection(game, 'renderState');
     if (game.sceneState) report.scene = measureProjection(game, 'sceneState');

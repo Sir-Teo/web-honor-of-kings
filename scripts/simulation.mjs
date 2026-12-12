@@ -43,12 +43,12 @@ export function withSeed(seed, run) {
 }
 
 /** Full Game, including AI, lane waves and jungle. No renderer or disabled systems. */
-export function simulate(Game, {hero = 'angela', seconds = 60, seed = 1} = {}) {
+export function simulate(Game, {hero = 'angela', seconds = 60, seed = 1, mode = 'practice'} = {}) {
   if (!heroes.includes(hero)) throw new Error('Unknown hero: ' + hero);
   if (!Number.isFinite(seconds) || seconds <= 0 || seconds > 3600) throw new Error('seconds must be in (0, 3600]');
   if (!Number.isSafeInteger(seed) || seed < 0 || seed > 0xffffffff) throw new Error('seed must be a uint32');
   return withSeed(seed, () => {
-    const game = new Game(hero);
+    const game = new Game(hero,mode);
     const frames = Math.ceil(seconds * 1000 / 66);
     let completed = 0;
     const started = performance.now();
@@ -63,7 +63,7 @@ export function simulate(Game, {hero = 'angela', seconds = 60, seed = 1} = {}) {
     const simulationMs = performance.now() - started;
     const state = game.renderState();
     const digest = createHash('sha256').update(JSON.stringify(canonical({state, hud: game.snapshot()}))).digest('hex');
-    return {game, report: {hero, seed, requestedSeconds: seconds, simulatedSeconds: state.time,
+    return {game, report: {hero, seed, ...(game.watch ? {mode,winner:game.matchResult,captures:game.watch.snapshot().totals} : {}), requestedSeconds: seconds, simulatedSeconds: state.time,
       frames: completed, simulationMs, millisecondsPerFrame: simulationMs / completed,
       units: state.units.length, digest}};
   });

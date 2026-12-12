@@ -197,3 +197,26 @@ kbd { font: 10px Arial, sans-serif; }
 .native-body-inspector nav label { display: flex; align-items: center; margin-left: 0; white-space: nowrap; }
 .native-body-inspector input[type=range] { width: 150px; margin: 0 8px; }
 .native-body-inspector output { min-width: 48px; font-variant-numeric: tabular-nums; }
+
+.mode-pick { display:flex; border:1px solid #89aec44d; background:#051629bf; }
+.mode-pick button { padding:11px 20px; font-size:14px; color:#b8cfdf; background:none; border:none; }
+.mode-pick [aria-pressed=true] { background:linear-gradient(#c3955122,#c3955166); box-shadow:inset 0 -2px var(--gold); color:var(--gold-light); }
+.river-banner {
+  position:absolute; top:10px; left:50%; transform:translateX(-50%); display:grid; gap:3px;
+  background:linear-gradient(110deg,#051d31eb,#142d41e6); color:var(--gold-light); border:1px solid #d6b07d66;
+  padding:6px 13px; min-width:138px; font-size:13px;
+}
+.river-banner small { color:white; }
+.river-banner i { position:absolute; bottom:0; height:2px; background:currentColor; }
+.river-banner[data-team=blue] { color:#6de6ff; }
+.river-banner[data-team=red] { color:#ff9f8e; }
+@media (max-height:650px), (max-width:800px) {
+  .mode-pick button { padding:9px 11px; font-size:12px; }
+  .hero-roster .confirm-hero { letter-spacing:1px; font-size:13px; }
+  .river-banner { top:5px; min-width:110px; font-size:11px; padding:5px 9px; }
+}
+@media (max-width:700px) {
+  .river-banner { left:52%; }
+  .game-shell:has(.river-banner) .hud-actions { right:4px; top:45px; }
+  .game-shell:has(.river-banner) .lane-chip { left:calc(100% + 5px); }
+}

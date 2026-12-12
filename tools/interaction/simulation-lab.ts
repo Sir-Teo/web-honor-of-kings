@@ -6,6 +6,7 @@ import {formatReplayDifference,type ReplayDifference} from './simulation-compari
 import {NATIVE_MINION_ATTACK_SLOTS} from '../../src/native-minion-attack-profile';
 import {NATIVE_WAVE_UNITS} from '../../src/native-wave-profile';
 import {sourceToSimulation} from '../../src/native-layout';
+import {riverRadius,watchLabel} from '../../src/river-watch';
 import {MINION_COMMANDS} from './minion-basic-scenario';
 import {JUNGLE_COMMANDS,JUNGLE_LAB_OPTIONS,configuredJungleLabKey} from './jungle-attack-scenario';
 import {BROWSER_ARCANE_BOOTS_PROFILE} from '../../src/browser-arcane-boots-profile';
@@ -54,7 +55,7 @@ function configureControls(){
   if(c.jungleKey)jungleKey.value=c.jungleKey;
   duelTarget.value=c.duelTarget??'hero';
   if(!combat)worldHero=c.hero;
-  document.querySelector<HTMLElement>('#lane-controls')!.hidden=c.scenario!=='world';
+  document.querySelector<HTMLElement>('#lane-controls')!.hidden=c.scenario!=='world' && c.scenario!=='river';
   document.querySelector<HTMLElement>('#rank-control')!.hidden=!session.prepared&&!session.spin&&!session.duel;
   document.querySelector<HTMLElement>('#combat-controls')!.hidden=!session.prepared;
   document.querySelector<HTMLElement>('#cast-s1')!.hidden=c.scenario!=='angela-s2';
@@ -88,9 +89,13 @@ function show(message = '',difference:ReplayDifference|null=null) {
   const data={...session.report(message,diagnostics,state),replayDifference:difference},slow=data.slow;
   if(data.tactics){
     const order=data.tactics.order;
-    document.querySelector('#lane-status')!.textContent=order
+    const orders=order
       ? `Order · ${order.intent} ${order.lane} · Allies #${order.allies.join(' and #')}`
-      : 'No order · Allies follow their assigned lanes';
+      : data.river?'No order':'No order · Allies follow their assigned lanes';
+    const river=data.river;
+    document.querySelector('#lane-status')!.textContent=river
+      ? orders+' · '+river.site.name+' · '+watchLabel(river)+' · Captures '+river.totals.blue+'–'+river.totals.red
+      : orders;
   }
   const mismatch=document.querySelector<HTMLElement>('#replay-difference')!;
   mismatch.hidden=!difference;mismatch.textContent=difference?formatReplayDifference(difference):'';
@@ -207,6 +212,12 @@ function show(message = '',difference:ReplayDifference|null=null) {
   const mapPoint = (pos: {x: number; y: number}) => controlled
     ? {x: map.width / 2 + (pos.x - controlledCenter.x) / 480 * map.width, y: map.height / 2 + (pos.y - controlledCenter.y) / 480 * map.width}
     : {x: pos.x / scene.world.width * map.width, y: pos.y / scene.world.height * map.height};
+  if(data.river){
+    const w=data.river,p=mapPoint(w.site.pos);
+    ctx.strokeStyle=w.owner==='red'?'#ff8585':w.owner==='blue'?'#72deee':'#ffd083';
+    ctx.beginPath();ctx.ellipse(p.x,p.y,riverRadius*1.5*map.width/scene.world.width,riverRadius*map.height/scene.world.height,0,0,2*Math.PI);ctx.stroke();
+    ctx.fillStyle=ctx.strokeStyle;ctx.fillText(w.site.name+' · '+w.seconds+'s',p.x+8,p.y-12);
+  }
   if(minions&&data.minions?.route){const points=minions.source.routePoints!,current=data.minions.route.waypointIndex;
     ctx.beginPath();points.forEach((p,i)=>{const q=mapPoint(p);if(i===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);});ctx.strokeStyle='#63869b';ctx.stroke();
     points.forEach((p,i)=>{const q=mapPoint(p);ctx.fillStyle=i===current?'#ffe382':'#63869b';ctx.beginPath();ctx.arc(q.x,q.y,(i===current?5:3)*combatPixelScale,0,Math.PI*2);ctx.fill();
@@ -337,7 +348,7 @@ replayFile.addEventListener('change',()=>{
   });
 });
 const initialScenario = new URLSearchParams(location.search).get('scenario');
-if (initialScenario === 'angela-s2' || initialScenario === 'hou-yi-s2' || initialScenario === 'fountain' || initialScenario === 'arthur-s2'||initialScenario==='arthur-basic'||initialScenario==='recall-recovery'||initialScenario==='tower-siege'||initialScenario==='crystal-siege'||initialScenario==='minion-basic'||initialScenario==='jungle-attack'||initialScenario==='hero-duel') scenario.value = initialScenario;
+if (initialScenario === 'river' || initialScenario === 'angela-s2' || initialScenario === 'hou-yi-s2' || initialScenario === 'fountain' || initialScenario === 'arthur-s2'||initialScenario==='arthur-basic'||initialScenario==='recall-recovery'||initialScenario==='tower-siege'||initialScenario==='crystal-siege'||initialScenario==='minion-basic'||initialScenario==='jungle-attack'||initialScenario==='hero-duel') scenario.value = initialScenario;
 const initialHero=new URLSearchParams(location.search).get('hero');
 if(initialHero==='arthur'||initialHero==='angela'||initialHero==='hou-yi'){hero.value=initialHero;worldHero=initialHero;}
 const initialMinionKey=new URLSearchParams(location.search).get('minionKey');

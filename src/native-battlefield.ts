@@ -1,3 +1,4 @@
+import {mistPockets,mistRadius,riverRadius,watchGap} from './river-watch';
 import * as THREE from 'three';
 import {loadNativeJungleEntity,cloneNativeJungleEntity,disposeNativeJungleEntity,NativeJungleAnimator,nativeJungleModelForCfg,type NativeJungleEntity} from './native-jungle';
 import type {NativeConfiguredJungleKey} from './native-jungle-configured';
@@ -423,6 +424,29 @@ export class NativeBattlefield {
     }
     this.renderer.render(this.scene, this.camera);
     ctx.clearRect(0, 0, this.width, this.height);
+    const watch=state.watch;
+    if(watch) for(const pos of mistPockets) {
+      if(watchGap(pos,state.camera)>400)continue;
+      ctx.save();
+      this.worldRadiusRing(ctx,pos,mistRadius*110.894/state.world.height,state,'#bf9cff',true);
+      const p=this.project(pos,state,.15);
+      ctx.fillStyle='#edf1ff';ctx.shadowColor='#382362';ctx.shadowBlur=5;
+      ctx.font='bold 12px "Native HOK Text", sans-serif';ctx.textAlign='center';ctx.fillText('Mist',p.x,p.y);
+      ctx.restore();
+    }
+    if(watch && watchGap(watch.site.pos,state.camera)<440) {
+      const pos=watch.site.pos,p=this.project(pos,state,1.1);
+      const color=watch.contested?'#ffab63':watch.owner==='blue'?'#65eaff':watch.owner==='red'?'#ff8386':'#ffe196';
+      ctx.save();
+      if(!watch.active && !watch.owner)ctx.setLineDash([5,7]);
+      this.worldRadiusRing(ctx,pos,riverRadius*110.894/state.world.height,state,color,true);
+      ctx.setLineDash([]);
+      this.worldRadiusRing(ctx,pos,5.1,state,color+'99');
+      ctx.fillStyle=color;ctx.shadowColor='#051425';ctx.shadowBlur=6;ctx.textAlign='center';
+      ctx.font='bold 22px sans-serif';ctx.fillText('✦',p.x,p.y);
+      ctx.font='bold 12px "Native HOK Text", sans-serif';ctx.fillText(watch.site.name,p.x,p.y+16);
+      ctx.restore();
+    }
     for (const area of state.areas) {
       if (area.kind === 'beam') {
         if(this.beamVisuals&&isAngela(area.source))continue;

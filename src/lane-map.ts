@@ -1,19 +1,22 @@
+import {watchLabel,riverRadius,mistPockets,mistRadius} from './river-watch';
 import type { Game } from './game';
 import { closestLane, laneRoutes, lanes, type LaneCall } from './practice-lanes';
 import type { Lane, Point, Team } from './types';
 import './lane-map.css';
 
 type Scene = ReturnType<Game['sceneState']>;
+type Marker = Pick<Scene['units'][number], 'id'|'kind'|'team'|'dead'|'pos'|'player'|'hp'|'maxHp'>;
+export type MapScene = {world:Scene['world'];units:readonly Marker[];player:Marker;watch?:Scene['watch']};
 type Status = ReturnType<Game['laneStatus']>;
 const names = { top: 'Top', mid: 'Mid', bottom: 'Bottom' };
 const gold = '#ffe29a', blue = '#60deff', red = '#ff7678';
 const title = (order: LaneCall) => (order.intent === 'push' ? 'Push ' : 'Defend ') + names[order.lane];
 
-function draw(ctx: CanvasRenderingContext2D, scene: Scene, status: Status, selected?: Lane) {
-  const large = !!selected, order = status.order;
-  const lane = selected ?? order?.lane;
-  const focus = status.lanes.find(row => row.lane === lane);
-  const active = order && status.lanes.find(row => row.lane === order.lane)?.[order.intent === 'push' ? 'red' : 'blue'];
+export function drawLaneMap(ctx: CanvasRenderingContext2D, scene: MapScene, status: Status | null, selected?: Lane) {
+  const large = !!selected, order = status?.order;
+  const lane = status ? selected ?? order?.lane : undefined;
+  const focus = status?.lanes.find(row => row.lane === lane);
+  const active = order && status?.lanes.find(row => row.lane === order.lane)?.[order.intent === 'push' ? 'red' : 'blue'];
   // Both canvases use the same normalized terrain. Reserve a margin on the
   // large map so a tower's HP bar stays visible even at the edge of a lane.
   const inset = large ? 21 : 0;
@@ -23,6 +26,16 @@ function draw(ctx: CanvasRenderingContext2D, scene: Scene, status: Status, selec
   ctx.scale(ctx.canvas.width / 400, ctx.canvas.height / 400);
   ctx.fillStyle = large ? '#06172994' : '#06172944';
   ctx.fillRect(0,0,400,400);
+  if (scene.watch) {
+    // Nonzero fill unites overlapping friendly vision circles.
+    ctx.fillStyle=large?'#010a1988':'#010a19b8';ctx.fillRect(0,0,400,400);
+    ctx.beginPath();
+    for(const s of scene.watch.sight) {
+      const r=s.radius*(400-2*inset)/scene.world.height;
+      ctx.moveTo(x(s.pos)+r,y(s.pos));ctx.arc(x(s.pos),y(s.pos),r,0,2*Math.PI);
+    }
+    ctx.fillStyle='#76ced844';ctx.fill();
+  }
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
   for (const name of lanes) {
@@ -38,13 +51,40 @@ function draw(ctx: CanvasRenderingContext2D, scene: Scene, status: Status, selec
   function circle(px: number, py: number, radius: number) {
     ctx.beginPath(); ctx.arc(px,py,radius,0,Math.PI * 2);
   }
-  function marker(unit: Scene['units'][number]) {
+  if (scene.watch) {
+    for (const mist of mistPockets) {
+      circle(x(mist),y(mist),mistRadius*(400-2*inset)/scene.world.height);
+      ctx.fillStyle='#9983f68a';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#ddccff';ctx.stroke();
+    }
+    const w=scene.watch,p=w.site.pos,px=x(p),py=y(p);
+    const color=w.owner==='blue'?blue:w.owner==='red'?red:w.contested?'#ff9668':gold;
+    const size=riverRadius*(400-2*inset)/scene.world.height;
+    ctx.strokeStyle=color;ctx.lineWidth=3;circle(px,py,size);ctx.stroke();
+    ctx.fillStyle='#081826';ctx.fill();
+    ctx.fillStyle=color;ctx.font='bold 21px sans-serif';ctx.textAlign='center';
+    ctx.fillText(w.active?'✦':w.owner?'◉':'◇',px,py+7);
+    if(w.progress && !w.owner) {
+      ctx.beginPath();ctx.arc(px,py,size+5,-Math.PI/2,-Math.PI/2+2*Math.PI*w.progress/100);
+      ctx.strokeStyle=w.leading==='blue'?blue:red;ctx.stroke();
+    }
+    if(w.guestTarget) {
+      const d=w.guestTarget;
+      ctx.strokeStyle='#a8fd83';ctx.lineWidth=2;circle(x(d),y(d),10);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(x(d)-5,y(d));ctx.lineTo(x(d)+5,y(d));
+      ctx.moveTo(x(d),y(d)-5);ctx.lineTo(x(d),y(d)+5);ctx.stroke();
+    }
+  }
+  function marker(unit: Marker) {
     const px = x(unit.pos), py = y(unit.pos), color = unit.team === 'blue' ? blue : red;
     ctx.strokeStyle = '#041321'; ctx.lineWidth = 2;
     ctx.fillStyle = unit.player ? '#c2ff70' : color;
     if (unit.kind === 'hero' || unit.kind === 'minion') {
       const radius = unit.kind === 'minion' ? (large ? 3.6 : 4.5) : unit.player ? 10 : 8;
       circle(px,py,radius); ctx.fill(); ctx.stroke();
+      if (large && unit.kind==='hero' && unit.hp<unit.maxHp) {
+        ctx.fillStyle='#05101e'; ctx.fillRect(px-11,py-radius-9,22,5);
+        ctx.fillStyle=unit.player?'#c2ff70':color;ctx.fillRect(px-10,py-radius-8,20*unit.hp/unit.maxHp,3);
+      }
       if (unit.player || order?.allies.includes(unit.id)) {
         circle(px,py,radius+2); ctx.strokeStyle = unit.player ? '#fff' : gold; ctx.stroke();
       }
@@ -100,7 +140,7 @@ export function mountLaneMap(game: Game, mini: CanvasRenderingContext2D, close: 
         <button class="lane-close" aria-label="Close lane commands">×</button>
         <header><small>5v5 &nbsp; / &nbsp; LIVE</small><h2 id="lane-heading">Lane command</h2></header>
         <div class="lane-picks">${lanes.map(l => `<button data-lane="${l}">${names[l]}</button>`).join('')}</div>
-        <p>Send two allies to a lane. Orders stay active until changed or released.</p>
+        <p>${game.watch?'Hold ✦ for 5s for team gold and sight. Violet mist hides heroes until they deal damage or enemies close in.':'Send two allies to a lane. Orders stay active until changed or released.'}</p>
         ${action('red','Push')}${action('blue','Defend')}
         <footer><span></span><button class="lane-release">Release</button></footer>
       </div>
@@ -113,11 +153,19 @@ export function mountLaneMap(game: Game, mini: CanvasRenderingContext2D, close: 
   const release = dialog.querySelector<HTMLButtonElement>('.lane-release')!;
   const picks = [...dialog.querySelectorAll<HTMLButtonElement>('[data-lane]')];
   let selected: Lane = 'mid';
+  const river=shell.querySelector<HTMLElement>('.river-banner');
   let latest: Scene | undefined;
   let terrain: HTMLCanvasElement | undefined;
 
   function paint(refreshMini = false) {
     const status = game.laneStatus(), order = status.order;
+    if(river && latest?.watch) {
+      const w=latest.watch;
+      river.dataset.team=w.owner ?? w.leading ?? 'neutral';
+      river.querySelector('b')!.textContent=(w.concealed?'Concealed':w.site.name) + (w.guestId ? ' · Duo' : '');
+      river.querySelector('small')!.textContent=watchLabel(w);
+      river.querySelector('i')!.style.width=(w.active?w.progress:0)+'%';
+    }
     assigned = order?.allies ?? [];
     const current = order ? title(order) : 'Lane command';
     const alert = status.lanes.find(row => row.blue?.pressure);
@@ -130,11 +178,11 @@ export function mountLaneMap(game: Game, mini: CanvasRenderingContext2D, close: 
     if (detail.textContent !== note) detail.textContent = note;
     label.classList.toggle('threat', !!alert && !order);
     detail.classList.toggle('threat', !!alert);
-    if (refreshMini && latest) draw(mini, latest, status);
+    if (refreshMini && latest) drawLaneMap(mini, latest, status);
     if (!dialog.open || !latest) return;
     ctx.fillStyle = '#0d2232'; ctx.fillRect(0,0,800,800);
     if (terrain) ctx.drawImage(terrain,42,42,716,716);
-    draw(ctx,latest,status,selected);
+    drawLaneMap(ctx,latest,status,selected);
     const row = status.lanes.find(r => r.lane === selected)!;
     for (const [i, button] of picks.entries()) {
       button.setAttribute('aria-pressed', String(button.dataset.lane === selected));
@@ -173,6 +221,7 @@ export function mountLaneMap(game: Game, mini: CanvasRenderingContext2D, close: 
       y: map((event.clientY - rect.top)/rect.height) * latest.world.height }));
   };
   return {
+    terrain:()=>terrain,
     isAssigned(id: number) { return assigned.includes(id); },
     open() {
       selected = game.laneStatus().order?.lane ?? latest?.player.lane ?? 'mid';
