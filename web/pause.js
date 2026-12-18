@@ -1,4 +1,4 @@
-import {captivatePenalty} from './daji.js'
+import {captivatePenalty,dajiDamage,reductionPerStack} from './daji.js'
 import {bounty} from './rewards.js'
 import {timeReduction,timeSpeed} from './sun-bin.js'
 import {arcana,summary} from './arcana.js'
@@ -22,12 +22,13 @@ function skillList(g,desktop){
   const skills=h.skills.map(([title,,text],i)=>{
     const rank=p.ranks[i]
     const detail=[rank?'Rank '+rank:'Unlock at Lv. '+(i===2?4:2),+g.cooldown(p,i).toFixed(2)+'s cooldown']
+    if(h.id===109&&rank)detail.push(Math.round(dajiDamage(p,i))+(i===2?' damage per heart':' damage'))
     if(p.maxMana)detail.push(h.cost[i]+' MP')
     if(rank)detail.push(g.canRecast(p,i)?'Recast':state(p.cd[i]))
     return row(skillIcon(h,i),desktop?'QER'[i]:['I','II','III'][i],title,detail.join(' · '),text)
   })
   return [
-    row(passiveIcon(h),'P',name,'Passive',description),
+    row(passiveIcon(h),'P',name,h.id===109?'Passive · −'+reductionPerStack(p)+' magic defense per stack':'Passive',description),
     ...skills,
     ...(h.id===153?[row('',desktop?'T':'IV','Shadow','24s cooldown · '+state(p.shadowReady),'Enter stealth after 1.5s. Attacking or staying near an enemy hero for 3s reveals you.')]:[]),
     ...(p.roam?.skill?[row(`<img src="assets/items/${p.roam.id}.png" alt="">`, '',p.roam.skill.name,

@@ -92,7 +92,7 @@ export function placeBars(entries,player,t){
   const placed=[]
   for(const bar of entries){
     const {u,x,y,width}=bar,k=Math.max(.32,width/186)
-    const top=status(u,t)?30:Math.ceil(17*k)+2,bottom=Math.ceil(43*k)+2
+    const top=status(u,t)?30:Math.ceil(17*k)+2,bottom=Math.ceil((u.captivated>t?80:43)*k)+2
     const neighbors=placed.filter(b=>Math.abs(b.x-x)<246*k)
     const options=[y]
     for(const b of neighbors){

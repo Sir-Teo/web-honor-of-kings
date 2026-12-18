@@ -50,7 +50,7 @@ async function main(){
       assert.equal(await p.locator('.bio h1').textContent(),name)
       const portraits=sel=>p.locator(sel).evaluateAll(nodes=>nodes.map(n=>n.src))
       const lineup=await portraits('.ally img')
-      const iconCount=[0,3,3,3,3,0,0,2,0,2,0,0,0,0,0,0,1,1,0,3,3][n]||0
+      const iconCount=[0,3,3,3,3,0,0,2,3,2,0,0,0,0,0,0,1,1,0,3,3][n]||0
       assert.equal(await p.locator('.skills button:not(.passive) img').count(),iconCount)
       for(const skill of await p.locator('.skills button').all())await skill.tap()
       const passive=await p.textContent('#description b')

@@ -4,10 +4,14 @@ export function captivatePenalty(v,t){
   return v.captivated>t?v.stacksMagic*v.resistPerStack:0
 }
 
-export function castDaji(g,u,i,{start,v,target,nearby,hit}){
+export const reductionPerStack=u=>Math.round(36+36*(u.level-1)/14)
+export function dajiDamage(u,i){
   const rank=u.ranks[i]-1,magic=u.magic||0
-  const power=[570+65*rank+1.2*magic,285+35*rank+.66*magic,325+80*rank+.75*magic][i]
-  const reduction=Math.round(36+36*(u.level-1)/14)
+  return [570+65*rank+1.2*magic,285+35*rank+.66*magic,325+80*rank+.75*magic][i]
+}
+
+export function castDaji(g,u,i,{start,v,target,nearby,hit}){
+  const power=dajiDamage(u,i),reduction=reductionPerStack(u)
   const struck=new Set()
   function impact(e){
     if(!e.hp||e.returning||e.invulnerable>g.time)return

@@ -14,7 +14,7 @@ import {bossName} from './river.js'
 import {landscape,surface} from './terrain.js'
 import * as T from './lib/three.module.min.js'
 import {bodyFactory,loadBody,motion,animate,setArmor,shieldOrbit} from './models.js'
-import {action,art,basicAttacks} from './heroes.js'
+import {action,art,basicAttacks,dajiEffects} from './heroes.js'
 
 const colors=['#5ad5ff','#ff5c60']
 const tex=async key=>{
@@ -80,6 +80,11 @@ export async function field(root,game,report=()=>{}){
     img.src='assets/defense-'+name+'.png'
     return img
   })
+  const hearts=active.some(h=>h.id===109)?dajiEffects.map(key=>{
+    const img=new Image()
+    img.src='assets/'+key+'.png'
+    return img
+  }):[]
   const hourglass=new Image()
   if(active.some(h=>h.id===118))hourglass.src='assets/hourglass.png'
   const recallRing=new Image()
@@ -562,7 +567,16 @@ export async function field(root,game,report=()=>{}){
     const crowded=sorted.some(b=>b.u.team!==player.team&&Math.abs(b.x-w/2)<w*.17&&b.y>h*.12&&b.y<h*.32)
     root.classList.toggle('crowded',crowded)
     root.classList.toggle('leaping',!!player.halberd)
-    for(const b of sorted)drawHealth(ctx,b.u,b.x,b.y,b.width)
+    for(const b of sorted){
+      drawHealth(ctx,b.u,b.x,b.y,b.width)
+      if(b.u.captivated>t&&hearts[2]?.naturalWidth){
+        const size=Math.max(19,b.width*.26)
+        const right=Math.max(size*1.5,Math.min(w,b.x+b.width/2))
+        const top=b.y+Math.max(.32,b.width/186)*30
+        for(let j=0;j<b.u.stacksMagic;j++)
+          ctx.drawImage(hearts[2],right-(j+1.5)*size*.5,top-size*.2,size,size)
+      }
+    }
     radar.frame(cx,cy,w/s,h/s/aspect)
     for(const u of game.heroes)if(u!==player&&!hidden.has(u))radar.marker(u,colors[u.team])
     if(player.hp)radar.marker(player,'#b2ff65')
@@ -657,6 +671,23 @@ export async function field(root,game,report=()=>{}){
     }
     for(const sun of game.sunArrows){
       if(sun.u.team===player.team||inSight(game,sun,player.team))drawShaft(sun,sun.dx,sun.dy,3*s)
+    }
+    for(const shot of game.dajiShots){
+      const img=hearts[shot.i]
+      if(!img?.naturalWidth||!inSight(game,shot,player.team))continue
+      const [x,y]=screen(shot,1.35)
+      ctx.save()
+      ctx.translate(x,y)
+      if(!shot.i){
+        ctx.scale(1,aspect)
+        ctx.rotate(Math.atan2(shot.dy,shot.dx))
+        const r=shot.width*s*1.4
+        ctx.drawImage(img,-1.5*r,-r,2*r,2*r)
+      }else{
+        const size=Math.max(30,s*(shot.i===1?3.6:3))
+        ctx.drawImage(img,-size/2,-size/2,size,size)
+      }
+      ctx.restore()
     }
     for(const shot of game.shots){
       if(!inSight(game,shot,player.team))continue
