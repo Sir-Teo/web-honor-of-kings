@@ -1,3 +1,4 @@
+import {qiaoDamage} from './xiao-qiao.js'
 import {captivatePenalty,dajiDamage,reductionPerStack} from './daji.js'
 import {bounty} from './rewards.js'
 import {timeReduction,timeSpeed} from './sun-bin.js'
@@ -22,6 +23,7 @@ function skillList(g,desktop){
   const skills=h.skills.map(([title,,text],i)=>{
     const rank=p.ranks[i]
     const detail=[rank?'Rank '+rank:'Unlock at Lv. '+(i===2?4:2),+g.cooldown(p,i).toFixed(2)+'s cooldown']
+    if(h.id===106&&rank)detail.push(Math.round(qiaoDamage(p,i))+(i===1?' damage':' first hit'))
     if(h.id===109&&rank)detail.push(Math.round(dajiDamage(p,i))+(i===2?' damage per heart':' damage'))
     if(p.maxMana)detail.push(h.cost[i]+' MP')
     if(rank)detail.push(g.canRecast(p,i)?'Recast':state(p.cd[i]))
@@ -56,6 +58,7 @@ function stats(g){
   if(p.jungle?.limit)list.push(['Jungle rewards',p.hunts+' / '+p.jungle.limit])
   const penalty=captivatePenalty(p,g.time)
   if(penalty)list.push(['Captivate','−'+penalty+' magic defense · '+Math.ceil(p.captivated-g.time)+'s'])
+  if(p.breeze>g.time)list.push(['Encouraging Thoughts','+25% speed · '+Math.ceil(p.breeze-g.time)+'s'])
   if(p.hero.id===105)list.push(['Battle Spirit',Math.floor(p.spirit)+'%'])
   if(p.hero.id===537)list.push(['Thunder Resolve',(p.resolve||0)+' / 6'])
   list.push(['XP',p.level===15?'Max level':Math.floor(p.xp)+' / '+(120+p.level*20)],

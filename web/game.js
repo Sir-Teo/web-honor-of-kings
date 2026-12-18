@@ -1,3 +1,4 @@
+import {advanceFan,castQiao} from './xiao-qiao.js'
 import {advanceDaji,castDaji,captivatePenalty} from './daji.js'
 import {covered,engageCrystal,repairCrystal,siege} from './structures.js'
 import {contribute,awardDefeat,support,disable} from './rewards.js'
@@ -478,6 +479,7 @@ export class Match{
     v.flux=null;v.bomb?.explode()
     if(v.armorHealth){v.max-=v.armorHealth;v.armorHealth=0;v.armorUntil=0}
     if(v.hero?.id===167){v.double=v.leap=null;v.shroud=v.leapSpeed=v.shroudSpeed=v.empowered=0}
+    v.fan=null;v.meteorUntil=v.breeze=0
     v.life++;this.reveal(v);v.shadowSpeed=v.fadeSpeed=0;v.dagger=null;v.captivated=0;v.burningUntil=0;v.blazeUntil=0;v.mark=null;v.burn=null
     if(v.boss||buildings(v)){
       const name=v.boss?bossName(v):v.kind==='base'?'Crystal':['','High ground tower','Inner tower','Outer tower'][v.tier]
@@ -785,7 +787,7 @@ export class Match{
       return true
     }
     if(!alive(u)||id!==129&&(u.stun>t||u.silence>t)||u.beam>t||!u.ranks[i])return false
-    if(u.halberd||u.oak||u.vault||u.tremor&&i!==0)return false
+    if(u.fan&&!i||u.halberd||u.oak||u.vault||u.tremor&&i!==0)return false
     if(id===538&&u.star?.returnAt>t&&i!==2)return false
     if(id===110&&i===2&&u.volley)return scatter(this,u)
     const bonusCast=this.canRecast(u,i)
@@ -897,37 +899,7 @@ export class Match{
         castDaji(this,u,i,{start,v,target,nearby,hit})
         break
       case 106:
-        if(!i){
-          // Recalculate the return path from the tip to the caster's new position.
-          const tip=shift(start,v,15)
-          const sweep=(from,to)=>{
-            const axis=dir(from,to),length=dist(from,to)
-            const along=e=>(e.x-from.x)*axis.x+(e.y-from.y)*axis.y
-            this.effect('line',from,to,'#ffb9dc',.36,1.2)
-            let n=0
-            for(const e of this.enemies(u,length+2,from).sort((a,b)=>along(a)-along(b))){
-              if(along(e)<0||along(e)>length)continue
-              if(Math.abs((e.x-from.x)*axis.y-(e.y-from.y)*axis.x)>2)continue
-              if(hit(e,3.3*Math.max(.5,1-.2*n)))n++
-            }
-          }
-          sweep(start,tip)
-          this.later(u,.42,()=>sweep(tip,u))
-        }
-        if(i===1)burst(shift(u,v,range),3.8,1.7,1.5)
-        if(i===2){
-          u.breeze=t+6
-          const hits=new Map()
-          for(let n=0;n<12;n++)this.later(u,n*.5,()=>{
-            const pool=nearby().filter(e=>(hits.get(e)||0)<4)
-            const heroes=pool.filter(e=>e.hero)
-            const e=this.sample(heroes.length?heroes:pool)
-            if(!e)return
-            const count=hits.get(e)||0
-            this.effect('ring',e,e,'#ffd5ed',.4,2.2)
-            if(hit(e,count?1.1:2.2))hits.set(e,count+1)
-          })
-        }
+        castQiao(this,u,i,{v,range,shift,hit,nearby})
         break
       case 167:
         castWukong(this,u,i,v,dash,hit)
@@ -1104,10 +1076,12 @@ export class Match{
       if(u.hero?.id===153&&v.hero&&d>8&&!u.hiddenUntil&&!u.fade)this.shadow(u)
       if(u.hero?.id===538&&spearCount(u,t)===3&&d<=spearForms[3].reach){this.attack(u,v);return}
       if(u.hero&&(!buildings(v)||u.hero.id===114)&&t>u.busy&&d<(u.range>5?12:7)){
-        for(const i of u.hero.id===184?[1]:u.hero.id===109?[1,2,0]:[2,0,1]){
+        const rotation=u.hero.id===184?[1]:u.hero.id===109?[1,2,0]:u.hero.id===106?[1,0,2]:[2,0,1]
+        for(const i of rotation){
+          if(u.hero.id===106&&i===2&&(!v.hero||d>11))continue
           if(i===2&&(u.hero.id===169&&!v.hero||u.volley&&d>3))continue
           const aim=[152,112,117,123,129,110].includes(u.hero.id)?null:dir(u,v)
-          if(u.hero.id===169)aim.distance=d
+          if(u.hero.id===169||u.hero.id===106)aim.distance=d
           if(this.cast(u,i,aim))return
         }
       }
@@ -1143,6 +1117,7 @@ export class Match{
     for(const job of work)if(job.u.life===job.life){
       if(job.at<=t)job.fn();else this.queue.push(job)
     }
+    for(const u of this.heroes)if(u.fan)advanceFan(this,u,dt)
     advanceDaji(this,dt)
     advanceNotes(this,dt)
     advanceTimeShots(this,dt)

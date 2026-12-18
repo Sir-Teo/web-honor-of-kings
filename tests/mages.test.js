@@ -78,30 +78,77 @@ test('Daji needs a nearby enemy for targeted abilities',()=>{
   assert.equal(p.mana,p.maxMana)
 })
 
-test('fan hits twice and deals less damage to later targets on each pass',()=>{
-  const {g,p,e}=duel(106),far=g.heroes.find(u=>u.team&&u.hero.id===142)
-  Object.assign(far,{x:61,y:50,stun:10})
+test('fan travels both ways with progressive falloff to half damage',()=>{
+  const {g,p,e}=duel(106)
+  g.bot=()=>{}
+  const far=g.add(1,'minion',{x:61,y:50},4000,0,2)
+  p.magic=100;p.ranks[0]=2
   g.cast(p,0,{x:1,y:0})
-  const damage=e.max-e.hp
-  assert.ok(Math.abs(far.max-far.hp-damage*.8)<.001)
-  assert.equal(p.breeze,2)
-  for(let i=0;i<14;i++)g.tick(1/30)
-  assert.ok(Math.abs(e.max-e.hp-damage*1.8)<.001)
-  assert.ok(Math.abs(far.max-far.hp-damage*1.8)<.001)
+  g.tick(.5)
+  assert.equal(e.hp,e.max)
+  g.tick(.1)
+  const damage=715
+  assert.equal(e.max-e.hp,damage)
+  assert.equal(p.breeze,2.6)
+  assert.equal(far.hp,far.max)
+  g.tick(.2)
+  assert.equal(far.max-far.hp,damage*.8)
+  g.tick(.5)
+  assert.equal(e.max-e.hp,damage*1.5)
+  assert.ok(Math.abs(far.max-far.hp-damage*1.4)<.001)
+  assert.equal(p.fan,null)
 })
 
-test('meteor storm prioritizes heroes and caps hits per enemy at four',()=>{
+test('moving after the turn redirects the fan into a new target',()=>{
   const {g,p,e}=duel(106)
+  g.bot=()=>{}
+  const other=g.add(1,'minion',{x:56,y:56},4000,0,2)
+  g.cast(p,0,{x:1,y:0})
+  g.tick(.85)
+  assert.equal(p.fan.left,0)
+  const before=e.hp
+  p.y=60
+  g.tick(.6)
+  assert.equal(p.fan,null)
+  assert.equal(e.hp,before)
+  assert.ok(other.hp<other.max)
+})
+
+test('whirlwind launches only targets still in its area after the windup',()=>{
+  const {g,p,e}=duel(106)
+  g.bot=()=>{}
+  p.magic=200
+  const escaped=g.add(1,'minion',e,1000,0,2)
+  const immune=g.add(1,'minion',e,1000,0,2)
+  immune.indomitable=2;e.stun=0
+  g.cast(p,1,{x:1,y:0,distance:6})
+  g.tick(.2)
+  assert.equal(e.hp,e.max)
+  escaped.y+=6
+  g.tick(.1)
+  assert.equal(e.hp,e.max-400)
+  assert.equal(e.launchedUntil,e.stun)
+  assert.equal(e.launchDuration,1.5)
+  assert.equal(escaped.hp,escaped.max)
+  assert.equal(immune.hp,600)
+  assert.equal(immune.launchedUntil,undefined)
+})
+
+test('meteor storm prioritizes heroes, halves repeats and caps hits per enemy at four',()=>{
+  const {g,p,e}=duel(106)
+  g.bot=()=>{}
   const minion=g.add(1,'minion',{x:51,y:50},5000,50,3)
-  minion.stun=10
+  p.magic=100
   g.cast(p,2)
-  for(let i=0;i<55;i++)g.tick(1/30)
+  g.tick(.05)
+  assert.equal(e.hp,e.max)
+  assert.equal(p.breeze,6)
+  for(let i=0;i<56;i++)g.tick(1/30)
   assert.equal(minion.hp,minion.max)
-  const afterFour=e.hp
-  assert.ok(afterFour<e.max)
-  for(let i=0;i<120;i++)g.tick(1/30)
-  assert.equal(e.hp,afterFour)
-  assert.ok(minion.hp<minion.max)
+  assert.equal(e.hp,e.max-1250)
+  for(let i=0;i<130;i++)g.tick(1/30)
+  assert.equal(e.hp,e.max-1250)
+  assert.equal(minion.hp,minion.max-1250)
 })
 
 test('Angela passes through a wave, stops at the first hero and reduces repeat damage',()=>{

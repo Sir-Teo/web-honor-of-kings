@@ -1,0 +1,79 @@
+import {shape} from './aim.js'
+
+export function qiaoDamage(u,i){
+  const rank=u.ranks[i]-1,magic=u.magic||0
+  return [585+50*rank+.8*magic,300+40*rank+.5*magic,400+100*rank+magic][i]
+}
+
+export function castQiao(g,u,i,{v,range,shift,hit,nearby}){
+  const spec=shape(u.hero,i),power=qiaoDamage(u,i)
+  if(!i){
+    // Prop1 swings forward at frame 12 of the 30 fps Spell1 clip.
+    u.fan={release:g.time+12/30,dx:v.x,dy:v.y,left:spec.reach,width:spec.width,
+      seen:new Set(),hits:0,hit,power}
+    return
+  }
+  if(i===1){
+    const center=shift(u,v,range)
+    g.effect('whirlwind',center,center,'#ffadeb',1.8,spec.width)
+    g.later(u,.3,()=>{
+      for(const e of g.enemies(u,spec.width,center)){
+        if(!hit(e,1,1.5,0,false,power)||!e.hp||e.indomitable>g.time)continue
+        e.launchDuration=1.5*(e.rageUntil>g.time?.85:1)
+        e.launchedUntil=g.time+e.launchDuration
+      }
+    })
+    return
+  }
+  u.breeze=u.meteorUntil=g.time+6
+  const hits=new Map()
+  for(let n=0;n<12;n++)g.later(u,n*.5,()=>{
+    const pool=nearby().filter(e=>(hits.get(e)||0)<4)
+    const heroes=pool.filter(e=>e.hero)
+    const e=g.sample(heroes.length?heroes:pool)
+    if(!e)return
+    const life=e.life
+    g.effect('meteor',e,e,'#ffd5ed',.25)
+    g.fx.at(-1).target=e
+    g.later(u,.25,()=>{
+      if(!e.hp||life!==e.life||e.returning)return
+      const count=hits.get(e)||0
+      if(hit(e,1,0,0,false,count?power*.5:power)){
+        hits.set(e,count+1)
+        g.effect('ring',e,e,'#ffd5ed',.3,1.5)
+      }
+    })
+  })
+}
+
+function sweep(g,u,f,step){
+  const along=e=>(e.x-f.x)*f.dx+(e.y-f.y)*f.dy
+  const candidates=g.enemies(u,step+f.width,f).filter(e=>!f.seen.has(e)&&!e.returning)
+  for(const e of candidates.sort((a,b)=>along(a)-along(b))){
+    if(along(e)<0||along(e)>step||Math.abs((e.x-f.x)*f.dy-(e.y-f.y)*f.dx)>f.width)continue
+    f.seen.add(e)
+    if(f.hit(e,1,0,0,false,f.power*Math.max(.5,1-.2*f.hits)))f.hits++
+  }
+  f.x+=step*f.dx;f.y+=step*f.dy
+}
+
+export function advanceFan(g,u,dt){
+  const f=u.fan
+  if(g.time<f.release)return
+  if(f.x==null){f.x=u.x;f.y=u.y}
+  let travel=Math.min(dt,g.time-f.release)*36
+  if(f.left>0){
+    const step=Math.min(f.left,travel)
+    sweep(g,u,f,step)
+    travel-=step;f.left-=step
+    if(f.left>0)return
+    f.seen.clear()
+  }
+  // Re-aim every frame, including after Flash or an abrupt change in direction.
+  const dx=u.x-f.x,dy=u.y-f.y,d=Math.hypot(dx,dy)
+  if(d&&travel>0){
+    f.dx=dx/d;f.dy=dy/d
+    sweep(g,u,f,Math.min(d,travel))
+  }
+  if(d<=travel)u.fan=null
+}
