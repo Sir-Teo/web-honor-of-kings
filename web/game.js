@@ -1,3 +1,4 @@
+import {maxLevel,maxRank,skillOrder,defaultOrder,nextSkill,xpNeeded} from './skill-order.js'
 import {recallDuration} from './recall.js'
 import {combatNumber} from './combat-text.js'
 import {castGaruda,advanceFeathers,wingSpeed,scatter,keenFeathers,clearDread,flee} from './garuda.js'
@@ -98,7 +99,11 @@ export class Match{
         }
         refreshGear(u)
         if(hero.id===152)iceShield(u)
-        if(!team&&!i)this.player=u
+        if(!team&&!i){
+          this.player=u
+          u.skillOrder=skillOrder(hero,settings)
+          if(u.skillOrder[0]===1)u.ranks=[0,1,0]
+        }
       })
     }
     this.heroes=this.units.filter(u=>u.hero)
@@ -694,8 +699,7 @@ export class Match{
   }
   canUpgrade(u,i){
     if(u.points<1||!Number.isInteger(i)||i<0||i>2)return false
-    const limit=i===2?Math.floor(u.level/4):Math.min(6,Math.ceil(u.level/2))
-    return u.ranks[i]<limit
+    return u.ranks[i]<maxRank(u.level,i)
   }
   upgrade(u,i){
     if(!this.canUpgrade(u,i))return false
@@ -703,9 +707,12 @@ export class Match{
     if(u===this.player)this.notice(u.hero.skills[i][0]+' · Rank '+u.ranks[i])
     return true
   }
+  suggestedSkill(u){
+    if(u.points)return nextSkill(u.ranks,u.level,u.skillOrder||defaultOrder)
+  }
   autoUpgrade(u){
     while(u.points>0){
-      const i=[2,0,1].find(i=>this.canUpgrade(u,i))
+      const i=this.suggestedSkill(u)
       if(i===undefined)break
       this.upgrade(u,i)
     }
@@ -1254,8 +1261,9 @@ export class Match{
       if(u.hero){
         if(u.summonUntil&&(!u.hp||t>=u.summonUntil||u!==this.player&&t>=u.summonUntil-57))deployNearest(this,u)
         u.gold+=dt*3;u.xp+=dt*4
-        if(u.xp>=120+u.level*20&&u.level<15){
-          u.xp-=120+u.level*20;u.level++
+        while(u.level<maxLevel&&u.xp>=xpNeeded(u.level)){
+          u.xp-=xpNeeded(u.level);u.level++
+          u.levelAt=t
           refreshGear(u)
           if(!u.points)u.autoAt=t+6
           u.points++

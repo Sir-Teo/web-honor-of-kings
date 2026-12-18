@@ -1,3 +1,4 @@
+import {skillOrder} from './skill-order.js'
 import {commonSkills,recommended} from './common.js'
 import {buildFor} from './equipment.js'
 import {pageFor} from './arcana.js'
@@ -22,6 +23,7 @@ export function loadoutPages(hero,settings){
     const page={builds:{},spells:{},arcana:{}}
     if(source?.builds?.[id])page.builds[id]=buildFor(hero,source.builds)
     if(source?.arcana?.[id])page.arcana[id]=pageFor(hero,source.arcana)
+    if(source?.orders?.[id])page.orders={[id]:skillOrder(hero,source)}
     page.spells[id]=spellFor(hero,source)
     return page
   })
@@ -30,8 +32,9 @@ export function loadoutPages(hero,settings){
 export function applyLoadout(hero,settings,pages,active){
   if(!valid(active)||pages.length!==loadoutCount)return false
   const id=hero.id
-  for(const key of ['builds','arcana','spells']){
-    const value=pages[active][key][id]
+  for(const key of ['builds','arcana','spells','orders']){
+    const value=pages[active][key]?.[id]
+    settings[key]??={}
     if(value==null)delete settings[key][id]
     else settings[key][id]=Array.isArray(value)?value.slice():value
   }
