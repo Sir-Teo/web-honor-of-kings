@@ -1,6 +1,7 @@
 import {dist} from './kits.js'
 
 export function setupRiver(g){
+  g.paths=[null,null]
   g.vanguards=[0,0]
   g.tempestWaves=[false,false]
   g.bosses=['overlord','tyrant'].map((buff,i)=>{
@@ -134,7 +135,10 @@ export function claimBoss(g,u,b){
     h.gold+=b.dark?120:70;h.xp+=b.dark?200:110
     if(tyrant){h.reign=g.time+90;h.boltReady=0;h.darkReign=b.dark}
   }
-  if(!tyrant)g.vanguards[u.team]=2
+  if(!tyrant){
+    g.vanguards[u.team]=2
+    if(b.dark&&u.hero)u.summonUntil=g.time+60
+  }
   g.notice((u.team?'Red':'Blue')+' defeated '+bossName(b)+(tyrant?' · Reign':' · 2 Vanguard waves'))
 }
 export function lightning(g,u,v){

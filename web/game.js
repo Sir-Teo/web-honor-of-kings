@@ -8,11 +8,8 @@ import {purchase,autoBuy} from './equipment.js'
 import {open,travel,waypoint} from './nav.js'
 import {heroes,teamFor,action} from './heroes.js'
 
-export const lanes=[
-  [[10,90],[5,75],[4,57],[4,31],[10,10],[30,4],[53,5],[75,5],[90,10]],
-  [[10,90],[19,81],[31,69],[41,59],[50,50],[59,41],[69,31],[81,19],[90,10]],
-  [[10,90],[25,95],[47,95],[73,95],[90,90],[96,69],[96,43],[95,25],[90,10]]
-].map(path=>path.map(([x,y])=>({x,y})))
+import {lanes,onPath,advanceFlight,deployNearest} from './shadow.js'
+export {lanes}
 export function unit(x,y){
   const d=Math.hypot(x,y)||1
   return {x:x/d,y:y/d}
@@ -215,8 +212,10 @@ export class Match{
       if(v.boss&&u.primalUntil>this.time)damage*=.4
     }
     if(v.invulnerable>this.time||!alive(v)||this.winner!==null||(!pure&&!magic&&v.immune>this.time))return
+    if(!pure&&onPath(this,v))damage*=.9
     if(buildings(v)){
       if(this.locked(v))return
+      if(onPath(this,u))damage*=1.1
       if(u.tempest&&v.kind==='tower'&&u.disrupted!==v){
         u.disrupted=v;v.stun=Math.max(v.stun,this.time+5)
         this.effect('ring',v,v,'#96e7ff',.7,3)
@@ -343,6 +342,7 @@ export class Match{
     }
     if(v.kind==='base'){this.winner=u.team;return}
     if(v.hero){
+      if(v.summonUntil)deployNearest(this,v)
       v.spirit=0;v.deaths++;v.deadUntil=this.time+6+v.level
       let killer=u.hero?u:null
       const contributors=[]
@@ -366,6 +366,11 @@ export class Match{
         m.siegeSlow=this.time+3;m.siegeSpeed=1-.3*(4-v.tier)
       }
       this.notice((v.team?'Enemy':'Allied')+' tower destroyed')
+    }
+    if(u.flight&&v.kind==='minion'){
+      const team=this.heroes.filter(h=>h.team===u.team)
+      for(const h of team)h.gold+=48*1.5/team.length
+      return
     }
     for(const a of this.heroes)if(a.team===u.team&&(a===u||v.kind==='tower'||dist(v,a)<17)){
       if(a===this.player&&!v.hero)this.cue(a,v.kind==='tower'?'large':'gold')
@@ -814,6 +819,7 @@ export class Match{
     this.time+=dt
     const t=this.time
     riverPhase(this)
+    for(const path of this.paths)if(path&&path.until<=t)this.paths[path.team]=null
     if(this.scouts.length)this.scouts=this.scouts.filter(s=>s.until>t)
     if(t>=this.wave)this.spawnWave()
     const work=this.queue;this.queue=[]
@@ -852,6 +858,7 @@ export class Match{
       if(u.boss){riverTick(this,u,dt);continue}
       if(u.buff){this.golem(u,dt);continue}
       if(u.hero){
+        if(u.summonUntil&&(!u.hp||t>=u.summonUntil||u!==this.player&&t>=u.summonUntil-57))deployNearest(this,u)
         u.gold+=dt*3;u.xp+=dt*4
         if(u.xp>=120+u.level*20&&u.level<15){
           u.xp-=120+u.level*20;u.level++;u.max+=230;u.atk+=14
@@ -913,6 +920,7 @@ export class Match{
       }
       if(!alive(u))continue
       if(buildings(u)){this.defend(u);continue}
+      if(u.flight){advanceFlight(this,u,dt);continue}
       if(t<u.stun||t<u.beam)continue
       if(u===this.player){
         if(this.input.move.x||this.input.move.y||this.input.attack)this.input.order=null
