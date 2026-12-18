@@ -1,3 +1,4 @@
+import {mechSpeed} from './liu-shan.js'
 import {spinSpeed} from './wuyan.js'
 import {cameraDrag} from './camera.js'
 import {allyKeys,allyPortraits} from './allies.js'
@@ -568,6 +569,14 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       if(p[key]>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>${label} ${Math.ceil(p[key]-g.time)}s</span>`)
     }
     if(p.jungle?.limit)$('#buffs').insertAdjacentHTML('beforeend',`<span>Hunter ${p.hunts}/${p.jungle.limit}</span>`)
+    if(pick.id===114){
+      const ready=p.slam>g.time
+      basic.classList.toggle('empowered',ready)
+      basic.setAttribute('aria-label',ready?'Attack · Overcharge!':'Attack')
+      if(ready)$('#buffs').insertAdjacentHTML('beforeend',`<span>Slam ${Math.ceil(p.slam-g.time)}s</span>`)
+      if(p.overcharge>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Speed +${Math.ceil(100*mechSpeed(p,g.time))}%</span>`)
+      if(p.mechSpin)$('#buffs').insertAdjacentHTML('beforeend',`<span>Spin ${(p.mechSpin.start+3-g.time).toFixed(1)}s</span>`)
+    }
     if(pick.id===117){
       const ready=p.hammer>g.time
       basic.classList.toggle('empowered',ready&&!p.hurricane)

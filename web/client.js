@@ -5,7 +5,7 @@ import {passives,passiveIcon} from './passives.js'
 import {commonSkills,recommended} from './common.js'
 import {sound,unlock,stopSounds,skillAudio,voiced} from './audio.js'
 import {lobby,settings,save} from './lobby.js'
-import {heroes,draftPool,teamFor,art,action,skillIcon,basicAttacks} from './heroes.js'
+import {heroes,mechClips,draftPool,teamFor,art,action,skillIcon,basicAttacks} from './heroes.js'
 import {loadBody,motion,animate,setArmor} from './models.js'
 import * as T from './lib/three.module.min.js'
 
@@ -170,7 +170,7 @@ function draft(library=false){
     const token=++request,sequence=basicAttacks(pick.id)
     const clip=await motion(pick.id,sequence[combo++%sequence.length])
     if(token!==request||!stage.isConnected)return
-    armorAt=Infinity;preview=clip;played=performance.now()
+    overchargeDemo=null;armorAt=Infinity;preview=clip;played=performance.now()
     if(voiced.has(pick.id))sound(pick.id+'-attack')
   }
   stage.onpointerdown=e=>{
@@ -184,12 +184,27 @@ function draft(library=false){
   }
   stage.onpointermove=e=>{if(drag!=null){turn+=(e.clientX-drag)*.014;drag=e.clientX}}
   stage.onlostpointercapture=()=>drag=null
-  let armorAt=Infinity,armoredIdle
+  let armorAt=Infinity,armoredIdle,overchargeDemo
   renderer?.setAnimationLoop(now=>{
     if(!model)return
     model.rotation.y=turn
-    const t=(now-played)/1000
-    if(preview&&t*preview.rate>=preview.rows.length-1)preview=null
+    let t=(now-played)/1000
+    if(preview&&t*preview.rate>=preview.rows.length-1){
+      preview=overchargeDemo?.shift()||null
+      played=now;t=0
+    }
+    // Pull back during the run so the mech's leaping strike fits the stage.
+    const jump=preview&&overchargeDemo?.length===0
+    const windup=preview&&overchargeDemo?.length===1
+    const pull=jump?Math.min(1,Math.max(0,(1.2-t)*2)):windup?Math.min(1,Math.max(0,t*2-1.6)):0
+    const zoom=1-.48*pull
+    if(camera.zoom!==zoom){
+      // Keep the floor at the bottom of the preview as the frustum expands.
+      camera.zoom=zoom
+      camera.top=3+1.6*pull
+      camera.bottom=-.3+1.6*pull
+      camera.updateProjectionMatrix()
+    }
     const armored=now>=armorAt&&now<armorAt+(model.openWing?4570:8000)
     if(model.suit)setArmor(model,armored)
     const alternate=armored&&(!!model.transformed||!!model.openWing)
@@ -198,7 +213,7 @@ function draft(library=false){
   })
   async function select(h){
     const token=++revision
-    request++;combo=0;armorAt=Infinity;pick=h;showChoice();turn=-.3;preview=null
+    request++;combo=0;overchargeDemo=null;armorAt=Infinity;pick=h;showChoice();turn=-.3;preview=null
     root.querySelectorAll('.roster button').forEach((b,i)=>b.setAttribute('aria-pressed',heroes[i]===pick))
     root.querySelector('.roster [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'})
     root.querySelector('.team').innerHTML=library?
@@ -218,6 +233,7 @@ function draft(library=false){
     info(0)
     buttons.forEach((b,i)=>b.onclick=async()=>{
       const job=++request
+      overchargeDemo=null
       info(i)
       stopSounds()
       if(i===3){
@@ -226,8 +242,10 @@ function draft(library=false){
         return
       }
       sound(skillAudio(h.id)?h.id+'-'+i:'select')
-      const clip=await motion(h.id,action(h,i))
+      const demo=h.id===114&&i===0
+      const [clip,...follow]=await Promise.all([action(h,i),...(demo?mechClips:[])].map(a=>motion(h.id,a)))
       if(job===request&&token===revision&&b.getAttribute('aria-pressed')==='true'){
+        overchargeDemo=demo?follow:null
         preview=clip;played=performance.now()
         armorAt=i!==2?Infinity:h.id===193?played+1000:h.id===537?played+1500:h.id===110?played+430:Infinity
       }

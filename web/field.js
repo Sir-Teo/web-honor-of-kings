@@ -17,7 +17,7 @@ import {bossName} from './river.js'
 import {landscape,surface} from './terrain.js'
 import * as T from './lib/three.module.min.js'
 import {bodyFactory,loadBody,motion,animate,setArmor,shieldOrbit} from './models.js'
-import {action,art,basicAttacks,dajiEffects} from './heroes.js'
+import {action,art,basicAttacks,mechClips,dajiEffects} from './heroes.js'
 
 const colors=['#5ad5ff','#ff5c60']
 const tex=async key=>{
@@ -88,7 +88,7 @@ export async function field(root,game,report=()=>{}){
     img.src='assets/'+key+'.png'
     return img
   }):[]
-  const hammer=active.some(h=>h.id===117)&&hammerEffects(ctx)
+  const hammer=active.some(h=>h.id===117||h.id===114)&&hammerEffects(ctx)
   const petals=new Image(),meteor=new Image(),fanIcon=new Image()
   if(active.some(h=>h.id===106)){
     petals.src='assets/petals.png'
@@ -124,6 +124,7 @@ export async function field(root,game,report=()=>{}){
         const body=await loadBody(id,quality==='high')
         body.clips={}
         if(id===123)body.leapRoot=body.getObjectByName('Bip001')
+        if(id===114)body.mechHead=Object.values(body.bones).find(b=>b.name==='Bip001 Head')
         if(id===166)body.orbit=shieldOrbit(body)
         if(id===537){
           body.legacyClips={}
@@ -132,7 +133,7 @@ export async function field(root,game,report=()=>{}){
         if(u.sideObjective){
           const keys=u===game.sprite?['Idle','Dead']:['Idle','Run','Stun','Dead']
           await Promise.all(keys.map(async a=>body.clips[a]=await motion(id,a)))
-        }else await Promise.all(['Idle',u.boss?'Spell1':'Run',...(u.hero?basicAttacks(id):['Atk1']),...(id===110?['Spell3_2','Spell3_3','Spell3_4']:[]),...(id===105?['Atk1_Suit','Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell2_Idle']:[]),...(id===169?['Atk2']:[]),...(id===537?['Atk2','Atk4']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===538?['Spell4_Run','Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3']:[]),...(id===167?['Idle_Home','Run1_01','Home_Stop','Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),...(u.hero||u.wild?['Dead','Stun']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
+        }else await Promise.all(['Idle',u.boss?'Spell1':'Run',...(u.hero?basicAttacks(id):['Atk1']),...(id===114?mechClips:[]),...(id===110?['Spell3_2','Spell3_3','Spell3_4']:[]),...(id===105?['Atk1_Suit','Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell2_Idle']:[]),...(id===169?['Atk2']:[]),...(id===537?['Atk2','Atk4']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===538?['Spell4_Run','Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3']:[]),...(id===167?['Idle_Home','Run1_01','Home_Stop','Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),...(u.hero||u.wild?['Dead','Stun']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
         body.scale.multiplyScalar(u===game.sprite?2:u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.wild?1.2:u.buff?1.5:1.25)
         if(id===106){
           body.fan=splitFan(body)
@@ -313,11 +314,17 @@ export async function field(root,game,report=()=>{}){
         // The APK sprite idle track has a lower root than its defeat clip.
         m.position.set(u.x,u===game.sprite&&u.hp?2.45:u.flight?1.2:.08,u.y)
         if(!u.nimbus)m.position.y+=elevation(u,t)
-        const facing=u.hurricane?.face||(u.volley?.end>t?u.volley.direction:u.face)
+        const facing=u.claw?.face||u.mechSpin?.face||u.hurricane?.face||(u.volley?.end>t?u.volley.direction:u.face)
         m.rotation.y=Math.atan2(facing.x,facing.y)
         if(m.clips){
           const stunned=m.clips.Stun&&u.stun>t
           let a=defeat?'Dead':stunned?'Stun':t<u.busy?u.action:u.moving?'Run':'Idle'
+          if(m.mechHead&&!defeat&&!stunned){
+            if(u.mechJump)a='Spell1_atk'
+            else if(u.claw)a='Spell2'
+            else if(u.mechSpin&&!(u.busy>t&&a!=='Spell3'))a='Spell3'
+            else if(u.slam>t&&(a==='Run'||a==='Idle'))a=u.moving?'Spell1_run':'Spell1_idle'
+          }
           if(u.hurricane&&!defeat&&!stunned)a='Spell3'
           if(u.leap&&!defeat&&!stunned)a='Spell2_2'
           if(!defeat&&!stunned&&u.chargingAt!=null)a='Spell2_Run01'
@@ -344,6 +351,9 @@ export async function field(root,game,report=()=>{}){
           }
           if(m.last!==a||legacy!==m.activeForm){m.last=a;m.since=t;m.activeForm=legacy}
           let elapsed=t-(defeat?defeat.at:m.since)
+          if(u.mechJump&&a==='Spell1_atk')elapsed=t-u.mechJump.start
+          if(u.claw&&a==='Spell2')elapsed=t-u.claw.start
+          if(u.mechSpin&&a==='Spell3')elapsed=(t-u.mechSpin.start)*(m.clips.Spell3.rows.length-1)/m.clips.Spell3.rate/3
           if(u.hurricane&&a==='Spell3')elapsed=t-u.hurricane.start
           if(u.quake&&a==='Spell2')elapsed=t-u.quake.start
           if(u.hero?.id===123&&a==='Spell3_1')elapsed=t-u.halberdStart
@@ -571,6 +581,8 @@ export async function field(root,game,report=()=>{}){
       }
       if(u.holyMark?.until>t)ring(x,y,2.35*s,'#ffd572',2.5)
       if(u===player&&u.charge>t)ring(x,y,chargeReach*s,'#ffdb8366',1.5)
+      if(u.mechSpin)ring(x,y,5*s,'#7af5ffae',1.5)
+      if(u.mechJump)ring(...screen(u.mechJump),3*s,'#ffda84aa',1.5)
       if(u.whirlUntil>t)ring(x,y,5*s,'#ffdb8399',1.5)
       if(u.azure>t)ring(x,y,1.8*s,'#3298ff',3)
       if(u.crimson>t)ring(x,y,2*s,'#ff5827',3)
@@ -598,7 +610,8 @@ export async function field(root,game,report=()=>{}){
       if(u.hero){
         // Keep the ground marker in place while the health bar follows the leap.
         const root=u.halberd&&models.get(u)?.leapRoot
-        const height=root?Math.max(0,root.position.y-1)*1.25:elevation(u,t)
+        const head=u.mechJump&&models.get(u)?.mechHead
+        const height=head?Math.max(0,head.matrixWorld.elements[13]-.75):root?Math.max(0,root.position.y-1)*1.25:elevation(u,t)
         bars.push({u,x,y:barY-height*tilt*s,width})
       }
       else drawHealth(ctx,u,x,barY,width)
@@ -670,7 +683,7 @@ export async function field(root,game,report=()=>{}){
       ctx.globalAlpha=1-a
       if(f.kind==='sector'){
         ctx.save()
-        drawAim(ctx,screen(f.p),s,aspect,{kind:'sector',reach:f.r},f.end,player)
+        drawAim(ctx,screen(f.p),s,aspect,f.shape||{kind:'sector',reach:f.r},f.end,player)
         ctx.restore()
       }
       if(f.kind==='seal'){

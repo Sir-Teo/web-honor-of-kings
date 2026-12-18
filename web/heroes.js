@@ -24,7 +24,7 @@ export const heroes=[
   {id:112,cdStep:[.3,.6,7.5],mana:600,cost:[40,70,80],name:'Luban No.7',role:'Marksman',lane:'Farm Lane',hp:3366,atk:174,move:370,range:10,
    skills:[['Blowfish Grenade',7.5,'Lob a grenade that explodes after 0.3s. It slows foes and reveals the area for 2s.'],['Shark Cannon',12,'Push enemies back in front of you. The first hero hit detonates the rocket, dealing physical damage and 5–10% of missing health as magic damage.'],['Air Support',35,'Scout a moving area for 14s. Bombs land on enemy positions, slowing targets by 25–35% for 1s.']]},
   {id:114,cdStep:[.4,.3,5],mana:600,cost:[50,40,100],name:'Liu Shan',role:'Tank',lane:'Roaming',hp:3539,atk:180,move:375,range:3.4,
-   skills:[['Overcharge!',9,'Gain a shield and speed for 3s. Attack within 4s to launch nearby foes or disable a tower.'],['Robo Smash',7.5,'Claw enemies in front of you. Stuns enemies and disrupts towers.'],['Take It for a Spin',40,'Spin your arms for 3 seconds to damage and slow nearby enemies.']]},
+   skills:[['Overcharge!',9,'Gain a shield and fading speed for 3s. Attack within 4s to leap and launch nearby enemies for 1s.'],['Robo Smash',7.5,'Claw a cone in front of you for 400–800 damage plus 100% physical attack. Stun enemies for 1s.'],['Take It for a Spin',40,'Spin for 3s. Deal damage every 0.5s and slow nearby enemies every second. You can still use your other skills.']]},
   {id:117,cdStep:[.2,.3,5],mana:580,cost:[30,40,70],name:'Wuyan',role:'Fighter',lane:'Clash Lane',hp:3582,atk:178,move:380,range:3.5,
    skills:[['Storm and Stress',5,'Dash forward, even while spinning. Attack within 4s to deal bonus damage and slow nearby enemies by 25–50% for 2s.'],['Shock and Awe',7,'Slam your hammer for 700–1,400 damage plus 200% bonus attack. The center deals 50% more.'],['Hurricane Hammer',40,'Spin for 3.2s. Hit every 0.4s for 50% more damage at the edge. Gain up to 4 stacks of shielding and speed.']]},
   {id:153,cdStep:[0,.4,3],mana:560,cost:[30,60,80],name:'Gao Changgong',role:'Assassin',lane:'Jungle',hp:3340,atk:173,move:390,range:3.3,
@@ -58,6 +58,7 @@ export function teamFor(pick,pool=heroes){
 export const art=h=>'./assets/'+h.id+'.png'
 // Atk2 has a separate combat meaning for Hou Yi and Devara. Lian Po
 // switches to Atk1_Suit for his heavy strike.
+export const mechClips=['Spell1_idle','Spell1_run','Spell1_atk']
 export function basicAttacks(id){
   if([105,169,537].includes(id))return ['Atk1']
   return id===166?['Atk1','Atk2']:['Atk1','Atk2','Atk3']

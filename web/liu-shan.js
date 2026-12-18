@@ -3,7 +3,6 @@ import {restore,dist} from './kits.js'
 import {blockSkill} from './wukong.js'
 import {disable} from './rewards.js'
 
-export const mechClips=['Spell1_idle','Spell1_run','Spell1_atk']
 export const repairAmount=u=>280+(u.level-1)*28
 export const mechShield=u=>650+130*(u.ranks[0]-1)+.16*(u.bonus?.health||0)
 export const mechSpeed=(u,t)=>u.overcharge>t?(.5+.1*(u.ranks[0]-1))*(u.overcharge-t)/3:0

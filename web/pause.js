@@ -1,3 +1,4 @@
+import {mechDamage,mechShield,mechSlow,mechSpeed,repairAmount} from './liu-shan.js'
 import {hammerDamage,hammerSlow,earthShield,spinShield,spinSpeed} from './wuyan.js'
 import {matchFields,fillPreferences,readPreference} from './preferences.js'
 import {qiaoDamage} from './xiao-qiao.js'
@@ -25,6 +26,11 @@ function skillList(g,desktop){
   const skills=h.skills.map(([title,,text],i)=>{
     const rank=p.ranks[i]
     const detail=[rank?'Rank '+rank:'Unlock at Lv. '+(i===2?4:2),+g.cooldown(p,i).toFixed(2)+'s cooldown']
+    if(h.id===114&&rank){
+      detail.push(Math.round(mechDamage(p,i))+(i===2?' per hit':' damage'))
+      if(!i)detail.push(Math.round(mechShield(p))+' shield')
+      if(i===2)detail.push(+(100*mechSlow(p)).toFixed(1)+'% slow')
+    }
     if(h.id===117&&rank){
       detail.push(Math.round(hammerDamage(p,i))+[' bonus damage',' damage',' per hit'][i])
       if(!i)detail.push(Math.round(100*hammerSlow(p))+'% slow')
@@ -66,6 +72,11 @@ function stats(g){
   const penalty=captivatePenalty(p,g.time)
   if(penalty)list.push(['Captivate','−'+penalty+' magic defense · '+Math.ceil(p.captivated-g.time)+'s'])
   if(p.breeze>g.time)list.push(['Encouraging Thoughts','+25% speed · '+Math.ceil(p.breeze-g.time)+'s'])
+  if(p.hero.id===114){
+    list.push(['Mech repair',repairAmount(p)+' HP per hit'])
+    if(p.overcharge>g.time)list.push(['Overcharge','+'+Math.round(100*mechSpeed(p,g.time))+'% speed'])
+    if(p.mechSpin)list.push(['Spin hits',p.mechSpin.count+' / 6'])
+  }
   if(p.hero.id===117){
     list.push(['Earth shield',Math.round(earthShield(p))+' every 3s'])
     if(p.hurricane)list.push(['Hurricane Hammer','+'+Math.round(spinSpeed(p)*100)+'% speed'],['Spin shield',Math.ceil(p.spinBarrier||0)])
