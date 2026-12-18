@@ -178,5 +178,25 @@
     "42d6722ff0f39934",
     "Play_Showcase_SFX_AnQiLa",
     933011590
+  ],
+  "smite": [
+    "e3dba42ed1cd7c75",
+    "Play_summoner_spells_smite",
+    56409058
+  ],
+  "heal": [
+    "e3dba42ed1cd7c75",
+    "Play_summoner_spells_heal",
+    71266866
+  ],
+  "cleanse": [
+    "e3dba42ed1cd7c75",
+    "Play_summoner_spells_cleanse",
+    89136578
+  ],
+  "flash": [
+    "e3dba42ed1cd7c75",
+    "Play_summoner_spells_flash",
+    947306250
   ]
 }

@@ -4,7 +4,7 @@ import {equipment} from './shop.js'
 import {items} from './equipment.js'
 import {Match,unit} from './game.js'
 import {field} from './field.js'
-import {art} from './heroes.js'
+import {art,skillIcon} from './heroes.js'
 
 const time=t=>[Math.floor(t/60),Math.floor(t%60)].map(x=>String(x).padStart(2,'0')).join(':')
 export async function start(root,dialog,pick,leave){
@@ -21,7 +21,7 @@ export async function start(root,dialog,pick,leave){
     <button id="score" aria-label="Scoreboard"></button><button id="pause" aria-label="Pause"></button>
     <div id="stick"><img src="assets/stick.png"></div>
     <div id="combat"><button id="attack" aria-label="Attack"></button>
-    ${pick.skills.map(([name],i)=>`<button class="spell s${i}" aria-label="${name}"><span></span><small>${'QER'[i]}</small><i></i></button>
+    ${pick.skills.map(([name],i)=>`<button class="spell s${i}" aria-label="${name}"><span></span>${skillIcon(pick,i)}<small>${'QER'[i]}</small><i></i></button>
       <button hidden class="upgrade s${i}" aria-label="Upgrade ${name}">+</button>`).join('')}</div>
     <button id="recall">Recall</button><div id="status"></div><div id="buffs"></div>
     <section class="loading"><img src="assets/logo.png"><h2>5v5</h2>
@@ -70,7 +70,7 @@ export async function start(root,dialog,pick,leave){
   }).join('')
   function options(){
     menu(g.winner===null?'Paused'+(p.maxMana?' · '+Math.floor(p.mana)+' / '+p.maxMana+' MP':pick.id===105?' · Battle Spirit '+Math.floor(p.spirit)+'%':''):(g.winner?'Defeat':'Victory')+' · '+time(g.time),
-      g.winner===null?'<p>Clear the towers in one lane to expose the enemy crystal. Stay behind your minions to avoid tower fire.</p>'+pick.skills.map(([n,c,d],i)=>`<p><b>${'QER'[i]} · ${n}</b> &nbsp; Rank ${p.ranks[i]} · ${+g.cooldown(p,i).toFixed(2)}s${p.maxMana?' · '+pick.cost[i]+' MP':''}<br>${d}</p>`).join(''):'<section class="boards">'+scores()+'</section>',
+      g.winner===null?'<p>Clear the towers in one lane to expose the enemy crystal. Stay behind your minions to avoid tower fire.</p>'+pick.skills.map(([n,c,d],i)=>`<p class="summary">${skillIcon(pick,i)}<b>${'QER'[i]} · ${n}</b> &nbsp; Rank ${p.ranks[i]} · ${+g.cooldown(p,i).toFixed(2)}s${p.maxMana?' · '+pick.cost[i]+' MP':''}<br>${d}</p>`).join(''):'<section class="boards">'+scores()+'</section>',
       '<button id="replay">Play again</button><button id="leave">Hero selection</button>')
     dialog.querySelector('#leave').onclick=quit
     dialog.querySelector('#replay').onclick=()=>{
@@ -172,7 +172,7 @@ export async function start(root,dialog,pick,leave){
       b.classList.toggle('empty',empty)
       upgrades[i].hidden=!g.canUpgrade(p,i)
       b.lastElementChild.textContent='•'.repeat(p.ranks[i])
-      b.firstChild.textContent=!p.ranks[i]?(g.canUpgrade(p,i)?'QER'[i]:i===2?'Lv. 4':'Lv. 2'):cd>0?cd:empty?'MP':'QER'[i]
+      b.firstChild.textContent=!p.ranks[i]?(g.canUpgrade(p,i)?'QER'[i]:i===2?'Lv. 4':'Lv. 2'):cd>0?cd:empty?'MP':b.children.length===4?'':'QER'[i]
       b.classList.toggle('cool',cd>0||!p.ranks[i])
     })
     $('#buffs').innerHTML=['azure','crimson'].filter(k=>p[k]>g.time)

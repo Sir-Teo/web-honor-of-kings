@@ -250,5 +250,33 @@
     "media": 933011590,
     "sha256": "cfc8cd49c691a1b5d1551c5be8a0d86aa3356c0bc5a6c874a812f9eb76e51632",
     "samples": 122393
+  },
+  "smite": {
+    "bank": "e3dba42ed1cd7c75",
+    "event": "Play_summoner_spells_smite",
+    "media": 56409058,
+    "sha256": "3affad31d872fde2da52e58f259fcf3124b7a88c3ce24938fb3f2c7703d64b57",
+    "samples": 34203
+  },
+  "heal": {
+    "bank": "e3dba42ed1cd7c75",
+    "event": "Play_summoner_spells_heal",
+    "media": 71266866,
+    "sha256": "0e1fe455018c825f85b841d1906d89e4e85473e5a85b3e8ec8fdc782b9ef46a3",
+    "samples": 75163
+  },
+  "cleanse": {
+    "bank": "e3dba42ed1cd7c75",
+    "event": "Play_summoner_spells_cleanse",
+    "media": 89136578,
+    "sha256": "73639ad760ecfd5d4ad03bb7185cd959b02694d8672dd2a4d4e387f8ac76bae6",
+    "samples": 37547
+  },
+  "flash": {
+    "bank": "e3dba42ed1cd7c75",
+    "event": "Play_summoner_spells_flash",
+    "media": 947306250,
+    "sha256": "6290d98a4fec9862649e75275206909218b0f6da4a6ff8baf1a308be421ef14e",
+    "samples": 55240
   }
 }

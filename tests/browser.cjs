@@ -43,6 +43,8 @@ async function main(){
       await hero.tap()
       const name=await hero.textContent()
       assert.equal(await p.locator('.bio h1').textContent(),name)
+      const iconCount=[0,3,3,3,3,0,0,2,0][n]
+      assert.equal(await p.locator('.skills img').count(),iconCount)
       for(const skill of await p.locator('.skills button').all())await skill.tap()
       // Supply three levels' worth of XP in the test page to exercise upgrades.
       await p.evaluate(async()=>{
@@ -56,6 +58,7 @@ async function main(){
       await p.tap('.confirm button')
       await p.waitForSelector('.loading',{state:'detached'})
       await p.waitForSelector('#score b')
+      assert.equal(await p.locator('.spell img').count(),iconCount)
       await p.tap('.upgrade.s2')
       await p.keyboard.press('2')
       await p.waitForFunction(()=>document.querySelector('.spell.s1 i').textContent==='•')
