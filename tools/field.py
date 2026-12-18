@@ -74,6 +74,16 @@ def export_field():
         for name,rect in regions.items():
             atlas.crop(rect).save(out/(name+'.png'))
             sources[name+'.png']=dict(atlas=atlas_name,rect=rect)
+    # Sprite rectangles in the MiniMap_Atlas serialized file ec56f46b7e2ed32b.
+    pixels=texture2ddecoder.decode_etc2a8(source('MiniMap_Atlas','2d09853fdf3a5c0d'),2048,2048)
+    atlas=Image.frombytes('RGBA',(2048,2048),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+    for name,rect in {
+        'recall':(0,148,92,240),'overlord':(627,109,715,197),'overlord-dark':(433,0,521,88),
+        'tyrant':(535,353,623,441),'tyrant-dark':(357,359,445,447),'storm':(535,442,623,530)
+    }.items():
+        file='map-'+name+'.png'
+        atlas.crop(rect).save(out/file)
+        sources[file]=dict(atlas='MiniMap_Atlas',rect=rect)
     # UI3D/Battle_Atlas and Battle_Buff_Atlas. The prefab stores four UV pairs per sprite.
     import struct
     for name,key,meta,size,offset in [

@@ -15,7 +15,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     sound(key,volume*.35)
   },pool),p=g.player
   p.common=common
-  const spell=commonSkills[common]
+  const spell=commonSkills[common],recallDuration=4
   const events=new AbortController(),signal=events.signal
   const $=s=>root.querySelector(s)
   root.className='battle'
@@ -140,7 +140,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   $('#pause').onclick=options;$('#shop').onclick=shop
   const shadow=$('#shadow')
   if(shadow)shadow.onclick=()=>g.shadow(p)
-  $('#recall').onclick=()=>{if(p.hp&&p.stun<=g.time){g.input.order=null;p.recall=p.recall?0:g.time+4}}
+  $('#recall').onclick=()=>{if(p.hp&&p.stun<=g.time){g.input.order=null;p.recall=p.recall?0:g.time+recallDuration}}
   const mini=$('#mini')
   function pan(e){
     if(mapOwner!==e.pointerId)return
@@ -327,6 +327,8 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(shadow)shadow.textContent=p.shadowReady>g.time?Math.ceil(p.shadowReady-g.time):'Shadow'
     $('#buffs').innerHTML=['azure','crimson','reign','stormUntil','primalUntil','wounded','dread','legacyUntil','enchant','hiddenUntil','fade'].filter(k=>p[k]>g.time)
       .map(k=>`<span class="${k}">${k==='hiddenUntil'?'Stealth':k==='legacyUntil'?'Legacy':k==='stormUntil'?'Storm':k==='primalUntil'?'Primal Bond':k} ${Math.ceil(p[k]-g.time)}s</span>`).join('')
+    recall.classList.toggle('channel',p.recall>g.time)
+    if(p.recall>g.time)recall.style.setProperty('--progress',100*(1-(p.recall-g.time)/recallDuration)+'%')
     $('#status').textContent=!p.hp?'Respawn in '+Math.ceil(p.deadUntil-g.time):p.recall?'Recalling · '+Math.ceil(p.recall-g.time):g.until>g.time?g.message:''
   }
   frame(last)

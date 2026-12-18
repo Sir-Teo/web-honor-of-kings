@@ -38,6 +38,11 @@ async function main(){
       await page.tap('.confirm button')
       await page.waitForSelector('#score b')
       await page.waitForFunction(()=>drawn.includes(game.player.hero.id+'.png'))
+      await page.tap('#recall')
+      await page.waitForSelector('#recall.channel')
+      await page.waitForFunction(()=>drawn.includes('map-recall.png'))
+      await page.tap('#recall')
+      await page.waitForFunction(()=>!drawn.includes('map-recall.png'))
       const marked=()=>page.evaluate(()=>drawn.includes(game.heroes[5].hero.id+'.png'))
       assert.equal(await marked(),false)
       await page.evaluate(()=>game.scout(game.player,game.heroes[5],3,10))
@@ -65,6 +70,11 @@ async function main(){
       await page.mouse.up()
       await page.tap('#resume')
       assert.equal(await page.evaluate(()=>game.input.camera),null)
+      for(const [time,icons] of [[240,['overlord','tyrant']],[600,['overlord-dark','tyrant-dark']],[1200,['storm']]]){
+        await page.evaluate(t=>{game.time=t},time)
+        await page.waitForFunction(keys=>keys.every(k=>drawn.includes('map-'+k+'.png')),icons)
+        assert.equal(await page.evaluate(()=>drawn.filter(n=>n.startsWith('map-')).length),icons.length)
+      }
       assert.deepEqual(errors,[])
       console.log(width,height,'Brush, scouting, multitouch panning and camera reset OK')
       await page.close()

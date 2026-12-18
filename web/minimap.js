@@ -16,6 +16,12 @@ export function minimap(ctx,ground,game,portraits){
     mask.drawImage(halo,(u.x-r)*scale,(u.y-r)*scale,2*r*scale,2*r*scale)
   }
   const {player}=game
+  const icons={}
+  for(const key of ['overlord','overlord-dark','tyrant','tyrant-dark','storm','recall']){
+    const img=new Image()
+    img.src='assets/map-'+key+'.png'
+    icons[key]=img
+  }
   function draw(field,x,y,w,h){
     mask.globalCompositeOperation='source-over'
     mask.fillStyle='#061027';mask.fillRect(0,0,size,size)
@@ -28,11 +34,18 @@ export function minimap(ctx,ground,game,portraits){
     ctx.drawImage(ground,0,0,size,size)
     ctx.globalAlpha=.6;ctx.drawImage(fog,0,0);ctx.globalAlpha=1
     for(const b of game.bosses)if(b.hp){
+      const img=icons[b.buff+(b.dark?'-dark':'')]
+      if(img?.naturalWidth){
+        const r=b===game.storm?15:12
+        ctx.drawImage(img,b.x*scale-r,b.y*scale-r,2*r,2*r)
+        continue
+      }
       ctx.strokeStyle=b===game.storm?'#8cffff':'#d9a6ff';ctx.lineWidth=b===game.storm?4:2
       ctx.beginPath();ctx.arc(b.x*scale,b.y*scale,7,0,7);ctx.stroke()
     }
   }
   function marker(u,color){
+    if(u.boss)return
     const x=u.x*scale,y=u.y*scale
     const r=u===player?12:u.hero?10:u.boss?6:u.kind==='minion'?2:4
     ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=color;ctx.fill()
@@ -44,6 +57,11 @@ export function minimap(ctx,ground,game,portraits){
         ctx.restore()
       }
       ctx.strokeStyle=color;ctx.lineWidth=u===player?3:2;ctx.stroke()
+      if(u.recall>game.time&&icons.recall.naturalWidth){
+        ctx.save();ctx.translate(x,y);ctx.rotate(game.time*3)
+        ctx.drawImage(icons.recall,-r*2,-r*2,r*4,r*4)
+        ctx.restore()
+      }
     }
   }
   function frame(cx,cy,w,h){
