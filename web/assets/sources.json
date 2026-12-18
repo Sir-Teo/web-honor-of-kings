@@ -2388,6 +2388,14 @@
     "key": "66e7f63ab438091e",
     "sha256": "019e30121cdfd5305ee112baa3b518b11e409011788ddb1d436be5f45acc22c6"
   },
+  "attack-minion.png": {
+    "key": "3149a9c9c370c11b",
+    "sha256": "eeb898d45d4ffa20ed224e3c4a91113cb813888902d644442183b035a5df80a3"
+  },
+  "attack-tower.png": {
+    "key": "57f80d1525006d74",
+    "sha256": "2fb15f1ff309f6626029b5c4d0d198459f553d328bcb07c13f068afd1d4bd42a"
+  },
   "Battle_Atlas": {
     "key": "64e7ea83760ecd5e",
     "sha256": "1f6124ae41809f8dc7eacae1b05f03facc57e4a1e73c8ab13539d95919655ec6"

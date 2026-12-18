@@ -117,6 +117,12 @@ def export_field():
             if right>x:
                 rects[sprite]=[round(z*size) for z in (x,1-y,right-x,y-bottom)]
         (out/(name+'.json')).write_text(json.dumps(rects,indent=2)+'\n')
+    # Battle_SoldierAttack and Battle_AttackOrgan are separate 110px RGBA streams.
+    for name,key in [('minion','3149a9c9c370c11b'),('tower','57f80d1525006d74')]:
+        file='attack-'+name+'.png'
+        pixels=source(file,key)
+        assert len(pixels)==110*110*4
+        Image.frombytes('RGBA',(110,110),pixels).transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
     b=source('Battle_Atlas','64e7ea83760ecd5e')
     pixels=texture2ddecoder.decode_etc2a8(b,2048,2048)
     atlas=Image.frombytes('RGBA',(2048,2048),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM)
