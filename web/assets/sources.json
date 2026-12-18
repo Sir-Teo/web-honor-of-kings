@@ -1559,6 +1559,14 @@
     "key": "2675c13e340952b1",
     "sha256": "ac3295738006b1ff503a266182ef7f2642856603b851139f257f70e792a7976c"
   },
+  "142-spell3_2.json": {
+    "key": "1f40899f6d7c5f77",
+    "sha256": "2de3e4f3d77a3c5c4e7b695fa31b2b6114ce2ab4a85566607b6d64aa02839939"
+  },
+  "142-spell3_3.json": {
+    "key": "f002345a22ddb325",
+    "sha256": "51ec3a0f5b44869a0025ae1ee8de48a761f23dad987838e426181b83da512fdd"
+  },
   "142-spell3_1.json": {
     "key": "e156e4c79323a63a",
     "sha256": "26f213ae5de8c345334f574aec15bd4917d6aa64f7029630f68cd1c2066397db"
@@ -2973,6 +2981,22 @@
   "heal-pulse.png": {
     "key": "0aa44e2e180a7e9a",
     "sha256": "38898610d4ef59d75ef0d64b8ccc002ca05c8bb8d7adab554c0b668acb3e0585"
+  },
+  "cinder.png": {
+    "key": "87964f43f5e8d961",
+    "sha256": "3adcf18d9db086a348ab6a6ee5528fd6d14813080f1ddc78a99f13529dc29c54"
+  },
+  "fire-pulse.png": {
+    "key": "6acd355338e593cd",
+    "sha256": "d83b4f5f2abd2781c10fa91484263b499ef8c21681bdbd9375eef6ae5efabff5"
+  },
+  "ember.png": {
+    "key": "cbace0ecb93cad78",
+    "sha256": "4d1fab396edd50d2322bd23c6ed83a83ff7e3ef6ebbce9689f01ba8bf02018ac"
+  },
+  "blaze.png": {
+    "key": "6f649bf8ddf19c9b",
+    "sha256": "9e4164fc356288080e731c03e28254178693ce82c606193a05687a184d6560bc"
   },
   "shadow-dagger.png": {
     "key": "4e679abddc9ce056",

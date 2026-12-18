@@ -162,6 +162,10 @@ def export_field():
     # Reuse APK effects for skills, impacts and defensive fire.
     for file,key,size in [('heal-badge.png','8e7969f11ce883c7',128),
                           ('heal-pulse.png','0aa44e2e180a7e9a',128),
+                          ('cinder.png','87964f43f5e8d961',128),
+                          ('fire-pulse.png','6acd355338e593cd',128),
+                          ('ember.png','cbace0ecb93cad78',128),
+                          ('blaze.png','6f649bf8ddf19c9b',128),
                           ('shadow-dagger.png','4e679abddc9ce056',256),
                           ('hammer-rocks.png','f7b0aec9453f1fd2',128),
                           ('hammer-impact.png','009c54bfd2149f9f',128),
