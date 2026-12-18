@@ -461,5 +461,10 @@ export async function field(root,game,report=()=>{}){
     scene.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.map?.dispose();m.material.dispose();m.skeleton?.dispose()}})
     renderer?.dispose()
   }
-  return {render,resize,dispose,pickEnemy,aim:(x,y)=>({x:x-w/2+(cx-player.x)*s,y:(y-h/2)/aspect+cy*s-player.y*s})}
+  // Mouse events and the viewport use CSS pixels. Undo the ground projection
+  // before measuring a skill radius or passing a destination to pathfinding.
+  function aim(x,y){
+    return {x:(x-w/2)/s+cx-player.x,y:(y-h/2)/(s*aspect)+cy-player.y}
+  }
+  return {render,resize,dispose,pickEnemy,aim}
 }

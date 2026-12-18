@@ -3,14 +3,16 @@ const assert=require('node:assert/strict')
 async function main(){
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
-    for(const [width,height] of [[844,390],[390,844]]){
-      const p=await browser.newPage({viewport:{width,height},hasTouch:true})
+    for(const [width,height] of [[844,390],[390,844],[1350,720]]){
+      const hasTouch=width<1000
+      const p=await browser.newPage({viewport:{width,height},hasTouch})
+      const press=sel=>hasTouch?p.tap(sel):p.click(sel)
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
-      await p.tap('#play')
-      await p.locator('.roster button').nth(9).tap()
+      await press('#play')
+      await press('.roster button:nth-child(10)')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         Match.prototype.tick=function(dt){
@@ -18,8 +20,20 @@ async function main(){
           tick.call(this,dt)
         }
       })
-      await p.tap('.confirm button')
+      await press('.confirm button')
       await p.waitForSelector('#score b')
+      if(!hasTouch){
+        // At 30 CSS pixels per unit, cast 3 units east and 2 north.
+        await p.mouse.move(width/2+90,height/2-45.6)
+        await p.keyboard.press('q')
+        await p.waitForSelector('.spell.s0.cool')
+        const target=await p.evaluate(()=>game.scouts[0])
+        assert.ok(Math.hypot(target.x-53,target.y-48)<.05)
+        assert.deepEqual(errors,[])
+        console.log(width,height,'Mouse area spell landed at cursor')
+        await p.close()
+        continue
+      }
       const cdp=await p.context().newCDPSession(p)
       const touch=(type,...touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
       const center=async sel=>{
