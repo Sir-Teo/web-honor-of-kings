@@ -1,3 +1,4 @@
+import {castDevara,advanceJudgment,advanceThunder,thunderAttack} from './devara.js'
 import {castAngela,advanceFire} from './angela.js'
 import {castDian,advanceDian,leapTarget,chargeRange as dianReach,rageAttack,dianDamage,beginCleave,outburstHeal} from './dian-wei.js'
 import {castKaizer,advanceTempest,advanceBlade,armorAttack,armorBlock,kaizerMove} from './kaizer.js'
@@ -33,7 +34,7 @@ import {reach,shape} from './aim.js'
 import {setupJungle,claimWild,jungleTarget} from './jungle.js'
 import {brush,concealed} from './vision.js'
 import {setupRiver,riverPhase,riverTick,stormTick,claimBoss,lightning,bossName} from './river.js'
-import {clearControl,castKit,scatter,keenFeathers,thunderAttack,restore,dist} from './kits.js'
+import {clearControl,castKit,scatter,keenFeathers,restore,dist} from './kits.js'
 export {dist}
 import {commonSkills,recommended,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
 import {purchase,autoBuy,refreshGear} from './equipment.js'
@@ -68,7 +69,7 @@ export class Match{
     this.onSound=onSound
     this.settings=settings
     this.seed=12345
-    this.time=0;this.units=[];this.scouts=[];this.fx=[];this.shots=[];this.sunArrows=[];this.oakBolts=[];this.fireballs=[];this.cinders=[];this.daggers=[];this.dajiShots=[];this.queue=[];this.score=[0,0];this.objectives=[];this.wave=firstWave;this.winner=null
+    this.time=0;this.units=[];this.scouts=[];this.fx=[];this.shots=[];this.sunArrows=[];this.oakBolts=[];this.judgments=[];this.fireballs=[];this.cinders=[];this.daggers=[];this.dajiShots=[];this.queue=[];this.score=[0,0];this.objectives=[];this.wave=firstWave;this.winner=null
     this.input={move:{x:0,y:0},attack:false,aim:null}
     const allies=teamFor(pick,pool)
     const opponents=pool.filter(h=>!allies.includes(h))
@@ -166,7 +167,7 @@ export class Match{
       return false
     }
     if(this.winner!==null||!alive(u)||u.stun>t||u.silence>t||u.beam>t||
-      u.mechSpin||u.dianMotion||u.tempestDash||u.strike||u.mechJump||u.claw||u.hurricane||u.hammerDash||u.quake||u.halberd||u.vault||u.oak||u.tremor||u.magma||u.star?.returnAt>t||u.rising>t||u.chargingAt!=null||this.portal.channel?.u===u)return false
+      u.mechSpin||u.lightningDash||u.dianMotion||u.tempestDash||u.strike||u.mechJump||u.claw||u.hurricane||u.hammerDash||u.quake||u.halberd||u.vault||u.oak||u.tremor||u.magma||u.star?.returnAt>t||u.rising>t||u.chargingAt!=null||this.portal.channel?.u===u)return false
     if(u===this.player)this.input.order=null
     u.route=null
     u.landedAt=null
@@ -520,6 +521,8 @@ export class Match{
     if(v.hero?.id===112){v.hits=0;v.barrage=false}
     v.chastiseUntil=0;v.multi=0;v.sunSlow=0
     v.star=null;v.chargingAt=null;v.willUntil=0;v.stacks=0
+    v.lightningDash=null;v.thunderHit=0
+    if(v.hero?.id===537)v.range=v.hero.range
     v.volley=null;v.resolve=0;v.legacyUntil=0;v.rising=0
     v.flux=null;v.bomb?.explode()
     if(v.armorHealth){v.max-=v.armorHealth;v.armorHealth=0;v.armorUntil=0}
@@ -590,7 +593,7 @@ export class Match{
     }
   }
   attack(u,v){
-    if(u.mechSpin&&!(u.slam>this.time)||u.dianMotion||u.tempestDash||u.strike||u.mechJump||u.claw)return
+    if(u.mechSpin&&!(u.slam>this.time)||u.lightningDash||u.dianMotion||u.tempestDash||u.strike||u.mechJump||u.claw)return
     if(u.hurricane||u.hammerDash||u.quake||u.halberd||this.time<u.next||!v||u.busy>this.time)return
     const t=this.time
     if(u.kind==='base')engageCrystal(u,t)
@@ -706,7 +709,7 @@ export class Match{
   canRecast(u,i){
     if(u.hero.id===538)return i===2&&!!u.star&&this.time>=u.star.start+.15&&this.time<u.star.until
     if(u.hero.id===142)return i===2&&u.beam>this.time&&this.time>=u.beam-1.5
-    if(u.hero.id===537)return i<2&&u.ranks[i]&&u.cd[i]>this.time&&u.resolve===6
+    if(u.hero.id===537)return !u.lightningDash&&!(u.rising>this.time)&&i<2&&u.ranks[i]&&u.cd[i]>this.time&&u.resolve===6
     return i===2&&u.hero.id===110&&u.volley?.end>this.time&&this.time>=u.volley.start+.35
   }
   cooldown(u,i){
@@ -717,7 +720,7 @@ export class Match{
   useCommon(u,aim){
     const t=this.time,key=u.common
     if(this.winner!==null||!alive(u)||u.commonReady>t)return false
-    if(u.dianMotion||u.tempestDash||u.strike||u.halberd||u.vault||u.oak||u.star?.returnAt>t)return false
+    if(u.lightningDash||u.dianMotion||u.tempestDash||u.strike||u.halberd||u.vault||u.oak||u.star?.returnAt>t)return false
     if(key!=='cleanse'&&(u.stun>t||u.silence>t||u.beam>t))return false
     const skill=commonSkills[key]
     if(!skill)return false
@@ -842,8 +845,8 @@ export class Match{
       return true
     }
     if(!alive(u)||id!==129&&(u.stun>t||u.silence>t)||u.beam>t||!u.ranks[i])return false
-    if(u.dianMotion||u.tempestDash||u.strike||u.mechJump||u.quake||u.hammerDash||u.hurricane&&i!==0)return false
-    if(u.fan&&!i||u.halberd||u.oak||u.vault||u.tremor&&i!==0)return false
+    if(u.lightningDash||u.dianMotion||u.tempestDash||u.strike||u.mechJump||u.quake||u.hammerDash||u.hurricane&&i!==0)return false
+    if(u.rising>t||u.fan&&!i||u.halberd||u.oak||u.vault||u.tremor&&i!==0)return false
     if(id===538&&u.star?.returnAt>t&&i!==2)return false
     if(id===110&&i===2&&u.volley)return scatter(this,u)
     const bonusCast=this.canRecast(u,i)
@@ -923,16 +926,6 @@ export class Match{
       list.forEach(e=>hit(e,m,stun,slow))
       return list.length
     }
-    const line=(length,width,m,stun=0,slow=0)=>{
-      this.effect('line',start,shift(start,v,length),color,.22,width)
-      for(const e of this.enemies(u,length+width,start).sort((a,b)=>dist(a,start)-dist(b,start))){
-        if(buildings(e))continue
-        const x=e.x-start.x,y=e.y-start.y
-        if(x*v.x+y*v.y>=0&&Math.abs(x*v.y-y*v.x)<width){
-          hit(e,m,stun,slow)
-        }
-      }
-    }
     const dash=d=>{
       const dest=shift(u,v,d)
       if(open(dest.x,dest.y))Object.assign(u,dest)
@@ -949,10 +942,13 @@ export class Match{
         castTime(this,u,i,{start,v,hit,color})
         break
       default:
-        castKit(this,u,i,{start,v,range,shift,hit,burst,line,dash,shield,color,power})
+        castKit(this,u,i,{start,v,range,shift,hit,burst,shield,color,power})
         break
       case 129:
         castDian(this,u,i,{start,target,hit,color})
+        break
+      case 537:
+        castDevara(this,u,i,{start,v,shift,hit,shield,color})
         break
       case 193:
         castKaizer(this,u,i,{start,v,shift,hit,color,restore})
@@ -998,7 +994,7 @@ export class Match{
   }
   walk(u,v,dt){
     if(!v||(!v.x&&!v.y))return
-    if(u.dianMotion||u.tempestDash||u.strike||u.leap)return
+    if(u.lightningDash||u.dianMotion||u.tempestDash||u.strike||u.leap)return
     u.moving=true;u.face=v;endRecall(u)
     const t=this.time
     if(u.rising>t){
@@ -1170,6 +1166,7 @@ export class Match{
     for(const u of this.heroes)if(u.star)advanceStar(u,t)
     advanceGao(this,dt)
     for(const u of this.heroes){
+      if(u.lightningDash)advanceThunder(this,u)
       if(u.dianMotion)advanceDian(this,u)
       if(u.blade)advanceBlade(this,u,dt)
       if(u.tempestDash)advanceTempest(this,u)
@@ -1193,6 +1190,7 @@ export class Match{
       if(job.at<=t)job.fn();else this.queue.push(job)
     }
     for(const u of this.heroes)if(u.fan)advanceFan(this,u,dt)
+    advanceJudgment(this,dt)
     advanceFire(this,dt)
     advanceDaji(this,dt)
     advanceNotes(this,dt)
@@ -1334,7 +1332,7 @@ export class Match{
           u.face={x:Math.cos(heading),y:Math.sin(heading)}
         }
       }
-      if(u.dianMotion||u.tempestDash||u.strike||u.mechJump||u.quake||u.hammerDash||u.halberd||u.vault||u.oak||u.tremor||u.magma||t<u.beam||u.star?.returnAt>t||this.portal.channel?.u===u)continue
+      if(u.lightningDash||u.dianMotion||u.tempestDash||u.strike||u.mechJump||u.quake||u.hammerDash||u.halberd||u.vault||u.oak||u.tremor||u.magma||t<u.beam||u.star?.returnAt>t||this.portal.channel?.u===u)continue
       if(t<u.stun&&(u===this.player||u.hero?.id!==129))continue
       if(u===this.player)this.playerActions(dt)
       else this.bot(u,dt)

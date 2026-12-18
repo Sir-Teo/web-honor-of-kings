@@ -56,8 +56,9 @@ test('Devara earns an extra basic cast and keeps the original cooldown',()=>{
   assert.equal(p.resolve,6)
   g.cast(p,0,{x:1,y:0})
   const ready=p.cd[0]
-  assert.ok(g.canRecast(p,0))
+  assert.ok(!g.canRecast(p,0))
   g.tick(.4)
+  assert.ok(g.canRecast(p,0))
   assert.ok(g.cast(p,0,{x:-1,y:0}))
   assert.equal(p.cd[0],ready)
   assert.equal(p.resolve,0)
@@ -85,11 +86,81 @@ test('each extra form and attack is bound to the corresponding APK skeleton',()=
   for(const id of ['537','legacy','110']){
     const {parts,nodes}=asset(id)
     for(const part of parts)assert.ok(part.bones.every(key=>nodes[key]))
-    const clips=id==='110'?['spell3_2','spell3_3','spell3_4']:['atk2','atk4','idle','run','spell1','spell2','spell3']
+    const clips=id==='110'?['spell3_2','spell3_3','spell3_4']:[...Array.from({length:8},(_,i)=>'atk'+(i+1)),'idle','run','spell1','spell2','spell3']
     for(const clip of clips){
       const {tracks,rows}=asset(id+'-'+clip)
       assert.ok(tracks.length>0&&tracks.every(([key])=>nodes[key]))
       assert.ok(rows.length>1&&rows.every(r=>r.every(Number.isFinite)))
     }
   }
+})
+
+test('Thunderblaze hits each unit once during travel and keeps its full shield',()=>{
+  const {g,p,e}=duel(537)
+  p.ranks[0]=6;p.magic=100;p.bonus={health:1000}
+  const hits=[]
+  g.hurt=(_,target,power,magic)=>hits.push([target.x,power,magic])
+  g.cast(p,0,{x:1,y:0})
+  assert.equal(p.shield,775)
+  assert.equal(p.x,50)
+  g.tick(.12)
+  assert.equal(p.x,53)
+  assert.equal(hits.length,0)
+  g.tick(.06);g.tick(.08)
+  assert.equal(p.x,56)
+  assert.deepEqual(hits,[[e.x,530,true]])
+  assert.equal(p.lightningDash,null)
+})
+
+test('Divine Judgment stops on contact and only pushes enemies still inside the explosion',()=>{
+  const {g,p,e}=duel(537)
+  const far=g.add(1,'minion',{x:57,y:50},2000,0,0)
+  const near=g.add(1,'minion',{x:51,y:54},2000,0,0)
+  g.cast(p,1,{x:1,y:0})
+  g.tick(.2)
+  assert.ok(g.judgments[0].x>50&&g.judgments[0].x<54)
+  g.tick(.12)
+  assert.equal(g.judgments[0].x,54)
+  assert.equal(far.hp,2000)
+  e.y=57;near.y=50
+  g.tick(.36)
+  assert.equal(e.hp,e.max)
+  assert.equal(far.hp,1760)
+  assert.equal(near.hp,1760)
+  assert.ok(near.x-51>far.x-57)
+  assert.equal(g.judgments.length,0)
+})
+
+test('Millennium Echo prioritizes heroes, allows steering and locks basic skills during flight',()=>{
+  const {g,p,e}=duel(537)
+  const minion=g.add(1,'minion',{x:51,y:50},2000,0,0)
+  const hits=[]
+  g.hurt=(_,target,power)=>hits.push([target===e,power])
+  g.cast(p,2)
+  assert.equal(g.cast(p,1),false)
+  const speed=p.speed
+  g.input.move={x:1,y:0}
+  g.tick(.4)
+  assert.ok(Math.abs(p.x-50-.4*speed*1.3)<.001)
+  g.input.move={x:0,y:0}
+  g.tick(1.11)
+  assert.equal(p.resolve,5)
+  assert.deepEqual(hits.slice(0,5),Array(5).fill([true,100]))
+  assert.equal(p.shield,800)
+  assert.ok(open(p.x,p.y)&&p.legacyUntil>g.time)
+  assert.ok(hits.some(([hero,n])=>!hero&&n===200))
+  assert.equal(minion.hp,2000)
+})
+
+test('Ranged enhanced attacks heal once without lifesteal and expire their range boost',()=>{
+  const {g,p,e}=duel(537)
+  const m=g.add(1,'minion',{x:55,y:50},2000,0,0)
+  Object.assign(p,{legacyUntil:9,thunderHit:5,hp:1000,drain:1,vamp:1,magic:100,bonus:{health:1000}})
+  g.tick(.01)
+  assert.equal(p.range,11)
+  g.attack(p,e)
+  assert.equal(p.range,8)
+  assert.equal(p.hp,1087)
+  assert.equal(p.resolve,2)
+  assert.equal(m.hp,2000-130*.75-p.atk*.5)
 })

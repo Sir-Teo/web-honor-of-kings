@@ -8,7 +8,6 @@ export function clearControl(u){
   u.stun=u.silence=u.frozen=u.launchedUntil=u.petrifiedUntil=0
 }
 export const dist=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y)
-import {travel,open} from './nav.js'
 
 export function restore(g,u,n,source,active=true){
   if(!u.hp)return 0
@@ -21,10 +20,6 @@ export function restore(g,u,n,source,active=true){
 }
 const front=(u,e,v)=>(e.x-u.x)*v.x+(e.y-u.y)*v.y
 const structure=e=>e.kind==='tower'||e.kind==='base'
-
-export function resolve(u,count){
-  u.resolve=Math.min(6,(u.resolve||0)+count)
-}
 
 export function scatter(g,u){
   const volley=u.volley
@@ -55,48 +50,12 @@ export function keenFeathers(g,u,v,power){
   }
 }
 
-export function thunderAttack(g,u,v,power){
-  const t=g.time,melee=dist(u,v)<=3.6,enhanced=u.thunderHit>t,legacy=u.legacyUntil>t
-  u.action=enhanced?'Atk4':melee?'Atk2':'Atk1'
-  if(melee){u.next=t+u.interval*.7;u.busy=Math.min(u.busy,u.next)}
-  if(!structure(v)){
-    if(legacy||melee)resolve(u,legacy?2:1)
-    if(enhanced){
-      u.thunderHit=0
-      restore(g,u,75+Math.round(75*(u.level-1)/14)+.012*(u.bonus?.health||0))
-      const damage=85+Math.round(85*(u.level-1)/14)+.45*(u.magic||0)
-      for(const e of g.enemies(u,legacy?5:3,v))if(!structure(e))
-        g.hurt(u,e,damage*(melee||e===v?1:.75),true)
-    }
-  }
-  if(!melee)g.effect('bolt',u,v,'#9ffaff',.32)
-  g.hurt(u,v,power)
-  if(legacy&&!melee){
-    let source=v
-    const seen=new Set([v])
-    for(let i=0;i<3;i++){
-      const next=g.enemies(u,5,source).filter(e=>!structure(e)&&!seen.has(e)).sort((a,b)=>dist(a,source)-dist(b,source))[0]
-      if(!next)break
-      seen.add(next)
-      g.effect('bolt',source,next,'#9ffaff',.32)
-      g.hurt(u,next,power*.5)
-      source=next
-    }
-  }
-}
-
-export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,color,power}){
+export function castKit(g,u,i,{start,v,range,shift,hit,burst,shield,color,power}){
   const t=g.time,at=shift(start,v,range)
   const area=(p,r)=>g.enemies(u,r,p).filter(e=>!structure(e))
   const ring=(p,r,d=.4)=>g.effect('ring',p,p,color,d,r)
   const after=(delay,fn)=>g.later(u,delay,fn)
   const rank=u.ranks[i]-1,magic=u.magic||0,bonus=(u.bonus?.attack||0)
-  function projectile(width=1.6){
-    const e=area(start,14).filter(e=>front(start,e,v)>=0&&Math.abs((e.x-start.x)*v.y-(e.y-start.y)*v.x)<width)
-      .sort((a,b)=>front(start,a,v)-front(start,b,v))[0]
-    g.effect('line',start,e||shift(start,v,14),color,.25,width)
-    return e
-  }
   switch(u.hero.id){
     case 110:{
       if(!i){
@@ -133,50 +92,6 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
           volley.fire({x:v.x*c-v.y*s,y:v.y*c+v.x*s})
         })
         after(5,()=>{if(u.volley===volley)u.volley=null})
-      }
-      break
-    }
-    case 537:{
-      const damage=(240+48*rank+.5*magic)/power
-      if(i<2){u.thunderHit=t+5;u.next=t}
-      if(!i){
-        line(6,2,damage)
-        dash(6)
-        shield(360+72*rank+.055*(u.bonus?.health||0),2.5)
-      }
-      if(i===1){
-        const e=projectile()
-        const center=e?{x:e.x,y:e.y}:shift(start,v,14)
-        ring(center,4,.4)
-        after(.35,()=>{
-          for(const foe of area(center,4)){
-            if(!hit(foe,damage,.35)||foe.indomitable>g.time)continue
-            const d=dist(foe,start)
-            travel(foe,d?{x:(foe.x-start.x)/d,y:(foe.y-start.y)/d}:v,Math.max(1,4-d*.22))
-          }
-        })
-      }
-      if(i===2){
-        u.rising=u.indomitable=t+1.5
-        u.breeze=t+1.5;u.busy=t+1.5
-        u.landing=start
-        const struck=new Set()
-        for(let j=0;j<5;j++)after(j*.3,()=>{
-          const enemies=area(u,8).sort((a,b)=>Number(!!b.hero)-Number(!!a.hero)||dist(u,a)-dist(u,b))
-          const foe=enemies.find(a=>!struck.has(a))||enemies[0]
-          if(!foe)return
-          struck.add(foe)
-          g.effect('bolt',u,foe,color,.32)
-          if(hit(foe,(100+50*rank+.22*magic)/power)){
-            resolve(u,1)
-            shield(u.shield+160+80*rank+.025*(u.bonus?.health||0),2)
-          }
-        })
-        after(1.5,()=>{
-          if(!open(u.x,u.y))Object.assign(u,u.landing)
-          u.legacyUntil=g.time+8
-          burst(u,6,(200+rank*100+.45*magic)/power)
-        })
       }
       break
     }
