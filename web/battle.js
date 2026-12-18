@@ -1,15 +1,13 @@
-import {loading} from './match-ui.js'
+import {loading,scoreboard,time} from './match-ui.js'
 import {commonSkills} from './common.js'
 import {sound,stopSounds,voiced} from './audio.js'
 import {settings} from './lobby.js'
 import {equipment} from './shop.js'
-import {items} from './equipment.js'
 import {Match,unit} from './game.js'
 import {field} from './field.js'
-import {art,skillIcon} from './heroes.js'
+import {skillIcon} from './heroes.js'
 
-const time=t=>[Math.floor(t/60),Math.floor(t%60)].map(x=>String(x).padStart(2,'0')).join(':')
-export async function start(root,dialog,pick,leave,common,pool){
+export async function start(root,dialog,pick,leave,common,pool,home){
   const g=new Match(pick,settings,(key,volume)=>{
     if(/^\d/.test(key)&&!voiced.has(Number(key.split('-')[0])))return
     sound(key,volume*.35)
@@ -32,11 +30,11 @@ export async function start(root,dialog,pick,leave,common,pool){
     ${loading(g)}`
   let view,raf,paused=true,last=performance.now(),acc=0,joystick,attack,aimOwner,mouseAim
   const held=new Set(),skills=[...root.querySelectorAll('.spell')]
-  function quit(){
+  function quit(next=leave){
     stopSounds()
-    events.abort();cancelAnimationFrame(raf);view?.dispose();dialog.close();leave()
+    events.abort();cancelAnimationFrame(raf);view?.dispose();dialog.close();next()
   }
-  $('.loading button').onclick=quit
+  $('.loading button').onclick=()=>quit()
   const progress=$('.loading progress')
   try{
     view=await field(root,g,percent=>{
@@ -66,33 +64,26 @@ export async function start(root,dialog,pick,leave,common,pool){
     dialog.querySelector('#resume')?.addEventListener('click',resume)
     if(!dialog.open)dialog.showModal()
   }
-  const scores=()=>[0,1].map(t=>{
-    const team=g.heroes.filter(u=>u.team===t)
-    const wealth=u=>Math.floor(u.gold+u.bag.reduce((sum,i)=>sum+items[i].price,0))
-    return `<div class="board"><b>${t?'Red':'Blue'} · ${g.score[t]}</b>
-      <small>${team.reduce((sum,u)=>sum+wealth(u),0)} gold</small>
-      <header>Hero damage &nbsp; · &nbsp; K / D / A</header>
-      ${team.map(u=>`<div class="${u===p?'you':''}">
-        <img alt="" src="${art(u.hero)}">
-        <span>${u.hero.name}<small>Lv. ${u.level} · ${wealth(u)} gold</small><small class="gear">${u.bag.map(i=>`<img alt="${items[i].name}" src="${items[i].icon}">`).join('')}</small></span>
-        <span>${u.kills} / ${u.deaths} / ${u.assists}<small>${Math.floor(u.damage)} dmg</small></span>
-      </div>`).join('')}</div>`
-  }).join('')
+  function showScores(){
+    paused=true;clear();stopSounds()
+    scoreboard(dialog,g,{resume,again,heroes:()=>quit(),home:()=>quit(home)})
+  }
+  function again(){
+    quit(()=>start(root,dialog,pick,leave,common,pool,home))
+  }
   function options(){
-    menu(g.winner===null?'Paused'+(p.maxMana?' · '+Math.floor(p.mana)+' / '+p.maxMana+' MP':pick.id===105?' · Battle Spirit '+Math.floor(p.spirit)+'%':''):(g.winner?'Defeat':'Victory')+' · '+time(g.time),
-      g.winner===null?'<p>Clear the towers in one lane to expose the enemy crystal. Stay behind your minions to avoid tower fire.</p>'+pick.skills.map(([n,c,d],i)=>`<p class="summary">${skillIcon(pick,i)}<b>${'QER'[i]} · ${n}</b> &nbsp; Rank ${p.ranks[i]} · ${+g.cooldown(p,i).toFixed(2)}s${p.maxMana?' · '+pick.cost[i]+' MP':''}<br>${d}</p>`).join('')+`<p><b>G · ${spell.name}</b> &nbsp; ${spell.cd}s<br>${spell.description}</p>${shadow?'<p><b>T · Shadow</b> &nbsp; 24s<br>Fade for 1.5s to enter stealth. Attacking or staying near enemy heroes for 3 seconds reveals you.</p>':''}`:'<section class="boards">'+scores()+'</section>',
+    menu('Paused'+(p.maxMana?' · '+Math.floor(p.mana)+' / '+p.maxMana+' MP':pick.id===105?' · Battle Spirit '+Math.floor(p.spirit)+'%':''),
+      '<p>Clear the towers in one lane to expose the enemy crystal. Stay behind your minions to avoid tower fire.</p>'+pick.skills.map(([n,c,d],i)=>`<p class="summary">${skillIcon(pick,i)}<b>${'QER'[i]} · ${n}</b> &nbsp; Rank ${p.ranks[i]} · ${+g.cooldown(p,i).toFixed(2)}s${p.maxMana?' · '+pick.cost[i]+' MP':''}<br>${d}</p>`).join('')+`<p><b>G · ${spell.name}</b> &nbsp; ${spell.cd}s<br>${spell.description}</p>${shadow?'<p><b>T · Shadow</b> &nbsp; 24s<br>Fade for 1.5s to enter stealth. Attacking or staying near enemy heroes for 3 seconds reveals you.</p>':''}`,
       '<button id="replay">Play again</button><button id="leave">Hero selection</button>')
-    dialog.querySelector('#leave').onclick=quit
-    dialog.querySelector('#replay').onclick=()=>{
-      stopSounds();events.abort();cancelAnimationFrame(raf);view.dispose();dialog.close();start(root,dialog,pick,leave,common,pool)
-    }
+    dialog.querySelector('#leave').onclick=()=>quit()
+    dialog.querySelector('#replay').onclick=again
   }
   function shop(){
     paused=true;clear();stopSounds()
     equipment(dialog,settings,{player:p,onClose:resume})
   }
   dialog.addEventListener('cancel',e=>{e.preventDefault();resume()},{signal})
-  $('#score').onclick=()=>menu('Battle overview','<section class="boards">'+scores()+'</section>')
+  $('#score').onclick=showScores
   $('#pause').onclick=options;$('#shop').onclick=shop
   const shadow=$('#shadow')
   if(shadow)shadow.onclick=()=>g.shadow(p)
@@ -179,7 +170,7 @@ export async function start(root,dialog,pick,leave,common,pool){
     g.input.attack=attack!=null||held.has(' ')
     while(acc>=1/30){g.tick(1/30);acc-=1/30}
     view.render()
-    if(g.winner!==null){options();if(g.winner===0)sound('clear');return}
+    if(g.winner!==null){showScores();if(g.winner===0)sound('clear');return}
     if(now<nextHud)return
     nextHud=now+100
     $('#score').innerHTML=`<b>${g.score[0]}</b> &nbsp; ${time(g.time)} &nbsp; <b>${g.score[1]}</b>`

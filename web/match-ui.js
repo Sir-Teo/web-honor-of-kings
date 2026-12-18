@@ -1,3 +1,4 @@
+import {items} from './equipment.js'
 import {art} from './heroes.js'
 import {commonSkills} from './common.js'
 
@@ -15,4 +16,82 @@ export function loading(g){
     ${side(1)}
     <footer><progress value="0" max="100" aria-label="Battlefield loading"></progress><p role="status">Loading battlefield…</p></footer>
   </section>`
+}
+
+export const time=t=>[Math.floor(t/60),Math.floor(t%60)].map(x=>String(x).padStart(2,'0')).join(':')
+export const wealth=u=>Math.floor(u.gold+u.bag.reduce((sum,i)=>sum+items[i].price,0))
+const teamName=t=>t?'Red':'Blue'
+const sum=(players,stat)=>players.reduce((value,u)=>value+stat(u),0)
+const metrics=[
+  ['Hero damage',u=>u.damage],
+  ['Damage taken',u=>u.taken],
+  ['Structures',u=>u.structureDamage],
+  ['Gold',wealth]
+]
+export function mvp(team){
+  const rating=u=>u.kills*2+u.assists-1.2*u.deaths+u.damage/6000+u.structureDamage/4000+u.taken/12000
+  return team.reduce((best,u)=>rating(u)>rating(best)?u:best)
+}
+function boards(g,metric){
+  return [0,1].map(t=>{
+    const team=g.heroes.filter(u=>u.team===t)
+    const best=g.winner===null?null:mvp(team)
+    const stat=metrics[metric]?.[1]
+    const total=stat?sum(team,stat):0
+    const towers=g.defenses.filter(d=>d.kind==='tower'&&d.team!==t&&!d.hp).length
+    return `<section class="board">
+      <header><b>${teamName(t)} team</b><span>${towers} towers</span><strong>${sum(team,wealth).toLocaleString('en-US')} gold</strong></header>
+      ${team.map(u=>`<div class="${u===g.player?'you':''}">
+        <img alt="" src="${art(u.hero)}">
+        <span class="identity">${u.hero.name}<small>Lv. ${u.level} · ${wealth(u)} gold</small></span>
+        ${stat?`<span class="measure"><b>${Math.floor(stat(u)).toLocaleString('en-US')}</b> ${total?(100*stat(u)/total).toFixed(1):0}%<meter min="0" max="${total||1}" value="${stat(u)}"></meter></span>`:
+          `<span class="gear">${u.bag.map(i=>`<img alt="${items[i].name}" title="${items[i].name}" src="${items[i].icon}">`).join('')}</span>
+          <span class="kda">${u.kills} / ${u.deaths} / ${u.assists}<small>${Math.floor(u.damage)} dmg</small></span>`}
+        ${best===u?'<span class="mvp"><img src="assets/mvp.png" alt="MVP"></span>':''}
+      </div>`).join('')}
+    </section>`
+  }).join('')
+}
+function timeline(g){
+  return g.objectives.length?`<ol class="timeline">${g.objectives.slice().reverse().map(o=>
+    `<li class="${o.team?'red':'blue'}"><time>${time(o.time)}</time><b>${teamName(o.team)}</b>
+    <span>${o.name}${o.lane==null?'':' · '+['Clash','Mid','Farm'][o.lane]}</span><small>${o.by}</small></li>`).join('')}</ol>`:
+    '<p class="empty-log">Tower, crystal and river boss defeats will appear here.</p>'
+}
+
+export function scoreboard(dialog,g,actions){
+  const done=g.winner!==null,title=g.winner?'Defeat':'Victory'
+  dialog.innerHTML=`<section class="results">
+    <header><strong>${g.score[0]}</strong>
+      <div>${done?`<img alt="${title}" src="assets/${title.toLowerCase()}.png">`:'<b>Battle overview</b>'}
+      <small>Hero’s Gorge &nbsp; · &nbsp; ${time(g.time)}</small></div>
+      <strong>${g.score[1]}</strong>
+    </header>
+    <nav>${['Overview','Statistics','Objectives'].map((label,i)=>`<button data-panel="${i}">${i?`<img src="assets/${i===1?'stats':'record'}.png" alt="">`:''}${label}</button>`).join('')}</nav>
+    <div class="report"></div>
+    <footer>${done?'<button id="lobby">Lobby</button><button id="leave">Hero selection</button><button class="gold" id="replay">Play again</button>':'<small>Kills / Deaths / Assists</small><button class="gold" id="resume">Resume</button>'}</footer>
+  </section>`
+  const report=dialog.querySelector('.report')
+  const tabs=[...dialog.querySelectorAll('[data-panel]')]
+  function select(i){
+    tabs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+    report.scrollTop=0
+    if(i===2){report.innerHTML=timeline(g);return}
+    const options=metrics.map(([name],j)=>`<button data-stat="${j}">${name}</button>`).join('')
+    report.innerHTML=(i===1?`<div class="metric-tabs">${options}</div>`:'')+'<div class="boards"></div>'
+    const buttons=[...report.querySelectorAll('[data-stat]')]
+    function show(j){
+      buttons.forEach((b,k)=>b.setAttribute('aria-pressed',j===k))
+      report.querySelector('.boards').innerHTML=boards(g,j)
+    }
+    buttons.forEach((b,j)=>b.onclick=()=>show(j))
+    show(i===1?0:-1)
+  }
+  tabs.forEach((b,i)=>b.onclick=()=>select(i))
+  select(0)
+  for(const [id,fn] of Object.entries({resume:actions.resume,leave:actions.heroes,lobby:actions.home,replay:actions.again})){
+    const button=dialog.querySelector('#'+id)
+    if(button)button.onclick=fn
+  }
+  dialog.showModal()
 }

@@ -56,3 +56,11 @@ Tower shields, target changes on aggression, damage escalation and minion slows 
 The [boss timeline](https://crypto-monsters.jp/otom-lingbao/en/guide/goal-field-zukan/) and [Tyrant guide](https://crypto-monsters.jp/otom-lingbao/en/field/tyrant/) inform the two river pits. Both bosses appear at 4:00 and upgrade at 10:00. On the upper side, Overlord grants two waves of Vanguards across all lanes. Tyrant on the lower side grants Reign, which chains magic damage across up to three enemies every three seconds. Both teams' jungle bots can contest these objectives. The purple warning circle precedes a knock-up.
 
 The boss models, Vanguard, animations and nearby attack, slam, death and lightning sounds come from the APK. Texture matches, boss health, attack patterns, rewards, buff duration and dark phase balance are provisional. Dark variants reuse the earlier models. Storm Dragon and the summonable Shadow Vanguard are still missing.
+
+## Match screens
+
+The loading screen shows the selected heroes and common skills. Its progress bar counts completed battlefield preparation jobs, including models, animations and terrain. Portraits use the supplied card art where available and square APK icons for the remaining heroes.
+
+Open the score or press Tab during play to inspect both teams. Overview lists equipment, level, kills, deaths and assists. Statistics compares each hero's share of team damage dealt to heroes, damage taken from heroes, structure damage and gold. Gold includes carried gold and equipped item prices. The timeline records tower, crystal and river boss defeats. Results add victory or defeat lettering and a local MVP per side, weighted by kills, assists, deaths, hero damage, structure damage and damage taken. The MVP formula is approximate. Play again keeps the same teams, Hero selection starts another draft and Lobby exits the match.
+
+Run `node tests/results.cjs` with Chrome and Playwright to verify both outcomes, loading progress, statistics, objective history and navigation on four screen sizes.

@@ -29,7 +29,7 @@ export class Match{
     this.onSound=onSound
     this.settings=settings
     this.seed=12345
-    this.time=0;this.units=[];this.fx=[];this.shots=[];this.queue=[];this.score=[0,0];this.wave=0;this.winner=null
+    this.time=0;this.units=[];this.fx=[];this.shots=[];this.queue=[];this.score=[0,0];this.objectives=[];this.wave=0;this.winner=null
     this.input={move:{x:0,y:0},attack:false,aim:null}
     const allies=teamFor(pick,pool)
     const opponents=pool.filter(h=>!allies.includes(h))
@@ -47,7 +47,7 @@ export class Match{
         const u=this.add(team,'hero',spawn,hero.hp,hero.atk,hero.range)
         Object.assign(u,{hero,lane,spawn,common:recommended(hero),commonReady:0,speed:hero.range>5?6.9:7.5,interval:.76,
           mana:hero.mana,maxMana:hero.mana,spirit:0,combatUntil:0,
-          ranks:[1,0,0],points:0,autoAt:0,gold:300,level:1,xp:0,kills:0,deaths:0,assists:0,damage:0,attackers:new Map(),bag:[],cd:[0,0,0],drain:0,haste:1,
+          ranks:[1,0,0],points:0,autoAt:0,gold:300,level:1,xp:0,kills:0,deaths:0,assists:0,damage:0,taken:0,structureDamage:0,attackers:new Map(),bag:[],cd:[0,0,0],drain:0,haste:1,
           shield:0,shieldUntil:0,ult:0,recall:0,action:'Idle',busy:0,retreat:false})
         if(hero.id===152)iceShield(u)
         if(!team&&!i)this.player=u
@@ -240,6 +240,8 @@ export class Match{
       }
     }
     const dealt=Math.min(v.hp,damage)
+    if(u.hero&&buildings(v))u.structureDamage+=dealt
+    if(v.hero&&u.hero)v.taken+=dealt
     v.hp=Math.max(0,v.hp-damage)
     if(v.tier===3&&this.time<240&&v.hp){
       const plates=Math.floor(4*(v.max-v.hp)/v.max)
@@ -254,6 +256,10 @@ export class Match{
     if(u.reign>t&&u.boltReady<=t)this.later(u,.01,()=>lightning(this,u,v))
     if(alive(v))return
     v.life++;this.reveal(v);v.dagger=null;v.captivated=0;v.mark=null;v.burn=null
+    if(v.boss||buildings(v)){
+      const name=v.boss?bossName(v):v.kind==='base'?'Crystal':['','High ground tower','Inner tower','Outer tower'][v.tier]
+      this.objectives.push({time:this.time,team:u.team,name,lane:v.lane,by:u.hero?.name||(u.vanguard?'Vanguard':'Minions')})
+    }
     if(v.buff){
       this.cue(v,v.buff+"-dead")
       if(v.boss)return claimBoss(this,u,v)

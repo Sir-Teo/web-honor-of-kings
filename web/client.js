@@ -128,7 +128,7 @@ function draft(library=false){
     try{
       const {start}=await import('./battle.js')
       dispose()
-      start(root,dialog,pick,()=>draft(),current(),pool)
+      start(root,dialog,pick,()=>draft(),current(),pool,home)
     }catch(err){console.error(err);b.textContent='Retry';b.disabled=false}
   }
 }
