@@ -54,6 +54,15 @@ export class Match{
       })
     }
     this.heroes=this.units.filter(u=>u.hero)
+    this.camps=[]
+    for(const side of [0,1]){
+      for(const [buff,x,y] of [['azure',26,48],['crimson',52,79]]){
+        const spawn=side?{x:100-x,y:100-y}:{x,y}
+        const camp=this.add(2,'golem',spawn,3300,130,3.5)
+        Object.assign(camp,{buff,side,spawn,hp:0,deadUntil:30,interval:1.4})
+        this.camps.push(camp)
+      }
+    }
     this.bases=this.units.filter(u=>u.kind==='base')
     this.notice('Destroy the enemy crystal')
   }
@@ -86,12 +95,13 @@ export class Match{
     return u.kind==='tower'&&towers.some(t=>u.lane===t.lane&&t.tier>u.tier)
   }
   enemies(u,r,p=u){
-    return this.units.filter(v=>alive(v)&&u.team!==v.team&&dist(v,p)<=r)
+    return this.units.filter(v=>alive(v)&&u.team!==v.team&&(!v.buff||u.hero&&!v.returning)&&dist(v,p)<=r)
   }
   target(u,r){
     let best=null,cost=Infinity
     for(const v of this.enemies(u,r)){
       if(buildings(v)&&this.locked(v))continue
+      if(v.buff&&u!==this.player&&u.camp!==v)continue
       const d=dist(v,u)+(v.hero?(u.hero?-3:4):0)
       if(d<cost){best=v;cost=d}
     }
@@ -101,8 +111,12 @@ export class Match{
     this.fx.push({kind,p:pos(p),end:pos(end),color,start:this.time,duration,r,text})
   }
   later(u,delay,fn){this.queue.push({u,life:u.life,at:this.time+delay,fn})}
-  hurt(u,v,damage,magic=false){
-    if(v.invulnerable>this.time||!alive(v)||this.winner!==null||(!magic&&v.immune>this.time))return
+  hurt(u,v,damage,magic=false,pure=false){
+    if(v.buff){
+      if(!u.hero||v.returning)return
+      v.aggro=u
+    }
+    if(v.invulnerable>this.time||!alive(v)||this.winner!==null||(!pure&&!magic&&v.immune>this.time))return
     if(buildings(v)){
       if(this.locked(v))return
       if(!this.enemies(v,12).some(x=>x.kind==='minion'))damage*=.18
@@ -120,10 +134,21 @@ export class Match{
     if(u===this.player||v===this.player)this.effect('number',v,v,v===u?'white':v===this.player?'#ff9789':'#ffe598',.65,1,Math.round(damage))
     if(u.drain&&alive(u)&&!buildings(v))u.hp=Math.min(u.max,u.hp+damage*u.drain)
     if(alive(v))return
-    v.life++;v.mark=null
+    v.life++;v.mark=null;v.burn=null
+    if(v.buff){
+      v.deadUntil=this.time+90
+      v.aggro=null
+      u.gold+=102;u.xp+=180
+      if(alive(u)){
+        u.hp=Math.min(u.max,u.hp+225)
+        u[v.buff]=this.time+70
+        if(u===this.player)this.notice((v.buff==='azure'?'Azure':'Crimson')+' Golem · +102 gold')
+      }
+      return
+    }
     if(v.kind==='base'){this.winner=u.team;return}
     if(v.hero){
-      this.score[u.team]++;v.deaths++;v.deadUntil=this.time+6+v.level
+      v.deaths++;v.deadUntil=this.time+6+v.level
       let killer=u.hero?u:null
       const contributors=[]
       for(const [hero,time] of v.attackers){
@@ -132,9 +157,14 @@ export class Match{
         if(!u.hero&&(!killer||time>=v.attackers.get(killer)))killer=hero
       }
       if(killer)killer.kills++
+      if(killer||!u.buff)this.score[killer?.team??u.team]++
+      for(const buff of ['azure','crimson']){
+        if(killer&&alive(killer)&&v[buff]>this.time)killer[buff]=this.time+70
+        v[buff]=0
+      }
       for(const hero of contributors)if(hero!==killer)hero.assists++
       v.attackers.clear()
-      this.notice((killer?.hero.name||u.kind)+' defeated '+v.hero.name)
+      this.notice((killer?.hero.name||(u.buff?'Golem':u.kind))+' defeated '+v.hero.name)
     }else if(v.kind==='tower')this.notice((v.team?'Enemy':'Allied')+' tower destroyed')
     for(const a of this.heroes)if(a.team===u.team&&(a===u||v.kind==='tower'||dist(v,a)<17)){
       a.gold+=v.hero?160:v.kind==='tower'?120:48
@@ -179,7 +209,7 @@ export class Match{
     const id=u.hero.id
     if(id===174&&i===2&&(!target||!target.hero||dist(u,target)>12))return false
     u.recall=0;u.face=v;u.action=action(u.hero,i);u.busy=t+.65
-    u.cd[i]=t+u.hero.skills[i][1]*u.haste
+    u.cd[i]=t+u.hero.skills[i][1]*u.haste*(u.azure>t?.8:1)
     const power=u.atk+u.level*13
     const hit=(e,m,stun,slow)=>{
       if(buildings(e)||e.invulnerable>this.time)return
@@ -227,6 +257,11 @@ export class Match{
             const x=e.x-u.x,y=e.y-u.y
             return !buildings(e)&&x*v.x+y*v.y>0&&Math.abs(x*v.y-y*v.x)<1.8
           })
+          for(const e of this.enemies(u,7)){
+            const x=e.x-u.x,y=e.y-u.y
+            if(e.buff&&x*v.x+y*v.y>0&&Math.abs(x*v.y-y*v.x)<1.8)
+              this.hurt(u,e,e.hp<e.max*.15?e.hp:power*1.6,false,true)
+          }
           dash(vault?10:6)
           if(vault)u.hasteUntil=t+1
         }
@@ -272,7 +307,7 @@ export class Match{
         break
       case 174:
         if(!i)line(18,1.7,2.6)
-        if(i===1){u.slow=0;u.immune=t+2;u.hasteUntil=t+2}
+        if(i===1){u.slow=0;u.chill=0;u.immune=t+2;u.hasteUntil=t+2}
         if(i===2){hit(target,2,.7,2);dash(-5);u.frenzy=t+4;this.later(u,.22,()=>hit(target,2))}
     }
     return true
@@ -280,7 +315,27 @@ export class Match{
   walk(u,v,dt){
     if(!v||(!v.x&&!v.y))return
     u.moving=true;u.face=v;u.recall=0
-    travel(u,v,dt*u.speed*(u.slow>this.time?.55:u.hasteUntil>this.time?1.45:1))
+    travel(u,v,dt*u.speed*(u.chill>this.time?1-.15*u.chillStacks:1)*(u.slow>this.time?.55:u.hasteUntil>this.time?1.45:1))
+  }
+  golem(u,dt){
+    const t=this.time
+    if(!alive(u)){
+      if(t<u.deadUntil)return
+      u.max=3300+Math.floor((t-30)/30)*320
+      Object.assign(u,u.spawn,{hp:u.max,aggro:null,returning:false,action:'Idle'})
+    }
+    const enemy=u.aggro
+    if(enemy&&(!alive(enemy)||dist(enemy,u.spawn)>12||dist(u,u.spawn)>9)){
+      u.aggro=null;u.returning=true;u.burn=null
+    }
+    if(u.returning){
+      u.hp=Math.min(u.max,u.hp+dt*u.max*.7)
+      if(dist(u,u.spawn)<.5)Object.assign(u,u.spawn,{returning:false,hp:u.max})
+      else this.walk(u,dir(u,waypoint(u,u.spawn)),dt)
+    }else if(enemy&&t>=u.stun){
+      if(dist(u,enemy)<=u.range)this.attack(u,enemy)
+      else this.walk(u,dir(u,waypoint(u,enemy)),dt)
+    }
   }
   bot(u,dt){
     const t=this.time
@@ -290,7 +345,14 @@ export class Match{
       if(u.retreat){this.walk(u,dir(u,waypoint(u,home(u.team))),dt);return}
       if(u.gold>=300)this.buy(u,[0,1,2,3,1,4][u.bag.length])
     }
-    const v=this.target(u,u.hero?14:8)
+    if(u.hero?.lane==='Jungle'){
+      if(!u.camp?.hp||u.camp.returning)u.camp=this.camps.find(c=>c.side===u.team&&alive(c)&&!c.returning)
+      if(u.camp&&dist(u,u.camp)>6){
+        this.walk(u,dir(u,waypoint(u,u.camp)),dt)
+        return
+      }
+    }
+    const v=u.camp||this.target(u,u.hero?14:8)
     if(v){
       const d=dist(u,v)
       if(u.hero&&!buildings(v)&&t>u.busy&&d<(u.range>5?12:7)){
@@ -315,7 +377,15 @@ export class Match{
     }
     for(const s of this.shots){
       if(!alive(s.v)||s.v.life!==s.life){s.done=true;continue}
-      if(dist(s,s.v)<=s.speed*dt){this.hurt(s.u,s.v,s.damage);s.done=true}
+      if(dist(s,s.v)<=s.speed*dt){
+        const v=s.v
+        this.hurt(s.u,v,s.damage)
+        if(s.u.crimson>t&&alive(v)&&!buildings(v)&&!v.returning&&!(v.invulnerable>t||v.immune>t)){
+          v.chillStacks=v.chill>t?2:1;v.chill=t+2
+          v.burn={owner:s.u,next:v.burn?.next??t+1,left:2}
+        }
+        s.done=true
+      }
       else Object.assign(s,shift(s,dir(s,s.v),s.speed*dt))
     }
     this.shots=this.shots.filter(s=>!s.done)
@@ -323,6 +393,13 @@ export class Match{
     this.units=this.units.filter(u=>u.kind!=='minion'||alive(u))
     for(const u of this.units){
       u.moving=false
+      const burn=u.burn
+      if(burn&&burn.next<=t){
+        burn.next++
+        if(!--burn.left)u.burn=null
+        this.hurt(burn.owner,u,(35+Math.floor((burn.owner.level-1)*93/14))*(u.buff?2:1),false,true)
+      }
+      if(u.buff){this.golem(u,dt);continue}
       if(u.hero){
         u.gold+=dt*3;u.xp+=dt*4
         if(u.xp>=120+u.level*20&&u.level<15){

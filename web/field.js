@@ -38,12 +38,12 @@ export async function field(root,game){
     await Promise.all([
       landscape(scene,map),
       ...['tower0','tower1','base0','base1','minion0','minion1'].map(async k=>props[k]=await prop(k)),
-      ...game.heroes.map(async u=>{
-        const id=u.hero.id
+      ...[...game.heroes,...game.camps].map(async u=>{
+        const id=u.buff||u.hero.id
         const body=await loadBody(id)
         body.clips={}
-        await Promise.all(['Idle','Run','Atk1',...(id===167?['Atk4_2']:[]),...[0,1,2].map(i=>action(u.hero,i))].map(async a=>body.clips[a]=await motion(id,a)))
-        body.scale.multiplyScalar(1.25)
+        await Promise.all(['Idle','Run','Atk1',...(id===167?['Atk4_2']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
+        body.scale.multiplyScalar(u.buff?1.5:1.25)
         models.set(u,body);scene.add(body)
       })
     ])
@@ -77,7 +77,7 @@ export async function field(root,game){
     if(renderer){
       camera.position.set(cx,80*aspect,cy+80*tilt)
       camera.lookAt(cx,0,cy)
-      for(const [u,m] of models)if(!u.hp&&!u.hero){
+      for(const [u,m] of models)if(!u.hp&&!u.hero&&!u.buff){
         scene.remove(m);models.delete(u)
       }
       for(const u of game.units){
@@ -88,7 +88,7 @@ export async function field(root,game){
         if(!m.visible)continue
         m.position.set(u.x,.08,u.y)
         m.rotation.y=Math.atan2(u.face.x,u.face.y)
-        if(u.hero){
+        if(u.hero||u.buff){
           const a=t<u.busy?u.action:u.moving?'Run':'Idle'
           if(m.last!==a){m.last=a;m.since=t}
           animate(m,m.clips[a],t-m.since)
@@ -102,7 +102,7 @@ export async function field(root,game){
     mini.drawImage(map.image,0,0,240,240)
     for(const u of game.units){
       if(!u.hp)continue
-      const color=u===player?'#a9ff6b':colors[u.team],small=u.kind==='minion'
+      const color=u.buff?(u.buff==='azure'?'#63baff':'#ff8849'):u===player?'#a9ff6b':colors[u.team],small=u.kind==='minion'
       const mx=u.x/100,my=u.y/100
       mini.fillStyle=color;mini.beginPath();mini.arc(mx*240,my*240,u.hero?6:small?1.8:4,0,7);mini.fill()
       const [x,y]=screen(u)
@@ -113,12 +113,18 @@ export async function field(root,game){
           ctx.drawImage(portraits[u.hero.id],x-1.5*s,y-1.8*s,3*s,4.67*s);ctx.restore()
         }else{ctx.fillStyle=color;ctx.fillRect(x-s*.5,y-s*.5,s,s)}
       }
+      if(u.azure>t)ring(x,y,1.8*s,'#3298ff',3)
+      if(u.crimson>t)ring(x,y,2*s,'#ff5827',3)
       if(u===player||u.shield>0)ring(x,y,1.65*s,u.shield?'#9bfaff':'#eeffa9',2)
       if(u.kind==='tower'&&u.team&&Math.hypot(u.x-cx,u.y-cy)<18)ring(x,y,u.range*s,'#ff6d5cba',2)
       const width=small?1.7*s:Math.max(48,Math.min(105,s*5))
-      const barY=y-(small?1.4:u.hero?2.55:4.15)*s-8,bh=small?3:6
+      const barY=y-(small?1.4:u.buff?3.2:u.hero?2.55:4.15)*s-8,bh=small?3:6
       ctx.fillStyle='#071420e8';ctx.fillRect(x-width/2-1,barY-1,width+2,bh+2)
       ctx.fillStyle=color;ctx.fillRect(x-width/2,barY,width*u.hp/u.max,bh)
+      if(u.buff){
+        ctx.font='bold 12px HoK';ctx.textAlign='center';ctx.fillStyle='white'
+        ctx.fillText((u.buff==='azure'?'Azure':'Crimson')+' Golem · '+Math.ceil(u.hp),x,barY-5)
+      }
       if(u.hero){
         ctx.fillStyle='#08152c';ctx.beginPath();ctx.arc(x-width/2-6,barY+3,8,0,7);ctx.fill()
         ctx.fillStyle='#fff';ctx.font='bold 10px HoK';ctx.textAlign='center';ctx.fillText(u.level,x-width/2-6,barY+6)
@@ -140,7 +146,7 @@ export async function field(root,game){
     }
     ctx.globalAlpha=1
     for(const shot of game.shots){
-      ctx.beginPath();ctx.arc(...screen(shot,1.4),4,0,7);ctx.fillStyle=colors[shot.u.team];ctx.fill()
+      ctx.beginPath();ctx.arc(...screen(shot,1.4),4,0,7);ctx.fillStyle=colors[shot.u.team]||"#ffd982";ctx.fill()
     }
     const aim=game.input.preview
     if(aim){

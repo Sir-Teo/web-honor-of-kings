@@ -15,7 +15,7 @@ export async function start(root,dialog,pick,leave){
     <div id="stick"><img src="assets/stick.png"></div>
     <div id="combat"><button id="attack" aria-label="Attack"></button>
     ${pick.skills.map(([name],i)=>`<button class="spell s${i}" aria-label="${name}"><span></span><small>${'QER'[i]}</small></button>`).join('')}</div>
-    <button id="recall">Recall</button><div id="status"></div>
+    <button id="recall">Recall</button><div id="status"></div><div id="buffs"></div>
     <section class="loading"><img src="assets/logo.png"><h2>5v5</h2>
     ${[0,1].map(t=>`<div>${g.heroes.filter(u=>u.team===t).map(u=>`<img src="${art(u.hero)}">`).join('')}</div>`).join('')}
     <p>Loading battlefield…</p><button>Back to heroes</button></section>`
@@ -157,6 +157,8 @@ export async function start(root,dialog,pick,leave){
       b.firstChild.textContent=i===2&&p.level<4?'Lv. 4':cd>0?cd:'QER'[i]
       b.classList.toggle('cool',cd>0||i===2&&p.level<4)
     })
+    $('#buffs').innerHTML=['azure','crimson'].filter(k=>p[k]>g.time)
+      .map(k=>`<span class="${k}">${k} ${Math.ceil(p[k]-g.time)}s</span>`).join('')
     $('#status').textContent=!p.hp?'Respawn in '+Math.ceil(p.deadUntil-g.time):p.recall?'Recalling · '+Math.ceil(p.recall-g.time):g.until>g.time?g.message:''
   }
   frame(last)

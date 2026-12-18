@@ -14,6 +14,10 @@ export const heroes=[
   {id:167,name:'Wukong',role:'Assassin',lane:'Jungle',hp:3450,atk:185,range:3.2,
    skills:[['Protective Shroud',12,'Speed up and block the next skill to gain a shield. After any skill, attack to leap and strike.'],['Furious Advance',6,'Dash forward. Vault over an enemy in your path to gain speed.'],['Golden Cudgel',28,'Launch nearby enemies and mark them for three bonus hits.']]}
 ]
-export const teamFor=pick=>[pick,...heroes.filter(h=>h!==pick).slice(0,4)]
+export function teamFor(pick){
+  const roster=new Map([[pick.lane,pick]])
+  for(const h of heroes)if(!roster.has(h.lane))roster.set(h.lane,h)
+  return [...roster.values()]
+}
 export const art=h=>'./assets/'+h.id+'.png'
 export const action=(h,i)=>h.id===167&&i===1?'Spell2_1':h.id===142&&i===2?'Spell3_1':h.id===105&&i===2?'Spell3_Suit':'Spell'+(i+1)
