@@ -987,6 +987,18 @@
     "key": "b61ff9856486aa0c",
     "sha256": "0c20a670baa08288bc2731b01ccd80c417251b52182f6a6c029c8c66001f2ac4"
   },
+  "114-spell1_idle.json": {
+    "key": "6aca3ed9b899711d",
+    "sha256": "fc4d468a862bc6b75d88675ba4e53b5496a34a59f89a1316ba5efec140fc8c63"
+  },
+  "114-spell1_run.json": {
+    "key": "7ef432f3ac1b2890",
+    "sha256": "af26679f333ca06d77c7b5b5370f9b3c2a5a04a45357860409b4d036437cf798"
+  },
+  "114-spell1_atk.json": {
+    "key": "bf662b3c8d1e3264",
+    "sha256": "cc6f04208ce211afede2dd27eaa28df78d2931005ce2c0eedbae6f65b1b31e2e"
+  },
   "114-spell3.json": {
     "key": "006ce7e3123983b0",
     "sha256": "879f05ff1b0ecbfb1a5500ab52f8d823748662c0f33bd4906b9936231649f3b7"

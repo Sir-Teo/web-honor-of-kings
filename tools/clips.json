@@ -214,6 +214,9 @@
   "114": {
     "Idle": "5d98b3ae6f390711",
     "Spell1_start": "b61ff9856486aa0c",
+    "Spell1_idle": "6aca3ed9b899711d",
+    "Spell1_run": "7ef432f3ac1b2890",
+    "Spell1_atk": "bf662b3c8d1e3264",
     "Spell3": "006ce7e3123983b0",
     "Atk1": "1e480beecc2e2c4a",
     "Run": "2a7e91b5b8a13343",
