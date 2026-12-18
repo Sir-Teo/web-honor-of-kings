@@ -208,6 +208,13 @@ export class Match{
       if(v.boss&&u.primalUntil>this.time)damage*=.4
     }
     if(v.invulnerable>this.time||!alive(v)||this.winner!==null||(!pure&&!magic&&v.immune>this.time))return
+    if(u.hero)u.lastFight=this.time
+    if(v.hero)v.lastFight=this.time
+    if(!pure){
+      if(u.rageUntil>this.time)damage*=1.1
+      if(u.weakenedUntil>this.time)damage*=1-u.weakness
+      if(v.guardUntil>this.time)damage*=.8
+    }
     if(!pure&&onPath(this,v))damage*=.9
     if(buildings(v)){
       if(this.locked(v))return
@@ -306,7 +313,7 @@ export class Match{
       }
     }
     if(u===this.player||v===this.player)this.effect('number',v,v,v===u?'white':v===this.player?'#ff9789':'#ffe598',.65,1,Math.round(damage))
-    const leech=magic?u.vamp:u.drain
+    const leech=((magic?u.vamp:u.drain)||0)+(u.rageUntil>t?(magic?.3:.2):0)
     if(leech&&!pure&&alive(u)&&!buildings(v))restore(this,u,dealt*leech)
     if(u.vanguard&&!buildings(v)&&!(v.indomitable>t))v.slow=t+1
     if(u.reign>t&&u.boltReady<=t)this.later(u,.01,()=>lightning(this,u,v))
@@ -317,6 +324,7 @@ export class Match{
     if(v===this.player||v===this.input.order?.target)this.input.order=null
     // Keep the visible form for its final animation, independent of combat buffs.
     if(v.hero||v.wild)v.defeat={at:t,armored:v.armorUntil>t,legacy:v.legacyUntil>t,visible:!this.concealed(v,this.player.team)}
+    v.rageUntil=v.guardUntil=v.weakenedUntil=v.sprintUntil=0
     v.volley=null;v.resolve=0;v.legacyUntil=0;v.rising=0
     v.flux=null;v.bomb?.()
     if(v.armorHealth){v.max-=v.armorHealth;v.armorHealth=0;v.armorUntil=0}
@@ -383,7 +391,7 @@ export class Match{
     const t=this.time
     if(u.hero)u.exposed=t+1
     u.face=dir(u,v);u.recall=0
-    u.next=t+u.interval*(u.frenzy>t?.65:1)/(u.spirit===100?1.3:1)
+    u.next=t+u.interval/(u.fortifiedUntil>t?2:1)*(u.frenzy>t?.65:1)/(u.spirit===100?1.3:1)
     u.action='Atk1';u.busy=t+.5
     if(u.outburst>t||u.brand>t){
       u.next=t+(u.next-t)/(1+(u.outburst>t?2*u.intensity:.15))
@@ -501,6 +509,9 @@ export class Match{
     const t=this.time,key=u.common
     if(this.winner!==null||!alive(u)||u.commonReady>t)return false
     if(key!=='cleanse'&&(u.stun>t||u.silence>t||u.beam>t))return false
+    const skill=commonSkills[key]
+    if(!skill)return false
+    let cooldown=skill.cd
     switch(key){
       case 'flash':{
         const v=aim&&(aim.x||aim.y)?unit(aim.x,aim.y):u.face
@@ -534,17 +545,80 @@ export class Match{
           this.effect('ring',v,v,'#7effad',.5,2)
         }
         break
+      case 'execute':{
+        const targets=this.enemies(u,skill.radius).filter(v=>v.hero&&v.hp<v.max&&!(v.invulnerable>t))
+        if(!targets.length){
+          if(u===this.player)this.notice('No injured enemy hero in range')
+          return false
+        }
+        this.effect('ring',u,u,'#ff9950',.35,skill.radius)
+        for(const v of targets){
+          this.hurt(u,v,.16*(v.max-v.hp),false,true)
+          if(!alive(v))cooldown=6
+        }
+        break
+      }
+      case 'sprint':
+        u.slow=u.chill=u.featherSlow=u.siegeSlow=0
+        u.sprintUntil=t+10
+        this.effect('ring',u,u,'#ffbf68',.35,2)
+        break
+      case 'stun':
+        for(const v of this.enemies(u,skill.radius)){
+          if(buildings(v)||v.boss||v.indomitable>t||v.invulnerable>t)continue
+          const duration=v.rageUntil>t?.85:1
+          v.stun=Math.max(v.stun,t+.75*duration)
+          v.slow=Math.max(v.slow,t+duration)
+          v.recall=0
+          cancelPortal(this,v)
+        }
+        this.effect('ring',u,u,'#7acaff',.35,skill.radius)
+        break
+      case 'frenzy':
+        u.rageUntil=t+7
+        this.effect('ring',u,u,'#ff7653',.35,2)
+        break
+      case 'intimidate':
+        u.guardUntil=t+4
+        for(const v of this.enemies(u,skill.radius)){
+          if(buildings(v)||v.invulnerable>t)continue
+          v.weakness=v.intimidatedUntil>t?.125:.25
+          v.intimidatedUntil=t+5
+          v.weakenedUntil=t+4
+        }
+        this.effect('ring',u,u,'#acaaff',.4,skill.radius)
+        break
+      case 'disrupt':{
+        const d=this.defenses.filter(v=>alive(v)&&dist(v,u)<=skill.radius)
+          .sort((a,b)=>dist(u,a)-dist(u,b))[0]
+        if(!d){
+          if(u===this.player)this.notice('No structure in range')
+          return false
+        }
+        const repeat=d.disruptUntil>t
+        d.disruptUntil=t+90
+        if(d.team===u.team){
+          const end=Math.max(t,d.fortifiedUntil||0)+(repeat?1:4)
+          d.invulnerable=Math.max(d.invulnerable||0,end)
+          if(!(d.fortifiedUntil>t)&&d.next>t)d.next=t+(d.next-t)/2
+          d.fortifiedUntil=end
+        }else{
+          d.stun=Math.max(d.stun,t)+(repeat?1:t<240?2:t<600?3.5:5)
+        }
+        this.effect('ring',d,d,d.team===u.team?'#63e4ff':'#ff8970',.65,4)
+        break
+      }
       case 'cleanse':
         u.bomb?.()
-        Object.assign(u,{stun:0,silence:0,slow:0,chill:0,frozen:0,dagger:null,burn:null,mark:null,captivated:0,burningUntil:0,
+        Object.assign(u,{stun:0,silence:0,slow:0,chill:0,featherSlow:0,siegeSlow:0,weakenedUntil:0,frozen:0,dagger:null,burn:null,mark:null,captivated:0,burningUntil:0,
           indomitable:Math.max(u.indomitable||0,t+1.5)})
         this.effect('ring',u,u,'#abedff',.5,3)
         break
       default:return false
     }
     u.recall=0
-    u.commonReady=t+commonSkills[key].cd
-    this.cue(u,key)
+    u.commonReady=t+cooldown
+    if(skill.audio)this.cue(u,key)
     return true
   }
   cast(u,i,aim=null){
@@ -598,8 +672,8 @@ export class Match{
         this.effect('ring',e,e,'#ffdc88',.35,3)
         return
       }
-      if(stun&&!(e.indomitable>this.time))e.stun=Math.max(e.stun,this.time+stun)
-      if(slow&&!(e.indomitable>this.time))e.slow=Math.max(e.slow,this.time+slow)
+      if(stun&&!(e.indomitable>this.time))e.stun=Math.max(e.stun,this.time+stun*(e.rageUntil>this.time?.85:1))
+      if(slow&&!(e.indomitable>this.time))e.slow=Math.max(e.slow,this.time+slow*(e.rageUntil>this.time?.85:1))
       if(id===142){
         const stacks=e.burningUntil>this.time?e.burning:0
         damage+=stacks*(10+(u.level-1)*10/14+.02*(u.magic||0))
@@ -795,8 +869,13 @@ export class Match{
     const wing=u.hero?.id===110&&u.ranks[1]?1+(10+5*u.ranks[1])/350:1
     const boost=u.wingSpeed>t?1+(u.wingSpeed-t)*(60+40*u.ranks[1])/1050:1
     const blaze=u.blazeUntil>t?1+.02*u.blaze:1
-    const speed=wing*boost*blaze*(u.volley?.end>t?1.2:1)*(u.featherSlow>t?1-u.featherRate:1)
-    travel(u,v,dt*u.speed*speed*(u.rush>this.time?1+.2*(u.rush-this.time):1)*(u.hymn>this.time?1+.175*(u.hymn-this.time):1)*(u.siegeSlow>this.time?u.siegeSpeed:1)*(u.healSpeed>this.time?1.15:1)*(u.chill>this.time?1-.15*u.chillStacks:1)*(u.slow>this.time?.55:u.hasteUntil>this.time?1.45:u.breeze>this.time?1.25:1))
+    const sprint=u.sprintUntil>t
+    const haste=sprint?(u.lastFight>t-5?1.3:1.5):1
+    const speed=wing*boost*blaze*haste*(u.volley?.end>t?1.2:1)
+    const slow=(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
+      (u.chill>t?1-.15*u.chillStacks:1)*(u.slow>t?.55:1)
+    const movement=(sprint?(1+slow)/2:slow)*(u.slow>t?1:u.hasteUntil>t?1.45:u.breeze>t?1.25:1)
+    travel(u,v,dt*u.speed*speed*movement*(u.rush>t?1+.2*(u.rush-t):1)*(u.hymn>t?1+.175*(u.hymn-t):1)*(u.healSpeed>t?1.15:1))
   }
   golem(u,dt){
     const t=this.time

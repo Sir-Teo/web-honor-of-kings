@@ -1,3 +1,4 @@
+import {commonSkills} from './common.js'
 // Distances are measured on the ground plane. A short drag moves an area
 // spell partway towards its maximum range, while skillshots retain full reach.
 const line=(reach,width)=>({kind:'line',reach,width})
@@ -28,7 +29,7 @@ const kits={
   538:[line(6,2.2),line(8,2),line(11,3)]
 }
 const common={flash:dash(5),heal:self(9),smite:self(7),cleanse:self(2)}
-export const shape=(hero,i,key)=>i===3?common[key]:kits[hero.id][i]
+export const shape=(hero,i,key)=>i===3?(common[key]||self(commonSkills[key].radius)):kits[hero.id][i]
 export function reach(spec,aim){
   if(spec.kind!=='area')return spec.reach
   return Math.min(spec.reach,aim.distance??(aim.fraction??1)*spec.reach)

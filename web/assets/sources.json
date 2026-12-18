@@ -167,6 +167,30 @@
     "key": "0fdddf52fd153534",
     "sha256": "34c1a3ad6c9dd6f19b7def35d61d1badb667496e0ef5ec984ebb281732bbd13c"
   },
+  "skills/common-execute.png": {
+    "key": "4b0d24023993fd24",
+    "sha256": "f130c1a1ead557af9f49d192fd645d7edc5966fcc9b7de0710965dc767385c65"
+  },
+  "skills/common-sprint.png": {
+    "key": "e9b1c8ff1b46969d",
+    "sha256": "f7b3971ca50b11881956cb8430e9b4f0f475a660d42b142b8abe14db52f1a02a"
+  },
+  "skills/common-stun.png": {
+    "key": "a0d93f4732fde115",
+    "sha256": "fd1b70944c6f50a468b9072cd67559feb8e5516c33605228c664a0724ae9253f"
+  },
+  "skills/common-frenzy.png": {
+    "key": "14b341914672b69a",
+    "sha256": "3e21dec6139005e9bb08536be2d7b1be7c6cebb7f681fb3e8993cad17ae24782"
+  },
+  "skills/common-intimidate.png": {
+    "key": "1b967f826997a8bc",
+    "sha256": "43e0cf35c7afb6fa51b6c25ce0c9f6bf0535113553373f28c25955313546e4ba"
+  },
+  "skills/common-disrupt.png": {
+    "key": "4235abb4d0aa7d66",
+    "sha256": "aaf73a424d7e2a33b4f10c7f7dd7ef8454c2181b8cc49e29af1f2bf13fa5c69d"
+  },
   "items/1411.png": {
     "key": "eecb1cbebc31f6aa",
     "sha256": "6384a3d9ecaceeae99146b36a4c8d481566f2cae624020e409703c61e86c9c4e"

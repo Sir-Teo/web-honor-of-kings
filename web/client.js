@@ -58,8 +58,8 @@ function draft(library=false){
     if(commonPick)commonPick.innerHTML=`<img alt="" src="assets/skills/common-${current()}.png">`+commonSkills[current()].name+' ▾'
   }
   if(commonPick)commonPick.onclick=()=>{
-    dialog.innerHTML='<h2>Common skill</h2>'+Object.entries(commonSkills).map(([key,s])=>
-      `<button data-common="${key}" aria-pressed="${current()===key}"><img alt="" src="assets/skills/common-${key}.png"><b>${s.name} · ${s.cd}s</b><br><small>${s.description}</small></button>`).join('')+'<button class="gold">Cancel</button>'
+    dialog.innerHTML='<section class="spellbook"><header><h2>Common skills</h2><button aria-label="Cancel">×</button></header><div>'+Object.entries(commonSkills).map(([key,s])=>
+      `<button data-common="${key}" aria-pressed="${current()===key}"><img alt="" src="assets/skills/common-${key}.png"><span><b>${s.name}</b><em>${s.cd}s</em><small>${s.description}</small></span></button>`).join('')+'</div></section>'
     dialog.querySelectorAll('button').forEach(b=>b.onclick=()=>{
       if(b.dataset.common){chosen=b.dataset.common;showChoice()}
       dialog.close()

@@ -28,5 +28,11 @@
   "common-heal": "fe977905ac39873c",
   "common-smite": "3cd6daa3ae9f0e37",
   "common-cleanse": "860f5b2e1468844a",
-  "common-flash": "0fdddf52fd153534"
+  "common-flash": "0fdddf52fd153534",
+  "common-execute": "4b0d24023993fd24",
+  "common-sprint": "e9b1c8ff1b46969d",
+  "common-stun": "a0d93f4732fde115",
+  "common-frenzy": "14b341914672b69a",
+  "common-intimidate": "1b967f826997a8bc",
+  "common-disrupt": "4235abb4d0aa7d66"
 }

@@ -55,3 +55,120 @@ test('Purify can break stun and silence, including during recall, but cannot rev
   g.time=121;p.hp=0
   assert.equal(g.useCommon(p),false)
 })
+
+function arena(common){
+  const g=new Match(heroes[0]),p=g.player,e=g.heroes[5]
+  Object.assign(p,{x:50,y:50,common})
+  Object.assign(e,{x:53,y:50,hp:1000,max:2000})
+  return {g,p,e}
+}
+
+test('Execute hits only nearby injured heroes, scales with missing health and refunds on a kill',()=>{
+  const {g,p,e}=arena('execute')
+  const m=g.add(1,'minion',p,10,5,2)
+  const low=g.heroes[6]
+  Object.assign(low,{x:49,y:50,hp:10})
+  assert.ok(g.useCommon(p))
+  assert.equal(e.hp,840)
+  assert.equal(m.hp,10)
+  assert.equal(low.hp,0)
+  assert.equal(p.commonReady,6)
+  g.time=6
+  e.x=60
+  assert.equal(g.useCommon(p),false)
+  e.x=52
+  assert.ok(g.useCommon(p))
+  assert.equal(p.commonReady,66)
+})
+
+test('Sprint clears slows, halves new slows and grants extra speed outside combat',()=>{
+  const {g,p,e}=arena('sprint')
+  Object.assign(p,{slow:5,chill:6,featherSlow:2,siegeSlow:1})
+  assert.ok(g.useCommon(p))
+  assert.equal(p.slow+p.chill+p.featherSlow+p.siegeSlow,0)
+  function distance(rate){
+    const x=p.x
+    g.walk(p,{x:1,y:0},.02)
+    assert.ok(Math.abs(p.x-x-.02*p.speed*rate)<1e-6)
+  }
+  distance(1.5)
+  g.hurt(e,p,10)
+  distance(1.3)
+  p.slow=20
+  distance(1.3*.775)
+  g.time=10
+  distance(.55)
+})
+
+test('Stun interrupts recalls and respects crowd control immunity and Frenzy',()=>{
+  const {g,p,e}=arena('stun')
+  const m=g.add(1,'minion',p,10,5,2)
+  const immune=g.add(1,'minion',p,10,5,2)
+  immune.indomitable=4
+  e.common='frenzy'
+  g.useCommon(e);e.recall=4
+  assert.ok(g.useCommon(p))
+  assert.equal(e.recall,0)
+  assert.equal(e.stun,.75*.85)
+  assert.equal(m.stun,.75)
+  assert.equal(m.slow,1)
+  assert.equal(immune.stun,0)
+})
+
+test('Frenzy grants physical and magic lifesteal for seven seconds',()=>{
+  const {g,p,e}=arena('frenzy')
+  p.hp=1000
+  assert.ok(g.useCommon(p))
+  g.hurt(p,e,100)
+  assert.equal(p.hp,1022)
+  g.hurt(p,e,100,true)
+  assert.equal(p.hp,1055)
+  assert.equal(e.hp,780)
+  g.time=7
+  g.hurt(p,e,100)
+  assert.equal(e.hp,680)
+  assert.equal(p.hp,1055)
+})
+
+test('Intimidate reduces incoming damage and repeated debuffs have half strength',()=>{
+  const {g,p,e}=arena('intimidate')
+  const ally=g.heroes[1]
+  Object.assign(ally,{x:50,y:50,common:'intimidate'})
+  assert.ok(g.useCommon(p))
+  g.hurt(e,p,100)
+  assert.equal(p.hp,p.max-60)
+  g.time=4.5
+  assert.ok(g.useCommon(ally))
+  g.hurt(e,p,200)
+  assert.equal(p.hp,p.max-235)
+  e.common='cleanse'
+  g.useCommon(e)
+  g.hurt(e,p,100)
+  assert.equal(p.hp,p.max-335)
+})
+
+test('Disrupt scales with match time, repeated casts add one second and allies fortify',()=>{
+  for(const [time,duration] of [[0,2],[240,3.5],[600,5]]){
+    const {g,p}=arena('disrupt')
+    g.time=time
+    const d=g.defenses.find(v=>v.team&&v.tier===3)
+    Object.assign(p,{x:d.x,y:d.y})
+    assert.ok(g.useCommon(p))
+    assert.equal(d.stun,time+duration)
+    const ally=g.heroes[1]
+    Object.assign(ally,{x:d.x,y:d.y,common:'disrupt'})
+    assert.ok(g.useCommon(ally))
+    assert.equal(d.stun,time+duration+1)
+  }
+  const {g,p,e}=arena('disrupt')
+  const d=g.defenses.find(v=>!v.team&&v.tier===3)
+  Object.assign(p,{x:d.x,y:d.y})
+  assert.ok(g.useCommon(p))
+  g.hurt(e,d,100)
+  assert.equal(d.hp,d.max)
+  g.attack(d,e)
+  assert.equal(d.next,.5)
+  g.time=4
+  g.hurt(e,d,100)
+  assert.ok(d.hp<d.max)
+})

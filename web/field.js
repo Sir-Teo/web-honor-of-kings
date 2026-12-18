@@ -235,9 +235,9 @@ export async function field(root,game,report=()=>{}){
       const width=u.wild?(u.wild.small?1.45:2.45)*s:small?1.7*s:Math.max(48,Math.min(105,s*5))
       const barY=y-(u===game.storm?7.1:u.boss?6.4:u.shadowVanguard?(u.flight?5.7:4.6):u.vanguard?3.3:u.sideObjective?3.25:u.wild?(u.wild.small?1.25:2.25):small?(u.siege?2.1:1.4):u.buff?3.2:u.hero?2.55:4.15)*s-8
       drawHealth(ctx,u,x,barY,width)
-      if(u.kind==='tower'&&u.stun>t){
+      if((u.kind==='tower'||u.kind==='base')&&(u.stun>t||u.fortifiedUntil>t)){
         ctx.font='bold 12px HoK';ctx.textAlign='center';ctx.fillStyle='#a9efff'
-        ctx.fillText('Disabled · '+Math.ceil(u.stun-t)+'s',x,barY-5)
+        ctx.fillText((u.stun>t?'Disabled · '+Math.ceil(u.stun-t):'Fortified · '+Math.ceil(u.fortifiedUntil-t))+'s',x,barY-5)
       }
       if(u.buff&&!u.wild?.small){
         ctx.font='bold 12px HoK';ctx.textAlign='center';ctx.fillStyle='white'

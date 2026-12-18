@@ -63,7 +63,7 @@ async function main(){
         }
       })
       await p.tap('#commonPick')
-      assert.equal(await p.locator('[data-common] img').count(),4)
+      assert.equal(await p.locator('[data-common] img').count(),10)
       await p.tap('[data-common=cleanse]')
       await p.tap('.confirm button')
       await p.waitForSelector('.loading',{state:'detached'})
