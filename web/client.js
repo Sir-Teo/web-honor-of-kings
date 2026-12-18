@@ -1,0 +1,92 @@
+import {heroes,teamFor,art,action} from './heroes.js'
+import {loadBody,motion,animate} from './models.js'
+import * as T from './lib/three.module.min.js'
+
+const root=document.querySelector('main'),dialog=document.querySelector('dialog')
+let pick=heroes[0]
+function help(){
+  dialog.innerHTML='<h2>5v5 · How to play</h2><p>Follow allied minions down a lane. Break the towers in order and destroy the red crystal. Return to your fountain to heal.</p><p>Drag the left joystick to move. Hold Attack and drag a skill to aim. Release to cast.</p><p>Keyboard and mouse<br>WASD to move · Space to attack · Q E R for skills<br>B for shop · F to recall · Tab for scores · Esc to pause</p><button class="gold">Close</button>'
+  dialog.querySelector('button').onclick=()=>dialog.close()
+  dialog.showModal()
+}
+function draft(){
+  root.className='draft'
+  root.innerHTML=`<header><img src="assets/logo.png" alt="Honor of Kings"><strong>Hero Selection</strong><button class="help" aria-label="Controls">?</button></header>
+  <div class="stage" aria-label="Drag to turn hero"></div>
+  <aside class="team"></aside><section class="bio"></section>
+  <footer><nav class="roster">${heroes.map(h=>`<button><img src="${art(h)}"><span>${h.name}</span></button>`).join('')}</nav>
+  <div class="confirm"><button class="gold">Confirm</button><small>5v5 · Simulation</small></div></footer>`
+  root.querySelector('.help').onclick=help
+  const stage=root.querySelector('.stage'),bio=root.querySelector('.bio')
+  const scene=new T.Scene(),camera=new T.OrthographicCamera(-2,2,3,-.3,.1,50)
+  camera.position.z=9
+  let renderer,model,idle,preview,played,drag,turn=-.3,revision=0
+  try{
+    renderer=new T.WebGLRenderer({antialias:true,alpha:true})
+    renderer.setPixelRatio(Math.min(2,devicePixelRatio))
+    stage.append(renderer.domElement)
+  }catch{}
+  function resize(){
+    if(!renderer)return
+    const w=stage.clientWidth,h=stage.clientHeight
+    renderer.setSize(w,h,false)
+    camera.right=1.65*w/h;camera.left=-camera.right;camera.updateProjectionMatrix()
+  }
+  const observer=new ResizeObserver(resize)
+  observer.observe(stage)
+  stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag=e.clientX}
+  stage.onpointermove=e=>{if(drag!=null){turn+=(e.clientX-drag)*.014;drag=e.clientX}}
+  stage.onlostpointercapture=()=>drag=null
+  renderer?.setAnimationLoop(now=>{
+    if(!model)return
+    model.rotation.y=turn
+    const t=(now-played)/1000
+    if(preview&&t*preview.rate>=preview.rows.length-1)preview=null
+    animate(model,preview||idle,preview?t:now/1000)
+    renderer.render(scene,camera)
+  })
+  async function select(h){
+    const token=++revision
+    pick=h;turn=-.3;preview=null
+    root.querySelectorAll('.roster button').forEach((b,i)=>b.setAttribute('aria-pressed',heroes[i]===pick))
+    root.querySelector('.team').innerHTML='<h3>YOUR TEAM</h3>'+teamFor(h).map((ally,i)=>`<article class="ally"><img src="${art(ally)}"><div>${i?ally.name:'You'}<small>${ally.lane}</small></div></article>`).join('')
+    bio.innerHTML=`<h1>${h.name}</h1><div class="role">${h.role} &nbsp; · &nbsp; ${h.lane}</div><div class="skills">${h.skills.map(([name],i)=>`<button title="${name}">${'QER'[i]}</button>`).join('')}</div><div id="description"></div>`
+    const buttons=bio.querySelectorAll('button')
+    function info(i){
+      const [name,cd,desc]=h.skills[i]
+      buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+      bio.querySelector('#description').innerHTML=`<b>${name}</b><small>${cd}s</small><p>${desc}</p>`
+    }
+    info(0)
+    buttons.forEach((b,i)=>b.onclick=async()=>{
+      info(i)
+      const clip=await motion(h.id,action(h,i))
+      if(token===revision&&b.getAttribute('aria-pressed')==='true'){
+        preview=clip;played=performance.now()
+      }
+    })
+    if(model){scene.remove(model);model=null}
+    if(renderer)try{
+      const [body,clip]=await Promise.all([loadBody(h.id),motion(h.id,'Idle')])
+      if(revision!==token)return
+      model=body;idle=clip
+      model.scale.multiplyScalar(h.id===142?1.25:h.id===105?1.06:1.12)
+      scene.add(model)
+      stage.replaceChildren(renderer.domElement)
+      return
+    }catch(e){console.error(e)}
+    stage.innerHTML=`<img src="${art(h)}">`
+  }
+  root.querySelectorAll('.roster button').forEach((b,i)=>b.onclick=()=>select(heroes[i]))
+  select(pick)
+  root.querySelector('.confirm button').onclick=async e=>{
+    const b=e.currentTarget
+    b.disabled=true;b.textContent='Loading…'
+    try{
+      const {start}=await import('./battle.js')
+      revision++;observer.disconnect();renderer?.setAnimationLoop(null);renderer?.dispose()
+      start(root,dialog,pick,draft)
+    }catch(err){console.error(err);b.textContent='Retry';b.disabled=false}
+  }
+}
+draft()

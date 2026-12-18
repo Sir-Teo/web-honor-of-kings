@@ -31,6 +31,10 @@
     "key": "939bebfb21d44e94",
     "sha256": "034eb1c1dcbb3c550562f64255a87ad6419230bd15e8db81416ed8c81ea51028"
   },
+  "105-spell3_suit.json": {
+    "key": "c323a775b1596f28",
+    "sha256": "94dff9b9b5d0dce4c8af74068039f73f9ab4646159e98e348ccfebf9df620eef"
+  },
   "105-atk1.json": {
     "key": "8b88c209b9d5796f",
     "sha256": "85a2893be36fb9079c175da7a6b4834df6e78d81c491af1f97599b385aca277c"
