@@ -1,0 +1,64 @@
+import * as T from './lib/three.module.min.js'
+
+// The APK diffuse maps already contain painted highlights. Preserve them
+// and light the moving silhouette with the animated camera-space normals.
+function shade(shader){
+  const normal='varying vec3 vPoseNormal;\n'
+  shader.vertexShader=normal+shader.vertexShader.replace('#include <defaultnormal_vertex>',`
+    #include <defaultnormal_vertex>
+    vPoseNormal = transformedNormal;
+  `)
+  shader.fragmentShader=normal+shader.fragmentShader.replace('#include <map_fragment>',`
+    #include <map_fragment>
+    vec3 n = vPoseNormal * inversesqrt(max(0.00001, dot(vPoseNormal, vPoseNormal)));
+    if (n.z < 0.0) n = -n;
+    float key = max(0.0, dot(n, vec3(-0.48, 0.64, 0.60)));
+    float edge = pow(1.0 - clamp(n.z, 0.0, 1.0), 3.0);
+    float glint = pow(max(0.0, dot(n, vec3(-0.24, 0.32, 0.9165))), 18.0);
+    diffuseColor.rgb *= vec3(0.69,0.73,0.84) + key * vec3(0.85,0.78,0.65);
+    diffuseColor.rgb += vec3(0.16,0.29,0.46) * edge * (0.55 + 0.45*n.y)
+                      + vec3(0.14,0.12,0.09) * glint;
+  `)
+}
+
+export function lightBody(body,quality){
+  if(quality==='eco')return
+  body.traverse(part=>{
+    if(!part.isMesh)return
+    part.castShadow=true
+    if(!part.isSkinnedMesh)return
+    if(!part.geometry.attributes.normal)part.geometry.computeVertexNormals()
+    part.material.onBeforeCompile=shade
+  })
+}
+
+export function shadowStage(scene,renderer,quality,preview=false){
+  if(!renderer||quality==='eco')return
+  renderer.shadowMap.enabled=true
+  renderer.shadowMap.type=T.PCFSoftShadowMap
+  const size=preview?512:quality==='high'?1024:512
+  // Only render shadows around the current camera. Keep each texel at a
+  // fixed world position until the view moves by at least one texel.
+  const span=preview?8:76
+  const sun=new T.DirectionalLight(0xffffff,1)
+  sun.castShadow=true
+  sun.shadow.mapSize.set(size,size)
+  const c=sun.shadow.camera
+  Object.assign(c,{left:-span/2,right:span/2,bottom:-span/2,top:span/2,near:.1,far:135})
+  c.updateProjectionMatrix()
+  sun.shadow.bias=-.00012
+  const material=new T.ShadowMaterial({color:0x08132c,opacity:preview?.54:.44,depthWrite:false})
+  const floor=new T.Mesh(new T.PlaneGeometry(span,span),material)
+  floor.rotation.x=-Math.PI/2
+  floor.receiveShadow=true
+  scene.add(sun,sun.target,floor)
+  const snap=n=>Math.round(n*size/span)*span/size
+  function follow(x,z){
+    x=snap(x);z=snap(z)
+    sun.position.set(x-24,60,z+14)
+    sun.target.position.set(x,0,z)
+    floor.position.set(x,preview?0:.025,z)
+  }
+  follow(0,0)
+  return {follow,dispose(){sun.shadow.dispose();floor.geometry.dispose();material.dispose()}}
+}

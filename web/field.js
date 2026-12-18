@@ -1,3 +1,4 @@
+import {lightBody,shadowStage} from './lighting.js'
 import {landing} from './lu-bu.js'
 import {waveTypes} from './waves.js'
 import {smiteTarget} from './common.js'
@@ -61,6 +62,7 @@ export async function field(root,game,report=()=>{}){
   const [map,drawHealth,arrow,lightning,frost,snow]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),winter&&tex('frost'),winter&&glowSheet('snow')])
   let renderer
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
+  const lighting=shadowStage(scene,renderer,quality)
   const active=game.heroes.map(u=>u.hero)
   for(const hero of active){
     const img=new Image();img.src=art(hero);portraits[hero.id]=img
@@ -77,7 +79,8 @@ export async function field(root,game,report=()=>{}){
     const [make,Idle,Run,Atk1]=await Promise.all([bodyFactory(id),...['Idle','Run','Atk1'].map(k=>motion(id==='tempest'?'vanguard':id,k))])
     const clips={Idle,Run,Atk1}
     pools[id]={free:[],acquire(){
-      const body=this.free.pop()||make()
+      let body=this.free.pop()
+      if(!body){body=make();lightBody(body,quality)}
       body.clips=clips;body.last=null
       return body
     }}
@@ -118,8 +121,10 @@ export async function field(root,game,report=()=>{}){
           body.double=await loadBody(id)
           body.double.scale.copy(body.scale)
           body.double.visible=false
+          lightBody(body.double,quality)
           scene.add(body.double)
         }
+        lightBody(body,quality)
         models.set(u,body);scene.add(body)
       })
     ]
@@ -180,6 +185,7 @@ export async function field(root,game,report=()=>{}){
     if(renderer){
       camera.position.set(cx,80*aspect,cy+80*tilt)
       camera.lookAt(cx,0,cy)
+      lighting?.follow(cx,cy)
       const visible=u=>Math.abs(u.x-cx)<w/2/s+6&&Math.abs(u.y-cy)<h/2/s/aspect+9
       for(const [u,m] of models){
         if(m.double){
@@ -204,6 +210,7 @@ export async function field(root,game,report=()=>{}){
         if(!m){
           if(!visible(u))continue
           m=u.skin?pools[u.skin].acquire():props[u.kind+u.team].clone()
+          if(!u.skin)m.castShadow=!!lighting
           if(u.vanguard){
             const scale=u.shadowVanguard?1.4:1
             m.scale.set(-scale,scale,scale)
@@ -622,6 +629,7 @@ export async function field(root,game,report=()=>{}){
   }
   function dispose(){
     scene.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.map?.dispose();m.material.dispose();m.skeleton?.dispose()}})
+    lighting?.dispose()
     renderer?.dispose()
   }
   // Mouse events and the viewport use CSS pixels. Undo the ground projection

@@ -1,3 +1,4 @@
+import {lightBody,shadowStage} from './lighting.js'
 import {showAttributes} from './attributes-ui.js'
 import {editArcana} from './arcana-ui.js'
 import {passives,passiveIcon} from './passives.js'
@@ -125,7 +126,7 @@ function draft(library=false){
   window.addEventListener('keydown',draftKeys)
   function dispose(){
     window.removeEventListener('keydown',draftKeys)
-    revision++;observer.disconnect();renderer?.setAnimationLoop(null);renderer?.dispose()
+    revision++;observer.disconnect();renderer?.setAnimationLoop(null);lighting?.dispose();renderer?.dispose()
   }
   root.querySelector('.back').onclick=()=>{stopSounds();dispose();home()}
   const stage=root.querySelector('.stage'),bio=root.querySelector('.bio')
@@ -137,6 +138,11 @@ function draft(library=false){
     renderer.setPixelRatio(Math.min(settings.quality==='eco'?1:2,devicePixelRatio))
     stage.append(renderer.domElement)
   }catch{}
+  const lighting=shadowStage(scene,renderer,settings.quality,true)
+  if(lighting){
+    camera.position.y=1.35
+    camera.lookAt(0,0,0)
+  }
   function resize(){
     if(!renderer)return
     const w=stage.clientWidth,h=stage.clientHeight
@@ -219,6 +225,7 @@ function draft(library=false){
       if(revision!==token)return
       model=body;idle=clip;armoredIdle=suitIdle
       model.scale.multiplyScalar(h.id===110?.81:h.id===537?.96:h.id===112?1.6:h.id===114?.91:h.id===123?.99:h.id===142?1.25:h.id===105?1.06:1.12)
+      lightBody(model,settings.quality)
       scene.add(model)
       stage.replaceChildren(renderer.domElement)
       return
