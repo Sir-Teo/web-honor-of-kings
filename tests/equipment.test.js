@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {heroes} from '../web/heroes.js'
 import {Match} from '../web/game.js'
-import {items,indexOf,quote,purchase,sell,autoBuy} from '../web/equipment.js'
+import {items,indexOf,quote,purchase,sell,autoBuy,buildFor,recommend} from '../web/equipment.js'
 
 function shopper(h=heroes[0]){
   const p=new Match(h).player
@@ -81,5 +81,43 @@ test('every role can complete a six-slot build',()=>{
     for(let i=0;i<20;i++)autoBuy(p)
     assert.equal(p.bag.length,6,h.name)
     assert.ok(h.role!=='Mage'||p.magic>0)
+  }
+})
+
+test('quick buy completes all role builds with incremental income',()=>{
+  for(const h of heroes){
+    const p=shopper(h),plan=buildFor(h)
+    p.gold=0
+    for(let tick=0;tick<200;tick++){
+      p.gold+=100
+      const offer=recommend(p,plan)
+      if(!offer)continue
+      const before=p.gold
+      assert.ok(purchase(p,offer.i))
+      assert.equal(before-p.gold,offer.cost)
+    }
+    assert.deepEqual(p.bag,plan.map(indexOf),h.name)
+    assert.equal(recommend(p,plan),null)
+  }
+})
+
+test('quick buy combines partial recipes at capacity and respects repeated items',()=>{
+  const p=shopper(),ids=[1232,1111,1111]
+  p.bag=[1211,1211,1211,1111,1311,1112].map(indexOf)
+  p.gold=270
+  const offer=recommend(p,ids)
+  assert.deepEqual(offer,{i:indexOf(1221),cost:270})
+  purchase(p,offer.i)
+  p.gold=275
+  assert.deepEqual(recommend(p,ids),{i:indexOf(1211),cost:275})
+  p.gold=5000
+  purchase(p,indexOf(1232))
+  assert.equal(recommend(p,ids).i,indexOf(1111))
+})
+
+test('invalid saved gear and duplicate boots fall back to the role build',()=>{
+  const h=heroes[0]
+  for(const ids of [null,[],[1411,1421,1111,1111,1111,1111],[0,1,2,3,4,5]]){
+    assert.deepEqual(buildFor(h,{[h.id]:ids}),buildFor(h))
   }
 })

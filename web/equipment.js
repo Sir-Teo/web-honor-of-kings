@@ -108,3 +108,46 @@ export function autoBuy(u){
   u.buildStep??=0
   if(u.buildStep<plan.length&&purchase(u,indexOf(plan[u.buildStep])))u.buildStep++
 }
+
+// Final slots only. Quick buy walks recipes using the player's current inventory.
+const defaults={
+  Support:[1423,1226,1325,1231,1232,1222],
+  Mage:[1423,1226,1231,1232,1222,1325],
+  Tank:[1422,1325,1323,1321,1324,1122],
+  Marksman:[1425,1132,1123,1131,1124,1113],
+  Fighter:[1421,1131,1124,1132,1325,1323],
+  Assassin:[1425,1124,1132,1131,1113,1325]
+}
+export function buildFor(hero,builds){
+  const ids=builds?.[hero.id]
+  if(Array.isArray(ids)&&ids.length===6&&ids.every(id=>indexOf(id)>=0)
+    &&ids.filter(id=>items[indexOf(id)].stats.move).length<=1)return ids.slice()
+  return defaults[hero.id===537?'Mage':hero.role].slice()
+}
+
+export function recommend(u,ids){
+  const held=u.bag.slice()
+  for(const id of ids){
+    const i=indexOf(id),slot=held.indexOf(i)
+    if(slot>=0){held.splice(slot,1);continue}
+    const deal=quote(u,i)
+    if(!deal.allowed)continue
+    if(deal.affordable)return {i,cost:deal.cost}
+    // Allocate each held ingredient once, even across repeated sub-recipes.
+    const spare=u.bag.slice()
+    function missing(id){
+      const i=indexOf(id),slot=spare.indexOf(i)
+      if(slot>=0){spare.splice(slot,1);return}
+      const parts=items[i].recipe.map(missing)
+      const offer=quote(u,i)
+      if(offer.affordable)return {i,cost:offer.cost}
+      return parts.find(Boolean)
+    }
+    for(const part of items[i].recipe){
+      const offer=missing(part)
+      if(offer)return offer
+    }
+    return null
+  }
+  return null
+}
