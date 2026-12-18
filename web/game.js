@@ -595,7 +595,7 @@ export class Match{
     if(u.hero?.id===152){
       u.hits=(u.hits||0)+1
       if(u.hits%3===0){
-        for(let n=0;n<3;n++)this.shots.push({u,v,life:v.life,...pos(u),speed:32-n*5,damage:iceDamage(u,60,.12),ice:true})
+        for(let n=0;n<3;n++)this.shots.push({u,v,life:v.life,...pos(u),speed:32-n*5,damage:iceDamage(u,60,.12),ice:true,offset:n-1})
         return
       }
     }

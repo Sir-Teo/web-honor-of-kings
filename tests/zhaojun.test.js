@@ -62,3 +62,13 @@ test('physical hits chill attackers and breaking the ice shield hits nearby unit
   step(2)
   assert.equal(e.max-e.hp,950)
 })
+
+test('the third attack sends three separate icicles with level and magic scaling',()=>{
+  const {g,u,e,step}=arena()
+  u.hits=2
+  g.attack(u,e)
+  assert.deepEqual(g.shots.map(s=>[s.ice,s.damage,s.offset]),[[true,144,-1],[true,144,0],[true,144,1]])
+  step(8)
+  assert.equal(e.max-e.hp,432)
+  assert.ok(e.frostEnd>g.time)
+})

@@ -2043,6 +2043,14 @@
     "key": "43c47bdcb106825c",
     "sha256": "7397cb07e9edd38ea6ce514b8e563da19bf76e1f7e8ddaa7f2f7befe512c4171"
   },
+  "frost.png": {
+    "key": "4f7e6255bdddadbc",
+    "sha256": "c20e9fd56776b1d1c94d70c1dfb8a1eb10fefedaf0481353f9f2415f4a3e8e7a"
+  },
+  "snow.png": {
+    "key": "2aae931078d397a3",
+    "sha256": "30aa8c41c314aeb0615487c7cd6bac40970eed63cd36f49b3d3b249e9db6529a"
+  },
   "storm-rig": {
     "key": "18bf2a628a8b57e9",
     "sha256": "eb3e8b414373858bb9babf3b0f36a83fd041b34126705f3434c1ca0e59c6cec5"

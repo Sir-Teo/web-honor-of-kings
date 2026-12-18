@@ -56,7 +56,8 @@ export async function field(root,game,report=()=>{}){
   const camera=new T.OrthographicCamera(-30,30,16,-16,.1,220)
   const scene=new T.Scene(),models=new Map(),props={},portraits={}
   const quality=game.settings.quality
-  const [map,drawHealth,arrow,lightning]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning')])
+  const winter=game.heroes.some(u=>u.hero.id===152)
+  const [map,drawHealth,arrow,lightning,frost,snow]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),winter&&tex('frost'),winter&&glowSheet('snow')])
   let renderer
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const active=game.heroes.map(u=>u.hero)
@@ -281,6 +282,33 @@ export async function field(root,game,report=()=>{}){
     }
     const [left,top]=screen({x:0,y:0})
     radar.draw(ctx,left,top,100*s,100*s*aspect)
+    if(winter)for(const f of game.fx){
+      if(!['winter','prison','frost'].includes(f.kind)||!inSight(game,f.p,player.team))continue
+      const [x,y]=screen(f.p),a=(t-f.start)/f.duration
+      const storm=f.kind==='winter',warning=f.kind==='prison'
+      const r=f.r*s*(storm||warning?1:.6+.4*Math.min(1,a*3))
+      ctx.save()
+      ctx.translate(x,y)
+      ctx.scale(1,aspect)
+      ctx.beginPath()
+      ctx.arc(0,0,r,0,2*Math.PI)
+      ctx.clip()
+      const fade=warning?1:Math.min(1,(1-a)*(storm?10:1))
+      ctx.globalAlpha=fade*(warning?.12+.18*a:storm?.19:.46)
+      ctx.drawImage(frost.image,-r,-r,2*r,2*r)
+      if(storm){
+        ctx.globalCompositeOperation='lighter'
+        ctx.globalAlpha=.85*fade
+        const offset=(t-f.start)*.62%1
+        for(const y of [offset-1,offset])ctx.drawImage(snow,-r,(2*y-1)*r,2*r,2*r)
+      }
+      ctx.restore()
+      ctx.save()
+      ctx.globalAlpha=.9*fade
+      ring(x,y,r,f.color,2)
+      if(warning)ring(x,y,r*(1-a),f.color,3)
+      ctx.restore()
+    }
     for(const path of game.paths)if(path){
       ctx.save()
       ctx.translate(w/2,h/2)
@@ -483,6 +511,19 @@ export async function field(root,game,report=()=>{}){
     }
     for(const shot of game.shots){
       if(!inSight(game,shot,player.team))continue
+      if(shot.ice&&snow){
+        const [x,y]=screen(shot,1.4)
+        const dx=shot.v.x-shot.x,dy=(shot.v.y-shot.y)*aspect
+        const size=Math.max(11,s*.84)
+        ctx.save()
+        ctx.translate(x,y)
+        ctx.rotate(Math.atan2(dy,dx))
+        ctx.translate(0,shot.offset*Math.min(.7,Math.hypot(dx,dy)*.25)*s)
+        ctx.rotate(t*6)
+        ctx.drawImage(snow,170,10,27,28,-size/2,-size/2,size,size)
+        ctx.restore()
+        continue
+      }
       if(shot.yuBolt||shot.dryad||shot.u.hero?.id===174){
         drawShaft(shot,shot.v.x-shot.x,shot.v.y-shot.y,s*(shot.yuBolt?1.2:shot.dryad?.65:.9))
         continue

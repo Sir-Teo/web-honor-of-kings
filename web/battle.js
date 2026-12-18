@@ -1,3 +1,4 @@
+import {frostPenalty} from './zhaojun.js'
 import {recordMatch} from './history.js'
 import {announcement} from './announcements.js'
 import {pauseMenu} from './pause.js'
@@ -515,6 +516,17 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       if(form)$('#buffs').insertAdjacentHTML('beforeend',`<span class="spear"><img src="assets/skills/538-passive.png" alt="">${count} · ${form.name} ${Math.ceil(p.willUntil-g.time)}s</span>`)
       if(p.chargingAt!=null)$('#buffs').insertAdjacentHTML('beforeend',`<span>Charge ${Math.floor(100*chargeLevel(p,g.time))}%</span>`)
     }
+    if(pick.id===152){
+      const count=(p.hits||0)%3,ready=count===2
+      if(shownForm!==count){
+        shownForm=count
+        basic.classList.toggle('empowered',ready)
+        basic.setAttribute('aria-label',ready?'Attack · Three icicles':'Attack')
+        basic.title=ready?'Three icicles · '+attackHint:attackHint
+      }
+      if(count)$('#buffs').insertAdjacentHTML('beforeend',`<span>${ready?'Icicles ready':'Icicles 1 / 3'}</span>`)
+    }
+    if(p.frostEnd>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Chill −${Math.ceil(100*frostPenalty(p,g.time))}%</span>`)
     if(pick.id===167){
       for(const [key,label] of [['empowered','Staff ready'],['shroud','Shroud'],['leapSpeed','Furious Advance']]){
         if(p[key]>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>${label} ${Math.ceil(p[key]-g.time)}s</span>`)

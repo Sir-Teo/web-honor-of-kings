@@ -21,6 +21,8 @@ def export_field():
     texture('tempest-body.png','553a4a28e7a8e82f',256,256)
     texture('volley.png','6cf821fd7eb93486',256,256)
     texture('lightning.png','43c47bdcb106825c',256,256)
+    texture('frost.png','4f7e6255bdddadbc',256,256)
+    texture('snow.png','2aae931078d397a3',256,256)
     mesh('storm.json','1590d203e7442404','storm')
     texture('storm-body.png','5c8b1c730e794a7a',512,512)
     mesh('overlord.json','a2f3e8c9704e2f7c','overlord')
