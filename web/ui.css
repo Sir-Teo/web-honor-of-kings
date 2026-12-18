@@ -342,18 +342,47 @@ dialog:has(.results){width:100vw;height:100dvh;max-height:none;max-width:none;bo
 #cancelCast{position:absolute;right:22%;bottom:calc(8% + 4 * var(--b));width:var(--b);height:var(--b);font-size:calc(.22 * var(--b));line-height:var(--b);text-align:center;border-radius:50%;background:#3d1427cc;color:#ffe3de;border:1px solid #ffaea1;pointer-events:none}
 #cancelCast.active{background:#ac2828df;box-shadow:0 0 14px #ff7463;transform:scale(1.12)}
 
+.heroTools{display:flex;align-items:center;gap:.55em}
+.heart{appearance:none;padding:0;margin:0;cursor:pointer;width:2.45em;aspect-ratio:1;border:0;background:transparent url(assets/favorite.png) center/contain no-repeat}
+.heart:is(:checked,[aria-pressed=true]){background-image:url(assets/favorite-on.png);filter:brightness(1.3)}
+.heart:focus-visible{outline:2px solid var(--gold)}
+.roster .saved::before{content:'';position:absolute;top:2%;right:2%;width:35%;aspect-ratio:1;background:url(assets/favorite-on.png) center/contain no-repeat}
 dialog:has(.gallery){padding:0;width:min(900px,94vw)}
 .gallery{display:flex;flex-direction:column;max-height:87dvh;font-size:clamp(12px,1.45vw,16px)}
-.gallery header{display:flex;align-items:center;justify-content:space-between;padding:0 1em;background:#06172c70}
+.gallery header{display:flex;align-items:center;gap:1em;padding:0 1em;background:#06172c70}
 .gallery h2,.gallery button{margin:0}
-.gallery header button{font-size:1.6em;border:none;background:none;padding:.35em}
+.gallery output{color:var(--pale)}
+.gallery header button{margin-left:auto;font-size:1.6em;border:none;background:none;padding:.35em}
 .gallery nav{display:grid;grid-template-columns:repeat(6,1fr)}
 .gallery nav button{padding:.7em .2em;color:var(--pale)}
-.gallery div{overflow:auto;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(7em,24%),1fr));padding:1em;gap:.55em}
-.gallery div button{padding:0 0 .4em;font-size:.88em;background:#05172d}
-.gallery div img{display:block;width:100%;aspect-ratio:1;margin-bottom:.35em;object-fit:cover;object-position:center 21%;border-radius:50%}
+.gallery .filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(8em,23%) auto;gap:.5em;padding:.65em 1em;background:#0b203a}
+.gallery .filters>*{min-width:0;padding:.55em .65em;background:#091933;color:white;font:inherit;border:1px solid #83abd066}
+.gallery input[type=search]{user-select:text;touch-action:manipulation}
+.gallery input::placeholder{color:var(--pale)}
+.gallery div:not([hidden]){overflow:auto;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(7.4em,29%),1fr));padding:1em;gap:.6em}
+.gallery article{position:relative}
+.gallery div button{display:flex;flex-direction:column;align-items:center;width:100%;height:100%;padding:0 0 .5em;font-size:.92em;background:#05172d}
+.gallery div img{display:block;width:100%;aspect-ratio:1;object-position:center 21%}
+.gallery div b{display:grid;align-items:center;min-height:2.5em;padding:.15em;overflow-wrap:anywhere}
+.gallery div small{width:88%;aspect-ratio:264/72;background:center/100% 100%;display:grid;place-items:center;padding-left:15%;font-size:.9em;color:#e2f0ff}
+.gallery .heart{position:absolute;top:0;right:0;width:clamp(32px,32%,48px);font:inherit}
 .gallery button[aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:#78572b55;box-shadow:inset 0 -2px var(--gold)}
-@media(max-width:540px){.gallery nav{grid-template-columns:repeat(3,1fr)}}
+.gallery p{text-align:center;margin:1.5em 0}
+.gallery p button{margin-left:.4em}
+@media(max-width:540px){
+ .gallery nav{grid-template-columns:repeat(3,1fr)}
+ .gallery .filters{gap:.25em;padding:.45em;grid-template-columns:1fr 8em auto}
+ .gallery .filters>*{padding:.55em .25em}
+ .gallery div:not([hidden]){padding:.5em;gap:.4em}
+ .heroTools{gap:.12em}
+ .draft header .back{padding:.5em}
+}
+@media(max-height:420px){
+ .gallery header button{padding:.12em .4em}
+ .gallery .filters{padding:.35em .6em}
+ .gallery nav button{padding:.48em .2em}
+ .gallery div:not([hidden]){padding:.5em;grid-template-columns:repeat(auto-fill,minmax(6.7em,1fr))}
+}
 
 /* Touch keeps the floating controls. A mouse gets a centered keyboard dock. */
 #dock,.slot{display:contents}

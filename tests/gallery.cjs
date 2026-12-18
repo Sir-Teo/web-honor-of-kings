@@ -1,0 +1,63 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+async function run(){
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  try{
+    for(const [width,height] of [[1280,720],[320,568],[740,320],[390,844]]){
+      const touch=width!==1280,p=await browser.newPage({viewport:{width,height},hasTouch:touch})
+      const errors=[]
+      p.on('pageerror',e=>errors.push(e.message))
+      p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+      p.setDefaultTimeout(6500)
+      const press=s=>touch?p.tap(s):p.click(s)
+      const view=async name=>{
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/'+name+width+'.jpg'})
+      }
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await press('#heroes')
+      if(touch)await press('.heroTools .heart')
+      else await p.keyboard.press('f')
+      assert.equal(await p.getAttribute('.heroTools .heart','aria-pressed'),'true')
+      await press('.browse')
+      await p.waitForFunction(()=>[...document.querySelectorAll('.gallery img')].every(i=>i.naturalWidth))
+      await view('browse')
+      const count=()=>p.locator('.gallery div button:visible').count()
+      assert.equal(await count(),21)
+      assert.ok(await p.evaluate(()=>[...document.querySelectorAll('.gallery,.gallery div,.filters,.gallery small')].every(el=>el.scrollWidth<=el.clientWidth+1)))
+      await press('.gallery input[aria-label="Favorite Angela"]')
+      await press('.gallery .filters button')
+      assert.equal(await count(),2)
+      await p.selectOption('.gallery select','Mage')
+      assert.equal(await count(),1)
+      await p.locator('.gallery nav').getByText('Clash Lane').click()
+      await press('.gallery p button')
+      assert.equal(await count(),21)
+      await p.locator('.gallery nav').getByText('Clash Lane').click()
+      assert.equal(await count(),5)
+      await press('.gallery [aria-label="Kaizer"]')
+      assert.equal(await p.textContent('.bio h1'),'Kaizer')
+      await p.reload()
+      await press('#play')
+      await view('draft-fav')
+      if(touch)await press('.browse')
+      else{
+        await p.keyboard.press('/')
+        assert.ok(await p.evaluate(()=>document.activeElement.type==='search'))
+      }
+      await press('.gallery .filters button')
+      assert.equal(await count(),2)
+      await press('.gallery input[aria-label="Favorite Angela"]')
+      assert.equal(await count(),1)
+      await press('.gallery .filters button')
+      await p.fill('.gallery [type=search]','LUBAN NO7')
+      assert.equal(await count(),1)
+      await p.keyboard.press('Enter')
+      assert.equal(await p.textContent('.bio h1'),'Luban No.7')
+      assert.equal(await p.locator('.roster .saved').count(),1)
+      assert.deepEqual(errors,[])
+      console.log(width,height,'Hero filters, favorite persistence, search and draft OK')
+      await p.close()
+    }
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

@@ -5,7 +5,7 @@ import {equipment} from './shop.js'
 import {art} from './heroes.js'
 
 const key='hok.preferences'
-export const settings={quality:'standard',shadows:true,target:'default',chase:'off',panSpeed:'normal',skillWheel:'normal',edgeCancel:false,followSkills:false,autoAttack:false,advanced:true,portraits:true,sound:true,numbers:true,auto:true,order:-1,orders:{},builds:{},spells:{},arcana:{},loadouts:{}}
+export const settings={favorites:[],quality:'standard',shadows:true,target:'default',chase:'off',panSpeed:'normal',skillWheel:'normal',edgeCancel:false,followSkills:false,autoAttack:false,advanced:true,portraits:true,sound:true,numbers:true,auto:true,order:-1,orders:{},builds:{},spells:{},arcana:{},loadouts:{}}
 try{
   const saved=JSON.parse(localStorage.getItem(key))
   for(const k of Object.keys(settings)){
@@ -13,6 +13,7 @@ try{
   }
 }catch{}
 for(const field of ['builds','spells','arcana','loadouts','orders'])if(!settings[field]||Array.isArray(settings[field]))settings[field]={}
+settings.favorites=Array.isArray(settings.favorites)?[...new Set(settings.favorites.filter(Number.isInteger))]:[]
 soundEnabled(settings.sound)
 export function save(){
   try{localStorage.setItem(key,JSON.stringify(settings))}catch{}
