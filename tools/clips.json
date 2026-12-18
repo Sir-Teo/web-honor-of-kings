@@ -104,12 +104,22 @@
   "azure": {
     "Idle": "9fe47f562d1795bb",
     "Run": "c5c15dbd37ce62e0",
-    "Atk1": "6ba3decb59d7ef30"
+    "Atk1": "6ba3decb59d7ef30",
+    "Born": "e04766b5f22827b8",
+    "Dead": "8789fd05b52fe5a0",
+    "Stun": "fed29eceec6374fd",
+    "Atk2": "7401bf236658f3c6",
+    "Atk3": "538d9c0aa190fe20"
   },
   "crimson": {
     "Idle": "9fe47f562d1795bb",
     "Run": "c5c15dbd37ce62e0",
-    "Atk1": "6ba3decb59d7ef30"
+    "Atk1": "6ba3decb59d7ef30",
+    "Born": "e04766b5f22827b8",
+    "Dead": "8789fd05b52fe5a0",
+    "Stun": "fed29eceec6374fd",
+    "Atk2": "7401bf236658f3c6",
+    "Atk3": "538d9c0aa190fe20"
   },
   "109": {
     "Idle": "7acb89b5a8da1ec4",
@@ -246,12 +256,18 @@
   "overlord": {
     "Idle": "a33661db912808f0",
     "Atk1": "af030afa9d532d53",
-    "Spell1": "fd1a3df28fa84ef4"
+    "Spell1": "fd1a3df28fa84ef4",
+    "Born": "61f4069c13732e1b",
+    "Dead": "f063568ee2807755",
+    "Atk3": "b6458ceb245ec8da"
   },
   "tyrant": {
     "Idle": "db988253e9a79655",
     "Atk1": "fe02fe1a2ca74487",
-    "Spell1": "d8bbaf30ca346147"
+    "Spell1": "d8bbaf30ca346147",
+    "Born": "5a506d2908470b9d",
+    "Leave": "ef72b94d5d8d731b",
+    "Atk2": "df4dd7402df284d3"
   },
   "vanguard": {
     "Idle": "f4a4dd3626e5ce2e",
@@ -324,7 +340,8 @@
     "Spell1": "8fb66592fd0d5ad8",
     "Born": "8b3a792c394cbba9",
     "Spell2": "0599824377e82149",
-    "Atk2": "97e3f05d25fac2c7"
+    "Atk2": "97e3f05d25fac2c7",
+    "Dead": "6958d5689bd2e569"
   },
   "110": {
     "Spell1_Run": "49ccd770bbf2a938",
@@ -384,62 +401,73 @@
     "Run": "afbe35989d7a2766",
     "Atk1": "ffefa85a4dfc09df",
     "Stun": "59520e45abc3b96a",
-    "Dead": "5659078544f070bb"
+    "Dead": "5659078544f070bb",
+    "Born": "0581c121b7a232d8",
+    "Atk3": "f194089a0377185a"
   },
   "cub": {
     "Idle": "2b75fe12190585db",
     "Run": "afbe35989d7a2766",
     "Atk1": "ffefa85a4dfc09df",
     "Stun": "59520e45abc3b96a",
-    "Dead": "5659078544f070bb"
+    "Dead": "5659078544f070bb",
+    "Born": "e29d593fb0e6cef5",
+    "Atk3": "f194089a0377185a"
   },
   "lizard": {
     "Idle": "86c1a8d7d4dff472",
     "Run": "3fce46c98ddf1c6e",
     "Atk1": "819b937f73c07b0f",
     "Stun": "998213762bf8d04b",
-    "Dead": "c173fd43b33e4fae"
+    "Dead": "c173fd43b33e4fae",
+    "Born": "2286eafc70643f3b"
   },
   "hatchling": {
     "Idle": "86c1a8d7d4dff472",
     "Run": "3fce46c98ddf1c6e",
     "Atk1": "819b937f73c07b0f",
     "Stun": "998213762bf8d04b",
-    "Dead": "c173fd43b33e4fae"
+    "Dead": "c173fd43b33e4fae",
+    "Born": "e74d1ae455d6105f"
   },
   "boar": {
     "Idle": "e8c4ab59ba23d091",
     "Run": "51cd86e22356c418",
     "Atk1": "b533c6ab47f025e2",
     "Stun": "5abf76f7887919bc",
-    "Dead": "ebc7f845d9f4955d"
+    "Dead": "ebc7f845d9f4955d",
+    "Born": "a8142abfba8b9442"
   },
   "piglet": {
     "Idle": "ecb2e3ee3e4d8a3e",
     "Run": "e216a1d6f087879a",
     "Atk1": "b2af6b8e602f1301",
     "Stun": "3309c4ad017d2c19",
-    "Dead": "d68ace79c4d918fd"
+    "Dead": "d68ace79c4d918fd",
+    "Born": "1edf96dc0c2dc2bb"
   },
   "firebeak": {
     "Idle": "1b31f82569c7ee31",
     "Run": "e63cde34f43a758b",
     "Atk1": "6ab28bb5f8e630e6",
     "Stun": "1306f12961d12d63",
-    "Dead": "6b9c180b595f7cbc"
+    "Dead": "6b9c180b595f7cbc",
+    "Born": "f1c75cac0323a466"
   },
   "spiketail": {
     "Idle": "c5ba5805378758b8",
     "Run": "d00d2b06821f0b45",
     "Atk1": "c10fb1c9b3376a5b",
     "Stun": "456bcefa77f554b9",
-    "Dead": "38fcfb4c6a3d208d"
+    "Dead": "38fcfb4c6a3d208d",
+    "Born": "fb705a58c910b716"
   },
   "falcon": {
     "Idle": "a67c0626f4cb6584",
     "Run": "aee7adad7c77d99c",
     "Dead": "d0309c950266c93a",
-    "Stun": "ba36130ea81b8839"
+    "Stun": "ba36130ea81b8839",
+    "Born": "50e6ce62020837a1"
   },
   "sprite": {
     "Idle": "4c1f756c1ed14f40",

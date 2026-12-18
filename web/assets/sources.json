@@ -2347,6 +2347,10 @@
     "key": "ba36130ea81b8839",
     "sha256": "aec443c04d33deac90cf01c0f13caf08dc8cba3fac80f4755a3e7463589924b3"
   },
+  "falcon-born.json": {
+    "key": "50e6ce62020837a1",
+    "sha256": "f70b1f35b9284526752546d41710e4e7e0495a67fa407929240b59ec4249edcf"
+  },
   "falcon-body.png": {
     "key": "92c294130072e744",
     "sha256": "98c4eb61bc73c9a53544eedeeddd204ee678f5fddb546802fecc2b7d5952027a"
@@ -2403,6 +2407,10 @@
     "key": "97e3f05d25fac2c7",
     "sha256": "152e329ed754ddee100294b115e150eb0658edfadd5635158c01bcdf09606ffd"
   },
+  "storm-dead.json": {
+    "key": "6958d5689bd2e569",
+    "sha256": "d2cdea2ebf1bfab70f1c740e00da35292392bb3466600958538698a339e43221"
+  },
   "storm-body.png": {
     "key": "5c8b1c730e794a7a",
     "sha256": "7011376d1c5c369d6139460f363bfde9fab10d6d7e1a46ec0a9f79f0d7117a2b"
@@ -2427,6 +2435,18 @@
     "key": "fd1a3df28fa84ef4",
     "sha256": "35331f137c0b7e592f3be8bf2ceb94fe3f523b447687d988ac0c0cee18ae5a5d"
   },
+  "overlord-born.json": {
+    "key": "61f4069c13732e1b",
+    "sha256": "67c042d7f962027a8a8d7538e424bb0f5748a1ecc38fc31890c4fe21a5c86d2d"
+  },
+  "overlord-dead.json": {
+    "key": "f063568ee2807755",
+    "sha256": "eb7305cf863573a0a51cebe1bc59345eca0d99531ad7a306489437d6c5113e18"
+  },
+  "overlord-atk3.json": {
+    "key": "b6458ceb245ec8da",
+    "sha256": "24fec2f331d46328ba1e713df1e19052b7af073718c2c509b3ffd0a83ceb4363"
+  },
   "tyrant-rig": {
     "key": "68956d39ba325add",
     "sha256": "1b9db5e8e3b41701a776dd0e9ef9a581e58807a697734cfc0fa941aa2cda6166"
@@ -2446,6 +2466,18 @@
   "tyrant-spell1.json": {
     "key": "d8bbaf30ca346147",
     "sha256": "467cd46bfaac243ece0884344c8cbb8303d95d045e21fa6ed07344cf65cf2a32"
+  },
+  "tyrant-born.json": {
+    "key": "5a506d2908470b9d",
+    "sha256": "d3eb670a1a4d1c7cb5e2da373ec78987a72e256c0937c5ce292de3870faa187a"
+  },
+  "tyrant-leave.json": {
+    "key": "ef72b94d5d8d731b",
+    "sha256": "a2ee5ac8ca0af3d1d5a7c34b93bf3e580bc9a205ea1415779a6d4232321012a3"
+  },
+  "tyrant-atk2.json": {
+    "key": "df4dd7402df284d3",
+    "sha256": "209199add1728159a74f574a854aff000ff57df47185ee8f08259f041aa8443c"
   },
   "overlord-body.png": {
     "key": "283dc715ba4e1fdc",
@@ -2503,6 +2535,14 @@
     "key": "5659078544f070bb",
     "sha256": "7a13bae7effb013809d26413615250d7f09907caa8b63e998c020ba913b88b0c"
   },
+  "cheetah-born.json": {
+    "key": "0581c121b7a232d8",
+    "sha256": "613010e9fb3404defc143ffc597075ff3dd86fb6654524eb4c8e81dcc81b2c8c"
+  },
+  "cheetah-atk3.json": {
+    "key": "f194089a0377185a",
+    "sha256": "c1abc762b64d1c6cc7474b825629e3d2ab8792e3955563387caa76f00d7a8a97"
+  },
   "cheetah-body.png": {
     "key": "a324626891ca54c2",
     "sha256": "33e50fd68db5b871f7c003ba7c09ed8006da0ea6e25c19dd7e8a344455f6b11e"
@@ -2534,6 +2574,14 @@
   "cub-dead.json": {
     "key": "5659078544f070bb",
     "sha256": "7a13bae7effb013809d26413615250d7f09907caa8b63e998c020ba913b88b0c"
+  },
+  "cub-born.json": {
+    "key": "e29d593fb0e6cef5",
+    "sha256": "c9364bc4e674e38e5a51daeb426adaf7f8c163708424c97bb0006fa513e7951b"
+  },
+  "cub-atk3.json": {
+    "key": "f194089a0377185a",
+    "sha256": "c1abc762b64d1c6cc7474b825629e3d2ab8792e3955563387caa76f00d7a8a97"
   },
   "cub-body.png": {
     "key": "89e475e13b998293",
@@ -2567,6 +2615,10 @@
     "key": "c173fd43b33e4fae",
     "sha256": "8be67c46298fb76b7789168c5df60b395aa833ecf9f7d0f84894b3e696057fb8"
   },
+  "lizard-born.json": {
+    "key": "2286eafc70643f3b",
+    "sha256": "7fb08a3013b9ff943ba5632dc2623be16330489d3961f8cb0d70c85b03a84dd1"
+  },
   "lizard-body.png": {
     "key": "3c22da9f2eb6e334",
     "sha256": "5764c7cb44a74cb6ec094db474587467c638a9c42c0ce5264bd68e24dde75098"
@@ -2598,6 +2650,10 @@
   "hatchling-dead.json": {
     "key": "c173fd43b33e4fae",
     "sha256": "8be67c46298fb76b7789168c5df60b395aa833ecf9f7d0f84894b3e696057fb8"
+  },
+  "hatchling-born.json": {
+    "key": "e74d1ae455d6105f",
+    "sha256": "17c836a2ea245f57e77a8ba016929787b033846266a852b6afef8fd49f9369df"
   },
   "hatchling-body.png": {
     "key": "d722a640a52f9804",
@@ -2631,6 +2687,10 @@
     "key": "ebc7f845d9f4955d",
     "sha256": "2a51db1faf50918fa2ffbe53757b8648d0ee454a5bf562a7c86c55def3ca185e"
   },
+  "boar-born.json": {
+    "key": "a8142abfba8b9442",
+    "sha256": "0cb5a514a082ccb0d1b1ffb0fd2e54c5f1dbbed0d4303d3759416490d376e087"
+  },
   "boar-body.png": {
     "key": "f6f4d2c4a439a693",
     "sha256": "f6da54748a5321c7e30b2b0a07e2d2089913f51ac4c6f85c307a7af16bfb4027"
@@ -2662,6 +2722,10 @@
   "piglet-dead.json": {
     "key": "d68ace79c4d918fd",
     "sha256": "bc3dba76d2c8ae4b3ffd2333620348cba19491210d13b591905938f9a99ffdbf"
+  },
+  "piglet-born.json": {
+    "key": "1edf96dc0c2dc2bb",
+    "sha256": "1436ea4b87d453f9544d5bcaf7b67a13532eec92b12f9020cf6cc39424c16505"
   },
   "piglet-body.png": {
     "key": "3aef7e3d680e214a",
@@ -2695,6 +2759,10 @@
     "key": "6b9c180b595f7cbc",
     "sha256": "8a35127766c0ac9a8019f590758dd4ff8c92175df5fc34267a2477478dd19bd6"
   },
+  "firebeak-born.json": {
+    "key": "f1c75cac0323a466",
+    "sha256": "cfc3a0d820ac1d0c5426bd075a7c5c48b3d1809f486c7c1567da6f0bd09aa758"
+  },
   "firebeak-body.png": {
     "key": "cfde1e3d3dcabf7f",
     "sha256": "f28c946e37d98477caf267744f6edf606dbf1dddbfb22408422d0fa280db7da5"
@@ -2726,6 +2794,10 @@
   "spiketail-dead.json": {
     "key": "38fcfb4c6a3d208d",
     "sha256": "3c7298556f16dddebca43f8b909a4993a8e6a664182770c2f6d39b8f503d7ff1"
+  },
+  "spiketail-born.json": {
+    "key": "fb705a58c910b716",
+    "sha256": "8b3b94aaece7b646ec37d5e2e705eb5ad1bbe534aef2e9d733c49cacb85d7f13"
   },
   "spiketail-body.png": {
     "key": "49d035fdfbb00c31",
@@ -2943,6 +3015,26 @@
     "key": "6ba3decb59d7ef30",
     "sha256": "f6fba3f1348b266d37bd159b6a926a352dd09491db0f60232e50323d422df397"
   },
+  "azure-born.json": {
+    "key": "e04766b5f22827b8",
+    "sha256": "95e722ca0634feec71e6a54aa602175fc97fce996324d83dc66d10fc9922f9d2"
+  },
+  "azure-dead.json": {
+    "key": "8789fd05b52fe5a0",
+    "sha256": "3cf6ea383d44822466743add2c311ea24c815fc5e667a64243cc6b2336c8c15c"
+  },
+  "azure-stun.json": {
+    "key": "fed29eceec6374fd",
+    "sha256": "762bbd07e5722c62f22054610328424890897c9b96f66e9cff0c7003f2effef5"
+  },
+  "azure-atk2.json": {
+    "key": "7401bf236658f3c6",
+    "sha256": "9937b8d4583d61e70e51616c3bcbc6158ae15625c22e889026e0481deecc21c0"
+  },
+  "azure-atk3.json": {
+    "key": "538d9c0aa190fe20",
+    "sha256": "6060b2a2035296cc59beadec31e99e2314f7caa32f682881338b27c4bbf83b17"
+  },
   "azure-body.png": {
     "key": "b3e3e37601f08f5f",
     "sha256": "edee685f68cb9d80a9b9bcf605cd35d53324e47d718865211f8e418e984f7862"
@@ -2966,6 +3058,26 @@
   "crimson-atk1.json": {
     "key": "6ba3decb59d7ef30",
     "sha256": "f6fba3f1348b266d37bd159b6a926a352dd09491db0f60232e50323d422df397"
+  },
+  "crimson-born.json": {
+    "key": "e04766b5f22827b8",
+    "sha256": "95e722ca0634feec71e6a54aa602175fc97fce996324d83dc66d10fc9922f9d2"
+  },
+  "crimson-dead.json": {
+    "key": "8789fd05b52fe5a0",
+    "sha256": "3cf6ea383d44822466743add2c311ea24c815fc5e667a64243cc6b2336c8c15c"
+  },
+  "crimson-stun.json": {
+    "key": "fed29eceec6374fd",
+    "sha256": "762bbd07e5722c62f22054610328424890897c9b96f66e9cff0c7003f2effef5"
+  },
+  "crimson-atk2.json": {
+    "key": "7401bf236658f3c6",
+    "sha256": "9937b8d4583d61e70e51616c3bcbc6158ae15625c22e889026e0481deecc21c0"
+  },
+  "crimson-atk3.json": {
+    "key": "538d9c0aa190fe20",
+    "sha256": "6060b2a2035296cc59beadec31e99e2314f7caa32f682881338b27c4bbf83b17"
   },
   "crimson-body.png": {
     "key": "c45f880296335459",
