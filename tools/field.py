@@ -1,7 +1,17 @@
+from UnityPy.export.Texture2DConverter import astc
+from export import mesh
 from export import root,export_heroes,out,source,texture,sources,UnityPy,MeshHandler,Image,texture2ddecoder,json
 
 def export_field():
     export_heroes()
+    for name,model,key in [
+        ('azure','5893adc1ca303b95','b3e3e37601f08f5f'),
+        ('crimson','5db868b9ef67ec62','c45f880296335459'),
+    ]:
+        mesh(name+'.json',model,name)
+        file=name+'-body.png'
+        image=astc(source(file,key),256,256,(6,6))
+        image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).convert('RGB').save(out/file)
     for name,model,diffuse in [
         ('tower0','ac30aeadfe9188db','3f6da6aa0d9d9984'),
         ('tower1','aa86e6c37850b3a2','0ec5718d9c096b32'),

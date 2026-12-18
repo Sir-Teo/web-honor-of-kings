@@ -339,6 +339,54 @@
     "key": "1fece6c9ed60d48c",
     "sha256": "a8325258e251a640876105b1d60bdaa0ff8c0e3dc629ab3dd66e5d998411554c"
   },
+  "azure-rig": {
+    "key": "368dcb1d24170add",
+    "sha256": "64b42ef9ab88fa8bcd5e9147178814d734d9fab00bb549f5b9099dbaee982948"
+  },
+  "azure.json": {
+    "key": "5893adc1ca303b95",
+    "sha256": "bcae46d29206bf174b980b1ab19d3ae374ae8a0e6b51038cbd6bb9d2b0903479"
+  },
+  "azure-idle.json": {
+    "key": "9fe47f562d1795bb",
+    "sha256": "d2972c5c729a83b2f1283e6bb3654481c94a9f9a5019fbcc4abfb93bde492932"
+  },
+  "azure-run.json": {
+    "key": "c5c15dbd37ce62e0",
+    "sha256": "cd8b374b1d04debc74bc3a901dc23265161a3179da66ba1b61fa45c628f649f3"
+  },
+  "azure-atk1.json": {
+    "key": "6ba3decb59d7ef30",
+    "sha256": "f6fba3f1348b266d37bd159b6a926a352dd09491db0f60232e50323d422df397"
+  },
+  "azure-body.png": {
+    "key": "b3e3e37601f08f5f",
+    "sha256": "edee685f68cb9d80a9b9bcf605cd35d53324e47d718865211f8e418e984f7862"
+  },
+  "crimson-rig": {
+    "key": "1bfbb07f2908c72d",
+    "sha256": "f263b64e21b452702548706db80082778eccbe89d5d1628ad1f306491ec1a1d8"
+  },
+  "crimson.json": {
+    "key": "5db868b9ef67ec62",
+    "sha256": "47adfe2316a0a5fcd139ab4b4c19e0e36e65c2e5fd29c798fa907af26aee73e0"
+  },
+  "crimson-idle.json": {
+    "key": "9fe47f562d1795bb",
+    "sha256": "d2972c5c729a83b2f1283e6bb3654481c94a9f9a5019fbcc4abfb93bde492932"
+  },
+  "crimson-run.json": {
+    "key": "c5c15dbd37ce62e0",
+    "sha256": "cd8b374b1d04debc74bc3a901dc23265161a3179da66ba1b61fa45c628f649f3"
+  },
+  "crimson-atk1.json": {
+    "key": "6ba3decb59d7ef30",
+    "sha256": "f6fba3f1348b266d37bd159b6a926a352dd09491db0f60232e50323d422df397"
+  },
+  "crimson-body.png": {
+    "key": "c45f880296335459",
+    "sha256": "5c92c7c77d77e4ad4feb3ff31dc6eafd2f4d385502ef7361f54b3352c551088b"
+  },
   "tower0.json": {
     "key": "ac30aeadfe9188db",
     "sha256": "407f9d4bf3c4ed770bb4d59f6596cfc4fa0539cb1ebfac6223943a5585138796"

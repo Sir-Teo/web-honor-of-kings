@@ -61,5 +61,15 @@
     "Idle": "9a0ec6e2c884f428",
     "Run": "df39111aad4880f8",
     "Spell2_1": "a8304f04ba847844"
+  },
+  "azure": {
+    "Idle": "9fe47f562d1795bb",
+    "Run": "c5c15dbd37ce62e0",
+    "Atk1": "6ba3decb59d7ef30"
+  },
+  "crimson": {
+    "Idle": "9fe47f562d1795bb",
+    "Run": "c5c15dbd37ce62e0",
+    "Atk1": "6ba3decb59d7ef30"
   }
 }
