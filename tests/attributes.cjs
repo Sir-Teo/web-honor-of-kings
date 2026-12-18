@@ -41,6 +41,24 @@ async function main(){
       assert.deepEqual(await row('Physical defense'),['360','+23','383'])
       assert.ok(await p.locator('.attributeScroll').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
       await snap('panel')
+      const compare='.comparePicker select'
+      assert.equal(await p.locator(compare+' option').count(),21)
+      await p.selectOption(compare,'166')
+      assert.deepEqual(await row('Max HP'),['7258','8065'])
+      assert.deepEqual(await row('Max mana'),['1280','—'])
+      assert.deepEqual(await row('Physical defense'),['383','423'])
+      assert.deepEqual(await row('Attack speed bonus'),['36%','24%'])
+      assert.ok(await p.locator('.attributeScroll').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+      assert.deepEqual(await row('Move speed'),['378','423.5'])
+      assert.deepEqual(await row('Physical pierce'),['0','100'])
+      assert.deepEqual(await row('Cooldown reduction'),['5%','0%'])
+      await snap('compare')
+      await press('[aria-label="Previous level"]')
+      assert.notDeepEqual(await row('Max HP'),['7258','8065'])
+      await p.selectOption(compare,'')
+      assert.equal(await p.inputValue('#heroLevel'),'14')
+      await press('.maxLevel')
+      assert.deepEqual(await row('Max HP'),['6071','+1187','7258'])
       await press('[aria-label="Close attributes"]')
       if(!hasTouch){
         const mismatches=await p.evaluate(async()=>{
@@ -54,6 +72,13 @@ async function main(){
             document.querySelector('#heroStats').click()
             document.querySelector('.maxLevel').click()
             const values=Object.fromEntries([...document.querySelectorAll('.attributes tbody tr')].map(r=>[r.cells[0].textContent,parseFloat(r.cells[3].textContent)]))
+            const selector=document.querySelector('.comparePicker select')
+            selector.selectedIndex=1
+            selector.dispatchEvent(new Event('change'))
+            for(const r of document.querySelectorAll('.attributes tbody tr')){
+              const name=r.cells[0].textContent
+              if(name in values&&values[name]!==parseFloat(r.cells[1].textContent))failures.push([h.name,name,'comparison'])
+            }
             const g=new Match(h,settings),u=g.player
             g.bot=g.defend=()=>{}
             for(let level=2;level<=15;level++){u.xp=120+u.level*20;g.tick(1/30)}

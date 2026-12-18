@@ -829,6 +829,15 @@ dialog:has(.attributes){width:min(610px,95vw);max-height:96dvh;padding:0;overflo
 .attributes thead th{position:sticky;top:0;background:#274466;font-weight:normal}
 .attributes tr>:nth-child(3){color:#97e7db}
 .attributes tr>:last-child{color:var(--gold);font-weight:bold}
+.comparePicker{display:flex;align-items:center;gap:1em;padding:0 1em .6em;color:var(--pale)}
+.comparePicker select{flex:1;min-width:0;background:#091933;color:white;font:inherit;padding:.4em;border:1px solid #83abd066}
+.attributes .comparing{table-layout:fixed}
+.attributes .comparing th:first-child{width:40%}
+.attributes .comparing tr>:is(:nth-child(2),:nth-child(3)){color:white;text-align:center;font-weight:normal;overflow-wrap:anywhere}
+.attributes .comparing tr>td.higher{color:var(--gold);font-weight:bold;background:#ffc96f0d}
+.comparing img{width:2em;height:2em;vertical-align:middle;margin-right:.5em}
+@media(max-width:500px){.comparing img{display:block;margin:0 auto .2em}}
+@media(max-height:400px){.comparing img{display:none}}
 .attributeScroll small{display:block;text-align:center;padding:1.1em}
 @media(max-width:450px),(max-height:450px){
  .attributes header,.levelPicker{gap:.4em;padding:.5em .7em}

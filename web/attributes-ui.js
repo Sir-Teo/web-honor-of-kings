@@ -1,10 +1,38 @@
 import {attributes} from './progression.js'
 import {pageFor,bonuses,summary} from './arcana.js'
-import {art} from './heroes.js'
+import {art,heroes} from './heroes.js'
 
 const display=n=>String(+n.toFixed(2))
-export function showAttributes(dialog,hero,pages){
+function stats(hero,pages,level){
   const {attack=0,health=0,armor=0,resist=0,speed=0,swift=0,...other}=bonuses(pageFor(hero,pages))
+  const base=attributes(hero,level)
+  const rows=new Map()
+  function row(name,value,bonus=0,suffix=''){
+    rows.set(name,{value,bonus,suffix,total:value+bonus})
+  }
+  row('Max HP',base.hp,Math.round(health))
+  if(base.mana)row('Max mana',base.mana)
+  row('Physical attack',base.atk,attack)
+  row('Physical defense',base.armor,armor)
+  row('Magic defense',base.resist,resist)
+  row('Move speed',base.move,base.move*swift/100)
+  row('Attack speed bonus',base.speed,speed,'%')
+  for(const [label,value] of summary(other))row(label,0,parseFloat(value),value.endsWith('%')?'%':'')
+  return rows
+}
+
+function compareRow(name,left,right){
+  const suffix=(left||right).suffix
+  function cell(a,b){
+    if(!a&&name==='Max mana')return '<td>—</td>'
+    const value=display(a?.total??0)
+    const higher=+value>+display(b?.total??0)&&(b||name!=='Max mana')
+    return `<td class="${higher?'higher':''}">${value+suffix}</td>`
+  }
+  return cell(left,right)+cell(right,left)
+}
+
+export function showAttributes(dialog,hero,pages){
   dialog.innerHTML=`<section class="attributes">
     <header><img src="${art(hero)}" alt=""><div><h2>${hero.name}</h2><small>${hero.role} · ${hero.lane}</small></div>
       <button aria-label="Close attributes">×</button></header>
@@ -15,8 +43,13 @@ export function showAttributes(dialog,hero,pages){
       <button aria-label="Next level">+</button>
       <button class="maxLevel">Max</button>
     </div>
+    <label class="comparePicker">Compare with
+      <select><option value="">Single hero</option>
+        ${heroes.filter(h=>h.id!==hero.id).map(h=>`<option value="${h.id}">${h.name}</option>`).join('')}
+      </select>
+    </label>
     <div class="attributeScroll">
-      <table><thead><tr><th>Attribute</th><th>Base</th><th>Arcana</th><th>Total</th></tr></thead><tbody></tbody></table>
+      <table><thead><tr></tr></thead><tbody></tbody></table>
       <small>Before equipment and temporary effects</small>
     </div>
   </section>`
@@ -24,23 +57,24 @@ export function showAttributes(dialog,hero,pages){
   const [prev,next,max]=dialog.querySelectorAll('.levelPicker button')
   function update(){
     const level=slider.valueAsNumber
-    const base=attributes(hero,level)
+    const rival=heroes.find(h=>h.id===Number($('select').value))
+    const left=stats(hero,pages,level),right=rival&&stats(rival,pages,level)
     $('output').textContent='Lv. '+level
     prev.disabled=level===1;max.disabled=next.disabled=level===15
-    const row=(name,value,bonus=0,suffix='')=>`<tr><th scope="row">${name}</th>
-      <td>${display(value)+suffix}</td><td>${bonus?'+'+display(bonus)+suffix:'—'}</td>
-      <td>${display(value+bonus)+suffix}</td></tr>`
-    $('tbody').innerHTML=[
-      row('Max HP',base.hp,Math.round(health)),
-      base.mana?row('Max mana',base.mana):'',
-      row('Physical attack',base.atk,attack),
-      row('Physical defense',base.armor,armor),
-      row('Magic defense',base.resist,resist),
-      row('Move speed',base.move,base.move*swift/100),
-      row('Attack speed bonus',base.speed,speed,'%'),
-      ...summary(other).map(([label,value])=>row(label,0,parseFloat(value),value.endsWith('%')?'%':''))
-    ].join('')
+    const heading=h=>`<th><img alt="" src="${art(h)}">${h.name}</th>`
+    $('table').classList.toggle('comparing',!!rival)
+    $('thead tr').innerHTML='<th>Attribute</th>'+(rival?heading(hero)+heading(rival):'<th>Base</th><th>Arcana</th><th>Total</th>')
+    const names=new Set([...left.keys(),...right?.keys()??[]])
+    $('tbody').innerHTML=Array.from(names,name=>{
+      const a=left.get(name)
+      const cells=right?compareRow(name,a,right.get(name)):
+        `<td>${display(a.value)+a.suffix}</td><td>${a.bonus?'+'+display(a.bonus)+a.suffix:'—'}</td>
+        <td>${display(a.total)+a.suffix}</td>`
+      return `<tr><th scope="row">${name}</th>${cells}</tr>`
+    }).join('')
+    $('.attributeScroll small').textContent=(rival?'Includes each hero’s Arcana · ':'')+'Before equipment and temporary effects'
   }
+  $('select').onchange=()=>{update();$('.attributeScroll').scrollTop=0}
   slider.oninput=update
   prev.onclick=()=>{slider.stepDown();update()}
   next.onclick=()=>{slider.stepUp();update()}
