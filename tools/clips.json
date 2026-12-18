@@ -342,6 +342,11 @@
     "Atk3": "a0bbce8ef27a14c7"
   },
   "537": {
+    "Atk3": "b6c8b576245c76f5",
+    "Atk5": "f276b8e4e0b77e37",
+    "Atk6": "3a579eb328c2e41e",
+    "Atk7": "1b3dd5d52979e06f",
+    "Atk8": "ea4adf84386c16e4",
     "Idle": "c33de96571a534f9",
     "Run": "a451435176f60bff",
     "Atk1": "95ded208a7453ec0",
@@ -354,6 +359,11 @@
     "Stun": "6911f08c1b51cba8"
   },
   "legacy": {
+    "Atk3": "fa91bcb5a8043493",
+    "Atk5": "4faa0fa93d229a13",
+    "Atk6": "234b104d916c0a51",
+    "Atk7": "5b6a7d7769bb7116",
+    "Atk8": "5f45c59bade9d079",
     "Idle": "279df838159df664",
     "Run": "b93636844bf87e4b",
     "Atk1": "f077cb4862ffaadb",

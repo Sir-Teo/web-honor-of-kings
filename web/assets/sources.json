@@ -495,6 +495,26 @@
     "key": "c8b2bf081a90e6ea",
     "sha256": "9d6a95a64a6cb5ab2ec0f1e6fdfdf9c22222a256d60a5d53c575d69b5177c3b0"
   },
+  "legacy-atk3.json": {
+    "key": "fa91bcb5a8043493",
+    "sha256": "84a69b6ea770472ec9b6bce891839818dba3893393c8188fcc88e54b11beb44b"
+  },
+  "legacy-atk5.json": {
+    "key": "4faa0fa93d229a13",
+    "sha256": "0ec72c39b3370affb8c63516774906c04476479cc45b99878d19f0f49eff0888"
+  },
+  "legacy-atk6.json": {
+    "key": "234b104d916c0a51",
+    "sha256": "d8a063daaa00b2796d17f265960958a316fc6cce3f49e3a06ea55c83f6dfa5be"
+  },
+  "legacy-atk7.json": {
+    "key": "5b6a7d7769bb7116",
+    "sha256": "1b929ffdfc4c28486eaf9e7a6305375efa49fdd5b0d811c88ad12982afd3aa23"
+  },
+  "legacy-atk8.json": {
+    "key": "5f45c59bade9d079",
+    "sha256": "89c86675a2494e624e144fc1e99cf72d64b40afc4c51a5f16c8654bc05e4942a"
+  },
   "legacy-idle.json": {
     "key": "279df838159df664",
     "sha256": "9a24fc69689d8a29aee8ae02ed7d0b125fab6d8cd372b2030520e719766c9117"
@@ -542,6 +562,26 @@
   "537.json": {
     "key": "5685492ec4132b91",
     "sha256": "0cca393c7ce916b8591ad8be0544646833011fc5e0964d404fc2867e8285f695"
+  },
+  "537-atk3.json": {
+    "key": "b6c8b576245c76f5",
+    "sha256": "1791b89fd7fcf64776190c3b46433894a02f4d4e2fc9d26c384da5ebd7115a25"
+  },
+  "537-atk5.json": {
+    "key": "f276b8e4e0b77e37",
+    "sha256": "a2b40e05ff847c44fc7f86c8f9f048c9832b9b56169a89e4261321a8b9edfdc5"
+  },
+  "537-atk6.json": {
+    "key": "3a579eb328c2e41e",
+    "sha256": "50d8193c5d5a7912b42a20553453a9e0ea6e32567dbaf6433e5b6f521305ceed"
+  },
+  "537-atk7.json": {
+    "key": "1b3dd5d52979e06f",
+    "sha256": "7e604881c384bc29e43d1b5859ea92772fdf8bda428980d938ab32657416815f"
+  },
+  "537-atk8.json": {
+    "key": "ea4adf84386c16e4",
+    "sha256": "21dd4d2f1c22b54888fb197b3123a7850f1d49fe8c90ec41d0a48433bcf97a31"
   },
   "537-idle.json": {
     "key": "c33de96571a534f9",
