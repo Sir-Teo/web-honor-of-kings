@@ -1,3 +1,4 @@
+import {purchase,autoBuy} from './equipment.js'
 import {open,travel,waypoint} from './nav.js'
 import {heroes,teamFor,action} from './heroes.js'
 
@@ -6,14 +7,6 @@ export const lanes=[
   [[10,90],[19,81],[31,69],[41,59],[50,50],[59,41],[69,31],[81,19],[90,10]],
   [[10,90],[25,95],[47,95],[73,95],[90,90],[96,69],[96,43],[95,25],[90,10]]
 ].map(path=>path.map(([x,y])=>({x,y})))
-export const items=[
-  ['Boots of Speed',250,'Movement +1.2',u=>u.speed+=1.2],
-  ['Iron Sword',250,'Attack +36',u=>u.atk+=36],
-  ['Vitality Crystal',300,'Health +520',u=>{u.max+=520;u.hp+=520}],
-  ['Dagger',300,'Attack speed +20%',u=>u.interval/=1.2],
-  ['Vampire Scythe',510,'Lifesteal +12%',u=>u.drain+=.12],
-  ['Meteor',680,'Attack +65 · Cooldowns −10%',u=>{u.atk+=65;u.haste*=.9}]
-]
 export const dist=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y)
 export function unit(x,y){
   const d=Math.hypot(x,y)||1
@@ -96,12 +89,7 @@ export class Match{
     this.wave+=14
   }
   notice(text){this.message=text;this.until=this.time+2.4}
-  buy(u,i){
-    const item=items[i]
-    if(!item||u.gold<item[1]||u.bag.length>=6)return false
-    u.gold-=item[1];u.bag.push(i);item[3](u)
-    return true
-  }
+  buy(u,i){return purchase(u,i)}
   locked(u){
     const towers=this.units.filter(t=>alive(t)&&t.kind==='tower'&&t.team===u.team)
     if(u.kind==='base')return lanes.every((_,i)=>towers.some(t=>t.lane===i))
@@ -147,6 +135,11 @@ export class Match{
       if(!this.enemies(v,12).some(x=>x.kind==='minion'))damage*=.18
     }
     if(v.siege&&u.kind==='tower')damage*=.65
+    if(v.bonus&&!pure){
+      const defense=(magic?v.bonus.resist:v.bonus.armor)||0
+      const pierce=(magic?u.bonus?.penetration:u.bonus?.pierce)||0
+      damage*=600/(600+defense*(1-pierce/100))
+    }
     if(magic&&v.captivated>this.time)damage*=1+v.stacksMagic*.06
     if(u.hero?.id===105&&alive(u)){
       u.spirit=Math.min(100,u.spirit+8)
@@ -165,9 +158,11 @@ export class Match{
         v.attackers.set(u,this.time)
       }
     }
+    const dealt=Math.min(v.hp,damage)
     v.hp=Math.max(0,v.hp-damage)
     if(u===this.player||v===this.player)this.effect('number',v,v,v===u?'white':v===this.player?'#ff9789':'#ffe598',.65,1,Math.round(damage))
-    if(u.drain&&alive(u)&&!buildings(v))u.hp=Math.min(u.max,u.hp+damage*u.drain)
+    const leech=magic?u.vamp:u.drain
+    if(leech&&!pure&&alive(u)&&!buildings(v))u.hp=Math.min(u.max,u.hp+dealt*leech)
     if(alive(v))return
     v.life++;v.captivated=0;v.mark=null;v.burn=null
     if(v.buff){
@@ -217,6 +212,10 @@ export class Match{
     u.action='Atk1';u.busy=t+.5
     if(u.hero||u.buff)this.cue(u,(u.buff||u.hero.id)+'-attack')
     let power=u.atk
+    if(u.bonus?.crit&&!buildings(v)){
+      u.critCharge=(u.critCharge||0)+u.bonus.crit
+      if(u.critCharge>=100){power*=2;u.critCharge-=100}
+    }
     if(u.hero?.id===167){
       if(u.empowered>t){
         const landing=shift(u,u.face,Math.max(0,dist(u,v)-1.5))
@@ -291,7 +290,8 @@ export class Match{
     if(id===538&&i===2)this.later(u,.55,()=>this.cue(u,'538-3'))
     u.recall=0;u.face=v;u.action=action(u.hero,i);u.busy=t+.65
     u.cd[i]=t+this.cooldown(u,i)
-    const power=(u.atk+u.level*13)*(1+.09*(u.ranks[i]-1))
+    const scaling=u.hero.role==='Mage'?u.atk-(u.bonus?.attack||0)+(u.magic||0)*.3:u.atk
+    const power=(scaling+u.level*13)*(1+.09*(u.ranks[i]-1))
     const hit=(e,m,stun,slow)=>{
       if(buildings(e)||e.invulnerable>this.time)return
       if(e.shroud>this.time){
@@ -480,7 +480,7 @@ export class Match{
       if(u.hp<u.max*.17||u.mana<u.maxMana*.06)u.retreat=true
       if(u.hp>u.max*.8&&u.mana>=u.maxMana*.75)u.retreat=false
       if(u.retreat){this.walk(u,dir(u,waypoint(u,home(u.team))),dt);return}
-      if(u.gold>=300)this.buy(u,[0,1,2,3,1,4][u.bag.length])
+      if(u.gold>=250)autoBuy(u)
     }
     if(u.hero?.lane==='Jungle'){
       if(!u.camp?.hp||u.camp.returning)u.camp=this.camps.find(c=>c.side===u.team&&alive(c)&&!c.returning)
@@ -541,7 +541,7 @@ export class Match{
         u.gold+=dt*3;u.xp+=dt*4
         if(u.xp>=120+u.level*20&&u.level<15){
           u.xp-=120+u.level*20;u.level++;u.max+=230;u.atk+=14
-          const capacity=Math.round(u.hero.mana*(1+(u.level-1)/14))
+          const capacity=u.hero.mana?Math.round(u.hero.mana*(1+(u.level-1)/14))+(u.bonus?.mana||0):0
           if(alive(u)){u.hp+=230;u.mana+=capacity-u.maxMana}
           u.maxMana=capacity
           if(!u.points)u.autoAt=t+6

@@ -1,5 +1,5 @@
 import {soundEnabled,unlock} from './audio.js'
-import {items} from './game.js'
+import {equipment} from './shop.js'
 import {art} from './heroes.js'
 
 const key='hok.preferences'
@@ -62,18 +62,5 @@ export function lobby(root,dialog,pick,draft,help){
     form.querySelector('[type=button]').onclick=()=>dialog.close()
     dialog.showModal()
   }
-  $('#equipment').onclick=()=>{
-    dialog.innerHTML=`<h2>Equipment</h2><p>Choose an item to highlight in the battle shop. Tap it again to clear your choice.</p>
-      <section class="goods">${items.map(([name,cost,note],i)=>`<button data-order="${i}">${name} · ${cost}<br><small>${note}</small></button>`).join('')}</section>
-      <button class="gold">Done</button>`
-    const choices=dialog.querySelectorAll('[data-order]')
-    const update=()=>choices.forEach((b,i)=>b.setAttribute('aria-pressed',i===settings.order))
-    choices.forEach((b,i)=>b.onclick=()=>{
-      settings.order=settings.order===i?-1:i
-      save();update()
-    })
-    update()
-    dialog.querySelector('.gold').onclick=()=>dialog.close()
-    dialog.showModal()
-  }
+  $('#equipment').onclick=()=>equipment(dialog,settings,{onSave:save,onClose:()=>dialog.close()})
 }

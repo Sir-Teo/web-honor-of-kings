@@ -29,6 +29,12 @@ Select a hero and click a skill to preview its animation. Drag the model to turn
 
 Run `node --test tests/*.test.js` for the simulation and asset tests. Run `node tests/audio.cjs` with Playwright and Chrome to verify playback, pause and saved mute. With Playwright and Chrome available, run `node tests/browser.cjs` against the running server to exercise the lobby, preference persistence, hero details, all nine draft choices, touch input, purchases, score, rotation, replay and exit.
 
+## Equipment
+
+Browse 35 items by category in the lobby or open the shop during battle. The price shown in battle already credits owned components. Upgrades consume those components, including duplicate ingredients. Select a bag slot and press Sell to recover 60% of the price. Each role has a separate bot purchase plan.
+
+All item icons come from APK textures. The [item ID and stat reference](https://github.com/chenzhanyi/hok-quickref/blob/main/items.md) and [global physical item guide](https://zilliongamer.com/honor-of-kings/c/physical-items/novice-physical-items-hok/) inform the shop. Prices, recipes, critical hits, defense formulas and ability scaling are provisional. Only listed stat effects are implemented. Advanced item passives are incomplete.
+
 ## Sound effects
 
 Web Audio starts on user interaction and loads individual clips on demand. The 36 clips include UI feedback, gold, respawn, golems and combat sounds for Angela, Hou Yi, Lian Po and Ying. Angela uses events labeled MeiLin in the package. This association and the use of the mission-clear effect for victory are provisional. No replacement sounds are synthesized for missing events. The current mix uses one sample per event and limits the number of concurrent sounds to eight.

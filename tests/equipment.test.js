@@ -1,0 +1,85 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {heroes} from '../web/heroes.js'
+import {Match} from '../web/game.js'
+import {items,indexOf,quote,purchase,sell,autoBuy} from '../web/equipment.js'
+
+function shopper(h=heroes[0]){
+  const p=new Match(h).player
+  p.gold=50000
+  return p
+}
+
+test('every recipe uses cheaper components and an exported APK icon',()=>{
+  const sources=JSON.parse(readFileSync('web/assets/sources.json'))
+  for(const item of items){
+    const file='items/'+item.id+'.png'
+    assert.ok(sources[file].key)
+    assert.equal(readFileSync('web/assets/'+file).readUInt32BE(16),64)
+    assert.ok(item.recipe.reduce((n,id)=>n+items[indexOf(id)].price,0)<item.price)
+  }
+})
+test('two swords combine at full inventory with exact credit and no double counting',()=>{
+  const p=shopper()
+  for(const i of [1,1,1,2,3,4])assert.ok(purchase(p,i))
+  assert.equal(purchase(p,6),false)
+  const sword=indexOf(1121)
+  assert.equal(quote(p,sword).cost,350)
+  p.gold=349
+  assert.equal(purchase(p,sword),false)
+  assert.deepEqual(p.bag,[1,1,1,2,3,4])
+  p.gold++
+  assert.ok(purchase(p,sword))
+  assert.equal(p.gold,0)
+  assert.equal(p.atk,p.hero.atk+95)
+  assert.deepEqual(p.bag,[1,2,3,4,sword])
+  assert.ok(sell(p,4))
+  assert.equal(p.gold,510)
+  assert.equal(p.atk,p.hero.atk+20)
+  assert.equal(sell(p,4),false)
+})
+test('boots upgrade in place and reject duplicates',()=>{
+  const p=shopper()
+  assert.ok(purchase(p,0))
+  assert.equal(purchase(p,0),false)
+  assert.equal(quote(p,indexOf(1423)).cost,450)
+  assert.ok(purchase(p,indexOf(1423)))
+  assert.equal(p.bag.length,1)
+  assert.equal(p.haste,.85)
+  assert.equal(purchase(p,indexOf(1422)),false)
+  sell(p,0)
+  assert.equal(p.haste,1)
+  assert.equal(p.speed,7.5)
+})
+test('mana equipment survives a level and selling health does not revive',()=>{
+  const g=new Match(heroes[1]),p=g.player
+  p.gold=2000
+  purchase(p,indexOf(1212))
+  p.xp=140;g.tick(.01)
+  assert.equal(p.maxMana,Math.round(640*15/14)+400)
+  sell(p,0)
+  assert.equal(p.maxMana,Math.round(640*15/14))
+  p.hp=0
+  purchase(p,2)
+  assert.equal(p.hp,0)
+  sell(p,0)
+  assert.equal(p.hp,0)
+})
+test('armor and magic resistance reduce their respective damage types only',()=>{
+  const g=new Match(heroes[0]),p=g.player,e=g.heroes[5]
+  purchase(p,indexOf(1312))
+  g.hurt(e,p,700);assert.equal(p.max-p.hp,600)
+  g.hurt(e,p,700,true);assert.equal(p.max-p.hp,1300)
+  p.gold=300;purchase(p,indexOf(1313))
+  g.hurt(e,p,700,true);assert.equal(p.max-p.hp,1900)
+  g.hurt(e,p,700,false,true);assert.equal(p.max-p.hp,2600)
+})
+test('every role can complete a six-slot build',()=>{
+  for(const h of heroes){
+    const p=shopper(h)
+    for(let i=0;i<20;i++)autoBuy(p)
+    assert.equal(p.bag.length,6,h.name)
+    assert.ok(h.role!=='Mage'||p.magic>0)
+  }
+})

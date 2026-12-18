@@ -154,3 +154,30 @@ dialog button{margin-top:10px}
  .stats{grid-template-columns:1fr;gap:.2em;text-shadow:0 1px 4px #02132d}
  .stats b{text-align:left;margin-bottom:.5em}
 }
+
+dialog:has(.equipment){width:min(890px,96vw);padding:0;overflow:hidden}
+.equipment{display:flex;flex-direction:column;height:min(680px,88dvh);font-size:clamp(12px,1.7vw,16px)}
+.equipment header,.equipment nav,.inventory{display:flex;align-items:center;gap:.5em}
+.equipment header{padding:.75em 1em;justify-content:space-between}
+.equipment header strong{position:static;transform:none;font-size:1em}
+.equipment h2,.equipment button,.equipment p{margin:0}
+.equipment h2{font-size:1.35em}
+.equipment nav{padding:0 .7em .5em;gap:.3em}
+.equipment nav button{flex:1;padding:.65em .15em;background:transparent;border:0;border-bottom:2px solid #84b5e144}
+.equipment [aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:#4176a344}
+.equipment .goods{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));overflow-y:auto;touch-action:pan-y;align-content:start;flex:1;padding:.5em .85em 1em}
+.equipment .goods button{display:flex;align-items:center;gap:.75em;text-align:left;padding:.65em;background-color:#0a203980}
+.equipment .goods button:disabled{opacity:.65}
+.equipment .goods img{width:3.5em;aspect-ratio:1}
+.equipment b,.equipment small{display:block;margin-top:.22em}
+.equipment b,#sell{color:var(--gold)}
+.equipment small{font-size:.82em}
+.equipment footer{border-top:1px solid #85bbe347;background:#081d34;padding:.6em 1em}
+.equipment footer p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inventory{gap:.25em;margin-top:.35em}
+.inventory>*:not(#sell){width:min(8.6vw,46px);aspect-ratio:1;padding:0;border:1px solid #8cb7e36b}
+.inventory button[aria-pressed=true]{border-color:var(--gold)}
+.inventory img{width:100%;display:block}
+#sell{margin-left:auto;padding:.6em}
+.board .gear img{width:15px}
+@media(max-height:440px){.equipment header,.equipment footer{padding:.3em 1em}.equipment nav button{padding:.3em}.inventory>*:not(#sell){width:28px}}

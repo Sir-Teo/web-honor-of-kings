@@ -1,6 +1,8 @@
 import {sound,stopSounds,voiced} from './audio.js'
 import {settings} from './lobby.js'
-import {Match,items,unit} from './game.js'
+import {equipment} from './shop.js'
+import {items} from './equipment.js'
+import {Match,unit} from './game.js'
 import {field} from './field.js'
 import {art} from './heroes.js'
 
@@ -56,13 +58,13 @@ export async function start(root,dialog,pick,leave){
   }
   const scores=()=>[0,1].map(t=>{
     const team=g.heroes.filter(u=>u.team===t)
-    const wealth=u=>Math.floor(u.gold+u.bag.reduce((sum,i)=>sum+items[i][1],0))
+    const wealth=u=>Math.floor(u.gold+u.bag.reduce((sum,i)=>sum+items[i].price,0))
     return `<div class="board"><b>${t?'Red':'Blue'} · ${g.score[t]}</b>
       <small>${team.reduce((sum,u)=>sum+wealth(u),0)} gold</small>
       <header>Hero damage &nbsp; · &nbsp; K / D / A</header>
       ${team.map(u=>`<div class="${u===p?'you':''}">
         <img alt="" src="${art(u.hero)}">
-        <span>${u.hero.name}<small>Lv. ${u.level} · ${wealth(u)} gold</small></span>
+        <span>${u.hero.name}<small>Lv. ${u.level} · ${wealth(u)} gold</small><small class="gear">${u.bag.map(i=>`<img alt="${items[i].name}" src="${items[i].icon}">`).join('')}</small></span>
         <span>${u.kills} / ${u.deaths} / ${u.assists}<small>${Math.floor(u.damage)} dmg</small></span>
       </div>`).join('')}</div>`
   }).join('')
@@ -76,8 +78,8 @@ export async function start(root,dialog,pick,leave){
     }
   }
   function shop(){
-    menu('Equipment · '+Math.floor(p.gold)+' gold',`<section class="goods">${items.map(([name,cost,note],i)=>`<button data-buy="${i}" class="${i===settings.order?'preferred':''}" ${p.gold<cost||p.bag.length===6?'disabled':''}>${name} · ${cost}<br><small>${note}</small></button>`).join('')}</section><p>${p.bag.length}/6 &nbsp; ${p.bag.map(i=>items[i][0]).join(' · ')}</p>`)
-    dialog.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{g.buy(p,+b.dataset.buy);shop()})
+    paused=true;clear();stopSounds()
+    equipment(dialog,settings,{player:p,onClose:resume})
   }
   dialog.addEventListener('cancel',e=>{e.preventDefault();resume()},{signal})
   $('#score').onclick=()=>menu('Battle overview','<section class="boards">'+scores()+'</section>')
