@@ -39,6 +39,8 @@ export async function field(root,game,report=()=>{}){
     const img=new Image();img.src=art(hero);portraits[hero.id]=img
   }
   const drawAim=indicators()
+  const dew=new Image()
+  dew.src='assets/skills/dew.png'
   const lightning=new Image()
   lightning.src='./assets/lightning.png'
   const arrow=new Image()
@@ -183,6 +185,21 @@ export async function field(root,game,report=()=>{}){
       ctx.setLineDash([1.6,1.2]);ctx.lineDashOffset=-t*3
       ctx.lineWidth=.13;ctx.strokeStyle=color+'aa';ctx.stroke()
       ctx.restore()
+    }
+    for(const drop of game.dew){
+      if(!drop.tower.hp||!inSight(game,drop,player.team))continue
+      const [x,y]=screen(drop)
+      if(x<0||x>w||y<0||y>h)continue
+      if(drop.ready>t){
+        if(drop.tower.team===player.team&&drop.ready-t<=10){
+          ctx.font='bold 12px HoK';ctx.fillStyle='#baffba';ctx.textAlign='center'
+          ctx.fillText('Dew · '+Math.ceil(drop.ready-t)+'s',x,y)
+        }
+        continue
+      }
+      ring(x,y,1.45*s,'#9dff9e',1.5)
+      const size=Math.max(21,s*1.85)
+      if(dew.naturalWidth)ctx.drawImage(dew,x-size/2,y-size*.86+Math.sin(t*3)*2,size,size)
     }
     if(game.portal.open){
       const {ready,channel}=game.portal

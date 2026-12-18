@@ -59,6 +59,10 @@ export class Match{
     setupRiver(this)
     setupPortal(this)
     this.defenses=this.units.filter(buildings)
+    this.dew=this.defenses.filter(d=>d.tier===3).map(tower=>{
+      const inner=lanes[tower.lane][tower.team?6:2]
+      return {...shift(tower,dir(tower,inner),4.5),tower,ready:60}
+    })
     this.bases=this.units.filter(u=>u.kind==='base')
     this.notice('Destroy the enemy crystal')
   }
@@ -119,6 +123,26 @@ export class Match{
   concealed(u,team){return concealed(this,u,team)}
   scout(u,p,range,duration){
     this.scouts.push({...pos(p),team:u.team,range,until:this.time+duration})
+  }
+  collectDew(){
+    for(const drop of this.dew){
+      if(!drop.tower.hp||drop.ready>this.time)continue
+      const u=this.heroes.filter(h=>alive(h)&&h.team===drop.tower.team&&
+        (h.hp<h.max||h.mana<h.maxMana)&&dist(h,drop)<=1.45)
+        .sort((a,b)=>dist(a,drop)-dist(b,drop))[0]
+      if(!u)continue
+      drop.ready=this.time+60
+      this.cue(u,'tower-heal')
+      if(u===this.player)this.notice('Healing Dew')
+      const pulse=()=>{
+        restore(this,u,u.max*.05)
+        u.mana=Math.min(u.maxMana,u.mana+u.maxMana*.05)
+        this.effect('ring',u,u,'#8effac',.45,1.8)
+      }
+      pulse()
+      this.later(u,1,pulse)
+      this.later(u,2,pulse)
+    }
   }
   defend(d){
     if(d.shield&&this.time>=d.decayAt){
@@ -912,7 +936,12 @@ export class Match{
       if(u.common==='heal'&&u.hp<u.max*.4)this.useCommon(u)
       if(u.hp<u.max*.17||u.mana<u.maxMana*.06)u.retreat=true
       if(u.hp>u.max*.8&&u.mana>=u.maxMana*.75)u.retreat=false
-      if(u.retreat){this.walk(u,dir(u,waypoint(u,home(u.team))),dt);return}
+      if(u.retreat){
+        const drop=this.dew.find(d=>d.tower.hp&&d.tower.team===u.team&&d.ready<=t&&
+          dist(u,d)<12&&dist(d,home(u.team))<=dist(u,home(u.team))+1)
+        this.walk(u,dir(u,waypoint(u,drop||home(u.team))),dt)
+        return
+      }
       if(u.gold>=250)autoBuy(u)
     }
     if(u.hero?.lane==='Jungle'){
@@ -945,6 +974,7 @@ export class Match{
     this.time+=dt
     const t=this.time
     riverPhase(this)
+    this.collectDew()
     for(const path of this.paths)if(path&&path.until<=t)this.paths[path.team]=null
     if(this.scouts.length)this.scouts=this.scouts.filter(s=>s.until>t)
     if(t>=this.wave)this.spawnWave()

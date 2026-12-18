@@ -49,3 +49,51 @@ test('unsupported siege gets reduced damage and tower destruction slows the wave
   assert.equal(minion.siegeSpeed,.7)
   assert.equal(minion.siegeSlow,613)
 })
+
+test('one Healing Dew grows on walkable ground behind each outer tower',async()=>{
+  const {open}=await import('../web/nav.js')
+  const g=new Match(heroes[0])
+  assert.equal(g.dew.length,6)
+  for(const d of g.dew){
+    const base=g.bases[d.tower.team]
+    assert.ok(open(d.x,d.y))
+    assert.equal(d.tower.tier,3)
+    assert.ok(Math.hypot(d.x-base.x,d.y-base.y)<Math.hypot(d.tower.x-base.x,d.tower.y-base.y))
+  }
+})
+
+test('Dew heals the closest injured ally in three pulses with a shared regrowth timer',()=>{
+  const cues=[],g=new Match(heroes[1],{},key=>cues.push(key))
+  const d=g.dew[0],p=g.player,a=g.heroes[1],enemy=g.heroes[5]
+  g.wave=Infinity;g.bot=()=>{}
+  for(const u of [a,p,enemy])Object.assign(u,{x:d.x,y:d.y,hp:u.max*.5,mana:0})
+  a.x+=1
+  g.time=59
+  g.collectDew()
+  assert.equal(d.ready,60)
+  g.time=60
+  g.collectDew()
+  assert.equal(d.ready,120)
+  assert.deepEqual(cues,['tower-heal'])
+  assert.ok(Math.abs(p.hp-p.max*.55)<1e-6)
+  assert.equal(p.mana,p.maxMana*.05)
+  assert.equal(a.hp,a.max*.5)
+  assert.equal(enemy.hp,enemy.max*.5)
+  for(const job of g.queue.splice(0))job.fn()
+  assert.equal(p.hp,p.max*.65)
+  assert.equal(p.mana,p.maxMana*.15)
+  g.time=120;d.tower.hp=0
+  g.collectDew()
+  assert.equal(d.ready,120)
+})
+
+test('full health and mana, enemies and dead allies do not consume Dew',()=>{
+  const g=new Match(heroes[1]),d=g.dew[0]
+  for(const h of [g.player,g.heroes[1],g.heroes[5]])Object.assign(h,{x:d.x,y:d.y})
+  g.heroes[1].hp=0;g.heroes[5].hp=1;g.time=60
+  g.collectDew()
+  assert.equal(d.ready,60)
+  g.player.mana=0
+  g.collectDew()
+  assert.equal(d.ready,120)
+})

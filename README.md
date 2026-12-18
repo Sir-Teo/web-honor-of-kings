@@ -2,6 +2,8 @@
 
 This project starts from the supplied international 12.1.1.10 APK. The runtime is a new implementation. Game asset inputs come from the APK, whose SHA-256 is `a72ebfe064f77393bdabe2ed1bece0b9dc65e97ca8ea0ac542d3783d3ca6b1e4`.
 
+[Healing Dew](https://store.epicgames.com/news/honor-of-kings-guide-tips-beginning-mobile-moba-players?lang=en-US) restores health and mana behind outer towers. The browser version uses an APK droplet icon, the Play_Heal_Tower event, a provisional one-minute spawn and regrowth timer, and three pulses of 5% health and mana for a friendly hero. Destroying the tower removes the pickup.
+
 ## Resource preparation
 
 The client serves pre-extracted files. To reproduce them locally with Python 3.12 or newer, run
