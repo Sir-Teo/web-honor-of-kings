@@ -1,0 +1,85 @@
+import {dist,restore} from './kits.js'
+import {open} from './nav.js'
+import {reach,shape} from './aim.js'
+
+const structure=v=>v.kind==='tower'||v.kind==='base'
+const gold='#ffdf87'
+export const chargeReach=7
+export function excaliburTarget(g,u,aim){
+  const spec=shape(u.hero,2)
+  const point=aim?{x:u.x+aim.x*reach(spec,aim),y:u.y+aim.y*reach(spec,aim)}:u
+  return g.enemies(u,spec.reach).filter(e=>e.hero&&!g.concealed(e,u.team)&&!(e.invulnerable>g.time))
+    .sort((a,b)=>dist(a,point)-dist(b,point))[0]
+}
+
+export function holyVanguard(g,u){
+  if(g.time<(u.vanguardAt??2))return
+  u.vanguardAt=(u.vanguardAt??2)+2
+  if(u.vanguardAt<=g.time)u.vanguardAt=g.time+2
+  const impaired=[u.sunSlow,u.featherSlow,u.siegeSlow,u.chill,u.slow,u.stun].some(end=>end>g.time)
+  restore(g,u,(100+Math.round(100*(u.level-1)/14)+.025*(u.bonus?.health||0))*(impaired?2:1))
+}
+
+export function markedSpeed(g,u){
+  return g.heroes.some(e=>e.holyMark?.until>g.time&&e.holyMark.owner.team===u.team&&dist(e,u)<=5)?1.1:1
+}
+
+export function markedHit(g,u,v){
+  if(v.hp&&v.holyMark?.owner===u&&v.holyMark.until>g.time)g.hurt(u,v,.01*v.max,true,false,true)
+}
+
+function approach(g,u,v){
+  const d=dist(u,v)
+  if(d<=1.25)return
+  const k=1.25/d,landing={x:v.x+(u.x-v.x)*k,y:v.y+(u.y-v.y)*k}
+  g.effect('line',u,landing,gold,.18,.7)
+  Object.assign(u,open(landing.x,landing.y)?landing:{x:v.x,y:v.y})
+}
+
+export function chargeStrike(g,u,v){
+  u.charge=0
+  approach(g,u,v)
+  return 325+65*(u.ranks[0]-1)+(u.bonus?.attack||0)
+}
+
+export function chargeImpact(g,u,v){
+  if(!v.hp||structure(v))return
+  if(!(v.indomitable>g.time))v.silence=Math.max(v.silence,g.time+1.25)
+  if(v.hero)v.holyMark={owner:u,until:g.time+5}
+  g.effect('ring',v,v,gold,.3,2)
+}
+
+export function castArthur(g,u,i,{aim,target,dash,hit}){
+  const t=g.time,rank=u.ranks[i]-1
+  if(i===0){
+    u.charge=u.valiantUntil=t+3
+    u.busy=t+.18
+    if(aim&&!g.enemies(u,chargeReach).some(e=>!g.concealed(e,u.team)&&!(structure(e)&&g.locked(e))))dash(4)
+    return
+  }
+  const pulse=(center,magic,damage)=>{
+    for(const e of g.enemies(u,5,center)){
+      if(hit(e,1,0,0,false,damage,magic))markedHit(g,u,e)
+    }
+  }
+  if(i===1){
+    u.whirlUntil=t+5
+    for(let n=0;n<5;n++)g.later(u,n,()=>pulse(u,false,145+18*rank+.8*u.atk))
+    return
+  }
+  const center={x:target.x,y:target.y}
+  approach(g,u,target)
+  g.effect('seal',center,center,gold,5,5)
+  for(const e of g.enemies(u,5,center)){
+    if(structure(e)||e.invulnerable>t)continue
+    if(e===target){
+      if(!hit(e,1,.5,0,false,(.16+.04*rank)*e.max,true))continue
+      markedHit(g,u,e)
+    }
+    if(!(e.indomitable>t)){
+      e.stun=Math.max(e.stun,t+.5)
+      e.launchedUntil=t+.5
+    }
+  }
+  for(let n=1;n<=5;n++)g.later(u,n,()=>pulse(center,true,85+20*rank))
+}

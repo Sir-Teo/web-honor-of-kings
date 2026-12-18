@@ -1,3 +1,4 @@
+import {chargeReach,chargeStrike,chargeImpact,markedHit,markedSpeed,holyVanguard,excaliburTarget,castArthur} from './arthur.js'
 import {advanceSun,bowAttack,bowHit,castBow} from './hou-yi.js'
 import {advanceStar,castYing,spearAttack,spearCount,chargeLevel} from './ying.js'
 import {setupPortal,claimSide,sideTick,portalTick,cancelPortal,botPortal} from './portal.js'
@@ -28,7 +29,7 @@ const reverse=v=>({x:-v.x,y:-v.y})
 const alive=u=>u.hp>0
 const home=t=>lanes[1][8*t]
 const buildings=u=>u.kind==='tower'||u.kind==='base'
-const attackRange=(u,t)=>u.hero?.id===538?[u.range,4.5,7,12][spearCount(u,t)]:u.empowered>t?7:u.range
+const attackRange=(u,t)=>u.charge>t?chargeReach:u.hero?.id===538?[u.range,4.5,7,12][spearCount(u,t)]:u.empowered>t?7:u.range
 const laneFor={'Clash Lane':0,'Mid Lane':1,'Farm Lane':2,Roaming:2,Jungle:0}
 export class Match{
   constructor(pick,settings={},onSound=null,pool=heroes){
@@ -400,6 +401,8 @@ export class Match{
     // Keep the visible form for its final animation, independent of combat buffs.
     if(v.hero||v.wild)v.defeat={at:t,armored:v.armorUntil>t,legacy:v.legacyUntil>t,visible:!this.concealed(v,this.player.team)}
     v.rageUntil=v.guardUntil=v.weakenedUntil=v.sprintUntil=0
+    v.charge=v.valiantUntil=v.whirlUntil=v.launchedUntil=0
+    v.holyMark=null
     v.chastiseUntil=0;v.multi=0;v.sunSlow=0
     v.star=null;v.chargingAt=null;v.willUntil=0;v.stacks=0
     v.volley=null;v.resolve=0;v.legacyUntil=0;v.rising=0
@@ -552,9 +555,10 @@ export class Match{
         }
       }
     }
-    if(u.charge>t){power*=1.8;if(!(v.indomitable>t))v.silence=t+1.1;u.charge=0}
+    const valiant=u.charge>t
+    if(valiant)power=chargeStrike(this,u,v)
     if(u.hero?.id===169)return bowAttack(this,u,v,power)
-    this.shots.push({u,v,life:v.life,...pos(u),damage:power,speed:u.range>4?30:55})
+    this.shots.push({u,v,life:v.life,valiant,...pos(u),damage:power,speed:u.range>4?30:55})
   }
   canUpgrade(u,i){
     if(u.points<1||!Number.isInteger(i)||i<0||i>2)return false
@@ -691,7 +695,7 @@ export class Match{
       }
       case 'cleanse':
         u.bomb?.()
-        Object.assign(u,{stun:0,silence:0,slow:0,chill:0,featherSlow:0,siegeSlow:0,sunSlow:0,weakenedUntil:0,frozen:0,dagger:null,burn:null,mark:null,captivated:0,burningUntil:0,
+        Object.assign(u,{stun:0,silence:0,slow:0,chill:0,featherSlow:0,siegeSlow:0,sunSlow:0,weakenedUntil:0,frozen:0,dagger:null,burn:null,holyMark:null,mark:null,captivated:0,burningUntil:0,
           indomitable:Math.max(u.indomitable||0,t+1.5)})
         this.effect('ring',u,u,'#abedff',.5,3)
         break
@@ -717,11 +721,18 @@ export class Match{
     const bonusCast=this.canRecast(u,i)
     if(u.cd[i]>t&&!bonusCast)return false
     const nearby=()=>this.enemies(u,11).filter(e=>!buildings(e)&&!this.concealed(e,u.team))
-    const target=id===169&&i===2?this.enemies(u,30).filter(e=>e.hero&&!this.concealed(e,u.team))
+    const target=id===166&&i===2?excaliburTarget(this,u,aim):id===169&&i===2?this.enemies(u,30).filter(e=>e.hero&&!this.concealed(e,u.team))
       .sort((a,b)=>dist(a,u)-dist(b,u))[0]:id===109&&i?nearby().sort((a,b)=>{
       const priority=e=>(e.hero?-12:0)+dist(u,e)
       return priority(a)-priority(b)
     })[0]:this.target(u,16)
+    if(id===166&&i===2){
+      if(!target){
+        if(u===this.player)this.notice('No enemy hero in range')
+        return false
+      }
+      aim=dir(u,target)
+    }
     if(id===109&&i&&!target){
       if(u===this.player)this.notice('No enemy in range')
       return false
@@ -747,7 +758,7 @@ export class Match{
     else u.cd[i]=t+this.cooldown(u,i)
     const scaling=u.hero.role==='Mage'?u.atk-(u.bonus?.attack||0)+(u.magic||0)*.3:u.atk
     const power=(scaling+u.level*13)*(1+.09*(u.ranks[i]-1))
-    const hit=(e,m,stun,slow,pure=false,damage=power*m)=>{
+    const hit=(e,m,stun,slow,pure=false,damage=power*m,magic=false)=>{
       if(buildings(e)||e.invulnerable>this.time)return
       if(e.shroud>this.time){
         e.shroud=0;e.invulnerable=this.time+.25
@@ -765,7 +776,7 @@ export class Match{
         u.blaze=u.blazeUntil>this.time?Math.min(10,u.blaze+1):1
         u.blazeUntil=this.time+3
       }
-      this.hurt(u,e,damage,u.hero.role==='Mage'||u.hero.role==='Support'||id===537||(id===169&&i===1),pure)
+      this.hurt(u,e,damage,magic||u.hero.role==='Mage'||u.hero.role==='Support'||id===537||(id===169&&i===1),pure)
       if(id===109&&alive(e)){
         e.stacksMagic=e.captivated>this.time?Math.min(3,e.stacksMagic+1):1
         e.captivated=this.time+3
@@ -876,9 +887,7 @@ export class Match{
         }
         break
       case 166:
-        if(!i){u.hasteUntil=t+3;u.charge=t+4;dash(Math.min(4,range))}
-        if(i===1)for(let j=0;j<8;j++)this.later(u,j*.5,()=>burst(u,5,.75))
-        if(i===2){dash(range);burst(u,5,3.2,1)}
+        castArthur(this,u,i,{aim,target,dash,hit})
         break
       case 142:
         if(!i){
@@ -946,7 +955,7 @@ export class Match{
     const sprint=u.sprintUntil>t
     const haste=sprint?(u.lastFight>t-5?1.3:1.5):1
     const charge=u.chargingAt!=null?1+(.2+.05*u.ranks[1])*chargeLevel(u,t):1
-    const speed=wing*boost*blaze*haste*charge*(u.volley?.end>t?1.2:1)
+    const speed=(u.hero?markedSpeed(this,u):1)*(u.valiantUntil>t?1.3:1)*wing*boost*blaze*haste*charge*(u.volley?.end>t?1.2:1)
     const slow=(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
       (u.chill>t?1-.15*u.chillStacks:1)*(u.slow>t?.55:1)
     const movement=(sprint?(1+slow)/2:slow)*(u.slow>t?1:u.hasteUntil>t?1.45:u.breeze>t?1.25:1)
@@ -1047,6 +1056,10 @@ export class Match{
         const before=v.hp
         const shield=v.shield
         this.hurt(s.u,v,s.damage,!!s.ice,false,s.secondary)
+        if(s.u.hero?.id===166&&(before>v.hp||shield>v.shield)){
+          markedHit(this,s.u,v)
+          if(s.valiant)chargeImpact(this,s.u,v)
+        }
         if(s.bow&&(before>v.hp||shield>v.shield))bowHit(this,s)
         if(s.u.kind==='tower'&&before>v.hp)this.cue(v,'tower-hit')
         if(s.u.outburst>t&&s.u.hp&&before>v.hp&&!buildings(v))
@@ -1140,7 +1153,7 @@ export class Match{
           }
         }
         if(fountain)u.hp=Math.min(u.max,u.hp+u.max*dt*.24)
-        else if(u.hero.id===166)restore(this,u,dt*u.max*.005)
+        if(u.hero.id===166)holyVanguard(this,u)
       }
       if(!alive(u))continue
       if(buildings(u)){this.defend(u);continue}

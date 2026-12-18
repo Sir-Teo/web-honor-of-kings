@@ -1,0 +1,79 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match,dist} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {markedSpeed} from '../web/arthur.js'
+
+function setup(){
+  const g=new Match(heroes[0]),u=g.player,v=g.heroes[5]
+  g.wave=Infinity;g.bot=()=>{};g.defend=()=>{}
+  Object.assign(u,{x:50,y:50,ranks:[1,1,1]})
+  Object.assign(v,{x:56,y:50,hp:5000,max:5000,shield:0,hero:heroes[1]})
+  return {g,u,v}
+}
+test('Holy Vanguard ticks every two seconds with extra health and slow modifiers',()=>{
+  const {g,u}=setup()
+  u.hp=1000;u.bonus={health:400}
+  g.tick(1.9)
+  assert.equal(u.hp,1000)
+  g.tick(.1)
+  assert.equal(u.hp,1110)
+  u.slow=5;g.tick(2)
+  assert.equal(u.hp,1330)
+})
+test('Valiant Charge primes a gap closer and one silence, then rewards follow-up hits',()=>{
+  const {g,u,v}=setup()
+  assert.ok(g.cast(u,0,{x:1,y:0}))
+  assert.equal(u.x,50)
+  assert.equal(g.attackTarget(),v)
+  g.input.attack=true;g.tick(.2)
+  assert.ok(dist(u,v)<1.3)
+  g.input.attack=false;g.tick(.1)
+  assert.equal(v.hp,4675)
+  assert.equal(v.silence,g.time+1.25)
+  const ally=g.heroes.find(a=>a!==u&&!a.team)
+  Object.assign(ally,{x:v.x,y:v.y})
+  assert.equal(markedSpeed(g,ally),1.1)
+  g.tick(1)
+  g.attack(u,v);g.tick(.1)
+  assert.equal(v.hp,4675-u.atk-50)
+  g.tick(4)
+  assert.equal(markedSpeed(g,ally),1)
+})
+test('directional charge crosses empty ground while a tap only primes the strike',()=>{
+  const {g,u,v}=setup()
+  v.x=80
+  g.cast(u,0)
+  assert.equal(u.x,50)
+  u.cd[0]=0
+  g.cast(u,0,{x:1,y:0})
+  assert.ok(u.x>50)
+})
+test('orbit applies exactly five physical hits',()=>{
+  const {g,u,v}=setup()
+  u.x=54
+  g.cast(u,1)
+  for(let i=0;i<5;i++)g.tick(i?1:.01)
+  assert.equal(v.hp,5000-5*(145+.8*u.atk))
+  g.tick(1)
+  assert.equal(v.hp,5000-5*(145+.8*u.atk))
+})
+test('Excalibur needs a visible hero, locks by aim and leaves its seal behind',()=>{
+  const {g,u,v}=setup()
+  v.x=70
+  const m=g.add(1,'minion',{x:45,y:50},2000,0,1)
+  assert.equal(g.cast(u,2),false)
+  assert.equal(u.cd[2],0)
+  v.x=52
+  const other=g.heroes[6]
+  Object.assign(other,{x:44,y:50,hp:5000,max:5000,shield:0,hero:heroes[1]})
+  assert.ok(g.cast(u,2,{x:-1,y:0}))
+  assert.equal(other.hp,4200)
+  assert.equal(v.hp,5000)
+  assert.equal(m.stun,.5)
+  assert.ok(dist(u,other)<1.3)
+  u.x=70
+  for(let i=0;i<5;i++)g.tick(1)
+  assert.equal(other.hp,4200-5*85)
+  assert.equal(m.hp,2000-5*85)
+})

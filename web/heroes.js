@@ -1,6 +1,6 @@
 export const heroes=[
   {id:166,cdStep:[0.6, 0.6, 7],mana:0,cost:[0, 0, 0],name:'Arthur',role:'Fighter',lane:'Clash Lane',hp:4100,atk:190,range:3.2,
-   skills:[['Valiant Charge',8,'Rush forward. Your next strike silences the target.'],['Whirling Strike',12,'Spin blades around you, striking nearby enemies for 4 seconds.'],['Might of Excalibur',42,'Leap and launch enemies near the impact.']]},
+   skills:[['Valiant Charge',8,'Gain 30% speed for 3s. Attack to dash and silence for 1.25s. Mark heroes for 5s to deal bonus magic damage and speed up nearby allies. Aim to dash when no enemies are close.'],['Whirling Strike',12,'Orbit holy shields for 5s, damaging nearby enemies every second.'],['Might of Excalibur',42,'Leap to an enemy hero for 16–24% of their max HP as magic damage. Launch nearby foes for 0.5s and burn the ground for 5s.']]},
   {id:142,cdStep:[0.2, 0.4, 2.5],mana:640,cost:[40, 60, 90],name:'Angela',role:'Mage',lane:'Mid Lane',hp:3150,atk:142,range:9,
    skills:[['Scorching Barrage',5,'Five fireballs pierce minions and stop at heroes. Skill hits stack Burning and grant 2% speed each for 3s, up to 10 stacks.'],['Chaos Cinders',10,'Hurl a fireball that stuns its first target and slows nearby enemies.'],['Blazing Brilliance',25,'Steer the beam with the mouse or joystick. The shield blocks control effects. Recast after 0.5s to stop.']]},
   {id:169,cdStep:[0, 0.3, 5],mana:600,cost:[50, 40, 130],name:'Hou Yi',role:'Marksman',lane:'Farm Lane',hp:3280,atk:178,range:10,
