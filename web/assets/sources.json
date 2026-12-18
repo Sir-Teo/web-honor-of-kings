@@ -2930,6 +2930,14 @@
     "key": "0aa44e2e180a7e9a",
     "sha256": "38898610d4ef59d75ef0d64b8ccc002ca05c8bb8d7adab554c0b668acb3e0585"
   },
+  "hammer-rocks.png": {
+    "key": "f7b0aec9453f1fd2",
+    "sha256": "2f6b233d5858f12e7edd85aa5ea40cae02a594f3cedc779bb298a02fcc44519c"
+  },
+  "hammer-impact.png": {
+    "key": "009c54bfd2149f9f",
+    "sha256": "f0296576c94f8890986fec60836c2c9581ffcbfb9c7ab5d26c61b4d1c2dfff02"
+  },
   "meteor.png": {
     "key": "6ce367e07ea4a94c",
     "sha256": "c32a474dc0d5fd25bba1fc5ee62cbe821c76562f5b62e7f5744991a114e05673"

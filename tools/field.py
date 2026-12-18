@@ -159,9 +159,11 @@ def export_field():
                     rect=(x,y,x+w,y+h)
                     atlas.crop(rect).save(out/target)
                     sources[target]=dict(atlas=file,rect=rect)
-    # Reuse APK effects for support skills, mage projectiles and defensive fire.
+    # Reuse APK effects for skills, impacts and defensive fire.
     for file,key,size in [('heal-badge.png','8e7969f11ce883c7',128),
                           ('heal-pulse.png','0aa44e2e180a7e9a',128),
+                          ('hammer-rocks.png','f7b0aec9453f1fd2',128),
+                          ('hammer-impact.png','009c54bfd2149f9f',128),
                           ('meteor.png','6ce367e07ea4a94c',128),
                           ('petals.png','d0b0b4a502a5007f',128),
                           ('charm.png','31c4bc74435cd62d',128),
