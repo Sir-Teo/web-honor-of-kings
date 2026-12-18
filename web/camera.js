@@ -32,17 +32,22 @@ export function cameraRig(){
       }
       const distance=Math.min(reach(spec,aim),Math.max(width,height))
       const weight=mouse?clamp(aim.distance/6,0,1):clamp((aim.fraction??1)*1.5,0,1)
-      const offset=(origin,base,dir,span)=>{
+      // Shift along the aim ray so diagonal mouse shots keep their heading.
+      // Leave extra space for Cancel and the skill cluster in landscape.
+      let needed=0,limit=Infinity
+      function constrain(origin,base,dir,span,margin){
+        if(!dir)return
         const edge=origin+dir*distance-base
         const overflow=edge-clamp(edge,-span*.34,span*.34)
-        const shift=clamp(overflow,-span*.24,span*.24)*weight
-        // Never push the caster out of view or reveal more empty border.
-        const low=Math.min(base,Math.max(span/2,origin-span*.3))
-        const high=Math.max(base,Math.min(100-span/2,origin+span*.3))
-        return clamp(base+shift,low,high)-base
+        needed=Math.max(needed,overflow/dir)
+        const boundary=dir>0?Math.min(100-span/2,origin+span*.3):Math.max(span/2,origin-span*.3)
+        limit=Math.min(limit,span*margin/Math.abs(dir),Math.max(0,(boundary-base)/dir))
       }
-      targetX=offset(player.x,x,aim.x,width)
-      targetY=offset(player.y,y,aim.y,height)
+      constrain(player.x,x,aim.x,width,!mouse&&!portrait&&aim.x<0?.13:.24)
+      constrain(player.y,y,aim.y,height,!mouse&&!portrait&&aim.y<0?.15:.24)
+      const shift=Math.min(needed,limit)*weight
+      targetX=aim.x*shift
+      targetY=aim.y*shift
     }
     const blend=1-Math.exp(-16*dt)
     dx+=(targetX-dx)*blend

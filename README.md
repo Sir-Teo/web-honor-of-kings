@@ -197,6 +197,12 @@ Objectives shows current river bosses, rewards, spawn countdowns and the next ph
 
 Run `node tests/results.cjs` with Chrome and Playwright to verify both outcomes, loading progress, statistics, objective history and navigation on four screen sizes.
 
+## Camera controls
+
+Swipe the battlefield with a free finger while steering with the joystick. On desktop, hold the middle mouse button and drag, or hold Alt and drag with the left button. Release to follow your hero. These gestures leave attack and movement orders alone.
+
+The lobby and pause menu offer [camera movement, sensitivity and skill follow options](https://www.lagofast.com/en/blog/honor-of-kings-best-settings/). **Camera drag** defaults to Normal. Slow and Fast move the view by 0.65 and 1.65 times the drag distance. Off leaves minimap and teammate views available. Enable **Follow skill aim** to ease toward distant line and area targets. The camera yields to manual views and returns after a cast or cancellation. The desktop bindings, speed multipliers and framing are browser-specific. Run `node tests/camera.cjs` to check swiping during movement, mouse gestures and Hou Yi’s aim on desktop and simulated phones.
+
 ## Shared vision
 
 Hold and drag the minimap to move the camera. Release to follow your hero again. Allied waves, heroes and towers share sight. Attackers remain exposed for a second and teammates can reveal enemies by entering the same patch of brush. Wang Zhaojun and Luban No.7 can scout with their first skills. Gao Changgong's Shadow remains separate from brush concealment. See the [vision guide](https://crypto-monsters.jp/otom-lingbao/en/guide/strategy-vision/). Sight distances and the 34 brush regions inferred from the APK's interactive grass geometry are approximate. Run `node tests/vision.cjs` for portrait and landscape checks of hidden portraits, scouting and two-finger camera control.

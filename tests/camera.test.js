@@ -56,3 +56,18 @@ test('drag threshold, speed, ownership and release preserve another camera sourc
   drag.release(e)
   assert.equal(game.input.camera,ally)
 })
+
+test('diagonal desktop shots keep their heading while the camera eases forward',()=>{
+  const rig=cameraRig()
+  for(let i=0;i<20;i++){
+    const center=rig.frame(player,shot,landscape,.03,true,{x:9,y:-4})
+    assert.ok(center.x>50)
+    assert.ok(Math.abs((center.x-50)*4+(center.y-50)*9)<.001)
+  }
+})
+
+test('leftward touch aim keeps the hero clear of the landscape cancel button',()=>{
+  const rig=cameraRig()
+  const center=rig.frame(player,{...shot,preview:{x:-1,y:0}},landscape,1,true)
+  assert.ok(center.x<46&&center.x>44)
+})
