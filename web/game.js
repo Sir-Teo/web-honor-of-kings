@@ -1,0 +1,291 @@
+import {heroes,teamFor,action} from './heroes.js'
+
+export const lanes=[
+  [[10,90],[10,65],[10,40],[12,15],[33,10],[60,10],[90,10]],
+  [[10,90],[22,78],[35,65],[50,50],[65,35],[78,22],[90,10]],
+  [[10,90],[40,90],[67,90],[88,85],[90,60],[90,35],[90,10]]
+].map(path=>path.map(([x,y])=>({x,y})))
+export const items=[
+  ['Boots of Speed',250,'Movement +1.2',u=>u.speed+=1.2],
+  ['Iron Sword',250,'Attack +36',u=>u.atk+=36],
+  ['Vitality Crystal',300,'Health +520',u=>{u.max+=520;u.hp+=520}],
+  ['Dagger',300,'Attack speed +20%',u=>u.interval/=1.2],
+  ['Vampire Scythe',510,'Lifesteal +12%',u=>u.drain+=.12],
+  ['Meteor',680,'Attack +65 · Cooldowns −10%',u=>{u.atk+=65;u.haste*=.9}]
+]
+export const dist=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y)
+export function unit(x,y){
+  const d=Math.hypot(x,y)||1
+  return {x:x/d,y:y/d}
+}
+const dir=(a,b)=>unit(b.x-a.x,b.y-a.y)
+const clamp=n=>Math.min(98,Math.max(2,n))
+const shift=(p,v,d)=>({x:clamp(p.x+v.x*d),y:clamp(p.y+v.y*d)})
+const pos=u=>({x:u.x,y:u.y})
+const reverse=v=>({x:-v.x,y:-v.y})
+const alive=u=>u.hp>0
+const home=t=>lanes[1][6*t]
+const buildings=u=>u.kind==='tower'||u.kind==='base'
+const laneFor={166:0,142:1,169:2,105:2,538:0,174:2}
+export class Match{
+  constructor(pick){
+    this.time=0;this.units=[];this.fx=[];this.shots=[];this.queue=[];this.score=[0,0];this.wave=0;this.winner=null
+    this.input={move:{x:0,y:0},attack:false,aim:null}
+    for(const team of [0,1]){
+      this.add(team,'base',home(team),6800,290,10)
+      lanes.forEach((path,lane)=>{
+        for(let tier=1;tier<=2;tier++)
+          Object.assign(this.add(team,'tower',path[team?6-tier:tier],3100,375,11),{lane,tier})
+      })
+      const roster=teamFor(team?heroes[5]:pick)
+      const assigned=new Set()
+      roster.forEach((hero,i)=>{
+        let lane=laneFor[hero.id]
+        if(i>=3)lane=[0,1,2].find(n=>!assigned.has(n))??lane
+        assigned.add(lane)
+        const spawn=shift(home(team),unit(team?-1:1,team?1:-1),4)
+        spawn.x+=(i-2)*1.6;spawn.y+=(i-2)*1.6
+        const u=this.add(team,'hero',spawn,hero.hp,hero.atk,hero.range)
+        Object.assign(u,{hero,lane,spawn,speed:hero.range>5?6.9:7.5,interval:.76,
+          gold:300,level:1,xp:0,kills:0,deaths:0,bag:[],cd:[0,0,0],drain:0,haste:1,
+          shield:0,shieldUntil:0,ult:0,recall:0,action:'Idle',busy:0,retreat:false})
+        if(!team&&!i)this.player=u
+      })
+    }
+    this.heroes=this.units.filter(u=>u.hero)
+    this.bases=this.units.filter(u=>u.kind==='base')
+    this.notice('Destroy the enemy crystal')
+  }
+  add(team,kind,p,hp,atk,range){
+    const u={...pos(p),team,kind,hp,max:hp,atk,range,next:0,interval:1,speed:4.1,
+      face:unit(team?-1:1,team?1:-1),stun:0,slow:0,silence:0,step:team?5:1,life:1}
+    this.units.push(u)
+    return u
+  }
+  spawnWave(){
+    for(const team of [0,1])for(let lane=0;lane<3;lane++)for(let i=0;i<3;i++){
+      const path=lanes[lane],start=home(team),v=dir(start,path[team?5:1])
+      const p=shift(start,v,6-1.7*i)
+      const growth=Math.floor(this.time/30)
+      const m=this.add(team,'minion',p,(i===2?530:760)+growth*95,70+growth*12,i===2?6:2.2)
+      m.lane=lane;m.speed=5
+    }
+    this.wave+=14
+  }
+  notice(text){this.message=text;this.until=this.time+2.4}
+  buy(u,i){
+    const item=items[i]
+    if(!item||u.gold<item[1]||u.bag.length>=6)return false
+    u.gold-=item[1];u.bag.push(i);item[3](u)
+    return true
+  }
+  locked(u){
+    const towers=this.units.filter(t=>alive(t)&&t.kind==='tower'&&t.team===u.team)
+    if(u.kind==='base')return lanes.every((_,i)=>towers.some(t=>t.lane===i))
+    return u.kind==='tower'&&towers.some(t=>u.lane===t.lane&&t.tier>u.tier)
+  }
+  enemies(u,r,p=u){
+    return this.units.filter(v=>alive(v)&&u.team!==v.team&&dist(v,p)<=r)
+  }
+  target(u,r){
+    let best=null,cost=Infinity
+    for(const v of this.enemies(u,r)){
+      if(buildings(v)&&this.locked(v))continue
+      const d=dist(v,u)+(v.hero?(u.hero?-3:4):0)
+      if(d<cost){best=v;cost=d}
+    }
+    return best
+  }
+  effect(kind,p,end,color,duration,r=1,text=''){
+    this.fx.push({kind,p:pos(p),end:pos(end),color,start:this.time,duration,r,text})
+  }
+  later(u,delay,fn){this.queue.push({u,life:u.life,at:this.time+delay,fn})}
+  hurt(u,v,damage,magic=false){
+    if(!alive(v)||this.winner!==null||(!magic&&v.immune>this.time))return
+    if(buildings(v)){
+      if(this.locked(v))return
+      if(!this.enemies(v,12).some(x=>x.kind==='minion'))damage*=.18
+    }
+    if(v.hero){
+      v.recall=0
+      const block=Math.min(v.shield,damage)
+      v.shield-=block;damage-=block
+    }
+    v.hp=Math.max(0,v.hp-damage)
+    if(u===this.player||v===this.player)this.effect('number',v,v,v===u?'white':v===this.player?'#ff9789':'#ffe598',.65,1,Math.round(damage))
+    if(u.drain&&alive(u)&&!buildings(v))u.hp=Math.min(u.max,u.hp+damage*u.drain)
+    if(alive(v))return
+    v.life++
+    if(v.kind==='base'){this.winner=u.team;return}
+    if(v.hero){
+      this.score[u.team]++;v.deaths++;v.deadUntil=this.time+6+v.level
+      if(u.hero)u.kills++
+      this.notice((u.hero?.name||u.kind)+' defeated '+v.hero.name)
+    }else if(v.kind==='tower')this.notice((v.team?'Enemy':'Allied')+' tower destroyed')
+    for(const a of this.heroes)if(a.team===u.team&&(a===u||v.kind==='tower'||dist(v,a)<17)){
+      a.gold+=v.hero?160:v.kind==='tower'?120:48
+      a.xp+=v.hero?160:65
+    }
+  }
+  attack(u,v){
+    if(this.time<u.next||!v)return
+    const t=this.time
+    u.face=dir(u,v);u.recall=0
+    u.next=t+u.interval*(u.frenzy>t?.65:1)
+    u.action='Atk1';u.busy=t+.5
+    let power=u.atk
+    if(u.charge>t){power*=1.8;v.silence=t+1.1;u.charge=0}
+    if(u.hero?.id===538&&u.stacks){power*=1+.48*u.stacks;u.stacks=0}
+    if(u.hero?.id===169){u.hits=(u.hits||0)+1;if(u.hits%3===0)power*=1.45}
+    const targets=u.multi>t?[v,...this.enemies(u,u.range).filter(x=>x!==v).slice(0,2)]:[v]
+    for(const target of targets){
+      this.shots.push({u,v:target,life:target.life,...pos(u),damage:power*(v===target?1:.65),speed:u.range>4?30:55})
+    }
+  }
+  cast(u,i,aim=null){
+    const t=this.time
+    if(!alive(u)||u.stun>t||u.silence>t||u.cd[i]>t||u.beam>t||i===2&&u.level<4)return false
+    const target=this.target(u,16)
+    const v=aim|| (target?dir(u,target):u.face)
+    const start=pos(u),color=u.team?'#ff8e62':'#7beaff'
+    const id=u.hero.id
+    if(id===174&&i===2&&(!target||!target.hero||dist(u,target)>12))return false
+    u.recall=0;u.face=v;u.action=action(u.hero,i);u.busy=t+.65
+    u.cd[i]=t+u.hero.skills[i][1]*u.haste
+    const power=u.atk+u.level*13
+    const hit=(e,m,stun,slow)=>{
+      if(buildings(e))return
+      if(stun)e.stun=Math.max(e.stun,this.time+stun)
+      if(slow)e.slow=Math.max(e.slow,this.time+slow)
+      this.hurt(u,e,power*m,id===142)
+    }
+    const burst=(p,r,m,stun=0,slow=0)=>{
+      this.effect('ring',p,p,color,.4,r)
+      const list=this.enemies(u,r,p).filter(e=>!buildings(e))
+      list.forEach(e=>hit(e,m,stun,slow))
+      return list.length
+    }
+    const line=(length,width,m,stun=0,slow=0,first=false)=>{
+      this.effect('line',start,shift(start,v,length),id===142?'#ff9c42':color,.22,width)
+      for(const e of this.enemies(u,length+width,start).sort((a,b)=>dist(a,start)-dist(b,start))){
+        if(buildings(e)||id===169&&!e.hero)continue
+        const x=e.x-start.x,y=e.y-start.y
+        if(x*v.x+y*v.y>=0&&Math.abs(x*v.y-y*v.x)<width){
+          hit(e,m,stun,slow)
+          if(first){burst(e,3,.6,0,1.5);break}
+        }
+      }
+    }
+    const dash=d=>Object.assign(u,shift(u,v,d))
+    const shield=(amount,duration)=>{u.shield=amount;u.shieldUntil=t+duration}
+    const range=Math.min(9,aim?9:target?dist(u,target):9)
+    switch(id){
+      case 166:
+        if(!i){u.hasteUntil=t+3;u.charge=t+4;dash(Math.min(4,range))}
+        if(i===1)for(let j=0;j<8;j++)this.later(u,j*.5,()=>burst(u,5,.75))
+        if(i===2){dash(range);burst(u,5,3.2,1)}
+        break
+      case 142:
+        if(!i)for(let j=0;j<5;j++)this.later(u,.07*j,()=>line(15,2.4-j*.25,.85))
+        if(i===1)line(14,2,1.6,1.1,2,true)
+        if(i===2){
+          u.beam=t+2;u.busy=t+2;shield(800,2)
+          for(let j=0;j<10;j++)this.later(u,j*.2,()=>line(19,2,.92))
+        }
+        break
+      case 169:
+        if(!i)u.multi=t+5
+        if(i===1)burst(shift(u,v,range),4,1.8,0,2)
+        if(i===2)line(90,2,3.5,2,0,true)
+        break
+      case 105:
+        if(!i){dash(Math.min(range,7));line(8,2.7,1.6,.7)}
+        if(i===1){shield(650,3);this.later(u,.65,()=>{if(burst(u,6,2.4,0,1))u.cd[0]=0})}
+        if(i===2){dash(range);for(let j=0;j<3;j++)this.later(u,j*.55,()=>burst(u,6,1.3+j*.4,j===2?1:0,1))}
+        break
+      case 538:
+        u.stacks=Math.min(3,(u.stacks||0)+1)
+        if(!i){line(6,2.2,1,.55);this.later(u,.28,()=>line(6,2.2,1))}
+        if(i===1){dash(7);line(8,2,1.6,0,1)}
+        if(i===2){
+          dash(10);line(11,3,2,.6)
+          this.later(u,.55,()=>{Object.assign(u,start);line(11,3,1.5,.5)})
+          for(let j=1;j<=5;j++)this.later(u,j*.5,()=>line(11,3,.55))
+        }
+        break
+      case 174:
+        if(!i)line(18,1.7,2.6)
+        if(i===1){u.slow=0;u.immune=t+2;u.hasteUntil=t+2}
+        if(i===2){hit(target,2,.7,2);dash(-5);u.frenzy=t+4;this.later(u,.22,()=>hit(target,2))}
+    }
+    return true
+  }
+  walk(u,v,dt){
+    if(!v||(!v.x&&!v.y))return
+    u.moving=true;u.face=v;u.recall=0
+    Object.assign(u,shift(u,v,dt*u.speed*(u.slow>this.time?.55:u.hasteUntil>this.time?1.45:1)))
+  }
+  bot(u,dt){
+    const t=this.time
+    if(u.hero){
+      if(u.hp<u.max*.17)u.retreat=true
+      if(u.hp>u.max*.8)u.retreat=false
+      if(u.retreat){this.walk(u,dir(u,home(u.team)),dt);return}
+      if(u.gold>=300)this.buy(u,[0,1,2,3,1,4][u.bag.length])
+    }
+    const v=this.target(u,u.hero?14:8)
+    if(v){
+      const d=dist(u,v)
+      if(u.hero&&!buildings(v)&&t>u.busy&&d<(u.range>5?12:7)){
+        for(const i of [2,0,1])if(this.cast(u,i,dir(u,v)))return
+      }
+      if(d<=u.range)this.attack(u,v)
+      else this.walk(u,dir(u,v),dt)
+      return
+    }
+    const path=lanes[u.lane]
+    if(dist(u,path[u.step])<1.3&&u.step!==6*(1-u.team))u.step+=u.team?-1:1
+    this.walk(u,dir(u,path[u.step]),dt)
+  }
+  tick(dt){
+    if(this.winner!==null)return
+    this.time+=dt
+    const t=this.time
+    if(t>=this.wave)this.spawnWave()
+    const work=this.queue;this.queue=[]
+    for(const job of work)if(job.u.life===job.life){
+      if(job.at<=t)job.fn();else this.queue.push(job)
+    }
+    for(const s of this.shots){
+      if(!alive(s.v)||s.v.life!==s.life){s.done=true;continue}
+      if(dist(s,s.v)<=s.speed*dt){this.hurt(s.u,s.v,s.damage);s.done=true}
+      else Object.assign(s,shift(s,dir(s,s.v),s.speed*dt))
+    }
+    this.shots=this.shots.filter(s=>!s.done)
+    this.fx=this.fx.filter(f=>f.start+f.duration>t)
+    this.units=this.units.filter(u=>u.kind!=='minion'||alive(u))
+    for(const u of this.units){
+      u.moving=false
+      if(u.hero){
+        u.gold+=dt*3;u.xp+=dt*4
+        if(u.xp>=120+u.level*20&&u.level<15){
+          u.xp-=120+u.level*20;u.level++;u.max+=230;u.atk+=14
+          if(alive(u))u.hp+=230
+          if(u===this.player)this.notice('Level '+u.level+(u.level===4?' · Ultimate ready':''))
+        }
+        if(!alive(u)&&t>=u.deadUntil)Object.assign(u,u.spawn,{hp:u.max,step:u.team?5:1,retreat:false})
+        if(!alive(u))continue
+        if(t>u.shieldUntil)u.shield=0
+        if(u.recall&&t>=u.recall){Object.assign(u,u.spawn);u.recall=0}
+        if(dist(u,home(u.team))<8)u.hp=Math.min(u.max,u.hp+u.max*dt*.24)
+        else if(u.hero.id===166)u.hp=Math.min(u.max,u.hp+dt*u.max*.005)
+      }
+      if(!alive(u)||t<u.stun||t<u.beam)continue
+      if(buildings(u)){if(t>=u.next)this.attack(u,this.target(u,u.range));continue}
+      if(u===this.player){
+        this.walk(u,this.input.move,dt)
+        if(this.input.attack)this.attack(u,this.target(u,u.range))
+      }else this.bot(u,dt)
+    }
+  }
+}

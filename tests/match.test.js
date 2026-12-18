@@ -1,0 +1,46 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes,action} from '../web/heroes.js'
+import {readFileSync} from 'node:fs'
+
+for(const hero of heroes)test(hero.name+' actions, cooldowns and animation data',()=>{
+  const g=new Match(hero),p=g.player,enemy=g.heroes[5]
+  Object.assign(p,{x:50,y:50})
+  Object.assign(enemy,{x:52,y:50})
+  assert.equal(g.cast(p,2),false)
+  p.level=4
+  for(const i of [0,1,2]){
+    assert.ok(g.cast(p,i))
+    assert.equal(g.cast(p,i),false)
+    const clip=JSON.parse(readFileSync('web/assets/'+hero.id+'-'+action(hero,i).toLowerCase()+'.json'))
+    const count=clip.tracks.reduce((n,[,k])=>n+(k==='quaternion'?4:3),0)
+    assert.ok(clip.rows.length>1&&clip.rows.every(r=>r.length===count&&r.every(Number.isFinite)))
+  }
+})
+test('one fully cleared lane exposes the crystal',()=>{
+  const g=new Match(heroes[0]),p=g.player
+  const [inner,outer]=g.units.filter(u=>u.team&&u.kind==='tower'&&u.lane===1)
+  g.hurt(p,inner,1e6)
+  assert.equal(inner.hp,inner.max)
+  g.hurt(p,outer,1e6)
+  assert.ok(g.locked(g.bases[1]))
+  g.hurt(p,inner,1e6)
+  g.hurt(p,g.bases[1],1e6)
+  assert.equal(g.winner,0)
+})
+test('purchase and death preserve equipment and respawn',()=>{
+  const g=new Match(heroes[0]),p=g.player
+  assert.ok(g.buy(p,1));assert.ok(!g.buy(p,0))
+  g.hurt(g.heroes[5],p,10000)
+  assert.equal(p.hp,0)
+  for(let i=0;i<240;i++)g.tick(1/30)
+  assert.ok(p.hp>0)
+  assert.deepEqual(p.bag,[1])
+})
+test('waves complete an unattended match',()=>{
+  const g=new Match(heroes[0])
+  for(let i=0;i<27000&&g.winner===null;i++)g.tick(1/30)
+  assert.notEqual(g.winner,null)
+  assert.equal(g.bases[1-g.winner].hp,0)
+})
