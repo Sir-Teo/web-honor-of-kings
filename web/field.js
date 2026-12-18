@@ -1,3 +1,4 @@
+import {splitFan} from './fan.js'
 import {repairRate,repairing} from './structures.js'
 import {lightBody,shadowStage} from './lighting.js'
 import {landing} from './lu-bu.js'
@@ -85,6 +86,12 @@ export async function field(root,game,report=()=>{}){
     img.src='assets/'+key+'.png'
     return img
   }):[]
+  const petals=new Image(),meteor=new Image(),fanIcon=new Image()
+  if(active.some(h=>h.id===106)){
+    petals.src='assets/petals.png'
+    meteor.src='assets/meteor.png'
+    if(!renderer)fanIcon.src='assets/skills/106-0.png'
+  }
   const hourglass=new Image()
   if(active.some(h=>h.id===118))hourglass.src='assets/hourglass.png'
   const recallRing=new Image()
@@ -124,6 +131,10 @@ export async function field(root,game,report=()=>{}){
           await Promise.all(keys.map(async a=>body.clips[a]=await motion(id,a)))
         }else await Promise.all(['Idle',u.boss?'Spell1':'Run',...(u.hero?basicAttacks(id):['Atk1']),...(id===110?['Spell3_2','Spell3_3','Spell3_4']:[]),...(id===105?['Atk1_Suit','Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell2_Idle']:[]),...(id===169?['Atk2']:[]),...(id===537?['Atk2','Atk4']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===538?['Spell4_Run','Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3']:[]),...(id===167?['Idle_Home','Run1_01','Home_Stop','Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),...(u.hero||u.wild?['Dead','Stun']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
         body.scale.multiplyScalar(u===game.sprite?2:u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.wild?1.2:u.buff?1.5:1.25)
+        if(id===106){
+          body.fan=splitFan(body)
+          scene.add(body.fan)
+        }
         if(id===167){
           // Local transforms of the recall effect and its Yun mesh in e69917acf423b334.
           const mount=new T.Group(),cloud=await prop('nimbus')
@@ -171,6 +182,13 @@ export async function field(root,game,report=()=>{}){
   function ring(x,y,r,color,thick=1.5){
     ctx.beginPath();ctx.ellipse(x,y,r,r*aspect,0,0,Math.PI*2)
     ctx.strokeStyle=color;ctx.lineWidth=thick;ctx.stroke()
+  }
+  function petal(x,y,k,size,angle){
+    if(!petals.naturalWidth)return
+    ctx.save()
+    ctx.translate(x,y);ctx.rotate(angle)
+    ctx.drawImage(petals,(k%4)*32,(k>>2)*32,32,32,-size/2,-size/2,size,size)
+    ctx.restore()
   }
   function drawShaft(p,dx,dy,scale,triple=false){
     const frame=6+Math.floor(game.time*24)%5
@@ -252,6 +270,7 @@ export async function field(root,game,report=()=>{}){
       lighting?.follow(cx,cy)
       const visible=u=>Math.abs(u.x-cx)<w/2/s+6&&Math.abs(u.y-cy)<h/2/s/aspect+9
       for(const [u,m] of models){
+        if(m.fan)m.fan.updateFlight(u.fan,t,u.fan?.x!=null&&visible(u.fan)&&inSight(game,u.fan,player.team))
         if(m.double){
           const d=u.double,clone=m.double
           clone.visible=!!d&&t-d.start<.5&&!hidden.has(u)&&visible(d)
@@ -362,6 +381,25 @@ export async function field(root,game,report=()=>{}){
     const [left,top]=screen({x:0,y:0})
     radar.draw(ctx,left,top,100*s,100*s*aspect)
     for(const u of game.heroes)if(!hidden.has(u)&&(u.songEnd>t||u.tuneEnd>t))healingZone(u,t)
+    for(const u of game.heroes){
+      const fan=u.fan
+      if(fan?.x!=null&&inSight(game,fan,player.team)){
+        const [x,y]=screen(fan,1.45)
+        if(!renderer&&fanIcon.naturalWidth)ctx.drawImage(fanIcon,x-s,y-s,s*2,s*2)
+        for(let k=0;k<6;k++){
+          const angle=t*9+k*Math.PI/3
+          petal(x+Math.cos(angle)*1.8*s,y+Math.sin(angle)*1.8*s*aspect,k,.44*s,angle)
+        }
+      }
+      if(u.meteorUntil>t&&!hidden.has(u)){
+        const [x,y]=screen(u),r=shape(u.hero,2).reach*s
+        ring(x,y,r,'#ff94da88',1.5)
+        for(let k=0;k<16;k++){
+          const angle=t*.85+k*Math.PI/8
+          petal(x+Math.cos(angle)*r,y+Math.sin(angle)*r*aspect,k,.6*s,angle*4)
+        }
+      }
+    }
     for(const f of game.timeFields){
       if(f.shot.u.team===player.team||inSight(game,f,player.team))
         timeZone(f,6,f.shot.color,f.until,5)
@@ -563,6 +601,35 @@ export async function field(root,game,report=()=>{}){
         ctx.fillText((u.boss?bossName(u):u.wild?u.wild.name:(u.buff==='azure'?'Azure':'Crimson')+' Golem')+' · '+Math.ceil(u.hp),x,barY-5)
       }
     }
+    // Keep airborne and health labels above the falling stars and petals.
+    for(const f of game.fx){
+      if(f.kind!=='whirlwind'&&f.kind!=='meteor')continue
+      if(!inSight(game,f.p,player.team))continue
+      const a=(t-f.start)/f.duration
+      ctx.save()
+      if(f.kind==='whirlwind'){
+        ctx.globalAlpha=Math.min(1,(1-a)*5)
+        ring(...screen(f.p),s*f.r,f.color,1.5)
+        for(let k=0;k<32;k++){
+          const height=(a*2+k/32)%1
+          const angle=k*2.4+t*9,r=(.25+height*.75)*f.r*s
+          const [px,py]=screen(f.p,height*4)
+          petal(px+Math.cos(angle)*r,py+Math.sin(angle)*r*aspect,k%16,.65*s,angle)
+        }
+      }
+      if(f.kind==='meteor'&&meteor.naturalWidth&&!hidden.has(f.target)){
+        const [tx,ty]=screen(f.target,1)
+        ctx.save()
+        ctx.globalCompositeOperation='lighter'
+        for(let j=7;j>=0;j--){
+          const remaining=1-a+j*.035,r=s*(1.45-j*.14)
+          ctx.globalAlpha=1-j*.12
+          ctx.drawImage(meteor,tx+remaining*4*s-r,ty-remaining*9*s-r,r*2,r*2)
+        }
+        ctx.restore()
+      }
+      ctx.restore()
+    }
     const sorted=placeBars(bars,player,t)
     const crowded=sorted.some(b=>b.u.team!==player.team&&Math.abs(b.x-w/2)<w*.17&&b.y>h*.12&&b.y<h*.32)
     root.classList.toggle('crowded',crowded)
@@ -582,6 +649,7 @@ export async function field(root,game,report=()=>{}){
     if(player.hp)radar.marker(player,'#b2ff65')
     radar.signal(ctx,screen)
     for(const f of game.fx){
+      if(f.kind==='whirlwind'||f.kind==='meteor')continue
       if(f.kind!=='number'&&!inSight(game,f.p,player.team)&&(f.kind==='sector'||!inSight(game,f.end,player.team)))continue
       const a=(t-f.start)/f.duration
       const [x,y]=screen(f.p,1)
