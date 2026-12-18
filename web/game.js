@@ -1,4 +1,4 @@
-import {advanceLeap,blockSkill,castWukong,staffAttack} from './wukong.js'
+import {advanceNimbus,endRecall,rideNimbus,advanceLeap,blockSkill,castWukong,staffAttack} from './wukong.js'
 import {vaultTarget,castYu,advanceYu} from './consort-yu.js'
 import {pursuit,chaseBonus,clearSlows,dryadAttack,dryadHit} from './traits.js'
 import {advanceLianPo,castLianPo,heavyStrike} from './lian-po.js'
@@ -121,7 +121,7 @@ export class Match{
   shadow(u){
     const t=this.time
     if(u.hero.id!==153||!alive(u)||u.shadowReady>t||u.stun>t||u.silence>t)return false
-    u.shadowReady=t+24;u.fade=t+1.5;u.recall=0
+    u.shadowReady=t+24;u.fade=t+1.5;endRecall(u)
     return true
   }
   reveal(u){
@@ -135,12 +135,17 @@ export class Match{
     this.scouts.push({...pos(p),team:u.team,range,until:this.time+duration})
   }
   toggleRecall(u){
-    if(u.recall){u.recall=0;return false}
     const t=this.time
+    if(u.recall){
+      if(u.hero.id===167&&!u.nimbus&&u.hp&&!(u.stun>t||u.silence>t)&&rideNimbus(u,t))return true
+      endRecall(u)
+      return false
+    }
     if(this.winner!==null||!alive(u)||u.stun>t||u.silence>t||u.beam>t||
       u.vault||u.oak||u.tremor||u.magma||u.star?.returnAt>t||u.rising>t||u.chargingAt!=null||this.portal.channel?.u===u)return false
     if(u===this.player)this.input.order=null
     u.route=null
+    u.landedAt=null
     u.recall=t+recallDuration
     return true
   }
@@ -152,7 +157,7 @@ export class Match{
       if(u===this.player)this.notice('Health and mana are full')
       return false
     }
-    u.recall=0
+    endRecall(u)
     u.recoveryReady=t+recoveryCooldown
     u.recoverUntil=t+5
     this.cue(u,'recovery')
@@ -219,7 +224,7 @@ export class Match{
       if(!open(goal.x,goal.y))return
       this.input.order={goal}
     }
-    u.recall=0
+    endRecall(u)
   }
   canFocus(e){
     return e.hp>0&&e.team!==this.player.team&&!e.returning&&
@@ -377,7 +382,7 @@ export class Match{
         v.stormShield-=absorbed;damage-=absorbed
       }
       cancelPortal(this,v)
-      v.recall=0;v.recoverUntil=0
+      endRecall(v);v.recoverUntil=0
       const block=Math.min(v.shield,damage)
       v.shield-=block;damage-=block
       if(block&&!v.shield&&v.beam>t&&v.indomitable===v.beam)v.indomitable=v.preBeamImmunity
@@ -506,7 +511,7 @@ export class Match{
     const t=this.time
     if(u.hero)u.exposed=t+1
     u.leap=null
-    u.face=dir(u,v);u.recall=0
+    u.face=dir(u,v);endRecall(u)
     u.next=t+u.interval/(u.fortifiedUntil>t?2:1)*(u.frenzy>t?.65:1)/(u.spirit===100?1.3:1)
     u.action='Atk1';u.busy=t+.5
     if(u.stormStrike>t){
@@ -690,7 +695,7 @@ export class Match{
           const duration=v.rageUntil>t?.85:1
           v.stun=Math.max(v.stun,t+.75*duration)
           v.slow=Math.max(v.slow,t+duration)
-          v.recall=0
+          endRecall(v)
           cancelPortal(this,v)
         }
         this.effect('ring',u,u,'#7acaff',.35,skill.radius)
@@ -738,7 +743,7 @@ export class Match{
         break
       default:return false
     }
-    u.recall=0
+    endRecall(u)
     u.commonReady=t+cooldown
     if(skill.audio)this.cue(u,key)
     return true
@@ -800,7 +805,7 @@ export class Match{
     u.exposed=t+1
     u.mana-=cost
     this.cue(u,id+'-'+(id===538&&bonusCast?3:i))
-    u.recall=0;u.face=v;u.action=action(u.hero,i);u.busy=t+.65
+    endRecall(u);u.face=v;u.action=action(u.hero,i);u.busy=t+.65
     if(bonusCast){if(id===537)u.resolve=0}
     else u.cd[i]=t+this.cooldown(u,i)
     const scaling=u.hero.role==='Mage'?u.atk-(u.bonus?.attack||0)+(u.magic||0)*.3:u.atk
@@ -961,7 +966,7 @@ export class Match{
   walk(u,v,dt){
     if(!v||(!v.x&&!v.y))return
     if(u.leap)return
-    u.moving=true;u.face=v;u.recall=0
+    u.moving=true;u.face=v;endRecall(u)
     const t=this.time
     if(u.rising>t){
       Object.assign(u,shift(u,v,dt*u.speed*1.3))
@@ -1009,7 +1014,10 @@ export class Match{
     if(this.portal.owner===u&&botPortal(this,u))return
     const t=this.time
     if(u.hero){
-      if(u.recall)return
+      if(u.recall){
+        if(u.hero.id===167&&!u.nimbus&&u.recall-t<recallDuration-.3)this.toggleRecall(u)
+        return
+      }
       if(u.common==='heal'&&u.hp<u.max*.4)this.useCommon(u)
       const safe=!(u.lastFight>t-3)&&dist(u,home(u.team))>10
       if(safe&&(u.hp<u.max*.65||u.mana<u.maxMana*.25))this.recover(u)
@@ -1163,10 +1171,13 @@ export class Match{
           }
         }
         if(u.recall&&(u.stun>t||u.silence>t||u===this.player&&
-          (this.input.move.x||this.input.move.y||this.input.attack)))u.recall=0
+          (this.input.move.x||this.input.move.y||this.input.attack)))endRecall(u)
+        if(u.nimbus)advanceNimbus(u,t)
         if(u.recall&&t>=u.recall){
+          if(u.nimbus)u.landedAt=t
+          endRecall(u)
           Object.assign(u,u.spawn)
-          u.recall=0;u.step=u.team?7:1;u.route=null
+          u.step=u.team?7:1;u.route=null
           this.effect('ring',u,u,'#75eaff',.5,2.5)
         }
         const fountain=dist(u,home(u.team))<8

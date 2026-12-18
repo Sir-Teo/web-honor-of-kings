@@ -17,7 +17,7 @@ async function main(){
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         Match.prototype.tick=function(dt){
           if(!this.time){
-            window.game=this;this.bot=()=>{};this.wave=Infinity
+            window.game=this;this.bot=()=>{};this.defend=()=>{};this.wave=Infinity
             Object.assign(this.player,{x:50,y:50,level:4,ranks:[2,1,1]})
             Object.assign(this.heroes[5],{x:54,y:50,hp:20000,max:20000})
           }
@@ -35,8 +35,18 @@ async function main(){
       if(hasTouch)await press('#attack')
       else await p.keyboard.press('Space')
       await p.waitForFunction(()=>!game.player.leap&&game.player.action==='Atk4_2')
+      const recall=()=>hasTouch?press('#recall'):p.keyboard.press('f')
+      await recall()
+      await p.waitForSelector('#recall[aria-label="Ride Nimbus Cloud"]')
+      await recall()
+      await p.waitForSelector('#recall[aria-label="Cancel flight"]')
+      await p.waitForFunction(()=>game.player.nimbus&&game.player.x<48)
+      assert.match(await p.textContent('#status'),/Nimbus Cloud/)
+      await p.waitForFunction(()=>game.player.landedAt!=null)
+      await p.waitForSelector('#recall[aria-label="Recall"]')
+      assert.ok(await p.evaluate(()=>game.player.x===game.player.spawn.x&&game.player.y===game.player.spawn.y))
       assert.deepEqual(errors,[])
-      console.log(width,height,'Body double, vault and staff interrupt OK')
+      console.log(width,height,'Body double, vault, staff interrupt and Nimbus recall OK')
       await p.close()
     }
   }finally{await browser.close()}

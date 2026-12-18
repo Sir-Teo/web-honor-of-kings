@@ -406,10 +406,10 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     }
     g.input.attack=!!mode
     while(acc>=1/30){g.tick(1/30);pendingAttack=null;acc-=1/30}
-    if(p.recall>g.time&&!recallAudio){
+    if(p.recall>g.time&&!p.nimbus&&!recallAudio){
       recallAudio=new AbortController()
       sound('recall',.35,recallAudio.signal,Math.max(0,recallDuration-(p.recall-g.time)))
-    }else if(!p.recall&&recallAudio)stopRecall()
+    }else if((!p.recall||p.nimbus)&&recallAudio)stopRecall()
     if(!p.hp&&aimOwner!=null)stopAim()
     if(typeof aimOwner==='string')g.input.preview=cursor()||p.face
     if(pick.id===538&&aimOwner!=null){
@@ -500,8 +500,13 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     recovery.textContent=left>0?left:''
     if(p.recoverUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Recovery ${Math.ceil(p.recoverUntil-g.time)}s</span>`)
     recall.classList.toggle('channel',p.recall>g.time)
-    if(p.recall>g.time)recall.style.setProperty('--progress',100*(1-(p.recall-g.time)/recallDuration)+'%')
-    $('#status').textContent=!p.hp?'Respawn in '+Math.ceil(p.deadUntil-g.time):p.recall?'Recalling · '+Math.ceil(p.recall-g.time):g.until>g.time?g.message:''
+    const canFly=pick.id===167&&p.recall>g.time&&!p.nimbus&&Math.hypot(p.x-p.spawn.x,p.y-p.spawn.y)>=1
+    const label=canFly?'Ride Nimbus Cloud':p.nimbus?'Cancel flight':p.recall?'Cancel recall':'Recall'
+    recall.title='F · '+label
+    recall.setAttribute('aria-label',label)
+    if(p.recall>g.time)recall.style.setProperty('--progress',100*(1-(p.recall-g.time)/(p.nimbus?.duration||recallDuration))+'%')
+    const channel=p.nimbus?'Nimbus Cloud':canFly?(desktop()?'F again to fly':'Tap Recall to fly'):'Recalling'
+    $('#status').textContent=!p.hp?'Respawn in '+Math.ceil(p.deadUntil-g.time):p.recall?channel+' · '+Math.ceil(p.recall-g.time):g.until>g.time?g.message:''
   }
   frame(last)
 }

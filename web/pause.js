@@ -26,7 +26,7 @@ function skillList(g,desktop){
     ...skills,
     ...(h.id===153?[row('',desktop?'T':'IV','Shadow','24s cooldown · '+state(p.shadowReady),'Enter stealth after 1.5s. Attacking or staying near an enemy hero for 3s reveals you.')]:[]),
     row(image('common-'+p.common),'',spell.name,spell.cd+'s cooldown · '+state(p.commonReady),spell.description),
-    row(image('recall'),'','Recall',recallDuration+'s channel','Stand still to return to base. Movement, combat or tapping again cancels.'),
+    row(image('recall'),'','Recall',recallDuration+'s channel',h.id===167?'Use Recall again to ride the Nimbus Cloud home. Movement, damage or another press interrupts flight.':'Stand still to return to base. Movement, combat or tapping again cancels.'),
     row(image('recovery'),'','Recovery',recoveryCooldown+'s cooldown · '+state(p.recoveryReady),'Restore health and mana over 5s. Incoming hits interrupt healing.')
   ].join('')
 }

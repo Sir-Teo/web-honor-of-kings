@@ -1,3 +1,4 @@
+import {endRecall} from './wukong.js'
 import {dist} from './kits.js'
 import {open,waypoint} from './nav.js'
 
@@ -62,7 +63,7 @@ export function beginPortal(g,u,v){
     u.stun>g.time||u.busy>g.time||u.beam>g.time||dist(u,g.sprite.spawn)>3||
     !g.units.includes(v)||!destination(u,v))return false
   if(u===g.player)g.input.order=null
-  u.recall=0
+  endRecall(u)
   p.channel={u,v,end:g.time+3,x:u.x,y:u.y}
   return true
 }

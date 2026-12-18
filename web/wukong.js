@@ -73,3 +73,32 @@ export function castWukong(g,u,i,v,dash,hit){
   const damage=(320+64*rank+extra)*(victim.boss?1.25+.05*rank:1)
   hit(victim,1,0,0,!!execute,execute?victim.hp:damage,false,true)
 }
+
+// A flight replaces the remaining channel. Travel time is tuned for the
+// browser map and capped so a late second tap never delays arrival.
+export function rideNimbus(u,t){
+  const dx=u.spawn.x-u.x,dy=u.spawn.y-u.y,d=Math.hypot(dx,dy)
+  if(d<1||u.recall<=t)return false
+  const duration=Math.min(u.recall-t,.65+d/32)
+  u.nimbus={x:u.x,y:u.y,start:t,duration,launch:Math.min(.65,duration*.4),safe:{x:u.x,y:u.y}}
+  u.face={x:dx/d,y:dy/d}
+  u.leap=null
+  u.recall=t+duration
+  return true
+}
+
+export function advanceNimbus(u,t){
+  const n=u.nimbus
+  const f=Math.max(0,Math.min(1,(t-n.start-n.launch)/(n.duration-n.launch)))
+  u.x=n.x+(u.spawn.x-n.x)*f
+  u.y=n.y+(u.spawn.y-n.y)*f
+  if(open(u.x,u.y)){n.safe.x=u.x;n.safe.y=u.y}
+}
+
+export function endRecall(u){
+  if(u.nimbus){
+    if(!open(u.x,u.y))Object.assign(u,u.nimbus.safe)
+    u.nimbus=null
+  }
+  u.recall=0
+}

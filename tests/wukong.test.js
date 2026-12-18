@@ -78,3 +78,59 @@ test('Shroud shield scales with skill rank, physical attack and health from gear
   assert.equal(u.shieldUntil,4)
   assert.equal(u.shroud,0)
 })
+
+test('Nimbus travels to the fountain with a second press and preserves a late recall deadline',()=>{
+  for(const delay of [.1,6.8]){
+    const {g,u}=setup()
+    assert.ok(g.toggleRecall(u))
+    g.tick(delay)
+    assert.ok(g.toggleRecall(u))
+    const end=u.recall
+    assert.ok(end<=7)
+    if(delay<1)assert.ok(end<3)
+    const n=u.nimbus
+    g.tick((n.launch+n.duration)/2)
+    assert.ok(Math.abs(u.x-(50+u.spawn.x)/2)<.001)
+    assert.ok(Math.abs(u.y-(50+u.spawn.y)/2)<.001)
+    g.tick(end-g.time+.01)
+    assert.equal(u.recall,0)
+    assert.equal(u.nimbus,null)
+    assert.equal(u.x,u.spawn.x)
+    assert.equal(u.y,u.spawn.y)
+    assert.equal(u.landedAt,g.time)
+  }
+})
+test('Interrupting Nimbus over blocked terrain lands on the last open ground',()=>{
+  const {g,u,v}=setup()
+  Object.assign(u,{x:70,y:24})
+  g.toggleRecall(u);g.toggleRecall(u)
+  for(let i=0;i<150&&u.nimbus&&open(u.x,u.y);i++)g.tick(1/60)
+  assert.ok(u.nimbus&&!open(u.x,u.y))
+  const safe=u.nimbus.safe
+  g.hurt(v,u,1)
+  assert.equal(u.recall,0)
+  assert.equal(u.nimbus,null)
+  assert.ok(open(u.x,u.y))
+  assert.deepEqual({x:u.x,y:u.y},safe)
+})
+test('Nimbus cancels on another press, attack, movement, stun, cast or a successful Flash',()=>{
+  for(const act of [
+    (g,u)=>g.toggleRecall(u),
+    g=>g.input.attack=true,
+    g=>g.input.move.y=1,
+    (g,u)=>u.stun=g.time+1,
+    (g,u)=>g.cast(u,0),
+    (g,u)=>{
+      u.common='flash'
+      assert.ok(g.useCommon(u,east))
+      assert.ok(u.x>50)
+    }
+  ]){
+    const {g,u}=setup()
+    g.toggleRecall(u);g.toggleRecall(u)
+    act(g,u)
+    g.tick(.05)
+    assert.equal(u.recall,0)
+    assert.equal(u.nimbus,null)
+  }
+})

@@ -95,9 +95,21 @@ export async function field(root,game,report=()=>{}){
         if(u.sideObjective){
           const keys=u===game.sprite?['Idle','Dead']:['Idle','Run','Stun','Dead']
           await Promise.all(keys.map(async a=>body.clips[a]=await motion(id,a)))
-        }else await Promise.all(['Idle',u.boss?'Spell1':'Run','Atk1',...(id===110?['Spell3_2','Spell3_3','Spell3_4']:[]),...(id===105?['Atk1_Suit','Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell2_Idle']:[]),...(id===169?['Atk2']:[]),...(id===537?['Atk2','Atk4']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===538?['Spell4_Run','Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3']:[]),...(id===167?['Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),...(u.hero||u.wild?['Dead','Stun']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
+        }else await Promise.all(['Idle',u.boss?'Spell1':'Run','Atk1',...(id===110?['Spell3_2','Spell3_3','Spell3_4']:[]),...(id===105?['Atk1_Suit','Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell2_Idle']:[]),...(id===169?['Atk2']:[]),...(id===537?['Atk2','Atk4']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===538?['Spell4_Run','Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3']:[]),...(id===167?['Idle_Home','Run1_01','Home_Stop','Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),...(u.hero||u.wild?['Dead','Stun']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
         body.scale.multiplyScalar(u===game.sprite?2:u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.wild?1.2:u.buff?1.5:1.25)
         if(id===167){
+          // Local transforms of the recall effect and its Yun mesh in e69917acf423b334.
+          const mount=new T.Group(),cloud=await prop('nimbus')
+          mount.position.set(.472,-.4,.022)
+          mount.rotation.y=Math.PI/4
+          mount.scale.set(.45,.5,.45)
+          cloud.position.set(-.75,.188,-.226)
+          cloud.quaternion.set(-.511239,-.511239,-.488502,.488502)
+          cloud.scale.set(2.791,3.258,3.143)
+          mount.add(cloud)
+          mount.visible=false
+          Object.values(body.bones).find(b=>b.name==='Pt_Cloud').add(mount)
+          body.nimbus=mount
           body.double=await loadBody(id)
           body.double.scale.copy(body.scale)
           body.double.visible=false
@@ -144,6 +156,7 @@ export async function field(root,game,report=()=>{}){
     ctx.restore()
   }
   function elevation(u,t){
+    if(u.nimbus)return Math.min(1,(t-u.nimbus.start)/u.nimbus.launch)
     if(u.leap)return 2*Math.sin(Math.PI*(t-u.leap.start)/.55)
     if(u.launchedUntil>t)return 2.2*Math.sin(Math.PI*(u.launchedUntil-t)/(u.launchDuration||.5))
     return 0
@@ -197,7 +210,7 @@ export async function field(root,game,report=()=>{}){
         if(!m.visible)continue
         // The APK sprite idle track has a lower root than its defeat clip.
         m.position.set(u.x,u===game.sprite&&u.hp?2.45:u.flight?1.2:.08,u.y)
-        m.position.y+=elevation(u,t)
+        if(!u.nimbus)m.position.y+=elevation(u,t)
         const facing=u.volley?.end>t?u.volley.direction:u.face
         m.rotation.y=Math.atan2(facing.x,facing.y)
         if(m.clips){
@@ -228,6 +241,20 @@ export async function field(root,game,report=()=>{}){
           if(m.last!==a||legacy!==m.activeForm){m.last=a;m.since=t;m.activeForm=legacy}
           const clip=(legacy?m.legacyClips:m.clips)[a]
           let elapsed=t-(defeat?defeat.at:m.since)
+          if(m.nimbus){
+            m.nimbus.visible=false
+            if(u.nimbus){
+              const {start,launch}=u.nimbus
+              const boarding=t-start<launch
+              a=boarding?'Idle_Home':'Run1_01'
+              elapsed=boarding?(t-start)/launch*1.34:t-start-launch
+              m.nimbus.visible=true
+            }else if(u.landedAt!=null&&t-u.landedAt<.6&&a==='Idle'){
+              a='Home_Stop'
+              elapsed=(t-u.landedAt)*3.3
+              m.nimbus.visible=elapsed<.36
+            }
+          }
           if(a.startsWith('Atk4_')&&u.hero?.id===167)elapsed*=2.4
           if(a==='Spell1'&&u.oakMotion)elapsed=(t-u.oakMotion.start)*u.oakMotion.rate
           if(a==='Spell3'&&u.vault)elapsed=t-u.vault.start
@@ -291,7 +318,7 @@ export async function field(root,game,report=()=>{}){
       }
     }
     if(recallRing.naturalWidth)for(const u of game.heroes){
-      if(!(u.recall>t)||hidden.has(u))continue
+      if(!(u.recall>t)||u.nimbus||hidden.has(u))continue
       const [x,y]=screen(u)
       ctx.save()
       ctx.translate(x,y)
