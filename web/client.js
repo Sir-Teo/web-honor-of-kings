@@ -1,3 +1,4 @@
+import {passives,passiveIcon} from './passives.js'
 import {commonSkills,recommended} from './common.js'
 import {sound,unlock,stopSounds,skillAudio} from './audio.js'
 import {lobby,settings,save} from './lobby.js'
@@ -16,7 +17,7 @@ document.addEventListener('click',e=>{
   else sound('button')
 },true)
 function help(){
-  dialog.innerHTML='<h2>5v5 · How to play</h2><p>Tap an enemy portrait to lock attacks. Tap again to release or drag a skill to a portrait to aim it once. Follow allied minions down a lane. Break the towers in order and destroy the red crystal. Use Recovery to restore health and mana over 5 seconds. Taking a hit interrupts it. Recall for 7 seconds to return to your fountain. Stay still and avoid combat. From 1:00, walk over the green Healing Dew behind a friendly outer tower to restore health and mana.</p><p>Jungle camps spawn at 0:30. Clear entire packs for gold and experience. Ordinary camps return 70 seconds after the last kill. Golems return after 90 seconds. Azure restores mana and reduces cooldowns. Crimson adds a slow and burn to attacks. Defeat a hero carrying a buff to steal it.</p><p>Defeat the Fire Falcon in Farm Lane for team gold. From 1:00 to 10:00, defeat the Teleportation Sprite in Clash Lane and enter its circle. Tap Teleport or press P, then choose a friendly tower or minion. Stand still for three seconds.</p><p>At 4:00, defeat Tyrant in the lower river for chain lightning or Overlord in the upper river for two waves of Vanguards. At 10:00, the Shadow Overlord grants its slayer a Vanguard summon. Tap Clash, Mid or Farm, or press 4, 5 or 6 within 60 seconds. Follow the path for damage reduction and stronger attacks on structures. At 20:00 the Tempest Dragon replaces both bosses in one river pit. Defeat it for shields, lightning and Vanguard waves that disable towers.</p><p>Hold and drag the minimap to look around. Allies share vision. Brush hides you until you attack, are scouted or an enemy enters the same patch.</p><p>Drag the left joystick to move. Hold Attack and drag a skill to aim. Release to cast. Drag farther to place area skills at greater range, or release over Cancel to stop. Tap + or press 1, 2, 3 to upgrade a skill. Auto-upgrade spends unused points after six seconds.</p><p>Keyboard and mouse<br>Move with WASD or right-click the ground. Right-click an enemy to chase and attack. Press L to cycle enemy portraits. X stops pursuit and clears your lock. Hold left click or Space to attack in range. With minion and tower buttons enabled, Z targets minions and monsters. C targets exposed structures.<br>Hold Q, E, R or G to aim with the mouse. Release to cast or right-click to cancel. Tap the suggested item or press V to buy it. B opens the shop, F recalls, H uses Recovery, Tab shows scores and Esc pauses.</p><button class="gold">Close</button>'
+  dialog.innerHTML='<h2>5v5 · How to play</h2><p>In hero selection, choose P to read the passive. Tap an enemy portrait in battle to lock attacks. Tap again to release or drag a skill to a portrait to aim it once. Follow allied minions down a lane. Break the towers in order and destroy the red crystal. Use Recovery to restore health and mana over 5 seconds. Taking a hit interrupts it. Recall for 7 seconds to return to your fountain. Stay still and avoid combat. From 1:00, walk over the green Healing Dew behind a friendly outer tower to restore health and mana.</p><p>Jungle camps spawn at 0:30. Clear entire packs for gold and experience. Ordinary camps return 70 seconds after the last kill. Golems return after 90 seconds. Azure restores mana and reduces cooldowns. Crimson adds a slow and burn to attacks. Defeat a hero carrying a buff to steal it.</p><p>Defeat the Fire Falcon in Farm Lane for team gold. From 1:00 to 10:00, defeat the Teleportation Sprite in Clash Lane and enter its circle. Tap Teleport or press P, then choose a friendly tower or minion. Stand still for three seconds.</p><p>At 4:00, defeat Tyrant in the lower river for chain lightning or Overlord in the upper river for two waves of Vanguards. At 10:00, the Shadow Overlord grants its slayer a Vanguard summon. Tap Clash, Mid or Farm, or press 4, 5 or 6 within 60 seconds. Follow the path for damage reduction and stronger attacks on structures. At 20:00 the Tempest Dragon replaces both bosses in one river pit. Defeat it for shields, lightning and Vanguard waves that disable towers.</p><p>Hold and drag the minimap to look around. Allies share vision. Brush hides you until you attack, are scouted or an enemy enters the same patch.</p><p>Drag the left joystick to move. Hold Attack and drag a skill to aim. Release to cast. Drag farther to place area skills at greater range, or release over Cancel to stop. Tap + or press 1, 2, 3 to upgrade a skill. Auto-upgrade spends unused points after six seconds.</p><p>Keyboard and mouse<br>Move with WASD or right-click the ground. Right-click an enemy to chase and attack. Press L to cycle enemy portraits. X stops pursuit and clears your lock. Hold left click or Space to attack in range. With minion and tower buttons enabled, Z targets minions and monsters. C targets exposed structures.<br>Hold Q, E, R or G to aim with the mouse. Release to cast or right-click to cancel. Tap the suggested item or press V to buy it. B opens the shop, F recalls, H uses Recovery, Tab shows scores and Esc pauses.</p><button class="gold">Close</button>'
   dialog.querySelector('button').onclick=()=>dialog.close()
   dialog.showModal()
 }
@@ -98,7 +99,7 @@ function draft(library=false){
       roster.children[i].click()
       roster.children[i].focus({preventScroll:true})
     }else if(!e.repeat){
-      const index=['q','e','r'].indexOf(k)
+      const index=['q','e','r','p'].indexOf(k)
       if(index>=0)root.querySelectorAll('.skills button')[index].click()
       if(k==='g')commonPick?.click()
       if(k==='escape')root.querySelector('.back').click()
@@ -155,17 +156,25 @@ function draft(library=false){
       `<h3>BASE STATS</h3><div class="stats">Health <b>${h.hp}</b>Attack <b>${h.atk}</b>Mana <b>${h.mana||'—'}</b>Range <b>${h.range>5?'Ranged':'Melee'}</b></div>`:
       '<h3>YOUR TEAM</h3>'+teamFor(h,pool).map((ally,i)=>`<article class="ally"><img src="${art(ally)}"><div>${i?ally.name:'You'}<small>${ally.lane}</small></div></article>`).join('')
     const labels=matchMedia('(pointer:fine)').matches?'QER':['I','II','III']
-    bio.innerHTML=`<h1 class="${h.name.length>10?'long':''}">${h.name}</h1><div class="role">${h.role} &nbsp; · &nbsp; ${h.lane}</div><div class="skills">${h.skills.map(([name],i)=>`<button title="${name}" aria-label="${name}">${skillIcon(h,i)||labels[i]}</button>`).join('')}</div><div id="description"></div>`
+    const [passive,effect]=passives[h.id]
+    bio.innerHTML=`<h1 class="${h.name.length>10?'long':''}">${h.name}</h1><div class="role">${h.role} &nbsp; · &nbsp; ${h.lane}</div><div class="skills">${h.skills.map(([name],i)=>`<button title="${name}" aria-label="${name}">${skillIcon(h,i)||labels[i]}</button>`).join('')}<button class="passive" aria-keyshortcuts="P" title="Passive · ${passive}" aria-label="Passive · ${passive}">${passiveIcon(h)||'P'}</button></div><div id="description" aria-live="polite"></div>`
     const buttons=bio.querySelectorAll('button')
     function info(i){
-      const [name,cd,desc]=h.skills[i]
+      const [name,cd,desc]=h.skills[i]||[passive,null,effect]
+      const detail=i===3?'Passive':cd+'s'+(h.mana?' · '+h.cost[i]+' MP':'')
       buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
-      bio.querySelector('#description').innerHTML=`<b>${name}</b><small>${cd}s${h.mana?' · '+h.cost[i]+' MP':''}</small><p>${desc}</p>`
+      bio.querySelector('#description').innerHTML=`<b>${name}</b><small>${detail}</small><p>${desc}</p>`
+      bio.querySelector('#description').scrollTop=0
     }
     info(0)
     buttons.forEach((b,i)=>b.onclick=async()=>{
       info(i)
       stopSounds()
+      if(i===3){
+        preview=null;armorAt=Infinity
+        sound('button')
+        return
+      }
       sound(skillAudio(h.id)?h.id+'-'+i:'select')
       const clip=await motion(h.id,action(h,i))
       if(token===revision&&b.getAttribute('aria-pressed')==='true'){

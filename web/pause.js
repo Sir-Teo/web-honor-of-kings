@@ -1,0 +1,82 @@
+import {art,skillIcon} from './heroes.js'
+import {passives,passiveIcon} from './passives.js'
+import {commonSkills} from './common.js'
+import {recallDuration,recoveryCooldown} from './game.js'
+import {time,wealth} from './match-ui.js'
+
+function skillList(g,desktop){
+  const p=g.player,h=p.hero,spell=commonSkills[p.common]
+  const [name,description]=passives[h.id]
+  const row=(icon,key,title,detail,text)=>`<article>
+    <div>${icon||key}</div><div><b>${title}</b><small>${detail}</small><p>${text}</p></div>
+  </article>`
+  const image=key=>`<img src="assets/skills/${key}.png" alt="">`
+  const state=end=>end>g.time?Math.ceil(end-g.time)+'s left':'Ready'
+  const skills=h.skills.map(([title,,text],i)=>{
+    const rank=p.ranks[i]
+    const detail=[rank?'Rank '+rank:'Unlock at Lv. '+(i===2?4:2),+g.cooldown(p,i).toFixed(2)+'s cooldown']
+    if(p.maxMana)detail.push(h.cost[i]+' MP')
+    if(rank)detail.push(g.canRecast(p,i)?'Recast':state(p.cd[i]))
+    return row(skillIcon(h,i),desktop?'QER'[i]:['I','II','III'][i],title,detail.join(' · '),text)
+  })
+  return [
+    row(passiveIcon(h),'P',name,'Passive',description),
+    ...skills,
+    ...(h.id===153?[row('',desktop?'T':'IV','Shadow','24s cooldown · '+state(p.shadowReady),'Enter stealth after 1.5s. Attacking or staying near an enemy hero for 3s reveals you.')]:[]),
+    row(image('common-'+p.common),'',spell.name,spell.cd+'s cooldown · '+state(p.commonReady),spell.description),
+    row(image('recall'),'','Recall',recallDuration+'s channel','Stand still to return to base. Movement, combat or tapping again cancels.'),
+    row(image('recovery'),'','Recovery',recoveryCooldown+'s cooldown · '+state(p.recoveryReady),'Restore health and mana over 5s. Incoming hits interrupt healing.')
+  ].join('')
+}
+
+function stats(g){
+  const p=g.player
+  const list=[['Health',Math.ceil(p.hp)+' / '+p.max]]
+  if(p.maxMana)list.push(['Mana',Math.floor(p.mana)+' / '+p.maxMana])
+  if(p.hero.id===105)list.push(['Battle Spirit',Math.floor(p.spirit)+'%'])
+  if(p.hero.id===537)list.push(['Thunder Resolve',(p.resolve||0)+' / 6'])
+  list.push(['XP',p.level===15?'Max level':Math.floor(p.xp)+' / '+(120+p.level*20)],
+    ['Physical attack',p.atk],['Magic attack',Math.round(p.magic||0)],
+    ['Gear armor',p.bonus?.armor||0],['Gear magic defense',p.bonus?.resist||0],
+    ['Gold available',Math.floor(p.gold)],['Total value',wealth(p)],
+    ['Kills / Deaths / Assists',[p.kills,p.deaths,p.assists].join(' / ')],
+    ['Hero damage',Math.floor(p.damage)],['Damage taken',Math.floor(p.taken)],
+    ['Structure damage',Math.floor(p.structureDamage)])
+  return list.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')
+}
+
+function guide(g,desktop){
+  const lines=desktop?[
+    ['WASD','Move'],['Right-click','Walk to a point or chase an enemy'],['X','Stop and release target'],
+    ['Left click / Space','Attack in range'],['Q / E / R','Hold to aim and release to cast'],['Right-click / Esc','Cancel aim'],
+    ['1 / 2 / 3','Upgrade skills'],['G','Common skill'],['F / H','Recall / Recovery'],
+    ['B / V','Shop / Quick buy'],['Tab','Scoreboard'],['P','Teleport when available']
+  ]:[['Move','Drag the left joystick'],['Attack','Hold the large attack button'],['Skills','Drag to aim. Release to cast or move onto Cancel.'],['Upgrade','Tap + beside an available skill'],['Map','Hold and drag to look around']]
+  if(g.player.hero.id===153&&desktop)lines.push(['T','Shadow'])
+  if(g.settings.portraits)lines.push([desktop?'L / Portraits':'Enemy portraits','Tap to lock or unlock. Drag a skill to aim it once.'+(desktop?' L cycles targets.':'')])
+  if(g.settings.advanced)lines.push([desktop?'Z / C':'Helmet / Tower','Target minions and monsters or exposed structures. Land the last hit on a minion for 50% more gold.'])
+  lines.push(['Objective','Stay behind your minions. Break the towers in one lane and destroy the enemy crystal.'])
+  return lines.map(([key,text])=>`<div><b>${key}</b><span>${text}</span></div>`).join('')
+}
+
+export function pauseMenu(dialog,g,desktop,{resume,again,leave}){
+  const p=g.player
+  dialog.innerHTML=`<section class="pauseMenu">
+    <header><img src="${art(p.hero)}" alt=""><div><b>${p.hero.name}</b><small>Lv. ${p.level} · ${p.hero.lane}</small></div><strong>Paused · ${time(g.time)}</strong></header>
+    <nav>${['Skills','Stats','Controls'].map((label,i)=>`<button aria-pressed="${i===0}">${label}</button>`).join('')}</nav>
+    <section class="abilityList">${skillList(g,desktop)}</section>
+    <dl hidden>${stats(g)}</dl>
+    <section class="keyList" hidden>${guide(g,desktop)}</section>
+    <footer><button id="leave">Hero selection</button><button id="replay">Play again</button><button id="resume" class="gold" autofocus>Resume</button></footer>
+  </section>`
+  const tabs=dialog.querySelectorAll('nav button')
+  const pages=dialog.querySelectorAll('.pauseMenu > :is(section,dl)')
+  tabs.forEach((b,i)=>b.onclick=()=>{
+    tabs.forEach((t,j)=>t.setAttribute('aria-pressed',i===j))
+    pages.forEach((page,j)=>page.hidden=i!==j)
+  })
+  dialog.querySelector('#resume').onclick=resume
+  dialog.querySelector('#leave').onclick=leave
+  dialog.querySelector('#replay').onclick=again
+  if(!dialog.open)dialog.showModal()
+}

@@ -39,7 +39,9 @@ There are 21 playable heroes. Each draft shuffles the pool, fills all five roles
 
 Select a hero and click a skill to preview its animation. Drag the model to turn it. Choose Flash, Smite, Heal, Execute, Sprint, Stun, Frenzy, Intimidate, Disrupt or Purify before confirming. The draft recommends Smite for jungle, Heal for roaming and Flash otherwise. Manual choices are saved per hero on this device. In the draft, G opens the common skill list, arrow keys move between options and Enter selects one. Press G or tap the common skill in combat. Drag Flash to aim. Timing and effects use the [global skill descriptions](https://zilliongamer.com/honor-of-kings/c/wiki/honor-of-kings-common-skills-list), [common skills reference](https://liquipedia.net/honorofkings/Common_Skills) and [Tencent skill data](https://pvp.qq.com/web201605/js/summoner.json). Ranges, control resistance coverage and target priority are approximate. Disrupt selects the closest structure. Nine common skills have matched sound clips. Disrupt is silent.
 
-On desktop, scroll the portrait row with the wheel or use the left and right arrow keys to choose a hero. Q, E and R preview skills. Enter confirms a keyboard selection.
+On desktop, scroll the portrait row with the wheel or use the left and right arrow keys to choose a hero. Q, E and R preview active skills. Choose P for the passive in either the library or the draft. Hou Yi and Ying have passive icons in the current APK export. The rest use a P label. Enter confirms a keyboard selection.
+
+The [Blessing of the Dryads](https://hub-game.com/hok/en/heroes/consort-yu) passive fires an extra slowing bolt on a quarter of Consort Yu’s basic attacks against units. Protecting Winds guarantees one within 5s. [Gao Changgong](https://hub-game.com/hok/en/heroes/prince-of-lanling) moves faster toward visible enemy heroes. The browser uses a 12-unit range and a 60-degree angle on each side of his movement direction.
 
 Desktop matches show a centered action bar. Move with WASD or right-click a destination. Right-click an enemy to pursue and attack until it dies or leaves vision. X stops pursuit. Hold Space or the left mouse button to attack in range. Hold Q, E, R or G to preview a skill under the pointer, then release to cast. Right-click or Escape cancels the preview.
 
@@ -106,6 +108,8 @@ At 20:00, the Tempest Dragon replaces both river bosses in a randomly chosen pit
 ## Match screens
 
 The loading screen shows the selected heroes and common skills. Its progress bar counts completed battlefield preparation jobs, including models, animations and terrain. Portraits use the supplied card art where available and square APK icons for the remaining heroes.
+
+Pause with Escape or the pause button to inspect Skills, Stats and Controls. Skill cooldowns include current rank and cooldown modifiers. The Stats tab shows current health, resources, equipment bonuses, gold and damage. The simulation stays paused when switching tabs.
 
 Open the score or press Tab during play to inspect both teams. Objectives shows current river bosses, rewards, spawn countdowns and the next phase alongside the event log. Overview lists equipment, level, kills, deaths and assists. Statistics compares each hero's share of team damage dealt to heroes, damage taken from heroes, structure damage and gold. Gold includes carried gold and equipped item prices. The timeline records tower, crystal and river boss defeats. Results add victory or defeat lettering and a local MVP per side, weighted by kills, assists, deaths, hero damage, structure damage and damage taken. The MVP formula is approximate. Play again keeps the same teams, Hero selection starts another draft and Lobby exits the match.
 

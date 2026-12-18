@@ -1,3 +1,4 @@
+import {pauseMenu} from './pause.js'
 import {enemyPortraits} from './portraits.js'
 import {stacks as bowStacks} from './hou-yi.js'
 import {beginCharge,chargeLevel,spearCount} from './ying.js'
@@ -10,7 +11,7 @@ import {buildFor,recommend,purchase,items} from './equipment.js'
 import {settings,save} from './lobby.js'
 import {equipment} from './shop.js'
 import {laneNames,summon,onPath} from './shadow.js'
-import {Match,unit,recallDuration,recoveryCooldown} from './game.js'
+import {Match,unit,recallDuration} from './game.js'
 import {field} from './field.js'
 import {art,skillIcon} from './heroes.js'
 
@@ -129,12 +130,6 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(g.winner!==null)return
     dialog.close();last=performance.now();paused=false
   }
-  function menu(title,content,extra=''){
-    paused=true;clear();stopSounds()
-    dialog.innerHTML=`<h2>${title}</h2>${content}<div class="actions">${g.winner===null?'<button class="gold" id="resume">Resume</button>':''}${extra}</div>`
-    dialog.querySelector('#resume')?.addEventListener('click',resume)
-    if(!dialog.open)dialog.showModal()
-  }
   function showScores(){
     paused=true;clear();stopSounds()
     scoreboard(dialog,g,{resume,again,heroes:()=>quit(),home:()=>quit(home)})
@@ -143,11 +138,8 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     quit(()=>start(root,dialog,pick,leave,common,pool,home))
   }
   function options(){
-    menu('Paused'+(p.maxMana?' · '+Math.floor(p.mana)+' / '+p.maxMana+' MP':pick.id===105?' · Battle Spirit '+Math.floor(p.spirit)+'%':''),
-      (desktop()?'<p>WASD to move. Right-click terrain to walk or an enemy to chase and attack. X stops the order. Hold left click or Space to attack. Hold Q, E, R or G to aim and release to cast. Right-click or Esc cancels. V buys the suggested item. B opens Equipment.</p>':'')+(settings.portraits?'<p>Tap a portrait to lock attacks. Tap it again to release. Drag a skill onto a portrait to aim at that hero once.'+(desktop()?' L cycles targets. X clears the lock.':'')+'</p>':'')+(settings.advanced?'<p>Helmet '+(desktop()?'(Z) ':'')+'targets minions and monsters. Tower '+(desktop()?'(C) ':'')+'targets exposed structures. Land the last hit on a minion for 50% more gold.</p>':'')+'<p>Clear the towers in one lane to expose the enemy crystal. Stay behind your minions to avoid tower fire.</p>'+`<p class="summary"><img src="assets/skills/recall.png" alt=""><b>${desktop()?'F · ':''}Recall</b> · ${recallDuration}s<br>Stand still to return to base. Movement, combat or tapping again cancels.</p><p class="summary"><img src="assets/skills/recovery.png" alt=""><b>${desktop()?'H · ':''}Recovery</b> · ${recoveryCooldown}s<br>Restore health and mana over 5s. Incoming hits interrupt healing.</p>`+(pick.id===166?'<p><b>Holy Vanguard · Passive</b><br>Heal every 2 seconds. Healing doubles when movement is impaired.</p>':'')+pick.skills.map(([n,c,d],i)=>`<p class="summary">${skillIcon(pick,i)}<b>${'QER'[i]} · ${n}</b> &nbsp; Rank ${p.ranks[i]} · ${+g.cooldown(p,i).toFixed(2)}s${p.maxMana?' · '+pick.cost[i]+' MP':''}<br>${d}</p>`).join('')+`<p class="summary"><img src="assets/skills/common-${common}.png" alt=""><b>G · ${spell.name}</b> &nbsp; ${spell.cd}s<br>${spell.description}</p>${shadow?'<p><b>T · Shadow</b> &nbsp; 24s<br>Fade for 1.5s to enter stealth. Attacking or staying near enemy heroes for 3 seconds reveals you.</p>':''}`,
-      '<button id="replay">Play again</button><button id="leave">Hero selection</button>')
-    dialog.querySelector('#leave').onclick=()=>quit()
-    dialog.querySelector('#replay').onclick=again
+    paused=true;clear();stopSounds()
+    pauseMenu(dialog,g,desktop(),{resume,again,leave:()=>quit()})
   }
   const summonPanel=$('#summon')
   const laneButtons=[...summonPanel.querySelectorAll('button')]
@@ -460,7 +452,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(shadow)shadow.textContent=p.shadowReady>g.time?Math.ceil(p.shadowReady-g.time):'Shadow'
     $('#buffs').innerHTML=['azure','crimson','reign','stormUntil','primalUntil','wounded','dread','legacyUntil','enchant','hiddenUntil','fade'].filter(k=>p[k]>g.time)
       .map(k=>`<span class="${k}">${k==='hiddenUntil'?'Stealth':k==='legacyUntil'?'Legacy':k==='stormUntil'?'Storm':k==='primalUntil'?'Primal Bond':k} ${Math.ceil(p[k]-g.time)}s</span>`).join('')
-    for(const [key,label] of [['sprintUntil','Sprint'],['guardUntil','Intimidate'],['weakenedUntil','Weakened'],['rageUntil','Frenzy'],['charge','Charge'],['whirlUntil','Whirl']]){
+    for(const [key,label] of [['sprintUntil','Sprint'],['guardUntil','Intimidate'],['weakenedUntil','Weakened'],['rageUntil','Frenzy'],['charge','Charge'],['whirlUntil','Whirl'],['nextBolt','Extra bolt'],['shadowSpeed','Attack speed']]){
       if(p[key]>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>${label} ${Math.ceil(p[key]-g.time)}s</span>`)
     }
     if(pick.id===105){

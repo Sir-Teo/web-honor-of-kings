@@ -1,0 +1,29 @@
+// Shared by the library, team draft and pause menu. Describe the behavior
+// of the browser simulation, including its own timings and stacking rules.
+export const passives={
+  166:['Holy Vanguard','Heal every 2s. Healing doubles while slowed or stunned. Bonus health increases the amount restored.'],
+  142:['Flame Incantation','Skill hits build Burning on enemies and increase your speed by 2% per stack. Both effects stack up to 10 times.'],
+  169:['Chastising Shot','Basic hits build attack speed. At 3 stacks, each attack fires three arrows for 20% more total damage.'],
+  105:["Warrior's Soul",'Resist control while casting. Battle Spirit reduces damage by up to 20% and grants 30% attack speed at full charge. It heals you outside combat.'],
+  538:['Spear Will – Sweeping Fire','Skills grant Spear Will. Attack with 1, 2 or 3 stacks to shield, heal or strike at range. Each empowered attack cuts both basic skill cooldowns by 1.5s.'],
+  174:['Blessing of the Dryads','Basic attacks have a 25% chance to fire an extra bolt. It slows enemies for 2s by 10–20% per stack, up to 2 stacks.'],
+  167:['The Great Sage','After a skill, your next attack leaps to the target and deals extra damage. Every fifth attack against non-structures hits harder.'],
+  106:['Encouraging Thoughts','Hitting an enemy with a skill grants 25% movement speed for 2s. Keep moving between casts.'],
+  109:['Captivate','Skill hits make the target take 6% more magic damage per stack for 3s. Stacks up to 3 times.'],
+  152:['Frozen Heart','Gain a shield outside combat. Physical hits against it slow attackers. When the shield breaks, it damages and slows nearby enemies.'],
+  123:['Bloodthirsty Ancestry','While your halberd is enchanted, attacks deal true damage to enemies and heal you on hit.'],
+  112:['Suppressive Fire','Use a skill or make four basic attacks to prime a three-shot barrage. It pierces enemies and deals extra damage based on enemy heroes’ max health.'],
+  114:['Magnetic Barrier','Skills can damage structures and repair your mech. Control skills also briefly disable the structure.'],
+  117:['Petrifying Strike','Hits have a 50% chance to petrify a foe for 0.75s. Each foe can be petrified once every 8s. You also gain a shield periodically.'],
+  153:['Secret Skill – Rush','Move 15–30% faster toward nearby visible enemy heroes. The bonus grows with your level.'],
+  129:['Mounting Rage','Use skills to break control effects. Breaking control grants Rage, increasing attack power and range for 6s. Stacks up to 6 times.'],
+  184:["Can't Touch This",'Taking damage grants a burst of movement speed and heals you over 2s. This can trigger once every 10s.'],
+  118:['Hourglass of Time','Casting a skill increases your movement speed by 25% for 2s.'],
+  193:['Demon Soul','Basic attacks and the two slashes of Blade Tempest deal 50% more damage against isolated enemies.'],
+  110:['Keen Feathers','Basic attacks pierce enemies in a line and deal magic damage. They deal half damage to structures.'],
+  537:['Wish of the Living','Melee attacks strike faster and build Thunder Resolve. At 6 stacks you can recast a basic skill on cooldown.']
+}
+
+export function passiveIcon(h){
+  return h.id===169||h.id===538?`<img src="assets/skills/${h.id}-passive.png" alt="">`:''
+}

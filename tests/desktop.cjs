@@ -12,6 +12,8 @@ async function main(){
     await p.click('#play')
     await p.keyboard.press('ArrowRight')
     assert.equal(await p.textContent('.bio h1'),'Angela')
+    await p.keyboard.press('p')
+    assert.equal(await p.textContent('#description b'),'Flame Incantation')
     await p.keyboard.press('e')
     assert.equal(await p.textContent('#description b'),'Chaos Cinders')
     await p.evaluate(async()=>{
@@ -54,6 +56,14 @@ async function main(){
     await p.keyboard.press('q')
     await p.waitForFunction(()=>game.player.cd[0]>game.time)
     await p.keyboard.press('Escape')
+    assert.equal(await p.textContent('.abilityList article:first-child b'),'Flame Incantation')
+    assert.match(await p.textContent('.abilityList article:nth-child(2) small'),/40 MP.*s left/)
+    const stopped=await p.evaluate(()=>game.time)
+    await p.click('.pauseMenu nav button:last-child')
+    assert.match(await p.textContent('.keyList'),/WASD/)
+    await p.click('.pauseMenu nav button:nth-child(2)')
+    assert.equal(await p.textContent('.pauseMenu dl > div:first-child dd'),await p.evaluate(()=>Math.ceil(game.player.hp)+' / '+game.player.max))
+    assert.equal(await p.evaluate(()=>game.time),stopped)
     await p.click('#resume')
     for(const [width,height] of [[1920,1080],[1024,768],[640,360],[360,720],[1280,720]]){
       await p.setViewportSize({width,height})

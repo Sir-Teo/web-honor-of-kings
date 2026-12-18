@@ -51,8 +51,12 @@ async function main(){
       const portraits=sel=>p.locator(sel).evaluateAll(nodes=>nodes.map(n=>n.src))
       const lineup=await portraits('.ally img')
       const iconCount=[0,3,3,3,3,0,0,2,0,2,0,0,0,0,0,0,1,1,0,3,3][n]||0
-      assert.equal(await p.locator('.skills img').count(),iconCount)
+      assert.equal(await p.locator('.skills button:not(.passive) img').count(),iconCount)
       for(const skill of await p.locator('.skills button').all())await skill.tap()
+      const passive=await p.textContent('#description b')
+      assert.equal(await p.locator('#description small').textContent(),'Passive')
+      assert.ok((await p.locator('#description p').textContent()).length>30)
+      assert.equal(await p.locator('.passive img').count(),[2,4].includes(n)?1:0)
       // Supply three levels' worth of XP in the test page to exercise upgrades.
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js')
@@ -121,6 +125,14 @@ async function main(){
       await p.tap('#resume')
       await p.setViewportSize({width:height,height:width})
       await p.tap('#pause')
+      assert.equal(await p.textContent('.abilityList article:first-child b'),passive)
+      assert.match(await p.textContent('.abilityList article:nth-child(2) small'),/Rank 2/)
+      await p.tap('.pauseMenu nav button:nth-child(2)')
+      await p.waitForSelector('.pauseMenu dl:visible')
+      assert.match(await p.textContent('.pauseMenu dl'),/Gold available/)
+      await p.tap('.pauseMenu nav button:last-child')
+      await p.waitForSelector('.keyList:visible')
+      assert.equal(await p.locator('.pauseMenu').evaluate(el=>el.scrollWidth<=el.clientWidth),true)
       await p.tap('#replay')
       await p.waitForSelector('.loading',{state:'detached'})
       await p.tap('#pause')
