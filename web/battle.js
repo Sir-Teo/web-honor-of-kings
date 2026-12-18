@@ -1,3 +1,4 @@
+import {shape} from './aim.js'
 import {loading,scoreboard,time} from './match-ui.js'
 import {commonSkills} from './common.js'
 import {sound,stopSounds,voiced} from './audio.js'
@@ -22,6 +23,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     <button id="shop" aria-label="Equipment"></button>
     <button id="score" aria-label="Scoreboard"></button><button id="pause" aria-label="Pause"></button>
     <div id="stick"><img src="assets/stick.png"></div>
+    <div id="cancelCast" hidden>Cancel</div>
     <div id="combat"><button id="attack" aria-label="Attack"></button>
     ${pick.id===153?'<button id="shadow" title="T · Shadow">Shadow</button>':''}
     ${pick.skills.map(([name],i)=>`<button class="spell s${i}" aria-label="${name}"><span></span>${skillIcon(pick,i)}<small>${'QER'[i]}</small><i></i></button>
@@ -49,9 +51,15 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   }
   if(signal.aborted){view.dispose();return}
   $('.loading').remove();paused=false;last=performance.now()
+  const cancel=$('#cancelCast')
+  function stopAim(){
+    aimOwner=null;g.input.preview=null;g.input.cancel=false
+    cancel.hidden=true;cancel.classList.remove('active')
+  }
   function clear(){
-    held.clear();g.input.camera=mapOwner=joystick=attack=aimOwner=mouseAim=null
-    g.input.attack=false;g.input.move={x:0,y:0};g.input.preview=null
+    stopAim()
+    held.clear();g.input.camera=mapOwner=joystick=attack=mouseAim=null
+    g.input.attack=false;g.input.move={x:0,y:0}
     $('#stick img').style.transform=''
   }
   function resume(){
@@ -128,47 +136,58 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     el.onlostpointercapture=e=>{if(e.pointerId===attack)attack=null}
   }
   $('#overlay').onpointermove=e=>{
-    if(e.pointerType==='mouse'){
-      const {x,y}=view.aim(e.clientX,e.clientY)
-      mouseAim=unit(x,y)
-    }
+    if(e.pointerType==='mouse')mouseAim=[e.clientX,e.clientY]
+  }
+  function cursor(){
+    if(!mouseAim)return null
+    const {x,y}=view.aim(...mouseAim)
+    return x||y?{...unit(x,y),distance:Math.hypot(x,y)}:null
   }
   const upgrades=[...root.querySelectorAll('.upgrade')]
   upgrades.forEach((b,i)=>b.onclick=()=>g.upgrade(p,i))
   const commonButton=$("#common")
   const casts=[...skills,commonButton]
   casts.forEach((b,i)=>{
+    let originX,originY
     b.onpointerdown=e=>{
       if(aimOwner!=null)return
       aimOwner=e.pointerId;b.setPointerCapture(aimOwner)
+      originX=e.clientX;originY=e.clientY
+      g.input.shape=shape(pick,i,common)
     }
     b.onpointermove=e=>{
       if(e.pointerId!==aimOwner)return
-      const [x,y]=offset(e,b)
-      if(b===commonButton&&common!=='flash')return
-      g.input.preview=Math.hypot(x,y)>12?unit(x,y):null
+      const x=e.clientX-originX,y=e.clientY-originY
+      const d=Math.hypot(x,y)
+      if(d<=10&&cancel.hidden)return
+      cancel.hidden=false
+      const [cx,cy]=offset(e,cancel)
+      g.input.cancel=Math.hypot(cx,cy)<=cancel.clientWidth*.65
+      cancel.classList.toggle('active',g.input.cancel)
+      g.input.preview=d<3?null:{...unit(x,y),fraction:Math.min(1,d/(b.clientWidth*1.1))}
     }
     b.onpointerup=e=>{
       if(e.pointerId!==aimOwner||paused)return
+      if(g.input.cancel){stopAim();return}
       if(b===commonButton)g.useCommon(p,g.input.preview)
       else if(!p.ranks[i])g.upgrade(p,i)
       else g.cast(p,i,g.input.preview)
     }
-    b.onlostpointercapture=e=>{if(e.pointerId===aimOwner){aimOwner=null;g.input.preview=null}}
+    b.onlostpointercapture=e=>{if(e.pointerId===aimOwner)stopAim()}
   })
   window.addEventListener('keydown',e=>{
     if(e.key==='Tab'||e.code==='Space')e.preventDefault()
     if(e.repeat||paused)return
     const k=e.key.toLowerCase()
-    if(k==='escape'){e.preventDefault();options();return}
+    if(k==='escape'){e.preventDefault();if(aimOwner!=null)stopAim();else options();return}
     held.add(k)
     if(['1','2','3'].includes(k))g.upgrade(p,Number(k)-1)
     if(k==='b')shop()
     if(k==='t')shadow?.click()
-    if(k==='g')g.useCommon(p,mouseAim)
+    if(k==='g')g.useCommon(p,cursor())
     if(k==='f')$('#recall').click()
     if(k==='tab')$('#score').click()
-    if(['q','e','r'].includes(k))g.cast(p,'qer'.indexOf(k),mouseAim)
+    if(['q','e','r'].includes(k))g.cast(p,'qer'.indexOf(k),cursor())
   },{signal})
   window.addEventListener('keyup',e=>held.delete(e.key.toLowerCase()),{signal})
   window.addEventListener('resize',()=>{clear();view.resize()},{signal})

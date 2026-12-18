@@ -68,3 +68,7 @@ Run `node tests/results.cjs` with Chrome and Playwright to verify both outcomes,
 ## Shared vision
 
 Hold and drag the minimap to move the camera. Release to follow your hero again. Allied waves, heroes and towers share sight. Attackers remain exposed for a second and teammates can reveal enemies by entering the same patch of brush. Wang Zhaojun and Luban No.7 can scout with their first skills. Gao Changgong's Shadow remains separate from brush concealment. See the [vision guide](https://crypto-monsters.jp/otom-lingbao/en/guide/strategy-vision/). Sight distances and the 34 brush regions inferred from the APK's interactive grass geometry are approximate. Run `node tests/vision.cjs` for portrait and landscape checks of hidden portraits, scouting and two-finger camera control.
+
+## Skill aim
+
+Drag out from a skill button to preview its direction or area using the APK indicator textures. Drag distance sets placement for area skills. Keyboard casts use the cursor's world position. Release over Cancel or press Escape while dragging to discard the cast. Line and dash indicators approximate the path, especially when blocked by terrain or for very long range attacks. Run `node tests/aim.cjs` with Chrome and Playwright to check touch placement and cancellation.

@@ -1,3 +1,4 @@
+import {indicators} from './aim.js'
 import {minimap} from './minimap.js'
 import {inSight,brush} from './vision.js'
 import {bossName} from './river.js'
@@ -36,6 +37,7 @@ export async function field(root,game,report=()=>{}){
   for(const hero of active){
     const img=new Image();img.src=art(hero);portraits[hero.id]=img
   }
+  const drawAim=indicators()
   const radar=minimap(mini,map.image,game,portraits)
   const hidden=new Set()
   const pools={}
@@ -211,11 +213,7 @@ export async function field(root,game,report=()=>{}){
       ctx.beginPath();ctx.arc(...screen(shot,1.4),4,0,7);ctx.fillStyle=colors[shot.u.team]||"#ffd982";ctx.fill()
     }
     const aim=game.input.preview
-    if(aim){
-      const [x,y]=screen(player)
-      ctx.strokeStyle='#8ee7ffaf';ctx.lineWidth=s
-      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+aim.x*12*s,y+aim.y*12*s*aspect);ctx.stroke()
-    }
+    if(aim&&!game.input.cancel)drawAim(ctx,screen(player),s,aspect,game.input.shape,aim,player)
   }
   function dispose(){
     scene.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.map?.dispose();m.material.dispose();m.skeleton?.dispose()}})

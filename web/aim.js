@@ -1,0 +1,61 @@
+// Distances are measured on the ground plane. A short drag moves an area
+// spell partway towards its maximum range, while skillshots retain full reach.
+const line=(reach,width)=>({kind:'line',reach,width})
+const area=(width,reach=9)=>({kind:'area',reach,width})
+const self=reach=>({kind:'self',reach})
+const dash=reach=>({kind:'dash',reach})
+const kits={
+  105:[line(8,2.7),self(6),area(6)],
+  106:[line(15,2),area(3.8),self(11)],
+  109:[line(15,1.9),self(11),self(11)],
+  112:[area(3.5),line(140,1.5),line(32,7)],
+  114:[self(3),line(5,3),self(5)],
+  117:[dash(5),area(3.5,4),self(5)],
+  123:[line(6,5),line(8,6),area(6)],
+  142:[line(15,2.4),line(14,1.6),line(19,2)],
+  152:[area(3.6),area(3.5),area(6)],
+  153:[self(4.5),line(14,1.4),line(9,2)],
+  166:[dash(4),self(5),area(5)],
+  167:[self(3.2),dash(6),self(5)],
+  169:[self(10),area(4),line(90,2)],
+  174:[line(18,1.7),self(2),self(12)],
+  538:[line(6,2.2),line(8,2),line(11,3)]
+}
+const common={flash:dash(5),heal:self(9),smite:self(7),cleanse:self(2)}
+export const shape=(hero,i,key)=>i===3?common[key]:kits[hero.id][i]
+export function reach(spec,aim){
+  if(spec.kind!=='area')return spec.reach
+  return Math.min(spec.reach,aim.distance??(aim.fraction??1)*spec.reach)
+}
+
+export function indicators(){
+  const sprites={}
+  for(const name of ['zone','line','arrow','range']){
+    const img=sprites[name]=new Image()
+    img.src='assets/aim-'+name+'.png'
+  }
+  return (ctx,[x,y],scale,aspect,spec,aim,player)=>{
+    const image=(name,...args)=>{
+      const img=sprites[name]
+      if(img.naturalWidth)ctx.drawImage(img,...args)
+    }
+    ctx.save()
+    ctx.translate(x,y);ctx.scale(scale,scale*aspect)
+    const r=reach(spec,aim),w=spec.width
+    if(spec.kind==='area'||spec.kind==='self'){
+      const d=spec.reach
+      image('range',-d,-d,2*d,2*d)
+      if(spec.kind==='area'){
+        const offset=axis=>Math.min(98,Math.max(2,player[axis]+aim[axis]*r))-player[axis]
+        image('zone',offset('x')-w,offset('y')-w,w*2,w*2)
+      }
+    }else{
+      ctx.rotate(Math.atan2(aim.y,aim.x))
+      if(spec.kind==='line'){
+        ctx.rotate(-Math.PI/2)
+        image('line',-1.5*w,0,3*w,Math.min(r,24))
+      }else image('arrow',0,-.75,r,1.5)
+    }
+    ctx.restore()
+  }
+}

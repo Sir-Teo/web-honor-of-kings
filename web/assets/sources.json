@@ -1179,6 +1179,46 @@
     "key": "0ec5718d9c096b32",
     "sha256": "8771d30e1aa31ace893edf952111f5831abfe1ef48651f74747ca8e0d5ec633a"
   },
+  "aim-zone.png": {
+    "key": "c82bcb3c9ae2d2b3",
+    "sha256": "f3ce5b321856af211385dfb5a2d33003b7f81c062e259cf628e578c20be623c9",
+    "rect": [
+      0,
+      0,
+      256,
+      256
+    ]
+  },
+  "aim-line.png": {
+    "key": "d6981151c4c87831",
+    "sha256": "f8ba0f0cc51665f27f79173c87be08a8bf948afdfb042e9bfa86b44bfe49fb8c",
+    "rect": [
+      52,
+      0,
+      204,
+      256
+    ]
+  },
+  "aim-arrow.png": {
+    "key": "54e3ce1406d514c7",
+    "sha256": "15ee80c357ad004816cb030fdfe66499225e8938fe37c89f32679468353474b1",
+    "rect": [
+      18,
+      108,
+      217,
+      153
+    ]
+  },
+  "aim-range.png": {
+    "key": "5575e653e7db77a8",
+    "sha256": "684f22c352f0a3ca1d23f85b8d7832cfed7b411ebd65448c0fc719da307a3595",
+    "rect": [
+      36,
+      40,
+      218,
+      222
+    ]
+  },
   "canyon.png": {
     "key": "6fccbd48dd934280",
     "sha256": "f497ae04449126d764ce8e19f79ffa5687892084e9a4a260f68202f970447072"

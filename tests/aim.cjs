@@ -1,0 +1,55 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+async function main(){
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  try{
+    for(const [width,height] of [[844,390],[390,844]]){
+      const p=await browser.newPage({viewport:{width,height},hasTouch:true})
+      const errors=[]
+      p.on('pageerror',e=>errors.push(e.message))
+      p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await p.tap('#play')
+      await p.locator('.roster button').nth(9).tap()
+      await p.evaluate(async()=>{
+        const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        Match.prototype.tick=function(dt){
+          if(!this.time){window.game=this;this.bot=()=>{};Object.assign(this.player,{x:50,y:50})}
+          tick.call(this,dt)
+        }
+      })
+      await p.tap('.confirm button')
+      await p.waitForSelector('#score b')
+      const cdp=await p.context().newCDPSession(p)
+      const touch=(type,...touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
+      const center=async sel=>{
+        const b=await p.locator(sel).boundingBox()
+        return {x:b.x+b.width/2,y:b.y+b.height/2,id:1}
+      }
+      const a=await center('.spell.s0')
+      const begin=async()=>{
+        await touch('touchStart',a)
+        await touch('touchMove',{...a,y:a.y-25})
+        await p.waitForSelector('#cancelCast:visible')
+      }
+      await begin()
+      await touch('touchMove',await center('#cancelCast'))
+      await p.waitForSelector('#cancelCast.active')
+      await touch('touchEnd')
+      await begin()
+      await p.keyboard.press('Escape')
+      await touch('touchEnd')
+      assert.ok(await p.evaluate(()=>game.player.mana===game.player.maxMana&&!game.player.cd[0]&&!game.scouts.length))
+      await begin()
+      const fraction=await p.evaluate(()=>game.input.preview.fraction)
+      assert.ok(fraction>0&&fraction<1)
+      await touch('touchEnd')
+      await p.waitForSelector('.spell.s0.cool')
+      assert.ok(await p.evaluate(f=>Math.abs(game.scouts[0].y-(50-f*9))<.01,fraction))
+      assert.deepEqual(errors,[])
+      console.log(width,height,'Skill cancellation and variable targeting OK')
+      await p.close()
+    }
+  }finally{await browser.close()}
+}
+main().catch(e=>{console.error(e);process.exitCode=1})

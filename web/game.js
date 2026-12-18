@@ -1,3 +1,4 @@
+import {reach,shape} from './aim.js'
 import {concealed} from './vision.js'
 import {setupRiver,riverTick,claimBoss,lightning,bossName} from './river.js'
 import {castKit,iceShield,mechHit,dist} from './kits.js'
@@ -526,7 +527,8 @@ export class Match{
       else travel(u,d<0?reverse(v):v,Math.abs(d))
     }
     const shield=(amount,duration)=>{u.shield=amount;u.shieldUntil=t+duration}
-    const range=Math.min(9,aim?9:target?dist(u,target):9)
+    const spec=shape(u.hero,i)
+    const range=aim&&spec.kind==='area'?reach(spec,aim):Math.min(9,aim?9:target?dist(u,target):9)
     switch(id){
       default:
         castKit(this,u,i,{start,v,range,shift,hit,burst,line,dash,shield,color,power})

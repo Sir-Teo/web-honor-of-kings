@@ -282,3 +282,5 @@ dialog:has(.results){width:100vw;height:100dvh;max-height:none;max-width:none;bo
  .board>div>img{width:2.65em;height:2.65em}
  .mvp{width:3em;left:.35em}
 }
+#cancelCast{position:absolute;right:22%;bottom:calc(8% + 4 * var(--b));width:var(--b);height:var(--b);font-size:calc(.22 * var(--b));line-height:var(--b);text-align:center;border-radius:50%;background:#3d1427cc;color:#ffe3de;border:1px solid #ffaea1;pointer-events:none}
+#cancelCast.active{background:#ac2828df;box-shadow:0 0 14px #ff7463;transform:scale(1.12)}

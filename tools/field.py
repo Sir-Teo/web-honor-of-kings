@@ -44,6 +44,17 @@ def export_field():
         (out/(name+'.json')).write_text(json.dumps(data,separators=(',',':')))
         texture(name+'.png',diffuse,256,256)
 
+    for name,key,rect in [
+        ('aim-zone','c82bcb3c9ae2d2b3',(0,0,256,256)),
+        ('aim-line','d6981151c4c87831',(52,0,204,256)),
+        ('aim-arrow','54e3ce1406d514c7',(18,108,217,153)),
+        ('aim-range','5575e653e7db77a8',(36,40,218,222)),
+    ]:
+        file=name+'.png'
+        pixels=texture2ddecoder.decode_etc2a8(source(file,key),256,256)
+        image=Image.frombytes('RGBA',(256,256),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+        image.crop(rect).save(out/file)
+        sources[file]['rect']=rect
     texture('canyon.png','6fccbd48dd934280',1024,1024)
     texture('settlement.png','95ae177a27fb0f6a',1024,1024)
     for atlas_name,key,height,regions in [
