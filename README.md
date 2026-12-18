@@ -45,6 +45,10 @@ Desktop matches show a centered action bar. Move with WASD or right-click a dest
 
 Touch matches keep the left joystick and right attack and skill cluster. Hold Attack and drag a skill to aim. Release over Cancel to stop casting. On hybrid devices, using the other input layout clears pending movement and aim.
 
+The [advanced attack controls](https://crypto-monsters.jp/otom-lingbao/en/guide/controls-settings/) are enabled by default. Hold Z or the helmet to attack the lowest-HP minion or monster in reach. Hold C or the tower to hit an unlocked tower or crystal. Hovering a valid target overrides the automatic choice. Both controls stay idle if nothing of that type is in range. In Settings, turn off **Minion and tower buttons** for the simpler layout or choose between lowest remaining HP and lowest HP percentage for hero targeting.
+
+A nearby ally earns 48 gold per lane minion. The hero landing the final hit earns 72 gold, following the [50% last-hit bonus](https://www.gosugamers.net/honor-of-kings/news/74166-tips-for-reaching-grandmaster-rank-easily-in-honor-of-kings). The base payout is tuned for this browser match.
+
 The first ability starts at rank 1. Spend skill points with the gold + buttons or 1, 2 and 3. The ultimate can be upgraded at levels 4, 8 and 12. When enabled, after six seconds automatic allocation prioritizes the ultimate and then the first skill. F starts or cancels Recall, H uses Recovery, B opens equipment, Tab displays the score and Escape pauses.
 
 Run `node --test tests/*.test.js` for the simulation and asset tests. With Chrome and Playwright, `node tests/desktop.cjs` checks keyboard and mouse controls and `node tests/storm.cjs` advances the match clock to exercise both Tempest Dragon pits and rewards. Run `node tests/audio.cjs` with Playwright and Chrome to verify playback, pause and saved mute. With Playwright and Chrome available, run `node tests/browser.cjs` against the running server to exercise the lobby, preference persistence, hero details, all twenty-one draft choices, touch input, purchases, score, rotation, replay and exit.

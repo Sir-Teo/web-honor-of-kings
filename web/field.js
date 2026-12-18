@@ -274,7 +274,7 @@ export async function field(root,game,report=()=>{}){
           ctx.drawImage(portraits[u.hero.id],x-1.5*s,y-1.8*s,3*s,4.67*s);ctx.restore()
         }else{ctx.fillStyle=color;ctx.fillRect(x-s*.5,y-s*.5,s,s)}
       }
-      if(order?.target===u||game.input.hover===u)
+      if(order?.target===u||(game.input.attack?game.input.focus:game.input.hover)===u)
         ring(x,y,(u.kind==='minion'?1.1:2.1)*s,order?.target===u?'#ff5544':'#ffcc76',2.5)
       if(u.azure>t)ring(x,y,1.8*s,'#3298ff',3)
       if(u.crimson>t)ring(x,y,2*s,'#ff5827',3)
@@ -336,9 +336,9 @@ export async function field(root,game,report=()=>{}){
       if(f.kind==='line'){
         ctx.strokeStyle=f.color;ctx.lineWidth=f.r*s*.65;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(...screen(f.end,1));ctx.stroke()
       }
-      if(f.kind==='number'&&game.settings.numbers!==false){
+      if(f.kind==='gold'||f.kind==='number'&&game.settings.numbers!==false){
         ctx.fillStyle=f.color;ctx.font='bold 17px HoK';ctx.textAlign='center'
-        ctx.fillText(f.text,x,y-s*2-a*24)
+        ctx.fillText(f.text,x,y-s*2-a*24-(f.kind==='gold'?21:0))
       }
     }
     ctx.globalAlpha=1

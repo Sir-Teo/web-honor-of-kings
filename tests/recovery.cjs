@@ -33,7 +33,7 @@ async function main(){
       })
       await press('.confirm button')
       await p.waitForSelector('#score b')
-      const buttons=await p.locator('#recall,#recovery,#common,#shadow,#attack,.spell,#stick:visible').evaluateAll(els=>els.map(b=>b.getBoundingClientRect().toJSON()))
+      const buttons=await p.locator('#recall,#recovery,#common,#shadow,#attack,.aux,.spell,#stick:visible').evaluateAll(els=>els.map(b=>b.getBoundingClientRect().toJSON()))
       for(const [i,a] of buttons.entries()){
         assert.ok(a.x>=0&&a.y>=0&&a.right<=width&&a.bottom<=height)
         for(const b of buttons.slice(i+1)){

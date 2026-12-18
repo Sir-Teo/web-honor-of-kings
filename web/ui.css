@@ -432,3 +432,15 @@ dialog:has(.gallery){padding:0;width:min(900px,94vw)}
 #portalMap canvas{width:min(93vw,calc(100dvh - 80px),580px);border:1px solid #8bb4df;cursor:crosshair}
 .battle #portalMap button{padding:.5em 2em;border-color:#f4d796;color:var(--gold)}
 #buffs .spear img,#buffs .bow img{width:1.45em;height:1.45em;border-radius:50%;vertical-align:middle;margin-right:.4em}
+
+#combat .aux{width:calc(.82 * var(--b));background:center/contain no-repeat;border:0}
+#combat #lastHit{background-image:url(assets/attack-minion.png)}
+#combat #attackTower{background-image:url(assets/attack-tower.png)}
+.battle:not(.desktop) #lastHit{right:34%;bottom:0}
+.battle:not(.desktop) #attackTower{right:0;bottom:39%}
+.battle:not(.desktop) .advanced .s0{right:54%}
+.battle:not(.desktop) .advanced .s2{right:10%;bottom:59%}
+.desktop #combat .aux{order:2;width:calc(.82 * var(--key));height:calc(.82 * var(--key))}
+@media(max-width:1000px){.desktop #keys{display:none}}
+@media(max-width:700px){.desktop #vitals{display:none}.desktop #dock{--key:min(7.8vw,50px)}}
+#combat button.held{filter:brightness(1.5);box-shadow:0 0 0 2px #fff0ac,0 0 13px #53bcff}

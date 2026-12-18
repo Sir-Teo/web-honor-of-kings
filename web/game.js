@@ -233,6 +233,17 @@ export class Match{
     order.stuck=dist(from,u)<.001?(order.stuck||0)+dt:0
     if(order.stuck>.5)this.input.order=null
   }
+  attackTarget(){
+    const u=this.player,r=attackRange(u,this.time),{hover,attackMode}=this.input
+    if(attackMode==='tower'||attackMode==='minion'){
+      const tower=attackMode==='tower'
+      const choices=this.enemies(u,r).filter(v=>this.canFocus(v)&&
+        (tower?buildings(v):v.kind==='minion'||v.buff))
+      if(choices.includes(hover))return hover
+      return choices.sort((a,b)=>(tower?0:a.hp-b.hp)||dist(a,u)-dist(b,u))[0]||null
+    }
+    return hover&&dist(u,hover)<=r&&this.canFocus(hover)?hover:this.target(u,r)
+  }
   target(u,r){
     let best=null,cost=Infinity
     for(const v of this.enemies(u,r)){
@@ -241,7 +252,7 @@ export class Match{
       if(v.buff&&u!==this.player&&u.camp!==v&&!(v.sideObjective&&u.hero&&u.lane===(v===this.sprite?0:2)))continue
       const mode=u===this.player?this.settings.target:null
       if(u.siege&&buildings(v)&&dist(u,v)<=u.range)return v
-      const d=mode==='near'?dist(v,u):mode==='weak'&&v.hero?v.hp/v.max-1:
+      const d=mode==='absolute'&&v.hero?-1/v.hp:mode==='near'?dist(v,u):mode==='weak'&&v.hero?v.hp/v.max-1:
         dist(v,u)+(v.hero?(u.hero?-3:4):0)
       if(d<cost){best=v;cost=d}
     }
@@ -449,7 +460,9 @@ export class Match{
     }
     for(const a of this.heroes)if(a.team===u.team&&(a===u||v.kind==='tower'||dist(v,a)<17)){
       if(a===this.player&&!v.hero)this.cue(a,v.kind==='tower'?'large':'gold')
-      a.gold+=v.hero?160:v.kind==='tower'?120:48
+      const reward=v.hero?160:v.kind==='tower'?120:v.kind==='minion'&&a===u?72:48
+      a.gold+=reward
+      if(a===this.player&&v.kind==='minion')this.effect('gold',v,v,'#ffdf79',.9,1,'+'+reward+'g')
       a.xp+=v.hero?160:65
     }
   }
@@ -1012,6 +1025,7 @@ export class Match{
     this.walk(u,dir(u,waypoint(u,path[u.step])),dt)
   }
   tick(dt){
+    this.input.focus=null
     if(this.winner!==null)return
     this.time+=dt
     const t=this.time
@@ -1146,9 +1160,8 @@ export class Match{
         if(this.input.order)this.followOrder(dt)
         else this.walk(u,this.input.move,dt)
         if(this.input.attack){
-          const r=attackRange(u,t),hover=this.input.hover
-          const focused=hover&&dist(u,hover)<=r&&this.canFocus(hover)
-          this.attack(u,focused?hover:this.target(u,r))
+          this.input.focus=this.attackTarget()
+          this.attack(u,this.input.focus)
         }
       }else this.bot(u,dt)
     }

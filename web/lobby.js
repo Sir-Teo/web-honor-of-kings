@@ -3,7 +3,7 @@ import {equipment} from './shop.js'
 import {art} from './heroes.js'
 
 const key='hok.preferences'
-export const settings={quality:'standard',target:'default',sound:true,numbers:true,auto:true,order:-1,builds:{},spells:{}}
+export const settings={quality:'standard',target:'default',advanced:true,sound:true,numbers:true,auto:true,order:-1,builds:{},spells:{}}
 try{
   const saved=JSON.parse(localStorage.getItem(key))
   for(const k of Object.keys(settings)){
@@ -46,8 +46,9 @@ export function lobby(root,dialog,pick,draft,help){
         <option value="eco">Low</option><option value="standard">Standard</option><option value="high">High</option>
       </select></label>
       <label>Target priority<select name="target">
-        <option value="default">Prefer heroes</option><option value="near">Nearest</option><option value="weak">Lowest HP %</option>
+        <option value="default">Prefer heroes</option><option value="near">Nearest</option><option value="weak">Lowest HP %</option><option value="absolute">Lowest HP</option>
       </select></label>
+      <label>Minion and tower buttons<input type="checkbox" name="advanced"></label>
       <label>Sound effects<input type="checkbox" name="sound"></label>
       <label>Damage numbers<input type="checkbox" name="numbers"></label>
       <label>Auto-upgrade skills<input type="checkbox" name="auto"></label>

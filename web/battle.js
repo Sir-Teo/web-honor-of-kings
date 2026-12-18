@@ -44,7 +44,10 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     <div id="cancelCast" hidden>Cancel</div>
     <div id="dock"><div id="castHint"></div>
     <div id="vitals"><img src="${art(pick)}" alt=""><div><strong></strong><div class="health"><span></span></div><div class="resource"><span></span></div></div></div>
-    <div id="combat"><button id="attack" aria-label="Attack"></button>
+    <div id="combat" class="${settings.advanced?'advanced':''}">
+      ${settings.advanced?`<button class="aux" id="lastHit" data-attack="minion" aria-label="Last hit" title="Z · Attack minions and monsters"></button>
+      <button class="aux" id="attackTower" data-attack="tower" aria-label="Attack structures" title="C · Attack towers and crystal"></button>`:''}
+      <button id="attack" aria-label="Attack"></button>
     ${pick.id===153?'<button id="shadow" title="T · Shadow">Shadow</button>':''}
     ${pick.skills.map(([name],i)=>`<div class="slot"><button class="spell s${i}" aria-label="${name}"><span></span>${skillIcon(pick,i)}<small>${'QER'[i]}</small><i></i></button>
       <button hidden class="upgrade s${i}" aria-label="Upgrade ${name}">+</button></div>`).join('')}</div>
@@ -52,8 +55,8 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     <div id="keys"><b>WASD</b> Move<br><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu</div>
     </div><div id="status"></div><div id="buffs"></div>
     ${loading(g)}`
-  let view,raf,paused=true,last=performance.now(),acc=0,mapOwner,joystick,attack,aimOwner,mouseAim
-  const held=new Set(),skills=[...root.querySelectorAll('.spell')]
+  let view,raf,paused=true,last=performance.now(),acc=0,mapOwner,joystick,pendingAttack,aimOwner,mouseAim
+  const attackPointers=new Map(),held=new Set(),skills=[...root.querySelectorAll('.spell')]
   let recallAudio
   function stopRecall(){
     recallAudio?.abort()
@@ -98,7 +101,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     stopRecall()
     $('#portalMap').hidden=true
     g.input.order=g.input.hover=null
-    held.clear();g.input.camera=mapOwner=joystick=attack=mouseAim=null
+    held.clear();attackPointers.clear();g.input.camera=mapOwner=joystick=pendingAttack=mouseAim=null
     g.input.attack=false;g.input.move={x:0,y:0}
     $('#stick img').style.transform=''
   }
@@ -134,7 +137,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   }
   function options(){
     menu('Paused'+(p.maxMana?' · '+Math.floor(p.mana)+' / '+p.maxMana+' MP':pick.id===105?' · Battle Spirit '+Math.floor(p.spirit)+'%':''),
-      (desktop()?'<p>WASD to move. Right-click terrain to walk or an enemy to chase and attack. X stops the order. Hold left click or Space to attack. Hold Q, E, R or G to aim and release to cast. Right-click or Esc cancels. V buys the suggested item. B opens Equipment.</p>':'')+'<p>Clear the towers in one lane to expose the enemy crystal. Stay behind your minions to avoid tower fire.</p>'+`<p class="summary"><img src="assets/skills/recall.png" alt=""><b>${desktop()?'F · ':''}Recall</b> · ${recallDuration}s<br>Stand still to return to base. Movement, combat or tapping again cancels.</p><p class="summary"><img src="assets/skills/recovery.png" alt=""><b>${desktop()?'H · ':''}Recovery</b> · ${recoveryCooldown}s<br>Restore health and mana over 5s. Incoming hits interrupt healing.</p>`+pick.skills.map(([n,c,d],i)=>`<p class="summary">${skillIcon(pick,i)}<b>${'QER'[i]} · ${n}</b> &nbsp; Rank ${p.ranks[i]} · ${+g.cooldown(p,i).toFixed(2)}s${p.maxMana?' · '+pick.cost[i]+' MP':''}<br>${d}</p>`).join('')+`<p class="summary"><img src="assets/skills/common-${common}.png" alt=""><b>G · ${spell.name}</b> &nbsp; ${spell.cd}s<br>${spell.description}</p>${shadow?'<p><b>T · Shadow</b> &nbsp; 24s<br>Fade for 1.5s to enter stealth. Attacking or staying near enemy heroes for 3 seconds reveals you.</p>':''}`,
+      (desktop()?'<p>WASD to move. Right-click terrain to walk or an enemy to chase and attack. X stops the order. Hold left click or Space to attack. Hold Q, E, R or G to aim and release to cast. Right-click or Esc cancels. V buys the suggested item. B opens Equipment.</p>':'')+(settings.advanced?'<p>Helmet '+(desktop()?'(Z) ':'')+'targets minions and monsters. Tower '+(desktop()?'(C) ':'')+'targets exposed structures. Land the last hit on a minion for 50% more gold.</p>':'')+'<p>Clear the towers in one lane to expose the enemy crystal. Stay behind your minions to avoid tower fire.</p>'+`<p class="summary"><img src="assets/skills/recall.png" alt=""><b>${desktop()?'F · ':''}Recall</b> · ${recallDuration}s<br>Stand still to return to base. Movement, combat or tapping again cancels.</p><p class="summary"><img src="assets/skills/recovery.png" alt=""><b>${desktop()?'H · ':''}Recovery</b> · ${recoveryCooldown}s<br>Restore health and mana over 5s. Incoming hits interrupt healing.</p>`+pick.skills.map(([n,c,d],i)=>`<p class="summary">${skillIcon(pick,i)}<b>${'QER'[i]} · ${n}</b> &nbsp; Rank ${p.ranks[i]} · ${+g.cooldown(p,i).toFixed(2)}s${p.maxMana?' · '+pick.cost[i]+' MP':''}<br>${d}</p>`).join('')+`<p class="summary"><img src="assets/skills/common-${common}.png" alt=""><b>G · ${spell.name}</b> &nbsp; ${spell.cd}s<br>${spell.description}</p>${shadow?'<p><b>T · Shadow</b> &nbsp; 24s<br>Fade for 1.5s to enter stealth. Attacking or staying near enemy heroes for 3 seconds reveals you.</p>':''}`,
       '<button id="replay">Play again</button><button id="leave">Hero selection</button>')
     dialog.querySelector('#leave').onclick=()=>quit()
     dialog.querySelector('#replay').onclick=again
@@ -243,7 +246,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   }
   stick.onpointermove=move
   stick.onlostpointercapture=e=>{if(e.pointerId===joystick){joystick=null;g.input.move={x:0,y:0};stick.firstChild.style.transform=''}}
-  for(const el of [$('#attack'),$('#overlay')]){
+  for(const el of [$('#attack'),$('#overlay'),...root.querySelectorAll('.aux')]){
     el.onpointerdown=e=>{
       if(el.id==='overlay'&&e.pointerType!=='mouse')return
       if(e.button===2){
@@ -254,9 +257,11 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       }
       if(e.button!==0||aimOwner!=null)return
       if(el.id==='overlay')mouseAim=[e.clientX,e.clientY]
-      attack=e.pointerId;el.setPointerCapture(attack)
+      pendingAttack=el.dataset.attack||'basic'
+      attackPointers.set(e.pointerId,pendingAttack)
+      el.setPointerCapture(e.pointerId)
     }
-    el.onlostpointercapture=e=>{if(e.pointerId===attack)attack=null}
+    el.onlostpointercapture=e=>{attackPointers.delete(e.pointerId)}
   }
   $('#overlay').onpointermove=e=>{
     if(e.pointerType==='mouse')mouseAim=[e.clientX,e.clientY]
@@ -301,7 +306,8 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   })
   const hotkeys='qerg'
   const recall=$('#recall'),basic=$('#attack')
-  const labels=new Map([[basic,'Space'],[recall,'F'],[recovery,'H'],[commonButton,'G'],[$('#shop'),'B'],[$('#score'),'Tab'],[shadow,'T']])
+  const attackButtons={basic,minion:$('#lastHit'),tower:$('#attackTower')}
+  const labels=new Map([[basic,'Space'],[$('#lastHit'),'Z'],[$('#attackTower'),'C'],[recall,'F'],[recovery,'H'],[commonButton,'G'],[$('#shop'),'B'],[$('#score'),'Tab'],[shadow,'T']])
   for(const [button,key] of labels)if(button)button.dataset.key=key
   basic.title='Hold left click or Space to attack'
   recall.title='F · Recall to base'
@@ -322,6 +328,8 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(k==='escape'){if(aimOwner!=null)stopAim();else options();return}
     if(['w','a','s','d'].includes(k))layout(true)
     held.add(k)
+    if(k===' ')pendingAttack='basic'
+    if(settings.advanced&&(k==='z'||k==='c'))pendingAttack=k==='z'?'minion':'tower'
     if(['1','2','3'].includes(k))g.upgrade(p,Number(k)-1)
     if(!summonPanel.hidden&&['4','5','6'].includes(k))laneButtons[Number(k)-4].click()
     if(k==='x'){g.input.order=null;stopAim()}
@@ -374,8 +382,19 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(joystick==null)g.input.move=unit(axis('d','a'),axis('s','w'))
     g.input.beamAim=p.beam>g.time&&desktop()?cursor():null
     g.input.hover=desktop()&&mouseAim?view.pickEnemy(...mouseAim):null
-    g.input.attack=attack!=null||held.has(' ')
-    while(acc>=1/30){g.tick(1/30);acc-=1/30}
+    const special=settings.advanced&&(held.has('z')?'minion':held.has('c')?'tower':null)
+    // Keep even a short tap until the simulation has consumed it.
+    let mode=special
+    for(const choice of attackPointers.values())if(choice!=='basic')mode=choice
+    if(pendingAttack&&pendingAttack!=='basic')mode=pendingAttack
+    if(!mode&&(attackPointers.size||held.has(' ')||pendingAttack))mode='basic'
+    if(mode!==g.input.attackMode){
+      attackButtons[g.input.attackMode]?.classList.remove('held')
+      attackButtons[mode]?.classList.add('held')
+      g.input.attackMode=mode
+    }
+    g.input.attack=!!mode
+    while(acc>=1/30){g.tick(1/30);pendingAttack=null;acc-=1/30}
     if(p.recall>g.time&&!recallAudio){
       recallAudio=new AbortController()
       sound('recall',.35,recallAudio.signal,Math.max(0,recallDuration-(p.recall-g.time)))
