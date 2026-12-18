@@ -37,7 +37,7 @@ export function setupJungle(g){
 
 export function claimWild(g,u,v){
   const {gold,xp,name,pack}=v.wild
-  const earned=monsterReward(u,gold,xp)
+  const earned=monsterReward(g,u,v,gold,xp)
   v.aggro=null
   v.deadUntil=Infinity
   if(pack.every(m=>!m.hp))for(const m of pack)m.deadUntil=g.time+70

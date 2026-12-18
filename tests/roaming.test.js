@@ -1,0 +1,112 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {indexOf,purchase,quote,sell} from '../web/equipment.js'
+import {activateRoam,roamCooldown,roamTick} from '../web/roaming.js'
+import {monsterReward} from '../web/hunting.js'
+
+function setup(id){
+  const g=new Match(heroes.find(h=>h.id===184))
+  const [p,a]=g.heroes,e=g.heroes.find(h=>h.team===1)
+  for(const h of [p,a,e])Object.assign(h,{x:50,y:50,gold:10000})
+  assert.ok(purchase(p,indexOf(id)))
+  const at=t=>{g.time=t;roamTick(g,0)}
+  at(0)
+  return {g,p,a,e,at}
+}
+
+test('Guardian shares half defenses and stops on separation or sale',()=>{
+  const {p,a,at}=setup(1714)
+  assert.equal(p.auraDefense,36)
+  assert.equal(a.auraDefense,18)
+  a.x+=9;at(1)
+  assert.equal(a.auraDefense,0)
+  sell(p,0);at(2)
+  assert.equal(p.auraDefense,0)
+})
+
+test('Agility aura cuts cooldowns and restores mana without stacking',()=>{
+  const {g,p,a}=setup(1721)
+  assert.ok(purchase(a,indexOf(1711)))
+  p.mana=0;roamTick(g,5)
+  assert.equal(p.mana,15)
+  assert.equal(a.auraSpeed,12)
+  assert.equal(p.auraSpeed,20)
+  assert.equal(g.cooldown(p,0),p.hero.skills[0][1]*.85)
+})
+
+test('Rescue shields coexist and switching keeps the team cooldown',()=>{
+  const {g,p,a,e,at}=setup(1724)
+  a.shield=40
+  assert.ok(purchase(a,indexOf(1721)))
+  assert.ok(activateRoam(g,p))
+  assert.equal(activateRoam(g,a),false)
+  g.hurt(e,a,90,false,true)
+  assert.equal(a.shield,40)
+  assert.equal(a.rescue,240+p.max*.1-90)
+  assert.ok(purchase(p,indexOf(1753)))
+  assert.equal(quote(p,indexOf(1724)).swapWait,300)
+  assert.equal(roamCooldown(g,p),60)
+  at(4);assert.equal(a.rescue,0)
+  at(300);assert.equal(quote(p,indexOf(1724)).cost,0)
+  assert.equal(quote(p,indexOf(1721)).allowed,false)
+})
+
+test('Starburst fails without an ally, breaks at distance and recharges',()=>{
+  const {g,p,a,at}=setup(1747)
+  a.x=80
+  assert.equal(activateRoam(g,p),false)
+  a.x=50;p.hp=a.hp=200;p.mana=0
+  assert.ok(activateRoam(g,p))
+  at(.5);assert.ok(a.hp>200&&p.hp>200&&p.mana>0)
+  a.x=65;at(1);assert.equal(p.link,null)
+  a.x=50;at(5);assert.ok(activateRoam(g,p))
+  assert.equal(roamCooldown(g,p),45)
+  at(50);assert.equal(p.stars,1)
+  at(100);assert.equal(p.stars,2)
+})
+
+test('Rally ramps up and picks up allies arriving late',()=>{
+  const {g,p,a,at}=setup(1753)
+  a.x=60;activateRoam(g,p)
+  at(1);assert.equal(p.rallyRate,.5)
+  assert.ok(!a.rallyUntil)
+  a.x=51;at(2);assert.equal(a.rallyRate,1)
+  assert.equal(a.rallyUntil,5)
+})
+
+test('Mirror Domain reveals stealth and refunds only a complete miss',()=>{
+  const {g,p,e,at}=setup(1737)
+  e.hiddenUntil=10;e.shield=0
+  const hp=e.hp
+  assert.ok(activateRoam(g,p))
+  assert.equal(g.concealed(e,p.team),false)
+  assert.equal(e.mirrorRate,.25)
+  at(2);assert.ok(e.hp<hp*.9)
+  assert.equal(roamCooldown(g,p),73)
+  at(75);e.x=80;activateRoam(g,p)
+  at(77);assert.equal(roamCooldown(g,p),16.75)
+})
+
+test('Guerrilla pays the poorest ally and grants separate monster earnings',()=>{
+  const {g,p,a,at}=setup(1701)
+  a.gold=0;const gold=p.gold,xp=p.xp
+  at(3);assert.equal(a.gold,5);assert.equal(p.xp,xp+5)
+  monsterReward(g,a,p,100,100)
+  assert.equal(a.gold,105);assert.equal(p.gold,gold+25)
+  at(1200);assert.equal(monsterReward(g,p,a,100,100),50)
+})
+
+test('Unclaimed minion gold is collected once up to the tier limit',()=>{
+  const {g,p,at}=setup(1714)
+  const pos={x:70,y:50}
+  const m=g.add(1,'minion',pos,1,1,1)
+  g.hurt(g.add(0,'minion',pos,1,1,1),m,10)
+  assert.equal(g.roaming[0].drops.length,1)
+  p.collected=440;p.x=70
+  const gold=p.gold
+  at(1);at(2)
+  assert.equal(p.gold,gold+10)
+  assert.equal(g.roaming[0].drops.length,0)
+})

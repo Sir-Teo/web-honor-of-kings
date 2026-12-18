@@ -1,6 +1,18 @@
 import {rewardHunt} from './equipment.js'
 
-export function monsterReward(u,gold,xp){
+import {roamShare} from './roaming.js'
+
+export function monsterReward(g,u,v,gold,xp){
+  const share=roamShare(g.time)
+  for(const h of g.heroes){
+    if(!h.roam||h.team!==u.team||h===u||!h.hp||Math.hypot(h.x-v.x,h.y-v.y)>7)continue
+    h.gold+=Math.round(gold*share)
+    h.xp+=Math.round(xp*share)
+  }
+  if(u.roam){
+    gold*=share
+    xp*=share
+  }
   const tier=u.jungle?.tier||0
   const earned=Math.round(gold*(tier>=2?1.2:1))
   u.gold+=earned

@@ -73,7 +73,13 @@ During a match, press **V** or tap the item beside the shop to buy it immediatel
 
 [Shadow Ripper](https://hokstats.gg/items/1136/) combines [Thunderclap Brand](https://hokstats.gg/items/1116/) with [Twinblades of Destruction](https://hokstats.gg/items/1123/). The three new icons, including Plume of Enchantment, come from APK 12.1.1.10. The build uses the shop’s existing component prices for Iron Sword and Dagger.
 
-Browse 45 items by category in the lobby or open the shop during battle. The price shown in battle already credits owned components. Upgrades consume those components, including duplicate ingredients. Select a bag slot and press Sell to recover 60% of the price. Each role has a separate bot purchase plan.
+Browse 56 items by category in the lobby or open the shop during battle. The price shown in battle already credits owned components. Upgrades consume those components, including duplicate ingredients. Select a bag slot and press Sell to recover 60% of the price. Each role has a separate bot purchase plan.
+
+### Roaming equipment
+
+Start with Knowledge Gem and upgrade to Guardian for defense and regeneration or Crimson Shadow for attack speed, cooldown reduction and mana. The finished items add an active skill. Press **Y** on desktop or tap the item above Recovery on a phone. Redemption shields allies, Starspring links to an injured ally, Howl accelerates the team and Radiance reveals hidden enemies. Teammates share one active cooldown. Switch for free within the same branch once every five minutes.
+
+The [global equipment guide](https://hub-game.com/hok/en/items) informs the auras, charges, income and cooldowns. Rules are approximations. The browser uses available gold to choose the poorest teammate, seven map units for monster rewards, eight for nearby allies and twelve to break a link. Unclaimed minions leave 24 gold for 30 seconds. The pickup cap is 450 at tier two and 600 at tier three. Team objectives use their own reward rules. Run `node tests/roaming.cjs` with Playwright and Chrome to check purchases, controls and shared shielding across desktop and touch layouts.
 
 All item icons come from APK textures. The [item ID and stat reference](https://github.com/chenzhanyi/hok-quickref/blob/main/items.md) and [global physical item guide](https://zilliongamer.com/honor-of-kings/c/physical-items/novice-physical-items-hok/) inform the shop. Prices, recipes, critical hits, defense formulas and ability scaling are provisional. Only listed stat effects are implemented. Advanced item passives are incomplete.
 

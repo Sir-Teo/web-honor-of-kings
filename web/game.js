@@ -1,4 +1,4 @@
-import {roamTeam,roamTick,roamShare,botRoam} from './roaming.js'
+import {roamTeam,roamTick,roamShare,dropGold,botRoam} from './roaming.js'
 import {monsterReward,shareHunt,startHunt,huntTick} from './hunting.js'
 import {recordDefeat} from './announcements.js'
 import {advanceNimbus,endRecall,rideNimbus,advanceLeap,blockSkill,castWukong,staffAttack} from './wukong.js'
@@ -472,7 +472,7 @@ export class Match{
       if(v.boss)return claimBoss(this,u,v)
       v.deadUntil=this.time+90
       v.aggro=null
-      const earned=monsterReward(u,102,180)
+      const earned=monsterReward(this,u,v,102,180)
       if(alive(u)){
         restore(this,u,225)
         u[v.buff]=this.time+70
@@ -513,7 +513,9 @@ export class Match{
       for(const h of team)h.gold+=48*1.5/team.length
       return
     }
+    if(v.kind==='minion')dropGold(this,u,v)
     for(const a of this.heroes)if(a.team===u.team&&(a===u||v.kind==='tower'||dist(v,a)<17)){
+      if(v.kind==='minion'&&!a.hp&&a!==u)continue
       const earlyJungle=v.kind==='minion'&&a.jungle&&a.jungle.tier<3&&this.time<240
       if(earlyJungle&&a!==u)continue
       if(a===this.player&&!v.hero)this.cue(a,v.kind==='tower'?'large':'gold')

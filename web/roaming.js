@@ -1,7 +1,7 @@
 import {dist,restore} from './kits.js'
 import {endRecall} from './wukong.js'
 
-export const roamTeam=()=>({ready:0})
+export const roamTeam=()=>({ready:0,drops:[]})
 export const roamShare=t=>.25+.25*Math.min(1,t/1200)
 const scale=u=>1+(u.level-1)/14
 const nearby=(g,u)=>g.heroes.filter(h=>h.hp&&h.team===u.team&&dist(h,u)<=8)
@@ -11,6 +11,33 @@ export function roamCooldown(g,u){
   const team=g.roaming[u.team]
   const charge=u.roam?.skill?.name==='Starburst'&&u.stars===0?u.nextStar:0
   return Math.max(0,team.ready-g.time,charge-g.time)
+}
+
+export function dropGold(g,killer,v){
+  const team=killer.team
+  if(!g.roaming[team]||!g.heroes.some(h=>h.team===team&&h.roam?.aura))return
+  if(g.heroes.some(h=>h.team===team&&!h.roam&&(h===killer||h.hp&&dist(h,v)<17)))return
+  g.roaming[team].drops.push({x:v.x,y:v.y,until:g.time+30})
+}
+
+function collectGold(g,team,side){
+  side.drops=side.drops.filter(drop=>{
+    if(drop.until<=g.time)return false
+    for(const h of g.heroes){
+      if(h.team!==team||!h.hp||!h.roam?.aura||dist(h,drop)>2)continue
+      const cap=h.roam.tier===3?600:450
+      const amount=Math.min(24,cap-(h.collected||0))
+      if(amount<=0)continue
+      h.gold+=amount
+      h.collected=(h.collected||0)+amount
+      if(h===g.player){
+        g.cue(h,'gold')
+        g.effect('gold',drop,drop,'#ffdf79',.9,1,'+'+amount+'g')
+      }
+      return false
+    }
+    return true
+  })
 }
 
 function pulse(g,u){
@@ -89,6 +116,9 @@ function ongoing(g,u){
   }
   const wave=u.mirror
   if(wave){
+    if(u.hp&&t<wave.end)for(const h of g.heroes){
+      if(h.team!==u.team&&h.hp&&dist(h,u)<=12)h.revealed=Math.max(h.revealed||0,wave.end)
+    }
     while(u.hp&&wave.next<=t&&wave.next<wave.end)pulse(g,u)
     if(t>=wave.end||!u.hp){
       if(!wave.hit)g.roaming[u.team].ready-=75*.75
@@ -108,6 +138,7 @@ function ongoing(g,u){
 // positions so moving away or selling an item removes its effect.
 export function roamTick(g,dt){
   const t=g.time
+  for(const [team,side] of g.roaming.entries())if(side.drops.length)collectGold(g,team,side)
   for(const h of g.heroes){
     h.roamClock=t
     h.auraDefense=h.auraSpeed=h.auraRegen=h.auraMana=0

@@ -19,12 +19,12 @@ export function claimSide(g,u,v){
   g.objectives.push({time:g.time,team:u.team,name:v.wild.name,by:u.hero.name})
   if(v===g.falcon){
     v.deadUntil=Infinity
-    monsterReward(u,55,90)
+    monsterReward(g,u,v,55,90)
     for(const h of g.heroes)if(h.team===u.team)h.gold+=20
     g.notice((u.team?'Red':'Blue')+' claimed Fire Falcon · +100 team gold')
   }else{
     v.deadUntil=g.time+60
-    monsterReward(u,63,100)
+    monsterReward(g,u,v,63,100)
     g.portal.open=g.time<600
     g.notice('Clash Lane portal open')
   }

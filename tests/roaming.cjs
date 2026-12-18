@@ -51,7 +51,23 @@ async function main(){
       })
       assert.deepEqual(overlaps,[])
       if(process.env.CAPTURE)await p.screenshot({path:'.work/roam'+width+'.jpg'})
-      if(hasTouch)await press('#roam')
+      if(hasTouch){
+        const cdp=await p.context().newCDPSession(p)
+        const center=async(selector,id)=>{
+          const b=await p.locator(selector).boundingBox()
+          return {x:b.x+b.width/2,y:b.y+b.height/2,id}
+        }
+        const touch=(type,touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
+        const stick=await center('#stick',1),rescue=await center('#roam',2)
+        await touch('touchStart',[stick])
+        stick.y-=28
+        await touch('touchMove',[stick])
+        await touch('touchStart',[stick,rescue])
+        await touch('touchEnd',[rescue])
+        await p.waitForSelector('#roam.cool')
+        assert.match(await p.locator('#stick img').evaluate(el=>el.style.transform),/translate/)
+        await touch('touchEnd',[])
+      }
       else await p.keyboard.press('y')
       await p.waitForSelector('#roam.cool')
       assert.ok(await p.evaluate(()=>game.heroes.filter(h=>h.rescue>0).length>1))

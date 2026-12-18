@@ -293,6 +293,19 @@ export async function field(root,game,report=()=>{}){
       ctx.lineWidth=.13;ctx.strokeStyle=color+'aa';ctx.stroke()
       ctx.restore()
     }
+    if(player.roam?.aura){
+      ctx.save()
+      ctx.fillStyle='#ffe38d';ctx.font='bold 13px HoK';ctx.textAlign='center'
+      ctx.shadowColor='#231401';ctx.shadowBlur=3
+      for(const drop of game.roaming[player.team].drops)ctx.fillText('Gold',...screen(drop,.4))
+      ctx.restore()
+    }
+    for(const u of game.heroes)if(u.link&&u.team===player.team){
+      ctx.save()
+      ctx.beginPath();ctx.moveTo(...screen(u,1));ctx.lineTo(...screen(u.link.ally,1))
+      ctx.strokeStyle='#94ffde';ctx.lineWidth=2;ctx.setLineDash([6,4]);ctx.lineDashOffset=-t*18;ctx.stroke()
+      ctx.restore()
+    }
     for(const drop of game.dew){
       if(!drop.tower.hp||!inSight(game,drop,player.team))continue
       const [x,y]=screen(drop)
