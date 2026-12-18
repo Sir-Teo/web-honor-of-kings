@@ -1,3 +1,4 @@
+import {economyChart} from './economy.js'
 import {combatReport} from './announcements.js'
 import {bossName} from './river.js'
 import {items,wealth} from './equipment.js'
@@ -100,12 +101,17 @@ export function scoreboard(dialog,g,actions){
     report.scrollTop=0
     if(i===3){report.innerHTML=combatReport(g,time);return}
     if(i===2){report.innerHTML=riverReport(g)+timeline(g);return}
-    const options=metrics.map(([name],j)=>`<button data-stat="${j}">${name}</button>`).join('')
+    const withLead=done&&g.trend?.length>1
+    const options=(withLead?[...metrics,['Lead']]:metrics).map(([name],j)=>`<button data-stat="${j}">${name}</button>`).join('')
     report.innerHTML=(i===1?`<div class="metric-tabs">${options}</div>`:'')+'<div class="boards"></div>'
     const buttons=[...report.querySelectorAll('[data-stat]')]
+    const content=report.querySelector('.boards')
     function show(j){
       buttons.forEach((b,k)=>b.setAttribute('aria-pressed',j===k))
-      report.querySelector('.boards').innerHTML=boards(g,j)
+      content.className=j===metrics.length?'trends':'boards'
+      report.scrollTop=0
+      if(j===metrics.length)economyChart(content,g,time)
+      else content.innerHTML=boards(g,j)
     }
     buttons.forEach((b,j)=>b.onclick=()=>show(j))
     show(i===1?0:-1)

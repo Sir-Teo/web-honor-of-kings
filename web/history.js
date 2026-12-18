@@ -1,3 +1,4 @@
+import {sampleEconomy} from './economy.js'
 import {heroes} from './heroes.js'
 import {items,indexOf,wealth} from './equipment.js'
 
@@ -12,6 +13,7 @@ let temporary
 export function snapshot(g,finished=Date.now()){
   if(g.winner===null)return null
   return {
+    trend:g.trend.map(p=>p.slice()),
     finished,winner:g.winner,time:g.time,score:[...g.score],player:g.player.hero.id,
     towers:[0,1].map(team=>g.defenses.filter(d=>d.kind==='tower'&&d.team!==team&&!d.hp).length),
     heroes:g.heroes.map(u=>({
@@ -73,7 +75,11 @@ export function restoreReport(record){
     team:e.team===2?2:team(e.team),at:number(e.at),title:label(e.title),by:label(e.by),
     killer:e.killer==null?null:hero(e.killer),victim:hero(e.victim),assists:e.assists.map(hero)
   }))
-  return {finished,winner:team(winner),time:number(time),score:pair(score),towers:pair(towers),
+  const trend=(record.trend||[]).map(p=>{
+    check(Array.isArray(p)&&p.length===3&&p[0]<=time)
+    return p.map(number)
+  })
+  return {trend,finished,winner:team(winner),time:number(time),score:pair(score),towers:pair(towers),
     player,heroes,objectives,combatLog}
 }
 
@@ -95,6 +101,7 @@ export const sessionOnly=()=>!!temporary
 export function recordMatch(g){
   if(g.winner===null||recorded.has(g))return
   recorded.add(g)
+  sampleEconomy(g)
   const records=[snapshot(g),...read()].slice(0,limit)
   try{
     localStorage.setItem(key,JSON.stringify(records))

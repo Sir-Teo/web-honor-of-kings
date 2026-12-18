@@ -1,3 +1,4 @@
+import {sampleEconomy} from './economy.js'
 import {roamTeam,roamTick,roamShare,dropGold,botRoam} from './roaming.js'
 import {monsterReward,shareHunt,startHunt,huntTick} from './hunting.js'
 import {recordDefeat} from './announcements.js'
@@ -72,6 +73,8 @@ export class Match{
       })
     }
     this.heroes=this.units.filter(u=>u.hero)
+    this.trend=[]
+    sampleEconomy(this)
     setupJungle(this)
     setupRiver(this)
     setupPortal(this)
@@ -1250,5 +1253,6 @@ export class Match{
       }else this.bot(u,dt)
     }
     portalTick(this)
+    sampleEconomy(this)
   }
 }

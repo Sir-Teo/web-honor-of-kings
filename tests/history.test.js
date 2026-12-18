@@ -60,3 +60,34 @@ test('only completed games count once, newest first with a bounded history',()=>
   assert.ok(sessionOnly())
   delete globalThis.localStorage
 })
+
+test('gold lead samples capture purchases, payouts and a lead change without recording every frame',()=>{
+  const g=new Match(heroes[0])
+  g.wave=Infinity
+  g.bot=g.defend=()=>{}
+  assert.deepEqual(g.trend,[[0,1500,1500]])
+  g.buy(g.player,1)
+  g.tick(.01)
+  assert.equal(g.trend.length,1)
+  g.time=10
+  g.tick(.01)
+  assert.deepEqual(g.trend.at(-1),[10.01,1500,1500])
+  g.hurt(g.heroes[5],g.player,1e6)
+  g.tick(.01)
+  const [,blue,red]=g.trend.at(-1)
+  assert.ok(red>blue)
+  assert.equal(g.trend.length,3)
+  g.tick(.01)
+  assert.equal(g.trend.length,3)
+  const ally=g.heroes[1]
+  g.hurt(ally,g.defenses.find(d=>d.team===1&&d.kind==='tower'&&d.tier===3),1e6)
+  g.tick(.01)
+  const [,b,r]=g.trend.at(-1)
+  assert.ok(b>r)
+  assert.equal(g.trend.length,4)
+  g.winner=0
+  const data=snapshot(g)
+  assert.deepEqual(restoreReport(data).trend,g.trend)
+  delete data.trend
+  assert.deepEqual(restoreReport(data).trend,[])
+})

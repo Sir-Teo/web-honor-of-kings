@@ -24,6 +24,7 @@ async function main(){
       await press('.confirm button')
       await p.waitForSelector('#score b')
       await p.evaluate(()=>{
+        game.time=125
         game.buy(game.player,1)
         game.hurt(game.player,game.heroes[5],1e6)
         for(const d of game.defenses.filter(d=>d.team&&d.lane===1).reverse())game.hurt(game.player,d,1e6)
@@ -39,6 +40,22 @@ async function main(){
       assert.equal(await p.locator('.boards').innerText(),overview)
       assert.equal(await p.locator('#replay,#resume').count(),0)
       await press('[data-panel="1"]')
+      assert.equal(await p.locator('meter').count(),10)
+      await press('[data-stat="4"]')
+      assert.match(await p.textContent('.leadSummary'),/02:05 · Blue/)
+      assert.match(await p.textContent('.leadEvents'),/Crystal/)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/chart'+width+'.jpg'})
+      assert.ok(await p.evaluate(()=>{
+        const bottom=document.querySelector('.results footer').getBoundingClientRect().top
+        return document.querySelector('.leadEvents').getBoundingClientRect().bottom<=bottom+1
+      }))
+      const chart=p.locator('.leadPlot')
+      if(hasTouch)await chart.tap({position:{x:2,y:30}})
+      else await chart.press('Home')
+      assert.match(await p.textContent('.leadSummary'),/00:00 · Even/)
+      await chart.press('End')
+      assert.equal(await p.locator('.leadEvents div').count(),3)
+      await press('[data-stat="3"]')
       assert.equal(await p.locator('meter').count(),10)
       await press('[data-panel="2"]')
       assert.equal(await p.locator('.timeline li').count(),4)
@@ -61,6 +78,7 @@ async function main(){
         }
       })
       await press('#history')
+      await p.evaluate(()=>Promise.all([...document.querySelectorAll('.history img')].map(img=>img.decode())))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/history'+width+'.jpg'})
       assert.ok(await p.evaluate(()=>[...document.querySelectorAll('.history,.matchRow,.historySummary,.lobby nav')].every(el=>el.scrollWidth<=el.clientWidth+1)))
       await p.selectOption('.history select','166')
