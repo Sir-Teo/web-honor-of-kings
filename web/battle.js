@@ -63,6 +63,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     </section>
     <div id="portraits" role="group" aria-label="Enemy targets"></div>
     <div id="stick"><img src="assets/stick.png"></div>
+    <div id="skillWheel" aria-hidden="true" hidden><img src="assets/stick.png" alt=""><b>Cancel</b></div>
     <div id="cancelCast" hidden>Cancel</div>
     <button id="roam" hidden data-key="Y" aria-keyshortcuts="Y"></button>
     <div id="dock"><div id="castHint"></div>
@@ -106,7 +107,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   }
   if(signal.aborted){view.dispose();return}
   $('.loading').remove();paused=false;last=performance.now()
-  const cancel=$('#cancelCast'),hint=$('#castHint')
+  const wheel=$('#skillWheel'),cancel=$('#cancelCast'),hint=$('#castHint')
   const overlay=$('#overlay')
   const panField=cameraDrag(overlay,g,view)
   const allies=allyPortraits($('#allies'),g)
@@ -126,6 +127,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(typeof aimOwner==='string')root.querySelector('.aiming')?.classList.remove('aiming')
     hint.textContent=''
     dragTarget=null;aimOwner=null;g.input.preview=null;g.input.cancel=false
+    wheel.hidden=true
     cancel.hidden=true;cancel.classList.remove('active')
   }
   function clear(){
@@ -343,24 +345,45 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   commonButton.classList.toggle('smite',common==='smite')
   const casts=[...skills,commonButton]
   casts.forEach((b,i)=>{
-    let originX,originY
+    let originX,originY,radius,touch,edge,dragging
     b.onpointerdown=e=>{
       if(e.button!==0||aimOwner!=null)return
       aimOwner=e.pointerId;b.setPointerCapture(aimOwner)
       originX=e.clientX;originY=e.clientY
+      touch=e.pointerType!=='mouse'
+      edge=touch&&settings.edgeCancel
+      dragging=false
+      const mode=touch?settings.skillWheel:'normal'
+      radius=b.clientWidth*(mode==='quick'?.78:mode==='precise'?1.55:1.1)
       startPreview(i)
     }
     b.onpointermove=e=>{
       if(e.pointerId!==aimOwner)return
       const x=e.clientX-originX,y=e.clientY-originY
       const d=Math.hypot(x,y)
-      if(d<=10&&cancel.hidden)return
-      cancel.hidden=false
+      if(!dragging){
+        if(d<=10)return
+        dragging=true
+        cancel.hidden=!!edge
+        if(touch){
+          wheel.style.left=originX+'px'
+          wheel.style.top=originY+'px'
+          wheel.style.width=radius*2+'px'
+          wheel.classList.toggle('edge',!!edge)
+          wheel.hidden=false
+        }
+      }
       const [cx,cy]=offset(e,cancel)
       dragTarget=i<3?portraits.at(e.clientX,e.clientY):null
-      g.input.cancel=!dragTarget&&Math.hypot(cx,cy)<=cancel.clientWidth*.65
+      g.input.cancel=!dragTarget&&(edge?d>radius*1.35:Math.hypot(cx,cy)<=cancel.clientWidth*.65)
+      if(touch){
+        const scale=radius/Math.max(d,radius)
+        wheel.firstChild.style.transform='translate('+x*scale+'px,'+y*scale+'px)'
+        wheel.classList.toggle('active',g.input.cancel)
+        wheel.classList.toggle('locked',!!dragTarget)
+      }
       cancel.classList.toggle('active',g.input.cancel)
-      g.input.preview=d<3?null:{...unit(x,y),fraction:Math.min(1,d/(b.clientWidth*1.1))}
+      g.input.preview=d<3?null:{...unit(x,y),fraction:Math.min(1,d/radius)}
     }
     b.onpointerup=e=>{
       if(e.pointerId!==aimOwner||paused)return

@@ -142,7 +142,7 @@ function guide(g,desktop){
     ['Left click / Space','Attack in range'],['Q / E / R','Hold to aim and release to cast'],['Right-click / Esc','Cancel aim'],
     ['1 / 2 / 3','Upgrade skills'],['G','Common skill'],['F / H','Recall / Recovery'],
     ['B / V','Shop / Quick buy'],['Tab','Scoreboard'],['P','Teleport when available']
-  ]:[['Move','Drag the left joystick'],['Attack','Hold the large attack button'],['Skills','Drag to aim. Release to cast or move onto Cancel.'],['Upgrade','Tap + beside an available skill'],['Map','Hold and drag to look around']]
+  ]:[['Move','Drag the left joystick'],['Attack','Hold the large attack button'],['Skills',g.settings.edgeCancel?'Drag to aim. Release outside the red ring to cancel.':'Drag to aim. Release to cast or move onto Cancel.'],['Touch skill aim','Quick needs a shorter drag. Precise gives more room to place a skill.'],['Upgrade','Tap + beside an available skill'],['Map','Hold and drag to look around']]
   lines.push([desktop?'Hold 7 / 8 / 9 / 0':'Hold an ally portrait','Follow a teammate. Blue shows health. A green dot means their ultimate is ready.'])
   if(desktop)lines.push(['M','Open team signals'],['J / U / I / O','Attack / Retreat / Assemble / Caution at the cursor on the field or minimap'],['K','Death recap while respawning'])
   else lines.push(['Team signals','Tap + beside the minimap and drag a signal onto the map.'])

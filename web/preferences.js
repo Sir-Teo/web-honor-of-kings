@@ -13,6 +13,10 @@ export const matchFields=`
       <label>Camera drag<select name="panSpeed">
         <option value="off">Off</option><option value="slow">Slow</option><option value="normal">Normal</option><option value="fast">Fast</option>
       </select></label>
+      <label>Touch skill aim<select name="skillWheel">
+        <option value="quick">Quick</option><option value="normal">Normal</option><option value="precise">Precise</option>
+      </select></label>
+      <label>Drag past wheel to cancel<input type="checkbox" name="edgeCancel"></label>
       <label>Follow skill aim<input type="checkbox" name="followSkills"></label>
       <label>Sound effects<input type="checkbox" name="sound"></label>
       <label>Damage numbers<input type="checkbox" name="numbers"></label>
