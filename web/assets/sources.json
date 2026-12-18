@@ -19,6 +19,50 @@
     "key": "594a04586b435531",
     "sha256": "da2cca033458269f02ced27d78ad47ea6914d8e80d16d0ad190cf8491393c008"
   },
+  "167.png": {
+    "key": "2ffa8ee69dbad8b1",
+    "sha256": "ce2058ffcc0ee04925a840341c861dc8f4dbdfb41ed65ebbb07f3e13981d2091"
+  },
+  "167-body.png": {
+    "key": "fb217ae0c9c9fa7f",
+    "sha256": "bee886ca556080933ad5ea18973541371dee3c7e9f6127aa26c6852e1218f8f9"
+  },
+  "167-rig": {
+    "key": "61acb3941367e7d1",
+    "sha256": "d0dafcca03f048e791654ebabbe6ac015c9a22678c8e5e8e0fd70fca09f4ab53"
+  },
+  "167.json": {
+    "key": "3fb6c9018d3e9a31",
+    "sha256": "084dfd5d011833f13895abaab58d389e0e521e6538c6d983789ee52b2154769d"
+  },
+  "167-atk1.json": {
+    "key": "dd3ec15d6f8d4489",
+    "sha256": "14c156eed0351d7cad8f8784f9b5265c3e070c99ec97d2e7a6028cb9cfe32497"
+  },
+  "167-spell3.json": {
+    "key": "852f43f5370f9eac",
+    "sha256": "4943a46689d85d3fd3d72b3bb768e554ee608c8f5e8556b014eed1bea9d476e9"
+  },
+  "167-spell1.json": {
+    "key": "e0a5061e72ba1380",
+    "sha256": "142b0049b3a062be96dae6909eb9cf21ebc98ccaad3d1591a9f796ddd62cfc26"
+  },
+  "167-atk4_2.json": {
+    "key": "8d49aa4fbfab776a",
+    "sha256": "991cd86b0d31e64b6f301968633619fd765c8eea845afafb86dce64e82cf2f66"
+  },
+  "167-idle.json": {
+    "key": "9a0ec6e2c884f428",
+    "sha256": "d31246cd642307d6f3705d3017e27b5aa7adad3d6eb0844181274191af287da8"
+  },
+  "167-run.json": {
+    "key": "df39111aad4880f8",
+    "sha256": "452270fad9f14a51ec229ba132a69089fce6aa48c038899b59df617bde36dc80"
+  },
+  "167-spell2_1.json": {
+    "key": "a8304f04ba847844",
+    "sha256": "711cecdfda71d5c2aa9a209f887b02b99594cc95a7e207cadb9ae43379261b04"
+  },
   "105.png": {
     "key": "e82447cbfa0162c9",
     "sha256": "e0d9bbf46582a54c5a0609754abc3c9cfa906dc405c72204e3f71ec4856ba3c3"

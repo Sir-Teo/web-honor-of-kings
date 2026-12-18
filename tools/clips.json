@@ -52,5 +52,14 @@
     "Spell3": "167b160204f06cae",
     "Spell3_1": "0c092af25e1f97b5",
     "Atk1": "f18ca8ee83c81985"
+  },
+  "167": {
+    "Atk1": "dd3ec15d6f8d4489",
+    "Spell3": "852f43f5370f9eac",
+    "Spell1": "e0a5061e72ba1380",
+    "Atk4_2": "8d49aa4fbfab776a",
+    "Idle": "9a0ec6e2c884f428",
+    "Run": "df39111aad4880f8",
+    "Spell2_1": "a8304f04ba847844"
   }
 }

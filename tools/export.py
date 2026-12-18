@@ -19,6 +19,7 @@ sources = {}
 # Stream keys identified from decoded ETC contact sheets. The large portraits
 # were matched against the inline 30xxx00 Texture2D icons in the same release.
 heroes = {
+    167: ('2ffa8ee69dbad8b1', 'fb217ae0c9c9fa7f', '3fb6c9018d3e9a31'),
     105: ('e82447cbfa0162c9', 'e011c872723eeff0', '939bebfb21d44e94'),
     142: ('c6ec6bcfd4648fdc', '26836541743889ca', '2675c13e340952b1'),
     166: ('f31aaccec1a5fd15', 'aee9a2c07ce312e5', 'bbcd643009eb5664'),
@@ -83,7 +84,11 @@ def export_heroes():
     Image.frombytes('RGBA',(320,96),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/'logo.png')
 
     for hero,(portrait,diffuse,model) in heroes.items():
-        texture(f'{hero}.png',portrait,180,280)
+        if hero==167:
+            pixels=texture2ddecoder.decode_etc2a8(source('167.png',portrait),100,100)
+            Image.frombytes('RGBA',(100,100),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/'167.png')
+        else:
+            texture(f'{hero}.png',portrait,180,280)
         texture(f'{hero}-body.png',diffuse,256,256)
         mesh(f'{hero}.json',model,hero)
     for name,key in [('gorge','bcc995552e304a9f'),('draft','5fdac7de2d8d2590'),('sky','1fece6c9ed60d48c')]:

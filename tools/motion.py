@@ -1,4 +1,4 @@
-"""Decode Unity animation tracks used by the six selected prefabs."""
+"""Decode Unity animation tracks used by the selected prefabs."""
 import struct,zlib,math
 
 def paths(nodes):
@@ -61,11 +61,18 @@ def decode(d,nodes):
         for j in range(i,len(d)-28,4):
             n=u(j)
             if not total//4<=n<=total//3 or j+4+n*28>len(d):continue
-            if not all(u(j+8+t*28) in props for t in range(n)):continue
-            bindings=[(lookup.get(u(j+4+t*28)),u(j+8+t*28)) for t in range(n)]
+            # Transform channels carry vectors or quaternions. GameObject
+            # activation is a scalar that still occupies one curve slot.
+            bindings=[]
+            for t in range(n):
+                path,attr,_,_,_,kind,_=read('7I',j+4+t*28)
+                if kind==1:bindings.append((None,0))
+                elif kind==4 and attr in props:bindings.append((lookup.get(path),attr))
+                else:break
+            if len(bindings)!=n:continue
             break
         else:raise ValueError('No avatar track bindings')
-    assert sum(4 if p==2 else 3 for k,p in bindings)==total
+    assert sum(1 if p==0 else 4 if p==2 else 3 for k,p in bindings)==total
     def stream(curve,t):
         for time,a,b,c,v in reversed(curve):
             if time<=t+1e-6:
@@ -97,7 +104,7 @@ def decode(d,nodes):
     tracks=[]
     j=0
     for key,p in bindings:
-        n=4 if p==2 else 3
+        n=1 if p==0 else 4 if p==2 else 3
         if key:tracks.append((key,props[p],j,n))
         j+=n
     assert tracks
