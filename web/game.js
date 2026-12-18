@@ -76,12 +76,21 @@ export class Match{
     return u
   }
   spawnWave(){
-    for(const team of [0,1])for(let lane=0;lane<3;lane++)for(let i=0;i<3;i++){
+    const growth=Math.floor(this.time/30)
+    for(const team of [0,1])for(let lane=0;lane<3;lane++){
       const path=lanes[lane],start=home(team),v=dir(start,path[team?7:1])
-      const p=shift(start,v,6-1.7*i)
-      const growth=Math.floor(this.time/30)
-      const m=this.add(team,'minion',p,(i===2?530:760)+growth*95,70+growth*12,i===2?6:2.2)
-      m.lane=lane;m.speed=5
+      const breached=this.units.some(u=>u.kind==='tower'&&u.team!==team&&u.lane===lane&&u.tier===1&&!alive(u))
+      const siege=breached||this.time>=240
+      const cannon=this.time>=600
+      for(let i=0;i<4;i++){
+        const p=shift(start,v,6-1.65*i)
+        const heavy=i===3&&siege
+        const type=heavy?'siege':i<2?'warrior':'wizard'
+        const hp=heavy?(breached?2400:cannon?1800:1300):i<2?760:530
+        const damage=heavy?(breached?170:cannon?140:110):i<2?65:85
+        const m=this.add(team,'minion',p,hp+growth*95,damage+growth*12,heavy?7:i<2?2.2:6)
+        Object.assign(m,{lane,speed:5,skin:type+team,siege:heavy,super:heavy&&breached})
+      }
     }
     this.wave+=14
   }
@@ -106,6 +115,7 @@ export class Match{
       if(buildings(v)&&this.locked(v))continue
       if(v.buff&&u!==this.player&&u.camp!==v)continue
       const mode=u===this.player?this.settings.target:null
+      if(u.siege&&buildings(v)&&dist(u,v)<=u.range)return v
       const d=mode==='near'?dist(v,u):mode==='weak'&&v.hero?v.hp/v.max-1:
         dist(v,u)+(v.hero?(u.hero?-3:4):0)
       if(d<cost){best=v;cost=d}
@@ -130,6 +140,7 @@ export class Match{
       if(this.locked(v))return
       if(!this.enemies(v,12).some(x=>x.kind==='minion'))damage*=.18
     }
+    if(v.siege&&u.kind==='tower')damage*=.65
     if(magic&&v.captivated>this.time)damage*=1+v.stacksMagic*.06
     if(u.hero?.id===105&&alive(u)){
       u.spirit=Math.min(100,u.spirit+8)

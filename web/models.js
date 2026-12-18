@@ -2,12 +2,20 @@ import * as T from './lib/three.module.min.js'
 
 const cache = new Map()
 export async function loadBody(id) {
+  return (await bodyFactory(id))()
+}
+
+export async function bodyFactory(id) {
   if (!cache.has(id)) cache.set(id, Promise.all([
     fetch('./assets/'+id+'.json').then(r=>r.json()),
     new T.TextureLoader().loadAsync('./assets/'+id+'-body.png')
   ]))
   const [{nodes,parts},map]=await cache.get(id)
   map.colorSpace=T.SRGBColorSpace
+  return ()=>instantiate(nodes,parts,map)
+}
+
+function instantiate(nodes,parts,map){
   const group = new T.Group()
   const bones={}
   for(const [key,tr] of Object.entries(nodes)) {

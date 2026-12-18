@@ -1,6 +1,6 @@
 import {landscape,surface} from './terrain.js'
 import * as T from './lib/three.module.min.js'
-import {loadBody,motion,animate} from './models.js'
+import {bodyFactory,loadBody,motion,animate} from './models.js'
 import {action,art} from './heroes.js'
 
 const colors=['#5ad5ff','#ff5c60']
@@ -16,7 +16,6 @@ async function prop(key){
   g.setAttribute('position',new T.Float32BufferAttribute(part.position,3))
   g.setAttribute('uv',new T.Float32BufferAttribute(part.uv,2))
   g.setIndex(part.index)
-  if(key.startsWith('minion'))g.rotateX(-Math.PI/2)
   g.computeVertexNormals()
   return new T.Mesh(g,new T.MeshBasicMaterial({map,side:T.DoubleSide}))
 }
@@ -34,11 +33,21 @@ export async function field(root,game){
   for(const hero of active){
     const img=new Image();img.src=art(hero);portraits[hero.id]=img
   }
+  const pools={}
+  async function prepareMinions(id){
+    const [make,Idle,Run,Atk1]=await Promise.all([bodyFactory(id),...['Idle','Run','Atk1'].map(k=>motion(id,k))])
+    const clips={Idle,Run,Atk1}
+    pools[id]={free:[],acquire(){
+      const body=this.free.pop()||make()
+      body.clips=clips;body.last=null
+      return body
+    }}
+  }
   if(renderer){
-
     await Promise.all([
+      ...['warrior0','warrior1','wizard0','wizard1','siege0','siege1'].map(prepareMinions),
       landscape(scene,map),
-      ...['tower0','tower1','base0','base1','minion0','minion1'].map(async k=>props[k]=await prop(k)),
+      ...['tower0','tower1','base0','base1'].map(async k=>props[k]=await prop(k)),
       ...[...game.heroes,...game.camps].map(async u=>{
         const id=u.buff||u.hero.id
         const body=await loadBody(id)
@@ -78,21 +87,32 @@ export async function field(root,game){
     if(renderer){
       camera.position.set(cx,80*aspect,cy+80*tilt)
       camera.lookAt(cx,0,cy)
-      for(const [u,m] of models)if(!u.hp&&!u.hero&&!u.buff){
-        scene.remove(m);models.delete(u)
+      const visible=u=>Math.abs(u.x-cx)<w/2/s+6&&Math.abs(u.y-cy)<h/2/s/aspect+9
+      for(const [u,m] of models){
+        if(u.kind!=='minion'||u.hp&&visible(u))continue
+        m.visible=false;models.delete(u)
+        pools[u.skin].free.push(m)
       }
       for(const u of game.units){
         let m=models.get(u)
         if(!u.hp){if(m)m.visible=false;continue}
-        if(!m){m=props[u.kind+u.team].clone();models.set(u,m);scene.add(m)}
-        m.visible=Math.abs(u.x-cx)<w/2/s+6&&Math.abs(u.y-cy)<h/2/s/aspect+9
+        if(!m){
+          if(!visible(u))continue
+          m=u.skin?pools[u.skin].acquire():props[u.kind+u.team].clone()
+          models.set(u,m)
+          if(!m.parent)scene.add(m)
+        }
+        m.visible=visible(u)
         if(!m.visible)continue
         m.position.set(u.x,.08,u.y)
         m.rotation.y=Math.atan2(u.face.x,u.face.y)
-        if(u.hero||u.buff){
+        if(m.clips){
           const a=t<u.busy?u.action:u.moving?'Run':'Idle'
           if(m.last!==a){m.last=a;m.since=t}
-          animate(m,m.clips[a],t-m.since)
+          const clip=m.clips[a]
+          const elapsed=t-m.since
+          // Fit each minion's wind-up to the attack window.
+          animate(m,clip,u.skin&&a==='Atk1'?elapsed*(clip.rows.length-1)/clip.rate/.5:elapsed)
         }
       }
       renderer.render(scene,camera)
@@ -119,7 +139,7 @@ export async function field(root,game){
       if(u===player||u.shield>0)ring(x,y,1.65*s,u.shield?'#9bfaff':'#eeffa9',2)
       if(u.kind==='tower'&&u.team&&Math.hypot(u.x-cx,u.y-cy)<18)ring(x,y,u.range*s,'#ff6d5cba',2)
       const width=small?1.7*s:Math.max(48,Math.min(105,s*5))
-      const barY=y-(small?1.4:u.buff?3.2:u.hero?2.55:4.15)*s-8,bh=small?3:6
+      const barY=y-(small?(u.siege?2.1:1.4):u.buff?3.2:u.hero?2.55:4.15)*s-8,bh=small?3:6
       ctx.fillStyle='#071420e8';ctx.fillRect(x-width/2-1,barY-1,width+2,bh+2)
       ctx.fillStyle=color;ctx.fillRect(x-width/2,barY,width*u.hp/u.max,bh)
       if(u.buff){
