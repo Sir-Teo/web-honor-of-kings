@@ -97,3 +97,49 @@ test('full health and mana, enemies and dead allies do not consume Dew',()=>{
   g.collectDew()
   assert.equal(d.ready,120)
 })
+
+test('timed protection applies only within tower range',()=>{
+  const {g,p,tower}=push()
+  p.x=tower.x-tower.range-1
+  g.hurt(p,tower,100)
+  assert.equal(tower.hp,tower.max-100)
+})
+test('crystal combat postpones recovery, which caps at full health',()=>{
+  const {g,p,minion}=push(),c=g.bases[1]
+  for(const d of g.defenses)if(d.team&&d.lane===1)d.hp=0
+  Object.assign(minion,{x:c.x,y:c.y})
+  Object.assign(p,{x:c.x-2,y:c.y})
+  g.hurt(p,c,100)
+  assert.equal(c.hp,c.max-100)
+  g.bot=()=>{};g.wave=Infinity
+  g.time=4;g.tick(.1)
+  assert.equal(c.focus,minion)
+  minion.hp=0;p.x=50;p.y=50
+  g.time=9;g.tick(.2)
+  assert.ok(Math.abs(c.hp-(c.max-94.5))<.001)
+  g.hurt(p,c,100)
+  const hp=c.hp
+  g.time+=4;g.tick(.1)
+  assert.equal(c.hp,hp)
+  g.time+=1;g.tick(.1)
+  assert.ok(Math.abs(c.hp-hp-5.5)<.001)
+  c.hp=c.max-1;g.tick(.1)
+  assert.equal(c.hp,c.max)
+  c.hp=0;g.tick(.1)
+  assert.equal(c.hp,0)
+})
+test('lane bot waits for a wave, advances with cover and retreats under fire',()=>{
+  const {g,tower,minion}=push()
+  const u=g.heroes.slice(1,5).find(h=>h.hero.lane!=='Jungle')
+  Object.assign(u,{x:tower.x-8.5,y:tower.y+8.5,lane:1,step:5})
+  minion.hp=0
+  g.bot(u,.05)
+  assert.equal(u.x,tower.x-8.5)
+  minion.hp=minion.max
+  g.defend(tower)
+  g.bot(u,.05)
+  assert.ok(u.x>tower.x-8.5)
+  u.x=tower.x-6;u.y=tower.y+6;tower.focus=u
+  g.bot(u,.05)
+  assert.ok(u.x<tower.x-6)
+})

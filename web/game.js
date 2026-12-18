@@ -1,3 +1,4 @@
+import {covered,engageCrystal,repairCrystal,siege} from './structures.js'
 import {contribute,awardDefeat,support,disable} from './rewards.js'
 import {castSong,triggerHymn,hymnSpeed,advanceNotes,supportTeam} from './cai-yan.js'
 import {castTime,advanceTimeShots,timeReduction,timeSpeed} from './sun-bin.js'
@@ -348,8 +349,8 @@ export class Match{
         u.disrupted=v;v.stun=Math.max(v.stun,this.time+5)
         this.effect('ring',v,v,'#96e7ff',.7,3)
       }
-      if(!this.enemies(v,v.range).some(x=>x.kind==='minion'))damage*=.45
-      if(u.hero)damage*=this.time<240?.75:this.time<600?.9:.95
+      if(!covered(this,v))damage*=.45
+      if(u.hero&&v.kind==='tower'&&dist(u,v)<=v.range)damage*=this.time<240?.75:this.time<600?.9:.95
       if(v.shield){
         const block=Math.min(v.shield,damage)
         v.shield-=block;damage-=block
@@ -431,6 +432,7 @@ export class Match{
     if(v.hero?.id===193)v.combatUntil=t+5
     if(v.hero?.id===184&&damage>0)triggerHymn(this,v)
     const dealt=Math.min(v.hp,damage)
+    if(v.kind==='base'&&dealt>0)engageCrystal(v,t)
     if(v===this.player&&dealt>0)incoming(this,u,dealt,pure?'true':magic?'magic':'physical',cause)
     if(v.flux)v.flux.damage+=dealt
     if(u.hero&&buildings(v))u.structureDamage+=dealt
@@ -537,6 +539,7 @@ export class Match{
   attack(u,v){
     if(u.halberd||this.time<u.next||!v||u.busy>this.time)return
     const t=this.time
+    if(u.kind==='base')engageCrystal(u,t)
     if(u.hero)u.exposed=t+1
     u.leap=null
     u.face=dir(u,v);endRecall(u)
@@ -1097,7 +1100,16 @@ export class Match{
       u.joinedWave=this.units.some(m=>m.kind==='minion'&&m.team===u.team&&m.lane===u.lane&&m.hp&&m.step===4)
       holding=!u.joinedWave
     }
-    const v=call?signalTarget(this,u,call):u.camp||this.target(u,holding?Math.max(5,u.range):u.hero?14:8)
+    let v=call?signalTarget(this,u,call):u.camp||this.target(u,holding?Math.max(5,u.range):u.hero?14:8)
+    if(u.hero&&!call&&!u.camp){
+      const order=siege(this,u,v)
+      if(order==='leave'){
+        this.walk(u,dir(u,waypoint(u,home(u.team))),dt)
+        return
+      }
+      if(order==='wait')return
+      if(order)v=order
+    }
     if(call&&!v){
       if(dist(u,call)>2.5)this.walk(u,dir(u,waypoint(u,call)),dt)
       return
@@ -1266,7 +1278,11 @@ export class Match{
         if(u.hero.id===166)holyVanguard(this,u)
       }
       if(!alive(u))continue
-      if(buildings(u)){this.defend(u);continue}
+      if(buildings(u)){
+        this.defend(u)
+        if(u.kind==='base')repairCrystal(u,t,dt)
+        continue
+      }
       if(u.flight){advanceFlight(this,u,dt);continue}
       if(t<u.beam&&u===this.player){
         const aim=this.input.beamAim||this.input.move
