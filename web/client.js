@@ -24,12 +24,34 @@ function home(){lobby(root,dialog,pick,draft,help)}
 function draft(library=false){
   const pool=draftPool()
   root.className='draft'
-  root.innerHTML=`<header><button class="back">‹ Lobby</button><strong>${library?'Heroes':'Hero Selection'}</strong><button class="help" aria-label="Controls">?</button></header>
+  root.innerHTML=`<header><button class="back">‹ Lobby</button><button class="browse" aria-haspopup="dialog" aria-label="Browse heroes by lane">${library?'Heroes':'Hero Selection'} ▾</button><button class="help" aria-label="Controls">?</button></header>
   <div class="stage" aria-label="Drag to turn hero"></div>
   ${library?'':'<button id="commonPick"></button>'}<aside class="team"></aside><section class="bio"></section>
   <footer><nav class="roster">${heroes.map(h=>`<button><img src="${art(h)}"><span>${h.name}</span></button>`).join('')}</nav>
   <div class="confirm"><button class="gold">${library?'Select hero':'Confirm'}</button><small>5v5 · Battle against AI</small></div></footer>`
   root.querySelector('.help').onclick=help
+  root.querySelector('.browse').onclick=()=>{
+    const lanes=['All',...new Set(heroes.map(h=>h.lane))]
+    dialog.innerHTML=`<section class="gallery">
+      <header><h2>Heroes</h2><button aria-label="Close">×</button></header>
+      <nav>${lanes.map(l=>`<button>${l}</button>`).join('')}</nav>
+      <div>${heroes.map(h=>`<button aria-pressed="${h===pick}"><img src="${art(h)}" alt="">${h.name}</button>`).join('')}</div>
+    </section>`
+    const tabs=dialog.querySelectorAll('nav button'),cards=dialog.querySelectorAll('.gallery div button')
+    function filter(n){
+      tabs.forEach((b,i)=>b.setAttribute('aria-pressed',n===i))
+      cards.forEach((b,i)=>b.hidden=!!n&&heroes[i].lane!==lanes[n])
+      dialog.querySelector('.gallery div').scrollTop=0
+    }
+    tabs.forEach((b,i)=>b.onclick=()=>filter(i))
+    cards.forEach((b,i)=>b.onclick=()=>{
+      dialog.close()
+      root.querySelectorAll('.roster button')[i].click()
+    })
+    dialog.querySelector('header button').onclick=()=>dialog.close()
+    filter(0)
+    dialog.showModal()
+  }
   const commonPick=root.querySelector('#commonPick')
   const current=()=>chosen||recommended(pick)
   function showChoice(){

@@ -55,7 +55,7 @@ export const art=h=>'./assets/'+h.id+'.png'
 export const action=(h,i)=>h.id===114&&i===0?'Spell1_start':h.id===167&&i===1?'Spell2_1':[123,142].includes(h.id)&&i===2?'Spell3_1':h.id===105&&i===2?'Spell3_Suit':'Spell'+(i+1)
 
 export function skillIcon(h,i){
-  if([105,142,169,538].includes(h.id)||h.id===106&&i<2)
+  if([105,142,169,538].includes(h.id)||h.id===106&&i<2||h.id===184&&i===0||h.id===118&&i===1)
     return `<img src="assets/skills/${h.id}-${i}.png" alt="">`
   return ''
 }

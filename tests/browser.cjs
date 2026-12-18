@@ -31,7 +31,12 @@ async function main(){
       await p.tap('#guide')
       await p.tap('dialog .gold')
       await p.tap('#heroes')
-      await p.locator('.roster button').nth(n).tap()
+      if(n===18){
+        await p.tap('.browse')
+        await p.locator('.gallery nav').getByText('Clash Lane').tap()
+        assert.equal(await p.locator('.gallery div button:visible').count(),4)
+        await p.locator('.gallery div').getByText('Kaizer').tap()
+      }else await p.locator('.roster button').nth(n).tap()
       const selected=await p.locator('.bio h1').textContent()
       assert.equal(await p.locator('.stats b').count(),4)
       await p.tap('.confirm button')
@@ -45,7 +50,7 @@ async function main(){
       assert.equal(await p.locator('.bio h1').textContent(),name)
       const portraits=sel=>p.locator(sel).evaluateAll(nodes=>nodes.map(n=>n.src))
       const lineup=await portraits('.ally img')
-      const iconCount=[0,3,3,3,3,0,0,2,0][n]||0
+      const iconCount=[0,3,3,3,3,0,0,2,0,0,0,0,0,0,0,0,1,1,0][n]||0
       assert.equal(await p.locator('.skills img').count(),iconCount)
       for(const skill of await p.locator('.skills button').all())await skill.tap()
       // Supply three levels' worth of XP in the test page to exercise upgrades.
