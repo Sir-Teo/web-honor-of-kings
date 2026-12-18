@@ -17,7 +17,7 @@ import {shape} from './aim.js'
 import {loading,scoreboard,time} from './match-ui.js'
 import {commonSkills,smiteDamage} from './common.js'
 import {sound,soundEnabled,unlock,stopSounds,voiced,skillAudio} from './audio.js'
-import {buildFor,recommend,purchase,items} from './equipment.js'
+import {buildFor,recommend,purchase,items,indexOf} from './equipment.js'
 import {settings,save} from './lobby.js'
 import {equipment} from './shop.js'
 import {barrageReady} from './luban.js'
@@ -189,16 +189,18 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     }
   })
   const quick=$('#quick')
-  let suggestion
+  let suggestion,orderTarget
   function refreshShop(){
     $('#shop').innerHTML='Shop<br>'+Math.floor(p.gold)
     const offer=recommend(p,buildFor(pick,settings.builds,common))
-    if(offer?.i===suggestion?.i&&offer?.cost===suggestion?.cost)return
+    if(offer?.i===suggestion?.i&&offer?.cost===suggestion?.cost&&p.preorder===orderTarget)return
     suggestion=offer
+    orderTarget=p.preorder
+    quick.classList.toggle('ordered',!!orderTarget)
     quick.hidden=!offer
     if(!offer)return
     const item=items[offer.i]
-    quick.title=item.note
+    quick.title=p.preorder?'Preordered · '+items[indexOf(p.preorder)].name+' · '+item.note:item.note
     quick.setAttribute('aria-label',`Buy ${item.name} for ${offer.cost} gold`)
     quick.innerHTML=`<img src="${item.icon}" alt=""><span>${item.name}<b>${offer.cost} gold</b></span>`
   }

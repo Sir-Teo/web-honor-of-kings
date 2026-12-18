@@ -401,7 +401,7 @@ dialog:has(.gallery){padding:0;width:min(900px,94vw)}
 #quick span{font-size:.9em}
 #quick b{display:block;color:var(--gold)}
 .desktop #quick::after{content:'V';padding:.1em .4em;border:1px solid #8baad4;border-radius:3px;font-size:12px}
-#editBuild{float:right;margin-left:.4em;color:var(--gold);padding:.45em .65em}
+#editBuild,#viewOwned{float:right;margin-left:.4em;color:var(--gold);padding:.45em .65em}
 .build:not([hidden]),.slots{display:flex;align-items:center;gap:.38em}
 .build{background:#06152999;padding:.5em 1em;justify-content:center}
 .build select{background:#0e2844;color:white;border:1px solid #8cb7e36b;padding:.45em;font:inherit;max-width:30%}
@@ -969,4 +969,42 @@ dialog:has(.loadouts){padding:0;width:min(760px,95vw);overflow:hidden}
   .setupBody button{padding:.45em .7em}
   .setupBody{padding:.45em}
   .kitItems img{margin-bottom:.2em}
+}
+
+/* In-match item recipes */
+.equipment .goods article{display:flex;flex-direction:column}
+.equipment .goods [data-buy]{flex:1}
+.equipment .goods [data-recipe]{justify-content:center;border-top:0;color:#b8dbff;background:#264b70;padding:.5em;font-size:.92em}
+.equipment .goods .ordered,#quick.ordered{border-color:var(--gold);color:var(--gold);background:#443827}
+#currentOrder{display:block;max-width:calc(100% - 8em);padding:.4em;color:var(--gold);white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.equipment .goods.recipe{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);text-align:left;gap:1em}
+.recipeInfo{padding:1em;background:#09203b99;border:1px solid #95c0e338}
+.recipeInfo>div,.recipeActions{display:flex;align-items:center;gap:.7em}
+.recipeInfo>div{font-size:1.14em}
+.recipeInfo p{margin-top:.75em}
+.recipeInfo p:last-child{color:var(--gold)}
+.recipe h3{font-size:1em;color:#b1d9fc;margin:.5em 0}
+.recipe .parts,.recipe .upgrades{display:flex;gap:.42em;justify-content:center;flex-wrap:wrap}
+.recipe .branch{flex:1;min-width:0}
+.equipment .recipe button{width:100%;justify-content:center;flex-direction:column;text-align:center;gap:.3em;padding:.55em .2em;font-size:.9em}
+.equipment .recipe .upgrades button{flex:1 1 8em}
+.equipment .recipe img{width:min(3em,100%)}
+.recipe .parts .parts{position:relative;margin-top:1em}
+.recipe .parts .parts::before{content:'';position:absolute;bottom:100%;height:1em;border-left:1px solid #91bdde}
+.recipe small{color:var(--gold)}
+.equipment .recipe button.held,.recipe .held small{border-color:#5dbba5;color:#8ce2bc}
+.recipeActions{justify-content:flex-end}
+#recipeBack{margin-right:auto}
+.recipeActions button:disabled{opacity:.55}
+@media(max-width:560px){
+ .equipment .goods.recipe{grid-template-columns:1fr;gap:.3em}
+ .recipeActions{gap:.3em}
+ .recipeActions button{padding:.7em .6em}
+}
+@media(max-height:440px){
+ .recipeInfo{padding:.5em}
+ .recipeInfo p{margin-top:.4em;line-height:1.3}
+ .equipment .recipe button{flex-direction:row;flex-wrap:wrap;padding:.35em}
+ .equipment .recipe img{width:2.2em}
+ .recipe h3{margin:.25em 0}
 }

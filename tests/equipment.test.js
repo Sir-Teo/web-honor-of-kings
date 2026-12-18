@@ -183,3 +183,24 @@ test('recipe branches allocate owned copies once and match the final price',()=>
   p.gold=545
   assert.deepEqual(recommend(p,[]),{i:indexOf(1221),cost:545})
 })
+
+test('every catalogue item can be preordered with incremental income at full recipe credit',()=>{
+  for(const item of items){
+    const p=shopper()
+    p.gold=0
+    if(item.jungle)p.common='smite'
+    assert.ok(preorder(p,item.id),item.name)
+    for(let gold=25;gold<item.price+25;gold+=25){
+      p.gold+=25
+      const offer=recommend(p,[1411])
+      if(!offer)continue
+      assert.ok(purchase(p,offer.i),item.name)
+      if(!p.preorder){
+        assert.equal(gold-p.gold,item.price,item.name)
+        break
+      }
+    }
+    assert.equal(p.preorder,null,item.name)
+    assert.deepEqual(p.bag,[indexOf(item.id)],item.name)
+  }
+})

@@ -139,6 +139,8 @@ Open Equipment → Edit build, choose a hero, select a slot and pick its replace
 
 During a match, press **V** or tap the item beside the shop to buy it immediately. Quick buy follows the six slots in order, offering affordable components while you save for upgrades. You can keep moving during purchases. Use **B** or tap Shop to pause and browse the full catalog.
 
+Select **Recipe** under any item or on a selected inventory slot to inspect its components, credit and upgrades. Select **Preorder** to prioritize one copy for this match, following the [in-game preorder flow](https://www.zhihu.com/en/answer/1438525190). Quick Buy offers affordable components and waits when you need more gold. You still confirm each purchase. Open the order above the inventory to cancel it, or choose another recipe to replace it. Buying the target or an incompatible item clears the order and resumes the saved build.
+
 [Consort Yu](https://hub-game.com/hok/en/heroes/consort-yu) gains an extra Vaulting Shot bolt and 20% faster Oak Bolt charging per 40% bonus attack speed, up to five increments. Pause and open Stats to check the current tier. The leap and return use the APK’s Spell3 clip. The browser estimates the contact and landing times from the motion and uses a 90% landing-target slow. It uses the 20% post-landing speed bonus from the skill description because the published rank table differs.
 
 [Shadow Ripper](https://hokstats.gg/items/1136/) combines [Thunderclap Brand](https://hokstats.gg/items/1116/) with [Twinblades of Destruction](https://hokstats.gg/items/1123/). The three new icons, including Plume of Enchantment, come from APK 12.1.1.10. The build uses the shop’s existing component prices for Iron Sword and Dagger.
