@@ -33,7 +33,7 @@ import {advanceSun,bowAttack,bowHit,castBow} from './hou-yi.js'
 import {advanceStar,castYing,spearAttack,spearForms,spearCount,chargeLevel} from './ying.js'
 import {setupPortal,claimSide,sideTick,portalTick,cancelPortal,botPortal} from './portal.js'
 import {reach,shape} from './aim.js'
-import {setupJungle,claimWild,jungleTarget} from './jungle.js'
+import {setupJungle,claimWild,jungleTarget,firstCamp} from './jungle.js'
 import {brush,concealed} from './vision.js'
 import {setupRiver,riverPhase,riverTick,stormTick,claimBoss,lightning,bossName} from './river.js'
 import {clearControl,castKit,restore,dist} from './kits.js'
@@ -112,7 +112,7 @@ export class Match{
       return {...shift(tower,dir(tower,inner),4.5),tower,ready:60}
     })
     this.bases=this.units.filter(u=>u.kind==='base')
-    this.notice('Destroy the enemy crystal')
+    this.notice(pick.lane+' · '+(pick.lane==='Jungle'?'Camps at 0:30':pick.lane==='Roaming'?'Support Farm Lane':'Destroy the enemy crystal'))
   }
   add(team,kind,p,hp,atk,range){
     const u={...pos(p),team,kind,hp,max:hp,atk,range,next:0,interval:1,speed:4.1,
@@ -1078,6 +1078,13 @@ export class Match{
         return
       }
     }else if(u.hero?.lane==='Jungle'){
+      if(t<30&&!u.camp&&!this.target(u,8)){
+        const camp=firstCamp(this,u)
+        if(camp&&!camp.hp){
+          if(dist(u,camp.spawn)>2)this.walk(u,dir(u,waypoint(u,camp.spawn)),dt)
+          return
+        }
+      }
       if(!u.camp?.hp||u.camp.returning){
         u.camp=jungleTarget(this,u)
       }

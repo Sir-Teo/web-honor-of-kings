@@ -6,18 +6,18 @@ from export import root,export_heroes,out,source,texture,sources,UnityPy,MeshHan
 def export_field():
     export_heroes()
     export_combat_text()
-    # ChooseBranch map and paired selected/available lane markers.
+    # ChooseBranch map and selected, allied and enemy lane markers.
     for name,keys in {
         'map':['cc7d10891eb66327'],
-        'clash':['d4c8df5706f7df1a','78b0f2a06ae76dd2'],
-        'mid':['7f80ff19cd5f9c6c','e9a3850b9b7b6092'],
-        'jungle':['9034279bc2a3e712','2787477d9539e3b2'],
-        'roam':['02de7821906c20b7','d3782a79216c60cc'],
-        'farm':['ed179b899f775fe7','98c4ce3aca42114e']
+        'clash':['d4c8df5706f7df1a','78b0f2a06ae76dd2','9b72088de9009674'],
+        'mid':['7f80ff19cd5f9c6c','e9a3850b9b7b6092','ab8c44539996c7f1'],
+        'jungle':['9034279bc2a3e712','2787477d9539e3b2','d93a5776eb899f0e'],
+        'roam':['02de7821906c20b7','d3782a79216c60cc','3b69d2ba896c1687'],
+        'farm':['ed179b899f775fe7','98c4ce3aca42114e','593bad636b68fda6']
     }.items():
         for i,key in enumerate(keys):
-            size=1024 if name=='map' else [136,124][i]
-            file='branch-'+name+('-blue' if i else '')+'.png'
+            size=1024 if name=='map' else [136,124,124][i]
+            file='branch-'+name+['','-blue','-red'][i]+'.png'
             pixels=texture2ddecoder.decode_etc2a8(source(file,key),size,size)
             image=Image.frombytes('RGBA',(size,size),pixels,'raw','BGRA')
             image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)

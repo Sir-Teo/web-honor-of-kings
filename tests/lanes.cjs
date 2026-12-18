@@ -32,15 +32,25 @@ async function main(){
       assert.match(await p.textContent('#lanePick'),/Jungle/)
       assert.deepEqual(await p.locator('.ally img').evaluateAll(imgs=>imgs.map(img=>img.src)),lineup)
       await p.evaluate(async()=>{
+        const draw=CanvasRenderingContext2D.prototype.drawImage
+        CanvasRenderingContext2D.prototype.drawImage=function(img,...args){
+          if(this.canvas.id==='mini'&&img.src?.endsWith('branch-jungle.png'))window.marked=true
+          return draw.call(this,img,...args)
+        }
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         Match.prototype.tick=function(dt){window.game=this;tick.call(this,dt)}
       })
       await press('.confirm button')
       await p.waitForSelector('#score b')
-      await p.waitForFunction(()=>window.game)
+      await p.waitForFunction(()=>window.game&&window.marked)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/guide'+width+'.jpg'})
       assert.equal(await p.evaluate(()=>game.player.hero.lane),'Jungle')
       assert.equal(await p.evaluate(()=>game.player.common),'smite')
       assert.deepEqual(await p.evaluate(()=>game.heroes.slice(0,5).map(u=>u.hero.id)),lineup.map(src=>Number(src.split('/').pop().split('.')[0])))
+      await press('#score')
+      await p.waitForSelector('.board .you .laneBadge')
+      assert.equal(await p.getAttribute('.board .you .laneBadge','aria-label'),'Jungle')
+      assert.equal(await p.locator('.board .laneBadge').count(),10)
       assert.deepEqual(errors,[])
       console.log(width,'lane preview, cancel, team, Smite and match OK')
       await p.close()

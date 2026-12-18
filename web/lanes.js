@@ -1,3 +1,6 @@
+import {firstCamp} from './jungle.js'
+import {lanes} from './shadow.js'
+import {route} from './nav.js'
 import {teamFor,art} from './heroes.js'
 import {spellFor} from './loadouts.js'
 import {commonSkills} from './common.js'
@@ -44,4 +47,24 @@ export function lanePicker(dialog,hero,lane,pool,settings,apply){
   preview(positions.findIndex(([name])=>name===selected))
   dialog.showModal()
   $('button[aria-pressed=true]').focus({preventScroll:true})
+}
+
+// Match the walkable approach used by bots, without changing the player's orders.
+export function openingGuide(g){
+  const u=g.player,jungle=u.hero.lane==='Jungle'
+  const goals=jungle?[firstCamp(g,u).spawn]:lanes[u.lane].slice(1,4)
+  const points=[u.spawn]
+  for(const goal of goals){
+    const steps=route(points.at(-1),goal)
+    points.push(...steps.reverse(),goal)
+  }
+  const key=positions.find(([name])=>name===u.hero.lane)[1]
+  return {points,key,until:jungle?30:20}
+}
+
+export function laneBadge(u,player){
+  const key=positions.find(([name])=>name===u.hero.lane)?.[1]
+  if(!key)return ''
+  const side=u===player?'':u.team===player.team?'-blue':'-red'
+  return `<i class="laneBadge" role="img" title="${u.hero.lane}" aria-label="${u.hero.lane}" style="background-image:url(assets/branch-${key}${side}.png)"></i>`
 }

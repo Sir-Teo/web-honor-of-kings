@@ -1,3 +1,4 @@
+import {openingGuide} from './lanes.js'
 import {commands} from './signals.js'
 import {radius} from './vision.js'
 
@@ -21,6 +22,28 @@ export function minimap(ctx,ground,game,portraits){
     mask.drawImage(halo,(u.x-r)*scale,(u.y-r)*scale,2*r*scale,2*r*scale)
   }
   const {player}=game
+  const guide=openingGuide(game),badge=new Image()
+  badge.src='assets/branch-'+guide.key+'.png'
+  function opening(){
+    const end=guide.points.at(-1)
+    if(game.time>=guide.until)return
+    if(!player.hp||player.lastFight>=0||Math.hypot(player.x-end.x,player.y-end.y)<6){
+      guide.until=0
+      return
+    }
+    ctx.save()
+    ctx.globalAlpha=Math.min(1,guide.until-game.time)
+    ctx.beginPath()
+    for(const p of guide.points)ctx.lineTo(p.x*scale,p.y*scale)
+    ctx.strokeStyle='#ffe192';ctx.lineWidth=3;ctx.lineCap='round'
+    ctx.setLineDash([4,8]);ctx.lineDashOffset=-game.time*22
+    ctx.stroke()
+    if(badge.naturalWidth){
+      const x=Math.max(14,Math.min(size-14,end.x*scale)),y=Math.max(14,Math.min(size-14,end.y*scale))
+      ctx.drawImage(badge,x-22,y-22,44,44)
+    }
+    ctx.restore()
+  }
   const icons={}
   for(const key of ['overlord','overlord-dark','tyrant','tyrant-dark','storm','recall']){
     const img=new Image()
@@ -60,6 +83,7 @@ export function minimap(ctx,ground,game,portraits){
     field.globalAlpha=1
     ctx.drawImage(ground,0,0,size,size)
     ctx.globalAlpha=.6;ctx.drawImage(fog,-pad,-pad);ctx.globalAlpha=1
+    opening()
     if(game.portal.open&&icons.recall.naturalWidth){
       const {x,y}=game.sprite.spawn
       ctx.globalAlpha=game.portal.ready>game.time?.45:1

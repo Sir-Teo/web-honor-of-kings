@@ -30,7 +30,7 @@ function clearLine(a,b){
 
 const queue=new Uint16Array(free.length),previous=new Int32Array(free.length)
 const offsets=[1,-1,side,-side,side+1,side-1,-side+1,-side-1]
-function route(a,b){
+export function route(a,b){
   const start=index(a.x,a.y),goal=index(b.x,b.y)
   if(!free[goal])return []
   previous.fill(-1);previous[start]=start

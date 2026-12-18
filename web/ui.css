@@ -1055,3 +1055,6 @@ dialog:has(.lanePicker){padding:.8em 1em;width:min(800px,96vw);max-height:96dvh;
  .laneSpell{margin:.4em 0}
  .laneChoice p{margin:.25em 0}
 }
+.laneBadge{display:block;position:absolute;width:2em;aspect-ratio:1;background-size:200%;background-position:center;pointer-events:none}
+.lineup .laneBadge{top:.35em;left:.3em;width:clamp(18px,2.8vw,40px);z-index:1}
+.board .laneBadge{width:1.45em;top:.18em;left:.32em}

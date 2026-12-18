@@ -1,3 +1,4 @@
+import {laneBadge} from './lanes.js'
 import {repairing,repairRate} from './structures.js'
 import {bounty} from './rewards.js'
 import {formation} from './waves.js'
@@ -12,7 +13,7 @@ export function loading(g){
   const side=team=>`<div class="lineup">${g.heroes.filter(u=>u.team===team).map(u=>
     `<article class="${u===g.player?'you':''}">
       <img src="${art(u.hero)}" alt="">
-      <div><b>${u.hero.name}</b><small>${u.hero.lane}</small></div>
+      ${laneBadge(u,g.player)}<div><b>${u.hero.name}</b><small>${u.hero.lane}</small></div>
       <span>${u===g.player?'You · ':''}${commonSkills[u.common].name}</span>
     </article>`).join('')}</div>`
   return `<section class="loading">
@@ -50,7 +51,7 @@ function boards(g,metric){
       <header><b>${teamName(t)} team</b><span>${towers} towers</span><strong>${sum(team,wealth).toLocaleString('en-US')} gold</strong></header>
       ${team.map(u=>`<div class="${u===g.player?'you':''}">
         <img alt="" src="${art(u.hero)}">
-        <span class="identity">${u.hero.name}<small>Lv. ${u.level} · ${wealth(u)} gold</small>${g.winner===null&&g.firstBlood&&bounty(u)!==200?`<small class="bounty">Bounty ${bounty(u)}</small>`:''}</span>
+        ${laneBadge(u,g.player)}<span class="identity">${u.hero.name}<small>Lv. ${u.level} · ${wealth(u)} gold</small>${g.winner===null&&g.firstBlood&&bounty(u)!==200?`<small class="bounty">Bounty ${bounty(u)}</small>`:''}</span>
         ${stat?`<span class="measure"><b>${Math.floor(stat(u)).toLocaleString('en-US')}</b> ${total?(100*stat(u)/total).toFixed(1):0}%<meter min="0" max="${total||1}" value="${stat(u)}"></meter></span>`:
           `<span class="gear">${u.bag.map(i=>`<img alt="${items[i].name}" title="${items[i].name}" src="${items[i].icon}">`).join('')}</span>
           <span class="kda">${u.kills} / ${u.deaths} / ${u.assists}<small>${Math.floor(u.damage)} dmg</small></span>`}

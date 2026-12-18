@@ -2027,6 +2027,10 @@
     "key": "78b0f2a06ae76dd2",
     "sha256": "ffe3189a52020bde31233e5bc5b94ee25c45c56ee8b61983887a666c00a9eb48"
   },
+  "branch-clash-red.png": {
+    "key": "9b72088de9009674",
+    "sha256": "5c2dee33206b53fab20ce453c98533e31d85c90cc36aafe3c3afbb5d7a4b7a69"
+  },
   "branch-mid.png": {
     "key": "7f80ff19cd5f9c6c",
     "sha256": "641301641596d96dbfeb1d57c15fb617dea0cd933444e6681428eb2d7eaefddd"
@@ -2034,6 +2038,10 @@
   "branch-mid-blue.png": {
     "key": "e9a3850b9b7b6092",
     "sha256": "d44171fb1893f080fad9f27e83734cbf6bf10b795b18ded0fe14596dbfa299c3"
+  },
+  "branch-mid-red.png": {
+    "key": "ab8c44539996c7f1",
+    "sha256": "473d51af9947c0b5abfc2c3841547070de6adc7769a3c2ad676f26cf6c4020f9"
   },
   "branch-jungle.png": {
     "key": "9034279bc2a3e712",
@@ -2043,6 +2051,10 @@
     "key": "2787477d9539e3b2",
     "sha256": "313e6980769015e773a79d54a2b95ca82aa9bcb88daf1466ca5e2e4055f67d4e"
   },
+  "branch-jungle-red.png": {
+    "key": "d93a5776eb899f0e",
+    "sha256": "98d49a9ce9a62ae95a4f4f04e231d1ed9aad050e4c1d595c84864b9f0d8b9fb9"
+  },
   "branch-roam.png": {
     "key": "02de7821906c20b7",
     "sha256": "11b8ce208818e7121f9a4f913037bc651b1995c2b7f449407c2ef71fad504b9a"
@@ -2051,6 +2063,10 @@
     "key": "d3782a79216c60cc",
     "sha256": "9dd2ff63849f412fe1a827f3b85c407a193f5c0c3bbe14a2f45dbb24864e1ee7"
   },
+  "branch-roam-red.png": {
+    "key": "3b69d2ba896c1687",
+    "sha256": "c493e64b7bb9db5c4937c1f7601170a27e1cfda566175ffb4e605b2e09a2159e"
+  },
   "branch-farm.png": {
     "key": "ed179b899f775fe7",
     "sha256": "1098ed965be81c8e8159045a864b0c1c1b78a6ad0f0b93eaa1e5af5a0321ceb7"
@@ -2058,6 +2074,10 @@
   "branch-farm-blue.png": {
     "key": "98c4ce3aca42114e",
     "sha256": "5e52ef8291282bdc2f887a3a37a5cb7da455abd8192c6c81d583b38ea126587f"
+  },
+  "branch-farm-red.png": {
+    "key": "593bad636b68fda6",
+    "sha256": "b67ecf2a9a2ce6d2a7b16201c916ab889117070f006cddfd85ba96afe5594e29"
   },
   "archer0-rig": {
     "key": "d7f19bb4e533fec8",

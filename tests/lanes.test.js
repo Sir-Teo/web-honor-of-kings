@@ -40,3 +40,40 @@ test('saved common skill choices take priority and reports restore valid assignm
   delete record.heroes[0].lane
   assert.equal(restoreReport(record).player.hero,hero)
 })
+
+import {openingGuide} from '../web/lanes.js'
+import {firstCamp} from '../web/jungle.js'
+import {open} from '../web/nav.js'
+
+test('opening routes follow walkable ground to the assigned outer tower or Azure camp',()=>{
+  for(const [lane,key] of positions){
+    const g=new Match(assigned(heroes[0],lane)),u=g.player
+    const guide=openingGuide(g)
+    assert.equal(guide.key,key)
+    const end=lane==='Jungle'?firstCamp(g,u):g.defenses.find(d=>d.team===0&&d.lane===u.lane&&d.tier===3)
+    assert.deepEqual(guide.points.at(-1),{x:end.x,y:end.y})
+    for(const [i,p] of guide.points.entries()){
+      assert.ok(open(p.x,p.y),lane)
+      if(i)assert.ok(Math.hypot(p.x-guide.points[i-1].x,p.y-guide.points[i-1].y)<1)
+    }
+    assert.equal(g.input.order,undefined)
+  }
+})
+
+test('both junglers arrive before their first camp spawns and attack when it appears',()=>{
+  const g=new Match(heroes[0])
+  const junglers=g.heroes.filter(u=>u.hero.lane==='Jungle')
+  assert.equal(junglers.length,2)
+  for(let i=0;i<850;i++)g.tick(1/30)
+  for(const u of junglers){
+    const c=firstCamp(g,u)
+    assert.equal(c.hp,0)
+    assert.ok(Math.hypot(c.x-u.x,c.y-u.y)<=2)
+  }
+  for(let i=0;i<90;i++)g.tick(1/30)
+  for(const u of junglers){
+    const c=firstCamp(g,u)
+    assert.ok(c.hp<c.max)
+    assert.ok(u.camp===c)
+  }
+})

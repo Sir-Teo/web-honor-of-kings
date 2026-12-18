@@ -47,6 +47,10 @@ export function claimWild(g,u,v){
   }
 }
 
+export function firstCamp(g,u){
+  return g.camps.find(c=>c.side===u.team&&c.buff==='azure')
+}
+
 export function jungleTarget(g,u){
   const nearest=(best,c)=>!best||Math.hypot(u.x-c.x,u.y-c.y)<Math.hypot(u.x-best.x,u.y-best.y)?c:best
   const objective=u.hp>u.max*.65&&g.bosses.filter(b=>b.hp).reduce(nearest,null)

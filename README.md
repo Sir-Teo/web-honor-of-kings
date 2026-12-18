@@ -41,6 +41,10 @@ The exporter matches vertex streams against the combined bounds of each mesh’s
 
 ## Play
 
+In Hero Selection, tap the lane beneath the hero name or press **L**. Select a position on the map, preview the four allied picks and confirm the assignment. The lane applies to the current pick. Changing heroes restores their recommended position. Explicitly saved common skills and equipment have priority over lane defaults. Jungle defaults to Smite, and Roaming defaults to Heal.
+
+The opening minimap guide follows the terrain to your outer tower or Azure Golem. It fades at 20 seconds for lanes or 30 seconds for Jungle, and clears on arrival or combat. The route is a suggestion and never moves the player. Both bot junglers head to their own Azure Golem before camps spawn unless responding to combat or a signal. These opening choices and timings are browser adaptations. The lane map and markers come from the APK.
+
 Run `node server.js` and open http://127.0.0.1:4180/ or the host computer's LAN address. The server only needs the web directory. No game service, account, or network download is required. This mode has one human and nine local bots.
 
 While waiting to respawn, press **K** or tap **Death recap**. The match keeps running and the panel closes on respawn. Reopen any of your deaths under **Combat** on the scoreboard or in match history. Inspired by the [damage breakdown in the original game](https://news.17173.com/z/pvp/content/03222021/180524639.shtml), this implementation shows the last ten seconds of health loss, grouped by attacker and damage type. It counts overlapping stun and silence once, from the first recorded hit. The timeline shows the finishing blow even when a different hero gets kill credit.
