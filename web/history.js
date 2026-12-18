@@ -1,0 +1,103 @@
+import {heroes} from './heroes.js'
+import {items,indexOf,wealth} from './equipment.js'
+
+const key='hok.history.v1'
+export const limit=20
+const catalog=new Map(heroes.map(hero=>[hero.id,hero]))
+const recorded=new WeakSet()
+let temporary
+
+// Only store report data. Battle objects also reference the renderer, other
+// units, delayed attacks and cyclic combat state.
+export function snapshot(g,finished=Date.now()){
+  if(g.winner===null)return null
+  return {
+    finished,winner:g.winner,time:g.time,score:[...g.score],player:g.player.hero.id,
+    towers:[0,1].map(team=>g.defenses.filter(d=>d.kind==='tower'&&d.team!==team&&!d.hp).length),
+    heroes:g.heroes.map(u=>({
+      hero:u.hero.id,team:u.team,level:u.level,bag:u.bag.map(i=>items[i].id),
+      value:wealth(u),
+      kills:u.kills,deaths:u.deaths,assists:u.assists,
+      damage:u.damage,taken:u.taken,structureDamage:u.structureDamage
+    })),
+    objectives:g.objectives.map(({time,team,name,lane,by})=>({time,team,name,lane,by})),
+    combatLog:g.combatLog.map(e=>({
+      at:e.at,team:e.team,by:e.by,killer:e.killer?.id,victim:e.victim.id,
+      title:e.title,assists:e.assists.map(h=>h.id)
+    }))
+  }
+}
+
+function check(valid){
+  if(!valid)throw Error('Invalid match record')
+}
+function number(n){
+  check(Number.isFinite(n)&&n>=0)
+  return n
+}
+function label(s){
+  check(typeof s==='string'&&s.length<=100)
+  return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+}
+function hero(id){
+  check(catalog.has(id))
+  return catalog.get(id)
+}
+function team(n){
+  check(n===0||n===1)
+  return n
+}
+function pair(a){
+  check(Array.isArray(a)&&a.length===2)
+  return a.map(number)
+}
+
+export function restoreReport(record){
+  const {finished,winner,time,score,towers}=record
+  check(number(finished)<=8640000000000000)
+  check(record.heroes.length===10)
+  const heroes=record.heroes.map(h=>{
+    check(h.bag.length<=6)
+    const bag=h.bag.map(id=>indexOf(id)).filter(i=>i>=0)
+    return {hero:hero(h.hero),team:team(h.team),bag,level:number(h.level),value:number(h.value),
+      kills:number(h.kills),deaths:number(h.deaths),assists:number(h.assists),
+      damage:number(h.damage),taken:number(h.taken),structureDamage:number(h.structureDamage)}
+  })
+  const player=heroes.find(u=>u.hero.id===record.player)
+  check(player?.team===0&&heroes.filter(h=>!h.team).length===5)
+  const objectives=record.objectives.map(o=>({
+    team:team(o.team),time:number(o.time),name:label(o.name),by:label(o.by),
+    lane:[0,1,2].includes(o.lane)?o.lane:null
+  }))
+  const combatLog=record.combatLog.map(e=>({
+    team:e.team===2?2:team(e.team),at:number(e.at),title:label(e.title),by:label(e.by),
+    killer:e.killer==null?null:hero(e.killer),victim:hero(e.victim),assists:e.assists.map(hero)
+  }))
+  return {finished,winner:team(winner),time:number(time),score:pair(score),towers:pair(towers),
+    player,heroes,objectives,combatLog}
+}
+
+function read(){
+  if(temporary)return temporary
+  try{
+    const data=JSON.parse(localStorage.getItem(key)||'[]')
+    return Array.isArray(data)?data.slice(0,limit):[]
+  }catch{return []}
+}
+export function recent(){
+  const reports=[]
+  for(const entry of read()){
+    try{reports.push(restoreReport(entry))}catch{/* Skip a damaged entry without losing the others. */}
+  }
+  return reports
+}
+export const sessionOnly=()=>!!temporary
+export function recordMatch(g){
+  if(g.winner===null||recorded.has(g))return
+  recorded.add(g)
+  const records=[snapshot(g),...read()].slice(0,limit)
+  try{
+    localStorage.setItem(key,JSON.stringify(records))
+    temporary=null
+  }catch{temporary=records}
+}

@@ -1,3 +1,4 @@
+import {recordMatch} from './history.js'
 import {announcement} from './announcements.js'
 import {pauseMenu} from './pause.js'
 import {enemyPortraits} from './portraits.js'
@@ -432,7 +433,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(dragTarget)g.input.preview=g.portraitAim(dragTarget)
     portraits.update(aimOwner!=null,dragTarget)
     view.render()
-    if(g.winner!==null){showScores();if(g.winner===0)sound('clear');return}
+    if(g.winner!==null){recordMatch(g);showScores();if(g.winner===0)sound('clear');return}
     if(now<nextHud)return
     nextHud=now+100
     announce()

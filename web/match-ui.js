@@ -1,6 +1,6 @@
 import {combatReport} from './announcements.js'
 import {bossName} from './river.js'
-import {items} from './equipment.js'
+import {items,wealth} from './equipment.js'
 import {art} from './heroes.js'
 import {commonSkills} from './common.js'
 
@@ -21,7 +21,7 @@ export function loading(g){
 }
 
 export const time=t=>[Math.floor(t/60),Math.floor(t%60)].map(x=>String(x).padStart(2,'0')).join(':')
-export const wealth=u=>Math.floor(u.gold+u.bag.reduce((sum,i)=>sum+items[i].price,0))
+export {wealth}
 const teamName=t=>t?'Red':'Blue'
 const sum=(players,stat)=>players.reduce((value,u)=>value+stat(u),0)
 const metrics=[
@@ -40,7 +40,7 @@ function boards(g,metric){
     const best=g.winner===null?null:mvp(team)
     const stat=metrics[metric]?.[1]
     const total=stat?sum(team,stat):0
-    const towers=g.defenses.filter(d=>d.kind==='tower'&&d.team!==t&&!d.hp).length
+    const towers=g.towers?.[t]??g.defenses.filter(d=>d.kind==='tower'&&d.team!==t&&!d.hp).length
     return `<section class="board">
       <header><b>${teamName(t)} team</b><span>${towers} towers</span><strong>${sum(team,wealth).toLocaleString('en-US')} gold</strong></header>
       ${team.map(u=>`<div class="${u===g.player?'you':''}">
@@ -91,7 +91,7 @@ export function scoreboard(dialog,g,actions){
     </header>
     <nav>${['Overview','Statistics','Objectives','Combat'].map((label,i)=>`<button data-panel="${i}">${i===1||i===2?`<img src="assets/${i===1?'stats':'record'}.png" alt="">`:''}${label}</button>`).join('')}</nav>
     <div class="report"></div>
-    <footer>${done?'<button id="lobby">Lobby</button><button id="leave">Hero selection</button><button class="gold" id="replay">Play again</button>':'<small>Kills / Deaths / Assists</small><button class="gold" id="resume">Resume</button>'}</footer>
+    <footer>${actions.back?'<button id="backHistory" class="gold">Back to history</button>':done?'<button id="lobby">Lobby</button><button id="leave">Hero selection</button><button class="gold" id="replay">Play again</button>':'<small>Kills / Deaths / Assists</small><button class="gold" id="resume">Resume</button>'}</footer>
   </section>`
   const report=dialog.querySelector('.report')
   const tabs=[...dialog.querySelectorAll('[data-panel]')]
@@ -112,9 +112,9 @@ export function scoreboard(dialog,g,actions){
   }
   tabs.forEach((b,i)=>b.onclick=()=>select(i))
   select(0)
-  for(const [id,fn] of Object.entries({resume:actions.resume,leave:actions.heroes,lobby:actions.home,replay:actions.again})){
+  for(const [id,fn] of Object.entries({backHistory:actions.back,resume:actions.resume,leave:actions.heroes,lobby:actions.home,replay:actions.again})){
     const button=dialog.querySelector('#'+id)
     if(button)button.onclick=fn
   }
-  dialog.showModal()
+  if(!dialog.open)dialog.showModal()
 }

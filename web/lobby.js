@@ -1,3 +1,4 @@
+import {showHistory} from './history-ui.js'
 import {soundEnabled,unlock} from './audio.js'
 import {equipment} from './shop.js'
 import {art} from './heroes.js'
@@ -33,11 +34,13 @@ export function lobby(root,dialog,pick,draft,help){
     <nav>
       <button id="heroes"><img src="assets/lobby-heroes.png" alt="">Heroes</button>
       <button id="equipment"><img src="assets/lobby-equipment.png" alt="">Equipment</button>
+      <button id="history"><img src="assets/record.png" alt="">History</button>
       <button id="guide"><img src="assets/lobby-battle.png" alt="">How to play</button>
     </nav>`
   const $=s=>root.querySelector(s)
   $('#play').onclick=()=>draft()
   $('#heroes').onclick=$('.profile').onclick=()=>draft(true)
+  $('#history').onclick=()=>showHistory(dialog)
   $('#guide').onclick=$('.help').onclick=help
   $('#settings').onclick=()=>{
     dialog.innerHTML=`<form method="dialog" class="settings">

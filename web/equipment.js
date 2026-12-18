@@ -92,6 +92,8 @@ export const items=catalog.map(([id,name,price,stats,recipe=[],active])=>{
   const category=roam?'Roam':jungle?'Jungle':id===11110?'Physical':['Physical','Magic','Defense','Boots'][Math.floor(id/100)-11]
   return {name,price,jungle,roam,note:[note+passive,jungle&&jungleNote(jungle),roam?.note].filter(Boolean).join(' · '),stats,id,category,recipe,icon:'assets/items/'+id+'.png'}
 })
+// A saved report keeps the original value across balance updates.
+export const wealth=u=>u.value??Math.floor(u.gold+u.bag.reduce((sum,i)=>sum+items[i].price,0))
 export const indexOf=id=>items.findIndex(item=>item.id===id)
 
 export function quote(u,i){
