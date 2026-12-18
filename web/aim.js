@@ -1,9 +1,11 @@
+import {destination} from './lu-bu.js'
 import {commonSkills} from './common.js'
 // Distances are measured on the ground plane. A short drag moves an area
 // spell partway towards its maximum range, while skillshots retain full reach.
 const line=(reach,width)=>({kind:'line',reach,width})
 const area=(width,reach=9)=>({kind:'area',reach,width})
 const self=reach=>({kind:'self',reach})
+const sector=reach=>({kind:'sector',reach})
 const dash=reach=>({kind:'dash',reach})
 const kits={
   110:[area(4),self(5),line(24,2.5)],
@@ -18,7 +20,7 @@ const kits={
   112:[area(3.5),line(140,1.5),line(32,7)],
   114:[self(3),line(5,3),self(5)],
   117:[dash(5),area(3.5,4),self(5)],
-  123:[line(6,5),line(8,6),area(6)],
+  123:[sector(6),sector(8),{...area(6),snap:destination}],
   142:[line(15,2.4),line(14,1.6),line(19,2)],
   152:[area(3.6),area(3.5),area(6)],
   153:[self(4.5),line(14,1.4),line(9,2)],
@@ -53,12 +55,20 @@ export function indicators(){
       const d=spec.reach
       image('range',-d,-d,2*d,2*d)
       if(spec.kind==='area'){
-        const offset=axis=>Math.min(98,Math.max(2,player[axis]+aim[axis]*r))-player[axis]
+        const axis=k=>Math.min(98,Math.max(2,player[k]+aim[k]*r))
+        const target={x:axis('x'),y:axis('y')}
+        const point=spec.snap?spec.snap(player,target):target
+        const offset=k=>point[k]-player[k]
         image('zone',offset('x')-w,offset('y')-w,w*2,w*2)
       }
     }else{
       ctx.rotate(Math.atan2(aim.y,aim.x))
-      if(spec.kind==='line'){
+      if(spec.kind==='sector'){
+        ctx.beginPath()
+        ctx.rect(0,-r,r,2*r)
+        ctx.clip()
+        image('zone',-r,-r,2*r,2*r)
+      }else if(spec.kind==='line'){
         ctx.rotate(-Math.PI/2)
         image('line',-1.5*w,0,3*w,Math.min(r,24))
       }else image('arrow',0,-.75,r,1.5)

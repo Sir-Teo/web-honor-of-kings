@@ -1,3 +1,4 @@
+import {castHalberd} from './lu-bu.js'
 import {castIce} from './zhaojun.js'
 // Additional hero kits share the simulation clock, targeting and damage rules.
 export const dist=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y)
@@ -197,8 +198,8 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
         u.rageEnd=t+6
         u.range=u.hero.range+.35*u.rage
       }
-      rage(2*Number(u.stun>t)+2*Number(u.silence>t)+Number(u.slow>t||u.chill>t||u.frostEnd>t))
-      Object.assign(u,{stun:0,silence:0,slow:0,chill:0,frostEnd:0,frozen:0})
+      rage(2*Number(u.stun>t)+2*Number(u.silence>t)+Number(u.slow>t||u.chill>t||u.frostEnd>t||u.halberdSlow>t))
+      Object.assign(u,{stun:0,silence:0,slow:0,chill:0,frostEnd:0,halberdSlow:0,frozen:0})
       if(!i){u.rush=t+3;u.empowered=t+4}
       if(i===1){
         const count=burst(u,4,(350+rank*70+1.1*bonus)/power,0,2)
@@ -308,44 +309,9 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
     case 152:
       castIce(g,u,i,at,area,hit)
       break
-    case 123:{
-      const sweep=(r,leap)=>{
-        const list=area(u,r).filter(e=>leap||front(u,e,v)>=0)
-        if(list.some(e=>e.hero))u.enchant=g.time+8
-        else if(!leap)u.enchant=0
-        ring(u,r)
-        for(const e of list)if(hit(e,leap?3.5:3,leap?1:0)&&u.enchant>g.time)restore(g,u,130)
-      }
-      if(!i)sweep(6,false)
-      if(i===1){
-        const souls=area(u,8).filter(e=>front(u,e,v)>=0&&hit(e,.55,0,3))
-        ring(u,8)
-        if(souls.length){
-          shield(Math.min(3,souls.length)*(350+.07*(u.max-u.hero.hp)),5)
-          for(let j=1;j<=4;j++)after(j,()=>{
-            const n=u.shield*.25;u.shield-=n;restore(g,u,n*.5)
-          })
-        }
-      }
-      if(i===2){
-        u.indomitable=t+.7
-        ring(at,6,.65)
-        after(.65,()=>{
-          dash(range)
-          sweep(6,true)
-          const center={x:u.x,y:u.y}
-          u.arena={center,until:g.time+6}
-          const crossed=new Set()
-          for(let j=0;j<24;j++)after(j*.25,()=>{
-            if(j%4===0)ring(center,6,1)
-            for(const e of area(center,6.7))if(dist(center,e)>5.3&&!crossed.has(e)){
-              hit(e,.75,0,2);crossed.add(e)
-            }
-          })
-        })
-      }
+    case 123:
+      castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,color})
       break
-    }
     case 114:
       if(!i){shield(650+.16*(u.max-u.hero.hp),3);u.hasteUntil=t+3;u.slam=t+4}
       if(i===1){

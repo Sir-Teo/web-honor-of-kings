@@ -10,7 +10,7 @@ export function pursuit(g,u,v){
 }
 
 export function clearSlows(u){
-  u.bombSlow=u.grenadeSlow=u.mirrorUntil=u.vaultSlow=u.dryadSlow=u.slamSlow=u.slow=u.frostEnd=u.chill=u.featherSlow=u.siegeSlow=u.sunSlow=0
+  u.bombSlow=u.grenadeSlow=u.mirrorUntil=u.vaultSlow=u.dryadSlow=u.slamSlow=u.slow=u.frostEnd=u.halberdSlow=u.chill=u.featherSlow=u.siegeSlow=u.sunSlow=0
 }
 
 export function protectingWinds(g,u){

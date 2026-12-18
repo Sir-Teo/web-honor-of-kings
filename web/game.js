@@ -1,3 +1,4 @@
+import {advanceHalberd,basicRecovery} from './lu-bu.js'
 import {iceShield,iceDamage,chill,frostPenalty} from './zhaojun.js'
 import {firstWave,waveInterval,deployWave} from './waves.js'
 import {sampleEconomy} from './economy.js'
@@ -143,7 +144,7 @@ export class Match{
       return false
     }
     if(this.winner!==null||!alive(u)||u.stun>t||u.silence>t||u.beam>t||
-      u.vault||u.oak||u.tremor||u.magma||u.star?.returnAt>t||u.rising>t||u.chargingAt!=null||this.portal.channel?.u===u)return false
+      u.halberd||u.vault||u.oak||u.tremor||u.magma||u.star?.returnAt>t||u.rising>t||u.chargingAt!=null||this.portal.channel?.u===u)return false
     if(u===this.player)this.input.order=null
     u.route=null
     u.landedAt=null
@@ -349,7 +350,7 @@ export class Match{
     if(v.siege&&u.kind==='tower')damage*=v.vanguard?.5:.65
     const t=this.time
     if(u.hero?.id===123&&u.enchant>t&&!buildings(v))pure=true
-    if(v.arena?.until>t&&dist(v,v.arena.center)<=6&&!pure)damage*=.8
+    const arenaDefense=v.arena?.until>t&&dist(v,v.arena.center)<=6?v.arena.defense:0
     if(u.hero?.id===117&&!buildings(v)&&!(v.stoneUntil>t||v.indomitable>t)&&this.sample([true,false])){
       v.stun=Math.max(v.stun,t+.75);v.stoneUntil=t+8
     }
@@ -363,8 +364,8 @@ export class Match{
       if(v.frozen>t&&u.ranks[1])damage+=120+30*u.ranks[1]+.2*(u.magic||0)
     }
     if(v.armorUntil>t&&!pure)damage=Math.max(0,damage-60)
-    if((v.bonus||v.auraDefense||v.wardEnd>t)&&!pure&&!buildings(u)){
-      const defense=((magic?v.bonus?.resist:v.bonus?.armor)||0)+(v.wardEnd>t?v.ward:0)+(v.auraDefense||0)
+    if((arenaDefense||v.bonus||v.auraDefense||v.wardEnd>t)&&!pure&&!buildings(u)){
+      const defense=arenaDefense+((magic?v.bonus?.resist:v.bonus?.armor)||0)+(v.wardEnd>t?v.ward:0)+(v.auraDefense||0)
       const pierce=(magic?u.bonus?.penetration:u.bonus?.pierce)||0
       damage*=600/(600+defense*(1-Math.max(pierce/100,u.hero?.id===123?.35:0)))
     }
@@ -445,6 +446,7 @@ export class Match{
     if(v.hero||v.wild)v.defeat={at:t,armored:v.armorUntil>t,legacy:v.legacyUntil>t,visible:!this.concealed(v,this.player.team)}
     v.rageUntil=v.guardUntil=v.weakenedUntil=v.sprintUntil=0
     if(v===this.player||v===this.input.lock?.target)this.input.lock=null
+    v.halberd=v.arena=null;v.enchant=v.halberdSlow=v.frostEnd=0
     v.oak=v.vault=null;v.vaultSpeed=v.vaultSlow=v.stormStrike=0
     v.magma=v.tremor=null;v.ramHits=v.slamSlow=v.dryadSlow=v.nextBolt=v.winds=0
     v.charge=v.valiantUntil=v.whirlUntil=v.launchedUntil=0
@@ -525,7 +527,7 @@ export class Match{
     }
   }
   attack(u,v){
-    if(this.time<u.next||!v||u.busy>this.time)return
+    if(u.halberd||this.time<u.next||!v||u.busy>this.time)return
     const t=this.time
     if(u.hero)u.exposed=t+1
     u.leap=null
@@ -646,7 +648,7 @@ export class Match{
   useCommon(u,aim){
     const t=this.time,key=u.common
     if(this.winner!==null||!alive(u)||u.commonReady>t)return false
-    if(u.vault||u.oak||u.star?.returnAt>t)return false
+    if(u.halberd||u.vault||u.oak||u.star?.returnAt>t)return false
     if(key!=='cleanse'&&(u.stun>t||u.silence>t||u.beam>t))return false
     const skill=commonSkills[key]
     if(!skill)return false
@@ -770,7 +772,7 @@ export class Match{
       return true
     }
     if(!alive(u)||id!==129&&(u.stun>t||u.silence>t)||u.beam>t||!u.ranks[i])return false
-    if(u.oak||u.vault||u.tremor&&i!==0)return false
+    if(u.halberd||u.oak||u.vault||u.tremor&&i!==0)return false
     if(id===538&&u.star?.returnAt>t&&i!==2)return false
     if(id===110&&i===2&&u.volley)return scatter(this,u)
     const bonusCast=this.canRecast(u,i)
@@ -1000,7 +1002,7 @@ export class Match{
     const rally=u.rallyUntil>t?1+(u.heroCombat>=u.rallyFrom?.2:u.rallyRate):1
     const speed=rally*monkeySpeed*(u.stormStrike>t?1.05:1)*rush*winds*(u.hero?markedSpeed(this,u):1)*(u.valiantUntil>t?1.3:1)*wing*boost*blaze*haste*charge*(u.volley?.end>t?1.2:1)
     const ordnance=Math.max(u.grenadeSlow>t?u.grenadeRate:0,u.bombSlow>t?u.bombRate:0)
-    const slow=(1-frostPenalty(u,t))*(1-ordnance)*(u.mirrorUntil>t?1-u.mirrorRate:1)*(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
+    const slow=(u.halberdSlow>t?1-u.halberdRate:1)*(1-frostPenalty(u,t))*(1-ordnance)*(u.mirrorUntil>t?1-u.mirrorRate:1)*(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
       (u.chill>t?1-.15*u.chillStacks:1)*(u.slow>t?.55:1)
     const movement=(sprint?(1+slow)/2:slow)*(u.slow>t?1:u.hasteUntil>t?1.45:u.breeze>t?1.25:1)
     travel(u,v,dt*u.speed*speed*movement*(u.rush>t?1+.2*(u.rush-t):1)*(u.hymn>t?1+.175*(u.hymn-t):1)*(u.healSpeed>t?1.15:1))
@@ -1105,6 +1107,11 @@ export class Match{
     if(this.scouts.length)this.scouts=this.scouts.filter(s=>s.until>t)
     if(t+1e-8>=this.wave)this.spawnWave()
     for(const u of this.heroes)if(u.hp&&(u.magma||u.tremor))advanceLianPo(this,u,dt)
+    for(const u of this.heroes)if(u.hp&&u.hero.id===123){
+      if(u.halberd)advanceHalberd(u,t)
+      if(u.arena?.until>t)u.arena.check()
+      else u.arena=null
+    }
     const work=this.queue;this.queue=[]
     for(const job of work)if(job.u.life===job.life){
       if(job.at<=t)job.fn();else this.queue.push(job)
@@ -1131,7 +1138,7 @@ export class Match{
         if(s.u.outburst>t&&s.u.hp&&before>v.hp&&!buildings(v))
           restore(this,s.u,s.u.intensity*(30+.2*(before-v.hp)))
         if(s.ice&&!buildings(v))chill(s.u,v,t)
-        if(s.u.enchant>t&&alive(s.u)&&!buildings(v))restore(this,s.u,80)
+        if(s.u.enchant>t&&alive(s.u)&&!buildings(v))restore(this,s.u,basicRecovery(s.u))
         if(!s.secondary&&s.u.crimson>t&&alive(v)&&!buildings(v)&&!v.returning&&!(v.invulnerable>t||v.immune>t)){
           if(!(v.indomitable>t)){v.chillStacks=v.chill>t?2:1;v.chill=t+2}
           v.burn={owner:s.u,next:v.burn?.next??t+1,left:2}
@@ -1239,7 +1246,7 @@ export class Match{
           u.face={x:Math.cos(heading),y:Math.sin(heading)}
         }
       }
-      if(u.vault||u.oak||u.tremor||u.magma||t<u.stun||t<u.beam||u.star?.returnAt>t||this.portal.channel?.u===u)continue
+      if(u.halberd||u.vault||u.oak||u.tremor||u.magma||t<u.stun||t<u.beam||u.star?.returnAt>t||this.portal.channel?.u===u)continue
       if(u===this.player){
         if(this.input.move.x||this.input.move.y||this.input.attack)this.input.order=null
         if(this.input.order)this.followOrder(dt)

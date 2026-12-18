@@ -1,3 +1,4 @@
+import {landing} from './lu-bu.js'
 import {waveTypes} from './waves.js'
 import {smiteTarget} from './common.js'
 import {spearCount,spearForms} from './ying.js'
@@ -244,6 +245,7 @@ export async function field(root,game,report=()=>{}){
           }
           if(m.last!==a||legacy!==m.activeForm){m.last=a;m.since=t;m.activeForm=legacy}
           let elapsed=t-(defeat?defeat.at:m.since)
+          if(u.hero?.id===123&&a==='Spell3_1')elapsed=t-u.halberdStart
           if(m.nimbus){
             m.nimbus.visible=false
             if(u.nimbus){
@@ -282,6 +284,23 @@ export async function field(root,game,report=()=>{}){
     }
     const [left,top]=screen({x:0,y:0})
     radar.draw(ctx,left,top,100*s,100*s*aspect)
+    for(const u of game.heroes){
+      if(!u.halberd&&!u.arena)continue
+      const center=u.halberd?.to||u.arena.center
+      if(!inSight(game,center,player.team))continue
+      const point=screen(center),color=colors[u.team]
+      ctx.save()
+      ctx.globalAlpha=u.halberd?.85:Math.min(.9,u.arena.until-t)
+      ring(...point,6*s,color,3)
+      if(u.halberd){
+        const progress=(t-u.halberd.start)/landing
+        ring(...point,6*s*(1-progress),color,2)
+      }else{
+        ctx.globalAlpha*=.24
+        ring(...point,6*s,color,1.2*s)
+      }
+      ctx.restore()
+    }
     if(winter)for(const f of game.fx){
       if(!['winter','prison','frost'].includes(f.kind)||!inSight(game,f.p,player.team))continue
       const [x,y]=screen(f.p),a=(t-f.start)/f.duration
@@ -448,6 +467,11 @@ export async function field(root,game,report=()=>{}){
       const a=(t-f.start)/f.duration
       const [x,y]=screen(f.p,1)
       ctx.globalAlpha=1-a
+      if(f.kind==='sector'){
+        ctx.save()
+        drawAim(ctx,screen(f.p),s,aspect,{kind:'sector',reach:f.r},f.end,player)
+        ctx.restore()
+      }
       if(f.kind==='seal'){
         const [cx,cy]=screen(f.p)
         ctx.globalAlpha=Math.min(1,(1-a)*6)

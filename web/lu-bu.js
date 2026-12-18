@@ -1,0 +1,89 @@
+import {open} from './nav.js'
+
+// In the 30 fps Spell3_1 track Bip001 lifts after frame 16 and reaches
+// standing height again on frame 42. Horizontal travel follows that window.
+export const lift=16/30,landing=42/30
+export function destination(start,end){
+  if(open(end.x,end.y))return end
+  const steps=Math.ceil(Math.hypot(end.x-start.x,end.y-start.y)*8)
+  for(let i=1;i<steps;i++){
+    const x=end.x+(start.x-end.x)*i/steps,y=end.y+(start.y-end.y)*i/steps
+    if(open(x,y))return {x,y}
+  }
+  return {x:start.x,y:start.y}
+}
+
+export function advanceHalberd(u,t){
+  const {from,to,start,land}=u.halberd
+  const progress=Math.max(0,Math.min(1,(t-start-lift)/(landing-lift)))
+  u.x=from.x+(to.x-from.x)*progress
+  u.y=from.y+(to.y-from.y)*progress
+  if(t+1e-8>=start+landing){
+    Object.assign(u,to)
+    u.halberd=null
+    land()
+  }
+}
+
+const extraHealth=u=>u.bonus?.health||0
+export const basicRecovery=u=>80+80*(u.level-1)/14+.013*extraHealth(u)
+
+export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,color}){
+  const t=g.time,rank=u.ranks[i]-1
+  const forward=e=>(e.x-u.x)*v.x+(e.y-u.y)*v.y>=0
+  const slow=(e,duration,rate)=>{
+    if(e.indomitable>g.time||!e.hp)return
+    e.halberdSlow=g.time+duration*(e.rageUntil>g.time?.85:1)
+    e.halberdRate=rate
+  }
+  const sweep=leap=>{
+    const targets=area(u,6).filter(e=>leap||forward(e))
+    if(targets.some(e=>e.hero&&!(e.invulnerable>g.time)))u.enchant=g.time+8
+    else if(!leap)u.enchant=0
+    const damage=leap?650+325*rank+2.4*bonus:600+120*rank+2*bonus
+    const heal=130+(leap?65:26)*rank+.025*extraHealth(u)
+    for(const e of targets){
+      if(!hit(e,0,leap?1:0,0,false,damage))continue
+      if(leap&&e.hp&&!(e.indomitable>g.time)){
+        e.launchDuration=1;e.launchedUntil=g.time+1
+      }
+      if(u.enchant>g.time&&(!leap||e.hero))restore(g,u,heal)
+    }
+  }
+  if(i!==2){
+    g.effect('sector',start,v,color,.35,i?8:6)
+    if(!i)return sweep(false)
+    let souls=0
+    for(const e of area(u,8))if(forward(e)&&hit(e,0,0,0,false,100+20*rank+.35*bonus)){
+      slow(e,3,.15+.03*rank)
+      souls++
+    }
+    if(!souls)return
+    shield(Math.min(3,souls)*(350+70*rank+.07*extraHealth(u)),5)
+    const expiry=u.shieldUntil
+    for(let j=1;j<=4;j++)g.later(u,j,()=>{
+      if(u.shieldUntil!==expiry)return
+      const n=u.shield*.25
+      u.shield-=n
+      restore(g,u,n*.5)
+    })
+    return
+  }
+  const center=destination(start,at)
+  u.indomitable=Math.max(u.indomitable||0,t+landing)
+  u.busy=t+58/30
+  u.halberdStart=t
+  u.halberd={start:t,from:start,to:center,land(){
+    sweep(true)
+    const crossed=new Set()
+    u.arena={center,until:g.time+6,defense:150+75*rank,check(){
+      for(const e of area(center,6.6)){
+        if(crossed.has(e)||Math.hypot(e.x-center.x,e.y-center.y)<5.4)continue
+        crossed.add(e)
+        if(!hit(e,0,0,0,false,150+75*rank+.75*bonus))continue
+        slow(e,2,.3+.15*rank)
+        if(e.hero)restore(g,u,130+65*rank+.025*extraHealth(u))
+      }
+    }}
+  }}
+}
