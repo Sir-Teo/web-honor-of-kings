@@ -3164,6 +3164,141 @@
       530
     ]
   },
+  "map-supply.png": {
+    "atlas": "MiniMap_Atlas",
+    "rect": [
+      165,
+      119,
+      185,
+      139
+    ]
+  },
+  "map-tower1-blue.png": {
+    "atlas": "MiniMap_Atlas",
+    "rect": [
+      657,
+      765,
+      688,
+      815
+    ]
+  },
+  "map-tower1-red.png": {
+    "atlas": "MiniMap_Atlas",
+    "rect": [
+      759,
+      803,
+      790,
+      853
+    ]
+  },
+  "map-tower2-blue.png": {
+    "atlas": "MiniMap_Atlas",
+    "rect": [
+      589,
+      809,
+      622,
+      859
+    ]
+  },
+  "map-tower2-red.png": {
+    "atlas": "MiniMap_Atlas",
+    "rect": [
+      436,
+      883,
+      469,
+      933
+    ]
+  },
+  "map-tower3-blue.png": {
+    "atlas": "MiniMap_Atlas",
+    "rect": [
+      416,
+      938,
+      443,
+      988
+    ]
+  },
+  "map-tower3-red.png": {
+    "atlas": "MiniMap_Atlas",
+    "rect": [
+      115,
+      1091,
+      140,
+      1141
+    ]
+  },
+  "map-base-blue.png": {
+    "atlas": "MiniMap_Atlas",
+    "rect": [
+      219,
+      912,
+      265,
+      956
+    ]
+  },
+  "map-base-red.png": {
+    "atlas": "MiniMap_Atlas",
+    "rect": [
+      649,
+      714,
+      695,
+      758
+    ]
+  },
+  "map-danger.png": {
+    "atlas": "MiniMap_Atlas",
+    "rect": [
+      875,
+      805,
+      899,
+      869
+    ]
+  },
+  "map-rocket-blue.png": {
+    "atlas": "MiniMap_Atlas",
+    "rect": [
+      836,
+      532,
+      932,
+      581
+    ]
+  },
+  "map-rocket-red.png": {
+    "atlas": "MiniMap_Atlas",
+    "rect": [
+      589,
+      710,
+      638,
+      806
+    ]
+  },
+  "map-arrow.png": {
+    "atlas": "MiniMap_Atlas",
+    "rect": [
+      836,
+      454,
+      944,
+      520
+    ]
+  },
+  "map-track-blue.png": {
+    "atlas": "MiniMap_Atlas",
+    "rect": [
+      962,
+      65,
+      1084,
+      114
+    ]
+  },
+  "map-track-red.png": {
+    "atlas": "MiniMap_Atlas",
+    "rect": [
+      1027,
+      0,
+      1149,
+      49
+    ]
+  },
   "bars.png": {
     "key": "cdc096307fd7251e",
     "sha256": "f3db70d40d013904d3a799a08e6be484c41cb20dc0f676cb65982dab25e67c05"
