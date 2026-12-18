@@ -378,5 +378,25 @@
     "b7ef094b852525bd",
     "Play_YunYing_QiangFa3_Attack",
     195962670
+  ],
+  "169-hit": [
+    "aef8c5689c09cc8b",
+    "Play_HouYi_Attack_Hit",
+    311411477
+  ],
+  "169-afterglow": [
+    "aef8c5689c09cc8b",
+    "Play_HouYi_Skill_B_Hit",
+    155495554
+  ],
+  "169-sun": [
+    "aef8c5689c09cc8b",
+    "Play_HouYi_Skill_C_Hit",
+    803536639
+  ],
+  "169-volley": [
+    "aef8c5689c09cc8b",
+    "Play_HouYi_Skill_A_Hit",
+    551201524
   ]
 }

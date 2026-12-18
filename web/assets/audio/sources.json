@@ -530,5 +530,33 @@
     "media": 195962670,
     "sha256": "d1afc4bfec3f12146569eb723b7bd79d7a8c8ac97bbbcac7243618e600b02595",
     "samples": 78228
+  },
+  "169-hit": {
+    "bank": "aef8c5689c09cc8b",
+    "event": "Play_HouYi_Attack_Hit",
+    "media": 311411477,
+    "sha256": "746398e23f1e3a61e4f9c9bdd8db8c84a429e6bf1d82d78fd1fd8980aadaa8d4",
+    "samples": 28352
+  },
+  "169-afterglow": {
+    "bank": "aef8c5689c09cc8b",
+    "event": "Play_HouYi_Skill_B_Hit",
+    "media": 155495554,
+    "sha256": "e502938ffcd9b0fa2df1f47c4e0cbd46d67cf8a47cd9b9b08b7d9ecc8e0b69a1",
+    "samples": 25008
+  },
+  "169-sun": {
+    "bank": "aef8c5689c09cc8b",
+    "event": "Play_HouYi_Skill_C_Hit",
+    "media": 803536639,
+    "sha256": "a8108d1d7220a567e23d879e08a81d8edcb98afb8fd1a6ecdec0f3fba22d370d",
+    "samples": 21943
+  },
+  "169-volley": {
+    "bank": "aef8c5689c09cc8b",
+    "event": "Play_HouYi_Skill_A_Hit",
+    "media": 551201524,
+    "sha256": "1257ad4a3414ea3b6b6a541563f4cf01e41c855cd4f37732e626be8b638a9cae",
+    "samples": 29606
   }
 }

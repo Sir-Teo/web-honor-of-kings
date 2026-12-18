@@ -207,6 +207,10 @@
     "key": "a589c1865776fdc1",
     "sha256": "6a35665e21f7e50fb193655723a3be47bebfccfb5408b45e6641084262a59870"
   },
+  "skills/169-passive.png": {
+    "key": "31bd698a4321dae5",
+    "sha256": "f67db667bea68a243278b014eb971baa2dbdc75ffd735035d48d91fb6dfc580c"
+  },
   "items/1411.png": {
     "key": "eecb1cbebc31f6aa",
     "sha256": "6384a3d9ecaceeae99146b36a4c8d481566f2cae624020e409703c61e86c9c4e"
@@ -1390,6 +1394,10 @@
   "169-stun.json": {
     "key": "b18812b6c3697531",
     "sha256": "b3d317edbf1e83d76d5c43685393f87c13e1e91aa31610de48abd298e0f094fa"
+  },
+  "169-atk2.json": {
+    "key": "cab7246d18767ea1",
+    "sha256": "ee28835a923c1e1c193dc680308d184fa6bff6c0f5791140bba21d4936174519"
   },
   "174.png": {
     "key": "dd794c16efd796fc",
