@@ -1,0 +1,52 @@
+// A context is opened only from a user gesture. Delayed fetches from a
+// previous screen are invalidated when that screen is closed.
+let context,enabled=true,epoch=0
+const buffers=new Map(),playing=new Set(),last=new Map()
+export const voiced=new Set([105,142,169,538])
+export function unlock(){
+  if(!enabled)return
+  try{
+    context??=new AudioContext()
+    if(context.state!=='running')context.resume().catch(()=>{})
+  }catch{}
+}
+export function stopSounds(){
+  epoch++
+  for(const node of playing)node.stop()
+  playing.clear()
+  last.clear()
+}
+export function soundEnabled(value){
+  enabled=value
+  if(!enabled)stopSounds()
+}
+export async function sound(key,volume=.35){
+  if(!enabled||!context||document.hidden)return
+  const now=performance.now()
+  if(now-(last.get(key)??-Infinity)<120)return
+  last.set(key,now)
+  const token=epoch
+  try{
+    if(!buffers.has(key)){
+      buffers.set(key,fetch('./assets/audio/'+key+'.wav').then(r=>{
+        if(!r.ok)throw Error('Missing sound '+key)
+        return r.arrayBuffer()
+      }).then(data=>context.decodeAudioData(data)))
+    }
+    const buffer=await buffers.get(key)
+    if(token!==epoch||document.hidden||context.state!=='running')return
+    const node=context.createBufferSource(),gain=context.createGain()
+    gain.gain.value=volume
+    node.buffer=buffer
+    node.connect(gain).connect(context.destination)
+    if(playing.size>=8){
+      const oldest=playing.values().next().value
+      oldest.stop();playing.delete(oldest)
+    }
+    playing.add(node)
+    node.onended=()=>{playing.delete(node);node.disconnect();gain.disconnect()}
+    node.start()
+  }catch{
+    buffers.delete(key)
+  }
+}

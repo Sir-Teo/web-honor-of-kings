@@ -29,7 +29,8 @@ const home=t=>lanes[1][8*t]
 const buildings=u=>u.kind==='tower'||u.kind==='base'
 const laneFor={106:1,109:1,166:0,142:1,169:2,105:2,538:0,174:2,167:0}
 export class Match{
-  constructor(pick,settings={}){
+  constructor(pick,settings={},onSound=null){
+    this.onSound=onSound
     this.settings=settings
     this.seed=12345
     this.time=0;this.units=[];this.fx=[];this.shots=[];this.queue=[];this.score=[0,0];this.wave=0;this.winner=null
@@ -122,6 +123,11 @@ export class Match{
     }
     return best
   }
+  cue(u,key){
+    if(!this.onSound)return
+    const volume=u===this.player?1:.55*Math.max(0,1-dist(u,this.player)/18)
+    if(volume>0)this.onSound(key,volume)
+  }
   sample(list){
     this.seed=(Math.imul(this.seed,1664525)+1013904223)>>>0
     return list[Math.floor(this.seed/4294967296*list.length)]
@@ -165,6 +171,7 @@ export class Match{
     if(alive(v))return
     v.life++;v.captivated=0;v.mark=null;v.burn=null
     if(v.buff){
+      this.cue(v,v.buff+"-dead")
       v.deadUntil=this.time+90
       v.aggro=null
       u.gold+=102;u.xp+=180
@@ -186,6 +193,7 @@ export class Match{
         if(!u.hero&&(!killer||time>=v.attackers.get(killer)))killer=hero
       }
       if(killer)killer.kills++
+      if(killer===this.player)this.cue(killer,'kill')
       if(killer||!u.buff)this.score[killer?.team??u.team]++
       for(const buff of ['azure','crimson']){
         if(killer&&alive(killer)&&v[buff]>this.time)killer[buff]=this.time+70
@@ -196,6 +204,7 @@ export class Match{
       this.notice((killer?.hero.name||(u.buff?'Golem':u.kind))+' defeated '+v.hero.name)
     }else if(v.kind==='tower')this.notice((v.team?'Enemy':'Allied')+' tower destroyed')
     for(const a of this.heroes)if(a.team===u.team&&(a===u||v.kind==='tower'||dist(v,a)<17)){
+      if(a===this.player&&!v.hero)this.cue(a,v.kind==='tower'?'large':'gold')
       a.gold+=v.hero?160:v.kind==='tower'?120:48
       a.xp+=v.hero?160:65
     }
@@ -206,6 +215,7 @@ export class Match{
     u.face=dir(u,v);u.recall=0
     u.next=t+u.interval*(u.frenzy>t?.65:1)/(u.spirit===100?1.3:1)
     u.action='Atk1';u.busy=t+.5
+    if(u.hero||u.buff)this.cue(u,(u.buff||u.hero.id)+'-attack')
     let power=u.atk
     if(u.hero?.id===167){
       if(u.empowered>t){
@@ -273,6 +283,12 @@ export class Match{
       return false
     }
     u.mana-=u.hero.cost[i]
+    this.cue(u,id+'-'+i)
+    if(id===105&&i===2){
+      this.later(u,.55,()=>this.cue(u,'105-3'))
+      this.later(u,1.1,()=>this.cue(u,'105-4'))
+    }
+    if(id===538&&i===2)this.later(u,.55,()=>this.cue(u,'538-3'))
     u.recall=0;u.face=v;u.action=action(u.hero,i);u.busy=t+.65
     u.cd[i]=t+this.cooldown(u,i)
     const power=(u.atk+u.level*13)*(1+.09*(u.ranks[i]-1))
@@ -443,6 +459,7 @@ export class Match{
       if(t<u.deadUntil)return
       u.max=3300+Math.floor((t-30)/30)*320
       Object.assign(u,u.spawn,{hp:u.max,aggro:null,returning:false,action:'Idle'})
+      this.cue(u,u.buff+'-born')
     }
     const enemy=u.aggro
     if(enemy&&(!alive(enemy)||dist(enemy,u.spawn)>12||dist(u,u.spawn)>9)){
@@ -533,7 +550,10 @@ export class Match{
 
         }
         if(u.points&&(u!==this.player||this.settings.auto!==false&&t>=u.autoAt))this.autoUpgrade(u)
-        if(!alive(u)&&t>=u.deadUntil)Object.assign(u,u.spawn,{hp:u.max,mana:u.maxMana,step:u.team?7:1,retreat:false})
+        if(!alive(u)&&t>=u.deadUntil){
+          Object.assign(u,u.spawn,{hp:u.max,mana:u.maxMana,step:u.team?7:1,retreat:false})
+          if(u===this.player)this.cue(u,'revive')
+        }
         if(!alive(u))continue
         if(t>u.shieldUntil)u.shield=0
         if(u.recall&&t>=u.recall){Object.assign(u,u.spawn);u.recall=0}

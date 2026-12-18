@@ -1,3 +1,4 @@
+import {sound,stopSounds,voiced} from './audio.js'
 import {settings} from './lobby.js'
 import {Match,items,unit} from './game.js'
 import {field} from './field.js'
@@ -5,7 +6,10 @@ import {art} from './heroes.js'
 
 const time=t=>[Math.floor(t/60),Math.floor(t%60)].map(x=>String(x).padStart(2,'0')).join(':')
 export async function start(root,dialog,pick,leave){
-  const g=new Match(pick,settings),p=g.player
+  const g=new Match(pick,settings,(key,volume)=>{
+    if(/^\d/.test(key)&&!voiced.has(Number(key.split('-')[0])))return
+    sound(key,volume*.35)
+  }),p=g.player
   const events=new AbortController(),signal=events.signal
   const $=s=>root.querySelector(s)
   root.className='battle'
@@ -24,6 +28,7 @@ export async function start(root,dialog,pick,leave){
   let view,raf,paused=true,last=performance.now(),acc=0,joystick,attack,aimOwner,mouseAim
   const held=new Set(),skills=[...root.querySelectorAll('.spell')]
   function quit(){
+    stopSounds()
     events.abort();cancelAnimationFrame(raf);view?.dispose();dialog.close();leave()
   }
   $('.loading button').onclick=quit
@@ -44,7 +49,7 @@ export async function start(root,dialog,pick,leave){
     dialog.close();last=performance.now();paused=false
   }
   function menu(title,content,extra=''){
-    paused=true;clear()
+    paused=true;clear();stopSounds()
     dialog.innerHTML=`<h2>${title}</h2>${content}<div class="actions">${g.winner===null?'<button class="gold" id="resume">Resume</button>':''}${extra}</div>`
     dialog.querySelector('#resume')?.addEventListener('click',resume)
     if(!dialog.open)dialog.showModal()
@@ -67,7 +72,7 @@ export async function start(root,dialog,pick,leave){
       '<button id="replay">Play again</button><button id="leave">Hero selection</button>')
     dialog.querySelector('#leave').onclick=quit
     dialog.querySelector('#replay').onclick=()=>{
-      events.abort();cancelAnimationFrame(raf);view.dispose();dialog.close();start(root,dialog,pick,leave)
+      stopSounds();events.abort();cancelAnimationFrame(raf);view.dispose();dialog.close();start(root,dialog,pick,leave)
     }
   }
   function shop(){
@@ -154,7 +159,7 @@ export async function start(root,dialog,pick,leave){
     g.input.attack=attack!=null||held.has(' ')
     while(acc>=1/30){g.tick(1/30);acc-=1/30}
     view.render()
-    if(g.winner!==null){options();return}
+    if(g.winner!==null){options();if(g.winner===0)sound('clear');return}
     if(now<nextHud)return
     nextHud=now+100
     $('#score').innerHTML=`<b>${g.score[0]}</b> &nbsp; ${time(g.time)} &nbsp; <b>${g.score[1]}</b>`

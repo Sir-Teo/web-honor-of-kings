@@ -1,14 +1,16 @@
+import {soundEnabled,unlock} from './audio.js'
 import {items} from './game.js'
 import {art} from './heroes.js'
 
 const key='hok.preferences'
-export const settings={quality:'standard',target:'default',numbers:true,auto:true,order:-1}
+export const settings={quality:'standard',target:'default',sound:true,numbers:true,auto:true,order:-1}
 try{
   const saved=JSON.parse(localStorage.getItem(key))
   for(const k of Object.keys(settings)){
     if(typeof saved?.[k]===typeof settings[k])settings[k]=saved[k]
   }
 }catch{}
+soundEnabled(settings.sound)
 function save(){
   try{localStorage.setItem(key,JSON.stringify(settings))}catch{}
 }
@@ -45,6 +47,7 @@ export function lobby(root,dialog,pick,draft,help){
       <label>Target priority<select name="target">
         <option value="default">Prefer heroes</option><option value="near">Nearest</option><option value="weak">Lowest HP %</option>
       </select></label>
+      <label>Sound effects<input type="checkbox" name="sound"></label>
       <label>Damage numbers<input type="checkbox" name="numbers"></label>
       <label>Auto-upgrade skills<input type="checkbox" name="auto"></label>
       <button class="gold">Save</button> <button type="button">Cancel</button>
@@ -54,7 +57,7 @@ export function lobby(root,dialog,pick,draft,help){
     for(const el of fields)el[el.type==='checkbox'?'checked':'value']=settings[el.name]
     form.onsubmit=()=>{
       for(const el of fields)settings[el.name]=el.type==='checkbox'?el.checked:el.value
-      save()
+      soundEnabled(settings.sound);unlock();save()
     }
     form.querySelector('[type=button]').onclick=()=>dialog.close()
     dialog.showModal()

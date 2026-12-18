@@ -5,7 +5,7 @@ import {stat} from 'node:fs/promises'
 import {extname} from 'node:path'
 import {createGzip} from 'node:zlib'
 
-const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json',
+const types={'.wav':'audio/wav','.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json',
   '.ttf':'font/ttf','.png':'image/png','.webp':'image/webp','.bin':'application/octet-stream'}
 const server=createServer(async(req,res)=>{
   const path=req.url.split('?')[0]

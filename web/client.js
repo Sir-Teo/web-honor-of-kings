@@ -1,3 +1,4 @@
+import {sound,unlock,stopSounds,voiced} from './audio.js'
 import {lobby,settings} from './lobby.js'
 import {heroes,teamFor,art,action} from './heroes.js'
 import {loadBody,motion,animate} from './models.js'
@@ -5,6 +6,14 @@ import * as T from './lib/three.module.min.js'
 
 const root=document.querySelector('main'),dialog=document.querySelector('dialog')
 let pick=heroes[0]
+for(const event of ['pointerdown','pointerup','keydown'])document.addEventListener(event,unlock,true)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSounds()})
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button')
+  if(!b||b.closest('#combat,.roster,.skills,.confirm'))return
+  if(b.id==='play')sound('start')
+  else sound('button')
+},true)
 function help(){
   dialog.innerHTML='<h2>5v5 · How to play</h2><p>Follow allied minions down a lane. Break the towers in order and destroy the red crystal. Return to your fountain to heal.</p><p>Golems spawn at 0:30. Azure restores mana and reduces cooldowns. Crimson adds a slow and burn to attacks. Defeat a hero carrying a buff to steal it.</p><p>Drag the left joystick to move. Hold Attack and drag a skill to aim. Release to cast. Tap + or press 1, 2, 3 to upgrade a skill. Auto-upgrade spends unused points after six seconds.</p><p>Keyboard and mouse<br>WASD to move · Space to attack · Q E R for skills<br>B for shop · F to recall · Tab for scores · Esc to pause</p><button class="gold">Close</button>'
   dialog.querySelector('button').onclick=()=>dialog.close()
@@ -22,7 +31,7 @@ function draft(library=false){
   function dispose(){
     revision++;observer.disconnect();renderer?.setAnimationLoop(null);renderer?.dispose()
   }
-  root.querySelector('.back').onclick=()=>{dispose();home()}
+  root.querySelector('.back').onclick=()=>{stopSounds();dispose();home()}
   const stage=root.querySelector('.stage'),bio=root.querySelector('.bio')
   const scene=new T.Scene(),camera=new T.OrthographicCamera(-2,2,3,-.3,.1,50)
   camera.position.z=9
@@ -69,6 +78,8 @@ function draft(library=false){
     info(0)
     buttons.forEach((b,i)=>b.onclick=async()=>{
       info(i)
+      stopSounds()
+      sound(voiced.has(h.id)?h.id+'-'+i:'select')
       const clip=await motion(h.id,action(h,i))
       if(token===revision&&b.getAttribute('aria-pressed')==='true'){
         preview=clip;played=performance.now()
@@ -86,9 +97,15 @@ function draft(library=false){
     }catch(e){console.error(e)}
     stage.innerHTML=`<img src="${art(h)}">`
   }
-  root.querySelectorAll('.roster button').forEach((b,i)=>b.onclick=()=>select(heroes[i]))
+  root.querySelectorAll('.roster button').forEach((b,i)=>b.onclick=()=>{
+    const h=heroes[i]
+    stopSounds()
+    sound([105,142,169].includes(h.id)?h.id+'-select':'select')
+    select(h)
+  })
   select(pick)
   root.querySelector('.confirm button').onclick=async e=>{
+    stopSounds();sound('select')
     if(library){dispose();draft();return}
     const b=e.currentTarget
     b.disabled=true;b.textContent='Loading…'
