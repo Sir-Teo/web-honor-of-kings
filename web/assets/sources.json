@@ -2995,21 +2995,65 @@
     "key": "0ec5718d9c096b32",
     "sha256": "8771d30e1aa31ace893edf952111f5831abfe1ef48651f74747ca8e0d5ec633a"
   },
+  "ruin0.json": {
+    "key": "a8c5ca40bad7b7b2",
+    "sha256": "c3c4878d9a1be9230e3b05822f31295d7c57c46998733f3acf167ae2319a89ce"
+  },
+  "ruin1.json": {
+    "key": "62bebe7ef0a7fa21",
+    "sha256": "25337d63536a944af6f9f9416c75b40da0245b208ca5e2e9b0fc78e973346cba"
+  },
   "base0.json": {
     "key": "1dcdce602fcf3dd9",
     "sha256": "dc264af3333f6fefb4e349afb8da2560e4504d1e5ee0b21e73651ffff1a76e78"
   },
   "base0.png": {
-    "key": "7b89c14b49d3b59c",
-    "sha256": "7445c2b4e3036a193aa43a2594ba9230f4544b2d8f6c5765355261f2b895a897"
+    "key": "a12d303bd36a8974",
+    "sha256": "10bca780862de88fc3834ee6fcd23d6fc9ab6bc0271ad6c1a7a63402724db78a"
   },
   "base1.json": {
     "key": "e4364746764e1af3",
     "sha256": "574b7c9c6b02fb61f8412de77c3da0c2810a988d1d2dec11d5a06840694df575"
   },
   "base1.png": {
+    "key": "e8e976f6fa2baa8f",
+    "sha256": "f24597bbfc2e00e84910c082c49d8a1aeaf23ca67fb36c535a5f001bf4c90c96"
+  },
+  "ruin.png": {
     "key": "0ec5718d9c096b32",
     "sha256": "8771d30e1aa31ace893edf952111f5831abfe1ef48651f74747ca8e0d5ec633a"
+  },
+  "crystal0-rig": {
+    "key": "0d0bcfbabfef9265",
+    "sha256": "13fcb81a91bce14b1ccc9341040e53191e443e03511360505e2fd53d9e64e27a"
+  },
+  "crystal0.json": {
+    "key": "24390278b6b29f61",
+    "sha256": "5b9cfea884cfdf5bf22d86c2ca9832929da9dd1a66d42339648660cb913aadb5"
+  },
+  "crystal0-dead.json": {
+    "key": "bb54abe98963fe1c",
+    "sha256": "24bceee133a33eab495ba156522c5eaeb900728d98f91902457bc81bc63c0bba"
+  },
+  "crystal0-body.png": {
+    "key": "026b6a19105b2e5a",
+    "sha256": "f999b9e783b3df0962aed33ba1289f34b317346c698735a12c8e1a66ad974eac"
+  },
+  "crystal1-rig": {
+    "key": "781040a0aa872e9e",
+    "sha256": "337070f9a2eda86a2d41c1e48a39053eeb6f5df5a5329b4c22aed748a9e3375b"
+  },
+  "crystal1.json": {
+    "key": "7cfa658b6eb152a0",
+    "sha256": "d5118d6fcdac405e9358386c5d66c43b2ffff820e03eaae2a5e19023134a7db8"
+  },
+  "crystal1-dead.json": {
+    "key": "06d21d0e14e0fb04",
+    "sha256": "26567f6e047e8e69688ff385df81132a30ce413f8e8b7c02d2cf52668325195c"
+  },
+  "crystal1-body.png": {
+    "key": "310c8490c31c5bef",
+    "sha256": "e2380e88570ca34d69a9e3fdf23ab60ae3175942a61c7adec716fdc68978bdb9"
   },
   "arcana-slot.png": {
     "key": "8f1259c0fd638018",

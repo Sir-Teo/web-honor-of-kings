@@ -76,7 +76,7 @@ def decode(d,nodes,*,ui=False):
         for key in keys:
             prop=d[i+4:i+4+u(i)]
             i+=((u(i)+3)&~3)+24
-            if prop==b'm_IsActive':bindings.append((None,0))
+            if prop==b'm_IsActive' or prop.startswith((b'material._Color.',b'material._TintColor.')):bindings.append((None,0))
             else:
                 kind=int(prop)
                 assert kind in props

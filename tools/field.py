@@ -5,6 +5,11 @@ from UnityPy.export.Texture2DConverter import astc
 from export import mesh
 from export import root,export_heroes,out,source,texture,sources,UnityPy,MeshHandler,Image,texture2ddecoder,json
 
+def structure_texture(name,key):
+    pixels=texture2ddecoder.decode_etc2a8(source(name,key),256,256)
+    image=Image.frombytes('RGBA',(256,256),pixels,'raw','BGRA')
+    image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).convert('RGB').save(out/name)
+
 def export_field():
     export_heroes()
     export_combat_text()
@@ -86,8 +91,10 @@ def export_field():
         ('nimbus','6d807e5b1f7a5c42','2425b516b60c7d4d'),
         ('tower0','ac30aeadfe9188db','3f6da6aa0d9d9984'),
         ('tower1','aa86e6c37850b3a2','0ec5718d9c096b32'),
-        ('base0','1dcdce602fcf3dd9','7b89c14b49d3b59c'),
-        ('base1','e4364746764e1af3','0ec5718d9c096b32'),
+        ('ruin0','a8c5ca40bad7b7b2','0ec5718d9c096b32'),
+        ('ruin1','62bebe7ef0a7fa21','0ec5718d9c096b32'),
+        ('base0','1dcdce602fcf3dd9','a12d303bd36a8974'),
+        ('base1','e4364746764e1af3','e8e976f6fa2baa8f'),
     ]:
         obj=next(o for o in UnityPy.load(source(name+'.json',model)).objects if o.type.name=='Mesh')
         m=obj.read()
@@ -99,8 +106,19 @@ def export_field():
         if name=='nimbus':
             pixels=texture2ddecoder.decode_etc2a8(source('nimbus.png',diffuse),512,512)
             Image.frombytes('RGBA',(512,512),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/'nimbus.png')
-        else:
+        elif name=='base1':
+            structure_texture(name+'.png',diffuse)
+        elif not name.startswith('ruin'):
             texture(name+'.png',diffuse,256,256)
+    # Both tower DM prefabs use the same atlas. Station DM prefabs have
+    # distinct baked textures and animated fracture rigs for each team.
+    texture('ruin.png','0ec5718d9c096b32',256,256)
+    for name,key,diffuse in [
+        ('crystal0','24390278b6b29f61','026b6a19105b2e5a'),
+        ('crystal1','7cfa658b6eb152a0','310c8490c31c5bef')
+    ]:
+        mesh(name+'.json',key,name)
+        structure_texture(name+'-body.png',diffuse)
 
     pixels=texture2ddecoder.decode_etc2a8(source('arcana-slot.png','8f1259c0fd638018'),92,92)
     Image.frombytes('RGBA',(92,92),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/'arcana-slot.png')
