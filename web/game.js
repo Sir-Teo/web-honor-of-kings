@@ -1,3 +1,4 @@
+import {organizeRiver,riverOrder,riverTarget} from './river-team.js'
 import {maxLevel,maxRank,skillOrder,defaultOrder,nextSkill,xpNeeded} from './skill-order.js'
 import {recallDuration} from './recall.js'
 import {combatNumber} from './combat-text.js'
@@ -484,6 +485,7 @@ export class Match{
     if(v.hero?.id===184&&damage>0)triggerHymn(this,v)
     const dealt=Math.min(v.hp,damage)
     if(v.kind==='base'&&dealt>0)engageCrystal(v,t)
+    if(v.boss&&u===this.player&&dealt>0)v.playerHit=t
     if(v===this.player&&dealt>0)incoming(this,u,dealt,pure?'true':magic?'magic':'physical',cause)
     if(v.flux)v.flux.damage+=dealt
     if(u.hero&&buildings(v))u.structureDamage+=dealt
@@ -1079,7 +1081,8 @@ export class Match{
       if(u.hero.id===184&&t>u.busy&&supportTeam(this,u))return
       if(u.roam?.skill)botRoam(this,u)
     }
-    const call=u.hero&&activeCall(this,u)
+    const assist=u.hero&&riverOrder(this,u)
+    const call=assist||u.hero&&activeCall(this,u)
     if(call){
       u.camp=null
       if(call.type==='retreat'||call.type==='caution'){
@@ -1102,8 +1105,9 @@ export class Match{
         return
       }
     }
-    if(u.camp&&u.common==='smite'&&u.camp.hp<=smiteThreshold(u,u.camp,t)){
-      const aim={...dir(u,u.camp),distance:dist(u,u.camp)}
+    const hunt=call?.objective?.boss?call.objective:u.camp
+    if(hunt&&u.common==='smite'&&hunt.hp<=smiteThreshold(u,hunt,t)){
+      const aim={...dir(u,hunt),distance:dist(u,hunt)}
       if(aim.distance<=7&&this.useCommon(u,aim))return
     }
     let holding=false
@@ -1112,7 +1116,7 @@ export class Match{
       u.joinedWave=this.units.some(m=>m.kind==='minion'&&m.team===u.team&&m.lane===u.lane&&m.hp&&m.step===4)
       holding=!u.joinedWave
     }
-    let v=call?signalTarget(this,u,call):u.camp||this.target(u,holding?Math.max(5,u.range):u.hero?14:8)
+    let v=assist?riverTarget(this,u,assist):call?signalTarget(this,u,call):u.camp||this.target(u,holding?Math.max(5,u.range):u.hero?14:8)
     if(u.hero&&(!call||call.objective)&&!u.camp){
       const order=siege(this,u,v)
       if(order==='leave'){
@@ -1189,6 +1193,7 @@ export class Match{
     }
     roamTick(this,dt)
     riverPhase(this)
+    organizeRiver(this)
     this.collectDew()
     for(const path of this.paths)if(path&&path.until<=t)this.paths[path.team]=null
     if(this.scouts.length)this.scouts=this.scouts.filter(s=>s.until>t)
