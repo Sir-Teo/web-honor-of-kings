@@ -68,3 +68,38 @@ export async function healthBars(game){
     ctx.restore()
   }
 }
+
+// Reserve the player's position first. Keep crowded bars close to their unit,
+// even when several allies share the fountain or a landing point.
+export function placeBars(entries,player,t){
+  const priority=u=>u===player?0:u.team!==player.team?1:2
+  entries.sort((a,b)=>priority(a.u)-priority(b.u))
+  const placed=[]
+  for(const bar of entries){
+    const {u,x,y,width}=bar,k=Math.max(.32,width/186)
+    const top=status(u,t)?30:Math.ceil(17*k)+2,bottom=Math.ceil(43*k)+2
+    const neighbors=placed.filter(b=>Math.abs(b.x-x)<246*k)
+    const options=[y]
+    for(const b of neighbors){
+      options.push(b.top-bottom)
+      if(b.bottom+top<=y+width*.35)options.push(b.bottom+top)
+    }
+    const cost=offset=>{
+      let score=Math.abs(offset-y)
+      if(offset<top)score+=(top-offset)*3
+      for(const b of neighbors){
+        const overlap=Math.min(offset+bottom,b.bottom)-Math.max(offset-top,b.top)
+        if(overlap>0)score+=overlap*(1-Math.abs(b.x-x)/(246*k))*12
+      }
+      return score
+    }
+    let best=cost(y)
+    for(const offset of options){
+      if(offset<y-width*1.2)continue
+      const score=cost(offset)
+      if(score<best){bar.y=offset;best=score}
+    }
+    placed.push({x,top:bar.y-top,bottom:bar.y+bottom})
+  }
+  return entries.reverse()
+}

@@ -49,6 +49,8 @@ The [advanced attack controls](https://crypto-monsters.jp/otom-lingbao/en/guide/
 
 A nearby ally earns 48 gold per lane minion. The hero landing the final hit earns 72 gold, following the [50% last-hit bonus](https://www.gosugamers.net/honor-of-kings/news/74166-tips-for-reaching-grandmaster-rank-easily-in-honor-of-kings). The base payout is tuned for this browser match.
 
+Lian Po can steer Tremor Smash with WASD or the joystick and redirect it with Burst Ram. The three hits follow wrist contact frames 24, 36 and 78 of the APK’s 30 fps Spell3_Suit animation. Cast Magma Slam near an enemy to reset Burst Ram immediately, then dash while the ground impact charges. Damage, slow and shield values follow the [Lian Po skill tables](https://hub-game.com/hok/en/heroes/lian-po). The pull speed, area sizes and steering speed are browser tuning choices.
+
 Arthur uses the [published skill values and directional charge behavior](https://hub-game.com/hok/en/heroes/arthur). Aim Valiant Charge into open space to dash. When enemies are in reach, press Attack to close the gap and silence the target. Whirling Strike follows Arthur, while Might of Excalibur leaves its seal where the target was hit. The orbit uses the shield from the APK character mesh. Attack and aura radii are estimates in browser map units.
 
 The first ability starts at rank 1. Spend skill points with the gold + buttons or 1, 2 and 3. The ultimate can be upgraded at levels 4, 8 and 12. When enabled, after six seconds automatic allocation prioritizes the ultimate and then the first skill. F starts or cancels Recall, H uses Recovery, B opens equipment, Tab displays the score and Escape pauses.

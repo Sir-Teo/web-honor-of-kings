@@ -450,6 +450,10 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     for(const [key,label] of [['sprintUntil','Sprint'],['guardUntil','Intimidate'],['weakenedUntil','Weakened'],['rageUntil','Frenzy'],['charge','Charge'],['whirlUntil','Whirl']]){
       if(p[key]>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>${label} ${Math.ceil(p[key]-g.time)}s</span>`)
     }
+    if(pick.id===105){
+      if(p.tremor)$('#buffs').insertAdjacentHTML('beforeend','<span>Tremor '+(p.tremor.stage+1)+' / 3 · '+(desktop()?'WASD':'Steer')+'</span>')
+      else if(p.ramHits===2)$('#buffs').insertAdjacentHTML('beforeend','<span>Heavy strike ready</span>')
+    }
     if(pick.id===538){
       const count=spearCount(p,g.time)
       if(count)$('#buffs').insertAdjacentHTML('beforeend',`<span class="spear"><img src="assets/skills/538-passive.png" alt="">${count} · ${['','Peacemaker','Devastation','Wildfire'][count]}</span>`)

@@ -444,3 +444,7 @@ dialog:has(.gallery){padding:0;width:min(900px,94vw)}
 @media(max-width:1000px){.desktop #keys{display:none}}
 @media(max-width:700px){.desktop #vitals{display:none}.desktop #dock{--key:min(7.8vw,50px)}}
 #combat button.held{filter:brightness(1.5);box-shadow:0 0 0 2px #fff0ac,0 0 13px #53bcff}
+@media(orientation:landscape){
+  .battle.crowded #status{top:calc(2% + 29px);padding:.26em 1.8em;font-size:clamp(12px,3.2dvh,16px)}
+  @media(max-width:650px){.battle.crowded #buffs{top:2%;left:46%}}
+}

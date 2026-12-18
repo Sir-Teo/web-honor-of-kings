@@ -1,7 +1,7 @@
 import {excaliburTarget,chargeInRange,chargeReach} from './arthur.js'
 import {indicators,shape} from './aim.js'
 import {minimap} from './minimap.js'
-import {healthBars} from './health.js'
+import {healthBars,placeBars} from './health.js'
 import {inSight} from './vision.js'
 import {bossName} from './river.js'
 import {landscape,surface} from './terrain.js'
@@ -274,6 +274,7 @@ export async function field(root,game,report=()=>{}){
       ctx.drawImage(recallRing,-2.6,-2.6,5.2,5.2)
       ctx.restore()
     }
+    const bars=[]
     const order=game.input.order
     if(order?.goal){
       const [gx,gy]=screen(order.goal)
@@ -322,7 +323,8 @@ export async function field(root,game,report=()=>{}){
       if(u.wild?.small&&u.hp===u.max&&!u.aggro)continue
       const width=u.wild?(u.wild.small?1.45:2.45)*s:small?1.7*s:Math.max(48,Math.min(105,s*5))
       const barY=y-(u===game.storm?7.1:u.boss?6.4:u.shadowVanguard?(u.flight?5.7:4.6):u.vanguard?3.3:u.sideObjective?3.25:u.wild?(u.wild.small?1.25:2.25):small?(u.siege?2.1:1.4):u.buff?3.2:u.hero?2.55:4.15)*s-8
-      drawHealth(ctx,u,x,barY,width)
+      if(u.hero)bars.push({u,x,y:barY,width})
+      else drawHealth(ctx,u,x,barY,width)
       if((u.kind==='tower'||u.kind==='base')&&(u.stun>t||u.fortifiedUntil>t)){
         ctx.font='bold 12px HoK';ctx.textAlign='center';ctx.fillStyle='#a9efff'
         ctx.fillText((u.stun>t?'Disabled · '+Math.ceil(u.stun-t):'Fortified · '+Math.ceil(u.fortifiedUntil-t))+'s',x,barY-5)
@@ -332,6 +334,10 @@ export async function field(root,game,report=()=>{}){
         ctx.fillText((u.boss?bossName(u):u.wild?u.wild.name:(u.buff==='azure'?'Azure':'Crimson')+' Golem')+' · '+Math.ceil(u.hp),x,barY-5)
       }
     }
+    const sorted=placeBars(bars,player,t)
+    const crowded=sorted.some(b=>b.u.team!==player.team&&Math.abs(b.x-w/2)<w*.17&&b.y>h*.12&&b.y<h*.32)
+    root.classList.toggle('crowded',crowded)
+    for(const b of sorted)drawHealth(ctx,b.u,b.x,b.y,b.width)
     radar.frame(cx,cy,w/s,h/s/aspect)
     for(const u of game.heroes)if(u!==player&&!hidden.has(u))radar.marker(u,colors[u.team])
     if(player.hp)radar.marker(player,'#b2ff65')
@@ -375,7 +381,9 @@ export async function field(root,game,report=()=>{}){
       }
       if(f.kind==='gold'||f.kind==='number'&&game.settings.numbers!==false){
         ctx.fillStyle=f.color;ctx.font='bold 17px HoK';ctx.textAlign='center'
-        ctx.fillText(f.text,x,y-s*2-a*24-(f.kind==='gold'?21:0))
+        const baseline=y-s*2-a*24-(f.kind==='gold'?21:0)
+        const crowded=bars.some(b=>Math.abs(b.x-x)<b.width*.7&&Math.abs(b.y-baseline)<35)
+        ctx.fillText(f.text,crowded?x+Math.min(80,4*s):x,baseline)
       }
     }
     ctx.globalAlpha=1
