@@ -45,3 +45,26 @@ test('waves complete an unattended match',()=>{
   assert.notEqual(g.winner,null)
   assert.equal(g.bases[1-g.winner].hp,0)
 })
+
+test('assists expire, count once and exclude shield damage and overkill',()=>{
+  const g=new Match(heroes[0]),[a,b,c,,,v]=g.heroes
+  v.shield=10
+  g.hurt(a,v,10)
+  g.hurt(b,v,10)
+  g.time=9
+  g.hurt(a,v,10)
+  g.hurt(a,v,20)
+  g.hurt(c,v,99999)
+  assert.deepEqual([a.assists,b.assists,c.assists,c.kills],[1,0,0,1])
+  assert.equal(a.damage,30)
+  assert.equal(c.damage,v.max-40)
+  assert.equal(v.attackers.size,0)
+})
+test('a tower finish credits the most recent hero attacker',()=>{
+  const g=new Match(heroes[0]),[a,b,,,,v]=g.heroes
+  g.hurt(a,v,20)
+  g.time++
+  g.hurt(b,v,20)
+  g.hurt(g.units.find(u=>u.kind==='tower'&&!u.team),v,99999)
+  assert.deepEqual([a.assists,b.kills,v.deaths],[1,1,1])
+})

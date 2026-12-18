@@ -103,3 +103,12 @@ dialog button{margin-top:10px}
  #status{font-size:13px;top:24%}
  .boards{grid-template-columns:1fr}
 }
+.board{padding:8px;background:#0002;border-top:2px solid #76eaff}
+.board:last-child{border-color:#ff8787}
+.board>small{float:right;color:var(--gold)}
+.board header{font-size:12px;color:#b6cde3;margin:6px 0}
+.board>div{padding:5px 2px;border-top:1px solid #d0e3ff24}
+.board .you{background:#ffe49f22;color:var(--gold)}
+.board span small{display:block;margin-top:2px;color:#b6cde3;font-size:11px}
+.board span:last-child{text-align:right;white-space:nowrap}
+@media(max-width:560px){.boards{grid-template-columns:1fr}}

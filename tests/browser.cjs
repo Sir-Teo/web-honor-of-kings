@@ -42,6 +42,7 @@ async function main(){
       await p.tap('#resume')
       await p.tap('#score')
       assert.equal(await p.locator('.board>div').count(),10)
+      assert.match(await p.locator(".board .you").textContent(),/gold.*0 . 0 . 0.*dmg/s)
       await p.tap('#resume')
       await p.setViewportSize({width:height,height:width})
       await p.tap('#pause')

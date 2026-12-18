@@ -47,7 +47,18 @@ export async function start(root,dialog,pick,leave){
     dialog.querySelector('#resume')?.addEventListener('click',resume)
     if(!dialog.open)dialog.showModal()
   }
-  const scores=()=>[0,1].map(t=>`<div class="board"><b>${t?'Red':'Blue'} · ${g.score[t]}</b>${g.heroes.filter(u=>u.team===t).map(u=>`<div><img src="${art(u.hero)}"><span>${u.hero.name}${u===p?' · You':''}</span><small>Lv. ${u.level}</small><span>${u.kills} / ${u.deaths}</span></div>`).join('')}</div>`).join('')
+  const scores=()=>[0,1].map(t=>{
+    const team=g.heroes.filter(u=>u.team===t)
+    const wealth=u=>Math.floor(u.gold+u.bag.reduce((sum,i)=>sum+items[i][1],0))
+    return `<div class="board"><b>${t?'Red':'Blue'} · ${g.score[t]}</b>
+      <small>${team.reduce((sum,u)=>sum+wealth(u),0)} gold</small>
+      <header>Hero damage &nbsp; · &nbsp; K / D / A</header>
+      ${team.map(u=>`<div class="${u===p?'you':''}">
+        <img alt="" src="${art(u.hero)}">
+        <span>${u.hero.name}<small>Lv. ${u.level} · ${wealth(u)} gold</small></span>
+        <span>${u.kills} / ${u.deaths} / ${u.assists}<small>${Math.floor(u.damage)} dmg</small></span>
+      </div>`).join('')}</div>`
+  }).join('')
   function options(){
     menu(g.winner===null?'Paused':(g.winner?'Defeat':'Victory')+' · '+time(g.time),
       g.winner===null?'<p>Clear the towers in one lane to expose the enemy crystal. Stay behind your minions to avoid tower fire.</p>'+pick.skills.map(([n,c,d],i)=>`<p><b>${'QER'[i]} · ${n}</b> &nbsp; ${c}s<br>${d}</p>`).join(''):'<section class="boards">'+scores()+'</section>',

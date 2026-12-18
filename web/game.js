@@ -48,7 +48,7 @@ export class Match{
         spawn.x+=(i-2)*1.6;spawn.y+=(i-2)*1.6
         const u=this.add(team,'hero',spawn,hero.hp,hero.atk,hero.range)
         Object.assign(u,{hero,lane,spawn,speed:hero.range>5?6.9:7.5,interval:.76,
-          gold:300,level:1,xp:0,kills:0,deaths:0,bag:[],cd:[0,0,0],drain:0,haste:1,
+          gold:300,level:1,xp:0,kills:0,deaths:0,assists:0,damage:0,attackers:new Map(),bag:[],cd:[0,0,0],drain:0,haste:1,
           shield:0,shieldUntil:0,ult:0,recall:0,action:'Idle',busy:0,retreat:false})
         if(!team&&!i)this.player=u
       })
@@ -111,6 +111,10 @@ export class Match{
       v.recall=0
       const block=Math.min(v.shield,damage)
       v.shield-=block;damage-=block
+      if(u.hero&&damage>0){
+        u.damage+=Math.min(v.hp,damage)
+        v.attackers.set(u,this.time)
+      }
     }
     v.hp=Math.max(0,v.hp-damage)
     if(u===this.player||v===this.player)this.effect('number',v,v,v===u?'white':v===this.player?'#ff9789':'#ffe598',.65,1,Math.round(damage))
@@ -120,8 +124,17 @@ export class Match{
     if(v.kind==='base'){this.winner=u.team;return}
     if(v.hero){
       this.score[u.team]++;v.deaths++;v.deadUntil=this.time+6+v.level
-      if(u.hero)u.kills++
-      this.notice((u.hero?.name||u.kind)+' defeated '+v.hero.name)
+      let killer=u.hero?u:null
+      const contributors=[]
+      for(const [hero,time] of v.attackers){
+        if(this.time-time>8)continue
+        contributors.push(hero)
+        if(!u.hero&&(!killer||time>=v.attackers.get(killer)))killer=hero
+      }
+      if(killer)killer.kills++
+      for(const hero of contributors)if(hero!==killer)hero.assists++
+      v.attackers.clear()
+      this.notice((killer?.hero.name||u.kind)+' defeated '+v.hero.name)
     }else if(v.kind==='tower')this.notice((v.team?'Enemy':'Allied')+' tower destroyed')
     for(const a of this.heroes)if(a.team===u.team&&(a===u||v.kind==='tower'||dist(v,a)<17)){
       a.gold+=v.hero?160:v.kind==='tower'?120:48
