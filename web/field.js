@@ -1,0 +1,170 @@
+import * as T from './lib/three.module.min.js'
+import {loadBody,motion,animate} from './models.js'
+import {action,art} from './heroes.js'
+
+const colors=['#5ad5ff','#ff5c60']
+const tex=async key=>{
+  const map=await new T.TextureLoader().loadAsync('./assets/'+key+'.png')
+  map.colorSpace=T.SRGBColorSpace
+  return map
+}
+async function prop(key){
+  const [part,map]=await Promise.all([fetch('./assets/'+key+'.json').then(r=>r.json()),tex(key)])
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(part.position,3))
+  g.setAttribute('uv',new T.Float32BufferAttribute(part.uv,2))
+  g.setIndex(part.index)
+  if(key.startsWith('minion'))g.rotateX(-Math.PI/2)
+  g.computeVertexNormals()
+  return new T.Mesh(g,new T.MeshBasicMaterial({map,side:T.DoubleSide}))
+}
+
+// Register the APK overview painting to normalized lane coordinates.
+function sample(x,y){
+  const v=(y-10)/80
+  const left=181-40*v,right=410+48*v
+  return [(left+(right-left)*(x-10)/80)/600,(166+233*v)/600]
+}
+function ground(map){
+  const g=new T.PlaneGeometry(160,160,40,40)
+  g.rotateX(-Math.PI/2)
+  const {position,uv}=g.attributes
+  for(let i=0;i<uv.count;i++){
+    const [s,t]=sample(position.getX(i)+50,position.getZ(i)+50)
+    uv.setXY(i,s,1-t)
+  }
+  const mesh=new T.Mesh(g,new T.MeshBasicMaterial({map,color:0xdde4df}))
+  mesh.position.set(50,0,50)
+  return mesh
+}
+
+export async function field(root,game){
+  const canvas=root.querySelector('#world'),overlay=root.querySelector('#overlay')
+  const ctx=overlay.getContext('2d'),mini=root.querySelector('#mini').getContext('2d')
+  const camera=new T.OrthographicCamera(-30,30,16,-16,.1,220)
+  const scene=new T.Scene(),models=new Map(),props={},portraits={}
+  const map=await tex('gorge')
+  let renderer
+  try{renderer=new T.WebGLRenderer({canvas,antialias:true})}catch{}
+  const active=game.heroes.map(u=>u.hero)
+  for(const hero of active){
+    const img=new Image();img.src=art(hero);portraits[hero.id]=img
+  }
+  if(renderer){
+    scene.add(ground(map))
+    await Promise.all([
+      ...['tower0','tower1','base0','base1','minion0','minion1'].map(async k=>props[k]=await prop(k)),
+      ...game.heroes.map(async u=>{
+        const id=u.hero.id
+        const body=await loadBody(id)
+        body.clips={}
+        await Promise.all(['Idle','Run','Atk1',...[0,1,2].map(i=>action(u.hero,i))].map(async a=>body.clips[a]=await motion(id,a)))
+        body.scale.multiplyScalar(1.25)
+        models.set(u,body);scene.add(body)
+      })
+    ])
+  }
+  const aspect=.76,tilt=Math.sqrt(1-aspect*aspect)
+  let w,h,s,cx,cy
+  function resize(){
+    w=root.clientWidth;h=root.clientHeight
+    const ratio=Math.min(devicePixelRatio,1.75)
+    overlay.width=w*ratio;overlay.height=h*ratio;ctx.setTransform(ratio,0,0,ratio,0,0)
+    s=Math.max(w/64,h/38,Math.min(w/25,h/30))
+    if(w<h)s=Math.max(w/28,h/55)
+    camera.right=w/2/s;camera.left=-camera.right;camera.top=h/2/s;camera.bottom=-camera.top
+    camera.updateProjectionMatrix()
+    renderer?.setPixelRatio(ratio);renderer?.setSize(w,h,false)
+  }
+  resize()
+  const player=game.player
+  const screen=(p,z=0)=>[w/2+(p.x-cx)*s,h/2+((p.y-cy)*aspect-z*tilt)*s]
+  function ring(x,y,r,color,thick=1.5){
+    ctx.beginPath();ctx.ellipse(x,y,r,r*aspect,0,0,Math.PI*2)
+    ctx.strokeStyle=color;ctx.lineWidth=thick;ctx.stroke()
+  }
+  function render(){
+    const t=game.time
+    cx=player.x;cy=player.y+(w<h?4:0)
+    ctx.clearRect(0,0,w,h)
+    if(renderer){
+      camera.position.set(cx,80*aspect,cy+80*tilt)
+      camera.lookAt(cx,0,cy)
+      for(const [u,m] of models)if(!u.hp&&!u.hero){
+        scene.remove(m);models.delete(u)
+      }
+      for(const u of game.units){
+        let m=models.get(u)
+        if(!u.hp){if(m)m.visible=false;continue}
+        if(!m){m=props[u.kind+u.team].clone();models.set(u,m);scene.add(m)}
+        m.visible=Math.abs(u.x-cx)<w/2/s+6&&Math.abs(u.y-cy)<h/2/s/aspect+9
+        if(!m.visible)continue
+        m.position.set(u.x,.08,u.y)
+        m.rotation.y=Math.atan2(u.face.x,u.face.y)
+        if(u.hero){
+          const a=t<u.busy?u.action:u.moving?'Run':'Idle'
+          if(m.last!==a){m.last=a;m.since=t}
+          animate(m,m.clips[a],t-m.since)
+        }
+      }
+      renderer.render(scene,camera)
+    }else{
+      const [x,y]=screen({x:10,y:10})
+      ctx.drawImage(map.image,0,0,map.image.width,map.image.height,x-51*s,y-57*s*aspect,181*s,206*s*aspect)
+    }
+    mini.drawImage(map.image,0,0,240,240)
+    for(const u of game.units){
+      if(!u.hp)continue
+      const color=u===player?'#a9ff6b':colors[u.team],small=u.kind==='minion'
+      const [mx,my]=sample(u.x,u.y)
+      mini.fillStyle=color;mini.beginPath();mini.arc(mx*240,my*240,u.hero?6:small?1.8:4,0,7);mini.fill()
+      const [x,y]=screen(u)
+      if(x< -100||x>w+100||y< -100||y>h+140)continue
+      if(!renderer){
+        if(u.hero&&portraits[u.hero.id].naturalWidth){
+          ctx.save();ctx.beginPath();ctx.arc(x,y,1.5*s,0,7);ctx.clip()
+          ctx.drawImage(portraits[u.hero.id],x-1.5*s,y-1.8*s,3*s,4.67*s);ctx.restore()
+        }else{ctx.fillStyle=color;ctx.fillRect(x-s*.5,y-s*.5,s,s)}
+      }
+      if(u===player||u.shield>0)ring(x,y,1.65*s,u.shield?'#9bfaff':'#eeffa9',2)
+      if(u.kind==='tower'&&u.team&&Math.hypot(u.x-cx,u.y-cy)<18)ring(x,y,u.range*s,'#ff6d5cba',2)
+      const width=small?1.7*s:Math.max(48,Math.min(105,s*5))
+      const barY=y-(small?1.4:u.hero?2.55:4.15)*s-8,bh=small?3:6
+      ctx.fillStyle='#071420e8';ctx.fillRect(x-width/2-1,barY-1,width+2,bh+2)
+      ctx.fillStyle=color;ctx.fillRect(x-width/2,barY,width*u.hp/u.max,bh)
+      if(u.hero){
+        ctx.fillStyle='#08152c';ctx.beginPath();ctx.arc(x-width/2-6,barY+3,8,0,7);ctx.fill()
+        ctx.fillStyle='#fff';ctx.font='bold 10px HoK';ctx.textAlign='center';ctx.fillText(u.level,x-width/2-6,barY+6)
+        if(t<u.stun)ctx.fillText('Stunned',x,barY-6)
+      }
+    }
+    for(const f of game.fx){
+      const a=(t-f.start)/f.duration
+      const [x,y]=screen(f.p,1)
+      ctx.globalAlpha=1-a
+      if(f.kind==='ring')ring(x,y,f.r*s*(.45+a*.55),f.color,4)
+      if(f.kind==='line'){
+        ctx.strokeStyle=f.color;ctx.lineWidth=f.r*s*.65;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(...screen(f.end,1));ctx.stroke()
+      }
+      if(f.kind==='number'){
+        ctx.fillStyle=f.color;ctx.font='bold 17px HoK';ctx.textAlign='center'
+        ctx.fillText(f.text,x,y-s*2-a*24)
+      }
+    }
+    ctx.globalAlpha=1
+    for(const shot of game.shots){
+      ctx.beginPath();ctx.arc(...screen(shot,1.4),4,0,7);ctx.fillStyle=colors[shot.u.team];ctx.fill()
+    }
+    const aim=game.input.preview
+    if(aim){
+      const [x,y]=screen(player)
+      ctx.strokeStyle='#8ee7ffaf';ctx.lineWidth=s
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+aim.x*12*s,y+aim.y*12*s*aspect);ctx.stroke()
+    }
+  }
+  function dispose(){
+    scene.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.map?.dispose();m.material.dispose();m.skeleton?.dispose()}})
+    renderer?.dispose()
+  }
+  return {render,resize,dispose,aim:(x,y)=>({x:x-w/2,y:(y-h/2)/aspect+cy*s-player.y*s})}
+}

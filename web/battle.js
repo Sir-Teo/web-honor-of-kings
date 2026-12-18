@@ -1,0 +1,152 @@
+import {Match,items,unit} from './game.js'
+import {field} from './field.js'
+import {art} from './heroes.js'
+
+const time=t=>[Math.floor(t/60),Math.floor(t%60)].map(x=>String(x).padStart(2,'0')).join(':')
+export async function start(root,dialog,pick,leave){
+  const g=new Match(pick),p=g.player
+  const events=new AbortController(),signal=events.signal
+  const $=s=>root.querySelector(s)
+  root.className='battle'
+  root.innerHTML=`<canvas id="world"></canvas><canvas id="overlay"></canvas>
+    <canvas id="mini" width="240" height="240"></canvas>
+    <button id="shop" aria-label="Equipment"></button>
+    <button id="score" aria-label="Scoreboard"></button><button id="pause" aria-label="Pause"></button>
+    <div id="stick"><img src="assets/stick.png"></div>
+    <div id="combat"><button id="attack" aria-label="Attack"></button>
+    ${pick.skills.map(([name],i)=>`<button class="spell s${i}" aria-label="${name}"><span></span><small>${'QER'[i]}</small></button>`).join('')}</div>
+    <button id="recall">Recall</button><div id="status"></div>
+    <section class="loading"><img src="assets/logo.png"><h2>5v5</h2>
+    ${[0,1].map(t=>`<div>${g.heroes.filter(u=>u.team===t).map(u=>`<img src="${art(u.hero)}">`).join('')}</div>`).join('')}
+    <p>Loading battlefield…</p><button>Back to heroes</button></section>`
+  let view,raf,paused=true,last=performance.now(),acc=0,joystick,attack,aimOwner,mouseAim
+  const held=new Set(),skills=[...root.querySelectorAll('.spell')]
+  function quit(){
+    events.abort();cancelAnimationFrame(raf);view?.dispose();dialog.close();leave()
+  }
+  $('.loading button').onclick=quit
+  try{view=await field(root,g)}catch(error){
+    console.error(error)
+    if(!signal.aborted)$('.loading p').textContent='Battlefield could not load.'
+    return
+  }
+  if(signal.aborted){view.dispose();return}
+  $('.loading').remove();paused=false;last=performance.now()
+  function clear(){
+    held.clear();joystick=attack=aimOwner=mouseAim=null
+    g.input.attack=false;g.input.move={x:0,y:0};g.input.preview=null
+    $('#stick img').style.transform=''
+  }
+  function resume(){
+    if(g.winner!==null)return
+    dialog.close();last=performance.now();paused=false
+  }
+  function menu(title,content,extra=''){
+    paused=true;clear()
+    dialog.innerHTML=`<h2>${title}</h2>${content}<div class="actions">${g.winner===null?'<button class="gold" id="resume">Resume</button>':''}${extra}</div>`
+    dialog.querySelector('#resume')?.addEventListener('click',resume)
+    if(!dialog.open)dialog.showModal()
+  }
+  const scores=()=>[0,1].map(t=>`<div class="board"><b>${t?'Red':'Blue'} · ${g.score[t]}</b>${g.heroes.filter(u=>u.team===t).map(u=>`<div><img src="${art(u.hero)}"><span>${u.hero.name}${u===p?' · You':''}</span><small>Lv. ${u.level}</small><span>${u.kills} / ${u.deaths}</span></div>`).join('')}</div>`).join('')
+  function options(){
+    menu(g.winner===null?'Paused':(g.winner?'Defeat':'Victory')+' · '+time(g.time),
+      g.winner===null?'<p>Clear the towers in one lane to expose the enemy crystal. Stay behind your minions to avoid tower fire.</p>'+pick.skills.map(([n,c,d],i)=>`<p><b>${'QER'[i]} · ${n}</b> &nbsp; ${c}s<br>${d}</p>`).join(''):'<section class="boards">'+scores()+'</section>',
+      '<button id="replay">Play again</button><button id="leave">Hero selection</button>')
+    dialog.querySelector('#leave').onclick=quit
+    dialog.querySelector('#replay').onclick=()=>{
+      events.abort();cancelAnimationFrame(raf);view.dispose();dialog.close();start(root,dialog,pick,leave)
+    }
+  }
+  function shop(){
+    menu('Equipment · '+Math.floor(p.gold)+' gold',`<section class="goods">${items.map(([name,cost,note],i)=>`<button data-buy="${i}" ${p.gold<cost||p.bag.length===6?'disabled':''}>${name} · ${cost}<br><small>${note}</small></button>`).join('')}</section><p>${p.bag.length}/6 &nbsp; ${p.bag.map(i=>items[i][0]).join(' · ')}</p>`)
+    dialog.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{g.buy(p,+b.dataset.buy);shop()})
+  }
+  dialog.addEventListener('cancel',e=>{e.preventDefault();resume()},{signal})
+  $('#score').onclick=()=>menu('Battle overview','<section class="boards">'+scores()+'</section>')
+  $('#pause').onclick=options;$('#shop').onclick=shop
+  $('#recall').onclick=()=>{if(p.hp&&p.stun<=g.time)p.recall=p.recall?0:g.time+4}
+  const stick=$('#stick')
+  const offset=(e,el)=>{
+    const r=el.getBoundingClientRect()
+    return [e.clientX-r.x-r.width/2,e.clientY-r.y-r.height/2]
+  }
+  function move(e){
+    if(e.pointerId!==joystick)return
+    const [x,y]=offset(e,stick),d=Math.hypot(x,y),v=unit(x,y)
+    g.input.move=d<5?{x:0,y:0}:v
+    const r=Math.min(d,stick.clientWidth*.42)
+    stick.firstChild.style.transform='translate('+v.x*r+'px,'+v.y*r+'px)'
+  }
+  stick.onpointerdown=e=>{
+    if(joystick!=null)return
+    joystick=e.pointerId;stick.setPointerCapture(joystick);move(e)
+  }
+  stick.onpointermove=move
+  stick.onlostpointercapture=e=>{if(e.pointerId===joystick){joystick=null;g.input.move={x:0,y:0};stick.firstChild.style.transform=''}}
+  for(const el of [$('#attack'),$('#overlay')]){
+    el.onpointerdown=e=>{
+      if(el.id==='overlay'&&e.pointerType!=='mouse')return
+      attack=e.pointerId;el.setPointerCapture(attack)
+    }
+    el.onlostpointercapture=e=>{if(e.pointerId===attack)attack=null}
+  }
+  $('#overlay').onpointermove=e=>{
+    if(e.pointerType==='mouse'){
+      const {x,y}=view.aim(e.clientX,e.clientY)
+      mouseAim=unit(x,y)
+    }
+  }
+  skills.forEach((b,i)=>{
+    b.onpointerdown=e=>{
+      if(aimOwner!=null)return
+      aimOwner=e.pointerId;b.setPointerCapture(aimOwner)
+    }
+    b.onpointermove=e=>{
+      if(e.pointerId!==aimOwner)return
+      const [x,y]=offset(e,b)
+      g.input.preview=Math.hypot(x,y)>12?unit(x,y):null
+    }
+    b.onpointerup=e=>{
+      if(e.pointerId===aimOwner&&!paused)g.cast(p,i,g.input.preview)
+    }
+    b.onlostpointercapture=e=>{if(e.pointerId===aimOwner){aimOwner=null;g.input.preview=null}}
+  })
+  window.addEventListener('keydown',e=>{
+    if(e.key==='Tab'||e.code==='Space')e.preventDefault()
+    if(e.repeat||paused)return
+    const k=e.key.toLowerCase()
+    if(k==='escape'){e.preventDefault();options();return}
+    held.add(k)
+    if(k==='b')shop()
+    if(k==='f')$('#recall').click()
+    if(k==='tab')$('#score').click()
+    if(['q','e','r'].includes(k))g.cast(p,'qer'.indexOf(k),mouseAim)
+  },{signal})
+  window.addEventListener('keyup',e=>held.delete(e.key.toLowerCase()),{signal})
+  window.addEventListener('resize',()=>{clear();view.resize()},{signal})
+  window.addEventListener('blur',()=>{if(!paused)options()},{signal})
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused)options()},{signal})
+  const axis=(a,b)=>Number(held.has(a))-Number(held.has(b))
+  let nextHud=0
+  function frame(now){
+    raf=requestAnimationFrame(frame)
+    if(paused)return
+    acc+=Math.min(.16,(now-last)/1000);last=now
+    if(joystick==null)g.input.move=unit(axis('d','a'),axis('s','w'))
+    g.input.attack=attack!=null||held.has(' ')
+    while(acc>=1/30){g.tick(1/30);acc-=1/30}
+    view.render()
+    if(g.winner!==null){options();return}
+    if(now<nextHud)return
+    nextHud=now+100
+    $('#score').innerHTML=`<b>${g.score[0]}</b> &nbsp; ${time(g.time)} &nbsp; <b>${g.score[1]}</b>`
+    $('#shop').innerHTML='Shop<br>'+Math.floor(p.gold)
+    skills.forEach((b,i)=>{
+      const cd=Math.ceil(p.cd[i]-g.time)
+      b.firstChild.textContent=i===2&&p.level<4?'Lv. 4':cd>0?cd:'QER'[i]
+      b.classList.toggle('cool',cd>0||i===2&&p.level<4)
+    })
+    $('#status').textContent=!p.hp?'Respawn in '+Math.ceil(p.deadUntil-g.time):p.recall?'Recalling · '+Math.ceil(p.recall-g.time):g.until>g.time?g.message:''
+  }
+  frame(last)
+}

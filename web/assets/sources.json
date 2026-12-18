@@ -290,5 +290,93 @@
   "sky.png": {
     "key": "1fece6c9ed60d48c",
     "sha256": "a8325258e251a640876105b1d60bdaa0ff8c0e3dc629ab3dd66e5d998411554c"
+  },
+  "tower0.json": {
+    "key": "ac30aeadfe9188db",
+    "sha256": "407f9d4bf3c4ed770bb4d59f6596cfc4fa0539cb1ebfac6223943a5585138796"
+  },
+  "tower0.png": {
+    "key": "3f6da6aa0d9d9984",
+    "sha256": "15a031299673905da184875a4c1507f230bab5c9f5f920fbdc831d040bf386d7"
+  },
+  "tower1.json": {
+    "key": "aa86e6c37850b3a2",
+    "sha256": "58a02a257cf6623c78f21f78615cb2219b036d47ea4632ffdd1e0d0bce3e0d36"
+  },
+  "tower1.png": {
+    "key": "0ec5718d9c096b32",
+    "sha256": "8771d30e1aa31ace893edf952111f5831abfe1ef48651f74747ca8e0d5ec633a"
+  },
+  "base0.json": {
+    "key": "1dcdce602fcf3dd9",
+    "sha256": "dc264af3333f6fefb4e349afb8da2560e4504d1e5ee0b21e73651ffff1a76e78"
+  },
+  "base0.png": {
+    "key": "7b89c14b49d3b59c",
+    "sha256": "7445c2b4e3036a193aa43a2594ba9230f4544b2d8f6c5765355261f2b895a897"
+  },
+  "base1.json": {
+    "key": "e4364746764e1af3",
+    "sha256": "574b7c9c6b02fb61f8412de77c3da0c2810a988d1d2dec11d5a06840694df575"
+  },
+  "base1.png": {
+    "key": "0ec5718d9c096b32",
+    "sha256": "8771d30e1aa31ace893edf952111f5831abfe1ef48651f74747ca8e0d5ec633a"
+  },
+  "minion0.json": {
+    "key": "edc398b41f3a9f41",
+    "sha256": "ff1e8f8c198f480305e68a7f5a5ecd69c6b8373f7dcd6cb536cd85d226b72ff1"
+  },
+  "minion0.png": {
+    "key": "06256bd994335989",
+    "sha256": "11ce05f5cf23034e6d9969816abfd533563e4ce2bda2a6a719b29ec438d28796"
+  },
+  "minion1.json": {
+    "key": "0ea7e94fdc1c1084",
+    "sha256": "34a4f7de2537451fe6ad1d2c02dad08499f8b35ebee64f07435d71fef94472b3"
+  },
+  "minion1.png": {
+    "key": "41069363f3a18a3b",
+    "sha256": "252a49939a474436876cbbabf53a00ccdbaa2fd10efb2cd87be359e8d5012f8a"
+  },
+  "Battle_Atlas": {
+    "key": "64e7ea83760ecd5e",
+    "sha256": "1f6124ae41809f8dc7eacae1b05f03facc57e4a1e73c8ab13539d95919655ec6"
+  },
+  "attack.png": {
+    "atlas": "Battle_Atlas",
+    "rect": [
+      678,
+      5,
+      880,
+      208
+    ]
+  },
+  "stick.png": {
+    "atlas": "Battle_Atlas",
+    "rect": [
+      1140,
+      1,
+      1293,
+      152
+    ]
+  },
+  "pause.png": {
+    "atlas": "Battle_Atlas",
+    "rect": [
+      40,
+      1197,
+      110,
+      1276
+    ]
+  },
+  "defeat.png": {
+    "atlas": "Battle_Atlas",
+    "rect": [
+      888,
+      121,
+      1112,
+      170
+    ]
   }
 }

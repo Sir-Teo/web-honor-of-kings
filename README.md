@@ -11,7 +11,19 @@ python3 -m venv .work/env
 .work/env/bin/python -m pip install -r tools/requirements.txt
 .work/env/bin/python tools/unpack.py HonorOfKings-12.1.1.10-EN.apk
 .work/env/bin/python tools/catalog.py
-.work/env/bin/python tools/export.py
+.work/env/bin/python tools/field.py
 ```
 
 The unpacker walks the APK's paired package databases and decompresses segmented LZ4 payloads. The catalog records Unity object types, names, source files, path IDs and byte ranges in `.work/index`. Exported assets retain their source keys and SHA-256 hashes in `web/assets/sources.json`. Streamed textures are associated visually, so texture bindings are provisional. The APK and raw extraction cache stay outside the web server.
+
+## Play
+
+Run `python3 -m http.server 4180 --directory web` and open http://127.0.0.1:4180/ or the host computer's LAN address. The server only needs the web directory. No game service, account, or network download is required. This mode has one human and nine local bots.
+
+Select a hero and click a skill to preview its animation. Drag the model to turn it. Confirm starts the match. Move with WASD or the left stick, hold Space or Attack, and aim with the mouse or drag a skill. Q, E and R cast abilities. The ultimate unlocks at level 4. F recalls, B opens equipment, Tab displays the score and Escape pauses.
+
+Run `node --test tests/*.test.js` for the simulation tests. With Playwright and Chrome available, run `node tests/browser.cjs` against the running server to exercise all six draft choices, touch input, purchases, score, rotation, replay and exit.
+
+## Current fidelity
+
+The APK supplies hero meshes, textures, skeletons, motion tracks, portraits, fonts, logo, draft backdrop, battlefield overview, structure and minion meshes and selected battle buttons. The renderer decodes the exported motions against the original local bone hierarchy. It uses the same low-detail models in draft and play. Texture assignments for structures and minions are provisional. The arena floor uses a projected overview and does not have terrain collision. The game logic, balance values, targeting, skill timing and UI layouts are browser implementations. Jungle camps, native effects, match audio, full equipment, all hero kits and live multiplayer are incomplete.
