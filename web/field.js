@@ -1,3 +1,4 @@
+import {monsterClips,arriving,monsterPose} from './monster-motion.js'
 import {barrageReady,barrageShape} from './luban.js'
 import {lubanEffects} from './luban-effects.js'
 import {recallEffects} from './recall-effects.js'
@@ -176,10 +177,9 @@ export async function field(root,game,report=()=>{}){
           body.legacyClips={}
           await Promise.all(['Dead','Stun','Idle','Run',...thunderClips,'Spell1','Spell2','Spell3'].map(async a=>body.legacyClips[a]=await motion('legacy',a)))
         }
-        if(u.sideObjective){
-          const keys=u===game.sprite?['Idle','Dead']:['Idle','Run','Stun','Dead']
-          await Promise.all(keys.map(async a=>body.clips[a]=await motion(id,a)))
-        }else await Promise.all(['Idle',u.boss?'Spell1':'Run',...(u.hero?basicAttacks(id):['Atk1']),...(id===129?['Spell4']:[]),...(id===153?['Atk5','Spell3_1','Spell3_2']:[]),...(id===114?mechClips:[]),...(id===142?['Spell3_2','Spell3_3']:[]),...(id===110?['Spell3_2','Spell3_3','Spell3_4',...movingCasts]:[]),...(id===105?['Atk1_Suit','Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell2_Idle']:[]),...(id===169?['Atk2']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Atk2_Suit','Atk3_Suit','Spell2_1','Spell2_1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===538?['Spell4_Run','Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3']:[]),...(id===167?['Idle_Home','Run1_01','Home_Stop','Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),...(u.hero||u.wild?['Dead','Stun']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
+        if(u.buff){
+          await Promise.all(monsterClips(u).map(async a=>body.clips[a]=await motion(id,a)))
+        }else await Promise.all(['Idle','Run',...basicAttacks(id),...(id===129?['Spell4']:[]),...(id===153?['Atk5','Spell3_1','Spell3_2']:[]),...(id===114?mechClips:[]),...(id===142?['Spell3_2','Spell3_3']:[]),...(id===110?['Spell3_2','Spell3_3','Spell3_4',...movingCasts]:[]),...(id===105?['Atk1_Suit','Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell2_Idle']:[]),...(id===169?['Atk2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Atk2_Suit','Atk3_Suit','Spell2_1','Spell2_1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===538?['Spell4_Run','Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3']:[]),...(id===167?['Idle_Home','Run1_01','Home_Stop','Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),'Dead','Stun',...[0,1,2].map(i=>action(u.hero,i))].map(async a=>body.clips[a]=await motion(id,a)))
         body.scale.multiplyScalar(u===game.sprite?2:u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.wild?1.2:u.buff?1.5:1.25)
         if(id===193){
           body.blades=[body.normal,body.suit].map(vortexBlade)
@@ -389,6 +389,22 @@ export async function field(root,game,report=()=>{}){
       for(const u of game.units){
         let m=models.get(u)
         // The body can finish its animation while bars, radar and aiming ignore it.
+        if(u.buff){
+          const born=arriving(u,t,m.clips)
+          const point=born?u.spawn:u
+          m.visible=visible(point)&&(born?inSight(game,point,player.team):
+            u.hp?!hidden.has(u):!!u.defeat?.visible)
+          if(!m.visible)continue
+          const pose=monsterPose(u,t,m.clips,born)
+          if(!pose){m.visible=false;continue}
+          const [name,age,once]=pose
+          m.position.set(point.x,u===game.sprite&&u.hp?2.45:.08,point.y)
+          if(u.hp)m.position.y+=elevation(u,t)
+          m.rotation.y=Math.atan2(u.face.x,u.face.y)
+          m.last=name
+          animate(m,m.clips[name],age,false,once)
+          continue
+        }
         const defeat=!u.hp&&u.defeat
         if(hidden.has(u)&&!defeat?.visible&&u.kind!=='tower'){if(m)m.visible=false;continue}
         if(!m){
@@ -404,8 +420,7 @@ export async function field(root,game,report=()=>{}){
         }
         m.visible=visible(u)
         if(!m.visible)continue
-        // The APK sprite idle track has a lower root than its defeat clip.
-        m.position.set(u.x,u===game.sprite&&u.hp?2.45:u.flight?1.2:.08,u.y)
+        m.position.set(u.x,u.flight?1.2:.08,u.y)
         if(!u.nimbus)m.position.y+=elevation(u,t)
         const facing=u.claw?.face||u.mechSpin?.face||u.hurricane?.face||(u.volley?.end>t?u.volley.direction:u.face)
         m.rotation.y=Math.atan2(facing.x,facing.y)

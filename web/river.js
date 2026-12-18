@@ -28,7 +28,7 @@ export function riverPhase(g){
 function spawnStorm(g,b){
   b.spawn=g.sample(g.pits)
   const hp=50000+2000*Math.floor((g.time-1200)/60)
-  Object.assign(b,b.spawn,{max:hp,hp,aggro:null,slam:0,next:0,action:'Born',busy:g.time+3.7,
+  Object.assign(b,b.spawn,{max:hp,hp,defeat:null,aggro:null,slam:0,next:0,spawnedAt:g.time,action:'Born',busy:g.time+3.7,
     burn:null,charge:false,swings:0,face:{x:0,y:b.spawn.x<50?1:-1}})
   g.cue(b,'storm-born')
   g.notice('Tempest Dragon · '+(b.spawn.x<50?'Upper':'Lower')+' river')
@@ -92,7 +92,7 @@ export function riverTick(g,b,dt){
     if(t<b.deadUntil)return
     b.max=b.dark?32000:16000
     b.atk=b.dark?520:320
-    Object.assign(b,b.spawn,{hp:b.max,aggro:null,slam:0,busy:0,next:0,action:'Idle',burn:null})
+    Object.assign(b,b.spawn,{hp:b.max,defeat:null,aggro:null,slam:0,busy:0,next:0,action:'Idle',burn:null})
     if(b===g.bosses[0])g.notice(b.dark?'Shadow Overlord and Dark Tyrant have arrived':'Overlord and Tyrant have arrived')
   }
   if(!b.aggro?.hp||dist(b,b.aggro)>b.range){
@@ -109,6 +109,7 @@ export function riverTick(g,b,dt){
     b.slam=t+12
     b.charge=storm&&!b.charge
     g.cue(b,b.buff+(b.charge?'-charge':'-slam'))
+    b.spellAt=t
     b.action=b.charge?'Spell2':'Spell1';b.busy=t+(storm?2:1.6)
     const center={x:enemy.x,y:enemy.y}
     const radius=storm?6:5

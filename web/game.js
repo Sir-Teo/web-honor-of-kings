@@ -519,7 +519,7 @@ export class Match{
     v.hunters=null;v.rescue=v.rallyUntil=v.mirrorUntil=0;v.link=null;v.rallyEnd=0
     if(v===this.player||v===this.input.order?.target)this.input.order=null
     // Keep the visible form for its final animation, independent of combat buffs.
-    if(v.hero||v.wild)v.defeat={at:t,armored:v.armorUntil>t,legacy:v.legacyUntil>t,visible:!this.concealed(v,this.player.team)}
+    if(v.hero||v.buff)v.defeat={at:t,armored:v.armorUntil>t,legacy:v.legacyUntil>t,visible:!this.concealed(v,this.player.team)}
     v.rageUntil=v.guardUntil=v.weakenedUntil=v.sprintUntil=0
     if(v===this.player||v===this.input.lock?.target)this.input.lock=null
     clearDread(v)
@@ -623,6 +623,10 @@ export class Match{
     u.next=t+u.interval/(1-frostPenalty(u,t))/(u.fortifiedUntil>t?2:1)*(u.frenzy>t?.65:1)/(u.spirit===100?1.3:1)
     if(u.auraSpeed)u.next=t+(u.next-t)/(1+u.auraSpeed*u.interval/76)
     u.action='Atk1';u.busy=t+.5
+    if(u.buff){
+      u.swing=u.attackAt!=null&&t-u.attackAt<3?u.swing+1:0
+      u.attackAt=t
+    }
     if(u.hero){
       const sequence=basicAttacks(u.hero.id)
       // Luban reserves the longer third track for his piercing barrage.

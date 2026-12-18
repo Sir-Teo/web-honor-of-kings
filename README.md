@@ -189,6 +189,10 @@ Pick Smite to unlock seven [jungle items](https://hub-game.com/hok/en/items) wit
 
 ## Jungle camps
 
+In WebGL, a camp in allied vision starts its entrance at its spawn point shortly before the timer expires. Its health bar, targeting and rewards follow the simulation clock. Golems now play their own stun, defeat and three attack animations. Cheetahs, the Overlord and the Tyrant alternate two attacks. The Tempest Dragon enters after choosing its pit. The Overlord and Tempest Dragon finish their defeat animations after rewards are granted.
+
+The extra clips come from the APK’s monster prefabs and controllers. The Tyrant’s Dead pose is underground, so the browser uses its Leave dive for defeat and reverses the dive for the last part of its entrance. Attack ordering, animation speed and the short hold after defeat are browser choices. Run `node tests/monster-motion.cjs` to verify entrance, targeting and removal in desktop and portrait layouts.
+
 Each side has seven camps. Azure and Crimson Golems grant transferable buffs. Cheetahs, Lizards, Spiketail Beasts, Tusked Boars and Fire Beaks grant gold and experience. The first monsters appear at 0:30. Ordinary camps respawn 70 seconds after the last member falls. Golems return after 90 seconds. Attacking one pack member draws the others into combat. Select Smite in the draft and press **G** or tap its button to secure a monster.
 
 The eight additional models and their idle, run, attack, stun and defeat animations come from APK 12.1.1.10. Positions use the jungle transforms in asset `04309855167474e1`, mirrored across the map and adjusted around rocks and collision boundaries. The [jungle reference](https://esports.gg/news/honor-of-kings/hok-jungle-monster/) informs camp names, gold and timers. Monster health, attacks, XP, leash distance, pack behavior and texture assignments are approximate.

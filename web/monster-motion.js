@@ -1,0 +1,52 @@
+// Clip names follow the APK's controller and legacy Animation bindings.
+const swings={
+  azure:['Atk1','Atk2','Atk3'],crimson:['Atk1','Atk2','Atk3'],
+  cheetah:['Atk1','Atk3'],cub:['Atk1','Atk3'],
+  overlord:['Atk1','Atk3'],tyrant:['Atk1','Atk2'],storm:['Atk1','Atk2']
+}
+
+export function monsterClips(u){
+  if(u.buff==='sprite')return ['Idle','Dead']
+  if(u.buff==='falcon')return ['Idle','Run','Born','Stun','Dead']
+  const actions=swings[u.buff]||['Atk1']
+  return ['Idle','Born',u.buff==='tyrant'?'Leave':'Dead',...actions,
+    ...(u.boss?['Spell1']:['Run','Stun']),...(u.buff==='storm'?['Spell2']:[])]
+}
+
+const duration=clip=>(clip.rows.length-1)/clip.rate
+
+// Play arrivals at the spawn point, even if the previous kill was away
+// from camp. Tempest Dragon chooses its pit only when it actually spawns.
+export function arriving(u,t,clips){
+  if(u.hp||!clips.Born||u.buff==='storm'||!Number.isFinite(u.deadUntil))return false
+  if(u.boss&&u.deadUntil>=(u.dark?1200:600))return false
+  const left=u.deadUntil-t
+  return left>0&&left<=duration(clips.Born)
+}
+
+export function monsterPose(u,t,clips,born){
+  if(born){
+    const left=u.deadUntil-t
+    // Tyrant's Born root stays below the pit until its final two frames.
+    // Reverse the actual dive for the last two seconds of the entrance.
+    if(clips.Leave&&left<=duration(clips.Leave))return ['Leave',left,true]
+    return ['Born',Math.max(0,duration(clips.Born)-left),true]
+  }
+  if(!u.hp){
+    const name=clips.Leave?'Leave':'Dead',age=t-u.defeat.at
+    return age>duration(clips[name])+.35?null:[name,age,true]
+  }
+  if(u.stun>t&&clips.Stun)return ['Stun',t,false]
+  if(u.action==='Born'&&u.busy>t)return ['Born',Math.max(0,t-u.spawnedAt),true]
+  if(u.busy>t&&u.action?.startsWith('Spell')){
+    const progress=(t-u.spellAt)/(u.busy-u.spellAt)
+    return [u.action,progress*duration(clips[u.action]),true]
+  }
+  if(u.moving)return ['Run',t,false]
+  if(u.attackAt!=null&&u.action?.startsWith('Atk')&&t<u.next){
+    const sequence=swings[u.buff]
+    const name=sequence?sequence[u.swing%sequence.length]:u.action
+    return [name,(t-u.attackAt)*duration(clips[name])/(u.next-u.attackAt),true]
+  }
+  return ['Idle',t,false]
+}
