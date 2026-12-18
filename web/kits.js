@@ -90,30 +90,12 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
   const area=(p,r)=>g.enemies(u,r,p).filter(e=>!structure(e))
   const ring=(p,r,d=.4)=>g.effect('ring',p,p,color,d,r)
   const after=(delay,fn)=>g.later(u,delay,fn)
-  const rank=u.ranks[i]-1,magic=u.magic||0,bonus=(u.bonus?.attack||0)+(u.armorUntil>t?100:0)
+  const rank=u.ranks[i]-1,magic=u.magic||0,bonus=(u.bonus?.attack||0)
   function projectile(width=1.6){
     const e=area(start,14).filter(e=>front(start,e,v)>=0&&Math.abs((e.x-start.x)*v.y-(e.y-start.y)*v.x)<width)
       .sort((a,b)=>front(start,a,v)-front(start,b,v))[0]
     g.effect('line',start,e||shift(start,v,14),color,.25,width)
     return e
-  }
-  function ricochet(limit,repeats,strike){
-    const visits=new Map()
-    function bounce(e,left){
-      if(!e?.hp)return
-      const n=visits.get(e)||0
-      visits.set(e,n+1)
-      if(!strike(e,n)||left<=1)return
-      after(.25,()=>{
-        const next=area(e,7).filter(a=>a!==e&&(visits.get(a)||0)<repeats)
-          .sort((a,b)=>dist(e,a)-dist(e,b))[0]
-        if(next){
-          g.effect('line',e,next,color,.23,1)
-          bounce(next,left-1)
-        }
-      })
-    }
-    bounce(projectile(),limit)
   }
   switch(u.hero.id){
     case 110:{
@@ -207,7 +189,7 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
       }
       rage(2*Number(u.stun>t)+2*Number(u.silence>t)+Number(u.mechSlow>t||u.hammerSlow>t||u.lapseSlow>t||u.timeSlow>t||u.slow>t||u.chill>t||u.frostEnd>t||u.halberdSlow>t))
       clearControl(u)
-      u.daggerSlow=u.mechSlow=u.hammerSlow=u.lapseSlow=u.timeSlow=u.slow=u.chill=u.frostEnd=u.halberdSlow=0
+      u.brandSlow=u.daggerSlow=u.mechSlow=u.hammerSlow=u.lapseSlow=u.timeSlow=u.slow=u.chill=u.frostEnd=u.halberdSlow=0
       if(!i){u.rush=t+3;u.empowered=t+4}
       if(i===1){
         const count=burst(u,4,(350+rank*70+1.1*bonus)/power,0,2)
@@ -220,41 +202,6 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
         }
         u.fury=t+5
       }
-      break
-    }
-    case 193:{
-      if(!i){
-        let returned=false
-        ricochet(4,1,e=>{
-          if(!hit(e,(300+rank*60+.85*bonus)/power,0,returned?2:1))return false
-          if(!returned){
-            restore(g,u,350+.05*(u.bonus?.health||0))
-            u.cd[0]-=(u.cd[0]-t)*.3
-            u.brand=u.breeze=t+3;returned=true
-          }
-          return true
-        })
-      }
-      if(i===1){
-        for(let j=0;j<2;j++)after(j*.27,()=>{
-          const foes=area(u,5).filter(e=>front(u,e,v)>=0&&Math.abs((e.x-u.x)*v.y-(e.y-u.y)*v.x)<3)
-          g.effect('line',u,shift(u,v,5),color,.25,3)
-          for(const e of foes)hit(e,(160+rank*32+.6*bonus)/power*(foes.length===1?1.5:1),j)
-        })
-        u.empowered=t+4
-      }
-      if(i===2)after(1,()=>{
-        u.armorUntil=g.time+8
-        u.armorHealth=500+rank*250
-        u.hp+=u.armorHealth;u.max+=u.armorHealth
-        u.breeze=u.armorUntil
-        const pulse=damage=>{
-          ring(u,4)
-          for(const e of area(u,4))g.hurt(u,e,damage,true)
-        }
-        pulse(250+rank*125+.25*bonus)
-        for(let j=1;j<=16;j++)after(j*.5,()=>pulse(50+rank*25+.16*(bonus+100)))
-      })
       break
     }
     case 152:

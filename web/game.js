@@ -1,3 +1,4 @@
+import {castKaizer,advanceBlade,armorAttack,armorBlock,kaizerMove} from './kaizer.js'
 import {castGao,advanceGao,shadowCooldown} from './gao.js'
 import {advanceMech,castMech,mechSpeed,slamMech} from './liu-shan.js'
 import {advanceHammer,hammerDamage,hammerSlow,hammerImpact,updateEarth,spinSpeed} from './wuyan.js'
@@ -414,7 +415,7 @@ export class Match{
       u.combatUntil=t+5
       if(v.frozen>t&&u.ranks[1])damage+=120+30*u.ranks[1]+.2*(u.magic||0)
     }
-    if(v.armorUntil>t&&!pure)damage=Math.max(0,damage-60)
+    if(v.armorUntil>t&&!pure)damage=Math.max(0,damage-armorBlock(v))
     if((ringArmor||v.bonus||v.auraDefense||v.wardEnd>t)&&!pure&&!buildings(u)){
       const key=magic?'resist':'armor'
       const penalty=magic?captivatePenalty(v,t):0
@@ -520,7 +521,7 @@ export class Match{
     if(v.hero?.id===114)v.slam=0
     v.hurricane=v.hammerDash=v.quake=null
     v.earth=v.spinBarrier=v.hammer=v.hammerSlow=0
-    v.fan=null;v.meteorUntil=v.breeze=0
+    v.blade=null;v.summoning=v.brand=v.brandSlow=0;v.fan=null;v.meteorUntil=v.breeze=0
     v.life++;this.reveal(v);v.shadowSpeed=v.fadeSpeed=0;v.dagger=null;v.daggerSlow=0;v.double=v.strike=null;v.captivated=0;v.burningUntil=0;v.blazeUntil=0;v.mark=null;v.burn=null
     if(v.boss||buildings(v)){
       const name=v.boss?bossName(v):v.kind==='base'?'Crystal':['','High ground tower','Inner tower','Outer tower'][v.tier]
@@ -605,7 +606,7 @@ export class Match{
       u.busy=Math.min(u.next,u.busy)
     }
     if(u.outburst>t||u.brand>t){
-      u.next=t+(u.next-t)/(1+(u.outburst>t?2*u.intensity:.15))
+      u.next=t+(u.next-t)/(1+(u.outburst>t?2*u.intensity:u.brandRate*u.interval/.76))
       u.busy=Math.min(u.busy,u.next)
     }
     if(u.hero?.id===538&&spearCount(u,t))return spearAttack(this,u,v)
@@ -621,7 +622,7 @@ export class Match{
     if(u.hero?.id===174)dryadAttack(this,u,v)
     if(u.hero?.id===114&&u.slam>t)return slamMech(this,u,v)
     if(u.hero?.id===112&&suppress(this,u))return
-    let power=u.atk-(u.dread>t?u.bonus?.attack||0:0)+(u.armorUntil>t?100:0)+(u.rageEnd>t?u.rage*(14+u.level):0)
+    let power=u.atk-(u.dread>t?u.bonus?.attack||0:0)+armorAttack(u,t)+(u.rageEnd>t?u.rage*(14+u.level):0)
     if(u.hero?.id===105)power+=heavyStrike(this,u,v)
     if(u.hero?.id===110)return keenFeathers(this,u,v,power)
     if(u.hero?.id===537)return thunderAttack(this,u,v,power)
@@ -631,7 +632,11 @@ export class Match{
         const landing=shift(u,u.face,Math.max(0,dist(u,v)-1.5))
         if(open(landing.x,landing.y))Object.assign(u,landing)
         u.empowered=0
-        power+=u.hero.id===129?220+.5*(power-u.hero.atk):130+.35*(power-u.hero.atk)
+        if(u.hero.id===129)power+=220+.5*(power-u.hero.atk)
+        else{
+          u.action='Spell2_1'
+          power+=130+32*(u.ranks[1]-1)+.35*((u.bonus?.attack||0)+armorAttack(u,t))
+        }
       }
       const splash=this.enemies(u,3,v).filter(e=>e!==v&&!buildings(e))
       if(u.hero.id===193&&!splash.length&&!buildings(v))power*=1.5
@@ -935,6 +940,9 @@ export class Match{
       default:
         castKit(this,u,i,{start,v,range,shift,hit,burst,line,dash,shield,color,power})
         break
+      case 193:
+        castKaizer(this,u,i,{start,v,shift,hit,color,restore})
+        break
       case 153:
         castGao(this,u,i,{start,v,shift,hit})
         break
@@ -1023,9 +1031,9 @@ export class Match{
     const winds=u.winds>t?1.16+.04*u.ranks[1]:1
     const monkeySpeed=(u.shroudSpeed>t?1.4:1)*(u.leapSpeed>t?1+.9*(u.leapSpeed-t):1)
     const rally=u.rallyUntil>t?1+(u.heroCombat>=u.rallyFrom?.2:u.rallyRate):1
-    const speed=(1+mechSpeed(u,t))*(1+spinSpeed(u))*rally*monkeySpeed*(u.stormStrike>t?1.05:1)*rush*winds*(u.hero?markedSpeed(this,u):1)*(u.valiantUntil>t?1.3:1)*wing*boost*blaze*haste*charge*(u.volley?.end>t?1.2:1)
+    const speed=(u.hero?.id===193?kaizerMove(u,t):1)*(1+mechSpeed(u,t))*(1+spinSpeed(u))*rally*monkeySpeed*(u.stormStrike>t?1.05:1)*rush*winds*(u.hero?markedSpeed(this,u):1)*(u.valiantUntil>t?1.3:1)*wing*boost*blaze*haste*charge*(u.volley?.end>t?1.2:1)
     const ordnance=Math.max(u.grenadeSlow>t?u.grenadeRate:0,u.bombSlow>t?u.bombRate:0)
-    const slow=(u.daggerSlow>t?1-.45*(u.daggerSlow-t):1)*(u.mechSlow>t?1-u.mechRate:1)*(u.hammerSlow>t?1-u.hammerRate:1)*(u.lapseSlow>t?.1:u.timeSlow>t?1-u.timeRate:1)*(u.halberdSlow>t?1-u.halberdRate:1)*(1-frostPenalty(u,t))*(1-ordnance)*(u.mirrorUntil>t?1-u.mirrorRate:1)*(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
+    const slow=(u.brandSlow>t?1-u.brandPenalty:1)*(u.daggerSlow>t?1-.45*(u.daggerSlow-t):1)*(u.mechSlow>t?1-u.mechRate:1)*(u.hammerSlow>t?1-u.hammerRate:1)*(u.lapseSlow>t?.1:u.timeSlow>t?1-u.timeRate:1)*(u.halberdSlow>t?1-u.halberdRate:1)*(1-frostPenalty(u,t))*(1-ordnance)*(u.mirrorUntil>t?1-u.mirrorRate:1)*(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
       (u.chill>t?1-.15*u.chillStacks:1)*(u.slow>t?.55:1)
     const movement=(sprint?(1+slow)/2:slow)*(u.slow>t?1:u.breeze>t?1.25:1)
     travel(u,v,dt*(u.speed+timeSpeed(u,t)/50)*speed*movement*(u.rush>t?1+.2*(u.rush-t):1)*hymnSpeed(u,t)*(u.healSpeed>t?1.15:1))
@@ -1170,6 +1178,7 @@ export class Match{
     const t=this.time
     for(const u of this.heroes)if(u.star)advanceStar(u,t)
     advanceGao(this,dt)
+    for(const u of this.heroes)if(u.blade)advanceBlade(this,u,dt)
     roamTick(this,dt)
     riverPhase(this)
     this.collectDew()
