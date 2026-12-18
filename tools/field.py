@@ -16,6 +16,14 @@ def export_field():
     image=astc(source('tyrant-body.png','8652fbbd94f1d6ea'),512,512,(8,8))
     image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).convert('RGB').save(out/'tyrant-body.png')
     for name,model,key in [
+        ('cheetah','7792b108c50c9d9c','a324626891ca54c2'),
+        ('cub','cc094be3dee03542','89e475e13b998293'),
+        ('lizard','2278a0c230a45377','3c22da9f2eb6e334'),
+        ('hatchling','6512f973977c6f00','d722a640a52f9804'),
+        ('boar','cc6fbb3d5e2fdab8','f6f4d2c4a439a693'),
+        ('piglet','d2367fac00ba4537','3aef7e3d680e214a'),
+        ('firebeak','bfad29b30d15a47e','cfde1e3d3dcabf7f'),
+        ('spiketail','e1cd7d8c9376e2e4','49d035fdfbb00c31'),
         ('vanguard','e63fda62f4fe708c','a324626891ca54c2'),
         ('warrior0','edc398b41f3a9f41','06256bd994335989'),
         ('warrior1','0ea7e94fdc1c1084','5bc0a4702911502f'),

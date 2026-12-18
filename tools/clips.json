@@ -302,5 +302,61 @@
     "Atk4": "0066ae30d2183e85",
     "Dead": "bbbbd83789407b6b",
     "Stun": "859509a0b7667c7d"
+  },
+  "cheetah": {
+    "Idle": "2b75fe12190585db",
+    "Run": "afbe35989d7a2766",
+    "Atk1": "ffefa85a4dfc09df",
+    "Stun": "59520e45abc3b96a",
+    "Dead": "5659078544f070bb"
+  },
+  "cub": {
+    "Idle": "2b75fe12190585db",
+    "Run": "afbe35989d7a2766",
+    "Atk1": "ffefa85a4dfc09df",
+    "Stun": "59520e45abc3b96a",
+    "Dead": "5659078544f070bb"
+  },
+  "lizard": {
+    "Idle": "86c1a8d7d4dff472",
+    "Run": "3fce46c98ddf1c6e",
+    "Atk1": "819b937f73c07b0f",
+    "Stun": "998213762bf8d04b",
+    "Dead": "c173fd43b33e4fae"
+  },
+  "hatchling": {
+    "Idle": "86c1a8d7d4dff472",
+    "Run": "3fce46c98ddf1c6e",
+    "Atk1": "819b937f73c07b0f",
+    "Stun": "998213762bf8d04b",
+    "Dead": "c173fd43b33e4fae"
+  },
+  "boar": {
+    "Idle": "e8c4ab59ba23d091",
+    "Run": "51cd86e22356c418",
+    "Atk1": "b533c6ab47f025e2",
+    "Stun": "5abf76f7887919bc",
+    "Dead": "ebc7f845d9f4955d"
+  },
+  "piglet": {
+    "Idle": "ecb2e3ee3e4d8a3e",
+    "Run": "e216a1d6f087879a",
+    "Atk1": "b2af6b8e602f1301",
+    "Stun": "3309c4ad017d2c19",
+    "Dead": "d68ace79c4d918fd"
+  },
+  "firebeak": {
+    "Idle": "1b31f82569c7ee31",
+    "Run": "e63cde34f43a758b",
+    "Atk1": "6ab28bb5f8e630e6",
+    "Stun": "1306f12961d12d63",
+    "Dead": "6b9c180b595f7cbc"
+  },
+  "spiketail": {
+    "Idle": "c5ba5805378758b8",
+    "Run": "d00d2b06821f0b45",
+    "Atk1": "c10fb1c9b3376a5b",
+    "Stun": "456bcefa77f554b9",
+    "Dead": "38fcfb4c6a3d208d"
   }
 }

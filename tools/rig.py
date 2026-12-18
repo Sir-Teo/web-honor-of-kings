@@ -2,6 +2,14 @@ from struct import unpack_from
 import UnityPy
 
 prefabs={
+    'cheetah':'0a6ba5e0d8b6a0be',
+    'cub':'731fb6eb4116e4ab',
+    'lizard':'6fd62273dde3f26d',
+    'hatchling':'7200639da011a6d3',
+    'boar':'a9eca27e5b107367',
+    'piglet':'c00ea31bd245888c',
+    'firebeak':'63841e56518b912f',
+    'spiketail':'b9c31d7d4bead269',
     110:'34bae14026aed44e',
     537:'fa9a1e11a8a5a171',
     'legacy':'f34034efc174f58b',

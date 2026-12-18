@@ -1503,6 +1503,262 @@
     "key": "8652fbbd94f1d6ea",
     "sha256": "ed0b1db7c999abaa72ff1f8063a0c5152d6537763bd6707ea88346ac13c9ef1f"
   },
+  "cheetah-rig": {
+    "key": "0a6ba5e0d8b6a0be",
+    "sha256": "38c3562301f8de51a84f696a8e035fb209142f941d0f9f5563f7c88a59f52d2b"
+  },
+  "cheetah.json": {
+    "key": "7792b108c50c9d9c",
+    "sha256": "730f5769407ce93f6a18e45c43f74006771932ea80a4c2002a860214b7a0d1aa"
+  },
+  "cheetah-idle.json": {
+    "key": "2b75fe12190585db",
+    "sha256": "ab20a0501923508545fb53baea66ed0b484b370ae3ed7d0ed65438f014ad4b38"
+  },
+  "cheetah-run.json": {
+    "key": "afbe35989d7a2766",
+    "sha256": "f3be978222a2600c7ecdc155e8f1e767094dfd7fff9fdbb92969e6ab9845e143"
+  },
+  "cheetah-atk1.json": {
+    "key": "ffefa85a4dfc09df",
+    "sha256": "8fc02923e5f3e4d60ccdaf379386ab346c6d529e1e646ac2fe51c1c81e462750"
+  },
+  "cheetah-stun.json": {
+    "key": "59520e45abc3b96a",
+    "sha256": "3d7da9bd132abb89dcb1e509cbda1d2d2acb7796577d9cfade7e7c3fe854c059"
+  },
+  "cheetah-dead.json": {
+    "key": "5659078544f070bb",
+    "sha256": "7a13bae7effb013809d26413615250d7f09907caa8b63e998c020ba913b88b0c"
+  },
+  "cheetah-body.png": {
+    "key": "a324626891ca54c2",
+    "sha256": "33e50fd68db5b871f7c003ba7c09ed8006da0ea6e25c19dd7e8a344455f6b11e"
+  },
+  "cub-rig": {
+    "key": "731fb6eb4116e4ab",
+    "sha256": "f62120f91c6ceb32af59c171688a15658d657d918384df44e1688e28efbedaf4"
+  },
+  "cub.json": {
+    "key": "cc094be3dee03542",
+    "sha256": "1841433c17127afe70451dcc4db0391def163ffebaff1b547ec130d068df46c4"
+  },
+  "cub-idle.json": {
+    "key": "2b75fe12190585db",
+    "sha256": "ab20a0501923508545fb53baea66ed0b484b370ae3ed7d0ed65438f014ad4b38"
+  },
+  "cub-run.json": {
+    "key": "afbe35989d7a2766",
+    "sha256": "f3be978222a2600c7ecdc155e8f1e767094dfd7fff9fdbb92969e6ab9845e143"
+  },
+  "cub-atk1.json": {
+    "key": "ffefa85a4dfc09df",
+    "sha256": "8fc02923e5f3e4d60ccdaf379386ab346c6d529e1e646ac2fe51c1c81e462750"
+  },
+  "cub-stun.json": {
+    "key": "59520e45abc3b96a",
+    "sha256": "3d7da9bd132abb89dcb1e509cbda1d2d2acb7796577d9cfade7e7c3fe854c059"
+  },
+  "cub-dead.json": {
+    "key": "5659078544f070bb",
+    "sha256": "7a13bae7effb013809d26413615250d7f09907caa8b63e998c020ba913b88b0c"
+  },
+  "cub-body.png": {
+    "key": "89e475e13b998293",
+    "sha256": "86dc28720fb0bb38d49a14a2cb294d424f137d76539052266c0c6882b5094985"
+  },
+  "lizard-rig": {
+    "key": "6fd62273dde3f26d",
+    "sha256": "dc361ec676825d4ac10a85bd77f8c1e2059db783bd1a7fa6e628910b72d677b4"
+  },
+  "lizard.json": {
+    "key": "2278a0c230a45377",
+    "sha256": "d57055caa1cd1ebd3412f009fc712c9f613afc5ab1997829bbddb9c4c93426ab"
+  },
+  "lizard-idle.json": {
+    "key": "86c1a8d7d4dff472",
+    "sha256": "2a726b8d771b5b96c11b098d37d575da295069cc6967d8fcd8eef741b46997df"
+  },
+  "lizard-run.json": {
+    "key": "3fce46c98ddf1c6e",
+    "sha256": "6bff01b854775a974ae096d26dc196300654354a7242c56feb3d7afb2510e9ed"
+  },
+  "lizard-atk1.json": {
+    "key": "819b937f73c07b0f",
+    "sha256": "f5426206513459b0e30b505ca3f824ed2fedebf5e2b1f290c847fffc45b58a37"
+  },
+  "lizard-stun.json": {
+    "key": "998213762bf8d04b",
+    "sha256": "87ff156349315953b4a92304d728da57c35ffb0bdb924cdc8800bb4c931b93d2"
+  },
+  "lizard-dead.json": {
+    "key": "c173fd43b33e4fae",
+    "sha256": "8be67c46298fb76b7789168c5df60b395aa833ecf9f7d0f84894b3e696057fb8"
+  },
+  "lizard-body.png": {
+    "key": "3c22da9f2eb6e334",
+    "sha256": "5764c7cb44a74cb6ec094db474587467c638a9c42c0ce5264bd68e24dde75098"
+  },
+  "hatchling-rig": {
+    "key": "7200639da011a6d3",
+    "sha256": "76289abc5957b23f5054f59247dd42c3493427166bb2d2ffb751f2996d061aa8"
+  },
+  "hatchling.json": {
+    "key": "6512f973977c6f00",
+    "sha256": "0aadf0a5588a87ee53d60468eb43e531f577f0ae387b4cdf2d496576c5f01515"
+  },
+  "hatchling-idle.json": {
+    "key": "86c1a8d7d4dff472",
+    "sha256": "2a726b8d771b5b96c11b098d37d575da295069cc6967d8fcd8eef741b46997df"
+  },
+  "hatchling-run.json": {
+    "key": "3fce46c98ddf1c6e",
+    "sha256": "6bff01b854775a974ae096d26dc196300654354a7242c56feb3d7afb2510e9ed"
+  },
+  "hatchling-atk1.json": {
+    "key": "819b937f73c07b0f",
+    "sha256": "f5426206513459b0e30b505ca3f824ed2fedebf5e2b1f290c847fffc45b58a37"
+  },
+  "hatchling-stun.json": {
+    "key": "998213762bf8d04b",
+    "sha256": "87ff156349315953b4a92304d728da57c35ffb0bdb924cdc8800bb4c931b93d2"
+  },
+  "hatchling-dead.json": {
+    "key": "c173fd43b33e4fae",
+    "sha256": "8be67c46298fb76b7789168c5df60b395aa833ecf9f7d0f84894b3e696057fb8"
+  },
+  "hatchling-body.png": {
+    "key": "d722a640a52f9804",
+    "sha256": "65439b6a98d7e714266081f503d29a85e54c7ece4983b911007bcc945229dc27"
+  },
+  "boar-rig": {
+    "key": "a9eca27e5b107367",
+    "sha256": "3f21fa379e1cac5f87173f7386f8f1a3ab331743a2a88942c28ede2b1dcca285"
+  },
+  "boar.json": {
+    "key": "cc6fbb3d5e2fdab8",
+    "sha256": "247d0f266e5c06be0841e069b3d73605d7e86bebd60e0f92e1cdf9047567c181"
+  },
+  "boar-idle.json": {
+    "key": "e8c4ab59ba23d091",
+    "sha256": "a5968bea45d74889a6b4e9ba7cca9fea532d9325462c0136f62a409b3d9ea650"
+  },
+  "boar-run.json": {
+    "key": "51cd86e22356c418",
+    "sha256": "3bb75a1d3fb4f7c6076241419f769beeedfdc0e7c4bfc9277ab54c0b04c65b88"
+  },
+  "boar-atk1.json": {
+    "key": "b533c6ab47f025e2",
+    "sha256": "5e0390d5d43a0c26a08926fa8359b5f4728a1d89e04d034d2a20fbc2ac3255d3"
+  },
+  "boar-stun.json": {
+    "key": "5abf76f7887919bc",
+    "sha256": "f3eea92b044a79f043261107caa4c9465f4597c9449aebea8f96157277980e64"
+  },
+  "boar-dead.json": {
+    "key": "ebc7f845d9f4955d",
+    "sha256": "2a51db1faf50918fa2ffbe53757b8648d0ee454a5bf562a7c86c55def3ca185e"
+  },
+  "boar-body.png": {
+    "key": "f6f4d2c4a439a693",
+    "sha256": "f6da54748a5321c7e30b2b0a07e2d2089913f51ac4c6f85c307a7af16bfb4027"
+  },
+  "piglet-rig": {
+    "key": "c00ea31bd245888c",
+    "sha256": "335ec3b6d18d338cccf478a19400ceb477c96da0bf3b05c23a94d23277eefba1"
+  },
+  "piglet.json": {
+    "key": "d2367fac00ba4537",
+    "sha256": "7dc840cc4e081aad39a38f0bc1cb646d1d9bb67d24fecb87e3262e6999e4fae6"
+  },
+  "piglet-idle.json": {
+    "key": "ecb2e3ee3e4d8a3e",
+    "sha256": "80b6bc01c1730b196f3625ff5b475d14e09667d705f0ef352f426e875d433a49"
+  },
+  "piglet-run.json": {
+    "key": "e216a1d6f087879a",
+    "sha256": "fd64e769de7621b55db30b491b443dfe9ea8f45be551083c971dc965bbe4c7cb"
+  },
+  "piglet-atk1.json": {
+    "key": "b2af6b8e602f1301",
+    "sha256": "fc5b109ddfcf6d56483d85b66eba7758b89ac2cd9caec91d3ff9e5fde1081530"
+  },
+  "piglet-stun.json": {
+    "key": "3309c4ad017d2c19",
+    "sha256": "3d494562f8edece8896d0e1dc78be025b26a3cb09a5115b3798cdca0f65d02c4"
+  },
+  "piglet-dead.json": {
+    "key": "d68ace79c4d918fd",
+    "sha256": "bc3dba76d2c8ae4b3ffd2333620348cba19491210d13b591905938f9a99ffdbf"
+  },
+  "piglet-body.png": {
+    "key": "3aef7e3d680e214a",
+    "sha256": "9b1c3690731c40a8801c6a0b379bfd3c560c222c5f0b63620f9d644bbf467093"
+  },
+  "firebeak-rig": {
+    "key": "63841e56518b912f",
+    "sha256": "ebcd156587eb2f2019bdcdf5652454e7fc1052d3658b3bd07b47a425bb99f175"
+  },
+  "firebeak.json": {
+    "key": "bfad29b30d15a47e",
+    "sha256": "e327929fe88c6cddc7f9e1aeb56b4a80e92c5df4821bff7eb85e195973c80df1"
+  },
+  "firebeak-idle.json": {
+    "key": "1b31f82569c7ee31",
+    "sha256": "4195d7689a20219a990314e606df394fbc1c2e2b599fd803c6d87257545a24c0"
+  },
+  "firebeak-run.json": {
+    "key": "e63cde34f43a758b",
+    "sha256": "a152a3271d22ea8cd69bea27f24ae7b0efa71bfb52a6567f4eae6b1a0ed0ac68"
+  },
+  "firebeak-atk1.json": {
+    "key": "6ab28bb5f8e630e6",
+    "sha256": "f349c7b3c063bf7f1c4e1942c7f5662a9bf2a4f6c47b1619feaa3cb4f340cfac"
+  },
+  "firebeak-stun.json": {
+    "key": "1306f12961d12d63",
+    "sha256": "ee6825983b925a5a7b984c25d67642801379aa8d1215464d596c0031450cf914"
+  },
+  "firebeak-dead.json": {
+    "key": "6b9c180b595f7cbc",
+    "sha256": "8a35127766c0ac9a8019f590758dd4ff8c92175df5fc34267a2477478dd19bd6"
+  },
+  "firebeak-body.png": {
+    "key": "cfde1e3d3dcabf7f",
+    "sha256": "f28c946e37d98477caf267744f6edf606dbf1dddbfb22408422d0fa280db7da5"
+  },
+  "spiketail-rig": {
+    "key": "b9c31d7d4bead269",
+    "sha256": "de91154938d5bae42d22bb1d2fc894966f11418333a010d36d18eff09cc791b8"
+  },
+  "spiketail.json": {
+    "key": "e1cd7d8c9376e2e4",
+    "sha256": "62e0b460c4dede1fc57f94cd56233e610717d4f9e59863560463ad091b36475e"
+  },
+  "spiketail-idle.json": {
+    "key": "c5ba5805378758b8",
+    "sha256": "a2f3fc175c756ee1f0475cd9fdf0b0335f50ea97eff04b64b5f6b30dc4fbce6b"
+  },
+  "spiketail-run.json": {
+    "key": "d00d2b06821f0b45",
+    "sha256": "c5eb6d2e46eef8e084b3d35e0a14a62e7f82e738044bb5cb7bb3e1e0b0a63645"
+  },
+  "spiketail-atk1.json": {
+    "key": "c10fb1c9b3376a5b",
+    "sha256": "38c03d9041d1425ebcf0f29a860702de3e9cbb286d25a2fed7bac432caf6f12a"
+  },
+  "spiketail-stun.json": {
+    "key": "456bcefa77f554b9",
+    "sha256": "15b46c44c17df7bb4a5a24641bf40f8662d16d174af0459c6dbfae1187b62e03"
+  },
+  "spiketail-dead.json": {
+    "key": "38fcfb4c6a3d208d",
+    "sha256": "3c7298556f16dddebca43f8b909a4993a8e6a664182770c2f6d39b8f503d7ff1"
+  },
+  "spiketail-body.png": {
+    "key": "49d035fdfbb00c31",
+    "sha256": "55e87207542371da14356f7823e0cd1d7ee4e701a20966e70ee938b82bcea72e"
+  },
   "vanguard-rig": {
     "key": "528bc284c0adbd85",
     "sha256": "41c9489c0485834ac6b3dd9a78e215eb5e45bd447edd984d9bf9296f7cc694c4"
