@@ -207,7 +207,7 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
       }
       rage(2*Number(u.stun>t)+2*Number(u.silence>t)+Number(u.mechSlow>t||u.hammerSlow>t||u.lapseSlow>t||u.timeSlow>t||u.slow>t||u.chill>t||u.frostEnd>t||u.halberdSlow>t))
       clearControl(u)
-      u.mechSlow=u.hammerSlow=u.lapseSlow=u.timeSlow=u.slow=u.chill=u.frostEnd=u.halberdSlow=0
+      u.daggerSlow=u.mechSlow=u.hammerSlow=u.lapseSlow=u.timeSlow=u.slow=u.chill=u.frostEnd=u.halberdSlow=0
       if(!i){u.rush=t+3;u.empowered=t+4}
       if(i===1){
         const count=burst(u,4,(350+rank*70+1.1*bonus)/power,0,2)
@@ -265,28 +265,6 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
       break
     case 117:
       castHammer(g,u,i,{start,v,range,shift,area,hit})
-      break
-    case 153:
-      if(!i){
-        const list=area(u,4.5).sort((a,b)=>Number(!!b.hero)-Number(!!a.hero)||a.hp-b.hp)
-        burst(u,4.5,2)
-        if(list.length)after(.16,()=>{if(list[0].hp)hit(list[0],2)})
-      }
-      if(i===1){
-        g.effect('line',start,shift(start,v,14),color,.3,1)
-        for(const e of area(start,14).sort((a,b)=>dist(start,a)-dist(start,b))){
-          if(front(start,e,v)<0||Math.abs((e.x-start.x)*v.y-(e.y-start.y)*v.x)>1.4)continue
-          if(hit(e,1,0,2)&&e.hp){
-            const mark=e.dagger={owner:u}
-            after(3,()=>{
-              if(e.dagger!==mark||!e.hp)return
-              e.dagger=null;g.hurt(u,e,140+.12*(e.max-e.hp))
-            })
-          }
-          if(e.hero)break
-        }
-      }
-      if(i===2){line(9,2,3.6);dash(9)}
       break
   }
 }

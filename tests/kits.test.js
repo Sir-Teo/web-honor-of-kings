@@ -70,7 +70,7 @@ test('Shadow hides Gao from targeting until attack or sustained proximity',()=>{
   assert.ok(g.shadow(u));assert.equal(g.shadow(u),false)
   assert.equal(g.target(e,4),u)
   advance(47);assert.equal(g.target(e,4),null)
-  g.cast(u,1);assert.equal(g.target(e,4),u)
+  g.cast(u,1);assert.equal(g.target(e,4),u);advance(6)
   u.hp-=500
   g.cast(u,0);assert.equal(u.hp,u.max-150)
   assert.ok(e.stun>g.time)
