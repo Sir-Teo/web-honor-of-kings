@@ -1,0 +1,62 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+
+const play=id=>new Match(heroes.find(h=>h.id===id))
+
+test('failed casts leave mana, recall and cooldown untouched',()=>{
+  const g=play(142),p=g.player
+  p.recall=4;p.mana=39
+  assert.equal(g.cast(p,0),false)
+  assert.deepEqual([p.recall,p.mana,p.cd[0]],[4,39,0])
+  p.mana=40
+  assert.equal(g.cast(p,0),true)
+  assert.equal(p.mana,0)
+  const yu=play(174)
+  yu.player.level=4
+  assert.equal(yu.cast(yu.player,2),false)
+  assert.equal(yu.player.mana,600)
+})
+
+test('Azure increases regeneration and the fountain refills mana',()=>{
+  const g=play(142),p=g.player
+  Object.assign(p,{mana:0,x:50,y:50})
+  g.tick(.1)
+  assert.equal(p.mana,.32)
+  p.azure=30
+  g.tick(.1)
+  assert.ok(Math.abs(p.mana-2.56)<1e-6)
+  Object.assign(p,p.spawn)
+  g.tick(.1)
+  assert.ok(p.mana>16)
+  p.mana=p.maxMana
+  g.tick(.1)
+  assert.equal(p.mana,p.maxMana)
+})
+
+test('mana grows with levels and refills on respawn',()=>{
+  const g=play(167),p=g.player
+  p.xp=100000
+  for(let i=0;i<14;i++)g.tick(.01)
+  assert.equal(p.maxMana,1120)
+  p.mana=1
+  g.hurt(g.heroes[5],p,p.hp)
+  p.deadUntil=g.time
+  g.tick(.01)
+  assert.equal(p.mana,p.maxMana)
+})
+
+test('Lian Po builds spirit, reduces damage and recovers out of combat',()=>{
+  const g=play(105),p=g.player,v=g.heroes[5]
+  g.hurt(p,v,10)
+  assert.ok(p.spirit>0)
+  p.spirit=100;p.x=50;p.y=50
+  g.hurt(v,p,500)
+  assert.equal(p.hp,p.max-400)
+  g.time=6;g.tick(.01)
+  assert.equal(p.spirit,90)
+  assert.equal(p.hp,p.max-330)
+  assert.ok(g.cast(p,0))
+  assert.equal(p.maxMana,0)
+})

@@ -116,3 +116,4 @@ dialog button{margin-top:10px}
 #buffs span{padding:4px 8px;background:#071627da;border-bottom:2px solid;font-size:13px}
 .azure{color:#83d4ff}.crimson{color:#ff9974}
 @media(max-width:650px){#buffs{top:12%;left:65%}}
+.spell.empty:not(.cool){border-color:#4089bf;background:#081e38cc;color:#83ccff}

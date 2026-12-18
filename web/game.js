@@ -48,6 +48,7 @@ export class Match{
         spawn.x+=(i-2)*1.6;spawn.y+=(i-2)*1.6
         const u=this.add(team,'hero',spawn,hero.hp,hero.atk,hero.range)
         Object.assign(u,{hero,lane,spawn,speed:hero.range>5?6.9:7.5,interval:.76,
+          mana:hero.mana,maxMana:hero.mana,spirit:0,combatUntil:0,
           gold:300,level:1,xp:0,kills:0,deaths:0,assists:0,damage:0,attackers:new Map(),bag:[],cd:[0,0,0],drain:0,haste:1,
           shield:0,shieldUntil:0,ult:0,recall:0,action:'Idle',busy:0,retreat:false})
         if(!team&&!i)this.player=u
@@ -121,6 +122,14 @@ export class Match{
       if(this.locked(v))return
       if(!this.enemies(v,12).some(x=>x.kind==='minion'))damage*=.18
     }
+    if(u.hero?.id===105&&alive(u)){
+      u.spirit=Math.min(100,u.spirit+8)
+      u.combatUntil=this.time+5
+    }
+    if(v.hero?.id===105){
+      v.combatUntil=this.time+5
+      if(!pure)damage*=1-v.spirit*.002
+    }
     if(v.hero){
       v.recall=0
       const block=Math.min(v.shield,damage)
@@ -148,7 +157,7 @@ export class Match{
     }
     if(v.kind==='base'){this.winner=u.team;return}
     if(v.hero){
-      v.deaths++;v.deadUntil=this.time+6+v.level
+      v.spirit=0;v.deaths++;v.deadUntil=this.time+6+v.level
       let killer=u.hero?u:null
       const contributors=[]
       for(const [hero,time] of v.attackers){
@@ -175,7 +184,7 @@ export class Match{
     if(this.time<u.next||!v||u.busy>this.time)return
     const t=this.time
     u.face=dir(u,v);u.recall=0
-    u.next=t+u.interval*(u.frenzy>t?.65:1)
+    u.next=t+u.interval*(u.frenzy>t?.65:1)/(u.spirit===100?1.3:1)
     u.action='Atk1';u.busy=t+.5
     let power=u.atk
     if(u.hero?.id===167){
@@ -208,6 +217,11 @@ export class Match{
     const start=pos(u),color=u.team?'#ff8e62':'#7beaff'
     const id=u.hero.id
     if(id===174&&i===2&&(!target||!target.hero||dist(u,target)>12))return false
+    if(u.mana<u.hero.cost[i]){
+      if(u===this.player)this.notice('Not enough mana')
+      return false
+    }
+    u.mana-=u.hero.cost[i]
     u.recall=0;u.face=v;u.action=action(u.hero,i);u.busy=t+.65
     u.cd[i]=t+u.hero.skills[i][1]*u.haste*(u.azure>t?.8:1)
     const power=u.atk+u.level*13
@@ -219,8 +233,8 @@ export class Match{
         this.effect('ring',e,e,'#ffdc88',.35,3)
         return
       }
-      if(stun)e.stun=Math.max(e.stun,this.time+stun)
-      if(slow)e.slow=Math.max(e.slow,this.time+slow)
+      if(stun&&!(e.indomitable>this.time))e.stun=Math.max(e.stun,this.time+stun)
+      if(slow&&!(e.indomitable>this.time))e.slow=Math.max(e.slow,this.time+slow)
       this.hurt(u,e,power*m,id===142)
       return true
     }
@@ -291,6 +305,7 @@ export class Match{
         if(i===2)line(90,2,3.5,2,0,true)
         break
       case 105:
+        u.indomitable=t+(i===2?1.2:.65)
         if(!i){dash(Math.min(range,7));line(8,2.7,1.6,.7)}
         if(i===1){shield(650,3);this.later(u,.65,()=>{if(burst(u,6,2.4,0,1))u.cd[0]=0})}
         if(i===2){dash(range);for(let j=0;j<3;j++)this.later(u,j*.55,()=>burst(u,6,1.3+j*.4,j===2?1:0,1))}
@@ -340,8 +355,8 @@ export class Match{
   bot(u,dt){
     const t=this.time
     if(u.hero){
-      if(u.hp<u.max*.17)u.retreat=true
-      if(u.hp>u.max*.8)u.retreat=false
+      if(u.hp<u.max*.17||u.mana<u.maxMana*.06)u.retreat=true
+      if(u.hp>u.max*.8&&u.mana>=u.maxMana*.75)u.retreat=false
       if(u.retreat){this.walk(u,dir(u,waypoint(u,home(u.team))),dt);return}
       if(u.gold>=300)this.buy(u,[0,1,2,3,1,4][u.bag.length])
     }
@@ -404,14 +419,28 @@ export class Match{
         u.gold+=dt*3;u.xp+=dt*4
         if(u.xp>=120+u.level*20&&u.level<15){
           u.xp-=120+u.level*20;u.level++;u.max+=230;u.atk+=14
-          if(alive(u))u.hp+=230
+          const capacity=Math.round(u.hero.mana*(1+(u.level-1)/14))
+          if(alive(u)){u.hp+=230;u.mana+=capacity-u.maxMana}
+          u.maxMana=capacity
           if(u===this.player)this.notice('Level '+u.level+(u.level===4?' · Ultimate ready':''))
         }
-        if(!alive(u)&&t>=u.deadUntil)Object.assign(u,u.spawn,{hp:u.max,step:u.team?7:1,retreat:false})
+        if(!alive(u)&&t>=u.deadUntil)Object.assign(u,u.spawn,{hp:u.max,mana:u.maxMana,step:u.team?7:1,retreat:false})
         if(!alive(u))continue
         if(t>u.shieldUntil)u.shield=0
         if(u.recall&&t>=u.recall){Object.assign(u,u.spawn);u.recall=0}
-        if(dist(u,home(u.team))<8)u.hp=Math.min(u.max,u.hp+u.max*dt*.24)
+        const fountain=dist(u,home(u.team))<8
+        if(u.maxMana){
+          const rate=.005+(u.azure>t?.03:0)+(fountain?.24:0)
+          u.mana=Math.min(u.maxMana,u.mana+dt*u.maxMana*rate)
+        }
+        if(u.hero.id===105){
+          if(t<u.combatUntil)u.spirit=Math.min(100,u.spirit+dt*8)
+          else if(u.spirit>0&&!(u.decay>t)){
+            u.hp=Math.min(u.max,u.hp+70+.015*(u.max-u.hero.hp))
+            u.spirit=Math.max(0,u.spirit-10);u.decay=t+.5
+          }
+        }
+        if(fountain)u.hp=Math.min(u.max,u.hp+u.max*dt*.24)
         else if(u.hero.id===166)u.hp=Math.min(u.max,u.hp+dt*u.max*.005)
       }
       if(!alive(u)||t<u.stun||t<u.beam)continue

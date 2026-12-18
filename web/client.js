@@ -55,7 +55,7 @@ function draft(){
     function info(i){
       const [name,cd,desc]=h.skills[i]
       buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
-      bio.querySelector('#description').innerHTML=`<b>${name}</b><small>${cd}s</small><p>${desc}</p>`
+      bio.querySelector('#description').innerHTML=`<b>${name}</b><small>${cd}s${h.mana?' · '+h.cost[i]+' MP':''}</small><p>${desc}</p>`
     }
     info(0)
     buttons.forEach((b,i)=>b.onclick=async()=>{

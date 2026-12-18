@@ -60,8 +60,8 @@ export async function start(root,dialog,pick,leave){
       </div>`).join('')}</div>`
   }).join('')
   function options(){
-    menu(g.winner===null?'Paused':(g.winner?'Defeat':'Victory')+' · '+time(g.time),
-      g.winner===null?'<p>Clear the towers in one lane to expose the enemy crystal. Stay behind your minions to avoid tower fire.</p>'+pick.skills.map(([n,c,d],i)=>`<p><b>${'QER'[i]} · ${n}</b> &nbsp; ${c}s<br>${d}</p>`).join(''):'<section class="boards">'+scores()+'</section>',
+    menu(g.winner===null?'Paused'+(p.maxMana?' · '+Math.floor(p.mana)+' / '+p.maxMana+' MP':pick.id===105?' · Battle Spirit '+Math.floor(p.spirit)+'%':''):(g.winner?'Defeat':'Victory')+' · '+time(g.time),
+      g.winner===null?'<p>Clear the towers in one lane to expose the enemy crystal. Stay behind your minions to avoid tower fire.</p>'+pick.skills.map(([n,c,d],i)=>`<p><b>${'QER'[i]} · ${n}</b> &nbsp; ${c}s${p.maxMana?' · '+pick.cost[i]+' MP':''}<br>${d}</p>`).join(''):'<section class="boards">'+scores()+'</section>',
       '<button id="replay">Play again</button><button id="leave">Hero selection</button>')
     dialog.querySelector('#leave').onclick=quit
     dialog.querySelector('#replay').onclick=()=>{
@@ -154,7 +154,9 @@ export async function start(root,dialog,pick,leave){
     $('#shop').innerHTML='Shop<br>'+Math.floor(p.gold)
     skills.forEach((b,i)=>{
       const cd=Math.ceil(p.cd[i]-g.time)
-      b.firstChild.textContent=i===2&&p.level<4?'Lv. 4':cd>0?cd:'QER'[i]
+      const empty=p.mana<pick.cost[i]
+      b.classList.toggle('empty',empty)
+      b.firstChild.textContent=i===2&&p.level<4?'Lv. 4':cd>0?cd:empty?'MP':'QER'[i]
       b.classList.toggle('cool',cd>0||i===2&&p.level<4)
     })
     $('#buffs').innerHTML=['azure','crimson'].filter(k=>p[k]>g.time)
