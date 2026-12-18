@@ -1,12 +1,12 @@
 import {commonSkills,recommended} from './common.js'
 import {sound,unlock,stopSounds,skillAudio} from './audio.js'
-import {lobby,settings} from './lobby.js'
+import {lobby,settings,save} from './lobby.js'
 import {heroes,draftPool,teamFor,art,action,skillIcon} from './heroes.js'
 import {loadBody,motion,animate,setArmor} from './models.js'
 import * as T from './lib/three.module.min.js'
 
 const root=document.querySelector('main'),dialog=document.querySelector('dialog')
-let pick=heroes[0],chosen
+let pick=heroes[0]
 for(const event of ['pointerdown','pointerup','keydown'])document.addEventListener(event,unlock,true)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSounds()})
 document.addEventListener('click',e=>{
@@ -26,7 +26,7 @@ function draft(library=false){
   root.className='draft'
   root.innerHTML=`<header><button class="back">‹ Lobby</button><button class="browse" aria-haspopup="dialog" aria-label="Browse heroes by lane">${library?'Heroes':'Hero Selection'} ▾</button><button class="help" aria-label="Controls">?</button></header>
   <div class="stage" aria-label="Drag to turn hero"></div>
-  ${library?'':'<button id="commonPick"></button>'}<aside class="team"></aside><section class="bio"></section>
+  ${library?'':'<button id="commonPick" aria-haspopup="dialog" aria-keyshortcuts="G" title="Common skills (G)"></button>'}<aside class="team"></aside><section class="bio"></section>
   <footer><nav class="roster">${heroes.map(h=>`<button><img src="${art(h)}"><span>${h.name}</span></button>`).join('')}</nav>
   <div class="confirm"><button class="gold">${library?'Select hero':'Confirm'}</button><small>5v5 · Battle against AI</small></div></footer>`
   root.querySelector('.help').onclick=help
@@ -53,7 +53,10 @@ function draft(library=false){
     dialog.showModal()
   }
   const commonPick=root.querySelector('#commonPick')
-  const current=()=>chosen||recommended(pick)
+  const current=()=>{
+    const key=settings.spells[pick.id]
+    return typeof key==='string'&&Object.hasOwn(commonSkills,key)?key:recommended(pick)
+  }
   function showChoice(){
     if(commonPick)commonPick.innerHTML=`<img alt="" src="assets/skills/common-${current()}.png">`+commonSkills[current()].name+' ▾'
   }
@@ -61,10 +64,24 @@ function draft(library=false){
     dialog.innerHTML='<section class="spellbook"><header><h2>Common skills</h2><button aria-label="Cancel">×</button></header><div>'+Object.entries(commonSkills).map(([key,s])=>
       `<button data-common="${key}" aria-pressed="${current()===key}"><img alt="" src="assets/skills/common-${key}.png"><span><b>${s.name}</b><em>${s.cd}s</em><small>${s.description}</small></span></button>`).join('')+'</div></section>'
     dialog.querySelectorAll('button').forEach(b=>b.onclick=()=>{
-      if(b.dataset.common){chosen=b.dataset.common;showChoice()}
+      if(b.dataset.common){
+        settings.spells[pick.id]=b.dataset.common
+        save()
+        showChoice()
+      }
       dialog.close()
     })
+    const list=dialog.querySelector('.spellbook div')
+    list.onkeydown=e=>{
+      const index=[...list.children].indexOf(e.target)
+      const cols=getComputedStyle(list).gridTemplateColumns.split(' ').length
+      const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-cols,ArrowDown:cols}[e.key]
+      if(!step||index<0)return
+      e.preventDefault()
+      list.children[index+step]?.focus()
+    }
     dialog.showModal()
+    list.querySelector('[aria-pressed=true]').focus()
   }
   const roster=root.querySelector('.roster')
   roster.addEventListener('wheel',e=>{
@@ -83,6 +100,7 @@ function draft(library=false){
     }else if(!e.repeat){
       const index=['q','e','r'].indexOf(k)
       if(index>=0)root.querySelectorAll('.skills button')[index].click()
+      if(k==='g')commonPick?.click()
       if(k==='escape')root.querySelector('.back').click()
       if(k==='enter'&&(e.target===document.body||roster.contains(e.target))){
         e.preventDefault()

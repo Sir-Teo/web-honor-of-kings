@@ -1,0 +1,47 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+async function main(){
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  try{
+    for(const [width,height,hasTouch,key] of [[1280,720,false,'sprint'],[320,568,true,'frenzy'],[740,320,true,'disrupt']]){
+      const p=await browser.newPage({viewport:{width,height},hasTouch})
+      const errors=[]
+      p.on('pageerror',e=>errors.push(e.message))
+      p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+      p.setDefaultTimeout(10000)
+      const press=selector=>hasTouch?p.tap(selector):p.click(selector)
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await press('#play')
+      if(hasTouch)await press('#commonPick')
+      else await p.keyboard.press('g')
+      await p.waitForFunction(()=>document.querySelectorAll('[data-common] img').length===10&&
+        [...document.querySelectorAll('[data-common] img')].every(i=>i.naturalWidth))
+      assert.ok(await p.locator('.spellbook div').evaluate(el=>el.scrollWidth<=el.clientWidth))
+      if(hasTouch)await press('[data-common='+key+']')
+      else{
+        await p.keyboard.press('ArrowDown')
+        await p.keyboard.press('ArrowDown')
+        assert.equal(await p.evaluate(()=>document.activeElement.dataset.common),key)
+        await p.keyboard.press('Enter')
+      }
+      const choice=()=>p.getAttribute('#commonPick img','src')
+      const path='assets/skills/common-'+key+'.png'
+      assert.equal(await choice(),path)
+      await press('.roster button:nth-child(2)')
+      assert.equal(await choice(),'assets/skills/common-flash.png')
+      await p.reload()
+      await press('#play')
+      assert.equal(await choice(),path)
+      await press('.confirm button')
+      await p.waitForSelector('#score b')
+      if(hasTouch)await press('#common')
+      else await p.keyboard.press('g')
+      await p.waitForSelector('#common.cool')
+      if(key!=='disrupt')assert.match(await p.innerText('#buffs'),new RegExp(key,'i'))
+      assert.deepEqual(errors,[])
+      console.log(width,height,key,'selection, persistence and activation OK')
+      await p.close()
+    }
+  }finally{await browser.close()}
+}
+main().catch(error=>{console.error(error);process.exitCode=1})
