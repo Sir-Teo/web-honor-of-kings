@@ -2904,6 +2904,18 @@
     "key": "66e7f63ab438091e",
     "sha256": "019e30121cdfd5305ee112baa3b518b11e409011788ddb1d436be5f45acc22c6"
   },
+  "heal-badge.png": {
+    "key": "8e7969f11ce883c7",
+    "sha256": "80402093349c5d23271c99736856d95e1fa0686e6f2788e352be76b5065ad0ba"
+  },
+  "heal-pulse.png": {
+    "key": "0aa44e2e180a7e9a",
+    "sha256": "38898610d4ef59d75ef0d64b8ccc002ca05c8bb8d7adab554c0b668acb3e0585"
+  },
+  "earworm.png": {
+    "key": "5e8f096c4c4fff78",
+    "sha256": "147a4b9ac701168517ab6881306968bed0d7f115b436c0ddc929a189cf253e1f"
+  },
   "signal-attack.png": {
     "key": "1415e87d46a830c5",
     "sha256": "543e57aa0c5758618653072fa5094740b58cb761f12bd1cbf5a0519b1b5ff6e7"

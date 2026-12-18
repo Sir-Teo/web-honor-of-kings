@@ -152,6 +152,14 @@ def export_field():
             if right>x:
                 rects[sprite]=[round(z*size) for z in (x,1-y,right-x,y-bottom)]
         (out/(name+'.json')).write_text(json.dumps(rects,indent=2)+'\n')
+    # Reuse an APK recovery badge, pulse and glow for support effects.
+    for file,key,size in [('heal-badge.png','8e7969f11ce883c7',128),
+                          ('heal-pulse.png','0aa44e2e180a7e9a',128),
+                          ('earworm.png','5e8f096c4c4fff78',256)]:
+        data=source(file,key)
+        assert len(data)==size*size
+        pixels=texture2ddecoder.decode_etc2a8(data,size,size)
+        Image.frombytes('RGBA',(size,size),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
     # 32px UI_xdt minimap icons from the 12.1.1.10 ETC2 streams.
     for name,key in [('attack','1415e87d46a830c5'),('retreat','53f2b2ba213e1b66'),
                      ('gather','1fffad1ced2ff815'),('caution','83259428712ae96b')]:

@@ -68,6 +68,12 @@ export async function field(root,game,report=()=>{}){
     const img=new Image();img.src=art(hero);portraits[hero.id]=img
   }
   const drawAim=indicators()
+  const pulse=new Image(),note=new Image(),healBadge=new Image()
+  if(active.some(h=>h.id===184)){
+    pulse.src='assets/heal-pulse.png'
+    note.src='assets/earworm.png'
+    healBadge.src='assets/heal-badge.png'
+  }
   const hourglass=new Image()
   if(active.some(h=>h.id===118))hourglass.src='assets/hourglass.png'
   const recallRing=new Image()
@@ -164,6 +170,32 @@ export async function field(root,game,report=()=>{}){
     for(let i=triple?-1:0;i<=(triple?1:0);i++){
       ctx.drawImage(arrow,64*(frame%4),64*Math.floor(frame/4),64,64,
         -scale*1.45,(i*.53-.45)*scale,scale*2,scale*.9)
+    }
+    ctx.restore()
+  }
+  function healingZone(u,t){
+    const [x,y]=screen(u)
+    const ally=u.team===player.team
+    const edge=ally?'#7effce':'#ff887b'
+    const r=8*s
+    ctx.save()
+    ctx.globalAlpha=.7
+    ring(x,y,r,edge,1.6)
+    if(pulse.naturalWidth){
+      const phase=((Math.max(u.songEnd||0,u.tuneEnd||0)-t)*2)%1
+      const d=r*(1-.32*phase)*128/90
+      ctx.globalAlpha=.55+.35*phase
+      ctx.drawImage(pulse,x-d,y-d*aspect,2*d,2*d*aspect)
+    }
+    const target=u.recipient
+    if(u.tuneEnd>t&&target?.wardEnd>t&&!hidden.has(target)){
+      const [tx,ty]=screen(target)
+      ring(tx,ty,2.2*s,ally?'#ffe09c':edge,3)
+      if(target!==u&&note.naturalWidth){
+        const progress=(t*2)%1
+        const x1=x+(tx-x)*progress,y1=y+(ty-y)*progress-s*1.3
+        ctx.drawImage(note,x1-s,y1-s,2*s,2*s)
+      }
     }
     ctx.restore()
   }
@@ -318,6 +350,7 @@ export async function field(root,game,report=()=>{}){
     }
     const [left,top]=screen({x:0,y:0})
     radar.draw(ctx,left,top,100*s,100*s*aspect)
+    for(const u of game.heroes)if(!hidden.has(u)&&(u.songEnd>t||u.tuneEnd>t))healingZone(u,t)
     for(const f of game.timeFields){
       if(f.shot.u.team===player.team||inSight(game,f,player.team))
         timeZone(f,6,f.shot.color,f.until,5)
@@ -454,6 +487,14 @@ export async function field(root,game,report=()=>{}){
       if(lock===u)ring(x,y,2.3*s,'#ff5544',3)
       else if(order?.target===u||(game.input.attack?game.input.focus:game.input.hover)===u)
         ring(x,y,(u.kind==='minion'?1.1:2.1)*s,order?.target===u?'#ff5544':'#ffcc76',2.5)
+      if(u.healPulse>t&&healBadge.naturalWidth){
+        const life=(u.healPulse-t)/.46
+        const size=Math.min(44,Math.max(25,1.8*s))
+        ctx.save()
+        ctx.globalAlpha=Math.min(1,2*life)
+        ctx.drawImage(healBadge,x+.75*s,y-size-(1-life)*s,size,size)
+        ctx.restore()
+      }
       if(u.bomb)timeZone(u,4,u.bomb.color,u.bomb.until,3)
       if(u.flux?.until>t)ring(x,y,s*(2+.4*(u.flux.until-t)),'#6bf3ff',2)
       if(u.magma){
@@ -555,11 +596,25 @@ export async function field(root,game,report=()=>{}){
       if(f.kind==='gold'||f.kind==='number'&&game.settings.numbers!==false){
         ctx.fillStyle=f.color;ctx.font='bold 17px HoK';ctx.textAlign='center'
         const baseline=y-s*2-a*24-(f.kind==='gold'?21:0)
-        const crowded=bars.some(b=>Math.abs(b.x-x)<b.width*.7&&Math.abs(b.y-baseline)<35)
-        ctx.fillText(f.text,crowded?x+Math.min(80,4*s):x,baseline)
+        if(x< -20||x>w+20)continue
+        const offset=Math.min(80,4*s)
+        const free=px=>px>24&&px<w-24&&!bars.some(b=>Math.abs(b.x-px)<b.width*.7+14&&Math.abs(b.y-baseline)<35)
+        const px=free(x)?x:free(x+offset)?x+offset:free(x-offset)?x-offset:null
+        if(px!=null)ctx.fillText(f.text,px,baseline)
+        else ctx.fillText(f.text,Math.max(24,Math.min(w-24,x)),baseline-38)
       }
     }
     ctx.globalAlpha=1
+    if(note.naturalWidth)for(const n of game.notes){
+      if(n.u.team!==player.team&&!inSight(game,n,player.team))continue
+      const [x,y]=screen(n,1.4)
+      const size=s*1.55
+      ctx.save()
+      ctx.translate(x,y)
+      ctx.rotate(t*7)
+      ctx.drawImage(note,-size,-size,size*2,size*2)
+      ctx.restore()
+    }
     for(const shot of game.timeShots){
       if(shot.u.team!==player.team&&!inSight(game,shot,player.team))continue
       drawShaft(shot,shot.dx,shot.dy,shot.ultimate?3*s:2*s)

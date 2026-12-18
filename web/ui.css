@@ -818,3 +818,7 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
   .metric-tabs button:nth-child(3){flex:1.4}
   .metric-tabs button:nth-child(4),.metric-tabs button:nth-child(6){flex:.72}
 }
+#buffs .song{display:grid;grid-template-columns:auto auto;align-items:center}
+#buffs .song img{grid-row:1 / span 2}
+#buffs .song b{grid-column:2;white-space:nowrap;font-weight:normal}
+@media(max-width:480px){#buffs .song{font-size:11px;padding:3px 5px}}

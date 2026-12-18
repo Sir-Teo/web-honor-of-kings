@@ -559,6 +559,13 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       }
       if(count)$('#buffs').insertAdjacentHTML('beforeend',`<span>${ready?'Icicles ready':'Icicles 1 / 3'}</span>`)
     }
+    if(p.songEnd>g.time||p.tuneEnd>g.time){
+      const labels=[]
+      if(p.songEnd>g.time)labels.push('Hymn '+Math.ceil(p.songEnd-g.time)+'s')
+      if(p.tuneEnd>g.time)labels.push('Tune '+Math.ceil(p.tuneEnd-g.time)+'s')
+      $('#buffs').insertAdjacentHTML('beforeend',`<span class="bow song"><img src="assets/skills/184-0.png" alt="">${labels.map(label=>`<b>${label}</b>`).join('')}</span>`)
+    }
+    if(p.wardEnd>g.time&&pick.id!==184)$('#buffs').insertAdjacentHTML('beforeend',`<span>Defense +${Math.round(p.ward)}</span>`)
     if(p.flux?.until>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span class="bow"><img src="assets/skills/118-1.png" alt="">Time Flux · ${(p.flux.until-g.time).toFixed(1)}s</span>`)
     if(p.frostEnd>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Chill −${Math.ceil(100*frostPenalty(p,g.time))}%</span>`)
     if(pick.id===167){
