@@ -46,7 +46,9 @@ export async function healthBars(game){
     bar(ctx,'Battle_whiteHp',hp,0,186*k*shield/total,16*k)
     for(let mark=1000;mark<total;mark+=1000)
       bar(ctx,'Battle_Hpline',Math.round(mark/total*186*k),0,1,16*k)
-    if(u.maxMana)bar(ctx,'Battle_BuleMp',0,20*k,186*k*u.mana/u.maxMana,8*k)
+    if(u.hero.id===537){
+      for(let j=0;j<6;j++)bar(ctx,j<u.resolve?'Battle_BGYellowHp':'Battle_bgMp',j*31*k,20*k,29*k,8*k)
+    }else if(u.maxMana)bar(ctx,'Battle_BuleMp',0,20*k,186*k*u.mana/u.maxMana,8*k)
     else if(u.hero.id===105)bar(ctx,'Battle_BGYellowHp',0,20*k,186*k*u.spirit/100,8*k)
     ctx.textAlign='center';ctx.fillStyle='white'
     ctx.font='bold '+Math.max(10,25*k)+'px HoK'

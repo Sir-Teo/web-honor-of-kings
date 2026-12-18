@@ -2,7 +2,8 @@
 // previous screen are invalidated when that screen is closed.
 let context,enabled=true,epoch=0
 const buffers=new Map(),playing=new Set(),last=new Map()
-export const voiced=new Set([105,142,169,538])
+export const voiced=new Set([105,142,169,538,537])
+export const skillAudio=id=>voiced.has(id)||id===110
 export function unlock(){
   if(!enabled)return
   try{

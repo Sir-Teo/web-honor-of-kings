@@ -1,7 +1,7 @@
 import {reach,shape} from './aim.js'
 import {concealed} from './vision.js'
 import {setupRiver,riverPhase,riverTick,stormTick,claimBoss,lightning,bossName} from './river.js'
-import {castKit,restore,iceShield,mechHit,dist} from './kits.js'
+import {castKit,scatter,keenFeathers,thunderAttack,restore,iceShield,mechHit,dist} from './kits.js'
 export {dist}
 import {commonSkills,recommended} from './common.js'
 import {purchase,autoBuy} from './equipment.js'
@@ -318,6 +318,7 @@ export class Match{
       return dealt
     }
     if(v===this.player||v===this.input.order?.target)this.input.order=null
+    v.volley=null;v.resolve=0;v.legacyUntil=0;v.rising=0
     v.flux=null;v.bomb?.()
     if(v.armorHealth){v.max-=v.armorHealth;v.armorHealth=0;v.armorUntil=0}
     v.life++;this.reveal(v);v.dagger=null;v.captivated=0;v.mark=null;v.burn=null
@@ -405,7 +406,9 @@ export class Match{
         return
       }
     }
-    let power=u.atk+(u.armorUntil>t?100:0)+(u.rageEnd>t?u.rage*(14+u.level):0)
+    let power=u.atk-(u.dread>t?u.bonus?.attack||0:0)+(u.armorUntil>t?100:0)+(u.rageEnd>t?u.rage*(14+u.level):0)
+    if(u.hero?.id===110)return keenFeathers(this,u,v,power)
+    if(u.hero?.id===537)return thunderAttack(this,u,v,power)
     if(u.hero?.id===193||u.hero?.id===129){
       const charged=u.empowered>t
       if(charged){
@@ -477,6 +480,10 @@ export class Match{
       this.upgrade(u,i)
     }
   }
+  canRecast(u,i){
+    if(u.hero.id===537)return i<2&&u.ranks[i]&&u.cd[i]>this.time&&u.resolve===6
+    return i===2&&u.hero.id===110&&u.volley?.end>this.time&&this.time>=u.volley.start+.35
+  }
   cooldown(u,i){
     const rank=Math.max(1,u.ranks[i])
     const base=u.hero.skills[i][1]-u.hero.cdStep[i]*(rank-1)
@@ -534,8 +541,11 @@ export class Match{
   }
   cast(u,i,aim=null){
     const t=this.time
-    if(!alive(u)||u.hero.id!==129&&(u.stun>t||u.silence>t)||u.cd[i]>t||u.beam>t||!u.ranks[i])return false
     const id=u.hero.id
+    if(!alive(u)||id!==129&&(u.stun>t||u.silence>t)||u.beam>t||!u.ranks[i])return false
+    if(id===110&&i===2&&u.volley)return scatter(this,u)
+    const bonusCast=this.canRecast(u,i)
+    if(u.cd[i]>t&&!bonusCast)return false
     const nearby=()=>this.enemies(u,11).filter(e=>!buildings(e)&&!this.concealed(e,u.team))
     const target=id===109&&i?nearby().sort((a,b)=>{
       const priority=e=>(e.hero?-12:0)+dist(u,e)
@@ -562,7 +572,8 @@ export class Match{
     }
     if(id===538&&i===2)this.later(u,.55,()=>this.cue(u,'538-3'))
     u.recall=0;u.face=v;u.action=action(u.hero,i);u.busy=t+.65
-    u.cd[i]=t+this.cooldown(u,i)
+    if(bonusCast)u.resolve=0
+    else u.cd[i]=t+this.cooldown(u,i)
     const scaling=u.hero.role==='Mage'?u.atk-(u.bonus?.attack||0)+(u.magic||0)*.3:u.atk
     const power=(scaling+u.level*13)*(1+.09*(u.ranks[i]-1))
     const hit=(e,m,stun,slow,pure=false)=>{
@@ -575,7 +586,7 @@ export class Match{
       }
       if(stun&&!(e.indomitable>this.time))e.stun=Math.max(e.stun,this.time+stun)
       if(slow&&!(e.indomitable>this.time))e.slow=Math.max(e.slow,this.time+slow)
-      this.hurt(u,e,power*m,u.hero.role==='Mage'||u.hero.role==='Support',pure)
+      this.hurt(u,e,power*m,u.hero.role==='Mage'||u.hero.role==='Support'||id===537,pure)
       if(id===109&&alive(e)){
         e.stacksMagic=e.captivated>this.time?Math.min(3,e.stacksMagic+1):1
         e.captivated=this.time+3
@@ -729,7 +740,16 @@ export class Match{
   walk(u,v,dt){
     if(!v||(!v.x&&!v.y))return
     u.moving=true;u.face=v;u.recall=0
-    travel(u,v,dt*u.speed*(u.rush>this.time?1+.2*(u.rush-this.time):1)*(u.hymn>this.time?1+.175*(u.hymn-this.time):1)*(u.siegeSlow>this.time?u.siegeSpeed:1)*(u.healSpeed>this.time?1.15:1)*(u.chill>this.time?1-.15*u.chillStacks:1)*(u.slow>this.time?.55:u.hasteUntil>this.time?1.45:u.breeze>this.time?1.25:1))
+    const t=this.time
+    if(u.rising>t){
+      Object.assign(u,shift(u,v,dt*u.speed*1.3))
+      if(open(u.x,u.y))u.landing=pos(u)
+      return
+    }
+    const wing=u.hero?.id===110&&u.ranks[1]?1+(10+5*u.ranks[1])/350:1
+    const boost=u.wingSpeed>t?1+(u.wingSpeed-t)*(60+40*u.ranks[1])/1050:1
+    const speed=wing*boost*(u.volley?.end>t?1.2:1)*(u.featherSlow>t?1-u.featherRate:1)
+    travel(u,v,dt*u.speed*speed*(u.rush>this.time?1+.2*(u.rush-this.time):1)*(u.hymn>this.time?1+.175*(u.hymn-this.time):1)*(u.siegeSlow>this.time?u.siegeSpeed:1)*(u.healSpeed>this.time?1.15:1)*(u.chill>this.time?1-.15*u.chillStacks:1)*(u.slow>this.time?.55:u.hasteUntil>this.time?1.45:u.breeze>this.time?1.25:1))
   }
   golem(u,dt){
     const t=this.time
@@ -777,7 +797,7 @@ export class Match{
       const d=dist(u,v)
       if(u.hero?.id===153&&v.hero&&d>8&&!u.hiddenUntil&&!u.fade)this.shadow(u)
       if(u.hero&&(!buildings(v)||u.hero.id===114)&&t>u.busy&&d<(u.range>5?12:7)){
-        for(const i of [2,0,1])if(this.cast(u,i,[152,112,117,123,129].includes(u.hero.id)?null:dir(u,v)))return
+        for(const i of [2,0,1])if(!(u.volley&&i===2&&d>3)&&this.cast(u,i,[152,112,117,123,129,110].includes(u.hero.id)?null:dir(u,v)))return
       }
       if(d<=(u.empowered>t?7:u.range))this.attack(u,v)
       else this.walk(u,dir(u,waypoint(u,v)),dt)
@@ -848,6 +868,7 @@ export class Match{
         }
         if(!alive(u))continue
         stormTick(this,u)
+        if(u.hero.id===537)u.range=u.hero.range+(u.legacyUntil>t&&u.thunderHit>t?3:0)
         if(u.hero.id===129&&!(u.rageEnd>t))u.range=u.hero.range
         if(u.hero.id===193){
           if(u.armorHealth&&t>=u.armorUntil){

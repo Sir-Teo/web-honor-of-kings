@@ -1,6 +1,6 @@
 // Additional hero kits share the simulation clock, targeting and damage rules.
 export const dist=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y)
-import {travel} from './nav.js'
+import {travel,open} from './nav.js'
 
 export function restore(g,u,n){if(u.hp)u.hp=Math.min(u.max,u.hp+n*(u.wounded>g.time?.5:1))}
 const front=(u,e,v)=>(e.x-u.x)*v.x+(e.y-u.y)*v.y
@@ -16,6 +16,69 @@ export function mechHit(g,u,e,damage,stun){
   g.hurt(u,e,damage)
   if(structure(e))restore(g,u,280)
 }
+export function resolve(u,count){
+  u.resolve=Math.min(6,(u.resolve||0)+count)
+}
+
+export function scatter(g,u){
+  const volley=u.volley
+  if(!volley||g.time<volley.start+.35||g.time>=volley.end)return false
+  const count=volley.left
+  u.volley=null
+  u.action='Spell3_4';u.busy=g.time+.6
+  for(const foe of g.enemies(u,5)){
+    if(structure(foe)||foe.invulnerable>g.time||foe.indomitable>g.time)continue
+    foe.dread=g.time+2
+    foe.stun=Math.max(foe.stun,g.time+.5)
+  }
+  for(let j=0;j<count;j++){
+    const angle=j*2*Math.PI/count
+    volley.fire({x:Math.cos(angle),y:Math.sin(angle)})
+  }
+  return true
+}
+
+export function keenFeathers(g,u,v,power){
+  const a=u.face
+  const damage=120+Math.round(120*(u.level-1)/14)+power+.35*(u.magic||0)
+  const end={x:u.x+11*a.x,y:u.y+11*a.y}
+  g.effect('arrow',u,end,'#ffdf8f',.32,.45)
+  for(const e of g.enemies(u,11)){
+    if(e!==v&&(front(u,e,a)<0||Math.abs((e.x-u.x)*a.y-(e.y-u.y)*a.x)>1))continue
+    g.hurt(u,e,damage*(structure(e)?.5:1),true)
+  }
+}
+
+export function thunderAttack(g,u,v,power){
+  const t=g.time,melee=dist(u,v)<=3.6,enhanced=u.thunderHit>t,legacy=u.legacyUntil>t
+  u.action=enhanced?'Atk4':melee?'Atk2':'Atk1'
+  if(melee){u.next=t+u.interval*.7;u.busy=Math.min(u.busy,u.next)}
+  if(!structure(v)){
+    if(legacy||melee)resolve(u,legacy?2:1)
+    if(enhanced){
+      u.thunderHit=0
+      restore(g,u,75+Math.round(75*(u.level-1)/14)+.012*(u.bonus?.health||0))
+      const damage=85+Math.round(85*(u.level-1)/14)+.45*(u.magic||0)
+      for(const e of g.enemies(u,legacy?5:3,v))if(!structure(e))
+        g.hurt(u,e,damage*(melee||e===v?1:.75),true)
+    }
+  }
+  if(!melee)g.effect('bolt',u,v,'#9ffaff',.32)
+  g.hurt(u,v,power)
+  if(legacy&&!melee){
+    let source=v
+    const seen=new Set([v])
+    for(let i=0;i<3;i++){
+      const next=g.enemies(u,5,source).filter(e=>!structure(e)&&!seen.has(e)).sort((a,b)=>dist(a,source)-dist(b,source))[0]
+      if(!next)break
+      seen.add(next)
+      g.effect('bolt',source,next,'#9ffaff',.32)
+      g.hurt(u,next,power*.5)
+      source=next
+    }
+  }
+}
+
 export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,color,power}){
   const t=g.time,at=shift(start,v,range)
   const area=(p,r)=>g.enemies(u,r,p).filter(e=>!structure(e))
@@ -48,6 +111,88 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
     bounce(projectile(),limit)
   }
   switch(u.hero.id){
+    case 110:{
+      if(!i){
+        ring(at,4,2.5)
+        for(let j=0;j<5;j++)after(j*.5,()=>{
+          ring(at,4)
+          for(const e of area(at,4)){
+            if(hit(e,(150+rank*30+.3*magic)/power)&&!(e.indomitable>g.time)){
+              e.featherSlow=g.time+1;e.featherRate=.15+.03*rank
+            }
+          }
+        })
+      }
+      if(i===1){
+        shield(300+rank*30+.55*magic,3)
+        u.wingSpeed=t+3
+        burst(u,5,(200+40*rank+.4*magic)/power)
+      }
+      if(i===2){
+        const volley=u.volley={direction:v,start:t,end:t+5,left:90}
+        const damage=54+27*rank+.1*magic
+        volley.fire=direction=>{
+          volley.left--
+          const target=area(u,24).filter(e=>front(u,e,direction)>0&&
+            Math.abs((e.x-u.x)*direction.y-(e.y-u.y)*direction.x)<1.2)
+            .sort((a,b)=>dist(u,a)-dist(u,b))[0]
+          g.effect('arrow',u,target||shift(u,direction,24),'#ffdc72',.24,.25)
+          if(target)hit(target,damage/power)
+        }
+        for(let j=0;j<90;j++)after(j/18,()=>{
+          if(u.volley!==volley||!volley.left)return
+          const angle=((j*7)%15-7)*.014
+          const c=Math.cos(angle),s=Math.sin(angle)
+          volley.fire({x:v.x*c-v.y*s,y:v.y*c+v.x*s})
+        })
+        after(5,()=>{if(u.volley===volley)u.volley=null})
+      }
+      break
+    }
+    case 537:{
+      const damage=(240+48*rank+.5*magic)/power
+      if(i<2){u.thunderHit=t+5;u.next=t}
+      if(!i){
+        line(6,2,damage)
+        dash(6)
+        shield(360+72*rank+.055*(u.bonus?.health||0),2.5)
+      }
+      if(i===1){
+        const e=projectile()
+        const center=e?{x:e.x,y:e.y}:shift(start,v,14)
+        ring(center,4,.4)
+        after(.35,()=>{
+          for(const foe of area(center,4)){
+            if(!hit(foe,damage,.35)||foe.indomitable>g.time)continue
+            const d=dist(foe,start)
+            travel(foe,d?{x:(foe.x-start.x)/d,y:(foe.y-start.y)/d}:v,Math.max(1,4-d*.22))
+          }
+        })
+      }
+      if(i===2){
+        u.rising=u.indomitable=t+1.5
+        u.breeze=t+1.5;u.busy=t+1.5
+        u.landing=start
+        const struck=new Set()
+        for(let j=0;j<5;j++)after(j*.3,()=>{
+          const enemies=area(u,8).sort((a,b)=>Number(!!b.hero)-Number(!!a.hero)||dist(u,a)-dist(u,b))
+          const foe=enemies.find(a=>!struck.has(a))||enemies[0]
+          if(!foe)return
+          struck.add(foe)
+          g.effect('bolt',u,foe,color,.32)
+          if(hit(foe,(100+50*rank+.22*magic)/power)){
+            resolve(u,1)
+            shield(u.shield+160+80*rank+.025*(u.bonus?.health||0),2)
+          }
+        })
+        after(1.5,()=>{
+          if(!open(u.x,u.y))Object.assign(u,u.landing)
+          u.legacyUntil=g.time+8
+          burst(u,6,(200+rank*100+.45*magic)/power)
+        })
+      }
+      break
+    }
     case 129:{
       const rage=n=>{
         if(!n)return

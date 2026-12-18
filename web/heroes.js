@@ -36,7 +36,11 @@ export const heroes=[
   {id:118,cdStep:[.3,.5,5],mana:600,cost:[40,55,100],name:'Sun Bin',role:'Support',lane:'Roaming',hp:3400,atk:145,range:9,
    skills:[['Time Bomb',7.5,'Attach a bomb that explodes after 3 seconds, slowing nearby foes. Casting any skill boosts movement speed.'],['Time Flux',12.5,'Speed up nearby heroes for 2 seconds, then restore a quarter of the damage they took.'],['Time Lapse',45,'Create a field that slows and silences foes. It explodes again after 5 seconds.']]},
   {id:193,cdStep:[.4,.2,5],mana:500,cost:[40,35,120],name:'Kaizer',role:'Fighter',lane:'Clash Lane',hp:3930,atk:186,range:3.5,
-   skills:[['Vortex Brand',9,'Throw a bouncing blade that slows foes. A hit heals you, boosts speed and refunds part of the cooldown.'],['Blade Tempest',6,'Slash twice and launch enemies. Dash on your next strike. Attacks and slashes deal extra damage to isolated foes.'],['Invincible Warrior',60,'After 1 second, equip armor for 8 seconds to gain health, attack, speed and damage block. Burn nearby enemies.']]}
+   skills:[['Vortex Brand',9,'Throw a bouncing blade that slows foes. A hit heals you, boosts speed and refunds part of the cooldown.'],['Blade Tempest',6,'Slash twice and launch enemies. Dash on your next strike. Attacks and slashes deal extra damage to isolated foes.'],['Invincible Warrior',60,'After 1 second, equip armor for 8 seconds to gain health, attack, speed and damage block. Burn nearby enemies.']]},
+  {id:110,cdStep:[.3,.4,3.5],mana:640,cost:[60,40,100],name:'Garuda',role:'Mage',lane:'Mid Lane',hp:3270,atk:167,range:10,
+   skills:[['Arrows of Gold',8.5,'Slow enemies in an arrow formation and strike five times. Your basic attacks pierce enemies.'],['Golden Winged Blessing',10,'Gain a shield and a burst of speed while damaging nearby enemies.'],['Wings of Judgment',35,'Fire 90 arrows over 5 seconds while moving. Cast again to scatter the rest and suppress nearby equipment attack bonuses.']]},
+  {id:537,cdStep:[.3,.3,6],mana:0,cost:[0,0,0],name:'Devara',role:'Fighter',lane:'Clash Lane',hp:3720,atk:172,range:8,
+   skills:[['Thunderblaze',8,'Dash through enemies and gain a shield. Basic skills empower your next attack. Six Thunder Resolve stacks grant an extra cast.'],['Divine Judgment',8,'Launch lightning that explodes and knocks enemies back. Closer enemies are pushed farther.'],['Millennium Echo',60,'Rise above terrain and call down lightning. Transform for 8 seconds to double Resolve gain and chain ranged attacks.']]}
 ]
 export function draftPool(random=Math.random){
   const pool=heroes.slice()
@@ -52,7 +56,7 @@ export function teamFor(pick,pool=heroes){
   return [...roster.values()]
 }
 export const art=h=>'./assets/'+h.id+'.png'
-export const action=(h,i)=>h.id===114&&i===0?'Spell1_start':h.id===167&&i===1?'Spell2_1':[123,142].includes(h.id)&&i===2?'Spell3_1':h.id===105&&i===2?'Spell3_Suit':'Spell'+(i+1)
+export const action=(h,i)=>h.id===114&&i===0?'Spell1_start':h.id===167&&i===1?'Spell2_1':[110,123,142].includes(h.id)&&i===2?'Spell3_1':h.id===105&&i===2?'Spell3_Suit':'Spell'+(i+1)
 
 export function skillIcon(h,i){
   if([105,142,169,538].includes(h.id)||h.id===106&&i<2||h.id===184&&i===0||h.id===118&&i===1)

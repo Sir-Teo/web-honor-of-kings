@@ -1,5 +1,5 @@
 import {commonSkills,recommended} from './common.js'
-import {sound,unlock,stopSounds,voiced} from './audio.js'
+import {sound,unlock,stopSounds,skillAudio} from './audio.js'
 import {lobby,settings} from './lobby.js'
 import {heroes,draftPool,teamFor,art,action,skillIcon} from './heroes.js'
 import {loadBody,motion,animate,setArmor} from './models.js'
@@ -122,9 +122,10 @@ function draft(library=false){
     model.rotation.y=turn
     const t=(now-played)/1000
     if(preview&&t*preview.rate>=preview.rows.length-1)preview=null
-    const armored=now>=armorAt&&now<armorAt+8000
+    const armored=now>=armorAt&&now<armorAt+(model.openWing?4570:8000)
     if(model.suit)setArmor(model,armored)
-    animate(model,preview||(armored?armoredIdle:idle),preview?t:now/1000)
+    const alternate=armored&&(!!model.transformed||!!model.openWing)
+    animate(model,alternate?armoredIdle:preview||idle,alternate?(now-armorAt)/1000:preview?t:now/1000,alternate)
     renderer.render(scene,camera)
   })
   async function select(h){
@@ -146,19 +147,19 @@ function draft(library=false){
     buttons.forEach((b,i)=>b.onclick=async()=>{
       info(i)
       stopSounds()
-      sound(voiced.has(h.id)?h.id+'-'+i:'select')
+      sound(skillAudio(h.id)?h.id+'-'+i:'select')
       const clip=await motion(h.id,action(h,i))
       if(token===revision&&b.getAttribute('aria-pressed')==='true'){
         preview=clip;played=performance.now()
-        armorAt=h.id===193&&i===2?played+1000:Infinity
+        armorAt=i!==2?Infinity:h.id===193?played+1000:h.id===537?played+1500:h.id===110?played+430:Infinity
       }
     })
     if(model){scene.remove(model);model=null}
     if(renderer)try{
-      const [body,clip,suitIdle]=await Promise.all([loadBody(h.id),motion(h.id,'Idle'),h.id===193?motion(h.id,'Idle_Suit'):null])
+      const [body,clip,suitIdle]=await Promise.all([loadBody(h.id),motion(h.id,'Idle'),h.id===193?motion(h.id,'Idle_Suit'):h.id===537?motion('legacy','Idle'):h.id===110?motion(110,'Spell3_2'):null])
       if(revision!==token)return
       model=body;idle=clip;armoredIdle=suitIdle
-      model.scale.multiplyScalar(h.id===112?1.6:h.id===114?.91:h.id===123?.99:h.id===142?1.25:h.id===105?1.06:1.12)
+      model.scale.multiplyScalar(h.id===110?.81:h.id===537?.96:h.id===112?1.6:h.id===114?.91:h.id===123?.99:h.id===142?1.25:h.id===105?1.06:1.12)
       scene.add(model)
       stage.replaceChildren(renderer.domElement)
       return

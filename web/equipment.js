@@ -104,7 +104,7 @@ const plans={
   Assassin:[1111,1411,1124,1425,1121,1132,1131,1113,1325]
 }
 export function autoBuy(u){
-  const plan=plans[u.hero.role]
+  const plan=plans[u.hero.id===537?'Mage':u.hero.role]
   u.buildStep??=0
   if(u.buildStep<plan.length&&purchase(u,indexOf(plan[u.buildStep])))u.buildStep++
 }

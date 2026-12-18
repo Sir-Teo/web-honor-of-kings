@@ -1,7 +1,7 @@
 import {shape} from './aim.js'
 import {loading,scoreboard,time} from './match-ui.js'
 import {commonSkills} from './common.js'
-import {sound,stopSounds,voiced} from './audio.js'
+import {sound,stopSounds,voiced,skillAudio} from './audio.js'
 import {settings} from './lobby.js'
 import {equipment} from './shop.js'
 import {Match,unit} from './game.js'
@@ -10,7 +10,7 @@ import {art,skillIcon} from './heroes.js'
 
 export async function start(root,dialog,pick,leave,common,pool,home){
   const g=new Match(pick,settings,(key,volume)=>{
-    if(/^\d/.test(key)&&!voiced.has(Number(key.split('-')[0])))return
+    if(/^\d/.test(key)&&!(key.endsWith('-attack')?voiced.has(Number(key.split('-')[0])):skillAudio(Number(key.split('-')[0]))))return
     sound(key,volume*.35)
   },pool),p=g.player
   p.common=common
@@ -240,7 +240,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     g.input.preview=cursor()||p.face
     casts[i].classList.add('aiming')
     const ready=i===3?p.commonReady:p.cd[i]
-    const blocked=ready>g.time?'Cooling down':i<3&&p.mana<pick.cost[i]?'Not enough mana':null
+    const blocked=g.canRecast(p,i)?null:ready>g.time?'Cooling down':i<3&&p.mana<pick.cost[i]?'Not enough mana':null
     hint.textContent=(i===3?spell.name:pick.skills[i][0])+' · '+(blocked||'Release to cast · Right-click to cancel')
   },{signal})
   window.addEventListener('keyup',e=>{
@@ -255,13 +255,13 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   const vitals=$('#vitals')
   const info=vitals.querySelector('strong')
   const hp=vitals.querySelector('.health'),resource=vitals.querySelector('.resource')
-  resource.hidden=!p.maxMana&&pick.id!==105
+  resource.hidden=!p.maxMana&&![105,537].includes(pick.id)
   function updateVitals(){
     info.textContent=pick.name+' · Lv. '+p.level
     hp.style.setProperty('--fill',100*p.hp/p.max+'%')
     hp.firstChild.textContent=Math.ceil(p.hp)+' / '+p.max
-    resource.style.setProperty('--fill',(p.maxMana?100*p.mana/p.maxMana:p.spirit)+'%')
-    resource.firstChild.textContent=p.maxMana?Math.floor(p.mana)+' / '+p.maxMana:'Spirit '+Math.floor(p.spirit)
+    resource.style.setProperty('--fill',(p.maxMana?100*p.mana/p.maxMana:pick.id===537?(p.resolve||0)*100/6:p.spirit)+'%')
+    resource.firstChild.textContent=p.maxMana?Math.floor(p.mana)+' / '+p.maxMana:pick.id===537?'Resolve '+(p.resolve||0)+' / 6':'Spirit '+Math.floor(p.spirit)
   }
   window.addEventListener('resize',()=>{clear();view.resize()},{signal})
   window.addEventListener('blur',()=>{if(!paused)options()},{signal})
@@ -286,12 +286,14 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     $('#score').innerHTML=`<b>${g.score[0]}</b> &nbsp; ${time(g.time)} &nbsp; <b>${g.score[1]}</b>`
     $('#shop').innerHTML='Shop<br>'+Math.floor(p.gold)
     skills.forEach((b,i)=>{
-      const cd=Math.ceil(p.cd[i]-g.time)
-      const empty=p.mana<pick.cost[i]
+      const extra=g.canRecast(p,i)
+      const cd=extra?0:Math.ceil(p.cd[i]-g.time)
+      const empty=!extra&&p.mana<pick.cost[i]
+      b.classList.toggle('extra',!!extra)
       b.classList.toggle('empty',empty)
       upgrades[i].hidden=!g.canUpgrade(p,i)
       b.lastElementChild.textContent='•'.repeat(p.ranks[i])
-      b.firstChild.textContent=!p.ranks[i]?(g.canUpgrade(p,i)?'QER'[i]:i===2?'Lv. 4':'Lv. 2'):cd>0?cd:empty?'MP':b.children.length===4?'':'QER'[i]
+      b.firstChild.textContent=extra?(i===2?'Burst':'Free'):!p.ranks[i]?(g.canUpgrade(p,i)?'QER'[i]:i===2?'Lv. 4':'Lv. 2'):cd>0?cd:empty?'MP':b.children.length===4?'':'QER'[i]
       b.classList.toggle('cool',cd>0||!p.ranks[i])
       b.classList.toggle('letter',b.firstChild.textContent==='QER'[i])
     })
@@ -299,8 +301,8 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     commonButton.textContent=remaining>0?remaining:spell.name
     commonButton.classList.toggle('cool',remaining>0)
     if(shadow)shadow.textContent=p.shadowReady>g.time?Math.ceil(p.shadowReady-g.time):'Shadow'
-    $('#buffs').innerHTML=['azure','crimson','reign','stormUntil','primalUntil','wounded','enchant','hiddenUntil','fade'].filter(k=>p[k]>g.time)
-      .map(k=>`<span class="${k}">${k==='hiddenUntil'?'Stealth':k==='stormUntil'?'Storm':k==='primalUntil'?'Primal Bond':k} ${Math.ceil(p[k]-g.time)}s</span>`).join('')
+    $('#buffs').innerHTML=['azure','crimson','reign','stormUntil','primalUntil','wounded','dread','legacyUntil','enchant','hiddenUntil','fade'].filter(k=>p[k]>g.time)
+      .map(k=>`<span class="${k}">${k==='hiddenUntil'?'Stealth':k==='legacyUntil'?'Legacy':k==='stormUntil'?'Storm':k==='primalUntil'?'Primal Bond':k} ${Math.ceil(p[k]-g.time)}s</span>`).join('')
     $('#status').textContent=!p.hp?'Respawn in '+Math.ceil(p.deadUntil-g.time):p.recall?'Recalling · '+Math.ceil(p.recall-g.time):g.until>g.time?g.message:''
   }
   frame(last)

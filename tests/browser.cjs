@@ -5,7 +5,7 @@ const url=process.argv[2]||'http://127.0.0.1:4180/'
 async function main(){
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
-    for(const [n,width,height] of [[0,1280,720],[1,390,844],[2,844,390],[3,320,568],[4,768,1024],[5,1024,768],[6,375,812],[7,915,412],[8,360,780],[9,375,812],[10,900,420],[11,720,360],[12,768,1024],[13,360,780],[14,390,844],[15,844,390],[16,375,812],[17,915,412],[18,390,844]]){
+    for(const [n,width,height] of [[0,1280,720],[1,390,844],[2,844,390],[3,320,568],[4,768,1024],[5,1024,768],[6,375,812],[7,915,412],[8,360,780],[9,375,812],[10,900,420],[11,720,360],[12,768,1024],[13,360,780],[14,390,844],[15,844,390],[16,375,812],[17,915,412],[18,390,844],[19,900,420],[20,390,844]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch:true})
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
@@ -34,7 +34,7 @@ async function main(){
       if(n===18){
         await p.tap('.browse')
         await p.locator('.gallery nav').getByText('Clash Lane').tap()
-        assert.equal(await p.locator('.gallery div button:visible').count(),4)
+        assert.equal(await p.locator('.gallery div button:visible').count(),5)
         await p.locator('.gallery div').getByText('Kaizer').tap()
       }else await p.locator('.roster button').nth(n).tap()
       const selected=await p.locator('.bio h1').textContent()

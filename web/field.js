@@ -41,6 +41,8 @@ export async function field(root,game,report=()=>{}){
   const drawAim=indicators()
   const lightning=new Image()
   lightning.src='./assets/lightning.png'
+  const arrow=new Image()
+  arrow.src='./assets/volley.png'
   const radar=minimap(mini,map.image,game,portraits)
   const hidden=new Set()
   const pools={}
@@ -62,7 +64,11 @@ export async function field(root,game,report=()=>{}){
         const id=u.buff||u.hero.id
         const body=await loadBody(id)
         body.clips={}
-        await Promise.all(['Idle',u.boss?'Spell1':'Run','Atk1',...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Idle_Suit','Run_Suit','Atk1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===167?['Atk4_2']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
+        if(id===537){
+          body.legacyClips={}
+          await Promise.all(['Idle','Run','Atk1','Atk2','Atk4','Spell1','Spell2','Spell3'].map(async a=>body.legacyClips[a]=await motion('legacy',a)))
+        }
+        await Promise.all(['Idle',u.boss?'Spell1':'Run','Atk1',...(id===110?['Spell3_2','Spell3_3','Spell3_4']:[]),...(id===537?['Atk2','Atk4']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Idle_Suit','Run_Suit','Atk1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===167?['Atk4_2']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
         body.scale.multiplyScalar(u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.buff?1.5:1.25)
         models.set(u,body);scene.add(body)
       })
@@ -125,18 +131,24 @@ export async function field(root,game,report=()=>{}){
         m.visible=visible(u)
         if(!m.visible)continue
         m.position.set(u.x,.08,u.y)
-        m.rotation.y=Math.atan2(u.face.x,u.face.y)
+        const facing=u.volley?.end>t?u.volley.direction:u.face
+        m.rotation.y=Math.atan2(facing.x,facing.y)
         if(m.clips){
           let a=t<u.busy?u.action:u.moving?'Run':'Idle'
           if(u.hero?.id===193){
             setArmor(m,u.armorUntil>t)
             if(u.armorUntil>t&&m.clips[a+'_Suit'])a+='_Suit'
           }
-          if(m.last!==a){m.last=a;m.since=t}
-          const clip=m.clips[a]
+          const legacy=u.legacyUntil>t,wings=u.volley?.end>t
+          if(wings&&!(t<u.busy&&a!=='Spell3_1')){
+            const elapsed=t-u.volley.start
+            a=elapsed<.43?'Spell3_1':elapsed<1?'Spell3_2':'Spell3_3'
+          }
+          if(m.last!==a||legacy!==m.activeForm){m.last=a;m.since=t;m.activeForm=legacy}
+          const clip=(legacy?m.legacyClips:m.clips)[a]
           const elapsed=t-m.since
           // Fit each minion's wind-up to the attack window.
-          animate(m,clip,u.skin&&a==='Atk1'?elapsed*(clip.rows.length-1)/clip.rate/.5:elapsed)
+          animate(m,clip,u.skin&&a==='Atk1'?elapsed*(clip.rows.length-1)/clip.rate/.5:elapsed,legacy||wings)
         }
       }
       renderer.render(scene,camera)
@@ -200,6 +212,17 @@ export async function field(root,game,report=()=>{}){
       const [x,y]=screen(f.p,1)
       ctx.globalAlpha=1-a
       if(f.kind==='ring')ring(x,y,f.r*s*(.45+a*.55),f.color,4)
+      if(f.kind==='arrow'&&arrow.naturalWidth){
+        const [tx,ty]=screen(f.end,1)
+        const step=Math.min(7,Math.floor(a*8))+3
+        ctx.save()
+        ctx.translate(x+(tx-x)*a,y+(ty-y)*a)
+        ctx.rotate(Math.atan2(ty-y,tx-x))
+        ctx.globalCompositeOperation='lighter'
+        ctx.globalAlpha=.95
+        ctx.drawImage(arrow,64*(step%4),64*Math.floor(step/4),64,64,-s,-.55*s,2*s,1.1*s)
+        ctx.restore()
+      }
       if(f.kind==='bolt'&&lightning.naturalWidth){
         const [tx,ty]=screen(f.end,1)
         const row=Math.min(2,Math.floor(a*3))

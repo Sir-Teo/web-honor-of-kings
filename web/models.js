@@ -2,6 +2,15 @@ import * as T from './lib/three.module.min.js'
 
 const cache = new Map()
 export async function loadBody(id) {
+  if(id===537){
+    const [base,transformed]=await Promise.all([loadBody('537'),loadBody('legacy')])
+    const group=new T.Group()
+    group.add(base,transformed)
+    group.base=base;group.transformed=transformed
+    transformed.traverse(part=>{if(part.isMesh)part.material.color.multiplyScalar(1.8)})
+    transformed.visible=false
+    return group
+  }
   return (await bodyFactory(id))()
 }
 
@@ -56,7 +65,16 @@ export function setArmor(model,on){
   model.suit.visible=on
 }
 
-export function animate(model,clip,elapsed) {
+export function animate(model,clip,elapsed,alternate=false) {
+  if(model.transformed){
+    model.base.visible=!alternate
+    model.transformed.visible=alternate
+    model=alternate?model.transformed:model.base
+  }
+  if(model.openWing){
+    model.openWing.visible=alternate
+    model.foldedWing.visible=!alternate
+  }
   const {rows,rate,tracks}=clip
   const f=elapsed*rate%(rows.length-1)
   const row=rows[Math.floor(f)]
