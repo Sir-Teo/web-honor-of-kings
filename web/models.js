@@ -1,6 +1,15 @@
 import * as T from './lib/three.module.min.js'
 
 const cache = new Map()
+// Share successful and pending loads across previews and matches. A network
+// failure must leave the key available for the next attempt.
+function cached(key,load){
+  if(!cache.has(key))cache.set(key,load().catch(error=>{
+    cache.delete(key)
+    throw error
+  }))
+  return cache.get(key)
+}
 export async function loadBody(id,detail=false) {
   if(id===537){
     const [base,transformed]=await Promise.all([loadBody('537',detail),loadBody('legacy')])
@@ -16,13 +25,15 @@ export async function loadBody(id,detail=false) {
 
 export async function bodyFactory(id,detail=false) {
   const model=detail&&(id===538||id==='537')?id+'-detail':id
-  if (!cache.has(model)) cache.set(model, Promise.all([
-    fetch('./assets/'+(id==='tempest'?'vanguard':model)+'.json').then(r=>r.json()),
+  const [{nodes,parts},map,suit,wings]=await cached(model,()=>Promise.all([
+    fetch('./assets/'+(id==='tempest'?'vanguard':model)+'.json').then(r=>{
+      if(!r.ok)throw Error('Missing model '+model)
+      return r.json()
+    }),
     new T.TextureLoader().loadAsync('./assets/'+id+'-body.png'),
     id===193?new T.TextureLoader().loadAsync('./assets/193-suit.png'):null,
     id===110?new T.TextureLoader().loadAsync('./assets/110-wings.png'):null
   ]))
-  const [{nodes,parts},map,suit,wings]=await cache.get(model)
   map.colorSpace=T.SRGBColorSpace
   if(wings)wings.colorSpace=T.SRGBColorSpace
   if(suit)suit.colorSpace=T.SRGBColorSpace
@@ -97,11 +108,10 @@ const q=new T.Quaternion(),v=new T.Vector3()
 
 export function motion(id,action) {
   const url='./assets/'+id+'-'+action.toLowerCase()+'.json'
-  if (!cache.has(url)) cache.set(url,fetch(url).then(r=>{
+  return cached(url,()=>fetch(url).then(r=>{
     if (!r.ok) throw Error('Missing animation '+url)
     return r.json()
   }))
-  return cache.get(url)
 }
 
 // Arthur's shield is rigidly bound to the Dun bone in the combined APK mesh.

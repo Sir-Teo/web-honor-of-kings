@@ -103,8 +103,18 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       if(!signal.aborted)$(`.lineup [data-hero="${id}"]`).setAttribute('aria-busy','false')
     })
   }catch(error){
+    if(signal.aborted)return
     console.error(error)
-    if(!signal.aborted)$('.loading p').textContent='Battlefield could not load.'
+    // Stop pending jobs from overwriting the failure message or a later draft.
+    events.abort()
+    progress.remove()
+    $('.loading p').textContent='Battlefield could not load.'
+    const retry=document.createElement('button')
+    retry.className='gold'
+    retry.textContent='Retry'
+    retry.onclick=again
+    $('.loading footer').append(retry)
+    retry.focus()
     return
   }
   if(signal.aborted){view.dispose();return}

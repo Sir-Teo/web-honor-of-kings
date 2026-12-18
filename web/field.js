@@ -228,10 +228,15 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       })
     ]
     let completed=0
-    await Promise.all(jobs.map(async job=>{
-      await job
-      report(Math.floor(++completed*100/jobs.length))
-    }))
+    try{
+      await Promise.all(jobs.map(async job=>{
+        await job
+        report(Math.floor(++completed*100/jobs.length))
+      }))
+    }catch(error){
+      dispose()
+      throw error
+    }
   }
   const aspect=.76,tilt=Math.sqrt(1-aspect*aspect)
   const rig=cameraRig()
