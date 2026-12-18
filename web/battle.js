@@ -13,7 +13,7 @@ import {beginPortal,cancelPortal,destination} from './portal.js'
 import {shape} from './aim.js'
 import {loading,scoreboard,time} from './match-ui.js'
 import {commonSkills,smiteDamage} from './common.js'
-import {sound,stopSounds,voiced,skillAudio} from './audio.js'
+import {sound,soundEnabled,unlock,stopSounds,voiced,skillAudio} from './audio.js'
 import {buildFor,recommend,purchase,items} from './equipment.js'
 import {settings,save} from './lobby.js'
 import {equipment} from './shop.js'
@@ -59,14 +59,14 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     <div id="dock"><div id="castHint"></div>
     <div id="vitals"><img src="${art(pick)}" alt=""><div><strong></strong><div class="health"><span></span></div><div class="resource"><span></span></div></div></div>
     <div id="combat" class="${settings.advanced?'advanced':''}">
-      ${settings.advanced?`<button class="aux" id="lastHit" data-attack="minion" aria-label="Last hit" title="Z · Attack minions and monsters"></button>
-      <button class="aux" id="attackTower" data-attack="tower" aria-label="Attack structures" title="C · Attack towers and crystal"></button>`:''}
+      <button class="aux" id="lastHit" data-attack="minion" aria-label="Last hit" title="Z · Attack minions and monsters"></button>
+      <button class="aux" id="attackTower" data-attack="tower" aria-label="Attack structures" title="C · Attack towers and crystal"></button>
       <button id="attack" aria-label="Attack"></button>
     ${pick.id===153?'<button id="shadow" title="T · Shadow">Shadow</button>':''}
     ${pick.skills.map(([name],i)=>`<div class="slot"><button class="spell s${i}" aria-label="${name}"><span></span>${skillIcon(pick,i)}<small>${'QER'[i]}</small><i></i></button>
       <button hidden class="upgrade s${i}" aria-label="Upgrade ${name}">+</button></div>`).join('')}</div>
     <button id="common" style="--icon:url(assets/skills/common-${common}.png)" aria-label="${spell.name}" title="G · ${spell.name}">${spell.name}</button><button id="recovery" aria-label="Recovery" title="H · Recover health and mana for 5s"></button><button id="recall" aria-label="Recall"></button>
-    <div id="keys"><b>WASD</b> Move<br><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu${settings.portraits?'<br><b>L</b> Cycle target':''}</div>
+    <div id="keys"><b>WASD</b> Move<br><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu<span id="cycleHint"><br><b>L</b> Cycle target</span></div>
     </div><div id="announcement" role="status" aria-live="polite"></div><div id="status"><span></span><button hidden id="deathRecap">Death recap</button></div><div id="buffs"></div>
     ${loading(g)}`
   let view,raf,paused=true,last=performance.now(),acc=0,mapOwner,joystick,pendingAttack,aimOwner,mouseAim
@@ -167,7 +167,12 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   }
   function options(){
     paused=true;clear();stopSounds()
-    pauseMenu(dialog,g,desktop(),{resume,again,leave:()=>quit()})
+    pauseMenu(dialog,g,desktop(),{resume,again,leave:()=>quit(),changed:name=>{
+      if(name==='sound'){soundEnabled(settings.sound);unlock()}
+      if(name==='autoAttack')g.input.autoStopped=false
+      if(name==='advanced'||name==='portraits')syncButtons()
+      save()
+    }})
   }
   const summonPanel=$('#summon')
   const laneButtons=[...summonPanel.querySelectorAll('button')]
@@ -346,8 +351,18 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   const hotkeys='qerg'
   const recall=$('#recall'),basic=$('#attack')
   const attackButtons={basic,minion:$('#lastHit'),tower:$('#attackTower')}
+  const auxiliary=[$('#lastHit'),$('#attackTower')]
+  function syncButtons(){
+    $('#combat').classList.toggle('advanced',settings.advanced)
+    if(settings.advanced)basic.before(...auxiliary)
+    else for(const b of auxiliary)b.remove()
+    $('#cycleHint').hidden=!settings.portraits
+    if(!settings.portraits)g.lockHero(null)
+    portraits.update(false,null)
+  }
   const labels=new Map([[basic,'Space'],[$('#lastHit'),'Z'],[$('#attackTower'),'C'],[recall,'F'],[recovery,'H'],[commonButton,'G'],[$('#shop'),'B'],[$('#score'),'Tab'],[shadow,'T']])
   for(const [button,key] of labels)if(button)button.dataset.key=key
+  syncButtons()
   const attackHint='Hold left click or Space to attack'
   basic.title=attackHint
   let shownForm=0
@@ -391,7 +406,11 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(['1','2','3'].includes(k))g.upgrade(p,Number(k)-1)
     if(!summonPanel.hidden&&['4','5','6'].includes(k))laneButtons[Number(k)-4].click()
     if(k==='l'&&settings.portraits)portraits.cycle()
-    if(k==='x'){g.input.order=null;g.lockHero(null);stopAim()}
+    if(k==='x'){
+      for(const key of [' ','z','c'])held.delete(key)
+      attackPointers.clear();pendingAttack=null
+      g.stopAttacks();stopAim()
+    }
     if(k==='b')shop()
     if(k==='v'&&!quick.hidden)quick.click()
     if(k==='y'&&!roam.hidden)roam.click()
@@ -454,6 +473,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       g.input.attackMode=mode
     }
     g.input.attack=!!mode
+    g.input.aiming=aimOwner!=null
     while(acc>=1/30){g.tick(1/30);pendingAttack=null;acc-=1/30}
     if(p.recall>g.time&&!p.nimbus&&!recallAudio){
       recallAudio=new AbortController()

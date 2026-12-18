@@ -1,10 +1,11 @@
+import {matchFields,fillPreferences,readPreference} from './preferences.js'
 import {showHistory} from './history-ui.js'
 import {soundEnabled,unlock} from './audio.js'
 import {equipment} from './shop.js'
 import {art} from './heroes.js'
 
 const key='hok.preferences'
-export const settings={quality:'standard',shadows:true,target:'default',advanced:true,portraits:true,sound:true,numbers:true,auto:true,order:-1,builds:{},spells:{},arcana:{}}
+export const settings={quality:'standard',shadows:true,target:'default',chase:'off',autoAttack:false,advanced:true,portraits:true,sound:true,numbers:true,auto:true,order:-1,builds:{},spells:{},arcana:{}}
 try{
   const saved=JSON.parse(localStorage.getItem(key))
   for(const k of Object.keys(settings)){
@@ -49,19 +50,11 @@ export function lobby(root,dialog,pick,draft,help){
         <option value="eco">Low</option><option value="standard">Standard</option><option value="high">High</option>
       </select></label>
       <label>Dynamic shadows<input type="checkbox" name="shadows"></label>
-      <label>Target priority<select name="target">
-        <option value="default">Prefer heroes</option><option value="near">Nearest</option><option value="weak">Lowest HP %</option><option value="absolute">Lowest HP</option>
-      </select></label>
-      <label>Enemy portraits<input type="checkbox" name="portraits"></label>
-      <label>Minion and tower buttons<input type="checkbox" name="advanced"></label>
-      <label>Sound effects<input type="checkbox" name="sound"></label>
-      <label>Damage numbers<input type="checkbox" name="numbers"></label>
-      <label>Auto-upgrade skills<input type="checkbox" name="auto"></label>
+      ${matchFields}
       <button class="gold">Save</button> <button type="button">Cancel</button>
     </form>`
     const form=dialog.querySelector('form')
-    const fields=form.querySelectorAll('input,select')
-    for(const el of fields)el[el.type==='checkbox'?'checked':'value']=settings[el.name]
+    const fields=fillPreferences(form,settings)
     const {quality,shadows}=form.elements
     let preferred=shadows.checked
     shadows.onchange=()=>{preferred=shadows.checked}
@@ -71,7 +64,7 @@ export function lobby(root,dialog,pick,draft,help){
     }
     quality.onchange()
     form.onsubmit=()=>{
-      for(const el of fields)settings[el.name]=el.type==='checkbox'?el.checked:el.value
+      for(const el of fields)readPreference(el,settings)
       settings.shadows=preferred
       soundEnabled(settings.sound);unlock();save()
     }

@@ -1,0 +1,26 @@
+// Shared by the lobby form and the live match settings panel.
+export const matchFields=`
+      <label>Target priority<select name="target">
+        <option value="default">Prefer heroes</option><option value="near">Nearest</option><option value="weak">Lowest HP %</option><option value="absolute">Lowest HP</option>
+      </select></label>
+      <label>Auto basic attack<input type="checkbox" name="autoAttack"></label>
+      <label>Chase distance<select name="chase">
+        <option value="off">Off</option><option value="close">Close</option><option value="long">Long</option>
+      </select></label>
+      <small class="chaseHelp">Auto attacks work while standing still. Hold Attack to chase. Move to steer instead.</small>
+      <label>Enemy portraits<input type="checkbox" name="portraits"></label>
+      <label>Minion and tower buttons<input type="checkbox" name="advanced"></label>
+      <label>Sound effects<input type="checkbox" name="sound"></label>
+      <label>Damage numbers<input type="checkbox" name="numbers"></label>
+      <label>Auto-upgrade skills<input type="checkbox" name="auto"></label>
+`
+
+export function fillPreferences(panel,settings){
+  const fields=panel.querySelectorAll('input,select')
+  for(const el of fields)el[el.type==='checkbox'?'checked':'value']=settings[el.name]
+  return fields
+}
+
+export function readPreference(el,settings){
+  settings[el.name]=el.type==='checkbox'?el.checked:el.value
+}

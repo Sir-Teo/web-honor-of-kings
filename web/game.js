@@ -302,12 +302,12 @@ export class Match{
       if(input.focus)return this.attack(u,input.focus)
       // A held attack can close a short gap. Steering and aiming always win.
       const gap=this.settings.chase==='close'?2:this.settings.chase==='long'?5:0
-      if(!gap||moving||input.preview)return
+      if(!gap||moving||input.aiming||input.preview)return
       input.focus=this.attackTarget(range+gap)
       if(input.focus)this.walk(u,dir(u,waypoint(u,input.focus)),dt)
       return
     }
-    if(!this.settings.autoAttack||input.autoStopped||moving||input.preview||u.recall||
+    if(!this.settings.autoAttack||input.autoStopped||moving||input.aiming||input.preview||u.recall||
        u.hiddenUntil>t||u.fade>t||brush(u)||u.busy>t||u.next>t)return
     input.focus=this.attackTarget(range,true)
     if(input.focus)this.attack(u,input.focus)

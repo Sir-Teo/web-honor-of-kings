@@ -3,7 +3,7 @@ import {art} from './heroes.js'
 // Keep enemy order stable across the match. Reserve a vanished portrait's
 // space during a drag so its neighbor cannot inherit the release.
 export function enemyPortraits(panel,g){
-  const enemies=g.settings.portraits!==false?g.heroes.filter(e=>e.team!==g.player.team):[]
+  const enemies=g.heroes.filter(e=>e.team!==g.player.team)
   const buttons=enemies.map(e=>{
     const b=document.createElement('button')
     b.hidden=true
