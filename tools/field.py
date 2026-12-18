@@ -4,7 +4,14 @@ from export import root,export_heroes,out,source,texture,sources,UnityPy,MeshHan
 
 def export_field():
     export_heroes()
+    mesh('overlord.json','a2f3e8c9704e2f7c','overlord')
+    mesh('tyrant.json','25427ab1d70a2b13','tyrant')
+    pixels=texture2ddecoder.decode_etc2a8(source('overlord-body.png','283dc715ba4e1fdc'),512,512)
+    Image.frombytes('RGBA',(512,512),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).convert('RGB').save(out/'overlord-body.png')
+    image=astc(source('tyrant-body.png','8652fbbd94f1d6ea'),512,512,(8,8))
+    image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).convert('RGB').save(out/'tyrant-body.png')
     for name,model,key in [
+        ('vanguard','e63fda62f4fe708c','a324626891ca54c2'),
         ('warrior0','edc398b41f3a9f41','06256bd994335989'),
         ('warrior1','0ea7e94fdc1c1084','5bc0a4702911502f'),
         ('wizard0','1174217f23e9f206','23ababc511f0c50a'),

@@ -165,5 +165,20 @@
     "Spell3": "a90f4bafdba9e821",
     "Run": "9f2ccca46d0663dd",
     "Spell1": "11881062e3584e99"
+  },
+  "overlord": {
+    "Idle": "a33661db912808f0",
+    "Atk1": "af030afa9d532d53",
+    "Spell1": "fd1a3df28fa84ef4"
+  },
+  "tyrant": {
+    "Idle": "db988253e9a79655",
+    "Atk1": "fe02fe1a2ca74487",
+    "Spell1": "d8bbaf30ca346147"
+  },
+  "vanguard": {
+    "Idle": "f4a4dd3626e5ce2e",
+    "Run": "8817716e5a3e6569",
+    "Atk1": "5643c2fa0466ec55"
   }
 }

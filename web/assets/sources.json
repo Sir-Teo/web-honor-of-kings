@@ -883,6 +883,78 @@
     "key": "1fece6c9ed60d48c",
     "sha256": "a8325258e251a640876105b1d60bdaa0ff8c0e3dc629ab3dd66e5d998411554c"
   },
+  "overlord-rig": {
+    "key": "a55c92f4570e47cc",
+    "sha256": "f4e2f7ed6efea63387a51ac6205ba6e0612e5aee96cad8c5d0a272479c481de8"
+  },
+  "overlord.json": {
+    "key": "a2f3e8c9704e2f7c",
+    "sha256": "22eb411dbe9c69d50dbfb711a4a5d7457f06db554a547396b32583babcf79581"
+  },
+  "overlord-idle.json": {
+    "key": "a33661db912808f0",
+    "sha256": "1902ddab46bb6f897fce4f360431d494e50f82cce3be95d98b1b8e21ace63ef0"
+  },
+  "overlord-atk1.json": {
+    "key": "af030afa9d532d53",
+    "sha256": "d260cae3141146df5824cbe974940a9edbeb5236850eaf4702a3e4cce495fca3"
+  },
+  "overlord-spell1.json": {
+    "key": "fd1a3df28fa84ef4",
+    "sha256": "35331f137c0b7e592f3be8bf2ceb94fe3f523b447687d988ac0c0cee18ae5a5d"
+  },
+  "tyrant-rig": {
+    "key": "68956d39ba325add",
+    "sha256": "1b9db5e8e3b41701a776dd0e9ef9a581e58807a697734cfc0fa941aa2cda6166"
+  },
+  "tyrant.json": {
+    "key": "25427ab1d70a2b13",
+    "sha256": "b5431a50ca4e2b4bc98d0d2cb5eb25108dfb91bbcdffdcf5f8c969e22eada6f4"
+  },
+  "tyrant-idle.json": {
+    "key": "db988253e9a79655",
+    "sha256": "7b863b9233c5bc99a01b604fba33b6c6c8e5e2b6052a3a29f6671c05db93da92"
+  },
+  "tyrant-atk1.json": {
+    "key": "fe02fe1a2ca74487",
+    "sha256": "8fe8da383867d1d619c74f0390c1093ae536466d880ea459f14d3a0eb3dd4140"
+  },
+  "tyrant-spell1.json": {
+    "key": "d8bbaf30ca346147",
+    "sha256": "467cd46bfaac243ece0884344c8cbb8303d95d045e21fa6ed07344cf65cf2a32"
+  },
+  "overlord-body.png": {
+    "key": "283dc715ba4e1fdc",
+    "sha256": "ffe4da1684d9e28e7f44bf47abc9a660c0eeab27bbef8c9ef8fdb8a627873ee5"
+  },
+  "tyrant-body.png": {
+    "key": "8652fbbd94f1d6ea",
+    "sha256": "ed0b1db7c999abaa72ff1f8063a0c5152d6537763bd6707ea88346ac13c9ef1f"
+  },
+  "vanguard-rig": {
+    "key": "528bc284c0adbd85",
+    "sha256": "41c9489c0485834ac6b3dd9a78e215eb5e45bd447edd984d9bf9296f7cc694c4"
+  },
+  "vanguard.json": {
+    "key": "e63fda62f4fe708c",
+    "sha256": "a536f9a2e63930fd03b33e34a7576c4068dbf1b1b95c1532a7e73206abe3a9e6"
+  },
+  "vanguard-idle.json": {
+    "key": "f4a4dd3626e5ce2e",
+    "sha256": "63544dc1ca875c75a2b6885c7120a48ea17bee63b4c8bfca16a3c9b42f1f7664"
+  },
+  "vanguard-run.json": {
+    "key": "8817716e5a3e6569",
+    "sha256": "8a64480dbf16206600b3c57713b4b6dc6bfd9a505e6b4f616cc023c070ddaffb"
+  },
+  "vanguard-atk1.json": {
+    "key": "5643c2fa0466ec55",
+    "sha256": "0c652825749909b3e5aae60218712d74bda6e77a96f367629b40648724a09047"
+  },
+  "vanguard-body.png": {
+    "key": "a324626891ca54c2",
+    "sha256": "33e50fd68db5b871f7c003ba7c09ed8006da0ea6e25c19dd7e8a344455f6b11e"
+  },
   "warrior0-rig": {
     "key": "6e21ababbc239dd2",
     "sha256": "c7733ec8720b8ee1bebb5f248a0d228e1102644670a4360f08af53c82ec287c7"
