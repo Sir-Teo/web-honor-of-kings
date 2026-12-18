@@ -18,7 +18,7 @@ export const passives={
   153:['Secret Skill – Rush','Move 15–30% faster toward nearby visible enemy heroes. The bonus grows with your level.'],
   129:['Mounting Rage','Use skills to break control effects. Breaking control grants Rage, increasing attack power and range for 6s. Stacks up to 6 times.'],
   184:["Can't Touch This",'Taking damage grants a burst of movement speed and heals you over 2s. This can trigger once every 10s.'],
-  118:['Hourglass of Time','Casting a skill increases your movement speed by 25% for 2s.'],
+  118:['Hourglass of Time','Casting a skill grants 65–130 movement speed for 2s, based on your level.'],
   193:['Demon Soul','Basic attacks and the two slashes of Blade Tempest deal 50% more damage against isolated enemies.'],
   110:['Keen Feathers','Basic attacks pierce enemies in a line and deal magic damage. They deal half damage to structures.'],
   537:['Wish of the Living','Melee attacks strike faster and build Thunder Resolve. At 6 stacks you can recast a basic skill on cooldown.']

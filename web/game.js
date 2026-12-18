@@ -1,3 +1,4 @@
+import {castTime,advanceTimeShots,timeReduction,timeSpeed} from './sun-bin.js'
 import {activeCall,signalTarget} from './signals.js'
 import {incoming,sampleControl} from './recap.js'
 import {pageFor,bonuses} from './arcana.js'
@@ -48,6 +49,7 @@ const attackRange=(u,t)=>u.hero?.id===112&&barrageReady(u)?12:u.charge>t?chargeR
 const laneFor={'Clash Lane':0,'Mid Lane':1,'Farm Lane':2,Roaming:2,Jungle:0}
 export class Match{
   constructor(pick,settings={},onSound=null,pool=heroes){
+    this.timeShots=[];this.timeFields=[]
     this.rockets=[];this.airships=[];this.bombs=[]
     this.roaming=[roamTeam(),roamTeam()]
     this.combatLog=[];this.firstBlood=false
@@ -463,12 +465,12 @@ export class Match{
     clearControl(v)
     v.charge=v.valiantUntil=v.whirlUntil=0
     v.holyMark=null
-    v.bombSlow=v.grenadeSlow=0
+    v.lapseSlow=v.timeSlow=v.hourglass=v.bombSlow=v.grenadeSlow=0
     if(v.hero?.id===112){v.hits=0;v.barrage=false}
     v.chastiseUntil=0;v.multi=0;v.sunSlow=0
     v.star=null;v.chargingAt=null;v.willUntil=0;v.stacks=0
     v.volley=null;v.resolve=0;v.legacyUntil=0;v.rising=0
-    v.flux=null;v.bomb?.()
+    v.flux=null;v.bomb?.explode()
     if(v.armorHealth){v.max-=v.armorHealth;v.armorHealth=0;v.armorUntil=0}
     if(v.hero?.id===167){v.double=v.leap=null;v.shroud=v.leapSpeed=v.shroudSpeed=v.empowered=0}
     v.life++;this.reveal(v);v.shadowSpeed=v.fadeSpeed=0;v.dagger=null;v.captivated=0;v.burningUntil=0;v.blazeUntil=0;v.mark=null;v.burn=null
@@ -655,7 +657,7 @@ export class Match{
   cooldown(u,i){
     const rank=Math.max(1,u.ranks[i])
     const base=u.hero.skills[i][1]-u.hero.cdStep[i]*(rank-1)
-    return base*Math.max(.6,u.haste-(u.auraSpeed||0)*.0075-(u.hero.id===118&&u.ranks[1]?.075:0))*(u.azure>this.time?.8:1)
+    return base*Math.max(.6,u.haste-(u.auraSpeed||0)*.0075-timeReduction(u))*(u.azure>this.time?.8:1)
   }
   useCommon(u,aim){
     const t=this.time,key=u.common
@@ -761,7 +763,7 @@ export class Match{
         break
       }
       case 'cleanse':
-        u.bomb?.()
+        u.bomb?.explode()
         clearSlows(u)
         clearControl(u)
         Object.assign(u,{weakenedUntil:0,dagger:null,burn:null,hunters:null,holyMark:null,mark:null,captivated:0,burningUntil:0,
@@ -885,6 +887,9 @@ export class Match{
     const spec=shape(u.hero,i)
     const range=aim&&spec.kind==='area'?reach(spec,aim):Math.min(9,aim?9:target?dist(u,target):9)
     switch(id){
+      case 118:
+        castTime(this,u,i,{start,v,hit,color})
+        break
       default:
         castKit(this,u,i,{start,v,range,shift,hit,burst,line,dash,shield,color,power})
         break
@@ -1015,10 +1020,10 @@ export class Match{
     const rally=u.rallyUntil>t?1+(u.heroCombat>=u.rallyFrom?.2:u.rallyRate):1
     const speed=rally*monkeySpeed*(u.stormStrike>t?1.05:1)*rush*winds*(u.hero?markedSpeed(this,u):1)*(u.valiantUntil>t?1.3:1)*wing*boost*blaze*haste*charge*(u.volley?.end>t?1.2:1)
     const ordnance=Math.max(u.grenadeSlow>t?u.grenadeRate:0,u.bombSlow>t?u.bombRate:0)
-    const slow=(u.halberdSlow>t?1-u.halberdRate:1)*(1-frostPenalty(u,t))*(1-ordnance)*(u.mirrorUntil>t?1-u.mirrorRate:1)*(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
+    const slow=(u.lapseSlow>t?.1:u.timeSlow>t?1-u.timeRate:1)*(u.halberdSlow>t?1-u.halberdRate:1)*(1-frostPenalty(u,t))*(1-ordnance)*(u.mirrorUntil>t?1-u.mirrorRate:1)*(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
       (u.chill>t?1-.15*u.chillStacks:1)*(u.slow>t?.55:1)
     const movement=(sprint?(1+slow)/2:slow)*(u.slow>t?1:u.hasteUntil>t?1.45:u.breeze>t?1.25:1)
-    travel(u,v,dt*u.speed*speed*movement*(u.rush>t?1+.2*(u.rush-t):1)*(u.hymn>t?1+.175*(u.hymn-t):1)*(u.healSpeed>t?1.15:1))
+    travel(u,v,dt*(u.speed+timeSpeed(u,t)/50)*speed*movement*(u.rush>t?1+.2*(u.rush-t):1)*(u.hymn>t?1+.175*(u.hymn-t):1)*(u.healSpeed>t?1.15:1))
   }
   golem(u,dt){
     const t=this.time
@@ -1141,6 +1146,7 @@ export class Match{
     for(const job of work)if(job.u.life===job.life){
       if(job.at<=t)job.fn();else this.queue.push(job)
     }
+    advanceTimeShots(this,dt)
     advanceLuban(this,dt)
     advanceYu(this,dt)
     if(this.sunArrows.length)this.sunArrows=this.sunArrows.filter(a=>advanceSun(this,a,dt))

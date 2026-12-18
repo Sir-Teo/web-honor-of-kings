@@ -202,9 +202,9 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
         u.rageEnd=t+6
         u.range=u.hero.range+.35*u.rage
       }
-      rage(2*Number(u.stun>t)+2*Number(u.silence>t)+Number(u.slow>t||u.chill>t||u.frostEnd>t||u.halberdSlow>t))
+      rage(2*Number(u.stun>t)+2*Number(u.silence>t)+Number(u.lapseSlow>t||u.timeSlow>t||u.slow>t||u.chill>t||u.frostEnd>t||u.halberdSlow>t))
       clearControl(u)
-      u.slow=u.chill=u.frostEnd=u.halberdSlow=0
+      u.lapseSlow=u.timeSlow=u.slow=u.chill=u.frostEnd=u.halberdSlow=0
       if(!i){u.rush=t+3;u.empowered=t+4}
       if(i===1){
         const count=burst(u,4,(350+rank*70+1.1*bonus)/power,0,2)
@@ -237,45 +237,6 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
         a.ward=200+rank*100+.3*magic;a.wardEnd=g.time+.5
       })
       break
-    case 118:{
-      u.breeze=t+2
-      if(!i){
-        const e=projectile()
-        if(e&&hit(e,(200+rank*40+.2*magic)/power)){
-          const explode=()=>{
-            if(e.bomb!==explode)return
-            e.bomb=null
-            burst(e,4,(575+rank*115+.6*magic)/power,0,2)
-          }
-          e.bomb=explode
-          if(!e.hp)explode()
-          else g.later(e,3,explode)
-        }
-      }
-      if(i===1){
-        ring(u,9)
-        for(const a of allies(9)){
-          const flux=a.flux={damage:0}
-          a.hasteUntil=t+2
-          g.later(a,2,()=>{
-            if(a.flux===flux){restore(g,a,flux.damage*.25);a.flux=null}
-          })
-        }
-      }
-      if(i===2){
-        const e=projectile(2)
-        const center=e?{x:e.x,y:e.y}:shift(start,v,14)
-        ring(center,6,5)
-        for(const a of area(center,6)){
-          if(hit(a,(500+rank*250+.45*magic)/power,0,1)&&!(a.indomitable>t)){
-            a.silence=g.time+1
-            if(a.beam>t){a.beam=t;a.busy=t}
-          }
-        }
-        after(5,()=>burst(center,6,(1500+rank*750+1.35*magic)/power))
-      }
-      break
-    }
     case 193:{
       if(!i){
         let returned=false

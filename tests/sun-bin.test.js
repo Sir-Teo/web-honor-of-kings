@@ -1,0 +1,101 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {timeSpeed} from '../web/sun-bin.js'
+import {clearSlows} from '../web/traits.js'
+
+const east={x:1,y:0}
+function arena(){
+  const g=new Match(heroes.find(h=>h.id===118)),p=g.player,e=g.heroes[5],a=g.heroes[1]
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  Object.assign(p,{x:40,y:50,ranks:[1,1,1]})
+  Object.assign(e,{hero:heroes[2],x:50,y:50,max:6000,hp:6000})
+  Object.assign(a,{x:41,y:52})
+  return {g,p,e,a}
+}
+
+test('A moving minion intercepts Time Bomb and carries its blast to a different location',()=>{
+  const {g,p,e}=arena()
+  p.ranks[0]=6
+  const m=g.add(1,'minion',{x:46,y:55},2000,0,0)
+  g.cast(p,0,east)
+  g.tick(.1)
+  assert.equal(e.hp,6000)
+  m.y=50
+  g.tick(.15)
+  assert.equal(m.hp,1600)
+  assert.ok(m.bomb)
+  m.x=51
+  g.tick(2.99)
+  assert.equal(e.hp,6000)
+  g.tick(.02)
+  assert.equal(e.hp,4850)
+  assert.equal(e.timeRate,.3)
+  assert.equal(e.timeSlow,g.time+2)
+  clearSlows(e)
+  assert.equal(e.timeSlow,0)
+})
+
+test('A lethal Time Bomb hit immediately detonates just once around the victim',()=>{
+  const {g,p,e}=arena()
+  const m=g.add(1,'minion',{x:47,y:50},100,0,0)
+  g.cast(p,0,east)
+  g.tick(.3)
+  assert.equal(m.hp,0)
+  assert.equal(e.hp,5425)
+  g.tick(4)
+  assert.equal(e.hp,5425)
+})
+
+test('Time Bomb can miss and Time Lapse deploys at maximum distance if dodged',()=>{
+  const {g,p,e}=arena()
+  g.cast(p,0,east)
+  e.y=76
+  g.tick(.6)
+  assert.equal(g.timeShots.length,0)
+  assert.equal(e.hp,6000)
+  g.cast(p,2,east)
+  g.tick(.51)
+  assert.equal(g.timeFields[0].x,54)
+  assert.equal(g.timeFields[0].y,50)
+  assert.equal(e.hp,6000)
+  e.y=50
+  g.tick(5.01)
+  assert.equal(e.hp,4500)
+  assert.equal(g.timeFields.length,0)
+})
+
+test('Time Lapse interrupts a vulnerable channel and the second blast stays at impact',()=>{
+  const {g,p,e}=arena()
+  p.ranks[2]=3
+  e.beam=3
+  g.cast(p,2,east)
+  g.tick(.31)
+  assert.equal(e.hp,5250)
+  assert.equal(e.beam,g.time)
+  assert.equal(e.silence,g.time+1)
+  assert.equal(e.lapseSlow,g.time+1)
+  const m=g.add(1,'minion',{x:50,y:50},4000,0,0)
+  e.y=76
+  g.hurt(g.heroes[6],p,1e6)
+  g.tick(5.01)
+  assert.equal(e.hp,5250)
+  assert.equal(m.hp,1750)
+})
+
+test('Time Flux and Hourglass grant flat speed and ranked cooldown reduction',()=>{
+  const {g,p,a}=arena()
+  g.cast(p,1)
+  assert.equal(timeSpeed(p,0),195)
+  assert.equal(timeSpeed(a,0),130)
+  assert.equal(g.cooldown(p,0),7.5*.925)
+  g.tick(2.1)
+  assert.equal(timeSpeed(p,g.time),0)
+  p.level=15;p.ranks[1]=6;p.cd[1]=0
+  g.cast(p,1)
+  assert.equal(timeSpeed(p,g.time),390)
+  assert.equal(timeSpeed(a,g.time),260)
+  assert.equal(g.cooldown(p,1),8.5)
+})

@@ -50,6 +50,8 @@ test('Time Flux restores actual damage after shields and time bomb detonates onc
   e.common='cleanse'
   const hp=e.hp
   g.cast(p,0,{x:1,y:0})
+  assert.equal(e.hp,hp)
+  g.tick(.1)
   assert.equal(e.hp,hp-200)
   g.useCommon(e)
   assert.equal(e.hp,hp-775)

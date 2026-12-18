@@ -1,0 +1,84 @@
+import {intercept} from './projectiles.js'
+import {restore} from './kits.js'
+
+export function timeReduction(u){
+  if(u.hero.id!==118||!u.ranks[1])return 0
+  return .075+.015*(u.ranks[1]-1)
+}
+
+export function timeSpeed(u,t){
+  const passive=u.hourglass>t?65+65*(u.level-1)/14:0
+  return passive+(u.flux?.until>t?u.flux.speed:0)
+}
+
+export function castTime(g,u,i,{start,v,hit,color}){
+  const rank=u.ranks[i]-1
+  u.hourglass=g.time+2
+  if(i===1){
+    g.effect('ring',u,u,color,.4,9)
+    for(const a of g.heroes){
+      if(!a.hp||a.team!==u.team||Math.hypot(a.x-u.x,a.y-u.y)>9)continue
+      const flux=a.flux={damage:0,until:g.time+2,speed:130+26*rank}
+      g.later(a,2,()=>{
+        if(a.flux!==flux)return
+        restore(g,a,flux.damage*.25)
+        a.flux=null
+      })
+    }
+    return
+  }
+  const length=Math.hypot(v.x,v.y)
+  g.timeShots.push({...start,u,rank,hit,color,ultimate:i===2,magic:u.magic||0,
+    dx:length?v.x/length:1,dy:length?v.y/length:0,left:14})
+}
+
+function affect(g,b,center,radius,damage,slow=0){
+  g.effect('ring',center,center,b.color,.4,radius)
+  for(const e of g.enemies(b.u,radius,center)){
+    if(!b.hit(e,0,0,0,false,damage)||!e.hp||!slow||e.indomitable>g.time)continue
+    const duration=(b.ultimate?1:2)*(e.rageUntil>g.time?.85:1)
+    if(b.ultimate){
+      e.lapseSlow=g.time+duration
+      e.silence=Math.max(e.silence,g.time+1)
+      if(e.beam>g.time){e.beam=g.time;e.busy=g.time}
+    }else{
+      e.timeSlow=g.time+duration
+      e.timeRate=slow
+    }
+  }
+}
+
+function attach(g,b,e){
+  const {rank,magic}=b
+  if(!b.hit(e,0,0,0,false,200+40*rank+.2*magic))return
+  const bomb=e.bomb={until:g.time+3,color:b.color,explode(){
+    if(e.bomb!==bomb)return
+    e.bomb=null
+    affect(g,b,e,4,575+115*rank+.6*magic,.15+.03*rank)
+  }}
+  if(!e.hp)bomb.explode()
+  else g.later(e,3,bomb.explode)
+}
+
+export function advanceTimeShots(g,dt){
+  if(g.timeFields.length)g.timeFields=g.timeFields.filter(f=>{
+    if(g.time<f.until)return true
+    affect(g,f.shot,f,6,1500+375*f.shot.rank+1.35*f.shot.magic)
+    return false
+  })
+  if(!g.timeShots.length)return
+  g.timeShots=g.timeShots.filter(b=>{
+    const step=Math.min(b.left,dt*28)
+    const units=g.enemies(b.u,step+2,b).filter(e=>e.kind!=='tower'&&e.kind!=='base')
+    const contact=intercept(g,b,step,b.ultimate?2:1.6,units)
+    b.x+=b.dx*step;b.y+=b.dy*step;b.left-=step
+    if(!contact&&b.left>1e-8&&b.x>0&&b.x<100&&b.y>0&&b.y<100)return true
+    if(b.ultimate){
+      const {x,y}=contact?.first||b
+      const field={x,y,shot:b,until:g.time+5}
+      g.timeFields.push(field)
+      affect(g,b,field,6,500+125*b.rank+.45*b.magic,1)
+    }else if(contact)attach(g,b,contact.first)
+    return false
+  })
+}

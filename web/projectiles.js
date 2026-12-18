@@ -1,7 +1,7 @@
-// Sweep a projectile segment against hero hit circles, including unseen enemies.
-export function intercept(g,{u,x,y,dx,dy},step,radius){
+// Sweep a projectile segment against unit hit circles, including unseen enemies.
+export function intercept(g,{u,x,y,dx,dy},step,radius,units=g.heroes){
   let first=null,distance=Infinity
-  for(const e of g.heroes){
+  for(const e of units){
     if(!e.hp||e.team===u.team||e.invulnerable>g.time)continue
     const forward=(e.x-x)*dx+(e.y-y)*dy
     const across=(e.x-x)*dy-(e.y-y)*dx
