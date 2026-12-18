@@ -34,10 +34,10 @@ export class Match{
     const opponents=pool.filter(h=>!allies.includes(h))
     const teams=[allies,teamFor(opponents.find(h=>h.lane==='Farm Lane'),opponents)]
     for(const team of [0,1]){
-      this.add(team,'base',home(team),6800,290,10)
+      this.add(team,'base',home(team),11000,430,11)
       lanes.forEach((path,lane)=>{
         for(let tier=1;tier<=3;tier++)
-          Object.assign(this.add(team,'tower',path[team?8-tier:tier],2650,325,11),{lane,tier})
+          Object.assign(this.add(team,'tower',path[team?8-tier:tier],[0,9500,8000,6500][tier],390,11),{lane,tier,shield:0,plates:0})
       })
       teams[team].forEach((hero,i)=>{
         const lane=laneFor[hero.lane]
@@ -62,6 +62,7 @@ export class Match{
         this.camps.push(camp)
       }
     }
+    this.defenses=this.units.filter(buildings)
     this.bases=this.units.filter(u=>u.kind==='base')
     this.notice('Destroy the enemy crystal')
   }
@@ -93,7 +94,7 @@ export class Match{
   notice(text){this.message=text;this.until=this.time+2.4}
   buy(u,i){return purchase(u,i)}
   locked(u){
-    const towers=this.units.filter(t=>alive(t)&&t.kind==='tower'&&t.team===u.team)
+    const towers=this.defenses.filter(t=>alive(t)&&t.kind==='tower'&&t.team===u.team)
     if(u.kind==='base')return lanes.every((_,i)=>towers.some(t=>t.lane===i))
     return u.kind==='tower'&&towers.some(t=>u.lane===t.lane&&t.tier>u.tier)
   }
@@ -114,6 +115,24 @@ export class Match{
   }
   concealed(u,team){
     return u.team!==team&&u.hiddenUntil>this.time&&!(u.revealed>this.time)
+      &&!this.defenses.some(d=>alive(d)&&d.team===team&&dist(d,u)<=d.range)
+  }
+  defend(d){
+    if(d.shield&&this.time>=d.decayAt){
+      d.shield=Math.max(0,d.shield-d.max*.05)
+      d.decayAt++
+    }
+    if(d.focus&&(!alive(d.focus)||dist(d,d.focus)>d.range)){
+      d.focus=null;d.chain=0
+    }
+    if(this.time<d.next||this.time<d.stun)return
+    if(!d.focus){
+      const foes=this.enemies(d,d.range).filter(v=>v.hero||v.kind==='minion')
+      const priority=v=>(v.hero?100:0)+dist(v,d)
+      d.focus=foes.sort((a,b)=>priority(a)-priority(b))[0]
+      d.chain=0
+    }
+    if(d.focus)this.attack(d,d.focus)
   }
   target(u,r){
     let best=null,cost=Infinity
@@ -150,7 +169,17 @@ export class Match{
     if(v.invulnerable>this.time||!alive(v)||this.winner!==null||(!pure&&!magic&&v.immune>this.time))return
     if(buildings(v)){
       if(this.locked(v))return
-      if(!this.enemies(v,12).some(x=>x.kind==='minion'))damage*=.18
+      if(!this.enemies(v,v.range).some(x=>x.kind==='minion'))damage*=.45
+      if(u.hero)damage*=this.time<240?.75:this.time<600?.9:.95
+      if(v.shield){
+        const block=Math.min(v.shield,damage)
+        v.shield-=block;damage-=block
+      }
+    }
+    if(v.hero&&u.hero&&alive(u)){
+      for(const d of this.defenses)if(d.team===v.team&&alive(d)&&dist(d,v)<=d.range&&dist(d,u)<=d.range&&!d.focus?.hero){
+        d.focus=u;d.chain=0
+      }
     }
     if(v.siege&&u.kind==='tower')damage*=.65
     const t=this.time
@@ -168,7 +197,7 @@ export class Match{
       u.combatUntil=t+5
       if(v.frozen>t)damage+=150+.2*(u.magic||0)
     }
-    if(v.bonus&&!pure){
+    if(v.bonus&&!pure&&!buildings(u)){
       const defense=(magic?v.bonus.resist:v.bonus.armor)||0
       const pierce=(magic?u.bonus?.penetration:u.bonus?.pierce)||0
       damage*=600/(600+defense*(1-Math.max(pierce/100,u.hero?.id===123?.35:0)))
@@ -204,6 +233,12 @@ export class Match{
     }
     const dealt=Math.min(v.hp,damage)
     v.hp=Math.max(0,v.hp-damage)
+    if(v.tier===3&&this.time<240&&v.hp){
+      const plates=Math.floor(4*(v.max-v.hp)/v.max)
+      if(plates>v.plates){
+        v.shield=(plates-v.plates)*v.max*.25;v.decayAt=this.time+1;v.plates=plates
+      }
+    }
     if(u===this.player||v===this.player)this.effect('number',v,v,v===u?'white':v===this.player?'#ff9789':'#ffe598',.65,1,Math.round(damage))
     const leech=magic?u.vamp:u.drain
     if(leech&&!pure&&alive(u)&&!buildings(v))u.hp=Math.min(u.max,u.hp+dealt*leech)
@@ -241,7 +276,12 @@ export class Match{
       for(const hero of contributors)if(hero!==killer)hero.assists++
       v.attackers.clear()
       this.notice((killer?.hero.name||(u.buff?'Golem':u.kind))+' defeated '+v.hero.name)
-    }else if(v.kind==='tower')this.notice((v.team?'Enemy':'Allied')+' tower destroyed')
+    }else if(v.kind==='tower'){
+      for(const m of this.enemies(v,v.range))if(m.kind==='minion'){
+        m.siegeSlow=this.time+3;m.siegeSpeed=1-.3*(4-v.tier)
+      }
+      this.notice((v.team?'Enemy':'Allied')+' tower destroyed')
+    }
     for(const a of this.heroes)if(a.team===u.team&&(a===u||v.kind==='tower'||dist(v,a)<17)){
       if(a===this.player&&!v.hero)this.cue(a,v.kind==='tower'?'large':'gold')
       a.gold+=v.hero?160:v.kind==='tower'?120:48
@@ -279,6 +319,10 @@ export class Match{
       }
     }
     let power=u.atk
+    if(buildings(u)&&v.hero){
+      power*=Math.min(3,1+.6*u.chain)
+      u.chain++
+    }
     if(u.hammer>t){
       u.hammer=0;power+=250
       if(!buildings(v)&&!(v.indomitable>t))v.slow=t+2
@@ -583,7 +627,7 @@ export class Match{
   walk(u,v,dt){
     if(!v||(!v.x&&!v.y))return
     u.moving=true;u.face=v;u.recall=0
-    travel(u,v,dt*u.speed*(u.healSpeed>this.time?1.15:1)*(u.chill>this.time?1-.15*u.chillStacks:1)*(u.slow>this.time?.55:u.hasteUntil>this.time?1.45:u.breeze>this.time?1.25:1))
+    travel(u,v,dt*u.speed*(u.siegeSlow>this.time?u.siegeSpeed:1)*(u.healSpeed>this.time?1.15:1)*(u.chill>this.time?1-.15*u.chillStacks:1)*(u.slow>this.time?.55:u.hasteUntil>this.time?1.45:u.breeze>this.time?1.25:1))
   }
   golem(u,dt){
     const t=this.time
@@ -722,8 +766,9 @@ export class Match{
         if(fountain)u.hp=Math.min(u.max,u.hp+u.max*dt*.24)
         else if(u.hero.id===166)u.hp=Math.min(u.max,u.hp+dt*u.max*.005)
       }
-      if(!alive(u)||t<u.stun||t<u.beam)continue
-      if(buildings(u)){if(t>=u.next)this.attack(u,this.target(u,u.range));continue}
+      if(!alive(u))continue
+      if(buildings(u)){this.defend(u);continue}
+      if(t<u.stun||t<u.beam)continue
       if(u===this.player){
         this.walk(u,this.input.move,dt)
         if(this.input.attack)this.attack(u,this.target(u,u.empowered>t?7:u.range))

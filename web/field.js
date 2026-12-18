@@ -137,11 +137,22 @@ export async function field(root,game){
       if(u.azure>t)ring(x,y,1.8*s,'#3298ff',3)
       if(u.crimson>t)ring(x,y,2*s,'#ff5827',3)
       if(u===player||u.shield>0)ring(x,y,1.65*s,u.shield?'#9bfaff':'#eeffa9',2)
-      if(u.kind==='tower'&&u.team&&Math.hypot(u.x-cx,u.y-cy)<18)ring(x,y,u.range*s,'#ff6d5cba',2)
+      if((u.kind==='tower'||u.kind==='base')&&u.team&&Math.hypot(u.x-player.x,u.y-player.y)<18){
+        const locked=u.focus===player
+        ring(x,y,u.range*s,locked?'#ff5040':u.focus?'#70eea7ab':'#ffb76aab',locked?3:1.5)
+        if(locked){
+          const [px,py]=screen(player)
+          ring(px,py,s*1.95,'#ff4938',3)
+          ctx.beginPath();ctx.moveTo(x,y-3*s);ctx.lineTo(px,py);ctx.strokeStyle='#ff4e42bb';ctx.lineWidth=2;ctx.stroke()
+        }
+      }
       const width=small?1.7*s:Math.max(48,Math.min(105,s*5))
       const barY=y-(small?(u.siege?2.1:1.4):u.buff?3.2:u.hero?2.55:4.15)*s-8,bh=small?3:6
       ctx.fillStyle='#071420e8';ctx.fillRect(x-width/2-1,barY-1,width+2,bh+2)
       ctx.fillStyle=color;ctx.fillRect(x-width/2,barY,width*u.hp/u.max,bh)
+      if(u.shield>0){
+        ctx.fillStyle='#dafbff';ctx.fillRect(x-width/2,barY-3,width*Math.min(1,u.shield/u.max),3)
+      }
       if(u.buff){
         ctx.font='bold 12px HoK';ctx.textAlign='center';ctx.fillStyle='white'
         ctx.fillText((u.buff==='azure'?'Azure':'Crimson')+' Golem · '+Math.ceil(u.hp),x,barY-5)
