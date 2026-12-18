@@ -1,3 +1,4 @@
+import {castSong,triggerHymn,hymnSpeed,advanceNotes,supportTeam} from './cai-yan.js'
 import {castTime,advanceTimeShots,timeReduction,timeSpeed} from './sun-bin.js'
 import {activeCall,signalTarget} from './signals.js'
 import {incoming,sampleControl} from './recap.js'
@@ -49,6 +50,7 @@ const attackRange=(u,t)=>u.hero?.id===112&&barrageReady(u)?12:u.charge>t?chargeR
 const laneFor={'Clash Lane':0,'Mid Lane':1,'Farm Lane':2,Roaming:2,Jungle:0}
 export class Match{
   constructor(pick,settings={},onSound=null,pool=heroes){
+    this.notes=[]
     this.timeShots=[];this.timeFields=[]
     this.rockets=[];this.airships=[];this.bombs=[]
     this.roaming=[roamTeam(),roamTeam()]
@@ -425,10 +427,7 @@ export class Match{
     }
     if(u.hero?.id===193)u.combatUntil=t+5
     if(v.hero?.id===193)v.combatUntil=t+5
-    if(v.hero?.id===184&&damage>0&&!(v.hymnReady>t)){
-      v.hymnReady=t+10;v.hymn=t+2
-      for(const delay of [1,2])this.later(v,delay,()=>restore(this,v,250+20*(v.level-1)+.5*(v.magic||0)))
-    }
+    if(v.hero?.id===184&&damage>0)triggerHymn(this,v)
     const dealt=Math.min(v.hp,damage)
     if(v===this.player&&dealt>0)incoming(this,u,dealt,pure?'true':magic?'magic':'physical',cause)
     if(v.flux)v.flux.damage+=dealt
@@ -463,6 +462,7 @@ export class Match{
     v.oak=v.vault=null;v.vaultSpeed=v.vaultSlow=v.stormStrike=0
     v.magma=v.tremor=null;v.ramHits=v.slamSlow=v.dryadSlow=v.nextBolt=v.winds=0
     clearControl(v)
+    v.songEnd=v.tuneEnd=v.wardEnd=v.healPulse=v.hymn=0;v.recipient=null
     v.charge=v.valiantUntil=v.whirlUntil=0
     v.holyMark=null
     v.lapseSlow=v.timeSlow=v.hourglass=v.bombSlow=v.grenadeSlow=0
@@ -887,6 +887,9 @@ export class Match{
     const spec=shape(u.hero,i)
     const range=aim&&spec.kind==='area'?reach(spec,aim):Math.min(9,aim?9:target?dist(u,target):9)
     switch(id){
+      case 184:
+        castSong(this,u,i,{start,v,hit})
+        break
       case 118:
         castTime(this,u,i,{start,v,hit,color})
         break
@@ -1023,7 +1026,7 @@ export class Match{
     const slow=(u.lapseSlow>t?.1:u.timeSlow>t?1-u.timeRate:1)*(u.halberdSlow>t?1-u.halberdRate:1)*(1-frostPenalty(u,t))*(1-ordnance)*(u.mirrorUntil>t?1-u.mirrorRate:1)*(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
       (u.chill>t?1-.15*u.chillStacks:1)*(u.slow>t?.55:1)
     const movement=(sprint?(1+slow)/2:slow)*(u.slow>t?1:u.hasteUntil>t?1.45:u.breeze>t?1.25:1)
-    travel(u,v,dt*(u.speed+timeSpeed(u,t)/50)*speed*movement*(u.rush>t?1+.2*(u.rush-t):1)*(u.hymn>t?1+.175*(u.hymn-t):1)*(u.healSpeed>t?1.15:1))
+    travel(u,v,dt*(u.speed+timeSpeed(u,t)/50)*speed*movement*(u.rush>t?1+.2*(u.rush-t):1)*hymnSpeed(u,t)*(u.healSpeed>t?1.15:1))
   }
   golem(u,dt){
     const t=this.time
@@ -1068,6 +1071,7 @@ export class Match{
         return
       }
       if(u.gold>=250)autoBuy(u)
+      if(u.hero.id===184&&t>u.busy&&supportTeam(this,u))return
       if(u.roam?.skill)botRoam(this,u)
     }
     const call=u.hero&&activeCall(this,u)
@@ -1107,7 +1111,7 @@ export class Match{
       if(u.hero?.id===153&&v.hero&&d>8&&!u.hiddenUntil&&!u.fade)this.shadow(u)
       if(u.hero?.id===538&&spearCount(u,t)===3&&d<=spearForms[3].reach){this.attack(u,v);return}
       if(u.hero&&(!buildings(v)||u.hero.id===114)&&t>u.busy&&d<(u.range>5?12:7)){
-        for(const i of [2,0,1]){
+        for(const i of u.hero.id===184?[1]:[2,0,1]){
           if(i===2&&(u.hero.id===169&&!v.hero||u.volley&&d>3))continue
           const aim=[152,112,117,123,129,110].includes(u.hero.id)?null:dir(u,v)
           if(u.hero.id===169)aim.distance=d
@@ -1146,6 +1150,7 @@ export class Match{
     for(const job of work)if(job.u.life===job.life){
       if(job.at<=t)job.fn();else this.queue.push(job)
     }
+    advanceNotes(this,dt)
     advanceTimeShots(this,dt)
     advanceLuban(this,dt)
     advanceYu(this,dt)

@@ -94,7 +94,6 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
   const ring=(p,r,d=.4)=>g.effect('ring',p,p,color,d,r)
   const after=(delay,fn)=>g.later(u,delay,fn)
   const rank=u.ranks[i]-1,magic=u.magic||0,bonus=(u.bonus?.attack||0)+(u.armorUntil>t?100:0)
-  const allies=r=>g.heroes.filter(a=>a.team===u.team&&a.hp&&dist(a,u)<=r)
   function projectile(width=1.6){
     const e=area(start,14).filter(e=>front(start,e,v)>=0&&Math.abs((e.x-start.x)*v.y-(e.y-start.y)*v.x)<width)
       .sort((a,b)=>front(start,a,v)-front(start,b,v))[0]
@@ -226,24 +225,6 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
       }
       break
     }
-    case 184:
-      if(!i){
-        u.hasteUntil=t+3
-        for(let j=0;j<6;j++)after(j*.5,()=>{
-          ring(u,8)
-          for(const a of g.units)if(a.team===u.team&&(a.hero||a.kind==='minion')&&dist(u,a)<=8)
-            restore(g,a,(60+rank*12+.2*magic)*(a.hero?1:.5),u)
-        })
-      }
-      if(i===1)ricochet(6,2,(e,n)=>hit(e,(270+rank*48+.48*magic)/power*(n?.25:1),n?.1875:.75))
-      if(i===2)for(let j=0;j<10;j++)after(j*.5,()=>{
-        const a=allies(8).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0]
-        if(!a)return
-        ring(a,2)
-        restore(g,a,90+rank*45+.45*magic,u)
-        a.ward=200+rank*100+.3*magic;a.wardEnd=g.time+.5
-      })
-      break
     case 193:{
       if(!i){
         let returned=false
