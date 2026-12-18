@@ -1,3 +1,4 @@
+import {formation} from './waves.js'
 import {economyChart} from './economy.js'
 import {combatReport} from './announcements.js'
 import {bossName} from './river.js'
@@ -55,6 +56,20 @@ function boards(g,metric){
     </section>`
   }).join('')
 }
+export function waveReport(g){
+  if(g.winner!==null||!Number.isFinite(g.wave))return ''
+  const unit=(team,lane)=>{
+    if(g.vanguards[team])return g.tempestWaves[team]?'Tempest Vanguard':'Vanguard'
+    const squad=formation(g,team,lane,g.wave)
+    if(squad.includes('siege'))return 'Double super'
+    if(squad.includes('super'))return 'Super'
+    return {ballista:'Ballista',cannon:'Cannon',wizard:'Standard'}[squad[2]]
+  }
+  return `<table class="wave-report"><caption>Next wave in ${time(Math.max(0,Math.ceil(g.wave-g.time)))}</caption>
+    <thead><tr><th>Lane</th><th>Allies</th><th>Enemies</th></tr></thead>
+    <tbody>${['Clash','Mid','Farm'].map((name,i)=>`<tr><th>${name}</th><td>${unit(0,i)}</td><td>${unit(1,i)}</td></tr>`).join('')}</tbody></table>`
+}
+
 export function riverReport(g){
   if(g.winner!==null)return ''
   const remaining=end=>time(Math.ceil(end-g.time))
@@ -100,7 +115,7 @@ export function scoreboard(dialog,g,actions){
     tabs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
     report.scrollTop=0
     if(i===3){report.innerHTML=combatReport(g,time);return}
-    if(i===2){report.innerHTML=riverReport(g)+timeline(g);return}
+    if(i===2){report.innerHTML=riverReport(g)+waveReport(g)+timeline(g);return}
     const withLead=done&&g.trend?.length>1
     const options=(withLead?[...metrics,['Lead']]:metrics).map(([name],j)=>`<button data-stat="${j}">${name}</button>`).join('')
     report.innerHTML=(i===1?`<div class="metric-tabs">${options}</div>`:'')+'<div class="boards"></div>'

@@ -11,12 +11,12 @@ const stats={
 export const waveTypes=Object.keys(stats)
 export const firstWave=10,waveInterval=33
 
-export function formation(g,team,lane){
+export function formation(g,team,lane,at=g.time){
   const high=g.defenses.filter(d=>d.team!==team&&d.kind==='tower'&&d.tier===1&&d.hp)
   if(!high.length)return ['super','siege','cannon']
   if(!high.some(d=>d.lane===lane))return ['super','warrior','wizard']
-  if(g.time>=600)return ['warrior','wizard','cannon']
-  if(g.time>=240)return ['warrior','wizard','ballista']
+  if(at>=600)return ['warrior','wizard','cannon']
+  if(at>=240)return ['warrior','wizard','ballista']
   return ['warrior','archer','wizard']
 }
 

@@ -1,0 +1,53 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+async function main(){
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  try{
+    for(const [width,height,hasTouch,index,id,quality] of [[1280,720,false,5,538,'high'],[320,568,true,21,537,'standard']]){
+      const page=await browser.newPage({viewport:{width,height},hasTouch})
+      const errors=[],assets=[]
+      page.on('pageerror',e=>errors.push(e.message))
+      page.on('response',r=>{if(r.status()>=400)errors.push(r.url());assets.push(r.url().split('/').pop())})
+      page.setDefaultTimeout(15000)
+      const press=selector=>hasTouch?page.tap(selector):page.click(selector)
+      await page.addInitScript(quality=>localStorage.setItem('hok.preferences',JSON.stringify({quality})),quality)
+      await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await press('#play')
+      await press('.roster button:nth-child('+index+')')
+      await page.evaluate(async()=>{
+        const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        Match.prototype.tick=function(dt){
+          if(!this.time){
+            this.bot=this.defend=()=>{}
+            this.time=240.9
+            this.wave=241
+            window.game=this
+          }
+          tick.call(this,dt)
+        }
+      })
+      await press('.confirm button')
+      await page.waitForFunction(()=>window.game?.units.some(m=>m.skin==='ballista0'))
+      assert.ok(assets.includes(id+'-detail.json'))
+      assert.ok(assets.includes('ballista1.json'))
+      await page.evaluate(()=>{
+        const g=window.game
+        g.time=590;g.wave=604
+        g.defenses.find(d=>d.team&&d.tier===1&&d.lane===1).hp=0
+        g.vanguards[1]=2;g.tempestWaves[1]=true
+      })
+      await press('#score')
+      await press('[data-panel="2"]')
+      const report=page.locator('.wave-report')
+      assert.deepEqual(await report.locator('td').allTextContents(),['Cannon','Tempest Vanguard','Super','Tempest Vanguard','Cannon','Tempest Vanguard'])
+      assert.ok(await report.evaluate(el=>el.getBoundingClientRect().right<=innerWidth&&el.scrollWidth<=el.clientWidth+1))
+      await press('#resume')
+      await page.evaluate(()=>{const g=window.game;g.time=604;g.spawnWave()})
+      await page.waitForFunction(()=>window.game.units.some(u=>u.skin==='cannon0')&&window.game.units.some(u=>u.skin==='super0'))
+      assert.deepEqual(errors,[])
+      console.log(id,quality,width,'OK')
+      await page.close()
+    }
+  }finally{await browser.close()}
+}
+main().catch(e=>{console.error(e);process.exitCode=1})
