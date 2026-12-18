@@ -22,7 +22,7 @@ export function suppress(g,u){
     for(const e of g.enemies(u,12,start)){
       const x=e.x-start.x,y=e.y-start.y
       if(x*v.x+y*v.y>=0&&Math.abs(x*v.y-y*v.x)<1.3)
-        g.hurt(u,e,e.hero?base+e.max*ratio:other)
+        g.hurt(u,e,e.hero?base+e.max*ratio:other,false,false,false,'Strafe')
     }
   })
   return true
@@ -38,7 +38,7 @@ function explode(g,b){
     const missing=e.max-e.hp
     if(!hit(e,0,0,0,false,damage)||!e.hp)continue
     if(rocket){
-      if(missing>0)g.hurt(u,e,missing*(.05+.01*rank),true,false,true)
+      if(missing>0)g.hurt(u,e,missing*(.05+.01*rank),true,false,true,'Rocket')
     }else if(!(e.indomitable>g.time)){
       const duration=(grenade?2:1)*(e.rageUntil>g.time?.85:1)
       const key=grenade?'grenade':'bomb'

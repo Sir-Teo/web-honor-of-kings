@@ -50,7 +50,7 @@ function pulse(g,u){
       e.mirrorUntil=g.time+.5
       e.mirrorRate=.25*scale(u)
     }
-    g.hurt(u,e,e.hp*.03,true,false,true)
+    g.hurt(u,e,e.hp*.03,true,false,true,'Roaming')
   }
   g.effect('ring',u,u,'#9eeaff',.5,12)
   wave.next+=.5

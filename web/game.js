@@ -1,3 +1,4 @@
+import {incoming,sampleControl} from './recap.js'
 import {pageFor,bonuses} from './arcana.js'
 import {advanceHalberd,basicRecovery,arenaDefense} from './lu-bu.js'
 import {iceShield,iceDamage,chill,frostPenalty} from './zhaojun.js'
@@ -313,7 +314,7 @@ export class Match{
     this.fx.push({kind,p:pos(p),end:pos(end),color,start:this.time,duration,r,text})
   }
   later(u,delay,fn){this.queue.push({u,life:u.life,at:this.time+delay,fn})}
-  hurt(u,v,damage,magic=false,pure=false,secondary=false){
+  hurt(u,v,damage,magic=false,pure=false,secondary=false,cause='Basic attack'){
     if(v.buff){
       if(!u.hero||v.returning)return
       v.aggro=u
@@ -410,7 +411,7 @@ export class Match{
           this.effect('frost',v,v,'#8addff',.45,4)
           for(const e of this.enemies(v,4))if(!buildings(e)){
             chill(v,e,this.time)
-            this.hurt(v,e,iceDamage(v,400,.75),true)
+            this.hurt(v,e,iceDamage(v,400,.75),true,false,false,'Shield burst')
           }
         })
       }
@@ -426,6 +427,7 @@ export class Match{
       for(const delay of [1,2])this.later(v,delay,()=>restore(this,v,250+20*(v.level-1)+.5*(v.magic||0)))
     }
     const dealt=Math.min(v.hp,damage)
+    if(v===this.player&&dealt>0)incoming(this,u,dealt,pure?'true':magic?'magic':'physical',cause)
     if(v.flux)v.flux.damage+=dealt
     if(u.hero&&buildings(v))u.structureDamage+=dealt
     if(v.hero&&u.hero)v.taken+=dealt
@@ -445,7 +447,7 @@ export class Match{
     if(!secondary&&u.reign>t&&u.boltReady<=t)this.later(u,.01,()=>lightning(this,u,v))
     if(alive(v)){
       if(u.jungle&&!pure&&!secondary&&damage>0)startHunt(this,u,v)
-      if(u.fury>t&&!pure&&!buildings(v))this.hurt(u,v,v.max*.02,false,true)
+      if(u.fury>t&&!pure&&!buildings(v))this.hurt(u,v,v.max*.02,false,true,false,'Fury')
       return dealt
     }
     v.hunters=null;v.rescue=v.rallyUntil=v.mirrorUntil=0;v.link=null;v.rallyEnd=0
@@ -683,7 +685,7 @@ export class Match{
           return false
         }
         this.effect('ring',target,target,'#fff199',.28,2)
-        this.hurt(u,target,smiteDamage(u),false,true)
+        this.hurt(u,target,smiteDamage(u),false,true,false,'Smite')
         if(alive(target)&&!target.boss)target.stun=Math.max(target.stun,t+1)
         break
       }
@@ -702,7 +704,7 @@ export class Match{
         }
         this.effect('ring',u,u,'#ff9950',.35,skill.radius)
         for(const v of targets){
-          this.hurt(u,v,.16*(v.max-v.hp),false,true)
+          this.hurt(u,v,.16*(v.max-v.hp),false,true,false,'Execute')
           if(!alive(v))cooldown=6
         }
         break
@@ -847,7 +849,7 @@ export class Match{
         u.blaze=u.blazeUntil>this.time?Math.min(10,u.blaze+1):1
         u.blazeUntil=this.time+3
       }
-      if(damage>0)this.hurt(u,e,damage,magic||u.hero.role==='Mage'||u.hero.role==='Support'||id===537||(id===169&&i===1),pure,secondary)
+      if(damage>0)this.hurt(u,e,damage,magic||u.hero.role==='Mage'||u.hero.role==='Support'||id===537||(id===169&&i===1),pure,secondary,u.hero.skills[i][0])
       if(id===109&&alive(e)){
         e.stacksMagic=e.captivated>this.time?Math.min(3,e.stacksMagic+1):1
         e.captivated=this.time+3
@@ -1107,6 +1109,7 @@ export class Match{
     this.input.focus=null
     if(this.input.lock)this.lockedHero()
     if(this.winner!==null)return
+    sampleControl(this,dt)
     this.time+=dt
     const t=this.time
     for(const u of this.heroes)if(u.star)advanceStar(u,t)
@@ -1167,7 +1170,7 @@ export class Match{
       if(burn&&burn.next<=t){
         burn.next++
         if(!--burn.left)u.burn=null
-        this.hurt(burn.owner,u,(35+Math.floor((burn.owner.level-1)*93/14))*(u.buff?2:1),false,true)
+        this.hurt(burn.owner,u,(35+Math.floor((burn.owner.level-1)*93/14))*(u.buff?2:1),false,true,false,'Crimson buff')
       }
       if(u.sideObjective){sideTick(this,u,dt);continue}
       if(u.boss){riverTick(this,u,dt);continue}

@@ -45,7 +45,7 @@ export function huntTick(g,v){
       h.next+=.5;h.left--
       const base=(h.tier===3?90:70)*(1+(u.level-1)/14)
       const bonus=v.max*(h.tier===3?.006:h.tier===2?.0045:0)
-      g.hurt(u,v,(base+bonus)*h.scale,h.magic,false,true)
+      g.hurt(u,v,(base+bonus)*h.scale,h.magic,false,true,'Hunt')
       if(!v.hp)return
     }
     if(!h.left)v.hunters.delete(u)

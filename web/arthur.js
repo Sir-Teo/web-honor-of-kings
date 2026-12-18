@@ -28,7 +28,7 @@ export function markedSpeed(g,u){
 }
 
 export function markedHit(g,u,v){
-  if(v.hp&&v.holyMark?.owner===u&&v.holyMark.until>g.time)g.hurt(u,v,.01*v.max,true,false,true)
+  if(v.hp&&v.holyMark?.owner===u&&v.holyMark.until>g.time)g.hurt(u,v,.01*v.max,true,false,true,'Holy Mark')
 }
 
 function approach(g,u,v){

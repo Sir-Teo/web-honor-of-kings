@@ -124,7 +124,7 @@ export function castYing(g,u,i,{start,v,hit,dash,shift,repeat}){
     for(let j=0;j<15;j++)g.later(u,j*.2,()=>{
       g.effect(circle?'ring':'line',start,end,fire,.23,circle?5:3)
       for(const e of circle?g.enemies(u,5,start):lane(g,u,start,v,11,3)){
-        if(e.kind!=='tower'&&e.kind!=='base')g.hurt(u,e,50+25*rank+.16*bonus,true)
+        if(e.kind!=='tower'&&e.kind!=='base')g.hurt(u,e,50+25*rank+.16*bonus,true,false,false,'Spear burn')
       }
     })
     return

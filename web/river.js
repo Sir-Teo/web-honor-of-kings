@@ -115,7 +115,7 @@ export function riverTick(g,b,dt){
     g.effect('ring',center,center,storm?'#8edbff':'#db92ff',1,radius)
     g.later(b,1,()=>{
       for(const v of g.heroes)if(v.hp&&dist(v,center)<=radius){
-        g.hurt(b,v,1.8*b.atk)
+        g.hurt(b,v,1.8*b.atk,false,false,false,'Slam')
         if(!(v.indomitable>g.time))v.stun=Math.max(v.stun,g.time+(storm?1:.8))
       }
     })
@@ -150,7 +150,7 @@ export function lightning(g,u,v){
   for(let i=0;i<3&&v;i++){
     struck.add(v)
     g.effect('bolt',source,v,'#e0b4ff',.32,.45)
-    if(v.hp)g.hurt(u,v,(20+10*u.level)*(v.hero?1:3)*(u.darkReign?1.5:1),true)
+    if(v.hp)g.hurt(u,v,(20+10*u.level)*(v.hero?1:3)*(u.darkReign?1.5:1),true,false,false,'Lightning')
     source=v
     v=g.enemies(u,5,source).filter(e=>!struck.has(e)&&(e.hero||e.kind==='minion'||e.buff))
       .sort((a,b)=>dist(source,a)-dist(source,b))[0]

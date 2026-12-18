@@ -1,3 +1,4 @@
+import {finishRecap} from './recap.js'
 import {art} from './heroes.js'
 import {bossName} from './river.js'
 
@@ -14,6 +15,7 @@ export function recordDefeat(g,killer,v,source,contributors){
     victim:v.hero,assists:contributors.filter(h=>h!==killer).map(h=>h.hero),
     title:killer?'Defeated':'Executed',tier:1
   }
+  if(v===g.player)g.lastRecap=event.recap=finishRecap(g)
   if(killer){
     const first=!g.firstBlood
     g.firstBlood=true
