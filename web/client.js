@@ -1,3 +1,4 @@
+import {editArcana} from './arcana-ui.js'
 import {passives,passiveIcon} from './passives.js'
 import {commonSkills,recommended} from './common.js'
 import {sound,unlock,stopSounds,skillAudio,voiced} from './audio.js'
@@ -27,7 +28,7 @@ function draft(library=false){
   root.className='draft'
   root.innerHTML=`<header><button class="back">‹ Lobby</button><button class="browse" aria-haspopup="dialog" aria-label="Browse heroes by lane">${library?'Heroes':'Hero Selection'} ▾</button><button class="help" aria-label="Controls">?</button></header>
   <div class="stage" role="button" tabindex="0" aria-keyshortcuts="Space" aria-label="Preview basic attack" title="Tap to attack · Drag to rotate"></div>
-  ${library?'':'<button id="commonPick" aria-haspopup="dialog" aria-keyshortcuts="G" title="Common skills (G)"></button>'}<aside class="team"></aside><section class="bio"></section>
+  ${library?'':'<button id="commonPick" aria-haspopup="dialog" aria-keyshortcuts="G" title="Common skills (G)"></button>'}<button id="arcanaPick" aria-haspopup="dialog" aria-keyshortcuts="A" title="Arcana (A)"><img src="assets/arcana-slot.png" alt="">Arcana</button><aside class="team"></aside><section class="bio"></section>
   <footer><nav class="roster">${heroes.map(h=>`<button><img src="${art(h)}"><span>${h.name}</span></button>`).join('')}</nav>
   <div class="confirm"><button class="gold">${library?'Select hero':'Confirm'}</button><small>5v5 · Battle against AI</small></div></footer>`
   root.querySelector('.help').onclick=help
@@ -53,6 +54,8 @@ function draft(library=false){
     filter(0)
     dialog.showModal()
   }
+  const arcanaPick=root.querySelector('#arcanaPick')
+  arcanaPick.onclick=()=>editArcana(dialog,pick,settings.arcana,save)
   const commonPick=root.querySelector('#commonPick')
   const current=()=>{
     const key=settings.spells[pick.id]
@@ -107,6 +110,7 @@ function draft(library=false){
       const index=['q','e','r','p'].indexOf(k)
       if(index>=0)root.querySelectorAll('.skills button')[index].click()
       if(k==='g')commonPick?.click()
+      if(k==='a')arcanaPick.click()
       if(k==='escape')root.querySelector('.back').click()
       if(k==='enter'&&(e.target===document.body||roster.contains(e.target))){
         e.preventDefault()

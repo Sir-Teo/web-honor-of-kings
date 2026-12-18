@@ -81,6 +81,9 @@ def export_field():
         else:
             texture(name+'.png',diffuse,256,256)
 
+    pixels=texture2ddecoder.decode_etc2a8(source('arcana-slot.png','8f1259c0fd638018'),92,92)
+    Image.frombytes('RGBA',(92,92),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/'arcana-slot.png')
+
     # Battle_KillNotify_Stage1–3 and Battle_KillNotify_Bg_Mini_Red.
     for name,key,w,h in [
         ('blue','dd79636befaa9fed',512,60),

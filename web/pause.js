@@ -1,3 +1,4 @@
+import {arcana,summary} from './arcana.js'
 import {roamCooldown} from './roaming.js'
 import {yuTier} from './consort-yu.js'
 import {yuSpeed} from './traits.js'
@@ -51,11 +52,15 @@ function stats(g){
   if(p.hero.id===537)list.push(['Thunder Resolve',(p.resolve||0)+' / 6'])
   list.push(['XP',p.level===15?'Max level':Math.floor(p.xp)+' / '+(120+p.level*20)],
     ['Physical attack',p.atk],['Magic attack',Math.round(p.magic||0)],
-    ['Gear armor',p.bonus?.armor||0],['Gear magic defense',p.bonus?.resist||0],
+    ['Bonus armor',p.bonus?.armor||0],['Bonus magic defense',p.bonus?.resist||0],
     ['Gold available',Math.floor(p.gold)],['Total value',wealth(p)],
     ['Kills / Deaths / Assists',[p.kills,p.deaths,p.assists].join(' / ')],
     ['Hero damage',Math.floor(p.damage)],['Damage taken',Math.floor(p.taken)],
     ['Structure damage',Math.floor(p.structureDamage)])
+  if(p.arcana){
+    p.arcana.forEach((n,i)=>{if(n)list.push([arcana[i][0],n+' × Lv. 5'])})
+    for(const [key,v] of summary(p.arcanaStats))list.push(['Arcana · '+key,v])
+  }
   return list.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')
 }
 
