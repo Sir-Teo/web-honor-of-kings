@@ -1,3 +1,4 @@
+import {loading} from './match-ui.js'
 import {commonSkills} from './common.js'
 import {sound,stopSounds,voiced} from './audio.js'
 import {settings} from './lobby.js'
@@ -28,9 +29,7 @@ export async function start(root,dialog,pick,leave,common,pool){
     ${pick.skills.map(([name],i)=>`<button class="spell s${i}" aria-label="${name}"><span></span>${skillIcon(pick,i)}<small>${'QER'[i]}</small><i></i></button>
       <button hidden class="upgrade s${i}" aria-label="Upgrade ${name}">+</button>`).join('')}</div>
     <button id="common" aria-label="${spell.name}" title="G · ${spell.name}">${spell.name}</button><button id="recall">Recall</button><div id="status"></div><div id="buffs"></div>
-    <section class="loading"><img src="assets/logo.png"><h2>5v5</h2>
-    ${[0,1].map(t=>`<div>${g.heroes.filter(u=>u.team===t).map(u=>`<img src="${art(u.hero)}">`).join('')}</div>`).join('')}
-    <p>Loading battlefield…</p><button>Back to heroes</button></section>`
+    ${loading(g)}`
   let view,raf,paused=true,last=performance.now(),acc=0,joystick,attack,aimOwner,mouseAim
   const held=new Set(),skills=[...root.querySelectorAll('.spell')]
   function quit(){
@@ -38,7 +37,14 @@ export async function start(root,dialog,pick,leave,common,pool){
     events.abort();cancelAnimationFrame(raf);view?.dispose();dialog.close();leave()
   }
   $('.loading button').onclick=quit
-  try{view=await field(root,g)}catch(error){
+  const progress=$('.loading progress')
+  try{
+    view=await field(root,g,percent=>{
+      if(signal.aborted)return
+      progress.value=percent
+      $('.loading p').textContent='Loading battlefield · '+percent+'%'
+    })
+  }catch(error){
     console.error(error)
     if(!signal.aborted)$('.loading p').textContent='Battlefield could not load.'
     return

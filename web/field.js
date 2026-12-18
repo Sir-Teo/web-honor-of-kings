@@ -21,7 +21,7 @@ async function prop(key){
   return new T.Mesh(g,new T.MeshBasicMaterial({map,side:T.DoubleSide}))
 }
 
-export async function field(root,game){
+export async function field(root,game,report=()=>{}){
   const canvas=root.querySelector('#world'),overlay=root.querySelector('#overlay')
   const ctx=overlay.getContext('2d'),mini=root.querySelector('#mini').getContext('2d')
   const camera=new T.OrthographicCamera(-30,30,16,-16,.1,220)
@@ -45,7 +45,7 @@ export async function field(root,game){
     }}
   }
   if(renderer){
-    await Promise.all([
+    const jobs=[
       ...['warrior0','warrior1','wizard0','wizard1','siege0','siege1','vanguard'].map(prepareMinions),
       landscape(scene,map),
       ...['tower0','tower1','base0','base1'].map(async k=>props[k]=await prop(k)),
@@ -57,7 +57,12 @@ export async function field(root,game){
         body.scale.multiplyScalar(u.boss?(id==='overlord'?.86:1.4):u.buff?1.5:1.25)
         models.set(u,body);scene.add(body)
       })
-    ])
+    ]
+    let completed=0
+    await Promise.all(jobs.map(async job=>{
+      await job
+      report(Math.floor(++completed*100/jobs.length))
+    }))
   }
   const aspect=.76,tilt=Math.sqrt(1-aspect*aspect)
   let w,h,s,cx,cy

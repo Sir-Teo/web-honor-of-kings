@@ -1179,6 +1179,85 @@
     "key": "0ec5718d9c096b32",
     "sha256": "8771d30e1aa31ace893edf952111f5831abfe1ef48651f74747ca8e0d5ec633a"
   },
+  "canyon.png": {
+    "key": "6fccbd48dd934280",
+    "sha256": "f497ae04449126d764ce8e19f79ffa5687892084e9a4a260f68202f970447072"
+  },
+  "settlement.png": {
+    "key": "95ae177a27fb0f6a",
+    "sha256": "afdc215abf8641ca117bd6b29a3e417f379722da4b2c794374f4d412e81ce05c"
+  },
+  "Loading_Atlas": {
+    "key": "ab21189399c335fd",
+    "sha256": "d3ed0b9255a1d1e45cba40ae6f48aea9896221a207d56c1ee37a174962a469eb"
+  },
+  "versus.png": {
+    "atlas": "Loading_Atlas",
+    "rect": [
+      835,
+      268,
+      943,
+      318
+    ]
+  },
+  "card-blue.png": {
+    "atlas": "Loading_Atlas",
+    "rect": [
+      526,
+      121,
+      670,
+      211
+    ]
+  },
+  "card-gold.png": {
+    "atlas": "Loading_Atlas",
+    "rect": [
+      866,
+      121,
+      1010,
+      211
+    ]
+  },
+  "Settlement_Atlas": {
+    "key": "ece4655b7e264602",
+    "sha256": "01afe61eb9407abb5b0d79207b94e2cfa7f611c19140ffeed649c5ffdaf7c1da"
+  },
+  "victory.png": {
+    "atlas": "Settlement_Atlas",
+    "rect": [
+      780,
+      460,
+      922,
+      488
+    ]
+  },
+  "mvp.png": {
+    "atlas": "Settlement_Atlas",
+    "rect": [
+      738,
+      210,
+      828,
+      234
+    ]
+  },
+  "stats.png": {
+    "atlas": "Settlement_Atlas",
+    "rect": [
+      35,
+      153,
+      68,
+      182
+    ]
+  },
+  "record.png": {
+    "atlas": "Settlement_Atlas",
+    "rect": [
+      175,
+      153,
+      210,
+      189
+    ]
+  },
   "Battle_Atlas": {
     "key": "64e7ea83760ecd5e",
     "sha256": "1f6124ae41809f8dc7eacae1b05f03facc57e4a1e73c8ab13539d95919655ec6"

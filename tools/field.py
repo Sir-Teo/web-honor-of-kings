@@ -44,6 +44,20 @@ def export_field():
         (out/(name+'.json')).write_text(json.dumps(data,separators=(',',':')))
         texture(name+'.png',diffuse,256,256)
 
+    texture('canyon.png','6fccbd48dd934280',1024,1024)
+    texture('settlement.png','95ae177a27fb0f6a',1024,1024)
+    for atlas_name,key,height,regions in [
+        ('Loading_Atlas','ab21189399c335fd',512,{
+            'versus':(835,268,943,318),'card-blue':(526,121,670,211),'card-gold':(866,121,1010,211)}),
+        ('Settlement_Atlas','ece4655b7e264602',1024,{
+            'victory':(780,460,922,488),'mvp':(738,210,828,234),
+            'stats':(35,153,68,182),'record':(175,153,210,189)}),
+    ]:
+        pixels=texture2ddecoder.decode_etc2a8(source(atlas_name,key),1024,height)
+        atlas=Image.frombytes('RGBA',(1024,height),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+        for name,rect in regions.items():
+            atlas.crop(rect).save(out/(name+'.png'))
+            sources[name+'.png']=dict(atlas=atlas_name,rect=rect)
     b=source('Battle_Atlas','64e7ea83760ecd5e')
     pixels=texture2ddecoder.decode_etc2a8(b,2048,2048)
     atlas=Image.frombytes('RGBA',(2048,2048),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM)
