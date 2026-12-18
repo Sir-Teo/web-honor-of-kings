@@ -11,7 +11,7 @@ const catalog=[
   [1115,'Swift Spear',760,{attack:35,swift:7.5},[1111]],
   [1121,'Storm Sword',850,{attack:75},[1111,1111]],
   [1122,'Sun Crown',760,{attack:35,health:450},[1111,1311]],
-  [1123,'Frenzy Blades',760,{speed:15,swift:7.5},[1112]],
+  [1123,'Twinblades of Destruction',760,{speed:15,swift:7.5},[1112,11110]],
   [1131,'Star Breaker',2080,{attack:90,health:700,swift:7.5,pierce:30},[1115,1122]],
   [1132,'Bloodweeper',2020,{attack:80,drain:25,health:500},[1114,1121,1311]],
   [1211,'Spell Tome',275,{magic:35}],
@@ -35,14 +35,18 @@ const catalog=[
   [1422,'Resistance Boots',700,{move:50,armor:50,resist:100},[1411]],
   [1423,'Calm Boots',700,{move:50,cdr:15},[1411]],
   [1424,'Arcane Boots',700,{move:50,mana:400},[1411]],
-  [1425,'Boots of Dexterity',700,{move:50,speed:20},[1411]]
+  [1425,'Boots of Dexterity',700,{move:50,speed:20},[1411]],
+  [11110,'Plume of Enchantment',300,{swift:5}],
+  [1116,'Thunderclap Brand',820,{attack:35,crit:12},[1111,1113]],
+  [1136,'Shadow Ripper',2040,{attack:45,speed:35,crit:20,swift:7.5},[1116,1123]]
 ]
 const labels={move:'Move speed',attack:'Attack',health:'HP',speed:'Attack speed',drain:'Lifesteal',crit:'Crit',swift:'Movement',pierce:'Armor pierce',magic:'Magic attack',mana:'Mana',vamp:'Magic lifesteal',cdr:'Cooldown reduction',armor:'Armor',resist:'Magic defense',penetration:'Magic pierce',amplify:'Magic power'}
 const flat=['move','attack','health','mana','magic','armor','resist']
 export const items=catalog.map(([id,name,price,stats,recipe=[]])=>{
   const note=Object.entries(stats).map(([key,value])=>labels[key]+' +'+value+(flat.includes(key)?'':'%')).join(' · ')
-  const category=['Physical','Magic','Defense','Boots'][Math.floor(id/100)-11]
-  return {name,price,note,stats,id,category,recipe,icon:'assets/items/'+id+'.png'}
+  const passive=id===1136?' · Storm Strike grants 20% attack speed and 5% movement speed for 3.5s on a critical hit.':''
+  const category=id===11110?'Physical':['Physical','Magic','Defense','Boots'][Math.floor(id/100)-11]
+  return {name,price,note:note+passive,stats,id,category,recipe,icon:'assets/items/'+id+'.png'}
 })
 export const indexOf=id=>items.findIndex(item=>item.id===id)
 
@@ -71,6 +75,8 @@ function equip(u,bag){
   const maxMana=u.hero.mana?Math.round(u.hero.mana*(1+(u.level-1)/14))+mana:0
   if(u.hp)u.hp=Math.min(max,u.hp+Math.max(0,max-u.max))
   u.mana=Math.min(maxMana,u.mana+Math.max(0,maxMana-u.maxMana))
+  u.ripper=bag.some(i=>items[i].id===1136)
+  if(!u.ripper)u.stormStrike=0
   u.bag=bag;u.max=max;u.maxMana=maxMana;u.bonus=total
   u.atk=u.hero.atk+(u.level-1)*14+attack
   u.magic=magic*(1+amplify/100)
@@ -99,7 +105,7 @@ const plans={
   Support:[1211,1411,1214,1226,1325,1231,1232,1222],
   Mage:[1211,1411,1214,1423,1226,1221,1231,1232,1222,1325],
   Tank:[1311,1411,1325,1422,1323,1321,1324,1122],
-  Marksman:[1111,1411,1121,1425,1132,1123,1113,1131,1124],
+  Marksman:[1111,1411,1121,1425,1132,1123,1113,1136,1131,1124,1113],
   Fighter:[1111,1411,1122,1421,1131,1124,1132,1325,1323],
   Assassin:[1111,1411,1124,1425,1121,1132,1131,1113,1325]
 }
@@ -114,7 +120,7 @@ const defaults={
   Support:[1423,1226,1325,1231,1232,1222],
   Mage:[1423,1226,1231,1232,1222,1325],
   Tank:[1422,1325,1323,1321,1324,1122],
-  Marksman:[1425,1132,1123,1131,1124,1113],
+  Marksman:[1425,1132,1136,1131,1124,1113],
   Fighter:[1421,1131,1124,1132,1325,1323],
   Assassin:[1425,1124,1132,1131,1113,1325]
 }

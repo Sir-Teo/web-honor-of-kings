@@ -1,0 +1,59 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+async function main(){
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  try{
+    for(const [width,height,hasTouch] of [[1280,720,false],[844,390,true],[320,568,true]]){
+      const p=await browser.newPage({viewport:{width,height},hasTouch})
+      p.setDefaultTimeout(9000)
+      const errors=[]
+      p.on('pageerror',e=>errors.push(e.message))
+      p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+      const press=s=>hasTouch?p.tap(s):p.click(s)
+      const cast=i=>hasTouch?press('.spell.s'+i):p.keyboard.press('qer'[i])
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await press('#play')
+      await press('.roster button:nth-child(6)')
+      await p.evaluate(async()=>{
+        const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        Match.prototype.tick=function(dt){
+          if(!this.time){
+            window.g=this
+            this.wave=Infinity;this.bot=()=>{};this.defend=()=>{}
+            Object.assign(this.player,{x:50,y:50,ranks:[1,1,1],gold:2040})
+            Object.assign(this.heroes[5],{x:56,y:50,hp:9000,max:9000,shield:0})
+            window.observed={shots:0,charge:0,hit:false}
+          }
+          tick.call(this,dt)
+          if(this.player.vault)observed.shots=this.player.vault.bolts
+          if(this.player.oak)observed.charge=this.player.oak.rate
+          if(this.oakBolts.length)observed.hit=true
+        }
+      })
+      await press('.confirm button')
+      await p.waitForSelector('#score b')
+      await press('#shop')
+      const buy=id=>press('.goods button:has(img[src$="/'+id+'.png"])')
+      await buy(1116);await buy(1123)
+      assert.match(await p.textContent('.goods button:has(img[src$="/1136.png"])'),/460 gold.*Storm Strike/s)
+      await buy(1136)
+      assert.equal(await p.locator('.inventory button').count(),1)
+      await press('#resume')
+      await press('#portraits button:visible')
+      await cast(2)
+      await p.waitForFunction(()=>g.player.vaultSpeed>g.time)
+      assert.ok(await p.evaluate(()=>observed.shots===2&&g.player.x===50&&g.player.y===50))
+      await cast(0)
+      await p.waitForFunction(()=>observed.hit)
+      await p.waitForFunction(()=>g.heroes[5].hp<7900)
+      assert.equal(await p.evaluate(()=>observed.charge),1.2)
+      await press('#pause')
+      await press('.pauseMenu nav button:nth-child(2)')
+      assert.match(await p.textContent('.pauseMenu dl'),/Oak Bolt charge0.83sVaulting Shot bolts2/)
+      assert.deepEqual(errors,[])
+      console.log(width,height,'gear, lock, vault, return and Oak Bolt OK')
+      await p.close()
+    }
+  }finally{await browser.close()}
+}
+main().catch(e=>{console.error(e);process.exitCode=1})

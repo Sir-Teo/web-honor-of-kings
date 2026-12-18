@@ -429,7 +429,7 @@ export class Match{
     if(v.hero||v.wild)v.defeat={at:t,armored:v.armorUntil>t,legacy:v.legacyUntil>t,visible:!this.concealed(v,this.player.team)}
     v.rageUntil=v.guardUntil=v.weakenedUntil=v.sprintUntil=0
     if(v===this.player||v===this.input.lock?.target)this.input.lock=null
-    v.oak=v.vault=null;v.vaultSpeed=v.vaultSlow=0
+    v.oak=v.vault=null;v.vaultSpeed=v.vaultSlow=v.stormStrike=0
     v.magma=v.tremor=null;v.ramHits=v.slamSlow=v.dryadSlow=v.nextBolt=v.winds=0
     v.charge=v.valiantUntil=v.whirlUntil=v.launchedUntil=0
     v.holyMark=null
@@ -506,6 +506,10 @@ export class Match{
     u.face=dir(u,v);u.recall=0
     u.next=t+u.interval/(u.fortifiedUntil>t?2:1)*(u.frenzy>t?.65:1)/(u.spirit===100?1.3:1)
     u.action='Atk1';u.busy=t+.5
+    if(u.stormStrike>t){
+      u.next=t+(u.next-t)/(1+.2*u.interval/.76)
+      u.busy=Math.min(u.next,u.busy)
+    }
     if(u.outburst>t||u.brand>t){
       u.next=t+(u.next-t)/(1+(u.outburst>t?2*u.intensity:.15))
       u.busy=Math.min(u.busy,u.next)
@@ -575,9 +579,10 @@ export class Match{
       }
     }
     if(u.hero?.id===169&&u.multi>t)power=125+25*(u.ranks[0]-1)+.8*power
+    let critical=false
     if(u.bonus?.crit&&!buildings(v)){
       u.critCharge=(u.critCharge||0)+u.bonus.crit
-      if(u.critCharge>=100){power*=2;u.critCharge-=100}
+      if(u.critCharge>=100){critical=true;power*=2;u.critCharge-=100}
     }
     if(u.hero?.id===167){
       if(u.empowered>t){
@@ -595,8 +600,8 @@ export class Match{
     }
     const valiant=u.charge>t
     if(valiant)power=chargeStrike(this,u,v)
-    if(u.hero?.id===169)return bowAttack(this,u,v,power)
-    this.shots.push({u,v,life:v.life,valiant,...pos(u),damage:power,speed:u.range>4?30:55})
+    if(u.hero?.id===169)return bowAttack(this,u,v,power,critical)
+    this.shots.push({u,v,life:v.life,valiant,critical,sourceLife:u.life,...pos(u),damage:power,speed:u.range>4?30:55})
   }
   canUpgrade(u,i){
     if(u.points<1||!Number.isInteger(i)||i<0||i>2)return false
@@ -1002,7 +1007,7 @@ export class Match{
     const charge=u.chargingAt!=null?1+(.2+.05*u.ranks[1])*chargeLevel(u,t):1
     const rush=u.hero?.id===153?pursuit(this,u,v)*(u.fadeSpeed>t?1+chaseBonus(u):1):1
     const winds=u.winds>t?1.16+.04*u.ranks[1]:1
-    const speed=rush*winds*(u.hero?markedSpeed(this,u):1)*(u.valiantUntil>t?1.3:1)*wing*boost*blaze*haste*charge*(u.volley?.end>t?1.2:1)
+    const speed=(u.stormStrike>t?1.05:1)*rush*winds*(u.hero?markedSpeed(this,u):1)*(u.valiantUntil>t?1.3:1)*wing*boost*blaze*haste*charge*(u.volley?.end>t?1.2:1)
     const slow=(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
       (u.chill>t?1-.15*u.chillStacks:1)*(u.slow>t?.55:1)
     const movement=(sprint?(1+slow)/2:slow)*(u.slow>t?1:u.hasteUntil>t?1.45:u.breeze>t?1.25:1)
@@ -1110,6 +1115,8 @@ export class Match{
           markedHit(this,s.u,v)
           if(s.valiant)chargeImpact(this,s.u,v)
         }
+        if(s.critical&&s.u.ripper&&s.u.hp&&s.sourceLife===s.u.life&&(before>v.hp||shield>v.shield))
+          s.u.stormStrike=t+3.5
         if(s.dryad&&(before>v.hp||shield>v.shield))dryadHit(this,s.u,v)
         if(s.bow&&(before>v.hp||shield>v.shield))bowHit(this,s)
         if(s.u.kind==='tower'&&before>v.hp)this.cue(v,'tower-hit')

@@ -4,7 +4,7 @@ import {protectingWinds,yuSpeed} from './traits.js'
 
 const pos=({x,y})=>({x,y})
 const interpolate=(a,b,k)=>({x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k})
-const tier=(u,t)=>Math.min(5,Math.floor((yuSpeed(u,t)+1e-8)/.4))
+export const yuTier=(u,t)=>Math.min(5,Math.floor((yuSpeed(u,t)+1e-8)/.4))
 
 export function vaultTarget(g,u,aim){
   const lock=u===g.player&&g.lockedHero()
@@ -21,14 +21,14 @@ export function castYu(g,u,i,{target,v,hit}){
   if(i===1)return protectingWinds(g,u)
   if(!i){
     // The firing pose begins around frame 30 of Spell1.
-    const rate=1+.2*tier(u,t)
+    const rate=1+.2*yuTier(u,t)
     u.oak={start:t,release:t+1/rate,rate,v:pos(v),damage:740+148*rank+2.3*bonus,hit}
-    u.oakMotion=u.oak
+    u.oakMotion={start:t,rate}
     u.busy=u.oak.release+.12
     return
   }
   // Spell3 reaches the target around frame 9 and lands around frame 36.
-  u.vault={start:t,origin:pos(u),target,life:target.life,impact:null,bolts:1+tier(u,t),
+  u.vault={start:t,origin:pos(u),target,life:target.life,impact:null,bolts:1+yuTier(u,t),
     damage:340+170*rank+bonus,fired:0,hit}
   u.busy=t+1.2
   u.indomitable=Math.max(u.indomitable||0,u.busy)

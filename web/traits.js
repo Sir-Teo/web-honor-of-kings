@@ -22,7 +22,7 @@ export function protectingWinds(g,u){
 export function yuSpeed(u,t){
   const rank=u.ranks[1]
   const winds=rank?(.1+.025*rank)*(u.winds>t?2:1):0
-  return (u.bonus?.speed||0)/100+winds+(u.vaultSpeed>t?.2:0)
+  return (u.bonus?.speed||0)/100+(u.stormStrike>t?.2:0)+winds+(u.vaultSpeed>t?.2:0)
 }
 export function dryadAttack(g,u,v){
   const t=g.time

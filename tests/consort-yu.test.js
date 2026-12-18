@@ -82,3 +82,22 @@ test('Protecting Winds plus equipment can cross a speed threshold',()=>{
   assert.ok(g.cast(u,2,aim))
   assert.equal(u.vault.bolts,2)
 })
+
+test('an actual six-slot build reaches the six-bolt threshold and selling removes Storm Strike',async()=>{
+  const {purchase,indexOf,sell}=await import('../web/equipment.js')
+  const {g,u,v,advance}=setup()
+  u.gold=20000;u.ranks[1]=6
+  for(const id of [1136,1136,1136,1136,1425,1112])assert.ok(purchase(u,indexOf(id)))
+  g.sample=()=>false
+  u.critCharge=20
+  g.attack(u,v)
+  assert.ok(!u.stormStrike)
+  advance(10)
+  assert.ok(u.stormStrike>g.time)
+  g.cast(u,1)
+  assert.ok(yuSpeed(u,g.time)>=2)
+  g.cast(u,2,aim)
+  assert.equal(u.vault.bolts,6)
+  for(let i=0;i<4;i++)sell(u,0)
+  assert.equal(u.stormStrike,0)
+})

@@ -452,9 +452,10 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(shadow)shadow.textContent=p.shadowReady>g.time?Math.ceil(p.shadowReady-g.time):'Shadow'
     $('#buffs').innerHTML=['azure','crimson','reign','stormUntil','primalUntil','wounded','dread','legacyUntil','enchant','hiddenUntil','fade'].filter(k=>p[k]>g.time)
       .map(k=>`<span class="${k}">${k==='hiddenUntil'?'Stealth':k==='legacyUntil'?'Legacy':k==='stormUntil'?'Storm':k==='primalUntil'?'Primal Bond':k} ${Math.ceil(p[k]-g.time)}s</span>`).join('')
-    for(const [key,label] of [['sprintUntil','Sprint'],['guardUntil','Intimidate'],['weakenedUntil','Weakened'],['rageUntil','Frenzy'],['charge','Charge'],['whirlUntil','Whirl'],['nextBolt','Extra bolt'],['shadowSpeed','Attack speed']]){
+    for(const [key,label] of [['sprintUntil','Sprint'],['guardUntil','Intimidate'],['weakenedUntil','Weakened'],['rageUntil','Frenzy'],['charge','Charge'],['whirlUntil','Whirl'],['nextBolt','Extra bolt'],['shadowSpeed','Attack speed'],['vaultSpeed','Attack speed'],['stormStrike','Storm Strike']]){
       if(p[key]>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>${label} ${Math.ceil(p[key]-g.time)}s</span>`)
     }
+    if(p.oak)$('#buffs').insertAdjacentHTML('beforeend',`<span>Oak Bolt ${Math.floor(100*(g.time-p.oak.start)*p.oak.rate)}%</span>`)
     if(pick.id===105){
       if(p.tremor)$('#buffs').insertAdjacentHTML('beforeend','<span>Tremor '+(p.tremor.stage+1)+' / 3 · '+(desktop()?'WASD':'Steer')+'</span>')
       else if(p.ramHits===2)$('#buffs').insertAdjacentHTML('beforeend','<span>Heavy strike ready</span>')

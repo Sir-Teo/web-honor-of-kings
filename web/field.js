@@ -1,3 +1,4 @@
+import {vaultTarget} from './consort-yu.js'
 import {excaliburTarget,chargeInRange,chargeReach} from './arthur.js'
 import {indicators,shape} from './aim.js'
 import {minimap} from './minimap.js'
@@ -205,6 +206,8 @@ export async function field(root,game,report=()=>{}){
           if(m.last!==a||legacy!==m.activeForm){m.last=a;m.since=t;m.activeForm=legacy}
           const clip=(legacy?m.legacyClips:m.clips)[a]
           let elapsed=t-(defeat?defeat.at:m.since)
+          if(a==='Spell1'&&u.oakMotion)elapsed=(t-u.oakMotion.start)*u.oakMotion.rate
+          if(a==='Spell3'&&u.vault)elapsed=t-u.vault.start
           if(!defeat&&u.hero?.id===105){
             if(u.tremor)elapsed=t-u.tremor.start
             else if(a==='Spell2'&&u.magma)elapsed=(t-u.magma.end+1)*1.2
@@ -389,22 +392,38 @@ export async function field(root,game,report=()=>{}){
       }
     }
     ctx.globalAlpha=1
+    for(const bolt of game.oakBolts){
+      if(inSight(game,bolt,player.team))drawShaft(bolt,bolt.v.x,bolt.v.y,2.3*s)
+    }
     for(const sun of game.sunArrows){
       if(sun.u.team===player.team||inSight(game,sun,player.team))drawShaft(sun,sun.dx,sun.dy,3*s)
     }
     for(const shot of game.shots){
       if(!inSight(game,shot,player.team))continue
+      if(shot.yuBolt||shot.dryad||shot.u.hero?.id===174){
+        drawShaft(shot,shot.v.x-shot.x,shot.v.y-shot.y,s*(shot.yuBolt?1.2:shot.dryad?.65:.9))
+        continue
+      }
       if(shot.bow){
         drawShaft(shot,shot.v.x-shot.x,shot.v.y-shot.y,s*(shot.secondary?.65:.95),shot.enhanced)
         continue
       }
       ctx.beginPath();ctx.arc(...screen(shot,1.4),4,0,7);ctx.fillStyle=colors[shot.u.team]||"#ffd982";ctx.fill()
     }
+    if(player.oak){
+      ctx.globalAlpha=.5
+      drawAim(ctx,screen(player),s,aspect,shape(player.hero,0),player.oak.v,player)
+      ctx.globalAlpha=1
+    }
     const aim=game.input.preview
     if(aim&&!game.input.cancel){
       let spec=game.input.shape,direction=aim
       if(player.hero.id===166&&spec===shape(player.hero,0)&&chargeInRange(game,player))
         spec={kind:'self',reach:chargeReach}
+      if(player.hero.id===174&&spec===shape(player.hero,2)){
+        const e=vaultTarget(game,player,aim)
+        if(e)ring(...screen(e),2*s,'#ffda72',3)
+      }
       if(player.hero.id===166&&spec===shape(player.hero,2)){
         const e=excaliburTarget(game,player,aim)
         if(e){

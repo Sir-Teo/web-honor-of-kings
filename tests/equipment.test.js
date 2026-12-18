@@ -121,3 +121,15 @@ test('invalid saved gear and duplicate boots fall back to the role build',()=>{
     assert.deepEqual(buildFor(h,{[h.id]:ids}),buildFor(h))
   }
 })
+test('Shadow Ripper credits both intermediate recipes and grants stats once',()=>{
+  const u=shopper()
+  for(const id of [11110,1112,1111,1113])assert.ok(purchase(u,indexOf(id)))
+  assert.equal(quote(u,indexOf(1136)).cost,2040-300-290-250-300)
+  assert.ok(purchase(u,indexOf(1123)))
+  assert.ok(purchase(u,indexOf(1116)))
+  assert.equal(quote(u,indexOf(1136)).cost,460)
+  assert.ok(purchase(u,indexOf(1136)))
+  assert.equal(u.bag.length,1)
+  assert.equal(u.gold,50000-2040)
+  assert.deepEqual(u.bonus,{attack:45,speed:35,crit:20,swift:7.5})
+})

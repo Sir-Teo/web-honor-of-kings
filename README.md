@@ -67,7 +67,11 @@ Open Equipment → Edit build, choose a hero, select a slot and pick its replace
 
 During a match, press **V** or tap the item beside the shop to buy it immediately. Quick buy follows the six slots in order, offering affordable components while you save for upgrades. You can keep moving during purchases. Use **B** or tap Shop to pause and browse the full catalog.
 
-Browse 35 items by category in the lobby or open the shop during battle. The price shown in battle already credits owned components. Upgrades consume those components, including duplicate ingredients. Select a bag slot and press Sell to recover 60% of the price. Each role has a separate bot purchase plan.
+[Consort Yu](https://hub-game.com/hok/en/heroes/consort-yu) gains an extra Vaulting Shot bolt and 20% faster Oak Bolt charging per 40% bonus attack speed, up to five increments. Pause and open Stats to check the current tier. The leap and return use the APK’s Spell3 clip. The browser estimates the contact and landing times from the motion and uses a 90% landing-target slow. It uses the 20% post-landing speed bonus from the skill description because the published rank table differs.
+
+[Shadow Ripper](https://hokstats.gg/items/1136/) combines [Thunderclap Brand](https://hokstats.gg/items/1116/) with [Twinblades of Destruction](https://hokstats.gg/items/1123/). The three new icons, including Plume of Enchantment, come from APK 12.1.1.10. The build uses the shop’s existing component prices for Iron Sword and Dagger.
+
+Browse 38 items by category in the lobby or open the shop during battle. The price shown in battle already credits owned components. Upgrades consume those components, including duplicate ingredients. Select a bag slot and press Sell to recover 60% of the price. Each role has a separate bot purchase plan.
 
 All item icons come from APK textures. The [item ID and stat reference](https://github.com/chenzhanyi/hok-quickref/blob/main/items.md) and [global physical item guide](https://zilliongamer.com/honor-of-kings/c/physical-items/novice-physical-items-hok/) inform the shop. Prices, recipes, critical hits, defense formulas and ability scaling are provisional. Only listed stat effects are implemented. Advanced item passives are incomplete.
 
