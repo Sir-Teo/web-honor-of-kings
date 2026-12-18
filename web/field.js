@@ -73,7 +73,7 @@ export async function field(root,game,report=()=>{}){
         if(u.sideObjective){
           const keys=u===game.sprite?['Idle','Dead']:['Idle','Run','Stun','Dead']
           await Promise.all(keys.map(async a=>body.clips[a]=await motion(id,a)))
-        }else await Promise.all(['Idle',u.boss?'Spell1':'Run','Atk1',...(id===110?['Spell3_2','Spell3_3','Spell3_4']:[]),...(id===537?['Atk2','Atk4']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===167?['Atk4_2']:[]),...(u.hero||u.wild?['Dead','Stun']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
+        }else await Promise.all(['Idle',u.boss?'Spell1':'Run','Atk1',...(id===110?['Spell3_2','Spell3_3','Spell3_4']:[]),...(id===537?['Atk2','Atk4']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===538?['Spell4_Run','Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3']:[]),...(id===167?['Atk4_2']:[]),...(u.hero||u.wild?['Dead','Stun']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
         body.scale.multiplyScalar(u===game.sprite?2:u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.wild?1.2:u.buff?1.5:1.25)
         models.set(u,body);scene.add(body)
       })
@@ -148,6 +148,7 @@ export async function field(root,game,report=()=>{}){
         if(m.clips){
           const stunned=m.clips.Stun&&u.stun>t
           let a=defeat?'Dead':stunned?'Stun':t<u.busy?u.action:u.moving?'Run':'Idle'
+          if(!defeat&&!stunned&&u.chargingAt!=null)a='Spell2_Run01'
           if(u.hero?.id===193){
             const armored=defeat?defeat.armored:u.armorUntil>t
             setArmor(m,armored)

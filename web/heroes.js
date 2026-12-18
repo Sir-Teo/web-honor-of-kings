@@ -8,7 +8,7 @@ export const heroes=[
   {id:105,cdStep:[0.4, 0.4, 5],mana:0,cost:[0, 0, 0],name:'Lian Po',role:'Tank',lane:'Roaming',hp:4650,atk:156,range:3.2,
    skills:[['Burst Ram',10,'Charge ahead and knock enemies into the air.'],['Magma Slam',10,'Gain a shield, then slam the ground. Hitting an enemy resets Burst Ram.'],['Tremor Smash',50,'Leap forward and strike three times. The final impact launches enemies.']]},
   {id:538,cdStep:[0.4, 0.4, 4],mana:580,cost:[40, 40, 80],name:'Ying',role:'Fighter',lane:'Jungle',hp:3650,atk:193,range:4,
-   skills:[['Cloudsplitter',10,'Lift enemies with your spear and bring it down again.'],['Skies Awakening',10,'Dash through enemies and slow them.'],['Starburn',40,'Lunge forward and return, leaving a trail of fire.']]},
+   skills:[['Moonslash',10,'Launch enemies and strike twice. Skills build Spear Will. Attack with 1, 2 or 3 stacks to shield, heal or strike distant targets.'],['Cloudchaser',10,'Hold to build speed, then release to dash and slow enemies. A full charge doubles damage.'],['Starburn',40,'Dash out, stab and return. Recast during the dash to spin in place, or after returning to sweep ahead. Both leave fire for 3s.']]},
   {id:174,cdStep:[0.3, 0.5, 2.5],mana:600,cost:[40, 80, 100],name:'Consort Yu',role:'Marksman',lane:'Farm Lane',hp:3250,atk:181,range:10,
    skills:[['Oak Bolt',6.5,'Fire a piercing arrow down a line.'],['Protecting Winds',12.5,'Clear slows and gain speed and immunity to physical damage for 2 seconds.'],['Vaulting Shot',25,'Stun an enemy and vault backward as you fire twice.']]},
   {id:167,cdStep:[0.4, 0.2, 5],mana:560,cost:[65, 45, 100],name:'Wukong',role:'Assassin',lane:'Jungle',hp:3450,atk:185,range:3.2,

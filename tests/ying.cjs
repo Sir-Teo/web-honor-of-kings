@@ -1,0 +1,67 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+async function main(){
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  try{
+    for(const [width,height,hasTouch] of [[1280,720,false],[844,390,true]]){
+      const p=await browser.newPage({viewport:{width,height},hasTouch})
+      const errors=[]
+      p.on('pageerror',e=>errors.push(e.message))
+      p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+      p.setDefaultTimeout(8000)
+      const press=selector=>hasTouch?p.tap(selector):p.click(selector)
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await press('#play')
+      await press('.roster button:nth-child(5)')
+      await p.evaluate(async()=>{
+        const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        Match.prototype.tick=function(dt){
+          if(!this.time){
+            window.game=this;this.bot=()=>{};this.wave=Infinity
+            Object.assign(this.player,{x:50,y:50,level:4,ranks:[2,1,1]})
+            Object.assign(this.heroes[5],{x:55,y:50,hp:20000,max:20000})
+          }
+          tick.call(this,dt)
+        }
+      })
+      await press('.confirm button')
+      await p.waitForSelector('#score b')
+      const ult=()=>hasTouch?p.tap('.spell.s2'):p.keyboard.press('r')
+      if(!hasTouch){
+        await p.mouse.move(950,360)
+        await p.keyboard.down('e')
+        await p.waitForFunction(()=>game.player.chargingAt!=null)
+        await p.keyboard.press('Escape')
+        await p.keyboard.up('e')
+        assert.equal(await p.evaluate(()=>game.player.cd[1]),0)
+      }
+      await ult()
+      const mode=hasTouch?'circle':'sweep'
+      await p.waitForSelector('.s2.extra img[src$="-'+mode+'.png"]')
+      await ult()
+      await p.waitForFunction(()=>game.player.stacks===2)
+      assert.equal(await p.evaluate(()=>game.player.action),hasTouch?'Spell3_3':'Spell3_2')
+      const cdp=await p.context().newCDPSession(p)
+      if(hasTouch){
+        const b=await p.locator('.spell.s1').boundingBox()
+        await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2,id:1}]})
+      }else await p.keyboard.down('e')
+      await p.waitForFunction(()=>document.querySelector('#buffs').innerText.includes('100%'))
+      if(hasTouch)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+      else await p.keyboard.up('e')
+      await p.waitForFunction(()=>game.player.stacks===3&&game.player.chargingAt==null)
+      await p.waitForFunction(()=>document.querySelector('.spear')?.textContent.includes('Wildfire'))
+      await p.evaluate(()=>{Object.assign(game.heroes[5],{x:game.player.x+6,y:game.player.y})})
+      if(hasTouch){
+        const b=await p.locator('#attack').boundingBox()
+        await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2,id:2}]})
+      }else await p.keyboard.down('Space')
+      await p.waitForFunction(()=>game.player.action==='Spell6'&&!game.player.stacks)
+      await p.waitForTimeout(220)
+      assert.deepEqual(errors,[])
+      console.log(width,height,mode,'Starburn, charged Cloudchaser and Wildfire OK')
+      await p.close()
+    }
+  }finally{await browser.close()}
+}
+main().catch(error=>{console.error(error);process.exitCode=1})

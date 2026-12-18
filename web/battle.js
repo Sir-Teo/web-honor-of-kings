@@ -1,3 +1,4 @@
+import {beginCharge,chargeLevel,spearCount} from './ying.js'
 import {beginPortal,cancelPortal,destination} from './portal.js'
 import {shape} from './aim.js'
 import {loading,scoreboard,time} from './match-ui.js'
@@ -72,7 +73,14 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   if(signal.aborted){view.dispose();return}
   $('.loading').remove();paused=false;last=performance.now()
   const cancel=$('#cancelCast'),hint=$('#castHint')
+  let previewSlot
+  function startPreview(i){
+    previewSlot=i
+    if(pick.id===538&&i===1)beginCharge(g,p)
+    g.input.shape=shape(pick,i,common)
+  }
   function stopAim(){
+    p.chargingAt=null
     if(typeof aimOwner==='string')root.querySelector('.aiming')?.classList.remove('aiming')
     hint.textContent=''
     aimOwner=null;g.input.preview=null;g.input.cancel=false
@@ -259,7 +267,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       if(e.button!==0||aimOwner!=null)return
       aimOwner=e.pointerId;b.setPointerCapture(aimOwner)
       originX=e.clientX;originY=e.clientY
-      g.input.shape=shape(pick,i,common)
+      startPreview(i)
     }
     b.onpointermove=e=>{
       if(e.pointerId!==aimOwner)return
@@ -316,7 +324,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(i<0||aimOwner!=null||!p.hp)return
     if(i<3&&!p.ranks[i]){g.upgrade(p,i);return}
     aimOwner=k
-    g.input.shape=shape(pick,i,common)
+    startPreview(i)
     g.input.preview=cursor()||p.face
     casts[i].classList.add('aiming')
     const ready=i===3?p.commonReady:p.cd[i]
@@ -328,9 +336,9 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     held.delete(k)
     if(paused||aimOwner!==k)return
     const i=hotkeys.indexOf(k),aim=cursor()
-    stopAim()
     if(i===3)g.useCommon(p,aim)
     else g.cast(p,i,aim)
+    stopAim()
   },{signal})
   const vitals=$('#vitals')
   const info=vitals.querySelector('strong')
@@ -359,6 +367,11 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     while(acc>=1/30){g.tick(1/30);acc-=1/30}
     if(!p.hp&&aimOwner!=null)stopAim()
     if(typeof aimOwner==='string')g.input.preview=cursor()||p.face
+    if(pick.id===538&&aimOwner!=null){
+      if(p.chargingAt!=null)g.input.shape={kind:'line',reach:5+3*chargeLevel(p,g.time),width:2}
+      else if(previewSlot===2)
+        g.input.shape=p.star?.returnAt>g.time?{kind:'self',reach:5}:shape(pick,2)
+    }
     view.render()
     if(g.winner!==null){showScores();if(g.winner===0)sound('clear');return}
     if(now<nextHud)return
@@ -376,6 +389,13 @@ export async function start(root,dialog,pick,leave,common,pool,home){
         if(img.getAttribute('src')!==src)img.src=src
       }
       const extra=g.canRecast(p,i)
+      if(pick.id===538&&i===2){
+        const mode=extra?(p.star.returnAt>g.time?'circle':'sweep'):''
+        const img=b.querySelector('img')
+        const src='assets/skills/538-2'+(mode?'-'+mode:'')+'.png'
+        if(img.getAttribute('src')!==src)img.src=src
+        b.setAttribute('aria-label',mode==='circle'?'Roaring Sun · Spin':mode?'Roaring Sun · Sweep':'Starburn')
+      }
       const cd=extra?0:Math.ceil(p.cd[i]-g.time)
       const empty=!extra&&p.mana<pick.cost[i]
       b.classList.toggle('extra',!!extra)
@@ -383,7 +403,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       upgrades[i].hidden=!g.canUpgrade(p,i)
       b.lastElementChild.textContent='•'.repeat(p.ranks[i])
       const fallback=desktop()?'QER'[i]:['I','II','III'][i]
-      b.firstChild.textContent=extra?(pick.id===142?'Stop':i===2?'Burst':'Free'):!p.ranks[i]?(g.canUpgrade(p,i)?fallback:i===2?'Lv. 4':'Lv. 2'):cd>0?cd:empty?'MP':b.children.length===4?'':fallback
+      b.firstChild.textContent=extra?(pick.id===538?'':pick.id===142?'Stop':i===2?'Burst':'Free'):!p.ranks[i]?(g.canUpgrade(p,i)?fallback:i===2?'Lv. 4':'Lv. 2'):cd>0?cd:empty?'MP':b.children.length===4?'':fallback
       b.classList.toggle('cool',cd>0||!p.ranks[i])
       b.classList.toggle('letter',b.firstChild.textContent==='QER'[i])
     })
@@ -395,6 +415,11 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       .map(k=>`<span class="${k}">${k==='hiddenUntil'?'Stealth':k==='legacyUntil'?'Legacy':k==='stormUntil'?'Storm':k==='primalUntil'?'Primal Bond':k} ${Math.ceil(p[k]-g.time)}s</span>`).join('')
     for(const [key,label] of [['sprintUntil','Sprint'],['guardUntil','Intimidate'],['weakenedUntil','Weakened'],['rageUntil','Frenzy']]){
       if(p[key]>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>${label} ${Math.ceil(p[key]-g.time)}s</span>`)
+    }
+    if(pick.id===538){
+      const count=spearCount(p,g.time)
+      if(count)$('#buffs').insertAdjacentHTML('beforeend',`<span class="spear"><img src="assets/skills/538-passive.png" alt="">${count} · ${['','Peacemaker','Devastation','Wildfire'][count]}</span>`)
+      if(p.chargingAt!=null)$('#buffs').insertAdjacentHTML('beforeend',`<span>Charge ${Math.floor(100*chargeLevel(p,g.time))}%</span>`)
     }
     if(p.blazeUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Speed +${2*p.blaze}%</span>`)
     if(p.burningUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Burning ×${p.burning}</span>`)

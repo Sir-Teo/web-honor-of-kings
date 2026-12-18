@@ -1,0 +1,146 @@
+import {restore} from './kits.js'
+import {open} from './nav.js'
+
+const fire='#ff9842'
+const along=(a,b,v)=>(b.x-a.x)*v.x+(b.y-a.y)*v.y
+function lane(g,u,origin,v,length,width){
+  return g.enemies(u,Math.hypot(length,width),origin).filter(e=>{
+    const d=along(origin,e,v)
+    return d>=0&&d<=length&&Math.abs((e.x-origin.x)*v.y-(e.y-origin.y)*v.x)<=width
+  })
+}
+
+export const spearCount=(u,t)=>u.willUntil>t?u.stacks:0
+export const chargeLevel=(u,t)=>u.chargingAt==null?0:Math.min(1,(t-u.chargingAt)/1.5)
+export function beginCharge(g,u){
+  const t=g.time
+  if(!u.hp||u.stun>t||u.silence>t||u.star?.returnAt>t||!u.ranks[1]||u.cd[1]>t||u.mana<u.hero.cost[1])return
+  u.chargingAt=t
+  u.recall=0
+}
+function gain(u,t){
+  u.stacks=Math.min(3,spearCount(u,t)+1)
+  u.willUntil=t+5
+}
+
+export function spearAttack(g,u,target){
+  const t=g.time,n=spearCount(u,t),v=u.face
+  u.stacks=0
+  for(const i of [0,1])u.cd[i]=Math.max(t,u.cd[i]-1.5)
+  const speed=1+(u.bonus?.speed||0)/200
+  u.next=t+.76/speed
+  u.busy=t+.68/speed
+  u.action=['','Spell4_Run','Spell5','Spell6'][n]
+  g.cue(u,'538-spear'+n)
+  const level=1+(u.level-1)/14
+  const power=50*level+.35*u.atk
+  if(n===1){
+    u.shield=Math.max(u.shield,120*level+.5*u.atk)
+    u.shieldUntil=Math.max(u.shieldUntil,t+1.5)
+  }
+  const hits=[0,4,3,1][n]
+  for(let j=0;j<hits;j++)g.later(u,(n===3?.35:j*.17)/speed,()=>{
+    const length=n===2?7:12
+    const foes=n===1?g.enemies(u,4.5):lane(g,u,u,v,length,2.2)
+    if(n===1)g.effect('ring',u,u,fire,.18,4.5)
+    else g.effect('line',u,{x:u.x+v.x*length,y:u.y+v.y*length},fire,.2,2.2)
+    let healed=false
+    for(const e of foes){
+      if((e.kind==='base'||e.kind==='tower')&&e!==target)continue
+      let damage=n===3?(150*level+.9*u.atk)*(2-e.hp/e.max):power*(n===2&&j===2?2:1)
+      if(u.bonus?.crit){
+        u.critCharge=(u.critCharge||0)+u.bonus.crit
+        if(u.critCharge>=100){damage*=2;u.critCharge-=100}
+      }
+      const dealt=g.hurt(u,e,damage)
+      if(n===2&&!healed&&dealt>0&&e.kind!=='tower'&&e.kind!=='base'){
+        restore(g,u,35*level+.12*u.atk)
+        healed=true
+      }
+    }
+  })
+}
+
+// Keep the simulation and model at the same point during each leg of the dash.
+// While crossing impassable ground, remember the last safe place to end a spin.
+export function advanceStar(u,t){
+  const star=u.star
+  if(!star||t>=star.returnAt)return
+  const f=Math.min(1,(t-star.start)/.16,(star.returnAt-t)/.2)
+  const {origin,tip}=star
+  u.x=origin.x+(tip.x-origin.x)*f
+  u.y=origin.y+(tip.y-origin.y)*f
+  if(open(u.x,u.y))star.safe={x:u.x,y:u.y}
+}
+
+export function castYing(g,u,i,{start,v,hit,dash,shift,repeat}){
+  const t=g.time,rank=u.ranks[i]-1,bonus=u.bonus?.attack||0
+  gain(u,t)
+  const damage=180+36*rank+.6*bonus
+  const strike=(length,width,dmg,stun=0)=>{
+    g.effect('line',start,shift(start,v,length),fire,.24,width)
+    for(const e of lane(g,u,start,v,length,width))hit(e,0,stun,0,false,dmg)
+  }
+  if(i===0){
+    strike(6,2.2,damage,.5)
+    g.later(u,.28,()=>strike(6,2.2,damage))
+    return
+  }
+  if(i===1){
+    const strength=chargeLevel(u,t),distance=4+3*strength
+    u.chargingAt=null
+    u.action='Spell2_2'
+    dash(distance)
+    g.effect('line',start,u,fire,.3,2)
+    for(const e of lane(g,u,start,v,distance+1,2)){
+      if(hit(e,0,0,0,false,damage*(1+strength))&&!(e.indomitable>t)){
+        e.featherSlow=t+1
+        e.featherRate=.15+.03*rank
+      }
+    }
+    return
+  }
+  const main=180+90*rank+.6*bonus
+  if(repeat){
+    const circle=u.star.returnAt>t
+    if(circle&&!open(u.x,u.y)){
+      Object.assign(u,u.star.safe)
+      Object.assign(start,u.star.safe)
+    }
+    u.star=null
+    u.action=circle?'Spell3_3':'Spell3_2'
+    u.busy=t+.45
+    if(circle){
+      g.effect('ring',start,start,fire,.4,5)
+      for(const e of g.enemies(u,5,start))hit(e,0,0,0,false,main*2/3)
+    }else strike(11,3,main)
+    const end=circle?start:shift(start,v,11)
+    for(let j=0;j<15;j++)g.later(u,j*.2,()=>{
+      g.effect(circle?'ring':'line',start,end,fire,.23,circle?5:3)
+      for(const e of circle?g.enemies(u,5,start):lane(g,u,start,v,11,3)){
+        if(e.kind!=='tower'&&e.kind!=='base')g.hurt(u,e,50+25*rank+.16*bonus,true)
+      }
+    })
+    return
+  }
+  dash(10)
+  const tip={x:u.x,y:u.y}
+  Object.assign(u,start)
+  const star={start:t,returnAt:t+.85,until:t+4,origin:start,tip,safe:start}
+  u.star=star
+  u.action='Spell3_1'
+  u.busy=star.returnAt
+  u.indomitable=Math.max(u.indomitable||0,star.returnAt)
+  u.starGuard=star.returnAt
+  strike(11,3,main,.4)
+  for(let j=0;j<4;j++)g.later(u,.16+j*.15,()=>{
+    if(u.star!==star)return
+    g.effect('ring',tip,tip,fire,.15,3)
+    for(const e of g.enemies(u,3,tip))hit(e,0,0,0,false,main/2)
+  })
+  g.later(u,.85,()=>{
+    if(u.star!==star)return
+    Object.assign(u,start)
+    strike(11,3,main,.4)
+  })
+}

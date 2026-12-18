@@ -1,3 +1,4 @@
+import {advanceStar,castYing,spearAttack,spearCount,chargeLevel} from './ying.js'
 import {setupPortal,claimSide,sideTick,portalTick,cancelPortal,botPortal} from './portal.js'
 import {reach,shape} from './aim.js'
 import {setupJungle,claimWild,jungleTarget} from './jungle.js'
@@ -24,6 +25,7 @@ const reverse=v=>({x:-v.x,y:-v.y})
 const alive=u=>u.hp>0
 const home=t=>lanes[1][8*t]
 const buildings=u=>u.kind==='tower'||u.kind==='base'
+const attackRange=(u,t)=>u.hero?.id===538?[u.range,4.5,7,12][spearCount(u,t)]:u.empowered>t?7:u.range
 const laneFor={'Clash Lane':0,'Mid Lane':1,'Farm Lane':2,Roaming:2,Jungle:0}
 export class Match{
   constructor(pick,settings={},onSound=null,pool=heroes){
@@ -188,7 +190,7 @@ export class Match{
     const u=this.player,order=this.input.order,e=order.target
     if(e&&(e.life!==order.life||!this.canFocus(e))){this.input.order=null;return}
     const goal=e||order.goal
-    if(dist(u,goal)<=(e?(u.empowered>this.time?7:u.range):.32)){
+    if(dist(u,goal)<=(e?attackRange(u,this.time):.32)){
       if(e)this.attack(u,e)
       else this.input.order=null
       return
@@ -239,6 +241,7 @@ export class Match{
       if(u.rageUntil>this.time)damage*=1.1
       if(u.weakenedUntil>this.time)damage*=1-u.weakness
       if(v.guardUntil>this.time)damage*=.8
+      if(v.starGuard>this.time)damage*=1-(.15+.15*v.ranks[2])
     }
     if(!pure&&onPath(this,v))damage*=.9
     if(buildings(v)){
@@ -353,6 +356,7 @@ export class Match{
     // Keep the visible form for its final animation, independent of combat buffs.
     if(v.hero||v.wild)v.defeat={at:t,armored:v.armorUntil>t,legacy:v.legacyUntil>t,visible:!this.concealed(v,this.player.team)}
     v.rageUntil=v.guardUntil=v.weakenedUntil=v.sprintUntil=0
+    v.star=null;v.chargingAt=null;v.willUntil=0;v.stacks=0
     v.volley=null;v.resolve=0;v.legacyUntil=0;v.rising=0
     v.flux=null;v.bomb?.()
     if(v.armorHealth){v.max-=v.armorHealth;v.armorHealth=0;v.armorUntil=0}
@@ -426,6 +430,7 @@ export class Match{
       u.next=t+(u.next-t)/(1+(u.outburst>t?2*u.intensity:.15))
       u.busy=Math.min(u.busy,u.next)
     }
+    if(u.hero?.id===538&&spearCount(u,t))return spearAttack(this,u,v)
     if(u.kind==='tower')this.cue(u,'tower-attack')
     if(u.hero||u.buff&&!u.wild)this.cue(u,(u.buff||u.hero.id)+'-attack')
     if(u.hero?.id===153)this.reveal(u)
@@ -500,7 +505,6 @@ export class Match{
       }
     }
     if(u.charge>t){power*=1.8;if(!(v.indomitable>t))v.silence=t+1.1;u.charge=0}
-    if(u.hero?.id===538&&u.stacks){power*=1+.48*u.stacks;u.stacks=0}
     if(u.hero?.id===169){u.hits=(u.hits||0)+1;if(u.hits%3===0)power*=1.45}
     const targets=u.multi>t?[v,...this.enemies(u,u.range).filter(x=>x!==v&&!this.concealed(x,u.team)).slice(0,2)]:[v]
     for(const target of targets){
@@ -526,6 +530,7 @@ export class Match{
     }
   }
   canRecast(u,i){
+    if(u.hero.id===538)return i===2&&!!u.star&&this.time>=u.star.start+.15&&this.time<u.star.until
     if(u.hero.id===142)return i===2&&u.beam>this.time&&this.time>=u.beam-1.5
     if(u.hero.id===537)return i<2&&u.ranks[i]&&u.cd[i]>this.time&&u.resolve===6
     return i===2&&u.hero.id===110&&u.volley?.end>this.time&&this.time>=u.volley.start+.35
@@ -538,6 +543,7 @@ export class Match{
   useCommon(u,aim){
     const t=this.time,key=u.common
     if(this.winner!==null||!alive(u)||u.commonReady>t)return false
+    if(u.star?.returnAt>t)return false
     if(key!=='cleanse'&&(u.stun>t||u.silence>t||u.beam>t))return false
     const skill=commonSkills[key]
     if(!skill)return false
@@ -661,6 +667,7 @@ export class Match{
       return true
     }
     if(!alive(u)||id!==129&&(u.stun>t||u.silence>t)||u.beam>t||!u.ranks[i])return false
+    if(id===538&&u.star?.returnAt>t&&i!==2)return false
     if(id===110&&i===2&&u.volley)return scatter(this,u)
     const bonusCast=this.canRecast(u,i)
     if(u.cd[i]>t&&!bonusCast)return false
@@ -676,21 +683,21 @@ export class Match{
     let v=aim|| (target?dir(u,target):u.face)
     const start=pos(u),color=u.team?'#ff8e62':'#7beaff'
     if(id===174&&i===2&&(!target||!target.hero||dist(u,target)>12))return false
-    if(u.mana<u.hero.cost[i]){
+    const cost=bonusCast&&id===538?0:u.hero.cost[i]
+    if(u.mana<cost){
       if(u===this.player)this.notice('Not enough mana')
       return false
     }
     if(id===153)this.reveal(u)
     u.exposed=t+1
-    u.mana-=u.hero.cost[i]
-    this.cue(u,id+'-'+i)
+    u.mana-=cost
+    this.cue(u,id+'-'+(id===538&&bonusCast?3:i))
     if(id===105&&i===2){
       this.later(u,.55,()=>this.cue(u,'105-3'))
       this.later(u,1.1,()=>this.cue(u,'105-4'))
     }
-    if(id===538&&i===2)this.later(u,.55,()=>this.cue(u,'538-3'))
     u.recall=0;u.face=v;u.action=action(u.hero,i);u.busy=t+.65
-    if(bonusCast)u.resolve=0
+    if(bonusCast){if(id===537)u.resolve=0}
     else u.cd[i]=t+this.cooldown(u,i)
     const scaling=u.hero.role==='Mage'?u.atk-(u.bonus?.attack||0)+(u.magic||0)*.3:u.atk
     const power=(scaling+u.level*13)*(1+.09*(u.ranks[i]-1))
@@ -871,14 +878,7 @@ export class Match{
         if(i===2){dash(range);for(let j=0;j<3;j++)this.later(u,j*.55,()=>burst(u,6,1.3+j*.4,j===2?1:0,1))}
         break
       case 538:
-        u.stacks=Math.min(3,(u.stacks||0)+1)
-        if(!i){line(6,2.2,1,.55);this.later(u,.28,()=>line(6,2.2,1))}
-        if(i===1){dash(7);line(8,2,1.6,0,1)}
-        if(i===2){
-          dash(10);line(11,3,2,.6)
-          this.later(u,.55,()=>{Object.assign(u,start);line(11,3,1.5,.5)})
-          for(let j=1;j<=5;j++)this.later(u,j*.5,()=>line(11,3,.55))
-        }
+        castYing(this,u,i,{start,v,hit,dash,shift,repeat:bonusCast})
         break
       case 174:
         if(!i)line(18,1.7,2.6)
@@ -901,7 +901,8 @@ export class Match{
     const blaze=u.blazeUntil>t?1+.02*u.blaze:1
     const sprint=u.sprintUntil>t
     const haste=sprint?(u.lastFight>t-5?1.3:1.5):1
-    const speed=wing*boost*blaze*haste*(u.volley?.end>t?1.2:1)
+    const charge=u.chargingAt!=null?1+(.2+.05*u.ranks[1])*chargeLevel(u,t):1
+    const speed=wing*boost*blaze*haste*charge*(u.volley?.end>t?1.2:1)
     const slow=(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
       (u.chill>t?1-.15*u.chillStacks:1)*(u.slow>t?.55:1)
     const movement=(sprint?(1+slow)/2:slow)*(u.slow>t?1:u.hasteUntil>t?1.45:u.breeze>t?1.25:1)
@@ -958,10 +959,11 @@ export class Match{
     if(v){
       const d=dist(u,v)
       if(u.hero?.id===153&&v.hero&&d>8&&!u.hiddenUntil&&!u.fade)this.shadow(u)
+      if(u.hero?.id===538&&spearCount(u,t)===3&&d<=12){this.attack(u,v);return}
       if(u.hero&&(!buildings(v)||u.hero.id===114)&&t>u.busy&&d<(u.range>5?12:7)){
         for(const i of [2,0,1])if(!(u.volley&&i===2&&d>3)&&this.cast(u,i,[152,112,117,123,129,110].includes(u.hero.id)?null:dir(u,v)))return
       }
-      if(d<=(u.empowered>t?7:u.range))this.attack(u,v)
+      if(d<=attackRange(u,t))this.attack(u,v)
       else this.walk(u,dir(u,waypoint(u,v)),dt)
       return
     }
@@ -973,6 +975,7 @@ export class Match{
     if(this.winner!==null)return
     this.time+=dt
     const t=this.time
+    for(const u of this.heroes)if(u.star)advanceStar(u,t)
     riverPhase(this)
     this.collectDew()
     for(const path of this.paths)if(path&&path.until<=t)this.paths[path.team]=null
@@ -1088,13 +1091,13 @@ export class Match{
           u.face={x:Math.cos(heading),y:Math.sin(heading)}
         }
       }
-      if(t<u.stun||t<u.beam||this.portal.channel?.u===u)continue
+      if(t<u.stun||t<u.beam||u.star?.returnAt>t||this.portal.channel?.u===u)continue
       if(u===this.player){
         if(this.input.move.x||this.input.move.y||this.input.attack)this.input.order=null
         if(this.input.order)this.followOrder(dt)
         else this.walk(u,this.input.move,dt)
         if(this.input.attack){
-          const r=u.empowered>t?7:u.range,hover=this.input.hover
+          const r=attackRange(u,t),hover=this.input.hover
           const focused=hover&&dist(u,hover)<=r&&this.canFocus(hover)
           this.attack(u,focused?hover:this.target(u,r))
         }
