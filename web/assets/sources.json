@@ -2896,6 +2896,24 @@
     "key": "8d5855887ff33c31",
     "sha256": "597fe558d1f40f67d3a451c73244fab0cd0c891842f8575bdaf2016d0628cd4b"
   },
+  "ally-health.png": {
+    "atlas": "bars.png",
+    "rect": [
+      187,
+      183,
+      373,
+      199
+    ]
+  },
+  "ultimate-ready.png": {
+    "atlas": "bars.png",
+    "rect": [
+      130,
+      234,
+      316,
+      250
+    ]
+  },
   "status.png": {
     "key": "32853e9fe0c8159f",
     "sha256": "fa7c32ee2e76965ec7750d3a224e46db042dacb6de545fd03eb98ab8d5c8a4f8"

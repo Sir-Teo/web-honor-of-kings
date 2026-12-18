@@ -152,6 +152,13 @@ def export_field():
             if right>x:
                 rects[sprite]=[round(z*size) for z in (x,1-y,right-x,y-bottom)]
         (out/(name+'.json')).write_text(json.dumps(rects,indent=2)+'\n')
+        if name=='bars':
+            with Image.open(out/file) as atlas:
+                for target,color in [('ally-health.png','blue'),('ultimate-ready.png','green')]:
+                    x,y,w,h=rects['Battle_'+color+'Hp_v44']
+                    rect=(x,y,x+w,y+h)
+                    atlas.crop(rect).save(out/target)
+                    sources[target]=dict(atlas=file,rect=rect)
     # Reuse an APK recovery badge, pulse and glow for support effects.
     for file,key,size in [('heal-badge.png','8e7969f11ce883c7',128),
                           ('heal-pulse.png','0aa44e2e180a7e9a',128),
