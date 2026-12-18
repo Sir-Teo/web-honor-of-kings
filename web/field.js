@@ -156,7 +156,7 @@ export async function field(root,game,report=()=>{}){
     ctx.restore()
   }
   function elevation(u,t){
-    if(u.nimbus)return Math.min(1,(t-u.nimbus.start)/u.nimbus.launch)
+    if(u.nimbus)return 2*Math.min(1,(t-u.nimbus.start)/u.nimbus.launch)
     if(u.leap)return 2*Math.sin(Math.PI*(t-u.leap.start)/.55)
     if(u.launchedUntil>t)return 2.2*Math.sin(Math.PI*(u.launchedUntil-t)/(u.launchDuration||.5))
     return 0
@@ -239,7 +239,6 @@ export async function field(root,game,report=()=>{}){
             a=elapsed<.43?'Spell3_1':elapsed<1?'Spell3_2':'Spell3_3'
           }
           if(m.last!==a||legacy!==m.activeForm){m.last=a;m.since=t;m.activeForm=legacy}
-          const clip=(legacy?m.legacyClips:m.clips)[a]
           let elapsed=t-(defeat?defeat.at:m.since)
           if(m.nimbus){
             m.nimbus.visible=false
@@ -255,6 +254,7 @@ export async function field(root,game,report=()=>{}){
               m.nimbus.visible=elapsed<.36
             }
           }
+          const clip=(legacy?m.legacyClips:m.clips)[a]
           if(a.startsWith('Atk4_')&&u.hero?.id===167)elapsed*=2.4
           if(a==='Spell1'&&u.oakMotion)elapsed=(t-u.oakMotion.start)*u.oakMotion.rate
           if(a==='Spell3'&&u.vault)elapsed=t-u.vault.start
