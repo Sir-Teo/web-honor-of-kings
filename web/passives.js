@@ -14,7 +14,7 @@ export const passives={
   123:['Bloodthirsty Ancestry','Gain 35% physical pierce. While enchanted, skills and attacks deal true damage. Basic attacks restore 80–160 health plus 1.3% of extra health.'],
   112:['Suppressive Fire','Use a skill or make four basic attacks to prime a three-shot barrage. Each piercing shot deals 70–140 damage plus 4.5% of enemy heroes’ max health. Every 100 bonus physical attack adds another 1% of max health.'],
   114:['Magnetic Barrier','Skills can damage structures and repair your mech. Control skills also briefly disable the structure.'],
-  117:['Petrifying Strike','Hits have a 50% chance to petrify a foe for 0.75s. Each foe can be petrified once every 8s. You also gain a shield periodically.'],
+  117:['Petrifying Strike','Hits have a 50% chance to petrify a foe for 0.75s. Each foe can be petrified once every 8s. Every 3s, gain a shield for 300–600 plus 8% bonus health.'],
   153:['Secret Skill – Rush','Move 15–30% faster toward nearby visible enemy heroes. The bonus grows with your level.'],
   129:['Mounting Rage','Use skills to break control effects. Breaking control grants Rage, increasing attack power and range for 6s. Stacks up to 6 times.'],
   184:["Can't Touch This",'Taking damage grants a burst of movement speed and heals you over 2s. This can trigger once every 10s.'],

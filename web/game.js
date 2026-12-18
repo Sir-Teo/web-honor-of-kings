@@ -1110,11 +1110,20 @@ export class Match{
     if(holding&&!v)return
     if(v){
       const d=dist(u,v)
+      if(u.hurricane&&!buildings(v)){
+        // Keep the target inside the high-damage annulus. A full dash at
+        // point-blank range would leave the target behind the next rotation.
+        if(v.hero&&d>=8.3&&d<=9.5&&this.cast(u,0,dir(u,v)))return
+        if(d>4.5)this.walk(u,dir(u,waypoint(u,v)),dt)
+        else if(d<3.4)this.walk(u,d?dir(v,u):dir(u,home(u.team)),dt)
+        return
+      }
       if(u.hero?.id===153&&v.hero&&d>8&&!u.hiddenUntil&&!u.fade)this.shadow(u)
       if(u.hero?.id===538&&spearCount(u,t)===3&&d<=spearForms[3].reach){this.attack(u,v);return}
       if(u.hero&&(!buildings(v)||u.hero.id===114)&&t>u.busy&&d<(u.range>5?12:7)){
         const rotation=u.hero.id===184?[1]:u.hero.id===109?[1,2,0]:u.hero.id===106?[1,0,2]:[2,0,1]
         for(const i of rotation){
+          if(u.hero.id===117&&(i===2&&(!v.hero||d>5)||!i&&d<4))continue
           if(u.hero.id===106&&i===2&&(!v.hero||d>11))continue
           if(i===2&&(u.hero.id===169&&!v.hero||u.volley&&d>3))continue
           const aim=[152,112,117,123,129,110].includes(u.hero.id)?null:dir(u,v)

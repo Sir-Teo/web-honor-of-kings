@@ -1,3 +1,4 @@
+import {spinSpeed} from './wuyan.js'
 import {cameraDrag} from './camera.js'
 import {allyKeys,allyPortraits} from './allies.js'
 import {signalPanel} from './signal-ui.js'
@@ -567,6 +568,13 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       if(p[key]>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>${label} ${Math.ceil(p[key]-g.time)}s</span>`)
     }
     if(p.jungle?.limit)$('#buffs').insertAdjacentHTML('beforeend',`<span>Hunter ${p.hunts}/${p.jungle.limit}</span>`)
+    if(pick.id===117){
+      const ready=p.hammer>g.time
+      basic.classList.toggle('empowered',ready&&!p.hurricane)
+      basic.setAttribute('aria-label',ready?'Attack · Storm and Stress':'Attack')
+      if(p.hurricane)$('#buffs').insertAdjacentHTML('beforeend',`<span>Speed +${Math.round(100*spinSpeed(p))}% · Shield ${Math.ceil(p.spinBarrier||0)}</span>`)
+      if(ready)$('#buffs').insertAdjacentHTML('beforeend',`<span>Hammer ${Math.ceil(p.hammer-g.time)}s</span>`)
+    }
     if(pick.id===112){
       const ready=barrageReady(p)
       basic.classList.toggle('empowered',ready)

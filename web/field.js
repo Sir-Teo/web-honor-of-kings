@@ -1,3 +1,4 @@
+import {hammerEffects} from './hammer-effects.js'
 import {cameraRig} from './camera.js'
 import {splitFan} from './fan.js'
 import {repairRate,repairing} from './structures.js'
@@ -87,6 +88,7 @@ export async function field(root,game,report=()=>{}){
     img.src='assets/'+key+'.png'
     return img
   }):[]
+  const hammer=active.some(h=>h.id===117)&&hammerEffects(ctx)
   const petals=new Image(),meteor=new Image(),fanIcon=new Image()
   if(active.some(h=>h.id===106)){
     petals.src='assets/petals.png'
@@ -311,11 +313,12 @@ export async function field(root,game,report=()=>{}){
         // The APK sprite idle track has a lower root than its defeat clip.
         m.position.set(u.x,u===game.sprite&&u.hp?2.45:u.flight?1.2:.08,u.y)
         if(!u.nimbus)m.position.y+=elevation(u,t)
-        const facing=u.volley?.end>t?u.volley.direction:u.face
+        const facing=u.hurricane?.face||(u.volley?.end>t?u.volley.direction:u.face)
         m.rotation.y=Math.atan2(facing.x,facing.y)
         if(m.clips){
           const stunned=m.clips.Stun&&u.stun>t
           let a=defeat?'Dead':stunned?'Stun':t<u.busy?u.action:u.moving?'Run':'Idle'
+          if(u.hurricane&&!defeat&&!stunned)a='Spell3'
           if(u.leap&&!defeat&&!stunned)a='Spell2_2'
           if(!defeat&&!stunned&&u.chargingAt!=null)a='Spell2_Run01'
           if(u.hero?.id===105&&!defeat&&!stunned){
@@ -341,6 +344,8 @@ export async function field(root,game,report=()=>{}){
           }
           if(m.last!==a||legacy!==m.activeForm){m.last=a;m.since=t;m.activeForm=legacy}
           let elapsed=t-(defeat?defeat.at:m.since)
+          if(u.hurricane&&a==='Spell3')elapsed=t-u.hurricane.start
+          if(u.quake&&a==='Spell2')elapsed=t-u.quake.start
           if(u.hero?.id===123&&a==='Spell3_1')elapsed=t-u.halberdStart
           if(m.nimbus){
             m.nimbus.visible=false
@@ -425,6 +430,10 @@ export async function field(root,game,report=()=>{}){
         ring(...point,6*s,color,1.2*s)
       }
       ctx.restore()
+    }
+    if(hammer){
+      for(const u of game.heroes)if((u.quake||u.hurricane)&&!hidden.has(u))hammer.hero(u,t,screen,s,aspect,ring)
+      for(const f of game.fx)if(f.kind==='hammer'&&inSight(game,f.p,player.team))hammer.smash(f,t,screen,s,aspect)
     }
     if(winter)for(const f of game.fx){
       if(!['winter','prison','frost'].includes(f.kind)||!inSight(game,f.p,player.team))continue

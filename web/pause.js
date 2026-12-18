@@ -1,3 +1,4 @@
+import {hammerDamage,hammerSlow,earthShield,spinShield,spinSpeed} from './wuyan.js'
 import {matchFields,fillPreferences,readPreference} from './preferences.js'
 import {qiaoDamage} from './xiao-qiao.js'
 import {captivatePenalty,dajiDamage,reductionPerStack} from './daji.js'
@@ -24,6 +25,11 @@ function skillList(g,desktop){
   const skills=h.skills.map(([title,,text],i)=>{
     const rank=p.ranks[i]
     const detail=[rank?'Rank '+rank:'Unlock at Lv. '+(i===2?4:2),+g.cooldown(p,i).toFixed(2)+'s cooldown']
+    if(h.id===117&&rank){
+      detail.push(Math.round(hammerDamage(p,i))+[' bonus damage',' damage',' per hit'][i])
+      if(!i)detail.push(Math.round(100*hammerSlow(p))+'% slow')
+      if(i===2)detail.push(Math.round(spinShield(p))+' shield per stack')
+    }
     if(h.id===106&&rank)detail.push(Math.round(qiaoDamage(p,i))+(i===1?' damage':' first hit'))
     if(h.id===109&&rank)detail.push(Math.round(dajiDamage(p,i))+(i===2?' damage per heart':' damage'))
     if(p.maxMana)detail.push(h.cost[i]+' MP')
@@ -60,6 +66,10 @@ function stats(g){
   const penalty=captivatePenalty(p,g.time)
   if(penalty)list.push(['Captivate','−'+penalty+' magic defense · '+Math.ceil(p.captivated-g.time)+'s'])
   if(p.breeze>g.time)list.push(['Encouraging Thoughts','+25% speed · '+Math.ceil(p.breeze-g.time)+'s'])
+  if(p.hero.id===117){
+    list.push(['Earth shield',Math.round(earthShield(p))+' every 3s'])
+    if(p.hurricane)list.push(['Hurricane Hammer','+'+Math.round(spinSpeed(p)*100)+'% speed'],['Spin shield',Math.ceil(p.spinBarrier||0)])
+  }
   if(p.hero.id===105)list.push(['Battle Spirit',Math.floor(p.spirit)+'%'])
   if(p.hero.id===537)list.push(['Thunder Resolve',(p.resolve||0)+' / 6'])
   list.push(['XP',p.level===15?'Max level':Math.floor(p.xp)+' / '+(120+p.level*20)],

@@ -95,3 +95,21 @@ test('Wuyan can dash during Hurricane Hammer without replacing the spin or attac
   assert.equal(u.hurricane,null)
   assert.equal(u.hammer,0)
 })
+
+test('spinning bots make space, hold the outer band and dash to catch a fleeing hero',()=>{
+  const {g,u,e}=scene()
+  delete g.bot
+  g.time=80
+  g.cast(u,2)
+  g.bot(u,.04)
+  assert.ok(u.x<50)
+  const x=u.x
+  e.x=x+4
+  g.bot(u,.04)
+  assert.equal(u.x,x)
+  assert.equal(u.hammerDash,undefined)
+  e.x=x+9
+  g.bot(u,.04)
+  assert.equal(u.hammerDash.duration,.4)
+  assert.ok(u.hurricane)
+})
