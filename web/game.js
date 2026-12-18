@@ -1,3 +1,4 @@
+import {advanceVote} from './surrender.js'
 import {organizeRiver,riverOrder,riverTarget} from './river-team.js'
 import {maxLevel,maxRank,skillOrder,defaultOrder,nextSkill,xpNeeded} from './skill-order.js'
 import {recallDuration} from './recall.js'
@@ -1187,6 +1188,10 @@ export class Match{
     if(this.winner!==null)return
     sampleControl(this,dt)
     this.time+=dt
+    if(this.vote){
+      advanceVote(this)
+      if(this.winner!==null)return
+    }
     const t=this.time
     for(const u of this.heroes)if(u.dread&&u.dread<=t)clearDread(u)
     for(const u of this.heroes)if(u.star)advanceStar(u,t)
