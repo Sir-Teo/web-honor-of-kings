@@ -10,7 +10,9 @@ async function sheet(name){
   }
 }
 
-function status(u,t){
+export function status(u,t){
+  if(u.launchedUntil>t)return ['knock_up','Airborne']
+  if(u.petrifiedUntil>t)return ['petrify','Petrified']
   if(u.frozen>t)return ['freeze','Frozen']
   if(u.stun>t)return ['stun','Stunned']
   if(u.silence>t)return ['silence','Silenced']

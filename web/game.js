@@ -19,7 +19,7 @@ import {reach,shape} from './aim.js'
 import {setupJungle,claimWild,jungleTarget} from './jungle.js'
 import {concealed} from './vision.js'
 import {setupRiver,riverPhase,riverTick,stormTick,claimBoss,lightning,bossName} from './river.js'
-import {castKit,scatter,keenFeathers,thunderAttack,restore,mechHit,dist} from './kits.js'
+import {clearControl,castKit,scatter,keenFeathers,thunderAttack,restore,mechHit,dist} from './kits.js'
 export {dist}
 import {commonSkills,recommended,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
 import {purchase,autoBuy,refreshGear} from './equipment.js'
@@ -358,7 +358,7 @@ export class Match{
     const t=this.time
     const ringArmor=arenaDefense(v,t)
     if(u.hero?.id===117&&!buildings(v)&&!(v.stoneUntil>t||v.indomitable>t)&&this.sample([true,false])){
-      v.stun=Math.max(v.stun,t+.75);v.stoneUntil=t+8
+      v.petrifiedUntil=t+.75;v.stun=Math.max(v.stun,v.petrifiedUntil);v.stoneUntil=t+8
     }
     if(v.dagger?.owner===u&&!v.dagger.triggered){
       v.dagger.triggered=true
@@ -457,7 +457,8 @@ export class Match{
     v.halberd=v.arena=null;v.enchant=v.halberdSlow=v.frostEnd=0
     v.oak=v.vault=null;v.vaultSpeed=v.vaultSlow=v.stormStrike=0
     v.magma=v.tremor=null;v.ramHits=v.slamSlow=v.dryadSlow=v.nextBolt=v.winds=0
-    v.charge=v.valiantUntil=v.whirlUntil=v.launchedUntil=0
+    clearControl(v)
+    v.charge=v.valiantUntil=v.whirlUntil=0
     v.holyMark=null
     v.bombSlow=v.grenadeSlow=0
     if(v.hero?.id===112){v.hits=0;v.barrage=false}
@@ -759,7 +760,8 @@ export class Match{
       case 'cleanse':
         u.bomb?.()
         clearSlows(u)
-        Object.assign(u,{stun:0,silence:0,weakenedUntil:0,frozen:0,dagger:null,burn:null,hunters:null,holyMark:null,mark:null,captivated:0,burningUntil:0,
+        clearControl(u)
+        Object.assign(u,{weakenedUntil:0,dagger:null,burn:null,hunters:null,holyMark:null,mark:null,captivated:0,burningUntil:0,
           indomitable:Math.max(u.indomitable||0,t+1.5)})
         this.effect('ring',u,u,'#abedff',.5,3)
         break

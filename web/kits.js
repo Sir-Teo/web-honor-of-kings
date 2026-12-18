@@ -1,6 +1,10 @@
 import {castHalberd} from './lu-bu.js'
 import {castIce} from './zhaojun.js'
-// Additional hero kits share the simulation clock, targeting and damage rules.
+// Remove the physical control state and its animation together. The per-target
+// petrification cooldown is separate and survives cleansing.
+export function clearControl(u){
+  u.stun=u.silence=u.frozen=u.launchedUntil=u.petrifiedUntil=0
+}
 export const dist=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y)
 import {travel,open} from './nav.js'
 
@@ -199,7 +203,8 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
         u.range=u.hero.range+.35*u.rage
       }
       rage(2*Number(u.stun>t)+2*Number(u.silence>t)+Number(u.slow>t||u.chill>t||u.frostEnd>t||u.halberdSlow>t))
-      Object.assign(u,{stun:0,silence:0,slow:0,chill:0,frostEnd:0,halberdSlow:0,frozen:0})
+      clearControl(u)
+      u.slow=u.chill=u.frostEnd=u.halberdSlow=0
       if(!i){u.rush=t+3;u.empowered=t+4}
       if(i===1){
         const count=burst(u,4,(350+rank*70+1.1*bonus)/power,0,2)
