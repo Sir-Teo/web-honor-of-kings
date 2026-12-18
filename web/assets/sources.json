@@ -671,6 +671,22 @@
     "key": "0875beb85a61974e",
     "sha256": "03d5134012b04371f913b8f53cb0a4201f2da6cd5741955909eddebf6bd7d6d4"
   },
+  "193-spell2_1.json": {
+    "key": "21a364c253ee1b95",
+    "sha256": "7c5b79f11e4f412d698d9954ffec55f0e3b78d2f470a768fb1b9d1c2b1a2bd99"
+  },
+  "193-spell2_1_suit.json": {
+    "key": "abdf1c4a991855ed",
+    "sha256": "c70454a795e26f33dad9b7e9e864595e90626998104efce40548f6a263634869"
+  },
+  "193-atk2_suit.json": {
+    "key": "a700371695bc4fab",
+    "sha256": "e7453af1a495fc3176a4e5213064cfceeb6dbd2e6ad141cad050d54843012db5"
+  },
+  "193-atk3_suit.json": {
+    "key": "3b572512891f5bba",
+    "sha256": "f45f5bb5d9ec9e52cde814f5073b1fa0213506b9c6daa6735964409170f91e53"
+  },
   "193-spell2.json": {
     "key": "564af4b1049128d0",
     "sha256": "d0707dbd304819a9c775fde26aaaced495f11429912996c7072c7a06c493805a"
