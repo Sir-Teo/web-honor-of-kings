@@ -318,6 +318,8 @@ export class Match{
       return dealt
     }
     if(v===this.player||v===this.input.order?.target)this.input.order=null
+    // Keep the visible form for its final animation, independent of combat buffs.
+    if(v.hero)v.defeat={at:t,armored:v.armorUntil>t,legacy:v.legacyUntil>t,visible:!this.concealed(v,this.player.team)}
     v.volley=null;v.resolve=0;v.legacyUntil=0;v.rising=0
     v.flux=null;v.bomb?.()
     if(v.armorHealth){v.max-=v.armorHealth;v.armorHealth=0;v.armorUntil=0}
@@ -863,7 +865,7 @@ export class Match{
         }
         if(u.points&&(u!==this.player||this.settings.auto!==false&&t>=u.autoAt))this.autoUpgrade(u)
         if(!alive(u)&&t>=u.deadUntil){
-          Object.assign(u,u.spawn,{hp:u.max,mana:u.maxMana,step:u.team?7:1,retreat:false})
+          Object.assign(u,u.spawn,{hp:u.max,mana:u.maxMana,defeat:null,step:u.team?7:1,retreat:false})
           if(u===this.player)this.cue(u,'revive')
         }
         if(!alive(u))continue

@@ -65,7 +65,7 @@ export function setArmor(model,on){
   model.suit.visible=on
 }
 
-export function animate(model,clip,elapsed,alternate=false) {
+export function animate(model,clip,elapsed,alternate=false,once=false) {
   if(model.transformed){
     model.base.visible=!alternate
     model.transformed.visible=alternate
@@ -76,9 +76,9 @@ export function animate(model,clip,elapsed,alternate=false) {
     model.foldedWing.visible=!alternate
   }
   const {rows,rate,tracks}=clip
-  const f=elapsed*rate%(rows.length-1)
+  const f=once?Math.min(elapsed*rate,rows.length-1):elapsed*rate%(rows.length-1)
   const row=rows[Math.floor(f)]
-  const next=rows[Math.floor(f)+1]
+  const next=rows[Math.floor(f)+1]||row
   const t=f%1
   let i=0
   for(const [key,prop] of tracks) {

@@ -66,9 +66,9 @@ export async function field(root,game,report=()=>{}){
         body.clips={}
         if(id===537){
           body.legacyClips={}
-          await Promise.all(['Idle','Run','Atk1','Atk2','Atk4','Spell1','Spell2','Spell3'].map(async a=>body.legacyClips[a]=await motion('legacy',a)))
+          await Promise.all(['Dead','Stun','Idle','Run','Atk1','Atk2','Atk4','Spell1','Spell2','Spell3'].map(async a=>body.legacyClips[a]=await motion('legacy',a)))
         }
-        await Promise.all(['Idle',u.boss?'Spell1':'Run','Atk1',...(id===110?['Spell3_2','Spell3_3','Spell3_4']:[]),...(id===537?['Atk2','Atk4']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Idle_Suit','Run_Suit','Atk1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===167?['Atk4_2']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
+        await Promise.all(['Idle',u.boss?'Spell1':'Run','Atk1',...(id===110?['Spell3_2','Spell3_3','Spell3_4']:[]),...(id===537?['Atk2','Atk4']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===167?['Atk4_2']:[]),...(u.hero?['Dead','Stun',...[0,1,2].map(i=>action(u.hero,i))]:[])].map(async a=>body.clips[a]=await motion(id,a)))
         body.scale.multiplyScalar(u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.buff?1.5:1.25)
         models.set(u,body);scene.add(body)
       })
@@ -121,7 +121,9 @@ export async function field(root,game,report=()=>{}){
       }
       for(const u of game.units){
         let m=models.get(u)
-        if(hidden.has(u)){if(m)m.visible=false;continue}
+        // The body can finish its animation while bars, radar and aiming ignore it.
+        const defeat=!u.hp&&u.defeat
+        if(hidden.has(u)&&!defeat?.visible){if(m)m.visible=false;continue}
         if(!m){
           if(!visible(u))continue
           m=u.skin?pools[u.skin].acquire():props[u.kind+u.team].clone()
@@ -134,21 +136,24 @@ export async function field(root,game,report=()=>{}){
         const facing=u.volley?.end>t?u.volley.direction:u.face
         m.rotation.y=Math.atan2(facing.x,facing.y)
         if(m.clips){
-          let a=t<u.busy?u.action:u.moving?'Run':'Idle'
+          const stunned=u.hero&&u.stun>t
+          let a=defeat?'Dead':stunned?'Stun':t<u.busy?u.action:u.moving?'Run':'Idle'
           if(u.hero?.id===193){
-            setArmor(m,u.armorUntil>t)
-            if(u.armorUntil>t&&m.clips[a+'_Suit'])a+='_Suit'
+            const armored=defeat?defeat.armored:u.armorUntil>t
+            setArmor(m,armored)
+            if(armored&&m.clips[a+'_Suit'])a+='_Suit'
           }
-          const legacy=u.legacyUntil>t,wings=u.volley?.end>t
+          const legacy=defeat?defeat.legacy:u.legacyUntil>t,wings=!defeat&&!stunned&&u.volley?.end>t
           if(wings&&!(t<u.busy&&a!=='Spell3_1')){
             const elapsed=t-u.volley.start
             a=elapsed<.43?'Spell3_1':elapsed<1?'Spell3_2':'Spell3_3'
           }
           if(m.last!==a||legacy!==m.activeForm){m.last=a;m.since=t;m.activeForm=legacy}
           const clip=(legacy?m.legacyClips:m.clips)[a]
-          const elapsed=t-m.since
+          const elapsed=t-(defeat?defeat.at:m.since)
+          if(defeat&&elapsed>(clip.rows.length-1)/clip.rate+.35){m.visible=false;continue}
           // Fit each minion's wind-up to the attack window.
-          animate(m,clip,u.skin&&a==='Atk1'?elapsed*(clip.rows.length-1)/clip.rate/.5:elapsed,legacy||wings)
+          animate(m,clip,u.skin&&a==='Atk1'?elapsed*(clip.rows.length-1)/clip.rate/.5:elapsed,legacy||wings,!!defeat)
         }
       }
       renderer.render(scene,camera)
