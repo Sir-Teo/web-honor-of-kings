@@ -1,3 +1,4 @@
+import {beamShield,cinderSlow,flameDamage} from './angela.js'
 import {dianDamage,rageAttack,chargeRange} from './dian-wei.js'
 import {armorAttack,armorBlock} from './kaizer.js'
 import {shadowCooldown,shadowInfo} from './gao.js'
@@ -29,6 +30,11 @@ function skillList(g,desktop){
   const skills=h.skills.map(([title,,text],i)=>{
     const rank=p.ranks[i]
     const detail=[rank?'Rank '+rank:'Unlock at Lv. '+(i===2?4:2),+g.cooldown(p,i).toFixed(2)+'s cooldown']
+    if(h.id===142&&rank){
+      detail.push(Math.round(flameDamage(p,i))+[' first hit',' per pulse',' per strike'][i])
+      if(i===1)detail.push(Math.round(cinderSlow(p)*100)+'% slow')
+      if(i===2)detail.push(Math.round(beamShield(p))+' shield')
+    }
     if(h.id===129&&rank){
       detail.push(Math.round(dianDamage(p,i,g.time))+[' extra damage',' damage',' true damage'][i])
       if(i===1)detail.push((16+4*rank)+'% lifesteal',(24+6*rank)+' HP per hit')

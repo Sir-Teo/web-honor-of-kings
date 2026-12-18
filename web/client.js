@@ -251,7 +251,7 @@ function draft(library=false){
         return
       }
       sound(skillAudio(h.id)?h.id+'-'+i:'select')
-      const demo=i===0?(h.id===114?mechClips:h.id===129?['Spell4']:[]):[]
+      const demo=h.id===142&&i===2?['Spell3_2','Spell3_2','Spell3_3']:i===0?(h.id===114?mechClips:h.id===129?['Spell4']:[]):[]
       const suit=i<2&&suitActive()
       const [clip,...follow]=await Promise.all([action(h,i)+(suit?'_Suit':''),...demo].map(a=>motion(h.id,a)))
       if(job===request&&token===revision&&b.getAttribute('aria-pressed')==='true'){

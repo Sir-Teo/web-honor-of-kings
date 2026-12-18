@@ -277,3 +277,22 @@ test('Blazing Brilliance strikes at most twelve times and stacks Burning up to t
   assert.equal(e.burning,10)
   assert.equal(hits.at(-1),hits.at(-2))
 })
+
+test('Angela bots lead with Chaos Cinders and turn a channel only toward visible heroes',()=>{
+  const {g,p,e}=duel(142)
+  g.player=e
+  p.x=50;p.y=50
+  g.time=45;g.wave=Infinity
+  g.bot(p,.03)
+  assert.equal(g.fireballs.length,1)
+  assert.ok(g.fireballs[0].slow)
+  assert.ok(g.cast(p,2,{x:1,y:0}))
+  g.bot=()=>{}
+  e.y=55
+  g.tick(.1)
+  assert.ok(p.face.y>0&&p.face.y<.32)
+  const heading={...p.face}
+  e.hiddenUntil=g.time+3
+  g.tick(.1)
+  assert.deepEqual(p.face,heading)
+})

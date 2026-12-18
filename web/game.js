@@ -838,7 +838,7 @@ export class Match{
     if(id===142&&alive(u)&&this.canRecast(u,i)){
       if(u.shieldUntil===u.beam)u.shield=0
       if(u.indomitable===u.beam)u.indomitable=u.preBeamImmunity
-      u.beam=0;u.busy=0
+      u.beam=0;u.busy=0;u.beamEnd=t
       return true
     }
     if(!alive(u)||id!==129&&(u.stun>t||u.silence>t)||u.beam>t||!u.ranks[i])return false
@@ -1140,13 +1140,13 @@ export class Match{
           else this.walk(u,dir(u,waypoint(u,v)),dt)
           return
         }
-        const rotation=u.hero.id===153?[1,2,0]:u.hero.id===114?[0,1,2]:u.hero.id===184?[1]:u.hero.id===109?[1,2,0]:u.hero.id===106?[1,0,2]:[2,0,1]
+        const rotation=u.hero.id===142?[1,0,2]:u.hero.id===153?[1,2,0]:u.hero.id===114?[0,1,2]:u.hero.id===184?[1]:u.hero.id===109?[1,2,0]:u.hero.id===106?[1,0,2]:[2,0,1]
         for(const i of rotation){
           if(u.hero.id===153&&(!i&&d>4.5||i===2&&(!v.hero||d<4)))continue
           if(u.hero.id===114&&i&&d>5)continue
           if(u.hero.id===117&&(i===2&&(!v.hero||d>5)||!i&&d<4))continue
           if(u.hero.id===106&&i===2&&(!v.hero||d>11))continue
-          if(i===2&&(u.hero.id===169&&!v.hero||u.volley&&d>3))continue
+          if(i===2&&([142,169].includes(u.hero.id)&&!v.hero||u.volley&&d>3))continue
           const aim=[152,112,117,123,129,110].includes(u.hero.id)?null:dir(u,v)
           if(u.hero.id===169||u.hero.id===106)aim.distance=d
           if(this.cast(u,i,aim))return
@@ -1318,9 +1318,16 @@ export class Match{
         continue
       }
       if(u.flight){advanceFlight(this,u,dt);continue}
-      if(t<u.beam&&u===this.player){
-        const aim=this.input.beamAim||this.input.move
-        if(aim.x||aim.y){
+      if(t<u.beam){
+        let aim
+        if(u===this.player)aim=this.input.beamAim||this.input.move
+        else{
+          const target=this.enemies(u,shape(u.hero,2).reach)
+            .filter(e=>e.hero&&!this.concealed(e,u.team)&&!(e.invulnerable>t))
+            .sort((a,b)=>dist(a,u)-dist(b,u))[0]
+          if(target)aim=dir(u,target)
+        }
+        if(aim&&(aim.x||aim.y)){
           const from=Math.atan2(u.face.y,u.face.x),angle=Math.atan2(aim.y,aim.x)-from
           const turn=Math.atan2(Math.sin(angle),Math.cos(angle))
           const heading=from+Math.sign(turn)*Math.min(Math.abs(turn),dt*Math.PI)
