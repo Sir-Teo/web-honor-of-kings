@@ -22,7 +22,8 @@ async function main(){
             window.game=this;this.bot=()=>{};this.defend=()=>{};this.wave=Infinity
             Object.assign(this.player,{x:40,y:50,ranks:[1,1,1],level:4})
             Object.assign(this.heroes[1],{x:44,y:55,hp:300,max:4000})
-            Object.assign(this.heroes[6],{x:49,y:54,hp:20000,max:20000})
+            // Exercise a shielded second bounce even when the shuffled draft lacks Wang Zhaojun.
+            Object.assign(this.heroes[6],{x:49,y:54,hp:20000,max:20000,shield:500,shieldUntil:30})
             Object.assign(this.heroes[5],{x:48,y:50,hp:20000,max:20000})
           }
           tick.call(this,dt)
@@ -57,7 +58,7 @@ async function main(){
       await aim(1,'e')
       await p.waitForFunction(()=>game.heroes[5].stun>game.time)
       if(process.env.CAI_CAPTURE)await p.screenshot({path:process.env.CAI_CAPTURE+width+'.jpg'})
-      await p.waitForFunction(()=>game.heroes[6].hp<20000&&!game.notes.length)
+      await p.waitForFunction(()=>game.heroes[6].shield<500&&game.heroes[6].stun>0&&!game.notes.length)
       assert.match(await p.textContent('#buffs'),/Tune/)
       await press('#score')
       await press('[data-panel="1"]')
