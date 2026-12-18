@@ -1,3 +1,4 @@
+import {shadowCooldown,shadowInfo} from './gao.js'
 import {mechDamage,mechShield,mechSlow,mechSpeed,repairAmount} from './liu-shan.js'
 import {hammerDamage,hammerSlow,earthShield,spinShield,spinSpeed} from './wuyan.js'
 import {matchFields,fillPreferences,readPreference} from './preferences.js'
@@ -45,7 +46,7 @@ function skillList(g,desktop){
   return [
     row(passiveIcon(h),'P',name,h.id===109?'Passive · −'+reductionPerStack(p)+' magic defense per stack':'Passive',description),
     ...skills,
-    ...(h.id===153?[row('',desktop?'T':'IV','Shadow','24s cooldown · '+state(p.shadowReady),'Enter stealth after 1.5s. Attacking or staying near an enemy hero for 3s reveals you.')]:[]),
+    ...(h.id===153?[row('',desktop?'T':'IV','Shadow',shadowCooldown(p)+'s cooldown · '+state(p.shadowReady),shadowInfo)]:[]),
     ...(p.roam?.skill?[row(`<img src="assets/items/${p.roam.id}.png" alt="">`, '',p.roam.skill.name,
       (desktop?'Y · ':'')+state(g.time+roamCooldown(g,p))+' · Team cooldown',p.roam.skill.text)]:[]),
     row(image('common-'+p.common),'',spell.name,spell.cd+'s cooldown · '+state(p.commonReady),spell.description),

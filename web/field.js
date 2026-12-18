@@ -16,7 +16,7 @@ import {inSight} from './vision.js'
 import {bossName} from './river.js'
 import {landscape,surface} from './terrain.js'
 import * as T from './lib/three.module.min.js'
-import {bodyFactory,loadBody,motion,animate,setArmor,shieldOrbit} from './models.js'
+import {fadeBody,bodyFactory,loadBody,motion,animate,setArmor,shieldOrbit} from './models.js'
 import {action,art,basicAttacks,mechClips,dajiEffects} from './heroes.js'
 
 const colors=['#5ad5ff','#ff5c60']
@@ -83,6 +83,8 @@ export async function field(root,game,report=()=>{}){
     img.src='assets/defense-'+name+'.png'
     return img
   })
+  const dagger=new Image()
+  if(active.some(h=>h.id===153))dagger.src='assets/shadow-dagger.png'
   const hearts=active.some(h=>h.id===109)?dajiEffects.map(key=>{
     const img=new Image()
     img.src='assets/'+key+'.png'
@@ -133,7 +135,7 @@ export async function field(root,game,report=()=>{}){
         if(u.sideObjective){
           const keys=u===game.sprite?['Idle','Dead']:['Idle','Run','Stun','Dead']
           await Promise.all(keys.map(async a=>body.clips[a]=await motion(id,a)))
-        }else await Promise.all(['Idle',u.boss?'Spell1':'Run',...(u.hero?basicAttacks(id):['Atk1']),...(id===114?mechClips:[]),...(id===110?['Spell3_2','Spell3_3','Spell3_4']:[]),...(id===105?['Atk1_Suit','Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell2_Idle']:[]),...(id===169?['Atk2']:[]),...(id===537?['Atk2','Atk4']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===538?['Spell4_Run','Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3']:[]),...(id===167?['Idle_Home','Run1_01','Home_Stop','Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),...(u.hero||u.wild?['Dead','Stun']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
+        }else await Promise.all(['Idle',u.boss?'Spell1':'Run',...(u.hero?basicAttacks(id):['Atk1']),...(id===153?['Atk5','Spell3_1','Spell3_2']:[]),...(id===114?mechClips:[]),...(id===110?['Spell3_2','Spell3_3','Spell3_4']:[]),...(id===105?['Atk1_Suit','Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell2_Idle']:[]),...(id===169?['Atk2']:[]),...(id===537?['Atk2','Atk4']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===538?['Spell4_Run','Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3']:[]),...(id===167?['Idle_Home','Run1_01','Home_Stop','Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),...(u.hero||u.wild?['Dead','Stun']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
         body.scale.multiplyScalar(u===game.sprite?2:u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.wild?1.2:u.buff?1.5:1.25)
         if(id===106){
           body.fan=splitFan(body)
@@ -152,10 +154,18 @@ export async function field(root,game,report=()=>{}){
           mount.visible=false
           Object.values(body.bones).find(b=>b.name==='Pt_Cloud').add(mount)
           body.nimbus=mount
+        }
+        if(id===167||id===153){
           body.double=await loadBody(id)
           body.double.scale.copy(body.scale)
           body.double.visible=false
           lightBody(body.double,quality)
+          if(id===153){
+            fadeBody(body.double,.48)
+            body.double.traverse(part=>{
+              if(part.isMesh){part.material.color.set(0x78caff);part.castShadow=false}
+            })
+          }
           scene.add(body.double)
         }
         lightBody(body,quality)
@@ -279,13 +289,14 @@ export async function field(root,game,report=()=>{}){
       const visible=u=>Math.abs(u.x-cx)<w/2/s+6&&Math.abs(u.y-cy)<h/2/s/aspect+9
       for(const [u,m] of models){
         if(m.fan)m.fan.updateFlight(u.fan,t,u.fan?.x!=null&&visible(u.fan)&&inSight(game,u.fan,player.team))
+        if(u.hero?.id===153)fadeBody(m,u.hiddenUntil>t?.36:u.fade>t?.36+.64*(u.fade-t)/1.5:1)
         if(m.double){
           const d=u.double,clone=m.double
           clone.visible=!!d&&t-d.start<.5&&!hidden.has(u)&&visible(d)
           if(clone.visible){
             clone.position.set(d.x,.08,d.y)
             clone.rotation.y=Math.atan2(d.v.x,d.v.y)
-            animate(clone,m.clips.Atk4_2,(t-d.start)*2.4,false,true)
+            animate(clone,m.clips.Atk5||m.clips.Atk4_2,(t-d.start)*2.4,false,true)
           }
         }
         if(u.boss&&!u.hp)m.visible=false
@@ -351,6 +362,7 @@ export async function field(root,game,report=()=>{}){
           }
           if(m.last!==a||legacy!==m.activeForm){m.last=a;m.since=t;m.activeForm=legacy}
           let elapsed=t-(defeat?defeat.at:m.since)
+          if(u.hero?.id===153&&a.startsWith('Spell3_'))elapsed*=a==='Spell3_1'?3:2.7
           if(u.mechJump&&a==='Spell1_atk')elapsed=t-u.mechJump.start
           if(u.claw&&a==='Spell2')elapsed=t-u.claw.start
           if(u.mechSpin&&a==='Spell3')elapsed=(t-u.mechSpin.start)*(m.clips.Spell3.rows.length-1)/m.clips.Spell3.rate/3
@@ -766,6 +778,15 @@ export async function field(root,game,report=()=>{}){
     }
     for(const sun of game.sunArrows){
       if(sun.u.team===player.team||inSight(game,sun,player.team))drawShaft(sun,sun.dx,sun.dy,3*s)
+    }
+    for(const shot of game.daggers){
+      if(!dagger.naturalWidth||!inSight(game,shot,player.team))continue
+      ctx.save()
+      ctx.translate(...screen(shot,1.15))
+      ctx.rotate(Math.atan2(shot.v.y*aspect,shot.v.x))
+      ctx.globalCompositeOperation='lighter'
+      ctx.drawImage(dagger,24,105,230,48,-3.5*s,-.42*s,4*s,.84*s)
+      ctx.restore()
     }
     for(const shot of game.dajiShots){
       const img=hearts[shot.i]

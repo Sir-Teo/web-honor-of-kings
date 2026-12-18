@@ -1,3 +1,4 @@
+import {shadowInfo} from './gao.js'
 import {lightBody,shadowStage} from './lighting.js'
 import {showAttributes} from './attributes-ui.js'
 import {editArcana} from './arcana-ui.js'
@@ -6,7 +7,7 @@ import {commonSkills,recommended} from './common.js'
 import {sound,unlock,stopSounds,skillAudio,voiced} from './audio.js'
 import {lobby,settings,save} from './lobby.js'
 import {heroes,mechClips,draftPool,teamFor,art,action,skillIcon,basicAttacks} from './heroes.js'
-import {loadBody,motion,animate,setArmor} from './models.js'
+import {fadeBody,loadBody,motion,animate,setArmor} from './models.js'
 import * as T from './lib/three.module.min.js'
 
 const root=document.querySelector('main'),dialog=document.querySelector('dialog')
@@ -111,7 +112,7 @@ function draft(library=false){
       roster.children[i].click()
       roster.children[i].focus({preventScroll:true})
     }else if(!e.repeat){
-      const index=['q','e','r','p'].indexOf(k)
+      const index=(pick.id===153?'qertp':'qerp').indexOf(k)
       if(index>=0)root.querySelectorAll('.skills button')[index].click()
       if(k==='g')commonPick?.click()
       if(k==='a')arcanaPick.click()
@@ -145,6 +146,7 @@ function draft(library=false){
   const stage=root.querySelector('.stage'),bio=root.querySelector('.bio')
   const scene=new T.Scene(),camera=new T.OrthographicCamera(-2,2,3,-.3,.1,50)
   camera.position.z=9
+  let shadowAt=Infinity
   let renderer,model,idle,preview,played,drag,turn=-.3,revision=0
   try{
     renderer=new T.WebGLRenderer({antialias:settings.quality!=='eco',alpha:true})
@@ -170,7 +172,7 @@ function draft(library=false){
     const token=++request,sequence=basicAttacks(pick.id)
     const clip=await motion(pick.id,sequence[combo++%sequence.length])
     if(token!==request||!stage.isConnected)return
-    overchargeDemo=null;armorAt=Infinity;preview=clip;played=performance.now()
+    shadowAt=Infinity;overchargeDemo=null;armorAt=Infinity;preview=clip;played=performance.now()
     if(voiced.has(pick.id))sound(pick.id+'-attack')
   }
   stage.onpointerdown=e=>{
@@ -209,11 +211,12 @@ function draft(library=false){
     if(model.suit)setArmor(model,armored)
     const alternate=armored&&(!!model.transformed||!!model.openWing)
     animate(model,alternate?armoredIdle:preview||idle,alternate?(now-armorAt)/1000:preview?Math.max(0,t):now/1000,alternate)
+    if(pick.id===153)fadeBody(model,1-.64*Math.max(0,Math.min(1,(now-shadowAt)/1500,(4300+shadowAt-now)/500)))
     renderer.render(scene,camera)
   })
   async function select(h){
     const token=++revision
-    request++;combo=0;overchargeDemo=null;armorAt=Infinity;pick=h;showChoice();turn=-.3;preview=null
+    shadowAt=Infinity;request++;combo=0;overchargeDemo=null;armorAt=Infinity;pick=h;showChoice();turn=-.3;preview=null
     root.querySelectorAll('.roster button').forEach((b,i)=>b.setAttribute('aria-pressed',heroes[i]===pick))
     root.querySelector('.roster [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'})
     root.querySelector('.team').innerHTML=library?
@@ -221,11 +224,12 @@ function draft(library=false){
       '<h3>YOUR TEAM</h3>'+teamFor(h,pool).map((ally,i)=>`<article class="ally"><img src="${art(ally)}"><div>${i?ally.name:'You'}<small>${ally.lane}</small></div></article>`).join('')
     const labels=matchMedia('(pointer:fine)').matches?'QER':['I','II','III']
     const [passive,effect]=passives[h.id]
-    bio.innerHTML=`<h1 class="${h.name.length>10?'long':''}">${h.name}</h1><div class="role">${h.role} &nbsp; · &nbsp; ${h.lane}</div><div class="skills">${h.skills.map(([name],i)=>`<button title="${name}" aria-label="${name}">${skillIcon(h,i)||labels[i]}</button>`).join('')}<button class="passive" aria-keyshortcuts="P" title="Passive · ${passive}" aria-label="Passive · ${passive}">${passiveIcon(h)||'P'}</button></div><div id="description" aria-live="polite"></div>`
+    const skills=h.id===153?[...h.skills,['Shadow',24,shadowInfo]]:h.skills
+    bio.innerHTML=`<h1 class="${h.name.length>10?'long':''}">${h.name}</h1><div class="role">${h.role} &nbsp; · &nbsp; ${h.lane}</div><div class="skills">${skills.map(([name],i)=>`<button title="${name}" aria-label="${name}">${i===3?(typeof labels==='string'?'T':'IV'):skillIcon(h,i)||labels[i]}</button>`).join('')}<button class="passive" aria-keyshortcuts="P" title="Passive · ${passive}" aria-label="Passive · ${passive}">${passiveIcon(h)||'P'}</button></div><div id="description" aria-live="polite"></div>`
     const buttons=bio.querySelectorAll('button')
     function info(i){
-      const [name,cd,desc]=h.skills[i]||[passive,null,effect]
-      const detail=i===3?'Passive':cd+'s'+(h.mana?' · '+h.cost[i]+' MP':'')
+      const [name,cd,desc]=skills[i]||[passive,null,effect]
+      const detail=i===skills.length?'Passive':cd+'s'+(i<3&&h.mana?' · '+h.cost[i]+' MP':'')
       buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
       bio.querySelector('#description').innerHTML=`<b>${name}</b><small>${detail}</small><p>${desc}</p>`
       bio.querySelector('#description').scrollTop=0
@@ -236,7 +240,8 @@ function draft(library=false){
       overchargeDemo=null
       info(i)
       stopSounds()
-      if(i===3){
+      shadowAt=i===3&&h.id===153?performance.now():Infinity
+      if(i>=3){
         preview=null;armorAt=Infinity
         sound('button')
         return

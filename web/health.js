@@ -25,6 +25,8 @@ export async function healthBars(game){
   const [bar,badge]=await Promise.all([sheet('bars'),sheet('status')])
   return (ctx,u,x,y,width)=>{
     const t=game.time,player=game.player
+    const marked=u.dagger?.until>t&&(u.dagger.owner===player||u===player)
+    const timer=(left,top,w)=>bar(ctx,u.dagger.triggered?'Battle_whiteHp':'Battle_YellowShieldHp',left,top,w*(u.dagger.until-t)/3,2)
     if(!u.hero){
       const side=u.team===player.team?'self':'enemy'
       const small=u.kind==='minion'
@@ -40,6 +42,7 @@ export async function healthBars(game){
         if(u.hp<=limit&&Math.hypot(player.x-u.x,player.y-u.y)<=7)
           bar(ctx,'Battle_YellowShieldHp',x-width/2,y,width*u.hp/u.max,h)
       }
+      if(marked)timer(x-width/2,y+h+1,width)
       if(u.shield>0)bar(ctx,'bl_organ_shield',x-width/2,y-3,width*Math.min(1,u.shield/u.max),3)
       return
     }
@@ -65,6 +68,7 @@ export async function healthBars(game){
       for(let j=0;j<6;j++)bar(ctx,j<u.resolve?'Battle_YellowShieldHp':'Battle_bgMp',j*31*k,20*k,29*k,8*k)
     }else if(u.maxMana)bar(ctx,'Battle_BuleMp',0,20*k,186*k*u.mana/u.maxMana,8*k)
     else if(u.hero.id===105)bar(ctx,'Battle_YellowShieldHp',0,20*k,186*k*u.spirit/100,8*k)
+    if(marked)timer(0,31*k,186*k)
     ctx.textAlign='center';ctx.fillStyle='white'
     ctx.font='bold '+Math.max(10,25*k)+'px HoK'
     ctx.fillText(u.level,-26*k,21*k)

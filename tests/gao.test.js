@@ -59,3 +59,16 @@ test('Strike reveals immediately, winds up and hits each crossed hero once',()=>
   advance(6);assert.ok(Math.abs(u.x-59)<.001)
   assert.deepEqual(hits,[[56,1500],[58,1500]])
 })
+
+test('Purify clears Sling slow, follow-up stun and pending detonation',()=>{
+  const {g,u,a,advance}=scene()
+  g.cast(u,1,east);advance(8)
+  assert.ok(a.dagger&&a.daggerSlow>g.time)
+  a.common='cleanse'
+  g.useCommon(a)
+  assert.equal(a.dagger,null)
+  assert.equal(a.daggerSlow,0)
+  const hp=a.hp
+  advance(95)
+  assert.ok(a.hp>=hp)
+})

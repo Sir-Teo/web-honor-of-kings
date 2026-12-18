@@ -568,6 +568,10 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     for(const [key,label] of [['rallyUntil','Rally'],['mirrorUntil','Revealed'],['sprintUntil','Sprint'],['guardUntil','Intimidate'],['weakenedUntil','Weakened'],['rageUntil','Frenzy'],['charge','Charge'],['whirlUntil','Whirl'],['nextBolt','Extra bolt'],['shadowSpeed','Attack speed'],['vaultSpeed','Attack speed'],['stormStrike','Storm Strike']]){
       if(p[key]>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>${label} ${Math.ceil(p[key]-g.time)}s</span>`)
     }
+    const warning=p.detected?'Revealed in '+Math.ceil(p.detected+3-g.time)+'s':
+      p.hp&&g.enemies(p,5).some(e=>e.hiddenUntil>g.time)?'Shadow nearby':''
+    if(warning)$('#buffs').insertAdjacentHTML('beforeend',`<span class="danger">${warning}</span>`)
+    if(p.dagger)$('#buffs').insertAdjacentHTML('beforeend',`<span class="danger">Sling ${Math.ceil(p.dagger.until-g.time)}s</span>`)
     if(p.jungle?.limit)$('#buffs').insertAdjacentHTML('beforeend',`<span>Hunter ${p.hunts}/${p.jungle.limit}</span>`)
     if(pick.id===114){
       const ready=p.slam>g.time

@@ -905,3 +905,4 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
   #allies{--portrait:27px;gap:3px;top:1px}
   #allies .watching span{bottom:35%}
 }
+#buffs .danger{background:#711e33e6;color:#ffefbd}

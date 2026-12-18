@@ -30,7 +30,9 @@ export function castGao(g,u,i,{start,v,shift,hit}){
     return
   }
   const end=destination(start,shift(start,v,reach))
-  u.strike={...path,left:Math.hypot(end.x-start.x,end.y-start.y),launch:g.time+.18}
+  const left=Math.hypot(end.x-start.x,end.y-start.y)
+  if(left)path.v={x:(end.x-start.x)/left,y:(end.y-start.y)/left}
+  u.strike={...path,left,launch:g.time+.18}
   u.action='Spell3_1'
 }
 
@@ -70,3 +72,5 @@ export function advanceGao(g,dt){
     u.x=p.x;u.y=p.y
   }
 }
+
+export const shadowInfo='Fade over 1.5s into 30s of stealth. Gain movement speed for 5s on entry and attack speed for 5s on exit. Attacking, casting or staying near enemy heroes for 3s reveals you.'

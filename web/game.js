@@ -1127,7 +1127,13 @@ export class Match{
         else if(d<3.4)this.walk(u,d?dir(v,u):dir(u,home(u.team)),dt)
         return
       }
-      if(u.hero?.id===153&&v.hero&&d>8&&!u.hiddenUntil&&!u.fade)this.shadow(u)
+      if(u.hero?.id===153&&v.hero){
+        if(d>8&&!u.hiddenUntil&&!u.fade)this.shadow(u)
+        if(u.fade>t&&d>u.range){
+          this.walk(u,dir(u,waypoint(u,v)),dt)
+          return
+        }
+      }
       if(u.hero?.id===538&&spearCount(u,t)===3&&d<=spearForms[3].reach){this.attack(u,v);return}
       if(u.hero&&(!buildings(v)||u.hero.id===114)&&t>u.busy&&d<(u.range>5?12:7)){
         if(u.hero.id===114&&u.slam>t){

@@ -137,3 +137,18 @@ export function shieldOrbit(body){
   orbit.visible=false
   return orbit
 }
+
+export function fadeBody(model,opacity){
+  if(model.fadeOpacity===opacity)return
+  model.fadeOpacity=opacity
+  model.traverse(part=>{
+    if(!part.isMesh)return
+    const m=part.material
+    if(m.transparent!==(opacity<1)){
+      m.transparent=opacity<1
+      m.depthWrite=!m.transparent
+      m.needsUpdate=true
+    }
+    m.opacity=opacity
+  })
+}
