@@ -159,9 +159,12 @@ def export_field():
                     rect=(x,y,x+w,y+h)
                     atlas.crop(rect).save(out/target)
                     sources[target]=dict(atlas=file,rect=rect)
-    # Reuse an APK recovery badge, pulse and glow for support effects.
+    # Reuse APK effects for support skills and defensive fire.
     for file,key,size in [('heal-badge.png','8e7969f11ce883c7',128),
                           ('heal-pulse.png','0aa44e2e180a7e9a',128),
+                          ('defense-blue.png','746363a9e64a9126',128),
+                          ('defense-red.png','c652c7eb54b5bdaf',128),
+                          ('defense-lock.png','2586087957c01975',64),
                           ('earworm.png','5e8f096c4c4fff78',256)]:
         data=source(file,key)
         assert len(data)==size*size

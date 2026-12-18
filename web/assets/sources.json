@@ -2930,6 +2930,18 @@
     "key": "0aa44e2e180a7e9a",
     "sha256": "38898610d4ef59d75ef0d64b8ccc002ca05c8bb8d7adab554c0b668acb3e0585"
   },
+  "defense-blue.png": {
+    "key": "746363a9e64a9126",
+    "sha256": "23fe1c334d3d56e5d7ff327a95b8c107c31a9e7404f7662abaeaa764d86cfb63"
+  },
+  "defense-red.png": {
+    "key": "c652c7eb54b5bdaf",
+    "sha256": "8745a0b41913d08fa16d78d4452be6583d52800a813eac6d4b62e4a8b28103a4"
+  },
+  "defense-lock.png": {
+    "key": "2586087957c01975",
+    "sha256": "3f0bf6cd402fa71af07f52c687d66274a6b8dbb71f4631f41aa0e60843f8f8c6"
+  },
   "earworm.png": {
     "key": "5e8f096c4c4fff78",
     "sha256": "147a4b9ac701168517ab6881306968bed0d7f115b436c0ddc929a189cf253e1f"
