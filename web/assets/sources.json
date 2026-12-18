@@ -427,6 +427,50 @@
     "key": "58db7fb48aee6e1a",
     "sha256": "61522ebaea6f23652422d38cacb4d8aae52adc6c03e8c6e49a9769852ffd6231"
   },
+  "items/1701.png": {
+    "key": "8ef255d59cb59d28",
+    "sha256": "b7b8a39f14fab5186c232705d0fc36715768ac25af461a8bf03d0731d9ae9b54"
+  },
+  "items/1711.png": {
+    "key": "225281e3f0c1ce31",
+    "sha256": "3c438b1dba4d83c52fe64255e7761cc4e43d85e810ca404a6dac32d872c19f8b"
+  },
+  "items/1714.png": {
+    "key": "135b13ad61f2d4c6",
+    "sha256": "bedc1d794b033779ded0c79746a981e1f99561e12707aec374fc72fde97bcd27"
+  },
+  "items/1721.png": {
+    "key": "64234f0b76ae8bad",
+    "sha256": "9e0afbb2b738ae1a52fe0a398df292b046ab266b05337ecad326975d4d58ad55"
+  },
+  "items/1723.png": {
+    "key": "138be9f261e9c34d",
+    "sha256": "7a752fa164c799e7904084741538cab8490b421d933000943c1621faee924655"
+  },
+  "items/1724.png": {
+    "key": "6dfad6121fa4a041",
+    "sha256": "f14ff27ed24ab73827446edb7bc6450adfb708a91c2866cef98f20b715caed1c"
+  },
+  "items/1725.png": {
+    "key": "d95b0c716bd71c6d",
+    "sha256": "355100fd8981bee7a62fc4913705ba323ad1fcebf88e5f0c86c921595e2c16e5"
+  },
+  "items/1737.png": {
+    "key": "dcd4e0ac0e6b8038",
+    "sha256": "be8e33dfaed3ccfdf31f1d9d088b478a03fdebb708152c85fb4450114f09523b"
+  },
+  "items/1747.png": {
+    "key": "aca88d0c3e2584b9",
+    "sha256": "32758fd69e56d43d030be2df6a05123f6188fa631c03efd3368668782b910680"
+  },
+  "items/1753.png": {
+    "key": "40d915b112c51c16",
+    "sha256": "c2ab9bfed76b354cd2256e0b3e4b92e55b2b578858799a0c9687e3ceec319af9"
+  },
+  "items/1754.png": {
+    "key": "20f39bf2b293315b",
+    "sha256": "0ea3f4ec8dbd95ce0370971dd30914908463668f533bd4f711b1a7997cc85112"
+  },
   "193-suit.png": {
     "key": "215ac6ac5385af2b",
     "sha256": "28999570004ec1b30935f84054de8baafb8d74214a6372df1e062be23d69fe95"
