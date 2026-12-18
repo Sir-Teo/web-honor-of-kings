@@ -1,3 +1,4 @@
+import {riverPing} from './river-team.js'
 import {mechSpeed} from './liu-shan.js'
 import {spinSpeed} from './wuyan.js'
 import {cameraDrag} from './camera.js'
@@ -707,7 +708,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(p.recall>g.time)recall.style.setProperty('--progress',100*recallProgress(p,g.time)+'%')
     const channel=p.nimbus?'Nimbus Cloud':canFly?(desktop()?'F again to fly':'Tap Recall to fly'):'Recalling'
     recapButton.hidden=!!p.hp||!g.lastRecap
-    $('#status span').textContent=!p.hp?countdown():p.recall?channel+' · '+Math.ceil(p.recall-g.time):g.until>g.time?g.message:''
+    $('#status span').textContent=!p.hp?countdown():p.recall?channel+' · '+Math.ceil(p.recall-g.time):g.until>g.time?g.message:riverPing(g)?.label||''
   }
   frame(last)
 }

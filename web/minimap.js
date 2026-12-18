@@ -1,3 +1,4 @@
+import {riverPing} from './river-team.js'
 import {openingGuide} from './lanes.js'
 import {commands,liveCall} from './signals.js'
 import {radius,inSight} from './vision.js'
@@ -59,8 +60,8 @@ export function minimap(ctx,ground,game,portraits){
     icons[type]=img
   }
   function signal(field,screen){
-    const call=game.call
-    if(!liveCall(game))return
+    const call=liveCall(game)?game.call:riverPing(game)
+    if(!call)return
     const img=icons[call.type]
     if(!img.naturalWidth)return
     const age=game.time-call.at
