@@ -1,0 +1,99 @@
+import {dist} from './kits.js'
+import {shape} from './aim.js'
+import {protectingWinds,yuSpeed} from './traits.js'
+
+const pos=({x,y})=>({x,y})
+const interpolate=(a,b,k)=>({x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k})
+const tier=(u,t)=>Math.min(5,Math.floor((yuSpeed(u,t)+1e-8)/.4))
+
+export function vaultTarget(g,u,aim){
+  const lock=u===g.player&&g.lockedHero()
+  const r=shape(u.hero,2).reach
+  const d=Math.min(r,aim?.distance??r*(aim?.fraction??1))
+  const point=aim?{x:u.x+aim.x*d,y:u.y+aim.y*d}:u
+  const enemies=g.enemies(u,r).filter(e=>e.hero&&!g.concealed(e,u.team)&&!(e.invulnerable>g.time))
+  if(lock)return enemies.includes(lock)?lock:null
+  return enemies.sort((a,b)=>dist(a,point)-dist(b,point))[0]
+}
+
+export function castYu(g,u,i,{target,v,hit}){
+  const t=g.time,rank=u.ranks[i]-1,bonus=u.bonus?.attack||0
+  if(i===1)return protectingWinds(g,u)
+  if(!i){
+    // The firing pose begins around frame 30 of Spell1.
+    const rate=1+.2*tier(u,t)
+    u.oak={start:t,release:t+1/rate,rate,v:pos(v),damage:740+148*rank+2.3*bonus,hit}
+    u.oakMotion=u.oak
+    u.busy=u.oak.release+.12
+    return
+  }
+  // Spell3 reaches the target around frame 9 and lands around frame 36.
+  u.vault={start:t,origin:pos(u),target,life:target.life,impact:null,bolts:1+tier(u,t),
+    damage:340+170*rank+bonus,fired:0,hit}
+  u.busy=t+1.2
+  u.indomitable=Math.max(u.indomitable||0,u.busy)
+}
+
+function advanceVault(g,u){
+  const a=u.vault,e=a.target,elapsed=g.time-a.start
+  const valid=e.hp&&e.life===a.life
+  if(!a.impact){
+    if(!valid){
+      Object.assign(u,a.origin)
+      u.vault=null
+      return
+    }
+    Object.assign(u,interpolate(a.origin,e,Math.min(1,elapsed/.3)))
+    if(elapsed<.3)return
+    a.impact=pos(e)
+    if(a.hit(e,0,.5,0,false,0)){
+      if(!(e.indomitable>g.time))e.vaultSlow=g.time+2
+    }else a.blocked=true
+  }
+  const progress=Math.min(1,(elapsed-.3)/.9)
+  Object.assign(u,interpolate(a.impact,a.origin,progress))
+  while(a.fired<a.bolts&&elapsed>=.45+a.fired*.1){
+    const n=a.fired++
+    if(!valid||a.blocked)continue
+    g.shots.push({u,v:e,life:a.life,...pos(u),yuBolt:true,secondary:true,speed:34,
+      damage:a.damage*(n===0?1:n===1?.6:.2)})
+  }
+  if(elapsed>=1.2){
+    Object.assign(u,a.origin)
+    u.vault=null
+    u.vaultSpeed=g.time+4
+  }
+}
+
+export function advanceYu(g,dt){
+  for(const u of g.heroes){
+    if(u.vault)advanceVault(g,u)
+    const a=u.oak
+    if(!a)continue
+    if(u.stun>g.time||u.silence>g.time){u.oak=null;u.busy=0;continue}
+    if(g.time<a.release)continue
+    u.oak=null
+    g.oakBolts.push({u,...pos(u),origin:pos(u),v:a.v,hit:a.hit,damage:a.damage,
+      seen:new Set(),distance:0,release:a.release})
+  }
+  for(const b of g.oakBolts){
+    const {reach,width}=shape(b.u.hero,0)
+    const before=b.distance
+    b.distance=Math.min(reach,before+32*Math.min(dt,g.time-b.release))
+    const {x,y}=b.origin,v=b.v
+    const along=e=>(e.x-x)*v.x+(e.y-y)*v.y
+    const targets=g.enemies(b.u,reach+width,b.origin).filter(e=>{
+      if(b.seen.has(e)||e.kind==='tower'||e.kind==='base')return false
+      const d=along(e)
+      return d>=before&&d<=b.distance&&Math.abs((e.x-x)*v.y-(e.y-y)*v.x)<=width
+    }).sort((a,c)=>along(a)-along(c))
+    for(const e of targets){
+      const scale=Math.max(.4,1-.15*b.seen.size)
+      b.hit(e,1,0,0,false,b.damage*scale)
+      b.seen.add(e)
+    }
+    b.x=x+v.x*b.distance;b.y=y+v.y*b.distance
+    b.done=b.distance>=reach
+  }
+  if(g.oakBolts.length)g.oakBolts=g.oakBolts.filter(b=>!b.done)
+}

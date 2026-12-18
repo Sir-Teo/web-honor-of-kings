@@ -10,7 +10,7 @@ export function pursuit(g,u,v){
 }
 
 export function clearSlows(u){
-  u.dryadSlow=u.slamSlow=u.slow=u.chill=u.featherSlow=u.siegeSlow=u.sunSlow=0
+  u.vaultSlow=u.dryadSlow=u.slamSlow=u.slow=u.chill=u.featherSlow=u.siegeSlow=u.sunSlow=0
 }
 
 export function protectingWinds(g,u){
@@ -19,13 +19,15 @@ export function protectingWinds(g,u){
   u.indomitable=Math.max(u.indomitable||0,g.time+.25)
   u.nextBolt=g.time+5
 }
+export function yuSpeed(u,t){
+  const rank=u.ranks[1]
+  const winds=rank?(.1+.025*rank)*(u.winds>t?2:1):0
+  return (u.bonus?.speed||0)/100+winds+(u.vaultSpeed>t?.2:0)
+}
 export function dryadAttack(g,u,v){
-  const t=g.time,rank=u.ranks[1]
-  if(rank){
-    const bonus=(.1+.025*rank)*(u.winds>t?2:1)
-    u.next=t+(u.next-t)/(1+bonus*u.interval/.76)
-    u.busy=Math.min(u.next,u.busy)
-  }
+  const t=g.time
+  u.next=t+.76/(1+yuSpeed(u,t))
+  u.busy=Math.min(u.next,u.busy)
   if(v.kind==='tower'||v.kind==='base')return
   if(!(u.nextBolt>t)&&!g.sample([true,false,false,false]))return
   u.nextBolt=0

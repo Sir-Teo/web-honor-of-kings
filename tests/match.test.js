@@ -13,6 +13,12 @@ for(const hero of heroes)test(hero.name+' actions, cooldowns and animation data'
   for(const i of [0,1,2]){
     assert.ok(g.cast(p,i))
     assert.equal(g.cast(p,i),false)
+    if(p.oak){
+      assert.equal(g.cast(p,1),false)
+      g.bot=()=>{};g.wave=Infinity
+      for(let j=0;j<35;j++)g.tick(1/30)
+      assert.equal(p.oak,null)
+    }
     const clip=JSON.parse(readFileSync('web/assets/'+hero.id+'-'+action(hero,i).toLowerCase()+'.json'))
     const count=clip.tracks.reduce((n,[,k])=>n+(k==='quaternion'?4:3),0)
     assert.ok(clip.rows.length>1&&clip.rows.every(r=>r.length===count&&r.every(Number.isFinite)))

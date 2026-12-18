@@ -1,4 +1,5 @@
-import {pursuit,chaseBonus,clearSlows,protectingWinds,dryadAttack,dryadHit} from './traits.js'
+import {vaultTarget,castYu,advanceYu} from './consort-yu.js'
+import {pursuit,chaseBonus,clearSlows,dryadAttack,dryadHit} from './traits.js'
 import {advanceLianPo,castLianPo,heavyStrike} from './lian-po.js'
 import {chargeReach,chargeStrike,chargeImpact,markedHit,markedSpeed,holyVanguard,excaliburTarget,castArthur} from './arthur.js'
 import {advanceSun,bowAttack,bowHit,castBow} from './hou-yi.js'
@@ -38,7 +39,7 @@ export class Match{
     this.onSound=onSound
     this.settings=settings
     this.seed=12345
-    this.time=0;this.units=[];this.scouts=[];this.fx=[];this.shots=[];this.sunArrows=[];this.queue=[];this.score=[0,0];this.objectives=[];this.wave=0;this.winner=null
+    this.time=0;this.units=[];this.scouts=[];this.fx=[];this.shots=[];this.sunArrows=[];this.oakBolts=[];this.queue=[];this.score=[0,0];this.objectives=[];this.wave=0;this.winner=null
     this.input={move:{x:0,y:0},attack:false,aim:null}
     const allies=teamFor(pick,pool)
     const opponents=pool.filter(h=>!allies.includes(h))
@@ -136,7 +137,7 @@ export class Match{
     if(u.recall){u.recall=0;return false}
     const t=this.time
     if(this.winner!==null||!alive(u)||u.stun>t||u.silence>t||u.beam>t||
-      u.tremor||u.magma||u.star?.returnAt>t||u.rising>t||u.chargingAt!=null||this.portal.channel?.u===u)return false
+      u.vault||u.oak||u.tremor||u.magma||u.star?.returnAt>t||u.rising>t||u.chargingAt!=null||this.portal.channel?.u===u)return false
     if(u===this.player)this.input.order=null
     u.route=null
     u.recall=t+recallDuration
@@ -428,6 +429,7 @@ export class Match{
     if(v.hero||v.wild)v.defeat={at:t,armored:v.armorUntil>t,legacy:v.legacyUntil>t,visible:!this.concealed(v,this.player.team)}
     v.rageUntil=v.guardUntil=v.weakenedUntil=v.sprintUntil=0
     if(v===this.player||v===this.input.lock?.target)this.input.lock=null
+    v.oak=v.vault=null;v.vaultSpeed=v.vaultSlow=0
     v.magma=v.tremor=null;v.ramHits=v.slamSlow=v.dryadSlow=v.nextBolt=v.winds=0
     v.charge=v.valiantUntil=v.whirlUntil=v.launchedUntil=0
     v.holyMark=null
@@ -628,7 +630,7 @@ export class Match{
   useCommon(u,aim){
     const t=this.time,key=u.common
     if(this.winner!==null||!alive(u)||u.commonReady>t)return false
-    if(u.star?.returnAt>t)return false
+    if(u.vault||u.oak||u.star?.returnAt>t)return false
     if(key!=='cleanse'&&(u.stun>t||u.silence>t||u.beam>t))return false
     const skill=commonSkills[key]
     if(!skill)return false
@@ -753,7 +755,7 @@ export class Match{
       return true
     }
     if(!alive(u)||id!==129&&(u.stun>t||u.silence>t)||u.beam>t||!u.ranks[i])return false
-    if(u.tremor&&i!==0)return false
+    if(u.oak||u.vault||u.tremor&&i!==0)return false
     if(id===538&&u.star?.returnAt>t&&i!==2)return false
     if(id===110&&i===2&&u.volley)return scatter(this,u)
     const bonusCast=this.canRecast(u,i)
@@ -770,6 +772,7 @@ export class Match{
     const nearby=()=>this.enemies(u,11).filter(e=>!buildings(e)&&!this.concealed(e,u.team))
     let target
     if(useLock)target=chosen
+    else if(id===174&&i===2)target=vaultTarget(this,u,aim)
     else if(id===166&&i===2)target=excaliburTarget(this,u,aim)
     else if(id===169&&i===2)target=this.enemies(u,30).filter(e=>e.hero&&!this.concealed(e,u.team))
       .sort((a,b)=>dist(a,u)-dist(b,u))[0]
@@ -777,7 +780,7 @@ export class Match{
       const priority=e=>(e.hero?-12:0)+dist(u,e)
       target=nearby().sort((a,b)=>priority(a)-priority(b))[0]
     }else target=this.target(u,16)
-    if(id===166&&i===2){
+    if((id===166||id===174)&&i===2){
       if(!target){
         if(u===this.player)this.notice('No enemy hero in range')
         return false
@@ -790,7 +793,6 @@ export class Match{
     }
     let v=aim|| (target?dir(u,target):u.face)
     const start=pos(u),color=u.team?'#ff8e62':'#7beaff'
-    if(id===174&&i===2&&(!target||!target.hero||dist(u,target)>12))return false
     const cost=bonusCast&&id===538?0:u.hero.cost[i]
     if(u.mana<cost){
       if(u===this.player)this.notice('Not enough mana')
@@ -823,7 +825,7 @@ export class Match{
         u.blaze=u.blazeUntil>this.time?Math.min(10,u.blaze+1):1
         u.blazeUntil=this.time+3
       }
-      this.hurt(u,e,damage,magic||u.hero.role==='Mage'||u.hero.role==='Support'||id===537||(id===169&&i===1),pure)
+      if(damage>0)this.hurt(u,e,damage,magic||u.hero.role==='Mage'||u.hero.role==='Support'||id===537||(id===169&&i===1),pure)
       if(id===109&&alive(e)){
         e.stacksMagic=e.captivated>this.time?Math.min(3,e.stacksMagic+1):1
         e.captivated=this.time+3
@@ -978,9 +980,8 @@ export class Match{
         castYing(this,u,i,{start,v,hit,dash,shift,repeat:bonusCast})
         break
       case 174:
-        if(!i)line(18,1.7,2.6)
-        if(i===1)protectingWinds(this,u)
-        if(i===2){hit(target,2,.7,2);dash(-5);u.frenzy=t+4;this.later(u,.22,()=>hit(target,2))}
+        castYu(this,u,i,{target,v,hit})
+        break
     }
     return true
   }
@@ -1002,7 +1003,7 @@ export class Match{
     const rush=u.hero?.id===153?pursuit(this,u,v)*(u.fadeSpeed>t?1+chaseBonus(u):1):1
     const winds=u.winds>t?1.16+.04*u.ranks[1]:1
     const speed=rush*winds*(u.hero?markedSpeed(this,u):1)*(u.valiantUntil>t?1.3:1)*wing*boost*blaze*haste*charge*(u.volley?.end>t?1.2:1)
-    const slow=(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
+    const slow=(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
       (u.chill>t?1-.15*u.chillStacks:1)*(u.slow>t?.55:1)
     const movement=(sprint?(1+slow)/2:slow)*(u.slow>t?1:u.hasteUntil>t?1.45:u.breeze>t?1.25:1)
     travel(u,v,dt*u.speed*speed*movement*(u.rush>t?1+.2*(u.rush-t):1)*(u.hymn>t?1+.175*(u.hymn-t):1)*(u.healSpeed>t?1.15:1))
@@ -1096,6 +1097,7 @@ export class Match{
     for(const job of work)if(job.u.life===job.life){
       if(job.at<=t)job.fn();else this.queue.push(job)
     }
+    advanceYu(this,dt)
     if(this.sunArrows.length)this.sunArrows=this.sunArrows.filter(a=>advanceSun(this,a,dt))
     for(const s of this.shots){
       if(!alive(s.v)||s.v.life!==s.life){s.done=true;continue}
@@ -1216,7 +1218,7 @@ export class Match{
           u.face={x:Math.cos(heading),y:Math.sin(heading)}
         }
       }
-      if(u.tremor||u.magma||t<u.stun||t<u.beam||u.star?.returnAt>t||this.portal.channel?.u===u)continue
+      if(u.vault||u.oak||u.tremor||u.magma||t<u.stun||t<u.beam||u.star?.returnAt>t||this.portal.channel?.u===u)continue
       if(u===this.player){
         if(this.input.move.x||this.input.move.y||this.input.attack)this.input.order=null
         if(this.input.order)this.followOrder(dt)
