@@ -22,26 +22,25 @@ const reverse=v=>({x:-v.x,y:-v.y})
 const alive=u=>u.hp>0
 const home=t=>lanes[1][8*t]
 const buildings=u=>u.kind==='tower'||u.kind==='base'
-const laneFor={152:1,123:0,112:2,114:2,117:0,153:0,106:1,109:1,166:0,142:1,169:2,105:2,538:0,174:2,167:0}
+const laneFor={'Clash Lane':0,'Mid Lane':1,'Farm Lane':2,Roaming:2,Jungle:0}
 export class Match{
-  constructor(pick,settings={},onSound=null){
+  constructor(pick,settings={},onSound=null,pool=heroes){
     this.onSound=onSound
     this.settings=settings
     this.seed=12345
     this.time=0;this.units=[];this.fx=[];this.shots=[];this.queue=[];this.score=[0,0];this.wave=0;this.winner=null
     this.input={move:{x:0,y:0},attack:false,aim:null}
+    const allies=teamFor(pick,pool)
+    const opponents=pool.filter(h=>!allies.includes(h))
+    const teams=[allies,teamFor(opponents.find(h=>h.lane==='Farm Lane'),opponents)]
     for(const team of [0,1]){
       this.add(team,'base',home(team),6800,290,10)
       lanes.forEach((path,lane)=>{
         for(let tier=1;tier<=3;tier++)
           Object.assign(this.add(team,'tower',path[team?8-tier:tier],2650,325,11),{lane,tier})
       })
-      const roster=teamFor(team?heroes[5]:pick)
-      const assigned=new Set()
-      roster.forEach((hero,i)=>{
-        let lane=laneFor[hero.id]
-        if(i>=3)lane=[0,1,2].find(n=>!assigned.has(n))??lane
-        assigned.add(lane)
+      teams[team].forEach((hero,i)=>{
+        const lane=laneFor[hero.lane]
         const spawn=shift(home(team),unit(team?-1:1,team?1:-1),6)
         spawn.x+=(i-2)*1.6;spawn.y+=(i-2)*1.6
         const u=this.add(team,'hero',spawn,hero.hp,hero.atk,hero.range)
@@ -627,8 +626,9 @@ export class Match{
     const v=u.camp||this.target(u,u.hero?14:8)
     if(v){
       const d=dist(u,v)
-      if(u.hero&&!buildings(v)&&t>u.busy&&d<(u.range>5?12:7)){
-        for(const i of [2,0,1])if(this.cast(u,i,dir(u,v)))return
+      if(u.hero?.id===153&&v.hero&&d>8&&!u.hiddenUntil&&!u.fade)this.shadow(u)
+      if(u.hero&&(!buildings(v)||u.hero.id===114)&&t>u.busy&&d<(u.range>5?12:7)){
+        for(const i of [2,0,1])if(this.cast(u,i,[152,112,117,123].includes(u.hero.id)?null:dir(u,v)))return
       }
       if(d<=(u.empowered>t?7:u.range))this.attack(u,v)
       else this.walk(u,dir(u,waypoint(u,v)),dt)

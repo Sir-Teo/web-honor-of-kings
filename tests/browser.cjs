@@ -43,6 +43,8 @@ async function main(){
       await hero.tap()
       const name=await hero.textContent()
       assert.equal(await p.locator('.bio h1').textContent(),name)
+      const portraits=sel=>p.locator(sel).evaluateAll(nodes=>nodes.map(n=>n.src))
+      const lineup=await portraits('.ally img')
       const iconCount=[0,3,3,3,3,0,0,2,0][n]||0
       assert.equal(await p.locator('.skills img').count(),iconCount)
       for(const skill of await p.locator('.skills button').all())await skill.tap()
@@ -106,6 +108,8 @@ async function main(){
       await p.tap('#score')
       assert.equal(await p.locator('.you .gear img').count(),n===0?0:1)
       assert.equal(await p.locator('.board>div').count(),10)
+      assert.deepEqual(await portraits('.board:first-child>div>img'),lineup)
+      assert.equal(new Set(await portraits('.board>div>img')).size,10)
       assert.match(await p.locator(".board .you").textContent(),/gold.*0 . 0 . 0.*dmg/s)
       await p.tap('#resume')
       await p.setViewportSize({width:height,height:width})

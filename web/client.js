@@ -1,7 +1,7 @@
 import {commonSkills,recommended} from './common.js'
 import {sound,unlock,stopSounds,voiced} from './audio.js'
 import {lobby,settings} from './lobby.js'
-import {heroes,teamFor,art,action,skillIcon} from './heroes.js'
+import {heroes,draftPool,teamFor,art,action,skillIcon} from './heroes.js'
 import {loadBody,motion,animate} from './models.js'
 import * as T from './lib/three.module.min.js'
 
@@ -22,6 +22,7 @@ function help(){
 }
 function home(){lobby(root,dialog,pick,draft,help)}
 function draft(library=false){
+  const pool=draftPool()
   root.className='draft'
   root.innerHTML=`<header><button class="back">‹ Lobby</button><strong>${library?'Heroes':'Hero Selection'}</strong><button class="help" aria-label="Controls">?</button></header>
   <div class="stage" aria-label="Drag to turn hero"></div>
@@ -82,7 +83,7 @@ function draft(library=false){
     root.querySelector('.roster [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'})
     root.querySelector('.team').innerHTML=library?
       `<h3>BASE STATS</h3><div class="stats">Health <b>${h.hp}</b>Attack <b>${h.atk}</b>Mana <b>${h.mana||'—'}</b>Range <b>${h.range>5?'Ranged':'Melee'}</b></div>`:
-      '<h3>YOUR TEAM</h3>'+teamFor(h).map((ally,i)=>`<article class="ally"><img src="${art(ally)}"><div>${i?ally.name:'You'}<small>${ally.lane}</small></div></article>`).join('')
+      '<h3>YOUR TEAM</h3>'+teamFor(h,pool).map((ally,i)=>`<article class="ally"><img src="${art(ally)}"><div>${i?ally.name:'You'}<small>${ally.lane}</small></div></article>`).join('')
     bio.innerHTML=`<h1 class="${h.name.length>10?'long':''}">${h.name}</h1><div class="role">${h.role} &nbsp; · &nbsp; ${h.lane}</div><div class="skills">${h.skills.map(([name],i)=>`<button title="${name}" aria-label="${name}">${skillIcon(h,i)||'QER'[i]}</button>`).join('')}</div><div id="description"></div>`
     const buttons=bio.querySelectorAll('button')
     function info(i){
@@ -127,7 +128,7 @@ function draft(library=false){
     try{
       const {start}=await import('./battle.js')
       dispose()
-      start(root,dialog,pick,()=>draft(),current())
+      start(root,dialog,pick,()=>draft(),current(),pool)
     }catch(err){console.error(err);b.textContent='Retry';b.disabled=false}
   }
 }

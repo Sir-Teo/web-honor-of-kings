@@ -30,9 +30,17 @@ export const heroes=[
   {id:153,cdStep:[0,.4,3],mana:480,cost:[30,60,80],name:'Gao Changgong',role:'Assassin',lane:'Jungle',hp:3460,atk:196,range:3.3,
    skills:[['Split',5,'Slash nearby foes and strike one again. Use Shadow in battle to enter stealth.'],['Sling',8,'Mark and slow enemies with a dagger. A follow-up hit stuns and heals you. Marks detonate after 3 seconds.'],['Strike',24,'Leave stealth and dash through enemies, dealing physical damage.']]}
 ]
-export function teamFor(pick){
+export function draftPool(random=Math.random){
+  const pool=heroes.slice()
+  for(let i=pool.length-1;i>0;i--){
+    const j=Math.floor(random()*(i+1))
+    const h=pool[i];pool[i]=pool[j];pool[j]=h
+  }
+  return pool
+}
+export function teamFor(pick,pool=heroes){
   const roster=new Map([[pick.lane,pick]])
-  for(const h of heroes)if(!roster.has(h.lane))roster.set(h.lane,h)
+  for(const h of pool)if(!roster.has(h.lane))roster.set(h.lane,h)
   return [...roster.values()]
 }
 export const art=h=>'./assets/'+h.id+'.png'

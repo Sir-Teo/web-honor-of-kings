@@ -8,11 +8,11 @@ import {field} from './field.js'
 import {art,skillIcon} from './heroes.js'
 
 const time=t=>[Math.floor(t/60),Math.floor(t%60)].map(x=>String(x).padStart(2,'0')).join(':')
-export async function start(root,dialog,pick,leave,common){
+export async function start(root,dialog,pick,leave,common,pool){
   const g=new Match(pick,settings,(key,volume)=>{
     if(/^\d/.test(key)&&!voiced.has(Number(key.split('-')[0])))return
     sound(key,volume*.35)
-  }),p=g.player
+  },pool),p=g.player
   p.common=common
   const spell=commonSkills[common]
   const events=new AbortController(),signal=events.signal
@@ -78,7 +78,7 @@ export async function start(root,dialog,pick,leave,common){
       '<button id="replay">Play again</button><button id="leave">Hero selection</button>')
     dialog.querySelector('#leave').onclick=quit
     dialog.querySelector('#replay').onclick=()=>{
-      stopSounds();events.abort();cancelAnimationFrame(raf);view.dispose();dialog.close();start(root,dialog,pick,leave,common)
+      stopSounds();events.abort();cancelAnimationFrame(raf);view.dispose();dialog.close();start(root,dialog,pick,leave,common,pool)
     }
   }
   function shop(){

@@ -70,7 +70,9 @@ test('a tower finish credits the most recent hero attacker',()=>{
 })
 
 test('Wukong blocks a control spell and spends a mark on his leap attack',()=>{
-  const g=new Match(heroes.find(h=>h.id===167)),p=g.player
+  // Draft Xiao Qiao first so Angela is available for the opposing team.
+  const pool=heroes.slice().sort((a,b)=>Number(b.id===106)-Number(a.id===106))
+  const g=new Match(heroes.find(h=>h.id===167),{},null,pool),p=g.player
   const mage=g.heroes.find(u=>u.team&&u.hero.id===142)
   Object.assign(p,{x:50,y:50,level:4})
   p.points=3;g.autoUpgrade(p)
