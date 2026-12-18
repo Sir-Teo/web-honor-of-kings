@@ -1,4 +1,4 @@
-import {support} from './rewards.js'
+import {support,disable} from './rewards.js'
 import {castHalberd} from './lu-bu.js'
 import {castIce} from './zhaojun.js'
 // Remove the physical control state and its animation together. The per-target
@@ -23,7 +23,7 @@ const structure=e=>e.kind==='tower'||e.kind==='base'
 
 export function mechHit(g,u,e,damage,stun){
   if(e.invulnerable>g.time||structure(e)&&g.locked(e))return
-  if(stun&&!(e.indomitable>g.time))e.stun=Math.max(e.stun,g.time+(structure(e)?1.2:1))
+  if(stun&&!(e.indomitable>g.time))disable(g,u,e,g.time+(structure(e)?1.2:1))
   g.hurt(u,e,damage)
   if(structure(e))restore(g,u,280)
 }
@@ -40,7 +40,7 @@ export function scatter(g,u){
   for(const foe of g.enemies(u,5)){
     if(structure(foe)||foe.invulnerable>g.time||foe.indomitable>g.time)continue
     foe.dread=g.time+2
-    foe.stun=Math.max(foe.stun,g.time+.5)
+    disable(g,u,foe,g.time+.5)
   }
   for(let j=0;j<count;j++){
     const angle=j*2*Math.PI/count

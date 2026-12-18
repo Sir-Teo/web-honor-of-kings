@@ -1,3 +1,4 @@
+import {disable} from './rewards.js'
 import {dist,restore} from './kits.js'
 import {open} from './nav.js'
 import {reach,shape} from './aim.js'
@@ -47,7 +48,7 @@ export function chargeStrike(g,u,v){
 
 export function chargeImpact(g,u,v){
   if(!v.hp||structure(v))return
-  if(!(v.indomitable>g.time))v.silence=Math.max(v.silence,g.time+1.25)
+  if(!(v.indomitable>g.time))disable(g,u,v,g.time+1.25,'silence')
   if(v.hero)v.holyMark={owner:u,until:g.time+5}
   g.effect('ring',v,v,gold,.3,2)
 }
@@ -80,7 +81,7 @@ export function castArthur(g,u,i,{aim,target,dash,hit}){
       markedHit(g,u,e)
     }
     if(!(e.indomitable>t)){
-      e.stun=Math.max(e.stun,t+.5)
+      disable(g,u,e,t+.5)
       e.launchedUntil=t+.5;e.launchDuration=.5
     }
   }

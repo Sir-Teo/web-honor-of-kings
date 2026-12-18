@@ -1,3 +1,4 @@
+import {disable} from './rewards.js'
 import {intercept} from './projectiles.js'
 import {restore} from './kits.js'
 
@@ -39,7 +40,7 @@ function affect(g,b,center,radius,damage,slow=0){
     const duration=(b.ultimate?1:2)*(e.rageUntil>g.time?.85:1)
     if(b.ultimate){
       e.lapseSlow=g.time+duration
-      e.silence=Math.max(e.silence,g.time+1)
+      disable(g,b.u,e,g.time+1,'silence')
       if(e.beam>g.time){e.beam=g.time;e.busy=g.time}
     }else{
       e.timeSlow=g.time+duration

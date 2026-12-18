@@ -1,4 +1,4 @@
-import {contribute,awardDefeat,support} from './rewards.js'
+import {contribute,awardDefeat,support,disable} from './rewards.js'
 import {castSong,triggerHymn,hymnSpeed,advanceNotes,supportTeam} from './cai-yan.js'
 import {castTime,advanceTimeShots,timeReduction,timeSpeed} from './sun-bin.js'
 import {activeCall,signalTarget} from './signals.js'
@@ -365,11 +365,11 @@ export class Match{
     const t=this.time
     const ringArmor=arenaDefense(v,t)
     if(u.hero?.id===117&&!buildings(v)&&!(v.stoneUntil>t||v.indomitable>t)&&this.sample([true,false])){
-      v.petrifiedUntil=t+.75;v.stun=Math.max(v.stun,v.petrifiedUntil);v.stoneUntil=t+8
+      v.petrifiedUntil=t+.75;disable(this,u,v,v.petrifiedUntil);v.stoneUntil=t+8
     }
     if(v.dagger?.owner===u&&!v.dagger.triggered){
       v.dagger.triggered=true
-      if(!(v.indomitable>t))v.stun=Math.max(v.stun,t+1)
+      if(!(v.indomitable>t))disable(this,u,v,t+1)
       if(alive(u))restore(this,u,350)
     }
     if(u.hero?.id===152){
@@ -715,7 +715,7 @@ export class Match{
         for(const v of this.enemies(u,skill.radius)){
           if(buildings(v)||v.boss||v.indomitable>t||v.invulnerable>t)continue
           const duration=v.rageUntil>t?.85:1
-          v.stun=Math.max(v.stun,t+.75*duration)
+          disable(this,u,v,t+.75*duration)
           v.slow=Math.max(v.slow,t+duration)
           endRecall(v)
           cancelPortal(this,v)
@@ -838,8 +838,7 @@ export class Match{
       if(blockSkill(this,e))return
       if(stun&&!(e.indomitable>this.time)){
         const end=this.time+stun*(e.rageUntil>this.time?.85:1)
-        contribute(this,u,e,100*(end-Math.max(e.stun,this.time)),'control')
-        e.stun=Math.max(e.stun,end)
+        disable(this,u,e,end)
       }
       if(slow&&!(e.indomitable>this.time))e.slow=Math.max(e.slow,this.time+slow*(e.rageUntil>this.time?.85:1))
       if(id===142){

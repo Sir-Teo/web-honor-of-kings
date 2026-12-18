@@ -56,6 +56,20 @@ async function run(){
       assert.ok(await p.evaluate(()=>document.querySelector('.report').scrollWidth<=innerWidth))
       assert.ok(await p.evaluate(()=>document.querySelector('.results').scrollWidth<=innerWidth))
       await press('#resume')
+      await p.evaluate(()=>{
+        const ally=game.heroes[1]
+        ally.hp-=300
+        game.player.common='heal'
+        game.useCommon(game.player)
+        game.hurt(ally,game.heroes[8],1e6)
+      })
+      await p.waitForFunction(()=>game.player.assists===1)
+      await press('#score')
+      await press('[data-panel="3"]')
+      const assisted=await p.locator('.combat-log li').first().innerText()
+      assert.match(assisted,/Support/)
+      assert.match(assisted,/100g/)
+      await press('#resume')
       await p.evaluate(()=>game.hurt(game.heroes[7],game.player,1e6))
       await p.waitForSelector('#announcement .red')
       assert.match(await p.textContent('#status'),/Respawn/)

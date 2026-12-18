@@ -146,3 +146,32 @@ test('History restores payout amounts and support attribution, accepts older rec
   assert.equal(restoreReport(saved).combatLog[0].payouts,undefined)
   assert.deepEqual(restoreReport(saved).combatLog[0].assists,[p.hero])
 })
+
+test('The Stun common skill earns an assist without damage, excluding immune or already disabled heroes',()=>{
+  const {g,p,a,v,w,hit}=setup()
+  const immune=g.heroes[7]
+  immune.indomitable=2
+  w.silence=3
+  p.common='stun'
+  assert.equal(g.useCommon(p),true)
+  assert.equal(p.damage,0)
+  assert.equal(v.stun,.75)
+  assert.equal(w.stun,.75)
+  assert.equal(immune.stun,0)
+  for(const target of [v,w,immune])hit(a,target)
+  assert.equal(p.assists,1)
+  assert.deepEqual(g.combatLog.map(e=>e.assists.length),[1,0,0])
+})
+
+test('Contribution bonus counts health lost to the victim but excludes control suffered',()=>{
+  for(const damage of [false,true]){
+    const {g,p,a,v,hit}=setup()
+    v.hp=1000
+    if(damage)hit(v,p,200)
+    else contribute(g,v,p,200,'control')
+    hit(p,v,450)
+    hit(a,v)
+    const bonus=g.combatLog[0].payouts.find(row=>row.bonus)
+    assert.equal(bonus.id,(damage?p:a).hero.id)
+  }
+})

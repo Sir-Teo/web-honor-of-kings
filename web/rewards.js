@@ -22,6 +22,15 @@ export function contribute(g,u,v,amount,kind='damage'){
   if(kind==='damage')v.lastAttacker=u
 }
 
+// Only credit the additional time an enemy cannot use skills. Simultaneous
+// knock-ups, stuns and silences must not earn the same duration twice.
+export function disable(g,u,v,end,key='stun'){
+  if(!v.hp)return
+  const before=Math.max(g.time,v.stun||0,v.silence||0)
+  contribute(g,u,v,100*(end-before),'control')
+  v[key]=Math.max(v[key]||0,end)
+}
+
 export function bounty(v){
   const step=v.bountyStep||0
   return Math.min(600,Math.max(20,200+step*(step>0?50:25)))
@@ -35,10 +44,11 @@ export function awardDefeat(g,v,source){
     if(!prune(events,g.time).length)continue
     credit(h,sum(events))
     const taken=h.attackers.get(v)
-    if(taken)credit(h,sum(prune(taken,g.time)))
+    if(taken)credit(h,sum(prune(taken,g.time).filter(e=>e.kind==='damage')))
   }
   const last=v.lastAttacker
-  const killer=source.hero?source:last&&v.attackers.get(last)?.some(e=>e.kind==='damage')?last:null
+  const recentHit=v.attackers.get(last)?.some(e=>e.kind==='damage')
+  const killer=source.hero?source:recentHit?last:null
   v.attackers.clear()
   v.helpers.clear()
   v.lastAttacker=null
