@@ -573,6 +573,14 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(warning)$('#buffs').insertAdjacentHTML('beforeend',`<span class="danger">${warning}</span>`)
     if(p.dagger)$('#buffs').insertAdjacentHTML('beforeend',`<span class="danger">Sling ${Math.ceil(p.dagger.until-g.time)}s</span>`)
     if(p.jungle?.limit)$('#buffs').insertAdjacentHTML('beforeend',`<span>Hunter ${p.hunts}/${p.jungle.limit}</span>`)
+    if(pick.id===193){
+      const ready=p.empowered>g.time
+      basic.classList.toggle('empowered',ready)
+      basic.setAttribute('aria-label',ready?'Attack · Blade Tempest dash':'Attack')
+      for(const [key,label] of [['summoning','Summoning'],['armorUntil','Armor'],['brand','Vortex Brand'],['empowered','Dash']]){
+        if(p[key]>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>${label} ${Math.ceil(p[key]-g.time)}s</span>`)
+      }
+    }
     if(pick.id===114){
       const ready=p.slam>g.time
       basic.classList.toggle('empowered',ready)

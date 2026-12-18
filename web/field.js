@@ -1,6 +1,6 @@
 import {hammerEffects} from './hammer-effects.js'
 import {cameraRig} from './camera.js'
-import {splitFan} from './fan.js'
+import {splitFan,vortexBlade} from './fan.js'
 import {repairRate,repairing} from './structures.js'
 import {lightBody,shadowStage} from './lighting.js'
 import {landing} from './lu-bu.js'
@@ -135,8 +135,13 @@ export async function field(root,game,report=()=>{}){
         if(u.sideObjective){
           const keys=u===game.sprite?['Idle','Dead']:['Idle','Run','Stun','Dead']
           await Promise.all(keys.map(async a=>body.clips[a]=await motion(id,a)))
-        }else await Promise.all(['Idle',u.boss?'Spell1':'Run',...(u.hero?basicAttacks(id):['Atk1']),...(id===153?['Atk5','Spell3_1','Spell3_2']:[]),...(id===114?mechClips:[]),...(id===110?['Spell3_2','Spell3_3','Spell3_4']:[]),...(id===105?['Atk1_Suit','Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell2_Idle']:[]),...(id===169?['Atk2']:[]),...(id===537?['Atk2','Atk4']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===538?['Spell4_Run','Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3']:[]),...(id===167?['Idle_Home','Run1_01','Home_Stop','Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),...(u.hero||u.wild?['Dead','Stun']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
+        }else await Promise.all(['Idle',u.boss?'Spell1':'Run',...(u.hero?basicAttacks(id):['Atk1']),...(id===153?['Atk5','Spell3_1','Spell3_2']:[]),...(id===114?mechClips:[]),...(id===110?['Spell3_2','Spell3_3','Spell3_4']:[]),...(id===105?['Atk1_Suit','Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell2_Idle']:[]),...(id===169?['Atk2']:[]),...(id===537?['Atk2','Atk4']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Atk2_Suit','Atk3_Suit','Spell2_1','Spell2_1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===538?['Spell4_Run','Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3']:[]),...(id===167?['Idle_Home','Run1_01','Home_Stop','Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),...(u.hero||u.wild?['Dead','Stun']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
         body.scale.multiplyScalar(u===game.sprite?2:u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.wild?1.2:u.buff?1.5:1.25)
+        if(id===193){
+          body.blades=[body.normal,body.suit].map(vortexBlade)
+          scene.add(...body.blades)
+          body.dashRoot=Object.values(body.bones).find(b=>b.name==='Bip001')
+        }
         if(id===106){
           body.fan=splitFan(body)
           scene.add(body.fan)
@@ -288,6 +293,11 @@ export async function field(root,game,report=()=>{}){
       lighting?.follow(cx,cy)
       const visible=u=>Math.abs(u.x-cx)<w/2/s+6&&Math.abs(u.y-cy)<h/2/s/aspect+9
       for(const [u,m] of models){
+        if(m.blades){
+          const b=u.blade,show=b?.x!=null&&visible(b)&&inSight(game,b,player.team)
+          m.blades[0].updateFlight(b,t,show&&!b.armored)
+          m.blades[1].updateFlight(b,t,show&&b.armored)
+        }
         if(m.fan)m.fan.updateFlight(u.fan,t,u.fan?.x!=null&&visible(u.fan)&&inSight(game,u.fan,player.team))
         if(u.hero?.id===153)fadeBody(m,u.hiddenUntil>t?.36:u.fade>t?.36+.64*(u.fade-t)/1.5:1)
         if(m.double){
@@ -352,7 +362,6 @@ export async function field(root,game,report=()=>{}){
           if(u.hero?.id===193){
             const armored=defeat?defeat.armored:u.armorUntil>t
             setArmor(m,armored)
-            if(armored&&['Atk2','Atk3'].includes(a))a='Atk1'
             if(armored&&m.clips[a+'_Suit'])a+='_Suit'
           }
           const legacy=defeat?defeat.legacy:u.legacyUntil>t,wings=!defeat&&!stunned&&u.volley?.end>t
@@ -384,10 +393,11 @@ export async function field(root,game,report=()=>{}){
             }
           }
           const clip=(legacy?m.legacyClips:m.clips)[a]
-          if(u.hero&&u.attackAt!=null&&/^Atk[123](_Suit)?$/.test(a)){
+          if(u.hero&&u.attackAt!=null&&(/^Atk[123](_Suit)?$/.test(a)||m.blades&&a.startsWith('Spell2_1'))){
             const fraction=(t-u.attackAt)/Math.max(.01,u.busy-u.attackAt)
             elapsed=Math.min(.999,fraction)*(clip.rows.length-1)/clip.rate
           }
+          if(m.blades&&/^Spell[12](_Suit)?$/.test(a))elapsed=Math.min(.999,elapsed/.65)*(clip.rows.length-1)/clip.rate
           if(a.startsWith('Atk4_')&&u.hero?.id===167)elapsed*=2.4
           if(a==='Spell1'&&u.oakMotion)elapsed=(t-u.oakMotion.start)*u.oakMotion.rate
           if(a==='Spell3'&&u.vault)elapsed=t-u.vault.start
@@ -398,6 +408,8 @@ export async function field(root,game,report=()=>{}){
           if(defeat&&elapsed>(clip.rows.length-1)/clip.rate+.35){m.visible=false;continue}
           // Fit each minion's wind-up to the attack window.
           animate(m,clip,u.skin&&a==='Atk1'?elapsed*(clip.rows.length-1)/clip.rate/.5:elapsed,legacy||wings,!!defeat)
+          // Both follow-up clips dip Bip001 below the floor around frame 5.
+          if(m.dashRoot&&a.startsWith('Spell2_1'))m.dashRoot.position.y=Math.max(.55,m.dashRoot.position.y)
           // Compress only the excess height so the apex clears the HUD.
           if(m.leapRoot&&a==='Spell3_1'){
             const root=m.leapRoot.position

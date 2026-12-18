@@ -1,3 +1,4 @@
+import {armorAttack,armorBlock} from './kaizer.js'
 import {shadowCooldown,shadowInfo} from './gao.js'
 import {mechDamage,mechShield,mechSlow,mechSpeed,repairAmount} from './liu-shan.js'
 import {hammerDamage,hammerSlow,earthShield,spinShield,spinSpeed} from './wuyan.js'
@@ -59,6 +60,11 @@ function stats(g){
   const p=g.player
   const list=[['Health',Math.ceil(p.hp)+' / '+p.max]]
   if(p.maxMana)list.push(['Mana',Math.floor(p.mana)+' / '+p.maxMana])
+  if(p.hero.id===193){
+    if(p.armorUntil>g.time)list.push(['Armor attack','+'+armorAttack(p,g.time)],['Damage blocked per hit',armorBlock(p)])
+    if(p.brand>g.time)list.push(['Attack and movement speed','+'+Math.round(p.brandRate*100)+'%'])
+    if(p.ranks[1]&&g.time>=p.combatUntil)list.push(['Blade Tempest','+1% HP and MP per second'])
+  }
   if(p.hero.id===174){
     const tier=yuTier(p,g.time)
     list.push(['Attack speed bonus',+(100*yuSpeed(p,g.time)).toFixed(1)+'%'],

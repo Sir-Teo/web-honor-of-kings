@@ -167,12 +167,14 @@ function draft(library=false){
   const observer=new ResizeObserver(resize)
   observer.observe(stage)
   let press,combo=0,request=0
+  const suitActive=()=>pick.id===193&&performance.now()>=armorAt&&performance.now()<armorAt+8000
   async function previewAttack(){
     if(!renderer)return
     const token=++request,sequence=basicAttacks(pick.id)
-    const clip=await motion(pick.id,sequence[combo++%sequence.length])
+    const suit=suitActive()
+    const clip=await motion(pick.id,sequence[combo++%sequence.length]+(suit?'_Suit':''))
     if(token!==request||!stage.isConnected)return
-    shadowAt=Infinity;overchargeDemo=null;armorAt=Infinity;preview=clip;played=performance.now()
+    shadowAt=Infinity;overchargeDemo=null;if(!suit)armorAt=Infinity;preview=clip;played=performance.now()
     if(voiced.has(pick.id))sound(pick.id+'-attack')
   }
   stage.onpointerdown=e=>{
@@ -210,7 +212,7 @@ function draft(library=false){
     const armored=now>=armorAt&&now<armorAt+(model.openWing?4570:8000)
     if(model.suit)setArmor(model,armored)
     const alternate=armored&&(!!model.transformed||!!model.openWing)
-    animate(model,alternate?armoredIdle:preview||idle,alternate?(now-armorAt)/1000:preview?Math.max(0,t):now/1000,alternate)
+    animate(model,alternate?armoredIdle:preview||(armored?armoredIdle:idle),alternate?(now-armorAt)/1000:preview?Math.max(0,t):now/1000,alternate)
     if(pick.id===153)fadeBody(model,1-.64*Math.max(0,Math.min(1,(now-shadowAt)/1500,(4300+shadowAt-now)/500)))
     renderer.render(scene,camera)
   })
@@ -248,11 +250,12 @@ function draft(library=false){
       }
       sound(skillAudio(h.id)?h.id+'-'+i:'select')
       const demo=h.id===114&&i===0
-      const [clip,...follow]=await Promise.all([action(h,i),...(demo?mechClips:[])].map(a=>motion(h.id,a)))
+      const suit=i<2&&suitActive()
+      const [clip,...follow]=await Promise.all([action(h,i)+(suit?'_Suit':''),...(demo?mechClips:[])].map(a=>motion(h.id,a)))
       if(job===request&&token===revision&&b.getAttribute('aria-pressed')==='true'){
         overchargeDemo=demo?follow:null
         preview=clip;played=performance.now()
-        armorAt=i!==2?Infinity:h.id===193?played+1000:h.id===537?played+1500:h.id===110?played+430:Infinity
+        if(!suit)armorAt=i!==2?Infinity:h.id===193?played+1000:h.id===537?played+1500:h.id===110?played+430:Infinity
       }
     })
     releaseHero()
