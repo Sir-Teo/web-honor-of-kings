@@ -1,3 +1,4 @@
+import {recallEffects} from './recall-effects.js'
 import {combatText} from './combat-text.js'
 import {movingCasts} from './garuda.js'
 import {thunderEffects} from './thunder-effects.js'
@@ -69,7 +70,7 @@ export async function field(root,game,report=()=>{}){
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
   const [map,drawHealth,arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),winter&&tex('frost'),winter&&glowSheet('snow'),combatText()])
-  let renderer
+  let renderer,drawRecall
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const active=game.heroes.map(u=>u.hero)
@@ -107,7 +108,7 @@ export async function field(root,game,report=()=>{}){
   const hourglass=new Image()
   if(active.some(h=>h.id===118))hourglass.src='assets/hourglass.png'
   const recallRing=new Image()
-  recallRing.src='assets/map-recall.png'
+  if(!renderer)recallRing.src='assets/map-recall.png'
   const dew=new Image()
   dew.src='assets/skills/dew.png'
   const radar=minimap(mini,map.image,game,portraits)
@@ -127,6 +128,7 @@ export async function field(root,game,report=()=>{}){
     const jobs=[
       ...[...waveTypes.flatMap(type=>[type+0,type+1]),'vanguard','tempest'].map(prepareMinions),
       landscape(scene,map),
+      recallEffects(scene,game).then(draw=>drawRecall=draw),
       ...['tower0','tower1','base0','base1'].map(async k=>props[k]=await prop(k)),
       ...[...game.heroes,...game.camps,game.sprite,game.falcon,...game.bosses,game.storm].map(async u=>{
         const id=u.buff||u.hero.id
@@ -439,6 +441,7 @@ export async function field(root,game,report=()=>{}){
           }
         }
       }
+      drawRecall(hidden,visible)
       renderer.render(scene,camera)
     }else{
       const [x,y]=screen({x:0,y:0})
@@ -573,7 +576,7 @@ export async function field(root,game,report=()=>{}){
         ring(tx,ty,2*s,'#87ebff',3)
       }
     }
-    if(recallRing.naturalWidth)for(const u of game.heroes){
+    if(!renderer&&recallRing.naturalWidth)for(const u of game.heroes){
       if(!(u.recall>t)||u.nimbus||hidden.has(u))continue
       const [x,y]=screen(u)
       ctx.save()
@@ -943,7 +946,7 @@ export async function field(root,game,report=()=>{}){
   }
   function dispose(){
     lighting?.dispose()
-    scene.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.map?.dispose();m.material.dispose();m.skeleton?.dispose()}})
+    scene.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.map?.dispose();m.material.alphaMap?.dispose();m.material.dispose();m.skeleton?.dispose()}})
     renderer?.dispose()
   }
   // Mouse events and the viewport use CSS pixels. Undo the ground projection

@@ -1,3 +1,4 @@
+import {recallDuration} from './recall.js'
 import {combatNumber} from './combat-text.js'
 import {castGaruda,advanceFeathers,wingSpeed,scatter,keenFeathers,clearDread,flee} from './garuda.js'
 import {castDevara,advanceJudgment,advanceThunder,thunderAttack} from './devara.js'
@@ -45,7 +46,7 @@ import {heroes,teamFor,action,basicAttacks} from './heroes.js'
 
 import {lanes,onPath,advanceFlight,deployNearest} from './shadow.js'
 export {lanes}
-export const recallDuration=7
+export {recallDuration} from './recall.js'
 export const recoveryCooldown=60
 export function unit(x,y){
   const d=Math.hypot(x,y)||1
@@ -1296,10 +1297,11 @@ export class Match{
         if(u.nimbus)advanceNimbus(u,t)
         if(u.recall&&t>=u.recall){
           if(u.nimbus)u.landedAt=t
+          else u.returnedAt=t
           endRecall(u)
           Object.assign(u,u.spawn)
           u.step=u.team?7:1;u.route=null
-          this.effect('ring',u,u,'#75eaff',.5,2.5)
+          if(u.landedAt===t)this.effect('ring',u,u,'#75eaff',.5,2.5)
         }
         if(u.bonus?.regen)restore(this,u,u.bonus.regen*dt/5)
         const fountain=dist(u,home(u.team))<8

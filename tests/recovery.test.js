@@ -1,3 +1,5 @@
+import {recallProgress} from '../web/recall.js'
+import {readFileSync} from 'node:fs'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Match,dist} from '../web/game.js'
@@ -19,11 +21,15 @@ test('Recall clears movement orders, channels for seven seconds and returns to a
   assert.ok(g.toggleRecall(p))
   assert.equal(g.input.order,null)
   assert.equal(p.recall,7)
-  step(209)
+  step(105)
+  assert.ok(Math.abs(recallProgress(p,g.time)-.5)<1e-6)
+  step(104)
   assert.equal(p.x,50)
   step(2)
   assert.equal(p.recall,0)
   assert.equal(dist(p,p.spawn),0)
+  assert.ok(g.time-p.returnedAt<.04)
+  assert.equal(recallProgress(p,g.time),0)
   assert.ok(p.hp>1500)
 })
 
@@ -43,6 +49,7 @@ test('movement, incoming hits, attacking, casting and toggling again cancel Reca
     act(g,p,e)
     step(1)
     assert.equal(p.recall,0)
+    assert.equal(p.returnedAt,undefined)
   }
 })
 
@@ -86,4 +93,24 @@ test('dead or stunned heroes cannot start either action and full heroes preserve
   p.stun=0;p.hp=p.max;p.mana=p.maxMana
   assert.equal(g.recover(p),false)
   assert.equal(p.recoveryReady,0)
+})
+
+test('APK recall meshes have valid UVs, triangles and animation frames through completion',()=>{
+  const {models,effects}=JSON.parse(readFileSync('web/assets/recall.json'))
+  for(const {position,uv,index} of Object.values(models)){
+    assert.equal(position.length/3,uv.length/2)
+    assert.ok(index.length>0&&index.length%3===0)
+    assert.ok(index.every(i=>i>=0&&i<position.length/3))
+  }
+  for(const [key,{parts,rate}] of Object.entries(effects)){
+    assert.ok(parts.column)
+    for(const [name,part] of Object.entries(parts)){
+      assert.ok(models[name])
+      assert.ok(part.frames.length>(key==='channel'?7:1)*rate)
+      assert.ok(part.frames.every(row=>row.every(Number.isFinite)))
+    }
+  }
+  assert.equal(effects.channel.parts.column.frames[0][3],0)
+  assert.ok(effects.channel.parts.lift.frames[208][4]<0)
+  assert.equal(effects.arrival.parts.column.frames.at(-1)[3],0)
 })

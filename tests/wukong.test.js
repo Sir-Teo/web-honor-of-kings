@@ -100,6 +100,7 @@ test('Nimbus travels to the fountain with a second press and preserves a late re
     assert.equal(u.x,u.spawn.x)
     assert.equal(u.y,u.spawn.y)
     assert.equal(u.landedAt,g.time)
+    assert.equal(u.returnedAt,undefined)
   }
 })
 test('Interrupting Nimbus over blocked terrain lands on the last open ground',()=>{

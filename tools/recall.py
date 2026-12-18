@@ -13,8 +13,8 @@ def export_recall():
         def pack(rows):return [round(x,6) for row in rows for x in row]
         models[name]=dict(position=pack(h.m_Vertices),uv=pack(h.m_UV0),
             index=[i for group in h.get_triangles() for tri in group for i in tri])
-    # Compatible vertical fade and light streak masks matched visually in the APK.
-    data=source('recall-column.png','4b1c2435b9b8aacd')
+    # Compatible vertical light and lift masks matched visually in the APK.
+    data=source('recall-column.png','cd7299417f34112d')
     image=Image.frombytes('RGBA',(64,64),texture2ddecoder.decode_etc2a8(data,64,64),'raw','BGRA')
     image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/'recall-column.png')
     image=astc(source('recall-lift.png','d831a0d48af6b403'),128,128,(6,6))

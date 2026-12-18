@@ -1,3 +1,4 @@
+import {recallProgress} from './recall.js'
 import {smiteThreshold} from './common.js'
 import {brush} from './vision.js'
 
@@ -70,6 +71,11 @@ export async function healthBars(game){
     }else if(u.maxMana)bar(ctx,'Battle_BuleMp',0,20*k,186*k*u.mana/u.maxMana,8*k)
     else if(u.hero.id===105)bar(ctx,'Battle_YellowShieldHp',0,20*k,186*k*u.spirit/100,8*k)
     if(marked)timer(0,31*k,186*k)
+    if(u.recall>t){
+      const y=(marked?40:32)*k
+      bar(ctx,'Battle_bgMp',0,y,186*k,5)
+      bar(ctx,'Battle_Img_Continuous_CastingBar',0,y,186*k*recallProgress(u,t),5)
+    }
     ctx.textAlign='center';ctx.fillStyle='white'
     ctx.font='bold '+Math.max(10,25*k)+'px HoK'
     ctx.fillText(u.level,-26*k,21*k)
