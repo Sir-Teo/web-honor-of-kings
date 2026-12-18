@@ -9,7 +9,7 @@ for(const hero of heroes)test(hero.name+' actions, cooldowns and animation data'
   Object.assign(p,{x:50,y:50})
   Object.assign(enemy,{x:52,y:50})
   assert.equal(g.cast(p,2),false)
-  p.level=4
+  p.level=4;p.points=3;g.autoUpgrade(p)
   for(const i of [0,1,2]){
     assert.ok(g.cast(p,i))
     assert.equal(g.cast(p,i),false)
@@ -73,6 +73,8 @@ test('Wukong blocks a control spell and spends a mark on his leap attack',()=>{
   const g=new Match(heroes.find(h=>h.id===167)),p=g.player
   const mage=g.heroes.find(u=>u.team&&u.hero.id===142)
   Object.assign(p,{x:50,y:50,level:4})
+  p.points=3;g.autoUpgrade(p)
+  mage.level=2;mage.points=1;g.autoUpgrade(mage)
   Object.assign(mage,{x:53,y:50})
   g.cast(p,0)
   g.cast(mage,1,{x:-1,y:0})

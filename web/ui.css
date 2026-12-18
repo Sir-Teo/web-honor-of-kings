@@ -117,3 +117,5 @@ dialog button{margin-top:10px}
 .azure{color:#83d4ff}.crimson{color:#ff9974}
 @media(max-width:650px){#buffs{top:12%;left:65%}}
 .spell.empty:not(.cool){border-color:#4089bf;background:#081e38cc;color:#83ccff}
+.spell i{position:absolute;bottom:-.65em;left:50%;transform:translateX(-50%);line-height:1;font:normal 12px sans-serif;color:var(--gold);text-shadow:0 1px 2px black;pointer-events:none}
+#combat .upgrade{width:max(29px,calc(.5 * var(--b)));transform:translate(calc(-.84 * var(--b)),calc(-.66 * var(--b)));background:linear-gradient(#fff4b9,#dfa149);border:1px solid #fffbd1;color:#5d3e12;box-shadow:0 2px 6px #0009;padding:0;font:bold 22px/1 sans-serif;z-index:1}

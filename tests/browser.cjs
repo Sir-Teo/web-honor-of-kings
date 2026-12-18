@@ -17,16 +17,32 @@ async function main(){
       const name=await hero.textContent()
       assert.equal(await p.locator('.bio h1').textContent(),name)
       for(const skill of await p.locator('.skills button').all())await skill.tap()
+      // Supply three levels' worth of XP in the test page to exercise upgrades.
+      await p.evaluate(async()=>{
+        const {Match}=await import('./game.js')
+        const tick=Match.prototype.tick
+        Match.prototype.tick=function(dt){
+          if(!this.time)this.player.xp=480
+          tick.call(this,dt)
+        }
+      })
       await p.tap('.confirm button')
       await p.waitForSelector('.loading',{state:'detached'})
       await p.waitForSelector('#score b')
+      await p.tap('.upgrade.s2')
+      await p.keyboard.press('2')
+      await p.waitForFunction(()=>document.querySelector('.spell.s1 i').textContent==='•')
+      assert.equal(await p.locator('.spell.s2 i').textContent(),'•')
+      await p.tap('.upgrade.s0')
+      await p.waitForFunction(()=>document.querySelector('.spell.s0 i').textContent==='••')
+      assert.equal(await p.locator('.upgrade:visible').count(),0)
       const cdp=await p.context().newCDPSession(p)
       async function center(selector,id){
         const b=await p.locator(selector).boundingBox()
         return {x:b.x+b.width/2,y:b.y+b.height/2,id}
       }
       const touch=(type,touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
-      const stick=await center('#stick',1),skill=await center('.s0',2)
+      const stick=await center('#stick',1),skill=await center('.spell.s0',2)
       await touch('touchStart',[stick])
       stick.y-=35
       await touch('touchMove',[stick])

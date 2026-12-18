@@ -14,7 +14,8 @@ export async function start(root,dialog,pick,leave){
     <button id="score" aria-label="Scoreboard"></button><button id="pause" aria-label="Pause"></button>
     <div id="stick"><img src="assets/stick.png"></div>
     <div id="combat"><button id="attack" aria-label="Attack"></button>
-    ${pick.skills.map(([name],i)=>`<button class="spell s${i}" aria-label="${name}"><span></span><small>${'QER'[i]}</small></button>`).join('')}</div>
+    ${pick.skills.map(([name],i)=>`<button class="spell s${i}" aria-label="${name}"><span></span><small>${'QER'[i]}</small><i></i></button>
+      <button hidden class="upgrade s${i}" aria-label="Upgrade ${name}">+</button>`).join('')}</div>
     <button id="recall">Recall</button><div id="status"></div><div id="buffs"></div>
     <section class="loading"><img src="assets/logo.png"><h2>5v5</h2>
     ${[0,1].map(t=>`<div>${g.heroes.filter(u=>u.team===t).map(u=>`<img src="${art(u.hero)}">`).join('')}</div>`).join('')}
@@ -61,7 +62,7 @@ export async function start(root,dialog,pick,leave){
   }).join('')
   function options(){
     menu(g.winner===null?'Paused'+(p.maxMana?' · '+Math.floor(p.mana)+' / '+p.maxMana+' MP':pick.id===105?' · Battle Spirit '+Math.floor(p.spirit)+'%':''):(g.winner?'Defeat':'Victory')+' · '+time(g.time),
-      g.winner===null?'<p>Clear the towers in one lane to expose the enemy crystal. Stay behind your minions to avoid tower fire.</p>'+pick.skills.map(([n,c,d],i)=>`<p><b>${'QER'[i]} · ${n}</b> &nbsp; ${c}s${p.maxMana?' · '+pick.cost[i]+' MP':''}<br>${d}</p>`).join(''):'<section class="boards">'+scores()+'</section>',
+      g.winner===null?'<p>Clear the towers in one lane to expose the enemy crystal. Stay behind your minions to avoid tower fire.</p>'+pick.skills.map(([n,c,d],i)=>`<p><b>${'QER'[i]} · ${n}</b> &nbsp; Rank ${p.ranks[i]} · ${+g.cooldown(p,i).toFixed(2)}s${p.maxMana?' · '+pick.cost[i]+' MP':''}<br>${d}</p>`).join(''):'<section class="boards">'+scores()+'</section>',
       '<button id="replay">Play again</button><button id="leave">Hero selection</button>')
     dialog.querySelector('#leave').onclick=quit
     dialog.querySelector('#replay').onclick=()=>{
@@ -107,6 +108,8 @@ export async function start(root,dialog,pick,leave){
       mouseAim=unit(x,y)
     }
   }
+  const upgrades=[...root.querySelectorAll('.upgrade')]
+  upgrades.forEach((b,i)=>b.onclick=()=>g.upgrade(p,i))
   skills.forEach((b,i)=>{
     b.onpointerdown=e=>{
       if(aimOwner!=null)return
@@ -118,7 +121,9 @@ export async function start(root,dialog,pick,leave){
       g.input.preview=Math.hypot(x,y)>12?unit(x,y):null
     }
     b.onpointerup=e=>{
-      if(e.pointerId===aimOwner&&!paused)g.cast(p,i,g.input.preview)
+      if(e.pointerId!==aimOwner||paused)return
+      if(!p.ranks[i])g.upgrade(p,i)
+      else g.cast(p,i,g.input.preview)
     }
     b.onlostpointercapture=e=>{if(e.pointerId===aimOwner){aimOwner=null;g.input.preview=null}}
   })
@@ -128,6 +133,7 @@ export async function start(root,dialog,pick,leave){
     const k=e.key.toLowerCase()
     if(k==='escape'){e.preventDefault();options();return}
     held.add(k)
+    if(['1','2','3'].includes(k))g.upgrade(p,Number(k)-1)
     if(k==='b')shop()
     if(k==='f')$('#recall').click()
     if(k==='tab')$('#score').click()
@@ -156,8 +162,10 @@ export async function start(root,dialog,pick,leave){
       const cd=Math.ceil(p.cd[i]-g.time)
       const empty=p.mana<pick.cost[i]
       b.classList.toggle('empty',empty)
-      b.firstChild.textContent=i===2&&p.level<4?'Lv. 4':cd>0?cd:empty?'MP':'QER'[i]
-      b.classList.toggle('cool',cd>0||i===2&&p.level<4)
+      upgrades[i].hidden=!g.canUpgrade(p,i)
+      b.lastElementChild.textContent='•'.repeat(p.ranks[i])
+      b.firstChild.textContent=!p.ranks[i]?(g.canUpgrade(p,i)?'QER'[i]:i===2?'Lv. 4':'Lv. 2'):cd>0?cd:empty?'MP':'QER'[i]
+      b.classList.toggle('cool',cd>0||!p.ranks[i])
     })
     $('#buffs').innerHTML=['azure','crimson'].filter(k=>p[k]>g.time)
       .map(k=>`<span class="${k}">${k} ${Math.ceil(p[k]-g.time)}s</span>`).join('')

@@ -49,7 +49,7 @@ export class Match{
         const u=this.add(team,'hero',spawn,hero.hp,hero.atk,hero.range)
         Object.assign(u,{hero,lane,spawn,speed:hero.range>5?6.9:7.5,interval:.76,
           mana:hero.mana,maxMana:hero.mana,spirit:0,combatUntil:0,
-          gold:300,level:1,xp:0,kills:0,deaths:0,assists:0,damage:0,attackers:new Map(),bag:[],cd:[0,0,0],drain:0,haste:1,
+          ranks:[1,0,0],points:0,autoAt:0,gold:300,level:1,xp:0,kills:0,deaths:0,assists:0,damage:0,attackers:new Map(),bag:[],cd:[0,0,0],drain:0,haste:1,
           shield:0,shieldUntil:0,ult:0,recall:0,action:'Idle',busy:0,retreat:false})
         if(!team&&!i)this.player=u
       })
@@ -209,9 +209,32 @@ export class Match{
       this.shots.push({u,v:target,life:target.life,...pos(u),damage:power*(v===target?1:.65),speed:u.range>4?30:55})
     }
   }
+  canUpgrade(u,i){
+    if(u.points<1||!Number.isInteger(i)||i<0||i>2)return false
+    const limit=i===2?Math.floor(u.level/4):Math.min(6,Math.ceil(u.level/2))
+    return u.ranks[i]<limit
+  }
+  upgrade(u,i){
+    if(!this.canUpgrade(u,i))return false
+    u.points--;u.ranks[i]++
+    if(u===this.player)this.notice(u.hero.skills[i][0]+' · Rank '+u.ranks[i])
+    return true
+  }
+  autoUpgrade(u){
+    while(u.points>0){
+      const i=[2,0,1].find(i=>this.canUpgrade(u,i))
+      if(i===undefined)break
+      this.upgrade(u,i)
+    }
+  }
+  cooldown(u,i){
+    const rank=Math.max(1,u.ranks[i])
+    const base=u.hero.skills[i][1]-u.hero.cdStep[i]*(rank-1)
+    return base*u.haste*(u.azure>this.time?.8:1)
+  }
   cast(u,i,aim=null){
     const t=this.time
-    if(!alive(u)||u.stun>t||u.silence>t||u.cd[i]>t||u.beam>t||i===2&&u.level<4)return false
+    if(!alive(u)||u.stun>t||u.silence>t||u.cd[i]>t||u.beam>t||!u.ranks[i])return false
     const target=this.target(u,16)
     const v=aim|| (target?dir(u,target):u.face)
     const start=pos(u),color=u.team?'#ff8e62':'#7beaff'
@@ -223,8 +246,8 @@ export class Match{
     }
     u.mana-=u.hero.cost[i]
     u.recall=0;u.face=v;u.action=action(u.hero,i);u.busy=t+.65
-    u.cd[i]=t+u.hero.skills[i][1]*u.haste*(u.azure>t?.8:1)
-    const power=u.atk+u.level*13
+    u.cd[i]=t+this.cooldown(u,i)
+    const power=(u.atk+u.level*13)*(1+.09*(u.ranks[i]-1))
     const hit=(e,m,stun,slow)=>{
       if(buildings(e)||e.invulnerable>this.time)return
       if(e.shroud>this.time){
@@ -422,8 +445,12 @@ export class Match{
           const capacity=Math.round(u.hero.mana*(1+(u.level-1)/14))
           if(alive(u)){u.hp+=230;u.mana+=capacity-u.maxMana}
           u.maxMana=capacity
-          if(u===this.player)this.notice('Level '+u.level+(u.level===4?' · Ultimate ready':''))
+          if(!u.points)u.autoAt=t+6
+          u.points++
+          if(u===this.player)this.notice('Level '+u.level+' · Upgrade a skill')
+
         }
+        if(u.points&&(u!==this.player||t>=u.autoAt))this.autoUpgrade(u)
         if(!alive(u)&&t>=u.deadUntil)Object.assign(u,u.spawn,{hp:u.max,mana:u.maxMana,step:u.team?7:1,retreat:false})
         if(!alive(u))continue
         if(t>u.shieldUntil)u.shield=0

@@ -14,7 +14,7 @@ test('failed casts leave mana, recall and cooldown untouched',()=>{
   assert.equal(g.cast(p,0),true)
   assert.equal(p.mana,0)
   const yu=play(174)
-  yu.player.level=4
+  yu.player.level=4;yu.player.points=3;yu.autoUpgrade(yu.player)
   assert.equal(yu.cast(yu.player,2),false)
   assert.equal(yu.player.mana,600)
 })
@@ -59,4 +59,39 @@ test('Lian Po builds spirit, reduces damage and recovers out of combat',()=>{
   assert.equal(p.hp,p.max-330)
   assert.ok(g.cast(p,0))
   assert.equal(p.maxMana,0)
+})
+
+test('skill points gate casting and higher ranks shorten cooldowns',()=>{
+  const g=play(142),p=g.player
+  assert.equal(g.cast(p,1),false)
+  assert.equal(g.upgrade(p,1),false)
+  p.xp=140
+  g.tick(.01)
+  assert.equal(p.points,1)
+  assert.equal(g.upgrade(p,0),false)
+  assert.ok(g.upgrade(p,1))
+  assert.equal(g.upgrade(p,1),false)
+  assert.ok(g.cast(p,1))
+  p.xp=160
+  g.tick(.01)
+  assert.equal(g.upgrade(p,2),false)
+  assert.ok(g.upgrade(p,1))
+  assert.equal(g.cooldown(p,1),9.6)
+  assert.equal(p.cd[1],10.01)
+})
+
+test('automatic allocation spends fifteen points with ultimate at levels 4, 8 and 12',()=>{
+  for(const hero of heroes){
+    const g=play(hero.id),p=g.player
+    for(let level=2;level<=15;level++){
+      p.xp=120+p.level*20
+      g.tick(.01)
+      assert.equal(p.points,1)
+      g.time=p.autoAt
+      g.tick(.01)
+      assert.equal(p.points,0)
+      assert.equal(p.ranks[2],Math.floor(level/4))
+    }
+    assert.deepEqual(p.ranks,[6,6,3])
+  }
 })
