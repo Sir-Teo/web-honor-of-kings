@@ -22,3 +22,33 @@ test('tower pads, spawns and lanes are reachable',()=>{
   assert.ok(m.units.every(u=>open(u.x,u.y)))
   assert.equal(m.units.filter(u=>u.kind==='tower').length,18)
 })
+
+test('ground orders go around walls and stop on arrival or manual input',()=>{
+  const g=new Match(heroes[0]),p=g.player
+  g.bot=()=>{}
+  Object.assign(p,{x:6,y:40})
+  const goal={x:16,y:40}
+  g.order(goal)
+  for(let i=0;i<240&&g.input.order;i++)g.tick(1/30)
+  assert.ok(dist(p,goal)<.4)
+  assert.equal(g.input.order,null)
+  g.order({x:6,y:40})
+  g.input.move={x:0,y:1}
+  g.tick(1/30)
+  assert.equal(g.input.order,null)
+})
+
+test('attack orders follow visible targets, attack in range and end on lost vision',()=>{
+  const g=new Match(heroes[0]),p=g.player,e=g.heroes[5]
+  g.bot=()=>{}
+  Object.assign(p,{x:50,y:50})
+  Object.assign(e,{x:56,y:50})
+  g.order(e,e)
+  for(let i=0;i<25;i++)g.tick(1/30)
+  assert.ok(p.x>50&&e.hp<e.max)
+  e.hiddenUntil=10
+  g.tick(1/30)
+  assert.equal(g.input.order,null)
+  g.order(e,e)
+  assert.equal(g.input.order,null)
+})

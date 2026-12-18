@@ -143,6 +143,12 @@ export async function field(root,game,report=()=>{}){
     }
     const [left,top]=screen({x:0,y:0})
     radar.draw(ctx,left,top,100*s,100*s*aspect)
+    const order=game.input.order
+    if(order?.goal){
+      const [gx,gy]=screen(order.goal)
+      ring(gx,gy,s*(.65+.12*Math.sin(t*9)),'#8fffea',2)
+      ring(gx,gy,s*.22,'#c1fff1',2)
+    }
     for(const u of game.units){
       if(hidden.has(u))continue
       const color=u.boss?'#edbaff':u.buff?(u.buff==='azure'?'#63baff':'#ff8849'):u===player?'#a9ff6b':colors[u.team],small=u.kind==='minion'
@@ -155,6 +161,8 @@ export async function field(root,game,report=()=>{}){
           ctx.drawImage(portraits[u.hero.id],x-1.5*s,y-1.8*s,3*s,4.67*s);ctx.restore()
         }else{ctx.fillStyle=color;ctx.fillRect(x-s*.5,y-s*.5,s,s)}
       }
+      if(order?.target===u||game.input.hover===u)
+        ring(x,y,(u.kind==='minion'?1.1:2.1)*s,order?.target===u?'#ff5544':'#ffcc76',2.5)
       if(u.azure>t)ring(x,y,1.8*s,'#3298ff',3)
       if(u.crimson>t)ring(x,y,2*s,'#ff5827',3)
       if(u===player||u.shield>0)ring(x,y,1.65*s,u.shield?'#9bfaff':'#eeffa9',2)
@@ -200,9 +208,21 @@ export async function field(root,game,report=()=>{}){
     const aim=game.input.preview
     if(aim&&!game.input.cancel)drawAim(ctx,screen(player),s,aspect,game.input.shape,aim,player)
   }
+  function pickEnemy(x,y){
+    let best=null,distance=Infinity
+    for(const u of game.units){
+      if(u.team===player.team||hidden.has(u))continue
+      const small=u.kind==='minion',structure=u.kind==='tower'||u.kind==='base'
+      const [px,py]=screen(u,small?.6:structure?2:1)
+      const r=Math.max(11,s*(small?.9:structure||u.boss?2.2:1.35))
+      const d=Math.hypot(px-x,py-y)
+      if(d<=r&&d<distance&&game.canFocus(u)){best=u;distance=d}
+    }
+    return best
+  }
   function dispose(){
     scene.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.map?.dispose();m.material.dispose();m.skeleton?.dispose()}})
     renderer?.dispose()
   }
-  return {render,resize,dispose,aim:(x,y)=>({x:x-w/2+(cx-player.x)*s,y:(y-h/2)/aspect+cy*s-player.y*s})}
+  return {render,resize,dispose,pickEnemy,aim:(x,y)=>({x:x-w/2+(cx-player.x)*s,y:(y-h/2)/aspect+cy*s-player.y*s})}
 }

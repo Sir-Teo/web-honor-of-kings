@@ -144,6 +144,42 @@ export class Match{
     }
     if(d.focus)this.attack(d,d.focus)
   }
+  order(point,target=null){
+    const u=this.player
+    if(!alive(u))return
+    this.input.order=null
+    u.route=null
+    if(target){
+      if(!this.canFocus(target))return
+      this.input.order={target,life:target.life}
+    }else{
+      const goal={x:clamp(point.x),y:clamp(point.y)}
+      // Snap clicks on terrain to a walkable edge facing the player.
+      const back=dir(goal,u)
+      for(let i=0;i<20&&!open(goal.x,goal.y);i++)Object.assign(goal,shift(goal,back,.25))
+      if(!open(goal.x,goal.y))return
+      this.input.order={goal}
+    }
+    u.recall=0
+  }
+  canFocus(e){
+    return e.hp>0&&e.team!==this.player.team&&!e.returning&&
+      !this.concealed(e,this.player.team)&&!(buildings(e)&&this.locked(e))
+  }
+  followOrder(dt){
+    const u=this.player,order=this.input.order,e=order.target
+    if(e&&(e.life!==order.life||!this.canFocus(e))){this.input.order=null;return}
+    const goal=e||order.goal
+    if(dist(u,goal)<=(e?(u.empowered>this.time?7:u.range):.32)){
+      if(e)this.attack(u,e)
+      else this.input.order=null
+      return
+    }
+    const from=pos(u)
+    this.walk(u,dir(u,waypoint(u,goal)),dt)
+    order.stuck=dist(from,u)<.001?(order.stuck||0)+dt:0
+    if(order.stuck>.5)this.input.order=null
+  }
   target(u,r){
     let best=null,cost=Infinity
     for(const v of this.enemies(u,r)){
@@ -268,6 +304,7 @@ export class Match{
       if(u.fury>t&&!pure&&!buildings(v))this.hurt(u,v,v.max*.02,false,true)
       return dealt
     }
+    if(v===this.player||v===this.input.order?.target)this.input.order=null
     v.flux=null;v.bomb?.()
     if(v.armorHealth){v.max-=v.armorHealth;v.armorHealth=0;v.armorUntil=0}
     v.life++;this.reveal(v);v.dagger=null;v.captivated=0;v.mark=null;v.burn=null
@@ -840,7 +877,9 @@ export class Match{
       if(buildings(u)){this.defend(u);continue}
       if(t<u.stun||t<u.beam)continue
       if(u===this.player){
-        this.walk(u,this.input.move,dt)
+        if(this.input.move.x||this.input.move.y||this.input.attack)this.input.order=null
+        if(this.input.order)this.followOrder(dt)
+        else this.walk(u,this.input.move,dt)
         if(this.input.attack)this.attack(u,this.target(u,u.empowered>t?7:u.range))
       }else this.bot(u,dt)
     }
