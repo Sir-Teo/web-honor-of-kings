@@ -1,3 +1,4 @@
+import {breakdown} from './recap-ui.js'
 import {finishRecap} from './recap.js'
 import {art} from './heroes.js'
 import {bossName} from './river.js'
@@ -61,5 +62,6 @@ export function combatReport(g,time){
       <b>${e.title}</b>
       <div>${portrait(e.victim)}<span>${e.victim.name}</span></div>
       ${e.assists.length?`<small>Assists &nbsp; ${e.assists.map(h=>h.name).join(' · ')}</small>`:''}
+      ${e.recap?`<details><summary>Death recap</summary>${breakdown(e.recap)}</details>`:''}
     </li>`).join('')+'</ol>'
 }

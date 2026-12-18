@@ -1,3 +1,4 @@
+import {breakdown} from './recap-ui.js'
 import {arenaDefense} from './lu-bu.js'
 import {frostPenalty} from './zhaojun.js'
 import {recordMatch} from './history.js'
@@ -63,7 +64,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       <button hidden class="upgrade s${i}" aria-label="Upgrade ${name}">+</button></div>`).join('')}</div>
     <button id="common" style="--icon:url(assets/skills/common-${common}.png)" aria-label="${spell.name}" title="G · ${spell.name}">${spell.name}</button><button id="recovery" aria-label="Recovery" title="H · Recover health and mana for 5s"></button><button id="recall" aria-label="Recall"></button>
     <div id="keys"><b>WASD</b> Move<br><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu${settings.portraits?'<br><b>L</b> Cycle target':''}</div>
-    </div><div id="announcement" role="status" aria-live="polite"></div><div id="status"></div><div id="buffs"></div>
+    </div><div id="announcement" role="status" aria-live="polite"></div><div id="status"><span></span><button hidden id="deathRecap">Death recap</button></div><div id="buffs"></div>
     ${loading(g)}`
   let view,raf,paused=true,last=performance.now(),acc=0,mapOwner,joystick,pendingAttack,aimOwner,mouseAim
   const attackPointers=new Map(),held=new Set(),skills=[...root.querySelectorAll('.spell')]
@@ -137,6 +138,19 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   function resume(){
     if(g.winner!==null)return
     dialog.close();last=performance.now();paused=false
+  }
+  const recapButton=$('#deathRecap')
+  const recapOpen=()=>dialog.open&&dialog.querySelector('.liveRecap')
+  const countdown=()=>'Respawn in '+Math.max(0,Math.ceil(p.deadUntil-g.time))
+  recapButton.onclick=()=>{
+    if(paused||p.hp||!g.lastRecap)return
+    clear()
+    dialog.innerHTML=`<section class="liveRecap">
+      <header><h2>Death recap</h2><span>${countdown()}</span><button aria-label="Close">×</button></header>
+      ${breakdown(g.lastRecap)}
+    </section>`
+    dialog.querySelector('button').onclick=resume
+    dialog.showModal()
   }
   function showScores(){
     paused=true;clear();stopSounds()
@@ -345,6 +359,11 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   window.addEventListener('keydown',e=>{
     if(paused||e.metaKey||e.ctrlKey||e.altKey)return
     const k=e.key.toLowerCase()
+    if(k==='k'&&!p.hp){
+      if(!e.repeat)recapOpen()?resume():recapButton.click()
+      return
+    }
+    if(recapOpen())return
     if(k==='tab'||e.code==='Space'||k==='escape')e.preventDefault()
     if(e.repeat)return
     if(k==='p'&&!portal.hidden){portal.click();return}
@@ -436,6 +455,10 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     portraits.update(aimOwner!=null,dragTarget)
     view.render()
     if(g.winner!==null){recordMatch(g);showScores();if(g.winner===0)sound('clear');return}
+    if(recapOpen()){
+      if(p.hp)resume()
+      else dialog.querySelector('.liveRecap header span').textContent=countdown()
+    }
     if(now<nextHud)return
     nextHud=now+100
     announce()
@@ -557,7 +580,8 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     recall.setAttribute('aria-label',label)
     if(p.recall>g.time)recall.style.setProperty('--progress',100*(1-(p.recall-g.time)/(p.nimbus?.duration||recallDuration))+'%')
     const channel=p.nimbus?'Nimbus Cloud':canFly?(desktop()?'F again to fly':'Tap Recall to fly'):'Recalling'
-    $('#status').textContent=!p.hp?'Respawn in '+Math.ceil(p.deadUntil-g.time):p.recall?channel+' · '+Math.ceil(p.recall-g.time):g.until>g.time?g.message:''
+    recapButton.hidden=!!p.hp||!g.lastRecap
+    $('#status span').textContent=!p.hp?countdown():p.recall?channel+' · '+Math.ceil(p.recall-g.time):g.until>g.time?g.message:''
   }
   frame(last)
 }

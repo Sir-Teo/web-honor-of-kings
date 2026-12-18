@@ -43,6 +43,8 @@ The exporter matches vertex streams against the combined bounds of each mesh’s
 
 Run `node server.js` and open http://127.0.0.1:4180/ or the host computer's LAN address. The server only needs the web directory. No game service, account, or network download is required. This mode has one human and nine local bots.
 
+While waiting to respawn, press **K** or tap **Death recap**. The match keeps running and the panel closes on respawn. Reopen any of your deaths under **Combat** on the scoreboard or in match history. Inspired by the [damage breakdown in the original game](https://news.17173.com/z/pvp/content/03222021/180524639.shtml), this implementation shows the last ten seconds of health loss, grouped by attacker and damage type. It counts overlapping stun and silence once, from the first recorded hit. The timeline shows the finishing blow even when a different hero gets kill credit.
+
 Open **History** in the lobby to review the last 20 completed 5v5 matches on this browser. Filter by hero to see wins, win rate and MVP awards within that set. Opening a record restores both teams’ final equipment, statistics, objectives and combat log. If browser storage is unavailable, new records last only until the tab reloads.
 
 After a match, open **Statistics → Lead** and drag along the chart or use the arrow keys. The chart compares each team’s unspent gold plus the value of its equipment. It samples every ten seconds, after kills or objectives and at the final score. The three most recent events at the selected time appear with the chart. Run `node tests/history.cjs` to verify reload, navigation and chart interaction.
@@ -89,7 +91,7 @@ Arthur uses the [published skill values and directional charge behavior](https:/
 
 The first ability starts at rank 1. Spend skill points with the gold + buttons or 1, 2 and 3. The ultimate can be upgraded at levels 4, 8 and 12. When enabled, after six seconds automatic allocation prioritizes the ultimate and then the first skill. F starts or cancels Recall, H uses Recovery, B opens equipment, Tab displays the score and Escape pauses.
 
-Run `node --test tests/*.test.js` for the simulation and asset tests. With Chrome and Playwright, `node tests/desktop.cjs` checks keyboard and mouse controls and `node tests/storm.cjs` advances the match clock to exercise both Tempest Dragon pits and rewards. Run `node tests/audio.cjs` with Playwright and Chrome to verify playback, pause and saved mute. With Playwright and Chrome available, run `node tests/browser.cjs` against the running server to exercise the lobby, preference persistence, hero details, all twenty-one draft choices, touch input, purchases, score, rotation, replay and exit.
+Run `node --test tests/*.test.js` for the simulation and asset tests. With Chrome and Playwright, `node tests/recap.cjs` checks desktop and touch death recaps. Also, `node tests/desktop.cjs` checks keyboard and mouse controls and `node tests/storm.cjs` advances the match clock to exercise both Tempest Dragon pits and rewards. Run `node tests/audio.cjs` with Playwright and Chrome to verify playback, pause and saved mute. With Playwright and Chrome available, run `node tests/browser.cjs` against the running server to exercise the lobby, preference persistence, hero details, all twenty-one draft choices, touch input, purchases, score, rotation, replay and exit.
 
 ## Equipment
 
