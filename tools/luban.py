@@ -32,3 +32,5 @@ def export_luban():
     image=Image.frombytes('RGBA',(64,64),texture2ddecoder.decode_etc2a8(data,64,64),'raw','BGRA')
     image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/'luban-grenade.png')
     texture('luban-air.png','b330023f01b06cd6',64,64)
+    # Both LOD3 effects use glow layers. This warm ETC2 particle is a visual match.
+    texture('luban-glow.png','7fcc94f4cd959d24',64,64)

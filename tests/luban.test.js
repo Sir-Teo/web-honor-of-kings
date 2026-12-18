@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {barrageReady} from '../web/luban.js'
+import {barrageReady,bombFlight} from '../web/luban.js'
 import {clearSlows} from '../web/traits.js'
 
 const east={x:1,y:0}
@@ -111,4 +111,39 @@ test('Fourth shot readies a piercing barrage scaling with level and attack equip
   assert.equal(u.action,'Atk3')
   assert.equal(e.hp,4000-3*(140+275))
   assert.equal(barrageReady(u),false)
+})
+
+test('Grenade flight snapshots the release and impact points before Luban moves',()=>{
+  const {g,u,advance}=setup()
+  g.cast(u,0,{...east,distance:8})
+  const b=g.bombs[0]
+  u.x=34
+  const start=bombFlight(b,b.release),mid=bombFlight(b,b.release+.15),end=bombFlight(b,b.at)
+  assert.equal(start.x,40)
+  assert.equal(mid.x,44)
+  assert.equal(end.x,48)
+  assert.ok(start.dz>0&&end.dz<0&&mid.z>start.z&&end.z<start.z)
+  advance(9)
+  assert.equal(g.bombs.length,0)
+})
+
+test('Air Support shell drops from the release position and lands on the original warning',()=>{
+  const {g,u,e,advance}=setup()
+  e.x=48
+  g.cast(u,2,east)
+  advance(1)
+  const b=g.bombs[0],ship=g.airships[0]
+  const start=bombFlight(b,b.release)
+  assert.equal(start.x,ship.x)
+  assert.equal(start.dz,0)
+  e.x=53
+  advance(6)
+  assert.ok(ship.x>start.x)
+  assert.equal(bombFlight(b,b.release).x,start.x)
+  const falling=bombFlight(b,g.time),end=bombFlight(b,b.at)
+  assert.ok(falling.z<start.z&&falling.z>end.z&&end.dz<falling.dz)
+  assert.equal(end.x,48)
+  advance(8)
+  assert.equal(g.bombs.length,0)
+  assert.equal(e.hp,4000)
 })

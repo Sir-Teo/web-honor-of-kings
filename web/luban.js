@@ -3,6 +3,7 @@ import {intercept} from './projectiles.js'
 import {blockSkill} from './wukong.js'
 
 const enemies=(g,u,center,r)=>g.enemies(u,r,center).filter(e=>e.kind!=='tower'&&e.kind!=='base')
+export const barrageShape={kind:'line',reach:12,width:1.3}
 export const barrageReady=u=>u.barrage||u.hits>=4
 
 export function suppress(g,u){
@@ -13,15 +14,16 @@ export function suppress(g,u){
   u.action='Atk3'
   u.barrage=false;u.hits=0
   const start={x:u.x,y:u.y},v=u.face
-  const end={x:u.x+12*v.x,y:u.y+12*v.y}
+  const {reach,width}=barrageShape
+  const end={x:u.x+reach*v.x,y:u.y+reach*v.y}
   const base=70+5*(u.level-1),ratio=.045+(u.bonus?.attack||0)*.0001
   const other=120+.5*u.atk
   for(let n=0;n<3;n++)g.later(u,n*.15,()=>{
     if(u.stun>g.time)return
     g.effect('arrow',start,end,'#ffe598',.18)
-    for(const e of g.enemies(u,12,start)){
+    for(const e of g.enemies(u,reach,start)){
       const x=e.x-start.x,y=e.y-start.y
-      if(x*v.x+y*v.y>=0&&Math.abs(x*v.y-y*v.x)<1.3)
+      if(x*v.x+y*v.y>=0&&Math.abs(x*v.y-y*v.x)<width)
         g.hurt(u,e,e.hero?base+e.max*ratio:other,false,false,false,'Strafe')
     }
   })
@@ -51,7 +53,10 @@ function explode(g,b){
 function mark(g,b,center,delay){
   const landing={x:center.x,y:center.y}
   g.effect('seal',landing,landing,b.color,delay,b.kind==='grenade'?3.5:3)
-  g.bombs.push({...b,center:landing,at:g.time+delay})
+  // Snapshot both endpoints. The airship, caster and victim can all move
+  // during the warning window without steering a projectile already in flight.
+  const origin=b.kind==='grenade'?b.u:b
+  g.bombs.push({...b,origin:{x:origin.x,y:origin.y},center:landing,release:g.time,at:g.time+delay})
 }
 
 export function castLuban(g,u,i,{start,v,range,shift,hit,color}){
@@ -105,4 +110,15 @@ export function advanceLuban(g,dt){
     explode(g,b)
     return false
   })
+}
+
+// Time is normalized against the same impact clock that applies splash damage.
+export function bombFlight(b,t){
+  const f=Math.max(0,Math.min(1,(t-b.release)/(b.at-b.release)))
+  const dx=b.center.x-b.origin.x,dy=b.center.y-b.origin.y
+  const grenade=b.kind==='grenade'
+  const start=grenade?1.45:7,end=grenade?.45:.58
+  const lift=grenade?9+Math.hypot(dx,dy)*1.2:start-end
+  return {x:b.origin.x+dx*f,y:b.origin.y+dy*f,z:start+(end-start)*f+lift*f*(1-f),
+    dx,dy,dz:end-start+lift*(1-2*f),f}
 }

@@ -1,3 +1,5 @@
+import {barrageReady,barrageShape} from './luban.js'
+import {lubanEffects} from './luban-effects.js'
 import {recallEffects} from './recall-effects.js'
 import {combatText} from './combat-text.js'
 import {movingCasts} from './garuda.js'
@@ -70,7 +72,7 @@ export async function field(root,game,report=()=>{}){
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
   const [map,drawHealth,arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),winter&&tex('frost'),winter&&glowSheet('snow'),combatText()])
-  let renderer,drawRecall
+  let renderer,drawRecall,drawLuban
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const active=game.heroes.map(u=>u.hero)
@@ -129,6 +131,7 @@ export async function field(root,game,report=()=>{}){
       ...[...waveTypes.flatMap(type=>[type+0,type+1]),'vanguard','tempest'].map(prepareMinions),
       landscape(scene,map),
       recallEffects(scene,game).then(draw=>drawRecall=draw),
+      active.some(h=>h.id===112)&&lubanEffects(scene,game,camera).then(draw=>drawLuban=draw),
       ...['tower0','tower1','base0','base1'].map(async k=>props[k]=await prop(k)),
       ...[...game.heroes,...game.camps,game.sprite,game.falcon,...game.bosses,game.storm].map(async u=>{
         const id=u.buff||u.hero.id
@@ -442,6 +445,7 @@ export async function field(root,game,report=()=>{}){
         }
       }
       drawRecall(hidden,visible)
+      drawLuban?.(visible)
       renderer.render(scene,camera)
     }else{
       const [x,y]=screen({x:0,y:0})
@@ -894,6 +898,21 @@ export async function field(root,game,report=()=>{}){
       ctx.globalAlpha=1
     }
     const aim=game.input.preview
+    if(!aim&&player.hp&&player.hero.id===112&&barrageReady(player)){
+      const from=screen(player)
+      const target=order?.target||game.attackTarget()
+      ctx.save()
+      ctx.globalAlpha=.34
+      drawAim(ctx,from,s,aspect,{kind:'self',reach:barrageShape.reach},player.face,player)
+      if(target&&!hidden.has(target)&&game.canFocus(target)){
+        const x=target.x-player.x,y=target.y-player.y
+        if(Math.hypot(x,y)<=barrageShape.reach){
+          ctx.globalAlpha=.55
+          drawAim(ctx,from,s,aspect,barrageShape,{x,y},player)
+        }
+      }
+      ctx.restore()
+    }
     if(!aim&&player.hp&&player.hero.id===538){
       const form=spearForms[spearCount(player,game.time)]
       if(form){
