@@ -1,3 +1,4 @@
+import {maxLevel,xpNeeded} from './skill-order.js'
 import {recallProgress} from './recall.js'
 import {smiteThreshold} from './common.js'
 import {brush} from './vision.js'
@@ -21,6 +22,10 @@ export function status(u,t){
   if(u.invulnerable>t)return ['Battle_Wudi_Tag','Immune']
   if(u.immune>t)return ['Battle_WuliMianYi_Tag','Physical']
   if(u.indomitable>t)return ['controlled_immunity','Resist']
+}
+
+function leveling(u,player,t){
+  return u.team===player.team&&t-u.levelAt<1.35
 }
 
 export async function healthBars(game){
@@ -78,12 +83,30 @@ export async function healthBars(game){
     }
     ctx.textAlign='center';ctx.fillStyle='white'
     ctx.font='bold '+Math.max(10,25*k)+'px HoK'
+    if(u===player){
+      const progress=u.level===maxLevel?1:Math.min(1,u.xp/xpNeeded(u.level))
+      ctx.save()
+      ctx.beginPath()
+      ctx.moveTo(-26*k,12*k)
+      ctx.arc(-26*k,12*k,30*k,-Math.PI/2,Math.PI*2*progress-Math.PI/2)
+      ctx.closePath()
+      ctx.clip()
+      bar(ctx,'Battle_Experience',-53*k,-15*k,54*k,54*k)
+      ctx.restore()
+    }
     ctx.fillText(u.level,-26*k,21*k)
     const state=status(u,t)
     if(state){
       badge(ctx,state[0],93*k-41,-29,72,26)
       ctx.font='bold 10px HoK'
       ctx.fillText(state[1],93*k+12,-13)
+    }else if(leveling(u,player,t)){
+      const age=t-u.levelAt
+      ctx.globalAlpha=Math.min(1,(1.35-age)*3)
+      bar(ctx,'Battle_Hero_LevelUp',93*k-43,-31-age*5,86,33)
+      ctx.shadowColor='#422600';ctx.shadowBlur=3
+      ctx.font='bold 13px HoK'
+      ctx.fillText('Lv. '+u.level,93*k,-10-age*5)
     }else if(u===player&&brush(player)){
       ctx.shadowColor='black';ctx.shadowBlur=4
       ctx.fillText(game.concealed(u,1-u.team)?'Hidden':'Visible',87*k,-8)
@@ -103,7 +126,7 @@ export function placeBars(entries,player,t){
   const placed=[]
   for(const bar of entries){
     const {u,x,y,width}=bar,k=Math.max(.32,width/186)
-    const top=status(u,t)?30:Math.ceil(17*k)+2,bottom=Math.ceil((u.captivated>t?80:43)*k)+2
+    const top=status(u,t)?30:leveling(u,player,t)?38:Math.ceil(17*k)+2,bottom=Math.ceil((u.captivated>t?80:43)*k)+2
     const neighbors=placed.filter(b=>Math.abs(b.x-x)<246*k)
     const options=[y]
     for(const b of neighbors){

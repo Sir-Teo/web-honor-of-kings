@@ -203,7 +203,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     const item=items[offer.i]
     quick.title=p.preorder?'Preordered · '+items[indexOf(p.preorder)].name+' · '+item.note:item.note
     quick.setAttribute('aria-label',`Buy ${item.name} for ${offer.cost} gold`)
-    quick.innerHTML=`<img src="${item.icon}" alt=""><span>${item.name}<b>${offer.cost} gold</b></span>`
+    quick.innerHTML=`<img src="${item.icon}" alt=""><span><span>${item.name}</span><b>${offer.cost} gold</b></span>`
   }
   // A second finger tapping while the joystick is held won't emit a click.
   quick.onpointerup=e=>{
@@ -328,7 +328,12 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     return x||y?{...unit(x,y),distance:Math.hypot(x,y)}:null
   }
   const upgrades=[...root.querySelectorAll('.upgrade')]
-  upgrades.forEach((b,i)=>b.onclick=()=>g.upgrade(p,i))
+  upgrades.forEach((b,i)=>{
+    b.onclick=()=>{if(!paused)g.upgrade(p,i)}
+    b.onpointerup=e=>{
+      if(e.pointerType==='touch'&&!e.isPrimary&&b.contains(document.elementFromPoint(e.clientX,e.clientY)))b.click()
+    }
+  })
   const commonButton=$("#common")
   commonButton.classList.toggle('smite',common==='smite')
   const casts=[...skills,commonButton]
@@ -524,6 +529,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     updatePortal()
     summonPanel.hidden=!(p.hp&&p.summonUntil>g.time)
     if(!summonPanel.hidden)summonPanel.querySelector('b').textContent=Math.ceil(p.summonUntil-g.time)+'s'
+    const suggested=g.suggestedSkill(p)
     skills.forEach((b,i)=>{
       if(pick.id===537&&i<2){
         const img=b.querySelector('img')
@@ -542,10 +548,14 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       const empty=!extra&&p.mana<pick.cost[i]
       b.classList.toggle('extra',!!extra)
       b.classList.toggle('empty',empty)
-      upgrades[i].hidden=!g.canUpgrade(p,i)
+      const upgrade=upgrades[i]
+      upgrade.hidden=!g.canUpgrade(p,i)
+      upgrade.classList.toggle('suggested',suggested===i)
+      if(suggested===i&&g.settings.auto!==false)upgrade.dataset.seconds=Math.ceil(p.autoAt-g.time)+'s'
+      else if(upgrade.hasAttribute('data-seconds'))delete upgrade.dataset.seconds
       b.lastElementChild.textContent='•'.repeat(p.ranks[i])
       const fallback=desktop()?'QER'[i]:['I','II','III'][i]
-      b.firstChild.textContent=extra?(pick.id===538?'':pick.id===142?'Stop':i===2?'Burst':'Free'):!p.ranks[i]?(g.canUpgrade(p,i)?fallback:i===2?'Lv. 4':'Lv. 2'):cd>0?cd:empty?'MP':b.children.length===4?'':fallback
+      b.firstChild.textContent=extra?(pick.id===538?'':pick.id===142?'Stop':i===2?'Burst':'Free'):!p.ranks[i]?(g.canUpgrade(p,i)?fallback:'Lv. '+Math.max(p.level+1,p.skillOrder.indexOf(i)+1)):cd>0?cd:empty?'MP':b.children.length===4?'':fallback
       b.classList.toggle('cool',cd>0||!p.ranks[i])
       b.classList.toggle('letter',b.firstChild.textContent==='QER'[i])
     })

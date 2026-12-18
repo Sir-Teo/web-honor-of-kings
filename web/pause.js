@@ -1,3 +1,4 @@
+import {xpNeeded,maxLevel} from './skill-order.js'
 import {garudaDamage,wingSpeed,wingShield,featherSlow} from './garuda.js'
 import {thunderDamage,thunderShield,enhancedHeal,enhancedDamage} from './devara.js'
 import {beamShield,cinderSlow,flameDamage} from './angela.js'
@@ -31,7 +32,8 @@ function skillList(g,desktop){
   const state=end=>end>g.time?Math.ceil(end-g.time)+'s left':'Ready'
   const skills=h.skills.map(([title,,text],i)=>{
     const rank=p.ranks[i]
-    const detail=[rank?'Rank '+rank:'Unlock at Lv. '+(i===2?4:2),+g.cooldown(p,i).toFixed(2)+'s cooldown']
+    const detail=[rank?'Rank '+rank:g.canUpgrade(p,i)?'Available':'Planned Lv. '+Math.max(p.level+1,p.skillOrder.indexOf(i)+1),+g.cooldown(p,i).toFixed(2)+'s cooldown']
+    if(g.suggestedSkill(p)===i)detail.push('Suggested upgrade')
     if(h.id===110&&rank){
       detail.push(Math.round(garudaDamage(p,i))+[' per pulse',' damage',' per arrow'][i])
       if(!i)detail.push(Math.round(featherSlow(p)*100)+'% slow')
@@ -119,7 +121,7 @@ function stats(g){
   }
   if(p.hero.id===105)list.push(['Battle Spirit',Math.floor(p.spirit)+'%'])
   if(p.hero.id===537)list.push(['Thunder Resolve',(p.resolve||0)+' / 6'])
-  list.push(['XP',p.level===15?'Max level':Math.floor(p.xp)+' / '+(120+p.level*20)],
+  list.push(['XP',p.level===maxLevel?'Max level':Math.floor(p.xp)+' / '+xpNeeded(p.level)],
     ['Physical attack',p.atk],['Magic attack',Math.round(p.magic||0)],
     ['Physical defense',(p.baseDefense?.armor||0)+(p.bonus?.armor||0)],['Magic defense',Math.max(0,(p.baseDefense?.resist||0)+(p.bonus?.resist||0)-penalty)],
     ['Your bounty',g.firstBlood?bounty(p):300],['Gold available',Math.floor(p.gold)],['Total value',wealth(p)],

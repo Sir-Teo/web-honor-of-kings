@@ -1,3 +1,4 @@
+import {editOrder} from './skill-order-ui.js'
 import {activeLoadout,applyLoadout,loadoutPages,spellFor} from './loadouts.js'
 import {commonSkills} from './common.js'
 import {buildFor,indexOf,items} from './equipment.js'
@@ -49,7 +50,7 @@ export function editLoadouts(dialog,hero,settings,save){
       <button data-edit="arcana"></button>
       <button data-edit="spell"></button>
     </section>
-    <footer><button data-reset>Recommended</button><button class="gold">Save and use</button></footer>
+    <footer><button data-reset>Recommended</button><button data-edit="order">Skill order</button><button class="gold">Save and use</button></footer>
   </section>`
   const $=s=>dialog.querySelector(s)
   const tabs=[...dialog.querySelectorAll('nav button')]
@@ -78,12 +79,13 @@ export function editLoadouts(dialog,hero,settings,save){
     tabs[next].click()
     tabs[next].focus()
   }
-  $('.setupBody').onclick=e=>{
+  $('.loadouts').onclick=e=>{
     const kind=e.target.closest('button')?.dataset.edit
     if(!kind)return
     const page=pages[selected],child=document.createElement('dialog')
     document.body.append(child)
     child.onclose=()=>{child.remove();render()}
+    if(kind==='order')editOrder(child,hero,page)
     if(kind==='build')equipment(child,page,{hero,prepare:true,common:spellFor(hero,page),onSave:()=>{},onClose:()=>child.close()})
     if(kind==='arcana')editArcana(child,hero,page.arcana,()=>{})
     if(kind==='spell')chooseSpell(child,spellFor(hero,page),key=>page.spells[hero.id]=key)
