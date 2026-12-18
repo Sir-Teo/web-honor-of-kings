@@ -12,6 +12,7 @@ python3 -m venv .work/env
 .work/env/bin/python tools/unpack.py HonorOfKings-12.1.1.10-EN.apk
 .work/env/bin/python tools/catalog.py
 .work/env/bin/python tools/terrain.py
+.work/env/bin/python tools/navigation.py
 ```
 
 The unpacker walks the APK's paired package databases and decompresses segmented LZ4 payloads. The catalog records Unity object types, names, source files, path IDs and byte ranges in `.work/index`. Exported assets retain their source keys and SHA-256 hashes in `web/assets/sources.json`. Streamed textures are associated visually, so texture bindings are provisional. The APK and raw extraction cache stay outside the web server.
@@ -26,4 +27,4 @@ Run `node --test tests/*.test.js` for the simulation tests. With Playwright and 
 
 ## Current fidelity
 
-The APK supplies hero meshes, textures, skeletons, motion tracks, portraits, fonts, logo, draft backdrop, battlefield overview, structure and minion meshes and selected battle buttons. The renderer decodes the exported motions against the original local bone hierarchy. It uses the same low-detail models in draft and play. Texture assignments for structures and minions are provisional. The arena uses the 2048-pixel ground texture and static 3D objects from scene 180d2e4ecac9edbb. Streamed vertex buffers are matched by padded length and bounding box. Twenty-five unresolved mesh references are skipped. Terrain collision is incomplete. The game logic, balance values, targeting, skill timing and UI layouts are browser implementations. Jungle camps, native effects, match audio, full equipment, all hero kits and live multiplayer are incomplete.
+The APK supplies hero meshes, textures, skeletons, motion tracks, portraits, fonts, logo, draft backdrop, battlefield overview, structure and minion meshes and selected battle buttons. The renderer decodes the exported motions against the original local bone hierarchy. It uses the same low-detail models in draft and play. Texture assignments for structures and minions are provisional. The arena uses the 2048-pixel ground texture and static 3D objects from scene 180d2e4ecac9edbb. Streamed vertex buffers are matched by padded length and bounding box. Twenty-five unresolved mesh references are skipped. Movement uses a provisional collision grid inferred from the ground texture. It can differ from the original navigation mesh. The game logic, balance values, targeting, skill timing and UI layouts are browser implementations. Jungle camps, native effects, match audio, full equipment, all hero kits and live multiplayer are incomplete.

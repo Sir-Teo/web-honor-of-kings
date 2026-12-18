@@ -1,3 +1,4 @@
+import {open,travel,waypoint} from './nav.js'
 import {heroes,teamFor,action} from './heroes.js'
 
 export const lanes=[
@@ -176,7 +177,11 @@ export class Match{
         }
       }
     }
-    const dash=d=>Object.assign(u,shift(u,v,d))
+    const dash=d=>{
+      const dest=shift(u,v,d)
+      if(open(dest.x,dest.y))Object.assign(u,dest)
+      else travel(u,d<0?reverse(v):v,Math.abs(d))
+    }
     const shield=(amount,duration)=>{u.shield=amount;u.shieldUntil=t+duration}
     const range=Math.min(9,aim?9:target?dist(u,target):9)
     switch(id){
@@ -223,14 +228,14 @@ export class Match{
   walk(u,v,dt){
     if(!v||(!v.x&&!v.y))return
     u.moving=true;u.face=v;u.recall=0
-    Object.assign(u,shift(u,v,dt*u.speed*(u.slow>this.time?.55:u.hasteUntil>this.time?1.45:1)))
+    travel(u,v,dt*u.speed*(u.slow>this.time?.55:u.hasteUntil>this.time?1.45:1))
   }
   bot(u,dt){
     const t=this.time
     if(u.hero){
       if(u.hp<u.max*.17)u.retreat=true
       if(u.hp>u.max*.8)u.retreat=false
-      if(u.retreat){this.walk(u,dir(u,home(u.team)),dt);return}
+      if(u.retreat){this.walk(u,dir(u,waypoint(u,home(u.team))),dt);return}
       if(u.gold>=300)this.buy(u,[0,1,2,3,1,4][u.bag.length])
     }
     const v=this.target(u,u.hero?14:8)
@@ -240,12 +245,12 @@ export class Match{
         for(const i of [2,0,1])if(this.cast(u,i,dir(u,v)))return
       }
       if(d<=u.range)this.attack(u,v)
-      else this.walk(u,dir(u,v),dt)
+      else this.walk(u,dir(u,waypoint(u,v)),dt)
       return
     }
     const path=lanes[u.lane]
     if(dist(u,path[u.step])<1.3&&u.step!==8*(1-u.team))u.step+=u.team?-1:1
-    this.walk(u,dir(u,path[u.step]),dt)
+    this.walk(u,dir(u,waypoint(u,path[u.step])),dt)
   }
   tick(dt){
     if(this.winner!==null)return
