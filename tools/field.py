@@ -146,10 +146,15 @@ def export_field():
         image=Image.frombytes('RGBA',(256,256),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM)
         image.crop(rect).save(out/file)
         sources[file]['rect']=rect
+    # 3011000 and 3053700 card portraits, matched to their square icons.
+    texture('110-card.png','7d5f0dee8f1a71c3',180,280)
+    texture('537-card.png','4a3302d4584aeb4b',180,280)
     texture('canyon.png','6fccbd48dd934280',1024,1024)
     texture('settlement.png','95ae177a27fb0f6a',1024,1024)
     for atlas_name,key,height,regions in [
         ('Loading_Atlas','ab21189399c335fd',512,{
+            # Sprite rectangles in 67d271c0d5b27b07, in top-left coordinates.
+            'loading-blue':(719,77,795,159),'loading-red':(187,87,263,169),
             'versus':(835,268,943,318),'card-blue':(526,121,670,211),'card-gold':(866,121,1010,211)}),
         ('Settlement_Atlas','ece4655b7e264602',1024,{
             'victory':(780,460,922,488),'mvp':(738,210,828,234),

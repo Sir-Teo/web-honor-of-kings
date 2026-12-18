@@ -3459,6 +3459,14 @@
       222
     ]
   },
+  "110-card.png": {
+    "key": "7d5f0dee8f1a71c3",
+    "sha256": "9476d922b4cb6b16294f85c2ba317cbd476e5ee300682bfd428374fa960df02d"
+  },
+  "537-card.png": {
+    "key": "4a3302d4584aeb4b",
+    "sha256": "7174e9dec91c0249a39dfd802e25ffa5e7e53db4f216e7ec0f2158f6203e65dd"
+  },
   "canyon.png": {
     "key": "6fccbd48dd934280",
     "sha256": "f497ae04449126d764ce8e19f79ffa5687892084e9a4a260f68202f970447072"
@@ -3470,6 +3478,24 @@
   "Loading_Atlas": {
     "key": "ab21189399c335fd",
     "sha256": "d3ed0b9255a1d1e45cba40ae6f48aea9896221a207d56c1ee37a174962a469eb"
+  },
+  "loading-blue.png": {
+    "atlas": "Loading_Atlas",
+    "rect": [
+      719,
+      77,
+      795,
+      159
+    ]
+  },
+  "loading-red.png": {
+    "atlas": "Loading_Atlas",
+    "rect": [
+      187,
+      87,
+      263,
+      169
+    ]
   },
   "versus.png": {
     "atlas": "Loading_Atlas",
