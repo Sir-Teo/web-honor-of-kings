@@ -1,0 +1,5 @@
+/browser/
+*.apk
+.DS_Store
+/.work/
+__pycache__/
