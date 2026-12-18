@@ -55,6 +55,7 @@ function draft(library=false){
     const token=++revision
     pick=h;turn=-.3;preview=null
     root.querySelectorAll('.roster button').forEach((b,i)=>b.setAttribute('aria-pressed',heroes[i]===pick))
+    root.querySelector('.roster [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'})
     root.querySelector('.team').innerHTML=library?
       `<h3>BASE STATS</h3><div class="stats">Health <b>${h.hp}</b>Attack <b>${h.atk}</b>Mana <b>${h.mana||'—'}</b>Range <b>${h.range>5?'Ranged':'Melee'}</b></div>`:
       '<h3>YOUR TEAM</h3>'+teamFor(h).map((ally,i)=>`<article class="ally"><img src="${art(ally)}"><div>${i?ally.name:'You'}<small>${ally.lane}</small></div></article>`).join('')

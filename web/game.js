@@ -27,10 +27,11 @@ const reverse=v=>({x:-v.x,y:-v.y})
 const alive=u=>u.hp>0
 const home=t=>lanes[1][8*t]
 const buildings=u=>u.kind==='tower'||u.kind==='base'
-const laneFor={166:0,142:1,169:2,105:2,538:0,174:2,167:0}
+const laneFor={106:1,109:1,166:0,142:1,169:2,105:2,538:0,174:2,167:0}
 export class Match{
   constructor(pick,settings={}){
     this.settings=settings
+    this.seed=12345
     this.time=0;this.units=[];this.fx=[];this.shots=[];this.queue=[];this.score=[0,0];this.wave=0;this.winner=null
     this.input={move:{x:0,y:0},attack:false,aim:null}
     for(const team of [0,1]){
@@ -111,6 +112,10 @@ export class Match{
     }
     return best
   }
+  sample(list){
+    this.seed=(Math.imul(this.seed,1664525)+1013904223)>>>0
+    return list[Math.floor(this.seed/4294967296*list.length)]
+  }
   effect(kind,p,end,color,duration,r=1,text=''){
     this.fx.push({kind,p:pos(p),end:pos(end),color,start:this.time,duration,r,text})
   }
@@ -125,6 +130,7 @@ export class Match{
       if(this.locked(v))return
       if(!this.enemies(v,12).some(x=>x.kind==='minion'))damage*=.18
     }
+    if(magic&&v.captivated>this.time)damage*=1+v.stacksMagic*.06
     if(u.hero?.id===105&&alive(u)){
       u.spirit=Math.min(100,u.spirit+8)
       u.combatUntil=this.time+5
@@ -146,7 +152,7 @@ export class Match{
     if(u===this.player||v===this.player)this.effect('number',v,v,v===u?'white':v===this.player?'#ff9789':'#ffe598',.65,1,Math.round(damage))
     if(u.drain&&alive(u)&&!buildings(v))u.hp=Math.min(u.max,u.hp+damage*u.drain)
     if(alive(v))return
-    v.life++;v.mark=null;v.burn=null
+    v.life++;v.captivated=0;v.mark=null;v.burn=null
     if(v.buff){
       v.deadUntil=this.time+90
       v.aggro=null
@@ -238,10 +244,18 @@ export class Match{
   cast(u,i,aim=null){
     const t=this.time
     if(!alive(u)||u.stun>t||u.silence>t||u.cd[i]>t||u.beam>t||!u.ranks[i])return false
-    const target=this.target(u,16)
+    const id=u.hero.id
+    const nearby=()=>this.enemies(u,11).filter(e=>!buildings(e))
+    const target=id===109&&i?nearby().sort((a,b)=>{
+      const priority=e=>(e.hero?-12:0)+dist(u,e)
+      return priority(a)-priority(b)
+    })[0]:this.target(u,16)
+    if(id===109&&i&&!target){
+      if(u===this.player)this.notice('No enemy in range')
+      return false
+    }
     const v=aim|| (target?dir(u,target):u.face)
     const start=pos(u),color=u.team?'#ff8e62':'#7beaff'
-    const id=u.hero.id
     if(id===174&&i===2&&(!target||!target.hero||dist(u,target)>12))return false
     if(u.mana<u.hero.cost[i]){
       if(u===this.player)this.notice('Not enough mana')
@@ -261,7 +275,12 @@ export class Match{
       }
       if(stun&&!(e.indomitable>this.time))e.stun=Math.max(e.stun,this.time+stun)
       if(slow&&!(e.indomitable>this.time))e.slow=Math.max(e.slow,this.time+slow)
-      this.hurt(u,e,power*m,id===142)
+      this.hurt(u,e,power*m,u.hero.role==='Mage')
+      if(id===109&&alive(e)){
+        e.stacksMagic=e.captivated>this.time?Math.min(3,e.stacksMagic+1):1
+        e.captivated=this.time+3
+      }
+      if(id===106)u.breeze=Math.max(u.breeze||0,this.time+2)
       return true
     }
     const burst=(p,r,m,stun=0,slow=0)=>{
@@ -289,6 +308,55 @@ export class Match{
     const shield=(amount,duration)=>{u.shield=amount;u.shieldUntil=t+duration}
     const range=Math.min(9,aim?9:target?dist(u,target):9)
     switch(id){
+      case 109:
+        if(!i)line(15,1.9,3.25)
+        if(i===1){
+          this.effect('line',u,target,'#ff90cc',.25,.45)
+          hit(target,1.6,1.5)
+        }
+        if(i===2){
+          const struck=new Set()
+          for(let n=0;n<5;n++)this.later(u,n*.12,()=>{
+            const e=this.sample(nearby())
+            if(!e)return
+            this.effect('line',u,e,'#ff80bb',.22,.35)
+            if(hit(e,struck.has(e)?.95:1.9))struck.add(e)
+          })
+        }
+        break
+      case 106:
+        if(!i){
+          // Recalculate the return path from the tip to the caster's new position.
+          const tip=shift(start,v,15)
+          const sweep=(from,to)=>{
+            const axis=dir(from,to),length=dist(from,to)
+            const along=e=>(e.x-from.x)*axis.x+(e.y-from.y)*axis.y
+            this.effect('line',from,to,'#ffb9dc',.36,1.2)
+            let n=0
+            for(const e of this.enemies(u,length+2,from).sort((a,b)=>along(a)-along(b))){
+              if(along(e)<0||along(e)>length)continue
+              if(Math.abs((e.x-from.x)*axis.y-(e.y-from.y)*axis.x)>2)continue
+              if(hit(e,3.3*Math.max(.5,1-.2*n)))n++
+            }
+          }
+          sweep(start,tip)
+          this.later(u,.42,()=>sweep(tip,u))
+        }
+        if(i===1)burst(shift(u,v,range),3.8,1.7,1.5)
+        if(i===2){
+          u.breeze=t+6
+          const hits=new Map()
+          for(let n=0;n<12;n++)this.later(u,n*.5,()=>{
+            const pool=nearby().filter(e=>(hits.get(e)||0)<4)
+            const heroes=pool.filter(e=>e.hero)
+            const e=this.sample(heroes.length?heroes:pool)
+            if(!e)return
+            const count=hits.get(e)||0
+            this.effect('ring',e,e,'#ffd5ed',.4,2.2)
+            if(hit(e,count?1.1:2.2))hits.set(e,count+1)
+          })
+        }
+        break
       case 167:
         u.empowered=t+5;u.next=t;u.busy=t+.28
         if(!i){u.shroud=t+1.5;u.hasteUntil=t+1}
@@ -356,7 +424,7 @@ export class Match{
   walk(u,v,dt){
     if(!v||(!v.x&&!v.y))return
     u.moving=true;u.face=v;u.recall=0
-    travel(u,v,dt*u.speed*(u.chill>this.time?1-.15*u.chillStacks:1)*(u.slow>this.time?.55:u.hasteUntil>this.time?1.45:1))
+    travel(u,v,dt*u.speed*(u.chill>this.time?1-.15*u.chillStacks:1)*(u.slow>this.time?.55:u.hasteUntil>this.time?1.45:u.breeze>this.time?1.25:1))
   }
   golem(u,dt){
     const t=this.time

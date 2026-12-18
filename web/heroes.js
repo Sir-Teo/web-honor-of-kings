@@ -12,7 +12,11 @@ export const heroes=[
   {id:174,cdStep:[0.3, 0.5, 2.5],mana:600,cost:[40, 80, 100],name:'Consort Yu',role:'Marksman',lane:'Farm Lane',hp:3250,atk:181,range:10,
    skills:[['Oak Bolt',6.5,'Fire a piercing arrow down a line.'],['Protecting Winds',12.5,'Clear slows and gain speed and immunity to physical damage for 2 seconds.'],['Vaulting Shot',25,'Stun an enemy and vault backward as you fire twice.']]},
   {id:167,cdStep:[0.4, 0.2, 5],mana:560,cost:[65, 45, 100],name:'Wukong',role:'Assassin',lane:'Jungle',hp:3450,atk:185,range:3.2,
-   skills:[['Protective Shroud',12,'Speed up and block the next skill to gain a shield. After any skill, attack to leap and strike.'],['Furious Advance',6,'Dash forward. Vault over an enemy in your path to gain speed.'],['Golden Cudgel',40,'Launch nearby enemies and mark them for three bonus hits.']]}
+   skills:[['Protective Shroud',12,'Speed up and block the next skill to gain a shield. After any skill, attack to leap and strike.'],['Furious Advance',6,'Dash forward. Vault over an enemy in your path to gain speed.'],['Golden Cudgel',40,'Launch nearby enemies and mark them for three bonus hits.']]},
+  {id:106,cdStep:[.2,.4,3.5],mana:640,cost:[30,70,120],name:'Xiao Qiao',role:'Mage',lane:'Mid Lane',hp:3120,atk:145,range:9,
+   skills:[['Blossoming Fan',5,'Throw a fan that strikes on the way out and back. Skill hits grant movement speed.'],['Honeysweet Breeze',10,'Summon a whirlwind that launches nearby enemies for 1.5 seconds.'],['Meteor Storm',35,'Rain meteors for 6 seconds, prioritizing heroes. Each enemy can be struck four times.']]},
+  {id:109,cdStep:[.2,.4,1.5],mana:640,cost:[40,70,120],name:'Daji',role:'Mage',lane:'Mid Lane',hp:3200,atk:145,range:9,
+   skills:[['Soul Impact',5,'Send a blast through enemies. Skill hits weaken magic defense for 3 seconds, stacking up to three times.'],['Strike a Pose',10,'Charm a nearby enemy, stunning them for 1.5 seconds.'],['Heartbreaker',15,'Release five hearts at nearby enemies. Repeat hits on one target deal half damage.']]}
 ]
 export function teamFor(pick){
   const roster=new Map([[pick.lane,pick]])
