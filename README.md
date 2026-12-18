@@ -153,7 +153,9 @@ The eight additional models and their idle, run, attack, stun and defeat animati
 
 ## Tower behavior
 
-Tower shields, target changes on aggression, damage escalation and minion slows follow the [outer](https://crypto-monsters.jp/otom-lingbao/en/field/tower-1/), [middle](https://crypto-monsters.jp/otom-lingbao/en/field/tower-2/) and [high ground](https://crypto-monsters.jp/otom-lingbao/en/field/tower-3/) tower descriptions. A green ring means the tower is firing at another unit. A red ring and targeting line indicate danger to your hero. Structure health, base attack, shield decay and crystal defenses are provisional.
+Tower shields, target changes on aggression, damage escalation and minion slows follow the [outer](https://crypto-monsters.jp/otom-lingbao/en/field/tower-1/), [middle](https://crypto-monsters.jp/otom-lingbao/en/field/tower-2/) and [high ground](https://crypto-monsters.jp/otom-lingbao/en/field/tower-3/) tower descriptions. A green ring means the tower is firing at another unit. A red ring, line and rotating marker mean the defense has targeted you. Lane bots wait for minion cover and back away when targeted. The marker and bolts reuse effects from the supplied APK. Their placement, size and timing are approximations.
+
+Open **Objectives** from the score to see the remaining health of both teams’ outer, inner and high ground towers, followed by the crystals. A dash indicates a destroyed tower. The [crystal guide](https://crypto-monsters.jp/otom-lingbao/en/field/crystal/) gives an out-of-combat recovery rate of 55 HP per second. This build assumes five seconds without firing or taking damage before recovery starts. Structure health, attack power and shield decay are provisional.
 
 ## River objectives
 

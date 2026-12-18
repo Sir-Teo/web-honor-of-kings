@@ -682,12 +682,12 @@ dialog:has(.history){width:min(970px,96vw);max-width:none;max-height:94dvh;paddi
  .leadEvents{grid-column:2;grid-row:2/4;overflow-wrap:anywhere}
  .leadEvents div{padding:.4em 0}
 }
-.wave-report{width:100%;max-width:54em;margin:0 auto 1em;border-collapse:collapse;table-layout:fixed;text-align:center;background:#0b233ea6}
-.wave-report caption{padding:.5em;color:var(--gold)}
-.wave-report th,.wave-report td{padding:.4em .2em;border-bottom:1px solid #7facd735;overflow-wrap:anywhere}
-.wave-report th:first-child{width:22%}
-.wave-report tr>:nth-child(2){color:#96e8ff}
-.wave-report tr>:nth-child(3){color:#ffa8a0}
+:is(.wave-report,.structure-report){width:100%;max-width:54em;margin:0 auto 1em;border-collapse:collapse;table-layout:fixed;text-align:center;background:#0b233ea6}
+:is(.wave-report,.structure-report) caption{padding:.5em;color:var(--gold)}
+:is(.wave-report,.structure-report) th,:is(.wave-report,.structure-report) td{padding:.4em .2em;border-bottom:1px solid #7facd735;overflow-wrap:anywhere}
+:is(.wave-report,.structure-report) th:first-child{width:22%}
+:is(.wave-report,.structure-report) tr>:nth-child(2){color:#96e8ff}
+:is(.wave-report,.structure-report) tr>:nth-child(3){color:#ffa8a0}
 .battle.leaping #status{top:61%;padding:.26em 1.8em;font-size:clamp(12px,3.2dvh,16px)}
 
 #arcanaPick{position:absolute;left:29%;bottom:23%;display:flex;align-items:center;gap:.5em;color:var(--gold);border-color:#edd09099}

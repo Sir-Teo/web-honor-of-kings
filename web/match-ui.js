@@ -1,3 +1,4 @@
+import {repairing,repairRate} from './structures.js'
 import {bounty} from './rewards.js'
 import {formation} from './waves.js'
 import {economyChart} from './economy.js'
@@ -58,6 +59,18 @@ function boards(g,metric){
     </section>`
   }).join('')
 }
+function structureReport(g){
+  if(g.winner!==null)return ''
+  const percent=d=>d.hp?Math.ceil(d.hp/d.max*100)+'%':'—'
+  const lane=(team,i)=>g.defenses.filter(d=>d.team===team&&d.lane===i)
+    .sort((a,b)=>b.tier-a.tier).map(percent).join(' / ')
+  const crystal=c=>percent(c)+' · '+(repairing(c,g.time)?'+'+repairRate+' HP/s':g.locked(c)?'Locked':'Exposed')
+  return `<table class="structure-report"><caption>Defenses · Outer / Inner / High ground</caption>
+    <thead><tr><th>Lane</th><th>Allies</th><th>Enemies</th></tr></thead>
+    <tbody>${['Clash','Mid','Farm'].map((name,i)=>`<tr><th>${name}</th><td>${lane(0,i)}</td><td>${lane(1,i)}</td></tr>`).join('')}
+    <tr><th>Crystal</th>${g.bases.map(c=>`<td>${crystal(c)}</td>`).join('')}</tr></tbody></table>`
+}
+
 export function waveReport(g){
   if(g.winner!==null||!Number.isFinite(g.wave))return ''
   const unit=(team,lane)=>{
@@ -117,7 +130,7 @@ export function scoreboard(dialog,g,actions){
     tabs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
     report.scrollTop=0
     if(i===3){report.innerHTML=combatReport(g,time);return}
-    if(i===2){report.innerHTML=riverReport(g)+waveReport(g)+timeline(g);return}
+    if(i===2){report.innerHTML=riverReport(g)+waveReport(g)+structureReport(g)+timeline(g);return}
     const withLead=done&&g.trend?.length>1
     const options=(withLead?[...metrics,['Lead']]:metrics).map(([name],j)=>`<button data-stat="${j}">${name}</button>`).join('')
     report.innerHTML=(i===1?`<div class="metric-tabs">${options}</div>`:'')+'<div class="boards"></div>'

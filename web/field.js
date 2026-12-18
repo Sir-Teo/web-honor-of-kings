@@ -1,3 +1,4 @@
+import {repairRate,repairing} from './structures.js'
 import {lightBody,shadowStage} from './lighting.js'
 import {landing} from './lu-bu.js'
 import {waveTypes} from './waves.js'
@@ -74,6 +75,11 @@ export async function field(root,game,report=()=>{}){
     note.src='assets/earworm.png'
     healBadge.src='assets/heal-badge.png'
   }
+  const [blueShot,redShot,lockOn]=['blue','red','lock'].map(name=>{
+    const img=new Image()
+    img.src='assets/defense-'+name+'.png'
+    return img
+  })
   const hourglass=new Image()
   if(active.some(h=>h.id===118))hourglass.src='assets/hourglass.png'
   const recallRing=new Image()
@@ -514,11 +520,18 @@ export async function field(root,game,report=()=>{}){
       if(u.tempest||u.stormUntil>t)ring(x,y,(u.tempest?2.5:2.15)*s,'#95e8ff',2)
       if(u===player||u.shield>0)ring(x,y,1.65*s,u.shield?'#9bfaff':'#eeffa9',2)
       if((u.kind==='tower'||u.kind==='base')&&u.team&&Math.hypot(u.x-player.x,u.y-player.y)<18){
-        const locked=u.focus===player
-        ring(x,y,u.range*s,locked?'#ff5040':u.focus?'#70eea7ab':'#ffb76aab',locked?3:1.5)
+        const locked=u.focus===player&&u.stun<=t
+        ring(x,y,u.range*s,u.stun>t?'#a9efff70':locked?'#ff5040':u.focus?'#70eea7ab':'#ffb76aab',locked?3:1.5)
         if(locked){
           const [px,py]=screen(player)
-          ring(px,py,s*1.95,'#ff4938',3)
+          if(lockOn.naturalWidth){
+            const r=s*(2.4+.12*Math.sin(t*8))
+            ctx.save()
+            ctx.translate(px,py);ctx.scale(1,aspect);ctx.rotate(t*.8)
+            ctx.globalAlpha=.72
+            ctx.drawImage(lockOn,-r,-r,2*r,2*r)
+            ctx.restore()
+          }else ring(px,py,s*1.95,'#ff4938',3)
           ctx.beginPath();ctx.moveTo(x,y-3*s);ctx.lineTo(px,py);ctx.strokeStyle='#ff4e42bb';ctx.lineWidth=2;ctx.stroke()
         }
       }
@@ -535,6 +548,10 @@ export async function field(root,game,report=()=>{}){
       if((u.kind==='tower'||u.kind==='base')&&(u.stun>t||u.fortifiedUntil>t)){
         ctx.font='bold 12px HoK';ctx.textAlign='center';ctx.fillStyle='#a9efff'
         ctx.fillText((u.stun>t?'Disabled · '+Math.ceil(u.stun-t):'Fortified · '+Math.ceil(u.fortifiedUntil-t))+'s',x,barY-5)
+      }
+      if(repairing(u,t)&&!(u.stun>t||u.fortifiedUntil>t)){
+        ctx.font='bold 12px HoK';ctx.textAlign='center';ctx.fillStyle='#91ffb3'
+        ctx.fillText('+'+repairRate+' HP/s',x,barY-5)
       }
       if(u.buff&&!u.wild?.small){
         ctx.font='bold 12px HoK';ctx.textAlign='center';ctx.fillStyle='white'
@@ -643,6 +660,21 @@ export async function field(root,game,report=()=>{}){
     }
     for(const shot of game.shots){
       if(!inSight(game,shot,player.team))continue
+      if(shot.u.kind==='tower'||shot.u.kind==='base'){
+        const bolt=shot.u.team===player.team?blueShot:redShot
+        if(bolt.naturalWidth){
+          const {u,v}=shot
+          const remaining=Math.hypot(v.x-shot.x,v.y-shot.y)
+          const traveled=Math.hypot(u.x-shot.x,u.y-shot.y)
+          const z=1+2*remaining/Math.max(.01,remaining+traveled)
+          const [x,y]=screen(shot,z),[tx,ty]=screen(v,1)
+          const size=Math.max(30,3.4*s)
+          ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(y-ty,x-tx))
+          ctx.drawImage(bolt,-size*.25,-size*.5,size,size)
+          ctx.restore()
+          continue
+        }
+      }
       if(shot.ice&&snow){
         const [x,y]=screen(shot,1.4)
         const dx=shot.v.x-shot.x,dy=(shot.v.y-shot.y)*aspect
