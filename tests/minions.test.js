@@ -84,3 +84,17 @@ test('ballistas give way to cannons, then melee and ranged super minions',()=>{
   }
   assert.deepEqual(names(next(703,1)),['warrior1','wizard1','cannon1'])
 })
+
+test('lane bots stage under the outer tower and advance with the opening wave',()=>{
+  const g=new Match(heroes[0])
+  for(let i=0;i<450;i++)g.tick(1/30)
+  const mids=g.heroes.filter(h=>h.lane===1)
+  assert.equal(mids.length,2)
+  for(const h of mids){
+    assert.equal(h.step,4)
+    assert.equal(h.hp,h.max)
+    assert.equal(h.joinedWave,false)
+  }
+  for(let i=0;i<150;i++)g.tick(1/30)
+  assert.ok(mids.every(h=>h.joinedWave))
+})

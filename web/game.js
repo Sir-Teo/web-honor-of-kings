@@ -1062,7 +1062,14 @@ export class Match{
       const aim={...dir(u,u.camp),distance:dist(u,u.camp)}
       if(aim.distance<=7&&this.useCommon(u,aim))return
     }
-    const v=u.camp||this.target(u,u.hero?14:8)
+    let holding=false
+    // Hold the outer tower until the first wave catches up. Still defend close dives.
+    if(u.hero&&!u.camp&&u.step===4&&t<firstWave+20&&!u.joinedWave){
+      u.joinedWave=this.units.some(m=>m.kind==='minion'&&m.team===u.team&&m.lane===u.lane&&m.hp&&m.step===4)
+      holding=!u.joinedWave
+    }
+    const v=u.camp||this.target(u,holding?Math.max(5,u.range):u.hero?14:8)
+    if(holding&&!v)return
     if(v){
       const d=dist(u,v)
       if(u.hero?.id===153&&v.hero&&d>8&&!u.hiddenUntil&&!u.fade)this.shadow(u)
