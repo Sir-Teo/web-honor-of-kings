@@ -1,5 +1,26 @@
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
+async function checkRing(p,width){
+  await p.waitForSelector('.spell.s0.recharging')
+  await p.evaluate(()=>{
+    game.tick=()=>{}
+    const u=game.player
+    // Haste changes affect future casts. The current timer retains its scale.
+    u.haste=.6
+    game.time=u.cd[0]-u.cdDuration[0]/2
+  })
+  const progress=percent=>p.waitForFunction(expected=>
+    document.querySelector('.spell.s0').style.getPropertyValue('--progress')===expected,percent)
+  await progress('50.00%')
+  assert.ok(await p.locator('.spell.s0').evaluate(b=>
+    getComputedStyle(b,'::before').backgroundImage.includes('conic-gradient')))
+  if(process.env.CAPTURE)await p.screenshot({path:'.work/cooldown'+width+'.jpg'})
+  await p.evaluate(()=>game.player.cd[0]-=game.player.cdDuration[0]/4)
+  await progress('75.00%')
+  await p.evaluate(()=>game.player.cd[0]=0)
+  await progress('')
+  assert.ok(await p.isHidden('.spell.s0.recharging'))
+}
 async function main(){
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
@@ -29,6 +50,7 @@ async function main(){
         await p.waitForSelector('.spell.s0.cool')
         const target=await p.evaluate(()=>game.scouts[0])
         assert.ok(Math.hypot(target.x-53,target.y-48)<.05)
+        await checkRing(p,width)
         assert.deepEqual(errors,[])
         console.log(width,height,'Mouse area spell landed at cursor')
         await p.close()
@@ -96,6 +118,7 @@ async function main(){
       await p.waitForSelector('.spell.s0.cool')
       assert.ok(await p.evaluate(f=>Math.abs(game.scouts[0].y-(50-f*9))<.01,fraction))
       assert.deepEqual(errors,[])
+      await checkRing(p,width)
       console.log(width,height,'Skill cancellation and variable targeting OK')
       await p.close()
     }

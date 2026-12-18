@@ -73,12 +73,14 @@ test('Execute hits only nearby injured heroes, scales with missing health and re
   assert.equal(m.hp,10)
   assert.equal(low.hp,0)
   assert.equal(p.commonReady,6)
+  assert.equal(p.commonDuration,6)
   g.time=6
   e.x=60
   assert.equal(g.useCommon(p),false)
   e.x=52
   assert.ok(g.useCommon(p))
   assert.equal(p.commonReady,66)
+  assert.equal(p.commonDuration,60)
 })
 
 test('Sprint clears slows, halves new slows and grants extra speed outside combat',()=>{

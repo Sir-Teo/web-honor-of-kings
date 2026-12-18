@@ -93,7 +93,7 @@ export class Match{
         const u=this.add(team,'hero',spawn,hero.hp,hero.atk,hero.range)
         Object.assign(u,{hero,lane,spawn,common:recommended(hero),commonReady:0,
           mana:hero.mana,maxMana:hero.mana,spirit:0,combatUntil:0,
-          ranks:[1,0,0],points:0,autoAt:0,gold:300,level:1,xp:0,kills:0,deaths:0,assists:0,damage:0,damageTo:{},taken:0,healing:0,structureDamage:0,attackers:new Map(),helpers:new Map(),bag:[],cd:[0,0,0],drain:0,haste:1,
+          ranks:[1,0,0],points:0,autoAt:0,gold:300,level:1,xp:0,kills:0,deaths:0,assists:0,damage:0,damageTo:{},taken:0,healing:0,structureDamage:0,attackers:new Map(),helpers:new Map(),bag:[],cd:[0,0,0],cdDuration:[0,0,0],drain:0,haste:1,
           shield:0,shieldUntil:0,ult:0,recall:0,recoveryReady:0,recoverUntil:0,action:'Idle',busy:0,retreat:false})
         if(settings.arcana){
           u.arcana=pageFor(hero,!team&&!i?settings.arcana:null)
@@ -156,7 +156,8 @@ export class Match{
   shadow(u){
     const t=this.time
     if(u.hero.id!==153||!alive(u)||u.shadowReady>t||u.stun>t||u.silence>t)return false
-    u.shadowReady=t+shadowCooldown(u);u.fade=t+1.5;endRecall(u)
+    u.shadowDuration=shadowCooldown(u)
+    u.shadowReady=t+u.shadowDuration;u.fade=t+1.5;endRecall(u)
     return true
   }
   reveal(u){
@@ -853,6 +854,7 @@ export class Match{
       default:return false
     }
     endRecall(u)
+    u.commonDuration=cooldown
     u.commonReady=t+cooldown
     if(skill.audio)this.cue(u,key)
     return true
@@ -918,7 +920,11 @@ export class Match{
     this.cue(u,id+'-'+(id===538&&bonusCast?3:i))
     endRecall(u);u.face=v;u.action=action(u.hero,i);u.busy=t+.65
     if(bonusCast){if(id===537)u.resolve=0}
-    else u.cd[i]=t+this.cooldown(u,i)
+    else{
+      // Keep the original duration when a refund moves the ready time forward.
+      u.cdDuration[i]=this.cooldown(u,i)
+      u.cd[i]=t+u.cdDuration[i]
+    }
     const scaling=u.hero.role==='Mage'?u.atk-(u.bonus?.attack||0)+(u.magic||0)*.3:u.atk
     const power=(scaling+u.level*13)*(1+.09*(u.ranks[i]-1))
     const hit=(e,m,stun,slow,pure=false,damage=power*m,magic=false,secondary=false)=>{

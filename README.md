@@ -255,6 +255,8 @@ Hold and drag the minimap to move the camera. Release to follow your hero again.
 
 ## Skill aim
 
+A blue ring fills clockwise around cooling skills, common spells, Recovery, Shadow and active roaming equipment. It uses the duration when the skill was cast. A refund advances the ring immediately, and a free recast hides it while available. The seconds remaining stay visible in the center.
+
 **Settings → Touch skill aim** adjusts the wheel for skills and common spells. Quick reaches full distance with a shorter swipe. Normal retains the initial drag distance. Precise uses a larger wheel for fine placement, as described in the [aim sensitivity guide](https://min.news/en/game/26a9e10c3cbc56cb9a28912343415fad.html). The browser uses 0.78, 1.1 and 1.55 button widths respectively. The wheel reuses the supplied stick and range textures. It follows the starting point of your touch, so part of a large wheel can extend beyond the screen.
 
 Enable **Drag past wheel to cancel** to replace the Cancel target with a dashed outer ring. Release beyond it to cancel, or slide back inside before releasing to cast. The space between the two rings casts at full range. Dragging to a visible enemy portrait still takes priority. The outer ring at 135% of the aiming radius is a browser choice. Mouse and keyboard aim are independent of these settings.

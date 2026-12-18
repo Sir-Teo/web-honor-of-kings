@@ -7,6 +7,12 @@ const scale=u=>1+(u.level-1)/14
 const nearby=(g,u)=>g.heroes.filter(h=>h.hp&&h.team===u.team&&dist(h,u)<=8)
 const fighting=(u,t)=>u.heroCombat>t-1
 
+const recharge=50
+export function roamDuration(g,u){
+  const team=g.roaming[u.team]
+  return u.roam?.skill?.name==='Starburst'&&u.stars===0&&u.nextStar>team.ready?recharge:team.duration
+}
+
 export function roamCooldown(g,u){
   const team=g.roaming[u.team]
   const charge=u.roam?.skill?.name==='Starburst'&&u.stars===0?u.nextStar:0
@@ -76,7 +82,7 @@ export function activateRoam(g,u){
         return false
       }
       u.stars=(u.stars??2)-1
-      u.nextStar??=t+50
+      u.nextStar??=t+recharge
       u.link={ally,life:ally.life,next:t+.5,left:10}
       break
     }
@@ -91,6 +97,7 @@ export function activateRoam(g,u){
       break
   }
   endRecall(u)
+  g.roaming[u.team].duration=skill.cd
   g.roaming[u.team].ready=t+skill.cd
   return true
 }
@@ -99,7 +106,7 @@ function ongoing(g,u){
   const t=g.time
   if(u.nextStar!=null&&t>=u.nextStar){
     u.stars++
-    u.nextStar=u.stars<2?u.nextStar+50:null
+    u.nextStar=u.stars<2?u.nextStar+recharge:null
   }
   const link=u.link
   if(link){

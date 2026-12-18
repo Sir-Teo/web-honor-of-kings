@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {indexOf,purchase,quote,sell} from '../web/equipment.js'
-import {activateRoam,roamCooldown,roamTick} from '../web/roaming.js'
+import {activateRoam,roamCooldown,roamDuration,roamTick} from '../web/roaming.js'
 import {monsterReward} from '../web/hunting.js'
 
 function setup(id){
@@ -48,6 +48,7 @@ test('Rescue shields coexist and switching keeps the team cooldown',()=>{
   assert.ok(purchase(p,indexOf(1753)))
   assert.equal(quote(p,indexOf(1724)).swapWait,300)
   assert.equal(roamCooldown(g,p),60)
+  assert.equal(roamDuration(g,p),60)
   at(4);assert.equal(a.rescue,0)
   at(300);assert.equal(quote(p,indexOf(1724)).cost,0)
   assert.equal(quote(p,indexOf(1721)).allowed,false)
@@ -63,6 +64,7 @@ test('Starburst fails without an ally, breaks at distance and recharges',()=>{
   a.x=65;at(1);assert.equal(p.link,null)
   a.x=50;at(5);assert.ok(activateRoam(g,p))
   assert.equal(roamCooldown(g,p),45)
+  assert.equal(roamDuration(g,p),50)
   at(50);assert.equal(p.stars,1)
   at(100);assert.equal(p.stars,2)
 })
@@ -87,6 +89,7 @@ test('Mirror Domain reveals stealth and refunds only a complete miss',()=>{
   assert.equal(roamCooldown(g,p),73)
   at(75);e.x=80;activateRoam(g,p)
   at(77);assert.equal(roamCooldown(g,p),16.75)
+  assert.equal(roamDuration(g,p),75)
 })
 
 test('Guerrilla pays the poorest ally and grants separate monster earnings',()=>{

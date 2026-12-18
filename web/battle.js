@@ -23,9 +23,9 @@ import {buildFor,recommend,purchase,items,indexOf} from './equipment.js'
 import {settings,save} from './lobby.js'
 import {equipment} from './shop.js'
 import {barrageReady} from './luban.js'
-import {activateRoam,roamCooldown} from './roaming.js'
+import {activateRoam,roamCooldown,roamDuration} from './roaming.js'
 import {laneNames,summon,onPath} from './shadow.js'
-import {Match,unit} from './game.js'
+import {Match,unit,recoveryCooldown} from './game.js'
 import {recallDuration,recallProgress} from './recall.js'
 import {field} from './field.js'
 import {art,skillIcon} from './heroes.js'
@@ -65,7 +65,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     <div id="stick"><img src="assets/stick.png"></div>
     <div id="skillWheel" aria-hidden="true" hidden><img src="assets/stick.png" alt=""><b>Cancel</b></div>
     <div id="cancelCast" hidden>Cancel</div>
-    <button id="roam" hidden data-key="Y" aria-keyshortcuts="Y"></button>
+    <button id="roam" hidden data-key="Y" aria-keyshortcuts="Y"><span></span></button>
     <div id="dock"><div id="castHint"></div>
     <div id="vitals"><img src="${art(pick)}" alt=""><div><strong></strong><div class="health"><span></span></div><div class="resource"><span></span></div></div></div>
     <div id="combat" class="${settings.advanced?'advanced':''}">
@@ -507,6 +507,15 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   window.addEventListener('blur',()=>{if(!paused)options()},{signal})
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused)options()},{signal})
   const axis=(a,b)=>Number(held.has(a))-Number(held.has(b))
+  function cooldownRing(button,left,duration){
+    if(left>0&&duration>0){
+      button.style.setProperty('--progress',Math.max(0,100*(1-left/duration)).toFixed(2)+'%')
+      button.classList.add('recharging')
+    }else if(button.classList.contains('recharging')){
+      button.classList.remove('recharging')
+      button.style.removeProperty('--progress')
+    }
+  }
   const vote=$('#vote')
   function updateVote(){
     const v=g.vote
@@ -627,7 +636,9 @@ export async function start(root,dialog,pick,leave,common,pool,home){
         if(img.getAttribute('src')!==src)img.src=src
         b.setAttribute('aria-label',mode==='circle'?'Roaring Sun · Spin':mode?'Roaring Sun · Sweep':'Starburn')
       }
-      const cd=extra?0:Math.ceil(p.cd[i]-g.time)
+      const remaining=extra?0:p.cd[i]-g.time
+      cooldownRing(b,remaining,p.cdDuration[i])
+      const cd=Math.ceil(remaining)
       const empty=!extra&&p.mana<pick.cost[i]
       b.classList.toggle('extra',!!extra)
       b.classList.toggle('empty',empty)
@@ -642,6 +653,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       b.classList.toggle('cool',cd>0||!p.ranks[i])
       b.classList.toggle('letter',b.firstChild.textContent==='QER'[i])
     })
+    cooldownRing(commonButton,p.commonReady-g.time,p.commonDuration)
     const remaining=Math.ceil(p.commonReady-g.time)
     commonButton.textContent=remaining>0?remaining:common==='smite'?smiteDamage(p):spell.name
     if(common==='smite')commonButton.title='G · Smite · '+smiteDamage(p)+' true damage'
@@ -649,16 +661,21 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     const active=p.roam?.skill
     roam.hidden=!active
     if(active){
-      const left=Math.ceil(roamCooldown(g,p))
+      const seconds=roamCooldown(g,p)
+      cooldownRing(roam,seconds,roamDuration(g,p))
+      const left=Math.ceil(seconds)
       roam.title=(desktop()?'Y · ':'')+active.name+' — '+active.text
       roam.setAttribute('aria-label',active.name)
       roam.style.backgroundImage='url(assets/items/'+p.roam.id+'.png)'
       roam.classList.toggle('cool',left>0)
-      roam.textContent=left||''
+      roam.firstChild.textContent=left||''
       if(active.name==='Starburst')roam.dataset.charges=p.stars??2
       else delete roam.dataset.charges
     }
-    if(shadow)shadow.textContent=p.shadowReady>g.time?Math.ceil(p.shadowReady-g.time):'Shadow'
+    if(shadow){
+      cooldownRing(shadow,p.shadowReady-g.time,p.shadowDuration)
+      shadow.textContent=p.shadowReady>g.time?Math.ceil(p.shadowReady-g.time):'Shadow'
+    }
     $('#buffs').innerHTML=['azure','crimson','reign','stormUntil','primalUntil','wounded','dread','legacyUntil','enchant','hiddenUntil','fade'].filter(k=>p[k]>g.time)
       .map(k=>`<span class="${k}">${k==='hiddenUntil'?'Stealth':k==='legacyUntil'?'Legacy':k==='stormUntil'?'Storm':k==='primalUntil'?'Primal Bond':k} ${Math.ceil(p[k]-g.time)}s</span>`).join('')
     for(const [key,label] of [['rallyUntil','Rally'],['mirrorUntil','Revealed'],['sprintUntil','Sprint'],['guardUntil','Intimidate'],['weakenedUntil','Weakened'],['rageUntil','Frenzy'],['charge','Charge'],['whirlUntil','Whirl'],['nextBolt','Extra bolt'],['shadowSpeed','Attack speed'],['vaultSpeed','Attack speed'],['stormStrike','Storm Strike']]){
@@ -771,6 +788,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(p.blazeUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Speed +${2*p.blaze}%</span>`)
     if(p.burningUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Burning ×${p.burning}</span>`)
     if(onPath(g,p))$('#buffs').insertAdjacentHTML('beforeend','<span>Shadow Path '+Math.ceil(g.paths[p.team].until-g.time)+'s</span>')
+    cooldownRing(recovery,p.recoveryReady-g.time,recoveryCooldown)
     const left=Math.ceil(p.recoveryReady-g.time)
     recovery.classList.toggle('cool',left>0)
     recovery.classList.toggle('active',p.recoverUntil>g.time)
