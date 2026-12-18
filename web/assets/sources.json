@@ -2930,6 +2930,18 @@
     "key": "0aa44e2e180a7e9a",
     "sha256": "38898610d4ef59d75ef0d64b8ccc002ca05c8bb8d7adab554c0b668acb3e0585"
   },
+  "charm.png": {
+    "key": "31c4bc74435cd62d",
+    "sha256": "1722e7836c14d04611d065b7784a74dd92129846a10d91d6ade1f9f55a374007"
+  },
+  "heart.png": {
+    "key": "300bc02c225d0a32",
+    "sha256": "a201e630571d6462475a4df00c21d7859aac28e4fed5edb797374f39e129037f"
+  },
+  "soul-blast.png": {
+    "key": "b593cac2c7b2a8e7",
+    "sha256": "8a5cb6cf964152f919d6c6bd066e9ac71aae7093a3422feeaa3fc2479462e031"
+  },
   "defense-blue.png": {
     "key": "746363a9e64a9126",
     "sha256": "23fe1c334d3d56e5d7ff327a95b8c107c31a9e7404f7662abaeaa764d86cfb63"
