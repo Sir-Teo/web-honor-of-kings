@@ -31,8 +31,7 @@ function impact(g,u,e,i,damage,slow=false){
   const hp=e.hp,shield=e.shield
   g.hurt(u,e,damage,false,false,false,u.hero.skills[i][0])
   if(structure&&(e.hp<hp||e.shield<shield)){
-    const healed=restore(g,u,repairAmount(u))
-    if(healed>0)g.effect('number',u,u,'#87ffad',.65,1,'+'+Math.round(healed))
+    restore(g,u,repairAmount(u))
   }
 }
 

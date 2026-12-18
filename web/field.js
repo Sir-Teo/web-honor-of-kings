@@ -1,3 +1,4 @@
+import {combatText} from './combat-text.js'
 import {movingCasts} from './garuda.js'
 import {thunderEffects} from './thunder-effects.js'
 import {flameEffects} from './flame-effects.js'
@@ -67,7 +68,7 @@ export async function field(root,game,report=()=>{}){
   const scene=new T.Scene(),models=new Map(),props={},portraits={}
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
-  const [map,drawHealth,arrow,lightning,frost,snow]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),winter&&tex('frost'),winter&&glowSheet('snow')])
+  const [map,drawHealth,arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),winter&&tex('frost'),winter&&glowSheet('snow'),combatText()])
   let renderer
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
@@ -733,7 +734,8 @@ export async function field(root,game,report=()=>{}){
     radar.signal(ctx,screen)
     for(const f of game.fx){
       if(f.kind==='formation'||f.kind==='whirlwind'||f.kind==='meteor')continue
-      if(f.kind!=='number'&&!inSight(game,f.p,player.team)&&(f.kind==='sector'||!inSight(game,f.end,player.team)))continue
+      if(f.kind==='gold'||f.kind==='number')continue
+      if(!inSight(game,f.p,player.team)&&(f.kind==='sector'||!inSight(game,f.end,player.team)))continue
       const a=(t-f.start)/f.duration
       const [x,y]=screen(f.p,1)
       ctx.globalAlpha=1-a
@@ -774,16 +776,6 @@ export async function field(root,game,report=()=>{}){
       }
       if(f.kind==='line'){
         ctx.strokeStyle=f.color;ctx.lineWidth=f.r*s*.65;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(...screen(f.end,1));ctx.stroke()
-      }
-      if(f.kind==='gold'||f.kind==='number'&&game.settings.numbers!==false){
-        ctx.fillStyle=f.color;ctx.font='bold 17px HoK';ctx.textAlign='center'
-        const baseline=y-s*2-a*24-(f.kind==='gold'?21:0)
-        if(x< -20||x>w+20)continue
-        const offset=Math.min(80,4*s)
-        const free=px=>px>24&&px<w-24&&!bars.some(b=>Math.abs(b.x-px)<b.width*.7+14&&Math.abs(b.y-baseline)<35)
-        const px=free(x)?x:free(x+offset)?x+offset:free(x-offset)?x-offset:null
-        if(px!=null)ctx.fillText(f.text,px,baseline)
-        else ctx.fillText(f.text,Math.max(24,Math.min(w-24,x)),baseline-38)
       }
     }
     ctx.globalAlpha=1
@@ -892,6 +884,7 @@ export async function field(root,game,report=()=>{}){
       }
       ctx.beginPath();ctx.arc(...screen(shot,1.4),4,0,7);ctx.fillStyle=colors[shot.u.team]||"#ffd982";ctx.fill()
     }
+    drawNumbers(ctx,game,screen,bars,w,h,s)
     if(player.oak){
       ctx.globalAlpha=.5
       drawAim(ctx,screen(player),s,aspect,shape(player.hero,0),player.oak.v,player)

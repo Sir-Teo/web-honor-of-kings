@@ -1,0 +1,90 @@
+import {inSight} from './vision.js'
+// Aggregate only the readout. Combat, shield checks and rewards run per impact.
+export function combatNumber(game,target,amount,type,critical=false){
+  if(!Number.isFinite(amount)||amount<.5||game.settings?.numbers===false)return
+  const key=type+(critical?'Crit':'')
+  const recent=game.fx.find(f=>f.target===target&&f.life===target.life&&f.key===key&&game.time-f.start<.18)
+  const f=recent||game.effect('number',target,target,null,type==='heal'?1.7:critical?1.3:1.04)
+  if(!recent){
+    const left=target.nextNumberLeft??(target===game.player)
+    if(type!=='heal')target.nextNumberLeft=!left
+    Object.assign(f,{key,target,life:target.life,curve:type==='heal'?key:key+(left?'Left':'Right'),amount:0})
+  }
+  f.amount+=amount
+  f.text=(type==='heal'?'+':'')+Math.round(f.amount)
+}
+
+// Lay out the newest hits first, leaving space above health bars for status badges.
+export function placeNumber(box,occupied,w,h){
+  const {width,height}=box
+  const x=Math.max(width/2+2,Math.min(w-width/2-2,box.x))
+  const y=Math.max(height/2+2,Math.min(h-height/2-2,box.y))
+  const side=(box.side||1)*(width+4)
+  const offsets=[[0,0],[0,-1],[side,0],[0,1],[0,-2],[side*2,0],[0,2],[side,-2],[-side,-2],[0,-3],[0,3],[0,-4],[0,4]]
+  for(const [dx,step] of offsets){
+    const cx=x+dx
+    if(cx<width/2||cx>w-width/2)continue
+    const cy=y+step*(height+3)
+    if(cy<height/2||cy>h-height/2)continue
+    if(occupied.some(b=>Math.abs(b.x-cx)<(b.width+width)/2+2&&Math.abs(b.y-cy)<(b.height+height)/2+2))continue
+    const placed={x:cx,y:cy,width,height}
+    occupied.push(placed)
+    return placed
+  }
+}
+
+// Turn the signed distance in the APK atlas into a tinted face and dark outline.
+// Cache each tint once, keeping the per-frame path to drawImage calls.
+function tint(image,color){
+  const sheet=document.createElement('canvas')
+  sheet.width=image.width;sheet.height=image.height
+  const ctx=sheet.getContext('2d')
+  ctx.drawImage(image,0,0)
+  const pixels=ctx.getImageData(0,0,image.width,image.height),p=pixels.data
+  const rgb=color.match(/\w\w/g).map(s=>parseInt(s,16))
+  for(let i=0;i<p.length;i+=4){
+    const d=p[i],face=Math.min(1,Math.max(0,(d-104)/42))
+    p[i]=rgb[0]*face;p[i+1]=rgb[1]*face;p[i+2]=rgb[2]*face
+    p[i+3]=(d-46)*7
+  }
+  ctx.putImageData(pixels,0,0)
+  return sheet
+}
+
+export async function combatText(){
+  const image=new Image()
+  image.src='assets/float-text.png'
+  const [{glyphs,curves}]=await Promise.all([fetch('assets/float-text.json').then(r=>r.json()),image.decode()])
+  const sheets=new Map()
+  for(const {color} of Object.values(curves))if(!sheets.has(color))sheets.set(color,tint(image,color))
+  return (ctx,game,screen,bars,w,h,s)=>{
+    const occupied=bars.map(b=>({x:b.x,y:b.y,width:b.width*1.3,height:58}))
+    ctx.save()
+    const size=Math.max(14,Math.min(20,s*.85))
+    for(let i=game.fx.length-1;i>=0;i--){
+      const f=game.fx[i],gold=f.kind==='gold'
+      if(!gold&&(f.kind!=='number'||game.settings.numbers===false))continue
+      if(gold&&!inSight(game,f.p,game.player.team))continue
+      const {frames,color,rate}=curves[f.curve||'gold']
+      const frame=frames[Math.floor((game.time-f.start)*rate)]
+      if(!frame||frame[4]<.06)continue
+      const [dx,dy,sx,sy,alpha]=frame
+      const [x,y]=screen(f.p,1)
+      if(x< -20||x>w+20||y< -20||y>h+50)continue
+      const scale=size*(gold?.78:1)/37
+      const chars=Array.from(f.text,c=>glyphs[c])
+      const advance=chars.reduce((sum,g)=>sum+g[2]+3,0)
+      const box=placeNumber({x:x+dx*size,y:y-1.55*s-dy*size-(gold?size:0),
+        side:Math.sign(dx),width:(advance+5)*scale*sx,height:46*scale*sy},occupied,w,h)
+      if(!box)continue
+      ctx.globalAlpha=Math.min(1,alpha)
+      let offset=-advance/2
+      for(const [u,v,gw,gh] of chars){
+        ctx.drawImage(sheets.get(color),u-4,v-4,gw+8,gh+8,
+          box.x+(offset-4)*scale*sx,box.y-(gh/2+4)*scale*sy,(gw+8)*scale*sx,(gh+8)*scale*sy)
+        offset+=gw+3
+      }
+    }
+    ctx.restore()
+  }
+}

@@ -77,7 +77,7 @@ export function awardDefeat(g,v,source){
     if(index)h.assists++
     else h.kills++
     if(h===g.player){
-      g.effect('gold',h,h,'#ffdf79',1.2,1,'+'+gold+'g')
+      g.effect('gold',h,h,'#ffdf79',index?1.3:1.7,1,'+'+gold+'g').curve=index?'assist':'kill'
       g.cue(h,index?'gold':'kill')
     }
     return {id:h.hero.id,gold,bonus,support:assisted.has(h)}

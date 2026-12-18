@@ -1,3 +1,4 @@
+import {combatNumber} from './combat-text.js'
 import {castGaruda,advanceFeathers,wingSpeed,scatter,keenFeathers,clearDread,flee} from './garuda.js'
 import {castDevara,advanceJudgment,advanceThunder,thunderAttack} from './devara.js'
 import {castAngela,advanceFire} from './angela.js'
@@ -363,7 +364,7 @@ export class Match{
     return effect
   }
   later(u,delay,fn){this.queue.push({u,life:u.life,at:this.time+delay,fn})}
-  hurt(u,v,damage,magic=false,pure=false,secondary=false,cause='Basic attack'){
+  hurt(u,v,damage,magic=false,pure=false,secondary=false,cause='Basic attack',critical=false){
     if(v.buff){
       if(!u.hero||v.returning)return
       v.aggro=u
@@ -489,7 +490,7 @@ export class Match{
         v.shield=(plates-v.plates)*v.max*.25;v.decayAt=this.time+1;v.plates=plates
       }
     }
-    if(u===this.player||v===this.player)this.effect('number',v,v,v===u?'white':v===this.player?'#ff9789':'#ffe598',.65,1,Math.round(damage))
+    if(u===this.player||v===this.player)combatNumber(this,v,damage,pure?'true':magic?'magic':'physical',critical)
     const leech=((magic?u.vamp:u.drain)||0)+(u.rageUntil>t?(magic?.3:.2):0)
     if(!secondary&&leech&&!pure&&alive(u)&&!buildings(v))restore(this,u,dealt*leech)
     if(u.vanguard&&!buildings(v)&&!(v.indomitable>t))v.slow=t+1
@@ -590,7 +591,7 @@ export class Match{
       const share=earlyJungle?.5:v.kind==='minion'&&a.roam?roamShare(this.time):1
       const reward=Math.round((v.kind==='tower'?120:v.kind==='minion'&&a===u?72:48)*share)
       a.gold+=reward
-      if(a===this.player&&v.kind==='minion')this.effect('gold',v,v,'#ffdf79',.9,1,'+'+reward+'g')
+      if(a===this.player&&v.kind==='minion')this.effect('gold',v,v,'#ffdf79',1.2,1,'+'+reward+'g')
       a.xp+=Math.round(65*share)
     }
   }
@@ -1205,7 +1206,7 @@ export class Match{
         const before=v.hp
         const shield=v.shield
         if(s.hammer)hammerImpact(this,s)
-        this.hurt(s.u,v,s.damage,!!s.ice,false,s.secondary,s.hammer?s.u.hero.skills[0][0]:undefined)
+        this.hurt(s.u,v,s.damage,!!s.ice,false,s.secondary,s.hammer?s.u.hero.skills[0][0]:undefined,s.critical)
         if(s.u.hero?.id===166&&(before>v.hp||shield>v.shield)){
           markedHit(this,s.u,v)
           if(s.valiant)chargeImpact(this,s.u,v)

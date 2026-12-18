@@ -12,7 +12,6 @@ function heal(g,u,a,amount){
   const restored=restore(g,a,amount,u)
   if(a.hero&&restored>=1){
     a.healPulse=g.time+.46
-    if(a===g.player||u===g.player)g.effect('number',a,a,'#96ff95',.46,1,'+'+Math.round(restored))
   }
 }
 

@@ -1,0 +1,76 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {restore} from '../web/kits.js'
+import {placeNumber} from '../web/combat-text.js'
+
+test('the APK contains the glyphs and all damage, healing and payout curves',()=>{
+  const read=name=>JSON.parse(readFileSync('web/assets/'+name+'.json'))
+  const {glyphs,curves}=read('float-text'),sources=read('sources')
+  for(const c of '0123456789+g'){
+    const [x,y,w,h]=glyphs[c]
+    assert.ok(x>=4&&y>=4&&x+w+4<=512&&y+h+4<=512)
+  }
+  for(const key of ['physical','magic','true']){
+    for(const variant of ['','Crit']){
+      assert.ok(curves[key+variant+'Right'].frames[12][0]>0)
+      assert.ok(curves[key+variant+'Left'].frames[12][0]<0)
+    }
+  }
+  for(const key of ['gold','kill','assist','heal'])assert.ok(curves[key])
+  for(const [key,{frames,color,rate}] of Object.entries(curves)){
+    assert.ok(sources['float-text/'+key].key)
+    assert.match(color,/^#[0-9a-f]{6}$/)
+    assert.equal(rate,60)
+    assert.ok(frames.every(row=>row.length===5&&row.every(Number.isFinite)))
+    assert.ok(frames.at(-1)[4]<.01)
+  }
+})
+
+test('rapid hits add once per target, life, type and crit state without changing damage',()=>{
+  const g=new Match(heroes[0]),p=g.player,v=g.heroes[5]
+  const hp=v.hp
+  for(let i=0;i<4;i++)g.hurt(p,v,12.5,false,true)
+  assert.equal(v.hp,hp-50)
+  assert.deepEqual(g.fx.filter(f=>f.kind==='number').map(f=>f.text),['50'])
+  g.hurt(p,v,41,true)
+  g.hurt(p,v,41,false,false,false,'Basic attack',true)
+  g.hurt(p,g.heroes[6],50,false,true)
+  g.time=.19
+  g.hurt(p,v,15,false,true)
+  v.life++
+  g.hurt(p,v,20,false,true)
+  assert.deepEqual(g.fx.filter(f=>f.kind==='number').map(f=>f.key),['true','magic','physicalCrit','true','true','true'])
+})
+
+test('a real critical projectile uses the critical curve, shields hide zeros and heals cap at missing HP',()=>{
+  const g=new Match(heroes.find(h=>h.id===169)),p=g.player,v=g.heroes[5]
+  g.bot=()=>{}
+  Object.assign(p,{x:50,y:50,bonus:{crit:100}})
+  Object.assign(v,{x:54,y:50})
+  g.attack(p,v)
+  g.tick(.3)
+  assert.ok(g.fx.some(f=>f.key==='physicalCrit'))
+  g.fx=[]
+  p.shield=1000
+  g.hurt(v,p,100)
+  assert.equal(g.fx.filter(f=>f.kind==='number').length,0)
+  p.hp=p.max-32
+  restore(g,p,500)
+  assert.equal(g.fx.find(f=>f.curve==='heal').text,'+32')
+  g.settings.numbers=false
+  g.hurt(p,v,200,true)
+  assert.equal(g.fx.filter(f=>f.kind==='number').length,1)
+})
+
+test('labels stay on screen and clear the health bar and other labels',()=>{
+  const occupied=[{x:140,y:65,width:130,height:58}]
+  for(let i=0;i<6;i++){
+    const box=placeNumber({x:140,y:65,width:40,height:18},occupied,320,300)
+    assert.ok(box&&box.x>=20&&box.x<=300&&box.y>=9&&box.y<=291)
+    for(const b of occupied.slice(0,-1))
+      assert.ok(Math.abs(box.x-b.x)>=(40+b.width)/2||Math.abs(box.y-b.y)>=(18+b.height)/2)
+  }
+})
