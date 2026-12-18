@@ -162,8 +162,8 @@ def export_field():
     # Reuse APK effects for support skills, mage projectiles and defensive fire.
     for file,key,size in [('heal-badge.png','8e7969f11ce883c7',128),
                           ('heal-pulse.png','0aa44e2e180a7e9a',128),
-                          ('petals.png','6ce367e07ea4a94c',128),
-                          ('meteor.png','d0b0b4a502a5007f',128),
+                          ('meteor.png','6ce367e07ea4a94c',128),
+                          ('petals.png','d0b0b4a502a5007f',128),
                           ('charm.png','31c4bc74435cd62d',128),
                           ('heart.png','300bc02c225d0a32',128),
                           ('soul-blast.png','b593cac2c7b2a8e7',64),
