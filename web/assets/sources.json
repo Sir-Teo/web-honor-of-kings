@@ -19,6 +19,34 @@
     "key": "594a04586b435531",
     "sha256": "da2cca033458269f02ced27d78ad47ea6914d8e80d16d0ad190cf8491393c008"
   },
+  "lobby.png": {
+    "key": "7b46d253490aebbe",
+    "sha256": "e68f5aabc91a8ab476ec6d5ba6249af08d1e83b6bed55d55e211e5aed76096a4"
+  },
+  "lobby-start.png": {
+    "key": "f88b3278ea8d545c",
+    "sha256": "08941bc66ebdaee6fa280502480457df5c0f90a0ea0e11a0bc6b365410820cc8"
+  },
+  "lobby-heroes.png": {
+    "key": "b73f4690856afb69",
+    "sha256": "c8f43e78f8e27abf67f35fd75932a5938800301c28062f645b9940c32eab98b6"
+  },
+  "lobby-equipment.png": {
+    "key": "b6d80380645a8ef9",
+    "sha256": "afe94b5ccc9518ee243b002124694b60f06af3b07f075b3e0a4194cc92d31c21"
+  },
+  "lobby-battle.png": {
+    "key": "ad99e591df1115d0",
+    "sha256": "b7f2f596588540e5da49bc079b4731f9ffe7dc86479f148d53fab125e51a468e"
+  },
+  "lobby-left.png": {
+    "key": "4dc2acd8ff3f4b17",
+    "sha256": "1f95be0c019904c2a5def654319d32fe76a88a659d6b86d452fd79886a51ce78"
+  },
+  "lobby-right.png": {
+    "key": "461de3d0d4f25d8a",
+    "sha256": "9adacd9e35cb18f6c0822c9c931412b8fb17ce44f62061e613bc644988923a8b"
+  },
   "167.png": {
     "key": "2ffa8ee69dbad8b1",
     "sha256": "ce2058ffcc0ee04925a840341c861dc8f4dbdfb41ed65ebbb07f3e13981d2091"

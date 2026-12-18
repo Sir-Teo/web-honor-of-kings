@@ -83,6 +83,21 @@ def export_heroes():
     pixels=texture2ddecoder.decode_etc2a8(source('logo.png','594a04586b435531'),320,96)
     Image.frombytes('RGBA',(320,96),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/'logo.png')
 
+    texture('lobby.png','7b46d253490aebbe',1024,1024)
+    for name,key,w,h in [
+        ('start','f88b3278ea8d545c',280,88),
+        ('heroes','b73f4690856afb69',68,68),
+        ('equipment','b6d80380645a8ef9',68,68),
+        ('battle','ad99e591df1115d0',68,68),
+        ('left','4dc2acd8ff3f4b17',832,268),
+        ('right','461de3d0d4f25d8a',832,268),
+    ]:
+        file='lobby-'+name+'.png'
+        data=source(file,key)
+        assert len(data)==w*h
+        pixels=texture2ddecoder.decode_etc2a8(data,w,h)
+        Image.frombytes('RGBA',(w,h),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
+
     for hero,(portrait,diffuse,model) in heroes.items():
         if hero==167:
             pixels=texture2ddecoder.decode_etc2a8(source('167.png',portrait),100,100)
