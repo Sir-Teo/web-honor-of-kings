@@ -1,9 +1,11 @@
+from combat_text import export_combat_text
 from UnityPy.export.Texture2DConverter import astc
 from export import mesh
 from export import root,export_heroes,out,source,texture,sources,UnityPy,MeshHandler,Image,texture2ddecoder,json
 
 def export_field():
     export_heroes()
+    export_combat_text()
     for name,model,key in [
         ('archer0','fc9125b6aed4ba17','517558b46399be97'),
         ('archer1','50dffead826ee85d','55ab35c167a0b1c4'),

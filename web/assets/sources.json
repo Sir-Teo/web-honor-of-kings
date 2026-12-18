@@ -1943,6 +1943,78 @@
     "key": "1fece6c9ed60d48c",
     "sha256": "a8325258e251a640876105b1d60bdaa0ff8c0e3dc629ab3dd66e5d998411554c"
   },
+  "float-text.json": {
+    "key": "2fdb5b151ddc82fb",
+    "sha256": "637d76a0c1c8551cbbc0a8d9ce49162553d1b4c5aac9235185287c26390c115c"
+  },
+  "float-text.png": {
+    "key": "a56c41d7d78811d2",
+    "sha256": "c9c6711cc0f663d4c11fe4b6c9a72fd7ef13d3694753d390d8e5a34ca26e8940"
+  },
+  "float-text/physicalRight": {
+    "key": "950e3cd7a7c5608e",
+    "sha256": "07f19e68ec740e82214020564bd5762e996798e1e142d580e936b083a6ee4762"
+  },
+  "float-text/physicalLeft": {
+    "key": "c9e7007f7b8070f1",
+    "sha256": "198fb0a94fb71b895ba88b90569e4010f83de23c100533737ee6740ae6762292"
+  },
+  "float-text/magicRight": {
+    "key": "250676a4572d11e2",
+    "sha256": "d88a8ce488b88a14a2c68f1c3dbd1796f66f61c0bb36fcca25662eae61324df2"
+  },
+  "float-text/magicLeft": {
+    "key": "2b52496419cb00bb",
+    "sha256": "93dc50cdd0058e5ee53c6f57608c55d46e404c01894126df048f203cf716b863"
+  },
+  "float-text/trueRight": {
+    "key": "e2c1ab5a30748cf7",
+    "sha256": "5398aa8cac55ad03e9cdd1c3a758f87d594fb8493432c472a61a35885c290a6e"
+  },
+  "float-text/trueLeft": {
+    "key": "65b900949752a18f",
+    "sha256": "d35109a498ded0115dba5668c01e40319ae2db9c43429b8bf9a87e8b7ad25699"
+  },
+  "float-text/physicalCritRight": {
+    "key": "2ba8a418997eebab",
+    "sha256": "dfece93b6a21acd67d8eba7cbfad5c848fd95f4a4fad5cf4deced2937bcc0e68"
+  },
+  "float-text/physicalCritLeft": {
+    "key": "1e8ee5e68c713a6e",
+    "sha256": "ca726725cbbc9ac4eec21055d9d8e81f728214fee0ce23bd2757819d9b413218"
+  },
+  "float-text/magicCritRight": {
+    "key": "e6c3118474bf2298",
+    "sha256": "067f5b70a11612abd757334616461dfef99477e113f36417c64e4d17029f20a0"
+  },
+  "float-text/magicCritLeft": {
+    "key": "3e514f0decd08afe",
+    "sha256": "f698c9fdc6954732b2de82da8a19ad5eff420bfe57a93ae4f8242384c8087783"
+  },
+  "float-text/trueCritRight": {
+    "key": "27b3e60c1501c36d",
+    "sha256": "8edd432e72d76ce657b2d950ef283200d0fb2ea16af93d0f059d83cd40b29af4"
+  },
+  "float-text/trueCritLeft": {
+    "key": "9a2be914481e9e16",
+    "sha256": "3d1b707a40f8fdb5eae8adcc745c73fd9756a7e5867fe2685e744ca7630378b7"
+  },
+  "float-text/heal": {
+    "key": "7cc5bc446e8845b8",
+    "sha256": "f180e394c7e997fef46200f7cb5f4501dd55d1a3bde245a7fbfc0e137e4e7353"
+  },
+  "float-text/gold": {
+    "key": "8f03ba2d3db745ed",
+    "sha256": "e529374934eb0f6212d6bb6103d52536fcc60860a436c2ac539047e384ff9b95"
+  },
+  "float-text/kill": {
+    "key": "77c627c8c53c35f8",
+    "sha256": "2c5bb8668efc1073a420c3fe30e8f6175619051f549f61383029cdbf23cae4df"
+  },
+  "float-text/assist": {
+    "key": "9316cedd61050318",
+    "sha256": "7da378861b10ecb2a62306064636db68838ab47903dc53096f996073d2653647"
+  },
   "archer0-rig": {
     "key": "d7f19bb4e533fec8",
     "sha256": "348742ddf3968c371654ffcee77e18459912131f4c69ae9e2f785b38a06a6a1d"

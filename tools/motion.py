@@ -9,7 +9,7 @@ def paths(nodes):
             node=nodes[node['parent']]
         yield '/'.join(path),key
 
-def decode(d,nodes):
+def decode(d,nodes,*,ui=False):
     def read(fmt,i):return struct.unpack_from('<'+fmt,d,i)
     def u(i):return read('I',i)[0]
     extra=((u(144)+3)&~3)-4
@@ -37,7 +37,21 @@ def decode(d,nodes):
     i+=4+len(constants)*4
     total=streams+cols+len(constants)
     props={1:'position',2:'quaternion',3:'scale'}
-    if legacy:
+    if ui:
+        # UI clips include scalar TextMeshPro material and colour properties.
+        # Form the channel map from Unity object path and property hashes.
+        for j in range(i,len(d)-28,4):
+            n=u(j)
+            if not total//4<=n<=total or j+4+n*28>len(d):continue
+            bindings=[]
+            for t in range(n):
+                path,attr,_,_,_,kind,_=read('7I',j+4+t*28)
+                if kind not in (1,4,114):break
+                bindings.append(((path,attr),attr if kind==4 else 0))
+            if len(bindings)==n:break
+        else:raise ValueError('No UI track bindings')
+        props[0]='scalar'
+    elif legacy:
         # Optional extra array follows the legacy clip block.
         i=next(j for j in range(i,i+128,4) if 1<u(j)<200 and 0<u(j+4)<100 and d[j+8:j+11] in (b'Bip',b'bip',b'Bon',b'120',b'com',b'Jin'))
         names=[]
