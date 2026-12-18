@@ -1,3 +1,5 @@
+import {commonSkills} from './common.js'
+import {arcana,count} from './arcana.js'
 import {assigned} from './lanes.js'
 import {sampleEconomy} from './economy.js'
 import {heroes} from './heroes.js'
@@ -19,7 +21,8 @@ export function snapshot(g,finished=Date.now()){
     towers:[0,1].map(team=>g.defenses.filter(d=>d.kind==='tower'&&d.team!==team&&!d.hp).length),
     heroes:g.heroes.map(u=>({
       hero:u.hero.id,lane:u.hero.lane,team:u.team,level:u.level,bag:u.bag.map(i=>items[i].id),
-      value:wealth(u),
+      value:wealth(u),common:u.common,ranks:u.ranks.slice(),arcana:u.arcana?.slice(),
+      damageTo:Object.entries(u.damageTo).map(([id,split])=>[Number(id),...split]),
       kills:u.kills,deaths:u.deaths,assists:u.assists,
       damage:u.damage,taken:u.taken,healing:u.healing,structureDamage:u.structureDamage
     })),
@@ -79,6 +82,27 @@ function restorePayouts(e){
   })
 }
 
+// Reports saved before individual hero details are still readable. Do not
+// substitute today's defaults for unknown spells, ranks or Arcana.
+function details(h){
+  const info={}
+  if(typeof h.common==='string'&&Object.hasOwn(commonSkills,h.common))info.common=h.common
+  if(Array.isArray(h.ranks)&&h.ranks.length===3&&h.ranks.every((n,i)=>
+    Number.isInteger(n)&&n>=0&&n<=(i===2?3:6)))info.ranks=h.ranks.slice()
+  if(Array.isArray(h.arcana)&&h.arcana.length===arcana.length&&
+    h.arcana.every(n=>Number.isInteger(n)&&n>=0&&n<=10)&&
+    [0,1,2].every(i=>count(h.arcana,i)===10))info.arcana=h.arcana.slice()
+  if(h.damageTo!=null){
+    check(Array.isArray(h.damageTo)&&h.damageTo.length<=5)
+    info.damageTo={}
+    for(const row of h.damageTo){
+      check(Array.isArray(row)&&row.length===4&&catalog.has(row[0])&&!Object.hasOwn(info.damageTo,row[0]))
+      info.damageTo[row[0]]=row.slice(1).map(number)
+    }
+  }
+  return info
+}
+
 export function restoreReport(record){
   const {finished,winner,time,score,towers}=record
   check(number(finished)<=8640000000000000)
@@ -86,7 +110,7 @@ export function restoreReport(record){
   const heroes=record.heroes.map(h=>{
     check(h.bag.length<=6)
     const bag=h.bag.map(id=>indexOf(id)).filter(i=>i>=0)
-    return {hero:assigned(hero(h.hero),h.lane),team:team(h.team),bag,level:number(h.level),value:number(h.value),
+    return {...details(h),hero:assigned(hero(h.hero),h.lane),team:team(h.team),bag,level:number(h.level),value:number(h.value),
       kills:number(h.kills),deaths:number(h.deaths),assists:number(h.assists),
       damage:number(h.damage),taken:number(h.taken),healing:number(h.healing??0),structureDamage:number(h.structureDamage)}
   })

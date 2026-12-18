@@ -91,3 +91,37 @@ test('gold lead samples capture purchases, payouts and a lead change without rec
   delete data.trend
   assert.deepEqual(restoreReport(data).trend,[])
 })
+
+test('hero reports preserve post-shield damage by target and type, ranks, common spell and Arcana',()=>{
+  const g=new Match(heroes[0],{arcana:{}}),p=g.player,e=g.heroes[5],f=g.heroes[6]
+  g.hurt(p,e,200)
+  const physical=p.damage
+  g.hurt(p,e,300,true)
+  const magic=p.damage-physical
+  f.hp=150;f.shield=40
+  g.hurt(p,f,100,false,true)
+  g.hurt(p,f,1000,false,true)
+  g.winner=0
+  const data=snapshot(g,100)
+  p.damageTo[e.hero.id][0]=0
+  p.ranks[0]=5
+  const u=restoreReport(JSON.parse(JSON.stringify(data))).player
+  assert.deepEqual(u.damageTo[e.hero.id],[physical,magic,0])
+  assert.deepEqual(u.damageTo[f.hero.id],[0,0,150])
+  assert.equal(u.damage,physical+magic+150)
+  assert.equal(u.common,p.common)
+  assert.deepEqual(u.ranks,[1,0,0])
+  assert.deepEqual(u.arcana,p.arcana)
+})
+
+test('legacy reports omit unknown hero details and ignore invalid loadout fields',()=>{
+  const data=snapshot(match()),h=data.heroes[0]
+  delete h.damageTo
+  h.common='constructor'
+  h.ranks=[1,-1,0]
+  h.arcana=[1]
+  const u=restoreReport(data).player
+  for(const key of ['common','ranks','arcana','damageTo'])assert.equal(u[key],undefined)
+  h.damageTo=[[heroes[1].id,-10,0,0]]
+  assert.throws(()=>restoreReport(data))
+})
