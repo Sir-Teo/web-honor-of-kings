@@ -3022,6 +3022,18 @@
     "key": "0aa44e2e180a7e9a",
     "sha256": "38898610d4ef59d75ef0d64b8ccc002ca05c8bb8d7adab554c0b668acb3e0585"
   },
+  "thunder-ring.png": {
+    "key": "697e22991b6f0fa6",
+    "sha256": "e428f315890b83e425a62a499773e9a48f7007a357d11c0e7d88cb26798df14c"
+  },
+  "thunder-core.png": {
+    "key": "38fcd01faa3c2147",
+    "sha256": "5c38911242c66ee4bf6a8855b9ecddcc707c628b76ee3e0523a5aed71a44f1f0"
+  },
+  "thunder-flash.png": {
+    "key": "f78fa50745d2ac0e",
+    "sha256": "56045ce90f42a5c906fa8153b6ca2e26460911e6e3c5735fe45f4af6a1310f07"
+  },
   "cinder.png": {
     "key": "87964f43f5e8d961",
     "sha256": "3adcf18d9db086a348ab6a6ee5528fd6d14813080f1ddc78a99f13529dc29c54"
