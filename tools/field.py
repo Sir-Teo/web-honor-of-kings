@@ -149,9 +149,21 @@ def export_field():
     # 3011000 and 3053700 card portraits, matched to their square icons.
     texture('110-card.png','7d5f0dee8f1a71c3',180,280)
     texture('537-card.png','4a3302d4584aeb4b',180,280)
+    # HeroJob banners. The unlabelled ETC2 streams were paired visually.
+    for role,key in {
+        'fighter':'2de6f2e85fb17063','mage':'ce6f99cedc31c19b','marksman':'56a7a3064467818d',
+        'tank':'735bc1e34116f340','assassin':'d1fa11c963e308b1','support':'df80e7a42db2517c'
+    }.items():
+        file='role-'+role+'.png'
+        pixels=texture2ddecoder.decode_etc2a8(source(file,key),264,72)
+        image=Image.frombytes('RGBA',(264,72),pixels,'raw','BGRA')
+        image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
     texture('canyon.png','6fccbd48dd934280',1024,1024)
     texture('settlement.png','95ae177a27fb0f6a',1024,1024)
     for atlas_name,key,height,regions in [
+        # WishAdd1 and WishDel1 in the 34cf79a866ae5889 sprite table.
+        ('019_Mall_GroupCommon_Atlas_LOD3','f19b33c303327676',512,{
+            'favorite':(943,342,981,380),'favorite-on':(983,342,1021,380)}),
         ('Loading_Atlas','ab21189399c335fd',512,{
             # Sprite rectangles in 67d271c0d5b27b07, in top-left coordinates.
             'loading-blue':(719,77,795,159),'loading-red':(187,87,263,169),

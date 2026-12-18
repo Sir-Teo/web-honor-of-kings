@@ -3467,6 +3467,30 @@
     "key": "4a3302d4584aeb4b",
     "sha256": "7174e9dec91c0249a39dfd802e25ffa5e7e53db4f216e7ec0f2158f6203e65dd"
   },
+  "role-fighter.png": {
+    "key": "2de6f2e85fb17063",
+    "sha256": "b7024cc23ccfed600210c383579238badfce27062bc00d423454a9a9c1924d91"
+  },
+  "role-mage.png": {
+    "key": "ce6f99cedc31c19b",
+    "sha256": "dfbea9952f213c53c358d5390a6b054d0dc295e136062d36a6b773737dff3791"
+  },
+  "role-marksman.png": {
+    "key": "56a7a3064467818d",
+    "sha256": "126b49a503ae775e72e2970c1e9734e0a1633acb2d263770ff5d5e2effd3b4c1"
+  },
+  "role-tank.png": {
+    "key": "735bc1e34116f340",
+    "sha256": "886b21a785d144d0a2daffa60534c198e701138cfaf1fab10a367c114e918cf7"
+  },
+  "role-assassin.png": {
+    "key": "d1fa11c963e308b1",
+    "sha256": "aae62b23ef9508ffd4f30e2352c75594ebbc639fec357c56a23715e1154cf830"
+  },
+  "role-support.png": {
+    "key": "df80e7a42db2517c",
+    "sha256": "80139d8c7748fa3c2f66f77802be7f8300a338d4417fbfb6d3f5084bda05bc88"
+  },
   "canyon.png": {
     "key": "6fccbd48dd934280",
     "sha256": "f497ae04449126d764ce8e19f79ffa5687892084e9a4a260f68202f970447072"
@@ -3474,6 +3498,28 @@
   "settlement.png": {
     "key": "95ae177a27fb0f6a",
     "sha256": "afdc215abf8641ca117bd6b29a3e417f379722da4b2c794374f4d412e81ce05c"
+  },
+  "019_Mall_GroupCommon_Atlas_LOD3": {
+    "key": "f19b33c303327676",
+    "sha256": "8f183d9f7cee5178e4f0628e536030c8950e3b755a72be3ca7506d91858a5ef7"
+  },
+  "favorite.png": {
+    "atlas": "019_Mall_GroupCommon_Atlas_LOD3",
+    "rect": [
+      943,
+      342,
+      981,
+      380
+    ]
+  },
+  "favorite-on.png": {
+    "atlas": "019_Mall_GroupCommon_Atlas_LOD3",
+    "rect": [
+      983,
+      342,
+      1021,
+      380
+    ]
   },
   "Loading_Atlas": {
     "key": "ab21189399c335fd",
