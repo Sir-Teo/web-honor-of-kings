@@ -393,6 +393,7 @@ export class Match{
     if(!pure&&onPath(this,v))damage*=.9
     if(buildings(v)){
       if(this.locked(v))return
+      if(damage>0)v.underAttackUntil=this.time+2
       if(onPath(this,u))damage*=1.1
       if(u.tempest&&v.kind==='tower'&&u.disrupted!==v){
         u.disrupted=v;v.stun=Math.max(v.stun,this.time+5)

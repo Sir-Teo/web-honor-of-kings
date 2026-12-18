@@ -1,0 +1,67 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+async function run(){
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  try{
+    for(const [width,height,hasTouch] of [[1280,720,false],[390,844,true],[740,320,true]]){
+      const p=await browser.newPage({viewport:{width,height},hasTouch})
+      const errors=[]
+      p.on('pageerror',e=>errors.push(e.message))
+      p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+      p.setDefaultTimeout(7500)
+      const press=sel=>hasTouch?p.tap(sel):p.click(sel)
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await press('#play')
+      await p.evaluate(async()=>{
+        const {Match}=await import('./game.js')
+        Match.prototype.tick=function(){
+          if(window.game)return
+          window.game=this
+          const tower=this.defenses.find(u=>!u.team&&u.tier===3)
+          const enemy=this.heroes[5],ally=this.player
+          this.time=65
+          this.hurt(enemy,tower,1000)
+          this.rockets=[{u:ally,x:65,y:40,dx:1,dy:0},{u:enemy,x:50,y:50,dx:0,dy:1}]
+          this.sunArrows=[{u:ally,x:43,y:37,dx:1,dy:0},{u:enemy,x:50,y:50,dx:0,dy:1}]
+        }
+        const draw=CanvasRenderingContext2D.prototype.drawImage
+        CanvasRenderingContext2D.prototype.drawImage=function(img,...args){
+          if(this.canvas.id==='mini'){
+            if(!img.src)window.sprites=[]
+            else if(this.globalAlpha>.9&&img.src.includes('/map-'))window.sprites?.push(img.src.split('/map-')[1].split('.')[0])
+          }
+          return draw.call(this,img,...args)
+        }
+      })
+      await press('.confirm button')
+      await p.waitForFunction(()=>window.sprites?.includes('danger')&&sprites.includes('rocket-blue')&&sprites.includes('supply'))
+      const drawn=()=>p.evaluate(()=>sprites)
+      const before=await drawn()
+      assert.equal(before.filter(k=>k.startsWith('tower')).length,18)
+      assert.equal(before.filter(k=>k.startsWith('base')).length,2)
+      assert.equal(before.filter(k=>k==='supply').length,3)
+      assert.equal(before.filter(k=>k==='arrow').length,1)
+      assert.ok(!before.includes('rocket-red')&&!before.includes('track-red'))
+      await p.evaluate(()=>game.scout(game.player,{x:50,y:50},5,10))
+      await p.waitForFunction(()=>sprites.includes('rocket-red'))
+      assert.equal((await drawn()).filter(k=>k==='arrow').length,2)
+      if(hasTouch)await press('#expandMap')
+      else await p.keyboard.press('m')
+      await p.waitForSelector('#signalMap canvas')
+      await p.waitForFunction(()=>document.querySelector('#mini').width===480)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/radar'+width+'.jpg'})
+      await p.evaluate(()=>{
+        game.time+=3
+        game.dew.find(d=>!d.tower.team).tower.hp=0
+      })
+      await p.waitForFunction(()=>!sprites.includes('danger')&&sprites.filter(k=>k==='supply').length===2)
+      assert.equal((await drawn()).filter(k=>k.startsWith('tower')).length,17)
+      await press('#signalMap header button')
+      await p.waitForFunction(()=>document.querySelector('#mini').width===240)
+      assert.deepEqual(errors,[])
+      console.log(width,height,'Tower state, supply and projectile visibility OK')
+      await p.close()
+    }
+  }finally{await browser.close()}
+}
+run().catch(error=>{console.error(error);process.exitCode=1})

@@ -512,6 +512,12 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(keyboard)g.input.preview=cursor()||p.face
     if(dragTarget)g.input.preview=g.portraitAim(dragTarget)
     portraits.update(aimOwner!=null,dragTarget)
+    // Render the map at the picker resolution only while it is expanded.
+    const mapSize=calls.open||!picker.hidden?480:240
+    if(mini.width!==mapSize){
+      mini.width=mini.height=mapSize
+      mini.getContext('2d').scale(mapSize/240,mapSize/240)
+    }
     view.render()
     if(g.winner!==null){recordMatch(g);showScores();if(g.winner===0)sound('clear');return}
     if(recapOpen()){

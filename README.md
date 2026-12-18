@@ -235,6 +235,8 @@ The lobby and pause menu offer [camera movement, sensitivity and skill follow op
 
 ## Shared vision
 
+The minimap uses the APK’s MiniMap_Atlas for towers, crystals, Healing Dew, warnings and long-range shots. Tower and crystal icons dim from the top as they lose health. An exclamation mark flags allied structures under attack for two seconds, including hits on shields. Aim Shark Cannon or Hou Yi’s ultimate to preview the path. Allied shots stay visible, while enemy shots only appear in team vision. The supply sprite uses its named rectangle. The other new sprites were matched visually. Icon assignments, timing and marker sizes are browser approximations. The signal and teleport maps render at double resolution while open.
+
 Hold and drag the minimap to move the camera. Release to follow your hero again. Allied waves, heroes and towers share sight. Attackers remain exposed for a second and teammates can reveal enemies by entering the same patch of brush. Wang Zhaojun and Luban No.7 can scout with their first skills. Gao Changgong's Shadow remains separate from brush concealment. See the [vision guide](https://crypto-monsters.jp/otom-lingbao/en/guide/strategy-vision/). Sight distances and the 34 brush regions inferred from the APK's interactive grass geometry are approximate. Run `node tests/vision.cjs` for portrait and landscape checks of hidden portraits, scouting and two-finger camera control.
 
 ## Skill aim

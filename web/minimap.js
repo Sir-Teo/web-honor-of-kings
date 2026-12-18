@@ -1,6 +1,6 @@
 import {openingGuide} from './lanes.js'
 import {commands} from './signals.js'
-import {radius} from './vision.js'
+import {radius,inSight} from './vision.js'
 
 // A low resolution sight mask is shared by the map and the field overlay.
 export function minimap(ctx,ground,game,portraits){
@@ -45,7 +45,10 @@ export function minimap(ctx,ground,game,portraits){
     ctx.restore()
   }
   const icons={}
-  for(const key of ['overlord','overlord-dark','tyrant','tyrant-dark','storm','recall']){
+  const pairs=['tower1','tower2','tower3','base','rocket','track']
+  const sprites=['overlord','overlord-dark','tyrant','tyrant-dark','storm','recall','supply','danger','arrow',
+    ...pairs.flatMap(key=>[key+'-blue',key+'-red'])]
+  for(const key of sprites){
     const img=new Image()
     img.src='assets/map-'+key+'.png'
     icons[key]=img
@@ -99,6 +102,10 @@ export function minimap(ctx,ground,game,portraits){
       ctx.lineWidth=8*scale;ctx.stroke()
       ctx.restore()
     }
+    if(icons.supply.naturalWidth)for(const drop of game.dew){
+      if(drop.tower.hp&&drop.ready<=game.time&&inSight(game,drop,player.team))
+        ctx.drawImage(icons.supply,drop.x*scale-4,drop.y*scale-4,8,8)
+    }
     for(const b of game.bosses)if(b.hp){
       const img=icons[b.buff+(b.dark?'-dark':'')]
       if(img?.naturalWidth){
@@ -110,6 +117,30 @@ export function minimap(ctx,ground,game,portraits){
       ctx.beginPath();ctx.arc(b.x*scale,b.y*scale,7,0,7);ctx.stroke()
     }
   }
+  function defense(u,x,y){
+    const allied=u.team===player.team,base=u.kind==='base'
+    const img=icons[(base?'base':'tower'+u.tier)+(allied?'-blue':'-red')]
+    if(!img?.naturalWidth)return false
+    const h=base?18:14,w=h*img.naturalWidth/img.naturalHeight
+    const left=x-w/2,top=y-h/2
+    ctx.save()
+    if(u.hp<u.max){
+      ctx.globalAlpha=.33
+      ctx.drawImage(img,left,top,w,h)
+      ctx.globalAlpha=1
+      const filled=h*u.hp/u.max
+      ctx.beginPath()
+      ctx.rect(left,top+h-filled,w,filled)
+      ctx.clip()
+    }
+    ctx.drawImage(img,left,top,w,h)
+    ctx.restore()
+    if(allied&&u.underAttackUntil>game.time&&icons.danger.naturalWidth){
+      const height=14+2*Math.sin(game.time*10)
+      ctx.drawImage(icons.danger,x+w/2,y-height,6,height)
+    }
+    return true
+  }
   function marker(u,color){
     if(u.boss)return
     if(u.shadowVanguard&&icons['overlord-dark'].naturalWidth){
@@ -117,6 +148,7 @@ export function minimap(ctx,ground,game,portraits){
       return
     }
     const x=u.x*scale,y=u.y*scale
+    if((u.kind==='base'||u.kind==='tower')&&defense(u,x,y))return
     const r=u===player?12:u.hero?10:u.boss?6:u.kind==='minion'?2:4
     ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=color;ctx.fill()
     if(u.hero){
@@ -134,20 +166,32 @@ export function minimap(ctx,ground,game,portraits){
       }
     }
   }
+  function projectile(a,rocket){
+    const allied=a.u.team===player.team
+    if(!allied&&!inSight(game,a,player.team))return
+    const side=allied?'blue':'red',track=icons['track-'+side]
+    const img=rocket?icons['rocket-'+side]:icons.arrow
+    if(!img.naturalWidth)return
+    ctx.save()
+    ctx.translate(a.x*scale,a.y*scale)
+    ctx.rotate(Math.atan2(a.dy,a.dx))
+    if(track.naturalWidth)ctx.drawImage(track,-26,-4,20,8)
+    // The blue rocket points right in the atlas and the red one points up.
+    if(rocket&&!allied)ctx.rotate(Math.PI/2)
+    if(rocket&&!allied)ctx.drawImage(img,-5,-10,10,20)
+    else ctx.drawImage(img,-10,rocket?-5:-6,20,rocket?10:12)
+    ctx.restore()
+  }
   function frame(cx,cy,w,h){
     const {preview,shape,cancel}=game.input
-    if(player.hero.id===169&&preview&&!cancel&&shape?.kind==='line'){
+    if(preview&&!cancel&&shape?.kind==='line'&&shape.reach>=100){
       ctx.beginPath()
       ctx.moveTo(player.x*scale,player.y*scale)
       ctx.lineTo((player.x+preview.x*shape.reach)*scale,(player.y+preview.y*shape.reach)*scale)
       ctx.strokeStyle='#ffda82';ctx.lineWidth=3;ctx.stroke()
     }
-    for(const a of game.sunArrows)if(a.u.team===player.team){
-      ctx.beginPath()
-      ctx.moveTo((a.x-a.dx*6)*scale,(a.y-a.dy*6)*scale)
-      ctx.lineTo(a.x*scale,a.y*scale)
-      ctx.strokeStyle='#ffac46';ctx.lineWidth=5;ctx.stroke()
-    }
+    for(const a of game.sunArrows)projectile(a,false)
+    for(const a of game.rockets)projectile(a,true)
     ctx.strokeStyle='#ffffffac';ctx.lineWidth=1.5
     ctx.strokeRect((cx-w/2)*scale,(cy-h/2)*scale,w*scale,h*scale)
   }

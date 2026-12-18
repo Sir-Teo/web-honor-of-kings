@@ -90,5 +90,5 @@ export function signalPanel(root,g,view,clear,signal){
     send(command[0],point||g.player)
     return true
   }
-  return {draw,close,key}
+  return {draw,close,key,get open(){return !panel.hidden}}
 }
