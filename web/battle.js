@@ -1,10 +1,11 @@
+import {settings} from './lobby.js'
 import {Match,items,unit} from './game.js'
 import {field} from './field.js'
 import {art} from './heroes.js'
 
 const time=t=>[Math.floor(t/60),Math.floor(t%60)].map(x=>String(x).padStart(2,'0')).join(':')
 export async function start(root,dialog,pick,leave){
-  const g=new Match(pick),p=g.player
+  const g=new Match(pick,settings),p=g.player
   const events=new AbortController(),signal=events.signal
   const $=s=>root.querySelector(s)
   root.className='battle'
@@ -70,7 +71,7 @@ export async function start(root,dialog,pick,leave){
     }
   }
   function shop(){
-    menu('Equipment · '+Math.floor(p.gold)+' gold',`<section class="goods">${items.map(([name,cost,note],i)=>`<button data-buy="${i}" ${p.gold<cost||p.bag.length===6?'disabled':''}>${name} · ${cost}<br><small>${note}</small></button>`).join('')}</section><p>${p.bag.length}/6 &nbsp; ${p.bag.map(i=>items[i][0]).join(' · ')}</p>`)
+    menu('Equipment · '+Math.floor(p.gold)+' gold',`<section class="goods">${items.map(([name,cost,note],i)=>`<button data-buy="${i}" class="${i===settings.order?'preferred':''}" ${p.gold<cost||p.bag.length===6?'disabled':''}>${name} · ${cost}<br><small>${note}</small></button>`).join('')}</section><p>${p.bag.length}/6 &nbsp; ${p.bag.map(i=>items[i][0]).join(' · ')}</p>`)
     dialog.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{g.buy(p,+b.dataset.buy);shop()})
   }
   dialog.addEventListener('cancel',e=>{e.preventDefault();resume()},{signal})

@@ -1,3 +1,4 @@
+import {lobby,settings} from './lobby.js'
 import {heroes,teamFor,art,action} from './heroes.js'
 import {loadBody,motion,animate} from './models.js'
 import * as T from './lib/three.module.min.js'
@@ -5,25 +6,30 @@ import * as T from './lib/three.module.min.js'
 const root=document.querySelector('main'),dialog=document.querySelector('dialog')
 let pick=heroes[0]
 function help(){
-  dialog.innerHTML='<h2>5v5 · How to play</h2><p>Follow allied minions down a lane. Break the towers in order and destroy the red crystal. Return to your fountain to heal.</p><p>Golems spawn at 0:30. Azure restores mana and reduces cooldowns. Crimson adds a slow and burn to attacks. Defeat a hero carrying a buff to steal it.</p><p>Drag the left joystick to move. Hold Attack and drag a skill to aim. Release to cast. Tap + or press 1, 2, 3 to upgrade a skill. Unspent points are assigned after six seconds.</p><p>Keyboard and mouse<br>WASD to move · Space to attack · Q E R for skills<br>B for shop · F to recall · Tab for scores · Esc to pause</p><button class="gold">Close</button>'
+  dialog.innerHTML='<h2>5v5 · How to play</h2><p>Follow allied minions down a lane. Break the towers in order and destroy the red crystal. Return to your fountain to heal.</p><p>Golems spawn at 0:30. Azure restores mana and reduces cooldowns. Crimson adds a slow and burn to attacks. Defeat a hero carrying a buff to steal it.</p><p>Drag the left joystick to move. Hold Attack and drag a skill to aim. Release to cast. Tap + or press 1, 2, 3 to upgrade a skill. Auto-upgrade spends unused points after six seconds.</p><p>Keyboard and mouse<br>WASD to move · Space to attack · Q E R for skills<br>B for shop · F to recall · Tab for scores · Esc to pause</p><button class="gold">Close</button>'
   dialog.querySelector('button').onclick=()=>dialog.close()
   dialog.showModal()
 }
-function draft(){
+function home(){lobby(root,dialog,pick,draft,help)}
+function draft(library=false){
   root.className='draft'
-  root.innerHTML=`<header><img src="assets/logo.png" alt="Honor of Kings"><strong>Hero Selection</strong><button class="help" aria-label="Controls">?</button></header>
+  root.innerHTML=`<header><button class="back">‹ Lobby</button><strong>${library?'Heroes':'Hero Selection'}</strong><button class="help" aria-label="Controls">?</button></header>
   <div class="stage" aria-label="Drag to turn hero"></div>
   <aside class="team"></aside><section class="bio"></section>
   <footer><nav class="roster">${heroes.map(h=>`<button><img src="${art(h)}"><span>${h.name}</span></button>`).join('')}</nav>
-  <div class="confirm"><button class="gold">Confirm</button><small>5v5 · Simulation</small></div></footer>`
+  <div class="confirm"><button class="gold">${library?'Select hero':'Confirm'}</button><small>5v5 · Battle against AI</small></div></footer>`
   root.querySelector('.help').onclick=help
+  function dispose(){
+    revision++;observer.disconnect();renderer?.setAnimationLoop(null);renderer?.dispose()
+  }
+  root.querySelector('.back').onclick=()=>{dispose();home()}
   const stage=root.querySelector('.stage'),bio=root.querySelector('.bio')
   const scene=new T.Scene(),camera=new T.OrthographicCamera(-2,2,3,-.3,.1,50)
   camera.position.z=9
   let renderer,model,idle,preview,played,drag,turn=-.3,revision=0
   try{
-    renderer=new T.WebGLRenderer({antialias:true,alpha:true})
-    renderer.setPixelRatio(Math.min(2,devicePixelRatio))
+    renderer=new T.WebGLRenderer({antialias:settings.quality!=='eco',alpha:true})
+    renderer.setPixelRatio(Math.min(settings.quality==='eco'?1:2,devicePixelRatio))
     stage.append(renderer.domElement)
   }catch{}
   function resize(){
@@ -49,7 +55,9 @@ function draft(){
     const token=++revision
     pick=h;turn=-.3;preview=null
     root.querySelectorAll('.roster button').forEach((b,i)=>b.setAttribute('aria-pressed',heroes[i]===pick))
-    root.querySelector('.team').innerHTML='<h3>YOUR TEAM</h3>'+teamFor(h).map((ally,i)=>`<article class="ally"><img src="${art(ally)}"><div>${i?ally.name:'You'}<small>${ally.lane}</small></div></article>`).join('')
+    root.querySelector('.team').innerHTML=library?
+      `<h3>BASE STATS</h3><div class="stats">Health <b>${h.hp}</b>Attack <b>${h.atk}</b>Mana <b>${h.mana||'—'}</b>Range <b>${h.range>5?'Ranged':'Melee'}</b></div>`:
+      '<h3>YOUR TEAM</h3>'+teamFor(h).map((ally,i)=>`<article class="ally"><img src="${art(ally)}"><div>${i?ally.name:'You'}<small>${ally.lane}</small></div></article>`).join('')
     bio.innerHTML=`<h1>${h.name}</h1><div class="role">${h.role} &nbsp; · &nbsp; ${h.lane}</div><div class="skills">${h.skills.map(([name],i)=>`<button title="${name}">${'QER'[i]}</button>`).join('')}</div><div id="description"></div>`
     const buttons=bio.querySelectorAll('button')
     function info(i){
@@ -80,13 +88,14 @@ function draft(){
   root.querySelectorAll('.roster button').forEach((b,i)=>b.onclick=()=>select(heroes[i]))
   select(pick)
   root.querySelector('.confirm button').onclick=async e=>{
+    if(library){dispose();draft();return}
     const b=e.currentTarget
     b.disabled=true;b.textContent='Loading…'
     try{
       const {start}=await import('./battle.js')
-      revision++;observer.disconnect();renderer?.setAnimationLoop(null);renderer?.dispose()
-      start(root,dialog,pick,draft)
+      dispose()
+      start(root,dialog,pick,()=>draft())
     }catch(err){console.error(err);b.textContent='Retry';b.disabled=false}
   }
 }
-draft()
+home()

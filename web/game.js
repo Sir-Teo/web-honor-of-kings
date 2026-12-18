@@ -29,7 +29,8 @@ const home=t=>lanes[1][8*t]
 const buildings=u=>u.kind==='tower'||u.kind==='base'
 const laneFor={166:0,142:1,169:2,105:2,538:0,174:2,167:0}
 export class Match{
-  constructor(pick){
+  constructor(pick,settings={}){
+    this.settings=settings
     this.time=0;this.units=[];this.fx=[];this.shots=[];this.queue=[];this.score=[0,0];this.wave=0;this.winner=null
     this.input={move:{x:0,y:0},attack:false,aim:null}
     for(const team of [0,1]){
@@ -103,7 +104,9 @@ export class Match{
     for(const v of this.enemies(u,r)){
       if(buildings(v)&&this.locked(v))continue
       if(v.buff&&u!==this.player&&u.camp!==v)continue
-      const d=dist(v,u)+(v.hero?(u.hero?-3:4):0)
+      const mode=u===this.player?this.settings.target:null
+      const d=mode==='near'?dist(v,u):mode==='weak'&&v.hero?v.hp/v.max-1:
+        dist(v,u)+(v.hero?(u.hero?-3:4):0)
       if(d<cost){best=v;cost=d}
     }
     return best
@@ -450,7 +453,7 @@ export class Match{
           if(u===this.player)this.notice('Level '+u.level+' · Upgrade a skill')
 
         }
-        if(u.points&&(u!==this.player||t>=u.autoAt))this.autoUpgrade(u)
+        if(u.points&&(u!==this.player||this.settings.auto!==false&&t>=u.autoAt))this.autoUpgrade(u)
         if(!alive(u)&&t>=u.deadUntil)Object.assign(u,u.spawn,{hp:u.max,mana:u.maxMana,step:u.team?7:1,retreat:false})
         if(!alive(u))continue
         if(t>u.shieldUntil)u.shield=0

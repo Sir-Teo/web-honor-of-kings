@@ -95,3 +95,17 @@ test('automatic allocation spends fifteen points with ultimate at levels 4, 8 an
     assert.deepEqual(p.ranks,[6,6,3])
   }
 })
+
+test('player settings affect targeting and manual allocation only for the player',()=>{
+  const g=new Match(heroes[0],{target:'weak',auto:false})
+  const p=g.player,near=g.heroes[5],weak=g.heroes[6]
+  Object.assign(p,{x:50,y:50,xp:140})
+  Object.assign(near,{x:51,y:50,xp:140})
+  Object.assign(weak,{x:56,y:50,hp:150})
+  assert.equal(g.target(p,10),weak)
+  g.settings.target='near'
+  assert.equal(g.target(p,10),near)
+  g.tick(.01);g.time=7;g.tick(.01)
+  assert.equal(p.points,1)
+  assert.equal(near.points,0)
+})

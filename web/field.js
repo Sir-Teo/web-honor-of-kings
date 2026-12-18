@@ -27,8 +27,9 @@ export async function field(root,game){
   const camera=new T.OrthographicCamera(-30,30,16,-16,.1,220)
   const scene=new T.Scene(),models=new Map(),props={},portraits={}
   const map=await surface('ground')
+  const quality=game.settings.quality
   let renderer
-  try{renderer=new T.WebGLRenderer({canvas,antialias:true})}catch{}
+  try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const active=game.heroes.map(u=>u.hero)
   for(const hero of active){
     const img=new Image();img.src=art(hero);portraits[hero.id]=img
@@ -52,7 +53,7 @@ export async function field(root,game){
   let w,h,s,cx,cy
   function resize(){
     w=root.clientWidth;h=root.clientHeight
-    const ratio=Math.min(devicePixelRatio,1.75)
+    const ratio=Math.min(devicePixelRatio,quality==='eco'?1:quality==='high'?2.5:1.75)
     overlay.width=w*ratio;overlay.height=h*ratio;ctx.setTransform(ratio,0,0,ratio,0,0)
     s=Math.max(w/45,h/27)
     if(w<h)s=Math.max(w/23,h/46)
@@ -145,7 +146,7 @@ export async function field(root,game){
       if(f.kind==='line'){
         ctx.strokeStyle=f.color;ctx.lineWidth=f.r*s*.65;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(...screen(f.end,1));ctx.stroke()
       }
-      if(f.kind==='number'){
+      if(f.kind==='number'&&game.settings.numbers!==false){
         ctx.fillStyle=f.color;ctx.font='bold 17px HoK';ctx.textAlign='center'
         ctx.fillText(f.text,x,y-s*2-a*24)
       }

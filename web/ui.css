@@ -119,3 +119,38 @@ dialog button{margin-top:10px}
 .spell.empty:not(.cool){border-color:#4089bf;background:#081e38cc;color:#83ccff}
 .spell i{position:absolute;bottom:-.65em;left:50%;transform:translateX(-50%);line-height:1;font:normal 12px sans-serif;color:var(--gold);text-shadow:0 1px 2px black;pointer-events:none}
 #combat .upgrade{width:max(29px,calc(.5 * var(--b)));transform:translate(calc(-.84 * var(--b)),calc(-.66 * var(--b)));background:linear-gradient(#fff4b9,#dfa149);border:1px solid #fffbd1;color:#5d3e12;box-shadow:0 2px 6px #0009;padding:0;font:bold 22px/1 sans-serif;z-index:1}
+
+.lobby{font-size:clamp(13px,calc(1.45 * var(--u)),23px);background:linear-gradient(180deg,#061a3ab3,transparent 22%,transparent 54%,#041634de 90%,#04152f),url(assets/lobby.png) center 33%/cover}
+.lobby header,.lobby nav{display:flex;align-items:center;padding:0 max(3%,env(safe-area-inset-left));gap:1em}
+.lobby header{height:13%;min-height:54px}
+.lobby .profile{display:flex;align-items:center;gap:.85em;margin-right:auto;padding:0 2.8em 0 0;border:none;background:linear-gradient(90deg,#051731cf,transparent);text-shadow:0 1px 3px #071428}
+.lobby .profile img{width:2.8em;height:2.8em;object-position:50% 20%;border:1px solid var(--gold)}
+.lobby .brand{position:absolute;left:4%;bottom:20%;width:clamp(170px,27vw,540px);filter:drop-shadow(0 2px 9px #05163188)}
+.launch{position:absolute;bottom:17%;right:5%;display:grid;text-align:center;gap:.35em;text-shadow:0 2px 8px #031830}
+.launch h1{font:2em Display,HoK,sans-serif}
+.launch small{font-size:1em;color:#e0edff}
+#play{margin-top:.25em;width:12em;max-width:42vw;aspect-ratio:280/88;background:url(assets/lobby-start.png) center/100% 100%;border:none;font:bold 1.36em HoK;color:#422907;text-shadow:0 1px 1px #fff8}
+#play:hover{filter:brightness(1.1)}
+.lobby nav{position:absolute;inset:auto 0 0;height:13%;background:url(assets/lobby-left.png) left bottom/50% 100% no-repeat,url(assets/lobby-right.png) right bottom/50% 100% no-repeat,#05172e73;border-top:1px solid #c8ebff47}
+.lobby nav button{display:flex;align-items:center;gap:.35em;background:transparent;border:none;padding:0 .55em;height:100%}
+.lobby nav img{width:2.5em}
+.settings label{display:flex;align-items:center;justify-content:space-between;gap:1em;padding:12px 0;border-top:1px solid #93b4d932}
+.settings select{font:inherit;background:#112843;color:#e3efff;border:1px solid #8cadce;padding:6px;max-width:55%}
+.settings input{width:22px;height:22px;accent-color:var(--gold)}
+.goods [aria-pressed=true],.goods .preferred{border-color:var(--gold);box-shadow:inset 0 0 18px #dcb55744;color:var(--gold)}
+.back{background:transparent;border:0;padding:.5em 0;color:var(--pale)}
+.stats{display:grid;grid-template-columns:auto auto;gap:1em;color:var(--pale)}
+.stats b{text-align:right;color:var(--gold)}
+@media(orientation:portrait){
+ .lobby{background-position:42% 33%;font-size:clamp(13px,3.7vw,20px)}
+ .lobby header{height:10%}
+ .lobby .brand{left:50%;transform:translateX(-50%);bottom:39%;width:56%}
+ .launch{right:50%;transform:translateX(50%);bottom:16%}
+ #play{max-width:80vw}
+ .lobby nav{justify-content:space-around;gap:0}
+ .lobby nav button{flex-direction:column;justify-content:center;font-size:.9em}
+ .lobby .profile{padding-right:0}
+ .team:has(.stats){width:23%}
+ .stats{grid-template-columns:1fr;gap:.2em;text-shadow:0 1px 4px #02132d}
+ .stats b{text-align:left;margin-bottom:.5em}
+}
