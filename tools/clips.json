@@ -5,7 +5,9 @@
     "Run": "9b1fa977a916a1f6",
     "Spell1": "c294766d10595d60",
     "Spell2": "266ab53834e08e81",
-    "Spell3": "4284a903d087d21d"
+    "Spell3": "4284a903d087d21d",
+    "Dead": "02b946ae1057c673",
+    "Stun": "b18812b6c3697531"
   },
   "105": {
     "Spell3_Suit": "c323a775b1596f28",
@@ -16,7 +18,9 @@
     "Run": "e343120fd1665ef8",
     "Run_Suit": "a5327f46d7669bb1",
     "Spell1": "6fb2d9ccdd6b86bf",
-    "Spell2": "3c718aa52e86dfc1"
+    "Spell2": "3c718aa52e86dfc1",
+    "Dead": "2ce4ff65fee3b1e1",
+    "Stun": "3237d85fa0e5909f"
   },
   "142": {
     "Spell3_1": "e156e4c79323a63a",
@@ -24,7 +28,9 @@
     "Spell2": "175e430f25712426",
     "Spell1": "92c7f84a00d4941f",
     "Idle": "8917a81ffb27f778",
-    "Run": "46614461d40cd8f0"
+    "Run": "46614461d40cd8f0",
+    "Dead": "4441916d96b2f57f",
+    "Stun": "7318cb1141f622c3"
   },
   "174": {
     "Spell1": "ff826e344dc330c1",
@@ -32,7 +38,9 @@
     "Run": "286baf54badbdcd6",
     "Idle": "3d95d4724ffd6d91",
     "Spell3": "3dbead0f4f027a98",
-    "Atk1": "549552df4641c683"
+    "Atk1": "549552df4641c683",
+    "Dead": "7aa7e25ea82b1688",
+    "Stun": "eb87f879d93b5aff"
   },
   "166": {
     "Spell1_Run": "561a086e84c79d14",
@@ -42,7 +50,9 @@
     "Atk1": "b2cb8bea60a4b5a5",
     "Run": "793107e48b3912d6",
     "Spell1": "55ec29e827abdc69",
-    "Spell2": "6b89277259b11bab"
+    "Spell2": "6b89277259b11bab",
+    "Dead": "bbdea37389bfbf7f",
+    "Stun": "42f39ff9d03ac561"
   },
   "538": {
     "Spell1": "ecdeacf53e19aaa5",
@@ -51,7 +61,9 @@
     "Idle": "b74fdcfb85a0952c",
     "Spell3": "167b160204f06cae",
     "Spell3_1": "0c092af25e1f97b5",
-    "Atk1": "f18ca8ee83c81985"
+    "Atk1": "f18ca8ee83c81985",
+    "Dead": "a396f9c411e6c1ef",
+    "Stun": "7eaf88f56c3939d0"
   },
   "167": {
     "Atk1": "dd3ec15d6f8d4489",
@@ -60,7 +72,9 @@
     "Atk4_2": "8d49aa4fbfab776a",
     "Idle": "9a0ec6e2c884f428",
     "Run": "df39111aad4880f8",
-    "Spell2_1": "a8304f04ba847844"
+    "Spell2_1": "a8304f04ba847844",
+    "Dead": "b1ac7d82c388bf31",
+    "Stun": "04b63a87d6f0a57e"
   },
   "azure": {
     "Idle": "9fe47f562d1795bb",
@@ -78,7 +92,9 @@
     "Run": "e86357433a9199b5",
     "Spell1": "40dac3e892449e93",
     "Spell2": "659a4d109762114a",
-    "Spell3": "8b2cfe6039f4a578"
+    "Spell3": "8b2cfe6039f4a578",
+    "Dead": "9267ee0c00c8c093",
+    "Stun": "4bd879fc39786073"
   },
   "106": {
     "Atk1": "9b7cc51e299a222c",
@@ -86,7 +102,9 @@
     "Run": "a07c185db2a0f4d9",
     "Spell1": "acf4ec9d7eb580f6",
     "Spell2": "80e1775ed2b78721",
-    "Spell3": "9d7bf9072f1adfad"
+    "Spell3": "9d7bf9072f1adfad",
+    "Dead": "d4c0db7e46680baf",
+    "Stun": "d8eba519caa96f76"
   },
   "warrior0": {
     "Atk1": "fdbd784d0f7d098d",
@@ -124,7 +142,9 @@
     "Run": "7e308c0d6c5b2800",
     "Idle": "11bfba44632dd0ad",
     "Spell1": "55ea2d44276f91f8",
-    "Spell2": "dc4db4f78eefd7d5"
+    "Spell2": "dc4db4f78eefd7d5",
+    "Dead": "f89f5cfbeaa7e5c6",
+    "Stun": "786751662a115661"
   },
   "123": {
     "Spell3_1": "5258596cc0c1c71a",
@@ -132,7 +152,9 @@
     "Run": "1173b942a39b5e0f",
     "Spell2": "ae1cd0c5fcf6f52a",
     "Spell1": "47b0fd103515c2b7",
-    "Atk1": "a783f903150e44cb"
+    "Atk1": "a783f903150e44cb",
+    "Dead": "025c30551052d9f2",
+    "Stun": "c874f2dc9a0a37b0"
   },
   "153": {
     "Spell1": "f9b266fd0b545676",
@@ -140,7 +162,9 @@
     "Spell3": "31ac6997437925e7",
     "Run": "8f7375dd3de6b509",
     "Atk1": "f93e9ada8b6264d4",
-    "Idle": "9037b73cc24d2138"
+    "Idle": "9037b73cc24d2138",
+    "Dead": "aeabace5bc24e6f1",
+    "Stun": "128325c18061ab44"
   },
   "112": {
     "Spell1": "0913ed2afbfa20c2",
@@ -148,7 +172,9 @@
     "Atk1": "e7445285557add86",
     "Idle": "4255e390106f6955",
     "Spell3": "5163a723631e4955",
-    "Spell2": "a25aa1eaf0aa25ec"
+    "Spell2": "a25aa1eaf0aa25ec",
+    "Dead": "86e10c43943e6aa9",
+    "Stun": "9f8a9e61ad679333"
   },
   "114": {
     "Idle": "5d98b3ae6f390711",
@@ -156,7 +182,9 @@
     "Spell3": "006ce7e3123983b0",
     "Atk1": "1e480beecc2e2c4a",
     "Run": "2a7e91b5b8a13343",
-    "Spell2": "13649280e1b7dc60"
+    "Spell2": "13649280e1b7dc60",
+    "Dead": "0d0d6eceffb29ea9",
+    "Stun": "9cfbf82b8e108d4d"
   },
   "117": {
     "Spell2": "dc025bcece2baca0",
@@ -164,7 +192,9 @@
     "Atk1": "79d08b7c0b0ea1c3",
     "Spell3": "a90f4bafdba9e821",
     "Run": "9f2ccca46d0663dd",
-    "Spell1": "11881062e3584e99"
+    "Spell1": "11881062e3584e99",
+    "Dead": "775ca4bec57e0453",
+    "Stun": "374efb96857f7b4f"
   },
   "overlord": {
     "Idle": "a33661db912808f0",
@@ -187,7 +217,9 @@
     "Run": "9c955abc0e161988",
     "Spell1": "c4cc791716a9b809",
     "Spell3": "0d710a257ff7854f",
-    "Atk1": "78e78bdb2a2f6460"
+    "Atk1": "78e78bdb2a2f6460",
+    "Dead": "6b565b8959ded1ae",
+    "Stun": "c2163436101aca8d"
   },
   "184": {
     "Atk1": "704a9c98629a087e",
@@ -195,7 +227,9 @@
     "Run": "41b16cbd3349cbfe",
     "Spell3": "203e0141721ccf9d",
     "Spell2": "f9c66f380b0a82d1",
-    "Spell1": "38b254246a55c9d3"
+    "Spell1": "38b254246a55c9d3",
+    "Dead": "28b716f0fa7765ab",
+    "Stun": "8795148835a9fbaf"
   },
   "118": {
     "Spell3": "0fb50dd2fdd7de9d",
@@ -203,7 +237,9 @@
     "Idle": "e6fb1c95f4873f40",
     "Run": "37fff77905b4ca35",
     "Spell2": "beadffb92ca0bf7d",
-    "Spell1": "e8310fc63ad261d3"
+    "Spell1": "e8310fc63ad261d3",
+    "Dead": "6201011e303be534",
+    "Stun": "b4a8abbce6c678f2"
   },
   "193": {
     "Spell2": "564af4b1049128d0",
@@ -216,7 +252,11 @@
     "Idle_Suit": "31a70f5fc32ab02d",
     "Spell2_Suit": "819fa625730bbd48",
     "Atk1": "b717a884859310d3",
-    "Run_Suit": "ba67267828e1436b"
+    "Run_Suit": "ba67267828e1436b",
+    "Dead": "e7a2094055239506",
+    "Stun": "3e331b3c2cf01d26",
+    "Dead_Suit": "6b0f831f59a1a38a",
+    "Stun_Suit": "bba54008899d91f2"
   },
   "storm": {
     "Idle": "11930782a3f1c50b",
@@ -235,7 +275,9 @@
     "Spell3_1": "d264970b8004568b",
     "Spell3_2": "edc891331f4bd2df",
     "Spell3_3": "aaa0575238d9204c",
-    "Spell3_4": "69174f4d9b079ea3"
+    "Spell3_4": "69174f4d9b079ea3",
+    "Dead": "a50b0954d7d8f4fc",
+    "Stun": "1b676caee91446e5"
   },
   "537": {
     "Idle": "c33de96571a534f9",
@@ -245,7 +287,9 @@
     "Spell2": "ee69809f3c1c6e8a",
     "Spell3": "1850e2538ac2e280",
     "Atk2": "a1533d0ed3d42d54",
-    "Atk4": "dd55ef422fa24115"
+    "Atk4": "dd55ef422fa24115",
+    "Dead": "ab16954a99eaf621",
+    "Stun": "6911f08c1b51cba8"
   },
   "legacy": {
     "Idle": "279df838159df664",
@@ -255,6 +299,8 @@
     "Spell2": "e978e5f59b6de39b",
     "Spell3": "d648415b043d5a47",
     "Atk2": "1f171529ade49ce7",
-    "Atk4": "0066ae30d2183e85"
+    "Atk4": "0066ae30d2183e85",
+    "Dead": "bbbbd83789407b6b",
+    "Stun": "859509a0b7667c7d"
   }
 }
