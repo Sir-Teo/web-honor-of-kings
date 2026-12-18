@@ -399,6 +399,34 @@
     "key": "1f6065c9eda8684c",
     "sha256": "4d85e8b2e46811c1aa01546e3d1dc3dee68f06aa6d3887201655fd8b3ac96601"
   },
+  "items/1511.png": {
+    "key": "b385465701e72334",
+    "sha256": "c1e6897d43eb8f07fac940868c1ee3b6b58689ee5accb557a8087c90f22c5e33"
+  },
+  "items/1521.png": {
+    "key": "c67a7bafd497196d",
+    "sha256": "07170b80e6dc7fe2c6e4f3db2055497780940d6bbc3bd8d823a57e8c68500c2f"
+  },
+  "items/1522.png": {
+    "key": "19da60702be3ca53",
+    "sha256": "5d65ac55e9ec70039957e67d349582c76ea0fe1c74367c259740667b2b040c79"
+  },
+  "items/1523.png": {
+    "key": "56545a5744fd27e4",
+    "sha256": "306c836d063d25b6ab1a9f500439ca0edfc28ba79ae90123e7e23119d965877d"
+  },
+  "items/1531.png": {
+    "key": "88b0c5eb5acfef4b",
+    "sha256": "787341a4f2d1c8ebc9e609fc847eb6c8ec0450eb5f403b749bdb1e6cb7fea1ef"
+  },
+  "items/1532.png": {
+    "key": "391c2d124b902c88",
+    "sha256": "37ee74474cc211c71c17b7324dd14ccf161667ef5ada3e956e26db38eb04ae72"
+  },
+  "items/1533.png": {
+    "key": "58db7fb48aee6e1a",
+    "sha256": "61522ebaea6f23652422d38cacb4d8aae52adc6c03e8c6e49a9769852ffd6231"
+  },
   "193-suit.png": {
     "key": "215ac6ac5385af2b",
     "sha256": "28999570004ec1b30935f84054de8baafb8d74214a6372df1e062be23d69fe95"
