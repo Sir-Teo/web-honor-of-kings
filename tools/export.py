@@ -19,6 +19,8 @@ sources = {}
 # Stream keys identified from decoded ETC contact sheets. The large portraits
 # were matched against the inline 30xxx00 Texture2D icons in the same release.
 heroes = {
+    106: ('6d3b86d31f3e4daf', '2881e6113a155d82', 'c29b8e2d90514d72'),
+    109: ('381824012a73f158', 'b6e8ea4c64e55297', 'e8b1bf407a78d4ac'),
     167: ('2ffa8ee69dbad8b1', 'fb217ae0c9c9fa7f', 'df942900adf2b37c'),
     105: ('e82447cbfa0162c9', 'e011c872723eeff0', '939bebfb21d44e94'),
     142: ('c6ec6bcfd4648fdc', '26836541743889ca', '2675c13e340952b1'),
@@ -99,9 +101,9 @@ def export_heroes():
         Image.frombytes('RGBA',(w,h),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
 
     for hero,(portrait,diffuse,model) in heroes.items():
-        if hero==167:
-            pixels=texture2ddecoder.decode_etc2a8(source('167.png',portrait),100,100)
-            Image.frombytes('RGBA',(100,100),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/'167.png')
+        if hero in (106,109,167):
+            pixels=texture2ddecoder.decode_etc2a8(source(f'{hero}.png',portrait),100,100)
+            Image.frombytes('RGBA',(100,100),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/f'{hero}.png')
         else:
             texture(f'{hero}.png',portrait,180,280)
         texture(f'{hero}-body.png',diffuse,256,256)

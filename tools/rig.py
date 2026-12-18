@@ -2,6 +2,8 @@ from struct import unpack_from
 import UnityPy
 
 prefabs={
+    106:'c9b62650fb594ed3',
+    109:'09d1c9567b15b793',
     'azure':'368dcb1d24170add',
     'crimson':'1bfbb07f2908c72d',
     167:"a79818fd1558dd54",166:'976f61e025cd22b2',169:'398fadbacb2a6733',105:'1bddefeda9c81615',142:'756dceec87734bfe',174:'dba9b5e769a152be',538:'b605f865641e47c5'}

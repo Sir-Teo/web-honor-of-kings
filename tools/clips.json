@@ -71,5 +71,21 @@
     "Idle": "9fe47f562d1795bb",
     "Run": "c5c15dbd37ce62e0",
     "Atk1": "6ba3decb59d7ef30"
+  },
+  "109": {
+    "Idle": "7acb89b5a8da1ec4",
+    "Atk1": "5405a094c6ade249",
+    "Run": "e86357433a9199b5",
+    "Spell1": "40dac3e892449e93",
+    "Spell2": "659a4d109762114a",
+    "Spell3": "8b2cfe6039f4a578"
+  },
+  "106": {
+    "Atk1": "9b7cc51e299a222c",
+    "Idle": "b345095c0144d9f4",
+    "Run": "a07c185db2a0f4d9",
+    "Spell1": "acf4ec9d7eb580f6",
+    "Spell2": "80e1775ed2b78721",
+    "Spell3": "9d7bf9072f1adfad"
   }
 }
