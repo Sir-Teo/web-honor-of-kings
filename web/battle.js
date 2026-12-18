@@ -1,3 +1,4 @@
+import {cameraDrag} from './camera.js'
 import {allyKeys,allyPortraits} from './allies.js'
 import {signalPanel} from './signal-ui.js'
 import {breakdown} from './recap-ui.js'
@@ -98,6 +99,8 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   if(signal.aborted){view.dispose();return}
   $('.loading').remove();paused=false;last=performance.now()
   const cancel=$('#cancelCast'),hint=$('#castHint')
+  const overlay=$('#overlay')
+  const panField=cameraDrag(overlay,g,view)
   const allies=allyPortraits($('#allies'),g)
   const portraits=enemyPortraits($('#portraits'),g)
   let previewSlot,dragTarget=null
@@ -119,6 +122,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   }
   function clear(){
     stopAim()
+    panField.release()
     stopRecall()
     calls.close()
     allies.release()
@@ -261,6 +265,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   mini.onpointerdown=e=>{
     if(mapOwner!=null||paused)return
     allies.release()
+    panField.release()
     mapOwner=e.pointerId;mini.setPointerCapture(mapOwner);pan(e)
   }
   mini.onpointermove=pan
@@ -287,7 +292,10 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   stick.onlostpointercapture=e=>{if(e.pointerId===joystick){joystick=null;g.input.move={x:0,y:0};stick.firstChild.style.transform=''}}
   for(const el of [$('#attack'),$('#overlay'),...root.querySelectorAll('.aux')]){
     el.onpointerdown=e=>{
-      if(el.id==='overlay'&&e.pointerType!=='mouse')return
+      if(el===overlay){
+        if(panField.start(e)){mouseAim=null;return}
+        if(e.pointerType!=='mouse')return
+      }
       if(e.button===2){
         if(el.id!=='overlay')return
         const {x,y}=view.aim(e.clientX,e.clientY)
@@ -302,7 +310,10 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     }
     el.onlostpointercapture=e=>{attackPointers.delete(e.pointerId)}
   }
-  $('#overlay').onpointermove=e=>{
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])
+    overlay.addEventListener(event,panField.release,{signal})
+  overlay.onpointermove=e=>{
+    if(panField.move(e))return
     if(e.pointerType==='mouse')mouseAim=[e.clientX,e.clientY]
   }
   $('#overlay').onpointerleave=()=>{mouseAim=null;g.input.hover=null}
@@ -457,7 +468,8 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   function frame(now){
     raf=requestAnimationFrame(frame)
     if(paused)return
-    acc+=Math.min(.16,(now-last)/1000);last=now
+    const elapsed=Math.min(.16,(now-last)/1000)
+    acc+=elapsed;last=now
     if(joystick==null)g.input.move=unit(axis('d','a'),axis('s','w'))
     g.input.beamAim=p.beam>g.time&&desktop()?cursor():null
     g.input.hover=desktop()&&mouseAim?view.pickEnemy(...mouseAim):null
@@ -480,12 +492,14 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       sound('recall',.35,recallAudio.signal,Math.max(0,recallDuration-(p.recall-g.time)))
     }else if((!p.recall||p.nimbus)&&recallAudio)stopRecall()
     if(!p.hp&&aimOwner!=null)stopAim()
-    if(typeof aimOwner==='string')g.input.preview=cursor()||p.face
     if(pick.id===538&&aimOwner!=null){
       if(p.chargingAt!=null)g.input.shape={kind:'line',reach:5+3*chargeLevel(p,g.time),width:2}
       else if(previewSlot===2)
         g.input.shape=p.star?.returnAt>g.time?{kind:'self',reach:5}:shape(pick,2)
     }
+    const keyboard=typeof aimOwner==='string'
+    view.positionCamera(elapsed,keyboard?mouseAim:null,settings.followSkills&&!dragTarget&&(!keyboard||!!mouseAim))
+    if(keyboard)g.input.preview=cursor()||p.face
     if(dragTarget)g.input.preview=g.portraitAim(dragTarget)
     portraits.update(aimOwner!=null,dragTarget)
     view.render()

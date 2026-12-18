@@ -88,6 +88,8 @@ function guide(g,desktop){
   else lines.push(['Team signals','Tap + beside the minimap and drag a signal onto the map.'])
   if(g.player.hero.id===153&&desktop)lines.push(['T','Shadow'])
   if(g.settings.portraits)lines.push([desktop?'L / Portraits':'Enemy portraits','Tap to lock or unlock. Drag a skill to aim it once.'+(desktop?' L cycles targets.':'')])
+  if(g.settings.panSpeed!=='off')lines.push([desktop?'Middle drag / Alt + drag':'Swipe the field','Drag the terrain to look around. Release to follow your hero again.'])
+  if(g.settings.followSkills)lines.push(['Follow skill aim','Aiming a line or area skill shifts the view toward the edge of its range.'])
   if(g.settings.autoAttack)lines.push(['Auto basic attack','Attack in range when idle. Moving, aiming, recalling or hiding in brush prevents automatic attacks.'+(desktop?' Press X to stop until you attack again.':'')])
   if(g.settings.chase&&g.settings.chase!=='off')lines.push(['Chase distance','Hold Attack to approach a nearby target. Release or steer to stop chasing.'])
   if(g.settings.advanced)lines.push([desktop?'Z / C':'Helmet / Tower','Target minions and monsters or exposed structures. Land the last hit on a minion for 50% more gold.'])

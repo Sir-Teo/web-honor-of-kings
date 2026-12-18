@@ -1,0 +1,58 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {cameraRig,cameraDrag} from '../web/camera.js'
+
+const landscape={width:45,height:35,portrait:false}
+const portrait={width:20,height:60,portrait:true}
+const player={x:50,y:50}
+const shot={shape:{kind:'line',reach:140},preview:{x:1,y:0,fraction:1}}
+
+test('manual camera respects the map and does not jump on a drag from spawn',()=>{
+  const rig=cameraRig(),spawn={x:5,y:95}
+  const origin=rig.frame(spawn,{},landscape,.03)
+  const camera={origin,x:origin.x+1,y:origin.y-1}
+  const result=rig.frame(spawn,{camera},landscape,.03)
+  assert.equal(result.x,camera.x)
+  assert.equal(result.y,camera.y)
+  assert.deepEqual(rig.frame(spawn,{camera:{x:135,y:-20}},landscape,.03),{x:77.5,y:17.5})
+})
+
+test('aim shifts ease in and out and keep the caster visible',()=>{
+  const rig=cameraRig()
+  assert.deepEqual(rig.frame(player,shot,portrait,.1,false),{x:50,y:53})
+  const first=rig.frame(player,shot,portrait,.03,true)
+  assert.ok(first.x>50&&first.x<54.8)
+  const end=rig.frame(player,shot,portrait,1,true)
+  assert.ok(Math.abs(end.x-54.8)<.001)
+  const cancel=rig.frame(player,{...shot,cancel:true},portrait,.03,true)
+  assert.ok(cancel.x<end.x&&cancel.x>50)
+  assert.deepEqual(rig.frame(player,{},portrait,1,true),{x:50,y:53})
+  assert.deepEqual(rig.frame(player,{...shot,camera:{x:70,y:40}},portrait,.1,true),{x:70,y:40})
+  assert.deepEqual(rig.frame(player,{...shot,shape:{kind:'self',reach:18}},portrait,.1,true),{x:50,y:53})
+})
+
+test('short placements stay centered and the unshifted mouse controls direction',()=>{
+  const rig=cameraRig(),area={shape:{kind:'area',reach:9},preview:{x:1,y:0,fraction:.25}}
+  assert.equal(rig.frame(player,area,portrait,1,true).x,50)
+  assert.ok(rig.frame(player,shot,landscape,1,true,{x:-16,y:0}).x<40)
+  assert.ok(rig.frame({x:84,y:50},shot,landscape,1,true,{x:20,y:0}).x<=77.5)
+})
+
+test('drag threshold, speed, ownership and release preserve another camera source',()=>{
+  const game={input:{},settings:{panSpeed:'slow'}}
+  const el={classList:{add(){},remove(){}},setPointerCapture(){}}
+  const drag=cameraDrag(el,game,{cameraCenter:()=>player,groundDelta:(x,y)=>({x:x/10,y:y/5})})
+  const e={pointerId:1,pointerType:'touch',button:0,clientX:50,clientY:80,preventDefault(){}}
+  assert.equal(drag.start(e),true)
+  drag.move({...e,clientX:48})
+  assert.equal(game.input.camera,undefined)
+  drag.move({...e,clientX:30,clientY:100})
+  assert.equal(game.input.camera.x,51.3)
+  assert.equal(game.input.camera.y,47.4)
+  drag.release({pointerId:3})
+  assert.ok(game.input.camera)
+  const ally={x:46,y:56}
+  game.input.camera=ally
+  drag.release(e)
+  assert.equal(game.input.camera,ally)
+})

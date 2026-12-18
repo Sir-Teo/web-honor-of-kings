@@ -342,6 +342,7 @@ dialog:has(.gallery){padding:0;width:min(900px,94vw)}
 #dock,.slot{display:contents}
 #keys,#vitals,.desktop #stick{display:none}
 .desktop #overlay{cursor:crosshair}
+.desktop #overlay.panning{cursor:grabbing}
 .desktop #dock{
   --key:clamp(40px,min(5vw,8dvh),76px);
   display:flex;align-items:center;gap:calc(.22 * var(--key));position:absolute;

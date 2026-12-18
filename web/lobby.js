@@ -5,7 +5,7 @@ import {equipment} from './shop.js'
 import {art} from './heroes.js'
 
 const key='hok.preferences'
-export const settings={quality:'standard',shadows:true,target:'default',chase:'off',autoAttack:false,advanced:true,portraits:true,sound:true,numbers:true,auto:true,order:-1,builds:{},spells:{},arcana:{}}
+export const settings={quality:'standard',shadows:true,target:'default',chase:'off',panSpeed:'normal',followSkills:false,autoAttack:false,advanced:true,portraits:true,sound:true,numbers:true,auto:true,order:-1,builds:{},spells:{},arcana:{}}
 try{
   const saved=JSON.parse(localStorage.getItem(key))
   for(const k of Object.keys(settings)){

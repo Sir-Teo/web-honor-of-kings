@@ -1,3 +1,4 @@
+import {cameraRig} from './camera.js'
 import {splitFan} from './fan.js'
 import {repairRate,repairing} from './structures.js'
 import {lightBody,shadowStage} from './lighting.js'
@@ -165,8 +166,10 @@ export async function field(root,game,report=()=>{}){
     }))
   }
   const aspect=.76,tilt=Math.sqrt(1-aspect*aspect)
+  const rig=cameraRig()
   let w,h,s,cx,cy
   function resize(){
+    rig.reset()
     w=root.clientWidth;h=root.clientHeight
     const ratio=Math.min(devicePixelRatio,quality==='eco'?1:quality==='high'?2.5:1.75)
     overlay.width=w*ratio;overlay.height=h*ratio;ctx.setTransform(ratio,0,0,ratio,0,0)
@@ -253,14 +256,16 @@ export async function field(root,game,report=()=>{}){
     if(u.launchedUntil>t)return 2.2*Math.sin(Math.PI*(u.launchedUntil-t)/(u.launchDuration||.5))
     return 0
   }
+  const groundDelta=(x,y)=>({x:x/s,y:y/(s*aspect)})
+  const cameraCenter=()=>({x:cx,y:cy})
+  function positionCamera(dt,mouse,assist){
+    const viewport={width:w/s,height:h/(s*aspect),portrait:w<h}
+    const pointer=mouse&&groundDelta(mouse[0]-w/2,mouse[1]-h/2)
+    const center=rig.frame(player,game.input,viewport,dt,assist,pointer)
+    cx=center.x;cy=center.y
+  }
   function render(){
     const t=game.time
-    // Bias the camera inward near the edges without losing the player.
-    const follow=(x,span,margin)=>Math.min(x+span*margin,Math.max(x-span*margin,Math.min(100-span/2,Math.max(span/2,x))))
-    const focus=game.input.camera
-    const pan=(n,span)=>Math.max(span/2,Math.min(100-span/2,n))
-    cx=focus?pan(focus.x,w/s):follow(player.x,w/s,.19)
-    cy=focus?pan(focus.y,h/s/aspect):follow(player.y+(w<h?3:0),h/s/aspect,.13)
     hidden.clear()
     for(const u of game.units)if(!u.hp||game.concealed(u,player.team))hidden.add(u)
     ctx.clearRect(0,0,w,h)
@@ -857,5 +862,5 @@ export async function field(root,game,report=()=>{}){
   function aim(x,y){
     return {x:(x-w/2)/s+cx-player.x,y:(y-h/2)/(s*aspect)+cy-player.y}
   }
-  return {render,resize,dispose,pickEnemy,aim}
+  return {render,resize,dispose,pickEnemy,aim,positionCamera,groundDelta,cameraCenter}
 }

@@ -10,6 +10,10 @@ export const matchFields=`
       <small class="chaseHelp">Auto attacks work while standing still. Hold Attack to chase. Move to steer instead.</small>
       <label>Enemy portraits<input type="checkbox" name="portraits"></label>
       <label>Minion and tower buttons<input type="checkbox" name="advanced"></label>
+      <label>Camera drag<select name="panSpeed">
+        <option value="off">Off</option><option value="slow">Slow</option><option value="normal">Normal</option><option value="fast">Fast</option>
+      </select></label>
+      <label>Follow skill aim<input type="checkbox" name="followSkills"></label>
       <label>Sound effects<input type="checkbox" name="sound"></label>
       <label>Damage numbers<input type="checkbox" name="numbers"></label>
       <label>Auto-upgrade skills<input type="checkbox" name="auto"></label>
