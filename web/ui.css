@@ -170,7 +170,7 @@ dialog:has(.equipment){width:min(890px,96vw);padding:0;overflow:hidden}
 .spell img,.skills img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;pointer-events:none}
 .spell.cool img,.spell.empty img{opacity:.28}
 .spell span{position:relative;z-index:1}
-#commonPick img{width:1.7em;vertical-align:middle;margin-right:.5em;border-radius:50%}
+#heroStats img,#commonPick img{width:1.7em;vertical-align:middle;margin-right:.5em;border-radius:50%}
 dialog:has(.spellbook){padding:0;width:min(880px,94vw);overflow:hidden}
 .spellbook{display:flex;flex-direction:column;max-height:89dvh;font-size:clamp(13px,1.6vw,16px)}
 .spellbook header{display:flex;justify-content:space-between;align-items:center;background:#06172c80;padding:0 1em}
@@ -182,7 +182,7 @@ dialog:has(.spellbook){padding:0;width:min(880px,94vw);overflow:hidden}
 [data-common] img{width:3.2em;border-radius:50%;border:1px solid #d2b879}
 @media(max-width:620px){.spellbook div{grid-template-columns:1fr}}
 .summary img{float:left;width:2.5em;margin-right:.65em;border-radius:50%}
-#commonPick{position:absolute;right:31%;bottom:23%;color:var(--gold);border-color:#edd09099}
+#heroStats,#commonPick{position:absolute;right:31%;bottom:23%;color:var(--gold);border-color:#edd09099}
 [data-common]{display:flex;align-items:center;gap:.8em;text-align:left;padding:.7em;line-height:1.3;background:#06182d88}
 [data-common][aria-pressed=true]{color:var(--gold);border-color:currentColor;background:#3b536c}
 #common{position:absolute;bottom:5%;right:calc(5% + var(--b)*3.6);border-radius:50%;width:var(--b);aspect-ratio:1;background:#112d48 var(--icon) center/cover;border-color:var(--gold);color:transparent;text-shadow:none}
@@ -193,7 +193,7 @@ dialog:has(.spellbook){padding:0;width:min(880px,94vw);overflow:hidden}
 #common.cool{color:white;background:linear-gradient(#061426bf,#061426bf),var(--icon) center/cover;border-color:#69839c}
 @media(orientation:landscape){#recall{right:calc(5% + var(--b)*5.9)}}
 @media(orientation:portrait){
- #commonPick{right:4%;top:12%;bottom:auto}
+ #heroStats,#commonPick{right:4%;top:12%;bottom:auto}
  #common{left:37%;bottom:calc(7% + 2.5 * var(--b))}
 }
 #shadow{right:45%;bottom:72%;background:#251d49df;border-color:#cbbafa;font-size:calc(.2 * var(--b))}
@@ -731,4 +731,30 @@ dialog:has(.arcEditor){width:min(860px,96vw);max-width:none;max-height:none;padd
  .arcEditor dl div{padding:.3em 0}
  .arcEditor nav button{padding:.8em .25em}
  .arcEditor footer .gold{min-width:5em}
+}
+
+#heroStats img{border-radius:0;object-fit:contain;width:1.7em}
+dialog:has(.attributes){width:min(610px,95vw);max-height:96dvh;padding:0;overflow:hidden}
+.attributes{display:flex;flex-direction:column;max-height:94dvh;font-size:clamp(13px,1.6vw,16px)}
+.attributes header,.levelPicker{display:flex;align-items:center;gap:.75em;padding:.8em 1.1em}
+.attributes header{background:#07192eaa}
+.attributes header img{width:3.4em;height:3.4em;object-position:center 20%;border:1px solid var(--gold)}
+.attributes h2,.attributes button{margin:0}
+.attributes small{color:var(--pale)}
+.attributes header button{margin-left:auto;border:none;background:none;font-size:1.55em;padding:.2em}
+.levelPicker input{accent-color:var(--gold);min-width:0;flex:1;touch-action:none;height:2em}
+.levelPicker button{padding:.5em;min-width:2.4em}
+.levelPicker output{color:var(--gold);min-width:3em;font-size:1.1em}
+.attributeScroll{overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
+.attributes table{width:100%;border-spacing:0;text-align:right}
+.attributes th,.attributes td{padding:.7em 1em;border-bottom:1px solid #aac7ed22}
+.attributes th:first-child{text-align:left}
+.attributes thead th{position:sticky;top:0;background:#274466;font-weight:normal}
+.attributes tr>:nth-child(3){color:#97e7db}
+.attributes tr>:last-child{color:var(--gold);font-weight:bold}
+.attributeScroll small{display:block;text-align:center;padding:1.1em}
+@media(max-width:450px),(max-height:450px){
+ .attributes header,.levelPicker{gap:.4em;padding:.5em .7em}
+ .attributes th,.attributes td{padding:.6em .45em}
+ .attributes header img{width:2.9em;height:2.9em}
 }

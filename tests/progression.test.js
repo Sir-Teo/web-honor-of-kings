@@ -50,3 +50,24 @@ test('Wuyan and Liu Shan scale shields from bonus health only',()=>{
     assert.equal(u.shield,id===117?324:698)
   }
 })
+
+test('all 21 prepared heroes reach level 15 with matching base and Arcana totals',()=>{
+  for(const hero of heroes){
+    const g=new Match(hero,{arcana:{}}),u=g.player
+    g.wave=Infinity;g.bot=g.defend=()=>{}
+    for(let n=2;n<=15;n++){
+      u.xp=120+u.level*20
+      g.tick(1/30)
+      const base=attributes(hero,n),bonus=u.arcanaStats
+      assert.equal(u.level,n,hero.name)
+      assert.equal(u.max,base.hp+Math.round(bonus.health||0))
+      assert.equal(u.maxMana,base.mana)
+      assert.equal(u.atk,base.atk+(bonus.attack||0))
+      assert.equal(u.magic,bonus.magic||0)
+      assert.equal(u.baseDefense.armor,base.armor)
+      assert.equal(u.baseDefense.resist,base.resist)
+      assert.ok(Math.abs(.76/u.interval-1-(base.speed+(bonus.speed||0))/100)<1e-8)
+      assert.ok(Math.abs(u.speed*50-base.move*(1+(bonus.swift||0)/100))<1e-8)
+    }
+  }
+})
