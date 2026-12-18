@@ -127,7 +127,10 @@ def save_terrain():
             if name not in mapping:continue
             key=mapping[name]
             raw=source('terrain/'+key+'.webp',key)
-            img=astc(raw,512,512,(8,8)).transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+            # Some material names retain the 512 suffix across tiers.
+            # Mipmapped ASTC streams include the lower levels after level 0.
+            size={21888:256,65536:512,87424:512,349568:1024}[len(raw)]
+            img=astc(raw,size,size,(8,8)).transpose(Image.Transpose.FLIP_TOP_BOTTOM)
             if name.startswith('Side'):img=img.convert('RGB')
             img.save(dest/(key+'.webp'),quality=92)
             positions=[]

@@ -37,13 +37,13 @@
   },
   {
     "name": "PGD_M_MY4.0Railing_02_D_Baked_size_512",
-    "key": "a78cbd8915bdb6b7",
+    "key": "c34996a9b1089e49",
     "count": 4477,
     "indices": 12474
   },
   {
     "name": "PGD_M_MYHDBirdNestRock_01_D_Baked_size_512",
-    "key": "5ae4cc7fc83e023a",
+    "key": "15f62110a78588f1",
     "count": 13084,
     "indices": 46011
   },
@@ -67,19 +67,19 @@
   },
   {
     "name": "PGD_M_MYHDLair_01_D_Baked_size_512",
-    "key": "15f62110a78588f1",
+    "key": "def03754cc9dde63",
     "count": 6514,
     "indices": 23370
   },
   {
     "name": "PGD_M_MYHDMountain_01_D_Baked_size_512",
-    "key": "13325394e1c7ca29",
+    "key": "677ea71fd58ef0b2",
     "count": 6784,
     "indices": 26637
   },
   {
     "name": "PGD_M_MYHDPropsRed_09_D_Baked_size_512",
-    "key": "4a590a78d86492c6",
+    "key": "13325394e1c7ca29",
     "count": 3966,
     "indices": 17442
   },
@@ -91,19 +91,19 @@
   },
   {
     "name": "PGD_M_MYHDTreeTrunk_03_D_Baked_size_512",
-    "key": "41dbf56a739c687d",
+    "key": "25a1efdcd7675d2a",
     "count": 15948,
     "indices": 73683
   },
   {
     "name": "PGD_M_MYHDTree_01_D_Baked_size_512",
-    "key": "2c4ef532beee9b5b",
+    "key": "bf1c645d8d2d82d2",
     "count": 64841,
     "indices": 102687
   },
   {
     "name": "PGD_M_MYHDTree_01_D_Baked_size_512",
-    "key": "2c4ef532beee9b5b",
+    "key": "bf1c645d8d2d82d2",
     "count": 25969,
     "indices": 45786
   },
@@ -121,7 +121,7 @@
   },
   {
     "name": "PGD_M_fengniao_01_D_Baked_size_512",
-    "key": "394212574b931e88",
+    "key": "41dbf56a739c687d",
     "count": 6756,
     "indices": 25491
   },
@@ -169,7 +169,7 @@
   },
   {
     "name": "PGD_PropsRockGroup_01b_D_Baked_size_512",
-    "key": "ff7451cb4d026f1a",
+    "key": "5e8fd6e14c5e3d57",
     "count": 6110,
     "indices": 20274
   },
@@ -181,7 +181,7 @@
   },
   {
     "name": "PGD_SculptureRed_02_D_Baked_size_512",
-    "key": "d4b6f13286555b73",
+    "key": "6390542351c26d79",
     "count": 5727,
     "indices": 27588
   },
@@ -205,7 +205,7 @@
   },
   {
     "name": "PGD_XiYiPlatform_01_D_Baked_size_512",
-    "key": "9145a610a30a76de",
+    "key": "f8f8f9256abf8ac9",
     "count": 1011,
     "indices": 4008
   },
@@ -229,7 +229,7 @@
   },
   {
     "name": "PGD_buildingBlueGroup_01_04_D_Baked_size_512",
-    "key": "c34996a9b1089e49",
+    "key": "ff7451cb4d026f1a",
     "count": 3172,
     "indices": 11736
   },
@@ -253,13 +253,13 @@
   },
   {
     "name": "PGD_buildingBlueGroup_02_03_D_Baked_size_512",
-    "key": "d4d5cfcc069c1be1",
+    "key": "d4b6f13286555b73",
     "count": 3839,
     "indices": 12891
   },
   {
     "name": "PGD_buildingBlueGroup_02_04_D_Baked_size_512",
-    "key": "3cc39a342e44eac9",
+    "key": "d4d5cfcc069c1be1",
     "count": 10520,
     "indices": 39624
   },

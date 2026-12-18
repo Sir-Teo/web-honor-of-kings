@@ -29,6 +29,12 @@ For audio, build [ww2ogg](https://github.com/hcs64/ww2ogg) and run `.work/env/bi
 
 The unpacker walks the APK's paired package databases and decompresses segmented LZ4 payloads. The catalog records Unity object types, names, source files, path IDs and byte ranges in `.work/index`. Exported assets retain their source keys and SHA-256 hashes in `web/assets/sources.json`. Streamed textures are associated visually, so texture bindings are provisional. The APK and raw extraction cache stay outside the web server.
 
+## Battlefield graphics
+
+High graphics uses the 4096 × 4096 center texture from the supplied APK. Low and Standard load the 2048 × 2048 texture to save GPU memory. Each mode uses the extracted base platforms, river railings, jungle camp scenery and trees. The orthographic camera uses the mountain texture beneath the arena. The fog mask extends beyond the minimap so it covers scenery when the camera follows a hero near the edge.
+
+The exporter matches vertex streams against the combined bounds of each mesh’s submeshes. Texture placement and the ground projection are approximate. Navigation still uses the 2048 texture and a separate grass mask. Run `node tests/terrain.cjs` with Playwright and Chrome to check graphics selection and the lower-right corner of the field.
+
 ## Play
 
 Run `node server.js` and open http://127.0.0.1:4180/ or the host computer's LAN address. The server only needs the web directory. No game service, account, or network download is required. This mode has one human and nine local bots.

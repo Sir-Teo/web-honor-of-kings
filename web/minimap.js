@@ -4,8 +4,12 @@ import {radius} from './vision.js'
 export function minimap(ctx,ground,game,portraits){
   const size=ctx.canvas.width,scale=size/100
   const fog=document.createElement('canvas')
-  fog.width=fog.height=size
+  // Portrait cameras can see nearly 30 units past the battlefield.
+  // Extend the same sight mask across the scenery, cropping only for radar.
+  const pad=Math.ceil(size*.32)
+  fog.width=fog.height=size+2*pad
   const mask=fog.getContext('2d')
+  mask.translate(pad,pad)
   const halo=document.createElement('canvas')
   halo.width=halo.height=96
   const light=halo.getContext('2d')
@@ -24,15 +28,15 @@ export function minimap(ctx,ground,game,portraits){
   }
   function draw(field,x,y,w,h){
     mask.globalCompositeOperation='source-over'
-    mask.fillStyle='#061027';mask.fillRect(0,0,size,size)
+    mask.fillStyle='#061027';mask.fillRect(-pad,-pad,fog.width,fog.height)
     mask.globalCompositeOperation='destination-out'
     for(const u of game.units)if(u.hp&&u.team===player.team)clear(u,radius(u))
     for(const zone of game.scouts)if(zone.team===player.team)clear(zone,zone.range)
     field.globalAlpha=.45
-    field.drawImage(fog,x,y,w,h)
+    field.drawImage(fog,x-pad*w/size,y-pad*h/size,w*fog.width/size,h*fog.height/size)
     field.globalAlpha=1
     ctx.drawImage(ground,0,0,size,size)
-    ctx.globalAlpha=.6;ctx.drawImage(fog,0,0);ctx.globalAlpha=1
+    ctx.globalAlpha=.6;ctx.drawImage(fog,-pad,-pad);ctx.globalAlpha=1
     if(game.portal.open&&icons.recall.naturalWidth){
       const {x,y}=game.sprite.spawn
       ctx.globalAlpha=game.portal.ready>game.time?.45:1

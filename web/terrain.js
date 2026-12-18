@@ -7,15 +7,34 @@ export async function surface(name){
   return map
 }
 export async function landscape(scene,map){
-  const base=new T.Mesh(new T.PlaneGeometry(100,100),new T.MeshBasicMaterial({map}))
+  // Center_texA has black padding beyond the playable surface. Let the
+  // underlying cliffs show through it instead of covering them with a quad.
+  const ground=new T.MeshBasicMaterial({map})
+  ground.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>', `
+      #include <map_fragment>
+      if (max(max(diffuseColor.r, diffuseColor.g), diffuseColor.b) < 0.004) discard;
+    `)
+  }
+  // Center region bounds fitted to the scene's planar UV coordinates.
+  const base=new T.Mesh(new T.PlaneGeometry(111.5/1.11,111.5/1.11),ground)
   base.rotation.x=-Math.PI/2
-  base.position.set(50,-.04,50)
+  base.position.set(50+.07/1.11,-.04,50-.34/1.11)
   scene.background=new T.Color(0x122c37)
   scene.add(base)
-  const [batches,bytes]=await Promise.all([
+  const [sky,batches,bytes]=await Promise.all([
+    surface('sky'),
     fetch(folder+'scene.json').then(r=>r.json()),
     fetch(folder+'scene.bin').then(r=>r.arrayBuffer())
   ])
+  // The APK sky dome uses a perspective camera. Tile its mountain texture
+  // below the arena to cover the same horizon in the orthographic view.
+  sky.wrapS=sky.wrapT=T.MirroredRepeatWrapping
+  sky.repeat.set(3,3)
+  const horizon=new T.Mesh(new T.PlaneGeometry(180,180),new T.MeshBasicMaterial({map:sky}))
+  horizon.rotation.x=-Math.PI/2
+  horizon.position.set(50,-10,41.5)
+  scene.add(horizon)
   const materials=new Map()
   await Promise.all([...new Set(batches.map(b=>b.key))].map(async key=>{
     const image=await surface(key)

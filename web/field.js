@@ -54,8 +54,8 @@ export async function field(root,game,report=()=>{}){
   const ctx=overlay.getContext('2d'),mini=root.querySelector('#mini').getContext('2d')
   const camera=new T.OrthographicCamera(-30,30,16,-16,.1,220)
   const scene=new T.Scene(),models=new Map(),props={},portraits={}
-  const [map,drawHealth,arrow,lightning]=await Promise.all([surface('ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning')])
   const quality=game.settings.quality
+  const [map,drawHealth,arrow,lightning]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning')])
   let renderer
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const active=game.heroes.map(u=>u.hero)
