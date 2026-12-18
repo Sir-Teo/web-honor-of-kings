@@ -1,4 +1,4 @@
-import {advanceHalberd,basicRecovery} from './lu-bu.js'
+import {advanceHalberd,basicRecovery,arenaDefense} from './lu-bu.js'
 import {iceShield,iceDamage,chill,frostPenalty} from './zhaojun.js'
 import {firstWave,waveInterval,deployWave} from './waves.js'
 import {sampleEconomy} from './economy.js'
@@ -314,6 +314,7 @@ export class Match{
       if(v.wild)for(const mate of v.wild.pack)if(mate.hp&&!mate.returning)mate.aggro=u
       if(v.boss&&u.primalUntil>this.time)damage*=.4
     }
+    if(u.hero?.id===123&&u.enchant>this.time&&!buildings(v))pure=true
     if(v.invulnerable>this.time||!alive(v)||this.winner!==null||(!pure&&!magic&&v.immune>this.time))return
     if(u.buff&&v.jungle&&!pure)damage*=.75
     if(u.jungle&&v.kind==='minion'&&this.time<600&&!pure)damage*=.75
@@ -349,8 +350,7 @@ export class Match{
     }
     if(v.siege&&u.kind==='tower')damage*=v.vanguard?.5:.65
     const t=this.time
-    if(u.hero?.id===123&&u.enchant>t&&!buildings(v))pure=true
-    const arenaDefense=v.arena?.until>t&&dist(v,v.arena.center)<=6?v.arena.defense:0
+    const ringArmor=arenaDefense(v,t)
     if(u.hero?.id===117&&!buildings(v)&&!(v.stoneUntil>t||v.indomitable>t)&&this.sample([true,false])){
       v.stun=Math.max(v.stun,t+.75);v.stoneUntil=t+8
     }
@@ -364,8 +364,8 @@ export class Match{
       if(v.frozen>t&&u.ranks[1])damage+=120+30*u.ranks[1]+.2*(u.magic||0)
     }
     if(v.armorUntil>t&&!pure)damage=Math.max(0,damage-60)
-    if((arenaDefense||v.bonus||v.auraDefense||v.wardEnd>t)&&!pure&&!buildings(u)){
-      const defense=arenaDefense+((magic?v.bonus?.resist:v.bonus?.armor)||0)+(v.wardEnd>t?v.ward:0)+(v.auraDefense||0)
+    if((ringArmor||v.bonus||v.auraDefense||v.wardEnd>t)&&!pure&&!buildings(u)){
+      const defense=ringArmor+((magic?v.bonus?.resist:v.bonus?.armor)||0)+(v.wardEnd>t?v.ward:0)+(v.auraDefense||0)
       const pierce=(magic?u.bonus?.penetration:u.bonus?.pierce)||0
       damage*=600/(600+defense*(1-Math.max(pierce/100,u.hero?.id===123?.35:0)))
     }
@@ -1138,7 +1138,7 @@ export class Match{
         if(s.u.outburst>t&&s.u.hp&&before>v.hp&&!buildings(v))
           restore(this,s.u,s.u.intensity*(30+.2*(before-v.hp)))
         if(s.ice&&!buildings(v))chill(s.u,v,t)
-        if(s.u.enchant>t&&alive(s.u)&&!buildings(v))restore(this,s.u,basicRecovery(s.u))
+        if(s.u.enchant>t&&alive(s.u)&&!buildings(v)&&(before>v.hp||shield>v.shield))restore(this,s.u,basicRecovery(s.u))
         if(!s.secondary&&s.u.crimson>t&&alive(v)&&!buildings(v)&&!v.returning&&!(v.invulnerable>t||v.immune>t)){
           if(!(v.indomitable>t)){v.chillStacks=v.chill>t?2:1;v.chill=t+2}
           v.burn={owner:s.u,next:v.burn?.next??t+1,left:2}

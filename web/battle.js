@@ -1,3 +1,4 @@
+import {arenaDefense} from './lu-bu.js'
 import {frostPenalty} from './zhaojun.js'
 import {recordMatch} from './history.js'
 import {announcement} from './announcements.js'
@@ -515,6 +516,10 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       }
       if(form)$('#buffs').insertAdjacentHTML('beforeend',`<span class="spear"><img src="assets/skills/538-passive.png" alt="">${count} · ${form.name} ${Math.ceil(p.willUntil-g.time)}s</span>`)
       if(p.chargingAt!=null)$('#buffs').insertAdjacentHTML('beforeend',`<span>Charge ${Math.floor(100*chargeLevel(p,g.time))}%</span>`)
+    }
+    if(p.arena?.until>g.time){
+      const defense=arenaDefense(p,g.time)
+      $('#buffs').insertAdjacentHTML('beforeend',`<span>${defense?'Defenses +'+defense:'Outside ring'} · ${Math.ceil(p.arena.until-g.time)}s</span>`)
     }
     if(pick.id===152){
       const count=(p.hits||0)%3,ready=count===2

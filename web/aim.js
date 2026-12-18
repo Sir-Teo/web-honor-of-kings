@@ -50,6 +50,12 @@ export function indicators(){
     }
     ctx.save()
     ctx.translate(x,y);ctx.scale(scale,scale*aspect)
+    // The opaque edge of aim-zone is about 104 px from center in the
+    // 256 px texture. Keep the surrounding glow outside the hit radius.
+    const zone=(x,y,r)=>{
+      const extent=r*128/104
+      image('zone',x-extent,y-extent,2*extent,2*extent)
+    }
     const r=reach(spec,aim),w=spec.width
     if(spec.kind==='area'||spec.kind==='self'){
       const d=spec.reach
@@ -59,15 +65,15 @@ export function indicators(){
         const target={x:axis('x'),y:axis('y')}
         const point=spec.snap?spec.snap(player,target):target
         const offset=k=>point[k]-player[k]
-        image('zone',offset('x')-w,offset('y')-w,w*2,w*2)
+        zone(offset('x'),offset('y'),w)
       }
     }else{
       ctx.rotate(Math.atan2(aim.y,aim.x))
       if(spec.kind==='sector'){
         ctx.beginPath()
-        ctx.rect(0,-r,r,2*r)
+        ctx.rect(0,-1.25*r,1.25*r,2.5*r)
         ctx.clip()
-        image('zone',-r,-r,2*r,2*r)
+        zone(0,0,r)
       }else if(spec.kind==='line'){
         ctx.rotate(-Math.PI/2)
         image('line',-1.5*w,0,3*w,Math.min(r,24))

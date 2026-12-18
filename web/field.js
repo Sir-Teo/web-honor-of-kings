@@ -91,6 +91,7 @@ export async function field(root,game,report=()=>{}){
         const id=u.buff||u.hero.id
         const body=await loadBody(id,quality==='high')
         body.clips={}
+        if(id===123)body.leapRoot=body.getObjectByName('Bip001')
         if(id===166)body.orbit=shieldOrbit(body)
         if(id===537){
           body.legacyClips={}
@@ -275,6 +276,11 @@ export async function field(root,game,report=()=>{}){
           if(defeat&&elapsed>(clip.rows.length-1)/clip.rate+.35){m.visible=false;continue}
           // Fit each minion's wind-up to the attack window.
           animate(m,clip,u.skin&&a==='Atk1'?elapsed*(clip.rows.length-1)/clip.rate/.5:elapsed,legacy||wings,!!defeat)
+          // Compress only the excess height so the apex clears the HUD.
+          if(m.leapRoot&&a==='Spell3_1'){
+            const root=m.leapRoot.position
+            if(root.y>1)root.y=1+(root.y-1)*.55
+          }
         }
       }
       renderer.render(scene,camera)
@@ -444,7 +450,12 @@ export async function field(root,game,report=()=>{}){
       if(u.wild?.small&&u.hp===u.max&&!u.aggro)continue
       const width=u.wild?(u.wild.small?1.45:2.45)*s:small?1.7*s:Math.max(48,Math.min(105,s*5))
       const barY=y-(u===game.storm?7.1:u.boss?6.4:u.shadowVanguard?(u.flight?5.7:4.6):u.vanguard?3.3:u.sideObjective?3.25:u.wild?(u.wild.small?1.25:2.25):small?(u.siege||u.super?2.1:1.4):u.buff?3.2:u.hero?2.55:4.15)*s-8
-      if(u.hero)bars.push({u,x,y:barY-elevation(u,t)*tilt*s,width})
+      if(u.hero){
+        // Keep the ground marker in place while the health bar follows the leap.
+        const root=u.halberd&&models.get(u)?.leapRoot
+        const height=root?Math.max(0,root.position.y-1)*1.25:elevation(u,t)
+        bars.push({u,x,y:barY-height*tilt*s,width})
+      }
       else drawHealth(ctx,u,x,barY,width)
       if((u.kind==='tower'||u.kind==='base')&&(u.stun>t||u.fortifiedUntil>t)){
         ctx.font='bold 12px HoK';ctx.textAlign='center';ctx.fillStyle='#a9efff'
@@ -458,12 +469,13 @@ export async function field(root,game,report=()=>{}){
     const sorted=placeBars(bars,player,t)
     const crowded=sorted.some(b=>b.u.team!==player.team&&Math.abs(b.x-w/2)<w*.17&&b.y>h*.12&&b.y<h*.32)
     root.classList.toggle('crowded',crowded)
+    root.classList.toggle('leaping',!!player.halberd)
     for(const b of sorted)drawHealth(ctx,b.u,b.x,b.y,b.width)
     radar.frame(cx,cy,w/s,h/s/aspect)
     for(const u of game.heroes)if(u!==player&&!hidden.has(u))radar.marker(u,colors[u.team])
     if(player.hp)radar.marker(player,'#b2ff65')
     for(const f of game.fx){
-      if(f.kind!=='number'&&!inSight(game,f.p,player.team)&&!inSight(game,f.end,player.team))continue
+      if(f.kind!=='number'&&!inSight(game,f.p,player.team)&&(f.kind==='sector'||!inSight(game,f.end,player.team)))continue
       const a=(t-f.start)/f.duration
       const [x,y]=screen(f.p,1)
       ctx.globalAlpha=1-a

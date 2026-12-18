@@ -26,6 +26,7 @@ export function advanceHalberd(u,t){
 }
 
 const extraHealth=u=>u.bonus?.health||0
+export const arenaDefense=(u,t)=>u.arena?.until>t&&Math.hypot(u.x-u.arena.center.x,u.y-u.arena.center.y)<=6?u.arena.defense:0
 export const basicRecovery=u=>80+80*(u.level-1)/14+.013*extraHealth(u)
 
 export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,color}){

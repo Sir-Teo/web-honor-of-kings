@@ -86,3 +86,18 @@ test('the landing point backs out of impassable terrain along the aim direction'
   assert.ok(open(p.x,p.y))
   assert.ok(Math.hypot(p.x-50,p.y-50)<=9)
 })
+
+test('enchanted attacks bypass physical immunity and heal only on a successful hit',()=>{
+  const {g,p,e,tick}=setup()
+  p.hp=1000;p.enchant=8
+  e.immune=8
+  g.attack(p,e)
+  tick(4)
+  assert.equal(p.hp,1173)
+  assert.equal(e.max-e.hp,p.atk)
+  p.busy=p.next=0
+  e.invulnerable=8
+  g.attack(p,e)
+  tick(4)
+  assert.equal(p.hp,1173)
+})
