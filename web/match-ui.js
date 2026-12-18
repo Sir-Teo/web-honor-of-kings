@@ -1,3 +1,4 @@
+import {bossName} from './river.js'
 import {items} from './equipment.js'
 import {art} from './heroes.js'
 import {commonSkills} from './common.js'
@@ -52,6 +53,20 @@ function boards(g,metric){
     </section>`
   }).join('')
 }
+export function riverReport(g){
+  if(g.winner!==null)return ''
+  const remaining=end=>time(Math.ceil(end-g.time))
+  const cards=g.bosses.map(b=>{
+    const storm=b===g.storm,phase=b.dark?1200:600
+    const pit=storm&&!b.hp?'Either pit':(b.spawn.x<50?'Upper river':'Lower river')
+    const reward=storm?'Team shields, lightning and tower disruption':b.buff==='tyrant'?'Reign · Chain lightning':'Two waves of Vanguards'
+    const state=b.hp?'Alive':!storm&&b.deadUntil>=phase?'Unavailable':'Spawns in '+remaining(b.deadUntil)
+    return `<article><small>${pit}</small><strong>${bossName(b)}</strong><b>${state}</b><span>${reward}</span></article>`
+  }).join('')
+  const next=g.time<600?'Dark bosses in '+remaining(600):g.time<1200?'Tempest Dragon in '+remaining(1200):''
+  const active=g.player.stormUntil>g.time?'Storm Awakening · '+remaining(g.player.stormUntil):''
+  return `<section class="river-report">${cards}</section>${next||active?`<p class="river-clock">${next||active}</p>`:''}`
+}
 function timeline(g){
   return g.objectives.length?`<ol class="timeline">${g.objectives.slice().reverse().map(o=>
     `<li class="${o.team?'red':'blue'}"><time>${time(o.time)}</time><b>${teamName(o.team)}</b>
@@ -76,7 +91,7 @@ export function scoreboard(dialog,g,actions){
   function select(i){
     tabs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
     report.scrollTop=0
-    if(i===2){report.innerHTML=timeline(g);return}
+    if(i===2){report.innerHTML=riverReport(g)+timeline(g);return}
     const options=metrics.map(([name],j)=>`<button data-stat="${j}">${name}</button>`).join('')
     report.innerHTML=(i===1?`<div class="metric-tabs">${options}</div>`:'')+'<div class="boards"></div>'
     const buttons=[...report.querySelectorAll('[data-stat]')]

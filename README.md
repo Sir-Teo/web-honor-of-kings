@@ -37,7 +37,7 @@ Touch matches keep the left joystick and right attack and skill cluster. Hold At
 
 The first ability starts at rank 1. Spend skill points with the gold + buttons or 1, 2 and 3. The ultimate can be upgraded at levels 4, 8 and 12. When enabled, after six seconds automatic allocation prioritizes the ultimate and then the first skill. F recalls, B opens equipment, Tab displays the score and Escape pauses.
 
-Run `node --test tests/*.test.js` for the simulation and asset tests. Run `node tests/audio.cjs` with Playwright and Chrome to verify playback, pause and saved mute. With Playwright and Chrome available, run `node tests/browser.cjs` against the running server to exercise the lobby, preference persistence, hero details, all nineteen draft choices, touch input, purchases, score, rotation, replay and exit.
+Run `node --test tests/*.test.js` for the simulation and asset tests. With Chrome and Playwright, `node tests/desktop.cjs` checks keyboard and mouse controls and `node tests/storm.cjs` advances the match clock to exercise both Tempest Dragon pits and rewards. Run `node tests/audio.cjs` with Playwright and Chrome to verify playback, pause and saved mute. With Playwright and Chrome available, run `node tests/browser.cjs` against the running server to exercise the lobby, preference persistence, hero details, all nineteen draft choices, touch input, purchases, score, rotation, replay and exit.
 
 ## Equipment
 
@@ -47,7 +47,7 @@ All item icons come from APK textures. The [item ID and stat reference](https://
 
 ## Sound effects
 
-Web Audio starts on user interaction and loads individual clips on demand. The 47 clips include river bosses, four common skills, UI feedback, gold, respawn, golems and combat sounds for Angela, Hou Yi, Lian Po and Ying. Angela uses events labeled MeiLin in the package. This association and the use of the mission-clear effect for victory are provisional. No replacement sounds are synthesized for missing events. The current mix uses one sample per event and limits the number of concurrent sounds to eight.
+Web Audio starts on user interaction and loads individual clips on demand. The 52 clips include river bosses, four common skills, UI feedback, gold, respawn, golems and combat sounds for Angela, Hou Yi, Lian Po and Ying. Angela uses events labeled MeiLin in the package. This association and the use of the mission-clear effect for victory are provisional. No replacement sounds are synthesized for missing events. The current mix uses one sample per event and limits the number of concurrent sounds to eight.
 
 ## Current fidelity
 
@@ -61,13 +61,15 @@ Tower shields, target changes on aggression, damage escalation and minion slows 
 
 The [boss timeline](https://crypto-monsters.jp/otom-lingbao/en/guide/goal-field-zukan/) and [Tyrant guide](https://crypto-monsters.jp/otom-lingbao/en/field/tyrant/) inform the two river pits. Both bosses appear at 4:00 and upgrade at 10:00. On the upper side, Overlord grants two waves of Vanguards across all lanes. Tyrant on the lower side grants Reign, which chains magic damage across up to three enemies every three seconds. Both teams' jungle bots can contest these objectives. The purple warning circle precedes a knock-up.
 
-The boss models, Vanguard, animations and nearby attack, slam, death and lightning sounds come from the APK. Texture matches, boss health, attack patterns, rewards, buff duration and dark phase balance are provisional. Dark variants reuse the earlier models. Storm Dragon and the summonable Shadow Vanguard are still missing.
+The boss models, Vanguard, animations and nearby attack, slam, death and lightning sounds come from the APK. Texture matches, boss health, attack patterns, rewards, buff duration and dark phase balance are provisional. Dark variants reuse the earlier models. The summonable Shadow Vanguard is still missing.
+
+At 20:00, the Tempest Dragon replaces both river bosses in a randomly chosen pit. It returns three minutes after defeat. The [jungle monster guide](https://esports.gg/news/honor-of-kings/hok-jungle-monster/) and [boss timeline](https://crypto-monsters.jp/otom-lingbao/en/guide/goal-field-zukan/) inform its team gold, Primal Bond penalty, lightning, shield growth and five-second tower disruption. The browser build uses a provisional 90-second Storm Awakening, three Tempest Vanguard waves, a three-second lightning interval and five-second recovery and healing penalty timers. Tempest Vanguards use a separate APK texture with the standard Vanguard rig. The dragon uses APK DaLong sounds as an approximation. The dragon’s two extra effect meshes are omitted.
 
 ## Match screens
 
 The loading screen shows the selected heroes and common skills. Its progress bar counts completed battlefield preparation jobs, including models, animations and terrain. Portraits use the supplied card art where available and square APK icons for the remaining heroes.
 
-Open the score or press Tab during play to inspect both teams. Overview lists equipment, level, kills, deaths and assists. Statistics compares each hero's share of team damage dealt to heroes, damage taken from heroes, structure damage and gold. Gold includes carried gold and equipped item prices. The timeline records tower, crystal and river boss defeats. Results add victory or defeat lettering and a local MVP per side, weighted by kills, assists, deaths, hero damage, structure damage and damage taken. The MVP formula is approximate. Play again keeps the same teams, Hero selection starts another draft and Lobby exits the match.
+Open the score or press Tab during play to inspect both teams. Objectives shows current river bosses, rewards, spawn countdowns and the next phase alongside the event log. Overview lists equipment, level, kills, deaths and assists. Statistics compares each hero's share of team damage dealt to heroes, damage taken from heroes, structure damage and gold. Gold includes carried gold and equipped item prices. The timeline records tower, crystal and river boss defeats. Results add victory or defeat lettering and a local MVP per side, weighted by kills, assists, deaths, hero damage, structure damage and damage taken. The MVP formula is approximate. Play again keeps the same teams, Hero selection starts another draft and Lobby exits the match.
 
 Run `node tests/results.cjs` with Chrome and Playwright to verify both outcomes, loading progress, statistics, objective history and navigation on four screen sizes.
 

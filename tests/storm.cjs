@@ -1,0 +1,57 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+async function main(){
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  try{
+    for(const [width,height,hasTouch] of [[1280,720,false],[390,844,true]]){
+      const page=await browser.newPage({viewport:{width,height},hasTouch})
+      const errors=[]
+      page.on('pageerror',e=>errors.push(e.message))
+      page.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+      page.setDefaultTimeout(9000)
+      const press=selector=>hasTouch?page.tap(selector):page.click(selector)
+      await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await press('#play')
+      await page.evaluate(async()=>{
+        const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        Match.prototype.tick=function(dt){
+          if(!this.time){
+            this.bot=()=>{}
+            this.time=1199.5
+            this.wave=Infinity
+            this.sample=list=>list[innerWidth<500?1:0]
+            Object.assign(this.player,this.pits[innerWidth<500?1:0])
+            window.game=this
+          }
+          tick.call(this,dt)
+        }
+      })
+      await press('.confirm button')
+      await page.waitForFunction(()=>window.game?.storm.hp>0)
+      await press('#score')
+      await press('[data-panel="2"]')
+      const card=page.locator('.river-report article')
+      assert.equal(await card.count(),1)
+      assert.match(await card.textContent(),hasTouch?/Lower riverTempest DragonAlive/:/Upper riverTempest DragonAlive/)
+      await press('#resume')
+      await page.evaluate(()=>{
+        const g=window.game
+        g.hurt(g.player,g.storm,g.storm.max)
+        g.spawnWave()
+        const v=g.units.find(u=>u.tempest)
+        Object.assign(v,{x:g.player.x+3,y:g.player.y})
+        g.add(1,'minion',{x:v.x+2,y:v.y},1000,0,0).skin='warrior1'
+      })
+      await page.waitForSelector('#buffs .stormUntil')
+      await press('#score')
+      await press('[data-panel="2"]')
+      assert.match(await card.textContent(),/Spawns in/)
+      assert.match(await page.textContent('.timeline'),/Tempest Dragon/)
+      assert.match(await page.textContent('.river-clock'),/Storm Awakening/)
+      assert.deepEqual(errors,[])
+      await page.close()
+      console.log(width,height,'Dragon spawn, claim, Tempest wave and objective timers OK')
+    }
+  }finally{await browser.close()}
+}
+main().catch(error=>{console.error(error);process.exitCode=1})

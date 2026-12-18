@@ -340,3 +340,10 @@ dialog:has(.gallery){padding:0;width:min(900px,94vw)}
 @media(max-width:600px){.desktop #vitals{display:none}.desktop #dock{--key:min(10.5vw,50px);font-size:max(9px,calc(.22 * var(--key)))}}
 .desktop #dock .spell.letter small,#castHint{display:none}
 .desktop #castHint:not(:empty){display:block;position:absolute;bottom:calc(100% + 1.55em);left:50%;transform:translateX(-50%);font-size:clamp(11px,1vw,16px);color:var(--gold);background:#05152aeb;border:1px solid #acc8df66;padding:.45em .9em;border-radius:4px;max-width:95vw;white-space:normal;text-align:center;pointer-events:none;width:max-content}
+
+.river-report{display:flex;gap:.7em;max-width:54em;margin:0 auto .65em;flex-wrap:wrap}
+.river-report article{display:grid;flex:1 1 14em;grid-template-columns:1fr auto;align-items:center;gap:.35em .6em;padding:.9em 1em;border:1px solid #7facd74d;background:linear-gradient(115deg,#1c4971a8,#091b38b0)}
+.river-report strong{font-size:1.1em;color:var(--gold)}
+.river-report small,.river-report span{grid-column:1/-1;color:#b9d1e7}
+.river-report b{color:#96e8ff;font-size:.92em;text-align:right}
+.results .river-clock{text-align:center;color:var(--gold);margin:.55em auto 1em}
