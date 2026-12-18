@@ -2,6 +2,10 @@ from struct import unpack_from
 import UnityPy
 
 prefabs={
+    193:'81a9ba44333eee45',
+    118:'f1bf8637033463a9',
+    184:'d7215f19e5bfcf06',
+    129:'c52f057137604ccf',
     'overlord':'a55c92f4570e47cc',
     'tyrant':'68956d39ba325add',
     'vanguard':'528bc284c0adbd85',

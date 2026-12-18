@@ -180,5 +180,42 @@
     "Idle": "f4a4dd3626e5ce2e",
     "Run": "8817716e5a3e6569",
     "Atk1": "5643c2fa0466ec55"
+  },
+  "129": {
+    "Idle": "a4fa5507362562e0",
+    "Spell2": "638f61b2516d86ae",
+    "Run": "9c955abc0e161988",
+    "Spell1": "c4cc791716a9b809",
+    "Spell3": "0d710a257ff7854f",
+    "Atk1": "78e78bdb2a2f6460"
+  },
+  "184": {
+    "Atk1": "704a9c98629a087e",
+    "Idle": "49526d0dbb074772",
+    "Run": "41b16cbd3349cbfe",
+    "Spell3": "203e0141721ccf9d",
+    "Spell2": "f9c66f380b0a82d1",
+    "Spell1": "38b254246a55c9d3"
+  },
+  "118": {
+    "Spell3": "0fb50dd2fdd7de9d",
+    "Atk1": "c21448e310e5de63",
+    "Idle": "e6fb1c95f4873f40",
+    "Run": "37fff77905b4ca35",
+    "Spell2": "beadffb92ca0bf7d",
+    "Spell1": "e8310fc63ad261d3"
+  },
+  "193": {
+    "Spell2": "564af4b1049128d0",
+    "Atk1_Suit": "1ef645328cee0353",
+    "Spell1_Suit": "0b2a546ab92d2a9c",
+    "Spell1": "d56bbd0c2715b5cd",
+    "Spell3": "e1f7504e13a79258",
+    "Idle": "a207734ef0e3dff7",
+    "Run": "c8b40983da351982",
+    "Idle_Suit": "31a70f5fc32ab02d",
+    "Spell2_Suit": "819fa625730bbd48",
+    "Atk1": "b717a884859310d3",
+    "Run_Suit": "ba67267828e1436b"
   }
 }

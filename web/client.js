@@ -2,7 +2,7 @@ import {commonSkills,recommended} from './common.js'
 import {sound,unlock,stopSounds,voiced} from './audio.js'
 import {lobby,settings} from './lobby.js'
 import {heroes,draftPool,teamFor,art,action,skillIcon} from './heroes.js'
-import {loadBody,motion,animate} from './models.js'
+import {loadBody,motion,animate,setArmor} from './models.js'
 import * as T from './lib/three.module.min.js'
 
 const root=document.querySelector('main'),dialog=document.querySelector('dialog')
@@ -68,17 +68,20 @@ function draft(library=false){
   stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag=e.clientX}
   stage.onpointermove=e=>{if(drag!=null){turn+=(e.clientX-drag)*.014;drag=e.clientX}}
   stage.onlostpointercapture=()=>drag=null
+  let armorAt=Infinity,armoredIdle
   renderer?.setAnimationLoop(now=>{
     if(!model)return
     model.rotation.y=turn
     const t=(now-played)/1000
     if(preview&&t*preview.rate>=preview.rows.length-1)preview=null
-    animate(model,preview||idle,preview?t:now/1000)
+    const armored=now>=armorAt&&now<armorAt+8000
+    if(model.suit)setArmor(model,armored)
+    animate(model,preview||(armored?armoredIdle:idle),preview?t:now/1000)
     renderer.render(scene,camera)
   })
   async function select(h){
     const token=++revision
-    pick=h;showChoice();turn=-.3;preview=null
+    armorAt=Infinity;pick=h;showChoice();turn=-.3;preview=null
     root.querySelectorAll('.roster button').forEach((b,i)=>b.setAttribute('aria-pressed',heroes[i]===pick))
     root.querySelector('.roster [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'})
     root.querySelector('.team').innerHTML=library?
@@ -99,13 +102,14 @@ function draft(library=false){
       const clip=await motion(h.id,action(h,i))
       if(token===revision&&b.getAttribute('aria-pressed')==='true'){
         preview=clip;played=performance.now()
+        armorAt=h.id===193&&i===2?played+1000:Infinity
       }
     })
     if(model){scene.remove(model);model=null}
     if(renderer)try{
-      const [body,clip]=await Promise.all([loadBody(h.id),motion(h.id,'Idle')])
+      const [body,clip,suitIdle]=await Promise.all([loadBody(h.id),motion(h.id,'Idle'),h.id===193?motion(h.id,'Idle_Suit'):null])
       if(revision!==token)return
-      model=body;idle=clip
+      model=body;idle=clip;armoredIdle=suitIdle
       model.scale.multiplyScalar(h.id===112?1.6:h.id===114?.91:h.id===123?.99:h.id===142?1.25:h.id===105?1.06:1.12)
       scene.add(model)
       stage.replaceChildren(renderer.domElement)

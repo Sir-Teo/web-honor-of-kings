@@ -8,14 +8,16 @@ export async function loadBody(id) {
 export async function bodyFactory(id) {
   if (!cache.has(id)) cache.set(id, Promise.all([
     fetch('./assets/'+id+'.json').then(r=>r.json()),
-    new T.TextureLoader().loadAsync('./assets/'+id+'-body.png')
+    new T.TextureLoader().loadAsync('./assets/'+id+'-body.png'),
+    id===193?new T.TextureLoader().loadAsync('./assets/193-suit.png'):null
   ]))
-  const [{nodes,parts},map]=await cache.get(id)
+  const [{nodes,parts},map,suit]=await cache.get(id)
   map.colorSpace=T.SRGBColorSpace
-  return ()=>instantiate(nodes,parts,map)
+  if(suit)suit.colorSpace=T.SRGBColorSpace
+  return ()=>instantiate(nodes,parts,map,suit)
 }
 
-function instantiate(nodes,parts,map){
+function instantiate(nodes,parts,map,suit){
   const group = new T.Group()
   const bones={}
   for(const [key,tr] of Object.entries(nodes)) {
@@ -33,7 +35,9 @@ function instantiate(nodes,parts,map){
     g.setAttribute('skinWeight',new T.Float32BufferAttribute(part.weights,4))
     g.setAttribute('skinIndex',new T.Uint16BufferAttribute(part.joints,4))
     g.setIndex(part.index)
-    const mesh=new T.SkinnedMesh(g,new T.MeshBasicMaterial({map,side:T.DoubleSide}))
+    const armored=suit&&part.name.includes('_Suit_')
+    const mesh=new T.SkinnedMesh(g,new T.MeshBasicMaterial({map:armored?suit:map,side:T.DoubleSide}))
+    if(suit){group[armored?"suit":"normal"]=mesh;mesh.visible=!armored}
     mesh.bind(new T.Skeleton(part.bones.map(k=>bones[k]),part.bind.map(v=>new T.Matrix4().set(...v))),new T.Matrix4())
     mesh.frustumCulled=false
     group.add(mesh)
@@ -41,6 +45,11 @@ function instantiate(nodes,parts,map){
   group.bones=bones
   group.scale.x=-1
   return group
+}
+
+export function setArmor(model,on){
+  model.normal.visible=!on
+  model.suit.visible=on
 }
 
 export function animate(model,clip,elapsed) {

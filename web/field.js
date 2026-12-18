@@ -4,7 +4,7 @@ import {inSight,brush} from './vision.js'
 import {bossName} from './river.js'
 import {landscape,surface} from './terrain.js'
 import * as T from './lib/three.module.min.js'
-import {bodyFactory,loadBody,motion,animate} from './models.js'
+import {bodyFactory,loadBody,motion,animate,setArmor} from './models.js'
 import {action,art} from './heroes.js'
 
 const colors=['#5ad5ff','#ff5c60']
@@ -59,7 +59,7 @@ export async function field(root,game,report=()=>{}){
         const id=u.buff||u.hero.id
         const body=await loadBody(id)
         body.clips={}
-        await Promise.all(['Idle',u.boss?'Spell1':'Run','Atk1',...(id===167?['Atk4_2']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
+        await Promise.all(['Idle',u.boss?'Spell1':'Run','Atk1',...(id===193?['Idle_Suit','Run_Suit','Atk1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===167?['Atk4_2']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
         body.scale.multiplyScalar(u.boss?(id==='overlord'?.86:1.4):u.buff?1.5:1.25)
         models.set(u,body);scene.add(body)
       })
@@ -123,7 +123,11 @@ export async function field(root,game,report=()=>{}){
         m.position.set(u.x,.08,u.y)
         m.rotation.y=Math.atan2(u.face.x,u.face.y)
         if(m.clips){
-          const a=t<u.busy?u.action:u.moving?'Run':'Idle'
+          let a=t<u.busy?u.action:u.moving?'Run':'Idle'
+          if(u.hero?.id===193){
+            setArmor(m,u.armorUntil>t)
+            if(u.armorUntil>t&&m.clips[a+'_Suit'])a+='_Suit'
+          }
           if(m.last!==a){m.last=a;m.since=t}
           const clip=m.clips[a]
           const elapsed=t-m.since
