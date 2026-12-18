@@ -102,3 +102,37 @@ export function motion(id,action) {
   }))
   return cache.get(url)
 }
+
+// Arthur's shield is rigidly bound to the Dun bone in the combined APK mesh.
+// Preserve its UVs and use the same body texture for the orbiting copies.
+export function shieldOrbit(body){
+  const source=body.children.find(child=>child.isSkinnedMesh)
+  const bone=source.skeleton.bones.findIndex(b=>b.name==='Dun')
+  const {index,attributes:{skinIndex,position,uv}}=source.geometry
+  const points=[],coords=[]
+  for(let i=0;i<index.count;i+=3){
+    const face=[index.getX(i),index.getX(i+1),index.getX(i+2)]
+    if(!face.every(v=>skinIndex.getX(v)===bone))continue
+    for(const v of face){
+      points.push(position.getX(v),position.getY(v),position.getZ(v))
+      coords.push(uv.getX(v),uv.getY(v))
+    }
+  }
+  const geometry=new T.BufferGeometry()
+  geometry.setAttribute('position',new T.Float32BufferAttribute(points,3))
+  geometry.setAttribute('uv',new T.Float32BufferAttribute(coords,2))
+  geometry.center().rotateX(-Math.PI/2)
+  const orbit=new T.Group()
+  const material=source.material.clone()
+  material.color.multiplyScalar(1.6)
+  for(let i=0;i<3;i++){
+    const shield=new T.Mesh(geometry,material)
+    const angle=i*Math.PI*2/3
+    shield.position.set(3.1*Math.sin(angle),1.2,3.1*Math.cos(angle))
+    shield.rotation.y=angle
+    orbit.add(shield)
+  }
+  body.add(orbit)
+  orbit.visible=false
+  return orbit
+}

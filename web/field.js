@@ -1,11 +1,12 @@
-import {indicators} from './aim.js'
+import {excaliburTarget,chargeInRange,chargeReach} from './arthur.js'
+import {indicators,shape} from './aim.js'
 import {minimap} from './minimap.js'
 import {healthBars} from './health.js'
 import {inSight} from './vision.js'
 import {bossName} from './river.js'
 import {landscape,surface} from './terrain.js'
 import * as T from './lib/three.module.min.js'
-import {bodyFactory,loadBody,motion,animate,setArmor} from './models.js'
+import {bodyFactory,loadBody,motion,animate,setArmor,shieldOrbit} from './models.js'
 import {action,art} from './heroes.js'
 
 const colors=['#5ad5ff','#ff5c60']
@@ -84,6 +85,7 @@ export async function field(root,game,report=()=>{}){
         const id=u.buff||u.hero.id
         const body=await loadBody(id)
         body.clips={}
+        if(id===166)body.orbit=shieldOrbit(body)
         if(id===537){
           body.legacyClips={}
           await Promise.all(['Dead','Stun','Idle','Run','Atk1','Atk2','Atk4','Spell1','Spell2','Spell3'].map(async a=>body.legacyClips[a]=await motion('legacy',a)))
@@ -91,7 +93,7 @@ export async function field(root,game,report=()=>{}){
         if(u.sideObjective){
           const keys=u===game.sprite?['Idle','Dead']:['Idle','Run','Stun','Dead']
           await Promise.all(keys.map(async a=>body.clips[a]=await motion(id,a)))
-        }else await Promise.all(['Idle',u.boss?'Spell1':'Run','Atk1',...(id===110?['Spell3_2','Spell3_3','Spell3_4']:[]),...(id===169?['Atk2']:[]),...(id===537?['Atk2','Atk4']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===538?['Spell4_Run','Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3']:[]),...(id===167?['Atk4_2']:[]),...(u.hero||u.wild?['Dead','Stun']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
+        }else await Promise.all(['Idle',u.boss?'Spell1':'Run','Atk1',...(id===110?['Spell3_2','Spell3_3','Spell3_4']:[]),...(id===166?['Spell1_Run','Spell2_Idle']:[]),...(id===169?['Atk2']:[]),...(id===537?['Atk2','Atk4']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===538?['Spell4_Run','Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3']:[]),...(id===167?['Atk4_2']:[]),...(u.hero||u.wild?['Dead','Stun']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
         body.scale.multiplyScalar(u===game.sprite?2:u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.wild?1.2:u.buff?1.5:1.25)
         models.set(u,body);scene.add(body)
       })
@@ -173,12 +175,19 @@ export async function field(root,game,report=()=>{}){
         if(!m.visible)continue
         // The APK sprite idle track has a lower root than its defeat clip.
         m.position.set(u.x,u===game.sprite&&u.hp?2.45:u.flight?1.2:.08,u.y)
+        if(u.launchedUntil>t)m.position.y+=2.2*Math.sin(Math.PI*(u.launchedUntil-t)/.5)
         const facing=u.volley?.end>t?u.volley.direction:u.face
         m.rotation.y=Math.atan2(facing.x,facing.y)
         if(m.clips){
           const stunned=m.clips.Stun&&u.stun>t
           let a=defeat?'Dead':stunned?'Stun':t<u.busy?u.action:u.moving?'Run':'Idle'
           if(!defeat&&!stunned&&u.chargingAt!=null)a='Spell2_Run01'
+          if(m.orbit){
+            m.orbit.visible=u.whirlUntil>t
+            m.orbit.rotation.y=t*4+m.rotation.y
+            if(a==='Run'&&u.valiantUntil>t)a='Spell1_Run'
+            if(a==='Idle'&&u.whirlUntil>t)a='Spell2_Idle'
+          }
           if(u.hero?.id===193){
             const armored=defeat?defeat.armored:u.armorUntil>t
             setArmor(m,armored)
@@ -276,6 +285,9 @@ export async function field(root,game,report=()=>{}){
       }
       if(order?.target===u||(game.input.attack?game.input.focus:game.input.hover)===u)
         ring(x,y,(u.kind==='minion'?1.1:2.1)*s,order?.target===u?'#ff5544':'#ffcc76',2.5)
+      if(u.holyMark?.until>t)ring(x,y,2.35*s,'#ffd572',2.5)
+      if(u===player&&u.charge>t)ring(x,y,chargeReach*s,'#ffdb8366',1.5)
+      if(u.whirlUntil>t)ring(x,y,5*s,'#ffdb8399',1.5)
       if(u.azure>t)ring(x,y,1.8*s,'#3298ff',3)
       if(u.crimson>t)ring(x,y,2*s,'#ff5827',3)
       if(u.tempest||u.stormUntil>t)ring(x,y,(u.tempest?2.5:2.15)*s,'#95e8ff',2)
@@ -310,6 +322,13 @@ export async function field(root,game,report=()=>{}){
       const a=(t-f.start)/f.duration
       const [x,y]=screen(f.p,1)
       ctx.globalAlpha=1-a
+      if(f.kind==='seal'){
+        const [cx,cy]=screen(f.p)
+        ctx.globalAlpha=Math.min(1,(1-a)*6)
+        ring(cx,cy,f.r*s,f.color,2)
+        ctx.globalAlpha*=.55
+        ring(cx,cy,f.r*s*(1-(a*5)%1),f.color,3)
+      }
       if(f.kind==='ring')ring(x,y,f.r*s*(.45+a*.55),f.color,4)
       if(f.kind==='arrow'){
         const [tx,ty]=screen(f.end,1)
@@ -354,7 +373,20 @@ export async function field(root,game,report=()=>{}){
       ctx.beginPath();ctx.arc(...screen(shot,1.4),4,0,7);ctx.fillStyle=colors[shot.u.team]||"#ffd982";ctx.fill()
     }
     const aim=game.input.preview
-    if(aim&&!game.input.cancel)drawAim(ctx,screen(player),s,aspect,game.input.shape,aim,player)
+    if(aim&&!game.input.cancel){
+      let spec=game.input.shape,direction=aim
+      if(player.hero.id===166&&spec===shape(player.hero,0)&&chargeInRange(game,player))
+        spec={kind:'self',reach:chargeReach}
+      if(player.hero.id===166&&spec===shape(player.hero,2)){
+        const e=excaliburTarget(game,player,aim)
+        if(e){
+          const distance=Math.hypot(e.x-player.x,e.y-player.y)
+          direction={x:(e.x-player.x)/(distance||1),y:(e.y-player.y)/(distance||1),distance}
+          ring(...screen(e),2*s,'#ffda72',3)
+        }else spec={kind:'self',reach:spec.reach}
+      }
+      drawAim(ctx,screen(player),s,aspect,spec,direction,player)
+    }
   }
   function pickEnemy(x,y){
     let best=null,distance=Infinity

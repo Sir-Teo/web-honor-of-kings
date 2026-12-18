@@ -5,6 +5,9 @@ import {reach,shape} from './aim.js'
 const structure=v=>v.kind==='tower'||v.kind==='base'
 const gold='#ffdf87'
 export const chargeReach=7
+export function chargeInRange(g,u){
+  return g.enemies(u,chargeReach).some(e=>!g.concealed(e,u.team)&&!(structure(e)&&g.locked(e)))
+}
 export function excaliburTarget(g,u,aim){
   const spec=shape(u.hero,2)
   const point=aim?{x:u.x+aim.x*reach(spec,aim),y:u.y+aim.y*reach(spec,aim)}:u
@@ -54,7 +57,7 @@ export function castArthur(g,u,i,{aim,target,dash,hit}){
   if(i===0){
     u.charge=u.valiantUntil=t+3
     u.busy=t+.18
-    if(aim&&!g.enemies(u,chargeReach).some(e=>!g.concealed(e,u.team)&&!(structure(e)&&g.locked(e))))dash(4)
+    if(aim&&!chargeInRange(g,u))dash(4)
     return
   }
   const pulse=(center,magic,damage)=>{

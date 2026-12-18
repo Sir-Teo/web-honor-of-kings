@@ -77,3 +77,28 @@ test('Excalibur needs a visible hero, locks by aim and leaves its seal behind',(
   assert.equal(other.hp,4200-5*85)
   assert.equal(m.hp,2000-5*85)
 })
+test('Excalibur cannot lock onto a hidden hero until revealed',()=>{
+  const {g,u,v}=setup()
+  v.hiddenUntil=10
+  assert.equal(g.cast(u,2),false)
+  assert.equal(u.cd[2],0)
+  v.revealed=2
+  assert.ok(g.cast(u,2))
+})
+test('shields move with Arthur and stop hitting after he dies',()=>{
+  const {g,u,v}=setup()
+  g.cast(u,1)
+  g.tick(.01)
+  assert.equal(v.hp,5000)
+  u.x=54
+  g.tick(1)
+  const after=v.hp
+  assert.ok(after<5000)
+  u.x=50
+  g.tick(1)
+  assert.equal(v.hp,after)
+  u.x=54
+  g.hurt(v,u,10000)
+  g.tick(1)
+  assert.equal(v.max-v.hp,5000-after)
+})
