@@ -206,6 +206,7 @@ export class Match{
     u.route=null
     if(target){
       if(!this.canFocus(target))return
+      this.lockHero(null)
       this.input.order={target,life:target.life}
     }else{
       const goal={x:clamp(point.x),y:clamp(point.y)}
@@ -220,6 +221,27 @@ export class Match{
   canFocus(e){
     return e.hp>0&&e.team!==this.player.team&&!e.returning&&
       !this.concealed(e,this.player.team)&&!(buildings(e)&&this.locked(e))
+  }
+  portraitVisible(e){
+    return this.settings.portraits!==false&&!!this.player.hp&&!!e?.hero&&
+      dist(this.player,e)<=16&&this.canFocus(e)
+  }
+  lockHero(e){
+    if(e&&!this.portraitVisible(e))return false
+    this.input.lock=e?{target:e,life:e.life}:null
+    if(e&&this.input.order?.target)this.input.order=null
+    return true
+  }
+  lockedHero(){
+    const lock=this.input.lock
+    if(!lock)return null
+    if(lock.life===lock.target.life&&this.portraitVisible(lock.target))return lock.target
+    this.input.lock=null
+    return null
+  }
+  portraitAim(e){
+    if(!this.portraitVisible(e))return null
+    return {...dir(this.player,e),distance:dist(this.player,e)}
   }
   followOrder(dt){
     const u=this.player,order=this.input.order,e=order.target
@@ -244,6 +266,8 @@ export class Match{
       if(choices.includes(hover))return hover
       return choices.sort((a,b)=>(tower?0:a.hp-b.hp)||dist(a,u)-dist(b,u))[0]||null
     }
+    const locked=this.lockedHero()
+    if(locked)return dist(u,locked)<=r?locked:null
     return hover&&dist(u,hover)<=r&&this.canFocus(hover)?hover:this.target(u,r)
   }
   target(u,r){
@@ -402,6 +426,7 @@ export class Match{
     // Keep the visible form for its final animation, independent of combat buffs.
     if(v.hero||v.wild)v.defeat={at:t,armored:v.armorUntil>t,legacy:v.legacyUntil>t,visible:!this.concealed(v,this.player.team)}
     v.rageUntil=v.guardUntil=v.weakenedUntil=v.sprintUntil=0
+    if(v===this.player||v===this.input.lock?.target)this.input.lock=null
     v.magma=v.tremor=null;v.ramHits=v.slamSlow=0
     v.charge=v.valiantUntil=v.whirlUntil=v.launchedUntil=0
     v.holyMark=null
@@ -709,7 +734,7 @@ export class Match{
     if(skill.audio)this.cue(u,key)
     return true
   }
-  cast(u,i,aim=null){
+  cast(u,i,aim=null,portrait=null){
     const t=this.time
     const id=u.hero.id
     if(id===142&&alive(u)&&this.canRecast(u,i)){
@@ -724,12 +749,25 @@ export class Match{
     if(id===110&&i===2&&u.volley)return scatter(this,u)
     const bonusCast=this.canRecast(u,i)
     if(u.cd[i]>t&&!bonusCast)return false
+    if(portrait&&(u!==this.player||!this.portraitVisible(portrait)))return false
+    const chosen=u===this.player?(portrait||this.lockedHero()):null
+    const direct=(id===109&&i===1)||(id===174&&i===2)||(id===166&&i===2)
+    const useLock=chosen&&direct&&(portrait||!aim||id!==166)
+    if(useLock&&(dist(u,chosen)>shape(u.hero,i).reach||chosen.invulnerable>t)){
+      this.notice('Target unavailable')
+      return false
+    }
+    if(chosen&&(portrait||!aim||useLock))aim=this.portraitAim(chosen)
     const nearby=()=>this.enemies(u,11).filter(e=>!buildings(e)&&!this.concealed(e,u.team))
-    const target=id===166&&i===2?excaliburTarget(this,u,aim):id===169&&i===2?this.enemies(u,30).filter(e=>e.hero&&!this.concealed(e,u.team))
-      .sort((a,b)=>dist(a,u)-dist(b,u))[0]:id===109&&i?nearby().sort((a,b)=>{
+    let target
+    if(useLock)target=chosen
+    else if(id===166&&i===2)target=excaliburTarget(this,u,aim)
+    else if(id===169&&i===2)target=this.enemies(u,30).filter(e=>e.hero&&!this.concealed(e,u.team))
+      .sort((a,b)=>dist(a,u)-dist(b,u))[0]
+    else if(id===109&&i){
       const priority=e=>(e.hero?-12:0)+dist(u,e)
-      return priority(a)-priority(b)
-    })[0]:this.target(u,16)
+      target=nearby().sort((a,b)=>priority(a)-priority(b))[0]
+    }else target=this.target(u,16)
     if(id===166&&i===2){
       if(!target){
         if(u===this.player)this.notice('No enemy hero in range')
@@ -1032,6 +1070,7 @@ export class Match{
   }
   tick(dt){
     this.input.focus=null
+    if(this.input.lock)this.lockedHero()
     if(this.winner!==null)return
     this.time+=dt
     const t=this.time
