@@ -52,7 +52,7 @@ function stats(g){
   if(p.hero.id===537)list.push(['Thunder Resolve',(p.resolve||0)+' / 6'])
   list.push(['XP',p.level===15?'Max level':Math.floor(p.xp)+' / '+(120+p.level*20)],
     ['Physical attack',p.atk],['Magic attack',Math.round(p.magic||0)],
-    ['Bonus armor',p.bonus?.armor||0],['Bonus magic defense',p.bonus?.resist||0],
+    ['Physical defense',(p.baseDefense?.armor||0)+(p.bonus?.armor||0)],['Magic defense',(p.baseDefense?.resist||0)+(p.bonus?.resist||0)],
     ['Gold available',Math.floor(p.gold)],['Total value',wealth(p)],
     ['Kills / Deaths / Assists',[p.kills,p.deaths,p.assists].join(' / ')],
     ['Hero damage',Math.floor(p.damage)],['Damage taken',Math.floor(p.taken)],

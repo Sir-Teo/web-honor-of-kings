@@ -1,4 +1,4 @@
-import {pageFor,bonuses} from './arcana.js'
+import {baseDefense,pageFor,bonuses} from './arcana.js'
 import {advanceHalberd,basicRecovery,arenaDefense} from './lu-bu.js'
 import {iceShield,iceDamage,chill,frostPenalty} from './zhaojun.js'
 import {firstWave,waveInterval,deployWave} from './waves.js'
@@ -73,6 +73,7 @@ export class Match{
           ranks:[1,0,0],points:0,autoAt:0,gold:300,level:1,xp:0,kills:0,deaths:0,assists:0,damage:0,taken:0,structureDamage:0,attackers:new Map(),bag:[],cd:[0,0,0],drain:0,haste:1,
           shield:0,shieldUntil:0,ult:0,recall:0,recoveryReady:0,recoverUntil:0,action:'Idle',busy:0,retreat:false})
         if(settings.arcana){
+          u.baseDefense=baseDefense
           u.arcana=pageFor(hero,!team&&!i?settings.arcana:null)
           u.arcanaStats=bonuses(u.arcana)
           refreshGear(u)
@@ -371,7 +372,8 @@ export class Match{
     }
     if(v.armorUntil>t&&!pure)damage=Math.max(0,damage-60)
     if((ringArmor||v.bonus||v.auraDefense||v.wardEnd>t)&&!pure&&!buildings(u)){
-      const defense=ringArmor+((magic?v.bonus?.resist:v.bonus?.armor)||0)+(v.wardEnd>t?v.ward:0)+(v.auraDefense||0)
+      const key=magic?'resist':'armor'
+      const defense=ringArmor+(v.baseDefense?.[key]||0)+(v.bonus?.[key]||0)+(v.wardEnd>t?v.ward:0)+(v.auraDefense||0)
       const pierce=(magic?u.bonus?.penetration:u.bonus?.pierce)||0
       const flat=(magic?u.bonus?.magicPierce:u.bonus?.physicalPierce)||0
       damage*=600/(600+Math.max(0,defense-flat)*(1-Math.max(pierce/100,u.hero?.id===123?.35:0)))

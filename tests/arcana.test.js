@@ -38,11 +38,35 @@ test('pages are locked at spawn and persist through a purchase, sale and level u
 })
 test('flat pierce is distinct from percentage pierce and cannot make defense negative',()=>{
   const g=new Match(heroes[0],{arcana:{}}),p=g.player,e=g.heroes[5]
-  e.bonus={armor:200,resist:0}
+  assert.deepEqual(e.baseDefense,{armor:150,resist:75})
+  e.bonus={armor:50,resist:0}
   const hp=e.hp
   g.hurt(p,e,700)
   assert.equal(hp-e.hp,600)
-  e.bonus.armor=50
-  g.hurt(p,e,700)
+  const mage=g.heroes.find(h=>h.hero.id===142)
+  assert.equal(mage.bonus.magicPierce,88)
+  g.hurt(mage,e,700,true)
   assert.equal(hp-e.hp,1300)
+})
+
+test('critical damage and recovery use the equipped page in a prepared match',()=>{
+  const g=new Match(heroes[0],{arcana:{166:preset('Critical')}}),p=g.player
+  g.bot=g.defend=()=>{};g.wave=Infinity
+  Object.assign(p,{x:50,y:50,critCharge:93})
+  const enemy=g.add(1,'minion',{x:52,y:50},5000,0,0)
+  g.attack(p,enemy)
+  assert.equal(g.shots[0].critical,true)
+  assert.equal(g.shots[0].damage,p.atk*2.36)
+  const tank=g.heroes.find(h=>h.hero.id===105)
+  Object.assign(tank,{x:50,y:50,hp:2000,combatUntil:10})
+  for(let i=0;i<150;i++)g.tick(1/30)
+  assert.ok(Math.abs(tank.hp-2050)<1e-6)
+})
+
+test('prepared teams finish a match with a full page per player',()=>{
+  const g=new Match(heroes[0],{arcana:{}})
+  for(let i=0;i<54000&&g.winner===null;i++)g.tick(1/30)
+  assert.notEqual(g.winner,null)
+  assert.equal(g.bases[1-g.winner].hp,0)
+  assert.ok(g.heroes.every(u=>Number.isFinite(u.hp)&&u.arcana.reduce((a,b)=>a+b)===30))
 })
