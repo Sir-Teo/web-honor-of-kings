@@ -35,12 +35,12 @@ def export_field():
         ('firebeak','bfad29b30d15a47e','cfde1e3d3dcabf7f'),
         ('spiketail','e1cd7d8c9376e2e4','49d035fdfbb00c31'),
         ('vanguard','e63fda62f4fe708c','84c1cdeb5653b65d'),
-        ('warrior0','edc398b41f3a9f41','06256bd994335989'),
-        ('warrior1','0ea7e94fdc1c1084','5bc0a4702911502f'),
-        ('wizard0','1174217f23e9f206','23ababc511f0c50a'),
-        ('wizard1','51cf2b5fa3d6bc98','9719c206e5995bb2'),
-        ('siege0','52efe09800939697','895cc472bb1ab67f'),
-        ('siege1','1074e45282e59aa2','243d8b9436ac45ec'),
+        ('warrior1','edc398b41f3a9f41','9fc38e936d6fa997'),
+        ('warrior0','0ea7e94fdc1c1084','e2a7253ab0b917e6'),
+        ('wizard1','1174217f23e9f206','9719c206e5995bb2'),
+        ('wizard0','51cf2b5fa3d6bc98','5bc0a4702911502f'),
+        ('siege1','52efe09800939697','243d8b9436ac45ec'),
+        ('siege0','1074e45282e59aa2','895cc472bb1ab67f'),
     ]:
         mesh(name+'.json',model,name)
         texture(name+'-body.png',key,256,256)
