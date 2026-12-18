@@ -1,0 +1,98 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {beginPortal,portalTick,botPortal} from '../web/portal.js'
+import {open} from '../web/nav.js'
+
+function match(){
+  const g=new Match(heroes[0])
+  g.bot=()=>{};g.wave=Infinity
+  return g
+}
+function unlocked(){
+  const g=match(),p=g.player
+  g.time=59.99;g.tick(.02)
+  Object.assign(p,g.sprite.spawn)
+  g.hurt(p,g.sprite,9999,false,true)
+  g.tick(.01)
+  assert.equal(g.portal.owner,p)
+  return {g,p,tower:g.defenses.find(t=>!t.team&&t.kind==='tower'&&t.lane===2)}
+}
+
+test('Fire Falcon flees, awards the team once and never counterattacks',()=>{
+  const g=match(),p=g.player,f=g.falcon
+  g.time=29;g.tick(.5)
+  assert.equal(f.hp,0)
+  g.tick(.5)
+  assert.ok(f.hp&&open(f.x,f.y))
+  Object.assign(p,{x:f.x-1,y:f.y})
+  g.hurt(p,f,50);g.tick(.1)
+  assert.ok(f.x>f.spawn.x)
+  assert.equal(g.shots.filter(s=>s.u===f).length,0)
+  const before=g.heroes.map(h=>h.gold)
+  g.hurt(p,f,5000)
+  g.heroes.forEach((h,i)=>assert.equal(h.gold,before[i]+(h.team?0:h===p?75:20)))
+  g.time=180;g.tick(.1)
+  assert.equal(f.hp,0)
+})
+
+test('only the first visitor can teleport, and a channel follows a moving minion',()=>{
+  const {g,p,tower}=unlocked(),other=g.heroes[1]
+  Object.assign(other,g.sprite.spawn)
+  assert.ok(open(p.x,p.y))
+  assert.ok(!beginPortal(g,other,tower))
+  assert.ok(!beginPortal(g,p,g.heroes[1]))
+  assert.ok(!beginPortal(g,p,g.defenses.find(t=>t.team&&t.kind==='tower')))
+  g.spawnWave()
+  const minion=g.units.find(u=>u.kind==='minion'&&!u.team)
+  assert.ok(beginPortal(g,p,minion))
+  assert.ok(!beginPortal(g,p,tower))
+  g.time+=2.9;portalTick(g)
+  assert.equal(p.x,g.sprite.x)
+  Object.assign(minion,{x:50,y:50})
+  g.time+=.11;portalTick(g)
+  assert.deepEqual([p.x,p.y],[50,50])
+  assert.equal(g.portal.ready,g.time+30)
+  assert.ok(!beginPortal(g,other,tower))
+  g.time+=30;portalTick(g)
+  assert.ok(beginPortal(g,other,tower))
+})
+
+test('damage, movement, stun and a destroyed target interrupt without spending the portal',()=>{
+  for(const event of ['hit','move','stun','tower']){
+    const {g,p,tower}=unlocked()
+    assert.ok(beginPortal(g,p,tower))
+    if(event==='hit')g.hurt(g.heroes[5],p,50)
+    if(event==='move')g.input.move.x=1
+    if(event==='stun')p.stun=g.time+1
+    if(event==='tower')tower.hp=0
+    g.tick(.1)
+    assert.equal(g.portal.channel,null,event)
+    assert.equal(g.portal.ready,0)
+    assert.equal(p.x,g.sprite.x)
+  }
+})
+
+test('the portal closes when the sprite returns and permanently at ten minutes',()=>{
+  const {g,p,tower}=unlocked()
+  g.time=g.sprite.deadUntil;g.tick(.01)
+  assert.ok(g.sprite.hp&&!g.portal.open)
+  g.time=598
+  g.hurt(p,g.sprite,9999,false,true);g.tick(.01)
+  assert.ok(beginPortal(g,p,tower))
+  g.time=600;g.tick(.01)
+  assert.ok(!g.portal.channel&&!g.portal.open&&!g.sprite.hp)
+  assert.equal(p.x,g.sprite.x)
+})
+
+test('a bot can rotate to defend a tower in another lane',()=>{
+  const {g,p,tower}=unlocked(),bot=g.heroes.find(h=>h.team===0&&h.lane!==2&&h!==p)
+  Object.assign(p,p.spawn);Object.assign(bot,g.sprite.spawn)
+  Object.assign(g.heroes[5],{x:tower.x,y:tower.y})
+  portalTick(g)
+  assert.ok(botPortal(g,bot))
+  g.time+=3;portalTick(g)
+  assert.equal(bot.x,tower.x)
+  assert.equal(bot.lane,2)
+})

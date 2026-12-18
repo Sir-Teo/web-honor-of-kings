@@ -1,3 +1,4 @@
+import {beginPortal,cancelPortal,destination} from './portal.js'
 import {shape} from './aim.js'
 import {loading,scoreboard,time} from './match-ui.js'
 import {commonSkills} from './common.js'
@@ -24,6 +25,12 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   root.classList.toggle('desktop',matchMedia('(pointer:fine)').matches)
   root.innerHTML=`<canvas id="world"></canvas><canvas id="overlay"></canvas>
     <canvas id="mini" aria-label="Hold and drag to look around the battlefield" width="240" height="240"></canvas>
+    <button id="portal" hidden>Teleport</button>
+    <section id="portalMap" hidden>
+      <b>Select an allied tower or minion</b>
+      <canvas width="480" height="480" aria-label="Teleport destination"></canvas>
+      <button>Cancel</button>
+    </section>
     <button id="shop" aria-label="Equipment"></button>
     <button id="quick" hidden></button>
     <button id="score" aria-label="Scoreboard"></button><button id="pause" aria-label="Pause"></button>
@@ -73,6 +80,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   }
   function clear(){
     stopAim()
+    $('#portalMap').hidden=true
     g.input.order=g.input.hover=null
     held.clear();g.input.camera=mapOwner=joystick=attack=mouseAim=null
     g.input.attack=false;g.input.move={x:0,y:0}
@@ -155,6 +163,37 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   if(shadow)shadow.onclick=()=>g.shadow(p)
   $('#recall').onclick=()=>{if(p.hp&&p.stun<=g.time){g.input.order=null;p.recall=p.recall?0:g.time+recallDuration}}
   const mini=$('#mini')
+  const portal=$('#portal'),picker=$('#portalMap'),map=picker.querySelector('canvas')
+  const pen=map.getContext('2d')
+  portal.onclick=()=>{
+    if(g.portal.channel?.u===p){cancelPortal(g,p);return}
+    if(g.portal.owner===p)picker.hidden=!picker.hidden
+  }
+  picker.querySelector('button').onclick=()=>picker.hidden=true
+  function updatePortal(){
+    const c=g.portal.channel
+    portal.hidden=g.portal.owner!==p
+    if(portal.hidden||c)picker.hidden=true
+    if(!portal.hidden)portal.textContent=c?'Cancel · '+(c.end-g.time).toFixed(1)+'s':'Teleport'
+    if(picker.hidden)return
+    pen.drawImage(mini,0,0,map.width,map.height)
+    for(const v of g.units)if(destination(p,v)){
+      const tower=v.kind==='tower'
+      pen.beginPath()
+      pen.arc(v.x*4.8,v.y*4.8,tower?14:9,0,2*Math.PI)
+      pen.strokeStyle=tower?'#ffda77':'#96ffff';pen.lineWidth=3;pen.stroke()
+    }
+  }
+  map.onclick=e=>{
+    const box=map.getBoundingClientRect()
+    const x=(e.clientX-box.x)*100/box.width,y=(e.clientY-box.y)*100/box.height
+    let target,best=6
+    for(const v of g.units)if(destination(p,v)){
+      const distance=Math.hypot(v.x-x,v.y-y)
+      if(distance<best){target=v;best=distance}
+    }
+    if(target&&beginPortal(g,p,target))picker.hidden=true
+  }
   function pan(e){
     if(mapOwner!==e.pointerId)return
     const box=mini.getBoundingClientRect()
@@ -259,6 +298,9 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     const k=e.key.toLowerCase()
     if(k==='tab'||e.code==='Space'||k==='escape')e.preventDefault()
     if(e.repeat)return
+    if(k==='p'&&!portal.hidden){portal.click();return}
+    if(k==='escape'&&!picker.hidden){picker.hidden=true;return}
+    if(k==='escape'&&g.portal.channel?.u===p){cancelPortal(g,p);return}
     if(k==='escape'){if(aimOwner!=null)stopAim();else options();return}
     if(['w','a','s','d'].includes(k))layout(true)
     held.add(k)
@@ -323,6 +365,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(desktop())updateVitals()
     $('#score').innerHTML=`<b>${g.score[0]}</b> &nbsp; ${time(g.time)} &nbsp; <b>${g.score[1]}</b>`
     refreshShop()
+    updatePortal()
     summonPanel.hidden=!(p.hp&&p.summonUntil>g.time)
     if(!summonPanel.hidden)summonPanel.querySelector('b').textContent=Math.ceil(p.summonUntil-g.time)+'s'
     skills.forEach((b,i)=>{

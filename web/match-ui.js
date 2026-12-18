@@ -63,9 +63,15 @@ export function riverReport(g){
     const state=b.hp?'Alive':!storm&&b.deadUntil>=phase?'Unavailable':'Spawns in '+remaining(b.deadUntil)
     return `<article><small>${pit}</small><strong>${bossName(b)}</strong><b>${state}</b><span>${reward}</span></article>`
   }).join('')
+  const {sprite,falcon,portal}=g
+  const portalState=portal.channel?'Channeling':portal.ready>g.time?'Ready in '+remaining(portal.ready):'Portal open'
+  const side=g.time<600?`<article><small>Clash Lane</small><strong>Teleportation Sprite</strong>
+    <b>${sprite.hp?'Alive':portal.open?portalState:'Spawns in '+remaining(sprite.deadUntil)}</b>
+    <span>${portal.open?(sprite.deadUntil<600?'Sprite returns in '+remaining(sprite.deadUntil):'Portal closes in '+remaining(600)):'Defeat it to open the portal'}</span></article>
+    ${falcon.deadUntil===Infinity?'':`<article><small>Farm Lane</small><strong>Fire Falcon</strong><b>${falcon.hp?'Alive':'Spawns in '+remaining(falcon.deadUntil)}</b><span>100 bonus gold split across the team</span></article>`}`:''
   const next=g.time<600?'Dark bosses in '+remaining(600):g.time<1200?'Tempest Dragon in '+remaining(1200):''
   const active=g.player.stormUntil>g.time?'Storm Awakening · '+remaining(g.player.stormUntil):''
-  return `<section class="river-report">${cards}</section>${next||active?`<p class="river-clock">${next||active}</p>`:''}`
+  return `<section class="river-report">${cards}${side}</section>${next||active?`<p class="river-clock">${next||active}</p>`:''}`
 }
 function timeline(g){
   return g.objectives.length?`<ol class="timeline">${g.objectives.slice().reverse().map(o=>

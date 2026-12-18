@@ -33,6 +33,12 @@ export function minimap(ctx,ground,game,portraits){
     field.globalAlpha=1
     ctx.drawImage(ground,0,0,size,size)
     ctx.globalAlpha=.6;ctx.drawImage(fog,0,0);ctx.globalAlpha=1
+    if(game.portal.open&&icons.recall.naturalWidth){
+      const {x,y}=game.sprite.spawn
+      ctx.globalAlpha=game.portal.ready>game.time?.45:1
+      ctx.drawImage(icons.recall,x*scale-14,y*scale-14,28,28)
+      ctx.globalAlpha=1
+    }
     for(const path of game.paths)if(path){
       ctx.save()
       ctx.beginPath()

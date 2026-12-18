@@ -60,7 +60,7 @@ export async function field(root,game,report=()=>{}){
       ...['warrior0','warrior1','wizard0','wizard1','siege0','siege1','vanguard','tempest'].map(prepareMinions),
       landscape(scene,map),
       ...['tower0','tower1','base0','base1'].map(async k=>props[k]=await prop(k)),
-      ...[...game.heroes,...game.camps,...game.bosses,game.storm].map(async u=>{
+      ...[...game.heroes,...game.camps,game.sprite,game.falcon,...game.bosses,game.storm].map(async u=>{
         const id=u.buff||u.hero.id
         const body=await loadBody(id)
         body.clips={}
@@ -68,8 +68,11 @@ export async function field(root,game,report=()=>{}){
           body.legacyClips={}
           await Promise.all(['Dead','Stun','Idle','Run','Atk1','Atk2','Atk4','Spell1','Spell2','Spell3'].map(async a=>body.legacyClips[a]=await motion('legacy',a)))
         }
-        await Promise.all(['Idle',u.boss?'Spell1':'Run','Atk1',...(id===110?['Spell3_2','Spell3_3','Spell3_4']:[]),...(id===537?['Atk2','Atk4']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===167?['Atk4_2']:[]),...(u.hero||u.wild?['Dead','Stun']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
-        body.scale.multiplyScalar(u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.wild?1.2:u.buff?1.5:1.25)
+        if(u.sideObjective){
+          const keys=u===game.sprite?['Idle','Dead']:['Idle','Run','Stun','Dead']
+          await Promise.all(keys.map(async a=>body.clips[a]=await motion(id,a)))
+        }else await Promise.all(['Idle',u.boss?'Spell1':'Run','Atk1',...(id===110?['Spell3_2','Spell3_3','Spell3_4']:[]),...(id===537?['Atk2','Atk4']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===167?['Atk4_2']:[]),...(u.hero||u.wild?['Dead','Stun']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
+        body.scale.multiplyScalar(u===game.sprite?2:u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.wild?1.2:u.buff?1.5:1.25)
         models.set(u,body);scene.add(body)
       })
     ]
@@ -136,11 +139,12 @@ export async function field(root,game,report=()=>{}){
         }
         m.visible=visible(u)
         if(!m.visible)continue
-        m.position.set(u.x,u.flight?1.2:.08,u.y)
+        // The APK sprite idle track has a lower root than its defeat clip.
+        m.position.set(u.x,u===game.sprite&&u.hp?2.45:u.flight?1.2:.08,u.y)
         const facing=u.volley?.end>t?u.volley.direction:u.face
         m.rotation.y=Math.atan2(facing.x,facing.y)
         if(m.clips){
-          const stunned=(u.hero||u.wild)&&u.stun>t
+          const stunned=m.clips.Stun&&u.stun>t
           let a=defeat?'Dead':stunned?'Stun':t<u.busy?u.action:u.moving?'Run':'Idle'
           if(u.hero?.id===193){
             const armored=defeat?defeat.armored:u.armorUntil>t
@@ -180,6 +184,20 @@ export async function field(root,game,report=()=>{}){
       ctx.lineWidth=.13;ctx.strokeStyle=color+'aa';ctx.stroke()
       ctx.restore()
     }
+    if(game.portal.open){
+      const {ready,channel}=game.portal
+      const [x,y]=screen(game.sprite.spawn)
+      ring(x,y,3*s,ready>t?'#96a0b1':'#87ebff',2.5)
+      if(ready>t){
+        ctx.fillStyle='white';ctx.font='bold 14px HoK';ctx.textAlign='center'
+        ctx.fillText(Math.ceil(ready-t)+'s',x,y)
+      }
+      if(channel){
+        ring(x,y,3*s*(channel.end-t)/3,'#fff1ae',3)
+        const [tx,ty]=screen(channel.v)
+        ring(tx,ty,2*s,'#87ebff',3)
+      }
+    }
     const order=game.input.order
     if(order?.goal){
       const [gx,gy]=screen(order.goal)
@@ -215,7 +233,7 @@ export async function field(root,game,report=()=>{}){
       }
       if(u.wild?.small&&u.hp===u.max&&!u.aggro)continue
       const width=u.wild?(u.wild.small?1.45:2.45)*s:small?1.7*s:Math.max(48,Math.min(105,s*5))
-      const barY=y-(u===game.storm?7.1:u.boss?6.4:u.shadowVanguard?(u.flight?5.7:4.6):u.vanguard?3.3:u.wild?(u.wild.small?1.25:2.25):small?(u.siege?2.1:1.4):u.buff?3.2:u.hero?2.55:4.15)*s-8
+      const barY=y-(u===game.storm?7.1:u.boss?6.4:u.shadowVanguard?(u.flight?5.7:4.6):u.vanguard?3.3:u.sideObjective?3.25:u.wild?(u.wild.small?1.25:2.25):small?(u.siege?2.1:1.4):u.buff?3.2:u.hero?2.55:4.15)*s-8
       drawHealth(ctx,u,x,barY,width)
       if(u.kind==='tower'&&u.stun>t){
         ctx.font='bold 12px HoK';ctx.textAlign='center';ctx.fillStyle='#a9efff'

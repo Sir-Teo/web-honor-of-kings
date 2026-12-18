@@ -1,3 +1,4 @@
+import {setupPortal,claimSide,sideTick,portalTick,cancelPortal,botPortal} from './portal.js'
 import {reach,shape} from './aim.js'
 import {setupJungle,claimWild,jungleTarget} from './jungle.js'
 import {concealed} from './vision.js'
@@ -56,6 +57,7 @@ export class Match{
     this.heroes=this.units.filter(u=>u.hero)
     setupJungle(this)
     setupRiver(this)
+    setupPortal(this)
     this.defenses=this.units.filter(buildings)
     this.bases=this.units.filter(u=>u.kind==='base')
     this.notice('Destroy the enemy crystal')
@@ -176,7 +178,7 @@ export class Match{
     for(const v of this.enemies(u,r)){
       if(this.concealed(v,u.team))continue
       if(buildings(v)&&this.locked(v))continue
-      if(v.buff&&u!==this.player&&u.camp!==v)continue
+      if(v.buff&&u!==this.player&&u.camp!==v&&!(v.sideObjective&&u.hero&&u.lane===(v===this.sprite?0:2)))continue
       const mode=u===this.player?this.settings.target:null
       if(u.siege&&buildings(v)&&dist(u,v)<=u.range)return v
       const d=mode==='near'?dist(v,u):mode==='weak'&&v.hero?v.hp/v.max-1:
@@ -265,6 +267,7 @@ export class Match{
         const absorbed=Math.min(v.stormShield,damage)
         v.stormShield-=absorbed;damage-=absorbed
       }
+      cancelPortal(this,v)
       v.recall=0
       const block=Math.min(v.shield,damage)
       v.shield-=block;damage-=block
@@ -322,6 +325,7 @@ export class Match{
       this.objectives.push({time:this.time,team:u.team,name,lane:v.lane,by:u.hero?.name||(u.vanguard?'Vanguard':'Minions')})
     }
     if(v.buff){
+      if(v.sideObjective)return claimSide(this,u,v)
       if(v.wild)return claimWild(this,u,v)
       this.cue(v,v.buff+"-dead")
       if(v.boss)return claimBoss(this,u,v)
@@ -776,6 +780,7 @@ export class Match{
     }
   }
   bot(u,dt){
+    if(this.portal.owner===u&&botPortal(this,u))return
     const t=this.time
     if(u.hero){
       if(u.common==='heal'&&u.hp<u.max*.4)this.useCommon(u)
@@ -850,6 +855,7 @@ export class Match{
         if(!--burn.left)u.burn=null
         this.hurt(burn.owner,u,(35+Math.floor((burn.owner.level-1)*93/14))*(u.buff?2:1),false,true)
       }
+      if(u.sideObjective){sideTick(this,u,dt);continue}
       if(u.boss){riverTick(this,u,dt);continue}
       if(u.buff){this.golem(u,dt);continue}
       if(u.hero){
@@ -916,7 +922,7 @@ export class Match{
       if(!alive(u))continue
       if(buildings(u)){this.defend(u);continue}
       if(u.flight){advanceFlight(this,u,dt);continue}
-      if(t<u.stun||t<u.beam)continue
+      if(t<u.stun||t<u.beam||this.portal.channel?.u===u)continue
       if(u===this.player){
         if(this.input.move.x||this.input.move.y||this.input.attack)this.input.order=null
         if(this.input.order)this.followOrder(dt)
@@ -928,5 +934,6 @@ export class Match{
         }
       }else this.bot(u,dt)
     }
+    portalTick(this)
   }
 }

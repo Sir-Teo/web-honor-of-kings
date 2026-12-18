@@ -405,3 +405,15 @@ dialog:has(.gallery){padding:0;width:min(900px,94vw)}
 @media(max-width:380px){
   .battle:has(#summon:not([hidden])) #quick span{max-width:6.5em}
 }
+
+.battle #portal{
+  position:absolute;top:calc(3% + 54px);right:3%;padding:.68em 1em;
+  background:#0e3154ed;color:#b0f6ff;border:1px solid #79e9ff;border-radius:.4em
+}
+.desktop #portal::before{content:'P';color:var(--gold);margin-right:.55em}
+#portalMap:not([hidden]){
+  position:absolute;inset:0;z-index:6;display:grid;place-content:center;justify-items:center;gap:5px;
+  font-size:clamp(12px,2dvh,18px);background:#020d20bf
+}
+#portalMap canvas{width:min(93vw,calc(100dvh - 80px),580px);border:1px solid #8bb4df;cursor:crosshair}
+.battle #portalMap button{padding:.5em 2em;border-color:#f4d796;color:var(--gold)}
