@@ -1,3 +1,4 @@
+import {advanceLianPo,castLianPo,heavyStrike} from './lian-po.js'
 import {chargeReach,chargeStrike,chargeImpact,markedHit,markedSpeed,holyVanguard,excaliburTarget,castArthur} from './arthur.js'
 import {advanceSun,bowAttack,bowHit,castBow} from './hou-yi.js'
 import {advanceStar,castYing,spearAttack,spearCount,chargeLevel} from './ying.js'
@@ -134,7 +135,7 @@ export class Match{
     if(u.recall){u.recall=0;return false}
     const t=this.time
     if(this.winner!==null||!alive(u)||u.stun>t||u.silence>t||u.beam>t||
-      u.star?.returnAt>t||u.rising>t||u.chargingAt!=null||this.portal.channel?.u===u)return false
+      u.tremor||u.magma||u.star?.returnAt>t||u.rising>t||u.chargingAt!=null||this.portal.channel?.u===u)return false
     if(u===this.player)this.input.order=null
     u.route=null
     u.recall=t+recallDuration
@@ -401,6 +402,7 @@ export class Match{
     // Keep the visible form for its final animation, independent of combat buffs.
     if(v.hero||v.wild)v.defeat={at:t,armored:v.armorUntil>t,legacy:v.legacyUntil>t,visible:!this.concealed(v,this.player.team)}
     v.rageUntil=v.guardUntil=v.weakenedUntil=v.sprintUntil=0
+    v.magma=v.tremor=null;v.ramHits=v.slamSlow=0
     v.charge=v.valiantUntil=v.whirlUntil=v.launchedUntil=0
     v.holyMark=null
     v.chastiseUntil=0;v.multi=0;v.sunSlow=0
@@ -507,6 +509,7 @@ export class Match{
       }
     }
     let power=u.atk-(u.dread>t?u.bonus?.attack||0:0)+(u.armorUntil>t?100:0)+(u.rageEnd>t?u.rage*(14+u.level):0)
+    if(u.hero?.id===105)power+=heavyStrike(this,u,v)
     if(u.hero?.id===110)return keenFeathers(this,u,v,power)
     if(u.hero?.id===537)return thunderAttack(this,u,v,power)
     if(u.hero?.id===193||u.hero?.id===129){
@@ -695,7 +698,7 @@ export class Match{
       }
       case 'cleanse':
         u.bomb?.()
-        Object.assign(u,{stun:0,silence:0,slow:0,chill:0,featherSlow:0,siegeSlow:0,sunSlow:0,weakenedUntil:0,frozen:0,dagger:null,burn:null,holyMark:null,mark:null,captivated:0,burningUntil:0,
+        Object.assign(u,{stun:0,silence:0,slow:0,slamSlow:0,chill:0,featherSlow:0,siegeSlow:0,sunSlow:0,weakenedUntil:0,frozen:0,dagger:null,burn:null,holyMark:null,mark:null,captivated:0,burningUntil:0,
           indomitable:Math.max(u.indomitable||0,t+1.5)})
         this.effect('ring',u,u,'#abedff',.5,3)
         break
@@ -716,6 +719,7 @@ export class Match{
       return true
     }
     if(!alive(u)||id!==129&&(u.stun>t||u.silence>t)||u.beam>t||!u.ranks[i])return false
+    if(u.tremor&&i!==0)return false
     if(id===538&&u.star?.returnAt>t&&i!==2)return false
     if(id===110&&i===2&&u.volley)return scatter(this,u)
     const bonusCast=this.canRecast(u,i)
@@ -749,10 +753,6 @@ export class Match{
     u.exposed=t+1
     u.mana-=cost
     this.cue(u,id+'-'+(id===538&&bonusCast?3:i))
-    if(id===105&&i===2){
-      this.later(u,.55,()=>this.cue(u,'105-3'))
-      this.later(u,1.1,()=>this.cue(u,'105-4'))
-    }
     u.recall=0;u.face=v;u.action=action(u.hero,i);u.busy=t+.65
     if(bonusCast){if(id===537)u.resolve=0}
     else u.cd[i]=t+this.cooldown(u,i)
@@ -925,10 +925,7 @@ export class Match{
         castBow(this,u,i,{start,v,range,hit,shift})
         break
       case 105:
-        u.indomitable=Math.max(u.indomitable||0,t+(i===2?1.2:.65))
-        if(!i){dash(Math.min(range,7));line(8,2.7,1.6,.7)}
-        if(i===1){shield(650,3);this.later(u,.65,()=>{if(burst(u,6,2.4,0,1))u.cd[0]=0})}
-        if(i===2){dash(range);for(let j=0;j<3;j++)this.later(u,j*.55,()=>burst(u,6,1.3+j*.4,j===2?1:0,1))}
+        castLianPo(this,u,i,{start,v,range,dash,hit,shift})
         break
       case 538:
         castYing(this,u,i,{start,v,hit,dash,shift,repeat:bonusCast})
@@ -956,7 +953,7 @@ export class Match{
     const haste=sprint?(u.lastFight>t-5?1.3:1.5):1
     const charge=u.chargingAt!=null?1+(.2+.05*u.ranks[1])*chargeLevel(u,t):1
     const speed=(u.hero?markedSpeed(this,u):1)*(u.valiantUntil>t?1.3:1)*wing*boost*blaze*haste*charge*(u.volley?.end>t?1.2:1)
-    const slow=(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
+    const slow=(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
       (u.chill>t?1-.15*u.chillStacks:1)*(u.slow>t?.55:1)
     const movement=(sprint?(1+slow)/2:slow)*(u.slow>t?1:u.hasteUntil>t?1.45:u.breeze>t?1.25:1)
     travel(u,v,dt*u.speed*speed*movement*(u.rush>t?1+.2*(u.rush-t):1)*(u.hymn>t?1+.175*(u.hymn-t):1)*(u.healSpeed>t?1.15:1))
@@ -1044,6 +1041,7 @@ export class Match{
     for(const path of this.paths)if(path&&path.until<=t)this.paths[path.team]=null
     if(this.scouts.length)this.scouts=this.scouts.filter(s=>s.until>t)
     if(t>=this.wave)this.spawnWave()
+    for(const u of this.heroes)if(u.hp&&(u.magma||u.tremor))advanceLianPo(this,u,dt)
     const work=this.queue;this.queue=[]
     for(const job of work)if(job.u.life===job.life){
       if(job.at<=t)job.fn();else this.queue.push(job)
@@ -1148,7 +1146,7 @@ export class Match{
         if(u.hero.id===105){
           if(t<u.combatUntil)u.spirit=Math.min(100,u.spirit+dt*8)
           else if(u.spirit>0&&!(u.decay>t)){
-            restore(this,u,70+.015*(u.max-u.hero.hp))
+            restore(this,u,70+5*(u.level-1)+.015*(u.bonus?.health||0))
             u.spirit=Math.max(0,u.spirit-10);u.decay=t+.5
           }
         }
@@ -1167,7 +1165,7 @@ export class Match{
           u.face={x:Math.cos(heading),y:Math.sin(heading)}
         }
       }
-      if(t<u.stun||t<u.beam||u.star?.returnAt>t||this.portal.channel?.u===u)continue
+      if(u.tremor||u.magma||t<u.stun||t<u.beam||u.star?.returnAt>t||this.portal.channel?.u===u)continue
       if(u===this.player){
         if(this.input.move.x||this.input.move.y||this.input.attack)this.input.order=null
         if(this.input.order)this.followOrder(dt)

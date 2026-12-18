@@ -1,0 +1,125 @@
+import {dist} from './kits.js'
+import {open,travel} from './nav.js'
+
+const ground=e=>e.kind!=='tower'&&e.kind!=='base'
+const bonus=u=>u.bonus?.attack||0
+const collision=(u,e)=>e.hero?e.max:u.max
+const color='#ffad54'
+const near=(g,u,p)=>g.enemies(u,6,p).filter(ground)
+const point=u=>({x:u.x,y:u.y})
+const direction=(a,b)=>{
+  const d=dist(a,b)||1
+  return {x:(b.x-a.x)/d,y:(b.y-a.y)/d}
+}
+
+export function heavyStrike(g,u,v){
+  if(!u.ranks[0]||!ground(v))return 0
+  u.ramHits=((u.ramHits||0)+1)%3
+  if(u.ramHits)return 0
+  u.action='Atk1_Suit'
+  g.effect('ring',v,v,color,.25,2)
+  return 250+50*(u.ranks[0]-1)+bonus(u)
+}
+
+function slow(g,e,rate,end){
+  if(e.indomitable>g.time||e.invulnerable>g.time)return
+  if(e.slamSlow>g.time&&e.slamRate>rate)return
+  e.slamSlow=end;e.slamRate=rate
+}
+function launch(g,e,duration){
+  if(!(e.indomitable>g.time)&&e.hp){e.launchedUntil=g.time+duration;e.launchDuration=duration}
+}
+
+function ram(g,u,{start,v,dash,hit},rank){
+  dash(8)
+  if(u.tremor){
+    u.tremor.landed=true
+    u.action='Spell3_Suit'
+  }
+  const length=dist(u,start)
+  g.effect('line',start,u,color,.26,2.7)
+  for(const e of g.enemies(u,length+2.7,start)){
+    if(!ground(e))continue
+    const x=e.x-start.x,y=e.y-start.y,d=x*v.x+y*v.y
+    if(d<0||d>length+1||Math.abs(x*v.y-y*v.x)>2.7)continue
+    if(hit(e,1,.5,0,false,55+11*rank+.15*bonus(u)+.05*collision(u,e)))launch(g,e,.5)
+  }
+}
+
+function charge(g,u,hit,rank){
+  const p=point(u),end=g.time+1
+  u.shield=360+72*rank+.085*(u.bonus?.health||0)
+  u.shieldUntil=g.time+5
+  u.magma={...p,end,rank}
+  if(near(g,u,p).length)u.cd[0]=0
+  g.later(u,1,()=>{
+    u.magma=null
+    g.effect('ring',p,p,color,.4,6)
+    for(const e of near(g,u,p)){
+      const scale=2-dist(e,p)/6
+      hit(e,1,0,0,false,(325+65*rank+.85*bonus(u))*scale)
+    }
+  })
+}
+
+// Wrist contacts in the APK Spell3_Suit clip at 30 frames per second.
+export const contacts=[24/30,36/30,78/30]
+function tremor(g,u,{v,range,hit,shift},rank){
+  const start=g.time
+  const state=u.tremor={start,origin:point(u),goal:shift(u,v,range),landed:false,stage:0}
+  for(const [i,at] of contacts.entries())g.later(u,at,()=>{
+    state.stage=i+1
+    if(i)g.cue(u,'105-'+(i+2))
+    g.effect('ring',u,u,color,.35,6)
+    for(const e of near(g,u,u)){
+      const center=dist(e,u)<=3?[.6,.9,1.5][i]*bonus(u):0
+      const damage=(i+1)*(200+rank*100+.5*bonus(u))+center+(i===2?.1*collision(u,e):0)
+      if(!hit(e,1,i===2?1:0,0,false,damage))continue
+      if(i===2)launch(g,e,1)
+      else slow(g,e,(i+1)*(.15+.075*rank),g.time+1)
+    }
+    if(i===2)u.tremor=null
+  })
+}
+
+export function castLianPo(g,u,i,ctx){
+  const rank=u.ranks[i]-1
+  const until=g.time+[.5,1,contacts[2]+.12][i]
+  u.indomitable=Math.max(u.indomitable||0,until)
+  u.busy=Math.max(until,u.tremor?u.tremor.start+contacts[2]+.12:0)
+  if(i===0)ram(g,u,ctx,rank)
+  if(i===1)charge(g,u,ctx.hit,rank)
+  if(i===2)tremor(g,u,ctx,rank)
+}
+
+export function advanceLianPo(g,u,dt){
+  const m=u.magma
+  const charging=m&&Math.min(dt,m.end-g.time+dt)
+  if(charging>0)for(const e of near(g,u,m)){
+    if(e.invulnerable>g.time||e.indomitable>g.time)continue
+    slow(g,e,.15+.03*m.rank,m.end)
+    if(!e.hero&&!e.boss&&!e.flight&&!e.sideObjective)
+      travel(e,direction(e,m),Math.min(9*charging,Math.max(0,dist(e,m)-.8)))
+  }
+  const state=u.tremor
+  if(!state)return
+  const elapsed=g.time-state.start
+  if(!state.landed){
+    const {origin,goal}=state
+    const k=Math.max(0,Math.min(1,(elapsed-.2)/.55))
+    const x=origin.x+(goal.x-origin.x)*k,y=origin.y+(goal.y-origin.y)*k
+    if(open(x,y))Object.assign(u,{x,y})
+    if(k<1)return
+    state.landed=true
+    return
+  }
+  const order=g.input.order
+  const target=u===g.player?(order?.target&&g.canFocus(order.target)?order.target:order?.goal):g.target(u,10)
+  const move=u===g.player?g.input.move:null
+  const aim=move&&(move.x||move.y)?move:target&&dist(u,target)>.5?direction(u,target):null
+  if(aim){
+    if(move&&(move.x||move.y))g.input.order=null
+    u.face=aim
+    travel(u,aim,dt*u.speed*.55)
+  }
+}

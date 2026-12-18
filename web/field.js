@@ -93,7 +93,7 @@ export async function field(root,game,report=()=>{}){
         if(u.sideObjective){
           const keys=u===game.sprite?['Idle','Dead']:['Idle','Run','Stun','Dead']
           await Promise.all(keys.map(async a=>body.clips[a]=await motion(id,a)))
-        }else await Promise.all(['Idle',u.boss?'Spell1':'Run','Atk1',...(id===110?['Spell3_2','Spell3_3','Spell3_4']:[]),...(id===166?['Spell1_Run','Spell2_Idle']:[]),...(id===169?['Atk2']:[]),...(id===537?['Atk2','Atk4']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===538?['Spell4_Run','Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3']:[]),...(id===167?['Atk4_2']:[]),...(u.hero||u.wild?['Dead','Stun']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
+        }else await Promise.all(['Idle',u.boss?'Spell1':'Run','Atk1',...(id===110?['Spell3_2','Spell3_3','Spell3_4']:[]),...(id===105?['Atk1_Suit','Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell2_Idle']:[]),...(id===169?['Atk2']:[]),...(id===537?['Atk2','Atk4']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===538?['Spell4_Run','Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3']:[]),...(id===167?['Atk4_2']:[]),...(u.hero||u.wild?['Dead','Stun']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
         body.scale.multiplyScalar(u===game.sprite?2:u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.wild?1.2:u.buff?1.5:1.25)
         models.set(u,body);scene.add(body)
       })
@@ -175,13 +175,17 @@ export async function field(root,game,report=()=>{}){
         if(!m.visible)continue
         // The APK sprite idle track has a lower root than its defeat clip.
         m.position.set(u.x,u===game.sprite&&u.hp?2.45:u.flight?1.2:.08,u.y)
-        if(u.launchedUntil>t)m.position.y+=2.2*Math.sin(Math.PI*(u.launchedUntil-t)/.5)
+        if(u.launchedUntil>t)m.position.y+=2.2*Math.sin(Math.PI*(u.launchedUntil-t)/(u.launchDuration||.5))
         const facing=u.volley?.end>t?u.volley.direction:u.face
         m.rotation.y=Math.atan2(facing.x,facing.y)
         if(m.clips){
           const stunned=m.clips.Stun&&u.stun>t
           let a=defeat?'Dead':stunned?'Stun':t<u.busy?u.action:u.moving?'Run':'Idle'
           if(!defeat&&!stunned&&u.chargingAt!=null)a='Spell2_Run01'
+          if(u.hero?.id===105&&!defeat&&!stunned){
+            if(u.tremor)a='Spell3_Suit'
+            else if(u.ramHits===2&&(a==='Run'||a==='Idle'))a+='_Suit'
+          }
           if(m.orbit){
             m.orbit.visible=u.whirlUntil>t
             m.orbit.rotation.y=t*4+m.rotation.y
@@ -200,7 +204,12 @@ export async function field(root,game,report=()=>{}){
           }
           if(m.last!==a||legacy!==m.activeForm){m.last=a;m.since=t;m.activeForm=legacy}
           const clip=(legacy?m.legacyClips:m.clips)[a]
-          const elapsed=t-(defeat?defeat.at:m.since)
+          let elapsed=t-(defeat?defeat.at:m.since)
+          if(!defeat&&u.hero?.id===105){
+            if(u.tremor)elapsed=t-u.tremor.start
+            else if(a==='Spell2'&&u.magma)elapsed=(t-u.magma.end+1)*1.2
+            else if(a==='Atk1_Suit')elapsed*=2.7
+          }
           if(defeat&&elapsed>(clip.rows.length-1)/clip.rate+.35){m.visible=false;continue}
           // Fit each minion's wind-up to the attack window.
           animate(m,clip,u.skin&&a==='Atk1'?elapsed*(clip.rows.length-1)/clip.rate/.5:elapsed,legacy||wings,!!defeat)
@@ -285,6 +294,15 @@ export async function field(root,game,report=()=>{}){
       }
       if(order?.target===u||(game.input.attack?game.input.focus:game.input.hover)===u)
         ring(x,y,(u.kind==='minion'?1.1:2.1)*s,order?.target===u?'#ff5544':'#ffcc76',2.5)
+      if(u.magma){
+        const [mx,my]=screen(u.magma)
+        ring(mx,my,6*s,'#ffc35a',2)
+        ring(mx,my,6*s*(u.magma.end-t),'#ffe395',2)
+      }
+      if(u.tremor){
+        ring(x,y,6*s,'#ffb64d',2)
+        ring(x,y,3*s,'#ffdf94',1)
+      }
       if(u.holyMark?.until>t)ring(x,y,2.35*s,'#ffd572',2.5)
       if(u===player&&u.charge>t)ring(x,y,chargeReach*s,'#ffdb8366',1.5)
       if(u.whirlUntil>t)ring(x,y,5*s,'#ffdb8399',1.5)

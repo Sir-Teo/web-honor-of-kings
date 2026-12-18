@@ -19,7 +19,7 @@ export function holyVanguard(g,u){
   if(g.time<(u.vanguardAt??2))return
   u.vanguardAt=(u.vanguardAt??2)+2
   if(u.vanguardAt<=g.time)u.vanguardAt=g.time+2
-  const impaired=[u.sunSlow,u.featherSlow,u.siegeSlow,u.chill,u.slow,u.stun].some(end=>end>g.time)
+  const impaired=[u.slamSlow,u.sunSlow,u.featherSlow,u.siegeSlow,u.chill,u.slow,u.stun].some(end=>end>g.time)
   restore(g,u,(100+Math.round(100*(u.level-1)/14)+.025*(u.bonus?.health||0))*(impaired?2:1))
 }
 
@@ -81,7 +81,7 @@ export function castArthur(g,u,i,{aim,target,dash,hit}){
     }
     if(!(e.indomitable>t)){
       e.stun=Math.max(e.stun,t+.5)
-      e.launchedUntil=t+.5
+      e.launchedUntil=t+.5;e.launchDuration=.5
     }
   }
   for(let n=1;n<=5;n++)g.later(u,n,()=>pulse(center,true,85+20*rank))
