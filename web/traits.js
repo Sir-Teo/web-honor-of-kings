@@ -1,0 +1,43 @@
+import {dist} from './kits.js'
+
+export const chaseBonus=u=>.15+.15*(u.level-1)/14
+export function pursuit(g,u,v){
+  const ahead=g.heroes.some(e=>{
+    if(e.team===u.team||!e.hp||dist(u,e)>12||g.concealed(e,u.team))return false
+    return (e.x-u.x)*v.x+(e.y-u.y)*v.y>dist(u,e)*.5
+  })
+  return ahead?1+chaseBonus(u):1
+}
+
+export function clearSlows(u){
+  u.dryadSlow=u.slamSlow=u.slow=u.chill=u.featherSlow=u.siegeSlow=u.sunSlow=0
+}
+
+export function protectingWinds(g,u){
+  clearSlows(u)
+  u.immune=u.winds=g.time+2
+  u.indomitable=Math.max(u.indomitable||0,g.time+.25)
+  u.nextBolt=g.time+5
+}
+export function dryadAttack(g,u,v){
+  const t=g.time,rank=u.ranks[1]
+  if(rank){
+    const bonus=(.1+.025*rank)*(u.winds>t?2:1)
+    u.next=t+(u.next-t)/(1+bonus*u.interval/.76)
+    u.busy=Math.min(u.next,u.busy)
+  }
+  if(v.kind==='tower'||v.kind==='base')return
+  if(!(u.nextBolt>t)&&!g.sample([true,false,false,false]))return
+  u.nextBolt=0
+  const damage=90+Math.round(90*(u.level-1)/14)+.12*u.atk
+  const life=v.life
+  g.later(u,.1,()=>{
+    if(v.hp&&v.life===life)g.shots.push({u,v,life,x:u.x,y:u.y,speed:30,damage,secondary:true,dryad:true})
+  })
+}
+export function dryadHit(g,u,v){
+  if(!v.hp||v.indomitable>g.time||v.boss)return
+  v.dryadStacks=v.dryadSlow>g.time?2:1
+  v.dryadRate=v.dryadStacks*(.1+.1*(u.level-1)/14)
+  v.dryadSlow=g.time+2
+}
