@@ -643,6 +643,22 @@
     "key": "b5864bb54705dd78",
     "sha256": "0b8cf52c1543b11b7355df4f3d1af2eddc29a0378d01b87f6c002733146b9da9"
   },
+  "110-spell1_run.json": {
+    "key": "49ccd770bbf2a938",
+    "sha256": "05271dd027a36a9cc389ff11a9c26e3c9c98516fef7e2fa8caf870e25e31aab4"
+  },
+  "110-spell2_run.json": {
+    "key": "e844f3043aec74d6",
+    "sha256": "8da31a4b48742f12fa83a5725b9ddb3aebe21b18dbb80939ce9426684753d446"
+  },
+  "110-spell3_3_run.json": {
+    "key": "b3d1b973818b30b0",
+    "sha256": "2ff86e4d6ad1217251d60bd2fd3ff73ed90d65cf3fd096e849fa32db4a754b59"
+  },
+  "110-spell3_4_run.json": {
+    "key": "e0de307cf249c85f",
+    "sha256": "a6a0d90721771dcc7147c480951e1bdb501d01db2449d6b956a476f53875a32d"
+  },
   "110-idle.json": {
     "key": "165a1fafc4ba5781",
     "sha256": "f8d983068cdaabcc2857f48f7a55a2ce4ee5edac6a48b58837471d780890c403"
