@@ -391,6 +391,8 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(shadow)shadow.textContent=p.shadowReady>g.time?Math.ceil(p.shadowReady-g.time):'Shadow'
     $('#buffs').innerHTML=['azure','crimson','reign','stormUntil','primalUntil','wounded','dread','legacyUntil','enchant','hiddenUntil','fade'].filter(k=>p[k]>g.time)
       .map(k=>`<span class="${k}">${k==='hiddenUntil'?'Stealth':k==='legacyUntil'?'Legacy':k==='stormUntil'?'Storm':k==='primalUntil'?'Primal Bond':k} ${Math.ceil(p[k]-g.time)}s</span>`).join('')
+    if(p.blazeUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Speed +${2*p.blaze}%</span>`)
+    if(p.burningUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Burning ×${p.burning}</span>`)
     if(onPath(g,p))$('#buffs').insertAdjacentHTML('beforeend','<span>Shadow Path '+Math.ceil(g.paths[p.team].until-g.time)+'s</span>')
     recall.classList.toggle('channel',p.recall>g.time)
     if(p.recall>g.time)recall.style.setProperty('--progress',100*(1-(p.recall-g.time)/recallDuration)+'%')

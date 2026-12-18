@@ -61,3 +61,37 @@ test('meteor storm prioritizes heroes and caps hits per enemy at four',()=>{
   assert.equal(e.hp,afterFour)
   assert.ok(minion.hp<minion.max)
 })
+
+test('Angela passes through a wave, stops at the first hero and reduces repeat damage',()=>{
+  const {g,p,e}=duel(142)
+  const wave=g.add(1,'minion',{x:55,y:50},4000,10,2)
+  const behind=g.add(1,'minion',{x:61,y:50},4000,10,2)
+  p.level=1;p.ranks[0]=1
+  assert.ok(g.cast(p,0))
+  for(const job of g.queue.splice(0))job.fn()
+  assert.equal(wave.hp,4000-(280+4*84+10*10))
+  assert.equal(behind.hp,4000)
+  assert.equal(e.burning,5)
+  assert.equal(p.blaze,10)
+  assert.equal(p.blazeUntil,3)
+  e.common='cleanse'
+  assert.ok(g.useCommon(e))
+  assert.equal(e.burningUntil,0)
+  assert.equal(p.blaze,10)
+})
+
+test('Angela gains no stacks on a blocked cast and expired stacks reset',()=>{
+  const {g,p,e}=duel(142)
+  e.shroud=1
+  assert.ok(g.cast(p,0))
+  for(const job of g.queue.splice(0))job.fn()
+  assert.ok(!p.blaze)
+  assert.ok(!e.burning)
+  Object.assign(p,{blaze:10,blazeUntil:2})
+  Object.assign(e,{burning:10,burningUntil:2})
+  g.time=6
+  assert.ok(g.cast(p,0))
+  for(const job of g.queue.splice(0))job.fn()
+  assert.equal(p.blaze,5)
+  assert.equal(e.burning,5)
+})

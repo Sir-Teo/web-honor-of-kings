@@ -319,7 +319,7 @@ export class Match{
     v.volley=null;v.resolve=0;v.legacyUntil=0;v.rising=0
     v.flux=null;v.bomb?.()
     if(v.armorHealth){v.max-=v.armorHealth;v.armorHealth=0;v.armorUntil=0}
-    v.life++;this.reveal(v);v.dagger=null;v.captivated=0;v.mark=null;v.burn=null
+    v.life++;this.reveal(v);v.dagger=null;v.captivated=0;v.burningUntil=0;v.blazeUntil=0;v.mark=null;v.burn=null
     if(v.boss||buildings(v)){
       const name=v.boss?bossName(v):v.kind==='base'?'Crystal':['','High ground tower','Inner tower','Outer tower'][v.tier]
       this.objectives.push({time:this.time,team:u.team,name,lane:v.lane,by:u.hero?.name||(u.vanguard?'Vanguard':'Minions')})
@@ -534,7 +534,7 @@ export class Match{
         break
       case 'cleanse':
         u.bomb?.()
-        Object.assign(u,{stun:0,silence:0,slow:0,chill:0,frozen:0,dagger:null,burn:null,mark:null,captivated:0,
+        Object.assign(u,{stun:0,silence:0,slow:0,chill:0,frozen:0,dagger:null,burn:null,mark:null,captivated:0,burningUntil:0,
           indomitable:Math.max(u.indomitable||0,t+1.5)})
         this.effect('ring',u,u,'#abedff',.5,3)
         break
@@ -582,7 +582,7 @@ export class Match{
     else u.cd[i]=t+this.cooldown(u,i)
     const scaling=u.hero.role==='Mage'?u.atk-(u.bonus?.attack||0)+(u.magic||0)*.3:u.atk
     const power=(scaling+u.level*13)*(1+.09*(u.ranks[i]-1))
-    const hit=(e,m,stun,slow,pure=false)=>{
+    const hit=(e,m,stun,slow,pure=false,damage=power*m)=>{
       if(buildings(e)||e.invulnerable>this.time)return
       if(e.shroud>this.time){
         e.shroud=0;e.invulnerable=this.time+.25
@@ -592,7 +592,15 @@ export class Match{
       }
       if(stun&&!(e.indomitable>this.time))e.stun=Math.max(e.stun,this.time+stun)
       if(slow&&!(e.indomitable>this.time))e.slow=Math.max(e.slow,this.time+slow)
-      this.hurt(u,e,power*m,u.hero.role==='Mage'||u.hero.role==='Support'||id===537,pure)
+      if(id===142){
+        const stacks=e.burningUntil>this.time?e.burning:0
+        damage+=stacks*(10+(u.level-1)*10/14+.02*(u.magic||0))
+        e.burning=Math.min(10,stacks+1)
+        e.burningUntil=this.time+3
+        u.blaze=u.blazeUntil>this.time?Math.min(10,u.blaze+1):1
+        u.blazeUntil=this.time+3
+      }
+      this.hurt(u,e,damage,u.hero.role==='Mage'||u.hero.role==='Support'||id===537,pure)
       if(id===109&&alive(e)){
         e.stacksMagic=e.captivated>this.time?Math.min(3,e.stacksMagic+1):1
         e.captivated=this.time+3
@@ -708,7 +716,23 @@ export class Match{
         if(i===2){dash(range);burst(u,5,3.2,1)}
         break
       case 142:
-        if(!i)for(let j=0;j<5;j++)this.later(u,.07*j,()=>line(15,2.4-j*.25,.85))
+        if(!i){
+          const struck=new Set(),side={x:-v.y,y:v.x}
+          const damage=280+56*(u.ranks[0]-1)+.3*(u.magic||0)
+          const focus=shift(start,v,aim?9:Math.max(3,range))
+          for(let j=-2;j<=2;j++)this.later(u,.04*Math.abs(j),()=>{
+            const origin=shift(start,side,j*.8),ray=dir(origin,focus)
+            const along=e=>(e.x-origin.x)*ray.x+(e.y-origin.y)*ray.y
+            let length=15
+            for(const e of this.enemies(u,16,origin).sort((a,b)=>along(a)-along(b))){
+              const d=along(e)
+              if(buildings(e)||d<0||d>length||Math.abs((e.x-origin.x)*ray.y-(e.y-origin.y)*ray.x)>.95)continue
+              if(hit(e,0,0,0,false,damage*(struck.has(e)?.3:1)))struck.add(e)
+              if(e.hero){length=d;break}
+            }
+            this.effect('line',origin,shift(origin,ray,length),'#ff9c42',.22,.7)
+          })
+        }
         if(i===1)line(14,2,1.6,1.1,2,true)
         if(i===2){
           u.beam=t+2;u.busy=t+2;shield(800,2)
@@ -754,7 +778,8 @@ export class Match{
     }
     const wing=u.hero?.id===110&&u.ranks[1]?1+(10+5*u.ranks[1])/350:1
     const boost=u.wingSpeed>t?1+(u.wingSpeed-t)*(60+40*u.ranks[1])/1050:1
-    const speed=wing*boost*(u.volley?.end>t?1.2:1)*(u.featherSlow>t?1-u.featherRate:1)
+    const blaze=u.blazeUntil>t?1+.02*u.blaze:1
+    const speed=wing*boost*blaze*(u.volley?.end>t?1.2:1)*(u.featherSlow>t?1-u.featherRate:1)
     travel(u,v,dt*u.speed*speed*(u.rush>this.time?1+.2*(u.rush-this.time):1)*(u.hymn>this.time?1+.175*(u.hymn-this.time):1)*(u.siegeSlow>this.time?u.siegeSpeed:1)*(u.healSpeed>this.time?1.15:1)*(u.chill>this.time?1-.15*u.chillStacks:1)*(u.slow>this.time?.55:u.hasteUntil>this.time?1.45:u.breeze>this.time?1.25:1))
   }
   golem(u,dt){
