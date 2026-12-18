@@ -7,6 +7,7 @@ const area=(width,reach=9)=>({kind:'area',reach,width})
 const self=reach=>({kind:'self',reach})
 const sector=reach=>({kind:'sector',reach})
 const dash=reach=>({kind:'dash',reach})
+export const clawShape={...sector(5),cosine:.45}
 const kits={
   110:[area(4),self(5),line(24,2.5)],
   537:[dash(6),line(14,1.6),self(8)],
@@ -18,7 +19,7 @@ const kits={
   106:[line(15,2),area(3.8),self(11)],
   109:[line(15,1.9),self(11),self(11)],
   112:[area(3.5),line(140,1.5),line(32,7)],
-  114:[self(3),line(5,3),self(5)],
+  114:[self(3),clawShape,self(5)],
   117:[dash(5),area(3.5,4),self(5)],
   123:[sector(6),sector(8),{...area(6),snap:destination}],
   142:[line(15,2.4),line(14,1.6),line(19,2)],
@@ -71,7 +72,10 @@ export function indicators(){
       ctx.rotate(Math.atan2(aim.y,aim.x))
       if(spec.kind==='sector'){
         ctx.beginPath()
-        ctx.rect(0,-1.25*r,1.25*r,2.5*r)
+        const halfAngle=Math.acos(spec.cosine??0)
+        ctx.moveTo(0,0)
+        ctx.arc(0,0,1.25*r,-halfAngle,halfAngle)
+        ctx.closePath()
         ctx.clip()
         zone(0,0,r)
       }else if(spec.kind==='line'){

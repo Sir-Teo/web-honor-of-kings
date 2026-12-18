@@ -1,3 +1,4 @@
+import {advanceMech,castMech,mechSpeed,slamMech} from './liu-shan.js'
 import {advanceHammer,hammerDamage,hammerSlow,hammerImpact,updateEarth,spinSpeed} from './wuyan.js'
 import {advanceFan,castQiao} from './xiao-qiao.js'
 import {advanceDaji,castDaji,captivatePenalty} from './daji.js'
@@ -28,7 +29,7 @@ import {reach,shape} from './aim.js'
 import {setupJungle,claimWild,jungleTarget} from './jungle.js'
 import {brush,concealed} from './vision.js'
 import {setupRiver,riverPhase,riverTick,stormTick,claimBoss,lightning,bossName} from './river.js'
-import {clearControl,castKit,scatter,keenFeathers,thunderAttack,restore,mechHit,dist} from './kits.js'
+import {clearControl,castKit,scatter,keenFeathers,thunderAttack,restore,dist} from './kits.js'
 export {dist}
 import {commonSkills,recommended,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
 import {purchase,autoBuy,refreshGear} from './equipment.js'
@@ -161,7 +162,7 @@ export class Match{
       return false
     }
     if(this.winner!==null||!alive(u)||u.stun>t||u.silence>t||u.beam>t||
-      u.hurricane||u.hammerDash||u.quake||u.halberd||u.vault||u.oak||u.tremor||u.magma||u.star?.returnAt>t||u.rising>t||u.chargingAt!=null||this.portal.channel?.u===u)return false
+      u.mechSpin||u.mechJump||u.claw||u.hurricane||u.hammerDash||u.quake||u.halberd||u.vault||u.oak||u.tremor||u.magma||u.star?.returnAt>t||u.rising>t||u.chargingAt!=null||this.portal.channel?.u===u)return false
     if(u===this.player)this.input.order=null
     u.route=null
     u.landedAt=null
@@ -351,7 +352,9 @@ export class Match{
     return list[Math.floor(this.seed/4294967296*list.length)]
   }
   effect(kind,p,end,color,duration,r=1,text=''){
-    this.fx.push({kind,p:pos(p),end:pos(end),color,start:this.time,duration,r,text})
+    const effect={kind,p:pos(p),end:pos(end),color,start:this.time,duration,r,text}
+    this.fx.push(effect)
+    return effect
   }
   later(u,delay,fn){this.queue.push({u,life:u.life,at:this.time+delay,fn})}
   hurt(u,v,damage,magic=false,pure=false,secondary=false,cause='Basic attack'){
@@ -511,6 +514,9 @@ export class Match{
     v.flux=null;v.bomb?.explode()
     if(v.armorHealth){v.max-=v.armorHealth;v.armorHealth=0;v.armorUntil=0}
     if(v.hero?.id===167){v.double=v.leap=null;v.shroud=v.leapSpeed=v.shroudSpeed=v.empowered=0}
+    v.mechSpin=v.mechJump=v.claw=null
+    v.overcharge=v.mechSlow=0
+    if(v.hero?.id===114)v.slam=0
     v.hurricane=v.hammerDash=v.quake=null
     v.earth=v.spinBarrier=v.hammer=v.hammerSlow=0
     v.fan=null;v.meteorUntil=v.breeze=0
@@ -574,6 +580,7 @@ export class Match{
     }
   }
   attack(u,v){
+    if(u.mechSpin&&!(u.slam>this.time)||u.mechJump||u.claw)return
     if(u.hurricane||u.hammerDash||u.quake||u.halberd||this.time<u.next||!v||u.busy>this.time)return
     const t=this.time
     if(u.kind==='base')engageCrystal(u,t)
@@ -611,12 +618,7 @@ export class Match{
       }
     }
     if(u.hero?.id===174)dryadAttack(this,u,v)
-    if(u.slam>t){
-      u.slam=0
-      this.effect('ring',v,v,'#ffe5ad',.45,3)
-      for(const e of this.enemies(u,3,v))mechHit(this,u,e,350+1.22*u.atk,true)
-      return
-    }
+    if(u.hero?.id===114&&u.slam>t)return slamMech(this,u,v)
     if(u.hero?.id===112&&suppress(this,u))return
     let power=u.atk-(u.dread>t?u.bonus?.attack||0:0)+(u.armorUntil>t?100:0)+(u.rageEnd>t?u.rage*(14+u.level):0)
     if(u.hero?.id===105)power+=heavyStrike(this,u,v)
@@ -823,7 +825,7 @@ export class Match{
       return true
     }
     if(!alive(u)||id!==129&&(u.stun>t||u.silence>t)||u.beam>t||!u.ranks[i])return false
-    if(u.quake||u.hammerDash||u.hurricane&&i!==0)return false
+    if(u.mechJump||u.quake||u.hammerDash||u.hurricane&&i!==0)return false
     if(u.fan&&!i||u.halberd||u.oak||u.vault||u.tremor&&i!==0)return false
     if(id===538&&u.star?.returnAt>t&&i!==2)return false
     if(id===110&&i===2&&u.volley)return scatter(this,u)
@@ -932,6 +934,9 @@ export class Match{
       default:
         castKit(this,u,i,{start,v,range,shift,hit,burst,line,dash,shield,color,power})
         break
+      case 114:
+        castMech(this,u,i,v)
+        break
       case 109:
         castDaji(this,u,i,{start,v,target,nearby,hit})
         break
@@ -1014,11 +1019,11 @@ export class Match{
     const winds=u.winds>t?1.16+.04*u.ranks[1]:1
     const monkeySpeed=(u.shroudSpeed>t?1.4:1)*(u.leapSpeed>t?1+.9*(u.leapSpeed-t):1)
     const rally=u.rallyUntil>t?1+(u.heroCombat>=u.rallyFrom?.2:u.rallyRate):1
-    const speed=(1+spinSpeed(u))*rally*monkeySpeed*(u.stormStrike>t?1.05:1)*rush*winds*(u.hero?markedSpeed(this,u):1)*(u.valiantUntil>t?1.3:1)*wing*boost*blaze*haste*charge*(u.volley?.end>t?1.2:1)
+    const speed=(1+mechSpeed(u,t))*(1+spinSpeed(u))*rally*monkeySpeed*(u.stormStrike>t?1.05:1)*rush*winds*(u.hero?markedSpeed(this,u):1)*(u.valiantUntil>t?1.3:1)*wing*boost*blaze*haste*charge*(u.volley?.end>t?1.2:1)
     const ordnance=Math.max(u.grenadeSlow>t?u.grenadeRate:0,u.bombSlow>t?u.bombRate:0)
-    const slow=(u.hammerSlow>t?1-u.hammerRate:1)*(u.lapseSlow>t?.1:u.timeSlow>t?1-u.timeRate:1)*(u.halberdSlow>t?1-u.halberdRate:1)*(1-frostPenalty(u,t))*(1-ordnance)*(u.mirrorUntil>t?1-u.mirrorRate:1)*(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
+    const slow=(u.mechSlow>t?1-u.mechRate:1)*(u.hammerSlow>t?1-u.hammerRate:1)*(u.lapseSlow>t?.1:u.timeSlow>t?1-u.timeRate:1)*(u.halberdSlow>t?1-u.halberdRate:1)*(1-frostPenalty(u,t))*(1-ordnance)*(u.mirrorUntil>t?1-u.mirrorRate:1)*(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
       (u.chill>t?1-.15*u.chillStacks:1)*(u.slow>t?.55:1)
-    const movement=(sprint?(1+slow)/2:slow)*(u.slow>t?1:u.hasteUntil>t?1.45:u.breeze>t?1.25:1)
+    const movement=(sprint?(1+slow)/2:slow)*(u.slow>t?1:u.breeze>t?1.25:1)
     travel(u,v,dt*(u.speed+timeSpeed(u,t)/50)*speed*movement*(u.rush>t?1+.2*(u.rush-t):1)*hymnSpeed(u,t)*(u.healSpeed>t?1.15:1))
   }
   golem(u,dt){
@@ -1121,8 +1126,14 @@ export class Match{
       if(u.hero?.id===153&&v.hero&&d>8&&!u.hiddenUntil&&!u.fade)this.shadow(u)
       if(u.hero?.id===538&&spearCount(u,t)===3&&d<=spearForms[3].reach){this.attack(u,v);return}
       if(u.hero&&(!buildings(v)||u.hero.id===114)&&t>u.busy&&d<(u.range>5?12:7)){
-        const rotation=u.hero.id===184?[1]:u.hero.id===109?[1,2,0]:u.hero.id===106?[1,0,2]:[2,0,1]
+        if(u.hero.id===114&&u.slam>t){
+          if(d<=u.range)this.attack(u,v)
+          else this.walk(u,dir(u,waypoint(u,v)),dt)
+          return
+        }
+        const rotation=u.hero.id===114?[0,1,2]:u.hero.id===184?[1]:u.hero.id===109?[1,2,0]:u.hero.id===106?[1,0,2]:[2,0,1]
         for(const i of rotation){
+          if(u.hero.id===114&&i&&d>5)continue
           if(u.hero.id===117&&(i===2&&(!v.hero||d>5)||!i&&d<4))continue
           if(u.hero.id===106&&i===2&&(!v.hero||d>11))continue
           if(i===2&&(u.hero.id===169&&!v.hero||u.volley&&d>3))continue
@@ -1153,6 +1164,7 @@ export class Match{
     for(const path of this.paths)if(path&&path.until<=t)this.paths[path.team]=null
     if(this.scouts.length)this.scouts=this.scouts.filter(s=>s.until>t)
     if(t+1e-8>=this.wave)this.spawnWave()
+    for(const u of this.heroes)if(u.hp&&(u.mechJump||u.claw||u.mechSpin))advanceMech(this,u)
     for(const u of this.heroes)if(u.hp&&(u.hammerDash||u.quake||u.hurricane))advanceHammer(this,u,dt)
     for(const u of this.heroes)if(u.hp&&(u.magma||u.tremor))advanceLianPo(this,u,dt)
     for(const u of this.heroes)if(u.hp&&u.hero.id===123){
@@ -1298,7 +1310,7 @@ export class Match{
           u.face={x:Math.cos(heading),y:Math.sin(heading)}
         }
       }
-      if(u.quake||u.hammerDash||u.halberd||u.vault||u.oak||u.tremor||u.magma||t<u.stun||t<u.beam||u.star?.returnAt>t||this.portal.channel?.u===u)continue
+      if(u.mechJump||u.quake||u.hammerDash||u.halberd||u.vault||u.oak||u.tremor||u.magma||t<u.stun||t<u.beam||u.star?.returnAt>t||this.portal.channel?.u===u)continue
       if(u===this.player)this.playerActions(dt)
       else this.bot(u,dt)
     }

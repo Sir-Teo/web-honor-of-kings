@@ -43,13 +43,17 @@ test('Luban fires three piercing rounds after a skill',()=>{
   assert.equal(u.barrage,false)
 })
 test('Robo Smash disables exposed towers, heals Liu Shan and respects tower order',()=>{
-  const {g,u}=scene(114)
+  const {g,u,advance}=scene(114)
+  g.defend=()=>{}
   const towers=g.units.filter(v=>v.kind==='tower'&&v.team===1&&v.lane===1)
   for(const v of towers)Object.assign(v,{x:53,y:50})
   u.hp-=600
   g.cast(u,1,{x:1,y:0})
+  advance(13)
+  assert.equal(u.hp,u.max-600)
+  advance(1)
   assert.equal(u.hp,u.max-320)
-  for(const v of towers)assert.equal(v.stun,v.tier===3?1.2:0)
+  for(const v of towers)assert.equal(v.stun,v.tier===3?g.time+1.2:0)
 })
 test('Wuyan hits harder in the center and cannot immediately petrify twice',()=>{
   const {g,u,e,advance}=scene(117)

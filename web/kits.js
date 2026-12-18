@@ -22,12 +22,6 @@ export function restore(g,u,n,source,active=true){
 const front=(u,e,v)=>(e.x-u.x)*v.x+(e.y-u.y)*v.y
 const structure=e=>e.kind==='tower'||e.kind==='base'
 
-export function mechHit(g,u,e,damage,stun){
-  if(e.invulnerable>g.time||structure(e)&&g.locked(e))return
-  if(stun&&!(e.indomitable>g.time))disable(g,u,e,g.time+(structure(e)?1.2:1))
-  g.hurt(u,e,damage)
-  if(structure(e))restore(g,u,280)
-}
 export function resolve(u,count){
   u.resolve=Math.min(6,(u.resolve||0)+count)
 }
@@ -211,9 +205,9 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
         u.rageEnd=t+6
         u.range=u.hero.range+.35*u.rage
       }
-      rage(2*Number(u.stun>t)+2*Number(u.silence>t)+Number(u.hammerSlow>t||u.lapseSlow>t||u.timeSlow>t||u.slow>t||u.chill>t||u.frostEnd>t||u.halberdSlow>t))
+      rage(2*Number(u.stun>t)+2*Number(u.silence>t)+Number(u.mechSlow>t||u.hammerSlow>t||u.lapseSlow>t||u.timeSlow>t||u.slow>t||u.chill>t||u.frostEnd>t||u.halberdSlow>t))
       clearControl(u)
-      u.hammerSlow=u.lapseSlow=u.timeSlow=u.slow=u.chill=u.frostEnd=u.halberdSlow=0
+      u.mechSlow=u.hammerSlow=u.lapseSlow=u.timeSlow=u.slow=u.chill=u.frostEnd=u.halberdSlow=0
       if(!i){u.rush=t+3;u.empowered=t+4}
       if(i===1){
         const count=burst(u,4,(350+rank*70+1.1*bonus)/power,0,2)
@@ -268,20 +262,6 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
       break
     case 123:
       castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,color})
-      break
-    case 114:
-      if(!i){shield(650+.16*(u.bonus?.health||0),3);u.hasteUntil=t+3;u.slam=t+4}
-      if(i===1){
-        ring(u,5)
-        for(const e of g.enemies(u,5))if(front(u,e,v)>.45*dist(u,e))mechHit(g,u,e,power*3,true)
-      }
-      if(i===2)for(let j=0;j<6;j++)after(j*.5,()=>{
-        ring(u,5)
-        for(const e of g.enemies(u,5)){
-          mechHit(g,u,e,power*1.9,false)
-          if(!structure(e)&&!(e.indomitable>g.time))e.slow=g.time+.5
-        }
-      })
       break
     case 117:
       castHammer(g,u,i,{start,v,range,shift,area,hit})

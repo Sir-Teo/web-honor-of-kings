@@ -1,0 +1,94 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {mechSpeed,repairAmount} from '../web/liu-shan.js'
+
+function scene(){
+  const g=new Match(heroes.find(h=>h.id===114)),u=g.player,e=g.heroes[5]
+  g.wave=Infinity;g.defend=g.bot=()=>{}
+  Object.assign(u,{x:50,y:50,level:15,ranks:[6,6,3],bonus:{attack:100,health:250},atk:380})
+  Object.assign(e,{x:53,y:50,hp:14000,max:14000})
+  const frames=n=>{for(let i=0;i<n;i++)g.tick(1/30)}
+  return {g,u,e,frames}
+}
+
+test('Overcharge speed falls over three seconds and the slam impacts on the 20th frame',()=>{
+  const {g,u,e,frames}=scene()
+  assert.equal(g.cooldown(u,0),7)
+  g.cast(u,0)
+  assert.equal(u.shield,1340)
+  assert.equal(mechSpeed(u,0),1)
+  assert.equal(mechSpeed(u,1.5),.5)
+  assert.equal(mechSpeed(u,3),0)
+  frames(30)
+  g.attack(u,e)
+  assert.equal(u.action,'Spell1_atk')
+  assert.equal(u.slam,0)
+  frames(19)
+  assert.equal(e.hp,e.max)
+  frames(1)
+  assert.ok(Math.abs(e.max-e.hp-(600+1.22*u.atk))<.001)
+  assert.equal(e.launchedUntil,g.time+1)
+  assert.equal(e.stun,e.launchedUntil)
+  assert.equal(u.mechJump,null)
+})
+
+test('Robo Smash is a forward cone, checks positions on impact and respects spell blocks',()=>{
+  const {g,u,e,frames}=scene()
+  const side=g.add(1,'minion',{x:51,y:54},2000,10,2)
+  const inside=g.add(1,'minion',{x:53,y:53},2000,10,2)
+  const rear=g.add(1,'minion',{x:49,y:50},2000,10,2)
+  e.shroud=1
+  g.cast(u,1,{x:1,y:0})
+  frames(14)
+  assert.equal(e.shroud,0)
+  assert.equal(e.stun,0)
+  assert.equal(inside.max-inside.hp,1180)
+  assert.equal(inside.stun,g.time+1)
+  assert.equal(rear.hp,rear.max)
+  assert.equal(side.hp,side.max)
+})
+
+test('spin hits six times and slows once per second while Overcharge remains usable',()=>{
+  const {g,u,e,frames}=scene()
+  g.cast(u,2)
+  frames(15)
+  assert.equal(e.max-e.hp,870)
+  assert.ok(!e.mechSlow)
+  assert.ok(g.cast(u,0))
+  frames(15)
+  assert.equal(e.mechRate,.3)
+  assert.equal(e.mechSlow,g.time+.5)
+  assert.equal(u.mechSpin.count,2)
+  frames(16)
+  assert.ok(e.mechSlow<g.time)
+  frames(44)
+  assert.equal(u.mechSpin,null)
+  assert.equal(e.max-e.hp,6*870)
+  assert.ok(e.mechSlow>g.time)
+  e.common='cleanse'
+  assert.ok(g.useCommon(e))
+  assert.equal(e.mechSlow,0)
+})
+
+test('structure repairs scale with level and lethal damage still recovers parts',()=>{
+  const {g,u,frames}=scene()
+  const tower=g.defenses.find(v=>v.team&&v.tier===3)
+  Object.assign(tower,{x:53,y:50,hp:1})
+  u.hp-=900
+  g.cast(u,1,{x:1,y:0})
+  frames(14)
+  assert.equal(tower.hp,0)
+  assert.equal(repairAmount(u),672)
+  assert.equal(u.hp,u.max-228)
+})
+
+test('death clears pending mech attacks, movement bonuses and spin',()=>{
+  const {g,u,e,frames}=scene()
+  g.cast(u,2);g.cast(u,0);g.cast(u,1)
+  g.hurt(e,u,1e6)
+  frames(90)
+  assert.equal(e.hp,e.max)
+  assert.ok(!u.overcharge&&!u.slam&&!u.claw&&!u.mechSpin)
+})
