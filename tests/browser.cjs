@@ -56,7 +56,7 @@ async function main(){
       const passive=await p.textContent('#description b')
       assert.equal(await p.locator('#description small').textContent(),'Passive')
       assert.ok((await p.locator('#description p').textContent()).length>30)
-      assert.equal(await p.locator('.passive img').count(),[2,4].includes(n)?1:0)
+      assert.equal(await p.locator('.passive img').count(),[1,2,3,4,19,20].includes(n)?1:0)
       // Supply three levels' worth of XP in the test page to exercise upgrades.
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js')

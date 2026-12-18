@@ -219,6 +219,34 @@
     "key": "680ca7a37a862c40",
     "sha256": "3d6721e25f934eb292511e722319618fc6bc819823bbe0cfae18ceb3ca78372d"
   },
+  "skills/105-passive.png": {
+    "key": "d93df6ed6bbfbe48",
+    "sha256": "7c6353097c2ed46922560494708b9c8b05942a8f3407d314abdced6466a673b0"
+  },
+  "skills/142-passive.png": {
+    "key": "d4c88c3b060c31a2",
+    "sha256": "29b4b6e113aca0a71f1b63e1af3f3ff013918ecd0141a148d0fb42f11f507522"
+  },
+  "skills/110-passive.png": {
+    "key": "27f3c9d895a507f1",
+    "sha256": "ca02fa4e715f4a93a781121ece21c151a01d140304d254ff84de2bc401b1d412"
+  },
+  "skills/537-passive.png": {
+    "key": "41890c767316fe2d",
+    "sha256": "e3390dcf1d9a89217ab2cdbd042a02b32c7e5455a3a55fa8542cb8c86a81de46"
+  },
+  "skills/538-attack1.png": {
+    "key": "056d3e81b7f69de5",
+    "sha256": "c54d57d3d240312739aac69f808265899c3e9cee84c2ca9beafb2c3599b150c3"
+  },
+  "skills/538-attack2.png": {
+    "key": "3a314f67e8cddece",
+    "sha256": "3f9eab5f4b733c9ec17d42540d26f2e1cf18049d909716939115de3f5e7b08e6"
+  },
+  "skills/538-attack3.png": {
+    "key": "70512319e207641f",
+    "sha256": "5886fd11e64fd1602a710a86a5b9327c620226065e9509a761a7168d9c58e922"
+  },
   "items/1411.png": {
     "key": "eecb1cbebc31f6aa",
     "sha256": "6384a3d9ecaceeae99146b36a4c8d481566f2cae624020e409703c61e86c9c4e"

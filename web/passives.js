@@ -25,5 +25,5 @@ export const passives={
 }
 
 export function passiveIcon(h){
-  return h.id===169||h.id===538?`<img src="assets/skills/${h.id}-passive.png" alt="">`:''
+  return [105,110,142,169,537,538].includes(h.id)?`<img src="assets/skills/${h.id}-passive.png" alt="">`:''
 }
