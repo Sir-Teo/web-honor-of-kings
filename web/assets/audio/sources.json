@@ -558,5 +558,19 @@
     "media": 551201524,
     "sha256": "1257ad4a3414ea3b6b6a541563f4cf01e41c855cd4f37732e626be8b638a9cae",
     "samples": 29606
+  },
+  "recovery": {
+    "bank": "e3dba42ed1cd7c75",
+    "event": "Play_Heal_Single",
+    "media": 690990805,
+    "sha256": "2bfa1fee8a80841212bf3663804a6944c0af04a81f6fd520904f4b2b7cb2284d",
+    "samples": 60813
+  },
+  "recall": {
+    "bank": "bfeff7260d881966",
+    "event": "Play_Portal",
+    "media": 34479114,
+    "sha256": "8a13ab5f6679e58801e7042889ea48bc20370f29a54ff0bb8b706da3b131174e",
+    "samples": 214622
   }
 }

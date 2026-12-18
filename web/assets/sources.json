@@ -211,6 +211,14 @@
     "key": "31bd698a4321dae5",
     "sha256": "f67db667bea68a243278b014eb971baa2dbdc75ffd735035d48d91fb6dfc580c"
   },
+  "skills/recall.png": {
+    "key": "9710f473e5bbbdfd",
+    "sha256": "c95ea885a51c29d89921b74e2be3c5fd916bb87a50447c235dd5ad6379328ce5"
+  },
+  "skills/recovery.png": {
+    "key": "680ca7a37a862c40",
+    "sha256": "3d6721e25f934eb292511e722319618fc6bc819823bbe0cfae18ceb3ca78372d"
+  },
   "items/1411.png": {
     "key": "eecb1cbebc31f6aa",
     "sha256": "6384a3d9ecaceeae99146b36a4c8d481566f2cae624020e409703c61e86c9c4e"

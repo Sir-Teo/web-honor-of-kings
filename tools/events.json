@@ -398,5 +398,15 @@
     "aef8c5689c09cc8b",
     "Play_HouYi_Skill_A_Hit",
     551201524
+  ],
+  "recovery": [
+    "e3dba42ed1cd7c75",
+    "Play_Heal_Single",
+    690990805
+  ],
+  "recall": [
+    "bfeff7260d881966",
+    "Play_Portal",
+    34479114
   ]
 }
