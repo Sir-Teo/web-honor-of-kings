@@ -1074,6 +1074,12 @@ export class Match{
     }
   }
   bot(u,dt){
+    if(u.hero?.id===129&&(u.stun>this.time||u.silence>this.time)){
+      // Prefer the stomp in melee to preserve the charge for a chase.
+      const near=this.enemies(u,4).some(e=>!buildings(e)&&!this.concealed(e,u.team))
+      for(const i of near?[1,0,2]:[0,2,1])if(this.cast(u,i))break
+      return
+    }
     if(this.portal.owner===u&&botPortal(this,u))return
     const t=this.time
     if(u.hero){
@@ -1348,7 +1354,8 @@ export class Match{
           u.face={x:Math.cos(heading),y:Math.sin(heading)}
         }
       }
-      if(u.dianMotion||u.tempestDash||u.strike||u.mechJump||u.quake||u.hammerDash||u.halberd||u.vault||u.oak||u.tremor||u.magma||t<u.stun||t<u.beam||u.star?.returnAt>t||this.portal.channel?.u===u)continue
+      if(u.dianMotion||u.tempestDash||u.strike||u.mechJump||u.quake||u.hammerDash||u.halberd||u.vault||u.oak||u.tremor||u.magma||t<u.beam||u.star?.returnAt>t||this.portal.channel?.u===u)continue
+      if(t<u.stun&&(u===this.player||u.hero?.id!==129))continue
       if(u===this.player)this.playerActions(dt)
       else this.bot(u,dt)
     }

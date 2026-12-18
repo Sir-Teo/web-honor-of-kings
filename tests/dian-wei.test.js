@@ -78,3 +78,15 @@ test('Enhanced attack charges only beyond normal reach and cleaves once per targ
     assert.deepEqual(hits,[[x,u.atk+440],[x+1,u.atk+440]])
   }
 })
+test('Dian Wei bots can cast through a stun without bypassing player controls',()=>{
+  const {g,u,a}=arena()
+  g.bot=Match.prototype.bot
+  g.player=a
+  a.x=52
+  u.stun=2
+  g.tick(1/30)
+  assert.equal(u.stun,0)
+  assert.equal(u.rage,2)
+  assert.ok(u.cd[1]>g.time)
+  assert.equal(u.cd[0],0)
+})
