@@ -1,3 +1,4 @@
+import {concealed} from './vision.js'
 import {setupRiver,riverTick,claimBoss,lightning,bossName} from './river.js'
 import {castKit,iceShield,mechHit,dist} from './kits.js'
 export {dist}
@@ -29,7 +30,7 @@ export class Match{
     this.onSound=onSound
     this.settings=settings
     this.seed=12345
-    this.time=0;this.units=[];this.fx=[];this.shots=[];this.queue=[];this.score=[0,0];this.objectives=[];this.wave=0;this.winner=null
+    this.time=0;this.units=[];this.scouts=[];this.fx=[];this.shots=[];this.queue=[];this.score=[0,0];this.objectives=[];this.wave=0;this.winner=null
     this.input={move:{x:0,y:0},attack:false,aim:null}
     const allies=teamFor(pick,pool)
     const opponents=pool.filter(h=>!allies.includes(h))
@@ -121,9 +122,9 @@ export class Match{
       u.hiddenUntil=0;u.frenzy=this.time+5;u.detected=0
     }
   }
-  concealed(u,team){
-    return u.team!==team&&u.hiddenUntil>this.time&&!(u.revealed>this.time)
-      &&!this.defenses.some(d=>alive(d)&&d.team===team&&dist(d,u)<=d.range)
+  concealed(u,team){return concealed(this,u,team)}
+  scout(u,p,range,duration){
+    this.scouts.push({...pos(p),team:u.team,range,until:this.time+duration})
   }
   defend(d){
     if(d.shield&&this.time>=d.decayAt){
@@ -308,6 +309,7 @@ export class Match{
   attack(u,v){
     if(this.time<u.next||!v||u.busy>this.time)return
     const t=this.time
+    if(u.hero)u.exposed=t+1
     u.face=dir(u,v);u.recall=0
     u.next=t+u.interval*(u.frenzy>t?.65:1)/(u.spirit===100?1.3:1)
     u.action='Atk1';u.busy=t+.5
@@ -372,7 +374,7 @@ export class Match{
     if(u.charge>t){power*=1.8;if(!(v.indomitable>t))v.silence=t+1.1;u.charge=0}
     if(u.hero?.id===538&&u.stacks){power*=1+.48*u.stacks;u.stacks=0}
     if(u.hero?.id===169){u.hits=(u.hits||0)+1;if(u.hits%3===0)power*=1.45}
-    const targets=u.multi>t?[v,...this.enemies(u,u.range).filter(x=>x!==v).slice(0,2)]:[v]
+    const targets=u.multi>t?[v,...this.enemies(u,u.range).filter(x=>x!==v&&!this.concealed(x,u.team)).slice(0,2)]:[v]
     for(const target of targets){
       this.shots.push({u,v:target,life:target.life,...pos(u),damage:power*(v===target?1:.65),speed:u.range>4?30:55})
     }
@@ -470,6 +472,7 @@ export class Match{
       return false
     }
     if(id===153)this.reveal(u)
+    u.exposed=t+1
     u.mana-=u.hero.cost[i]
     this.cue(u,id+'-'+i)
     if(id===105&&i===2){
@@ -496,7 +499,7 @@ export class Match{
         e.stacksMagic=e.captivated>this.time?Math.min(3,e.stacksMagic+1):1
         e.captivated=this.time+3
       }
-      if(id===152)e.revealed=this.time+2
+      if((id===152||id===112)&&!i)e.revealed=this.time+2
       if(id===106)u.breeze=Math.max(u.breeze||0,this.time+2)
       return true
     }
@@ -706,6 +709,7 @@ export class Match{
     if(this.winner!==null)return
     this.time+=dt
     const t=this.time
+    if(this.scouts.length)this.scouts=this.scouts.filter(s=>s.until>t)
     if(t>=this.wave)this.spawnWave()
     const work=this.queue;this.queue=[]
     for(const job of work)if(job.u.life===job.life){

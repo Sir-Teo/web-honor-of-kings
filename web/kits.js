@@ -23,7 +23,7 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
   const after=(delay,fn)=>g.later(u,delay,fn)
   switch(u.hero.id){
     case 152:
-      if(!i)burst(at,3.6,2.25,0,2)
+      if(!i){g.scout(u,at,3.6,2);burst(at,3.6,2.25,0,2)}
       if(i===1){
         ring(at,3.5,.85)
         after(.85,()=>{
@@ -76,7 +76,7 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
     }
     case 112:
       u.barrage=true
-      if(!i)after(.3,()=>burst(at,3.5,2.8,0,2))
+      if(!i)after(.3,()=>{g.scout(u,at,3.5,2);burst(at,3.5,2.8,0,2)})
       if(i===1){
         const inPath=area(start,140).filter(e=>front(start,e,v)>=0&&Math.abs((e.x-start.x)*v.y-(e.y-start.y)*v.x)<1.5)
         const target=inPath.filter(e=>e.hero).sort((a,b)=>dist(start,a)-dist(start,b))[0]
@@ -87,6 +87,7 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
       }
       if(i===2)for(let j=0;j<14;j++)after(j,()=>{
         const zone=shift(start,v,4+2*j),list=area(zone,7)
+        g.scout(u,zone,7,1)
         ring(zone,7,1)
         if(list.length){
           const {x,y}=g.sample(list)
