@@ -4,6 +4,9 @@ from export import root,export_heroes,out,source,texture,sources,UnityPy,MeshHan
 
 def export_field():
     export_heroes()
+    mesh('falcon.json','5e88650d0c4ecc43','falcon')
+    image=astc(source('falcon-body.png','92c294130072e744'),256,256,(8,8))
+    image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).convert('RGB').save(out/'falcon-body.png')
     texture('tempest-body.png','553a4a28e7a8e82f',256,256)
     texture('volley.png','6cf821fd7eb93486',256,256)
     texture('lightning.png','43c47bdcb106825c',256,256)
@@ -16,6 +19,7 @@ def export_field():
     image=astc(source('tyrant-body.png','8652fbbd94f1d6ea'),512,512,(8,8))
     image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).convert('RGB').save(out/'tyrant-body.png')
     for name,model,key in [
+        ('sprite','5c76a6ebce2d5163','8b50ad2179e08829'),
         ('cheetah','7792b108c50c9d9c','a324626891ca54c2'),
         ('cub','cc094be3dee03542','89e475e13b998293'),
         ('lizard','2278a0c230a45377','3c22da9f2eb6e334'),
@@ -24,7 +28,7 @@ def export_field():
         ('piglet','d2367fac00ba4537','3aef7e3d680e214a'),
         ('firebeak','bfad29b30d15a47e','cfde1e3d3dcabf7f'),
         ('spiketail','e1cd7d8c9376e2e4','49d035fdfbb00c31'),
-        ('vanguard','e63fda62f4fe708c','a324626891ca54c2'),
+        ('vanguard','e63fda62f4fe708c','84c1cdeb5653b65d'),
         ('warrior0','edc398b41f3a9f41','06256bd994335989'),
         ('warrior1','0ea7e94fdc1c1084','5bc0a4702911502f'),
         ('wizard0','1174217f23e9f206','23ababc511f0c50a'),

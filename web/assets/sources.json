@@ -1407,6 +1407,34 @@
     "key": "1fece6c9ed60d48c",
     "sha256": "a8325258e251a640876105b1d60bdaa0ff8c0e3dc629ab3dd66e5d998411554c"
   },
+  "falcon-rig": {
+    "key": "9c03caff8e6ad74d",
+    "sha256": "19e75a42f39909e571cfa402acbf676a8783b3265ccb34cc45b95cbd916b0d3f"
+  },
+  "falcon.json": {
+    "key": "5e88650d0c4ecc43",
+    "sha256": "07aa1ef5059bba77d14afe288136db9acf3008a2b18bcf6d5089414c31909cc0"
+  },
+  "falcon-idle.json": {
+    "key": "a67c0626f4cb6584",
+    "sha256": "6151f2bea8b43ab767a2250036290919eb7e56745700323bdf21b7d753e66ec7"
+  },
+  "falcon-run.json": {
+    "key": "aee7adad7c77d99c",
+    "sha256": "f9fd709e3888968016327f47b597724fa08e38063836ab4d2c343207d9063ded"
+  },
+  "falcon-dead.json": {
+    "key": "d0309c950266c93a",
+    "sha256": "359790e4f603a6d5ecc464f1676811eac5a2241fada7d603785810fd52f8de57"
+  },
+  "falcon-stun.json": {
+    "key": "ba36130ea81b8839",
+    "sha256": "aec443c04d33deac90cf01c0f13caf08dc8cba3fac80f4755a3e7463589924b3"
+  },
+  "falcon-body.png": {
+    "key": "92c294130072e744",
+    "sha256": "98c4eb61bc73c9a53544eedeeddd204ee678f5fddb546802fecc2b7d5952027a"
+  },
   "tempest-body.png": {
     "key": "553a4a28e7a8e82f",
     "sha256": "7020a66c8069bd98ff8fa87dc467cf4b8ddac05a0d389a8ddc4fa60088e78282"
@@ -1502,6 +1530,26 @@
   "tyrant-body.png": {
     "key": "8652fbbd94f1d6ea",
     "sha256": "ed0b1db7c999abaa72ff1f8063a0c5152d6537763bd6707ea88346ac13c9ef1f"
+  },
+  "sprite-rig": {
+    "key": "7a62612ca84cc019",
+    "sha256": "2bff43751ff3a0373dd51baea7e31f409ef0490e5512e98522e04c0425cab0d7"
+  },
+  "sprite.json": {
+    "key": "5c76a6ebce2d5163",
+    "sha256": "12781b16409a3db8bb228be4ca0dfba336cd3633b5427295d12979c3650a1674"
+  },
+  "sprite-idle.json": {
+    "key": "4c1f756c1ed14f40",
+    "sha256": "d1488e1d40d06a4a6823fa7677f5a5cd6f589f837ac981fdb6095a1c802c1fb2"
+  },
+  "sprite-dead.json": {
+    "key": "97bb6ca525b3dd05",
+    "sha256": "aa2642f87decdda099541484c1f687b4b503bab3e352fd31a4f7739602286be9"
+  },
+  "sprite-body.png": {
+    "key": "8b50ad2179e08829",
+    "sha256": "7730f552638f610f0e990ea7daf775e3c88416ba65676b52f55973aa79449e29"
   },
   "cheetah-rig": {
     "key": "0a6ba5e0d8b6a0be",
@@ -1780,8 +1828,8 @@
     "sha256": "0c652825749909b3e5aae60218712d74bda6e77a96f367629b40648724a09047"
   },
   "vanguard-body.png": {
-    "key": "a324626891ca54c2",
-    "sha256": "33e50fd68db5b871f7c003ba7c09ed8006da0ea6e25c19dd7e8a344455f6b11e"
+    "key": "84c1cdeb5653b65d",
+    "sha256": "b56a2b75181f98558d04ee6bdc7d6b85684003cdf184bb4b2089a5a777564413"
   },
   "warrior0-rig": {
     "key": "6e21ababbc239dd2",

@@ -358,5 +358,15 @@
     "Atk1": "c10fb1c9b3376a5b",
     "Stun": "456bcefa77f554b9",
     "Dead": "38fcfb4c6a3d208d"
+  },
+  "falcon": {
+    "Idle": "a67c0626f4cb6584",
+    "Run": "aee7adad7c77d99c",
+    "Dead": "d0309c950266c93a",
+    "Stun": "ba36130ea81b8839"
+  },
+  "sprite": {
+    "Idle": "4c1f756c1ed14f40",
+    "Dead": "97bb6ca525b3dd05"
   }
 }
