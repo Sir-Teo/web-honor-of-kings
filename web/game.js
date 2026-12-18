@@ -1,4 +1,5 @@
 import {reach,shape} from './aim.js'
+import {setupJungle,claimWild,jungleTarget} from './jungle.js'
 import {concealed} from './vision.js'
 import {setupRiver,riverPhase,riverTick,stormTick,claimBoss,lightning,bossName} from './river.js'
 import {castKit,scatter,keenFeathers,thunderAttack,restore,iceShield,mechHit,dist} from './kits.js'
@@ -53,15 +54,7 @@ export class Match{
       })
     }
     this.heroes=this.units.filter(u=>u.hero)
-    this.camps=[]
-    for(const side of [0,1]){
-      for(const [buff,x,y] of [['azure',26,48],['crimson',52,79]]){
-        const spawn=side?{x:100-x,y:100-y}:{x,y}
-        const camp=this.add(2,'golem',spawn,3300,130,3.5)
-        Object.assign(camp,{buff,side,spawn,hp:0,deadUntil:30,interval:1.4})
-        this.camps.push(camp)
-      }
-    }
+    setupJungle(this)
     setupRiver(this)
     this.defenses=this.units.filter(buildings)
     this.bases=this.units.filter(u=>u.kind==='base')
@@ -209,6 +202,7 @@ export class Match{
     if(v.buff){
       if(!u.hero||v.returning)return
       v.aggro=u
+      if(v.wild)for(const mate of v.wild.pack)if(mate.hp&&!mate.returning)mate.aggro=u
       if(v.boss&&u.primalUntil>this.time)damage*=.4
     }
     if(v.invulnerable>this.time||!alive(v)||this.winner!==null||(!pure&&!magic&&v.immune>this.time))return
@@ -318,7 +312,7 @@ export class Match{
     }
     if(v===this.player||v===this.input.order?.target)this.input.order=null
     // Keep the visible form for its final animation, independent of combat buffs.
-    if(v.hero)v.defeat={at:t,armored:v.armorUntil>t,legacy:v.legacyUntil>t,visible:!this.concealed(v,this.player.team)}
+    if(v.hero||v.wild)v.defeat={at:t,armored:v.armorUntil>t,legacy:v.legacyUntil>t,visible:!this.concealed(v,this.player.team)}
     v.volley=null;v.resolve=0;v.legacyUntil=0;v.rising=0
     v.flux=null;v.bomb?.()
     if(v.armorHealth){v.max-=v.armorHealth;v.armorHealth=0;v.armorUntil=0}
@@ -328,6 +322,7 @@ export class Match{
       this.objectives.push({time:this.time,team:u.team,name,lane:v.lane,by:u.hero?.name||(u.vanguard?'Vanguard':'Minions')})
     }
     if(v.buff){
+      if(v.wild)return claimWild(this,u,v)
       this.cue(v,v.buff+"-dead")
       if(v.boss)return claimBoss(this,u,v)
       v.deadUntil=this.time+90
@@ -360,7 +355,7 @@ export class Match{
       }
       for(const hero of contributors)if(hero!==killer)hero.assists++
       v.attackers.clear()
-      this.notice((killer?.hero.name||(u.boss?bossName(u):u.buff?'Golem':u.kind))+' defeated '+v.hero.name)
+      this.notice((killer?.hero.name||(u.boss?bossName(u):u.wild?.name||(u.buff?'Golem':u.kind)))+' defeated '+v.hero.name)
     }else if(v.kind==='tower'){
       for(const m of this.enemies(v,v.range))if(m.kind==='minion'){
         m.siegeSlow=this.time+3;m.siegeSpeed=1-.3*(4-v.tier)
@@ -389,7 +384,7 @@ export class Match{
       u.next=t+(u.next-t)/(1+(u.outburst>t?2*u.intensity:.15))
       u.busy=Math.min(u.busy,u.next)
     }
-    if(u.hero||u.buff)this.cue(u,(u.buff||u.hero.id)+'-attack')
+    if(u.hero||u.buff&&!u.wild)this.cue(u,(u.buff||u.hero.id)+'-attack')
     if(u.hero?.id===153)this.reveal(u)
     if(u.slam>t){
       u.slam=0
@@ -762,9 +757,10 @@ export class Match{
     const t=this.time
     if(!alive(u)){
       if(t<u.deadUntil)return
-      u.max=3300+Math.floor((t-30)/30)*320
-      Object.assign(u,u.spawn,{hp:u.max,aggro:null,returning:false,action:'Idle'})
-      this.cue(u,u.buff+'-born')
+      const growth=Math.floor((t-30)/30)
+      u.max=u.wild?Math.round(u.wild.base*(1+growth*.08)):3300+growth*320
+      Object.assign(u,u.spawn,{hp:u.max,aggro:null,returning:false,action:'Idle',defeat:null})
+      if(!u.wild)this.cue(u,u.buff+'-born')
     }
     const enemy=u.aggro
     if(enemy&&(!alive(enemy)||dist(enemy,u.spawn)>12||dist(u,u.spawn)>9)){
@@ -790,8 +786,7 @@ export class Match{
     }
     if(u.hero?.lane==='Jungle'){
       if(!u.camp?.hp||u.camp.returning){
-        const objective=u.hp>u.max*.65&&this.bosses.filter(alive).sort((a,b)=>dist(u,a)-dist(u,b))[0]
-        u.camp=objective||this.camps.find(c=>c.side===u.team&&alive(c)&&!c.returning)
+        u.camp=jungleTarget(this,u)
       }
       if(u.camp&&dist(u,u.camp)>6){
         this.walk(u,dir(u,waypoint(u,u.camp)),dt)

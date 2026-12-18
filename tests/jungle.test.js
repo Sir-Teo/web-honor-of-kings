@@ -1,10 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {heroes,teamFor} from '../web/heroes.js'
 import {open} from '../web/nav.js'
 
-test('every pick has all five roles, and both bot junglers can clear both camps',()=>{
+test('every pick has all five roles, and both bot junglers can clear all seven camps per side',()=>{
   for(const h of heroes)assert.equal(new Set(teamFor(h).map(u=>u.lane)).size,5)
   const g=new Match(heroes[0])
   for(let i=0;i<3600;i++)g.tick(1/30)
@@ -51,4 +52,53 @@ test('crimson attacks stack slow twice and burn for two ticks',()=>{
   for(let i=0;i<62;i++)g.tick(1/30)
   assert.equal(c.hp,before-140)
   assert.equal(c.burn,null)
+})
+
+test('eight jungle models have their own APK skeleton, texture and combat tracks',()=>{
+  const json=file=>JSON.parse(readFileSync('web/assets/'+file+'.json'))
+  const source=json('sources'),g=new Match(heroes[0])
+  const wild=g.camps.filter(u=>u.wild)
+  assert.equal(wild.length,18)
+  assert.equal(new Set(wild.map(u=>u.wild.pack)).size,10)
+  const ids=new Set(wild.map(u=>u.buff))
+  assert.equal(ids.size,8)
+  for(const id of ids){
+    const {nodes,parts}=json(id)
+    assert.ok(source[id+'-body.png'].key&&source[id+'-rig'].key)
+    assert.ok(parts.length&&parts.every(part=>part.bones.every(k=>nodes[k])))
+    for(const action of ['idle','run','atk1','stun','dead']){
+      const {rows,tracks}=json(id+'-'+action)
+      assert.ok(tracks.length&&tracks.every(([key])=>nodes[key]))
+      assert.ok(rows.length>1&&rows.every(row=>row.every(Number.isFinite)))
+    }
+  }
+})
+
+test('ordinary camps share aggression and respawn only after the last member falls',()=>{
+  const g=new Match(heroes[0]),p=g.player
+  const [a,b,c]=g.camps.find(m=>m.buff==='boar').wild.pack
+  g.bot=()=>{};g.wave=Infinity
+  g.time=29;g.tick(.5)
+  assert.equal(a.hp,0)
+  g.tick(.5)
+  Object.assign(p,a.spawn)
+  const gold=p.gold
+  g.hurt(p,b,b.hp)
+  assert.equal(p.gold,gold+19)
+  assert.equal(a.aggro,p)
+  assert.equal(c.aggro,p)
+  assert.equal(p.piglet,undefined)
+  assert.equal(b.deadUntil,Infinity)
+  g.time=109;g.golem(b,0)
+  assert.equal(b.hp,0)
+  g.hurt(p,a,a.hp)
+  g.hurt(p,c,c.hp)
+  assert.equal(p.gold,gold+78)
+  assert.deepEqual(g.score,[0,0])
+  for(const u of [a,b,c]){
+    assert.equal(u.deadUntil,179)
+    g.time=178;g.golem(u,0);assert.equal(u.hp,0)
+    g.time=179;g.golem(u,0)
+    assert.ok(u.hp===u.max&&u.hp>u.wild.base&&!u.defeat&&!u.aggro)
+  }
 })

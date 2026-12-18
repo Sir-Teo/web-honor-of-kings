@@ -68,8 +68,8 @@ export async function field(root,game,report=()=>{}){
           body.legacyClips={}
           await Promise.all(['Dead','Stun','Idle','Run','Atk1','Atk2','Atk4','Spell1','Spell2','Spell3'].map(async a=>body.legacyClips[a]=await motion('legacy',a)))
         }
-        await Promise.all(['Idle',u.boss?'Spell1':'Run','Atk1',...(id===110?['Spell3_2','Spell3_3','Spell3_4']:[]),...(id===537?['Atk2','Atk4']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===167?['Atk4_2']:[]),...(u.hero?['Dead','Stun',...[0,1,2].map(i=>action(u.hero,i))]:[])].map(async a=>body.clips[a]=await motion(id,a)))
-        body.scale.multiplyScalar(u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.buff?1.5:1.25)
+        await Promise.all(['Idle',u.boss?'Spell1':'Run','Atk1',...(id===110?['Spell3_2','Spell3_3','Spell3_4']:[]),...(id===537?['Atk2','Atk4']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===167?['Atk4_2']:[]),...(u.hero||u.wild?['Dead','Stun']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
+        body.scale.multiplyScalar(u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.wild?1.2:u.buff?1.5:1.25)
         models.set(u,body);scene.add(body)
       })
     ]
@@ -140,7 +140,7 @@ export async function field(root,game,report=()=>{}){
         const facing=u.volley?.end>t?u.volley.direction:u.face
         m.rotation.y=Math.atan2(facing.x,facing.y)
         if(m.clips){
-          const stunned=u.hero&&u.stun>t
+          const stunned=(u.hero||u.wild)&&u.stun>t
           let a=defeat?'Dead':stunned?'Stun':t<u.busy?u.action:u.moving?'Run':'Idle'
           if(u.hero?.id===193){
             const armored=defeat?defeat.armored:u.armorUntil>t
@@ -188,7 +188,7 @@ export async function field(root,game,report=()=>{}){
     }
     for(const u of game.units){
       if(hidden.has(u))continue
-      const color=u.boss?'#edbaff':u.buff?(u.buff==='azure'?'#63baff':'#ff8849'):u===player?'#a9ff6b':colors[u.team],small=u.kind==='minion'
+      const color=u.boss?'#edbaff':u.wild?'#f2ce81':u.buff?(u.buff==='azure'?'#63baff':'#ff8849'):u===player?'#a9ff6b':colors[u.team],small=u.kind==='minion'
       if(!u.hero)radar.marker(u,color)
       const [x,y]=screen(u)
       if(x< -100||x>w+100||y< -100||y>h+140)continue
@@ -213,16 +213,17 @@ export async function field(root,game,report=()=>{}){
           ctx.beginPath();ctx.moveTo(x,y-3*s);ctx.lineTo(px,py);ctx.strokeStyle='#ff4e42bb';ctx.lineWidth=2;ctx.stroke()
         }
       }
-      const width=small?1.7*s:Math.max(48,Math.min(105,s*5))
-      const barY=y-(u===game.storm?7.1:u.boss?6.4:u.shadowVanguard?(u.flight?5.7:4.6):u.vanguard?3.3:small?(u.siege?2.1:1.4):u.buff?3.2:u.hero?2.55:4.15)*s-8
+      if(u.wild?.small&&u.hp===u.max&&!u.aggro)continue
+      const width=u.wild?(u.wild.small?1.45:2.45)*s:small?1.7*s:Math.max(48,Math.min(105,s*5))
+      const barY=y-(u===game.storm?7.1:u.boss?6.4:u.shadowVanguard?(u.flight?5.7:4.6):u.vanguard?3.3:u.wild?(u.wild.small?1.25:2.25):small?(u.siege?2.1:1.4):u.buff?3.2:u.hero?2.55:4.15)*s-8
       drawHealth(ctx,u,x,barY,width)
       if(u.kind==='tower'&&u.stun>t){
         ctx.font='bold 12px HoK';ctx.textAlign='center';ctx.fillStyle='#a9efff'
         ctx.fillText('Disabled · '+Math.ceil(u.stun-t)+'s',x,barY-5)
       }
-      if(u.buff){
+      if(u.buff&&!u.wild?.small){
         ctx.font='bold 12px HoK';ctx.textAlign='center';ctx.fillStyle='white'
-        ctx.fillText((u.boss?bossName(u):(u.buff==='azure'?'Azure':'Crimson')+' Golem')+' · '+Math.ceil(u.hp),x,barY-5)
+        ctx.fillText((u.boss?bossName(u):u.wild?u.wild.name:(u.buff==='azure'?'Azure':'Crimson')+' Golem')+' · '+Math.ceil(u.hp),x,barY-5)
       }
     }
     radar.frame(cx,cy,w/s,h/s/aspect)
