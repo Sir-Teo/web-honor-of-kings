@@ -3,15 +3,16 @@ import {equipment} from './shop.js'
 import {art} from './heroes.js'
 
 const key='hok.preferences'
-export const settings={quality:'standard',target:'default',sound:true,numbers:true,auto:true,order:-1}
+export const settings={quality:'standard',target:'default',sound:true,numbers:true,auto:true,order:-1,builds:{}}
 try{
   const saved=JSON.parse(localStorage.getItem(key))
   for(const k of Object.keys(settings)){
     if(typeof saved?.[k]===typeof settings[k])settings[k]=saved[k]
   }
 }catch{}
+if(!settings.builds||Array.isArray(settings.builds))settings.builds={}
 soundEnabled(settings.sound)
-function save(){
+export function save(){
   try{localStorage.setItem(key,JSON.stringify(settings))}catch{}
 }
 
@@ -62,5 +63,5 @@ export function lobby(root,dialog,pick,draft,help){
     form.querySelector('[type=button]').onclick=()=>dialog.close()
     dialog.showModal()
   }
-  $('#equipment').onclick=()=>equipment(dialog,settings,{onSave:save,onClose:()=>dialog.close()})
+  $('#equipment').onclick=()=>equipment(dialog,settings,{hero:pick,onSave:save,onClose:()=>dialog.close()})
 }

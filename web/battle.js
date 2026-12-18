@@ -2,7 +2,8 @@ import {shape} from './aim.js'
 import {loading,scoreboard,time} from './match-ui.js'
 import {commonSkills} from './common.js'
 import {sound,stopSounds,voiced,skillAudio} from './audio.js'
-import {settings} from './lobby.js'
+import {buildFor,recommend,purchase,items} from './equipment.js'
+import {settings,save} from './lobby.js'
 import {equipment} from './shop.js'
 import {Match,unit} from './game.js'
 import {field} from './field.js'
@@ -23,6 +24,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   root.innerHTML=`<canvas id="world"></canvas><canvas id="overlay"></canvas>
     <canvas id="mini" aria-label="Hold and drag to look around the battlefield" width="240" height="240"></canvas>
     <button id="shop" aria-label="Equipment"></button>
+    <button id="quick" hidden></button>
     <button id="score" aria-label="Scoreboard"></button><button id="pause" aria-label="Pause"></button>
     <div id="stick"><img src="assets/stick.png"></div>
     <div id="cancelCast" hidden>Cancel</div>
@@ -103,14 +105,35 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   }
   function options(){
     menu('Paused'+(p.maxMana?' · '+Math.floor(p.mana)+' / '+p.maxMana+' MP':pick.id===105?' · Battle Spirit '+Math.floor(p.spirit)+'%':''),
-      (desktop()?'<p>WASD to move. Right-click terrain to walk or an enemy to chase and attack. X stops the order. Hold left click or Space to attack. Hold Q, E, R or G to aim and release to cast. Right-click or Esc cancels.</p>':'')+'<p>Clear the towers in one lane to expose the enemy crystal. Stay behind your minions to avoid tower fire.</p>'+pick.skills.map(([n,c,d],i)=>`<p class="summary">${skillIcon(pick,i)}<b>${'QER'[i]} · ${n}</b> &nbsp; Rank ${p.ranks[i]} · ${+g.cooldown(p,i).toFixed(2)}s${p.maxMana?' · '+pick.cost[i]+' MP':''}<br>${d}</p>`).join('')+`<p><b>G · ${spell.name}</b> &nbsp; ${spell.cd}s<br>${spell.description}</p>${shadow?'<p><b>T · Shadow</b> &nbsp; 24s<br>Fade for 1.5s to enter stealth. Attacking or staying near enemy heroes for 3 seconds reveals you.</p>':''}`,
+      (desktop()?'<p>WASD to move. Right-click terrain to walk or an enemy to chase and attack. X stops the order. Hold left click or Space to attack. Hold Q, E, R or G to aim and release to cast. Right-click or Esc cancels. V buys the suggested item. B opens Equipment.</p>':'')+'<p>Clear the towers in one lane to expose the enemy crystal. Stay behind your minions to avoid tower fire.</p>'+pick.skills.map(([n,c,d],i)=>`<p class="summary">${skillIcon(pick,i)}<b>${'QER'[i]} · ${n}</b> &nbsp; Rank ${p.ranks[i]} · ${+g.cooldown(p,i).toFixed(2)}s${p.maxMana?' · '+pick.cost[i]+' MP':''}<br>${d}</p>`).join('')+`<p><b>G · ${spell.name}</b> &nbsp; ${spell.cd}s<br>${spell.description}</p>${shadow?'<p><b>T · Shadow</b> &nbsp; 24s<br>Fade for 1.5s to enter stealth. Attacking or staying near enemy heroes for 3 seconds reveals you.</p>':''}`,
       '<button id="replay">Play again</button><button id="leave">Hero selection</button>')
     dialog.querySelector('#leave').onclick=()=>quit()
     dialog.querySelector('#replay').onclick=again
   }
+  const quick=$('#quick')
+  let suggestion
+  function refreshShop(){
+    $('#shop').innerHTML='Shop<br>'+Math.floor(p.gold)
+    const offer=recommend(p,buildFor(pick,settings.builds))
+    if(offer?.i===suggestion?.i&&offer?.cost===suggestion?.cost)return
+    suggestion=offer
+    quick.hidden=!offer
+    if(!offer)return
+    const item=items[offer.i]
+    quick.title=item.note
+    quick.setAttribute('aria-label',`Buy ${item.name} for ${offer.cost} gold`)
+    quick.innerHTML=`<img src="${item.icon}" alt=""><span>${item.name}<b>${offer.cost} gold</b></span>`
+  }
+  // A second finger tapping while the joystick is held won't emit a click.
+  quick.onpointerup=e=>{
+    if(e.pointerType==='touch'&&!e.isPrimary&&quick.contains(document.elementFromPoint(e.clientX,e.clientY)))quick.click()
+  }
+  quick.onclick=()=>{
+    if(!paused&&suggestion&&purchase(p,suggestion.i))refreshShop()
+  }
   function shop(){
     paused=true;clear();stopSounds()
-    equipment(dialog,settings,{player:p,onClose:resume})
+    equipment(dialog,settings,{player:p,onSave:save,onClose:()=>{refreshShop();resume()}})
   }
   dialog.addEventListener('cancel',e=>{e.preventDefault();resume()},{signal})
   $('#score').onclick=showScores
@@ -229,6 +252,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(['1','2','3'].includes(k))g.upgrade(p,Number(k)-1)
     if(k==='x'){g.input.order=null;stopAim()}
     if(k==='b')shop()
+    if(k==='v'&&!quick.hidden)quick.click()
     if(k==='t')shadow?.click()
     if(k==='f')recall.click()
     if(k==='tab')showScores()
@@ -284,7 +308,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     nextHud=now+100
     if(desktop())updateVitals()
     $('#score').innerHTML=`<b>${g.score[0]}</b> &nbsp; ${time(g.time)} &nbsp; <b>${g.score[1]}</b>`
-    $('#shop').innerHTML='Shop<br>'+Math.floor(p.gold)
+    refreshShop()
     skills.forEach((b,i)=>{
       const extra=g.canRecast(p,i)
       const cd=extra?0:Math.ceil(p.cd[i]-g.time)

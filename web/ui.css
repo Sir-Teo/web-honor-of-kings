@@ -349,3 +349,30 @@ dialog:has(.gallery){padding:0;width:min(900px,94vw)}
 .river-report small,.river-report span{grid-column:1/-1;color:#b9d1e7}
 .river-report b{color:#96e8ff;font-size:.92em;text-align:right}
 .results .river-clock{text-align:center;color:var(--gold);margin:.55em auto 1em}
+
+/* Quick purchases stay beside the shop, above the movement thumb. */
+#quick:not([hidden]){
+  position:absolute;top:calc(clamp(95px,min(18vw,30dvh),220px) + 8px);left:calc(1% + 4.4em);
+  display:flex;align-items:center;gap:.55em;padding:.22em .7em .22em .22em;
+  text-align:left;background:linear-gradient(105deg,#152947fa,#061426d9);
+  border-color:#dab47199;border-radius:.3em
+}
+#quick img{width:2.85em;aspect-ratio:1}
+#quick span{font-size:.9em}
+#quick b{display:block;color:var(--gold)}
+.desktop #quick::after{content:'V';padding:.1em .4em;border:1px solid #8baad4;border-radius:3px;font-size:12px}
+#editBuild{float:right;margin-left:.4em;color:var(--gold);padding:.45em .65em}
+.build:not([hidden]),.slots{display:flex;align-items:center;gap:.38em}
+.build{background:#06152999;padding:.5em 1em;justify-content:center}
+.build select{background:#0e2844;color:white;border:1px solid #8cb7e36b;padding:.45em;font:inherit;max-width:30%}
+.build img,.slots button{width:clamp(29px,min(9vw,10dvh),52px);aspect-ratio:1;display:block}
+.slots button{padding:0}
+.slots [aria-pressed=true]{outline:2px solid var(--gold)}
+.slots img{width:100%}
+#resetBuild{padding:.45em .65em}
+@media(max-width:530px){
+  .build{flex-wrap:wrap;padding:.45em .2em}
+  .slots{order:1;width:100%;justify-content:center}
+  .slots button{width:12vw}
+  .build select{max-width:55%}
+}

@@ -43,6 +43,10 @@ Run `node --test tests/*.test.js` for the simulation and asset tests. With Chrom
 
 ## Equipment
 
+Open Equipment → Edit build, choose a hero, select a slot and pick its replacement. Changes save locally per hero. Reset restores that hero's role defaults. You can also edit the active hero's build from the match shop. Moving boots to a different slot swaps the two items.
+
+During a match, press **V** or tap the item beside the shop to buy it immediately. Quick buy follows the six slots in order, offering affordable components while you save for upgrades. You can keep moving during purchases. Use **B** or tap Shop to pause and browse the full catalog.
+
 Browse 35 items by category in the lobby or open the shop during battle. The price shown in battle already credits owned components. Upgrades consume those components, including duplicate ingredients. Select a bag slot and press Sell to recover 60% of the price. Each role has a separate bot purchase plan.
 
 All item icons come from APK textures. The [item ID and stat reference](https://github.com/chenzhanyi/hok-quickref/blob/main/items.md) and [global physical item guide](https://zilliongamer.com/honor-of-kings/c/physical-items/novice-physical-items-hok/) inform the shop. Prices, recipes, critical hits, defense formulas and ability scaling are provisional. Only listed stat effects are implemented. Advanced item passives are incomplete.
