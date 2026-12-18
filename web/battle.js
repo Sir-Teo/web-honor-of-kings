@@ -402,6 +402,11 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     upgrades[i].dataset.key=i+1
   })
   window.addEventListener('keydown',e=>{
+    if(endingAt!==null&&!e.repeat&&['Escape','Enter',' '].includes(e.key)){
+      e.preventDefault()
+      results()
+      return
+    }
     if(paused||e.metaKey||e.ctrlKey||e.altKey)return
     const k=e.key.toLowerCase()
     if(!recapOpen()&&!e.repeat&&calls.key(k)){e.preventDefault();return}
@@ -475,9 +480,35 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   window.addEventListener('blur',()=>{if(!paused)options()},{signal})
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused)options()},{signal})
   const axis=(a,b)=>Number(held.has(a))-Number(held.has(b))
-  let nextHud=0
+  let nextHud=0,endingAt=null
+  function results(){
+    endingAt=null
+    $('#skipEnding')?.remove()
+    showScores()
+    if(g.winner===0)sound('clear')
+  }
+  function finish(now){
+    recordMatch(g)
+    paused=true
+    clear()
+    stopSounds()
+    if(dialog.open)dialog.close()
+    if(!view.canFinish||matchMedia('(prefers-reduced-motion: reduce)').matches)return results()
+    endingAt=now
+    root.classList.add('ending')
+    root.insertAdjacentHTML('beforeend','<button id="skipEnding">Skip ›</button>')
+    $('#skipEnding').onclick=results
+    $('#skipEnding').focus()
+    view.render(0)
+  }
   function frame(now){
     raf=requestAnimationFrame(frame)
+    if(endingAt!==null){
+      const age=(now-endingAt)/1000
+      if(age>=2.65)results()
+      else view.render(age)
+      return
+    }
     if(paused)return
     const elapsed=Math.min(.16,(now-last)/1000)
     acc+=elapsed;last=now
@@ -519,8 +550,8 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       mini.width=mini.height=mapSize
       mini.getContext('2d').scale(mapSize/240,mapSize/240)
     }
+    if(g.winner!==null)return finish(now)
     view.render()
-    if(g.winner!==null){recordMatch(g);showScores();if(g.winner===0)sound('clear');return}
     if(recapOpen()){
       if(p.hp)resume()
       else dialog.querySelector('.liveRecap header span').textContent=countdown()

@@ -585,6 +585,7 @@ export class Match{
       for(const h of this.heroes)if(h.team===killer?.team&&(h===killer||dist(v,h)<17))h.xp+=160
       return
     }else if(v.kind==='tower'){
+      v.destroyedAt=t
       this.cue(v,'tower-dead')
       for(const m of this.enemies(v,v.range))if(m.kind==='minion'){
         m.siegeSlow=this.time+3;m.siegeSpeed=1-.3*(4-v.tier)

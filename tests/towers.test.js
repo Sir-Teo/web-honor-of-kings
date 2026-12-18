@@ -143,3 +143,14 @@ test('lane bot waits for a wave, advances with cover and retreats under fire',()
   g.bot(u,.05)
   assert.ok(u.x<tower.x-6)
 })
+test('a ruined tower keeps its collapse time and immediately loses targeting',()=>{
+  const {g,p,tower}=push()
+  g.time=45
+  g.hurt(p,tower,1e6)
+  assert.equal(tower.hp,0)
+  assert.equal(tower.destroyedAt,45)
+  assert.equal(g.canFocus(tower),false)
+  g.time=48
+  g.hurt(p,tower,1e6)
+  assert.equal(tower.destroyedAt,45)
+})

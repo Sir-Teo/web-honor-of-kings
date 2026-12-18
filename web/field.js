@@ -33,8 +33,8 @@ const tex=async key=>{
   map.colorSpace=T.SRGBColorSpace
   return map
 }
-async function prop(key){
-  const [part,map]=await Promise.all([fetch('./assets/'+key+'.json').then(r=>r.json()),tex(key)])
+async function prop(key,skin=key){
+  const [part,map]=await Promise.all([fetch('./assets/'+key+'.json').then(r=>r.json()),tex(skin)])
   map.wrapS=map.wrapT=T.RepeatWrapping
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(part.position,3))
@@ -130,9 +130,41 @@ export async function field(root,game,report=()=>{}){
     const jobs=[
       ...[...waveTypes.flatMap(type=>[type+0,type+1]),'vanguard','tempest'].map(prepareMinions),
       landscape(scene,map),
+      tex('luban-glow').then(map=>{
+        const flare=new T.Mesh(new T.PlaneGeometry(),new T.MeshBasicMaterial({
+          map,transparent:true,blending:T.AdditiveBlending,depthWrite:false,depthTest:false
+        }))
+        flare.visible=false
+        flare.renderOrder=100
+        props.flare=flare
+        scene.add(flare)
+      }),
       recallEffects(scene,game).then(draw=>drawRecall=draw),
       active.some(h=>h.id===112)&&lubanEffects(scene,game,camera).then(draw=>drawLuban=draw),
-      ...['tower0','tower1','base0','base1'].map(async k=>props[k]=await prop(k)),
+      ...[0,1].map(async team=>{
+        const id='crystal'+team
+        const [tower,ruin,base,crystal,dead]=await Promise.all([
+          prop('tower'+team),prop('ruin'+team,'ruin'),prop('base'+team),loadBody(id),motion(id,'Dead')
+        ])
+        tower.name='tower'+team
+        ruin.name='ruin'+team
+        tower.castShadow=ruin.castShadow=!!lighting
+        const group=new T.Group()
+        group.add(tower,ruin)
+        props['tower'+team]=group
+        props['base'+team]=base
+        crystal.name=id
+        crystal.visible=false
+        crystal.scale.x=1
+        crystal.dead=dead
+        crystal.traverse(m=>{
+          if(!m.isMesh)return
+          m.material.map.wrapS=m.material.map.wrapT=T.RepeatWrapping
+          m.castShadow=!!lighting
+        })
+        props[id]=crystal
+        scene.add(crystal)
+      }),
       ...[...game.heroes,...game.camps,game.sprite,game.falcon,...game.bosses,game.storm].map(async u=>{
         const id=u.buff||u.hero.id
         const body=await loadBody(id,quality==='high')
@@ -294,14 +326,42 @@ export async function field(root,game,report=()=>{}){
     const center=rig.frame(player,game.input,viewport,dt,assist,pointer)
     cx=center.x;cy=center.y
   }
-  function render(){
+  function render(ending){
     const t=game.time
+    if(ending!=null){
+      const base=game.bases[1-game.winner]
+      const zoom=1-Math.pow(1-Math.min(1,ending/1.15),3)
+      const close=Math.min(w,h)/s/12
+      const wide=Math.min(close,Math.max(1,w/s/24,h/s/aspect/28))
+      camera.zoom=wide+zoom*(close-wide)
+      // Keep the terrain edge outside the shot in both orientations.
+      const halfX=w/(2*s*camera.zoom),halfY=h/(2*s*aspect*camera.zoom)
+      cx=Math.max(halfX,Math.min(100-halfX,base.x))
+      cy=Math.max(halfY,Math.min(100-halfY,base.y-1.3))
+      camera.updateProjectionMatrix()
+      const crystal=props['crystal'+base.team]
+      crystal.visible=true
+      crystal.position.set(base.x,.08,base.y)
+      crystal.rotation.y=Math.atan2(base.face.x,base.face.y)
+      // The break occurs at frame 150. Enter during the last second of wind-up.
+      animate(crystal,crystal.dead,4.05+ending,false,true)
+    }
     hidden.clear()
     for(const u of game.units)if(!u.hp||game.concealed(u,player.team))hidden.add(u)
     ctx.clearRect(0,0,w,h)
     if(renderer){
       camera.position.set(cx,80*aspect,cy+80*tilt)
       camera.lookAt(cx,0,cy)
+      if(ending!=null){
+        const base=game.bases[1-game.winner],flare=props.flare
+        const age=ending-.95
+        flare.visible=age<.65
+        flare.position.set(base.x,2,base.y)
+        flare.quaternion.copy(camera.quaternion)
+        flare.material.color.set(colors[base.team])
+        flare.material.opacity=age<0?(1+age/.95)**3:(1-age/.65)**2
+        flare.scale.setScalar(age<0?8+4*age:16+15*age)
+      }
       lighting?.follow(cx,cy)
       const visible=u=>Math.abs(u.x-cx)<w/2/s+6&&Math.abs(u.y-cy)<h/2/s/aspect+9
       for(const [u,m] of models){
@@ -330,7 +390,7 @@ export async function field(root,game,report=()=>{}){
         let m=models.get(u)
         // The body can finish its animation while bars, radar and aiming ignore it.
         const defeat=!u.hp&&u.defeat
-        if(hidden.has(u)&&!defeat?.visible){if(m)m.visible=false;continue}
+        if(hidden.has(u)&&!defeat?.visible&&u.kind!=='tower'){if(m)m.visible=false;continue}
         if(!m){
           if(!visible(u))continue
           m=u.skin?pools[u.skin].acquire():props[u.kind+u.team].clone()
@@ -349,6 +409,16 @@ export async function field(root,game,report=()=>{}){
         if(!u.nimbus)m.position.y+=elevation(u,t)
         const facing=u.claw?.face||u.mechSpin?.face||u.hurricane?.face||(u.volley?.end>t?u.volley.direction:u.face)
         m.rotation.y=Math.atan2(facing.x,facing.y)
+        if(u.kind==='tower'){
+          const [tower,ruin]=m.children
+          const age=u.hp?0:Math.max(0,t-(u.destroyedAt??t-.44))
+          tower.visible=u.hp>0||age<.44
+          ruin.visible=!u.hp
+          if(!u.hp&&tower.visible){
+            tower.position.y=-5.5*(age/.44)**2
+            tower.rotation.z=.28*age/.44
+          }
+        }
         if(m.clips){
           const stunned=m.clips.Stun&&u.stun>t
           let a=defeat?'Dead':stunned?'Stun':t<u.busy?u.action:u.moving?'Run':'Idle'
@@ -447,6 +517,7 @@ export async function field(root,game,report=()=>{}){
       drawRecall(hidden,visible)
       drawLuban?.(visible)
       renderer.render(scene,camera)
+      if(ending!=null)return
     }else{
       const [x,y]=screen({x:0,y:0})
       ctx.drawImage(map.image,0,0,map.image.width,map.image.height,x,y,100*s,100*s*aspect)
@@ -973,5 +1044,5 @@ export async function field(root,game,report=()=>{}){
   function aim(x,y){
     return {x:(x-w/2)/s+cx-player.x,y:(y-h/2)/(s*aspect)+cy-player.y}
   }
-  return {render,resize,dispose,pickEnemy,aim,positionCamera,groundDelta,cameraCenter}
+  return {render,canFinish:!!renderer,resize,dispose,pickEnemy,aim,positionCamera,groundDelta,cameraCenter}
 }

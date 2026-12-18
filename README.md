@@ -195,6 +195,8 @@ The eight additional models and their idle, run, attack, stun and defeat animati
 
 ## Tower behavior
 
+Destroyed towers disappear from targeting immediately. In WebGL the tower tips and sinks over 0.44 seconds, leaving its team's damaged tower mesh on the lane. Both ruins come from the supplied 12.1.1.10 APK. The fall is timed in the browser and the texture assignments are approximate, especially for the intact red tower.
+
 Tower shields, target changes on aggression, damage escalation and minion slows follow the [outer](https://crypto-monsters.jp/otom-lingbao/en/field/tower-1/), [middle](https://crypto-monsters.jp/otom-lingbao/en/field/tower-2/) and [high ground](https://crypto-monsters.jp/otom-lingbao/en/field/tower-3/) tower descriptions. A green ring means the tower is firing at another unit. A red ring, line and rotating marker mean the defense has targeted you. Lane bots wait for minion cover and back away when targeted. The marker and bolts reuse effects from the supplied APK. Their placement, size and timing are approximations.
 
 Open **Objectives** from the score to see the remaining health of both teams’ outer, inner and high ground towers, followed by the crystals. A dash indicates a destroyed tower. The [crystal guide](https://crypto-monsters.jp/otom-lingbao/en/field/crystal/) gives an out-of-combat recovery rate of 55 HP per second. This build assumes five seconds without firing or taking damage before recovery starts. Structure health, attack power and shield decay are provisional.
@@ -214,6 +216,10 @@ After 10:00, landing the final hit on the Shadow Overlord also unlocks a single 
 At 20:00, the Tempest Dragon replaces both river bosses in a randomly chosen pit. It returns three minutes after defeat. The [jungle monster guide](https://esports.gg/news/honor-of-kings/hok-jungle-monster/) and [boss timeline](https://crypto-monsters.jp/otom-lingbao/en/guide/goal-field-zukan/) inform its team gold, Primal Bond penalty, lightning, shield growth and five-second tower disruption. The browser build uses a provisional 90-second Storm Awakening, three Tempest Vanguard waves, a three-second lightning interval and five-second recovery and healing penalty timers. Tempest Vanguards use a separate APK texture with the standard Vanguard rig. The dragon uses APK DaLong sounds as an approximation. The dragon’s two extra effect meshes are omitted.
 
 ## Match screens
+
+When a crystal falls, the browser saves the result immediately and freezes play. The camera moves in on the defeated base for 2.65 seconds. Each side uses its own 3D crystal and the 4.05–6.70 second segment of its 30 Hz APK destruction clip. The camera timing and flash are browser adaptations using the APK's Luban glow texture.
+
+Click or tap **Skip** or press Enter, Space or Escape to open the results early. Reduced motion and the non-WebGL fallback open results immediately. Run `node tests/destruction.cjs` against the local server to check tower ruins, both crystals, touch and keyboard skipping, reduced motion and match recording.
 
 The loading screen shows the selected heroes and common skills. Its progress bar counts completed battlefield preparation jobs, including models, animations and terrain. Portraits use the supplied card art where available and square APK icons for the remaining heroes.
 

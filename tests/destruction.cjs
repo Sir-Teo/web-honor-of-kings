@@ -1,0 +1,69 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+async function run(){
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  try{
+    for(const [width,height,team,reduced] of [[1280,720,1],[844,390,0],[390,844,1],[320,568,0,true]]){
+      const touch=width!==1280
+      const p=await browser.newPage({viewport:{width,height},hasTouch:touch,reducedMotion:reduced?'reduce':'no-preference'})
+      const errors=[]
+      p.on('pageerror',e=>errors.push(e.message))
+      p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+      p.setDefaultTimeout(9000)
+      const press=sel=>touch?p.tap(sel):p.click(sel)
+      for(const key of ['battle','field'])await p.route('**/'+key+'.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text())
+          .replace('const age=(now-endingAt)/1000','const age=window.phase??0')
+          .replace('renderer.render(scene,camera)','window.models=models;window.crystal=props["crystal"+(1-game.winner)];window.rendered=ending;renderer.render(scene,camera)')
+        await route.fulfill({response,body})
+      })
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await press('#play')
+      await p.evaluate(async()=>{
+        const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        Match.prototype.tick=function(dt){
+          window.game=this
+          this.bot=this.defend=()=>{}
+          tick.call(this,dt)
+        }
+      })
+      await press('.confirm button')
+      await p.waitForFunction(()=>window.models&&window.game?.time>.1)
+      await p.evaluate(team=>{
+        window.attacker=game.heroes.find(u=>u.team!==team)
+        window.tower=game.defenses.find(d=>d.team===team&&d.lane===1&&d.tier===3)
+        game.input.camera={x:tower.x,y:tower.y}
+      },team)
+      await p.waitForFunction(()=>models.get(tower)?.visible)
+      await p.evaluate(()=>game.hurt(attacker,tower,1e6))
+      await p.waitForFunction(()=>!models.get(tower).children[0].visible&&models.get(tower).children[1].visible)
+      assert.equal(await p.evaluate(()=>game.canFocus(tower)),false)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/ruin'+width+'.jpg'})
+      await p.evaluate(team=>{
+        for(const d of game.defenses.filter(d=>d.team===team&&d.lane===1).reverse())game.hurt(attacker,d,1e6)
+        game.hurt(attacker,game.bases[team],1e6)
+      },team)
+      if(!reduced){
+        await p.waitForSelector('#skipEnding')
+        const at=await p.evaluate(()=>game.time)
+        assert.equal(await p.evaluate(()=>crystal.name),'crystal'+team)
+        for(const phase of [.72,1.02,1.32,2.32]){
+          await p.evaluate(t=>window.phase=t,phase)
+          await p.waitForFunction(t=>rendered===t&&crystal.visible,phase)
+          if(process.env.CAPTURE)await p.screenshot({path:'.work/end'+width+'-'+phase+'.jpg'})
+        }
+        assert.equal(await p.evaluate(()=>game.time),at)
+        if(touch)await press('#skipEnding')
+        else await p.keyboard.press('Escape')
+      }
+      await p.waitForSelector('#lobby')
+      assert.equal(await p.locator('#skipEnding').count(),0)
+      assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('hok.history.v1')).length),1)
+      assert.deepEqual(errors,[])
+      console.log(width,height,'Tower ruin, crystal and results OK')
+      await p.close()
+    }
+  }finally{await browser.close()}
+}
+run().catch(error=>{console.error(error);process.exitCode=1})
