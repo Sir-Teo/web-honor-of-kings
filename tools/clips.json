@@ -225,5 +225,36 @@
     "Born": "8b3a792c394cbba9",
     "Spell2": "0599824377e82149",
     "Atk2": "97e3f05d25fac2c7"
+  },
+  "110": {
+    "Idle": "165a1fafc4ba5781",
+    "Run": "6a9bad4c78445959",
+    "Atk1": "cfde97b27db2dd1f",
+    "Spell1": "78613c8d6ac50956",
+    "Spell2": "f653abffe49e6f0d",
+    "Spell3_1": "d264970b8004568b",
+    "Spell3_2": "edc891331f4bd2df",
+    "Spell3_3": "aaa0575238d9204c",
+    "Spell3_4": "69174f4d9b079ea3"
+  },
+  "537": {
+    "Idle": "c33de96571a534f9",
+    "Run": "a451435176f60bff",
+    "Atk1": "95ded208a7453ec0",
+    "Spell1": "8c178a559eab038a",
+    "Spell2": "ee69809f3c1c6e8a",
+    "Spell3": "1850e2538ac2e280",
+    "Atk2": "a1533d0ed3d42d54",
+    "Atk4": "dd55ef422fa24115"
+  },
+  "legacy": {
+    "Idle": "279df838159df664",
+    "Run": "b93636844bf87e4b",
+    "Atk1": "f077cb4862ffaadb",
+    "Spell1": "e2c12b16f0bf3b2a",
+    "Spell2": "e978e5f59b6de39b",
+    "Spell3": "d648415b043d5a47",
+    "Atk2": "1f171529ade49ce7",
+    "Atk4": "0066ae30d2183e85"
   }
 }

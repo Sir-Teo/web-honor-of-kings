@@ -362,5 +362,54 @@
     "media": 803445137,
     "sha256": "8df5843a5bcd188cd74aab02ba98184732991ca7ad2f5de1b342c00cc8a0f52d",
     "samples": 59838
+  },
+  "110-0": {
+    "bank": "e8a803a97a401d8a",
+    "event": "Play_Garuda_Skill_A_Cast",
+    "media": 40164168,
+    "sha256": "11da18db04309476513de932376441c0cbe89a2a8f5ade41eb17912f04781518",
+    "samples": 30163
+  },
+  "110-1": {
+    "bank": "e8a803a97a401d8a",
+    "event": "Play_Garuda_Skill_B_Cast",
+    "media": 589745362,
+    "sha256": "4c68062facafaf89d4f7930a7422c13e387e70fccb7b6c09d84998c0036af8a4",
+    "samples": 69730
+  },
+  "110-2": {
+    "bank": "e8a803a97a401d8a",
+    "event": "Play_Garuda_Skill_C_Hit",
+    "media": 961184680,
+    "sha256": "85d958e0eee40f33ff4de910f1a21caa7c409929b124cb535888f7de26f595d4",
+    "samples": 21943
+  },
+  "537-attack": {
+    "bank": "7e38d534ac090bc2",
+    "event": "Play_DiFanLuo_Attack",
+    "media": 1052240423,
+    "sha256": "4255a445db3d980acb4d0fab0c9385b6e4f01d3a6cd29090a3388c4687b64ee8",
+    "samples": 23232
+  },
+  "537-0": {
+    "bank": "7e38d534ac090bc2",
+    "event": "Play_DiFanLuo_Skill_A",
+    "media": 630666922,
+    "sha256": "5508e4b1e19080ca2c570a1bac30a16ee0a04638f0dd730db8dd4c830c01f83c",
+    "samples": 33344
+  },
+  "537-2": {
+    "bank": "7e38d534ac090bc2",
+    "event": "Play_DiFanLuo_Skill_C",
+    "media": 232094396,
+    "sha256": "c51ee26fa76c89c00609addd57d1eea9edb69e0be0b9fa16525797027ef98cf0",
+    "samples": 167104
+  },
+  "537-1": {
+    "bank": "7e38d534ac090bc2",
+    "event": "Play_DiFanLuo_Skill_B",
+    "media": 1006605070,
+    "sha256": "f3405bc14368a26b254c4dffa4712b0c7cd62bf1d75465ac0d35ee4e7ca94809",
+    "samples": 33344
   }
 }

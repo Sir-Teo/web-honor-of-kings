@@ -77,7 +77,8 @@ def decode(d,nodes):
             bindings=[]
             for t in range(n):
                 path,attr,_,_,_,kind,_=read('7I',j+4+t*28)
-                if kind==1:bindings.append((None,0))
+                # Activation and skinned material curves each take one scalar.
+                if kind in (1,137):bindings.append((None,0))
                 elif kind==4 and attr in props:bindings.append((lookup.get(path),attr))
                 else:break
             if len(bindings)!=n:continue
@@ -96,14 +97,14 @@ def decode(d,nodes):
         for lo,step,tag in groups:
             bits=tag>>8 or 16
             kind=tag&255
-            n=4 if kind==1 else 3
+            n=4 if kind==1 else 1 if kind==3 else 3
             if bits==16:
                 for _ in range(n):
                     result.append(lo+step*(data&65535))
                     data>>=16
             else:
                 values=[]
-                for _ in range(3):
+                for _ in range(1 if kind==3 else 3):
                     values.append(lo+step*(data&((1<<bits)-1)))
                     data>>=bits
                 if kind==1:

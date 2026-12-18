@@ -9,15 +9,17 @@ export async function bodyFactory(id) {
   if (!cache.has(id)) cache.set(id, Promise.all([
     fetch('./assets/'+(id==='tempest'?'vanguard':id)+'.json').then(r=>r.json()),
     new T.TextureLoader().loadAsync('./assets/'+id+'-body.png'),
-    id===193?new T.TextureLoader().loadAsync('./assets/193-suit.png'):null
+    id===193?new T.TextureLoader().loadAsync('./assets/193-suit.png'):null,
+    id===110?new T.TextureLoader().loadAsync('./assets/110-wings.png'):null
   ]))
-  const [{nodes,parts},map,suit]=await cache.get(id)
+  const [{nodes,parts},map,suit,wings]=await cache.get(id)
   map.colorSpace=T.SRGBColorSpace
+  if(wings)wings.colorSpace=T.SRGBColorSpace
   if(suit)suit.colorSpace=T.SRGBColorSpace
-  return ()=>instantiate(nodes,parts,map,suit)
+  return ()=>instantiate(nodes,parts,map,suit,wings)
 }
 
-function instantiate(nodes,parts,map,suit){
+function instantiate(nodes,parts,map,suit,wings){
   const group = new T.Group()
   const bones={}
   for(const [key,tr] of Object.entries(nodes)) {
@@ -36,7 +38,9 @@ function instantiate(nodes,parts,map,suit){
     g.setAttribute('skinIndex',new T.Uint16BufferAttribute(part.joints,4))
     g.setIndex(part.index)
     const armored=suit&&part.name.includes('_Suit_')
-    const mesh=new T.SkinnedMesh(g,new T.MeshBasicMaterial({map:armored?suit:map,side:T.DoubleSide}))
+    const wing=wings&&part.name.includes("_Wing")
+    const mesh=new T.SkinnedMesh(g,new T.MeshBasicMaterial({map:wing?wings:armored?suit:map,side:T.DoubleSide}))
+    if(wing){group[part.name.includes("Wing01")?"openWing":"foldedWing"]=mesh;mesh.visible=mesh===group.foldedWing}
     if(suit){group[armored?"suit":"normal"]=mesh;mesh.visible=!armored}
     mesh.bind(new T.Skeleton(part.bones.map(k=>bones[k]),part.bind.map(v=>new T.Matrix4().set(...v))),new T.Matrix4())
     mesh.frustumCulled=false
