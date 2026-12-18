@@ -2015,6 +2015,50 @@
     "key": "9316cedd61050318",
     "sha256": "7da378861b10ecb2a62306064636db68838ab47903dc53096f996073d2653647"
   },
+  "branch-map.png": {
+    "key": "cc7d10891eb66327",
+    "sha256": "f56ac8291b1d6a70328d747e42d0cd0bf7d8b6eebbb6deb22fcdd45e5c93d1b7"
+  },
+  "branch-clash.png": {
+    "key": "d4c8df5706f7df1a",
+    "sha256": "83b650cda4ae541cf4f662c0db493a4167a8c659938a2b3d403edadf378bbf5a"
+  },
+  "branch-clash-blue.png": {
+    "key": "78b0f2a06ae76dd2",
+    "sha256": "ffe3189a52020bde31233e5bc5b94ee25c45c56ee8b61983887a666c00a9eb48"
+  },
+  "branch-mid.png": {
+    "key": "7f80ff19cd5f9c6c",
+    "sha256": "641301641596d96dbfeb1d57c15fb617dea0cd933444e6681428eb2d7eaefddd"
+  },
+  "branch-mid-blue.png": {
+    "key": "e9a3850b9b7b6092",
+    "sha256": "d44171fb1893f080fad9f27e83734cbf6bf10b795b18ded0fe14596dbfa299c3"
+  },
+  "branch-jungle.png": {
+    "key": "9034279bc2a3e712",
+    "sha256": "05006a5f7be288d7d0da755a9671afdbc44e9fc2a8b2d0deac6c10bf6f21727c"
+  },
+  "branch-jungle-blue.png": {
+    "key": "2787477d9539e3b2",
+    "sha256": "313e6980769015e773a79d54a2b95ca82aa9bcb88daf1466ca5e2e4055f67d4e"
+  },
+  "branch-roam.png": {
+    "key": "02de7821906c20b7",
+    "sha256": "11b8ce208818e7121f9a4f913037bc651b1995c2b7f449407c2ef71fad504b9a"
+  },
+  "branch-roam-blue.png": {
+    "key": "d3782a79216c60cc",
+    "sha256": "9dd2ff63849f412fe1a827f3b85c407a193f5c0c3bbe14a2f45dbb24864e1ee7"
+  },
+  "branch-farm.png": {
+    "key": "ed179b899f775fe7",
+    "sha256": "1098ed965be81c8e8159045a864b0c1c1b78a6ad0f0b93eaa1e5af5a0321ceb7"
+  },
+  "branch-farm-blue.png": {
+    "key": "98c4ce3aca42114e",
+    "sha256": "5e52ef8291282bdc2f887a3a37a5cb7da455abd8192c6c81d583b38ea126587f"
+  },
   "archer0-rig": {
     "key": "d7f19bb4e533fec8",
     "sha256": "348742ddf3968c371654ffcee77e18459912131f4c69ae9e2f785b38a06a6a1d"
