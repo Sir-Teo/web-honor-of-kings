@@ -40,7 +40,7 @@ export const heroes=[
   {id:110,cdStep:[.3,.4,3.5],mana:640,cost:[60,40,100],name:'Garuda',role:'Mage',lane:'Mid Lane',hp:3270,atk:167,move:360,range:10,
    skills:[['Arrows of Gold',8.5,'Slow enemies in an arrow formation and strike five times.'],['Golden Winged Blessing',10,'Gain a shield and a burst of speed while damaging nearby enemies.'],['Wings of Judgment',35,'Fire 90 arrows over 5 seconds while moving. Cast again to scatter the rest and suppress nearby equipment attack bonuses.']]},
   {id:537,cdStep:[.3,.3,6],mana:0,cost:[0,0,0],name:'Devara',role:'Fighter',lane:'Clash Lane',hp:3376,atk:172,move:370,range:8,
-   skills:[['Thunderblaze',8,'Dash through enemies and gain a shield. Basic skills empower your next attack.'],['Divine Judgment',8,'Launch lightning that explodes and knocks enemies back. Closer enemies are pushed farther.'],['Millennium Echo',60,'Rise above terrain and call down lightning. Transform for 8 seconds to double Resolve gain and chain ranged attacks.']]}
+   skills:[['Thunderblaze',8,'Dash through enemies and gain a shield. Basic skills empower your next attack.'],['Divine Judgment',8,'Launch lightning that explodes and knocks enemies back. Closer enemies are pushed farther.'],['Millennium Echo',60,'Move over terrain with control immunity for 1.5s. Lightning strikes grant shields and Resolve. For 8s, attacks grant 2 Resolve and ranged attacks chain lightning.']]}
 ]
 export function draftPool(random=Math.random){
   const pool=heroes.slice()
@@ -59,8 +59,10 @@ export const art=h=>'./assets/'+h.id+'.png'
 // Atk2 has a separate combat meaning for Hou Yi and Devara. Lian Po
 // switches to Atk1_Suit for his heavy strike.
 export const mechClips=['Spell1_idle','Spell1_run','Spell1_atk']
+export const thunderClips=Array.from({length:8},(_,i)=>'Atk'+(i+1))
 export function basicAttacks(id){
-  if([105,169,537].includes(id))return ['Atk1']
+  if(id===537)return thunderClips
+  if([105,169].includes(id))return ['Atk1']
   return id===166?['Atk1','Atk2']:['Atk1','Atk2','Atk3']
 }
 export const action=(h,i)=>h.id===114&&i===0?'Spell1_start':h.id===167&&i===1?'Spell2_1':[110,123,142].includes(h.id)&&i===2?'Spell3_1':h.id===105&&i===2?'Spell3_Suit':'Spell'+(i+1)

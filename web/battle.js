@@ -573,6 +573,14 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(warning)$('#buffs').insertAdjacentHTML('beforeend',`<span class="danger">${warning}</span>`)
     if(p.dagger)$('#buffs').insertAdjacentHTML('beforeend',`<span class="danger">Sling ${Math.ceil(p.dagger.until-g.time)}s</span>`)
     if(p.jungle?.limit)$('#buffs').insertAdjacentHTML('beforeend',`<span>Hunter ${p.hunts}/${p.jungle.limit}</span>`)
+    if(pick.id===537){
+      const ready=p.thunderHit>g.time
+      basic.classList.toggle('empowered',ready)
+      basic.setAttribute('aria-label',ready?'Attack · Wish of the Living':'Attack')
+      if(p.rising>g.time)$('#buffs').insertAdjacentHTML('beforeend','<span>Ascending</span>')
+      if(ready)$('#buffs').insertAdjacentHTML('beforeend',`<span>Enhanced ${Math.ceil(p.thunderHit-g.time)}s</span>`)
+      if(g.canRecast(p,0)||g.canRecast(p,1))$('#buffs').insertAdjacentHTML('beforeend','<span>Free cast</span>')
+    }
     if(pick.id===129){
       const ready=p.empowered>g.time
       basic.classList.toggle('empowered',ready)

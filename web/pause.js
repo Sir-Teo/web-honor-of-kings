@@ -1,3 +1,4 @@
+import {thunderDamage,thunderShield,enhancedHeal,enhancedDamage} from './devara.js'
 import {beamShield,cinderSlow,flameDamage} from './angela.js'
 import {dianDamage,rageAttack,chargeRange} from './dian-wei.js'
 import {armorAttack,armorBlock} from './kaizer.js'
@@ -30,6 +31,10 @@ function skillList(g,desktop){
   const skills=h.skills.map(([title,,text],i)=>{
     const rank=p.ranks[i]
     const detail=[rank?'Rank '+rank:'Unlock at Lv. '+(i===2?4:2),+g.cooldown(p,i).toFixed(2)+'s cooldown']
+    if(h.id===537&&rank&&i<2){
+      detail.push(Math.round(thunderDamage(p,i))+' damage')
+      if(!i)detail.push(Math.round(thunderShield(p))+' shield')
+    }
     if(h.id===142&&rank){
       detail.push(Math.round(flameDamage(p,i))+[' first hit',' per pulse',' per strike'][i])
       if(i===1)detail.push(Math.round(cinderSlow(p)*100)+'% slow')
@@ -71,6 +76,8 @@ function stats(g){
   const p=g.player
   const list=[['Health',Math.ceil(p.hp)+' / '+p.max]]
   if(p.maxMana)list.push(['Mana',Math.floor(p.mana)+' / '+p.maxMana])
+  if(p.hero.id===537)list.push(['Thunder Resolve',(p.resolve||0)+' / 6'],
+    ['Enhanced damage',Math.round(enhancedDamage(p))],['Enhanced recovery',Math.round(enhancedHeal(p))+' HP'])
   if(p.hero.id===129){
     list.push(['Mounting Rage','+'+rageAttack(p,g.time)+' attack'],['Attack range',+(p.empowered>g.time?chargeRange(p):p.range).toFixed(2)])
     if(p.outburst>g.time)list.push(['Outburst','+'+200*p.intensity+'% attack speed'])

@@ -1,3 +1,4 @@
+import {thunderClips} from './heroes.js'
 import {shape} from './aim.js'
 import {dist,restore} from './kits.js'
 import {open,travel} from './nav.js'
@@ -9,7 +10,6 @@ export const thunderDamage=(u,i)=>240+48*(u.ranks[i]-1)+.5*(u.magic||0)
 export const thunderShield=u=>360+72*(u.ranks[0]-1)+.055*(u.bonus?.health||0)
 export const enhancedHeal=u=>75+Math.round(75*(u.level-1)/14)+.012*(u.bonus?.health||0)
 export const enhancedDamage=u=>85+Math.round(85*(u.level-1)/14)+.45*(u.magic||0)
-export const thunderClips=Array.from({length:8},(_,i)=>'Atk'+(i+1))
 
 export function thunderAttack(g,u,v,power){
   const t=g.time,melee=dist(u,v)<=3.6,enhanced=u.thunderHit>t&&unit(v),legacy=u.legacyUntil>t

@@ -21,7 +21,7 @@ export const passives={
   118:['Hourglass of Time','Casting a skill grants 65–130 movement speed for 2s, based on your level.'],
   193:['Demon Soul','Basic attacks and the two slashes of Blade Tempest deal 50% more damage against isolated enemies.'],
   110:['Keen Feathers','Basic attacks pierce enemies in a line and deal magic damage. They deal half damage to structures.'],
-  537:['Wish of the Living','Melee attacks strike faster and build Thunder Resolve. At 6 stacks you can recast a basic skill on cooldown.']
+  537:['Wish of the Living','Melee attacks are faster and grant Resolve. Spend 6 Resolve to reuse a basic skill on cooldown. Each basic skill empowers your next attack to heal you and deal area damage.']
 }
 
 export function passiveIcon(h){

@@ -17,7 +17,7 @@ test('Every basic attack track resolves against its selected APK skeleton',()=>{
       assert.ok(clip.rows.length>1&&clip.rows.every(r=>r.length===length&&r.every(Number.isFinite)))
     }
   }
-  assert.equal(extras,35)
+  assert.equal(extras,42)
 })
 
 test('Repeated attacks chain, reset after a break and leave special shots available',()=>{

@@ -1,3 +1,4 @@
+import {thunderEffects} from './thunder-effects.js'
 import {flameEffects} from './flame-effects.js'
 import {leapTarget,chargeRange as dianReach} from './dian-wei.js'
 import {hammerEffects} from './hammer-effects.js'
@@ -19,7 +20,7 @@ import {bossName} from './river.js'
 import {landscape,surface} from './terrain.js'
 import * as T from './lib/three.module.min.js'
 import {fadeBody,bodyFactory,loadBody,motion,animate,setArmor,shieldOrbit} from './models.js'
-import {action,art,basicAttacks,mechClips,dajiEffects} from './heroes.js'
+import {action,art,basicAttacks,mechClips,dajiEffects,thunderClips} from './heroes.js'
 
 const colors=['#5ad5ff','#ff5c60']
 const tex=async key=>{
@@ -70,6 +71,7 @@ export async function field(root,game,report=()=>{}){
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const active=game.heroes.map(u=>u.hero)
+  const thunder=active.some(h=>h.id===537)?thunderEffects(ctx):null
   const fire=active.some(h=>h.id===142)?flameEffects(ctx):null
   for(const hero of active){
     const img=new Image();img.src=art(hero);portraits[hero.id]=img
@@ -133,12 +135,12 @@ export async function field(root,game,report=()=>{}){
         if(id===166)body.orbit=shieldOrbit(body)
         if(id===537){
           body.legacyClips={}
-          await Promise.all(['Dead','Stun','Idle','Run','Atk1','Atk2','Atk4','Spell1','Spell2','Spell3'].map(async a=>body.legacyClips[a]=await motion('legacy',a)))
+          await Promise.all(['Dead','Stun','Idle','Run',...thunderClips,'Spell1','Spell2','Spell3'].map(async a=>body.legacyClips[a]=await motion('legacy',a)))
         }
         if(u.sideObjective){
           const keys=u===game.sprite?['Idle','Dead']:['Idle','Run','Stun','Dead']
           await Promise.all(keys.map(async a=>body.clips[a]=await motion(id,a)))
-        }else await Promise.all(['Idle',u.boss?'Spell1':'Run',...(u.hero?basicAttacks(id):['Atk1']),...(id===129?['Spell4']:[]),...(id===153?['Atk5','Spell3_1','Spell3_2']:[]),...(id===114?mechClips:[]),...(id===142?['Spell3_2','Spell3_3']:[]),...(id===110?['Spell3_2','Spell3_3','Spell3_4']:[]),...(id===105?['Atk1_Suit','Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell2_Idle']:[]),...(id===169?['Atk2']:[]),...(id===537?['Atk2','Atk4']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Atk2_Suit','Atk3_Suit','Spell2_1','Spell2_1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===538?['Spell4_Run','Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3']:[]),...(id===167?['Idle_Home','Run1_01','Home_Stop','Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),...(u.hero||u.wild?['Dead','Stun']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
+        }else await Promise.all(['Idle',u.boss?'Spell1':'Run',...(u.hero?basicAttacks(id):['Atk1']),...(id===129?['Spell4']:[]),...(id===153?['Atk5','Spell3_1','Spell3_2']:[]),...(id===114?mechClips:[]),...(id===142?['Spell3_2','Spell3_3']:[]),...(id===110?['Spell3_2','Spell3_3','Spell3_4']:[]),...(id===105?['Atk1_Suit','Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell2_Idle']:[]),...(id===169?['Atk2']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Atk2_Suit','Atk3_Suit','Spell2_1','Spell2_1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===538?['Spell4_Run','Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3']:[]),...(id===167?['Idle_Home','Run1_01','Home_Stop','Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),...(u.hero||u.wild?['Dead','Stun']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
         body.scale.multiplyScalar(u===game.sprite?2:u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.wild?1.2:u.buff?1.5:1.25)
         if(id===193){
           body.blades=[body.normal,body.suit].map(vortexBlade)
@@ -378,6 +380,7 @@ export async function field(root,game,report=()=>{}){
           }
           if(m.last!==a||legacy!==m.activeForm){m.last=a;m.since=t;m.activeForm=legacy}
           let elapsed=t-(defeat?defeat.at:m.since)
+          if(u.hero?.id===537&&a==='Spell1')elapsed=Math.min(elapsed,17/30-.001)
           if(u.hero?.id===153&&a.startsWith('Spell3_'))elapsed*=a==='Spell3_1'?3:2.7
           if(u.mechJump&&a==='Spell1_atk')elapsed=t-u.mechJump.start
           if(u.claw&&a==='Spell2')elapsed=t-u.claw.start
@@ -404,7 +407,7 @@ export async function field(root,game,report=()=>{}){
             }
           }
           const clip=(legacy?m.legacyClips:m.clips)[a]
-          if(u.hero&&u.attackAt!=null&&(/^Atk[123](_Suit)?$/.test(a)||m.blades&&a.startsWith('Spell2_1'))){
+          if(u.hero&&u.attackAt!=null&&(m.legacyClips&&thunderClips.includes(a)||/^Atk[123](_Suit)?$/.test(a)||m.blades&&a.startsWith('Spell2_1'))){
             const fraction=(t-u.attackAt)/Math.max(.01,u.busy-u.attackAt)
             elapsed=Math.min(.999,fraction)*(clip.rows.length-1)/clip.rate
           }
@@ -663,6 +666,7 @@ export async function field(root,game,report=()=>{}){
         ctx.fillText((u.boss?bossName(u):u.wild?u.wild.name:(u.buff==='azure'?'Azure':'Crimson')+' Golem')+' · '+Math.ceil(u.hp),x,barY-5)
       }
     }
+    thunder?.(game,screen,s,aspect,hidden)
     fire?.(game,screen,s,aspect,hidden)
     // Keep airborne and health labels above the falling stars and petals.
     for(const f of game.fx){

@@ -164,3 +164,36 @@ test('Ranged enhanced attacks heal once without lifesteal and expire their range
   assert.equal(p.resolve,2)
   assert.equal(m.hp,2000-130*.75-p.atk*.5)
 })
+
+test('Divine Judgment detonates at range and is cancelled if the caster dies first',()=>{
+  for(const killed of [false,true]){
+    const {g,p,e}=duel(537)
+    e.y=60
+    g.cast(p,1,{x:1,y:0})
+    g.tick(.8)
+    assert.equal(g.judgments[0].x,64)
+    e.x=64;e.y=50
+    if(killed)g.hurt(e,p,9000)
+    g.tick(.4)
+    assert.equal(g.judgments.length,0)
+    // The kill can grant a level and increase the target’s maximum health.
+    assert.equal(e.max-e.hp,killed?0:240)
+  }
+})
+
+test('Both forms alternate the two clips for each attack style',()=>{
+  for(const legacy of [false,true]){
+    const {g,p,e}=duel(537)
+    p.legacyUntil=legacy?20:0
+    for(let i=0;i<4;i++){
+      for(const extra of [0,4]){
+        e.x=i%2?52:55
+        e.hp=10000
+        p.thunderHit=i>=2?g.time+2:0
+        g.attack(p,e)
+        assert.equal(p.action,'Atk'+(1+i+extra))
+        g.time++
+      }
+    }
+  }
+})

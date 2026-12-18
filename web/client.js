@@ -151,14 +151,17 @@ function draft(library=false){
   const observer=new ResizeObserver(resize)
   observer.observe(stage)
   let press,combo=0,request=0
-  const suitActive=()=>pick.id===193&&performance.now()>=armorAt&&performance.now()<armorAt+8000
+  let legacyPreview=false
+  const formActive=id=>pick.id===id&&performance.now()>=armorAt&&performance.now()<armorAt+8000
   async function previewAttack(){
     if(!renderer)return
     const token=++request,sequence=basicAttacks(pick.id)
-    const suit=suitActive()
-    const clip=await motion(pick.id,sequence[combo++%sequence.length]+(suit?'_Suit':''))
+    const suit=formActive(193),legacy=formActive(537)
+    const clip=await motion(legacy?'legacy':pick.id,sequence[combo++%sequence.length]+(suit?'_Suit':''))
     if(token!==request||!stage.isConnected)return
-    shadowAt=Infinity;followUps=null;if(!suit)armorAt=Infinity;preview=clip;played=performance.now()
+    shadowAt=Infinity;followUps=null;legacyPreview=legacy
+    if(!suit&&!legacy)armorAt=Infinity
+    preview=clip;played=performance.now()
     if(voiced.has(pick.id))sound(pick.id+'-attack')
   }
   stage.onpointerdown=e=>{
@@ -198,13 +201,21 @@ function draft(library=false){
     const armored=now>=armorAt&&now<armorAt+(model.openWing?4570:8000)
     if(model.suit)setArmor(model,armored)
     const alternate=armored&&(!!model.transformed||!!model.openWing)
-    animate(model,alternate?armoredIdle:preview||(armored?armoredIdle:idle),alternate?(now-armorAt)/1000:preview?Math.max(0,t):now/1000,alternate)
+    const showing=preview&&(!model.transformed||legacyPreview===alternate)
+    const clip=showing&&!(alternate&&model.openWing)?preview:armored?armoredIdle:idle
+    animate(model,clip,clip===preview?Math.max(0,t):alternate?(now-armorAt)/1000:now/1000,alternate)
+    if(model.transformed&&model.lastLegacy!==alternate){
+      model.lastLegacy=alternate
+      bio.querySelectorAll('.skills img').forEach((img,i)=>{
+        if(i<2)img.src='assets/skills/537-'+i+(alternate?'-legacy':'')+'.png'
+      })
+    }
     if(pick.id===153)fadeBody(model,1-.64*Math.max(0,Math.min(1,(now-shadowAt)/1500,(4300+shadowAt-now)/500)))
     renderer.render(scene,camera)
   })
   async function select(h){
     const token=++revision
-    shadowAt=Infinity;request++;combo=0;followUps=null;armorAt=Infinity;pick=h;showChoice();turn=-.3;preview=null
+    legacyPreview=false;shadowAt=Infinity;request++;combo=0;followUps=null;armorAt=Infinity;pick=h;showChoice();turn=-.3;preview=null
     root.querySelectorAll('.roster button').forEach((b,i)=>b.setAttribute('aria-pressed',heroes[i]===pick))
     root.querySelector('.roster [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'})
     root.querySelector('.team').innerHTML=library?
@@ -236,13 +247,14 @@ function draft(library=false){
       }
       sound(skillAudio(h.id)?h.id+'-'+i:'select')
       const demo=h.id===142&&i===2?['Spell3_2','Spell3_2','Spell3_3']:i===0?(h.id===114?mechClips:h.id===129?['Spell4']:[]):[]
-      const suit=i<2&&suitActive()
-      const [clip,...follow]=await Promise.all([action(h,i)+(suit?'_Suit':''),...demo].map(a=>motion(h.id,a)))
+      const suit=i<2&&formActive(193),legacy=i<2&&formActive(537)
+      const [clip,...follow]=await Promise.all([action(h,i)+(suit?'_Suit':''),...demo].map(a=>motion(legacy?'legacy':h.id,a)))
       if(job===request&&token===revision&&b.getAttribute('aria-pressed')==='true'){
         followUps=follow.length?follow:null
         leapClip=h.id===129&&i===2?clip:null
         preview=clip;played=performance.now()
-        if(!suit)armorAt=i!==2?Infinity:h.id===193?played+1000:h.id===537?played+1500:h.id===110?played+430:Infinity
+        legacyPreview=legacy
+        if(!suit&&!legacy)armorAt=i!==2?Infinity:h.id===193?played+1000:h.id===537?played+1500:h.id===110?played+430:Infinity
       }
     })
     releaseHero()
