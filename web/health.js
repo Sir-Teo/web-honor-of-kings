@@ -53,6 +53,12 @@ export async function healthBars(game){
     bar(ctx,'Battle_bgHp',-56*k,-17*k,246*k,60*k)
     bar(ctx,'Battle_'+color+'Hp_v44',0,0,hp,16*k)
     bar(ctx,'Battle_whiteHp',hp,0,186*k*shield/total,16*k)
+    if(u.flux?.until>t&&u.flux.damage&&u.team===player.team){
+      const heal=Math.min(u.max-u.hp,u.flux.damage*(u.wounded>t?.125:.25))
+      ctx.globalAlpha=.6
+      bar(ctx,'Battle_greenHp_v44',hp,0,186*k*heal/total,16*k)
+      ctx.globalAlpha=1
+    }
     for(let mark=1000;mark<total;mark+=1000)
       bar(ctx,'Battle_Hpline',Math.round(mark/total*186*k),0,1,16*k)
     if(u.hero.id===537){

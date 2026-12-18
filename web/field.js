@@ -68,6 +68,8 @@ export async function field(root,game,report=()=>{}){
     const img=new Image();img.src=art(hero);portraits[hero.id]=img
   }
   const drawAim=indicators()
+  const hourglass=new Image()
+  if(active.some(h=>h.id===118))hourglass.src='assets/hourglass.png'
   const recallRing=new Image()
   recallRing.src='assets/map-recall.png'
   const dew=new Image()
@@ -163,6 +165,25 @@ export async function field(root,game,report=()=>{}){
       ctx.drawImage(arrow,64*(frame%4),64*Math.floor(frame/4),64,64,
         -scale*1.45,(i*.53-.45)*scale,scale*2,scale*.9)
     }
+    ctx.restore()
+  }
+  function timeZone(center,radius,color,until,duration){
+    const point=screen(center),[x,y]=point
+    const remaining=Math.max(0,until-game.time)
+    const size=Math.max(18,Math.min(32,s*1.7))
+    ctx.save()
+    ctx.globalAlpha=.38
+    drawAim(ctx,point,s,aspect,{kind:'self',reach:radius},null,center)
+    ctx.globalAlpha=.85
+    ring(x,y,s*radius,color,2)
+    ring(x,y,s*radius*remaining/duration,color,3)
+    ctx.globalAlpha=1
+    const bottom=y+s*radius*aspect
+    if(hourglass.naturalWidth)ctx.drawImage(hourglass,x-size-3,bottom-size/2,size,size)
+    ctx.fillStyle='white';ctx.textAlign='left'
+    ctx.font='bold '+Math.max(12,size*.55)+'px HoK'
+    ctx.shadowColor='#081327';ctx.shadowBlur=4
+    ctx.fillText(remaining.toFixed(1)+'s',x,bottom+5)
     ctx.restore()
   }
   function elevation(u,t){
@@ -297,6 +318,10 @@ export async function field(root,game,report=()=>{}){
     }
     const [left,top]=screen({x:0,y:0})
     radar.draw(ctx,left,top,100*s,100*s*aspect)
+    for(const f of game.timeFields){
+      if(f.shot.u.team===player.team||inSight(game,f,player.team))
+        timeZone(f,6,f.shot.color,f.until,5)
+    }
     for(const u of game.heroes){
       if(!u.halberd&&!u.arena)continue
       const center=u.halberd?.to||u.arena.center
@@ -429,6 +454,8 @@ export async function field(root,game,report=()=>{}){
       if(lock===u)ring(x,y,2.3*s,'#ff5544',3)
       else if(order?.target===u||(game.input.attack?game.input.focus:game.input.hover)===u)
         ring(x,y,(u.kind==='minion'?1.1:2.1)*s,order?.target===u?'#ff5544':'#ffcc76',2.5)
+      if(u.bomb)timeZone(u,4,u.bomb.color,u.bomb.until,3)
+      if(u.flux?.until>t)ring(x,y,s*(2+.4*(u.flux.until-t)),'#6bf3ff',2)
       if(u.magma){
         const [mx,my]=screen(u.magma)
         ring(mx,my,6*s,'#ffc35a',2)
@@ -533,6 +560,12 @@ export async function field(root,game,report=()=>{}){
       }
     }
     ctx.globalAlpha=1
+    for(const shot of game.timeShots){
+      if(shot.u.team!==player.team&&!inSight(game,shot,player.team))continue
+      drawShaft(shot,shot.dx,shot.dy,shot.ultimate?3*s:2*s)
+      const [x,y]=screen(shot,1.4),r=shot.ultimate?s:s*.68
+      if(hourglass.naturalWidth)ctx.drawImage(hourglass,x-r,y-r,2*r,2*r)
+    }
     for(const bolt of game.oakBolts){
       if(inSight(game,bolt,player.team))drawShaft(bolt,bolt.v.x,bolt.v.y,2.3*s)
     }

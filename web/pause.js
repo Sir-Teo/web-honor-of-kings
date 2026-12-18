@@ -1,3 +1,4 @@
+import {timeReduction,timeSpeed} from './sun-bin.js'
 import {arcana,summary} from './arcana.js'
 import {roamCooldown} from './roaming.js'
 import {yuTier} from './consort-yu.js'
@@ -44,6 +45,8 @@ function stats(g){
     list.push(['Attack speed bonus',+(100*yuSpeed(p,g.time)).toFixed(1)+'%'],
       ['Oak Bolt charge',+(1/(1+.2*tier)).toFixed(2)+'s'],['Vaulting Shot bolts',tier+1])
   }
+  if(p.hero.id===118)list.push(['Time Flux cooldown reduction',+(100*timeReduction(p)).toFixed(1)+'%'])
+  if(timeSpeed(p,g.time))list.push(['Time skills movement speed','+'+Math.round(timeSpeed(p,g.time))])
   if(p.common==='smite')list.push(['Smite damage',smiteDamage(p)])
   if(p.auraDefense)list.push(['Guardian defenses','+'+Math.round(p.auraDefense)])
   if(p.auraSpeed)list.push(['Agility attack speed','+'+p.auraSpeed+'%'],['Agility cooldown reduction',p.auraSpeed*.75+'%'])
