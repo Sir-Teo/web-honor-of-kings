@@ -1,8 +1,8 @@
 import {passives,passiveIcon} from './passives.js'
 import {commonSkills,recommended} from './common.js'
-import {sound,unlock,stopSounds,skillAudio} from './audio.js'
+import {sound,unlock,stopSounds,skillAudio,voiced} from './audio.js'
 import {lobby,settings,save} from './lobby.js'
-import {heroes,draftPool,teamFor,art,action,skillIcon} from './heroes.js'
+import {heroes,draftPool,teamFor,art,action,skillIcon,basicAttacks} from './heroes.js'
 import {loadBody,motion,animate,setArmor} from './models.js'
 import * as T from './lib/three.module.min.js'
 
@@ -17,7 +17,7 @@ document.addEventListener('click',e=>{
   else sound('button')
 },true)
 function help(){
-  dialog.innerHTML='<h2>5v5 · How to play</h2><p>In hero selection, choose P to read the passive. Tap an enemy portrait in battle to lock attacks. Tap again to release or drag a skill to a portrait to aim it once. Follow allied minions down a lane. Break the towers in order and destroy the red crystal. Use Recovery to restore health and mana over 5 seconds. Taking a hit interrupts it. Recall for 7 seconds to return to your fountain. Stay still and avoid combat. From 1:00, walk over the green Healing Dew behind a friendly outer tower to restore health and mana.</p><p>Jungle camps spawn at 0:30. Clear entire packs for gold and experience. Ordinary camps return 70 seconds after the last kill. Golems return after 90 seconds. Azure restores mana and reduces cooldowns. Crimson adds a slow and burn to attacks. Defeat a hero carrying a buff to steal it.</p><p>Defeat the Fire Falcon in Farm Lane for team gold. From 1:00 to 10:00, defeat the Teleportation Sprite in Clash Lane and enter its circle. Tap Teleport or press P, then choose a friendly tower or minion. Stand still for three seconds.</p><p>At 4:00, defeat Tyrant in the lower river for chain lightning or Overlord in the upper river for two waves of Vanguards. At 10:00, the Shadow Overlord grants its slayer a Vanguard summon. Tap Clash, Mid or Farm, or press 4, 5 or 6 within 60 seconds. Follow the path for damage reduction and stronger attacks on structures. At 20:00 the Tempest Dragon replaces both bosses in one river pit. Defeat it for shields, lightning and Vanguard waves that disable towers.</p><p>Hold and drag the minimap to look around. Allies share vision. Brush hides you until you attack, are scouted or an enemy enters the same patch.</p><p>Drag the left joystick to move. Hold Attack and drag a skill to aim. Release to cast. Drag farther to place area skills at greater range, or release over Cancel to stop. Tap + or press 1, 2, 3 to upgrade a skill. Auto-upgrade spends unused points after six seconds.</p><p>Keyboard and mouse<br>Move with WASD or right-click the ground. Right-click an enemy to chase and attack. Press L to cycle enemy portraits. X stops pursuit and clears your lock. Hold left click or Space to attack in range. With minion and tower buttons enabled, Z targets minions and monsters. C targets exposed structures.<br>Hold Q, E, R or G to aim with the mouse. Release to cast or right-click to cancel. Tap the suggested item or press V to buy it. B opens the shop, F recalls, H uses Recovery, Tab shows scores and Esc pauses.</p><button class="gold">Close</button>'
+  dialog.innerHTML='<h2>5v5 · How to play</h2><p>Tap the hero model or press Space to preview attacks. Drag to rotate. Choose P to read the passive. Tap an enemy portrait in battle to lock attacks. Tap again to release or drag a skill to a portrait to aim it once. Follow allied minions down a lane. Break the towers in order and destroy the red crystal. Use Recovery to restore health and mana over 5 seconds. Taking a hit interrupts it. Recall for 7 seconds to return to your fountain. Stay still and avoid combat. From 1:00, walk over the green Healing Dew behind a friendly outer tower to restore health and mana.</p><p>Jungle camps spawn at 0:30. Clear entire packs for gold and experience. Ordinary camps return 70 seconds after the last kill. Golems return after 90 seconds. Azure restores mana and reduces cooldowns. Crimson adds a slow and burn to attacks. Defeat a hero carrying a buff to steal it.</p><p>Defeat the Fire Falcon in Farm Lane for team gold. From 1:00 to 10:00, defeat the Teleportation Sprite in Clash Lane and enter its circle. Tap Teleport or press P, then choose a friendly tower or minion. Stand still for three seconds.</p><p>At 4:00, defeat Tyrant in the lower river for chain lightning or Overlord in the upper river for two waves of Vanguards. At 10:00, the Shadow Overlord grants its slayer a Vanguard summon. Tap Clash, Mid or Farm, or press 4, 5 or 6 within 60 seconds. Follow the path for damage reduction and stronger attacks on structures. At 20:00 the Tempest Dragon replaces both bosses in one river pit. Defeat it for shields, lightning and Vanguard waves that disable towers.</p><p>Hold and drag the minimap to look around. Allies share vision. Brush hides you until you attack, are scouted or an enemy enters the same patch.</p><p>Drag the left joystick to move. Hold Attack and drag a skill to aim. Release to cast. Drag farther to place area skills at greater range, or release over Cancel to stop. Tap + or press 1, 2, 3 to upgrade a skill. Auto-upgrade spends unused points after six seconds.</p><p>Keyboard and mouse<br>Move with WASD or right-click the ground. Right-click an enemy to chase and attack. Press L to cycle enemy portraits. X stops pursuit and clears your lock. Hold left click or Space to attack in range. With minion and tower buttons enabled, Z targets minions and monsters. C targets exposed structures.<br>Hold Q, E, R or G to aim with the mouse. Release to cast or right-click to cancel. Tap the suggested item or press V to buy it. B opens the shop, F recalls, H uses Recovery, Tab shows scores and Esc pauses.</p><button class="gold">Close</button>'
   dialog.querySelector('button').onclick=()=>dialog.close()
   dialog.showModal()
 }
@@ -26,7 +26,7 @@ function draft(library=false){
   const pool=draftPool()
   root.className='draft'
   root.innerHTML=`<header><button class="back">‹ Lobby</button><button class="browse" aria-haspopup="dialog" aria-label="Browse heroes by lane">${library?'Heroes':'Hero Selection'} ▾</button><button class="help" aria-label="Controls">?</button></header>
-  <div class="stage" aria-label="Drag to turn hero"></div>
+  <div class="stage" role="button" tabindex="0" aria-keyshortcuts="Space" aria-label="Preview basic attack" title="Tap to attack · Drag to rotate"></div>
   ${library?'':'<button id="commonPick" aria-haspopup="dialog" aria-keyshortcuts="G" title="Common skills (G)"></button>'}<aside class="team"></aside><section class="bio"></section>
   <footer><nav class="roster">${heroes.map(h=>`<button><img src="${art(h)}"><span>${h.name}</span></button>`).join('')}</nav>
   <div class="confirm"><button class="gold">${library?'Select hero':'Confirm'}</button><small>5v5 · Battle against AI</small></div></footer>`
@@ -93,6 +93,11 @@ function draft(library=false){
   function draftKeys(e){
     if(dialog.open||e.ctrlKey||e.altKey||e.metaKey)return
     const k=e.key.toLowerCase()
+    if((k===' '&&(e.target===document.body||roster.contains(e.target)||e.target===stage))||(k==='enter'&&e.target===stage)){
+      e.preventDefault()
+      if(!e.repeat)previewAttack()
+      return
+    }
     if(k==='arrowright'||k==='arrowleft'){
       e.preventDefault()
       const i=(heroes.indexOf(pick)+(k==='arrowright'?1:-1)+heroes.length)%heroes.length
@@ -132,7 +137,24 @@ function draft(library=false){
   }
   const observer=new ResizeObserver(resize)
   observer.observe(stage)
-  stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag=e.clientX}
+  let press,combo=0,request=0
+  async function previewAttack(){
+    if(!renderer)return
+    const token=++request,sequence=basicAttacks(pick.id)
+    const clip=await motion(pick.id,sequence[combo++%sequence.length])
+    if(token!==request||!stage.isConnected)return
+    armorAt=Infinity;preview=clip;played=performance.now()
+    if(voiced.has(pick.id))sound(pick.id+'-attack')
+  }
+  stage.onpointerdown=e=>{
+    if(e.button!==0||drag!=null)return
+    stage.setPointerCapture(e.pointerId)
+    press=e;drag=e.clientX
+  }
+  stage.onpointerup=e=>{
+    if(press?.pointerId===e.pointerId&&Math.hypot(e.clientX-press.clientX,e.clientY-press.clientY)<6)previewAttack()
+    press=null
+  }
   stage.onpointermove=e=>{if(drag!=null){turn+=(e.clientX-drag)*.014;drag=e.clientX}}
   stage.onlostpointercapture=()=>drag=null
   let armorAt=Infinity,armoredIdle
@@ -144,12 +166,12 @@ function draft(library=false){
     const armored=now>=armorAt&&now<armorAt+(model.openWing?4570:8000)
     if(model.suit)setArmor(model,armored)
     const alternate=armored&&(!!model.transformed||!!model.openWing)
-    animate(model,alternate?armoredIdle:preview||idle,alternate?(now-armorAt)/1000:preview?t:now/1000,alternate)
+    animate(model,alternate?armoredIdle:preview||idle,alternate?(now-armorAt)/1000:preview?Math.max(0,t):now/1000,alternate)
     renderer.render(scene,camera)
   })
   async function select(h){
     const token=++revision
-    armorAt=Infinity;pick=h;showChoice();turn=-.3;preview=null
+    request++;combo=0;armorAt=Infinity;pick=h;showChoice();turn=-.3;preview=null
     root.querySelectorAll('.roster button').forEach((b,i)=>b.setAttribute('aria-pressed',heroes[i]===pick))
     root.querySelector('.roster [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'})
     root.querySelector('.team').innerHTML=library?
@@ -168,6 +190,7 @@ function draft(library=false){
     }
     info(0)
     buttons.forEach((b,i)=>b.onclick=async()=>{
+      const job=++request
       info(i)
       stopSounds()
       if(i===3){
@@ -177,7 +200,7 @@ function draft(library=false){
       }
       sound(skillAudio(h.id)?h.id+'-'+i:'select')
       const clip=await motion(h.id,action(h,i))
-      if(token===revision&&b.getAttribute('aria-pressed')==='true'){
+      if(job===request&&token===revision&&b.getAttribute('aria-pressed')==='true'){
         preview=clip;played=performance.now()
         armorAt=i!==2?Infinity:h.id===193?played+1000:h.id===537?played+1500:h.id===110?played+430:Infinity
       }

@@ -15,7 +15,7 @@ export {dist}
 import {commonSkills,recommended} from './common.js'
 import {purchase,autoBuy} from './equipment.js'
 import {open,travel,waypoint} from './nav.js'
-import {heroes,teamFor,action} from './heroes.js'
+import {heroes,teamFor,action,basicAttacks} from './heroes.js'
 
 import {lanes,onPath,advanceFlight,deployNearest} from './shadow.js'
 export {lanes}
@@ -514,6 +514,15 @@ export class Match{
     u.face=dir(u,v);endRecall(u)
     u.next=t+u.interval/(u.fortifiedUntil>t?2:1)*(u.frenzy>t?.65:1)/(u.spirit===100?1.3:1)
     u.action='Atk1';u.busy=t+.5
+    if(u.hero){
+      const sequence=basicAttacks(u.hero.id)
+      // Luban reserves the longer third track for his piercing barrage.
+      const count=u.hero.id===112?2:sequence.length
+      u.swing=u.attackAt!=null&&t-u.attackAt<2?(u.swing+1)%count:0
+      u.attackAt=t
+      if(u.hero.id===152)u.swing=(u.hits||0)%3
+      u.action=sequence[u.swing]
+    }
     if(u.stormStrike>t){
       u.next=t+(u.next-t)/(1+.2*u.interval/.76)
       u.busy=Math.min(u.next,u.busy)
@@ -542,6 +551,7 @@ export class Match{
     if(u.hero?.id===112){
       u.hits=(u.hits||0)+1
       if(u.barrage||u.hits>=5){
+        u.action='Atk3'
         u.barrage=false;u.hits=0
         const start=pos(u),a=u.face
         for(let n=0;n<3;n++)this.later(u,n*.15,()=>{

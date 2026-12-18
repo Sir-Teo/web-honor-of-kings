@@ -9,7 +9,7 @@ import {bossName} from './river.js'
 import {landscape,surface} from './terrain.js'
 import * as T from './lib/three.module.min.js'
 import {bodyFactory,loadBody,motion,animate,setArmor,shieldOrbit} from './models.js'
-import {action,art} from './heroes.js'
+import {action,art,basicAttacks} from './heroes.js'
 
 const colors=['#5ad5ff','#ff5c60']
 const tex=async key=>{
@@ -95,7 +95,7 @@ export async function field(root,game,report=()=>{}){
         if(u.sideObjective){
           const keys=u===game.sprite?['Idle','Dead']:['Idle','Run','Stun','Dead']
           await Promise.all(keys.map(async a=>body.clips[a]=await motion(id,a)))
-        }else await Promise.all(['Idle',u.boss?'Spell1':'Run','Atk1',...(id===110?['Spell3_2','Spell3_3','Spell3_4']:[]),...(id===105?['Atk1_Suit','Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell2_Idle']:[]),...(id===169?['Atk2']:[]),...(id===537?['Atk2','Atk4']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===538?['Spell4_Run','Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3']:[]),...(id===167?['Idle_Home','Run1_01','Home_Stop','Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),...(u.hero||u.wild?['Dead','Stun']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
+        }else await Promise.all(['Idle',u.boss?'Spell1':'Run',...(u.hero?basicAttacks(id):['Atk1']),...(id===110?['Spell3_2','Spell3_3','Spell3_4']:[]),...(id===105?['Atk1_Suit','Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell2_Idle']:[]),...(id===169?['Atk2']:[]),...(id===537?['Atk2','Atk4']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===538?['Spell4_Run','Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3']:[]),...(id===167?['Idle_Home','Run1_01','Home_Stop','Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),...(u.hero||u.wild?['Dead','Stun']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
         body.scale.multiplyScalar(u===game.sprite?2:u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.wild?1.2:u.buff?1.5:1.25)
         if(id===167){
           // Local transforms of the recall effect and its Yun mesh in e69917acf423b334.
@@ -231,6 +231,7 @@ export async function field(root,game,report=()=>{}){
           if(u.hero?.id===193){
             const armored=defeat?defeat.armored:u.armorUntil>t
             setArmor(m,armored)
+            if(armored&&['Atk2','Atk3'].includes(a))a='Atk1'
             if(armored&&m.clips[a+'_Suit'])a+='_Suit'
           }
           const legacy=defeat?defeat.legacy:u.legacyUntil>t,wings=!defeat&&!stunned&&u.volley?.end>t
@@ -255,13 +256,16 @@ export async function field(root,game,report=()=>{}){
             }
           }
           const clip=(legacy?m.legacyClips:m.clips)[a]
+          if(u.hero&&u.attackAt!=null&&/^Atk[123](_Suit)?$/.test(a)){
+            const fraction=(t-u.attackAt)/Math.max(.01,u.busy-u.attackAt)
+            elapsed=Math.min(.999,fraction)*(clip.rows.length-1)/clip.rate
+          }
           if(a.startsWith('Atk4_')&&u.hero?.id===167)elapsed*=2.4
           if(a==='Spell1'&&u.oakMotion)elapsed=(t-u.oakMotion.start)*u.oakMotion.rate
           if(a==='Spell3'&&u.vault)elapsed=t-u.vault.start
           if(!defeat&&u.hero?.id===105){
             if(u.tremor)elapsed=t-u.tremor.start
             else if(a==='Spell2'&&u.magma)elapsed=(t-u.magma.end+1)*1.2
-            else if(a==='Atk1_Suit')elapsed*=2.7
           }
           if(defeat&&elapsed>(clip.rows.length-1)/clip.rate+.35){m.visible=false;continue}
           // Fit each minion's wind-up to the attack window.
