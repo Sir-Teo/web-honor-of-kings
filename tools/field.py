@@ -67,6 +67,18 @@ def export_field():
         else:
             texture(name+'.png',diffuse,256,256)
 
+    # Battle_KillNotify_Stage1–3 and Battle_KillNotify_Bg_Mini_Red.
+    for name,key,w,h in [
+        ('blue','dd79636befaa9fed',512,60),
+        ('purple','739aac9b41c7cc9c',512,60),
+        ('gold','31541bd743b8d134',512,60),
+        ('red','90aca3b8423780c7',256,48),
+    ]:
+        file='notify-'+name+'.png'
+        data=source(file,key)
+        assert len(data)==w*h
+        pixels=texture2ddecoder.decode_etc2a8(data,w,h)
+        Image.frombytes('RGBA',(w,h),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
     for name,key,rect in [
         ('aim-zone','c82bcb3c9ae2d2b3',(0,0,256,256)),
         ('aim-line','d6981151c4c87831',(52,0,204,256)),

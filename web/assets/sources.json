@@ -2407,6 +2407,22 @@
     "key": "0ec5718d9c096b32",
     "sha256": "8771d30e1aa31ace893edf952111f5831abfe1ef48651f74747ca8e0d5ec633a"
   },
+  "notify-blue.png": {
+    "key": "dd79636befaa9fed",
+    "sha256": "42f0a44408508aec8bf44de9f2da1252f414a5be25973ca6ffd16a8c7efed24e"
+  },
+  "notify-purple.png": {
+    "key": "739aac9b41c7cc9c",
+    "sha256": "43e3286d07e81f9bf9e91af86b21e6b5a08349353447220e36c9f83b49f2fbdb"
+  },
+  "notify-gold.png": {
+    "key": "31541bd743b8d134",
+    "sha256": "dfe0354bd390063b7c3656831553433c9816d97582e537f6f9bb6f4cf50479e1"
+  },
+  "notify-red.png": {
+    "key": "90aca3b8423780c7",
+    "sha256": "0523caf6fac7c4075b76c9031dd94a3e51f93b4a59f66070e1b1d7ccae6c535e"
+  },
   "aim-zone.png": {
     "key": "c82bcb3c9ae2d2b3",
     "sha256": "f3ce5b321856af211385dfb5a2d33003b7f81c062e259cf628e578c20be623c9",
