@@ -1,0 +1,24 @@
+from struct import unpack_from
+import UnityPy
+
+prefabs={166:'976f61e025cd22b2',169:'398fadbacb2a6733',105:'1bddefeda9c81615',142:'756dceec87734bfe',174:'dba9b5e769a152be',538:'b605f865641e47c5'}
+
+def rig(blob):
+    objects={o.path_id:o for o in UnityPy.load(blob).objects}
+    nodes={}
+    skins={}
+    for key,obj in objects.items():
+        if obj.type.name=='Transform':
+            tr=obj.read()
+            raw=objects[tr.m_GameObject.m_PathID].get_raw_data()
+            offset=8+unpack_from('<I',raw)[0]*12
+            length=unpack_from('<I',raw,offset)[0]
+            name=raw[offset+4:offset+4+length].decode()
+            nodes[str(key)]=dict(name=name,parent=str(tr.m_Father.m_PathID),
+                position=[getattr(tr.m_LocalPosition,c) for c in "xyz"],rotation=[getattr(tr.m_LocalRotation,c) for c in "xyzw"],scale=[getattr(tr.m_LocalScale,c) for c in "xyz"])
+        if obj.type.name=='SkinnedMeshRenderer':
+            raw=obj.get_raw_data()
+            mesh,count=unpack_from('<qI',raw,192)
+            assert 0<count<128
+            skins[mesh]=[str(unpack_from('<q',raw,208+12*i)[0]) for i in range(count)]
+    return nodes,skins

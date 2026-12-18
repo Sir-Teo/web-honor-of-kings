@@ -1,0 +1,65 @@
+import * as T from './lib/three.module.min.js'
+
+const cache = new Map()
+export async function loadBody(id) {
+  if (!cache.has(id)) cache.set(id, Promise.all([
+    fetch('./assets/'+id+'.json').then(r=>r.json()),
+    new T.TextureLoader().loadAsync('./assets/'+id+'-body.png')
+  ]))
+  const [{nodes,parts},map]=await cache.get(id)
+  map.colorSpace=T.SRGBColorSpace
+  const group = new T.Group()
+  const bones={}
+  for(const [key,tr] of Object.entries(nodes)) {
+    const b=bones[key]=new T.Bone()
+    b.name=tr.name
+    b.position.fromArray(tr.position)
+    b.quaternion.fromArray(tr.rotation)
+    b.scale.fromArray(tr.scale)
+  }
+  for(const [key,tr] of Object.entries(nodes)) (bones[tr.parent]||group).add(bones[key])
+  for(const part of parts) {
+    const g = new T.BufferGeometry()
+    g.setAttribute('position',new T.Float32BufferAttribute(part.position,3))
+    g.setAttribute('uv',new T.Float32BufferAttribute(part.uv,2))
+    g.setAttribute('skinWeight',new T.Float32BufferAttribute(part.weights,4))
+    g.setAttribute('skinIndex',new T.Uint16BufferAttribute(part.joints,4))
+    g.setIndex(part.index)
+    const mesh=new T.SkinnedMesh(g,new T.MeshBasicMaterial({map,side:T.DoubleSide}))
+    mesh.bind(new T.Skeleton(part.bones.map(k=>bones[k]),part.bind.map(v=>new T.Matrix4().set(...v))),new T.Matrix4())
+    mesh.frustumCulled=false
+    group.add(mesh)
+  }
+  group.bones=bones
+  group.scale.x=-1
+  return group
+}
+
+export function animate(model,clip,elapsed) {
+  const {rows,rate,tracks}=clip
+  const f=elapsed*rate%(rows.length-1)
+  const row=rows[Math.floor(f)]
+  const next=rows[Math.floor(f)+1]
+  const t=f%1
+  let i=0
+  for(const [key,prop] of tracks) {
+    const target=model.bones[key][prop]
+    if(prop==='quaternion') {
+      target.fromArray(row,i).normalize().slerp(q.fromArray(next,i).normalize(),t)
+      i+=4
+    } else {
+      target.fromArray(row,i).lerp(v.fromArray(next,i),t)
+      i+=3
+    }
+  }
+}
+const q=new T.Quaternion(),v=new T.Vector3()
+
+export function motion(id,action) {
+  const url='./assets/'+id+'-'+action.toLowerCase()+'.json'
+  if (!cache.has(url)) cache.set(url,fetch(url).then(r=>{
+    if (!r.ok) throw Error('Missing animation '+url)
+    return r.json()
+  }))
+  return cache.get(url)
+}

@@ -1,4 +1,6 @@
 """Export APK textures and compressed meshes into the web client."""
+from motion import decode
+from rig import rig,prefabs
 import hashlib
 import json
 from pathlib import Path
@@ -50,7 +52,8 @@ def read_type(self,reader,file,ref):
         reader.read_int_array()
 SerializedType.__init__=read_type
 
-def mesh(name,key):
+def mesh(name,key,hero):
+    nodes,skins=rig(source(str(hero)+"-rig",prefabs[hero]))
     parts=[]
     for obj in UnityPy.load(source(name,key)).objects:
         if obj.type.name!='Mesh':continue
@@ -61,15 +64,27 @@ def mesh(name,key):
             return [round(x,6) for row in rows for x in row]
         indices=[i for group in h.get_triangles() for tri in group for i in tri]
         assert len(h.m_Vertices)==len(h.m_UV0) and max(indices)<len(h.m_Vertices)
-        parts.append(dict(name=m.m_Name,position=pack(h.m_Vertices),uv=pack(h.m_UV0),index=indices))
+        parts.append(dict(name=m.m_Name,bones=skins[obj.path_id],weights=pack(h.m_BoneWeights),
+                          joints=pack(h.m_BoneIndices),bind=[[getattr(b,f'e{i}{j}') for i in range(4) for j in range(4)] for b in m.m_BindPose],position=pack(h.m_Vertices),uv=pack(h.m_UV0),index=indices))
         print(m.m_Name,len(h.m_Vertices),len(indices)//3,[(round(min(v),2),round(max(v),2)) for v in zip(*h.m_Vertices)])
     assert parts
-    (out/name).write_text(json.dumps(parts,separators=(',',':')))
+    clips=json.loads(Path('tools/clips.json').read_text())[str(hero)]
+    for action,asset in clips.items():
+        file=f'{hero}-{action.lower()}.json'
+        clip=decode(source(file,asset),nodes)
+        (out/file).write_text(json.dumps(clip,separators=(',',':'),allow_nan=False))
+    (out/name).write_text(json.dumps(dict(nodes=nodes,parts=parts),separators=(',',':')))
+
+for name,key in [('EN','096a0625fb6317fb'),('EN_Bold','449866bb5672ec1d'),('EN_Art','8a9aa58698bb48f4')]:
+    font=next(o.read() for o in UnityPy.load(source(name+'.ttf',key)).objects if o.type.name=='Font')
+    (out/(name+'.ttf')).write_bytes(bytes(font.m_FontData))
+pixels=texture2ddecoder.decode_etc2a8(source('logo.png','594a04586b435531'),320,96)
+Image.frombytes('RGBA',(320,96),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/'logo.png')
 
 for hero,(portrait,diffuse,model) in heroes.items():
     texture(f'{hero}.png',portrait,180,280)
     texture(f'{hero}-body.png',diffuse,256,256)
-    mesh(f'{hero}.json',model)
+    mesh(f'{hero}.json',model,hero)
 for name,key in [('gorge','bcc995552e304a9f'),('draft','5fdac7de2d8d2590'),('sky','1fece6c9ed60d48c')]:
     texture(name+'.png',key,1024,1024)
 (out/'sources.json').write_text(json.dumps(sources,indent=2)+'\n')

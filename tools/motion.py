@@ -1,0 +1,108 @@
+"""Decode Unity animation tracks used by the six selected prefabs."""
+import struct,zlib,math
+
+def paths(nodes):
+    for key,node in nodes.items():
+        path=[]
+        while node['parent']!='0':
+            path.insert(0,node['name'])
+            node=nodes[node['parent']]
+        yield '/'.join(path),key
+
+def decode(d,nodes):
+    def read(fmt,i):return struct.unpack_from('<'+fmt,d,i)
+    def u(i):return read('I',i)[0]
+    extra=((u(144)+3)&~3)-4
+    legacy=d[152+extra]
+    start=(220 if legacy else 1580)+extra
+    i=start+4
+    end=i+4*u(start)
+    curves=[[] for _ in range(u(end))]
+    while i<end:
+        time,count=read('fI',i)
+        i+=8
+        for _ in range(count):
+            idx,a,b,c,v=read('I4f',i)
+            curves[idx].append((time,a,b,c,v))
+            i+=20
+    assert i==end
+    streams,frames,cols,hz,zero,raw,count=read('IIIffII',end)
+    assert raw==0 and frames>0 and count%frames==0
+    stride=count//frames*2
+    offset=end+28
+    i=(offset+2*count+3)&~3
+    groups=[read('ffI',i+4+12*j) for j in range(u(i))]
+    i+=4+len(groups)*12
+    constants=read(str(u(i))+'f',i+4)
+    i+=4+len(constants)*4
+    total=streams+cols+len(constants)
+    props={1:'position',2:'quaternion',3:'scale'}
+    if legacy:
+        # Optional extra array follows the legacy clip block.
+        i=next(j for j in range(i,i+128,4) if 1<u(j)<200 and 0<u(j+4)<100 and d[j+8:j+11] in (b'Bip',b'Bon'))
+        names=[]
+        n=u(i);i+=4
+        for _ in range(n):
+            names.append(d[i+4:i+4+u(i)].decode())
+            i+=(7+u(i))&~3
+        path=[]
+        keys=[]
+        lookup=dict(paths(nodes))
+        for idx in read(str(u(i))+'i',i+4):
+            if idx==-1:
+                keys.append(lookup.get('/'.join(path)))
+                path=[]
+            else:path.append(names[idx])
+        i+=4+u(i)*4
+        assert u(i)==len(keys)
+        bindings=[(key,u(i+8+28*j)-48) for j,key in enumerate(keys)]
+    else:
+        lookup={zlib.crc32(p.encode()):k for p,k in paths(nodes)}
+        for j in range(i,len(d)-28,4):
+            n=u(j)
+            if not total//4<=n<=total//3 or j+4+n*28>len(d):continue
+            if not all(u(j+8+t*28) in props for t in range(n)):continue
+            bindings=[(lookup.get(u(j+4+t*28)),u(j+8+t*28)) for t in range(n)]
+            break
+        else:raise ValueError('No avatar track bindings')
+    assert sum(4 if p==2 else 3 for k,p in bindings)==total
+    def stream(curve,t):
+        for time,a,b,c,v in reversed(curve):
+            if time<=t+1e-6:
+                x=t-time
+                return v if time<-1e10 else ((a*x+b)*x+c)*x+v
+        return curve[0][-1]
+    def dense(frame):
+        data=int.from_bytes(d[offset+frame*stride:offset+(frame+1)*stride],'little')
+        result=[]
+        for lo,step,tag in groups:
+            bits=tag>>8 or 16
+            kind=tag&255
+            n=4 if kind==1 else 3
+            if bits==16:
+                for _ in range(n):
+                    result.append(lo+step*(data&65535))
+                    data>>=16
+            else:
+                values=[]
+                for _ in range(3):
+                    values.append(lo+step*(data&((1<<bits)-1)))
+                    data>>=bits
+                if kind==1:
+                    values.insert(data&3,(1 if data&4 else -1)*math.sqrt(max(0,1-sum(x*x for x in values))))
+                    data>>=3
+                result.extend(values)
+        assert len(result)==cols
+        return result
+    tracks=[]
+    j=0
+    for key,p in bindings:
+        n=4 if p==2 else 3
+        if key:tracks.append((key,props[p],j,n))
+        j+=n
+    assert tracks
+    rows=[]
+    for frame in range(frames):
+        values=[stream(c,frame/hz) for c in curves]+dense(frame)+list(constants)
+        rows.append([round(v,5) for _,_,j,n in tracks for v in values[j:j+n]])
+    return dict(rate=hz,tracks=[[k,p] for k,p,_,_ in tracks],rows=rows)
