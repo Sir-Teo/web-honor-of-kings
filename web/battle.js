@@ -670,6 +670,8 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       if(count)$('#buffs').insertAdjacentHTML('beforeend',`<span class="bow"><img src="assets/skills/169-passive.png" alt="">${count===3?'Triple Shot':count+' / 3'} · ${Math.ceil(p.chastiseUntil-g.time)}s</span>`)
       if(p.multi>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Volley ${Math.ceil(p.multi-g.time)}s</span>`)
     }
+    if(p.volley)$('#buffs').insertAdjacentHTML('beforeend',`<span class="bow"><img src="assets/skills/110-2.png" alt="">${p.volley.left} arrows</span>`)
+    if(p.wingSpeed>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Wing speed ${Math.ceil(p.wingSpeed-g.time)}s</span>`)
     if(p.blazeUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Speed +${2*p.blaze}%</span>`)
     if(p.burningUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Burning ×${p.burning}</span>`)
     if(onPath(g,p))$('#buffs').insertAdjacentHTML('beforeend','<span>Shadow Path '+Math.ceil(g.paths[p.team].until-g.time)+'s</span>')

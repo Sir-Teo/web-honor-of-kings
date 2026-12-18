@@ -1,3 +1,4 @@
+import {movingCasts} from './garuda.js'
 import {thunderEffects} from './thunder-effects.js'
 import {flameEffects} from './flame-effects.js'
 import {leapTarget,chargeRange as dianReach} from './dian-wei.js'
@@ -140,7 +141,7 @@ export async function field(root,game,report=()=>{}){
         if(u.sideObjective){
           const keys=u===game.sprite?['Idle','Dead']:['Idle','Run','Stun','Dead']
           await Promise.all(keys.map(async a=>body.clips[a]=await motion(id,a)))
-        }else await Promise.all(['Idle',u.boss?'Spell1':'Run',...(u.hero?basicAttacks(id):['Atk1']),...(id===129?['Spell4']:[]),...(id===153?['Atk5','Spell3_1','Spell3_2']:[]),...(id===114?mechClips:[]),...(id===142?['Spell3_2','Spell3_3']:[]),...(id===110?['Spell3_2','Spell3_3','Spell3_4']:[]),...(id===105?['Atk1_Suit','Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell2_Idle']:[]),...(id===169?['Atk2']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Atk2_Suit','Atk3_Suit','Spell2_1','Spell2_1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===538?['Spell4_Run','Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3']:[]),...(id===167?['Idle_Home','Run1_01','Home_Stop','Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),...(u.hero||u.wild?['Dead','Stun']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
+        }else await Promise.all(['Idle',u.boss?'Spell1':'Run',...(u.hero?basicAttacks(id):['Atk1']),...(id===129?['Spell4']:[]),...(id===153?['Atk5','Spell3_1','Spell3_2']:[]),...(id===114?mechClips:[]),...(id===142?['Spell3_2','Spell3_3']:[]),...(id===110?['Spell3_2','Spell3_3','Spell3_4',...movingCasts]:[]),...(id===105?['Atk1_Suit','Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell2_Idle']:[]),...(id===169?['Atk2']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Atk2_Suit','Atk3_Suit','Spell2_1','Spell2_1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===538?['Spell4_Run','Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3']:[]),...(id===167?['Idle_Home','Run1_01','Home_Stop','Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),...(u.hero||u.wild?['Dead','Stun']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
         body.scale.multiplyScalar(u===game.sprite?2:u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.wild?1.2:u.buff?1.5:1.25)
         if(id===193){
           body.blades=[body.normal,body.suit].map(vortexBlade)
@@ -216,10 +217,10 @@ export async function field(root,game,report=()=>{}){
     ctx.drawImage(petals,(k%4)*32,(k>>2)*32,32,32,-size/2,-size/2,size,size)
     ctx.restore()
   }
-  function drawShaft(p,dx,dy,scale,triple=false){
+  function drawShaft(p,dx,dy,scale,triple=false,height=1.4){
     const frame=6+Math.floor(game.time*24)%5
     ctx.save()
-    ctx.translate(...screen(p,1.4))
+    ctx.translate(...screen(p,height))
     ctx.rotate(Math.atan2(dy*aspect,dx))
     ctx.globalCompositeOperation='lighter'
     for(let i=triple?-1:0;i<=(triple?1:0);i++){
@@ -378,8 +379,14 @@ export async function field(root,game,report=()=>{}){
             const elapsed=t-u.volley.start
             a=elapsed<.43?'Spell3_1':elapsed<1?'Spell3_2':'Spell3_3'
           }
+          if(u.hero?.id===110&&u.moving&&m.clips[a+'_Run'])a+='_Run'
           if(m.last!==a||legacy!==m.activeForm){m.last=a;m.since=t;m.activeForm=legacy}
           let elapsed=t-(defeat?defeat.at:m.since)
+          if(u.hero?.id===110&&a.startsWith('Spell')){
+            if(a.startsWith('Spell3_3'))elapsed=t-u.volley.start-1
+            else if(a.startsWith('Spell3_4'))elapsed=Math.max(0,t-u.busy+.6)
+            else if(!a.startsWith('Spell3'))elapsed=Math.max(0,t-u.busy+.65)
+          }
           if(u.hero?.id===537&&a==='Spell1')elapsed=Math.min(elapsed,17/30-.001)
           if(u.hero?.id===153&&a.startsWith('Spell3_'))elapsed*=a==='Spell3_1'?3:2.7
           if(u.mechJump&&a==='Spell1_atk')elapsed=t-u.mechJump.start
@@ -670,6 +677,15 @@ export async function field(root,game,report=()=>{}){
     fire?.(game,screen,s,aspect,hidden)
     // Keep airborne and health labels above the falling stars and petals.
     for(const f of game.fx){
+      if(f.kind==='formation'&&inSight(game,f.p,player.team)){
+        const pulse=(t-f.start)*2
+        ring(...screen(f.p),s*f.r,f.color)
+        for(let k=0;k<10;k++){
+          const phase=pulse+k*.037,angle=k*2.4+Math.floor(phase)
+          const r=f.r*Math.sqrt(k/10),height=5*(1-phase%1)
+          drawShaft({x:f.p.x+r*Math.cos(angle),y:f.p.y+r*Math.sin(angle)},.12,1,s*1.35,false,height)
+        }
+      }
       if(f.kind!=='whirlwind'&&f.kind!=='meteor')continue
       if(!inSight(game,f.p,player.team))continue
       const a=(t-f.start)/f.duration
@@ -716,7 +732,7 @@ export async function field(root,game,report=()=>{}){
     if(player.hp)radar.marker(player,'#b2ff65')
     radar.signal(ctx,screen)
     for(const f of game.fx){
-      if(f.kind==='whirlwind'||f.kind==='meteor')continue
+      if(f.kind==='formation'||f.kind==='whirlwind'||f.kind==='meteor')continue
       if(f.kind!=='number'&&!inSight(game,f.p,player.team)&&(f.kind==='sector'||!inSight(game,f.end,player.team)))continue
       const a=(t-f.start)/f.duration
       const [x,y]=screen(f.p,1)
@@ -786,6 +802,9 @@ export async function field(root,game,report=()=>{}){
       drawShaft(shot,shot.dx,shot.dy,shot.ultimate?3*s:2*s)
       const [x,y]=screen(shot,1.4),r=shot.ultimate?s:s*.68
       if(hourglass.naturalWidth)ctx.drawImage(hourglass,x-r,y-r,2*r,2*r)
+    }
+    for(const p of game.feathers){
+      if(t>=p.release&&inSight(game,p,player.team))drawShaft(p,p.v.x,p.v.y,s*(p.seen?2.3:1.6))
     }
     for(const bolt of game.oakBolts){
       if(inSight(game,bolt,player.team))drawShaft(bolt,bolt.v.x,bolt.v.y,2.3*s)

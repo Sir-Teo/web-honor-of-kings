@@ -1,3 +1,4 @@
+import {garudaDamage,wingSpeed,wingShield,featherSlow} from './garuda.js'
 import {thunderDamage,thunderShield,enhancedHeal,enhancedDamage} from './devara.js'
 import {beamShield,cinderSlow,flameDamage} from './angela.js'
 import {dianDamage,rageAttack,chargeRange} from './dian-wei.js'
@@ -31,6 +32,11 @@ function skillList(g,desktop){
   const skills=h.skills.map(([title,,text],i)=>{
     const rank=p.ranks[i]
     const detail=[rank?'Rank '+rank:'Unlock at Lv. '+(i===2?4:2),+g.cooldown(p,i).toFixed(2)+'s cooldown']
+    if(h.id===110&&rank){
+      detail.push(Math.round(garudaDamage(p,i))+[' per pulse',' damage',' per arrow'][i])
+      if(!i)detail.push(Math.round(featherSlow(p)*100)+'% slow')
+      if(i===1)detail.push(Math.round(wingShield(p))+' shield')
+    }
     if(h.id===537&&rank&&i<2){
       detail.push(Math.round(thunderDamage(p,i))+' damage')
       if(!i)detail.push(Math.round(thunderShield(p))+' shield')
@@ -93,6 +99,7 @@ function stats(g){
       ['Oak Bolt charge',+(1/(1+.2*tier)).toFixed(2)+'s'],['Vaulting Shot bolts',tier+1])
   }
   if(p.hero.id===118)list.push(['Time Flux cooldown reduction',+(100*timeReduction(p)).toFixed(1)+'%'])
+  if(wingSpeed(p,g.time))list.push(['Golden Winged Blessing movement speed','+'+Math.round(wingSpeed(p,g.time))])
   if(timeSpeed(p,g.time))list.push(['Time skills movement speed','+'+Math.round(timeSpeed(p,g.time))])
   if(p.common==='smite')list.push(['Smite damage',smiteDamage(p)])
   if(p.auraDefense)list.push(['Guardian defenses','+'+Math.round(p.auraDefense)])

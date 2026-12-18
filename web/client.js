@@ -202,7 +202,7 @@ function draft(library=false){
     if(model.suit)setArmor(model,armored)
     const alternate=armored&&(!!model.transformed||!!model.openWing)
     const showing=preview&&(!model.transformed||legacyPreview===alternate)
-    const clip=showing&&!(alternate&&model.openWing)?preview:armored?armoredIdle:idle
+    const clip=showing?preview:armored?armoredIdle:idle
     animate(model,clip,clip===preview?Math.max(0,t):alternate?(now-armorAt)/1000:now/1000,alternate)
     if(model.transformed&&model.lastLegacy!==alternate){
       model.lastLegacy=alternate
@@ -246,7 +246,7 @@ function draft(library=false){
         return
       }
       sound(skillAudio(h.id)?h.id+'-'+i:'select')
-      const demo=h.id===142&&i===2?['Spell3_2','Spell3_2','Spell3_3']:i===0?(h.id===114?mechClips:h.id===129?['Spell4']:[]):[]
+      const demo=h.id===110&&i===2?['Spell3_2','Spell3_3','Spell3_3','Spell3_4']:h.id===142&&i===2?['Spell3_2','Spell3_2','Spell3_3']:i===0?(h.id===114?mechClips:h.id===129?['Spell4']:[]):[]
       const suit=i<2&&formActive(193),legacy=i<2&&formActive(537)
       const [clip,...follow]=await Promise.all([action(h,i)+(suit?'_Suit':''),...demo].map(a=>motion(legacy?'legacy':h.id,a)))
       if(job===request&&token===revision&&b.getAttribute('aria-pressed')==='true'){
