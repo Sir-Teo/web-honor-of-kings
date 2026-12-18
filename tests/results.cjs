@@ -22,7 +22,7 @@ async function main(){
         Match.prototype.tick=function(dt){window.match=this;tick.call(this,dt)}
       })
       await p.tap('.confirm button')
-      await p.waitForFunction(()=>document.querySelector('progress')?.value>0)
+      await p.waitForFunction(()=>document.querySelector('.loading progress')?.value>0)
       assert.equal(await p.locator('.lineup article').count(),10)
       assert.ok(await p.evaluate(()=>{
         const rect=sel=>document.querySelector(sel).getBoundingClientRect()

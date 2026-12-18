@@ -65,7 +65,7 @@ async function glowSheet(key){
   return sheet
 }
 
-export async function field(root,game,report=()=>{}){
+export async function field(root,game,report=()=>{},heroReady=()=>{}){
   const canvas=root.querySelector('#world'),overlay=root.querySelector('#overlay')
   const ctx=overlay.getContext('2d'),mini=root.querySelector('#mini').getContext('2d')
   const camera=new T.OrthographicCamera(-30,30,16,-16,.1,220)
@@ -224,6 +224,7 @@ export async function field(root,game,report=()=>{}){
         }
         lightBody(body,quality)
         models.set(u,body);scene.add(body)
+        if(u.hero)heroReady(id)
       })
     ]
     let completed=0

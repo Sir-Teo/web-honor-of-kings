@@ -4,7 +4,7 @@ import {lightBody,shadowStage} from './lighting.js'
 import {showAttributes} from './attributes-ui.js'
 import {editArcana} from './arcana-ui.js'
 import {passives,passiveIcon} from './passives.js'
-import {commonSkills} from './common.js'
+import {commonSkills,recommended} from './common.js'
 import {spellFor} from './loadouts.js'
 import {chooseSpell,editLoadouts,loadoutLabel} from './loadout-ui.js'
 import {sound,unlock,stopSounds,skillAudio,voiced} from './audio.js'
@@ -70,6 +70,8 @@ function draft(library=false){
   const current=()=>spellFor(assignment,settings)
   function showChoice(){
     loadoutPick.innerHTML=loadoutLabel(assignment,settings)
+    const badge=root.querySelector('.ally:first-of-type .draftSpell')
+    if(badge)showSpell(badge,current())
     if(commonPick)commonPick.innerHTML=`<img alt="" src="assets/skills/common-${current()}.png">`+commonSkills[current()].name+' ▾'
   }
   if(commonPick)commonPick.onclick=()=>chooseSpell(dialog,current(),key=>{
@@ -216,9 +218,16 @@ function draft(library=false){
     if(pick.id===153)fadeBody(model,1-.64*Math.max(0,Math.min(1,(now-shadowAt)/1500,(4300+shadowAt-now)/500)))
     renderer.render(scene,camera)
   })
+  function showSpell(badge,key){
+    badge.style.backgroundImage='url(assets/skills/common-'+key+'.png)'
+    badge.title=commonSkills[key].name
+    badge.setAttribute('aria-label',badge.title)
+  }
   function updateTeam(){
-    root.querySelector('.team').innerHTML='<h3>YOUR TEAM</h3>'+teamFor(assignment,pool).map((ally,i)=>
-      `<article class="ally"><img src="${art(ally)}"><div>${i?ally.name:'You'}<small>${ally.lane}</small></div></article>`).join('')
+    const allies=teamFor(assignment,pool)
+    root.querySelector('.team').innerHTML='<h3>YOUR TEAM</h3>'+allies.map((ally,i)=>
+      `<article class="ally"><span><img src="${art(ally)}" alt="${ally.name}"><i class="draftSpell" role="img"></i></span><div>${i?ally.name:'You'}<small>${ally.lane}</small></div></article>`).join('')
+    root.querySelectorAll('.draftSpell').forEach((badge,i)=>showSpell(badge,i?recommended(allies[i]):current()))
     const lane=bio.querySelector('#lanePick')
     lane.textContent=assignment.lane+' ▾'
     lane.onclick=()=>lanePicker(dialog,pick,assignment.lane,pool,settings,name=>{

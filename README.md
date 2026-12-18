@@ -231,7 +231,7 @@ When a crystal falls, the browser saves the result immediately and freezes play.
 
 Click or tap **Skip** or press Enter, Space or Escape to open the results early. Reduced motion and the non-WebGL fallback open results immediately. Run `node tests/destruction.cjs` against the local server to check tower ruins, both crystals, touch and keyboard skipping, reduced motion and match recording.
 
-The loading screen shows the selected heroes and common skills. Its progress bar counts completed battlefield preparation jobs, including models, animations and terrain. Portraits use the supplied card art where available and square APK icons for the remaining heroes.
+Hero Selection shows each ally’s common skill beside their portrait. The loading screen shows both teams with their lane and spell icons. It uses eight tall portraits from the supplied APK, including Garuda and Devara, and circular icons for the remaining heroes. Portrait screens use horizontal rows to keep names and spells readable. Each card brightens and gains a team-colored line when its WebGL model and animations are ready. The bottom bar counts all battlefield preparation jobs, including terrain. Run `node tests/lineup.cjs` to check individual readiness and spell choices on desktop and touch layouts.
 
 Pause with Escape or the pause button to inspect Skills, Stats, Settings and Controls. Skill cooldowns include current rank and cooldown modifiers. The Stats tab shows current health, resources, equipment bonuses, gold and damage. The simulation stays paused when switching tabs.
 

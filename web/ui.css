@@ -23,7 +23,9 @@ header img{width:calc(13 * var(--u))}
 .team{position:absolute;top:18%;left:3%;width:21%}
 .team h3{color:var(--pale);font-size:.85em;font-weight:normal;letter-spacing:.1em;margin-bottom:1em}
 .ally{display:flex;align-items:center;gap:.8em;height:calc(5.7 * var(--u));background:linear-gradient(90deg,#315e8b55,transparent);margin:.4em 0}
-.ally img{height:100%;aspect-ratio:1;object-position:center 22%;border:1px solid #99b4d6ab}
+.ally>span{position:relative;display:block;height:100%;aspect-ratio:1;flex:none}
+.draftSpell{position:absolute;bottom:-3%;right:-7%;width:43%;aspect-ratio:1;border-radius:50%;border:1px solid #d2e6fa;background:#071831 center/cover;box-shadow:0 1px 5px #040d1e}
+.ally img{height:100%;width:100%;object-position:center 22%;border:1px solid #99b4d6ab}
 .ally:first-of-type{color:var(--gold);background:linear-gradient(90deg,#aa834944,transparent)}
 .ally:first-of-type img{border-color:var(--gold)}
 .ally small{display:block;margin-top:.24em}
@@ -225,14 +227,24 @@ dialog:has(.spellbook){padding:0;width:min(880px,94vw);overflow:hidden}
 .loading header{width:94%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;color:var(--gold)}
 .loading header img{max-height:7dvh;max-width:25vw}
 .loading header button{justify-self:end;padding:.4em .8em;font-size:.92em;color:white}
-.lineup{display:grid;grid-template-rows:minmax(0,1fr);width:min(93vw,142dvh);height:100%;grid-template-columns:repeat(5,1fr);gap:1.2%}
-.lineup article{min-height:0;min-width:0;overflow:hidden;background:#081b33;display:grid;grid-template-rows:minmax(0,1fr) auto;position:relative;border:1px solid #75cfff99;box-shadow:0 3px 14px #010915a6;text-align:center}
-.lineup article img{width:100%;height:100%;min-height:0;object-position:center 25%}
-.lineup article div{position:absolute;bottom:1.7em;width:100%;padding:2.2em 0 .25em;background:linear-gradient(transparent,#06162ad9 63%,#06162a)}
+.lineup{--team:#81d6ff;--frame:url(assets/loading-blue.png);display:grid;grid-template-rows:minmax(0,1fr);width:min(93vw,142dvh);height:100%;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.2%}
+.versus+.lineup{--team:#ff9587;--frame:url(assets/loading-red.png)}
+.lineup article{min-height:0;min-width:0;overflow:hidden;background:#081b33;display:grid;grid-template-rows:minmax(0,1fr) 2.45em;position:relative;border:1px solid #75cfff99;box-shadow:0 3px 14px #010915a6;text-align:center}
+.lineup article[aria-busy=true] figure{opacity:.62}
+.lineup article[aria-busy=false]::after{content:'';position:absolute;inset:auto 0 0;height:2px;background:var(--team);box-shadow:0 0 6px var(--team)}
+.lineup figure{position:relative;margin:0;min-height:0;overflow:hidden}
+.lineup figure img{width:100%;height:100%;object-position:center 22%;position:relative}
+.lineup .avatar::before{content:'';position:absolute;inset:-10%;background:var(--portrait) center/cover;filter:blur(9px);opacity:.46}
+.lineup .avatar img{width:auto;aspect-ratio:1;height:74%;margin-top:3%;border:1px solid var(--team);border-radius:50%;object-fit:contain}
+.lineup article div{position:absolute;bottom:2.4em;width:100%;padding:2.2em 0 .25em;background:linear-gradient(transparent,#06162ad9 63%,#06162a)}
 .lineup b,.lineup small{display:block}
-.lineup span{padding:.25em 0;background:url(assets/card-blue.png) center bottom/100% auto;font-size:.86em;height:2em;line-height:1.5}
+.lineup small{color:var(--pale)}
+.lineup span{display:flex;justify-content:center;align-items:center;gap:.45em;background:url(assets/card-blue.png) center bottom/100% auto;font-size:.94em}
+.lineup span i{display:block;height:88%;aspect-ratio:1;background:var(--spell) center/86% no-repeat,var(--frame) center/100% 100% no-repeat}
 .versus+.lineup article{border-color:#f296898a}
-.lineup .you{border-color:#ffdc88;box-shadow:0 0 14px #ffd77266;color:var(--gold)}
+.versus+.lineup span{background:linear-gradient(90deg,#331e32,#772e3c,#331e32)}
+.lineup .you{--team:var(--gold);border-color:#ffdc88;box-shadow:0 0 14px #ffd77266;color:var(--gold)}
+.lineup .you small{color:inherit}
 .lineup .you span{background-image:url(assets/card-gold.png)}
 .versus{display:flex;align-items:center;justify-content:center;gap:1em;font-weight:bold}
 .versus img{height:6dvh}
@@ -244,15 +256,19 @@ dialog:has(.spellbook){padding:0;width:min(880px,94vw);overflow:hidden}
 .loading progress::-webkit-progress-value{background:#ffd992}
 .loading progress::-moz-progress-bar{background:#ffd992}
 @media(orientation:portrait){
- .loading{font-size:clamp(10px,2.7vw,17px);grid-template-rows:13% 29% 10% 29% 12%;align-content:center;background-size:cover}
+ .loading{font-size:clamp(11px,min(3.4vw,1.85dvh),18px);grid-template-rows:9% 37% 8% 37% 9%;background-size:cover}
  .loading header button{padding:.6em}
- .lineup{height:min(29dvh,calc(26vw + 7.5em));align-self:end}
- .versus+.lineup{align-self:start}
- .lineup article{grid-template-rows:minmax(0,1fr) 4.6em 2em}
- .lineup article div{position:static;padding:.2em;display:flex;flex-direction:column;justify-content:center}
- .lineup article img{object-fit:cover}
- .lineup .you span{font-size:.8em;height:100%}
- .versus img{height:8vw}
+ .lineup{grid-template-columns:1fr;grid-template-rows:repeat(5,minmax(0,1fr));gap:2%}
+ .lineup article{grid-template-rows:100%;grid-template-columns:7dvh 2.6em minmax(0,1fr) 30%;align-items:center;background:linear-gradient(100deg,#24456c,#07172ebd);text-align:left}
+ .lineup .you{background:linear-gradient(100deg,#695238,#07172ebd)}
+ .versus+.lineup article{background:linear-gradient(100deg,#612d41,#07172ebd)}
+ .lineup figure{height:100%}
+ .lineup .avatar img{height:100%;margin:0;border:none}
+ .battle .lineup .laneBadge{position:static;justify-self:center;width:1.85em}
+ .lineup article div{position:static;padding:0;background:none}
+ .lineup span{height:100%;justify-content:start;gap:.3em;padding-left:.45em}
+ .lineup span i{height:auto;width:29%;max-width:4.8dvh}
+ .versus img{height:min(7vw,5dvh)}
 }
 
 dialog:has(.results){width:100vw;height:100dvh;max-height:none;max-width:none;border:none;padding:0;overflow:hidden;background:linear-gradient(#04152dee,#0b213bea),url(assets/settlement.png) center/100% 100%}

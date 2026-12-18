@@ -56,6 +56,11 @@ export function teamFor(pick,pool=heroes){
   return [...roster.values()]
 }
 export const art=h=>'./assets/'+h.id+'.png'
+// Keep the circular minimap icons separate from the taller loading portraits.
+export function cardArt(h){
+  if(h.id===110||h.id===537)return './assets/'+h.id+'-card.png'
+  return [105,142,166,169,174,538].includes(h.id)?art(h):null
+}
 // Atk2 has a separate combat meaning for Hou Yi and Devara. Lian Po
 // switches to Atk1_Suit for his heavy strike.
 export const mechClips=['Spell1_idle','Spell1_run','Spell1_atk']

@@ -99,6 +99,8 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       if(signal.aborted)return
       progress.value=percent
       $('.loading p').textContent='Loading battlefield · '+percent+'%'
+    },id=>{
+      if(!signal.aborted)$(`.lineup [data-hero="${id}"]`).setAttribute('aria-busy','false')
     })
   }catch(error){
     console.error(error)

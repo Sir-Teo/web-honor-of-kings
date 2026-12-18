@@ -7,16 +7,19 @@ import {economyChart} from './economy.js'
 import {combatReport} from './announcements.js'
 import {bossName} from './river.js'
 import {items,wealth} from './equipment.js'
-import {art} from './heroes.js'
+import {art,cardArt} from './heroes.js'
 import {commonSkills} from './common.js'
 
 export function loading(g){
-  const side=team=>`<div class="lineup">${g.heroes.filter(u=>u.team===team).map(u=>
-    `<article class="${u===g.player?'you':''}">
-      <img src="${art(u.hero)}" alt="">
-      ${laneBadge(u,g.player)}<div><b>${u.hero.name}</b><small>${u.hero.lane}</small></div>
-      <span>${u===g.player?'You · ':''}${commonSkills[u.common].name}</span>
-    </article>`).join('')}</div>`
+  const side=team=>`<div class="lineup">${g.heroes.filter(u=>u.team===team).map(u=>{
+    const card=cardArt(u.hero),portrait=card||art(u.hero)
+    return `<article class="${u===g.player?'you':''}" data-hero="${u.hero.id}" aria-busy="true">
+      <figure class="${card?'bust':'avatar'}" style="--portrait:url(${portrait})"><img src="${portrait}" alt=""></figure>
+      ${laneBadge(u,g.player)}
+      <div><b>${u.hero.name}</b><small>${u===g.player?'You · ':''}${u.hero.lane}</small></div>
+      <span><i style="--spell:url(assets/skills/common-${u.common}.png)"></i>${commonSkills[u.common].name}</span>
+    </article>`
+  }).join('')}</div>`
   return `<section class="loading">
     <header><img src="assets/logo.png" alt="Honor of Kings"><b>Hero’s Gorge &nbsp; · &nbsp; 5v5</b><button>Back to heroes</button></header>
     ${side(0)}
