@@ -6,7 +6,7 @@ import {settings} from './lobby.js'
 import {equipment} from './shop.js'
 import {Match,unit} from './game.js'
 import {field} from './field.js'
-import {skillIcon} from './heroes.js'
+import {art,skillIcon} from './heroes.js'
 
 export async function start(root,dialog,pick,leave,common,pool,home){
   const g=new Match(pick,settings,(key,volume)=>{
@@ -18,17 +18,23 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   const events=new AbortController(),signal=events.signal
   const $=s=>root.querySelector(s)
   root.className='battle'
+  const desktop=()=>root.classList.contains('desktop')
+  root.classList.toggle('desktop',matchMedia('(pointer:fine)').matches)
   root.innerHTML=`<canvas id="world"></canvas><canvas id="overlay"></canvas>
     <canvas id="mini" aria-label="Hold and drag to look around the battlefield" width="240" height="240"></canvas>
     <button id="shop" aria-label="Equipment"></button>
     <button id="score" aria-label="Scoreboard"></button><button id="pause" aria-label="Pause"></button>
     <div id="stick"><img src="assets/stick.png"></div>
     <div id="cancelCast" hidden>Cancel</div>
+    <div id="dock">
+    <div id="vitals"><img src="${art(pick)}" alt=""><div><strong></strong><div class="health"><span></span></div><div class="resource"><span></span></div></div></div>
     <div id="combat"><button id="attack" aria-label="Attack"></button>
     ${pick.id===153?'<button id="shadow" title="T · Shadow">Shadow</button>':''}
-    ${pick.skills.map(([name],i)=>`<button class="spell s${i}" aria-label="${name}"><span></span>${skillIcon(pick,i)}<small>${'QER'[i]}</small><i></i></button>
-      <button hidden class="upgrade s${i}" aria-label="Upgrade ${name}">+</button>`).join('')}</div>
-    <button id="common" aria-label="${spell.name}" title="G · ${spell.name}">${spell.name}</button><button id="recall">Recall</button><div id="status"></div><div id="buffs"></div>
+    ${pick.skills.map(([name],i)=>`<div class="slot"><button class="spell s${i}" aria-label="${name}"><span></span>${skillIcon(pick,i)}<small>${'QER'[i]}</small><i></i></button>
+      <button hidden class="upgrade s${i}" aria-label="Upgrade ${name}">+</button></div>`).join('')}</div>
+    <button id="common" aria-label="${spell.name}" title="G · ${spell.name}">${spell.name}</button><button id="recall">Recall</button>
+    <div id="keys"><b>WASD</b> Move<br><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu</div>
+    </div><div id="status"></div><div id="buffs"></div>
     ${loading(g)}`
   let view,raf,paused=true,last=performance.now(),acc=0,mapOwner,joystick,attack,aimOwner,mouseAim
   const held=new Set(),skills=[...root.querySelectorAll('.spell')]
@@ -53,15 +59,26 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   $('.loading').remove();paused=false;last=performance.now()
   const cancel=$('#cancelCast')
   function stopAim(){
+    if(typeof aimOwner==='string')root.querySelector('.aiming')?.classList.remove('aiming')
     aimOwner=null;g.input.preview=null;g.input.cancel=false
     cancel.hidden=true;cancel.classList.remove('active')
   }
   function clear(){
     stopAim()
+    g.input.order=g.input.hover=null
     held.clear();g.input.camera=mapOwner=joystick=attack=mouseAim=null
     g.input.attack=false;g.input.move={x:0,y:0}
     $('#stick img').style.transform=''
   }
+  function layout(useMouse){
+    if(desktop()===useMouse)return
+    clear()
+    root.classList.toggle('desktop',useMouse)
+  }
+  root.addEventListener('pointerdown',e=>{
+    if(!paused)layout(e.pointerType==='mouse')
+  },{signal,capture:true})
+  root.addEventListener('contextmenu',e=>e.preventDefault(),{signal})
   function resume(){
     if(g.winner!==null)return
     dialog.close();last=performance.now();paused=false
@@ -81,7 +98,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   }
   function options(){
     menu('Paused'+(p.maxMana?' · '+Math.floor(p.mana)+' / '+p.maxMana+' MP':pick.id===105?' · Battle Spirit '+Math.floor(p.spirit)+'%':''),
-      '<p>Clear the towers in one lane to expose the enemy crystal. Stay behind your minions to avoid tower fire.</p>'+pick.skills.map(([n,c,d],i)=>`<p class="summary">${skillIcon(pick,i)}<b>${'QER'[i]} · ${n}</b> &nbsp; Rank ${p.ranks[i]} · ${+g.cooldown(p,i).toFixed(2)}s${p.maxMana?' · '+pick.cost[i]+' MP':''}<br>${d}</p>`).join('')+`<p><b>G · ${spell.name}</b> &nbsp; ${spell.cd}s<br>${spell.description}</p>${shadow?'<p><b>T · Shadow</b> &nbsp; 24s<br>Fade for 1.5s to enter stealth. Attacking or staying near enemy heroes for 3 seconds reveals you.</p>':''}`,
+      (desktop()?'<p>WASD to move. Right-click terrain to walk or an enemy to chase and attack. X stops the order. Hold left click or Space to attack. Hold Q, E, R or G to aim and release to cast. Right-click or Esc cancels.</p>':'')+'<p>Clear the towers in one lane to expose the enemy crystal. Stay behind your minions to avoid tower fire.</p>'+pick.skills.map(([n,c,d],i)=>`<p class="summary">${skillIcon(pick,i)}<b>${'QER'[i]} · ${n}</b> &nbsp; Rank ${p.ranks[i]} · ${+g.cooldown(p,i).toFixed(2)}s${p.maxMana?' · '+pick.cost[i]+' MP':''}<br>${d}</p>`).join('')+`<p><b>G · ${spell.name}</b> &nbsp; ${spell.cd}s<br>${spell.description}</p>${shadow?'<p><b>T · Shadow</b> &nbsp; 24s<br>Fade for 1.5s to enter stealth. Attacking or staying near enemy heroes for 3 seconds reveals you.</p>':''}`,
       '<button id="replay">Play again</button><button id="leave">Hero selection</button>')
     dialog.querySelector('#leave').onclick=()=>quit()
     dialog.querySelector('#replay').onclick=again
@@ -95,7 +112,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   $('#pause').onclick=options;$('#shop').onclick=shop
   const shadow=$('#shadow')
   if(shadow)shadow.onclick=()=>g.shadow(p)
-  $('#recall').onclick=()=>{if(p.hp&&p.stun<=g.time)p.recall=p.recall?0:g.time+4}
+  $('#recall').onclick=()=>{if(p.hp&&p.stun<=g.time){g.input.order=null;p.recall=p.recall?0:g.time+4}}
   const mini=$('#mini')
   function pan(e){
     if(mapOwner!==e.pointerId)return
@@ -131,6 +148,14 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   for(const el of [$('#attack'),$('#overlay')]){
     el.onpointerdown=e=>{
       if(el.id==='overlay'&&e.pointerType!=='mouse')return
+      if(e.button===2){
+        if(aimOwner!=null){stopAim();return}
+        if(el.id!=='overlay')return
+        const {x,y}=view.aim(e.clientX,e.clientY)
+        g.order({x:p.x+x,y:p.y+y},view.pickEnemy(e.clientX,e.clientY))
+        return
+      }
+      if(e.button!==0||aimOwner!=null)return
       attack=e.pointerId;el.setPointerCapture(attack)
     }
     el.onlostpointercapture=e=>{if(e.pointerId===attack)attack=null}
@@ -138,6 +163,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   $('#overlay').onpointermove=e=>{
     if(e.pointerType==='mouse')mouseAim=[e.clientX,e.clientY]
   }
+  $('#overlay').onpointerleave=()=>{mouseAim=null;g.input.hover=null}
   function cursor(){
     if(!mouseAim)return null
     const {x,y}=view.aim(...mouseAim)
@@ -150,7 +176,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   casts.forEach((b,i)=>{
     let originX,originY
     b.onpointerdown=e=>{
-      if(aimOwner!=null)return
+      if(e.button!==0||aimOwner!=null)return
       aimOwner=e.pointerId;b.setPointerCapture(aimOwner)
       originX=e.clientX;originY=e.clientY
       g.input.shape=shape(pick,i,common)
@@ -175,21 +201,60 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     }
     b.onlostpointercapture=e=>{if(e.pointerId===aimOwner)stopAim()}
   })
+  const hotkeys='qerg'
+  const recall=$('#recall'),basic=$('#attack')
+  const labels=new Map([[basic,'Space'],[recall,'F'],[commonButton,'G'],[$('#shop'),'B'],[$('#score'),'Tab'],[shadow,'T']])
+  for(const [button,key] of labels)if(button)button.dataset.key=key
+  basic.title='Hold left click or Space to attack'
+  recall.title='F · Recall to base'
+  skills.forEach((b,i)=>{
+    const [name,,text]=pick.skills[i]
+    b.title=hotkeys[i].toUpperCase()+' · '+name+' — '+text
+    upgrades[i].title=(i+1)+' · Upgrade '+name
+    upgrades[i].dataset.key=i+1
+  })
   window.addEventListener('keydown',e=>{
-    if(e.key==='Tab'||e.code==='Space')e.preventDefault()
-    if(e.repeat||paused)return
+    if(paused||e.metaKey||e.ctrlKey||e.altKey)return
     const k=e.key.toLowerCase()
-    if(k==='escape'){e.preventDefault();if(aimOwner!=null)stopAim();else options();return}
+    if(k==='tab'||e.code==='Space'||k==='escape')e.preventDefault()
+    if(e.repeat)return
+    if(k==='escape'){if(aimOwner!=null)stopAim();else options();return}
+    if(['w','a','s','d'].includes(k))layout(true)
     held.add(k)
     if(['1','2','3'].includes(k))g.upgrade(p,Number(k)-1)
+    if(k==='x'){g.input.order=null;stopAim()}
     if(k==='b')shop()
     if(k==='t')shadow?.click()
-    if(k==='g')g.useCommon(p,cursor())
-    if(k==='f')$('#recall').click()
-    if(k==='tab')$('#score').click()
-    if(['q','e','r'].includes(k))g.cast(p,'qer'.indexOf(k),cursor())
+    if(k==='f')recall.click()
+    if(k==='tab')showScores()
+    const i=hotkeys.indexOf(k)
+    if(i<0||aimOwner!=null||!p.hp)return
+    if(i<3&&!p.ranks[i]){g.upgrade(p,i);return}
+    aimOwner=k
+    g.input.shape=shape(pick,i,common)
+    g.input.preview=cursor()||p.face
+    casts[i].classList.add('aiming')
   },{signal})
-  window.addEventListener('keyup',e=>held.delete(e.key.toLowerCase()),{signal})
+  window.addEventListener('keyup',e=>{
+    const k=e.key.toLowerCase()
+    held.delete(k)
+    if(paused||aimOwner!==k)return
+    const i=hotkeys.indexOf(k),aim=cursor()
+    stopAim()
+    if(i===3)g.useCommon(p,aim)
+    else g.cast(p,i,aim)
+  },{signal})
+  const vitals=$('#vitals')
+  const info=vitals.querySelector('strong')
+  const hp=vitals.querySelector('.health'),resource=vitals.querySelector('.resource')
+  resource.hidden=!p.maxMana&&pick.id!==105
+  function updateVitals(){
+    info.textContent=pick.name+' · Lv. '+p.level
+    hp.style.setProperty('--fill',100*p.hp/p.max+'%')
+    hp.firstChild.textContent=Math.ceil(p.hp)+' / '+p.max
+    resource.style.setProperty('--fill',(p.maxMana?100*p.mana/p.maxMana:p.spirit)+'%')
+    resource.firstChild.textContent=p.maxMana?Math.floor(p.mana)+' / '+p.maxMana:'Spirit '+Math.floor(p.spirit)
+  }
   window.addEventListener('resize',()=>{clear();view.resize()},{signal})
   window.addEventListener('blur',()=>{if(!paused)options()},{signal})
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused)options()},{signal})
@@ -202,10 +267,14 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(joystick==null)g.input.move=unit(axis('d','a'),axis('s','w'))
     g.input.attack=attack!=null||held.has(' ')
     while(acc>=1/30){g.tick(1/30);acc-=1/30}
+    if(!p.hp&&aimOwner!=null)stopAim()
+    if(typeof aimOwner==='string')g.input.preview=cursor()||p.face
+    g.input.hover=desktop()&&mouseAim?view.pickEnemy(...mouseAim):null
     view.render()
     if(g.winner!==null){showScores();if(g.winner===0)sound('clear');return}
     if(now<nextHud)return
     nextHud=now+100
+    if(desktop())updateVitals()
     $('#score').innerHTML=`<b>${g.score[0]}</b> &nbsp; ${time(g.time)} &nbsp; <b>${g.score[1]}</b>`
     $('#shop').innerHTML='Shop<br>'+Math.floor(p.gold)
     skills.forEach((b,i)=>{

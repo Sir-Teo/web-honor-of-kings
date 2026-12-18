@@ -16,7 +16,7 @@ document.addEventListener('click',e=>{
   else sound('button')
 },true)
 function help(){
-  dialog.innerHTML='<h2>5v5 · How to play</h2><p>Follow allied minions down a lane. Break the towers in order and destroy the red crystal. Return to your fountain to heal.</p><p>Golems spawn at 0:30. Azure restores mana and reduces cooldowns. Crimson adds a slow and burn to attacks. Defeat a hero carrying a buff to steal it.</p><p>At 4:00, defeat Tyrant in the lower river for chain lightning or Overlord in the upper river for two waves of Vanguards. Stronger bosses appear at 10:00.</p><p>Hold and drag the minimap to look around. Allies share vision. Brush hides you until you attack, are scouted or an enemy enters the same patch.</p><p>Drag the left joystick to move. Hold Attack and drag a skill to aim. Release to cast. Drag farther to place area skills at greater range, or release over Cancel to stop. Tap + or press 1, 2, 3 to upgrade a skill. Auto-upgrade spends unused points after six seconds.</p><p>Keyboard and mouse<br>WASD to move · Space to attack · Q E R for skills<br>G for your common skill · B for shop · F to recall · Tab for scores · Esc to pause</p><button class="gold">Close</button>'
+  dialog.innerHTML='<h2>5v5 · How to play</h2><p>Follow allied minions down a lane. Break the towers in order and destroy the red crystal. Return to your fountain to heal.</p><p>Golems spawn at 0:30. Azure restores mana and reduces cooldowns. Crimson adds a slow and burn to attacks. Defeat a hero carrying a buff to steal it.</p><p>At 4:00, defeat Tyrant in the lower river for chain lightning or Overlord in the upper river for two waves of Vanguards. Stronger bosses appear at 10:00.</p><p>Hold and drag the minimap to look around. Allies share vision. Brush hides you until you attack, are scouted or an enemy enters the same patch.</p><p>Drag the left joystick to move. Hold Attack and drag a skill to aim. Release to cast. Drag farther to place area skills at greater range, or release over Cancel to stop. Tap + or press 1, 2, 3 to upgrade a skill. Auto-upgrade spends unused points after six seconds.</p><p>Keyboard and mouse<br>Move with WASD or right-click the ground. Right-click an enemy to chase and attack. Press X to stop. Hold left click or Space to attack in range.<br>Hold Q, E, R or G to aim with the mouse. Release to cast or right-click to cancel. B opens the shop, F recalls, Tab shows scores and Esc pauses.</p><button class="gold">Close</button>'
   dialog.querySelector('button').onclick=()=>dialog.close()
   dialog.showModal()
 }
@@ -66,7 +66,33 @@ function draft(library=false){
     })
     dialog.showModal()
   }
+  const roster=root.querySelector('.roster')
+  roster.addEventListener('wheel',e=>{
+    if(e.ctrlKey||e.shiftKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return
+    e.preventDefault()
+    roster.scrollLeft+=e.deltaY*(e.deltaMode===1?32:1)
+  },{passive:false})
+  function draftKeys(e){
+    if(dialog.open||e.ctrlKey||e.altKey||e.metaKey)return
+    const k=e.key.toLowerCase()
+    if(k==='arrowright'||k==='arrowleft'){
+      e.preventDefault()
+      const i=(heroes.indexOf(pick)+(k==='arrowright'?1:-1)+heroes.length)%heroes.length
+      roster.children[i].click()
+      roster.children[i].focus({preventScroll:true})
+    }else if(!e.repeat){
+      const index=['q','e','r'].indexOf(k)
+      if(index>=0)root.querySelectorAll('.skills button')[index].click()
+      if(k==='escape')root.querySelector('.back').click()
+      if(k==='enter'&&(e.target===document.body||roster.contains(e.target))){
+        e.preventDefault()
+        root.querySelector('.confirm button').click()
+      }
+    }
+  }
+  window.addEventListener('keydown',draftKeys)
   function dispose(){
+    window.removeEventListener('keydown',draftKeys)
     revision++;observer.disconnect();renderer?.setAnimationLoop(null);renderer?.dispose()
   }
   root.querySelector('.back').onclick=()=>{stopSounds();dispose();home()}

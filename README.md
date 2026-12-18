@@ -29,7 +29,13 @@ There are 19 playable heroes. Each draft shuffles the pool, fills all five roles
 
 Select a hero and click a skill to preview its animation. Drag the model to turn it. Choose Flash, Smite, Heal or Purify from the dropdown before confirming. The draft recommends Smite for jungle, Heal for roaming and Flash otherwise. A manual choice lasts until reload. Press G or tap the common skill in combat. Drag Flash to aim. Timing and effects use the [common skills reference](https://liquipedia.net/honorofkings/Common_Skills) and [Tencent skill data](https://pvp.qq.com/web201605/js/summoner.json). Ranges and target priority are approximate.
 
-Confirm starts the match. Move with WASD or the left stick, hold Space or Attack, and aim with the mouse or drag a skill. Q, E and R cast abilities. The first ability starts at rank 1. Spend skill points with the gold + buttons or 1, 2 and 3. The ultimate can be upgraded at levels 4, 8 and 12. When enabled, after six seconds automatic allocation prioritizes the ultimate and then the first skill. F recalls, B opens equipment, Tab displays the score and Escape pauses.
+On desktop, scroll the portrait row with the wheel or use the left and right arrow keys to choose a hero. Q, E and R preview skills. Enter confirms a keyboard selection.
+
+Desktop matches show a centered action bar. Move with WASD or right-click a destination. Right-click an enemy to pursue and attack until it dies or leaves vision. X stops pursuit. Hold Space or the left mouse button to attack in range. Hold Q, E, R or G to preview a skill under the pointer, then release to cast. Right-click or Escape cancels the preview.
+
+Touch matches keep the left joystick and right attack and skill cluster. Hold Attack and drag a skill to aim. Release over Cancel to stop casting. On hybrid devices, using the other input layout clears pending movement and aim.
+
+The first ability starts at rank 1. Spend skill points with the gold + buttons or 1, 2 and 3. The ultimate can be upgraded at levels 4, 8 and 12. When enabled, after six seconds automatic allocation prioritizes the ultimate and then the first skill. F recalls, B opens equipment, Tab displays the score and Escape pauses.
 
 Run `node --test tests/*.test.js` for the simulation and asset tests. Run `node tests/audio.cjs` with Playwright and Chrome to verify playback, pause and saved mute. With Playwright and Chrome available, run `node tests/browser.cjs` against the running server to exercise the lobby, preference persistence, hero details, all nineteen draft choices, touch input, purchases, score, rotation, replay and exit.
 
