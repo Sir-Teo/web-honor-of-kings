@@ -69,6 +69,27 @@ def export_field():
         for name,rect in regions.items():
             atlas.crop(rect).save(out/(name+'.png'))
             sources[name+'.png']=dict(atlas=atlas_name,rect=rect)
+    # UI3D/Battle_Atlas and Battle_Buff_Atlas. The prefab stores four UV pairs per sprite.
+    import struct
+    for name,key,meta,size,offset in [
+        ('bars','cdc096307fd7251e','8d5855887ff33c31',1024,320),
+        ('status','32853e9fe0c8159f','66e7f63ab438091e',512,332),
+    ]:
+        file=name+'.png'
+        pixels=texture2ddecoder.decode_etc2a8(source(file,key),size,size)
+        Image.frombytes('RGBA',(size,size),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
+        data=source(name+'.json',meta)
+        count=struct.unpack_from('<I',data,offset)[0]
+        offset+=4
+        rects={}
+        for _ in range(count):
+            x,y,_,_,_,_,right,bottom,_,n=struct.unpack_from('<8fII',data,offset)
+            offset+=40
+            sprite=data[offset:offset+n].decode()
+            offset+=((n+3)//4)*4+16
+            if right>x:
+                rects[sprite]=[round(z*size) for z in (x,1-y,right-x,y-bottom)]
+        (out/(name+'.json')).write_text(json.dumps(rects,indent=2)+'\n')
     b=source('Battle_Atlas','64e7ea83760ecd5e')
     pixels=texture2ddecoder.decode_etc2a8(b,2048,2048)
     atlas=Image.frombytes('RGBA',(2048,2048),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM)

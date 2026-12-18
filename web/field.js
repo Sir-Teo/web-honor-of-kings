@@ -1,6 +1,7 @@
 import {indicators} from './aim.js'
 import {minimap} from './minimap.js'
-import {inSight,brush} from './vision.js'
+import {healthBars} from './health.js'
+import {inSight} from './vision.js'
 import {bossName} from './river.js'
 import {landscape,surface} from './terrain.js'
 import * as T from './lib/three.module.min.js'
@@ -29,7 +30,7 @@ export async function field(root,game,report=()=>{}){
   const ctx=overlay.getContext('2d'),mini=root.querySelector('#mini').getContext('2d')
   const camera=new T.OrthographicCamera(-30,30,16,-16,.1,220)
   const scene=new T.Scene(),models=new Map(),props={},portraits={}
-  const map=await surface('ground')
+  const [map,drawHealth]=await Promise.all([surface('ground'),healthBars(game)])
   const quality=game.settings.quality
   let renderer
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
@@ -167,31 +168,11 @@ export async function field(root,game,report=()=>{}){
         }
       }
       const width=small?1.7*s:Math.max(48,Math.min(105,s*5))
-      const barY=y-(u.boss?6.4:u.vanguard?3.3:small?(u.siege?2.1:1.4):u.buff?3.2:u.hero?2.55:4.15)*s-8,bh=small?3:6
-      ctx.fillStyle='#071420e8';ctx.fillRect(x-width/2-1,barY-1,width+2,bh+2)
-      ctx.fillStyle=color;ctx.fillRect(x-width/2,barY,width*u.hp/u.max,bh)
-      if(u.shield>0){
-        ctx.fillStyle='#dafbff';ctx.fillRect(x-width/2,barY-3,width*Math.min(1,u.shield/u.max),3)
-      }
+      const barY=y-(u.boss?6.4:u.vanguard?3.3:small?(u.siege?2.1:1.4):u.buff?3.2:u.hero?2.55:4.15)*s-8
+      drawHealth(ctx,u,x,barY,width)
       if(u.buff){
         ctx.font='bold 12px HoK';ctx.textAlign='center';ctx.fillStyle='white'
         ctx.fillText((u.boss?bossName(u):(u.buff==='azure'?'Azure':'Crimson')+' Golem')+' · '+Math.ceil(u.hp),x,barY-5)
-      }
-      if(u.hero){
-        if(u.maxMana||u.hero.id===105){
-          const amount=u.maxMana?u.mana/u.maxMana:u.spirit/100
-          ctx.fillStyle='#041428';ctx.fillRect(x-width/2-1,barY+bh,width+2,5)
-          ctx.fillStyle=u.maxMana?'#47acff':'#ffb341'
-          ctx.fillRect(x-width/2,barY+bh+1,width*amount,3)
-        }
-        ctx.fillStyle='#08152c';ctx.beginPath();ctx.arc(x-width/2-6,barY+3,8,0,7);ctx.fill()
-        ctx.fillStyle='#fff';ctx.font='bold 10px HoK';ctx.textAlign='center';ctx.fillText(u.level,x-width/2-6,barY+6)
-        if(t<u.stun)ctx.fillText('Stunned',x,barY-6)
-        else if(u===player&&brush(player)){
-          ctx.fillStyle='#edffec';ctx.shadowColor='black';ctx.shadowBlur=4
-          ctx.fillText(game.concealed(u,1-u.team)?'Hidden':'Visible',x,barY-7)
-          ctx.shadowBlur=0
-        }
       }
     }
     radar.frame(cx,cy,w/s,h/s/aspect)

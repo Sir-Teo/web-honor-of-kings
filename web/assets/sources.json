@@ -1490,6 +1490,22 @@
       189
     ]
   },
+  "bars.png": {
+    "key": "cdc096307fd7251e",
+    "sha256": "f3db70d40d013904d3a799a08e6be484c41cb20dc0f676cb65982dab25e67c05"
+  },
+  "bars.json": {
+    "key": "8d5855887ff33c31",
+    "sha256": "597fe558d1f40f67d3a451c73244fab0cd0c891842f8575bdaf2016d0628cd4b"
+  },
+  "status.png": {
+    "key": "32853e9fe0c8159f",
+    "sha256": "fa7c32ee2e76965ec7750d3a224e46db042dacb6de545fd03eb98ab8d5c8a4f8"
+  },
+  "status.json": {
+    "key": "66e7f63ab438091e",
+    "sha256": "019e30121cdfd5305ee112baa3b518b11e409011788ddb1d436be5f45acc22c6"
+  },
   "Battle_Atlas": {
     "key": "64e7ea83760ecd5e",
     "sha256": "1f6124ae41809f8dc7eacae1b05f03facc57e4a1e73c8ab13539d95919655ec6"

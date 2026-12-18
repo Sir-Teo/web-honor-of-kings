@@ -1,0 +1,67 @@
+import {brush} from './vision.js'
+
+async function sheet(name){
+  const image=new Image()
+  image.src='./assets/'+name+'.png'
+  const [rects]=await Promise.all([fetch('./assets/'+name+'.json').then(r=>r.json()),image.decode()])
+  return (ctx,key,x,y,w,h)=>{
+    if(w>0)ctx.drawImage(image,...rects[key],x,y,w,h)
+  }
+}
+
+function status(u,t){
+  if(u.frozen>t)return ['freeze','Frozen']
+  if(u.stun>t)return ['stun','Stunned']
+  if(u.silence>t)return ['silence','Silenced']
+  if(u.invulnerable>t)return ['Battle_Wudi_Tag','Immune']
+  if(u.immune>t)return ['Battle_WuliMianYi_Tag','Physical']
+  if(u.indomitable>t)return ['controlled_immunity','Resist']
+}
+
+export async function healthBars(game){
+  const [bar,badge]=await Promise.all([sheet('bars'),sheet('status')])
+  return (ctx,u,x,y,width)=>{
+    const t=game.time,player=game.player
+    if(!u.hero){
+      const side=u.team===player.team?'self':'enemy'
+      const small=u.kind==='minion'
+      const frame=small?'bl_soldier_empty':u.buff?'nl_monster_empty':'bl_organ_empty'
+      const fill=u.buff?(u.boss?'nl_dragon':'nl_monster'):u.kind==='base'?'bl_base_'+side:
+        small?(u.vanguard?'bl_anyingxianfeng_':'bl_surpersoldier_')+side:'bl_organ_'+side
+      const h=small?3:u.kind==='base'||u.boss?9:6
+      bar(ctx,frame,x-width/2-1,y-1,width+2,h+2)
+      bar(ctx,fill,x-width/2,y,width*u.hp/u.max,h)
+      if(u.shield>0)bar(ctx,'bl_organ_shield',x-width/2,y-3,width*Math.min(1,u.shield/u.max),3)
+      return
+    }
+    const k=Math.max(.32,width/186),left=Math.round(x-93*k)
+    const total=Math.max(u.max,u.hp+u.shield)
+    const hp=186*k*u.hp/total
+    const color=u===player?'green':u.team===player.team?'blue':'red'
+    ctx.save()
+    ctx.translate(left,Math.round(y))
+    bar(ctx,'Battle_bgHp',-56*k,-17*k,246*k,60*k)
+    bar(ctx,'Battle_'+color+'Hp_v44',0,0,hp,16*k)
+    bar(ctx,'Battle_whiteHp',hp,0,186*k*u.shield/total,16*k)
+    for(let mark=1000;mark<total;mark+=1000)
+      bar(ctx,'Battle_Hpline',Math.round(mark/total*186*k),0,1,16*k)
+    if(u.maxMana)bar(ctx,'Battle_BuleMp',0,20*k,186*k*u.mana/u.maxMana,8*k)
+    else if(u.hero.id===105)bar(ctx,'Battle_BGYellowHp',0,20*k,186*k*u.spirit/100,8*k)
+    ctx.textAlign='center';ctx.fillStyle='white'
+    ctx.font='bold '+Math.max(10,25*k)+'px HoK'
+    ctx.fillText(u.level,-26*k,21*k)
+    const state=status(u,t)
+    if(state){
+      badge(ctx,state[0],93*k-41,-29,72,26)
+      ctx.font='bold 10px HoK'
+      ctx.fillText(state[1],93*k+12,-13)
+    }else if(u===player&&brush(player)){
+      ctx.shadowColor='black';ctx.shadowBlur=4
+      ctx.fillText(game.concealed(u,1-u.team)?'Hidden':'Visible',87*k,-8)
+    }else if(u===player&&u.rageEnd>t){
+      ctx.fillStyle='#ffdc8b'
+      ctx.fillText('Rage ×'+u.rage,87*k,-8)
+    }
+    ctx.restore()
+  }
+}
