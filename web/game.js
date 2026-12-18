@@ -25,7 +25,7 @@ import {advanceStar,castYing,spearAttack,spearForms,spearCount,chargeLevel} from
 import {setupPortal,claimSide,sideTick,portalTick,cancelPortal,botPortal} from './portal.js'
 import {reach,shape} from './aim.js'
 import {setupJungle,claimWild,jungleTarget} from './jungle.js'
-import {concealed} from './vision.js'
+import {brush,concealed} from './vision.js'
 import {setupRiver,riverPhase,riverTick,stormTick,claimBoss,lightning,bossName} from './river.js'
 import {clearControl,castKit,scatter,keenFeathers,thunderAttack,restore,mechHit,dist} from './kits.js'
 export {dist}
@@ -233,6 +233,7 @@ export class Match{
     if(target){
       if(!this.canFocus(target))return
       this.lockHero(null)
+      this.input.autoStopped=false
       this.input.order={target,life:target.life}
     }else{
       const goal={x:clamp(point.x),y:clamp(point.y)}
@@ -283,9 +284,37 @@ export class Match{
     order.stuck=dist(from,u)<.001?(order.stuck||0)+dt:0
     if(order.stuck>.5)this.input.order=null
   }
-  attackTarget(){
-    const u=this.player,r=attackRange(u,this.time),{hover,attackMode}=this.input
-    if(attackMode==='tower'||attackMode==='minion'){
+  stopAttacks(){
+    this.input.autoStopped=true
+    this.input.order=this.input.focus=null
+    this.lockHero(null)
+  }
+  playerActions(dt){
+    const u=this.player,input=this.input,t=this.time
+    const moving=input.move.x||input.move.y
+    if(moving||input.attack)input.order=null
+    if(input.order)return this.followOrder(dt)
+    if(moving)this.walk(u,input.move,dt)
+    const range=attackRange(u,t)
+    if(input.attack){
+      input.autoStopped=false
+      input.focus=this.attackTarget(range)
+      if(input.focus)return this.attack(u,input.focus)
+      // A held attack can close a short gap. Steering and aiming always win.
+      const gap=this.settings.chase==='close'?2:this.settings.chase==='long'?5:0
+      if(!gap||moving||input.preview)return
+      input.focus=this.attackTarget(range+gap)
+      if(input.focus)this.walk(u,dir(u,waypoint(u,input.focus)),dt)
+      return
+    }
+    if(!this.settings.autoAttack||input.autoStopped||moving||input.preview||u.recall||
+       u.hiddenUntil>t||u.fade>t||brush(u)||u.busy>t||u.next>t)return
+    input.focus=this.attackTarget(range,true)
+    if(input.focus)this.attack(u,input.focus)
+  }
+  attackTarget(r=attackRange(this.player,this.time),automatic=false){
+    const u=this.player,{hover,attackMode}=this.input
+    if(!automatic&&(attackMode==='tower'||attackMode==='minion')){
       const tower=attackMode==='tower'
       const choices=this.enemies(u,r).filter(v=>this.canFocus(v)&&
         (tower?buildings(v):v.kind==='minion'||v.buff))
@@ -294,11 +323,12 @@ export class Match{
     }
     const locked=this.lockedHero()
     if(locked)return dist(u,locked)<=r?locked:null
-    return hover&&dist(u,hover)<=r&&this.canFocus(hover)?hover:this.target(u,r)
+    return !automatic&&hover&&dist(u,hover)<=r&&this.canFocus(hover)?hover:this.target(u,r,automatic)
   }
-  target(u,r){
+  target(u,r,automatic=false){
     let best=null,cost=Infinity
     for(const v of this.enemies(u,r)){
+      if(automatic&&v.buff&&v.aggro!==u)continue
       if(this.concealed(v,u.team))continue
       if(buildings(v)&&this.locked(v))continue
       if(v.buff&&u!==this.player&&u.camp!==v&&!(v.sideObjective&&u.hero&&u.lane===(v===this.sprite?0:2)))continue
@@ -1254,15 +1284,8 @@ export class Match{
         }
       }
       if(u.halberd||u.vault||u.oak||u.tremor||u.magma||t<u.stun||t<u.beam||u.star?.returnAt>t||this.portal.channel?.u===u)continue
-      if(u===this.player){
-        if(this.input.move.x||this.input.move.y||this.input.attack)this.input.order=null
-        if(this.input.order)this.followOrder(dt)
-        else this.walk(u,this.input.move,dt)
-        if(this.input.attack){
-          this.input.focus=this.attackTarget()
-          this.attack(u,this.input.focus)
-        }
-      }else this.bot(u,dt)
+      if(u===this.player)this.playerActions(dt)
+      else this.bot(u,dt)
     }
     portalTick(this)
     sampleEconomy(this)

@@ -1,0 +1,82 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+
+function duel(settings={}){
+  const g=new Match(heroes[0],settings),p=g.player,e=g.heroes[5]
+  Object.assign(p,{x:50,y:50})
+  Object.assign(e,{x:52,y:50})
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  return {g,p,e}
+}
+
+test('idle attacks are optional, pause on Stop, and resume with an attack command',()=>{
+  const {g,p,e}=duel()
+  g.tick(.05)
+  assert.equal(p.attackAt,undefined)
+  g.settings.autoAttack=true
+  g.tick(.05)
+  assert.equal(g.input.focus,e)
+  const first=p.attackAt
+  g.stopAttacks()
+  g.time+=2;g.tick(.05)
+  assert.equal(p.attackAt,first)
+  g.input.attack=true;g.tick(.05)
+  assert.ok(p.attackAt>first)
+  g.input.attack=false;g.time+=2;g.tick(.05)
+  assert.equal(p.attackAt,g.time)
+})
+
+test('auto attacks respect movement, casting, recall, concealment and portrait locks',()=>{
+  const {g,p,e}=duel({autoAttack:true})
+  g.input.move.x=1;g.tick(.05)
+  g.input.move.x=0;g.input.preview={x:1,y:0};g.tick(.05)
+  g.input.preview=null;p.recall=10;g.tick(.05)
+  assert.equal(p.recall,10)
+  p.recall=0;p.hiddenUntil=10;g.tick(.05)
+  p.hiddenUntil=0;p.fade=10;g.tick(.05)
+  p.fade=0;Object.assign(p,{x:43,y:43});Object.assign(e,{x:44,y:43});g.tick(.05)
+  assert.equal(p.attackAt,undefined)
+  Object.assign(p,{x:50,y:50});Object.assign(e,{x:55,y:50})
+  g.add(1,'minion',p,1000,5,1)
+  assert.ok(g.lockHero(e))
+  g.tick(.05)
+  assert.equal(p.attackAt,undefined)
+  e.x=52;g.tick(.05)
+  assert.equal(g.input.focus,e)
+})
+
+test('automatic targeting ignores hover and leaves neutral camps alone',()=>{
+  const {g,p,e}=duel({autoAttack:true})
+  const monster=g.units.find(u=>u.buff)
+  Object.assign(monster,{x:51,y:50,hp:monster.max})
+  g.input.hover=monster
+  assert.equal(g.attackTarget(3,true),e)
+  e.hp=0
+  assert.equal(g.attackTarget(3,true),null)
+  monster.aggro=p
+  assert.equal(g.attackTarget(3,true),monster)
+})
+
+test('chase follows only a held attack, respects target class and stops when steering',()=>{
+  const {g,p,e}=duel({chase:'close'})
+  e.x=56
+  g.input.attack=true;g.tick(.05)
+  assert.equal(p.x,50)
+  g.settings.chase='long';g.input.attackMode='minion';g.tick(.05)
+  assert.equal(p.x,50)
+  g.input.attackMode='basic';g.tick(.05)
+  assert.equal(g.input.focus,e)
+  const x=p.x
+  assert.ok(x>50)
+  g.input.attack=false;g.tick(.05)
+  assert.equal(p.x,x)
+  g.input.attack=true;g.input.move.x=-1;g.tick(.05)
+  assert.ok(p.x<x)
+  g.input.move.x=0;e.x=54;g.settings.chase='close'
+  for(let i=0;i<12;i++)g.tick(.05)
+  assert.ok(p.attackAt>0)
+  assert.ok(p.x<51.5)
+})
