@@ -1113,7 +1113,7 @@ export class Match{
       holding=!u.joinedWave
     }
     let v=call?signalTarget(this,u,call):u.camp||this.target(u,holding?Math.max(5,u.range):u.hero?14:8)
-    if(u.hero&&!call&&!u.camp){
+    if(u.hero&&(!call||call.objective)&&!u.camp){
       const order=siege(this,u,v)
       if(order==='leave'){
         this.walk(u,dir(u,waypoint(u,home(u.team))),dt)

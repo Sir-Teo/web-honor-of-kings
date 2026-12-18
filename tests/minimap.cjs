@@ -56,7 +56,15 @@ async function run(){
       })
       await p.waitForFunction(()=>!sprites.includes('danger')&&sprites.filter(k=>k==='supply').length===2)
       assert.equal((await drawn()).filter(k=>k.startsWith('tower')).length,17)
-      await press('#signalMap header button')
+      const board=await p.locator('#signalMap canvas').boundingBox()
+      const point=await p.evaluate(()=>{
+        const t=game.defenses.find(d=>!d.team&&d.lane===1&&d.tier===3)
+        return {x:t.x,y:t.y}
+      })
+      const x=board.x+board.width*point.x/100,y=board.y+board.height*point.y/100
+      if(hasTouch)await p.touchscreen.tap(x,y)
+      else await p.mouse.click(x,y)
+      assert.equal(await p.evaluate(()=>game.call?.label),'Defend Mid Lane outer tower')
       await p.waitForFunction(()=>document.querySelector('#mini').width===240)
       assert.deepEqual(errors,[])
       console.log(width,height,'Tower state, supply and projectile visibility OK')

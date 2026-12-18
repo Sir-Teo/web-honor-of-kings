@@ -16,7 +16,7 @@ export function signalPanel(root,g,view,clear,signal){
       <div>${commands.map(([type,name,key])=>`<button data-call="${type}">
         <img src="assets/signal-${type}.png" alt="">${name}<kbd>${key.toUpperCase()}</kbd>
       </button>`).join('')}</div>
-      <small>Choose a signal, then tap the map</small>
+      <small>Tap an objective or choose a signal</small>
     </section>`)
   const panel=root.querySelector('#signalMap'),map=panel.querySelector('canvas')
   const hint=panel.querySelector('small'),instruction=hint.textContent
@@ -38,13 +38,16 @@ export function signalPanel(root,g,view,clear,signal){
   function toggle(){
     if(!panel.hidden)return close()
     clear()
-    choose('caution')
+    choose('auto')
     panel.hidden=false
     draw()
   }
   function send(type,point){
     if(sendSignal(g,type,point))close()
-    else if(!panel.hidden)hint.textContent='Wait a moment, then tap again'
+    else if(!panel.hidden){
+      if(g.call?.ready>g.time)hint.textContent='Wait a moment, then tap again'
+      else close()
+    }
   }
   root.querySelector('#expandMap').onclick=toggle
   panel.querySelector('header button').onclick=close

@@ -1,5 +1,5 @@
 import {openingGuide} from './lanes.js'
-import {commands} from './signals.js'
+import {commands,liveCall} from './signals.js'
 import {radius,inSight} from './vision.js'
 
 // A low resolution sight mask is shared by the map and the field overlay.
@@ -60,7 +60,7 @@ export function minimap(ctx,ground,game,portraits){
   }
   function signal(field,screen){
     const call=game.call
-    if(!call||game.time>=call.until)return
+    if(!liveCall(game))return
     const img=icons[call.type]
     if(!img.naturalWidth)return
     const age=game.time-call.at

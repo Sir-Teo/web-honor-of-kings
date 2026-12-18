@@ -58,3 +58,42 @@ test('Assemble moves an ally, retreat reverses movement and low health overrides
   assert.equal(a.retreat,true)
   assert.ok(dist(a,base)<before)
 })
+
+test('Direct tower pings rally defenders, stop after destruction and respect protected structures',()=>{
+  const {g,a,e}=setup()
+  const tower=g.defenses.find(d=>d.team===0&&d.lane===1&&d.tier===3)
+  assert.ok(sendSignal(g,'auto',{x:tower.x+2,y:tower.y-1}))
+  assert.equal(g.call.type,'gather')
+  assert.equal(g.call.objective,tower)
+  assert.match(g.message,/Defend Mid Lane outer tower/)
+  Object.assign(e,{x:tower.x+2,y:tower.y})
+  assert.equal(signalTarget(g,a,g.call),e)
+  tower.hp=0
+  assert.equal(activeCall(g,a),null)
+  g.time++
+  assert.equal(sendSignal(g,'auto',g.bases[1]),false)
+  assert.match(g.message,/Protected/)
+  const enemy=g.defenses.find(d=>d.team===1&&d.lane===1&&d.tier===3)
+  assert.ok(sendSignal(g,'auto',enemy))
+  assert.equal(g.call.type,'attack')
+  Object.assign(a,{x:53,y:48})
+  assert.equal(signalTarget(g,a,g.call),enemy)
+  g.time++
+  assert.ok(sendSignal(g,'auto',{x:50,y:50}))
+  assert.equal(g.call.type,'caution')
+})
+
+test('Objective calls prioritize live bosses while explicit signals stay at the chosen coordinates',()=>{
+  const {g,a}=setup(),boss=g.bosses[0]
+  Object.assign(boss,{hp:boss.max})
+  Object.assign(a,{x:boss.x+3,y:boss.y})
+  assert.ok(sendSignal(g,'auto',boss))
+  assert.equal(g.message,'Attack Overlord')
+  assert.equal(signalTarget(g,a,g.call),boss)
+  boss.hp=0
+  assert.equal(activeCall(g,a),null)
+  g.time++
+  assert.ok(sendSignal(g,'retreat',{x:boss.x+1,y:boss.y}))
+  assert.equal(g.call.x,boss.x+1)
+  assert.equal(g.call.type,'retreat')
+})
