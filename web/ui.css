@@ -338,3 +338,5 @@ dialog:has(.gallery){padding:0;width:min(900px,94vw)}
 #keys b{color:#fff}
 @media(max-width:840px){.desktop #keys{display:none}}
 @media(max-width:600px){.desktop #vitals{display:none}.desktop #dock{--key:min(10.5vw,50px);font-size:max(9px,calc(.22 * var(--key)))}}
+.desktop #dock .spell.letter small,#castHint{display:none}
+.desktop #castHint:not(:empty){display:block;position:absolute;bottom:calc(100% + 1.55em);left:50%;transform:translateX(-50%);font-size:clamp(11px,1vw,16px);color:var(--gold);background:#05152aeb;border:1px solid #acc8df66;padding:.45em .9em;border-radius:4px;max-width:95vw;white-space:normal;text-align:center;pointer-events:none;width:max-content}

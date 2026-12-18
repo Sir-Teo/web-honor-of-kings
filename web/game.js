@@ -880,7 +880,11 @@ export class Match{
         if(this.input.move.x||this.input.move.y||this.input.attack)this.input.order=null
         if(this.input.order)this.followOrder(dt)
         else this.walk(u,this.input.move,dt)
-        if(this.input.attack)this.attack(u,this.target(u,u.empowered>t?7:u.range))
+        if(this.input.attack){
+          const r=u.empowered>t?7:u.range,hover=this.input.hover
+          const focused=hover&&dist(u,hover)<=r&&this.canFocus(hover)
+          this.attack(u,focused?hover:this.target(u,r))
+        }
       }else this.bot(u,dt)
     }
   }

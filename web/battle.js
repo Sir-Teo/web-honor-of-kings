@@ -26,7 +26,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     <button id="score" aria-label="Scoreboard"></button><button id="pause" aria-label="Pause"></button>
     <div id="stick"><img src="assets/stick.png"></div>
     <div id="cancelCast" hidden>Cancel</div>
-    <div id="dock">
+    <div id="dock"><div id="castHint"></div>
     <div id="vitals"><img src="${art(pick)}" alt=""><div><strong></strong><div class="health"><span></span></div><div class="resource"><span></span></div></div></div>
     <div id="combat"><button id="attack" aria-label="Attack"></button>
     ${pick.id===153?'<button id="shadow" title="T · Shadow">Shadow</button>':''}
@@ -57,9 +57,10 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   }
   if(signal.aborted){view.dispose();return}
   $('.loading').remove();paused=false;last=performance.now()
-  const cancel=$('#cancelCast')
+  const cancel=$('#cancelCast'),hint=$('#castHint')
   function stopAim(){
     if(typeof aimOwner==='string')root.querySelector('.aiming')?.classList.remove('aiming')
+    hint.textContent=''
     aimOwner=null;g.input.preview=null;g.input.cancel=false
     cancel.hidden=true;cancel.classList.remove('active')
   }
@@ -76,7 +77,11 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     root.classList.toggle('desktop',useMouse)
   }
   root.addEventListener('pointerdown',e=>{
-    if(!paused)layout(e.pointerType==='mouse')
+    if(paused)return
+    if(e.button===2&&aimOwner!=null){
+      stopAim();e.preventDefault();e.stopPropagation();return
+    }
+    layout(e.pointerType==='mouse')
   },{signal,capture:true})
   root.addEventListener('contextmenu',e=>e.preventDefault(),{signal})
   function resume(){
@@ -149,13 +154,13 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     el.onpointerdown=e=>{
       if(el.id==='overlay'&&e.pointerType!=='mouse')return
       if(e.button===2){
-        if(aimOwner!=null){stopAim();return}
         if(el.id!=='overlay')return
         const {x,y}=view.aim(e.clientX,e.clientY)
         g.order({x:p.x+x,y:p.y+y},view.pickEnemy(e.clientX,e.clientY))
         return
       }
       if(e.button!==0||aimOwner!=null)return
+      if(el.id==='overlay')mouseAim=[e.clientX,e.clientY]
       attack=e.pointerId;el.setPointerCapture(attack)
     }
     el.onlostpointercapture=e=>{if(e.pointerId===attack)attack=null}
@@ -234,6 +239,9 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     g.input.shape=shape(pick,i,common)
     g.input.preview=cursor()||p.face
     casts[i].classList.add('aiming')
+    const ready=i===3?p.commonReady:p.cd[i]
+    const blocked=ready>g.time?'Cooling down':i<3&&p.mana<pick.cost[i]?'Not enough mana':null
+    hint.textContent=(i===3?spell.name:pick.skills[i][0])+' · '+(blocked||'Release to cast · Right-click to cancel')
   },{signal})
   window.addEventListener('keyup',e=>{
     const k=e.key.toLowerCase()
@@ -265,11 +273,11 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(paused)return
     acc+=Math.min(.16,(now-last)/1000);last=now
     if(joystick==null)g.input.move=unit(axis('d','a'),axis('s','w'))
+    g.input.hover=desktop()&&mouseAim?view.pickEnemy(...mouseAim):null
     g.input.attack=attack!=null||held.has(' ')
     while(acc>=1/30){g.tick(1/30);acc-=1/30}
     if(!p.hp&&aimOwner!=null)stopAim()
     if(typeof aimOwner==='string')g.input.preview=cursor()||p.face
-    g.input.hover=desktop()&&mouseAim?view.pickEnemy(...mouseAim):null
     view.render()
     if(g.winner!==null){showScores();if(g.winner===0)sound('clear');return}
     if(now<nextHud)return
@@ -285,6 +293,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       b.lastElementChild.textContent='•'.repeat(p.ranks[i])
       b.firstChild.textContent=!p.ranks[i]?(g.canUpgrade(p,i)?'QER'[i]:i===2?'Lv. 4':'Lv. 2'):cd>0?cd:empty?'MP':b.children.length===4?'':'QER'[i]
       b.classList.toggle('cool',cd>0||!p.ranks[i])
+      b.classList.toggle('letter',b.firstChild.textContent==='QER'[i])
     })
     const remaining=Math.ceil(p.commonReady-g.time)
     commonButton.textContent=remaining>0?remaining:spell.name

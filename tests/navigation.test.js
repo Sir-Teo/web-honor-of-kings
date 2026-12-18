@@ -52,3 +52,15 @@ test('attack orders follow visible targets, attack in range and end on lost visi
   g.order(e,e)
   assert.equal(g.input.order,null)
 })
+
+test('a visible hovered opponent takes priority over a nearer opponent',()=>{
+  const g=new Match(heroes[1]),p=g.player,e=g.heroes[5],other=g.heroes[6]
+  g.bot=()=>{}
+  Object.assign(p,{x:50,y:50})
+  Object.assign(e,{x:52,y:50})
+  Object.assign(other,{x:55,y:50})
+  g.input.attack=true
+  g.input.hover=other
+  g.tick(1/30)
+  assert.equal(g.shots.find(s=>s.u===p)?.v,other)
+})

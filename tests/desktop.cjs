@@ -64,6 +64,17 @@ async function main(){
       for(const a of rects)for(const b of rects)if(a!==b)
         assert.ok(a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top)
     }
+    const cdp=await p.context().newCDPSession(p)
+    await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5})
+    await p.keyboard.down('q')
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:520,y:360,id:1}]})
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+    await p.keyboard.up('q')
+    await p.waitForSelector('#stick:visible')
+    assert.equal(await p.evaluate(()=>game.input.preview),null)
+    await p.mouse.click(510,360,{button:'right'})
+    await p.waitForSelector('#vitals:visible')
+    assert.equal(await p.isVisible('#stick'),false)
     assert.deepEqual(errors,[])
     console.log('Desktop draft, targeting, walking, cancellation, casting and responsive action bar OK')
   }finally{await browser.close()}
