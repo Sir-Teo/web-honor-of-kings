@@ -1,3 +1,4 @@
+import {advanceLeap,blockSkill,castWukong,staffAttack} from './wukong.js'
 import {vaultTarget,castYu,advanceYu} from './consort-yu.js'
 import {pursuit,chaseBonus,clearSlows,dryadAttack,dryadHit} from './traits.js'
 import {advanceLianPo,castLianPo,heavyStrike} from './lian-po.js'
@@ -438,6 +439,7 @@ export class Match{
     v.volley=null;v.resolve=0;v.legacyUntil=0;v.rising=0
     v.flux=null;v.bomb?.()
     if(v.armorHealth){v.max-=v.armorHealth;v.armorHealth=0;v.armorUntil=0}
+    if(v.hero?.id===167){v.double=v.leap=null;v.shroud=v.leapSpeed=v.shroudSpeed=v.empowered=0}
     v.life++;this.reveal(v);v.shadowSpeed=v.fadeSpeed=0;v.dagger=null;v.captivated=0;v.burningUntil=0;v.blazeUntil=0;v.mark=null;v.burn=null
     if(v.boss||buildings(v)){
       const name=v.boss?bossName(v):v.kind==='base'?'Crystal':['','High ground tower','Inner tower','Outer tower'][v.tier]
@@ -503,6 +505,7 @@ export class Match{
     if(this.time<u.next||!v||u.busy>this.time)return
     const t=this.time
     if(u.hero)u.exposed=t+1
+    u.leap=null
     u.face=dir(u,v);u.recall=0
     u.next=t+u.interval/(u.fortifiedUntil>t?2:1)*(u.frenzy>t?.65:1)/(u.spirit===100?1.3:1)
     u.action='Atk1';u.busy=t+.5
@@ -580,24 +583,14 @@ export class Match{
     }
     if(u.hero?.id===169&&u.multi>t)power=125+25*(u.ranks[0]-1)+.8*power
     let critical=false
-    if(u.bonus?.crit&&!buildings(v)){
-      u.critCharge=(u.critCharge||0)+u.bonus.crit
-      if(u.critCharge>=100){critical=true;power*=2;u.critCharge-=100}
+    const monkey=u.hero?.id===167
+    const rate=Math.min(100,(u.bonus?.crit||0)+(monkey?20:0))
+    if(rate&&!buildings(v)){
+      u.critCharge=(u.critCharge||0)+rate
+      if(u.critCharge>=100){critical=true;u.critCharge-=100}
     }
-    if(u.hero?.id===167){
-      if(u.empowered>t){
-        const landing=shift(u,u.face,Math.max(0,dist(u,v)-1.5))
-        if(open(landing.x,landing.y))Object.assign(u,landing)
-        u.action='Atk4_2';u.empowered=0;power*=1.85
-      }
-      if(!buildings(v)){
-        u.hits=(u.hits||0)+1
-        if(u.hits%5===0)power*=1.5
-        if(v.mark?.owner===u&&v.mark.until>t&&v.mark.left>0){
-          v.mark.left--;power+=u.atk*.65
-        }
-      }
-    }
+    if(monkey)power=staffAttack(u,v,t,power,critical)
+    else if(critical)power*=2
     const valiant=u.charge>t
     if(valiant)power=chargeStrike(this,u,v)
     if(u.hero?.id===169)return bowAttack(this,u,v,power,critical)
@@ -812,14 +805,9 @@ export class Match{
     else u.cd[i]=t+this.cooldown(u,i)
     const scaling=u.hero.role==='Mage'?u.atk-(u.bonus?.attack||0)+(u.magic||0)*.3:u.atk
     const power=(scaling+u.level*13)*(1+.09*(u.ranks[i]-1))
-    const hit=(e,m,stun,slow,pure=false,damage=power*m,magic=false)=>{
+    const hit=(e,m,stun,slow,pure=false,damage=power*m,magic=false,secondary=false)=>{
       if(buildings(e)||e.invulnerable>this.time)return
-      if(e.shroud>this.time){
-        e.shroud=0;e.invulnerable=this.time+.25
-        e.shield=450+e.level*55;e.shieldUntil=this.time+4
-        this.effect('ring',e,e,'#ffdc88',.35,3)
-        return
-      }
+      if(blockSkill(this,e))return
       if(stun&&!(e.indomitable>this.time))e.stun=Math.max(e.stun,this.time+stun*(e.rageUntil>this.time?.85:1))
       if(slow&&!(e.indomitable>this.time))e.slow=Math.max(e.slow,this.time+slow*(e.rageUntil>this.time?.85:1))
       if(id===142){
@@ -830,7 +818,7 @@ export class Match{
         u.blaze=u.blazeUntil>this.time?Math.min(10,u.blaze+1):1
         u.blazeUntil=this.time+3
       }
-      if(damage>0)this.hurt(u,e,damage,magic||u.hero.role==='Mage'||u.hero.role==='Support'||id===537||(id===169&&i===1),pure)
+      if(damage>0)this.hurt(u,e,damage,magic||u.hero.role==='Mage'||u.hero.role==='Support'||id===537||(id===169&&i===1),pure,secondary)
       if(id===109&&alive(e)){
         e.stacksMagic=e.captivated>this.time?Math.min(3,e.stacksMagic+1):1
         e.captivated=this.time+3
@@ -918,27 +906,7 @@ export class Match{
         }
         break
       case 167:
-        u.empowered=t+5;u.next=t;u.busy=t+.28
-        if(!i){u.shroud=t+1.5;u.hasteUntil=t+1}
-        if(i===1){
-          const vault=this.enemies(u,7).some(e=>{
-            const x=e.x-u.x,y=e.y-u.y
-            return !buildings(e)&&x*v.x+y*v.y>0&&Math.abs(x*v.y-y*v.x)<1.8
-          })
-          for(const e of this.enemies(u,7)){
-            const x=e.x-u.x,y=e.y-u.y
-            if(e.buff&&!e.boss&&x*v.x+y*v.y>0&&Math.abs(x*v.y-y*v.x)<1.8)
-              this.hurt(u,e,e.hp<e.max*.15?e.hp:power*1.6,false,true)
-          }
-          dash(vault?10:6)
-          if(vault)u.hasteUntil=t+1
-        }
-        if(i===2){
-          this.effect('ring',u,u,'#ffd263',.5,5)
-          for(const e of this.enemies(u,5)){
-            if(hit(e,2.1,1))e.mark={owner:u,until:t+5,left:3}
-          }
-        }
+        castWukong(this,u,i,v,dash,hit)
         break
       case 166:
         castArthur(this,u,i,{aim,target,dash,hit})
@@ -992,6 +960,7 @@ export class Match{
   }
   walk(u,v,dt){
     if(!v||(!v.x&&!v.y))return
+    if(u.leap)return
     u.moving=true;u.face=v;u.recall=0
     const t=this.time
     if(u.rising>t){
@@ -1007,7 +976,8 @@ export class Match{
     const charge=u.chargingAt!=null?1+(.2+.05*u.ranks[1])*chargeLevel(u,t):1
     const rush=u.hero?.id===153?pursuit(this,u,v)*(u.fadeSpeed>t?1+chaseBonus(u):1):1
     const winds=u.winds>t?1.16+.04*u.ranks[1]:1
-    const speed=(u.stormStrike>t?1.05:1)*rush*winds*(u.hero?markedSpeed(this,u):1)*(u.valiantUntil>t?1.3:1)*wing*boost*blaze*haste*charge*(u.volley?.end>t?1.2:1)
+    const monkeySpeed=(u.shroudSpeed>t?1.4:1)*(u.leapSpeed>t?1+.9*(u.leapSpeed-t):1)
+    const speed=monkeySpeed*(u.stormStrike>t?1.05:1)*rush*winds*(u.hero?markedSpeed(this,u):1)*(u.valiantUntil>t?1.3:1)*wing*boost*blaze*haste*charge*(u.volley?.end>t?1.2:1)
     const slow=(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
       (u.chill>t?1-.15*u.chillStacks:1)*(u.slow>t?.55:1)
     const movement=(sprint?(1+slow)/2:slow)*(u.slow>t?1:u.hasteUntil>t?1.45:u.breeze>t?1.25:1)
@@ -1165,6 +1135,7 @@ export class Match{
           if(u===this.player)this.cue(u,'revive')
         }
         if(!alive(u))continue
+        if(u.leap)advanceLeap(u,t)
         stormTick(this,u)
         if(u.hero.id===537)u.range=u.hero.range+(u.legacyUntil>t&&u.thunderHit>t?3:0)
         if(u.hero.id===129&&!(u.rageEnd>t))u.range=u.hero.range

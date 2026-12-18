@@ -1,0 +1,75 @@
+import {open} from './nav.js'
+
+export function blockSkill(g,u){
+  if(!(u.shroud>g.time))return false
+  u.shroud=0
+  u.invulnerable=g.time+.2
+  u.shield=500+100*(u.ranks[0]-1)+1.5*u.atk+.15*(u.bonus?.health||0)
+  u.shieldUntil=g.time+4
+  g.effect('ring',u,u,'#ffdc88',.35,3)
+  return true
+}
+
+export function staffAttack(u,target,t,power,critical){
+  if(u.empowered>t){
+    const d=Math.max(0,Math.hypot(target.x-u.x,target.y-u.y)-1.5)
+    const x=u.x+u.face.x*d,y=u.y+u.face.y*d
+    if(open(x,y)){u.x=x;u.y=y}
+    u.action='Atk4_'+(2+(u.staffCombo||0))
+    u.staffCombo=((u.staffCombo||0)+1)%3
+    u.empowered=0
+    power+=475
+  }
+  if(critical)power*=1.5
+  const mark=target.mark
+  if(mark?.owner===u&&mark.until>t&&mark.left){
+    mark.left--
+    power+=mark.damage
+  }
+  return power
+}
+
+// Keep a legal position at every interruption point, even over a wall.
+export function advanceLeap(u,t){
+  const leap=u.leap
+  if(!leap)return
+  if(u.stun>t||u.recall){u.leap=null;return}
+  const progress=Math.min(1,(t-leap.start)/.55)
+  const x=leap.x+leap.v.x*progress*5,y=leap.y+leap.v.y*progress*5
+  if(open(x,y)){u.x=x;u.y=y}
+  if(progress>=1)u.leap=null
+}
+
+export function castWukong(g,u,i,v,dash,hit){
+  const t=g.time,rank=u.ranks[i]-1,extra=u.bonus?.attack||0
+  u.leap=null
+  u.empowered=t+5;u.next=t;u.busy=t+.28
+  if(i===0){
+    u.shroud=t+1.5;u.shroudSpeed=t+1
+    return
+  }
+  if(i===2){
+    g.effect('ring',u,u,'#ffd263',.5,5)
+    for(const e of g.enemies(u,5)){
+      if(!hit(e,1,1,0,false,250+125*rank+.8*extra)||!e.hp)continue
+      if(!(e.indomitable>t)){e.launchDuration=1;e.launchedUntil=t+1}
+      e.mark={owner:u,until:t+6,left:3,damage:240+120*rank+.65*extra}
+    }
+    return
+  }
+  let victim,nearest=Infinity
+  for(const e of g.enemies(u,7)){
+    if(e.kind==='tower'||e.kind==='base')continue
+    const x=e.x-u.x,y=e.y-u.y,d=x*v.x+y*v.y
+    if(d<0||d>6||d>=nearest||Math.abs(x*v.y-y*v.x)>1.8)continue
+    nearest=d;victim=e
+  }
+  if(!victim){dash(6);return}
+  dash(Math.max(0,nearest-.7))
+  u.double={x:u.x,y:u.y,v,start:t}
+  u.leap={...u.double}
+  u.action='Spell2_2';u.busy=t;u.leapSpeed=t+1
+  const execute=!victim.boss&&(victim.kind==='minion'||victim.buff)&&victim.hp<victim.max*.15
+  const damage=(320+64*rank+extra)*(victim.boss?1.25+.05*rank:1)
+  hit(victim,1,0,0,!!execute,execute?victim.hp:damage,false,true)
+}

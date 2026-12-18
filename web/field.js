@@ -95,8 +95,14 @@ export async function field(root,game,report=()=>{}){
         if(u.sideObjective){
           const keys=u===game.sprite?['Idle','Dead']:['Idle','Run','Stun','Dead']
           await Promise.all(keys.map(async a=>body.clips[a]=await motion(id,a)))
-        }else await Promise.all(['Idle',u.boss?'Spell1':'Run','Atk1',...(id===110?['Spell3_2','Spell3_3','Spell3_4']:[]),...(id===105?['Atk1_Suit','Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell2_Idle']:[]),...(id===169?['Atk2']:[]),...(id===537?['Atk2','Atk4']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===538?['Spell4_Run','Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3']:[]),...(id===167?['Atk4_2']:[]),...(u.hero||u.wild?['Dead','Stun']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
+        }else await Promise.all(['Idle',u.boss?'Spell1':'Run','Atk1',...(id===110?['Spell3_2','Spell3_3','Spell3_4']:[]),...(id===105?['Atk1_Suit','Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell2_Idle']:[]),...(id===169?['Atk2']:[]),...(id===537?['Atk2','Atk4']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===538?['Spell4_Run','Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3']:[]),...(id===167?['Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),...(u.hero||u.wild?['Dead','Stun']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
         body.scale.multiplyScalar(u===game.sprite?2:u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.wild?1.2:u.buff?1.5:1.25)
+        if(id===167){
+          body.double=await loadBody(id)
+          body.double.scale.copy(body.scale)
+          body.double.visible=false
+          scene.add(body.double)
+        }
         models.set(u,body);scene.add(body)
       })
     ]
@@ -137,6 +143,11 @@ export async function field(root,game,report=()=>{}){
     }
     ctx.restore()
   }
+  function elevation(u,t){
+    if(u.leap)return 2*Math.sin(Math.PI*(t-u.leap.start)/.55)
+    if(u.launchedUntil>t)return 2.2*Math.sin(Math.PI*(u.launchedUntil-t)/(u.launchDuration||.5))
+    return 0
+  }
   function render(){
     const t=game.time
     // Bias the camera inward near the edges without losing the player.
@@ -153,6 +164,15 @@ export async function field(root,game,report=()=>{}){
       camera.lookAt(cx,0,cy)
       const visible=u=>Math.abs(u.x-cx)<w/2/s+6&&Math.abs(u.y-cy)<h/2/s/aspect+9
       for(const [u,m] of models){
+        if(m.double){
+          const d=u.double,clone=m.double
+          clone.visible=!!d&&t-d.start<.5&&!hidden.has(u)&&visible(d)
+          if(clone.visible){
+            clone.position.set(d.x,.08,d.y)
+            clone.rotation.y=Math.atan2(d.v.x,d.v.y)
+            animate(clone,m.clips.Atk4_2,(t-d.start)*2.4,false,true)
+          }
+        }
         if(u.boss&&!u.hp)m.visible=false
         if(u.kind!=='minion'||u.hp&&visible(u))continue
         m.visible=false;models.delete(u)
@@ -177,12 +197,13 @@ export async function field(root,game,report=()=>{}){
         if(!m.visible)continue
         // The APK sprite idle track has a lower root than its defeat clip.
         m.position.set(u.x,u===game.sprite&&u.hp?2.45:u.flight?1.2:.08,u.y)
-        if(u.launchedUntil>t)m.position.y+=2.2*Math.sin(Math.PI*(u.launchedUntil-t)/(u.launchDuration||.5))
+        m.position.y+=elevation(u,t)
         const facing=u.volley?.end>t?u.volley.direction:u.face
         m.rotation.y=Math.atan2(facing.x,facing.y)
         if(m.clips){
           const stunned=m.clips.Stun&&u.stun>t
           let a=defeat?'Dead':stunned?'Stun':t<u.busy?u.action:u.moving?'Run':'Idle'
+          if(u.leap&&!defeat&&!stunned)a='Spell2_2'
           if(!defeat&&!stunned&&u.chargingAt!=null)a='Spell2_Run01'
           if(u.hero?.id===105&&!defeat&&!stunned){
             if(u.tremor)a='Spell3_Suit'
@@ -207,6 +228,7 @@ export async function field(root,game,report=()=>{}){
           if(m.last!==a||legacy!==m.activeForm){m.last=a;m.since=t;m.activeForm=legacy}
           const clip=(legacy?m.legacyClips:m.clips)[a]
           let elapsed=t-(defeat?defeat.at:m.since)
+          if(a.startsWith('Atk4_')&&u.hero?.id===167)elapsed*=2.4
           if(a==='Spell1'&&u.oakMotion)elapsed=(t-u.oakMotion.start)*u.oakMotion.rate
           if(a==='Spell3'&&u.vault)elapsed=t-u.vault.start
           if(!defeat&&u.hero?.id===105){
@@ -329,7 +351,7 @@ export async function field(root,game,report=()=>{}){
       if(u.wild?.small&&u.hp===u.max&&!u.aggro)continue
       const width=u.wild?(u.wild.small?1.45:2.45)*s:small?1.7*s:Math.max(48,Math.min(105,s*5))
       const barY=y-(u===game.storm?7.1:u.boss?6.4:u.shadowVanguard?(u.flight?5.7:4.6):u.vanguard?3.3:u.sideObjective?3.25:u.wild?(u.wild.small?1.25:2.25):small?(u.siege?2.1:1.4):u.buff?3.2:u.hero?2.55:4.15)*s-8
-      if(u.hero)bars.push({u,x,y:barY,width})
+      if(u.hero)bars.push({u,x,y:barY-elevation(u,t)*tilt*s,width})
       else drawHealth(ctx,u,x,barY,width)
       if((u.kind==='tower'||u.kind==='base')&&(u.stun>t||u.fortifiedUntil>t)){
         ctx.font='bold 12px HoK';ctx.textAlign='center';ctx.fillStyle='#a9efff'

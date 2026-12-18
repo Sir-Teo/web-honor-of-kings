@@ -481,6 +481,11 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       if(form)$('#buffs').insertAdjacentHTML('beforeend',`<span class="spear"><img src="assets/skills/538-passive.png" alt="">${count} · ${form.name} ${Math.ceil(p.willUntil-g.time)}s</span>`)
       if(p.chargingAt!=null)$('#buffs').insertAdjacentHTML('beforeend',`<span>Charge ${Math.floor(100*chargeLevel(p,g.time))}%</span>`)
     }
+    if(pick.id===167){
+      for(const [key,label] of [['empowered','Staff ready'],['shroud','Shroud'],['leapSpeed','Furious Advance']]){
+        if(p[key]>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>${label} ${Math.ceil(p[key]-g.time)}s</span>`)
+      }
+    }
     if(pick.id===169){
       const count=bowStacks(p,g.time)
       if(count)$('#buffs').insertAdjacentHTML('beforeend',`<span class="bow"><img src="assets/skills/169-passive.png" alt="">${count===3?'Triple Shot':count+' / 3'} · ${Math.ceil(p.chastiseUntil-g.time)}s</span>`)
