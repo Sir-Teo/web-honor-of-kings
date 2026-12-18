@@ -1,7 +1,7 @@
 import {heroes,art} from "./heroes.js"
 import {buildFor,items,indexOf,quote,resale,sell,purchase} from './equipment.js'
 
-const categories=['All','Physical','Magic','Defense','Boots']
+const categories=['All','Physical','Magic','Defense','Boots','Jungle']
 const icon=item=>`<img src="${item.icon}" alt="">`
 export function equipment(dialog,settings,{player,hero=player?.hero,onSave,onClose}){
   let category='All',selected=-1,editing=false,slot=0
@@ -24,7 +24,7 @@ export function equipment(dialog,settings,{player,hero=player?.hero,onSave,onClo
   picker.onchange=()=>{hero=heroes.find(h=>h.id===Number(picker.value));slot=0;render()}
   $('#resetBuild').onclick=()=>{delete settings.builds[hero.id];onSave();slot=0;render()}
   function render(){
-    const plan=buildFor(hero,settings.builds)
+    const plan=buildFor(hero,settings.builds,player?.common)
     $('.build').hidden=!editing
     if(editing){
       $('.build img').src=art(hero)
@@ -55,8 +55,11 @@ export function equipment(dialog,settings,{player,hero=player?.hero,onSave,onClo
     list.querySelectorAll('button').forEach((b,n)=>b.onclick=()=>{
       const i=order[n]
       if(editing){
-        const boots=plan.findIndex(id=>items[indexOf(id)].stats.move)
-        if(items[i].stats.move&&boots>=0)plan[boots]=plan[slot]
+        const group=items[i].category
+        if(group==='Boots'||group==='Jungle'){
+          const prior=plan.findIndex(id=>items[indexOf(id)].category===group)
+          if(prior>=0)plan[prior]=plan[slot]
+        }
         plan[slot]=items[i].id
         settings.builds[hero.id]=plan
         onSave()

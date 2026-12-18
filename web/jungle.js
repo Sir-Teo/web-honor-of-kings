@@ -1,3 +1,4 @@
+import {monsterReward} from './hunting.js'
 // Adapted from the camp transforms in APK scene 04309855167474e1.
 // The cats and hatchling are shifted off collision boundaries and away from the rocks.
 // Species, display name, position, base health, attack, gold, XP.
@@ -36,13 +37,13 @@ export function setupJungle(g){
 
 export function claimWild(g,u,v){
   const {gold,xp,name,pack}=v.wild
-  u.gold+=gold;u.xp+=xp
+  const earned=monsterReward(u,gold,xp)
   v.aggro=null
   v.deadUntil=Infinity
   if(pack.every(m=>!m.hp))for(const m of pack)m.deadUntil=g.time+70
   if(u===g.player){
     g.cue(u,'gold')
-    g.notice(name+' · +'+gold+' gold')
+    g.notice(name+' · +'+earned+' gold')
   }
 }
 

@@ -38,15 +38,36 @@ const catalog=[
   [1425,'Boots of Dexterity',700,{move:50,speed:20},[1411]],
   [11110,'Plume of Enchantment',300,{swift:5}],
   [1116,'Thunderclap Brand',820,{attack:35,crit:12},[1111,1113]],
-  [1136,'Shadow Ripper',2040,{attack:45,speed:35,crit:20,swift:7.5},[1116,1123]]
+  [1136,'Shadow Ripper',2040,{attack:45,speed:35,crit:20,swift:7.5},[1116,1123]],
+  [1511,'Hunting Knife',250,{}],
+  [1521,'Guerrilla Machete',700,{magic:40},[1511]],
+  [1522,'Patrol Axe',700,{health:400},[1511]],
+  [1523,'Relentless Blade',700,{attack:25},[1511]],
+  [1531,'Runeblade',2160,{magic:130,cdr:10,swift:5},[1521,1214,1211]],
+  [1532,"Giant's Grip",2160,{health:1200,cdr:5,swift:5},[1522,1321,1218]],
+  [1533,'Rapacious Bite',2160,{attack:90,cdr:7.5,swift:5},[1523,1124,1111]]
 ]
+
+function jungleGear(id){
+  const tier=Math.floor(id/10)%10,branch=id%10
+  const stat=['','magic','health','attack'][branch]
+  const amount=[0,6,30,3][branch]
+  return {tier,stat,amount,limit:tier===1?0:tier===2?15:25,magic:tier===1||branch===1}
+}
+function jungleNote(gear){
+  const {tier,amount,stat,limit}=gear
+  const reward=limit?' · +'+amount+' '+labels[stat]+(tier===3?' and 0.2% cooldown reduction':'')+' per nearby monster kill, up to '+limit+'.':''
+  return 'Requires Smite · −25% monster damage taken · '+(tier===1?'+20% monster XP':'+30% monster XP and +20% gold')+' · Hunter burns monsters'+(limit?' and heroes':'')+' for 2s'+reward+
+    (tier<3?' · Before 4:00, only last hits earn minion rewards at 50%.':'')+' · −25% minion damage before 10:00.'
+}
 const labels={move:'Move speed',attack:'Attack',health:'HP',speed:'Attack speed',drain:'Lifesteal',crit:'Crit',swift:'Movement',pierce:'Armor pierce',magic:'Magic attack',mana:'Mana',vamp:'Magic lifesteal',cdr:'Cooldown reduction',armor:'Armor',resist:'Magic defense',penetration:'Magic pierce',amplify:'Magic power'}
 const flat=['move','attack','health','mana','magic','armor','resist']
 export const items=catalog.map(([id,name,price,stats,recipe=[]])=>{
   const note=Object.entries(stats).map(([key,value])=>labels[key]+' +'+value+(flat.includes(key)?'':'%')).join(' · ')
   const passive=id===1136?' · Storm Strike grants 20% attack speed and 5% movement speed for 3.5s on a critical hit.':''
-  const category=id===11110?'Physical':['Physical','Magic','Defense','Boots'][Math.floor(id/100)-11]
-  return {name,price,note:note+passive,stats,id,category,recipe,icon:'assets/items/'+id+'.png'}
+  const jungle=Math.floor(id/100)===15?jungleGear(id):null
+  const category=jungle?'Jungle':id===11110?'Physical':['Physical','Magic','Defense','Boots'][Math.floor(id/100)-11]
+  return {name,price,jungle,note:[note+passive,jungle&&jungleNote(jungle)].filter(Boolean).join(' · '),stats,id,category,recipe,icon:'assets/items/'+id+'.png'}
 })
 export const indexOf=id=>items.findIndex(item=>item.id===id)
 
@@ -61,7 +82,7 @@ export function quote(u,i){
     used.push(index);keep.splice(slot,1);cost-=items[index].price
   }
   item.recipe.forEach(consume)
-  const allowed=keep.length<6&&!(item.stats.move&&keep.some(k=>items[k].stats.move))
+  const allowed=(!item.jungle||u.common==='smite'&&!keep.some(k=>items[k].jungle))&&keep.length<6&&!(item.stats.move&&keep.some(k=>items[k].stats.move))
   return {cost,keep,used,allowed,affordable:allowed&&u.gold>=cost}
 }
 
@@ -69,6 +90,13 @@ function equip(u,bag){
   const total={}
   for(const i of bag)for(const [k,v] of Object.entries(items[i].stats)){
     total[k]=['pierce','penetration','amplify'].includes(k)?Math.max(total[k]||0,v):(total[k]||0)+v
+  }
+  u.jungle=bag.map(i=>items[i].jungle).find(Boolean)
+  const gear=u.jungle
+  u.hunts=Math.min(u.hunts||0,gear?.limit||0)
+  if(u.hunts){
+    total[gear.stat]=(total[gear.stat]||0)+gear.amount*u.hunts
+    if(gear.tier===3)total.cdr=(total.cdr||0)+.2*u.hunts
   }
   const {attack=0,magic=0,amplify=0,move=0,swift=0,speed=0,health=0,mana=0,cdr=0,drain=0,vamp=0}=total
   const max=u.hero.hp+(u.level-1)*230+health+(u.armorHealth||0)
@@ -84,6 +112,12 @@ function equip(u,bag){
   u.interval=.76/(1+speed/100)
   u.haste=1-Math.min(40,cdr)/100
   u.drain=drain/100;u.vamp=vamp/100
+}
+
+export function rewardHunt(u){
+  if(!u.jungle||u.hunts>=u.jungle.limit)return
+  u.hunts++
+  equip(u,u.bag)
 }
 
 export function purchase(u,i){
@@ -102,6 +136,7 @@ export function sell(u,slot){
 }
 
 const plans={
+  Jungle:[1511,1523,1411,1533,1425,1132,1136,1131,1325],
   Support:[1211,1411,1214,1226,1325,1231,1232,1222],
   Mage:[1211,1411,1214,1423,1226,1221,1231,1232,1222,1325],
   Tank:[1311,1411,1325,1422,1323,1321,1324,1122],
@@ -110,13 +145,14 @@ const plans={
   Assassin:[1111,1411,1124,1425,1121,1132,1131,1113,1325]
 }
 export function autoBuy(u){
-  const plan=plans[u.hero.id===537?'Mage':u.hero.role]
+  const plan=plans[u.common==='smite'?'Jungle':u.hero.id===537?'Mage':u.hero.role]
   u.buildStep??=0
   if(u.buildStep<plan.length&&purchase(u,indexOf(plan[u.buildStep])))u.buildStep++
 }
 
 // Final slots only. Quick buy walks recipes using the player's current inventory.
 const defaults={
+  Jungle:[1533,1425,1132,1136,1131,1325],
   Support:[1423,1226,1325,1231,1232,1222],
   Mage:[1423,1226,1231,1232,1222,1325],
   Tank:[1422,1325,1323,1321,1324,1122],
@@ -124,11 +160,18 @@ const defaults={
   Fighter:[1421,1131,1124,1132,1325,1323],
   Assassin:[1425,1124,1132,1131,1113,1325]
 }
-export function buildFor(hero,builds){
+export function buildFor(hero,builds,common){
   const ids=builds?.[hero.id]
   if(Array.isArray(ids)&&ids.length===6&&ids.every(id=>indexOf(id)>=0)
-    &&ids.filter(id=>items[indexOf(id)].stats.move).length<=1)return ids.slice()
-  return defaults[hero.id===537?'Mage':hero.role].slice()
+    &&ids.filter(id=>items[indexOf(id)].stats.move).length<=1
+    &&ids.filter(id=>items[indexOf(id)].jungle).length<=1){
+    if(common&&common!=='smite')return ids.map(id=>items[indexOf(id)].jungle?defaults[hero.role][1]:id)
+    return ids.slice()
+  }
+  const jungle=common?common==='smite':hero.lane==='Jungle'
+  if(jungle&&['Mage','Support'].includes(hero.role))return [1531,...defaults.Mage.slice(0,5)]
+  if(jungle&&hero.role==='Tank')return [1532,...defaults.Tank.slice(0,5)]
+  return defaults[jungle?'Jungle':hero.id===537?'Mage':hero.role].slice()
 }
 
 export function recommend(u,ids){

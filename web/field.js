@@ -1,3 +1,4 @@
+import {smiteTarget} from './common.js'
 import {spearCount,spearForms} from './ying.js'
 import {vaultTarget} from './consort-yu.js'
 import {excaliburTarget,chargeInRange,chargeReach} from './arthur.js'
@@ -481,6 +482,10 @@ export async function field(root,game,report=()=>{}){
     }
     if(aim&&!game.input.cancel){
       let spec=game.input.shape,direction=aim
+      if(player.common==='smite'&&spec===shape(player.hero,3,'smite')){
+        const target=smiteTarget(game,player,aim)
+        if(target)ring(...screen(target),1.85*s,'#ffda72',3)
+      }
       if(player.hero.id===166&&spec===shape(player.hero,0)&&chargeInRange(game,player))
         spec={kind:'self',reach:chargeReach}
       if(player.hero.id===174&&spec===shape(player.hero,2)){

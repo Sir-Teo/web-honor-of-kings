@@ -2,7 +2,7 @@ import {yuTier} from './consort-yu.js'
 import {yuSpeed} from './traits.js'
 import {art,skillIcon} from './heroes.js'
 import {passives,passiveIcon} from './passives.js'
-import {commonSkills} from './common.js'
+import {commonSkills,smiteDamage} from './common.js'
 import {recallDuration,recoveryCooldown} from './game.js'
 import {time,wealth} from './match-ui.js'
 
@@ -40,6 +40,8 @@ function stats(g){
     list.push(['Attack speed bonus',+(100*yuSpeed(p,g.time)).toFixed(1)+'%'],
       ['Oak Bolt charge',+(1/(1+.2*tier)).toFixed(2)+'s'],['Vaulting Shot bolts',tier+1])
   }
+  if(p.common==='smite')list.push(['Smite damage',smiteDamage(p)])
+  if(p.jungle?.limit)list.push(['Jungle rewards',p.hunts+' / '+p.jungle.limit])
   if(p.hero.id===105)list.push(['Battle Spirit',Math.floor(p.spirit)+'%'])
   if(p.hero.id===537)list.push(['Thunder Resolve',(p.resolve||0)+' / 6'])
   list.push(['XP',p.level===15?'Max level':Math.floor(p.xp)+' / '+(120+p.level*20)],

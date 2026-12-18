@@ -1,3 +1,4 @@
+import {smiteThreshold} from './common.js'
 import {brush} from './vision.js'
 
 async function sheet(name){
@@ -31,6 +32,12 @@ export async function healthBars(game){
       const h=small?3:u.kind==='base'||u.boss?9:6
       bar(ctx,frame,x-width/2-1,y-1,width+2,h+2)
       bar(ctx,fill,x-width/2,y,width*u.hp/u.max,h)
+      if(u.buff&&player.common==='smite'&&!u.returning&&player.hp&&player.commonReady<=t){
+        const limit=smiteThreshold(player,u,t)
+        if(limit<u.max)bar(ctx,'Battle_whiteHp',Math.round(x-width/2+width*limit/u.max)-1,y-1,2,h+2)
+        if(u.hp<=limit&&Math.hypot(player.x-u.x,player.y-u.y)<=7)
+          bar(ctx,'Battle_YellowShieldHp',x-width/2,y,width*u.hp/u.max,h)
+      }
       if(u.shield>0)bar(ctx,'bl_organ_shield',x-width/2,y-3,width*Math.min(1,u.shield/u.max),3)
       return
     }
@@ -47,9 +54,9 @@ export async function healthBars(game){
     for(let mark=1000;mark<total;mark+=1000)
       bar(ctx,'Battle_Hpline',Math.round(mark/total*186*k),0,1,16*k)
     if(u.hero.id===537){
-      for(let j=0;j<6;j++)bar(ctx,j<u.resolve?'Battle_BGYellowHp':'Battle_bgMp',j*31*k,20*k,29*k,8*k)
+      for(let j=0;j<6;j++)bar(ctx,j<u.resolve?'Battle_YellowShieldHp':'Battle_bgMp',j*31*k,20*k,29*k,8*k)
     }else if(u.maxMana)bar(ctx,'Battle_BuleMp',0,20*k,186*k*u.mana/u.maxMana,8*k)
-    else if(u.hero.id===105)bar(ctx,'Battle_BGYellowHp',0,20*k,186*k*u.spirit/100,8*k)
+    else if(u.hero.id===105)bar(ctx,'Battle_YellowShieldHp',0,20*k,186*k*u.spirit/100,8*k)
     ctx.textAlign='center';ctx.fillStyle='white'
     ctx.font='bold '+Math.max(10,25*k)+'px HoK'
     ctx.fillText(u.level,-26*k,21*k)

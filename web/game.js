@@ -1,3 +1,4 @@
+import {monsterReward,shareHunt,startHunt,huntTick} from './hunting.js'
 import {recordDefeat} from './announcements.js'
 import {advanceNimbus,endRecall,rideNimbus,advanceLeap,blockSkill,castWukong,staffAttack} from './wukong.js'
 import {vaultTarget,castYu,advanceYu} from './consort-yu.js'
@@ -13,7 +14,7 @@ import {concealed} from './vision.js'
 import {setupRiver,riverPhase,riverTick,stormTick,claimBoss,lightning,bossName} from './river.js'
 import {castKit,scatter,keenFeathers,thunderAttack,restore,iceShield,mechHit,dist} from './kits.js'
 export {dist}
-import {commonSkills,recommended} from './common.js'
+import {commonSkills,recommended,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
 import {purchase,autoBuy} from './equipment.js'
 import {open,travel,waypoint} from './nav.js'
 import {heroes,teamFor,action,basicAttacks} from './heroes.js'
@@ -315,6 +316,8 @@ export class Match{
       if(v.boss&&u.primalUntil>this.time)damage*=.4
     }
     if(v.invulnerable>this.time||!alive(v)||this.winner!==null||(!pure&&!magic&&v.immune>this.time))return
+    if(u.buff&&v.jungle&&!pure)damage*=.75
+    if(u.jungle&&v.kind==='minion'&&this.time<600&&!pure)damage*=.75
     if(u.hero)u.lastFight=this.time
     if(v.hero)v.lastFight=this.time
     if(!pure){
@@ -429,9 +432,11 @@ export class Match{
     if(u.vanguard&&!buildings(v)&&!(v.indomitable>t))v.slow=t+1
     if(!secondary&&u.reign>t&&u.boltReady<=t)this.later(u,.01,()=>lightning(this,u,v))
     if(alive(v)){
+      if(u.jungle&&!pure&&!secondary&&damage>0)startHunt(this,u,v)
       if(u.fury>t&&!pure&&!buildings(v))this.hurt(u,v,v.max*.02,false,true)
       return dealt
     }
+    v.hunters=null
     if(v===this.player||v===this.input.order?.target)this.input.order=null
     // Keep the visible form for its final animation, independent of combat buffs.
     if(v.hero||v.wild)v.defeat={at:t,armored:v.armorUntil>t,legacy:v.legacyUntil>t,visible:!this.concealed(v,this.player.team)}
@@ -453,17 +458,18 @@ export class Match{
       this.objectives.push({time:this.time,team:u.team,name,lane:v.lane,by:u.hero?.name||(u.vanguard?'Vanguard':'Minions')})
     }
     if(v.buff){
+      shareHunt(this,u,v)
       if(v.sideObjective)return claimSide(this,u,v)
       if(v.wild)return claimWild(this,u,v)
       this.cue(v,v.buff+"-dead")
       if(v.boss)return claimBoss(this,u,v)
       v.deadUntil=this.time+90
       v.aggro=null
-      u.gold+=102;u.xp+=180
+      const earned=monsterReward(u,102,180)
       if(alive(u)){
         restore(this,u,225)
         u[v.buff]=this.time+70
-        if(u===this.player)this.notice((v.buff==='azure'?'Azure':'Crimson')+' Golem · +102 gold')
+        if(u===this.player)this.notice((v.buff==='azure'?'Azure':'Crimson')+' Golem · +'+earned+' gold')
       }
       return
     }
@@ -501,11 +507,14 @@ export class Match{
       return
     }
     for(const a of this.heroes)if(a.team===u.team&&(a===u||v.kind==='tower'||dist(v,a)<17)){
+      const earlyJungle=v.kind==='minion'&&a.jungle&&a.jungle.tier<3&&this.time<240
+      if(earlyJungle&&a!==u)continue
       if(a===this.player&&!v.hero)this.cue(a,v.kind==='tower'?'large':'gold')
-      const reward=v.hero?160:v.kind==='tower'?120:v.kind==='minion'&&a===u?72:48
+      const share=earlyJungle?.5:1
+      const reward=(v.hero?160:v.kind==='tower'?120:v.kind==='minion'&&a===u?72:48)*share
       a.gold+=reward
       if(a===this.player&&v.kind==='minion')this.effect('gold',v,v,'#ffdf79',.9,1,'+'+reward+'g')
-      a.xp+=v.hero?160:65
+      a.xp+=v.hero?160:Math.round(65*share)
     }
   }
   attack(u,v){
@@ -665,14 +674,13 @@ export class Match{
         break
       }
       case 'smite':{
-        const target=this.enemies(u,7).filter(v=>v.buff||v.kind==='minion')
-          .sort((a,b)=>Number(!!b.buff)-Number(!!a.buff)||dist(u,a)-dist(u,b))[0]
+        const target=smiteTarget(this,u,aim)
         if(!target){
           if(u===this.player)this.notice('No monster or minion in range')
           return false
         }
         this.effect('ring',target,target,'#fff199',.28,2)
-        this.hurt(u,target,1500,false,true)
+        this.hurt(u,target,smiteDamage(u),false,true)
         if(alive(target)&&!target.boss)target.stun=Math.max(target.stun,t+1)
         break
       }
@@ -749,7 +757,7 @@ export class Match{
       case 'cleanse':
         u.bomb?.()
         clearSlows(u)
-        Object.assign(u,{stun:0,silence:0,weakenedUntil:0,frozen:0,dagger:null,burn:null,holyMark:null,mark:null,captivated:0,burningUntil:0,
+        Object.assign(u,{stun:0,silence:0,weakenedUntil:0,frozen:0,dagger:null,burn:null,hunters:null,holyMark:null,mark:null,captivated:0,burningUntil:0,
           indomitable:Math.max(u.indomitable||0,t+1.5)})
         this.effect('ring',u,u,'#abedff',.5,3)
         break
@@ -1053,7 +1061,10 @@ export class Match{
         return
       }
     }
-    if(u.camp&&u.camp.hp<=1500&&u.common==='smite'&&this.useCommon(u))return
+    if(u.camp&&u.common==='smite'&&u.camp.hp<=smiteThreshold(u,u.camp,t)){
+      const aim={...dir(u,u.camp),distance:dist(u,u.camp)}
+      if(aim.distance<=7&&this.useCommon(u,aim))return
+    }
     const v=u.camp||this.target(u,u.hero?14:8)
     if(v){
       const d=dist(u,v)
@@ -1127,6 +1138,7 @@ export class Match{
     this.units=this.units.filter(u=>u.kind!=='minion'||alive(u))
     for(const u of this.units){
       u.moving=false
+      if(u.hunters)huntTick(this,u)
       const burn=u.burn
       if(burn&&burn.next<=t){
         burn.next++

@@ -6,7 +6,7 @@ import {beginCharge,chargeLevel,spearForms,spearCount} from './ying.js'
 import {beginPortal,cancelPortal,destination} from './portal.js'
 import {shape} from './aim.js'
 import {loading,scoreboard,time} from './match-ui.js'
-import {commonSkills} from './common.js'
+import {commonSkills,smiteDamage} from './common.js'
 import {sound,stopSounds,voiced,skillAudio} from './audio.js'
 import {buildFor,recommend,purchase,items} from './equipment.js'
 import {settings,save} from './lobby.js'
@@ -155,7 +155,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   let suggestion
   function refreshShop(){
     $('#shop').innerHTML='Shop<br>'+Math.floor(p.gold)
-    const offer=recommend(p,buildFor(pick,settings.builds))
+    const offer=recommend(p,buildFor(pick,settings.builds,common))
     if(offer?.i===suggestion?.i&&offer?.cost===suggestion?.cost)return
     suggestion=offer
     quick.hidden=!offer
@@ -276,6 +276,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   const upgrades=[...root.querySelectorAll('.upgrade')]
   upgrades.forEach((b,i)=>b.onclick=()=>g.upgrade(p,i))
   const commonButton=$("#common")
+  commonButton.classList.toggle('smite',common==='smite')
   const casts=[...skills,commonButton]
   casts.forEach((b,i)=>{
     let originX,originY
@@ -458,7 +459,8 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       b.classList.toggle('letter',b.firstChild.textContent==='QER'[i])
     })
     const remaining=Math.ceil(p.commonReady-g.time)
-    commonButton.textContent=remaining>0?remaining:spell.name
+    commonButton.textContent=remaining>0?remaining:common==='smite'?smiteDamage(p):spell.name
+    if(common==='smite')commonButton.title='G · Smite · '+smiteDamage(p)+' true damage'
     commonButton.classList.toggle('cool',remaining>0)
     if(shadow)shadow.textContent=p.shadowReady>g.time?Math.ceil(p.shadowReady-g.time):'Shadow'
     $('#buffs').innerHTML=['azure','crimson','reign','stormUntil','primalUntil','wounded','dread','legacyUntil','enchant','hiddenUntil','fade'].filter(k=>p[k]>g.time)
@@ -466,6 +468,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     for(const [key,label] of [['sprintUntil','Sprint'],['guardUntil','Intimidate'],['weakenedUntil','Weakened'],['rageUntil','Frenzy'],['charge','Charge'],['whirlUntil','Whirl'],['nextBolt','Extra bolt'],['shadowSpeed','Attack speed'],['vaultSpeed','Attack speed'],['stormStrike','Storm Strike']]){
       if(p[key]>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>${label} ${Math.ceil(p[key]-g.time)}s</span>`)
     }
+    if(p.jungle?.limit)$('#buffs').insertAdjacentHTML('beforeend',`<span>Hunter ${p.hunts}/${p.jungle.limit}</span>`)
     if(p.oak)$('#buffs').insertAdjacentHTML('beforeend',`<span>Oak Bolt ${Math.floor(100*(g.time-p.oak.start)*p.oak.rate)}%</span>`)
     if(pick.id===105){
       if(p.tremor)$('#buffs').insertAdjacentHTML('beforeend','<span>Tremor '+(p.tremor.stage+1)+' / 3 · '+(desktop()?'WASD':'Steer')+'</span>')
