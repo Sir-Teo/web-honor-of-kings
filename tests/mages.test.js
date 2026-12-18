@@ -11,21 +11,63 @@ function duel(id){
   return {g,p,e}
 }
 
-test('Daji charms, caps three magic debuffs and applies five hearts with repeat falloff',()=>{
+test('Daji charms on impact, caps defense reduction and halves the four repeat hearts',()=>{
   const {g,p,e}=duel(109)
-  e.stun=0
+  g.bot=()=>{}
+  Object.assign(e,{stun:0,hp:6000,max:6000,baseDefense:{resist:150}})
+  p.magic=100
   assert.ok(g.cast(p,1))
-  assert.equal(e.stun,1.5)
+  assert.equal(e.stun,0)
+  g.tick(.2)
+  assert.equal(e.stun,1.7)
   assert.equal(e.stacksMagic,1)
+  assert.ok(Math.abs(e.hp-(6000-351*600/750))<.001)
   const before=e.hp
   assert.ok(g.cast(p,2))
-  for(let i=0;i<16;i++)g.tick(1/30)
+  for(let i=0;i<24;i++)g.tick(1/30)
   assert.equal(e.stacksMagic,3)
-  const damage=(p.atk+13*p.level)*1.9*(1.06+.5*(1.12+3*1.18))
+  assert.equal(g.dajiShots.length,0)
+  const damage=400*600*(1/706+.5/662+1.5/618)
   assert.ok(Math.abs(before-e.hp-damage)<.001)
   g.time=4
   g.cast(p,0)
+  g.tick(.21)
   assert.equal(e.stacksMagic,1)
+})
+
+test('Soul Impact pierces once per enemy and stacks benefit allied magic attacks only',()=>{
+  const {g,p,e}=duel(109)
+  g.bot=()=>{}
+  const far=g.add(1,'minion',{x:63,y:50},2500,10,2)
+  p.level=15;p.ranks[0]=6;p.magic=50
+  e.baseDefense={resist:172,armor:100}
+  g.cast(p,0,{x:1,y:0})
+  g.tick(.1)
+  assert.equal(e.hp,e.max)
+  g.tick(.1)
+  assert.ok(Math.abs(e.max-e.hp-955*600/772)<.001)
+  assert.equal(far.hp,2500)
+  g.tick(.3)
+  assert.equal(far.hp,2500-955)
+  assert.equal(e.stacksMagic,1)
+  const before=e.hp,ally=g.heroes[1]
+  g.hurt(ally,e,700,true)
+  g.hurt(ally,e,700)
+  assert.ok(Math.abs(before-e.hp-1200)<.001)
+  g.time=4
+  g.hurt(ally,e,772,true)
+  assert.ok(Math.abs(before-e.hp-1800)<.001)
+})
+
+test('a heart cannot follow a defeated target into its next life',()=>{
+  const {g,p,e}=duel(109)
+  g.bot=()=>{}
+  assert.ok(g.cast(p,1))
+  e.life++
+  g.tick(.3)
+  assert.equal(e.hp,e.max)
+  assert.equal(e.stacksMagic,undefined)
+  assert.equal(g.dajiShots.length,0)
 })
 
 test('Daji needs a nearby enemy for targeted abilities',()=>{

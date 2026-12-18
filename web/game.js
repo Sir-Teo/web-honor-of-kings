@@ -1,3 +1,4 @@
+import {advanceDaji,castDaji,captivatePenalty} from './daji.js'
 import {covered,engageCrystal,repairCrystal,siege} from './structures.js'
 import {contribute,awardDefeat,support,disable} from './rewards.js'
 import {castSong,triggerHymn,hymnSpeed,advanceNotes,supportTeam} from './cai-yan.js'
@@ -60,7 +61,7 @@ export class Match{
     this.onSound=onSound
     this.settings=settings
     this.seed=12345
-    this.time=0;this.units=[];this.scouts=[];this.fx=[];this.shots=[];this.sunArrows=[];this.oakBolts=[];this.queue=[];this.score=[0,0];this.objectives=[];this.wave=firstWave;this.winner=null
+    this.time=0;this.units=[];this.scouts=[];this.fx=[];this.shots=[];this.sunArrows=[];this.oakBolts=[];this.dajiShots=[];this.queue=[];this.score=[0,0];this.objectives=[];this.wave=firstWave;this.winner=null
     this.input={move:{x:0,y:0},attack:false,aim:null}
     const allies=teamFor(pick,pool)
     const opponents=pool.filter(h=>!allies.includes(h))
@@ -380,12 +381,12 @@ export class Match{
     if(v.armorUntil>t&&!pure)damage=Math.max(0,damage-60)
     if((ringArmor||v.bonus||v.auraDefense||v.wardEnd>t)&&!pure&&!buildings(u)){
       const key=magic?'resist':'armor'
-      const defense=ringArmor+(v.baseDefense?.[key]||0)+(v.bonus?.[key]||0)+(v.wardEnd>t?v.ward:0)+(v.auraDefense||0)
+      const penalty=magic?captivatePenalty(v,t):0
+      const defense=ringArmor-penalty+(v.baseDefense?.[key]||0)+(v.bonus?.[key]||0)+(v.wardEnd>t?v.ward:0)+(v.auraDefense||0)
       const pierce=(magic?u.bonus?.penetration:u.bonus?.pierce)||0
       const flat=(magic?u.bonus?.magicPierce:u.bonus?.physicalPierce)||0
       damage*=600/(600+Math.max(0,defense-flat)*(1-Math.max(pierce/100,u.hero?.id===123?.35:0)))
     }
-    if(magic&&v.captivated>this.time)damage*=1+v.stacksMagic*.06
     if(u.hero?.id===105&&alive(u)){
       u.spirit=Math.min(100,u.spirit+8)
       u.combatUntil=this.time+5
@@ -853,10 +854,6 @@ export class Match{
         u.blazeUntil=this.time+3
       }
       if(damage>0)this.hurt(u,e,damage,magic||u.hero.role==='Mage'||u.hero.role==='Support'||id===537||(id===169&&i===1),pure,secondary,u.hero.skills[i][0])
-      if(id===109&&alive(e)){
-        e.stacksMagic=e.captivated>this.time?Math.min(3,e.stacksMagic+1):1
-        e.captivated=this.time+3
-      }
       if((id===152||id===112)&&!i)e.revealed=this.time+2
       if(id===106)u.breeze=Math.max(u.breeze||0,this.time+2)
       return true
@@ -897,20 +894,7 @@ export class Match{
         castKit(this,u,i,{start,v,range,shift,hit,burst,line,dash,shield,color,power})
         break
       case 109:
-        if(!i)line(15,1.9,3.25)
-        if(i===1){
-          this.effect('line',u,target,'#ff90cc',.25,.45)
-          hit(target,1.6,1.5)
-        }
-        if(i===2){
-          const struck=new Set()
-          for(let n=0;n<5;n++)this.later(u,n*.12,()=>{
-            const e=this.sample(nearby())
-            if(!e)return
-            this.effect('line',u,e,'#ff80bb',.22,.35)
-            if(hit(e,struck.has(e)?.95:1.9))struck.add(e)
-          })
-        }
+        castDaji(this,u,i,{start,v,target,nearby,hit})
         break
       case 106:
         if(!i){
@@ -1120,7 +1104,7 @@ export class Match{
       if(u.hero?.id===153&&v.hero&&d>8&&!u.hiddenUntil&&!u.fade)this.shadow(u)
       if(u.hero?.id===538&&spearCount(u,t)===3&&d<=spearForms[3].reach){this.attack(u,v);return}
       if(u.hero&&(!buildings(v)||u.hero.id===114)&&t>u.busy&&d<(u.range>5?12:7)){
-        for(const i of u.hero.id===184?[1]:[2,0,1]){
+        for(const i of u.hero.id===184?[1]:u.hero.id===109?[1,2,0]:[2,0,1]){
           if(i===2&&(u.hero.id===169&&!v.hero||u.volley&&d>3))continue
           const aim=[152,112,117,123,129,110].includes(u.hero.id)?null:dir(u,v)
           if(u.hero.id===169)aim.distance=d
@@ -1159,6 +1143,7 @@ export class Match{
     for(const job of work)if(job.u.life===job.life){
       if(job.at<=t)job.fn();else this.queue.push(job)
     }
+    advanceDaji(this,dt)
     advanceNotes(this,dt)
     advanceTimeShots(this,dt)
     advanceLuban(this,dt)

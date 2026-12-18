@@ -108,11 +108,13 @@ test('targeted skills respect range and allow one cast at a different portrait',
   assert.equal(g.cast(u,1),false)
   assert.equal(u.cd[1],0)
   assert.ok(g.cast(u,1,null,b))
-  assert.equal(b.stun,1.5)
+  g.bot=()=>{};g.tick(.04)
+  assert.equal(b.stun,g.time+1.5)
   assert.equal(g.lockedHero(),a)
   a.x=58;u.cd[1]=0
   assert.ok(g.cast(u,1))
-  assert.equal(a.stun,1.5)
+  g.tick(.26)
+  assert.equal(a.stun,g.time+1.5)
 })
 test('a stale portrait cannot redirect a skill to a different enemy',()=>{
   const {g,p,enemy}=setup()

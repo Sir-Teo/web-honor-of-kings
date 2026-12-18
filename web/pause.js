@@ -1,3 +1,4 @@
+import {captivatePenalty} from './daji.js'
 import {bounty} from './rewards.js'
 import {timeReduction,timeSpeed} from './sun-bin.js'
 import {arcana,summary} from './arcana.js'
@@ -52,11 +53,13 @@ function stats(g){
   if(p.auraDefense)list.push(['Guardian defenses','+'+Math.round(p.auraDefense)])
   if(p.auraSpeed)list.push(['Agility attack speed','+'+p.auraSpeed+'%'],['Agility cooldown reduction',p.auraSpeed*.75+'%'])
   if(p.jungle?.limit)list.push(['Jungle rewards',p.hunts+' / '+p.jungle.limit])
+  const penalty=captivatePenalty(p,g.time)
+  if(penalty)list.push(['Captivate','−'+penalty+' magic defense · '+Math.ceil(p.captivated-g.time)+'s'])
   if(p.hero.id===105)list.push(['Battle Spirit',Math.floor(p.spirit)+'%'])
   if(p.hero.id===537)list.push(['Thunder Resolve',(p.resolve||0)+' / 6'])
   list.push(['XP',p.level===15?'Max level':Math.floor(p.xp)+' / '+(120+p.level*20)],
     ['Physical attack',p.atk],['Magic attack',Math.round(p.magic||0)],
-    ['Physical defense',(p.baseDefense?.armor||0)+(p.bonus?.armor||0)],['Magic defense',(p.baseDefense?.resist||0)+(p.bonus?.resist||0)],
+    ['Physical defense',(p.baseDefense?.armor||0)+(p.bonus?.armor||0)],['Magic defense',Math.max(0,(p.baseDefense?.resist||0)+(p.bonus?.resist||0)-penalty)],
     ['Your bounty',g.firstBlood?bounty(p):300],['Gold available',Math.floor(p.gold)],['Total value',wealth(p)],
     ['Kills / Deaths / Assists',[p.kills,p.deaths,p.assists].join(' / ')],
     ['Allies healed',Math.floor(p.healing)],['Hero damage',Math.floor(p.damage)],['Damage taken',Math.floor(p.taken)],

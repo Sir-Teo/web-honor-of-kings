@@ -1,0 +1,57 @@
+import {shape} from './aim.js'
+
+export function captivatePenalty(v,t){
+  return v.captivated>t?v.stacksMagic*v.resistPerStack:0
+}
+
+export function castDaji(g,u,i,{start,v,target,nearby,hit}){
+  const rank=u.ranks[i]-1,magic=u.magic||0
+  const power=[570+65*rank+1.2*magic,285+35*rank+.66*magic,325+80*rank+.75*magic][i]
+  const reduction=Math.round(36+36*(u.level-1)/14)
+  const struck=new Set()
+  function impact(e){
+    if(!e.hp||e.returning||e.invulnerable>g.time)return
+    const repeat=struck.has(e)
+    if(!i&&repeat)return
+    if(!hit(e,1,i===1?1.5:0,0,false,power*(repeat?.5:1),true))return
+    struck.add(e)
+    if(!e.hp)return
+    e.stacksMagic=e.captivated>g.time?Math.min(3,e.stacksMagic+1):1
+    e.resistPerStack=reduction
+    e.captivated=g.time+3
+  }
+  if(!i){
+    const {reach,width}=shape(u.hero,i)
+    g.dajiShots.push({u,i,...start,dx:v.x,dy:v.y,left:reach,width,impact})
+    return
+  }
+  function launch(e){
+    if(e)g.dajiShots.push({u,i,x:u.x,y:u.y,target:e,life:e.life,impact})
+  }
+  if(i===1)launch(target)
+  else for(let n=0;n<5;n++)g.later(u,n*.12,()=>launch(g.sample(nearby())))
+}
+
+function advance(g,s,dt){
+  const e=s.target
+  if(e){
+    if(!e.hp||e.life!==s.life)return false
+    const dx=e.x-s.x,dy=e.y-s.y,d=Math.hypot(dx,dy),step=dt*32
+    if(d<=step){s.impact(e);return false}
+    s.x+=dx*step/d;s.y+=dy*step/d
+    return true
+  }
+  // Sweep the full width between frames so a dropped frame cannot skip a hit.
+  const step=Math.min(s.left,dt*30)
+  for(const enemy of g.enemies(s.u,step+s.width,s)){
+    if(enemy.kind==='tower'||enemy.kind==='base')continue
+    const x=enemy.x-s.x,y=enemy.y-s.y,along=x*s.dx+y*s.dy
+    if(along>=0&&along<=step&&Math.abs(x*s.dy-y*s.dx)<=s.width)s.impact(enemy)
+  }
+  s.x+=s.dx*step;s.y+=s.dy*step;s.left-=step
+  return s.left>0
+}
+
+export function advanceDaji(g,dt){
+  if(g.dajiShots.length)g.dajiShots=g.dajiShots.filter(s=>advance(g,s,dt))
+}
