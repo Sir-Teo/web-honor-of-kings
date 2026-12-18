@@ -382,3 +382,26 @@ dialog:has(.gallery){padding:0;width:min(900px,94vw)}
   background:conic-gradient(#96faff var(--progress),#23699766 0);
   mask:radial-gradient(closest-side,transparent calc(100% - 4px),black calc(100% - 3px))
 }
+
+#summon{
+  position:absolute;right:2%;top:calc(2% + 57px);background:#10152ee8;
+  padding:.32em;border:1px solid #c9a3ff99;border-radius:.35em;
+  font-size:clamp(12px,min(1.65vw,3.1dvh),17px)
+}
+#summon div{display:flex;align-items:center;gap:.45em;padding-bottom:.24em}
+#summon img{width:1.65em}
+#summon b{margin-left:auto;color:var(--gold)}
+.battle #summon button{font-size:inherit;padding:.65em .54em;min-width:3.65em;background:#382852}
+#summon kbd{display:none}
+.desktop #summon kbd{display:inline;color:var(--gold);margin-right:.4em}
+@media(orientation:portrait){
+  #summon{top:18%}
+  #summon:not([hidden])~#status{top:32%}
+}
+@media(orientation:landscape) and (max-height:450px){
+  #summon{top:calc(2% + 38px)}
+  #summon:not([hidden])~#status{max-width:38%;padding:.35em;font-size:12px}
+}
+@media(max-width:380px){
+  .battle:has(#summon:not([hidden])) #quick span{max-width:6.5em}
+}

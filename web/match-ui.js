@@ -59,7 +59,7 @@ export function riverReport(g){
   const cards=g.bosses.map(b=>{
     const storm=b===g.storm,phase=b.dark?1200:600
     const pit=storm&&!b.hp?'Either pit':(b.spawn.x<50?'Upper river':'Lower river')
-    const reward=storm?'Team shields, lightning and tower disruption':b.buff==='tyrant'?'Reign · Chain lightning':'Two waves of Vanguards'
+    const reward=storm?'Team shields, lightning and tower disruption':b.buff==='tyrant'?'Reign · Chain lightning':b.dark?'Two waves + Shadow Vanguard summon':'Two waves of Vanguards'
     const state=b.hp?'Alive':!storm&&b.deadUntil>=phase?'Unavailable':'Spawns in '+remaining(b.deadUntil)
     return `<article><small>${pit}</small><strong>${bossName(b)}</strong><b>${state}</b><span>${reward}</span></article>`
   }).join('')
@@ -71,7 +71,7 @@ function timeline(g){
   return g.objectives.length?`<ol class="timeline">${g.objectives.slice().reverse().map(o=>
     `<li class="${o.team?'red':'blue'}"><time>${time(o.time)}</time><b>${teamName(o.team)}</b>
     <span>${o.name}${o.lane==null?'':' · '+['Clash','Mid','Farm'][o.lane]}</span><small>${o.by}</small></li>`).join('')}</ol>`:
-    '<p class="empty-log">Tower, crystal and river boss defeats will appear here.</p>'
+    '<p class="empty-log">Structure, boss and summon events will appear here.</p>'
 }
 
 export function scoreboard(dialog,g,actions){

@@ -33,6 +33,15 @@ export function minimap(ctx,ground,game,portraits){
     field.globalAlpha=1
     ctx.drawImage(ground,0,0,size,size)
     ctx.globalAlpha=.6;ctx.drawImage(fog,0,0);ctx.globalAlpha=1
+    for(const path of game.paths)if(path){
+      ctx.save()
+      ctx.beginPath()
+      for(const point of path.points)ctx.lineTo(point.x*scale,point.y*scale)
+      ctx.lineCap=ctx.lineJoin='round'
+      ctx.strokeStyle=path.team===player.team?'#b775ff99':'#ed526999'
+      ctx.lineWidth=8*scale;ctx.stroke()
+      ctx.restore()
+    }
     for(const b of game.bosses)if(b.hp){
       const img=icons[b.buff+(b.dark?'-dark':'')]
       if(img?.naturalWidth){
@@ -46,6 +55,10 @@ export function minimap(ctx,ground,game,portraits){
   }
   function marker(u,color){
     if(u.boss)return
+    if(u.shadowVanguard&&icons['overlord-dark'].naturalWidth){
+      ctx.drawImage(icons['overlord-dark'],u.x*scale-9,u.y*scale-9,18,18)
+      return
+    }
     const x=u.x*scale,y=u.y*scale
     const r=u===player?12:u.hero?10:u.boss?6:u.kind==='minion'?2:4
     ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=color;ctx.fill()

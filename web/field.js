@@ -127,12 +127,16 @@ export async function field(root,game,report=()=>{}){
         if(!m){
           if(!visible(u))continue
           m=u.skin?pools[u.skin].acquire():props[u.kind+u.team].clone()
+          if(u.vanguard){
+            const scale=u.shadowVanguard?1.4:1
+            m.scale.set(-scale,scale,scale)
+          }
           models.set(u,m)
           if(!m.parent)scene.add(m)
         }
         m.visible=visible(u)
         if(!m.visible)continue
-        m.position.set(u.x,.08,u.y)
+        m.position.set(u.x,u.flight?1.2:.08,u.y)
         const facing=u.volley?.end>t?u.volley.direction:u.face
         m.rotation.y=Math.atan2(facing.x,facing.y)
         if(m.clips){
@@ -163,6 +167,19 @@ export async function field(root,game,report=()=>{}){
     }
     const [left,top]=screen({x:0,y:0})
     radar.draw(ctx,left,top,100*s,100*s*aspect)
+    for(const path of game.paths)if(path){
+      ctx.save()
+      ctx.translate(w/2,h/2)
+      ctx.scale(s,s*aspect)
+      ctx.beginPath()
+      for(const point of path.points)ctx.lineTo(point.x-cx,point.y-cy)
+      ctx.lineJoin=ctx.lineCap='round'
+      const color=path.team===player.team?'#ab68ff':'#ff577b'
+      ctx.lineWidth=8;ctx.strokeStyle=color+'30';ctx.stroke()
+      ctx.setLineDash([1.6,1.2]);ctx.lineDashOffset=-t*3
+      ctx.lineWidth=.13;ctx.strokeStyle=color+'aa';ctx.stroke()
+      ctx.restore()
+    }
     const order=game.input.order
     if(order?.goal){
       const [gx,gy]=screen(order.goal)
@@ -197,7 +214,7 @@ export async function field(root,game,report=()=>{}){
         }
       }
       const width=small?1.7*s:Math.max(48,Math.min(105,s*5))
-      const barY=y-(u===game.storm?7.1:u.boss?6.4:u.vanguard?3.3:small?(u.siege?2.1:1.4):u.buff?3.2:u.hero?2.55:4.15)*s-8
+      const barY=y-(u===game.storm?7.1:u.boss?6.4:u.shadowVanguard?(u.flight?5.7:4.6):u.vanguard?3.3:small?(u.siege?2.1:1.4):u.buff?3.2:u.hero?2.55:4.15)*s-8
       drawHealth(ctx,u,x,barY,width)
       if(u.kind==='tower'&&u.stun>t){
         ctx.font='bold 12px HoK';ctx.textAlign='center';ctx.fillStyle='#a9efff'

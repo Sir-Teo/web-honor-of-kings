@@ -5,6 +5,7 @@ import {sound,stopSounds,voiced,skillAudio} from './audio.js'
 import {buildFor,recommend,purchase,items} from './equipment.js'
 import {settings,save} from './lobby.js'
 import {equipment} from './shop.js'
+import {laneNames,summon,onPath} from './shadow.js'
 import {Match,unit} from './game.js'
 import {field} from './field.js'
 import {art,skillIcon} from './heroes.js'
@@ -26,6 +27,10 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     <button id="shop" aria-label="Equipment"></button>
     <button id="quick" hidden></button>
     <button id="score" aria-label="Scoreboard"></button><button id="pause" aria-label="Pause"></button>
+    <section id="summon" hidden aria-label="Summon Shadow Vanguard">
+      <div><img src="assets/map-overlord-dark.png" alt="">Vanguard <b></b></div>
+      ${laneNames.map((name,i)=>`<button data-lane="${i}"><kbd>${4+i}</kbd>${name}</button>`).join('')}
+    </section>
     <div id="stick"><img src="assets/stick.png"></div>
     <div id="cancelCast" hidden>Cancel</div>
     <div id="dock"><div id="castHint"></div>
@@ -110,6 +115,14 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     dialog.querySelector('#leave').onclick=()=>quit()
     dialog.querySelector('#replay').onclick=again
   }
+  const summonPanel=$('#summon')
+  const laneButtons=[...summonPanel.querySelectorAll('button')]
+  laneButtons.forEach((button,i)=>{
+    button.onclick=()=>{if(!paused&&summon(g,p,i))summonPanel.hidden=true}
+    button.onpointerup=e=>{
+      if(e.pointerType==='touch'&&!e.isPrimary&&button.contains(document.elementFromPoint(e.clientX,e.clientY)))button.click()
+    }
+  })
   const quick=$('#quick')
   let suggestion
   function refreshShop(){
@@ -250,6 +263,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(['w','a','s','d'].includes(k))layout(true)
     held.add(k)
     if(['1','2','3'].includes(k))g.upgrade(p,Number(k)-1)
+    if(!summonPanel.hidden&&['4','5','6'].includes(k))laneButtons[Number(k)-4].click()
     if(k==='x'){g.input.order=null;stopAim()}
     if(k==='b')shop()
     if(k==='v'&&!quick.hidden)quick.click()
@@ -309,6 +323,8 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(desktop())updateVitals()
     $('#score').innerHTML=`<b>${g.score[0]}</b> &nbsp; ${time(g.time)} &nbsp; <b>${g.score[1]}</b>`
     refreshShop()
+    summonPanel.hidden=!(p.hp&&p.summonUntil>g.time)
+    if(!summonPanel.hidden)summonPanel.querySelector('b').textContent=Math.ceil(p.summonUntil-g.time)+'s'
     skills.forEach((b,i)=>{
       const extra=g.canRecast(p,i)
       const cd=extra?0:Math.ceil(p.cd[i]-g.time)
@@ -327,6 +343,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(shadow)shadow.textContent=p.shadowReady>g.time?Math.ceil(p.shadowReady-g.time):'Shadow'
     $('#buffs').innerHTML=['azure','crimson','reign','stormUntil','primalUntil','wounded','dread','legacyUntil','enchant','hiddenUntil','fade'].filter(k=>p[k]>g.time)
       .map(k=>`<span class="${k}">${k==='hiddenUntil'?'Stealth':k==='legacyUntil'?'Legacy':k==='stormUntil'?'Storm':k==='primalUntil'?'Primal Bond':k} ${Math.ceil(p[k]-g.time)}s</span>`).join('')
+    if(onPath(g,p))$('#buffs').insertAdjacentHTML('beforeend','<span>Shadow Path '+Math.ceil(g.paths[p.team].until-g.time)+'s</span>')
     recall.classList.toggle('channel',p.recall>g.time)
     if(p.recall>g.time)recall.style.setProperty('--progress',100*(1-(p.recall-g.time)/recallDuration)+'%')
     $('#status').textContent=!p.hp?'Respawn in '+Math.ceil(p.deadUntil-g.time):p.recall?'Recalling · '+Math.ceil(p.recall-g.time):g.until>g.time?g.message:''
