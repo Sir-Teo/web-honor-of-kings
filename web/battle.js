@@ -299,8 +299,8 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     commonButton.textContent=remaining>0?remaining:spell.name
     commonButton.classList.toggle('cool',remaining>0)
     if(shadow)shadow.textContent=p.shadowReady>g.time?Math.ceil(p.shadowReady-g.time):'Shadow'
-    $('#buffs').innerHTML=['azure','crimson','reign','enchant','hiddenUntil','fade'].filter(k=>p[k]>g.time)
-      .map(k=>`<span class="${k}">${k==='hiddenUntil'?'Stealth':k} ${Math.ceil(p[k]-g.time)}s</span>`).join('')
+    $('#buffs').innerHTML=['azure','crimson','reign','stormUntil','primalUntil','wounded','enchant','hiddenUntil','fade'].filter(k=>p[k]>g.time)
+      .map(k=>`<span class="${k}">${k==='hiddenUntil'?'Stealth':k==='stormUntil'?'Storm':k==='primalUntil'?'Primal Bond':k} ${Math.ceil(p[k]-g.time)}s</span>`).join('')
     $('#status').textContent=!p.hp?'Respawn in '+Math.ceil(p.deadUntil-g.time):p.recall?'Recalling · '+Math.ceil(p.recall-g.time):g.until>g.time?g.message:''
   }
   frame(last)

@@ -39,11 +39,13 @@ export async function field(root,game,report=()=>{}){
     const img=new Image();img.src=art(hero);portraits[hero.id]=img
   }
   const drawAim=indicators()
+  const lightning=new Image()
+  lightning.src='./assets/lightning.png'
   const radar=minimap(mini,map.image,game,portraits)
   const hidden=new Set()
   const pools={}
   async function prepareMinions(id){
-    const [make,Idle,Run,Atk1]=await Promise.all([bodyFactory(id),...['Idle','Run','Atk1'].map(k=>motion(id,k))])
+    const [make,Idle,Run,Atk1]=await Promise.all([bodyFactory(id),...['Idle','Run','Atk1'].map(k=>motion(id==='tempest'?'vanguard':id,k))])
     const clips={Idle,Run,Atk1}
     pools[id]={free:[],acquire(){
       const body=this.free.pop()||make()
@@ -53,15 +55,15 @@ export async function field(root,game,report=()=>{}){
   }
   if(renderer){
     const jobs=[
-      ...['warrior0','warrior1','wizard0','wizard1','siege0','siege1','vanguard'].map(prepareMinions),
+      ...['warrior0','warrior1','wizard0','wizard1','siege0','siege1','vanguard','tempest'].map(prepareMinions),
       landscape(scene,map),
       ...['tower0','tower1','base0','base1'].map(async k=>props[k]=await prop(k)),
-      ...[...game.heroes,...game.camps,...game.bosses].map(async u=>{
+      ...[...game.heroes,...game.camps,...game.bosses,game.storm].map(async u=>{
         const id=u.buff||u.hero.id
         const body=await loadBody(id)
         body.clips={}
-        await Promise.all(['Idle',u.boss?'Spell1':'Run','Atk1',...(id===193?['Idle_Suit','Run_Suit','Atk1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===167?['Atk4_2']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
-        body.scale.multiplyScalar(u.boss?(id==='overlord'?.86:1.4):u.buff?1.5:1.25)
+        await Promise.all(['Idle',u.boss?'Spell1':'Run','Atk1',...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Idle_Suit','Run_Suit','Atk1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===167?['Atk4_2']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
+        body.scale.multiplyScalar(u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.buff?1.5:1.25)
         models.set(u,body);scene.add(body)
       })
     ]
@@ -106,6 +108,7 @@ export async function field(root,game,report=()=>{}){
       camera.lookAt(cx,0,cy)
       const visible=u=>Math.abs(u.x-cx)<w/2/s+6&&Math.abs(u.y-cy)<h/2/s/aspect+9
       for(const [u,m] of models){
+        if(u.boss&&!u.hp)m.visible=false
         if(u.kind!=='minion'||u.hp&&visible(u))continue
         m.visible=false;models.delete(u)
         pools[u.skin].free.push(m)
@@ -165,6 +168,7 @@ export async function field(root,game,report=()=>{}){
         ring(x,y,(u.kind==='minion'?1.1:2.1)*s,order?.target===u?'#ff5544':'#ffcc76',2.5)
       if(u.azure>t)ring(x,y,1.8*s,'#3298ff',3)
       if(u.crimson>t)ring(x,y,2*s,'#ff5827',3)
+      if(u.tempest||u.stormUntil>t)ring(x,y,(u.tempest?2.5:2.15)*s,'#95e8ff',2)
       if(u===player||u.shield>0)ring(x,y,1.65*s,u.shield?'#9bfaff':'#eeffa9',2)
       if((u.kind==='tower'||u.kind==='base')&&u.team&&Math.hypot(u.x-player.x,u.y-player.y)<18){
         const locked=u.focus===player
@@ -176,8 +180,12 @@ export async function field(root,game,report=()=>{}){
         }
       }
       const width=small?1.7*s:Math.max(48,Math.min(105,s*5))
-      const barY=y-(u.boss?6.4:u.vanguard?3.3:small?(u.siege?2.1:1.4):u.buff?3.2:u.hero?2.55:4.15)*s-8
+      const barY=y-(u===game.storm?7.1:u.boss?6.4:u.vanguard?3.3:small?(u.siege?2.1:1.4):u.buff?3.2:u.hero?2.55:4.15)*s-8
       drawHealth(ctx,u,x,barY,width)
+      if(u.kind==='tower'&&u.stun>t){
+        ctx.font='bold 12px HoK';ctx.textAlign='center';ctx.fillStyle='#a9efff'
+        ctx.fillText('Disabled · '+Math.ceil(u.stun-t)+'s',x,barY-5)
+      }
       if(u.buff){
         ctx.font='bold 12px HoK';ctx.textAlign='center';ctx.fillStyle='white'
         ctx.fillText((u.boss?bossName(u):(u.buff==='azure'?'Azure':'Crimson')+' Golem')+' · '+Math.ceil(u.hp),x,barY-5)
@@ -192,6 +200,17 @@ export async function field(root,game,report=()=>{}){
       const [x,y]=screen(f.p,1)
       ctx.globalAlpha=1-a
       if(f.kind==='ring')ring(x,y,f.r*s*(.45+a*.55),f.color,4)
+      if(f.kind==='bolt'&&lightning.naturalWidth){
+        const [tx,ty]=screen(f.end,1)
+        const row=Math.min(2,Math.floor(a*3))
+        const [sx,sy,sw]=[[62,34,130],[38,94,177],[76,154,128]][row]
+        ctx.save()
+        ctx.translate(x,y)
+        ctx.rotate(Math.atan2(ty-y,tx-x))
+        ctx.globalCompositeOperation='lighter'
+        ctx.drawImage(lightning,sx,sy,sw,60,0,-1.25*s,Math.hypot(tx-x,ty-y),2.5*s)
+        ctx.restore()
+      }
       if(f.kind==='line'){
         ctx.strokeStyle=f.color;ctx.lineWidth=f.r*s*.65;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(...screen(f.end,1));ctx.stroke()
       }

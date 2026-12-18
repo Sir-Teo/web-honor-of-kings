@@ -7,7 +7,7 @@ export async function loadBody(id) {
 
 export async function bodyFactory(id) {
   if (!cache.has(id)) cache.set(id, Promise.all([
-    fetch('./assets/'+id+'.json').then(r=>r.json()),
+    fetch('./assets/'+(id==='tempest'?'vanguard':id)+'.json').then(r=>r.json()),
     new T.TextureLoader().loadAsync('./assets/'+id+'-body.png'),
     id===193?new T.TextureLoader().loadAsync('./assets/193-suit.png'):null
   ]))

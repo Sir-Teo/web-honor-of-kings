@@ -28,7 +28,7 @@ export function minimap(ctx,ground,game,portraits){
     ctx.drawImage(ground,0,0,size,size)
     ctx.globalAlpha=.6;ctx.drawImage(fog,0,0);ctx.globalAlpha=1
     for(const b of game.bosses)if(b.hp){
-      ctx.strokeStyle='#d9a6ff';ctx.lineWidth=2
+      ctx.strokeStyle=b===game.storm?'#8cffff':'#d9a6ff';ctx.lineWidth=b===game.storm?4:2
       ctx.beginPath();ctx.arc(b.x*scale,b.y*scale,7,0,7);ctx.stroke()
     }
   }

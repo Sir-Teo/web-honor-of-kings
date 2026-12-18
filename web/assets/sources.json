@@ -1075,6 +1075,14 @@
     "key": "1fece6c9ed60d48c",
     "sha256": "a8325258e251a640876105b1d60bdaa0ff8c0e3dc629ab3dd66e5d998411554c"
   },
+  "tempest-body.png": {
+    "key": "553a4a28e7a8e82f",
+    "sha256": "7020a66c8069bd98ff8fa87dc467cf4b8ddac05a0d389a8ddc4fa60088e78282"
+  },
+  "lightning.png": {
+    "key": "43c47bdcb106825c",
+    "sha256": "7397cb07e9edd38ea6ce514b8e563da19bf76e1f7e8ddaa7f2f7befe512c4171"
+  },
   "storm-rig": {
     "key": "18bf2a628a8b57e9",
     "sha256": "eb3e8b414373858bb9babf3b0f36a83fd041b34126705f3434c1ca0e59c6cec5"

@@ -2,7 +2,7 @@
 export const dist=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y)
 import {travel} from './nav.js'
 
-const heal=(u,n)=>{if(u.hp)u.hp=Math.min(u.max,u.hp+n)}
+export function restore(g,u,n){if(u.hp)u.hp=Math.min(u.max,u.hp+n*(u.wounded>g.time?.5:1))}
 const front=(u,e,v)=>(e.x-u.x)*v.x+(e.y-u.y)*v.y
 const structure=e=>e.kind==='tower'||e.kind==='base'
 
@@ -14,7 +14,7 @@ export function mechHit(g,u,e,damage,stun){
   if(e.invulnerable>g.time||structure(e)&&g.locked(e))return
   if(stun&&!(e.indomitable>g.time))e.stun=Math.max(e.stun,g.time+(structure(e)?1.2:1))
   g.hurt(u,e,damage)
-  if(structure(e))heal(u,280)
+  if(structure(e))restore(g,u,280)
 }
 export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,color,power}){
   const t=g.time,at=shift(start,v,range)
@@ -77,7 +77,7 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
         for(let j=0;j<6;j++)after(j*.5,()=>{
           ring(u,8)
           for(const a of g.units)if(a.team===u.team&&(a.hero||a.kind==='minion')&&dist(u,a)<=8)
-            heal(a,(60+rank*12+.2*magic)*(a.hero?1:.5))
+            restore(g,a,(60+rank*12+.2*magic)*(a.hero?1:.5))
         })
       }
       if(i===1)ricochet(6,2,(e,n)=>hit(e,(270+rank*48+.48*magic)/power*(n?.25:1),n?.1875:.75))
@@ -85,7 +85,7 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
         const a=allies(8).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0]
         if(!a)return
         ring(a,2)
-        heal(a,90+rank*45+.45*magic)
+        restore(g,a,90+rank*45+.45*magic)
         a.ward=200+rank*100+.3*magic;a.wardEnd=g.time+.5
       })
       break
@@ -110,7 +110,7 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
           const flux=a.flux={damage:0}
           a.hasteUntil=t+2
           g.later(a,2,()=>{
-            if(a.flux===flux){heal(a,flux.damage*.25);a.flux=null}
+            if(a.flux===flux){restore(g,a,flux.damage*.25);a.flux=null}
           })
         }
       }
@@ -134,7 +134,7 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
         ricochet(4,1,e=>{
           if(!hit(e,(300+rank*60+.85*bonus)/power,0,returned?2:1))return false
           if(!returned){
-            heal(u,350+.05*(u.bonus?.health||0))
+            restore(g,u,350+.05*(u.bonus?.health||0))
             u.cd[0]-=(u.cd[0]-t)*.3
             u.brand=u.breeze=t+3;returned=true
           }
@@ -183,7 +183,7 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
         if(list.some(e=>e.hero))u.enchant=g.time+8
         else if(!leap)u.enchant=0
         ring(u,r)
-        for(const e of list)if(hit(e,leap?3.5:3,leap?1:0)&&u.enchant>g.time)heal(u,130)
+        for(const e of list)if(hit(e,leap?3.5:3,leap?1:0)&&u.enchant>g.time)restore(g,u,130)
       }
       if(!i)sweep(6,false)
       if(i===1){
@@ -192,7 +192,7 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
         if(souls.length){
           shield(Math.min(3,souls.length)*(350+.07*(u.max-u.hero.hp)),5)
           for(let j=1;j<=4;j++)after(j,()=>{
-            const n=u.shield*.25;u.shield-=n;heal(u,n*.5)
+            const n=u.shield*.25;u.shield-=n;restore(g,u,n*.5)
           })
         }
       }

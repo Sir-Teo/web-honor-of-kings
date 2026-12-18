@@ -2,19 +2,89 @@ import {dist} from './kits.js'
 
 export function setupRiver(g){
   g.vanguards=[0,0]
+  g.tempestWaves=[false,false]
   g.bosses=['overlord','tyrant'].map((buff,i)=>{
     const spawn=i?{x:67,y:71}:{x:33,y:29}
     const b=g.add(2,'boss',spawn,16000,320,11)
     return Object.assign(b,{spawn,buff,boss:true,hp:0,deadUntil:240,interval:1.6,indomitable:Infinity})
   })
+  g.pits=g.bosses.map(b=>b.spawn)
+  g.storm=Object.assign(g.add(2,'boss',g.pits[0],50000,760,11),{
+    buff:'storm',boss:true,hp:0,deadUntil:1200,interval:1.7,indomitable:Infinity
+  })
 }
+
+// Invalidate pending slams and projectiles before processing the next tick.
+export function riverPhase(g){
+  if(g.time<1200||g.bosses[0]===g.storm)return
+  const retired=g.bosses
+  for(const b of retired){b.hp=0;b.life++;b.aggro=null}
+  g.units=g.units.filter(u=>!retired.includes(u))
+  g.shots=g.shots.filter(s=>!retired.includes(s.u))
+  g.bosses=[g.storm]
+}
+
+function spawnStorm(g,b){
+  b.spawn=g.sample(g.pits)
+  const hp=50000+2000*Math.floor((g.time-1200)/60)
+  Object.assign(b,b.spawn,{max:hp,hp,aggro:null,slam:0,next:0,action:'Born',busy:g.time+3.7,
+    burn:null,charge:false,swings:0,face:{x:0,y:b.spawn.x<50?1:-1}})
+  g.cue(b,'storm-born')
+  g.notice('Tempest Dragon · '+(b.spawn.x<50?'Upper':'Lower')+' river')
+}
+
+function blessing(g,u){
+  const fraction=Math.min(.5,.2+.015*Math.floor((g.time-1200)/30))
+  u.stormShield=Math.round(u.max*fraction)
+  u.refreshStorm=0
+}
+
+export function stormTick(g,u){
+  if(!u.stormUntil)return
+  if(g.time>=u.stormUntil){
+    u.stormShield=u.stormUntil=0
+    return
+  }
+  if(u.refreshStorm&&g.time>=u.refreshStorm)blessing(g,u)
+  if(g.time<u.stormBolt)return
+  u.stormBolt=g.time+.25
+  const enemies=g.enemies(u,8).filter(e=>(e.hero||e.kind==='minion'||e.buff)&&!g.concealed(e,u.team))
+  if(!enemies.length)return
+  u.stormBolt=g.time+3
+  g.cue(u,'reign')
+  for(const e of enemies){
+    g.effect('bolt',u,e,'#99eaff',.32,.55)
+    if(!(e.indomitable>g.time||e.invulnerable>g.time))e.slow=Math.max(e.slow,g.time+1)
+    g.hurt(u,e,e.max*(e.hero?.05:.2),false,true)
+  }
+}
+
+function claimStorm(g,u,b){
+  b.deadUntil=g.time+180
+  g.vanguards[u.team]=3
+  g.tempestWaves[u.team]=true
+  for(const h of g.heroes)if(h.team===u.team){
+    h.gold+=170
+    h.stormUntil=g.time+90
+    h.stormBolt=g.time
+    blessing(g,h)
+  }
+  g.notice((u.team?'Red':'Blue')+' defeated Tempest Dragon · Storm Awakening')
+}
+
 export function bossName(b){
+  if(b.buff==='storm')return 'Tempest Dragon'
   return b.buff==='tyrant'?(b.dark?'Dark Tyrant':'Tyrant'):(b.dark?'Shadow Overlord':'Overlord')
 }
 
 export function riverTick(g,b,dt){
   const t=g.time
-  if(t>=600&&!b.dark){
+  const storm=b===g.storm
+  if(storm&&!b.hp){
+    if(t>=b.deadUntil)spawnStorm(g,b)
+    return
+  }
+  if(!storm&&t>=600&&!b.dark){
     b.life++;b.hp=0;b.dark=true;b.deadUntil=600
   }
   if(!b.hp){
@@ -36,23 +106,31 @@ export function riverTick(g,b,dt){
   if(!b.slam)b.slam=t+11
   if(t>=b.slam){
     b.slam=t+12
-    g.cue(b,b.buff+'-slam')
-    b.action='Spell1';b.busy=t+1.6
+    b.charge=storm&&!b.charge
+    g.cue(b,b.buff+(b.charge?'-charge':'-slam'))
+    b.action=b.charge?'Spell2':'Spell1';b.busy=t+(storm?2:1.6)
     const center={x:enemy.x,y:enemy.y}
-    g.effect('ring',center,center,'#db92ff',1,5)
+    const radius=storm?6:5
+    g.effect('ring',center,center,storm?'#8edbff':'#db92ff',1,radius)
     g.later(b,1,()=>{
-      for(const v of g.heroes)if(v.hp&&dist(v,center)<=5){
+      for(const v of g.heroes)if(v.hp&&dist(v,center)<=radius){
         g.hurt(b,v,1.8*b.atk)
-        if(!(v.indomitable>g.time))v.stun=g.time+.8
+        if(!(v.indomitable>g.time))v.stun=Math.max(v.stun,g.time+(storm?1:.8))
       }
     })
-  }else g.attack(b,enemy)
+  }else{
+    if(storm&&(b.next>t||b.busy>t))return
+    g.attack(b,enemy)
+    if(storm){b.action=++b.swings%2?'Atk1':'Atk2';b.busy=t+1.56}
+  }
 }
 
 export function claimBoss(g,u,b){
   b.aggro=null;b.deadUntil=g.time+(b.dark?210:240)
+  if(b===g.storm)return claimStorm(g,u,b)
   const tyrant=b.buff==='tyrant'
   for(const h of g.heroes)if(h.team===u.team){
+    if(b.dark)h.primalUntil=g.time+90
     h.gold+=b.dark?120:70;h.xp+=b.dark?200:110
     if(tyrant){h.reign=g.time+90;h.boltReady=0;h.darkReign=b.dark}
   }
@@ -67,7 +145,7 @@ export function lightning(g,u,v){
   let source=u
   for(let i=0;i<3&&v;i++){
     struck.add(v)
-    g.effect('line',source,v,'#e0b4ff',.32,.45)
+    g.effect('bolt',source,v,'#e0b4ff',.32,.45)
     if(v.hp)g.hurt(u,v,(20+10*u.level)*(v.hero?1:3)*(u.darkReign?1.5:1),true)
     source=v
     v=g.enemies(u,5,source).filter(e=>!struck.has(e)&&(e.hero||e.kind==='minion'||e.buff))

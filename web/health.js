@@ -35,14 +35,15 @@ export async function healthBars(game){
       return
     }
     const k=Math.max(.32,width/186),left=Math.round(x-93*k)
-    const total=Math.max(u.max,u.hp+u.shield)
+    const shield=u.shield+(u.stormUntil>t?u.stormShield:0)
+    const total=Math.max(u.max,u.hp+shield)
     const hp=186*k*u.hp/total
     const color=u===player?'green':u.team===player.team?'blue':'red'
     ctx.save()
     ctx.translate(left,Math.round(y))
     bar(ctx,'Battle_bgHp',-56*k,-17*k,246*k,60*k)
     bar(ctx,'Battle_'+color+'Hp_v44',0,0,hp,16*k)
-    bar(ctx,'Battle_whiteHp',hp,0,186*k*u.shield/total,16*k)
+    bar(ctx,'Battle_whiteHp',hp,0,186*k*shield/total,16*k)
     for(let mark=1000;mark<total;mark+=1000)
       bar(ctx,'Battle_Hpline',Math.round(mark/total*186*k),0,1,16*k)
     if(u.maxMana)bar(ctx,'Battle_BuleMp',0,20*k,186*k*u.mana/u.maxMana,8*k)

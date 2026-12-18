@@ -17,10 +17,10 @@ const match=()=>{
 }
 test('boss and Vanguard motion tracks bind to APK skeletons',()=>{
   const read=name=>JSON.parse(readFileSync('web/assets/'+name+'.json'))
-  for(const id of ['tyrant','overlord','vanguard']){
+  for(const id of ['tyrant','overlord','vanguard','storm']){
     const {nodes,parts}=read(id)
     for(const part of parts)assert.ok(part.bones.every(k=>nodes[k]))
-    for(const key of ['idle','atk1',id==='vanguard'?'run':'spell1']){
+    for(const key of ['idle','atk1',...(id==='storm'?['born','atk2','spell2']:[]),id==='vanguard'?'run':'spell1']){
       const {tracks,rows}=read(id+'-'+key)
       assert.ok(tracks.length>0&&tracks.every(([k])=>nodes[k]))
       assert.ok(rows.length>1&&rows.every(r=>r.every(Number.isFinite)))
@@ -88,4 +88,99 @@ test('nearby boss swings, slams, kills and lightning trigger their APK events',(
   const m=g.add(1,'minion',p,500,0,0)
   g.hurt(p,m,1);g.tick(.03)
   assert.ok(cues.includes('reign'))
+})
+
+test('at 20 minutes only the Tempest Dragon remains and pending boss attacks are cancelled',()=>{
+  const g=match(),old=g.bosses,p=g.player
+  g.time=1199
+  g.tick(.5)
+  Object.assign(p,old[1].spawn)
+  g.hurt(p,old[1],1)
+  old[1].slam=g.time
+  riverTick(g,old[1],.01)
+  g.tick(.5)
+  g.tick(.6)
+  assert.equal(p.stun,0)
+  assert.deepEqual(g.units.filter(u=>u.boss),[g.storm])
+  assert.equal(g.storm.action,'Born')
+  assert.ok(g.pits.includes(g.storm.spawn))
+  assert.ok(g.storm.hp&&old.every(b=>!b.hp))
+  g.hurt(p,g.storm,1e6)
+  assert.equal(g.objectives.at(-1).name,'Tempest Dragon')
+  assert.equal(g.storm.deadUntil,g.time+180)
+  g.time=g.storm.deadUntil-.5
+  g.tick(.25)
+  assert.equal(g.storm.hp,0)
+  g.tick(.25)
+  assert.equal(g.storm.hp,g.storm.max)
+  assert.equal(g.storm.action,'Born')
+})
+
+test('Storm Awakening gives gold, independent shields and timed lightning without striking buildings',()=>{
+  const g=match(),p=g.player,b=g.storm,e=g.heroes[5]
+  g.time=1229;g.tick(1)
+  const gold=g.heroes.map(h=>h.gold)
+  g.hurt(p,b,1e6)
+  g.heroes.forEach((h,i)=>assert.equal(h.gold-gold[i],h.team?0:170))
+  assert.equal(p.stormShield,Math.round(p.max*.215))
+  Object.assign(p,{x:50,y:50,shield:100,shieldUntil:1400})
+  Object.assign(e,{x:52,y:50})
+  const m=g.add(1,'minion',p,1000,0,0)
+  const d=g.add(1,'tower',p,1000,0,0)
+  d.next=Infinity
+  g.tick(.1)
+  assert.equal(e.hp,e.max*.95)
+  assert.equal(m.hp,800)
+  assert.equal(d.hp,1000)
+  assert.ok(e.slow>g.time)
+  g.hurt(e,p,100)
+  assert.equal(p.shield,100)
+  assert.equal(p.stormShield,Math.round(p.max*.215)-100)
+  Object.assign(p,{x:60,y:60})
+  g.tick(5.1)
+  assert.equal(p.stormShield,Math.round(p.max*.215))
+  g.time=p.stormUntil
+  g.tick(.1)
+  assert.equal(p.stormShield,0)
+})
+
+test('three Tempest Vanguard waves disrupt each tower once per Vanguard',()=>{
+  const g=match(),p=g.player
+  g.time=1200;g.tick(.1)
+  g.hurt(p,g.storm,1e6)
+  for(let i=0;i<4;i++){
+    const start=g.units.length
+    g.spawnWave()
+    const wave=g.units.slice(start).filter(m=>m.tempest)
+    assert.equal(wave.length,i===3?0:3)
+    if(!i){
+      const tower=g.defenses.find(u=>u.kind==='tower'&&u.team&&u.tier===3)
+      g.hurt(wave[0],tower,50)
+      const end=tower.stun
+      assert.equal(end,g.time+5)
+      g.time++
+      g.hurt(wave[0],tower,50)
+      assert.equal(tower.stun,end)
+    }
+  }
+})
+
+test('Primal Bond reduces boss damage and the Tempest Dragon temporarily halves healing',()=>{
+  const g=match(),p=g.player
+  g.time=1150;g.tick(.1)
+  g.hurt(p,g.bosses[0],1e6)
+  const boss=g.bosses[1]
+  g.hurt(p,boss,1000)
+  assert.equal(boss.hp,boss.max-400)
+  g.time=1200;g.tick(.1)
+  g.hurt(p,g.storm,1000)
+  assert.equal(g.storm.hp,g.storm.max-400)
+  g.hurt(g.storm,p,1500)
+  const hp=p.hp
+  p.common='heal'
+  g.useCommon(p)
+  assert.equal(p.hp,hp+.075*p.max)
+  g.time+=6;p.commonReady=0
+  g.useCommon(p)
+  assert.equal(p.hp,hp+.225*p.max)
 })

@@ -71,6 +71,8 @@ def mesh(name,key,hero):
     for obj in UnityPy.load(source(name,key)).objects:
         if obj.type.name!='Mesh':continue
         m=obj.read()
+        # The prefab leaves the alternate torso inactive.
+        if hero=='vanguard' and 'ShenTi' in m.m_Name:continue
         if hero=='storm' and '_Vfx' in m.m_Name:continue
         h=MeshHandler(m,version=(2022,3,5,1))
         h.process()
