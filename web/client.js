@@ -124,9 +124,22 @@ function draft(library=false){
     }
   }
   window.addEventListener('keydown',draftKeys)
+  function releaseHero(){
+    if(!model)return
+    scene.remove(model)
+    model.traverse(part=>{
+      if(!part.isMesh)return
+      part.geometry.dispose()
+      part.skeleton?.dispose()
+      part.material.map?.dispose()
+      part.material.dispose()
+    })
+    model=null
+  }
   function dispose(){
     window.removeEventListener('keydown',draftKeys)
-    revision++;observer.disconnect();renderer?.setAnimationLoop(null);lighting?.dispose();renderer?.dispose()
+    revision++;observer.disconnect();renderer?.setAnimationLoop(null)
+    releaseHero();lighting?.dispose();renderer?.dispose()
   }
   root.querySelector('.back').onclick=()=>{stopSounds();dispose();home()}
   const stage=root.querySelector('.stage'),bio=root.querySelector('.bio')
@@ -138,8 +151,8 @@ function draft(library=false){
     renderer.setPixelRatio(Math.min(settings.quality==='eco'?1:2,devicePixelRatio))
     stage.append(renderer.domElement)
   }catch{}
-  const lighting=shadowStage(scene,renderer,settings.quality,true)
-  if(lighting){
+  const lighting=settings.shadows?shadowStage(scene,renderer,settings.quality,true):null
+  if(settings.quality!=='eco'){
     camera.position.y=1.35
     camera.lookAt(0,0,0)
   }
@@ -219,7 +232,7 @@ function draft(library=false){
         armorAt=i!==2?Infinity:h.id===193?played+1000:h.id===537?played+1500:h.id===110?played+430:Infinity
       }
     })
-    if(model){scene.remove(model);model=null}
+    releaseHero()
     if(renderer)try{
       const [body,clip,suitIdle]=await Promise.all([loadBody(h.id,settings.quality!=='eco'),motion(h.id,'Idle'),h.id===193?motion(h.id,'Idle_Suit'):h.id===537?motion('legacy','Idle'):h.id===110?motion(110,'Spell3_2'):null])
       if(revision!==token)return
@@ -230,7 +243,7 @@ function draft(library=false){
       stage.replaceChildren(renderer.domElement)
       return
     }catch(e){console.error(e)}
-    stage.innerHTML=`<img src="${art(h)}">`
+    if(revision===token)stage.innerHTML=`<img src="${art(h)}">`
   }
   root.querySelectorAll('.roster button').forEach((b,i)=>b.onclick=()=>{
     const h=heroes[i]

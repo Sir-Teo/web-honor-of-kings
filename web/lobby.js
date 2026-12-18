@@ -4,7 +4,7 @@ import {equipment} from './shop.js'
 import {art} from './heroes.js'
 
 const key='hok.preferences'
-export const settings={quality:'standard',target:'default',advanced:true,portraits:true,sound:true,numbers:true,auto:true,order:-1,builds:{},spells:{},arcana:{}}
+export const settings={quality:'standard',shadows:true,target:'default',advanced:true,portraits:true,sound:true,numbers:true,auto:true,order:-1,builds:{},spells:{},arcana:{}}
 try{
   const saved=JSON.parse(localStorage.getItem(key))
   for(const k of Object.keys(settings)){
@@ -48,6 +48,7 @@ export function lobby(root,dialog,pick,draft,help){
       <label>Graphics<select name="quality">
         <option value="eco">Low</option><option value="standard">Standard</option><option value="high">High</option>
       </select></label>
+      <label>Dynamic shadows<input type="checkbox" name="shadows"></label>
       <label>Target priority<select name="target">
         <option value="default">Prefer heroes</option><option value="near">Nearest</option><option value="weak">Lowest HP %</option><option value="absolute">Lowest HP</option>
       </select></label>
@@ -61,8 +62,17 @@ export function lobby(root,dialog,pick,draft,help){
     const form=dialog.querySelector('form')
     const fields=form.querySelectorAll('input,select')
     for(const el of fields)el[el.type==='checkbox'?'checked':'value']=settings[el.name]
+    const {quality,shadows}=form.elements
+    let preferred=shadows.checked
+    shadows.onchange=()=>{preferred=shadows.checked}
+    quality.onchange=()=>{
+      shadows.disabled=quality.value==='eco'
+      shadows.checked=!shadows.disabled&&preferred
+    }
+    quality.onchange()
     form.onsubmit=()=>{
       for(const el of fields)settings[el.name]=el.type==='checkbox'?el.checked:el.value
+      settings.shadows=preferred
       soundEnabled(settings.sound);unlock();save()
     }
     form.querySelector('[type=button]').onclick=()=>dialog.close()

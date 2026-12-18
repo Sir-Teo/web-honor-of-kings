@@ -60,5 +60,10 @@ export function shadowStage(scene,renderer,quality,preview=false){
     floor.position.set(x,preview?0:.025,z)
   }
   follow(0,0)
-  return {follow,dispose(){sun.shadow.dispose();floor.geometry.dispose();material.dispose()}}
+  return {follow,dispose(){
+    scene.remove(sun,sun.target,floor)
+    sun.shadow.dispose()
+    floor.geometry.dispose()
+    material.dispose()
+  }}
 }

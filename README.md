@@ -33,6 +33,10 @@ The unpacker walks the APK's paired package databases and decompresses segmented
 
 High graphics uses the 4096 × 4096 center texture from the supplied APK. Low and Standard load the 2048 × 2048 texture to save GPU memory. Each mode uses the extracted base platforms, river railings, jungle camp scenery and trees. The orthographic camera uses the mountain texture beneath the arena. The fog mask extends beyond the minimap so it covers scenery when the camera follows a hero near the edge.
 
+Standard and High light animated meshes using normals computed from the supplied APK geometry. Their moving shadows follow visible heroes, monsters, minions and structures. In Settings, turn off **Dynamic shadows** to keep the lighting without the shadow pass. Low uses the original unlit textures and temporarily disables the shadow switch. The option is saved in the browser.
+
+Battle shadows use a 512 × 512 map on Standard and 1024 × 1024 on High. The hero preview uses a smaller 512 × 512 map and releases each model’s GPU resources when you change heroes. Shadows fall on a level plane, so they do not wrap over rocks or raised platforms. The lighting and shadows are browser approximations. Run `node tests/lighting.cjs` to check shadow visibility in fog and `node tests/graphics.cjs` to check preference storage and preview resource counts.
+
 The exporter matches vertex streams against the combined bounds of each mesh’s submeshes. Texture placement and the ground projection are approximate. Navigation still uses the 2048 texture and a separate grass mask. Run `node tests/terrain.cjs` with Playwright and Chrome to check graphics selection and the lower-right corner of the field.
 
 ## Play

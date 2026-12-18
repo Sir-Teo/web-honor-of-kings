@@ -62,7 +62,7 @@ export async function field(root,game,report=()=>{}){
   const [map,drawHealth,arrow,lightning,frost,snow]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),winter&&tex('frost'),winter&&glowSheet('snow')])
   let renderer
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
-  const lighting=shadowStage(scene,renderer,quality)
+  const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const active=game.heroes.map(u=>u.hero)
   for(const hero of active){
     const img=new Image();img.src=art(hero);portraits[hero.id]=img
@@ -628,8 +628,8 @@ export async function field(root,game,report=()=>{}){
     return best
   }
   function dispose(){
-    scene.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.map?.dispose();m.material.dispose();m.skeleton?.dispose()}})
     lighting?.dispose()
+    scene.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.map?.dispose();m.material.dispose();m.skeleton?.dispose()}})
     renderer?.dispose()
   }
   // Mouse events and the viewport use CSS pixels. Undo the ground projection
