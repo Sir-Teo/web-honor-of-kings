@@ -21,7 +21,7 @@ export function castTime(g,u,i,{start,v,hit,color}){
       const flux=a.flux={damage:0,until:g.time+2,speed:130+26*rank}
       g.later(a,2,()=>{
         if(a.flux!==flux)return
-        restore(g,a,flux.damage*.25)
+        restore(g,a,flux.damage*.25,u)
         a.flux=null
       })
     }

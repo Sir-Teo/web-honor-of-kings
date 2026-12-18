@@ -58,7 +58,7 @@ function stats(g){
     ['Physical defense',(p.baseDefense?.armor||0)+(p.bonus?.armor||0)],['Magic defense',(p.baseDefense?.resist||0)+(p.bonus?.resist||0)],
     ['Gold available',Math.floor(p.gold)],['Total value',wealth(p)],
     ['Kills / Deaths / Assists',[p.kills,p.deaths,p.assists].join(' / ')],
-    ['Hero damage',Math.floor(p.damage)],['Damage taken',Math.floor(p.taken)],
+    ['Allies healed',Math.floor(p.healing)],['Hero damage',Math.floor(p.damage)],['Damage taken',Math.floor(p.taken)],
     ['Structure damage',Math.floor(p.structureDamage)])
   if(p.arcana){
     p.arcana.forEach((n,i)=>{if(n)list.push([arcana[i][0],n+' × Lv. 5'])})

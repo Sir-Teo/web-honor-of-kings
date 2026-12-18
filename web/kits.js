@@ -8,7 +8,14 @@ export function clearControl(u){
 export const dist=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y)
 import {travel,open} from './nav.js'
 
-export function restore(g,u,n){if(u.hp)u.hp=Math.min(u.max,u.hp+n*(u.wounded>g.time?.5:1))}
+export function restore(g,u,n,source){
+  if(!u.hp)return 0
+  const before=u.hp
+  u.hp=Math.min(u.max,u.hp+n*(u.wounded>g.time?.5:1))
+  const healed=u.hp-before
+  if(source&&source!==u&&u.hero&&source.team===u.team)source.healing+=healed
+  return healed
+}
 const front=(u,e,v)=>(e.x-u.x)*v.x+(e.y-u.y)*v.y
 const structure=e=>e.kind==='tower'||e.kind==='base'
 
@@ -225,7 +232,7 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
         for(let j=0;j<6;j++)after(j*.5,()=>{
           ring(u,8)
           for(const a of g.units)if(a.team===u.team&&(a.hero||a.kind==='minion')&&dist(u,a)<=8)
-            restore(g,a,(60+rank*12+.2*magic)*(a.hero?1:.5))
+            restore(g,a,(60+rank*12+.2*magic)*(a.hero?1:.5),u)
         })
       }
       if(i===1)ricochet(6,2,(e,n)=>hit(e,(270+rank*48+.48*magic)/power*(n?.25:1),n?.1875:.75))
@@ -233,7 +240,7 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
         const a=allies(8).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0]
         if(!a)return
         ring(a,2)
-        restore(g,a,90+rank*45+.45*magic)
+        restore(g,a,90+rank*45+.45*magic,u)
         a.ward=200+rank*100+.3*magic;a.wardEnd=g.time+.5
       })
       break

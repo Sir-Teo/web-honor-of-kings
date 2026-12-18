@@ -74,7 +74,7 @@ export class Match{
         const u=this.add(team,'hero',spawn,hero.hp,hero.atk,hero.range)
         Object.assign(u,{hero,lane,spawn,common:recommended(hero),commonReady:0,
           mana:hero.mana,maxMana:hero.mana,spirit:0,combatUntil:0,
-          ranks:[1,0,0],points:0,autoAt:0,gold:300,level:1,xp:0,kills:0,deaths:0,assists:0,damage:0,taken:0,structureDamage:0,attackers:new Map(),bag:[],cd:[0,0,0],drain:0,haste:1,
+          ranks:[1,0,0],points:0,autoAt:0,gold:300,level:1,xp:0,kills:0,deaths:0,assists:0,damage:0,taken:0,healing:0,structureDamage:0,attackers:new Map(),bag:[],cd:[0,0,0],drain:0,haste:1,
           shield:0,shieldUntil:0,ult:0,recall:0,recoveryReady:0,recoverUntil:0,action:'Idle',busy:0,retreat:false})
         if(settings.arcana){
           u.arcana=pageFor(hero,!team&&!i?settings.arcana:null)
@@ -694,7 +694,7 @@ export class Match{
       }
       case 'heal':
         for(const v of this.heroes)if(alive(v)&&u.team===v.team&&dist(u,v)<=9){
-          restore(this,v,.15*v.max)
+          restore(this,v,.15*v.max,u)
           v.healSpeed=t+2
           this.effect('ring',v,v,'#7effad',.5,2)
         }

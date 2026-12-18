@@ -107,7 +107,7 @@ function ongoing(g,u){
     else while(link.left&&link.next<=t){
       for(const h of [a,u]){
         const factor=fighting(h,t)?.2:1
-        restore(g,h,(500+40*(u.level-1)+.2*u.max)*factor/10)
+        restore(g,h,(500+40*(u.level-1)+.2*u.max)*factor/10,u)
         h.mana=Math.min(h.maxMana,h.mana+.025*h.maxMana*factor)
       }
       link.next+=.5
@@ -140,6 +140,7 @@ export function roamTick(g,dt){
   const t=g.time
   for(const [team,side] of g.roaming.entries())if(side.drops.length)collectGold(g,team,side)
   for(const h of g.heroes){
+    h.guardian=null
     h.roamClock=t
     h.auraDefense=h.auraSpeed=h.auraRegen=h.auraMana=0
     if(h.rescueUntil<=t)h.rescue=0
@@ -162,7 +163,8 @@ export function roamTick(g,dt){
       const k=h===u?1:.5
       if(gear.aura==='Guardian'){
         h.auraDefense=Math.max(h.auraDefense,(top?65:36)*scale(u)*k)
-        h.auraRegen=Math.max(h.auraRegen,(top?.006:.004)*k)
+        const regen=(top?.006:.004)*k
+        if(regen>h.auraRegen){h.auraRegen=regen;h.guardian=u}
       }else{
         h.auraSpeed=Math.max(h.auraSpeed,(top?20:12)*k)
         h.auraMana=Math.max(h.auraMana,(top?15:10)*k)
@@ -170,7 +172,7 @@ export function roamTick(g,dt){
     }
   }
   for(const h of g.heroes)if(h.hp){
-    if(h.auraRegen)restore(g,h,h.max*h.auraRegen*dt/5)
+    if(h.auraRegen)restore(g,h,h.max*h.auraRegen*dt/5,h.guardian)
     if(h.auraSpeed)h.mana=Math.min(h.maxMana,h.mana+h.auraMana*dt/5)
   }
 }

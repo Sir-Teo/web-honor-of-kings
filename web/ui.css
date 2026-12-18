@@ -813,3 +813,8 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
   #signalMap div button{flex-direction:column;font-size:clamp(11px,3.2vw,16px);padding:.5em .2em}
   #signalMap kbd{display:none!important}
 }
+@media(max-width:520px){
+  .metric-tabs button{flex:1;min-width:0;justify-content:center;line-height:1.15;padding:.2em;font-size:clamp(10px,2.6vw,13px)}
+  .metric-tabs button:nth-child(3){flex:1.4}
+  .metric-tabs button:nth-child(4),.metric-tabs button:nth-child(6){flex:.72}
+}

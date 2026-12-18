@@ -30,7 +30,8 @@ const metrics=[
   ['Hero damage',u=>u.damage],
   ['Damage taken',u=>u.taken],
   ['Structures',u=>u.structureDamage],
-  ['Gold',wealth]
+  ['Gold',wealth],
+  ['Ally healing',u=>u.healing]
 ]
 export function mvp(team){
   const rating=u=>u.kills*2+u.assists-1.2*u.deaths+u.damage/6000+u.structureDamage/4000+u.taken/12000

@@ -41,7 +41,13 @@ async function main(){
       assert.equal(await p.locator('#replay,#resume').count(),0)
       await press('[data-panel="1"]')
       assert.equal(await p.locator('meter').count(),10)
-      await press('[data-stat="4"]')
+      await press('.metric-tabs button:text-is("Ally healing")')
+      assert.equal(await p.locator('meter').count(),10)
+      assert.ok(await p.evaluate(()=>{
+        const tabs=document.querySelector('.metric-tabs')
+        return tabs.scrollWidth<=tabs.clientWidth+1
+      }))
+      await press('.metric-tabs button:text-is("Lead")')
       assert.match(await p.textContent('.leadSummary'),/02:05 · Blue/)
       assert.match(await p.textContent('.leadEvents'),/Crystal/)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/chart'+width+'.jpg'})

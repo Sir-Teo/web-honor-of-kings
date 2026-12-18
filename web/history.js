@@ -20,7 +20,7 @@ export function snapshot(g,finished=Date.now()){
       hero:u.hero.id,team:u.team,level:u.level,bag:u.bag.map(i=>items[i].id),
       value:wealth(u),
       kills:u.kills,deaths:u.deaths,assists:u.assists,
-      damage:u.damage,taken:u.taken,structureDamage:u.structureDamage
+      damage:u.damage,taken:u.taken,healing:u.healing,structureDamage:u.structureDamage
     })),
     objectives:g.objectives.map(({time,team,name,lane,by})=>({time,team,name,lane,by})),
     combatLog:g.combatLog.map(e=>({
@@ -76,7 +76,7 @@ export function restoreReport(record){
     const bag=h.bag.map(id=>indexOf(id)).filter(i=>i>=0)
     return {hero:hero(h.hero),team:team(h.team),bag,level:number(h.level),value:number(h.value),
       kills:number(h.kills),deaths:number(h.deaths),assists:number(h.assists),
-      damage:number(h.damage),taken:number(h.taken),structureDamage:number(h.structureDamage)}
+      damage:number(h.damage),taken:number(h.taken),healing:number(h.healing??0),structureDamage:number(h.structureDamage)}
   })
   const player=heroes.find(u=>u.hero.id===record.player)
   check(player?.team===0&&heroes.filter(h=>!h.team).length===5)
