@@ -116,7 +116,7 @@ export function quote(u,i){
 }
 
 function equip(u,bag){
-  const total={}
+  const total={...u.arcanaStats}
   for(const i of bag)for(const [k,v] of Object.entries(items[i].stats)){
     total[k]=['pierce','penetration','amplify'].includes(k)?Math.max(total[k]||0,v):(total[k]||0)+v
   }
@@ -138,7 +138,7 @@ function equip(u,bag){
     if(gear.tier===3)total.cdr=(total.cdr||0)+.2*u.hunts
   }
   const {attack=0,magic=0,amplify=0,move=0,swift=0,speed=0,health=0,mana=0,cdr=0,drain=0,vamp=0}=total
-  const max=u.hero.hp+(u.level-1)*230+health+(u.armorHealth||0)
+  const max=u.hero.hp+(u.level-1)*230+Math.round(health)+(u.armorHealth||0)
   const maxMana=u.hero.mana?Math.round(u.hero.mana*(1+(u.level-1)/14))+mana:0
   if(u.hp)u.hp=Math.min(max,u.hp+Math.max(0,max-u.max))
   u.mana=Math.min(maxMana,u.mana+Math.max(0,maxMana-u.maxMana))

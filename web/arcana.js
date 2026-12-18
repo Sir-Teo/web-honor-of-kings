@@ -1,0 +1,61 @@
+// Level 5 values. Keep the order stable because saved pages store counts by index.
+export const colors=['Red','Blue','Green']
+export const arcana=[
+  ['Fate',{speed:1,health:33.7,armor:2.3}],
+  ['Red Moon',{speed:1.6,crit:.5}],
+  ['Unparalleled',{crit:.7,critDamage:3.6}],
+  ['Calamity',{crit:1.6}],
+  ['Omen',{magic:4.2,speed:.6}],
+  ['Nightmare',{magic:4.2,magicPierce:2.4}],
+  ['Saint',{magic:5.3}],
+  ['Inheritance',{attack:3.2}],
+  ['Mutation',{attack:2,physicalPierce:3.6}],
+  ['Conflict',{attack:2.5,drain:.5}],
+  ['Hunt',{speed:1,swift:1}],
+  ['Beast Scar',{crit:.5,health:60}],
+  ['Reincarnation',{magic:2.4,vamp:1}],
+  ['Avarice',{vamp:1.6}],
+  ['Meditation',{health:60,regen:7}],
+  ['Harmony',{health:40,regen:5,swift:.5}],
+  ['Longevity',{health:90}],
+  ['Stealth',{attack:1.6,swift:1}],
+  ['Reaver',{drain:1.6}],
+  ['Prosperity',{drain:1,armor:5}],
+  ["Mind's Eye",{speed:.6,magicPierce:6.4}],
+  ['Compassion',{cdr:1}],
+  ['Tribute',{magic:2.2,cdr:.7}],
+  ['Cognizance',{resist:14}],
+  ['Reverence',{vamp:.7,armor:7}],
+  ['Void',{health:45,cdr:.5}],
+  ['Eagle Eye',{attack:.9,physicalPierce:6.4}],
+  ['Reverberation',{armor:3.5,resist:3.5,cdr:.7}],
+  ['Fortify',{armor:7,resist:7}],
+  ['Bulwark',{armor:14}]
+]
+const labels={attack:'Physical attack',magic:'Magic attack',physicalPierce:'Physical pierce',magicPierce:'Magic pierce',health:'Max HP',regen:'HP per 5s',armor:'Physical defense',resist:'Magic defense',speed:'Attack speed',swift:'Move speed',crit:'Crit rate',critDamage:'Crit damage',drain:'Lifesteal',vamp:'Magic lifesteal',cdr:'Cooldown reduction'}
+export const summary=stats=>Object.entries(stats).map(([k,v])=>[labels[k],'+'+v+(['crit','critDamage','drain','vamp','speed','swift','cdr'].includes(k)?'%':'')])
+export const presets={
+  Physical:[8,10,26],Magic:[5,10,20],Speed:[1,18,26],Critical:[2,10,26],Tank:[0,15,25],Support:[0,15,21]
+}
+export function recommendedPage(h){
+  if(h.id===167)return 'Critical'
+  if(h.id===537||h.role==='Mage')return 'Magic'
+  if(h.role==='Marksman')return 'Speed'
+  if(h.role==='Tank'||h.role==='Support')return h.role
+  return 'Physical'
+}
+export const preset=name=>arcana.map((_,i)=>presets[name].includes(i)?10:0)
+export const count=(page,c)=>page.slice(c*10,c*10+10).reduce((a,b)=>a+b,0)
+export function pageFor(hero,pages){
+  const page=pages?.[hero.id]
+  if(Array.isArray(page)&&page.length===30&&Array.from(page).every(n=>Number.isInteger(n)&&n>=0&&n<=10)&&
+    colors.every((_,i)=>count(page,i)===10))return page.slice()
+  return preset(recommendedPage(hero))
+}
+export function bonuses(page){
+  const result={}
+  page.forEach((n,i)=>{
+    if(n)for(const [k,v] of Object.entries(arcana[i][1]))result[k]=Math.round(((result[k]||0)+n*v)*10)/10
+  })
+  return result
+}

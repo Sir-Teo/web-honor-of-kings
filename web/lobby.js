@@ -4,14 +4,14 @@ import {equipment} from './shop.js'
 import {art} from './heroes.js'
 
 const key='hok.preferences'
-export const settings={quality:'standard',target:'default',advanced:true,portraits:true,sound:true,numbers:true,auto:true,order:-1,builds:{},spells:{}}
+export const settings={quality:'standard',target:'default',advanced:true,portraits:true,sound:true,numbers:true,auto:true,order:-1,builds:{},spells:{},arcana:{}}
 try{
   const saved=JSON.parse(localStorage.getItem(key))
   for(const k of Object.keys(settings)){
     if(typeof saved?.[k]===typeof settings[k])settings[k]=saved[k]
   }
 }catch{}
-for(const field of ['builds','spells'])if(!settings[field]||Array.isArray(settings[field]))settings[field]={}
+for(const field of ['builds','spells','arcana'])if(!settings[field]||Array.isArray(settings[field]))settings[field]={}
 soundEnabled(settings.sound)
 export function save(){
   try{localStorage.setItem(key,JSON.stringify(settings))}catch{}

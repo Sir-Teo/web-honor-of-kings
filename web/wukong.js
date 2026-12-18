@@ -20,7 +20,7 @@ export function staffAttack(u,target,t,power,critical){
     u.empowered=0
     power+=475
   }
-  if(critical)power*=1.5
+  if(critical)power*=1.5+(u.bonus?.critDamage||0)/100
   const mark=target.mark
   if(mark?.owner===u&&mark.until>t&&mark.left){
     mark.left--
