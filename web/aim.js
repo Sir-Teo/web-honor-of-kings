@@ -24,7 +24,7 @@ const kits={
   153:[self(4.5),line(14,1.4),line(9,2)],
   166:[dash(4),self(5),area(5)],
   167:[self(3.2),dash(6),self(5)],
-  169:[self(10),area(4),line(90,2)],
+  169:[self(10),area(4),line(142,2)],
   174:[line(18,1.7),self(2),self(12)],
   538:[line(6,2.2),line(8,2),line(11,3)]
 }

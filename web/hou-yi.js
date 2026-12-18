@@ -1,0 +1,93 @@
+import {dist} from './kits.js'
+
+const gold='#ffb948'
+export const stacks=(u,t)=>u.chastiseUntil>t?u.chastise:0
+
+export function bowAttack(g,u,target,power){
+  const t=g.time,count=stacks(u,t),enhanced=count===3,volley=u.multi>t
+  const bonus=count*(.02+.02*(u.level-1)/14)
+  u.next=t+.76/(.76/u.interval+bonus)
+  u.busy=Math.min(t+.5,u.next)
+  if(enhanced||volley)u.action='Atk2'
+  const targets=[target]
+  if(volley&&enhanced){
+    const others=g.enemies(u,u.range).filter(e=>e!==target&&!g.concealed(e,u.team)&&
+      (e.x-u.x)*u.face.x+(e.y-u.y)*u.face.y>0&&
+      (!(e.kind==='base'||e.kind==='tower')||!g.locked(e)))
+    targets.push(...others.sort((a,b)=>dist(a,u)-dist(b,u)).slice(0,2))
+  }
+  for(const v of targets){
+    // One attack roll and one impact per target. The three shafts travel together.
+    g.shots.push({u,v,life:v.life,x:u.x,y:u.y,speed:32,bow:true,volley,enhanced,
+      sourceLife:u.life,secondary:v!==target,damage:power*(enhanced?1.2:1)*(v===target?1:.5)})
+  }
+}
+
+export function bowHit(g,shot){
+  const {u,v}=shot
+  if(shot.secondary)return
+  g.cue(v,shot.volley?'169-volley':'169-hit')
+  if(!u.hp||u.life!==shot.sourceLife)return
+  u.chastise=Math.min(3,stacks(u,g.time)+1)
+  u.chastiseUntil=g.time+3
+}
+
+function slow(g,e,rate,duration){
+  if(e.indomitable>g.time||!e.hp)return
+  e.sunSlow=g.time+duration*(e.rageUntil>g.time?.85:1)
+  e.sunRate=rate
+}
+
+export function castBow(g,u,i,{start,v,range,hit,shift}){
+  const rank=u.ranks[i]-1,bonus=u.bonus?.attack||0
+  if(!i){
+    u.multi=g.time+4
+    u.busy=g.time+.15
+    return
+  }
+  if(i===1){
+    const center=shift(start,v,range)
+    g.scout(u,center,4,2)
+    g.effect('ring',center,center,gold,.4,4)
+    g.later(u,.4,()=>{
+      g.cue(center,'169-afterglow')
+      g.effect('ring',center,center,gold,.32,2)
+      for(const e of g.enemies(u,4,center)){
+        const scale=dist(e,center)<=2?1:.5
+        if(hit(e,0,0,0,false,(480+96*rank+1.1*bonus)*scale)){
+          slow(g,e,(.25+.05*rank)*scale,2)
+        }
+      }
+    })
+    return
+  }
+  const length=Math.hypot(v.x,v.y)
+  const dx=length?v.x/length:u.team?-1:1,dy=length?v.y/length:0
+  g.sunArrows.push({u,...start,dx,dy,travel:0,rank,hit,damage:800+400*rank+1.2*bonus})
+}
+
+// Sweep the whole segment so a long frame cannot skip a nearby interceptor.
+export function advanceSun(g,arrow,dt){
+  const {u,x,y,dx,dy,hit,damage,rank}=arrow
+  const step=dt*34
+  let first=null,distance=Infinity
+  for(const e of g.heroes){
+    if(!e.hp||e.team===u.team||e.invulnerable>g.time)continue
+    const forward=(e.x-x)*dx+(e.y-y)*dy
+    const across=(e.x-x)*dy-(e.y-y)*dx
+    if(forward<0||Math.abs(across)>2)continue
+    const contact=Math.max(0,forward-Math.sqrt(4-across*across))
+    if(contact<=step&&contact<distance){distance=contact;first=e}
+  }
+  if(!first){
+    arrow.x+=dx*step;arrow.y+=dy*step;arrow.travel+=step
+    return arrow.x>=0&&arrow.x<=100&&arrow.y>=0&&arrow.y<=100&&arrow.travel<142
+  }
+  const stun=.75+2.75*Math.min(1,(arrow.travel+distance)/50)
+  g.cue(u===g.player?u:first,'169-sun')
+  g.effect('ring',first,first,gold,.44,4)
+  for(const e of g.enemies(u,4,first)){
+    if(hit(e,0,e===first?stun:0,0,false,damage))slow(g,e,.3+.15*rank,1)
+  }
+  return false
+}

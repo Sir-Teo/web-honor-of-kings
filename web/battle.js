@@ -1,3 +1,4 @@
+import {stacks as bowStacks} from './hou-yi.js'
 import {beginCharge,chargeLevel,spearCount} from './ying.js'
 import {beginPortal,cancelPortal,destination} from './portal.js'
 import {shape} from './aim.js'
@@ -420,6 +421,11 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       const count=spearCount(p,g.time)
       if(count)$('#buffs').insertAdjacentHTML('beforeend',`<span class="spear"><img src="assets/skills/538-passive.png" alt="">${count} · ${['','Peacemaker','Devastation','Wildfire'][count]}</span>`)
       if(p.chargingAt!=null)$('#buffs').insertAdjacentHTML('beforeend',`<span>Charge ${Math.floor(100*chargeLevel(p,g.time))}%</span>`)
+    }
+    if(pick.id===169){
+      const count=bowStacks(p,g.time)
+      if(count)$('#buffs').insertAdjacentHTML('beforeend',`<span class="bow"><img src="assets/skills/169-passive.png" alt="">${count===3?'Triple Shot':count+' / 3'} · ${Math.ceil(p.chastiseUntil-g.time)}s</span>`)
+      if(p.multi>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Volley ${Math.ceil(p.multi-g.time)}s</span>`)
     }
     if(p.blazeUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Speed +${2*p.blaze}%</span>`)
     if(p.burningUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Burning ×${p.burning}</span>`)

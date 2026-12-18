@@ -25,12 +25,32 @@ async function prop(key){
   return new T.Mesh(g,new T.MeshBasicMaterial({map,side:T.DoubleSide}))
 }
 
+// ETC2 effect sheets store additive light on black. The HUD is transparent
+// over WebGL, so recover coverage before compositing onto that separate layer.
+async function glowSheet(key){
+  const img=new Image()
+  img.src='./assets/'+key+'.png'
+  await img.decode()
+  const sheet=document.createElement('canvas')
+  sheet.width=img.width;sheet.height=img.height
+  const ctx=sheet.getContext('2d')
+  ctx.drawImage(img,0,0)
+  const pixels=ctx.getImageData(0,0,img.width,img.height),p=pixels.data
+  for(let i=0;i<p.length;i+=4){
+    const alpha=Math.max(p[i],p[i+1],p[i+2])
+    p[i+3]=alpha
+    if(alpha)for(let j=i;j<i+3;j++)p[j]=p[j]*255/alpha
+  }
+  ctx.putImageData(pixels,0,0)
+  return sheet
+}
+
 export async function field(root,game,report=()=>{}){
   const canvas=root.querySelector('#world'),overlay=root.querySelector('#overlay')
   const ctx=overlay.getContext('2d'),mini=root.querySelector('#mini').getContext('2d')
   const camera=new T.OrthographicCamera(-30,30,16,-16,.1,220)
   const scene=new T.Scene(),models=new Map(),props={},portraits={}
-  const [map,drawHealth]=await Promise.all([surface('ground'),healthBars(game)])
+  const [map,drawHealth,arrow,lightning]=await Promise.all([surface('ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning')])
   const quality=game.settings.quality
   let renderer
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
@@ -41,10 +61,6 @@ export async function field(root,game,report=()=>{}){
   const drawAim=indicators()
   const dew=new Image()
   dew.src='assets/skills/dew.png'
-  const lightning=new Image()
-  lightning.src='./assets/lightning.png'
-  const arrow=new Image()
-  arrow.src='./assets/volley.png'
   const radar=minimap(mini,map.image,game,portraits)
   const hidden=new Set()
   const pools={}
@@ -73,7 +89,7 @@ export async function field(root,game,report=()=>{}){
         if(u.sideObjective){
           const keys=u===game.sprite?['Idle','Dead']:['Idle','Run','Stun','Dead']
           await Promise.all(keys.map(async a=>body.clips[a]=await motion(id,a)))
-        }else await Promise.all(['Idle',u.boss?'Spell1':'Run','Atk1',...(id===110?['Spell3_2','Spell3_3','Spell3_4']:[]),...(id===537?['Atk2','Atk4']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===538?['Spell4_Run','Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3']:[]),...(id===167?['Atk4_2']:[]),...(u.hero||u.wild?['Dead','Stun']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
+        }else await Promise.all(['Idle',u.boss?'Spell1':'Run','Atk1',...(id===110?['Spell3_2','Spell3_3','Spell3_4']:[]),...(id===169?['Atk2']:[]),...(id===537?['Atk2','Atk4']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===538?['Spell4_Run','Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3']:[]),...(id===167?['Atk4_2']:[]),...(u.hero||u.wild?['Dead','Stun']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
         body.scale.multiplyScalar(u===game.sprite?2:u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.wild?1.2:u.buff?1.5:1.25)
         models.set(u,body);scene.add(body)
       })
@@ -102,6 +118,18 @@ export async function field(root,game,report=()=>{}){
   function ring(x,y,r,color,thick=1.5){
     ctx.beginPath();ctx.ellipse(x,y,r,r*aspect,0,0,Math.PI*2)
     ctx.strokeStyle=color;ctx.lineWidth=thick;ctx.stroke()
+  }
+  function drawShaft(p,dx,dy,scale,triple=false){
+    const frame=6+Math.floor(game.time*24)%5
+    ctx.save()
+    ctx.translate(...screen(p,1.4))
+    ctx.rotate(Math.atan2(dy*aspect,dx))
+    ctx.globalCompositeOperation='lighter'
+    for(let i=triple?-1:0;i<=(triple?1:0);i++){
+      ctx.drawImage(arrow,64*(frame%4),64*Math.floor(frame/4),64,64,
+        -scale*1.45,(i*.53-.45)*scale,scale*2,scale*.9)
+    }
+    ctx.restore()
   }
   function render(){
     const t=game.time
@@ -271,7 +299,7 @@ export async function field(root,game,report=()=>{}){
       const [x,y]=screen(f.p,1)
       ctx.globalAlpha=1-a
       if(f.kind==='ring')ring(x,y,f.r*s*(.45+a*.55),f.color,4)
-      if(f.kind==='arrow'&&arrow.naturalWidth){
+      if(f.kind==='arrow'){
         const [tx,ty]=screen(f.end,1)
         const step=Math.min(7,Math.floor(a*8))+3
         ctx.save()
@@ -282,7 +310,7 @@ export async function field(root,game,report=()=>{}){
         ctx.drawImage(arrow,64*(step%4),64*Math.floor(step/4),64,64,-s,-.55*s,2*s,1.1*s)
         ctx.restore()
       }
-      if(f.kind==='bolt'&&lightning.naturalWidth){
+      if(f.kind==='bolt'){
         const [tx,ty]=screen(f.end,1)
         const row=Math.min(2,Math.floor(a*3))
         const [sx,sy,sw]=[[62,34,130],[38,94,177],[76,154,128]][row]
@@ -302,8 +330,15 @@ export async function field(root,game,report=()=>{}){
       }
     }
     ctx.globalAlpha=1
+    for(const sun of game.sunArrows){
+      if(sun.u.team===player.team||inSight(game,sun,player.team))drawShaft(sun,sun.dx,sun.dy,3*s)
+    }
     for(const shot of game.shots){
       if(!inSight(game,shot,player.team))continue
+      if(shot.bow){
+        drawShaft(shot,shot.v.x-shot.x,shot.v.y-shot.y,s*(shot.secondary?.65:.95),shot.enhanced)
+        continue
+      }
       ctx.beginPath();ctx.arc(...screen(shot,1.4),4,0,7);ctx.fillStyle=colors[shot.u.team]||"#ffd982";ctx.fill()
     }
     const aim=game.input.preview

@@ -84,6 +84,19 @@ export function minimap(ctx,ground,game,portraits){
     }
   }
   function frame(cx,cy,w,h){
+    const {preview,shape,cancel}=game.input
+    if(player.hero.id===169&&preview&&!cancel&&shape?.kind==='line'){
+      ctx.beginPath()
+      ctx.moveTo(player.x*scale,player.y*scale)
+      ctx.lineTo((player.x+preview.x*shape.reach)*scale,(player.y+preview.y*shape.reach)*scale)
+      ctx.strokeStyle='#ffda82';ctx.lineWidth=3;ctx.stroke()
+    }
+    for(const a of game.sunArrows)if(a.u.team===player.team){
+      ctx.beginPath()
+      ctx.moveTo((a.x-a.dx*6)*scale,(a.y-a.dy*6)*scale)
+      ctx.lineTo(a.x*scale,a.y*scale)
+      ctx.strokeStyle='#ffac46';ctx.lineWidth=5;ctx.stroke()
+    }
     ctx.strokeStyle='#ffffffac';ctx.lineWidth=1.5
     ctx.strokeRect((cx-w/2)*scale,(cy-h/2)*scale,w*scale,h*scale)
   }
