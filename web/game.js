@@ -1,3 +1,4 @@
+import {commonSkills,recommended} from './common.js'
 import {purchase,autoBuy} from './equipment.js'
 import {open,travel,waypoint} from './nav.js'
 import {heroes,teamFor,action} from './heroes.js'
@@ -43,7 +44,7 @@ export class Match{
         const spawn=shift(home(team),unit(team?-1:1,team?1:-1),6)
         spawn.x+=(i-2)*1.6;spawn.y+=(i-2)*1.6
         const u=this.add(team,'hero',spawn,hero.hp,hero.atk,hero.range)
-        Object.assign(u,{hero,lane,spawn,speed:hero.range>5?6.9:7.5,interval:.76,
+        Object.assign(u,{hero,lane,spawn,common:recommended(hero),commonReady:0,speed:hero.range>5?6.9:7.5,interval:.76,
           mana:hero.mana,maxMana:hero.mana,spirit:0,combatUntil:0,
           ranks:[1,0,0],points:0,autoAt:0,gold:300,level:1,xp:0,kills:0,deaths:0,assists:0,damage:0,attackers:new Map(),bag:[],cd:[0,0,0],drain:0,haste:1,
           shield:0,shieldUntil:0,ult:0,recall:0,action:'Idle',busy:0,retreat:false})
@@ -230,7 +231,7 @@ export class Match{
         }
       }
     }
-    if(u.charge>t){power*=1.8;v.silence=t+1.1;u.charge=0}
+    if(u.charge>t){power*=1.8;if(!(v.indomitable>t))v.silence=t+1.1;u.charge=0}
     if(u.hero?.id===538&&u.stacks){power*=1+.48*u.stacks;u.stacks=0}
     if(u.hero?.id===169){u.hits=(u.hits||0)+1;if(u.hits%3===0)power*=1.45}
     const targets=u.multi>t?[v,...this.enemies(u,u.range).filter(x=>x!==v).slice(0,2)]:[v]
@@ -260,6 +261,55 @@ export class Match{
     const rank=Math.max(1,u.ranks[i])
     const base=u.hero.skills[i][1]-u.hero.cdStep[i]*(rank-1)
     return base*u.haste*(u.azure>this.time?.8:1)
+  }
+  useCommon(u,aim){
+    const t=this.time,key=u.common
+    if(this.winner!==null||!alive(u)||u.commonReady>t)return false
+    if(key!=='cleanse'&&(u.stun>t||u.silence>t||u.beam>t))return false
+    switch(key){
+      case 'flash':{
+        const v=aim&&(aim.x||aim.y)?unit(aim.x,aim.y):u.face
+        let dest
+        for(let d=5;d>=.5;d-=.25){
+          const p=shift(u,v,d)
+          if(open(p.x,p.y)&&dist(p,u)>.25){dest=p;break}
+        }
+        if(!dest)return false
+        this.effect('ring',u,u,'#ffe196',.23,1.6)
+        Object.assign(u,dest,{face:v})
+        this.effect('ring',u,u,'#ffe196',.28,2)
+        break
+      }
+      case 'smite':{
+        const target=this.enemies(u,7).filter(v=>v.buff||v.kind==='minion')
+          .sort((a,b)=>Number(!!b.buff)-Number(!!a.buff)||dist(u,a)-dist(u,b))[0]
+        if(!target){
+          if(u===this.player)this.notice('No monster or minion in range')
+          return false
+        }
+        this.effect('ring',target,target,'#fff199',.28,2)
+        this.hurt(u,target,1500,false,true)
+        if(alive(target))target.stun=Math.max(target.stun,t+1)
+        break
+      }
+      case 'heal':
+        for(const v of this.heroes)if(alive(v)&&u.team===v.team&&dist(u,v)<=9){
+          v.hp=Math.min(v.max,v.hp+.15*v.max)
+          v.healSpeed=t+2
+          this.effect('ring',v,v,'#7effad',.5,2)
+        }
+        break
+      case 'cleanse':
+        Object.assign(u,{stun:0,silence:0,slow:0,chill:0,burn:null,mark:null,captivated:0,
+          indomitable:Math.max(u.indomitable||0,t+1.5)})
+        this.effect('ring',u,u,'#abedff',.5,3)
+        break
+      default:return false
+    }
+    u.recall=0
+    u.commonReady=t+commonSkills[key].cd
+    this.cue(u,key)
+    return true
   }
   cast(u,i,aim=null){
     const t=this.time
@@ -426,7 +476,7 @@ export class Match{
         if(i===2)line(90,2,3.5,2,0,true)
         break
       case 105:
-        u.indomitable=t+(i===2?1.2:.65)
+        u.indomitable=Math.max(u.indomitable||0,t+(i===2?1.2:.65))
         if(!i){dash(Math.min(range,7));line(8,2.7,1.6,.7)}
         if(i===1){shield(650,3);this.later(u,.65,()=>{if(burst(u,6,2.4,0,1))u.cd[0]=0})}
         if(i===2){dash(range);for(let j=0;j<3;j++)this.later(u,j*.55,()=>burst(u,6,1.3+j*.4,j===2?1:0,1))}
@@ -451,7 +501,7 @@ export class Match{
   walk(u,v,dt){
     if(!v||(!v.x&&!v.y))return
     u.moving=true;u.face=v;u.recall=0
-    travel(u,v,dt*u.speed*(u.chill>this.time?1-.15*u.chillStacks:1)*(u.slow>this.time?.55:u.hasteUntil>this.time?1.45:u.breeze>this.time?1.25:1))
+    travel(u,v,dt*u.speed*(u.healSpeed>this.time?1.15:1)*(u.chill>this.time?1-.15*u.chillStacks:1)*(u.slow>this.time?.55:u.hasteUntil>this.time?1.45:u.breeze>this.time?1.25:1))
   }
   golem(u,dt){
     const t=this.time
@@ -477,6 +527,7 @@ export class Match{
   bot(u,dt){
     const t=this.time
     if(u.hero){
+      if(u.common==='heal'&&u.hp<u.max*.4)this.useCommon(u)
       if(u.hp<u.max*.17||u.mana<u.maxMana*.06)u.retreat=true
       if(u.hp>u.max*.8&&u.mana>=u.maxMana*.75)u.retreat=false
       if(u.retreat){this.walk(u,dir(u,waypoint(u,home(u.team))),dt);return}
@@ -489,6 +540,7 @@ export class Match{
         return
       }
     }
+    if(u.camp&&u.camp.hp<=1500&&u.common==='smite'&&this.useCommon(u))return
     const v=u.camp||this.target(u,u.hero?14:8)
     if(v){
       const d=dist(u,v)
@@ -518,7 +570,7 @@ export class Match{
         const v=s.v
         this.hurt(s.u,v,s.damage)
         if(s.u.crimson>t&&alive(v)&&!buildings(v)&&!v.returning&&!(v.invulnerable>t||v.immune>t)){
-          v.chillStacks=v.chill>t?2:1;v.chill=t+2
+          if(!(v.indomitable>t)){v.chillStacks=v.chill>t?2:1;v.chill=t+2}
           v.burn={owner:s.u,next:v.burn?.next??t+1,left:2}
         }
         s.done=true

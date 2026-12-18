@@ -1,3 +1,4 @@
+import {commonSkills,recommended} from './common.js'
 import {sound,unlock,stopSounds,voiced} from './audio.js'
 import {lobby,settings} from './lobby.js'
 import {heroes,teamFor,art,action,skillIcon} from './heroes.js'
@@ -5,7 +6,7 @@ import {loadBody,motion,animate} from './models.js'
 import * as T from './lib/three.module.min.js'
 
 const root=document.querySelector('main'),dialog=document.querySelector('dialog')
-let pick=heroes[0]
+let pick=heroes[0],chosen
 for(const event of ['pointerdown','pointerup','keydown'])document.addEventListener(event,unlock,true)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSounds()})
 document.addEventListener('click',e=>{
@@ -15,7 +16,7 @@ document.addEventListener('click',e=>{
   else sound('button')
 },true)
 function help(){
-  dialog.innerHTML='<h2>5v5 · How to play</h2><p>Follow allied minions down a lane. Break the towers in order and destroy the red crystal. Return to your fountain to heal.</p><p>Golems spawn at 0:30. Azure restores mana and reduces cooldowns. Crimson adds a slow and burn to attacks. Defeat a hero carrying a buff to steal it.</p><p>Drag the left joystick to move. Hold Attack and drag a skill to aim. Release to cast. Tap + or press 1, 2, 3 to upgrade a skill. Auto-upgrade spends unused points after six seconds.</p><p>Keyboard and mouse<br>WASD to move · Space to attack · Q E R for skills<br>B for shop · F to recall · Tab for scores · Esc to pause</p><button class="gold">Close</button>'
+  dialog.innerHTML='<h2>5v5 · How to play</h2><p>Follow allied minions down a lane. Break the towers in order and destroy the red crystal. Return to your fountain to heal.</p><p>Golems spawn at 0:30. Azure restores mana and reduces cooldowns. Crimson adds a slow and burn to attacks. Defeat a hero carrying a buff to steal it.</p><p>Drag the left joystick to move. Hold Attack and drag a skill to aim. Release to cast. Tap + or press 1, 2, 3 to upgrade a skill. Auto-upgrade spends unused points after six seconds.</p><p>Keyboard and mouse<br>WASD to move · Space to attack · Q E R for skills<br>G for your common skill · B for shop · F to recall · Tab for scores · Esc to pause</p><button class="gold">Close</button>'
   dialog.querySelector('button').onclick=()=>dialog.close()
   dialog.showModal()
 }
@@ -24,10 +25,24 @@ function draft(library=false){
   root.className='draft'
   root.innerHTML=`<header><button class="back">‹ Lobby</button><strong>${library?'Heroes':'Hero Selection'}</strong><button class="help" aria-label="Controls">?</button></header>
   <div class="stage" aria-label="Drag to turn hero"></div>
-  <aside class="team"></aside><section class="bio"></section>
+  ${library?'':'<button id="commonPick"></button>'}<aside class="team"></aside><section class="bio"></section>
   <footer><nav class="roster">${heroes.map(h=>`<button><img src="${art(h)}"><span>${h.name}</span></button>`).join('')}</nav>
   <div class="confirm"><button class="gold">${library?'Select hero':'Confirm'}</button><small>5v5 · Battle against AI</small></div></footer>`
   root.querySelector('.help').onclick=help
+  const commonPick=root.querySelector('#commonPick')
+  const current=()=>chosen||recommended(pick)
+  function showChoice(){
+    if(commonPick)commonPick.innerHTML=commonSkills[current()].name+' ▾'
+  }
+  if(commonPick)commonPick.onclick=()=>{
+    dialog.innerHTML='<h2>Common skill</h2>'+Object.entries(commonSkills).map(([key,s])=>
+      `<button data-common="${key}" aria-pressed="${current()===key}"><b>${s.name} · ${s.cd}s</b><br><small>${s.description}</small></button>`).join('')+'<button class="gold">Cancel</button>'
+    dialog.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      if(b.dataset.common){chosen=b.dataset.common;showChoice()}
+      dialog.close()
+    })
+    dialog.showModal()
+  }
   function dispose(){
     revision++;observer.disconnect();renderer?.setAnimationLoop(null);renderer?.dispose()
   }
@@ -62,7 +77,7 @@ function draft(library=false){
   })
   async function select(h){
     const token=++revision
-    pick=h;turn=-.3;preview=null
+    pick=h;showChoice();turn=-.3;preview=null
     root.querySelectorAll('.roster button').forEach((b,i)=>b.setAttribute('aria-pressed',heroes[i]===pick))
     root.querySelector('.roster [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'})
     root.querySelector('.team').innerHTML=library?
@@ -112,7 +127,7 @@ function draft(library=false){
     try{
       const {start}=await import('./battle.js')
       dispose()
-      start(root,dialog,pick,()=>draft())
+      start(root,dialog,pick,()=>draft(),current())
     }catch(err){console.error(err);b.textContent='Retry';b.disabled=false}
   }
 }
