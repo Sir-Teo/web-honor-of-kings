@@ -55,11 +55,11 @@ function draft(library=false){
   const commonPick=root.querySelector('#commonPick')
   const current=()=>chosen||recommended(pick)
   function showChoice(){
-    if(commonPick)commonPick.innerHTML=commonSkills[current()].name+' ▾'
+    if(commonPick)commonPick.innerHTML=`<img alt="" src="assets/skills/common-${current()}.png">`+commonSkills[current()].name+' ▾'
   }
   if(commonPick)commonPick.onclick=()=>{
     dialog.innerHTML='<h2>Common skill</h2>'+Object.entries(commonSkills).map(([key,s])=>
-      `<button data-common="${key}" aria-pressed="${current()===key}"><b>${s.name} · ${s.cd}s</b><br><small>${s.description}</small></button>`).join('')+'<button class="gold">Cancel</button>'
+      `<button data-common="${key}" aria-pressed="${current()===key}"><img alt="" src="assets/skills/common-${key}.png"><b>${s.name} · ${s.cd}s</b><br><small>${s.description}</small></button>`).join('')+'<button class="gold">Cancel</button>'
     dialog.querySelectorAll('button').forEach(b=>b.onclick=()=>{
       if(b.dataset.common){chosen=b.dataset.common;showChoice()}
       dialog.close()

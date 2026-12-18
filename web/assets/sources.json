@@ -111,6 +111,62 @@
     "key": "a589dd1b5734725d",
     "sha256": "953657206f4e06e3327b5056063700861823d5bd1608c25907d801c4b72be483"
   },
+  "skills/110-0.png": {
+    "key": "76d028892412e086",
+    "sha256": "fde2dd59c37903f4b793db4ae1139663c4daeacaa00a586c5fa5061ce77be609"
+  },
+  "skills/110-1.png": {
+    "key": "a1aff34053115730",
+    "sha256": "e82201255f344480030f1e219a8f4d55a243d4bd3b4f579aaf5f856cf21339d7"
+  },
+  "skills/110-2.png": {
+    "key": "a6e6a662745c76b2",
+    "sha256": "bd1d57d1b841e5b9a2667cf092fd905b857e3e2bb50b130e040c2d80d8db5869"
+  },
+  "skills/537-0.png": {
+    "key": "d629707244c286c7",
+    "sha256": "4f83a00a09bf055ea0cf1c13efe38f47fa0c6780239fc66dbf493ccbde98c6ad"
+  },
+  "skills/537-1.png": {
+    "key": "81a2222a33dc7f40",
+    "sha256": "1367d7f8d016913598b1cc11530746b72e5b03d4f4a81ae564ba99805703b327"
+  },
+  "skills/537-2.png": {
+    "key": "a836c927ba565202",
+    "sha256": "6d752148feb8961a72e8b03506156b4eb2b05a16b45d45dfd77d2def84305426"
+  },
+  "skills/152-1.png": {
+    "key": "30251564a286c7fe",
+    "sha256": "025774fe8c3b2ec8500bb3d8736ab34ee453aef9c7d7160ef6912af1f8e3d92c"
+  },
+  "skills/152-2.png": {
+    "key": "7ed239ac2cb82aad",
+    "sha256": "9c45f64b5e66209d6a09208ada2b55adcf1479954327c79e33b4f01f3da640b8"
+  },
+  "skills/537-0-legacy.png": {
+    "key": "e8469b56fa57950c",
+    "sha256": "09229d7a95ce02de0d04190555cb057ab7f7f3abb51fa2c7ec1b4e1c41271109"
+  },
+  "skills/537-1-legacy.png": {
+    "key": "04a41b7456146d3f",
+    "sha256": "b8f6b1739f0fb7dab3c1afcfa8e4aa7ae80ce465dbc8c56181cfefb9b2252139"
+  },
+  "skills/common-heal.png": {
+    "key": "fe977905ac39873c",
+    "sha256": "cd46af191ddc0f594721a1bb65c3798343cc38adfe627b3ec0305e86067069af"
+  },
+  "skills/common-smite.png": {
+    "key": "3cd6daa3ae9f0e37",
+    "sha256": "16ae026162d0fac915d5a16f4046fc497273d9fae666a8154adf2b79aadcd47b"
+  },
+  "skills/common-cleanse.png": {
+    "key": "860f5b2e1468844a",
+    "sha256": "6b37629e4f023e5adbff0b80eac1fae9f6b9b088af01c9cc69024e1601927ad2"
+  },
+  "skills/common-flash.png": {
+    "key": "0fdddf52fd153534",
+    "sha256": "34c1a3ad6c9dd6f19b7def35d61d1badb667496e0ef5ec984ebb281732bbd13c"
+  },
   "items/1411.png": {
     "key": "eecb1cbebc31f6aa",
     "sha256": "6384a3d9ecaceeae99146b36a4c8d481566f2cae624020e409703c61e86c9c4e"

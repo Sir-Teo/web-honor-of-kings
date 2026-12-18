@@ -39,6 +39,7 @@ async function main(){
       }else{
         await press('.spell.s2')
         await p.waitForSelector('.legacyUntil')
+        for(const i of [0,1])assert.equal(await p.getAttribute(`.s${i} img`,'src'),`assets/skills/537-${i}-legacy.png`)
         await press('.spell.s0')
         const box=await p.locator('#attack').boundingBox()
         const session=await p.context().newCDPSession(p)

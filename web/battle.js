@@ -46,7 +46,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     ${pick.id===153?'<button id="shadow" title="T · Shadow">Shadow</button>':''}
     ${pick.skills.map(([name],i)=>`<div class="slot"><button class="spell s${i}" aria-label="${name}"><span></span>${skillIcon(pick,i)}<small>${'QER'[i]}</small><i></i></button>
       <button hidden class="upgrade s${i}" aria-label="Upgrade ${name}">+</button></div>`).join('')}</div>
-    <button id="common" aria-label="${spell.name}" title="G · ${spell.name}">${spell.name}</button><button id="recall">Recall</button>
+    <button id="common" style="--icon:url(assets/skills/common-${common}.png)" aria-label="${spell.name}" title="G · ${spell.name}">${spell.name}</button><button id="recall">Recall</button>
     <div id="keys"><b>WASD</b> Move<br><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu</div>
     </div><div id="status"></div><div id="buffs"></div>
     ${loading(g)}`
@@ -118,7 +118,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   }
   function options(){
     menu('Paused'+(p.maxMana?' · '+Math.floor(p.mana)+' / '+p.maxMana+' MP':pick.id===105?' · Battle Spirit '+Math.floor(p.spirit)+'%':''),
-      (desktop()?'<p>WASD to move. Right-click terrain to walk or an enemy to chase and attack. X stops the order. Hold left click or Space to attack. Hold Q, E, R or G to aim and release to cast. Right-click or Esc cancels. V buys the suggested item. B opens Equipment.</p>':'')+'<p>Clear the towers in one lane to expose the enemy crystal. Stay behind your minions to avoid tower fire.</p>'+pick.skills.map(([n,c,d],i)=>`<p class="summary">${skillIcon(pick,i)}<b>${'QER'[i]} · ${n}</b> &nbsp; Rank ${p.ranks[i]} · ${+g.cooldown(p,i).toFixed(2)}s${p.maxMana?' · '+pick.cost[i]+' MP':''}<br>${d}</p>`).join('')+`<p><b>G · ${spell.name}</b> &nbsp; ${spell.cd}s<br>${spell.description}</p>${shadow?'<p><b>T · Shadow</b> &nbsp; 24s<br>Fade for 1.5s to enter stealth. Attacking or staying near enemy heroes for 3 seconds reveals you.</p>':''}`,
+      (desktop()?'<p>WASD to move. Right-click terrain to walk or an enemy to chase and attack. X stops the order. Hold left click or Space to attack. Hold Q, E, R or G to aim and release to cast. Right-click or Esc cancels. V buys the suggested item. B opens Equipment.</p>':'')+'<p>Clear the towers in one lane to expose the enemy crystal. Stay behind your minions to avoid tower fire.</p>'+pick.skills.map(([n,c,d],i)=>`<p class="summary">${skillIcon(pick,i)}<b>${'QER'[i]} · ${n}</b> &nbsp; Rank ${p.ranks[i]} · ${+g.cooldown(p,i).toFixed(2)}s${p.maxMana?' · '+pick.cost[i]+' MP':''}<br>${d}</p>`).join('')+`<p class="summary"><img src="assets/skills/common-${common}.png" alt=""><b>G · ${spell.name}</b> &nbsp; ${spell.cd}s<br>${spell.description}</p>${shadow?'<p><b>T · Shadow</b> &nbsp; 24s<br>Fade for 1.5s to enter stealth. Attacking or staying near enemy heroes for 3 seconds reveals you.</p>':''}`,
       '<button id="replay">Play again</button><button id="leave">Hero selection</button>')
     dialog.querySelector('#leave').onclick=()=>quit()
     dialog.querySelector('#replay').onclick=again
@@ -369,6 +369,11 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     summonPanel.hidden=!(p.hp&&p.summonUntil>g.time)
     if(!summonPanel.hidden)summonPanel.querySelector('b').textContent=Math.ceil(p.summonUntil-g.time)+'s'
     skills.forEach((b,i)=>{
+      if(pick.id===537&&i<2){
+        const img=b.querySelector('img')
+        const src=`assets/skills/537-${i}${p.legacyUntil>g.time?'-legacy':''}.png`
+        if(img.getAttribute('src')!==src)img.src=src
+      }
       const extra=g.canRecast(p,i)
       const cd=extra?0:Math.ceil(p.cd[i]-g.time)
       const empty=!extra&&p.mana<pick.cost[i]
