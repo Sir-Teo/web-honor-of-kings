@@ -14,6 +14,7 @@ export function status(u,t){
   if(u.launchedUntil>t)return ['knock_up','Airborne']
   if(u.petrifiedUntil>t)return ['petrify','Petrified']
   if(u.frozen>t)return ['freeze','Frozen']
+  if(u.fearUntil>t)return ['fear','Dread']
   if(u.stun>t)return ['stun','Stunned']
   if(u.silence>t)return ['silence','Silenced']
   if(u.invulnerable>t)return ['Battle_Wudi_Tag','Immune']

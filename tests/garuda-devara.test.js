@@ -17,6 +17,8 @@ test('Garuda arrows pierce nearby targets and the full volley is exactly 90 shot
   const {g,p,e}=duel(110)
   const m=g.add(1,'minion',{x:57,y:50},2000,0,0)
   g.attack(p,e)
+  assert.equal(e.hp,e.max)
+  g.tick(.32)
   assert.equal(m.hp,2000-287)
   assert.equal(e.hp,e.max-287)
   assert.ok(g.cast(p,2))
@@ -39,14 +41,14 @@ test('Garuda disperses remaining arrows without paying twice or restarting coold
   g.tick(.5)
   const volley=p.volley
   const left=volley.left,mana=p.mana
-  g.fx=[]
+  const before=new Set(g.feathers)
   assert.ok(g.cast(p,2))
-  assert.equal(g.fx.filter(f=>f.kind==='arrow').length,left)
+  assert.equal(g.feathers.filter(f=>!before.has(f)).length,left)
   assert.equal(p.mana,mana)
   assert.equal(p.cd[2],35)
   assert.equal(e.dread,g.time+2)
   g.tick(.5)
-  assert.equal(g.fx.filter(f=>f.kind==='arrow').length,0)
+  assert.equal(g.feathers.length,0)
 })
 
 test('Devara earns an extra basic cast and keeps the original cooldown',()=>{
@@ -196,4 +198,62 @@ test('Both forms alternate the two clips for each attack style',()=>{
       }
     }
   }
+})
+
+import {purchase,refreshGear} from '../web/equipment.js'
+import {wingSpeed} from '../web/garuda.js'
+
+test('Feathers can miss and only the front target absorbs a barrage',()=>{
+  const {g,p,e}=duel(110)
+  g.attack(p,e)
+  e.y+=3
+  g.tick(.4)
+  assert.equal(e.hp,e.max)
+  e.y=50
+  const rear=g.add(1,'minion',{x:57,y:50},2000,0,0)
+  assert.ok(g.cast(p,2))
+  g.tick(.4)
+  assert.ok(e.hp<e.max)
+  assert.equal(rear.hp,rear.max)
+})
+
+test('Arrows of Gold pulses five times and wing speed decays to its passive value',()=>{
+  const {g,p,e}=duel(110)
+  assert.ok(g.cast(p,0))
+  g.tick(.01)
+  assert.equal(e.featherRate,.15)
+  assert.equal(e.max-e.hp,150)
+  g.tick(2.51)
+  assert.equal(e.max-e.hp,750)
+  assert.ok(e.featherSlow>g.time)
+  assert.ok(g.cast(p,1))
+  assert.equal(p.shield,300)
+  assert.equal(wingSpeed(p,g.time),115)
+  g.tick(1.5)
+  assert.equal(wingSpeed(p,g.time),65)
+  g.tick(1.5)
+  assert.equal(wingSpeed(p,g.time),15)
+})
+
+for(const cleanse of [true,false])test('Dread respects Arcana and purchases until '+(cleanse?'Purify':'expiry'),()=>{
+  const {g,p,e}=duel(110)
+  e.arcanaStats={attack:12};e.gold=1000
+  refreshGear(e)
+  const base=e.atk
+  assert.ok(purchase(e,1))
+  assert.equal(e.atk,base+20)
+  g.cast(p,2,{x:-1,y:0})
+  g.tick(.4)
+  assert.ok(g.cast(p,2))
+  assert.equal(e.atk,base)
+  assert.ok(purchase(e,1))
+  assert.equal(e.bonus.attack,12)
+  g.tick(.1)
+  assert.ok(e.x>54)
+  if(cleanse){
+    e.common='cleanse'
+    assert.ok(g.useCommon(e))
+  }else g.tick(2)
+  assert.equal(e.atk,base+40)
+  assert.equal(e.dread,0)
 })

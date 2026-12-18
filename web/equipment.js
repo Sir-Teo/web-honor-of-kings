@@ -138,6 +138,7 @@ function equip(u,bag){
     total[gear.stat]=(total[gear.stat]||0)+gear.amount*u.hunts
     if(gear.tier===3)total.cdr=(total.cdr||0)+.2*u.hunts
   }
+  if(u.dread)total.attack=u.arcanaStats?.attack||0
   const {attack=0,magic=0,amplify=0,move=0,swift=0,speed=0,health=0,mana=0,cdr=0,drain=0,vamp=0}=total
   const base=attributes(u.hero,u.level)
   if(u.arcana)u.baseDefense={armor:base.armor,resist:base.resist}

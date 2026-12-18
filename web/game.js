@@ -1,3 +1,4 @@
+import {castGaruda,advanceFeathers,wingSpeed,scatter,keenFeathers,clearDread,flee} from './garuda.js'
 import {castDevara,advanceJudgment,advanceThunder,thunderAttack} from './devara.js'
 import {castAngela,advanceFire} from './angela.js'
 import {castDian,advanceDian,leapTarget,chargeRange as dianReach,rageAttack,dianDamage,beginCleave,outburstHeal} from './dian-wei.js'
@@ -34,7 +35,7 @@ import {reach,shape} from './aim.js'
 import {setupJungle,claimWild,jungleTarget} from './jungle.js'
 import {brush,concealed} from './vision.js'
 import {setupRiver,riverPhase,riverTick,stormTick,claimBoss,lightning,bossName} from './river.js'
-import {clearControl,castKit,scatter,keenFeathers,restore,dist} from './kits.js'
+import {clearControl,castKit,restore,dist} from './kits.js'
 export {dist}
 import {commonSkills,recommended,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
 import {purchase,autoBuy,refreshGear} from './equipment.js'
@@ -69,7 +70,7 @@ export class Match{
     this.onSound=onSound
     this.settings=settings
     this.seed=12345
-    this.time=0;this.units=[];this.scouts=[];this.fx=[];this.shots=[];this.sunArrows=[];this.oakBolts=[];this.judgments=[];this.fireballs=[];this.cinders=[];this.daggers=[];this.dajiShots=[];this.queue=[];this.score=[0,0];this.objectives=[];this.wave=firstWave;this.winner=null
+    this.time=0;this.units=[];this.scouts=[];this.fx=[];this.shots=[];this.sunArrows=[];this.oakBolts=[];this.judgments=[];this.feathers=[];this.fireballs=[];this.cinders=[];this.daggers=[];this.dajiShots=[];this.queue=[];this.score=[0,0];this.objectives=[];this.wave=firstWave;this.winner=null
     this.input={move:{x:0,y:0},attack:false,aim:null}
     const allies=teamFor(pick,pool)
     const opponents=pool.filter(h=>!allies.includes(h))
@@ -504,7 +505,8 @@ export class Match{
     if(v.hero||v.wild)v.defeat={at:t,armored:v.armorUntil>t,legacy:v.legacyUntil>t,visible:!this.concealed(v,this.player.team)}
     v.rageUntil=v.guardUntil=v.weakenedUntil=v.sprintUntil=0
     if(v===this.player||v===this.input.lock?.target)this.input.lock=null
-    v.cinderSlow=v.dianSlow=0
+    clearDread(v)
+    v.wingSpeed=v.featherSlow=v.cinderSlow=v.dianSlow=0
     if(v.hero?.id===142)v.beam=v.busy=0
     if(v.hero?.id===129){
       v.dianMotion=null;v.rageEnd=v.rage=v.rush=v.outburst=v.fury=v.empowered=0
@@ -633,9 +635,9 @@ export class Match{
     if(u.hero?.id===174)dryadAttack(this,u,v)
     if(u.hero?.id===114&&u.slam>t)return slamMech(this,u,v)
     if(u.hero?.id===112&&suppress(this,u))return
-    let power=u.atk-(u.dread>t?u.bonus?.attack||0:0)+armorAttack(u,t)+rageAttack(u,t)
+    let power=u.atk+armorAttack(u,t)+rageAttack(u,t)
     if(u.hero?.id===105)power+=heavyStrike(this,u,v)
-    if(u.hero?.id===110)return keenFeathers(this,u,v,power)
+    if(u.hero?.id===110)return keenFeathers(this,u,power)
     if(u.hero?.id===537)return thunderAttack(this,u,v,power)
     const cleave=u.hero?.id===129&&u.empowered>t
     if(cleave){
@@ -821,6 +823,7 @@ export class Match{
         break
       }
       case 'cleanse':
+        clearDread(u)
         u.bomb?.explode()
         clearSlows(u)
         clearControl(u)
@@ -920,12 +923,6 @@ export class Match{
       if(id===106)u.breeze=Math.max(u.breeze||0,this.time+2)
       return true
     }
-    const burst=(p,r,m,stun=0,slow=0)=>{
-      this.effect('ring',p,p,color,.4,r)
-      const list=this.enemies(u,r,p).filter(e=>!buildings(e))
-      list.forEach(e=>hit(e,m,stun,slow))
-      return list.length
-    }
     const dash=d=>{
       const dest=shift(u,v,d)
       if(open(dest.x,dest.y))Object.assign(u,dest)
@@ -941,8 +938,11 @@ export class Match{
       case 118:
         castTime(this,u,i,{start,v,hit,color})
         break
+      case 110:
+        castGaruda(this,u,i,{start,v,range,shift,hit,shield,color})
+        break
       default:
-        castKit(this,u,i,{start,v,range,shift,hit,burst,shield,color,power})
+        castKit(this,u,i,{start,v,range,shift,hit,shield,color})
         break
       case 129:
         castDian(this,u,i,{start,target,hit,color})
@@ -1002,8 +1002,6 @@ export class Match{
       if(open(u.x,u.y))u.landing=pos(u)
       return
     }
-    const wing=u.hero?.id===110&&u.ranks[1]?1+(10+5*u.ranks[1])/350:1
-    const boost=u.wingSpeed>t?1+(u.wingSpeed-t)*(60+40*u.ranks[1])/1050:1
     const blaze=u.blazeUntil>t?1+.02*u.blaze:1
     const sprint=u.sprintUntil>t
     const haste=sprint?(u.lastFight>t-5?1.3:1.5):1
@@ -1012,12 +1010,12 @@ export class Match{
     const winds=u.winds>t?1.16+.04*u.ranks[1]:1
     const monkeySpeed=(u.shroudSpeed>t?1.4:1)*(u.leapSpeed>t?1+.9*(u.leapSpeed-t):1)
     const rally=u.rallyUntil>t?1+(u.heroCombat>=u.rallyFrom?.2:u.rallyRate):1
-    const speed=(u.hero?.id===193?kaizerMove(u,t):1)*(1+mechSpeed(u,t))*(1+spinSpeed(u))*rally*monkeySpeed*(u.stormStrike>t?1.05:1)*rush*winds*(u.hero?markedSpeed(this,u):1)*(u.valiantUntil>t?1.3:1)*wing*boost*blaze*haste*charge*(u.volley?.end>t?1.2:1)
+    const speed=(u.hero?.id===193?kaizerMove(u,t):1)*(1+mechSpeed(u,t))*(1+spinSpeed(u))*rally*monkeySpeed*(u.stormStrike>t?1.05:1)*rush*winds*(u.hero?markedSpeed(this,u):1)*(u.valiantUntil>t?1.3:1)*blaze*haste*charge*(u.volley?.end>t?1.2:1)
     const ordnance=Math.max(u.grenadeSlow>t?u.grenadeRate:0,u.bombSlow>t?u.bombRate:0)
     const slow=(u.cinderSlow>t?1-u.cinderRate:1)*(u.dianSlow>t?1-u.dianRate:1)*(u.brandSlow>t?1-u.brandPenalty:1)*(u.daggerSlow>t?1-.45*(u.daggerSlow-t):1)*(u.mechSlow>t?1-u.mechRate:1)*(u.hammerSlow>t?1-u.hammerRate:1)*(u.lapseSlow>t?.1:u.timeSlow>t?1-u.timeRate:1)*(u.halberdSlow>t?1-u.halberdRate:1)*(1-frostPenalty(u,t))*(1-ordnance)*(u.mirrorUntil>t?1-u.mirrorRate:1)*(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
       (u.chill>t?1-.15*u.chillStacks:1)*(u.slow>t?.55:1)
     const movement=(sprint?(1+slow)/2:slow)*(u.slow>t?1:u.breeze>t?1.25:1)
-    travel(u,v,dt*(u.speed+timeSpeed(u,t)/50)*speed*movement*(u.rush>t?1+.2*(u.rush-t):1)*hymnSpeed(u,t)*(u.healSpeed>t?1.15:1))
+    travel(u,v,dt*(u.speed+(timeSpeed(u,t)+wingSpeed(u,t))/50)*speed*movement*(u.rush>t?1+.2*(u.rush-t):1)*hymnSpeed(u,t)*(u.healSpeed>t?1.15:1))
   }
   golem(u,dt){
     const t=this.time
@@ -1142,7 +1140,7 @@ export class Match{
           if(u.hero.id===114&&i&&d>5)continue
           if(u.hero.id===117&&(i===2&&(!v.hero||d>5)||!i&&d<4))continue
           if(u.hero.id===106&&i===2&&(!v.hero||d>11))continue
-          if(i===2&&([142,169].includes(u.hero.id)&&!v.hero||u.volley&&d>3))continue
+          if(i===2&&([110,142,169].includes(u.hero.id)&&!v.hero||u.volley&&d>3))continue
           const aim=[152,112,117,123,129,110].includes(u.hero.id)?null:dir(u,v)
           if(u.hero.id===169||u.hero.id===106)aim.distance=d
           if(this.cast(u,i,aim))return
@@ -1163,6 +1161,7 @@ export class Match{
     sampleControl(this,dt)
     this.time+=dt
     const t=this.time
+    for(const u of this.heroes)if(u.dread&&u.dread<=t)clearDread(u)
     for(const u of this.heroes)if(u.star)advanceStar(u,t)
     advanceGao(this,dt)
     for(const u of this.heroes){
@@ -1191,6 +1190,7 @@ export class Match{
     }
     for(const u of this.heroes)if(u.fan)advanceFan(this,u,dt)
     advanceJudgment(this,dt)
+    advanceFeathers(this,dt)
     advanceFire(this,dt)
     advanceDaji(this,dt)
     advanceNotes(this,dt)
@@ -1333,6 +1333,7 @@ export class Match{
         }
       }
       if(u.lightningDash||u.dianMotion||u.tempestDash||u.strike||u.mechJump||u.quake||u.hammerDash||u.halberd||u.vault||u.oak||u.tremor||u.magma||t<u.beam||u.star?.returnAt>t||this.portal.channel?.u===u)continue
+      if(u.fearUntil>t)flee(u,t,dt)
       if(t<u.stun&&(u===this.player||u.hero?.id!==129))continue
       if(u===this.player)this.playerActions(dt)
       else this.bot(u,dt)
