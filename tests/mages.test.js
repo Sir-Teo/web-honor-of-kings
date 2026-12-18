@@ -157,12 +157,13 @@ test('Angela passes through a wave, stops at the first hero and reduces repeat d
   const behind=g.add(1,'minion',{x:61,y:50},4000,10,2)
   p.level=1;p.ranks[0]=1
   assert.ok(g.cast(p,0))
-  for(const job of g.queue.splice(0))job.fn()
+  g.bot=()=>{};g.wave=Infinity
+  for(let i=0;i<14;i++)g.tick(1/30)
   assert.equal(wave.hp,4000-(280+4*84+10*10))
   assert.equal(behind.hp,4000)
   assert.equal(e.burning,5)
   assert.equal(p.blaze,10)
-  assert.equal(p.blazeUntil,3)
+  assert.ok(p.blazeUntil>3&&p.blazeUntil<=g.time+3)
   e.common='cleanse'
   assert.ok(g.useCommon(e))
   assert.equal(e.burningUntil,0)
@@ -173,14 +174,16 @@ test('Angela gains no stacks on a blocked cast and expired stacks reset',()=>{
   const {g,p,e}=duel(142)
   e.shroud=1
   assert.ok(g.cast(p,0))
-  for(const job of g.queue.splice(0))job.fn()
+  g.bot=()=>{};g.wave=Infinity
+  for(let i=0;i<14;i++)g.tick(1/30)
   assert.ok(!p.blaze)
   assert.ok(!e.burning)
   Object.assign(p,{blaze:10,blazeUntil:2})
   Object.assign(e,{burning:10,burningUntil:2})
   g.time=6
   assert.ok(g.cast(p,0))
-  for(const job of g.queue.splice(0))job.fn()
+  g.bot=()=>{};g.wave=Infinity
+  for(let i=0;i<14;i++)g.tick(1/30)
   assert.equal(p.blaze,5)
   assert.equal(e.burning,5)
 })
@@ -215,4 +218,62 @@ test('mouse steering follows the cursor and breaking the beam shield ends immuni
   g.hurt(e,p,1000,true)
   assert.equal(p.indomitable,0)
   assert.ok(p.beam>g.time)
+})
+
+test('Chaos Cinders stops at the first minion and hits enemies entering the vortex',()=>{
+  const {g,p,e}=duel(142)
+  g.bot=()=>{};g.wave=Infinity
+  const wave=g.add(1,'minion',{x:54,y:50},4000,10,2)
+  Object.assign(e,{stun:0,x:60})
+  p.ranks[1]=6;p.magic=100
+  const hits=[]
+  g.hurt=(_,target,n)=>hits.push([target.x,n])
+  g.cast(p,1,{x:1,y:0})
+  g.tick(.2)
+  assert.equal(hits.length,0)
+  g.tick(.1)
+  assert.equal(g.fireballs.length,0)
+  assert.equal(g.cinders[0].x,54)
+  assert.equal(wave.stun,g.time+1)
+  assert.equal(wave.cinderRate,.6)
+  assert.deepEqual(hits,[[54,270]])
+  e.x=56;wave.y=58
+  g.tick(.5)
+  assert.equal(e.stun,0)
+  assert.equal(e.cinderSlow,g.time+1.5)
+  g.tick(2.51)
+  assert.equal(hits.length,6)
+  assert.equal(e.burning,5)
+  assert.equal(g.cinders.length,0)
+})
+
+test('Chaos Cinders forms a vortex at maximum range on a miss',()=>{
+  const {g,p,e}=duel(142)
+  g.bot=()=>{};g.wave=Infinity
+  e.y=60
+  p.ranks[1]=1
+  g.cast(p,1,{x:1,y:0})
+  g.tick(.8)
+  assert.equal(g.cinders[0].x,64)
+  assert.equal(g.cinders[0].y,50)
+  assert.ok(!p.blaze)
+  e.x=64;e.y=50;e.stun=0
+  g.tick(.5)
+  assert.equal(e.stun,0)
+  assert.equal(e.burning,1)
+})
+
+test('Blazing Brilliance strikes at most twelve times and stacks Burning up to ten',()=>{
+  const {g,p,e}=duel(142)
+  g.bot=()=>{};g.wave=Infinity
+  p.ranks[2]=3;p.magic=100
+  const hits=[]
+  g.hurt=(_,target,n)=>hits.push(n)
+  g.cast(p,2,{x:1,y:0})
+  assert.equal(p.shield,1838)
+  for(let i=0;i<65;i++)g.tick(1/30)
+  assert.equal(hits.length,12)
+  assert.equal(hits[0],251)
+  assert.equal(e.burning,10)
+  assert.equal(hits.at(-1),hits.at(-2))
 })

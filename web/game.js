@@ -1,3 +1,4 @@
+import {castAngela,advanceFire} from './angela.js'
 import {castDian,advanceDian,leapTarget,chargeRange as dianReach,rageAttack,dianDamage,beginCleave,outburstHeal} from './dian-wei.js'
 import {castKaizer,advanceTempest,advanceBlade,armorAttack,armorBlock,kaizerMove} from './kaizer.js'
 import {castGao,advanceGao,shadowCooldown} from './gao.js'
@@ -67,7 +68,7 @@ export class Match{
     this.onSound=onSound
     this.settings=settings
     this.seed=12345
-    this.time=0;this.units=[];this.scouts=[];this.fx=[];this.shots=[];this.sunArrows=[];this.oakBolts=[];this.daggers=[];this.dajiShots=[];this.queue=[];this.score=[0,0];this.objectives=[];this.wave=firstWave;this.winner=null
+    this.time=0;this.units=[];this.scouts=[];this.fx=[];this.shots=[];this.sunArrows=[];this.oakBolts=[];this.fireballs=[];this.cinders=[];this.daggers=[];this.dajiShots=[];this.queue=[];this.score=[0,0];this.objectives=[];this.wave=firstWave;this.winner=null
     this.input={move:{x:0,y:0},attack:false,aim:null}
     const allies=teamFor(pick,pool)
     const opponents=pool.filter(h=>!allies.includes(h))
@@ -502,7 +503,8 @@ export class Match{
     if(v.hero||v.wild)v.defeat={at:t,armored:v.armorUntil>t,legacy:v.legacyUntil>t,visible:!this.concealed(v,this.player.team)}
     v.rageUntil=v.guardUntil=v.weakenedUntil=v.sprintUntil=0
     if(v===this.player||v===this.input.lock?.target)this.input.lock=null
-    v.dianSlow=0
+    v.cinderSlow=v.dianSlow=0
+    if(v.hero?.id===142)v.beam=v.busy=0
     if(v.hero?.id===129){
       v.dianMotion=null;v.rageEnd=v.rage=v.rush=v.outburst=v.fury=v.empowered=0
       v.range=v.hero.range
@@ -921,14 +923,13 @@ export class Match{
       list.forEach(e=>hit(e,m,stun,slow))
       return list.length
     }
-    const line=(length,width,m,stun=0,slow=0,first=false)=>{
-      this.effect('line',start,shift(start,v,length),id===142?'#ff9c42':color,.22,width)
+    const line=(length,width,m,stun=0,slow=0)=>{
+      this.effect('line',start,shift(start,v,length),color,.22,width)
       for(const e of this.enemies(u,length+width,start).sort((a,b)=>dist(a,start)-dist(b,start))){
         if(buildings(e))continue
         const x=e.x-start.x,y=e.y-start.y
         if(x*v.x+y*v.y>=0&&Math.abs(x*v.y-y*v.x)<width){
           hit(e,m,stun,slow)
-          if(first){burst(e,3,.6,0,1.5);break}
         }
       }
     }
@@ -975,36 +976,7 @@ export class Match{
         castArthur(this,u,i,{aim,target,dash,hit})
         break
       case 142:
-        if(!i){
-          const struck=new Set(),side={x:-v.y,y:v.x}
-          const damage=280+56*(u.ranks[0]-1)+.3*(u.magic||0)
-          const focus=shift(start,v,aim?9:Math.max(3,range))
-          for(let j=-2;j<=2;j++)this.later(u,.04*Math.abs(j),()=>{
-            const origin=shift(start,side,j*.8),ray=dir(origin,focus)
-            const along=e=>(e.x-origin.x)*ray.x+(e.y-origin.y)*ray.y
-            let length=15
-            for(const e of this.enemies(u,16,origin).sort((a,b)=>along(a)-along(b))){
-              const d=along(e)
-              if(buildings(e)||d<0||d>length||Math.abs((e.x-origin.x)*ray.y-(e.y-origin.y)*ray.x)>.95)continue
-              if(hit(e,0,0,0,false,damage*(struck.has(e)?.3:1)))struck.add(e)
-              if(e.hero){length=d;break}
-            }
-            this.effect('line',origin,shift(origin,ray,length),'#ff9c42',.22,.7)
-          })
-        }
-        if(i===1)line(14,2,1.6,1.1,2,true)
-        if(i===2){
-          const rank=u.ranks[2]-1,magic=u.magic||0
-          u.beam=t+2;u.busy=u.beam
-          shield(850+450*rank+.88*magic,2)
-          u.preBeamImmunity=u.indomitable||0
-          u.indomitable=Math.max(u.preBeamImmunity,u.beam)
-          for(let j=0;j<12;j++)this.later(u,j/6,()=>{
-            if(u.beam<=this.time)return
-            v=u.face
-            line(19,2,(150+40*rank+.21*magic)/power)
-          })
-        }
+        castAngela(this,u,i,{start,v,aim,range,shift,hit,shield})
         break
       case 112:
         castLuban(this,u,i,{start,v,range,shift,hit,color})
@@ -1046,7 +1018,7 @@ export class Match{
     const rally=u.rallyUntil>t?1+(u.heroCombat>=u.rallyFrom?.2:u.rallyRate):1
     const speed=(u.hero?.id===193?kaizerMove(u,t):1)*(1+mechSpeed(u,t))*(1+spinSpeed(u))*rally*monkeySpeed*(u.stormStrike>t?1.05:1)*rush*winds*(u.hero?markedSpeed(this,u):1)*(u.valiantUntil>t?1.3:1)*wing*boost*blaze*haste*charge*(u.volley?.end>t?1.2:1)
     const ordnance=Math.max(u.grenadeSlow>t?u.grenadeRate:0,u.bombSlow>t?u.bombRate:0)
-    const slow=(u.dianSlow>t?1-u.dianRate:1)*(u.brandSlow>t?1-u.brandPenalty:1)*(u.daggerSlow>t?1-.45*(u.daggerSlow-t):1)*(u.mechSlow>t?1-u.mechRate:1)*(u.hammerSlow>t?1-u.hammerRate:1)*(u.lapseSlow>t?.1:u.timeSlow>t?1-u.timeRate:1)*(u.halberdSlow>t?1-u.halberdRate:1)*(1-frostPenalty(u,t))*(1-ordnance)*(u.mirrorUntil>t?1-u.mirrorRate:1)*(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
+    const slow=(u.cinderSlow>t?1-u.cinderRate:1)*(u.dianSlow>t?1-u.dianRate:1)*(u.brandSlow>t?1-u.brandPenalty:1)*(u.daggerSlow>t?1-.45*(u.daggerSlow-t):1)*(u.mechSlow>t?1-u.mechRate:1)*(u.hammerSlow>t?1-u.hammerRate:1)*(u.lapseSlow>t?.1:u.timeSlow>t?1-u.timeRate:1)*(u.halberdSlow>t?1-u.halberdRate:1)*(1-frostPenalty(u,t))*(1-ordnance)*(u.mirrorUntil>t?1-u.mirrorRate:1)*(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
       (u.chill>t?1-.15*u.chillStacks:1)*(u.slow>t?.55:1)
     const movement=(sprint?(1+slow)/2:slow)*(u.slow>t?1:u.breeze>t?1.25:1)
     travel(u,v,dt*(u.speed+timeSpeed(u,t)/50)*speed*movement*(u.rush>t?1+.2*(u.rush-t):1)*hymnSpeed(u,t)*(u.healSpeed>t?1.15:1))
@@ -1221,6 +1193,7 @@ export class Match{
       if(job.at<=t)job.fn();else this.queue.push(job)
     }
     for(const u of this.heroes)if(u.fan)advanceFan(this,u,dt)
+    advanceFire(this,dt)
     advanceDaji(this,dt)
     advanceNotes(this,dt)
     advanceTimeShots(this,dt)

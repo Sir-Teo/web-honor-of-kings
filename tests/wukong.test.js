@@ -73,9 +73,11 @@ test('Shroud shield scales with skill rank, physical attack and health from gear
   u.ranks[0]=3;u.bonus={health:300}
   g.cast(u,0)
   v.ranks[1]=1;g.cast(v,1,{x:-1,y:0})
-  assert.equal(u.invulnerable,.2)
+  assert.ok(u.shroud)
+  g.tick(.31)
+  assert.equal(u.invulnerable,g.time+.2)
   assert.equal(u.shield,700+1.5*u.atk+45)
-  assert.equal(u.shieldUntil,4)
+  assert.equal(u.shieldUntil,g.time+4)
   assert.equal(u.shroud,0)
 })
 
