@@ -1,3 +1,4 @@
+import {heroReport} from './hero-report.js'
 import {laneBadge} from './lanes.js'
 import {repairing,repairRate} from './structures.js'
 import {bounty} from './rewards.js'
@@ -49,12 +50,12 @@ function boards(g,metric){
     const towers=g.towers?.[t]??g.defenses.filter(d=>d.kind==='tower'&&d.team!==t&&!d.hp).length
     return `<section class="board">
       <header><b>${teamName(t)} team</b><span>${towers} towers</span><strong>${sum(team,wealth).toLocaleString('en-US')} gold</strong></header>
-      ${team.map(u=>`<div class="${u===g.player?'you':''}">
+      ${team.map(u=>`<div role="button" tabindex="0" aria-haspopup="dialog" aria-label="Inspect ${u.hero.name}" data-player="${g.heroes.indexOf(u)}" class="${u===g.player?'you':''}">
         <img alt="" src="${art(u.hero)}">
         ${laneBadge(u,g.player)}<span class="identity">${u.hero.name}<small>Lv. ${u.level} · ${wealth(u)} gold</small>${g.winner===null&&g.firstBlood&&bounty(u)!==200?`<small class="bounty">Bounty ${bounty(u)}</small>`:''}</span>
         ${stat?`<span class="measure"><b>${Math.floor(stat(u)).toLocaleString('en-US')}</b> ${total?(100*stat(u)/total).toFixed(1):0}%<meter min="0" max="${total||1}" value="${stat(u)}"></meter></span>`:
-          `<span class="gear">${u.bag.map(i=>`<img alt="${items[i].name}" title="${items[i].name}" src="${items[i].icon}">`).join('')}</span>
-          <span class="kda">${u.kills} / ${u.deaths} / ${u.assists}<small>${Math.floor(u.damage)} dmg</small></span>`}
+          `<span class="gear">${u.bag.map((i,j)=>`<img data-slot="${j}" alt="${items[i].name}" title="${items[i].name}" src="${items[i].icon}">`).join('')}</span>
+          <span class="kda">${u.kills} / ${u.deaths} / ${u.assists}<small>${g.winner===null&&u.deadUntil>g.time?'Revive '+Math.ceil(u.deadUntil-g.time)+'s':Math.floor(u.damage)+' dmg'}</small></span>`}
         ${best===u?'<span class="mvp"><img src="assets/mvp.png" alt="MVP"></span>':''}
       </div>`).join('')}
     </section>`
@@ -142,7 +143,15 @@ export function scoreboard(dialog,g,actions){
       content.className=j===metrics.length?'trends':'boards'
       report.scrollTop=0
       if(j===metrics.length)economyChart(content,g,time)
-      else content.innerHTML=boards(g,j)
+      else{
+        content.innerHTML=boards(g,j)
+        for(const row of content.querySelectorAll('[data-player]')){
+          row.onclick=e=>heroReport(g,g.heroes[row.dataset.player],e.target.dataset.slot)
+          row.onkeydown=e=>{
+            if(e.key==='Enter'||e.key===' '){e.preventDefault();row.click()}
+          }
+        }
+      }
     }
     buttons.forEach((b,j)=>b.onclick=()=>show(j))
     show(i===1?0:-1)

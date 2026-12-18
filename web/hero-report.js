@@ -1,0 +1,110 @@
+import {art,skillIcon} from './heroes.js'
+import {items,wealth,indexOf} from './equipment.js'
+import {commonSkills} from './common.js'
+import {arcana,bonuses,summary} from './arcana.js'
+import {passives} from './passives.js'
+
+const amount=n=>Math.floor(n).toLocaleString('en-US')
+const types=['Physical','Magic','True']
+const sum=a=>a.reduce((s,n)=>s+n,0)
+const split=(u,v)=>u.damageTo?.[v.hero.id]||[0,0,0]
+const total=(u,opponents,out)=>types.map((_,i)=>opponents.reduce((s,v)=>s+(out?split(u,v):split(v,u))[i],0))
+
+function damagePanel(panel,g,u){
+  const foes=g.heroes.filter(v=>v.team!==u.team)
+  const recorded=u.damageTo&&foes.every(v=>v.damageTo)
+  const kills=g.score[u.team]
+  const participation=kills?Math.round(100*(u.kills+u.assists)/kills):0
+  panel.innerHTML=`<div class="duels"></div><div class="heroTotals">
+    <div class="damageSplit"></div>
+    <dl>${[['Kill participation',participation+'%'],['Structures',amount(u.structureDamage)],['Ally healing',amount(u.healing)],['Gold',amount(wealth(u))]].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+  </div>`
+  const list=panel.querySelector('.duels'),detail=panel.querySelector('.damageSplit')
+  if(!recorded){
+    list.innerHTML=`<p>Hero damage · ${amount(u.damage)}</p><p>Damage taken · ${amount(u.taken)}</p><small>This match was saved before opponent breakdowns were available.</small>`
+    return
+  }
+  const rows=[null,...foes].map(v=>({v,out:v?split(u,v):total(u,foes,true),incoming:v?split(v,u):total(u,foes,false)}))
+  list.innerHTML='<div><span>Opponent</span><span>Dealt</span><span>Taken</span></div>'+rows.map(({v,out,incoming})=>
+    `<button><span>${v?`<img src="${art(v.hero)}" alt="">${v.hero.name}`:'All enemies'}</span><span>${amount(sum(out))}</span><span>${amount(sum(incoming))}</span></button>`).join('')
+  const buttons=[...list.querySelectorAll('button')]
+  function select(i){
+    const {v,out,incoming}=rows[i]
+    buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+    const bar=values=>`<div class="splitBar">${values.map(n=>`<i style="width:${100*n/(sum(values)||1)}%"></i>`).join('')}</div>`
+    detail.innerHTML=`<h3>${v?v.hero.name:'All enemies'}</h3>
+      <div><span>Damage type</span><span>Dealt</span><span>Taken</span></div>
+      ${types.map((k,j)=>`<div><span><i></i>${k}</span><span>${amount(out[j])}</span><span>${amount(incoming[j])}</span></div>`).join('')}
+      <div class="splitPair"><span>Dealt</span>${bar(out)}<span>Taken</span>${bar(incoming)}</div>`
+  }
+  buttons.forEach((b,i)=>b.onclick=()=>select(i))
+  select(0)
+}
+
+function equipmentPanel(panel,u,slot){
+  const gear=u.bag.map(i=>items[i])
+  panel.innerHTML=`<div class="heroGear">${gear.map(item=>`<button><img src="${item.icon}" alt="">${item.name}</button>`).join('')||'<p>No equipment purchased.</p>'}</div>
+    <div class="gearInfo"></div>`
+  const buttons=[...panel.querySelectorAll('button')]
+  function choose(i){
+    const item=gear[i]
+    buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+    panel.querySelector('.gearInfo').innerHTML=`<h3>${item.name}</h3>
+      <small>${item.category} · ${amount(item.price)} gold</small><p>${item.note}</p>
+      ${item.recipe.length?'<b>Components</b>':''}
+      ${item.recipe.map(id=>{const part=items[indexOf(id)];return `<div><img src="${part.icon}" alt="">${part.name}<small>${amount(part.price)} gold</small></div>`}).join('')}`
+  }
+  buttons.forEach((b,i)=>b.onclick=()=>choose(i))
+  if(gear.length)choose(gear[slot]?slot:0)
+}
+
+function skillPanel(panel,u){
+  const h=u.hero,[name,text]=passives[h.id],spell=commonSkills[u.common]
+  const row=(icon,title,info,desc)=>`<article><span>${icon}</span><div><strong>${title}</strong> <small>${info}</small><p>${desc}</p></div></article>`
+  panel.innerHTML=`<div>${row('P',name,'Passive',text)}
+    ${h.skills.map(([title,,desc],i)=>row(skillIcon(h,i)||['I','II','III'][i],title,u.ranks?'Rank '+u.ranks[i]:'',desc)).join('')}</div>
+    <div>${spell?row(`<img src="assets/skills/common-${u.common}.png" alt="">`,spell.name,'Common skill',spell.description):''}
+    ${u.arcana?`<h3>Arcana</h3><p>${u.arcana.flatMap((n,i)=>n?[arcana[i][0]+' ×'+n]:[]).join(' · ')}</p>
+      <dl>${summary(bonuses(u.arcana)).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`:''}</div>`
+}
+
+export function heroReport(g,player,slot){
+  const dialog=document.createElement('dialog')
+  dialog.className='heroReport'
+  dialog.setAttribute('aria-label','Hero report')
+  document.body.append(dialog)
+  dialog.innerHTML=`<header><button aria-label="Previous hero">‹</button><img alt=""><div></div>
+    <button aria-label="Next hero">›</button><button aria-label="Close hero report">×</button></header>
+    <nav><button>Damage</button><button>Equipment</button><button>Skills &amp; Arcana</button></nav><section></section>`
+  const [prev,next,close]=dialog.querySelectorAll('header button')
+  const tabs=[...dialog.querySelectorAll('nav button')],panel=dialog.querySelector('section')
+  let index=g.heroes.indexOf(player),tab=slot==null?0:1
+  function render(){
+    const u=g.heroes[index]
+    dialog.querySelector('header img').src=art(u.hero)
+    dialog.querySelector('header div').innerHTML=`<b>${u.hero.name}</b> · Lv. ${u.level}<small>${u.team?'Red':'Blue'} · ${u.hero.lane} · ${u.kills}/${u.deaths}/${u.assists}</small>`
+    tabs.forEach((b,i)=>b.setAttribute('aria-pressed',tab===i))
+    panel.className=['matchups','matchEquipment','abilityList'][tab]
+    if(tab===0)damagePanel(panel,g,u)
+    if(tab===1)equipmentPanel(panel,u,slot)
+    if(tab===2)skillPanel(panel,u)
+    panel.scrollTop=0
+    slot=undefined
+  }
+  const turn=delta=>{index=(index+delta+g.heroes.length)%g.heroes.length;render()}
+  prev.onclick=()=>turn(-1)
+  next.onclick=()=>turn(1)
+  close.onclick=()=>dialog.close()
+  tabs.forEach((b,i)=>b.onclick=()=>{tab=i;render()})
+  dialog.onkeydown=e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey)return
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+      e.preventDefault()
+      turn(e.key==='ArrowLeft'?-1:1)
+    }
+  }
+  dialog.onclose=()=>dialog.remove()
+  render()
+  dialog.showModal()
+  tabs[tab].focus()
+}

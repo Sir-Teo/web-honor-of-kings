@@ -1099,3 +1099,71 @@ dialog:has(.orderEditor){padding:0;width:min(760px,95vw);max-height:94dvh;touch-
 }
 #combat .upgrade.suggested{outline:2px solid #fff4bd;box-shadow:0 0 12px 4px #ffb736bc}
 #combat .upgrade[data-seconds]::before{content:attr(data-seconds);position:absolute;bottom:105%;left:50%;transform:translateX(-50%);padding:2px 4px;background:#142133e6;color:#ffe497;font:bold 11px/1 sans-serif;border-radius:4px}
+
+.board [data-player]{cursor:pointer}
+.board [data-player]:is(:hover,:focus-visible){background-color:#f9d08024;outline:1px solid var(--gold);outline-offset:-1px}
+.board .identity:after{content:' ›';position:absolute;top:50%;right:.15em;transform:translateY(-50%);color:var(--pale)}
+.board .gear img{pointer-events:auto}
+.board .gear img:hover{outline:1px solid var(--gold)}
+dialog.heroReport{width:min(840px,96vw);max-width:none;padding:0;overflow:hidden;font-size:clamp(13px,1.5vw,16px);background:linear-gradient(135deg,#153655,#091a31)}
+.heroReport[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr);max-height:93dvh}
+.heroReport button{margin:0;padding:.5em}
+.heroReport header,.heroReport nav{display:flex;align-items:center}
+.heroReport header{background:#06172c88;gap:.8em;padding:.8em}
+.heroReport header button{font-size:1.5em;padding:.1em;width:1.65em}
+.heroReport header div{flex:1}
+.heroReport header b{color:var(--gold);font-size:1.25em}
+.heroReport header small{display:block;font-size:.9em}
+.heroReport header img{width:3.35em;aspect-ratio:1;object-position:50% 22%;border:1px solid var(--gold);border-radius:50%}
+.heroReport nav button{flex:1;border:0;border-bottom:2px solid transparent;color:var(--pale);padding:.75em 0}
+.heroReport [aria-pressed=true]{color:var(--gold);background:linear-gradient(90deg,#b9803038,#f6c67415);border-color:var(--gold)}
+.heroReport section{display:grid;grid-template-columns:1.05fr 1fr;gap:1.2em;overflow-y:auto;touch-action:pan-y;padding:1em;align-items:start;min-height:min(23em,56dvh)}
+.heroReport section>div{min-width:0}
+.heroReport h3,.heroReport strong,.heroReport dd{color:var(--gold)}
+.heroReport h3{font-size:1.1em}
+.heroReport p{font-size:.94em;line-height:1.38;margin:.45em 0 .85em;color:#d3e6fa}
+.heroReport dl{margin:.65em 0 0;font-size:.88em}
+.heroReport dl div,.gearInfo>div{display:flex;align-items:center;gap:.5em;padding:.32em 0;border-top:1px solid #c5e2ff20}
+.heroReport dd,.gearInfo>div small{margin-left:auto}
+.duels>div,.duels button,.damageSplit>div:not(.splitPair){display:grid;grid-template-columns:1.85fr 1fr 1fr;align-items:center;width:100%;font-size:.9em;text-align:right;gap:.2em}
+.duels>div,.damageSplit>div:not(.splitPair){padding:.35em .5em}
+.duels button{min-height:3.45em;border-color:#88a6c435}
+.duels>div,.damageSplit>div:first-of-type{color:var(--pale)}
+.duels span:first-child,.damageSplit span:first-child{display:flex;align-items:center;gap:.5em;text-align:left}
+.duels img,.heroGear img,.gearInfo img,.abilityList article>span{width:2.25em;aspect-ratio:1;border-radius:50%;object-position:50% 22%;flex-shrink:0}
+.duels img{border:1px solid #9bbedf}
+.damageSplit{background:#04152c80;padding:.75em}
+.damageSplit i{display:block;width:.7em;height:.7em}
+.damageSplit>div:nth-of-type(2) i,.splitBar i:first-child{background:#ffab67}
+.damageSplit>div:nth-of-type(3) i,.splitBar i:nth-child(2){background:#bf9bff}
+.damageSplit>div:nth-of-type(4) i,.splitBar i:last-child{background:#f7faff}
+.splitPair{display:grid;grid-template-columns:auto 1fr;gap:.5em;align-items:center;font-size:.85em;margin:.5em}
+.splitBar{display:flex;background:#48668355}
+.heroGear button{display:flex;align-items:center;text-align:left;gap:.7em;width:100%;padding:.4em .55em}
+.gearInfo b{display:block;margin-bottom:.5em}
+.abilityList article{display:flex;gap:.65em}
+.abilityList article>span{display:grid;place-items:center;align-self:flex-start;background:#0a1b34;border:1px solid #789dc0}
+.abilityList article img{width:100%;border-radius:50%}
+@media(max-width:650px) and (orientation:portrait){
+  .heroReport section{grid-template-columns:1fr;gap:.75em;padding:.65em}
+  .heroReport header{padding:.5em;gap:.4em}
+  .heroReport header img{width:2.7em}
+  .heroReport header small{font-size:.78em}
+  .heroReport header b{font-size:1em}
+  .heroReport .duels button{min-height:2.9em;padding:.25em .5em}
+  .heroReport .duels img{width:2em}
+  .heroReport .matchEquipment .heroGear{display:grid;grid-template-columns:1fr 1fr;font-size:.9em}
+}
+@media(max-height:440px){
+  .heroReport header{padding:.35em .6em}
+  .heroReport header img{width:2.45em}
+  .heroReport nav button{padding:.45em 0}
+  .heroReport section{padding:.6em;gap:.85em}
+  .heroReport .duels button{padding:.2em .5em;min-height:2.45em}
+  .heroReport .duels img{width:1.85em}
+  .heroReport .heroGear button{padding:.18em .45em}
+  .heroReport .damageSplit{padding:.4em}
+}
+.board>div[data-player]{padding-right:1em}
+.heroReport .duels [aria-pressed=true],.heroReport .heroGear [aria-pressed=true]{border-color:var(--gold)}
+.heroReport .heroGear button{overflow-wrap:anywhere}

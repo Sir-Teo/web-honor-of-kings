@@ -1,0 +1,112 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+async function run(){
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  try{
+    for(const [width,height,hasTouch] of [[1280,720,false],[320,568,true],[740,320,true],[390,844,true]]){
+      const p=await browser.newPage({viewport:{width,height},hasTouch})
+      const errors=[]
+      p.on('pageerror',e=>errors.push(e.message))
+      p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+      p.setDefaultTimeout(8000)
+      const press=s=>hasTouch?p.tap(s):p.click(s)
+      async function close(){
+        if(hasTouch)await press('[aria-label="Close hero report"]')
+        else await p.keyboard.press('Escape')
+        await p.waitForSelector('.heroReport',{state:'detached'})
+      }
+      async function check(tab){
+        await p.waitForSelector('.heroReport section')
+        await p.evaluate(()=>Promise.all([...document.querySelectorAll('.heroReport img')].map(img=>img.decode())))
+        assert.ok(await p.evaluate(()=>{
+          const d=document.querySelector('.heroReport'),r=d.getBoundingClientRect(),panel=d.querySelector('section')
+          const columns=[...panel.children]
+          return columns.every(c=>c.clientWidth>panel.clientWidth*.35&&c.scrollWidth<=c.clientWidth+1)&&r.top>=0&&r.bottom<=innerHeight&&panel.scrollWidth<=panel.clientWidth+1&&d.scrollWidth<=d.clientWidth+1
+        }),tab+' fits '+width)
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/report-'+tab+width+'.jpg'})
+      }
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await press('#play')
+      await p.evaluate(async()=>{
+        const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        Match.prototype.tick=function(dt){window.game=this;tick.call(this,dt)}
+      })
+      await press('.confirm button')
+      await p.waitForSelector('#score b')
+      await p.evaluate(async()=>{
+        const {indexOf}=await import('./equipment.js')
+        const u=game.player,v=game.heroes[5]
+        u.gold=30000
+        for(const id of [1421,1131,1132,1325,1323,1136])game.buy(u,indexOf(id))
+        game.hurt(u,v,230)
+        game.hurt(u,v,500,true)
+        game.hurt(v,u,370,false,true)
+        game.hurt(game.heroes[1],game.heroes[6],1e6)
+      })
+      if(hasTouch)await press('#score')
+      else await p.keyboard.press('Tab')
+      assert.match(await p.innerText('[data-player="6"] .kda'),/Revive/)
+      if(hasTouch)await press('.board .you .identity')
+      else await p.locator('.board .you').press('Enter')
+      await press('.duels button:nth-of-type(2)')
+      const original=await p.innerText('.damageSplit')
+      assert.match(original,/370/)
+      await check('damage')
+      if(hasTouch)await press('[aria-label="Next hero"]')
+      else await p.keyboard.press('ArrowRight')
+      assert.notEqual(await p.innerText('.heroReport header b'),'Arthur')
+      await close()
+      await press('.board .you .gear [data-slot="1"]')
+      assert.equal(await p.innerText('.gearInfo h3'),'Star Breaker')
+      await check('equipment')
+      await press('.heroReport nav button:nth-child(3)')
+      assert.match(await p.innerText('.abilityList'),/Valiant Charge/)
+      assert.match(await p.innerText('.abilityList'),/Arcana/)
+      const skills=await p.innerText('.abilityList')
+      await check('skills')
+      await close()
+      await press('[data-panel="1"]')
+      await press('.board .you .identity')
+      await close()
+      assert.equal(await p.getAttribute('[data-panel="1"]','aria-pressed'),'true')
+      await press('#resume')
+      await p.evaluate(()=>{
+        for(const d of game.defenses.filter(d=>d.team&&d.lane===1).reverse())game.hurt(game.player,d,1e6)
+        game.hurt(game.player,game.bases[1],1e6)
+      })
+      await press('#lobby')
+      await p.reload()
+      await press('#history')
+      await press('.matchRow')
+      await press('.board .you .identity')
+      await press('.duels button:nth-of-type(2)')
+      assert.equal(await p.innerText('.damageSplit'),original)
+      await press('.heroReport nav button:nth-child(3)')
+      assert.equal(await p.innerText('.abilityList'),skills)
+      await close()
+      await press('#backHistory')
+      if(!hasTouch){
+        await p.evaluate(()=>{
+          const key='hok.history.v1',r=JSON.parse(localStorage.getItem(key))
+          for(const u of r[0].heroes){
+            delete u.damageTo
+            delete u.arcana
+            delete u.common
+            delete u.ranks
+          }
+          localStorage.setItem(key,JSON.stringify(r))
+        })
+        await p.reload()
+        await press('#history')
+        await press('.matchRow')
+        await press('.board .you .identity')
+        assert.match(await p.innerText('.duels'),/before opponent breakdowns/)
+        await close()
+      }
+      assert.deepEqual(errors,[])
+      console.log(width,height,'Hero damage, gear, skills, keyboard/touch and history OK')
+      await p.close()
+    }
+  }finally{await browser.close()}
+}
+run().catch(error=>{console.error(error);process.exitCode=1})
