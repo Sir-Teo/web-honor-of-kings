@@ -100,6 +100,12 @@ def export_heroes():
         pixels=texture2ddecoder.decode_etc2a8(data,w,h)
         Image.frombytes('RGBA',(w,h),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
 
+    (out/'items').mkdir(exist_ok=True)
+    for ident,key in json.loads(Path('tools/items.json').read_text()).items():
+        file=f'items/{ident}.png'
+        pixels=texture2ddecoder.decode_etc2a8(source(file,key),64,64)
+        Image.frombytes('RGBA',(64,64),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
+
     for hero,(portrait,diffuse,model) in heroes.items():
         if hero in (106,109,167):
             pixels=texture2ddecoder.decode_etc2a8(source(f'{hero}.png',portrait),100,100)
