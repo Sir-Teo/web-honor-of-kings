@@ -509,5 +509,26 @@
     "media": 57674106,
     "sha256": "87388373b05dc0bf8a84026f1b166667955ce0858b71f62e74287f7390ed3027",
     "samples": 76417
+  },
+  "538-spear1": {
+    "bank": "b7ef094b852525bd",
+    "event": "Play_YunYing_QiangFa1_Attack",
+    "media": 216185886,
+    "sha256": "1bd1c14ce6ff2be7bc2b479727fd95a630f38077daded4698ce8183913fa2645",
+    "samples": 47439
+  },
+  "538-spear2": {
+    "bank": "b7ef094b852525bd",
+    "event": "Play_YunYing_QiangFa2_Attack",
+    "media": 199685618,
+    "sha256": "39cb4bf76967d54de59892dd5e7b40a520e00821ddf7589ca93d80ecd62fcc57",
+    "samples": 66107
+  },
+  "538-spear3": {
+    "bank": "b7ef094b852525bd",
+    "event": "Play_YunYing_QiangFa3_Attack",
+    "media": 195962670,
+    "sha256": "d1afc4bfec3f12146569eb723b7bd79d7a8c8ac97bbbcac7243618e600b02595",
+    "samples": 78228
   }
 }
