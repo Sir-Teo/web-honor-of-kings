@@ -5,7 +5,7 @@ const url=process.argv[2]||'http://127.0.0.1:4180/'
 async function main(){
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
-    for(const [n,width,height] of [[0,1280,720],[1,390,844],[2,844,390],[3,320,568],[4,768,1024],[5,1024,768],[6,375,812],[7,915,412],[8,360,780]]){
+    for(const [n,width,height] of [[0,1280,720],[1,390,844],[2,844,390],[3,320,568],[4,768,1024],[5,1024,768],[6,375,812],[7,915,412],[8,360,780],[9,375,812],[10,900,420],[11,720,360],[12,768,1024],[13,360,780],[14,390,844]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch:true})
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
@@ -43,7 +43,7 @@ async function main(){
       await hero.tap()
       const name=await hero.textContent()
       assert.equal(await p.locator('.bio h1').textContent(),name)
-      const iconCount=[0,3,3,3,3,0,0,2,0][n]
+      const iconCount=[0,3,3,3,3,0,0,2,0][n]||0
       assert.equal(await p.locator('.skills img').count(),iconCount)
       for(const skill of await p.locator('.skills button').all())await skill.tap()
       // Supply three levels' worth of XP in the test page to exercise upgrades.
@@ -65,6 +65,10 @@ async function main(){
       if(n)await p.tap('#common')
       else await p.keyboard.press('g')
       await p.waitForSelector('#common.cool')
+      if(n===14){
+        await p.tap('#shadow')
+        await p.waitForSelector('#buffs .hiddenUntil')
+      }
       await p.tap('.upgrade.s2')
       await p.keyboard.press('2')
       await p.waitForFunction(()=>document.querySelector('.spell.s1 i').textContent==='•')

@@ -95,7 +95,7 @@ export async function field(root,game){
       }
       for(const u of game.units){
         let m=models.get(u)
-        if(!u.hp){if(m)m.visible=false;continue}
+        if(!u.hp||game.concealed(u,player.team)){if(m)m.visible=false;continue}
         if(!m){
           if(!visible(u))continue
           m=u.skin?pools[u.skin].acquire():props[u.kind+u.team].clone()
@@ -122,7 +122,7 @@ export async function field(root,game){
     }
     mini.drawImage(map.image,0,0,240,240)
     for(const u of game.units){
-      if(!u.hp)continue
+      if(!u.hp||game.concealed(u,player.team))continue
       const color=u.buff?(u.buff==='azure'?'#63baff':'#ff8849'):u===player?'#a9ff6b':colors[u.team],small=u.kind==='minion'
       const mx=u.x/100,my=u.y/100
       mini.fillStyle=color;mini.beginPath();mini.arc(mx*240,my*240,u.hero?6:small?1.8:4,0,7);mini.fill()

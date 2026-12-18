@@ -83,7 +83,7 @@ function draft(library=false){
     root.querySelector('.team').innerHTML=library?
       `<h3>BASE STATS</h3><div class="stats">Health <b>${h.hp}</b>Attack <b>${h.atk}</b>Mana <b>${h.mana||'—'}</b>Range <b>${h.range>5?'Ranged':'Melee'}</b></div>`:
       '<h3>YOUR TEAM</h3>'+teamFor(h).map((ally,i)=>`<article class="ally"><img src="${art(ally)}"><div>${i?ally.name:'You'}<small>${ally.lane}</small></div></article>`).join('')
-    bio.innerHTML=`<h1>${h.name}</h1><div class="role">${h.role} &nbsp; · &nbsp; ${h.lane}</div><div class="skills">${h.skills.map(([name],i)=>`<button title="${name}" aria-label="${name}">${skillIcon(h,i)||'QER'[i]}</button>`).join('')}</div><div id="description"></div>`
+    bio.innerHTML=`<h1 class="${h.name.length>10?'long':''}">${h.name}</h1><div class="role">${h.role} &nbsp; · &nbsp; ${h.lane}</div><div class="skills">${h.skills.map(([name],i)=>`<button title="${name}" aria-label="${name}">${skillIcon(h,i)||'QER'[i]}</button>`).join('')}</div><div id="description"></div>`
     const buttons=bio.querySelectorAll('button')
     function info(i){
       const [name,cd,desc]=h.skills[i]
@@ -105,7 +105,7 @@ function draft(library=false){
       const [body,clip]=await Promise.all([loadBody(h.id),motion(h.id,'Idle')])
       if(revision!==token)return
       model=body;idle=clip
-      model.scale.multiplyScalar(h.id===142?1.25:h.id===105?1.06:1.12)
+      model.scale.multiplyScalar(h.id===112?1.6:h.id===114?.91:h.id===123?.99:h.id===142?1.25:h.id===105?1.06:1.12)
       scene.add(model)
       stage.replaceChildren(renderer.domElement)
       return

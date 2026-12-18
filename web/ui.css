@@ -197,3 +197,6 @@ dialog:has(.equipment){width:min(890px,96vw);padding:0;overflow:hidden}
  #commonPick{right:4%;top:12%;bottom:auto}
  #common{left:25%;bottom:calc(7% + 2.5 * var(--b))}
 }
+#shadow{right:45%;bottom:72%;background:#251d49df;border-color:#cbbafa;font-size:calc(.2 * var(--b))}
+.bio h1.long{font-size:calc(3.2 * var(--u))}
+@media(orientation:portrait){.bio h1.long{font-size:5.8vw}}

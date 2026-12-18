@@ -24,6 +24,7 @@ export async function start(root,dialog,pick,leave,common){
     <button id="score" aria-label="Scoreboard"></button><button id="pause" aria-label="Pause"></button>
     <div id="stick"><img src="assets/stick.png"></div>
     <div id="combat"><button id="attack" aria-label="Attack"></button>
+    ${pick.id===153?'<button id="shadow" title="T · Shadow">Shadow</button>':''}
     ${pick.skills.map(([name],i)=>`<button class="spell s${i}" aria-label="${name}"><span></span>${skillIcon(pick,i)}<small>${'QER'[i]}</small><i></i></button>
       <button hidden class="upgrade s${i}" aria-label="Upgrade ${name}">+</button>`).join('')}</div>
     <button id="common" aria-label="${spell.name}" title="G · ${spell.name}">${spell.name}</button><button id="recall">Recall</button><div id="status"></div><div id="buffs"></div>
@@ -73,7 +74,7 @@ export async function start(root,dialog,pick,leave,common){
   }).join('')
   function options(){
     menu(g.winner===null?'Paused'+(p.maxMana?' · '+Math.floor(p.mana)+' / '+p.maxMana+' MP':pick.id===105?' · Battle Spirit '+Math.floor(p.spirit)+'%':''):(g.winner?'Defeat':'Victory')+' · '+time(g.time),
-      g.winner===null?'<p>Clear the towers in one lane to expose the enemy crystal. Stay behind your minions to avoid tower fire.</p>'+pick.skills.map(([n,c,d],i)=>`<p class="summary">${skillIcon(pick,i)}<b>${'QER'[i]} · ${n}</b> &nbsp; Rank ${p.ranks[i]} · ${+g.cooldown(p,i).toFixed(2)}s${p.maxMana?' · '+pick.cost[i]+' MP':''}<br>${d}</p>`).join('')+`<p><b>G · ${spell.name}</b> &nbsp; ${spell.cd}s<br>${spell.description}</p>`:'<section class="boards">'+scores()+'</section>',
+      g.winner===null?'<p>Clear the towers in one lane to expose the enemy crystal. Stay behind your minions to avoid tower fire.</p>'+pick.skills.map(([n,c,d],i)=>`<p class="summary">${skillIcon(pick,i)}<b>${'QER'[i]} · ${n}</b> &nbsp; Rank ${p.ranks[i]} · ${+g.cooldown(p,i).toFixed(2)}s${p.maxMana?' · '+pick.cost[i]+' MP':''}<br>${d}</p>`).join('')+`<p><b>G · ${spell.name}</b> &nbsp; ${spell.cd}s<br>${spell.description}</p>${shadow?'<p><b>T · Shadow</b> &nbsp; 24s<br>Fade for 1.5s to enter stealth. Attacking or staying near enemy heroes for 3 seconds reveals you.</p>':''}`:'<section class="boards">'+scores()+'</section>',
       '<button id="replay">Play again</button><button id="leave">Hero selection</button>')
     dialog.querySelector('#leave').onclick=quit
     dialog.querySelector('#replay').onclick=()=>{
@@ -87,6 +88,8 @@ export async function start(root,dialog,pick,leave,common){
   dialog.addEventListener('cancel',e=>{e.preventDefault();resume()},{signal})
   $('#score').onclick=()=>menu('Battle overview','<section class="boards">'+scores()+'</section>')
   $('#pause').onclick=options;$('#shop').onclick=shop
+  const shadow=$('#shadow')
+  if(shadow)shadow.onclick=()=>g.shadow(p)
   $('#recall').onclick=()=>{if(p.hp&&p.stun<=g.time)p.recall=p.recall?0:g.time+4}
   const stick=$('#stick')
   const offset=(e,el)=>{
@@ -150,6 +153,7 @@ export async function start(root,dialog,pick,leave,common){
     held.add(k)
     if(['1','2','3'].includes(k))g.upgrade(p,Number(k)-1)
     if(k==='b')shop()
+    if(k==='t')shadow?.click()
     if(k==='g')g.useCommon(p,mouseAim)
     if(k==='f')$('#recall').click()
     if(k==='tab')$('#score').click()
@@ -186,8 +190,9 @@ export async function start(root,dialog,pick,leave,common){
     const remaining=Math.ceil(p.commonReady-g.time)
     commonButton.textContent=remaining>0?remaining:spell.name
     commonButton.classList.toggle('cool',remaining>0)
-    $('#buffs').innerHTML=['azure','crimson'].filter(k=>p[k]>g.time)
-      .map(k=>`<span class="${k}">${k} ${Math.ceil(p[k]-g.time)}s</span>`).join('')
+    if(shadow)shadow.textContent=p.shadowReady>g.time?Math.ceil(p.shadowReady-g.time):'Shadow'
+    $('#buffs').innerHTML=['azure','crimson','enchant','hiddenUntil','fade'].filter(k=>p[k]>g.time)
+      .map(k=>`<span class="${k}">${k==='hiddenUntil'?'Stealth':k} ${Math.ceil(p[k]-g.time)}s</span>`).join('')
     $('#status').textContent=!p.hp?'Respawn in '+Math.ceil(p.deadUntil-g.time):p.recall?'Recalling · '+Math.ceil(p.recall-g.time):g.until>g.time?g.message:''
   }
   frame(last)

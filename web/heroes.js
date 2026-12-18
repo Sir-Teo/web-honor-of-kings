@@ -16,7 +16,19 @@ export const heroes=[
   {id:106,cdStep:[.2,.4,3.5],mana:640,cost:[30,70,120],name:'Xiao Qiao',role:'Mage',lane:'Mid Lane',hp:3120,atk:145,range:9,
    skills:[['Blossoming Fan',5,'Throw a fan that strikes on the way out and back. Skill hits grant movement speed.'],['Honeysweet Breeze',10,'Summon a whirlwind that launches nearby enemies for 1.5 seconds.'],['Meteor Storm',35,'Rain meteors for 6 seconds, prioritizing heroes. Each enemy can be struck four times.']]},
   {id:109,cdStep:[.2,.4,1.5],mana:640,cost:[40,70,120],name:'Daji',role:'Mage',lane:'Mid Lane',hp:3200,atk:145,range:9,
-   skills:[['Soul Impact',5,'Send a blast through enemies. Skill hits weaken magic defense for 3 seconds, stacking up to three times.'],['Strike a Pose',10,'Charm a nearby enemy, stunning them for 1.5 seconds.'],['Heartbreaker',15,'Release five hearts at nearby enemies. Repeat hits on one target deal half damage.']]}
+   skills:[['Soul Impact',5,'Send a blast through enemies. Skill hits weaken magic defense for 3 seconds, stacking up to three times.'],['Strike a Pose',10,'Charm a nearby enemy, stunning them for 1.5 seconds.'],['Heartbreaker',15,'Release five hearts at nearby enemies. Repeat hits on one target deal half damage.']]},
+  {id:152,cdStep:[.2,.4,4],mana:640,cost:[30,60,100],name:'Wang Zhaojun',role:'Mage',lane:'Mid Lane',hp:3120,atk:145,range:9,
+   skills:[['Shattered Ice',5,'Burst ice in an area to chill enemies. Every third attack launches icicles.'],['Frigid Prison',9,'Freeze enemies after a delay. Frozen targets take extra damage from you.'],['Winter Is Here',40,'Summon a snowstorm for 5 seconds and refresh your ice shield.']]},
+  {id:123,cdStep:[0,.5,5],mana:0,cost:[0,0,0],name:'Lu Bu',role:'Fighter',lane:'Clash Lane',hp:4200,atk:185,range:4,
+   skills:[['Impaling Thrust',5,'Sweep your halberd. Hit a hero to enchant it for 8 seconds, dealing true damage and healing on attacks.'],['Souleater',8.5,'Slow enemies and gain a shield from up to three souls. The shield gradually restores health.'],['Tremble, Mortals',50,'Leap into battle and launch enemies. Gain defenses inside your ring and slow enemies on its edge.']]},
+  {id:112,cdStep:[.3,.6,3.5],mana:600,cost:[40,70,80],name:'Luban No.7',role:'Marksman',lane:'Farm Lane',hp:3180,atk:174,range:10,
+   skills:[['Blowfish Grenade',7.5,'Lob a slowing grenade. After any skill or four basic attacks, fire a three-shot barrage.'],['Shark Cannon',12,'Push back nearby foes and fire a rocket that explodes on the first enemy hero.'],['Air Support',35,'Call an airship to bomb enemies along its path for 14 seconds.']]},
+  {id:114,cdStep:[.6,.3,5],mana:520,cost:[50,40,100],name:'Liu Shan',role:'Tank',lane:'Roaming',hp:4500,atk:180,range:3.4,
+   skills:[['Overcharge!',9,'Gain speed and a shield. Slam enemies into the air on your next attack. Skills damage towers and repair your mech.'],['Robo Smash',7.5,'Claw enemies in front of you. Stuns enemies and disrupts towers.'],['Take It for a Spin',40,'Spin your arms for 3 seconds to damage and slow nearby enemies.']]},
+  {id:117,cdStep:[.2,.3,4],mana:520,cost:[30,40,70],name:'Wuyan',role:'Fighter',lane:'Clash Lane',hp:4070,atk:182,range:3.5,
+   skills:[['Storm and Stress',5,'Dash and empower your next strike to slow enemies. Hits can petrify a target once every 8 seconds.'],['Shock and Awe',7,'Slam your hammer. Targets in the center take 50% more damage.'],['Hurricane Hammer',40,'Spin for 3.2 seconds, gaining shields and speed. Deal extra damage at the edge.']]},
+  {id:153,cdStep:[0,.4,3],mana:480,cost:[30,60,80],name:'Gao Changgong',role:'Assassin',lane:'Jungle',hp:3460,atk:196,range:3.3,
+   skills:[['Split',5,'Slash nearby foes and strike one again. Use Shadow in battle to enter stealth.'],['Sling',8,'Mark and slow enemies with a dagger. A follow-up hit stuns and heals you. Marks detonate after 3 seconds.'],['Strike',24,'Leave stealth and dash through enemies, dealing physical damage.']]}
 ]
 export function teamFor(pick){
   const roster=new Map([[pick.lane,pick]])
@@ -24,7 +36,7 @@ export function teamFor(pick){
   return [...roster.values()]
 }
 export const art=h=>'./assets/'+h.id+'.png'
-export const action=(h,i)=>h.id===167&&i===1?'Spell2_1':h.id===142&&i===2?'Spell3_1':h.id===105&&i===2?'Spell3_Suit':'Spell'+(i+1)
+export const action=(h,i)=>h.id===114&&i===0?'Spell1_start':h.id===167&&i===1?'Spell2_1':[123,142].includes(h.id)&&i===2?'Spell3_1':h.id===105&&i===2?'Spell3_Suit':'Spell'+(i+1)
 
 export function skillIcon(h,i){
   if([105,142,169,538].includes(h.id)||h.id===106&&i<2)

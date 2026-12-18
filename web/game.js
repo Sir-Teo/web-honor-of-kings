@@ -1,3 +1,5 @@
+import {castKit,iceShield,mechHit,dist} from './kits.js'
+export {dist}
 import {commonSkills,recommended} from './common.js'
 import {purchase,autoBuy} from './equipment.js'
 import {open,travel,waypoint} from './nav.js'
@@ -8,7 +10,6 @@ export const lanes=[
   [[10,90],[19,81],[31,69],[41,59],[50,50],[59,41],[69,31],[81,19],[90,10]],
   [[10,90],[25,95],[47,95],[73,95],[90,90],[96,69],[96,43],[95,25],[90,10]]
 ].map(path=>path.map(([x,y])=>({x,y})))
-export const dist=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y)
 export function unit(x,y){
   const d=Math.hypot(x,y)||1
   return {x:x/d,y:y/d}
@@ -21,7 +22,7 @@ const reverse=v=>({x:-v.x,y:-v.y})
 const alive=u=>u.hp>0
 const home=t=>lanes[1][8*t]
 const buildings=u=>u.kind==='tower'||u.kind==='base'
-const laneFor={106:1,109:1,166:0,142:1,169:2,105:2,538:0,174:2,167:0}
+const laneFor={152:1,123:0,112:2,114:2,117:0,153:0,106:1,109:1,166:0,142:1,169:2,105:2,538:0,174:2,167:0}
 export class Match{
   constructor(pick,settings={},onSound=null){
     this.onSound=onSound
@@ -48,6 +49,7 @@ export class Match{
           mana:hero.mana,maxMana:hero.mana,spirit:0,combatUntil:0,
           ranks:[1,0,0],points:0,autoAt:0,gold:300,level:1,xp:0,kills:0,deaths:0,assists:0,damage:0,attackers:new Map(),bag:[],cd:[0,0,0],drain:0,haste:1,
           shield:0,shieldUntil:0,ult:0,recall:0,action:'Idle',busy:0,retreat:false})
+        if(hero.id===152)iceShield(u)
         if(!team&&!i)this.player=u
       })
     }
@@ -99,9 +101,25 @@ export class Match{
   enemies(u,r,p=u){
     return this.units.filter(v=>alive(v)&&u.team!==v.team&&(!v.buff||u.hero&&!v.returning)&&dist(v,p)<=r)
   }
+  shadow(u){
+    const t=this.time
+    if(u.hero.id!==153||!alive(u)||u.shadowReady>t||u.stun>t||u.silence>t)return false
+    u.shadowReady=t+24;u.fade=t+1.5;u.recall=0
+    return true
+  }
+  reveal(u){
+    u.fade=0
+    if(u.hiddenUntil){
+      u.hiddenUntil=0;u.frenzy=this.time+5;u.detected=0
+    }
+  }
+  concealed(u,team){
+    return u.team!==team&&u.hiddenUntil>this.time&&!(u.revealed>this.time)
+  }
   target(u,r){
     let best=null,cost=Infinity
     for(const v of this.enemies(u,r)){
+      if(this.concealed(v,u.team))continue
       if(buildings(v)&&this.locked(v))continue
       if(v.buff&&u!==this.player&&u.camp!==v)continue
       const mode=u===this.player?this.settings.target:null
@@ -136,10 +154,25 @@ export class Match{
       if(!this.enemies(v,12).some(x=>x.kind==='minion'))damage*=.18
     }
     if(v.siege&&u.kind==='tower')damage*=.65
+    const t=this.time
+    if(u.hero?.id===123&&u.enchant>t&&!buildings(v))pure=true
+    if(v.arena?.until>t&&dist(v,v.arena.center)<=6&&!pure)damage*=.8
+    if(u.hero?.id===117&&!buildings(v)&&!(v.stoneUntil>t||v.indomitable>t)&&this.sample([true,false])){
+      v.stun=Math.max(v.stun,t+.75);v.stoneUntil=t+8
+    }
+    if(v.dagger?.owner===u&&!v.dagger.triggered){
+      v.dagger.triggered=true
+      if(!(v.indomitable>t))v.stun=Math.max(v.stun,t+1)
+      if(alive(u))u.hp=Math.min(u.max,u.hp+350)
+    }
+    if(u.hero?.id===152){
+      u.combatUntil=t+5
+      if(v.frozen>t)damage+=150+.2*(u.magic||0)
+    }
     if(v.bonus&&!pure){
       const defense=(magic?v.bonus.resist:v.bonus.armor)||0
       const pierce=(magic?u.bonus?.penetration:u.bonus?.pierce)||0
-      damage*=600/(600+defense*(1-pierce/100))
+      damage*=600/(600+defense*(1-Math.max(pierce/100,u.hero?.id===123?.35:0)))
     }
     if(magic&&v.captivated>this.time)damage*=1+v.stacksMagic*.06
     if(u.hero?.id===105&&alive(u)){
@@ -154,6 +187,17 @@ export class Match{
       v.recall=0
       const block=Math.min(v.shield,damage)
       v.shield-=block;damage-=block
+      if(v.hero.id===152){
+        v.combatUntil=t+5
+        if(block&&!magic&&!pure&&!buildings(u)&&!(u.indomitable>t))u.slow=t+2
+        if(block&&!v.shield)this.later(v,.01,()=>{
+          this.effect('ring',v,v,'#8addff',.45,4)
+          for(const e of this.enemies(v,4))if(!buildings(e)){
+            if(!(e.indomitable>this.time))e.slow=this.time+2
+            this.hurt(v,e,400+.75*(v.magic||0),true)
+          }
+        })
+      }
       if(u.hero&&damage>0){
         u.damage+=Math.min(v.hp,damage)
         v.attackers.set(u,this.time)
@@ -165,7 +209,7 @@ export class Match{
     const leech=magic?u.vamp:u.drain
     if(leech&&!pure&&alive(u)&&!buildings(v))u.hp=Math.min(u.max,u.hp+dealt*leech)
     if(alive(v))return
-    v.life++;v.captivated=0;v.mark=null;v.burn=null
+    v.life++;this.reveal(v);v.dagger=null;v.captivated=0;v.mark=null;v.burn=null
     if(v.buff){
       this.cue(v,v.buff+"-dead")
       v.deadUntil=this.time+90
@@ -212,7 +256,41 @@ export class Match{
     u.next=t+u.interval*(u.frenzy>t?.65:1)/(u.spirit===100?1.3:1)
     u.action='Atk1';u.busy=t+.5
     if(u.hero||u.buff)this.cue(u,(u.buff||u.hero.id)+'-attack')
+    if(u.hero?.id===153)this.reveal(u)
+    if(u.slam>t){
+      u.slam=0
+      this.effect('ring',v,v,'#ffe5ad',.45,3)
+      for(const e of this.enemies(u,3,v))mechHit(this,u,e,350+1.22*u.atk,true)
+      return
+    }
+    if(u.hero?.id===112){
+      u.hits=(u.hits||0)+1
+      if(u.barrage||u.hits>=5){
+        u.barrage=false;u.hits=0
+        const start=pos(u),a=u.face
+        for(let n=0;n<3;n++)this.later(u,n*.15,()=>{
+          this.effect('line',start,shift(start,a,12),'#ffe598',.18,1)
+          for(const e of this.enemies(u,12,start)){
+            const x=e.x-start.x,y=e.y-start.y
+            if(x*a.x+y*a.y>=0&&Math.abs(x*a.y-y*a.x)<1.3)
+              this.hurt(u,e,e.hero?70+e.max*.045:120+.5*u.atk)
+          }
+        })
+        return
+      }
+    }
     let power=u.atk
+    if(u.hammer>t){
+      u.hammer=0;power+=250
+      if(!buildings(v)&&!(v.indomitable>t))v.slow=t+2
+    }
+    if(u.hero?.id===152){
+      u.hits=(u.hits||0)+1
+      if(u.hits%3===0){
+        for(let n=0;n<3;n++)this.shots.push({u,v,life:v.life,...pos(u),speed:32-n*5,damage:60+.12*(u.magic||0),ice:true})
+        return
+      }
+    }
     if(u.bonus?.crit&&!buildings(v)){
       u.critCharge=(u.critCharge||0)+u.bonus.crit
       if(u.critCharge>=100){power*=2;u.critCharge-=100}
@@ -300,7 +378,7 @@ export class Match{
         }
         break
       case 'cleanse':
-        Object.assign(u,{stun:0,silence:0,slow:0,chill:0,burn:null,mark:null,captivated:0,
+        Object.assign(u,{stun:0,silence:0,slow:0,chill:0,frozen:0,dagger:null,burn:null,mark:null,captivated:0,
           indomitable:Math.max(u.indomitable||0,t+1.5)})
         this.effect('ring',u,u,'#abedff',.5,3)
         break
@@ -315,7 +393,7 @@ export class Match{
     const t=this.time
     if(!alive(u)||u.stun>t||u.silence>t||u.cd[i]>t||u.beam>t||!u.ranks[i])return false
     const id=u.hero.id
-    const nearby=()=>this.enemies(u,11).filter(e=>!buildings(e))
+    const nearby=()=>this.enemies(u,11).filter(e=>!buildings(e)&&!this.concealed(e,u.team))
     const target=id===109&&i?nearby().sort((a,b)=>{
       const priority=e=>(e.hero?-12:0)+dist(u,e)
       return priority(a)-priority(b)
@@ -331,6 +409,7 @@ export class Match{
       if(u===this.player)this.notice('Not enough mana')
       return false
     }
+    if(id===153)this.reveal(u)
     u.mana-=u.hero.cost[i]
     this.cue(u,id+'-'+i)
     if(id===105&&i===2){
@@ -357,6 +436,7 @@ export class Match{
         e.stacksMagic=e.captivated>this.time?Math.min(3,e.stacksMagic+1):1
         e.captivated=this.time+3
       }
+      if(id===152)e.revealed=this.time+2
       if(id===106)u.breeze=Math.max(u.breeze||0,this.time+2)
       return true
     }
@@ -385,6 +465,9 @@ export class Match{
     const shield=(amount,duration)=>{u.shield=amount;u.shieldUntil=t+duration}
     const range=Math.min(9,aim?9:target?dist(u,target):9)
     switch(id){
+      default:
+        castKit(this,u,i,{start,v,range,shift,hit,burst,line,dash,shield,color,power})
+        break
       case 109:
         if(!i)line(15,1.9,3.25)
         if(i===1){
@@ -568,7 +651,9 @@ export class Match{
       if(!alive(s.v)||s.v.life!==s.life){s.done=true;continue}
       if(dist(s,s.v)<=s.speed*dt){
         const v=s.v
-        this.hurt(s.u,v,s.damage)
+        this.hurt(s.u,v,s.damage,!!s.ice)
+        if(s.ice&&!buildings(v)&&!(v.indomitable>t))v.slow=t+2
+        if(s.u.enchant>t&&alive(s.u)&&!buildings(v))s.u.hp=Math.min(s.u.max,s.u.hp+80)
         if(s.u.crimson>t&&alive(v)&&!buildings(v)&&!v.returning&&!(v.invulnerable>t||v.immune>t)){
           if(!(v.indomitable>t)){v.chillStacks=v.chill>t?2:1;v.chill=t+2}
           v.burn={owner:s.u,next:v.burn?.next??t+1,left:2}
@@ -608,6 +693,19 @@ export class Match{
         }
         if(!alive(u))continue
         if(t>u.shieldUntil)u.shield=0
+        if(u.hero.id===152&&!u.shield&&u.combatUntil<=t)iceShield(u)
+        if(u.hero.id===117&&!(u.earth>t)){
+          u.shield=Math.max(u.shield,300+.08*(u.max-u.hero.hp))
+          u.shieldUntil=t+3;u.earth=t+3
+        }
+        if(u.hero.id===153){
+          if(u.fade&&t>=u.fade){u.fade=0;u.hiddenUntil=t+30;u.breeze=t+5}
+          if(u.hiddenUntil){
+            const near=this.enemies(u,5).some(e=>e.hero)
+            u.detected=near?(u.detected||t):0
+            if(t>=u.hiddenUntil||u.detected&&t-u.detected>=3)this.reveal(u)
+          }
+        }
         if(u.recall&&t>=u.recall){Object.assign(u,u.spawn);u.recall=0}
         const fountain=dist(u,home(u.team))<8
         if(u.maxMana){
