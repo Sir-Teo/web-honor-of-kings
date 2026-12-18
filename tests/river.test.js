@@ -129,7 +129,7 @@ test('Storm Awakening gives gold, independent shields and timed lightning withou
   const d=g.add(1,'tower',p,1000,0,0)
   d.next=Infinity
   g.tick(.1)
-  assert.equal(e.hp,e.max*.95)
+  assert.ok(Math.abs(e.hp-e.max*.95)<1e-8)
   assert.equal(m.hp,800)
   assert.equal(d.hp,1000)
   assert.ok(e.slow>g.time)

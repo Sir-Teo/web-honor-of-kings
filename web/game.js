@@ -1,4 +1,4 @@
-import {baseDefense,pageFor,bonuses} from './arcana.js'
+import {pageFor,bonuses} from './arcana.js'
 import {advanceHalberd,basicRecovery,arenaDefense} from './lu-bu.js'
 import {iceShield,iceDamage,chill,frostPenalty} from './zhaojun.js'
 import {firstWave,waveInterval,deployWave} from './waves.js'
@@ -68,16 +68,15 @@ export class Match{
         const spawn=shift(home(team),unit(team?-1:1,team?1:-1),6)
         spawn.x+=(i-2)*1.6;spawn.y+=(i-2)*1.6
         const u=this.add(team,'hero',spawn,hero.hp,hero.atk,hero.range)
-        Object.assign(u,{hero,lane,spawn,common:recommended(hero),commonReady:0,speed:hero.range>5?6.9:7.5,interval:.76,
+        Object.assign(u,{hero,lane,spawn,common:recommended(hero),commonReady:0,
           mana:hero.mana,maxMana:hero.mana,spirit:0,combatUntil:0,
           ranks:[1,0,0],points:0,autoAt:0,gold:300,level:1,xp:0,kills:0,deaths:0,assists:0,damage:0,taken:0,structureDamage:0,attackers:new Map(),bag:[],cd:[0,0,0],drain:0,haste:1,
           shield:0,shieldUntil:0,ult:0,recall:0,recoveryReady:0,recoverUntil:0,action:'Idle',busy:0,retreat:false})
         if(settings.arcana){
-          u.baseDefense=baseDefense
           u.arcana=pageFor(hero,!team&&!i?settings.arcana:null)
           u.arcanaStats=bonuses(u.arcana)
-          refreshGear(u)
         }
+        refreshGear(u)
         if(hero.id===152)iceShield(u)
         if(!team&&!i)this.player=u
       })
@@ -1175,12 +1174,9 @@ export class Match{
         if(u.summonUntil&&(!u.hp||t>=u.summonUntil||u!==this.player&&t>=u.summonUntil-57))deployNearest(this,u)
         u.gold+=dt*3;u.xp+=dt*4
         if(u.xp>=120+u.level*20&&u.level<15){
-          u.xp-=120+u.level*20;u.level++;u.max+=230;u.atk+=14
-          const capacity=u.hero.mana?Math.round(u.hero.mana*(1+(u.level-1)/14))+(u.bonus?.mana||0):0
-          if(alive(u)){u.hp+=230;u.mana+=capacity-u.maxMana}
-          u.maxMana=capacity
+          u.xp-=120+u.level*20;u.level++
+          refreshGear(u)
           if(!u.points)u.autoAt=t+6
-          if(u.roam?.aura)refreshGear(u)
           u.points++
           if(u===this.player)this.notice('Level '+u.level+' · Upgrade a skill')
 
@@ -1207,7 +1203,7 @@ export class Match{
         if(t>u.shieldUntil)u.shield=0
         if(u.hero.id===152&&!u.shield&&u.combatUntil<=t)iceShield(u)
         if(u.hero.id===117&&!(u.earth>t)){
-          u.shield=Math.max(u.shield,300+.08*(u.max-u.hero.hp))
+          u.shield=Math.max(u.shield,300+.08*(u.bonus?.health||0))
           u.shieldUntil=t+3;u.earth=t+3
         }
         if(u.hero.id===153){

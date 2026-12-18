@@ -33,7 +33,7 @@ export function spearAttack(g,u,target){
   const t=g.time,n=spearCount(u,t),v=u.face
   u.stacks=0
   for(const i of [0,1])u.cd[i]=Math.max(t,u.cd[i]-1.5)
-  const speed=1+(u.bonus?.speed||0)/200
+  const speed=1+((u.baseSpeed||0)+(u.bonus?.speed||0))/200
   u.next=t+.76/speed
   u.busy=t+.68/speed
   u.action=['','Spell4_Run','Spell5','Spell6'][n]

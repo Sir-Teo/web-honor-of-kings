@@ -98,6 +98,7 @@ test('shields move with Arthur and stop hitting after he dies',()=>{
   g.tick(1)
   assert.equal(v.hp,after)
   u.x=54
+  v.level=15 // Keep the fixed 5000 HP target from leveling on the kill.
   g.hurt(v,u,10000)
   g.tick(1)
   assert.equal(v.max-v.hp,5000-after)

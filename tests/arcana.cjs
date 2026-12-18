@@ -43,7 +43,7 @@ async function main(){
       const stats=await p.textContent('.pauseMenu dl')
       assert.match(stats,/Fate9 × Lv. 5/)
       assert.match(stats,/Longevity10 × Lv. 5/)
-      assert.match(stats,/Health\d+ \/ 5753/)
+      assert.match(stats,/Health\d+ \/ 5281/)
       assert.deepEqual(errors,[])
       console.log(width,height,'mixed Arcana page, cancel, reload, match stats OK')
       await p.close()

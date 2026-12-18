@@ -1,6 +1,4 @@
 // Level 5 values. Keep the order stable because saved pages store counts by index.
-// Starting defenses for a prepared 5v5 hero, separate from bonus stats.
-export const baseDefense={armor:150,resist:75}
 export const colors=['Red','Blue','Green']
 export const arcana=[
   ['Fate',{speed:1,health:33.7,armor:2.3}],

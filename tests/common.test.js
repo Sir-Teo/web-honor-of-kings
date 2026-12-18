@@ -38,7 +38,7 @@ test('Heal restores health and grants movement to nearby living allies only',()=
   b.hp=0;c.x+=15
   assert.ok(g.useCommon(p))
   for(const v of [p,a]){
-    assert.equal(v.hp,v.max*.65)
+    assert.ok(Math.abs(v.hp-v.max*.65)<1e-8)
     assert.equal(v.healSpeed,2)
   }
   assert.equal(b.hp,0)

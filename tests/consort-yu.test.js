@@ -57,7 +57,8 @@ test('attack speed tiers shorten the charge and add bolts with diminishing hits'
     assert.ok(u.vaultSpeed>g.time)
     assert.equal(v.max-v.hp,340+(tier?204:0)+68*Math.max(0,tier-1))
     assert.ok(g.cast(u,0,aim))
-    assert.equal(u.oak.rate,1+.2*tier)
+    // Base 10%, Winds 12.5% and the vault buff 20% cross the next threshold.
+    assert.equal(u.oak.rate,1+.2*Math.min(5,tier+1))
   }
 })
 test('Vaulting Shot ignores minions, respects aim, and cannot hit another life',()=>{
@@ -76,9 +77,9 @@ test('Vaulting Shot ignores minions, respects aim, and cannot hit another life',
 test('Protecting Winds plus equipment can cross a speed threshold',()=>{
   const {g,u}=setup()
   u.bonus={speed:15}
-  assert.equal(yuSpeed(u,0),.275)
+  assert.equal(yuSpeed(u,0),.375)
   assert.ok(g.cast(u,1))
-  assert.equal(yuSpeed(u,0),.4)
+  assert.equal(yuSpeed(u,0),.5)
   assert.ok(g.cast(u,2,aim))
   assert.equal(u.vault.bolts,2)
 })

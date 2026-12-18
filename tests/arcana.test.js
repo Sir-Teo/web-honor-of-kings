@@ -26,14 +26,14 @@ test('pages are locked at spawn and persist through a purchase, sale and level u
   const g=new Match(heroes[0],{arcana:{166:page}}),p=g.player
   page[8]=0
   assert.equal(p.arcana[8],7)
-  assert.equal(p.atk,222.6)
+  assert.equal(p.atk,207.6)
   assert.ok(g.heroes.every(h=>h.arcana.length===30))
   assert.ok(purchase(p,indexOf(1111)))
-  assert.equal(p.atk,242.6)
+  assert.equal(p.atk,227.6)
   sell(p,0)
-  assert.equal(p.atk,222.6)
+  assert.equal(p.atk,207.6)
   p.xp=140;g.tick(1/30)
-  assert.equal(p.atk,236.6)
+  assert.equal(p.atk,220.6)
   assert.equal(p.bonus.physicalPierce,89.2)
 })
 test('flat pierce is distinct from percentage pierce and cannot make defense negative',()=>{

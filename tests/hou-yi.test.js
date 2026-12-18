@@ -20,7 +20,7 @@ test('Chastising Shot stacks on impact, accelerates attacks and expires after th
   for(let i=0;i<3;i++){
     g.attack(p,e)
     assert.equal(stacks(p,g.time),i)
-    assert.ok(Math.abs(p.next-g.time-.76/(1+.02*i))<1e-6)
+    assert.ok(Math.abs(p.next-g.time-.76/(1.1+.02*i))<1e-6)
     step(24)
     assert.equal(stacks(p,g.time),i+1)
   }

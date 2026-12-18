@@ -1,3 +1,4 @@
+import {attributes} from './progression.js'
 // Slots store catalogue indices. The first six keep existing saved preferences valid.
 // Recipes use item IDs so new items can be added without renumbering components.
 const catalog=[
@@ -138,17 +139,20 @@ function equip(u,bag){
     if(gear.tier===3)total.cdr=(total.cdr||0)+.2*u.hunts
   }
   const {attack=0,magic=0,amplify=0,move=0,swift=0,speed=0,health=0,mana=0,cdr=0,drain=0,vamp=0}=total
-  const max=u.hero.hp+(u.level-1)*230+Math.round(health)+(u.armorHealth||0)
-  const maxMana=u.hero.mana?Math.round(u.hero.mana*(1+(u.level-1)/14))+mana:0
+  const base=attributes(u.hero,u.level)
+  if(u.arcana)u.baseDefense={armor:base.armor,resist:base.resist}
+  u.baseSpeed=base.speed
+  const max=base.hp+Math.round(health)+(u.armorHealth||0)
+  const maxMana=u.hero.mana?base.mana+mana:0
   if(u.hp)u.hp=Math.min(max,u.hp+Math.max(0,max-u.max))
   u.mana=Math.min(maxMana,u.mana+Math.max(0,maxMana-u.maxMana))
   u.ripper=bag.some(i=>items[i].id===1136)
   if(!u.ripper)u.stormStrike=0
   u.bag=bag;u.max=max;u.maxMana=maxMana;u.bonus=total
-  u.atk=u.hero.atk+(u.level-1)*14+attack
+  u.atk=base.atk+attack
   u.magic=magic*(1+amplify/100)
-  u.speed=((u.hero.range>5?6.9:7.5)+move/50)*(1+swift/100)
-  u.interval=.76/(1+speed/100)
+  u.speed=((base.move+move)/50)*(1+swift/100)
+  u.interval=.76/(1+(base.speed+speed)/100)
   u.haste=1-Math.min(40,cdr)/100
   u.drain=drain/100;u.vamp=vamp/100
 }

@@ -50,7 +50,7 @@ test('boots upgrade in place and reject duplicates',()=>{
   assert.equal(purchase(p,indexOf(1422)),false)
   sell(p,0)
   assert.equal(p.haste,1)
-  assert.equal(p.speed,7.5)
+  assert.equal(p.speed,7.7)
 })
 test('mana equipment survives a level and selling health does not revive',()=>{
   const g=new Match(heroes[1]),p=g.player

@@ -313,7 +313,7 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
       castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,color})
       break
     case 114:
-      if(!i){shield(650+.16*(u.max-u.hero.hp),3);u.hasteUntil=t+3;u.slam=t+4}
+      if(!i){shield(650+.16*(u.bonus?.health||0),3);u.hasteUntil=t+3;u.slam=t+4}
       if(i===1){
         ring(u,5)
         for(const e of g.enemies(u,5))if(front(u,e,v)>.45*dist(u,e))mechHit(g,u,e,power*3,true)
@@ -337,7 +337,7 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
         u.breeze=t+3.2
         for(let j=0;j<8;j++)after(.4*j,()=>{
           ring(u,5)
-          if(j<4){u.shield+=80+40*(u.ranks[2]-1);u.shieldUntil=t+4}
+          if(j<4){u.shield+=80+40*(u.ranks[2]-1)+.03*(u.bonus?.health||0);u.shieldUntil=t+4}
           for(const e of area(u,5))hit(e,dist(u,e)>3?2.25:1.5)
         })
       }

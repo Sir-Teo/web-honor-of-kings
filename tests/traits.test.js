@@ -55,6 +55,6 @@ test('Gao gains speed toward visible heroes only and gains attack speed when Sha
   assert.equal(pursuit(g,u,{x:1,y:0}),1.3)
   u.hiddenUntil=30
   g.attack(u,e)
-  assert.equal(u.next,u.interval/1.6)
+  assert.ok(Math.abs(u.next-.76/(1.05+.6))<1e-8)
   assert.equal(u.shadowSpeed,5)
 })

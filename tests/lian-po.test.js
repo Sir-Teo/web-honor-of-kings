@@ -92,6 +92,7 @@ test('mid-combo Burst Ram redirects the remaining blows and death cancels queued
   g.tick(.45)
   assert.equal(e.hp,hp)
   e.x=u.x
+  e.level=15 // Keep the fixed 5000 HP target from leveling on the kill.
   g.hurt(e,u,30000)
   g.tick(1.5)
   assert.equal(e.max-e.hp,5000-hp)
