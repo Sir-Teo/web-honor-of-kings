@@ -1,0 +1,182 @@
+{
+  "button": [
+    "ba97ef9088d629ce",
+    "Play_G114_ChapterSystem_SFX_Button",
+    627783540
+  ],
+  "select": [
+    "42d6722ff0f39934",
+    "Play_G82_UI_Selection",
+    369774514
+  ],
+  "start": [
+    "ba97ef9088d629ce",
+    "Play_Login_StartGame",
+    466095261
+  ],
+  "clear": [
+    "42d6722ff0f39934",
+    "Play_UI_Mission_Clear",
+    691665573
+  ],
+  "revive": [
+    "e3dba42ed1cd7c75",
+    "Play_Revive",
+    791429474
+  ],
+  "gold": [
+    "e3dba42ed1cd7c75",
+    "Play_ingame_gold_small",
+    1041845293
+  ],
+  "kill": [
+    "e3dba42ed1cd7c75",
+    "Play_ingame_gold_hero_normal",
+    597851847
+  ],
+  "large": [
+    "e3dba42ed1cd7c75",
+    "Play_ingame_gold_large",
+    478732997
+  ],
+  "azure-attack": [
+    "e3dba42ed1cd7c75",
+    "Play_V112_BlueBuff_Attack",
+    248114226
+  ],
+  "azure-dead": [
+    "e3dba42ed1cd7c75",
+    "Play_V112_BlueBuff_Dead",
+    820823899
+  ],
+  "azure-born": [
+    "e3dba42ed1cd7c75",
+    "Play_V112_BlueBuff_Born",
+    734272533
+  ],
+  "crimson-attack": [
+    "e3dba42ed1cd7c75",
+    "Play_V112_RedBuff_Attack",
+    227338391
+  ],
+  "crimson-dead": [
+    "e3dba42ed1cd7c75",
+    "Play_V112_RedBuff_Dead",
+    394610686
+  ],
+  "crimson-born": [
+    "e3dba42ed1cd7c75",
+    "Play_V112_RedBuff_Born",
+    368379065
+  ],
+  "105-attack": [
+    "79b186710bb8202a",
+    "Play_LianPo_Attack",
+    848196942
+  ],
+  "105-0": [
+    "79b186710bb8202a",
+    "Play_LianPo_Skill_A",
+    692987128
+  ],
+  "105-1": [
+    "79b186710bb8202a",
+    "Play_LianPo_Skill_B",
+    271712961
+  ],
+  "105-2": [
+    "79b186710bb8202a",
+    "Play_LianPo_Skill_C_1",
+    670089519
+  ],
+  "105-3": [
+    "79b186710bb8202a",
+    "Play_LianPo_Skill_C_2",
+    361188655
+  ],
+  "105-4": [
+    "79b186710bb8202a",
+    "Play_LianPo_Skill_C_3",
+    308576179
+  ],
+  "169-attack": [
+    "aef8c5689c09cc8b",
+    "Play_HouYi_Attack",
+    123700507
+  ],
+  "169-0": [
+    "aef8c5689c09cc8b",
+    "Play_HouYi_Skill_A",
+    751091754
+  ],
+  "169-1": [
+    "aef8c5689c09cc8b",
+    "Play_HouYi_Skill_B",
+    21001020
+  ],
+  "169-2": [
+    "aef8c5689c09cc8b",
+    "Play_HouYi_Skill_C",
+    422471591
+  ],
+  "538-attack": [
+    "b7ef094b852525bd",
+    "Play_YunYing_Attack",
+    383534112
+  ],
+  "538-0": [
+    "b7ef094b852525bd",
+    "Play_YunYing_Skill_A",
+    344203652
+  ],
+  "538-1": [
+    "b7ef094b852525bd",
+    "Play_YunYing_Skill_B_2",
+    20932024
+  ],
+  "538-2": [
+    "b7ef094b852525bd",
+    "Play_YunYing_Skill_C_1",
+    263226747
+  ],
+  "538-3": [
+    "b7ef094b852525bd",
+    "Play_YunYing_Skill_C_2",
+    313787981
+  ],
+  "142-attack": [
+    "e630c2c734bc1632",
+    "Play_MeiLin_Attack",
+    666929149
+  ],
+  "142-0": [
+    "e630c2c734bc1632",
+    "Play_MeiLin_Skill_A",
+    450666792
+  ],
+  "142-1": [
+    "e630c2c734bc1632",
+    "Play_MeiLin_Skill_B_1",
+    114375542
+  ],
+  "142-2": [
+    "e630c2c734bc1632",
+    "Play_MeiLin_Skill_C",
+    1013979812
+  ],
+  "105-select": [
+    "42d6722ff0f39934",
+    "Play_Showcase_SFX_LianPo",
+    1010487754
+  ],
+  "169-select": [
+    "42d6722ff0f39934",
+    "Play_Showcase_SFX_HouYi",
+    456658504
+  ],
+  "142-select": [
+    "42d6722ff0f39934",
+    "Play_Showcase_SFX_AnQiLa",
+    933011590
+  ]
+}

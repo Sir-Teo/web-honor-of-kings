@@ -4,3 +4,4 @@ texture2ddecoder==1.0.6
 Pillow==13.0.0
 numpy==2.5.5
 scipy==1.18.1
+av==19.1.0

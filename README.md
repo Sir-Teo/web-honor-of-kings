@@ -15,6 +15,8 @@ python3 -m venv .work/env
 .work/env/bin/python tools/navigation.py
 ```
 
+For audio, build [ww2ogg](https://github.com/hcs64/ww2ogg) and run `.work/env/bin/python tools/audio.py /path/to/ww2ogg-directory`. The directory must contain the executable and packed_codebooks_aoTuV_603.bin. The exporter checks each named Wwise event against the sound bank and records media IDs, original clip hashes and sample counts in web/assets/audio/sources.json.
+
 The unpacker walks the APK's paired package databases and decompresses segmented LZ4 payloads. The catalog records Unity object types, names, source files, path IDs and byte ranges in `.work/index`. Exported assets retain their source keys and SHA-256 hashes in `web/assets/sources.json`. Streamed textures are associated visually, so texture bindings are provisional. The APK and raw extraction cache stay outside the web server.
 
 ## Play
