@@ -1,3 +1,4 @@
+import {combatReport} from './announcements.js'
 import {bossName} from './river.js'
 import {items} from './equipment.js'
 import {art} from './heroes.js'
@@ -88,7 +89,7 @@ export function scoreboard(dialog,g,actions){
       <small>Hero’s Gorge &nbsp; · &nbsp; ${time(g.time)}</small></div>
       <strong>${g.score[1]}</strong>
     </header>
-    <nav>${['Overview','Statistics','Objectives'].map((label,i)=>`<button data-panel="${i}">${i?`<img src="assets/${i===1?'stats':'record'}.png" alt="">`:''}${label}</button>`).join('')}</nav>
+    <nav>${['Overview','Statistics','Objectives','Combat'].map((label,i)=>`<button data-panel="${i}">${i===1||i===2?`<img src="assets/${i===1?'stats':'record'}.png" alt="">`:''}${label}</button>`).join('')}</nav>
     <div class="report"></div>
     <footer>${done?'<button id="lobby">Lobby</button><button id="leave">Hero selection</button><button class="gold" id="replay">Play again</button>':'<small>Kills / Deaths / Assists</small><button class="gold" id="resume">Resume</button>'}</footer>
   </section>`
@@ -97,6 +98,7 @@ export function scoreboard(dialog,g,actions){
   function select(i){
     tabs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
     report.scrollTop=0
+    if(i===3){report.innerHTML=combatReport(g,time);return}
     if(i===2){report.innerHTML=riverReport(g)+timeline(g);return}
     const options=metrics.map(([name],j)=>`<button data-stat="${j}">${name}</button>`).join('')
     report.innerHTML=(i===1?`<div class="metric-tabs">${options}</div>`:'')+'<div class="boards"></div>'

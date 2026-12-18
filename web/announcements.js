@@ -1,0 +1,63 @@
+import {art} from './heroes.js'
+import {bossName} from './river.js'
+
+const multikills=['','','Double Kill','Triple Kill','Quadra Kill','Penta Kill']
+const side=e=>e.team===2?'neutral':e.team?'red':'blue'
+const streaks=['','','','Killing Spree','Rampage','Unstoppable','Godlike','Legendary']
+
+export function recordDefeat(g,killer,v,source,contributors){
+  const shutdown=v.streak>=3
+  v.streak=v.chainKills=0
+  const event={
+    at:g.time,team:killer?.team??source.team,killer:killer?.hero,
+    by:killer?.hero.name||(source.boss?bossName(source):source.wild?.name||(source.buff?'Golem':source.kind==='tower'?'Tower':'Minions')),
+    victim:v.hero,assists:contributors.filter(h=>h!==killer).map(h=>h.hero),
+    title:killer?'Defeated':'Executed',tier:1
+  }
+  if(killer){
+    const first=!g.firstBlood
+    g.firstBlood=true
+    // Use the credited hero even if a tower or monster landed the final hit.
+    const chained=killer.chainKills>0&&killer.chainKills<5&&g.time-killer.lastKill<=10
+    killer.chainKills=chained?killer.chainKills+1:1
+    killer.lastKill=g.time
+    if(killer.hp)killer.streak=(killer.streak||0)+1
+    const multi=multikills[killer.chainKills]
+    const spree=streaks[Math.min(7,killer.streak||0)]
+    event.title=first?'First Blood':multi||(shutdown?'Shut Down':spree||'Defeated')
+    event.tier=first||killer.chainKills>=4||killer.streak>=6?3:multi||spree||shutdown?2:1
+  }
+  g.combatLog.push(event)
+}
+
+function portrait(h){
+  return h?`<img src="${art(h)}" alt="${h.name}">`:''
+}
+
+export function announcement(el,g){
+  let shown
+  return ()=>{
+    const last=g.combatLog.at(-1)
+    const current=last&&g.time-last.at<2.6?last:null
+    if(shown===current)return
+    shown=current
+    if(!current){el.replaceChildren();return}
+    const {team,killer,victim,title,tier,by}=current
+    const tint=team===2?'purple':tier===3?'gold':tier===2?'purple':team?'red':'blue'
+    el.innerHTML=`<div class="${side(current)}" style="--tint:url(assets/notify-${tint}.png)">
+      ${portrait(killer)}<strong>${title}</strong>${portrait(victim)}
+      <small>${by} &nbsp;›&nbsp; ${victim.name}</small></div>`
+  }
+}
+
+export function combatReport(g,time){
+  if(!g.combatLog.length)return '<p class="empty-log">Hero defeats and assists will appear here.</p>'
+  return '<ol class="combat-log">'+g.combatLog.slice().reverse().map(e=>
+    `<li class="${side(e)}">
+      <time>${time(e.at)}</time>
+      <div>${portrait(e.killer)}<span>${e.by}</span></div>
+      <b>${e.title}</b>
+      <div>${portrait(e.victim)}<span>${e.victim.name}</span></div>
+      ${e.assists.length?`<small>Assists &nbsp; ${e.assists.map(h=>h.name).join(' · ')}</small>`:''}
+    </li>`).join('')+'</ol>'
+}

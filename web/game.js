@@ -1,3 +1,4 @@
+import {recordDefeat} from './announcements.js'
 import {advanceNimbus,endRecall,rideNimbus,advanceLeap,blockSkill,castWukong,staffAttack} from './wukong.js'
 import {vaultTarget,castYu,advanceYu} from './consort-yu.js'
 import {pursuit,chaseBonus,clearSlows,dryadAttack,dryadHit} from './traits.js'
@@ -37,6 +38,7 @@ const attackRange=(u,t)=>u.charge>t?chargeReach:u.hero?.id===538?(spearForms[spe
 const laneFor={'Clash Lane':0,'Mid Lane':1,'Farm Lane':2,Roaming:2,Jungle:0}
 export class Match{
   constructor(pick,settings={},onSound=null,pool=heroes){
+    this.combatLog=[];this.firstBlood=false
     this.onSound=onSound
     this.settings=settings
     this.seed=12345
@@ -485,7 +487,7 @@ export class Match{
       }
       for(const hero of contributors)if(hero!==killer)hero.assists++
       v.attackers.clear()
-      this.notice((killer?.hero.name||(u.boss?bossName(u):u.wild?.name||(u.buff?'Golem':u.kind)))+' defeated '+v.hero.name)
+      recordDefeat(this,killer,v,u,contributors)
     }else if(v.kind==='tower'){
       this.cue(v,'tower-dead')
       for(const m of this.enemies(v,v.range))if(m.kind==='minion'){

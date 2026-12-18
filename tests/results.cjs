@@ -36,6 +36,7 @@ async function main(){
       await p.tap('#resume')
       await p.evaluate(team=>{
         const g=window.match,u=g.heroes.find(h=>h.team===team)
+        g.hurt(u,g.heroes.find(h=>h.team!==team),1e6)
         for(const d of g.defenses.filter(d=>d.team!==team&&d.lane===1).reverse())g.hurt(u,d,1e6)
         g.hurt(u,g.bases[1-team],1e6)
       },winningTeam)
@@ -55,6 +56,8 @@ async function main(){
       await p.tap('[data-panel="2"]')
       assert.equal(await p.locator('.timeline li').count(),4)
       assert.match(await p.locator('.timeline li').first().textContent(),/Crystal/)
+      await p.tap('[data-panel="3"]')
+      assert.match(await p.textContent('.combat-log li'),/First Blood/)
       await p.keyboard.press('Escape')
       await p.waitForSelector('#lobby')
       if(winningTeam){

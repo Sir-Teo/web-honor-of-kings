@@ -1,3 +1,4 @@
+import {announcement} from './announcements.js'
 import {pauseMenu} from './pause.js'
 import {enemyPortraits} from './portraits.js'
 import {stacks as bowStacks} from './hou-yi.js'
@@ -56,10 +57,11 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       <button hidden class="upgrade s${i}" aria-label="Upgrade ${name}">+</button></div>`).join('')}</div>
     <button id="common" style="--icon:url(assets/skills/common-${common}.png)" aria-label="${spell.name}" title="G · ${spell.name}">${spell.name}</button><button id="recovery" aria-label="Recovery" title="H · Recover health and mana for 5s"></button><button id="recall" aria-label="Recall"></button>
     <div id="keys"><b>WASD</b> Move<br><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu${settings.portraits?'<br><b>L</b> Cycle target':''}</div>
-    </div><div id="status"></div><div id="buffs"></div>
+    </div><div id="announcement" role="status" aria-live="polite"></div><div id="status"></div><div id="buffs"></div>
     ${loading(g)}`
   let view,raf,paused=true,last=performance.now(),acc=0,mapOwner,joystick,pendingAttack,aimOwner,mouseAim
   const attackPointers=new Map(),held=new Set(),skills=[...root.querySelectorAll('.spell')]
+  const announce=announcement($('#announcement'),g)
   let recallAudio
   function stopRecall(){
     recallAudio?.abort()
@@ -423,6 +425,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(g.winner!==null){showScores();if(g.winner===0)sound('clear');return}
     if(now<nextHud)return
     nextHud=now+100
+    announce()
     if(desktop())updateVitals()
     $('#score').innerHTML=`<b>${g.score[0]}</b> &nbsp; ${time(g.time)} &nbsp; <b>${g.score[1]}</b>`
     refreshShop()

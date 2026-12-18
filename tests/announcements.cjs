@@ -1,0 +1,61 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+async function run(){
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  try{
+    for(const [width,height,hasTouch] of [[1280,720,false],[320,568,true],[390,844,true],[740,320,true]]){
+      const p=await browser.newPage({viewport:{width,height},hasTouch})
+      const errors=[]
+      p.on('pageerror',e=>errors.push(e.message))
+      p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+      p.setDefaultTimeout(7500)
+      const press=sel=>hasTouch?p.tap(sel):p.click(sel)
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await press('#play')
+      await p.evaluate(async()=>{
+        const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        Match.prototype.tick=function(dt){
+          if(!this.time){
+            window.game=this;this.bot=()=>{};this.wave=Infinity;this.defend=()=>{}
+          }
+          tick.call(this,dt)
+        }
+      })
+      await press('.confirm button')
+      await p.waitForSelector('#score b')
+      await p.evaluate(()=>{
+        game.hurt(game.heroes[1],game.heroes[5],300)
+        game.hurt(game.player,game.heroes[5],1e6)
+      })
+      await p.waitForSelector('#announcement strong')
+      assert.equal(await p.textContent('#announcement strong'),'First Blood')
+      await p.waitForTimeout(260)
+      const overlaps=await p.evaluate(()=>{
+        const r=s=>document.querySelector(s).getBoundingClientRect()
+        const a=r('#announcement>div'),b=r('#announcement small')
+        return ['#quick','#score','#status','#mini','#pause'].filter(s=>{
+          const c=r(s)
+          return c.left<a.right&&c.right>a.left&&c.top<b.bottom&&c.bottom>a.top
+        })
+      })
+      assert.deepEqual(overlaps,[],width+'x'+height+' overlapping banner: '+overlaps)
+      await p.evaluate(()=>game.hurt(game.player,game.heroes[6],1e6))
+      await p.waitForFunction(()=>document.querySelector('#announcement strong')?.textContent==='Double Kill')
+      if(hasTouch)await press('#score')
+      else await p.keyboard.press('Tab')
+      await press('[data-panel="3"]')
+      assert.equal(await p.locator('.combat-log li').count(),2)
+      assert.match(await p.locator('.combat-log li').last().textContent(),/Assists/)
+      assert.ok(await p.evaluate(()=>document.querySelector('.results').scrollWidth<=innerWidth))
+      await press('#resume')
+      await p.evaluate(()=>game.hurt(game.heroes[7],game.player,1e6))
+      await p.waitForSelector('#announcement .red')
+      assert.match(await p.textContent('#status'),/Respawn/)
+      await p.waitForSelector('#announcement:empty',{state:'attached'})
+      assert.deepEqual(errors,[])
+      console.log(width,height,'Kill banners, assists, combat log and expiry OK')
+      await p.close()
+    }
+  }finally{await browser.close()}
+}
+run().catch(error=>{console.error(error);process.exitCode=1})
