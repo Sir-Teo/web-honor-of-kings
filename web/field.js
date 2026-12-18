@@ -81,12 +81,12 @@ export async function field(root,game,report=()=>{}){
   }
   if(renderer){
     const jobs=[
-      ...['warrior0','warrior1','wizard0','wizard1','siege0','siege1','vanguard','tempest'].map(prepareMinions),
+      ...['warrior0','warrior1','wizard0','wizard1','siege0','siege1','super0','super1','vanguard','tempest'].map(prepareMinions),
       landscape(scene,map),
       ...['tower0','tower1','base0','base1'].map(async k=>props[k]=await prop(k)),
       ...[...game.heroes,...game.camps,game.sprite,game.falcon,...game.bosses,game.storm].map(async u=>{
         const id=u.buff||u.hero.id
-        const body=await loadBody(id)
+        const body=await loadBody(id,quality==='high')
         body.clips={}
         if(id===166)body.orbit=shieldOrbit(body)
         if(id===537){

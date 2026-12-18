@@ -417,5 +417,15 @@
   "sprite": {
     "Idle": "4c1f756c1ed14f40",
     "Dead": "97bb6ca525b3dd05"
+  },
+  "super0": {
+    "Idle": "5a614326085bb7a6",
+    "Run": "889bd83e9a05b65a",
+    "Atk1": "02399fac1061a627"
+  },
+  "super1": {
+    "Idle": "5a614326085bb7a6",
+    "Run": "889bd83e9a05b65a",
+    "Atk1": "02399fac1061a627"
   }
 }

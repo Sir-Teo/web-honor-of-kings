@@ -33,6 +33,8 @@ prefabs={
     'warrior1':'d74447a82546902d',
     'wizard0':'7e8206956c9321c8',
     'wizard1':'dd523d962fa07c6a',
+    'super0':'fe8935236c4ff150',
+    'super1':'2e116779fc865f97',
     'siege0':'336dd22c8124a806',
     'siege1':'53e30f51e17caf45',
     106:'c9b62650fb594ed3',

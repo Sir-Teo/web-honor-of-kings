@@ -1,9 +1,9 @@
 import * as T from './lib/three.module.min.js'
 
 const cache = new Map()
-export async function loadBody(id) {
+export async function loadBody(id,detail=false) {
   if(id===537){
-    const [base,transformed]=await Promise.all([loadBody('537'),loadBody('legacy')])
+    const [base,transformed]=await Promise.all([loadBody('537',detail),loadBody('legacy')])
     const group=new T.Group()
     group.add(base,transformed)
     group.base=base;group.transformed=transformed
@@ -11,17 +11,18 @@ export async function loadBody(id) {
     transformed.visible=false
     return group
   }
-  return (await bodyFactory(id))()
+  return (await bodyFactory(id,detail))()
 }
 
-export async function bodyFactory(id) {
-  if (!cache.has(id)) cache.set(id, Promise.all([
-    fetch('./assets/'+(id==='tempest'?'vanguard':id)+'.json').then(r=>r.json()),
+export async function bodyFactory(id,detail=false) {
+  const model=detail&&(id===538||id==='537')?id+'-detail':id
+  if (!cache.has(model)) cache.set(model, Promise.all([
+    fetch('./assets/'+(id==='tempest'?'vanguard':model)+'.json').then(r=>r.json()),
     new T.TextureLoader().loadAsync('./assets/'+id+'-body.png'),
     id===193?new T.TextureLoader().loadAsync('./assets/193-suit.png'):null,
     id===110?new T.TextureLoader().loadAsync('./assets/110-wings.png'):null
   ]))
-  const [{nodes,parts},map,suit,wings]=await cache.get(id)
+  const [{nodes,parts},map,suit,wings]=await cache.get(model)
   map.colorSpace=T.SRGBColorSpace
   if(wings)wings.colorSpace=T.SRGBColorSpace
   if(suit)suit.colorSpace=T.SRGBColorSpace

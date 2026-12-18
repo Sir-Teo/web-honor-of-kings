@@ -108,7 +108,7 @@ export class Match{
       for(let i=0;i<4;i++){
         const p=shift(start,v,6-1.65*i)
         const heavy=i===3&&siege
-        const type=heavy?'siege':i<2?'warrior':'wizard'
+        const type=heavy?(breached?'super':'siege'):i<2?'warrior':'wizard'
         const hp=heavy?(breached?2400:cannon?1800:1300):i<2?760:530
         const damage=heavy?(breached?170:cannon?140:110):i<2?65:85
         const m=this.add(team,'minion',p,hp+growth*95,damage+growth*12,heavy?7:i<2?2.2:6)

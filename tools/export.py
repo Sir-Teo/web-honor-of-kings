@@ -1,5 +1,6 @@
 """Export APK textures and compressed meshes into the web client."""
-from motion import decode
+from motion import decode,paths
+from zlib import crc32
 from rig import rig,prefabs
 import hashlib
 import json
@@ -67,7 +68,36 @@ def read_type(self,reader,file,ref):
         reader.read_int_array()
 SerializedType.__init__=read_type
 
-def mesh(name,key,hero):
+def detail_skin(hero,nodes,m,h,indices):
+    # The higher-detail models have different bone palette orders. Match
+    # Unity path hashes to the animated skeleton instead of copying indices.
+    lookup={crc32(path.encode()):key for path,key in paths(nodes)}
+    palette=[lookup.get(code) for code in m.m_BoneNameHashes]
+    missing={i for i,key in enumerate(palette) if key is None}
+    if hero==537:
+        # The standalone weapon is a detached island. In the supplied mid
+        # prefab its renderer has a null transform at this exact index.
+        _,skins=rig(source('537-detail-rig','44ce37c7561418e5'))
+        bones=skins[2294900825739133033]
+        assert missing=={i for i,k in enumerate(bones) if k=='0'}=={39}
+    else:assert not missing
+    if missing:
+        valid=[not any(w and i in missing for i,w in zip(joints,weights))
+               for joints,weights in zip(h.m_BoneIndices,h.m_BoneWeights)]
+        assert all(len({valid[i] for i in indices[n:n+3]})==1 for n in range(0,len(indices),3))
+        remap={i:j for j,i in enumerate(k for k,keep in enumerate(valid) if keep)}
+        indices=[remap[i] for i in indices if valid[i]]
+        for attr in ('m_Vertices','m_UV0','m_BoneIndices','m_BoneWeights'):
+            rows=getattr(h,attr)
+            setattr(h,attr,[rows[i] for i in remap])
+        kept=[i for i,b in enumerate(palette) if b]
+        table={i:j for j,i in enumerate(kept)}
+        h.m_BoneIndices=[[table.get(i,0) for i in row] for row in h.m_BoneIndices]
+        palette=[palette[i] for i in kept]
+        m.m_BindPose=[m.m_BindPose[i] for i in kept]
+    return palette,indices
+
+def mesh(name,key,hero,detail=False):
     nodes,skins=rig(source(str(hero)+"-rig",prefabs[hero]))
     parts=[]
     for obj in UnityPy.load(source(name,key)).objects:
@@ -81,12 +111,14 @@ def mesh(name,key,hero):
         def pack(rows):
             return [round(x,6) for row in rows for x in row]
         indices=[i for group in h.get_triangles() for tri in group for i in tri]
+        if detail:
+            skins[obj.path_id],indices=detail_skin(hero,nodes,m,h,indices)
         assert len(h.m_Vertices)==len(h.m_UV0) and max(indices)<len(h.m_Vertices)
         parts.append(dict(name=m.m_Name,bones=skins[obj.path_id],weights=pack(h.m_BoneWeights),
                           joints=pack(h.m_BoneIndices),bind=[[getattr(b,f'e{i}{j}') for i in range(4) for j in range(4)] for b in m.m_BindPose],position=pack(h.m_Vertices),uv=pack(h.m_UV0),index=indices))
         print(m.m_Name,len(h.m_Vertices),len(indices)//3,[(round(min(v),2),round(max(v),2)) for v in zip(*h.m_Vertices)])
     assert parts
-    clips=json.loads(Path('tools/clips.json').read_text())[str(hero)]
+    clips={} if detail else json.loads(Path('tools/clips.json').read_text())[str(hero)]
     for action,asset in clips.items():
         file=f'{hero}-{action.lower()}.json'
         clip=decode(source(file,asset),nodes)
@@ -145,6 +177,8 @@ def export_heroes():
         else:
             texture(f'{hero}-body.png',diffuse,256,256)
         mesh(f'{hero}.json',model,hero)
+    mesh('538-detail.json','49ba1dec3bf77b77',538,detail=True)
+    mesh('537-detail.json','02648560105065ec',537,detail=True)
     for name,key in [('gorge','bcc995552e304a9f'),('draft','5fdac7de2d8d2590'),('sky','1fece6c9ed60d48c')]:
         texture(name+'.png',key,1024,1024)
 

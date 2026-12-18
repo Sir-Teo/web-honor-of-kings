@@ -1811,6 +1811,18 @@
     "key": "f7beecb445044810",
     "sha256": "54a1458715996350c6a003efb056c06370074714a091fa8cddf47cc801cedf5d"
   },
+  "538-detail.json": {
+    "key": "49ba1dec3bf77b77",
+    "sha256": "d7fd3224d36a302701d9c2f63f90fd7ffbe2447a2e20c08fb1490f84f05cfef3"
+  },
+  "537-detail.json": {
+    "key": "02648560105065ec",
+    "sha256": "29b0592546e7765adbae6955f9a6d1626023522640cbd715c49273ef43dc5e1a"
+  },
+  "537-detail-rig": {
+    "key": "44ce37c7561418e5",
+    "sha256": "9129da24061ffc599253447007c98e92a14c489ed44b4359a5d9f794896dd699"
+  },
   "gorge.png": {
     "key": "bcc995552e304a9f",
     "sha256": "dec55f5cbedf657602b9ca2250e9a6e770231071a96b5c00cbe922950d046f95"
@@ -1822,6 +1834,54 @@
   "sky.png": {
     "key": "1fece6c9ed60d48c",
     "sha256": "a8325258e251a640876105b1d60bdaa0ff8c0e3dc629ab3dd66e5d998411554c"
+  },
+  "super0-rig": {
+    "key": "fe8935236c4ff150",
+    "sha256": "7977b684b95df8db58e04e28fa0726256bf23e8ab4bda6741ea29141dfccf48c"
+  },
+  "super0.json": {
+    "key": "586252158a0aec7e",
+    "sha256": "3ed46011a65a5066b618a10da934b77f75174d24b48f0904b779a748fa438f49"
+  },
+  "super0-idle.json": {
+    "key": "5a614326085bb7a6",
+    "sha256": "d0ddeeb04bbaabddc58a040db62c709a4ebf28756ca8986c6ed7c2744e250180"
+  },
+  "super0-run.json": {
+    "key": "889bd83e9a05b65a",
+    "sha256": "f1faa18e65f69fe29391cd9e2acc554ae4a14b9ecd91830faaacd1a9130c54dd"
+  },
+  "super0-atk1.json": {
+    "key": "02399fac1061a627",
+    "sha256": "6872895916282c145fa2145fcd211e15e88d8f4d9d7fbea27f460d4314aa66aa"
+  },
+  "super0-body.png": {
+    "key": "2410271ab66061eb",
+    "sha256": "d095632dffc794a48d4830577f545a0800e1b8b8006155d296cd57b5f9e0a3ec"
+  },
+  "super1-rig": {
+    "key": "2e116779fc865f97",
+    "sha256": "452c6bebd3cf9aaf26079bd828b5cffbbd4bfabe6b52a9ca3c74f74c5c3bec85"
+  },
+  "super1.json": {
+    "key": "cdf5f98c7f2f7ce7",
+    "sha256": "32eb513278702951b4393783dd920cf25f10b3d496aec7ff4fa54a11dc19f615"
+  },
+  "super1-idle.json": {
+    "key": "5a614326085bb7a6",
+    "sha256": "d0ddeeb04bbaabddc58a040db62c709a4ebf28756ca8986c6ed7c2744e250180"
+  },
+  "super1-run.json": {
+    "key": "889bd83e9a05b65a",
+    "sha256": "f1faa18e65f69fe29391cd9e2acc554ae4a14b9ecd91830faaacd1a9130c54dd"
+  },
+  "super1-atk1.json": {
+    "key": "02399fac1061a627",
+    "sha256": "6872895916282c145fa2145fcd211e15e88d8f4d9d7fbea27f460d4314aa66aa"
+  },
+  "super1-body.png": {
+    "key": "20932f0732e29487",
+    "sha256": "d7ee17de5c1e9af45d708a653d948d481e6b41a5987e522f118ca8b2cec07c47"
   },
   "falcon-rig": {
     "key": "9c03caff8e6ad74d",

@@ -4,6 +4,12 @@ from export import root,export_heroes,out,source,texture,sources,UnityPy,MeshHan
 
 def export_field():
     export_heroes()
+    for name,model,key in [
+        ('super0','586252158a0aec7e','2410271ab66061eb'),
+        ('super1','cdf5f98c7f2f7ce7','20932f0732e29487'),
+    ]:
+        mesh(name+'.json',model,name)
+        texture(name+'-body.png',key,128,128)
     mesh('falcon.json','5e88650d0c4ecc43','falcon')
     image=astc(source('falcon-body.png','92c294130072e744'),256,256,(8,8))
     image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).convert('RGB').save(out/'falcon-body.png')
