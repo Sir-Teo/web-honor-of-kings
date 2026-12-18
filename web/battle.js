@@ -1,3 +1,4 @@
+import {allyKeys,allyPortraits} from './allies.js'
 import {signalPanel} from './signal-ui.js'
 import {breakdown} from './recap-ui.js'
 import {arenaDefense} from './lu-bu.js'
@@ -37,6 +38,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   root.classList.toggle('desktop',matchMedia('(pointer:fine)').matches)
   root.innerHTML=`<canvas id="world"></canvas><canvas id="overlay"></canvas>
     <canvas id="mini" aria-label="Hold and drag to look around the battlefield" width="240" height="240"></canvas>
+    <div id="allies" role="group" aria-label="Teammates"></div>
     <button id="portal" hidden>Teleport</button>
     <section id="portalMap" hidden>
       <b>Select an allied tower or minion</b>
@@ -96,6 +98,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   if(signal.aborted){view.dispose();return}
   $('.loading').remove();paused=false;last=performance.now()
   const cancel=$('#cancelCast'),hint=$('#castHint')
+  const allies=allyPortraits($('#allies'),g)
   const portraits=enemyPortraits($('#portraits'),g)
   let previewSlot,dragTarget=null
   function releaseSkill(i,aim){
@@ -118,6 +121,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     stopAim()
     stopRecall()
     calls.close()
+    allies.release()
     $('#portalMap').hidden=true
     g.input.order=g.input.hover=null
     held.clear();attackPointers.clear();g.input.camera=mapOwner=joystick=pendingAttack=mouseAim=null
@@ -251,6 +255,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   }
   mini.onpointerdown=e=>{
     if(mapOwner!=null||paused)return
+    allies.release()
     mapOwner=e.pointerId;mini.setPointerCapture(mapOwner);pan(e)
   }
   mini.onpointermove=pan
@@ -370,6 +375,11 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(recapOpen())return
     if(k==='tab'||e.code==='Space'||k==='escape')e.preventDefault()
     if(e.repeat)return
+    const teammate=allyKeys.indexOf(k)
+    if(teammate>=0){
+      if(picker.hidden&&aimOwner==null)allies.follow(teammate,k)
+      return
+    }
     if(k==='p'&&!portal.hidden){portal.click();return}
     if(k==='escape'&&!picker.hidden){picker.hidden=true;return}
     if(k==='escape'&&g.portal.channel?.u===p){cancelPortal(g,p);return}
@@ -402,6 +412,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   },{signal})
   window.addEventListener('keyup',e=>{
     const k=e.key.toLowerCase()
+    allies.release(k)
     held.delete(k)
     if(paused||aimOwner!==k)return
     const i=hotkeys.indexOf(k),aim=cursor()
@@ -465,6 +476,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     }
     if(now<nextHud)return
     nextHud=now+100
+    allies.update()
     calls.draw()
     announce()
     if(desktop())updateVitals()

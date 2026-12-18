@@ -1,0 +1,101 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+
+async function run(){
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  try{
+    for(const [width,height,hasTouch] of [[1280,720,false],[320,568,true],[390,844,true],[568,320,true],[740,320,true],[844,390,true]]){
+      const p=await browser.newPage({viewport:{width,height},hasTouch})
+      const errors=[]
+      p.on('pageerror',e=>errors.push(e.message))
+      p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+      p.setDefaultTimeout(9000)
+      const press=s=>hasTouch?p.tap(s):p.click(s)
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await press('#play')
+      await p.evaluate(async()=>{
+        const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        Match.prototype.tick=function(dt){
+          if(!this.time){
+            window.game=this;this.bot=this.defend=()=>{};this.wave=Infinity
+            const [player,first,second,third,fourth]=this.heroes
+            Object.assign(first,{x:50,y:50,hp:first.max/2,ranks:[1,1,1]})
+            second.ranks[2]=1;second.cd[2]=90
+            fourth.hp=0;fourth.deadUntil=65
+            Object.assign(this.heroes[5],{x:player.x+6,y:player.y})
+          }
+          tick.call(this,dt)
+        }
+      })
+      await press('.confirm button')
+      await p.waitForSelector('#score b')
+      const team=p.locator('#allies button')
+      assert.deepEqual(await team.evaluateAll(bs=>bs.map(b=>b.dataset.state)),['ready','cooldown','locked','dead'])
+      assert.match(await team.last().textContent(),/\d+/)
+      assert.ok(await team.first().evaluate(b=>parseFloat(b.style.getPropertyValue('--health'))<60))
+      if(process.env.ALLY_CAPTURE)await p.screenshot({path:process.env.ALLY_CAPTURE+width+'.jpg'})
+      const overlap=()=>p.evaluate(()=>{
+        const a=document.querySelector('#allies').getBoundingClientRect()
+        return ['#mini','#expandMap','#score','#pause','#portraits button:not([hidden])','#quick','#announcement>div','#portal','#summon'].filter(sel=>{
+          const b=document.querySelector(sel)?.getBoundingClientRect()
+          return b?.width&&b.left<a.right&&b.right>a.left&&b.top<a.bottom&&b.bottom>a.top
+        })
+      })
+      assert.deepEqual(await overlap(),[],width+' HUD')
+      const cdp=await p.context().newCDPSession(p)
+      const touch=(type,points)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points})
+      const center=async el=>{
+        const box=await el.boundingBox()
+        return {x:box.x+box.width/2,y:box.y+box.height/2}
+      }
+      const at=await center(team.first())
+      if(hasTouch)await touch('touchStart',[at])
+      else await p.keyboard.down('7')
+      await p.waitForFunction(()=>game.input.camera===game.heroes[1])
+      await p.evaluate(()=>{game.heroes[1].x=70})
+      assert.equal(await p.evaluate(()=>game.input.camera.x),70)
+      assert.match(await p.textContent('#allies .watching span'),/Ult ready/)
+      if(hasTouch)await touch('touchEnd',[])
+      else await p.keyboard.up('7')
+      await p.waitForFunction(()=>!game.input.camera)
+      if(hasTouch){
+        const stick=await center(p.locator('#stick'))
+        const direction={...stick,x:stick.x+17,id:1}
+        await touch('touchStart',[direction])
+        await touch('touchStart',[direction,{...at,id:2}])
+        await p.waitForFunction(()=>game.input.camera===game.heroes[1]&&game.input.move.x>.9)
+        await touch('touchCancel',[])
+        await p.waitForFunction(()=>!game.input.camera&&!game.input.move.x)
+      }else{
+        await p.keyboard.down('8')
+        await p.keyboard.down('9')
+        await p.keyboard.up('8')
+        assert.ok(await p.evaluate(()=>game.input.camera===game.heroes[3]))
+        await p.keyboard.up('9')
+        await p.keyboard.down('7')
+        const map=await center(p.locator('#mini'))
+        await p.mouse.move(map.x,map.y)
+        await p.mouse.down()
+        await p.keyboard.up('7')
+        assert.ok(await p.evaluate(()=>Math.abs(game.input.camera.x-50)<1))
+        await p.mouse.up()
+        await p.waitForFunction(()=>!game.input.camera)
+      }
+      if(hasTouch)await touch('touchStart',[at])
+      else{await p.mouse.move(at.x,at.y);await p.mouse.down()}
+      await p.waitForFunction(()=>game.input.camera===game.heroes[1])
+      await p.evaluate(()=>game.hurt(game.heroes[5],game.heroes[1],1e6))
+      await p.waitForSelector('#allies button:first-child[data-state=dead]')
+      assert.ok(await p.evaluate(()=>!game.input.camera))
+      if(hasTouch)await touch('touchEnd',[])
+      else await p.mouse.up()
+      assert.deepEqual(await overlap(),[],width+' banner')
+      await p.evaluate(()=>{game.heroes[1].deadUntil=game.time+.05})
+      await p.waitForSelector('#allies button:first-child[data-state=ready]')
+      assert.deepEqual(errors,[])
+      console.log(width,height,'Team portraits, camera control, death and respawn OK')
+      await p.close()
+    }
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})
