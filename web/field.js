@@ -1,3 +1,4 @@
+import {waveTypes} from './waves.js'
 import {smiteTarget} from './common.js'
 import {spearCount,spearForms} from './ying.js'
 import {vaultTarget} from './consort-yu.js'
@@ -81,7 +82,7 @@ export async function field(root,game,report=()=>{}){
   }
   if(renderer){
     const jobs=[
-      ...['warrior0','warrior1','wizard0','wizard1','siege0','siege1','super0','super1','vanguard','tempest'].map(prepareMinions),
+      ...[...waveTypes.flatMap(type=>[type+0,type+1]),'vanguard','tempest'].map(prepareMinions),
       landscape(scene,map),
       ...['tower0','tower1','base0','base1'].map(async k=>props[k]=await prop(k)),
       ...[...game.heroes,...game.camps,game.sprite,game.falcon,...game.bosses,game.storm].map(async u=>{
@@ -395,7 +396,7 @@ export async function field(root,game,report=()=>{}){
       }
       if(u.wild?.small&&u.hp===u.max&&!u.aggro)continue
       const width=u.wild?(u.wild.small?1.45:2.45)*s:small?1.7*s:Math.max(48,Math.min(105,s*5))
-      const barY=y-(u===game.storm?7.1:u.boss?6.4:u.shadowVanguard?(u.flight?5.7:4.6):u.vanguard?3.3:u.sideObjective?3.25:u.wild?(u.wild.small?1.25:2.25):small?(u.siege?2.1:1.4):u.buff?3.2:u.hero?2.55:4.15)*s-8
+      const barY=y-(u===game.storm?7.1:u.boss?6.4:u.shadowVanguard?(u.flight?5.7:4.6):u.vanguard?3.3:u.sideObjective?3.25:u.wild?(u.wild.small?1.25:2.25):small?(u.siege||u.super?2.1:1.4):u.buff?3.2:u.hero?2.55:4.15)*s-8
       if(u.hero)bars.push({u,x,y:barY-elevation(u,t)*tilt*s,width})
       else drawHealth(ctx,u,x,barY,width)
       if((u.kind==='tower'||u.kind==='base')&&(u.stun>t||u.fortifiedUntil>t)){

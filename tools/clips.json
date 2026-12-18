@@ -427,5 +427,35 @@
     "Idle": "5a614326085bb7a6",
     "Run": "889bd83e9a05b65a",
     "Atk1": "02399fac1061a627"
+  },
+  "archer0": {
+    "Idle": "d80a7d6aca3d5d48",
+    "Run": "ded4eea84c53f409",
+    "Atk1": "edc910969fdc4792"
+  },
+  "ballista0": {
+    "Idle": "58c743d60a363aaa",
+    "Run": "c30010e2b1461eef",
+    "Atk1": "6ae17e4cb8f1d3f2"
+  },
+  "archer1": {
+    "Idle": "d80a7d6aca3d5d48",
+    "Run": "ded4eea84c53f409",
+    "Atk1": "edc910969fdc4792"
+  },
+  "ballista1": {
+    "Idle": "58c743d60a363aaa",
+    "Run": "c30010e2b1461eef",
+    "Atk1": "6ae17e4cb8f1d3f2"
+  },
+  "cannon0": {
+    "Idle": "ed49660b1fcd7841",
+    "Run": "8b580385b93e5745",
+    "Atk1": "345cd1616664172b"
+  },
+  "cannon1": {
+    "Idle": "ed49660b1fcd7841",
+    "Run": "8b580385b93e5745",
+    "Atk1": "345cd1616664172b"
   }
 }

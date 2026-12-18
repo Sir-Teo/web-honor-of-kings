@@ -1,3 +1,4 @@
+import {firstWave,waveInterval,deployWave} from './waves.js'
 import {sampleEconomy} from './economy.js'
 import {roamTeam,roamTick,roamShare,dropGold,botRoam} from './roaming.js'
 import {monsterReward,shareHunt,startHunt,huntTick} from './hunting.js'
@@ -48,7 +49,7 @@ export class Match{
     this.onSound=onSound
     this.settings=settings
     this.seed=12345
-    this.time=0;this.units=[];this.scouts=[];this.fx=[];this.shots=[];this.sunArrows=[];this.oakBolts=[];this.queue=[];this.score=[0,0];this.objectives=[];this.wave=0;this.winner=null
+    this.time=0;this.units=[];this.scouts=[];this.fx=[];this.shots=[];this.sunArrows=[];this.oakBolts=[];this.queue=[];this.score=[0,0];this.objectives=[];this.wave=firstWave;this.winner=null
     this.input={move:{x:0,y:0},attack:false,aim:null}
     const allies=teamFor(pick,pool)
     const opponents=pool.filter(h=>!allies.includes(h))
@@ -102,21 +103,10 @@ export class Match{
         if(dragon.tempest){dragon.skin='tempest';dragon.interval=.8;dragon.hp=dragon.max=Math.round(dragon.max*1.25)}
         continue
       }
-      const breached=this.units.some(u=>u.kind==='tower'&&u.team!==team&&u.lane===lane&&u.tier===1&&!alive(u))
-      const siege=breached||this.time>=240
-      const cannon=this.time>=600
-      for(let i=0;i<4;i++){
-        const p=shift(start,v,6-1.65*i)
-        const heavy=i===3&&siege
-        const type=heavy?(breached?'super':'siege'):i<2?'warrior':'wizard'
-        const hp=heavy?(breached?2400:cannon?1800:1300):i<2?760:530
-        const damage=heavy?(breached?170:cannon?140:110):i<2?65:85
-        const m=this.add(team,'minion',p,hp+growth*95,damage+growth*12,heavy?7:i<2?2.2:6)
-        Object.assign(m,{lane,speed:5,skin:type+team,siege:heavy,super:heavy&&breached})
-      }
+      deployWave(this,team,lane,slot=>shift(start,v,6-1.65*slot))
     }
     for(const team of [0,1])if(this.vanguards[team]&&!--this.vanguards[team])this.tempestWaves[team]=false
-    this.wave+=14
+    this.wave+=waveInterval
   }
   notice(text){this.message=text;this.until=this.time+2.4}
   buy(u,i){return purchase(u,i)}
@@ -1105,7 +1095,7 @@ export class Match{
     this.collectDew()
     for(const path of this.paths)if(path&&path.until<=t)this.paths[path.team]=null
     if(this.scouts.length)this.scouts=this.scouts.filter(s=>s.until>t)
-    if(t>=this.wave)this.spawnWave()
+    if(t+1e-8>=this.wave)this.spawnWave()
     for(const u of this.heroes)if(u.hp&&(u.magma||u.tremor))advanceLianPo(this,u,dt)
     const work=this.queue;this.queue=[]
     for(const job of work)if(job.u.life===job.life){

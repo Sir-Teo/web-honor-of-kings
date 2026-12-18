@@ -5,6 +5,11 @@ from export import root,export_heroes,out,source,texture,sources,UnityPy,MeshHan
 def export_field():
     export_heroes()
     for name,model,key in [
+        ('archer0','fc9125b6aed4ba17','517558b46399be97'),
+        ('archer1','50dffead826ee85d','55ab35c167a0b1c4'),
+        ('ballista0','c2593d8990727e5d','f6127ca624aa557d'),
+        ('ballista1','14093f05866beffe','dc12ed9d0ec74177'),
+        ('cannon0','c78a849475762807','3d76e286cfe1331b'),
         ('super0','586252158a0aec7e','2410271ab66061eb'),
         ('super1','cdf5f98c7f2f7ce7','20932f0732e29487'),
     ]:
@@ -39,6 +44,7 @@ def export_field():
         ('warrior0','0ea7e94fdc1c1084','e2a7253ab0b917e6'),
         ('wizard1','1174217f23e9f206','9719c206e5995bb2'),
         ('wizard0','51cf2b5fa3d6bc98','5bc0a4702911502f'),
+        ('cannon1','7769c4bfc5d3f92f','4ab06686d8cfb38f'),
         ('siege1','52efe09800939697','243d8b9436ac45ec'),
         ('siege0','1074e45282e59aa2','895cc472bb1ab67f'),
     ]:

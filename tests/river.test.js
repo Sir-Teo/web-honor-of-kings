@@ -38,7 +38,7 @@ test('Smite secures Overlord and grants two complete waves to the winning team',
     const start=g.units.length
     g.spawnWave()
     const units=g.units.slice(start)
-    assert.equal(units.filter(u=>u.team).length,12)
+    assert.equal(units.filter(u=>u.team).length,9)
     const dragons=units.filter(u=>u.vanguard)
     assert.deepEqual(dragons.map(u=>u.lane),i===2?[]:[0,1,2])
     if(!i){

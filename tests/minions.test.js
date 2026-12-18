@@ -4,9 +4,9 @@ import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 
-test('six minion rigs bind their own idle, run and attack clips',()=>{
+test('fourteen minion rigs bind their own idle, run and attack clips',()=>{
   const asset=name=>JSON.parse(readFileSync('web/assets/'+name+'.json'))
-  for(const type of ['warrior','wizard','siege'])for(const side of [0,1]){
+  for(const type of ['warrior','archer','wizard','ballista','cannon','super','siege'])for(const side of [0,1]){
     const id=type+side,{nodes,parts}=asset(id)
     for(const part of parts){
       assert.ok(part.bones.length>0)
@@ -21,14 +21,14 @@ test('six minion rigs bind their own idle, run and attack clips',()=>{
     }
   }
 })
-test('warriors lead each lane and siege units replace one wizard after four minutes',()=>{
+test('warriors lead each lane and ballistas replace archers after four minutes',()=>{
   const g=new Match(heroes[0])
   g.spawnWave()
   const units=g.units.filter(u=>u.skin)
-  assert.equal(units.length,24)
+  assert.equal(units.length,18)
   for(const team of [0,1])for(const lane of [0,1,2]){
     assert.deepEqual(units.filter(u=>u.lane===lane&&u.team===team).map(u=>u.skin),
-      ['warrior','warrior','wizard','wizard'].map(s=>s+team))
+      ['warrior','archer','wizard'].map(s=>s+team))
   }
   g.time=240;g.spawnWave()
   const siege=g.units.filter(u=>u.siege)
@@ -45,4 +45,42 @@ test('destroying a high ground tower upgrades only the attacking lane',()=>{
   assert.equal(enhanced.length,1)
   assert.equal(enhanced[0].team,0)
   assert.equal(enhanced[0].lane,2)
+})
+
+test('the first wave leaves at ten seconds and the next one at 43 seconds',()=>{
+  const g=new Match(heroes[0])
+  g.bot=g.defend=()=>{}
+  const count=()=>g.units.filter(u=>u.kind==='minion').length
+  g.time=9.9;g.tick(.05)
+  assert.equal(count(),0)
+  g.tick(.05)
+  assert.equal(count(),18)
+  assert.equal(g.wave,43)
+  g.time=42.99;g.tick(.02)
+  assert.equal(count(),36)
+  assert.equal(g.wave,76)
+})
+
+test('ballistas give way to cannons, then melee and ranged super minions',()=>{
+  const g=new Match(heroes[0])
+  const next=(t,team=0,lane=1)=>{
+    const start=g.units.length
+    g.time=t;g.spawnWave()
+    return g.units.slice(start).filter(u=>u.team===team&&u.lane===lane)
+  }
+  const names=units=>units.map(u=>u.skin)
+  assert.deepEqual(names(next(241)),['warrior0','wizard0','ballista0'])
+  assert.deepEqual(names(next(604)),['warrior0','wizard0','cannon0'])
+  const high=g.defenses.filter(d=>d.team===1&&d.kind==='tower'&&d.tier===1)
+  high.find(d=>d.lane===1).hp=0
+  const push=next(637)
+  assert.deepEqual(names(push),['super0','warrior0','wizard0'])
+  assert.ok(push[0].range<3&&push[0].super)
+  for(const d of high)d.hp=0
+  for(const lane of [0,1,2]){
+    const full=next(670,0,lane)
+    assert.deepEqual(names(full),['super0','siege0','cannon0'])
+    assert.ok(full[1].super&&full[1].range>4&&full[1].atk>full[2].atk)
+  }
+  assert.deepEqual(names(next(703,1)),['warrior1','wizard1','cannon1'])
 })
