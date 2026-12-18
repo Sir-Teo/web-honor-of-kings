@@ -180,30 +180,6 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
       }
       break
     }
-    case 129:{
-      const rage=n=>{
-        if(!n)return
-        u.rage=Math.min(6,(u.rageEnd>t?u.rage:0)+n)
-        u.rageEnd=t+6
-        u.range=u.hero.range+.35*u.rage
-      }
-      rage(2*Number(u.stun>t)+2*Number(u.silence>t)+Number(u.mechSlow>t||u.hammerSlow>t||u.lapseSlow>t||u.timeSlow>t||u.slow>t||u.chill>t||u.frostEnd>t||u.halberdSlow>t))
-      clearControl(u)
-      u.brandSlow=u.daggerSlow=u.mechSlow=u.hammerSlow=u.lapseSlow=u.timeSlow=u.slow=u.chill=u.frostEnd=u.halberdSlow=0
-      if(!i){u.rush=t+3;u.empowered=t+4}
-      if(i===1){
-        const count=burst(u,4,(350+rank*70+1.1*bonus)/power,0,2)
-        u.outburst=t+3;u.intensity=count?1:.5
-      }
-      if(i===2){
-        dash(Math.min(range,8));ring(u,4)
-        for(const e of area(u,4)){
-          if(hit(e,(320+rank*160+.9*bonus)/power,0,3,true)&&e.hero)rage(1)
-        }
-        u.fury=t+5
-      }
-      break
-    }
     case 152:
       castIce(g,u,i,at,area,hit)
       break

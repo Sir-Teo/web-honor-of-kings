@@ -9,8 +9,16 @@ export function pursuit(g,u,v){
   return ahead?1+chaseBonus(u):1
 }
 
-export function clearSlows(u){
-  u.brandSlow=u.daggerSlow=u.mechSlow=u.hammerSlow=u.lapseSlow=u.timeSlow=u.bombSlow=u.grenadeSlow=u.mirrorUntil=u.vaultSlow=u.dryadSlow=u.slamSlow=u.slow=u.frostEnd=u.halberdSlow=u.chill=u.featherSlow=u.siegeSlow=u.sunSlow=0
+const slows=['dianSlow','brandSlow','daggerSlow','mechSlow','hammerSlow','lapseSlow','timeSlow',
+  'bombSlow','grenadeSlow','mirrorUntil','vaultSlow','dryadSlow','slamSlow','slow','frostEnd',
+  'halberdSlow','chill','featherSlow','siegeSlow','sunSlow']
+export function clearSlows(u,t=Infinity){
+  let active=0
+  for(const key of slows){
+    if(u[key]>t)active++
+    u[key]=0
+  }
+  return active
 }
 
 export function protectingWinds(g,u){

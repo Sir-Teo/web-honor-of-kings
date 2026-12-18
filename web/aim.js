@@ -11,7 +11,7 @@ export const clawShape={...sector(5),cosine:.45}
 const kits={
   110:[area(4),self(5),line(24,2.5)],
   537:[dash(6),line(14,1.6),self(8)],
-  129:[self(7),self(4),area(4,8)],
+  129:[self(5.3),self(4),area(4,8)],
   184:[self(8),line(14,1.6),self(8)],
   118:[line(14,1.6),self(9),line(14,2)],
   193:[line(14,1.6),line(5,3),self(4)],

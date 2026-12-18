@@ -1,3 +1,4 @@
+import {castDian,advanceDian,leapTarget,chargeRange as dianReach,rageAttack,dianDamage,beginCleave,outburstHeal} from './dian-wei.js'
 import {castKaizer,advanceTempest,advanceBlade,armorAttack,armorBlock,kaizerMove} from './kaizer.js'
 import {castGao,advanceGao,shadowCooldown} from './gao.js'
 import {advanceMech,castMech,mechSpeed,slamMech} from './liu-shan.js'
@@ -54,7 +55,7 @@ const reverse=v=>({x:-v.x,y:-v.y})
 const alive=u=>u.hp>0
 const home=t=>lanes[1][8*t]
 const buildings=u=>u.kind==='tower'||u.kind==='base'
-const attackRange=(u,t)=>u.hero?.id===112&&barrageReady(u)?12:u.charge>t?chargeReach:u.hero?.id===538?(spearForms[spearCount(u,t)]?.reach??u.range):u.empowered>t?7:u.range
+const attackRange=(u,t)=>u.hero?.id===112&&barrageReady(u)?12:u.charge>t?chargeReach:u.hero?.id===538?(spearForms[spearCount(u,t)]?.reach??u.range):u.empowered>t?(u.hero.id===129?dianReach(u):7):u.range
 const laneFor={'Clash Lane':0,'Mid Lane':1,'Farm Lane':2,Roaming:2,Jungle:0}
 export class Match{
   constructor(pick,settings={},onSound=null,pool=heroes){
@@ -164,7 +165,7 @@ export class Match{
       return false
     }
     if(this.winner!==null||!alive(u)||u.stun>t||u.silence>t||u.beam>t||
-      u.mechSpin||u.tempestDash||u.strike||u.mechJump||u.claw||u.hurricane||u.hammerDash||u.quake||u.halberd||u.vault||u.oak||u.tremor||u.magma||u.star?.returnAt>t||u.rising>t||u.chargingAt!=null||this.portal.channel?.u===u)return false
+      u.mechSpin||u.dianMotion||u.tempestDash||u.strike||u.mechJump||u.claw||u.hurricane||u.hammerDash||u.quake||u.halberd||u.vault||u.oak||u.tremor||u.magma||u.star?.returnAt>t||u.rising>t||u.chargingAt!=null||this.portal.channel?.u===u)return false
     if(u===this.player)this.input.order=null
     u.route=null
     u.landedAt=null
@@ -501,6 +502,11 @@ export class Match{
     if(v.hero||v.wild)v.defeat={at:t,armored:v.armorUntil>t,legacy:v.legacyUntil>t,visible:!this.concealed(v,this.player.team)}
     v.rageUntil=v.guardUntil=v.weakenedUntil=v.sprintUntil=0
     if(v===this.player||v===this.input.lock?.target)this.input.lock=null
+    v.dianSlow=0
+    if(v.hero?.id===129){
+      v.dianMotion=null;v.rageEnd=v.rage=v.rush=v.outburst=v.fury=v.empowered=0
+      v.range=v.hero.range
+    }
     v.halberd=v.arena=null;v.enchant=v.halberdSlow=v.frostEnd=0
     v.oak=v.vault=null;v.vaultSpeed=v.vaultSlow=v.stormStrike=0
     v.magma=v.tremor=null;v.ramHits=v.slamSlow=v.dryadSlow=v.nextBolt=v.winds=0
@@ -582,7 +588,7 @@ export class Match{
     }
   }
   attack(u,v){
-    if(u.mechSpin&&!(u.slam>this.time)||u.tempestDash||u.strike||u.mechJump||u.claw)return
+    if(u.mechSpin&&!(u.slam>this.time)||u.dianMotion||u.tempestDash||u.strike||u.mechJump||u.claw)return
     if(u.hurricane||u.hammerDash||u.quake||u.halberd||this.time<u.next||!v||u.busy>this.time)return
     const t=this.time
     if(u.kind==='base')engageCrystal(u,t)
@@ -606,7 +612,7 @@ export class Match{
       u.busy=Math.min(u.next,u.busy)
     }
     if(u.outburst>t||u.brand>t){
-      u.next=t+(u.next-t)/(1+(u.outburst>t?2*u.intensity:u.brandRate*u.interval/.76))
+      u.next=t+(u.next-t)/(1+(u.outburst>t?2*u.intensity*u.interval/.76:u.brandRate*u.interval/.76))
       u.busy=Math.min(u.busy,u.next)
     }
     if(u.hero?.id===538&&spearCount(u,t))return spearAttack(this,u,v)
@@ -622,28 +628,25 @@ export class Match{
     if(u.hero?.id===174)dryadAttack(this,u,v)
     if(u.hero?.id===114&&u.slam>t)return slamMech(this,u,v)
     if(u.hero?.id===112&&suppress(this,u))return
-    let power=u.atk-(u.dread>t?u.bonus?.attack||0:0)+armorAttack(u,t)+(u.rageEnd>t?u.rage*(14+u.level):0)
+    let power=u.atk-(u.dread>t?u.bonus?.attack||0:0)+armorAttack(u,t)+rageAttack(u,t)
     if(u.hero?.id===105)power+=heavyStrike(this,u,v)
     if(u.hero?.id===110)return keenFeathers(this,u,v,power)
     if(u.hero?.id===537)return thunderAttack(this,u,v,power)
-    if(u.hero?.id===193||u.hero?.id===129){
-      const charged=u.empowered>t
-      if(charged){
+    const cleave=u.hero?.id===129&&u.empowered>t
+    if(cleave){
+      u.empowered=0
+      power+=dianDamage(u,0,t)
+    }
+    if(u.hero?.id===193){
+      if(u.empowered>t){
         const landing=shift(u,u.face,Math.max(0,dist(u,v)-1.5))
-        if(open(landing.x,landing.y)){
-          if(u.hero.id===193)u.tempestDash={from:pos(u),to:landing,start:t,end:t+.13}
-          else Object.assign(u,landing)
-        }
+        if(open(landing.x,landing.y))u.tempestDash={from:pos(u),to:landing,start:t,end:t+.13}
         u.empowered=0
-        if(u.hero.id===129)power+=220+.5*(power-u.hero.atk)
-        else{
-          u.action='Spell2_1'
-          power+=130+32*(u.ranks[1]-1)+.35*((u.bonus?.attack||0)+armorAttack(u,t))
-        }
+        u.action='Spell2_1'
+        power+=130+32*(u.ranks[1]-1)+.35*((u.bonus?.attack||0)+armorAttack(u,t))
       }
       const splash=this.enemies(u,3,v).filter(e=>e!==v&&!buildings(e))
-      if(u.hero.id===193&&!splash.length&&!buildings(v))power*=1.5
-      if(charged&&u.hero.id===129)for(const e of splash)this.hurt(u,e,power)
+      if(!splash.length&&!buildings(v))power*=1.5
     }
     if(buildings(u)&&v.hero){
       power*=Math.min(3,1+.6*(u.chain||0))
@@ -676,7 +679,8 @@ export class Match{
     if(valiant)power=chargeStrike(this,u,v)
     if(u.hero?.id===169)return bowAttack(this,u,v,power,critical)
     const shot={u,v,life:v.life,hammer,valiant,critical,sourceLife:u.life,...pos(u),damage:power,speed:u.range>4?30:55}
-    if(u.tempestDash)u.tempestDash.shot=shot
+    if(cleave)beginCleave(this,u,v,shot)
+    else if(u.tempestDash)u.tempestDash.shot=shot
     else this.shots.push(shot)
   }
   canUpgrade(u,i){
@@ -711,7 +715,7 @@ export class Match{
   useCommon(u,aim){
     const t=this.time,key=u.common
     if(this.winner!==null||!alive(u)||u.commonReady>t)return false
-    if(u.tempestDash||u.strike||u.halberd||u.vault||u.oak||u.star?.returnAt>t)return false
+    if(u.dianMotion||u.tempestDash||u.strike||u.halberd||u.vault||u.oak||u.star?.returnAt>t)return false
     if(key!=='cleanse'&&(u.stun>t||u.silence>t||u.beam>t))return false
     const skill=commonSkills[key]
     if(!skill)return false
@@ -836,7 +840,7 @@ export class Match{
       return true
     }
     if(!alive(u)||id!==129&&(u.stun>t||u.silence>t)||u.beam>t||!u.ranks[i])return false
-    if(u.tempestDash||u.strike||u.mechJump||u.quake||u.hammerDash||u.hurricane&&i!==0)return false
+    if(u.dianMotion||u.tempestDash||u.strike||u.mechJump||u.quake||u.hammerDash||u.hurricane&&i!==0)return false
     if(u.fan&&!i||u.halberd||u.oak||u.vault||u.tremor&&i!==0)return false
     if(id===538&&u.star?.returnAt>t&&i!==2)return false
     if(id===110&&i===2&&u.volley)return scatter(this,u)
@@ -844,8 +848,8 @@ export class Match{
     if(u.cd[i]>t&&!bonusCast)return false
     if(portrait&&(u!==this.player||!this.portraitVisible(portrait)))return false
     const chosen=u===this.player?(portrait||this.lockedHero()):null
-    const direct=(id===109&&i===1)||(id===174&&i===2)||(id===166&&i===2)
-    const useLock=chosen&&direct&&(portrait||!aim||id!==166)
+    const direct=(id===129&&i===2)||(id===109&&i===1)||(id===174&&i===2)||(id===166&&i===2)
+    const useLock=chosen&&direct&&(portrait||!aim||id!==166&&id!==129)
     if(useLock&&(dist(u,chosen)>shape(u.hero,i).reach||chosen.invulnerable>t)){
       this.notice('Target unavailable')
       return false
@@ -854,6 +858,7 @@ export class Match{
     const nearby=()=>this.enemies(u,11).filter(e=>!buildings(e)&&!this.concealed(e,u.team))
     let target
     if(useLock)target=chosen
+    else if(id===129&&i===2)target=leapTarget(this,u,aim)
     else if(id===174&&i===2)target=vaultTarget(this,u,aim)
     else if(id===166&&i===2)target=excaliburTarget(this,u,aim)
     else if(id===169&&i===2)target=this.enemies(u,30).filter(e=>e.hero&&!this.concealed(e,u.team))
@@ -862,9 +867,9 @@ export class Match{
       const priority=e=>(e.hero?-12:0)+dist(u,e)
       target=nearby().sort((a,b)=>priority(a)-priority(b))[0]
     }else target=this.target(u,16)
-    if((id===166||id===174)&&i===2){
+    if((id===166||id===174||id===129)&&i===2){
       if(!target){
-        if(u===this.player)this.notice('No enemy hero in range')
+        if(u===this.player)this.notice(id===129?'No enemy in range':'No enemy hero in range')
         return false
       }
       aim=dir(u,target)
@@ -945,6 +950,9 @@ export class Match{
       default:
         castKit(this,u,i,{start,v,range,shift,hit,burst,line,dash,shield,color,power})
         break
+      case 129:
+        castDian(this,u,i,{start,target,hit,color})
+        break
       case 193:
         castKaizer(this,u,i,{start,v,shift,hit,color,restore})
         break
@@ -1018,7 +1026,7 @@ export class Match{
   }
   walk(u,v,dt){
     if(!v||(!v.x&&!v.y))return
-    if(u.tempestDash||u.strike||u.leap)return
+    if(u.dianMotion||u.tempestDash||u.strike||u.leap)return
     u.moving=true;u.face=v;endRecall(u)
     const t=this.time
     if(u.rising>t){
@@ -1038,7 +1046,7 @@ export class Match{
     const rally=u.rallyUntil>t?1+(u.heroCombat>=u.rallyFrom?.2:u.rallyRate):1
     const speed=(u.hero?.id===193?kaizerMove(u,t):1)*(1+mechSpeed(u,t))*(1+spinSpeed(u))*rally*monkeySpeed*(u.stormStrike>t?1.05:1)*rush*winds*(u.hero?markedSpeed(this,u):1)*(u.valiantUntil>t?1.3:1)*wing*boost*blaze*haste*charge*(u.volley?.end>t?1.2:1)
     const ordnance=Math.max(u.grenadeSlow>t?u.grenadeRate:0,u.bombSlow>t?u.bombRate:0)
-    const slow=(u.brandSlow>t?1-u.brandPenalty:1)*(u.daggerSlow>t?1-.45*(u.daggerSlow-t):1)*(u.mechSlow>t?1-u.mechRate:1)*(u.hammerSlow>t?1-u.hammerRate:1)*(u.lapseSlow>t?.1:u.timeSlow>t?1-u.timeRate:1)*(u.halberdSlow>t?1-u.halberdRate:1)*(1-frostPenalty(u,t))*(1-ordnance)*(u.mirrorUntil>t?1-u.mirrorRate:1)*(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
+    const slow=(u.dianSlow>t?1-u.dianRate:1)*(u.brandSlow>t?1-u.brandPenalty:1)*(u.daggerSlow>t?1-.45*(u.daggerSlow-t):1)*(u.mechSlow>t?1-u.mechRate:1)*(u.hammerSlow>t?1-u.hammerRate:1)*(u.lapseSlow>t?.1:u.timeSlow>t?1-u.timeRate:1)*(u.halberdSlow>t?1-u.halberdRate:1)*(1-frostPenalty(u,t))*(1-ordnance)*(u.mirrorUntil>t?1-u.mirrorRate:1)*(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
       (u.chill>t?1-.15*u.chillStacks:1)*(u.slow>t?.55:1)
     const movement=(sprint?(1+slow)/2:slow)*(u.slow>t?1:u.breeze>t?1.25:1)
     travel(u,v,dt*(u.speed+timeSpeed(u,t)/50)*speed*movement*(u.rush>t?1+.2*(u.rush-t):1)*hymnSpeed(u,t)*(u.healSpeed>t?1.15:1))
@@ -1184,6 +1192,7 @@ export class Match{
     for(const u of this.heroes)if(u.star)advanceStar(u,t)
     advanceGao(this,dt)
     for(const u of this.heroes){
+      if(u.dianMotion)advanceDian(this,u)
       if(u.blade)advanceBlade(this,u,dt)
       if(u.tempestDash)advanceTempest(this,u)
     }
@@ -1230,7 +1239,7 @@ export class Match{
         if(s.bow&&(before>v.hp||shield>v.shield))bowHit(this,s)
         if(s.u.kind==='tower'&&before>v.hp)this.cue(v,'tower-hit')
         if(s.u.outburst>t&&s.u.hp&&before>v.hp&&!buildings(v))
-          restore(this,s.u,s.u.intensity*(30+.2*(before-v.hp)))
+          restore(this,s.u,outburstHeal(s.u,before-v.hp))
         if(s.ice&&!buildings(v))chill(s.u,v,t)
         if(s.u.enchant>t&&alive(s.u)&&!buildings(v)&&(before>v.hp||shield>v.shield))restore(this,s.u,basicRecovery(s.u))
         if(!s.secondary&&s.u.crimson>t&&alive(v)&&!buildings(v)&&!v.returning&&!(v.invulnerable>t||v.immune>t)){
@@ -1339,7 +1348,7 @@ export class Match{
           u.face={x:Math.cos(heading),y:Math.sin(heading)}
         }
       }
-      if(u.tempestDash||u.strike||u.mechJump||u.quake||u.hammerDash||u.halberd||u.vault||u.oak||u.tremor||u.magma||t<u.stun||t<u.beam||u.star?.returnAt>t||this.portal.channel?.u===u)continue
+      if(u.dianMotion||u.tempestDash||u.strike||u.mechJump||u.quake||u.hammerDash||u.halberd||u.vault||u.oak||u.tremor||u.magma||t<u.stun||t<u.beam||u.star?.returnAt>t||this.portal.channel?.u===u)continue
       if(u===this.player)this.playerActions(dt)
       else this.bot(u,dt)
     }
