@@ -1,3 +1,4 @@
+import {voteDuration} from './surrender.js'
 import {riverPing} from './river-team.js'
 import {mechSpeed} from './liu-shan.js'
 import {spinSpeed} from './wuyan.js'
@@ -43,6 +44,9 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   root.classList.toggle('desktop',matchMedia('(pointer:fine)').matches)
   root.innerHTML=`<canvas id="world"></canvas><canvas id="overlay"></canvas>
     <canvas id="mini" aria-label="Hold and drag to look around the battlefield" width="240" height="240"></canvas>
+    <div id="vote" hidden>
+      <span role="status"><b></b><small></small></span><div>${'<i></i>'.repeat(5)}</div><progress max="${voteDuration}"></progress>
+    </div>
     <div id="allies" role="group" aria-label="Teammates"></div>
     <button id="portal" hidden>Teleport</button>
     <section id="portalMap" hidden>
@@ -480,6 +484,23 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   window.addEventListener('blur',()=>{if(!paused)options()},{signal})
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused)options()},{signal})
   const axis=(a,b)=>Number(held.has(a))-Number(held.has(b))
+  const vote=$('#vote')
+  function updateVote(){
+    const v=g.vote
+    vote.hidden=!v
+    if(!v)return
+    const text=v.failedAt!=null?'Vote failed':'Surrender'
+    const count=v.failedAt!=null?'':' · '+v.ballots.filter(Boolean).length+'/4'
+    if(vote.firstElementChild.textContent!==text+count){
+      vote.querySelector('b').textContent=text
+      vote.querySelector('small').textContent=count
+    }
+    vote.querySelectorAll('i').forEach((slot,i)=>{
+      slot.classList.toggle('yes',v.ballots[i]===true)
+      slot.textContent=i>=v.ballots.length?'':v.ballots[i]?'✓':'×'
+    })
+    vote.lastElementChild.value=v.failedAt!=null?0:Math.max(0,voteDuration-g.time+v.start)
+  }
   let nextHud=0,endingAt=null
   function results(){
     endingAt=null
@@ -558,6 +579,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     }
     if(now<nextHud)return
     nextHud=now+100
+    updateVote()
     allies.update()
     calls.draw()
     announce()

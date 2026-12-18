@@ -217,6 +217,10 @@ At 20:00, the Tempest Dragon replaces both river bosses in a randomly chosen pit
 
 ## Match screens
 
+In **Pause → Settings**, choose **Start vote** and then **Confirm** to propose surrender. The [menu location](https://www.reddit.com/r/honorofkings/comments/1ea46qh/) and [six-minute unlock and four votes needed](https://www.reddit.com/r/honorofkings/comments/1s7talf/our_crystal_exploded_at_613_with_all_towers/) follow player reports. The five green or red slots and timer follow the supplied APK’s PanelSurrender layout. The browser game only starts a vote when you request it.
+
+Play resumes during voting. Your vote counts as yes. Every two seconds an allied bot votes based on kills, towers, team wealth and its own performance. Two refusals end the vote and start a two-minute cooldown. Four approvals break your crystal and record a defeat with Surrender in Objectives. The bot rules, timing and cooldown are browser choices. Run `node tests/surrender.cjs` to check the interaction on desktop and touch layouts.
+
 When a crystal falls, the browser saves the result immediately and freezes play. The camera moves in on the defeated base for 2.65 seconds. Each side uses its own 3D crystal and the 4.05–6.70 second segment of its 30 Hz APK destruction clip. The camera timing and flash are browser adaptations using the APK's Luban glow texture.
 
 Click or tap **Skip** or press Enter, Space or Escape to open the results early. Reduced motion and the non-WebGL fallback open results immediately. Run `node tests/destruction.cjs` against the local server to check tower ruins, both crystals, touch and keyboard skipping, reduced motion and match recording.

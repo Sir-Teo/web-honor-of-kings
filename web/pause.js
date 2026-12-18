@@ -1,3 +1,4 @@
+import {propose,waitToVote} from './surrender.js'
 import {xpNeeded,maxLevel} from './skill-order.js'
 import {garudaDamage,wingSpeed,wingShield,featherSlow} from './garuda.js'
 import {thunderDamage,thunderShield,enhancedHeal,enhancedDamage} from './devara.js'
@@ -157,7 +158,7 @@ function guide(g,desktop){
 }
 
 export function pauseMenu(dialog,g,desktop,{resume,again,leave,changed}){
-  const p=g.player
+  const p=g.player,wait=waitToVote(g)
   dialog.innerHTML=`<section class="pauseMenu">
     <header><img src="${art(p.hero)}" alt=""><div><b>${p.hero.name}</b><small>Lv. ${p.level} · ${p.hero.lane}</small></div><strong>Paused · ${time(g.time)}</strong></header>
     <nav>${['Skills','Stats','Settings','Controls'].map((label,i)=>`<button aria-pressed="${i===0}">${label}</button>`).join('')}</nav>
@@ -165,12 +166,28 @@ export function pauseMenu(dialog,g,desktop,{resume,again,leave,changed}){
     <dl hidden>${stats(g)}</dl>
     <section class="settings liveSettings" hidden>
       <small>Changes apply immediately and carry over to future matches.</small>
+      <div class="concede">
+        <div><b>Surrender</b><small id="voteHelp">${wait?'Available in '+time(wait):g.vote?'Vote in progress':'Four votes end the match in defeat.'}</small></div>
+        <button id="startVote" aria-describedby="voteHelp" ${wait||g.vote?'disabled':''}>Start vote</button>
+        <button id="cancelVote" hidden>Cancel</button>
+      </div>
       ${matchFields}
     </section>
     <section class="keyList" hidden>${guide(g,desktop)}</section>
     <footer><button id="leave">Hero selection</button><button id="replay">Play again</button><button id="resume" class="gold" autofocus>Resume</button></footer>
   </section>`
   const panel=dialog.querySelector('.liveSettings')
+  const start=panel.querySelector('#startVote'),cancel=panel.querySelector('#cancelVote')
+  start.onclick=()=>{
+    if(cancel.hidden){
+      start.textContent='Confirm'
+      cancel.hidden=false
+    }else if(propose(g))resume()
+  }
+  cancel.onclick=()=>{
+    start.textContent='Start vote'
+    cancel.hidden=true
+  }
   for(const field of fillPreferences(panel,g.settings))field.onchange=()=>{
     readPreference(field,g.settings)
     changed(field.name)

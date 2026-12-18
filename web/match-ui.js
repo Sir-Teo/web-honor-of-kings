@@ -119,7 +119,7 @@ export function scoreboard(dialog,g,actions){
   dialog.innerHTML=`<section class="results">
     <header><strong>${g.score[0]}</strong>
       <div>${done?`<img alt="${title}" src="assets/${title.toLowerCase()}.png">`:'<b>Battle overview</b>'}
-      <small>Hero’s Gorge &nbsp; · &nbsp; ${time(g.time)}</small></div>
+      <small>${g.objectives.at(-1)?.name==='Surrender'?'Surrender':'Hero’s Gorge'} &nbsp; · &nbsp; ${time(g.time)}</small></div>
       <strong>${g.score[1]}</strong>
     </header>
     <nav>${['Overview','Statistics','Objectives','Combat'].map((label,i)=>`<button data-panel="${i}">${i===1||i===2?`<img src="assets/${i===1?'stats':'record'}.png" alt="">`:''}${label}</button>`).join('')}</nav>
