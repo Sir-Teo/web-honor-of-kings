@@ -64,7 +64,12 @@ test('Blade Tempest checks isolation for each slash and launches on the second',
   advance(18)
   g.attack(u,a)
   assert.equal(u.action,'Spell2_1')
-  assert.equal(g.shots.at(-1).damage,u.atk+290)
+  assert.equal(u.tempestDash.shot.damage,u.atk+290)
+  assert.equal(g.shots.length,0)
+  assert.equal(u.x,50)
+  advance(4);assert.ok(u.x>50&&u.x<51.5)
+  advance(7);assert.equal(u.x,51.5)
+  assert.equal(hits.at(-1),u.atk+290)
 })
 test('Max rank armor blocks 120 per hit and adds 200 attack',()=>{
   const {g,u,a,advance}=arena()

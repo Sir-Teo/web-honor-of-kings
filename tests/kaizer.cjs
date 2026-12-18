@@ -50,7 +50,7 @@ async function run(){
       await p.waitForFunction(()=>game.heroes[5].launchedUntil>game.time&&game.time>=game.player.busy)
       if(hasTouch)await press('#attack')
       else await p.keyboard.press('Space')
-      await p.waitForFunction(()=>actor.last==='Spell2_1_Suit')
+      await p.waitForFunction(()=>actor.last==='Spell2_1_Suit'&&!game.player.tempestDash)
       assert.ok(await p.evaluate(()=>game.player.x>52))
       assert.deepEqual(errors,[])
       await p.close()

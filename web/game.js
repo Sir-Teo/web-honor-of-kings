@@ -1,4 +1,4 @@
-import {castKaizer,advanceBlade,armorAttack,armorBlock,kaizerMove} from './kaizer.js'
+import {castKaizer,advanceTempest,advanceBlade,armorAttack,armorBlock,kaizerMove} from './kaizer.js'
 import {castGao,advanceGao,shadowCooldown} from './gao.js'
 import {advanceMech,castMech,mechSpeed,slamMech} from './liu-shan.js'
 import {advanceHammer,hammerDamage,hammerSlow,hammerImpact,updateEarth,spinSpeed} from './wuyan.js'
@@ -164,7 +164,7 @@ export class Match{
       return false
     }
     if(this.winner!==null||!alive(u)||u.stun>t||u.silence>t||u.beam>t||
-      u.mechSpin||u.strike||u.mechJump||u.claw||u.hurricane||u.hammerDash||u.quake||u.halberd||u.vault||u.oak||u.tremor||u.magma||u.star?.returnAt>t||u.rising>t||u.chargingAt!=null||this.portal.channel?.u===u)return false
+      u.mechSpin||u.tempestDash||u.strike||u.mechJump||u.claw||u.hurricane||u.hammerDash||u.quake||u.halberd||u.vault||u.oak||u.tremor||u.magma||u.star?.returnAt>t||u.rising>t||u.chargingAt!=null||this.portal.channel?.u===u)return false
     if(u===this.player)this.input.order=null
     u.route=null
     u.landedAt=null
@@ -521,7 +521,7 @@ export class Match{
     if(v.hero?.id===114)v.slam=0
     v.hurricane=v.hammerDash=v.quake=null
     v.earth=v.spinBarrier=v.hammer=v.hammerSlow=0
-    v.blade=null;v.summoning=v.brand=v.brandSlow=0;v.fan=null;v.meteorUntil=v.breeze=0
+    v.blade=v.tempestDash=null;v.summoning=v.brand=v.brandSlow=0;v.fan=null;v.meteorUntil=v.breeze=0
     v.life++;this.reveal(v);v.shadowSpeed=v.fadeSpeed=0;v.dagger=null;v.daggerSlow=0;v.double=v.strike=null;v.captivated=0;v.burningUntil=0;v.blazeUntil=0;v.mark=null;v.burn=null
     if(v.boss||buildings(v)){
       const name=v.boss?bossName(v):v.kind==='base'?'Crystal':['','High ground tower','Inner tower','Outer tower'][v.tier]
@@ -582,7 +582,7 @@ export class Match{
     }
   }
   attack(u,v){
-    if(u.mechSpin&&!(u.slam>this.time)||u.strike||u.mechJump||u.claw)return
+    if(u.mechSpin&&!(u.slam>this.time)||u.tempestDash||u.strike||u.mechJump||u.claw)return
     if(u.hurricane||u.hammerDash||u.quake||u.halberd||this.time<u.next||!v||u.busy>this.time)return
     const t=this.time
     if(u.kind==='base')engageCrystal(u,t)
@@ -630,7 +630,10 @@ export class Match{
       const charged=u.empowered>t
       if(charged){
         const landing=shift(u,u.face,Math.max(0,dist(u,v)-1.5))
-        if(open(landing.x,landing.y))Object.assign(u,landing)
+        if(open(landing.x,landing.y)){
+          if(u.hero.id===193)u.tempestDash={from:pos(u),to:landing,start:t,end:t+.13}
+          else Object.assign(u,landing)
+        }
         u.empowered=0
         if(u.hero.id===129)power+=220+.5*(power-u.hero.atk)
         else{
@@ -672,7 +675,9 @@ export class Match{
     const valiant=u.charge>t
     if(valiant)power=chargeStrike(this,u,v)
     if(u.hero?.id===169)return bowAttack(this,u,v,power,critical)
-    this.shots.push({u,v,life:v.life,hammer,valiant,critical,sourceLife:u.life,...pos(u),damage:power,speed:u.range>4?30:55})
+    const shot={u,v,life:v.life,hammer,valiant,critical,sourceLife:u.life,...pos(u),damage:power,speed:u.range>4?30:55}
+    if(u.tempestDash)u.tempestDash.shot=shot
+    else this.shots.push(shot)
   }
   canUpgrade(u,i){
     if(u.points<1||!Number.isInteger(i)||i<0||i>2)return false
@@ -706,7 +711,7 @@ export class Match{
   useCommon(u,aim){
     const t=this.time,key=u.common
     if(this.winner!==null||!alive(u)||u.commonReady>t)return false
-    if(u.strike||u.halberd||u.vault||u.oak||u.star?.returnAt>t)return false
+    if(u.tempestDash||u.strike||u.halberd||u.vault||u.oak||u.star?.returnAt>t)return false
     if(key!=='cleanse'&&(u.stun>t||u.silence>t||u.beam>t))return false
     const skill=commonSkills[key]
     if(!skill)return false
@@ -831,7 +836,7 @@ export class Match{
       return true
     }
     if(!alive(u)||id!==129&&(u.stun>t||u.silence>t)||u.beam>t||!u.ranks[i])return false
-    if(u.strike||u.mechJump||u.quake||u.hammerDash||u.hurricane&&i!==0)return false
+    if(u.tempestDash||u.strike||u.mechJump||u.quake||u.hammerDash||u.hurricane&&i!==0)return false
     if(u.fan&&!i||u.halberd||u.oak||u.vault||u.tremor&&i!==0)return false
     if(id===538&&u.star?.returnAt>t&&i!==2)return false
     if(id===110&&i===2&&u.volley)return scatter(this,u)
@@ -1013,7 +1018,7 @@ export class Match{
   }
   walk(u,v,dt){
     if(!v||(!v.x&&!v.y))return
-    if(u.strike||u.leap)return
+    if(u.tempestDash||u.strike||u.leap)return
     u.moving=true;u.face=v;endRecall(u)
     const t=this.time
     if(u.rising>t){
@@ -1178,7 +1183,10 @@ export class Match{
     const t=this.time
     for(const u of this.heroes)if(u.star)advanceStar(u,t)
     advanceGao(this,dt)
-    for(const u of this.heroes)if(u.blade)advanceBlade(this,u,dt)
+    for(const u of this.heroes){
+      if(u.blade)advanceBlade(this,u,dt)
+      if(u.tempestDash)advanceTempest(this,u)
+    }
     roamTick(this,dt)
     riverPhase(this)
     this.collectDew()
@@ -1331,7 +1339,7 @@ export class Match{
           u.face={x:Math.cos(heading),y:Math.sin(heading)}
         }
       }
-      if(u.strike||u.mechJump||u.quake||u.hammerDash||u.halberd||u.vault||u.oak||u.tremor||u.magma||t<u.stun||t<u.beam||u.star?.returnAt>t||this.portal.channel?.u===u)continue
+      if(u.tempestDash||u.strike||u.mechJump||u.quake||u.hammerDash||u.halberd||u.vault||u.oak||u.tremor||u.magma||t<u.stun||t<u.beam||u.star?.returnAt>t||this.portal.channel?.u===u)continue
       if(u===this.player)this.playerActions(dt)
       else this.bot(u,dt)
     }
