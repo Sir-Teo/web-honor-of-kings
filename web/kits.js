@@ -1,3 +1,4 @@
+import {castIce} from './zhaojun.js'
 // Additional hero kits share the simulation clock, targeting and damage rules.
 export const dist=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y)
 import {travel,open} from './nav.js'
@@ -6,10 +7,6 @@ export function restore(g,u,n){if(u.hp)u.hp=Math.min(u.max,u.hp+n*(u.wounded>g.t
 const front=(u,e,v)=>(e.x-u.x)*v.x+(e.y-u.y)*v.y
 const structure=e=>e.kind==='tower'||e.kind==='base'
 
-export function iceShield(u){
-  u.shield=450+.58*(u.magic||0)
-  u.shieldUntil=Infinity
-}
 export function mechHit(g,u,e,damage,stun){
   if(e.invulnerable>g.time||structure(e)&&g.locked(e))return
   if(stun&&!(e.indomitable>g.time))e.stun=Math.max(e.stun,g.time+(structure(e)?1.2:1))
@@ -200,8 +197,8 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
         u.rageEnd=t+6
         u.range=u.hero.range+.35*u.rage
       }
-      rage(2*Number(u.stun>t)+2*Number(u.silence>t)+Number(u.slow>t||u.chill>t))
-      Object.assign(u,{stun:0,silence:0,slow:0,chill:0,frozen:0})
+      rage(2*Number(u.stun>t)+2*Number(u.silence>t)+Number(u.slow>t||u.chill>t||u.frostEnd>t))
+      Object.assign(u,{stun:0,silence:0,slow:0,chill:0,frostEnd:0,frozen:0})
       if(!i){u.rush=t+3;u.empowered=t+4}
       if(i===1){
         const count=burst(u,4,(350+rank*70+1.1*bonus)/power,0,2)
@@ -309,18 +306,7 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
       break
     }
     case 152:
-      if(!i){g.scout(u,at,3.6,2);burst(at,3.6,2.25,0,2)}
-      if(i===1){
-        ring(at,3.5,.85)
-        after(.85,()=>{
-          ring(at,3.5)
-          for(const e of area(at,3.5))if(hit(e,1.6,2.5,2)&&!(e.indomitable>g.time))e.frozen=g.time+2.5
-        })
-      }
-      if(i===2){
-        iceShield(u)
-        for(let j=0;j<10;j++)after(j*.5,()=>burst(at,6,1.25,0,2))
-      }
+      castIce(g,u,i,at,area,hit)
       break
     case 123:{
       const sweep=(r,leap)=>{

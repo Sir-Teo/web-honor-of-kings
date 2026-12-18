@@ -10,7 +10,7 @@ export const passives={
   167:['The Great Sage','After a skill, your next attack leaps to the target and deals extra damage. Start with 20% critical chance. Critical hits deal 150% damage, including the enhanced strike. Tap Recall twice to fly home on a Nimbus Cloud.'],
   106:['Encouraging Thoughts','Hitting an enemy with a skill grants 25% movement speed for 2s. Keep moving between casts.'],
   109:['Captivate','Skill hits make the target take 6% more magic damage per stack for 3s. Stacks up to 3 times.'],
-  152:['Frozen Heart','Gain a shield outside combat. Physical hits against it slow attackers. When the shield breaks, it damages and slows nearby enemies.'],
+  152:['Frozen Heart','Gain a shield outside combat. Every third attack fires three icicles. Skills, icicles and shield breaks slow movement and attacks by 25–50%, fading over 2s. Physical hits on the shield also chill attackers.'],
   123:['Bloodthirsty Ancestry','While your halberd is enchanted, attacks deal true damage to enemies and heal you on hit.'],
   112:['Suppressive Fire','Use a skill or make four basic attacks to prime a three-shot barrage. Each piercing shot deals 70–140 damage plus 4.5% of enemy heroes’ max health. Every 100 bonus physical attack adds another 1% of max health.'],
   114:['Magnetic Barrier','Skills can damage structures and repair your mech. Control skills also briefly disable the structure.'],

@@ -1,3 +1,4 @@
+import {iceShield,iceDamage,chill,frostPenalty} from './zhaojun.js'
 import {firstWave,waveInterval,deployWave} from './waves.js'
 import {sampleEconomy} from './economy.js'
 import {roamTeam,roamTick,roamShare,dropGold,botRoam} from './roaming.js'
@@ -16,7 +17,7 @@ import {reach,shape} from './aim.js'
 import {setupJungle,claimWild,jungleTarget} from './jungle.js'
 import {concealed} from './vision.js'
 import {setupRiver,riverPhase,riverTick,stormTick,claimBoss,lightning,bossName} from './river.js'
-import {castKit,scatter,keenFeathers,thunderAttack,restore,iceShield,mechHit,dist} from './kits.js'
+import {castKit,scatter,keenFeathers,thunderAttack,restore,mechHit,dist} from './kits.js'
 export {dist}
 import {commonSkills,recommended,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
 import {purchase,autoBuy,refreshGear} from './equipment.js'
@@ -359,7 +360,7 @@ export class Match{
     }
     if(u.hero?.id===152){
       u.combatUntil=t+5
-      if(v.frozen>t)damage+=150+.2*(u.magic||0)
+      if(v.frozen>t&&u.ranks[1])damage+=120+30*u.ranks[1]+.2*(u.magic||0)
     }
     if(v.armorUntil>t&&!pure)damage=Math.max(0,damage-60)
     if((v.bonus||v.auraDefense||v.wardEnd>t)&&!pure&&!buildings(u)){
@@ -395,12 +396,12 @@ export class Match{
       if(block&&!v.shield&&v.beam>t&&v.indomitable===v.beam)v.indomitable=v.preBeamImmunity
       if(v.hero.id===152){
         v.combatUntil=t+5
-        if(block&&!magic&&!pure&&!buildings(u)&&!(u.indomitable>t))u.slow=t+2
+        if(block&&!magic&&!pure&&!buildings(u))chill(v,u,t)
         if(block&&!v.shield)this.later(v,.01,()=>{
-          this.effect('ring',v,v,'#8addff',.45,4)
+          this.effect('frost',v,v,'#8addff',.45,4)
           for(const e of this.enemies(v,4))if(!buildings(e)){
-            if(!(e.indomitable>this.time))e.slow=this.time+2
-            this.hurt(v,e,400+.75*(v.magic||0),true)
+            chill(v,e,this.time)
+            this.hurt(v,e,iceDamage(v,400,.75),true)
           }
         })
       }
@@ -529,7 +530,7 @@ export class Match{
     if(u.hero)u.exposed=t+1
     u.leap=null
     u.face=dir(u,v);endRecall(u)
-    u.next=t+u.interval/(u.fortifiedUntil>t?2:1)*(u.frenzy>t?.65:1)/(u.spirit===100?1.3:1)
+    u.next=t+u.interval/(1-frostPenalty(u,t))/(u.fortifiedUntil>t?2:1)*(u.frenzy>t?.65:1)/(u.spirit===100?1.3:1)
     if(u.auraSpeed)u.next=t+(u.next-t)/(1+u.auraSpeed*u.interval/76)
     u.action='Atk1';u.busy=t+.5
     if(u.hero){
@@ -594,7 +595,7 @@ export class Match{
     if(u.hero?.id===152){
       u.hits=(u.hits||0)+1
       if(u.hits%3===0){
-        for(let n=0;n<3;n++)this.shots.push({u,v,life:v.life,...pos(u),speed:32-n*5,damage:60+.12*(u.magic||0),ice:true})
+        for(let n=0;n<3;n++)this.shots.push({u,v,life:v.life,...pos(u),speed:32-n*5,damage:iceDamage(u,60,.12),ice:true})
         return
       }
     }
@@ -999,7 +1000,7 @@ export class Match{
     const rally=u.rallyUntil>t?1+(u.heroCombat>=u.rallyFrom?.2:u.rallyRate):1
     const speed=rally*monkeySpeed*(u.stormStrike>t?1.05:1)*rush*winds*(u.hero?markedSpeed(this,u):1)*(u.valiantUntil>t?1.3:1)*wing*boost*blaze*haste*charge*(u.volley?.end>t?1.2:1)
     const ordnance=Math.max(u.grenadeSlow>t?u.grenadeRate:0,u.bombSlow>t?u.bombRate:0)
-    const slow=(1-ordnance)*(u.mirrorUntil>t?1-u.mirrorRate:1)*(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
+    const slow=(1-frostPenalty(u,t))*(1-ordnance)*(u.mirrorUntil>t?1-u.mirrorRate:1)*(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
       (u.chill>t?1-.15*u.chillStacks:1)*(u.slow>t?.55:1)
     const movement=(sprint?(1+slow)/2:slow)*(u.slow>t?1:u.hasteUntil>t?1.45:u.breeze>t?1.25:1)
     travel(u,v,dt*u.speed*speed*movement*(u.rush>t?1+.2*(u.rush-t):1)*(u.hymn>t?1+.175*(u.hymn-t):1)*(u.healSpeed>t?1.15:1))
@@ -1129,7 +1130,7 @@ export class Match{
         if(s.u.kind==='tower'&&before>v.hp)this.cue(v,'tower-hit')
         if(s.u.outburst>t&&s.u.hp&&before>v.hp&&!buildings(v))
           restore(this,s.u,s.u.intensity*(30+.2*(before-v.hp)))
-        if(s.ice&&!buildings(v)&&!(v.indomitable>t))v.slow=t+2
+        if(s.ice&&!buildings(v))chill(s.u,v,t)
         if(s.u.enchant>t&&alive(s.u)&&!buildings(v))restore(this,s.u,80)
         if(!s.secondary&&s.u.crimson>t&&alive(v)&&!buildings(v)&&!v.returning&&!(v.invulnerable>t||v.immune>t)){
           if(!(v.indomitable>t)){v.chillStacks=v.chill>t?2:1;v.chill=t+2}
