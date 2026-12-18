@@ -1,3 +1,4 @@
+import {roamTeam,roamTick,roamShare,botRoam} from './roaming.js'
 import {monsterReward,shareHunt,startHunt,huntTick} from './hunting.js'
 import {recordDefeat} from './announcements.js'
 import {advanceNimbus,endRecall,rideNimbus,advanceLeap,blockSkill,castWukong,staffAttack} from './wukong.js'
@@ -15,7 +16,7 @@ import {setupRiver,riverPhase,riverTick,stormTick,claimBoss,lightning,bossName} 
 import {castKit,scatter,keenFeathers,thunderAttack,restore,iceShield,mechHit,dist} from './kits.js'
 export {dist}
 import {commonSkills,recommended,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
-import {purchase,autoBuy} from './equipment.js'
+import {purchase,autoBuy,refreshGear} from './equipment.js'
 import {open,travel,waypoint} from './nav.js'
 import {heroes,teamFor,action,basicAttacks} from './heroes.js'
 
@@ -39,6 +40,7 @@ const attackRange=(u,t)=>u.charge>t?chargeReach:u.hero?.id===538?(spearForms[spe
 const laneFor={'Clash Lane':0,'Mid Lane':1,'Farm Lane':2,Roaming:2,Jungle:0}
 export class Match{
   constructor(pick,settings={},onSound=null,pool=heroes){
+    this.roaming=[roamTeam(),roamTeam()]
     this.combatLog=[];this.firstBlood=false
     this.onSound=onSound
     this.settings=settings
@@ -318,6 +320,7 @@ export class Match{
     if(v.invulnerable>this.time||!alive(v)||this.winner!==null||(!pure&&!magic&&v.immune>this.time))return
     if(u.buff&&v.jungle&&!pure)damage*=.75
     if(u.jungle&&v.kind==='minion'&&this.time<600&&!pure)damage*=.75
+    if(u.hero&&v.hero&&u.team!==v.team)u.heroCombat=v.heroCombat=this.time
     if(u.hero)u.lastFight=this.time
     if(v.hero)v.lastFight=this.time
     if(!pure){
@@ -364,8 +367,8 @@ export class Match{
       if(v.frozen>t)damage+=150+.2*(u.magic||0)
     }
     if(v.armorUntil>t&&!pure)damage=Math.max(0,damage-60)
-    if((v.bonus||v.wardEnd>t)&&!pure&&!buildings(u)){
-      const defense=((magic?v.bonus?.resist:v.bonus?.armor)||0)+(v.wardEnd>t?v.ward:0)
+    if((v.bonus||v.auraDefense||v.wardEnd>t)&&!pure&&!buildings(u)){
+      const defense=((magic?v.bonus?.resist:v.bonus?.armor)||0)+(v.wardEnd>t?v.ward:0)+(v.auraDefense||0)
       const pierce=(magic?u.bonus?.penetration:u.bonus?.pierce)||0
       damage*=600/(600+defense*(1-Math.max(pierce/100,u.hero?.id===123?.35:0)))
     }
@@ -388,6 +391,10 @@ export class Match{
       }
       cancelPortal(this,v)
       endRecall(v);v.recoverUntil=0
+      if(v.rescue&&v.rescueUntil>t){
+        const saved=Math.min(v.rescue,damage)
+        damage-=saved;v.rescue-=saved
+      }
       const block=Math.min(v.shield,damage)
       v.shield-=block;damage-=block
       if(block&&!v.shield&&v.beam>t&&v.indomitable===v.beam)v.indomitable=v.preBeamImmunity
@@ -436,7 +443,7 @@ export class Match{
       if(u.fury>t&&!pure&&!buildings(v))this.hurt(u,v,v.max*.02,false,true)
       return dealt
     }
-    v.hunters=null
+    v.hunters=null;v.rescue=v.rallyUntil=v.mirrorUntil=0;v.link=null;v.rallyEnd=0
     if(v===this.player||v===this.input.order?.target)this.input.order=null
     // Keep the visible form for its final animation, independent of combat buffs.
     if(v.hero||v.wild)v.defeat={at:t,armored:v.armorUntil>t,legacy:v.legacyUntil>t,visible:!this.concealed(v,this.player.team)}
@@ -510,8 +517,8 @@ export class Match{
       const earlyJungle=v.kind==='minion'&&a.jungle&&a.jungle.tier<3&&this.time<240
       if(earlyJungle&&a!==u)continue
       if(a===this.player&&!v.hero)this.cue(a,v.kind==='tower'?'large':'gold')
-      const share=earlyJungle?.5:1
-      const reward=(v.hero?160:v.kind==='tower'?120:v.kind==='minion'&&a===u?72:48)*share
+      const share=earlyJungle?.5:v.kind==='minion'&&a.roam?roamShare(this.time):1
+      const reward=Math.round((v.hero?160:v.kind==='tower'?120:v.kind==='minion'&&a===u?72:48)*share)
       a.gold+=reward
       if(a===this.player&&v.kind==='minion')this.effect('gold',v,v,'#ffdf79',.9,1,'+'+reward+'g')
       a.xp+=v.hero?160:Math.round(65*share)
@@ -524,6 +531,7 @@ export class Match{
     u.leap=null
     u.face=dir(u,v);endRecall(u)
     u.next=t+u.interval/(u.fortifiedUntil>t?2:1)*(u.frenzy>t?.65:1)/(u.spirit===100?1.3:1)
+    if(u.auraSpeed)u.next=t+(u.next-t)/(1+u.auraSpeed*u.interval/76)
     u.action='Atk1';u.busy=t+.5
     if(u.hero){
       const sequence=basicAttacks(u.hero.id)
@@ -649,7 +657,7 @@ export class Match{
   cooldown(u,i){
     const rank=Math.max(1,u.ranks[i])
     const base=u.hero.skills[i][1]-u.hero.cdStep[i]*(rank-1)
-    return base*Math.max(.6,u.haste-(u.hero.id===118&&u.ranks[1]?.075:0))*(u.azure>this.time?.8:1)
+    return base*Math.max(.6,u.haste-(u.auraSpeed||0)*.0075-(u.hero.id===118&&u.ranks[1]?.075:0))*(u.azure>this.time?.8:1)
   }
   useCommon(u,aim){
     const t=this.time,key=u.common
@@ -1002,8 +1010,9 @@ export class Match{
     const rush=u.hero?.id===153?pursuit(this,u,v)*(u.fadeSpeed>t?1+chaseBonus(u):1):1
     const winds=u.winds>t?1.16+.04*u.ranks[1]:1
     const monkeySpeed=(u.shroudSpeed>t?1.4:1)*(u.leapSpeed>t?1+.9*(u.leapSpeed-t):1)
-    const speed=monkeySpeed*(u.stormStrike>t?1.05:1)*rush*winds*(u.hero?markedSpeed(this,u):1)*(u.valiantUntil>t?1.3:1)*wing*boost*blaze*haste*charge*(u.volley?.end>t?1.2:1)
-    const slow=(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
+    const rally=u.rallyUntil>t?1+(u.heroCombat>=u.rallyFrom?.2:u.rallyRate):1
+    const speed=rally*monkeySpeed*(u.stormStrike>t?1.05:1)*rush*winds*(u.hero?markedSpeed(this,u):1)*(u.valiantUntil>t?1.3:1)*wing*boost*blaze*haste*charge*(u.volley?.end>t?1.2:1)
+    const slow=(u.mirrorUntil>t?1-u.mirrorRate:1)*(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
       (u.chill>t?1-.15*u.chillStacks:1)*(u.slow>t?.55:1)
     const movement=(sprint?(1+slow)/2:slow)*(u.slow>t?1:u.hasteUntil>t?1.45:u.breeze>t?1.25:1)
     travel(u,v,dt*u.speed*speed*movement*(u.rush>t?1+.2*(u.rush-t):1)*(u.hymn>t?1+.175*(u.hymn-t):1)*(u.healSpeed>t?1.15:1))
@@ -1051,6 +1060,7 @@ export class Match{
         return
       }
       if(u.gold>=250)autoBuy(u)
+      if(u.roam?.skill)botRoam(this,u)
     }
     if(u.hero?.lane==='Jungle'){
       if(!u.camp?.hp||u.camp.returning){
@@ -1093,6 +1103,7 @@ export class Match{
     this.time+=dt
     const t=this.time
     for(const u of this.heroes)if(u.star)advanceStar(u,t)
+    roamTick(this,dt)
     riverPhase(this)
     this.collectDew()
     for(const path of this.paths)if(path&&path.until<=t)this.paths[path.team]=null
@@ -1157,6 +1168,7 @@ export class Match{
           if(alive(u)){u.hp+=230;u.mana+=capacity-u.maxMana}
           u.maxMana=capacity
           if(!u.points)u.autoAt=t+6
+          if(u.roam?.aura)refreshGear(u)
           u.points++
           if(u===this.player)this.notice('Level '+u.level+' · Upgrade a skill')
 

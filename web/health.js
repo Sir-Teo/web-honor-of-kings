@@ -42,7 +42,7 @@ export async function healthBars(game){
       return
     }
     const k=Math.max(.32,width/186),left=Math.round(x-93*k)
-    const shield=u.shield+(u.stormUntil>t?u.stormShield:0)
+    const shield=u.shield+(u.rescueUntil>t?u.rescue:0)+(u.stormUntil>t?u.stormShield:0)
     const total=Math.max(u.max,u.hp+shield)
     const hp=186*k*u.hp/total
     const color=u===player?'green':u.team===player.team?'blue':'red'

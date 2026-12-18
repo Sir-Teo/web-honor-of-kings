@@ -1,0 +1,64 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+async function main(){
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  try{
+    for(const [width,height,hasTouch] of [[1280,720,false],[320,568,true],[740,320,true]]){
+      const p=await browser.newPage({viewport:{width,height},hasTouch})
+      const errors=[]
+      p.on('pageerror',e=>errors.push(e.message))
+      p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+      p.setDefaultTimeout(8000)
+      const press=sel=>hasTouch?p.tap(sel):p.click(sel)
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await press('#play')
+      await press('.roster button:nth-child(4)')
+      await p.evaluate(async()=>{
+        const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        Match.prototype.tick=function(dt){
+          if(!this.time){
+            window.game=this;this.time=30;this.bot=()=>{};this.defend=()=>{};this.wave=Infinity
+          }
+          tick.call(this,dt)
+        }
+      })
+      await press('.confirm button')
+      await p.waitForSelector('#quick')
+      assert.match(await p.getAttribute('#quick','aria-label'),/Knowledge Gem for 300/)
+      if(hasTouch)await press('#quick')
+      else await p.keyboard.press('v')
+      await p.waitForFunction(()=>game.player.roam?.tier===1)
+      await p.evaluate(()=>game.player.gold=2000)
+      if(hasTouch)await press('#shop')
+      else await p.keyboard.press('b')
+      await press('.equipment nav button:nth-last-child(2)')
+      assert.equal(await p.locator('.goods button').count(),11)
+      const blade=p.locator('.goods button').filter({hasText:'Guardian · Redemption'}).first()
+      assert.match(await blade.textContent(),/1780 gold/)
+      if(hasTouch)await blade.tap()
+      else await blade.click()
+      assert.equal(await p.evaluate(()=>game.player.roam.tier),3)
+      assert.ok(await p.evaluate(()=>document.querySelector('.equipment nav').scrollWidth<=document.querySelector('.equipment').clientWidth))
+      await press('#resume')
+      await p.waitForSelector('#roam')
+      assert.equal(await p.getAttribute('#roam','aria-label'),'Rescue')
+      const overlaps=await p.evaluate(()=>{
+        const a=document.querySelector('#roam').getBoundingClientRect()
+        return [...document.querySelectorAll('.battle button:not(#roam)')].filter(b=>{
+          const r=b.getBoundingClientRect()
+          return r.width&&r.left<a.right&&r.right>a.left&&r.top<a.bottom&&r.bottom>a.top
+        }).map(b=>b.id||b.className)
+      })
+      assert.deepEqual(overlaps,[])
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/roam'+width+'.jpg'})
+      if(hasTouch)await press('#roam')
+      else await p.keyboard.press('y')
+      await p.waitForSelector('#roam.cool')
+      assert.ok(await p.evaluate(()=>game.heroes.filter(h=>h.rescue>0).length>1))
+      assert.deepEqual(errors,[])
+      console.log(width,height,'Roam quick buy, upgrade and Rescue OK')
+      await p.close()
+    }
+  }finally{await browser.close()}
+}
+main().catch(e=>{console.error(e);process.exitCode=1})

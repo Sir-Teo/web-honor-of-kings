@@ -45,8 +45,30 @@ const catalog=[
   [1523,'Relentless Blade',700,{attack:25},[1511]],
   [1531,'Runeblade',2160,{magic:130,cdr:10,swift:5},[1521,1214,1211]],
   [1532,"Giant's Grip",2160,{health:1200,cdr:5,swift:5},[1522,1321,1218]],
-  [1533,'Rapacious Bite',2160,{attack:90,cdr:7.5,swift:5},[1523,1124,1111]]
+  [1533,'Rapacious Bite',2160,{attack:90,cdr:7.5,swift:5},[1523,1124,1111]],
+  [1701,'Knowledge Gem',300,{swift:5}],
+  [1711,'Crimson Shadow',850,{health:500,swift:5},[1701,1311]],
+  [1714,'Guardian',850,{health:500,swift:5},[1701,1311]],
+  ...[['Crimson Shadow',1711,[1721,1747,1723,1737]],['Guardian',1714,[1724,1725,1753,1754]]].flatMap(
+    ([name,base,ids])=>ids.map((id,i)=>[id,name+' · '+['Redemption','Starspring','Howl','Radiance'][i],
+      2080,{health:1200,swift:7.5},[base,1321],i+1]))
 ]
+
+const acts=[
+  null,
+  {name:'Rescue',cd:60,text:'Shield nearby allies for 4s.'},
+  {name:'Starburst',cd:5,text:'Link to the weakest nearby ally. Heal both and restore mana for 5s. Stores 2 uses, 50s per charge.'},
+  {name:'Rally',cd:90,text:'Accelerate nearby allies for 5s. Hero combat reduces the boost to 20%.'},
+  {name:'Mirror Domain',cd:75,text:'Reveal and slow enemies nearby, dealing 3% of current HP four times. Recover 75% of cooldown on a miss.'}
+]
+function roamGear(id,recipe,active){
+  const tier=active?3:id===1701?1:2
+  const aura=tier===1?'':(active?recipe[0]:id)===1711?'Agility':'Guardian'
+  const effect=aura==='Agility'?'Attack speed, cooldown reduction and mana regen.':'Defenses and health regen.'
+  const note=aura?aura+' aura · '+effect+' Half effect for nearby allies.':'Guerrilla · Extra XP and gold for the poorest teammate.'
+  const skill=acts[active]
+  return {id,tier,aura,skill,note:note+(skill?' '+skill.name+' · '+skill.cd+'s · '+skill.text:'')}
+}
 
 function jungleGear(id){
   const tier=Math.floor(id/10)%10,branch=id%10
@@ -62,12 +84,13 @@ function jungleNote(gear){
 }
 const labels={move:'Move speed',attack:'Attack',health:'HP',speed:'Attack speed',drain:'Lifesteal',crit:'Crit',swift:'Movement',pierce:'Armor pierce',magic:'Magic attack',mana:'Mana',vamp:'Magic lifesteal',cdr:'Cooldown reduction',armor:'Armor',resist:'Magic defense',penetration:'Magic pierce',amplify:'Magic power'}
 const flat=['move','attack','health','mana','magic','armor','resist']
-export const items=catalog.map(([id,name,price,stats,recipe=[]])=>{
+export const items=catalog.map(([id,name,price,stats,recipe=[],active])=>{
   const note=Object.entries(stats).map(([key,value])=>labels[key]+' +'+value+(flat.includes(key)?'':'%')).join(' · ')
   const passive=id===1136?' · Storm Strike grants 20% attack speed and 5% movement speed for 3.5s on a critical hit.':''
   const jungle=Math.floor(id/100)===15?jungleGear(id):null
-  const category=jungle?'Jungle':id===11110?'Physical':['Physical','Magic','Defense','Boots'][Math.floor(id/100)-11]
-  return {name,price,jungle,note:[note+passive,jungle&&jungleNote(jungle)].filter(Boolean).join(' · '),stats,id,category,recipe,icon:'assets/items/'+id+'.png'}
+  const roam=id>=1700&&id<1800?roamGear(id,recipe,active):null
+  const category=roam?'Roam':jungle?'Jungle':id===11110?'Physical':['Physical','Magic','Defense','Boots'][Math.floor(id/100)-11]
+  return {name,price,jungle,roam,note:[note+passive,jungle&&jungleNote(jungle),roam?.note].filter(Boolean).join(' · '),stats,id,category,recipe,icon:'assets/items/'+id+'.png'}
 })
 export const indexOf=id=>items.findIndex(item=>item.id===id)
 
@@ -81,15 +104,29 @@ export function quote(u,i){
     if(slot<0){items[index].recipe.forEach(consume);return}
     used.push(index);keep.splice(slot,1);cost-=items[index].price
   }
-  item.recipe.forEach(consume)
-  const allowed=(!item.jungle||u.common==='smite'&&!keep.some(k=>items[k].jungle))&&keep.length<6&&!(item.stats.move&&keep.some(k=>items[k].stats.move))
-  return {cost,keep,used,allowed,affordable:allowed&&u.gold>=cost}
+  const sameBranch=item.roam?.skill&&u.roam?.skill&&u.roam.aura===item.roam.aura&&u.roam.id!==item.id
+  const swapWait=sameBranch?Math.max(0,(u.swapReady||0)-(u.roamClock||0)):0
+  const swap=sameBranch&&!swapWait
+  if(swap)consume(u.roam.id)
+  else item.recipe.forEach(consume)
+  const allowed=(!(item.jungle||item.roam)||!keep.some(k=>items[k].roam||items[k].jungle))&&(!item.jungle||u.common==='smite')&&keep.length<6&&!(item.stats.move&&keep.some(k=>items[k].stats.move))
+  return {cost,keep,used,swap,swapWait,allowed,affordable:allowed&&u.gold>=cost}
 }
 
 function equip(u,bag){
   const total={}
   for(const i of bag)for(const [k,v] of Object.entries(items[i].stats)){
     total[k]=['pierce','penetration','amplify'].includes(k)?Math.max(total[k]||0,v):(total[k]||0)+v
+  }
+  const roam=bag.map(i=>items[i].roam).find(Boolean)
+  if(!u.roam&&roam)u.guerrillaAt=(u.roamClock||0)+3
+  u.roam=roam
+  if(roam?.aura){
+    const top=roam.tier===3,scale=1+(u.level-1)/14
+    const mage=['Mage','Support'].includes(u.hero.role)||u.hero.id===537
+    const key=mage?'magic':'attack'
+    total.health+=Math.round((top?400:200)*scale)
+    total[key]=(total[key]||0)+Math.round((top?25:15)*scale)*(mage?2:1)
   }
   u.jungle=bag.map(i=>items[i].jungle).find(Boolean)
   const gear=u.jungle
@@ -123,6 +160,7 @@ export function rewardHunt(u){
 export function purchase(u,i){
   const deal=quote(u,i)
   if(!deal?.affordable)return false
+  if(deal.swap)u.swapReady=(u.roamClock||0)+300
   u.gold-=deal.cost
   equip(u,[...deal.keep,i])
   return true
@@ -135,7 +173,10 @@ export function sell(u,slot){
   return true
 }
 
+export function refreshGear(u){equip(u,u.bag)}
 const plans={
+  RoamTank:[1701,1714,1411,1422,1724,1325,1323,1324,1122],
+  RoamSupport:[1701,1711,1411,1423,1747,1226,1325,1231,1232],
   Jungle:[1511,1523,1411,1533,1425,1132,1136,1131,1325],
   Support:[1211,1411,1214,1226,1325,1231,1232,1222],
   Mage:[1211,1411,1214,1423,1226,1221,1231,1232,1222,1325],
@@ -145,13 +186,19 @@ const plans={
   Assassin:[1111,1411,1124,1425,1121,1132,1131,1113,1325]
 }
 export function autoBuy(u){
-  const plan=plans[u.common==='smite'?'Jungle':u.hero.id===537?'Mage':u.hero.role]
+  const plan=plans[u.common==='smite'?'Jungle':rolePlan(u.hero)]
   u.buildStep??=0
   if(u.buildStep<plan.length&&purchase(u,indexOf(plan[u.buildStep])))u.buildStep++
 }
 
 // Final slots only. Quick buy walks recipes using the player's current inventory.
+function rolePlan(hero){
+  if(hero.lane==='Roaming')return hero.role==='Tank'?'RoamTank':'RoamSupport'
+  return hero.id===537?'Mage':hero.role
+}
 const defaults={
+  RoamTank:[1724,1422,1325,1323,1324,1122],
+  RoamSupport:[1747,1423,1226,1325,1231,1232],
   Jungle:[1533,1425,1132,1136,1131,1325],
   Support:[1423,1226,1325,1231,1232,1222],
   Mage:[1423,1226,1231,1232,1222,1325],
@@ -164,14 +211,14 @@ export function buildFor(hero,builds,common){
   const ids=builds?.[hero.id]
   if(Array.isArray(ids)&&ids.length===6&&ids.every(id=>indexOf(id)>=0)
     &&ids.filter(id=>items[indexOf(id)].stats.move).length<=1
-    &&ids.filter(id=>items[indexOf(id)].jungle).length<=1){
+    &&ids.filter(id=>items[indexOf(id)].jungle||items[indexOf(id)].roam).length<=1){
     if(common&&common!=='smite')return ids.map(id=>items[indexOf(id)].jungle?defaults[hero.role][1]:id)
     return ids.slice()
   }
   const jungle=common?common==='smite':hero.lane==='Jungle'
   if(jungle&&['Mage','Support'].includes(hero.role))return [1531,...defaults.Mage.slice(0,5)]
   if(jungle&&hero.role==='Tank')return [1532,...defaults.Tank.slice(0,5)]
-  return defaults[jungle?'Jungle':hero.id===537?'Mage':hero.role].slice()
+  return defaults[jungle?'Jungle':rolePlan(hero)].slice()
 }
 
 export function recommend(u,ids){
@@ -180,6 +227,7 @@ export function recommend(u,ids){
     const i=indexOf(id),slot=held.indexOf(i)
     if(slot>=0){held.splice(slot,1);continue}
     const deal=quote(u,i)
+    if(deal.swap)continue
     if(!deal.allowed)continue
     if(deal.affordable)return {i,cost:deal.cost}
     // Allocate each held ingredient once, even across repeated sub-recipes.

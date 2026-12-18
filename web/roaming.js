@@ -1,0 +1,154 @@
+import {dist,restore} from './kits.js'
+import {endRecall} from './wukong.js'
+
+export const roamTeam=()=>({ready:0})
+export const roamShare=t=>.25+.25*Math.min(1,t/1200)
+const scale=u=>1+(u.level-1)/14
+const nearby=(g,u)=>g.heroes.filter(h=>h.hp&&h.team===u.team&&dist(h,u)<=8)
+const fighting=(u,t)=>u.heroCombat>t-1
+
+export function roamCooldown(g,u){
+  const team=g.roaming[u.team]
+  const charge=u.roam?.skill?.name==='Starburst'&&u.stars===0?u.nextStar:0
+  return Math.max(0,team.ready-g.time,charge-g.time)
+}
+
+function pulse(g,u){
+  const wave=u.mirror
+  for(const e of g.enemies(u,12)){
+    if(!e.hero||e.invulnerable>g.time)continue
+    wave.hit=true
+    e.revealed=Math.max(e.revealed||0,wave.end)
+    if(!(e.indomitable>g.time)){
+      e.mirrorUntil=g.time+.5
+      e.mirrorRate=.25*scale(u)
+    }
+    g.hurt(u,e,e.hp*.03,true,false,true)
+  }
+  g.effect('ring',u,u,'#9eeaff',.5,12)
+  wave.next+=.5
+}
+
+export function activateRoam(g,u){
+  const t=g.time,skill=u.roam?.skill
+  if(!skill||!u.hp||g.winner!==null||u.stun>t||u.silence>t||g.portal.channel?.u===u||roamCooldown(g,u))return false
+  const allies=nearby(g,u)
+  switch(skill.name){
+    case 'Rescue':
+      for(const h of allies){
+        h.rescue=240*scale(u)+.1*u.max
+        h.rescueUntil=t+4
+        g.effect('ring',h,h,'#ffe985',.5,2)
+      }
+      break
+    case 'Starburst':{
+      const ally=allies.filter(h=>h!==u).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0]
+      if(!ally){
+        if(u===g.player)g.notice('No ally in range')
+        return false
+      }
+      u.stars=(u.stars??2)-1
+      u.nextStar??=t+50
+      u.link={ally,life:ally.life,next:t+.5,left:10}
+      break
+    }
+    case 'Rally':
+      u.rallyStart=t
+      u.rallyEnd=t+5
+      g.effect('ring',u,u,'#dcaaff',.5,8)
+      break
+    case 'Mirror Domain':
+      u.mirror={next:t,end:t+2,hit:false}
+      pulse(g,u)
+      break
+  }
+  endRecall(u)
+  g.roaming[u.team].ready=t+skill.cd
+  return true
+}
+
+function ongoing(g,u){
+  const t=g.time
+  if(u.nextStar!=null&&t>=u.nextStar){
+    u.stars++
+    u.nextStar=u.stars<2?u.nextStar+50:null
+  }
+  const link=u.link
+  if(link){
+    const a=link.ally
+    if(!u.hp||!a.hp||a.life!==link.life||dist(a,u)>12)u.link=null
+    else while(link.left&&link.next<=t){
+      for(const h of [a,u]){
+        const factor=fighting(h,t)?.2:1
+        restore(g,h,(500+40*(u.level-1)+.2*u.max)*factor/10)
+        h.mana=Math.min(h.maxMana,h.mana+.025*h.maxMana*factor)
+      }
+      link.next+=.5
+      if(!--link.left)u.link=null
+    }
+  }
+  const wave=u.mirror
+  if(wave){
+    while(u.hp&&wave.next<=t&&wave.next<wave.end)pulse(g,u)
+    if(t>=wave.end||!u.hp){
+      if(!wave.hit)g.roaming[u.team].ready-=75*.75
+      u.mirror=null
+    }
+  }
+  if(u.rallyEnd>t&&u.hp){
+    for(const a of nearby(g,u)){
+      a.rallyUntil=u.rallyEnd
+      a.rallyFrom=u.rallyStart
+      a.rallyRate=scale(u)*Math.min(1,(t-u.rallyStart)/2)
+    }
+  }
+}
+
+// Only the strongest source of each aura applies. Rebuild from current
+// positions so moving away or selling an item removes its effect.
+export function roamTick(g,dt){
+  const t=g.time
+  for(const h of g.heroes){
+    h.roamClock=t
+    h.auraDefense=h.auraSpeed=h.auraRegen=h.auraMana=0
+    if(h.rescueUntil<=t)h.rescue=0
+    if(h.nextStar!=null||h.link||h.mirror||h.rallyEnd>t)ongoing(g,h)
+  }
+  for(const u of g.heroes){
+    const gear=u.roam
+    if(!gear)continue
+    const top=gear.tier===3
+    if(t>=u.guerrillaAt){
+      const count=1+Math.floor((t-u.guerrillaAt)/3)
+      const reward=(top?6:5)*count
+      u.guerrillaAt+=3*count
+      const poorest=g.heroes.filter(h=>h.team===u.team&&h!==u).reduce((a,b)=>a.gold<=b.gold?a:b)
+      poorest.gold+=reward
+      u.xp+=reward
+    }
+    if(!u.hp||!gear.aura)continue
+    for(const h of nearby(g,u)){
+      const k=h===u?1:.5
+      if(gear.aura==='Guardian'){
+        h.auraDefense=Math.max(h.auraDefense,(top?65:36)*scale(u)*k)
+        h.auraRegen=Math.max(h.auraRegen,(top?.006:.004)*k)
+      }else{
+        h.auraSpeed=Math.max(h.auraSpeed,(top?20:12)*k)
+        h.auraMana=Math.max(h.auraMana,(top?15:10)*k)
+      }
+    }
+  }
+  for(const h of g.heroes)if(h.hp){
+    if(h.auraRegen)restore(g,h,h.max*h.auraRegen*dt/5)
+    if(h.auraSpeed)h.mana=Math.min(h.maxMana,h.mana+h.auraMana*dt/5)
+  }
+}
+
+export function botRoam(g,u){
+  const skill=u.roam?.skill
+  if(!skill||roamCooldown(g,u))return
+  const allies=nearby(g,u)
+  const need=skill.name==='Starburst'?allies.some(h=>h!==u&&h.hp<h.max*.65):
+    allies.some(h=>h.hp<h.max*.55&&fighting(h,g.time))
+  if(need)activateRoam(g,u)
+}

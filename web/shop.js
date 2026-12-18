@@ -1,7 +1,7 @@
 import {heroes,art} from "./heroes.js"
 import {buildFor,items,indexOf,quote,resale,sell,purchase} from './equipment.js'
 
-const categories=['All','Physical','Magic','Defense','Boots','Jungle']
+const categories=['All','Physical','Magic','Defense','Boots','Roam','Jungle']
 const icon=item=>`<img src="${item.icon}" alt="">`
 export function equipment(dialog,settings,{player,hero=player?.hero,onSave,onClose}){
   let category='All',selected=-1,editing=false,slot=0
@@ -49,15 +49,15 @@ export function equipment(dialog,settings,{player,hero=player?.hero,onSave,onClo
       return `<button ${attrs} class="${!editing&&settings.order===i?'preferred':''}">
         ${icon(item)}<span>${item.name}<b>${price} gold</b><small>${item.note}</small>
         ${recipe?`<small>Build from ${recipe}</small>`:''}
-        ${deal?.used.length?`<small>Credit · ${item.price-price} gold</small>`:''}</span>
+        ${deal?.swapWait?'<small>Switch in '+Math.ceil(deal.swapWait)+'s</small>':deal?.swap?'<small>Free switch · 300s cooldown</small>':deal?.used.length?`<small>Credit · ${item.price-price} gold</small>`:''}</span>
       </button>`
     }).join('')
     list.querySelectorAll('button').forEach((b,n)=>b.onclick=()=>{
       const i=order[n]
       if(editing){
         const group=items[i].category
-        if(group==='Boots'||group==='Jungle'){
-          const prior=plan.findIndex(id=>items[indexOf(id)].category===group)
+        if(['Boots','Roam','Jungle'].includes(group)){
+          const prior=plan.findIndex(id=>group==='Boots'?items[indexOf(id)].stats.move:items[indexOf(id)].jungle||items[indexOf(id)].roam)
           if(prior>=0)plan[prior]=plan[slot]
         }
         plan[slot]=items[i].id

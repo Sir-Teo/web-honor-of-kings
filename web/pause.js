@@ -1,3 +1,4 @@
+import {roamCooldown} from './roaming.js'
 import {yuTier} from './consort-yu.js'
 import {yuSpeed} from './traits.js'
 import {art,skillIcon} from './heroes.js'
@@ -25,6 +26,8 @@ function skillList(g,desktop){
     row(passiveIcon(h),'P',name,'Passive',description),
     ...skills,
     ...(h.id===153?[row('',desktop?'T':'IV','Shadow','24s cooldown · '+state(p.shadowReady),'Enter stealth after 1.5s. Attacking or staying near an enemy hero for 3s reveals you.')]:[]),
+    ...(p.roam?.skill?[row(`<img src="assets/items/${p.roam.id}.png" alt="">`, '',p.roam.skill.name,
+      (desktop?'Y · ':'')+state(g.time+roamCooldown(g,p))+' · Team cooldown',p.roam.skill.text)]:[]),
     row(image('common-'+p.common),'',spell.name,spell.cd+'s cooldown · '+state(p.commonReady),spell.description),
     row(image('recall'),'','Recall',recallDuration+'s channel',h.id===167?'Use Recall again to ride the Nimbus Cloud home. Movement, damage or another press interrupts flight.':'Stand still to return to base. Movement, combat or tapping again cancels.'),
     row(image('recovery'),'','Recovery',recoveryCooldown+'s cooldown · '+state(p.recoveryReady),'Restore health and mana over 5s. Incoming hits interrupt healing.')
@@ -41,6 +44,8 @@ function stats(g){
       ['Oak Bolt charge',+(1/(1+.2*tier)).toFixed(2)+'s'],['Vaulting Shot bolts',tier+1])
   }
   if(p.common==='smite')list.push(['Smite damage',smiteDamage(p)])
+  if(p.auraDefense)list.push(['Guardian defenses','+'+Math.round(p.auraDefense)])
+  if(p.auraSpeed)list.push(['Agility attack speed','+'+p.auraSpeed+'%'],['Agility cooldown reduction',p.auraSpeed*.75+'%'])
   if(p.jungle?.limit)list.push(['Jungle rewards',p.hunts+' / '+p.jungle.limit])
   if(p.hero.id===105)list.push(['Battle Spirit',Math.floor(p.spirit)+'%'])
   if(p.hero.id===537)list.push(['Thunder Resolve',(p.resolve||0)+' / 6'])

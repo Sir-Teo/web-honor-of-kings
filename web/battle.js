@@ -11,6 +11,7 @@ import {sound,stopSounds,voiced,skillAudio} from './audio.js'
 import {buildFor,recommend,purchase,items} from './equipment.js'
 import {settings,save} from './lobby.js'
 import {equipment} from './shop.js'
+import {activateRoam,roamCooldown} from './roaming.js'
 import {laneNames,summon,onPath} from './shadow.js'
 import {Match,unit,recallDuration} from './game.js'
 import {field} from './field.js'
@@ -46,6 +47,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     <div id="portraits" role="group" aria-label="Enemy targets"></div>
     <div id="stick"><img src="assets/stick.png"></div>
     <div id="cancelCast" hidden>Cancel</div>
+    <button id="roam" hidden data-key="Y" aria-keyshortcuts="Y"></button>
     <div id="dock"><div id="castHint"></div>
     <div id="vitals"><img src="${art(pick)}" alt=""><div><strong></strong><div class="health"><span></span></div><div class="resource"><span></span></div></div></div>
     <div id="combat" class="${settings.advanced?'advanced':''}">
@@ -179,6 +181,11 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   dialog.addEventListener('cancel',e=>{e.preventDefault();resume()},{signal})
   $('#score').onclick=showScores
   $('#pause').onclick=options;$('#shop').onclick=shop
+  const roam=$('#roam')
+  roam.onpointerup=e=>{
+    if(e.pointerType==='touch'&&!e.isPrimary&&roam.contains(document.elementFromPoint(e.clientX,e.clientY)))roam.click()
+  }
+  roam.onclick=()=>activateRoam(g,p)
   const shadow=$('#shadow')
   if(shadow)shadow.onclick=()=>g.shadow(p)
   $('#recall').onclick=()=>g.toggleRecall(p)
@@ -350,6 +357,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(k==='x'){g.input.order=null;g.lockHero(null);stopAim()}
     if(k==='b')shop()
     if(k==='v'&&!quick.hidden)quick.click()
+    if(k==='y'&&!roam.hidden)roam.click()
     if(k==='t')shadow?.click()
     if(k==='f')recall.click()
     if(k==='h')recovery.click()
@@ -462,10 +470,22 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     commonButton.textContent=remaining>0?remaining:common==='smite'?smiteDamage(p):spell.name
     if(common==='smite')commonButton.title='G · Smite · '+smiteDamage(p)+' true damage'
     commonButton.classList.toggle('cool',remaining>0)
+    const active=p.roam?.skill
+    roam.hidden=!active
+    if(active){
+      const left=Math.ceil(roamCooldown(g,p))
+      roam.title=(desktop()?'Y · ':'')+active.name+' — '+active.text
+      roam.setAttribute('aria-label',active.name)
+      roam.style.backgroundImage='url(assets/items/'+p.roam.id+'.png)'
+      roam.classList.toggle('cool',left>0)
+      roam.textContent=left||''
+      if(active.name==='Starburst')roam.dataset.charges=p.stars??2
+      else delete roam.dataset.charges
+    }
     if(shadow)shadow.textContent=p.shadowReady>g.time?Math.ceil(p.shadowReady-g.time):'Shadow'
     $('#buffs').innerHTML=['azure','crimson','reign','stormUntil','primalUntil','wounded','dread','legacyUntil','enchant','hiddenUntil','fade'].filter(k=>p[k]>g.time)
       .map(k=>`<span class="${k}">${k==='hiddenUntil'?'Stealth':k==='legacyUntil'?'Legacy':k==='stormUntil'?'Storm':k==='primalUntil'?'Primal Bond':k} ${Math.ceil(p[k]-g.time)}s</span>`).join('')
-    for(const [key,label] of [['sprintUntil','Sprint'],['guardUntil','Intimidate'],['weakenedUntil','Weakened'],['rageUntil','Frenzy'],['charge','Charge'],['whirlUntil','Whirl'],['nextBolt','Extra bolt'],['shadowSpeed','Attack speed'],['vaultSpeed','Attack speed'],['stormStrike','Storm Strike']]){
+    for(const [key,label] of [['rallyUntil','Rally'],['mirrorUntil','Revealed'],['sprintUntil','Sprint'],['guardUntil','Intimidate'],['weakenedUntil','Weakened'],['rageUntil','Frenzy'],['charge','Charge'],['whirlUntil','Whirl'],['nextBolt','Extra bolt'],['shadowSpeed','Attack speed'],['vaultSpeed','Attack speed'],['stormStrike','Storm Strike']]){
       if(p[key]>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>${label} ${Math.ceil(p[key]-g.time)}s</span>`)
     }
     if(p.jungle?.limit)$('#buffs').insertAdjacentHTML('beforeend',`<span>Hunter ${p.hunts}/${p.jungle.limit}</span>`)
