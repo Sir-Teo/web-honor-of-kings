@@ -148,32 +148,62 @@
   "warrior0": {
     "Atk1": "fdbd784d0f7d098d",
     "Run": "63c3d9b151ad99ba",
-    "Idle": "e39dfab2d12c6b3c"
+    "Idle": "e39dfab2d12c6b3c",
+    "Dead": "168c2f8d84ba0793",
+    "Stun": "6f305730dd05bd7e",
+    "Run2": "1052d343c273646c",
+    "Atk2": "f7c1cd67455ec6f8",
+    "Atk3": "9a6d1a48089dc666",
+    "Atk4": "a99ec048dbb53260"
   },
   "warrior1": {
     "Atk1": "fdbd784d0f7d098d",
     "Run": "63c3d9b151ad99ba",
-    "Idle": "e39dfab2d12c6b3c"
+    "Idle": "e39dfab2d12c6b3c",
+    "Dead": "168c2f8d84ba0793",
+    "Stun": "6f305730dd05bd7e",
+    "Run2": "1052d343c273646c",
+    "Atk2": "f7c1cd67455ec6f8",
+    "Atk3": "9a6d1a48089dc666",
+    "Atk4": "a99ec048dbb53260"
   },
   "wizard0": {
     "Idle": "21efad38d3086c80",
     "Run": "2c4817aa3e02abdc",
-    "Atk1": "cc4708b01e82c72e"
+    "Atk1": "cc4708b01e82c72e",
+    "Dead": "7c32dd6aae027aa5",
+    "Stun": "2b4baad9996aefd6",
+    "Run2": "57d2f99e25a2069b",
+    "Atk2": "bf81ed0d8d4b0b52",
+    "Atk3": "523441a8c0792cd0"
   },
   "wizard1": {
     "Idle": "21efad38d3086c80",
     "Run": "2c4817aa3e02abdc",
-    "Atk1": "cc4708b01e82c72e"
+    "Atk1": "cc4708b01e82c72e",
+    "Dead": "7c32dd6aae027aa5",
+    "Stun": "2b4baad9996aefd6",
+    "Run2": "57d2f99e25a2069b",
+    "Atk2": "bf81ed0d8d4b0b52",
+    "Atk3": "523441a8c0792cd0"
   },
   "siege0": {
     "Idle": "5a614326085bb7a6",
     "Atk1": "fdd5a8778f2c7891",
-    "Run": "889bd83e9a05b65a"
+    "Run": "889bd83e9a05b65a",
+    "Dead": "0f088b6f7d7d7b04",
+    "Stun": "ec3b9d863e8847c6",
+    "Run2": "19eb65752bd786ec",
+    "Atk2": "846763bf96dfc64b"
   },
   "siege1": {
     "Idle": "5a614326085bb7a6",
     "Atk1": "9b924f9429cfff94",
-    "Run": "889bd83e9a05b65a"
+    "Run": "889bd83e9a05b65a",
+    "Dead": "0f088b6f7d7d7b04",
+    "Stun": "07526743b5a96730",
+    "Run2": "19eb65752bd786ec",
+    "Atk2": "78c8aeaeaa4b7c25"
   },
   "152": {
     "Spell3": "ce8971c09c7c9984",
@@ -272,7 +302,11 @@
   "vanguard": {
     "Idle": "f4a4dd3626e5ce2e",
     "Run": "8817716e5a3e6569",
-    "Atk1": "5643c2fa0466ec55"
+    "Atk1": "5643c2fa0466ec55",
+    "Dead": "1303adbfe1a17a28",
+    "Stun": "9f7d10adad281306",
+    "Atk2": "b832b6aeea11ff76",
+    "Born": "3a83521228288bcb"
   },
   "129": {
     "Spell4": "d0cf847a026a2ad0",
@@ -476,42 +510,66 @@
   "super0": {
     "Idle": "5a614326085bb7a6",
     "Run": "889bd83e9a05b65a",
-    "Atk1": "02399fac1061a627"
+    "Atk1": "02399fac1061a627",
+    "Dead": "f3d513edc13bd72f",
+    "Stun": "84c3b1045671dff5",
+    "Run2": "19eb65752bd786ec",
+    "Atk2": "d5748e1ce7f98733"
   },
   "super1": {
     "Idle": "5a614326085bb7a6",
     "Run": "889bd83e9a05b65a",
-    "Atk1": "02399fac1061a627"
+    "Atk1": "02399fac1061a627",
+    "Dead": "f3d513edc13bd72f",
+    "Stun": "84c3b1045671dff5",
+    "Run2": "19eb65752bd786ec",
+    "Atk2": "d5748e1ce7f98733"
   },
   "archer0": {
     "Idle": "d80a7d6aca3d5d48",
     "Run": "ded4eea84c53f409",
-    "Atk1": "edc910969fdc4792"
+    "Atk1": "edc910969fdc4792",
+    "Dead": "25f5e171572a6bea",
+    "Stun": "63fe13315180c817"
   },
   "ballista0": {
     "Idle": "58c743d60a363aaa",
     "Run": "c30010e2b1461eef",
-    "Atk1": "6ae17e4cb8f1d3f2"
+    "Atk1": "6ae17e4cb8f1d3f2",
+    "Dead": "5625334884f44b00",
+    "Stun": "eab0a84a38abcc38",
+    "Run2": "5409853546e69849"
   },
   "archer1": {
     "Idle": "d80a7d6aca3d5d48",
     "Run": "ded4eea84c53f409",
-    "Atk1": "edc910969fdc4792"
+    "Atk1": "edc910969fdc4792",
+    "Dead": "25f5e171572a6bea",
+    "Stun": "63fe13315180c817"
   },
   "ballista1": {
     "Idle": "58c743d60a363aaa",
     "Run": "c30010e2b1461eef",
-    "Atk1": "6ae17e4cb8f1d3f2"
+    "Atk1": "6ae17e4cb8f1d3f2",
+    "Dead": "5625334884f44b00",
+    "Stun": "eab0a84a38abcc38",
+    "Run2": "5409853546e69849"
   },
   "cannon0": {
     "Idle": "ed49660b1fcd7841",
     "Run": "8b580385b93e5745",
-    "Atk1": "345cd1616664172b"
+    "Atk1": "345cd1616664172b",
+    "Dead": "86d1e883147682f2",
+    "Stun": "9510abf0a78d79af",
+    "Run2": "2d435fb7dffe578f"
   },
   "cannon1": {
     "Idle": "ed49660b1fcd7841",
     "Run": "8b580385b93e5745",
-    "Atk1": "345cd1616664172b"
+    "Atk1": "345cd1616664172b",
+    "Dead": "9e24c8e08c1e01bd",
+    "Stun": "9510abf0a78d79af",
+    "Run2": "2d435fb7dffe578f"
   },
   "crystal0": {
     "Dead": "bb54abe98963fe1c"
