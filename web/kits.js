@@ -21,7 +21,148 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
   const area=(p,r)=>g.enemies(u,r,p).filter(e=>!structure(e))
   const ring=(p,r,d=.4)=>g.effect('ring',p,p,color,d,r)
   const after=(delay,fn)=>g.later(u,delay,fn)
+  const rank=u.ranks[i]-1,magic=u.magic||0,bonus=(u.bonus?.attack||0)+(u.armorUntil>t?100:0)
+  const allies=r=>g.heroes.filter(a=>a.team===u.team&&a.hp&&dist(a,u)<=r)
+  function projectile(width=1.6){
+    const e=area(start,14).filter(e=>front(start,e,v)>=0&&Math.abs((e.x-start.x)*v.y-(e.y-start.y)*v.x)<width)
+      .sort((a,b)=>front(start,a,v)-front(start,b,v))[0]
+    g.effect('line',start,e||shift(start,v,14),color,.25,width)
+    return e
+  }
+  function ricochet(limit,repeats,strike){
+    const visits=new Map()
+    function bounce(e,left){
+      if(!e?.hp)return
+      const n=visits.get(e)||0
+      visits.set(e,n+1)
+      if(!strike(e,n)||left<=1)return
+      after(.25,()=>{
+        const next=area(e,7).filter(a=>a!==e&&(visits.get(a)||0)<repeats)
+          .sort((a,b)=>dist(e,a)-dist(e,b))[0]
+        if(next){
+          g.effect('line',e,next,color,.23,1)
+          bounce(next,left-1)
+        }
+      })
+    }
+    bounce(projectile(),limit)
+  }
   switch(u.hero.id){
+    case 129:{
+      const rage=n=>{
+        if(!n)return
+        u.rage=Math.min(6,(u.rageEnd>t?u.rage:0)+n)
+        u.rageEnd=t+6
+        u.range=u.hero.range+.35*u.rage
+      }
+      rage(2*Number(u.stun>t)+2*Number(u.silence>t)+Number(u.slow>t||u.chill>t))
+      Object.assign(u,{stun:0,silence:0,slow:0,chill:0,frozen:0})
+      if(!i){u.rush=t+3;u.empowered=t+4}
+      if(i===1){
+        const count=burst(u,4,(350+rank*70+1.1*bonus)/power,0,2)
+        u.outburst=t+3;u.intensity=count?1:.5
+      }
+      if(i===2){
+        dash(Math.min(range,8));ring(u,4)
+        for(const e of area(u,4)){
+          if(hit(e,(320+rank*160+.9*bonus)/power,0,3,true)&&e.hero)rage(1)
+        }
+        u.fury=t+5
+      }
+      break
+    }
+    case 184:
+      if(!i){
+        u.hasteUntil=t+3
+        for(let j=0;j<6;j++)after(j*.5,()=>{
+          ring(u,8)
+          for(const a of g.units)if(a.team===u.team&&(a.hero||a.kind==='minion')&&dist(u,a)<=8)
+            heal(a,(60+rank*12+.2*magic)*(a.hero?1:.5))
+        })
+      }
+      if(i===1)ricochet(6,2,(e,n)=>hit(e,(270+rank*48+.48*magic)/power*(n?.25:1),n?.1875:.75))
+      if(i===2)for(let j=0;j<10;j++)after(j*.5,()=>{
+        const a=allies(8).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0]
+        if(!a)return
+        ring(a,2)
+        heal(a,90+rank*45+.45*magic)
+        a.ward=200+rank*100+.3*magic;a.wardEnd=g.time+.5
+      })
+      break
+    case 118:{
+      u.breeze=t+2
+      if(!i){
+        const e=projectile()
+        if(e&&hit(e,(200+rank*40+.2*magic)/power)){
+          const explode=()=>{
+            if(e.bomb!==explode)return
+            e.bomb=null
+            burst(e,4,(575+rank*115+.6*magic)/power,0,2)
+          }
+          e.bomb=explode
+          if(!e.hp)explode()
+          else g.later(e,3,explode)
+        }
+      }
+      if(i===1){
+        ring(u,9)
+        for(const a of allies(9)){
+          const flux=a.flux={damage:0}
+          a.hasteUntil=t+2
+          g.later(a,2,()=>{
+            if(a.flux===flux){heal(a,flux.damage*.25);a.flux=null}
+          })
+        }
+      }
+      if(i===2){
+        const e=projectile(2)
+        const center=e?{x:e.x,y:e.y}:shift(start,v,14)
+        ring(center,6,5)
+        for(const a of area(center,6)){
+          if(hit(a,(500+rank*250+.45*magic)/power,0,1)&&!(a.indomitable>t)){
+            a.silence=g.time+1
+            if(a.beam>t){a.beam=t;a.busy=t}
+          }
+        }
+        after(5,()=>burst(center,6,(1500+rank*750+1.35*magic)/power))
+      }
+      break
+    }
+    case 193:{
+      if(!i){
+        let returned=false
+        ricochet(4,1,e=>{
+          if(!hit(e,(300+rank*60+.85*bonus)/power,0,returned?2:1))return false
+          if(!returned){
+            heal(u,350+.05*(u.bonus?.health||0))
+            u.cd[0]-=(u.cd[0]-t)*.3
+            u.brand=u.breeze=t+3;returned=true
+          }
+          return true
+        })
+      }
+      if(i===1){
+        for(let j=0;j<2;j++)after(j*.27,()=>{
+          const foes=area(u,5).filter(e=>front(u,e,v)>=0&&Math.abs((e.x-u.x)*v.y-(e.y-u.y)*v.x)<3)
+          g.effect('line',u,shift(u,v,5),color,.25,3)
+          for(const e of foes)hit(e,(160+rank*32+.6*bonus)/power*(foes.length===1?1.5:1),j)
+        })
+        u.empowered=t+4
+      }
+      if(i===2)after(1,()=>{
+        u.armorUntil=g.time+8
+        u.armorHealth=500+rank*250
+        u.hp+=u.armorHealth;u.max+=u.armorHealth
+        u.breeze=u.armorUntil
+        const pulse=damage=>{
+          ring(u,4)
+          for(const e of area(u,4))g.hurt(u,e,damage,true)
+        }
+        pulse(250+rank*125+.25*bonus)
+        for(let j=1;j<=16;j++)after(j*.5,()=>pulse(50+rank*25+.16*(bonus+100)))
+      })
+      break
+    }
     case 152:
       if(!i){g.scout(u,at,3.6,2);burst(at,3.6,2.25,0,2)}
       if(i===1){

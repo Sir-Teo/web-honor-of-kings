@@ -67,7 +67,7 @@ function equip(u,bag){
     total[k]=['pierce','penetration','amplify'].includes(k)?Math.max(total[k]||0,v):(total[k]||0)+v
   }
   const {attack=0,magic=0,amplify=0,move=0,swift=0,speed=0,health=0,mana=0,cdr=0,drain=0,vamp=0}=total
-  const max=u.hero.hp+(u.level-1)*230+health
+  const max=u.hero.hp+(u.level-1)*230+health+(u.armorHealth||0)
   const maxMana=u.hero.mana?Math.round(u.hero.mana*(1+(u.level-1)/14))+mana:0
   if(u.hp)u.hp=Math.min(max,u.hp+Math.max(0,max-u.max))
   u.mana=Math.min(maxMana,u.mana+Math.max(0,maxMana-u.maxMana))
@@ -96,6 +96,7 @@ export function sell(u,slot){
 }
 
 const plans={
+  Support:[1211,1411,1214,1226,1325,1231,1232,1222],
   Mage:[1211,1411,1214,1423,1226,1221,1231,1232,1222,1325],
   Tank:[1311,1411,1325,1422,1323,1321,1324,1122],
   Marksman:[1111,1411,1121,1425,1132,1123,1113,1131,1124],

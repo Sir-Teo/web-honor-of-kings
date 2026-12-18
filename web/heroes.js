@@ -28,7 +28,15 @@ export const heroes=[
   {id:117,cdStep:[.2,.3,4],mana:520,cost:[30,40,70],name:'Wuyan',role:'Fighter',lane:'Clash Lane',hp:4070,atk:182,range:3.5,
    skills:[['Storm and Stress',5,'Dash and empower your next strike to slow enemies. Hits can petrify a target once every 8 seconds.'],['Shock and Awe',7,'Slam your hammer. Targets in the center take 50% more damage.'],['Hurricane Hammer',40,'Spin for 3.2 seconds, gaining shields and speed. Deal extra damage at the edge.']]},
   {id:153,cdStep:[0,.4,3],mana:480,cost:[30,60,80],name:'Gao Changgong',role:'Assassin',lane:'Jungle',hp:3460,atk:196,range:3.3,
-   skills:[['Split',5,'Slash nearby foes and strike one again. Use Shadow in battle to enter stealth.'],['Sling',8,'Mark and slow enemies with a dagger. A follow-up hit stuns and heals you. Marks detonate after 3 seconds.'],['Strike',24,'Leave stealth and dash through enemies, dealing physical damage.']]}
+   skills:[['Split',5,'Slash nearby foes and strike one again. Use Shadow in battle to enter stealth.'],['Sling',8,'Mark and slow enemies with a dagger. A follow-up hit stuns and heals you. Marks detonate after 3 seconds.'],['Strike',24,'Leave stealth and dash through enemies, dealing physical damage.']]},
+  {id:129,cdStep:[.3,.4,5],mana:520,cost:[50,40,90],name:'Dian Wei',role:'Fighter',lane:'Jungle',hp:3990,atk:184,range:3.2,
+   skills:[['Holding On to Sanity',8,'Speed up and charge on your next attack. All skills clear control effects and grant rage when they do.'],['Outburst',7,'Stomp to slow enemies and gain attack speed and healing on hit. The bonuses halve if you miss.'],['Leap of Fury',30,'Leap and slow nearby foes. For 5 seconds, hits deal extra true damage based on enemy health.']]},
+  {id:184,cdStep:[.6,.4,6],mana:640,cost:[75,50,120],name:'Cai Yan',role:'Support',lane:'Roaming',hp:3390,atk:140,range:9,
+   skills:[['Healing Hymn',15,'Move faster and heal nearby allies every half second for 3 seconds. Taking damage triggers self-healing once every 10 seconds.'],['Earworm',10,'Bounce a note between enemies to stun them. Repeat hits have reduced effect.'],['Tune of Tranquility',60,'Heal and protect the nearby hero with the lowest health every half second for 5 seconds.']]},
+  {id:118,cdStep:[.3,.5,5],mana:600,cost:[40,55,100],name:'Sun Bin',role:'Support',lane:'Roaming',hp:3400,atk:145,range:9,
+   skills:[['Time Bomb',7.5,'Attach a bomb that explodes after 3 seconds, slowing nearby foes. Casting any skill boosts movement speed.'],['Time Flux',12.5,'Speed up nearby heroes for 2 seconds, then restore a quarter of the damage they took.'],['Time Lapse',45,'Create a field that slows and silences foes. It explodes again after 5 seconds.']]},
+  {id:193,cdStep:[.4,.2,5],mana:500,cost:[40,35,120],name:'Kaizer',role:'Fighter',lane:'Clash Lane',hp:3930,atk:186,range:3.5,
+   skills:[['Vortex Brand',9,'Throw a bouncing blade that slows foes. A hit heals you, boosts speed and refunds part of the cooldown.'],['Blade Tempest',6,'Slash twice and launch enemies. Dash on your next strike. Attacks and slashes deal extra damage to isolated foes.'],['Invincible Warrior',60,'After 1 second, equip armor for 8 seconds to gain health, attack, speed and damage block. Burn nearby enemies.']]}
 ]
 export function draftPool(random=Math.random){
   const pool=heroes.slice()

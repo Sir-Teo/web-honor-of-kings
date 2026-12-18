@@ -5,6 +5,10 @@ const area=(width,reach=9)=>({kind:'area',reach,width})
 const self=reach=>({kind:'self',reach})
 const dash=reach=>({kind:'dash',reach})
 const kits={
+  129:[self(7),self(4),area(4,8)],
+  184:[self(8),line(14,1.6),self(8)],
+  118:[line(14,1.6),self(9),line(14,2)],
+  193:[line(14,1.6),line(5,3),self(4)],
   105:[line(8,2.7),self(6),area(6)],
   106:[line(15,2),area(3.8),self(11)],
   109:[line(15,1.9),self(11),self(11)],

@@ -207,8 +207,9 @@ export class Match{
       u.combatUntil=t+5
       if(v.frozen>t)damage+=150+.2*(u.magic||0)
     }
-    if(v.bonus&&!pure&&!buildings(u)){
-      const defense=(magic?v.bonus.resist:v.bonus.armor)||0
+    if(v.armorUntil>t&&!pure)damage=Math.max(0,damage-60)
+    if((v.bonus||v.wardEnd>t)&&!pure&&!buildings(u)){
+      const defense=((magic?v.bonus?.resist:v.bonus?.armor)||0)+(v.wardEnd>t?v.ward:0)
       const pierce=(magic?u.bonus?.penetration:u.bonus?.pierce)||0
       damage*=600/(600+defense*(1-Math.max(pierce/100,u.hero?.id===123?.35:0)))
     }
@@ -241,7 +242,14 @@ export class Match{
         v.attackers.set(u,this.time)
       }
     }
+    if(u.hero?.id===193)u.combatUntil=t+5
+    if(v.hero?.id===193)v.combatUntil=t+5
+    if(v.hero?.id===184&&damage>0&&!(v.hymnReady>t)){
+      v.hymnReady=t+10;v.hymn=t+2
+      for(const delay of [1,2])this.later(v,delay,()=>v.hp=Math.min(v.max,v.hp+250+20*(v.level-1)+.5*(v.magic||0)))
+    }
     const dealt=Math.min(v.hp,damage)
+    if(v.flux)v.flux.damage+=dealt
     if(u.hero&&buildings(v))u.structureDamage+=dealt
     if(v.hero&&u.hero)v.taken+=dealt
     v.hp=Math.max(0,v.hp-damage)
@@ -256,7 +264,12 @@ export class Match{
     if(leech&&!pure&&alive(u)&&!buildings(v))u.hp=Math.min(u.max,u.hp+dealt*leech)
     if(u.vanguard&&!buildings(v)&&!(v.indomitable>t))v.slow=t+1
     if(u.reign>t&&u.boltReady<=t)this.later(u,.01,()=>lightning(this,u,v))
-    if(alive(v))return
+    if(alive(v)){
+      if(u.fury>t&&!pure&&!buildings(v))this.hurt(u,v,v.max*.02,false,true)
+      return dealt
+    }
+    v.flux=null;v.bomb?.()
+    if(v.armorHealth){v.max-=v.armorHealth;v.armorHealth=0;v.armorUntil=0}
     v.life++;this.reveal(v);v.dagger=null;v.captivated=0;v.mark=null;v.burn=null
     if(v.boss||buildings(v)){
       const name=v.boss?bossName(v):v.kind==='base'?'Crystal':['','High ground tower','Inner tower','Outer tower'][v.tier]
@@ -314,6 +327,10 @@ export class Match{
     u.face=dir(u,v);u.recall=0
     u.next=t+u.interval*(u.frenzy>t?.65:1)/(u.spirit===100?1.3:1)
     u.action='Atk1';u.busy=t+.5
+    if(u.outburst>t||u.brand>t){
+      u.next=t+(u.next-t)/(1+(u.outburst>t?2*u.intensity:.15))
+      u.busy=Math.min(u.busy,u.next)
+    }
     if(u.hero||u.buff)this.cue(u,(u.buff||u.hero.id)+'-attack')
     if(u.hero?.id===153)this.reveal(u)
     if(u.slam>t){
@@ -338,7 +355,19 @@ export class Match{
         return
       }
     }
-    let power=u.atk
+    let power=u.atk+(u.armorUntil>t?100:0)+(u.rageEnd>t?u.rage*(14+u.level):0)
+    if(u.hero?.id===193||u.hero?.id===129){
+      const charged=u.empowered>t
+      if(charged){
+        const landing=shift(u,u.face,Math.max(0,dist(u,v)-1.5))
+        if(open(landing.x,landing.y))Object.assign(u,landing)
+        u.empowered=0
+        power+=u.hero.id===129?220+.5*(power-u.hero.atk):130+.35*(power-u.hero.atk)
+      }
+      const splash=this.enemies(u,3,v).filter(e=>e!==v&&!buildings(e))
+      if(u.hero.id===193&&!splash.length&&!buildings(v))power*=1.5
+      if(charged&&u.hero.id===129)for(const e of splash)this.hurt(u,e,power)
+    }
     if(buildings(u)&&v.hero){
       power*=Math.min(3,1+.6*(u.chain||0))
       u.chain=(u.chain||0)+1
@@ -401,7 +430,7 @@ export class Match{
   cooldown(u,i){
     const rank=Math.max(1,u.ranks[i])
     const base=u.hero.skills[i][1]-u.hero.cdStep[i]*(rank-1)
-    return base*u.haste*(u.azure>this.time?.8:1)
+    return base*Math.max(.6,u.haste-(u.hero.id===118&&u.ranks[1]?.075:0))*(u.azure>this.time?.8:1)
   }
   useCommon(u,aim){
     const t=this.time,key=u.common
@@ -441,6 +470,7 @@ export class Match{
         }
         break
       case 'cleanse':
+        u.bomb?.()
         Object.assign(u,{stun:0,silence:0,slow:0,chill:0,frozen:0,dagger:null,burn:null,mark:null,captivated:0,
           indomitable:Math.max(u.indomitable||0,t+1.5)})
         this.effect('ring',u,u,'#abedff',.5,3)
@@ -454,7 +484,7 @@ export class Match{
   }
   cast(u,i,aim=null){
     const t=this.time
-    if(!alive(u)||u.stun>t||u.silence>t||u.cd[i]>t||u.beam>t||!u.ranks[i])return false
+    if(!alive(u)||u.hero.id!==129&&(u.stun>t||u.silence>t)||u.cd[i]>t||u.beam>t||!u.ranks[i])return false
     const id=u.hero.id
     const nearby=()=>this.enemies(u,11).filter(e=>!buildings(e)&&!this.concealed(e,u.team))
     const target=id===109&&i?nearby().sort((a,b)=>{
@@ -485,7 +515,7 @@ export class Match{
     u.cd[i]=t+this.cooldown(u,i)
     const scaling=u.hero.role==='Mage'?u.atk-(u.bonus?.attack||0)+(u.magic||0)*.3:u.atk
     const power=(scaling+u.level*13)*(1+.09*(u.ranks[i]-1))
-    const hit=(e,m,stun,slow)=>{
+    const hit=(e,m,stun,slow,pure=false)=>{
       if(buildings(e)||e.invulnerable>this.time)return
       if(e.shroud>this.time){
         e.shroud=0;e.invulnerable=this.time+.25
@@ -495,7 +525,7 @@ export class Match{
       }
       if(stun&&!(e.indomitable>this.time))e.stun=Math.max(e.stun,this.time+stun)
       if(slow&&!(e.indomitable>this.time))e.slow=Math.max(e.slow,this.time+slow)
-      this.hurt(u,e,power*m,u.hero.role==='Mage')
+      this.hurt(u,e,power*m,u.hero.role==='Mage'||u.hero.role==='Support',pure)
       if(id===109&&alive(e)){
         e.stacksMagic=e.captivated>this.time?Math.min(3,e.stacksMagic+1):1
         e.captivated=this.time+3
@@ -615,7 +645,7 @@ export class Match{
         if(i===1)line(14,2,1.6,1.1,2,true)
         if(i===2){
           u.beam=t+2;u.busy=t+2;shield(800,2)
-          for(let j=0;j<10;j++)this.later(u,j*.2,()=>line(19,2,.92))
+          for(let j=0;j<10;j++)this.later(u,j*.2,()=>{if(u.beam>this.time)line(19,2,.92)})
         }
         break
       case 169:
@@ -649,7 +679,7 @@ export class Match{
   walk(u,v,dt){
     if(!v||(!v.x&&!v.y))return
     u.moving=true;u.face=v;u.recall=0
-    travel(u,v,dt*u.speed*(u.siegeSlow>this.time?u.siegeSpeed:1)*(u.healSpeed>this.time?1.15:1)*(u.chill>this.time?1-.15*u.chillStacks:1)*(u.slow>this.time?.55:u.hasteUntil>this.time?1.45:u.breeze>this.time?1.25:1))
+    travel(u,v,dt*u.speed*(u.rush>this.time?1+.2*(u.rush-this.time):1)*(u.hymn>this.time?1+.175*(u.hymn-this.time):1)*(u.siegeSlow>this.time?u.siegeSpeed:1)*(u.healSpeed>this.time?1.15:1)*(u.chill>this.time?1-.15*u.chillStacks:1)*(u.slow>this.time?.55:u.hasteUntil>this.time?1.45:u.breeze>this.time?1.25:1))
   }
   golem(u,dt){
     const t=this.time
@@ -697,7 +727,7 @@ export class Match{
       const d=dist(u,v)
       if(u.hero?.id===153&&v.hero&&d>8&&!u.hiddenUntil&&!u.fade)this.shadow(u)
       if(u.hero&&(!buildings(v)||u.hero.id===114)&&t>u.busy&&d<(u.range>5?12:7)){
-        for(const i of [2,0,1])if(this.cast(u,i,[152,112,117,123].includes(u.hero.id)?null:dir(u,v)))return
+        for(const i of [2,0,1])if(this.cast(u,i,[152,112,117,123,129].includes(u.hero.id)?null:dir(u,v)))return
       }
       if(d<=(u.empowered>t?7:u.range))this.attack(u,v)
       else this.walk(u,dir(u,waypoint(u,v)),dt)
@@ -721,7 +751,10 @@ export class Match{
       if(!alive(s.v)||s.v.life!==s.life){s.done=true;continue}
       if(dist(s,s.v)<=s.speed*dt){
         const v=s.v
+        const before=v.hp
         this.hurt(s.u,v,s.damage,!!s.ice)
+        if(s.u.outburst>t&&s.u.hp&&before>v.hp&&!buildings(v))
+          s.u.hp=Math.min(s.u.max,s.u.hp+s.u.intensity*(30+.2*(before-v.hp)))
         if(s.ice&&!buildings(v)&&!(v.indomitable>t))v.slow=t+2
         if(s.u.enchant>t&&alive(s.u)&&!buildings(v))s.u.hp=Math.min(s.u.max,s.u.hp+80)
         if(s.u.crimson>t&&alive(v)&&!buildings(v)&&!v.returning&&!(v.invulnerable>t||v.immune>t)){
@@ -763,6 +796,16 @@ export class Match{
           if(u===this.player)this.cue(u,'revive')
         }
         if(!alive(u))continue
+        if(u.hero.id===129&&!(u.rageEnd>t))u.range=u.hero.range
+        if(u.hero.id===193){
+          if(u.armorHealth&&t>=u.armorUntil){
+            u.max-=u.armorHealth;u.armorHealth=0;u.hp=Math.min(u.max,u.hp)
+          }
+          if(u.ranks[1]&&t>=u.combatUntil){
+            u.hp=Math.min(u.max,u.hp+dt*u.max*.01)
+            u.mana=Math.min(u.maxMana,u.mana+dt*u.maxMana*.01)
+          }
+        }
         if(t>u.shieldUntil)u.shield=0
         if(u.hero.id===152&&!u.shield&&u.combatUntil<=t)iceShield(u)
         if(u.hero.id===117&&!(u.earth>t)){

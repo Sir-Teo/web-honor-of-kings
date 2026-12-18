@@ -5,7 +5,7 @@ const url=process.argv[2]||'http://127.0.0.1:4180/'
 async function main(){
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
-    for(const [n,width,height] of [[0,1280,720],[1,390,844],[2,844,390],[3,320,568],[4,768,1024],[5,1024,768],[6,375,812],[7,915,412],[8,360,780],[9,375,812],[10,900,420],[11,720,360],[12,768,1024],[13,360,780],[14,390,844]]){
+    for(const [n,width,height] of [[0,1280,720],[1,390,844],[2,844,390],[3,320,568],[4,768,1024],[5,1024,768],[6,375,812],[7,915,412],[8,360,780],[9,375,812],[10,900,420],[11,720,360],[12,768,1024],[13,360,780],[14,390,844],[15,844,390],[16,375,812],[17,915,412],[18,390,844]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch:true})
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
