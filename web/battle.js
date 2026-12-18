@@ -17,7 +17,7 @@ import {beginCharge,chargeLevel,spearForms,spearCount} from './ying.js'
 import {beginPortal,cancelPortal,destination} from './portal.js'
 import {shape} from './aim.js'
 import {loading,scoreboard,time} from './match-ui.js'
-import {commonSkills,smiteDamage} from './common.js'
+import {commonSkills,smiteDamage,executeMarker} from './common.js'
 import {sound,soundEnabled,unlock,stopSounds,voiced,skillAudio} from './audio.js'
 import {buildFor,recommend,purchase,items,indexOf} from './equipment.js'
 import {settings,save} from './lobby.js'
@@ -665,6 +665,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       b.classList.toggle('cool',cd>0||!p.ranks[i])
       b.classList.toggle('letter',b.firstChild.textContent==='QER'[i])
     })
+    if(common==='execute')commonButton.classList.toggle('empowered',g.heroes.some(v=>executeMarker(g,v)?.lethal))
     cooldownRing(commonButton,p.commonReady-g.time,p.commonDuration)
     const remaining=Math.ceil(p.commonReady-g.time)
     commonButton.textContent=remaining>0?remaining:common==='smite'?smiteDamage(p):spell.name

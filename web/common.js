@@ -1,6 +1,6 @@
 export const commonSkills={
   flash:{audio:true,name:'Flash',cd:120,description:'Blink a short distance. Drag to aim, or tap to go forward.'},
-  smite:{audio:true,name:'Smite',cd:30,description:'Deal 1,500–2,200 true damage to a nearby monster or minion and stun non-bosses for 1s. Unlocks jungle gear.'},
+  smite:{radius:7,audio:true,name:'Smite',cd:30,description:'Deal 1,500–2,200 true damage to a nearby monster or minion and stun non-bosses for 1s. Unlocks jungle gear.'},
   heal:{audio:true,name:'Heal',cd:120,description:'Restore 15% max health to yourself and nearby allied heroes. Gain 15% movement speed for 2 seconds.'},
   execute:{audio:true,name:'Execute',cd:60,radius:5,description:'Deal 16% of nearby enemy heroes’ missing HP as true damage. A kill cuts the cooldown to 6s.'},
   sprint:{audio:true,name:'Sprint',cd:90,radius:2,description:'Clear slows. Gain 30% speed for 10s and halve new slows. Gain another 20% speed out of combat.'},
@@ -14,7 +14,7 @@ export const recommended=h=>h.lane==='Jungle'?'smite':h.lane==='Roaming'?'heal':
 
 export const smiteDamage=u=>1500+50*(u.level-1)
 export function smiteTarget(g,u,aim){
-  const range=7
+  const range=commonSkills.smite.radius
   const distance=Math.min(range,aim?.distance??(aim?.fraction||0)*range)
   const x=u.x+(aim?.x||0)*distance,y=u.y+(aim?.y||0)*distance
   let best=null,score=Infinity
@@ -25,4 +25,27 @@ export function smiteTarget(g,u,aim){
   }
   return best
 }
-export const smiteThreshold=(u,v,t)=>smiteDamage(u)*(v.boss&&u.primalUntil>t?.4:1)
+
+export function canUseCommon(g,u){
+  const t=g.time
+  if(g.winner!==null||u.hp<=0||u.commonReady>t)return false
+  if(u.lightningDash||u.dianMotion||u.tempestDash||u.strike||u.halberd||u.vault||u.oak||u.star?.returnAt>t)return false
+  return u.common==='cleanse'||!(u.stun>t||u.silence>t||u.beam>t)
+}
+
+const executeRate=.16
+export const executeDamage=v=>executeRate*(v.max-v.hp)
+export const frozenBonus=(u,v,t)=>u.hero?.id===152&&v.frozen>t&&u.ranks[1]?120+30*u.ranks[1]+.2*(u.magic||0):0
+export const smiteThreshold=(u,v,t)=>smiteDamage(u)*(v.boss&&u.primalUntil>t?.4:1)+frozenBonus(u,v,t)
+export const shieldTotal=(v,t)=>v.shield+(v.rescueUntil>t?v.rescue:0)+(v.stormUntil>t?v.stormShield:0)
+
+// At the breakpoint, missing-HP damage plus any frozen bonus equals HP plus shields.
+export function executeMarker(g,v){
+  const u=g.player,t=g.time
+  if(u.common!=='execute'||!v.hero||v.team===u.team||v.hp<=0||v.invulnerable>t||!canUseCommon(g,u)||g.concealed(v,u.team))return null
+  const bonus=frozenBonus(u,v,t),shield=shieldTotal(v,t)
+  const limit=(executeRate*v.max+bonus-shield)/(1+executeRate)
+  if(limit<=0)return null
+  const lethal=v.hp<v.max&&executeDamage(v)+bonus>=v.hp+shield&&Math.hypot(u.x-v.x,u.y-v.y)<=commonSkills.execute.radius
+  return {limit,lethal}
+}

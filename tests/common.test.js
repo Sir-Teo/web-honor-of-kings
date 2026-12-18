@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {heroes} from '../web/heroes.js'
 import {Match,dist} from '../web/game.js'
+import {executeMarker} from '../web/common.js'
 import {open} from '../web/nav.js'
 
 test('Flash moves along aim to open ground, cancels recall and respects cooldown',()=>{
@@ -173,4 +174,38 @@ test('Disrupt scales with match time, repeated casts add one second and allies f
   g.time=4
   g.hurt(e,d,100)
   assert.ok(d.hp<d.max)
+})
+
+test('Execute marker follows range, missing HP, shield layers and the actual killing hit',()=>{
+  const {g,p,e}=arena('execute')
+  Object.assign(e,{hp:200,shield:28,rescue:30,rescueUntil:1,stormShield:30,stormUntil:1})
+  assert.equal(executeMarker(g,e).lethal,true)
+  assert.ok(Math.abs(executeMarker(g,e).limit-200)<1e-8)
+  e.hp++
+  assert.equal(executeMarker(g,e).lethal,false)
+  e.hp--
+  e.x=56
+  assert.equal(executeMarker(g,e).lethal,false)
+  e.x=55
+  assert.equal(executeMarker(g,e).lethal,true)
+  assert.ok(g.useCommon(p))
+  assert.equal(e.hp,0)
+  assert.equal(p.commonDuration,6)
+})
+
+test('Execute does not advertise a kill through fog, immunity, silence, cooldown or death',()=>{
+  const {g,p,e}=arena('execute')
+  Object.assign(e,{hp:1,shield:0})
+  assert.equal(executeMarker(g,e).lethal,true)
+  for(const [u,key] of [[e,'invulnerable'],[p,'stun'],[p,'silence'],[p,'commonReady']]){
+    u[key]=1
+    assert.equal(executeMarker(g,e),null)
+    u[key]=0
+  }
+  g.concealed=()=>true
+  assert.equal(executeMarker(g,e),null)
+  g.concealed=()=>false
+  assert.equal(executeMarker(g,p),null)
+  p.hp=0
+  assert.equal(executeMarker(g,e),null)
 })

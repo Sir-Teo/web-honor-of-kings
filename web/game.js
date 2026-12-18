@@ -42,7 +42,7 @@ import {brush,concealed} from './vision.js'
 import {setupRiver,riverPhase,riverTick,stormTick,claimBoss,lightning,bossName} from './river.js'
 import {clearControl,castKit,restore,dist} from './kits.js'
 export {dist}
-import {commonSkills,recommended,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
+import {canUseCommon,executeDamage,frozenBonus,commonSkills,recommended,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
 import {purchase,autoBuy,refreshGear} from './equipment.js'
 import {open,travel,waypoint} from './nav.js'
 import {heroes,teamFor,action,basicAttacks} from './heroes.js'
@@ -428,7 +428,7 @@ export class Match{
     }
     if(u.hero?.id===152){
       u.combatUntil=t+5
-      if(v.frozen>t&&u.ranks[1])damage+=120+30*u.ranks[1]+.2*(u.magic||0)
+      damage+=frozenBonus(u,v,t)
     }
     if(v.armorUntil>t&&!pure)damage=Math.max(0,damage-armorBlock(v))
     if((ringArmor||v.bonus||v.auraDefense||v.wardEnd>t)&&!pure&&!buildings(u)){
@@ -745,9 +745,7 @@ export class Match{
   }
   useCommon(u,aim){
     const t=this.time,key=u.common
-    if(this.winner!==null||!alive(u)||u.commonReady>t)return false
-    if(u.lightningDash||u.dianMotion||u.tempestDash||u.strike||u.halberd||u.vault||u.oak||u.star?.returnAt>t)return false
-    if(key!=='cleanse'&&(u.stun>t||u.silence>t||u.beam>t))return false
+    if(!canUseCommon(this,u))return false
     const skill=commonSkills[key]
     if(!skill)return false
     let cooldown=skill.cd
@@ -791,7 +789,7 @@ export class Match{
         }
         this.effect('ring',u,u,'#ff9950',.35,skill.radius)
         for(const v of targets){
-          this.hurt(u,v,.16*(v.max-v.hp),false,true,false,'Execute')
+          this.hurt(u,v,executeDamage(v),false,true,false,'Execute')
           if(!alive(v))cooldown=6
         }
         break

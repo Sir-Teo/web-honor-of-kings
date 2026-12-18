@@ -1,6 +1,6 @@
 import {maxLevel,xpNeeded} from './skill-order.js'
 import {recallProgress} from './recall.js'
-import {smiteThreshold} from './common.js'
+import {smiteThreshold,commonSkills,canUseCommon,executeMarker,shieldTotal} from './common.js'
 import {brush} from './vision.js'
 
 async function sheet(name){
@@ -43,18 +43,18 @@ export async function healthBars(game){
       const h=small?3:u.kind==='base'||u.boss?9:6
       bar(ctx,frame,x-width/2-1,y-1,width+2,h+2)
       bar(ctx,fill,x-width/2,y,width*u.hp/u.max,h)
-      if(u.buff&&player.common==='smite'&&!u.returning&&player.hp&&player.commonReady<=t){
+      if(u.buff&&player.common==='smite'&&!u.returning&&!(u.invulnerable>t)&&canUseCommon(game,player)){
         const limit=smiteThreshold(player,u,t)
-        if(limit<u.max)bar(ctx,'Battle_whiteHp',Math.round(x-width/2+width*limit/u.max)-1,y-1,2,h+2)
-        if(u.hp<=limit&&Math.hypot(player.x-u.x,player.y-u.y)<=7)
-          bar(ctx,'Battle_YellowShieldHp',x-width/2,y,width*u.hp/u.max,h)
+        const lethal=u.hp<=limit&&Math.hypot(player.x-u.x,player.y-u.y)<=commonSkills.smite.radius
+        if(lethal)bar(ctx,u.boss?'Excute_nl_dragon':'Excute_nl_monster',x-width/2,y,width*u.hp/u.max,h)
+        if(limit<u.max)bar(ctx,lethal?'bl_killable':'bl_killunable',Math.round(x-width/2+width*limit/u.max)-2,y-1,4,h+2)
       }
       if(marked)timer(x-width/2,y+h+1,width)
       if(u.shield>0)bar(ctx,'bl_organ_shield',x-width/2,y-3,width*Math.min(1,u.shield/u.max),3)
       return
     }
     const k=Math.max(.32,width/186),left=Math.round(x-93*k)
-    const shield=u.shield+(u.rescueUntil>t?u.rescue:0)+(u.stormUntil>t?u.stormShield:0)
+    const shield=shieldTotal(u,t)
     const total=Math.max(u.max,u.hp+shield)
     const hp=186*k*u.hp/total
     const color=u===player?'green':u.team===player.team?'blue':'red'
@@ -71,6 +71,12 @@ export async function healthBars(game){
     }
     for(let mark=1000;mark<total;mark+=1000)
       bar(ctx,'Battle_Hpline',Math.round(mark/total*186*k),0,1,16*k)
+    const marker=executeMarker(game,u)
+    if(marker){
+      const w=Math.max(6,8*k)
+      bar(ctx,marker.lethal?'Excute_bl_killable':'Excute_bl_killunable',
+        Math.round(marker.limit/total*186*k-w/2),-k,w,18*k)
+    }
     if(u.hero.id===537){
       for(let j=0;j<6;j++)bar(ctx,j<u.resolve?'Battle_YellowShieldHp':'Battle_bgMp',j*31*k,20*k,29*k,8*k)
     }else if(u.maxMana)bar(ctx,'Battle_BuleMp',0,20*k,186*k*u.mana/u.maxMana,8*k)
