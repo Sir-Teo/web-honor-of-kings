@@ -1,3 +1,5 @@
+import {minimap} from './minimap.js'
+import {inSight,brush} from './vision.js'
 import {bossName} from './river.js'
 import {landscape,surface} from './terrain.js'
 import * as T from './lib/three.module.min.js'
@@ -34,6 +36,8 @@ export async function field(root,game,report=()=>{}){
   for(const hero of active){
     const img=new Image();img.src=art(hero);portraits[hero.id]=img
   }
+  const radar=minimap(mini,map.image,game,portraits)
+  const hidden=new Set()
   const pools={}
   async function prepareMinions(id){
     const [make,Idle,Run,Atk1]=await Promise.all([bodyFactory(id),...['Idle','Run','Atk1'].map(k=>motion(id,k))])
@@ -87,8 +91,12 @@ export async function field(root,game,report=()=>{}){
     const t=game.time
     // Bias the camera inward near the edges without losing the player.
     const follow=(x,span,margin)=>Math.min(x+span*margin,Math.max(x-span*margin,Math.min(100-span/2,Math.max(span/2,x))))
-    cx=follow(player.x,w/s,.19)
-    cy=follow(player.y+(w<h?3:0),h/s/aspect,.13)
+    const focus=game.input.camera
+    const pan=(n,span)=>Math.max(span/2,Math.min(100-span/2,n))
+    cx=focus?pan(focus.x,w/s):follow(player.x,w/s,.19)
+    cy=focus?pan(focus.y,h/s/aspect):follow(player.y+(w<h?3:0),h/s/aspect,.13)
+    hidden.clear()
+    for(const u of game.units)if(!u.hp||game.concealed(u,player.team))hidden.add(u)
     ctx.clearRect(0,0,w,h)
     if(renderer){
       camera.position.set(cx,80*aspect,cy+80*tilt)
@@ -101,7 +109,7 @@ export async function field(root,game,report=()=>{}){
       }
       for(const u of game.units){
         let m=models.get(u)
-        if(!u.hp||game.concealed(u,player.team)){if(m)m.visible=false;continue}
+        if(hidden.has(u)){if(m)m.visible=false;continue}
         if(!m){
           if(!visible(u))continue
           m=u.skin?pools[u.skin].acquire():props[u.kind+u.team].clone()
@@ -126,12 +134,12 @@ export async function field(root,game,report=()=>{}){
       const [x,y]=screen({x:0,y:0})
       ctx.drawImage(map.image,0,0,map.image.width,map.image.height,x,y,100*s,100*s*aspect)
     }
-    mini.drawImage(map.image,0,0,240,240)
+    const [left,top]=screen({x:0,y:0})
+    radar.draw(ctx,left,top,100*s,100*s*aspect)
     for(const u of game.units){
-      if(!u.hp||game.concealed(u,player.team))continue
+      if(hidden.has(u))continue
       const color=u.boss?'#edbaff':u.buff?(u.buff==='azure'?'#63baff':'#ff8849'):u===player?'#a9ff6b':colors[u.team],small=u.kind==='minion'
-      const mx=u.x/100,my=u.y/100
-      mini.fillStyle=color;mini.beginPath();mini.arc(mx*240,my*240,u.boss?7:u.hero?6:small?1.8:4,0,7);mini.fill()
+      if(!u.hero)radar.marker(u,color)
       const [x,y]=screen(u)
       if(x< -100||x>w+100||y< -100||y>h+140)continue
       if(!renderer){
@@ -173,9 +181,18 @@ export async function field(root,game,report=()=>{}){
         ctx.fillStyle='#08152c';ctx.beginPath();ctx.arc(x-width/2-6,barY+3,8,0,7);ctx.fill()
         ctx.fillStyle='#fff';ctx.font='bold 10px HoK';ctx.textAlign='center';ctx.fillText(u.level,x-width/2-6,barY+6)
         if(t<u.stun)ctx.fillText('Stunned',x,barY-6)
+        else if(u===player&&brush(player)){
+          ctx.fillStyle='#edffec';ctx.shadowColor='black';ctx.shadowBlur=4
+          ctx.fillText(game.concealed(u,1-u.team)?'Hidden':'Visible',x,barY-7)
+          ctx.shadowBlur=0
+        }
       }
     }
+    radar.frame(cx,cy,w/s,h/s/aspect)
+    for(const u of game.heroes)if(u!==player&&!hidden.has(u))radar.marker(u,colors[u.team])
+    if(player.hp)radar.marker(player,'#b2ff65')
     for(const f of game.fx){
+      if(f.kind!=='number'&&!inSight(game,f.p,player.team)&&!inSight(game,f.end,player.team))continue
       const a=(t-f.start)/f.duration
       const [x,y]=screen(f.p,1)
       ctx.globalAlpha=1-a
@@ -190,6 +207,7 @@ export async function field(root,game,report=()=>{}){
     }
     ctx.globalAlpha=1
     for(const shot of game.shots){
+      if(!inSight(game,shot,player.team))continue
       ctx.beginPath();ctx.arc(...screen(shot,1.4),4,0,7);ctx.fillStyle=colors[shot.u.team]||"#ffd982";ctx.fill()
     }
     const aim=game.input.preview

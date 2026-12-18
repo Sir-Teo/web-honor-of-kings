@@ -18,7 +18,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   const $=s=>root.querySelector(s)
   root.className='battle'
   root.innerHTML=`<canvas id="world"></canvas><canvas id="overlay"></canvas>
-    <canvas id="mini" width="240" height="240"></canvas>
+    <canvas id="mini" aria-label="Hold and drag to look around the battlefield" width="240" height="240"></canvas>
     <button id="shop" aria-label="Equipment"></button>
     <button id="score" aria-label="Scoreboard"></button><button id="pause" aria-label="Pause"></button>
     <div id="stick"><img src="assets/stick.png"></div>
@@ -28,7 +28,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       <button hidden class="upgrade s${i}" aria-label="Upgrade ${name}">+</button>`).join('')}</div>
     <button id="common" aria-label="${spell.name}" title="G · ${spell.name}">${spell.name}</button><button id="recall">Recall</button><div id="status"></div><div id="buffs"></div>
     ${loading(g)}`
-  let view,raf,paused=true,last=performance.now(),acc=0,joystick,attack,aimOwner,mouseAim
+  let view,raf,paused=true,last=performance.now(),acc=0,mapOwner,joystick,attack,aimOwner,mouseAim
   const held=new Set(),skills=[...root.querySelectorAll('.spell')]
   function quit(next=leave){
     stopSounds()
@@ -50,7 +50,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   if(signal.aborted){view.dispose();return}
   $('.loading').remove();paused=false;last=performance.now()
   function clear(){
-    held.clear();joystick=attack=aimOwner=mouseAim=null
+    held.clear();g.input.camera=mapOwner=joystick=attack=aimOwner=mouseAim=null
     g.input.attack=false;g.input.move={x:0,y:0};g.input.preview=null
     $('#stick img').style.transform=''
   }
@@ -88,6 +88,20 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   const shadow=$('#shadow')
   if(shadow)shadow.onclick=()=>g.shadow(p)
   $('#recall').onclick=()=>{if(p.hp&&p.stun<=g.time)p.recall=p.recall?0:g.time+4}
+  const mini=$('#mini')
+  function pan(e){
+    if(mapOwner!==e.pointerId)return
+    const box=mini.getBoundingClientRect()
+    g.input.camera={x:100*(e.clientX-box.x)/box.width,y:100*(e.clientY-box.y)/box.height}
+  }
+  mini.onpointerdown=e=>{
+    if(mapOwner!=null||paused)return
+    mapOwner=e.pointerId;mini.setPointerCapture(mapOwner);pan(e)
+  }
+  mini.onpointermove=pan
+  mini.onlostpointercapture=e=>{
+    if(mapOwner===e.pointerId)mapOwner=g.input.camera=null
+  }
   const stick=$('#stick')
   const offset=(e,el)=>{
     const r=el.getBoundingClientRect()

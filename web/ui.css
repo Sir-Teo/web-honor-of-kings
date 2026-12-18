@@ -64,7 +64,7 @@ dialog button{margin-top:10px}
 @media(orientation:landscape) and (max-height:500px){.draft{font-size:clamp(9px,2.8dvh,14px)}.team{top:14%}.bio{top:17%}.ally{height:9.5dvh}.bio .role{margin-bottom:.7em}}
 .battle{--b:clamp(44px,min(8vw,14dvh),92px);background:#142840}
 #world,#overlay{position:absolute;inset:0;width:100%;height:100%}
-#mini{position:absolute;left:0;top:0;width:clamp(95px,min(18vw,30dvh),220px);border:1px solid #779ca8;border-radius:0 0 14px 0}
+#mini{cursor:crosshair;touch-action:none;position:absolute;left:0;top:0;width:clamp(95px,min(18vw,30dvh),220px);border:1px solid #779ca8;border-radius:0 0 14px 0}
 .battle button{font-size:clamp(11px,1.8vw,18px);text-shadow:0 1px 3px #000;padding:0;touch-action:none}
 #pause,#score,#shop,#recall{position:absolute;background-color:#061426d4;border-color:#bbd7f45c}
 #pause{right:2%;top:2%;width:36px;height:36px;background:url(assets/pause.png) center/56% no-repeat #071b32ad;border-radius:50%}

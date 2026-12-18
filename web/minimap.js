@@ -1,0 +1,54 @@
+import {radius} from './vision.js'
+
+// A low resolution sight mask is shared by the map and the field overlay.
+export function minimap(ctx,ground,game,portraits){
+  const size=ctx.canvas.width,scale=size/100
+  const fog=document.createElement('canvas')
+  fog.width=fog.height=size
+  const mask=fog.getContext('2d')
+  const halo=document.createElement('canvas')
+  halo.width=halo.height=96
+  const light=halo.getContext('2d')
+  const edge=light.createRadialGradient(48,48,34,48,48,48)
+  edge.addColorStop(0,'black');edge.addColorStop(1,'transparent')
+  light.fillStyle=edge;light.fillRect(0,0,96,96)
+  function clear(u,r){
+    mask.drawImage(halo,(u.x-r)*scale,(u.y-r)*scale,2*r*scale,2*r*scale)
+  }
+  const {player}=game
+  function draw(field,x,y,w,h){
+    mask.globalCompositeOperation='source-over'
+    mask.fillStyle='#061027';mask.fillRect(0,0,size,size)
+    mask.globalCompositeOperation='destination-out'
+    for(const u of game.units)if(u.hp&&u.team===player.team)clear(u,radius(u))
+    for(const zone of game.scouts)if(zone.team===player.team)clear(zone,zone.range)
+    field.globalAlpha=.45
+    field.drawImage(fog,x,y,w,h)
+    field.globalAlpha=1
+    ctx.drawImage(ground,0,0,size,size)
+    ctx.globalAlpha=.6;ctx.drawImage(fog,0,0);ctx.globalAlpha=1
+    for(const b of game.bosses)if(b.hp){
+      ctx.strokeStyle='#d9a6ff';ctx.lineWidth=2
+      ctx.beginPath();ctx.arc(b.x*scale,b.y*scale,7,0,7);ctx.stroke()
+    }
+  }
+  function marker(u,color){
+    const x=u.x*scale,y=u.y*scale
+    const r=u===player?12:u.hero?10:u.boss?6:u.kind==='minion'?2:4
+    ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=color;ctx.fill()
+    if(u.hero){
+      const img=portraits[u.hero.id]
+      if(img.naturalWidth){
+        ctx.save();ctx.clip()
+        ctx.drawImage(img,0,0,img.naturalWidth,img.naturalWidth,x-r,y-r,r*2,r*2)
+        ctx.restore()
+      }
+      ctx.strokeStyle=color;ctx.lineWidth=u===player?3:2;ctx.stroke()
+    }
+  }
+  function frame(cx,cy,w,h){
+    ctx.strokeStyle='#ffffffac';ctx.lineWidth=1.5
+    ctx.strokeRect((cx-w/2)*scale,(cy-h/2)*scale,w*scale,h*scale)
+  }
+  return {draw,marker,frame}
+}
