@@ -1,3 +1,4 @@
+import {signalPanel} from './signal-ui.js'
 import {breakdown} from './recap-ui.js'
 import {arenaDefense} from './lu-bu.js'
 import {frostPenalty} from './zhaojun.js'
@@ -116,6 +117,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   function clear(){
     stopAim()
     stopRecall()
+    calls.close()
     $('#portalMap').hidden=true
     g.input.order=g.input.hover=null
     held.clear();attackPointers.clear();g.input.camera=mapOwner=joystick=pendingAttack=mouseAim=null
@@ -210,6 +212,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   const recovery=$('#recovery')
   recovery.onclick=()=>g.recover(p)
   const mini=$('#mini')
+  const calls=signalPanel(root,g,view,clear,signal)
   const portal=$('#portal'),picker=$('#portalMap'),map=picker.querySelector('canvas')
   const pen=map.getContext('2d')
   portal.onclick=()=>{
@@ -359,6 +362,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   window.addEventListener('keydown',e=>{
     if(paused||e.metaKey||e.ctrlKey||e.altKey)return
     const k=e.key.toLowerCase()
+    if(!recapOpen()&&!e.repeat&&calls.key(k)){e.preventDefault();return}
     if(k==='k'&&!p.hp){
       if(!e.repeat)recapOpen()?resume():recapButton.click()
       return
@@ -461,6 +465,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     }
     if(now<nextHud)return
     nextHud=now+100
+    calls.draw()
     announce()
     if(desktop())updateVitals()
     $('#score').innerHTML=`<b>${g.score[0]}</b> &nbsp; ${time(g.time)} &nbsp; <b>${g.score[1]}</b>`

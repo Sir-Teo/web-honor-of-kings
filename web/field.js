@@ -481,6 +481,7 @@ export async function field(root,game,report=()=>{}){
     radar.frame(cx,cy,w/s,h/s/aspect)
     for(const u of game.heroes)if(u!==player&&!hidden.has(u))radar.marker(u,colors[u.team])
     if(player.hp)radar.marker(player,'#b2ff65')
+    radar.signal(ctx,screen)
     for(const f of game.fx){
       if(f.kind!=='number'&&!inSight(game,f.p,player.team)&&(f.kind==='sector'||!inSight(game,f.end,player.team)))continue
       const a=(t-f.start)/f.duration

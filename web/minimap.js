@@ -1,3 +1,4 @@
+import {commands} from './signals.js'
 import {radius} from './vision.js'
 
 // A low resolution sight mask is shared by the map and the field overlay.
@@ -25,6 +26,28 @@ export function minimap(ctx,ground,game,portraits){
     const img=new Image()
     img.src='assets/map-'+key+'.png'
     icons[key]=img
+  }
+  for(const [type] of commands){
+    const img=new Image()
+    img.src='assets/signal-'+type+'.png'
+    icons[type]=img
+  }
+  function signal(field,screen){
+    const call=game.call
+    if(!call||game.time>=call.until)return
+    const img=icons[call.type]
+    if(!img.naturalWidth)return
+    const age=game.time-call.at
+    const pulse=1+.16*Math.sin(age*9)
+    const [x,y]=screen(call)
+    for(const [pen,cx,cy,r] of [[ctx,call.x*scale,call.y*scale,15],[field,x,y-36,19]]){
+      pen.save()
+      pen.shadowColor='#04152a';pen.shadowBlur=6
+      pen.globalAlpha=Math.min(1,2*(call.until-game.time))
+      const d=r*pulse
+      pen.drawImage(img,cx-d,cy-d,d*2,d*2)
+      pen.restore()
+    }
   }
   function draw(field,x,y,w,h){
     mask.globalCompositeOperation='source-over'
@@ -104,5 +127,5 @@ export function minimap(ctx,ground,game,portraits){
     ctx.strokeStyle='#ffffffac';ctx.lineWidth=1.5
     ctx.strokeRect((cx-w/2)*scale,(cy-h/2)*scale,w*scale,h*scale)
   }
-  return {draw,marker,frame}
+  return {draw,marker,frame,signal}
 }

@@ -1,0 +1,79 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+async function run(){
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  try{
+    for(const [width,height,hasTouch] of [[1280,720,false],[320,568,true],[390,844,true],[740,320,true]]){
+      const p=await browser.newPage({viewport:{width,height},hasTouch})
+      const errors=[]
+      p.on('pageerror',e=>errors.push(e.message))
+      p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+      p.setDefaultTimeout(7500)
+      const press=sel=>hasTouch?p.tap(sel):p.click(sel)
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await press('#play')
+      await p.evaluate(async()=>{
+        const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        Match.prototype.tick=function(dt){
+          if(!this.time){
+            window.game=this;this.bot=()=>{};this.wave=Infinity;this.defend=()=>{}
+          }
+          tick.call(this,dt)
+        }
+      })
+      await press('.confirm button')
+      await p.waitForSelector('#score b')
+      if(hasTouch)await press('#expandMap')
+      else await p.keyboard.press('m')
+      await p.waitForSelector('#signalMap canvas')
+      if(process.env.SIGNAL_CAPTURE)await p.screenshot({path:process.env.SIGNAL_CAPTURE+width+'.jpg'})
+      const board=await p.locator('#signalMap canvas').boundingBox()
+      for(const btn of await p.locator('#signalMap button').all()){
+        const r=await btn.boundingBox()
+        assert.ok(r.x>=0&&r.y>=0&&r.x+r.width<=width+1&&r.y+r.height<=height+1)
+      }
+      await press('[data-call="gather"]')
+      await press('#signalMap canvas')
+      await p.waitForSelector('#signalMap',{state:'hidden'})
+      const call=await p.evaluate(()=>({...game.call,responders:null}))
+      assert.equal(call.type,'gather')
+      assert.ok(Math.abs(call.x-50)<1&&Math.abs(call.y-50)<1)
+      await p.waitForFunction(()=>game.time>game.call.ready)
+      if(!hasTouch){
+        const mini=await p.locator('#mini').boundingBox()
+        await p.mouse.move(mini.width*.3,mini.height*.7)
+        await p.keyboard.press('j')
+        const {x,y,type}=await p.evaluate(()=>game.call)
+        assert.equal(type,'attack')
+        assert.ok(Math.abs(x-30)<1&&Math.abs(y-70)<1)
+        await p.mouse.down()
+        await p.waitForFunction(()=>game.input.camera?.x>28)
+        await p.mouse.up()
+        await p.waitForFunction(()=>!game.input.camera&&game.time>game.call.ready)
+        await p.mouse.move(width*.6,height*.5)
+        await p.keyboard.press('o')
+        assert.ok(await p.evaluate(()=>game.call.type==='caution'&&game.call.x>game.player.x))
+        await p.keyboard.press('m')
+        await p.keyboard.press('Escape')
+        assert.equal(await p.isVisible('#signalMap'),false)
+        assert.equal(await p.isVisible('dialog'),false)
+      }else{
+        await press('#expandMap')
+        const btn=await p.locator('[data-call="retreat"]').boundingBox()
+        const cdp=await p.context().newCDPSession(p)
+        for(const [type,touchPoints] of [['touchStart',[{x:btn.x+12,y:btn.y+12}]],
+          ['touchMove',[{x:board.x+.75*board.width,y:board.y+.3*board.height}]],['touchEnd',[]]]){
+          await cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
+        }
+        await p.waitForSelector('#signalMap',{state:'hidden'})
+        const {x,y,type}=await p.evaluate(()=>game.call)
+        assert.equal(type,'retreat')
+        assert.ok(Math.abs(x-75)<1&&Math.abs(y-30)<1)
+      }
+      assert.deepEqual(errors,[])
+      console.log(width,height,'Signal controls OK')
+      await p.close()
+    }
+  }finally{await browser.close()}
+}
+run().catch(error=>{console.error(error);process.exitCode=1})

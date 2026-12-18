@@ -71,6 +71,8 @@ function guide(g,desktop){
     ['1 / 2 / 3','Upgrade skills'],['G','Common skill'],['F / H','Recall / Recovery'],
     ['B / V','Shop / Quick buy'],['Tab','Scoreboard'],['P','Teleport when available']
   ]:[['Move','Drag the left joystick'],['Attack','Hold the large attack button'],['Skills','Drag to aim. Release to cast or move onto Cancel.'],['Upgrade','Tap + beside an available skill'],['Map','Hold and drag to look around']]
+  if(desktop)lines.push(['M','Open team signals'],['J / U / I / O','Attack / Retreat / Assemble / Caution at the cursor on the field or minimap'],['K','Death recap while respawning'])
+  else lines.push(['Team signals','Tap + beside the minimap and drag a signal onto the map.'])
   if(g.player.hero.id===153&&desktop)lines.push(['T','Shadow'])
   if(g.settings.portraits)lines.push([desktop?'L / Portraits':'Enemy portraits','Tap to lock or unlock. Drag a skill to aim it once.'+(desktop?' L cycles targets.':'')])
   if(g.settings.advanced)lines.push([desktop?'Z / C':'Helmet / Tower','Target minions and monsters or exposed structures. Land the last hit on a minion for 50% more gold.'])
