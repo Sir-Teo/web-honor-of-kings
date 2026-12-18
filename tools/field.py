@@ -152,6 +152,14 @@ def export_field():
             if right>x:
                 rects[sprite]=[round(z*size) for z in (x,1-y,right-x,y-bottom)]
         (out/(name+'.json')).write_text(json.dumps(rects,indent=2)+'\n')
+    # 32px UI_xdt minimap icons from the 12.1.1.10 ETC2 streams.
+    for name,key in [('attack','1415e87d46a830c5'),('retreat','53f2b2ba213e1b66'),
+                     ('gather','1fffad1ced2ff815'),('caution','83259428712ae96b')]:
+        file='signal-'+name+'.png'
+        data=source(file,key)
+        assert len(data)==32*32
+        pixels=texture2ddecoder.decode_etc2a8(data,32,32)
+        Image.frombytes('RGBA',(32,32),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
     # Battle_SoldierAttack and Battle_AttackOrgan are separate 110px RGBA streams.
     for name,key in [('minion','3149a9c9c370c11b'),('tower','57f80d1525006d74')]:
         file='attack-'+name+'.png'

@@ -2904,6 +2904,22 @@
     "key": "66e7f63ab438091e",
     "sha256": "019e30121cdfd5305ee112baa3b518b11e409011788ddb1d436be5f45acc22c6"
   },
+  "signal-attack.png": {
+    "key": "1415e87d46a830c5",
+    "sha256": "543e57aa0c5758618653072fa5094740b58cb761f12bd1cbf5a0519b1b5ff6e7"
+  },
+  "signal-retreat.png": {
+    "key": "53f2b2ba213e1b66",
+    "sha256": "df648a0a8b43783c2badda1542a944b05e1f9635f3c5dc07906af4725f25034a"
+  },
+  "signal-gather.png": {
+    "key": "1fffad1ced2ff815",
+    "sha256": "40b6c30d59ca2ecd48ef3ea1e0bb9fc89603f346a8148f7bbe6e0edb197ed99a"
+  },
+  "signal-caution.png": {
+    "key": "83259428712ae96b",
+    "sha256": "4d9476132e115849fe718d0f3c888216dd79bb8b78500b85c6c87575383541b1"
+  },
   "attack-minion.png": {
     "key": "3149a9c9c370c11b",
     "sha256": "eeb898d45d4ffa20ed224e3c4a91113cb813888902d644442183b035a5df80a3"
