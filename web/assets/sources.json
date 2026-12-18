@@ -1115,6 +1115,18 @@
     "key": "31ac6997437925e7",
     "sha256": "242a4f210c06167bb443bf1044ad74955e400c37a1a92283b566ac979315764e"
   },
+  "153-spell3_1.json": {
+    "key": "003101f592abffc5",
+    "sha256": "d7f1a56d42bdb096b950d0d6d89d529d45295dce7fbe6b7eac722be8777c5245"
+  },
+  "153-spell3_2.json": {
+    "key": "35abc640c7eb147b",
+    "sha256": "92caf409173b3b155c4f4c512dfe0f26abbbdb39f15ef862332fcd25a0080a21"
+  },
+  "153-atk5.json": {
+    "key": "3196b44ec3397f1c",
+    "sha256": "fb0408b4ae4ff1d824ebbf5aadac5450f311b808501a4c544a8138f8df7478be"
+  },
   "153-run.json": {
     "key": "8f7375dd3de6b509",
     "sha256": "43928788d24e98ccebd58615f9fc3082bd534f988ed034117dbc5e8bd72338be"
@@ -2941,6 +2953,10 @@
   "heal-pulse.png": {
     "key": "0aa44e2e180a7e9a",
     "sha256": "38898610d4ef59d75ef0d64b8ccc002ca05c8bb8d7adab554c0b668acb3e0585"
+  },
+  "shadow-dagger.png": {
+    "key": "4e679abddc9ce056",
+    "sha256": "fac99c6498db81f65b982bbaccdec4894e3257c6f1989af706e36badb3dd994d"
   },
   "hammer-rocks.png": {
     "key": "f7b0aec9453f1fd2",
