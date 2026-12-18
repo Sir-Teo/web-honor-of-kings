@@ -1,3 +1,4 @@
+import {spearCount,spearForms} from './ying.js'
 import {vaultTarget} from './consort-yu.js'
 import {excaliburTarget,chargeInRange,chargeReach} from './arthur.js'
 import {indicators,shape} from './aim.js'
@@ -416,6 +417,15 @@ export async function field(root,game,report=()=>{}){
       ctx.globalAlpha=1
     }
     const aim=game.input.preview
+    if(!aim&&player.hp&&player.hero.id===538){
+      const form=spearForms[spearCount(player,game.time)]
+      if(form){
+        ctx.save()
+        ctx.globalAlpha=.38
+        drawAim(ctx,screen(player),s,aspect,{kind:'self',reach:form.reach},player.face,player)
+        ctx.restore()
+      }
+    }
     if(aim&&!game.input.cancel){
       let spec=game.input.shape,direction=aim
       if(player.hero.id===166&&spec===shape(player.hero,0)&&chargeInRange(game,player))

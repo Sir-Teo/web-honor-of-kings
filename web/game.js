@@ -3,7 +3,7 @@ import {pursuit,chaseBonus,clearSlows,dryadAttack,dryadHit} from './traits.js'
 import {advanceLianPo,castLianPo,heavyStrike} from './lian-po.js'
 import {chargeReach,chargeStrike,chargeImpact,markedHit,markedSpeed,holyVanguard,excaliburTarget,castArthur} from './arthur.js'
 import {advanceSun,bowAttack,bowHit,castBow} from './hou-yi.js'
-import {advanceStar,castYing,spearAttack,spearCount,chargeLevel} from './ying.js'
+import {advanceStar,castYing,spearAttack,spearForms,spearCount,chargeLevel} from './ying.js'
 import {setupPortal,claimSide,sideTick,portalTick,cancelPortal,botPortal} from './portal.js'
 import {reach,shape} from './aim.js'
 import {setupJungle,claimWild,jungleTarget} from './jungle.js'
@@ -32,7 +32,7 @@ const reverse=v=>({x:-v.x,y:-v.y})
 const alive=u=>u.hp>0
 const home=t=>lanes[1][8*t]
 const buildings=u=>u.kind==='tower'||u.kind==='base'
-const attackRange=(u,t)=>u.charge>t?chargeReach:u.hero?.id===538?[u.range,4.5,7,12][spearCount(u,t)]:u.empowered>t?7:u.range
+const attackRange=(u,t)=>u.charge>t?chargeReach:u.hero?.id===538?(spearForms[spearCount(u,t)]?.reach??u.range):u.empowered>t?7:u.range
 const laneFor={'Clash Lane':0,'Mid Lane':1,'Farm Lane':2,Roaming:2,Jungle:0}
 export class Match{
   constructor(pick,settings={},onSound=null,pool=heroes){
@@ -1068,7 +1068,7 @@ export class Match{
     if(v){
       const d=dist(u,v)
       if(u.hero?.id===153&&v.hero&&d>8&&!u.hiddenUntil&&!u.fade)this.shadow(u)
-      if(u.hero?.id===538&&spearCount(u,t)===3&&d<=12){this.attack(u,v);return}
+      if(u.hero?.id===538&&spearCount(u,t)===3&&d<=spearForms[3].reach){this.attack(u,v);return}
       if(u.hero&&(!buildings(v)||u.hero.id===114)&&t>u.busy&&d<(u.range>5?12:7)){
         for(const i of [2,0,1]){
           if(i===2&&(u.hero.id===169&&!v.hero||u.volley&&d>3))continue

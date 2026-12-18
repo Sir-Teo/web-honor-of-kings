@@ -11,6 +11,12 @@ function lane(g,u,origin,v,length,width){
 }
 
 export const spearCount=(u,t)=>u.willUntil>t?u.stacks:0
+export const spearForms=[
+  null,
+  {name:'Peacemaker',reach:4.5},
+  {name:'Devastation',reach:7},
+  {name:'Wildfire',reach:12}
+]
 export const chargeLevel=(u,t)=>u.chargingAt==null?0:Math.min(1,(t-u.chargingAt)/1.5)
 export function beginCharge(g,u){
   const t=g.time
@@ -40,9 +46,9 @@ export function spearAttack(g,u,target){
   }
   const hits=[0,4,3,1][n]
   for(let j=0;j<hits;j++)g.later(u,(n===3?.35:j*.17)/speed,()=>{
-    const length=n===2?7:12
-    const foes=n===1?g.enemies(u,4.5):lane(g,u,u,v,length,2.2)
-    if(n===1)g.effect('ring',u,u,fire,.18,4.5)
+    const length=spearForms[n].reach
+    const foes=n===1?g.enemies(u,length):lane(g,u,u,v,length,2.2)
+    if(n===1)g.effect('ring',u,u,fire,.18,length)
     else g.effect('line',u,{x:u.x+v.x*length,y:u.y+v.y*length},fire,.2,2.2)
     let healed=false
     for(const e of foes){

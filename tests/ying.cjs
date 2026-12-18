@@ -26,6 +26,11 @@ async function main(){
       })
       await press('.confirm button')
       await p.waitForSelector('#score b')
+      const checkAttack=(n,name)=>p.waitForFunction(([n,name])=>{
+        const button=document.querySelector('#attack')
+        return button.ariaLabel===name&&getComputedStyle(button).backgroundImage.includes(n?'538-attack'+n+'.png':'assets/attack.png')
+      },[n,n?'Attack · '+name:'Attack'])
+      await checkAttack(0)
       const ult=()=>hasTouch?p.tap('.spell.s2'):p.keyboard.press('r')
       if(!hasTouch){
         await p.mouse.move(950,360)
@@ -38,7 +43,9 @@ async function main(){
       await ult()
       const mode=hasTouch?'circle':'sweep'
       await p.waitForSelector('.s2.extra img[src$="-'+mode+'.png"]')
+      await checkAttack(1,'Peacemaker')
       await ult()
+      await checkAttack(2,'Devastation')
       await p.waitForFunction(()=>game.player.stacks===2)
       assert.equal(await p.evaluate(()=>game.player.action),hasTouch?'Spell3_3':'Spell3_2')
       const cdp=await p.context().newCDPSession(p)
@@ -51,13 +58,14 @@ async function main(){
       else await p.keyboard.up('e')
       await p.waitForFunction(()=>game.player.stacks===3&&game.player.chargingAt==null)
       await p.waitForFunction(()=>document.querySelector('.spear')?.textContent.includes('Wildfire'))
+      await checkAttack(3,'Wildfire')
       await p.evaluate(()=>{Object.assign(game.heroes[5],{x:game.player.x+6,y:game.player.y})})
       if(hasTouch){
         const b=await p.locator('#attack').boundingBox()
         await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2,id:2}]})
       }else await p.keyboard.down('Space')
       await p.waitForFunction(()=>game.player.action==='Spell6'&&!game.player.stacks)
-      await p.waitForTimeout(220)
+      await checkAttack(0)
       assert.deepEqual(errors,[])
       console.log(width,height,mode,'Starburn, charged Cloudchaser and Wildfire OK')
       await p.close()

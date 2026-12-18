@@ -1,7 +1,7 @@
 import {pauseMenu} from './pause.js'
 import {enemyPortraits} from './portraits.js'
 import {stacks as bowStacks} from './hou-yi.js'
-import {beginCharge,chargeLevel,spearCount} from './ying.js'
+import {beginCharge,chargeLevel,spearForms,spearCount} from './ying.js'
 import {beginPortal,cancelPortal,destination} from './portal.js'
 import {shape} from './aim.js'
 import {loading,scoreboard,time} from './match-ui.js'
@@ -312,7 +312,15 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   const attackButtons={basic,minion:$('#lastHit'),tower:$('#attackTower')}
   const labels=new Map([[basic,'Space'],[$('#lastHit'),'Z'],[$('#attackTower'),'C'],[recall,'F'],[recovery,'H'],[commonButton,'G'],[$('#shop'),'B'],[$('#score'),'Tab'],[shadow,'T']])
   for(const [button,key] of labels)if(button)button.dataset.key=key
-  basic.title='Hold left click or Space to attack'
+  const attackHint='Hold left click or Space to attack'
+  basic.title=attackHint
+  let shownForm=0
+  const spearIcons=pick.id===538?spearForms.map((form,i)=>{
+    if(!form)return null
+    const image=new Image()
+    image.src='assets/skills/538-attack'+i+'.png'
+    return image
+  }):null
   recall.title='F · Recall to base'
   skills.forEach((b,i)=>{
     const [name,,text]=pick.skills[i]
@@ -462,7 +470,15 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     }
     if(pick.id===538){
       const count=spearCount(p,g.time)
-      if(count)$('#buffs').insertAdjacentHTML('beforeend',`<span class="spear"><img src="assets/skills/538-passive.png" alt="">${count} · ${['','Peacemaker','Devastation','Wildfire'][count]}</span>`)
+      const form=spearForms[count]
+      if(count!==shownForm){
+        shownForm=count
+        basic.style.backgroundImage=form?'url("'+spearIcons[count].src+'")':''
+        basic.classList.toggle('empowered',!!form)
+        basic.setAttribute('aria-label',form?'Attack · '+form.name:'Attack')
+        basic.title=form?form.name+' · '+attackHint:attackHint
+      }
+      if(form)$('#buffs').insertAdjacentHTML('beforeend',`<span class="spear"><img src="assets/skills/538-passive.png" alt="">${count} · ${form.name} ${Math.ceil(p.willUntil-g.time)}s</span>`)
       if(p.chargingAt!=null)$('#buffs').insertAdjacentHTML('beforeend',`<span>Charge ${Math.floor(100*chargeLevel(p,g.time))}%</span>`)
     }
     if(pick.id===169){
