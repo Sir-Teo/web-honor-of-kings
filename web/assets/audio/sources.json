@@ -411,5 +411,103 @@
     "media": 1006605070,
     "sha256": "f3405bc14368a26b254c4dffa4712b0c7cd62bf1d75465ac0d35ee4e7ca94809",
     "samples": 33344
+  },
+  "frenzy": {
+    "bank": "e3dba42ed1cd7c75",
+    "event": "Play_summoner_spells_fury",
+    "media": 339447389,
+    "sha256": "f59c7e1359619795aab492cecd975bb7b92f0c1f239d98e1dc7b690d623c3700",
+    "samples": 46881
+  },
+  "sprint": {
+    "bank": "e3dba42ed1cd7c75",
+    "event": "Play_summoner_spells_wind_run",
+    "media": 390873503,
+    "sha256": "c4daa004b78abb10aeafa7e7d8b5f10d8d08846993d87aff3a62bd64fba321b8",
+    "samples": 283725
+  },
+  "execute": {
+    "bank": "e3dba42ed1cd7c75",
+    "event": "Play_summoner_spells_blow",
+    "media": 139115514,
+    "sha256": "f5751034f3fceff068c58533d5b3c45948f9f76aa540cd9d64a443f0a9dcf159",
+    "samples": 45349
+  },
+  "stun": {
+    "bank": "e3dba42ed1cd7c75",
+    "event": "Play_summoner_spells_stun",
+    "media": 820566217,
+    "sha256": "88db4aad22dd9ae995128dd468f8a64a5dd44f78b5b01208d5e346d7112e1a5f",
+    "samples": 77532
+  },
+  "intimidate": {
+    "bank": "e3dba42ed1cd7c75",
+    "event": "Play_summoner_spells_exhaust",
+    "media": 216515149,
+    "sha256": "581e1bf2706c8cb2b9a44fe0d90d193680ee5dbf22f996f3de352a10e4639e3a",
+    "samples": 135210
+  },
+  "tower-break-blue": {
+    "bank": "a47beab8965462d1",
+    "event": "Play_V103_Tower_Shield_Break_Blue",
+    "media": 555620859,
+    "sha256": "0ced2d6288c0162d1b22a2f8315d4522656c912fa808e6b7bd90e3a9ec05a8dd",
+    "samples": 59699
+  },
+  "tower-generate-red": {
+    "bank": "a47beab8965462d1",
+    "event": "Play_V103_Tower_Shield_Generate_Red",
+    "media": 721382462,
+    "sha256": "dd66d87687a8ebb38e19ca5885b4a067114b21575de19262704fc4ef9a300231",
+    "samples": 52733
+  },
+  "tower-damage": {
+    "bank": "a47beab8965462d1",
+    "event": "Play_FangYuta_Damage",
+    "media": 549634382,
+    "sha256": "399ad9a8d83a30384ef20c4472b24fedce50652b14b3d0ab503c72c50dfafd80",
+    "samples": 41030
+  },
+  "tower-dead": {
+    "bank": "a47beab8965462d1",
+    "event": "Play_FangYuta_Dead",
+    "media": 337376537,
+    "sha256": "4322c6cb6fb8fa2e14716003626d9b6870912cea61e4618c9fabe2465f0d086a",
+    "samples": 99683
+  },
+  "tower-break-red": {
+    "bank": "a47beab8965462d1",
+    "event": "Play_V103_Tower_Shield_Break_Red",
+    "media": 513770410,
+    "sha256": "c9c90d3c48454b6eb367f2943566eef61dd8514cddf88051c5ee979c619d67a3",
+    "samples": 55240
+  },
+  "tower-attack": {
+    "bank": "a47beab8965462d1",
+    "event": "Play_FangYuta_Attack",
+    "media": 443097557,
+    "sha256": "e0df3931101cfc043968e53223d4fba759f900a18cc8e0c48b258545fc43e44b",
+    "samples": 26401
+  },
+  "tower-generate-blue": {
+    "bank": "a47beab8965462d1",
+    "event": "Play_V103_Tower_Shield_Generate_Blue",
+    "media": 621713114,
+    "sha256": "a2a6788f498467cbd3f189d9fb5aa4aecfe76c288a08d231d1e9d09646a48961",
+    "samples": 58445
+  },
+  "tower-hit": {
+    "bank": "a47beab8965462d1",
+    "event": "Play_FangYuta_Attack_Hit",
+    "media": 509232855,
+    "sha256": "e5958f5c11253978977a1de6beceb3c20c4cc189a99dee2bc01c7544b02d4c88",
+    "samples": 25287
+  },
+  "tower-heal": {
+    "bank": "e3dba42ed1cd7c75",
+    "event": "Play_Heal_Tower",
+    "media": 57674106,
+    "sha256": "87388373b05dc0bf8a84026f1b166667955ce0858b71f62e74287f7390ed3027",
+    "samples": 76417
   }
 }

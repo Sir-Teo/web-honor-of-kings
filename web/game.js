@@ -123,6 +123,7 @@ export class Match{
   defend(d){
     if(d.shield&&this.time>=d.decayAt){
       d.shield=Math.max(0,d.shield-d.max*.05)
+      if(!d.shield)this.cue(d,d.team?'tower-break-red':'tower-break-blue')
       d.decayAt++
     }
     if(d.focus&&(!alive(d.focus)||dist(d,d.focus)>d.range)){
@@ -228,6 +229,7 @@ export class Match{
       if(v.shield){
         const block=Math.min(v.shield,damage)
         v.shield-=block;damage-=block
+        if(!v.shield)this.cue(v,v.team?'tower-break-red':'tower-break-blue')
       }
     }
     if(v.hero&&u.hero&&alive(u)){
@@ -306,9 +308,11 @@ export class Match{
     if(u.hero&&buildings(v))u.structureDamage+=dealt
     if(v.hero&&u.hero)v.taken+=dealt
     v.hp=Math.max(0,v.hp-damage)
+    if(v.kind==='tower'&&damage>0&&v.hp)this.cue(v,'tower-damage')
     if(v.tier===3&&this.time<240&&v.hp){
       const plates=Math.floor(4*(v.max-v.hp)/v.max)
       if(plates>v.plates){
+        this.cue(v,v.team?'tower-generate-red':'tower-generate-blue')
         v.shield=(plates-v.plates)*v.max*.25;v.decayAt=this.time+1;v.plates=plates
       }
     }
@@ -370,6 +374,7 @@ export class Match{
       v.attackers.clear()
       this.notice((killer?.hero.name||(u.boss?bossName(u):u.wild?.name||(u.buff?'Golem':u.kind)))+' defeated '+v.hero.name)
     }else if(v.kind==='tower'){
+      this.cue(v,'tower-dead')
       for(const m of this.enemies(v,v.range))if(m.kind==='minion'){
         m.siegeSlow=this.time+3;m.siegeSpeed=1-.3*(4-v.tier)
       }
@@ -397,6 +402,7 @@ export class Match{
       u.next=t+(u.next-t)/(1+(u.outburst>t?2*u.intensity:.15))
       u.busy=Math.min(u.busy,u.next)
     }
+    if(u.kind==='tower')this.cue(u,'tower-attack')
     if(u.hero||u.buff&&!u.wild)this.cue(u,(u.buff||u.hero.id)+'-attack')
     if(u.hero?.id===153)this.reveal(u)
     if(u.slam>t){
@@ -952,6 +958,7 @@ export class Match{
         const v=s.v
         const before=v.hp
         this.hurt(s.u,v,s.damage,!!s.ice)
+        if(s.u.kind==='tower'&&before>v.hp)this.cue(v,'tower-hit')
         if(s.u.outburst>t&&s.u.hp&&before>v.hp&&!buildings(v))
           restore(this,s.u,s.u.intensity*(30+.2*(before-v.hp)))
         if(s.ice&&!buildings(v)&&!(v.indomitable>t))v.slow=t+2

@@ -293,5 +293,75 @@
     "7e38d534ac090bc2",
     "Play_DiFanLuo_Skill_B",
     1006605070
+  ],
+  "frenzy": [
+    "e3dba42ed1cd7c75",
+    "Play_summoner_spells_fury",
+    339447389
+  ],
+  "sprint": [
+    "e3dba42ed1cd7c75",
+    "Play_summoner_spells_wind_run",
+    390873503
+  ],
+  "execute": [
+    "e3dba42ed1cd7c75",
+    "Play_summoner_spells_blow",
+    139115514
+  ],
+  "stun": [
+    "e3dba42ed1cd7c75",
+    "Play_summoner_spells_stun",
+    820566217
+  ],
+  "intimidate": [
+    "e3dba42ed1cd7c75",
+    "Play_summoner_spells_exhaust",
+    216515149
+  ],
+  "tower-break-blue": [
+    "a47beab8965462d1",
+    "Play_V103_Tower_Shield_Break_Blue",
+    555620859
+  ],
+  "tower-generate-red": [
+    "a47beab8965462d1",
+    "Play_V103_Tower_Shield_Generate_Red",
+    721382462
+  ],
+  "tower-damage": [
+    "a47beab8965462d1",
+    "Play_FangYuta_Damage",
+    549634382
+  ],
+  "tower-dead": [
+    "a47beab8965462d1",
+    "Play_FangYuta_Dead",
+    337376537
+  ],
+  "tower-break-red": [
+    "a47beab8965462d1",
+    "Play_V103_Tower_Shield_Break_Red",
+    513770410
+  ],
+  "tower-attack": [
+    "a47beab8965462d1",
+    "Play_FangYuta_Attack",
+    443097557
+  ],
+  "tower-generate-blue": [
+    "a47beab8965462d1",
+    "Play_V103_Tower_Shield_Generate_Blue",
+    621713114
+  ],
+  "tower-hit": [
+    "a47beab8965462d1",
+    "Play_FangYuta_Attack_Hit",
+    509232855
+  ],
+  "tower-heal": [
+    "e3dba42ed1cd7c75",
+    "Play_Heal_Tower",
+    57674106
   ]
 }
