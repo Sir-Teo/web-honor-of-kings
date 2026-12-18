@@ -468,8 +468,8 @@
     "sha256": "dacef12da3a3576323f19e9036e6e569850904ecbe561ac068c7e87c63ec2eb8"
   },
   "118-body.png": {
-    "key": "2881e6113a155d82",
-    "sha256": "c69e663f4e5fcdbb7713de00b863e2dc6e43e19af926c8f1cc5b33561e082e9d"
+    "key": "750bd98407d2adec",
+    "sha256": "fc47415db51a5d6a8508897602fcf718e73f4b1b58d771846e3bbb4a323b8391"
   },
   "118-rig": {
     "key": "f1bf8637033463a9",
@@ -1226,6 +1226,10 @@
   "tempest-body.png": {
     "key": "553a4a28e7a8e82f",
     "sha256": "7020a66c8069bd98ff8fa87dc467cf4b8ddac05a0d389a8ddc4fa60088e78282"
+  },
+  "volley.png": {
+    "key": "6cf821fd7eb93486",
+    "sha256": "4ccbcac65c1a66841bdaf351019d8919cf3f05a9061b310c7f2017bd92a856f3"
   },
   "lightning.png": {
     "key": "43c47bdcb106825c",
