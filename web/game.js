@@ -1,3 +1,4 @@
+import {activeCall,signalTarget} from './signals.js'
 import {incoming,sampleControl} from './recap.js'
 import {pageFor,bonuses} from './arcana.js'
 import {advanceHalberd,basicRecovery,arenaDefense} from './lu-bu.js'
@@ -1064,7 +1065,14 @@ export class Match{
       if(u.gold>=250)autoBuy(u)
       if(u.roam?.skill)botRoam(this,u)
     }
-    if(u.hero?.lane==='Jungle'){
+    const call=u.hero&&activeCall(this,u)
+    if(call){
+      u.camp=null
+      if(call.type==='retreat'||call.type==='caution'){
+        this.walk(u,dir(u,waypoint(u,home(u.team))),dt)
+        return
+      }
+    }else if(u.hero?.lane==='Jungle'){
       if(!u.camp?.hp||u.camp.returning){
         u.camp=jungleTarget(this,u)
       }
@@ -1079,11 +1087,15 @@ export class Match{
     }
     let holding=false
     // Hold the outer tower until the first wave catches up. Still defend close dives.
-    if(u.hero&&!u.camp&&u.step===4&&t<firstWave+20&&!u.joinedWave){
+    if(!call&&u.hero&&!u.camp&&u.step===4&&t<firstWave+20&&!u.joinedWave){
       u.joinedWave=this.units.some(m=>m.kind==='minion'&&m.team===u.team&&m.lane===u.lane&&m.hp&&m.step===4)
       holding=!u.joinedWave
     }
-    const v=u.camp||this.target(u,holding?Math.max(5,u.range):u.hero?14:8)
+    const v=call?signalTarget(this,u,call):u.camp||this.target(u,holding?Math.max(5,u.range):u.hero?14:8)
+    if(call&&!v){
+      if(dist(u,call)>2.5)this.walk(u,dir(u,waypoint(u,call)),dt)
+      return
+    }
     if(holding&&!v)return
     if(v){
       const d=dist(u,v)
