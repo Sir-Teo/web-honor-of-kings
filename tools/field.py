@@ -47,6 +47,8 @@ def export_field():
         image=astc(source(file,key),256,256,(6,6))
         image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).convert('RGB').save(out/file)
     for name,model,diffuse in [
+        # MeshFilter of Yun in the Wukong recall prefab e69917acf423b334.
+        ('nimbus','6d807e5b1f7a5c42','2425b516b60c7d4d'),
         ('tower0','ac30aeadfe9188db','3f6da6aa0d9d9984'),
         ('tower1','aa86e6c37850b3a2','0ec5718d9c096b32'),
         ('base0','1dcdce602fcf3dd9','7b89c14b49d3b59c'),
@@ -59,7 +61,11 @@ def export_field():
         def pack(rows):return [round(x,6) for row in rows for x in row]
         data=dict(position=pack(h.m_Vertices),uv=pack(h.m_UV0),index=[i for sub in h.get_triangles() for tri in sub for i in tri])
         (out/(name+'.json')).write_text(json.dumps(data,separators=(',',':')))
-        texture(name+'.png',diffuse,256,256)
+        if name=='nimbus':
+            pixels=texture2ddecoder.decode_etc2a8(source('nimbus.png',diffuse),512,512)
+            Image.frombytes('RGBA',(512,512),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/'nimbus.png')
+        else:
+            texture(name+'.png',diffuse,256,256)
 
     for name,key,rect in [
         ('aim-zone','c82bcb3c9ae2d2b3',(0,0,256,256)),

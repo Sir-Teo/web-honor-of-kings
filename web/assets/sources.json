@@ -1219,6 +1219,18 @@
     "key": "df39111aad4880f8",
     "sha256": "452270fad9f14a51ec229ba132a69089fce6aa48c038899b59df617bde36dc80"
   },
+  "167-run1_01.json": {
+    "key": "af86acc21d519dba",
+    "sha256": "e16e711b6c976e24485cfc4d3af0574beeee7bc2663200c9bec84e6966b2f149"
+  },
+  "167-idle_home.json": {
+    "key": "434c13d7b12ebb8a",
+    "sha256": "9b4a10c37d58825c78ddea417f962ac8a16316377edb38b5eabe5f356c812c93"
+  },
+  "167-home_stop.json": {
+    "key": "5a6edfc1085c729c",
+    "sha256": "07306e3af9d012683091dfd8ce3271f49fb7e436643019569906b5d6f52b2673"
+  },
   "167-spell2_1.json": {
     "key": "a8304f04ba847844",
     "sha256": "711cecdfda71d5c2aa9a209f887b02b99594cc95a7e207cadb9ae43379261b04"
@@ -2214,6 +2226,14 @@
   "crimson-body.png": {
     "key": "c45f880296335459",
     "sha256": "5c92c7c77d77e4ad4feb3ff31dc6eafd2f4d385502ef7361f54b3352c551088b"
+  },
+  "nimbus.json": {
+    "key": "6d807e5b1f7a5c42",
+    "sha256": "0be151d41e468bb4684795bb8e4ff4003009aac9413481041229a891f86d55b4"
+  },
+  "nimbus.png": {
+    "key": "2425b516b60c7d4d",
+    "sha256": "0d4b1fa360b2fd5a9a2fc4586541115981f0fdfce88d876e61c5f8a8e3f74df3"
   },
   "tower0.json": {
     "key": "ac30aeadfe9188db",
