@@ -134,7 +134,7 @@ export class Match{
       const path=lanes[lane],start=home(team),v=dir(start,path[team?7:1])
       if(this.vanguards[team]){
         const dragon=this.add(team,'minion',shift(start,v,6),5000+growth*250,380+growth*25,8)
-        Object.assign(dragon,{lane,speed:5,skin:'vanguard',vanguard:true,siege:true,tempest:this.tempestWaves[team]})
+        Object.assign(dragon,{lane,spawnedAt:this.time,speed:5,skin:'vanguard',vanguard:true,siege:true,tempest:this.tempestWaves[team]})
         if(dragon.tempest){dragon.skin='tempest';dragon.interval=.8;dragon.hp=dragon.max=Math.round(dragon.max*1.25)}
         continue
       }
@@ -519,7 +519,7 @@ export class Match{
     v.hunters=null;v.rescue=v.rallyUntil=v.mirrorUntil=0;v.link=null;v.rallyEnd=0
     if(v===this.player||v===this.input.order?.target)this.input.order=null
     // Keep the visible form for its final animation, independent of combat buffs.
-    if(v.hero||v.buff)v.defeat={at:t,armored:v.armorUntil>t,legacy:v.legacyUntil>t,visible:!this.concealed(v,this.player.team)}
+    if(v.hero||v.buff||v.skin)v.defeat={at:t,armored:v.armorUntil>t,legacy:v.legacyUntil>t,visible:!this.concealed(v,this.player.team)}
     v.rageUntil=v.guardUntil=v.weakenedUntil=v.sprintUntil=0
     if(v===this.player||v===this.input.lock?.target)this.input.lock=null
     clearDread(v)
@@ -623,7 +623,7 @@ export class Match{
     u.next=t+u.interval/(1-frostPenalty(u,t))/(u.fortifiedUntil>t?2:1)*(u.frenzy>t?.65:1)/(u.spirit===100?1.3:1)
     if(u.auraSpeed)u.next=t+(u.next-t)/(1+u.auraSpeed*u.interval/76)
     u.action='Atk1';u.busy=t+.5
-    if(u.buff){
+    if(u.buff||u.skin){
       u.swing=u.attackAt!=null&&t-u.attackAt<3?u.swing+1:0
       u.attackAt=t
     }

@@ -37,7 +37,7 @@ function launch(g,u,lane){
   const dragon=g.add(team,'minion',start,Math.round((5000+growth*250)*1.4),380+growth*25,8)
   const path={team,lane,points:[start,{...start}],until:g.time+60}
   g.paths[team]=path
-  Object.assign(dragon,{lane,speed:5,skin:'vanguard',vanguard:true,shadowVanguard:true,siege:true,
+  Object.assign(dragon,{lane,spawnedAt:g.time,speed:5,skin:'vanguard',vanguard:true,shadowVanguard:true,siege:true,
     interval:.7,flight:{path,struck:new Set()}})
   g.objectives.push({time:g.time,team,lane,by:u.hero.name,name:'Shadow Vanguard'})
   g.notice((team?'Red':'Blue')+' Shadow Vanguard · '+laneNames[lane])

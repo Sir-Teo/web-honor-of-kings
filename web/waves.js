@@ -30,3 +30,27 @@ export function deployWave(g,team,lane,point){
       super:type==='super'||type==='siege'})
   }
 }
+
+// The archer's second take includes a traveling arrow. The match already
+// renders that projectile from its own target and flight time.
+const attacks={warrior:4,wizard:3,super:2,siege:2,vanguard:2,tempest:2}
+export function laneClips(skin){
+  const type=skin.replace(/[01]$/,'')
+  const names=['Idle','Run','Stun','Dead']
+  if(type==='vanguard'||type==='tempest')names.push('Born')
+  else if(type!=='archer')names.push('Run2')
+  for(let i=1;i<=(attacks[type]||1);i++)names.push('Atk'+i)
+  return names
+}
+
+export function laneAction(u,t,clips){
+  if(!u.hp)return 'Dead'
+  if(u.stun>t)return 'Stun'
+  if(u.attackAt!=null&&t<u.next&&(!u.moving||t<u.busy)){
+    const count=clips.Atk4?4:clips.Atk3?3:clips.Atk2?2:1
+    return 'Atk'+(1+u.swing%count)
+  }
+  if(clips.Born&&t-u.spawnedAt<1.2&&u.attackAt==null)return 'Born'
+  if(!u.moving)return 'Idle'
+  return clips.Run2&&u.speed>=5.5?'Run2':'Run'
+}

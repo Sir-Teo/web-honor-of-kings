@@ -3,18 +3,21 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
+import {waveTypes,laneClips,laneAction} from '../web/waves.js'
 
-test('fourteen minion rigs bind their own idle, run and attack clips',()=>{
+test('all lane and Vanguard animations bind to their own skeletons and can be recycled',()=>{
   const asset=name=>JSON.parse(readFileSync('web/assets/'+name+'.json'))
-  for(const type of ['warrior','archer','wizard','ballista','cannon','super','siege'])for(const side of [0,1]){
-    const id=type+side,{nodes,parts}=asset(id)
+  for(const id of [...waveTypes.flatMap(type=>[type+0,type+1]),'vanguard']){
+    const {nodes,parts}=asset(id)
     for(const part of parts){
       assert.ok(part.bones.length>0)
       assert.equal(part.bones.length,part.bind.length)
       assert.ok(part.bones.every(k=>nodes[k]))
     }
-    for(const name of ['idle','run','atk1']){
-      const clip=asset(id+'-'+name)
+    const reset=new Set(asset(id+'-run').tracks.map(t=>t.join()))
+    for(const name of laneClips(id)){
+      const clip=asset(id+'-'+name.toLowerCase())
+      assert.ok(clip.tracks.every(t=>reset.has(t.join())),id+' '+name)
       assert.ok(clip.tracks.length>0&&clip.tracks.every(([k])=>nodes[k]))
       const size=clip.tracks.reduce((n,[,prop])=>n+(prop==='quaternion'?4:3),0)
       assert.ok(clip.rows.length>1&&clip.rows.every(r=>r.length===size&&r.every(Number.isFinite)))
@@ -97,4 +100,36 @@ test('lane bots stage under the outer tower and advance with the opening wave',(
   }
   for(let i=0;i<150;i++)g.tick(1/30)
   assert.ok(mids.every(h=>h.joinedWave))
+})
+
+test('warrior swings rotate on attacks and stuns interrupt the animation',()=>{
+  const g=new Match(heroes[0])
+  g.spawnWave()
+  const m=g.units.find(u=>u.skin==='warrior1')
+  const clips=Object.fromEntries(laneClips(m.skin).map(name=>[name,true]))
+  for(let n=0;n<5;n++){
+    g.time=10+n
+    g.attack(m,g.player)
+    assert.equal(laneAction(m,g.time+.1,clips),'Atk'+(n%4+1))
+  }
+  m.stun=15
+  assert.equal(laneAction(m,14.4,clips),'Stun')
+  m.moving=true
+  assert.equal(laneAction(m,16,clips),'Run')
+  m.speed=5.5
+  assert.equal(laneAction(m,16,clips),'Run2')
+})
+
+test('Vanguards descend on deployment and respond immediately to combat',()=>{
+  const g=new Match(heroes[0])
+  g.vanguards[0]=2;g.tempestWaves[0]=true
+  g.time=1201;g.spawnWave()
+  const d=g.units.find(u=>u.tempest)
+  assert.deepEqual(laneClips(d.skin),laneClips('vanguard'))
+  const clips=Object.fromEntries(laneClips(d.skin).map(n=>[n,true]))
+  d.moving=true
+  assert.equal(laneAction(d,1201.2,clips),'Born')
+  assert.equal(laneAction(d,1202.3,clips),'Run')
+  g.attack(d,g.heroes[5])
+  assert.equal(laneAction(d,1201.1,clips),'Atk1')
 })

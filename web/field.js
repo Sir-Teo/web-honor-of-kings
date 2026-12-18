@@ -13,7 +13,7 @@ import {splitFan,vortexBlade} from './fan.js'
 import {repairRate,repairing} from './structures.js'
 import {lightBody,shadowStage} from './lighting.js'
 import {landing} from './lu-bu.js'
-import {waveTypes} from './waves.js'
+import {waveTypes,laneClips,laneAction} from './waves.js'
 import {smiteTarget} from './common.js'
 import {spearCount,spearForms} from './ying.js'
 import {vaultTarget} from './consort-yu.js'
@@ -118,11 +118,16 @@ export async function field(root,game,report=()=>{}){
   const hidden=new Set()
   const pools={}
   async function prepareMinions(id){
-    const [make,Idle,Run,Atk1]=await Promise.all([bodyFactory(id),...['Idle','Run','Atk1'].map(k=>motion(id==='tempest'?'vanguard':id,k))])
-    const clips={Idle,Run,Atk1}
+    const rig=id==='tempest'?'vanguard':id
+    const [make,...entries]=await Promise.all([bodyFactory(id),
+      ...laneClips(id).map(async k=>[k,await motion(rig,k)])])
+    const clips=Object.fromEntries(entries)
     pools[id]={free:[],acquire(){
       let body=this.free.pop()
       if(!body){body=make();lightBody(body,quality)}
+      // Run includes the cannon carriage position absent from Idle.
+      // Clear every defeat channel before recycling a pooled skeleton.
+      else animate(body,clips.Run,0)
       body.clips=clips;body.last=null
       return body
     }}
@@ -383,12 +388,24 @@ export async function field(root,game,report=()=>{}){
         }
         if(u.boss&&!u.hp)m.visible=false
         if(u.kind!=='minion'||u.hp&&visible(u))continue
+        // Only retain an already visible body. The simulation removes the
+        // defeated unit immediately, independently of the renderer pool.
+        if(!u.hp&&m.visible&&u.defeat?.visible&&visible(u)){
+          const age=t-u.defeat.at,clip=m.clips.Dead
+          if(age<=(clip.rows.length-1)/clip.rate){
+            m.last='Dead'
+            m.position.set(u.x,.08,u.y)
+            animate(m,clip,age,false,true)
+            continue
+          }
+        }
         m.visible=false;models.delete(u)
         pools[u.skin].free.push(m)
       }
       for(const u of game.units){
         let m=models.get(u)
-        // The body can finish its animation while bars, radar and aiming ignore it.
+        // A kill late in a tick can leave a minion in units for one more frame.
+        if(u.kind==='minion'&&!u.hp)continue
         if(u.buff){
           const born=arriving(u,t,m.clips)
           const point=born?u.spawn:u
@@ -433,6 +450,16 @@ export async function field(root,game,report=()=>{}){
             tower.position.y=-5.5*(age/.44)**2
             tower.rotation.z=.28*age/.44
           }
+        }
+        if(u.skin){
+          const name=laneAction(u,t,m.clips),clip=m.clips[name]
+          if(m.last!==name){m.last=name;m.since=t}
+          const length=(clip.rows.length-1)/clip.rate
+          const swing=name.startsWith('Atk')
+          const age=swing?length*(t-u.attackAt)/(u.next-u.attackAt):
+            name==='Born'?length*(t-u.spawnedAt)/1.2:t-m.since
+          animate(m,clip,age,false,swing||name==='Born')
+          continue
         }
         if(m.clips){
           const stunned=m.clips.Stun&&u.stun>t
@@ -518,8 +545,7 @@ export async function field(root,game,report=()=>{}){
             else if(a==='Spell2'&&u.magma)elapsed=(t-u.magma.end+1)*1.2
           }
           if(defeat&&elapsed>(clip.rows.length-1)/clip.rate+.35){m.visible=false;continue}
-          // Fit each minion's wind-up to the attack window.
-          animate(m,clip,u.skin&&a==='Atk1'?elapsed*(clip.rows.length-1)/clip.rate/.5:elapsed,legacy||wings,!!defeat)
+          animate(m,clip,elapsed,legacy||wings,!!defeat)
           // Both follow-up clips dip Bip001 below the floor around frame 5.
           if(m.dashRoot&&a.startsWith('Spell2_1'))m.dashRoot.position.y=Math.max(.55,m.dashRoot.position.y)
           // Compress only the excess height so the apex clears the HUD.
