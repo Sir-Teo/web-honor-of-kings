@@ -117,5 +117,53 @@
     "Idle": "5a614326085bb7a6",
     "Atk1": "fdd5a8778f2c7891",
     "Run": "889bd83e9a05b65a"
+  },
+  "152": {
+    "Spell3": "ce8971c09c7c9984",
+    "Atk1": "11da562023b56135",
+    "Run": "7e308c0d6c5b2800",
+    "Idle": "11bfba44632dd0ad",
+    "Spell1": "55ea2d44276f91f8",
+    "Spell2": "dc4db4f78eefd7d5"
+  },
+  "123": {
+    "Spell3_1": "5258596cc0c1c71a",
+    "Idle": "e816ad0b7a8a0474",
+    "Run": "1173b942a39b5e0f",
+    "Spell2": "ae1cd0c5fcf6f52a",
+    "Spell1": "47b0fd103515c2b7",
+    "Atk1": "a783f903150e44cb"
+  },
+  "153": {
+    "Spell1": "f9b266fd0b545676",
+    "Spell2": "38603b35ea09f8f8",
+    "Spell3": "31ac6997437925e7",
+    "Run": "8f7375dd3de6b509",
+    "Atk1": "f93e9ada8b6264d4",
+    "Idle": "9037b73cc24d2138"
+  },
+  "112": {
+    "Spell1": "0913ed2afbfa20c2",
+    "Run": "f3d24d78c188885f",
+    "Atk1": "e7445285557add86",
+    "Idle": "4255e390106f6955",
+    "Spell3": "5163a723631e4955",
+    "Spell2": "a25aa1eaf0aa25ec"
+  },
+  "114": {
+    "Idle": "5d98b3ae6f390711",
+    "Spell1_start": "b61ff9856486aa0c",
+    "Spell3": "006ce7e3123983b0",
+    "Atk1": "1e480beecc2e2c4a",
+    "Run": "2a7e91b5b8a13343",
+    "Spell2": "13649280e1b7dc60"
+  },
+  "117": {
+    "Spell2": "dc025bcece2baca0",
+    "Idle": "52c00a2c407bfd00",
+    "Atk1": "79d08b7c0b0ea1c3",
+    "Spell3": "a90f4bafdba9e821",
+    "Run": "9f2ccca46d0663dd",
+    "Spell1": "11881062e3584e99"
   }
 }
