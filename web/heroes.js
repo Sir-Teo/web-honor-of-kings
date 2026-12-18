@@ -52,7 +52,7 @@ export function draftPool(random=Math.random){
 }
 export function teamFor(pick,pool=heroes){
   const roster=new Map([[pick.lane,pick]])
-  for(const h of pool)if(!roster.has(h.lane))roster.set(h.lane,h)
+  for(const h of pool)if(h.id!==pick.id&&!roster.has(h.lane))roster.set(h.lane,h)
   return [...roster.values()]
 }
 export const art=h=>'./assets/'+h.id+'.png'

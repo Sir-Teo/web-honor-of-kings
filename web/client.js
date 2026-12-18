@@ -1,3 +1,4 @@
+import {lanePicker,assigned} from './lanes.js'
 import {shadowInfo} from './gao.js'
 import {lightBody,shadowStage} from './lighting.js'
 import {showAttributes} from './attributes-ui.js'
@@ -65,16 +66,17 @@ function draft(library=false){
   if(heroStats)heroStats.onclick=()=>showAttributes(dialog,pick,settings.arcana)
   const commonPick=root.querySelector('#commonPick')
   const loadoutPick=root.querySelector('#loadoutPick')
-  const current=()=>spellFor(pick,settings)
+  let assignment=pick
+  const current=()=>spellFor(assignment,settings)
   function showChoice(){
-    loadoutPick.innerHTML=loadoutLabel(pick,settings)
+    loadoutPick.innerHTML=loadoutLabel(assignment,settings)
     if(commonPick)commonPick.innerHTML=`<img alt="" src="assets/skills/common-${current()}.png">`+commonSkills[current()].name+' ▾'
   }
   if(commonPick)commonPick.onclick=()=>chooseSpell(dialog,current(),key=>{
     settings.spells[pick.id]=key
     save();showChoice()
   })
-  loadoutPick.onclick=()=>editLoadouts(dialog,pick,settings,()=>{save();showChoice()})
+  loadoutPick.onclick=()=>editLoadouts(dialog,assignment,settings,()=>{save();showChoice()})
   const roster=root.querySelector('.roster')
   roster.addEventListener('wheel',e=>{
     if(e.ctrlKey||e.shiftKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return
@@ -99,6 +101,7 @@ function draft(library=false){
       if(index>=0)root.querySelectorAll('.skills button')[index].click()
       if(k==='b')loadoutPick.click()
       if(k==='g')commonPick?.click()
+      if(k==='l')root.querySelector('#lanePick')?.click()
       if(k==='a')arcanaPick.click()
       if(k==='s')heroStats?.click()
       if(k==='escape')root.querySelector('.back').click()
@@ -213,19 +216,30 @@ function draft(library=false){
     if(pick.id===153)fadeBody(model,1-.64*Math.max(0,Math.min(1,(now-shadowAt)/1500,(4300+shadowAt-now)/500)))
     renderer.render(scene,camera)
   })
+  function updateTeam(){
+    root.querySelector('.team').innerHTML='<h3>YOUR TEAM</h3>'+teamFor(assignment,pool).map((ally,i)=>
+      `<article class="ally"><img src="${art(ally)}"><div>${i?ally.name:'You'}<small>${ally.lane}</small></div></article>`).join('')
+    const lane=bio.querySelector('#lanePick')
+    lane.textContent=assignment.lane+' ▾'
+    lane.onclick=()=>lanePicker(dialog,pick,assignment.lane,pool,settings,name=>{
+      assignment=assigned(pick,name)
+      updateTeam();showChoice()
+    })
+  }
   async function select(h){
+    if(assignment.id!==h.id)assignment=h
     const token=++revision
     legacyPreview=false;shadowAt=Infinity;request++;combo=0;followUps=null;armorAt=Infinity;pick=h;showChoice();turn=-.3;preview=null
     root.querySelectorAll('.roster button').forEach((b,i)=>b.setAttribute('aria-pressed',heroes[i]===pick))
     root.querySelector('.roster [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'})
-    root.querySelector('.team').innerHTML=library?
-      `<h3>BASE STATS</h3><div class="stats">Health <b>${h.hp}</b>Attack <b>${h.atk}</b>Mana <b>${h.mana||'—'}</b>Range <b>${h.range>5?'Ranged':'Melee'}</b></div>`:
-      '<h3>YOUR TEAM</h3>'+teamFor(h,pool).map((ally,i)=>`<article class="ally"><img src="${art(ally)}"><div>${i?ally.name:'You'}<small>${ally.lane}</small></div></article>`).join('')
+    if(library)root.querySelector('.team').innerHTML=
+      `<h3>BASE STATS</h3><div class="stats">Health <b>${h.hp}</b>Attack <b>${h.atk}</b>Mana <b>${h.mana||'—'}</b>Range <b>${h.range>5?'Ranged':'Melee'}</b></div>`
     const labels=matchMedia('(pointer:fine)').matches?'QER':['I','II','III']
     const [passive,effect]=passives[h.id]
     const skills=h.id===153?[...h.skills,['Shadow',24,shadowInfo]]:h.skills
-    bio.innerHTML=`<h1 class="${h.name.length>10?'long':''}">${h.name}</h1><div class="role">${h.role} &nbsp; · &nbsp; ${h.lane}</div><div class="skills">${skills.map(([name],i)=>`<button title="${name}" aria-label="${name}">${i===3?(typeof labels==='string'?'T':'IV'):skillIcon(h,i)||labels[i]}</button>`).join('')}<button class="passive" aria-keyshortcuts="P" title="Passive · ${passive}" aria-label="Passive · ${passive}">${passiveIcon(h)||'P'}</button></div><div id="description" aria-live="polite"></div>`
-    const buttons=bio.querySelectorAll('button')
+    bio.innerHTML=`<h1 class="${h.name.length>10?'long':''}">${h.name}</h1><div class="role">${h.role} &nbsp; · &nbsp; ${library?h.lane:'<button id="lanePick" aria-keyshortcuts="L" aria-haspopup="dialog" title="Choose lane (L)"></button>'}</div><div class="skills">${skills.map(([name],i)=>`<button title="${name}" aria-label="${name}">${i===3?(typeof labels==='string'?'T':'IV'):skillIcon(h,i)||labels[i]}</button>`).join('')}<button class="passive" aria-keyshortcuts="P" title="Passive · ${passive}" aria-label="Passive · ${passive}">${passiveIcon(h)||'P'}</button></div><div id="description" aria-live="polite"></div>`
+    if(!library)updateTeam()
+    const buttons=bio.querySelectorAll('.skills button')
     function info(i){
       const [name,cd,desc]=skills[i]||[passive,null,effect]
       const detail=i===skills.length?'Passive':cd+'s'+(i<3&&h.mana?' · '+h.cost[i]+' MP':'')
@@ -285,7 +299,7 @@ function draft(library=false){
     try{
       const {start}=await import('./battle.js')
       dispose()
-      start(root,dialog,pick,()=>draft(),current(),pool,home)
+      start(root,dialog,assignment,()=>draft(),current(),pool,home)
     }catch(err){console.error(err);b.textContent='Retry';b.disabled=false}
   }
 }

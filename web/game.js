@@ -74,7 +74,7 @@ export class Match{
     this.time=0;this.units=[];this.scouts=[];this.fx=[];this.shots=[];this.sunArrows=[];this.oakBolts=[];this.judgments=[];this.feathers=[];this.fireballs=[];this.cinders=[];this.daggers=[];this.dajiShots=[];this.queue=[];this.score=[0,0];this.objectives=[];this.wave=firstWave;this.winner=null
     this.input={move:{x:0,y:0},attack:false,aim:null}
     const allies=teamFor(pick,pool)
-    const opponents=pool.filter(h=>!allies.includes(h))
+    const opponents=pool.filter(h=>!allies.some(a=>a.id===h.id))
     const teams=[allies,teamFor(opponents.find(h=>h.lane==='Farm Lane'),opponents)]
     for(const team of [0,1]){
       this.add(team,'base',home(team),11000,430,11)

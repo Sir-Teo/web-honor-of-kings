@@ -9,7 +9,7 @@ function row(g,i){
   const p=g.player
   return `<button class="matchRow ${g.winner?'lost':'won'}" data-match="${i}">
     <img class="playedHero" src="${art(p.hero)}" alt="">
-    <span class="outcome"><strong>${g.winner?'Defeat':'Victory'}</strong><small>${p.hero.name}</small></span>
+    <span class="outcome"><strong>${g.winner?'Defeat':'Victory'}</strong><small>${p.hero.name} · ${p.hero.lane}</small></span>
     <span class="performance">${p.kills} / ${p.deaths} / ${p.assists}
       <small>${g.score[0]} – ${g.score[1]} &nbsp; · &nbsp; ${time(g.time)}</small></span>
     <span class="historyGear">${p.bag.map(k=>`<img alt="${items[k].name}" src="${items[k].icon}">`).join('')}</span>
@@ -21,7 +21,7 @@ function row(g,i){
 
 export function showHistory(dialog){
   const matches=recent()
-  const played=[...new Set(matches.map(g=>g.player.hero))]
+  const played=[...new Map(matches.map(g=>[g.player.hero.id,g.player.hero])).values()]
   let filter='',scroll=0
   function list(focus){
     dialog.innerHTML=`<section class="history">

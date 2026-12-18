@@ -1008,3 +1008,50 @@ dialog:has(.loadouts){padding:0;width:min(760px,95vw);overflow:hidden}
  .equipment .recipe img{width:2.2em}
  .recipe h3{margin:.25em 0}
 }
+
+/* Lane selection in the 5v5 draft */
+#lanePick{padding:.24em .45em;color:var(--gold);background:#0c264d99;border-bottom-color:#d6b875}
+dialog:has(.lanePicker){padding:.8em 1em;width:min(800px,96vw);max-height:96dvh;background:linear-gradient(120deg,#18416b,#081930)}
+.lanePicker{font-size:clamp(12px,1.55vw,17px)}
+.lanePicker header,.laneBody,.laneTeam,.laneSpell{display:flex;align-items:center}
+.lanePicker header{justify-content:space-between;padding-bottom:.55em;border-bottom:1px solid #a3c4e44d}
+.lanePicker h2,.lanePicker button{margin:0}
+.lanePicker header button{padding:.1em .6em;font-size:1.4em}
+.laneBody{gap:3%;padding:.8em 0}
+.laneMap{position:relative;flex:none;width:min(54%,71dvh);aspect-ratio:1;background:url(assets/branch-map.png) left top/145.45% no-repeat}
+.laneMap button{position:absolute;transform:translate(-50%,-50%);width:25%;aspect-ratio:1;background:none;padding:0;border:none}
+.laneMap img{width:100%;display:block}
+.laneMap span{position:absolute;top:73%;left:50%;transform:translateX(-50%);padding:.12em .48em;white-space:nowrap;text-shadow:0 1px 3px #000;background:#071a31ce}
+.laneMap [aria-pressed=true]{color:var(--gold);z-index:1}
+.laneChoice{flex:1;min-width:0;padding:.5em}
+.laneChoice h3{color:var(--gold);font-size:1.3em}
+.laneChoice p{min-height:3.1em;margin:.6em 0}
+.laneTeam{gap:2%;margin:1.1em 0}
+.laneTeam div{flex:1;min-width:0;text-align:center}
+.laneTeam img{display:block;width:100%;aspect-ratio:1;object-position:50% 22%;border:1px solid #86b7df;margin-bottom:.25em}
+.laneTeam div:first-child img{border-color:var(--gold)}
+.laneTeam div:first-child small{color:var(--gold)}
+.laneSpell{gap:.6em;margin-bottom:1em;color:#bcd8f5}
+.laneSpell img{width:2.4em}
+#applyLane{width:100%}
+@media(orientation:portrait){
+ dialog:has(.lanePicker){width:min(94vw,460px);padding:.5em .75em}
+ .laneBody{flex-direction:column;padding:0}
+ .laneMap{width:min(93%,47dvh)}
+ .laneChoice{width:100%;padding:.3em}
+ .laneTeam{margin:.4em auto;max-width:28em}
+ .laneChoice p{margin:.15em 0}
+ .laneSpell{margin:.55em 0}
+ #lanePick{padding:.15em .25em}
+}
+@media(orientation:landscape) and (max-height:450px){
+ dialog:has(.lanePicker){padding:.3em .65em}
+ .lanePicker header{padding-bottom:.2em}
+ .laneBody{padding:0;justify-content:space-evenly}
+ .laneMap{width:74dvh}
+ .laneChoice{max-width:27em}
+ .laneTeam{margin:.3em 0}
+ .laneTeam img{width:80%;margin-inline:auto}
+ .laneSpell{margin:.4em 0}
+ .laneChoice p{margin:.25em 0}
+}

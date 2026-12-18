@@ -1,3 +1,4 @@
+import {assigned} from './lanes.js'
 import {sampleEconomy} from './economy.js'
 import {heroes} from './heroes.js'
 import {items,indexOf,wealth} from './equipment.js'
@@ -17,7 +18,7 @@ export function snapshot(g,finished=Date.now()){
     finished,winner:g.winner,time:g.time,score:[...g.score],player:g.player.hero.id,
     towers:[0,1].map(team=>g.defenses.filter(d=>d.kind==='tower'&&d.team!==team&&!d.hp).length),
     heroes:g.heroes.map(u=>({
-      hero:u.hero.id,team:u.team,level:u.level,bag:u.bag.map(i=>items[i].id),
+      hero:u.hero.id,lane:u.hero.lane,team:u.team,level:u.level,bag:u.bag.map(i=>items[i].id),
       value:wealth(u),
       kills:u.kills,deaths:u.deaths,assists:u.assists,
       damage:u.damage,taken:u.taken,healing:u.healing,structureDamage:u.structureDamage
@@ -85,7 +86,7 @@ export function restoreReport(record){
   const heroes=record.heroes.map(h=>{
     check(h.bag.length<=6)
     const bag=h.bag.map(id=>indexOf(id)).filter(i=>i>=0)
-    return {hero:hero(h.hero),team:team(h.team),bag,level:number(h.level),value:number(h.value),
+    return {hero:assigned(hero(h.hero),h.lane),team:team(h.team),bag,level:number(h.level),value:number(h.value),
       kills:number(h.kills),deaths:number(h.deaths),assists:number(h.assists),
       damage:number(h.damage),taken:number(h.taken),healing:number(h.healing??0),structureDamage:number(h.structureDamage)}
   })
