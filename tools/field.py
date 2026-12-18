@@ -5,6 +5,16 @@ from export import root,export_heroes,out,source,texture,sources,UnityPy,MeshHan
 def export_field():
     export_heroes()
     for name,model,key in [
+        ('warrior0','edc398b41f3a9f41','06256bd994335989'),
+        ('warrior1','0ea7e94fdc1c1084','5bc0a4702911502f'),
+        ('wizard0','1174217f23e9f206','23ababc511f0c50a'),
+        ('wizard1','51cf2b5fa3d6bc98','9719c206e5995bb2'),
+        ('siege0','52efe09800939697','895cc472bb1ab67f'),
+        ('siege1','1074e45282e59aa2','243d8b9436ac45ec'),
+    ]:
+        mesh(name+'.json',model,name)
+        texture(name+'-body.png',key,256,256)
+    for name,model,key in [
         ('azure','5893adc1ca303b95','b3e3e37601f08f5f'),
         ('crimson','5db868b9ef67ec62','c45f880296335459'),
     ]:
@@ -17,8 +27,6 @@ def export_field():
         ('tower1','aa86e6c37850b3a2','0ec5718d9c096b32'),
         ('base0','1dcdce602fcf3dd9','7b89c14b49d3b59c'),
         ('base1','e4364746764e1af3','0ec5718d9c096b32'),
-        ('minion0','edc398b41f3a9f41','06256bd994335989'),
-        ('minion1','0ea7e94fdc1c1084','41069363f3a18a3b'),
     ]:
         obj=next(o for o in UnityPy.load(source(name+'.json',model)).objects if o.type.name=='Mesh')
         m=obj.read()

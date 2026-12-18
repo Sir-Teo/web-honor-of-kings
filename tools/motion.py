@@ -39,7 +39,7 @@ def decode(d,nodes):
     props={1:'position',2:'quaternion',3:'scale'}
     if legacy:
         # Optional extra array follows the legacy clip block.
-        i=next(j for j in range(i,i+128,4) if 1<u(j)<200 and 0<u(j+4)<100 and d[j+8:j+11] in (b'Bip',b'Bon'))
+        i=next(j for j in range(i,i+128,4) if 1<u(j)<200 and 0<u(j+4)<100 and d[j+8:j+11] in (b'Bip',b'Bon',b'120'))
         names=[]
         n=u(i);i+=4
         for _ in range(n):
@@ -55,7 +55,18 @@ def decode(d,nodes):
             else:path.append(names[idx])
         i+=4+u(i)*4
         assert u(i)==len(keys)
-        bindings=[(key,u(i+8+28*j)-48) for j,key in enumerate(keys)]
+        # Property names are padded strings. Wizard projectiles include
+        # scalar visibility tracks before their transform channels.
+        bindings=[]
+        i+=4
+        for key in keys:
+            prop=d[i+4:i+4+u(i)]
+            i+=((u(i)+3)&~3)+24
+            if prop==b'm_IsActive':bindings.append((None,0))
+            else:
+                kind=int(prop)
+                assert kind in props
+                bindings.append((key,kind))
     else:
         lookup={zlib.crc32(p.encode()):k for p,k in paths(nodes)}
         for j in range(i,len(d)-28,4):

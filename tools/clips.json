@@ -87,5 +87,35 @@
     "Spell1": "acf4ec9d7eb580f6",
     "Spell2": "80e1775ed2b78721",
     "Spell3": "9d7bf9072f1adfad"
+  },
+  "warrior0": {
+    "Atk1": "fdbd784d0f7d098d",
+    "Run": "63c3d9b151ad99ba",
+    "Idle": "e39dfab2d12c6b3c"
+  },
+  "warrior1": {
+    "Atk1": "fdbd784d0f7d098d",
+    "Run": "63c3d9b151ad99ba",
+    "Idle": "e39dfab2d12c6b3c"
+  },
+  "wizard0": {
+    "Idle": "21efad38d3086c80",
+    "Run": "2c4817aa3e02abdc",
+    "Atk1": "cc4708b01e82c72e"
+  },
+  "wizard1": {
+    "Idle": "21efad38d3086c80",
+    "Run": "2c4817aa3e02abdc",
+    "Atk1": "cc4708b01e82c72e"
+  },
+  "siege0": {
+    "Idle": "5a614326085bb7a6",
+    "Atk1": "9b924f9429cfff94",
+    "Run": "889bd83e9a05b65a"
+  },
+  "siege1": {
+    "Idle": "5a614326085bb7a6",
+    "Atk1": "fdd5a8778f2c7891",
+    "Run": "889bd83e9a05b65a"
   }
 }

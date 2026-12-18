@@ -2,6 +2,12 @@ from struct import unpack_from
 import UnityPy
 
 prefabs={
+    'warrior0':'6e21ababbc239dd2',
+    'warrior1':'d74447a82546902d',
+    'wizard0':'7e8206956c9321c8',
+    'wizard1':'dd523d962fa07c6a',
+    'siege0':'336dd22c8124a806',
+    'siege1':'53e30f51e17caf45',
     106:'c9b62650fb594ed3',
     109:'09d1c9567b15b793',
     'azure':'368dcb1d24170add',
