@@ -12,7 +12,7 @@ export const passives={
   109:['Captivate','Skill hits make the target take 6% more magic damage per stack for 3s. Stacks up to 3 times.'],
   152:['Frozen Heart','Gain a shield outside combat. Physical hits against it slow attackers. When the shield breaks, it damages and slows nearby enemies.'],
   123:['Bloodthirsty Ancestry','While your halberd is enchanted, attacks deal true damage to enemies and heal you on hit.'],
-  112:['Suppressive Fire','Use a skill or make four basic attacks to prime a three-shot barrage. It pierces enemies and deals extra damage based on enemy heroes’ max health.'],
+  112:['Suppressive Fire','Use a skill or make four basic attacks to prime a three-shot barrage. Each piercing shot deals 70–140 damage plus 4.5% of enemy heroes’ max health. Every 100 bonus physical attack adds another 1% of max health.'],
   114:['Magnetic Barrier','Skills can damage structures and repair your mech. Control skills also briefly disable the structure.'],
   117:['Petrifying Strike','Hits have a 50% chance to petrify a foe for 0.75s. Each foe can be petrified once every 8s. You also gain a shield periodically.'],
   153:['Secret Skill – Rush','Move 15–30% faster toward nearby visible enemy heroes. The bonus grows with your level.'],

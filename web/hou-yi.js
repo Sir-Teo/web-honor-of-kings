@@ -1,3 +1,4 @@
+import {intercept} from './projectiles.js'
 import {dist} from './kits.js'
 
 const gold='#ffb948'
@@ -68,17 +69,9 @@ export function castBow(g,u,i,{start,v,range,hit,shift}){
 
 // Sweep the whole segment so a long frame cannot skip a nearby interceptor.
 export function advanceSun(g,arrow,dt){
-  const {u,x,y,dx,dy,hit,damage,rank}=arrow
+  const {u,dx,dy,hit,damage,rank}=arrow
   const step=dt*34
-  let first=null,distance=Infinity
-  for(const e of g.heroes){
-    if(!e.hp||e.team===u.team||e.invulnerable>g.time)continue
-    const forward=(e.x-x)*dx+(e.y-y)*dy
-    const across=(e.x-x)*dy-(e.y-y)*dx
-    if(forward<0||Math.abs(across)>2)continue
-    const contact=Math.max(0,forward-Math.sqrt(4-across*across))
-    if(contact<=step&&contact<distance){distance=contact;first=e}
-  }
+  const {first,distance}=intercept(g,arrow,step,2)||{}
   if(!first){
     arrow.x+=dx*step;arrow.y+=dy*step;arrow.travel+=step
     return arrow.x>=0&&arrow.x<=100&&arrow.y>=0&&arrow.y<=100&&arrow.travel<142

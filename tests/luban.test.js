@@ -1,0 +1,114 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {barrageReady} from '../web/luban.js'
+import {clearSlows} from '../web/traits.js'
+
+const east={x:1,y:0}
+function setup(){
+  const g=new Match(heroes.find(h=>h.id===112)),u=g.player
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  Object.assign(u,{x:40,y:50,ranks:[1,1,1]})
+  const e=g.heroes[5],other=g.heroes[6]
+  // Remove randomized hero defenses so the damage values are reproducible.
+  for(const h of [e,other])Object.assign(h,{hero:heroes[2],x:60,y:50,hp:4000,max:5000,shield:0})
+  other.x=80
+  const advance=n=>{for(let i=0;i<n;i++)g.tick(1/30)}
+  return {g,u,e,other,advance}
+}
+
+test('Shark Cannon passes minions, can be dodged and detonates on a late interceptor',()=>{
+  const {g,u,e,other,advance}=setup()
+  const m=g.add(1,'minion',{x:48,y:50},1000,0,0)
+  assert.ok(g.cast(u,1,east))
+  advance(10)
+  assert.equal(g.rockets.length,1)
+  assert.equal(m.hp,1000)
+  assert.equal(e.hp,4000)
+  e.y=54
+  other.x=64
+  advance(14)
+  assert.equal(g.rockets.length,0)
+  assert.equal(e.hp,4000)
+  assert.equal(other.hp,3500)
+})
+
+test('Shark Cannon splash uses each enemy’s missing HP before physical damage',()=>{
+  const {g,u,e,other,advance}=setup()
+  u.ranks[1]=6
+  u.bonus={attack:100}
+  Object.assign(other,{x:61,hp:3000,immune:10})
+  g.cast(u,1,east)
+  advance(20)
+  assert.equal(e.hp,4000-1025-100)
+  assert.equal(other.hp,3000-200)
+})
+
+test('Point blank cannon pushes away front attackers, leaving immune and rear units alone',()=>{
+  const {g,u,e,other}=setup()
+  Object.assign(u,{x:50,y:50})
+  Object.assign(e,{x:51})
+  Object.assign(other,{x:52,indomitable:5})
+  const behind=g.add(1,'minion',{x:49,y:50},1000,0,0)
+  g.cast(u,1,east)
+  assert.ok(e.x>51)
+  assert.equal(other.x,52)
+  assert.equal(behind.x,49)
+})
+
+test('Grenade delays damage, reveals and applies a removable rank-scaled slow',()=>{
+  const {g,u,e,advance}=setup()
+  u.ranks[0]=6
+  u.bonus={attack:100}
+  e.x=46
+  g.cast(u,0,{...east,distance:6})
+  advance(8)
+  assert.equal(e.hp,4000)
+  advance(2)
+  assert.equal(e.hp,4000-1040-120)
+  assert.equal(e.grenadeRate,.5)
+  assert.ok(e.revealed>2&&e.grenadeSlow>2)
+  clearSlows(e)
+  assert.equal(e.grenadeSlow,0)
+  assert.ok(e.revealed>2)
+})
+
+test('Air Support scouts continuously, drops avoidable bombs and expires at 14s',()=>{
+  const {g,u,e,advance}=setup()
+  u.ranks[2]=3
+  e.x=45
+  g.cast(u,2,east)
+  assert.equal(u.cd[2],20)
+  advance(2)
+  const scout=g.scouts[0]
+  assert.ok(scout.x>44&&scout.x<45)
+  assert.equal(g.bombs.length,1)
+  e.x=50
+  advance(21)
+  assert.equal(e.hp,4000)
+  assert.ok(scout.x>45)
+  advance(26)
+  assert.equal(e.hp,2960)
+  assert.equal(e.bombRate,.35)
+  assert.ok(e.bombSlow>g.time)
+  advance(375)
+  assert.equal(g.airships.length,0)
+  assert.equal(g.scouts.length,0)
+})
+
+test('Fourth shot readies a piercing barrage scaling with level and attack equipment',()=>{
+  const {g,u,e,advance}=setup()
+  u.level=15
+  u.bonus={attack:100}
+  for(let i=0;i<4;i++){g.attack(u,e);g.time++}
+  assert.ok(barrageReady(u))
+  g.shots=[]
+  e.x=51
+  g.attack(u,e)
+  advance(12)
+  assert.equal(u.action,'Atk3')
+  assert.equal(e.hp,4000-3*(140+275))
+  assert.equal(barrageReady(u),false)
+})

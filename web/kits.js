@@ -360,28 +360,6 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
       }
       break
     }
-    case 112:
-      u.barrage=true
-      if(!i)after(.3,()=>{g.scout(u,at,3.5,2);burst(at,3.5,2.8,0,2)})
-      if(i===1){
-        const inPath=area(start,140).filter(e=>front(start,e,v)>=0&&Math.abs((e.x-start.x)*v.y-(e.y-start.y)*v.x)<1.5)
-        const target=inPath.filter(e=>e.hero).sort((a,b)=>dist(start,a)-dist(start,b))[0]
-        for(const e of inPath)if(dist(start,e)<4&&!(e.indomitable>t))travel(e,v,4)
-        const end=target||shift(start,v,140)
-        g.effect('line',start,end,color,.35,1)
-        if(target)burst(end,3,2.55)
-      }
-      if(i===2)for(let j=0;j<14;j++)after(j,()=>{
-        const zone=shift(start,v,4+2*j),list=area(zone,7)
-        g.scout(u,zone,7,1)
-        ring(zone,7,1)
-        if(list.length){
-          const {x,y}=g.sample(list)
-          ring({x,y},3,.45)
-          after(.45,()=>burst({x,y},3,2.7,0,.6))
-        }
-      })
-      break
     case 114:
       if(!i){shield(650+.16*(u.max-u.hero.hp),3);u.hasteUntil=t+3;u.slam=t+4}
       if(i===1){

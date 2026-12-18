@@ -11,6 +11,7 @@ import {sound,stopSounds,voiced,skillAudio} from './audio.js'
 import {buildFor,recommend,purchase,items} from './equipment.js'
 import {settings,save} from './lobby.js'
 import {equipment} from './shop.js'
+import {barrageReady} from './luban.js'
 import {activateRoam,roamCooldown} from './roaming.js'
 import {laneNames,summon,onPath} from './shadow.js'
 import {Match,unit,recallDuration} from './game.js'
@@ -489,6 +490,12 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       if(p[key]>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>${label} ${Math.ceil(p[key]-g.time)}s</span>`)
     }
     if(p.jungle?.limit)$('#buffs').insertAdjacentHTML('beforeend',`<span>Hunter ${p.hunts}/${p.jungle.limit}</span>`)
+    if(pick.id===112){
+      const ready=barrageReady(p)
+      basic.classList.toggle('empowered',ready)
+      basic.setAttribute('aria-label',ready?'Attack · Suppressive Fire':'Attack')
+      $('#buffs').insertAdjacentHTML('beforeend',`<span>${ready?'Suppressive Fire':'Barrage '+(p.hits||0)+'/4'}</span>`)
+    }
     if(p.oak)$('#buffs').insertAdjacentHTML('beforeend',`<span>Oak Bolt ${Math.floor(100*(g.time-p.oak.start)*p.oak.rate)}%</span>`)
     if(pick.id===105){
       if(p.tremor)$('#buffs').insertAdjacentHTML('beforeend','<span>Tremor '+(p.tremor.stage+1)+' / 3 · '+(desktop()?'WASD':'Steer')+'</span>')

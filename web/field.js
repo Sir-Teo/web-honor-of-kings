@@ -463,6 +463,20 @@ export async function field(root,game,report=()=>{}){
     for(const bolt of game.oakBolts){
       if(inSight(game,bolt,player.team))drawShaft(bolt,bolt.v.x,bolt.v.y,2.3*s)
     }
+    for(const rocket of game.rockets){
+      if(rocket.u.team===player.team||inSight(game,rocket,player.team))drawShaft(rocket,rocket.dx,rocket.dy,2.2*s)
+    }
+    for(const ship of game.airships){
+      if(ship.team!==player.team&&!inSight(game,ship,player.team))continue
+      ctx.save()
+      ctx.globalAlpha=.65
+      const center=screen(ship)
+      if(ship.team===player.team){
+        drawAim(ctx,center,s,aspect,{kind:'self',reach:ship.range},null,ship)
+        drawAim(ctx,center,s,aspect,{kind:'dash',reach:2.5},{x:ship.dx,y:ship.dy},ship)
+      }else ring(...center,ship.range*s,ship.color,2)
+      ctx.restore()
+    }
     for(const sun of game.sunArrows){
       if(sun.u.team===player.team||inSight(game,sun,player.team))drawShaft(sun,sun.dx,sun.dy,3*s)
     }

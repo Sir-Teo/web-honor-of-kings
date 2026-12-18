@@ -1,0 +1,108 @@
+import {travel} from './nav.js'
+import {intercept} from './projectiles.js'
+import {blockSkill} from './wukong.js'
+
+const enemies=(g,u,center,r)=>g.enemies(u,r,center).filter(e=>e.kind!=='tower'&&e.kind!=='base')
+export const barrageReady=u=>u.barrage||u.hits>=4
+
+export function suppress(g,u){
+  if(!barrageReady(u)){
+    u.hits=(u.hits||0)+1
+    return false
+  }
+  u.action='Atk3'
+  u.barrage=false;u.hits=0
+  const start={x:u.x,y:u.y},v=u.face
+  const end={x:u.x+12*v.x,y:u.y+12*v.y}
+  const base=70+5*(u.level-1),ratio=.045+(u.bonus?.attack||0)*.0001
+  const other=120+.5*u.atk
+  for(let n=0;n<3;n++)g.later(u,n*.15,()=>{
+    if(u.stun>g.time)return
+    g.effect('arrow',start,end,'#ffe598',.18)
+    for(const e of g.enemies(u,12,start)){
+      const x=e.x-start.x,y=e.y-start.y
+      if(x*v.x+y*v.y>=0&&Math.abs(x*v.y-y*v.x)<1.3)
+        g.hurt(u,e,e.hero?base+e.max*ratio:other)
+    }
+  })
+  return true
+}
+
+function explode(g,b){
+  const {u,center,hit,damage,rank,kind,color}=b
+  const grenade=kind==='grenade',rocket=kind==='rocket'
+  const radius=grenade?3.5:3
+  if(grenade)g.scout(u,center,radius,2)
+  g.effect('ring',center,center,color,.4,radius)
+  for(const e of enemies(g,u,center,radius)){
+    const missing=e.max-e.hp
+    if(!hit(e,0,0,0,false,damage)||!e.hp)continue
+    if(rocket){
+      if(missing>0)g.hurt(u,e,missing*(.05+.01*rank),true,false,true)
+    }else if(!(e.indomitable>g.time)){
+      const duration=(grenade?2:1)*(e.rageUntil>g.time?.85:1)
+      const key=grenade?'grenade':'bomb'
+      e[key+'Slow']=g.time+duration
+      e[key+'Rate']=.25+.05*rank
+    }
+  }
+}
+
+function mark(g,b,center,delay){
+  const landing={x:center.x,y:center.y}
+  g.effect('seal',landing,landing,b.color,delay,b.kind==='grenade'?3.5:3)
+  g.bombs.push({...b,center:landing,at:g.time+delay})
+}
+
+export function castLuban(g,u,i,{start,v,range,shift,hit,color}){
+  const rank=u.ranks[i]-1,bonus=u.bonus?.attack||0
+  const len=Math.hypot(v.x,v.y)
+  const dx=len?v.x/len:1,dy=len?v.y/len:0
+  const shot={u,rank,hit,color,dx,dy}
+  u.barrage=true
+  if(!i){
+    mark(g,{...shot,kind:'grenade',damage:520+104*rank+1.2*bonus},shift(start,v,range),.3)
+  }else if(i===1){
+    for(const e of enemies(g,u,start,4)){
+      const x=e.x-start.x,y=e.y-start.y
+      if(x*dx+y*dy<0||Math.abs(x*dy-y*dx)>1.5||e.indomitable>g.time||e.invulnerable>g.time)continue
+      if(!blockSkill(g,e))travel(e,{x:dx,y:dy},4)
+    }
+    g.rockets.push({...shot,...start,kind:'rocket',damage:450+90*rank+1.25*bonus})
+  }else{
+    const ship={...shot,kind:'air',damage:520+260*rank+1.2*bonus,start,
+      x:start.x+4*dx,y:start.y+4*dy,team:u.team,range:7,until:g.time+14,next:g.time}
+    g.scouts.push(ship)
+    g.airships.push(ship)
+  }
+}
+
+export function advanceLuban(g,dt){
+  const t=g.time
+  if(g.rockets.length)g.rockets=g.rockets.filter(r=>{
+    const step=dt*34
+    const contact=intercept(g,r,step,1.5)
+    if(contact){
+      explode(g,{...r,center:contact.first})
+      return false
+    }
+    r.x+=r.dx*step;r.y+=r.dy*step
+    return r.x>=0&&r.y>=0&&r.x<=100&&r.y<=100
+  })
+  if(g.airships.length)g.airships=g.airships.filter(a=>{
+    if(t>=a.until)return false
+    const d=32-2*(a.until-t)
+    a.x=a.start.x+d*a.dx;a.y=a.start.y+d*a.dy
+    if(t>=a.next){
+      a.next++
+      const targets=enemies(g,a.u,a,a.range)
+      if(targets.length)mark(g,a,g.sample(targets),.45)
+    }
+    return true
+  })
+  if(g.bombs.length)g.bombs=g.bombs.filter(b=>{
+    if(t+1e-8<b.at)return true
+    explode(g,b)
+    return false
+  })
+}

@@ -6,6 +6,7 @@ import {vaultTarget,castYu,advanceYu} from './consort-yu.js'
 import {pursuit,chaseBonus,clearSlows,dryadAttack,dryadHit} from './traits.js'
 import {advanceLianPo,castLianPo,heavyStrike} from './lian-po.js'
 import {chargeReach,chargeStrike,chargeImpact,markedHit,markedSpeed,holyVanguard,excaliburTarget,castArthur} from './arthur.js'
+import {advanceLuban,castLuban,suppress,barrageReady} from './luban.js'
 import {advanceSun,bowAttack,bowHit,castBow} from './hou-yi.js'
 import {advanceStar,castYing,spearAttack,spearForms,spearCount,chargeLevel} from './ying.js'
 import {setupPortal,claimSide,sideTick,portalTick,cancelPortal,botPortal} from './portal.js'
@@ -36,10 +37,11 @@ const reverse=v=>({x:-v.x,y:-v.y})
 const alive=u=>u.hp>0
 const home=t=>lanes[1][8*t]
 const buildings=u=>u.kind==='tower'||u.kind==='base'
-const attackRange=(u,t)=>u.charge>t?chargeReach:u.hero?.id===538?(spearForms[spearCount(u,t)]?.reach??u.range):u.empowered>t?7:u.range
+const attackRange=(u,t)=>u.hero?.id===112&&barrageReady(u)?12:u.charge>t?chargeReach:u.hero?.id===538?(spearForms[spearCount(u,t)]?.reach??u.range):u.empowered>t?7:u.range
 const laneFor={'Clash Lane':0,'Mid Lane':1,'Farm Lane':2,Roaming:2,Jungle:0}
 export class Match{
   constructor(pick,settings={},onSound=null,pool=heroes){
+    this.rockets=[];this.airships=[];this.bombs=[]
     this.roaming=[roamTeam(),roamTeam()]
     this.combatLog=[];this.firstBlood=false
     this.onSound=onSound
@@ -453,6 +455,8 @@ export class Match{
     v.magma=v.tremor=null;v.ramHits=v.slamSlow=v.dryadSlow=v.nextBolt=v.winds=0
     v.charge=v.valiantUntil=v.whirlUntil=v.launchedUntil=0
     v.holyMark=null
+    v.bombSlow=v.grenadeSlow=0
+    if(v.hero?.id===112){v.hits=0;v.barrage=false}
     v.chastiseUntil=0;v.multi=0;v.sunSlow=0
     v.star=null;v.chargingAt=null;v.willUntil=0;v.stacks=0
     v.volley=null;v.resolve=0;v.legacyUntil=0;v.rising=0
@@ -569,23 +573,7 @@ export class Match{
       for(const e of this.enemies(u,3,v))mechHit(this,u,e,350+1.22*u.atk,true)
       return
     }
-    if(u.hero?.id===112){
-      u.hits=(u.hits||0)+1
-      if(u.barrage||u.hits>=5){
-        u.action='Atk3'
-        u.barrage=false;u.hits=0
-        const start=pos(u),a=u.face
-        for(let n=0;n<3;n++)this.later(u,n*.15,()=>{
-          this.effect('line',start,shift(start,a,12),'#ffe598',.18,1)
-          for(const e of this.enemies(u,12,start)){
-            const x=e.x-start.x,y=e.y-start.y
-            if(x*a.x+y*a.y>=0&&Math.abs(x*a.y-y*a.x)<1.3)
-              this.hurt(u,e,e.hero?70+e.max*.045:120+.5*u.atk)
-          }
-        })
-        return
-      }
-    }
+    if(u.hero?.id===112&&suppress(this,u))return
     let power=u.atk-(u.dread>t?u.bonus?.attack||0:0)+(u.armorUntil>t?100:0)+(u.rageEnd>t?u.rage*(14+u.level):0)
     if(u.hero?.id===105)power+=heavyStrike(this,u,v)
     if(u.hero?.id===110)return keenFeathers(this,u,v,power)
@@ -978,6 +966,9 @@ export class Match{
           })
         }
         break
+      case 112:
+        castLuban(this,u,i,{start,v,range,shift,hit,color})
+        break
       case 169:
         castBow(this,u,i,{start,v,range,hit,shift})
         break
@@ -1014,7 +1005,8 @@ export class Match{
     const monkeySpeed=(u.shroudSpeed>t?1.4:1)*(u.leapSpeed>t?1+.9*(u.leapSpeed-t):1)
     const rally=u.rallyUntil>t?1+(u.heroCombat>=u.rallyFrom?.2:u.rallyRate):1
     const speed=rally*monkeySpeed*(u.stormStrike>t?1.05:1)*rush*winds*(u.hero?markedSpeed(this,u):1)*(u.valiantUntil>t?1.3:1)*wing*boost*blaze*haste*charge*(u.volley?.end>t?1.2:1)
-    const slow=(u.mirrorUntil>t?1-u.mirrorRate:1)*(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
+    const ordnance=Math.max(u.grenadeSlow>t?u.grenadeRate:0,u.bombSlow>t?u.bombRate:0)
+    const slow=(1-ordnance)*(u.mirrorUntil>t?1-u.mirrorRate:1)*(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
       (u.chill>t?1-.15*u.chillStacks:1)*(u.slow>t?.55:1)
     const movement=(sprint?(1+slow)/2:slow)*(u.slow>t?1:u.hasteUntil>t?1.45:u.breeze>t?1.25:1)
     travel(u,v,dt*u.speed*speed*movement*(u.rush>t?1+.2*(u.rush-t):1)*(u.hymn>t?1+.175*(u.hymn-t):1)*(u.healSpeed>t?1.15:1))
@@ -1116,6 +1108,7 @@ export class Match{
     for(const job of work)if(job.u.life===job.life){
       if(job.at<=t)job.fn();else this.queue.push(job)
     }
+    advanceLuban(this,dt)
     advanceYu(this,dt)
     if(this.sunArrows.length)this.sunArrows=this.sunArrows.filter(a=>advanceSun(this,a,dt))
     for(const s of this.shots){
