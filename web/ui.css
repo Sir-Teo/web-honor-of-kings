@@ -822,3 +822,16 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
 #buffs .song img{grid-row:1 / span 2}
 #buffs .song b{grid-column:2;white-space:nowrap;font-weight:normal}
 @media(max-width:480px){#buffs .song{font-size:11px;padding:3px 5px}}
+
+.board .bounty,.payouts strong{color:var(--gold)}
+.board .bounty:before,.payouts strong:before{
+  content:'';display:inline-block;width:1em;height:1.1em;vertical-align:-.15em;
+  background:url(assets/bounty.png) center/contain no-repeat;margin-right:.22em
+}
+.payouts{
+  grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;gap:.42em 1em;
+  align-items:baseline;text-align:left;font-size:.88em;padding:.6em .7em;background:#04142866
+}
+.payouts>span,.payouts em{color:var(--pale);font-style:normal}
+.payouts>div{display:flex;gap:.4em 1.3em;flex-wrap:wrap}
+.payouts strong,.payouts em{white-space:nowrap}

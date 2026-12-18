@@ -53,6 +53,17 @@ export function announcement(el,g){
   }
 }
 
+function rewards(e){
+  if(!e.payouts)return e.assists.length?`<small>Assists &nbsp; ${e.assists.map(h=>h.name).join(' · ')}</small>`:''
+  const heroes=[e.killer,...e.assists]
+  const row=(p,i)=>`<span>${heroes[i].name}${p.support?' · Support':''}
+    <strong>+${p.gold}g</strong>${p.bonus?` <em>(${p.bonus} bonus)</em>`:''}</span>`
+  return `<section class="payouts">
+    <span>Kill</span><div>${row(e.payouts[0],0)}</div>
+    ${e.assists.length?`<span>Assists</span><div>${e.payouts.slice(1).map((p,i)=>row(p,i+1)).join('')}</div>`:''}
+  </section>`
+}
+
 export function combatReport(g,time){
   if(!g.combatLog.length)return '<p class="empty-log">Hero defeats and assists will appear here.</p>'
   return '<ol class="combat-log">'+g.combatLog.slice().reverse().map(e=>
@@ -61,7 +72,7 @@ export function combatReport(g,time){
       <div>${portrait(e.killer)}<span>${e.by}</span></div>
       <b>${e.title}</b>
       <div>${portrait(e.victim)}<span>${e.victim.name}</span></div>
-      ${e.assists.length?`<small>Assists &nbsp; ${e.assists.map(h=>h.name).join(' · ')}</small>`:''}
+      ${rewards(e)}
       ${e.recap?`<details><summary>Death recap</summary>${breakdown(e.recap)}</details>`:''}
     </li>`).join('')+'</ol>'
 }

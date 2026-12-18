@@ -1,3 +1,4 @@
+import {bounty} from './rewards.js'
 import {formation} from './waves.js'
 import {economyChart} from './economy.js'
 import {combatReport} from './announcements.js'
@@ -48,7 +49,7 @@ function boards(g,metric){
       <header><b>${teamName(t)} team</b><span>${towers} towers</span><strong>${sum(team,wealth).toLocaleString('en-US')} gold</strong></header>
       ${team.map(u=>`<div class="${u===g.player?'you':''}">
         <img alt="" src="${art(u.hero)}">
-        <span class="identity">${u.hero.name}<small>Lv. ${u.level} · ${wealth(u)} gold</small></span>
+        <span class="identity">${u.hero.name}<small>Lv. ${u.level} · ${wealth(u)} gold</small>${g.winner===null&&g.firstBlood&&bounty(u)!==200?`<small class="bounty">Bounty ${bounty(u)}</small>`:''}</span>
         ${stat?`<span class="measure"><b>${Math.floor(stat(u)).toLocaleString('en-US')}</b> ${total?(100*stat(u)/total).toFixed(1):0}%<meter min="0" max="${total||1}" value="${stat(u)}"></meter></span>`:
           `<span class="gear">${u.bag.map(i=>`<img alt="${items[i].name}" title="${items[i].name}" src="${items[i].icon}">`).join('')}</span>
           <span class="kda">${u.kills} / ${u.deaths} / ${u.assists}<small>${Math.floor(u.damage)} dmg</small></span>`}

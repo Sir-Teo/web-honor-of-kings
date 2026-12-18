@@ -67,6 +67,7 @@ async function main(){
       assert.equal(await p.locator('.timeline li').count(),4)
       await press('[data-panel="3"]')
       assert.match(await p.textContent('.combat-log'),/First Blood/)
+      assert.match(await p.textContent('.combat-log .payouts'),/300g/)
       if(hasTouch)await press('#backHistory')
       else await p.keyboard.press('Escape')
       await p.waitForSelector('.historyList')

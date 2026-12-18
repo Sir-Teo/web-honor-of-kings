@@ -25,6 +25,7 @@ export function snapshot(g,finished=Date.now()){
     objectives:g.objectives.map(({time,team,name,lane,by})=>({time,team,name,lane,by})),
     combatLog:g.combatLog.map(e=>({
       at:e.at,team:e.team,by:e.by,killer:e.killer?.id,victim:e.victim.id,
+      ...(e.payouts?{payouts:e.payouts}:{}),
       ...(e.recap?{recap:e.recap}:{}),title:e.title,assists:e.assists.map(h=>h.id)
     }))
   }
@@ -67,6 +68,16 @@ function restoreRecap(r,end){
   return {hits,controlled:r.controlled}
 }
 
+function restorePayouts(e){
+  const ids=[e.killer,...e.assists]
+  check(e.killer!=null&&Array.isArray(e.payouts)&&e.payouts.length===ids.length&&ids.length<=5)
+  return e.payouts.map(({id,gold,bonus,support},i)=>{
+    check(id===ids[i]&&typeof support==='boolean')
+    check(Number.isInteger(gold)&&Number.isInteger(bonus)&&bonus>=0&&gold>bonus&&gold<=780)
+    return {id,gold,bonus,support}
+  })
+}
+
 export function restoreReport(record){
   const {finished,winner,time,score,towers}=record
   check(number(finished)<=8640000000000000)
@@ -86,6 +97,7 @@ export function restoreReport(record){
   }))
   const combatLog=record.combatLog.map(e=>({
     team:e.team===2?2:team(e.team),at:number(e.at),title:label(e.title),by:label(e.by),
+    ...(e.payouts?{payouts:restorePayouts(e)}:{}),
     ...(e.recap?{recap:restoreRecap(e.recap,e.at)}:{}),
     killer:e.killer==null?null:hero(e.killer),victim:hero(e.victim),assists:e.assists.map(hero)
   }))

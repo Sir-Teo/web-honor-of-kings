@@ -2989,6 +2989,15 @@
       450
     ]
   },
+  "bounty.png": {
+    "atlas": "Battle_Atlas",
+    "rect": [
+      1001,
+      0,
+      1070,
+      77
+    ]
+  },
   "terrain/ground.webp": {
     "key": "46da8b4154ecf8ab",
     "sha256": "f12a07f084b5cfb4eaa59c401d0657794fef1904f2468cd6c0e9b4a72075328b"

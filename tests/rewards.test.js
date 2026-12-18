@@ -126,3 +126,23 @@ test('Old damage cannot win a contribution bonus after a fresh tap',()=>{
   hit(a,v)
   assert.equal(g.combatLog[0].payouts[0].bonus,90)
 })
+
+test('History restores payout amounts and support attribution, accepts older records and rejects forged rows',async()=>{
+  const {snapshot,restoreReport}=await import('../web/history.js')
+  const {g,p,a,v,hit}=setup()
+  a.hp-=100
+  restore(g,a,100,p)
+  hit(a,v)
+  g.winner=0
+  const saved=JSON.parse(JSON.stringify(snapshot(g)))
+  const event=saved.combatLog[0]
+  assert.deepEqual(restoreReport(saved).combatLog[0].payouts,g.combatLog[0].payouts)
+  event.payouts[1].id=v.hero.id
+  assert.throws(()=>restoreReport(saved))
+  event.payouts[1].id=p.hero.id
+  event.payouts[0].gold='<svg>'
+  assert.throws(()=>restoreReport(saved))
+  delete event.payouts
+  assert.equal(restoreReport(saved).combatLog[0].payouts,undefined)
+  assert.deepEqual(restoreReport(saved).combatLog[0].assists,[p.hero])
+})

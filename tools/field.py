@@ -177,7 +177,7 @@ def export_field():
     b=source('Battle_Atlas','64e7ea83760ecd5e')
     pixels=texture2ddecoder.decode_etc2a8(b,2048,2048)
     atlas=Image.frombytes('RGBA',(2048,2048),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM)
-    for name,rect in [('attack',(678,5,880,208)),('stick',(1140,1,1293,152)),('pause',(40,1197,110,1276)),('defeat',(888,121,1112,170)),('hourglass',(1663,380,1733,450))]:
+    for name,rect in [('attack',(678,5,880,208)),('stick',(1140,1,1293,152)),('pause',(40,1197,110,1276)),('defeat',(888,121,1112,170)),('hourglass',(1663,380,1733,450)),('bounty',(1001,0,1070,77))]:
         atlas.crop(rect).save(out/(name+'.png'))
         sources[name+'.png']=dict(atlas='Battle_Atlas',rect=rect)
 

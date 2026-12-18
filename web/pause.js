@@ -1,3 +1,4 @@
+import {bounty} from './rewards.js'
 import {timeReduction,timeSpeed} from './sun-bin.js'
 import {arcana,summary} from './arcana.js'
 import {roamCooldown} from './roaming.js'
@@ -56,7 +57,7 @@ function stats(g){
   list.push(['XP',p.level===15?'Max level':Math.floor(p.xp)+' / '+(120+p.level*20)],
     ['Physical attack',p.atk],['Magic attack',Math.round(p.magic||0)],
     ['Physical defense',(p.baseDefense?.armor||0)+(p.bonus?.armor||0)],['Magic defense',(p.baseDefense?.resist||0)+(p.bonus?.resist||0)],
-    ['Gold available',Math.floor(p.gold)],['Total value',wealth(p)],
+    ['Your bounty',g.firstBlood?bounty(p):300],['Gold available',Math.floor(p.gold)],['Total value',wealth(p)],
     ['Kills / Deaths / Assists',[p.kills,p.deaths,p.assists].join(' / ')],
     ['Allies healed',Math.floor(p.healing)],['Hero damage',Math.floor(p.damage)],['Damage taken',Math.floor(p.taken)],
     ['Structure damage',Math.floor(p.structureDamage)])
