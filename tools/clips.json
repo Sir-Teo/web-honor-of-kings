@@ -217,5 +217,13 @@
     "Spell2_Suit": "819fa625730bbd48",
     "Atk1": "b717a884859310d3",
     "Run_Suit": "ba67267828e1436b"
+  },
+  "storm": {
+    "Idle": "11930782a3f1c50b",
+    "Atk1": "ed4e538e9f7daeac",
+    "Spell1": "8fb66592fd0d5ad8",
+    "Born": "8b3a792c394cbba9",
+    "Spell2": "0599824377e82149",
+    "Atk2": "97e3f05d25fac2c7"
   }
 }

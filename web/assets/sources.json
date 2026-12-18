@@ -1075,6 +1075,42 @@
     "key": "1fece6c9ed60d48c",
     "sha256": "a8325258e251a640876105b1d60bdaa0ff8c0e3dc629ab3dd66e5d998411554c"
   },
+  "storm-rig": {
+    "key": "18bf2a628a8b57e9",
+    "sha256": "eb3e8b414373858bb9babf3b0f36a83fd041b34126705f3434c1ca0e59c6cec5"
+  },
+  "storm.json": {
+    "key": "1590d203e7442404",
+    "sha256": "4da619ab688f77db38561d4e841992edcfd84fd5a57a3009047fd7fd86e6b549"
+  },
+  "storm-idle.json": {
+    "key": "11930782a3f1c50b",
+    "sha256": "f1066cb4ba6751d9a48fad144f005e51cae6ce907f03479d846117bd6ad79a4a"
+  },
+  "storm-atk1.json": {
+    "key": "ed4e538e9f7daeac",
+    "sha256": "eb48158043b67a40738dce03509be53ee8cfb0db657fc0d5f1c6fc42e7923006"
+  },
+  "storm-spell1.json": {
+    "key": "8fb66592fd0d5ad8",
+    "sha256": "2e5b2b450865bb829b8f912bbf80c7f86421c762892ce6688d4676af26035b27"
+  },
+  "storm-born.json": {
+    "key": "8b3a792c394cbba9",
+    "sha256": "2df4e3e803633c798d6b1a7aad55ac7fac6f57315438e94e79956cda5d3195c2"
+  },
+  "storm-spell2.json": {
+    "key": "0599824377e82149",
+    "sha256": "82f1e6e4dccbcccd60fb42aa019bec90c2d9b066c5b6abd7599129953ed59ee6"
+  },
+  "storm-atk2.json": {
+    "key": "97e3f05d25fac2c7",
+    "sha256": "152e329ed754ddee100294b115e150eb0658edfadd5635158c01bcdf09606ffd"
+  },
+  "storm-body.png": {
+    "key": "5c8b1c730e794a7a",
+    "sha256": "7011376d1c5c369d6139460f363bfde9fab10d6d7e1a46ec0a9f79f0d7117a2b"
+  },
   "overlord-rig": {
     "key": "a55c92f4570e47cc",
     "sha256": "f4e2f7ed6efea63387a51ac6205ba6e0612e5aee96cad8c5d0a272479c481de8"

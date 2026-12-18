@@ -4,6 +4,8 @@ from export import root,export_heroes,out,source,texture,sources,UnityPy,MeshHan
 
 def export_field():
     export_heroes()
+    mesh('storm.json','1590d203e7442404','storm')
+    texture('storm-body.png','5c8b1c730e794a7a',512,512)
     mesh('overlord.json','a2f3e8c9704e2f7c','overlord')
     mesh('tyrant.json','25427ab1d70a2b13','tyrant')
     pixels=texture2ddecoder.decode_etc2a8(source('overlord-body.png','283dc715ba4e1fdc'),512,512)

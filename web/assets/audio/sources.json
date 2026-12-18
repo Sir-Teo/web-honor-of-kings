@@ -327,5 +327,40 @@
     "media": 1061542098,
     "sha256": "638c481ed555eb462eb9a0bc67e0aad02c5146b39475fdd2aaddafe98510f7d7",
     "samples": 28630
+  },
+  "storm-born": {
+    "bank": "e3dba42ed1cd7c75",
+    "event": "Play_DaLong_VO_Anger",
+    "media": 867476666,
+    "sha256": "c4c10d78098b9a130ab49ab2a55e28ebdde302bf18872090233947c3f5d9566a",
+    "samples": 46324
+  },
+  "storm-attack": {
+    "bank": "e3dba42ed1cd7c75",
+    "event": "Play_DaLong_Attack",
+    "media": 1052756745,
+    "sha256": "1acafaf40e70168d51b141593c8b099d12f8669e26fad3e8e8af30d15d6ec99f",
+    "samples": 24172
+  },
+  "storm-dead": {
+    "bank": "e3dba42ed1cd7c75",
+    "event": "Play_DaLong_VO_Dead",
+    "media": 135839177,
+    "sha256": "bbaee958adca27d3deaae4fb9d7839b689589fef9076653fd2a3b2c4e3fa3a03",
+    "samples": 71959
+  },
+  "storm-slam": {
+    "bank": "e3dba42ed1cd7c75",
+    "event": "Play_DaLong_Skill_A",
+    "media": 658734539,
+    "sha256": "e90aed7ab4fcf538406293414a8c9b6dfb4b88cf7581430068b21aa93df9039a",
+    "samples": 64296
+  },
+  "storm-charge": {
+    "bank": "e3dba42ed1cd7c75",
+    "event": "Play_DaLong_Skill_B",
+    "media": 803445137,
+    "sha256": "8df5843a5bcd188cd74aab02ba98184732991ca7ad2f5de1b342c00cc8a0f52d",
+    "samples": 59838
   }
 }

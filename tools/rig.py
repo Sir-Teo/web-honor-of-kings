@@ -2,6 +2,7 @@ from struct import unpack_from
 import UnityPy
 
 prefabs={
+    'storm':'18bf2a628a8b57e9',
     193:'81a9ba44333eee45',
     118:'f1bf8637033463a9',
     184:'d7215f19e5bfcf06',

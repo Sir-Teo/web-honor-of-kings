@@ -233,5 +233,30 @@
     "e3dba42ed1cd7c75",
     "Play_V72_SFX_Monster_Zhuzai_Attack",
     1061542098
+  ],
+  "storm-born": [
+    "e3dba42ed1cd7c75",
+    "Play_DaLong_VO_Anger",
+    867476666
+  ],
+  "storm-attack": [
+    "e3dba42ed1cd7c75",
+    "Play_DaLong_Attack",
+    1052756745
+  ],
+  "storm-dead": [
+    "e3dba42ed1cd7c75",
+    "Play_DaLong_VO_Dead",
+    135839177
+  ],
+  "storm-slam": [
+    "e3dba42ed1cd7c75",
+    "Play_DaLong_Skill_A",
+    658734539
+  ],
+  "storm-charge": [
+    "e3dba42ed1cd7c75",
+    "Play_DaLong_Skill_B",
+    803445137
   ]
 }
