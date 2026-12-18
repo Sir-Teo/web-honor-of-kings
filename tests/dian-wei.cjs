@@ -1,0 +1,81 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+async function run(){
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  try{
+    for(const [width,height,hasTouch] of [[1280,720,false],[360,780,true],[740,320,true]]){
+      const p=await browser.newPage({viewport:{width,height},hasTouch})
+      const errors=[]
+      p.on('pageerror',e=>errors.push(e.message))
+      p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+      p.setDefaultTimeout(10000)
+      const press=s=>hasTouch?p.tap(s):p.click(s)
+      const cast=i=>hasTouch?press('.spell.s'+i):p.keyboard.press('qer'[i])
+      for(const [name,from,to] of [
+        ['client','renderer.render(scene,camera)',`renderer.render(scene,camera)
+          if(leap&&t>.28&&t<.36&&!window.peak){
+            const vertex=model.position.clone(),ys=[]
+            model.traverse(m=>{
+              if(!m.isSkinnedMesh)return
+              for(let i=0;i<m.geometry.attributes.position.count;i++){
+                m.getVertexPosition(i,vertex)
+                ys.push(vertex.applyMatrix4(m.matrixWorld).project(camera).y)
+              }
+            })
+            window.peak=[Math.min(...ys),Math.max(...ys)]
+          }`],
+        ['field','renderer.render(scene,camera)','window.actor=models.get(player);renderer.render(scene,camera)']
+      ])await p.route('**/'+name+'.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace(from,to)
+          .replace('let t=(now-played)/1000','let t=(now-played)/1000; if(preview&&preview===leapClip)t=Math.min(t,.3)')
+        await route.fulfill({response,body})
+      })
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await press('#play')
+      await press('.roster button:has-text("Dian Wei")')
+      await press('.skills button[title="Holding On to Sanity"]')
+      await p.waitForTimeout(1100)
+      await press('.skills button[title="Leap of Fury"]')
+      await p.waitForFunction(()=>window.peak)
+      const [bottom,top]=await p.evaluate(()=>window.peak)
+      assert.ok(bottom>=-1&&top<=1&&top>bottom,JSON.stringify({bottom,top}))
+      await p.evaluate(async()=>{
+        const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        Match.prototype.tick=function(dt){
+          if(!this.time){
+            window.game=this;this.bot=this.defend=()=>{};this.wave=Infinity
+            Object.assign(this.player,{x:50,y:50,level:4,ranks:[2,1,1]})
+            Object.assign(this.heroes[5],{x:57,y:50,hp:10000,max:10000})
+          }
+          if(!window.freeze)tick.call(this,dt)
+          if(window.capture&&this.player.dianMotion&&this.time-this.player.dianStart>.28)window.freeze=true
+        }
+      })
+      await press('.confirm button')
+      await p.waitForSelector('#score b')
+      if(!hasTouch)await p.mouse.move(width*.6,height*.5)
+      await p.evaluate(()=>window.capture=true)
+      await cast(2)
+      await p.waitForFunction(()=>window.freeze&&actor.last==='Spell3')
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/dian'+width+'.jpg'})
+      assert.ok(await p.evaluate(()=>game.player.x>50&&game.player.x<56))
+      await p.evaluate(()=>window.capture=window.freeze=false)
+      await p.waitForFunction(()=>document.querySelector('#buffs').textContent.includes('Rage 1/6'))
+      await cast(1)
+      await p.waitForFunction(()=>document.querySelector('#buffs').textContent.includes('+200%'))
+      await cast(0)
+      await p.waitForSelector('#attack.empowered')
+      await p.waitForFunction(()=>game.time>=game.player.busy)
+      if(hasTouch)await press('#attack')
+      else await p.keyboard.press('Space')
+      await p.waitForFunction(()=>actor.last==='Spell4')
+      await press('#pause')
+      assert.match(await p.innerText('.abilityList'),/lifesteal/)
+      assert.deepEqual(errors,[])
+      await p.close()
+      console.log('Dian Wei leap and cleave passed',width,height)
+    }
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

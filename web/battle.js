@@ -573,6 +573,15 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(warning)$('#buffs').insertAdjacentHTML('beforeend',`<span class="danger">${warning}</span>`)
     if(p.dagger)$('#buffs').insertAdjacentHTML('beforeend',`<span class="danger">Sling ${Math.ceil(p.dagger.until-g.time)}s</span>`)
     if(p.jungle?.limit)$('#buffs').insertAdjacentHTML('beforeend',`<span>Hunter ${p.hunts}/${p.jungle.limit}</span>`)
+    if(pick.id===129){
+      const ready=p.empowered>g.time
+      basic.classList.toggle('empowered',ready)
+      basic.setAttribute('aria-label',ready?'Attack · Cleave':'Attack')
+      const buffs=$('#buffs')
+      if(p.rageEnd>g.time)buffs.insertAdjacentHTML('beforeend',`<span>Rage ${p.rage}/6 · ${Math.ceil(p.rageEnd-g.time)}s</span>`)
+      if(p.outburst>g.time)buffs.insertAdjacentHTML('beforeend',`<span>+${200*p.intensity}% attack speed · ${Math.ceil(p.outburst-g.time)}s</span>`)
+      if(p.fury>g.time)buffs.insertAdjacentHTML('beforeend',`<span>Fury ${Math.ceil(p.fury-g.time)}s</span>`)
+    }
     if(pick.id===193){
       const ready=p.empowered>g.time
       basic.classList.toggle('empowered',ready)

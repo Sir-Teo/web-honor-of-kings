@@ -16,7 +16,7 @@ export const passives={
   114:['Magnetic Barrier','Damaging a structure with a skill restores 280–672 health based on level. Control skills disable structures for 1.2s.'],
   117:['Petrifying Strike','Hits have a 50% chance to petrify a foe for 0.75s. Each foe can be petrified once every 8s. Every 3s, gain a shield for 300–600 plus 8% bonus health.'],
   153:['Secret Skill – Rush','Move 15–30% faster toward nearby visible enemy heroes. The bonus grows with your level.'],
-  129:['Mounting Rage','Use skills to break control effects. Breaking control grants Rage, increasing attack power and range for 6s. Stacks up to 6 times.'],
+  129:['Mounting Rage','All skills cleanse control. Gain 2 Rage per hard control and 1 per slow. Each stack adds 15–29 attack and 0.35 range for 6s, up to 6 stacks.'],
   184:["Can't Touch This",'Taking damage grants a burst of movement speed and heals you over 2s. This can trigger once every 10s.'],
   118:['Hourglass of Time','Casting a skill grants 65–130 movement speed for 2s, based on your level.'],
   193:['Demon Soul','Basic attacks and the two slashes of Blade Tempest deal 50% more damage against isolated enemies.'],

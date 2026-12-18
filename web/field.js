@@ -1,3 +1,4 @@
+import {leapTarget,chargeRange as dianReach} from './dian-wei.js'
 import {hammerEffects} from './hammer-effects.js'
 import {cameraRig} from './camera.js'
 import {splitFan,vortexBlade} from './fan.js'
@@ -125,7 +126,7 @@ export async function field(root,game,report=()=>{}){
         const id=u.buff||u.hero.id
         const body=await loadBody(id,quality==='high')
         body.clips={}
-        if(id===123)body.leapRoot=body.getObjectByName('Bip001')
+        if(id===123||id===129)body.leapRoot=body.getObjectByName('Bip001')
         if(id===114)body.mechHead=Object.values(body.bones).find(b=>b.name==='Bip001 Head')
         if(id===166)body.orbit=shieldOrbit(body)
         if(id===537){
@@ -135,7 +136,7 @@ export async function field(root,game,report=()=>{}){
         if(u.sideObjective){
           const keys=u===game.sprite?['Idle','Dead']:['Idle','Run','Stun','Dead']
           await Promise.all(keys.map(async a=>body.clips[a]=await motion(id,a)))
-        }else await Promise.all(['Idle',u.boss?'Spell1':'Run',...(u.hero?basicAttacks(id):['Atk1']),...(id===153?['Atk5','Spell3_1','Spell3_2']:[]),...(id===114?mechClips:[]),...(id===110?['Spell3_2','Spell3_3','Spell3_4']:[]),...(id===105?['Atk1_Suit','Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell2_Idle']:[]),...(id===169?['Atk2']:[]),...(id===537?['Atk2','Atk4']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Atk2_Suit','Atk3_Suit','Spell2_1','Spell2_1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===538?['Spell4_Run','Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3']:[]),...(id===167?['Idle_Home','Run1_01','Home_Stop','Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),...(u.hero||u.wild?['Dead','Stun']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
+        }else await Promise.all(['Idle',u.boss?'Spell1':'Run',...(u.hero?basicAttacks(id):['Atk1']),...(id===129?['Spell4']:[]),...(id===153?['Atk5','Spell3_1','Spell3_2']:[]),...(id===114?mechClips:[]),...(id===110?['Spell3_2','Spell3_3','Spell3_4']:[]),...(id===105?['Atk1_Suit','Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell2_Idle']:[]),...(id===169?['Atk2']:[]),...(id===537?['Atk2','Atk4']:[]),...(id==='storm'?['Born','Atk2','Spell2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Atk2_Suit','Atk3_Suit','Spell2_1','Spell2_1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===538?['Spell4_Run','Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3']:[]),...(id===167?['Idle_Home','Run1_01','Home_Stop','Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),...(u.hero||u.wild?['Dead','Stun']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
         body.scale.multiplyScalar(u===game.sprite?2:u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.wild?1.2:u.buff?1.5:1.25)
         if(id===193){
           body.blades=[body.normal,body.suit].map(vortexBlade)
@@ -377,6 +378,8 @@ export async function field(root,game,report=()=>{}){
           if(u.mechSpin&&a==='Spell3')elapsed=(t-u.mechSpin.start)*(m.clips.Spell3.rows.length-1)/m.clips.Spell3.rate/3
           if(u.hurricane&&a==='Spell3')elapsed=t-u.hurricane.start
           if(u.quake&&a==='Spell2')elapsed=t-u.quake.start
+          if(u.hero?.id===129&&a==='Spell3')elapsed=t-u.dianStart
+          if(u.hero?.id===129&&a==='Spell4')elapsed=Math.min(.999,(t-u.attackAt)/(u.busy-u.attackAt))*37/30
           if(u.hero?.id===123&&a==='Spell3_1')elapsed=t-u.halberdStart
           if(m.nimbus){
             m.nimbus.visible=false
@@ -411,7 +414,7 @@ export async function field(root,game,report=()=>{}){
           // Both follow-up clips dip Bip001 below the floor around frame 5.
           if(m.dashRoot&&a.startsWith('Spell2_1'))m.dashRoot.position.y=Math.max(.55,m.dashRoot.position.y)
           // Compress only the excess height so the apex clears the HUD.
-          if(m.leapRoot&&a==='Spell3_1'){
+          if(m.leapRoot&&(a==='Spell3_1'||a==='Spell3')){
             const root=m.leapRoot.position
             if(root.y>1)root.y=1+(root.y-1)*.55
           }
@@ -633,7 +636,7 @@ export async function field(root,game,report=()=>{}){
       const barY=y-(u===game.storm?7.1:u.boss?6.4:u.shadowVanguard?(u.flight?5.7:4.6):u.vanguard?3.3:u.sideObjective?3.25:u.wild?(u.wild.small?1.25:2.25):small?(u.siege||u.super?2.1:1.4):u.buff?3.2:u.hero?2.55:4.15)*s-8
       if(u.hero){
         // Keep the ground marker in place while the health bar follows the leap.
-        const root=u.halberd&&models.get(u)?.leapRoot
+        const root=(u.halberd||u.dianMotion&&u.action==='Spell3')&&models.get(u)?.leapRoot
         const head=u.mechJump&&models.get(u)?.mechHead
         const height=head?Math.max(0,head.matrixWorld.elements[13]-.75):root?Math.max(0,root.position.y-1)*1.25:elevation(u,t)
         bars.push({u,x,y:barY-height*tilt*s,width})
@@ -684,7 +687,7 @@ export async function field(root,game,report=()=>{}){
     const sorted=placeBars(bars,player,t)
     const crowded=sorted.some(b=>b.u.team!==player.team&&Math.abs(b.x-w/2)<w*.17&&b.y>h*.12&&b.y<h*.32)
     root.classList.toggle('crowded',crowded)
-    root.classList.toggle('leaping',!!player.halberd)
+    root.classList.toggle('leaping',!!player.halberd||!!player.dianMotion&&player.action==='Spell3')
     for(const b of sorted){
       drawHealth(ctx,b.u,b.x,b.y,b.width)
       if(b.u.captivated>t&&hearts[2]?.naturalWidth){
@@ -872,6 +875,12 @@ export async function field(root,game,report=()=>{}){
         ctx.restore()
       }
     }
+    if(player.hero.id===129&&player.hp&&player.empowered>t&&!aim){
+      ctx.save()
+      ctx.globalAlpha=.38
+      drawAim(ctx,screen(player),s,aspect,{kind:'self',reach:dianReach(player)},player.face,player)
+      ctx.restore()
+    }
     if(aim&&!game.input.cancel){
       let spec=game.input.shape,direction=aim
       if(player.common==='smite'&&spec===shape(player.hero,3,'smite')){
@@ -884,8 +893,8 @@ export async function field(root,game,report=()=>{}){
         const e=vaultTarget(game,player,aim)
         if(e)ring(...screen(e),2*s,'#ffda72',3)
       }
-      if(player.hero.id===166&&spec===shape(player.hero,2)){
-        const e=excaliburTarget(game,player,aim)
+      if([166,129].includes(player.hero.id)&&spec===shape(player.hero,2)){
+        const e=player.hero.id===129?leapTarget(game,player,aim):excaliburTarget(game,player,aim)
         if(e){
           const distance=Math.hypot(e.x-player.x,e.y-player.y)
           direction={x:(e.x-player.x)/(distance||1),y:(e.y-player.y)/(distance||1),distance}

@@ -174,7 +174,7 @@ function draft(library=false){
     const suit=suitActive()
     const clip=await motion(pick.id,sequence[combo++%sequence.length]+(suit?'_Suit':''))
     if(token!==request||!stage.isConnected)return
-    shadowAt=Infinity;overchargeDemo=null;if(!suit)armorAt=Infinity;preview=clip;played=performance.now()
+    shadowAt=Infinity;followUps=null;if(!suit)armorAt=Infinity;preview=clip;played=performance.now()
     if(voiced.has(pick.id))sound(pick.id+'-attack')
   }
   stage.onpointerdown=e=>{
@@ -188,25 +188,27 @@ function draft(library=false){
   }
   stage.onpointermove=e=>{if(drag!=null){turn+=(e.clientX-drag)*.014;drag=e.clientX}}
   stage.onlostpointercapture=()=>drag=null
-  let armorAt=Infinity,armoredIdle,overchargeDemo
+  let armorAt=Infinity,armoredIdle,followUps,leapClip
   renderer?.setAnimationLoop(now=>{
     if(!model)return
     model.rotation.y=turn
     let t=(now-played)/1000
     if(preview&&t*preview.rate>=preview.rows.length-1){
-      preview=overchargeDemo?.shift()||null
+      preview=followUps?.shift()||null
       played=now;t=0
     }
-    // Pull back during the run so the mech's leaping strike fits the stage.
-    const jump=preview&&overchargeDemo?.length===0
-    const windup=preview&&overchargeDemo?.length===1
-    const pull=jump?Math.min(1,Math.max(0,(1.2-t)*2)):windup?Math.min(1,Math.max(0,t*2-1.6)):0
+    // Frame the full axe or mech at the peak of each jump.
+    const jump=pick.id===114&&preview&&followUps?.length===0
+    const windup=pick.id===114&&preview&&followUps?.length===1
+    const leap=preview&&preview===leapClip
+    const pull=leap?Math.max(0,Math.min(1,t*6,(.85-t)*3)):jump?Math.min(1,Math.max(0,(1.2-t)*2)):windup?Math.min(1,Math.max(0,t*2-1.6)):0
     const zoom=1-.48*pull
     if(camera.zoom!==zoom){
       // Keep the floor at the bottom of the preview as the frustum expands.
       camera.zoom=zoom
-      camera.top=3+1.6*pull
-      camera.bottom=-.3+1.6*pull
+      const rise=leap?3.1:1.6
+      camera.top=3+rise*pull
+      camera.bottom=-.3+rise*pull
       camera.updateProjectionMatrix()
     }
     const armored=now>=armorAt&&now<armorAt+(model.openWing?4570:8000)
@@ -218,7 +220,7 @@ function draft(library=false){
   })
   async function select(h){
     const token=++revision
-    shadowAt=Infinity;request++;combo=0;overchargeDemo=null;armorAt=Infinity;pick=h;showChoice();turn=-.3;preview=null
+    shadowAt=Infinity;request++;combo=0;followUps=null;armorAt=Infinity;pick=h;showChoice();turn=-.3;preview=null
     root.querySelectorAll('.roster button').forEach((b,i)=>b.setAttribute('aria-pressed',heroes[i]===pick))
     root.querySelector('.roster [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'})
     root.querySelector('.team').innerHTML=library?
@@ -239,7 +241,7 @@ function draft(library=false){
     info(0)
     buttons.forEach((b,i)=>b.onclick=async()=>{
       const job=++request
-      overchargeDemo=null
+      followUps=null
       info(i)
       stopSounds()
       shadowAt=i===3&&h.id===153?performance.now():Infinity
@@ -249,11 +251,12 @@ function draft(library=false){
         return
       }
       sound(skillAudio(h.id)?h.id+'-'+i:'select')
-      const demo=h.id===114&&i===0
+      const demo=i===0?(h.id===114?mechClips:h.id===129?['Spell4']:[]):[]
       const suit=i<2&&suitActive()
-      const [clip,...follow]=await Promise.all([action(h,i)+(suit?'_Suit':''),...(demo?mechClips:[])].map(a=>motion(h.id,a)))
+      const [clip,...follow]=await Promise.all([action(h,i)+(suit?'_Suit':''),...demo].map(a=>motion(h.id,a)))
       if(job===request&&token===revision&&b.getAttribute('aria-pressed')==='true'){
-        overchargeDemo=demo?follow:null
+        followUps=follow.length?follow:null
+        leapClip=h.id===129&&i===2?clip:null
         preview=clip;played=performance.now()
         if(!suit)armorAt=i!==2?Infinity:h.id===193?played+1000:h.id===537?played+1500:h.id===110?played+430:Infinity
       }

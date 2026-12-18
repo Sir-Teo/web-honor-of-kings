@@ -1,3 +1,4 @@
+import {dianDamage,rageAttack,chargeRange} from './dian-wei.js'
 import {armorAttack,armorBlock} from './kaizer.js'
 import {shadowCooldown,shadowInfo} from './gao.js'
 import {mechDamage,mechShield,mechSlow,mechSpeed,repairAmount} from './liu-shan.js'
@@ -28,6 +29,10 @@ function skillList(g,desktop){
   const skills=h.skills.map(([title,,text],i)=>{
     const rank=p.ranks[i]
     const detail=[rank?'Rank '+rank:'Unlock at Lv. '+(i===2?4:2),+g.cooldown(p,i).toFixed(2)+'s cooldown']
+    if(h.id===129&&rank){
+      detail.push(Math.round(dianDamage(p,i,g.time))+[' extra damage',' damage',' true damage'][i])
+      if(i===1)detail.push((16+4*rank)+'% lifesteal',(24+6*rank)+' HP per hit')
+    }
     if(h.id===114&&rank){
       detail.push(Math.round(mechDamage(p,i))+(i===2?' per hit':' damage'))
       if(!i)detail.push(Math.round(mechShield(p))+' shield')
@@ -60,6 +65,10 @@ function stats(g){
   const p=g.player
   const list=[['Health',Math.ceil(p.hp)+' / '+p.max]]
   if(p.maxMana)list.push(['Mana',Math.floor(p.mana)+' / '+p.maxMana])
+  if(p.hero.id===129){
+    list.push(['Mounting Rage','+'+rageAttack(p,g.time)+' attack'],['Attack range',+(p.empowered>g.time?chargeRange(p):p.range).toFixed(2)])
+    if(p.outburst>g.time)list.push(['Outburst','+'+200*p.intensity+'% attack speed'])
+  }
   if(p.hero.id===193){
     if(p.armorUntil>g.time)list.push(['Armor attack','+'+armorAttack(p,g.time)],['Damage blocked per hit',armorBlock(p)])
     if(p.brand>g.time)list.push(['Attack and movement speed','+'+Math.round(p.brandRate*100)+'%'])

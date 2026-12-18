@@ -28,7 +28,7 @@ async function run(){
       ])await p.route('**/'+name+'.js',async route=>{
         const response=await route.fetch()
         const body=(await response.text()).replace(from,to)
-          .replace('let t=(now-played)/1000','let t=(now-played)/1000; if(overchargeDemo?.length===0)t=Math.min(t,.4)')
+          .replace('let t=(now-played)/1000','let t=(now-played)/1000; if(followUps?.length===0)t=Math.min(t,.4)')
         await route.fulfill({response,body})
       })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
