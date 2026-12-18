@@ -21,7 +21,7 @@ export function soundEnabled(value){
   enabled=value
   if(!enabled)stopSounds()
 }
-export async function sound(key,volume=.35){
+export async function sound(key,volume=.35,signal,offset=0){
   if(!enabled||!context||document.hidden)return
   const now=performance.now()
   if(now-(last.get(key)??-Infinity)<120)return
@@ -35,7 +35,7 @@ export async function sound(key,volume=.35){
       }).then(data=>context.decodeAudioData(data)))
     }
     const buffer=await buffers.get(key)
-    if(token!==epoch||document.hidden||context.state!=='running')return
+    if(signal?.aborted||token!==epoch||document.hidden||context.state!=='running')return
     const node=context.createBufferSource(),gain=context.createGain()
     gain.gain.value=volume
     node.buffer=buffer
@@ -45,8 +45,13 @@ export async function sound(key,volume=.35){
       oldest.stop();playing.delete(oldest)
     }
     playing.add(node)
-    node.onended=()=>{playing.delete(node);node.disconnect();gain.disconnect()}
-    node.start()
+    const stop=()=>node.stop()
+    signal?.addEventListener('abort',stop,{once:true})
+    node.onended=()=>{
+      signal?.removeEventListener('abort',stop)
+      playing.delete(node);node.disconnect();gain.disconnect()
+    }
+    node.start(0,offset)
   }catch{
     buffers.delete(key)
   }

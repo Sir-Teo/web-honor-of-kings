@@ -14,6 +14,8 @@ import {heroes,teamFor,action} from './heroes.js'
 
 import {lanes,onPath,advanceFlight,deployNearest} from './shadow.js'
 export {lanes}
+export const recallDuration=7
+export const recoveryCooldown=60
 export function unit(x,y){
   const d=Math.hypot(x,y)||1
   return {x:x/d,y:y/d}
@@ -52,7 +54,7 @@ export class Match{
         Object.assign(u,{hero,lane,spawn,common:recommended(hero),commonReady:0,speed:hero.range>5?6.9:7.5,interval:.76,
           mana:hero.mana,maxMana:hero.mana,spirit:0,combatUntil:0,
           ranks:[1,0,0],points:0,autoAt:0,gold:300,level:1,xp:0,kills:0,deaths:0,assists:0,damage:0,taken:0,structureDamage:0,attackers:new Map(),bag:[],cd:[0,0,0],drain:0,haste:1,
-          shield:0,shieldUntil:0,ult:0,recall:0,action:'Idle',busy:0,retreat:false})
+          shield:0,shieldUntil:0,ult:0,recall:0,recoveryReady:0,recoverUntil:0,action:'Idle',busy:0,retreat:false})
         if(hero.id===152)iceShield(u)
         if(!team&&!i)this.player=u
       })
@@ -126,6 +128,36 @@ export class Match{
   concealed(u,team){return concealed(this,u,team)}
   scout(u,p,range,duration){
     this.scouts.push({...pos(p),team:u.team,range,until:this.time+duration})
+  }
+  toggleRecall(u){
+    if(u.recall){u.recall=0;return false}
+    const t=this.time
+    if(this.winner!==null||!alive(u)||u.stun>t||u.silence>t||u.beam>t||
+      u.star?.returnAt>t||u.rising>t||u.chargingAt!=null||this.portal.channel?.u===u)return false
+    if(u===this.player)this.input.order=null
+    u.route=null
+    u.recall=t+recallDuration
+    return true
+  }
+  recover(u){
+    const t=this.time
+    if(this.winner!==null||!alive(u)||u.stun>t||u.silence>t||u.beam>t||
+      u.star?.returnAt>t||u.recoveryReady>t||this.portal.channel?.u===u)return false
+    if(u.hp>=u.max&&u.mana>=u.maxMana){
+      if(u===this.player)this.notice('Health and mana are full')
+      return false
+    }
+    u.recall=0
+    u.recoveryReady=t+recoveryCooldown
+    u.recoverUntil=t+5
+    this.cue(u,'recovery')
+    for(let i=0;i<5;i++)this.later(u,i,()=>{
+      if(!u.recoverUntil||u.recoverUntil!==t+5)return
+      restore(this,u,u.max*.03)
+      u.mana=Math.min(u.maxMana,u.mana+u.maxMana*.03)
+      this.effect('ring',u,u,'#8effac',.45,1.6)
+    })
+    return true
   }
   collectDew(){
     for(const drop of this.dew){
@@ -305,7 +337,7 @@ export class Match{
         v.stormShield-=absorbed;damage-=absorbed
       }
       cancelPortal(this,v)
-      v.recall=0
+      v.recall=0;v.recoverUntil=0
       const block=Math.min(v.shield,damage)
       v.shield-=block;damage-=block
       if(block&&!v.shield&&v.beam>t&&v.indomitable===v.beam)v.indomitable=v.preBeamImmunity
@@ -933,12 +965,16 @@ export class Match{
     if(this.portal.owner===u&&botPortal(this,u))return
     const t=this.time
     if(u.hero){
+      if(u.recall)return
       if(u.common==='heal'&&u.hp<u.max*.4)this.useCommon(u)
+      const safe=!(u.lastFight>t-3)&&dist(u,home(u.team))>10
+      if(safe&&(u.hp<u.max*.65||u.mana<u.maxMana*.25))this.recover(u)
       if(u.hp<u.max*.17||u.mana<u.maxMana*.06)u.retreat=true
       if(u.hp>u.max*.8&&u.mana>=u.maxMana*.75)u.retreat=false
       if(u.retreat){
         const drop=this.dew.find(d=>d.tower.hp&&d.tower.team===u.team&&d.ready<=t&&
           dist(u,d)<12&&dist(d,home(u.team))<=dist(u,home(u.team))+1)
+        if(!drop&&safe&&dist(u,home(u.team))>55&&this.toggleRecall(u))return
         this.walk(u,dir(u,waypoint(u,drop||home(u.team))),dt)
         return
       }
@@ -1070,7 +1106,13 @@ export class Match{
             if(t>=u.hiddenUntil||u.detected&&t-u.detected>=3)this.reveal(u)
           }
         }
-        if(u.recall&&t>=u.recall){Object.assign(u,u.spawn);u.recall=0}
+        if(u.recall&&(u.stun>t||u.silence>t||u===this.player&&
+          (this.input.move.x||this.input.move.y||this.input.attack)))u.recall=0
+        if(u.recall&&t>=u.recall){
+          Object.assign(u,u.spawn)
+          u.recall=0;u.step=u.team?7:1;u.route=null
+          this.effect('ring',u,u,'#75eaff',.5,2.5)
+        }
         const fountain=dist(u,home(u.team))<8
         if(u.maxMana){
           const rate=.005+(u.azure>t?.03:0)+(fountain?.24:0)

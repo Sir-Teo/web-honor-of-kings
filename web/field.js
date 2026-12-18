@@ -59,6 +59,8 @@ export async function field(root,game,report=()=>{}){
     const img=new Image();img.src=art(hero);portraits[hero.id]=img
   }
   const drawAim=indicators()
+  const recallRing=new Image()
+  recallRing.src='assets/map-recall.png'
   const dew=new Image()
   dew.src='assets/skills/dew.png'
   const radar=minimap(mini,map.image,game,portraits)
@@ -243,6 +245,16 @@ export async function field(root,game,report=()=>{}){
         const [tx,ty]=screen(channel.v)
         ring(tx,ty,2*s,'#87ebff',3)
       }
+    }
+    if(recallRing.naturalWidth)for(const u of game.heroes){
+      if(!(u.recall>t)||hidden.has(u))continue
+      const [x,y]=screen(u)
+      ctx.save()
+      ctx.translate(x,y)
+      ctx.scale(s,s*aspect)
+      ctx.rotate(t*2.4)
+      ctx.drawImage(recallRing,-2.6,-2.6,5.2,5.2)
+      ctx.restore()
     }
     const order=game.input.order
     if(order?.goal){

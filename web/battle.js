@@ -9,7 +9,7 @@ import {buildFor,recommend,purchase,items} from './equipment.js'
 import {settings,save} from './lobby.js'
 import {equipment} from './shop.js'
 import {laneNames,summon,onPath} from './shadow.js'
-import {Match,unit} from './game.js'
+import {Match,unit,recallDuration,recoveryCooldown} from './game.js'
 import {field} from './field.js'
 import {art,skillIcon} from './heroes.js'
 
@@ -19,7 +19,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     sound(key,volume*.35)
   },pool),p=g.player
   p.common=common
-  const spell=commonSkills[common],recallDuration=4
+  const spell=commonSkills[common]
   const events=new AbortController(),signal=events.signal
   const $=s=>root.querySelector(s)
   root.className='battle'
@@ -48,13 +48,19 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     ${pick.id===153?'<button id="shadow" title="T · Shadow">Shadow</button>':''}
     ${pick.skills.map(([name],i)=>`<div class="slot"><button class="spell s${i}" aria-label="${name}"><span></span>${skillIcon(pick,i)}<small>${'QER'[i]}</small><i></i></button>
       <button hidden class="upgrade s${i}" aria-label="Upgrade ${name}">+</button></div>`).join('')}</div>
-    <button id="common" style="--icon:url(assets/skills/common-${common}.png)" aria-label="${spell.name}" title="G · ${spell.name}">${spell.name}</button><button id="recall">Recall</button>
+    <button id="common" style="--icon:url(assets/skills/common-${common}.png)" aria-label="${spell.name}" title="G · ${spell.name}">${spell.name}</button><button id="recovery" aria-label="Recovery" title="H · Recover health and mana for 5s"></button><button id="recall" aria-label="Recall"></button>
     <div id="keys"><b>WASD</b> Move<br><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu</div>
     </div><div id="status"></div><div id="buffs"></div>
     ${loading(g)}`
   let view,raf,paused=true,last=performance.now(),acc=0,mapOwner,joystick,attack,aimOwner,mouseAim
   const held=new Set(),skills=[...root.querySelectorAll('.spell')]
+  let recallAudio
+  function stopRecall(){
+    recallAudio?.abort()
+    recallAudio=null
+  }
   function quit(next=leave){
+    stopRecall()
     stopSounds()
     events.abort();cancelAnimationFrame(raf);view?.dispose();dialog.close();next()
   }
@@ -89,6 +95,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   }
   function clear(){
     stopAim()
+    stopRecall()
     $('#portalMap').hidden=true
     g.input.order=g.input.hover=null
     held.clear();g.input.camera=mapOwner=joystick=attack=mouseAim=null
@@ -127,7 +134,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   }
   function options(){
     menu('Paused'+(p.maxMana?' · '+Math.floor(p.mana)+' / '+p.maxMana+' MP':pick.id===105?' · Battle Spirit '+Math.floor(p.spirit)+'%':''),
-      (desktop()?'<p>WASD to move. Right-click terrain to walk or an enemy to chase and attack. X stops the order. Hold left click or Space to attack. Hold Q, E, R or G to aim and release to cast. Right-click or Esc cancels. V buys the suggested item. B opens Equipment.</p>':'')+'<p>Clear the towers in one lane to expose the enemy crystal. Stay behind your minions to avoid tower fire.</p>'+pick.skills.map(([n,c,d],i)=>`<p class="summary">${skillIcon(pick,i)}<b>${'QER'[i]} · ${n}</b> &nbsp; Rank ${p.ranks[i]} · ${+g.cooldown(p,i).toFixed(2)}s${p.maxMana?' · '+pick.cost[i]+' MP':''}<br>${d}</p>`).join('')+`<p class="summary"><img src="assets/skills/common-${common}.png" alt=""><b>G · ${spell.name}</b> &nbsp; ${spell.cd}s<br>${spell.description}</p>${shadow?'<p><b>T · Shadow</b> &nbsp; 24s<br>Fade for 1.5s to enter stealth. Attacking or staying near enemy heroes for 3 seconds reveals you.</p>':''}`,
+      (desktop()?'<p>WASD to move. Right-click terrain to walk or an enemy to chase and attack. X stops the order. Hold left click or Space to attack. Hold Q, E, R or G to aim and release to cast. Right-click or Esc cancels. V buys the suggested item. B opens Equipment.</p>':'')+'<p>Clear the towers in one lane to expose the enemy crystal. Stay behind your minions to avoid tower fire.</p>'+`<p class="summary"><img src="assets/skills/recall.png" alt=""><b>${desktop()?'F · ':''}Recall</b> · ${recallDuration}s<br>Stand still to return to base. Movement, combat or tapping again cancels.</p><p class="summary"><img src="assets/skills/recovery.png" alt=""><b>${desktop()?'H · ':''}Recovery</b> · ${recoveryCooldown}s<br>Restore health and mana over 5s. Incoming hits interrupt healing.</p>`+pick.skills.map(([n,c,d],i)=>`<p class="summary">${skillIcon(pick,i)}<b>${'QER'[i]} · ${n}</b> &nbsp; Rank ${p.ranks[i]} · ${+g.cooldown(p,i).toFixed(2)}s${p.maxMana?' · '+pick.cost[i]+' MP':''}<br>${d}</p>`).join('')+`<p class="summary"><img src="assets/skills/common-${common}.png" alt=""><b>G · ${spell.name}</b> &nbsp; ${spell.cd}s<br>${spell.description}</p>${shadow?'<p><b>T · Shadow</b> &nbsp; 24s<br>Fade for 1.5s to enter stealth. Attacking or staying near enemy heroes for 3 seconds reveals you.</p>':''}`,
       '<button id="replay">Play again</button><button id="leave">Hero selection</button>')
     dialog.querySelector('#leave').onclick=()=>quit()
     dialog.querySelector('#replay').onclick=again
@@ -170,7 +177,9 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   $('#pause').onclick=options;$('#shop').onclick=shop
   const shadow=$('#shadow')
   if(shadow)shadow.onclick=()=>g.shadow(p)
-  $('#recall').onclick=()=>{if(p.hp&&p.stun<=g.time){g.input.order=null;p.recall=p.recall?0:g.time+recallDuration}}
+  $('#recall').onclick=()=>g.toggleRecall(p)
+  const recovery=$('#recovery')
+  recovery.onclick=()=>g.recover(p)
   const mini=$('#mini')
   const portal=$('#portal'),picker=$('#portalMap'),map=picker.querySelector('canvas')
   const pen=map.getContext('2d')
@@ -292,7 +301,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   })
   const hotkeys='qerg'
   const recall=$('#recall'),basic=$('#attack')
-  const labels=new Map([[basic,'Space'],[recall,'F'],[commonButton,'G'],[$('#shop'),'B'],[$('#score'),'Tab'],[shadow,'T']])
+  const labels=new Map([[basic,'Space'],[recall,'F'],[recovery,'H'],[commonButton,'G'],[$('#shop'),'B'],[$('#score'),'Tab'],[shadow,'T']])
   for(const [button,key] of labels)if(button)button.dataset.key=key
   basic.title='Hold left click or Space to attack'
   recall.title='F · Recall to base'
@@ -320,6 +329,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(k==='v'&&!quick.hidden)quick.click()
     if(k==='t')shadow?.click()
     if(k==='f')recall.click()
+    if(k==='h')recovery.click()
     if(k==='tab')showScores()
     const i=hotkeys.indexOf(k)
     if(i<0||aimOwner!=null||!p.hp)return
@@ -366,6 +376,10 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     g.input.hover=desktop()&&mouseAim?view.pickEnemy(...mouseAim):null
     g.input.attack=attack!=null||held.has(' ')
     while(acc>=1/30){g.tick(1/30);acc-=1/30}
+    if(p.recall>g.time&&!recallAudio){
+      recallAudio=new AbortController()
+      sound('recall',.35,recallAudio.signal,Math.max(0,recallDuration-(p.recall-g.time)))
+    }else if(!p.recall&&recallAudio)stopRecall()
     if(!p.hp&&aimOwner!=null)stopAim()
     if(typeof aimOwner==='string')g.input.preview=cursor()||p.face
     if(pick.id===538&&aimOwner!=null){
@@ -430,6 +444,11 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(p.blazeUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Speed +${2*p.blaze}%</span>`)
     if(p.burningUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Burning ×${p.burning}</span>`)
     if(onPath(g,p))$('#buffs').insertAdjacentHTML('beforeend','<span>Shadow Path '+Math.ceil(g.paths[p.team].until-g.time)+'s</span>')
+    const left=Math.ceil(p.recoveryReady-g.time)
+    recovery.classList.toggle('cool',left>0)
+    recovery.classList.toggle('active',p.recoverUntil>g.time)
+    recovery.textContent=left>0?left:''
+    if(p.recoverUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Recovery ${Math.ceil(p.recoverUntil-g.time)}s</span>`)
     recall.classList.toggle('channel',p.recall>g.time)
     if(p.recall>g.time)recall.style.setProperty('--progress',100*(1-(p.recall-g.time)/recallDuration)+'%')
     $('#status').textContent=!p.hp?'Respawn in '+Math.ceil(p.deadUntil-g.time):p.recall?'Recalling · '+Math.ceil(p.recall-g.time):g.until>g.time?g.message:''
