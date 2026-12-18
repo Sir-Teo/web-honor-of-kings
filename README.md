@@ -45,6 +45,8 @@ Desktop matches show a centered action bar. Move with WASD or right-click a dest
 
 Touch matches keep the left joystick and right attack and skill cluster. Hold Attack and drag a skill to aim. Release over Cancel to stop casting. On hybrid devices, using the other input layout clears pending movement and aim.
 
+**Enemy portraits** are enabled by default in Settings. [Tap a portrait or drag a skill onto it](https://crypto-monsters.jp/otom-lingbao/en/guide/controls-settings/) to pick a visible enemy. Tap again to release the lock. On desktop, L cycles visible opponents, X clears pursuit and the lock, and moving the cursor onto a portrait while holding a skill aims that cast. A dragged skill leaves the basic attack lock intact. A locked basic attack waits for the hero to enter attack range. The lock ends on death, lost vision, or leaving the 16-unit detection radius. Minion and tower attacks stay independent.
+
 The [advanced attack controls](https://crypto-monsters.jp/otom-lingbao/en/guide/controls-settings/) are enabled by default. Hold Z or the helmet to attack the lowest-HP minion or monster in reach. Hold C or the tower to hit an unlocked tower or crystal. Hovering a valid target overrides the automatic choice. Both controls stay idle if nothing of that type is in range. In Settings, turn off **Minion and tower buttons** for the simpler layout or choose between lowest remaining HP and lowest HP percentage for hero targeting.
 
 A nearby ally earns 48 gold per lane minion. The hero landing the final hit earns 72 gold, following the [50% last-hit bonus](https://www.gosugamers.net/honor-of-kings/news/74166-tips-for-reaching-grandmaster-rank-easily-in-honor-of-kings). The base payout is tuned for this browser match.

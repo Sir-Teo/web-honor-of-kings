@@ -1,3 +1,4 @@
+import {enemyPortraits} from './portraits.js'
 import {stacks as bowStacks} from './hou-yi.js'
 import {beginCharge,chargeLevel,spearCount} from './ying.js'
 import {beginPortal,cancelPortal,destination} from './portal.js'
@@ -40,6 +41,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       <div><img src="assets/map-overlord-dark.png" alt="">Vanguard <b></b></div>
       ${laneNames.map((name,i)=>`<button data-lane="${i}"><kbd>${4+i}</kbd>${name}</button>`).join('')}
     </section>
+    <div id="portraits" role="group" aria-label="Enemy targets"></div>
     <div id="stick"><img src="assets/stick.png"></div>
     <div id="cancelCast" hidden>Cancel</div>
     <div id="dock"><div id="castHint"></div>
@@ -52,7 +54,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     ${pick.skills.map(([name],i)=>`<div class="slot"><button class="spell s${i}" aria-label="${name}"><span></span>${skillIcon(pick,i)}<small>${'QER'[i]}</small><i></i></button>
       <button hidden class="upgrade s${i}" aria-label="Upgrade ${name}">+</button></div>`).join('')}</div>
     <button id="common" style="--icon:url(assets/skills/common-${common}.png)" aria-label="${spell.name}" title="G · ${spell.name}">${spell.name}</button><button id="recovery" aria-label="Recovery" title="H · Recover health and mana for 5s"></button><button id="recall" aria-label="Recall"></button>
-    <div id="keys"><b>WASD</b> Move<br><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu</div>
+    <div id="keys"><b>WASD</b> Move<br><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu${settings.portraits?'<br><b>L</b> Cycle target':''}</div>
     </div><div id="status"></div><div id="buffs"></div>
     ${loading(g)}`
   let view,raf,paused=true,last=performance.now(),acc=0,mapOwner,joystick,pendingAttack,aimOwner,mouseAim
@@ -83,7 +85,12 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   if(signal.aborted){view.dispose();return}
   $('.loading').remove();paused=false;last=performance.now()
   const cancel=$('#cancelCast'),hint=$('#castHint')
-  let previewSlot
+  const portraits=enemyPortraits($('#portraits'),g)
+  let previewSlot,dragTarget=null
+  function releaseSkill(i,aim){
+    if(i===3)g.useCommon(p,aim)
+    else g.cast(p,i,aim,dragTarget)
+  }
   function startPreview(i){
     previewSlot=i
     if(pick.id===538&&i===1)beginCharge(g,p)
@@ -93,7 +100,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     p.chargingAt=null
     if(typeof aimOwner==='string')root.querySelector('.aiming')?.classList.remove('aiming')
     hint.textContent=''
-    aimOwner=null;g.input.preview=null;g.input.cancel=false
+    dragTarget=null;aimOwner=null;g.input.preview=null;g.input.cancel=false
     cancel.hidden=true;cancel.classList.remove('active')
   }
   function clear(){
@@ -137,7 +144,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   }
   function options(){
     menu('Paused'+(p.maxMana?' · '+Math.floor(p.mana)+' / '+p.maxMana+' MP':pick.id===105?' · Battle Spirit '+Math.floor(p.spirit)+'%':''),
-      (desktop()?'<p>WASD to move. Right-click terrain to walk or an enemy to chase and attack. X stops the order. Hold left click or Space to attack. Hold Q, E, R or G to aim and release to cast. Right-click or Esc cancels. V buys the suggested item. B opens Equipment.</p>':'')+(settings.advanced?'<p>Helmet '+(desktop()?'(Z) ':'')+'targets minions and monsters. Tower '+(desktop()?'(C) ':'')+'targets exposed structures. Land the last hit on a minion for 50% more gold.</p>':'')+'<p>Clear the towers in one lane to expose the enemy crystal. Stay behind your minions to avoid tower fire.</p>'+`<p class="summary"><img src="assets/skills/recall.png" alt=""><b>${desktop()?'F · ':''}Recall</b> · ${recallDuration}s<br>Stand still to return to base. Movement, combat or tapping again cancels.</p><p class="summary"><img src="assets/skills/recovery.png" alt=""><b>${desktop()?'H · ':''}Recovery</b> · ${recoveryCooldown}s<br>Restore health and mana over 5s. Incoming hits interrupt healing.</p>`+(pick.id===166?'<p><b>Holy Vanguard · Passive</b><br>Heal every 2 seconds. Healing doubles when movement is impaired.</p>':'')+pick.skills.map(([n,c,d],i)=>`<p class="summary">${skillIcon(pick,i)}<b>${'QER'[i]} · ${n}</b> &nbsp; Rank ${p.ranks[i]} · ${+g.cooldown(p,i).toFixed(2)}s${p.maxMana?' · '+pick.cost[i]+' MP':''}<br>${d}</p>`).join('')+`<p class="summary"><img src="assets/skills/common-${common}.png" alt=""><b>G · ${spell.name}</b> &nbsp; ${spell.cd}s<br>${spell.description}</p>${shadow?'<p><b>T · Shadow</b> &nbsp; 24s<br>Fade for 1.5s to enter stealth. Attacking or staying near enemy heroes for 3 seconds reveals you.</p>':''}`,
+      (desktop()?'<p>WASD to move. Right-click terrain to walk or an enemy to chase and attack. X stops the order. Hold left click or Space to attack. Hold Q, E, R or G to aim and release to cast. Right-click or Esc cancels. V buys the suggested item. B opens Equipment.</p>':'')+(settings.portraits?'<p>Tap a portrait to lock attacks. Tap it again to release. Drag a skill onto a portrait to aim at that hero once.'+(desktop()?' L cycles targets. X clears the lock.':'')+'</p>':'')+(settings.advanced?'<p>Helmet '+(desktop()?'(Z) ':'')+'targets minions and monsters. Tower '+(desktop()?'(C) ':'')+'targets exposed structures. Land the last hit on a minion for 50% more gold.</p>':'')+'<p>Clear the towers in one lane to expose the enemy crystal. Stay behind your minions to avoid tower fire.</p>'+`<p class="summary"><img src="assets/skills/recall.png" alt=""><b>${desktop()?'F · ':''}Recall</b> · ${recallDuration}s<br>Stand still to return to base. Movement, combat or tapping again cancels.</p><p class="summary"><img src="assets/skills/recovery.png" alt=""><b>${desktop()?'H · ':''}Recovery</b> · ${recoveryCooldown}s<br>Restore health and mana over 5s. Incoming hits interrupt healing.</p>`+(pick.id===166?'<p><b>Holy Vanguard · Passive</b><br>Heal every 2 seconds. Healing doubles when movement is impaired.</p>':'')+pick.skills.map(([n,c,d],i)=>`<p class="summary">${skillIcon(pick,i)}<b>${'QER'[i]} · ${n}</b> &nbsp; Rank ${p.ranks[i]} · ${+g.cooldown(p,i).toFixed(2)}s${p.maxMana?' · '+pick.cost[i]+' MP':''}<br>${d}</p>`).join('')+`<p class="summary"><img src="assets/skills/common-${common}.png" alt=""><b>G · ${spell.name}</b> &nbsp; ${spell.cd}s<br>${spell.description}</p>${shadow?'<p><b>T · Shadow</b> &nbsp; 24s<br>Fade for 1.5s to enter stealth. Attacking or staying near enemy heroes for 3 seconds reveals you.</p>':''}`,
       '<button id="replay">Play again</button><button id="leave">Hero selection</button>')
     dialog.querySelector('#leave').onclick=()=>quit()
     dialog.querySelector('#replay').onclick=again
@@ -291,19 +298,23 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       if(d<=10&&cancel.hidden)return
       cancel.hidden=false
       const [cx,cy]=offset(e,cancel)
-      g.input.cancel=Math.hypot(cx,cy)<=cancel.clientWidth*.65
+      dragTarget=i<3?portraits.at(e.clientX,e.clientY):null
+      g.input.cancel=!dragTarget&&Math.hypot(cx,cy)<=cancel.clientWidth*.65
       cancel.classList.toggle('active',g.input.cancel)
       g.input.preview=d<3?null:{...unit(x,y),fraction:Math.min(1,d/(b.clientWidth*1.1))}
     }
     b.onpointerup=e=>{
       if(e.pointerId!==aimOwner||paused)return
       if(g.input.cancel){stopAim();return}
-      if(b===commonButton)g.useCommon(p,g.input.preview)
-      else if(!p.ranks[i])g.upgrade(p,i)
-      else g.cast(p,i,g.input.preview)
+      if(i<3&&!p.ranks[i])g.upgrade(p,i)
+      else releaseSkill(i,g.input.preview)
     }
     b.onlostpointercapture=e=>{if(e.pointerId===aimOwner)stopAim()}
   })
+  $('#portraits').onpointermove=e=>{
+    if(typeof aimOwner==='string'&&previewSlot<3)dragTarget=portraits.at(e.clientX,e.clientY)
+  }
+  $('#portraits').onpointerleave=()=>{if(typeof aimOwner==='string')dragTarget=null}
   const hotkeys='qerg'
   const recall=$('#recall'),basic=$('#attack')
   const attackButtons={basic,minion:$('#lastHit'),tower:$('#attackTower')}
@@ -332,7 +343,8 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(settings.advanced&&(k==='z'||k==='c'))pendingAttack=k==='z'?'minion':'tower'
     if(['1','2','3'].includes(k))g.upgrade(p,Number(k)-1)
     if(!summonPanel.hidden&&['4','5','6'].includes(k))laneButtons[Number(k)-4].click()
-    if(k==='x'){g.input.order=null;stopAim()}
+    if(k==='l'&&settings.portraits)portraits.cycle()
+    if(k==='x'){g.input.order=null;g.lockHero(null);stopAim()}
     if(k==='b')shop()
     if(k==='v'&&!quick.hidden)quick.click()
     if(k==='t')shadow?.click()
@@ -355,8 +367,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     held.delete(k)
     if(paused||aimOwner!==k)return
     const i=hotkeys.indexOf(k),aim=cursor()
-    if(i===3)g.useCommon(p,aim)
-    else g.cast(p,i,aim)
+    releaseSkill(i,aim)
     stopAim()
   },{signal})
   const vitals=$('#vitals')
@@ -406,6 +417,8 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       else if(previewSlot===2)
         g.input.shape=p.star?.returnAt>g.time?{kind:'self',reach:5}:shape(pick,2)
     }
+    if(dragTarget)g.input.preview=g.portraitAim(dragTarget)
+    portraits.update(aimOwner!=null,dragTarget)
     view.render()
     if(g.winner!==null){showScores();if(g.winner===0)sound('clear');return}
     if(now<nextHud)return

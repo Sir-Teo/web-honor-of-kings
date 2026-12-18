@@ -275,6 +275,7 @@ export async function field(root,game,report=()=>{}){
       ctx.restore()
     }
     const bars=[]
+    const lock=game.lockedHero()
     const order=game.input.order
     if(order?.goal){
       const [gx,gy]=screen(order.goal)
@@ -293,7 +294,8 @@ export async function field(root,game,report=()=>{}){
           ctx.drawImage(portraits[u.hero.id],x-1.5*s,y-1.8*s,3*s,4.67*s);ctx.restore()
         }else{ctx.fillStyle=color;ctx.fillRect(x-s*.5,y-s*.5,s,s)}
       }
-      if(order?.target===u||(game.input.attack?game.input.focus:game.input.hover)===u)
+      if(lock===u)ring(x,y,2.3*s,'#ff5544',3)
+      else if(order?.target===u||(game.input.attack?game.input.focus:game.input.hover)===u)
         ring(x,y,(u.kind==='minion'?1.1:2.1)*s,order?.target===u?'#ff5544':'#ffcc76',2.5)
       if(u.magma){
         const [mx,my]=screen(u.magma)
