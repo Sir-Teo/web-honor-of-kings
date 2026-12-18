@@ -3,7 +3,7 @@ const assert=require('node:assert/strict')
 async function main(){
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
-    for(const [name,width,height,hasTouch] of [['Garuda',1280,720,false],['Devara',844,390,true]]){
+    for(const [name,width,height,hasTouch] of [['Angela',1280,720,false],['Garuda',1280,720,false],['Devara',844,390,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
@@ -28,7 +28,16 @@ async function main(){
       })
       await press('.confirm button')
       await p.waitForSelector('#score b')
-      if(name==='Garuda'){
+      if(name==='Angela'){
+        await p.mouse.move(960,360)
+        await p.keyboard.press('r')
+        await p.mouse.move(640,140)
+        await p.waitForSelector('.s2.extra')
+        assert.ok(await p.evaluate(()=>game.player.face.y<-.75))
+        await p.keyboard.press('r')
+        await p.waitForFunction(()=>game.player.beam===0)
+        assert.ok(await p.evaluate(()=>game.player.cd[2]>game.time))
+      }else if(name==='Garuda'){
         await p.mouse.move(960,360)
         await p.keyboard.press('r')
         await p.waitForSelector('.s2.extra')

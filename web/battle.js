@@ -353,6 +353,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(paused)return
     acc+=Math.min(.16,(now-last)/1000);last=now
     if(joystick==null)g.input.move=unit(axis('d','a'),axis('s','w'))
+    g.input.beamAim=p.beam>g.time&&desktop()?cursor():null
     g.input.hover=desktop()&&mouseAim?view.pickEnemy(...mouseAim):null
     g.input.attack=attack!=null||held.has(' ')
     while(acc>=1/30){g.tick(1/30);acc-=1/30}
@@ -381,7 +382,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       b.classList.toggle('empty',empty)
       upgrades[i].hidden=!g.canUpgrade(p,i)
       b.lastElementChild.textContent='•'.repeat(p.ranks[i])
-      b.firstChild.textContent=extra?(i===2?'Burst':'Free'):!p.ranks[i]?(g.canUpgrade(p,i)?'QER'[i]:i===2?'Lv. 4':'Lv. 2'):cd>0?cd:empty?'MP':b.children.length===4?'':'QER'[i]
+      b.firstChild.textContent=extra?(pick.id===142?'Stop':i===2?'Burst':'Free'):!p.ranks[i]?(g.canUpgrade(p,i)?'QER'[i]:i===2?'Lv. 4':'Lv. 2'):cd>0?cd:empty?'MP':b.children.length===4?'':'QER'[i]
       b.classList.toggle('cool',cd>0||!p.ranks[i])
       b.classList.toggle('letter',b.firstChild.textContent==='QER'[i])
     })

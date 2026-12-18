@@ -95,3 +95,35 @@ test('Angela gains no stacks on a blocked cast and expired stacks reset',()=>{
   assert.equal(p.blaze,5)
   assert.equal(e.burning,5)
 })
+
+test('Angela steers without walking, then cancels the beam without paying twice',()=>{
+  const {g,p}=duel(142)
+  assert.ok(g.cast(p,2,{x:1,y:0}))
+  const mana=p.mana,ready=p.cd[2]
+  assert.equal(p.shield,850)
+  assert.equal(p.indomitable,2)
+  assert.equal(g.cast(p,2),false)
+  g.input.move={x:0,y:1}
+  for(let j=0;j<16;j++)g.tick(1/30)
+  assert.ok(p.face.y>.99)
+  assert.equal(p.x,50)
+  assert.equal(p.y,50)
+  assert.ok(g.cast(p,2))
+  assert.equal(p.beam,0)
+  assert.equal(p.indomitable,0)
+  assert.equal(p.shield,0)
+  assert.ok(p.mana>=mana)
+  assert.equal(p.cd[2],ready)
+})
+
+test('mouse steering follows the cursor and breaking the beam shield ends immunity',()=>{
+  const {g,p,e}=duel(142)
+  g.cast(p,2,{x:1,y:0})
+  g.input.beamAim={x:0,y:-1}
+  g.input.move={x:0,y:1}
+  g.tick(1/30)
+  assert.ok(p.face.y<0)
+  g.hurt(e,p,1000,true)
+  assert.equal(p.indomitable,0)
+  assert.ok(p.beam>g.time)
+})

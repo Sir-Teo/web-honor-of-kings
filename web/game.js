@@ -271,6 +271,7 @@ export class Match{
       v.recall=0
       const block=Math.min(v.shield,damage)
       v.shield-=block;damage-=block
+      if(block&&!v.shield&&v.beam>t&&v.indomitable===v.beam)v.indomitable=v.preBeamImmunity
       if(v.hero.id===152){
         v.combatUntil=t+5
         if(block&&!magic&&!pure&&!buildings(u)&&!(u.indomitable>t))u.slow=t+2
@@ -487,6 +488,7 @@ export class Match{
     }
   }
   canRecast(u,i){
+    if(u.hero.id===142)return i===2&&u.beam>this.time&&this.time>=u.beam-1.5
     if(u.hero.id===537)return i<2&&u.ranks[i]&&u.cd[i]>this.time&&u.resolve===6
     return i===2&&u.hero.id===110&&u.volley?.end>this.time&&this.time>=u.volley.start+.35
   }
@@ -548,6 +550,12 @@ export class Match{
   cast(u,i,aim=null){
     const t=this.time
     const id=u.hero.id
+    if(id===142&&alive(u)&&this.canRecast(u,i)){
+      if(u.shieldUntil===u.beam)u.shield=0
+      if(u.indomitable===u.beam)u.indomitable=u.preBeamImmunity
+      u.beam=0;u.busy=0
+      return true
+    }
     if(!alive(u)||id!==129&&(u.stun>t||u.silence>t)||u.beam>t||!u.ranks[i])return false
     if(id===110&&i===2&&u.volley)return scatter(this,u)
     const bonusCast=this.canRecast(u,i)
@@ -561,7 +569,7 @@ export class Match{
       if(u===this.player)this.notice('No enemy in range')
       return false
     }
-    const v=aim|| (target?dir(u,target):u.face)
+    let v=aim|| (target?dir(u,target):u.face)
     const start=pos(u),color=u.team?'#ff8e62':'#7beaff'
     if(id===174&&i===2&&(!target||!target.hero||dist(u,target)>12))return false
     if(u.mana<u.hero.cost[i]){
@@ -735,8 +743,16 @@ export class Match{
         }
         if(i===1)line(14,2,1.6,1.1,2,true)
         if(i===2){
-          u.beam=t+2;u.busy=t+2;shield(800,2)
-          for(let j=0;j<10;j++)this.later(u,j*.2,()=>{if(u.beam>this.time)line(19,2,.92)})
+          const rank=u.ranks[2]-1,magic=u.magic||0
+          u.beam=t+2;u.busy=u.beam
+          shield(850+450*rank+.88*magic,2)
+          u.preBeamImmunity=u.indomitable||0
+          u.indomitable=Math.max(u.preBeamImmunity,u.beam)
+          for(let j=0;j<12;j++)this.later(u,j/6,()=>{
+            if(u.beam<=this.time)return
+            v=u.face
+            line(19,2,(150+40*rank+.21*magic)/power)
+          })
         }
         break
       case 169:
@@ -947,6 +963,15 @@ export class Match{
       if(!alive(u))continue
       if(buildings(u)){this.defend(u);continue}
       if(u.flight){advanceFlight(this,u,dt);continue}
+      if(t<u.beam&&u===this.player){
+        const aim=this.input.beamAim||this.input.move
+        if(aim.x||aim.y){
+          const from=Math.atan2(u.face.y,u.face.x),angle=Math.atan2(aim.y,aim.x)-from
+          const turn=Math.atan2(Math.sin(angle),Math.cos(angle))
+          const heading=from+Math.sign(turn)*Math.min(Math.abs(turn),dt*Math.PI)
+          u.face={x:Math.cos(heading),y:Math.sin(heading)}
+        }
+      }
       if(t<u.stun||t<u.beam||this.portal.channel?.u===u)continue
       if(u===this.player){
         if(this.input.move.x||this.input.move.y||this.input.attack)this.input.order=null

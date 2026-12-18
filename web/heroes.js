@@ -2,7 +2,7 @@ export const heroes=[
   {id:166,cdStep:[0.6, 0.6, 7],mana:0,cost:[0, 0, 0],name:'Arthur',role:'Fighter',lane:'Clash Lane',hp:4100,atk:190,range:3.2,
    skills:[['Valiant Charge',8,'Rush forward. Your next strike silences the target.'],['Whirling Strike',12,'Spin blades around you, striking nearby enemies for 4 seconds.'],['Might of Excalibur',42,'Leap and launch enemies near the impact.']]},
   {id:142,cdStep:[0.2, 0.4, 2.5],mana:640,cost:[40, 60, 90],name:'Angela',role:'Mage',lane:'Mid Lane',hp:3150,atk:142,range:9,
-   skills:[['Scorching Barrage',5,'Five fireballs pierce minions and stop at heroes. Skill hits stack Burning and grant 2% speed each for 3s, up to 10 stacks.'],['Chaos Cinders',10,'Hurl a fireball that stuns its first target and slows nearby enemies.'],['Blazing Brilliance',25,'Gain a shield and channel a searing beam for 2 seconds.']]},
+   skills:[['Scorching Barrage',5,'Five fireballs pierce minions and stop at heroes. Skill hits stack Burning and grant 2% speed each for 3s, up to 10 stacks.'],['Chaos Cinders',10,'Hurl a fireball that stuns its first target and slows nearby enemies.'],['Blazing Brilliance',25,'Steer the beam with the mouse or joystick. The shield blocks control effects. Recast after 0.5s to stop.']]},
   {id:169,cdStep:[0, 0.3, 5],mana:600,cost:[50, 40, 130],name:'Hou Yi',role:'Marksman',lane:'Farm Lane',hp:3280,atk:178,range:10,
    skills:[['Multi-Arrow',10,'Basic attacks strike up to three enemies for 5 seconds.'],['Afterglow',7,'Call down sunlight to damage and slow enemies.'],['Burning Sun Arrow',45,'Fire a long-range arrow that stuns the first hero it hits.']]},
   {id:105,cdStep:[0.4, 0.4, 5],mana:0,cost:[0, 0, 0],name:'Lian Po',role:'Tank',lane:'Roaming',hp:4650,atk:156,range:3.2,
