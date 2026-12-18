@@ -1,9 +1,9 @@
 import {heroes,teamFor,action} from './heroes.js'
 
 export const lanes=[
-  [[10,90],[10,65],[10,40],[12,15],[33,10],[60,10],[90,10]],
-  [[10,90],[22,78],[35,65],[50,50],[65,35],[78,22],[90,10]],
-  [[10,90],[40,90],[67,90],[88,85],[90,60],[90,35],[90,10]]
+  [[10,90],[5,75],[4,57],[4,31],[10,10],[30,4],[53,5],[75,5],[90,10]],
+  [[10,90],[19,81],[31,69],[41,59],[50,50],[59,41],[69,31],[81,19],[90,10]],
+  [[10,90],[25,95],[47,95],[73,95],[90,90],[96,69],[96,43],[95,25],[90,10]]
 ].map(path=>path.map(([x,y])=>({x,y})))
 export const items=[
   ['Boots of Speed',250,'Movement +1.2',u=>u.speed+=1.2],
@@ -24,7 +24,7 @@ const shift=(p,v,d)=>({x:clamp(p.x+v.x*d),y:clamp(p.y+v.y*d)})
 const pos=u=>({x:u.x,y:u.y})
 const reverse=v=>({x:-v.x,y:-v.y})
 const alive=u=>u.hp>0
-const home=t=>lanes[1][6*t]
+const home=t=>lanes[1][8*t]
 const buildings=u=>u.kind==='tower'||u.kind==='base'
 const laneFor={166:0,142:1,169:2,105:2,538:0,174:2}
 export class Match{
@@ -34,8 +34,8 @@ export class Match{
     for(const team of [0,1]){
       this.add(team,'base',home(team),6800,290,10)
       lanes.forEach((path,lane)=>{
-        for(let tier=1;tier<=2;tier++)
-          Object.assign(this.add(team,'tower',path[team?6-tier:tier],3100,375,11),{lane,tier})
+        for(let tier=1;tier<=3;tier++)
+          Object.assign(this.add(team,'tower',path[team?8-tier:tier],2650,325,11),{lane,tier})
       })
       const roster=teamFor(team?heroes[5]:pick)
       const assigned=new Set()
@@ -43,7 +43,7 @@ export class Match{
         let lane=laneFor[hero.id]
         if(i>=3)lane=[0,1,2].find(n=>!assigned.has(n))??lane
         assigned.add(lane)
-        const spawn=shift(home(team),unit(team?-1:1,team?1:-1),4)
+        const spawn=shift(home(team),unit(team?-1:1,team?1:-1),6)
         spawn.x+=(i-2)*1.6;spawn.y+=(i-2)*1.6
         const u=this.add(team,'hero',spawn,hero.hp,hero.atk,hero.range)
         Object.assign(u,{hero,lane,spawn,speed:hero.range>5?6.9:7.5,interval:.76,
@@ -58,13 +58,13 @@ export class Match{
   }
   add(team,kind,p,hp,atk,range){
     const u={...pos(p),team,kind,hp,max:hp,atk,range,next:0,interval:1,speed:4.1,
-      face:unit(team?-1:1,team?1:-1),stun:0,slow:0,silence:0,step:team?5:1,life:1}
+      face:unit(team?-1:1,team?1:-1),stun:0,slow:0,silence:0,step:team?7:1,life:1}
     this.units.push(u)
     return u
   }
   spawnWave(){
     for(const team of [0,1])for(let lane=0;lane<3;lane++)for(let i=0;i<3;i++){
-      const path=lanes[lane],start=home(team),v=dir(start,path[team?5:1])
+      const path=lanes[lane],start=home(team),v=dir(start,path[team?7:1])
       const p=shift(start,v,6-1.7*i)
       const growth=Math.floor(this.time/30)
       const m=this.add(team,'minion',p,(i===2?530:760)+growth*95,70+growth*12,i===2?6:2.2)
@@ -128,7 +128,7 @@ export class Match{
     }
   }
   attack(u,v){
-    if(this.time<u.next||!v)return
+    if(this.time<u.next||!v||u.busy>this.time)return
     const t=this.time
     u.face=dir(u,v);u.recall=0
     u.next=t+u.interval*(u.frenzy>t?.65:1)
@@ -244,7 +244,7 @@ export class Match{
       return
     }
     const path=lanes[u.lane]
-    if(dist(u,path[u.step])<1.3&&u.step!==6*(1-u.team))u.step+=u.team?-1:1
+    if(dist(u,path[u.step])<1.3&&u.step!==8*(1-u.team))u.step+=u.team?-1:1
     this.walk(u,dir(u,path[u.step]),dt)
   }
   tick(dt){
@@ -273,7 +273,7 @@ export class Match{
           if(alive(u))u.hp+=230
           if(u===this.player)this.notice('Level '+u.level+(u.level===4?' · Ultimate ready':''))
         }
-        if(!alive(u)&&t>=u.deadUntil)Object.assign(u,u.spawn,{hp:u.max,step:u.team?5:1,retreat:false})
+        if(!alive(u)&&t>=u.deadUntil)Object.assign(u,u.spawn,{hp:u.max,step:u.team?7:1,retreat:false})
         if(!alive(u))continue
         if(t>u.shieldUntil)u.shield=0
         if(u.recall&&t>=u.recall){Object.assign(u,u.spawn);u.recall=0}

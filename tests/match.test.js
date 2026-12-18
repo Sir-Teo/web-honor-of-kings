@@ -20,10 +20,11 @@ for(const hero of heroes)test(hero.name+' actions, cooldowns and animation data'
 })
 test('one fully cleared lane exposes the crystal',()=>{
   const g=new Match(heroes[0]),p=g.player
-  const [inner,outer]=g.units.filter(u=>u.team&&u.kind==='tower'&&u.lane===1)
+  const [inner,middle,outer]=g.units.filter(u=>u.team&&u.kind==='tower'&&u.lane===1)
   g.hurt(p,inner,1e6)
   assert.equal(inner.hp,inner.max)
   g.hurt(p,outer,1e6)
+  g.hurt(p,middle,1e6)
   assert.ok(g.locked(g.bases[1]))
   g.hurt(p,inner,1e6)
   g.hurt(p,g.bases[1],1e6)

@@ -1,3 +1,4 @@
+import {landscape,surface} from './terrain.js'
 import * as T from './lib/three.module.min.js'
 import {loadBody,motion,animate} from './models.js'
 import {action,art} from './heroes.js'
@@ -10,6 +11,7 @@ const tex=async key=>{
 }
 async function prop(key){
   const [part,map]=await Promise.all([fetch('./assets/'+key+'.json').then(r=>r.json()),tex(key)])
+  map.wrapS=map.wrapT=T.RepeatWrapping
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(part.position,3))
   g.setAttribute('uv',new T.Float32BufferAttribute(part.uv,2))
@@ -19,31 +21,12 @@ async function prop(key){
   return new T.Mesh(g,new T.MeshBasicMaterial({map,side:T.DoubleSide}))
 }
 
-// Register the APK overview painting to normalized lane coordinates.
-function sample(x,y){
-  const v=(y-10)/80
-  const left=181-40*v,right=410+48*v
-  return [(left+(right-left)*(x-10)/80)/600,(166+233*v)/600]
-}
-function ground(map){
-  const g=new T.PlaneGeometry(160,160,40,40)
-  g.rotateX(-Math.PI/2)
-  const {position,uv}=g.attributes
-  for(let i=0;i<uv.count;i++){
-    const [s,t]=sample(position.getX(i)+50,position.getZ(i)+50)
-    uv.setXY(i,s,1-t)
-  }
-  const mesh=new T.Mesh(g,new T.MeshBasicMaterial({map,color:0xdde4df}))
-  mesh.position.set(50,0,50)
-  return mesh
-}
-
 export async function field(root,game){
   const canvas=root.querySelector('#world'),overlay=root.querySelector('#overlay')
   const ctx=overlay.getContext('2d'),mini=root.querySelector('#mini').getContext('2d')
   const camera=new T.OrthographicCamera(-30,30,16,-16,.1,220)
   const scene=new T.Scene(),models=new Map(),props={},portraits={}
-  const map=await tex('gorge')
+  const map=await surface('ground')
   let renderer
   try{renderer=new T.WebGLRenderer({canvas,antialias:true})}catch{}
   const active=game.heroes.map(u=>u.hero)
@@ -51,8 +34,9 @@ export async function field(root,game){
     const img=new Image();img.src=art(hero);portraits[hero.id]=img
   }
   if(renderer){
-    scene.add(ground(map))
+
     await Promise.all([
+      landscape(scene,map),
       ...['tower0','tower1','base0','base1','minion0','minion1'].map(async k=>props[k]=await prop(k)),
       ...game.heroes.map(async u=>{
         const id=u.hero.id
@@ -70,8 +54,8 @@ export async function field(root,game){
     w=root.clientWidth;h=root.clientHeight
     const ratio=Math.min(devicePixelRatio,1.75)
     overlay.width=w*ratio;overlay.height=h*ratio;ctx.setTransform(ratio,0,0,ratio,0,0)
-    s=Math.max(w/64,h/38,Math.min(w/25,h/30))
-    if(w<h)s=Math.max(w/28,h/55)
+    s=Math.max(w/45,h/27)
+    if(w<h)s=Math.max(w/23,h/46)
     camera.right=w/2/s;camera.left=-camera.right;camera.top=h/2/s;camera.bottom=-camera.top
     camera.updateProjectionMatrix()
     renderer?.setPixelRatio(ratio);renderer?.setSize(w,h,false)
@@ -85,7 +69,10 @@ export async function field(root,game){
   }
   function render(){
     const t=game.time
-    cx=player.x;cy=player.y+(w<h?4:0)
+    // Bias the camera inward near the edges without losing the player.
+    const follow=(x,span,margin)=>Math.min(x+span*margin,Math.max(x-span*margin,Math.min(100-span/2,Math.max(span/2,x))))
+    cx=follow(player.x,w/s,.19)
+    cy=follow(player.y+(w<h?3:0),h/s/aspect,.13)
     ctx.clearRect(0,0,w,h)
     if(renderer){
       camera.position.set(cx,80*aspect,cy+80*tilt)
@@ -109,14 +96,14 @@ export async function field(root,game){
       }
       renderer.render(scene,camera)
     }else{
-      const [x,y]=screen({x:10,y:10})
-      ctx.drawImage(map.image,0,0,map.image.width,map.image.height,x-51*s,y-57*s*aspect,181*s,206*s*aspect)
+      const [x,y]=screen({x:0,y:0})
+      ctx.drawImage(map.image,0,0,map.image.width,map.image.height,x,y,100*s,100*s*aspect)
     }
     mini.drawImage(map.image,0,0,240,240)
     for(const u of game.units){
       if(!u.hp)continue
       const color=u===player?'#a9ff6b':colors[u.team],small=u.kind==='minion'
-      const [mx,my]=sample(u.x,u.y)
+      const mx=u.x/100,my=u.y/100
       mini.fillStyle=color;mini.beginPath();mini.arc(mx*240,my*240,u.hero?6:small?1.8:4,0,7);mini.fill()
       const [x,y]=screen(u)
       if(x< -100||x>w+100||y< -100||y>h+140)continue
@@ -166,5 +153,5 @@ export async function field(root,game){
     scene.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.map?.dispose();m.material.dispose();m.skeleton?.dispose()}})
     renderer?.dispose()
   }
-  return {render,resize,dispose,aim:(x,y)=>({x:x-w/2,y:(y-h/2)/aspect+cy*s-player.y*s})}
+  return {render,resize,dispose,aim:(x,y)=>({x:x-w/2+(cx-player.x)*s,y:(y-h/2)/aspect+cy*s-player.y*s})}
 }
