@@ -1223,6 +1223,18 @@
     "key": "a8304f04ba847844",
     "sha256": "711cecdfda71d5c2aa9a209f887b02b99594cc95a7e207cadb9ae43379261b04"
   },
+  "167-spell2_2.json": {
+    "key": "9fe5e8c42da9f2c7",
+    "sha256": "dcb4297f5a9409b4d4f4f58bbf8ef52e36cce70d917d4fe1a27a278549e63e30"
+  },
+  "167-atk4_3.json": {
+    "key": "ea4198ea3899f8b2",
+    "sha256": "86bbfe06d74a0658c8d36c2d87d8bfb662618b3cadb0c10fdddb11275a6f0b66"
+  },
+  "167-atk4_4.json": {
+    "key": "629de5f070dd62ed",
+    "sha256": "65221bf96116e0ffe30df5f8bfb5edc521d41251feead1b6c2fff691b4eaa197"
+  },
   "167-dead.json": {
     "key": "b1ac7d82c388bf31",
     "sha256": "0cf9cecd66f11fda63cef21da8bc81991773408ebdd47f036e5adc40b5b7e67c"
