@@ -10,8 +10,10 @@ export const heroes=[
   {id:538,name:'Ying',role:'Fighter',lane:'Jungle',hp:3650,atk:193,range:4,
    skills:[['Cloudsplitter',5,'Lift enemies with your spear and bring it down again.'],['Skies Awakening',7,'Dash through enemies and slow them.'],['Starburn',22,'Lunge forward and return, leaving a trail of fire.']]},
   {id:174,name:'Consort Yu',role:'Marksman',lane:'Farm Lane',hp:3250,atk:181,range:10,
-   skills:[['Oak Bolt',5,'Fire a piercing arrow down a line.'],['Protecting Winds',11,'Clear slows and gain speed and immunity to physical damage for 2 seconds.'],['Vaulting Shot',23,'Stun an enemy and vault backward as you fire twice.']]}
+   skills:[['Oak Bolt',5,'Fire a piercing arrow down a line.'],['Protecting Winds',11,'Clear slows and gain speed and immunity to physical damage for 2 seconds.'],['Vaulting Shot',23,'Stun an enemy and vault backward as you fire twice.']]},
+  {id:167,name:'Wukong',role:'Assassin',lane:'Jungle',hp:3450,atk:185,range:3.2,
+   skills:[['Protective Shroud',12,'Speed up and block the next skill to gain a shield. After any skill, attack to leap and strike.'],['Furious Advance',6,'Dash forward. Vault over an enemy in your path to gain speed.'],['Golden Cudgel',28,'Launch nearby enemies and mark them for three bonus hits.']]}
 ]
 export const teamFor=pick=>[pick,...heroes.filter(h=>h!==pick).slice(0,4)]
 export const art=h=>'./assets/'+h.id+'.png'
-export const action=(h,i)=>h.id===142&&i===2?'Spell3_1':h.id===105&&i===2?'Spell3_Suit':'Spell'+(i+1)
+export const action=(h,i)=>h.id===167&&i===1?'Spell2_1':h.id===142&&i===2?'Spell3_1':h.id===105&&i===2?'Spell3_Suit':'Spell'+(i+1)

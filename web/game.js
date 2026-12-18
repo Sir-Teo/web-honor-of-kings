@@ -27,7 +27,7 @@ const reverse=v=>({x:-v.x,y:-v.y})
 const alive=u=>u.hp>0
 const home=t=>lanes[1][8*t]
 const buildings=u=>u.kind==='tower'||u.kind==='base'
-const laneFor={166:0,142:1,169:2,105:2,538:0,174:2}
+const laneFor={166:0,142:1,169:2,105:2,538:0,174:2,167:0}
 export class Match{
   constructor(pick){
     this.time=0;this.units=[];this.fx=[];this.shots=[];this.queue=[];this.score=[0,0];this.wave=0;this.winner=null
@@ -102,7 +102,7 @@ export class Match{
   }
   later(u,delay,fn){this.queue.push({u,life:u.life,at:this.time+delay,fn})}
   hurt(u,v,damage,magic=false){
-    if(!alive(v)||this.winner!==null||(!magic&&v.immune>this.time))return
+    if(v.invulnerable>this.time||!alive(v)||this.winner!==null||(!magic&&v.immune>this.time))return
     if(buildings(v)){
       if(this.locked(v))return
       if(!this.enemies(v,12).some(x=>x.kind==='minion'))damage*=.18
@@ -120,7 +120,7 @@ export class Match{
     if(u===this.player||v===this.player)this.effect('number',v,v,v===u?'white':v===this.player?'#ff9789':'#ffe598',.65,1,Math.round(damage))
     if(u.drain&&alive(u)&&!buildings(v))u.hp=Math.min(u.max,u.hp+damage*u.drain)
     if(alive(v))return
-    v.life++
+    v.life++;v.mark=null
     if(v.kind==='base'){this.winner=u.team;return}
     if(v.hero){
       this.score[u.team]++;v.deaths++;v.deadUntil=this.time+6+v.level
@@ -148,6 +148,20 @@ export class Match{
     u.next=t+u.interval*(u.frenzy>t?.65:1)
     u.action='Atk1';u.busy=t+.5
     let power=u.atk
+    if(u.hero?.id===167){
+      if(u.empowered>t){
+        const landing=shift(u,u.face,Math.max(0,dist(u,v)-1.5))
+        if(open(landing.x,landing.y))Object.assign(u,landing)
+        u.action='Atk4_2';u.empowered=0;power*=1.85
+      }
+      if(!buildings(v)){
+        u.hits=(u.hits||0)+1
+        if(u.hits%5===0)power*=1.5
+        if(v.mark?.owner===u&&v.mark.until>t&&v.mark.left>0){
+          v.mark.left--;power+=u.atk*.65
+        }
+      }
+    }
     if(u.charge>t){power*=1.8;v.silence=t+1.1;u.charge=0}
     if(u.hero?.id===538&&u.stacks){power*=1+.48*u.stacks;u.stacks=0}
     if(u.hero?.id===169){u.hits=(u.hits||0)+1;if(u.hits%3===0)power*=1.45}
@@ -168,10 +182,17 @@ export class Match{
     u.cd[i]=t+u.hero.skills[i][1]*u.haste
     const power=u.atk+u.level*13
     const hit=(e,m,stun,slow)=>{
-      if(buildings(e))return
+      if(buildings(e)||e.invulnerable>this.time)return
+      if(e.shroud>this.time){
+        e.shroud=0;e.invulnerable=this.time+.25
+        e.shield=450+e.level*55;e.shieldUntil=this.time+4
+        this.effect('ring',e,e,'#ffdc88',.35,3)
+        return
+      }
       if(stun)e.stun=Math.max(e.stun,this.time+stun)
       if(slow)e.slow=Math.max(e.slow,this.time+slow)
       this.hurt(u,e,power*m,id===142)
+      return true
     }
     const burst=(p,r,m,stun=0,slow=0)=>{
       this.effect('ring',p,p,color,.4,r)
@@ -198,6 +219,24 @@ export class Match{
     const shield=(amount,duration)=>{u.shield=amount;u.shieldUntil=t+duration}
     const range=Math.min(9,aim?9:target?dist(u,target):9)
     switch(id){
+      case 167:
+        u.empowered=t+5;u.next=t;u.busy=t+.28
+        if(!i){u.shroud=t+1.5;u.hasteUntil=t+1}
+        if(i===1){
+          const vault=this.enemies(u,7).some(e=>{
+            const x=e.x-u.x,y=e.y-u.y
+            return !buildings(e)&&x*v.x+y*v.y>0&&Math.abs(x*v.y-y*v.x)<1.8
+          })
+          dash(vault?10:6)
+          if(vault)u.hasteUntil=t+1
+        }
+        if(i===2){
+          this.effect('ring',u,u,'#ffd263',.5,5)
+          for(const e of this.enemies(u,5)){
+            if(hit(e,2.1,1))e.mark={owner:u,until:t+5,left:3}
+          }
+        }
+        break
       case 166:
         if(!i){u.hasteUntil=t+3;u.charge=t+4;dash(Math.min(4,range))}
         if(i===1)for(let j=0;j<8;j++)this.later(u,j*.5,()=>burst(u,5,.75))
@@ -257,7 +296,7 @@ export class Match{
       if(u.hero&&!buildings(v)&&t>u.busy&&d<(u.range>5?12:7)){
         for(const i of [2,0,1])if(this.cast(u,i,dir(u,v)))return
       }
-      if(d<=u.range)this.attack(u,v)
+      if(d<=(u.empowered>t?7:u.range))this.attack(u,v)
       else this.walk(u,dir(u,waypoint(u,v)),dt)
       return
     }
@@ -302,7 +341,7 @@ export class Match{
       if(buildings(u)){if(t>=u.next)this.attack(u,this.target(u,u.range));continue}
       if(u===this.player){
         this.walk(u,this.input.move,dt)
-        if(this.input.attack)this.attack(u,this.target(u,u.range))
+        if(this.input.attack)this.attack(u,this.target(u,u.empowered>t?7:u.range))
       }else this.bot(u,dt)
     }
   }

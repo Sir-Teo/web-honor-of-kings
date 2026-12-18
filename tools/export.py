@@ -19,7 +19,7 @@ sources = {}
 # Stream keys identified from decoded ETC contact sheets. The large portraits
 # were matched against the inline 30xxx00 Texture2D icons in the same release.
 heroes = {
-    167: ('2ffa8ee69dbad8b1', 'fb217ae0c9c9fa7f', '3fb6c9018d3e9a31'),
+    167: ('2ffa8ee69dbad8b1', 'fb217ae0c9c9fa7f', 'df942900adf2b37c'),
     105: ('e82447cbfa0162c9', 'e011c872723eeff0', '939bebfb21d44e94'),
     142: ('c6ec6bcfd4648fdc', '26836541743889ca', '2675c13e340952b1'),
     166: ('f31aaccec1a5fd15', 'aee9a2c07ce312e5', 'bbcd643009eb5664'),

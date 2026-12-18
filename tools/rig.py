@@ -1,7 +1,7 @@
 from struct import unpack_from
 import UnityPy
 
-prefabs={167:"61acb3941367e7d1",166:'976f61e025cd22b2',169:'398fadbacb2a6733',105:'1bddefeda9c81615',142:'756dceec87734bfe',174:'dba9b5e769a152be',538:'b605f865641e47c5'}
+prefabs={167:"a79818fd1558dd54",166:'976f61e025cd22b2',169:'398fadbacb2a6733',105:'1bddefeda9c81615',142:'756dceec87734bfe',174:'dba9b5e769a152be',538:'b605f865641e47c5'}
 
 def rig(blob):
     objects={o.path_id:o for o in UnityPy.load(blob).objects}
@@ -18,7 +18,12 @@ def rig(blob):
                 position=[getattr(tr.m_LocalPosition,c) for c in "xyz"],rotation=[getattr(tr.m_LocalRotation,c) for c in "xyzw"],scale=[getattr(tr.m_LocalScale,c) for c in "xyz"])
         if obj.type.name=='SkinnedMeshRenderer':
             raw=obj.get_raw_data()
-            mesh,count=unpack_from('<qI',raw,192)
+            # The mesh pointer follows the variable material list.
+            offset=next(i for i in (192,204) if i+56+12*unpack_from("<I",raw,i+8)[0]==len(raw))
+            mesh,count=unpack_from('<qI',raw,offset)
             assert 0<count<128
-            skins[mesh]=[str(unpack_from('<q',raw,208+12*i)[0]) for i in range(count)]
+            skins[mesh]=[str(unpack_from('<q',raw,offset+16+12*i)[0]) for i in range(count)]
+    for node in nodes.values():
+        if node['name']=='16700_SunWuKong_lxy_atk_01':
+            node['parent']='0'
     return nodes,skins

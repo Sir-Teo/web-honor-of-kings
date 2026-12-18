@@ -42,7 +42,7 @@ export async function field(root,game){
         const id=u.hero.id
         const body=await loadBody(id)
         body.clips={}
-        await Promise.all(['Idle','Run','Atk1',...[0,1,2].map(i=>action(u.hero,i))].map(async a=>body.clips[a]=await motion(id,a)))
+        await Promise.all(['Idle','Run','Atk1',...(id===167?['Atk4_2']:[]),...[0,1,2].map(i=>action(u.hero,i))].map(async a=>body.clips[a]=await motion(id,a)))
         body.scale.multiplyScalar(1.25)
         models.set(u,body);scene.add(body)
       })

@@ -68,3 +68,23 @@ test('a tower finish credits the most recent hero attacker',()=>{
   g.hurt(g.units.find(u=>u.kind==='tower'&&!u.team),v,99999)
   assert.deepEqual([a.assists,b.kills,v.deaths],[1,1,1])
 })
+
+test('Wukong blocks a control spell and spends a mark on his leap attack',()=>{
+  const g=new Match(heroes.find(h=>h.id===167)),p=g.player
+  const mage=g.heroes.find(u=>u.team&&u.hero.id===142)
+  Object.assign(p,{x:50,y:50,level:4})
+  Object.assign(mage,{x:53,y:50})
+  g.cast(p,0)
+  g.cast(mage,1,{x:-1,y:0})
+  assert.equal(p.hp,p.max)
+  assert.equal(p.stun,0)
+  assert.ok(p.shield>0)
+  g.cast(p,2)
+  assert.equal(mage.mark.left,3)
+  g.time=.4
+  g.attack(p,mage)
+  assert.equal(p.action,'Atk4_2')
+  assert.equal(p.empowered,0)
+  assert.equal(mage.mark.left,2)
+  assert.ok(p.x>50)
+})
