@@ -1,0 +1,97 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {spinSpeed} from '../web/wuyan.js'
+
+function scene(){
+  const g=new Match(heroes.find(h=>h.id===117)),u=g.player,e=g.heroes[5]
+  g.wave=Infinity;g.bot=g.defend=()=>{};g.sample=()=>false
+  Object.assign(u,{x:50,y:50,ranks:[6,6,3],level:15,bonus:{health:500,attack:100}})
+  Object.assign(e,{x:52,y:50,hp:18000,max:18000})
+  const frames=n=>{for(let i=0;i<n;i++)g.tick(1/30)}
+  return {g,u,e,frames}
+}
+
+test('Hurricane Hammer runs eight revolutions, caps four stacks and keeps the passive shield independent',()=>{
+  const {g,u,e,frames}=scene()
+  const outer=g.add(1,'minion',{x:54,y:50},15000,0,1)
+  assert.ok(g.cast(u,2))
+  assert.equal(g.cooldown(u,2),30)
+  assert.equal(spinSpeed(u),.2)
+  frames(11)
+  assert.equal(e.hp,e.max)
+  assert.equal(u.shield,640)
+  frames(1)
+  assert.equal(u.shield,815)
+  assert.equal(e.max-e.hp,700)
+  assert.equal(outer.max-outer.hp,1050)
+  g.hurt(e,u,200)
+  assert.equal(u.spinBarrier,0)
+  assert.equal(u.shield,615)
+  frames(36)
+  assert.equal(u.hurricane.count,4)
+  assert.ok(Math.abs(spinSpeed(u)-.4)<1e-6)
+  assert.equal(u.shield,1140)
+  frames(45)
+  assert.equal(u.shield,1165)
+  frames(3)
+  assert.equal(u.hurricane,null)
+  assert.equal(u.shield,640)
+  assert.equal(e.max-e.hp,5600)
+  assert.equal(outer.max-outer.hp,8400)
+})
+
+test('Shock and Awe resolves at the hammer contact frame and can be dodged',()=>{
+  const {g,u,e,frames}=scene()
+  const edge=g.add(1,'minion',{x:56,y:50},5000,0,2)
+  const escape=g.add(1,'minion',{x:54,y:50},5000,0,2)
+  e.x=54
+  assert.ok(g.cast(u,1,{x:1,y:0,distance:4}))
+  frames(20)
+  assert.equal(e.hp,e.max)
+  escape.y=56
+  frames(1)
+  assert.equal(e.max-e.hp,2400)
+  assert.equal(edge.max-edge.hp,1600)
+  assert.equal(escape.hp,escape.max)
+})
+
+test('Storm and Stress advances over time and empowers one area hit with a cleansable slow',()=>{
+  const {g,u,e,frames}=scene()
+  e.x=56
+  const neighbor=g.add(1,'minion',{x:57,y:50},4000,0,1)
+  g.cast(u,0,{x:1,y:0})
+  frames(6)
+  assert.ok(u.x>52&&u.x<54)
+  frames(4)
+  assert.ok(Math.abs(u.x-55)<.001)
+  g.attack(u,e);frames(2)
+  assert.equal(e.max-e.hp,u.atk+550)
+  assert.equal(neighbor.max-neighbor.hp,550)
+  assert.equal(u.hammer,0)
+  assert.equal(e.hammerRate,.5)
+  assert.ok(neighbor.hammerSlow>g.time)
+  e.common='cleanse'
+  assert.ok(g.useCommon(e))
+  assert.equal(e.hammerSlow,0)
+})
+
+test('Wuyan can dash during Hurricane Hammer without replacing the spin or attacking',()=>{
+  const {g,u,e,frames}=scene()
+  g.cast(u,2);frames(24)
+  const spin=u.hurricane
+  assert.equal(g.toggleRecall(u),false)
+  assert.equal(g.cast(u,1),false)
+  assert.ok(g.cast(u,0,{x:1,y:0}))
+  frames(9)
+  assert.ok(u.x<54)
+  frames(4)
+  assert.equal(u.hurricane,spin)
+  g.attack(u,e)
+  assert.equal(u.attackAt,undefined)
+  assert.ok(u.hammer>g.time)
+  g.hurt(e,u,1e6)
+  assert.equal(u.hurricane,null)
+  assert.equal(u.hammer,0)
+})

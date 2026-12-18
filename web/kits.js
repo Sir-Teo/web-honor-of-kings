@@ -1,3 +1,4 @@
+import {castHammer} from './wuyan.js'
 import {support,disable} from './rewards.js'
 import {castHalberd} from './lu-bu.js'
 import {castIce} from './zhaojun.js'
@@ -210,9 +211,9 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
         u.rageEnd=t+6
         u.range=u.hero.range+.35*u.rage
       }
-      rage(2*Number(u.stun>t)+2*Number(u.silence>t)+Number(u.lapseSlow>t||u.timeSlow>t||u.slow>t||u.chill>t||u.frostEnd>t||u.halberdSlow>t))
+      rage(2*Number(u.stun>t)+2*Number(u.silence>t)+Number(u.hammerSlow>t||u.lapseSlow>t||u.timeSlow>t||u.slow>t||u.chill>t||u.frostEnd>t||u.halberdSlow>t))
       clearControl(u)
-      u.lapseSlow=u.timeSlow=u.slow=u.chill=u.frostEnd=u.halberdSlow=0
+      u.hammerSlow=u.lapseSlow=u.timeSlow=u.slow=u.chill=u.frostEnd=u.halberdSlow=0
       if(!i){u.rush=t+3;u.empowered=t+4}
       if(i===1){
         const count=burst(u,4,(350+rank*70+1.1*bonus)/power,0,2)
@@ -283,20 +284,7 @@ export function castKit(g,u,i,{start,v,range,shift,hit,burst,line,dash,shield,co
       })
       break
     case 117:
-      if(!i){dash(5);u.hammer=t+4}
-      if(i===1){
-        const center=shift(start,v,Math.min(4,range))
-        ring(center,3.5)
-        after(.35,()=>{for(const e of area(center,3.5))hit(e,dist(center,e)<1.8?5.25:3.5)})
-      }
-      if(i===2){
-        u.breeze=t+3.2
-        for(let j=0;j<8;j++)after(.4*j,()=>{
-          ring(u,5)
-          if(j<4){u.shield+=80+40*(u.ranks[2]-1)+.03*(u.bonus?.health||0);u.shieldUntil=t+4}
-          for(const e of area(u,5))hit(e,dist(u,e)>3?2.25:1.5)
-        })
-      }
+      castHammer(g,u,i,{start,v,range,shift,area,hit})
       break
     case 153:
       if(!i){

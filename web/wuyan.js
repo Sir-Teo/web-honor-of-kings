@@ -1,0 +1,90 @@
+import {travel} from './nav.js'
+
+const health=u=>u.bonus?.health||0
+const bonus=u=>u.bonus?.attack||0
+export const earthShield=u=>Math.round(300+300*(u.level-1)/14)+.08*health(u)
+export const spinShield=u=>80+40*(u.ranks[2]-1)+.03*health(u)
+export const hammerSlow=u=>.25+.05*(u.ranks[0]-1)
+export const spinSpeed=u=>u.hurricane?.speed||0
+export function hammerDamage(u,i){
+  const rank=u.ranks[i]-1,attack=bonus(u)
+  return [250+50*rank+.5*attack,700+140*rank+2*attack,300+150*rank+attack][i]
+}
+
+export function castHammer(g,u,i,{start,v,range,shift,area,hit}){
+  const t=g.time,power=hammerDamage(u,i)
+  if(!i){
+    const duration=u.hurricane?.4:.3
+    u.hammerDash={dir:v,end:t+duration,duration}
+    u.hammer=t+4
+    u.busy=t+duration
+    return
+  }
+  if(i===1){
+    const center=shift(start,v,Math.min(4,range))
+    // The hammer head reaches the ground in front of Wuyan at Spell2 frame 21.
+    u.quake={center,start:t,end:t+21/30,area,hit,power}
+    u.busy=t+.95
+    return
+  }
+  u.hurricane={start:t,face:u.face,count:0,area,hit,power,speed:.1+.05*(u.ranks[2]-1)}
+}
+
+// Track the part of the combined shield that expires with Hurricane Hammer.
+// Incoming damage consumes that shorter-lived layer first.
+export function updateEarth(u,t){
+  if(!u.hurricane&&u.spinBarrier){
+    u.shield=Math.max(0,u.shield-u.spinBarrier)
+    u.spinBarrier=0
+  }
+  if(!(u.earth>t)){
+    u.shield=earthShield(u)+(u.spinBarrier||0)
+    u.shieldUntil=u.earth=t+3
+  }
+}
+
+export function advanceHammer(g,u,dt){
+  const t=g.time,dash=u.hammerDash,quake=u.quake,spin=u.hurricane
+  if(dash){
+    const elapsed=Math.max(0,Math.min(t,dash.end)-(t-dt))
+    travel(u,dash.dir,5*elapsed/dash.duration)
+    if(t+1e-8>=dash.end)u.hammerDash=null
+  }
+  if(quake&&t+1e-8>=quake.end){
+    const {center,power,area,hit}=quake
+    u.quake=null
+    g.effect('hammer',center,center,'#ffdc8b',.48,3.5)
+    for(const e of area(center,3.5)){
+      const inner=Math.hypot(center.x-e.x,center.y-e.y)<=1.8
+      hit(e,1,0,0,false,power*(inner?1.5:1))
+    }
+  }
+  // Spell3 turns once every twelve frames at 30 fps.
+  while(spin&&spin.count<8&&t+1e-8>=spin.start+(spin.count+1)*.4){
+    spin.count++
+    if(spin.count<=4){
+      const shield=spinShield(u)
+      spin.speed+=.05
+      u.spinBarrier=(u.spinBarrier||0)+shield
+      u.shield+=shield
+    }
+    for(const e of spin.area(u,5)){
+      const edge=Math.hypot(u.x-e.x,u.y-e.y)>3
+      spin.hit(e,1,0,0,false,spin.power*(edge?1.5:1))
+    }
+    if(spin.count===8)u.hurricane=null
+  }
+}
+
+export function hammerImpact(g,shot){
+  const {u,v,hammer}=shot
+  g.effect('hammer',v,v,'#ffdc8b',.32,2.5)
+  for(const e of g.enemies(u,2.5,v)){
+    if(e.kind==='tower'||e.kind==='base'||e.immune>g.time||e.invulnerable>g.time)continue
+    if(!(e.indomitable>g.time)){
+      e.hammerSlow=g.time+2
+      e.hammerRate=hammer.slow
+    }
+    if(e!==v)g.hurt(u,e,hammer.damage,false,false,true,u.hero.skills[0][0])
+  }
+}

@@ -40,14 +40,14 @@ test('level-ups retain missing health and Arcana, gear swaps preserve growth, an
   assert.equal(u.hp,0)
 })
 
-test('Wuyan and Liu Shan scale shields from bonus health only',()=>{
+test('Wuyan and Liu Shan exclude base health from shield scaling',()=>{
   for(const id of [117,114]){
     const g=new Match(heroes.find(h=>h.id===id)),u=g.player
     u.level=15
     assert.ok(purchase(u,indexOf(1311)))
     if(id===117)g.tick(1/30)
     else g.cast(u,0)
-    assert.equal(u.shield,id===117?324:698)
+    assert.equal(u.shield,id===117?624:698)
   }
 })
 
