@@ -2015,6 +2015,38 @@
     "key": "9316cedd61050318",
     "sha256": "7da378861b10ecb2a62306064636db68838ab47903dc53096f996073d2653647"
   },
+  "recall/column": {
+    "key": "078b1139f5572693",
+    "sha256": "7c84cda44f06a7bc148922862afa468f9c981b5857cbc022b9b50ac42c259b03"
+  },
+  "recall/lift": {
+    "key": "ea18c429b807f343",
+    "sha256": "0ac6a011f7f20e3509f91778267e0a308fae91f64e8b5262da54b98fd3af8105"
+  },
+  "recall-column.png": {
+    "key": "4b1c2435b9b8aacd",
+    "sha256": "484759c8747542e30e0222eac6b70062d6b4972fefe050c65e0b3fa39f3727d9"
+  },
+  "recall-lift.png": {
+    "key": "d831a0d48af6b403",
+    "sha256": "579ff9a0123670d007066f877f7d22ff53aa3fbbcca7c6d3843cd62cfac0a5d9"
+  },
+  "recall/channel": {
+    "key": "aeb9d5eefc499d9f",
+    "sha256": "3f80de2f27cf83a30b10e0989686d6450d4486fc8aa690f34c6002b2fa112c87"
+  },
+  "recall/channel-motion": {
+    "key": "a9b3d061db11f424",
+    "sha256": "9db19b2ef223dad8a2fc5391fe7b486f8445879f3e679a66c63bb7ba493e4626"
+  },
+  "recall/arrival": {
+    "key": "01403d7833e5119a",
+    "sha256": "15dce8bc65f7e32b96f5194bc82e088ba2fa9aa77e13132f0abdd6504054d5e1"
+  },
+  "recall/arrival-motion": {
+    "key": "b6ec2fc364b34c17",
+    "sha256": "9d21f9986f089906c4105ea0b7334c6199384e88ead62728b62f114e91773b74"
+  },
   "branch-map.png": {
     "key": "cc7d10891eb66327",
     "sha256": "f56ac8291b1d6a70328d747e42d0cd0bf7d8b6eebbb6deb22fcdd45e5c93d1b7"

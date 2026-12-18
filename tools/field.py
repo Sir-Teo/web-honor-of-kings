@@ -1,3 +1,4 @@
+from recall import export_recall
 from combat_text import export_combat_text
 from UnityPy.export.Texture2DConverter import astc
 from export import mesh
@@ -6,6 +7,7 @@ from export import root,export_heroes,out,source,texture,sources,UnityPy,MeshHan
 def export_field():
     export_heroes()
     export_combat_text()
+    export_recall()
     # ChooseBranch map and selected, allied and enemy lane markers.
     for name,keys in {
         'map':['cc7d10891eb66327'],

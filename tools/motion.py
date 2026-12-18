@@ -38,7 +38,7 @@ def decode(d,nodes,*,ui=False):
     total=streams+cols+len(constants)
     props={1:'position',2:'quaternion',3:'scale'}
     if ui:
-        # UI clips include scalar TextMeshPro material and colour properties.
+        # UI and effect clips include scalar renderer, particle and colour properties.
         # Form the channel map from Unity object path and property hashes.
         for j in range(i,len(d)-28,4):
             n=u(j)
@@ -46,7 +46,7 @@ def decode(d,nodes,*,ui=False):
             bindings=[]
             for t in range(n):
                 path,attr,_,_,_,kind,_=read('7I',j+4+t*28)
-                if kind not in (1,4,114):break
+                if kind not in (1,4,23,114,198,199):break
                 bindings.append(((path,attr),attr if kind==4 else 0))
             if len(bindings)==n:break
         else:raise ValueError('No UI track bindings')
