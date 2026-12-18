@@ -2047,6 +2047,46 @@
     "key": "b6ec2fc364b34c17",
     "sha256": "9d21f9986f089906c4105ea0b7334c6199384e88ead62728b62f114e91773b74"
   },
+  "luban/grenade/Mesh": {
+    "key": "d79c943ba50f55b2",
+    "sha256": "595711ccd3ad0b81c6539ab42d412b6d3152ee585f3f62c4c511be83d640b7fa"
+  },
+  "luban/grenade/Material": {
+    "key": "55b38f9027374a46",
+    "sha256": "ebc605de4d8236028f830c0c8d7413e45b6bf76c863b58eed20809be53787434"
+  },
+  "luban/grenade/Texture2D": {
+    "key": "3a4ee2ff28918c00",
+    "sha256": "8d4cc8951bd0a28efa68de2255197a736a50a4074d11aac8fd653cf153ba0c02"
+  },
+  "luban/grenade/prefab": {
+    "key": "9fa26c9fed1b9ba2",
+    "sha256": "947634e75c648fb4208cf93aa63354a935378629cf067a974d7aae35f7f21eb0"
+  },
+  "luban/air/Mesh": {
+    "key": "34e6bcf826cab1b8",
+    "sha256": "da5678922c3c232cad63a53359292ac084fa5c73e01ada5a44b3e771f5ace22d"
+  },
+  "luban/air/Material": {
+    "key": "90fb2b08c26dc5b3",
+    "sha256": "c75166638a4777927306afedd385a17dc82920f8192a4726ba25129cef3b9d66"
+  },
+  "luban/air/Texture2D": {
+    "key": "0a8f22ee98d561a3",
+    "sha256": "f2f24afb81daed0991235ee7d35d34b3e93ecbf7512ee484e8ab285ce2c416fa"
+  },
+  "luban/air/prefab": {
+    "key": "002759e292f5a8e1",
+    "sha256": "b3072455555783b1435fad26f925cb63cc98ffa3cc25a04b2c060d7dd80472f4"
+  },
+  "luban-grenade.png": {
+    "key": "7d7d75218fa66bb3",
+    "sha256": "b490d475c738e64bcf94fa6cf0c4a07497d387b5ca407b096ddcf5b8177e4c6d"
+  },
+  "luban-air.png": {
+    "key": "b330023f01b06cd6",
+    "sha256": "0bb16671d6adb22b0603e6454460aa69c543be150849d40cccdda8ca0c11c244"
+  },
   "branch-map.png": {
     "key": "cc7d10891eb66327",
     "sha256": "f56ac8291b1d6a70328d747e42d0cd0bf7d8b6eebbb6deb22fcdd45e5c93d1b7"

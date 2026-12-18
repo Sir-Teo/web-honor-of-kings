@@ -1,3 +1,4 @@
+from luban import export_luban
 from recall import export_recall
 from combat_text import export_combat_text
 from UnityPy.export.Texture2DConverter import astc
@@ -8,6 +9,7 @@ def export_field():
     export_heroes()
     export_combat_text()
     export_recall()
+    export_luban()
     # ChooseBranch map and selected, allied and enemy lane markers.
     for name,keys in {
         'map':['cc7d10891eb66327'],
