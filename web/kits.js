@@ -1,3 +1,4 @@
+import {support} from './rewards.js'
 import {castHalberd} from './lu-bu.js'
 import {castIce} from './zhaojun.js'
 // Remove the physical control state and its animation together. The per-target
@@ -8,12 +9,13 @@ export function clearControl(u){
 export const dist=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y)
 import {travel,open} from './nav.js'
 
-export function restore(g,u,n,source){
+export function restore(g,u,n,source,active=true){
   if(!u.hp)return 0
   const before=u.hp
   u.hp=Math.min(u.max,u.hp+n*(u.wounded>g.time?.5:1))
   const healed=u.hp-before
   if(source&&source!==u&&u.hero&&source.team===u.team)source.healing+=healed
+  if(active&&source)support(g,source,u,healed)
   return healed
 }
 const front=(u,e,v)=>(e.x-u.x)*v.x+(e.y-u.y)*v.y

@@ -7,11 +7,11 @@ const multikills=['','','Double Kill','Triple Kill','Quadra Kill','Penta Kill']
 const side=e=>e.team===2?'neutral':e.team?'red':'blue'
 const streaks=['','','','Killing Spree','Rampage','Unstoppable','Godlike','Legendary']
 
-export function recordDefeat(g,killer,v,source,contributors){
+export function recordDefeat(g,killer,v,source,contributors,payouts){
   const shutdown=v.streak>=3
   v.streak=v.chainKills=0
   const event={
-    at:g.time,team:killer?.team??source.team,killer:killer?.hero,
+    payouts,at:g.time,team:killer?.team??source.team,killer:killer?.hero,
     by:killer?.hero.name||(source.boss?bossName(source):source.wild?.name||(source.buff?'Golem':source.kind==='tower'?'Tower':'Minions')),
     victim:v.hero,assists:contributors.filter(h=>h!==killer).map(h=>h.hero),
     title:killer?'Defeated':'Executed',tier:1

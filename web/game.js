@@ -1,3 +1,4 @@
+import {contribute,awardDefeat,support} from './rewards.js'
 import {castSong,triggerHymn,hymnSpeed,advanceNotes,supportTeam} from './cai-yan.js'
 import {castTime,advanceTimeShots,timeReduction,timeSpeed} from './sun-bin.js'
 import {activeCall,signalTarget} from './signals.js'
@@ -76,7 +77,7 @@ export class Match{
         const u=this.add(team,'hero',spawn,hero.hp,hero.atk,hero.range)
         Object.assign(u,{hero,lane,spawn,common:recommended(hero),commonReady:0,
           mana:hero.mana,maxMana:hero.mana,spirit:0,combatUntil:0,
-          ranks:[1,0,0],points:0,autoAt:0,gold:300,level:1,xp:0,kills:0,deaths:0,assists:0,damage:0,taken:0,healing:0,structureDamage:0,attackers:new Map(),bag:[],cd:[0,0,0],drain:0,haste:1,
+          ranks:[1,0,0],points:0,autoAt:0,gold:300,level:1,xp:0,kills:0,deaths:0,assists:0,damage:0,taken:0,healing:0,structureDamage:0,attackers:new Map(),helpers:new Map(),bag:[],cd:[0,0,0],drain:0,haste:1,
           shield:0,shieldUntil:0,ult:0,recall:0,recoveryReady:0,recoverUntil:0,action:'Idle',busy:0,retreat:false})
         if(settings.arcana){
           u.arcana=pageFor(hero,!team&&!i?settings.arcana:null)
@@ -405,6 +406,7 @@ export class Match{
       if(v.rescue&&v.rescueUntil>t){
         const saved=Math.min(v.rescue,damage)
         damage-=saved;v.rescue-=saved
+        support(this,v.rescuer,v,saved,'shield')
       }
       const block=Math.min(v.shield,damage)
       v.shield-=block;damage-=block
@@ -422,7 +424,7 @@ export class Match{
       }
       if(u.hero&&damage>0){
         u.damage+=Math.min(v.hp,damage)
-        v.attackers.set(u,this.time)
+        contribute(this,u,v,Math.min(v.hp,damage))
       }
     }
     if(u.hero?.id===193)u.combatUntil=t+5
@@ -498,23 +500,15 @@ export class Match{
     if(v.hero){
       if(v.summonUntil)deployNearest(this,v)
       v.spirit=0;v.deaths++;v.deadUntil=this.time+6+v.level
-      let killer=u.hero?u:null
-      const contributors=[]
-      for(const [hero,time] of v.attackers){
-        if(this.time-time>8)continue
-        contributors.push(hero)
-        if(!u.hero&&(!killer||time>=v.attackers.get(killer)))killer=hero
-      }
-      if(killer)killer.kills++
-      if(killer===this.player)this.cue(killer,'kill')
+      const {killer,contributors,payouts}=awardDefeat(this,v,u)
       if(killer||!u.buff)this.score[killer?.team??u.team]++
       for(const buff of ['azure','crimson']){
         if(killer&&alive(killer)&&v[buff]>this.time)killer[buff]=this.time+70
         v[buff]=0
       }
-      for(const hero of contributors)if(hero!==killer)hero.assists++
-      v.attackers.clear()
-      recordDefeat(this,killer,v,u,contributors)
+      recordDefeat(this,killer,v,u,contributors,payouts)
+      for(const h of this.heroes)if(h.team===killer?.team&&(h===killer||dist(v,h)<17))h.xp+=160
+      return
     }else if(v.kind==='tower'){
       this.cue(v,'tower-dead')
       for(const m of this.enemies(v,v.range))if(m.kind==='minion'){
@@ -532,12 +526,12 @@ export class Match{
       if(v.kind==='minion'&&!a.hp&&a!==u)continue
       const earlyJungle=v.kind==='minion'&&a.jungle&&a.jungle.tier<3&&this.time<240
       if(earlyJungle&&a!==u)continue
-      if(a===this.player&&!v.hero)this.cue(a,v.kind==='tower'?'large':'gold')
+      if(a===this.player)this.cue(a,v.kind==='tower'?'large':'gold')
       const share=earlyJungle?.5:v.kind==='minion'&&a.roam?roamShare(this.time):1
-      const reward=Math.round((v.hero?160:v.kind==='tower'?120:v.kind==='minion'&&a===u?72:48)*share)
+      const reward=Math.round((v.kind==='tower'?120:v.kind==='minion'&&a===u?72:48)*share)
       a.gold+=reward
       if(a===this.player&&v.kind==='minion')this.effect('gold',v,v,'#ffdf79',.9,1,'+'+reward+'g')
-      a.xp+=v.hero?160:Math.round(65*share)
+      a.xp+=Math.round(65*share)
     }
   }
   attack(u,v){
@@ -842,7 +836,11 @@ export class Match{
     const hit=(e,m,stun,slow,pure=false,damage=power*m,magic=false,secondary=false)=>{
       if(buildings(e)||e.invulnerable>this.time)return
       if(blockSkill(this,e))return
-      if(stun&&!(e.indomitable>this.time))e.stun=Math.max(e.stun,this.time+stun*(e.rageUntil>this.time?.85:1))
+      if(stun&&!(e.indomitable>this.time)){
+        const end=this.time+stun*(e.rageUntil>this.time?.85:1)
+        contribute(this,u,e,100*(end-Math.max(e.stun,this.time)),'control')
+        e.stun=Math.max(e.stun,end)
+      }
       if(slow&&!(e.indomitable>this.time))e.slow=Math.max(e.slow,this.time+slow*(e.rageUntil>this.time?.85:1))
       if(id===142){
         const stacks=e.burningUntil>this.time?e.burning:0

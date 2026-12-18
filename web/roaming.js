@@ -63,6 +63,7 @@ export function activateRoam(g,u){
   switch(skill.name){
     case 'Rescue':
       for(const h of allies){
+        h.rescuer=u
         h.rescue=240*scale(u)+.1*u.max
         h.rescueUntil=t+4
         g.effect('ring',h,h,'#ffe985',.5,2)
@@ -172,7 +173,7 @@ export function roamTick(g,dt){
     }
   }
   for(const h of g.heroes)if(h.hp){
-    if(h.auraRegen)restore(g,h,h.max*h.auraRegen*dt/5,h.guardian)
+    if(h.auraRegen)restore(g,h,h.max*h.auraRegen*dt/5,h.guardian,false)
     if(h.auraSpeed)h.mana=Math.min(h.maxMana,h.mana+h.auraMana*dt/5)
   }
 }
