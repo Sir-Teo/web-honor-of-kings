@@ -883,6 +883,10 @@
     "key": "8877d3391aaa16bf",
     "sha256": "36fe7c545880e1a81df9ea229c802d4601570540d864dd3189c3f6cb73fdc8ce"
   },
+  "129-spell4.json": {
+    "key": "d0cf847a026a2ad0",
+    "sha256": "b722e9629b12f3346f7c9f6ff59c94b13c731797ec3e6fe6bdb288f9a5a91509"
+  },
   "129-idle.json": {
     "key": "a4fa5507362562e0",
     "sha256": "b01b48b629d11642b14bee438800c4aad6170c0dc51a969a07065f8fe76db968"
