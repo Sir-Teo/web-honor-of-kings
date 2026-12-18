@@ -1,0 +1,91 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {riverTick,bossName} from '../web/river.js'
+import {open} from '../web/nav.js'
+
+const match=()=>{
+  const g=new Match(heroes[0])
+  g.bot=()=>{};g.wave=Infinity
+  g.time=239;g.tick(.9)
+  assert.ok(g.bosses.every(b=>!b.hp))
+  g.tick(.1)
+  assert.ok(g.bosses.every(b=>b.hp&&open(b.x,b.y)))
+  return g
+}
+test('boss and Vanguard motion tracks bind to APK skeletons',()=>{
+  const read=name=>JSON.parse(readFileSync('web/assets/'+name+'.json'))
+  for(const id of ['tyrant','overlord','vanguard']){
+    const {nodes,parts}=read(id)
+    for(const part of parts)assert.ok(part.bones.every(k=>nodes[k]))
+    for(const key of ['idle','atk1',id==='vanguard'?'run':'spell1']){
+      const {tracks,rows}=read(id+'-'+key)
+      assert.ok(tracks.length>0&&tracks.every(([k])=>nodes[k]))
+      assert.ok(rows.length>1&&rows.every(r=>r.every(Number.isFinite)))
+    }
+  }
+})
+test('Smite secures Overlord and grants two complete waves to the winning team',()=>{
+  const g=match(),[b]=g.bosses,p=g.player
+  Object.assign(p,b.spawn,{common:'smite'})
+  b.hp=1400
+  assert.ok(g.useCommon(p))
+  assert.equal(b.hp,0)
+  assert.equal(b.deadUntil,480)
+  for(let i=0;i<3;i++){
+    const start=g.units.length
+    g.spawnWave()
+    const units=g.units.slice(start)
+    assert.equal(units.filter(u=>u.team).length,12)
+    const dragons=units.filter(u=>u.vanguard)
+    assert.deepEqual(dragons.map(u=>u.lane),i===2?[]:[0,1,2])
+    if(!i){
+      const d=dragons[0]
+      g.hurt(g.defenses.find(v=>v.kind==='tower'&&v.team),d,100)
+      assert.equal(d.hp,d.max-50)
+    }
+  }
+  g.time=480;riverTick(g,b,.01);assert.equal(b.hp,b.max)
+})
+test('Reign chains to three targets with a per-hero cooldown and expires',()=>{
+  const g=match(),p=g.player,b=g.bosses[1]
+  g.hurt(p,b,b.max)
+  for(const h of g.heroes)assert.equal(!!h.reign,!h.team)
+  const wave=[1,2,3,4].map(x=>g.add(1,'minion',{x:40+x,y:40},1000,0,0))
+  const hit=()=>{g.hurt(p,wave[0],1);g.tick(.03)}
+  hit()
+  assert.deepEqual(wave.map(m=>m.hp),[909,910,910,1000])
+  hit();assert.equal(wave[1].hp,910)
+  g.time+=3;hit();assert.equal(wave[1].hp,820)
+  g.time=p.reign;hit();assert.equal(wave[1].hp,820)
+})
+test('Tyrant telegraphs a dodgeable slam and ten-minute phase cancels pending damage',()=>{
+  const g=match(),b=g.bosses[1],p=g.player
+  Object.assign(p,b.spawn)
+  g.hurt(p,b,100);b.slam=g.time
+  riverTick(g,b,.01)
+  assert.equal(b.action,'Spell1')
+  p.x+=7;g.tick(1.01)
+  assert.equal(p.stun,0)
+  g.time=599.5;b.slam=g.time;riverTick(g,b,.01)
+  g.tick(.6);g.tick(.6)
+  assert.equal(p.stun,0)
+  assert.equal(b.hp,b.max)
+  assert.deepEqual(g.bosses.map(bossName),['Shadow Overlord','Dark Tyrant'])
+})
+test('nearby boss swings, slams, kills and lightning trigger their APK events',()=>{
+  const g=match(),cues=[],p=g.player
+  g.onSound=k=>cues.push(k)
+  for(const b of g.bosses){
+    Object.assign(p,b.spawn)
+    g.hurt(p,b,1);riverTick(g,b,.01)
+    b.slam=g.time;riverTick(g,b,.01)
+    g.hurt(p,b,b.max)
+    assert.deepEqual(cues.splice(0),['attack','slam','dead'].map(k=>b.buff+'-'+k))
+  }
+  const m=g.add(1,'minion',p,500,0,0)
+  g.hurt(p,m,1);g.tick(.03)
+  assert.ok(cues.includes('reign'))
+})

@@ -16,7 +16,7 @@ document.addEventListener('click',e=>{
   else sound('button')
 },true)
 function help(){
-  dialog.innerHTML='<h2>5v5 · How to play</h2><p>Follow allied minions down a lane. Break the towers in order and destroy the red crystal. Return to your fountain to heal.</p><p>Golems spawn at 0:30. Azure restores mana and reduces cooldowns. Crimson adds a slow and burn to attacks. Defeat a hero carrying a buff to steal it.</p><p>Drag the left joystick to move. Hold Attack and drag a skill to aim. Release to cast. Tap + or press 1, 2, 3 to upgrade a skill. Auto-upgrade spends unused points after six seconds.</p><p>Keyboard and mouse<br>WASD to move · Space to attack · Q E R for skills<br>G for your common skill · B for shop · F to recall · Tab for scores · Esc to pause</p><button class="gold">Close</button>'
+  dialog.innerHTML='<h2>5v5 · How to play</h2><p>Follow allied minions down a lane. Break the towers in order and destroy the red crystal. Return to your fountain to heal.</p><p>Golems spawn at 0:30. Azure restores mana and reduces cooldowns. Crimson adds a slow and burn to attacks. Defeat a hero carrying a buff to steal it.</p><p>At 4:00, defeat Tyrant in the lower river for chain lightning or Overlord in the upper river for two waves of Vanguards. Stronger bosses appear at 10:00.</p><p>Drag the left joystick to move. Hold Attack and drag a skill to aim. Release to cast. Tap + or press 1, 2, 3 to upgrade a skill. Auto-upgrade spends unused points after six seconds.</p><p>Keyboard and mouse<br>WASD to move · Space to attack · Q E R for skills<br>G for your common skill · B for shop · F to recall · Tab for scores · Esc to pause</p><button class="gold">Close</button>'
   dialog.querySelector('button').onclick=()=>dialog.close()
   dialog.showModal()
 }

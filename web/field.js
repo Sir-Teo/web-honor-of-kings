@@ -1,3 +1,4 @@
+import {bossName} from './river.js'
 import {landscape,surface} from './terrain.js'
 import * as T from './lib/three.module.min.js'
 import {bodyFactory,loadBody,motion,animate} from './models.js'
@@ -45,15 +46,15 @@ export async function field(root,game){
   }
   if(renderer){
     await Promise.all([
-      ...['warrior0','warrior1','wizard0','wizard1','siege0','siege1'].map(prepareMinions),
+      ...['warrior0','warrior1','wizard0','wizard1','siege0','siege1','vanguard'].map(prepareMinions),
       landscape(scene,map),
       ...['tower0','tower1','base0','base1'].map(async k=>props[k]=await prop(k)),
-      ...[...game.heroes,...game.camps].map(async u=>{
+      ...[...game.heroes,...game.camps,...game.bosses].map(async u=>{
         const id=u.buff||u.hero.id
         const body=await loadBody(id)
         body.clips={}
-        await Promise.all(['Idle','Run','Atk1',...(id===167?['Atk4_2']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
-        body.scale.multiplyScalar(u.buff?1.5:1.25)
+        await Promise.all(['Idle',u.boss?'Spell1':'Run','Atk1',...(id===167?['Atk4_2']:[]),...(u.hero?[0,1,2].map(i=>action(u.hero,i)):[])].map(async a=>body.clips[a]=await motion(id,a)))
+        body.scale.multiplyScalar(u.boss?(id==='overlord'?.86:1.4):u.buff?1.5:1.25)
         models.set(u,body);scene.add(body)
       })
     ])
@@ -123,9 +124,9 @@ export async function field(root,game){
     mini.drawImage(map.image,0,0,240,240)
     for(const u of game.units){
       if(!u.hp||game.concealed(u,player.team))continue
-      const color=u.buff?(u.buff==='azure'?'#63baff':'#ff8849'):u===player?'#a9ff6b':colors[u.team],small=u.kind==='minion'
+      const color=u.boss?'#edbaff':u.buff?(u.buff==='azure'?'#63baff':'#ff8849'):u===player?'#a9ff6b':colors[u.team],small=u.kind==='minion'
       const mx=u.x/100,my=u.y/100
-      mini.fillStyle=color;mini.beginPath();mini.arc(mx*240,my*240,u.hero?6:small?1.8:4,0,7);mini.fill()
+      mini.fillStyle=color;mini.beginPath();mini.arc(mx*240,my*240,u.boss?7:u.hero?6:small?1.8:4,0,7);mini.fill()
       const [x,y]=screen(u)
       if(x< -100||x>w+100||y< -100||y>h+140)continue
       if(!renderer){
@@ -147,7 +148,7 @@ export async function field(root,game){
         }
       }
       const width=small?1.7*s:Math.max(48,Math.min(105,s*5))
-      const barY=y-(small?(u.siege?2.1:1.4):u.buff?3.2:u.hero?2.55:4.15)*s-8,bh=small?3:6
+      const barY=y-(u.boss?6.4:u.vanguard?3.3:small?(u.siege?2.1:1.4):u.buff?3.2:u.hero?2.55:4.15)*s-8,bh=small?3:6
       ctx.fillStyle='#071420e8';ctx.fillRect(x-width/2-1,barY-1,width+2,bh+2)
       ctx.fillStyle=color;ctx.fillRect(x-width/2,barY,width*u.hp/u.max,bh)
       if(u.shield>0){
@@ -155,7 +156,7 @@ export async function field(root,game){
       }
       if(u.buff){
         ctx.font='bold 12px HoK';ctx.textAlign='center';ctx.fillStyle='white'
-        ctx.fillText((u.buff==='azure'?'Azure':'Crimson')+' Golem · '+Math.ceil(u.hp),x,barY-5)
+        ctx.fillText((u.boss?bossName(u):(u.buff==='azure'?'Azure':'Crimson')+' Golem')+' · '+Math.ceil(u.hp),x,barY-5)
       }
       if(u.hero){
         if(u.maxMana||u.hero.id===105){

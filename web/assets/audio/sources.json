@@ -278,5 +278,54 @@
     "media": 947306250,
     "sha256": "6290d98a4fec9862649e75275206909218b0f6da4a6ff8baf1a308be421ef14e",
     "samples": 55240
+  },
+  "overlord-dead": {
+    "bank": "e3dba42ed1cd7c75",
+    "event": "Play_V72_SFX_Monster_Zhuzai_Dead",
+    "media": 563959619,
+    "sha256": "34efaa3146faf8a243a3a425829329407e11e910cd5204ce4ed420f74016bb50",
+    "samples": 211279
+  },
+  "overlord-slam": {
+    "bank": "e3dba42ed1cd7c75",
+    "event": "Play_V72_SFX_Monster_Zhuzai_Bash",
+    "media": 110391422,
+    "sha256": "7e36a6fd02f42fdd6b311e0c8b1b53ec9eb3b899bf92cc31fc054195e8c99c06",
+    "samples": 66386
+  },
+  "tyrant-dead": {
+    "bank": "e3dba42ed1cd7c75",
+    "event": "Play_V72_SFX_Monster_Baojun_Dead",
+    "media": 509760247,
+    "sha256": "f6755b69e29a9ad7a4f737ce57c6cac7ed62616b06c0b523a053cbca62cfc57c",
+    "samples": 166696
+  },
+  "reign": {
+    "bank": "e3dba42ed1cd7c75",
+    "event": "Play_V72_SFX_Monster_Baojun_Thunder",
+    "media": 798259777,
+    "sha256": "ba828d4eb6abc7a96a69207424b992987ff7e85d0833a77683f735d5ecb70fd0",
+    "samples": 34203
+  },
+  "tyrant-attack": {
+    "bank": "e3dba42ed1cd7c75",
+    "event": "Play_V72_SFX_Monster_Baojun_Attack",
+    "media": 359217435,
+    "sha256": "af592cc341c9221e2e528369aae74f648cec3421b243f6ec02f9265e65df90dc",
+    "samples": 22918
+  },
+  "tyrant-slam": {
+    "bank": "e3dba42ed1cd7c75",
+    "event": "Play_V72_SFX_Monster_Baojun_Jumpattack",
+    "media": 420648698,
+    "sha256": "ee54441dd97af2a20633a26c566feb2aa297ebf03914e0b4c76ed45f0c2cdc11",
+    "samples": 45488
+  },
+  "overlord-attack": {
+    "bank": "e3dba42ed1cd7c75",
+    "event": "Play_V72_SFX_Monster_Zhuzai_Attack",
+    "media": 1061542098,
+    "sha256": "638c481ed555eb462eb9a0bc67e0aad02c5146b39475fdd2aaddafe98510f7d7",
+    "samples": 28630
   }
 }

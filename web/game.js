@@ -1,3 +1,4 @@
+import {setupRiver,riverTick,claimBoss,lightning,bossName} from './river.js'
 import {castKit,iceShield,mechHit,dist} from './kits.js'
 export {dist}
 import {commonSkills,recommended} from './common.js'
@@ -62,6 +63,7 @@ export class Match{
         this.camps.push(camp)
       }
     }
+    setupRiver(this)
     this.defenses=this.units.filter(buildings)
     this.bases=this.units.filter(u=>u.kind==='base')
     this.notice('Destroy the enemy crystal')
@@ -76,6 +78,11 @@ export class Match{
     const growth=Math.floor(this.time/30)
     for(const team of [0,1])for(let lane=0;lane<3;lane++){
       const path=lanes[lane],start=home(team),v=dir(start,path[team?7:1])
+      if(this.vanguards[team]){
+        const dragon=this.add(team,'minion',shift(start,v,6),5000+growth*250,380+growth*25,8)
+        Object.assign(dragon,{lane,speed:5,skin:'vanguard',vanguard:true,siege:true})
+        continue
+      }
       const breached=this.units.some(u=>u.kind==='tower'&&u.team!==team&&u.lane===lane&&u.tier===1&&!alive(u))
       const siege=breached||this.time>=240
       const cannon=this.time>=600
@@ -89,6 +96,7 @@ export class Match{
         Object.assign(m,{lane,speed:5,skin:type+team,siege:heavy,super:heavy&&breached})
       }
     }
+    for(const team of [0,1])if(this.vanguards[team])this.vanguards[team]--
     this.wave+=14
   }
   notice(text){this.message=text;this.until=this.time+2.4}
@@ -181,7 +189,7 @@ export class Match{
         d.focus=u;d.chain=0
       }
     }
-    if(v.siege&&u.kind==='tower')damage*=.65
+    if(v.siege&&u.kind==='tower')damage*=v.vanguard?.5:.65
     const t=this.time
     if(u.hero?.id===123&&u.enchant>t&&!buildings(v))pure=true
     if(v.arena?.until>t&&dist(v,v.arena.center)<=6&&!pure)damage*=.8
@@ -242,10 +250,13 @@ export class Match{
     if(u===this.player||v===this.player)this.effect('number',v,v,v===u?'white':v===this.player?'#ff9789':'#ffe598',.65,1,Math.round(damage))
     const leech=magic?u.vamp:u.drain
     if(leech&&!pure&&alive(u)&&!buildings(v))u.hp=Math.min(u.max,u.hp+dealt*leech)
+    if(u.vanguard&&!buildings(v)&&!(v.indomitable>t))v.slow=t+1
+    if(u.reign>t&&u.boltReady<=t)this.later(u,.01,()=>lightning(this,u,v))
     if(alive(v))return
     v.life++;this.reveal(v);v.dagger=null;v.captivated=0;v.mark=null;v.burn=null
     if(v.buff){
       this.cue(v,v.buff+"-dead")
+      if(v.boss)return claimBoss(this,u,v)
       v.deadUntil=this.time+90
       v.aggro=null
       u.gold+=102;u.xp+=180
@@ -275,7 +286,7 @@ export class Match{
       }
       for(const hero of contributors)if(hero!==killer)hero.assists++
       v.attackers.clear()
-      this.notice((killer?.hero.name||(u.buff?'Golem':u.kind))+' defeated '+v.hero.name)
+      this.notice((killer?.hero.name||(u.boss?bossName(u):u.buff?'Golem':u.kind))+' defeated '+v.hero.name)
     }else if(v.kind==='tower'){
       for(const m of this.enemies(v,v.range))if(m.kind==='minion'){
         m.siegeSlow=this.time+3;m.siegeSpeed=1-.3*(4-v.tier)
@@ -320,8 +331,8 @@ export class Match{
     }
     let power=u.atk
     if(buildings(u)&&v.hero){
-      power*=Math.min(3,1+.6*u.chain)
-      u.chain++
+      power*=Math.min(3,1+.6*(u.chain||0))
+      u.chain=(u.chain||0)+1
     }
     if(u.hammer>t){
       u.hammer=0;power+=250
@@ -410,7 +421,7 @@ export class Match{
         }
         this.effect('ring',target,target,'#fff199',.28,2)
         this.hurt(u,target,1500,false,true)
-        if(alive(target))target.stun=Math.max(target.stun,t+1)
+        if(alive(target)&&!target.boss)target.stun=Math.max(target.stun,t+1)
         break
       }
       case 'heal':
@@ -570,7 +581,7 @@ export class Match{
           })
           for(const e of this.enemies(u,7)){
             const x=e.x-u.x,y=e.y-u.y
-            if(e.buff&&x*v.x+y*v.y>0&&Math.abs(x*v.y-y*v.x)<1.8)
+            if(e.buff&&!e.boss&&x*v.x+y*v.y>0&&Math.abs(x*v.y-y*v.x)<1.8)
               this.hurt(u,e,e.hp<e.max*.15?e.hp:power*1.6,false,true)
           }
           dash(vault?10:6)
@@ -660,7 +671,10 @@ export class Match{
       if(u.gold>=250)autoBuy(u)
     }
     if(u.hero?.lane==='Jungle'){
-      if(!u.camp?.hp||u.camp.returning)u.camp=this.camps.find(c=>c.side===u.team&&alive(c)&&!c.returning)
+      if(!u.camp?.hp||u.camp.returning){
+        const objective=u.hp>u.max*.65&&this.bosses.filter(alive).sort((a,b)=>dist(u,a)-dist(u,b))[0]
+        u.camp=objective||this.camps.find(c=>c.side===u.team&&alive(c)&&!c.returning)
+      }
       if(u.camp&&dist(u,u.camp)>6){
         this.walk(u,dir(u,waypoint(u,u.camp)),dt)
         return
@@ -717,6 +731,7 @@ export class Match{
         if(!--burn.left)u.burn=null
         this.hurt(burn.owner,u,(35+Math.floor((burn.owner.level-1)*93/14))*(u.buff?2:1),false,true)
       }
+      if(u.boss){riverTick(this,u,dt);continue}
       if(u.buff){this.golem(u,dt);continue}
       if(u.hero){
         u.gold+=dt*3;u.xp+=dt*4

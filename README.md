@@ -41,7 +41,7 @@ All item icons come from APK textures. The [item ID and stat reference](https://
 
 ## Sound effects
 
-Web Audio starts on user interaction and loads individual clips on demand. The 40 clips include four common skills, UI feedback, gold, respawn, golems and combat sounds for Angela, Hou Yi, Lian Po and Ying. Angela uses events labeled MeiLin in the package. This association and the use of the mission-clear effect for victory are provisional. No replacement sounds are synthesized for missing events. The current mix uses one sample per event and limits the number of concurrent sounds to eight.
+Web Audio starts on user interaction and loads individual clips on demand. The 47 clips include river bosses, four common skills, UI feedback, gold, respawn, golems and combat sounds for Angela, Hou Yi, Lian Po and Ying. Angela uses events labeled MeiLin in the package. This association and the use of the mission-clear effect for victory are provisional. No replacement sounds are synthesized for missing events. The current mix uses one sample per event and limits the number of concurrent sounds to eight.
 
 ## Current fidelity
 
@@ -50,3 +50,9 @@ The APK supplies hero meshes, textures, skeletons, motion tracks, 14 active skil
 ## Tower behavior
 
 Tower shields, target changes on aggression, damage escalation and minion slows follow the [outer](https://crypto-monsters.jp/otom-lingbao/en/field/tower-1/), [middle](https://crypto-monsters.jp/otom-lingbao/en/field/tower-2/) and [high ground](https://crypto-monsters.jp/otom-lingbao/en/field/tower-3/) tower descriptions. A green ring means the tower is firing at another unit. A red ring and targeting line indicate danger to your hero. Structure health, base attack, shield decay and crystal defenses are provisional.
+
+## River objectives
+
+The [boss timeline](https://crypto-monsters.jp/otom-lingbao/en/guide/goal-field-zukan/) and [Tyrant guide](https://crypto-monsters.jp/otom-lingbao/en/field/tyrant/) inform the two river pits. Both bosses appear at 4:00 and upgrade at 10:00. On the upper side, Overlord grants two waves of Vanguards across all lanes. Tyrant on the lower side grants Reign, which chains magic damage across up to three enemies every three seconds. Both teams' jungle bots can contest these objectives. The purple warning circle precedes a knock-up.
+
+The boss models, Vanguard, animations and nearby attack, slam, death and lightning sounds come from the APK. Texture matches, boss health, attack patterns, rewards, buff duration and dark phase balance are provisional. Dark variants reuse the earlier models. Storm Dragon and the summonable Shadow Vanguard are still missing.
