@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {heroes} from '../web/heroes.js'
 import {Match} from '../web/game.js'
-import {items,indexOf,quote,purchase,sell,autoBuy,buildFor,recommend} from '../web/equipment.js'
+import {items,indexOf,quote,purchase,sell,autoBuy,buildFor,recommend,preorder} from '../web/equipment.js'
 
 function shopper(h=heroes[0]){
   const p=new Match(h).player
@@ -132,4 +132,54 @@ test('Shadow Ripper credits both intermediate recipes and grants stats once',()=
   assert.equal(u.bag.length,1)
   assert.equal(u.gold,50000-2040)
   assert.deepEqual(u.bonus,{attack:45,speed:35,crit:20,swift:7.5})
+})
+
+test('a preorder reserves Quick Buy for one item and then resumes the saved plan',()=>{
+  const p=shopper(),plan=[1411]
+  assert.ok(preorder(p,1121))
+  for(const [gold,id,cost] of [[300,1111,250],[250,1111,250],[350,1121,350],[250,1411,250]]){
+    p.gold=gold
+    const offer=recommend(p,plan)
+    assert.deepEqual(offer,{i:indexOf(id),cost})
+    assert.ok(purchase(p,offer.i))
+    if(id===1111){
+      p.gold=249
+      assert.equal(recommend(p,plan),null)
+    }
+  }
+  assert.equal(p.preorder,null)
+  assert.deepEqual(p.bag,[1121,1411].map(indexOf))
+  assert.deepEqual(plan,[1411])
+})
+
+test('preorders support duplicate targets, cancellation and manual purchases',()=>{
+  const p=shopper()
+  purchase(p,indexOf(1111))
+  assert.ok(preorder(p,1111))
+  assert.equal(recommend(p,[]).i,indexOf(1111))
+  assert.ok(preorder(p,1232))
+  assert.equal(preorder(p,1533),false)
+  assert.equal(p.preorder,1232)
+  assert.ok(preorder(p,null))
+  assert.equal(recommend(p,[]),null)
+  preorder(p,1423)
+  purchase(p,indexOf(1421))
+  assert.equal(p.preorder,null)
+  assert.equal(preorder(p,1423),false)
+  assert.ok(preorder(p,1311))
+  purchase(p,indexOf(1311))
+  assert.equal(p.preorder,null)
+})
+
+test('recipe branches allocate owned copies once and match the final price',()=>{
+  const p=shopper()
+  p.bag=[1221,1211,1111,1311,1112,1113].map(indexOf)
+  const {parts,cost}=quote(p,indexOf(1232))
+  assert.equal(parts[0].owned,true)
+  assert.equal(parts[0].parts.length,0)
+  assert.deepEqual(parts[1].parts.map(n=>n.owned),[true,false])
+  assert.equal(cost,2140-820-275)
+  assert.ok(preorder(p,1232))
+  p.gold=545
+  assert.deepEqual(recommend(p,[]),{i:indexOf(1221),cost:545})
 })

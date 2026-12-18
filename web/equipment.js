@@ -104,16 +104,20 @@ export function quote(u,i){
   let cost=item.price
   function consume(id){
     const index=indexOf(id),slot=keep.indexOf(index)
-    if(slot<0){items[index].recipe.forEach(consume);return}
-    used.push(index);keep.splice(slot,1);cost-=items[index].price
+    const part=items[index]
+    if(slot>=0){
+      used.push(index);keep.splice(slot,1);cost-=part.price
+      return {index,owned:true,parts:[],credit:part.price}
+    }
+    const parts=part.recipe.map(consume)
+    return {index,owned:false,parts,credit:parts.reduce((sum,p)=>sum+p.credit,0)}
   }
   const sameBranch=item.roam?.skill&&u.roam?.skill&&u.roam.aura===item.roam.aura&&u.roam.id!==item.id
   const swapWait=sameBranch?Math.max(0,(u.swapReady||0)-(u.roamClock||0)):0
   const swap=sameBranch&&!swapWait
-  if(swap)consume(u.roam.id)
-  else item.recipe.forEach(consume)
+  const parts=(swap?[u.roam.id]:item.recipe).map(consume)
   const allowed=(!(item.jungle||item.roam)||!keep.some(k=>items[k].roam||items[k].jungle))&&(!item.jungle||u.common==='smite')&&keep.length<6&&!(item.stats.move&&keep.some(k=>items[k].stats.move))
-  return {cost,keep,used,swap,swapWait,allowed,affordable:allowed&&u.gold>=cost}
+  return {cost,keep,used,parts,swap,swapWait,allowed,affordable:allowed&&u.gold>=cost}
 }
 
 function equip(u,bag){
@@ -164,12 +168,20 @@ export function rewardHunt(u){
   equip(u,u.bag)
 }
 
+// A preorder is local to this match and always requests one additional copy.
+export function preorder(u,id){
+  if(id!=null&&!quote(u,indexOf(id))?.allowed)return false
+  u.preorder=id
+  return true
+}
+
 export function purchase(u,i){
   const deal=quote(u,i)
   if(!deal?.affordable)return false
   if(deal.swap)u.swapReady=(u.roamClock||0)+300
   u.gold-=deal.cost
   equip(u,[...deal.keep,i])
+  if(u.preorder&&(u.preorder===items[i].id||!quote(u,indexOf(u.preorder)).allowed))u.preorder=null
   return true
 }
 export const resale=i=>Math.floor(items[i].price*.6)
@@ -228,30 +240,34 @@ export function buildFor(hero,builds,common){
   return defaults[jungle?'Jungle':rolePlan(hero)].slice()
 }
 
+function nextPurchase(u,i,deal){
+  if(deal.affordable)return {i,cost:deal.cost}
+  // Follow the same inventory allocation as the final price, including duplicates.
+  function missing(parts){
+    for(const {index,owned,parts:children} of parts){
+      if(owned)continue
+      const offer=quote(u,index)
+      if(offer.affordable)return {i:index,cost:offer.cost}
+      const component=missing(children)
+      if(component)return component
+    }
+    return null
+  }
+  return missing(deal.parts)
+}
+
 export function recommend(u,ids){
+  if(u.preorder){
+    const i=indexOf(u.preorder),deal=quote(u,i)
+    if(deal?.allowed)return nextPurchase(u,i,deal)
+  }
   const held=u.bag.slice()
   for(const id of ids){
     const i=indexOf(id),slot=held.indexOf(i)
     if(slot>=0){held.splice(slot,1);continue}
     const deal=quote(u,i)
-    if(deal.swap)continue
-    if(!deal.allowed)continue
-    if(deal.affordable)return {i,cost:deal.cost}
-    // Allocate each held ingredient once, even across repeated sub-recipes.
-    const spare=u.bag.slice()
-    function missing(id){
-      const i=indexOf(id),slot=spare.indexOf(i)
-      if(slot>=0){spare.splice(slot,1);return}
-      const parts=items[i].recipe.map(missing)
-      const offer=quote(u,i)
-      if(offer.affordable)return {i,cost:offer.cost}
-      return parts.find(Boolean)
-    }
-    for(const part of items[i].recipe){
-      const offer=missing(part)
-      if(offer)return offer
-    }
-    return null
+    if(deal.swap||!deal.allowed)continue
+    return nextPurchase(u,i,deal)
   }
   return null
 }
