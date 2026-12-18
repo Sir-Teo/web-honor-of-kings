@@ -44,9 +44,13 @@ def geometry(key):
     size=m.m_StreamData.size
     candidates=files[(size+15)&~15] if size else [None]
     m.m_StreamData.path=''
-    box=m.m_LocalAABB
-    center=np.array(vector(box.m_Center))
-    extent=np.array(vector(box.m_Extent))
+    # The global box includes custom fields in this client. The individual
+    # submesh bounds match the actual vertex streams, even for foliage.
+    boxes=[part.localAABB for part in m.m_SubMeshes]
+    centers=np.array([vector(b.m_Center) for b in boxes])
+    extents=np.array([vector(b.m_Extent) for b in boxes])
+    lower=(centers-extents).min(0)
+    upper=(centers+extents).max(0)
     best=None
     for path in candidates:
         if path:m.m_VertexData.m_DataSize=path.read_bytes()[:size]
@@ -54,7 +58,7 @@ def geometry(key):
             h=MeshHandler(m,version=(2022,3,5,1))
             h.process()
             xyz=np.array(h.m_Vertices)[:,:3]
-            delta=max(abs(xyz.min(0)-(center-extent)).max(),abs(xyz.max(0)-(center+extent)).max())
+            delta=max(abs(xyz.min(0)-lower).max(),abs(xyz.max(0)-upper).max())
             if np.isfinite(delta) and (best is None or delta<best[0]):
                 best=delta,path,h
         except (ValueError,IndexError):continue
@@ -82,7 +86,7 @@ def groups():
         raw=next(objects[c.component.m_PathID].get_raw_data() for c in go.m_Component if objects[c.component.m_PathID].type.name=='MeshRenderer')
         if not raw[12]:continue
         mat=[material(unpack_from('<q',raw,124+j*12)[0]) for j in range(unpack_from('<I',raw,116)[0])]
-        if not mat or mat[0] in ('Center_texA_high','SideC_texA_high','SideA_Albedo_high','SideB_Albedo_high'):continue
+        if not mat or mat[0]=='Center_texA_high':continue
         h=geometry(m.m_Mesh.m_PathID)
         if not h or np.abs(h.m_UV0).max()>15:continue
         tr=transform(go.m_Component[0].component.m_PathID)
@@ -112,6 +116,11 @@ def save_terrain():
     pixels=texture2ddecoder.decode_etc1(ground,2048,2048)
     base=Image.frombytes('RGBA',(2048,2048),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM)
     base.convert('RGB').save(dest/'ground.webp',quality=96)
+    for name,key,size,block in [('ground-hd','7b0e2759495cf83c',4096,8),('sky','953e11e9a734b8f6',512,6)]:
+        raw=source('terrain/'+name+'.webp',key)
+        # Alpha on the ground is shader data, not coverage.
+        img=astc(raw,size,size,(block,block)).transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+        img.convert('RGB').save(dest/(name+'.webp'),quality=92)
     batches=[]
     with (dest/'scene.bin').open('wb') as stream:
         for name,parts in batches_by_size(groups()):
@@ -119,6 +128,7 @@ def save_terrain():
             key=mapping[name]
             raw=source('terrain/'+key+'.webp',key)
             img=astc(raw,512,512,(8,8)).transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+            if name.startswith('Side'):img=img.convert('RGB')
             img.save(dest/(key+'.webp'),quality=92)
             positions=[]
             triangles=[]

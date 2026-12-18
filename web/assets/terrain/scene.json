@@ -92,8 +92,8 @@
   {
     "name": "PGD_M_MYHDTreeTrunk_03_D_Baked_size_512",
     "key": "41dbf56a739c687d",
-    "count": 10702,
-    "indices": 48354
+    "count": 15948,
+    "indices": 73683
   },
   {
     "name": "PGD_M_MYHDTree_01_D_Baked_size_512",
@@ -152,8 +152,8 @@
   {
     "name": "PGD_PropsRockGroup_01_03_D_Baked_size_512",
     "key": "bf36df9d8dd3df89",
-    "count": 7275,
-    "indices": 34755
+    "count": 11922,
+    "indices": 56088
   },
   {
     "name": "PGD_PropsRockGroup_01_04_D_Baked_size_512",
@@ -212,14 +212,14 @@
   {
     "name": "PGD_buildingBlueGroup_01_01_D_Baked_size_512",
     "key": "f362a36ec15883f2",
-    "count": 2540,
-    "indices": 11556
+    "count": 3324,
+    "indices": 15246
   },
   {
     "name": "PGD_buildingBlueGroup_01_02_D_Baked_size_512",
     "key": "cff70cc23d292ecf",
-    "count": 4808,
-    "indices": 16332
+    "count": 10584,
+    "indices": 35178
   },
   {
     "name": "PGD_buildingBlueGroup_01_03_D_Baked_size_512",
@@ -234,10 +234,16 @@
     "indices": 11736
   },
   {
+    "name": "PGD_buildingBlueGroup_01_08_D_Baked_size_512",
+    "key": "e5aac94217f03d39",
+    "count": 316,
+    "indices": 1392
+  },
+  {
     "name": "PGD_buildingBlueGroup_02_01_D_Baked_size_512",
     "key": "2b5cafba1944562e",
-    "count": 1799,
-    "indices": 5364
+    "count": 5223,
+    "indices": 16050
   },
   {
     "name": "PGD_buildingBlueGroup_02_02_D_Baked_size_512",
@@ -254,8 +260,8 @@
   {
     "name": "PGD_buildingBlueGroup_02_04_D_Baked_size_512",
     "key": "3cc39a342e44eac9",
-    "count": 124,
-    "indices": 528
+    "count": 10520,
+    "indices": 39624
   },
   {
     "name": "PGD_buildingRedGroup_01_01_D_Baked_size_512",
@@ -274,6 +280,12 @@
     "key": "a78cbd8915bdb6b7",
     "count": 11343,
     "indices": 35604
+  },
+  {
+    "name": "PGD_buildingRedGroup_01_04_D_Baked_size_512",
+    "key": "312ca4bfc389a5e7",
+    "count": 13718,
+    "indices": 64932
   },
   {
     "name": "PGD_railRed_01_01_D_Baked_size_512",
@@ -298,5 +310,23 @@
     "key": "be369e7b6c9b9d3f",
     "count": 1734,
     "indices": 4623
+  },
+  {
+    "name": "SideA_Albedo_high",
+    "key": "990b70c1ab8f461a",
+    "count": 40,
+    "indices": 150
+  },
+  {
+    "name": "SideB_Albedo_high",
+    "key": "08a8ad0cda85c719",
+    "count": 33,
+    "indices": 96
+  },
+  {
+    "name": "SideC_texA_high",
+    "key": "44f6f39016ebb8ea",
+    "count": 29,
+    "indices": 78
   }
 ]

@@ -37,6 +37,7 @@
   "PGD_buildingBlueGroup_01_02_D_Baked_size_512": "cff70cc23d292ecf",
   "PGD_buildingBlueGroup_01_03_D_Baked_size_512": "59887641ebac323f",
   "PGD_buildingBlueGroup_01_04_D_Baked_size_512": "c34996a9b1089e49",
+  "PGD_buildingBlueGroup_01_08_D_Baked_size_512": "e5aac94217f03d39",
   "PGD_buildingBlueGroup_02_01_D_Baked_size_512": "2b5cafba1944562e",
   "PGD_buildingBlueGroup_02_02_D_Baked_size_512": "3cc39a342e44eac9",
   "PGD_buildingBlueGroup_02_03_D_Baked_size_512": "d4d5cfcc069c1be1",
@@ -44,8 +45,12 @@
   "PGD_buildingRedGroup_01_01_D_Baked_size_512": "d75a6794a53ace19",
   "PGD_buildingRedGroup_01_02_D_Baked_size_512": "b157c628c319f43c",
   "PGD_buildingRedGroup_01_03_D_Baked_size_512": "a78cbd8915bdb6b7",
+  "PGD_buildingRedGroup_01_04_D_Baked_size_512": "312ca4bfc389a5e7",
   "PGD_railRed_01_01_D_Baked_size_512": "be369e7b6c9b9d3f",
   "PGD_railRed_01_02_D_Baked_size_512": "74954ea86636a622",
   "PGD_railRed_01_03_D_Baked_size_512": "e772f91b557341d9",
-  "PGD_railRed_01_04_D_Baked_size_512": "be369e7b6c9b9d3f"
+  "PGD_railRed_01_04_D_Baked_size_512": "be369e7b6c9b9d3f",
+  "SideA_Albedo_high": "990b70c1ab8f461a",
+  "SideB_Albedo_high": "08a8ad0cda85c719",
+  "SideC_texA_high": "44f6f39016ebb8ea"
 }
