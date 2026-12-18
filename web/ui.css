@@ -81,7 +81,6 @@ dialog button{margin-top:10px}
 .spell span{font-size:1.5em}
 .spell small{display:none}
 .spell.cool{background:#071226cc;border-color:#8395a1}
-.spell.cool small{display:block;position:absolute;top:-.5em;left:0}
 .s0{right:52%;bottom:0}.s1{right:42%;bottom:34%}.s2{right:7%;bottom:51%}
 #recall{bottom:5%;right:calc(5% + var(--b)*3.6)}
 #status{position:absolute;top:20%;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#021631cc 20% 80%,transparent);color:var(--gold);padding:.5em 2.5em;text-align:center;pointer-events:none;white-space:nowrap}

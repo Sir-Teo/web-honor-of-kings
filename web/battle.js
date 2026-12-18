@@ -382,7 +382,8 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       b.classList.toggle('empty',empty)
       upgrades[i].hidden=!g.canUpgrade(p,i)
       b.lastElementChild.textContent='•'.repeat(p.ranks[i])
-      b.firstChild.textContent=extra?(pick.id===142?'Stop':i===2?'Burst':'Free'):!p.ranks[i]?(g.canUpgrade(p,i)?'QER'[i]:i===2?'Lv. 4':'Lv. 2'):cd>0?cd:empty?'MP':b.children.length===4?'':'QER'[i]
+      const fallback=desktop()?'QER'[i]:['I','II','III'][i]
+      b.firstChild.textContent=extra?(pick.id===142?'Stop':i===2?'Burst':'Free'):!p.ranks[i]?(g.canUpgrade(p,i)?fallback:i===2?'Lv. 4':'Lv. 2'):cd>0?cd:empty?'MP':b.children.length===4?'':fallback
       b.classList.toggle('cool',cd>0||!p.ranks[i])
       b.classList.toggle('letter',b.firstChild.textContent==='QER'[i])
     })
