@@ -2930,6 +2930,14 @@
     "key": "0aa44e2e180a7e9a",
     "sha256": "38898610d4ef59d75ef0d64b8ccc002ca05c8bb8d7adab554c0b668acb3e0585"
   },
+  "petals.png": {
+    "key": "6ce367e07ea4a94c",
+    "sha256": "c32a474dc0d5fd25bba1fc5ee62cbe821c76562f5b62e7f5744991a114e05673"
+  },
+  "meteor.png": {
+    "key": "d0b0b4a502a5007f",
+    "sha256": "fb27ad827fcf3d8cae06aa15bcf7a0b2a1447b2972675c7c2403be9c2852f96f"
+  },
   "charm.png": {
     "key": "31c4bc74435cd62d",
     "sha256": "1722e7836c14d04611d065b7784a74dd92129846a10d91d6ade1f9f55a374007"
