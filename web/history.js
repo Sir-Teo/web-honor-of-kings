@@ -197,7 +197,8 @@ export function draftFromReport(report){
     return team===Math.floor(i/5)&&slot?.id===hero.id&&slot.lane===hero.lane
   }))return null
   const botSpells=Object.fromEntries(bots.filter(u=>u.common&&(u.fixedSpell||u.common!==recommended(u.hero))).map(u=>[u.hero.id,u.common]))
-  return {pick,assignment,pool,botSpells,difficulty:report.difficulty}
+  const botArcana=Object.fromEntries(bots.filter(u=>u.arcana).map(u=>[u.hero.id,u.arcana.slice()]))
+  return {pick,assignment,pool,botSpells,botArcana,difficulty:report.difficulty}
 }
 
 function read(){

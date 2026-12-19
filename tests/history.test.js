@@ -320,3 +320,28 @@ test('reuse restores cross-team lane trades and an off-lane substitute with a ma
   assert.equal(slot(bench.id).hero.lane,'Farm Lane')
   assert.equal(slot(bench.id).common,'stun')
 })
+
+test('reused teams keep bot Arcana by hero and take the player page from current settings',async()=>{
+  const {preset,bonuses}=await import('../web/arcana.js')
+  const {levelUnit}=await import('../web/skill-preview.js')
+  const pick=heroes[0],pool=draftPool()
+  const [[,ally],[enemy]]=matchTeams(pick,pool)
+  const pages={[ally.id]:preset('Tank'),[enemy.id]:preset('Magic'),[pick.id]:preset('Support')}
+  pages[enemy.id][5]--
+  pages[enemy.id][2]++
+  const g=new Match(pick,{arcana:{}},null,pool,{},undefined,pages)
+  g.winner=0
+  const report=restoreReport(snapshot(g))
+  const setup=draftFromReport(report)
+  assert.equal(setup.botArcana[pick.id],undefined)
+  const personal={[pick.id]:preset('Physical'),[ally.id]:preset('Speed')}
+  const replay=new Match(setup.assignment,{arcana:personal},null,setup.pool,setup.botSpells,setup.difficulty,setup.botArcana)
+  assert.deepEqual(replay.player.arcana,personal[pick.id])
+  for(const h of [ally,enemy]){
+    const bot=replay.heroes.find(u=>u.hero.id===h.id)
+    assert.deepEqual(bot.arcana,pages[h.id])
+    assert.deepEqual(bot.arcanaStats,bonuses(pages[h.id]))
+    assert.equal(bot.max,levelUnit(h,{arcana:setup.botArcana},1).max)
+    assert.notEqual(bot.arcana,setup.botArcana[h.id])
+  }
+})

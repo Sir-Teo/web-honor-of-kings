@@ -119,7 +119,7 @@ export function showAttributes(dialog,hero,settings,draft){
     const rival=candidates.find(h=>h.id===Number($('#compareHero').value))
     const count=Number($('#gearCount').value)
     const a=levelUnit(hero,settings,level,count,draft?.playerSpell||spellFor(hero,settings))
-    const b=rival&&levelUnit(rival,draft?{}:settings,level,count,draft?selectedSpell(rival,draft.botSpells):spellFor(rival,settings))
+    const b=rival&&levelUnit(rival,draft?{arcana:draft.botArcana}:settings,level,count,draft?selectedSpell(rival,draft.botSpells):spellFor(rival,settings))
     const pair=[a,b].filter(Boolean)
     const gear=$('.gearPair')
     gear.hidden=!count

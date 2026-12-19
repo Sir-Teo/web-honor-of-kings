@@ -43,11 +43,11 @@ import {recallDuration,recallProgress} from './recall.js'
 import {field,crystalStart} from './field.js'
 import {art,skillIcon} from './heroes.js'
 
-export async function start(root,dialog,pick,leave,common,pool,home,botSpells,level){
+export async function start(root,dialog,pick,leave,common,pool,home,botSpells,level,botArcana){
   const g=new Match(pick,settings,(key,volume,pan)=>{
     if(/^\d/.test(key)&&!(key.endsWith('-attack')?voiced.has(Number(key.split('-')[0])):skillAudio(Number(key.split('-')[0]))))return
     sound(key,volume*.35,undefined,0,false,pan)
-  },pool,botSpells,level),p=g.player
+  },pool,botSpells,level,botArcana),p=g.player
   p.common=common
   const spell=commonSkills[common]
   const events=new AbortController(),signal=events.signal
@@ -286,7 +286,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     scoreboard(dialog,g,{copyGear,resume,again,heroes:()=>quit(),home:()=>quit(home)})
   }
   function again(){
-    quit(()=>start(root,dialog,pick,leave,common,pool,home,botSpells,g.difficulty))
+    quit(()=>start(root,dialog,pick,leave,common,pool,home,botSpells,g.difficulty,botArcana))
   }
   function options(){
     paused=true;clear();stopSounds()

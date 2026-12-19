@@ -90,7 +90,7 @@ const buildings=u=>u.kind==='tower'||u.kind==='base'
 const attackRange=(u,t)=>u.hero?.id===112&&barrageReady(u)?barrageShape.reach:u.charge>t?chargeReach:u.hero?.id===538?(spearForms[spearCount(u,t)]?.reach??u.range):u.empowered>t?(u.hero.id===129?dianReach(u):7):u.range+(u.daybreakUntil>t&&u.hero.range>4?1.25:0)
 const laneFor={'Clash Lane':0,'Mid Lane':1,'Farm Lane':2,Roaming:2,Jungle:0}
 export class Match{
-  constructor(pick,settings={},onSound=null,pool=heroes,botSpells,level=settings.difficulty){
+  constructor(pick,settings={},onSound=null,pool=heroes,botSpells,level=settings.difficulty,botArcana){
     this.warnings=[]
     this.notes=[]
     this.timeShots=[];this.timeFields=[]
@@ -121,7 +121,7 @@ export class Match{
           ranks:[1,0,0],points:0,autoAt:0,gold:300,level:1,xp:0,kills:0,deaths:0,assists:0,damage:0,damageTo:{},taken:0,healing:0,structureDamage:0,attackers:new Map(),helpers:new Map(),bag:[],buildLog:[],cd:[0,0,0],cdDuration:[0,0,0],drain:0,haste:1,
           shield:0,shieldUntil:0,ult:0,recall:0,recoveryReady:0,recoverUntil:0,action:'Idle',busy:0,retreat:false})
         if(settings.arcana){
-          u.arcana=pageFor(hero,!team&&!i?settings.arcana:null)
+          u.arcana=pageFor(hero,!team&&!i?settings.arcana:botArcana)
           u.arcanaStats=bonuses(u.arcana)
         }
         refreshGear(u)
