@@ -2759,6 +2759,26 @@
     "key": "6ec601a5fc6f9ebe",
     "sha256": "7c8fe7b34a4ca350f4cdecf584c11576d1cb683730e7d7ec3cd00d8bafd05194"
   },
+  "flash/origin": {
+    "key": "a542e67bd7c8ae92",
+    "sha256": "49feef65a0a5b9d0c28847c3673980522bca9d70b5eeeb12be230108c885f9f7"
+  },
+  "flash/arrival": {
+    "key": "59ed44d96b1f5a7f",
+    "sha256": "21cace58450900521d12ff4d9f9f89d2df49b1370b7043d32f41fde0e5d94d09"
+  },
+  "flash/clip": {
+    "key": "1d4fa317afa93340",
+    "sha256": "3f2739d6bb2091a0aaee5e97542d5391c12eb2c7f592f242a2bfbb4f3b938659"
+  },
+  "flash-star.png": {
+    "key": "074d6809758d6a3d",
+    "sha256": "671513536da2353aed908d3ee81048dc8eb4e252781e698bb465b733cc49f256"
+  },
+  "flash-glow.png": {
+    "key": "4f8120b43d738ead",
+    "sha256": "27f44aac3977ae31bd40703a9bc07270e2b3d4f1e325d6a846e8df833c83ba2d"
+  },
   "luban/grenade/Mesh": {
     "key": "d79c943ba50f55b2",
     "sha256": "595711ccd3ad0b81c6539ab42d412b6d3152ee585f3f62c4c511be83d640b7fa"

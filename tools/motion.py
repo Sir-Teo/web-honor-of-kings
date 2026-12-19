@@ -51,6 +51,7 @@ def decode(d,nodes,*,ui=False):
             if len(bindings)==n:break
         else:raise ValueError('No UI track bindings')
         props[0]='scalar'
+        props[4]='euler'
     elif legacy:
         # Optional extra array follows the legacy clip block.
         i=next(j for j in range(i,i+128,4) if 1<u(j)<200 and 0<u(j+4)<100 and d[j+8:j+11] in (b'Bip',b'bip',b'Bon',b'120',b'130',b'com',b'Jin'))
