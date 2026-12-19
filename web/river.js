@@ -80,6 +80,18 @@ export function bossName(b){
   return b.buff==='tyrant'?(b.dark?'Dark Tyrant':'Tyrant'):(b.dark?'Shadow Overlord':'Overlord')
 }
 
+// Fixed pits upgrade at ten minutes, even when the previous boss's
+// respawn was later. The Tempest Dragon chooses its pit only at spawn.
+export function nextPit(g,b){
+  if(b.hp||b===g.storm)return null
+  const upgrade=!b.dark&&b.deadUntil>=600
+  const at=upgrade?600:b.deadUntil
+  if(at>=1200||at<=g.time)return null
+  const dark=b.dark||upgrade
+  return {at,seconds:Math.ceil(at-g.time),name:bossName({buff:b.buff,dark}),
+    icon:b.buff+(dark?'-dark':''),life:b.life+(upgrade?1:0)}
+}
+
 export function riverTick(g,b,dt){
   const t=g.time
   const storm=b===g.storm

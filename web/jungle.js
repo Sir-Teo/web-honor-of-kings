@@ -40,11 +40,24 @@ export function claimWild(g,u,v){
   const earned=monsterReward(g,u,v,gold,xp)
   v.aggro=null
   v.deadUntil=Infinity
-  if(pack.every(m=>!m.hp))for(const m of pack)m.deadUntil=g.time+70
+  if(pack.every(m=>!m.hp)){
+    for(const m of pack)m.deadUntil=g.time+70
+    pack[0].wild.observedClear=v.defeat?.visible
+  }
   if(u===g.player){
     g.cue(u,'gold')
     g.notice(name+' · +'+earned+' gold')
   }
+}
+
+// Only the last kill starts a pack timer. Seeing one member die must
+// not disclose a later clear in fog, even if a scout visits afterwards.
+export function campSeconds(g,camp){
+  if(camp.hp||camp.wild?.small||!Number.isFinite(camp.deadUntil))return 0
+  if(camp.wild){
+    if(!camp.wild.observedClear)return 0
+  }else if(camp.deadUntil!==30&&!camp.defeat?.visible)return 0
+  return Math.max(0,Math.ceil(camp.deadUntil-g.time))
 }
 
 export function firstCamp(g,u){

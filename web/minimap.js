@@ -1,3 +1,5 @@
+import {nextPit} from './river.js'
+import {campSeconds} from './jungle.js'
 import {riverPing} from './river-team.js'
 import {openingGuide} from './lanes.js'
 import {commands,liveCall} from './signals.js'
@@ -103,6 +105,28 @@ export function minimap(ctx,ground,game,portraits){
       pen.restore()
     }
   }
+  function countdown(point,seconds,color,icon){
+    const expanded=ctx.canvas.width>size
+    if(!seconds||!expanded&&seconds>(icon?30:15))return
+    const x=point.x*scale,y=point.y*scale
+    const label=seconds<100?String(seconds):Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
+    ctx.save()
+    if(icon?.naturalWidth){
+      ctx.globalAlpha=.62
+      ctx.drawImage(icon,x-12,y-12,24,24)
+      ctx.globalAlpha=1
+    }
+    ctx.textAlign='center'
+    ctx.textBaseline='middle'
+    ctx.font='bold '+(expanded?(icon?11:9):Math.min(21,Math.max(13,10*size/ctx.canvas.clientWidth)))+'px HoK'
+    ctx.lineJoin='round'
+    ctx.lineWidth=3
+    ctx.strokeStyle='#041129'
+    ctx.fillStyle=color
+    ctx.strokeText(label,x,y)
+    ctx.fillText(label,x,y)
+    ctx.restore()
+  }
   function draw(field,x,y,w,h){
     mask.globalCompositeOperation='source-over'
     mask.fillStyle='#061027';mask.fillRect(-pad,-pad,fog.width,fog.height)
@@ -135,6 +159,10 @@ export function minimap(ctx,ground,game,portraits){
       if(drop.tower.hp&&drop.ready<=game.time&&inSight(game,drop,player.team))
         ctx.drawImage(icons.supply,drop.x*scale-4,drop.y*scale-4,8,8)
     }
+    for(const camp of game.camps){
+      if(camp.wild&&ctx.canvas.width===size)continue
+      countdown(camp.spawn,campSeconds(game,camp),camp.wild?'#ffe4ad':camp.buff==='azure'?'#80edff':'#ff9f86')
+    }
     for(const b of game.bosses)if(b.hp){
       const img=icons[b.buff+(b.dark?'-dark':'')]
       if(img?.naturalWidth){
@@ -144,6 +172,9 @@ export function minimap(ctx,ground,game,portraits){
       }
       ctx.strokeStyle=b===game.storm?'#8cffff':'#d9a6ff';ctx.lineWidth=b===game.storm?4:2
       ctx.beginPath();ctx.arc(b.x*scale,b.y*scale,7,0,7);ctx.stroke()
+    }else{
+      const pit=nextPit(game,b)
+      if(pit)countdown(b.spawn,pit.seconds,pit.seconds<=15?'#ffed96':'#ffffff',icons[pit.icon])
     }
   }
   function defense(u,x,y){
