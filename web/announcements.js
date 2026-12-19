@@ -1,3 +1,4 @@
+import {respawnSeconds} from './respawn.js'
 import {actorIcon,bannerFeed} from './objective-banners.js'
 import {breakdown} from './recap-ui.js'
 import {attacker,finishRecap} from './recap.js'
@@ -65,7 +66,7 @@ export function announcement(el,g){
         countdown=el.querySelector('time')
         shown=current
       }
-      const left=Math.ceil(firstRespawn(g,current.event.aceTeam)-g.time)+'s'
+      const left=respawnSeconds(firstRespawn(g,current.event.aceTeam),g.time)+'s'
       if(countdown.textContent!==left)countdown.textContent=left
       return
     }
@@ -110,6 +111,6 @@ export function combatReport(g,time){
       <b>${e.title}${e.aceTeam==null?'':'<br><small>Ace · '+(e.aceTeam?'Red':'Blue')+' team down</small>'}</b>
       <div>${portrait(e.victim)}<span>${e.victim.name}</span></div>
       ${rewards(e)}
-      ${e.recap?`<details><summary>Death recap</summary>${breakdown(e.recap)}</details>`:''}
+      ${e.recap?`<details><summary>Death recap</summary>${breakdown(e.recap,e)}</details>`:''}
     </li>`).join('')+'</ol>'
 }

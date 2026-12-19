@@ -55,6 +55,10 @@ test('History restores player hits, escapes labels and rejects unknown types',()
   const hit=record.combatLog[0].recap.hits[0]
   hit.source='<script>'
   assert.equal(restoreReport(record).combatLog[0].recap.hits[0].source,'&lt;script&gt;')
+  const damage=hit.amount
+  hit.amount=0
+  assert.throws(()=>restoreReport(record))
+  hit.amount=damage
   hit.type='bad'
   assert.throws(()=>restoreReport(record))
 })
@@ -67,7 +71,10 @@ test('saved death recaps group repeated hits per source, cause and damage type',
   g.hurt(e,p,75,true,false,false,skill)
   g.hurt(g.heroes[6],p,1e6,false,true,false,skill)
   g.winner=1
-  const html=breakdown(restoreReport(JSON.parse(JSON.stringify(snapshot(g)))).combatLog[0].recap)
+  const event=restoreReport(JSON.parse(JSON.stringify(snapshot(g)))).combatLog[0]
+  const html=breakdown(event.recap,event)
+  assert.match(html,/<em>Killer · Final hit<\/em>/)
+  assert.match(html,/<em>Assist<\/em>/)
   assert.equal(html.match(/class="recapAction"/g).length,3)
   assert.match(html,/2 hits<\/span><strong>300<\/strong>/)
   assert.equal(html.match(/1 hit<\/span>/g).length,2)
@@ -109,4 +116,12 @@ test('Valiant Charge keeps the critical meter for the next basic attack',()=>{
   assert.equal(g.incoming[1].cause,'Basic attack')
   assert.equal(g.incoming[1].critical,true)
   assert.equal(e.critCharge,5)
+})
+
+test('the damage ring uses the three APK colors and rounds equal shares to 100%',()=>{
+  const hits=['physical','magic','true'].map((type,at)=>({at,type,amount:30,source:'Tower',cause:'Attack'}))
+  const html=breakdown({hits,controlled:0})
+  assert.match(html,/conic-gradient\(#ec8953 [^)]*#aa4da7 [^)]*#cfe9f7 /)
+  assert.deepEqual([...html.matchAll(/<strong>(\d+)%<\/strong>/g)].map(m=>+m[1]),[33,34,33])
+  assert.match(html,/3 hits · 90 damage/)
 })

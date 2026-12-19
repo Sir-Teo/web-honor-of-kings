@@ -1,3 +1,4 @@
+import {respawnSeconds} from './respawn.js'
 import {maxRank} from './skill-order.js'
 import {allyState} from './allies.js'
 import {equippedSpell} from './common.js'
@@ -53,7 +54,7 @@ export function scoreSignal(g,u,key){
       }
     }
   }else if(key==='hero'){
-    if(!u.hp)message=who+' · Reviving in '+remaining(g,u.deadUntil)+'s'
+    if(!u.hp)message=who+' · Reviving in '+respawnSeconds(u.deadUntil,g.time)+'s'
     else if(ally)message=name+' · '+allyState(g,u).health+'% HP'
     else{message='Focus '+name;focus=true}
   }else if(key==='gold')message=who+' · '+amount(u)+' gold'
@@ -83,7 +84,7 @@ export function signalBoard(g){
     const rows=g.heroes.map((u,i)=>{
       if(u.team!==team)return ''
       const name=u.hero.name,spell=equippedSpell(u),status=spellStatus(g,u)
-      const portrait=!u.hp?'Revive '+remaining(g,u.deadUntil)+'s':ally?allyState(g,u).health+'% HP':'Focus'
+      const portrait=!u.hp?'Revive '+respawnSeconds(u.deadUntil,g.time)+'s':ally?allyState(g,u).health+'% HP':'Focus'
       const send=(key,label,body)=>`<button data-ping="${key}" title="${label}" aria-label="${label}">${body}</button>`
       const icon=(src)=>`<img src="${src}" alt="">`
       const spellIcon=!ally&&estimate(g,u)?reportIcon(u.common):'assets/skills/common-'+u.common+'.png'

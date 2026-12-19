@@ -17,7 +17,8 @@ import {cameraDrag,scrollCamera} from './camera.js'
 import {sanctuaryStatus} from './sanctuary.js'
 import {allyKeys,allyPortraits} from './allies.js'
 import {signalPanel} from './signal-ui.js'
-import {breakdown} from './recap-ui.js'
+import {breakdown,bindRecaps} from './recap-ui.js'
+import {respawnProgress,respawnSeconds} from './respawn.js'
 import {arenaDefense} from './lu-bu.js'
 import {frostPenalty} from './zhaojun.js'
 import {recordMatch} from './history.js'
@@ -117,7 +118,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   if(pick.id===169)badges.push(16901,16911)
   if(pick.id===538)badges.push(53809)
   if(g.heroes.some(h=>h.hero.id===142))badges.push(14202)
-  for(const src of [...badges.map(id=>'assets/status-'+id+'.png'),'assets/skills/'+pick.id+'-passive.png',...items.map(item=>item.icon)]){
+  for(const src of [...['dial','ring','meter','killer'].map(key=>'assets/recap-'+key+'.png'),...badges.map(id=>'assets/status-'+id+'.png'),'assets/skills/'+pick.id+'-passive.png',...items.map(item=>item.icon)]){
     const image=new Image()
     image.fetchPriority='low'
     image.src=src
@@ -321,14 +322,16 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   const recapButton=$('#deathRecap')
   const recapOpen=()=>dialog.open&&dialog.querySelector('.liveRecap')
-  const countdown=()=>(p.sanctuary?"Sage's Sanctuary · Reviving in ":'Respawn in ')+Math.max(0,Math.ceil(p.deadUntil-g.time))
+  const countdown=()=>(p.sanctuary?"Sage's Sanctuary · Reviving in ":'Respawn in ')+respawnSeconds(p.deadUntil,g.time)
   recapButton.onclick=()=>{
     if(paused||p.hp||p.sanctuary||!g.lastRecap)return
     clear()
+    const event=g.combatLog.find(e=>e.recap===g.lastRecap)
     dialog.innerHTML=`<section class="liveRecap">
       <header><h2>Death recap</h2><span>${countdown()}</span><button aria-label="Close">×</button></header>
-      ${breakdown(g.lastRecap)}
+      ${breakdown(g.lastRecap,event)}
     </section>`
+    bindRecaps(dialog)
     dialog.querySelector('button').onclick=resume
     dialog.showModal()
   }
@@ -1299,6 +1302,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(p.recall>g.time)recall.style.setProperty('--progress',100*recallProgress(p,g.time)+'%')
     const channel=p.nimbus?'Nimbus Cloud':canFly?(desktop()?bindings.recall+' again to fly':'Tap Recall to fly'):'Recalling'
     root.classList.toggle('respawning',!p.hp&&!p.sanctuary)
+    if(!p.hp&&!p.sanctuary)$('#status').style.setProperty('--remaining',respawnProgress(p,g.time)*100+'%')
     recapButton.hidden=!!p.hp||!!p.sanctuary||!g.lastRecap
     const message=$('#scoreMessage')
     message.hidden=!(g.scoreMessage?.until>g.time)

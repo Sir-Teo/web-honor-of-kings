@@ -70,7 +70,7 @@ function restoreRecap(r,end){
   let previous=Math.max(0,end-10)
   const hits=r.hits.map(h=>{
     const at=number(h.at)
-    check(at>=previous&&at<=end&&['physical','magic','true'].includes(h.type))
+    check(h.amount>0&&at>=previous&&at<=end&&['physical','magic','true'].includes(h.type))
     previous=at
     return {at,type:h.type,source:label(h.source),cause:label(h.cause),
       ...(h.critical===true?{critical:true}:{}),amount:number(h.amount),id:h.id==null?undefined:hero(h.id).id}

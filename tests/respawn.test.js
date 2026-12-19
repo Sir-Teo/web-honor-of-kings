@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Match,dist} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {allyState} from '../web/allies.js'
-import {respawnDelay,respawnProgress} from '../web/respawn.js'
+import {respawnDelay,respawnProgress,respawnSeconds} from '../web/respawn.js'
 import {scoreSignal} from '../web/score-signals.js'
 
 test('5v5 respawns grow with the match clock from eight seconds to one minute',()=>{
@@ -11,6 +11,19 @@ test('5v5 respawns grow with the match clock from eight seconds to one minute',(
     [600,29.8],[1200,46],[1259,46],[1260,47],[2100,60],[7200,60]])
     assert.equal(respawnDelay(time),delay,'defeat at '+time)
   for(let t=1;t<=2160;t++)assert.ok(respawnDelay(t)>=respawnDelay(t-1))
+})
+
+test('a fractional tick cannot add an extra second to the HUD, portraits or signals',()=>{
+  const g=new Match(heroes[0]),p=g.player
+  g.time=60
+  g.hurt(g.heroes[5],p,1e6)
+  g.time=60.9-1e-12
+  assert.equal(respawnSeconds(p.deadUntil,g.time),9)
+  assert.equal(allyState(g,p).seconds,9)
+  assert.ok(scoreSignal(g,p,'hero'))
+  assert.match(g.scoreMessage.text,/Reviving in 9s/)
+  assert.equal(respawnSeconds(p.deadUntil,p.deadUntil-1e-12),0)
+  assert.equal(respawnSeconds(p.deadUntil,p.deadUntil-.001),1)
 })
 
 test('a death just before a threshold keeps its deadline through level-ups and signals',()=>{

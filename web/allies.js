@@ -1,10 +1,11 @@
+import {respawnSeconds} from './respawn.js'
 import {activeCall,commands,signalIcon} from './signals.js'
 import {art} from './heroes.js'
 
 export const allyKeys='7890'
 
 export function allyState(g,u){
-  if(!u.hp)return {health:0,state:'dead',seconds:Math.max(1,Math.ceil(u.deadUntil-g.time))}
+  if(!u.hp)return {health:0,state:'dead',seconds:Math.max(1,respawnSeconds(u.deadUntil,g.time))}
   const health=Math.ceil(100*u.hp/u.max)
   if(!u.ranks[2])return {health,state:'locked'}
   if(g.canRecast(u,2))return {health,state:'active'}

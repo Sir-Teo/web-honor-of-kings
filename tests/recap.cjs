@@ -69,6 +69,14 @@ async function run(){
       await p.waitForSelector('dialog[open] .liveRecap')
       assert.match(await p.textContent('.recapHit'),/Final hit\s*Tower/)
       assert.equal(await p.locator('.recapHit').count(),4)
+      assert.match(await p.textContent('.credited summary'),/Killer/)
+      assert.match(await p.textContent('.sources summary:has(.recapUnit)'),/TowerFinal hit/)
+      assert.ok(await p.isDisabled('.hitControls [data-kind=true]'))
+      assert.ok(await p.evaluate(()=>{
+        const dial=getComputedStyle(document.querySelector('.damageDial'),':before')
+        const remaining=parseFloat(document.querySelector('#status').style.getPropertyValue('--remaining'))
+        return dial.maskImage.includes('recap-ring.png')&&dial.backgroundImage.includes('conic-gradient')&&remaining>0&&remaining<100
+      }))
       assert.doesNotMatch(await p.textContent('.liveRecap'),/−0.0s/)
       const attacker='.sources details:has(summary img)'
       if(hasTouch)await press(attacker+' summary')
@@ -91,6 +99,15 @@ async function run(){
       assert.equal(shares.match(/\d+/g).reduce((a,b)=>a+Number(b),0),100)
       assert.ok(await p.evaluate(()=>document.querySelector('dialog').scrollWidth<=innerWidth))
       if(process.env.RECAP_CAPTURE)await p.screenshot({path:process.env.RECAP_CAPTURE+width+'.jpg'})
+      const magic='.hitControls [data-kind=magic]'
+      if(hasTouch)await press(magic)
+      else await p.press(magic,'Enter')
+      assert.equal(await p.locator('.recapHit:visible').count(),2)
+      assert.match(await p.textContent('.hitCount'),/^2 hits · [0-9,]+ damage$/)
+      assert.equal(await p.locator('.recapHit:visible .magic').count(),2)
+      assert.equal(await p.locator('.sources details[open]').count(),1)
+      await press('.hitControls [data-kind=all]')
+      assert.equal(await p.locator('.recapHit:visible').count(),4)
       const start=await p.evaluate(()=>game.time)
       await p.waitForFunction(t=>game.time>t+.1,start)
       if(hasTouch)await press('.liveRecap button')
@@ -119,6 +136,27 @@ async function run(){
       await press(attacker+' summary')
       await p.waitForSelector(attacker+'[open] .recapAction')
       assert.ok(await p.evaluate(()=>document.querySelector('.results').scrollWidth<=innerWidth))
+      await press('.combat-log .hitControls [data-kind=physical]')
+      assert.equal(await p.locator('.recapHit:visible').count(),2)
+      await p.evaluate(async()=>{
+        const {recordMatch}=await import('./history.js')
+        game.winner=1
+        recordMatch(game)
+      })
+      await p.reload()
+      await press('#history')
+      await press('.matchRow')
+      await press('[data-panel="3"]')
+      await press('.combat-log li > details > summary')
+      assert.match(await p.textContent('.credited summary'),/Killer/)
+      await press(magic)
+      assert.equal(await p.locator('.recapHit:visible .magic').count(),2)
+      assert.equal(await p.locator('.recapHit:visible .physical').count(),0)
+      assert.ok(await p.evaluate(()=>{
+        const report=document.querySelector('.report')
+        return report.scrollWidth<=report.clientWidth+1
+      }))
+      if(process.env.RECAP_CAPTURE)await p.screenshot({path:process.env.RECAP_CAPTURE+'history'+width+'.jpg'})
       assert.deepEqual(errors,[])
       console.log(width,height,'Live recap, respawn, combat log OK')
       await p.close()

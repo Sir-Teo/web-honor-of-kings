@@ -1045,19 +1045,58 @@ dialog:has(.attributes){width:min(610px,95vw);max-height:96dvh;padding:0;overflo
 }
 .desktop #deathRecap:after{content:"   [K]";color:var(--pale)}
 dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
-.liveRecap header{display:flex;align-items:center;gap:1em;position:sticky;top:0;background:#153454;padding:.45em 1em;border-bottom:1px solid #f7dda060;font-size:clamp(12px,3vw,16px)}
+.liveRecap header{z-index:1;display:flex;align-items:center;gap:1em;position:sticky;top:0;background:#153454;padding:.45em 1em;border-bottom:1px solid #f7dda060;font-size:clamp(12px,3vw,16px)}
 .liveRecap h2{font:1.4em Display;margin:0 auto 0 0}
 .liveRecap button{font-size:1.5em;width:1.8em;height:1.8em;margin:0;padding:0}
 .combat-log details{grid-column:1/-1;min-width:0;background:#071e37bb}
 .combat-log summary{cursor:pointer;text-align:center;color:var(--gold);padding:.7em}
 .recap{padding:1em;color:var(--pale);font-size:clamp(12px,2.6vw,16px);font-variant-numeric:tabular-nums}
-.recapStats,.damageKey{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
-.recapStats strong{display:block;font-size:1.6em;color:#fff;margin:.1em 0}
-.recap .physical{color:#ff9586}
-.recap .magic{color:#a7afff}
-.recap .true{color:#fff1c8}
-.damageBar{display:flex;height:.44em;margin:.55em 0}
-.damageBar i{background:currentColor}
+.respawning #status>span:first-child::before{
+  content:'';display:inline-block;vertical-align:middle;margin-right:.38em;width:1.24em;height:1.24em;
+  background:conic-gradient(#ffe5a8 var(--remaining),#65809a80 0);
+  -webkit-mask:url(assets/recap-ring.png) center/contain no-repeat;mask:url(assets/recap-ring.png) center/contain no-repeat
+}
+.recapStats{display:flex;align-items:center;justify-content:space-evenly;gap:.5em;text-align:center}
+.damageDial{flex-shrink:0;position:relative;display:flex;flex-direction:column;justify-content:center;width:8.2em;aspect-ratio:1;background:url(assets/recap-dial.png) center/contain no-repeat}
+.damageDial:before{
+  content:'';position:absolute;inset:11.25%;background:var(--slices);
+  -webkit-mask:url(assets/recap-ring.png) center/contain no-repeat;mask:url(assets/recap-ring.png) center/contain no-repeat
+}
+.damageDial span{font-size:.78em;line-height:1.05}
+.recapStats strong{color:#fff}
+.damageDial strong{font-size:1.28em;margin-top:.08em}
+.damageKey,.recapTimes{display:grid;gap:.65em}
+.damageKey span{display:flex;align-items:center;gap:.4em}
+.damageKey i{width:.6em;height:.6em;transform:rotate(45deg);margin-right:.25em}
+.damageKey strong{margin-left:auto}
+.recapTimes{border-left:1px solid #8aaacc44;padding-left:1.4em}
+.recapTimes strong{display:block;font-size:1.25em;margin-top:.06em}
+.recap .physical{color:#ffb486}
+.recap .magic{color:#f0a6ec}
+.recap .true{color:#cfe9f7}
+.sources summary .damageBar{height:.66em;background:url(assets/recap-meter.png) center/100% 100%;padding:.13em;flex:1;order:1}
+.damageBar>span{display:flex;height:100%}
+.sources summary .recapName{flex:0 0 7.7em;min-width:0}
+.sources .recapName em{display:block;font-size:.78em;font-style:normal;color:var(--gold)}
+.sources .credited summary{background:#6f2530 url(assets/recap-killer.png) center/100% 100%;color:#fff6dc}
+.sources summary .recapUnit{width:2.2em;height:2.2em;flex:none;background:center/contain no-repeat}
+.recap .sources summary small,.recap .sources summary strong{order:2}
+.recap .sources summary small{min-width:2.6em;text-align:right}
+.recap .hitControls{display:flex;gap:2px}
+.recap .hitControls button{flex:1;font:inherit;height:auto;width:auto;margin:0;padding:.55em .2em;min-height:33px;border:1px solid #47627e;color:#d4deef;background:#0b2440}
+.recap .hitControls button[aria-pressed=true]{color:var(--gold);border-color:#d8b56d;background:#433e3a}
+.recap .hitCount{display:block;font-size:.9em;text-align:right;padding:.6em .4em}
+.recap .recapHit[hidden]{display:none}
+@media(max-width:520px){
+ .recapStats{gap:.35em}
+ .damageDial{width:min(7.9em,28vw)}
+ .damageKey span{gap:.25em}
+ .damageKey i{margin-right:.1em;width:.45em;height:.45em}
+ .damageKey,.recapTimes{font-size:.94em}
+ .recapTimes{padding-left:.44em}
+ .sources summary .damageBar{min-width:2.5em}
+ .sources summary .recapName{flex-basis:6.8em}
+}
 .liveRecap .sources details{scroll-margin-top:3.8em}
 .sources{display:grid;gap:.35em;margin:1em 0}
 .sources summary,.sources .recapAction{display:flex;align-items:center;gap:.55em;min-height:2.8em;padding:.3em .65em;text-align:left;overflow-wrap:anywhere}
@@ -1065,14 +1104,14 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
 .sources summary::-webkit-details-marker{display:none}
 .sources summary::before{content:'›';font-size:1.45em;color:var(--gold)}
 .sources details[open] summary::before{transform:rotate(90deg)}
-.sources summary:is(:hover,:focus-visible),.sources details[open] summary{background:#477aa36b}
+.sources summary:is(:hover,:focus-visible),.sources details[open] summary{background-color:#477aa36b;box-shadow:inset 0 0 0 1px #facf8566}
 .sources strong{min-width:3.2em;color:white;text-align:right}
 .sources summary small,.recapAction span:last-of-type{margin-left:auto;white-space:nowrap;color:#b6d4ee}
 .recap .sources img{width:2.2em;height:2.2em;border:1px solid #e2cd99;border-radius:50%;flex:none}
 .sources .recapAction{padding-left:1.85em;background:#04152b88;border-bottom:1px solid #8cb0cc33}
 .recapAction small{display:block}
 .recapHit{display:grid;grid-template-columns:4.3em 1fr 1.45fr 3.5em;gap:.3em;text-align:left;align-items:center;border-top:1px solid #8cb0cc33;padding:.62em .3em;overflow-wrap:anywhere}
-.sources+.recapHit{color:var(--gold);background:#c28e3021}
+.hitCount+.recapHit{color:var(--gold);background:#c28e3021}
 .recapHit strong{text-align:right}
 .recapHit .critical{display:block;color:var(--gold)}
 @media(max-width:480px){.recap{padding:.7em .35em}.recapHit{grid-template-columns:4em 1fr 1.2fr 3em}}

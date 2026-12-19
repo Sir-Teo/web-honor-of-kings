@@ -1,10 +1,11 @@
+import {respawnSeconds} from './respawn.js'
 import {destination} from './lu-bu.js'
 
 export const reviveDelay=2
 export const sanctuaryReady=(u,t)=>u.defenseItems?.has(1337)&&(u.revives||0)<2&&!(u.reviveReady>t)
 export function sanctuaryStatus(u,t){
   const left=2-(u.revives||0)
-  if(u.sanctuary)return 'Reviving · '+Math.ceil(u.deadUntil-t)+'s'
+  if(u.sanctuary)return 'Reviving · '+respawnSeconds(u.deadUntil,t)+'s'
   if(!left)return 'No revives left'
   return (u.reviveReady>t?Math.ceil(u.reviveReady-t)+'s':'Ready')+' · '+left+'/2'
 }
