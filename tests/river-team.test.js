@@ -1,3 +1,5 @@
+import {riverPhase,riverTick} from '../web/river.js'
+import {open} from '../web/nav.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
@@ -111,4 +113,71 @@ test('An enemy fighting in fog does not trigger a rally without vision',()=>{
   g.time++
   organizeRiver(g)
   assert.equal(g.riverTeams[0],null)
+})
+
+test('both junglers escape boss slams through walkable ground and stay outside until impact',()=>{
+  for(const id of ['overlord','tyrant','storm'])for(const hz of [15,30,60]){
+    let tried=0
+    for(let i=0;i<12;i++){
+      const g=new Match(heroes[0]),b=g.units.find(u=>u.buff===id)
+      const u=g.heroes.find(h=>h.team===i%2&&h.hero.lane==='Jungle')
+      g.time=b.deadUntil
+      riverPhase(g);riverTick(g,b,0);g.time+=4
+      const x=b.x+4*Math.cos(i*Math.PI/6),y=b.y+4*Math.sin(i*Math.PI/6)
+      if(!open(x,y))continue
+      tried++
+      Object.assign(u,{x,y,camp:b})
+      Object.assign(b,{aggro:u,slam:g.time})
+      riverTick(g,b,0)
+      for(let k=1;k<=hz;k++){
+        g.time=b.spellAt+k/hz
+        const start={x:u.x,y:u.y}
+        g.bot(u,1/hz)
+        assert.ok(open(u.x,u.y))
+        assert.ok(Math.hypot(u.x-start.x,u.y-start.y)<=u.speed/hz+.001)
+        riverTick(g,b,1/hz)
+      }
+      assert.ok(b.impact.hit)
+      assert.equal(u.stun,0,id+' at '+hz+' Hz, angle '+i)
+      assert.equal(u.hp,u.max)
+      assert.equal(u.camp,b)
+      g.time+=1/hz
+      g.bot(u,1/hz)
+      assert.equal(u.dodge,null)
+    }
+    assert.ok(tried>=4)
+  }
+})
+
+test('a slow prevents a full escape and the player remains in control during the slam',()=>{
+  const {g,j,b,p}=setup()
+  Object.assign(j,{x:b.x,y:b.y+2,slow:g.time+2})
+  Object.assign(p,{x:j.x,y:j.y})
+  Object.assign(b,{aggro:j,slam:g.time})
+  riverTick(g,b,0)
+  const bot=g.bot.bind(g)
+  g.bot=(u,dt)=>{if(u===j)bot(u,dt)}
+  g.wave=Infinity
+  for(let i=0;i<31;i++)g.tick(1/30)
+  assert.ok(j.stun>g.time&&p.stun>g.time)
+  assert.ok(Math.hypot(j.x-p.x,j.y-p.y)>2)
+  assert.equal(p.x,b.impact.x)
+  assert.equal(p.y,b.impact.y)
+})
+
+test('a jungler can steal a visible contested boss between orders but cannot bypass Smite cooldown',()=>{
+  const {g,j,e,b}=setup()
+  j.camp=null
+  Object.assign(e,{x:b.x,y:b.y+2})
+  Object.assign(b,{aggro:e,hp:450,slam:g.time})
+  riverTick(g,b,0)
+  j.commonReady=g.time+.2
+  g.bot(j,.03)
+  assert.ok(b.hp)
+  g.time+=.21
+  g.bot(j,.03)
+  assert.equal(b.hp,0)
+  assert.equal(b.impact,null)
+  assert.equal(g.vanguards[j.team],2)
+  assert.ok(j.commonReady>g.time)
 })

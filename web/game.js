@@ -2,7 +2,7 @@ import {monsterContact} from './monster-motion.js'
 import {skillCooldown} from './skill-cooldown.js'
 import {basePower,strike,adjustedDamage} from './strikes.js'
 import {advanceVote} from './surrender.js'
-import {organizeRiver,riverOrder,riverTarget} from './river-team.js'
+import {organizeRiver,riverOrder,riverTarget,evadeSlam} from './river-team.js'
 import {maxLevel,maxRank,skillOrder,defaultOrder,nextSkill,xpNeeded} from './skill-order.js'
 import {recallDuration} from './recall.js'
 import {combatNumber} from './combat-text.js'
@@ -1106,6 +1106,15 @@ export class Match{
     if(this.portal.owner===u&&botPortal(this,u))return
     const t=this.time
     if(u.hero){
+      // A nearby jungler can secure a contested pit between team orders.
+      if(u.common==='smite'&&!u.recall&&canUseCommon(this,u)){
+        for(const b of this.bosses){
+          const distance=dist(u,b)
+          if(b.hp&&distance<=commonSkills.smite.radius&&b.hp<=smiteThreshold(u,b,t)&&
+            !this.concealed(b,u.team)&&this.useCommon(u,{...dir(u,b),distance}))return
+        }
+      }
+      if(evadeSlam(this,u,dt))return
       if(u.recall){
         if(u.hero.id===167&&!u.nimbus&&u.recall-t<recallDuration-.3)this.toggleRecall(u)
         return
@@ -1150,10 +1159,10 @@ export class Match{
         return
       }
     }
-    const hunt=call?.objective?.boss?call.objective:u.camp
-    if(hunt&&u.common==='smite'&&hunt.hp<=smiteThreshold(u,hunt,t)){
+    const hunt=u.camp
+    if(hunt&&!hunt.boss&&u.common==='smite'&&hunt.hp<=smiteThreshold(u,hunt,t)){
       const aim={...dir(u,hunt),distance:dist(u,hunt)}
-      if(aim.distance<=7&&this.useCommon(u,aim))return
+      if(aim.distance<=commonSkills.smite.radius&&this.useCommon(u,aim))return
     }
     let holding=false
     // Hold the outer tower until the first wave catches up. Still defend close dives.

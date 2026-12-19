@@ -1,3 +1,4 @@
+import {travel} from './nav.js'
 import {bossName} from './river.js'
 import {dist} from './kits.js'
 import {activeCall,liveCall} from './signals.js'
@@ -82,4 +83,46 @@ export function riverTarget(g,u,order){
     if(threat)return threat
   }
   return dist(u,b)<=14?b:null
+}
+
+// Probe the same collision grid and wall sliding as normal movement. Among
+// similarly short escapes, favor staying in attack range on the safe side.
+function escapeHeading(u,b,zone){
+  let best=-Infinity,heading
+  const away=Math.atan2(u.y-zone.y,u.x-zone.x)
+  for(let i=0;i<24;i++){
+    const angle=away+i*Math.PI/12
+    const v={x:Math.cos(angle),y:Math.sin(angle)}
+    const probe={x:u.x,y:u.y}
+    let steps=0
+    while(steps<24&&dist(probe,zone)<zone.radius+.35){
+      travel(probe,v,.3)
+      steps++
+    }
+    const gap=dist(probe,zone)-zone.radius
+    const score=(gap>0?10:gap)-steps*.3-Math.max(0,dist(probe,b)-u.range)*.18
+    if(score>best){best=score;heading=v}
+  }
+  return heading
+}
+
+export function evadeSlam(g,u,dt){
+  for(const b of g.bosses){
+    const zone=b.impact
+    if(!b.hp||!zone||zone.hit||zone.at<g.time||dist(u,zone)>zone.radius+.5)continue
+    if(u.invulnerable>zone.at||u.recall&&u.recall<zone.at||!inSight(g,zone,u.team))continue
+    if(dist(u,zone)>zone.radius+.15){
+      // Don't immediately path back into the warning to resume combat.
+      const call=activeCall(g,u)
+      const engaged=call?call.objective===b:u.camp===b||riverOrder(g,u)?.objective===b
+      if(!u.recall&&!u.retreat&&engaged&&dist(u,b)<=u.range)g.attack(u,b)
+      return true
+    }
+    if(u.dodge?.zone!==zone||u.dodge.recheck<=g.time)
+      u.dodge={zone,heading:escapeHeading(u,b,zone),recheck:g.time+.2}
+    g.walk(u,u.dodge.heading,dt)
+    return true
+  }
+  u.dodge=null
+  return false
 }
