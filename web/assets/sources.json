@@ -2227,6 +2227,26 @@
     "key": "a9106469db4cda9c",
     "sha256": "17e61fc1e3a7ec0639672d1b890ba5c4eec410432b27f865704f631233dca1b8"
   },
+  "overlord-buff/Mesh": {
+    "key": "d755ac7aa5249174",
+    "sha256": "3015b35d357a1b69525034b6acd4c573a29f2291b97d90dcf95d10964fb94173"
+  },
+  "overlord-buff/Material": {
+    "key": "9f1761436d9ffa81",
+    "sha256": "00eb696145a0aeaa570541e0c570dc816167d610155e0d013db257c4cc1e77ea"
+  },
+  "overlord-buff/Texture2D": {
+    "key": "de45e7878c2befef",
+    "sha256": "eaa2e511bcaebfa1623e7113fc96deb085d08cfc7cd0579662ff74881d392785"
+  },
+  "overlord-buff/prefab": {
+    "key": "8d15f8ddff8c8e94",
+    "sha256": "65a9c76a504db7eee512e53be9dfa27be09e64cc682c3f6b9c553d86d559becb"
+  },
+  "overlord-buff-body.png": {
+    "key": "dea20fdc4caeef16",
+    "sha256": "f14458e0a2f7765121dd817d6c54542f0a57b20193d6ec26d127cd90dfc77745"
+  },
   "garuda/dart/Mesh": {
     "key": "866f5b40145d2168",
     "sha256": "e25490e3de091798a79542124cdef7d8f6045fa50551b5866a83a9639dbd257b"

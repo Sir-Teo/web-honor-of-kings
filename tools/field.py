@@ -1,5 +1,6 @@
 from garuda import export_feathers
 from hou_yi import export_bow
+from overlord import export_overlord_buff
 from winter import export_winter
 from luban import export_luban
 from recall import export_recall
@@ -20,6 +21,7 @@ def export_field():
     export_luban()
     export_winter()
     export_bow()
+    export_overlord_buff()
     export_feathers()
     # ChooseBranch map and selected, allied and enemy lane markers.
     for name,keys in {
