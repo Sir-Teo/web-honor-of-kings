@@ -87,6 +87,7 @@ export function activateRoam(g,u){
     case 'Rescue':
       for(const h of allies){
         h.rescuer=u
+        h.rescueItem=u.roam.id
         h.rescue=240*scale(u)+.1*u.max
         h.rescueUntil=t+4
         g.effect('ring',h,h,'#ffe985',.5,2)
@@ -100,16 +101,17 @@ export function activateRoam(g,u){
       }
       u.stars=(u.stars??2)-1
       u.nextStar??=t+recharge
-      u.link={ally,life:ally.life,next:t+.5,left:10}
+      u.link={ally,life:ally.life,next:t+.5,left:10,item:u.roam.id}
       break
     }
     case 'Rally':
       u.rallyStart=t
       u.rallyEnd=t+5
+      u.rallyItem=u.roam.id
       g.effect('ring',u,u,'#dcaaff',.5,8)
       break
     case 'Mirror Domain':
-      u.mirror={next:t,end:t+2,hit:false}
+      u.mirror={next:t,end:t+2,hit:false,item:u.roam.id}
       pulse(g,u)
       break
   }
@@ -153,6 +155,7 @@ function ongoing(g,u){
   if(u.rallyEnd>t&&u.hp){
     for(const a of nearby(g,u)){
       a.rallyUntil=u.rallyEnd
+      a.rallySource=u.rallyItem
       a.rallyFrom=u.rallyStart
       a.rallyRate=scale(u)*Math.min(1,(t-u.rallyStart)/2)
     }

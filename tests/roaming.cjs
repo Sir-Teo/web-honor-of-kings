@@ -78,6 +78,8 @@ async function main(){
       else await p.keyboard.press('y')
       await p.waitForSelector('#roam.cool')
       assert.ok(await p.evaluate(()=>game.heroes.filter(h=>h.rescue>0).length>1))
+      await p.waitForSelector('#buffs [data-effect=rescue]')
+      assert.match(await p.getAttribute('#buffs [data-effect=rescue]','aria-label'),/Rescue · \d+ shield/)
       await p.waitForFunction(()=>world.children.filter(m=>m.name==='raylang_guanyu_m37_sea_01'&&m.visible).length>1)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/rescue-'+width+'.jpg'})
       assert.deepEqual(errors,[])

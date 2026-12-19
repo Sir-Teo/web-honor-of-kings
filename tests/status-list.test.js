@@ -4,8 +4,11 @@ import {existsSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {heroes,skillImage} from '../web/heroes.js'
 import {statusList} from '../web/status-list.js'
-import {items,indexOf} from '../web/equipment.js'
+import {items,indexOf,purchase} from '../web/equipment.js'
 import {castDaji,captivatePenalty} from '../web/daji.js'
+import {activateRoam,roamTick} from '../web/roaming.js'
+import {startHunt,huntTick} from '../web/hunting.js'
+import {chargeImpact} from '../web/arthur.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
 const find=(g,key)=>statusList(g).find(e=>e.key===key)
@@ -74,4 +77,64 @@ test('stacked effects keep distinct keys and retain their own clocks',()=>{
   assert.deepEqual(statusList(g).map(e=>e.end),[4,5,3])
   g.time=4
   assert.deepEqual(statusList(g).map(e=>e.label),['Dew 1s'])
+})
+
+test('Rescue shows the remaining shield and keeps the source item across a swap',()=>{
+  const g=new Match(hero(169)),[p,a]=g.heroes
+  Object.assign(a,{gold:10000,x:p.x,y:p.y})
+  assert.ok(purchase(a,indexOf(1721)))
+  assert.ok(activateRoam(g,a))
+  assert.ok(purchase(a,indexOf(1737)))
+  const shield=find(g,'rescue')
+  assert.equal(shield.icon,items[indexOf(1721)].icon)
+  assert.equal(shield.end,4)
+  g.hurt(g.heroes[5],p,100,false,true)
+  assert.equal(find(g,'rescue').label,'Rescue · '+Math.ceil(p.rescue)+' shield')
+  assert.notEqual(find(g,'rescue').label,shield.label)
+  g.hurt(g.heroes[5],p,p.rescue,false,true)
+  assert.equal(find(g,'rescue'),undefined)
+})
+
+test('Starburst shows the same remaining pulses at both ends until the link breaks',()=>{
+  const g=new Match(hero(169)),[p,a]=g.heroes
+  Object.assign(a,{gold:10000,x:p.x,y:p.y})
+  p.hp=200
+  assert.ok(purchase(a,indexOf(1725)))
+  assert.ok(activateRoam(g,a))
+  g.time=1.5
+  roamTick(g,0)
+  const effect=find(g,'starburst')
+  assert.equal(effect.end,5)
+  assert.equal(effect.label,'Starburst ×7')
+  assert.equal(effect.icon,items[indexOf(1725)].icon)
+  assert.deepEqual(effect,find({...g,player:a},'starburst'))
+  p.x+=18
+  roamTick(g,0)
+  assert.equal(find(g,'starburst'),undefined)
+})
+
+test('Holy Mark, Crimson slow, true damage and Hunter can end independently',()=>{
+  const g=new Match(hero(169)),p=g.player,enemy=g.heroes[5]
+  enemy.hero=hero(166)
+  chargeImpact(g,enemy,p)
+  assert.equal(find(g,'holyMark').end,5)
+  Object.assign(p,{chill:2,chillStacks:2,burn:{next:.8,left:2}})
+  Object.assign(enemy,{common:'smite',gold:5000})
+  assert.ok(purchase(enemy,indexOf(1533)))
+  startHunt(g,enemy,p)
+  check(statusList(g))
+  assert.equal(find(g,'crimsonSlow').end,2)
+  assert.equal(find(g,'crimsonBurn').end,1.8)
+  assert.equal(find(g,'huntBurn').end,2)
+  g.time=1
+  huntTick(g,p)
+  assert.equal(find(g,'huntBurn').label,'Hunt ×2')
+  g.time=2
+  huntTick(g,p)
+  assert.equal(find(g,'huntBurn'),undefined)
+  assert.equal(find(g,'crimsonSlow'),undefined)
+  assert.equal(find(g,'crimsonBurn'),undefined)
+  assert.equal(find(g,'holyMark').negative,true)
+  g.time=5
+  assert.equal(find(g,'holyMark'),undefined)
 })

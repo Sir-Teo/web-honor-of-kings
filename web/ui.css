@@ -1371,7 +1371,7 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
 #buffs [data-effect] b{grid-column:2;font-weight:normal;margin-left:.4em;white-space:nowrap}
 #buffs [data-effect] b:only-of-type{grid-row:1 / span 2}
 [data-effect=azure] img{filter:hue-rotate(161deg)}
-:is([data-effect=crimson],[data-effect=crimsonSlow]) img{filter:hue-rotate(-35deg)}
+[data-effect^=crimson] img{filter:hue-rotate(-35deg)}
 #buffs .reading{outline:2px solid var(--gold);outline-offset:1px}
 #buffs .ended{filter:grayscale(1);opacity:.75}
 #buffs.compact{flex-flow:row wrap;align-content:flex-start;justify-content:center;gap:4px}

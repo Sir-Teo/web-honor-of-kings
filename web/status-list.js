@@ -41,6 +41,12 @@ for(const h of heroes){
 const skill=(id,i='p')=>skills.get(id+'-'+i)
 const shadow=source('Gao Changgong · Shadow','skills/153-3',shadowInfo)
 const common=key=>source('Common skill · '+commonSkills[key].name,'skills/common-'+key,commonSkills[key].description)
+// Roaming effects can outlive a quick equipment swap. Keep the icon from
+// the cast and describe the active part of the equipment on either ally.
+function roaming(id,detail){
+  const item=itemIndex.get(id),skill=item.roam.skill
+  return {name:item.name+' · '+skill.name,icon:item.icon,detail:detail||skill.text}
+}
 
 // Each entry has a stable identity even when its label or icon changes.
 // Only expose effects the player can feel. Never include a hidden caster's
@@ -66,6 +72,21 @@ export function statusList(g,{movement='Steer',castLock}={}){
   timed('crimson','Crimson',source('Crimson Golem','map-golem','Basic hits burn the target and stack a slow twice. Towers and crystals are unaffected.'),'crimson')
   if(p.chill>t)add('crimsonSlow','Slow −'+15*p.chillStacks+'% · '+left(p.chill),
     source('Crimson Golem','map-golem','Crimson slows you by 15% per stack, up to two stacks.'),p.chill,'',true)
+  if(p.burn?.left){
+    const end=p.burn.next+(p.burn.left-1)
+    if(end>t)add('crimsonBurn','Burn ×'+p.burn.left,source('Crimson Golem','map-golem',
+      'Take true damage each second. Further basic hits refresh the burn.'),end,'',true)
+  }
+  if(p.hunters?.size){
+    let pulses=0,end=t
+    for(const h of p.hunters.values()){
+      if(h.life!==p.life||!h.left)continue
+      pulses+=h.left
+      end=Math.max(end,h.next+(h.left-1)*.5)
+    }
+    if(pulses)add('huntBurn','Hunt ×'+pulses,source('Jungle equipment · Hunter','items/1511',
+      'You take damage every half second. Further hits refresh the burn. The count shows the remaining hits.'),end,'',true)
+  }
   timed('reign','Reign',source(p.darkReign?'Dark Tyrant':'Tyrant',p.darkReign?'notify-tyrant-dark':'notify-tyrant','Hitting an enemy triggers chain lightning once every 3s. It deals extra damage to non-heroes.'),'reign')
   timed('stormUntil','Storm',source('Tempest Dragon','notify-storm','Gain a shield that refreshes out of combat. Lightning slows nearby enemies and deals true damage.'),'stormUntil')
   timed('primalUntil','Primal Bond',source('Dark river boss','notify-overlord-dark','Deal 60% less damage to river bosses.'),'primalUntil',true)
@@ -94,7 +115,14 @@ export function statusList(g,{movement='Steer',castLock}={}){
     add(key,label+' '+left(p[key]),effect,p[key],'',negative)
   }
   timed('imperil','Imperil',source('Mortal Punisher or Venomous Staff','items/11210','Healing received is reduced by 35%.'),'',true)
-  timed('rallyUntil','Rally',source('Roaming · Rally','items/1723','Gain movement speed from an ally’s Rally. Combat reduces the bonus.'))
+  if(p.rescue>0&&p.rescueUntil>t)add('rescue','Rescue · '+Math.ceil(p.rescue)+' shield',
+    roaming(p.rescueItem??1724),p.rescueUntil)
+  const link=p.link||g.heroes.find(h=>h.team===p.team&&h.link?.ally===p&&h.link.life===p.life)?.link
+  if(link?.left)add('starburst','Starburst ×'+link.left,roaming(link.item??1747,
+    'The link restores HP and mana to both allies every half second. Moving too far apart breaks it.'),
+    link.next+(link.left-1)*.5)
+  if(p.rallyUntil>t)timed('rallyUntil','Rally',roaming(p.rallySource??1723))
+  if(p.mirror?.end>t)add('mirror','Mirror Domain',roaming(p.mirror.item??1737),p.mirror.end)
   timed('mirrorUntil','Revealed',source('Roaming · Mirror Domain','items/1737','A revealing wave slows you and exposes your location.'),'',true)
   timed('guardUntil','Intimidate',common('intimidate'))
   timed('weakenedUntil','Weakened',source('Intimidate','skills/common-intimidate','Deal '+(p.weakness??.25)*100+'% less damage.'),'',true)
@@ -117,12 +145,21 @@ export function statusList(g,{movement='Steer',castLock}={}){
   if(p.guardHeal)add('guardian','Guardian',gear(1347),p.guardHeal.at+3)
   if(p.jungle?.limit){
     const item=p.bag.map(i=>items[i]).find(i=>i.jungle)
-    if(item)add('hunter','Hunter '+p.hunts+'/'+p.jungle.limit,item)
+    if(item){
+      const {amount,stat,tier}=p.jungle
+      const bonus={attack:'physical attack',health:'max HP',magic:'magic attack'}[stat]
+      const extra=tier===3?' and 0.2% cooldown reduction':''
+      add('hunter','Hunter '+p.hunts+'/'+p.jungle.limit,{...item,
+        detail:'Each nearby monster kill adds '+amount+' '+bonus+extra+'. Your hits burn monsters and enemy heroes for 2s.'})
+    }
   }
 
   // Outgoing effects follow the hero's kit. Incoming marks keep the
   // originating skill, even if the hero has since left the player's sight.
   timed('charge','Charge',skill(166,0))
+  if(p.holyMark?.until>t)add('holyMark','Holy Mark '+left(p.holyMark.until),{...skill(166,0),
+    detail:'Arthur’s hits deal extra magic damage equal to 1% of your max HP. Arthur and his allies move 10% faster near you.'},
+    p.holyMark.until,'',true)
   timed('whirlUntil','Whirl',skill(166,1))
   timed('nextBolt','Extra bolt',skill(174,1))
   timed('vaultSpeed','Attack speed',skill(174,2))
