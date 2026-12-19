@@ -21,6 +21,8 @@ export function snapshot(g,finished=Date.now()){
     towers:[0,1].map(team=>g.defenses.filter(d=>d.kind==='tower'&&d.team!==team&&!d.hp).length),
     heroes:g.heroes.map(u=>({
       hero:u.hero.id,lane:u.hero.lane,team:u.team,level:u.level,bag:u.bag.map(i=>items[i].id),
+      buildLog:u.buildLog?.map(({at,action,item,gold,used,bag})=>
+        [at,action,items[item].id,gold,used.map(i=>items[i].id),bag.map(i=>items[i].id)]),
       value:wealth(u),common:u.common,ranks:u.ranks.slice(),arcana:u.arcana?.slice(),
       damageTo:Object.entries(u.damageTo).map(([id,split])=>[Number(id),...split]),
       kills:u.kills,deaths:u.deaths,assists:u.assists,
@@ -84,8 +86,29 @@ function restorePayouts(e){
 
 // Reports saved before individual hero details are still readable. Do not
 // substitute today's defaults for unknown spells, ranks or Arcana.
-function details(h){
+function details(h,end){
   const info={}
+  if(h.buildLog!=null){
+    let previous=0
+    const itemIndex=id=>{
+      const i=indexOf(id)
+      check(i>=0)
+      return i
+    }
+    const slots=list=>{
+      check(Array.isArray(list)&&list.length<=6)
+      return list.map(itemIndex)
+    }
+    check(Array.isArray(h.buildLog))
+    info.buildLog=h.buildLog.map(row=>{
+      check(Array.isArray(row)&&row.length===6)
+      const [at,action,id,gold,used,bag]=row
+      check(Number.isInteger(at)&&at>=previous&&at<=end)
+      check(['buy','upgrade','swap','sell','convert'].includes(action)&&Number.isSafeInteger(gold))
+      previous=at
+      return {at,action,item:itemIndex(id),gold,used:slots(used),bag:slots(bag)}
+    })
+  }
   if(typeof h.common==='string'&&Object.hasOwn(commonSkills,h.common))info.common=h.common
   if(Array.isArray(h.ranks)&&h.ranks.length===3&&h.ranks.every((n,i)=>
     Number.isInteger(n)&&n>=0&&n<=(i===2?3:6)))info.ranks=h.ranks.slice()
@@ -110,7 +133,7 @@ export function restoreReport(record){
   const heroes=record.heroes.map(h=>{
     check(h.bag.length<=6)
     const bag=h.bag.map(id=>indexOf(id)).filter(i=>i>=0)
-    return {...details(h),hero:assigned(hero(h.hero),h.lane),team:team(h.team),bag,level:number(h.level),value:number(h.value),
+    return {...details(h,time),hero:assigned(hero(h.hero),h.lane),team:team(h.team),bag,level:number(h.level),value:number(h.value),
       kills:number(h.kills),deaths:number(h.deaths),assists:number(h.assists),
       damage:number(h.damage),taken:number(h.taken),healing:number(h.healing??0),structureDamage:number(h.structureDamage)}
   })

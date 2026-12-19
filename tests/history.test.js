@@ -5,7 +5,7 @@ import {assigned,positions} from '../web/lanes.js'
 import {heroes,draftPool} from '../web/heroes.js'
 import {wealth,mvp} from '../web/match-ui.js'
 import {draftFromReport,snapshot,restoreReport,recordMatch,recent,limit,sessionOnly} from '../web/history.js'
-import {items} from '../web/equipment.js'
+import {items,indexOf,purchase,sell,spentSanctuary} from '../web/equipment.js'
 
 function match(){
   const g=new Match(heroes[0])
@@ -153,4 +153,47 @@ test('history with duplicate heroes or impossible bot lanes cannot seed a draft'
   assert.equal(draftFromReport(restoreReport(data)),null)
   data.heroes[1]=data.heroes[2]
   assert.equal(draftFromReport(restoreReport(data)),null)
+})
+
+test('build history preserves duplicate components, actual gold changes, swaps and conversions',()=>{
+  const g=new Match(heroes[0]),p=g.player
+  p.gold=20000
+  assert.ok(purchase(p,1)&&purchase(p,1))
+  p.roamClock=45.9
+  assert.ok(purchase(p,indexOf(1121)))
+  assert.ok(sell(p,0))
+  assert.equal(sell(p,0),false)
+  assert.ok(purchase(p,indexOf(1426)))
+  assert.equal(purchase(p,indexOf(1423)),false)
+  p.roamClock=g.time=346
+  assert.ok(purchase(p,indexOf(1423)))
+  assert.ok(purchase(p,indexOf(1337)))
+  spentSanctuary(p)
+  g.winner=0
+  const data=snapshot(g)
+  assert.equal(data.heroes[0].buildLog[2][2],1121)
+  const restored=restoreReport(JSON.parse(JSON.stringify(data))).player
+  assert.deepEqual(restored.buildLog,p.buildLog)
+  const log=restored.buildLog
+  assert.deepEqual(log.map(e=>e.action),['buy','buy','upgrade','sell','buy','swap','buy','convert'])
+  assert.deepEqual(log[1].bag,[1,1])
+  assert.deepEqual(log[2],{at:45,action:'upgrade',item:indexOf(1121),gold:-350,used:[1,1],bag:[indexOf(1121)]})
+  assert.equal(log[3].gold,510)
+  assert.equal(log[5].gold,0)
+  assert.deepEqual(log.at(-1).bag,[indexOf(1423),indexOf(1349)])
+  assert.equal(log.reduce((gold,e)=>gold+e.gold,20000),p.gold)
+  delete data.heroes[0].buildLog
+  assert.equal(restoreReport(data).player.buildLog,undefined)
+})
+
+test('saved build events require known items, valid slots, actions and ordered times',()=>{
+  const data=snapshot(match())
+  const rows=data.heroes[0].buildLog
+  const [entry]=rows
+  for(const [i,value] of [[0,291],[1,'<b>'],[2,-1],[3,'100'],[4,[-1]],[5,Array(7).fill(entry[2])]]){
+    rows[0]=entry.with(i,value)
+    assert.throws(()=>restoreReport(data))
+  }
+  rows.splice(0,1,entry.with(0,1),entry)
+  assert.throws(()=>restoreReport(data))
 })

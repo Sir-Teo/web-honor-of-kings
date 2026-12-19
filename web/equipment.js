@@ -229,6 +229,12 @@ export function preorder(u,id){
   return true
 }
 
+// Save the actual transaction. Repricing a recipe later would lose partial
+// component credit, exchanges and the positions of duplicate items.
+function logGear(u,action,item,gold,used=[]){
+  u.buildLog?.push({at:Math.floor(u.roamClock||0),action,item,gold,used,bag:u.bag.slice()})
+}
+
 export function purchase(u,i){
   const deal=quote(u,i)
   if(!deal?.affordable)return false
@@ -238,14 +244,17 @@ export function purchase(u,i){
   const slot=deal.swap?u.bag.indexOf(deal.used[0]):deal.keep.length
   deal.keep.splice(slot,0,i)
   equip(u,deal.keep)
+  logGear(u,deal.swap?'swap':deal.used.length?'upgrade':'buy',i,-deal.cost||0,deal.used)
   if(u.preorder&&(u.preorder===items[i].id||!quote(u,indexOf(u.preorder)).allowed))u.preorder=null
   return true
 }
 export const resale=i=>Math.floor(items[i].price*.6)
 export function sell(u,slot){
   if(!Number.isInteger(slot)||slot<0||slot>=u.bag.length)return false
-  u.gold+=resale(u.bag[slot])
+  const item=u.bag[slot]
+  u.gold+=resale(item)
   equip(u,u.bag.filter((_,i)=>i!==slot))
+  logGear(u,'sell',item,resale(item))
   return true
 }
 
@@ -254,6 +263,7 @@ export function spentSanctuary(u){
   if(slot<0)return
   bag[slot]=indexOf(1349)
   equip(u,bag)
+  logGear(u,'convert',bag[slot],0,[indexOf(1337)])
 }
 
 export function refreshGear(u){equip(u,u.bag)}
