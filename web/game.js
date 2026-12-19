@@ -1,3 +1,4 @@
+import {difficulty} from './difficulty.js'
 import {directionalDash} from './dash.js'
 import {recoverSwing} from './attack-motion.js'
 import {controlLock} from './control.js'
@@ -88,7 +89,7 @@ const buildings=u=>u.kind==='tower'||u.kind==='base'
 const attackRange=(u,t)=>u.hero?.id===112&&barrageReady(u)?barrageShape.reach:u.charge>t?chargeReach:u.hero?.id===538?(spearForms[spearCount(u,t)]?.reach??u.range):u.empowered>t?(u.hero.id===129?dianReach(u):7):u.range+(u.daybreakUntil>t&&u.hero.range>4?1.25:0)
 const laneFor={'Clash Lane':0,'Mid Lane':1,'Farm Lane':2,Roaming:2,Jungle:0}
 export class Match{
-  constructor(pick,settings={},onSound=null,pool=heroes,botSpells){
+  constructor(pick,settings={},onSound=null,pool=heroes,botSpells,level=settings.difficulty){
     this.warnings=[]
     this.notes=[]
     this.timeShots=[];this.timeFields=[]
@@ -97,6 +98,7 @@ export class Match{
     this.combatLog=[];this.firstBlood=false
     this.onSound=onSound
     this.settings=settings
+    this.difficulty=difficulty(level)
     this.seed=12345
     this.time=0;this.units=[];this.scouts=[];this.fx=[];this.shots=[];this.sunArrows=[];this.oakBolts=[];this.judgments=[];this.feathers=[];this.fireballs=[];this.cinders=[];this.daggers=[];this.dajiShots=[];this.queue=[];this.score=[0,0];this.objectives=[];this.wave=firstWave;this.winner=null
     this.input={move:{x:0,y:0},attack:false,aim:null}

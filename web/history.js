@@ -1,3 +1,4 @@
+import {difficulty} from './difficulty.js'
 import {commonSkills} from './common.js'
 import {arcana,count} from './arcana.js'
 import {assigned} from './lanes.js'
@@ -17,7 +18,7 @@ export function snapshot(g,finished=Date.now()){
   if(g.winner===null)return null
   return {
     trend:g.trend.map(p=>p.slice()),
-    finished,winner:g.winner,time:g.time,score:[...g.score],player:g.player.hero.id,
+    difficulty:g.difficulty,finished,winner:g.winner,time:g.time,score:[...g.score],player:g.player.hero.id,
     towers:[0,1].map(team=>g.defenses.filter(d=>d.kind==='tower'&&d.team!==team&&!d.hp).length),
     heroes:g.heroes.map(u=>({
       hero:u.hero.id,lane:u.hero.lane,team:u.team,level:u.level,bag:u.bag.map(i=>items[i].id),
@@ -153,7 +154,7 @@ export function restoreReport(record){
     check(Array.isArray(p)&&p.length===3&&p[0]<=time)
     return p.map(number)
   })
-  return {trend,finished,winner:team(winner),time:number(time),score:pair(score),towers:pair(towers),
+  return {difficulty:difficulty(record.difficulty),trend,finished,winner:team(winner),time:number(time),score:pair(score),towers:pair(towers),
     player,heroes,objectives,combatLog}
 }
 
@@ -175,7 +176,7 @@ export function draftFromReport(report){
     return team===Math.floor(i/5)&&slot?.id===hero.id&&slot.lane===hero.lane
   }))return null
   const botSpells=Object.fromEntries(bots.filter(u=>u.common).map(u=>[u.hero.id,u.common]))
-  return {pick,assignment,pool,botSpells}
+  return {pick,assignment,pool,botSpells,difficulty:report.difficulty}
 }
 
 function read(){

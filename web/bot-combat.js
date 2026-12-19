@@ -1,3 +1,4 @@
+import {opponentLevel,reactionTime} from './difficulty.js'
 import {rocketSpeed,rocketRadius,sunRadius,oakSpeed,daggerSpeed,fireSpeed,cinderSpeed} from './projectiles.js'
 import {vaultPath} from './wukong.js'
 import {escapeHeading} from './river-team.js'
@@ -110,6 +111,7 @@ const timing={
   537:[null,[.12,25]]
 }
 export function leadAim(g,u,v,i,d){
+  if(opponentLevel(g,u)==='Easy')return
   const track=v.observed,id=u.hero.id,shot=timing[id]?.[i]
   if(!shot||!track?.speed||track.life!==v.life||g.time-track.at>.15||
     v.stun>g.time||g.concealed(v,u.team)||!d)return
@@ -141,7 +143,7 @@ export function evadeSpell(g,u,dt){
     const distance=Math.hypot(w.x-u.x,w.y-u.y)
     if(distance>w.radius+3||!inSight(g,w,u.team)){w.seen.delete(u);continue}
     if(!w.seen.has(u))w.seen.set(u,g.time)
-    if(g.time-w.seen.get(u)<.15||distance>w.radius+.5)continue
+    if(g.time-w.seen.get(u)<reactionTime(g,u)||distance>w.radius+.5)continue
     if(distance+(w.at-g.time)*u.speed<w.radius)continue
     if(!danger||w.at<danger.at)danger=w
   }
@@ -177,7 +179,7 @@ export function evadeProjectile(g,u,dt){
       seen.set(u,track)
     }
     track.last=g.time
-    if(g.time-track.start<.15||along>remaining||Math.abs(side)>width+.45)return
+    if(g.time-track.start<reactionTime(g,u)||along>remaining||Math.abs(side)>width+.45)return
     const contact=(along-(round?Math.sqrt(Math.max(0,width*width-side*side)):0))/speed
     if(contact<=0||contact>.48||u.invulnerable>g.time+contact||u.recall&&u.recall<g.time+contact)return
     // Keep the safety margin without letting a near miss mask a direct hit.
