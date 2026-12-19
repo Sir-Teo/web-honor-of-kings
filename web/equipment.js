@@ -56,7 +56,11 @@ const catalog=[
   ...[['Crimson Shadow',1711,[1721,1747,1723,1737]],['Guardian',1714,[1724,1725,1753,1754]]].flatMap(
     ([name,base,ids])=>ids.map((id,i)=>[id,name+' · '+['Redemption','Starspring','Howl','Radiance'][i],
       2080,{health:1200,swift:7.5},[base,1321],i+1])),
-  ...defenseItems,...weapons,...magicItems
+  ...defenseItems,...weapons,...magicItems,
+  // Append new equipment to preserve saved inventory and shop indices.
+  [1349,'Pearl of Origin',800,{armor:150,resist:150}],
+  [1239,'Splendor',2080,{vamp:12,magic:170,cdr:7.5},[1222,1214]],
+  [1242,'Enigma · Moon Goddess',3340,{vamp:12,magic:170,cdr:7.5},[1239,1349]],
 ]
 
 const acts=[
@@ -120,8 +124,10 @@ export function quote(u,i){
   const swapWait=sameBranch?Math.max(0,(u.swapReady||0)-(u.roamClock||0)):0
   const swap=sameBranch&&!swapWait
   const parts=(swap?[u.roam.id]:item.recipe).map(consume)
-  const allowed=(!(item.jungle||item.roam)||!keep.some(k=>items[k].roam||items[k].jungle))&&(!item.jungle||u.common==='smite')&&keep.length<6&&!(item.stats.move&&keep.some(k=>items[k].stats.move))
-  return {cost,keep,used,parts,swap,swapWait,allowed,affordable:allowed&&u.gold>=cost}
+  const needsPearl=item.id===1349||item.id===1242&&!used.includes(indexOf(1349))
+  const locked=needsPearl&&(u.roamClock||0)<1200
+  const allowed=!locked&&(!(item.jungle||item.roam)||!keep.some(k=>items[k].roam||items[k].jungle))&&(!item.jungle||u.common==='smite')&&keep.length<6&&!(item.stats.move&&keep.some(k=>items[k].stats.move))
+  return {cost,keep,used,parts,swap,swapWait,locked,allowed,affordable:allowed&&u.gold>=cost}
 }
 
 function equip(u,bag){
@@ -200,12 +206,20 @@ export function sell(u,slot){
   return true
 }
 
+export function spentSanctuary(u){
+  const bag=u.bag.slice(),slot=bag.indexOf(indexOf(1337))
+  if(slot<0)return
+  bag[slot]=indexOf(1349)
+  equip(u,bag)
+}
+
 export function refreshGear(u){equip(u,u.bag)}
 const plans={
   RoamTank:[1701,1714,1411,1422,1724,1325,1333,1323,1335,1324,1336,1347],
   RoamSupport:[1701,1711,1411,1423,1747,1226,1325,1231,1232],
   Jungle:[1511,1523,1411,1533,1425,1132,1136,1131,1325],
   Support:[1211,1411,1214,1226,1325,1231,1232,1222],
+  Angela:[1211,1411,1214,1423,1226,1224,1233,1232,1231,1239,1242],
   Mage:[1211,1411,1214,1423,1226,1224,1233,1232,1231,1240],
   Tank:[1311,1411,1325,1422,1331,1323,1335,1321,1333,1324,1336,1332],
   Marksman:[1111,1411,1121,1425,1133,1123,1136,1126,1155,1138],
@@ -221,6 +235,7 @@ export function autoBuy(u){
 // Final slots only. Quick buy walks recipes using the player's current inventory.
 function rolePlan(hero){
   if(hero.lane==='Roaming')return hero.role==='Tank'?'RoamTank':'RoamSupport'
+  if(hero.id===142)return 'Angela'
   return hero.id===537?'Mage':hero.role
 }
 const defaults={
@@ -228,6 +243,7 @@ const defaults={
   RoamSupport:[1747,1423,1226,1325,1231,1232],
   Jungle:[1533,1425,1132,1136,1131,1325],
   Support:[1423,1226,1325,1231,1232,1222],
+  Angela:[1423,1226,1233,1232,1231,1239],
   Mage:[1423,1226,1233,1232,1231,1240],
   Tank:[1422,1331,1335,1333,1336,1332],
   Marksman:[1425,1133,1136,1126,1155,1138],

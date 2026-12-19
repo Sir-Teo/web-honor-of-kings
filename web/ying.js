@@ -24,7 +24,7 @@ export const spearForms=[
 export const chargeLevel=(u,t)=>u.chargingAt==null?0:Math.min(1,(t-u.chargingAt)/1.5)
 export function beginCharge(g,u){
   const t=g.time
-  if(!u.hp||u.stun>t||u.silence>t||u.star?.returnAt>t||!u.ranks[1]||u.cd[1]>t||u.mana<u.hero.cost[1])return
+  if(!u.hp||u.moonUntil>t||u.stun>t||u.silence>t||u.star?.returnAt>t||!u.ranks[1]||u.cd[1]>t||u.mana<u.hero.cost[1])return
   u.chargingAt=t
   u.recall=0
 }

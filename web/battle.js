@@ -26,6 +26,7 @@ import {buildFor,recommend,purchase,items,indexOf} from './equipment.js'
 import {settings,save} from './lobby.js'
 import {equipment} from './shop.js'
 import {barrageReady} from './luban.js'
+import {moonguard,moonItem,moonCooldown} from './moonguard.js'
 import {activateRoam,roamCooldown,roamDuration} from './roaming.js'
 import {laneNames,summon,onPath} from './shadow.js'
 import {Match,unit,recoveryCooldown} from './game.js'
@@ -68,6 +69,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     <div id="stick"><img src="assets/stick.png"></div>
     <div id="skillWheel" aria-hidden="true" hidden><img src="assets/stick.png" alt=""><b>Cancel</b></div>
     <div id="cancelCast" hidden>Cancel</div>
+    <button id="moon" hidden data-key="N" aria-keyshortcuts="N" aria-label="Moonguard"><span></span></button>
     <button id="roam" hidden data-key="Y" aria-keyshortcuts="Y"><span></span></button>
     <div id="dock"><div id="castHint"></div>
     <div id="vitals"><img src="${art(pick)}" alt=""><div><strong></strong><div class="health"><span></span></div><div class="resource"><span></span></div></div></div>
@@ -247,6 +249,11 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   dialog.addEventListener('cancel',e=>{e.preventDefault();resume()},{signal})
   $('#score').onclick=showScores
   $('#pause').onclick=options;$('#shop').onclick=shop
+  const moon=$('#moon')
+  moon.onpointerup=e=>{
+    if(e.pointerType==='touch'&&!e.isPrimary&&moon.contains(document.elementFromPoint(e.clientX,e.clientY)))moon.click()
+  }
+  moon.onclick=()=>{if(moonguard(g,p))stopAim()}
   const roam=$('#roam')
   roam.onpointerup=e=>{
     if(e.pointerType==='touch'&&!e.isPrimary&&roam.contains(document.elementFromPoint(e.clientX,e.clientY)))roam.click()
@@ -505,6 +512,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     }
     if(k==='b')shop()
     if(k==='v'&&!quick.hidden)quick.click()
+    if(k==='n'&&!moon.hidden)moon.click()
     if(k==='y'&&!roam.hidden)roam.click()
     if(k==='t')shadow?.click()
     if(k==='f')recall.click()
@@ -706,6 +714,17 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     commonButton.classList.toggle('cool',remaining>0)
     const active=p.roam?.skill
     roam.hidden=!active
+    const guard=moonItem(p)
+    moon.hidden=!guard
+    if(guard){
+      moon.classList.toggle('paired',!!active)
+      moon.title=(desktop()?'N · ':'')+'Moonguard · Immune and unable to act for 1.5s'
+      moon.style.backgroundImage='url(assets/items/'+guard+'.png)'
+      const left=Math.max(0,(p.moonReady||0)-g.time)
+      cooldownRing(moon,left,moonCooldown)
+      moon.classList.toggle('cool',left>0)
+      moon.firstChild.textContent=Math.ceil(left)||''
+    }
     if(active){
       const seconds=roamCooldown(g,p)
       cooldownRing(roam,seconds,roamDuration(g,p))
@@ -724,7 +743,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     }
     $('#buffs').innerHTML=['azure','crimson','reign','stormUntil','primalUntil','wounded','dread','legacyUntil','enchant','hiddenUntil','fade'].filter(k=>p[k]>g.time)
       .map(k=>`<span class="${k}">${k==='hiddenUntil'?'Stealth':k==='legacyUntil'?'Legacy':k==='stormUntil'?'Storm':k==='primalUntil'?'Primal Bond':k} ${Math.ceil(p[k]-g.time)}s</span>`).join('')
-    for(const [key,label] of [['curtainUntil','Dark Curtain'],['imperil','Imperil'],['coldUntil','Cold Steel'],['shockUntil','Frost Shock'],['rallyUntil','Rally'],['mirrorUntil','Revealed'],['sprintUntil','Sprint'],['guardUntil','Intimidate'],['weakenedUntil','Weakened'],['rageUntil','Frenzy'],['charge','Charge'],['whirlUntil','Whirl'],['nextBolt','Extra bolt'],['shadowSpeed','Attack speed'],['vaultSpeed','Attack speed'],['stormStrike','Storm Strike']]){
+    for(const [key,label] of [['moonUntil','Moonguard'],['curtainUntil','Dark Curtain'],['imperil','Imperil'],['coldUntil','Cold Steel'],['shockUntil','Frost Shock'],['rallyUntil','Rally'],['mirrorUntil','Revealed'],['sprintUntil','Sprint'],['guardUntil','Intimidate'],['weakenedUntil','Weakened'],['rageUntil','Frenzy'],['charge','Charge'],['whirlUntil','Whirl'],['nextBolt','Extra bolt'],['shadowSpeed','Attack speed'],['vaultSpeed','Attack speed'],['stormStrike','Storm Strike']]){
       if(p[key]>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>${label} ${Math.ceil(p[key]-g.time)}s</span>`)
     }
     const warning=p.detected?'Revealed in '+Math.ceil(p.detected+3-g.time)+'s':

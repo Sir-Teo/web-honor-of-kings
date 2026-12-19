@@ -13,6 +13,8 @@ export const magicItems=[
   [1727,'Twilight Stream',2040,{magic:160,cdr:10,health:500},[1214,1221,1311]]
 ]
 export const magicNotes={
+  1239:'Moonguard · Become immune for 1.5s. You cannot move, attack or cast during this time. Cooldown 75s.',
+  1242:'Moonguard · Become immune and unable to act for 1.5s. Then gain 60% fading movement speed and recover 1,000 HP plus magic attack over 2s. Cooldown 75s.',
   1226:'Mana Spring · Restore 1.5% mana and 0.5% HP per second. At full mana, restore 1% HP instead.',
   1233:'Echo · A skill hit blasts the area for 140–280 magic damage plus 28% magic attack. Cooldown 5s.',
   1234:'Deep Freeze · Hits slow by 5–10% for 1.5s, stacking twice. Frostbite adds 75–150 magic damage plus 15% magic attack every 3s.',

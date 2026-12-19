@@ -79,6 +79,7 @@ function stats(g){
   if(p.auraDefense)list.push(['Guardian defenses','+'+Math.round(p.auraDefense)])
   if(p.auraSpeed)list.push(['Agility attack speed','+'+p.auraSpeed+'%'],['Agility cooldown reduction',p.auraSpeed*.75+'%'])
   if(p.jungle?.limit)list.push(['Jungle rewards',p.hunts+' / '+p.jungle.limit])
+  if(p.magicItems?.has(1239)||p.magicItems?.has(1242))list.push(['Moonguard',p.moonReady>g.time?Math.ceil(p.moonReady-g.time)+'s':'Ready'])
   if(p.magicItems?.has(1233))list.push(['Echo',p.echoReady>g.time?Math.ceil(p.echoReady-g.time)+'s':'Ready'])
   if(p.magicItems?.has(1234))list.push(['Frostbite',p.frostbiteReady>g.time?Math.ceil(p.frostbiteReady-g.time)+'s':'Ready'])
   if(p.magicItems?.has(1727))list.push(['Purge',(p.purgeUntil>g.time?p.purgeStacks:0)+' / 6'])

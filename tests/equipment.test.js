@@ -188,6 +188,7 @@ test('every catalogue item can be preordered with incremental income at full rec
   for(const item of items){
     const p=shopper()
     p.gold=0
+    p.roamClock=1200 // Pearl of Origin becomes purchasable at 20:00.
     if(item.jungle)p.common='smite'
     assert.ok(preorder(p,item.id),item.name)
     for(let gold=25;gold<item.price+25;gold+=25){

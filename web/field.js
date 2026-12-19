@@ -501,6 +501,27 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
           animate(m,clip,age,false,swing||name==='Born')
           continue
         }
+        if(u.hero&&u.moonUntil>t){
+          // Hold the current APK pose. Clone materials so other models keep their own tint.
+          if(!m.moonMaterials){
+            m.moonMaterials=new Map()
+            m.traverse(part=>{
+              if(!part.isMesh||!part.material.color)return
+              m.moonMaterials.set(part,part.material)
+              part.material=part.material.clone()
+              part.material.color.setRGB(2.5,1.55,.36)
+              part.material.emissive?.setRGB(.6,.26,.015)
+            })
+          }
+          continue
+        }
+        if(m.moonMaterials){
+          for(const [part,original] of m.moonMaterials){
+            part.material.dispose()
+            part.material=original
+          }
+          m.moonMaterials=null
+        }
         if(m.clips){
           const stunned=m.clips.Stun&&u.stun>t
           let a=defeat?'Dead':stunned?'Stun':t<u.busy?u.action:u.moving?'Run':'Idle'

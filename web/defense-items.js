@@ -12,6 +12,7 @@ export const defenseItems=[
   [1337,"Sage's Sanctuary",2280,{cdr:5,armor:150,resist:150,health:900}]
 ]
 export const defenseNotes={
+  1349:'Upgrade component · Available at 20:00 or from the second revival of Sage’s Sanctuary.',
   1331:'Conflagration · Burn nearby foes for 1.5% of your max HP each second, doubled against monsters and minions. Cut healing by 35% for 2.5s.',
   1332:'Fated · Gain 4% max HP. Restore 0.5% max HP per second, doubled after 3s without taking hero or tower damage.',
   1333:'Cold Steel · Slow attackers by 7.5–15% and reduce attack speed by 20–40% for 2.5s. Each attacker has a 3s cooldown.',

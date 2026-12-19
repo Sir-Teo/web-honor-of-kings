@@ -49,7 +49,7 @@ export function equipment(dialog,settings,{player,time=0,hero=player?.hero,onSav
         ${parts.length?`<div class="parts">${parts.map(branch).join('')}</div>`:''}</div>`
     }
     const upgrades=items.filter(other=>other.recipe.includes(item.id))
-    const reason=deal.allowed?'':item.jungle&&player.common!=='smite'?'Requires Smite':
+    const reason=deal.allowed?'':deal.locked?'Requires Pearl of Origin or 20:00':item.jungle&&player.common!=='smite'?'Requires Smite':
       deal.swapWait?'Switch in '+Math.ceil(deal.swapWait)+'s':deal.keep.length>=6?'Inventory full':
       item.stats.move?'Sell your current boots first':'Conflicting jungle or roaming equipment'
     list.innerHTML=`<section class="recipeInfo">
@@ -103,7 +103,7 @@ export function equipment(dialog,settings,{player,time=0,hero=player?.hero,onSav
       const card=`<button ${attrs} ${unavailable?'disabled':''} class="${!editing&&settings.order===i?'preferred':''}">
         ${icon(item)}<span>${item.name}<b>${price} gold</b><small>${unavailable?'Requires Smite':note(item)}</small>
         ${recipe?`<small>Build from ${recipe}</small>`:''}
-        ${deal?.swapWait?'<small>Switch in '+Math.ceil(deal.swapWait)+'s</small>':deal?.swap?'<small>Free switch · 300s cooldown</small>':deal?.used.length?`<small>Credit · ${item.price-price} gold</small>`:''}</span>
+        ${deal?.locked?'<small>Unlocks at 20:00 · Pearl of Origin</small>':deal?.swapWait?'<small>Switch in '+Math.ceil(deal.swapWait)+'s</small>':deal?.swap?'<small>Free switch · 300s cooldown</small>':deal?.used.length?`<small>Credit · ${item.price-price} gold</small>`:''}</span>
       </button>`
       if(!buying)return card
       const queued=player.preorder===item.id

@@ -1,3 +1,4 @@
+import {moonguard,moonTick,moonSpeed} from './moonguard.js'
 import {magicHit,purgePierce,augurTick} from './magic-items.js'
 import {weaponRoll,weaponHit,curtainReady,darkCurtain,curtainSpeed,masterSpeed,armSword,punisher,weaponTick} from './weapons.js'
 import {beginSanctuary,finishSanctuary} from './sanctuary.js'
@@ -53,7 +54,7 @@ import {setupRiver,riverPhase,riverTick,stormTick,claimBoss,lightning,bossName} 
 import {clearControl,castKit,restore,dist} from './kits.js'
 export {dist}
 import {canUseCommon,executeDamage,frozenBonus,commonSkills,recommended,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
-import {purchase,autoBuy,refreshGear} from './equipment.js'
+import {purchase,autoBuy,refreshGear,spentSanctuary} from './equipment.js'
 import {open,travel,waypoint} from './nav.js'
 import {heroes,matchTeams,action,basicAttacks} from './heroes.js'
 
@@ -163,7 +164,7 @@ export class Match{
   }
   shadow(u){
     const t=this.time
-    if(u.hero.id!==153||!alive(u)||u.shadowReady>t||u.stun>t||u.silence>t)return false
+    if(u.moonUntil>t||u.hero.id!==153||!alive(u)||u.shadowReady>t||u.stun>t||u.silence>t)return false
     u.shadowDuration=shadowCooldown(u)
     u.shadowReady=t+u.shadowDuration;u.fade=t+1.5;endRecall(u)
     return true
@@ -185,7 +186,7 @@ export class Match{
       endRecall(u)
       return false
     }
-    if(this.winner!==null||!alive(u)||u.stun>t||u.silence>t||u.beam>t||
+    if(this.winner!==null||!alive(u)||u.moonUntil>t||u.stun>t||u.silence>t||u.beam>t||
       u.mechSpin||u.lightningDash||u.dianMotion||u.tempestDash||u.strike||u.mechJump||u.claw||u.hurricane||u.hammerDash||u.quake||u.halberd||u.vault||u.oak||u.tremor||u.magma||u.star?.returnAt>t||u.rising>t||u.chargingAt!=null||this.portal.channel?.u===u)return false
     if(u===this.player)this.input.order=null
     u.route=null
@@ -195,7 +196,7 @@ export class Match{
   }
   recover(u){
     const t=this.time
-    if(this.winner!==null||!alive(u)||u.stun>t||u.silence>t||u.beam>t||
+    if(this.winner!==null||!alive(u)||u.moonUntil>t||u.stun>t||u.silence>t||u.beam>t||
       u.star?.returnAt>t||u.recoveryReady>t||this.portal.channel?.u===u)return false
     if(u.hp>=u.max&&u.mana>=u.maxMana){
       if(u===this.player)this.notice('Health and mana are full')
@@ -253,7 +254,7 @@ export class Match{
   }
   order(point,target=null){
     const u=this.player
-    if(!alive(u))return
+    if(!alive(u)||u.moonUntil>this.time)return
     this.input.order=null
     u.route=null
     if(target){
@@ -568,7 +569,7 @@ export class Match{
       return dealt
     }
     if(v.hero){
-      v.rewardLeft=v.freezeSlow=v.purgeUntil=0
+      v.moonRise=v.rewardLeft=v.freezeSlow=v.purgeUntil=0
       resetDefense(v)
       v.master=v.punisherHeal=null
       v.sparks=v.masterSpeedUntil=v.curtainUntil=0
@@ -633,7 +634,10 @@ export class Match{
     }
     if(v.kind==='base'){this.winner=u.team;return}
     if(v.hero){
-      if(beginSanctuary(v,t))return dealt
+      if(beginSanctuary(v,t)){
+        if(v.revives===2)spentSanctuary(v)
+        return dealt
+      }
       if(v.summonUntil)deployNearest(this,v)
       v.spirit=0;v.deaths++;v.deadUntil=this.time+6+v.level
       const {killer,contributors,payouts}=awardDefeat(this,v,u)
@@ -919,6 +923,7 @@ export class Match{
   cast(u,i,aim=null,portrait=null){
     const t=this.time
     const id=u.hero.id
+    if(u.moonUntil>t)return false
     if(id===142&&alive(u)&&this.canRecast(u,i)){
       if(u.shieldUntil===u.beam)u.shield=0
       if(u.indomitable===u.beam)u.indomitable=u.preBeamImmunity
@@ -1076,7 +1081,7 @@ export class Match{
     return true
   }
   walk(u,v,dt){
-    if(!v||(!v.x&&!v.y))return
+    if(u.moonUntil>this.time||!v||(!v.x&&!v.y))return
     if(u.lightningDash||u.dianMotion||u.tempestDash||u.strike||u.leap)return
     u.face=v;endRecall(u)
     const t=this.time
@@ -1099,7 +1104,7 @@ export class Match{
     const slow=(u.freezeSlow>t?1-u.freezeRate:1)*(1-armorSlow(u,t))*(u.cinderSlow>t?1-u.cinderRate:1)*(u.dianSlow>t?1-u.dianRate:1)*(u.brandSlow>t?1-u.brandPenalty:1)*(u.daggerSlow>t?1-.45*(u.daggerSlow-t):1)*(u.mechSlow>t?1-u.mechRate:1)*(u.hammerSlow>t?1-u.hammerRate:1)*(u.lapseSlow>t?.1:u.timeSlow>t?1-u.timeRate:1)*(u.halberdSlow>t?1-u.halberdRate:1)*(1-frostPenalty(u,t))*(1-ordnance)*(u.mirrorUntil>t?1-u.mirrorRate:1)*(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
       (u.chill>t?1-.15*u.chillStacks:1)*(u.slow>t?.55:1)
     const movement=(sprint?(1+slow)/2:slow)*(u.slow>t?1:u.breeze>t?1.25:1)
-    walkGround(u,v,dt*(u.speed+(timeSpeed(u,t)+wingSpeed(u,t))/50)*speed*(1+fearless(u,t)+curtainSpeed(u,t)+masterSpeed(u,t))*movement*(u.rush>t?1+.2*(u.rush-t):1)*hymnSpeed(u,t)*(u.healSpeed>t?1.15:1))
+    walkGround(u,v,dt*(u.speed+(timeSpeed(u,t)+wingSpeed(u,t))/50)*speed*(1+fearless(u,t)+curtainSpeed(u,t)+masterSpeed(u,t)+moonSpeed(u,t))*movement*(u.rush>t?1+.2*(u.rush-t):1)*hymnSpeed(u,t)*(u.healSpeed>t?1.15:1))
   }
   golem(u,dt){
     const t=this.time
@@ -1394,6 +1399,7 @@ export class Match{
           if(u===this.player)this.cue(u,'revive')
         }
         if(!alive(u))continue
+        if(u.moonRise)moonTick(this,u,dt)
         if(u.magicItems)augurTick(this,u,dt)
         if(u.weapons)weaponTick(this,u,dt)
         if(u.defenseItems)defenseTick(this,u,dt)
@@ -1458,6 +1464,8 @@ export class Match{
         if(u.kind==='base')repairCrystal(u,t,dt)
         continue
       }
+      if(u.moonUntil>t)continue
+      if(u!==this.player&&u.magicItems&&u.hp<u.max*.25&&u.heroCombat>t-1&&moonguard(this,u))continue
       if(u.windup)continue
       if(u.flight){advanceFlight(this,u,dt);continue}
       if(t<u.beam){
