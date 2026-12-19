@@ -975,6 +975,10 @@
     "key": "8fe6e50f7db76fca",
     "sha256": "51ca295fd1c04703139524d394e416d0756b06ede481b70d639cf32940c69c46"
   },
+  "193-show.json": {
+    "key": "5475f3a846b0f3d1",
+    "sha256": "a088bbfcc9b124b6f0a7fb8da274386b7770c06a5f779b422610430d0cc7294a"
+  },
   "118.png": {
     "key": "9f3e367eedf675cf",
     "sha256": "dacef12da3a3576323f19e9036e6e569850904ecbe561ac068c7e87c63ec2eb8"
@@ -1202,6 +1206,10 @@
   "117-atk3.json": {
     "key": "ec5d8af0fe8bae8a",
     "sha256": "e207e4d510fe91cc3b81a6c0f63fa09f4b9bff78fb42afbe6b7d96fd962f2674"
+  },
+  "117-show.json": {
+    "key": "86965dca146ee58a",
+    "sha256": "b3fc6ad651b1a04e738d43a95bd73b38f843c76e4832b937c385cdc57a634db4"
   },
   "114.png": {
     "key": "00ff72a2d2d57160",
@@ -1450,6 +1458,10 @@
   "123-atk3.json": {
     "key": "999444592b1ee169",
     "sha256": "46bb6306dfc6203cf77611115fe8063fead2aa63c4b67710898911a8fe9c362c"
+  },
+  "123-show.json": {
+    "key": "53a4b97ee107081a",
+    "sha256": "8db1b453cc736c185f481191d4e7008c62ba44f7ea87a5bf5e69150f533ba608"
   },
   "152.png": {
     "key": "43e8a807318e9f37",
@@ -1771,6 +1783,10 @@
     "key": "3237d85fa0e5909f",
     "sha256": "d7d4a00732673caf5b44160432bd0555953e0a52c5fd91d442419bfa8c691b44"
   },
+  "105-show.json": {
+    "key": "7232c18ca065dd45",
+    "sha256": "6183249699287c8c92ff5145bc2e83b366478d196a7792935bcc73facd268625"
+  },
   "142.png": {
     "key": "c6ec6bcfd4648fdc",
     "sha256": "1be0626785760598c7000d6045bc08c2610ba35ab8f99644c1fa430af719a5e5"
@@ -1834,6 +1850,10 @@
   "142-atk3.json": {
     "key": "c6793a3714b21c6e",
     "sha256": "6db343810007dfcda0292015d198f456664df43e60c782158e732d26a0e6968b"
+  },
+  "142-show.json": {
+    "key": "2ec7cc2c3c382f02",
+    "sha256": "183f86d645cf8cd73913d48b16682781bcb19256ab189d2c3af890a555db1806"
   },
   "166.png": {
     "key": "f31aaccec1a5fd15",
@@ -1946,6 +1966,10 @@
   "169-atk2.json": {
     "key": "cab7246d18767ea1",
     "sha256": "ee28835a923c1e1c193dc680308d184fa6bff6c0f5791140bba21d4936174519"
+  },
+  "169-show.json": {
+    "key": "877517c9754c5432",
+    "sha256": "85ae807d017326f3fe2be0c2385533c57b40dbf531bdc233d8d23ff15c390ef9"
   },
   "174.png": {
     "key": "dd794c16efd796fc",
