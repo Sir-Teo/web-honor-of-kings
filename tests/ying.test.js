@@ -99,3 +99,26 @@ test('Ying loses unused Spear Will and Roaring Sun after their windows',()=>{
   assert.equal(g.canRecast(p,2),false)
   assert.equal(spearCount(p,g.time),0)
 })
+
+test('Starburn keeps one stationary burn effect through all fifteen damage ticks',()=>{
+  for(const early of [true,false]){
+    const {g,p,step}=duel()
+    g.cast(p,2,v)
+    step(early?6:28)
+    assert.ok(g.cast(p,2,v))
+    const zones=()=>g.fx.filter(f=>f.kind==='spear'&&f.style==='burn')
+    const [zone]=zones()
+    assert.deepEqual(zone.p,{x:early?60:50,y:50})
+    assert.deepEqual(zone.end,{x:early?60:61,y:50})
+    assert.equal(zone.r,early?5:3)
+    p.y=47
+    for(let i=0;i<15;i++){
+      step(i?6:1)
+      assert.equal(zones().length,1)
+      assert.equal(zones()[0],zone)
+      assert.equal(zone.p.y,50)
+    }
+    step(7)
+    assert.deepEqual(zones(),[])
+  }
+})

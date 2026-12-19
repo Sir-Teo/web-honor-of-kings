@@ -13,7 +13,7 @@ async function main(){
       await p.route('**/field.js',async route=>{
         const response=await route.fetch()
         const body=(await response.text()).replace('renderer.render(scene,camera)',
-          'window.actor=models.get(player);window.drawTime=game.time;renderer.render(scene,camera)')
+          'window.spearMeshes=scene.children.filter(m=>m.visible&&["ms_YunYing_shuaiyao_003","Knife_van_01b"].includes(m.name));window.actor=models.get(player);window.drawTime=game.time;renderer.render(scene,camera)')
         await route.fulfill({response,body})
       })
       await p.route('**/client.js',async route=>{
@@ -45,6 +45,10 @@ async function main(){
             Object.assign(this.heroes[5],{x:55,y:50,hp:20000,max:20000})
           }
           if(!window.freeze)tick.call(this,dt)
+          if(!window.checkedBurn&&this.fx.some(f=>f.style==='burn')){
+            window.checkedBurn=true
+            window.freeze=true
+          }
         }
       })
       await press('.confirm button')
@@ -68,6 +72,10 @@ async function main(){
       await p.waitForSelector('.s2.extra img[src$="-'+mode+'.png"]')
       await checkAttack(1,'Peacemaker')
       await ult()
+      await p.waitForFunction(name=>window.checkedBurn&&drawTime===game.time&&spearMeshes.some(m=>m.name===name),
+        hasTouch?'ms_YunYing_shuaiyao_003':'Knife_van_01b')
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/ying-burn'+width+'.jpg'})
+      await p.evaluate(()=>{window.freeze=false})
       await checkAttack(2,'Devastation')
       await p.waitForFunction(()=>game.player.stacks===2)
       assert.equal(await p.evaluate(()=>game.player.action),hasTouch?'Spell3_3':'Spell3_2')

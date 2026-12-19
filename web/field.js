@@ -20,6 +20,7 @@ import {recallEffects} from './recall-effects.js'
 import {combatText} from './combat-text.js'
 import {movingCasts} from './garuda.js'
 import {thunderEffects} from './thunder-effects.js'
+import {spearModels,spearEffects} from './spear-effects.js'
 import {flameModels} from './flame-models.js'
 import {flameEffects} from './flame-effects.js'
 import {leapTarget,chargeRange as dianReach} from './dian-wei.js'
@@ -90,11 +91,12 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
   const [map,drawHealth,arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText()])
-  let renderer,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
+  let renderer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const active=game.heroes.map(u=>u.hero)
   const thunder=active.some(h=>h.id===537)?thunderEffects(ctx):null
+  const spear=active.some(h=>h.id===538)?spearEffects(ctx):null
   const fire=active.some(h=>h.id===142)?flameEffects(ctx):null
   for(const hero of active){
     const img=new Image();img.src=art(hero);portraits[hero.id]=img
@@ -178,6 +180,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       }),
       active.some(h=>h.id===110)&&garudaEffects(scene,game).then(draw=>drawGaruda=draw),
       active.some(h=>h.id===169)&&bowEffects(scene,game).then(draw=>drawBow=draw),
+      spear&&spearModels(scene,game).then(draw=>drawSpear=draw),
       fire&&flameModels(scene,game).then(draw=>drawFire=draw),
       winterEffects(scene,game).then(draw=>drawWinter=draw),
       recallEffects(scene,game).then(draw=>drawRecall=draw),
@@ -634,6 +637,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       drawDivine?.(visible)
       drawGaruda?.(hidden,visible)
       drawOverlord(hidden,visible)
+      drawSpear?.()
       drawFire?.(hidden,visible)
       renderer.render(scene,camera)
       if(ending!=null)return
@@ -709,6 +713,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       }
       ctx.restore()
     }
+    spear?.(game,screen,s,aspect)
     if(hammer){
       for(const u of game.heroes)if((u.quake||u.hurricane)&&!hidden.has(u))hammer.hero(u,t,screen,s,aspect,ring)
       for(const f of game.fx)if(f.kind==='hammer'&&inSight(game,f.p,player.team))hammer.smash(f,t,screen,s,aspect)
@@ -996,7 +1001,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     if(player.hp)radar.marker(player,'#b2ff65')
     radar.signal(ctx,screen)
     for(const f of game.fx){
-      if(f.kind==='formation'||f.kind==='whirlwind'||f.kind==='meteor')continue
+      if(f.kind==='spear'||f.kind==='formation'||f.kind==='whirlwind'||f.kind==='meteor')continue
       if(f.kind==='gold'||f.kind==='number')continue
       if(!inSight(game,f.p,player.team)&&(f.kind==='sector'||!inSight(game,f.end,player.team)))continue
       const a=(t-f.start)/f.duration
