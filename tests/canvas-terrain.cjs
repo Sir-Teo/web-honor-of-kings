@@ -13,6 +13,12 @@ async function main(){
       const scene=new T.Scene()
       const update=await landscape(scene,await surface('ground-hd'),'high')
       update(0,[],new Set(),()=>true,true)
+      const horizon=scene.getObjectByName('Horizon')
+      for(const child of scene.children){
+        if(child===horizon)continue
+        child.geometry.computeBoundingBox()
+        if(child.geometry.boundingBox.min.y<=horizon.position.y)throw Error('Sky clips '+child.name)
+      }
       const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
       const camera=new T.OrthographicCamera(-11,11,10*aspect,-10*aspect,.1,220)
       const canvas=document.createElement('canvas')
@@ -28,7 +34,7 @@ async function main(){
           for(let i=0;i<frame.length;i++)error+=Math.abs(reference[i]-frame[i])
           return error/(w*h*3)
         }
-        for(const [x,y] of [[50,50],[38,36],[63,64],[5,95],[95,5]]){
+        for(const [x,y] of [[50,50],[38,36],[63,64],[5,95],[95,5],[3,3],[97,97]]){
           camera.position.set(x,80*aspect,y+80*Math.sqrt(1-aspect*aspect))
           camera.lookAt(x,0,y)
           renderer.render(scene,camera)

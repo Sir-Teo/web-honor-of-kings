@@ -172,7 +172,11 @@ export async function landscape(scene,map,quality,shadows=false){
   sky.repeat.set(3,3)
   const horizon=new T.Mesh(new T.PlaneGeometry(180,180),new T.MeshBasicMaterial({map:sky}))
   horizon.rotation.x=-Math.PI/2
-  horizon.position.set(50,-10,41.5)
+  // The lowest mountain vertex is 58.3 units below the lanes. Keep the
+  // backdrop behind it, translating along the camera ray to preserve its UVs.
+  const depth=60,tilt=Math.sqrt(1-groundAspect**2)/groundAspect
+  horizon.position.set(50,-depth,41.5-(depth-10)*tilt)
+  horizon.name='Horizon'
   scene.add(horizon)
   // Select one stream per material before starting downloads.
   if(quality==='eco')for(const batch of batches)if(batch.low)batch.key=batch.low
