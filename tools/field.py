@@ -1,3 +1,4 @@
+from garuda import export_feathers
 from hou_yi import export_bow
 from winter import export_winter
 from luban import export_luban
@@ -19,6 +20,7 @@ def export_field():
     export_luban()
     export_winter()
     export_bow()
+    export_feathers()
     # ChooseBranch map and selected, allied and enemy lane markers.
     for name,keys in {
         'map':['cc7d10891eb66327'],
