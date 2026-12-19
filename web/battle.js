@@ -192,7 +192,18 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     view.zoomBy(e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?overlay.clientHeight:1))
   },{signal,passive:false})
   root.addEventListener('contextmenu',e=>e.preventDefault(),{signal})
+  const world=$('#world')
+  let graphicsLost=false
+  function syncResume(){
+    const button=dialog.querySelector('.pauseMenu #resume')
+    if(!button)return
+    button.disabled=graphicsLost
+    button.textContent=graphicsLost?'Restoring…':'Resume'
+    if(graphicsLost)button.title='Waiting for the browser to restore graphics'
+    else button.removeAttribute('title')
+  }
   function resume(){
+    if(graphicsLost)return options()
     if(g.winner!==null)return
     dialog.close();last=performance.now();paused=false
   }
@@ -225,6 +236,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       if(name==='advanced'||name==='portraits')syncButtons()
       save()
     }})
+    syncResume()
   }
   const summonPanel=$('#summon')
   const laneButtons=[...summonPanel.querySelectorAll('button')]
@@ -945,5 +957,23 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(message.textContent!==text)message.textContent=text
     $('#status span').textContent=!p.hp?countdown():p.recall?channel+' · '+Math.ceil(p.recall-g.time):g.until>g.time?g.message:riverPing(g)?.label||''
   }
+  // Three.js restores its renderer first. Keep the simulation and input
+  // paused until the player can see the field and chooses to resume.
+  function lost(){
+    if(endingAt!==null)return results(true)
+    if(g.winner!==null)return
+    graphicsLost=true
+    if(!paused)options()
+    else syncResume()
+  }
+  world.addEventListener('webglcontextlost',lost,{signal})
+  world.addEventListener('webglcontextrestored',()=>{
+    if(!graphicsLost)return
+    view.resize()
+    view.render()
+    graphicsLost=false
+    syncResume()
+  },{signal})
+  if(view.canFinish&&world.getContext('webgl2').isContextLost())lost()
   frame(last)
 }
