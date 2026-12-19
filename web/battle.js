@@ -1,12 +1,8 @@
+import {statusStrip} from './status-ui.js'
 import {spiritDestination} from './vision-spirit.js'
 import {endBanner,endingImages} from './end-banner.js'
-import {shadowThreat} from './shadow-warning.js'
-import {shadowRemaining} from './gao.js'
 import {gankPing} from './signals.js'
 import {skillTip} from './skill-tip.js'
-import {guardSpeed} from './fountain.js'
-import {protectionPercent,towerPenalty} from './structures.js'
-import {vanguardBoosted,vanguardWait} from './arthur.js'
 import {practicePanel,updatePracticeDps} from './practice-ui.js'
 import {matchWakeLock} from './display.js'
 import {recastFraction} from './recast.js'
@@ -15,25 +11,18 @@ import {matchKeys,actionKey,castMode,chargedSkill} from './match-keys.js'
 import {dashGuide,collisionPoint} from './dash.js'
 import {controlLock,castLockHint} from './control.js'
 import {speaker} from './voices.js'
-import {windSpeed} from './boots.js'
 import {precisionControl} from './precision.js'
 import {voteDuration} from './surrender.js'
 import {riverPing} from './river-team.js'
-import {mechSpeed} from './liu-shan.js'
-import {spinSpeed} from './wuyan.js'
 import {cameraDrag,scrollCamera} from './camera.js'
-import {sanctuaryStatus} from './sanctuary.js'
 import {allyKeys,allyPortraits} from './allies.js'
 import {signalPanel} from './signal-ui.js'
 import {breakdown,bindRecaps} from './recap-ui.js'
 import {respawnProgress,respawnSeconds} from './respawn.js'
-import {arenaDefense} from './lu-bu.js'
-import {frostPenalty,shieldStatus} from './zhaojun.js'
 import {recordMatch} from './history.js'
 import {announcement} from './announcements.js'
 import {pauseMenu} from './pause.js'
 import {enemyPortraits} from './portraits.js'
-import {stacks as bowStacks} from './hou-yi.js'
 import {beginCharge,chargeLevel,spearForms,spearCount} from './ying.js'
 import {beginPortal,cancelPortal,destination,teleportTarget,cancelTeleport} from './portal.js'
 import {reportIcon} from './score-signals.js'
@@ -50,7 +39,7 @@ import {equipment} from './shop.js'
 import {barrageReady} from './luban.js'
 import {useActive,actives} from './active-items.js'
 import {activateRoam,roamCooldown,roamDuration} from './roaming.js'
-import {laneNames,summon,onPath} from './shadow.js'
+import {laneNames,summon} from './shadow.js'
 import {Match,unit,recoveryCooldown} from './game.js'
 import {recallDuration,recallProgress} from './recall.js'
 import {field,crystalStart} from './field.js'
@@ -100,7 +89,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     <div id="vitals"><button id="combatStats" aria-label="Hero stats" aria-keyshortcuts="F2" title="Hero stats (F2)" data-key="F2"><img src="${art(pick)}" alt=""></button><div><strong></strong><div class="health"><span></span></div><div class="resource"><span></span></div></div></div>
     ${combatMarkup(pick,common,settings.advanced)}
     <div id="keys"><b></b> Move<br><span class="keyModes"><span><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu</span><span><b>Right-click</b> Cancel aim<br><b>X</b> Stop &nbsp; <b>Esc</b> Cancel</span></span><span id="openingHint" hidden><br><b>End</b> Follow guide</span><span id="cycleHint"><br><b>L</b> Cycle target</span><span id="watchKeys"><b>&#96;</b> Auto view<br><b>7 8 9 0</b> Watch ally<br><b>← →</b> Cycle allies<br><b>K</b> Death recap</span></div>
-    </div><div id="announcement" role="status" aria-live="polite"></div><div id="status"><span></span><small id="scoreMessage" aria-live="polite" hidden><img hidden alt=""><b></b></small><small id="watchInfo"></small><div><button hidden id="deathRecap">Death recap</button><button hidden id="spectate" aria-keyshortcuts="&#96;">Auto view</button></div></div><div id="buffs"></div>
+    </div><div id="announcement" role="status" aria-live="polite"></div><div id="status"><span></span><small id="scoreMessage" aria-live="polite" hidden><img hidden alt=""><b></b></small><small id="watchInfo"></small><div><button hidden id="deathRecap">Death recap</button><button hidden id="spectate" aria-keyshortcuts="&#96;">Auto view</button></div></div><div id="buffs" role="group" aria-label="Active effects" aria-keyshortcuts="F3"></div>
+    <aside id="effectInfo" hidden role="tooltip"><img alt=""><strong></strong><b></b><p></p><small></small></aside>
     </div>
     ${loading(g)}`
   let view,raf,paused=true,last=performance.now(),acc=0,mapOwner,joystick,pendingAttack,aimOwner,mouseAim
@@ -190,6 +180,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   const wheel=$('#skillWheel'),cancel=$('#cancelCast'),hint=$('#castHint')
   const overlay=$('#overlay')
+  const statuses=statusStrip(root,g,signal)
   const precision=precisionControl(g,view,$('#attack'),wheel)
   const panField=cameraDrag(overlay,g,view)
   let steering=null
@@ -235,6 +226,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     castHint(i)
   }
   function startPreview(i){
+    statuses.close()
     tip.hide()
     g.input.bufferedAttack=null
     previewSlot=i
@@ -262,6 +254,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     cancel.hidden=true;cancel.classList.remove('active')
   }
   function clear(keepRoute=false){
+    statuses.close()
     endSteering()
     precision.clear()
     stopAim()
@@ -885,6 +878,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     if(paused)return
     const k=actionKey(e,settings)
+    if(!recapOpen()&&picker.hidden&&!calls.open&&aimOwner==null&&statuses.key(k,e.repeat)){
+      e.preventDefault()
+      return
+    }
     if(k==='backspace'&&endingAt===null&&g.input.order?.goal){
       // A held key must not empty the route or interrupt the current leg.
       e.preventDefault()
@@ -1296,46 +1293,6 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       cooldownRing(shadow,p.shadowReady-g.time,p.shadowDuration)
       shadow.lastElementChild.textContent=p.shadowReady>g.time?Math.ceil(p.shadowReady-g.time):''
     }
-    $('#buffs').innerHTML=['azure','crimson','reign','stormUntil','primalUntil','wounded','dread','legacyUntil','enchant','hiddenUntil','fade'].filter(k=>p[k]>g.time)
-      .map(k=>`<span class="${k}">${k==='hiddenUntil'?'Stealth':k==='legacyUntil'?'Legacy':k==='stormUntil'?'Storm':k==='primalUntil'?'Primal Bond':k} ${Math.ceil(p[k]-g.time)}s</span>`).join('')
-    if(aimOwner!=null&&!desktop()&&!g.input.cancel){
-      const lock=heldLock(previewSlot)
-      if(lock)$('#buffs').insertAdjacentHTML('afterbegin',`<span>${lock}</span>`)
-    }
-    for(const [key,label] of [['smiteSpeed','+30%'],['smiteSlow','−30%']]){
-      if(p[key]>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span class="bow ${key}"><img src="assets/skills/common-smite.png" alt="Smite Aura">${label} speed · ${Math.ceil((p[key]-g.time)*10)/10}s</span>`)
-    }
-    const penalty=towerPenalty(g,p)
-    if(penalty)$('#buffs').insertAdjacentHTML('afterbegin',`<span class="danger towerPenalty"><img src="assets/notify-tower-red.png" alt="Enemy tower">Damage dealt −${protectionPercent(penalty)}</span>`)
-    const respawnBoost=guardSpeed(p,g.time)
-    if(respawnBoost)$('#buffs').insertAdjacentHTML('beforeend',`<span class="bow">Base Guard +${Math.ceil(respawnBoost*100)}% · ${Math.ceil(p.baseGuardUntil-g.time)}s</span>`)
-    if(common!=='smite'&&spell.timer&&p[spell.timer]>g.time){
-      const left=p[spell.timer]-g.time
-      $('#buffs').insertAdjacentHTML('beforeend',`<span class="bow"><img src="assets/skills/common-${common}.png" alt="">${spell.name} ${left<2?Math.ceil(left*10)/10:Math.ceil(left)}s</span>`)
-    }
-    for(const [key,label] of [['traceUntil','Traceless'],['counterUntil','Countersiege'],['scarSlow','Frostscar'],['bloodUntil','Blood Fury'],['impactSlow','Impact'],['skyUntil','Dispel'],['daybreakUntil','Daybreak'],['maimSlow','Maim'],['moonUntil','Moonguard'],['curtainUntil','Dark Curtain'],['imperil','Imperil'],['coldUntil','Cold Steel'],['shockUntil','Frost Shock'],['rallyUntil','Rally'],['mirrorUntil','Revealed'],['guardUntil','Intimidate'],['weakenedUntil','Weakened'],['charge','Charge'],['whirlUntil','Whirl'],['nextBolt','Extra bolt'],['shadowSpeed','Attack speed'],['vaultSpeed','Attack speed'],['stormStrike','Storm Strike']]){
-      if(p[key]>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>${label} ${Math.ceil(p[key]-g.time)}s</span>`)
-    }
-    if(p.hp&&windSpeed(p,g.time))$('#buffs').insertAdjacentHTML('beforeend','<span>Divine Wind</span>')
-    const warning=p.hiddenUntil>g.time&&!g.concealed(p,1-p.team)?'Visible to enemies':
-      p.detected?'Revealed in '+Math.ceil(shadowRemaining(p,g.time))+'s':
-      ['','Shadow nearby','Shadow close','Shadow very close'][shadowThreat(g,p)]
-    if(warning)$('#buffs').insertAdjacentHTML('beforeend',`<span class="danger">${warning}</span>`)
-    if(p.hp&&p.defenseItems?.has(1337))$('#buffs').insertAdjacentHTML('beforeend',`<span>Revive · ${sanctuaryStatus(p,g.time)}</span>`)
-    if(p.tempestUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Tempest ×${p.tempestCount} · ${Math.ceil(p.tempestUntil-g.time)}s</span>`)
-    if(p.lightUntil>g.time&&p.lightShield>0)$('#buffs').insertAdjacentHTML('beforeend',`<span>Firstlight · ${Math.ceil(p.lightUntil-g.time)}s</span>`)
-    if(p.iceUntil>g.time&&p.iceBarrier>0)$('#buffs').insertAdjacentHTML('beforeend',`<span>Ice Armor · ${Math.ceil(p.iceUntil-g.time)}s</span>`)
-    if(p.manaShieldUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Mana Shield · ${Math.ceil(p.manaShieldUntil-g.time)}s</span>`)
-    if(p.excaliburUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Excalibur ×${p.excaliburStacks} · ${Math.ceil(p.excaliburUntil-g.time)}s</span>`)
-    if(p.purgeUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Purge ×${p.purgeStacks} · ${Math.ceil(p.purgeUntil-g.time)}s</span>`)
-    if(p.master?.until>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Savagery ${Math.ceil(p.master.until-g.time)}s</span>`)
-    if(p.sparks)$('#buffs').insertAdjacentHTML('beforeend',`<span>Spark ${p.sparks}/3</span>`)
-    if(p.punisherHeal)$('#buffs').insertAdjacentHTML('beforeend','<span>Mortal Punisher</span>')
-    if(p.veil)$('#buffs').insertAdjacentHTML('beforeend',`<span>Mist Veil ${Math.ceil(p.veil)}</span>`)
-    if(p.fearlessUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Fearless ×${p.fearless}</span>`)
-    if(p.guardHeal)$('#buffs').insertAdjacentHTML('beforeend','<span>Guardian</span>')
-    if(p.dagger)$('#buffs').insertAdjacentHTML('beforeend',`<span class="danger">Sling ${Math.ceil(p.dagger.until-g.time)}s</span>`)
-    if(p.jungle?.limit)$('#buffs').insertAdjacentHTML('beforeend',`<span>Hunter ${p.hunts}/${p.jungle.limit}</span>`)
     // All three attack commands share one timer. Use the actual interval
     // after haste, slows and hero-specific adjustments to the swing.
     cooldownRing(basic,p.hp?p.next-g.time:0,p.next-p.attackAt)
@@ -1343,52 +1300,31 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       const ready=p.thunderHit>g.time
       basic.classList.toggle('empowered',ready)
       basic.setAttribute('aria-label',ready?'Attack · Wish of the Living':'Attack')
-      if(p.rising>g.time)$('#buffs').insertAdjacentHTML('beforeend','<span>Ascending</span>')
-      if(ready)$('#buffs').insertAdjacentHTML('beforeend',`<span>Enhanced ${Math.ceil(p.thunderHit-g.time)}s</span>`)
-      if(g.canRecast(p,0)||g.canRecast(p,1))$('#buffs').insertAdjacentHTML('beforeend','<span>Free cast</span>')
     }
     if(pick.id===129){
       const ready=p.empowered>g.time
       basic.classList.toggle('empowered',ready)
       basic.setAttribute('aria-label',ready?'Attack · Cleave':'Attack')
-      const buffs=$('#buffs')
-      if(p.rageEnd>g.time)buffs.insertAdjacentHTML('beforeend',`<span>Rage ${p.rage}/6 · ${Math.ceil(p.rageEnd-g.time)}s</span>`)
-      if(p.outburst>g.time)buffs.insertAdjacentHTML('beforeend',`<span>+${200*p.intensity}% attack speed · ${Math.ceil(p.outburst-g.time)}s</span>`)
-      if(p.fury>g.time)buffs.insertAdjacentHTML('beforeend',`<span>Fury ${Math.ceil(p.fury-g.time)}s</span>`)
     }
     if(pick.id===193){
       const ready=p.empowered>g.time
       basic.classList.toggle('empowered',ready)
       basic.setAttribute('aria-label',ready?'Attack · Blade Tempest dash':'Attack')
-      for(const [key,label] of [['summoning','Summoning'],['armorUntil','Armor'],['brand','Vortex Brand'],['empowered','Dash']]){
-        if(p[key]>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>${label} ${Math.ceil(p[key]-g.time)}s</span>`)
-      }
     }
     if(pick.id===114){
       const ready=p.slam>g.time
       basic.classList.toggle('empowered',ready)
       basic.setAttribute('aria-label',ready?'Attack · Overcharge!':'Attack')
-      if(ready)$('#buffs').insertAdjacentHTML('beforeend',`<span>Slam ${Math.ceil(p.slam-g.time)}s</span>`)
-      if(p.overcharge>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Speed +${Math.ceil(100*mechSpeed(p,g.time))}%</span>`)
-      if(p.mechSpin)$('#buffs').insertAdjacentHTML('beforeend',`<span>Spin ${(p.mechSpin.start+3-g.time).toFixed(1)}s</span>`)
     }
     if(pick.id===117){
       const ready=p.hammer>g.time
       basic.classList.toggle('empowered',ready&&!p.hurricane)
       basic.setAttribute('aria-label',ready?'Attack · Storm and Stress':'Attack')
-      if(p.hurricane)$('#buffs').insertAdjacentHTML('beforeend',`<span>Speed +${Math.round(100*spinSpeed(p))}% · Shield ${Math.ceil(p.spinBarrier||0)}</span>`)
-      if(ready)$('#buffs').insertAdjacentHTML('beforeend',`<span>Hammer ${Math.ceil(p.hammer-g.time)}s</span>`)
     }
     if(pick.id===112){
       const ready=barrageReady(p)
       basic.classList.toggle('empowered',ready)
       basic.setAttribute('aria-label',ready?'Attack · Suppressive Fire':'Attack')
-      $('#buffs').insertAdjacentHTML('beforeend',`<span>${ready?'Suppressive Fire':'Barrage '+(p.hits||0)+'/4'}</span>`)
-    }
-    if(p.oak)$('#buffs').insertAdjacentHTML('beforeend',`<span>Oak Bolt ${Math.floor(100*(g.time-p.oak.start)*p.oak.rate)}%</span>`)
-    if(pick.id===105){
-      if(p.tremor)$('#buffs').insertAdjacentHTML('beforeend','<span>Tremor '+(p.tremor.stage+1)+' / 3 · '+(desktop()?bindings.move:'Steer')+'</span>')
-      else if(p.ramHits===2)$('#buffs').insertAdjacentHTML('beforeend','<span>Heavy strike ready</span>')
     }
     if(pick.id===538){
       const count=spearCount(p,g.time)
@@ -1400,16 +1336,6 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         basic.setAttribute('aria-label',form?'Attack · '+form.name:'Attack')
         basic.title=form?form.name+' · '+attackHint:attackHint
       }
-      if(form)$('#buffs').insertAdjacentHTML('beforeend',`<span class="spear"><img src="assets/status-53809.png" alt="">${count} · ${form.name} ${Math.ceil(p.willUntil-g.time)}s</span>`)
-      if(p.chargingAt!=null)$('#buffs').insertAdjacentHTML('beforeend',`<span>Charge ${Math.floor(100*chargeLevel(p,g.time))}%</span>`)
-    }
-    if(p.arena?.until>g.time){
-      const defense=arenaDefense(p,g.time)
-      $('#buffs').insertAdjacentHTML('beforeend',`<span>${defense?'Defenses +'+defense:'Outside ring'} · ${Math.ceil(p.arena.until-g.time)}s</span>`)
-    }
-    if(pick.id===166&&p.hp>0&&p.hp<p.max&&vanguardBoosted(p,g.time)){
-      const wait=vanguardWait(p,g.time).toFixed(1)
-      $('#buffs').insertAdjacentHTML('beforeend',`<span class="effectStatus heal"><img src="assets/skills/166-passive.png" alt="Holy Vanguard">2× Heal · ${wait}s</span>`)
     }
     if(pick.id===152){
       const count=(p.hits||0)%3,ready=count===2
@@ -1419,47 +1345,16 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         basic.setAttribute('aria-label',ready?'Attack · Three icicles':'Attack')
         basic.title=ready?'Three icicles · '+attackHint:attackHint
       }
-      if(p.hp){
-        const {amount,wait}=shieldStatus(p,g.time)
-        const label=amount?'Shield '+amount+(wait?' · '+wait+'s':''):'Shield in '+wait+'s'
-        const icicles=count?`<b>${ready?'Icicles ready':'Icicles 1 / 3'}</b>`:''
-        $('#buffs').insertAdjacentHTML('beforeend',`<span class="effectStatus frozenHeart"><img src="assets/skills/152-passive.png" alt="Frozen Heart"><b>${label}</b>${icicles}</span>`)
-      }
     }
-    if(p.songEnd>g.time||p.tuneEnd>g.time){
-      const labels=[]
-      if(p.songEnd>g.time)labels.push('Hymn '+Math.ceil(p.songEnd-g.time)+'s')
-      if(p.tuneEnd>g.time)labels.push('Tune '+Math.ceil(p.tuneEnd-g.time)+'s')
-      $('#buffs').insertAdjacentHTML('beforeend',`<span class="bow song"><img src="assets/skills/184-0.png" alt="">${labels.map(label=>`<b>${label}</b>`).join('')}</span>`)
-    }
-    if(p.wardEnd>g.time&&pick.id!==184)$('#buffs').insertAdjacentHTML('beforeend',`<span>Defense +${Math.round(p.ward)}</span>`)
-    if(p.flux?.until>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span class="bow"><img src="assets/skills/118-1.png" alt="">Time Flux · ${(p.flux.until-g.time).toFixed(1)}s</span>`)
-    if(p.frostEnd>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Chill −${Math.ceil(100*frostPenalty(p,g.time))}%</span>`)
-    if(pick.id===167){
-      for(const [key,label] of [['empowered','Staff ready'],['shroud','Shroud'],['leapSpeed','Furious Advance']]){
-        if(p[key]>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>${label} ${Math.ceil(p[key]-g.time)}s</span>`)
-      }
-    }
-    if(pick.id===169){
-      const count=bowStacks(p,g.time)
-      if(count)$('#buffs').insertAdjacentHTML('beforeend',`<span class="bow"><img src="assets/status-16901.png" alt="">${count===3?'Triple Shot':count+' / 3'} · ${Math.ceil(p.chastiseUntil-g.time)}s</span>`)
-      if(p.multi>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span class="effectStatus"><img src="assets/status-16911.png" alt="">Volley ${Math.ceil(p.multi-g.time)}s</span>`)
-    }
-    if(p.volley)$('#buffs').insertAdjacentHTML('beforeend',`<span class="bow"><img src="assets/skills/110-2.png" alt="">${p.volley.left} arrows</span>`)
-    if(p.wingSpeed>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Wing speed ${Math.ceil(p.wingSpeed-g.time)}s</span>`)
-    if(p.blazeUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span class="effectStatus"><img src="assets/status-14202.png" alt="">Speed +${2*p.blaze}%</span>`)
-    if(p.burningUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span class="effectStatus"><img src="assets/status-14202.png" alt="">Burning ×${p.burning}</span>`)
-    if(onPath(g,p))$('#buffs').insertAdjacentHTML('beforeend','<span>Shadow Path '+Math.ceil(g.paths[p.team].until-g.time)+'s</span>')
     cooldownRing(recovery,p.recoveryReady-g.time,recoveryCooldown)
     const left=Math.ceil(p.recoveryReady-g.time)
     recovery.classList.toggle('cool',left>0)
     recovery.classList.toggle('active',p.recoverUntil>g.time)
     recovery.textContent=left>0?left:''
-    if(p.hp&&p.healSpeed>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span class="heal"><img src="assets/skills/common-heal.png" alt="Heal">+15% speed ${Math.ceil(p.healSpeed-g.time)}s</span>`)
-    if(p.recoverUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Recovery ${Math.ceil(p.recoverUntil-g.time)}s</span>`)
-    for(const [key,label] of [['dewUntil','Dew'],['sharedDewUntil','Shared']]){
-      if(p[key]>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span class="heal dew"><img src="assets/skills/dew.png" alt="Healing Dew">${label} ${Math.ceil(p[key]-g.time)}s</span>`)
-    }
+    statuses.update({
+      movement:desktop()?bindings.move:'Steer',
+      castLock:aimOwner!=null&&!desktop()&&!g.input.cancel&&heldLock(previewSlot)
+    })
     recall.classList.toggle('channel',p.recall>g.time)
     const canFly=pick.id===167&&p.recall>g.time&&!p.nimbus&&Math.hypot(p.x-p.spawn.x,p.y-p.spawn.y)>=1
     const label=canFly?'Ride Nimbus Cloud':p.nimbus?'Cancel flight':p.recall?'Cancel recall':'Recall'
