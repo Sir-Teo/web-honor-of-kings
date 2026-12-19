@@ -7999,6 +7999,62 @@
     "key": "57f80d1525006d74",
     "sha256": "2fb15f1ff309f6626029b5c4d0d198459f553d328bcb07c13f068afd1d4bd42a"
   },
+  "HeroProficiency_Level_1": {
+    "key": "1c8e2e984e4d0a58",
+    "sha256": "c6211281ba85c1ccb0fa784261763d578c4662527ab9e205f9548fbcd3409795"
+  },
+  "proficiency-1.png": {
+    "key": "60fcda91722b8bed",
+    "sha256": "2e65fa8bcb7dd5e281ab518751697609d6f140b0eb0538177bbc748e194be7be"
+  },
+  "HeroProficiency_Level_2": {
+    "key": "73d73a6d413e214d",
+    "sha256": "f085d79a192b0a737153d97ce85bd13bb27ffc8a063d3177a5e7cb7dee2a3412"
+  },
+  "proficiency-2.png": {
+    "key": "13af73da614e0b11",
+    "sha256": "5aad430d16ce9da350e140bd914d1166931a2084f659a86a271a416a37dc7abf"
+  },
+  "HeroProficiency_Level_3": {
+    "key": "f71e7e81458b706b",
+    "sha256": "6e9dfa96b9866fc956044a0d8716b2997347f2a278b522967d2722d5d5859d97"
+  },
+  "proficiency-3.png": {
+    "key": "4d0985117fe68e7c",
+    "sha256": "70023ed646fb85f69291ebd648855a4ce33b6f8f8a431e670f7caff4ea7acbe6"
+  },
+  "HeroProficiency_Level_4": {
+    "key": "f1f2b6ad039393ce",
+    "sha256": "98231bee781db62c7e581ec5abb4b7e912b79ecdfafc57e03d7b22ee6b2ac388"
+  },
+  "proficiency-4.png": {
+    "key": "d780183725ceb7b3",
+    "sha256": "16261e45d61ed3005c84b9092edf6a681c04894d454b4b440f3c10622577cfee"
+  },
+  "HeroProficiency_Level_5": {
+    "key": "37deb9400585d07a",
+    "sha256": "9421c8a654643a64242e86e1d5067205e6d913fa0d229af811d240153058eeb9"
+  },
+  "proficiency-5.png": {
+    "key": "e2c45d80b018e7fe",
+    "sha256": "95f8ad3a6eb9073cdcab0f960b7f983e0fa525329b42b89b511827ce17688fcd"
+  },
+  "PVPLoading_Img_BlueKuang2": {
+    "key": "513ec1b62379b7d0",
+    "sha256": "89edc9df9ac56c6d799891e5a7ff6c6b0ebf277b30de4c20fe511827a80f4069"
+  },
+  "ribbon-blue.png": {
+    "key": "c8197f8f1af20977",
+    "sha256": "23679fd8a805493ace7bc383f3546b718ef43457c3f06bebe20222039e876efe"
+  },
+  "PVPLoading_Img_RedKuang2": {
+    "key": "6bc49b9359998227",
+    "sha256": "ae3ec7180153945606da01bc2bf2e76d22b658c4f1c80fdace4254815dbc442e"
+  },
+  "ribbon-red.png": {
+    "key": "01532b00b360b942",
+    "sha256": "8bde2eb5716012f4d1080d2668c3d3fd2690c750b89679ffdd7d69ba5c446ebb"
+  },
   "Battle_commonAttack": {
     "key": "6f7096a4dd595d62",
     "sha256": "2c7acfe0c6a5eadb610a30aeed2ba53fe17a05e7cd0ae454fdf44edd2cd2604a"

@@ -12,19 +12,22 @@ def export_controls():
         ('skill-rank-3','SkillLevel3','9a0a0254c8fd48cf','577ce2752529482f'),
         ('skill-rank-6','SkillLevel6','0d3ec0ea3f20b687','47bddd3a35ddb855')
     ]:
-        objects=UnityPy.load(source('Battle_'+asset,record)).objects
-        sprite=next(o.read() for o in objects if o.type.name=='Sprite')
-        obj=next(o for o in objects if o.type.name=='Texture2D')
-        tex=obj.read()
-        assert sprite.m_RD.texture.path_id==obj.path_id and tex.m_Name=='Battle_'+asset
-        size=tex.m_Width,tex.m_Height
-        assert size==(sprite.m_Rect.width,sprite.m_Rect.height)
-        data=source(name+'.png',key)
-        assert len(data)==tex.m_CompleteImageSize
-        if tex.m_TextureFormat==47:
-            pixels=texture2ddecoder.decode_etc2a8(data,*size)
-            image=Image.frombytes('RGBA',size,pixels,'raw','BGRA')
-        else:
-            assert tex.m_TextureFormat==4
-            image=Image.frombytes('RGBA',size,data)
-        image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/(name+'.png'))
+        export_sprite('Battle_'+asset,record,key,name+'.png')
+
+def export_sprite(asset,record,key,file):
+    objects=UnityPy.load(source(asset,record)).objects
+    sprite=next(o.read() for o in objects if o.type.name=='Sprite')
+    obj=next(o for o in objects if o.type.name=='Texture2D')
+    tex=obj.read()
+    assert sprite.m_RD.texture.path_id==obj.path_id and tex.m_Name==asset
+    size=tex.m_Width,tex.m_Height
+    assert size==(sprite.m_Rect.width,sprite.m_Rect.height)
+    data=source(file,key)
+    assert len(data)==tex.m_CompleteImageSize
+    if tex.m_TextureFormat==47:
+        pixels=texture2ddecoder.decode_etc2a8(data,*size)
+        image=Image.frombytes('RGBA',size,pixels,'raw','BGRA')
+    else:
+        assert tex.m_TextureFormat==4
+        image=Image.frombytes('RGBA',size,data)
+    image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/(file))
