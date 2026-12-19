@@ -7999,27 +7999,57 @@
     "key": "57f80d1525006d74",
     "sha256": "2fb15f1ff309f6626029b5c4d0d198459f553d328bcb07c13f068afd1d4bd42a"
   },
+  "Battle_commonAttack": {
+    "key": "6f7096a4dd595d62",
+    "sha256": "2c7acfe0c6a5eadb610a30aeed2ba53fe17a05e7cd0ae454fdf44edd2cd2604a"
+  },
+  "attack.png": {
+    "key": "6dd1e4929f61dc1f",
+    "sha256": "edbf72a26d396aa299ebe0256aa00067fc5b9b4c8338d8411a45520da827844c"
+  },
+  "Battle_rockingBar": {
+    "key": "e25965b2b0a3df3f",
+    "sha256": "977396521fc006e177ad31e69489f74b9d285ed337843e8037ac700d545821b0"
+  },
+  "stick.png": {
+    "key": "644f71b0f66c7039",
+    "sha256": "499fd60cfcb2238471548777b8be31a17aa8c1c0ad2a4ecdecd4ed654f1cbbed"
+  },
+  "Battle_rockingBarBg_Half": {
+    "key": "4b73aa93b939e704",
+    "sha256": "c7bf882784dd5a6e7f80ddaaa5497a7a9ae55c5d1a6f1fd840a9e6e159c44bda"
+  },
+  "stick-base.png": {
+    "key": "73f14f4e41fc1b8f",
+    "sha256": "7f74cf836a1ee85e25f231d8d03124c9d6f200f04584c769098e24e68dedb13e"
+  },
+  "Battle_skillFrameBg_new": {
+    "key": "c8caec845a099237",
+    "sha256": "077967256c9bbb1dd88e618a68f2178bc050ca64fb8f5b870a0b63e0eb11d20f"
+  },
+  "skill-frame.png": {
+    "key": "e7f46f9c55557dae",
+    "sha256": "31df31cc9eadb67d888b68c8ee5e46e767dc50fcaf1fcf76f2791e98d943e429"
+  },
+  "Battle_SkillLevel3": {
+    "key": "9a0a0254c8fd48cf",
+    "sha256": "dc7b776ebcf8bae596cd0b534df4bdc0fe9e045285ebb810c2bdecb89aaf02a9"
+  },
+  "skill-rank-3.png": {
+    "key": "577ce2752529482f",
+    "sha256": "e0d225e61d9a386869438356d0438309301f7bec84e71ca671024994309cba3c"
+  },
+  "Battle_SkillLevel6": {
+    "key": "0d3ec0ea3f20b687",
+    "sha256": "33c045ad39bf211884039ae7996a31acebf5a2fa7cfdb83e4a78c3aa0865f1d4"
+  },
+  "skill-rank-6.png": {
+    "key": "47bddd3a35ddb855",
+    "sha256": "2013625bc89a07b576aabb7cc798631d7f4d8570a08710115f1101a32063d07f"
+  },
   "Battle_Atlas": {
     "key": "64e7ea83760ecd5e",
     "sha256": "1f6124ae41809f8dc7eacae1b05f03facc57e4a1e73c8ab13539d95919655ec6"
-  },
-  "attack.png": {
-    "atlas": "Battle_Atlas",
-    "rect": [
-      678,
-      5,
-      880,
-      208
-    ]
-  },
-  "stick.png": {
-    "atlas": "Battle_Atlas",
-    "rect": [
-      1140,
-      1,
-      1293,
-      152
-    ]
   },
   "pause.png": {
     "atlas": "Battle_Atlas",
