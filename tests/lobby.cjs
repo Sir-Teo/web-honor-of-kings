@@ -23,15 +23,27 @@ async function run(){
       assert.match(await p.textContent('#prepick'),/Roaming.*Jungle/)
       await p.waitForTimeout(450)
       await capture('home')
-      assert.deepEqual(await p.evaluate(()=>{
-        const list=[...document.querySelectorAll('.lobby button,.lobby .brand,.lobby h1')]
-        return list.filter(el=>{
-          const r=el.getBoundingClientRect()
-          return r.left<0||r.right>innerWidth+1||r.bottom>innerHeight+1||r.top<0||
-            el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1||
-            (el.tagName==='BUTTON'&&!el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))
-        }).map(el=>el.id||el.className)
-      }),[],width+' lobby fit')
+      // Resize one open lobby through the desktop, compact and square layouts.
+      const sizes=touch?[]:[[568,320],[530,531],[480,320],[430,430],[375,320],[320,320],[300,280]]
+      for(const [w,h] of [...sizes,[width,height]]){
+        if(!touch)await p.setViewportSize({width:w,height:h})
+        assert.deepEqual(await p.evaluate(()=>{
+          const list=[...document.querySelectorAll('.lobby button,.lobby .brand,.lobby h1,#difficulty')]
+          const bad=list.filter(el=>{
+            const r=el.getBoundingClientRect()
+            return r.left<0||r.right>innerWidth+1||r.bottom>innerHeight+1||r.top<0||
+              el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1||
+              (el.tagName==='BUTTON'&&!el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))
+          }).map(el=>el.id||el.value||el.className)
+          const areas=[...document.querySelectorAll('.lobby header,.lobby nav,.brand,.launch')]
+          for(const [i,a] of areas.entries())for(const b of areas.slice(i+1)){
+            const x=a.getBoundingClientRect(),y=b.getBoundingClientRect()
+            if(Math.min(x.right,y.right)>Math.max(x.left,y.left)&&Math.min(x.bottom,y.bottom)>Math.max(x.top,y.top))
+              bad.push([a.className||a.tagName,b.className||b.tagName])
+          }
+          return bad
+        }),[],w+'×'+h+' lobby fit')
+      }
       await press('#difficulty [value="Hard"]')
       if(touch)await press('#solo')
       else await key('x')
