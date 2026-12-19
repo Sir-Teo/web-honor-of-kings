@@ -1,4 +1,4 @@
-"""Wang Zhaojun's flying attack and Winter Is Here hit from the APK LOD3 prefabs."""
+"""Wang Zhaojun's flying attack and three ice spells from the APK LOD3 prefabs."""
 from effect_mesh import effect_mesh
 from export import out,json,texture,source,root,rig,UnityPy,decode
 from struct import pack
@@ -11,6 +11,16 @@ def export_winter():
         ('ice',ice_prefab,'cc6dcbcb9eb97d96','e06e870f722a2893','97cebd772513dacd')
     ]:
         models[kind]=effect_mesh('winter/'+kind,prefab_key,mesh,material,tex)
+    storm='446f5b5156983792'
+    for kind,prefab_key,mesh,material,tex in [
+        ('burst','5db0cc9bafd30399','c06c28e392331ebb','fd2c42820f88d742','ab2c593f995d8804'),
+        ('spiral','d6227b438489874c','8a215edc58c9c8a3','11fcab5b63daad40','21cce8305386d0bd'),
+        ('cage','6f4a8618ddf99310','82a79ec2d048e587','34216bb6e61b1180','1ea74c910c894b02'),
+        ('storm',storm,'758092a407bcf1ca','52fdd64c40da1004','ab2c593f995d8804'),
+        ('wind',storm,'1fbeb9efadba8e3e','ff3653df4d239ea2','6f554135dd204996')
+    ]:
+        models[kind]=effect_mesh('winter/'+kind,prefab_key,mesh,material,tex,
+            vertex_alpha=kind in ('spiral','cage','storm'))
     prefab=(root/ice_prefab).read_bytes()
     data=source('winter/ice/AnimationClip','0947bf76bbeca277')
     clip=next(o for o in UnityPy.load(data).objects if o.type.name=='AnimationClip')

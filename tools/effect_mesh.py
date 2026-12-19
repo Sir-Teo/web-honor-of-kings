@@ -2,7 +2,7 @@
 from struct import pack
 from export import source,UnityPy,MeshHandler,rig,decode
 
-def effect_mesh(prefix,prefab,mesh,material,tex,*,animation_root=None,clip_key=None):
+def effect_mesh(prefix,prefab,mesh,material,tex,*,vertex_alpha=False,animation_root=None,clip_key=None):
     files={}
     def read(key,role):
         files[role]=source(prefix+'/'+role,key)
@@ -20,6 +20,9 @@ def effect_mesh(prefix,prefab,mesh,material,tex,*,animation_root=None,clip_key=N
     part=dict(name=model.m_Name,position=flatten(h.m_Vertices),uv=flatten(h.m_UV0),
         index=[i for group in h.get_triangles() for tri in group for i in tri])
 
+    if vertex_alpha:
+        assert len(h.m_Colors)==len(h.m_Vertices)
+        part['rgba']=flatten(h.m_Colors)
     if animation_root is None:return part
     nodes,skins=rig(effect)
     root=next(n for n in nodes.values() if n['name']==animation_root)
