@@ -142,8 +142,10 @@ export function motion(id,action) {
 export function fadeBody(model,opacity){
   if(model.fadeOpacity===opacity)return
   model.fadeOpacity=opacity
-  model.traverse(part=>{
-    if(!part.isMesh)return
+  // A preview can also contain a second rig and additive skill meshes.
+  // Fade only the skins belonging to this actor.
+  model.children.forEach(part=>{
+    if(!part.isSkinnedMesh)return
     const m=part.material
     if(m.transparent!==(opacity<1)){
       m.transparent=opacity<1

@@ -106,6 +106,7 @@ const followUps={
   169:{0:['Atk2']}
 }
 export function previewClips(hero,slot,suit=false){
+  if(hero.id===153&&slot===2)return ['Spell3_1','Spell3_2']
   if(hero.id===538&&slot>0)return ['Spell'+(slot+1)+'_1','Spell'+(slot+1)+'_2']
   return [action(hero,slot)+(suit?'_Suit':''),...(followUps[hero.id]?.[slot]||[])]
 }

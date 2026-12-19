@@ -1,6 +1,5 @@
 import {beamSegment} from './ranged-stage.js'
 import {stageEffects,stageFraming} from './stage-effects.js'
-import {arthurPreview} from './arthur-effects.js'
 import {yingFraming} from './ying-motion.js'
 import {restClips,variedPose} from './locomotion.js'
 import {loadEntrance,entrancePose} from './entrance.js'
@@ -228,8 +227,8 @@ function draft(library=false){
     const resting=model.rest&&!opening&&!preview&&!reduced.matches&&(shadowAt===Infinity||now>=shadowAt+4300)
     if(model.rest&&!resting)model.rest.cycle=null
     const pose=resting&&variedPose(model.rest,pick.id,'Idle',now/1000)
-    const whirl=(now-model.whirlAt)/1000
-    const framing=opening||stageFraming(pick.id,preview?skillSlot:null,t,aspect,pull,followUps?.length)||whirl>=0&&whirl<5&&{zoom:.75,rise:.48}||yingFraming(pose,aspect)
+    const whirl=pick.id===166&&skillSlot===1&&t<5
+    const framing=opening||stageFraming(pick.id,preview||whirl?skillSlot:null,t,aspect,pull,followUps?.length)||yingFraming(pose,aspect)
     const zoom=framing?framing.zoom:1-.48*pull
     const rise=framing?framing.rise:1.6*pull
     if(camera.zoom!==zoom||camera.top!==3+rise){
@@ -254,15 +253,8 @@ function draft(library=false){
     }
     if(pick.id===153)fadeBody(model,1-.64*Math.max(0,Math.min(1,(now-shadowAt)/1500,(4300+shadowAt-now)/500)))
     // Area effects can outlast the casting pose.
-    const lingering=pick.id===118||pick.id===106||skillSlot===1&&(pick.id===142||pick.id===152)
+    const lingering=pick.id===166||pick.id===118||pick.id===106||skillSlot===1&&(pick.id===142||pick.id===152)
     model.showSkill?.(preview||lingering?skillSlot:null,t,aspect,followUps?.length,camera,progress)
-    if(model.shields){
-      model.shields.visible=whirl>=0&&whirl<5
-      if(model.shields.visible){
-        model.shields.rotation.set(.4,whirl*4+turn,0)
-        model.shields.scale.setScalar(Math.min(.95,aspect*.77)*Math.min(1,whirl*6,(5-whirl)*6))
-      }
-    }
     renderer.render(scene,camera)
   })
   function showSpell(badge,key){
@@ -319,7 +311,6 @@ function draft(library=false){
       info(i)
       stopSounds()
       shadowAt=i===3&&h.id===153?performance.now():Infinity
-      if(h.id===166&&model)model.whirlAt=Infinity
       if(i>=3){
         skillSlot=null;preview=null;armorAt=Infinity
         sound('button')
@@ -332,7 +323,6 @@ function draft(library=false){
       if(job===request&&token===revision&&b.getAttribute('aria-pressed')==='true'){
         followUps=follow.length?follow:null
         skillSlot=i;preview=clip;played=performance.now()
-        if(h.id===166&&model&&i===1)model.whirlAt=played
         legacyPreview=legacy
         if(!suit&&!legacy)armorAt=i!==2?Infinity:h.id===193?played+1000:h.id===537?played+1500:h.id===110?played+430:Infinity
       }
@@ -354,10 +344,6 @@ function draft(library=false){
       lightBody(model,settings.quality)
       scene.add(model)
       stageEffects(body,h.id).then(draw=>{body.showSkill=draw}).catch(console.warn)
-      if(h.id===166){
-        body.whirlAt=Infinity
-        arthurPreview(body).catch(console.warn)
-      }
       stage.replaceChildren(renderer.domElement)
       if(show)show.then(entry=>{
         if(entry&&revision===token&&request===selection&&!reduced.matches)

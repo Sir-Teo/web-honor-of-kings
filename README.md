@@ -87,7 +87,25 @@ Select a hero and click a skill to preview its animation. Drag the model to turn
 
 In Heroes or Hero Selection, tap the skill name or press **D** to see its ranks. Switch skills with the icons, arrow keys or Q/E/R/P. Gao Changgong also has T for Shadow. Each row uses the level in your saved skill order. **Edit skill order** opens the active loadout’s plan. **Use order** saves the change and refreshes the table. Toggle Arcana to compare your current page with base stats without changing your loadout. The table shows a primary effect before defenses, equipment and temporary buffs. The pause menu uses live stats. Run `node tests/skill-preview.cjs` for mouse and touch coverage.
 
-Daji, Consort Yu, Liu Shan, Sun Bin, Cai Yan, Xiao Qiao, Wukong, Lu Bu, Dian Wei, Hou Yi, Angela and Wang Zhaojun preview all three active skills with APK effects in Hero Selection and Heroes. Tap a skill or press Q, E or R. The viewer follows the hand or weapon bones for casts and widens the frame for jumps and spins. Wukong’s Furious Advance shows the dash and vault with an attacking body double. Dian Wei follows his charge with an empowered cleave. Lu Bu’s arena appears as he lands. Sun Bin’s clocks keep counting down after the throw. Xiao Qiao’s Meteor Storm lasts six seconds and Cai Yan’s healing pulses every half second. Hou Yi follows Arrow Volley with a triple shot and launches the animated phoenix for Burning Sun Arrow. Angela channels her beam for two seconds. Wang Zhaojun’s prison forms after 0.85 seconds and her storm drops ice every half second for five seconds. Select the passive to stop the preview. The viewer reuses battle meshes and textures with estimated paths and timing for the smaller stage. There is no enemy target in the viewer.
+In Hero Selection or Heroes, tap an ability or press **Q**, **E** or **R**. Select the passive to stop playback. The viewer reuses APK battle meshes and textures, tracks the caster’s hands and weapons, and adjusts the camera for jumps and spins. Paths and timing are estimates for a smaller stage without enemy targets.
+
+| Hero | What to look for in the preview |
+| --- | --- |
+| Arthur | Whirling Strike’s shields and Excalibur’s field each last five seconds. |
+| Kaizer | Use Invincible Warrior, then Vortex Brand to throw the armored blade. |
+| Gao Changgong | Split summons a shadow double. Strike plays both dash clips. |
+| Wukong | Furious Advance shows a dash and a vault with an attacking double. |
+| Dian Wei | An empowered cleave follows the charge. |
+| Lu Bu | The arena appears on landing. |
+| Liu Shan | Overcharge leads into the mech’s jump and slam. |
+| Sun Bin | Clocks keep counting down after the throw. |
+| Cai Yan | Healing pulses every half second. |
+| Xiao Qiao | Meteor Storm lasts six seconds. |
+| Hou Yi | A triple shot follows Arrow Volley. Burning Sun Arrow launches the animated phoenix. |
+| Angela | The beam lasts two seconds. |
+| Wang Zhaojun | The prison forms after 0.85 seconds. Ice falls every half second for five seconds during the storm. |
+| Daji | Heartbreaker releases five hearts. |
+| Consort Yu | The camera rises to follow Vaulting Shot. |
 
 On desktop, scroll the portrait row with the wheel or use the left and right arrow keys to choose a hero. Q, E and R preview active skills. Click or tap the model, or press Space, to preview basic attacks. Drag to rotate. The draft, hero library and battlefield now include eleven more APK attack clips for eight heroes, including Kaizer’s armored fourth attack. Luban reserves his third track for Suppressive Fire. Run `node tests/attack-preview.cjs` for mouse, keyboard and touch checks. Choose P for the passive in either the library or the draft. Angela, Hou Yi, Lian Po, Ying, Garuda and Devara have passive icons in the current APK export. The rest use a P label. Enter confirms a keyboard selection.
 

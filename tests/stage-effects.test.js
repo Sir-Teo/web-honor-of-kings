@@ -7,18 +7,18 @@ import {stageEffects,stageFraming} from '../web/stage-effects.js'
 import {meleeStage} from '../web/melee-stage.js'
 import {heroes,previewClips} from '../web/heroes.js'
 
-test('draft camera contains the animated hero throughout all thirty-six skill previews',async t=>{
+test('draft camera contains the animated hero throughout all forty-five skill previews',async t=>{
   t.mock.method(globalThis,'fetch',async url=>({
     ok:true,json:()=>JSON.parse(readFileSync(new URL('../web/'+url,import.meta.url)))
   }))
   t.mock.method(T.TextureLoader.prototype,'loadAsync',async()=>new T.Texture())
   const point=new T.Vector3()
-  for(const id of [109,174,114,106,118,184,123,129,167,142,152,169]){
+  for(const id of [109,174,114,106,118,184,123,129,167,142,152,169,166,153,193]){
     const model=await loadBody(id)
     model.scale.multiplyScalar(id===114?.91:id===123?.99:id===142?1.25:1.12)
     model.rotation.y=-.3
     const strike=id===167&&await meleeStage(model,id,()=>new T.Object3D())
-    const effects=(id===169||id===142)&&await stageEffects(model,id)
+    const effects=(id===169||id===142||id===153||id===193)&&await stageEffects(model,id)
     const meshes=[]
     model.traverse(m=>{if(m.isSkinnedMesh)meshes.push(m)})
     for(const aspect of [.78,.9,1.6]){
@@ -28,6 +28,7 @@ test('draft camera contains the animated hero throughout all thirty-six skill pr
       camera.updateMatrixWorld()
       for(const slot of [0,1,2]){
         const clips=previewClips({id},slot)
+        if(id===193&&slot<2)clips.push(...previewClips({id},slot,true))
         for(const [index,name] of clips.entries()){
           const clip=await motion(id,name)
           for(let f=0;f<clip.rows.length-1;f++){
