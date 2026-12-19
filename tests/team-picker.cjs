@@ -179,6 +179,25 @@ async function run(){
       assert.deepEqual(await teams(),expected)
       assert.equal(await p.inputValue('#botLanes input:checked'),'Clash Lane')
       assert.equal(await p.locator('#botHeroes [data-bot="166"]').count(),0)
+      await press('#botPopular')
+      await press('.popular header button')
+      await p.waitForSelector('.popular',{state:'detached'})
+      assert.equal(await p.isVisible('#botGear'),false)
+      await press('#botPopular')
+      if(touch)await press('.popular article:last-child button')
+      else await p.keyboard.press('2')
+      await p.waitForSelector('.popular',{state:'detached'})
+      assert.match(await p.innerText('#botBuild'),/Edit custom/)
+      const botPlan=await p.evaluate(async id=>{
+        const {popularLoadouts}=await import('./popular-loadouts.js')
+        const plan=popularLoadouts({id})[1]
+        return {id,spell:plan.spells[id],gear:plan.builds[id],arcana:plan.arcana[id]}
+      },id(expected[1]))
+      assert.equal(await p.inputValue('#botSpell'),botPlan.spell)
+      const appliedPlan=()=>p.evaluate(()=>{
+        const u=game.heroes.find(u=>u.team&&u.hero.lane==='Clash Lane')
+        return {id:u.hero.id,spell:u.common,gear:u.botBuild,arcana:u.arcana}
+      })
       await press('#applyTeams')
       assert.deepEqual((await allies()).sort(),expected.filter((_,i)=>!(i%2)).sort())
       assert.equal(await p.locator('.ally .draftSpell[title="Frenzy"]').count(),1)
@@ -205,6 +224,7 @@ async function run(){
       })
       await press('.confirm button')
       await p.waitForFunction(()=>window.game?.time>0)
+      assert.deepEqual(await appliedPlan(),botPlan)
       const actual=await p.evaluate(()=>[0,1].map(t=>game.heroes.filter(u=>u.team===t).map(u=>u.hero.id).sort()))
       for(const side of [0,1])assert.deepEqual(actual[side],expected.filter((_,i)=>i%2===side).map(s=>Number(s.split('/').pop().split('.')[0])).sort())
       const spells=()=>p.evaluate(()=>game.heroes.filter(u=>u.hero.lane==='Mid Lane'||u.hero.lane==='Jungle')
@@ -227,6 +247,7 @@ async function run(){
       await press('#pause')
       await press('#replay')
       await p.waitForFunction(()=>game!==first&&game.time>0)
+      assert.deepEqual(await appliedPlan(),botPlan)
       assert.deepEqual(await spells(),['frenzy','flash','smite','cleanse'])
       assert.deepEqual(await lineup(),ids)
       assert.equal(await p.evaluate(()=>window.spawnHP),previewHP)

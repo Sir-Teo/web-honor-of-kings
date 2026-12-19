@@ -1613,6 +1613,10 @@ dialog:has(.teamPicker){width:min(920px,96vw);max-height:97dvh;padding:0;backgro
 .teamPicker{font-size:clamp(12px,min(1.6vw,2.6dvh),17px);padding:1em 1.4em}
 .teamPicker button{margin:0}
 .teamPicker header,.teamPicker footer{display:flex;align-items:center;justify-content:space-between;gap:.6em}
+#botPopular{color:var(--gold);border-color:#e3bd736e}
+@media(max-width:400px){
+  .teamPicker footer button span{display:none}
+}
 .teamPicker h2,.botChoices h3{color:var(--gold)}
 #swapLanes{margin-left:auto;font:inherit;color:var(--gold);background:#112843;border:1px solid #799abe;width:8.6em;padding:.4em .25em}
 .teamPicker header button{padding:.1em .55em;font-size:1.4em}

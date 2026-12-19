@@ -36,12 +36,13 @@ function plan(hero,page){
 const gearStrip=gear=>`<span class="kitItems">${gear.map(item=>`<span><img alt="" src="${item.icon}">${item.name}</span>`).join('')}</span>`
 const price=gear=>gear.reduce((n,item)=>n+item.price,0)
 
-function browsePopular(dialog,hero,page,slot){
+export function browsePopular(dialog,hero,apply,slot){
   const options=popularLoadouts(hero)
+  const bot=slot==null
   dialog.className='popular'
   dialog.setAttribute('aria-label','Popular loadouts')
   dialog.innerHTML=`<header><img src="${art(hero)}" alt=""><div><h2>${hero.name} · Popular</h2>
-    <small>Preview in Loadout ${slot+1} before saving</small></div><button aria-label="Back to loadouts">×</button></header>
+    <small>${bot?'Team setup · Bot loadout':'Preview in Loadout '+(slot+1)+' before saving'}</small></div><button aria-label="Cancel">×</button></header>
     <section>${options.map(({name,builds,spells,arcana:runes},i)=>{
       const gear=builds[hero.id].map(id=>items[indexOf(id)]),key=spells[hero.id]
       const mix=runes[hero.id].flatMap((n,j)=>n?[`<span data-color="${Math.floor(j/10)}">${arcana[j][0]} ×${n}</span>`]:[])
@@ -50,13 +51,13 @@ function browsePopular(dialog,hero,page,slot){
         ${gearStrip(gear)}
         <div class="popularRunes">${mix.join('')}</div>
         <strong><img alt="" src="assets/skills/common-${key}.png">${commonSkills[key].name}</strong>
-        <button class="gold" aria-keyshortcuts="${i+1}">Use in slot ${slot+1}</button>
+        <button class="gold" aria-keyshortcuts="${i+1}">${bot?'Use for bot':'Use in slot '+(slot+1)}</button>
       </article>`
     }).join('')}</section>`
   const buttons=[...dialog.querySelectorAll('article button')]
   buttons.forEach((b,i)=>b.onclick=()=>{
     const {builds,spells,arcana}=options[i]
-    Object.assign(page,{builds,spells,arcana})
+    apply({builds,spells,arcana})
     dialog.close()
   })
   dialog.querySelector('header button').onclick=()=>dialog.close()
@@ -126,7 +127,7 @@ export function editLoadouts(dialog,hero,settings,save){
     const page=pages[selected],child=document.createElement('dialog')
     document.body.append(child)
     child.onclose=()=>{child.remove();render()}
-    if(kind==='popular')browsePopular(child,hero,page,selected)
+    if(kind==='popular')browsePopular(child,hero,setup=>Object.assign(page,setup),selected)
     if(kind==='order')editOrder(child,hero,page)
     if(kind==='build')equipment(child,page,{hero,prepare:true,common:spellFor(hero,page),onSave:()=>{},onClose:()=>child.close()})
     if(kind==='arcana')editArcana(child,hero,page.arcana,()=>{})

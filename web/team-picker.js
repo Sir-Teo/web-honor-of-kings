@@ -1,4 +1,5 @@
 import {equipment} from './shop.js'
+import {browsePopular} from './loadout-ui.js'
 import {botUpgrade,buildFor,earlyItem,indexOf,items} from './equipment.js'
 import {heroes,skillIcon,art,draftPool,matchTeams,replaceBot,swapBotLanes} from './heroes.js'
 import {selectedSpell,commonSkills,recommended} from './common.js'
@@ -114,9 +115,10 @@ export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell,bot
         <section id="botGear" aria-live="polite" hidden></section>
       </section>
     </div>
-    <footer><button id="shuffleTeams">Shuffle bots</button>
+    <footer><button id="shuffleTeams">Shuffle<span> bots</span></button>
       <button id="gearToggle" aria-controls="botGear" aria-expanded="false">Gear</button>
-      <button id="applyTeams" class="gold">Confirm teams</button></footer>
+      <button id="botPopular" aria-haspopup="dialog">Popular</button>
+      <button id="applyTeams" class="gold">Confirm<span> teams</span></button></footer>
   </section>`
   const $=s=>dialog.querySelector(s)
   const pairs=$('.teamPairs')
@@ -133,13 +135,14 @@ export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell,bot
   const filters=$('#botLanes')
   filters.onchange=e=>{browse=e.target.value;refresh()}
   const gear=$('#botGear'),toggle=$('#gearToggle')
-  toggle.onclick=()=>{
-    gear.hidden=!gear.hidden
+  function showGear(show){
+    gear.hidden=!show
     filters.hidden=$('#botHeroes').hidden=!gear.hidden
     toggle.setAttribute('aria-expanded',String(!gear.hidden))
     toggle.textContent=gear.hidden?'Gear':'Heroes'
     refresh()
   }
+  toggle.onclick=()=>showGear(gear.hidden)
   function refresh(){
     const teams=matchTeams(pick,pool)
     const hero=(side,name)=>teams[side].find(h=>h.lane===name)
@@ -160,6 +163,19 @@ export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell,bot
     }
     $('.botChoices h3').textContent=(team?'Enemy':'Ally')+' · '+lane
     const selectedHero=hero(team,lane),select=$('#botSpell')
+    const popular=$('#botPopular')
+    popular.setAttribute('aria-label','Popular loadouts for '+selectedHero.name)
+    popular.onclick=()=>{
+      const child=document.createElement('dialog')
+      document.body.append(child)
+      child.onclose=()=>{child.remove();popular.focus({preventScroll:true})}
+      browsePopular(child,selectedHero,setup=>{
+        Object.assign(loadouts.builds,setup.builds)
+        Object.assign(loadouts.arcana,setup.arcana)
+        Object.assign(spells,setup.spells)
+        showGear(true)
+      })
+    }
     const swap=$('#swapLanes')
     swap.setAttribute('aria-label','Swap lanes with '+selectedHero.name)
     const prompt=new Option('Swap lanes','')
