@@ -1,3 +1,4 @@
+const {pinwheel,scatter}=require('../web/assets/feathers.json')
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 async function run(){
@@ -69,6 +70,7 @@ async function run(){
       await cast(2)
       await p.waitForFunction(()=>actor.last==='Spell3_3_Run'&&actor.openWing.visible)
       await p.waitForSelector('#buffs span:has-text("arrows")')
+      await p.waitForFunction(name=>stage.getObjectByName(name)?.visible,pinwheel.name)
       await cast(0)
       await p.waitForFunction(()=>actor.last==='Spell1_Run'&&game.fx.some(f=>f.kind==='formation'))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/garuda'+width+'.jpg'})
@@ -84,6 +86,13 @@ async function run(){
       if(hasTouch)await touch('touchEnd',button)
       else await p.keyboard.up('r')
       await p.waitForFunction(()=>window.pauseSim&&actor.last==='Spell3_4_Run'&&!game.player.volley)
+      await p.waitForFunction(([a,b])=>!stage.getObjectByName(a).visible&&stage.getObjectByName(b)?.visible,[pinwheel.name,scatter.name])
+      const at=await p.evaluate(name=>{
+        const {x,z}=stage.getObjectByName(name).position
+        const f=game.fx.find(f=>f.scatter)
+        return [x-f.p.x,z-f.p.y]
+      },scatter.name)
+      assert.deepEqual(at,[0,0])
       const stats=await p.evaluate(()=>{
         const meshes=stage.children.filter(m=>m.name==='110_jialouluo_spell01_yu4_Mid')
         return [meshes.length,meshes[0].isInstancedMesh,meshes[0].count]
@@ -95,6 +104,7 @@ async function run(){
       await p.waitForFunction(()=>!stage.getObjectByName('110_jialouluo_spell01_yu_Mid').visible)
       if(hasTouch)await touch('touchEnd')
       else await p.keyboard.up('d')
+      await p.waitForFunction(name=>!stage.getObjectByName(name).visible,scatter.name)
       assert.ok(await p.evaluate(()=>game.player.x>50))
       assert.deepEqual(errors,[])
       console.log(width,'moving barrage and recast OK')

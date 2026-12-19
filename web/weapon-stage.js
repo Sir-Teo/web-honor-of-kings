@@ -1,3 +1,4 @@
+import {judgment,judgmentPools} from './garuda-effects.js'
 import {wuyanPools,spinLayers} from './wuyan-effects.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
@@ -22,7 +23,7 @@ export function weaponDuration(id,slot,remaining){
 const ramp=x=>Math.max(0,Math.min(1,x))
 const fade=(t,end)=>ramp(t*13)*ramp((end-t)*7)
 const add={blending:T.AdditiveBlending}
-async function sprites(body,sheet,entries){
+async function sprites(body,sheet,entries,extras){
   const loader=new T.TextureLoader()
   const [models,...textures]=await Promise.all([
     sheet&&fetch('assets/'+sheet+'.json').then(r=>r.json()),
@@ -30,7 +31,7 @@ async function sprites(body,sheet,entries){
   ])
   const plane=new T.PlaneGeometry()
   const quad={position:plane.attributes.position.array,uv:plane.attributes.uv.array,index:Array.from(plane.index.array)}
-  const pools={}
+  const pools=extras?await extras(body,models):{}
   entries.forEach(([key,name,grid],i)=>{
     const map=textures[i],mesh=models?.[key]
     if(mesh){
@@ -60,7 +61,7 @@ export const weaponPools={
   112:b=>sprites(b,'luban-projectiles',[['grenade','luban-grenade'],['air','luban-air'],['glow','luban-glow'],
     ['rocket','volley',{side:4,frames:[6,7,8,9,10],additive:true}]]),
   537:b=>sprites(b,null,[['ringFx','thunder-ring'],['flash','thunder-flash'],['core','thunder-core']]),
-  110:b=>sprites(b,'feathers',[['dart','feathers'],['blades','feathers'],['release','feather-ring']])
+  110:b=>sprites(b,'feathers',[['dart','feathers'],['blades','feathers'],['release','feather-ring']],judgmentPools)
 }
 
 export function weaponFraming(id,slot,t,aspect,remaining){
@@ -193,6 +194,10 @@ function lightning(place,slot,t){
 }
 
 function feathers(place,slot,t,remaining,recast){
+  if(slot===2){
+    judgment((key,y,size,opacity,pitch)=>place(key,0,recast?.12:1.45,recast?0:-.26,size,opacity,pitch),
+      t,!!recast,recast?1.7:1.1)
+  }
   if(!slot){
     if(t>=formationInterval*formationPulses)return
     for(let i=0;i<10;i++){

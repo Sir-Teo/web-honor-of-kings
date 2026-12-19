@@ -1,3 +1,4 @@
+const {pinwheel,scatter}=require('../web/assets/feathers.json')
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 async function main(){
@@ -14,6 +15,9 @@ async function main(){
         const response=await route.fetch()
         const body=(await response.text()).replace('let t=(now-played)/1000',`
           let t=window.sample??(now-played)/1000
+          // Keep the absolute sample in Gao's second clip after the first frame
+          // consumes the 16-frame charge and shifts the follow-up queue.
+          if(pick.id===153&&skillSlot===2&&followUps?.length===0&&t>=16/30)t-=16/30
           if(((pick.id===114||pick.id===129||pick.id===169)&&skillSlot===0||pick.id===167&&skillSlot===1)&&followUps?.length){
             preview=followUps.at(-1);followUps=[]
           }`).replace('renderer.render(scene,camera)',`
@@ -71,11 +75,12 @@ async function main(){
         await press('.roster button:has-text("'+name+'")')
         await p.waitForFunction(id=>window.stageState?.id===id&&!stageState.visible.length,id)
         for(const [i,[t,mesh]] of frames.entries()){
-          await p.evaluate(t=>window.sample=t,t)
+          await p.evaluate(([t,id])=>{window.sample=t;if(id===110)window.effectAge=t},[t,id])
           if(hasTouch)await press('.skills button:nth-child('+(i+1)+')')
           else await p.keyboard.press('qer'[i])
           await p.waitForFunction(([i,mesh])=>stageState.slot===i&&stageState.visible.includes(mesh),[i,mesh])
           if(process.env.CAPTURE)await p.screenshot({path:'.work/stage-'+[width,id,i].join('-')+'.jpg'})
+          if(id===110&&i===2)assert.ok(await p.evaluate(name=>stageState.visible.includes(name),pinwheel.name))
           if(id===167)assert.equal(await p.evaluate(()=>stageState.double),i===1)
           const bounds=await p.evaluate(()=>window.bounds())
           assert.ok(bounds.every(x=>Math.abs(x)<=1),JSON.stringify({width,id,i,bounds}))
@@ -99,6 +104,7 @@ async function main(){
           else await p.keyboard.press('r')
           await p.waitForFunction(id=>stageState.recast===(id===538?'Spell3_3':'Spell3_4')&&stageState.visible.length,id)
           const names=await p.evaluate(()=>stageState.visible)
+          if(id===110)assert.ok(names.includes(scatter.name)&&!names.includes(pinwheel.name))
           if(id===110)assert.equal(names.filter(n=>n==='110_jialouluo_spell01_yu4_Mid').length,71)
           else assert.ok(names.includes('Knife_van_01'),names.join())
           if(process.env.CAPTURE)await p.screenshot({path:'.work/recast-'+width+'-'+id+'.jpg'})

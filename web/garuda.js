@@ -39,6 +39,7 @@ export function scatter(g,u){
   if(!volley||g.time<volley.start+.35||g.time>=volley.end)return false
   const count=volley.left
   u.volley=null
+  g.effect('ring',u,u,'#ffda83',.6,burst.dread).scatter=true
   u.action='Spell3_4';u.busy=g.time+.6
   for(const foe of g.enemies(u,burst.dread)){
     if(structure(foe)||foe.invulnerable>g.time||foe.indomitable>g.time||blockSkill(g,foe))continue

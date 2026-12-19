@@ -763,7 +763,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       drawRanged?.(visible,aspect)
       updateTerrain?.(t,game.heroes,hidden,visible,reduced.matches)
       drawDivine?.(visible)
-      drawGaruda?.(hidden,visible)
+      drawGaruda?.(hidden,visible,reduced.matches)
       drawOverlord(hidden,visible)
       drawYu?.(hidden,visible)
       drawHammer?.(hidden,visible,reduced.matches)
@@ -1171,6 +1171,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         }
         continue
       }
+      if(f.scatter&&drawGaruda)continue
       if(f.timeSpell&&drawTime)continue
       if(f.gao&&drawGao)continue
       if(f.dian&&drawDian)continue

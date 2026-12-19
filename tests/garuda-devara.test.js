@@ -361,3 +361,29 @@ test('only an unreleased basic feather is stopped by stun or death',()=>{
     assert.equal(g.feathers.length,0)
   }
 })
+
+test('Wings of Judgment uses two APK meshes and a stationary Dread ring only on recast',()=>{
+  const parts=JSON.parse(readFileSync('web/assets/feathers.json'))
+  const refs=JSON.parse(readFileSync('web/assets/sources.json'))
+  for(const key of ['pinwheel','scatter']){
+    const {position,uv,index}=parts[key],n=position.length/3
+    assert.equal(uv.length,2*n)
+    assert.ok(index.length&&index.length%3===0&&index.every(i=>Number.isInteger(i)&&i>=0&&i<n))
+    for(const role of ['prefab','Mesh','Material','Texture2D']){
+      assert.match(refs['garuda/'+key+'/'+role].sha256,/^[a-f0-9]{64}$/)
+    }
+    assert.match(refs['garuda-'+key+'.png'].sha256,/^[a-f0-9]{64}$/)
+  }
+  const {g,p}=duel(110)
+  g.cast(p,2)
+  g.tick(.5)
+  assert.ok(!g.fx.some(f=>f.scatter))
+  assert.ok(g.cast(p,2))
+  const ring=g.fx.find(f=>f.scatter)
+  assert.equal(ring.r,5)
+  const x=p.x
+  p.x+=2
+  assert.equal(ring.p.x,x)
+  g.tick(.61)
+  assert.ok(!g.fx.includes(ring))
+})
