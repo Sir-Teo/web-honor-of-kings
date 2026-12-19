@@ -19,7 +19,12 @@ async function main(){
         const {Match}=await import('./game.js')
         const bars=await fetch('assets/bars.json').then(r=>r.json())
         const proto=CanvasRenderingContext2D.prototype
-        const draw=proto.drawImage,fill=proto.fillText
+        const draw=proto.drawImage,fill=proto.fillText,ellipse=proto.ellipse
+        proto.ellipse=function(...args){
+          if(this.canvas.id==='overlay'&&window.camp&&
+             Math.abs(args[6]-args[5]-2*Math.acos(camp.sector.cos))<1e-6)window.sectorShown=true
+          return ellipse.apply(this,args)
+        }
         window.drawn=new Set()
         proto.drawImage=function(image,x,y,...rest){
           if(this.canvas.id==='overlay'&&image.src?.endsWith('/bars.png')){
@@ -58,12 +63,14 @@ async function main(){
           this.attack(this.player,this.heroes[5])
           this.bot(archer,0)
           Object.assign(camp,{spawn:{x:39,y:50},x:47,y:50,hp:1350,aggro:this.player})
+          camp.sector={...camp.sector,x:38.5,y:50,dx:1,dy:0}
         }
       })
       await press('.confirm button')
       await p.waitForFunction(()=>drawn.has('Near reset · 1350')&&document.querySelector('#common.empowered'))
       assert.ok(await p.evaluate(()=>normalTarget===decoy&&archer.windup?.v===game.player))
       assert.ok(await p.evaluate(()=>window.checkedBars>=2&&!window.overlap))
+      assert.ok(await p.evaluate(()=>window.sectorShown))
       const seen=()=>p.evaluate(()=>[...drawn])
       for(const key of ['Battle_MinionHatred','Battle_MonsterIcon','Battle_Monster_Escape','Excute_nl_bigmonster','nl_bigmonster_empty'])
         assert.ok((await seen()).includes(key),key)

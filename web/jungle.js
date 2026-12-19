@@ -1,13 +1,26 @@
 import {campSites} from './assets/terrain/camps.js'
 import {monsterReward} from './hunting.js'
 export const golemBuffDuration=70
-export const huntRadius=12,roamRadius=9
-export function leashRemaining(camp){
+export const huntRadius=12
+
+// PVP_16 pursuit sectors have an origin offset from the spawn. Inside,
+// the nearest edge is either the outer arc or one of the two radial lines.
+export function pursuitMargin({x,y,dx,dy,radius,cos},p){
+  const a=p.x-x,b=p.y-y
+  const forward=a*dx+b*dy,across=b*dx-a*dy
+  return Math.min(radius-Math.hypot(a,b),forward*Math.sqrt(1-cos*cos)-Math.abs(across)*cos)
+}
+
+export function targetMargin(camp){
   const {spawn,aggro}=camp
+  return huntRadius-Math.hypot(aggro.x-spawn.x,aggro.y-spawn.y)
+}
+
+export function leashRemaining(camp){
+  const {aggro}=camp
   if(!aggro||camp.sideObjective||camp.boss)return Infinity
   if(!aggro.hp)return -Infinity
-  return Math.min(huntRadius-Math.hypot(aggro.x-spawn.x,aggro.y-spawn.y),
-    roamRadius-Math.hypot(camp.x-spawn.x,camp.y-spawn.y))
+  return Math.min(targetMargin(camp),pursuitMargin(camp.sector,camp))
 }
 
 const golemHP=6000

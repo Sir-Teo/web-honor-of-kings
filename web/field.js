@@ -21,7 +21,7 @@ import {levelEffects} from './level-up.js'
 import {spawnEffects} from './spawn-effects.js'
 import {holdSurface,releaseSurface} from './control-surfaces.js'
 import {staffRate,monkeyPose,vaultDuration} from './wukong.js'
-import {leashRemaining,huntRadius,roamRadius} from './jungle.js'
+import {leashRemaining,huntRadius,targetMargin} from './jungle.js'
 import {lineupStage} from './lineup.js'
 import {mechTargets} from './liu-shan.js'
 import {stormTargets} from './xiao-qiao.js'
@@ -1258,16 +1258,21 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     // A tower can be outside the viewport while its attack radius crosses it.
     const drawWarnings=drawDefenses(t)
     // Only outline the most urgent camp boundary in a multi-monster pull.
-    let warning=null,margin=2
+    let warning=null,margin=1
     for(const c of game.camps){
       if(!c.hp||c.aggro!==player||hidden.has(c))continue
       const remaining=leashRemaining(c)
       if(remaining<margin){warning=c;margin=remaining}
     }
     if(warning){
-      const {spawn}=warning
-      const heroLimit=huntRadius-Math.hypot(player.x-spawn.x,player.y-spawn.y)
-      ring(...screen(spawn),(heroLimit<=margin?huntRadius:roamRadius)*s,'#ffb451cb',2)
+      if(targetMargin(warning)<=margin)ring(...screen(warning.spawn),huntRadius*s,'#ffb451cb',2)
+      else{
+        const sector=warning.sector,[x,y]=screen(sector)
+        const angle=Math.atan2(sector.dy,sector.dx),half=Math.acos(sector.cos),r=sector.radius*s
+        ctx.beginPath();ctx.moveTo(x,y)
+        ctx.ellipse(x,y,r,r*aspect,0,angle-half,angle+half)
+        ctx.closePath();ctx.strokeStyle='#ffb451cb';ctx.lineWidth=2;ctx.stroke()
+      }
     }
     const monsterLabels=[]
     function monsterLabel(text,x,y,color='white'){

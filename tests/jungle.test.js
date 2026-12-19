@@ -137,6 +137,7 @@ test('camp warnings and reset use the same hero and monster boundaries',async()=
   g.time=30
   g.golem(c,0)
   c.spawn={x:50,y:50}
+  c.sector={x:50,y:50,dx:1,dy:0,radius:9,cos:.5}
   Object.assign(c,{x:58,y:50,aggro:p})
   Object.assign(p,{x:62,y:50})
   assert.equal(leashRemaining(c),0)
@@ -153,4 +154,22 @@ test('camp warnings and reset use the same hero and monster boundaries',async()=
   g.golem(c,0)
   assert.equal(c.returning,true)
   assert.equal(leashRemaining(g.bosses[0]),Infinity)
+})
+
+test('all APK pursuit sectors include the home pose and reject both flanks and the far arc',async()=>{
+  const {pursuitMargin}=await import('../web/jungle.js')
+  const g=new Match(heroes[0])
+  for(const c of g.camps){
+    const s=c.sector,{x,y,dx,dy,radius,cos}=s
+    assert.ok(pursuitMargin(s,c.spawn)>1,c.buff)
+    if(c.wild?.small)assert.equal(s,c.wild.pack[0].sector)
+    const axis=Math.atan2(dy,dx),half=Math.acos(cos)
+    const at=(angle,r)=>pursuitMargin(s,{x:x+r*Math.cos(angle),y:y+r*Math.sin(angle)})
+    assert.ok(at(axis,radius-.1)>0&&at(axis,radius+.1)<0)
+    for(const sign of [-1,1]){
+      assert.ok(at(axis+sign*(half-.01),3)>0)
+      assert.ok(at(axis+sign*(half+.01),3)<0)
+    }
+    assert.ok(at(axis+Math.PI,1)<0)
+  }
 })
