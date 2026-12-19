@@ -1,3 +1,4 @@
+import {stageEffects,stageFraming} from './stage-effects.js'
 import {previewFan} from './qiao-effects.js'
 import {splitFan} from './fan.js'
 import {previewShields} from './arthur-effects.js'
@@ -172,7 +173,7 @@ function draft(library=false){
   const observer=new ResizeObserver(resize)
   observer.observe(stage)
   let press,combo=0,request=0
-  let legacyPreview=false
+  let skillSlot=null,legacyPreview=false
   const formActive=id=>pick.id===id&&performance.now()>=armorAt&&performance.now()<armorAt+8000
   async function previewAttack(){
     if(!renderer)return
@@ -182,7 +183,7 @@ function draft(library=false){
     if(token!==request||!stage.isConnected)return
     shadowAt=Infinity;followUps=null;leapClip=null;legacyPreview=legacy
     if(!suit&&!legacy)armorAt=Infinity
-    preview=clip;played=performance.now()
+    skillSlot=null;preview=clip;played=performance.now()
     if(voiced.has(pick.id))sound(pick.id+'-attack')
   }
   stage.onpointerdown=e=>{
@@ -222,7 +223,7 @@ function draft(library=false){
     const pose=resting&&variedPose(model.rest,pick.id,'Idle',now/1000)
     const halberd=pick.id===123&&preview&&leapClip
     const whirl=(now-model.whirlAt)/1000
-    const framing=opening||whirl>=0&&whirl<5&&{zoom:.75,rise:.48}||yingFraming(pose,aspect)||halberd&&leapFraming(t+(leap?0:(leapClip.rows.length-1)/leapClip.rate),aspect)
+    const framing=opening||stageFraming(pick.id,preview?skillSlot:null,t,aspect,pull,followUps?.length)||whirl>=0&&whirl<5&&{zoom:.75,rise:.48}||yingFraming(pose,aspect)||halberd&&leapFraming(t+(leap?0:(leapClip.rows.length-1)/leapClip.rate),aspect)
     const zoom=framing?framing.zoom:1-.48*pull
     const rise=framing?framing.rise:(leap?3.1:1.6)*pull
     if(camera.zoom!==zoom||camera.top!==3+rise){
@@ -246,6 +247,7 @@ function draft(library=false){
       })
     }
     if(pick.id===153)fadeBody(model,1-.64*Math.max(0,Math.min(1,(now-shadowAt)/1500,(4300+shadowAt-now)/500)))
+    model.showSkill?.(preview?skillSlot:null,t,aspect,followUps?.length,camera)
     model.showFan?.(preview&&preview===model.fanClip?t:-1,aspect)
     if(model.shields){
       model.shields.visible=whirl>=0&&whirl<5
@@ -284,7 +286,7 @@ function draft(library=false){
   async function select(h){
     if(assignment.id!==h.id)assignment=h
     const token=++revision,selection=++request
-    legacyPreview=false;shadowAt=Infinity;combo=0;followUps=null;leapClip=null;armorAt=Infinity;pick=h;markFavorites();showChoice();turn=-.3;preview=null
+    skillSlot=null;legacyPreview=false;shadowAt=Infinity;combo=0;followUps=null;leapClip=null;armorAt=Infinity;pick=h;markFavorites();showChoice();turn=-.3;preview=null
     root.querySelectorAll('.roster button').forEach((b,i)=>b.setAttribute('aria-pressed',heroes[i]===pick))
     root.querySelector('.roster [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'})
     if(library)root.querySelector('.team').innerHTML=
@@ -325,7 +327,7 @@ function draft(library=false){
       if(job===request&&token===revision&&b.getAttribute('aria-pressed')==='true'){
         followUps=follow.length?follow:null
         leapClip=(h.id===129||h.id===123)&&i===2?clip:null
-        preview=clip;played=performance.now()
+        skillSlot=i;preview=clip;played=performance.now()
         if(h.id===106&&model&&i===0)model.fanClip=clip
         if(h.id===166&&model&&i===1)model.whirlAt=played
         legacyPreview=legacy
@@ -348,6 +350,7 @@ function draft(library=false){
       model.scale.multiplyScalar(h.id===110?.81:h.id===537?.96:h.id===112?1.6:h.id===114?.91:h.id===123?.99:h.id===142?1.25:h.id===105?1.06:1.12)
       lightBody(model,settings.quality)
       scene.add(model)
+      stageEffects(body,h.id).then(draw=>{body.showSkill=draw}).catch(console.warn)
       if(h.id===106){
         previewFan(body,splitFan(body)).then(draw=>{body.showFan=draw}).catch(console.warn)
       }
