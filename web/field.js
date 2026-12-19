@@ -1060,6 +1060,20 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       const heroLimit=huntRadius-Math.hypot(player.x-spawn.x,player.y-spawn.y)
       ring(...screen(spawn),(heroLimit<=margin?huntRadius:roamRadius)*s,'#ffb451cb',2)
     }
+    const monsterLabels=[]
+    function monsterLabel(text,x,y){
+      const half=ctx.measureText(text).width/2+3
+      // Keep the text centered over its own bar when two camps converge.
+      while(monsterLabels.some(b=>Math.abs(y-b.y)<15&&Math.abs(x-b.x)<half+b.half)){
+        if(y<28){
+          text=text.split(' · ').pop()
+          break
+        }
+        y-=15
+      }
+      monsterLabels.push({x,y,half})
+      ctx.fillText(text,x,y)
+    }
     for(const u of game.units){
       if(hidden.has(u))continue
       const color=u.boss?'#edbaff':u.wild?'#f2ce81':u.buff?(u.buff==='azure'?'#63baff':'#ff8849'):u===player?'#a9ff6b':colors[u.team],small=u.kind==='minion'
@@ -1129,10 +1143,10 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       if(u.buff&&(u.returning||u===warning)){
         bar(ctx,'Battle_Monster_Escape',x-width/2-21,barY-6,19,18)
         ctx.font='bold 12px HoK';ctx.textAlign='center';ctx.fillStyle='#ffdb8b'
-        ctx.fillText(u.returning?'Resetting':'Near reset · '+Math.ceil(u.hp),x,barY-5)
+        monsterLabel(u.returning?'Resetting':'Near reset · '+Math.ceil(u.hp),x,barY-5)
       }else if(u.buff&&!u.wild?.small){
         ctx.font='bold 12px HoK';ctx.textAlign='center';ctx.fillStyle='white'
-        ctx.fillText((u.boss?bossName(u):u.wild?u.wild.name:(u.buff==='azure'?'Azure':'Crimson')+' Golem')+' · '+Math.ceil(u.hp),x,barY-5)
+        monsterLabel((u.boss?bossName(u):u.wild?u.wild.name:(u.buff==='azure'?'Azure':'Crimson')+' Golem')+' · '+Math.ceil(u.hp),x,barY-5)
       }
     }
     thunder?.(game,screen,s,aspect,hidden,!!drawEcho)

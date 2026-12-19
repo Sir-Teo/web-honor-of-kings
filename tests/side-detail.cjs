@@ -25,6 +25,15 @@ async function main(){
       await press('#play')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js')
+        const proto=CanvasRenderingContext2D.prototype,draw=proto.fillText
+        window.labels={}
+        proto.fillText=function(text,x,y,...args){
+          const name=String(text).split(' · ')[0]
+          if(name==='Fire Falcon'||name==='Teleportation Sprite'){
+            labels[name]={x,y,width:this.measureText(text).width}
+          }
+          return draw.call(this,text,x,y,...args)
+        }
         Match.prototype.tick=function(){
           window.game=this
           this.time=70
@@ -43,6 +52,8 @@ async function main(){
       const suffix=quality==='high'?'-detail':''
       console.log(quality,counts,images,errors)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/objectives-'+quality+'.jpg'})
+      const [a,b]=await p.evaluate(()=>Object.values(labels))
+      assert.ok(Math.abs(a.x-b.x)>=(a.width+b.width)/2||Math.abs(a.y-b.y)>=15)
       assert.deepEqual(counts,suffix?[1051,802]:[800,480])
       assert.deepEqual(images.sort(),['falcon'+suffix+'.json','sprite'+suffix+'.json',
         'falcon'+suffix+'-body.png','sprite-body.png'].sort())
