@@ -82,13 +82,14 @@ export function bossName(b){
 
 // Fixed pits upgrade at ten minutes, even when the previous boss's
 // respawn was later. The Tempest Dragon chooses its pit only at spawn.
+export const rallyWindow=15
 export function nextPit(g,b){
   if(b.hp||b===g.storm)return null
   const upgrade=!b.dark&&b.deadUntil>=600
   const at=upgrade?600:b.deadUntil
   if(at>=1200||at<=g.time)return null
   const dark=b.dark||upgrade
-  return {at,seconds:Math.ceil(at-g.time),name:bossName({buff:b.buff,dark}),
+  return {at,dark,seconds:Math.ceil(at-g.time),name:bossName({buff:b.buff,dark}),
     icon:b.buff+(dark?'-dark':''),life:b.life+(upgrade?1:0)}
 }
 
@@ -107,6 +108,13 @@ export function riverTick(g,b,dt){
     b.max=b.dark?32000:16000
     b.atk=b.dark?520:320
     Object.assign(b,b.spawn,{hp:b.max,defeat:null,aggro:null,slam:0,busy:0,next:0,action:'Idle',burn:null,attackAt:null,impact:null,monsterStrike:null})
+    const call=g.call
+    if(call?.objective===b&&call.spawnAt===b.deadUntil&&call.life===b.life&&call.until>t){
+      call.type='attack'
+      call.label='Attack '+bossName(b)
+      call.at=t
+      delete call.spawnAt
+    }
     if(b===g.bosses[0])g.notice(b.dark?'Shadow Overlord and Dark Tyrant have arrived':'Overlord and Tyrant have arrived')
   }
   // Resolve committed attacks before retargeting or resetting the pit.

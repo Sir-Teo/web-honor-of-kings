@@ -58,6 +58,18 @@ async function run(){
       await press('[data-rally="0"]')
       await p.waitForFunction(()=>game.call?.objective===game.bosses[0]&&!document.querySelector('dialog[open]'))
       assert.equal(await p.evaluate(()=>game.call.label),'Attack Overlord')
+      await p.evaluate(()=>{
+        game.time=588
+        for(const b of game.bosses){b.hp=0;b.deadUntil=721}
+      })
+      await press('#score')
+      await press('[data-panel="2"]')
+      assert.match(await p.textContent('.river-report'),/Shadow OverlordSpawns in 00:12/)
+      assert.equal(await p.textContent('[data-rally="0"]'),'Assemble')
+      assert.ok(await p.locator('.report').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+      await press('[data-rally="0"]')
+      await p.waitForFunction(()=>game.call?.spawnAt===600&&!document.querySelector('dialog[open]'))
+      assert.equal(await p.evaluate(()=>game.call.label),'Assemble · Shadow Overlord in 12s')
       assert.deepEqual(errors,[])
       console.log(width,height,'Allied objective signal and player override OK')
       await p.close()

@@ -1,4 +1,4 @@
-import {nextPit} from './river.js'
+import {nextPit,rallyWindow} from './river.js'
 import {campSeconds} from './jungle.js'
 import {riverPing} from './river-team.js'
 import {openingGuide} from './lanes.js'
@@ -96,7 +96,7 @@ export function minimap(ctx,ground,game,portraits){
     const age=game.time-call.at
     const pulse=1+.16*Math.sin(age*9)
     const [x,y]=screen(call)
-    for(const [pen,cx,cy,r] of [[ctx,call.x*scale,call.y*scale,15],[field,x,y-36,19]]){
+    for(const [pen,cx,cy,r] of [[ctx,call.x*scale,call.y*scale-(call.spawnAt?21:0),call.spawnAt?10:15],[field,x,y-36,19]]){
       pen.save()
       pen.shadowColor='#04152a';pen.shadowBlur=6
       pen.globalAlpha=Math.min(1,2*(call.until-game.time))
@@ -174,7 +174,7 @@ export function minimap(ctx,ground,game,portraits){
       ctx.beginPath();ctx.arc(b.x*scale,b.y*scale,7,0,7);ctx.stroke()
     }else{
       const pit=nextPit(game,b)
-      if(pit)countdown(b.spawn,pit.seconds,pit.seconds<=15?'#ffed96':'#ffffff',icons[pit.icon])
+      if(pit)countdown(b.spawn,pit.seconds,pit.seconds<=rallyWindow?'#ffed96':'#ffffff',icons[pit.icon])
     }
   }
   function defense(u,x,y){

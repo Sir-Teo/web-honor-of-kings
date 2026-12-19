@@ -1,3 +1,4 @@
+import {activeCall,liveCall,mapSignal,sendSignal,signalTarget} from '../web/signals.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {heroes} from '../web/heroes.js'
@@ -58,4 +59,50 @@ test('a wild pack clock requires vision of the last kill',()=>{
     assert.equal(campSeconds(g,a),visible?70:0)
     assert.equal(campSeconds(g,b),0)
   }
+})
+
+test('an advance rally brings allies to the pit, then attacks exactly the promised boss life',()=>{
+  for(const at of [240,600,900]){
+    const g=new Match(heroes[0]),b=g.bosses[0],ally=g.heroes[1]
+    b.dark=at===900
+    b.deadUntil=at===600?750:at
+    g.time=at-16
+    assert.equal(mapSignal(g,b).type,'caution')
+    g.time++
+    Object.assign(ally,{x:b.x+9,y:b.y})
+    assert.ok(sendSignal(g,'auto',b.spawn))
+    const c=g.call
+    assert.equal(c.type,'gather')
+    assert.equal(c.label,at===240?'Assemble · Overlord in 15s':'Assemble · Shadow Overlord in 15s')
+    assert.equal(activeCall(g,ally),c)
+    assert.equal(signalTarget(g,ally,c),null)
+    // A rock blocks the straight approach from the east.
+    for(let i=0;i<150;i++){
+      g.bot(ally,.05)
+      g.time+=.05
+    }
+    assert.ok(Math.hypot(ally.x-b.x,ally.y-b.y)<=2.5)
+    g.time=at
+    riverTick(g,b,0)
+    assert.equal(activeCall(g,ally),c)
+    assert.equal(c.type,'attack')
+    assert.equal(signalTarget(g,ally,c),b)
+    g.hurt(ally,b,1e6)
+    assert.equal(liveCall(g),false)
+  }
+})
+
+test('a retreat supersedes an advance rally and the random pit never accepts one',()=>{
+  const g=new Match(heroes[0]),b=g.bosses[0]
+  g.time=235
+  assert.ok(sendSignal(g,'auto',b))
+  g.time=239
+  assert.ok(sendSignal(g,'retreat',b))
+  g.time=240
+  riverTick(g,b,0)
+  assert.equal(g.call.type,'retreat')
+  g.time=1200
+  riverPhase(g)
+  g.storm.deadUntil=1210
+  for(const pit of g.pits)assert.equal(mapSignal(g,pit).type,'caution')
 })

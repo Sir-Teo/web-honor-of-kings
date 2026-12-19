@@ -8,7 +8,7 @@ import {bounty} from './rewards.js'
 import {formation} from './waves.js'
 import {economyChart} from './economy.js'
 import {combatReport} from './announcements.js'
-import {bossName} from './river.js'
+import {bossName,nextPit,rallyWindow} from './river.js'
 import {items,wealth} from './equipment.js'
 import {art,cardArt} from './heroes.js'
 import {commonSkills} from './common.js'
@@ -97,16 +97,19 @@ export function riverReport(g){
   if(g.winner!==null)return ''
   const remaining=end=>time(Math.max(0,Math.ceil(end-g.time)))
   const cards=g.bosses.map((b,index)=>{
-    const storm=b===g.storm,phase=b.dark?1200:600
+    const storm=b===g.storm,upcoming=nextPit(g,b)
+    const name=upcoming?.name??bossName(b)
+    const rallySoon=upcoming&&upcoming.seconds<=rallyWindow
     const pit=storm&&!b.hp?'Either pit':(b.spawn.x<50?'Upper river':'Lower river')
-    const reward=storm?'Team shields, lightning and tower disruption':b.buff==='tyrant'?'Reign · Chain lightning':b.dark?'Two waves + Shadow Vanguard summon':'Two waves of Vanguards'
-    const state=b.hp?'Alive':!storm&&b.deadUntil>=phase?'Unavailable':'Spawns in '+remaining(b.deadUntil)
+    const reward=storm?'Team shields, lightning and tower disruption':b.buff==='tyrant'?'Reign · Chain lightning':(upcoming?.dark??b.dark)?'Two waves + Shadow Vanguard summon':'Two waves of Vanguards'
+    const state=b.hp?'Alive':!storm&&!upcoming?'Unavailable':'Spawns in '+remaining(upcoming?.at??b.deadUntil)
     const seen=b.hp&&inSight(g,b,g.player.team)
-    const icon=b.buff+(b.dark?'-dark':'')
+    const icon=upcoming?.icon??(b.buff+(b.dark?'-dark':''))
     const health=seen?`<div class="pit-health"><meter min="0" max="${b.max}" value="${b.hp}" aria-label="${bossName(b)} health"></meter>${Math.ceil(b.hp).toLocaleString('en-US')} HP</div>`:b.hp?'<div class="pit-health unseen">Out of sight</div>':''
     const wait=g.call?.ready>g.time
-    const rally=b.hp?`<button data-rally="${index}" aria-label="Call attack on ${bossName(b)}" ${wait?'disabled':''}><img src="assets/signal-attack.png" alt="">${wait?'Signal cooling down':'Call attack'}</button>`:''
-    return `<article><small><img src="assets/map-${icon}.png" alt="">${pit}</small><strong>${bossName(b)}</strong><b>${state}</b>${health}<span>${reward}</span>${rally}</article>`
+    const action=rallySoon?'Assemble':'Call attack'
+    const rally=b.hp||rallySoon?`<button data-rally="${index}" aria-label="${action} on ${name}" ${wait?'disabled':''}><img src="assets/signal-${rallySoon?'gather':'attack'}.png" alt="">${wait?'Signal cooling down':action}</button>`:''
+    return `<article><small><img src="assets/map-${icon}.png" alt="">${pit}</small><strong>${name}</strong><b>${state}</b>${health}<span>${reward}</span>${rally}</article>`
   }).join('')
   const {sprite,falcon,portal}=g
   const portalState=portal.channel?'Channeling':portal.ready>g.time?'Ready in '+remaining(portal.ready):'Portal open'
@@ -206,7 +209,7 @@ export function scoreboard(dialog,g,actions){
       for(const button of report.querySelectorAll('[data-rally]')){
         button.onclick=()=>{
           const boss=g.bosses[button.dataset.rally]
-          if(boss?.hp&&sendSignal(g,'auto',boss))actions.resume()
+          if(boss&&sendSignal(g,'auto',boss.hp?boss:boss.spawn))actions.resume()
         }
       }
       return

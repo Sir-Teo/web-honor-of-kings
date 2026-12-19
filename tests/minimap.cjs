@@ -24,10 +24,15 @@ async function run(){
           this.rockets=[{u:ally,x:65,y:40,dx:1,dy:0},{u:enemy,x:50,y:50,dx:0,dy:1}]
           this.sunArrows=[{u:ally,x:43,y:37,dx:1,dy:0},{u:enemy,x:50,y:50,dx:0,dy:1}]
         }
+        const fill=CanvasRenderingContext2D.prototype.fillText
+        CanvasRenderingContext2D.prototype.fillText=function(text,...args){
+          if(this.canvas.id==='mini')window.clocks?.push(text)
+          return fill.call(this,text,...args)
+        }
         const draw=CanvasRenderingContext2D.prototype.drawImage
         CanvasRenderingContext2D.prototype.drawImage=function(img,...args){
           if(this.canvas.id==='mini'){
-            if(!img.src)window.sprites=[]
+            if(!img.src){window.sprites=[];window.clocks=[]}
             else if(this.globalAlpha>.9&&img.src.includes('/map-'))window.sprites?.push(img.src.split('/map-')[1].split('.')[0])
           }
           return draw.call(this,img,...args)
@@ -36,6 +41,7 @@ async function run(){
       await press('.confirm button')
       await p.waitForFunction(()=>window.sprites?.includes('danger')&&sprites.includes('rocket-blue')&&sprites.includes('supply'))
       const drawn=()=>p.evaluate(()=>sprites)
+      assert.deepEqual(await p.evaluate(()=>clocks),[])
       const before=await drawn()
       assert.equal(before.filter(k=>k.startsWith('tower')).length,18)
       assert.equal(before.filter(k=>k.startsWith('base')).length,2)
@@ -49,6 +55,7 @@ async function run(){
       else await p.keyboard.press('m')
       await p.waitForSelector('#signalMap canvas')
       await p.waitForFunction(()=>document.querySelector('#mini').width===480)
+      await p.waitForFunction(()=>clocks.filter(t=>t==='2:55').length===2)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/radar'+width+'.jpg'})
       await p.evaluate(()=>{
         game.time+=3
@@ -66,6 +73,15 @@ async function run(){
       else await p.mouse.click(x,y)
       assert.equal(await p.evaluate(()=>game.call?.label),'Defend Mid Lane outer tower')
       await p.waitForFunction(()=>document.querySelector('#mini').width===240)
+      await p.evaluate(()=>game.time=229)
+      await p.waitForFunction(()=>clocks.filter(t=>t==='11').length===2)
+      await press('#expandMap')
+      const pit=await p.evaluate(()=>game.bosses[0].spawn)
+      const px=board.x+board.width*pit.x/100,py=board.y+board.height*pit.y/100
+      if(hasTouch)await p.touchscreen.tap(px,py)
+      else await p.mouse.click(px,py)
+      await p.waitForFunction(()=>game.call?.spawnAt===240)
+      assert.equal(await p.evaluate(()=>game.call.label),'Assemble · Overlord in 11s')
       assert.deepEqual(errors,[])
       console.log(width,height,'Tower state, supply and projectile visibility OK')
       await p.close()
