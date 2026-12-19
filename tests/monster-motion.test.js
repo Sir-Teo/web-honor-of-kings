@@ -184,7 +184,7 @@ test('river boss attacks wait for contact, respect reach and alternate clips',()
 })
 
 test('slam warnings lock the ground and align damage with each boss strike',()=>{
-  for(const [id,action,frame] of [['overlord','Spell1',18],['tyrant','Spell1',44],['storm','Spell2',21],['storm','Spell1',23]]){
+  for(const [id,action,frame] of [['overlord','Spell2',30],['tyrant','Spell1',44],['storm','Spell2',21],['storm','Spell1',23]]){
     const g=new Match(heroes[0]),p=g.player,b=g.units.find(u=>u.buff===id)
     g.time=b.deadUntil;riverTick(g,b,0);g.time+=4
     Object.assign(p,b.spawn);p.x+=3
@@ -194,17 +194,19 @@ test('slam warnings lock the ground and align damage with each boss strike',()=>
     assert.deepEqual(b.face,{x:1,y:0})
     const z=b.impact,motions=clips(b),before=p.hp
     assert.equal(z.at,g.time+1)
-    assert.equal(z.radius,b===g.storm?6:5)
+    assert.equal(z.radius,b===g.storm?6:id==='overlord'?6.5:5)
+    assert.equal(z.x,b.x+(id==='tyrant'?1.67:3))
     const age=t=>monsterPose(b,t,motions,false)[1]
     assert.ok(age(z.at-.01)<age(z.at)&&age(z.at)<age(z.at+.01))
     assert.ok(Math.abs(age(z.at)*motions[action].rate-frame)<1e-6)
-    p.x+=z.radius
+    p.x=z.x+z.radius
     const other=g.heroes[1]
     Object.assign(other,{x:p.x+.01,y:p.y})
     g.time=z.at-.01;riverTick(g,b,0)
     assert.equal(p.hp,before)
     g.time=z.at;riverTick(g,b,0)
     assert.ok(z.hit&&p.hp<before&&p.stun>g.time)
+    assert.equal(p.launchedUntil,p.stun)
     assert.equal(other.stun,0)
     const after=p.hp
     riverTick(g,b,0)

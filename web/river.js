@@ -1,5 +1,4 @@
-import {disable} from './rewards.js'
-import {controlDuration} from './boots.js'
+import {beginRiverAttack,advanceRiverAttack} from './river-attacks.js'
 import {dist} from './kits.js'
 
 export function setupRiver(g){
@@ -9,7 +8,7 @@ export function setupRiver(g){
   g.bosses=['overlord','tyrant'].map((buff,i)=>{
     const spawn=i?{x:67,y:71}:{x:33,y:29}
     const b=g.add(2,'boss',spawn,16000,320,11)
-    return Object.assign(b,{spawn,buff,boss:true,hp:0,deadUntil:240,interval:1.6,indomitable:Infinity})
+    return Object.assign(b,{spawn,buff,boss:true,hp:0,deadUntil:240,interval:2,indomitable:Infinity})
   })
   g.pits=g.bosses.map(b=>b.spawn)
   g.storm=Object.assign(g.add(2,'boss',g.pits[0],50000,760,11),{
@@ -111,7 +110,7 @@ export function riverTick(g,b,dt){
     if(t<b.deadUntil)return
     b.max=b.dark?32000:16000
     b.atk=b.dark?520:320
-    Object.assign(b,b.spawn,{hp:b.max,defeat:null,aggro:null,slam:0,busy:0,next:0,action:'Idle',burn:null,attackAt:null,impact:null,monsterStrike:null})
+    Object.assign(b,b.spawn,{hp:b.max,defeat:null,aggro:null,slam:0,special:0,busy:0,next:0,action:'Idle',burn:null,attackAt:null,impact:null,monsterStrike:null})
     const call=g.call
     if(call?.objective===b&&call.spawnAt===b.deadUntil&&call.life===b.life&&call.until>t){
       call.type='attack'
@@ -125,36 +124,32 @@ export function riverTick(g,b,dt){
   if(b.monsterStrike&&t>=b.monsterStrike.at){
     const {v,life,damage}=b.monsterStrike
     b.monsterStrike=null
-    if(v.hp&&v.life===life&&dist(b,v)<=b.range)g.monsterHit(b,v,damage)
-  }
-  const zone=b.impact
-  if(zone&&!zone.hit&&t>=zone.at){
-    zone.hit=true
-    for(const v of g.heroes)if(v.hp&&dist(v,zone)<=zone.radius){
-      g.monsterHit(b,v,1.8*b.atk,true)
-      if(v.hp&&!(v.indomitable>t||v.invulnerable>t))disable(g,b,v,t+(storm?1:.8)*controlDuration(v,t))
+    if(v.hp&&v.life===life&&dist(b,v)<=b.range){
+      const scale=b.buff==='overlord'?1.2:b.dark?.8:1
+      g.monsterHit(b,v,damage*scale)
     }
   }
+  advanceRiverAttack(g,b)
+  if(b.impact&&b.busy>t&&b.action?.startsWith('Spell'))return
   if(!b.aggro?.hp||dist(b,b.aggro)>b.range){
     b.aggro=g.heroes.find(u=>u.hp&&dist(u,b)<=b.range&&u.camp===b)
     if(!b.aggro){
       b.hp=Math.min(b.max,b.hp+dt*b.max*.1)
-      b.slam=0
+      b.slam=b.special=0
       return
     }
   }
   const enemy=b.aggro
-  if(!b.slam)b.slam=t+11
-  if(t>=b.slam){
+  if(!b.slam){
+    b.slam=t+11
+    if(!storm)b.special=t+5
+  }
+  if(t>=b.slam&&(storm||b.hp>b.max/3)){
     b.slam=t+12
-    b.charge=storm&&!b.charge
-    g.cue(b,b.buff+(b.charge?'-charge':'-slam'))
-    b.spellAt=t
-    b.action=b.charge?'Spell2':'Spell1';b.busy=t+(storm?2:1.6)
-    b.monsterStrike=null
-    const dx=enemy.x-b.x,dy=enemy.y-b.y,d=Math.hypot(dx,dy)
-    if(d)b.face={x:dx/d,y:dy/d}
-    b.impact={x:enemy.x,y:enemy.y,radius:storm?6:5,at:t+1,hit:false}
+    beginRiverAttack(g,b,enemy,'slam')
+  }else if(!storm&&b.special&&t>=b.special&&!b.monsterStrike){
+    b.special=t+12
+    beginRiverAttack(g,b,enemy,b.buff==='overlord'?'sweep':'pulse')
   }else g.attack(b,enemy)
 }
 

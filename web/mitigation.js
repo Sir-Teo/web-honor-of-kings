@@ -7,7 +7,8 @@ import {purgePierce} from './magic-items.js'
 export function defense(u,t,magic){
   const key=magic?'resist':'armor'
   const shared=arenaDefense(u,t)+(u.wardEnd>t?u.ward:0)+(u.auraDefense||0)
-  return Math.max(0,(u.baseDefense?.[key]||0)+(u.bonus?.[key]||0)+shared-(magic?captivatePenalty(u,t):0))
+  const total=(u.baseDefense?.[key]||0)+(u.bonus?.[key]||0)+shared-(magic?captivatePenalty(u,t):0)
+  return Math.max(0,total)*(u.pitSunder>t?.8:1)
 }
 
 export function flatPierce(u,t,magic){

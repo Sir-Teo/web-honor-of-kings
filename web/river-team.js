@@ -3,6 +3,7 @@ import {bossName} from './river.js'
 import {dist} from './kits.js'
 import {activeCall,liveCall} from './signals.js'
 import {inSight} from './vision.js'
+import {dangerGap} from './river-attacks.js'
 
 // A jungler approaching a pit can ask for help before the first hit. A player
 // engaging a boss also gets support even when the jungler is elsewhere.
@@ -95,12 +96,12 @@ export function escapeHeading(u,b,zone,unsafe){
     const v={x:Math.cos(angle),y:Math.sin(angle)}
     const probe={x:u.x,y:u.y}
     let steps=0
-    while(steps<24&&dist(probe,zone)<zone.radius+.35){
+    while(steps<(zone.kind==='pulse'?32:24)&&dangerGap(probe,zone)<.35){
       travel(probe,v,.3)
       steps++
     }
     if(unsafe?.(probe))continue
-    const gap=dist(probe,zone)-zone.radius
+    const gap=dangerGap(probe,zone)
     const score=(gap>0?10:gap)-steps*.3-(b?Math.max(0,dist(probe,b)-u.range)*.18:0)
     if(score>best){best=score;heading=v}
   }
@@ -112,9 +113,11 @@ export function evadeSlam(g,u,dt){
     const zone=b.impact
     // A dodge step can carry the bot beyond the warning margin.
     // Hold it clear so it cannot dash back into the slam before impact.
-    if(!b.hp||!zone||zone.hit||zone.at<g.time||dist(u,zone)>zone.radius+(u.dodge?.zone===zone?1.5:.5))continue
+    if(!b.hp||!zone||zone.hit||zone.at<g.time)continue
+    const gap=dangerGap(u,zone)
+    if(gap>(u.dodge?.zone===zone?1.5:.5))continue
     if(u.invulnerable>zone.at||u.recall&&u.recall<zone.at||!inSight(g,zone,u.team))continue
-    if(dist(u,zone)>zone.radius+.15){
+    if(gap>.15){
       // Don't immediately path back into the warning to resume combat.
       const call=activeCall(g,u)
       const engaged=call?call.objective===b:u.camp===b||riverOrder(g,u)?.objective===b

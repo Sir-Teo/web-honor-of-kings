@@ -26,7 +26,7 @@ export function monsterClips(u){
   return ['Idle','Born',u.buff==='tyrant'?'Leave':'Dead',...actions,
     ...(['azure','crimson'].includes(u.buff)?['Float']:[]),
     ...(['cheetah','cub','lizard','hatchling'].includes(u.buff)?['Hit']:[]),
-    ...(u.boss?['Spell1']:['Run','Stun']),...(u.buff==='storm'?['Spell2']:[])]
+    ...(u.boss?['Spell1','Spell2']:['Run','Stun'])]
 }
 
 const duration=clip=>(clip.rows.length-1)/clip.rate
@@ -46,9 +46,9 @@ export function departing(u,t,clips){
   return u.departedAt!=null&&t>=u.departedAt&&t<=u.departedAt+duration(clips.Rise_Out)
 }
 
-// Keep a full second of warning. Play the anticipation and recovery
-// separately so the downward stroke reaches the ground at impact.
-const slamFrame={overlord:{Spell1:18},tyrant:{Spell1:44},storm:{Spell1:23,Spell2:21}}
+// The Overlord spreads its arms on Spell1, then drives both fists into
+// the ground on Spell2. Tyrant's second clip sustains a roar for 75 frames.
+const contactFrame={overlord:{Spell1:18,Spell2:30},tyrant:{Spell1:44,Spell2:33},storm:{Spell1:23,Spell2:21}}
 
 export function monsterPose(u,t,clips,born){
   // These three clips share the same root and meet at the same hover pose.
@@ -76,8 +76,13 @@ export function monsterPose(u,t,clips,born){
   }
   if(u.action==='Born'&&u.busy>t)return ['Born',Math.max(0,t-u.spawnedAt),true]
   if(u.busy>t&&u.action?.startsWith('Spell')){
-    const clip=clips[u.action],hit=slamFrame[u.buff][u.action]/clip.rate
-    const at=u.impact.at
+    const clip=clips[u.action],hit=contactFrame[u.buff][u.action]/clip.rate
+    const at=u.impact.first??u.impact.at
+    if(u.impact.kind==='pulse'&&t>at){
+      const end=at+3,last=108/clip.rate
+      return [u.action,t<end?hit+(last-hit)*(t-at)/3:
+        last+(duration(clip)-last)*(t-end)/(u.busy-end),true]
+    }
     const age=t<=at?hit*(t-u.spellAt)/(at-u.spellAt):
       hit+(duration(clip)-hit)*(t-at)/(u.busy-at)
     return [u.action,age,true]

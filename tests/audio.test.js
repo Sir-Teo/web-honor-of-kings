@@ -132,7 +132,7 @@ test('pit and buff impacts require contact and respect vision',()=>{
     g.monsterHit(monster,u,50)
     assert.equal(cues.at(-1),monster.buff+'-impact')
     if(monster.boss){
-      g.monsterHit(monster,u,50,true)
+      g.monsterHit(monster,u,50,'Slam')
       assert.equal(cues.at(-1),monster.buff+'-smash')
     }
   }

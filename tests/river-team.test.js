@@ -162,7 +162,9 @@ test('a slow prevents a full escape and the player remains in control during the
   assert.ok(j.stun>g.time&&p.stun>g.time)
   assert.ok(Math.hypot(j.x-p.x,j.y-p.y)>2)
   assert.equal(p.x,b.impact.x)
-  assert.equal(p.y,b.impact.y)
+  assert.equal(b.impact.y,b.y+3)
+  assert.equal(p.y,b.y+2+1.5)
+  assert.ok(p.launchedUntil>g.time)
 })
 
 test('a jungler can steal a visible contested boss between orders but cannot bypass Smite cooldown',()=>{

@@ -116,14 +116,15 @@ async function run(){
             window.advancePit=()=>riverTick(game,monster,0)
             advancePit()
           })
-          await check(at+.6,'Spell1',id+'-warning')
+          const slam=id==='overlord'?'Spell2':'Spell1'
+          await check(at+.6,slam,id+'-warning')
           const rims=await p.evaluate(()=>danger.filter(([t,name])=>t===game.time&&name==='danger-rim.png').slice(-2))
           assert.equal(rims.length,2)
           assert.ok(Math.abs(rims[0][2]/rims[1][2]-2)<.001)
           await p.evaluate(()=>{game.time=monster.impact.at;advancePit()})
-          await check(at+1.15,'Spell1',id+'-hit')
+          await check(at+1.15,slam,id+'-hit')
           assert.ok(await p.evaluate(()=>danger.some(([t,name])=>t===game.time&&name==='danger-hit.png')))
-          await check(at+1.55,'Spell1')
+          await check(at+1.55,slam)
           assert.ok(await p.evaluate(()=>danger.every(([t])=>t!==game.time)))
         }
         await p.evaluate(at=>{game.time=at+5;game.hurt(game.player,monster,1e6)},at)

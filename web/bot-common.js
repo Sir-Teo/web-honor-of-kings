@@ -3,6 +3,7 @@ import {activeCall} from './signals.js'
 import {canUseCommon,commonSkills,disruptTarget,executeMarker,flashLanding,healTargets,smitePreview,smiteThreshold} from './common.js'
 import {dist,shieldTotal} from './kits.js'
 import {inSight} from './vision.js'
+import {dangerGap} from './river-attacks.js'
 
 function underFire(g,u){
   return g.defenses.some(d=>d.team!==u.team&&d.hp&&d.focus===u&&
@@ -29,7 +30,7 @@ function exposed(g,u,p){
   return g.defenses.some(d=>d.team!==u.team&&d.hp&&!(d.stun>g.time)&&dist(d,p)<=d.range)||
     g.warnings.some(w=>w.team!==u.team&&dist(w,p)<=w.radius+.3&&inSight(g,w,u.team))||
     g.bosses.some(b=>b.hp&&b.impact&&!b.impact.hit&&b.impact.at>=g.time&&
-      dist(b.impact,p)<=b.impact.radius+.3&&inSight(g,b.impact,u.team))
+      dangerGap(p,b.impact)<=.3&&inSight(g,b.impact,u.team))
 }
 
 // Evaluate the real landing cells, including jumps across narrow walls.

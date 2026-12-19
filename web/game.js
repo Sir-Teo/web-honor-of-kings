@@ -712,6 +712,7 @@ export class Match{
     if(v.hero||v.buff||v.skin)v.defeat={at:t,armored:v.armorUntil>t,legacy:v.legacyUntil>t,visible:!this.concealed(v,this.player.team)}
     if(v.monsterStrike)v.monsterStrike=null
     v.purifyUntil=v.rageUntil=v.guardUntil=v.weakenedUntil=v.sprintUntil=0
+    v.pitSunder=v.pitWeakness=0
     if(v===this.player||v===this.input.lock?.target)this.input.lock=null
     clearDread(v)
     clearSlows(v)
@@ -1030,7 +1031,7 @@ export class Match{
         u.bomb?.explode()
         clearSlows(u)
         clearControl(u)
-        Object.assign(u,{weakenedUntil:0,dagger:null,burn:null,hunters:null,holyMark:null,mark:null,captivated:0,burningUntil:0,
+        Object.assign(u,{weakenedUntil:0,pitWeakness:0,pitSunder:0,dagger:null,burn:null,hunters:null,holyMark:null,mark:null,captivated:0,burningUntil:0,
           purifyUntil:t+skill.duration,indomitable:Math.max(u.indomitable||0,t+skill.duration)})
         this.effect('ring',u,u,'#abedff',.5,3).buffSpell=key
         break
@@ -1305,11 +1306,13 @@ export class Match{
       else this.walkTo(u,enemy,dt)
     }
   }
-  monsterHit(u,v,damage,slam=false){
+  monsterHit(u,v,damage,skill){
     const hp=v.hp,shield=shieldTotal(v,this.time)
-    this.hurt(u,v,damage,false,false,false,slam?'Slam':'Basic attack')
-    if((u.buff==='azure'||u.buff==='crimson'||u.buff==='tyrant'||u.buff==='overlord')&&
-      (v.hp<hp||shieldTotal(v,this.time)<shield))contact(this,v,u.buff+(slam?'-smash':'-impact'))
+    this.hurt(u,v,damage,false,false,false,skill||'Basic attack')
+    if(!(v.hp<hp||shieldTotal(v,this.time)<shield))return false
+    if(u.buff==='azure'||u.buff==='crimson'||u.buff==='tyrant'||u.buff==='overlord')
+      contact(this,v,u.buff+(skill?'-smash':'-impact'))
+    return true
   }
   bot(u,dt){
     if(u.hero?.id===129&&(u.stun>this.time||u.silence>this.time)){

@@ -969,8 +969,21 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       const zone=boss.impact
       if(!boss.hp||!zone||t>=zone.at+.3||!inSight(game,zone,player.team))continue
       const [x,y]=screen(zone),r=zone.radius*s
-      const progress=Math.min(1,(t-boss.spellAt)/(zone.at-boss.spellAt))
+      const start=zone.last&&!zone.hit?zone.last:boss.spellAt
+      const progress=Math.max(0,Math.min(1,(t-start)/(zone.at-start)))
       ctx.save()
+      if(zone.kind==='sweep'){
+        // Clip in ground coordinates before the camera foreshortens Y.
+        ctx.translate(x,y)
+        ctx.scale(1,aspect)
+        const angle=Math.atan2(zone.face.y,zone.face.x)
+        ctx.beginPath()
+        ctx.arc(0,0,r*1.36,angle-Math.PI/2,angle+Math.PI/2)
+        ctx.closePath()
+        ctx.clip()
+        ctx.scale(1,1/aspect)
+        ctx.translate(-x,-y)
+      }
       if(!dangerZone.naturalWidth||!dangerRim.naturalWidth||!dangerHit.naturalWidth){
         ring(x,y,r,'#ff4848',3)
         ring(x,y,r*progress,'#ff9999',2)
@@ -982,10 +995,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         ctx.drawImage(dangerZone,-r,-r,2*r,2*r)
         ctx.drawImage(dangerRim,-r,-r,2*r,2*r)
         const pulse=r*progress
-        if(zone.hit)ctx.drawImage(dangerHit,-1.34*r,-1.34*r,2.68*r,2.68*r)
-        else if(pulse>0){
+        if(!zone.hit&&pulse>0&&!reduced.matches){
           ctx.drawImage(dangerZone,-pulse,-pulse,2*pulse,2*pulse)
           ctx.drawImage(dangerRim,-pulse,-pulse,2*pulse,2*pulse)
+        }
+        if(zone.last!=null&&t-zone.last<.3){
+          ctx.globalAlpha=(1-(t-zone.last)/.3)*(reduced.matches?.45:1)
+          ctx.drawImage(dangerHit,-1.34*r,-1.34*r,2.68*r,2.68*r)
         }
       }
       ctx.restore()

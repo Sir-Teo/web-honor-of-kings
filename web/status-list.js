@@ -90,6 +90,14 @@ export function statusList(g,{movement='Steer',castLock}={}){
   timed('reign','Reign',source(p.darkReign?'Dark Tyrant':'Tyrant',p.darkReign?'notify-tyrant-dark':'notify-tyrant','Hitting an enemy triggers chain lightning once every 3s. It deals extra damage to non-heroes.'),'reign')
   timed('stormUntil','Storm',source('Tempest Dragon','notify-storm','Gain a shield that refreshes out of combat. Lightning slows nearby enemies and deals true damage.'),'stormUntil')
   timed('primalUntil','Primal Bond',source('Dark river boss','notify-overlord-dark','Deal 60% less damage to river bosses.'),'primalUntil',true)
+  for(const key of ['pitSunder','pitWeakness']){
+    if(!(p[key]>t))continue
+    const overlord=p[key+'Source']==='overlord',sunder=key==='pitSunder'
+    timed(key,sunder?'Defense −20%':'Damage −15%',source(
+      overlord?'Shadow Overlord':'Dark Tyrant',overlord?'notify-overlord-dark':'notify-tyrant-dark',
+      sunder?'Physical and magic defense are reduced by 20%. Further hits refresh the duration.':
+        'Deal 15% less physical and magic damage after the slam.'),'',true)
+  }
   timed('wounded','Wounded',source('Tempest Dragon','notify-storm','Healing received is reduced by 50%.'),'wounded',true)
   timed('dread','Dread',skill(110,2),'dread',true)
   timed('legacyUntil','Legacy',skill(537,2),'legacyUntil')
