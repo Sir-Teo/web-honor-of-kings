@@ -1,5 +1,6 @@
 import {skillIcon} from './heroes.js'
 import {passiveIcon,passives} from './passives.js'
+import {passiveDetails} from './passive-details.js'
 import {plannedSkills} from './skill-preview.js'
 import {equippedSpell} from './common.js'
 import {shadowInfo} from './gao.js'
@@ -8,7 +9,7 @@ function describe(unit,slot){
   const {hero:h,common:spell}=unit
   if(slot==='passive'){
     const [name,text]=passives[h.id]
-    return {icon:passiveIcon(h),name,text,info:'Passive'}
+    return {icon:passiveIcon(h),name,text,info:'Passive',effect:passiveDetails(unit)}
   }
   if(slot==='common'){
     const {name,description:text,cd}=equippedSpell(unit)

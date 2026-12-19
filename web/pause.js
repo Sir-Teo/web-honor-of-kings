@@ -2,10 +2,10 @@ import {layoutSettings} from './layout-editor.js'
 import {keyEditor} from './key-editor.js'
 import {defense,flatPierce,percentPierce} from './mitigation.js'
 import {protectionPercent,towerPenalty} from './structures.js'
-import {arenaDefense,basicRecovery,soulActive,soulConversion} from './lu-bu.js'
+import {arenaDefense,soulActive,soulConversion} from './lu-bu.js'
 import {basePower} from './strikes.js'
 import {matchKeys,castMode,castOverride} from './match-keys.js'
-import {iceCapacity,iceBurstPower,shieldStatus} from './zhaojun.js'
+import {shieldStatus} from './zhaojun.js'
 import {wheelSettings} from './wheel-settings.js'
 import {propose,waitToVote} from './surrender.js'
 import {xpNeeded,maxLevel} from './skill-order.js'
@@ -20,7 +20,7 @@ import {shadowInfo} from './gao.js'
 import {mechSpeed,repairAmount} from './liu-shan.js'
 import {earthShield,spinShield,spinSpeed} from './wuyan.js'
 import {matchFields,fillPreferences,readPreference} from './preferences.js'
-import {captivatePenalty,reductionPerStack} from './daji.js'
+import {captivatePenalty} from './daji.js'
 import {bounty} from './rewards.js'
 import {timeReduction,timeSpeed} from './sun-bin.js'
 import {arcana,summary} from './arcana.js'
@@ -32,6 +32,7 @@ import {vanguardHeal,vanguardWait,vanguardBoosted} from './arthur.js'
 import {recoveryRate} from './kits.js'
 import {art,skillIcon} from './heroes.js'
 import {passives,passiveIcon} from './passives.js'
+import {passiveDetails} from './passive-details.js'
 import {equippedSpell,smiteDamage} from './common.js'
 import {recallDuration,recoveryCooldown} from './game.js'
 import {time,wealth} from './match-ui.js'
@@ -54,11 +55,7 @@ function skillList(g,desktop){
   const skills=h.skills.map(([title,,text],i)=>{
     return row(skillIcon(h,i),desktop?matchKeys(g.settings).skills[i]:['I','II','III'][i],title,skillSummary(g,i),text,i)
   })
-  let passive='Passive'
-  if(h.id===166&&p.hp)passive+=' · '+vanguardStatus(p,g.time)
-  if(h.id===109)passive+=' · −'+reductionPerStack(p)+' magic defense per stack'
-  if(h.id===123)passive+=' · '+Math.round(basicRecovery(p)*recoveryRate(p,g.time))+' HP per enchanted attack'
-  if(h.id===152)passive+=' · '+Math.ceil(iceCapacity(p))+' shield · '+Math.round(iceBurstPower(p))+' burst damage'
+  const passive='Passive · '+(h.id===166&&p.hp?vanguardStatus(p,g.time):passiveDetails(p,g.time))
   return [
     row(passiveIcon(h),'P',name,passive,description),
     ...skills,

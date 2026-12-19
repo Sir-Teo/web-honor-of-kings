@@ -3,7 +3,7 @@ import {activeLoadout} from './loadouts.js'
 import {art,skillIcon} from './heroes.js'
 import {passives,passiveIcon} from './passives.js'
 import {shadowInfo} from './gao.js'
-import {previewRanks} from './skill-preview.js'
+import {previewRanks,previewPassive} from './skill-preview.js'
 
 export function showSkillPreview(dialog,h,selected,settings,save){
   const skills=h.skills.map(([title,,text],i)=>({title,text,icon:skillIcon(h,i)}))
@@ -23,15 +23,18 @@ export function showSkillPreview(dialog,h,selected,settings,save){
   const buttons=[...section.querySelectorAll('nav button')],arcana=section.querySelector('input')
   function draw(){
     const {title,text}=skills[selected]
-    const rows=previewRanks(h,settings,arcana.checked)[selected]
-    const cost=selected<3&&h.mana?h.cost[selected]+' MP':rows?'No mana cost':'Passive'
+    const passive=selected===skills.length-1
+    const cost=passive?'Passive':selected<3&&h.mana?h.cost[selected]+' MP':'No mana cost'
     buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===selected))
-    arcana.disabled=!rows
-    scroll.innerHTML=`<h2>${title}<small>${cost}</small></h2><p>${text}</p>`
-    if(rows)scroll.innerHTML+=`<table>
+    const table=passive?`<table class="passiveLevels">
+      <thead><tr><th>Hero Lv.</th><th>Effect</th></tr></thead>
+      <tbody>${previewPassive(h,settings,arcana.checked).map(r=>`<tr><th scope="row">${r.level}</th><td>${r.detail}</td></tr>`).join('')}</tbody>
+      </table>`:`<table>
       <thead><tr><th>Rank</th><th>Hero Lv.</th><th>Cooldown</th><th>Effect</th></tr></thead>
-      <tbody>${rows.map(r=>`<tr><th scope="row">${r.rank}</th><td>${r.level}</td><td>${+r.cooldown.toFixed(2)}s</td><td>${r.details.join(' · ')}</td></tr>`).join('')}</tbody>
-      </table><small>Your skill order · ${arcana.checked?'With Arcana':'Base stats'} · Before equipment and enemy defenses</small>`
+      <tbody>${previewRanks(h,settings,arcana.checked)[selected].map(r=>`<tr><th scope="row">${r.rank}</th><td>${r.level}</td><td>${+r.cooldown.toFixed(2)}s</td><td>${r.details.join(' · ')}</td></tr>`).join('')}</tbody>
+      </table>`
+    scroll.innerHTML=`<h2>${title}<small>${cost}</small></h2><p>${text}</p>${table}
+      <small>${passive?'':'Your skill order · '}${arcana.checked?'With Arcana':'Base stats'} · Before equipment and enemy defenses</small>`
     scroll.scrollTop=0
   }
   buttons.forEach((b,i)=>b.onclick=()=>{selected=i;draw()})
@@ -49,8 +52,8 @@ export function showSkillPreview(dialog,h,selected,settings,save){
     editOrder(child,h,page)
   }
   section.querySelector('header button').onclick=()=>dialog.close()
-  section.onkeydown=e=>{
-    if(e.altKey||e.ctrlKey||e.metaKey)return
+  function shortcut(e){
+    if(!section.isConnected||e.altKey||e.ctrlKey||e.metaKey)return
     let i=keys.indexOf(e.key.toLowerCase())
     if(e.key==='ArrowRight'||e.key==='ArrowLeft')i=(selected+(e.key==='ArrowRight'?1:-1)+keys.length)%keys.length
     if(i<0)return
@@ -58,6 +61,9 @@ export function showSkillPreview(dialog,h,selected,settings,save){
     buttons[i].click()
     buttons[i].focus()
   }
+  // WebKit gives the dialog itself focus after a mouse click on a tab or label.
+  dialog.addEventListener('keydown',shortcut)
+  dialog.addEventListener('close',()=>dialog.removeEventListener('keydown',shortcut),{once:true})
   draw()
   dialog.showModal()
   buttons[selected].focus()

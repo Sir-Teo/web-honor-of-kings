@@ -1,7 +1,7 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[320,568,true],[740,320,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
@@ -65,6 +65,13 @@ async function main(){
       }
       await skill('passive')
       assert.ok((await pair()).every(s=>s.includes('Passive')))
+      assert.match((await pair())[0],/HP every 2s/)
+      assert.match((await pair())[1],/damage per Burning stack/)
+      const starting=await pair()
+      await p.selectOption('#gearCount','6')
+      assert.ok((await pair()).every((s,i)=>s!==starting[i]))
+      await p.selectOption('#gearCount','0')
+      assert.deepEqual(await pair(),starting)
       assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.comparePicker,.matchupSkills,.skillPair article,.matchupSkills nav button:not([hidden])')]
         .filter(el=>el.scrollWidth>el.clientWidth+1).map(el=>el.tagName)),[])
       await press('#compareSkills')

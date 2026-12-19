@@ -1,7 +1,7 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
     for(const [width,height,library] of [[1280,720,true],[320,568,false],[568,320,true],[390,844,false]]){
       const hasTouch=width<1000
@@ -46,8 +46,25 @@ async function main(){
       assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('hok.preferences')).orders[142][0]),1)
       await press('.skillPreview nav button:last-child')
       assert.match(await text(),/Flame Incantation/)
+      assert.deepEqual(await p.locator('.passiveLevels tbody th').allTextContents(),['1','8','15'])
+      assert.match(await text(),/\+10 damage per Burning stack/)
+      await press('.skillPreview label')
+      assert.match(await text(),/\+11 damage per Burning stack/)
       if(hasTouch)await press('.skillPreview header button')
       else await p.keyboard.press('Escape')
+      await press('.roster button:has-text("Wukong")')
+      if(hasTouch){
+        await press('.skills .passive')
+        await press('#skillDetails')
+      }else{
+        await p.keyboard.press('p')
+        await p.keyboard.press('d')
+      }
+      assert.match(await text(),/The Great Sage/)
+      await press('.skillPreview label')
+      assert.match(await text(),/956 empowered damage · 1434 critical/)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/passive'+width+'.jpg'})
+      await press('.skillPreview header button')
       await press('.roster button:has-text("Gao Changgong")')
       await press('.skills button:nth-child(4)')
       await press('#skillDetails')

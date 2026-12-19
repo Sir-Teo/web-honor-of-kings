@@ -1788,6 +1788,7 @@ dialog:has(.skillPreview){padding:0;width:min(620px,96vw);max-height:96dvh;overf
 .rankScroll th,.rankScroll td{border-bottom:1px solid #a7c8ef24;padding:.63em .44em}
 .rankScroll thead{position:sticky;top:-1.2em;background:#274466;color:var(--pale)}
 .rankScroll tr>:last-child{text-align:left}
+.rankScroll .passiveLevels th:first-child{width:1%;white-space:nowrap;padding-right:1em}
 .rankScroll td:last-child{color:var(--gold)}
 .rankScroll tbody tr:nth-child(even){background:#05163044}
 @media(max-width:420px){
