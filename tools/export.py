@@ -75,6 +75,18 @@ def detail_skin(hero,nodes,m,h,indices):
     lookup={crc32(path.encode()):key for path,key in paths(nodes)}
     palette=[lookup.get(code) for code in m.m_BoneNameHashes]
     missing={i for i,key in enumerate(palette) if key is None}
+    if hero=='azure' and m.m_Name=='PVPMonster_BlueBaba2025_Mid':
+        # The battle clips omit two symmetric head ornaments and the last
+        # two tail segments. Keep their vertices rigid relative to the
+        # animated parent by sharing its joint AND inverse bind transform.
+        parents={11:0,34:0,16:6,17:6}
+        assert missing==set(parents)
+        assert nodes[palette[0]]['name']=='Bip001 Head'
+        assert nodes[palette[6]]['name']=='Bone_tail_01'
+        for child,parent in parents.items():
+            palette[child]=palette[parent]
+            m.m_BindPose[child]=m.m_BindPose[parent]
+        return palette,indices
     if hero==537:
         # The standalone weapon is a detached island. In the supplied mid
         # prefab its renderer has a null transform at this exact index.

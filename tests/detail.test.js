@@ -45,3 +45,22 @@ for(const id of ['falcon','sprite'])test(id+' retains its animated size and posi
     }
   }
 })
+
+test('High Azure Golem stays aligned through every battle animation frame',()=>{
+  const models=['azure','azure-detail'].map(id=>{
+    const {nodes,parts}=mesh(id)
+    return instantiate(nodes,parts,new T.Texture())
+  })
+  for(const action of ['idle','run','born','atk1','atk2','atk3','stun','dead']){
+    const clip=mesh('azure-'+action)
+    for(let i=0;i<clip.rows.length;i++){
+      const bounds=models.map(model=>{
+        animate(model,clip,i/clip.rate,false,true)
+        model.updateMatrixWorld(true)
+        const box=new T.Box3().setFromObject(model,true)
+        return [...box.min,...box.max]
+      })
+      assert.ok(bounds[0].every((x,j)=>Math.abs(x-bounds[1][j])<.1),action+' frame '+i)
+    }
+  }
+})

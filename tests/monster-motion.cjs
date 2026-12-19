@@ -56,14 +56,14 @@ async function run(){
         await check(at+.1,'Idle',id+'-idle')
         if(at<240){
           const count=await p.evaluate(()=>models.get(monster).children.find(c=>c.isMesh).geometry.index.count)
-          assert.equal(count,{azure:[2676,5004],crimson:[2736,5088],lizard:[1188,2586]}[id][touch?0:1])
+          assert.equal(count,{azure:[2676,8172],crimson:[2736,5088],lizard:[1188,2586]}[id][touch?0:1])
         }
         if(id==='azure'){
           await p.evaluate(()=>game.attack(monster,game.player))
-          await check(30.5,'Atk1')
+          await check(30.5,'Atk1','azure-atk1')
           await p.evaluate(()=>game.time=32)
           await p.evaluate(()=>game.attack(monster,game.player))
-          await check(32.3,'Atk2')
+          await check(32.3,'Atk2','azure-atk2')
           await p.evaluate(()=>monster.stun=34)
           await check(33,'Stun')
         }

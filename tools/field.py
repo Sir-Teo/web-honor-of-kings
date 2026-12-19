@@ -173,7 +173,7 @@ def export_field():
         file=name+'-body.png'
         image=astc(source(file,key),256,256,(6,6))
         image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).convert('RGB').save(out/file)
-    for name,key in [('azure','1284db0f0076be29'),('crimson','76b39cb424ee8bd3'),
+    for name,key in [('azure','f1d11e3683b3871a'),('crimson','76b39cb424ee8bd3'),
                      ('lizard','ce346b7a1ce77d66')]:
         mesh(name+'-detail.json',key,name,detail=True)
     for name,model,diffuse in [
