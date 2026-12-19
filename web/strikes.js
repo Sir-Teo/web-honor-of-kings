@@ -25,6 +25,9 @@ export const basePower=(u,t)=>u.atk+armorAttack(u,t)+rageAttack(u,t)
 // Reading a health bar must not advance the next attack.
 export function strike(g,u,v,power){
   const t=g.time,id=u.hero.id,building=structure(v)
+  // Valiant Charge replaces the attack with fixed skill damage. Keep the
+  // critical meter for the next attack that can actually use it.
+  if(u.charge>t)return {power:chargeDamage(u),critical:false,hammer:0,charge:u.critCharge||0}
   if(id===105&&!building)power+=heavyDamage(u)
   if(id===129&&u.empowered>t)power+=dianDamage(u,0,t)
   if(id===193){
@@ -38,7 +41,6 @@ export function strike(g,u,v,power){
   const charge=(u.critCharge||0)+rate,critical=charge>=100
   if(id===167)power=staffDamage(u,v,t,power,critical)
   else if(critical)power*=2+(u.bonus?.critDamage||0)/100
-  if(u.charge>t)power=chargeDamage(u)
   return {power,critical,hammer,charge:critical?charge-100:charge}
 }
 

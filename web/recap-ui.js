@@ -1,14 +1,28 @@
+import {passives,passiveIcon} from './passives.js'
 import {art,heroes,skillIcon} from './heroes.js'
 
 const types={physical:'Physical',magic:'Magical',true:'True'}
 const amount=n=>Math.round(n).toLocaleString('en-US')
+const effectIcons=new Map([
+  ['Basic attack','attack'],['Storm Awakening','map-storm'],
+  ['Smite','skills/common-smite'],['Smite Aura','skills/common-smite'],['Execute','skills/common-execute']
+])
+function actionIcon(hero,cause){
+  if(hero){
+    const slot=hero.skills.findIndex(([name])=>name===cause)
+    if(slot>=0)return skillIcon(hero,slot)
+    if(passives[hero.id]?.[0]===cause||hero.id===112&&cause==='Strafe'||hero.id===152&&cause==='Shield burst')return passiveIcon(hero)
+  }
+  const file=effectIcons.get(cause)
+  return file?`<img src="assets/${file}.png" alt="">`:''
+}
+
 function sourceDetails({id,source,amount:damage,actions},total){
   const hero=heroes.find(h=>h.id===id)
   const rows=[...actions.values()].sort((a,b)=>b.amount-a.amount).map(hit=>{
-    const slot=hero?.skills.findIndex(([name])=>name===hit.cause)
-    const icon=slot>=0?skillIcon(hero,slot):hit.cause==='Basic attack'?'<img src="assets/attack.png" alt="">':''
+    const icon=actionIcon(hero,hit.cause)
     return `<div class="recapAction">
-      ${icon}<span>${hit.cause}<small class="${hit.type}">${types[hit.type]}</small></span>
+      ${icon}<span>${hit.cause}<small class="${hit.type}">${types[hit.type]}${hit.crits?' · '+hit.crits+' critical':''}</small></span>
       <span>${hit.count} ${hit.count===1?'hit':'hits'}</span><strong>${amount(hit.amount)}</strong>
     </div>`
   })
@@ -30,10 +44,11 @@ export function breakdown({hits,controlled}){
     const source=sources.get(hit.source)
     source.amount+=hit.amount
     const key=hit.type+'/'+hit.cause
-    if(!source.actions.has(key))source.actions.set(key,{...hit,amount:0,count:0})
+    if(!source.actions.has(key))source.actions.set(key,{...hit,amount:0,count:0,crits:0})
     const action=source.actions.get(key)
     action.amount+=hit.amount
     action.count++
+    if(hit.critical)action.crits++
   }
   // Round cumulative shares so the three displayed values add to 100%.
   const shares={}
@@ -56,7 +71,7 @@ export function breakdown({hits,controlled}){
     <div class="sources">${ranked.map(h=>sourceDetails(h,total)).join('')}</div>
     ${hits.slice().reverse().map(h=>`<div class="recapHit">
       <span>${last===h?'Final hit':last.at-h.at<.05?'0.0s':'−'+(last.at-h.at).toFixed(1)+'s'}</span>
-      <span>${h.source}</span><span>${h.cause}</span><strong class="${h.type}" title="${types[h.type]}">${amount(h.amount)}</strong>
+      <span>${h.source}</span><span>${h.cause}${h.critical?'<small class="critical"> Critical</small>':''}</span><strong class="${h.type}" title="${types[h.type]}">${amount(h.amount)}</strong>
     </div>`).join('')}
   </div>`
 }

@@ -1,3 +1,4 @@
+import {passives} from './passives.js'
 import {bossName} from './river.js'
 
 const windowSeconds=10
@@ -11,10 +12,20 @@ function attacker(u){
   return {tower:'Tower',base:'Crystal',minion:'Minions'}[u.kind]||'Monster'
 }
 
-export function incoming(g,u,amount,type,cause){
+// Display the skill that empowered a swing while preserving basic attack
+// equipment rules. Use the launch state even if the buff has since expired.
+export function shotLabel(shot){
+  const hero=shot?.u.hero
+  if(!hero)return
+  if(shot.valiant||shot.volley||shot.empowered&&hero.id===129)return hero.skills[0][0]
+  if(shot.empowered&&hero.id===193)return hero.skills[1][0]
+  if(shot.dryad||shot.ice||shot.bow&&shot.enhanced||shot.empowered&&hero.id===167)return passives[hero.id][0]
+}
+
+export function incoming(g,u,amount,type,cause,critical){
   const hits=g.incoming??=[]
   while(hits.length&&hits[0].at<g.time-windowSeconds)hits.shift()
-  hits.push({at:g.time,source:attacker(u),id:u.hero?.id,amount,type,cause})
+  hits.push({at:g.time,source:attacker(u),id:u.hero?.id,amount,type,cause,...(critical?{critical:true}:{})})
 }
 
 // Sample the union of disabling effects before the clock advances, so

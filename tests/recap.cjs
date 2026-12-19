@@ -27,7 +27,7 @@ async function run(){
         const p=game.player,e=game.heroes[5]
         game.hurt(e,p,500,true,false,false,e.hero.skills[0][0])
         game.hurt(e,p,100,true,false,false,e.hero.skills[0][0])
-        game.hurt(e,p,340,false,true)
+        game.hurt(e,p,340,false,false,false,'Basic attack',true)
         game.hurt(game.defenses.find(u=>u.kind==='tower'&&u.team===1),p,1e6)
         p.deadUntil=game.time+30
       })
@@ -71,6 +71,8 @@ async function run(){
           box.top>=document.querySelector('.liveRecap header').getBoundingClientRect().bottom-1
       })
       await p.waitForFunction(()=>[...document.querySelectorAll('.recapAction img')].every(i=>i.naturalWidth))
+      assert.match(await p.innerText(attacker),/1 critical/)
+      assert.equal(await p.locator('.recapHit .critical').count(),1)
       const shares=await p.textContent('.damageKey')
       assert.equal(shares.match(/\d+/g).reduce((a,b)=>a+Number(b),0),100)
       assert.ok(await p.evaluate(()=>document.querySelector('dialog').scrollWidth<=innerWidth))

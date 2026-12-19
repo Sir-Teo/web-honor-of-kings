@@ -72,3 +72,41 @@ test('saved death recaps group repeated hits per source, cause and damage type',
   assert.match(html,/2 hits<\/span><strong>300<\/strong>/)
   assert.equal(html.match(/1 hit<\/span>/g).length,2)
 })
+
+test('a critical Arrow Volley retains its launch label after the buff expires and in history',()=>{
+  const pool=heroes.map(h=>h.id===169?heroes.find(o=>o.id===174):h.id===174?heroes.find(o=>o.id===169):h)
+  const g=new Match(heroes[0],{},null,pool),p=g.player,e=g.heroes[5]
+  assert.equal(e.hero.id,169)
+  g.bot=g.defend=()=>{};g.wave=Infinity
+  Object.assign(p,{x:20,y:50,hp:10})
+  Object.assign(e,{x:27,y:50,ranks:[1,1,1],bonus:{crit:100},multi:.01})
+  g.attack(e,p)
+  for(let i=0;i<30;i++)g.tick(1/30)
+  const hit=g.lastRecap.hits[0]
+  assert.ok(hit.at>e.multi)
+  assert.equal(hit.cause,'Arrow Volley')
+  assert.equal(hit.critical,true)
+  g.winner=1
+  const saved=restoreReport(JSON.parse(JSON.stringify(snapshot(g)))).combatLog[0].recap
+  assert.deepEqual(saved,g.lastRecap)
+  assert.match(breakdown(saved),/1 critical/)
+  assert.match(breakdown(saved),/skills\/169-0.png/)
+})
+
+test('Valiant Charge keeps the critical meter for the next basic attack',()=>{
+  const g=new Match(heroes[1]),p=g.player,e=g.heroes[5]
+  g.bot=g.defend=()=>{};g.wave=Infinity
+  Object.assign(p,{x:50,y:50})
+  Object.assign(e,{hero:heroes[0],x:51,y:50,charge:3,ranks:[1,0,0],critCharge:85,bonus:{crit:20}})
+  g.attack(e,p)
+  g.tick(.2)
+  assert.equal(g.incoming[0].cause,'Valiant Charge')
+  assert.ok(!g.incoming[0].critical)
+  assert.equal(e.critCharge,85)
+  g.tick(1)
+  g.attack(e,p)
+  g.tick(.2)
+  assert.equal(g.incoming[1].cause,'Basic attack')
+  assert.equal(g.incoming[1].critical,true)
+  assert.equal(e.critCharge,5)
+})

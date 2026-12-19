@@ -43,7 +43,7 @@ import {contribute,awardDefeat,support,disable} from './rewards.js'
 import {castSong,triggerHymn,hymnSpeed,advanceNotes,supportTeam} from './cai-yan.js'
 import {castTime,advanceTimeShots,timeSpeed} from './sun-bin.js'
 import {activeCall,signalTarget,trackCall} from './signals.js'
-import {incoming,sampleControl} from './recap.js'
+import {incoming,sampleControl,shotLabel} from './recap.js'
 import {pageFor,bonuses} from './arcana.js'
 import {advanceHalberd,basicRecovery,arenaDefense} from './lu-bu.js'
 import {iceShield,iceDamage,chill,frostPenalty} from './zhaojun.js'
@@ -470,7 +470,7 @@ export class Match{
     return effect
   }
   later(u,delay,fn){this.queue.push({u,life:u.life,at:this.time+delay,fn})}
-  hurt(u,v,damage,magic=false,pure=false,secondary=false,cause='Basic attack',critical=false){
+  hurt(u,v,damage,magic=false,pure=false,secondary=false,cause='Basic attack',critical=false,shot){
     if(v.buff){
       if(!u.hero||v.returning)return
       v.aggro=u
@@ -612,7 +612,7 @@ export class Match{
     const dealt=Math.min(v.hp,damage)
     if(v.kind==='base'&&dealt>0)engageCrystal(v,t)
     if(v.boss&&u===this.player&&dealt>0)v.playerHit=t
-    if(v===this.player&&dealt>0)incoming(this,u,dealt,pure?'true':magic?'magic':'physical',cause)
+    if(v===this.player&&dealt>0)incoming(this,u,dealt,pure?'true':magic?'magic':'physical',shotLabel(shot)??cause,critical)
     if(v.flux)v.flux.damage+=dealt
     if(u.hero&&buildings(v))u.structureDamage+=dealt
     if(v.hero&&u.hero)v.taken+=dealt
@@ -833,6 +833,7 @@ export class Match{
       }
     }
     const cleave=u.hero?.id===129&&u.empowered>t,valiant=u.charge>t
+    const empowered=u.empowered>t
     let hammer,staffMark,ramHits,critical=false
     if(u.hero){
       const result=strike(this,u,v,power)
@@ -858,7 +859,7 @@ export class Match{
       return
     }
     if(u.hero?.id===169)return bowAttack(this,u,v,power,critical)
-    const shot={u,v,life:v.life,roll:u.weaponRoll,hammer,staffMark,ramHits,valiant,critical,sourceLife:u.life,...pos(u),damage:power,speed:u.range>4?30:55}
+    const shot={u,v,life:v.life,roll:u.weaponRoll,hammer,staffMark,ramHits,valiant,empowered,critical,sourceLife:u.life,...pos(u),damage:power,speed:u.range>4?30:55}
     if(u.skin&&u.kind==='minion')windup(shot)
     if(cleave)beginCleave(this,u,v,shot)
     else if(u.tempestDash)u.tempestDash.shot=shot
@@ -1473,7 +1474,7 @@ export class Match{
         const shield=shieldTotal(v,t)
         if(s.hammer)hammerImpact(this,s)
         if(s.ramHits!=null)heavyImpact(this,s.u,v,s.ramHits)
-        this.hurt(s.u,v,s.damage,!!s.ice,false,s.secondary,s.hammer?s.u.hero.skills[0][0]:s.yuBolt?s.u.hero.skills[2][0]:undefined,s.critical)
+        this.hurt(s.u,v,s.damage,!!s.ice,false,s.secondary,s.hammer?s.u.hero.skills[0][0]:s.yuBolt?s.u.hero.skills[2][0]:undefined,s.critical,s)
         const landed=before>v.hp||shield>shieldTotal(v,t)
         if(landed&&(s.u.hero?.id===142||s.u.hero?.id===538))contact(this,v,s.u.hero.id+'-hit')
         if(landed&&s.staffMark&&v.mark===s.staffMark&&s.staffMark.left)s.staffMark.left--
