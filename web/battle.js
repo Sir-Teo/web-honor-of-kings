@@ -264,12 +264,29 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(!useMouse){setFreeCamera(false);view.zoomBy(0)}
     root.classList.toggle('desktop',useMouse)
   }
+  // A trackpad can move while a finger is holding a skill, stick or map.
+  // Passive handoff must not cancel a gesture or clear a movement order.
+  const contacts=new Set()
+  for(const type of ['pointerup','pointercancel'])
+    window.addEventListener(type,e=>contacts.delete(e.pointerId),{signal,capture:true})
+  window.addEventListener('blur',()=>contacts.clear(),{signal})
+  function showDesktop(){
+    if(!desktop()&&!contacts.size)root.classList.add('desktop')
+  }
   root.addEventListener('pointerdown',e=>{
     if(paused)return
     if(e.button===2&&aimOwner!=null){
       stopAim();e.preventDefault();e.stopPropagation();return
     }
+    const returning=e.pointerType==='touch'&&desktop()
     layout(e.pointerType==='mouse')
+    if(e.pointerType!=='mouse')contacts.add(e.pointerId)
+    // The browser hit-tested before the joystick became visible. Capture
+    // this first drag on the stick so it moves the hero instead of the camera.
+    if(returning&&e.target===overlay&&document.elementFromPoint(e.clientX,e.clientY)===stick){
+      e.stopPropagation()
+      startStick(e)
+    }
   },{signal,capture:true})
   overlay.addEventListener('wheel',e=>{
     if(!desktop()||paused||endingAt!==null||g.input.camera||e.ctrlKey||e.metaKey||!e.deltaY)return
@@ -542,7 +559,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         p.route=null
       }
     }
-    if(e.pointerType==='mouse')mouseAim=[e.clientX,e.clientY]
+    if(e.pointerType==='mouse'&&!paused&&!contacts.size){
+      showDesktop()
+      mouseAim=[e.clientX,e.clientY]
+    }
   }
   $('#overlay').onpointerleave=()=>{mouseAim=null;g.input.hover=null}
   function cursor(){
@@ -770,6 +790,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(k==='tab')showScores()
     const i=hotkeys.indexOf(k)
     if(i<0||!p.hp)return
+    showDesktop()
     if(aimOwner==='click'){
       const same=i===previewSlot
       stopAim()

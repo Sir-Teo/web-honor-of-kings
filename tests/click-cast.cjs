@@ -56,12 +56,42 @@ async function run(){
         assert.equal(await p.evaluate(()=>game.settings.castByHero[game.player.hero.id][0]),'press')
         const cdp=await p.context().newCDPSession(p)
         const b=await p.locator('.spell.s0').boundingBox()
+        const stick=await p.locator('#stick').boundingBox()
         const touch=(type,touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
         await touch('touchStart',[{x:b.x+b.width/2,y:b.y+b.height/2}])
         await p.waitForFunction(()=>game.input.preview)
+        // A trackpad can move while a finger is still aiming.
+        await p.mouse.move(width*.6,height*.5)
+        assert.ok(await p.isVisible('#stick'))
+        assert.ok(await p.evaluate(()=>!!game.input.preview))
         assert.deepEqual(await p.evaluate(()=>casts),[])
         await touch('touchEnd',[])
         await p.waitForFunction(()=>game.scouts.length===1)
+        // The first mouse aim after touch must honor click-to-cast without
+        // requiring a click on the field (which would order an attack).
+        // Portrait follow frames the hero three world units above center.
+        const y=height*.5-(width<height?3*.76*Math.max(width/23,height/46):0)
+        await p.mouse.move(width*.7,y)
+        assert.equal(await p.isVisible('#stick'),false)
+        await p.keyboard.press('e')
+        await p.waitForFunction(()=>game.input.preview?.x>.9)
+        assert.deepEqual(await p.evaluate(()=>casts),['cast'])
+        await p.mouse.click(width*.7,y)
+        assert.deepEqual(await p.evaluate(()=>casts),['cast','cast'])
+        const home={x:stick.x+stick.width/2,y:stick.y+stick.height/2}
+        await touch('touchStart',[home])
+        assert.ok(await p.isVisible('#stick'))
+        await touch('touchMove',[{x:home.x+38,y:home.y}])
+        await p.waitForFunction(()=>game.input.move.x>.98&&!game.input.camera)
+        await p.mouse.move(width*.6,height*.5)
+        assert.ok(await p.isVisible('#stick'))
+        await touch('touchCancel',[])
+        await p.waitForFunction(()=>!game.input.move.x)
+        await p.keyboard.press('g')
+        assert.equal(await p.isVisible('#stick'),false)
+        await p.waitForFunction(()=>document.querySelector('#castHint').textContent.includes('Left-click'))
+        await p.keyboard.press('Escape')
+        assert.deepEqual(await p.evaluate(()=>casts),['cast','cast'])
       }else if(index===5){
         await p.keyboard.down('e')
         await p.waitForFunction(()=>game.player.chargingAt!=null&&game.input.shape.reach>5)
@@ -138,7 +168,7 @@ async function run(){
         await p.keyboard.up('r')
       }
       assert.deepEqual(errors,[])
-      console.log(width,height,hasTouch?'Touch release':index===5?'Ying charge':'Click to cast, portraits and live settings','OK')
+      console.log(width,height,hasTouch?'Touch release and mouse/keyboard handoff':index===5?'Ying charge':'Click to cast, portraits and live settings','OK')
       await p.close()
     }
   }finally{await browser.close()}
