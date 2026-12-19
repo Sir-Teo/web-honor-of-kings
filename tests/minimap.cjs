@@ -20,6 +20,16 @@ async function run(){
           const tower=this.defenses.find(u=>!u.team&&u.tier===3)
           const enemy=this.heroes[5],ally=this.player
           this.time=65
+          this.portal.open=true
+          ally.hp=ally.max/2
+          const flags=[{},{siege:true},{super:true},{siege:true,super:true},
+            {vanguard:true},{vanguard:true,tempest:true},{vanguard:true,shadowVanguard:true}]
+          for(const [i,attrs] of flags.entries()){
+            const m=this.add(0,'minion',{x:8+5*i,y:65},600,40,2)
+            Object.assign(m,attrs,{skin:['warrior0','cannon0','super0','siege0','vanguard','vanguard','vanguard'][i]})
+          }
+          this.add(1,'minion',{x:50,y:50},600,40,2).skin='warrior1'
+          Object.assign(enemy,{x:50,y:50,hp:enemy.max/4})
           this.hurt(enemy,tower,1000)
           this.rockets=[{u:ally,x:65,y:40,dx:1,dy:0},{u:enemy,x:50,y:50,dx:0,dy:1}]
           this.sunArrows=[{u:ally,x:43,y:37,dx:1,dy:0},{u:enemy,x:50,y:50,dx:0,dy:1}]
@@ -41,6 +51,12 @@ async function run(){
       await press('.confirm button')
       await p.waitForFunction(()=>window.sprites?.includes('danger')&&sprites.includes('rocket-blue')&&sprites.includes('supply'))
       const drawn=()=>p.evaluate(()=>sprites)
+      const friendly=['troop-blue','cannon-blue','super-blue','siege-blue','vanguard','tempest','shadow',
+        'portal','ring-green','ring-blue','hp-blue']
+      const foe=['troop-red','ring-red','hp-red']
+      await p.waitForFunction(keys=>keys.every(k=>sprites.includes(k)),friendly)
+      const unseen=await drawn()
+      assert.ok(foe.every(k=>!unseen.includes(k)))
       assert.deepEqual(await p.evaluate(()=>clocks),[])
       const before=await drawn()
       assert.equal(before.filter(k=>k.startsWith('tower')).length,18)
@@ -56,6 +72,14 @@ async function run(){
       await p.waitForSelector('#signalMap canvas')
       await p.waitForFunction(()=>document.querySelector('#mini').width===480)
       await p.waitForFunction(()=>clocks.filter(t=>t==='2:55').length===2)
+      await p.waitForFunction(keys=>keys.every(k=>sprites.includes(k)),[...friendly,...foe])
+      // Quarter-health enemy at map center. Sample the top right and
+      // bottom left at radius 11.5 on the double-resolution signal map.
+      const [lit,empty]=await p.evaluate(()=>{
+        const ctx=document.querySelector('#mini').getContext('2d')
+        return [16,-16].map(d=>ctx.getImageData(240+d,240-d,1,1).data[0])
+      })
+      assert.ok(lit>empty+35,`Red health ring ${lit} vs ${empty}`)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/radar'+width+'.jpg'})
       await p.evaluate(()=>{
         game.time+=3
@@ -83,7 +107,7 @@ async function run(){
       await p.waitForFunction(()=>game.call?.spawnAt===240)
       assert.equal(await p.evaluate(()=>game.call.label),'Assemble · Overlord in 11s')
       assert.deepEqual(errors,[])
-      console.log(width,height,'Tower state, supply and projectile visibility OK')
+      console.log(width,height,'Wave markers, health rings, towers, supply and vision OK')
       await p.close()
     }
   }finally{await browser.close()}

@@ -75,8 +75,9 @@ export function minimap(ctx,ground,game,portraits){
     ctx.restore()
   }
   const icons={}
-  const pairs=['tower1','tower2','tower3','base','rocket','track']
+  const pairs=['tower1','tower2','tower3','base','rocket','track','troop','cannon','siege','super','ring','hp']
   const sprites=['overlord','overlord-dark','tyrant','tyrant-dark','storm','recall','supply','danger','arrow',
+    'vanguard','shadow','tempest','portal','ring-green','ring-yellow',
     ...pairs.flatMap(key=>[key+'-blue',key+'-red'])]
   for(const key of sprites){
     const img=new Image()
@@ -140,10 +141,10 @@ export function minimap(ctx,ground,game,portraits){
     ctx.globalAlpha=.6;ctx.drawImage(fog,-pad,-pad);ctx.globalAlpha=1
     if(game.input.order?.goal)walkRoute(game.input.order)
     else opening()
-    if(game.portal.open&&icons.recall.naturalWidth){
+    if(game.portal.open&&icons.portal.naturalWidth){
       const {x,y}=game.sprite.spawn
       ctx.globalAlpha=game.portal.ready>game.time?.45:1
-      ctx.drawImage(icons.recall,x*scale-14,y*scale-14,28,28)
+      ctx.drawImage(icons.portal,x*scale-10,y*scale-10,20,20)
       ctx.globalAlpha=1
     }
     for(const path of game.paths)if(path){
@@ -201,30 +202,55 @@ export function minimap(ctx,ground,game,portraits){
     }
     return true
   }
+  function troop(u,x,y,side){
+    const type=u.shadowVanguard?'shadow':u.vanguard?(u.tempest?'tempest':'vanguard'):
+      u.siege?(u.super?'siege':'cannon'):u.super?'super':'troop'
+    const img=icons[u.vanguard?type:type+'-'+side]
+    if(!img.naturalWidth)return false
+    const r=u.shadowVanguard?10:u.vanguard?8:u.super?6:u.siege?5:3
+    ctx.drawImage(img,x-r,y-r,2*r,2*r)
+    return true
+  }
+  function hero(u,x,y,side,color){
+    const r=u===player?12:10,outer=r+3
+    const ring=icons['ring-'+side]
+    const health=icons[u===player?'ring-green':u===game.input.spectator?'ring-yellow':'hp-'+side]
+    if(ring.naturalWidth&&health.naturalWidth){
+      // The 84px APK rings have a 9px transparent margin.
+      ctx.drawImage(ring,9,9,66,66,x-outer,y-outer,outer*2,outer*2)
+      ctx.save()
+      // Reveal the remaining health clockwise from twelve o'clock.
+      if(u.hp<u.max){
+        ctx.beginPath()
+        ctx.moveTo(x,y)
+        ctx.arc(x,y,outer,-Math.PI/2,Math.PI*(2*u.hp/u.max-.5))
+        ctx.closePath()
+        ctx.clip()
+      }
+      ctx.drawImage(health,9,9,66,66,x-outer,y-outer,outer*2,outer*2)
+      ctx.restore()
+    }else{
+      ctx.beginPath();ctx.arc(x,y,outer,0,7);ctx.fillStyle=color;ctx.fill()
+    }
+    const img=portraits[u.hero.id]
+    ctx.save()
+    ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.clip()
+    if(img.naturalWidth)ctx.drawImage(img,0,0,img.naturalWidth,img.naturalWidth,x-r,y-r,r*2,r*2)
+    else{ctx.fillStyle=color;ctx.fill()}
+    ctx.restore()
+    if(u.recall>game.time&&icons.recall.naturalWidth){
+      ctx.save();ctx.translate(x,y);ctx.rotate(game.time*3)
+      ctx.drawImage(icons.recall,-r*2,-r*2,r*4,r*4)
+      ctx.restore()
+    }
+  }
   function marker(u,color){
     if(u.boss)return
-    if(u.shadowVanguard&&icons['overlord-dark'].naturalWidth){
-      ctx.drawImage(icons['overlord-dark'],u.x*scale-9,u.y*scale-9,18,18)
-      return
-    }
-    const x=u.x*scale,y=u.y*scale
+    const x=u.x*scale,y=u.y*scale,side=u.team===player.team?'blue':'red'
+    if(u.hero)return hero(u,x,y,side,color)
+    if(u.kind==='minion'&&troop(u,x,y,side))return
     if((u.kind==='base'||u.kind==='tower')&&defense(u,x,y))return
-    const r=u===player?12:u.hero?10:u.boss?6:u.kind==='minion'?2:4
-    ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=color;ctx.fill()
-    if(u.hero){
-      const img=portraits[u.hero.id]
-      if(img.naturalWidth){
-        ctx.save();ctx.clip()
-        ctx.drawImage(img,0,0,img.naturalWidth,img.naturalWidth,x-r,y-r,r*2,r*2)
-        ctx.restore()
-      }
-      ctx.strokeStyle=color;ctx.lineWidth=u===player?3:2;ctx.stroke()
-      if(u.recall>game.time&&icons.recall.naturalWidth){
-        ctx.save();ctx.translate(x,y);ctx.rotate(game.time*3)
-        ctx.drawImage(icons.recall,-r*2,-r*2,r*4,r*4)
-        ctx.restore()
-      }
-    }
+    ctx.beginPath();ctx.arc(x,y,u.kind==='minion'?2:4,0,7);ctx.fillStyle=color;ctx.fill()
   }
   function projectile(a,rocket){
     const allied=a.u.team===player.team
