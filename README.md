@@ -107,6 +107,27 @@ The exporter matches vertex streams against the combined bounds of each mesh’s
 
 ## Play
 
+### 5v5 Draft
+
+Choose **Draft** beside Hero’s Gorge or press **D** for a match with nine bots. **Start Battle** still opens quick selection. In Draft, choose a portrait and an allied slot, switch first pick if desired, then select **Show pick**. Lane Pre-pick keeps your assigned position. Otherwise the hero you show sets your lane. Both teams ban three heroes. Choose one allied ban and let the bots handle the other five. If the enemy takes your hero, pick a replacement.
+
+Use the lane tabs to filter heroes. **Skip to pick** advances to your turn. Select **Lock in**, then **Finish picks** to advance to the completed lineup. Select an ally to preview a trade, then **Swap heroes** to accept. Both players keep their lanes. Drag the 3D model to rotate it. Inspect skills, choose equipment, Arcana and a common skill, or compare both teams in **Matchup**. **Start battle** loads those ten picks at the selected AI difficulty.
+
+| Desktop input | Draft action |
+| --- | --- |
+| Arrow keys | Select a hero, or rotate a focused model with left and right |
+| 1–5 | Select your slot before bans or an ally for a trade after picks |
+| F | Change which team picks first before bans |
+| Enter | Confirm a selection or advance bot turns |
+| B, G, A, S | Equipment, common skill, Arcana, Matchup |
+| Esc | Cancel a trade or return to the lobby |
+
+The [draft guide](https://crypto-monsters.jp/otom-lingbao/en/guide/draft-mode/) describes sharing intent, banning before picks, the blue team's opening pick, the red team's pair and the three bans per team in Peak Tournament. This local mode allows one human ban from any slot, with no rank or proficiency requirement. The browser uses 20 seconds for a ban and 30 for a pick. At expiry it uses the selection or a bot suggestion. A hidden tab pauses the clock. Bots take 950 ms per pick and accept trades immediately. Bot bans leave two natural choices per lane in the 21-hero roster.
+
+The browser uses portraits and 13 draft assets from the supplied APK, including the team markers and timing panel. The atlas texture match is provisional. Run `node --test tests/ban-pick.test.js` for lineups. With the server running, use `node tests/ban-pick.cjs`, `node tests/ban-pick-clock.cjs` and `node tests/ban-pick-layout.cjs` for battle entry, timers, touch, keyboard and resizing.
+
+### Lane Pre-pick and team setup
+
 In the lobby, tap **Lane Pre-pick** or press **L**. Choose two lanes in order using the map, banners or number keys **1–5**. Tap a portrait to set that lane’s starting hero. Choosing a portrait also adds the lane if you have a free slot. **Swap** or **S** exchanges first choice and backup. **Fill** or **F** takes the remaining lane. Select **Hero lane** to return to picking a hero without a fixed lane. Confirm saves the choices on this browser.
 
 The browser adapts the [official lane pre-pick guide](https://www.youtube.com/watch?v=LxofRFhIB5s), [hero recommendations](https://www.youtube.com/watch?v=yS0vrY2TJxA) and the [ordered pair of lanes reported by players](https://www.reddit.com/r/honorofkings/comments/1nkchlz/) to local bots. Start Battle lets the first bot choose a lane. If it takes your first choice, you get your backup. Fill lets four bots choose distinct lanes first. Hero Selection opens with **Keep lane** on and recommended heroes first. The Heroes library, Practice and saved lineups keep their own picks.

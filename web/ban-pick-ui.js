@@ -51,7 +51,7 @@ export function banPick(root,dialog,setup,settings,save,back,play){
       </section>
       ${teamPanel(1)}
     </div>
-    <footer class="bpFooter"><div id="bpChoice"></div>
+    <footer class="bpFooter"><div id="bpChoice"></div><div id="bpKeys" aria-hidden="true"></div>
       <button id="bpCancel" hidden>Cancel</button><button class="gold" id="bpConfirm" aria-keyshortcuts="Enter"></button>
     </footer>`
   const grid=$('#bpGrid'),ready=$('#bpReady'),confirm=$('#bpConfirm'),timer=$('#bpTurn')
@@ -194,6 +194,12 @@ export function banPick(root,dialog,setup,settings,save,back,play){
       h&&h.lane!==lane?'Off lane · '+lane:lane
     $('#bpChoice').innerHTML=`${h?portrait(h):icon(ban?'ban-'+color(0):'empty')}
       <div><b>${h?.name||'Select a hero'}</b><small>${note}</small></div>`
+    const shortcuts=done?(trading==null?
+      [['1–5','Swap'],['B','Gear'],['G','Spell'],['A','Arcana'],['S','Matchup']]:
+      [['1–5','Ally'],['Esc','Cancel'],['Enter','Swap']]):
+      [...(draft.player?[]:[['← ↑ ↓ →','Hero']]),...(intent?[['1–5','Slot'],['F','First pick']]:[]),
+        ['Enter',waiting?'Skip':'Confirm']]
+    $('#bpKeys').innerHTML=shortcuts.map(([key,action])=>`<span><kbd>${key}</kbd> ${action}</span>`).join('')
     $('#bpCancel').hidden=trading==null
     confirm.disabled=ban&&!h
     confirm.textContent=intent?'Show pick':ban?'Ban':mine?'Lock in':waiting?draft.player?'Finish picks':'Skip to pick':
@@ -284,9 +290,11 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     const key=e.key.toLowerCase()
     const click=b=>{e.preventDefault();if(!e.repeat)b?.click()}
     if(key==='escape')return click(trading==null?$('#bpExit'):$('#bpCancel'))
-    if(draft.phase==='intent'){
-      if(key==='f')return click($('#bpSide'))
-      if(/^[1-5]$/.test(key))return click(sides[0].querySelectorAll('button')[+key-1])
+    if(draft.phase==='intent'&&key==='f')return click($('#bpSide'))
+    if((draft.phase==='intent'||draft.phase==='ready')&&/^[1-5]$/.test(key)){
+      click(sides[0].querySelectorAll('button')[+key-1])
+      confirm.focus({preventScroll:true})
+      return
     }
     if(draft.phase==='ready'){
       const id={b:'bpGear',g:'bpSpell',a:'bpArcana',s:'bpMatch'}[key]

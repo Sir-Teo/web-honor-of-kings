@@ -98,6 +98,15 @@
 #bpChoice b,#bpChoice small{display:block}
 #bpChoice b{font-size:1.22em;color:var(--gold)}
 #bpChoice small{font-size:.94em}
+#bpKeys{display:none}
+@media (pointer:fine) and (min-width:960px) and (min-height:540px){
+  .bpFooter{grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr)}
+  #bpKeys{display:flex;align-items:center;justify-content:center;gap:1.3em;color:#c3d8eb;font-size:.92em}
+  #bpKeys kbd{display:inline-block;font:inherit;color:#ffedc6;border:1px solid #99b7d58c;padding:.22em .42em;border-radius:.2em;background:#051328ba}
+  #bpConfirm{grid-column:4;justify-self:end}
+  #bpCancel:not([hidden])~#bpConfirm{min-width:8em}
+  .bpFooter:has(#bpCancel:not([hidden])){grid-template-columns:minmax(0,1fr) auto auto auto}
+}
 
 #bpBuild{display:flex;flex-direction:column;justify-content:safe center;align-items:center;gap:1.1em;min-width:0;align-self:center}
 #bpStage{position:relative;touch-action:none;cursor:grab;outline-offset:-3px;min-height:130px}

@@ -42,6 +42,7 @@ async function run(){
       if(touch)await press('#banPick')
       else await key('d')
       await p.waitForSelector('.banPick[data-phase=intent]')
+      if(touch)assert.ok(!await p.isVisible('#bpKeys'))
       await p.evaluate(()=>document.fonts.ready)
       await capture('intent')
       await fit()

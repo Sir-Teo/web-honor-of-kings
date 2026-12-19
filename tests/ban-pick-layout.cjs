@@ -39,6 +39,17 @@ async function run(){
     await p.click('#bpConfirm')
     await p.click('#bpConfirm')
     await p.waitForSelector('#bpStage[aria-busy=false] canvas')
+    assert.ok(await p.isVisible('#bpKeys'))
+    await p.keyboard.press('2')
+    assert.ok(await p.isVisible('#bpCancel'))
+    await p.keyboard.press('Escape')
+    assert.ok(!await p.isVisible('#bpCancel'))
+    await p.keyboard.press('3')
+    await p.keyboard.press('Enter')
+    assert.equal(await p.getAttribute('[data-side="0"] [data-seat="2"]','data-pick'),'153')
+    await p.keyboard.press('3')
+    await p.keyboard.press('Enter')
+    await p.waitForSelector('#bpStage[data-hero="153"][aria-busy=false]')
     await p.click('.bpSkills [aria-label="Shadow"]')
     await p.waitForSelector('.skillPreview')
     await p.click('[aria-label="Close skills"]')
@@ -52,8 +63,11 @@ async function run(){
       if(phase==='filtered')await p.click('[data-filter="Jungle"]')
       for(const [width,height] of screens){
         await p.setViewportSize({width,height})
+        await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
+        const confirm=await p.locator('#bpConfirm').boundingBox()
+        assert.ok(confirm.y+confirm.height<=height&&confirm.y>height*.75)
         const overflow=await p.evaluate(()=>{
-          const targets=document.querySelectorAll('.bpBar,.bpBans,.bpSlot,.bpArena,.bpFooter,#bpReady,#bpGrid,.bpSkills,.bpOptions,#bpGear,#bpChoice,.bpCenter nav')
+          const targets=document.querySelectorAll('.bpBar,.bpBans,.bpSlot,.bpArena,.bpFooter,#bpReady,#bpGrid,.bpSkills,.bpOptions,#bpGear,#bpChoice,.bpCenter nav,#bpKeys')
           return [...targets].filter(b=>b.offsetWidth&&(
             b.scrollWidth>b.clientWidth+1||!b.matches('#bpReady,#bpGrid')&&b.scrollHeight>b.clientHeight+1
           )).map(b=>[b.id||b.className,b.clientWidth,b.scrollWidth,b.clientHeight,b.scrollHeight])
