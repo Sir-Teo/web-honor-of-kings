@@ -63,6 +63,7 @@ import {oakTargets} from './consort-yu.js'
 import {chargeInRange,chargeReach} from './arthur.js'
 import {indicators,shape,burst} from './aim.js'
 import {minimap} from './minimap.js'
+import {drawEdges,edgeEnemies} from './enemy-edge.js'
 import {healthBars,placeBars} from './health.js'
 import {inSight} from './vision.js'
 import {bossName} from './river.js'
@@ -98,7 +99,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   const scene=new T.Scene(),models=new Map(),props={},portraits={}
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
-  const [map,drawHealth,arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText()])
+  const [map,{drawHealth,bar},arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText()])
   let renderer,drawBuffs,drawArea,drawHealing,drawSmite,drawYu,drawMech,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
@@ -1046,7 +1047,9 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       }
       ctx.restore()
     }
-    const sorted=placeBars(bars,player,t)
+    const edges=ending==null?edgeEnemies(game,hidden,screen,w,h):[]
+    // A hero just below the camera can still project a detached HP bar over the HUD.
+    const sorted=placeBars(edges.length?bars.filter(b=>!edges.some(e=>e.u===b.u)):bars,player,t)
     const crowded=sorted.some(b=>b.u.team!==player.team&&Math.abs(b.x-w/2)<w*.17&&b.y>h*.12&&b.y<h*.32)
     root.classList.toggle('crowded',crowded)
     root.classList.toggle('leaping',!!player.halberd||!!player.dianMotion&&player.action==='Spell3'||player.beam>t&&h<420)
@@ -1436,6 +1439,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       }
       drawAim(ctx,screen(player),s,aspect,spec,direction,player)
     }
+    drawEdges(ctx,root,bar,portraits,edges,w,h)
   }
   function pickEnemy(x,y){
     let best=null,distance=Infinity

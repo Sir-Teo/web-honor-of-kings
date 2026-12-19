@@ -53,7 +53,7 @@ export async function healthBars(game){
     }
   }
   const [bar,badge]=await Promise.all([sheet('bars'),sheet('status')])
-  return (ctx,u,x,y,width,selection)=>{
+  function drawHealth(ctx,u,x,y,width,selection){
     const t=game.time,player=game.player
     const marked=u.dagger?.until>t&&(u.dagger.owner===player||u===player)
     const timer=(left,top,w)=>bar(ctx,u.dagger.triggered?'Battle_whiteHp':'Battle_YellowShieldHp',left,top,w*(u.dagger.until-t)/3,2)
@@ -168,6 +168,7 @@ export async function healthBars(game){
     }
     ctx.restore()
   }
+  return {drawHealth,bar}
 }
 
 // Reserve the player's position first. Keep crowded bars close to their unit,

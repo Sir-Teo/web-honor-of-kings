@@ -11,6 +11,7 @@ export const matchFields=`
       </select></label>
       <small class="chaseHelp">Auto attacks work while standing still. Hold Attack to chase. Move to steer instead.</small>
       <label>Enemy portraits<input type="checkbox" name="portraits"></label>
+      <label>Offscreen enemy alerts<input type="checkbox" name="edgeAlerts"></label>
       <label>Minion and tower buttons<input type="checkbox" name="advanced"></label>
       <label>Minion last-hit hints<input type="checkbox" name="lastHitHints"></label>
       <label>Camera drag<select name="panSpeed">

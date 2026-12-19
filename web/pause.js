@@ -156,6 +156,7 @@ function guide(g,desktop){
   if(g.player.hero.id===538&&desktop)lines.push(['E','Hold to charge, then release to dash.'])
   if(g.player.hero.id===153&&desktop)lines.push(['T','Shadow'])
   if(!desktop&&g.settings.preciseAttack)lines.push(['Precise basic attack','Drag Attack toward an enemy. Release on gold to lock and attack. Release on red to clear.'])
+  if(g.settings.edgeAlerts)lines.push(['Offscreen enemies','Red arrows show nearby enemies in team vision. The red ring shows remaining health.'])
   if(g.settings.portraits)lines.push([desktop?'L / Portraits':'Enemy portraits','Tap to lock or unlock. Drag a skill to aim it once.'+(desktop?' L cycles targets.':'')])
   if(g.settings.panSpeed!=='off')lines.push([desktop?'Middle drag / Alt + drag':'Swipe the field','Drag the terrain to look around. Release to follow your hero again.'])
   if(g.settings.followSkills)lines.push(['Follow skill aim','Aiming a line or area skill shifts the view toward the edge of its range.'])
