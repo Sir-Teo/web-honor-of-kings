@@ -2,6 +2,7 @@
 from field import export_field,source, sources,root,out,UnityPy,MeshHandler,Image,json
 from level_grid import export_brush
 from navmesh import export_walk
+from grass_mask import export_grass_mask
 from collections import defaultdict
 from functools import lru_cache
 from struct import unpack_from
@@ -217,6 +218,7 @@ def save_terrain():
     export_water()
     export_brush()
     export_walk()
+    export_grass_mask()
     (out/'sources.json').write_text(json.dumps(sources,indent=2)+'\n')
 
 if __name__=='__main__':

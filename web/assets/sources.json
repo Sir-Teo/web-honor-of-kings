@@ -14769,5 +14769,35 @@
   "terrain/walk-variant": {
     "key": "3ed5c6a58c2d7ace",
     "sha256": "b18c7ca2c3b5887009a2a531109e2639c14e8d9a2237b4ed2231fb1cd2c21ab8"
+  },
+  "grass-mask/hd": {
+    "key": "fe89f8b6ecc3b31e",
+    "sha256": "e4cbe6eef9118ef25e28af460d35d8bbf6e859201d1d72c9f823c56f4284ea5f"
+  },
+  "grass-mask/low": {
+    "key": "5a41565108b1f7c8",
+    "sha256": "ad547c65c9197066d0d6e4172cc514dcdb8c7bb8d750b3484f7163107e4ced40"
+  },
+  "grass-mask/positions": {
+    "key": "16b6fd4d44ebc560",
+    "sha256": "69a196d4771d8d7e941dc2e46b747b6c4fc688cf637d76708ea15541a278cfd2"
+  },
+  "grass-mask/HiddenGrassMask/metadata": {
+    "key": "6b3eb38359bdc3e8",
+    "sha256": "1b56898c62713137010d6e58e7d5a38585ec8ada484f83a49b8f9284a5e1eaf4"
+  },
+  "grass-mask/HiddenGrassMask": {
+    "key": "52e977dcc089f61a",
+    "sha256": "a47466bd72791130ae67ea1e1e375bcc701e477bf3388f2c370f01ef9bc2c817",
+    "match": "visual"
+  },
+  "grass-mask/BayerDither8x8/metadata": {
+    "key": "1c768d434e0d131e",
+    "sha256": "bede050fdb161d5a952394869f6092bedf90b87d83207377cf7c2159f9526230"
+  },
+  "grass-mask/BayerDither8x8": {
+    "key": "656f0f4317c9f49a",
+    "sha256": "27244007f3638e9c4ff1d135f1fc11de5ab63673e4cdd286c82df722b1c25b1d",
+    "match": "visual"
   }
 }

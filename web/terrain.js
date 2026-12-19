@@ -1,4 +1,6 @@
 import {riverSurface} from './river-surface.js'
+import {brush} from './vision.js'
+import {maskPixels,ditherPixels} from './assets/terrain/grass-mask.js'
 import * as T from './lib/three.module.min.js'
 
 const folder='./assets/terrain/'
@@ -33,12 +35,22 @@ function swayCanopy(material,clock){
 }
 
 function interactiveGrass(material,clock){
-  const centers={value:new Float32Array(20)},count={value:0}
+  const mask=new T.DataTexture(maskPixels,16,16,T.RedFormat)
+  mask.magFilter=mask.minFilter=T.LinearFilter
+  const dither=new T.DataTexture(ditherPixels,8,8,T.RedFormat)
+  dither.wrapS=dither.wrapT=T.RepeatWrapping
+  mask.needsUpdate=dither.needsUpdate=true
+  material.addEventListener('dispose',()=>{mask.dispose();dither.dispose()})
+  const centers={value:new Float32Array(20)},count={value:0},inBrush={value:0}
+  const shared=`
+    uniform vec2 heroCenters[10];
+    varying vec2 grassPoint;
+  `
   material.onBeforeCompile=shader=>{
-    Object.assign(shader.uniforms,{windTime:clock,heroCenters:centers,heroCount:count})
-    shader.vertexShader=windShader+`
+    Object.assign(shader.uniforms,{windTime:clock,heroCenters:centers,heroCount:count,
+      brushCount:inBrush,grassCoverage:{value:mask},grassDither:{value:dither}})
+    shader.vertexShader=windShader+shared+`
       attribute vec2 grassMask;
-      uniform vec2 heroCenters[10];
       uniform int heroCount;
     `+shader.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
@@ -53,17 +65,46 @@ function interactiveGrass(material,clock){
       bend*=inversesqrt(1.0+dot(bend,bend)*2.0);
       transformed.xz+=tip*bend;
       transformed.y-=tip*dot(bend,bend);
+      grassPoint=transformed.xz;
+    `)
+    // Sample once at the closest visible hero. Overlapping contacts shouldn't
+    // punch a wider hole into the foliage when several allies share a patch.
+    shader.fragmentShader=shared+`
+      uniform int brushCount;
+      uniform sampler2D grassCoverage;
+      uniform sampler2D grassDither;
+    `+shader.fragmentShader.replace('#include <alphatest_fragment>',`
+      #include <alphatest_fragment>
+      if(brushCount>0){
+        vec2 nearest=vec2(2.0);
+        for(int i=0;i<10;i++){
+          if(i>=brushCount)break;
+          vec2 delta=grassPoint-heroCenters[i];
+          if(dot(delta,delta)<dot(nearest,nearest))nearest=delta;
+        }
+        float coverage=texture2D(grassCoverage,nearest/3.6+0.5).r;
+        if(coverage<texture2D(grassDither,gl_FragCoord.xy/8.0).r)discard;
+      }
     `)
   }
   return (heroes,hidden,visible,reduced)=>{
-    count.value=0
-    if(reduced)return
+    // Visible heroes in brush occupy the prefix shared by both shaders.
+    // Reduced motion keeps the static cutout and disables contact bending.
+    let front=0,back=centers.value.length
     for(const h of heroes){
+      if(front===back)break
       if(hidden.has(h)||!visible(h))continue
-      const i=count.value++*2
+      const inside=brush(h)
+      if(reduced&&!inside)continue
+      const i=inside?front:back-2
+      if(inside)front+=2
+      else back-=2
       centers.value[i]=h.x
       centers.value[i+1]=h.y
     }
+    centers.value.copyWithin(front,back)
+    inBrush.value=front/2
+    count.value=reduced?0:(front+centers.value.length-back)/2
   }
 }
 // The east gate's 512px texture lacks the shade baked into its Low counterpart.
