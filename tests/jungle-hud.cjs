@@ -23,12 +23,23 @@ async function main(){
         window.drawn=new Set()
         proto.drawImage=function(image,x,y,...rest){
           if(this.canvas.id==='overlay'&&image.src?.endsWith('/bars.png')){
+            if(window.resetBox&&x===bars.Battle_bgHp[0]&&y===bars.Battle_bgHp[1]){
+              const [,,dx,dy,w,h]=rest,m=this.getTransform(),b=window.resetBox
+              const left=m.e+dx*m.a,top=m.f+dy*m.d
+              window.checkedBars++
+              if(left<b.right&&left+w*m.a>b.left&&top<b.bottom&&top+h*m.d>b.top)window.overlap=true
+            }
             for(const [name,[sx,sy]] of Object.entries(bars))if(x===sx&&y===sy)drawn.add(name)
           }
           return draw.call(this,image,x,y,...rest)
         }
         proto.fillText=function(text,...rest){
           if(this.canvas.id==='overlay')drawn.add(text)
+          if(text==='Near reset · 1350'){
+            const [x,y]=rest,m=this.getTransform(),half=this.measureText(text).width/2
+            window.checkedBars=0
+            window.resetBox={left:m.e+(x-half)*m.a,right:m.e+(x+half)*m.a,top:m.f+(y-11)*m.d,bottom:m.f+(y+2)*m.d}
+          }
           return fill.call(this,text,...rest)
         }
         Match.prototype.tick=function(){
@@ -52,6 +63,7 @@ async function main(){
       await press('.confirm button')
       await p.waitForFunction(()=>drawn.has('Near reset · 1350')&&document.querySelector('#common.empowered'))
       assert.ok(await p.evaluate(()=>normalTarget===decoy&&archer.windup?.v===game.player))
+      assert.ok(await p.evaluate(()=>window.checkedBars>=2&&!window.overlap))
       const seen=()=>p.evaluate(()=>[...drawn])
       for(const key of ['Battle_MinionHatred','Battle_MonsterIcon','Battle_Monster_Escape','Excute_nl_bigmonster','nl_bigmonster_empty'])
         assert.ok((await seen()).includes(key),key)

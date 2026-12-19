@@ -1092,18 +1092,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       ring(...screen(spawn),(heroLimit<=margin?huntRadius:roamRadius)*s,'#ffb451cb',2)
     }
     const monsterLabels=[]
-    function monsterLabel(text,x,y){
-      const half=ctx.measureText(text).width/2+3
-      // Keep the text centered over its own bar when two camps converge.
-      while(monsterLabels.some(b=>Math.abs(y-b.y)<15&&Math.abs(x-b.x)<half+b.half)){
-        if(y<28){
-          text=text.split(' · ').pop()
-          break
-        }
-        y-=15
-      }
-      monsterLabels.push({x,y,half})
-      ctx.fillText(text,x,y)
+    function monsterLabel(text,x,y,color='white'){
+      monsterLabels.push({text,x,y,color})
     }
     for(const u of game.units){
       if(hidden.has(u))continue
@@ -1175,10 +1165,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
       if(u.buff&&(u.returning||u===warning)){
         bar(ctx,'Battle_Monster_Escape',x-width/2-21,barY-6,19,18)
-        ctx.font='bold 12px HoK';ctx.textAlign='center';ctx.fillStyle='#ffdb8b'
-        monsterLabel(u.returning?'Resetting':'Near reset · '+Math.ceil(u.hp),x,barY-5)
+        monsterLabel(u.returning?'Resetting':'Near reset · '+Math.ceil(u.hp),x,barY-5,'#ffdb8b')
       }else if(u.buff&&!u.wild?.small){
-        ctx.font='bold 12px HoK';ctx.textAlign='center';ctx.fillStyle='white'
         monsterLabel((u.boss?bossName(u):u.wild?u.wild.name:(u.buff==='azure'?'Azure':'Crimson')+' Golem')+' · '+Math.ceil(u.hp),x,barY-5)
       }
     }
@@ -1225,7 +1213,28 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     }
     const edges=ending==null?edgeEnemies(game,hidden,screen,w,h):[]
     // A hero just below the camera can still project a detached HP bar over the HUD.
-    const sorted=placeBars(edges.length?bars.filter(b=>!edges.some(e=>e.u===b.u)):bars,player,t)
+    const occupied=[]
+    const sorted=placeBars(edges.length?bars.filter(b=>!edges.some(e=>e.u===b.u)):bars,player,t,occupied)
+    // Hero bars move when heroes crowd a camp. Fit labels after that layout.
+    if(monsterLabels.length){
+      ctx.save()
+      ctx.font='bold 12px HoK';ctx.textAlign='center'
+      for(let {text,x,y,color} of monsterLabels){
+        const half=ctx.measureText(text).width/2+3
+        if(x>=0&&x<=w)x=Math.max(half,Math.min(w-half,x))
+        const free=pos=>!occupied.some(b=>pos+half>b.left&&pos-half<b.right&&y+3>b.top&&y-12<b.bottom)
+        while(!free(x)){
+          const side=[x-half*.75,x+half*.75].find(pos=>pos>=half&&pos<=w-half&&free(pos))
+          if(side!=null){x=side;break}
+          if(y<28){text=text.split(' · ').pop();break}
+          y-=15
+        }
+        occupied.push({left:x-half,right:x+half,top:y-12,bottom:y+3})
+        ctx.fillStyle=color
+        ctx.fillText(text,x,y)
+      }
+      ctx.restore()
+    }
     const crowded=sorted.some(b=>b.u.team!==player.team&&Math.abs(b.x-w/2)<w*.17&&b.y>h*.12&&b.y<h*.32)
     root.classList.toggle('crowded',crowded)
     root.classList.toggle('leaping',!!player.halberd||!!player.dianMotion&&player.action==='Spell3'||player.beam>t&&h<420)

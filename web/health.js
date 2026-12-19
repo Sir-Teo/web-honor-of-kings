@@ -253,10 +253,9 @@ export async function healthBars(game,reduced){
 
 // Reserve the player's position first. Keep crowded bars close to their unit,
 // even when several allies share the fountain or a landing point.
-export function placeBars(entries,player,t){
+export function placeBars(entries,player,t,placed=[]){
   const priority=u=>u===player?0:u.team!==player.team?1:2
   entries.sort((a,b)=>priority(a.u)-priority(b.u))
-  const placed=[]
   for(const bar of entries){
     const {u,x,y,width}=bar,k=Math.max(.32,width/186)
     const top=bar.channel||status(u,t)?30:bar.selection?28:leveling(u,player,t)?38:u===player&&brush(u)?24:Math.ceil(17*k)+2,bottom=Math.ceil((u.captivated>t?80:43)*k)+2
@@ -281,7 +280,7 @@ export function placeBars(entries,player,t){
       const score=cost(offset)
       if(score<best){bar.y=offset;best=score}
     }
-    placed.push({x,top:bar.y-top,bottom:bar.y+bottom})
+    placed.push({x,left:x-149*k,right:x+97*k,top:bar.y-top,bottom:bar.y+bottom})
   }
   return entries.reverse()
 }
