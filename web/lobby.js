@@ -10,6 +10,7 @@ import {showHistory} from './history-ui.js'
 import {configureAudio,unlock} from './audio.js'
 import {equipment} from './shop.js'
 import {art} from './heroes.js'
+import {lobbyEffects} from './lobby-effects.js'
 
 const key='hok.preferences'
 export const settings={difficulty:'Standard',prepick:{},favorites:[],quality:'standard',cameraElevation:'standard',heroNames:'off',keepAwake:false,shadows:true,target:'default',chase:'off',stickMode:'fixed',keyboard:'qwerty',keyLayouts:{},touchLayouts:{},panSpeed:'normal',skillWheel:'normal',dashAim:'target',collisionWarning:false,skillRadius:110,aimByHero:{},castByHero:{},quickCast:false,clickCast:false,edgeCancel:false,holdSkillInfo:true,followSkills:false,autoBuy:false,autoAttack:false,preciseAttack:false,advanced:true,lastHitHints:true,portraits:true,edgeAlerts:true,visionRange:false,sound:true,interfaceVolume:100,effectsVolume:100,voiceVolume:100,voices:true,numbers:true,auto:true,order:-1,orders:{},builds:{},spells:{},arcana:{},loadouts:{}}
@@ -33,11 +34,11 @@ export function copyGear(hero,bag,done){
   copyBuild(hero,bag,settings,save,done)
 }
 
-export function lobby(root,dialog,pick,draft,help){
+export function lobby(root,dialog,pick,enter,help){
   root.className='lobby'
   root.innerHTML=`
     <header>
-      <button class="profile"><img src="${art(pick)}" alt="">${pick.name}</button>
+      <button class="profile"><span><img src="${art(pick)}" alt="">${pick.name}</span></button>
       <button id="settings" aria-label="Settings" title="Settings"><img src="assets/pause-settings.png" alt=""></button>
       <button class="help" aria-label="Controls">?</button>
     </header>
@@ -51,17 +52,23 @@ export function lobby(root,dialog,pick,draft,help){
       <div class="modes">
         <button id="solo" aria-keyshortcuts="X" title="Practice (X)"><span>Practice</span></button>
         <button id="play" aria-keyshortcuts="Enter" aria-label="Start Battle" title="Start Battle (Enter)">
-          <small>5v5 AI</small><img src="assets/lobby-title.png" alt="Start">
+          <small>5v5 AI</small><i class="launchLine"></i><img src="assets/lobby-title.png" alt="Start">
+          <i class="launchLight"><i class="launchSweep" hidden><i></i></i></i>
         </button>
       </div>
     </section>
     <nav>
-      <button id="heroes"><img src="assets/lobby-heroes.png" alt="">Heroes</button>
-      <button id="equipment"><img src="assets/lobby-equipment.png" alt="">Equipment</button>
-      <button id="history"><img src="assets/record.png" alt="">History</button>
-      <button id="guide"><img src="assets/lobby-battle.png" alt="">How to play</button>
+      <button id="heroes"><span><img src="assets/lobby-heroes.png" alt="">Heroes</span></button>
+      <button id="equipment"><span><img src="assets/lobby-equipment.png" alt="">Equipment</span></button>
+      <button id="history"><span><img src="assets/record.png" alt="">History</span></button>
+      <button id="guide"><span><img src="assets/lobby-battle.png" alt="">How to play</span></button>
     </nav>`
   const $=s=>root.querySelector(s)
+  const effects=lobbyEffects(root,settings)
+  function draft(...args){
+    effects.dispose()
+    enter(...args)
+  }
   const choices=root.querySelectorAll('#difficulty button')
   for(const choice of choices)choice.onclick=()=>{
     settings.difficulty=choice.value
@@ -115,6 +122,7 @@ export function lobby(root,dialog,pick,draft,help){
       saveLayout()
       saveKeys()
       settings.shadows=preferred
+      effects.sync()
       configureAudio(settings);unlock();save()
     }
     form.querySelector(':scope > [type=button]').onclick=()=>dialog.close()

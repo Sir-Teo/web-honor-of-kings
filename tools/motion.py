@@ -37,7 +37,7 @@ def decode(d,nodes,*,ui=False,materials=None):
     i+=4+len(constants)*4
     total=streams+cols+len(constants)
     props={1:'position',2:'quaternion',3:'scale'}
-    if ui:
+    if ui and not legacy:
         # UI and effect clips include scalar renderer, particle and colour properties.
         # Form the channel map from Unity object path and property hashes.
         for j in range(i,len(d)-28,4):
@@ -64,7 +64,14 @@ def decode(d,nodes,*,ui=False,materials=None):
             name=d[j+8:j+8+u(j+4)]
             return name==b'Bone001' or (total==3 and name in (b'red_shuijing',b'blue_shuijing'))
         props[4]='euler'
-        i=next(j for j in range(i,i+128,4) if reward_child(j) or root_translation(j) or 1<u(j)<200 and 0<u(j+4)<100 and d[j+8:j+11] in (b'Bip',b'bip',b'Bon',b'120',b'130',b'com',b'Jin'))
+        if ui:
+            # Lobby clips store named RectTransform, CanvasGroup and material
+            # channels. The optional four-byte field precedes the end time.
+            assert u(i+8) in (0,4)
+            i+=44+u(i+8)
+            props[0]='scalar'
+        else:
+            i=next(j for j in range(i,i+128,4) if reward_child(j) or root_translation(j) or 1<u(j)<200 and 0<u(j+4)<100 and d[j+8:j+11] in (b'Bip',b'bip',b'Bon',b'120',b'130',b'com',b'Jin'))
         names=[]
         n=u(i);i+=4
         for _ in range(n):
@@ -75,7 +82,8 @@ def decode(d,nodes,*,ui=False,materials=None):
         lookup=dict(paths(nodes))
         for idx in read(str(u(i))+'i',i+4):
             if idx==-1:
-                keys.append(lookup.get('/'.join(path)))
+                name='/'.join(path)
+                keys.append(name if ui else lookup.get(name))
                 path=[]
             else:path.append(names[idx])
         i+=4+u(i)*4
@@ -87,7 +95,8 @@ def decode(d,nodes,*,ui=False,materials=None):
         for key in keys:
             prop=d[i+4:i+4+u(i)]
             i+=((u(i)+3)&~3)+24
-            if prop==b'm_IsActive' or prop.startswith((b'material._Color.',b'material._TintColor.')):bindings.append((None,0))
+            if ui and not prop.isdigit():bindings.append(((key,prop.decode()),0))
+            elif prop==b'm_IsActive' or prop.startswith((b'material._Color.',b'material._TintColor.')):bindings.append((None,0))
             else:
                 kind=int(prop)
                 assert kind in props

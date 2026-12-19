@@ -43,6 +43,7 @@ async function run(){
       assert.equal(await p.textContent('.bio h1'),'Angela')
       await p.waitForSelector('.stage canvas')
       await p.waitForFunction(()=>document.querySelector('.stage').getAttribute('aria-busy')!=='true')
+      if(process.env.CAPTURE)await p.waitForTimeout(1200)
       await capture('hero')
       if(touch)await press('#practice')
       else await key('Enter')
