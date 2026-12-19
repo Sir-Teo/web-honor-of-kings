@@ -1,3 +1,4 @@
+import {controlLock} from './control.js'
 import {acoustics,contact,skillContact} from './impact-audio.js'
 import {recordLoss} from './health-loss.js'
 import {primedAttack,rotation,inPosition,jungleThreat,observeMovement,leadAim,evadeSpell} from './bot-combat.js'
@@ -997,7 +998,7 @@ export class Match{
       u.beam=0;u.busy=0;u.beamEnd=t
       return true
     }
-    if(!alive(u)||id!==129&&(u.stun>t||u.silence>t)||u.beam>t||!u.ranks[i])return false
+    if(!alive(u)||controlLock(u,t,'skill')||u.beam>t||!u.ranks[i])return false
     if(u.lightningDash||u.dianMotion||u.tempestDash||u.strike||u.mechJump||u.quake||u.hammerDash||u.hurricane&&i!==0)return false
     if(u.rising>t||u.fan&&!i||u.halberd||u.oak||u.vault||u.tremor&&i!==0)return false
     if(id===538&&u.star?.returnAt>t&&i!==2)return false

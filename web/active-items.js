@@ -1,3 +1,4 @@
+import {controlLock} from './control.js'
 import {traceless} from './item-effects.js'
 import {bloodFury,startImpact} from './defensive-actives.js'
 import {open} from './nav.js'
@@ -26,7 +27,7 @@ export function useActive(g,u){
   const id=u.activeItem,active=actives[id],t=g.time
   if(!active||!u.hp||g.winner!==null||u[active.ready]>t||u.moonUntil>t)return false
   if(active===moon)return moonguard(g,u)
-  if(active!==sky&&(u.stun>t||u.silence>t))return false
+  if(controlLock(u,t,'item'))return false
   endRecall(u)
   u[active.ready]=t+75
   if(active===spikes)u.counterUntil=t+3

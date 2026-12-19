@@ -1,3 +1,4 @@
+import {controlLock} from './control.js'
 import {speaker} from './voices.js'
 import {windSpeed} from './boots.js'
 import {precisionControl} from './precision.js'
@@ -459,6 +460,37 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   const recall=$('#recall'),basic=$('#attack')
   const attackButtons={basic,minion:$('#lastHit'),tower:$('#attackTower')}
   const auxiliary=[$('#lastHit'),$('#attackTower')]
+  const controls=[
+    ...skills.map((button,i)=>[button,'skill',i]),
+    ...Object.values(attackButtons).map(button=>[button,'attack']),
+    [commonButton,'common'],[moon,'item'],[recall],[recovery],[roam],[shadow]
+  ]
+  function blocked(action,i){
+    if(i===2&&pick.id===142&&g.canRecast(p,i))return ''
+    return controlLock(p,g.time,action)
+  }
+  function updateLocks(){
+    for(const [button,action,i] of controls){
+      if(!button)continue
+      const reason=p.hp?blocked(action,i):''
+      if((button.dataset.blocked||'')===reason)continue
+      if(reason){
+        button.dataset.blocked=reason
+        button.setAttribute('aria-description',reason)
+      }else{
+        delete button.dataset.blocked
+        button.removeAttribute('aria-description')
+      }
+    }
+  }
+  function castHint(i){
+    const ready=i===3?p.commonReady:p.cd[i]
+    const reason=blocked(i===3?'common':'skill',i)||
+      (g.canRecast(p,i)?null:ready>g.time?'Cooling down':i<3&&p.mana<pick.cost[i]?'Not enough mana':null)
+    const name=g.input.shape===burst?'Burst':i===3?spell.name:pick.skills[i][0]
+    const text=name+' · '+(reason||'Release to cast · Right-click to cancel')
+    if(hint.textContent!==text)hint.textContent=text
+  }
   function syncButtons(){
     $('#combat').classList.toggle('advanced',settings.advanced)
     if(settings.advanced)basic.before(...auxiliary)
@@ -545,9 +577,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     startPreview(i)
     g.input.preview=cursor()||p.face
     casts[i].classList.add('aiming')
-    const ready=i===3?p.commonReady:p.cd[i]
-    const blocked=g.canRecast(p,i)?null:ready>g.time?'Cooling down':i<3&&p.mana<pick.cost[i]?'Not enough mana':null
-    hint.textContent=(g.input.shape===burst?'Burst':i===3?spell.name:pick.skills[i][0])+' · '+(blocked||'Release to cast · Right-click to cancel')
+    castHint(i)
   },{signal})
   window.addEventListener('keyup',e=>{
     const k=e.key.toLowerCase()
@@ -664,7 +694,11 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     const keyboard=typeof aimOwner==='string'
     allies.sync()
     view.positionCamera(elapsed,keyboard?mouseAim:null,settings.followSkills&&!dragTarget&&(!keyboard||!!mouseAim))
-    if(keyboard)g.input.preview=cursor()||p.face
+    updateLocks()
+    if(keyboard){
+      g.input.preview=cursor()||p.face
+      castHint(previewSlot)
+    }
     g.input.previewPortrait=dragTarget
     if(dragTarget)g.input.preview=g.portraitAim(dragTarget)
     portraits.update(aimOwner!=null,dragTarget)

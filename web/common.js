@@ -1,3 +1,4 @@
+import {controlLock} from './control.js'
 import {shieldTotal} from './kits.js'
 import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
@@ -33,7 +34,7 @@ export function canUseCommon(g,u){
   const t=g.time
   if(g.winner!==null||u.hp<=0||u.moonUntil>t||u.commonReady>t)return false
   if(u.lightningDash||u.dianMotion||u.tempestDash||u.strike||u.halberd||u.vault||u.oak||u.star?.returnAt>t)return false
-  return u.common==='cleanse'||!(u.stun>t||u.silence>t||u.beam>t)
+  return !controlLock(u,t,'common')&&(u.common==='cleanse'||!(u.beam>t))
 }
 
 const executeRate=.16
