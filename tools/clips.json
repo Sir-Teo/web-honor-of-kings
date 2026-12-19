@@ -609,6 +609,8 @@
     "Hit": "74c1cc5c26710f72"
   },
   "sprite": {
+    "Run": "89775510bb204e29",
+    "Idle3": "860200d2143538c8",
     "Idle": "4c1f756c1ed14f40",
     "Rise": "51fb6e0463dd55aa",
     "Rise_idle": "c848ae065a08c0cb",

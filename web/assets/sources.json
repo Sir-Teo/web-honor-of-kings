@@ -14355,5 +14355,53 @@
   "tower-armor1/Dead": {
     "key": "f057f5c5a2641f86",
     "sha256": "9c9789cfd3cd2461c0cf9e4bb2422fc833e588a9e3a19c3befb3143c6239e329"
+  },
+  "sprite-run.json": {
+    "key": "89775510bb204e29",
+    "sha256": "8ddf0b33f7c88d710c22b45c6f757c386aa14ea37d929dcfcb52f9247f846a82"
+  },
+  "sprite-idle3.json": {
+    "key": "860200d2143538c8",
+    "sha256": "a11802c4e57a75f726541c351745a0cc8f53d82a684a5544e40df3488de624c0"
+  },
+  "map-spirit-blue.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Icon_shiyeguai",
+    "rect": [
+      518,
+      133,
+      626,
+      241
+    ]
+  },
+  "map-spirit-red.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Icon_shiyeguai_Enemy",
+    "rect": [
+      577,
+      0,
+      685,
+      108
+    ]
+  },
+  "map-watch-blue.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Icon_shiyedaoju",
+    "rect": [
+      522,
+      51,
+      562,
+      91
+    ]
+  },
+  "map-watch-red.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Icon_shiyedaoju_Enemy",
+    "rect": [
+      518,
+      92,
+      558,
+      132
+    ]
   }
 }

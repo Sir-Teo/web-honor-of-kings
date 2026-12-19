@@ -12,6 +12,10 @@ def export_map_units(atlas):
         'shadow': 'Icon_AnYingXianFeng000',
         'tempest': 'Icon_FengBaoXianFeng000',
         'portal': 'Icon_ChuanSongKou',
+        'spirit-blue': 'Icon_shiyeguai',
+        'spirit-red': 'Icon_shiyeguai_Enemy',
+        'watch-blue': 'Icon_shiyedaoju',
+        'watch-red': 'Icon_shiyedaoju_Enemy',
     }
     for name, sprite in {
         'overlord': 'xiaozhuzai', 'overlord-dark': 'Dalong2',
