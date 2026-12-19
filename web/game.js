@@ -617,7 +617,7 @@ export class Match{
       const plates=Math.floor(4*(v.max-v.hp)/v.max)
       if(plates>v.plates){
         this.cue(v,v.team?'tower-generate-red':'tower-generate-blue')
-        v.shield=(plates-v.plates)*v.max*.25;v.decayAt=this.time+1;v.plates=plates
+        v.shield=(plates-v.plates)*v.max*.25;v.shieldAt=this.time;v.decayAt=this.time+1;v.plates=plates
       }
     }
     if(u===this.player||v===this.player)combatNumber(this,v,damage,pure?'true':magic?'magic':'physical',critical)

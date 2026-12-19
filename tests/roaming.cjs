@@ -10,6 +10,12 @@ async function main(){
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
       p.setDefaultTimeout(8000)
       const press=sel=>hasTouch?p.tap(sel):p.click(sel)
+      await p.route('**/field.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('renderer.render(scene,camera)',
+          'window.world=scene;renderer.render(scene,camera)')
+        await route.fulfill({response,body})
+      })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await press('.roster button:nth-child(4)')
@@ -71,6 +77,8 @@ async function main(){
       else await p.keyboard.press('y')
       await p.waitForSelector('#roam.cool')
       assert.ok(await p.evaluate(()=>game.heroes.filter(h=>h.rescue>0).length>1))
+      await p.waitForFunction(()=>world.children.filter(m=>m.name==='raylang_guanyu_m37_sea_01'&&m.visible).length>1)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/rescue-'+width+'.jpg'})
       assert.deepEqual(errors,[])
       console.log(width,height,'Roam quick buy, upgrade and Rescue OK')
       await p.close()

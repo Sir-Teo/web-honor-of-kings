@@ -36,6 +36,7 @@ import {winterEffects} from './winter-effects.js'
 import {monsterClips,arriving,monsterPose} from './monster-motion.js'
 import {barrageReady,barrageShape} from './luban.js'
 import {lubanEffects} from './luban-effects.js'
+import {shieldEffects} from './shield-effects.js'
 import {sanctuaryEffects} from './sanctuary-effects.js'
 import {recallEffects} from './recall-effects.js'
 import {combatText} from './combat-text.js'
@@ -103,7 +104,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
   const [map,{drawHealth,bar,drawBadge},arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText()])
-  let renderer,drawSanctuary,drawPortal,drawBuffs,drawArea,drawHealing,drawSmite,drawYu,drawMech,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
+  let renderer,drawShields,drawSanctuary,drawPortal,drawBuffs,drawArea,drawHealing,drawSmite,drawYu,drawMech,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const drawFlash=game.heroes.some(u=>u.common==='flash')&&await flashEffects(ctx)
@@ -221,6 +222,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       game.heroes.some(u=>areaSpells.includes(u.common))&&areaEffects(scene,game).then(draw=>drawArea=draw),
       healingEffects(scene,game,camera).then(draw=>drawHealing=draw),
       portalEffects(scene,game).then(draw=>drawPortal=draw),
+      shieldEffects(scene,game,elevation).then(draw=>drawShields=draw),
       sanctuaryEffects(scene,game).then(draw=>drawSanctuary=draw),
       recallEffects(scene,game).then(draw=>drawRecall=draw),
       active.some(h=>h.id===112)&&lubanEffects(scene,game,camera).then(draw=>drawLuban=draw),
@@ -682,6 +684,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       drawArea?.(visible,reduced.matches)
       drawHealing(hidden,visible,reduced.matches)
       drawPortal(hidden,visible,reduced.matches)
+      drawShields(hidden,visible,reduced.matches)
       drawSanctuary(visible,reduced.matches)
       drawRecall(hidden,visible)
       drawLuban?.(visible)
@@ -970,8 +973,8 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       if(u.crimson>t)ring(x,y,2*s,'#ff5827',3)
       if(u.tempest||u.stormUntil>t)ring(x,y,(u.tempest?2.5:2.15)*s,'#95e8ff',2)
       if(u===game.input.spectator)ring(x,y,2*s,"#ffe398",2.5)
-      const shielded=shieldTotal(u,t)>0
-      if(u===player||shielded)ring(x,y,1.65*s,shielded?'#9bfaff':'#eeffa9',2)
+      const shielded=shieldTotal(u,t)>0||u.veil>0
+      if(u===player||shielded&&(!drawShields||!u.hero&&u.kind!=='tower'))ring(x,y,1.65*s,shielded?'#9bfaff':'#eeffa9',2)
       if((u.kind==='tower'||u.kind==='base')&&u.team&&Math.hypot(u.x-player.x,u.y-player.y)<18){
         const locked=u.focus===player&&u.stun<=t
         ring(x,y,u.range*s,u.stun>t?'#a9efff70':locked?'#ff5040':u.focus?'#70eea7ab':'#ffb76aab',locked?3:1.5)

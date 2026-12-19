@@ -1,0 +1,68 @@
+import * as T from './lib/three.module.min.js'
+import {effectPool,sample} from './effect-pool.js'
+import {shieldTotal} from './kits.js'
+
+export async function shieldEffects(scene,game,elevation){
+  const loader=new T.TextureLoader()
+  const [{models,hero,tower},band,streak,glint]=await Promise.all([
+    fetch('assets/shields.json').then(r=>r.json()),
+    ...['healing-band','healing-streak','bow-light'].map(key=>loader.loadAsync('assets/'+key+'.png'))
+  ])
+  const pools={},starts=new WeakMap()
+  for(const [key,map] of Object.entries({hero:band,rescue:glint,guard:streak,wall:band})){
+    map.wrapS=map.wrapT=T.RepeatWrapping
+    pools[key]=effectPool(scene,models[key].mesh,map,{blending:T.AdditiveBlending})
+  }
+  function place(key,u,size,height,color,opacity){
+    const mesh=pools[key].take(opacity),node=models[key]
+    mesh.position.fromArray(node.position)
+    mesh.position.x+=u.x
+    mesh.position.y+=height
+    mesh.position.z+=u.y
+    mesh.quaternion.fromArray(node.rotation)
+    mesh.scale.fromArray(node.scale).multiplyScalar(size)
+    mesh.material.color.set(color)
+    if(!mesh.userData.scroll)mesh.userData.scroll=mesh.material.map=mesh.material.map.clone()
+    return mesh.material.map
+  }
+  return (hidden,visible,reduced)=>{
+    const t=game.time
+    for(const u of game.heroes){
+      const amount=shieldTotal(u,t)
+      if(!amount&&!u.veil){starts.delete(u);continue}
+      if(!starts.has(u))starts.set(u,t)
+      if(hidden.has(u)||!visible(u))continue
+      const age=t-starts.get(u),height=elevation(u,t)
+      const rescue=u.rescueUntil>t?u.rescue:0
+      // Souleater, Overcharge and Golden Winged Blessing already have hero-specific meshes.
+      const dedicated=u.soulUntil>t&&u.soulUntil===u.shieldUntil||u.overcharge>t||u.wingSpeed>t
+      const general=amount>rescue+(dedicated?u.shield:0)
+      if(general||u.veil){
+        const [alpha,offset]=sample(hero,reduced?1:age)
+        const color=!general?0xcba4ff:u.team===game.player.team?0x73dfff:0xff8068
+        const map=place('hero',u,1,height,color,.52*alpha)
+        // Sweep up the dome on activation and settle around its lower edge.
+        map.repeat.y=.9
+        map.offset.y=.32+(offset-.65)*.37
+      }
+      if(rescue){
+        const map=place('rescue',u,1.7,height,0xffe59a,.85)
+        map.repeat.y=1.7
+        map.offset.y=reduced?0:(u.rescueUntil-t)*.6
+      }
+    }
+    for(const u of game.defenses){
+      if(!u.shield||u.kind!=='tower'||hidden.has(u)||!visible(u))continue
+      const [guard,wall]=sample(tower,reduced?0:t-(u.shieldAt??t))
+      const color=u.team===game.player.team?0x6ddfff:0xff775d
+      const strength=Math.min(1,4*u.shield/u.max)
+      const rim=place('guard',u,4.8,0,color,.14+.2*strength)
+      rim.repeat.x=6
+      rim.offset.x=guard
+      const shell=place('wall',u,3.6,0,color,.12+.18*strength)
+      shell.repeat.y=2
+      shell.offset.y=wall
+    }
+    for(const pool of Object.values(pools))pool.finish()
+  }
+}
