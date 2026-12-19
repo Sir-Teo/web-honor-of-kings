@@ -10546,5 +10546,31 @@
       750,
       537
     ]
+  },
+  "control-stone/Material": {
+    "key": "0b747a47f91a52a9",
+    "sha256": "128471929141814e303554cec1b6ec1b0e8df1cd64771af6b750b452f68609ed"
+  },
+  "control-stone/Texture2D": {
+    "key": "52e1730a0051e156",
+    "sha256": "5c1d3c07e35018f4171425825fdcb81d2b335530a60d62a8b826b1b3802b99de"
+  },
+  "control-stone.png": {
+    "key": "5063ded002d7824a",
+    "sha256": "ae4bc2427354262b628ebaeaf18e9716c4509b4b23ef4c9a6fd8971271127d49",
+    "match": "visual"
+  },
+  "control-ice/Material": {
+    "key": "8c1bd8cb5e11b3a4",
+    "sha256": "dcefd258c5835c69b4edc898539c065497f2f9472f954fc4da37e41d3748775e"
+  },
+  "control-ice/Texture2D": {
+    "key": "2cc34858be3eea8c",
+    "sha256": "99c3b1fb69488ccc7d7deb71a859830171c0a84be8193566342e0433b2c9696f"
+  },
+  "control-ice.png": {
+    "key": "caa7cefcd834cdba",
+    "sha256": "80c15b69f6ff683a0ae2791086a0c895c92b25c878018ad4a3c110e0d361b7bd",
+    "match": "visual"
   }
 }

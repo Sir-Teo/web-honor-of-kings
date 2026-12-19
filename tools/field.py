@@ -1,3 +1,4 @@
+from control_surfaces import export_control_surfaces
 from map_units import export_map_units
 from awards import export_awards
 from lineup_badges import export_badges
@@ -69,6 +70,7 @@ def export_field():
     export_arthur()
     export_wukong()
     export_wuyan()
+    export_control_surfaces()
     export_lu_bu()
     export_dian_wei()
     export_gao()
