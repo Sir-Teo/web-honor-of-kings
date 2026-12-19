@@ -2,7 +2,7 @@ import {fountains,fountainRadius} from './assets/terrain/fountain.js'
 import {nextPit,rallyWindow} from './river.js'
 import {campSeconds} from './jungle.js'
 import {riverPing} from './river-team.js'
-import {openingGuide} from './lanes.js'
+import {openingGuide,openingAvailable,followOpening} from './lanes.js'
 import {commands,liveCall,gankPing,signalIcon,specialSignals} from './signals.js'
 import {radius,inSight} from './vision.js'
 
@@ -33,13 +33,19 @@ export function minimap(ctx,ground,game,portraits){
   const {player}=game
   const guide=openingGuide(game),badge=new Image()
   badge.src='assets/branch-'+guide.key+'.png'
-  function opening(){
-    const end=guide.points.at(-1)
-    if(game.time>=guide.until)return
-    if(!player.hp||player.lastFight>=0||Math.hypot(player.x-end.x,player.y-end.y)<6){
-      guide.until=0
-      return
+  const clampBadge=v=>Math.max(14,Math.min(size-14,v*scale))
+  const end=guide.points.at(-1),badgeX=clampBadge(end.x),badgeY=clampBadge(end.y)
+  const orders={
+    available:()=>openingAvailable(game,guide),
+    follow:()=>followOpening(game,guide),
+    hit:p=>badge.naturalWidth&&orders.available()&&Math.hypot(p.x*scale-badgeX,p.y*scale-badgeY)<=12,
+    walk(p,e){
+      if(!e.shiftKey&&orders.hit(p)&&followOpening(game,guide,e.ctrlKey))return
+      game.order(p,null,e.shiftKey,e.ctrlKey)
     }
+  }
+  function opening(){
+    if(!orders.available())return
     ctx.save()
     ctx.globalAlpha=Math.min(1,guide.until-game.time)
     ctx.beginPath()
@@ -47,10 +53,6 @@ export function minimap(ctx,ground,game,portraits){
     ctx.strokeStyle='#ffe192';ctx.lineWidth=3;ctx.lineCap='round'
     ctx.setLineDash([4,8]);ctx.lineDashOffset=-game.time*22
     ctx.stroke()
-    if(badge.naturalWidth){
-      const x=Math.max(14,Math.min(size-14,end.x*scale)),y=Math.max(14,Math.min(size-14,end.y*scale))
-      ctx.drawImage(badge,x-22,y-22,44,44)
-    }
     ctx.restore()
   }
   function walkRoute(order){
@@ -318,6 +320,13 @@ export function minimap(ctx,ground,game,portraits){
   }
   function frame(cx,cy,w,h,impact){
     const {preview,shape,cancel}=game.input
+    // Place the opening badge above the tower or camp it points to.
+    if(orders.available()&&badge.naturalWidth){
+      ctx.save()
+      ctx.globalAlpha=Math.min(1,guide.until-game.time)
+      ctx.drawImage(badge,badgeX-22,badgeY-22,44,44)
+      ctx.restore()
+    }
     // Follow moving targets. A visible destination reveals no information
     // about the location of an enemy caster.
     if(icons.portal.naturalWidth)for(const u of game.heroes){
@@ -345,5 +354,5 @@ export function minimap(ctx,ground,game,portraits){
     ctx.strokeStyle='#ffffffac';ctx.lineWidth=1.5
     ctx.strokeRect((cx-w/2)*scale,(cy-h/2)*scale,w*scale,h*scale)
   }
-  return {draw,marker,frame,signal}
+  return {draw,marker,frame,signal,orders}
 }

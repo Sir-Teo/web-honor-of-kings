@@ -217,6 +217,7 @@ function guide(g,desktop){
   const mode=i=>({press:'key press',click:'left click',release:'key release'})[castMode(g.settings,g.player.hero.id,i)]
   const lines=desktop?[
     [keys.move,'Move'],['Right-click','Walk on the field or minimap. Click an enemy or its health bar to pursue and attack.'],['Right-drag','Steer from open ground toward the cursor. Release to stop.'],['Ctrl + right-click','Attack enemies in range, then continue walking. Works on either map too.'],['Shift + right-click','Queue a walk. Hold Ctrl too for attack-move.'],['Backspace','Remove the last queued stop and keep walking'],['X','Stop and release target'],
+    ['End','Follow the opening guide. You can also right-click the lane badge on either map.'],
     ['Mouse wheel','Zoom in on the battlefield or scroll back to the full view'],
     ['Shift-click','Lock an enemy or its health bar for basic attacks. Shift-click again to release.'],
     ['Shift + Space','Attack enemy heroes only. Release Space to end the hold.'],

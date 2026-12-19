@@ -71,7 +71,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   root.innerHTML=`<canvas id="world"></canvas><canvas id="overlay"></canvas>
     <div id="battleControls">
     <button id="cameraMode" aria-label="Free camera" aria-pressed="false" aria-keyshortcuts="\` Home" title="Toggle free camera (backquote). Use arrows or screen edges to pan. Home follows your hero.">Follow</button>
-    <canvas id="mini" aria-label="Drag to look around. Right-click to walk. Ctrl-right-click to attack-move. Shift-right-click to add a stop." width="240" height="240"></canvas>
+    <canvas id="mini" aria-keyshortcuts="End" aria-label="Drag to look around. Right-click to walk. Right-click the opening badge or press End to follow the lane guide. Ctrl-right-click to attack-move. Shift-right-click to add a stop." width="240" height="240"></canvas>
     <div id="vote" hidden>
       <span role="status"><b></b><small></small></span><div>${'<i></i>'.repeat(5)}</div><progress max="${voteDuration}"></progress>
     </div>
@@ -98,7 +98,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     <div id="dock"><div id="castHint"></div>
     <div id="vitals"><button id="combatStats" aria-label="Hero stats" aria-keyshortcuts="F2" title="Hero stats (F2)" data-key="F2"><img src="${art(pick)}" alt=""></button><div><strong></strong><div class="health"><span></span></div><div class="resource"><span></span></div></div></div>
     ${combatMarkup(pick,common,settings.advanced)}
-    <div id="keys"><b></b> Move<br><span class="keyModes"><span><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu</span><span><b>Right-click</b> Cancel aim<br><b>X</b> Stop &nbsp; <b>Esc</b> Cancel</span></span><span id="cycleHint"><br><b>L</b> Cycle target</span><span id="watchKeys"><b>&#96;</b> Auto view<br><b>7 8 9 0</b> Watch ally<br><b>← →</b> Cycle allies<br><b>K</b> Death recap</span></div>
+    <div id="keys"><b></b> Move<br><span class="keyModes"><span><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu</span><span><b>Right-click</b> Cancel aim<br><b>X</b> Stop &nbsp; <b>Esc</b> Cancel</span></span><span id="openingHint" hidden><br><b>End</b> Follow guide</span><span id="cycleHint"><br><b>L</b> Cycle target</span><span id="watchKeys"><b>&#96;</b> Auto view<br><b>7 8 9 0</b> Watch ally<br><b>← →</b> Cycle allies<br><b>K</b> Death recap</span></div>
     </div><div id="announcement" role="status" aria-live="polite"></div><div id="status"><span></span><small id="scoreMessage" aria-live="polite" hidden><img hidden alt=""><b></b></small><small id="watchInfo"></small><div><button hidden id="deathRecap">Death recap</button><button hidden id="spectate" aria-keyshortcuts="&#96;">Auto view</button></div></div><div id="buffs"></div>
     </div>
     ${loading(g)}`
@@ -455,7 +455,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   $('#recall').onclick=()=>g.toggleRecall(p)
   const recovery=$('#recovery')
   recovery.onclick=()=>g.recover(p)
-  const mini=$('#mini')
+  const mini=$('#mini'),openingHint=$('#openingHint'),cycleHint=$('#cycleHint')
   const calls=signalPanel(root,g,view,()=>clear(true),signal)
   const portal=$('#portal'),picker=$('#portalMap'),map=picker.querySelector('canvas')
   const pen=map.getContext('2d')
@@ -504,24 +504,31 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     if(target&&(spellMap?g.useCommon(p,{destination:target}):beginPortal(g,p,target)))picker.hidden=true
   }
+  function mapPoint(e){
+    const box=mini.getBoundingClientRect()
+    return {x:100*(e.clientX-box.x)/box.width,y:100*(e.clientY-box.y)/box.height}
+  }
   function pan(e){
     if(mapOwner!==e.pointerId)return
-    const box=mini.getBoundingClientRect()
-    g.input.camera={x:100*(e.clientX-box.x)/box.width,y:100*(e.clientY-box.y)/box.height}
+    g.input.camera=mapPoint(e)
     if(g.input.freeCamera)g.input.freeCamera=g.input.camera
   }
   mini.onpointerdown=e=>{
     if(mapOwner!=null||paused)return
     if(e.pointerType==='mouse'&&e.button===2){
-      const box=mini.getBoundingClientRect()
-      g.order({x:100*(e.clientX-box.x)/box.width,y:100*(e.clientY-box.y)/box.height},null,e.shiftKey,e.ctrlKey)
+      view.mapOrders.walk(mapPoint(e),e)
       return
     }
     allies.release()
     panField.release()
     mapOwner=e.pointerId;mini.setPointerCapture(mapOwner);pan(e)
   }
-  mini.onpointermove=pan
+  mini.onpointermove=e=>{
+    if(mapOwner==null&&e.pointerType==='mouse'){
+      mini.title=view.mapOrders.hit(mapPoint(e))?'Right-click or press End to follow the opening guide':''
+    }
+    pan(e)
+  }
   mini.onlostpointercapture=e=>{
     if(mapOwner===e.pointerId)mapOwner=g.input.camera=null
   }
@@ -828,7 +835,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     $('#combat').classList.toggle('advanced',settings.advanced)
     if(settings.advanced)basic.before(...auxiliary)
     else for(const b of auxiliary)b.remove()
-    $('#cycleHint').hidden=!settings.portraits
+    cycleHint.hidden=!settings.portraits||!openingHint.hidden
     if(!settings.portraits&&!g.input.lock?.precise)g.lockHero(null)
     portraits.update(false,null)
   }
@@ -872,6 +879,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       // A held key must not empty the route or interrupt the current leg.
       e.preventDefault()
       if(!e.repeat)g.input.order.queue.pop()
+      return
+    }
+    if(k==='end'&&!recapOpen()&&picker.hidden&&aimOwner==null&&view.mapOrders.available()){
+      e.preventDefault()
+      if(!e.repeat&&view.mapOrders.follow()){calls.close();showDesktop()}
       return
     }
     if(!recapOpen()&&!e.repeat&&calls.key(k)){e.preventDefault();return}
@@ -1142,6 +1154,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     nextHud=now+100
     updateVote()
     allies.update()
+    const opening=view.mapOrders.available()
+    if(openingHint.hidden===opening){
+      openingHint.hidden=!opening
+      cycleHint.hidden=opening||!settings.portraits
+      if(!opening)mini.title=''
+    }
     calls.draw()
     announce()
     if(desktop())updateVitals()

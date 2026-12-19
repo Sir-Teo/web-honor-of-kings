@@ -144,7 +144,7 @@ export function signalPanel(root,g,view,clear,signal){
   map.onpointerdown=e=>{
     if(e.pointerType!=='mouse'||e.button!==2)return
     const point=locationOn(map,e.clientX,e.clientY)
-    if(point)g.order(point,null,e.shiftKey,e.ctrlKey)
+    if(point)view.mapOrders.walk(point,e)
     // Keep the larger map open while adding more stops.
     if(e.shiftKey)e.stopPropagation()
   }

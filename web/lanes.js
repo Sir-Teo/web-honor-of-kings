@@ -60,7 +60,7 @@ export function lanePicker(dialog,hero,lane,pool,settings,apply,keep=false){
 export function openingGuide(g){
   const u=g.player,jungle=u.hero.lane==='Jungle'
   const goals=jungle?[firstCamp(g,u).spawn]:openingRoute(u)
-  const points=[u.spawn]
+  const points=[u.spawn],stops=[]
   for(const goal of goals){
     const steps=route(points.at(-1),goal)
     // Keep the opening guide sampled at sub-unit intervals along each leg.
@@ -71,9 +71,36 @@ export function openingGuide(g){
       points.push(end)
     }
     if(!steps.length)points.push(goal)
+    stops.push(points.length-1)
   }
+  // Stage beside the outer tower like the lane bots. The line continues
+  // to the structure so the badge still identifies that defense.
+  if(!jungle)stops.pop()
   const key=positions.find(([name])=>name===u.hero.lane)[1]
-  return {points,key,until:jungle?30:20}
+  return {points,stops,key,until:jungle?30:20}
+}
+
+export function openingAvailable(g,guide){
+  if(g.time>=guide.until)return false
+  const u=g.player,end=guide.points.at(-1)
+  if(g.practice||!u.hp||u.lastFight>=0||Math.hypot(u.x-end.x,u.y-end.y)<6)guide.until=0
+  return guide.until>0&&!g.input.order
+}
+
+export function followOpening(g,guide,attackMove=false){
+  if(!openingAvailable(g,guide))return false
+  const u=g.player
+  let nearest=0,best=Infinity
+  for(const [i,p] of guide.points.entries()){
+    const d=Math.hypot(p.x-u.x,p.y-u.y)
+    if(d<best){best=d;nearest=i}
+  }
+  // Rejoin ahead of the hero when the player already walked partway.
+  // Use normal orders so manual steering, Stop and queue editing work.
+  for(const i of guide.stops)if(i>nearest){
+    g.order(guide.points[i],null,!!g.input.order,attackMove)
+  }
+  return !!g.input.order
 }
 
 export function laneBadge(u,player){

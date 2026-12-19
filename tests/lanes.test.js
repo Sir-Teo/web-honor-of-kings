@@ -77,3 +77,47 @@ test('both junglers arrive before their first camp spawns and attack when it app
     assert.ok(u.camp===c)
   }
 })
+
+import {followOpening,openingAvailable} from '../web/lanes.js'
+
+test('the opening shortcut stages all five roles on their guide using ordinary editable map orders',()=>{
+  for(const [lane] of positions){
+    const g=new Match(assigned(heroes[0],lane)),u=g.player
+    const guide=openingGuide(g)
+    assert.ok(openingAvailable(g,guide))
+    assert.ok(followOpening(g,guide,true))
+    const order=g.input.order
+    assert.equal(followOpening(g,guide),false)
+    assert.equal(g.input.order,order)
+    const route=[order,...order.queue]
+    assert.ok(route.every(o=>o.attackMove))
+    assert.deepEqual(route.map(o=>o.goal),guide.stops.map(i=>guide.points[i]))
+    for(let i=0;i<20*30&&g.input.order;i++){
+      g.followOrder(1/30)
+      assert.ok(open(u.x,u.y))
+    }
+    assert.ok(!g.input.order)
+    const end=guide.points.at(-1)
+    assert.ok(Math.hypot(u.x-end.x,u.y-end.y)<6)
+    assert.equal(followOpening(g,guide),false)
+  }
+})
+
+test('follow rejoins ahead after walking, respects combat, expiry and practice and stops on manual movement',()=>{
+  const g=new Match(assigned(heroes[0],'Mid Lane')),guide=openingGuide(g),u=g.player
+  Object.assign(u,guide.points[guide.stops[1]])
+  assert.ok(followOpening(g,guide))
+  assert.deepEqual(g.input.order.goal,guide.points[guide.stops[2]])
+  g.input.move={x:0,y:-1}
+  g.playerActions(1/30)
+  assert.equal(g.input.order,null)
+  u.lastFight=1
+  assert.equal(followOpening(g,guide),false)
+  delete u.lastFight
+  assert.equal(openingAvailable(g,guide),false)
+  g.time=20
+  assert.equal(followOpening(g,openingGuide(g)),false)
+  const practice=new Match(heroes[0],{},null,heroes,null,undefined,null,heroes[1])
+  assert.ok(practice.practice)
+  assert.equal(followOpening(practice,openingGuide(practice)),false)
+})

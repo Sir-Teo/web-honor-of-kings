@@ -1921,5 +1921,5 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   }
   const contextLost=()=>!!renderer?.getContext().isContextLost()
   const canFinish=()=>!!props['crystal'+(1-game.winner)]
-  return {render,canFinish,contextLost,resize,zoomBy,dispose,pickEnemy,pickDew,aim,positionCamera,groundDelta,cameraCenter}
+  return {render,canFinish,contextLost,resize,zoomBy,dispose,pickEnemy,pickDew,aim,positionCamera,groundDelta,cameraCenter,mapOrders:radar.orders}
 }
