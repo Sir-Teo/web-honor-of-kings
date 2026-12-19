@@ -44,10 +44,11 @@ export function formation(g,team,lane,at=g.time){
 
 export function deployWave(g,team,lane,point){
   const growth=Math.floor(g.time/30)
+  const squad={}
   for(const [slot,type] of formation(g,team,lane).entries()){
     const [hp,damage,range]=stats[type]
     const m=g.add(team,'minion',point(slot),hp+growth*95,damage+growth*12,range)
-    Object.assign(m,{lane,speed:g.time>=600?5.5:5,skin:type+team,
+    Object.assign(m,{lane,squad,speed:g.time>=600?5.5:5,skin:type+team,
       siege:type==='ballista'||type==='cannon'||type==='siege',
       super:type==='super'||type==='siege'})
   }

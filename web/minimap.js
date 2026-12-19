@@ -110,7 +110,7 @@ export function minimap(ctx,ground,game,portraits){
     const [x,y]=screen(call)
     const bar=call.heroTarget&&bars.find(b=>b.u===call.heroTarget)
     const fieldY=bar?bar.y-(bar.channel||bar.selection?50:32):y-36
-    const raised=call.spawnAt||call.heroTarget
+    const raised=call.spawnAt||call.heroTarget||call.waveTarget
     const markerY=call.y*scale
     const offset=raised?(markerY<32?21:-21):0
     const marks=[[ctx,call.x*scale,markerY+offset,raised?10:15]]

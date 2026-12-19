@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Match,dist} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {activeCall,liveCall,mapSignal,sendSignal,signalIcon,signalTarget} from '../web/signals.js'
+import {activeCall,trackCall,liveCall,mapSignal,sendSignal,signalIcon,signalTarget} from '../web/signals.js'
 
 function setup(){
   const g=new Match(heroes[0])
@@ -213,4 +213,32 @@ test('protect markers track health while a buff rally changes icons only when at
   const objective=g.camps.find(c=>c.kind==='golem')
   assert.equal(signalIcon({type:'gather',objective}),'gather')
   assert.equal(signalIcon({type:'attack',objective}),'buff')
+})
+
+test('Clear a visible squad without acquiring stacked waves or regaining lost vision',()=>{
+  const {g,d:a}=setup()
+  g.spawnWave()
+  g.spawnWave()
+  const [first,next,hidden,later]=g.units.filter(m=>m.kind==='minion'&&m.lane===1&&m.team===1)
+  for(const m of [first,next,hidden,later])Object.assign(m,{x:48,y:51})
+  g.concealed=m=>!!m.unseen
+  hidden.unseen=true
+  assert.equal(sendSignal(g,'wave',hidden),false)
+  assert.equal(sendSignal(g,'auto',first),true)
+  assert.equal(g.call.label,'Clear Mid Lane wave')
+  assert.equal(signalTarget(g,a,activeCall(g,a)),first)
+  first.hp=0
+  hidden.unseen=false
+  next.x=49
+  trackCall(g)
+  assert.equal(g.call.x,49)
+  assert.equal(signalTarget(g,a,g.call),next)
+  next.unseen=true
+  trackCall(g)
+  next.unseen=false
+  assert.equal(liveCall(g),false)
+  assert.equal(signalTarget(g,a,g.call),null)
+  g.time+=2
+  assert.ok(sendSignal(g,'retreat',later))
+  assert.equal(g.call.waveTarget,undefined)
 })

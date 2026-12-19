@@ -1360,7 +1360,7 @@ export class Match{
       assist?riverTarget(this,u,assist):call?signalTarget(this,u,call):push||invader||u.camp||this.target(u,holding?Math.max(5,u.range):14)
     // Keep the HUD on the same decision as the lane AI, including pursuit.
     if(u.kind==='minion')u.focusedLife=v===this.player?v.life:null
-    if(u.hero&&(!call||call.objective||call.heroTarget)&&(!u.camp||invader)){
+    if(u.hero&&(!call||call.objective||call.heroTarget||call.waveTarget)&&(!u.camp||invader)){
       const order=siege(this,u,v)
       if(order==='leave'){
         this.walkTo(u,home(u.team),dt)

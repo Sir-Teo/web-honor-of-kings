@@ -50,6 +50,15 @@ function objectiveName(g,u){
   return laneNames[u.lane]+' Lane '+['','high ground','inner','outer'][u.tier]+' tower'
 }
 
+export function visibleTroop(g,u){
+  return u?.kind==='minion'&&u.team===1-g.player.team&&u.hp>0&&
+    laneNames[u.lane]&&!g.concealed(u,g.player.team)
+}
+
+function waveSignal(waveTarget){
+  return {waveTarget,type:'attack',label:'Clear '+laneNames[waveTarget.lane]+' Lane wave'}
+}
+
 export function mapSignal(g,point){
   const objective=mapObjective(g,point)
   // Prefer the objective when the hero marker overlaps its center.
@@ -60,6 +69,14 @@ export function mapSignal(g,point){
     const d=dist(point,u)
     if(d<gap){heroTarget=u;gap=d}
   }
+  // Leave room around overlapping hero and objective markers.
+  let troop,radius=Math.min(2.5,gap-.35)
+  for(const u of g.units){
+    if(u.kind!=='minion')continue
+    const d=dist(point,u)
+    if(d<radius&&visibleTroop(g,u)){troop=u;radius=d}
+  }
+  if(troop)return waveSignal(troop)
   if(heroTarget){
     const ally=heroTarget.team===g.player.team
     return {heroTarget,type:ally?'gather':'attack',label:(ally?'Protect ':'Attack ')+heroTarget.hero.name}
@@ -79,7 +96,10 @@ export function mapSignal(g,point){
 
 // Snapshot responders so a late arrival or respawn can't inherit an old call.
 export function sendSignal(g,type,point){
-  const auto=type==='auto'?mapSignal(g,point):null
+  if(type==='wave'&&(!g.units.includes(point)||!visibleTroop(g,point)))return false
+  const auto=type==='auto'?mapSignal(g,point):type==='wave'?waveSignal(point):null
+  const waveTarget=auto?.waveTarget
+  if(waveTarget)point=waveTarget
   const objective=auto?.objective,heroTarget=auto?.heroTarget
   if(auto)type=auto.type
   const command=commands.find(([key])=>key===type)
@@ -91,6 +111,15 @@ export function sendSignal(g,type,point){
   const fallback=type==='retreat'||type==='caution'
   const call={x:bound(point.x),y:bound(point.y),type,at:g.time,ready:g.time+1,
     until:g.time+(type==='retreat'?4:type==='caution'?2:7)}
+  if(waveTarget){
+    call.waveTarget=waveTarget
+    call.label=auto.label
+    // Vanguards travel alone. Keep separate deployments apart even when stacked.
+    call.squad=[waveTarget]
+    if(waveTarget.squad)for(const m of g.units){
+      if(m!==waveTarget&&m.squad===waveTarget.squad&&visibleTroop(g,m))call.squad.push(m)
+    }
+  }
   if(auto?.brushWarning){
     call.brushWarning=true
     call.label=auto.label
@@ -136,6 +165,7 @@ export function sendSignal(g,type,point){
 export function liveCall(g){
   const c=g.call
   if(!c||g.time>=c.until)return false
+  if(c.waveTarget)return c.squad.some(m=>visibleTroop(g,m))
   if(c.heroTarget)return c.heroTarget.hp>0&&c.heroTarget.life===c.life&&!g.concealed(c.heroTarget,g.player.team)
   if(tracked(c.objective)){
     const u=c.objective
@@ -158,7 +188,12 @@ export function trackCall(g){
     c.responders.delete(helper)
     c.portalHelper=null
   }
-  const marker=c.heroTarget||(tracked(c.objective)&&c.objective)
+  if(c.waveTarget){
+    c.squad=c.squad.filter(m=>visibleTroop(g,m))
+    if(!c.squad.length){c.until=g.time;return}
+    c.waveTarget=c.squad[0]
+  }
+  const marker=c.waveTarget||c.heroTarget||(tracked(c.objective)&&c.objective)
   if(!marker)return
   if(!liveCall(g)){c.until=g.time;return}
   // Keep an advance rally on the public spawn point until the team sees it.
@@ -179,6 +214,10 @@ export function activeCall(g,u){
 }
 
 export function signalTarget(g,u,call){
+  if(call.waveTarget){
+    if(!liveCall(g))return null
+    return call.squad.find(m=>visibleTroop(g,m)&&dist(u,m)<=14)||null
+  }
   if(call.heroTarget){
     if(!liveCall(g))return null
     if(call.type==='attack')return dist(u,call.heroTarget)<=14?call.heroTarget:null
