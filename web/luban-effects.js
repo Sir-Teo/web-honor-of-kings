@@ -1,3 +1,4 @@
+import {supportScan,bombImpact,bombWarning} from './air-support.js'
 import {cannonPools,cannonFlight,cannonImpact,strafeLane,strafeFlash} from './shark-cannon.js'
 import * as T from './lib/three.module.min.js'
 import {bombFlight,strafeOrigin} from './luban.js'
@@ -60,7 +61,16 @@ export async function lubanEffects(scene,game,camera){
       const scale=Math.min(1,.25+(game.time-r.release)*10)
       cannonFlight(place,r.x,1.4,r.y,Math.atan2(r.dx,r.dy),scale,1)
     }
+    for(const ship of game.airships){
+      if(!visible(ship)||ship.team!==team&&!inSight(game,ship,team))continue
+      const left=ship.until-game.time
+      supportScan(place,ship.x,ship.y,Math.atan2(ship.dx,ship.dy),ship.range,14-left,Math.min(1,left*4))
+    }
     for(const f of game.fx){
+      if(f.ordnance&&visible(f.p)&&inSight(game,f.p,team)){
+        const draw=f.kind==='seal'?bombWarning:bombImpact
+        draw(place,f.p.x,f.p.y,f.r,(game.time-f.start)/f.duration)
+      }
       if((f.kind==='strafeLane'||f.strafe)&&visible(f.p)&&inSight(game,f.p,team)){
         const dx=f.end.x-f.p.x,dz=f.end.y-f.p.y,length=Math.hypot(dx,dz)
         const yaw=Math.atan2(dx,dz),left=f.duration-(game.time-f.start)

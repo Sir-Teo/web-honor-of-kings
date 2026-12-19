@@ -52,6 +52,7 @@ function explode(g,b){
   if(grenade)g.scout(u,center,radius,2)
   const ring=g.effect('ring',center,center,color,.4,radius)
   if(rocket)ring.cannon=true
+  else ring.ordnance=kind
   for(const e of enemies(g,u,center,radius)){
     const missing=e.max-e.hp
     if(!hit(e,0,0,0,false,damage)||!e.hp)continue
@@ -69,7 +70,7 @@ function explode(g,b){
 function mark(g,b,center,delay){
   const landing={x:center.x,y:center.y}
   g.warn(b.u,landing,b.kind==='grenade'?3.5:3,delay)
-  g.effect('seal',landing,landing,b.color,delay,b.kind==='grenade'?3.5:3)
+  g.effect('seal',landing,landing,b.color,delay,b.kind==='grenade'?3.5:3).ordnance=b.kind
   // Snapshot both endpoints. The airship, caster and victim can all move
   // during the warning window without steering a projectile already in flight.
   const origin=b.kind==='grenade'?b.u:b

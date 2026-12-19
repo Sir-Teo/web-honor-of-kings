@@ -1176,7 +1176,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         }
         continue
       }
-      if(f.cannon&&drawLuban)continue
+      if((f.cannon||f.ordnance&&f.kind==='ring')&&drawLuban)continue
       if(f.scatter&&drawGaruda)continue
       if(f.timeSpell&&drawTime)continue
       if(f.gao&&drawGao)continue
@@ -1224,6 +1224,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         const [cx,cy]=screen(f.p)
         ctx.globalAlpha=Math.min(1,(1-a)*6)
         ring(cx,cy,f.r*s,f.color,2)
+        if(f.ordnance&&drawLuban)continue // Keep the team-colored perimeter.
         ctx.globalAlpha*=.55
         ring(cx,cy,f.r*s*(1-(a*5)%1),f.color,3)
       }

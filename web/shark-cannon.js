@@ -1,3 +1,4 @@
+import {supportPools} from './air-support.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 
@@ -5,7 +6,7 @@ export async function cannonPools(scene,models){
   const loader=new T.TextureLoader()
   const [flare,line,glow,fire]=await Promise.all(['bow-flare','arthur-trail','luban-glow','fire-pulse']
     .map(name=>loader.loadAsync('assets/'+name+'.png')))
-  const pools={}
+  const pools=await supportPools(scene,models,line,glow)
   for(const [key,map] of Object.entries({rails:line,muzzle:glow,jet:flare,ray:flare,streak:line,impact:line})){
     pools[key]=effectPool(scene,models[key],map,{blending:T.AdditiveBlending})
   }

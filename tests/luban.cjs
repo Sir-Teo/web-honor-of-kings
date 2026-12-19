@@ -34,6 +34,7 @@ async function main(){
           if(window.capture==='rocket'&&this.rockets[0]?.x>45)window.freeze=true
           if(window.capture==='strafe'&&this.fx.some(f=>f.strafe&&this.time-f.start>=.05))window.freeze=true
           if(window.capture==='impact'&&this.fx.some(f=>f.cannon&&this.time-f.start>.18))window.freeze=true
+          if(this.fx.some(f=>f.kind==='ring'&&f.ordnance&&window.capture===f.ordnance+'Hit'&&this.time-f.start>=.16))window.freeze=true
           const bomb=this.bombs.find(b=>b.kind===window.capture)
           if(bomb&&this.time-bomb.release>=(bomb.at-bomb.release)*.45)window.freeze=true
         }
@@ -135,6 +136,8 @@ async function main(){
           const obj=fieldScene.getObjectByName(n)
           return {lights:obj.trail.filter(m=>m.visible).length,height:obj.position.y,vertices:obj.geometry.attributes.position.count,tex:obj.material.map.image.naturalWidth}
         },name)
+        await check([parts.warning.name,parts.rim.name],true)
+        if(kind==='air')await check([parts.scan.name,parts.beacon.name],true)
         assert.equal(body.lights,7)
         assert.equal(body.tex,64)
         assert.equal(body.vertices,kind==='air'?41:80)
@@ -163,7 +166,13 @@ async function main(){
             game.input.camera=null
           })
         }
+        await p.evaluate(k=>{window.capture=k+'Hit';window.freeze=false},kind)
+        const blast=[parts.blast.name,parts.plume.name,parts.fragments.name]
+        await check(blast,true)
+        await check([parts.warning.name,parts.rim.name],false)
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/luban-'+kind+'Hit'+width+'.jpg'})
         await p.evaluate(()=>{window.capture=null;window.freeze=false})
+        await p.waitForFunction(names=>!fieldScene.children.some(m=>names.includes(m.name)&&m.visible),blast)
         await p.waitForFunction(n=>{const m=fieldScene.getObjectByName(n);return !m.visible&&m.trail.every(l=>!l.visible)},name)
       }
       await p.evaluate(()=>window.capture='grenade')

@@ -258,7 +258,8 @@ function draft(library=false,setup){
     const pose=resting&&variedPose(model.rest,pick.id,'Idle',now/1000)
     const whirl=pick.id===166&&skillSlot===1&&t<5
     const attacking=preview&&skillSlot==null&&attackIndex!=null
-    const baseFrame=opening||stageFraming(pick.id,preview||whirl?skillSlot:null,t,aspect,pull,followUps?.length,attacking)||yingFraming(pose,aspect)
+    const airSupport=pick.id===112&&skillSlot===2&&t<14
+    const baseFrame=opening||stageFraming(pick.id,preview||whirl||airSupport?skillSlot:null,t,aspect,pull,followUps?.length,attacking)||yingFraming(pose,aspect)
     const framing=attacking?shotFraming(pick.id,attackIndex,aspect,turn,model.scale.y,progress,baseFrame):baseFrame
     const zoom=framing?framing.zoom:1-.48*pull
     const rise=framing?framing.rise:1.6*pull
@@ -284,7 +285,7 @@ function draft(library=false,setup){
     }
     if(pick.id===153)fadeBody(model,1-.64*Math.max(0,Math.min(1,(now-shadowAt)/1500,(4300+shadowAt-now)/500)))
     // Area effects can outlast the casting pose.
-    const lingering=pick.id===538&&recast?.spin||[166,118,106,110,537].includes(pick.id)||skillSlot===1&&(pick.id===142||pick.id===152)||pick.id===112&&skillSlot===2
+    const lingering=pick.id===538&&recast?.spin||[166,118,106,110,537].includes(pick.id)||skillSlot===1&&(pick.id===142||pick.id===152)||airSupport
     model.showSkill?.(preview||lingering?skillSlot:null,t,aspect,followUps?.length,camera,progress,(now-skillStart)/1000,recast,attacking?attackIndex:null)
     renderer.render(scene,camera)
   })

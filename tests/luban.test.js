@@ -186,11 +186,12 @@ test('Air Support shell drops from the release position and lands on the origina
 })
 
 
-test('Suppressive Fire and Shark Cannon have complete APK references and drawable geometry',()=>{
+test('Luban’s projectile effects have complete APK references and drawable geometry',()=>{
   const read=name=>JSON.parse(readFileSync(new URL('../web/assets/'+name+'.json',import.meta.url)))
   const models=read('luban-projectiles'),sources=read('sources')
-  for(const key of ['jet','ray','streak','impact','rails','muzzle']){
+  for(const key of ['jet','ray','streak','impact','rails','muzzle','warning','rim','scan','beacon','plume','blast','fragments']){
     const {position,uv,index}=models[key],n=position.length/3
+    if(key==='plume')assert.equal(models[key].rgba.length,n*4)
     assert.equal(uv.length,2*n)
     assert.ok(index.length&&index.length%3===0&&index.every(i=>Number.isInteger(i)&&i>=0&&i<n))
     for(const role of ['Mesh','Material','Texture2D','prefab']){

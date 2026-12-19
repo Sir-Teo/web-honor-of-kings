@@ -1,3 +1,4 @@
+import {supportScan,bombImpact,bombWarning} from './air-support.js'
 import {echoPools,ascent,landing} from './echo-effects.js'
 import {cannonPools,cannonFlight,cannonImpact} from './shark-cannon.js'
 import {judgment,judgmentPools} from './garuda-effects.js'
@@ -80,7 +81,7 @@ export function weaponFraming(id,slot,t,aspect,remaining){
   }
   if(id===538)return fit(slot===0?1.4:slot===1?1.54:remaining?1.28:2,slot===1?.74:.58,.49)
   if(id===110)return fit(1.63,slot===2&&remaining===0?.65:.78,1.35)
-  if(id===112)return slot===1?fit(1.58,.74,1.27):fit(1.12,.91,1.27)
+  if(id===112)return slot===1?fit(1.58,.74,1.27):slot===2?fit(1.74,.7,.96):fit(1.39,.82,1.02)
   if(id===117)return fit([.96,1.08,1.55][slot],.85,.92)
   return fit(.92,.87,1.2)
 }
@@ -167,14 +168,22 @@ function volley(place,slot,t){
   }
   const air=slot===2
   if(air&&t>=14)return
-  const p=(air?t%1:t-.16)/(air?.45:.3)
-  if(p<0||p>1.65)return
-  const x=air?.71*Math.sin(Math.floor(t)*2.4+.9):0
-  if(p<=1){
+  // Incline the ground marks toward the front-facing preview camera.
+  function ground(key,x,y,z,size,alpha,pitch,yaw){
+    const m=place(key,x,y+.13,z,size,alpha,pitch+.42,yaw)
+    m.material.color.setScalar(1.8)
+    return m
+  }
+  if(air)supportScan(ground,0,.63,0,1.61,t,Math.min(1,(14-t)*4))
+  const age=air?t%1:t-.16,duration=air?.45:.3,p=age/duration
+  if(age<0||age>=duration+.4)return
+  const x=air?.57*Math.sin(Math.floor(t)*2.4+.9):0
+  if(p<1){
+    bombWarning(ground,x,1.1,air?.76:1.25,p)
     const y=air?1.91*(1-p*p):.84*(1-p)+3.6*p*(1-p)
-    place(air?'air':'grenade',x,y+.22,.37+.73*p,air?1.4:.94,1,air?0:p*6)
+    place(air?'air':'grenade',x,y+.22,.37+.73*p,air?.89:.88,1,air?0:p*6)
     place('glow',x,y+.26,.37+.73*p,.94,.77,0)
-  }else place('glow',x,.19,1.1,2.6*p,1-(p-1)/.65,-1.3)
+  }else bombImpact(place,x,1.1,air?.76:1.25,(age-duration)/.4)
 }
 
 function lightning(place,slot,t){

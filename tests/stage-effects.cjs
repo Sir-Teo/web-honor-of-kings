@@ -112,6 +112,19 @@ async function main(){
             await p.evaluate(()=>window.sample=9.6)
             await p.waitForFunction(()=>stageState.t===9.6&&!stageState.visible.length)
           }
+          if(id===112&&i!==1){
+            const names=await p.evaluate(()=>stageState.visible)
+            assert.ok(names.includes('fazheng_jp_05')&&names.includes('Plane005'))
+            if(i===2)assert.ok(names.includes('ms_CPmj_lzq_009'))
+            await p.evaluate(()=>window.sample=.64)
+            await p.waitForFunction(()=>stageState.t===.64&&['baozha_van_01','Cylinder001','Plane_a_003'].every(n=>stageState.visible.includes(n)))
+            if(i===2){
+              await p.evaluate(()=>window.sample=12.3)
+              await p.waitForFunction(()=>stageState.t===12.3&&stageState.visible.includes('paodan_a_0001'))
+              await p.evaluate(()=>window.sample=14.1)
+              await p.waitForFunction(()=>stageState.t===14.1&&!stageState.visible.length)
+            }
+          }
           if(id===112&&i===1){
             await p.evaluate(()=>window.sample=1.08)
             await p.waitForFunction(()=>stageState.visible.includes('yuanhuan_a_0004')&&!stageState.visible.includes('liu_van_01'))
