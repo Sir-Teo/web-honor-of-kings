@@ -1989,12 +1989,12 @@ dialog:has(.actionPicker){padding:0;width:min(480px,94vw)}
 :is(.structure-report,.clear-report) button img{width:1.7em;flex:none}
 :is(.structure-report,.clear-report) button:disabled{opacity:.65}
 :is(.structure-report,.clear-report) button:enabled:is(:hover,:focus-visible){border-color:var(--gold);color:var(--gold)}
-.botPlan{display:flex;align-items:center;justify-content:space-between;gap:.35em;margin:.25em 0;color:var(--gold);line-height:1.2}
-#botArcana{min-height:36px;flex:none;font-size:.94em;padding:.5em .5em .5em 2.25em;background:#112843 url(assets/arcana-slot.png) no-repeat .3em center/1.7em;white-space:nowrap}
-#botArcana:is(:hover,:focus-visible){border-color:var(--gold);color:var(--gold)}
+.botPlan{display:flex;align-items:stretch;justify-content:space-between;gap:.35em;margin:.25em 0;color:var(--gold);line-height:1.2}
+#botArcana{flex:none;font-size:.94em;padding:.1em .4em .1em 2.1em;background:#112843 url(assets/arcana-slot.png) no-repeat .3em center/1.7em;white-space:nowrap}
+:is(#botOrder,#botArcana):is(:hover,:focus-visible){border-color:var(--gold);color:var(--gold)}
 @media(max-height:640px) and (orientation:portrait),(max-height:460px) and (orientation:landscape){
  .botPlan{margin:.15em 0;font-size:.95em}
- #botArcana{min-height:32px;padding-block:.45em}
+ #botArcana{padding-left:.3em;background-image:none}
 }
 #botBuild{flex:1;gap:.12em;justify-content:center;padding:.25em .1em;font-size:.94em;min-height:36px;line-height:1.15}
 #botBuild span{color:#c2e3ff;white-space:nowrap;font-size:.94em}
@@ -2002,3 +2002,8 @@ dialog:has(.actionPicker){padding:0;width:min(480px,94vw)}
 @media(max-height:640px) and (orientation:portrait),(max-height:460px) and (orientation:landscape){
  #botBuild{min-height:32px;padding-block:.1em}
 }
+
+#botOrder,#botArcana{justify-content:center;gap:.1em;line-height:1.1}
+#botArcana span{color:#c2e3ff;font-size:.94em}
+#botOrder{padding:.1em .4em;font-size:.94em}
+#botGear #botOrder img{width:1.65em;border-radius:50%}

@@ -1,7 +1,7 @@
 import {skillIcon} from './heroes.js'
 import {completeOrder,maxRank,skillOrder} from './skill-order.js'
 
-export function editOrder(dialog,hero,page){
+export function editOrder(dialog,hero,page,onSave){
   let order=skillOrder(hero,page),step=0
   const labels=matchMedia('(pointer:fine)').matches?'QER':['I','II','III']
   dialog.innerHTML=`<section class="orderEditor">
@@ -40,7 +40,11 @@ export function editOrder(dialog,hero,page){
   dialog.querySelector('header button').onclick=()=>dialog.close()
   const [first,second,save]=dialog.querySelectorAll('footer button')
   ;[first,second].forEach((b,i)=>b.onclick=()=>{order=completeOrder([],i);step=0;render()})
-  save.onclick=()=>{page.orders={[hero.id]:order};dialog.close()}
+  save.onclick=()=>{
+    if(onSave)onSave(order)
+    else page.orders={[hero.id]:order}
+    dialog.close()
+  }
   dialog.onkeydown=e=>{
     if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
     const skill=['q','e','r'].indexOf(e.key.toLowerCase())

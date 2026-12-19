@@ -85,9 +85,18 @@ async function run(){
       if(touch)await press('.arcEditor header button')
       else await p.keyboard.press('Escape')
       assert.match(await p.innerText('#botArcana'),/Custom/)
+      if(touch)await press('#botOrder')
+      else{await p.focus('#botOrder');await p.keyboard.press('Enter')}
+      if(touch)await press('.orderEditor [data-rank="1"]')
+      else await p.keyboard.press('e')
+      assert.equal(await p.getAttribute('.orderEditor [data-level="1"]','data-skill'),'1')
+      await press('.orderEditor .gold')
+      await press('#botOrder')
+      await press('.orderEditor footer button:first-child')
+      await press('.orderEditor header button')
       await p.selectOption('#botSpell','smite')
       assert.match(await p.innerText('#botGear'),/Runeblade/)
-      await p.waitForFunction(()=>[...document.querySelectorAll('#botGear img')].every(i=>i.naturalWidth===64))
+      await p.waitForFunction(()=>[...document.querySelectorAll('#botGear li img')].every(i=>i.naturalWidth===64))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/botGear'+width+'.jpg'})
       assert.ok(await p.locator('.teamPicker').evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().bottom<=innerHeight))
       await p.selectOption('#botSpell','frenzy')
@@ -180,6 +189,11 @@ async function run(){
       await p.selectOption('#gearCount','1')
       const equippedHP=Number(await p.innerText('.attributes tbody tr:has-text("Max HP") td:last-child'))
       assert.equal(equippedHP,previewHP+300)
+      await press('#compareSkills')
+      await press('.matchupSkills button[value="1"]')
+      assert.match(await p.innerText('.skillPair article:last-child em'),/Rank 1/)
+      await press('.matchupSkills button[value="0"]')
+      assert.match(await p.innerText('.skillPair article:last-child em'),/Unlocks at Lv. 2/)
       await press('[aria-label="Close attributes"]')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
@@ -203,7 +217,7 @@ async function run(){
       assert.equal(await p.evaluate(()=>window.spawnHP),previewHP)
       assert.ok(await p.evaluate(hp=>{
         const bot=game.heroes.find(u=>!u.team&&u.hero.lane==='Jungle')
-        return bot.botBuild[0]===1311&&bot.bag.length===1&&bot.max===hp
+        return bot.ranks[1]===1&&bot.ranks[0]===0&&bot.botBuild[0]===1311&&bot.bag.length===1&&bot.max===hp
       },equippedHP))
       assert.ok(await p.evaluate(()=>{
         const bot=game.heroes.find(u=>!u.team&&u.hero.lane==='Jungle')
@@ -218,7 +232,7 @@ async function run(){
       assert.equal(await p.evaluate(()=>window.spawnHP),previewHP)
       assert.ok(await p.evaluate(hp=>{
         const bot=game.heroes.find(u=>!u.team&&u.hero.lane==='Jungle')
-        return bot.botBuild[0]===1311&&bot.bag.length===1&&bot.max===hp
+        return bot.ranks[1]===1&&bot.ranks[0]===0&&bot.botBuild[0]===1311&&bot.bag.length===1&&bot.max===hp
       },equippedHP))
       assert.ok(await p.evaluate(()=>{
         const bot=game.heroes.find(u=>!u.team&&u.hero.lane==='Jungle')
