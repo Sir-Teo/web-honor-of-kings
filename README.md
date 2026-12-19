@@ -691,7 +691,9 @@ The red and blue blasts use three meshes from the APK’s `jidibaozha_xuli` pref
 
 After the flash, the Victory or Defeat banner fades in over the field. The exporter reads the mirrored ornaments and English title placement from the APK's `win_Simple` and `lose_Simple` prefabs and the 17 samples of their shared 60 Hz fade. The browser normalizes the title opacity, joins the transparent edges of the two ornaments and adds a dim backdrop. The 1.38-second start time and responsive scaling are browser choices. Missing banner textures never delay the results.
 
-Click or tap **Skip** or press Enter, Space or Escape to open the results early. Reduced motion and the non-WebGL fallback open results immediately. Run `node tests/destruction.cjs` against the local server to check tower ruins, both crystals, banner timing and placement, touch and keyboard skipping, reduced motion and match recording.
+Click or tap **Skip** or press Enter, Space or Escape to open the results early. On devices without WebGL, Canvas plays the same zoom, destruction clips, effects and banner over the painted arena. Canvas clips the sinking crystal and towers against a flat ground plane. The ending assets load in the background. Reduced motion or an unavailable crystal model or clip takes you straight to the results.
+
+Run `node tests/destruction.cjs` and `CANVAS=1 node tests/destruction.cjs` against the local server to check tower ruins, both crystals, banner timing and placement, touch and keyboard skipping, automatic completion, reduced motion, missing assets and match recording.
 
 If the browser loses its WebGL context during play, the match pauses and clears held inputs. Wait for **Restoring…** to change to **Resume**. The renderer redraws the field before play continues. This requires the browser to restore the context in the same tab. Closing or unloading the page ends the match.
 

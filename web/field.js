@@ -1,5 +1,6 @@
 import {insideFountain} from './fountain.js'
 import {crystalBreak,crystalStart} from './crystal-break.js'
+import {canvasStage} from './canvas-stage.js'
 import {fountains,fountainRadius} from './assets/terrain/fountain.js'
 import {pickupValue} from './roaming.js'
 import {laneCoins} from './lane-coins.js'
@@ -304,8 +305,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       props[key]=await prop(key)
       return
     }
-    const parts=await Promise.all([prop(key),prop('ruin'+team,'ruin')])
-    props[key]=new T.Group().add(...parts)
+    const [tower,ruin]=await Promise.all([prop(key),prop('ruin'+team,quality==='high'?'ruin-hd':'ruin')])
+    tower.name=key
+    ruin.name='ruin'+team
+    tower.castShadow=ruin.castShadow=!!lighting
+    props[key]=new T.Group().add(tower,ruin)
   }
   // Limit downloads on devices without WebGL. Keep each icon or lane
   // marker until the requested meshes and clips are ready.
@@ -320,6 +324,25 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     const job=building?prepareStructure(key,u.team):u.skin?prepareMinions(u.skin):prepareActor(u)
     job.catch(console.warn).finally(()=>loading--)
   }
+  const endingScene=new T.Group()
+  scene.add(endingScene)
+  let endingStage
+  async function prepareCrystal(team){
+    const id='crystal'+team
+    const [crystal,dead]=await Promise.all([loadBody(id),motion(id,'Dead')])
+    if(disposed)return
+    crystal.name=id
+    crystal.visible=false
+    crystal.scale.x=1
+    crystal.dead=dead
+    crystal.traverse(m=>{
+      if(!m.isMesh)return
+      m.material.map.wrapS=m.material.map.wrapT=T.RepeatWrapping
+      m.castShadow=!!lighting
+    })
+    props[id]=crystal
+    endingScene.add(crystal)
+  }
   if(renderer){
     const lineup=lineupStage(renderer)
     const jobs=[
@@ -333,7 +356,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       rangedEffects(scene,game,camera).then(draw=>drawRanged=draw),
       lightningEffects(scene,game).then(draw=>drawLightning=draw).catch(console.warn),
       laneShots(scene,game).then(draw=>drawLaneShots=draw),
-      !reduced.matches&&crystalBreak(scene,tex).then(draw=>drawBreak=draw).catch(console.warn),
       active.some(h=>h.id===110)&&garudaEffects(scene,game).then(draw=>drawGaruda=draw),
       active.some(h=>h.id===169)&&bowEffects(scene,game).then(draw=>drawBow=draw),
       active.some(h=>h.id===174)&&yuEffects(scene,game).then(draw=>drawYu=draw),
@@ -366,30 +388,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       spawnEffects(scene,game).then(draw=>drawSpawn=draw),
       recallEffects(scene,game).then(draw=>drawRecall=draw),
       active.some(h=>h.id===112)&&lubanEffects(scene,game,camera).then(draw=>drawLuban=draw),
-      ...[0,1].map(async team=>{
-        const id='crystal'+team
-        const [tower,ruin,base,crystal,dead]=await Promise.all([
-          prop('tower'+team),prop('ruin'+team,quality==='high'?'ruin-hd':'ruin'),prop('base'+team),loadBody(id),motion(id,'Dead')
-        ])
-        tower.name='tower'+team
-        ruin.name='ruin'+team
-        tower.castShadow=ruin.castShadow=!!lighting
-        const group=new T.Group()
-        group.add(tower,ruin)
-        props['tower'+team]=group
-        props['base'+team]=base
-        crystal.name=id
-        crystal.visible=false
-        crystal.scale.x=1
-        crystal.dead=dead
-        crystal.traverse(m=>{
-          if(!m.isMesh)return
-          m.material.map.wrapS=m.material.map.wrapT=T.RepeatWrapping
-          m.castShadow=!!lighting
-        })
-        props[id]=crystal
-        scene.add(crystal)
-      }),
+      ...[0,1].flatMap(team=>[prepareStructure('tower'+team,team),prepareStructure('base'+team,team)]),
       ...[...game.heroes,...game.camps,game.sprite,game.falcon,...game.bosses,game.storm].map(u=>prepareActor(u,lineup))
     ]
     let completed=0
@@ -402,6 +401,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       dispose()
       throw error
     }finally{lineup.dispose()}
+  }
+  // A slow or missing end sequence must never block play or the results.
+  if(!reduced.matches){
+    for(const team of [0,1])prepareCrystal(team).catch(console.warn)
+    crystalBreak(endingScene,tex).then(draw=>drawBreak=draw).catch(console.warn)
   }
   const aspect=groundAspect,tilt=Math.sqrt(1-aspect*aspect)
   const rig=cameraRig()
@@ -888,7 +892,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     const impact=globalImpact(game,hidden)
     const marker=targetMarker(game,lock,impact?.target)
     ctx.clearRect(0,0,w,h)
-    if(renderer){
+    if(renderer||ending!=null){
       camera.position.set(cx,80*aspect,cy+80*tilt)
       camera.lookAt(cx,0,cy)
       if(ending!=null)drawBreak?.(game.bases[1-game.winner],camera,ending)
@@ -940,8 +944,26 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       if(ending!=null)return
     }else{
       const [x,y]=screen({x:0,y:0})
+      if(ending!=null){
+        ctx.save()
+        ctx.translate(w/2,h/2)
+        ctx.scale(camera.zoom,camera.zoom)
+        ctx.translate(-w/2,-h/2)
+      }
       flat.draw(ctx,x,y,s,aspect)
       flat.actors.paint(ctx,models,screen,s,t)
+      if(ending!=null){
+        ctx.restore()
+        endingStage??=canvasStage(quality)
+        endingStage.setSize(w,h)
+        ctx.save()
+        endingStage.render(endingScene,camera,(layer,light)=>{
+          ctx.globalCompositeOperation=light?'lighter':'source-over'
+          ctx.drawImage(layer,0,0,w,h)
+        })
+        ctx.restore()
+        return
+      }
     }
     const [left,top]=screen({x:0,y:0})
     radar.draw(ctx,left,top,100*s,100*s*aspect)
@@ -1818,6 +1840,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     shopObserver?.disconnect()
     for(const texture of Object.values(surfaces))texture.dispose()
     lighting?.dispose()
+    endingStage?.dispose()
     scene.traverse(m=>{
       if(!m.isMesh&&!m.isSprite)return
       if(m.isInstancedMesh)m.dispose()
@@ -1834,5 +1857,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   function aim(x,y){
     return {x:(x-w/2)/s+cx-player.x,y:(y-h/2)/(s*aspect)+cy-player.y}
   }
-  return {render,canFinish:!!renderer,resize,zoomBy,dispose,pickEnemy,aim,positionCamera,groundDelta,cameraCenter}
+  const contextLost=()=>!!renderer?.getContext().isContextLost()
+  const canFinish=()=>!!props['crystal'+(1-game.winner)]
+  return {render,canFinish,contextLost,resize,zoomBy,dispose,pickEnemy,aim,positionCamera,groundDelta,cameraCenter}
 }

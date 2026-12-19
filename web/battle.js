@@ -1023,7 +1023,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     recordMatch(g)
     pauseMatch()
     if(dialog.open)dialog.close()
-    if(!view.canFinish||matchMedia('(prefers-reduced-motion: reduce)').matches)return results()
+    if(!view.canFinish()||matchMedia('(prefers-reduced-motion: reduce)').matches)return results()
     endingAt=now
     sound('crystal-break',.35,signal,crystalStart,true)
     root.classList.add('ending')
@@ -1450,7 +1450,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     syncResume()
   },{signal})
   ready=true
-  if(view.canFinish&&world.getContext('webgl2').isContextLost())lost()
+  if(view.contextLost())lost()
   if(!paused&&!interrupted)startPlaying()
   // Paint the initial HUD before the pause overlay. With zero elapsed
   // time the simulation stays at the fountain until an explicit Resume.

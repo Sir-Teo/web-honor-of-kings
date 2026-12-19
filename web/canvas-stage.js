@@ -1,4 +1,4 @@
-import {Matrix4} from './lib/three.module.min.js'
+import {AdditiveBlending,Matrix4} from './lib/three.module.min.js'
 import {project,raster} from './canvas-raster.js'
 
 // Hero Selection and Heroes use the same orthographic camera, posed scene
@@ -9,7 +9,7 @@ export function canvasStage(quality){
   const matrix=new Matrix4(),vertices=new WeakMap()
   const frame={scale:1,left:0,top:0,matrix:matrix.elements}
   const low=quality==='eco'
-  let depth,request
+  let depth,request,heights
   function setSize(w,h){
     if(!(w>0&&h>0))return
     const scale=Math.min(low?1:2,Math.sqrt((low?170000:480000)/(w*h)))
@@ -20,7 +20,7 @@ export function canvasStage(quality){
     frame.image=context.createImageData(width,height)
     depth=new Float32Array(width*height)
   }
-  function render(scene,camera){
+  function render(scene,camera,composite){
     if(!depth)return
     scene.updateMatrixWorld()
     camera.updateMatrixWorld()
@@ -34,8 +34,10 @@ export function canvasStage(quality){
         points=new Float32Array(mesh.geometry.attributes.position.count*3)
         vertices.set(mesh,points)
       }
-      project(mesh,null,points,frame)
-      raster(mesh,points,frame,depth,frame.width)
+      const clip=composite&&mesh.material.depthTest
+      if(clip&&(!heights||heights.length<points.length/3))heights=new Float32Array(points.length/3)
+      project(mesh,null,points,frame,clip&&heights)
+      raster(mesh,points,frame,depth,frame.width,clip&&heights)
     }
     scene.traverseVisible(mesh=>{
       if(!mesh.isMesh||!mesh.geometry.index||!mesh.geometry.attributes.uv||
@@ -44,8 +46,23 @@ export function canvasStage(quality){
       else draw(mesh)
     })
     overlays.sort((a,b)=>a.renderOrder-b.renderOrder)
-    for(const mesh of overlays)draw(mesh)
-    context.putImageData(frame.image,0,0)
+    // On a painted battlefield, light must add to the terrain as well as
+    // the model. Keep the original depth buffer across color passes.
+    let additive=false
+    function flush(){
+      context.putImageData(frame.image,0,0)
+      composite?.(domElement,additive)
+    }
+    for(const mesh of overlays){
+      const light=mesh.material.blending===AdditiveBlending
+      if(composite&&light!==additive){
+        flush()
+        frame.image.data.fill(0)
+        additive=light
+      }
+      draw(mesh)
+    }
+    flush()
   }
   function setAnimationLoop(draw){
     cancelAnimationFrame(request)
@@ -62,7 +79,7 @@ export function canvasStage(quality){
   }
   function dispose(){
     setAnimationLoop(null)
-    depth=frame.image=null
+    heights=depth=frame.image=null
     domElement.width=domElement.height=0
   }
   return {domElement,setSize,render,setAnimationLoop,dispose}

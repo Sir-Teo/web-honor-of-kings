@@ -1,16 +1,33 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
+  const cpu=process.env.CANVAS==='1'
+  const prefix=cpu?'cpu-':''
   try{
-    for(const [width,height,team,reduced] of [[1280,720,1],[844,390,0],[390,844,1],[320,568,0,true]]){
+    for(const [width,height,team,reduced,missing] of [[1280,720,1],[844,390,0],[390,844,1],[320,568,0,true],[740,320,0,false,true]]){
       const touch=width!==1280
       const p=await browser.newPage({viewport:{width,height},hasTouch:touch,reducedMotion:reduced?'reduce':'no-preference'})
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
-      p.setDefaultTimeout(9000)
+      p.setDefaultTimeout(15000)
+      if(cpu)await p.addInitScript(()=>{
+        const get=HTMLCanvasElement.prototype.getContext
+        HTMLCanvasElement.prototype.getContext=function(type,...args){
+          return type.startsWith('webgl')?null:get.call(this,type,...args)
+        }
+      })
       const press=sel=>touch?p.tap(sel):p.click(sel)
+      let failed=false,delayed
+      if(missing){
+        await p.route('**/crystal0-dead.json',route=>{
+          failed=true
+          return route.abort()
+        })
+        // Leave the other team's clip in flight through both loading and results.
+        await p.route('**/crystal1-dead.json',route=>{delayed=route})
+      }
       for(const key of ['battle','field'])await p.route('**/'+key+'.js',async route=>{
         const response=await route.fetch()
         const body=(await response.text())
@@ -18,6 +35,16 @@ async function run(){
           .replace('    poseActors(t,visible)',`    poseActors(t,visible)
             window.models=models;window.crystal=props['crystal'+(1-game.winner)]
             window.rendered=ending;window.blast=scene.getObjectByName('jidibaozha')`)
+          .replace('ctx.drawImage(layer,0,0,w,h)',`
+            ctx.drawImage(layer,0,0,w,h)
+            if(!light&&window.lastSample!==ending){
+              const {width,height}=layer
+              const pixels=layer.getContext('2d').getImageData(0,0,width,height).data
+              let opaque=0
+              for(let i=3;i<pixels.length;i+=4)if(pixels[i]>240)opaque++
+              window.solid=opaque/(width*height)
+              window.lastSample=ending
+            }`)
         await route.fulfill({response,body})
       })
       await p.addInitScript(()=>{
@@ -53,20 +80,22 @@ async function run(){
         const image=m.material.map.image
         return [m.visible,new URL(image.src).pathname,image.naturalWidth]
       })),[[true,'/assets/tower'+team+'.png',256],quality==='high'?[false,'/assets/ruin-hd.png',512]:[false,'/assets/ruin.png',256]])
-      if(process.env.CAPTURE)await p.screenshot({path:'.work/tower'+width+'.jpg'})
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/'+prefix+'tower'+width+'.jpg'})
       await p.evaluate(()=>game.hurt(attacker,tower,1e6))
       await p.waitForFunction(()=>!models.get(tower).children[0].visible&&models.get(tower).children[1].visible)
       assert.equal(await p.evaluate(()=>game.canFocus(tower)),false)
-      if(process.env.CAPTURE)await p.screenshot({path:'.work/ruin'+width+'.jpg'})
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/'+prefix+'ruin'+width+'.jpg'})
       await p.evaluate(team=>{
         for(const d of game.defenses.filter(d=>d.team===team&&d.lane===1).reverse())game.hurt(attacker,d,1e6)
         game.hurt(attacker,game.bases[team],1e6)
       },team)
-      if(!reduced){
+      if(!reduced&&!missing){
         await p.waitForSelector('#skipEnding')
         await p.waitForFunction(()=>window.breakOffset>=4.05&&window.breakOffset<6.7)
         const at=await p.evaluate(()=>game.time)
         assert.equal(await p.evaluate(()=>crystal.name),'crystal'+team)
+        if(cpu)assert.ok(await p.isVisible('#overlay'))
+        let whole
         for(const phase of [.72,1.02,1.32,1.5,2.32]){
           await p.evaluate(t=>window.phase=t,phase)
           await p.waitForFunction(t=>rendered===t&&crystal.visible,phase)
@@ -89,6 +118,14 @@ async function run(){
           assert.equal(snapshot.flash,phase<1.55)
           assert.equal(snapshot.pieces,phase<.95?0:4)
           assert.equal(snapshot.ring,phase<.95?undefined:'crystal-ring'+team+'.png')
+          if(cpu){
+            const solid=await p.evaluate(()=>window.solid)
+            if(phase===.72){
+              assert.ok(solid>.025,'The crystal should fill part of the frame')
+              whole=solid
+            }
+            if(phase===1.32)assert.ok(solid<whole*.25,'Sunken crystal should be below the floor')
+          }
           if(phase===1.32){
             assert.ok(snapshot.size>137&&snapshot.size<143)
             const [r,,b]=snapshot.color
@@ -108,16 +145,21 @@ async function run(){
             assert.ok(Math.abs(box.x+box.width/2-width/2)<.02*width)
             assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=width&&box.y+box.height<=height)
           }
-          if(process.env.CAPTURE)await p.screenshot({path:'.work/end'+width+'-'+phase+'.jpg'})
+          if(process.env.CAPTURE)await p.screenshot({path:'.work/'+prefix+'end'+width+'-'+phase+'.jpg'})
         }
         assert.equal(await p.evaluate(()=>game.time),at)
-        if(touch)await press('#skipEnding')
+        if(width===390)await p.evaluate(()=>window.phase=2.66)
+        else if(touch)await press('#skipEnding')
         else await p.keyboard.press('Escape')
       }
       await p.waitForSelector('#lobby')
       assert.equal(await p.locator('#endBanner').count(),0)
       assert.equal(await p.locator('#skipEnding').count(),0)
-      if(reduced)assert.equal(await p.evaluate(()=>window.breakOffset),undefined)
+      if(missing){
+        assert.ok(failed&&delayed)
+        await delayed.abort()
+      }
+      if(reduced||missing)assert.equal(await p.evaluate(()=>window.breakOffset),undefined)
       assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('hok.history.v1')).length),1)
       assert.deepEqual(errors,[])
       console.log(width,height,'Tower ruin, crystal and results OK')

@@ -17,7 +17,7 @@ function diffuse(image){
 
 // Our APK meshes bind in identity space. Each palette entry maps the
 // original vertex directly to the animated skeleton in world coordinates.
-export function project(mesh,origin,screen,view){
+export function project(mesh,origin,screen,view,heights){
   const {position,skinIndex,skinWeight}=mesh.geometry.attributes
   const p=position.array,indices=skinIndex?.array,weights=skinWeight?.array
   mesh.skeleton?.update()
@@ -33,6 +33,7 @@ export function project(mesh,origin,screen,view){
       b+=w*(matrix[m+1]*x+matrix[m+5]*y+matrix[m+9]*z+matrix[m+13])
       c+=w*(matrix[m+2]*x+matrix[m+6]*y+matrix[m+10]*z+matrix[m+14])
     }
+    if(heights)heights[i/3]=b
     if(view){
       // Preview cameras can tilt and zoom. Convert clip coordinates to
       // canvas pixels and reverse depth so the nearest fragment wins.
@@ -51,7 +52,7 @@ export function project(mesh,origin,screen,view){
 
 // Orthographic projection keeps UVs and depth linear across each triangle.
 // Both sides are visible, as on the WebGL battle materials.
-export function raster(mesh,points,frame,depth,stride){
+export function raster(mesh,points,frame,depth,stride,heights){
   const {geometry,material}=mesh
   const {w,h,rgba}=diffuse(material.map.image)
   const repeat=material.map.wrapS===RepeatWrapping
@@ -70,6 +71,7 @@ export function raster(mesh,points,frame,depth,stride){
   const first=geometry.drawRange.start,end=Math.min(first+geometry.drawRange.count,indices.length)
   for(let n=first;n+2<end;n+=3){
     const i=indices[n],j=indices[n+1],k=indices[n+2]
+    if(heights&&Math.max(heights[i],heights[j],heights[k])<0)continue
     const ax=(points[i*3]-left)*scale,ay=(points[i*3+1]-top)*scale
     const bx=(points[j*3]-left)*scale,by=(points[j*3+1]-top)*scale
     const cx=(points[k*3]-left)*scale,cy=(points[k*3+1]-top)*scale
@@ -84,10 +86,12 @@ export function raster(mesh,points,frame,depth,stride){
       for(let x=x0;x<=x1;x++,u+=du,v+=dv){
         const r=1-u-v
         if(u<0||v<0||r<0)continue
+        // Canvas has a painted floor with no terrain depth buffer. Clip the
+        // submerged part of a triangle even when it straddles the ground.
+        if(heights&&r*heights[i]+u*heights[j]+v*heights[k]<0)continue
         const dst=y*stride+x
         const z=r*points[3*i+2]+u*points[3*j+2]+v*points[3*k+2]
-        if(z<=depth[dst])continue
-        if(!fx||material.depthWrite)depth[dst]=z
+        if(material.depthTest&&z<=depth[dst])continue
         let tx=r*uv[i*2]+u*uv[j*2]+v*uv[k*2]
         let ty=1-(r*uv[i*2+1]+u*uv[j*2+1]+v*uv[k*2+1])
         if(mat){
@@ -109,7 +113,8 @@ export function raster(mesh,points,frame,depth,stride){
             B*=r*vtx[i*l+2]+u*vtx[j*l+2]+v*vtx[k*l+2]
             if(l===4)alpha*=r*vtx[i*l+3]+u*vtx[j*l+3]+v*vtx[k*l+3]
           }
-          if(alpha<=0)continue
+          if(alpha<=0||alpha<material.alphaTest)continue
+          if(material.depthWrite)depth[dst]=z
           const below=pixels[d+3]/255*(additive?1:1-alpha)
           const out=Math.min(1,alpha+below)
           pixels[d]=(R*alpha+pixels[d]*below)/out
@@ -117,6 +122,7 @@ export function raster(mesh,points,frame,depth,stride){
           pixels[d+2]=(B*alpha+pixels[d+2]*below)/out
           pixels[d+3]=255*out
         }else{
+          depth[dst]=z
           pixels[d]=R;pixels[d+1]=G;pixels[d+2]=B;pixels[d+3]=255
         }
       }

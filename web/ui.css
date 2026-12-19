@@ -1659,7 +1659,8 @@ dialog.heroReport{width:min(840px,96vw);max-width:none;padding:0;overflow:hidden
 .heroReport .duels [aria-pressed=true],.heroReport .heroGear [aria-pressed=true]{border-color:var(--gold)}
 .heroReport .heroGear button{overflow-wrap:anywhere}
 
-.battle.ending>:not(#world,#skipEnding,#endBanner){display:none!important}
+.battle.ending>:not(#world,#overlay,#skipEnding,#endBanner){display:none!important}
+.battle.ending #overlay{pointer-events:none}
 #endBanner{
   position:absolute;inset:0;overflow:hidden;pointer-events:none;
   background-color:rgb(2 9 18 / calc(.28 * var(--fade)))

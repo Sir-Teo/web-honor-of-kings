@@ -19,12 +19,15 @@ export function canvasActors(quality){
         points=new Float32Array(mesh.geometry.attributes.position.array.length)
         vertices.set(mesh,points)
       }
-      project(mesh,body.position,points)
+      // Towers sink beneath the platform as the ruined mesh appears.
+      const sinking=mesh.position.y<0&&(mesh.name==='tower0'||mesh.name==='tower1')
+      const heights=sinking?(frame.heights??=new Float32Array(points.length/3)):null
+      project(mesh,body.position,points,null,heights)
       for(let i=0;i<points.length;i+=3){
         left=Math.min(left,points[i]);right=Math.max(right,points[i])
         top=Math.min(top,points[i+1]);bottom=Math.max(bottom,points[i+1])
       }
-      parts.push([mesh,points])
+      parts.push([mesh,points,heights])
     })
     if(!parts.length||!Number.isFinite(left+top+right+bottom))return false
     const scale=Math.min(low?18:30,(size-2)/Math.max(right-left,bottom-top))
@@ -33,7 +36,7 @@ export function canvasActors(quality){
     Object.assign(frame,{width,height,left:left-1/scale,top:top-1/scale,scale})
     depth.fill(-Infinity,0,size*height)
     frame.image.data.fill(0,0,4*size*height)
-    for(const [mesh,points] of parts)raster(mesh,points,frame,depth,size)
+    for(const [mesh,points,heights] of parts)raster(mesh,points,frame,depth,size,heights)
     frame.context.putImageData(frame.image,0,0,0,0,width,height)
     return true
   }
