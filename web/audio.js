@@ -1,12 +1,15 @@
 import {variants} from './assets/audio/variants.js'
 
-const turns=new Map()
+const turns=new Map(),showcaseTurns=new Map()
 // Rotate after throttling so skipped cues never consume a take.
 function sample(key){
   const count=variants[key]
   if(!count)return key
-  const index=turns.get(key)||0
-  turns.set(key,(index+1)%count)
+  // Switching preview models stops the previous clip, but the next selection
+  // of that hero should advance to a different recording.
+  const cycle=key.startsWith('voice-')&&key.endsWith('-select')?showcaseTurns:turns
+  const index=cycle.get(key)||0
+  cycle.set(key,(index+1)%count)
   return index?key+'-alt'+(index+1):key
 }
 

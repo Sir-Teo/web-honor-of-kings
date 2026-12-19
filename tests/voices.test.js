@@ -4,13 +4,21 @@ import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {lines,lineFor,speaker} from '../web/voices.js'
+import {variants} from '../web/assets/audio/variants.js'
 import {portalTick,beginPortal} from '../web/portal.js'
 
 const manifest=JSON.parse(readFileSync('web/assets/audio/sources.json'))
 test('each selectable line is linked to voice media from the APK',()=>{
   const keys=Object.entries(lines).flatMap(([id,events])=>events.map(e=>'voice-'+id+'-'+e))
-  assert.deepEqual(keys.sort(),Object.keys(manifest).filter(k=>k.startsWith('voice-')).sort())
-  for(const key of keys)assert.match(manifest[key].event,/_VO_/i)
+  const takes=keys.flatMap(k=>Array.from({length:variants[k]||1},(_,i)=>i?k+'-alt'+(i+1):k))
+  assert.deepEqual(takes.sort(),Object.keys(manifest).filter(k=>k.startsWith('voice-')).sort())
+  for(const key of keys){
+    if(key.endsWith('-select')){
+      const event={105:4217191742,169:394863227,142:3702511763}[key.split('-')[1]]
+      assert.equal(manifest[key].event,event)
+      assert.equal(variants[key],3)
+    }else assert.match(manifest[key].event,/_VO_/i)
+  }
   assert.equal(lineFor(537,'kill2'),'kill')
   assert.equal(lineFor(110,'kill5'),'kill5')
   assert.equal(lineFor(166,'q'),undefined)

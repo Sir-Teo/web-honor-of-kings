@@ -1,8 +1,8 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 const manifest=require('../web/assets/audio/sources.json')
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[360,780,true],[740,320,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
@@ -19,8 +19,13 @@ async function run(){
       const heard=key=>p.waitForFunction(seconds=>played.some(d=>Math.abs(d-seconds)<.005),manifest[key].samples/24000)
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
-      await press('.roster button:has-text("Lian Po")')
-      await heard('voice-105-select')
+      for(const suffix of ['','-alt2','-alt3','']){
+        for(const [id,name] of [[105,'Lian Po'],[169,'Hou Yi'],[142,'Angela']]){
+          await p.evaluate(()=>played.length=0)
+          await press('.roster button:has-text("'+name+'")')
+          await heard('voice-'+id+'-select'+suffix)
+        }
+      }
       await press('.roster button:has-text("Garuda")')
       await press('.confirm button')
       await heard('voice-110-start')

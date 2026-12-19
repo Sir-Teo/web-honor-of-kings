@@ -783,6 +783,13 @@
     "sha256": "7b867a313653c562464cdb6a17048fbcd0fc2eb226934bb666fb0d302374dfaa",
     "samples": 70230
   },
+  "voice-105-kill-alt2": {
+    "bank": "09d414f43b88c5e0",
+    "event": "Play_LianPo_VO_Kill",
+    "media": 135373972,
+    "sha256": "72dadaa493fa2d972f2e4be3da9d68bc4bf77eacae92d017bcdef9db393884ed",
+    "samples": 71254
+  },
   "voice-105-q": {
     "bank": "09d414f43b88c5e0",
     "event": "Play_LianPo_VO_Skill_A",
@@ -797,12 +804,26 @@
     "sha256": "57fe0d36700b6c32f978484ae94cdb2cfb0662d00649ea0fc62342c00a6b8e0a",
     "samples": 38315
   },
+  "voice-169-q-alt2": {
+    "bank": "7e1577dd4c258577",
+    "event": "Play_HouYi_VO_Skill_A",
+    "media": 545512590,
+    "sha256": "072d49190539cad7e0fc6c572eb7956092cbe8b1250dc6449ff1a2e9c55e20b4",
+    "samples": 38998
+  },
   "voice-169-e": {
     "bank": "7e1577dd4c258577",
     "event": "Play_HouYi_VO_Skill_B",
     "media": 188679619,
     "sha256": "de7e796f774a60e8c1ce11fdd5ea770d1f4e7f6dc432849de7f01969a148e6c6",
     "samples": 37974
+  },
+  "voice-169-e-alt2": {
+    "bank": "7e1577dd4c258577",
+    "event": "Play_HouYi_VO_Skill_B",
+    "media": 505913907,
+    "sha256": "b0c9e7f0163c4b361bcf91ac4ac1cc43c6d039693191730ceabd492a72bcb4c1",
+    "samples": 41216
   },
   "voice-169-r": {
     "bank": "7e1577dd4c258577",
@@ -811,12 +832,26 @@
     "sha256": "3f024bbf066ec2ccdd8e3046b6c3e03f61e23454f85764c830802a0c4428aeab",
     "samples": 50774
   },
+  "voice-169-r-alt2": {
+    "bank": "7e1577dd4c258577",
+    "event": "Play_HouYi_VO_Skill_C",
+    "media": 782896750,
+    "sha256": "97f877fdf793360aa139e207a3c4ee65245247997899402d738402595c783893",
+    "samples": 51456
+  },
   "voice-169-death": {
     "bank": "7e1577dd4c258577",
     "event": "Play_HouYi_VO_Dead",
     "media": 586490576,
     "sha256": "bced1a8a3c50e42a37234b20fc5d28323cba571ef8043cb453f39b1144feca16",
     "samples": 85590
+  },
+  "voice-169-death-alt2": {
+    "bank": "7e1577dd4c258577",
+    "event": "Play_HouYi_VO_Dead",
+    "media": 167971384,
+    "sha256": "3d16adee240c906bc30102b5bd6a90bbb419798ed2ed5a212b427edae0263ce9",
+    "samples": 66304
   },
   "voice-142-e": {
     "bank": "b60ffcbae4dcf564",
@@ -825,12 +860,40 @@
     "sha256": "c0d19334f478e982d1d872bf073bf8584a5a2914a2fd8709961e4378be836cd2",
     "samples": 107264
   },
+  "voice-142-e-alt2": {
+    "bank": "b60ffcbae4dcf564",
+    "event": "Play_MeiLin_VO_Skill_B",
+    "media": 369181449,
+    "sha256": "10620933a6d987b029cc1f2bbe84872bead961fca218cbab3b0a03e3fcb5ea43",
+    "samples": 148224
+  },
   "voice-142-r": {
     "bank": "b60ffcbae4dcf564",
     "event": "Play_MeiLin_VO_Skill_C",
     "media": 334758028,
     "sha256": "e97759b2035732fbeb7eddd851d1b9bcb5a4b6e7e93014cd05ce568fda98c725",
     "samples": 35243
+  },
+  "voice-142-r-alt2": {
+    "bank": "b60ffcbae4dcf564",
+    "event": "Play_MeiLin_VO_Skill_C",
+    "media": 43404769,
+    "sha256": "5872965e046775ab47200e18e01d58ee22d2bdb5f7c426e12eba572d90a24967",
+    "samples": 49750
+  },
+  "voice-142-r-alt3": {
+    "bank": "b60ffcbae4dcf564",
+    "event": "Play_MeiLin_VO_Skill_C",
+    "media": 145197445,
+    "sha256": "6f9bc74b2cf5eda8f3dbcd878f1177c6bfc5d31423aaa434d6b698f3c3394254",
+    "samples": 51456
+  },
+  "voice-142-r-alt4": {
+    "bank": "b60ffcbae4dcf564",
+    "event": "Play_MeiLin_VO_Skill_C",
+    "media": 355822102,
+    "sha256": "cd46a4edb170855ddd93d237dbe9ed78f92b2d430efa3a312bf85df41d26ec04",
+    "samples": 40022
   },
   "voice-538-q": {
     "bank": "8773899135c7a886",
@@ -839,12 +902,26 @@
     "sha256": "8d6854a763ee00d0d4ecad1fb01f6b953366dee3dd8f88e9c7e2d412f68edc01",
     "samples": 55382
   },
+  "voice-538-q-alt2": {
+    "bank": "8773899135c7a886",
+    "event": "Play_YunYing_VO_Skill_A",
+    "media": 352588281,
+    "sha256": "75b8430881e9685617f0154bb83d145155e89a75c8ceaa61250df0032391a8d6",
+    "samples": 53675
+  },
   "voice-538-e": {
     "bank": "8773899135c7a886",
     "event": "Play_YunYing_VO_Skill_B",
     "media": 122589759,
     "sha256": "f61d26f9a83be0e34a8104e91f3f17348028d39996181a2807bbdaa4b4d1e1fa",
     "samples": 69376
+  },
+  "voice-538-e-alt2": {
+    "bank": "8773899135c7a886",
+    "event": "Play_YunYing_VO_Skill_B",
+    "media": 415314147,
+    "sha256": "3529098369a655a6218dae9c39c2dfa76b87f60847c0de49d3a9b703ca2cb19f",
+    "samples": 57942
   },
   "voice-538-r": {
     "bank": "8773899135c7a886",
@@ -873,6 +950,20 @@
     "media": 46522190,
     "sha256": "1c62f4a9587ca6b7c3532ca333b13ea6c9a22ecba4fc0116adea9ca2d7e5cc82",
     "samples": 61355
+  },
+  "voice-538-kill-alt2": {
+    "bank": "8773899135c7a886",
+    "event": "Play_YunYing_VO_Kill",
+    "media": 799486249,
+    "sha256": "8a34988c940e00652cf4d1e8b334e287e47ac71e82369dac78c96db487252a45",
+    "samples": 69035
+  },
+  "voice-538-kill-alt3": {
+    "bank": "8773899135c7a886",
+    "event": "Play_YunYing_VO_Kill",
+    "media": 905089282,
+    "sha256": "0910632ed0b4ca2c53de2a76421c19360d2eb1e0fc78a4a178f9dba7e8eca057",
+    "samples": 66816
   },
   "voice-538-first": {
     "bank": "8773899135c7a886",
@@ -916,6 +1007,13 @@
     "sha256": "c7be8111820a57a8c4a87ebbc125cb4d4f4205c12d6c7e8b6826c758e4855d7b",
     "samples": 102486
   },
+  "voice-538-tp-alt2": {
+    "bank": "8773899135c7a886",
+    "event": "Play_YunYing_VO_tp",
+    "media": 921476621,
+    "sha256": "5121a4fd712bdef4cce8b6cc888495b4a74c3204c97f5d877f519a22da9ea288",
+    "samples": 57942
+  },
   "voice-110-start": {
     "bank": "78e07542eab1482c",
     "event": "Play_Garuda_VO_Start",
@@ -929,6 +1027,20 @@
     "media": 319017613,
     "sha256": "68a671f41838a9df68552edce6d3d3b76b40ed6aa037a42627c33e2713ce0c2a",
     "samples": 135424
+  },
+  "voice-110-death-alt2": {
+    "bank": "78e07542eab1482c",
+    "event": "Play_Garuda_VO_Death",
+    "media": 201221026,
+    "sha256": "dfcd9727584b37343572abeeec8c55bd842c7233c66ce700bcf7ce11f86fa1d2",
+    "samples": 52992
+  },
+  "voice-110-death-alt3": {
+    "bank": "78e07542eab1482c",
+    "event": "Play_Garuda_VO_Death",
+    "media": 773733481,
+    "sha256": "d396208807b1d9b9a67611c4dd6b8677d6b9a5a289e652e300f08820e31ec8c8",
+    "samples": 72790
   },
   "voice-110-revive": {
     "bank": "78e07542eab1482c",
@@ -944,12 +1056,33 @@
     "sha256": "b45ba0a54c62fcb8cea5a15d3735afe781a678c957e4ae50796e94ba44a374f5",
     "samples": 97536
   },
+  "voice-110-r-alt2": {
+    "bank": "78e07542eab1482c",
+    "event": "Play_Garuda_VO_SkillC_1",
+    "media": 329431529,
+    "sha256": "37e2d3ecafb465c300baa06e9004e6953d3c2041b6334d15c624111a1bd1317a",
+    "samples": 81323
+  },
   "voice-110-burst": {
     "bank": "78e07542eab1482c",
     "event": "Play_Garuda_VO_SkillC_2",
     "media": 329363450,
     "sha256": "4c0882a5c670c6576ff55411042916176768dd130677e8bbb7d2b3728c18c6b7",
     "samples": 54016
+  },
+  "voice-110-burst-alt2": {
+    "bank": "78e07542eab1482c",
+    "event": "Play_Garuda_VO_SkillC_2",
+    "media": 682395691,
+    "sha256": "cf18ebcc01483e975e4bddb88475f0c7be091fcfa9133df859334f215efb0c4b",
+    "samples": 55382
+  },
+  "voice-110-burst-alt3": {
+    "bank": "78e07542eab1482c",
+    "event": "Play_Garuda_VO_SkillC_2",
+    "media": 748368289,
+    "sha256": "0ac50084eadecb9834bd32dc6d3a0c8d70d5b203a8312111ec0fd04048814292",
+    "samples": 58112
   },
   "voice-110-first": {
     "bank": "78e07542eab1482c",
@@ -1000,12 +1133,47 @@
     "sha256": "55ced1518288422bd83c232c040e75335f038ede2f1a490edaec54ac02fffbc7",
     "samples": 128086
   },
+  "voice-537-revive-alt2": {
+    "bank": "2eb62ee57c48612f",
+    "event": "Play_DiFanLuo_VO_Revive",
+    "media": 632125368,
+    "sha256": "8456e2b90cb7d7005aeaa6972a21b6d4cde1405b54b5f4088ac82327852d9a45",
+    "samples": 136619
+  },
   "voice-537-q": {
     "bank": "2eb62ee57c48612f",
     "event": "Play_DiFanLuo_VO_Skill_A",
     "media": 169143008,
     "sha256": "4ea24fcc91e451af06e0f3968d4a7fe484a35e4f270da03a65e801f12eeb3593",
     "samples": 37974
+  },
+  "voice-537-q-alt2": {
+    "bank": "2eb62ee57c48612f",
+    "event": "Play_DiFanLuo_VO_Skill_A",
+    "media": 29544522,
+    "sha256": "154bb0cae00376f56b6a7d1e830f70136bc1a522cef2d9b4207ffefcb2c840a8",
+    "samples": 35414
+  },
+  "voice-537-q-alt3": {
+    "bank": "2eb62ee57c48612f",
+    "event": "Play_DiFanLuo_VO_Skill_A",
+    "media": 90814761,
+    "sha256": "5f6b95473a5071cf0dfae02819604f8e63c5326c269390aa47baeffadfd80426",
+    "samples": 47531
+  },
+  "voice-537-q-alt4": {
+    "bank": "2eb62ee57c48612f",
+    "event": "Play_DiFanLuo_VO_Skill_A",
+    "media": 524598956,
+    "sha256": "14fa467d067fd2cd89ddd2b33519ac257d7dfc8312dcac0b49e8feba8e8172ce",
+    "samples": 36608
+  },
+  "voice-537-q-alt5": {
+    "bank": "2eb62ee57c48612f",
+    "event": "Play_DiFanLuo_VO_Skill_A",
+    "media": 710656639,
+    "sha256": "5297b4b84050e4c2c79cd88f87edf7e08ad7abd5626394a1a05e43995f9ee4d5",
+    "samples": 49067
   },
   "voice-537-e": {
     "bank": "2eb62ee57c48612f",
@@ -1014,12 +1182,68 @@
     "sha256": "bdbfe4df0e99226603b6689b79c27a2effdd404010901b4963596bd3f5614fb1",
     "samples": 44459
   },
+  "voice-537-e-alt2": {
+    "bank": "2eb62ee57c48612f",
+    "event": "Play_DiFanLuo_VO_Skill_B",
+    "media": 196630800,
+    "sha256": "f1e33238abec3f864c0db5c8583e91eae91a800763a4ce717b8651cf23bc9f00",
+    "samples": 64768
+  },
+  "voice-537-e-alt3": {
+    "bank": "2eb62ee57c48612f",
+    "event": "Play_DiFanLuo_VO_Skill_B",
+    "media": 550006753,
+    "sha256": "07999738a0cc96c46d935c47b9f3de11947f8f75939f8a4a0cbe9b0cbbd25b3b",
+    "samples": 45142
+  },
+  "voice-537-e-alt4": {
+    "bank": "2eb62ee57c48612f",
+    "event": "Play_DiFanLuo_VO_Skill_B",
+    "media": 633755897,
+    "sha256": "6785dec604864c9563fc49666f904d328ebd94b6c84c5c401a546cd05f1ed846",
+    "samples": 44800
+  },
+  "voice-537-e-alt5": {
+    "bank": "2eb62ee57c48612f",
+    "event": "Play_DiFanLuo_VO_Skill_B",
+    "media": 731390564,
+    "sha256": "057d14924358d701da2627994e7477c73ce0baee1b299e34993a12ece569c60f",
+    "samples": 71595
+  },
   "voice-537-r": {
     "bank": "2eb62ee57c48612f",
     "event": "Play_DiFanLuo_VO_Skill_C",
     "media": 501062724,
     "sha256": "1a0a390dd28c90c821b1e0f85a6c01fd4fa7183128c53ee1c6826f13ac07ff9f",
     "samples": 61184
+  },
+  "voice-537-r-alt2": {
+    "bank": "2eb62ee57c48612f",
+    "event": "Play_DiFanLuo_VO_Skill_C",
+    "media": 404316833,
+    "sha256": "a3bd0ee97390046fb534005d23ed89a8d1f9591fb505734fd5c68612b3d6e48d",
+    "samples": 56064
+  },
+  "voice-537-r-alt3": {
+    "bank": "2eb62ee57c48612f",
+    "event": "Play_DiFanLuo_VO_Skill_C",
+    "media": 617873199,
+    "sha256": "1a89ffe529986b1248eea24274c578c3e71a8b5086ed3c1291fa532ac158d008",
+    "samples": 71766
+  },
+  "voice-537-r-alt4": {
+    "bank": "2eb62ee57c48612f",
+    "event": "Play_DiFanLuo_VO_Skill_C",
+    "media": 944354209,
+    "sha256": "65bd15e5ff685f61d1b49a22ca48e1cd9d2b349cac7b7653da2be0959d3e518e",
+    "samples": 132182
+  },
+  "voice-537-r-alt5": {
+    "bank": "2eb62ee57c48612f",
+    "event": "Play_DiFanLuo_VO_Skill_C",
+    "media": 967704150,
+    "sha256": "6fc45adcfd92fbe19b8399859683eb62de523a100950b9d6842cf9ea0f68c8ed",
+    "samples": 70571
   },
   "voice-537-kill": {
     "bank": "2eb62ee57c48612f",
@@ -1042,6 +1266,34 @@
     "sha256": "52ff18367864360ad89bd319e11febf15d51a2a89e18dd898ca667a4dd05ebbe",
     "samples": 42070
   },
+  "voice-537-legacy-q-alt2": {
+    "bank": "2eb62ee57c48612f",
+    "event": "Play_DiFanLuoBS_VO_Skill_A",
+    "media": 45268437,
+    "sha256": "aa113711b431f44bbea283a31540eeca33dfa18f111efe38eee30c0162f2e024",
+    "samples": 52651
+  },
+  "voice-537-legacy-q-alt3": {
+    "bank": "2eb62ee57c48612f",
+    "event": "Play_DiFanLuoBS_VO_Skill_A",
+    "media": 441569247,
+    "sha256": "43ea8ca19638612d6165a85bac01de85effc555e0bfe1950f73a5d9f540f3989",
+    "samples": 58112
+  },
+  "voice-537-legacy-q-alt4": {
+    "bank": "2eb62ee57c48612f",
+    "event": "Play_DiFanLuoBS_VO_Skill_A",
+    "media": 617706772,
+    "sha256": "9c00a9bd60726f37e99098dba794c51207da78b5fb61c82677262a21c8015453",
+    "samples": 42070
+  },
+  "voice-537-legacy-q-alt5": {
+    "bank": "2eb62ee57c48612f",
+    "event": "Play_DiFanLuoBS_VO_Skill_A",
+    "media": 827826902,
+    "sha256": "89949af89359a7b2f52bc3bd8501a6cffe73592af9df98ee13e1e52dc7812553",
+    "samples": 43435
+  },
   "voice-537-legacy-e": {
     "bank": "2eb62ee57c48612f",
     "event": "Play_DiFanLuoBS_VO_Skill_B",
@@ -1049,26 +1301,96 @@
     "sha256": "71106155e5ab9155442c6097e0119a2d21c27a3762be28913cf05dbc79e9d23b",
     "samples": 54016
   },
+  "voice-537-legacy-e-alt2": {
+    "bank": "2eb62ee57c48612f",
+    "event": "Play_DiFanLuoBS_VO_Skill_B",
+    "media": 354709971,
+    "sha256": "d8f4c027ff1a379f97ddac849a49d1bb3f0a440cdc9125822213a2a44523680c",
+    "samples": 71083
+  },
+  "voice-537-legacy-e-alt3": {
+    "bank": "2eb62ee57c48612f",
+    "event": "Play_DiFanLuoBS_VO_Skill_B",
+    "media": 552928554,
+    "sha256": "3c8305dd8fbd7eaebfc95410e020ec7ec38183b9f0e84faa9e9cecfaadcea6b1",
+    "samples": 52651
+  },
+  "voice-537-legacy-e-alt4": {
+    "bank": "2eb62ee57c48612f",
+    "event": "Play_DiFanLuoBS_VO_Skill_B",
+    "media": 910327720,
+    "sha256": "5fb272a444f3a67a4dd7b93da9be05de03b4765d16da5009a27dc01a5e1cdc4f",
+    "samples": 51627
+  },
+  "voice-537-legacy-e-alt5": {
+    "bank": "2eb62ee57c48612f",
+    "event": "Play_DiFanLuoBS_VO_Skill_B",
+    "media": 1058574351,
+    "sha256": "c9f1ebfc54d02fe54cd55ec09a54b1a67152f1826686ea681ff14da3edde5038",
+    "samples": 78592
+  },
   "voice-105-select": {
-    "bank": "09d414f43b88c5e0",
-    "event": "Play_Showcase_VO_LianPo",
+    "bank": "7ac6c92ce83e7cb8",
+    "event": 4217191742,
     "media": 149829439,
     "sha256": "d6fc0f7a443b5ec3bd2090ec0bbd7afae116d46a4e16466996747d09403d33cf",
     "samples": 76032
   },
+  "voice-105-select-alt2": {
+    "bank": "7ac6c92ce83e7cb8",
+    "event": 4217191742,
+    "media": 107885031,
+    "sha256": "ff22c61aa29d6eb80bdc2e4cddfa24b579129f91cf4152605baf4a1a341c8cb4",
+    "samples": 112726
+  },
+  "voice-105-select-alt3": {
+    "bank": "7ac6c92ce83e7cb8",
+    "event": 4217191742,
+    "media": 1033320104,
+    "sha256": "42538c9b6a9be83abd1a0d6e343c0a904fc5e28c043f482718db4e9b868dba5d",
+    "samples": 104534
+  },
   "voice-169-select": {
-    "bank": "7e1577dd4c258577",
-    "event": "Play_Showcase_VO_HouYi",
-    "media": 782896750,
-    "sha256": "97f877fdf793360aa139e207a3c4ee65245247997899402d738402595c783893",
-    "samples": 51456
+    "bank": "7ac6c92ce83e7cb8",
+    "event": 394863227,
+    "media": 255010709,
+    "sha256": "5c9381576498bd2ff4a39d221465b456b8d18b26eddb073619f1299a2220be0b",
+    "samples": 108118
+  },
+  "voice-169-select-alt2": {
+    "bank": "7ac6c92ce83e7cb8",
+    "event": 394863227,
+    "media": 514719722,
+    "sha256": "52823062c3dd38261848879778493fe581116e253e8168a7a42768879bd26e40",
+    "samples": 79958
+  },
+  "voice-169-select-alt3": {
+    "bank": "7ac6c92ce83e7cb8",
+    "event": 394863227,
+    "media": 565719543,
+    "sha256": "df0e94bc5ef238b90be4e8a8f8846df0bd51afddcadfdb4a1861e13574772b9c",
+    "samples": 94976
   },
   "voice-142-select": {
-    "bank": "b60ffcbae4dcf564",
-    "event": "Play_Showcase_VO_AnQiLa",
+    "bank": "7ac6c92ce83e7cb8",
+    "event": 3702511763,
     "media": 674569767,
     "sha256": "1e6f1198ac340b26e6267e3b538962dd38a838a00f1fe3ae7dba7147b05be001",
     "samples": 129280
+  },
+  "voice-142-select-alt2": {
+    "bank": "7ac6c92ce83e7cb8",
+    "event": 3702511763,
+    "media": 161504763,
+    "sha256": "4eb9d37f4e9929ebe7cd9174bd1de7a6336d9d655a6f48e16c920ca6a405eee2",
+    "samples": 101120
+  },
+  "voice-142-select-alt3": {
+    "bank": "7ac6c92ce83e7cb8",
+    "event": 3702511763,
+    "media": 658759591,
+    "sha256": "5852b0f4060aae6a13d6b312a8e97d98f3154bd0ab707714bf5969833c6fe313",
+    "samples": 88832
   },
   "537-legacy-attack": {
     "bank": "7e38d534ac090bc2",
