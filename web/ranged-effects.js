@@ -8,9 +8,8 @@ const parts={
   109:['heart','soul-blast'],184:['note','earworm'],
   118:['time','lane-blue'],112:['bullet','lane-red']
 }
-export async function rangedEffects(scene,game,camera){
-  const ids=game.heroes.map(u=>u.hero.id).filter(id=>parts[id])
-  if(!ids.length)return null
+export async function rangedPools(scene,ids){
+  if(!ids.length)return {}
   const loader=new T.TextureLoader(),pools={}
   const data=await fetch('assets/ranged.json').then(r=>r.json())
   await Promise.all(ids.map(async id=>{
@@ -18,6 +17,17 @@ export async function rangedEffects(scene,game,camera){
     const map=await loader.loadAsync('assets/'+texture+'.png')
     pools[id]=effectPool(scene,data[key],map,id===109?{transparent:false,depthWrite:true}:{blending:T.AdditiveBlending})
   }))
+  return pools
+}
+
+export function previewProjectile(scene,id){
+  if(parts[id])return rangedPools(scene,[id]).then(pools=>pools[id])
+}
+
+export async function rangedEffects(scene,game,camera){
+  const ids=game.heroes.map(u=>u.hero.id).filter(id=>parts[id])
+  if(!ids.length)return null
+  const pools=await rangedPools(scene,ids)
   const axis=new T.Vector3(1,0,0),dir=new T.Vector3()
   return (visible,aspect)=>{
     for(const shot of game.shots){

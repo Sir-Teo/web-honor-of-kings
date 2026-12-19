@@ -2,7 +2,8 @@ import {swingRelease} from './attack-motion.js'
 // Release frame, final sample, forward offset, lateral offset and height.
 // Estimated from hand bones and weapon extension in the APK battle rigs,
 // including the field's 1.25 scale. The two bow stances share a draw time.
-const launches={
+export const launches={
+  110:[[7,42,1.12,-.21,2.05],[5,38,.94,.24,2.21],[7,44,.57,0,2.03]],
   142:[[8,37,.65,-.02,1.43],[10,37,.77,-.08,1.27],[8,37,.85,.21,1.23]],
   169:[[6,35,.83,-.07,2.26],[6,35,1,.01,2.16]],
   174:[[4,43,.88,.11,2.05],[4,43,.69,.03,1.7],[4,43,.8,-.19,1.84],[4,47,1.1,.44,2.02]],
@@ -15,7 +16,7 @@ const launches={
 }
 
 // Consort Yu extends both hands in Atk4. The second bolt leaves her right hand.
-const rightBolt=[4,47,1.18,-.2,1.85]
+export const rightBolt=[4,47,1.18,-.2,1.85]
 export function rangedShot(shot,delay=0){
   const {u}=shot
   const origin=shot.dryad?rightBolt:launches[u.hero.id][Number(u.action.at(-1))-1]

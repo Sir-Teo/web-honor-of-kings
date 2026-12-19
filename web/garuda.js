@@ -1,3 +1,4 @@
+import {launches} from './ranged.js'
 import {swingRelease} from './attack-motion.js'
 import {controlDuration} from './boots.js'
 import {basicHit} from './weapons.js'
@@ -58,11 +59,9 @@ export function scatter(g,u){
 }
 
 export const featherPower=(u,power)=>120+Math.round(120*(u.level-1)/14)+power+.35*(u.magic||0)
-// Release sample, last sample and local hand coordinates at battle scale.
-const hands=[[7,42,1.12,-.21,2.05],[5,38,.94,.24,2.21],[7,44,.57,0,2.03]]
 export function keenFeathers(g,u,power){
   const damage=featherPower(u,power),roll=u.weaponRoll
-  const hand=hands[u.swing]
+  const hand=launches[110][u.swing]
   const release=g.time+(u.busy-g.time)*hand[0]/hand[1]
   swingRelease(u,release)
   g.feathers.push({x:u.x,y:u.y,v:u.face,u,life:u.life,left:11,release,hand,seen:new Set(),
