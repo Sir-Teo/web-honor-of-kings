@@ -3,8 +3,22 @@ const assert=require('node:assert/strict')
 async function run(){
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
-    for(const [width,height,hasTouch] of [[1280,720,false],[360,780,true],[740,320,true]]){
+    for(const [width,height,hasTouch,canvas] of [[1280,720,false],[360,780,true],[740,320,true],[844,390,true,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
+      if(canvas)await p.addInitScript(()=>{
+        const draw=CanvasRenderingContext2D.prototype.drawImage
+        window.drawn=new Set()
+        CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
+          if(image.src?.includes('assets/kaizer-'))this.canvas.effect=image.src
+          if(this.canvas.id==='overlay'&&image.effect)window.drawn.add(image.effect.split('/').pop())
+          return draw.call(this,image,...args)
+        }
+        const original=HTMLCanvasElement.prototype.getContext
+        HTMLCanvasElement.prototype.getContext=function(type,...args){
+          if(this.id==='world'&&type.startsWith('webgl'))return null
+          return original.call(this,type,...args)
+        }
+      })
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
@@ -13,12 +27,17 @@ async function run(){
       const cast=i=>hasTouch?press('.spell.s'+i):p.keyboard.press('qer'[i])
       await p.route('**/field.js',async route=>{
         const response=await route.fetch()
-        const body=(await response.text()).replace('renderer.render(scene,camera)','window.actor=models.get(player);renderer.render(scene,camera)')
+        const body=(await response.text()).replace('renderer.render(scene,camera)','window.actor=models.get(player);window.drawTime=game.time;window.parts=scene.children.filter(m=>m.visible).map(m=>m.name);renderer.render(scene,camera)')
         await route.fulfill({response,body})
       })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await press('.roster button:has-text("Kaizer")')
+      const icons=async selector=>{
+        for(const name of ['blade','arc','burst'])
+          await p.waitForFunction(src=>document.querySelector(src)?.naturalWidth===128,selector+' img[src$="kaizer-'+name+'.png"]')
+      }
+      await icons('.skills')
       await press('.skills button[title="Invincible Warrior"]')
       await p.waitForTimeout(1100)
       await press('.skills button[title="Blade Tempest"]')
@@ -31,13 +50,44 @@ async function run(){
             Object.assign(this.heroes[5],{x:55,y:50,hp:10000,max:10000})
           }
           if(!window.freeze)tick.call(this,dt)
+          const stage=window.stage
+          if(stage==='charging'&&this.player.summoning-this.time>.1&&this.player.summoning-this.time<.5)window.freeze=true
+          if(stage&&this.fx.some(f=>f.kaizer===stage&&this.time-f.start>=.09))window.freeze=true
           if(window.capture&&this.player.blade?.x>52)window.freeze=true
         }
       })
       await press('.confirm button')
       await p.waitForSelector('#score b')
+      await icons('.spell')
       if(!hasTouch)await p.mouse.move(width*.6,height*.5)
+      const stage=name=>p.evaluate(name=>{window.stage=name;window.freeze=false},name)
+      const verify=async(name,...meshes)=>{
+        await p.waitForFunction(()=>window.freeze&&window.drawTime===game.time)
+        const parts=await p.evaluate(()=>window.parts)
+        for(const mesh of meshes)assert.ok(parts.includes(mesh),name+' missing '+mesh)
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/kaizer-'+name+width+'.jpg'})
+      }
+      if(canvas){
+        await stage('slash')
+        await cast(1)
+        await p.waitForFunction(()=>window.freeze&&drawn.has('kaizer-arc.png'))
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/kaizer-canvas.jpg'})
+        await stage(null)
+        await p.waitForFunction(()=>game.time>game.player.busy)
+        await stage('transform')
+        await cast(2)
+        await p.waitForFunction(()=>window.freeze&&drawn.has('kaizer-burst.png'))
+        assert.deepEqual(errors,[])
+        await p.close()
+        console.log('Kaizer Canvas fallback passed',width,height)
+        continue
+      }
+      await stage('charging')
       await cast(2)
+      await verify('charging','yuanhuan_cpmj_3g_007','yuanhuan_cpmj_3g_006','other_bo_50_1')
+      await stage('transform')
+      await verify('transform','yuanhuan_cpmj_3g_009','Plane_a_0002')
+      await stage(null)
       await p.waitForFunction(()=>window.actor?.suit.visible)
       await p.evaluate(()=>window.capture=true)
       await cast(0)
@@ -45,7 +95,12 @@ async function run(){
       if(process.env.CAPTURE)await p.screenshot({path:'.work/kaizer'+width+'.jpg'})
       await p.evaluate(()=>window.capture=window.freeze=false)
       await p.waitForFunction(()=>game.player.brand>game.time&&!actor.blades[1].visible)
+      await stage('slash')
       await cast(1)
+      await verify('slash','Mokai_a_0001','Plane_a_0002')
+      await stage('launch')
+      await verify('launch','Mokai_a_0001','Plane_a_0002')
+      await stage(null)
       await p.waitForSelector('#attack.empowered')
       await p.waitForFunction(()=>game.heroes[5].launchedUntil>game.time&&game.time>=game.player.busy)
       if(hasTouch)await press('#attack')

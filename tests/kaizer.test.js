@@ -82,3 +82,31 @@ test('Max rank armor blocks 120 per hit and adds 200 attack',()=>{
   g.attack(u,a)
   assert.equal(g.shots.at(-1).damage,(u.atk+200)*1.5)
 })
+
+test('Blade Tempest tracks both impacts and Invincible Warrior pulses follow Kaizer',()=>{
+  const {g,u,advance}=arena()
+  const effects=[]
+  const effect=g.effect.bind(g)
+  g.effect=(...args)=>{
+    const f=effect(...args)
+    effects.push(f)
+    return f
+  }
+  g.cast(u,1,east)
+  advance(10)
+  u.y=51
+  advance(32)
+  const swings=effects.filter(f=>f.kaizer)
+  assert.deepEqual(swings.map(f=>f.kaizer),['slash','launch'])
+  assert.deepEqual(swings.map(f=>f.end),[{x:55,y:50},{x:55,y:51}])
+  g.cast(u,2)
+  advance(55)
+  assert.ok(u.summoning>g.time)
+  advance(10)
+  u.y=52
+  advance(480)
+  const pulses=effects.filter(f=>f.kaizer==='pulse')
+  assert.equal(effects.find(f=>f.kaizer==='transform').p.y,51)
+  assert.equal(pulses.length,16)
+  assert.ok(pulses.every(f=>f.p.y===52&&f.r===4))
+})

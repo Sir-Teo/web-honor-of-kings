@@ -27,9 +27,9 @@ export function castKaizer(g,u,i,{start,v,shift,hit,color,restore}){
     for(const delay of [.08,.35])g.later(u,delay,()=>{
       const foes=g.enemies(u,5).filter(e=>unit(e)&&(e.x-u.x)*v.x+(e.y-u.y)*v.y>=0&&
         Math.abs((e.x-u.x)*v.y-(e.y-u.y)*v.x)<3)
-      g.effect('line',u,shift(u,v,5),color,.25,3)
-      const power=(tempestDamage(rank,bonus))*(foes.length===1?1.5:1)
       const launch=delay>.1
+      g.effect('line',u,shift(u,v,5),color,.25,3).kaizer=launch?'launch':'slash'
+      const power=(tempestDamage(rank,bonus))*(foes.length===1?1.5:1)
       for(const e of foes){
         if(e.immune>g.time||!hit(e,1,launch?1:0,0,false,power))continue
         if(launch&&e.hp&&!(e.indomitable>g.time)){
@@ -46,11 +46,11 @@ export function castKaizer(g,u,i,{start,v,shift,hit,color,restore}){
     u.armorUntil=g.time+8
     u.armorHealth=500+rank*250
     u.hp+=u.armorHealth;u.max+=u.armorHealth
-    const pulse=damage=>{
-      g.effect('ring',u,u,color,.4,4)
+    const pulse=(damage,style='pulse')=>{
+      g.effect('ring',u,u,color,.4,4).kaizer=style
       for(const e of g.enemies(u,4))if(unit(e))g.hurt(u,e,damage,true,false,false,u.hero.skills[2][0])
     }
-    pulse(250+rank*125+.25*bonus)
+    pulse(250+rank*125+.25*bonus,'transform')
     const burn=50+rank*25+.16*(bonus+armorAttack(u,g.time))
     for(let j=1;j<=16;j++)g.later(u,j*.5,()=>pulse(burn))
   })
