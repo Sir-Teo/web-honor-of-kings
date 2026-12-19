@@ -65,3 +65,30 @@ test('matchup at each level uses player plans and default bot upgrades independe
     }
   }
 })
+
+test('planned equipment matches battle stats and skills at each purchase without editing saved builds',async()=>{
+  const {levelUnit,plannedSkills}=await import('../web/skill-preview.js')
+  const {buildFor,indexOf,refreshGear}=await import('../web/equipment.js')
+  const {skillDetails}=await import('../web/skill-details.js')
+  for(const h of heroes){
+    const settings={arcana:{},builds:{[h.id]:buildFor(h).reverse()}}
+    const saved=structuredClone(settings)
+    const g=new Match(h,settings),u=g.player
+    u.level=15
+    u.ranks=[6,6,3]
+    const plan=buildFor(h,settings.builds,u.common)
+    for(let count=0;count<=6;count++){
+      u.bag=plan.slice(0,count).map(indexOf)
+      refreshGear(u)
+      const preview=levelUnit(h,settings,15,count,u.common)
+      for(const key of ['bag','max','maxMana','bonus','atk','speed','magic','haste']){
+        assert.deepEqual(preview[key],u[key],h.name+' '+key)
+      }
+      for(const [i,row] of plannedSkills(preview).slice(0,3).entries()){
+        assert.equal(row.cooldown,g.cooldown(u,i))
+        assert.deepEqual(row.details,skillDetails(u,i,0))
+      }
+    }
+    assert.deepEqual(settings.builds,saved.builds)
+  }
+})

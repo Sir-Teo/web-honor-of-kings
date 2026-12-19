@@ -2,7 +2,7 @@ import {skillOrder} from './skill-order.js'
 import {skillCooldown} from './skill-cooldown.js'
 import {skillDetails} from './skill-details.js'
 import {pageFor,bonuses} from './arcana.js'
-import {refreshGear} from './equipment.js'
+import {buildFor,indexOf,refreshGear} from './equipment.js'
 import {shadowCooldown} from './gao.js'
 
 function previewUnit(hero,settings,withArcana){
@@ -13,12 +13,24 @@ function previewUnit(hero,settings,withArcana){
 
 // Recompute at the selected hero level, even when the skill itself has
 // not gained a rank since an earlier level.
-export function levelSkills(hero,settings,level){
+export function levelUnit(hero,settings,level,count=0,common){
   const u=previewUnit(hero,settings,true)
   const order=skillOrder(hero,settings)
   u.level=level
+  u.common=common
+  u.skillOrder=order
   for(const i of order.slice(0,level))u.ranks[i]++
+  if(count)u.bag=buildFor(hero,settings.builds,common).slice(0,count).map(indexOf)
   refreshGear(u)
+  return u
+}
+
+export function levelSkills(hero,settings,level,count=0,common){
+  return plannedSkills(levelUnit(hero,settings,level,count,common))
+}
+
+export function plannedSkills(u){
+  const {hero,skillOrder:order}=u
   const skills=u.ranks.map((rank,i)=>({
     rank,unlock:order.indexOf(i)+1,cooldown:rank?skillCooldown(u,i,0):null,
     details:skillDetails(u,i,0)
