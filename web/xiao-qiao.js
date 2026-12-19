@@ -27,6 +27,7 @@ export function castQiao(g,u,i,{v,range,shift,hit}){
   if(i===1){
     const center=shift(u,v,range)
     const wind=g.effect('whirlwind',center,center,'#ffadeb',.3,spec.width)
+    g.warn(u,center,spec.width,wind.duration)
     g.later(u,wind.duration,()=>{
       // A canceled cast only draws the warning. Start the vortex on the hit tick.
       wind.active=true

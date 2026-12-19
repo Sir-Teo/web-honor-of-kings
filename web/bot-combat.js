@@ -1,3 +1,5 @@
+import {escapeHeading} from './river-team.js'
+import {inSight} from './vision.js'
 import {covered} from './structures.js'
 import {barrageReady} from './luban.js'
 import {afterglow,shape} from './aim.js'
@@ -125,4 +127,31 @@ export function leadAim(g,u,v,i,d){
   }
   if(distance<.01)return
   return {x:(point.x-u.x)/distance,y:(point.y-u.y)/distance,distance}
+}
+
+// Only react to an opposing warning visible on the ground. Measure the
+// reaction delay from first sight, including for late arrivals at the fight.
+export function evadeSpell(g,u,dt){
+  if(!g.warnings.length){u.evading=null;return false}
+  let danger
+  for(const w of g.warnings){
+    if(w.team===u.team||u.invulnerable>w.at||u.recall&&u.recall<w.at)continue
+    const distance=Math.hypot(w.x-u.x,w.y-u.y)
+    if(distance>w.radius+3||!inSight(g,w,u.team)){w.seen.delete(u);continue}
+    if(!w.seen.has(u))w.seen.set(u,g.time)
+    if(g.time-w.seen.get(u)<.15||distance>w.radius+.5)continue
+    if(distance+(w.at-g.time)*u.speed<w.radius)continue
+    if(!danger||w.at<danger.at)danger=w
+  }
+  if(!danger){u.evading=null;return false}
+  if(Math.hypot(danger.x-u.x,danger.y-u.y)>danger.radius+.12)return true
+  if(u.evading?.zone!==danger||u.evading.check<=g.time){
+    const unsafe=p=>unsupported(g,u,p.x,p.y)||g.warnings.some(w=>
+      w!==danger&&w.team!==u.team&&w.seen.has(u)&&Math.hypot(p.x-w.x,p.y-w.y)<=w.radius)
+    const heading=escapeHeading(u,null,danger,unsafe)
+    u.evading={zone:danger,heading,check:g.time+.2}
+  }
+  if(!u.evading.heading)return false
+  g.walk(u,u.evading.heading,dt)
+  return true
 }

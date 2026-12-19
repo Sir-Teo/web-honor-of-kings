@@ -1,3 +1,4 @@
+import {evadeSpell} from '../web/bot-combat.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
@@ -161,4 +162,45 @@ test('a blink, a stop, or a sudden change of direction discards the previous hea
     const angle=Math.atan2(e.y-u.y,e.x-u.x)
     assert.ok(Math.abs(u.oak.v.y-Math.sin(angle))<1e-8,action)
   }
+})
+
+test('bots react to Frigid Prison after a delay and stay outside until it lands',()=>{
+  const {g,u,e}=duel(166)
+  Object.assign(e,{x:45,y:50,hero:heroes.find(h=>h.id===152),ranks:[1,1,1],mana:500})
+  Object.assign(u,{x:51,y:50,busy:90,range:10})
+  g.defend=()=>{}
+  assert.ok(g.cast(e,1,{x:1,y:0,distance:6}))
+  for(let i=0;i<4;i++)g.tick(1/30)
+  assert.equal(u.x,51)
+  assert.equal(u.y,50)
+  for(let i=0;i<22;i++)g.tick(1/30)
+  assert.ok(Math.hypot(u.x-51,u.y-50)>3.5)
+  assert.equal(u.stun,0)
+  assert.equal(g.warnings.length,0)
+})
+
+test('friendly warnings and a completed recall take priority over dodging',()=>{
+  const {g,u,e}=duel(166)
+  g.warn(u,u,3,1)
+  assert.equal(evadeSpell(g,u,.05),false)
+  g.time+=.2
+  assert.equal(evadeSpell(g,u,.05),false)
+  g.warn(e,u,3,1)
+  u.recall=g.time+.4
+  assert.equal(evadeSpell(g,u,.05),false)
+  g.time+=.2
+  assert.equal(evadeSpell(g,u,.05),false)
+  assert.ok(u.recall>g.time)
+})
+
+test('the dodge path skirts unsupported tower range even when the shortest exit crosses it',()=>{
+  const {g,u,e}=duel(166)
+  const tower=g.defenses.find(d=>d.team&&d.x===59&&d.y===41)
+  g.warn(e,{x:49,y:51},3.5,.85)
+  for(let i=0;i<16;i++){
+    evadeSpell(g,u,.05)
+    g.time+=.05
+    assert.ok(Math.hypot(tower.x-u.x,tower.y-u.y)>tower.range)
+  }
+  assert.ok(Math.hypot(u.x-49,u.y-51)>3.5)
 })

@@ -37,6 +37,7 @@ export function castIce(g,u,i,at,area,hit){
     g.effect('frost',at,at,'#aff8ff',.48,radius)
     strike()
   }else if(i===1){
+    g.warn(u,at,radius,.85)
     g.effect('prison',at,at,'#97e9ff',.85,radius)
     g.later(u,.85,()=>{
       g.effect('frost',at,at,'#aff8ff',.5,radius)

@@ -87,7 +87,7 @@ export function riverTarget(g,u,order){
 
 // Probe the same collision grid and wall sliding as normal movement. Among
 // similarly short escapes, favor staying in attack range on the safe side.
-function escapeHeading(u,b,zone){
+export function escapeHeading(u,b,zone,unsafe){
   let best=-Infinity,heading
   const away=Math.atan2(u.y-zone.y,u.x-zone.x)
   for(let i=0;i<24;i++){
@@ -99,8 +99,9 @@ function escapeHeading(u,b,zone){
       travel(probe,v,.3)
       steps++
     }
+    if(unsafe?.(probe))continue
     const gap=dist(probe,zone)-zone.radius
-    const score=(gap>0?10:gap)-steps*.3-Math.max(0,dist(probe,b)-u.range)*.18
+    const score=(gap>0?10:gap)-steps*.3-(b?Math.max(0,dist(probe,b)-u.range)*.18:0)
     if(score>best){best=score;heading=v}
   }
   return heading

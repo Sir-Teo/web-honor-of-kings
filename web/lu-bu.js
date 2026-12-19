@@ -80,6 +80,7 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
   const center=destination(start,at)
   u.indomitable=Math.max(u.indomitable||0,t+landing)
   u.busy=t+58/30
+  g.warn(u,center,6,landing)
   u.halberdStart=t
   u.halberd={start:t,from:start,to:center,land(){
     sweep(true)

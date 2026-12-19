@@ -59,6 +59,7 @@ function explode(g,b){
 
 function mark(g,b,center,delay){
   const landing={x:center.x,y:center.y}
+  g.warn(b.u,landing,b.kind==='grenade'?3.5:3,delay)
   g.effect('seal',landing,landing,b.color,delay,b.kind==='grenade'?3.5:3)
   // Snapshot both endpoints. The airship, caster and victim can all move
   // during the warning window without steering a projectile already in flight.

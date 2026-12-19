@@ -1,6 +1,6 @@
 import {acoustics,contact,skillContact} from './impact-audio.js'
 import {recordLoss} from './health-loss.js'
-import {primedAttack,rotation,inPosition,jungleThreat,observeMovement,leadAim} from './bot-combat.js'
+import {primedAttack,rotation,inPosition,jungleThreat,observeMovement,leadAim,evadeSpell} from './bot-combat.js'
 import {breakStealth,traceTick,tempestBonus,damageTaken,gearHit} from './item-effects.js'
 import {defensiveActiveTick} from './defensive-actives.js'
 import {finishDome,maim,useActive} from './active-items.js'
@@ -86,6 +86,7 @@ const attackRange=(u,t)=>u.hero?.id===112&&barrageReady(u)?barrageShape.reach:u.
 const laneFor={'Clash Lane':0,'Mid Lane':1,'Farm Lane':2,Roaming:2,Jungle:0}
 export class Match{
   constructor(pick,settings={},onSound=null,pool=heroes){
+    this.warnings=[]
     this.notes=[]
     this.timeShots=[];this.timeFields=[]
     this.rockets=[];this.airships=[];this.bombs=[]
@@ -433,6 +434,9 @@ export class Match{
   sample(list){
     this.seed=(Math.imul(this.seed,1664525)+1013904223)>>>0
     return list[Math.floor(this.seed/4294967296*list.length)]
+  }
+  warn(u,p,radius,delay){
+    this.warnings.push({...pos(p),radius,team:u.team,at:this.time+delay,seen:new Map()})
   }
   effect(kind,p,end,color,duration,r=1,text=''){
     const effect={kind,p:pos(p),end:pos(end),color,start:this.time,duration,r,text}
@@ -1246,7 +1250,7 @@ export class Match{
             !this.concealed(b,u.team)&&this.useCommon(u,{...dir(u,b),distance}))return
         }
       }
-      if(evadeSlam(this,u,dt))return
+      if(evadeSlam(this,u,dt)||evadeSpell(this,u,dt))return
       if(u.recall){
         if(u.hero.id===167&&!u.nimbus&&u.recall-t<recallDuration-.3)this.toggleRecall(u)
         return
@@ -1460,6 +1464,7 @@ export class Match{
     }
     this.shots=this.shots.filter(s=>!s.done)
     this.fx=this.fx.filter(f=>f.start+f.duration>t)
+    if(this.warnings.length)this.warnings=this.warnings.filter(w=>w.at>t)
     this.units=this.units.filter(u=>u.kind!=='minion'||alive(u))
     for(const u of this.units){
       u.moving=false

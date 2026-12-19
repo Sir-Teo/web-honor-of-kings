@@ -60,6 +60,7 @@ export function castBow(g,u,i,{start,v,range,hit,shift}){
     const center=shift(start,v,range)
     const {width,inner,delay}=afterglow
     g.scout(u,center,width,2)
+    g.warn(u,center,width,delay)
     g.effect('ring',center,center,gold,delay,width).solar='aim'
     g.later(u,delay,()=>{
       g.cue(center,'169-afterglow')
