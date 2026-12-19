@@ -79,7 +79,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       <button hidden class="upgrade s${i}" aria-label="Upgrade ${name}">+</button></div>`).join('')}</div>
     <button id="common" style="--icon:url(assets/skills/common-${common}.png)" aria-label="${spell.name}" title="G · ${spell.name}">${spell.name}</button><button id="recovery" aria-label="Recovery" title="H · Recover health and mana for 5s"></button><button id="recall" aria-label="Recall"></button>
     <div id="keys"><b>WASD</b> Move<br><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu<span id="cycleHint"><br><b>L</b> Cycle target</span></div>
-    </div><div id="announcement" role="status" aria-live="polite"></div><div id="status"><span></span><div><button hidden id="deathRecap">Death recap</button><button hidden id="spectate" aria-keyshortcuts="ArrowLeft ArrowRight">Watch ally</button></div></div><div id="buffs"></div>
+    </div><div id="announcement" role="status" aria-live="polite"></div><div id="status"><span></span><small id="watchInfo"></small><div><button hidden id="deathRecap">Death recap</button><button hidden id="spectate" aria-keyshortcuts="ArrowLeft ArrowRight">Watch ally</button></div></div><div id="buffs"></div>
     ${loading(g)}`
   let view,raf,paused=true,last=performance.now(),acc=0,mapOwner,joystick,pendingAttack,aimOwner,mouseAim
   const attackPointers=new Map(),held=new Set(),skills=[...root.querySelectorAll('.spell')]
@@ -846,6 +846,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     recall.setAttribute('aria-label',label)
     if(p.recall>g.time)recall.style.setProperty('--progress',100*recallProgress(p,g.time)+'%')
     const channel=p.nimbus?'Nimbus Cloud':canFly?(desktop()?'F again to fly':'Tap Recall to fly'):'Recalling'
+    root.classList.toggle('respawning',!p.hp)
     recapButton.hidden=!!p.hp||!g.lastRecap
     $('#status span').textContent=!p.hp?countdown():p.recall?channel+' · '+Math.ceil(p.recall-g.time):g.until>g.time?g.message:riverPing(g)?.label||''
   }

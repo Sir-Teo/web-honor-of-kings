@@ -48,6 +48,7 @@ export function spectator(g,allies){
 export function allyPortraits(panel,g,toggle){
   const allies=g.heroes.filter(u=>u.team===g.player.team&&u!==g.player)
   const spectate=spectator(g,allies)
+  const infoLine=toggle.closest('#status').querySelector('#watchInfo')
   toggle.onclick=()=>{
     if(g.input.spectator)g.input.spectator=null
     else spectate.cycle()
@@ -92,6 +93,9 @@ export function allyPortraits(panel,g,toggle){
     toggle.hidden=!dead||!allies.some(u=>u.hp)
     const text=pinned?'Stop watching':'Watch ally'
     if(toggle.textContent!==text)toggle.textContent=text
+    const summary=pinned?describe(pinned,allyState(g,pinned)):''
+    if(infoLine.textContent!==summary)infoLine.textContent=summary
+    toggle.setAttribute('aria-pressed',String(!!pinned))
     for(const [i,u] of allies.entries()){
       const button=buttons[i],info=allyState(g,u)
       const label=describe(u,info)

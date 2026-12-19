@@ -37,6 +37,17 @@ async function run(){
       if(hasTouch)await press('#allies button:nth-child(2)')
       else await p.keyboard.press('ArrowRight')
       await p.waitForFunction(()=>game.input.spectator===game.heroes[2])
+      if(hasTouch){
+        await p.waitForSelector('#watchInfo:not(:empty)')
+        const overlaps=await p.evaluate(()=>{
+          const rect=document.querySelector('#status').getBoundingClientRect()
+          return ['#recall','#common','#recovery','#attack','#quick','.s0'].filter(selector=>{
+            const b=document.querySelector(selector).getBoundingClientRect()
+            return b.width&&b.left<rect.right&&b.right>rect.left&&b.top<rect.bottom&&b.bottom>rect.top
+          })
+        })
+        assert.deepEqual(overlaps,[],width+' spectator controls')
+      }
       if(process.env.RECAP_CAPTURE)await p.screenshot({path:process.env.RECAP_CAPTURE+'watch'+width+'.jpg'})
       if(hasTouch)await press('#deathRecap')
       else await p.keyboard.press('k')

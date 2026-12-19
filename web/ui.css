@@ -861,6 +861,22 @@ dialog:has(.attributes){width:min(610px,95vw);max-height:96dvh;padding:0;overflo
 #status button:not([hidden]){display:block;position:static;pointer-events:auto;margin:.35em 0 0;padding:.48em .65em;color:var(--gold);font-size:inherit;background:#122f50ed;border-color:#dbc58eaa}
 #status #spectate{color:#d9f6ff;border-color:#78bfdeaa}
 .desktop #spectate:after{content:"  [← →]";color:var(--pale)}
+.desktop #spectate[aria-pressed=true]:after{content:"  [Esc]"}
+#watchInfo{display:none}
+.battle.respawning:not(.desktop) #stick,
+.battle.respawning:not(.desktop) #allies .watching span{display:none}
+.battle.respawning:not(.desktop) #announcement~#status{
+  top:auto;bottom:max(5%,env(safe-area-inset-bottom));left:max(2%,env(safe-area-inset-left));transform:none;
+  width:min(255px,calc(90vw - 6.9 * var(--b)));max-width:none;padding:7px;
+  font-size:clamp(12px,2.1vw,15px);white-space:normal;background:#061b31ed;
+  border:1px solid #9acaec66;border-top-color:#e6c584;border-radius:6px
+}
+.respawning:not(.desktop) #watchInfo:not(:empty){display:block;color:#d7edff;font-size:.93em;margin-top:3px}
+.respawning:not(.desktop) #status button{flex:1;padding:.35em .15em;min-height:35px}
+@media(orientation:portrait),(max-width:530px){
+  .battle.respawning:not(.desktop) #announcement~#status{width:36vw;max-width:190px;padding:5px;bottom:max(1%,env(safe-area-inset-bottom))}
+  .respawning:not(.desktop) #status>div{flex-direction:column;gap:0}
+}
 .desktop #deathRecap:after{content:"   [K]";color:var(--pale)}
 dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
 .liveRecap header{display:flex;align-items:center;gap:1em;position:sticky;top:0;background:#153454;padding:.45em 1em;border-bottom:1px solid #f7dda060;font-size:clamp(12px,3vw,16px)}

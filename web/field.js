@@ -842,6 +842,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       if(u.azure>t)ring(x,y,1.8*s,'#3298ff',3)
       if(u.crimson>t)ring(x,y,2*s,'#ff5827',3)
       if(u.tempest||u.stormUntil>t)ring(x,y,(u.tempest?2.5:2.15)*s,'#95e8ff',2)
+      if(u===game.input.spectator)ring(x,y,2*s,"#ffe398",2.5)
       if(u===player||u.shield>0)ring(x,y,1.65*s,u.shield?'#9bfaff':'#eeffa9',2)
       if((u.kind==='tower'||u.kind==='base')&&u.team&&Math.hypot(u.x-player.x,u.y-player.y)<18){
         const locked=u.focus===player&&u.stun<=t
@@ -940,7 +941,8 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       }
     }
     radar.frame(cx,cy,w/s,h/s/aspect)
-    for(const u of game.heroes)if(u!==player&&!hidden.has(u))radar.marker(u,colors[u.team])
+    for(const u of game.heroes)if(u!==player&&u!==game.input.spectator&&!hidden.has(u))radar.marker(u,colors[u.team])
+    if(game.input.spectator)radar.marker(game.input.spectator,"#ffe398")
     if(player.hp)radar.marker(player,'#b2ff65')
     radar.signal(ctx,screen)
     for(const f of game.fx){
