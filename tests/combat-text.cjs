@@ -17,7 +17,10 @@ async function main(){
         const {drawImage}=CanvasRenderingContext2D.prototype
         window.drawn=0
         CanvasRenderingContext2D.prototype.drawImage=function(img,...args){
-          if(this.canvas.id==='overlay'&&img instanceof HTMLCanvasElement&&img.width===512&&args.length===8)window.drawn++
+          if(this.canvas.id==='overlay'&&img instanceof HTMLCanvasElement&&img.width===512&&args.length===8){
+            window.drawn++
+            window.glyphs?.push(args.slice(4))
+          }
           return drawImage.call(this,img,...args)
         }
         Match.prototype.tick=function(){
@@ -61,6 +64,29 @@ async function main(){
       })
       assert.equal(await count(),12)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/plate'+width+'.jpg'})
+      await p.evaluate(()=>{
+        game.fx=[]
+        const p=game.player,v=game.heroes[5]
+        Object.assign(p,{x:50,y:50,immune:0})
+        Object.assign(v,{x:55,y:50})
+        game.hurt(v,p,321)
+        game.hurt(v,p,234,true)
+        game.hurt(p,v,1234,false,true)
+        game.time+=.21
+        window.glyphs=[]
+      })
+      assert.equal(await count(),10)
+      const glyphs=await p.evaluate(()=>window.glyphs.slice(-10))
+      // Newest first. Four large digits above the opponent, followed by
+      // the two three-digit hits below our own hero.
+      const foot=await p.evaluate(()=>{
+        const {y,halfWidth}=game.audioView
+        return innerHeight/2+(game.player.y-y)*.76*innerWidth/(2*halfWidth)
+      })
+      assert.ok(glyphs.slice(0,4).every(([,y,,h])=>y+h<foot&&h>21))
+      assert.ok(glyphs.slice(4).every(([,y,,h])=>y>foot&&h>=10))
+      assert.ok(glyphs[7][1]>glyphs[4][1]+glyphs[4][3])
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/incoming'+width+'.jpg'})
       assert.deepEqual(errors,[])
       console.log(width,'combat labels and gold-only mode OK')
       await p.close()

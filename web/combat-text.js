@@ -1,4 +1,13 @@
 import {inSight} from './vision.js'
+
+// Damage received has its own downward, centered clips in the APK. Only
+// physical and magic have these tracks. Keep true and critical cues distinct.
+function incomingCurve(type){
+  if(type==='physical')return 'incomingPhysical'
+  if(type==='magic')return 'incomingMagic'
+}
+const hitTypes=new Set(['physical','magic','true'])
+
 // Aggregate only the readout. Combat, shield checks and rewards run per impact.
 export function combatNumber(game,target,amount,type,critical=false){
   if(!Number.isFinite(amount)||amount<.5||game.settings?.numbers===false)return
@@ -6,12 +15,22 @@ export function combatNumber(game,target,amount,type,critical=false){
   // a hidden hit must not change a still-visible aggregate at the old spot.
   if(target.team!==game.player.team&&game.concealed(target,game.player.team))return
   const key=type+(critical?'Crit':'')
-  const recent=game.fx.find(f=>f.target===target&&f.life===target.life&&f.key===key&&game.time-f.start<(type==='immune'?.65:.18))
-  const f=recent||game.effect('number',target,target,null,type==='heal'?1.7:(critical||type==='tower')?1.3:1.04)
-  if(!recent){
+  let f=game.fx.find(f=>f.target===target&&f.life===target.life&&f.key===key&&game.time-f.start<(type==='immune'?.65:.18))
+  if(!f){
+    const incoming=target===game.player&&!critical&&incomingCurve(type)
     const left=target.nextNumberLeft??(target===game.player)
-    if(type!=='heal')target.nextNumberLeft=!left
-    Object.assign(f,{key,target,life:target.life,curve:type==='heal'?key:key+(left?'Left':'Right'),amount:0})
+    if(type!=='heal'&&!incoming)target.nextNumberLeft=!left
+    const curve=incoming||(type==='heal'?key:key+(left?'Left':'Right'))
+    const duration=incoming?52/60:type==='heal'?1.7:critical||type==='tower'?1.3:1.04
+    f=game.effect('number',target,target,null,duration)
+    Object.assign(f,{key,target,life:target.life,curve,amount:0})
+  }
+  // A single impact, including one joining an earlier readout, must
+  // cross the threshold. Never promote a sum of small hits.
+  if(target!==game.player&&target.hero&&!critical&&amount>=target.max*.2&&hitTypes.has(type)){
+    const left=f.curve.endsWith('Left')
+    f.curve=type+(left?'HeavyLeft':'HeavyRight')
+    f.duration=left||type!=='true'?102/60:77/60
   }
   if(type==='immune'){
     f.text='Immune'
@@ -29,6 +48,11 @@ export function placeNumber(box,occupied,w,h){
   const side=(box.side||1)*(width+4)
   // Fit beside the actual obstruction before moving a whole line or more.
   const offsets=[[0,0]]
+  const line=height+3
+  // Keep simultaneous incoming hits below the player's feet. Large hits
+  // should climb over a health bar before sliding onto a different hero.
+  if(box.below)offsets.push([0,line],[0,2*line],[side,0],[-side,0])
+  if(box.overhead)offsets.push([0,-line],[0,-2*line])
   for(const b of occupied){
     const gapX=(b.width+width)/2+3,gapY=(b.height+height)/2+3
     if(Math.abs(b.x-x)>=gapX||Math.abs(b.y-y)>=gapY)continue
@@ -37,7 +61,6 @@ export function placeNumber(box,occupied,w,h){
     else offsets.push([0,dy],[dx,0])
     offsets.push([0,b.y-y+gapY])
   }
-  const line=height+3
   offsets.push([0,-line],[side,0],[0,line],[0,-2*line],[side*2,0],[0,2*line],[side,-2*line],
     [-side,-2*line],[0,-3*line],[0,3*line],[0,-4*line],[0,4*line])
   for(const [dx,dy] of offsets){
@@ -90,14 +113,18 @@ export async function combatText(){
       const frame=frames[Math.floor((game.time-f.start)*rate)]
       if(!frame||frame[4]<.06)continue
       const [dx,dy,sx,sy,alpha]=frame
-      const [x,y]=screen(f.p,1)
+      const incoming=f.curve?.startsWith('incoming')
+      const [x,y]=screen(f.p,incoming?0:1)
       if(x< -20||x>w+20||y< -20||y>h+50)continue
       const immune=f.key==='immune'
-      const scale=size*(gold?.78:immune?.82:1)/37
+      // The magic take stays at 0.4 scale. Normalize the two incoming
+      // peaks for legibility at phone sizes while preserving their curves.
+      const scale=size*(gold?.78:immune?.82:incoming?(f.curve==='incomingMagic'?2.2:1.3):1)/37
       const chars=Array.from(f.text,c=>glyphs[c])
       const advance=chars.reduce((sum,g)=>sum+g[2]+3,0)
-      const box=placeNumber({x:x+dx*size,y:y-1.55*s-dy*size-(gold?size:0),
-        side:Math.sign(dx),width:(advance+5)*scale*sx,height:46*scale*sy},occupied,w,h)
+      const anchor=incoming?y+.55*s:y-1.55*s-(gold?size:0)
+      const box=placeNumber({x:x+dx*size,y:anchor-dy*size,
+        below:incoming,overhead:f.curve?.includes('Heavy'),side:Math.sign(dx),width:(advance+5)*scale*sx,height:46*scale*sy},occupied,w,h)
       if(!box)continue
       ctx.globalAlpha=Math.min(1,alpha)
       let offset=-advance/2

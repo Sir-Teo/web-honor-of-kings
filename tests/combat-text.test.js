@@ -152,3 +152,49 @@ test('tower hits split plate absorption from HP loss without zero or duplicate n
   assert.deepEqual(g.fx.filter(f=>f.kind==='number').map(f=>[f.curve,f.text]),
     [['plateRight','110'],['towerLeft',String(Math.round(hp-v.hp))]])
 })
+
+test('incoming hits use the red and purple damage clips below the player',()=>{
+  const g=new Match(heroes[0]),p=g.player,e=g.heroes[5]
+  const {curves}=JSON.parse(readFileSync('web/assets/float-text.json'))
+  const hp=p.hp
+  g.hurt(e,p,100)
+  g.hurt(e,p,200,true)
+  g.hurt(e,p,50)
+  g.hurt(e,p,50,false,true)
+  g.hurt(e,p,70,false,false,false,'Basic attack',true)
+  const labels=g.fx.filter(f=>f.kind==='number')
+  assert.deepEqual(labels.map(f=>f.curve),['incomingPhysical','incomingMagic','trueLeft','physicalCritRight'])
+  assert.ok(Math.abs(labels.reduce((sum,f)=>sum+f.amount,0)-(hp-p.hp))<1e-6)
+  for(const [i,color] of ['#ff0303','#9933cc'].entries()){
+    const {frames,rate,color:tint}=curves[labels[i].curve]
+    assert.equal(tint,color)
+    assert.equal(labels[i].duration,frames.length/rate)
+    assert.ok(frames.every(([x,y])=>x===0&&y<0))
+  }
+})
+
+test('a single large outgoing hit promotes only its own label and retains the original side',()=>{
+  const {curves}=JSON.parse(readFileSync('web/assets/float-text.json'))
+  for(const [type,magic,pure] of [['physical',false,false],['magic',true,false],['true',false,true]]){
+    const g=new Match(heroes[0]),p=g.player,e=g.heroes[5]
+    Object.assign(p,{x:50,y:50})
+    Object.assign(e,{x:52,y:50})
+    const labels=()=>g.fx.filter(f=>f.kind==='number')
+    for(let i=0;i<4;i++)g.hurt(p,e,e.max*.09,magic,pure)
+    assert.ok(labels()[0].amount>=.2*e.max)
+    assert.equal(labels()[0].curve,type+'Right')
+    g.hurt(p,e,e.max*.32,magic,pure)
+    assert.equal(labels().length,1)
+    g.time=.19
+    g.hurt(p,e,e.max*.32,magic,pure)
+    assert.equal(labels().length,2)
+    for(const [i,side] of ['Right','Left'].entries()){
+      const f=labels()[i]
+      assert.equal(f.curve,type+'Heavy'+side)
+      const {frames,rate}=curves[f.curve]
+      assert.equal(f.duration,frames.length/rate)
+      assert.ok(Math.max(...frames.map(row=>row[2]))>=3)
+      assert.equal(Math.sign(frames[12][0]),i?-1:1)
+    }
+  }
+})
