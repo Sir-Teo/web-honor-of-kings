@@ -63,3 +63,14 @@ export function waypoint(u,goal){
   while(path.length>1&&clearLine(u,path[path.length-2]))path.pop()
   return path.at(-1)||goal
 }
+
+// Instant dashes can cross a wall if their endpoint is open. Otherwise
+// use the same edge sliding as walking, without moving the preview actor.
+export function dashLanding(start,v,distance){
+  const axis=k=>Math.min(98,Math.max(2,start[k]+v[k]*distance))
+  const end={x:axis('x'),y:axis('y')}
+  if(open(end.x,end.y))return end
+  const pos={x:start.x,y:start.y}
+  travel(pos,distance<0?{x:-v.x,y:-v.y}:v,Math.abs(distance))
+  return pos
+}

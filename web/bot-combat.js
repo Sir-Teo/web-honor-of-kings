@@ -1,3 +1,4 @@
+import {vaultPath} from './wukong.js'
 import {escapeHeading} from './river-team.js'
 import {inSight} from './vision.js'
 import {covered} from './structures.js'
@@ -32,8 +33,8 @@ export function rotation(g,u,v,d){
   if(id===167&&d>0){
     // Furious Advance stops short of contact then vaults five units farther.
     // Prefer a Shroud into staff strike if the vault would draw tower fire.
-    const length=d<=6?d-.7+5:6
-    if(unsupported(g,u,u.x+(v.x-u.x)*length/d,u.y+(v.y-u.y)*length/d))return withoutVault
+    const {contact,end}=vaultPath(g,u,{x:(v.x-u.x)/d,y:(v.y-u.y)/d})
+    if(unsupported(g,u,contact.x,contact.y)||unsupported(g,u,end.x,end.y))return withoutVault
     if(d>5)return secondFirst
   }
   return rotations[id]||standard

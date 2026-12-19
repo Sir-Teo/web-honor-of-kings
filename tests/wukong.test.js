@@ -161,3 +161,34 @@ test('Cudgel marks survive immunity and are spent on shield damage',()=>{
   g.attack(u,v)
   assert.ok(!g.shots.at(-1).staffMark)
 })
+
+test('vault previews identify the first visible contact and match landings against terrain at any step size',async()=>{
+  const {vaultPath}=await import('../web/wukong.js')
+  for(const steps of [1,6,33]){
+    const {g,u}=setup()
+    const first=g.add(1,'minion',{x:53,y:50},2000,0,1)
+    const path=vaultPath(g,u,east)
+    assert.equal(path.victim,first)
+    assert.equal(u.x,50)
+    assert.equal(first.hp,2000)
+    assert.equal(open(57.3,50),false)
+    assert.ok(path.end.x<57.3&&open(path.end.x,path.end.y))
+    g.cast(u,1,east)
+    assert.equal(u.x,path.contact.x)
+    for(let i=0;i<steps;i++)g.tick(.56/steps)
+    assert.equal(u.x,path.end.x)
+    assert.equal(u.y,path.end.y)
+  }
+})
+
+test('hidden enemies do not leak into vault previews but can intercept the released dash',async()=>{
+  const {vaultPath}=await import('../web/wukong.js')
+  const {g,u,v}=setup()
+  v.hiddenUntil=5
+  assert.ok(g.concealed(v,u.team))
+  const path=vaultPath(g,u,east)
+  assert.equal(path.victim,undefined)
+  assert.deepEqual(path.end,{x:56,y:50})
+  g.cast(u,1,east)
+  assert.ok(u.leap&&u.x<54&&v.hp<9000)
+})

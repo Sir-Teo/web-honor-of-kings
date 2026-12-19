@@ -1,5 +1,6 @@
 import {cloudJumps} from './nimbus.js'
-import {open} from './nav.js'
+import {open,dashLanding} from './nav.js'
+import {destination} from './lu-bu.js'
 
 export const staffShield=(u)=>500+100*(u.ranks[0]-1)+1.5*u.atk+.15*(u.bonus?.health||0)
 export const vaultStrike=(rank,extra)=>320+64*rank+extra
@@ -36,18 +37,34 @@ export function staffAttack(u,target,t){
   return staffMark(u,target,t)
 }
 
+function vaultPoint(start,v,fraction){
+  return destination(start,{x:start.x+v.x*fraction*5,y:start.y+v.y*fraction*5})
+}
+
+// A concealed unit can intercept the cast, but cannot change its preview.
+export function vaultPath(g,u,v,visibleOnly=true){
+  let victim,nearest=Infinity
+  for(const e of g.enemies(u,7)){
+    if(e.kind==='tower'||e.kind==='base'||visibleOnly&&g.concealed(e,u.team))continue
+    const x=e.x-u.x,y=e.y-u.y,d=x*v.x+y*v.y
+    if(d<0||d>6||d>=nearest||Math.abs(x*v.y-y*v.x)>1.8)continue
+    nearest=d;victim=e
+  }
+  const contact=dashLanding(u,v,victim?Math.max(0,nearest-.7):6)
+  return {victim,contact,end:victim?vaultPoint(contact,v,1):contact}
+}
+
 // Keep a legal position at every interruption point, even over a wall.
 export function advanceLeap(u,t){
   const leap=u.leap
   if(!leap)return
   if(u.stun>t||u.recall){u.leap=null;return}
   const progress=Math.min(1,(t-leap.start)/.55)
-  const x=leap.x+leap.v.x*progress*5,y=leap.y+leap.v.y*progress*5
-  if(open(x,y)){u.x=x;u.y=y}
+  Object.assign(u,vaultPoint(leap,leap.v,progress))
   if(progress>=1)u.leap=null
 }
 
-export function castWukong(g,u,i,v,dash,hit){
+export function castWukong(g,u,i,v,hit){
   const t=g.time,rank=u.ranks[i]-1,extra=u.bonus?.attack||0
   u.leap=null
   u.empowered=t+5;u.next=t;u.busy=t+.28
@@ -65,15 +82,9 @@ export function castWukong(g,u,i,v,dash,hit){
     }
     return
   }
-  let victim,nearest=Infinity
-  for(const e of g.enemies(u,7)){
-    if(e.kind==='tower'||e.kind==='base')continue
-    const x=e.x-u.x,y=e.y-u.y,d=x*v.x+y*v.y
-    if(d<0||d>6||d>=nearest||Math.abs(x*v.y-y*v.x)>1.8)continue
-    nearest=d;victim=e
-  }
+  const {victim,contact}=vaultPath(g,u,v,false)
   const origin={x:u.x,y:u.y}
-  dash(victim?Math.max(0,nearest-.7):6)
+  Object.assign(u,contact)
   g.effect('vault',origin,u,'#ffdc88',.26,1.8).monkey='vault'
   if(!victim)return
   u.double={x:u.x,y:u.y,v,start:t}

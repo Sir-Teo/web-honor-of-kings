@@ -66,7 +66,7 @@ import {clearControl,castKit,restore,dist} from './kits.js'
 export {dist}
 import {shieldTotal,canUseCommon,executeDamage,frozenBonus,commonSkills,recommended,selectedSpell,flashLanding,areaTargets,disruptTarget,disruptDuration,healTargets,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
 import {purchase,autoBuy,refreshGear,spentSanctuary} from './equipment.js'
-import {open,travel,waypoint,route} from './nav.js'
+import {open,dashLanding,waypoint,route} from './nav.js'
 import {heroes,matchTeams,action,basicAttacks,criticalClips} from './heroes.js'
 
 import {lanes,onPath,advanceFlight,deployNearest} from './shadow.js'
@@ -81,7 +81,6 @@ const dir=(a,b)=>unit(b.x-a.x,b.y-a.y)
 const clamp=n=>Math.min(98,Math.max(2,n))
 const shift=(p,v,d)=>({x:clamp(p.x+v.x*d),y:clamp(p.y+v.y*d)})
 const pos=u=>({x:u.x,y:u.y})
-const reverse=v=>({x:-v.x,y:-v.y})
 const alive=u=>u.hp>0
 const home=t=>lanes[1][8*t]
 const buildings=u=>u.kind==='tower'||u.kind==='base'
@@ -1100,11 +1099,7 @@ export class Match{
       if(id===106)u.breeze=Math.max(u.breeze||0,this.time+2)
       return true
     }
-    const dash=d=>{
-      const dest=shift(u,v,d)
-      if(open(dest.x,dest.y))Object.assign(u,dest)
-      else travel(u,d<0?reverse(v):v,Math.abs(d))
-    }
+    const dash=d=>Object.assign(u,dashLanding(u,v,d))
     const shield=(amount,duration)=>{u.shield=amount;u.shieldUntil=t+duration}
     switch(id){
       case 184:
@@ -1141,7 +1136,7 @@ export class Match{
         castQiao(this,u,i,{v,range,shift,hit})
         break
       case 167:
-        castWukong(this,u,i,v,dash,hit)
+        castWukong(this,u,i,v,hit)
         break
       case 166:
         castArthur(this,u,i,{aim,target,dash,hit})
