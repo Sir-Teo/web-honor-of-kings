@@ -13959,5 +13959,40 @@
   "wuyan/charge/glow-texture": {
     "key": "dd92e8c1afa35446",
     "sha256": "0baa497942ec4866a1588e71c372d0774f89c14f26b3943f0659ca014b454ff7"
+  },
+  "HeroInfo_Btn_CameraFull": {
+    "key": "a490c63a7629d5df",
+    "sha256": "705662857a0d2bca5ec82fdc7282ceb9a6653c4c0fcc15546cbf7a0ecd548649"
+  },
+  "viewer-camera.png": {
+    "key": "9160717b230c48c1",
+    "sha256": "c08a740f6e9a1d6e9c85933eb9a81bf2ad2079933035bdaa280d41acd7d6650b",
+    "match": "visual"
+  },
+  "HeroInfo_Icon_QuanSheng": {
+    "key": "311b0ee5c3dc22dd",
+    "sha256": "ce02b06b5f3007d1d64d98a6c9707ccff2a33ef4fc7990badd4e0424f41c1cf3"
+  },
+  "viewer-body.png": {
+    "key": "267341acf427a955",
+    "sha256": "a780153c29bc94d7e43ae6f4f9655aa01c2842f4f915dcab8b07dc64340c260b",
+    "match": "visual"
+  },
+  "HeroInfo_Icon_QuanSheng/control": {
+    "key": "2bcc7ee519ceb094",
+    "sha256": "393ffdae99faffe84cdf84dcc686294f8661f77c16fea5fb63cbba08939fdee3"
+  },
+  "HeroInfo_Icon_TeXie": {
+    "key": "416c7f47b34831f4",
+    "sha256": "d35c707f71bc65a70061fe09e088094e678af5ad0ccb5dee8600b8a694e4cc51"
+  },
+  "viewer-close.png": {
+    "key": "434e679c31e027d3",
+    "sha256": "8b8bcbe2b176d016b26bcaff51becd9e218f26db7a191cff688549a749fdf5ae",
+    "match": "visual"
+  },
+  "HeroInfo_Icon_TeXie/control": {
+    "key": "c003d25592c0c865",
+    "sha256": "eaa61a8de510482c489af7984df8e19c7f371ceb8dc730ce5e469612d8f240e6"
   }
 }

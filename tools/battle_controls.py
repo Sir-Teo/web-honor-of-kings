@@ -25,6 +25,24 @@ def export_controls():
     export_layout()
     export_practice()
     export_status_icons()
+    export_hero_camera()
+
+def export_hero_camera():
+    from struct import pack
+    for file,name,record,pixels,button in [
+        ('viewer-camera.png','HeroInfo_Btn_CameraFull','a490c63a7629d5df','9160717b230c48c1',None),
+        ('viewer-body.png','HeroInfo_Icon_QuanSheng','311b0ee5c3dc22dd','267341acf427a955','2bcc7ee519ceb094'),
+        ('viewer-close.png','HeroInfo_Icon_TeXie','416c7f47b34831f4','434e679c31e027d3','c003d25592c0c865')
+    ]:
+        export_sprite(name,record,pixels,file)
+        # The two ETC masks share the same outline. The inner figure and
+        # amount of the platform visible distinguish the detached streams.
+        sources[file]['match']='visual'
+        if button:
+            prefab=source(name+'/control',button)
+            sprite=next(o for o in UnityPy.load(source(name,record)).objects if o.type.name=='Sprite')
+            assert pack('<q',sprite.path_id) in prefab
+            assert next(o for o in UnityPy.load(prefab).objects if o.type.name=='GameObject').read().m_Name==name
 
 def export_layout():
     from struct import pack

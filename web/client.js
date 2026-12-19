@@ -5,6 +5,8 @@ import {heroTotals} from './history.js'
 import {emblem} from './proficiency.js'
 import {shotFraming} from './shot-stage.js'
 import {matchKeys} from './match-keys.js'
+import {heroViewer} from './hero-viewer.js'
+import {portraitYaw} from './lineup.js'
 import {chooseAction} from './hero-actions.js'
 import {speaker} from './voices.js'
 import {previewRecast,weaponDuration} from './weapon-stage.js'
@@ -46,7 +48,7 @@ document.addEventListener('fullscreenchange',syncFullscreen)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSounds()})
 document.addEventListener('click',e=>{
   const b=e.target.closest('button')
-  if(!b||b.closest('#combat,.roster,.skills,.confirm'))return
+  if(!b||b.closest('#combat,.roster,.skills,.viewSkills,.viewActions,.confirm'))return
   if(b.id==='play')sound('start')
   else sound('button')
 },true)
@@ -55,7 +57,7 @@ function help(){
   const cast=settings.quickCast?`Press ${spells} to cast at the cursor. Hold Shift first to preview.`:
     settings.clickCast?`Select a skill with ${spells}, then left-click to cast. Right-click to cancel.`:
     `Hold ${spells} to aim with the mouse. Release to cast or right-click to cancel.`
-  dialog.innerHTML='<h2>5v5 · How to play</h2><p>In the lobby, press L or tap Lane Pre-pick to choose two lanes in order. Tap a portrait to set your starting hero. Fill takes the remaining lane. Hero lane lets your pick decide.</p><p>Tap the heading or press / to find a hero. Tap Practice or press X in the lobby to choose a hero and opponent. You can also start Practice from Heroes. Open Practice in battle with 7 to adjust levels, cooldowns, gold and enemy AI. Tap the heart or press F to save a favorite. Tap a teammate or press H during hero selection to choose bots for both teams. Select a bot and choose its common skill. Use Swap lanes to trade positions with another bot on that team. Choose Gear to preview its equipment. A star marks the lane default. Tap Matchup or press S to compare attributes with the opposing laner. Choose Skills to compare abilities at the selected level. Tap the hero model or press Space to preview attacks. Drag to rotate. Choose P to read the passive. Tap the skill name or press D to compare ranks with and without Arcana. Tap your lane or press L to change assignments before confirming your hero. Enable Keep lane to try other heroes in that position. Lane badges mark recommended heroes. Open Loadouts with B to prepare equipment, Arcana and a common skill together. Tap an enemy portrait in battle to lock attacks. Tap again to release or drag a skill to a portrait to aim it once. Follow allied minions down a lane. Break the towers in order and destroy the red crystal. Use Recovery to restore health and mana over 5 seconds. Taking a hit interrupts it. Recall for 7 seconds to return to your fountain. Stay still and avoid combat. From 1:00, walk over the green Healing Dew behind a friendly outer tower to restore health and mana.</p><p>Jungle camps spawn at 0:30. Clear entire packs for gold and experience. Ordinary camps return 70 seconds after the last kill. Golems return after 90 seconds. Azure restores mana and reduces cooldowns. Crimson adds a slow and burn to attacks. Defeat a hero carrying a buff to steal it.</p><p>Defeat the Fire Falcon in Farm Lane for team gold. From 1:00 to 10:00, defeat the Teleportation Sprite in Clash Lane and enter its circle. Tap Teleport or press P, then choose a friendly tower or minion. Stand still for three seconds.</p><p>At 4:00, defeat Tyrant in the lower river for chain lightning or Overlord in the upper river for two waves of Vanguards. At 10:00, the Shadow Overlord grants its slayer a Vanguard summon. Tap Clash, Mid or Farm, or press 4, 5 or 6 within 60 seconds. Follow the path for damage reduction and stronger attacks on structures. At 20:00 the Tempest Dragon replaces both bosses in one river pit. Defeat it for shields, lightning and Vanguard waves that disable towers.</p><p>Drag the minimap or swipe the battlefield to look around. On desktop, drag with the middle button or hold Alt and drag. Release to return. Adjust camera speed and skill tracking in Settings. Allies share vision. Brush hides you until you attack, are scouted or an enemy enters the same patch.</p><p>Drag the left joystick to move. Hold Attack and drag a skill to aim. Release to cast. Drag farther to place area skills at greater range, or release over Cancel to stop. Tap + or press 1, 2, 3 to upgrade a skill. Auto-upgrade spends unused points after six seconds.</p><p>Keyboard and mouse<br>Move with '+keys.move+' or right-click the ground. Right-click an enemy to chase and attack. Press L to cycle enemy portraits. X stops pursuit and clears your lock. Hold left click or Space to attack in range. With minion and tower buttons enabled, '+keys.minion+' targets minions and monsters. '+keys.tower+' targets exposed structures.<br>'+cast+' In Settings, choose a hero to customize casting for each skill. Charged skills always cast on release. Tap the suggested item or press V to buy it. B opens the shop, '+keys.recall+' recalls, '+keys.recovery+' uses Recovery, Esc pauses and Tab opens the scoreboard. In the scoreboard use 1–5 to switch panels, arrows to move, Enter to inspect and S for team signals.</p><button class="gold">Close</button>'
+  dialog.innerHTML='<h2>5v5 · How to play</h2><p>In the lobby, press L or tap Lane Pre-pick to choose two lanes in order. Tap a portrait to set your starting hero. Fill takes the remaining lane. Hero lane lets your pick decide.</p><p>Tap the heading or press / to find a hero. Tap Practice or press X in the lobby to choose a hero and opponent. You can also start Practice from Heroes. Open Practice in battle with 7 to adjust levels, cooldowns, gold and enemy AI. Tap the heart or press F to save a favorite. Tap a teammate or press H during hero selection to choose bots for both teams. Select a bot and choose its common skill. Use Swap lanes to trade positions with another bot on that team. Choose Gear to preview its equipment. A star marks the lane default. Tap Matchup or press S to compare attributes with the opposing laner. Choose Skills to compare abilities at the selected level. Tap the hero model or press Space to preview attacks. Drag to rotate. Open View with C for a larger model. Press 1 for full body and 2 for close-up, or pinch or scroll to zoom. Press Escape to return. Choose P to read the passive. Tap the skill name or press D to compare ranks with and without Arcana. Tap your lane or press L to change assignments before confirming your hero. Enable Keep lane to try other heroes in that position. Lane badges mark recommended heroes. Open Loadouts with B to prepare equipment, Arcana and a common skill together. Tap an enemy portrait in battle to lock attacks. Tap again to release or drag a skill to a portrait to aim it once. Follow allied minions down a lane. Break the towers in order and destroy the red crystal. Use Recovery to restore health and mana over 5 seconds. Taking a hit interrupts it. Recall for 7 seconds to return to your fountain. Stay still and avoid combat. From 1:00, walk over the green Healing Dew behind a friendly outer tower to restore health and mana.</p><p>Jungle camps spawn at 0:30. Clear entire packs for gold and experience. Ordinary camps return 70 seconds after the last kill. Golems return after 90 seconds. Azure restores mana and reduces cooldowns. Crimson adds a slow and burn to attacks. Defeat a hero carrying a buff to steal it.</p><p>Defeat the Fire Falcon in Farm Lane for team gold. From 1:00 to 10:00, defeat the Teleportation Sprite in Clash Lane and enter its circle. Tap Teleport or press P, then choose a friendly tower or minion. Stand still for three seconds.</p><p>At 4:00, defeat Tyrant in the lower river for chain lightning or Overlord in the upper river for two waves of Vanguards. At 10:00, the Shadow Overlord grants its slayer a Vanguard summon. Tap Clash, Mid or Farm, or press 4, 5 or 6 within 60 seconds. Follow the path for damage reduction and stronger attacks on structures. At 20:00 the Tempest Dragon replaces both bosses in one river pit. Defeat it for shields, lightning and Vanguard waves that disable towers.</p><p>Drag the minimap or swipe the battlefield to look around. On desktop, drag with the middle button or hold Alt and drag. Release to return. Adjust camera speed and skill tracking in Settings. Allies share vision. Brush hides you until you attack, are scouted or an enemy enters the same patch.</p><p>Drag the left joystick to move. Hold Attack and drag a skill to aim. Release to cast. Drag farther to place area skills at greater range, or release over Cancel to stop. Tap + or press 1, 2, 3 to upgrade a skill. Auto-upgrade spends unused points after six seconds.</p><p>Keyboard and mouse<br>Move with '+keys.move+' or right-click the ground. Right-click an enemy to chase and attack. Press L to cycle enemy portraits. X stops pursuit and clears your lock. Hold left click or Space to attack in range. With minion and tower buttons enabled, '+keys.minion+' targets minions and monsters. '+keys.tower+' targets exposed structures.<br>'+cast+' In Settings, choose a hero to customize casting for each skill. Charged skills always cast on release. Tap the suggested item or press V to buy it. B opens the shop, '+keys.recall+' recalls, '+keys.recovery+' uses Recovery, Esc pauses and Tab opens the scoreboard. In the scoreboard use 1–5 to switch panels, arrows to move, Enter to inspect and S for team signals.</p><button class="gold">Close</button>'
   dialog.querySelector('button').onclick=()=>dialog.close()
   dialog.showModal()
 }
@@ -79,7 +81,7 @@ function draft(library=false,setup){
   root.className='draft'
   root.innerHTML=`<header><button class="back">‹ Lobby</button><button class="browse" aria-haspopup="dialog" aria-label="Browse heroes by lane" aria-keyshortcuts="/" title="Browse heroes (/)">${practice?'Practice':library?'Heroes':'Hero Selection'} ▾</button><section class="heroTools">${library?'':'<button id="heroStats" aria-label="Matchup" aria-keyshortcuts="S" aria-haspopup="dialog" title="Compare teams (S)"><img src="assets/stats.png" alt=""><span>Matchup</span></button>'}<button class="heart" aria-keyshortcuts="F"></button><button class="help" aria-label="Controls">?</button></section></header>
   <div class="stage" role="button" tabindex="0" aria-keyshortcuts="Space" aria-label="Preview basic attack" title="Tap to attack · Drag to rotate"></div>
-  <div class="draftSetup"><button id="heroActions" aria-keyshortcuts="V" aria-haspopup="dialog" title="Hero actions (V)" hidden>Actions ▾</button><button id="loadoutPick" aria-keyshortcuts="B" aria-haspopup="dialog" title="Loadouts (B)"></button>${library?'<button id="heroStats" aria-haspopup="dialog" aria-keyshortcuts="S" title="Attributes (S)"><img src="assets/stats.png" alt="">Attributes</button>':'<button id="commonPick" aria-haspopup="dialog" aria-keyshortcuts="G" title="Common skills (G)"></button>'}<button id="arcanaPick" aria-haspopup="dialog" aria-keyshortcuts="A" title="Arcana (A)"><img src="assets/arcana-slot.png" alt="">Arcana</button></div><aside class="team"></aside><section class="bio"></section>
+  <div class="draftSetup"><div class="poseTools"><button id="heroActions" aria-keyshortcuts="V" aria-haspopup="dialog" title="Hero actions (V)" hidden>Actions ▾</button><button id="heroView" title="View hero (C)" aria-keyshortcuts="C" aria-label="View hero" aria-expanded="false" aria-controls="heroViewer" hidden><img src="assets/viewer-camera.png" alt=""><span>View</span></button></div><button id="loadoutPick" aria-keyshortcuts="B" aria-haspopup="dialog" title="Loadouts (B)"></button>${library?'<button id="heroStats" aria-haspopup="dialog" aria-keyshortcuts="S" title="Attributes (S)"><img src="assets/stats.png" alt="">Attributes</button>':'<button id="commonPick" aria-haspopup="dialog" aria-keyshortcuts="G" title="Common skills (G)"></button>'}<button id="arcanaPick" aria-haspopup="dialog" aria-keyshortcuts="A" title="Arcana (A)"><img src="assets/arcana-slot.png" alt="">Arcana</button></div><aside class="team"></aside><section class="bio"></section>
   <footer><nav class="roster">${heroes.map(h=>`<button><img src="${art(h)}">${totals[h.id]?emblem(totals[h.id]):''}<span>${h.name}</span></button>`).join('')}</nav>
   ${practice?`<div class="confirm"><button id="practice" class="gold" aria-keyshortcuts="X Enter" aria-haspopup="dialog">Opponent ›</button></div>`:
     library?`<div class="libraryActions"><div class="confirm"><button class="gold">Select hero</button></div>
@@ -135,8 +137,13 @@ function draft(library=false,setup){
     e.preventDefault()
     roster.scrollLeft+=e.deltaY*(e.deltaMode===1?32:1)
   },{passive:false})
+  function cycleHero(step){
+    const i=(ordered.indexOf(pick)+step+ordered.length)%ordered.length
+    roster.children[i].click()
+    if(!viewer.active())roster.children[i].focus({preventScroll:true})
+  }
   function draftKeys(e){
-    if(dialog.open||e.ctrlKey||e.altKey||e.metaKey)return
+    if(e.defaultPrevented||dialog.open||e.ctrlKey||e.altKey||e.metaKey)return
     const k=e.key.toLowerCase()
     if((k===' '&&(e.target===document.body||roster.contains(e.target)||e.target===stage))||(k==='enter'&&e.target===stage)){
       e.preventDefault()
@@ -145,10 +152,9 @@ function draft(library=false,setup){
     }
     if(k==='arrowright'||k==='arrowleft'){
       e.preventDefault()
-      const i=(ordered.indexOf(pick)+(k==='arrowright'?1:-1)+ordered.length)%ordered.length
-      roster.children[i].click()
-      roster.children[i].focus({preventScroll:true})
+      cycleHero(k==='arrowright'?1:-1)
     }else if(!e.repeat){
+      if(viewer.key(k))return
       const index=(pick.id===153?'qertp':'qerp').indexOf(k)
       if(index>=0)root.querySelectorAll('.skills button')[index].click()
       if(k==='/'){e.preventDefault();browse(true);return}
@@ -196,7 +202,7 @@ function draft(library=false,setup){
   const scene=new T.Scene(),camera=new T.OrthographicCamera(-2,2,3,-.3,.1,50)
   camera.position.z=9
   let shadowAt=Infinity
-  let renderer,model,idle,preview,played,drag,turn=-.3,revision=0
+  let renderer,model,idle,preview,played,drag,turn=0,revision=0
   try{
     renderer=new T.WebGLRenderer({antialias:settings.quality!=='eco',alpha:true})
     renderer.setPixelRatio(Math.min(settings.quality==='eco'?1:2,devicePixelRatio))
@@ -217,8 +223,10 @@ function draft(library=false,setup){
   const observer=new ResizeObserver(resize)
   observer.observe(stage)
   const actions=root.querySelector('#heroActions')
+  const viewer=heroViewer(root,stage,actions,cycleHero,reduced)
   actions.onclick=()=>chooseAction(dialog,pick,async action=>{
     stage.focus({preventScroll:true})
+    viewer.skill(-1)
     if(action==='Attack')return previewAttack()
     if(attackClips(pick.id).includes(action))return previewAttack(action)
     const token=++request
@@ -236,6 +244,7 @@ function draft(library=false,setup){
   let recast,skillStart=0,skillSlot=null,legacyPreview=false
   const formActive=id=>pick.id===id&&performance.now()>=armorAt&&performance.now()<armorAt+8000
   async function previewAttack(action){
+    viewer.skill(-1)
     const token=++request,sequence=attackClips(pick.id)
     const suit=!action&&formActive(193),legacy=!action&&formActive(537)
     const index=action?sequence.indexOf(action):combo++%sequence.length
@@ -247,20 +256,29 @@ function draft(library=false,setup){
     if(voiced.has(pick.id))sound(pick.id===537?thunderSound(index,legacy):pick.id+'-attack')
   }
   stage.onpointerdown=e=>{
+    if(viewer.down(e)){drag=press=null;return}
     if(e.button!==0||drag!=null)return
     stage.setPointerCapture(e.pointerId)
     press=e;drag=e.clientX
   }
   stage.onpointerup=e=>{
+    viewer.up(e)
     if(press?.pointerId===e.pointerId&&Math.hypot(e.clientX-press.clientX,e.clientY-press.clientY)<6)previewAttack()
     press=null
   }
-  stage.onpointermove=e=>{if(drag!=null){turn+=(e.clientX-drag)*.014;drag=e.clientX}}
-  stage.onlostpointercapture=()=>drag=null
+  stage.onpointermove=e=>{
+    if(viewer.move(e)||press?.pointerId!==e.pointerId||drag==null)return
+    turn+=(e.clientX-drag)*.014
+    drag=e.clientX
+  }
+  stage.onlostpointercapture=stage.onpointercancel=e=>{
+    viewer.up(e)
+    if(!press||press.pointerId===e.pointerId)drag=press=null
+  }
   let armorAt=Infinity,armoredIdle,followUps
   renderer.setAnimationLoop(now=>{
     if(!model)return
-    model.rotation.y=turn
+    model.rotation.y=turn+(viewer.active()?portraitYaw[pick.id]??-.3:-.3)
     let t=(now-played)/1000
     // Fit Angela's opening and two sustain loops into the two-second channel.
     // Carry the fractional frame into the next clip on slower devices.
@@ -294,9 +312,10 @@ function draft(library=false,setup){
     const attacking=preview&&skillSlot==null&&attackIndex!=null
     const airSupport=pick.id===112&&skillSlot===2&&t<14
     const baseFrame=opening||stageFraming(pick.id,preview||whirl||airSupport?skillSlot:null,t,aspect,pull,followUps?.length,attacking)||yingFraming(pose,aspect)
-    const framing=attacking?shotFraming(pick.id,attackIndex,aspect,turn,model.scale.y,progress,baseFrame):baseFrame
+    const framing=attacking?shotFraming(pick.id,attackIndex,aspect,model.rotation.y,model.scale.y,progress,baseFrame):baseFrame
     const zoom=framing?framing.zoom:1-.48*pull
     const rise=framing?framing.rise:1.6*pull
+    if(camera.view?.enabled)camera.clearViewOffset()
     if(camera.zoom!==zoom||camera.top!==3+rise){
       // Keep the floor at the bottom of the preview as the frustum expands.
       camera.zoom=zoom
@@ -314,10 +333,14 @@ function draft(library=false,setup){
     if(model.transformed&&model.lastLegacy!==alternate){
       model.lastLegacy=alternate
       bio.querySelectorAll('.skills img').forEach((img,i)=>{
-        if(i<2)img.src='assets/skills/537-'+i+(alternate?'-legacy':'')+'.png'
+        if(i<2){
+          img.src='assets/skills/537-'+i+(alternate?'-legacy':'')+'.png'
+          root.querySelectorAll('.viewSkills img')[i].src=img.src
+        }
       })
     }
     if(pick.id===153)fadeBody(model,1-.64*Math.max(0,Math.min(1,(now-shadowAt)/1500,(4300+shadowAt-now)/500)))
+    viewer.frame(camera,model,pick,aspect,now,!opening&&!preview&&!pose&&!whirl&&!airSupport)
     // Area effects can outlast the casting pose.
     const lingering=pick.id===538&&recast?.spin||[166,118,106,110,537].includes(pick.id)||skillSlot===1&&(pick.id===142||pick.id===152)||airSupport
     model.showSkill?.(preview||lingering?skillSlot:null,t,aspect,followUps?.length,camera,progress,(now-skillStart)/1000,recast,attacking?attackIndex:null)
@@ -368,7 +391,7 @@ function draft(library=false,setup){
   async function select(h){
     if(assignment.id!==h.id)assignment=assigned(h,fixedLane)
     const token=++revision,selection=++request
-    skillSlot=null;legacyPreview=false;shadowAt=Infinity;combo=0;followUps=null;armorAt=Infinity;pick=h;markFavorites();showChoice();turn=-.3;preview=null
+    skillSlot=null;legacyPreview=false;shadowAt=Infinity;combo=0;followUps=null;armorAt=Infinity;pick=h;markFavorites();showChoice();turn=0;preview=null
     for(const [hero,b] of cards)b.setAttribute('aria-pressed',hero===pick)
     root.querySelector('.roster [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'})
     if(library)root.querySelector('.team').innerHTML=
@@ -387,11 +410,13 @@ function draft(library=false,setup){
       bio.querySelector('#description').scrollTop=0
     }
     info(0)
+    viewer.select(h,buttons)
     buttons.forEach((b,i)=>b.onclick=async()=>{
       const job=++request
       entrance?.reset();entrance=null
       followUps=null
       info(i)
+      viewer.skill(i)
       stopSounds()
       shadowAt=i===3&&h.id===153?performance.now():Infinity
       if(i>=3){
@@ -434,6 +459,7 @@ function draft(library=false,setup){
       stageEffects(body,h.id).then(draw=>{body.showSkill=draw}).catch(console.warn)
       stage.replaceChildren(renderer.domElement)
       actions.hidden=false
+      viewer.ready(true)
       stage.setAttribute('aria-busy','false')
       if(show)show.then(entry=>{
         if(entry&&revision===token&&request===selection&&!reduced.matches)

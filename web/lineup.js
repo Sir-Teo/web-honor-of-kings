@@ -1,11 +1,16 @@
 import * as T from './lib/three.module.min.js'
 import {animate} from './models.js'
 
-// Yaw and camera height in battle units for each APK idle pose.
-const framing={
-  167:[-1.93,1.35],106:[.28,1.32],109:[.12,1.27],152:[.16,1.3],
-  123:[-.08,1.4],112:[-.23,1.88],114:[-.24,1.96],117:[.05,1.22],
-  153:[-.2,1.36],129:[.49,1.49],184:[.03,1.98],118:[.03,1.43],193:[.14,1.22]
+// Face the camera in the APK idle pose. The lineup only needs a camera
+// height for heroes that lack a painted loading card.
+export const portraitYaw={
+  166:.52,142:.14,169:.66,105:.12,538:.5,174:.28,167:-1.93,
+  106:.28,109:.12,152:.16,123:-.08,112:-.23,114:-.24,117:.05,
+  153:-.2,129:.49,184:.03,118:.03,193:.14,110:.2,537:.26
+}
+const heights={
+  167:1.35,106:1.32,109:1.27,152:1.3,123:1.4,112:1.88,114:1.96,
+  117:1.22,153:1.36,129:1.49,184:1.98,118:1.43,193:1.22
 }
 
 // Reuse the battle renderer while its canvas is hidden behind the loading
@@ -25,7 +30,8 @@ export function lineupStage(renderer){
     if(closed||!figure?.isConnected)return
     if(!scene.background){pending.push([figure,body,id]);return}
     const head=body.getObjectByName('Bip001 Head')
-    if(!head||!framing[id])return
+    const height=heights[id]
+    if(!head||!height)return
     const parent=body.parent,angle=body.rotation.y
     const card=document.createElement('canvas')
     card.width=240;card.height=320
@@ -33,8 +39,7 @@ export function lineupStage(renderer){
     if(!ctx)return
     try{
       scene.add(body)
-      const [yaw,height]=framing[id]
-      body.rotation.y=yaw
+      body.rotation.y=portraitYaw[id]
       animate(body,body.clips.Idle,.35)
       head.getWorldPosition(center)
       const camera=new T.OrthographicCamera(-height*.375,height*.375,height*.4,-height*.6,.1,40)
