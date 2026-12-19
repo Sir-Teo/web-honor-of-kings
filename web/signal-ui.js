@@ -52,7 +52,7 @@ export function signalPanel(root,g,view,clear,signal){
   function toggle(){
     if(!panel.hidden)return close()
     clear()
-    instruction=root.classList.contains('desktop')?'Click to signal · Right-click to walk · Shift + right-click to add a stop':touchHint
+    instruction=root.classList.contains('desktop')?'Click to signal · Right-click to walk · Ctrl to attack-move · Shift to queue':touchHint
     hint.textContent=instruction
     choose('auto')
     panel.hidden=false
@@ -125,7 +125,7 @@ export function signalPanel(root,g,view,clear,signal){
   map.onpointerdown=e=>{
     if(e.pointerType!=='mouse'||e.button!==2)return
     const point=locationOn(map,e.clientX,e.clientY)
-    if(point)g.order(point,null,e.shiftKey)
+    if(point)g.order(point,null,e.shiftKey,e.ctrlKey)
     // Keep the larger map open while adding more stops.
     if(e.shiftKey)e.stopPropagation()
   }

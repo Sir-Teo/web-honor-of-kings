@@ -50,28 +50,33 @@ export function minimap(ctx,ground,game,portraits){
   function walkRoute(order){
     ctx.save()
     ctx.lineCap=ctx.lineJoin='round'
-    ctx.beginPath()
-    ctx.moveTo(player.x*scale,player.y*scale)
-    function leg(goal,path){
+    const color=stop=>stop.attackMove?'#ffb44f':'#8fffea'
+    let from=player
+    function leg(stop,path){
+      const {goal}=stop
+      ctx.beginPath()
+      ctx.moveTo(from.x*scale,from.y*scale)
       // Navigation stores the destination first and pops from the near end.
       for(let i=(path?.length||0)-1;i>=0;i--)ctx.lineTo(path[i].x*scale,path[i].y*scale)
       ctx.lineTo(goal.x*scale,goal.y*scale)
+      ctx.strokeStyle='#072337';ctx.lineWidth=5;ctx.stroke()
+      ctx.strokeStyle=color(stop);ctx.lineWidth=2.5
+      ctx.setLineDash([6,5]);ctx.lineDashOffset=-game.time*22
+      ctx.stroke()
+      ctx.setLineDash([])
+      from=goal
     }
-    leg(order.goal,player.route)
-    for(const stop of order.queue)leg(stop.goal,stop.path)
-    ctx.strokeStyle='#072337';ctx.lineWidth=5;ctx.stroke()
-    ctx.strokeStyle='#8fffea';ctx.lineWidth=2.5
-    ctx.setLineDash([6,5]);ctx.lineDashOffset=-game.time*22
-    ctx.stroke()
-    ctx.setLineDash([])
+    leg(order,player.route)
+    for(const stop of order.queue)leg(stop,stop.path)
     ctx.fillStyle='#072337'
-    function mark(goal,r){
+    function mark(stop,r){
       ctx.beginPath()
-      ctx.arc(goal.x*scale,goal.y*scale,r,0,Math.PI*2)
+      ctx.strokeStyle=color(stop)
+      ctx.arc(stop.goal.x*scale,stop.goal.y*scale,r,0,Math.PI*2)
       ctx.fill();ctx.stroke()
     }
-    mark(order.goal,5)
-    for(const stop of order.queue)mark(stop.goal,3)
+    mark(order,5)
+    for(const stop of order.queue)mark(stop,3)
     ctx.restore()
   }
   const icons={}

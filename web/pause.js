@@ -144,7 +144,7 @@ function stats(g){
 function guide(g,desktop){
   const keys=matchKeys(g.settings)
   const lines=desktop?[
-    [keys.move,'Move'],['Right-click','Walk on the field or minimap, or chase an enemy on the field'],['Shift + right-click','Add a stop to your route'],['X','Stop and release target'],
+    [keys.move,'Move'],['Right-click','Walk on the field or minimap, or chase an enemy on the field'],['Ctrl + right-click','Attack enemies in range, then continue walking. Works on either map too.'],['Shift + right-click','Queue a walk. Hold Ctrl too for attack-move.'],['X','Stop and release target'],
     ['Mouse wheel','Zoom in on the battlefield or scroll back to the full view'],
     ['Shift-click','Lock a visible enemy for basic attacks. Click again with Shift to release.'],
     ['Left click / Space','Attack in range'],[keys.skills.split('').join(' / '),g.settings.clickCast?'Select then click the field or an enemy portrait. Hold Shift first to cast on release. Charged skills always use release.':g.settings.quickCast?'Cast on press. Hold Shift first to aim and release to cast.':'Hold to aim and release to cast'],['Right-click / Esc','Cancel aim'],

@@ -56,7 +56,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   root.classList.toggle('desktop',matchMedia('(pointer:fine)').matches)
   root.innerHTML=`<canvas id="world"></canvas><canvas id="overlay"></canvas>
     <button id="cameraMode" aria-label="Free camera" aria-pressed="false" aria-keyshortcuts="\` Home" title="Toggle free camera (backquote). Use arrows or screen edges to pan. Home follows your hero.">Follow</button>
-    <canvas id="mini" aria-label="Drag to look around. Right-click to walk. Shift-right-click to add a stop." width="240" height="240"></canvas>
+    <canvas id="mini" aria-label="Drag to look around. Right-click to walk. Ctrl-right-click to attack-move. Shift-right-click to add a stop." width="240" height="240"></canvas>
     <div id="vote" hidden>
       <span role="status"><b></b><small></small></span><div>${'<i></i>'.repeat(5)}</div><progress max="${voteDuration}"></progress>
     </div>
@@ -379,7 +379,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(mapOwner!=null||paused)return
     if(e.pointerType==='mouse'&&e.button===2){
       const box=mini.getBoundingClientRect()
-      g.order({x:100*(e.clientX-box.x)/box.width,y:100*(e.clientY-box.y)/box.height},null,e.shiftKey)
+      g.order({x:100*(e.clientX-box.x)/box.width,y:100*(e.clientY-box.y)/box.height},null,e.shiftKey,e.ctrlKey)
       return
     }
     allies.release()
@@ -454,7 +454,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(e.button===2){
         if(el.id!=='overlay')return
         const {x,y}=view.aim(e.clientX,e.clientY)
-        g.order({x:p.x+x,y:p.y+y},e.shiftKey?null:view.pickEnemy(e.clientX,e.clientY),e.shiftKey)
+        g.order({x:p.x+x,y:p.y+y},e.shiftKey||e.ctrlKey?null:view.pickEnemy(e.clientX,e.clientY),e.shiftKey,e.ctrlKey)
         return
       }
       if(e.button!==0||aimOwner!=null)return

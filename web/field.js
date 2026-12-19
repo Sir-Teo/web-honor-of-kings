@@ -1028,7 +1028,9 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     }
     const bars=[]
     const precise=game.input.precision
-    const selected=precise&&!precise.pending?precise.target:lock||game.input.order?.target
+    const order=game.input.order
+    const engagement=order?.attackMove&&game.input.focus
+    const selected=precise&&!precise.pending?precise.target:engagement||lock||order?.target
     const selection=precise&&!precise.pending?'Battle_bgHp_Select':'Battle_bgHp_Select2'
     if(precise&&!precise.pending){
       const [x,y]=screen(player),[tx,ty]=screen({x:player.x+precise.x,y:player.y+precise.y})
@@ -1040,11 +1042,10 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       if(!precise.target)ring(tx,ty,1.1*s,ctx.strokeStyle,2)
       ctx.restore()
     }
-    const order=game.input.order
     if(order?.goal){
       const [gx,gy]=screen(order.goal)
-      ring(gx,gy,s*(.65+.12*Math.sin(t*9)),'#8fffea',2)
-      ring(gx,gy,s*.22,'#c1fff1',2)
+      ring(gx,gy,s*(.65+.12*Math.sin(t*9)),order.attackMove?'#ffb44f':'#8fffea',2)
+      ring(gx,gy,s*.22,order.attackMove?'#ffe2ab':'#c1fff1',2)
     }
     // A tower can be outside the viewport while its attack radius crosses it.
     drawDefenses(t)
@@ -1494,7 +1495,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     }
     if(!aim&&player.hp&&player.hero.id===112&&barrageReady(player)){
       const from=screen(player)
-      const target=order?.target||game.attackTarget()
+      const target=engagement||order?.target||game.attackTarget()
       ctx.save()
       ctx.globalAlpha=.34
       drawAim(ctx,from,s,aspect,{kind:'self',reach:barrageShape.reach},player.face,player)
