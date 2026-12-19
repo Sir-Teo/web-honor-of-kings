@@ -7,7 +7,7 @@ export function matchesHero(h,{query='',role='',lane='',favorites=false},saved){
     (!favorites||saved.includes(h.id))&&clean(h.name).includes(clean(query))
 }
 
-export function gallery(dialog,pick,saved,toggle,choose,search){
+export function gallery(dialog,pick,saved,toggle,choose,search,lane=''){
   const lanes=['',...positions.map(([lane])=>lane)]
   const roles=[...new Set(heroes.map(h=>h.role))].sort()
   dialog.innerHTML=`<section class="gallery">
@@ -30,7 +30,7 @@ export function gallery(dialog,pick,saved,toggle,choose,search){
   const $=s=>dialog.querySelector(s)
   const field=$('[type=search]'),role=$('select'),favorites=$('.filters button'),grid=$('.gallery div')
   const tabs=[...dialog.querySelectorAll('nav button')],cards=[...grid.children]
-  let lane='',onlySaved=false
+  let onlySaved=false
   function update(reset=true){
     const filters={lane,role:role.value,query:field.value,favorites:onlySaved}
     let count=0

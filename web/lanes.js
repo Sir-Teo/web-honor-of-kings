@@ -15,10 +15,12 @@ export const positions=[
 export function assigned(hero,lane){
   return lane!==hero.lane&&positions.some(([name])=>name===lane)?{...hero,lane}:hero
 }
-export function lanePicker(dialog,hero,lane,pool,settings,apply){
+export function lanePicker(dialog,hero,lane,pool,settings,apply,keep=false){
   let selected=lane
   dialog.innerHTML=`<section class="lanePicker">
-    <header><h2>Choose lane</h2><button aria-label="Cancel lane selection">×</button></header>
+    <header><h2>Choose lane</h2>
+      <label title="Keep this lane when changing heroes"><input type="checkbox" id="keepLane" ${keep?'checked':''}>Keep lane<span> when changing heroes</span></label>
+      <button aria-label="Cancel lane selection">×</button></header>
     <div class="laneBody">
       <div class="laneMap">${positions.map(([name,key,x,y])=>
         `<button data-position="${key}" aria-label="${name}" style="left:${x}%;top:${y}%"><img alt=""><span>${name}</span></button>`).join('')}</div>
@@ -43,7 +45,7 @@ export function lanePicker(dialog,hero,lane,pool,settings,apply){
   }
   buttons.forEach((button,i)=>button.onclick=()=>preview(i))
   $('header button').onclick=()=>dialog.close()
-  $('#applyLane').onclick=()=>{dialog.close();apply(selected)}
+  $('#applyLane').onclick=()=>{dialog.close();apply(selected,$('#keepLane').checked)}
   preview(positions.findIndex(([name])=>name===selected))
   dialog.showModal()
   $('button[aria-pressed=true]').focus({preventScroll:true})

@@ -1151,6 +1151,13 @@ dialog:has(.loadouts){padding:0;width:min(760px,95vw);overflow:hidden}
 
 /* Lane selection in the 5v5 draft */
 #lanePick{padding:.24em .45em;color:var(--gold);background:#0c264d99;border-bottom-color:#d6b875}
+#lanePick.fixedLane{border-color:var(--gold);background:#304969}
+.roster .laneMatch::after{content:'';position:absolute;top:2%;left:2%;width:33%;aspect-ratio:1;background:#081932dc var(--branch) center/175% no-repeat;border:1px solid #ebd18a;border-radius:50%}
+.lanePicker header label{cursor:pointer;display:flex;align-items:center;color:var(--pale);min-height:2.3em;margin-left:auto;margin-right:1em}
+.lanePicker header label:has(:checked){color:var(--gold)}
+.lanePicker header label span{margin-left:.23em}
+.lanePicker header input{width:1.23em;height:1.23em;accent-color:var(--gold);margin:0 .45em 0 0}
+@media(max-width:550px){.lanePicker header label span{display:none}}
 dialog:has(.lanePicker){padding:.8em 1em;width:min(800px,96vw);max-height:96dvh;background:linear-gradient(120deg,#18416b,#081930)}
 .lanePicker{font-size:clamp(12px,1.55vw,17px)}
 .lanePicker header,.laneBody,.laneTeam,.laneSpell{display:flex;align-items:center}
