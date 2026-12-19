@@ -1,5 +1,5 @@
 import {firstCamp} from './jungle.js'
-import {lanes} from './shadow.js'
+import {openingRoute} from './lane-routes.js'
 import {route} from './nav.js'
 import {teamFor,art} from './heroes.js'
 import {spellFor} from './loadouts.js'
@@ -59,7 +59,7 @@ export function lanePicker(dialog,hero,lane,pool,settings,apply,keep=false){
 // Match the walkable approach used by bots, without changing the player's orders.
 export function openingGuide(g){
   const u=g.player,jungle=u.hero.lane==='Jungle'
-  const goals=jungle?[firstCamp(g,u).spawn]:lanes[u.lane].slice(1,4)
+  const goals=jungle?[firstCamp(g,u).spawn]:openingRoute(u)
   const points=[u.spawn]
   for(const goal of goals){
     const steps=route(points.at(-1),goal)

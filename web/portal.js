@@ -159,7 +159,7 @@ function arrive(g,u,v,point){
   if(u!==g.player&&v.kind!=='base'){
     u.portalRotation={lane:u.lane,until:g.time+12}
     u.camp=null
-    u.lane=v.lane
+    u.lane=v.lane;u.leg=null
     u.step=v.kind==='tower'?(u.team?8-v.tier:v.tier):v.step
   }
 }
@@ -202,7 +202,7 @@ export function returnToLane(g,u,home=false){
   if(!rotation)return
   if(!home&&u.hp&&(g.time<rotation.until||u.heroCombat>g.time-3||threatened(g,u,14)))return
   u.lane=rotation.lane
-  u.portalRotation=u.route=u.camp=null
+  u.portalRotation=u.route=u.leg=u.camp=null
   let step=1
   if(!home&&u.hp)for(const v of g.defenses){
     if(v.kind==='tower'&&v.hp&&v.team===u.team&&v.lane===u.lane)step=Math.max(step,v.tier)

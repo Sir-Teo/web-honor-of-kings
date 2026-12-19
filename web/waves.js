@@ -1,3 +1,4 @@
+import {waveStart} from './lane-routes.js'
 import {waveReward} from './farming.js'
 
 // Each entry contains base HP, attack and attack range in map units.
@@ -12,6 +13,12 @@ const stats={
 }
 export const waveTypes=Object.keys(stats)
 export const firstWave=10,waveInterval=33
+
+// One map unit per 100 movement points. Side waves travel 10% faster.
+export function marchSpeed(lane,time){
+  const progress=Math.max(0,Math.min(1,(time-600)/480))
+  return lane===1?3.5+progress:(385+110*progress)/100
+}
 
 // Reuse the ordinary lane acquisition distance. Refresh on each basic attack.
 const laneRadius=8
@@ -44,13 +51,13 @@ export function formation(g,team,lane,at=g.time){
   return ['warrior','archer','wizard']
 }
 
-export function deployWave(g,team,lane,point){
+export function deployWave(g,team,lane){
   const growth=Math.floor(g.time/30)
   const squad={}
   for(const [slot,type] of formation(g,team,lane).entries()){
     const [hp,damage,range]=stats[type]
-    const m=g.add(team,'minion',point(slot),hp+growth*95,damage+growth*12,range)
-    Object.assign(m,{lane,squad,reward:waveReward(type,lane,g.time),speed:g.time>=600?5.5:5,skin:type+team,
+    const m=g.add(team,'minion',waveStart(team,lane,slot),hp+growth*95,damage+growth*12,range)
+    Object.assign(m,{lane,squad,reward:waveReward(type,lane,g.time),speed:marchSpeed(lane,g.time),skin:type+team,
       siege:type==='ballista'||type==='cannon'||type==='siege',
       super:type==='super'||type==='siege'})
   }
@@ -120,5 +127,5 @@ export function laneAction(u,t,clips){
   }
   if(clips.Born&&t-u.spawnedAt<1.2&&u.attackAt==null)return 'Born'
   if(!u.moving)return 'Idle'
-  return clips.Run2&&u.speed>=5.5?'Run2':'Run'
+  return clips.Run2&&u.speed>marchSpeed(u.lane,0)?'Run2':'Run'
 }

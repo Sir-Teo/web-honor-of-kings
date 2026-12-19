@@ -100,6 +100,8 @@ test('lane bots stage under the outer tower and advance with the opening wave',(
     assert.equal(h.joinedWave,false)
   }
   for(let i=0;i<150;i++)g.tick(1/30)
+  assert.ok(mids.every(h=>!h.joinedWave))
+  for(let i=0;i<30;i++)g.tick(1/30)
   assert.ok(mids.every(h=>h.joinedWave))
 })
 

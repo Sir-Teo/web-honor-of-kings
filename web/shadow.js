@@ -1,6 +1,5 @@
 import {dist} from './kits.js'
-
-import {lanes} from './lane-routes.js'
+import {lanes,lanePoint,nextBend} from './lane-routes.js'
 export {lanes}
 
 export const laneNames=['Clash','Mid','Farm']
@@ -46,7 +45,7 @@ export function advanceFlight(g,u,dt){
   const {path,struck}=u.flight
   let remaining=18*dt
   while(remaining>0){
-    const target=lanes[u.lane][u.step],d=dist(u,target)
+    const target=lanePoint(u),d=dist(u,target)
     const move=Math.min(remaining,d,1)
     const from={x:u.x,y:u.y}
     if(d){
@@ -62,12 +61,12 @@ export function advanceFlight(g,u,dt){
       g.hurt(u,v,10000,false,true)
     }
     if(g.defenses.some(v=>v.team!==u.team&&v.hp&&(v.kind==='base'||v.lane===u.lane)&&dist(u,v)<=u.range)
-      ||move===d&&u.step===(u.team?0:8)){
+      ||move===d&&u.step===(u.team?0:8)&&u.bend===u.leg.length-1){
       u.flight=null
       return
     }
     if(move===d){
-      u.step+=u.team?-1:1
+      nextBend(u)
       path.points.push({...target})
     }
   }

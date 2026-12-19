@@ -55,7 +55,7 @@ import {attacker,incoming,sampleControl,shotLabel} from './recap.js'
 import {pageFor,bonuses} from './arcana.js'
 import {advanceHalberd,basicRecovery} from './lu-bu.js'
 import {iceShield,iceDamage,chill,frostPenalty,iceCapacity,iceRecharge,burstIce} from './zhaojun.js'
-import {firstWave,waveInterval,deployWave,provokeWave,laneTarget,windup,releaseShot} from './waves.js'
+import {firstWave,waveInterval,deployWave,marchSpeed,provokeWave,laneTarget,windup,releaseShot} from './waves.js'
 import {sampleEconomy} from './economy.js'
 import {rewardMinion} from './farming.js'
 import {roamTeam,roamTick,botRoam,nearbyGold} from './roaming.js'
@@ -82,6 +82,7 @@ import {purchase,autoBuy,advancePurchase,buildFor,validBuild,refreshGear,spentSa
 import {open,dashLanding,waypoint,route,clearLine} from './nav.js'
 import {heroes,matchTeams,action,basicAttacks,criticalClips} from './heroes.js'
 
+import {waveStart,marchTarget} from './lane-routes.js'
 import {lanes,onPath,advanceFlight,deployNearest} from './shadow.js'
 export {lanes}
 export {recallDuration} from './recall.js'
@@ -170,14 +171,13 @@ export class Match{
   spawnWave(){
     const growth=Math.floor(this.time/30)
     for(const team of [0,1])for(let lane=0;lane<3;lane++){
-      const path=lanes[lane],start=home(team),v=dir(start,path[team?7:1])
       if(this.vanguards[team]){
-        const dragon=this.add(team,'minion',shift(start,v,6),5000+growth*250,380+growth*25,8)
+        const dragon=this.add(team,'minion',waveStart(team,lane),5000+growth*250,380+growth*25,8)
         Object.assign(dragon,{lane,spawnedAt:this.time,speed:5,skin:'vanguard',vanguard:true,siege:true,tempest:this.tempestWaves[team]})
         if(dragon.tempest){dragon.skin='tempest';dragon.interval=.8;dragon.hp=dragon.max=Math.round(dragon.max*1.25)}
         continue
       }
-      deployWave(this,team,lane,slot=>shift(start,v,6-1.65*slot))
+      deployWave(this,team,lane)
     }
     for(const team of [0,1])if(this.vanguards[team]&&!--this.vanguards[team])this.tempestWaves[team]=false
     this.wave+=waveInterval
@@ -1452,16 +1452,14 @@ export class Match{
       }
       return
     }
-    const path=lanes[u.lane]
-    if(dist(u,path[u.step])<1.3&&u.step!==8*(1-u.team))u.step+=u.team?-1:1
-    this.walkTo(u,path[u.step],dt)
+    this.walkTo(u,marchTarget(u),dt)
   }
   respawn(u){
     const t=this.time
     u.levelAt=undefined
     if(u.sanctuary)finishSanctuary(u,t)
     else{
-      Object.assign(u,u.spawn,{hp:u.max,mana:u.maxMana,defeat:null,step:u.team?7:1,retreat:false,spawnedAt:t})
+      Object.assign(u,u.spawn,{hp:u.max,mana:u.maxMana,defeat:null,step:u.team?7:1,leg:null,retreat:false,spawnedAt:t})
       if(this.practice)practiceSpawn(u)
       else u.baseGuardUntil=t+guardDuration(t)
     }
@@ -1600,6 +1598,7 @@ export class Match{
     this.units=this.units.filter(u=>u.kind!=='minion'||alive(u))
     for(const u of this.units){
       u.moving=false
+      if(u.squad)u.speed=marchSpeed(u.lane,t)
       if(u.hunters)huntTick(this,u)
       const burn=u.burn
       if(burn&&burn.next<=t){
@@ -1672,7 +1671,7 @@ export class Match{
           endRecall(u)
           Object.assign(u,u.spawn)
           returnToLane(this,u,true)
-          u.step=u.team?7:1;u.route=null
+          u.step=u.team?7:1;u.route=u.leg=null
           if(u.landedAt===t)this.effect('ring',u,u,'#75eaff',.5,2.5)
         }
         if(u.bonus?.regen)restore(this,u,u.bonus.regen*dt/5)
