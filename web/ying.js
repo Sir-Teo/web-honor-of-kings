@@ -41,12 +41,10 @@ export function spearPower(u,e,n,j){
   return n===3?(150*level+.9*u.atk)*(2-e.hp/e.max):(50*level+.35*u.atk)*(n===2&&j===2?2:1)
 }
 
-export function spearAttack(g,u,target){
+export function spearAttack(g,u,target,speed){
   const t=g.time,n=spearCount(u,t),v=u.face
   u.stacks=0
   for(const i of [0,1])u.cd[i]=Math.max(t,u.cd[i]-1.5)
-  const speed=1+((u.baseSpeed||0)+(u.bonus?.speed||0))/200
-  u.next=t+.76/speed
   u.busy=t+.68/speed
   u.action=['','Spell4_Run','Spell5','Spell6'][n]
   g.cue(u,'538-spear'+n)

@@ -1,3 +1,4 @@
+import {attackRate,unitAttackInterval} from './attack-speed.js'
 import {respawnDelay} from './respawn.js'
 import {spawnSlot,insideFountain,springGuard,defendFountain,guardDuration,guardSpeed} from './fountain.js'
 import {beginPractice,practiceSpawn,refreshPractice,recordPracticeHit} from './practice.js'
@@ -19,9 +20,9 @@ import {controlDuration,bootScale,windSpeed} from './boots.js'
 import {focusBonus} from './score-signals.js'
 import {moonguard,moonTick,moonSpeed} from './moonguard.js'
 import {manaShield,magicHit,augurTick} from './magic-items.js'
-import {bladeSpeed,weaponRoll,weaponHit,curtainReady,darkCurtain,curtainSpeed,masterSpeed,armSword,punisher,weaponTick} from './weapons.js'
+import {weaponRoll,weaponHit,curtainReady,darkCurtain,curtainSpeed,masterSpeed,armSword,punisher,weaponTick} from './weapons.js'
 import {beginSanctuary,finishSanctuary} from './sanctuary.js'
-import {defenseHit,defenseTick,resetDefense,refreshVeil,fearless,armorSlow,attackSlow} from './defense-items.js'
+import {defenseHit,defenseTick,resetDefense,refreshVeil,fearless,armorSlow} from './defense-items.js'
 import {walkGround} from './locomotion.js'
 import {rangedShot,releaseRanged} from './ranged.js'
 import {prepareMelee,meleeReady} from './melee.js'
@@ -801,9 +802,10 @@ export class Match{
     if(u.hero)u.exposed=t+1
     u.leap=null
     u.face=dir(u,v);endRecall(u)
-    u.next=t+u.interval/(1-attackSlow(u,t))/(1-frostPenalty(u,t))/(u.fortifiedUntil>t?2:1)*(u.frenzy>t?.65:1)/(u.spirit===100?1.3:1)
-    if(u.auraSpeed)u.next=t+(u.next-t)/(1+u.auraSpeed*u.interval/76)
-    u.action='Atk1';u.busy=t+.5
+    if(u.hero?.id===153)this.reveal(u)
+    const rate=u.hero?attackRate(u,t):null
+    u.next=t+(u.hero?.76/rate:unitAttackInterval(u,t))
+    u.action='Atk1';u.busy=u.hero?Math.min(t+.5,u.next):t+.5
     if(u.buff||u.skin){
       u.swing=u.attackAt!=null&&t-u.attackAt<3?u.swing+1:0
       u.attackAt=t
@@ -825,26 +827,10 @@ export class Match{
         u.yingMoving=!!u.moving
       }
     }
-    const boost=tempestBonus(u,t)+bladeSpeed(u,t)+(u.stormStrike>t?.2:0)+curtainSpeed(u,t)
-    if(boost){
-      u.next=t+(u.next-t)/(1+boost*u.interval/.76)
-      u.busy=Math.min(u.next,u.busy)
-    }
-    if(u.outburst>t||u.brand>t){
-      u.next=t+(u.next-t)/(1+(u.outburst>t?2*u.intensity*u.interval/.76:u.brandRate*u.interval/.76))
-      u.busy=Math.min(u.busy,u.next)
-    }
-    if(u.hero?.id===538&&spearCount(u,t))return spearAttack(this,u,v)
+    if(u.hero?.id===538&&spearCount(u,t))return spearAttack(this,u,v,rate)
     if(buildings(u))u.attackAt=t
     if(u.kind==='tower')this.cue(u,'tower-attack')
     if((u.hero&&u.hero.id!==537)||u.buff&&!u.wild)this.cue(u,(u.buff||u.hero.id)+'-attack')
-    if(u.hero?.id===153){
-      this.reveal(u)
-      if(u.shadowSpeed>t){
-        u.next=t+(u.next-t)/(1+2*chaseBonus(u)*u.interval/.76)
-        u.busy=Math.min(u.busy,u.next)
-      }
-    }
     if(u.hero?.id===174)dryadAttack(this,u,v)
     if(u.hero?.id===114&&u.slam>t)return slamMech(this,u,v)
     if(u.hero?.id===112&&suppress(this,u))return

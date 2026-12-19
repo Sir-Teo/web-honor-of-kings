@@ -1,0 +1,95 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {heroes} from '../web/heroes.js'
+import {Match} from '../web/game.js'
+import {attackRate} from '../web/attack-speed.js'
+import {yuTier} from '../web/consort-yu.js'
+import {clearSlows} from '../web/traits.js'
+import {purchase,indexOf} from '../web/equipment.js'
+
+function duel(id){
+  const g=new Match(heroes.find(h=>h.id===id)),u=g.player,e=g.heroes[5]
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  Object.assign(u,{x:50,y:50,ranks:[1,1,1]})
+  Object.assign(e,{x:53,y:50,max:10000,hp:10000,shield:0})
+  return {g,u,e}
+}
+const near=(actual,want)=>assert.ok(Math.abs(actual-want)<1e-8,actual+' vs '+want)
+
+test('all heroes respect Chill and the stronger of two armor debuffs, including bespoke attacks',()=>{
+  for(const {id} of heroes){
+    const {g,u,e}=duel(id)
+    Object.assign(u,{coldUntil:3,coldAttack:.2,shockUntil:3,frostEnd:2,frostRate:.25})
+    const base=.76/u.interval+(id===174?.125:0)
+    const rate=base*.8*.75
+    near(attackRate(u,0),rate)
+    g.attack(u,e)
+    // Devara accelerates the punch when the victim is within 3.6 units.
+    near(u.next,.76/rate*(id===537?.7:1))
+    near(attackRate(u,1),base*.8*.875)
+    near(attackRate(u,3),base)
+  }
+})
+
+test('Hou Yi combines Agility and all three stacks and locks his volley rate at windup',()=>{
+  const {g,u,e}=duel(169)
+  Object.assign(u,{chastise:3,chastiseUntil:3,multi:5,auraSpeed:20,stormStrike:3,coldUntil:2,coldAttack:.4})
+  g.attack(u,e)
+  const factor=(1.1+.06+.2+.2)*.6
+  near(u.next,.76/factor)
+  assert.equal(g.shots[0].enhanced,true)
+  const at=g.shots[0].launch.at
+  clearSlows(u)
+  u.auraSpeed=0
+  assert.equal(g.shots[0].launch.at,at)
+  near(u.next,.76/factor)
+  near(attackRate(u,0),1.36)
+})
+
+test('a slowing hit drops Consort Yu below a charge and bolt threshold, with a one-bolt floor',()=>{
+  const {g,u}=duel(174)
+  u.auraSpeed=20
+  assert.equal(yuTier(u,0),1)
+  Object.assign(u,{coldUntil:3,coldAttack:.4,frostEnd:2,frostRate:.5})
+  assert.equal(yuTier(u,0),0)
+  assert.ok(g.cast(u,0,{x:1,y:0}))
+  assert.equal(u.oak.release,1)
+  const {g:match,u:yu}=duel(174)
+  Object.assign(yu,{coldUntil:3,coldAttack:.4,frostEnd:2,frostRate:.5})
+  assert.ok(match.cast(yu,2))
+  assert.equal(yu.vault.bolts,1)
+})
+
+test('Spear Will converts half the attack rate change and snapshots all four contacts together',()=>{
+  const {g,u,e}=duel(538)
+  Object.assign(u,{stacks:1,willUntil:5,auraSpeed:20,stormStrike:3,coldUntil:3,coldAttack:.4})
+  const rate=1+((1.05+.2+.2)*.6-1)/2
+  g.attack(u,e)
+  near(u.next,.76/rate)
+  near(u.busy,.68/rate)
+  clearSlows(u)
+  u.stormStrike=0
+  u.auraSpeed=0
+  assert.equal(u.stacks,0)
+  assert.equal(g.queue.length,4)
+  g.queue.forEach((job,j)=>near(job.at,.17*j/rate))
+  g.tick(.17/rate-.001)
+  const first=e.max-e.hp
+  assert.ok(first>0)
+  g.tick(.002)
+  near(e.max-e.hp,2*first)
+})
+
+test('a fast equipment build can start its next basic attack without waiting for a fixed half second',()=>{
+  const {g,u,e}=duel(166)
+  u.gold=20000
+  for(let i=0;i<4;i++)assert.ok(purchase(u,indexOf(1136)))
+  g.attack(u,e)
+  assert.ok(u.next<.5)
+  near(u.busy,u.next)
+  assert.ok(g.shots[0].meleeAt<u.next)
+  g.time=u.next
+  g.attack(u,e)
+  assert.equal(u.swing,1)
+})

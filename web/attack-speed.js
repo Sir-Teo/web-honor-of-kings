@@ -1,0 +1,43 @@
+import {attackSlow} from './defense-items.js'
+import {frostPenalty} from './zhaojun.js'
+import {tempestBonus} from './item-effects.js'
+import {bladeSpeed,curtainSpeed} from './weapons.js'
+import {stacks} from './hou-yi.js'
+import {spearCount} from './ying.js'
+
+export const windSpeed=rank=>.1+.025*rank
+export const chaseBonus=u=>.15+.15*(u.level-1)/14
+
+// Cold Steel and Frost Shock share the stronger penalty. Chill fades
+// independently. Sample both at windup so neither can retime a flying shot.
+export const attackMultiplier=(u,t)=>(1-attackSlow(u,t))*(1-frostPenalty(u,t))
+
+function bonus(u,t){
+  return ((u.baseSpeed||0)+(u.bonus?.speed||0)+(u.auraSpeed||0))/100+
+    tempestBonus(u,t)+bladeSpeed(u,t)+curtainSpeed(u,t)+(u.stormStrike>t?.2:0)
+}
+
+export function yuSpeed(u,t){
+  const rank=u.ranks[1]
+  const winds=rank?windSpeed(rank)*(u.winds>t?2:1):0
+  return (1+bonus(u,t)+winds+(u.vaultSpeed>t?.2:0))*attackMultiplier(u,t)-1
+}
+
+// Relative to a 0.76s hero attack. Share this with the Stats panel and
+// Ying’s contact frames, before the attack consumes any passive stacks.
+export function attackRate(u,t){
+  const id=u.hero.id
+  if(id===174)return 1+yuSpeed(u,t)
+  let extra=bonus(u,t)
+  if(id===169)extra+=stacks(u,t)*(.02+.02*(u.level-1)/14)
+  if(id===153&&(u.shadowSpeed>t||u.hiddenUntil>t))extra+=2*chaseBonus(u)
+  if(u.outburst>t)extra+=2*u.intensity
+  if(u.brand>t)extra+=u.brandRate
+  const rate=(1+extra)*attackMultiplier(u,t)*(u.spirit===100?1.3:1)
+  // Spear Will converts half the effective change in attack speed.
+  return id===538&&spearCount(u,t)?1+(rate-1)/2:rate
+}
+
+export function unitAttackInterval(u,t){
+  return u.interval/attackMultiplier(u,t)/(u.fortifiedUntil>t?2:1)*(u.frenzy>t?.65:1)
+}

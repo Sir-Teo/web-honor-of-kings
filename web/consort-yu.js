@@ -8,7 +8,7 @@ export const vaultDamage=(rank,bonus)=>340+170*rank+bonus
 
 const pos=({x,y})=>({x,y})
 const interpolate=(a,b,k)=>({x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k})
-export const yuTier=(u,t)=>Math.min(5,Math.floor((yuSpeed(u,t)+1e-8)/.4))
+export const yuTier=(u,t)=>Math.max(0,Math.min(5,Math.floor((yuSpeed(u,t)+1e-8)/.4)))
 
 export function vaultTarget(g,u,aim){
   const lock=u===g.player&&g.lockedHero()
