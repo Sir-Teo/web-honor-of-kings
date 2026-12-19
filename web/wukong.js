@@ -6,6 +6,9 @@ import {destination} from './lu-bu.js'
 export const staffShield=(u)=>500+100*(u.ranks[0]-1)+1.5*u.atk+.15*(u.bonus?.health||0)
 export const vaultStrike=(rank,extra)=>320+64*rank+extra
 export const staffSlam=(rank,extra)=>250+125*rank+.8*extra
+export const markDamage=(rank,extra)=>240+120*rank+.65*extra
+export const staffBonus=u=>475+10*(u.level-1)
+export const staffCritical=u=>1.5+(u.bonus?.critDamage||0)/100
 
 export function blockSkill(g,u){
   if(!(u.shroud>g.time))return false
@@ -22,8 +25,8 @@ function staffMark(u,target,t){
   return mark?.owner===u&&mark.until>t&&mark.left?mark:null
 }
 export function staffDamage(u,target,t,power,critical){
-  if(u.empowered>t)power+=475
-  if(critical)power*=1.5+(u.bonus?.critDamage||0)/100
+  if(u.empowered>t)power+=staffBonus(u)
+  if(critical)power*=staffCritical(u)
   return power+(staffMark(u,target,t)?.damage||0)
 }
 // All three empowered takes reach the ground on frame 11 at 2.4x playback.
@@ -117,7 +120,7 @@ export function castWukong(g,u,i,v,hit){
     for(const e of g.enemies(u,5)){
       if(!hit(e,1,1,0,false,staffSlam(rank,extra))||!e.hp)continue
       markLaunch(e,t,1)
-      e.mark={owner:u,until:t+6,left:3,damage:240+120*rank+.65*extra}
+      e.mark={owner:u,until:t+6,left:3,damage:markDamage(rank,extra)}
     }
     return
   }

@@ -7,7 +7,7 @@ export const passives={
   105:["Warrior's Soul",'Resist control while casting. Battle Spirit reduces damage by up to 20% and grants 30% attack speed at full charge. It heals you outside combat.'],
   538:['Spear Will – Sweeping Fire','Skills grant Spear Will. Attack with 1, 2 or 3 stacks to shield, heal or strike at range. Each empowered attack cuts both basic skill cooldowns by 1.5s.'],
   174:['Blessing of the Dryads','Basic attacks have a 25% chance to fire an extra bolt. It slows enemies for 2s by 10–20% per stack, up to 2 stacks.'],
-  167:['The Great Sage','After a skill, your next attack leaps to the target and deals extra damage. Start with 20% critical chance. Critical hits deal 150% damage, including the enhanced strike. Tap Recall twice to fly home on a Nimbus Cloud.'],
+  167:['The Great Sage','After a skill, leap to your next target for 475–615 extra physical damage. Start with 20% critical chance and 150% critical damage. Tap Recall twice to fly home on a Nimbus Cloud.'],
   106:['Encouraging Thoughts','Hitting an enemy with a skill grants 25% movement speed for 2s. Keep moving between casts.'],
   109:['Captivate','Each skill hit lowers magic defense by 36–72 for 3s, based on your level. Stacks up to 3 times.'],
   152:['Frozen Heart','Refresh your shield after 5s out of combat. It chills physical attackers and bursts for magic damage when broken. Every third attack fires three icicles. Skills, icicles and bursts slow movement and attacks by 25–50%, fading over 2s.'],

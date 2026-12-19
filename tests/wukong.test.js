@@ -5,6 +5,8 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {open} from '../web/nav.js'
+import {lastHitDamage} from '../web/strikes.js'
+import {skillDetails} from '../web/skill-details.js'
 
 const east={x:1,y:0}
 function setup(){
@@ -71,6 +73,34 @@ test('Critical rate stacks with equipment while Cudgel marks stay outside critic
     assert.equal(shot.damage,(u.atk+(i===1?475:0))*(i===3?1.5:1)+(i<=3?272.5:0))
   }
   assert.equal(v.mark.left,0)
+})
+test('empowered attacks scale with hero level in the last-hit preview and the real strike',()=>{
+  for(const [level,extra] of [[1,475],[8,545],[15,615]]){
+    const {g,u}=setup()
+    const minion=g.add(1,'minion',{x:52,y:50},4000,0,1)
+    Object.assign(u,{level,empowered:5,critCharge:80,bonus:{critDamage:30}})
+    const expected=(u.atk+extra)*1.8
+    assert.equal(lastHitDamage(g,minion),expected)
+    assert.equal(u.empowered,5)
+    assert.equal(u.critCharge,80)
+    g.attack(u,minion)
+    assert.equal(g.shots.at(-1).damage,expected)
+    assert.equal(u.empowered,0)
+    assert.equal(u.critCharge,0)
+    assert.equal(lastHitDamage(g,minion),u.atk)
+  }
+})
+test('Golden Cudgel details and the mark match at each rank with equipment',()=>{
+  for(const [rank,damage,bonus] of [[1,330,305],[2,455,425],[3,580,545]]){
+    const {g,u,v}=setup()
+    u.ranks[2]=rank
+    u.bonus={attack:100}
+    assert.deepEqual(skillDetails(u,2,0),[damage+' damage',bonus+' per mark'])
+    g.cast(u,2)
+    assert.equal(v.max-v.hp,damage)
+    assert.equal(v.mark.damage,bonus)
+    assert.equal(v.mark.left,3)
+  }
 })
 test('Shroud shield scales with skill rank, physical attack and health from gear',()=>{
   const {g,u,v}=setup()

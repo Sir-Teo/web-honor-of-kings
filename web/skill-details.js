@@ -13,7 +13,7 @@ import {slashDamage,soulDamage,leapDamage,sweepHealing,shieldPerSoul,soulSlow,ri
 import {recoveryRate} from './kits.js'
 import {grenadeDamage,rocketDamage,airDamage} from './luban.js'
 import {bombDamage,fieldDamage,timeReduction} from './sun-bin.js'
-import {staffShield,vaultStrike,staffSlam} from './wukong.js'
+import {staffShield,vaultStrike,staffSlam,markDamage} from './wukong.js'
 import {spearDamage,starDamage} from './ying.js'
 import {legacyDamage,thunderDamage,thunderShield} from './devara.js'
 import {garudaDamage,wingShield,featherSlow} from './garuda.js'
@@ -55,7 +55,8 @@ export function skillDetails(p,i,t){
     }
     case 112:return [value([grenadeDamage,rocketDamage,airDamage][i](r,a),i===2?'per bomb':'damage')]
     case 118:return [!i?value(bombDamage(r,m),'explosion damage'):i===1?percent(timeReduction(p))+' cooldown reduction':value(fieldDamage({rank:r,magic:m}),'initial damage')]
-    case 167:return [!i?value(staffShield(p),'shield'):i===1?value(vaultStrike(r,a),'vault damage'):value(staffSlam(r,a))]
+    case 167:return i===2?[value(staffSlam(r,a)),value(markDamage(r,a),'per mark')]:
+      [i===1?value(vaultStrike(r,a),'vault damage'):value(staffShield(p),'shield')]
     case 538:return [i===2?value(starDamage(r,a),'main strike'):value(spearDamage(r,a),i?'uncharged':'per hit')]
     case 537:if(i===2)return [value(legacyDamage(r,m),'per bolt')]
   }
