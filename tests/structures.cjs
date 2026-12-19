@@ -15,6 +15,16 @@ async function run(){
       await press('#play')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        const proto=CanvasRenderingContext2D.prototype
+        const {fillText,ellipse}=proto
+        proto.fillText=function(label,...args){
+          if(String(label).startsWith('Tower · Next'))window.warning=label
+          return fillText.call(this,label,...args)
+        }
+        proto.ellipse=function(x,y,r,...args){
+          if(window.track&&x>innerWidth+100&&x-r<innerWidth)window.edgeRing=true
+          return ellipse.call(this,x,y,r,...args)
+        }
         Match.prototype.tick=function(dt){
           if(!this.time){
             window.game=this;this.bot=()=>{};this.wave=Infinity
@@ -23,13 +33,34 @@ async function run(){
             d.hp=d.max*.5
             this.bases[1].hp-=5000
           }
-          tick.call(this,dt)
+          if(!window.freeze)tick.call(this,dt)
         }
       })
       await press('.confirm button')
       await p.waitForSelector('#score b')
       await p.waitForFunction(()=>game.defenses.some(d=>d.focus===game.player)&&game.shots.some(s=>s.v===game.player))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/siege'+width+'.jpg'})
+      await p.waitForFunction(()=>window.warning)
+      await p.evaluate(()=>{
+        window.freeze=true
+        window.d=game.defenses.find(d=>d.focus===game.player)
+        const scale=innerWidth<innerHeight?Math.max(innerWidth/23,innerHeight/46):Math.max(innerWidth/45,innerHeight/27)
+        Object.assign(game.player,{x:d.x-10.8,y:d.y})
+        game.input.camera={x:d.x-(innerWidth/2+104)/scale,y:d.y}
+        d.chain=4
+        window.warning=null
+        window.track=true
+      })
+      await p.waitForFunction(()=>window.edgeRing&&window.warning==='Tower · Next ×3.0')
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/edgeSiege'+width+'.jpg'})
+      await p.evaluate(()=>{
+        d.stun=game.time+2
+        window.warning=null
+        window.edgeRing=false
+      })
+      await p.waitForFunction(()=>window.edgeRing)
+      assert.equal(await p.evaluate(()=>window.warning),null)
+      await p.evaluate(()=>{game.input.camera=null;window.freeze=false})
       await press('#score')
       await press('[data-panel="2"]')
       const table=p.locator('.structure-report')

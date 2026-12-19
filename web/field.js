@@ -52,7 +52,7 @@ import {leapLanding,chargeRange as dianReach} from './dian-wei.js'
 import {hammerEffects} from './hammer-effects.js'
 import {cameraRig} from './camera.js'
 import {splitFan,vortexBlade} from './fan.js'
-import {repairRate,repairing} from './structures.js'
+import {repairRate,repairing,shotMultiplier,defenseWarning} from './structures.js'
 import {lightBody,shadowStage} from './lighting.js'
 import {landing} from './lu-bu.js'
 import {waveTypes,laneClips,laneAction} from './waves.js'
@@ -352,6 +352,54 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   function ring(x,y,r,color,thick=1.5){
     ctx.beginPath();ctx.ellipse(x,y,r,r*aspect,0,0,Math.PI*2)
     ctx.strokeStyle=color;ctx.lineWidth=thick;ctx.stroke()
+  }
+  const rangeColors={disabled:'#a9efff70',locked:'#ff5040',distracted:'#70eea7ab',idle:'#ffb76aab'}
+  function drawDefenses(t){
+    let threats=0
+    for(const d of game.defenses){
+      const state=defenseWarning(d,player,t)
+      if(!state)continue
+      const [x,y]=screen(d)
+      const locked=state==='locked'
+      ring(x,y,d.range*s,rangeColors[state],locked?3:1.5)
+      if(!locked&&state!=='distracted')continue
+      const [px,py]=screen(d.focus)
+      ctx.save()
+      ctx.beginPath();ctx.moveTo(x,y-3*s);ctx.lineTo(px,py)
+      ctx.strokeStyle=locked?'#ff4e42bb':'#70eea788'
+      ctx.lineWidth=locked?2:1.5
+      ctx.stroke()
+      if(!locked){
+        ring(px,py,s*(d.focus.hero?1.9:1.1),rangeColors[state],2)
+        ctx.restore()
+        continue
+      }
+      if(!threats){
+        if(lockOn.naturalWidth){
+          const r=s*(reduced.matches?2.4:2.4+.12*Math.sin(t*8))
+          ctx.save()
+          ctx.translate(px,py);ctx.scale(1,aspect)
+          if(!reduced.matches)ctx.rotate(t*.8)
+          ctx.globalAlpha=.72
+          ctx.drawImage(lockOn,-r,-r,2*r,2*r)
+          ctx.restore()
+        }else ring(px,py,s*1.95,'#ff4938',3)
+      }
+      const label=(d.kind==='base'?'Crystal':'Tower')+' · Next ×'+shotMultiplier(d).toFixed(1)
+      const size=Math.min(16,Math.max(12,s*.65))
+      ctx.font='bold '+size+'px HoK';ctx.textAlign='center'
+      if(px>=0&&px<=w&&py>=0&&py<=h){
+        const margin=ctx.measureText(label).width/2+8
+        const right=w>h&&py>h*.36?w-Math.min(176,w*.24):w
+        const labelX=Math.max(margin,Math.min(right-margin,px))
+        const bottom=Math.min(h-8,py+2*s*aspect+size+threats*(size+3))
+        ctx.lineWidth=3;ctx.strokeStyle='#230b10';ctx.fillStyle='#ffb399'
+        ctx.strokeText(label,labelX,bottom)
+        ctx.fillText(label,labelX,bottom)
+      }
+      ctx.restore()
+      threats++
+    }
   }
   function petal(x,y,k,size,angle){
     if(!petals.naturalWidth)return
@@ -929,6 +977,8 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       ring(gx,gy,s*(.65+.12*Math.sin(t*9)),'#8fffea',2)
       ring(gx,gy,s*.22,'#c1fff1',2)
     }
+    // A tower can be outside the viewport while its attack radius crosses it.
+    drawDefenses(t)
     for(const u of game.units){
       if(hidden.has(u))continue
       const color=u.boss?'#edbaff':u.wild?'#f2ce81':u.buff?(u.buff==='azure'?'#63baff':'#ff8849'):u===player?'#a9ff6b':colors[u.team],small=u.kind==='minion'
@@ -975,22 +1025,6 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       if(u===game.input.spectator)ring(x,y,2*s,"#ffe398",2.5)
       const shielded=shieldTotal(u,t)>0||u.veil>0
       if(u===player||shielded&&(!drawShields||!u.hero&&u.kind!=='tower'))ring(x,y,1.65*s,shielded?'#9bfaff':'#eeffa9',2)
-      if((u.kind==='tower'||u.kind==='base')&&u.team&&Math.hypot(u.x-player.x,u.y-player.y)<18){
-        const locked=u.focus===player&&u.stun<=t
-        ring(x,y,u.range*s,u.stun>t?'#a9efff70':locked?'#ff5040':u.focus?'#70eea7ab':'#ffb76aab',locked?3:1.5)
-        if(locked){
-          const [px,py]=screen(player)
-          if(lockOn.naturalWidth){
-            const r=s*(2.4+.12*Math.sin(t*8))
-            ctx.save()
-            ctx.translate(px,py);ctx.scale(1,aspect);ctx.rotate(t*.8)
-            ctx.globalAlpha=.72
-            ctx.drawImage(lockOn,-r,-r,2*r,2*r)
-            ctx.restore()
-          }else ring(px,py,s*1.95,'#ff4938',3)
-          ctx.beginPath();ctx.moveTo(x,y-3*s);ctx.lineTo(px,py);ctx.strokeStyle='#ff4e42bb';ctx.lineWidth=2;ctx.stroke()
-        }
-      }
       if(u.wild?.small&&u.hp===u.max&&!u.aggro)continue
       const width=u.wild?(u.wild.small?1.45:2.45)*s:small?1.7*s:Math.max(48,Math.min(105,s*5))
       const barY=y-(u===game.storm?7.1:u.boss?6.4:u.shadowVanguard?(u.flight?5.7:4.6):u.vanguard?3.3:u.sideObjective?3.25:u.wild?(u.wild.small?1.25:2.25):small?(u.siege||u.super?2.1:1.4):u.buff?3.2:u.hero?2.55:4.15)*s-8
