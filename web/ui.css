@@ -54,6 +54,7 @@ header img{width:calc(13 * var(--u))}
 .roster [aria-pressed=true]{border:2px solid #ffe7a2;box-shadow:0 0 12px #ffcc6666;color:#ffe7a2}
 .confirm{text-align:center;width:22%}
 .confirm button{width:100%;font-size:1.23em;padding:.68em}
+.confirm button span{display:none}
 .confirm small{display:block;margin:.5em 0 0}
 dialog{padding:24px;width:min(560px,92%);max-height:90dvh;overflow:auto;background:linear-gradient(140deg,#18385b,#091b31);color:white;border:1px solid #91b9dc8a;box-shadow:0 15px 80px #000a;touch-action:pan-y}
 dialog::backdrop{background:#020811bb}
@@ -69,7 +70,7 @@ dialog button{margin-top:10px}
  .skills{position:absolute;right:0;top:0;padding:0;border:none;gap:1vw}.skills button{width:10vw}
  .draft footer{height:21%;flex-direction:column;justify-content:space-evenly;padding-bottom:env(safe-area-inset-bottom)}
  .roster{max-width:100%;gap:1vw}.roster button{width:14.5vw;height:min(16vw,9dvh)}.roster span{font-size:2.5vw}
- .confirm{width:95%}.confirm button{padding:.5em}.confirm small{display:none}
+ .confirm{width:95%}.confirm button{padding:.5em}.confirm small{display:none}.confirm button span{display:inline}
 }
 @media(orientation:landscape) and (max-height:500px){.draft{font-size:clamp(9px,2.8dvh,14px)}.team{top:14%}.bio{top:17%}.ally{height:9.5dvh}.bio .role{margin-bottom:.7em}}
 .battle{--b:clamp(44px,min(8vw,14dvh),92px);background:#142840}
@@ -125,6 +126,9 @@ dialog button{margin-top:10px}
 .launch{position:absolute;bottom:17%;right:5%;display:grid;text-align:center;gap:.35em;text-shadow:0 2px 8px #031830}
 .launch h1{font:2em Display,HoK,sans-serif}
 .launch small{font-size:1em;color:#e0edff}
+#difficulty{display:grid;grid-template-columns:1fr 1.35fr 1fr;background:#061830d9}
+#difficulty button{min-height:36px;padding:.45em .3em;font-size:.95em;background:transparent}
+#difficulty button[aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:linear-gradient(#b1874726,#c4974b66);box-shadow:inset 0 -2px var(--gold)}
 #play{margin-top:.25em;width:12em;max-width:42vw;aspect-ratio:280/88;background:url(assets/lobby-start.png) center/100% 100%;border:none;font:bold 1.36em HoK;color:#422907;text-shadow:0 1px 1px #fff8}
 #play:hover{filter:brightness(1.1)}
 .lobby nav{position:absolute;inset:auto 0 0;height:13%;background:url(assets/lobby-left.png) left bottom/50% 100% no-repeat,url(assets/lobby-right.png) right bottom/50% 100% no-repeat,#05172e73;border-top:1px solid #c8ebff47}
@@ -162,7 +166,7 @@ dialog button{margin-top:10px}
 @media(orientation:portrait){
  .lobby{background-position:42% 33%;font-size:clamp(13px,3.7vw,20px)}
  .lobby header{height:10%}
- .lobby .brand{left:50%;transform:translateX(-50%);bottom:39%;width:56%}
+ .lobby .brand{left:50%;transform:translateX(-50%);bottom:max(39%,calc(16% + 14em));width:min(56%,42dvh)}
  .launch{right:50%;transform:translateX(50%);bottom:16%}
  #play{max-width:80vw}
  .lobby nav{justify-content:space-around;gap:0}

@@ -48,13 +48,14 @@ function help(){
 function home(){lobby(root,dialog,pick,draft,help)}
 function draft(library=false,setup){
   if(setup)pick=setup.pick
+  const level=setup?.difficulty??settings.difficulty
   let pool=setup?.pool??draftPool(),botSpells=setup?.botSpells??{}
   root.className='draft'
   root.innerHTML=`<header><button class="back">‹ Lobby</button><button class="browse" aria-haspopup="dialog" aria-label="Browse heroes by lane" aria-keyshortcuts="/" title="Browse heroes (/)">${library?'Heroes':'Hero Selection'} ▾</button><section class="heroTools">${library?'':'<button id="heroStats" aria-label="Matchup" aria-keyshortcuts="S" aria-haspopup="dialog" title="Compare teams (S)"><img src="assets/stats.png" alt=""><span>Matchup</span></button>'}<button class="heart" aria-keyshortcuts="F"></button><button class="help" aria-label="Controls">?</button></section></header>
   <div class="stage" role="button" tabindex="0" aria-keyshortcuts="Space" aria-label="Preview basic attack" title="Tap to attack · Drag to rotate"></div>
   <div class="draftSetup"><button id="heroActions" aria-keyshortcuts="V" aria-haspopup="dialog" title="Hero actions (V)" hidden>Actions ▾</button><button id="loadoutPick" aria-keyshortcuts="B" aria-haspopup="dialog" title="Loadouts (B)"></button>${library?'<button id="heroStats" aria-haspopup="dialog" aria-keyshortcuts="S" title="Attributes (S)"><img src="assets/stats.png" alt="">Attributes</button>':'<button id="commonPick" aria-haspopup="dialog" aria-keyshortcuts="G" title="Common skills (G)"></button>'}<button id="arcanaPick" aria-haspopup="dialog" aria-keyshortcuts="A" title="Arcana (A)"><img src="assets/arcana-slot.png" alt="">Arcana</button></div><aside class="team"></aside><section class="bio"></section>
   <footer><nav class="roster">${heroes.map(h=>`<button><img src="${art(h)}"><span>${h.name}</span></button>`).join('')}</nav>
-  <div class="confirm"><button class="gold">${library?'Select hero':'Confirm'}</button><small>5v5 · Battle against AI</small></div></footer>`
+  <div class="confirm"><button class="gold">${library?'Select hero':`Confirm<span> · ${level} AI</span>`}</button><small>5v5 · ${level} AI</small></div></footer>`
   root.querySelector('.help').onclick=help
   const favorite=root.querySelector('.heart')
   const saved=settings.favorites
@@ -418,7 +419,7 @@ function draft(library=false,setup){
     try{
       const {start}=await import('./battle.js')
       dispose()
-      start(root,dialog,assignment,()=>draft(),current(),pool,home,botSpells)
+      start(root,dialog,assignment,()=>draft(),current(),pool,home,botSpells,level)
     }catch(err){console.error(err);b.textContent='Retry';b.disabled=false}
   }
 }

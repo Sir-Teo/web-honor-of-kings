@@ -1,3 +1,4 @@
+import {difficulty,levels} from './difficulty.js'
 import {wheelSettings} from './wheel-settings.js'
 import {matchFields,fillPreferences,readPreference} from './preferences.js'
 import {copyBuild} from './copy-build.js'
@@ -7,13 +8,14 @@ import {equipment} from './shop.js'
 import {art} from './heroes.js'
 
 const key='hok.preferences'
-export const settings={favorites:[],quality:'standard',shadows:true,target:'default',chase:'off',stickMode:'fixed',keyboard:'qwerty',panSpeed:'normal',skillWheel:'normal',dashAim:'target',skillRadius:110,aimByHero:{},quickCast:false,clickCast:false,edgeCancel:false,followSkills:false,autoAttack:false,preciseAttack:false,advanced:true,lastHitHints:true,portraits:true,edgeAlerts:true,sound:true,voices:true,numbers:true,auto:true,order:-1,orders:{},builds:{},spells:{},arcana:{},loadouts:{}}
+export const settings={difficulty:'Standard',favorites:[],quality:'standard',shadows:true,target:'default',chase:'off',stickMode:'fixed',keyboard:'qwerty',panSpeed:'normal',skillWheel:'normal',dashAim:'target',skillRadius:110,aimByHero:{},quickCast:false,clickCast:false,edgeCancel:false,followSkills:false,autoAttack:false,preciseAttack:false,advanced:true,lastHitHints:true,portraits:true,edgeAlerts:true,sound:true,voices:true,numbers:true,auto:true,order:-1,orders:{},builds:{},spells:{},arcana:{},loadouts:{}}
 try{
   const saved=JSON.parse(localStorage.getItem(key))
   for(const k of Object.keys(settings)){
     if(typeof saved?.[k]===typeof settings[k])settings[k]=saved[k]
   }
 }catch{}
+settings.difficulty=difficulty(settings.difficulty)
 if(settings.keyboard!=='azerty')settings.keyboard='qwerty'
 if(settings.quickCast)settings.clickCast=false
 for(const field of ['builds','spells','arcana','loadouts','orders','aimByHero'])if(!settings[field]||Array.isArray(settings[field]))settings[field]={}
@@ -38,7 +40,10 @@ export function lobby(root,dialog,pick,draft,help){
     <img class="brand" alt="Honor of Kings" src="assets/logo.png">
     <section class="launch">
       <h1>Hero’s Gorge</h1>
-      <small>5v5 · Battle against AI</small>
+      <small>5v5 · Enemy AI</small>
+      <div id="difficulty" role="group" aria-label="Enemy AI difficulty">
+        ${levels.map(level=>`<button value="${level}" aria-pressed="${level===settings.difficulty}">${level}</button>`).join('')}
+      </div>
       <button id="play">Start Battle</button>
     </section>
     <nav>
@@ -48,6 +53,12 @@ export function lobby(root,dialog,pick,draft,help){
       <button id="guide"><img src="assets/lobby-battle.png" alt="">How to play</button>
     </nav>`
   const $=s=>root.querySelector(s)
+  const choices=root.querySelectorAll('#difficulty button')
+  for(const choice of choices)choice.onclick=()=>{
+    settings.difficulty=choice.value
+    for(const button of choices)button.setAttribute('aria-pressed',button===choice)
+    save()
+  }
   $('#play').onclick=()=>draft()
   $('#heroes').onclick=$('.profile').onclick=()=>draft(true)
   $('#history').onclick=()=>showHistory(dialog,setup=>draft(false,setup),copyGear)

@@ -67,6 +67,8 @@ Open **History** in the lobby to review the last 20 completed 5v5 matches on thi
 
 After a match, open **Statistics → Lead** and drag along the chart or use the arrow keys. The chart compares each team’s unspent gold plus the value of its equipment. It samples every ten seconds, after kills or objectives and at the final score. The three most recent events at the selected time appear with the chart. Run `node tests/history.cjs` to verify reload, navigation and chart interaction.
 
+Choose **Easy**, **Standard** or **Hard** above Start Battle. These browser AI levels change how quickly opponents react to visible ground attacks and incoming projectiles. Easy opponents also aim directly at moving targets. Allies always use Standard. The lobby remembers your choice locally. Play again and Reuse teams keep the previous match’s level without changing your lobby preference.
+
 From the lobby, use Start Battle for the 5v5 draft or Heroes to inspect stats and abilities. Equipment highlights one preferred purchase in the shop. Settings stores sound effects, graphics quality, target priority, damage numbers and automatic skill upgrades locally when browser storage is available.
 
 Tap the **Heroes** or **Hero Selection** heading to browse, or press **/** to search by name. Combine lane, role and Favorites filters. Enter selects the first match. Tap a heart or press **F** outside the dialog to toggle the selected hero in this browser’s favorites. The role banners are matched visually to APK icons. Run `node tests/gallery.cjs` to check touch and keyboard selection.
