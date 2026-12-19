@@ -61,8 +61,34 @@ async function run(){
       })
       assert.deepEqual(await check(),[])
       if(process.env.CAPTURE)await p.screenshot({path:'.work/call'+width+'.jpg'})
-      if(touch)await press('#defendAlert')
-      else await p.keyboard.press('Shift+i')
+      if(!touch){
+        await p.keyboard.down('w')
+        await p.waitForFunction(()=>game.input.move.y<-.9)
+        await p.keyboard.press('Shift+i')
+        assert.ok(await p.evaluate(()=>game.input.move.y<-.9))
+        await p.keyboard.up('w')
+      }else if(process.env.WEBKIT!=='1'&&width!==390){
+        const session=await p.context().newCDPSession(p)
+        const input=(type,...touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints})
+        const point=async(locator,id)=>{
+          const r=await locator.boundingBox()
+          return {id,x:r.x+r.width/2,y:r.y+r.height/2}
+        }
+        const stick=await point(p.locator('#stick'),1),defend=await point(alert,2)
+        stick.x+=19
+        await input('touchStart',stick)
+        await p.waitForFunction(()=>game.input.move.x>.9)
+        const outside={...defend,y:defend.y+52}
+        await input('touchStart',stick,defend)
+        await input('touchMove',stick,outside)
+        await input('touchEnd',outside)
+        assert.ok(await p.evaluate(()=>game.input.move.x>.9&&game.call.type==='attack'))
+        await input('touchStart',stick,defend)
+        await input('touchEnd',defend)
+        assert.ok(await p.evaluate(()=>game.input.move.x>.9&&game.call.objective===tower(3)))
+        await input('touchEnd')
+        await p.waitForFunction(()=>!game.input.move.x)
+      }else await press('#defendAlert')
       await alert.waitFor({state:'hidden'})
       assert.ok(await p.evaluate(()=>game.call.type==='gather'&&game.call.objective===tower(3)))
       await p.evaluate(()=>{

@@ -67,6 +67,10 @@ function defenseAlert(g,d){
     // The target can change while a finger is down or between HUD updates.
     if(button.isConnected&&threatenedStructure(g)===d&&!button.disabled&&sendSignal(g,'auto',d))button.remove()
   }
+  // With a thumb on the joystick a second contact gets no compatibility click.
+  button.onpointerup=e=>{
+    if(e.pointerType==='touch'&&!e.isPrimary&&button.contains(document.elementFromPoint(e.clientX,e.clientY)))button.click()
+  }
   return button
 }
 
