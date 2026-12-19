@@ -16,9 +16,26 @@ async function main(){
           'window.actor=models.get(player);window.drawTime=game.time;renderer.render(scene,camera)')
         await route.fulfill({response,body})
       })
+      await p.route('**/client.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace("variedPose(model.rest,pick.id,'Idle',now/1000)",
+          "variedPose(model.rest,pick.id,'Idle',window.menuClock||0)").replace('if(pose?.weight!=null)layeredPose',
+          'window.poseName=pose?.name;window.previewClip=preview;if(pose?.weight!=null)layeredPose')
+        await route.fulfill({response,body})
+      })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await press('.roster button:nth-child(5)')
+      await p.waitForFunction(()=>window.poseName==='Idle')
+      await p.evaluate(()=>window.menuClock=10.1)
+      await p.waitForFunction(()=>window.poseName==='Idle_Rest')
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/ying-throw'+width+'.jpg'})
+      await p.evaluate(()=>window.menuClock=19.96667)
+      await p.waitForFunction(()=>window.poseName==='Idle_Rest01')
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/ying-menu'+width+'.jpg'})
+      await press('.skills button:nth-child(2)')
+      await p.waitForFunction(()=>window.previewClip?.rows.length===22)
+      await p.waitForFunction(()=>window.previewClip?.rows.length===55)
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         Match.prototype.tick=function(dt){
@@ -60,6 +77,7 @@ async function main(){
         await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2,id:1}]})
       }else await p.keyboard.down('e')
       await p.waitForFunction(()=>document.querySelector('#buffs').innerText.includes('100%'))
+      await p.waitForFunction(()=>actor.last==='Spell2_1')
       if(hasTouch)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
       else await p.keyboard.up('e')
       await p.waitForFunction(()=>game.player.stacks===3&&game.player.chargingAt==null)
@@ -96,6 +114,18 @@ async function main(){
         assert.equal(result[0],'Atk'+(i+1)+'_Run')
         assert.ok(result[1]<.001)
       }
+      await p.evaluate(()=>{
+        game.time+=2;game.fx=[]
+        Object.assign(u,{moving:false,stacks:1,willUntil:game.time+5})
+        game.attack(u,game.heroes[5])
+        game.time+=.23
+      })
+      await p.waitForFunction(()=>actor.last==='Spell4_Idle')
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/ying-still'+width+'.jpg'})
+      await p.evaluate(()=>{game.time+=5})
+      await p.waitForFunction(()=>actor.last==='Idle')
+      await p.evaluate(()=>{game.time+=7})
+      await p.waitForFunction(()=>actor.last==='Idle_Rest')
       assert.deepEqual(errors,[])
       console.log(width,height,mode,'Starburn, charged Cloudchaser, Wildfire and moving strikes OK')
       await p.close()

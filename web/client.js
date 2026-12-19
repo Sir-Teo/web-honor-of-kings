@@ -1,3 +1,4 @@
+import {yingFraming} from './ying-motion.js'
 import {restClips,variedPose} from './locomotion.js'
 import {leapFraming} from './cast-motion.js'
 import {loadEntrance,entrancePose} from './entrance.js'
@@ -16,7 +17,7 @@ import {chooseSpell,editLoadouts,loadoutLabel} from './loadout-ui.js'
 import {sound,unlock,stopSounds,skillAudio,voiced} from './audio.js'
 import {lobby,settings,save} from './lobby.js'
 import {heroes,mechClips,draftPool,teamFor,art,action,skillIcon,attackClips} from './heroes.js'
-import {registerVariation,fadeBody,loadBody,motion,animate,setArmor} from './models.js'
+import {registerVariation,layeredPose,fadeBody,loadBody,motion,animate,setArmor} from './models.js'
 import * as T from './lib/three.module.min.js'
 
 const root=document.querySelector('main'),dialog=document.querySelector('dialog')
@@ -213,8 +214,11 @@ function draft(library=false){
       entrance=null
     }
     camera.position.x=opening?-opening.x:0
+    const resting=model.rest&&!opening&&!preview&&!reduced.matches&&(shadowAt===Infinity||now>=shadowAt+4300)
+    if(model.rest&&!resting)model.rest.cycle=null
+    const pose=resting&&variedPose(model.rest,pick.id,'Idle',now/1000)
     const halberd=pick.id===123&&preview&&leapClip
-    const framing=opening||halberd&&leapFraming(t+(leap?0:(leapClip.rows.length-1)/leapClip.rate),aspect)
+    const framing=opening||yingFraming(pose,aspect)||halberd&&leapFraming(t+(leap?0:(leapClip.rows.length-1)/leapClip.rate),aspect)
     const zoom=framing?framing.zoom:1-.48*pull
     const rise=framing?framing.rise:(leap?3.1:1.6)*pull
     if(camera.zoom!==zoom||camera.top!==3+rise){
@@ -229,10 +233,8 @@ function draft(library=false){
     const alternate=armored&&(!!model.transformed||!!model.openWing)
     const showing=preview&&(!model.transformed||legacyPreview===alternate)
     const clip=showing?preview:armored?armoredIdle:idle
-    const resting=model.rest&&!opening&&!preview&&!reduced.matches&&(shadowAt===Infinity||now>=shadowAt+4300)
-    if(model.rest&&!resting)model.rest.cycle=null
-    const pose=resting&&variedPose(model.rest,pick.id,'Idle',now/1000)
-    if(!opening)animate(model,pose?model.rest.clips[pose.name]:clip,pose?pose.elapsed:clip===preview?Math.max(0,t):alternate?(now-armorAt)/1000:now/1000,alternate)
+    if(pose?.weight!=null)layeredPose(model,idle,model.rest.clips[pose.name],pose)
+    else if(!opening)animate(model,pose?model.rest.clips[pose.name]:clip,pose?pose.elapsed:clip===preview?Math.max(0,t):alternate?(now-armorAt)/1000:now/1000,alternate)
     if(model.transformed&&model.lastLegacy!==alternate){
       model.lastLegacy=alternate
       bio.querySelectorAll('.skills img').forEach((img,i)=>{
@@ -305,7 +307,9 @@ function draft(library=false){
       sound(skillAudio(h.id)?h.id+'-'+i:'select')
       const demo=h.id===123&&i===2?['Spell3_2']:h.id===166&&!i?['Spell1_Idle']:h.id===110&&i===2?['Spell3_2','Spell3_3','Spell3_3','Spell3_4']:h.id===142&&i===2?['Spell3_2','Spell3_2','Spell3_3']:i===0?(h.id===114?mechClips:h.id===129?['Spell4']:[]):[]
       const suit=i<2&&formActive(193),legacy=i<2&&formActive(537)
-      const [clip,...follow]=await Promise.all([action(h,i)+(suit?'_Suit':''),...demo].map(a=>motion(legacy?'legacy':h.id,a)))
+      const sequence=h.id===538&&i===1?['Spell2_1','Spell2_2']:
+        h.id===538&&i===2?['Spell3_1','Spell3_2']:[action(h,i)+(suit?'_Suit':''),...demo]
+      const [clip,...follow]=await Promise.all(sequence.map(a=>motion(legacy?'legacy':h.id,a)))
       if(job===request&&token===revision&&b.getAttribute('aria-pressed')==='true'){
         followUps=follow.length?follow:null
         leapClip=(h.id===129||h.id===123)&&i===2?clip:null
@@ -322,9 +326,9 @@ function draft(library=false){
       model=body;idle=clip;armoredIdle=suitIdle
       if(!reduced.matches&&restClips(h.id,'Idle').length){
         body.rest={clips:{Idle:clip}}
-        motion(h.id,'Rest').then(rest=>{
+        for(const key of restClips(h.id,'Idle'))motion(h.id,key).then(rest=>{
           registerVariation(body,clip,rest)
-          body.rest.clips.Rest=rest
+          body.rest.clips[key]=rest
         }).catch(console.warn)
       }
       model.scale.multiplyScalar(h.id===110?.81:h.id===537?.96:h.id===112?1.6:h.id===114?.91:h.id===123?.99:h.id===142?1.25:h.id===105?1.06:1.12)

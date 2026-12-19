@@ -54,6 +54,10 @@ export function cloudPose(u,t,action,clips){
     }
     return {name:'Run1_01',elapsed:travel-from,visible:true}
   }
+  if(action==='Stun'&&u.launchedUntil>t){
+    const phase=Math.max(0,1-(u.launchedUntil-t)/(u.launchDuration||.5))
+    return sample('Float',phase,false)
+  }
   if(u.landedAt!=null&&action==='Idle'){
     const f=(t-u.landedAt)/.6
     if(f<1)return sample('Home_Stop',f,f<11/61)

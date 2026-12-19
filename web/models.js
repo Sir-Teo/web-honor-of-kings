@@ -86,7 +86,7 @@ export function registerVariation(model,base,clip){
   model.variations.set(clip,extra.map(([key,prop])=>model.bones[key][prop]))
 }
 
-export function animate(model,clip,elapsed,alternate=false,once=false) {
+export function animate(model,clip,elapsed,alternate=false,once=false,weight=1) {
   if(model.variations&&model.currentClip!==clip){
     if(model.restoreTracks)for(const [value,saved] of model.restoreTracks)value.copy(saved)
     model.restoreTracks=model.variations.get(clip)?.map(value=>[value,value.clone()])
@@ -110,15 +110,26 @@ export function animate(model,clip,elapsed,alternate=false,once=false) {
   for(const [key,prop] of tracks) {
     const target=model.bones[key][prop]
     if(prop==='quaternion') {
-      target.fromArray(row,i).normalize().slerp(q.fromArray(next,i).normalize(),t)
+      const rotation=weight===1?target:blendQ
+      rotation.fromArray(row,i).normalize().slerp(q.fromArray(next,i).normalize(),t)
+      if(weight!==1)target.slerp(rotation,weight)
       i+=4
     } else {
-      target.fromArray(row,i).lerp(v.fromArray(next,i),t)
+      const vector=weight===1?target:blendV
+      vector.fromArray(row,i).lerp(v.fromArray(next,i),t)
+      if(weight!==1)target.lerp(vector,weight)
       i+=3
     }
   }
 }
-const q=new T.Quaternion(),v=new T.Vector3()
+const q=new T.Quaternion(),v=new T.Vector3(),blendQ=new T.Quaternion(),blendV=new T.Vector3()
+
+// Ying’s partial tracks leave some hair and cloth bones unkeyed. Sample
+// Idle underneath them and blend the two long flourishes at both ends.
+export function layeredPose(model,base,clip,pose){
+  animate(model,base,0)
+  animate(model,clip,pose.elapsed,false,true,pose.weight)
+}
 
 export function motion(id,action) {
   const url='./assets/'+id+'-'+action.toLowerCase()+'.json'

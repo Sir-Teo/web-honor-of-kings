@@ -46,6 +46,7 @@ const variations={
   110:{Run:['Run_Rest']},
   118:{Run:['Run_1','Run_2','Run_3']},
   123:{Idle:['Rest']},
+  538:{Idle:['Idle_Rest','Idle_Rest01']},
   153:{Idle:['Rest']}
 }
 export const restClips=(id,action)=>variations[id]?.[action]||[]
@@ -71,7 +72,13 @@ export function variedPose(model,id,action,clock){
     if(elapsed<normal)return {name:action,elapsed}
     elapsed-=normal
     const length=duration(model.clips[name])
-    if(elapsed<length)return {name,elapsed}
+    if(elapsed<length){
+      if(id===538){
+        const f=Math.min(1,elapsed/.25,(length-elapsed)/.25)
+        return {name,elapsed,weight:f*f*(3-2*f)}
+      }
+      return {name,elapsed}
+    }
     elapsed-=length
   }
   return {name:action,elapsed:0}
@@ -80,6 +87,7 @@ export function variedPose(model,id,action,clock){
 export function travelPose(u,m,action,t,reduced){
   const id=u.hero?.id
   if(!variations[id]&&id!==129)return
+  if(id===538&&(action!=='Idle'||t-u.attackAt<4)){m.cycle=null;return}
   if(reduced||u.recall||u.lastFight>t-3||action!=='Run'&&action!=='Idle'){
     m.cycle=null
   }else{

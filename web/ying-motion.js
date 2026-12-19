@@ -1,7 +1,7 @@
 export const yingClips=[
   'Spell4_Run','Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3',
   'Atk1_Run','Atk2_Run','Atk3_Run','Run01','Run_Idle','Idle01','Idle01_Up','Run_Rest',
-  'Spell4_Left','Spell4_Right','Spell4_Back','Spell5_Idle01','Spell6_1'
+  'Spell2_1','Spell4_Idle','Spell4_Left','Spell4_Right','Spell4_Back','Spell5_Idle01','Spell6_1'
 ]
 
 function transition(m,t,name,from,next){
@@ -12,6 +12,21 @@ function transition(m,t,name,from,next){
 }
 
 export function yingPose(u,m,a,t){
+  // While stationary Cloudchaser winds up once. Frame 20 meets the
+  // opening stance of Spell2_2, so hold it until release or movement.
+  if(a==='Spell2_Run01'&&u.chargingAt!=null&&!u.moving)
+    return {name:'Spell2_1',elapsed:Math.min(20/30,t-u.chargingAt)}
+  if(u.yingCast&&['Spell1','Spell2_2','Spell3_1','Spell3_2','Spell3_3'].includes(a)){
+    const {start,yaw}=u.yingCast
+    const age=Math.max(0,t-start)
+    const span=u.busy-start
+    const end=m.clips[a].rows.length-2
+    // Moonslash returns to the low strike at frame 12. Starburn turns
+    // back at frame 20 and finishes the return sweep around frame 26.
+    const index=a==='Spell1'?(age<.28?12*age/.28:12+(end-12)*(age-.28)/.37):
+      a==='Spell3_1'?Math.min(26,age*30):end*age/span
+    return {name:a,elapsed:Math.min(index,end)/30,yaw}
+  }
   if(u.attackAt==null)return
   const age=t-u.attackAt
   if(a==='Idle'||a==='Run'){
@@ -38,7 +53,13 @@ export function yingPose(u,m,a,t){
   }
   if(a==='Spell4_Run'){
     // The side and back steps each contain one full spin.
-    const turn=u.moving?u.runYaw-yaw:0
+    if(!u.moving){
+      // Four alternating sweeps occupy the first 32 frames. Play the
+      // follow-through after the last pulse without extending the lock.
+      const pose=frame('Spell4_Idle',f<.75?32*f:24+144*(f-.75))
+      return {...pose,weight:1}
+    }
+    const turn=u.runYaw-yaw
     const name=Math.cos(turn)<-Math.SQRT1_2?'Spell4_Back':
       Math.abs(Math.sin(turn))>Math.SQRT1_2?(Math.sin(turn)>0?'Spell4_Left':'Spell4_Right'):a
     return frame(name,(f*2%1)*(name===a?24:m.clips[name].rows.length-1))
@@ -57,4 +78,19 @@ export function yingPose(u,m,a,t){
   if(f<hit)return frame(a,30*f/hit)
   if(f<.65)return frame(a,30+12*(f-hit)/(.65-hit))
   return frame('Spell6_1',21*(f-.65)/.35)
+}
+
+// The thrown spear peaks near frame 150 of Idle_Rest. Keep the floor
+// anchored while widening the view for the throw and the second vault.
+export function yingFraming(pose,aspect){
+  if(pose?.weight==null)return
+  const frame=pose.elapsed*30
+  const ramp=x=>{
+    const p=Math.min(1,Math.max(0,x))
+    return p*p*(3-2*p)
+  }
+  const visible=ramp(frame/16)*ramp((181-frame)/16)
+  const toss=pose.name==='Idle_Rest'?ramp((frame-121)/25)*ramp((178-frame)/23):0
+  const span=3.3+visible*(Math.max(4.55,5.85/Math.max(.85,aspect))-3.3)+toss*4.4
+  return {zoom:3.3/span,rise:(span-3.3)*.47}
 }

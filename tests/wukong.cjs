@@ -68,6 +68,14 @@ async function main(){
       await p.waitForFunction(()=>actor.last==='Home_Stop')
       await p.waitForFunction(()=>!actor.nimbus.visible&&actor.last==='Idle')
       assert.ok(await p.evaluate(()=>game.player.x===game.player.spawn.x&&game.player.y===game.player.spawn.y))
+      await p.evaluate(()=>{
+        window.freeze=true
+        Object.assign(game.player,{stun:game.time+1,launchedUntil:game.time+.5,launchDuration:1})
+      })
+      await p.waitForFunction(()=>actor.last==='Float'&&!actor.nimbus.visible)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/float-'+width+'.jpg'})
+      await p.evaluate(()=>game.time+=.55)
+      await p.waitForFunction(()=>actor.last==='Stun')
       assert.deepEqual(errors,[])
       console.log(width,height,'Body double, vault, staff interrupt and Nimbus recall OK')
       await p.close()

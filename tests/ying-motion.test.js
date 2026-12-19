@@ -3,10 +3,11 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {yingPose,yingClips} from '../web/ying-motion.js'
+import {travelPose} from '../web/locomotion.js'
+import {yingFraming,yingPose,yingClips} from '../web/ying-motion.js'
 
 const asset=name=>JSON.parse(readFileSync('web/assets/538-'+name.toLowerCase()+'.json'))
-const clips=Object.fromEntries([...yingClips,'Atk1','Atk2','Atk3'].map(name=>[name,asset(name)]))
+const clips=Object.fromEntries([...yingClips,'Idle','Idle_Rest','Idle_Rest01','Spell1','Atk1','Atk2','Atk3'].map(name=>[name,asset(name)]))
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} vs ${b}`)
 function duel(){
   const g=new Match(heroes.find(h=>h.id===538)),u=g.player,v=g.heroes[5]
@@ -74,4 +75,62 @@ test('combat stance can stop, resume and return to relaxed movement',()=>{
   assert.equal(name('Idle',3.1),'Idle01_Up')
   Object.assign(m,{last:'Idle01_Up',since:3.1})
   assert.equal(name('Idle',4.3),'Idle')
+})
+
+test('stationary Cloudchaser holds its final charge and releases to a full sweep',()=>{
+  const {g,u}=duel()
+  Object.assign(u,{chargingAt:0,moving:false,ranks:[1,1,1]})
+  const charge=t=>yingPose(u,{clips},'Spell2_Run01',t)
+  near(charge(.25).elapsed,.25)
+  near(charge(1.5).elapsed,20/30)
+  u.moving=true
+  assert.equal(charge(1.5),undefined)
+  g.time=1.5
+  assert.ok(g.cast(u,1,{x:1,y:0}))
+  const pose=yingPose(u,{clips},u.action,g.time+.325)
+  assert.equal(pose.name,'Spell2_2')
+  near(pose.elapsed*30,26.5)
+  near(pose.yaw,Math.PI/2)
+})
+
+test('stationary Peacemaker samples the same four sweeps at every attack speed',()=>{
+  for(const speed of [0,100]){
+    const {g,u,v}=duel()
+    Object.assign(u,{stacks:1,willUntil:5,baseSpeed:speed,moving:false})
+    g.attack(u,v)
+    for(const i of [0,1,2,3]){
+      const pose=yingPose(u,{clips},u.action,i*.17/(1+speed/200))
+      assert.equal(pose.name,'Spell4_Idle')
+      near(pose.elapsed*30,i*8)
+    }
+  }
+})
+
+test('Moonslash and Starburn track cast time even before the first basic attack',()=>{
+  for(const i of [0,2]){
+    const {g,u}=duel()
+    u.ranks=[1,1,1]
+    assert.ok(g.cast(u,i,{x:0,y:1}))
+    const pose=yingPose(u,{clips},u.action,i===0?.28:.85)
+    near(pose.elapsed*30,i===0?12:25.5)
+    assert.equal(yingPose(u,{clips},'Stun',.2),undefined)
+  }
+})
+
+test('Ying’s two rest tracks blend at the endpoints and widen the camera during the throw',()=>{
+  const {u}=duel(),model={clips}
+  const idle=t=>travelPose(u,model,'Idle',t,false)
+  assert.equal(idle(0).name,'Idle')
+  const start=idle(5.1+.001),toss=idle(10.1),vault=idle(19.96667)
+  assert.ok(start.weight<.001)
+  assert.equal(toss.name,'Idle_Rest')
+  assert.equal(vault.name,'Idle_Rest01')
+  for(const aspect of [.85,1.8]){
+    const {zoom,rise}=yingFraming(toss,aspect)
+    assert.ok(1.35+rise+1.65/zoom>8.03)
+    assert.ok(1.35+rise-1.65/zoom<0)
+    assert.ok(yingFraming(vault,aspect).zoom>zoom)
+  }
+  assert.equal(travelPose(u,model,'Idle',20,true),undefined)
+  assert.equal(idle(21).name,'Idle')
 })

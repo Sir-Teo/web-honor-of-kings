@@ -89,6 +89,7 @@ export function advanceStar(u,t){
 
 export function castYing(g,u,i,{start,v,hit,dash,shift,repeat}){
   const t=g.time,rank=u.ranks[i]-1,bonus=u.bonus?.attack||0
+  u.yingCast={start:t,yaw:Math.atan2(v.x,v.y)}
   gain(u,t)
   const damage=spearDamage(rank,bonus)
   const strike=(length,width,dmg,stun=0)=>{
