@@ -465,7 +465,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     ctx.beginPath();ctx.ellipse(x,y,r,r*aspect,0,0,Math.PI*2)
     ctx.strokeStyle=color;ctx.lineWidth=thick;ctx.stroke()
   }
-  const spirits=spiritMarkers(game,ctx,screen,ring,radar.icons)
+  const spirits=spiritMarkers(game,ctx,screen,ring,radar.icons,tex)
   const pickSpirit=(x,y)=>spirits.pick(x,y,s)
   const rangeColors={disabled:'#a9efff70',locked:'#ff5040',distracted:'#70eea7ab',idle:'#ffb76aab'}
   function drawDefenses(t){
@@ -1133,7 +1133,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       ctx.strokeStyle='#94ffde';ctx.lineWidth=2;ctx.setLineDash([6,4]);ctx.lineDashOffset=-t*18;ctx.stroke()
       ctx.restore()
     }
-    if(ending==null)spirits.draw(s)
+    if(ending==null)spirits.draw(s,reduced.matches)
     for(const drop of game.dew){
       if(!drop.tower.hp||!inSight(game,drop,player.team))continue
       const [x,y]=screen(drop)

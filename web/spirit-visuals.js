@@ -1,3 +1,4 @@
+import {spiritEye} from './spirit-eye.js'
 import {bodyFactory,motion,animate,registerVariation} from './models.js'
 import {spiritVisible,spiritIcon,spiritDestination,dispelDuration,touchRadius} from './vision-spirit.js'
 
@@ -42,7 +43,8 @@ export async function spiritModels(game,scene,models){
   }
 }
 
-export function spiritMarkers(game,ctx,screen,ring,icons){
+export function spiritMarkers(game,ctx,screen,ring,icons,tex){
+  let eye,loading
   const {player}=game
   function placement(spirit,s){
     const [x,y]=screen(spirit),[px,py]=screen(player)
@@ -51,9 +53,10 @@ export function spiritMarkers(game,ctx,screen,ring,icons){
     // the spirit. Move the marker and its hit area below both actors.
     const below=player.hp&&Math.abs(px-x)<64&&Math.abs(py-y)<2*s
     const top=below?Math.max(y,py)+1.55*s:y-1.75*s-size
-    return {x,y,size,top,labelY:below?top+size+15:top-3}
+    const pad=spirit.state==='watching'&&spirit.team===player.team?4:0
+    return {x,y,size,top,labelY:below?top+size+15+pad:top-3-pad}
   }
-  function draw(s){
+  function draw(s,reduced){
     const team=player.team
     for(const spirit of game.spirits){
       if(!spiritVisible(game,spirit,team))continue
@@ -65,7 +68,12 @@ export function spiritMarkers(game,ctx,screen,ring,icons){
       const color=ally?'#85ffca':'#ff8876'
       ctx.save()
       if(target)ring(...screen(target),s*touchRadius,color,1.8)
-      if(icon.naturalWidth)ctx.drawImage(icon,x-size/2,top,size,size)
+      if(ally&&spirit.state==='watching'&&eye){
+        eye(ctx,x,top+size/2,size,game.time-spirit.arrived,reduced)
+      }else{
+        if(ally&&!loading)loading=spiritEye(tex).then(draw=>eye=draw).catch(console.warn)
+        if(icon.naturalWidth)ctx.drawImage(icon,x-size/2,top,size,size)
+      }
       if(contact){
         const end=-Math.PI/2+2*Math.PI*Math.min(1,(game.time-contact.start)/dispelDuration)
         ctx.beginPath()

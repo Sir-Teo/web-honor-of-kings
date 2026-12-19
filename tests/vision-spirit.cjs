@@ -44,6 +44,10 @@ async function run(){
         }
         window.marks={}
         proto.drawImage=function(img,...args){
+          if(this.canvas.id==='overlay'&&img instanceof HTMLCanvasElement&&img.width===96&&img.height===64){
+            const data=img.getContext('2d').getImageData(0,0,img.width,img.height).data
+            marks.eye=data.reduce((sum,c,i)=>sum+(i%4===3?c:0),0)
+          }
           if(img.src?.match(/map-(spirit|watch)-/)){
             const key=this.canvas.id+'-'+img.src.split('/map-').pop().split('.')[0]
             marks[key]=[args[0]+args[2]/2,args[1]+args[3]/2]
@@ -89,8 +93,12 @@ async function run(){
       await p.evaluate(()=>{travel(s.trigger);advance(383);advance(385)})
       await p.waitForFunction(()=>at===385&&pose(s)==='Run'&&marks['mini-spirit-blue'])
       await capture('run')
-      await p.evaluate(()=>{advance(389);travel({x:s.x-3,y:s.y+4})})
-      await p.waitForFunction(()=>at===389&&pose(s)==='Idle3'&&marks['overlay-spirit-blue'])
+      await p.evaluate(()=>{advance(388.1);travel({x:s.x-3,y:s.y+4})})
+      await p.waitForFunction(()=>at===388.1&&pose(s)==='Idle3'&&marks.eye>1000)
+      const opening=await p.evaluate(()=>marks.eye)
+      await p.evaluate(()=>advance(389))
+      await p.waitForFunction(()=>at===389&&pose(s)==='Idle3'&&marks.eye>1000)
+      assert.ok(await p.evaluate(()=>marks.eye)>opening*3)
       await capture('watch')
       await press('#score')
       await press('[data-panel="2"]')
@@ -125,6 +133,13 @@ async function run(){
       await p.emulateMedia({reducedMotion:'reduce'})
       await p.evaluate(()=>{travel(s.spawn);hero.x+=3;advance(503)})
       await p.waitForFunction(()=>at===503&&pose(s)==='Rise_idle')
+      await p.evaluate(()=>{travel(s.trigger);advance(504);advance(510);travel({x:s.x-3,y:s.y+4})})
+      await p.waitForFunction(()=>at===510&&marks.eye>1000)
+      const still=await p.evaluate(()=>marks.eye)
+      assert.ok(still>opening*3)
+      await p.evaluate(()=>advance(511))
+      await p.waitForFunction(()=>at===511&&marks.eye)
+      assert.equal(await p.evaluate(()=>marks.eye),still)
       assert.deepEqual(errors,[])
       console.log(width,height,flat?'Canvas':'WebGL','Vision Spirit activation, fog, travel, contact, removal and return OK')
       await p.close()
