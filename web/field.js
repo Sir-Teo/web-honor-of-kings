@@ -87,7 +87,7 @@ import {indicators,shape,burst} from './aim.js'
 import {minimap} from './minimap.js'
 import {drawEdges,edgeEnemies} from './enemy-edge.js'
 import {controlParticles} from './control-particles.js'
-import {shadowWarnings} from './shadow-warning.js'
+import {shadowWarnings,shadowCircle} from './shadow-warning.js'
 import {healthBars,placeBars} from './health.js'
 import {inSight,visibleDouble} from './vision.js'
 import {bossName} from './river.js'
@@ -124,6 +124,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const scene=new T.Scene(),models=new Map(),props={},portraits={}
   const quality=game.settings.quality
   const stealth=shadowWarnings(game,reduced)
+  const drawShadow=game.player.hero.id===153&&shadowCircle()
   const winter=game.heroes.some(u=>u.hero.id===152)
   const [map,{drawHealth,bar,drawBadge},arrow,lightning,frost,snow,drawNumbers,drawControlParticle,drawLevel]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game,reduced),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText(),controlParticles(),levelEffects(ctx,quality)])
   let renderer,drawCoins,drawLightning,drawTarget,drawSpawn,drawShields,drawSanctuary,drawPortal,drawCrystals,drawBuffs,drawArea,drawHealing,drawSmite,drawYu,drawMech,drawHammer,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawEcho,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
@@ -1110,6 +1111,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     }
     // Draw the radial guide beneath units and labels in crowded fights.
     const aim=game.input.preview
+    if(drawShadow&&player.hp&&player.hiddenUntil>t&&!aim)
+      drawShadow(ctx,screen(player),s,aspect,player.detected)
     const smiteAim=aim&&!game.input.cancel&&!game.input.castError&&player.common==='smite'&&
       game.input.shape===shape(player.hero,3,'smite')?smitePreview(game,player,game.input.autoAim?null:aim):null
     if(aim&&!game.input.cancel&&game.input.shape===burst){

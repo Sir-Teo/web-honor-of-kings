@@ -29,6 +29,20 @@ async function run(){
       }
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage
+        proto.drawImage=function(image,...args){
+          if(image.src?.endsWith('/aim-range.png')&&this.canvas!==document.querySelector('#overlay'))
+            this.canvas.rangeGuide=true
+          if(this.canvas.id==='overlay'){
+            if(image.rangeGuide)window.guide=args
+            if(image.src?.endsWith('/bars.png')&&args[0]===688&&args[1]===490&&args[7]===4){
+              window.segments.push(args[6])
+              if(window.segments.length>3)window.segments.shift()
+            }
+          }
+          return draw.call(this,image,...args)
+        }
+        window.segments=[]
         Match.prototype.tick=function(dt){
           if(!this.time){
             window.game=this;this.bot=this.defend=()=>{};this.wave=Infinity
@@ -36,6 +50,7 @@ async function run(){
             Object.assign(this.heroes[5],{x:54,y:50,hp:10000,max:10000})
           }
           if(!window.freeze)tick.call(this,dt)
+          if(!window.hold&&this.player.detected&&this.time-this.player.detected>=1.5)window.freeze=true
           if(window.hold==='dagger'&&this.daggers[0]?.x>52.5)window.freeze=true
           if(window.hold==='split'&&this.player.double&&this.time-this.player.double.start>.1)window.freeze=true
           if(window.hold==='strike'&&this.player.strike&&this.player.x>53)window.freeze=true
@@ -47,10 +62,21 @@ async function run(){
       if(hasTouch)await press('#shadow')
       else await p.keyboard.press('t')
       await p.waitForFunction(()=>window.actor?.fadeOpacity===.36&&document.querySelector('#buffs').textContent.includes('Revealed in'))
+      await p.waitForFunction(()=>window.freeze&&window.guide&&segments.length===3)
+      const {guide,segments}=await p.evaluate(()=>({guide,segments}))
+      assert.ok(guide[2]>0&&guide[2]>guide[3])
+      assert.ok(segments[2]/segments[1]>.4&&segments[2]/segments[1]<=.51)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/gao-shadow-'+width+'.jpg'})
+      await p.evaluate(()=>game.player.revealed=game.time+1)
+      await p.waitForFunction(()=>document.querySelector('#buffs').textContent.includes('Visible to enemies'))
+      await p.evaluate(()=>game.player.revealed=0)
       const resume=hold=>p.evaluate(hold=>{window.hold=hold;window.freeze=false},hold)
       await resume('dagger')
       await cast(1)
       await p.waitForFunction(()=>window.freeze&&shown('bishou_lanlingwang_wjf_01'))
+      await p.evaluate(()=>{window.guide=null;window.segments=[]})
+      await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+      assert.deepEqual(await p.evaluate(()=>[guide,segments,game.player.hiddenUntil]),[null,[],0])
       if(process.env.CAPTURE)await p.screenshot({path:'.work/gao'+width+'dagger.jpg'})
       await resume('split')
       await p.waitForFunction(()=>game.heroes[5].dagger)

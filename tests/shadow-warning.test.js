@@ -5,6 +5,7 @@ import {heroes} from '../web/heroes.js'
 import {placeBars} from '../web/health.js'
 import {shadowThreat} from '../web/shadow-warning.js'
 import {warningArt} from '../web/assets/shadow-warning.js'
+import {shadowRemaining,shadowRadius} from '../web/gao.js'
 
 function setup(){
   const g=new Match(heroes[0],{},null,heroes,{},'Standard',{},heroes.find(h=>h.id===153))
@@ -47,20 +48,43 @@ test('the warning reaches beyond the reveal radius and does not extend the revea
   step(160)
   assert.equal(shadowThreat(g,p),1)
   assert.ok(!gao.detected)
+  assert.equal(shadowRemaining(gao,g.time),3)
   gao.x=54
   step(65)
   assert.equal(shadowThreat(g,p),2)
   assert.ok(gao.detected)
+  assert.ok(Math.abs(shadowRemaining(gao,g.time)-(3-64/30))<1e-6)
   gao.x=56
   step(40)
   assert.equal(shadowThreat(g,p),2)
   assert.ok(!gao.detected)
+  assert.equal(shadowRemaining(gao,g.time),3)
   gao.x=52
   step(90)
   assert.equal(shadowThreat(g,p),3)
   step(3)
   assert.equal(shadowThreat(g,p),0)
   assert.equal(g.lockable(gao),true)
+  assert.equal(shadowRemaining(gao,g.time),0)
+})
+
+test('the gauge also drains at natural expiry and disappears on defeat',()=>{
+  const u={hp:1,hiddenUntil:30,detected:28}
+  assert.equal(shadowRemaining(u,29.25),.75)
+  assert.equal(shadowRemaining(u,30),0)
+  u.hp=0
+  assert.equal(shadowRemaining(u,29),0)
+})
+
+test('detection starts on the circle boundary and resets outside it',()=>{
+  const {g,p,gao,step}=setup()
+  gao.x=p.x+shadowRadius
+  g.shadow(gao)
+  step(60)
+  assert.ok(gao.detected)
+  gao.x+=.01
+  step(1)
+  assert.ok(!gao.detected)
 })
 
 test('no warning for allies, other stealth effects, defeated heroes or detection by a tower',()=>{
@@ -89,5 +113,15 @@ test('the three APK layers leave the control badge and health bar unobstructed',
     placeBars([bar],player,1,bounds,'all')
     assert.equal(bounds[0].top,bar.y-30-bar.warningSize)
     assert.equal(bar.warningTop,bar.warningSize+30)
+  }
+})
+
+test('crowded health bars reserve room for Shadow below Recall and Sling',()=>{
+  const u={team:0,hiddenUntil:15,recall:6,dagger:{until:2}}
+  for(const width of [48,90,105]){
+    const bounds=[]
+    placeBars([{u,width,x:110,y:140}],u,1,bounds)
+    const end=140+40*Math.max(.32,width/186)+7+4
+    assert.ok(bounds[0].bottom>=end)
   }
 })

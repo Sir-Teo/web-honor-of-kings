@@ -1,4 +1,5 @@
 import {warningArt} from './assets/shadow-warning.js'
+import {shadowRadius} from './gao.js'
 
 // Keep the warning independent of the three-second proximity reveal. Return
 // only a distance band, never a target, bearing or position for aim assist.
@@ -13,26 +14,41 @@ export function shadowThreat(g,hero){
   return level
 }
 
-function layer(key){
+function layer(name,tint){
   const image=new Image()
-  image.src='assets/shadow-warning-'+key+'.png'
-  if(key==='fill')return image
+  image.src='assets/'+name+'.png'
+  if(!tint)return image
   const canvas=document.createElement('canvas')
-  canvas.width=canvas.height=64
   image.onload=()=>{
+    canvas.width=image.naturalWidth
+    canvas.height=image.naturalHeight
     const ctx=canvas.getContext('2d')
-    const [r,g,b,a]=warningArt[key]
+    const [r,g,b,a]=tint
     ctx.drawImage(image,0,0)
     ctx.globalCompositeOperation='source-in'
     ctx.fillStyle='rgba('+[r,g,b,a/255].join(',')+')'
-    ctx.fillRect(0,0,64,64)
+    ctx.fillRect(0,0,canvas.width,canvas.height)
   }
   return canvas
 }
 
+// The ring in aim-range is centered 89 pixels from the middle of the
+// 182-pixel image. Its footprint follows the same rule as the reveal timer.
+export function shadowCircle(){
+  const image=layer('aim-range',[255,221,92,255])
+  return (ctx,[x,y],scale,aspect,detected)=>{
+    const r=shadowRadius*scale*91/89
+    ctx.save()
+    ctx.globalAlpha=detected?1:.62
+    ctx.drawImage(image,x-r,y-r*aspect,2*r,2*r*aspect)
+    ctx.restore()
+  }
+}
+
 export function shadowWarnings(game,reduced){
   if(!game.heroes.some(u=>u.team!==game.player.team&&u.hero.id===153))return
-  const base=layer('base'),fill=layer('fill'),outline=layer('outline')
+  const base=layer('shadow-warning-base',warningArt.base)
+  const fill=layer('shadow-warning-fill'),outline=layer('shadow-warning-outline',warningArt.outline)
   const shown=new WeakMap()
   return {
     prepare(bar){

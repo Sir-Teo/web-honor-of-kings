@@ -7,6 +7,7 @@ import {maxLevel,xpNeeded} from './skill-order.js'
 import {recallProgress} from './recall.js'
 import {smiteThreshold,commonSkills,canUseCommon,executeMarker,shieldTotal} from './common.js'
 import {brush,brushEdge} from './vision.js'
+import {shadowDelay,shadowRemaining} from './gao.js'
 
 async function sheet(name){
   const image=new Image()
@@ -218,10 +219,19 @@ export async function healthBars(game,reduced){
     else if(u.hero.id===105)bar(ctx,'Battle_YellowShieldHp',0,20*k,186*k*u.spirit/100,8*k)
     if(marked)timer(0,31*k,186*k)
     if(u.mark)marks(ctx,u,151*k,31*k,Math.max(11,24*k))
+    let below=(marked?40:32)*k
     if(u.recall>t){
-      const y=(marked?40:32)*k
-      bar(ctx,'Battle_bgMp',0,y,186*k,5)
-      bar(ctx,'Battle_Img_Continuous_CastingBar',0,y,186*k*recallProgress(u,t),5)
+      bar(ctx,'Battle_bgMp',0,below,186*k,5)
+      bar(ctx,'Battle_Img_Continuous_CastingBar',0,below,186*k*recallProgress(u,t),5)
+      below+=7
+    }
+    if(u===player&&u.hiddenUntil>t){
+      const left=shadowRemaining(u,t)
+      const step=(u.mark?.until>t?124:186)*k/shadowDelay
+      for(let i=0;i<shadowDelay;i++){
+        bar(ctx,'Battle_bgMp',i*step,below,step-2,4)
+        bar(ctx,'Battle_YellowShieldHp',i*step,below,(step-2)*Math.min(1,left-i),4)
+      }
     }
     ctx.textAlign='center';ctx.fillStyle='white'
     ctx.font='bold '+Math.max(10,25*k)+'px HoK'
@@ -303,7 +313,8 @@ export function placeBars(entries,player,t,placed=[],names){
       top+=bar.warningSize
       bar.warningTop=top
     }
-    const bottom=Math.ceil((u.captivated>t?80:43)*k)+2
+    const gauge=u===player&&u.hiddenUntil>t?(u.dagger?.until>t?40:32)*k+(u.recall>t?7:0)+4:0
+    const bottom=Math.ceil(Math.max(gauge,(u.captivated>t?80:43)*k))+2
     const neighbors=placed.filter(b=>Math.abs(b.x-x)<246*k)
     const options=[y]
     for(const b of neighbors){

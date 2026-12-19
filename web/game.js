@@ -38,7 +38,7 @@ import {castDevara,advanceJudgment,advanceThunder,thunderAttack,advanceThunderAt
 import {castAngela,advanceFire} from './angela.js'
 import {castDian,advanceDian,leapTarget,chargeRange as dianReach,beginCleave,outburstHeal} from './dian-wei.js'
 import {castKaizer,advanceTempest,advanceBlade,armorBlock,kaizerMove} from './kaizer.js'
-import {castGao,advanceGao,shadowCooldown} from './gao.js'
+import {castGao,advanceGao,shadowCooldown,shadowRadius,shadowRemaining} from './gao.js'
 import {advanceMech,castMech,mechSpeed,slamMech} from './liu-shan.js'
 import {advanceHammer,hammerSlow,hammerImpact,updateEarth,spinSpeed} from './wuyan.js'
 import {advanceFan,castQiao} from './xiao-qiao.js'
@@ -1662,9 +1662,9 @@ export class Match{
         if(u.hero.id===153){
           if(u.fade&&t>=u.fade){u.fade=0;u.hiddenUntil=t+30;u.fadeSpeed=t+5}
           if(u.hiddenUntil){
-            const near=this.enemies(u,5).some(e=>e.hero)
+            const near=this.enemies(u,shadowRadius).some(e=>e.hero)
             u.detected=near?(u.detected||t):0
-            if(t>=u.hiddenUntil||u.detected&&t-u.detected>=3)this.reveal(u)
+            if(!shadowRemaining(u,t))this.reveal(u)
           }
         }
         if(u.recall&&(u.stun>t||u.silence>t||u===this.player&&

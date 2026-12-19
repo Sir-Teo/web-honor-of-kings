@@ -6,6 +6,13 @@ import {shape} from './aim.js'
 export const shadowDamage=(rank,attack,i)=>[400+80*rank+1.35*attack,200+40*rank+.9*attack,750+375*rank+2.55*attack][i]
 
 export const shadowCooldown=u=>24-2*u.ranks[2]
+export const shadowRadius=5,shadowDelay=3
+
+export function shadowRemaining(u,t){
+  if(!u.hp||!(u.hiddenUntil>t))return 0
+  const proximity=u.detected?Math.max(0,shadowDelay-(t-u.detected)):shadowDelay
+  return Math.min(proximity,u.hiddenUntil-t)
+}
 
 export function strikePath(start,v,reach){
   const axis=k=>Math.max(2,Math.min(98,start[k]+v[k]*reach))
@@ -85,4 +92,4 @@ export function advanceGao(g,dt){
   }
 }
 
-export const shadowInfo='Fade over 1.5s into 30s of stealth. Gain movement speed for 5s on entry and attack speed for 5s on exit. Enemies see a warning that fills as you approach. Attacking, casting or staying close for 3s reveals you.'
+export const shadowInfo='Fade for 1.5s, then hide for 30s. Gain 5s of movement speed on entry and 5s of attack speed on exit. Enemies see a warning as you approach. Stealth ends when you attack, cast or spend 3s with an enemy in the gold ring.'
