@@ -1,3 +1,4 @@
+import {songEffects} from './song-effects.js'
 import {earwormTarget,tuneTarget} from './cai-yan.js'
 import {timeEffects} from './time-effects.js'
 import {timePreview} from './sun-bin.js'
@@ -83,7 +84,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
   const [map,drawHealth,arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText()])
-  let renderer,drawTime,drawGao,drawDian,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
+  let renderer,drawSong,drawTime,drawGao,drawDian,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const active=game.heroes.map(u=>u.hero)
@@ -177,6 +178,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       }),
       active.some(h=>h.id===110)&&garudaEffects(scene,game).then(draw=>drawGaruda=draw),
       active.some(h=>h.id===169)&&bowEffects(scene,game).then(draw=>drawBow=draw),
+      active.some(h=>h.id===184)&&songEffects(scene,game).then(draw=>drawSong=draw),
       active.some(h=>h.id===118)&&timeEffects(scene,game).then(draw=>drawTime=draw),
       active.some(h=>h.id===153)&&gaoEffects(scene,game).then(draw=>drawGao=draw),
       active.some(h=>h.id===129)&&dianEffects(scene,game).then(draw=>drawDian=draw),
@@ -338,7 +340,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     ctx.save()
     ctx.globalAlpha=.7
     ring(x,y,r,edge,1.6)
-    if(pulse.naturalWidth){
+    if(!drawSong&&pulse.naturalWidth){
       const phase=((Math.max(u.songEnd||0,u.tuneEnd||0)-t)*2)%1
       const d=r*(1-.32*phase)*128/90
       ctx.globalAlpha=.55+.35*phase
@@ -348,7 +350,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     if(u.tuneEnd>t&&target?.wardEnd>t&&!hidden.has(target)){
       const [tx,ty]=screen(target)
       ring(tx,ty,2.2*s,ally?'#ffe09c':edge,3)
-      if(target!==u&&note.naturalWidth){
+      if(!drawSong&&target!==u&&note.naturalWidth){
         const progress=Math.min(1,(t-u.tunePulse)*2)
         const x1=x+(tx-x)*progress,y1=y+(ty-y)*progress-s*1.3
         ctx.drawImage(note,x1-s,y1-s,2*s,2*s)
@@ -645,6 +647,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       drawDivine?.(visible)
       drawGaruda?.(hidden,visible)
       drawOverlord(hidden,visible)
+      drawSong?.(hidden,visible)
       drawTime?.(hidden,visible)
       drawGao?.(hidden,visible)
       drawDian?.(hidden,visible,models)
@@ -1019,6 +1022,13 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     if(player.hp)radar.marker(player,'#b2ff65')
     radar.signal(ctx,screen)
     for(const f of game.fx){
+      if(f.kind==='earworm'){
+        if(!drawSong&&inSight(game,f.p,player.team)){
+          const age=(t-f.start)/f.duration
+          ring(...screen(f.p),s*f.r*(.5+age),'#7effce',2)
+        }
+        continue
+      }
       if(f.timeSpell&&drawTime)continue
       if(f.gao&&drawGao)continue
       if(f.dian&&drawDian)continue
@@ -1096,7 +1106,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       }
     }
     ctx.globalAlpha=1
-    if(note.naturalWidth)for(const n of game.notes){
+    if(!drawSong&&note.naturalWidth)for(const n of game.notes){
       if(n.u.team!==player.team&&!inSight(game,n,player.team))continue
       const [x,y]=screen(n,1.4)
       const size=s*1.55

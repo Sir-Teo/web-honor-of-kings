@@ -12,6 +12,14 @@ async function main(){
       })
       p.setDefaultTimeout(10000)
       const press=selector=>hasTouch?p.tap(selector):p.click(selector)
+      await p.route('**/field.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text())
+          .replace('renderer.render(scene,camera)','window.world=scene;renderer.render(scene,camera)')
+          .replace('if(first)ring','window.intercept=first;if(first)ring')
+          .replace('if(recipient)ring','window.healTarget=recipient;if(recipient)ring')
+        await route.fulfill({response,body})
+      })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await press('.roster button:nth-child(17)')
@@ -26,7 +34,8 @@ async function main(){
             Object.assign(this.heroes[6],{x:49,y:54,hp:20000,max:20000,shield:500,shieldUntil:30})
             Object.assign(this.heroes[5],{x:48,y:50,hp:20000,max:20000})
           }
-          tick.call(this,dt)
+          if(!window.hold)tick.call(this,dt)
+          if(window.capture&&this.notes[0]?.contacts===1&&this.notes[0].remaining<.17)window.hold=true
         }
       })
       await press('.confirm button')
@@ -47,6 +56,8 @@ async function main(){
           await p.keyboard.down(key)
         }
         await p.waitForFunction(()=>game.input.preview?.x>.99)
+        if(index===1)await p.waitForFunction(()=>window.intercept===game.heroes[5])
+        if(index===2)await p.waitForFunction(()=>window.healTarget===game.heroes[1])
         if(hasTouch)await touch('touchEnd',[])
         else await p.keyboard.up(key)
       }
@@ -55,11 +66,23 @@ async function main(){
       await p.waitForFunction(()=>game.player.healing>0)
       await aim(2,'r')
       await p.waitForFunction(()=>game.heroes[1].wardEnd>game.time)
+      await p.waitForFunction(()=>world.getObjectByName('other_bo_06')?.visible)
+      await p.evaluate(()=>window.capture=true)
       await aim(1,'e')
-      await p.waitForFunction(()=>game.heroes[5].stun>game.time)
+      await p.waitForFunction(()=>window.hold&&world.getObjectByName('Yuanhuan_DF_01')?.visible)
+      assert.ok(await p.evaluate(()=>{
+        const target=game.heroes[1],ward=world.getObjectByName('other_bo_06')
+        const notes=world.children.filter(o=>o.name==='plane_ryan_008'&&o.visible)
+        return game.heroes[5].stun>game.time&&game.notes[0].target===game.heroes[6]&&
+          ward.position.x===target.x&&ward.position.z===target.y&&notes.length===2
+      }))
       if(process.env.CAI_CAPTURE)await p.screenshot({path:process.env.CAI_CAPTURE+width+'.jpg'})
+      await p.evaluate(()=>window.hold=window.capture=false)
       await p.waitForFunction(()=>game.heroes[6].shield<500&&game.heroes[6].stun>0&&!game.notes.length)
       assert.match(await p.textContent('#buffs'),/Tune/)
+      await p.evaluate(()=>{game.player.hp=100})
+      await p.waitForFunction(()=>game.player.recipient===game.player&&world.getObjectByName('other_bo_06').position.x===game.player.x)
+      await p.waitForFunction(()=>!world.getObjectByName('Yuanhuan_DF_01').visible&&!world.children.some(o=>o.name==='plane_ryan_008'&&o.visible))
       await press('#score')
       await press('[data-panel="1"]')
       await press('.metric-tabs button:text-is("Ally healing")')
