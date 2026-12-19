@@ -62,7 +62,7 @@ import {advanceSun,bowAttack,bowHit,castBow} from './hou-yi.js'
 import {advanceStar,castYing,spearAttack,spearForms,spearCount,chargeLevel} from './ying.js'
 import {setupPortal,claimSide,sideTick,portalTick,cancelPortal,botPortal,returnToLane} from './portal.js'
 import {reach,shape} from './aim.js'
-import {leashRemaining,setupJungle,claimWild,jungleTarget,firstCamp} from './jungle.js'
+import {golemBuffDuration,leashRemaining,setupJungle,claimWild,jungleTarget,firstCamp} from './jungle.js'
 import {brush,concealed} from './vision.js'
 import {setupRiver,riverPhase,riverTick,stormTick,claimBoss,lightning,bossName} from './river.js'
 import {clearControl,castKit,restore,dist} from './kits.js'
@@ -713,7 +713,7 @@ export class Match{
       const earned=monsterReward(this,u,v,102,180)
       if(alive(u)){
         restore(this,u,225)
-        u[v.buff]=this.time+70
+        u[v.buff]=this.time+golemBuffDuration
         if(u===this.player)this.notice((v.buff==='azure'?'Azure':'Crimson')+' Golem · +'+earned+' gold')
       }
       return
@@ -730,7 +730,7 @@ export class Match{
       if(killer?.dome&&killer.skyUntil>t)killer.skyUntil=t+3
       if(killer||!u.buff)this.score[killer?.team??u.team]++
       for(const buff of ['azure','crimson']){
-        if(killer&&alive(killer)&&v[buff]>this.time)killer[buff]=this.time+70
+        if(killer&&alive(killer)&&v[buff]>this.time)killer[buff]=this.time+golemBuffDuration
         v[buff]=0
       }
       recordDefeat(this,killer,v,u,contributors,payouts)

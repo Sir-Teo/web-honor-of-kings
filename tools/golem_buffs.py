@@ -26,7 +26,20 @@ def export_golem_buffs():
         assert abs(turn)==360 and len(rows)==1202 and clip['rate']==30
         assert all(x==z==0 and abs(y-turn*min(i/1200,1))<.001 for i,(x,y,z) in enumerate(rows))
         part.update(scale=gem['scale'],rotation=gem['rotation'],degreesPerSecond=turn/40)
+        # Reuse the two prefab ground planes. The glow streams are visual
+        # substitutes from the same package, selected by color and shape.
+        red=key=='crimson'
+        mat,tex,glow=('17423603a5204e5f','02c227c310132c5b','2b4e8a6e19a127b2') if red else (
+            '8480591c161324fa','e6771c4c341ab44c','ea8d47ef385b104f')
+        plane=effect_mesh(key+'-ground',prefab,'0dd89375ffc44218',mat,tex)
+        node=next(n for n in nodes.values() if n['name']==('diguang_an' if red else 'fazhen'))
+        plane.update(scale=node['scale'],rotation=node['rotation'])
+        part['ground']=plane
         data[key]=part
+        file=key+'-ground.png'
+        pixels=texture2ddecoder.decode_etc2a8(source(file,glow),256,256)
+        Image.frombytes('RGBA',(256,256),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
+        sources[file]['match']='substitute'
         tex=next(o.read() for o in UnityPy.load(source(prefix+'/Texture2D',texture)).objects if o.type.name=='Texture2D')
         file=prefix+'.png'
         pixels=source(file,stream)

@@ -1,3 +1,4 @@
+import {golemBuffs} from './golem-buffs.js'
 import {globalImpact} from './global-aim.js'
 import {targetMarker,targetRings} from './target-rings.js'
 import {spawnEffects} from './spawn-effects.js'
@@ -112,7 +113,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
   const [map,{drawHealth,bar,drawBadge},arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game,reduced),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText()])
-  let renderer,drawTarget,drawSpawn,drawShields,drawSanctuary,drawPortal,drawBuffs,drawArea,drawHealing,drawSmite,drawYu,drawMech,drawHammer,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawEcho,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
+  let renderer,drawTarget,drawSpawn,drawShields,drawSanctuary,drawPortal,drawCrystals,drawBuffs,drawArea,drawHealing,drawSmite,drawYu,drawMech,drawHammer,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawEcho,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const drawFlash=game.heroes.some(u=>u.common==='flash')&&await flashEffects(ctx)
@@ -233,6 +234,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       fire&&flameModels(scene,game).then(draw=>drawFire=draw),
       winterEffects(scene,game).then(draw=>drawWinter=draw),
       game.heroes.some(u=>u.common==='smite')&&smiteEffects(scene,game,camera).then(draw=>drawSmite=draw),
+      golemBuffs(scene,game).then(draw=>drawCrystals=draw).catch(console.warn),
       game.heroes.some(hasBuffSpell)&&buffEffects(scene,game,camera).then(draw=>drawBuffs=draw),
       game.heroes.some(u=>areaSpells.includes(u.common))&&areaEffects(scene,game).then(draw=>drawArea=draw),
       healingEffects(scene,game,camera).then(draw=>drawHealing=draw),
@@ -798,6 +800,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         }
       }
       drawSmite?.(visible,reduced.matches)
+      drawCrystals?.(hidden,visible,reduced.matches)
       drawBuffs?.(hidden,visible,reduced.matches)
       drawArea?.(visible,reduced.matches)
       drawHealing(hidden,visible,reduced.matches)
@@ -1127,8 +1130,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       if(u.mechSpin)ring(x,y,5*s,'#7af5ffae',1.5)
       if(u.mechJump)ring(...screen(u.mechJump),3*s,'#ffda84aa',1.5)
       if(!drawArthur&&u.whirlUntil>t)ring(x,y,5*s,'#ffdb8399',1.5)
-      if(u.azure>t)ring(x,y,1.8*s,'#3298ff',3)
-      if(u.crimson>t)ring(x,y,2*s,'#ff5827',3)
+      if((!drawCrystals||!u.hero)&&u.azure>t)ring(x,y,1.8*s,'#3298ff',3)
+      if((!drawCrystals||!u.hero)&&u.crimson>t)ring(x,y,2*s,'#ff5827',3)
       if(u.tempest||u.stormUntil>t)ring(x,y,(u.tempest?2.5:2.15)*s,'#95e8ff',2)
       if(u===game.input.spectator)ring(x,y,2*s,"#ffe398",2.5)
       const shielded=shieldTotal(u,t)>0||u.veil>0

@@ -12159,5 +12159,47 @@
     "key": "534710092169afb5",
     "sha256": "f75f72c6ef1f55c5569a2474ba4a580ee9756bb1ea3f34c8e1e1c10ae0bc6d59",
     "match": "visual"
+  },
+  "crimson-ground/Mesh": {
+    "key": "0dd89375ffc44218",
+    "sha256": "7bc34a63a9d0cc413231ac446cb01f04552374af7d34eb8b174f39d9082f16b8"
+  },
+  "crimson-ground/Material": {
+    "key": "17423603a5204e5f",
+    "sha256": "513b1a55a6f648793a07ffde34a15723b1e91e86ee0e08b78b1f3ec43b3e4575"
+  },
+  "crimson-ground/Texture2D": {
+    "key": "02c227c310132c5b",
+    "sha256": "1981e8d4a7224db340e96538769389cd522b375fe00ddd4972f44f12fc4373a1"
+  },
+  "crimson-ground/prefab": {
+    "key": "c02d25c492dbb96b",
+    "sha256": "04e7a0700dd68c6b8fee9fe30cebaf150330e1dc065ae089d2bc32ba47ff429d"
+  },
+  "crimson-ground.png": {
+    "key": "2b4e8a6e19a127b2",
+    "sha256": "4e959a5aff2f95f1ce4cc28559eb95a93fee27b2a4c263363977d8171e5b3801",
+    "match": "substitute"
+  },
+  "azure-ground/Mesh": {
+    "key": "0dd89375ffc44218",
+    "sha256": "7bc34a63a9d0cc413231ac446cb01f04552374af7d34eb8b174f39d9082f16b8"
+  },
+  "azure-ground/Material": {
+    "key": "8480591c161324fa",
+    "sha256": "08d769a5e7c57d73592f3e1d61d1f5c2785073e6b726fec2a0aea93141b24782"
+  },
+  "azure-ground/Texture2D": {
+    "key": "e6771c4c341ab44c",
+    "sha256": "bd0f75df2cfa0eca627140004e7185f1edd3a37bec6d142fd8fec10f80b6a82d"
+  },
+  "azure-ground/prefab": {
+    "key": "b4f591b966cade13",
+    "sha256": "5ea9a68642fe89605560b48b298de616f67438956e00987fa35a087f8b48f6d0"
+  },
+  "azure-ground.png": {
+    "key": "ea8d47ef385b104f",
+    "sha256": "aa376cf7e80bbccecacdf308777f8a0129e5ce0a18d89de87082e02f95599750",
+    "match": "substitute"
   }
 }

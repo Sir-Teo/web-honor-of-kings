@@ -1,4 +1,5 @@
 import {monsterReward} from './hunting.js'
+export const golemBuffDuration=70
 export const huntRadius=12,roamRadius=9
 export function leashRemaining(camp){
   const {spawn,aggro}=camp

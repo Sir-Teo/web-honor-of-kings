@@ -215,3 +215,21 @@ test('Overlord keeps the active torso on a separate APK texture',()=>{
   const png=readFileSync(new URL('../web/assets/'+torso.diffuse,import.meta.url))
   assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[256,256])
 })
+
+test('buff crystals use opposing APK rotations, separate materials and ground planes',()=>{
+  const buffs=asset('golem-buffs'),sources=asset('sources')
+  for(const [key,rate,count] of [['crimson',-9,252],['azure',9,324]]){
+    const part=buffs[key]
+    assert.equal(part.degreesPerSecond,rate)
+    assert.equal(part.index.length,count)
+    assert.equal(part.ground.name,'MS_longbuff_002_Plane001')
+    assert.ok(sources[key+'-crystals/AnimationClip'].sha256)
+    for(const [suffix,match] of [['crystals','visual'],['ground','substitute']]){
+      const prefix=key+'-'+suffix
+      for(const type of ['Mesh','Material','Texture2D','prefab'])assert.ok(sources[prefix+'/'+type].sha256)
+      assert.equal(sources[prefix+'.png'].match,match)
+      const png=readFileSync(new URL('../web/assets/'+prefix+'.png',import.meta.url))
+      assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[256,256])
+    }
+  }
+})
