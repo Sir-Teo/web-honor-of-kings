@@ -38,13 +38,30 @@ async function main(){
         const still=diff(frame(1,true),frame(2,true))
         for(const m of meshes)m.visible=m.name.includes('TreeTrunk')
         const trunks=diff(frame(1),frame(2))
+        const background=scene.background
+        for(const m of meshes)m.visible=m.name.startsWith('PGD_railRed_01_04_')
+        scene.background=new T.Color(0)
+        camera.position.set(99,22,62)
+        camera.lookAt(99,2,50)
+        const gate=frame(2)
+        let pixels=0,light=0
+        for(let i=0;i<gate.length;i+=4){
+          if(!gate[i])continue
+          pixels++
+          light+=gate[i]+gate[i+1]+gate[i+2]
+        }
+        scene.background=background
         for(const m of meshes)m.visible=true
+        camera.position.set(37,20,44)
+        camera.lookAt(37,0,32)
         frame(2)
-        return {moving,still,trunks}
+        return {moving,still,trunks,pixels,brightness:Math.round(light/(3*pixels))}
       },[quality,shadows])
       console.log(quality,shadows,result)
       assert.equal(masks.length,quality==='eco'?0:1)
       assert.equal(result.still+result.trunks,0)
+      assert.ok(result.pixels>5000)
+      assert.ok(result.brightness>45&&result.brightness<110)
       if(quality==='high')assert.ok(result.moving>100)
       else assert.equal(result.moving,0)
       assert.deepEqual(errors,[])

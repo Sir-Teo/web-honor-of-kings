@@ -65,6 +65,24 @@ function interactiveGrass(material,clock){
     }
   }
 }
+// The east gate's 512px texture lacks the shade baked into its Low counterpart.
+// Its mesh has no normals. Recover each face from the packed world positions.
+function lightGate(material){
+  material.onBeforeCompile=shader=>{
+    const varying='varying vec3 gatePoint;\n'
+    shader.vertexShader=varying+shader.vertexShader.replace('#include <begin_vertex>',`
+      #include <begin_vertex>
+      gatePoint=position;
+    `)
+    shader.fragmentShader=varying+shader.fragmentShader.replace('#include <map_fragment>',`
+      #include <map_fragment>
+      vec3 face=cross(dFdx(gatePoint),dFdy(gatePoint));
+      float sun=max(0.0,dot(normalize(face),normalize(vec3(-24.,60.,14.))));
+      diffuseColor.rgb*=vec3(.16,.19,.25)+vec3(.45,.44,.4)*sun;
+    `)
+  }
+}
+
 // Keep the baked colors. Only apply the fraction of the directional light
 // blocked by live actors. The shadow map uses position with zero normal bias.
 function receiveShadows(material){
@@ -148,6 +166,9 @@ export async function landscape(scene,map,quality,shadows=false){
       grassOffset+=count*2
       updateGrass??=interactiveGrass(m.material,clock)
       variants.set(key,'grass')
+    }else if(quality!=='eco'&&name.startsWith('PGD_railRed_01_04_')){
+      lightGate(m.material)
+      variants.set(key,'gate')
     }else if(quality==='high'&&/MYHD(Tree_|Foliage)/.test(name)){
       swayCanopy(m.material,clock)
       variants.set(key,'canopy')
