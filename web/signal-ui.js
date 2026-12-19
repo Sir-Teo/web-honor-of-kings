@@ -19,7 +19,8 @@ export function signalPanel(root,g,view,clear,signal){
       <small>Tap an objective or choose a signal</small>
     </section>`)
   const panel=root.querySelector('#signalMap'),map=panel.querySelector('canvas')
-  const hint=panel.querySelector('small'),instruction=hint.textContent
+  const hint=panel.querySelector('small'),touchHint=hint.textContent
+  let instruction=touchHint
   const pen=map.getContext('2d'),buttons=panel.querySelectorAll('[data-call]')
   let pointer,drag,selected
   function choose(type){
@@ -38,6 +39,8 @@ export function signalPanel(root,g,view,clear,signal){
   function toggle(){
     if(!panel.hidden)return close()
     clear()
+    instruction=root.classList.contains('desktop')?'Click to signal · Right-click to walk · Shift + right-click to add a stop':touchHint
+    hint.textContent=instruction
     choose('auto')
     panel.hidden=false
     draw()
@@ -52,6 +55,13 @@ export function signalPanel(root,g,view,clear,signal){
   root.querySelector('#expandMap').onclick=toggle
   panel.querySelector('header button').onclick=close
   panel.onpointerdown=e=>{if(e.target===panel||e.button===2)close()}
+  map.onpointerdown=e=>{
+    if(e.pointerType!=='mouse'||e.button!==2)return
+    const point=locationOn(map,e.clientX,e.clientY)
+    if(point)g.order(point,null,e.shiftKey)
+    // Keep the larger map open while adding more stops.
+    if(e.shiftKey)e.stopPropagation()
+  }
   map.onclick=e=>{
     const point=locationOn(map,e.clientX,e.clientY)
     if(point)send(selected,point)
@@ -80,6 +90,10 @@ export function signalPanel(root,g,view,clear,signal){
     if(k==='m'){toggle();return true}
     const command=commands.find(c=>c[2]===k)
     if(!panel.hidden){
+      if(g.input.order?.goal&&['w','a','s','d','x'].includes(k)){
+        close()
+        return false
+      }
       if(k==='escape')close()
       if(command)choose(command[0])
       return true

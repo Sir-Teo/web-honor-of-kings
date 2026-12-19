@@ -1,0 +1,80 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+
+async function run(){
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  try{
+    for(const [width,height] of [[1280,720],[800,450]]){
+      const page=await browser.newPage({viewport:{width,height},hasTouch:true})
+      page.setDefaultTimeout(6500)
+      const errors=[]
+      page.on('pageerror',e=>errors.push(e.message))
+      await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await page.click('#play')
+      await page.evaluate(async()=>{
+        const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        Match.prototype.tick=function(dt){
+          if(!window.game){
+            window.game=this
+            this.bot=()=>{}
+            this.wave=Infinity
+          }
+          tick.call(this,dt)
+        }
+      })
+      await page.click('.confirm button')
+      await page.waitForFunction(()=>window.game?.time>0)
+      const right=async(selector,x,y)=>{
+        const b=await page.locator(selector).boundingBox()
+        await page.mouse.click(b.x+b.width*x,b.y+b.height*y,{button:'right'})
+      }
+      const order=()=>page.evaluate(()=>game.input.order??null)
+      const map='#signalMap canvas'
+      await page.mouse.move(width/2,height/2)
+      await page.keyboard.down('q')
+      await page.waitForFunction(()=>game.input.preview)
+      await right('#mini',.5,.5)
+      await page.keyboard.up('q')
+      assert.equal(await order(),null)
+      await right('#mini',.5,.5)
+      const first=(await order()).goal
+      assert.ok(Math.hypot(first.x-50,first.y-50)<1)
+      assert.equal(await page.evaluate(()=>game.input.camera??null),null)
+      await page.keyboard.press('m')
+      await page.waitForSelector(map)
+      await page.keyboard.down('Shift')
+      await right(map,.88,.86)
+      await right(map,.88,.15)
+      await page.keyboard.up('Shift')
+      const route=await order()
+      assert.deepEqual(route.goal,first)
+      assert.equal(route.queue.length,2)
+      assert.ok(await page.isVisible(map))
+      assert.ok(!await page.evaluate(()=>game.call?.type))
+      await page.waitForFunction(()=>game.player.x>14)
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/walk-'+width+'.jpg'})
+      await page.keyboard.press('Escape')
+      await page.keyboard.down('Shift')
+      await right('#mini',.45,.45)
+      await right('#overlay',.56,.4)
+      await page.keyboard.up('Shift')
+      assert.equal((await order()).queue.length,4)
+      await page.keyboard.press('m')
+      await right(map,.14,.15)
+      assert.ok(!await page.isVisible(map))
+      assert.equal((await order()).queue.length,0)
+      await page.keyboard.press('m')
+      await page.waitForSelector(map)
+      await page.keyboard.press('x')
+      assert.ok(!await page.isVisible(map))
+      assert.equal(await order(),null)
+      await page.tap('#mini')
+      assert.equal(await order(),null)
+      assert.ok(await page.isVisible('#stick'))
+      assert.deepEqual(errors,[])
+      console.log(width,'field and map routes, aim cancellation, touch handoff passed')
+      await page.close()
+    }
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

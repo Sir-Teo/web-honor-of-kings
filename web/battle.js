@@ -48,7 +48,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   const desktop=()=>root.classList.contains('desktop')
   root.classList.toggle('desktop',matchMedia('(pointer:fine)').matches)
   root.innerHTML=`<canvas id="world"></canvas><canvas id="overlay"></canvas>
-    <canvas id="mini" aria-label="Hold and drag to look around the battlefield" width="240" height="240"></canvas>
+    <canvas id="mini" aria-label="Drag to look around. Right-click to walk. Shift-right-click to add a stop." width="240" height="240"></canvas>
     <div id="vote" hidden>
       <span role="status"><b></b><small></small></span><div>${'<i></i>'.repeat(5)}</div><progress max="${voteDuration}"></progress>
     </div>
@@ -152,7 +152,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     wheel.hidden=true
     cancel.hidden=true;cancel.classList.remove('active')
   }
-  function clear(){
+  function clear(keepRoute=false){
     precision.clear()
     stopAim()
     panField.release()
@@ -160,7 +160,8 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     calls.close()
     allies.release()
     $('#portalMap').hidden=true
-    g.input.order=g.input.hover=null
+    if(!keepRoute||!g.input.order?.goal)g.input.order=null
+    g.input.hover=null
     held.clear();attackPointers.clear();g.input.camera=mapOwner=joystick=pendingAttack=mouseAim=null
     g.input.attack=false;g.input.move={x:0,y:0}
     $('#stick img').style.transform=''
@@ -266,7 +267,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   const recovery=$('#recovery')
   recovery.onclick=()=>g.recover(p)
   const mini=$('#mini')
-  const calls=signalPanel(root,g,view,clear,signal)
+  const calls=signalPanel(root,g,view,()=>clear(true),signal)
   const portal=$('#portal'),picker=$('#portalMap'),map=picker.querySelector('canvas')
   const pen=map.getContext('2d')
   portal.onclick=()=>{
@@ -305,6 +306,11 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   }
   mini.onpointerdown=e=>{
     if(mapOwner!=null||paused)return
+    if(e.pointerType==='mouse'&&e.button===2){
+      const box=mini.getBoundingClientRect()
+      g.order({x:100*(e.clientX-box.x)/box.width,y:100*(e.clientY-box.y)/box.height},null,e.shiftKey)
+      return
+    }
     allies.release()
     panField.release()
     mapOwner=e.pointerId;mini.setPointerCapture(mapOwner);pan(e)
@@ -340,7 +346,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       if(e.button===2){
         if(el.id!=='overlay')return
         const {x,y}=view.aim(e.clientX,e.clientY)
-        g.order({x:p.x+x,y:p.y+y},view.pickEnemy(e.clientX,e.clientY))
+        g.order({x:p.x+x,y:p.y+y},e.shiftKey?null:view.pickEnemy(e.clientX,e.clientY),e.shiftKey)
         return
       }
       if(e.button!==0||aimOwner!=null)return

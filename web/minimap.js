@@ -45,6 +45,33 @@ export function minimap(ctx,ground,game,portraits){
     }
     ctx.restore()
   }
+  function walkRoute(order){
+    ctx.save()
+    ctx.lineCap=ctx.lineJoin='round'
+    ctx.beginPath()
+    ctx.moveTo(player.x*scale,player.y*scale)
+    function leg(goal,path){
+      // Navigation stores the destination first and pops from the near end.
+      for(let i=(path?.length||0)-1;i>=0;i--)ctx.lineTo(path[i].x*scale,path[i].y*scale)
+      ctx.lineTo(goal.x*scale,goal.y*scale)
+    }
+    leg(order.goal,player.route)
+    for(const stop of order.queue)leg(stop.goal,stop.path)
+    ctx.strokeStyle='#072337';ctx.lineWidth=5;ctx.stroke()
+    ctx.strokeStyle='#8fffea';ctx.lineWidth=2.5
+    ctx.setLineDash([6,5]);ctx.lineDashOffset=-game.time*22
+    ctx.stroke()
+    ctx.setLineDash([])
+    ctx.fillStyle='#072337'
+    function mark(goal,r){
+      ctx.beginPath()
+      ctx.arc(goal.x*scale,goal.y*scale,r,0,Math.PI*2)
+      ctx.fill();ctx.stroke()
+    }
+    mark(order.goal,5)
+    for(const stop of order.queue)mark(stop.goal,3)
+    ctx.restore()
+  }
   const icons={}
   const pairs=['tower1','tower2','tower3','base','rocket','track']
   const sprites=['overlord','overlord-dark','tyrant','tyrant-dark','storm','recall','supply','danger','arrow',
@@ -87,7 +114,8 @@ export function minimap(ctx,ground,game,portraits){
     field.globalAlpha=1
     ctx.drawImage(ground,0,0,size,size)
     ctx.globalAlpha=.6;ctx.drawImage(fog,-pad,-pad);ctx.globalAlpha=1
-    opening()
+    if(game.input.order?.goal)walkRoute(game.input.order)
+    else opening()
     if(game.portal.open&&icons.recall.naturalWidth){
       const {x,y}=game.sprite.spawn
       ctx.globalAlpha=game.portal.ready>game.time?.45:1
