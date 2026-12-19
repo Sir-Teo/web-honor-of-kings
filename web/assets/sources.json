@@ -13088,5 +13088,25 @@
   "status-53809.png": {
     "key": "2fd7fcf19df88b74",
     "sha256": "23b209ce012e28970d2727390049e63d92f0a62a346ec06b75cd56fa7bae645a"
+  },
+  "Form_SkillButtonCustom": {
+    "key": "510487f86361368d",
+    "sha256": "53e4f106d410810f7ff66723b766ac4fc9982cdc92730d029e1c99ccb8a232c3"
+  },
+  "SkillButtomCustom_Bg_Huawen2": {
+    "key": "aa6f3455f8e34c37",
+    "sha256": "396f4321e866d8ee46da52b0ddba657ffea1776147af48fedaa82698d3172048"
+  },
+  "layout-detail.png": {
+    "key": "a3a0719991028e39",
+    "sha256": "f7736cb6d416b345d97d30875820dc3d7ae362d7006b1cfe4a92666c39d42f4c"
+  },
+  "Customization": {
+    "key": "c2245bbf90cf13b4",
+    "sha256": "94ce13e91006b72288b9c86049cb65c42106b11577fcc75e2200e04150c13604"
+  },
+  "layout-edit.png": {
+    "key": "25e61f97576de95e",
+    "sha256": "39f2819ea9954b442b38c751295795c5e2d05a3ed80f1399d54c9b8fb836a430"
   }
 }

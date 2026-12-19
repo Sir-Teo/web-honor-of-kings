@@ -20,8 +20,18 @@ def export_controls():
     export_sprite('kn_Tower','f6af127f64dd5c71','a15e633d5318f446','notify-tower.png')
     export_sprite('Battle_KillNotify_Bg_Mini_Blue','e595883c1755a1e4','4197c5f173bef62a','notify-mini-blue.png')
     export_rank_icons()
+    export_layout()
     export_practice()
     export_status_icons()
+
+def export_layout():
+    from struct import pack
+    # Form_SkillButtonCustom directly references this 705 x 192 sprite.
+    form=source('Form_SkillButtonCustom','510487f86361368d')
+    assert pack('<q',7939843846340784841) in form
+    export_sprite('SkillButtomCustom_Bg_Huawen2','aa6f3455f8e34c37','a3a0719991028e39','layout-detail.png')
+    # Both Customization sprites have the same alpha mask. Match by appearance.
+    export_sprite('Customization','c2245bbf90cf13b4','25e61f97576de95e','layout-edit.png')
 
 def export_status_icons():
     # Match the detached 46px RGBA status art to the existing 128px
@@ -66,8 +76,9 @@ def export_sprite(asset,record,key,file):
     if len(data)!=length:
         assert len(data)==(length+15)//16*16 and not any(data[length:])
         data=data[:length]
-    if tex.m_TextureFormat==47:
-        pixels=texture2ddecoder.decode_etc2a8(data,*size)
+    if tex.m_TextureFormat in (47,50):
+        pixels=(texture2ddecoder.decode_etc2a8(data,*size) if tex.m_TextureFormat==47
+                else texture2ddecoder.decode_astc(data,*size,6,6))
         image=Image.frombytes('RGBA',size,pixels,'raw','BGRA')
     else:
         assert tex.m_TextureFormat==4
