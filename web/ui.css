@@ -73,14 +73,14 @@ dialog button{margin-top:10px}
  .confirm{width:95%}.confirm button{padding:.5em}.confirm small{display:none}.confirm button span{display:inline}
 }
 @media(orientation:landscape) and (max-height:500px){.draft{font-size:clamp(9px,2.8dvh,14px)}.team{top:14%}.bio{top:17%}.ally{height:9.5dvh}.bio .role{margin-bottom:.7em}}
-.battle{--b:clamp(44px,min(8vw,14dvh),92px);background:#142840}
+.battle{--score-width:clamp(116px,14vw,154px);--b:clamp(44px,min(8vw,14dvh),92px);background:#142840}
 #world,#overlay{position:absolute;inset:0;width:100%;height:100%}
 #mini{cursor:crosshair;touch-action:none;position:absolute;left:0;top:0;width:clamp(95px,min(18vw,30dvh),220px);border:1px solid #779ca8;border-radius:0 0 14px 0}
 .battle button{font-size:clamp(11px,1.8vw,18px);text-shadow:0 1px 3px #000;padding:0;touch-action:none}
 #pause,#score,#shop,#recall{position:absolute;background-color:#061426d4;border-color:#bbd7f45c}
 #pause{right:2%;top:2%;width:36px;height:36px;background:url(assets/pause.png) center/56% no-repeat #071b32ad;border-radius:50%}
 #score{
-  right:calc(2% + 45px);top:2%;width:clamp(116px,14vw,154px);height:clamp(36px,5.6dvh,44px);
+  right:calc(2% + 45px);top:2%;width:var(--score-width);height:clamp(36px,5.6dvh,44px);
   display:grid;grid-template-rows:53% 47%;padding:0;border:0;border-radius:5px;
   font-size:clamp(12px,1.4vw,15px);line-height:1;font-variant-numeric:tabular-nums
 }
@@ -1177,11 +1177,12 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
   #allies{--portrait:27px;gap:3px;top:1px}
   #allies .watching span{bottom:35%}
 }
+@media(min-width:601px){.battle.desktop{--tab-hint:36px}}
 /* Reserve the four teammate slots and score controls when several buffs stack. */
 @media(orientation:landscape) and (min-width:540px){
   .battle #buffs,.battle #announcement:not(:empty)~#buffs{
     top:2%;left:calc(var(--ally-start) + 4 * var(--ally-size) + 18px);
-    right:calc(2% + clamp(145px,21vw,215px));transform:none;
+    right:calc(2% + var(--score-width) + 49px + var(--tab-hint,0px));transform:none;
     justify-content:center;flex-wrap:wrap
   }
   .battle #buffs span{font-size:clamp(11px,1.35vw,13px);padding:3px clamp(4px,.65vw,8px)}
@@ -1827,6 +1828,18 @@ dialog:has(.actionPicker){padding:0;width:min(480px,94vw)}
 }
 
 .boardLoadout{flex:1;min-width:0}
+.boardSkills{display:flex;align-items:center;gap:.18em .7em;flex-wrap:wrap;font-size:max(10px,.8em);color:#ddeafb}
+.gear:not(:empty)+.boardSkills{margin-top:.24em}
+.boardSkills span{display:flex;align-items:center;gap:.25em}
+.boardSkills img{width:1.45em;aspect-ratio:1;border-radius:50%}
+.boardSkills .ready{color:#a5f4b3}
+.board>div:has(.boardRespawn)>img{filter:grayscale(1) brightness(.42)}
+.boardRespawn{position:absolute;left:.8em;width:3em;text-align:center;color:white;text-shadow:0 1px 3px black;font-weight:bold}
+@media(max-aspect-ratio:13/10),(max-width:740px){.boardRespawn{left:.55em}}
+@media(orientation:landscape) and (max-height:520px){
+  .boardRespawn{left:.45em;width:2.65em}
+  .boardSkills{column-gap:.45em}
+}
 .honors{display:flex;align-items:center;gap:1.5%;padding:.1em 0}
 .honors img{width:11%;max-width:1.35em;aspect-ratio:1;object-fit:contain;pointer-events:auto}
 .honors img:hover{filter:brightness(1.25)}

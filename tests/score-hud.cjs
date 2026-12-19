@@ -43,9 +43,30 @@ async function run(){
       })
       assert.ok(bounds,width+' score layout')
       if(process.env.CAPTURE)await p.screenshot({path:'.work/scorehud'+width+'.jpg'})
+      await p.evaluate(()=>{
+        const [player,ally,dead,,,enemy,marked]=game.heroes
+        player.ranks[2]=1
+        player.cd[2]=game.time+16
+        player.commonReady=game.time+29
+        player.bag=[0,1,2,3,4,5]
+        ally.ranks[2]=1
+        Object.assign(dead,{hp:0,deadUntil:game.time+15})
+        enemy.commonReady=game.time+77
+        enemy.cd[2]=game.time+88
+        game.spellReports=new Map([[marked,game.time+53]])
+      })
       await press('#score')
       await p.waitForSelector('.board .you')
       assert.match(await p.textContent('.board .you .kda'),/10 \/ 11 \/ 12/)
+      await p.locator('.board img').evaluateAll(images=>Promise.all(images.map(img=>img.decode())))
+      const skills=i=>p.locator('[data-player="'+i+'"] .boardSkills span').allTextContents()
+      assert.deepEqual(await skills(0),['29s','16s'])
+      assert.deepEqual(await skills(1),['Ready','Ready'])
+      assert.equal(await p.textContent('[data-player="2"] .boardRespawn'),'15')
+      assert.deepEqual(await skills(6),['~53s'])
+      assert.equal((await skills(5)).length,1)
+      assert.doesNotMatch((await skills(5))[0],/77|88|Ready/)
+      assert.ok(await p.locator('.boardSkills').evaluateAll(rows=>rows.every(el=>el.scrollWidth<=el.clientWidth+1)))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/scoreboard'+width+'.jpg'})
       assert.deepEqual(errors,[])
       await p.close()

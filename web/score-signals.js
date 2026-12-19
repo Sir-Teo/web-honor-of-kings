@@ -7,7 +7,7 @@ const remaining=(g,end)=>Math.max(0,Math.ceil((end||0)-g.time))
 export const estimate=(g,u)=>remaining(g,g.spellReports?.get(u))
 const amount=u=>wealth(u).toLocaleString('en-US')
 
-function ultimate(g,u){
+export function ultimate(g,u){
   const {state,seconds}=allyState(g,u)
   return {dead:'Revive '+seconds+'s',locked:'Locked',active:'Active',cooldown:seconds+'s',mana:'Low MP',ready:'Ready'}[state]
 }

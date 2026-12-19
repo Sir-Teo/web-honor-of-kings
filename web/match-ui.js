@@ -3,7 +3,7 @@ import {matchAwards,badges} from './awards.js'
 import {actorIcon,objectiveBanner} from './objective-banners.js'
 import {heroTotals} from './history.js'
 import {emblem,earned} from './proficiency.js'
-import {scoreSignal,signalBoard} from './score-signals.js'
+import {scoreSignal,signalBoard,estimate,spellStatus,ultimate} from './score-signals.js'
 import {sendSignal} from './signals.js'
 import {inSight} from './vision.js'
 import {heroReport} from './hero-report.js'
@@ -15,8 +15,8 @@ import {economyChart} from './economy.js'
 import {combatReport} from './announcements.js'
 import {bossName,nextPit,rallyWindow} from './river.js'
 import {items,wealth} from './equipment.js'
-import {art,cardArt} from './heroes.js'
-import {commonSkills} from './common.js'
+import {art,cardArt,skillIcon} from './heroes.js'
+import {commonSkills,equippedSpell} from './common.js'
 
 export function loading(g){
   const total=heroTotals()[g.player.hero.id]||0
@@ -71,6 +71,17 @@ const metrics=[
   ['Ally healing',u=>u.healing]
 ]
 export {mvp} from './awards.js'
+function readiness(g,u){
+  if(g.winner!==null)return ''
+  const ally=u.team===g.player.team
+  const spell=equippedSpell(u)
+  const label=ally||estimate(g,u)?spellStatus(g,u):spell.name
+  const tag=(name,icon,status)=>`<span title="${name===status?name:name+' · '+status}" class="${status==='Ready'?'ready':''}">${icon}${status}</span>`
+  const common=tag(spell.name,`<img alt="${spell.name}" src="assets/skills/common-${u.common}.png">`,label)
+  const ult=ally&&u.hp?tag('Ultimate · '+u.hero.skills[2][0],skillIcon(u.hero,2),ultimate(g,u)):''
+  return `<span class="boardSkills">${common}${ult}</span>`
+}
+
 function boards(g,metric,awards){
   return [0,1].map(t=>{
     const team=g.heroes.filter(u=>u.team===t)
@@ -80,10 +91,10 @@ function boards(g,metric,awards){
     return `<section class="board">
       <header><b>${teamName(t)} team</b><span>${towers} towers</span><strong>${sum(team,wealth).toLocaleString('en-US')} gold</strong></header>
       ${team.map(u=>`<div role="button" tabindex="0" aria-haspopup="dialog" aria-label="Inspect ${u.hero.name}" data-player="${g.heroes.indexOf(u)}" class="${u===g.player?'you':''}">
-        <img alt="" src="${art(u.hero)}">
+        <img alt="" src="${art(u.hero)}">${g.winner===null&&!u.hp?`<span class="boardRespawn">${Math.max(1,Math.ceil(u.deadUntil-g.time))}</span>`:''}
         ${laneBadge(u,g.player)}<span class="identity">${u.hero.name}<small>Lv. ${u.level} · ${wealth(u)} gold</small>${g.winner===null&&g.firstBlood&&bounty(u)!==200?`<small class="bounty">Bounty ${bounty(u)}</small>`:''}</span>
         ${stat?`<span class="measure"><b>${Math.floor(stat(u)).toLocaleString('en-US')}</b> ${total?(100*stat(u)/total).toFixed(1):0}%<meter min="0" max="${total||1}" value="${stat(u)}"></meter></span>`:
-          `<span class="boardLoadout"><span class="gear">${u.bag.map((i,j)=>`<img data-slot="${j}" alt="${items[i].name}" title="${items[i].name}" src="${items[i].icon}">`).join('')}</span>${badges(awards?.get(u))}</span>
+          `<span class="boardLoadout"><span class="gear">${u.bag.map((i,j)=>`<img data-slot="${j}" alt="${items[i].name}" title="${items[i].name}" src="${items[i].icon}">`).join('')}</span>${readiness(g,u)}${badges(awards?.get(u))}</span>
           <span class="kda">${u.kills} / ${u.deaths} / ${u.assists}<small>${g.winner===null&&u.deadUntil>g.time?'Revive '+Math.ceil(u.deadUntil-g.time)+'s':Math.floor(u.damage)+' dmg'}</small></span>`}
         ${awards?.get(u).mvp?'<span class="mvp"><img src="assets/mvp.png" alt="MVP"></span>':''}
       </div>`).join('')}
