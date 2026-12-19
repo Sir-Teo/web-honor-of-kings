@@ -29,7 +29,7 @@ export function scoreSignal(g,u,key){
   if(g.winner!==null||!g.heroes.includes(u))return false
   const ally=u.team===g.player.team,name=u.hero.name,who=(ally?'':'Enemy ')+name
   const spell=equippedSpell(u)
-  let message,focus=false
+  let message,icon,focus=false
   if(key==='spell'||key==='ult'){
     const ult=key==='ult',rank=maxRank(u.level,2)
     if(!ult&&!spell)return false
@@ -45,6 +45,7 @@ export function scoreSignal(g,u,key){
       }else{
         const duration=ult?u.hero.skills[2][1]-u.hero.cdStep[2]*(rank-1):spell.cd
         reports.set(u,g.time+duration)
+        icon=ult?'ultimate':u.common
         message=who+' used '+label
         focus=!!u.hp
       }
@@ -60,7 +61,7 @@ export function scoreSignal(g,u,key){
     message=who+' · '+item.name
   }else return false
   if(focus)g.focusCall={target:u,life:u.life,until:g.time+7,source:key}
-  g.scoreMessage={text:message,until:g.time+3}
+  g.scoreMessage={text:message,icon,until:g.time+3}
   return true
 }
 
@@ -83,6 +84,7 @@ export function signalBoard(g){
       const portrait=!u.hp?'Revive '+remaining(g,u.deadUntil)+'s':ally?allyState(g,u).health+'% HP':'Focus'
       const send=(key,label,body)=>`<button data-ping="${key}" title="${label}" aria-label="${label}">${body}</button>`
       const icon=(src)=>`<img src="${src}" alt="">`
+      const spellIcon=!ally&&estimate(g,u)?'assets/report-'+u.common+'.png':'assets/skills/common-'+u.common+'.png'
       const spellLabel=ally?name+' · '+spell.name+' · '+status:estimate(g,u)?'Clear '+name+' '+spell.name+' estimate':'Report '+name+' used '+spell.name
       const left=ultimateEstimate(g,u)
       const ultLabel=left?'Clear '+name+' ultimate estimate':'Report '+name+' used ultimate'
@@ -92,7 +94,7 @@ export function signalBoard(g){
       const gear=u.bag.map((index,j)=>send('item'+j,name+' · '+items[index].name,icon(items[index].icon))).join('')
       return `<div data-sender="${i}">
         ${send('hero',name+' · '+portrait,icon(art(u.hero))+'<span>'+name+'<small>'+portrait+'</small></span>')}
-        ${send('spell',spellLabel,icon('assets/skills/common-'+u.common+'.png')+'<small>'+status+'</small>')}
+        ${send('spell',spellLabel,icon(spellIcon)+'<small>'+status+'</small>')}
         ${ally?send('ult',name+' · Ultimate · '+ultimate(g,u),'Ult<small>'+ultimate(g,u)+'</small>'):enemyUlt}
         ${send('gold',name+' · '+amount(u)+' gold',amount(u)+'<small>Gold</small>')}
         <div class="pingGear">${gear||'—'}</div>

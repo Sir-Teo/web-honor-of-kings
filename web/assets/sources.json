@@ -12645,5 +12645,95 @@
       608,
       42
     ]
+  },
+  "report-flash.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1216,
+      0,
+      1258,
+      42
+    ]
+  },
+  "report-smite.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      908,
+      0,
+      950,
+      42
+    ]
+  },
+  "report-heal.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1304,
+      0,
+      1346,
+      42
+    ]
+  },
+  "report-execute.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1348,
+      0,
+      1390,
+      42
+    ]
+  },
+  "report-sprint.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1040,
+      0,
+      1082,
+      42
+    ]
+  },
+  "report-stun.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1260,
+      0,
+      1302,
+      42
+    ]
+  },
+  "report-frenzy.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1084,
+      0,
+      1126,
+      42
+    ]
+  },
+  "report-intimidate.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1172,
+      0,
+      1214,
+      42
+    ]
+  },
+  "report-disrupt.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      952,
+      0,
+      994,
+      42
+    ]
+  },
+  "report-cleanse.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      996,
+      0,
+      1038,
+      42
+    ]
   }
 }

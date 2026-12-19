@@ -1,3 +1,5 @@
+import {existsSync} from 'node:fs'
+import {commonSkills} from '../web/common.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
@@ -132,4 +134,19 @@ test('ultimate reports snapshot the level-based cooldown independently of spell 
   assert.equal(g.focusCall,null)
   g.time+=duration
   assert.equal(ultimateEstimate(g,e),0)
+})
+
+test('every enemy spell report uses its own APK badge until cleared',()=>{
+  const {g,e}=setup()
+  for(const key of Object.keys(commonSkills)){
+    e.common=key
+    assert.ok(scoreSignal(g,e,'spell'))
+    assert.equal(g.scoreMessage.icon,key)
+    const path='assets/report-'+key+'.png'
+    assert.ok(existsSync(new URL('../web/'+path,import.meta.url)))
+    assert.ok(signalBoard(g).includes(path))
+    scoreSignal(g,e,'spell')
+    assert.equal(g.scoreMessage.icon,undefined)
+    assert.ok(!signalBoard(g).includes(path))
+  }
 })

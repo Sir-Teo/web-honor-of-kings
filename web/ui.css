@@ -1634,6 +1634,7 @@ dialog:has(.teamPicker){width:min(920px,96vw);max-height:97dvh;padding:0;backgro
 .pingGear{display:grid;grid-template-columns:repeat(3,1fr);gap:.12em;color:#8aa7cb;text-align:center}
 .pingGear button{min-height:0;padding:.04em}
 #status:has(#scoreMessage:not([hidden])){display:block;max-width:94%;padding-inline:.8em}
+#scoreMessage img{width:1.8em;height:1.8em;vertical-align:middle;margin-right:.4em}
 #scoreMessage:not([hidden]){display:block;color:#c7efff;white-space:normal;font-size:.95em}
 @media(min-width:730px) and (min-aspect-ratio:13/10){
   #jumpTeam{display:none}

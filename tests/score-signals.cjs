@@ -66,6 +66,7 @@ async function run(){
       }
       await p.waitForSelector('#scoreMessage')
       assert.match(await p.textContent('#scoreMessage'),/used Flash/)
+      await p.locator('#scoreMessage img[data-icon=flash]').evaluate(img=>img.decode())
       const target='#portraits button:first-child.focusCall[data-timer]'
       await p.waitForSelector(target)
       await p.evaluate(()=>game.heroes[5].hiddenUntil=game.time+5)
@@ -77,6 +78,7 @@ async function run(){
       assert.match(await p.innerText(enemy),/^~1[12]\ds$/)
       const ult='[data-sender="5"] [data-ping="ult"]'
       await press(ult)
+      await p.locator('#scoreMessage img[data-icon=ultimate]').evaluate(img=>img.decode())
       await p.waitForSelector(target+' span:not(:empty)')
       await p.evaluate(()=>game.heroes[5].hiddenUntil=game.time+5)
       await p.waitForSelector('#portraits button:first-child span:empty',{state:'attached'})
@@ -89,6 +91,7 @@ async function run(){
       await open()
       await press(ult)
       await p.waitForFunction(()=>!game.focusCall)
+      await p.waitForSelector('#scoreMessage img',{state:'hidden'})
       await open()
       assert.equal(await p.innerText(enemy),'Used?')
       await press('[data-sender="1"] [data-ping="item1"]')

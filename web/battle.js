@@ -92,7 +92,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       <button hidden class="upgrade s${i}" aria-label="Upgrade ${name}"></button></div>`).join('')}</div>
     <button id="common" style="--icon:url(assets/skills/common-${common}.png)" aria-label="${spell.name}" title="G · ${spell.name}">${spell.name}</button><button id="recovery" aria-label="Recovery" title="H · Recover health and mana for 5s"></button><button id="recall" aria-label="Recall"></button>
     <div id="keys"><b></b> Move<br><span class="keyModes"><span><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu</span><span><b>Right-click</b> Cancel aim<br><b>X</b> Stop &nbsp; <b>Esc</b> Cancel</span></span><span id="cycleHint"><br><b>L</b> Cycle target</span><span id="watchKeys"><b>&#96;</b> Auto view<br><b>7 8 9 0</b> Watch ally<br><b>← →</b> Cycle allies<br><b>K</b> Death recap</span></div>
-    </div><div id="announcement" role="status" aria-live="polite"></div><div id="status"><span></span><small id="scoreMessage" aria-live="polite" hidden></small><small id="watchInfo"></small><div><button hidden id="deathRecap">Death recap</button><button hidden id="spectate" aria-keyshortcuts="&#96;">Auto view</button></div></div><div id="buffs"></div>
+    </div><div id="announcement" role="status" aria-live="polite"></div><div id="status"><span></span><small id="scoreMessage" aria-live="polite" hidden><img hidden alt=""><b></b></small><small id="watchInfo"></small><div><button hidden id="deathRecap">Death recap</button><button hidden id="spectate" aria-keyshortcuts="&#96;">Auto view</button></div></div><div id="buffs"></div>
     ${loading(g)}`
   let view,raf,paused=true,last=performance.now(),acc=0,mapOwner,joystick,pendingAttack,aimOwner,mouseAim
   const attackPointers=new Map(),held=new Set(),skills=[...root.querySelectorAll('.spell')]
@@ -1184,7 +1184,14 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const message=$('#scoreMessage')
     message.hidden=!(g.scoreMessage?.until>g.time)
     const text=message.hidden?'':g.scoreMessage.text
-    if(message.textContent!==text)message.textContent=text
+    const badge=message.firstElementChild,messageLabel=message.lastElementChild
+    if(messageLabel.textContent!==text)messageLabel.textContent=text
+    const icon=!message.hidden&&g.scoreMessage.icon
+    if(icon&&badge.dataset.icon!==icon){
+      badge.dataset.icon=icon
+      badge.src='assets/report-'+icon+'.png'
+    }
+    if(badge.hidden===!!icon)badge.hidden=!icon
     const targeting=aimOwner!=null&&previewSlot===3&&common==='disrupt'&&!g.input.cancel
     $('#status span').textContent=!p.hp?countdown():targeting?disruptHint(g,p):p.recall?channel+' · '+Math.ceil(p.recall-g.time):g.until>g.time?g.message:riverPing(g)?.label||''
   }
