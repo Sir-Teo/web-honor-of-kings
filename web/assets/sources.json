@@ -6263,6 +6263,50 @@
     "sha256": "c2a8de90229b57f34005c870f2259127ca3341dbfd06ee1186f83e3a77e62c12",
     "match": "visual"
   },
+  "recap/prefab": {
+    "key": "5eccbb734cbdba6f",
+    "sha256": "41512d6b9b5dfe43798fc6d1d59f6c2ab12d645c7d71a0573576cfcc7af34594"
+  },
+  "recap/watch": {
+    "key": "75f71fd7070a4725",
+    "sha256": "f044ca41e292c305dafb47e0c86886a0b1cb81338815d82ad4c242de146a0664"
+  },
+  "recap-ring/Texture2D": {
+    "key": "f387e66ac1856252",
+    "sha256": "4cf8038572155c92304b1b2d24f7aa132da325ea00af8f7e7d480d738e6ac8ad"
+  },
+  "recap-ring.png": {
+    "key": "6975d0ee1b100617",
+    "sha256": "f27c3c452fcbdb096770fb77ce1eb7c3bb79b8488468cd677011285eb8e83a17",
+    "match": "visual"
+  },
+  "recap-dial/Texture2D": {
+    "key": "cf6f7487bdc55008",
+    "sha256": "09b0025f527ba4b0c26da5c0d1fc724a9985e3c8705500d5aff9b4af64ef1c57"
+  },
+  "recap-dial.png": {
+    "key": "a4f205bb361f2fd3",
+    "sha256": "26168091cfae9d2a3ab074e1cceb3cefcf5de30c81cdb2121aa934f2adddf041",
+    "match": "visual"
+  },
+  "recap-meter/Texture2D": {
+    "key": "bc5b4dba2e609613",
+    "sha256": "bfff42fafc47595e254d7167c4ccd44c4013454ea1a771a2572023b2686ae570"
+  },
+  "recap-meter.png": {
+    "key": "0d5b4d253f000dcf",
+    "sha256": "63133f7094b9a6eccaa1dad6f0f680419cbcd8e4fbd9a722d28856a92443eb7f",
+    "match": "visual"
+  },
+  "recap-killer/Texture2D": {
+    "key": "210a2925539473ea",
+    "sha256": "53b1fd565709831b4e4bccfc936ef52c541f42c851fad2cd7316041bbb1a65fd"
+  },
+  "recap-killer.png": {
+    "key": "07fedc86f5af5d0f",
+    "sha256": "9d6d1a02623101375175d7a3a095c06cd10e8bb5c6c0f996bc72dc4c01229fc0",
+    "match": "visual"
+  },
   "archer0-rig": {
     "key": "d7f19bb4e533fec8",
     "sha256": "348742ddf3968c371654ffcee77e18459912131f4c69ae9e2f785b38a06a6a1d"

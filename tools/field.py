@@ -11,6 +11,7 @@ from lineup_badges import export_badges
 from battle_controls import export_controls
 from divine import export_divine
 from ranged import export_ranged
+from death_recap import export_death_recap
 from lane_banners import export_lane_banners
 from lane_shots import export_lane_shots
 from angela import export_flames
@@ -218,6 +219,7 @@ def export_field():
             image=Image.frombytes('RGBA',(size,size),pixels,'raw','BGRA')
             image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
     export_lane_banners()
+    export_death_recap()
     for name,model,key in [
         ('archer0','fc9125b6aed4ba17','517558b46399be97'),
         ('archer1','50dffead826ee85d','55ab35c167a0b1c4'),
