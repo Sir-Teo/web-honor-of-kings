@@ -4,7 +4,7 @@ import {effectPool} from './effect-pool.js'
 import {shape} from './aim.js'
 import {inSight} from './vision.js'
 
-export async function flameModels(scene,game){
+export async function flamePools(scene){
   const loader=new T.TextureLoader()
   const [data,fire,streak,light]=await Promise.all([
     fetch('assets/flames.json').then(r=>r.json()),
@@ -19,6 +19,11 @@ export async function flameModels(scene,game){
   const shaft=streak.clone()
   shaft.offset.x=.43;shaft.repeat.x=.52
   const beams=effectPool(scene,data.beam,shaft,add)
+  return {balls,funnels,shields,cores,beams}
+}
+
+export async function flameModels(scene,game){
+  const {balls,funnels,shields,cores,beams}=await flamePools(scene)
   const up=new T.Vector3(0,1,0),direction=new T.Vector3()
   return (hidden,visible)=>{
     const t=game.time,team=game.player.team

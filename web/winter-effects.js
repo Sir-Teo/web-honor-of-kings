@@ -15,7 +15,7 @@ export function fallPhase(age){
   return {height:7*(1-k*k),scale:Math.max(0,1-Math.max(0,dt)/.14),pulse:n}
 }
 
-export async function winterEffects(scene,game){
+export async function winterPools(scene){
   const loader=new T.TextureLoader()
   const [data,boltMap,iceMap]=await Promise.all([
     fetch('assets/winter.json').then(r=>r.json()),
@@ -23,6 +23,11 @@ export async function winterEffects(scene,game){
   ])
   const bolts=effectPool(scene,data.bolt,boltMap,{blending:T.AdditiveBlending})
   const ice=effectPool(scene,data.ice,iceMap,{opacity:.82})
+  return {bolts,ice}
+}
+
+export async function winterEffects(scene,game){
+  const {bolts,ice}=await winterPools(scene)
   const forward=new T.Vector3(-1,0,0),direction=new T.Vector3()
   return (hidden,visible)=>{
     const t=game.time,team=game.player.team

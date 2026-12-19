@@ -6,7 +6,7 @@ import {animate,loadBody,motion} from './models.js'
 import {inSight} from './vision.js'
 import {sunSpeed} from './hou-yi.js'
 
-export async function bowEffects(scene,game){
+export async function bowPools(scene){
   const loader=new T.TextureLoader()
   const [data,arrowMap,flareMap,lightMap,bird,clip]=await Promise.all([
     fetch('assets/bow.json').then(r=>r.json()),
@@ -24,6 +24,11 @@ export async function bowEffects(scene,game){
   const wings=bird.children.find(m=>m.isSkinnedMesh)
   wings.material.color.multiplyScalar(1.4)
   scene.add(bird)
+  return {pools:{arrows,flares,rings,beams},bird,clip,tips}
+}
+
+export async function bowEffects(scene,game){
+  const {pools:{arrows,flares,rings,beams},bird,clip,tips}=await bowPools(scene)
   // The flare quad starts at its leading edge and extends along local -X.
   function trail(x,y,z,yaw,length,width){
     const light=flares.take()
