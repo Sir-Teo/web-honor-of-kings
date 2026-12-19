@@ -43,6 +43,7 @@ from wuyan import export_wuyan
 from garuda import export_feathers
 from hou_yi import export_bow
 from overlord import export_overlord_buff
+from tyrant import export_tyrant
 from winter import export_winter
 from luban import export_luban
 from recall import export_recall
@@ -230,6 +231,7 @@ def export_field():
     export_ranged()
     export_divine()
     export_overlord_buff()
+    export_tyrant()
     export_feathers()
     # ChooseBranch map and selected, allied and enemy lane markers.
     for name,keys in {

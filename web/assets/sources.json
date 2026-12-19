@@ -6358,6 +6358,61 @@
     "key": "dea20fdc4caeef16",
     "sha256": "f14458e0a2f7765121dd817d6c54542f0a57b20193d6ec26d127cd90dfc77745"
   },
+  "tyrant-impact/mesh": {
+    "key": "c9f44487bbb499d8",
+    "sha256": "6759c32278810f394c355fbe651f2e85d46e88e81c6cc09d99eca8dea9b84cfc"
+  },
+  "tyrant-impact/light": {
+    "key": "bb458354096f9fed",
+    "sha256": "0fe1c3cfdc9a1cd8c752bf0eb5a7d40d897f5fcbe1dad5913bb9bd741a6ff354"
+  },
+  "tyrant-impact/shade": {
+    "key": "a833e6613a67d430",
+    "sha256": "5b7a41bd2851296c1d3b281efbe191fda8b70edd756418fdbb7026f88fbaadf1"
+  },
+  "tyrant-impact/halo": {
+    "key": "e592f73017e5b337",
+    "sha256": "a7f757ba7a0d49d6f1cf58cb5ffcf03c9249452c09340c9f335648628fab5f96"
+  },
+  "tyrant-halo.png": {
+    "key": "c0899aae92f5b36b",
+    "sha256": "d1ff0abf71ef97526f75ff8bfcb1ed33ae7e1d1700391868e9fc7d21f32e0148",
+    "match": "visual"
+  },
+  "tyrant-impact/slam": {
+    "key": "ecf858d3be26ed79",
+    "sha256": "528e404591eb7228512bc176b4a37d6db4c7f895c971cef6dfddd459de2b0d6a"
+  },
+  "tyrant-impact/slam/texture": {
+    "key": "88bdd72a5a115b4a",
+    "sha256": "f78999152e2feebcf629aa24dbd5b7e41691eac756722d47614f4b3b5d33bb1f"
+  },
+  "tyrant-slam.png": {
+    "key": "eae79e7e3808e095",
+    "sha256": "bebd1f167654f474114a0af05056d6efadf4e9f7a7359503cd19c412e5f2688c",
+    "match": "visual"
+  },
+  "tyrant-impact/slam/material": {
+    "key": "c920ff3dbbaf755f",
+    "sha256": "97024ead5b320e0f227d746772236cf56ea010fecf680fa4d97bd3859ebddb5d"
+  },
+  "tyrant-impact/pulse": {
+    "key": "8a36d6b1d89fa64a",
+    "sha256": "37d8242f45b89b75d5ac368e74618828a120520bdd3c553fd1ab310601701289"
+  },
+  "tyrant-impact/pulse/texture": {
+    "key": "ebf278edd984e8d4",
+    "sha256": "4d0ace2f38327592f5c0c287adcc87b1ccde83b83ff22074b15a2dccc1d62a09"
+  },
+  "tyrant-pulse.png": {
+    "key": "32f9e7de6075e86f",
+    "sha256": "d1b4cbbeeddad1b6f86f26b46d99a683be35b53bc44892fe17107c73b5099896",
+    "match": "visual"
+  },
+  "tyrant-impact/pulse/material": {
+    "key": "b0903dc4620cde7e",
+    "sha256": "354359d3f5dd909602ee994eb7d057012bd0649cc8acd3d624687df0b9142805"
+  },
   "garuda/dart/Mesh": {
     "key": "866f5b40145d2168",
     "sha256": "e25490e3de091798a79542124cdef7d8f6045fa50551b5866a83a9639dbd257b"

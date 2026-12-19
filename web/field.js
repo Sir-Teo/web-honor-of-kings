@@ -991,16 +991,19 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         ctx.translate(x,y)
         ctx.scale(1,aspect)
         // The fixed rim marks the whole hitbox even on the first frame.
-        ctx.globalAlpha=zone.hit?1-(t-zone.at)/.3:1
+        const bolts=boss.buff==='tyrant'&&fx.tyrant&&!reduced.matches
+        const fade=zone.hit?1-(t-zone.at)/.3:1
+        ctx.globalAlpha=bolts?fade*.45:fade
         ctx.drawImage(dangerZone,-r,-r,2*r,2*r)
+        ctx.globalAlpha=fade
         ctx.drawImage(dangerRim,-r,-r,2*r,2*r)
         const pulse=r*progress
         if(!zone.hit&&pulse>0&&!reduced.matches){
-          ctx.drawImage(dangerZone,-pulse,-pulse,2*pulse,2*pulse)
+          if(!bolts)ctx.drawImage(dangerZone,-pulse,-pulse,2*pulse,2*pulse)
           ctx.drawImage(dangerRim,-pulse,-pulse,2*pulse,2*pulse)
         }
         if(zone.last!=null&&t-zone.last<.3){
-          ctx.globalAlpha=(1-(t-zone.last)/.3)*(reduced.matches?.45:1)
+          ctx.globalAlpha=(1-(t-zone.last)/.3)*(reduced.matches||bolts?.45:1)
           ctx.drawImage(dangerHit,-1.34*r,-1.34*r,2.68*r,2.68*r)
         }
       }

@@ -1,3 +1,4 @@
+import {tyrantEffects} from './tyrant-effects.js'
 import {lightningEffects} from './lightning.js'
 import {echoEffects} from './echo-effects.js'
 import {divineEffects} from './divine-effects.js'
@@ -27,6 +28,7 @@ import {laneShots} from './lane-shots.js'
 // Each group owns its effect pool for both teams, including mirror matches.
 // Items can inflict freeze or lightning even without a matching hero.
 const groups=[
+  ['tyrant',tyrantEffects],
   ['echo',echoEffects,537],['divine',divineEffects,537,110],
   ['ranged',rangedEffects,109,184,118,112],['lightning',lightningEffects],
   ['garuda',garudaEffects,110],['bow',bowEffects,169],['yu',yuEffects,174],
@@ -47,7 +49,7 @@ export function battleSkills(scene,game,camera,canvas){
   // The WebGL loading screen accounts for all of these jobs. Canvas can
   // start play immediately with the sprite fallback and load two at a time.
   function preload(){
-    return queue.map(group=>group[0]==='lightning'?load(group).catch(console.warn):load(group))
+    return queue.map(group=>['lightning','tyrant'].includes(group[0])?load(group).catch(console.warn):load(group))
   }
   function stream(disposed){
     const priority=group=>group.includes(game.player.hero.id)?0:1
@@ -65,6 +67,7 @@ export function battleSkills(scene,game,camera,canvas){
     fx.echo?.(hidden,visible,reduced)
     fx.divine?.(visible)
     fx.lightning?.(visible,reduced)
+    fx.tyrant?.(visible,reduced)
     fx.garuda?.(hidden,visible,reduced)
     fx.yu?.(hidden,visible)
     fx.hammer?.(hidden,visible,reduced,models)
