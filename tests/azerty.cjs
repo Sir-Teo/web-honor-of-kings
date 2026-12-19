@@ -13,6 +13,9 @@ async function run(){
     await p.selectOption('[name=keyboard]','azerty')
     await p.click('form.settings .gold')
     await p.reload()
+    await p.click('.help')
+    assert.match(await p.textContent('dialog[open]'),/Move with ZQSD.*W targets.*Hold A, E, R or G/)
+    await p.click('dialog[open] .gold')
     await p.click('#play')
     await p.keyboard.press('ArrowRight')
     await p.evaluate(async()=>{
