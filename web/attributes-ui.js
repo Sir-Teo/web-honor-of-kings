@@ -1,3 +1,4 @@
+import {matchupSkills} from './matchup-skills.js'
 import {heroTotals} from './history.js'
 import {emblem,proficiency,earned} from './proficiency.js'
 import {commonSkills,selectedSpell} from './common.js'
@@ -40,7 +41,8 @@ function spellCell(key){
   return `<td title="${spell.description}"><img src="assets/skills/common-${key}.png" alt="">${spell.name}<small>${spell.cd}s</small></td>`
 }
 
-export function showAttributes(dialog,hero,pages,draft){
+export function showAttributes(dialog,hero,settings,draft){
+  const pages=settings.arcana
   const {total,tier,next:target,start}=proficiency(heroTotals()[hero.id])
   const candidates=draft?draft.teams.flat():heroes
   const options=draft?draft.teams.map((team,i)=>{
@@ -65,11 +67,20 @@ export function showAttributes(dialog,hero,pages,draft){
       <button aria-label="Next level">+</button>
       <button class="maxLevel">Max</button>
     </div>
-    <label class="comparePicker">Compare with
-      <select><option value="">Single hero</option>
+    <div class="comparePicker"><label for="compareHero">Compare with</label>
+      <select id="compareHero" aria-label="Compare with"><option value="">Single hero</option>
         ${options}
       </select>
-    </label>
+      <button id="compareSkills" aria-pressed="false">Skills</button>
+    </div>
+    <div class="matchupSkills" tabindex="0" hidden>
+      <nav aria-label="Compare skills">
+        <button value="passive">Passive</button><button value="0">I</button><button value="1">II</button>
+        <button value="2">III</button><button value="3">IV</button><button value="common">Common</button>
+      </nav>
+      <div class="skillPair" aria-live="polite"></div>
+      <small>Planned ranks with Arcana · Before equipment and defenses</small>
+    </div>
     <div class="attributeScroll">
       <table><thead><tr></tr></thead><tbody></tbody></table>
       <small>Before equipment and temporary effects</small>
@@ -77,6 +88,15 @@ export function showAttributes(dialog,hero,pages,draft){
   </section>`
   const $=s=>dialog.querySelector(s),slider=$('input')
   const [prev,next,max]=dialog.querySelectorAll('.levelPicker button')
+  const panel=$('.matchupSkills'),toggle=$('#compareSkills')
+  const renderSkills=matchupSkills(panel,hero,settings,draft)
+  toggle.onclick=()=>{
+    panel.hidden=!panel.hidden
+    $('.attributes').classList.toggle('showSkills',!panel.hidden)
+    toggle.setAttribute('aria-pressed',String(!panel.hidden))
+    toggle.textContent=panel.hidden?'Skills':'Stats'
+    update()
+  }
   function update(){
     const level=slider.valueAsNumber
     const rival=candidates.find(h=>h.id===Number($('select').value))
@@ -85,6 +105,7 @@ export function showAttributes(dialog,hero,pages,draft){
     const spells=bot?`<tr class="matchSpells"><th scope="row">Common skill</th>${spellCell(draft.playerSpell)}${spellCell(selectedSpell(rival,draft.botSpells))}</tr>`:''
     $('output').textContent='Lv. '+level
     prev.disabled=level===1;max.disabled=next.disabled=level===15
+    if(!panel.hidden)return renderSkills(rival,level)
     const side=bot&&(draft.teams[1].includes(rival)?'Enemy':'Ally')
     const heading=(h,label)=>`<th><img alt="" src="${art(h)}">${h.name}${bot?`<small>${label}</small>`:''}</th>`
     $('table').classList.toggle('comparing',!!rival)

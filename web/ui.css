@@ -1739,3 +1739,34 @@ dialog:has(.actionPicker){padding:0;width:min(480px,94vw)}
 @media(max-width:650px) and (orientation:portrait){
   .heroReport .matchAwards>div:last-child{grid-row:1}
 }
+
+.attributes.showSkills :is(.proficiencyTrack,.attributeScroll){display:none}
+.comparePicker{gap:.5em}
+#compareSkills,.matchupSkills button{padding:.45em .6em;font:inherit}
+#compareSkills,.matchupSkills button[aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:#334766}
+.matchupSkills{overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
+.matchupSkills nav{display:flex;position:sticky;top:0;background:#07192e;padding:.35em .55em;gap:.25em;z-index:1}
+.matchupSkills nav button{flex:1 0 auto;min-width:2em;padding-inline:.35em}
+.matchupSkills button[hidden]{display:none}
+.skillPair{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column}
+.skillPair article{padding:.75em 1em;overflow-wrap:anywhere}
+.skillPair article+article{border-left:1px solid #779ca855}
+.skillPair strong{color:#afeaff}
+.skillPair article+article strong{color:#ffdfa2}
+.skillPair article div{display:flex;align-items:center;gap:.55em;margin:.7em 0}
+.skillPair img{width:2.9em;aspect-ratio:1;border-radius:50%;background:#081b33}
+.skillPair .locked img{filter:grayscale(1)}
+.skillPair em{display:block;font-style:normal;color:var(--gold);margin-bottom:.3em}
+.skillPair p{margin:.55em 0 0;line-height:1.4;color:#d7e9ff}
+.matchupSkills>small{display:block;text-align:center;padding:.8em}
+@media(max-width:450px){
+ .skillPair article{padding:.7em}
+ .skillPair article div{flex-direction:column;align-items:start}
+ .comparePicker{padding-inline:.6em}
+}
+@media(max-height:450px) and (min-width:560px){
+ .attributes.showSkills{display:grid;grid-template-columns:46% 54%;grid-template-rows:auto auto minmax(0,1fr)}
+ .attributes.showSkills :is(header,.matchupSkills){grid-column:1/-1}
+ .attributes.showSkills .comparePicker{padding:0 .6em 0 0;gap:.4em}
+ .attributes.showSkills .comparePicker label{display:none}
+}
