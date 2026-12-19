@@ -271,8 +271,12 @@ const plans={
   RoamTank:[1701,1714,1411,1422,1724,1325,1333,1323,1335,1324,1341,1347,1351],
   LianPo:[1701,1714,1411,1422,1724,1325,1333,1323,1335,1122,1328,1347,1350],
   RoamSupport:[1701,1711,1411,1423,1747,1226,1325,1231,1232],
+  RoamPhysical:[1701,1711,1411,1422,1723,1122,1131,1132,1345,1327,1323,1335],
+  RoamMarksman:[1701,1711,1411,1425,1723,1121,1133,1123,1136,1155,1132],
+  JungleMagic:[1511,1521,1411,1531,1423,1214,1226,1224,1233,1232,1231],
+  JungleTank:[1511,1522,1411,1532,1422,1325,1331,1323,1335,1321,1333,1324,1336],
   Jungle:[1511,1523,1411,1533,1425,1132,1136,1131,1325],
-  Support:[1211,1411,1214,1226,1325,1231,1232,1222],
+  Support:[1211,1411,1214,1423,1226,1325,1231,1232,1222],
   Angela:[1211,1411,1214,1423,1226,1224,1233,1232,1231,1239,1242],
   Mage:[1211,1411,1214,1423,1226,1224,1233,1232,1231,1240],
   Tank:[1311,1411,1325,1422,1331,1323,1335,1321,1333,1324,1336,1332],
@@ -281,15 +285,22 @@ const plans={
   Assassin:[1111,1411,1124,1425,1137,1121,1133,1134,1138,1127]
 }
 export function autoBuy(u){
-  const plan=plans[u.common==='smite'?'Jungle':rolePlan(u.hero)]
+  const plan=plans[rolePlan(u.hero,u.common)]
   u.buildStep??=0
   if(u.buildStep<plan.length&&purchase(u,indexOf(plan[u.buildStep])))u.buildStep++
 }
 
 // Final slots only. Quick buy walks recipes using the player's current inventory.
-function rolePlan(hero){
-  if(hero.id===105)return 'LianPo'
-  if(hero.lane==='Roaming')return hero.role==='Tank'?'RoamTank':'RoamSupport'
+function rolePlan(hero,common){
+  const magic=hero.id===537||hero.role==='Mage'||hero.role==='Support'
+  const jungle=common?common==='smite':hero.lane==='Jungle'
+  if(jungle)return magic?'JungleMagic':hero.role==='Tank'?'JungleTank':'Jungle'
+  if(hero.lane==='Roaming'){
+    if(hero.id===105)return 'LianPo'
+    if(hero.role==='Tank')return 'RoamTank'
+    if(magic)return 'RoamSupport'
+    return hero.role==='Marksman'?'RoamMarksman':'RoamPhysical'
+  }
   if(hero.id===142)return 'Angela'
   return hero.id===537?'Mage':hero.role
 }
@@ -297,6 +308,10 @@ const defaults={
   RoamTank:[1724,1422,1333,1335,1341,1347],
   LianPo:[1724,1422,1333,1335,1328,1347],
   RoamSupport:[1747,1423,1226,1325,1231,1232],
+  RoamPhysical:[1723,1422,1131,1132,1327,1335],
+  RoamMarksman:[1723,1425,1133,1136,1155,1132],
+  JungleMagic:[1531,1423,1226,1233,1232,1231],
+  JungleTank:[1532,1422,1331,1335,1333,1336],
   Jungle:[1533,1425,1132,1136,1131,1325],
   Support:[1423,1226,1325,1231,1232,1222],
   Angela:[1423,1226,1233,1232,1231,1239],
@@ -314,10 +329,7 @@ export function buildFor(hero,builds,common){
     if(common&&common!=='smite')return ids.map(id=>items[indexOf(id)].jungle?defaults[hero.role][1]:id)
     return ids.slice()
   }
-  const jungle=common?common==='smite':hero.lane==='Jungle'
-  if(jungle&&['Mage','Support'].includes(hero.role))return [1531,...defaults.Mage.slice(0,5)]
-  if(jungle&&hero.role==='Tank')return [1532,...defaults.Tank.slice(0,5)]
-  return defaults[jungle?'Jungle':rolePlan(hero)].slice()
+  return defaults[rolePlan(hero,common)].slice()
 }
 
 function nextPurchase(u,i,deal){

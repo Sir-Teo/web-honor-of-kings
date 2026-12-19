@@ -205,3 +205,29 @@ test('every catalogue item can be preordered with incremental income at full rec
     assert.deepEqual(p.bag,[indexOf(item.id)],item.name)
   }
 })
+
+test('bots finish the same six items as the shop across every lane and Smite override',()=>{
+  for(const h of heroes)for(const lane of ['Clash Lane','Mid Lane','Jungle','Farm Lane','Roaming']){
+    const hero={...h,lane}
+    for(const common of ['flash','smite']){
+      const u=shopper(hero)
+      u.common=common
+      u.gold=0
+      const label=[hero.name,lane,common].join(' · ')
+      for(let n=0;n<180;n++){
+        u.gold+=100
+        autoBuy(u)
+      }
+      const plan=buildFor(hero,null,common)
+      assert.deepEqual(u.bag.map(i=>items[i].id).sort(),plan.slice().sort(),label)
+      assert.equal(!!u.roam,lane==='Roaming'&&common!=='smite',label)
+      const magic=hero.id===537||['Mage','Support'].includes(hero.role)
+      if(common==='smite'){
+        assert.equal(u.jungle.stat,magic?'magic':hero.role==='Tank'?'health':'attack',label)
+        assert.equal(u.jungle.tier,3,label)
+      }else assert.ok(!u.jungle,label)
+      if(magic)assert.ok(u.magic>0,label)
+      else if(hero.role!=='Tank')assert.ok(u.bonus.attack>0,label)
+    }
+  }
+})
