@@ -20,3 +20,17 @@ export function groundRun(u,action,legacy){
   return action==='Run'||action==='Run_Suit'||(action==='Spell1_Run'&&u.hero.id===166)
 }
 export const runSeconds=u=>(u.runDistance||0)*50/u.hero.move
+
+// Garuda's folded-wing takeoff and braking clips play once. A new input
+// may interrupt either, and combat always takes priority.
+export function glideAction(m,action,t){
+  if(action!=='Idle'&&action!=='Run')return action
+  const start=action==='Run'
+  const transition=start?'Idle_Run':'Run_Stop'
+  if(m.last===transition){
+    const clip=m.clips[transition]
+    return (t-m.since)*clip.rate<clip.rows.length-1?transition:action
+  }
+  const switching=start?m.last==='Idle'||m.last==='Run_Stop':m.last==='Run'||m.last==='Idle_Run'
+  return switching?transition:action
+}

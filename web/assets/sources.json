@@ -643,6 +643,14 @@
     "key": "b5864bb54705dd78",
     "sha256": "0b8cf52c1543b11b7355df4f3d1af2eddc29a0378d01b87f6c002733146b9da9"
   },
+  "110-idle_run.json": {
+    "key": "6c0ede55fe828d50",
+    "sha256": "bb5026b9cf64f08b67e0e34b76f82eb3ce85271b0f42b8011d974e7253c33769"
+  },
+  "110-run_stop.json": {
+    "key": "fd92d5dd8fc53f8e",
+    "sha256": "bd895ef939a6f7b3ce17fbccc0dcbe808a78fae1da7927eab1cce99e46fecb3f"
+  },
   "110-spell1_run.json": {
     "key": "49ccd770bbf2a938",
     "sha256": "05271dd027a36a9cc389ff11a9c26e3c9c98516fef7e2fa8caf870e25e31aab4"

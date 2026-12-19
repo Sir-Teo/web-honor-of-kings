@@ -1,4 +1,4 @@
-import {groundRun,runSeconds} from './locomotion.js'
+import {glideAction,groundRun,runSeconds} from './locomotion.js'
 import {divineEffects} from './divine-effects.js'
 import {rangedEffects} from './ranged-effects.js'
 import {rangedHeight} from './ranged.js'
@@ -210,7 +210,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         }
         if(u.buff){
           await Promise.all(monsterClips(u).map(async a=>body.clips[a]=await motion(id,a)))
-        }else await Promise.all(['Idle','Run',...basicAttacks(id),...(id===129?['Spell4']:[]),...(id===153?['Atk5','Spell3_1','Spell3_2']:[]),...(id===114?mechClips:[]),...(id===142?['Spell3_2','Spell3_3']:[]),...(id===110?['Spell3_2','Spell3_3','Spell3_4',...movingCasts]:[]),...(id===105?['Atk1_Suit','Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell2_Idle']:[]),...(id===169?['Atk2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Atk2_Suit','Atk3_Suit','Spell2_1','Spell2_1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===538?['Spell4_Run','Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3']:[]),...(id===167?['Idle_Home','Run1_01','Home_Stop','Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),'Dead','Stun',...[0,1,2].map(i=>action(u.hero,i))].map(async a=>body.clips[a]=await motion(id,a)))
+        }else await Promise.all(['Idle','Run',...basicAttacks(id),...(id===129?['Spell4']:[]),...(id===153?['Atk5','Spell3_1','Spell3_2']:[]),...(id===114?mechClips:[]),...(id===142?['Spell3_2','Spell3_3']:[]),...(id===110?['Idle_Run','Run_Stop','Spell3_2','Spell3_3','Spell3_4',...movingCasts]:[]),...(id===105?['Atk1_Suit','Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell2_Idle']:[]),...(id===169?['Atk2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Atk2_Suit','Atk3_Suit','Spell2_1','Spell2_1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===538?['Spell4_Run','Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3']:[]),...(id===167?['Idle_Home','Run1_01','Home_Stop','Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),'Dead','Stun',...[0,1,2].map(i=>action(u.hero,i))].map(async a=>body.clips[a]=await motion(id,a)))
         body.scale.multiplyScalar(u===game.sprite?2:u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.wild?1.2:u.buff?1.5:1.25)
         if(id===193){
           body.blades=[body.normal,body.suit].map(vortexBlade)
@@ -529,7 +529,10 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
             const elapsed=t-u.volley.start
             a=elapsed<.43?'Spell3_1':elapsed<1?'Spell3_2':'Spell3_3'
           }
-          if(u.hero?.id===110&&u.moving&&m.clips[a+'_Run'])a+='_Run'
+          if(u.hero?.id===110){
+            if(u.moving&&movingCasts.includes(a+'_Run'))a+='_Run'
+            a=glideAction(m,a,t)
+          }
           if(m.last!==a||legacy!==m.activeForm){m.last=a;m.since=t;m.activeForm=legacy}
           let elapsed=t-(defeat?defeat.at:m.since)
           if(u.hero?.id===110&&a.startsWith('Spell')){

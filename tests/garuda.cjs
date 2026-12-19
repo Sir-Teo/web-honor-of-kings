@@ -26,8 +26,8 @@ async function run(){
         Match.prototype.tick=function(dt){
           if(!this.time){
             window.game=this;this.bot=this.defend=()=>{};this.wave=Infinity
-            Object.assign(this.player,{x:50,y:50,level:4,ranks:[2,1,1]})
-            Object.assign(this.heroes[5],{x:58,y:50,hp:10000,max:10000})
+            Object.assign(this.player,{x:50,y:38,level:4,ranks:[2,1,1]})
+            Object.assign(this.heroes[5],{x:63,y:38,hp:10000,max:10000})
           }
           if(window.pauseSim)return
           tick.call(this,dt*.55)
@@ -49,6 +49,7 @@ async function run(){
         await touch('touchStart',stick,skill)
         await touch('touchEnd',skill)
       }
+      await p.waitForFunction(()=>window.actor?.last==='Idle')
       if(hasTouch){
         stick.x+=20
         await touch('touchStart',stick)
@@ -56,6 +57,15 @@ async function run(){
         await p.mouse.move(width*.75,height*.5)
         await p.keyboard.down('d')
       }
+      await p.waitForFunction(()=>actor.last==='Idle_Run')
+      await p.waitForFunction(()=>actor.last==='Run')
+      if(hasTouch)await touch('touchEnd')
+      else await p.keyboard.up('d')
+      await p.waitForFunction(()=>actor.last==='Run_Stop')
+      await p.waitForFunction(()=>actor.last==='Idle')
+      if(hasTouch)await touch('touchStart',stick)
+      else await p.keyboard.down('d')
+      await p.waitForFunction(()=>actor.last==='Idle_Run')
       await cast(2)
       await p.waitForFunction(()=>actor.last==='Spell3_3_Run'&&actor.openWing.visible)
       await p.waitForSelector('#buffs span:has-text("arrows")')

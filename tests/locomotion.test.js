@@ -4,7 +4,7 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {open,travel} from '../web/nav.js'
 import {flee} from '../web/garuda.js'
-import {groundRun,runSeconds,walkGround} from '../web/locomotion.js'
+import {glideAction,groundRun,runSeconds,walkGround} from '../web/locomotion.js'
 
 const east={x:1,y:0}
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} vs ${b}`)
@@ -62,4 +62,18 @@ test('only grounded runs including charge and armor use distance',()=>{
     for(const a of ['Run1_01','Spell2_Run01','Atk1','Idle','Dead'])assert.equal(groundRun(u,a),false)
     if([105,193].includes(hero.id))assert.ok(groundRun(u,'Run_Suit'))
   }
+})
+
+test('Garuda can brake, reverse and cast before her movement transitions finish',()=>{
+  const m={last:'Idle',since:0,clips:{Idle_Run:{rate:30,rows:Array(20)},Run_Stop:{rate:30,rows:Array(39)}}}
+  assert.equal(glideAction(m,'Run',0),'Idle_Run')
+  m.last='Idle_Run'
+  assert.equal(glideAction(m,'Run',.6),'Idle_Run')
+  assert.equal(glideAction(m,'Run',19/30),'Run')
+  assert.equal(glideAction(m,'Idle',.1),'Run_Stop')
+  m.last='Run_Stop'
+  assert.equal(glideAction(m,'Idle',1),'Run_Stop')
+  assert.equal(glideAction(m,'Idle',38/30),'Idle')
+  assert.equal(glideAction(m,'Run',.1),'Idle_Run')
+  for(const action of ['Spell1_Run','Atk1','Stun','Dead'])assert.equal(glideAction(m,action,.1),action)
 })
