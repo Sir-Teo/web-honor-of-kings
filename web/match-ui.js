@@ -1,3 +1,4 @@
+import {golemState} from './jungle.js'
 import {matchAwards,badges} from './awards.js'
 import {objectiveBanner} from './objective-banners.js'
 import {heroTotals} from './history.js'
@@ -93,6 +94,32 @@ export function waveReport(g){
   return `<table class="wave-report"><caption>Next wave in ${time(Math.max(0,Math.ceil(g.wave-g.time)))}</caption>
     <thead><tr><th>Lane</th><th>Allies</th><th>Enemies</th></tr></thead>
     <tbody>${['Clash','Mid','Farm'].map((name,i)=>`<tr><th>${name}</th><td>${unit(0,i)}</td><td>${unit(1,i)}</td></tr>`).join('')}</tbody></table>`
+}
+
+export function buffReport(g){
+  if(g.winner!==null)return ''
+  const wait=g.call?.ready>g.time
+  function cell(camp){
+    const {name,seen,pit}=golemState(g,camp)
+    const ready=seen&&!camp.returning
+    const state=pit?'Spawns in '+time(pit.seconds):!seen?'Out of sight':
+      camp.returning?'Returning':Math.ceil(camp.hp).toLocaleString('en-US')+' HP'
+    if(!ready&&!(pit&&pit.seconds<=rallyWindow))return `<td>${state}</td>`
+    const side=camp.side===g.player.team?'allied':'enemy'
+    const action=ready?'Attack':'Assemble'
+    return `<td><button data-rally="camp-${g.camps.indexOf(camp)}" ${wait?'disabled':''}
+      aria-label="${action} · ${side} ${name} · ${state}">
+      <img alt="" src="assets/signal-${ready?'attack':'gather'}.png">
+      <span>${state}<small>${wait?'Signal cooling down':action}</small></span></button></td>`
+  }
+  const row=buff=>{
+    const pair=g.camps.filter(c=>c.buff===buff)
+    const {name}=golemState(g,pair[0])
+    return `<tr><th class="${buff}">${name}</th>${[g.player.team,1-g.player.team].map(side=>cell(pair.find(c=>c.side===side))).join('')}</tr>`
+  }
+  return `<table class="buff-report"><caption>Jungle buffs</caption>
+    <thead><tr><th>Camp</th><th>Allied side</th><th>Enemy side</th></tr></thead>
+    <tbody>${row('azure')}${row('crimson')}</tbody></table>`
 }
 
 export function riverReport(g){
@@ -220,11 +247,11 @@ export function scoreboard(dialog,g,actions){
     }
     if(i===3){report.innerHTML=combatReport(g,time);return}
     if(i===2){
-      report.innerHTML=riverReport(g)+waveReport(g)+structureReport(g)+timeline(g)
+      report.innerHTML=riverReport(g)+buffReport(g)+waveReport(g)+structureReport(g)+timeline(g)
       for(const button of report.querySelectorAll('[data-rally]')){
         button.onclick=()=>{
           const key=button.dataset.rally
-          const target=key==='sprite'||key==='falcon'?g[key]:g.bosses[key]
+          const target=key.startsWith('camp-')?g.camps[Number(key.slice(5))]:key==='sprite'||key==='falcon'?g[key]:g.bosses[key]
           if(target&&sendSignal(g,'auto',target.hp?target:target.spawn))actions.resume()
         }
       }

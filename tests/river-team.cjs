@@ -3,7 +3,7 @@ const assert=require('node:assert/strict')
 async function run(){
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
-    for(const [width,height,hasTouch] of [[1280,720,false],[390,844,true],[740,320,true]]){
+    for(const [width,height,hasTouch] of [[1280,720,false],[390,844,true],[740,320,true],[320,568,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
@@ -93,6 +93,41 @@ async function run(){
       assert.ok(await p.locator('.report').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
       await press('[data-rally=sprite]')
       await p.waitForFunction(()=>game.call.spawnAt===599&&!document.querySelector('dialog[open]'))
+      await p.evaluate(()=>{
+        game.time=601
+        const [blue,red,other]=game.camps
+        Object.assign(game.player,blue.spawn)
+        Object.assign(blue,{hp:2312,max:6000})
+        Object.assign(red,{hp:0,deadUntil:611,defeat:{visible:true}})
+        Object.assign(other,{hp:0,deadUntil:611,defeat:{visible:false}})
+      })
+      await press('#score')
+      await press('[data-panel="2"]')
+      const buffs=p.locator('.buff-report')
+      await buffs.scrollIntoViewIfNeeded()
+      assert.equal(await buffs.locator('button').count(),2)
+      assert.equal(await buffs.locator('td:has-text("Out of sight")').count(),2)
+      assert.match(await p.textContent('[data-rally=camp-0]'),/2,312 HPAttack/)
+      assert.match(await p.textContent('[data-rally=camp-1]'),/Spawns in 00:10Assemble/)
+      assert.ok(await buffs.evaluate(el=>el.scrollWidth<=el.parentElement.clientWidth+1))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/buffs'+width+'.jpg'})
+      await press('[data-rally=camp-1]')
+      await p.waitForFunction(()=>game.call.objective===game.camps[1]&&game.call.spawnAt===611&&!document.querySelector('dialog[open]'))
+      await p.evaluate(()=>game.time+=2)
+      await press('#score')
+      await press('[data-panel="2"]')
+      await press('[data-rally=camp-0]')
+      await p.waitForFunction(()=>game.call.objective===game.camps[0]&&game.call.type==='attack'&&!document.querySelector('dialog[open]'))
+      await p.evaluate(()=>{
+        game.time+=2
+        Object.assign(game.player,game.camps[3].spawn)
+        game.camps[3].hp=1550
+      })
+      await press('#score')
+      await press('[data-panel="2"]')
+      assert.match(await p.getAttribute('[data-rally=camp-3]','aria-label'),/enemy Crimson Golem/)
+      await press('[data-rally=camp-3]')
+      await p.waitForFunction(()=>game.call.objective===game.camps[3]&&game.call.type==='attack')
       assert.deepEqual(errors,[])
       console.log(width,height,'Allied objective signal and player override OK')
       await p.close()
