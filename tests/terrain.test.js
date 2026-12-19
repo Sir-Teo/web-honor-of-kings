@@ -36,3 +36,23 @@ test('the packed APK ground covers the navigation grid with continuous projected
     if(rows[y][x]==='.')assert.ok(covered[y*size+x],`missing terrain at cell ${x},${y}`)
   }
 })
+
+test('APK grass masks follow the packed grass mesh and distinguish roots from tips',()=>{
+  const batches=JSON.parse(readFileSync('web/assets/terrain/scene.json'))
+  const scene=readFileSync('web/assets/terrain/scene.bin')
+  const weights=readFileSync('web/assets/terrain/grass.bin')
+  const index=batches.findIndex(b=>b.name.includes('InteractiveGrass'))
+  const offset=batches.slice(0,index).reduce((n,b)=>n+b.count*10+b.indices*2,0)
+  assert.equal(weights.length,2*batches[index].count)
+  const sums=[0,0],heights=[0,0],counts=[0,0]
+  for(let i=0;i<weights.length;i+=2){
+    sums[0]+=weights[i]
+    sums[1]+=weights[i+1]
+    const group=weights[i+1]===255?1:weights[i+1]===0?0:-1
+    if(group<0)continue
+    counts[group]++
+    heights[group]+=scene.readInt16LE(offset+i*5+2)/256
+  }
+  assert.deepEqual(sums,[1404598,5782905])
+  assert.ok(heights[1]/counts[1]-heights[0]/counts[0]>.75)
+})

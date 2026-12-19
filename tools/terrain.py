@@ -78,6 +78,7 @@ def material(key):
             return assets[ptr][0]
 
 def groups():
+    grass=[]
     grouped=defaultdict(list)
     for o in objects.values():
         if o.type.name!='MeshFilter':continue
@@ -101,8 +102,14 @@ def groups():
             grouped[ground_material].append((xyz,uv,np.concatenate(h.get_triangles())))
             continue
         for name,indices in zip(mat,h.get_triangles()):
-            if name and indices:grouped[name].append((xyz,np.asarray(h.m_UV0)[:,:2],np.asarray(indices)))
-    return grouped
+            if not name or not indices:continue
+            grouped[name].append((xyz,np.asarray(h.m_UV0)[:,:2],np.asarray(indices)))
+            if 'InteractiveGrass' in name:
+                colors=np.asarray(h.m_Colors)
+                assert colors.shape==(len(xyz),4) and not colors[:,1:3].any()
+                # Keep the two authored channels in the same order as scene.bin.
+                grass.append(colors[:,[0,3]].astype('u1'))
+    return grouped,np.concatenate(grass)
 
 def batches_by_size(groups):
     for name,parts in sorted(groups.items()):
@@ -131,7 +138,8 @@ def save_terrain():
         img=astc(raw,size,size,(block,block)).transpose(Image.Transpose.FLIP_TOP_BOTTOM)
         img.convert('RGB').save(dest/(name+'.webp'),quality=92)
     batches=[]
-    terrain=groups()
+    terrain,grass=groups()
+    (dest/'grass.bin').write_bytes(grass.tobytes())
     assert len(terrain[ground_material])==16
     with (dest/'scene.bin').open('wb') as stream:
         for name,parts in batches_by_size(terrain):
