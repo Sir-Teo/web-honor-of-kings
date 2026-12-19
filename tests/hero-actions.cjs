@@ -38,7 +38,7 @@ async function main(){
             await p.waitForTimeout(740)
             await p.screenshot({path:'.work/'+name.replaceAll(' ','')+action+width+'.jpg'})
           }
-          if(process.env.CAPTURE&&['Hi','Mid','Execute','Exclusive'].includes(action)){
+          if(process.env.CAPTURE&&['Hi','Mid','Mid_1','Execute','Exclusive'].includes(action)){
             await p.waitForTimeout(350)
             await p.screenshot({path:'.work/action-'+action+width+'.jpg'})
           }

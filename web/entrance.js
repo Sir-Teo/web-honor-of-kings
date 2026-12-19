@@ -42,7 +42,7 @@ export function entrancePose(model,id,clip,start,action='Show',idle){
   const run=action==='Run',show=action==='Show'
   const showcase=action==='Skip1'||action==='Skip2'
   const saved=new Map()
-  const tracks=showcase&&idle?clip.tracks.concat(idle.tracks):clip.tracks
+  const tracks=idle?clip.tracks.concat(idle.tracks):clip.tracks
   for(const [key,prop] of tracks){
     const value=(model.base||model).bones[key][prop]
     if(!saved.has(value))saved.set(value,value.clone())
@@ -56,25 +56,22 @@ export function entrancePose(model,id,clip,start,action='Show',idle){
     reset,
     frame(now,aspect){
       const t=Math.max(0,(now-start)/1000)
-      if(showcase){
-        // Keep the full sweep through the last frame. Rebuild the idle
-        // baseline on each blend frame so playback is independent of FPS.
-        const weight=1-ease((t-duration)/.25)
-        if(!weight)return null
-        if(weight<1){
-          reset()
-          if(idle)animate(model,idle,now/1000)
-        }
-        animate(model,clip,t,false,true,weight)
-        return showcaseFrame(id,action,t,weight,aspect)
+      // Manual previews hold the final pose while returning to the live
+      // idle clock. Rebuild the baseline even after skipped frames.
+      const fade=showcase?.25:idle?.22:0
+      if(t>=duration+fade)return null
+      const weight=t<=duration?1:1-ease((t-duration)/fade)
+      if(weight<1){
+        reset()
+        if(idle)animate(model,idle,now/1000)
       }
-      if(t>=duration)return null
-      animate(model,clip,t,false,!run)
+      animate(model,clip,Math.min(t,duration),false,!run,weight)
+      if(showcase)return showcaseFrame(id,action,t,weight,aspect)
       // The airborne entries descend into the scene. Ease toward the regular
       // portrait framing as the hero settles into the final stance.
       const [height,width]=show?framing[id]:run?[3.55,4]:action==='Exclusive'?[3.7,5.1]:poses[id]
       const wide=Math.max(height,width/Math.max(.82,aspect))
-      const p=Math.min(1,(duration-t)/(show?.85:.22))
+      const p=Math.max(0,Math.min(1,(duration-t)/(show?.85:.22)))
       const blend=p*p*(3-2*p)
       const zoom=1+(3.3/wide-1)*blend
       const low=show&&id===193?-.65*Math.min(1,Math.max(0,(4-t)*2)):0

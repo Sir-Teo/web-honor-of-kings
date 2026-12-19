@@ -61,7 +61,7 @@ test('all hero viewer actions animate their own APK rigs and restore the origina
       assert.equal(JSON.stringify(bones),snapshot)
     }
   }
-  assert.equal(extra,23)
+  assert.equal(extra,24)
 })
 
 test('alternate showcases keep rotating weapons and airborne poses in view',async()=>{
@@ -125,4 +125,31 @@ test('showcase handoff samples idle at the same time after skipped frames',async
       assert.equal(action.frame(end+251,.82),null)
     }
   }
+})
+
+test('Devara returns from Aerial guard to the live idle clock regardless of frame rate',async()=>{
+  const {instantiate,animate}=await import('../web/models.js')
+  const {Texture}=await import('../web/lib/three.module.min.js')
+  const {nodes,parts}=asset(537),idle=asset('537-idle'),clip=asset('537-mid_1')
+  assert.equal(clip.rows.length,18)
+  assert.equal(clip.tracks.length,142)
+  const model={base:instantiate(nodes,parts,new Texture()),transformed:{visible:false}}
+  const pose=()=>Object.values(model.base.bones).flatMap(b=>[...b.position,...b.quaternion,...b.scale])
+  const original=pose(),action=entrancePose(model,537,clip,0,'Mid_1',idle)
+  const end=1000*17/30
+  action.frame(end,.9)
+  const guard=pose()
+  for(let i=1;i<=11;i++)action.frame(end+10*i,.9)
+  const middle=pose()
+  assert.notDeepEqual(middle,guard)
+  action.reset()
+  assert.deepEqual(pose(),original)
+  action.frame(end+110,.9)
+  assert.deepEqual(pose(),middle)
+  action.frame(end+219.99,.9)
+  const last=pose()
+  assert.equal(action.frame(end+221,.9),null)
+  action.reset()
+  animate(model,idle,(end+219.99)/1000)
+  assert.ok(pose().every((v,i)=>Math.abs(v-last[i])<1e-5))
 })

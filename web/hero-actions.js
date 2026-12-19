@@ -5,7 +5,7 @@ const gestures={
   117:[['SayHi','Greeting'],['FollowMe','Follow me']],
   123:[['Exclusive','Halberd flourish']],
   167:[['Execute','Descending strike']],
-  537:[['Mid','Battle stance']],
+  537:[['Mid','Battle stance'],['Mid_1','Aerial guard']],
   538:[['Hi','Greeting'],['FollowMe','Follow me']]
 }
 
