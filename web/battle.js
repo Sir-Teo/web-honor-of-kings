@@ -7,7 +7,7 @@ import {practicePanel,updatePracticeDps} from './practice-ui.js'
 import {matchWakeLock} from './display.js'
 import {recastFraction} from './recast.js'
 import {maxRank,maxLevel} from './skill-order.js'
-import {matchKeys,actionKey,castMode,chargedSkill} from './match-keys.js'
+import {matchKeys,actionKey,castMode,chargedSkill,mapSkill} from './match-keys.js'
 import {dashGuide,collisionPoint} from './dash.js'
 import {controlLock,castLockHint} from './control.js'
 import {speaker} from './voices.js'
@@ -514,11 +514,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const box=mini.getBoundingClientRect()
     return {x:100*(e.clientX-box.x)/box.width,y:100*(e.clientY-box.y)/box.height}
   }
-  const globalShot=i=>i>=0&&i<3&&shape(pick,i).reach>=100
+  const onMap=i=>mapSkill(pick.id,i)
   // Keep this pointer separate from field hover, movement and beam steering.
   // Recompute the bearing as the player moves, even with a stationary mouse.
   function aimCursor(i){
-    if(!mapMouse||!globalShot(i))return cursor()
+    if(!mapMouse||!onMap(i))return cursor()
     const point=mapPoint(mapMouse)
     const x=point.x-p.x,y=point.y-p.y
     return x||y?{...unit(x,y),distance:Math.hypot(x,y)}:null
@@ -536,7 +536,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   mini.onpointerdown=e=>{
     if(mapOwner!=null||paused)return
-    if(e.pointerType==='mouse'&&e.button===0&&aimOwner==='click'&&globalShot(previewSlot)){
+    if(e.pointerType==='mouse'&&e.button===0&&aimOwner==='click'&&onMap(previewSlot)){
       trackMapMouse(e)
       releaseSkill(previewSlot,aimCursor(previewSlot),null)
       stopAim()
@@ -833,7 +833,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const name=g.input.shape===burst?'Burst':i===3?(common==='smite'&&p.jungle?'Smite Aura':spell.name):pick.skills[i][0]
     const confirm=aimOwner==='click'?'Left-click':'Release'
     const warning=g.input.collision?'Short landing · ':''
-    const where=globalShot(i)?(mapMouse?'Minimap':'Aim on field or map'):name
+    const where=onMap(i)?(mapMouse?'Minimap':'Aim on field or map'):name
     const text=where+' · '+(reason||warning+confirm+' to cast · Right-click to cancel')
     if(hint.textContent!==text)hint.textContent=text
   }

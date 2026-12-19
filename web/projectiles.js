@@ -2,6 +2,12 @@
 export const rocketSpeed=34,rocketRadius=1.5,sunRadius=2
 export const rocketBlast=3,sunBlast=4
 export const recoilRange=4
+// The airship starts ahead of Luban and moves for the full scouting window.
+export const airSupport={kind:'line',reach:32,width:7,offset:4,duration:14}
+export function supportDistance(age){
+  const {offset,reach,duration}=airSupport
+  return offset+(reach-offset)*Math.max(0,Math.min(1,age/duration))
+}
 export function cannonPush(g,start,dx,dy,e){
   const x=e.x-start.x,y=e.y-start.y
   return x*dx+y*dy>=0&&Math.abs(x*dy-y*dx)<=rocketRadius&&

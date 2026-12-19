@@ -4,7 +4,8 @@ const assert=require('node:assert/strict')
 async function run(){
   const browser=await launch()
   try{
-    for(const [width,height,name,key,slot] of [[1280,720,'Hou Yi','r',2],[800,450,'Luban No.7','e',1]]){
+    for(const [width,height,name,key,slot] of [[1280,720,'Hou Yi','r',2],[800,450,'Luban No.7','e',1],
+      [1024,640,'Luban No.7','r',2]]){
       const p=await browser.newPage({viewport:{width,height}})
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
@@ -29,9 +30,9 @@ async function run(){
         const u=game.player
         game.settings.castByHero={[u.hero.id]:{[i]:mode}}
         u.cd[i]=0;u.x=u.y=50;u.mana=u.maxMana
-        game.sunArrows=[];game.rockets=[]
+        game.sunArrows=[];game.rockets=[];game.airships=[];game.scouts=[]
       },[mode,slot])
-      const shots=()=>p.evaluate(()=>game.rockets.concat(game.sunArrows).map(s=>[s.dx,s.dy]))
+      const shots=()=>p.evaluate(()=>game.rockets.concat(game.sunArrows,game.airships).map(s=>[s.dx,s.dy]))
       async function check(x,y){
         const fired=await shots()
         assert.equal(fired.length,1)

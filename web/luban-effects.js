@@ -1,4 +1,5 @@
 import {supportScan,bombImpact,bombWarning} from './air-support.js'
+import {airSupport} from './projectiles.js'
 import {cannonPools,cannonFlight,cannonImpact,strafeLane,strafeFlash} from './shark-cannon.js'
 import * as T from './lib/three.module.min.js'
 import {bombFlight,strafeOrigin} from './luban.js'
@@ -64,7 +65,7 @@ export async function lubanEffects(scene,game,camera){
     for(const ship of game.airships){
       if(!visible(ship)||ship.team!==team&&!inSight(game,ship,team))continue
       const left=ship.until-game.time
-      supportScan(place,ship.x,ship.y,Math.atan2(ship.dx,ship.dy),ship.range,14-left,Math.min(1,left*4))
+      supportScan(place,ship.x,ship.y,Math.atan2(ship.dx,ship.dy),ship.range,airSupport.duration-left,Math.min(1,left*4))
     }
     for(const f of game.fx){
       if(f.ordnance&&visible(f.p)&&inSight(game,f.p,team)){

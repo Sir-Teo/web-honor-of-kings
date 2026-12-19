@@ -6,6 +6,7 @@ import {riverPing} from './river-team.js'
 import {openingGuide,openingAvailable,followOpening} from './lanes.js'
 import {commands,liveCall,gankPing,signalIcon,specialSignals} from './signals.js'
 import {radius,inSight} from './vision.js'
+import {airSupport,supportDistance} from './projectiles.js'
 
 // A low resolution sight mask is shared by the map and the field overlay.
 export function minimap(ctx,ground,game,portraits){
@@ -328,18 +329,30 @@ export function minimap(ctx,ground,game,portraits){
   }
   function shotGuide(impact){
     const {preview,shape,cancel}=game.input
-    if(!preview||cancel||game.input.castError||shape?.kind!=='line'||shape.reach<100)return
+    if(!preview||cancel||game.input.castError||shape?.kind!=='line'||shape.reach<100&&shape!==airSupport)return
     const length=Math.hypot(preview.x,preview.y)
     if(!length)return
     const dx=preview.x/length,dy=preview.y/length
+    if(shape===airSupport){
+      const {offset,reach,width}=airSupport
+      const x=player.x+dx*offset,y=player.y+dy*offset
+      circle(x,y,width)
+      circle(player.x+dx*reach,player.y+dy*reach,width)
+      stripGuide(x,y,dx,dy,reach-offset,width,false)
+      return
+    }
     const edge=(p,v)=>v>0?(100-p)/v:v<0?-p/v:Infinity
-    const distance=Math.min(impact?.distance??shape.reach,edge(player.x,dx),edge(player.y,dy))*scale
+    const distance=Math.min(impact?.distance??shape.reach,edge(player.x,dx),edge(player.y,dy))
+    stripGuide(player.x,player.y,dx,dy,distance,shape.width,!!impact)
+  }
+  function stripGuide(x,y,dx,dy,reach,width,hit){
+    const distance=reach*scale
     if(distance<=0)return
-    const strip=icons[impact?'aim-red':'aim-normal']
+    const strip=icons[hit?'aim-red':'aim-normal']
     ctx.save()
-    ctx.translate(player.x*scale,player.y*scale)
+    ctx.translate(x*scale,y*scale)
     ctx.rotate(Math.atan2(dy,dx))
-    const half=shape.width*scale
+    const half=width*scale
     if(strip.naturalWidth){
       // Extend the straight tail while keeping the flare near the contact.
       const head=Math.min(distance,half*5)
@@ -351,17 +364,30 @@ export function minimap(ctx,ground,game,portraits){
     }
     ctx.restore()
   }
-  function blast(impact){
+  function circle(x,y,radius){
     const arc=icons['aim-circle']
-    if(!impact||!arc.naturalWidth)return
-    const r=impact.radius*scale
+    if(!arc.naturalWidth)return
+    const r=radius*scale
     ctx.save()
-    ctx.translate(impact.center.x*scale,impact.center.y*scale)
+    ctx.translate(x*scale,y*scale)
     // Map_Skill_Indicator_Circle contains only the lower left quadrant.
     for(let i=0;i<4;i++){
       ctx.drawImage(arc,-r,0,r,r)
       ctx.rotate(Math.PI/2)
     }
+    ctx.restore()
+  }
+  function blast(impact){
+    if(impact)circle(impact.center.x,impact.center.y,impact.radius)
+  }
+  function support(ship){
+    const left=ship.until-game.time
+    if(ship.team!==player.team||left<=0)return
+    const distance=airSupport.reach-supportDistance(airSupport.duration-left)
+    ctx.save()
+    ctx.globalAlpha=.8
+    circle(ship.x,ship.y,ship.range)
+    stripGuide(ship.x,ship.y,ship.dx,ship.dy,distance,1.5,false)
     ctx.restore()
   }
   function frame(cx,cy,w,h,impact){
@@ -390,6 +416,7 @@ export function minimap(ctx,ground,game,portraits){
       ctx.lineWidth=2
       ctx.stroke()
     }
+    for(const ship of game.airships)support(ship)
     shotGuide(impact)
     // The yellow atlas disk sits behind the portrait and its health gauge.
     if(impact)highlight(impact.target)

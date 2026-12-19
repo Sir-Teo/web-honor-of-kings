@@ -5,6 +5,9 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {barrageReady,bombFlight} from '../web/luban.js'
 import {clearSlows} from '../web/traits.js'
+import {shape} from '../web/aim.js'
+import {statusList} from '../web/status-list.js'
+import {mapSkill,castInstructions} from '../web/match-keys.js'
 
 const east={x:1,y:0}
 function setup(){
@@ -81,6 +84,30 @@ test('Grenade delays damage, reveals and applies a removable rank-scaled slow',(
   clearSlows(e)
   assert.equal(e.grenadeSlow,0)
   assert.ok(e.revealed>2)
+})
+
+test('the flight path, sight radius and countdown follow the same cast in any direction',()=>{
+  const {g,u,advance}=setup()
+  const spec=shape(u.hero,2)
+  assert.ok(mapSkill(112,2))
+  assert.ok(!mapSkill(112,0))
+  assert.match(castInstructions({clickCast:true},112,2,'C'),/Press C to aim on field or minimap/)
+  assert.ok(g.cast(u,2,{x:.6,y:-.8}))
+  const ship=g.airships[0],status=()=>statusList(g).find(x=>x.key==='airSupport')
+  const d=()=>Math.hypot(ship.x-40,ship.y-50)
+  assert.ok(Math.abs(d()-spec.offset)<.001)
+  assert.equal(ship.range,spec.width)
+  assert.equal(status().end,ship.until)
+  assert.equal(status().label,'Air Support 14s')
+  u.x=80;u.y=20
+  advance(211)
+  assert.ok(Math.abs(d()-(spec.offset+spec.reach)/2)<.1)
+  assert.equal(status().label,'Air Support 7s')
+  advance(208)
+  assert.ok(Math.abs(d()-spec.reach)<.1)
+  advance(2)
+  assert.equal(status(),undefined)
+  assert.ok(!g.scouts.includes(ship))
 })
 
 test('Air Support scouts continuously, drops avoidable bombs and expires at 14s',()=>{

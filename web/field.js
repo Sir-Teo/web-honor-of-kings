@@ -16,6 +16,7 @@ import {launchPhase} from './control.js'
 import {updateDefeat} from './golem-death.js'
 import {golemBuffs} from './golem-buffs.js'
 import {globalImpact} from './global-aim.js'
+import {airSupport} from './projectiles.js'
 import {targetMarker,targetRings} from './target-rings.js'
 import {levelEffects} from './level-up.js'
 import {spawnEffects} from './spawn-effects.js'
@@ -1194,7 +1195,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     // Overlapping area indicators can cover both teams' health bars.
     // Movement skills still need the corrected landing point below.
     const groundAim=aim&&!impact&&!game.input.cancel&&!game.input.castError&&
-      game.input.shape?.kind==='area'&&!game.input.dashPath&&!game.input.collision
+      (game.input.shape?.kind==='area'||game.input.shape===airSupport)&&!game.input.dashPath&&!game.input.collision
     if(groundAim){
       const spec=game.input.shape
       let areaAim=aim

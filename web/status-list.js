@@ -203,7 +203,11 @@ export function statusList(g,{movement='Steer',castLock}={}){
     if(p.hurricane)add('hurricane','Speed +'+Math.round(100*spinSpeed(p))+'% · Shield '+Math.ceil(p.spinBarrier||0),skill(id,2))
     timed('hammer','Hammer',skill(id,0))
   }
-  if(id===112)add('barrage',barrageReady(p)?'Suppressive Fire':'Barrage '+(p.hits||0)+'/4',skill(id))
+  if(id===112){
+    add('barrage',barrageReady(p)?'Suppressive Fire':'Barrage '+(p.hits||0)+'/4',skill(id))
+    const ship=g.airships.findLast(a=>a.u===p&&a.until>t)
+    if(ship)add('airSupport','Air Support '+left(ship.until),skill(id,2),ship.until)
+  }
   if(p.oak)add('oak','Oak Bolt '+Math.floor(100*(t-p.oak.start)*p.oak.rate)+'%',skill(174,0))
   if(id===105){
     if(p.tremor)add('tremor','Tremor '+(p.tremor.stage+1)+' / 3 · '+movement,skill(id,2))

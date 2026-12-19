@@ -2,7 +2,7 @@ import {swingRelease} from './attack-motion.js'
 import {controlDuration} from './boots.js'
 import {basicHit} from './weapons.js'
 import {travel} from './nav.js'
-import {intercept,rocketSpeed,rocketRadius,rocketBlast,cannonPush,recoilRange} from './projectiles.js'
+import {intercept,rocketSpeed,rocketRadius,rocketBlast,cannonPush,recoilRange,airSupport,supportDistance} from './projectiles.js'
 import {blockSkill} from './wukong.js'
 
 export const grenadeDamage=(rank,bonus)=>520+104*rank+1.2*bonus
@@ -94,8 +94,9 @@ export function castLuban(g,u,i,{start,v,range,shift,hit,color}){
     }
     g.rockets.push({...shot,...start,release:g.time,kind:'rocket',damage:rocketDamage(rank,bonus)})
   }else{
+    const {offset,width,duration}=airSupport
     const ship={...shot,kind:'air',damage:airDamage(rank,bonus),start,
-      x:start.x+4*dx,y:start.y+4*dy,team:u.team,range:7,until:g.time+14,next:g.time}
+      x:start.x+offset*dx,y:start.y+offset*dy,team:u.team,range:width,until:g.time+duration,next:g.time}
     g.scouts.push(ship)
     g.airships.push(ship)
   }
@@ -115,7 +116,7 @@ export function advanceLuban(g,dt){
   })
   if(g.airships.length)g.airships=g.airships.filter(a=>{
     if(t>=a.until)return false
-    const d=32-2*(a.until-t)
+    const d=supportDistance(airSupport.duration-(a.until-t))
     a.x=a.start.x+d*a.dx;a.y=a.start.y+d*a.dy
     if(t>=a.next){
       a.next++

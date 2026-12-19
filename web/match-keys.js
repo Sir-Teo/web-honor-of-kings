@@ -25,6 +25,7 @@ export function actionKey(event,settings){
 }
 
 export const chargedSkill=(id,slot)=>id===538&&slot===1
+export const mapSkill=(id,slot)=>id===112&&(slot===1||slot===2)||id===169&&slot===2
 
 export function castOverride(settings,id,slot){
   const mode=settings.castByHero?.[id]?.[slot]
@@ -51,7 +52,8 @@ export function castMode(settings,id,slot){
 export function castInstructions(settings,id,slot,key){
   if(chargedSkill(id,slot))return 'Hold '+key+' to charge · Release to dash'
   const mode=castMode(settings,id,slot)
-  if(mode==='press')return 'Press '+key+' to cast · Shift + '+key+' to aim'
-  if(mode==='click')return 'Press '+key+' to aim · Left-click to cast'
-  return 'Hold '+key+' to aim · Release to cast'
+  const aim=mapSkill(id,slot)?' to aim on field or minimap':' to aim'
+  if(mode==='press')return 'Press '+key+' to cast · Shift + '+key+aim
+  if(mode==='click')return 'Press '+key+aim+' · Left-click to cast'
+  return 'Hold '+key+aim+' · Release to cast'
 }
