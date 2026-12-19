@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {heroes} from '../web/heroes.js'
 import {Match} from '../web/game.js'
 import {preset} from '../web/arcana.js'
-import {completeOrder,botPreview} from '../web/skill-order.js'
+import {completeOrder,botPreview,xpNeeded} from '../web/skill-order.js'
 import {previewRanks} from '../web/skill-preview.js'
 
 test('every planned upgrade uses its in-match cooldown with the chosen Arcana',()=>{
@@ -49,7 +49,7 @@ test('matchup at each level uses player plans and default bot upgrades independe
       const plan=u===g.player?settings:botPreview(u.hero)
       for(let level=1;level<=15;level++){
         if(level>1){
-          u.xp=120+u.level*20
+          u.xp=xpNeeded(u.level)
           g.bot=g.defend=()=>{};g.tick(1/30)
           g.autoUpgrade(u)
         }

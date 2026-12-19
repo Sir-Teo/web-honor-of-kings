@@ -86,11 +86,13 @@ async function run(){
       await tap('#play')
       await tap('.roster button:nth-child(2)')
       await p.evaluate(async()=>{
+        const {xpNeeded}=await import('./skill-order.js')
+        const opening=xpNeeded(1)+xpNeeded(2)+xpNeeded(3)
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         Match.prototype.tick=function(dt){
           if(!this.time){
             window.game=this
-            this.player.xp=480
+            this.player.xp=opening
             this.settings.auto=false
           }
           tick.call(this,dt)

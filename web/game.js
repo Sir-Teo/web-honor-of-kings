@@ -30,7 +30,7 @@ import {skillCooldown} from './skill-cooldown.js'
 import {basePower,strike,adjustedDamage} from './strikes.js'
 import {advanceVote} from './surrender.js'
 import {organizeRiver,riverOrder,riverTarget,evadeSlam} from './river-team.js'
-import {maxLevel,maxRank,skillOrder,botOrder,defaultOrder,nextSkill,xpNeeded} from './skill-order.js'
+import {maxLevel,maxRank,skillOrder,botOrder,defaultOrder,nextSkill,xpNeeded,passiveXP} from './skill-order.js'
 import {recallDuration} from './recall.js'
 import {combatNumber} from './combat-text.js'
 import {castGaruda,advanceFeathers,wingSpeed,scatter,keenFeathers,clearDread,flee} from './garuda.js'
@@ -68,7 +68,7 @@ import {advanceSun,bowAttack,bowHit,castBow} from './hou-yi.js'
 import {advanceStar,castYing,spearAttack,spearForms,spearCount,chargeLevel} from './ying.js'
 import {setupPortal,claimSide,sideTick,portalTick,cancelPortal,botPortal,returnToLane,beginTeleport,cancelTeleport,botTeleport} from './portal.js'
 import {reach,shape} from './aim.js'
-import {golemBuffDuration,leashRemaining,setupJungle,claimWild,jungleTarget,firstCamp} from './jungle.js'
+import {golemBuffDuration,leashRemaining,setupJungle,awakenCamp,claimWild,jungleTarget,firstCamp} from './jungle.js'
 import {brush,concealed} from './vision.js'
 import {setupRiver,riverPhase,riverTick,stormTick,claimBoss,lightning,bossName} from './river.js'
 import {clearControl,castKit,restore,dist} from './kits.js'
@@ -754,7 +754,7 @@ export class Match{
       if(v.boss)return claimBoss(this,u,v)
       v.deadUntil=this.time+90
       v.aggro=null
-      const earned=monsterReward(this,u,v,102,180)
+      const earned=monsterReward(this,u,v,102,120)
       if(alive(u)){
         restore(this,u,225)
         u[v.buff]=this.time+golemBuffDuration
@@ -1274,9 +1274,7 @@ export class Match{
     const t=this.time
     if(!alive(u)){
       if(t<u.deadUntil)return
-      const growth=Math.floor((t-30)/30)
-      u.max=u.wild?Math.round(u.wild.base*(1+growth*.08)):3300+growth*320
-      Object.assign(u,u.spawn,{hp:u.max,aggro:null,returning:false,action:'Idle',defeat:null,monsterStrike:null,attackAt:null})
+      awakenCamp(u,t)
       if(!u.wild)this.cue(u,u.buff+'-born')
     }
     const enemy=u.aggro
@@ -1483,6 +1481,7 @@ export class Match{
     if(this.input.lock)this.lockedTarget()
     if(this.winner!==null)return
     if(this.practice)refreshPractice(this)
+    const experience=this.practice?dt*4:passiveXP(this.time,this.time+dt)
     sampleControl(this,dt)
     this.time+=dt
     if(this.vote){
@@ -1613,7 +1612,7 @@ export class Match{
       if(u.buff){this.golem(u,dt);continue}
       if(u.hero){
         if(u.summonUntil&&(!u.hp||t>=u.summonUntil||u!==this.player&&t>=u.summonUntil-57))deployNearest(this,u)
-        u.gold+=dt*3;u.xp+=dt*4
+        u.gold+=dt*3;u.xp+=experience
         while(u.level<maxLevel&&u.xp>=xpNeeded(u.level)){
           u.xp-=xpNeeded(u.level);u.level++
           u.levelAt=t

@@ -59,10 +59,12 @@ async function main(){
       assert.equal(await p.locator('.passive img').count(),1)
       // Supply three levels' worth of XP in the test page to exercise upgrades.
       await p.evaluate(async()=>{
+        const {xpNeeded}=await import('./skill-order.js')
+        const opening=xpNeeded(1)+xpNeeded(2)+xpNeeded(3)
         const {Match}=await import('./game.js')
         const tick=Match.prototype.tick
         Match.prototype.tick=function(dt){
-          if(!this.time)this.player.xp=480
+          if(!this.time)this.player.xp=opening
           tick.call(this,dt)
         }
       })

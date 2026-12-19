@@ -73,6 +73,7 @@ async function main(){
       await press('[aria-label="Close attributes"]')
       if(!hasTouch){
         const mismatches=await p.evaluate(async()=>{
+          const {xpNeeded}=await import('./skill-order.js')
           const {Match}=await import('./game.js')
           const {heroes}=await import('./heroes.js')
           const {settings}=await import('./lobby.js')
@@ -92,7 +93,7 @@ async function main(){
             }
             const g=new Match(h,settings),u=g.player
             g.bot=g.defend=()=>{}
-            for(let level=2;level<=15;level++){u.xp=120+u.level*20;g.tick(1/30)}
+            for(let level=2;level<=15;level++){u.xp=xpNeeded(u.level);g.tick(1/30)}
             for(const [name,n] of Object.entries({
               'Max HP':u.max,'Physical attack':u.atk,'Move speed':u.speed*50,
               'Attack speed bonus':100*(.76/u.interval-1),

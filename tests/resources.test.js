@@ -1,3 +1,4 @@
+import {xpNeeded} from '../web/skill-order.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
@@ -72,7 +73,7 @@ test('skill points gate casting and higher ranks shorten cooldowns',()=>{
   assert.ok(g.upgrade(p,1))
   assert.equal(g.upgrade(p,1),false)
   assert.ok(g.cast(p,1))
-  p.xp=160
+  p.xp=xpNeeded(p.level)
   g.tick(.01)
   assert.equal(g.upgrade(p,2),false)
   assert.ok(g.upgrade(p,1))
@@ -84,7 +85,7 @@ test('automatic allocation spends fifteen points with ultimate at levels 4, 8 an
   for(const hero of heroes){
     const g=play(hero.id),p=g.player
     for(let level=2;level<=15;level++){
-      p.xp=120+p.level*20
+      p.xp=xpNeeded(p.level)
       g.tick(.01)
       assert.equal(p.points,1)
       g.time=p.autoAt

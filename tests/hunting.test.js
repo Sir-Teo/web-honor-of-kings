@@ -54,9 +54,9 @@ test('Jungle defenses and bonus income apply to camp kills, and assists stack on
   // Two nearby heroes share 80% of the base. Only the killer receives
   // the 50% last hit reward and tier-two jungle equipment multiplier.
   assert.equal(p.gold,406)
-  assert.equal(p.xp,187)
+  assert.equal(p.xp,125)
   assert.equal(a.gold,354)
-  assert.equal(a.xp,144)
+  assert.equal(a.xp,96)
   assert.equal(b.gold,300)
   assert.equal(b.xp,0)
   assert.deepEqual([p.hunts,a.hunts,b.hunts],[1,1,0])

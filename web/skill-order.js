@@ -1,5 +1,16 @@
 export const maxLevel=15
-export const xpNeeded=level=>120+level*20
+// Scale the measured 156 / 189 / 448 opening to the browser's 145 XP
+// solo Farm wave. The third upgrade gates the first ultimate.
+const opening=[0,140,170,400]
+export const xpNeeded=level=>opening[level]??120+level*20
+
+// Integrate each section separately even if one simulation step crosses
+// a rate change. After the opening, converge to the normal 4 XP per second.
+export function passiveXP(start,end){
+  const span=at=>Math.max(0,end-Math.max(at,start))
+  return span(30)*1.9+span(60)*1.1+span(240)
+}
+
 export const maxRank=(level,i)=>i===2?Math.min(3,Math.floor(level/4)):Math.min(6,Math.ceil(level/2))
 
 // Replay the planned prefix, counting manual choices against the earliest
@@ -42,7 +53,9 @@ const secondFirst=new Set([105,110,117,129,166,167,169])
 export function botOrder(hero,loadouts){
   const saved=loadouts?.orders?.[hero.id]
   if(validOrder(saved))return saved.slice()
-  return completeOrder([],secondFirst.has(hero.id)?1:0)
+  // A jungle Cai Yan needs Earworm to clear the first camp.
+  const damageFirst=hero.id===184&&hero.lane==='Jungle'
+  return completeOrder([],secondFirst.has(hero.id)||damageFirst?1:0)
 }
 
 export function botPreview(hero,loadouts){

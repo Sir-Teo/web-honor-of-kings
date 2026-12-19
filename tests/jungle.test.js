@@ -20,7 +20,7 @@ test('camp spawn, rewards, cooldowns, transfer and respawn',()=>{
   g.time=30;g.golem(c,0)
   assert.equal(c.hp,c.max)
   p.hp-=500
-  g.hurt(p,c,c.max)
+  g.hurt(p,c,c.max,false,true)
   assert.equal(p.gold,402)
   assert.equal(p.hp,p.max-275)
   assert.equal(p.azure,100)
@@ -83,7 +83,7 @@ test('ordinary camps share aggression and respawn only after the last member fal
   g.tick(.5)
   Object.assign(p,a.spawn)
   const gold=p.gold
-  g.hurt(p,b,b.hp)
+  g.hurt(p,b,b.hp,false,true)
   assert.equal(p.gold,gold+19)
   assert.equal(a.aggro,p)
   assert.equal(c.aggro,p)
@@ -91,8 +91,8 @@ test('ordinary camps share aggression and respawn only after the last member fal
   assert.equal(b.deadUntil,Infinity)
   g.time=109;g.golem(b,0)
   assert.equal(b.hp,0)
-  g.hurt(p,a,a.hp)
-  g.hurt(p,c,c.hp)
+  g.hurt(p,a,a.hp,false,true)
+  g.hurt(p,c,c.hp,false,true)
   assert.equal(p.gold,gold+78)
   assert.deepEqual(g.score,[0,0])
   for(const u of [a,b,c]){

@@ -39,7 +39,11 @@ async function main(){
       })
       await press('.confirm button')
       await p.waitForFunction(()=>window.pack?.every(c=>c.hp>0))
-      await p.evaluate(()=>window.hold=.04)
+      await p.evaluate(()=>{
+        // Weaken the boar into level-one Smite range through its armor.
+        game.hurt(game.player,pack[0],1200)
+        window.hold=.04
+      })
       if(hasTouch)await press('#common')
       else await p.keyboard.press('g')
       await p.waitForFunction(()=>!pack[0].hp&&pack[1].aggro===game.player)
@@ -60,7 +64,7 @@ async function main(){
       await p.evaluate(()=>window.hold=Infinity)
       await p.waitForFunction(()=>!blade.visible)
       await p.evaluate(()=>{
-        for(const u of pack.slice(1))game.hurt(game.player,u,u.hp)
+        for(const u of pack.slice(1))game.hurt(game.player,u,u.hp,false,true)
         game.time=pack[0].deadUntil
       })
       await p.waitForFunction(()=>pack.every(c=>c.hp>0&&!c.defeat))

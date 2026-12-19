@@ -1,3 +1,4 @@
+import {xpNeeded} from '../web/skill-order.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {heroes} from '../web/heroes.js'
@@ -25,7 +26,7 @@ test('level-ups retain missing health and Arcana, gear swaps preserve growth, an
   assert.ok(purchase(u,indexOf(1311)))
   u.hp-=500
   for(let level=2;level<=15;level++){
-    u.xp=120+u.level*20
+    u.xp=xpNeeded(u.level)
     g.tick(1/30)
     const stats=attributes(u.hero,level)
     assert.equal(u.max,stats.hp+300)
@@ -56,7 +57,7 @@ test('all 21 prepared heroes reach level 15 with matching base and Arcana totals
     const g=new Match(hero,{arcana:{}}),u=g.player
     g.wave=Infinity;g.bot=g.defend=()=>{}
     for(let n=2;n<=15;n++){
-      u.xp=120+u.level*20
+      u.xp=xpNeeded(u.level)
       g.tick(1/30)
       const base=attributes(hero,n),bonus=u.arcanaStats
       assert.equal(u.level,n,hero.name)
