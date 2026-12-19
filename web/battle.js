@@ -173,6 +173,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const radio=battleCalls(g)
   signal.addEventListener('abort',radio.stop,{once:true})
   g.onVoice=radio.hero
+  p.onPurchase=id=>{if(p.hp)radio.hero('buy-'+id)}
   function startPlaying(){
     if(settings.keepAwake&&!document.hidden)awake.start()
     if(!started){

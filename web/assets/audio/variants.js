@@ -77,5 +77,6 @@ export const variants={
   "537-legacy-enhanced": 3,
   "537-close-enhanced": 3,
   "537-legacy-close-enhanced": 3,
-  "537-close-enhanced-hit": 3
+  "537-close-enhanced-hit": 3,
+  "voice-538-buy-1211": 4
 }

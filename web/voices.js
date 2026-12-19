@@ -5,7 +5,8 @@ export const lines={
   105:['select','q','kill'],
   169:['select','q','e','r','death'],
   142:['select','e','r'],
-  538:['firstmove','revive','q','e','r','first','kill','kill2','kill3','kill4','kill5','tp'],
+  538:['firstmove','revive','q','e','r','first','kill','kill2','kill3','kill4','kill5','tp',
+    ...[1311,1212,1211,1129,1411,1422,1423,1331,13310,1138,1137,1127].map(id=>'buy-'+id)],
   110:['start','death','revive','r','burst','first','kill','kill5','assist','tp'],
   537:['start','revive','q','e','r','legacy-q','legacy-e','kill','tp']
 }
@@ -30,7 +31,7 @@ export function speaker(id,settings,play=sound){
       if(event==='death')stop()
       return
     }
-    const rank=priority[line]||1
+    const rank=line.startsWith('buy-')?0:priority[line]||1
     if(active&&rank<=active.rank)return
     active?.controller.abort()
     const voice=active={rank,controller:new AbortController()}

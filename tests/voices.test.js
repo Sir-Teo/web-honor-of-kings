@@ -5,6 +5,7 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {lines,lineFor,speaker} from '../web/voices.js'
 import {variants} from '../web/assets/audio/variants.js'
+import {indexOf,purchase,preorder,sell,advancePurchase} from '../web/equipment.js'
 import {portalTick,beginPortal} from '../web/portal.js'
 
 const manifest=JSON.parse(readFileSync('web/assets/audio/sources.json'))
@@ -65,6 +66,35 @@ test('Ying speaks on first movement and each credited chain kill, excluding bot 
   g.cast(g.heroes[5],0)
   for(const e of g.heroes.filter(h=>h.team!==p.team))g.hurt(p,e,1e6,false,true)
   assert.deepEqual(heard,['firstmove','first','kill2','kill3','kill4','kill5'])
+})
+
+test('only a completed purchase plays an item line, and combat takes priority',async()=>{
+  const {p}=match(538)
+  const heard=[],say=speaker(538,{sound:true,voices:true},(key,volume,signal)=>{
+    heard.push({key,signal})
+    return new EventTarget()
+  })
+  p.onPurchase=id=>say('buy-'+id)
+  assert.ok(!purchase(p,indexOf(1422)))
+  p.gold=3000
+  assert.ok(preorder(p,1411))
+  advancePurchase(p,[1422],0)
+  assert.equal(heard.length,0)
+  advancePurchase(p,[1422],5)
+  assert.equal(heard[0].key,'voice-538-buy-1411')
+  await say('q')
+  assert.ok(heard[0].signal.aborted)
+  assert.ok(purchase(p,indexOf(1422)))
+  assert.ok(sell(p,0))
+  assert.equal(heard.length,2)
+  say.stop()
+  assert.ok(purchase(p,indexOf(1111)))
+  assert.equal(heard.length,2)
+  for(const event of lines[538].filter(e=>e.startsWith('buy-'))){
+    assert.ok(indexOf(+event.slice(4))>=0)
+    assert.match(manifest['voice-538-'+event].event,/_VO_get_/)
+    assert.equal(lineFor(105,event),undefined)
+  }
 })
 test('Garuda speaks on a successful burst, death and return',()=>{
   const {g,p,heard}=match(110)

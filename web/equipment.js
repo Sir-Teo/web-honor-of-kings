@@ -249,6 +249,7 @@ export function purchase(u,i){
   equip(u,deal.keep)
   logGear(u,deal.swap?'swap':deal.used.length?'upgrade':'buy',i,-deal.cost||0,deal.used)
   if(u.preorder&&(u.preorder===items[i].id||!quote(u,indexOf(u.preorder)).allowed))u.preorder=null
+  u.onPurchase?.(items[i].id)
   return true
 }
 export const resale=i=>Math.floor(items[i].price*.6)

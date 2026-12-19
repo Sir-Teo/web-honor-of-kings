@@ -2350,5 +2350,110 @@
     "media": 331093439,
     "sha256": "6c4038b31ba17a7879c0f1672f82cc2b478e082e7ec91420ddcc3737af564599",
     "samples": 30400
+  },
+  "voice-538-buy-1311": {
+    "bank": "8773899135c7a886",
+    "event": "Play_YunYing_VO_get_hongbaoshi",
+    "media": 503800876,
+    "sha256": "9b215f4e92cc157c831843b0c2e734a08944a9c868f52c3b0b0b41803bbf35bc",
+    "samples": 75179
+  },
+  "voice-538-buy-1212": {
+    "bank": "8773899135c7a886",
+    "event": "Play_YunYing_VO_get_lanbaoshi",
+    "media": 86493633,
+    "sha256": "7bbd63469fae0834a8061fed6ebd0c175daa3fd1531674e757ba4ac1e89b7409",
+    "samples": 99243
+  },
+  "voice-538-buy-1211": {
+    "bank": "8773899135c7a886",
+    "event": "Play_YunYing_VO_get_zhoushudianji",
+    "media": 354941340,
+    "sha256": "369fc1f0942ec0d33d284190c1e7a66a745a16df0c4dead360d2ca2497800bf1",
+    "samples": 53504
+  },
+  "voice-538-buy-1211-alt2": {
+    "bank": "8773899135c7a886",
+    "event": "Play_YunYing_VO_get_zhoushudianji",
+    "media": 393461145,
+    "sha256": "58610e1a4ecba36fc592e68127b4189903b220093f36950656f5295a198539bc",
+    "samples": 94635
+  },
+  "voice-538-buy-1211-alt3": {
+    "bank": "8773899135c7a886",
+    "event": "Play_YunYing_VO_get_zhoushudianji",
+    "media": 494346475,
+    "sha256": "79b557d1345aae0fbb7b6c7f5ca0e7e881ee4ded428c4c7518f1ec4e06bddef0",
+    "samples": 75691
+  },
+  "voice-538-buy-1211-alt4": {
+    "bank": "8773899135c7a886",
+    "event": "Play_YunYing_VO_get_zhoushudianji",
+    "media": 553675117,
+    "sha256": "7773323feb27b334f04405bede21baaeaf55929e97fe1fcebfaf13284f742b25",
+    "samples": 68182
+  },
+  "voice-538-buy-1129": {
+    "bank": "8773899135c7a886",
+    "event": "Play_YunYing_VO_get_sujizhiqiang",
+    "media": 542880763,
+    "sha256": "78f5733c27da2233854894b4dfc664102c9afca7034f52f5a085a5213fe1676c",
+    "samples": 96512
+  },
+  "voice-538-buy-1411": {
+    "bank": "8773899135c7a886",
+    "event": "Play_YunYing_VO_get_firstshoes",
+    "media": 917343352,
+    "sha256": "0419af8eabb20d5fe42986be22a20159d05f8bff759ee6dd8f6ccdafe6cc7bb3",
+    "samples": 100779
+  },
+  "voice-538-buy-1422": {
+    "bank": "8773899135c7a886",
+    "event": "Play_YunYing_VO_get_dikangshoes",
+    "media": 295924500,
+    "sha256": "fb4a0b0370d806d38a2572cd79bdfa1564946d0186d885fb6cc1dfd9684152a5",
+    "samples": 104875
+  },
+  "voice-538-buy-1423": {
+    "bank": "8773899135c7a886",
+    "event": "Play_YunYing_VO_get_lengjingshoes",
+    "media": 989985307,
+    "sha256": "be2f423731f3e1a98a802faabbcaa1e95d6ef517ad2d5c9498146a60ef0cb5e8",
+    "samples": 104192
+  },
+  "voice-538-buy-1331": {
+    "bank": "8773899135c7a886",
+    "event": "Play_YunYing_VO_get_hongliandoupeng",
+    "media": 945773487,
+    "sha256": "fd8f7d4bcf020fa98b0627af2a8809e56388bab4495644fd33107ed5ee0a2567",
+    "samples": 97536
+  },
+  "voice-538-buy-13310": {
+    "bank": "8773899135c7a886",
+    "event": "Play_YunYing_VO_get_binghenzhiwo",
+    "media": 1014521346,
+    "sha256": "d32f0770d0ad0360e08f3bcd4ba1f1311cdebedd5ddcecaae2ace7864d6a5b53",
+    "samples": 128598
+  },
+  "voice-538-buy-1138": {
+    "bank": "8773899135c7a886",
+    "event": "Play_YunYing_VO_get_pojun",
+    "media": 824744564,
+    "sha256": "8fca374985eca5fa62f22752acd9f6854137423c0581703cf972668972440b32",
+    "samples": 57942
+  },
+  "voice-538-buy-1137": {
+    "bank": "8773899135c7a886",
+    "event": "Play_YunYing_VO_get_anyingzhanfu",
+    "media": 657848261,
+    "sha256": "2cd98b94692bf9f8171086c497d7c50bbddb6037ac59fcc19d22579a88e01175",
+    "samples": 67499
+  },
+  "voice-538-buy-1127": {
+    "bank": "8773899135c7a886",
+    "event": "Play_YunYing_VO_get_mingdao",
+    "media": 378561716,
+    "sha256": "0b3ebb09f728efe712ec4450df488b4753696a8654b9c1210005fbc58b1f37f7",
+    "samples": 121942
   }
 }
