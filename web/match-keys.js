@@ -14,3 +14,17 @@ export function actionKey(event,settings){
   if(/^Digit[0-9]$/.test(event.code))return event.code[5]
   return Object.hasOwn(swaps,key)?swaps[key]:key
 }
+
+export const chargedSkill=(id,slot)=>id===538&&slot===1
+
+export function castOverride(settings,id,slot){
+  const mode=settings.castByHero?.[id]?.[slot]
+  return ['press','release','click'].includes(mode)?mode:'inherit'
+}
+
+export function castMode(settings,id,slot){
+  if(chargedSkill(id,slot))return 'release'
+  const local=castOverride(settings,id,slot)
+  if(local!=='inherit')return local
+  return settings.quickCast?'press':settings.clickCast?'click':'release'
+}

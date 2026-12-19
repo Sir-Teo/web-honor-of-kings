@@ -1,3 +1,4 @@
+import {castOverride,chargedSkill} from './match-keys.js'
 import {heroes} from './heroes.js'
 import {validMode,wheelPercent,radiusPercent} from './skill-wheel.js'
 
@@ -6,7 +7,8 @@ export function wheelSettings(panel,settings,current,changed){
   const draft={
     skillWheel:validMode(settings.skillWheel)?settings.skillWheel:'normal',
     skillRadius:radiusPercent(settings.skillRadius),
-    aimByHero:{...settings.aimByHero}
+    aimByHero:{...settings.aimByHero},
+    castByHero:{...settings.castByHero}
   }
   const box=panel.querySelector('.wheelSettings')
   const roster=[current,...heroes.filter(h=>h.id!==current.id).sort((a,b)=>a.name.localeCompare(b.name))]
@@ -26,7 +28,25 @@ export function wheelSettings(panel,settings,current,changed){
         <input aria-label="Skill wheel radius" name="skillRadius" type="range" min="65" max="175" step="1">
         <small>A smaller wheel takes a shorter swipe to reach full range.</small>
       </div>
+    </div>
+    <div class="heroCasting" hidden>
+      <small class="chaseHelp">Desktop casting · Shift previews a skill until release. Touch controls stay the same.</small>
+      ${[0,1,2,3].map(i=>`<label><span></span><select name="castSlot${i}">
+        <option value="inherit">Use global</option><option value="press">On keypress</option>
+        <option value="release">On release</option><option value="click">On click</option>
+      </select></label>`).join('')}
     </div>`
+  const casting=box.querySelector('.heroCasting')
+  const slots=[...casting.querySelectorAll('select')]
+  slots.forEach((select,i)=>select.onchange=()=>{
+    const id=scope.value
+    const next={...draft.castByHero[id]}
+    if(select.value==='inherit')delete next[i]
+    else next[i]=select.value
+    if(Object.keys(next).length)draft.castByHero[id]=next
+    else delete draft.castByHero[id]
+    if(changed){commit();changed('castByHero')}
+  })
   const scope=box.querySelector('[name=wheelHero]'),mode=box.querySelector('[name=skillWheel]')
   const slider=box.querySelector('input'),sample=box.querySelector('.aimSample')
   const output=box.querySelector('output'),disc=box.querySelector('.aimDisc')
@@ -41,6 +61,13 @@ export function wheelSettings(panel,settings,current,changed){
   }
   function show(){
     const id=scope.value
+    const hero=roster.find(h=>h.id===Number(id))
+    casting.hidden=!hero
+    if(hero)slots.forEach((select,i)=>{
+      select.previousElementSibling.textContent=i===3?'Common skill':hero.skills[i][0]
+      select.disabled=chargedSkill(hero.id,i)
+      select.value=select.disabled?'release':castOverride(draft,id,i)
+    })
     const local=draft.aimByHero[id]
     mode.options[0].hidden=mode.options[0].disabled=!id
     mode.value=id?(validMode(local?.mode)?local.mode:'inherit'):draft.skillWheel
@@ -67,7 +94,7 @@ export function wheelSettings(panel,settings,current,changed){
   }
   slider.oninput=preview
   slider.onchange=update
-  if(validMode(draft.aimByHero[current.id]?.mode))scope.value=current.id
+  if(validMode(draft.aimByHero[current.id]?.mode)||draft.castByHero[current.id])scope.value=current.id
   show()
   return commit
 }

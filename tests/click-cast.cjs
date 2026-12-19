@@ -18,6 +18,11 @@ async function run(){
       await press(quick)
       await press(pref)
       assert.equal(await p.isChecked(quick),false)
+      if(hasTouch){
+        await p.selectOption('[name=wheelHero]','152')
+        await p.selectOption('[name=castSlot0]','press')
+        assert.ok(await p.evaluate(()=>document.querySelector('form.settings').scrollWidth<=document.querySelector('form.settings').clientWidth+1))
+      }
       await press('form.settings .gold')
       await p.reload()
       await press('#play')
@@ -48,6 +53,7 @@ async function run(){
       await p.waitForFunction(()=>window.game?.time>0)
       assert.equal(await p.evaluate(()=>game.settings.clickCast),true)
       if(hasTouch){
+        assert.equal(await p.evaluate(()=>game.settings.castByHero[game.player.hero.id][0]),'press')
         const cdp=await p.context().newCDPSession(p)
         const b=await p.locator('.spell.s0').boundingBox()
         const touch=(type,touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints})

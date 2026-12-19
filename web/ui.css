@@ -1823,3 +1823,6 @@ dialog:has(.actionPicker){padding:0;width:min(480px,94vw)}
 #botGear .botItem img{width:2.3em;margin-right:.5em;vertical-align:middle}
 #botGear .botItem section{display:flex;align-items:center;margin:.35em 0}
 #botGear .botItem small{margin-left:auto;white-space:nowrap}
+.heroCasting{grid-column:1/-1}
+.heroCasting label span{min-width:0;overflow-wrap:anywhere}
+.heroCasting select{flex-shrink:0}

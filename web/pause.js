@@ -1,4 +1,4 @@
-import {matchKeys} from './match-keys.js'
+import {matchKeys,castMode,castOverride} from './match-keys.js'
 import {wheelSettings} from './wheel-settings.js'
 import {propose,waitToVote} from './surrender.js'
 import {xpNeeded,maxLevel} from './skill-order.js'
@@ -143,12 +143,14 @@ function stats(g){
 
 function guide(g,desktop){
   const keys=matchKeys(g.settings)
+  const custom=[0,1,2,3].some(i=>castOverride(g.settings,g.player.hero.id,i)!=='inherit')
+  const mode=i=>({press:'key press',click:'left click',release:'key release'})[castMode(g.settings,g.player.hero.id,i)]
   const lines=desktop?[
     [keys.move,'Move'],['Right-click','Walk on the field or minimap, or chase an enemy on the field'],['Ctrl + right-click','Attack enemies in range, then continue walking. Works on either map too.'],['Shift + right-click','Queue a walk. Hold Ctrl too for attack-move.'],['X','Stop and release target'],
     ['Mouse wheel','Zoom in on the battlefield or scroll back to the full view'],
     ['Shift-click','Lock a visible enemy for basic attacks. Click again with Shift to release.'],
-    ['Left click / Space','Attack in range'],[keys.skills.split('').join(' / '),g.settings.clickCast?'Select then click the field or an enemy portrait. Hold Shift first to cast on release. Charged skills always use release.':g.settings.quickCast?'Cast on press. Hold Shift first to aim and release to cast.':'Hold to aim and release to cast'],['Right-click / Esc','Cancel aim'],
-    ['1 / 2 / 3','Upgrade skills'],['G',g.settings.clickCast?'Select common skill and click the field to cast.':g.settings.quickCast?'Cast common skill on press. Shift + G to preview.':'Common skill'],['F / H','Recall / Recovery'],
+    ['Left click / Space','Attack in range'],[keys.skills.split('').join(' / '),custom?[0,1,2].map(i=>keys.skills[i]+' on '+mode(i)).join(' · ') + '. Hold Shift first to preview.':g.settings.clickCast?'Select then click the field or an enemy portrait. Hold Shift first to cast on release. Charged skills always use release.':g.settings.quickCast?'Cast on press. Hold Shift first to aim and release to cast.':'Hold to aim and release to cast'],['Right-click / Esc','Cancel aim'],
+    ['1 / 2 / 3','Upgrade skills'],['G',custom?'Common skill on '+mode(3):g.settings.clickCast?'Select common skill and click the field to cast.':g.settings.quickCast?'Cast common skill on press. Shift + G to preview.':'Common skill'],['F / H','Recall / Recovery'],
     ['B / V','Shop / Quick buy'],['Tab','Scoreboard'],['P','Teleport when available']
   ]:[['Move',g.settings.stickMode==='follow'?'Start in the lower left and drag to steer. The joystick follows your thumb.':'Drag the left joystick'],['Attack','Hold the large attack button'],['Skills',g.settings.edgeCancel?'Drag to aim. Release outside the red ring to cancel.':'Drag to aim. Release to cast or move onto Cancel.'],['Touch skill aim','Quick needs a shorter drag. Precise gives more room to place a skill.'],['Upgrade','Tap + beside an available skill'],['Map','Hold and drag to look around']]
   lines.push([desktop?'Hold 7 / 8 / 9 / 0':'Hold an ally portrait','Follow a teammate. Blue shows health. A green dot means their ultimate is ready.'])
@@ -208,7 +210,10 @@ export function pauseMenu(dialog,g,desktop,{resume,again,leave,changed}){
     if(field.name==='keyboard')dialog.querySelector('.abilityList').innerHTML=skillList(g,desktop)
     dialog.querySelector('.keyList').innerHTML=guide(g,desktop)
   }
-  wheelSettings(panel,g.settings,p.hero,changed)
+  wheelSettings(panel,g.settings,p.hero,name=>{
+    changed(name)
+    if(name==='castByHero')dialog.querySelector('.keyList').innerHTML=guide(g,desktop)
+  })
   const tabs=dialog.querySelectorAll('nav button')
   const pages=dialog.querySelectorAll('.pauseMenu > :is(section,dl)')
   tabs.forEach((b,i)=>b.onclick=()=>{

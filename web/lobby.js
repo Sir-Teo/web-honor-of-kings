@@ -8,7 +8,7 @@ import {equipment} from './shop.js'
 import {art} from './heroes.js'
 
 const key='hok.preferences'
-export const settings={difficulty:'Standard',favorites:[],quality:'standard',shadows:true,target:'default',chase:'off',stickMode:'fixed',keyboard:'qwerty',panSpeed:'normal',skillWheel:'normal',dashAim:'target',skillRadius:110,aimByHero:{},quickCast:false,clickCast:false,edgeCancel:false,followSkills:false,autoAttack:false,preciseAttack:false,advanced:true,lastHitHints:true,portraits:true,edgeAlerts:true,sound:true,voices:true,numbers:true,auto:true,order:-1,orders:{},builds:{},spells:{},arcana:{},loadouts:{}}
+export const settings={difficulty:'Standard',favorites:[],quality:'standard',shadows:true,target:'default',chase:'off',stickMode:'fixed',keyboard:'qwerty',panSpeed:'normal',skillWheel:'normal',dashAim:'target',skillRadius:110,aimByHero:{},castByHero:{},quickCast:false,clickCast:false,edgeCancel:false,followSkills:false,autoAttack:false,preciseAttack:false,advanced:true,lastHitHints:true,portraits:true,edgeAlerts:true,sound:true,voices:true,numbers:true,auto:true,order:-1,orders:{},builds:{},spells:{},arcana:{},loadouts:{}}
 try{
   const saved=JSON.parse(localStorage.getItem(key))
   for(const k of Object.keys(settings)){
@@ -18,7 +18,7 @@ try{
 settings.difficulty=difficulty(settings.difficulty)
 if(settings.keyboard!=='azerty')settings.keyboard='qwerty'
 if(settings.quickCast)settings.clickCast=false
-for(const field of ['builds','spells','arcana','loadouts','orders','aimByHero'])if(!settings[field]||Array.isArray(settings[field]))settings[field]={}
+for(const field of ['builds','spells','arcana','loadouts','orders','aimByHero','castByHero'])if(!settings[field]||Array.isArray(settings[field]))settings[field]={}
 settings.favorites=Array.isArray(settings.favorites)?[...new Set(settings.favorites.filter(Number.isInteger))]:[]
 soundEnabled(settings.sound)
 export function save(){

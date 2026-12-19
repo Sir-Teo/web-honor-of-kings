@@ -1,5 +1,5 @@
 import {maxRank,maxLevel} from './skill-order.js'
-import {matchKeys,actionKey} from './match-keys.js'
+import {matchKeys,actionKey,castMode,chargedSkill} from './match-keys.js'
 import {dashGuide} from './dash.js'
 import {controlLock,castLockHint} from './control.js'
 import {speaker} from './voices.js'
@@ -176,7 +176,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(i===3)g.useCommon(p,target&&common==='smite'?{smiteUnit:target}:aim)
     else g.cast(p,i,aim,target)
   }
-  const charged=i=>pick.id===538&&i===1
+  const casting=i=>castMode(settings,pick.id,i)
   function desktopAim(i,owner){
     aimOwner=owner
     casts[i].classList.add('aiming')
@@ -185,7 +185,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function startPreview(i){
     previewSlot=i
     $('#keys').classList.add('casting')
-    if(charged(i))beginCharge(g,p)
+    if(chargedSkill(pick.id,i))beginCharge(g,p)
     if(pick.id===110&&i===2&&p.volley){
       g.input.shape=burst
       g.input.preview=p.face
@@ -549,7 +549,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(e.pointerId!==aimOwner||paused)return
       if(g.input.cancel){stopAim();return}
       if(i<3&&!p.ranks[i])g.upgrade(p,i)
-      else if(!touch&&!dragging&&settings.clickCast&&!charged(i))desktopAim(i,'click')
+      else if(!touch&&!dragging&&casting(i)==='click')desktopAim(i,'click')
       else releaseSkill(i,gesture)
     }
     b.onlostpointercapture=e=>{if(e.pointerId===aimOwner)stopAim()}
@@ -713,14 +713,14 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const aim=cursor()
     const portrait=portraitCast(i)&&desktop()&&!(pick.id===110&&i===2&&p.volley)?portraits.hovered():null
     // Ying needs the full key hold to determine her dash range.
-    if(settings.quickCast&&!e.shiftKey&&!charged(i)){
+    if(casting(i)==='press'&&!e.shiftKey){
       releaseSkill(i,aim,portrait)
       return
     }
     dragTarget=portrait
     startPreview(i)
     g.input.preview=aim||p.face
-    desktopAim(i,settings.clickCast&&desktop()&&!e.shiftKey&&!charged(i)?'click':k)
+    desktopAim(i,casting(i)==='click'&&desktop()&&!e.shiftKey?'click':k)
   },{signal})
   window.addEventListener('keyup',e=>{
     const k=actionKey(e,settings)
