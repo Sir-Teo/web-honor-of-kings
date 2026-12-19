@@ -125,7 +125,9 @@ After a match, open **Statistics → Lead** and drag along the chart or use the 
 
 ### Hero practice
 
-Open **Heroes**, select a hero and tap **Practice** or press **X**. Pick any of the 21 heroes as your opponent and choose a common skill. Choose your own hero for a mirror match. You start at level 4 across the river from each other in Mid Lane. The opponent waits for you. Towers, camps and the shop work as they do in a regular battle.
+In the lobby tap **Practice** or press **X**. Choose your hero, then **Opponent**. On desktop use the arrow keys and Enter for both picks. In the opponent grid, **G** focuses the common skill list. You can also open **Heroes**, select a hero and tap **Practice** or press **X**. Pick any of the 21 heroes as your opponent, including your own hero for a mirror match. You start at level 4 across the river from each other in Mid Lane. The opponent waits for you. Towers, camps and the shop work as they do in a regular battle.
+
+The lobby uses the English START artwork, line ornament, feature banner and caption from the supplied APK’s `BtnCon` prefab and `003_Lobby_GroupCommon_Atlas_LOD2`. The detached atlas stream is a visual match. The browser assigns the feature banner to Practice and keeps the adjacent gold button for 5v5. Press **Enter** from the lobby to start the 5v5 draft. Run `node tests/lobby.cjs` to check both entry points on desktop and touch.
 
 Tap **Practice** beside the map or press **7** to pause and open the training controls. You can turn enemy AI and new minion waves on separately. Existing waves keep fighting when you disable new ones. Each hero has independent controls for levels, 10,000 gold, invincibility, cooldowns and recovery. No cooldown refills mana and refreshes hero skills, the common skill and Recovery. Cast animations, crowd control, active items and recast timing still apply. After defeat, both manual and timed revives return heroes to Mid Lane. Recall still leads to the fountain. Restart keeps your matchup and common skill and resets the session. Practice awards no proficiency and creates no match history.
 

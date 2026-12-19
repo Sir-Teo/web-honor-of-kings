@@ -6,6 +6,7 @@ from target_rings import export_target_rings
 from spawn import export_spawn
 from level_up import export_level_up
 from settings_art import export_settings
+from lobby import export_lobby
 from end_banner import export_end_banner
 from settlement import export_settlement
 from shadow_warning import export_shadow_warning
@@ -168,6 +169,7 @@ def export_field():
     export_spawn()
     export_level_up()
     export_settings()
+    export_lobby()
     export_end_banner()
     export_settlement()
     export_shadow_warning()

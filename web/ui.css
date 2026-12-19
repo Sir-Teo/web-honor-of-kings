@@ -177,14 +177,26 @@ dialog[open]{inset:var(--safe-insets);max-width:var(--safe-width)}
 .lobby .profile{display:flex;align-items:center;gap:.85em;margin-right:auto;padding:0 2.8em 0 0;border:none;background:linear-gradient(90deg,#051731cf,transparent);text-shadow:0 1px 3px #071428}
 .lobby .profile img{width:2.8em;height:2.8em;object-position:50% 20%;border:1px solid var(--gold)}
 .lobby .brand{position:absolute;left:4%;bottom:20%;width:clamp(170px,27vw,540px);filter:drop-shadow(0 2px 9px #05163188)}
-.launch{position:absolute;margin-bottom:env(safe-area-inset-bottom);bottom:17%;right:max(5%,env(safe-area-inset-right));display:grid;text-align:center;gap:.35em;text-shadow:0 2px 8px #031830}
-.launch h1{font:2em Display,HoK,sans-serif}
+.lobby #settings{width:2.5em;height:2.5em;padding:.18em;border:0;background:none;filter:drop-shadow(0 1px 4px #071938)}
+.lobby #settings img{width:100%;height:100%}
+.lobby #settings:hover{filter:brightness(1.25)}
+.launch{position:absolute;margin-bottom:env(safe-area-inset-bottom);bottom:17%;right:max(4%,env(safe-area-inset-right));width:min(24em,55vw);display:grid;grid-template-columns:48% 51%;gap:.5em 1%;text-align:center;text-shadow:0 2px 8px #031830}
+.launch h1{grid-column:1/-1;font:2em Display,HoK,sans-serif}
 .launch small{font-size:1em;color:#e0edff}
 #difficulty{display:grid;grid-template-columns:1fr 1.35fr 1fr;background:#061830d9}
 #difficulty button{min-height:36px;padding:.45em .3em;font-size:.95em;background:transparent}
 #difficulty button[aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:linear-gradient(#b1874726,#c4974b66);box-shadow:inset 0 -2px var(--gold)}
-#play{margin-top:.25em;width:12em;max-width:42vw;aspect-ratio:280/88;background:url(assets/lobby-start.png) center/100% 100%;border:none;font:bold 1.36em HoK;color:#422907;text-shadow:0 1px 1px #fff8}
-#play:hover{filter:brightness(1.1)}
+.modes{grid-column:1/-1;position:relative;aspect-ratio:422/90}
+.modes button{position:absolute;padding:0;border:none;background:transparent center/100% 100% no-repeat}
+.modes button:hover,.modes button:focus-visible{filter:brightness(1.15)}
+.modes button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#solo{inset:0 auto 0 0;width:38.39%;background-image:url(assets/lobby-caption.png),url(assets/lobby-feature.png)}
+#solo span{position:absolute;left:2%;bottom:7%;width:81%;font-size:1.13em;font-weight:bold;text-shadow:0 1px 3px #071227,0 1px 6px #021834}
+#play{top:1.11%;bottom:1.11%;right:0;width:66.35%;background-image:url(assets/lobby-start.png);clip-path:polygon(10% 0,100% 0,100% 100%,0 100%)}
+#play small{position:absolute;top:5%;left:6%;width:94%;font-size:.91em;font-weight:bold;color:white;text-shadow:0 1px 3px #583906}
+#play img,#play:before{position:absolute;object-fit:fill;pointer-events:none}
+#play img{width:56.43%;height:50%;left:22.14%;top:35.23%}
+#play:before{content:"";width:36.43%;height:54.55%;left:30.96%;top:37.61%;background:url(assets/lobby-line.png) center/100% 100% no-repeat}
 .lobby nav{position:absolute;inset:auto 0 0;height:calc(13% + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:url(assets/lobby-left.png) left bottom/50% 100% no-repeat,url(assets/lobby-right.png) right bottom/50% 100% no-repeat,#05172e73;border-top:1px solid #c8ebff47}
 .lobby nav button{display:flex;align-items:center;gap:.35em;background:transparent;border:none;padding:0 .55em;height:100%}
 .lobby nav img{width:2.5em}
@@ -219,9 +231,8 @@ dialog[open]{inset:var(--safe-insets);max-width:var(--safe-width)}
 @media(orientation:portrait){
  .lobby{background-position:42% 33%;font-size:clamp(13px,3.7vw,20px)}
  .lobby header{height:10%}
- .lobby .brand{left:50%;transform:translateX(-50%);bottom:max(39%,calc(16% + 14em));width:min(56%,42dvh)}
- .launch{right:50%;transform:translateX(50%);bottom:16%}
- #play{max-width:80vw}
+ .lobby .brand{left:50%;transform:translateX(-50%);bottom:calc(16% + env(safe-area-inset-bottom) + 16em);width:min(56%,42dvh)}
+ .launch{right:50%;transform:translateX(50%);bottom:16%;width:min(90vw,24em);grid-template-columns:100%}
  .lobby nav{justify-content:space-around;gap:0}
  .lobby nav button{flex-direction:column;justify-content:center;font-size:.9em}
  .lobby .profile{padding-right:0}
@@ -2271,7 +2282,7 @@ dialog:has(:is(.practicePanel,.practicePicker)){padding:0;width:min(720px,95vw);
 .practiceOptions select{font:inherit;color:var(--gold);background:#0b233f;padding:.5em;border:1px solid #98b4ce66}
 .opponentName{margin-right:auto;color:var(--gold);font-weight:bold}
 .opponents{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.5em;padding:0 1em 1em}
-.opponents button{transition:none;display:grid;justify-items:center;font-size:.9em;padding:.4em .1em;gap:.25em}
+.opponents button{transition:none;display:grid;justify-items:center;font-size:.9em;padding:.4em .1em;gap:.25em;scroll-margin-bottom:4.5em}
 .opponents img{width:clamp(42px,7.6dvh,78px);aspect-ratio:1;border-radius:50%;object-position:center 20%}
 .practicePanel header img{width:2em}
 .practiceSwitches,.trainees{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7em;padding:.75em 1em}
@@ -2433,9 +2444,8 @@ dialog.touchEditor[open]{
 }
 
 /* Pre-match lane preferences use the map pins from the in-draft lane picker. */
-#prepick{display:flex;align-items:center;justify-content:space-between;gap:.3em;padding:.4em .6em;min-height:34px;background:linear-gradient(90deg,#082243db,#173c5adb,#082243db);color:var(--gold)}
-#prepick small{font-size:.93em;color:#e0edff;padding-right:.5em;border-right:1px solid #c1d7ef66}
-#prepick span{display:flex;align-items:center;gap:.23em;font-size:.95em}
+#prepick{display:flex;align-items:center;justify-content:center;gap:.35em;padding:.4em .25em;min-height:34px;background:linear-gradient(90deg,#082243db,#173c5adb,#082243db);color:var(--gold)}
+#prepick span{display:flex;align-items:center;gap:.23em;font-size:.93em}
 #prepick img{width:1.24em;height:1.24em}
 #prepick i{font-style:normal;color:#e5edf7}
 dialog:has(.prepick){width:min(96vw,1000px);max-height:min(96dvh,var(--safe-height));font-size:clamp(13px,min(1.65vw,2.45dvh),18px);padding:.85em 1.2em;background:linear-gradient(125deg,#1a4268,#0d233e 62%,#061628)}
@@ -2480,7 +2490,6 @@ dialog:has(.prepick){width:min(96vw,1000px);max-height:min(96dvh,var(--safe-heig
 @media(max-width:375px){
  .prepRow>button{font-size:11px;padding-left:9%}
  .prepChoices{--label:36%}
- .lobby .brand{bottom:max(41%,calc(16% + 15em))}
  .prepRow>button strong{right:2%}
 }
 @media(max-height:490px) and (orientation:landscape){

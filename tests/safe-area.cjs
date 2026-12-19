@@ -41,7 +41,7 @@ async function run(){
     })
     for(const rotate of [landscape,()=>layout(740,320,{right:50,bottom:18}),portrait]){
       await rotate()
-      await inside('.profile,#settings,#play,#prepick,.lobby nav button')
+      await inside('.profile,#settings,#play,#solo,#prepick,.lobby nav button')
       await p.tap('#prepick')
       await inside('.prepick button')
       await p.tap('.prepick .dismiss')

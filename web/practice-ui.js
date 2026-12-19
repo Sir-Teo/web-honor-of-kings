@@ -12,7 +12,7 @@ export function chooseOpponent(dialog,pick,spell,launch){
     <div class="practiceOptions"><strong>Choose opponent</strong><label><img alt=""><select aria-label="Common skill">
       ${Object.entries(commonSkills).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('')}
     </select></label></div>
-    <div class="opponents">${roster.map(h=>`<button value="${h.id}"><img src="${art(h)}" alt="">${h.name}</button>`).join('')}</div>
+    <div class="opponents" role="group" aria-label="Opponent">${roster.map(h=>`<button value="${h.id}"><img src="${art(h)}" alt="">${h.name}</button>`).join('')}</div>
     <footer><span class="opponentName"></span><button>Cancel</button><button class="gold"><img src="assets/practice-dark.png" alt="">Start practice</button></footer>
   </section>`
   const menu=dialog.firstElementChild
@@ -22,11 +22,35 @@ export function chooseOpponent(dialog,pick,spell,launch){
     enemy=h
     start.setAttribute('aria-label','Start practice against '+h.name)
     menu.querySelector('.opponentName').textContent=h.name+(h.id===pick.id?' · Mirror':'')
-    options.forEach(b=>b.setAttribute('aria-pressed',b.value===String(h.id)))
+    options.forEach(b=>{
+      const chosen=b.value===String(h.id)
+      b.setAttribute('aria-pressed',chosen)
+      b.tabIndex=chosen?0:-1
+    })
   }
   options.forEach((b,i)=>b.onclick=()=>select(roster[i]))
   select(enemy)
   const common=menu.querySelector('select')
+  const grid=menu.querySelector('.opponents')
+  grid.onkeydown=e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey)return
+    if(e.key==='Enter'){
+      e.preventDefault()
+      if(!e.repeat)start.click()
+      return
+    }
+    if(e.key.toLowerCase()==='g'){common.focus();return}
+    const i=roster.indexOf(enemy)
+    const columns=getComputedStyle(grid).gridTemplateColumns.split(' ').length
+    const next={ArrowLeft:i-1,ArrowRight:i+1,ArrowUp:i-columns,ArrowDown:i+columns,Home:0,End:roster.length-1}[e.key]
+    if(next==null)return
+    e.preventDefault()
+    if(!roster[next])return
+    select(roster[next])
+    options[next].focus({preventScroll:true})
+    options[next].scrollIntoView({block:'nearest'})
+  }
+  if(matchMedia('(pointer:fine)').matches)options[roster.indexOf(enemy)].autofocus=true
   common.value=spell
   common.onchange=()=>menu.querySelector('label img').src='assets/skills/common-'+common.value+'.png'
   common.onchange()

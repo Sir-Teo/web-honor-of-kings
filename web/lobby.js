@@ -38,17 +38,22 @@ export function lobby(root,dialog,pick,draft,help){
   root.innerHTML=`
     <header>
       <button class="profile"><img src="${art(pick)}" alt="">${pick.name}</button>
-      <button id="settings">Settings</button>
+      <button id="settings" aria-label="Settings" title="Settings"><img src="assets/pause-settings.png" alt=""></button>
       <button class="help" aria-label="Controls">?</button>
     </header>
     <img class="brand" alt="Honor of Kings" src="assets/logo.png">
     <section class="launch">
       <h1>Hero’s Gorge</h1>
-      <button id="prepick" aria-keyshortcuts="L" aria-haspopup="dialog" title="Lane Pre-pick (L)"><small>5v5 AI</small><span></span> ▾</button>
+      <button id="prepick" aria-keyshortcuts="L" aria-haspopup="dialog" title="Lane Pre-pick (L)"><span></span> ▾</button>
       <div id="difficulty" role="group" aria-label="Enemy AI difficulty">
         ${levels.map(level=>`<button value="${level}" aria-pressed="${level===settings.difficulty}">${level}</button>`).join('')}
       </div>
-      <button id="play">Start Battle</button>
+      <div class="modes">
+        <button id="solo" aria-keyshortcuts="X" title="Practice (X)"><span>Practice</span></button>
+        <button id="play" aria-keyshortcuts="Enter" aria-label="Start Battle" title="Start Battle (Enter)">
+          <small>5v5 AI</small><img src="assets/lobby-title.png" alt="Start">
+        </button>
+      </div>
     </section>
     <nav>
       <button id="heroes"><img src="assets/lobby-heroes.png" alt="">Heroes</button>
@@ -76,6 +81,7 @@ export function lobby(root,dialog,pick,draft,help){
     refreshLanes()
   })
   $('#play').onclick=()=>draft(false,prepareDraft(pick,settings))
+  $('#solo').onclick=()=>draft(true,{pick,practice:true})
   $('#heroes').onclick=$('.profile').onclick=()=>draft(true)
   $('#history').onclick=()=>showHistory(dialog,setup=>draft(false,setup),copyGear)
   $('#guide').onclick=$('.help').onclick=help

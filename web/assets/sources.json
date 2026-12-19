@@ -13779,5 +13779,62 @@
   "layout-edit.png": {
     "key": "25e61f97576de95e",
     "sha256": "39f2819ea9954b442b38c751295795c5e2d05a3ed80f1399d54c9b8fb836a430"
+  },
+  "lobby/panel": {
+    "key": "b3636f818171855a",
+    "sha256": "062314ac304ae644ac800ea6a1a514e7a6320233e03057b9dcd735aa005e6f4a"
+  },
+  "lobby/atlas": {
+    "key": "f148cb6003c5d841",
+    "sha256": "5ad349f78c5c7435316bbd1d8aab1cc34014151a4b82ad5b19f5db59c1ce0344"
+  },
+  "lobby/pixels": {
+    "key": "4e88ea595cf56b5d",
+    "sha256": "c41b9cc9fd370521caea36be94d54c402cef87cb4e88493d5a6543b37b051cde",
+    "match": "visual"
+  },
+  "lobby-title.png": {
+    "atlas": "lobby/pixels",
+    "rect": [
+      162,
+      255,
+      320,
+      299
+    ],
+    "sprite": "Lobby_Btn_StartTextNew"
+  },
+  "lobby-line.png": {
+    "atlas": "lobby/pixels",
+    "rect": [
+      412,
+      405,
+      514,
+      453
+    ],
+    "sprite": "Lobby_Img_LadderBtnNormal1"
+  },
+  "lobby-feature.png": {
+    "atlas": "lobby/pixels",
+    "rect": [
+      1822,
+      74,
+      1984,
+      164
+    ],
+    "sprite": "Img_Feature_BtnNorBg"
+  },
+  "lobby-caption.png": {
+    "atlas": "lobby/pixels",
+    "rect": [
+      518,
+      250,
+      678,
+      338
+    ],
+    "sprite": "Lobby_Btn_PvpTextBg"
+  },
+  "lobby/start": {
+    "key": "be6833016c080eb7",
+    "sha256": "80ecdb2bd8208c254b9faf198dc13b364c801ea38799f61f25d0069125f87ddb"
   }
 }
