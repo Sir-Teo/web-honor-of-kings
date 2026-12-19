@@ -54,6 +54,10 @@ async function run(){
             await p.evaluate(t=>window.sample=t,release+age)
             await p.waitForFunction(([i,t])=>state.index===i&&Math.abs(state.t-t)<1e-5,[index,release+age])
             const [visible,bound]=await p.evaluate(name=>[state.names,edge(name)],mesh)
+            if(id===112&&index===2){
+              assert.equal(visible.includes('ms_CPmj_lzq_006'),age<.56)
+              assert.equal(visible.includes('ms_CPmj_lzq_007'),age>=0&&age<.42&&age%.15<.12)
+            }
             assert.ok(bound<=1,JSON.stringify({hero,index,age,width,bound}))
             assert.equal(visible.filter(n=>n===mesh).length,count,JSON.stringify({hero,index,age,visible}))
           }

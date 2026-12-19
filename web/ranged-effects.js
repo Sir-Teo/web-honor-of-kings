@@ -1,5 +1,6 @@
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
+import {strafeOrigin} from './luban.js'
 import {rangedHeight} from './ranged.js'
 import {inSight} from './vision.js'
 
@@ -50,6 +51,19 @@ export async function rangedEffects(scene,game,camera){
           mesh.scale.setScalar(id===109?3.5:1.6)
         }
       }
+    }
+    if(pools[112])for(const f of game.fx){
+      if(!f.strafe)continue
+      const a=(game.time-f.start)/f.duration
+      const dx=f.end.x-f.p.x,dz=f.end.y-f.p.y,d=Math.hypot(dx,dz)
+      const [,,forward,side,height]=strafeOrigin
+      const along=a+(1-a)*forward/d,lateral=(1-a)*side/d
+      const point={x:f.p.x+dx*along+dz*lateral,y:f.p.y+dz*along-dx*lateral}
+      if(!visible(point)||!inSight(game,point,game.player.team))continue
+      const mesh=pools[112].take(Math.min(1,(1-a)*4))
+      mesh.position.set(point.x,height+a*.38,point.y)
+      mesh.quaternion.setFromUnitVectors(axis,dir.set(dx,0,dz).normalize())
+      mesh.scale.set(.24,.15,.15)
     }
     for(const pool of Object.values(pools))pool.finish()
   }

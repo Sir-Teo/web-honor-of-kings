@@ -1,14 +1,13 @@
+import {strafeOrigin,strafeInterval} from './luban.js'
+import {strafeLane,strafeFlash} from './shark-cannon.js'
 import {launches,rightBolt} from './ranged.js'
 
 const tripleShot=(id,index)=>id===152&&index===3||id===169&&index===1
-// Prop1 settles in front of Luban at sample 6 of the 58-frame Atk3.
-const strafe=[6,58,1.32,-.36,.72]
-
 // Allow extra space when a rotated model shoots across the screen.
 export function shotFraming(id,index,aspect,turn,scale,progress,base){
   const origins=launches[id]
   if(!origins)return base
-  const [,,forward,side]=origins[index]||strafe
+  const [,,forward,side]=origins[index]||strafeOrigin
   const reach=forward/1.25+1.95*Math.min(1,aspect)
   const spread=tripleShot(id,index)?.37:0
   const extent=scale*(Math.abs(Math.sin(turn))*reach+Math.abs(side)/1.25+spread+.46)
@@ -75,7 +74,16 @@ export function previewShots(id,index,t,span,place,facing){
     }
   }
   if(barrage){
-    for(let i=0;i<3;i++)fire(strafe,i*.15,0,.26)
+    const [frame,,forward,side,height]=strafeOrigin
+    const age=t-frame/30,left=2*strafeInterval+.26-age
+    if(t<0||left<=0)return
+    const x=-side/1.25,z=forward/1.25
+    strafeLane(place,x,0,0,z+1.95*span,.35,.7*Math.min(1,left*6))
+    for(let i=0;i<3;i++){
+      const elapsed=age-i*strafeInterval
+      if(elapsed>=0&&elapsed<.12)strafeFlash(place,x,height/1.25,z,0,.75,1-elapsed/.12)
+      fire(strafeOrigin,i*strafeInterval,0,.26)
+    }
   }else if(triple){
     for(let i=-1;i<=1;i++)fire(origins[index],0,i,id===152?.46*27/(27-i*5):.46)
   }else{

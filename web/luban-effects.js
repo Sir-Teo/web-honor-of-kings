@@ -1,6 +1,6 @@
-import {cannonPools,cannonFlight,cannonImpact} from './shark-cannon.js'
+import {cannonPools,cannonFlight,cannonImpact,strafeLane,strafeFlash} from './shark-cannon.js'
 import * as T from './lib/three.module.min.js'
-import {bombFlight} from './luban.js'
+import {bombFlight,strafeOrigin} from './luban.js'
 import {inSight} from './vision.js'
 
 export async function lubanEffects(scene,game,camera){
@@ -61,6 +61,15 @@ export async function lubanEffects(scene,game,camera){
       cannonFlight(place,r.x,1.4,r.y,Math.atan2(r.dx,r.dy),scale,1)
     }
     for(const f of game.fx){
+      if((f.kind==='strafeLane'||f.strafe)&&visible(f.p)&&inSight(game,f.p,team)){
+        const dx=f.end.x-f.p.x,dz=f.end.y-f.p.y,length=Math.hypot(dx,dz)
+        const yaw=Math.atan2(dx,dz),left=f.duration-(game.time-f.start)
+        if(f.strafe){
+          const [,,forward,side,h]=strafeOrigin
+          if(left>.06)strafeFlash(place,f.p.x+(dx*forward+dz*side)/length,h,
+            f.p.y+(dz*forward-dx*side)/length,yaw,2.8,(left-.06)/.12)
+        }else strafeLane(place,f.p.x,f.p.y,yaw,length,f.r,.82*Math.min(1,left*7))
+      }
       if(f.cannon&&visible(f.p)&&inSight(game,f.p,team)){
         cannonImpact(place,f.p.x,f.p.y,f.r,(game.time-f.start)/f.duration)
       }

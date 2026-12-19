@@ -10,6 +10,9 @@ export const rocketDamage=(rank,bonus)=>450+90*rank+1.25*bonus
 export const airDamage=(rank,bonus)=>520+260*rank+1.2*bonus
 
 const enemies=(g,u,center,r)=>g.enemies(u,r,center).filter(e=>e.kind!=='tower'&&e.kind!=='base')
+// Prop1 settles forward on sample 6 of the 58 intervals in Atk3.
+export const strafeOrigin=[6,58,1.32,-.36,.72]
+export const strafeInterval=.15
 export const barrageShape={kind:'line',reach:12,width:1.3}
 export const barrageReady=u=>u.barrage||u.hits>=4
 
@@ -20,16 +23,19 @@ export function suppress(g,u){
     return false
   }
   u.action='Atk3'
-  swingRelease(u,g.time+.3)
+  const windup=(u.busy-u.attackAt)*strafeOrigin[0]/strafeOrigin[1]
+  const last=windup+2*strafeInterval
+  swingRelease(u,g.time+last)
   u.barrage=false;u.hits=0
   const start={x:u.x,y:u.y},v=u.face
   const {reach,width}=barrageShape
   const end={x:u.x+reach*v.x,y:u.y+reach*v.y}
   const base=70+5*(u.level-1),ratio=.045+(u.bonus?.attack||0)*.0001
   const other=barragePower(u),roll=u.weaponRoll
-  for(let n=0;n<3;n++)g.later(u,n*.15,()=>{
+  g.effect('strafeLane',start,end,'#ffe598',last+.18,width)
+  for(let n=0;n<3;n++)g.later(u,windup+n*strafeInterval,()=>{
     if(u.stun>g.time)return
-    g.effect('arrow',start,end,'#ffe598',.18)
+    g.effect('arrow',start,end,'#ffe598',.18).strafe=true
     for(const e of g.enemies(u,reach,start)){
       const x=e.x-start.x,y=e.y-start.y
       if(x*v.x+y*v.y>=0&&Math.abs(x*v.y-y*v.x)<width)

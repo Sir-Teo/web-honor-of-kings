@@ -6,7 +6,7 @@ export async function cannonPools(scene,models){
   const [flare,line,glow,fire]=await Promise.all(['bow-flare','arthur-trail','luban-glow','fire-pulse']
     .map(name=>loader.loadAsync('assets/'+name+'.png')))
   const pools={}
-  for(const [key,map] of Object.entries({jet:flare,ray:flare,streak:line,impact:line})){
+  for(const [key,map] of Object.entries({rails:line,muzzle:glow,jet:flare,ray:flare,streak:line,impact:line})){
     pools[key]=effectPool(scene,models[key],map,{blending:T.AdditiveBlending})
   }
   // Keep the hot center visible even when viewing both crossed planes edge-on.
@@ -38,4 +38,15 @@ export function cannonImpact(place,x,z,radius,a){
   place('impact',x,.14,z,r/.7,1-a,-Math.PI/2)
   place('spark',x,.42,z,4*r,1-a,-.94)
   place('fire'+Math.min(8,Math.floor(a*9)),x,.78,z,1.75*r,.8*(1-a),-.85)
+}
+
+// The two strips run from the origin along -X. Their outer edges are
+// 0.12 units from the center. Match them to the piercing hit test.
+export function strafeLane(place,x,z,yaw,length,width,alpha){
+  const m=place('rails',x,.12,z,1,alpha,-Math.PI/2,yaw+Math.PI/2)
+  m.scale.set(length/1.33,width/.12,1)
+}
+
+export function strafeFlash(place,x,y,z,yaw,size,alpha){
+  place('muzzle',x,y-size*.5,z,size/.4,alpha,-.38,yaw)
 }

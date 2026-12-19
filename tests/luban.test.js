@@ -106,6 +106,35 @@ test('Air Support scouts continuously, drops avoidable bombs and expires at 14s'
   assert.equal(g.scouts.length,0)
 })
 
+test('Suppressive Fire waits for the gun, snapshots the lane and checks each pulse independently',()=>{
+  const {g,u,e,other,advance}=setup()
+  u.barrage=true
+  e.x=47
+  other.x=50
+  other.y=52
+  g.attack(u,e)
+  const lane=g.fx.find(f=>f.kind==='strafeLane')
+  assert.deepEqual(lane.end,{x:52,y:50})
+  assert.equal(lane.r,1.3)
+  assert.equal(u.swingMotion.contact,u.attackAt+6/58*(u.busy-u.attackAt)+.3)
+  u.face={x:0,y:1}
+  advance(1)
+  assert.equal(e.hp,4000)
+  assert.ok(!g.fx.some(f=>f.strafe))
+  advance(1)
+  const damage=4000-e.hp
+  assert.ok(damage>0)
+  assert.deepEqual(g.fx.find(f=>f.strafe).end,lane.end)
+  e.y=52;other.y=50
+  advance(5)
+  assert.equal(e.hp,4000-damage)
+  assert.equal(other.hp,4000-damage)
+  u.stun=g.time+1
+  advance(12)
+  assert.equal(other.hp,4000-damage)
+  assert.ok(!g.fx.some(f=>f.strafe||f.kind==='strafeLane'))
+})
+
 test('Fourth shot readies a piercing barrage scaling with level and attack equipment',()=>{
   const {g,u,e,advance}=setup()
   u.level=15
@@ -157,10 +186,10 @@ test('Air Support shell drops from the release position and lands on the origina
 })
 
 
-test('Shark Cannon flight and impact have complete APK references and drawable geometry',()=>{
+test('Suppressive Fire and Shark Cannon have complete APK references and drawable geometry',()=>{
   const read=name=>JSON.parse(readFileSync(new URL('../web/assets/'+name+'.json',import.meta.url)))
   const models=read('luban-projectiles'),sources=read('sources')
-  for(const key of ['jet','ray','streak','impact']){
+  for(const key of ['jet','ray','streak','impact','rails','muzzle']){
     const {position,uv,index}=models[key],n=position.length/3
     assert.equal(uv.length,2*n)
     assert.ok(index.length&&index.length%3===0&&index.every(i=>Number.isInteger(i)&&i>=0&&i<n))

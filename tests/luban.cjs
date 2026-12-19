@@ -32,6 +32,7 @@ async function main(){
           if(window.freeze)return
           tick.call(this,dt)
           if(window.capture==='rocket'&&this.rockets[0]?.x>45)window.freeze=true
+          if(window.capture==='strafe'&&this.fx.some(f=>f.strafe&&this.time-f.start>=.05))window.freeze=true
           if(window.capture==='impact'&&this.fx.some(f=>f.cannon&&this.time-f.start>.18))window.freeze=true
           const bomb=this.bombs.find(b=>b.kind===window.capture)
           if(bomb&&this.time-bomb.release>=(bomb.at-bomb.release)*.45)window.freeze=true
@@ -102,10 +103,32 @@ async function main(){
       if(process.env.CAPTURE)await p.screenshot({path:'.work/luban-impact'+width+'.jpg'})
       await p.evaluate(()=>{window.capture=null;window.freeze=false;game.input.camera=null})
       await p.waitForFunction(n=>!fieldScene.getObjectByName(n).visible,parts.impact.name)
-      await p.evaluate(()=>{game.heroes[5].x=48})
+      await p.evaluate(()=>{game.heroes[5].x=48;window.capture='strafe'})
       await press('#attack')
       await p.waitForFunction(()=>game.player.action==='Atk3')
       await p.waitForFunction(()=>!document.querySelector('#attack.empowered'))
+      const strafe=[parts.rails.name,parts.muzzle.name,'chongjibo_van_01']
+      await check(strafe,true)
+      const bounds=await p.evaluate(n=>{
+        const mesh=fieldScene.getObjectByName(n),pos=mesh.geometry.attributes.position
+        const points=Array.from({length:pos.count},(_,i)=>mesh.localToWorld(mesh.position.clone().fromBufferAttribute(pos,i)))
+        return [Math.min(...points.map(p=>p.x)),Math.max(...points.map(p=>p.x)),Math.max(...points.map(p=>p.z))]
+      },parts.rails.name)
+      for(const [i,value] of [40,52,51.3].entries())assert.ok(Math.abs(bounds[i]-value)<.1,JSON.stringify(bounds))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/luban-strafe'+width+'.jpg'})
+      await p.evaluate(()=>{
+        window.allies=game.units.filter(u=>!u.team).map(u=>[u,u.x,u.y])
+        game.input.camera={x:40,y:50}
+        for(const [u] of allies){u.x=5;u.y=95}
+      })
+      await check(strafe,false)
+      await p.evaluate(()=>{
+        for(const [u,x,y] of allies)Object.assign(u,{x,y})
+        game.input.camera=null
+      })
+      await check(strafe,true)
+      await p.evaluate(()=>{window.capture=null;window.freeze=false})
+      await p.waitForFunction(names=>!fieldScene.children.some(m=>names.includes(m.name)&&m.visible),strafe)
       async function inspect(kind,name){
         await p.waitForFunction(n=>window.freeze&&window.fieldScene.getObjectByName(n)?.visible,name)
         const body=await p.evaluate(n=>{
