@@ -3,15 +3,64 @@ import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
 import {warningClips} from './assets/wuyan-warning.js'
 import {warningLayers} from './wuyan-warning.js'
+import {particleFrame} from './particle-frame.js'
+import {shockAndAwe} from './wuyan.js'
+
+// The moving hammer has two children in the APK effect. Keep both on the
+// weapon itself, including when two Wuyans cast from opposite teams.
+function hammerCharge(scene,data,streak,halo){
+  const {chuizi,glow_1:light}=data
+  const center=new T.Vector3(...data.center)
+  const glowOffset=new T.Vector3(...light.position).sub(new T.Vector3(...chuizi.position)).add(center)
+  halo.colorSpace=T.SRGBColorSpace
+  const shells=effectPool(scene,data,streak,{blending:T.AdditiveBlending})
+  const lights=new Map()
+  function tint(material,frame,layer){
+    const [r,g,b]=frame.rgb,[x,y,z,a]=layer.tint
+    material.color.setRGB(r*x,g*y,b*z).multiplyScalar(layer.gain/255)
+    material.opacity=frame.alpha*a
+  }
+  function attach(weapon,age,reduced){
+    if(!weapon||age<0||age>=shockAndAwe.delay)return
+    const time=reduced?.15:age
+    const shell=particleFrame(chuizi,time-chuizi.delay)
+    if(!shell)return
+    const mesh=shells.take(shell.alpha)
+    if(!lights.has(mesh)){
+      const glow=new T.Sprite(new T.SpriteMaterial({map:halo,transparent:true,depthWrite:false,blending:T.AdditiveBlending}))
+      glow.name='glow_1'
+      glow.position.copy(glowOffset)
+      lights.set(mesh,glow)
+      mesh.position.copy(center)
+      mesh.quaternion.fromArray(chuizi.rotation)
+      if(!scene.isScene)mesh.material.alphaMap=streak
+    }
+    const glow=lights.get(mesh)
+    if(mesh.parent!==weapon)weapon.add(mesh,glow)
+    mesh.scale.fromArray(chuizi.scale).multiplyScalar(shell.width)
+    tint(mesh.material,shell,chuizi)
+    const frame=particleFrame(light,time-light.delay)
+    glow.visible=!!frame
+    if(frame){
+      glow.scale.set(frame.width*light.scale[0],frame.height*light.scale[1],1)
+      tint(glow.material,frame,light)
+    }
+  }
+  return {attach,finish(){
+    shells.finish()
+    for(const [mesh,glow] of lights)if(!mesh.visible)glow.visible=false
+  }}
+}
 
 export async function wuyanPools(scene){
   const loader=new T.TextureLoader()
-  const [data,trail,charge,glow,ally,enemy]=await Promise.all([
+  const [data,trail,charge,glow,halo,ally,enemy]=await Promise.all([
     fetch('assets/wuyan.json').then(r=>r.json()),
-    ...['arthur-trail','arthur-charge','ember'].map(k=>loader.loadAsync('assets/'+k+'.png')),
+    ...['arthur-trail','arthur-charge','ember','level-glow_shan'].map(k=>loader.loadAsync('assets/'+k+'.png')),
     ...[warningClips.ally,warningClips.enemy].map(clip=>loader.loadAsync('assets/'+clip.file))
   ])
   const pools={
+    hammerCharge:hammerCharge(scene,data.charge,charge,halo),
     rim:effectPool(scene,data.rim,ally),
     enemyRim:effectPool(scene,{...data.rim,name:data.rim.name+'_E'},enemy)
   }
@@ -37,7 +86,7 @@ export async function wuyanEffects(scene,game){
     mesh.scale.setScalar(size)
     return mesh
   }
-  return (hidden,visible,reduced)=>{
+  return (hidden,visible,reduced,models)=>{
     const t=game.time
     for(const u of game.heroes){
       if(u.hero.id!==117||!u.hp)continue
@@ -45,6 +94,7 @@ export async function wuyanEffects(scene,game){
       if(quake&&visible(quake.center)&&inSight(game,quake.center,game.player.team))
         warningLayers(place.bind(null,quake.center),u.team!==game.player.team,t-quake.start)
       if(hidden.has(u)||!visible(u))continue
+      if(quake)pools.hammerCharge.attach(models.get(u)?.hammer,t-quake.start,reduced)
       if(dash){
         const k=Math.min(1,3*(dash.end-t)/dash.duration)
         place(u,'dash',1.1,26,k,Math.atan2(dash.dir.x,dash.dir.y)+Math.PI,0)

@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict')
 const {chromium}=require('playwright')
-const {rim}=require('../web/assets/wuyan.json')
+const {rim,charge}=require('../web/assets/wuyan.json')
 
 async function run(){
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
@@ -89,11 +89,19 @@ async function run(){
           const m=world.getObjectByName(k)
           return [m.visible,m.material.map.image.src.split('/').pop(),m.material.opacity]
         }),rim.name),[[true,'wuyan-ally.png',.91804],[true,'wuyan-enemy.png',.528]])
+        const weapons=await p.evaluate(name=>{
+          window.heads=world.getObjectsByProperty('name',name)
+          return heads.map(mesh=>[mesh.visible,mesh.parent.name,mesh.position.toArray(),
+            mesh.parent.getObjectByName('glow_1')?.visible])
+        },charge.name)
+        assert.deepEqual(weapons,Array(2).fill([true,'Bip001 Prop1',charge.center,true]))
+        assert.ok(await p.evaluate(()=>heads[0].parent!==heads[1].parent))
       }
       if(process.env.CAPTURE)await p.screenshot({path:'.work/wuyan-zones-'+width+'.jpg'})
       await p.evaluate(()=>{window.released=true;window.freeze=false})
       await p.waitForFunction(()=>!game.warnings.length)
-      if(!flat)await p.waitForFunction(name=>[name,name+'_E'].every(k=>!world.getObjectByName(k).visible),rim.name)
+      if(!flat)await p.waitForFunction(name=>[name,name+'_E'].every(k=>!world.getObjectByName(k).visible)
+        &&heads.every(m=>!m.visible&&!m.parent.getObjectByName('glow_1').visible),rim.name)
       assert.deepEqual(errors,[])
       console.log(width,height,'Wuyan aim, simultaneous warnings and impact OK')
       await p.close()

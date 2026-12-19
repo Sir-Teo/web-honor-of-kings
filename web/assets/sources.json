@@ -13935,5 +13935,29 @@
   "layout-edit.png": {
     "key": "25e61f97576de95e",
     "sha256": "39f2819ea9954b442b38c751295795c5e2d05a3ed80f1399d54c9b8fb836a430"
+  },
+  "wuyan/charge/Mesh": {
+    "key": "b5edaf0f47275ce2",
+    "sha256": "bfa33cd78ff1d0992df0a6ac81a68d86c00027dd6fefb3b33ef342db45e374f7"
+  },
+  "wuyan/charge/Material": {
+    "key": "07a9960535b66938",
+    "sha256": "7b5f662e8670a2665805f79674383847a48f2d961f8603238ad2f6e890a1c3c7"
+  },
+  "wuyan/charge/Texture2D": {
+    "key": "df7e0cd2adf5808c",
+    "sha256": "b0d1664c51a2342099fe7a4a71a9f58f45af5b4929c3628857ceb56b76a3268b"
+  },
+  "wuyan/charge/prefab": {
+    "key": "c6e15e6b54a934f4",
+    "sha256": "d08a3e614cbc9f08541b146c1383f6b846d44f00e0df8916124b4f840084e072"
+  },
+  "wuyan/charge/glow-material": {
+    "key": "de2d17d1cc188adc",
+    "sha256": "ca3183de01386b6ffa9f14254d118f5f5fefd3cd53d3a2b6fb596b995d023bad"
+  },
+  "wuyan/charge/glow-texture": {
+    "key": "dd92e8c1afa35446",
+    "sha256": "0baa497942ec4866a1588e71c372d0774f89c14f26b3943f0659ca014b454ff7"
   }
 }

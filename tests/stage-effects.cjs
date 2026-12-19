@@ -31,6 +31,10 @@ async function main(){
             for(const part of ['daoguang_01','daoguang_05','qiu_an'])if(model.getObjectByName(part)?.visible)visible.push(part)
             if(model.shields?.visible)visible.push(model.shields.children[0].name)
             if(model.getObjectByName('Burning Sun Arrow')?.visible)visible.push('Burning Sun Arrow')
+            if(pick.id===117){
+              const prop=model.getObjectByName('Bip001 Prop1')
+              for(const part of prop.children)if(part.visible)visible.push(part.name)
+            }
             window.splitModel=model.getObjectByName('Split double')
             const double=model.getObjectByName('Furious Advance double')?.visible
             const blade=model.children.find(m=>m.name==='Vortex Brand'&&m.visible)
@@ -88,6 +92,14 @@ async function main(){
           else await p.keyboard.press('qer'[i])
           await p.waitForFunction(([i,mesh])=>stageState.slot===i&&stageState.visible.includes(mesh),[i,mesh])
           if(process.env.CAPTURE)await p.screenshot({path:'.work/stage-'+[width,id,i].join('-')+'.jpg'})
+          if(id===117&&i===1){
+            assert.equal(await p.evaluate(()=>stageState.visible.includes('1171_ZhongWuYan_Mid')),false)
+            await p.evaluate(()=>window.sample=.36)
+            await p.waitForFunction(()=>stageState.t===.36&&['1171_ZhongWuYan_Mid','glow_1'].every(n=>stageState.visible.includes(n)))
+            if(process.env.CAPTURE)await p.screenshot({path:'.work/hammer-charge-'+width+'.jpg'})
+            await p.evaluate(()=>window.sample=.88)
+            await p.waitForFunction(()=>stageState.t===.88&&!stageState.visible.includes('glow_1'))
+          }
           if(id===123)assert.equal(await p.evaluate(()=>stageState.visible.includes('qiu_an')),i===1)
           if(id===123)assert.equal(await p.evaluate(()=>stageState.visible.filter(n=>n.startsWith('daoguang_0')).length),i===0?2:0)
           if(id===110&&i===2)assert.ok(await p.evaluate(name=>stageState.visible.includes(name),pinwheel.name))

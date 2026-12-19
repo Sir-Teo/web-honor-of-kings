@@ -3,6 +3,69 @@ from struct import pack, unpack_from
 from zlib import crc32
 from effect_mesh import effect_mesh
 from export import Image, UnityPy, decode, json, out, rig, source, sources, texture2ddecoder
+from level_up import particle_layer, size_keys
+
+
+def hammer_center():
+    # The low model lacks a socket on the head. Find the two broad end caps
+    # of the hammer in Prop1 space, excluding the long handle and the grip.
+    hero=json.loads((out/'117.json').read_text())
+    body,=hero['parts']
+    prop=next(i for i,k in enumerate(body['bones']) if hero['nodes'][k]['name']=='Bip001 Prop1')
+    bind=body['bind'][prop]
+    caps=[]
+    for i,bone in enumerate(body['joints'][::4]):
+        if bone!=prop:continue
+        xyz=body['position'][3*i:3*i+3]+[1]
+        point=[sum(a*b for a,b in zip(bind[j:j+4],xyz)) for j in (0,4,8)]
+        if abs(point[0])>.5:caps.append(point)
+    center=[round((min(axis)+max(axis))/2,6) for axis in zip(*caps)]
+    assert len(center)==3 and 1.17<center[2]<1.2
+    return center
+
+
+def hammer_layers():
+    prefix='wuyan/charge/'
+    prefab=source(prefix+'prefab','c6e15e6b54a934f4')
+    nodes={n['name']:n for n in rig(prefab)[0].values()}
+    objects=list(UnityPy.load(prefab).objects)
+    names={o.path_id:o.read().m_Name for o in objects if o.type.name=='GameObject'}
+    def components(kind):
+        return {names[unpack_from('<q',o.get_raw_data(),4)[0]]:o for o in objects if o.type.name==kind}
+    renderers=components('ParticleSystemRenderer')
+    def asset(name,key):
+        obj,=UnityPy.load(source(prefix+name,key)).objects
+        return obj
+    mesh=asset('Mesh','b5edaf0f47275ce2')
+    assert pack('<q',mesh.path_id) in renderers['chuizi'].get_raw_data()
+    layers={}
+    for name,obj in components('ParticleSystem').items():
+        p=obj.read()
+        init=p.InitialModule
+        assert not p.looping and p.simulationSpeed==1 and init.startSpeed.scalar==0
+        if name=='chuizi':
+            material=asset('Material','07a9960535b66938')
+            layer=dict(life=init.startLifetime.scalar,width=size_keys(p.SizeModule.curve,init.startSize.scalar))
+            c=init.startColor.maxColor
+            assert not (p.ColorModule.enabled or init.startColor.minMaxState or init.size3D)
+            layer.update(color=[[0,c.r,c.g,c.b]],opacity=[[0,c.a]])
+        else:
+            assert name=='glow_1'
+            material=asset('glow-material','de2d17d1cc188adc')
+            texture=asset('glow-texture','dd92e8c1afa35446')
+            assert pack('<q',texture.path_id) in material.get_raw_data()
+            layer=particle_layer(p)
+            assert init.size3D and not p.SizeModule.separateAxes
+            layer['length']=size_keys(p.SizeModule.curve,init.startSizeY.scalar)
+        assert pack('<q',material.path_id) in renderers[name].get_raw_data()
+        props=material.read().m_SavedProperties
+        color,gain=('_Color','_MMultiplier') if name=='chuizi' else ('_TintColor','_TintColorMultiplier')
+        tint=dict(props.m_Colors)[color]
+        layer['gain']=dict(props.m_Floats)[gain]
+        layer['tint']=[tint.r,tint.g,tint.b,tint.a]
+        layer['delay']=round(p.startDelay.scalar,4)
+        layers[name]={**layer,**{k:nodes[name][k] for k in ('position','rotation','scale')}}
+    return dict(center=hammer_center(),**layers)
 
 
 def export_warnings():
@@ -77,8 +140,10 @@ def export_wuyan():
         ('shock','b4162bdd262bd2bb','46dd083854cc92e8','a4f9b229b601b2ee','e035834e32f1371e'),
         ('ground',spin,'8915454e7b183918','a305bf44917d9b59','066ff524940619f1'),
         ('sweep',spin,'94b84b0206684f41','8110d9bdb34777d8','92bf3b37c076050d'),
-        ('head',spin,'acf562537e578082','0ed9e89a5cb278c7','e180ea71131a958e')
+        ('head',spin,'acf562537e578082','0ed9e89a5cb278c7','e180ea71131a958e'),
+        ('charge','c6e15e6b54a934f4','b5edaf0f47275ce2','07a9960535b66938','df7e0cd2adf5808c')
     ]:
         parts[name]=effect_mesh('wuyan/'+name,prefab,mesh,material,texture)
+    parts['charge'].update(hammer_layers())
     (out/'wuyan.json').write_text(json.dumps(parts,separators=(',',':'),allow_nan=False)+'\n')
     export_warnings()

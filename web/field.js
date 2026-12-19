@@ -343,6 +343,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           body.nimbus=mount
           body.rider=body.getObjectByName('Bip001 Pelvis')
         }
+        if(id===117)body.hammer=body.getObjectByName('Bip001 Prop1')
         if(id===167||id===153){
           body.double=await loadBody(id)
           body.double.scale.copy(body.scale)
@@ -903,7 +904,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       drawGaruda?.(hidden,visible,reduced.matches)
       drawOverlord(hidden,visible)
       drawYu?.(hidden,visible)
-      drawHammer?.(hidden,visible,reduced.matches)
+      drawHammer?.(hidden,visible,reduced.matches,models)
       drawMech?.(hidden,visible)
       drawQiao?.(hidden,visible)
       drawDaji?.(hidden,visible)

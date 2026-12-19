@@ -8,6 +8,7 @@ import {shape,areaLanding} from '../web/aim.js'
 import {skillDetails} from '../web/skill-details.js'
 import {warningClips} from '../web/assets/wuyan-warning.js'
 import {warningFrame} from '../web/wuyan-warning.js'
+import {particleFrame} from '../web/particle-frame.js'
 
 function scene(){
   const g=new Match(heroes.find(h=>h.id===117)),u=g.player,e=g.heroes[5]
@@ -154,11 +155,11 @@ test('spinning bots make space, hold the outer band and dash to catch a fleeing 
   assert.ok(u.hurricane)
 })
 
-test('Wuyan has seven drawable meshes with complete APK references',()=>{
+test('Wuyan has eight drawable meshes with complete APK references',()=>{
   const load=name=>JSON.parse(readFileSync(new URL('../web/assets/'+name+'.json',import.meta.url)))
   const parts=load('wuyan'),sources=load('sources')
-  assert.equal(new Set(Object.values(parts).map(m=>m.name)).size,7)
-  for(const key of ['dash','rim','warning','shock','ground','sweep','head']){
+  assert.equal(new Set(Object.values(parts).map(m=>m.name)).size,8)
+  for(const key of ['dash','rim','warning','shock','ground','sweep','head','charge']){
     const {position,uv,index}=parts[key],count=position.length/3
     assert.equal(uv.length,2*count)
     assert.ok(position.every(Number.isFinite)&&uv.every(Number.isFinite))
@@ -168,6 +169,20 @@ test('Wuyan has seven drawable meshes with complete APK references',()=>{
       assert.match(sources['wuyan/'+key+'/'+type].sha256,/^[a-f0-9]{64}$/)
     }
   }
+})
+
+test('the hammer shell grows around the head as the glow flares then subsides',()=>{
+  const {charge}=JSON.parse(readFileSync('web/assets/wuyan.json'))
+  const {chuizi,glow_1:glow}=charge
+  assert.equal(charge.position.length,232*3)
+  assert.ok(Math.abs(charge.center[2]-1.182)<.001)
+  assert.equal(chuizi.delay,.005)
+  assert.equal(particleFrame(chuizi,0).width,0)
+  assert.ok(particleFrame(chuizi,.032).width>1.12)
+  const peak=particleFrame(glow,.15)
+  assert.ok(peak.width>4.59&&peak.height>3.79)
+  assert.ok(particleFrame(glow,.69).width<3)
+  assert.ok(peak.rgb[0]>peak.rgb[1]&&peak.rgb[1]>peak.rgb[2])
 })
 
 test('the two warning controllers use their own 60 fps tint and fade curves',()=>{
