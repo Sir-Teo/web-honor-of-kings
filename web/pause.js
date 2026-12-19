@@ -224,6 +224,7 @@ function guide(g,desktop){
   ]:[['Move',g.settings.stickMode==='follow'?'Start near the joystick and drag to steer. The joystick follows your thumb.':'Drag the left joystick'],['Attack','Hold the large attack button'],['Skills',g.settings.edgeCancel?'Drag to aim. Release outside the red ring to cancel.':'Drag to aim. Release to cast or move onto Cancel.'],['Touch skill aim','Quick needs a shorter drag. Precise gives more room to place a skill.'],['Upgrade','Tap + beside an available skill'],['Map','Hold and drag to look around']]
   lines.push(desktop?['F3','Inspect active effects. Use ← → to browse and Esc to close. You can also hover over an effect.']:
     ['Active effects','Hold an effect icon, slide to another to read it and lift to close.'])
+  if(desktop)lines.push(['F4','Inspect skills with ← →. Esc closes the panel. Hover over Attack to see your passive.'])
   if(!desktop&&g.settings.holdSkillInfo)lines.push(['Skill details','Hold a skill still for 1.2s to read it. Lift to close without casting. Charged skills and recasts stay active.'])
   if(g.practice)lines.push([desktop?'7':'Practice','Adjust levels, gold, cooldowns, waves and enemy AI.'])
   else lines.push([desktop?'Hold 7 / 8 / 9 / 0':'Hold an ally portrait','Follow a teammate. Blue shows health. Green means their ultimate is ready. Lightning means low mana.'])

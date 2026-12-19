@@ -306,6 +306,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   },{signal,capture:true})
   root.addEventListener('pointerdown',e=>{
     if(paused||cancelWithRightClick(e))return
+    if(tip.browsing)tip.hide()
     const returning=e.pointerType==='touch'&&desktop()
     if(e.pointerType!=='mouse')contacts.add(e.pointerId)
     // Touch browsers hit-test the compatibility click again after pointerup.
@@ -813,7 +814,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     applyTouchLayout(touchNodes,layoutFor(settings.touchLayouts,orientation(),pick.id))
   }
   syncTouch()
-  const tip=skillTip(g,$('#dock'),casts,upgrades,shadow)
+  const tip=skillTip(g,$('#dock'),casts,upgrades,shadow,basic)
   let bindings
   function syncButtons(){
     bindings=matchKeys(settings)
@@ -844,9 +845,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const labels=new Map([[basic,'Space'],[$('#shop'),'B'],[$('#score'),'Tab'],[shadow,'T']])
   for(const [button,key] of labels)if(button)button.dataset.key=key
   syncButtons()
-  const attackHint='Hold left click or Space to attack · Shift + Space for heroes only · Shift-click to lock'
-  basic.title=attackHint
-  basic.setAttribute('aria-keyshortcuts','Space Shift+Space')
+  basic.setAttribute('aria-keyshortcuts','Space Shift+Space F4')
   let shownForm=0
   const spearIcons=pick.id===538?spearForms.map((form,i)=>{
     if(!form)return null
@@ -878,6 +877,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     if(paused)return
     const k=actionKey(e,settings)
+    if(!recapOpen()&&picker.hidden&&!calls.open&&aimOwner==null&&!contacts.size&&p.hp&&tip.key(k,e.repeat)){
+      if(k==='f4'){showDesktop();statuses.close()}
+      e.preventDefault()
+      return
+    }
     if(!recapOpen()&&picker.hidden&&!calls.open&&aimOwner==null&&statuses.key(k,e.repeat)){
       e.preventDefault()
       return
@@ -1334,7 +1338,6 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         basic.style.backgroundImage=form?'url("'+spearIcons[count].src+'")':''
         basic.classList.toggle('empowered',!!form)
         basic.setAttribute('aria-label',form?'Attack · '+form.name:'Attack')
-        basic.title=form?form.name+' · '+attackHint:attackHint
       }
     }
     if(pick.id===152){
@@ -1343,7 +1346,6 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         shownForm=count
         basic.classList.toggle('empowered',ready)
         basic.setAttribute('aria-label',ready?'Attack · Three icicles':'Attack')
-        basic.title=ready?'Three icicles · '+attackHint:attackHint
       }
     }
     cooldownRing(recovery,p.recoveryReady-g.time,recoveryCooldown)
