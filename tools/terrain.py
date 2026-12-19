@@ -145,6 +145,24 @@ def terrain_texture(file,name,key):
         image=astc(raw,w,h,(block,block))
     return image.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
 
+def export_water():
+    # BakedWaterNoise is the only 256² RGB24 mip chain in builtin/0.
+    # The DB pads its last byte. Check the mip relationship before export.
+    file='terrain/water-normal.webp'
+    ident=6746563121646821993
+    tex=asset(ident).read()
+    assert (tex.m_Name,tex.m_TextureFormat,tex.m_MipCount)==('BakedWaterNoise',3,9)
+    w,h=tex.m_Width,tex.m_Height
+    raw=source(file,'5850214b0a391e38')
+    assert len(raw)==tex.m_StreamData.size+1
+    pixels=np.frombuffer(raw,np.uint8)
+    base=pixels[:w*h*3].reshape(h,w,3)
+    small=pixels[w*h*3:w*h*15//4].reshape(h//2,w//2,3)
+    assert np.abs(base.reshape(h//2,2,w//2,2,3).mean((1,3))-small).mean()<0.5
+    sources[file].update(width=w,height=h,format=tex.m_TextureFormat,texture='object:'+str(ident))
+    # Normal components vary by only a few byte values around neutral.
+    Image.fromarray(base).transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file,lossless=True)
+
 def save_terrain():
     dest=out/'terrain'
     dest.mkdir(exist_ok=True)
@@ -194,6 +212,7 @@ def save_terrain():
             stream.write(packed.astype('<i2').tobytes())
             stream.write(indices.astype('<u2').tobytes())
     (dest/'scene.json').write_text(json.dumps(batches,indent=2)+'\n')
+    export_water()
     (out/'sources.json').write_text(json.dumps(sources,indent=2)+'\n')
 
 if __name__=='__main__':

@@ -13020,5 +13020,17 @@
       522,
       352
     ]
+  },
+  "object:6746563121646821993": {
+    "key": "a14a31a553ca3e14",
+    "sha256": "6470692f9dffc45bf55880a435d01fcd0d395b0d72528276222a3caa137707fe"
+  },
+  "terrain/water-normal.webp": {
+    "key": "5850214b0a391e38",
+    "sha256": "f627a93d3284d0334642f8d1f58e7b07faa8faa63e27510adf6c12a4f2399ad0",
+    "width": 256,
+    "height": 256,
+    "format": 3,
+    "texture": "object:6746563121646821993"
   }
 }
