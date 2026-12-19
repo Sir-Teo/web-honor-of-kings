@@ -67,3 +67,86 @@ test('tower shots, colored shield transitions and destruction use local APK even
     }
   }
 })
+
+function encounter(id,d=3){
+  const cues=[]
+  const g=new Match(heroes.find(h=>h.id===id),{},key=>cues.push(key))
+  const u=g.player,e=g.heroes[5]
+  Object.assign(u,{x:50,y:50,ranks:[1,1,1]})
+  Object.assign(e,{x:50+d,y:50,hp:50000,max:50000,hero:heroes[0]})
+  g.wave=Infinity;g.bot=g.defend=()=>{}
+  function advance(frames){
+    for(let i=0;i<frames;i++)g.tick(1/30)
+    for(const key of cues)assert.ok(manifest[key],key)
+  }
+  return {g,u,e,cues,advance}
+}
+
+test('Moonslash plays each impact once across a group and stays silent on a miss',()=>{
+  const {g,u,cues,advance}=encounter(538)
+  g.add(1,'minion',{x:53,y:50},2000,0,1)
+  g.cast(u,0,{x:1,y:0})
+  advance(12)
+  assert.deepEqual(cues,['538-0','538-cut','538-return'])
+  u.cd[0]=0
+  g.cast(u,0,{x:-1,y:0})
+  advance(12)
+  assert.equal(cues.length,4)
+})
+
+test('a blocked skill only plays the cast, and a sustained beam limits repeat hits',()=>{
+  const {g,u,e,cues,advance}=encounter(142)
+  e.invulnerable=1
+  g.cast(u,0,{x:1,y:0})
+  advance(33)
+  assert.deepEqual(cues,['142-0'])
+  g.cast(u,2,{x:1,y:0})
+  advance(63)
+  assert.equal(cues.filter(key=>key==='142-beam').length,4)
+})
+
+test('Devara uses separate close and ranged attacks and misses a retreating target',()=>{
+  for(const d of [2,7]){
+    const {g,u,e,cues,advance}=encounter(537,d)
+    g.attack(u,e)
+    assert.deepEqual(cues,[d===2?'537-close':'537-attack'])
+    advance(21)
+    assert.equal(cues[1],d===2?'537-close-hit':'537-hit')
+  }
+  const {g,u,e,cues,advance}=encounter(537,2)
+  g.attack(u,e)
+  e.x+=6
+  advance(21)
+  assert.deepEqual(cues,['537-close'])
+})
+
+test('pit and buff impacts require contact and respect vision',()=>{
+  const {g,u,e,cues}=encounter(166)
+  e.hiddenUntil=5
+  for(const monster of [...g.bosses,...g.camps.filter(m=>['azure','crimson'].includes(m.buff))]){
+    monster.hp=monster.max
+    g.time+=.3
+    const n=cues.length
+    g.monsterHit(monster,e,50)
+    assert.equal(cues.length,n)
+    g.monsterHit(monster,u,50)
+    assert.equal(cues.at(-1),monster.buff+'-impact')
+    if(monster.boss){
+      g.monsterHit(monster,u,50,true)
+      assert.equal(cues.at(-1),monster.buff+'-smash')
+    }
+  }
+  for(const key of cues)assert.ok(manifest[key],key)
+})
+
+test('a shielded contact plays an impact even when no HP is lost',()=>{
+  const {g,u,e,cues,advance}=encounter(538)
+  const hp=e.hp
+  e.shield=5000
+  e.shieldUntil=5
+  g.cast(u,0,{x:1,y:0})
+  advance(12)
+  assert.equal(e.hp,hp)
+  assert.ok(e.shield<5000)
+  assert.deepEqual(cues,['538-0','538-cut','538-return'])
+})

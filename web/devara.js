@@ -1,7 +1,8 @@
+import {contact} from './impact-audio.js'
 import {basicHit} from './weapons.js'
 import {thunderClips} from './heroes.js'
 import {shape} from './aim.js'
-import {dist,restore} from './kits.js'
+import {dist,restore,shieldTotal} from './kits.js'
 import {open,travel} from './nav.js'
 import {destination} from './lu-bu.js'
 
@@ -54,6 +55,7 @@ export function advanceThunderAttack(g,u){
   }
   if(enhanced||melee)g.effect('fist',start,v,'#9ffaff',.22,enhanced?3:1.85)
   if(unit(v)&&(legacy||melee))resolve(u,legacy?2:1)
+  const hp=v.hp,shield=shieldTotal(v,g.time)
   if(enhanced){
     u.thunderHit=0;u.range=u.hero.range
     restore(g,u,enhancedHeal(u))
@@ -62,6 +64,7 @@ export function advanceThunderAttack(g,u){
       g.hurt(u,e,damage*(melee||e===v?1:.75),true,false,!melee,'Wish of the Living')
   }
   basicHit(g,u,v,roll,power,false,false,enhanced&&!melee)
+  if(v.hp<hp||shieldTotal(v,g.time)<shield)contact(g,v,melee?'537-close-hit':'537-hit')
   if(legacy&&!melee&&unit(v)){
     const seen=new Set([v])
     function chain(source){
@@ -152,6 +155,7 @@ export function advanceJudgment(g,dt){
       p.detonate=g.time+.35
     }
     if(g.time<p.detonate)return true
+    g.cue(p,'537-blast')
     g.effect('thunder',p,p,'#8fdaff',.36,4)
     for(const e of g.enemies(p.u,4,p)){
       if(!unit(e)||!p.hit(e,1,.35,0,false,p.power)||!e.hp||e.indomitable>g.time)continue

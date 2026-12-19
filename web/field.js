@@ -83,6 +83,8 @@ async function prop(key,skin=key){
   return new T.Mesh(g,new T.MeshBasicMaterial({map,side:T.DoubleSide}))
 }
 
+export const crystalStart=4.05
+
 export async function field(root,game,report=()=>{},heroReady=()=>{}){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const canvas=root.querySelector('#world'),overlay=root.querySelector('#overlay')
@@ -424,7 +426,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       crystal.position.set(base.x,.08,base.y)
       crystal.rotation.y=Math.atan2(base.face.x,base.face.y)
       // The break occurs at frame 150. Enter during the last second of wind-up.
-      animate(crystal,crystal.dead,4.05+ending,false,true)
+      animate(crystal,crystal.dead,crystalStart+ending,false,true)
     }
     hidden.clear()
     for(const u of game.units)if(!u.hp||game.concealed(u,player.team))hidden.add(u)

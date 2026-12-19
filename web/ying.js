@@ -1,5 +1,6 @@
+import {contact} from './impact-audio.js'
 import {basicHit} from './weapons.js'
-import {restore} from './kits.js'
+import {restore,shieldTotal} from './kits.js'
 import {open} from './nav.js'
 
 export const spearDamage=(rank,bonus)=>180+36*rank+.6*bonus
@@ -68,7 +69,9 @@ export function spearAttack(g,u,target){
         u.critCharge=(u.critCharge||0)+u.bonus.crit
         if(u.critCharge>=100){damage*=2+(u.bonus.critDamage||0)/100;u.critCharge-=100}
       }
+      const hp=e.hp,shield=shieldTotal(e,g.time)
       const dealt=basicHit(g,u,e,roll,damage)
+      if(n>1&&(e.hp<hp||shieldTotal(e,g.time)<shield))contact(g,e,'538-spear'+n+'-hit')
       if(n===2&&!healed&&dealt>0&&e.kind!=='tower'&&e.kind!=='base'){
         restore(g,u,35*level+.12*u.atk)
         healed=true

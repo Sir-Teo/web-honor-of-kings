@@ -101,13 +101,13 @@ export function riverTick(g,b,dt){
   if(b.monsterStrike&&t>=b.monsterStrike.at){
     const {v,life,damage}=b.monsterStrike
     b.monsterStrike=null
-    if(v.hp&&v.life===life&&dist(b,v)<=b.range)g.hurt(b,v,damage)
+    if(v.hp&&v.life===life&&dist(b,v)<=b.range)g.monsterHit(b,v,damage)
   }
   const zone=b.impact
   if(zone&&!zone.hit&&t>=zone.at){
     zone.hit=true
     for(const v of g.heroes)if(v.hp&&dist(v,zone)<=zone.radius){
-      g.hurt(b,v,1.8*b.atk,false,false,false,'Slam')
+      g.monsterHit(b,v,1.8*b.atk,true)
       if(v.hp&&!(v.indomitable>t||v.invulnerable>t))disable(g,b,v,t+(storm?1:.8)*controlDuration(v,t))
     }
   }

@@ -32,7 +32,7 @@ import {activateRoam,roamCooldown,roamDuration} from './roaming.js'
 import {laneNames,summon,onPath} from './shadow.js'
 import {Match,unit,recoveryCooldown} from './game.js'
 import {recallDuration,recallProgress} from './recall.js'
-import {field} from './field.js'
+import {field,crystalStart} from './field.js'
 import {art,skillIcon} from './heroes.js'
 
 export async function start(root,dialog,pick,leave,common,pool,home){
@@ -480,7 +480,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   window.addEventListener('keydown',e=>{
     if(endingAt!==null&&!e.repeat&&['Escape','Enter',' '].includes(e.key)){
       e.preventDefault()
-      results()
+      results(true)
       return
     }
     if(paused||e.metaKey||e.ctrlKey||e.altKey)return
@@ -591,7 +591,8 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     vote.lastElementChild.value=v.failedAt!=null?0:Math.max(0,voteDuration-g.time+v.start)
   }
   let nextHud=0,endingAt=null
-  function results(){
+  function results(skipped=false){
+    if(skipped)stopSounds()
     endingAt=null
     $('#skipEnding')?.remove()
     showScores()
@@ -605,9 +606,10 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(dialog.open)dialog.close()
     if(!view.canFinish||matchMedia('(prefers-reduced-motion: reduce)').matches)return results()
     endingAt=now
+    sound('crystal-break',.35,signal,crystalStart,true)
     root.classList.add('ending')
     root.insertAdjacentHTML('beforeend','<button id="skipEnding">Skip ›</button>')
-    $('#skipEnding').onclick=results
+    $('#skipEnding').onclick=()=>results(true)
     $('#skipEnding').focus()
     view.render(0)
   }

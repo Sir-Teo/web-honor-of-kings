@@ -21,7 +21,7 @@ export function soundEnabled(value){
   enabled=value
   if(!enabled)stopSounds()
 }
-export async function sound(key,volume=.35,signal,offset=0){
+export async function sound(key,volume=.35,signal,offset=0,sync=false){
   if(!enabled||!context||document.hidden)return
   const now=performance.now()
   if(now-(last.get(key)??-Infinity)<120)return
@@ -36,6 +36,9 @@ export async function sound(key,volume=.35,signal,offset=0){
     }
     const buffer=await buffers.get(key)
     if(signal?.aborted||token!==epoch||document.hidden||context.state!=='running')return
+    // A late crystal download should still match the camera's frame.
+    if(sync)offset+=(performance.now()-now)/1000
+    if(offset>=buffer.duration)return
     const node=context.createBufferSource(),gain=context.createGain()
     gain.gain.value=volume
     node.buffer=buffer

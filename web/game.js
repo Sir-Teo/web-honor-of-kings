@@ -1,3 +1,4 @@
+import {contact,skillContact} from './impact-audio.js'
 import {recordLoss} from './health-loss.js'
 import {primedAttack,rotation,inPosition,jungleThreat} from './bot-combat.js'
 import {breakStealth,traceTick,tempestBonus,damageTaken,gearHit} from './item-effects.js'
@@ -773,7 +774,8 @@ export class Match{
     }
     if(u.hero?.id===538&&spearCount(u,t))return spearAttack(this,u,v)
     if(u.kind==='tower')this.cue(u,'tower-attack')
-    if(u.hero||u.buff&&!u.wild)this.cue(u,(u.buff||u.hero.id)+'-attack')
+    if(u.hero?.id===537&&dist(u,v)<=3.6)this.cue(u,'537-close')
+    else if(u.hero||u.buff&&!u.wild)this.cue(u,(u.buff||u.hero.id)+'-attack')
     if(u.hero?.id===153){
       this.reveal(u)
       if(u.shadowSpeed>t){
@@ -1066,7 +1068,12 @@ export class Match{
         u.blaze=u.blazeUntil>this.time?Math.min(10,u.blaze+1):1
         u.blazeUntil=this.time+3
       }
-      if(damage>0)this.hurt(u,e,damage,magic||u.hero.role==='Mage'||u.hero.role==='Support'||id===537||(id===169&&i===1),pure,secondary,u.hero.skills[i][0])
+      if(damage>0){
+        const hp=e.hp,shield=shieldTotal(e,this.time)
+        this.hurt(u,e,damage,magic||u.hero.role==='Mage'||u.hero.role==='Support'||id===537||(id===169&&i===1),pure,secondary,u.hero.skills[i][0])
+        if(this.onSound&&(e.hp<hp||shieldTotal(e,this.time)<shield))
+          contact(this,e,skillContact(id,i,bonusCast,this.time-t,stun))
+      }
       if((id===152||id===112)&&!i)e.revealed=this.time+2
       if(id===106)u.breeze=Math.max(u.breeze||0,this.time+2)
       return true
@@ -1190,7 +1197,7 @@ export class Match{
         u.face=dir(u,v)
         if(t<at)return
         u.monsterStrike=null
-        if(dist(u,v)<=u.range)this.hurt(u,v,damage)
+        if(dist(u,v)<=u.range)this.monsterHit(u,v,damage)
         return
       }
     }
@@ -1202,6 +1209,12 @@ export class Match{
       if(dist(u,enemy)<=u.range)this.attack(u,enemy)
       else this.walk(u,dir(u,waypoint(u,enemy)),dt)
     }
+  }
+  monsterHit(u,v,damage,slam=false){
+    const hp=v.hp,shield=shieldTotal(v,this.time)
+    this.hurt(u,v,damage,false,false,false,slam?'Slam':'Basic attack')
+    if((u.buff==='azure'||u.buff==='crimson'||u.buff==='tyrant'||u.buff==='overlord')&&
+      (v.hp<hp||shieldTotal(v,this.time)<shield))contact(this,v,u.buff+(slam?'-smash':'-impact'))
   }
   bot(u,dt){
     if(u.hero?.id===129&&(u.stun>this.time||u.silence>this.time)){
@@ -1400,6 +1413,7 @@ export class Match{
         if(s.ramHits!=null)heavyImpact(this,s.u,v,s.ramHits)
         this.hurt(s.u,v,s.damage,!!s.ice,false,s.secondary,s.hammer?s.u.hero.skills[0][0]:s.yuBolt?s.u.hero.skills[2][0]:undefined,s.critical)
         const landed=before>v.hp||shield>shieldTotal(v,t)
+        if(landed&&(s.u.hero?.id===142||s.u.hero?.id===538))contact(this,v,s.u.hero.id+'-hit')
         if(landed&&s.staffMark&&v.mark===s.staffMark&&s.staffMark.left)s.staffMark.left--
         if(s.roll&&landed)weaponHit(this,s.u,v,s.roll)
         if(s.meleeAt!=null&&landed&&!this.concealed(v,this.player.team)){

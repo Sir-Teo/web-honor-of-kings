@@ -267,7 +267,9 @@ All item icons come from APK textures. The [item ID and stat reference](https://
 
 ## Sound effects
 
-Web Audio starts on user interaction and loads individual clips on demand. The 82 clips include tower shots, impacts, shields, destruction and healing, river bosses, nine common skills, UI feedback, gold, respawn, golems and combat sounds for Angela, Hou Yi, Lian Po, Ying, Garuda and Devara. Angela uses events labeled MeiLin in the package. This association and the use of the mission-clear effect for victory are provisional. No replacement sounds are synthesized for missing events. The current mix uses one sample per event and limits the number of concurrent sounds to eight.
+Web Audio starts on user interaction and loads individual clips on demand. The 111 clips include tower shots, impacts, shields, destruction and healing, river bosses, nine common skills, UI feedback, gold, respawn, golems and combat sounds for Angela, Hou Yi, Lian Po, Ying, Garuda and Devara. Angela uses events labeled MeiLin in the package. This association and the use of the mission-clear effect for victory are provisional. No replacement sounds are synthesized for missing events. The current mix uses one sample per event and limits the number of concurrent sounds to eight.
+
+Ying, Angela, Lian Po and Devara use separate impact sounds on selected attacks and skills. Azure and Crimson Golems, Tyrant and Overlord have contact cues. A hit that consumes a shield can still be heard. Misses and hidden targets skip the new contact sounds. The browser groups simultaneous impacts and spaces out repeated beam sounds. These timings and the distinction between Devara’s melee and ranged events are inferred. Crystal destruction starts `Play_JiDi_Dead` at the same offset as the model animation. Skipping the sequence stops the clip. Run `node tests/destruction.cjs` and `node tests/audio.cjs` for playback checks.
 
 ## Current fidelity
 

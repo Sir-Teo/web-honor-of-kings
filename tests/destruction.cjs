@@ -18,6 +18,13 @@ async function run(){
           .replace('renderer.render(scene,camera)','window.models=models;window.crystal=props["crystal"+(1-game.winner)];window.rendered=ending;renderer.render(scene,camera)')
         await route.fulfill({response,body})
       })
+      await p.addInitScript(()=>{
+        const proto=AudioBufferSourceNode.prototype,play=proto.start
+        proto.start=function(...args){
+          if(args[1]>=4.05)window.breakOffset=args[1]
+          return play.apply(this,args)
+        }
+      })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await p.evaluate(async()=>{
@@ -46,6 +53,7 @@ async function run(){
       },team)
       if(!reduced){
         await p.waitForSelector('#skipEnding')
+        await p.waitForFunction(()=>window.breakOffset>=4.05&&window.breakOffset<6.7)
         const at=await p.evaluate(()=>game.time)
         assert.equal(await p.evaluate(()=>crystal.name),'crystal'+team)
         for(const phase of [.72,1.02,1.32,2.32]){
@@ -59,6 +67,7 @@ async function run(){
       }
       await p.waitForSelector('#lobby')
       assert.equal(await p.locator('#skipEnding').count(),0)
+      if(reduced)assert.equal(await p.evaluate(()=>window.breakOffset),undefined)
       assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('hok.history.v1')).length),1)
       assert.deepEqual(errors,[])
       console.log(width,height,'Tower ruin, crystal and results OK')
