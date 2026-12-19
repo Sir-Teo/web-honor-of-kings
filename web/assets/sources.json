@@ -3239,6 +3239,118 @@
     "key": "f7b391f94547cfd4",
     "sha256": "822608831a32a38454f7a7d74c6e44cf5cc1e2a00944fdccb9029cabb1a373bd"
   },
+  "luban/scan/Mesh": {
+    "key": "b74efc95053680c7",
+    "sha256": "d6d449a264c4de6799bbb6b078989229f593499e66a14f2634e1b04b4fe8bea8"
+  },
+  "luban/scan/Material": {
+    "key": "8dcc5fe7ffd6bd7d",
+    "sha256": "6cc8a204d8c1ef9a958608c1d689b6ec9852de58d026f9641c3042890a155b92"
+  },
+  "luban/scan/Texture2D": {
+    "key": "6c98d4bbbef05d20",
+    "sha256": "13b3bc7638b46df0fe3acdadc7ac6ac685276d875f01d09d8417937d37b087a0"
+  },
+  "luban/scan/prefab": {
+    "key": "eb2f396ed9cb407c",
+    "sha256": "c426e4dec24d9967f904994c5a84ccc45d17acdd25972a22a28da95f1d094f0f"
+  },
+  "luban/beacon/Mesh": {
+    "key": "7f47f162cd8624f0",
+    "sha256": "dbd806895092f239ce81cb166fdbe4b54131c70da76f118f3da74c88947a51a4"
+  },
+  "luban/beacon/Material": {
+    "key": "726341e2e03f38ca",
+    "sha256": "b7b46bdf1a538e640ab5c8df094aa2898a8d0bb084be50ae8dd4265eee7d9148"
+  },
+  "luban/beacon/Texture2D": {
+    "key": "9fa3ef7b2d74fe42",
+    "sha256": "144829851c5888bc2a09e8a38061a2c251a2a33a983864ca5469b3d39be7044c"
+  },
+  "luban/beacon/prefab": {
+    "key": "eb2f396ed9cb407c",
+    "sha256": "c426e4dec24d9967f904994c5a84ccc45d17acdd25972a22a28da95f1d094f0f"
+  },
+  "luban/blast/Mesh": {
+    "key": "436d175e71ba16a9",
+    "sha256": "339f5b90fc2eb08f576a683ce06243483d6b009d06b81e9f8244aafc01f60192"
+  },
+  "luban/blast/Material": {
+    "key": "2501e396576da54f",
+    "sha256": "c1b24804db09dca2772c8fa15fe026f499454e38670cdf14629c2939414afec0"
+  },
+  "luban/blast/Texture2D": {
+    "key": "7f5f8aaecd9aa495",
+    "sha256": "792392337c715798ae2d8bcf6d631c4cd2297a386ac3e94c4eff99d549421f2f"
+  },
+  "luban/blast/prefab": {
+    "key": "daac241008be0879",
+    "sha256": "6427bb76661475c1ac8a7087cd335131f5d20d6f7ac12aed96199db4c68b36d4"
+  },
+  "luban/plume/Mesh": {
+    "key": "b350ce56810c3537",
+    "sha256": "10689a61bdae1168360a882a8f20f0a7fccecd69e62d9c4e17b08e62be2a1739"
+  },
+  "luban/plume/Material": {
+    "key": "31f4ccadc3dfcb72",
+    "sha256": "d8d5f19341bd553d1d3047ed47cabe2f1b17c17c88afa54ab3db454d39da6d06"
+  },
+  "luban/plume/Texture2D": {
+    "key": "c207cae5d0e3ce58",
+    "sha256": "ad4efd4785abbdd9ae9d11815dcd8ef69bc4dead08cb3309899958ec240abac2"
+  },
+  "luban/plume/prefab": {
+    "key": "daac241008be0879",
+    "sha256": "6427bb76661475c1ac8a7087cd335131f5d20d6f7ac12aed96199db4c68b36d4"
+  },
+  "luban/warning/Mesh": {
+    "key": "1ae0c4a2487c75e6",
+    "sha256": "6d985697749ce2ad509f23b696ed1961041d3b67beb0b18a02d92edb87c948e7"
+  },
+  "luban/warning/Material": {
+    "key": "d7e0bf6ee5125c31",
+    "sha256": "bb52aec07f5d8acdb276081568744ec76d60bae8f5d897b5d079e2cda9fe3400"
+  },
+  "luban/warning/Texture2D": {
+    "key": "e9700ecd9bdd73fa",
+    "sha256": "8034c7ade88e8c78b24c53a7a7d75eab97aad44042b4907707e66f6a0c37e167"
+  },
+  "luban/warning/prefab": {
+    "key": "cc6f6f435e694373",
+    "sha256": "83fdaafe8d5d62400fc6a9fb0ac1d88d9ff53e9593864e663ff489a23363f9ae"
+  },
+  "luban/fragments/Mesh": {
+    "key": "ccc227af5e882bca",
+    "sha256": "5122c1f55378d9bc38aa04e7efb80269091ab94af634e537c74b80529c81f08c"
+  },
+  "luban/fragments/Material": {
+    "key": "44274d6c16d937d2",
+    "sha256": "a790d1b53f1894abc9a742672f5ebea6d6612394ebdb5d4e5bf097e02e66fba5"
+  },
+  "luban/fragments/Texture2D": {
+    "key": "fcafb369eecaa863",
+    "sha256": "821976a92d27bba1418c965fe11d0b877d8247569d0133ae2dc4f44c41a9b6f2"
+  },
+  "luban/fragments/prefab": {
+    "key": "cc6f6f435e694373",
+    "sha256": "83fdaafe8d5d62400fc6a9fb0ac1d88d9ff53e9593864e663ff489a23363f9ae"
+  },
+  "luban/rim/Mesh": {
+    "key": "4e2000e91c5db243",
+    "sha256": "5b5729ee109f6babb8b01b296eafd7d4c6a773fe6e4b07282b55a612481c6602"
+  },
+  "luban/rim/Material": {
+    "key": "992d433aabde4183",
+    "sha256": "90fc7dabcd17d4f3628d27856b552ce107bb9cb5aaa1823f2b0d991fe55d6e5f"
+  },
+  "luban/rim/Texture2D": {
+    "key": "8b986f5079e9d9fc",
+    "sha256": "aa096de25e7d278d3ef451c7ddb3c77aee27c122a72fd68aec3d0b3c28747e60"
+  },
+  "luban/rim/prefab": {
+    "key": "cc6f6f435e694373",
+    "sha256": "83fdaafe8d5d62400fc6a9fb0ac1d88d9ff53e9593864e663ff489a23363f9ae"
+  },
   "luban/rails/Mesh": {
     "key": "4425b1b71661a832",
     "sha256": "361ad1572b50ba4c0e575368c1d62b1d4d7379d42aff6c716e1b997407b08825"
