@@ -70,26 +70,78 @@ function skillPanel(panel,u){
       <dl>${summary(bonuses(u.arcana)).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`:''}</div>`
 }
 
-export function heroReport(g,player,slot){
+function buildPanel(panel,u,time){
+  const log=u.buildLog
+  if(!log?.length){
+    panel.innerHTML='<p>'+(log?'No equipment changes yet.':'This match was saved before build history was available.')+'</p>'
+    return
+  }
+  const actions={buy:'Purchased',sell:'Sold',upgrade:'Upgraded',swap:'Exchanged',convert:'Converted'}
+  const icon=i=>`<img src="${items[i].icon}" alt="${items[i].name}" title="${items[i].name}">`
+  const events=log.slice().reverse()
+  const portrait=matchMedia('(max-width:650px) and (orientation:portrait)')
+  panel.innerHTML=`<div class="buildEvents" aria-label="Equipment changes, newest first">
+    ${events.map(e=>`<button>
+      <time>${time(e.at)}</time>${icon(e.item)}
+      <span><small>${actions[e.action]}</small>${items[e.item].name}</span>
+      <b class="${e.gold>0?'refund':''}">${e.gold?(e.gold>0?'+':'−')+amount(Math.abs(e.gold)):'Free'}</b>
+    </button>`).join('')}
+  </div><div class="buildAfter" aria-live="polite"></div>`
+  const buttons=[...panel.querySelectorAll('button')],detail=panel.querySelector('.buildAfter')
+  function select(i){
+    const e=events[i]
+    buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+    const spent=log.slice(0,log.length-i).reduce((total,entry)=>total-entry.gold,0)
+    detail.innerHTML=`<h3>Inventory at ${time(e.at)}</h3>
+      <div class="buildSlots">${e.bag.map(j=>`<button>${icon(j)}</button>`).join('')}${'<i></i>'.repeat(6-e.bag.length)}</div>
+      <div class="buildCost">Net gold spent <b>${amount(spent)}</b></div>
+      ${e.used.length?`<p>${e.action==='upgrade'?'Components':'Replaced'} · ${e.used.map(j=>items[j].name).join(' + ')}</p>`:''}
+      <details class="buildNote"><summary></summary><p></p></details>`
+    const note=detail.querySelector('details')
+    const slots=detail.querySelectorAll('button')
+    function inspect(item,slot){
+      slots.forEach((b,j)=>b.setAttribute('aria-pressed',slot===j))
+      note.querySelector('summary').textContent=items[item].name
+      note.querySelector('p').textContent=items[item].note
+      note.open=slot!=null||!portrait.matches
+      if(slot!=null)note.scrollIntoView({block:'nearest'})
+    }
+    slots.forEach((b,j)=>b.onclick=()=>inspect(e.bag[j],j))
+    inspect(e.item)
+    detail.scrollTop=0
+  }
+  buttons.forEach((button,i)=>button.onclick=()=>select(i))
+  select(0)
+  return delta=>{
+    const current=buttons.findIndex(b=>b.getAttribute('aria-pressed')==='true')
+    const next=Math.max(0,Math.min(events.length-1,current+delta))
+    select(next)
+    buttons[next].focus()
+  }
+}
+
+export function heroReport(g,player,slot,time){
   const dialog=document.createElement('dialog')
   dialog.className='heroReport'
   dialog.setAttribute('aria-label','Hero report')
   document.body.append(dialog)
   dialog.innerHTML=`<header><button aria-label="Previous hero">‹</button><img alt=""><div></div>
     <button aria-label="Next hero">›</button><button aria-label="Close hero report">×</button></header>
-    <nav><button>Damage</button><button>Equipment</button><button>Skills &amp; Arcana</button></nav><section></section>`
+    <nav><button>Damage</button><button>Equipment</button><button>Skills &amp; Arcana</button><button>Build</button></nav><section></section>`
   const [prev,next,close]=dialog.querySelectorAll('header button')
   const tabs=[...dialog.querySelectorAll('nav button')],panel=dialog.querySelector('section')
-  let index=g.heroes.indexOf(player),tab=slot==null?0:1
+  let stepBuild,index=g.heroes.indexOf(player),tab=slot==null?0:1
   function render(){
     const u=g.heroes[index]
     dialog.querySelector('header img').src=art(u.hero)
     dialog.querySelector('header div').innerHTML=`<b>${u.hero.name}</b> · Lv. ${u.level}<small>${u.team?'Red':'Blue'} · ${u.hero.lane} · ${u.kills}/${u.deaths}/${u.assists}</small>`
     tabs.forEach((b,i)=>b.setAttribute('aria-pressed',tab===i))
-    panel.className=['matchups','matchEquipment','abilityList'][tab]
+    stepBuild=null
+    panel.className=['matchups','matchEquipment','abilityList','matchBuild'][tab]
     if(tab===0)damagePanel(panel,g,u)
     if(tab===1)equipmentPanel(panel,u,slot)
     if(tab===2)skillPanel(panel,u)
+    if(tab===3)stepBuild=buildPanel(panel,u,time)
     panel.scrollTop=0
     slot=undefined
   }
@@ -100,6 +152,10 @@ export function heroReport(g,player,slot){
   tabs.forEach((b,i)=>b.onclick=()=>{tab=i;render()})
   dialog.onkeydown=e=>{
     if(e.altKey||e.ctrlKey||e.metaKey)return
+    if(stepBuild&&(e.key==='ArrowUp'||e.key==='ArrowDown')){
+      e.preventDefault()
+      stepBuild(e.key==='ArrowUp'?-1:1)
+    }
     if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
       e.preventDefault()
       turn(e.key==='ArrowLeft'?-1:1)

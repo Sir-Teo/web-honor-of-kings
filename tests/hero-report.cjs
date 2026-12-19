@@ -34,9 +34,11 @@ async function run(){
       await press('.confirm button')
       await p.waitForSelector('#score b')
       await p.evaluate(async()=>{
-        const {indexOf}=await import('./equipment.js')
+        const {indexOf,sell}=await import('./equipment.js')
         const u=game.player,v=game.heroes[5]
         u.gold=30000
+        for(const id of [1111,1111,1121])game.buy(u,indexOf(id))
+        sell(u,0)
         for(const id of [1421,1131,1132,1325,1323,1136])game.buy(u,indexOf(id))
         game.hurt(u,v,230)
         game.hurt(u,v,500,true)
@@ -64,6 +66,27 @@ async function run(){
       assert.match(await p.innerText('.abilityList'),/Arcana/)
       const skills=await p.innerText('.abilityList')
       await check('skills')
+      const build='.heroReport nav button:nth-child(4)'
+      await press(build)
+      const events=await p.innerText('.buildEvents')
+      assert.equal(await p.locator('.buildSlots img').count(),6)
+      assert.match(events,/Sold/)
+      await check('build')
+      await press('.buildSlots button:nth-child(2)')
+      assert.equal(await p.innerText('.buildNote summary'),'Star Breaker')
+      assert.ok(await p.isVisible('.buildNote p'))
+      await check('pastItem')
+      if(!hasTouch){
+        await p.keyboard.press('ArrowDown')
+        assert.equal(await p.locator('.buildSlots img').count(),5)
+      }
+      await press('.buildEvents button:nth-child(8)')
+      assert.match(await p.innerText('.buildAfter'),/Iron Sword \+ Iron Sword/)
+      assert.equal(await p.innerText('.buildCost b'),'850')
+      await check('upgrade')
+      await press('.buildEvents button:nth-child(7)')
+      assert.equal(await p.innerText('.buildCost b'),'340')
+      assert.equal(await p.locator('.buildSlots img').count(),0)
       await close()
       await press('[data-panel="1"]')
       await press('.board .you .identity')
@@ -83,12 +106,15 @@ async function run(){
       assert.equal(await p.innerText('.damageSplit'),original)
       await press('.heroReport nav button:nth-child(3)')
       assert.equal(await p.innerText('.abilityList'),skills)
+      await press(build)
+      assert.equal(await p.innerText('.buildEvents'),events)
       await close()
       await press('#backHistory')
       if(!hasTouch){
         await p.evaluate(()=>{
           const key='hok.history.v1',r=JSON.parse(localStorage.getItem(key))
           for(const u of r[0].heroes){
+            delete u.buildLog
             delete u.damageTo
             delete u.arcana
             delete u.common
@@ -101,6 +127,8 @@ async function run(){
         await press('.matchRow')
         await press('.board .you .identity')
         assert.match(await p.innerText('.duels'),/before opponent breakdowns/)
+        await press(build)
+        assert.match(await p.innerText('.matchBuild'),/before build history/)
         await close()
       }
       assert.deepEqual(errors,[])

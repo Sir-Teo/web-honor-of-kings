@@ -1531,3 +1531,28 @@ dialog:has(.teamPicker){width:min(920px,96vw);max-height:97dvh;padding:0;backgro
  .botHeading{margin-bottom:.2em}
  #botSpell{padding-block:.2em}
 }
+
+.heroReport section.matchBuild{height:min(25em,56dvh);min-height:0;align-items:stretch;overflow:hidden;grid-template-rows:minmax(0,1fr)}
+.buildEvents,.buildAfter{overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
+.buildEvents button{display:grid;grid-template-columns:3em 2.4em 1fr auto;align-items:center;gap:.55em;text-align:left;width:100%;border:0;border-bottom:1px solid #92bcdf29}
+.buildEvents button:focus-visible{outline:1px solid var(--gold);outline-offset:-2px}
+.buildEvents time,.buildEvents small{color:var(--pale);font-size:.85em}
+.buildEvents small{display:block}
+.buildEvents b,.buildAfter b{color:var(--gold);font-size:.9em}
+.buildEvents b.refund{color:#88efcc}
+.matchBuild img,.buildSlots i{display:block;width:100%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 1px #a2c1df66;background:#03142788}
+.buildAfter{padding:.7em;background:#06182c99}
+.buildSlots{display:grid;grid-template-columns:repeat(6,1fr);gap:.45em;margin:.8em 0}
+.buildCost{display:flex;justify-content:space-between;color:var(--pale);align-items:baseline}
+.heroReport .buildSlots button{padding:0;border:none;border-radius:50%;min-width:0}
+.buildSlots button[aria-pressed=true]{outline:2px solid var(--gold)}
+.buildNote summary{cursor:pointer;color:var(--gold);font-weight:bold}
+.buildNote{border-top:1px solid #92bcdf40;margin-top:.9em;padding-top:.9em}
+@media(max-width:650px) and (orientation:portrait){
+  .heroReport section.matchBuild{height:65dvh;grid-template-rows:auto minmax(0,1fr)}
+  .buildAfter{grid-row:1;max-height:27dvh}
+  .buildNote{margin-top:.35em;padding-top:.35em}
+  .buildSlots{margin:.5em 0}
+  .heroReport .buildAfter p{margin:.3em 0 0}
+  .heroReport nav button{font-size:.92em}
+}
