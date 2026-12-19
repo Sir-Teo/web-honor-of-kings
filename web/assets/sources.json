@@ -4043,6 +4043,118 @@
     "key": "4cc0c9b89e138919",
     "sha256": "83a19113d7873cf2fe691d21c32034664adfb669879112c292949d73c713bda6"
   },
+  "wuyan/dash/Mesh": {
+    "key": "af6573911d1f57bc",
+    "sha256": "3723451579ca8ab5529ee3038e06e2868accbc655f18991a467724aadc9c6f2a"
+  },
+  "wuyan/dash/Material": {
+    "key": "428e6f12504d820d",
+    "sha256": "bc6b5ac3b9978be8bea30931164d65b52fd6e07eb02d7cfd26e2bf2e10ece080"
+  },
+  "wuyan/dash/Texture2D": {
+    "key": "6e2e06a7bce98e78",
+    "sha256": "c89ee31b11c94048319ae331b8c7c58ec7fd920f2119cde67879b24580e4ec58"
+  },
+  "wuyan/dash/prefab": {
+    "key": "bf1a5e448d3ca651",
+    "sha256": "abdac2eec7beea061c0be7733e14e5c7c99d3b3223a942df3de1e8943fbfaf12"
+  },
+  "wuyan/rim/Mesh": {
+    "key": "64b92812f666825c",
+    "sha256": "d881c361c6421c4f93e9aa6495409e623ad3125b06d4eab5044ff75c9fd983ef"
+  },
+  "wuyan/rim/Material": {
+    "key": "5368de5d21c1ec91",
+    "sha256": "e6514d1c74d040045ccfa9b4266c375194f7ac40d18c515a038eabb3e8da278c"
+  },
+  "wuyan/rim/Texture2D": {
+    "key": "ccac973d9ebde5bb",
+    "sha256": "ec2c156e3d035486eb9017ffa173b402e49eff1105d3e7344eccf423eea7a4f7"
+  },
+  "wuyan/rim/prefab": {
+    "key": "ce80373a1ca25cb0",
+    "sha256": "384511fe6762e32a774940cfd2f88bb76d75776d5899a442db1d5f4a19f7f4c6"
+  },
+  "wuyan/warning/Mesh": {
+    "key": "07879bedf541a89c",
+    "sha256": "dec80d0569876b097e66de339a0abd88cbaae39636987c985974f8b772004be3"
+  },
+  "wuyan/warning/Material": {
+    "key": "f8a9465aeaaf12f7",
+    "sha256": "34802a3052bb98a5a480aff0b9ba99e7ebf280fe087aec9790cf8e306457a73f"
+  },
+  "wuyan/warning/Texture2D": {
+    "key": "ac31f42e3e03a1a8",
+    "sha256": "031cfced8ca5ae51b92eeef1ccc4d382a1317bcff2c617f90d9c77713d1a30f1"
+  },
+  "wuyan/warning/prefab": {
+    "key": "ce80373a1ca25cb0",
+    "sha256": "384511fe6762e32a774940cfd2f88bb76d75776d5899a442db1d5f4a19f7f4c6"
+  },
+  "wuyan/shock/Mesh": {
+    "key": "46dd083854cc92e8",
+    "sha256": "7a03d7f5f53b92c9d5e91a949f5a736cd565b4969e5c216f064f698e285b75ad"
+  },
+  "wuyan/shock/Material": {
+    "key": "a4f9b229b601b2ee",
+    "sha256": "02427b807a3b7dbfdccf1a9727d2b4241348d693fdfc5ee6826404fe10602aab"
+  },
+  "wuyan/shock/Texture2D": {
+    "key": "e035834e32f1371e",
+    "sha256": "c65837ce6ee17b26be5586cc6921d986b948062cf838a5d1412ef278d32e996c"
+  },
+  "wuyan/shock/prefab": {
+    "key": "b4162bdd262bd2bb",
+    "sha256": "c83efc2e0029b56f9fc81968d5b43f00df3de654aa4f9b0217981b976985e9ca"
+  },
+  "wuyan/ground/Mesh": {
+    "key": "8915454e7b183918",
+    "sha256": "dc5c14bcb061cdd03ee4e0f23de4deb24819c65eac14b54e88bc4fa2405b16b0"
+  },
+  "wuyan/ground/Material": {
+    "key": "a305bf44917d9b59",
+    "sha256": "242de63918607904efe7d9995772f81e3a6383e3dcc2e1a667317971c0edce9f"
+  },
+  "wuyan/ground/Texture2D": {
+    "key": "066ff524940619f1",
+    "sha256": "bc2d3ebff21b4388842fc216c0d6bb2ea1998a169d10a7c37d5d9cf7f78968cd"
+  },
+  "wuyan/ground/prefab": {
+    "key": "fea1051e2c53941f",
+    "sha256": "3344af646868a6aedd2f711736d9dbef4bdd29b74e2e1d91c6d32458d77e1028"
+  },
+  "wuyan/sweep/Mesh": {
+    "key": "94b84b0206684f41",
+    "sha256": "95c3ffa55b8977a741fe43146ed6e9e4c90bc59fe8e505eafb3c2985de61aab7"
+  },
+  "wuyan/sweep/Material": {
+    "key": "8110d9bdb34777d8",
+    "sha256": "dcca795fbb88e3474af95547c36bb72dbb3a444f8a9b2311e95bcb60d2306c49"
+  },
+  "wuyan/sweep/Texture2D": {
+    "key": "92bf3b37c076050d",
+    "sha256": "825b25f4ba2d70724ffb309434c0423932247d8150fddcc1e11d86bac98fe86a"
+  },
+  "wuyan/sweep/prefab": {
+    "key": "fea1051e2c53941f",
+    "sha256": "3344af646868a6aedd2f711736d9dbef4bdd29b74e2e1d91c6d32458d77e1028"
+  },
+  "wuyan/head/Mesh": {
+    "key": "acf562537e578082",
+    "sha256": "4197274708ec952e985b79acfdbdb81f54a29a0a0b79cb89490a51c0f316c861"
+  },
+  "wuyan/head/Material": {
+    "key": "0ed9e89a5cb278c7",
+    "sha256": "1f844b4b25744906942ff7e9ce1eab47ac2cc7f6d2d0f0670595e1c9c002f63e"
+  },
+  "wuyan/head/Texture2D": {
+    "key": "e180ea71131a958e",
+    "sha256": "9c0e64ff96fad8ab7235b8a7f2461e971c82e5427bd026b808b3eb49a6f0e712"
+  },
+  "wuyan/head/prefab": {
+    "key": "fea1051e2c53941f",
+    "sha256": "3344af646868a6aedd2f711736d9dbef4bdd29b74e2e1d91c6d32458d77e1028"
+  },
   "lu-bu/arena/Mesh": {
     "key": "3770f332058557db",
     "sha256": "4ca68bb94d1ccde7aa881afc4fdd86dd4222cec88717099b3f529136e779f592"

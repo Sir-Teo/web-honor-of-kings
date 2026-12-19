@@ -16,6 +16,7 @@ from gao import export_gao
 from dian_wei import export_dian_wei
 from lu_bu import export_lu_bu
 from wukong import export_wukong
+from wuyan import export_wuyan
 from garuda import export_feathers
 from hou_yi import export_bow
 from overlord import export_overlord_buff
@@ -63,6 +64,7 @@ def export_field():
     export_lian_po()
     export_arthur()
     export_wukong()
+    export_wuyan()
     export_lu_bu()
     export_dian_wei()
     export_gao()
