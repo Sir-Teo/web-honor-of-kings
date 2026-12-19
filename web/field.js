@@ -289,7 +289,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         // Optional idle variations and the card background never gate entry.
         const total=2+actions.length+legacy.length
         let done=0
-        const advance=()=>{if(u.hero)heroProgress(id,Math.floor(++done*100/total))}
+        const advance=()=>{if(u.hero)heroProgress(u,Math.floor(++done*100/total))}
         advance()
         if(legacy.length)body.legacyClips={}
         await Promise.all([
@@ -344,7 +344,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         }
         lightBody(body,quality)
         models.set(u,body);scene.add(body)
-        if(u.hero)lineup.show(heroProgress(id,100),body,id)
+        if(u.hero)lineup.show(heroProgress(u,100),body,id)
         if(u===game.player&&hasFollowMe(id)&&!reduced.matches){
           motion(id,'FollowMe').then(clip=>{
             registerVariation(body,body.clips.Idle,clip)

@@ -4,8 +4,8 @@ import {maxLevel} from './skill-order.js'
 import {practiceCommand} from './practice.js'
 
 export function chooseOpponent(dialog,pick,spell,launch){
-  const roster=heroes.filter(h=>h.id!==pick.id)
-  let enemy=roster.find(h=>h.lane===pick.lane)||roster[0]
+  const roster=heroes
+  let enemy=roster.find(h=>h.lane===pick.lane&&h.id!==pick.id)||roster[0]
   dialog.innerHTML=`<section class="practicePicker">
     <header><img src="${art(pick)}" alt=""><div><h2>Practice · ${pick.name}</h2>
     <small>Both heroes start at level 4 in Mid Lane. Practice won’t affect your record.</small></div></header>
@@ -21,7 +21,7 @@ export function chooseOpponent(dialog,pick,spell,launch){
   function select(h){
     enemy=h
     start.setAttribute('aria-label','Start practice against '+h.name)
-    menu.querySelector('.opponentName').textContent=h.name
+    menu.querySelector('.opponentName').textContent=h.name+(h.id===pick.id?' · Mirror':'')
     options.forEach(b=>b.setAttribute('aria-pressed',b.value===String(h.id)))
   }
   options.forEach((b,i)=>b.onclick=()=>select(roster[i]))
@@ -42,7 +42,7 @@ export function practicePanel(dialog,g,{resume,again,leave}){
     <header><img src="assets/practice-light.png" alt=""><h2>Practice</h2><small>Paused · Mid Lane</small></header>
     <div class="practiceSwitches"><button data-action="ai">Enemy AI</button><button data-action="waves">Minion waves</button></div>
     <div class="trainees">${g.heroes.map((u,i)=>`<section aria-label="${i?'Enemy':'Your hero'}">
-      <div><img alt="" src="${art(u.hero)}"><div><b>${u.hero.name}</b><small></small></div></div>
+      <div><img alt="" src="${art(u.hero)}"><div><b>${i?'Enemy':'You'} · ${u.hero.name}</b><small></small></div></div>
       <button data-action="level">Level +1</button>
       <button data-action="max">Max level</button>
       <button data-action="gold">+10,000 gold</button>

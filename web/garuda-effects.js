@@ -55,11 +55,14 @@ export async function garudaEffects(scene,game){
     return mesh
   }
   let arrows=batch(128)
-  const blades=new T.Mesh(geometry(data.blades),material)
-  blades.name=data.blades.name
-  blades.visible=false
-  scene.add(blades)
-  const hero=game.heroes.find(u=>u.hero.id===110)
+  const wings=geometry(data.blades)
+  const casters=game.heroes.filter(u=>u.hero.id===110).map(hero=>{
+    const blades=new T.Mesh(wings,material)
+    blades.name=data.blades.name
+    blades.visible=false
+    scene.add(blades)
+    return {hero,blades}
+  })
   const transform=new T.Object3D()
   function place(x,height,z,pitch,yaw,width,length){
     transform.position.set(x,height,z)
@@ -80,11 +83,6 @@ export async function garudaEffects(scene,game){
   }
   return (hidden,visible,reduced)=>{
     const t=game.time,team=game.player.team
-    const volley=hero.volley
-    if(volley&&hero.hp&&!hidden.has(hero)&&visible(hero)){
-      const yaw=Math.atan2(volley.direction.x,volley.direction.y)
-      judgment(drawAt(hero,yaw),t-volley.start,false,2.14,reduced)
-    }
     const required=game.feathers.length+game.fx.reduce((n,f)=>n+(f.kind==='formation'?10:0),0)
     if(required>arrows.instanceMatrix.count){
       scene.remove(arrows)
@@ -110,17 +108,24 @@ export async function garudaEffects(scene,game){
         place(f.p.x+r*Math.cos(angle),height,f.p.y+r*Math.sin(angle),Math.PI/2,angle,.75,.96)
       }
     }
-    layers.pinwheel.finish()
-    layers.scatter.finish()
     arrows.visible=arrows.count>0
     if(arrows.visible)arrows.instanceMatrix.needsUpdate=true
-    blades.visible=hero.wingSpeed>t&&hero.shield>0&&!hidden.has(hero)&&visible(hero)
-    if(blades.visible){
+    for(const {hero,blades} of casters){
+      const shown=hero.hp&&!hidden.has(hero)&&visible(hero)
+      const volley=hero.volley
+      if(volley&&shown){
+        const yaw=Math.atan2(volley.direction.x,volley.direction.y)
+        judgment(drawAt(hero,yaw),t-volley.start,false,2.14,reduced)
+      }
+      blades.visible=!!shown&&hero.wingSpeed>t&&hero.shield>0
+      if(!blades.visible)continue
       const elapsed=3-(hero.wingSpeed-t)
       const size=Math.min(1,elapsed*6,(hero.wingSpeed-t)*5)
       blades.position.set(hero.x,.32,hero.y)
       blades.rotation.set(-Math.PI/2,elapsed*4,0,'YXZ')
       blades.scale.setScalar(size)
     }
+    layers.pinwheel.finish()
+    layers.scatter.finish()
   }
 }

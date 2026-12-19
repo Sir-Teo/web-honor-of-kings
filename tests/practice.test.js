@@ -15,12 +15,13 @@ function setup(pick=heroes[1],enemy=heroes[0]){
   return {g,p,e,advance}
 }
 
-test('practice accepts every distinct pairing with legal ranks and two clear starting points',()=>{
+test('practice accepts all pairings including mirrors with legal ranks and two clear starting points',()=>{
   for(const pick of heroes)for(const enemy of heroes){
-    if(pick===enemy)continue
+
     const {g,p,e}=setup(pick,enemy)
     assert.deepEqual(g.heroes.map(u=>u.hero.id),[pick.id,enemy.id])
     assert.equal(p,g.player)
+    for(const key of ['ranks','bag','cd','damageTo'])assert.notEqual(p[key],e[key])
     for(const h of [p,e]){
       assert.equal(h.level,4)
       assert.ok(open(h.x,h.y))

@@ -25,12 +25,12 @@ export function loading(g){
   const total=heroTotals()[g.player.hero.id]||0
   const side=team=>`<div class="lineup">${g.heroes.filter(u=>u.team===team).map(u=>{
     const card=cardArt(u.hero),portrait=card||art(u.hero)
-    return `<article class="${u===g.player?'you':''}" data-hero="${u.hero.id}" aria-busy="true">
+    return `<article class="${u===g.player?'you':''}" data-team="${u.team}" data-hero="${u.hero.id}" aria-busy="true">
       <figure class="${card?'bust':'avatar'}" style="--portrait:url(${portrait})"><img src="${portrait}" alt=""></figure>
       ${laneBadge(u,g.player)}${u===g.player?emblem(total,true):''}
       <div><b>${u.hero.name}</b><small>${u===g.player?'You · ':''}${u.hero.lane}</small></div>
       <span><i style="--spell:url(assets/skills/common-${u.common}.png)"></i>${commonSkills[u.common].name}</span>
-      <i class="heroProgress" role="progressbar" aria-label="${u.hero.name} loading" aria-valuenow="0"></i>
+      <i class="heroProgress" role="progressbar" aria-label="${g.practice?(u.team?'Enemy · ':'You · '):''}${u.hero.name} loading" aria-valuenow="0"></i>
     </article>`
   }).join('')}</div>`
   return `<section class="loading${g.practice?' solo':''}">

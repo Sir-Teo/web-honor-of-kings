@@ -2171,7 +2171,7 @@ dialog:has(:is(.practicePanel,.practicePicker)){padding:0;width:min(720px,95vw);
 .practiceOptions img{width:2em;border-radius:50%}
 .practiceOptions select{font:inherit;color:var(--gold);background:#0b233f;padding:.5em;border:1px solid #98b4ce66}
 .opponentName{margin-right:auto;color:var(--gold);font-weight:bold}
-.opponents{display:grid;grid-template-columns:repeat(5,1fr);gap:.5em;padding:0 1em 1em}
+.opponents{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.5em;padding:0 1em 1em}
 .opponents button{transition:none;display:grid;justify-items:center;font-size:.9em;padding:.4em .1em;gap:.25em}
 .opponents img{width:clamp(42px,7.6dvh,78px);aspect-ratio:1;border-radius:50%;object-position:center 20%}
 .practicePanel header img{width:2em}
@@ -2193,7 +2193,7 @@ dialog:has(:is(.practicePanel,.practicePicker)){padding:0;width:min(720px,95vw);
  .loading.solo .lineup article{grid-template-columns:20% 2.6em minmax(0,1fr) 30%}
 }
 @media(max-width:520px){
- .opponents{grid-template-columns:repeat(4,1fr);gap:.3em;padding:0 .5em .5em}
+ .opponents{grid-template-columns:repeat(3,minmax(0,1fr));gap:.3em;padding:0 .5em .5em}
  .opponents button{font-size:.83em}
  .trainees,.practiceSwitches{padding-inline:.5em;gap:.4em}
  .trainees section>div{gap:.35em;padding:.35em}
@@ -2207,7 +2207,6 @@ dialog:has(:is(.practicePanel,.practicePicker)){padding:0;width:min(720px,95vw);
  .opponentName{font-size:.9em}
 }
 @media(max-height:480px) and (orientation:landscape){
- .opponents{grid-template-columns:repeat(7,1fr)}
  .practicePanel :is(header,footer),.practicePicker :is(header,footer){padding:.35em .7em}
  .trainees section>[data-action]{grid-column:auto}
  .practicePanel button{min-height:2.35em}

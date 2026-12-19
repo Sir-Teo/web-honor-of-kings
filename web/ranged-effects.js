@@ -26,7 +26,7 @@ export function previewProjectile(scene,id){
 }
 
 export async function rangedEffects(scene,game,camera){
-  const ids=game.heroes.map(u=>u.hero.id).filter(id=>parts[id])
+  const ids=[...new Set(game.heroes.map(u=>u.hero.id).filter(id=>parts[id]))]
   if(!ids.length)return null
   const pools=await rangedPools(scene,ids)
   const axis=new T.Vector3(1,0,0),dir=new T.Vector3()

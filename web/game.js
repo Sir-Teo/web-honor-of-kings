@@ -629,7 +629,7 @@ export class Match{
       if(u.hero&&damage>0){
         const hit=Math.min(v.hp,damage)
         u.damage+=hit
-        // The draft guarantees unique hero IDs. Count HP lost after absorption,
+        // Hero IDs are unique within each team. Count HP lost after absorption,
         // excluding overkill, exactly as in the team damage totals.
         const split=u.damageTo[v.hero.id]??=[0,0,0]
         split[pure?2:magic?1:0]+=hit

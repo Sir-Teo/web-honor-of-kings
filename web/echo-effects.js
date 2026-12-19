@@ -61,7 +61,7 @@ export function dashTraces(place,age,legacy,yaw,length){
 
 export async function echoEffects(scene,game){
   const pools=await echoPools(scene,await fetch('assets/echo.json').then(r=>r.json()))
-  const hero=game.heroes.find(u=>u.hero.id===537)
+  const casters=game.heroes.filter(u=>u.hero.id===537)
   function at(p){
     return (key,x,y,z,size,opacity,pitch,yaw=0)=>{
       const mesh=pools[key].take(opacity)
@@ -73,7 +73,7 @@ export async function echoEffects(scene,game){
   }
   return (hidden,visible,reduced)=>{
     const t=game.time
-    if(hero.hp&&!hidden.has(hero)&&visible(hero)){
+    for(const hero of casters)if(hero.hp&&!hidden.has(hero)&&visible(hero)){
       const cast=hero.thunderCast
       if(!reduced&&cast?.origin&&t-cast.at<.46&&
         (hero.team===game.player.team||inSight(game,cast.origin,game.player.team)))
