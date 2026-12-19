@@ -249,6 +249,7 @@ export async function stageEffects(body,id){
     if(fighter)fighter(slot,t,leftClips,aspect)
     if(strike)strike(slot,t,leftClips)
     if(slot!=null&&t>=0){
+      if(id===167)pools.power.attach(bone('Prop1'),elapsed)
       weaponStages[id]?.(place,slot,id===110?elapsed:t,leftClips,recast)
       const span=Math.min(1,aspect)
       if(id===118)clock(slot,t,span)

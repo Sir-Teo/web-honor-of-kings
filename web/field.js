@@ -288,6 +288,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
           mount.add(cloud)
           mount.visible=false
           Object.values(body.bones).find(b=>b.name==='Pt_Cloud').add(mount)
+          body.staff=body.getObjectByName('Bip001 Prop1')
           body.nimbus=mount
           body.rider=body.getObjectByName('Bip001 Pelvis')
         }
@@ -778,7 +779,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       drawGao?.(hidden,visible)
       drawDian?.(hidden,visible,models)
       drawHalberd?.(hidden,visible,models,reduced.matches)
-      drawWukong?.(hidden,visible)
+      drawWukong?.(hidden,visible,models)
       drawArthur?.(hidden,visible)
       drawSlam?.(hidden,visible)
       drawKaizer?.(hidden,visible)

@@ -86,7 +86,10 @@ async function main(){
           await p.waitForFunction(([i,mesh])=>stageState.slot===i&&stageState.visible.includes(mesh),[i,mesh])
           if(process.env.CAPTURE)await p.screenshot({path:'.work/stage-'+[width,id,i].join('-')+'.jpg'})
           if(id===110&&i===2)assert.ok(await p.evaluate(name=>stageState.visible.includes(name),pinwheel.name))
-          if(id===167)assert.equal(await p.evaluate(()=>stageState.double),i===1)
+          if(id===167){
+            assert.equal(await p.evaluate(()=>stageState.double),i===1)
+            assert.equal(await p.evaluate(()=>stageState.visible.filter(n=>n==='liu_van_01').length),2)
+          }
           const bounds=await p.evaluate(()=>window.bounds())
           assert.ok(bounds.every(x=>Math.abs(x)<=1),JSON.stringify({width,id,i,bounds}))
           if(id===152){

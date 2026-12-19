@@ -4,13 +4,34 @@ import {inSight} from './vision.js'
 
 export async function wukongPools(scene){
   const loader=new T.TextureLoader()
-  const [data,staff,trail,glow,spin,ray]=await Promise.all([
+  const [data,staff,trail,glow,spin,ray,power]=await Promise.all([
     fetch('assets/wukong.json').then(r=>r.json()),
-    ...['cudgel','arthur-trail','ember','slam-vortex','arthur-charge'].map(k=>loader.loadAsync('assets/'+k+'.png'))
+    ...['cudgel','arthur-trail','ember','slam-vortex','arthur-charge','cudgel-glow'].map(k=>loader.loadAsync('assets/'+k+'.png'))
   ])
+  // The length of the crossed planes follows U. Spread the bright center
+  // over the grip so it remains visible outside the solid staff.
+  power.center.set(.5,.5)
+  power.rotation=Math.PI/2
+  power.repeat.x=.32
   const pools={}
-  for(const [name,map] of Object.entries({staff,guard:trail,block:trail,blast:trail,wave:glow,vault:ray,swing:spin})){
+  for(const [name,map] of Object.entries({power,staff,guard:trail,block:trail,blast:trail,wave:glow,vault:ray,swing:spin})){
     pools[name]=effectPool(scene,data[name],map,name==='staff'?{}:{blending:T.AdditiveBlending})
+  }
+  const {position,rotation,scale}=data.power.mount
+  const mount=new T.Matrix4().compose(new T.Vector3(...position),new T.Quaternion(...rotation),new T.Vector3(...scale).multiply(new T.Vector3(1.9,1,1.9)))
+  const ends=[mount,new T.Matrix4().makeRotationY(Math.PI).multiply(mount)]
+  const local=new T.Matrix4()
+  pools.power.attach=(weapon,time)=>{
+    if(!weapon)return
+    weapon.updateWorldMatrix(true,false)
+    local.copy(scene.matrixWorld).invert().multiply(weapon.matrixWorld)
+    for(const end of ends){
+      const mesh=pools.power.take(.88+.12*Math.sin(9*time))
+      if(!scene.isScene)mesh.material.alphaMap=power
+      mesh.matrixAutoUpdate=false
+      mesh.matrix.multiplyMatrices(local,end)
+      mesh.matrixWorldNeedsUpdate=true
+    }
   }
   return pools
 }
@@ -24,10 +45,11 @@ export async function wukongEffects(scene,game){
     mesh.scale.set(size,size,height)
     return mesh
   }
-  return (hidden,visible)=>{
+  return (hidden,visible,models)=>{
     const t=game.time
     for(const u of game.heroes){
-      if(u.hero.id!==167||hidden.has(u)||!visible(u))continue
+      if(u.hero.id!==167||!u.hp||hidden.has(u)||!visible(u))continue
+      if(u.empowered>t)pools.power.attach(models.get(u)?.staff,t)
       if(u.shroud>t){
         const left=u.shroud-t
         place('guard',u,.18,4*t,3.8,3.4,Math.min(1,left*5))
