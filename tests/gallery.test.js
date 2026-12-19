@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {heroes} from '../web/heroes.js'
-import {matchesHero} from '../web/gallery.js'
+import {matchesHero,galleryStats,sortedHeroes} from '../web/gallery.js'
 import {readFileSync} from 'node:fs'
 
 test('favorites narrow the current lane, role and search together',()=>{
@@ -19,4 +19,20 @@ test('each gallery role and favorite state has APK source metadata',()=>{
   const sources=JSON.parse(readFileSync(new URL('../web/assets/sources.json',import.meta.url)))
   for(const h of heroes)assert.ok(sources['role-'+h.role.toLowerCase()+'.png'].key)
   for(const name of ['favorite','favorite-on'])assert.ok(sources[name+'.png'].rect)
+})
+
+test('gallery ranks personal results independently from proficiency and the draft order',()=>{
+  const match=(id,winner)=>({player:{hero:{id}},winner,finished:1})
+  const rows=galleryStats([
+    match(166,1),match(142,0),match(169,0),match(169,0),match(167,1),match(167,0)
+  ],{167:420,142:150,105:3400})
+  const order=mode=>sortedHeroes(rows,mode).map(r=>heroes[r.index].id)
+  assert.deepEqual(order('recent').slice(0,4),[166,142,169,167])
+  assert.deepEqual(order('wins').slice(0,4),[169,142,167,166])
+  assert.deepEqual(order('games').slice(0,4),[169,167,166,142])
+  assert.deepEqual(order('points').slice(0,3),[105,167,142])
+  assert.equal(order('name')[0],142)
+  assert.deepEqual(order('default'),heroes.map(h=>h.id))
+  assert.equal(rows.find(r=>heroes[r.index].id===105).games,0)
+  assert.deepEqual(sortedHeroes(galleryStats([],{}),'wins').map(r=>r.index),heroes.map((_,i)=>i))
 })

@@ -88,7 +88,7 @@ function draft(library=false,setup){
   }
   favorite.onclick=()=>toggle(pick)
   let fixedLane=''
-  const browse=search=>gallery(dialog,pick,saved,toggle,i=>roster.children[i].click(),search,search?'':fixedLane)
+  const browse=search=>gallery(dialog,pick,saved,toggle,i=>roster.children[i].click(),search,search?'':fixedLane,totals)
   root.querySelector('.browse').onclick=()=>browse(false)
   const arcanaPick=root.querySelector('#arcanaPick')
   arcanaPick.onclick=()=>editArcana(dialog,pick,settings.arcana,save)
