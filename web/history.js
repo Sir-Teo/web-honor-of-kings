@@ -1,3 +1,4 @@
+import {earned} from './proficiency.js'
 import {difficulty} from './difficulty.js'
 import {commonSkills} from './common.js'
 import {arcana,count} from './arcana.js'
@@ -155,7 +156,7 @@ export function restoreReport(record){
     return p.map(number)
   })
   return {difficulty:difficulty(record.difficulty),trend,finished,winner:team(winner),time:number(time),score:pair(score),towers:pair(towers),
-    player,heroes,objectives,combatLog}
+    player,heroes,objectives,combatLog,proficiency:validTotal(record.totals?.[record.player])}
 }
 
 // The draft takes the first available hero in each lane, allies first.
@@ -194,11 +195,38 @@ export function recent(){
   return reports
 }
 export const sessionOnly=()=>!!temporary
+function validTotal(value){
+  return Number.isSafeInteger(value)&&value>0?value:undefined
+}
+
+// Each report carries a checkpoint so the 20-report limit does not erase
+// progress. Backfill only reports newer than the last valid checkpoint.
+export function heroTotals(entries=read()){
+  const totals={}
+  for(const entry of entries){
+    let report
+    try{report=restoreReport(entry)}catch{continue}
+    const saved=entry.totals
+    if(report.proficiency&&!Array.isArray(saved)){
+      for(const {id} of heroes){
+        const points=validTotal(saved[id])
+        if(points)totals[id]=(totals[id]||0)+points
+      }
+      break
+    }
+    const id=report.player.hero.id
+    totals[id]=(totals[id]||0)+earned(report.winner)
+  }
+  return totals
+}
+
 export function recordMatch(g){
   if(g.winner===null||recorded.has(g))return
   recorded.add(g)
   sampleEconomy(g)
-  const records=[snapshot(g),...read()].slice(0,limit)
+  const previous=read(),totals=heroTotals(previous),id=g.player.hero.id
+  g.proficiency=totals[id]=(totals[id]||0)+earned(g.winner)
+  const records=[{...snapshot(g),totals},...previous].slice(0,limit)
   try{
     localStorage.setItem(key,JSON.stringify(records))
     temporary=null

@@ -42,10 +42,11 @@ async function main(){
       },winningTeam)
       await p.getByAltText(winningTeam?'Defeat':'Victory',{exact:true}).waitFor()
       assert.equal(await p.locator('.mvp').count(),2)
+      assert.equal(await p.innerText('.proficiencyGain b'),winningTeam?'+10':'+20')
       assert.equal(await p.locator('#resume').count(),0)
       assert.ok(await p.evaluate(()=>{
-        const [a,b,c]=Array.from(document.querySelector('.results>header').children,e=>e.getBoundingClientRect())
-        return a.right<=b.left&&b.right<=c.left
+        const parts=Array.from(document.querySelector('.results>header').children,e=>e.getBoundingClientRect())
+        return parts.length===4&&parts.every((box,i)=>!i||parts[i-1].right<=box.left)
       }))
       await p.tap('[data-panel="1"]')
       for(let i=0;i<4;i++){

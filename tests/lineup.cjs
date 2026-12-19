@@ -19,6 +19,15 @@ async function run(){
       assert.equal(spells.length,5)
       assert.equal(spells[0],'Intimidate')
       if(process.env.CAPTURE)await p.screenshot({path:'.work/draft-spells'+width+'.jpg'})
+      await p.evaluate(async id=>{
+        const {recordMatch}=await import('./history.js')
+        const {Match}=await import('./game.js'),{heroes}=await import('./heroes.js')
+        for(let i=0;i<5;i++){
+          const g=new Match(heroes.find(h=>h.id===id))
+          g.winner=0
+          recordMatch(g)
+        }
+      },id)
       let release
       const hold=new Promise(resolve=>release=resolve)
       await p.route('**/'+id+'-dead.json',async route=>{await hold;await route.continue()})
@@ -36,6 +45,12 @@ async function run(){
         assert.ok(await p.locator('.lineup .avatar img:visible').count())
       }else await p.waitForFunction(()=>[...document.querySelectorAll('.lineup .avatar')].every(f=>f.querySelector('canvas')))
       assert.equal(await p.locator('.lineup .bust canvas').count(),0)
+      assert.equal(await p.locator('.lineup .proficiency').count(),1)
+      assert.match(await p.getAttribute('.lineup .you .proficiency','aria-label'),/Proficiency 2 · 100 \/ 400/)
+      if(touch)assert.ok(await p.evaluate(()=>{
+        const loading=document.querySelector('.loading'),stick=document.querySelector('#stick img')
+        return Number(getComputedStyle(loading).zIndex)>Number(getComputedStyle(stick).zIndex)
+      }))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/prepared'+width+'.jpg'})
       const overflow=await p.evaluate(()=>[...document.querySelectorAll('.lineup article,.lineup span,.lineup b,.lineup small')].filter(el=>el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1).map(el=>[el.tagName,el.textContent.trim(),el.scrollWidth,el.clientWidth,el.scrollHeight,el.clientHeight]))
       assert.deepEqual(overflow,[])

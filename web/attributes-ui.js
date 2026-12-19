@@ -1,3 +1,5 @@
+import {heroTotals} from './history.js'
+import {emblem,proficiency,earned} from './proficiency.js'
 import {commonSkills,selectedSpell} from './common.js'
 import {attributes} from './progression.js'
 import {pageFor,bonuses,summary} from './arcana.js'
@@ -39,6 +41,7 @@ function spellCell(key){
 }
 
 export function showAttributes(dialog,hero,pages,draft){
+  const {total,tier,next:target,start}=proficiency(heroTotals()[hero.id])
   const candidates=draft?draft.teams.flat():heroes
   const options=draft?draft.teams.map((team,i)=>{
     const choices=team.filter(h=>h.id!==hero.id).map(h=>
@@ -48,6 +51,13 @@ export function showAttributes(dialog,hero,pages,draft){
   dialog.innerHTML=`<section class="attributes">
     <header><img src="${art(hero)}" alt=""><div><h2>${hero.name}</h2><small>${hero.role} · ${hero.lane}</small></div>
       <button aria-label="Close attributes">×</button></header>
+    <section class="proficiencyTrack">
+      ${emblem(total)}
+      <div><b>Proficiency ${tier}</b> <small>${total}${target?' / '+target:' · Max'}</small>
+        <progress aria-label="Progress to next badge" max="${target?target-start:1}" value="${target?total-start:1}"></progress>
+      </div>
+      <small>Win +${earned(0)}<br>Loss +${earned(1)}</small>
+    </section>
     <div class="levelPicker">
       <output for="heroLevel"></output>
       <button aria-label="Previous level">−</button>

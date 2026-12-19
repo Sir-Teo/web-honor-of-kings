@@ -197,3 +197,37 @@ test('saved build events require known items, valid slots, actions and ordered t
   rows.splice(0,1,entry.with(0,1),entry)
   assert.throws(()=>restoreReport(data))
 })
+
+test('hero proficiency survives the history limit, backfills old reports and counts each finish once',async()=>{
+  const history=await import('../web/history.js?progress')
+  const {heroTotals}=history
+  const first=heroes[0],second=heroes[1]
+  let store=JSON.stringify([null,{player:first.id,totals:{[first.id]:900}},snapshot(match())])
+  globalThis.localStorage={getItem:()=>store,setItem:(_,value)=>{store=value}}
+  try{
+    assert.deepEqual(heroTotals(),{[first.id]:20})
+    const loss=new Match(second)
+    history.recordMatch(loss)
+    assert.equal(heroTotals()[second.id],undefined)
+    loss.winner=1
+    history.recordMatch(loss)
+    history.recordMatch(loss)
+    assert.equal(loss.proficiency,10)
+    for(let i=0;i<limit+1;i++)history.recordMatch(match())
+    assert.deepEqual(heroTotals(),{[first.id]:(limit+2)*20,[second.id]:10})
+    assert.equal(history.recent()[0].proficiency,(limit+2)*20)
+    globalThis.localStorage.setItem=()=>{throw Error('quota')}
+    history.recordMatch(match())
+    assert.equal(heroTotals()[first.id],(limit+3)*20)
+  }finally{delete globalThis.localStorage}
+})
+
+test('each proficiency emblem starts at its cumulative threshold',async()=>{
+  const {proficiency}=await import('../web/proficiency.js')
+  const tiers=[0,100,400,1400,3400]
+  for(const [index,total] of tiers.entries()){
+    assert.deepEqual(proficiency(total),{total,tier:index+1,start:total,next:tiers[index+1]})
+    if(index)assert.equal(proficiency(total-1).tier,index)
+  }
+  assert.equal(proficiency(3500).tier,5)
+})

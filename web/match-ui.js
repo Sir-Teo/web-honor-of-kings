@@ -1,3 +1,5 @@
+import {heroTotals} from './history.js'
+import {emblem,earned} from './proficiency.js'
 import {scoreSignal,signalBoard} from './score-signals.js'
 import {sendSignal} from './signals.js'
 import {inSight} from './vision.js'
@@ -14,11 +16,12 @@ import {art,cardArt} from './heroes.js'
 import {commonSkills} from './common.js'
 
 export function loading(g){
+  const total=heroTotals()[g.player.hero.id]||0
   const side=team=>`<div class="lineup">${g.heroes.filter(u=>u.team===team).map(u=>{
     const card=cardArt(u.hero),portrait=card||art(u.hero)
     return `<article class="${u===g.player?'you':''}" data-hero="${u.hero.id}" aria-busy="true">
       <figure class="${card?'bust':'avatar'}" style="--portrait:url(${portrait})"><img src="${portrait}" alt=""></figure>
-      ${laneBadge(u,g.player)}
+      ${laneBadge(u,g.player)}${u===g.player?emblem(total):''}
       <div><b>${u.hero.name}</b><small>${u===g.player?'You · ':''}${u.hero.lane}</small></div>
       <span><i style="--spell:url(assets/skills/common-${u.common}.png)"></i>${commonSkills[u.common].name}</span>
     </article>`
@@ -134,7 +137,9 @@ export function scoreboard(dialog,g,actions){
     '<button id="backHistory">Back to history</button><button id="reuseTeams" class="gold">Reuse teams</button>':
     '<button id="backHistory" class="gold">Back to history</button>'
   dialog.innerHTML=`<section class="results">
-    <header><strong>${g.score[0]}</strong>
+    <header>
+      ${done&&g.proficiency?`<aside class="proficiencyGain">${emblem(g.proficiency)}<b>+${earned(g.winner)}</b></aside>`:''}
+      <strong>${g.score[0]}</strong>
       <div>${done?`<img alt="${title}" src="assets/${title.toLowerCase()}.png">`:'<b>Battle overview</b>'}
       <small>${g.objectives.at(-1)?.name==='Surrender'?'Surrender':'Hero’s Gorge'} · ${g.difficulty} AI · ${time(g.time)}</small></div>
       <strong>${g.score[1]}</strong>
