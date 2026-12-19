@@ -14161,5 +14161,97 @@
     "key": "1a83443988a1dc4e",
     "sha256": "d82ef385d432f9d37673c157b79442dda9d304d18133706e2194c8b91b6adb06",
     "match": "visual"
+  },
+  "tower-protection/glow_andi/prefab": {
+    "key": "e2540601b08952f7",
+    "sha256": "186bb575bed8e0acc579de0be6794decb168410ea93862c775bb93e73e4a8250"
+  },
+  "tower-protection/glow_andi/Mesh": {
+    "key": "afadc61d9d5539ad",
+    "sha256": "c1b53e125317fe0d80e135f1e622555b33c205fef8cd4434b7ed556950abe309"
+  },
+  "tower-protection/glow_andi/Material": {
+    "key": "cfea95b3bd3ebfd3",
+    "sha256": "b53f34adb8c0db9aeb2ff2ff44510c7ef839a7a7052c392b942d110642f91e5a"
+  },
+  "tower-protection/glow_andi/Texture2D": {
+    "key": "56c96cd6c41ea889",
+    "sha256": "bd26a7996fbfe508c386957538b4c5ebe75336b8d2160b7649a92a23ace3af23"
+  },
+  "tower-glow_andi.png": {
+    "key": "179e052f651e0236",
+    "sha256": "365c103b0ec7e9f0a4277c92493346320640107a699842dcb5664072e7ffeb07",
+    "match": "visual"
+  },
+  "tower-protection/Glow_Add/prefab": {
+    "key": "e2540601b08952f7",
+    "sha256": "186bb575bed8e0acc579de0be6794decb168410ea93862c775bb93e73e4a8250"
+  },
+  "tower-protection/Glow_Add/Mesh": {
+    "key": "63264308512d781c",
+    "sha256": "1c4c569746d0e265983359f5242c281f04c98f1d5b4dfa86e8ebb66cdb7d277f"
+  },
+  "tower-protection/Glow_Add/Material": {
+    "key": "5e429e83cccb0855",
+    "sha256": "37b753650c02887dbdd8a52feaacc67359c116fb7f1eff4f1444c3e35605ed43"
+  },
+  "tower-protection/Glow_Add/Texture2D": {
+    "key": "dd92e8c1afa35446",
+    "sha256": "0baa497942ec4866a1588e71c372d0774f89c14f26b3943f0659ca014b454ff7"
+  },
+  "tower-protection/Qiliu/prefab": {
+    "key": "e2540601b08952f7",
+    "sha256": "186bb575bed8e0acc579de0be6794decb168410ea93862c775bb93e73e4a8250"
+  },
+  "tower-protection/Qiliu/Mesh": {
+    "key": "4e1202631c350d04",
+    "sha256": "837bc7b8a7589475ed3071c1d436d0fa52764b190f34c776b2d3c3ee065c2d89"
+  },
+  "tower-protection/Qiliu/Material": {
+    "key": "7c8556176e7cb9e7",
+    "sha256": "924609f099ffd9acbdd4b0249e7eb7d136e29228b2ac11ddd1a03b6e4c34e9e5"
+  },
+  "tower-protection/Qiliu/Texture2D": {
+    "key": "f77528d245cd003c",
+    "sha256": "921da99d8cb745b042e4e15e037cd4d7d7b58caf607233a53cf1620c1eb78ab1"
+  },
+  "tower-protection/Qiliu/Texture2D-mask": {
+    "key": "442be6271656d6c7",
+    "sha256": "fdd50df1b16fec0a692fee9cf61622a45b4c458c0f386216ae5f2d79b4b56ed4"
+  },
+  "tower-mask.png": {
+    "key": "18f5a002cab524d5",
+    "sha256": "e738b28d5d48df72462f568a4fd559fcc1c9c9681b7c8700f802dc0dc09d62fa",
+    "match": "visual"
+  },
+  "tower-Qiliu.png": {
+    "key": "1b220900e9769e9a",
+    "sha256": "e532cf64b8393aecdb853c3d4393330bd707d84374897a0f99a9968c9afe747a",
+    "match": "visual"
+  },
+  "tower-protection/flare/prefab": {
+    "key": "74907f8d26563b89",
+    "sha256": "9d6064deacd73e01e51db355ce9fb30a79d8e77c7a58387d0183561663749d2d"
+  },
+  "tower-protection/flare/Mesh": {
+    "key": "4c4dce421e6a49cc",
+    "sha256": "975a4d85259fa4753570a21a5aa3aab7f1f8556b42dd4970f9b84c2e095ee0b2"
+  },
+  "tower-protection/flare/Material": {
+    "key": "91914adee346785f",
+    "sha256": "d7d2fbad174a672fbf9f8f5f6a873e6d94f5cc1e809ebcd89b8dba13302493e0"
+  },
+  "tower-protection/flare/Texture2D": {
+    "key": "5361cd98219535dd",
+    "sha256": "926c8d796f8894b9e741dcb973a3601b00a00f397a57fad2a4aac5ff50d4fea5"
+  },
+  "tower-flare.png": {
+    "key": "077807a675e859b9",
+    "sha256": "482fe48fc3eaf3889083633f8577e0960864cbe8931610fe26788a144eec53cf",
+    "match": "visual"
+  },
+  "tower-protection/rig": {
+    "key": "e2540601b08952f7",
+    "sha256": "186bb575bed8e0acc579de0be6794decb168410ea93862c775bb93e73e4a8250"
   }
 }

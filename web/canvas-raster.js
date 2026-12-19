@@ -64,6 +64,7 @@ export function raster(mesh,points,frame,depth,stride,heights){
   const red=tint?Math.sqrt(tint.r):1,green=tint?Math.sqrt(tint.g):1,blue=tint?Math.sqrt(tint.b):1
   const vertex=fx&&material.vertexColors&&geometry.attributes.color
   const {map}=material
+  const mask=fx&&material.alphaMap&&material.alphaMap!==map&&diffuse(material.alphaMap.image)
   if(fx&&map.matrixAutoUpdate)map.updateMatrix()
   const mat=fx&&map.matrix.elements
   const pixels=frame.image.data
@@ -94,6 +95,8 @@ export function raster(mesh,points,frame,depth,stride,heights){
         if(material.depthTest&&z<=depth[dst])continue
         let tx=r*uv[i*2]+u*uv[j*2]+v*uv[k*2]
         let ty=1-(r*uv[i*2+1]+u*uv[j*2+1]+v*uv[k*2+1])
+        // The tower spiral scrolls through a fixed mask in the original UVs.
+        const maskX=tx,maskY=ty
         if(mat){
           const s=mat[0]*tx+mat[3]*(1-ty)+mat[6]
           ty=1-(mat[1]*tx+mat[4]*(1-ty)+mat[7])
@@ -106,6 +109,11 @@ export function raster(mesh,points,frame,depth,stride,heights){
         if(fx){
           let alpha=material.opacity*rgba[src+3]/255
           if(material.alphaMap===map)alpha*=rgba[src+1]/255
+          else if(mask){
+            const mx=Math.min(mask.w-1,Math.max(0,Math.floor(maskX*mask.w)))
+            const my=Math.min(mask.h-1,Math.max(0,Math.floor(maskY*mask.h)))
+            alpha*=mask.rgba[(my*mask.w+mx)*4+1]/255
+          }
           if(vertex){
             const vtx=vertex.array,l=vertex.itemSize
             R*=r*vtx[i*l]+u*vtx[j*l]+v*vtx[k*l]

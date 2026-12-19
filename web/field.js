@@ -1,5 +1,6 @@
 import {insideFountain} from './fountain.js'
 import {crystalBreak,crystalStart} from './crystal-break.js'
+import {towerProtection} from './tower-protection.js'
 import {canvasStage} from './canvas-stage.js'
 import {fountains,fountainRadius} from './assets/terrain/fountain.js'
 import {pickupValue} from './roaming.js'
@@ -130,6 +131,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const winter=game.heroes.some(u=>u.hero.id===152)
   let renderer,drawCoins,drawLightning,drawTarget,drawSpawn,drawShields,drawSanctuary,drawPortal,drawCrystals,drawBuffs,drawArea,drawHealing,drawSmite,drawYu,drawMech,drawHammer,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawEcho,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
+  let protection
+  towerProtection(scene,game,tex,quality,!renderer).then(fx=>protection=fx).catch(console.warn)
   const terrain=renderer?surface(quality==='high'?'ground-hd':'ground'):
     import('./canvas-terrain.js').then(m=>m.canvasTerrain(quality))
   const [map,{drawHealth,bar,drawBadge,clearBars,pickBar},arrow,lightning,frost,snow,drawNumbers,drawControlParticle,drawLevel]=await Promise.all([terrain,healthBars(game,reduced),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText(),controlParticles(),levelEffects(ctx,quality)])
@@ -903,6 +906,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     const visible=u=>Math.abs(u.x-cx)<w/2/s+6&&Math.abs(u.y-cy)<h/2/s/aspect+9
     poseActors(t,visible)
     if(renderer){
+      if(ending==null)protection?.draw(hidden,visible,reduced.matches)
+      else protection?.hide()
       drawSmite?.(visible,reduced.matches)
       drawCrystals?.(hidden,visible,reduced.matches)
       drawBuffs?.(hidden,visible,reduced.matches)
@@ -954,6 +959,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
       flat.draw(ctx,x,y,s,aspect)
       flat.actors.paint(ctx,models,screen,s,t)
+      if(ending==null)protection?.draw(hidden,visible,reduced.matches,ctx,screen,s)
       if(ending!=null){
         ctx.restore()
         endingStage??=canvasStage(quality)
@@ -1844,6 +1850,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     shopObserver?.disconnect()
     for(const texture of Object.values(surfaces))texture.dispose()
     lighting?.dispose()
+    protection?.dispose()
     endingStage?.dispose()
     scene.traverse(m=>{
       if(!m.isMesh&&!m.isSprite)return
