@@ -6,6 +6,7 @@ from ying import export_spears
 from kaizer import export_kaizer
 from lian_po import export_lian_po
 from arthur import export_arthur
+from sun_bin import export_sun_bin
 from gao import export_gao
 from dian_wei import export_dian_wei
 from lu_bu import export_lu_bu
@@ -42,6 +43,7 @@ def export_field():
     export_lu_bu()
     export_dian_wei()
     export_gao()
+    export_sun_bin()
     structure_texture("halberds.png","ec575c597e898792")
     export_lane_shots()
     export_ranged()
