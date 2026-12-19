@@ -6,6 +6,7 @@ from ying import export_spears
 from kaizer import export_kaizer
 from lian_po import export_lian_po
 from arthur import export_arthur
+from wukong import export_wukong
 from garuda import export_feathers
 from hou_yi import export_bow
 from overlord import export_overlord_buff
@@ -34,6 +35,7 @@ def export_field():
     export_kaizer()
     export_lian_po()
     export_arthur()
+    export_wukong()
     export_lane_shots()
     export_ranged()
     export_divine()
@@ -275,6 +277,7 @@ def export_field():
                           ('melee-crit.png','f603b548a405f223',256),
                           ('kaizer-blade.png','5f46d648ad9ab981',128),
                           ('arthur-flame.png','a1dc652553156f71',256),
+                          ('cudgel-mark.png','03b12513f131a1fd',128),
                           ('ram-fissure.png','9fee6e0c6d9e4868',128),
                           ('slam-crater.png','e95263b19bdeab2e',256),
                           ('slam-dust.png','ba5f3ec0e8525919',128),

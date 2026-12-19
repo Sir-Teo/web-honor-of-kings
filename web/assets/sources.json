@@ -3395,6 +3395,122 @@
     "key": "d65c3f5344dac0ef",
     "sha256": "713c4e300b3bf760793150fc42f0b9359f5e674d0967412e71426aee606ab308"
   },
+  "wukong/staff/Mesh": {
+    "key": "0f7b14257df56feb",
+    "sha256": "b6693165ed6d7805c60c5668c2d4de31e64a5cf1239cd78725c419476ed92b78"
+  },
+  "wukong/staff/Material": {
+    "key": "ff5e0a9d4db86451",
+    "sha256": "c1ecef87f997a1697f0de4c4cbf261238396eb6b60079cdc0529c1908f1f2b42"
+  },
+  "wukong/staff/Texture2D": {
+    "key": "5a83c5b208bf7cb2",
+    "sha256": "86ea648791d0d47f10055beef6fb3c7e5675b30540ea9385c9e48be3e03f8d2a"
+  },
+  "wukong/staff/prefab": {
+    "key": "c565994b37485d2a",
+    "sha256": "bc9e738308edc830e05471f09a96f53f2df87e946dd7665101e8bc9a16e57288"
+  },
+  "wukong/blast/Mesh": {
+    "key": "436d175e71ba16a9",
+    "sha256": "339f5b90fc2eb08f576a683ce06243483d6b009d06b81e9f8244aafc01f60192"
+  },
+  "wukong/blast/Material": {
+    "key": "94e394c486309099",
+    "sha256": "b7961d24d24f10fdc5516493546717096bc72b1c9bfa3aaabc608d2c7260ed91"
+  },
+  "wukong/blast/Texture2D": {
+    "key": "2bc74fc419352501",
+    "sha256": "a0c9813c75a632310ed46940def8f13dc638db992b14dcb29fdb83e859c24f26"
+  },
+  "wukong/blast/prefab": {
+    "key": "c565994b37485d2a",
+    "sha256": "bc9e738308edc830e05471f09a96f53f2df87e946dd7665101e8bc9a16e57288"
+  },
+  "wukong/wave/Mesh": {
+    "key": "36457d1fe408f2fd",
+    "sha256": "6e42e0e0fa9e30256c71ba8485d71a385705e0c09a382684058a90da5bacf50d"
+  },
+  "wukong/wave/Material": {
+    "key": "1c269e174ea7b4d5",
+    "sha256": "2e2bc2a7b17160a65f64d8b523ab8280f644a04597a34650b4d3a539b9a7945d"
+  },
+  "wukong/wave/Texture2D": {
+    "key": "20f309f0327ec685",
+    "sha256": "d17ed51764e7a093ec42c9bbf21126b296c0236ad10c20d641cd952a848c207a"
+  },
+  "wukong/wave/prefab": {
+    "key": "c565994b37485d2a",
+    "sha256": "bc9e738308edc830e05471f09a96f53f2df87e946dd7665101e8bc9a16e57288"
+  },
+  "wukong/guard/Mesh": {
+    "key": "a55e94a8579f12fb",
+    "sha256": "9e5830d2d496f3b1c4856de01d2446c5abd967912ebb36a34a5383291233afe6"
+  },
+  "wukong/guard/Material": {
+    "key": "27d2ad0a15c7934e",
+    "sha256": "106ac2d2500efb1415c9720a29389c71833c1643f382c11189d9c16bd97ac13c"
+  },
+  "wukong/guard/Texture2D": {
+    "key": "d0050344021957bd",
+    "sha256": "aa37b60954d8edb85d6373938b82018c2d670badabe1d8b08aada340b3be1f24"
+  },
+  "wukong/guard/prefab": {
+    "key": "7f456c05cde6f026",
+    "sha256": "9e84e4b1b94ac3eb9cdbf45891662fb67b45a4f5eba6d9e233e480f34f202841"
+  },
+  "wukong/block/Mesh": {
+    "key": "c4b92243168de817",
+    "sha256": "f438a99981901cf84ccd8b07d78eb4d67cea72936193753366a02f36055daee3"
+  },
+  "wukong/block/Material": {
+    "key": "b5ba011cc7b93658",
+    "sha256": "3fc324b18946e23a4a4ffb0fc95641b620157ea9c76f864594289b8564510634"
+  },
+  "wukong/block/Texture2D": {
+    "key": "fe3113722cae7c8e",
+    "sha256": "15220f85ffe4165214917a88656d59f7a2ace58ce7d7e326fd29a13a85d66b7b"
+  },
+  "wukong/block/prefab": {
+    "key": "75bc614b07b119ce",
+    "sha256": "d51a21566faaefe1ad0edbae11e369296f67337ca32e1dc954278ff9e73fdee2"
+  },
+  "wukong/vault/Mesh": {
+    "key": "200f1210b2799001",
+    "sha256": "24a0b5eececa8a99a87d9bdef448c7d51c46a633ba79cf09fffe1368b74ba2e6"
+  },
+  "wukong/vault/Material": {
+    "key": "f59a3da087621daf",
+    "sha256": "9ffeb0a23c943f3eda1f8f1bf6cf3ecbb46b6a4976354a8753462105142e1ad7"
+  },
+  "wukong/vault/Texture2D": {
+    "key": "f5a9fa068775f6c5",
+    "sha256": "86ff1c2011a5d8ad85b78a7a8a49035c3ac31225f7bfcc9b3c3b37ac5ff0068b"
+  },
+  "wukong/vault/prefab": {
+    "key": "db9c7d00e90af29f",
+    "sha256": "f401244ff8e89f8e7065d2b48a079d1f90005d940b37160a82f71df09c9a7f44"
+  },
+  "wukong/swing/Mesh": {
+    "key": "1858bb9f8aeb73bf",
+    "sha256": "78e77e6daa9c85b03c77313b103d4676e785bde59be619495e56b587d3112e75"
+  },
+  "wukong/swing/Material": {
+    "key": "0f9a2e50fdfc0f6d",
+    "sha256": "9632b55167528a5e1b9b5cf1a707829ed7ce86632f10153ad410ed65c04ffa95"
+  },
+  "wukong/swing/Texture2D": {
+    "key": "4adda24c18508da9",
+    "sha256": "05e5047c7c5aff05e13a2ce34a0935ee63a1eb25f65f34ef91a209ee862a2980"
+  },
+  "wukong/swing/prefab": {
+    "key": "51cd3e0fa3cd70d5",
+    "sha256": "57ec0c170331346d356580363026d50fa6645e14cbb1f79af18e0c62a746be72"
+  },
+  "cudgel.png": {
+    "key": "4cc0c9b89e138919",
+    "sha256": "83a19113d7873cf2fe691d21c32034664adfb669879112c292949d73c713bda6"
+  },
   "lane-shots/bolt/Mesh": {
     "key": "67c970dbd54139bd",
     "sha256": "86eafa98e3517d4b6c6caa5af3c3519b56b046abe1e70f19cab0456db7fd0834"
@@ -5446,6 +5562,10 @@
   "arthur-flame.png": {
     "key": "a1dc652553156f71",
     "sha256": "6d37a0d29f33c4e18633983143fb0a6d327c3db54f115d7c01488df541865ba0"
+  },
+  "cudgel-mark.png": {
+    "key": "03b12513f131a1fd",
+    "sha256": "95d83dce23dcd84c387b0ff3acb4eb1c89e1f52ab3dddf583a74b89ad214c52b"
   },
   "ram-fissure.png": {
     "key": "9fee6e0c6d9e4868",
