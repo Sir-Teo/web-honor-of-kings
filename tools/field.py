@@ -83,6 +83,9 @@ def export_battle_hud():
         ('ff29e5254d703c7f',[('notify-vanguard','kn_custom_anyingxianfeng',34,34)]),
         ('ef6875015d931562',[('notify-wild','kn_yeguai',65,65)]),
         ('148ebd4a86362259',[
+            ('signal-brush','AutoMsg_EnemyInGrass',42,42),
+            ('signal-buff','AutoMsg_AttackBuff',42,42),
+            ('signal-wounded','AutoMsg_BadState',42,42),
             ('report-ultimate','AutoMsg_EnemyNoUniqueSkill',42,42),
             ('score-bg','Img_scorebroadBg',146,56),
             ('score-time','KDAScore_Icon_time',16,16),

@@ -12618,5 +12618,32 @@
       740,
       42
     ]
+  },
+  "signal-brush.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      654,
+      0,
+      696,
+      42
+    ]
+  },
+  "signal-buff.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      522,
+      0,
+      564,
+      42
+    ]
+  },
+  "signal-wounded.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      566,
+      0,
+      608,
+      42
+    ]
   }
 }
