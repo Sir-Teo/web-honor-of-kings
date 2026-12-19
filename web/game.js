@@ -1293,6 +1293,10 @@ export class Match{
         if(s.ramHits!=null)heavyImpact(this,s.u,v,s.ramHits)
         if(s.staffMark&&v.mark===s.staffMark&&s.staffMark.left)s.staffMark.left--
         this.hurt(s.u,v,s.damage,!!s.ice,false,s.secondary,s.hammer?s.u.hero.skills[0][0]:undefined,s.critical)
+        if(s.meleeAt!=null&&(before>v.hp||shield>v.shield)&&!this.concealed(v,this.player.team)){
+          const flash=this.effect('melee',v,s.u,null,s.critical?.23:.16,s.critical?2.3:1.4)
+          flash.critical=s.critical
+        }
         if(s.u.hero?.id===166&&(before>v.hp||shield>v.shield)){
           markedHit(this,s.u,v)
           if(s.valiant)chargeImpact(this,s.u,v)

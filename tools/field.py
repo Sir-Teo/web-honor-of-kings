@@ -256,6 +256,8 @@ def export_field():
                           ('ember.png','cbace0ecb93cad78',128),
                           ('blaze.png','6f649bf8ddf19c9b',128),
                           ('shadow-dagger.png','4e679abddc9ce056',256),
+                          ('melee-hit.png','b143641ac34d1301',128),
+                          ('melee-crit.png','f603b548a405f223',256),
                           ('hammer-rocks.png','f7b0aec9453f1fd2',128),
                           ('hammer-impact.png','009c54bfd2149f9f',128),
                           ('meteor.png','6ce367e07ea4a94c',128),

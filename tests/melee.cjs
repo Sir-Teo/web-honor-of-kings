@@ -1,0 +1,67 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+async function run(){
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  try{
+    for(const [width,height] of [[1280,720],[390,844],[740,320]]){
+      const touch=width!==1280,p=await browser.newPage({viewport:{width,height},hasTouch:touch})
+      const errors=[]
+      p.on('pageerror',e=>errors.push(e.message))
+      p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+      p.setDefaultTimeout(12000)
+      const press=s=>touch?p.tap(s):p.click(s)
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await press('#play')
+      await p.evaluate(async()=>{
+        const {Match}=await import('./game.js')
+        const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage
+        window.flashes=[]
+        proto.drawImage=function(image,...args){
+          if(image.src?.includes('melee-'))flashes.push(image.src.split('/').pop())
+          return draw.call(this,image,...args)
+        }
+        window.advance=Match.prototype.tick
+        Match.prototype.tick=function(){
+          if(window.game)return
+          window.game=this
+          this.bot=this.defend=()=>{}
+          this.wave=Infinity
+          window.u=this.player
+          window.v=this.heroes[5]
+          Object.assign(u,{x:50,y:50,bonus:{crit:0}})
+          Object.assign(v,{x:53,y:50,hp:5000,max:5000,shield:0})
+        }
+      })
+      await press('.confirm button')
+      await p.waitForFunction(()=>window.game)
+      for(const kind of ['miss','hit','crit']){
+        await p.evaluate(kind=>{
+          flashes.length=0
+          game.time+=1
+          v.x=53
+          u.bonus.crit=kind==='crit'?100:0
+          window.before=v.hp
+          game.attack(u,v)
+          advance.call(game,game.shots[0].meleeAt-game.time-.005)
+        },kind)
+        await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))))
+        assert.ok(await p.evaluate(()=>v.hp===before&&!flashes.length))
+        await p.evaluate(kind=>{
+          if(kind==='miss')v.x+=5
+          advance.call(game,.045)
+        },kind)
+        if(kind==='miss'){
+          assert.ok(await p.evaluate(()=>v.hp===before&&!game.fx.some(f=>f.kind==='melee')))
+        }else{
+          await p.waitForFunction(kind=>flashes.includes('melee-'+kind+'.png'),kind)
+          assert.ok(await p.evaluate(()=>v.hp<before))
+          if(process.env.CAPTURE)await p.screenshot({path:'.work/melee-'+kind+width+'.jpg'})
+        }
+      }
+      assert.deepEqual(errors,[])
+      console.log(width,height,'Melee windup, dash escape, impact and critical flash OK')
+      await p.close()
+    }
+  }finally{await browser.close()}
+}
+run().catch(error=>{console.error(error);process.exitCode=1})

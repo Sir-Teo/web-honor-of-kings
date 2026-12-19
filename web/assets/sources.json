@@ -4239,6 +4239,14 @@
     "key": "4e679abddc9ce056",
     "sha256": "fac99c6498db81f65b982bbaccdec4894e3257c6f1989af706e36badb3dd994d"
   },
+  "melee-hit.png": {
+    "key": "b143641ac34d1301",
+    "sha256": "c1deaa3c3290c969c0deccf41626072418f322afd217b180da812c6d46857581"
+  },
+  "melee-crit.png": {
+    "key": "f603b548a405f223",
+    "sha256": "bb4425f401eeed74b098672a15f504530b693516e62236fe52161641e824781d"
+  },
   "hammer-rocks.png": {
     "key": "f7b0aec9453f1fd2",
     "sha256": "2f6b233d5858f12e7edd85aa5ea40cae02a594f3cedc779bb298a02fcc44519c"

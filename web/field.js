@@ -89,6 +89,9 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     const img=new Image();img.src=art(hero);portraits[hero.id]=img
   }
   const drawAim=indicators()
+  const meleeHit=new Image(),meleeCrit=new Image()
+  meleeHit.src='assets/melee-hit.png'
+  meleeCrit.src='assets/melee-crit.png'
   const [dangerZone,dangerRim,dangerHit]=['zone','rim','hit'].map(name=>{
     const image=new Image()
     image.src='assets/danger-'+name+'.png'
@@ -933,6 +936,19 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       const a=(t-f.start)/f.duration
       const [x,y]=screen(f.p,1)
       ctx.globalAlpha=1-a
+      if(f.kind==='melee'){
+        const image=f.critical?meleeCrit:meleeHit
+        if(image.naturalWidth){
+          const size=s*f.r*(.5+.6*Math.min(1,a*4))
+          const [sx,sy]=screen(f.end,1)
+          ctx.save()
+          ctx.translate(x,y)
+          ctx.rotate(Math.atan2(sy-y,sx-x))
+          ctx.globalCompositeOperation='lighter'
+          ctx.drawImage(image,.42*s-size,-size,2*size,2*size)
+          ctx.restore()
+        }
+      }
       if(f.kind==='sector'){
         ctx.save()
         drawAim(ctx,screen(f.p),s,aspect,f.shape||{kind:'sector',reach:f.r},f.end,player)
