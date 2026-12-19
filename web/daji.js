@@ -1,3 +1,4 @@
+import {controlDuration} from './boots.js'
 import {shape} from './aim.js'
 
 export function captivatePenalty(v,t){
@@ -37,23 +38,26 @@ export function castDaji(g,u,i,{start,v,target,hit}){
     if(!e.hp||e.returning||e.invulnerable>g.time)return
     const repeat=struck.has(e)
     if(!i&&repeat)return
+    const charm=i===1&&!(e.indomitable>g.time)?g.time+1.5*controlDuration(e,g.time):0
     if(!hit(e,1,i===1?1.5:0,0,false,power*(repeat?.5:1),true))return
     struck.add(e)
+    g.effect('heartHit',e,e,null,.28,repeat?1.4:2.2).spell=i
     if(!e.hp)return
     e.stacksMagic=e.captivated>g.time?Math.min(3,e.stacksMagic+1):1
     e.resistPerStack=reduction
     e.captivated=g.time+3
+    if(charm&&e.stun>g.time)e.charmEnd=charm
   }
   if(!i){
     const {reach,width}=shape(u.hero,i)
     g.dajiShots.push({u,i,...start,dx:v.x,dy:v.y,left:reach,width,impact})
     return
   }
-  function launch(e){
-    if(e)g.dajiShots.push({u,i,x:u.x,y:u.y,target:e,life:e.life,impact})
+  function launch(e,order=0){
+    if(e)g.dajiShots.push({u,i,x:u.x,y:u.y,target:e,life:e.life,impact,start:g.time,order})
   }
   if(i===1)launch(target)
-  else for(let n=0;n<5;n++)g.later(u,n*.12,()=>launch(g.sample(heartTargets(g,u,2))))
+  else for(let n=0;n<5;n++)g.later(u,n*.12,()=>launch(g.sample(heartTargets(g,u,2)),n))
 }
 
 function advance(g,s,dt){

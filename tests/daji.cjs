@@ -12,6 +12,13 @@ async function run(){
       p.setDefaultTimeout(15000)
       const press=s=>hasTouch?p.tap(s):p.click(s)
       const cast=i=>hasTouch?press('.spell.s'+i):p.keyboard.press('qer'[i])
+      await p.route('**/field.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text())
+          .replace('renderer.render(scene,camera)','window.scene=scene;renderer.render(scene,camera)')
+          .replace('if(target)ring(...screen(target),1.8*s','window.predicted=target;if(target)ring(...screen(target),1.8*s')
+        await route.fulfill({response,body})
+      })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await press('.roster button:has-text("Daji")')
@@ -19,11 +26,13 @@ async function run(){
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         Match.prototype.tick=function(dt){
           if(!this.time){
-            window.game=this;this.bot=()=>{};this.wave=Infinity
+            window.game=this;this.bot=this.defend=()=>{};this.wave=Infinity
             Object.assign(this.player,{x:42,y:50,level:4,ranks:[2,1,1]})
+            Object.assign(this.heroes[6],{x:39,y:50,revealed:10})
             Object.assign(this.heroes[5],{x:50,y:50,hp:8000,max:8000})
           }
           if(!window.freeze)tick.call(this,dt)
+          if(window.wave&&this.dajiShots.some(s=>s.i===0&&s.x>46))window.freeze=true
           if(this.heroes[5].stacksMagic===3&&this.dajiShots.filter(s=>s.i===2).length>=2&&window.capture)window.freeze=true
         }
       })
@@ -31,16 +40,39 @@ async function run(){
       await p.waitForSelector('#score b')
       await p.waitForFunction(()=>Array.from(document.querySelectorAll('.spell img')).filter(img=>img.naturalWidth).length===3)
       if(!hasTouch)await p.mouse.move(width*.7,height*.5)
-      await cast(1)
+      if(hasTouch){
+        const client=await p.context().newCDPSession(p)
+        const rect=await p.locator('.spell.s1').boundingBox()
+        const x=rect.x+rect.width/2,y=rect.y+rect.height/2
+        for(const [type,dx] of [['touchStart',0],['touchMove',36]]){
+          await client.send('Input.dispatchTouchEvent',{type,touchPoints:[{x:x+dx,y}]})
+        }
+        await p.waitForFunction(()=>window.predicted===game.heroes[5])
+        await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+      }else{
+        await p.keyboard.down('e')
+        await p.waitForFunction(()=>window.predicted===game.heroes[5])
+        await p.keyboard.up('e')
+      }
       await p.waitForFunction(()=>game.heroes[5].stacksMagic===1)
-      await p.evaluate(()=>window.capture=true)
+      await p.waitForFunction(()=>scene.getObjectByName('ms_CPgt_wlt_126')?.visible)
+      await p.evaluate(()=>{game.heroes[6].x=80;window.capture=true})
       await cast(2)
-      await p.waitForFunction(()=>window.freeze)
+      await p.waitForFunction(()=>window.freeze&&scene.children.filter(o=>o.visible&&o.name==='ms_CPgt_wlt_124').length>=2)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/hearts'+width+'.jpg'})
       await p.evaluate(()=>window.capture=window.freeze=false)
       await p.waitForFunction(()=>game.heroes[5].stacksMagic===3&&!game.dajiShots.length)
-      const before=await p.evaluate(()=>game.heroes[5].hp)
+      assert.ok(await p.evaluate(()=>{
+        const e=game.heroes[5]
+        e.common='cleanse';e.commonReady=0
+        return e.stun>game.time&&game.useCommon(e)
+      }))
+      await p.waitForFunction(()=>!scene.getObjectByName('ms_CPgt_wlt_126').visible)
+      const before=await p.evaluate(()=>{window.wave=true;return game.heroes[5].hp})
       await cast(0)
+      await p.waitForFunction(()=>window.freeze&&scene.getObjectByName('ms_CPgt_wlt_130')?.visible)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/dajiwave'+width+'.jpg'})
+      await p.evaluate(()=>window.wave=window.freeze=false)
       await p.waitForFunction(hp=>game.heroes[5].hp<hp,before)
       await press('#pause')
       const menu=p.locator('.pauseMenu')

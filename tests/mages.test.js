@@ -332,3 +332,18 @@ test('Daji skips untargetable enemies at cast time and between Heartbreaker laun
   assert.equal(e.hp,e.max)
   assert.equal(e.stacksMagic,undefined)
 })
+
+test('Purify clears the charm timer before an unrelated stun and new Captivate stack',()=>{
+  const {g,p,e}=duel(109)
+  g.bot=g.defend=()=>{}
+  Object.assign(e,{stun:0,common:'cleanse',commonReady:0,boots:1422,hp:8000,max:8000})
+  assert.ok(g.cast(p,1))
+  g.tick(.2)
+  assert.equal(e.charmEnd,g.time+1.5*.75)
+  assert.ok(g.useCommon(e))
+  e.stun=g.time+1
+  g.cast(p,0,{x:1,y:0})
+  g.tick(.25)
+  assert.ok(e.captivated>g.time&&e.stun>g.time)
+  assert.equal(e.charmEnd,0)
+})

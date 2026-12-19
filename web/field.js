@@ -1,3 +1,4 @@
+import {dajiSpells} from './daji-effects.js'
 import {charmTarget,heartTargets} from './daji.js'
 import {songEffects} from './song-effects.js'
 import {earwormTarget,tuneTarget} from './cai-yan.js'
@@ -85,7 +86,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
   const [map,drawHealth,arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText()])
-  let renderer,drawSong,drawTime,drawGao,drawDian,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
+  let renderer,drawDaji,drawSong,drawTime,drawGao,drawDian,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const active=game.heroes.map(u=>u.hero)
@@ -179,6 +180,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       }),
       active.some(h=>h.id===110)&&garudaEffects(scene,game).then(draw=>drawGaruda=draw),
       active.some(h=>h.id===169)&&bowEffects(scene,game).then(draw=>drawBow=draw),
+      active.some(h=>h.id===109)&&dajiSpells(scene,game,camera).then(draw=>drawDaji=draw),
       active.some(h=>h.id===184)&&songEffects(scene,game).then(draw=>drawSong=draw),
       active.some(h=>h.id===118)&&timeEffects(scene,game).then(draw=>drawTime=draw),
       active.some(h=>h.id===153)&&gaoEffects(scene,game).then(draw=>drawGao=draw),
@@ -648,6 +650,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       drawDivine?.(visible)
       drawGaruda?.(hidden,visible)
       drawOverlord(hidden,visible)
+      drawDaji?.(hidden,visible)
       drawSong?.(hidden,visible)
       drawTime?.(hidden,visible)
       drawGao?.(hidden,visible)
@@ -1023,6 +1026,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     if(player.hp)radar.marker(player,'#b2ff65')
     radar.signal(ctx,screen)
     for(const f of game.fx){
+      if(f.kind==='heartHit')continue
       if(f.kind==='earworm'){
         if(!drawSong&&inSight(game,f.p,player.team)){
           const age=(t-f.start)/f.duration
@@ -1155,7 +1159,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       ctx.drawImage(dagger,24,105,230,48,-3.5*s,-.42*s,4*s,.84*s)
       ctx.restore()
     }
-    for(const shot of game.dajiShots){
+    if(!drawDaji)for(const shot of game.dajiShots){
       const img=hearts[shot.i]
       if(!img?.naturalWidth||!inSight(game,shot,player.team))continue
       const [x,y]=screen(shot,1.35)
