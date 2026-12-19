@@ -1,5 +1,5 @@
 import {heroes,art,cardArt} from './heroes.js'
-import {positions} from './lanes.js'
+import {positions,laneSymbol} from './lanes.js'
 
 const clean=text=>text.toLowerCase().replace(/[\s.\-]/g,'')
 export function matchesHero(h,{query='',role='',lane='',favorites=false},saved){
@@ -12,7 +12,7 @@ export function gallery(dialog,pick,saved,toggle,choose,search,lane=''){
   const roles=[...new Set(heroes.map(h=>h.role))].sort()
   dialog.innerHTML=`<section class="gallery">
     <header><h2>Heroes</h2><output aria-live="polite"></output><button aria-label="Close">×</button></header>
-    <nav aria-label="Lane">${lanes.map(l=>`<button>${l||'All'}</button>`).join('')}</nav>
+    <nav aria-label="Lane">${lanes.map(l=>`<button>${l?'<img alt="">':''}${l||'All'}</button>`).join('')}</nav>
     <section class="filters">
       <input type="search" placeholder="Find hero" aria-label="Find hero" enterkeyhint="go" autocomplete="off">
       <select aria-label="Role"><option value="">All roles</option>${roles.map(r=>`<option>${r}</option>`).join('')}</select>
@@ -38,7 +38,12 @@ export function gallery(dialog,pick,saved,toggle,choose,search,lane=''){
       card.hidden=!matchesHero(heroes[i],filters,saved)
       if(!card.hidden)count++
     })
-    tabs.forEach((b,i)=>b.setAttribute('aria-pressed',lanes[i]===lane))
+    tabs.forEach((b,i)=>{
+      const selected=lanes[i]===lane
+      if(b.getAttribute('aria-pressed')===String(selected))return
+      b.setAttribute('aria-pressed',selected)
+      if(i)b.firstElementChild.src=laneSymbol(lanes[i],selected)
+    })
     favorites.setAttribute('aria-pressed',onlySaved)
     $('output').textContent=count+' / '+heroes.length
     $('p').hidden=count>0
@@ -46,6 +51,16 @@ export function gallery(dialog,pick,saved,toggle,choose,search,lane=''){
     if(reset)grid.scrollTop=0
   }
   tabs.forEach((b,i)=>b.onclick=()=>{lane=lanes[i];update()})
+  $('nav').onkeydown=e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
+    const i=tabs.indexOf(e.target)
+    if(i<0)return
+    const next={ArrowLeft:(i+tabs.length-1)%tabs.length,ArrowRight:(i+1)%tabs.length,Home:0,End:tabs.length-1}[e.key]
+    if(next==null)return
+    e.preventDefault()
+    tabs[next].focus()
+    tabs[next].click()
+  }
   field.oninput=role.onchange=()=>update()
   field.onkeydown=e=>{
     if(e.key==='Enter'&&!e.isComposing){

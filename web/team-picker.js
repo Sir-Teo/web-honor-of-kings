@@ -1,7 +1,7 @@
 import {botUpgrade,buildFor,indexOf,items} from './equipment.js'
 import {heroes,art,draftPool,matchTeams,replaceBot,swapBotLanes} from './heroes.js'
 import {selectedSpell,commonSkills,recommended} from './common.js'
-import {positions} from './lanes.js'
+import {positions,laneSymbol} from './lanes.js'
 
 function gearPlan(panel,hero,spell){
   const plan=buildFor(hero,null,spell).map(id=>items[indexOf(id)])
@@ -57,9 +57,9 @@ export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell){
   </section>`
   const $=s=>dialog.querySelector(s)
   const pairs=$('.teamPairs')
-  for(const [name,key] of positions){
+  for(const [name] of positions){
     for(const side of [0,1]){
-      if(side)pairs.insertAdjacentHTML('beforeend',`<img src="assets/branch-${key}.png" alt="${name}" title="${name}">`)
+      if(side)pairs.insertAdjacentHTML('beforeend',`<img class="laneSymbol" alt="${name}" title="${name}">`)
       const button=document.createElement('button')
       button.dataset.side=side
       button.dataset.lane=name
@@ -78,6 +78,10 @@ export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell){
   function refresh(){
     const teams=matchTeams(pick,pool)
     const hero=(side,name)=>teams[side].find(h=>h.lane===name)
+    for(const icon of pairs.querySelectorAll('.laneSymbol')){
+      const src=laneSymbol(icon.alt,icon.alt===lane)
+      if(icon.getAttribute('src')!==src)icon.src=src
+    }
     for(const button of pairs.querySelectorAll('button')){
       const side=Number(button.dataset.side),name=button.dataset.lane
       const h=hero(side,name)

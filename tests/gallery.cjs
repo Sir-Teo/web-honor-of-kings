@@ -24,6 +24,22 @@ async function run(){
       const count=()=>p.locator('.gallery div button:visible').count()
       assert.equal(await count(),21)
       assert.ok(await p.evaluate(()=>[...document.querySelectorAll('.gallery,.gallery div,.filters,.gallery small')].every(el=>el.scrollWidth<=el.clientWidth+1)))
+      const tabs=p.locator('.gallery nav button')
+      for(const [i,key] of ['clash','jungle','mid','roam','farm'].entries()){
+        if(touch)await tabs.nth(i+1).tap()
+        else{
+          if(!i)await tabs.first().focus()
+          await p.keyboard.press('ArrowRight')
+          assert.ok(await tabs.nth(i+1).evaluate(b=>b===document.activeElement))
+        }
+        const img=tabs.nth(i+1).locator('img')
+        assert.equal(await img.getAttribute('src'),'assets/select-'+key+'-gold.png')
+        assert.equal(await img.evaluate(async el=>{await el.decode();return el.naturalWidth}),109)
+        assert.equal(await p.locator('.gallery nav img[src$="-gold.png"]').count(),1)
+      }
+      if(touch)await tabs.first().tap()
+      else await p.keyboard.press('Home')
+      assert.equal(await count(),21)
       await press('.gallery input[aria-label="Favorite Angela"]')
       await press('.gallery .filters button')
       assert.equal(await count(),2)

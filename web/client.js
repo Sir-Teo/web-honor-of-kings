@@ -13,7 +13,7 @@ import {loadEntrance,entrancePose} from './entrance.js'
 import {teamPicker} from './team-picker.js'
 import {showSkillPreview} from './skill-preview-ui.js'
 import {gallery} from './gallery.js'
-import {lanePicker,assigned,positions} from './lanes.js'
+import {lanePicker,assigned,positions,laneSymbol} from './lanes.js'
 import {shadowInfo} from './gao.js'
 import {lightBody,shadowStage} from './lighting.js'
 import {showAttributes} from './attributes-ui.js'
@@ -301,7 +301,7 @@ function draft(library=false,setup){
   function updateTeam(){
     const allies=teamFor(assignment,pool)
     root.querySelector('.team').innerHTML='<h3><button aria-haspopup="dialog" aria-keyshortcuts="H">TEAM SETUP ▾</button></h3>'+allies.map((ally,i)=>
-      `<button class="ally" aria-haspopup="dialog" aria-label="Edit teams · ${ally.name}" title="Team setup (H)"><span><img src="${art(ally)}" alt="${ally.name}"><i class="draftSpell" role="img"></i></span><div>${i?ally.name:'You'}<small>${ally.lane}</small></div></button>`).join('')
+      `<button class="ally" style="--lane-icon:url(${laneSymbol(ally.lane,!i)})" aria-haspopup="dialog" aria-label="Edit teams · ${ally.name} · ${ally.lane}" title="Team setup (H)"><span><img src="${art(ally)}" alt="${ally.name}"><i class="draftSpell" role="img"></i></span><div>${i?ally.name:'You'}<small>${ally.lane}</small></div></button>`).join('')
     root.querySelector('.team h3 button').onclick=()=>root.querySelector('.ally').click()
     root.querySelectorAll('.ally').forEach((button,i)=>{
       button.onclick=()=>teamPicker(dialog,assignment,pool,allies[i],(next,spells)=>{

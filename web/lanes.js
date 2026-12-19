@@ -12,6 +12,11 @@ export const positions=[
   ['Roaming','roam',57,72,'Join your Farm Lane ally and help nearby teammates.'],
   ['Farm Lane','farm',83,83,'Farm the lower lane and contest the Fire Falcon.']
 ]
+export function laneSymbol(name,selected=false){
+  const [,key]=positions.find(([lane])=>lane===name)
+  return 'assets/select-'+key+(selected?'-gold':'')+'.png'
+}
+
 export function assigned(hero,lane){
   return lane!==hero.lane&&positions.some(([name])=>name===lane)?{...hero,lane}:hero
 }

@@ -15,6 +15,12 @@ async function run(){
       const teams=()=>p.locator('.teamPairs button img').evaluateAll(list=>list.map(img=>img.src))
       const allies=()=>p.locator('.ally img').evaluateAll(list=>list.map(img=>img.src))
       const original=await allies()
+      const symbols=await p.locator('.ally').evaluateAll(list=>list.map(b=>{
+        const style=getComputedStyle(matchMedia('(orientation:portrait)').matches?b:b.querySelector('small'),matchMedia('(orientation:portrait)').matches?'::after':'::before')
+        return style.backgroundImage
+      }))
+      assert.equal(new Set(symbols).size,5)
+      assert.ok(symbols[0].includes('select-clash-gold.png'))
       if(touch)await press('.ally:nth-of-type(2)')
       else await p.keyboard.press('h')
       await p.waitForSelector('.teamPairs')
@@ -51,6 +57,7 @@ async function run(){
       }
       assert.equal(await p.inputValue('#botSpell'),'frenzy')
       assert.equal(await p.getAttribute('.teamPairs [aria-pressed=true]','data-lane'),'Jungle')
+      assert.equal(await p.locator('.teamPairs .laneSymbol[src$="-gold.png"]').getAttribute('alt'),'Jungle')
       await press('#gearToggle')
       assert.equal(await p.locator('#botGear li').count(),6)
       assert.doesNotMatch(await p.innerText('#botGear'),/Runeblade/)
