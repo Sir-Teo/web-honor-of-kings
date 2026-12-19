@@ -60,14 +60,18 @@ async function main(){
       await page.waitForTimeout(180)
       if(process.env.CAPTURE)await page.screenshot({path:'.work/map'+width+'.jpg'})
       const box=await page.locator('#portalMap canvas').boundingBox()
-      const x=box.x+box.width*.47,y=box.y+box.height*.95
+      const tower=await page.evaluate(()=>{
+        const {x,y}=game.defenses.find(v=>v.team===0&&v.lane===2&&v.tier===2)
+        return {x,y}
+      })
+      const x=box.x+box.width*tower.x/100,y=box.y+box.height*tower.y/100
       const select=()=>hasTouch?page.touchscreen.tap(x,y):page.mouse.click(x,y)
       await page.evaluate(()=>window.hold=true)
       await select()
       await page.waitForFunction(()=>game.portal.channel?.end-game.time<2.4&&window.badge&&
         showing('ms_CPgt_yym_001')&&showing('ms_circle_CPmj_WF_hys_020'))
       if(process.env.CAPTURE)await page.screenshot({path:'.work/channel-'+width+'.jpg'})
-      await page.evaluate(()=>game.input.camera={x:47,y:95})
+      await page.evaluate(point=>game.input.camera=point,tower)
       await page.waitForFunction(()=>showing('raylang_yuanpan_001'))
       if(process.env.CAPTURE)await page.screenshot({path:'.work/dest-'+width+'.jpg'})
       await page.evaluate(()=>game.input.camera=null)
@@ -82,7 +86,7 @@ async function main(){
       await page.waitForFunction(()=>game.portal.ready>game.time)
       await page.waitForFunction(()=>showing('raylang_yuanpan_001')&&!showing('ms_CPgt_yym_001'))
       await page.waitForFunction(()=>!showing('raylang_yuanpan_001'))
-      assert.deepEqual(await page.evaluate(()=>[game.player.x,game.player.y]),[47,95])
+      assert.deepEqual(await page.evaluate(()=>[game.player.x,game.player.y]),[tower.x,tower.y])
       assert.deepEqual(errors,[])
       console.log(width,height,'Smite, portal map and allied tower arrival OK')
       await page.close()
