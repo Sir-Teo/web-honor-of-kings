@@ -71,11 +71,32 @@ export function vaultPath(g,u,v,visibleOnly=true){
 }
 
 // Keep a legal position at every interruption point, even over a wall.
+export const vaultDuration=.55
+const castLock=.28
+
+// Spell2_2 already contains the entire airborne trajectory. Scale the
+// authored frames to travel time even if the first visible frame is late.
+export function monkeyPose(u,m,action,t){
+  if(action==='Spell2_2'&&u.leap){
+    const clip=m.clips.Spell2_2
+    const fraction=Math.min(1,Math.max(0,(t-u.leap.start)/vaultDuration))
+    return {name:action,elapsed:fraction*(clip.rows.length-1)/clip.rate,once:true}
+  }
+  const name=u.action
+  if(!['Spell1','Spell2_1','Spell3'].includes(name)||u.recall)return
+  // The player can move or attack before the clip ends. Continue recovery
+  // only if the same cast was still visible when the lock expired.
+  if(action!==name&&(action!=='Idle'||m.last!==name))return
+  const elapsed=t-u.monkeyCast,clip=m.clips[name]
+  if(elapsed>=0&&elapsed*clip.rate<clip.rows.length-1)
+    return {name,elapsed,once:true}
+}
+
 export function advanceLeap(u,t){
   const leap=u.leap
   if(!leap)return
   if(u.stun>t||u.recall){u.leap=null;return}
-  const progress=Math.min(1,(t-leap.start)/.55)
+  const progress=Math.min(1,(t-leap.start)/vaultDuration)
   Object.assign(u,vaultPoint(leap,leap.v,progress))
   if(progress>=1)u.leap=null
 }
@@ -83,7 +104,8 @@ export function advanceLeap(u,t){
 export function castWukong(g,u,i,v,hit){
   const t=g.time,rank=u.ranks[i]-1,extra=u.bonus?.attack||0
   u.leap=null
-  u.empowered=t+5;u.next=t;u.busy=t+.28
+  u.monkeyCast=t
+  u.empowered=t+5;u.next=t;u.busy=t+castLock
   if(i===0){
     u.shroud=t+1.5;u.shroudSpeed=t+1
     return

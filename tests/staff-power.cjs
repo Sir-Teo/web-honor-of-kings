@@ -82,6 +82,19 @@ async function run(){
         })
       }))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/staff-finish'+width+'.jpg'})
+      // Sample the moving hero separately from the stationary double.
+      await p.evaluate(()=>game.time=game.player.leap.start+.55*8/17)
+      await p.waitForFunction(()=>{
+        if(actor.last!=='Spell2_2'||Math.abs(actor.position.y-.08)>.001)return false
+        const {tracks,rows}=actor.clips.Spell2_2
+        let i=0
+        return tracks.every(([key,prop])=>{
+          const value=actor.bones[key][prop],desired=value.clone().fromArray(rows[8],i)
+          i+=value.toArray().length
+          return prop==='quaternion'?value.angleTo(desired.normalize())<.001:value.distanceTo(desired)<.001
+        })
+      })
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/staff-vault'+width+'.jpg'})
       await p.evaluate(()=>game.time+=.3)
       await p.waitForFunction(()=>!actor.double.visible)
       assert.deepEqual(errors,[])

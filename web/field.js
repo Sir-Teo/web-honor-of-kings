@@ -6,7 +6,7 @@ import {globalImpact} from './global-aim.js'
 import {targetMarker,targetRings} from './target-rings.js'
 import {spawnEffects} from './spawn-effects.js'
 import {holdSurface,releaseSurface} from './control-surfaces.js'
-import {staffRate} from './wukong.js'
+import {staffRate,monkeyPose,vaultDuration} from './wukong.js'
 import {leashRemaining,huntRadius,roamRadius} from './jungle.js'
 import {echoEffects} from './echo-effects.js'
 import {wuyanEffects} from './wuyan-effects.js'
@@ -538,7 +538,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   }
   function elevation(u,t){
     if(u.nimbus)return 2*Math.min(1,(t-u.nimbus.start)/u.nimbus.launch)
-    if(u.leap)return 2*Math.sin(Math.PI*(t-u.leap.start)/.55)
+    if(u.leap)return 2*Math.sin(Math.PI*(t-u.leap.start)/vaultDuration)
     if(u.launchedUntil>t)return 2.2*Math.sin(Math.PI*launchPhase(u,t))
     return 0
   }
@@ -671,7 +671,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         m.visible=visible(u)
         if(!m.visible)continue
         m.position.set(u.x,u.flight?1.2:.08,u.y)
-        if(!u.nimbus)m.position.y+=elevation(u,t)
+        if(!u.nimbus&&!u.leap)m.position.y+=elevation(u,t)
         if(u.skin&&holdSurface(m,u,t,surfaces))continue
         const facing=u.claw?.face||u.mechSpin?.face||u.hurricane?.face||(u.volley?.end>t?u.volley.direction:u.face)
         if(!u.hero)m.rotation.y=Math.atan2(facing.x,facing.y)
@@ -761,7 +761,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           }
           const travel=travelPose(u,m,a,t,reduced.matches)
           const gesture=u===player&&hasFollowMe(u.hero.id)&&signalPose(game,m,a,reduced.matches)
-          const pose=gesture||(m.nimbus?cloudPose(u,t,a,m.clips):
+          const pose=gesture||(m.nimbus?cloudPose(u,t,a,m.clips)??monkeyPose(u,m,a,t):
             m.legacyClips?devaraPose(u,m,a,t,legacy):
             u.hero?.id===538?travel??yingPose(u,m,a,t):castPose(u,m,a,t)??travel)
           if(m.nimbus)m.nimbus.visible=!!pose?.visible
@@ -804,7 +804,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           const weight=u.hero?strideWeight(m,a,clip,t,!reduced.matches&&!m.transformed&&u.hero.id!==110&&
             !wings&&!u.recall&&!defeat&&!stunned&&pose?.weight==null):1
           if(pose?.weight!=null)layeredPose(m,m.clips[pose.base||'Idle'],clip,pose)
-          else animate(m,clip,pose?.elapsed??elapsed,legacy||wings,!!defeat||!!(m.legacyClips&&pose),weight)
+          else animate(m,clip,pose?.elapsed??elapsed,legacy||wings,!!defeat||!!pose?.once||!!(m.legacyClips&&pose),weight)
           if(u.swingMotion&&!pose&&!defeat&&!stunned){
             const swing=swingPose(u,a,t,legacy)
             if(swing){
@@ -1165,7 +1165,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         // Keep the ground marker in place while the health bar follows the leap.
         const root=(u.halberd||u.dianMotion&&u.action==='Spell3')&&models.get(u)?.leapRoot
         const head=u.mechJump&&models.get(u)?.mechHead
-        const rider=(u.nimbus||models.get(u)?.last==='Home_Stop')&&models.get(u)?.rider
+        const rider=(u.nimbus||u.leap||models.get(u)?.last==='Home_Stop')&&models.get(u)?.rider
         const height=rider?Math.max(0,rider.matrixWorld.elements[13]-1):head?Math.max(0,head.matrixWorld.elements[13]-.75):root?Math.max(0,root.position.y-1)*1.25:elevation(u,t)
         drawControlParticle(ctx,u,t,x,barY-height*tilt*s,s,reduced.matches)
         bars.push({u,x,channel:game.portal.channel?.u===u,y:barY-height*tilt*s,width,selection:u===selected&&selection})

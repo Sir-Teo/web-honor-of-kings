@@ -1,3 +1,5 @@
+import {readFileSync} from 'node:fs'
+import {monkeyPose,vaultDuration} from '../web/wukong.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
@@ -229,5 +231,44 @@ test('interrupting an empowered staff dash stops it, and a sidestep can evade it
     assert.equal(u.staffDash,null)
     assert.equal(u.x,change==='sidestep'?52.5:x)
     assert.equal(v.hp,9000)
+  }
+})
+
+const clips=Object.fromEntries(['Spell1','Spell2_1','Spell2_2','Spell3'].map(name=>
+  [name,JSON.parse(readFileSync('web/assets/167-'+name.toLowerCase()+'.json'))]))
+
+test('Wukong samples the vault by travel time, including a late first render',()=>{
+  const {g,u}=setup()
+  g.time=3
+  assert.ok(g.cast(u,1,east))
+  const m={clips,last:'Idle'}
+  for(const frame of [4,8,16,17]){
+    const t=3+vaultDuration*frame/17
+    const pose=monkeyPose(u,m,'Spell2_2',t)
+    assert.ok(Math.abs(pose.elapsed*30-frame)<1e-8)
+    assert.equal(pose.once,true)
+  }
+  assert.equal(monkeyPose(u,m,'Stun',3.1),undefined)
+  assert.equal(monkeyPose(u,m,'Dead',3.1),undefined)
+})
+
+test('Wukong finishes idle skill poses without extending the next command lock',()=>{
+  for(const [slot,name] of ['Spell1','Spell2_1','Spell3'].entries()){
+    const {g,u,v}=setup()
+    g.time=2
+    v.x=65
+    assert.ok(g.cast(u,slot,east))
+    const m={clips,last:name}
+    assert.equal(u.action,name)
+    assert.ok(u.busy<2.3)
+    assert.equal(monkeyPose(u,m,'Idle',2.4).name,name)
+    assert.equal(monkeyPose(u,m,'Run',2.4),undefined)
+    assert.equal(monkeyPose(u,m,'Idle',2+(clips[name].rows.length-1)/30+.001),undefined)
+    assert.equal(monkeyPose(u,{clips,last:'Run'},'Idle',2.45),undefined)
+    g.time=2.31
+    v.x=52
+    g.attack(u,v)
+    assert.equal(u.action,'Atk4_2')
+    assert.equal(monkeyPose(u,m,u.action,g.time),undefined)
   }
 })
