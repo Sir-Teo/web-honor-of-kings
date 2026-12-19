@@ -102,3 +102,33 @@ test('an actual six-slot build reaches the six-bolt threshold and selling remove
   for(let i=0;i<4;i++)sell(u,0)
   assert.equal(u.stormStrike,0)
 })
+
+test('Oak Bolt preview follows the travel path without mutating the targets',async()=>{
+  const {oakTargets}=await import('../web/consort-yu.js')
+  const {g,u,v}=setup()
+  const near=g.add(1,'minion',{x:54,y:51},2000,0,1)
+  g.add(1,'minion',{x:54,y:52},2000,0,1)
+  g.add(1,'minion',{x:69,y:50},2000,0,1)
+  g.add(1,'tower',{x:52,y:50},2000,0,1)
+  v.shroud=1
+  assert.deepEqual(oakTargets(g,u,aim),[near,v])
+  assert.equal(v.shroud,1)
+  assert.deepEqual(oakTargets(g,u,aim,u,4,8,new Set([near])),[v])
+})
+
+test('vault bolt travels only after its release instant and credits Vaulting Shot',()=>{
+  const {g,u,v,advance}=setup()
+  v.x=61
+  const hurt=g.hurt.bind(g),causes=[]
+  g.hurt=(...args)=>{
+    if(args[0]===u)causes.push(args[6])
+    return hurt(...args)
+  }
+  g.cast(u,2,aim)
+  advance(14)
+  const bolt=g.shots.find(s=>s.yuBolt)
+  assert.ok(Math.abs(bolt.x-(61-11/6+34*(14/30-.45)))<1e-6)
+  advance(3)
+  assert.deepEqual(causes,[u.hero.skills[2][0]])
+  assert.ok(g.fx.some(f=>f.kind==='yuHit'))
+})

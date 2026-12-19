@@ -58,7 +58,11 @@ function advanceVault(g,u){
   while(a.fired<a.bolts&&elapsed>=.45+a.fired*.1){
     const n=a.fired++
     if(!valid||a.blocked)continue
-    g.shots.push({u,v:e,life:a.life,...pos(u),yuBolt:true,secondary:true,speed:34,
+    // Launch from the point on the return path at the firing instant.
+    const release=a.start+.45+n*.1
+    const origin=interpolate(a.impact,a.origin,(.15+n*.1)/.9)
+    g.shots.push({u,v:e,life:a.life,...origin,yuBolt:true,secondary:true,speed:34,
+      release,height:2.15,distance:dist(origin,e),
       damage:a.damage*(n===0?1:n===1?.6:.2)})
   }
   if(elapsed>=1.2){
@@ -66,6 +70,16 @@ function advanceVault(g,u){
     u.vault=null
     u.vaultSpeed=g.time+4
   }
+}
+
+export function oakTargets(g,u,v,origin=u,from=0,to=shape(u.hero,0).reach,seen){
+  const {reach,width}=shape(u.hero,0),{x,y}=origin
+  const along=e=>(e.x-x)*v.x+(e.y-y)*v.y
+  return g.enemies(u,reach+width,origin).filter(e=>{
+    if(seen?.has(e)||e.kind==='tower'||e.kind==='base')return false
+    const d=along(e)
+    return d>=from&&d<=to&&Math.abs((e.x-x)*v.y-(e.y-y)*v.x)<=width
+  }).sort((a,b)=>along(a)-along(b))
 }
 
 export function advanceYu(g,dt){
@@ -80,19 +94,15 @@ export function advanceYu(g,dt){
       seen:new Set(),distance:0,release:a.release})
   }
   for(const b of g.oakBolts){
-    const {reach,width}=shape(b.u.hero,0)
+    const {reach}=shape(b.u.hero,0)
     const before=b.distance
     b.distance=Math.min(reach,before+32*Math.min(dt,g.time-b.release))
     const {x,y}=b.origin,v=b.v
-    const along=e=>(e.x-x)*v.x+(e.y-y)*v.y
-    const targets=g.enemies(b.u,reach+width,b.origin).filter(e=>{
-      if(b.seen.has(e)||e.kind==='tower'||e.kind==='base')return false
-      const d=along(e)
-      return d>=before&&d<=b.distance&&Math.abs((e.x-x)*v.y-(e.y-y)*v.x)<=width
-    }).sort((a,c)=>along(a)-along(c))
+    const targets=oakTargets(g,b.u,v,b.origin,before,b.distance,b.seen)
     for(const e of targets){
       const scale=Math.max(.4,1-.15*b.seen.size)
-      b.hit(e,1,0,0,false,b.damage*scale)
+      if(b.hit(e,1,0,0,false,b.damage*scale)&&!(e.immune>g.time))
+        g.effect('yuHit',e,e,'#aaffa0',.24,1.8)
       b.seen.add(e)
     }
     b.x=x+v.x*b.distance;b.y=y+v.y*b.distance

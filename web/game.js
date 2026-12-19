@@ -1367,7 +1367,7 @@ export class Match{
     if(this.sunArrows.length)this.sunArrows=this.sunArrows.filter(a=>advanceSun(this,a,dt))
     for(const s of this.shots){
       if(s.meleeAt!=null&&!meleeReady(s,t))continue
-      const flight=s.launch?releaseRanged(s,t,dt):s.laneType?releaseShot(this,s,dt):dt
+      const flight=s.launch?releaseRanged(s,t,dt):s.laneType?releaseShot(this,s,dt):s.yuBolt?Math.min(dt,t-s.release):dt
       if(s.done||s.launch||s.u.windup===s)continue
       if(!alive(s.v)||s.v.life!==s.life){s.done=true;continue}
       if(s.meleeAt!=null||dist(s,s.v)<=s.speed*flight){
@@ -1376,7 +1376,7 @@ export class Match{
         const shield=shieldTotal(v,t)
         if(s.hammer)hammerImpact(this,s)
         if(s.ramHits!=null)heavyImpact(this,s.u,v,s.ramHits)
-        this.hurt(s.u,v,s.damage,!!s.ice,false,s.secondary,s.hammer?s.u.hero.skills[0][0]:undefined,s.critical)
+        this.hurt(s.u,v,s.damage,!!s.ice,false,s.secondary,s.hammer?s.u.hero.skills[0][0]:s.yuBolt?s.u.hero.skills[2][0]:undefined,s.critical)
         const landed=before>v.hp||shield>shieldTotal(v,t)
         if(landed&&s.staffMark&&v.mark===s.staffMark&&s.staffMark.left)s.staffMark.left--
         if(s.roll&&landed)weaponHit(this,s.u,v,s.roll)
@@ -1394,6 +1394,7 @@ export class Match{
         }
         if(s.critical&&s.u.ripper&&s.u.hp&&s.sourceLife===s.u.life&&landed)
           s.u.stormStrike=t+3.5
+        if(s.u.hero?.id===174&&landed)this.effect('yuHit',v,v,'#aaffa0',.18,s.yuBolt?1.6:1)
         if(s.dryad&&landed)dryadHit(this,s.u,v)
         if(s.bow&&landed)bowHit(this,s)
         if(s.u.kind==='tower'&&before>v.hp)this.cue(v,'tower-hit')
