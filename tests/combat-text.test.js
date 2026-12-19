@@ -31,6 +31,9 @@ test('the APK contains the glyphs and all damage, healing and payout curves',()=
 
 test('rapid hits add once per target, life, type and crit state without changing damage',()=>{
   const g=new Match(heroes[0]),p=g.player,v=g.heroes[5]
+  Object.assign(p,{x:50,y:50})
+  Object.assign(v,{x:53,y:50})
+  Object.assign(g.heroes[6],{x:54,y:50})
   const hp=v.hp
   for(let i=0;i<4;i++)g.hurt(p,v,12.5,false,true)
   assert.equal(v.hp,hp-50)
@@ -73,4 +76,34 @@ test('labels stay on screen and clear the health bar and other labels',()=>{
     for(const b of occupied.slice(0,-1))
       assert.ok(Math.abs(box.x-b.x)>=(40+b.width)/2||Math.abs(box.y-b.y)>=(18+b.height)/2)
   }
+})
+
+test('blind damage lands without a position label or updates to a visible hit',()=>{
+  const g=new Match(heroes[0]),p=g.player,e=g.heroes[5]
+  Object.assign(p,{x:46,y:46})
+  Object.assign(e,{x:43,y:43})
+  const hp=e.hp
+  const numbers=()=>g.fx.filter(f=>f.kind==='number').map(f=>f.text)
+  g.hurt(p,e,100,false,true)
+  assert.deepEqual(numbers(),[])
+  g.scout(p,e,3,.08)
+  g.hurt(p,e,80,false,true)
+  g.time=.1
+  g.hurt(p,e,70,false,true)
+  assert.deepEqual(numbers(),['80'])
+  assert.equal(e.hp,hp-250)
+})
+
+test('Shattered Ice reveals a stealth target in time for its own damage label',()=>{
+  const g=new Match(heroes.find(h=>h.id===152)),p=g.player,e=g.heroes[5]
+  Object.assign(p,{x:50,y:50})
+  Object.assign(e,{x:54,y:50,hiddenUntil:10})
+  assert.ok(g.concealed(e,p.team))
+  assert.ok(g.cast(p,0,{x:1,y:0,distance:4}))
+  assert.ok(g.fx.some(f=>f.kind==='number'&&f.target===e&&f.key==='magic'))
+  assert.equal(g.concealed(e,p.team),false)
+  e.revealed=6
+  p.cd[0]=0
+  assert.ok(g.cast(p,0,{x:1,y:0,distance:4}))
+  assert.equal(e.revealed,6)
 })

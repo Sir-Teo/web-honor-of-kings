@@ -2,6 +2,9 @@ import {inSight} from './vision.js'
 // Aggregate only the readout. Combat, shield checks and rewards run per impact.
 export function combatNumber(game,target,amount,type,critical=false){
   if(!Number.isFinite(amount)||amount<.5||game.settings?.numbers===false)return
+  // Check at impact. A later scout must not expose earlier blind hits, and
+  // a hidden hit must not change a still-visible aggregate at the old spot.
+  if(target.team!==game.player.team&&game.concealed(target,game.player.team))return
   const key=type+(critical?'Crit':'')
   const recent=game.fx.find(f=>f.target===target&&f.life===target.life&&f.key===key&&game.time-f.start<.18)
   const f=recent||game.effect('number',target,target,null,type==='heal'?1.7:critical?1.3:1.04)

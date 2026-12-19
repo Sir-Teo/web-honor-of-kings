@@ -1072,13 +1072,13 @@ export class Match{
         u.blaze=u.blazeUntil>this.time?Math.min(10,u.blaze+1):1
         u.blazeUntil=this.time+3
       }
+      if((id===152||id===112)&&!i)e.revealed=Math.max(e.revealed||0,this.time+2)
       if(damage>0){
         const hp=e.hp,shield=shieldTotal(e,this.time)
         this.hurt(u,e,damage,magic||u.hero.role==='Mage'||u.hero.role==='Support'||id===537||(id===169&&i===1),pure,secondary,u.hero.skills[i][0])
         if(this.onSound&&(e.hp<hp||shieldTotal(e,this.time)<shield))
           contact(this,e,skillContact(id,i,bonusCast,this.time-t,stun))
       }
-      if((id===152||id===112)&&!i)e.revealed=this.time+2
       if(id===106)u.breeze=Math.max(u.breeze||0,this.time+2)
       return true
     }
