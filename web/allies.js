@@ -18,8 +18,41 @@ function describe(u,{health,state,seconds}){
   return u.hero.name+' · '+health+'% HP · Ult '+ult[state]
 }
 
-export function allyPortraits(panel,g){
+// Manual map pans temporarily override the chosen teammate. The selection
+// survives release and menu changes, but never carries into the next life.
+export function spectator(g,allies){
+  const {input,player}=g
+  function select(u){
+    if(player.hp||!u?.hp||!allies.includes(u))return false
+    input.spectator=input.spectator===u?null:u
+    return true
+  }
+  function cycle(direction=1){
+    if(player.hp)return
+    const index=allies.indexOf(input.spectator)
+    const start=index<0&&direction<0?0:index
+    for(let step=1;step<=allies.length;step++){
+      const ally=allies[(start+step*direction+allies.length)%allies.length]
+      if(ally.hp){input.spectator=ally;return}
+    }
+    input.spectator=null
+  }
+  function sync(){
+    if(!input.spectator)return
+    if(player.hp)input.spectator=null
+    else if(!input.spectator.hp)cycle()
+  }
+  return {select,cycle,sync}
+}
+
+export function allyPortraits(panel,g,toggle){
   const allies=g.heroes.filter(u=>u.team===g.player.team&&u!==g.player)
+  const spectate=spectator(g,allies)
+  toggle.onclick=()=>{
+    if(g.input.spectator)g.input.spectator=null
+    else spectate.cycle()
+    update()
+  }
   let watch=null
   function release(owner){
     if(!watch||owner!=null&&owner!==watch.owner)return
@@ -29,6 +62,11 @@ export function allyPortraits(panel,g){
   }
   function follow(i,owner){
     const u=allies[i]
+    if(!g.player.hp){
+      spectate.select(u)
+      update()
+      return false
+    }
     if(!u?.hp||g.input.camera&&!watch)return false
     release()
     watch={u,owner,button:buttons[i]}
@@ -48,13 +86,23 @@ export function allyPortraits(panel,g){
     return button
   })
   function update(){
-    if(watch&&!watch.u.hp)release()
+    const dead=!g.player.hp
+    if(watch&&(!watch.u.hp||dead))release()
+    const pinned=g.input.spectator
+    toggle.hidden=!dead||!allies.some(u=>u.hp)
+    const text=pinned?'Stop watching':'Watch ally'
+    if(toggle.textContent!==text)toggle.textContent=text
     for(const [i,u] of allies.entries()){
       const button=buttons[i],info=allyState(g,u)
       const label=describe(u,info)
-      if(button.dataset.label===label)continue
-      button.dataset.label=label
-      button.setAttribute('aria-label',label+' · Hold to view')
+      const selected=u===pinned
+      const hint=!u.hp?'':!dead?' · Hold to view':selected?' · Stop watching':' · Watch'
+      if(button.dataset.label===label+hint)continue
+      button.dataset.label=label+hint
+      button.setAttribute('aria-label',label+hint)
+      if(dead&&u.hp)button.setAttribute('aria-pressed',String(selected))
+      else button.removeAttribute('aria-pressed')
+      button.classList.toggle('watching',selected||watch?.u===u)
       button.dataset.state=info.state
       button.style.setProperty('--health',info.health+'%')
       button.querySelector('b').textContent=info.state==='dead'?info.seconds:''
@@ -62,5 +110,5 @@ export function allyPortraits(panel,g){
     }
   }
   update()
-  return {update,follow,release}
+  return {update,follow,release,cycle:spectate.cycle,sync:spectate.sync}
 }

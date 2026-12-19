@@ -8,11 +8,12 @@ export function cameraRig(){
   let dx=0,dy=0
   function reset(){dx=dy=0}
   function frame(player,input,{width,height,portrait},dt,assist,mouse){
-    if(input.camera){
+    const target=input.camera||(!player.hp&&input.spectator?.hp?input.spectator:null)
+    if(target){
       reset()
       // At spawn, follow mode permits a narrow margin beyond the map.
       // Preserve that margin when a drag begins without extending it.
-      const {x,y,origin}=input.camera
+      const {x,y,origin}=target
       const bound=(n,span,start)=>start==null?pan(n,span):
         clamp(n,Math.min(start,span/2),Math.max(start,100-span/2))
       return {x:bound(x,width,origin?.x),y:bound(y,height,origin?.y)}

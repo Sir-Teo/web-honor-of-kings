@@ -71,3 +71,17 @@ test('leftward touch aim keeps the hero clear of the landscape cancel button',()
   const center=rig.frame(player,{...shot,preview:{x:-1,y:0}},landscape,1,true)
   assert.ok(center.x<46&&center.x>44)
 })
+
+test('spectator follows live movement, yields to map panning and releases on respawn',()=>{
+  const rig=cameraRig(),hero={x:40,y:40,hp:0}
+  const input={spectator:{x:50,y:55,hp:50}}
+  const frame=()=>rig.frame(hero,input,landscape,.016)
+  assert.deepEqual(frame(),{x:50,y:55})
+  input.camera={x:30,y:40}
+  input.spectator.x=60
+  assert.deepEqual(frame(),{x:30,y:40})
+  input.camera=null
+  assert.deepEqual(frame(),{x:60,y:55})
+  hero.hp=1
+  assert.deepEqual(frame(),{x:40,y:40})
+})

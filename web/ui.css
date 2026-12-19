@@ -857,7 +857,10 @@ dialog:has(.attributes){width:min(610px,95vw);max-height:96dvh;padding:0;overflo
  .attributes header img{width:2.9em;height:2.9em}
 }
 
-#deathRecap:not([hidden]){display:block;position:static;pointer-events:auto;margin:.35em auto 0;padding:.48em 1em;color:var(--gold);font-size:inherit;background:#122f50ed;border-color:#dbc58eaa}
+#status>div{display:flex;justify-content:center;gap:5px}
+#status button:not([hidden]){display:block;position:static;pointer-events:auto;margin:.35em 0 0;padding:.48em .65em;color:var(--gold);font-size:inherit;background:#122f50ed;border-color:#dbc58eaa}
+#status #spectate{color:#d9f6ff;border-color:#78bfdeaa}
+.desktop #spectate:after{content:"  [← →]";color:var(--pale)}
 .desktop #deathRecap:after{content:"   [K]";color:var(--pale)}
 dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
 .liveRecap header{display:flex;align-items:center;gap:1em;position:sticky;top:0;background:#153454;padding:.45em 1em;border-bottom:1px solid #f7dda060;font-size:clamp(12px,3vw,16px)}

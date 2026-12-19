@@ -79,7 +79,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       <button hidden class="upgrade s${i}" aria-label="Upgrade ${name}">+</button></div>`).join('')}</div>
     <button id="common" style="--icon:url(assets/skills/common-${common}.png)" aria-label="${spell.name}" title="G · ${spell.name}">${spell.name}</button><button id="recovery" aria-label="Recovery" title="H · Recover health and mana for 5s"></button><button id="recall" aria-label="Recall"></button>
     <div id="keys"><b>WASD</b> Move<br><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu<span id="cycleHint"><br><b>L</b> Cycle target</span></div>
-    </div><div id="announcement" role="status" aria-live="polite"></div><div id="status"><span></span><button hidden id="deathRecap">Death recap</button></div><div id="buffs"></div>
+    </div><div id="announcement" role="status" aria-live="polite"></div><div id="status"><span></span><div><button hidden id="deathRecap">Death recap</button><button hidden id="spectate" aria-keyshortcuts="ArrowLeft ArrowRight">Watch ally</button></div></div><div id="buffs"></div>
     ${loading(g)}`
   let view,raf,paused=true,last=performance.now(),acc=0,mapOwner,joystick,pendingAttack,aimOwner,mouseAim
   const attackPointers=new Map(),held=new Set(),skills=[...root.querySelectorAll('.spell')]
@@ -125,7 +125,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   const overlay=$('#overlay')
   const precision=precisionControl(g,view,$('#attack'),wheel)
   const panField=cameraDrag(overlay,g,view)
-  const allies=allyPortraits($('#allies'),g)
+  const allies=allyPortraits($('#allies'),g,$('#spectate'))
   const portraits=enemyPortraits($('#portraits'),g)
   let previewSlot,dragTarget=null
   function releaseSkill(i,aim){
@@ -480,6 +480,12 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       if(picker.hidden&&aimOwner==null)allies.follow(teammate,k)
       return
     }
+    if(!p.hp&&(k==='arrowleft'||k==='arrowright')){
+      e.preventDefault()
+      allies.cycle(k==='arrowleft'?-1:1)
+      return
+    }
+    if(k==='escape'&&g.input.spectator){g.input.spectator=null;return}
     if(k==='p'&&!portal.hidden){portal.click();return}
     if(k==='escape'&&!picker.hidden){picker.hidden=true;return}
     if(k==='escape'&&g.portal.channel?.u===p){cancelPortal(g,p);return}
@@ -626,6 +632,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
         g.input.shape=p.star?.returnAt>g.time?{kind:'self',reach:5}:shape(pick,2)
     }
     const keyboard=typeof aimOwner==='string'
+    allies.sync()
     view.positionCamera(elapsed,keyboard?mouseAim:null,settings.followSkills&&!dragTarget&&(!keyboard||!!mouseAim))
     if(keyboard)g.input.preview=cursor()||p.face
     if(dragTarget)g.input.preview=g.portraitAim(dragTarget)
