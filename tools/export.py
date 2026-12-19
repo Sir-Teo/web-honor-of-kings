@@ -150,7 +150,11 @@ def export_heroes():
         Image.frombytes('RGBA',(w,h),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
 
     (out/'skills').mkdir(exist_ok=True)
-    for name,key in json.loads(Path('tools/skills.json').read_text()).items():
+    # Keep visual substitutes separate from identified skill icons.
+    icons=json.loads(Path('tools/skills.json').read_text())
+    art=json.loads(Path('tools/skill-art.json').read_text())
+    assert not icons.keys() & art.keys()
+    for name,key in (icons|art).items():
         file=f'skills/{name}.png'
         pixels=texture2ddecoder.decode_etc2a8(source(file,key),128,128)
         Image.frombytes('RGBA',(128,128),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)

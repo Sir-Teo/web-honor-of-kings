@@ -247,6 +247,190 @@
     "key": "70512319e207641f",
     "sha256": "5886fd11e64fd1602a710a86a5b9327c620226065e9509a761a7168d9c58e922"
   },
+  "skills/166-passive.png": {
+    "key": "4647b067548cfcaa",
+    "sha256": "0f66c90ca9dcb650de3e15bb0759aa12d4e590c86b8a37657183fa5611c3419b"
+  },
+  "skills/174-0.png": {
+    "key": "df5f7c1dad54caf5",
+    "sha256": "40bdc5914dbdf3c4de3fe792fb9b01bdb4a1e5cf9d6e152a4d343128beeb33ee"
+  },
+  "skills/174-1.png": {
+    "key": "ad4b59725f4238f2",
+    "sha256": "d40525899b4d98a0d92cf1119cdb751c1c0ca63e002a522651021e6fb768bc5f"
+  },
+  "skills/174-2.png": {
+    "key": "26719be4744f750b",
+    "sha256": "7a7a373d08feee243c3dd3a5e996e16eca72aebf4c3e276eb209d91e26f8f270"
+  },
+  "skills/174-passive.png": {
+    "key": "15cacb5ca720b4a3",
+    "sha256": "89727bc7ade30a08dfdd6aca8756e8ac219b0a51c1842a5224354948c07b7f9a"
+  },
+  "skills/167-0.png": {
+    "key": "a47af3a536882ac6",
+    "sha256": "39ebe0e50bfcc42351ea908417e458f680c45198d9f6b2c8bf4b88f523388648"
+  },
+  "skills/167-1.png": {
+    "key": "c91239c5fbb606bc",
+    "sha256": "4975a3b13fd1104a40c296c533bcdc8e7554fc4ac247916e79efcfc676d5e690"
+  },
+  "skills/167-2.png": {
+    "key": "683968a27a1ea7c4",
+    "sha256": "0b22ee3abd38d99d5acc8dccfb127b65b41a20517ebedf85e2f83d04721b4993"
+  },
+  "skills/167-passive.png": {
+    "key": "c1d9d2ac737e14e2",
+    "sha256": "f99f0765ffd2599ea21635aa9b38fa9d55b4c74a31e8cfb6a8cc4687ee370c50"
+  },
+  "skills/106-2.png": {
+    "key": "c9b195417bd4042b",
+    "sha256": "8efd4137e92f41a5d6cc0539d37a92c71bf75dd2795095a99d68768db1051faf"
+  },
+  "skills/106-passive.png": {
+    "key": "458867da770f6fea",
+    "sha256": "b59fa5460df8aa14c740be2719acd439db8b13c3f4e4d5e6bd7d2f2fe19a4b5d"
+  },
+  "skills/109-passive.png": {
+    "key": "31c4bc74435cd62d",
+    "sha256": "1722e7836c14d04611d065b7784a74dd92129846a10d91d6ade1f9f55a374007"
+  },
+  "skills/152-0.png": {
+    "key": "2c52c02a3e2fc3e6",
+    "sha256": "fb40b3378a4938f7cc1e50acce5350d48a6f9e00304f65968af705192dd29384"
+  },
+  "skills/152-passive.png": {
+    "key": "6c1bbbe17e1d40f5",
+    "sha256": "14d948eaac62075b5d8588f5b65c6b1cf7c21b3d3fae8f394d765b4fe5d81937"
+  },
+  "skills/123-0.png": {
+    "key": "c8249fe61a2fa380",
+    "sha256": "aa64703d3cb4ff2b4b0bae7d090c96690c937e9b8f6979497bd8d6f9189f9aac"
+  },
+  "skills/123-1.png": {
+    "key": "028a7e3710433a70",
+    "sha256": "988733505fa6ce4503973084e87363224d9db044d397b023cd3089ed0b645b2d"
+  },
+  "skills/123-2.png": {
+    "key": "96dfca1b04b5ea10",
+    "sha256": "2c9613319038873134ecaee9cfea8cbcd6cf54b89037f11b6b0892871b41977d"
+  },
+  "skills/123-passive.png": {
+    "key": "0715eca7f53625de",
+    "sha256": "53ea90988058efa5df806a3c60114ebbfc16e5ecd7889850052c65b3db0ce922"
+  },
+  "skills/112-0.png": {
+    "key": "d808bf3b0a73f5d9",
+    "sha256": "de068678d651142586e5b505a2c521628f9d1f8923eb5d44bd6c30b14cdfb142"
+  },
+  "skills/112-1.png": {
+    "key": "e2016c3e300a6138",
+    "sha256": "9197ecdd2bbec2691f7219b166543a5d22e501b1f44ce17a800d15efe663d717"
+  },
+  "skills/112-2.png": {
+    "key": "86075df9149ef06d",
+    "sha256": "2f907fc3d8ae48840d3ed48e2dbcacd99bbb2fb862a270e2be614d9270059ac6"
+  },
+  "skills/112-passive.png": {
+    "key": "5e145b284c73097a",
+    "sha256": "bd501377fe530a39f6b06c277fc84c5ba34061f8492ffc3775e502ee2e41110e"
+  },
+  "skills/114-0.png": {
+    "key": "b426210026ce53ee",
+    "sha256": "29da3ddfa54376395486d03419d5c48f89527637de6df9b35503195d35fadb86"
+  },
+  "skills/114-1.png": {
+    "key": "0dd71f013fd35a7f",
+    "sha256": "5690378ddf654d92a4867a0a88ed5a0996f05ecfdd24a9467ea86f2e5c35d63f"
+  },
+  "skills/114-2.png": {
+    "key": "ec127fd37ec8ebed",
+    "sha256": "fd34ca7b1a55da0fdf8b33f8ad0b8bc4f53f9d31f7d9e8780604aa459cf9f722"
+  },
+  "skills/114-passive.png": {
+    "key": "7c0ce9b4eede4bed",
+    "sha256": "2dd9d0e71eeb0b0c74234d2d12d062226b2a9d396941580fbf6c528f7ba7e1e0"
+  },
+  "skills/117-0.png": {
+    "key": "e0c980cf729dea0b",
+    "sha256": "e9b3505eb0298df11abf5f76fee1853f071d181031af0b428d85aa9e3da7a84c"
+  },
+  "skills/117-1.png": {
+    "key": "480136b39a9906e9",
+    "sha256": "2433f52d538affe1d1a3781b2fdb1e5ff13d3f768b3b7047b4bea8c13a5758ea"
+  },
+  "skills/117-2.png": {
+    "key": "821b18fe90d42478",
+    "sha256": "14470ff155b4d83d3e292b9e45ba96ed48a7bf12ddd569b6f9da0afcabe3d614"
+  },
+  "skills/117-passive.png": {
+    "key": "035b8e29f1d17838",
+    "sha256": "cfdbcbfa1a9d1cd7f789fb8b619be3d7403e3ba40ed4013dfa385bc3217f8c97"
+  },
+  "skills/153-0.png": {
+    "key": "22e2486b707fd8d6",
+    "sha256": "a15442111025b5ba331d990c1f144c81fa869e9e1bc45e1ba2738e193c9e1897"
+  },
+  "skills/153-1.png": {
+    "key": "8d7dc809bf2444b8",
+    "sha256": "d14791b50216d4e24a23d319b2b14183598d56aeeb8214dd8d4dd09e90768193"
+  },
+  "skills/153-2.png": {
+    "key": "0018a7f2523cec96",
+    "sha256": "66be5b47ab6ab0fd30b3e438642566c1810eba89f64a1c81d2d304ebcea3f0dc"
+  },
+  "skills/153-passive.png": {
+    "key": "edcafb231ffe7eb4",
+    "sha256": "099a1105421571946fadd89a88a99f4b8600047a30b681d3846c7db36870905b"
+  },
+  "skills/153-3.png": {
+    "key": "b8aa2ab02a8e15d8",
+    "sha256": "f4de33377fa998e2068dedb625b48dc84e6ca8d93bc88864752a4d5ee39ac119"
+  },
+  "skills/129-0.png": {
+    "key": "8a4b2b269811fec0",
+    "sha256": "2e6e88660dcf29dcf6e27863c7c0bf46a8418ff4c7bfa8e11e5eec008ada4b68"
+  },
+  "skills/129-1.png": {
+    "key": "cafe98f4588797c4",
+    "sha256": "8fc90e9bcf61edf54bfb3291974b4ccbb8ec8a8084871acecaba96962d418928"
+  },
+  "skills/129-2.png": {
+    "key": "3c97adecae3b7fc6",
+    "sha256": "f89d31020db89b506f4712d2130183f03d963cec5f10b7af2338571f99681c71"
+  },
+  "skills/129-passive.png": {
+    "key": "f7651b62453c70f1",
+    "sha256": "b0d4de791e3110d71f4e12b4a54ac6ef27096ca16511eeb49eede5c911a71f5f"
+  },
+  "skills/184-1.png": {
+    "key": "ff38bff24daa5cf6",
+    "sha256": "521d22917084478bf78ec524fda3c994b52a4bb93cd18fdd4a5547733653077e"
+  },
+  "skills/184-2.png": {
+    "key": "d286f488c0bd4450",
+    "sha256": "0f65074b01891dde1494048a2e114bb61131fdb39f9ff0d041df7bf7e071990e"
+  },
+  "skills/184-passive.png": {
+    "key": "571e1457a5e041c1",
+    "sha256": "39308208401a047ccf71d9178d57a9c01f5bbdc7567f5e9a535c6c948854c23b"
+  },
+  "skills/118-0.png": {
+    "key": "aa39959d78890215",
+    "sha256": "8b5fc8f1b1cc67183e923595a01c98471658d095ea23c91a2a4ab4f1235de81e"
+  },
+  "skills/118-2.png": {
+    "key": "c516aeb1f7ccc588",
+    "sha256": "77ca4767071c90a7f6abe4b2525ae4be3ed076433176292fbc73f3c92a8189ad"
+  },
+  "skills/118-passive.png": {
+    "key": "4d7b65c9ff443471",
+    "sha256": "5a358163deff847c8eec6aa2cb8ce856a1176546d735a13df77da32df6f94de5"
+  },
+  "skills/193-passive.png": {
+    "key": "2a6dc5b1f8918245",
+    "sha256": "05203f3d029f8aaea436684b5e6edcb5daf491068a34282d334f264a49d25d66"
+  },
   "items/1411.png": {
     "key": "eecb1cbebc31f6aa",
     "sha256": "6384a3d9ecaceeae99146b36a4c8d481566f2cae624020e409703c61e86c9c4e"
