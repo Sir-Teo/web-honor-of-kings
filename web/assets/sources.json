@@ -4235,6 +4235,10 @@
     "key": "a32093ee1113edf8",
     "sha256": "592374aa052ff2c22da03db8444d630efdc38edbd9415f5136674e618f92a378"
   },
+  "lu-bu/arena/AnimationClip": {
+    "key": "7ecdd0cdec4147e3",
+    "sha256": "2a60db15b8e983d4cf99fbe7ecc888b820dcdca0a28ceebcf54e4cc656d21add"
+  },
   "lu-bu/rim/Mesh": {
     "key": "eb137acad9d21e52",
     "sha256": "38dbca79fc8ffa8ee02bb969fa77be038f955a42c805f9b96719101b8c0f6d97"

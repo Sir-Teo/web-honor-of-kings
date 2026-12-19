@@ -15,5 +15,12 @@ def export_lu_bu():
         ('shield','510b56d5a33b08d8','e7715d13558a0305','709a8a7622e4adfc','e223da97b07499f2'),
         ('swing','2676982474a9c8c3','46df3a8894ce1f24','194d87842b46e959','ce9290ccdc61d480')
     ]:
-        parts[name]=effect_mesh('lu-bu/'+name,prefab,mesh,material,tex)
+        if name=='arena':
+            arena,clip=effect_mesh('lu-bu/arena',prefab,mesh,material,tex,
+                animation_root='ms_Cpmj_pxy_125_s',clip_key='7ecdd0cdec4147e3')
+            assert len(clip['tracks'])==160 and len(clip['rows'])==143
+            parts[name]=arena
+            (out/'halberds-rise.json').write_text(json.dumps(clip,separators=(',',':'),allow_nan=False)+'\n')
+        else:
+            parts[name]=effect_mesh('lu-bu/'+name,prefab,mesh,material,tex)
     (out/'lu-bu.json').write_text(json.dumps(parts,separators=(',',':'),allow_nan=False)+'\n')
