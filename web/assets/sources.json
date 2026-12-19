@@ -12609,5 +12609,14 @@
       1925,
       284
     ]
+  },
+  "report-ultimate.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      698,
+      0,
+      740,
+      42
+    ]
   }
 }
