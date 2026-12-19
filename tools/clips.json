@@ -9,7 +9,9 @@
     "Dead": "02b946ae1057c673",
     "Stun": "b18812b6c3697531",
     "Atk2": "cab7246d18767ea1",
-    "Show": "877517c9754c5432"
+    "Show": "877517c9754c5432",
+    "PreShow2": "1531034d27447af9",
+    "PreShow1": "d983995ceb77d404"
   },
   "105": {
     "Spell3_Suit": "c323a775b1596f28",
@@ -28,7 +30,9 @@
     "Atk2": "44cbdb58d6f7dfc5",
     "Atk3": "cb03062d395af04a",
     "Atk_Suit": "d5311eb3a7cf76fa",
-    "Run_rest": "4ba2becef9d4e2c6"
+    "Run_rest": "4ba2becef9d4e2c6",
+    "PreShow1": "5422239f468ecfe1",
+    "PreShow2": "0c99caab5e6957a6"
   },
   "142": {
     "Spell3_2": "1f40899f6d7c5f77",
@@ -43,7 +47,9 @@
     "Stun": "7318cb1141f622c3",
     "Atk2": "d2bbae0f40a9d579",
     "Atk3": "c6793a3714b21c6e",
-    "Show": "2ec7cc2c3c382f02"
+    "Show": "2ec7cc2c3c382f02",
+    "PreShow2": "391441594bc8aa63",
+    "PreShow1": "88844498da6befa4"
   },
   "174": {
     "Spell1": "ff826e344dc330c1",
@@ -109,7 +115,9 @@
     "Idle_Rest": "9a21f37488745af6",
     "Idle_Rest01": "77f3f6b8c519a63f",
     "Atk_Rest": "065646a0948a4bdd",
-    "Atk_Rest01": "81ced09a7366de7e"
+    "Atk_Rest01": "81ced09a7366de7e",
+    "Hi": "fe54c775ac3ec3ea",
+    "FollowMe": "f0efd775e2df061f"
   },
   "167": {
     "Run1_Jump1": "520144174083aba8",
@@ -131,7 +139,8 @@
     "Stun": "04b63a87d6f0a57e",
     "Atk2": "0fac57433d76a44f",
     "Atk3": "f79ac841454e79ce",
-    "Float": "75abda7c072692fa"
+    "Float": "75abda7c072692fa",
+    "Execute": "ebbc3f7ed9fc4d5c"
   },
   "azure": {
     "Idle": "9fe47f562d1795bb",
@@ -264,7 +273,10 @@
     "Show": "53a4b97ee107081a",
     "Spell3_2": "335d617b81f50d7e",
     "Atk4": "2ed6435b7c465d02",
-    "Rest": "99210c73ebb391e8"
+    "Rest": "99210c73ebb391e8",
+    "PreShow1": "e5ae09e797dfb817",
+    "PreShow2": "cefccb2a9c5855f9",
+    "Exclusive": "e1e061cd1385a5ee"
   },
   "153": {
     "Spell1": "f9b266fd0b545676",
@@ -324,7 +336,9 @@
     "Show": "86965dca146ee58a",
     "Spell3_2": "d86daa420a444aad",
     "Atk4": "8fffec4bfdfdb959",
-    "Spell3_1": "75e78fab07cfb7b2"
+    "Spell3_1": "75e78fab07cfb7b2",
+    "SayHi": "5a1e97c648866c23",
+    "FollowMe": "d335f384e1d5a037"
   },
   "overlord": {
     "Idle": "a33661db912808f0",
@@ -418,7 +432,9 @@
     "Atk3": "8fe6e50f7db76fca",
     "Show": "5475f3a846b0f3d1",
     "Atk4_Suit": "6804cd317a79c9fa",
-    "Atk4": "ac9b21c93ebff191"
+    "Atk4": "ac9b21c93ebff191",
+    "PreShow2": "9a20aff408604199",
+    "PreShow1": "a279c49d30ab9215"
   },
   "storm": {
     "Idle": "11930782a3f1c50b",
@@ -473,7 +489,8 @@
     "Atk2": "a1533d0ed3d42d54",
     "Atk4": "dd55ef422fa24115",
     "Dead": "ab16954a99eaf621",
-    "Stun": "6911f08c1b51cba8"
+    "Stun": "6911f08c1b51cba8",
+    "Mid": "0063a1e3d2bd44b4"
   },
   "legacy": {
     "Spell2_1": "be0c5150ecd1111c",
