@@ -3,7 +3,7 @@ import {animate} from './models.js'
 import {effectPool} from './effect-pool.js'
 import {bowPools} from './bow-effects.js'
 import {flamePools} from './flame-models.js'
-import {winterPools,fallPhase} from './winter-effects.js'
+import {winterPools,fallPhase,dropShard} from './winter-effects.js'
 import {winterInterval,winterPulses} from './zhaojun.js'
 import {afterglow} from './aim.js'
 
@@ -12,7 +12,7 @@ const fade=(age,end)=>ramp(age*12)*ramp((end-age)*6)
 
 async function frostPools(body){
   const loader=new T.TextureLoader()
-  const [pools,frost,snow]=await Promise.all([
+  const [{pools,fall},frost,snow]=await Promise.all([
     winterPools(body),loader.loadAsync('assets/frost.png'),loader.loadAsync('assets/snow.png')
   ])
   // Use the same circular crop as the in-match overlay.
@@ -20,7 +20,7 @@ async function frostPools(body){
   const disc={position:circle.attributes.position.array,uv:circle.attributes.uv.array,index:Array.from(circle.index.array)}
   pools.frost=effectPool(body,{...disc,name:'Frost'},frost)
   pools.snow=effectPool(body,{...disc,name:'Snow'},snow,{blending:T.AdditiveBlending})
-  return pools
+  return {pools,fall}
 }
 export const rangedPools={142:flamePools,152:frostPools,169:bowPools}
 
@@ -31,17 +31,17 @@ export function rangedFraming(id,slot,aspect){
   return {zoom,rise:(1/zoom-1)*(id===142?.91:1.37)}
 }
 
-function ice(place,slot,t){
+function ice(place,slot,t,fall){
   if(slot===2){
     const duration=winterInterval*winterPulses
     if(t>=duration)return
     const k=fade(t,duration)
     place('frost',0,.1,0,1.5,.29*k,-1.39)
     place('snow',0,1,0,1.51,.87*k,-.3).rotateZ(t*.62)
-    const phase=fallPhase(t)
+    const phase=fallPhase(t,fall)
     if(!phase)return
-    const angle=phase.pulse*2.4,size=phase.scale*.41
-    place('ice',Math.cos(angle),phase.height*.32+size*1.34,.61+Math.sin(angle)*.38,size,.93,0,angle)
+    const angle=phase.pulse*2.4
+    dropShard(place('ice',0,0,0,1,.93),fall,phase,Math.cos(angle),.61+Math.sin(angle)*.38,.41,.23)
     return
   }
   if(slot===1){
@@ -154,6 +154,6 @@ export function rangedStage(body,id,assets,place){
     if(slot==null||t<0)return
     if(id===169)bow(slot,t,remaining,aspect)
     if(id===142)flame(place,slot,t,remaining,progress)
-    if(id===152)ice(place,slot,t)
+    if(id===152)ice(place,slot,t,assets.fall)
   }
 }

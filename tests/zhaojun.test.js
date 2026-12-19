@@ -92,12 +92,25 @@ test('ice impacts stay at the hit position and ignore late arrivals until the ne
 })
 
 test('falling icicles land with all ten pulses and stop before the storm ends',async()=>{
-  const {fallPhase}=await import('../web/winter-effects.js')
+  const {readFileSync}=await import('node:fs')
+  const {fall}=JSON.parse(readFileSync(new URL('../web/assets/winter.json',import.meta.url)))
+  const {Object3D,Vector3}=await import('../web/lib/three.module.min.js')
+  const {fallPhase,dropShard}=await import('../web/winter-effects.js')
+  assert.equal(fall.rate,60)
+  const mesh=new Object3D()
   for(let i=0;i<10;i++){
     const at=i*.5
-    assert.deepEqual(fallPhase(at),{height:0,scale:1,pulse:i})
-    if(i)assert.ok(fallPhase(at-.1).height>0)
-    assert.ok(fallPhase(at+.1).scale<1)
+    const hit=fallPhase(at,fall)
+    assert.deepEqual(hit,{height:0,depth:0,scale:1,pulse:i})
+    dropShard(mesh,fall,hit,4,6,.7,1)
+    const tip=mesh.localToWorld(new Vector3(0,-1.338726,0))
+    assert.ok(tip.distanceTo(new Vector3(4,0,6))<.00001)
+    if(i){
+      const mid=fallPhase(at-10.5/60,fall)
+      assert.ok(Math.abs(mid.height-5.25)<.001)
+      assert.ok(Math.abs(mid.depth+2.1)<.001)
+    }
+    assert.ok(fallPhase(at+.1,fall).scale<1)
   }
-  assert.equal(fallPhase(4.8),null)
+  assert.equal(fallPhase(4.8,fall),null)
 })
