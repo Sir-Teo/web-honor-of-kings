@@ -3711,6 +3711,38 @@
     "key": "33fe30a101beb77e",
     "sha256": "238cd18ceb34db01e197fdde3af74cce59fbd6d14bb660b918307121cf09e231"
   },
+  "kaizer/cut/Mesh": {
+    "key": "cd7463b2bf98c29e",
+    "sha256": "3f086ef681abff8c0c426457899ab640de1880870d589a2c881e1d2f96dfb2e6"
+  },
+  "kaizer/cut/Material": {
+    "key": "ae7d3f627c2fd9a5",
+    "sha256": "e5d58b88590d0ae9b2f53bcaa391c840cf808cbdb9d07f01474df668bd0329c0"
+  },
+  "kaizer/cut/Texture2D": {
+    "key": "aa300547b8076aec",
+    "sha256": "59b68afada17c88a662aaee275d0931fbfd0d0fecbbfd15a42c5644b4acf860e"
+  },
+  "kaizer/cut/prefab": {
+    "key": "0da5cf1e7f4762ec",
+    "sha256": "6ce917e76f75166f9926bed62ac6ab4a606804fd79c9870e8fd314a3a288ca22"
+  },
+  "kaizer/armored/Mesh": {
+    "key": "ef2485255d39eb86",
+    "sha256": "a23a409a05fe2e57602ee0d09f83494c41a64dce18183e93c19dc820b6b58a72"
+  },
+  "kaizer/armored/Material": {
+    "key": "670e2d04d5967780",
+    "sha256": "a43bc6f07c0fbb8535a2265a9d9bfb80cd98cc53548e1e9900618fe37e0eaa4d"
+  },
+  "kaizer/armored/Texture2D": {
+    "key": "2392b03d914689a1",
+    "sha256": "c304cd9a46aee3ba3851c488694b48b665061cfa55f0cbcb9f604045212392e1"
+  },
+  "kaizer/armored/prefab": {
+    "key": "c043ac7a92354719",
+    "sha256": "adb6f6bcfcc5fff77a51cf7f0fc200feda20b5ebe2b1f875a55362221b95dd62"
+  },
   "kaizer/slash/Mesh": {
     "key": "6bb0233759a0f5fd",
     "sha256": "447001d041a7f08b7e21c39731186c39f38ae71e0f27ed105a7eea8072481f77"
@@ -3818,6 +3850,22 @@
   "kaizer-burst.png": {
     "key": "f698efb6a483f41b",
     "sha256": "9d0c630fe0b02b5a7fa97c028bda3ac14d8a16b423e6638836a6517de2e06e12"
+  },
+  "lian-po/punch/Mesh": {
+    "key": "6570708a97bccb76",
+    "sha256": "227dc8192800fe9f77e4d0ddb187d874a2d72aaaf8156906ae49a51fb574e543"
+  },
+  "lian-po/punch/Material": {
+    "key": "7431f38b66ce9a28",
+    "sha256": "ad224558331bcc3ea021b995b1a65cd43383afdb18c387c73662b41dbe56361f"
+  },
+  "lian-po/punch/Texture2D": {
+    "key": "731293d341c380ad",
+    "sha256": "1d9603ad3e1b84474c2d47eed430a8566729a1dd72360065c2decbba96f5a28f"
+  },
+  "lian-po/punch/prefab": {
+    "key": "5226af5680e1e6b8",
+    "sha256": "f701143110428214a61976a3cb36cc41169805c25bfc427d4de7c9ce8eac8493"
   },
   "lian-po/ram/Mesh": {
     "key": "04b7934e16ca9673",

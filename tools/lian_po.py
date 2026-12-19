@@ -1,9 +1,11 @@
-"""Battle particles linked by LianPo's three skill prefabs in 12.1.1.10."""
+"""Battle particles linked by LianPo's attack and skill prefabs in 12.1.1.10."""
 from effect_mesh import effect_mesh
 from export import out,json
 
 def export_lian_po():
     parts={}
+    parts['punch']=effect_mesh('lian-po/punch','5226af5680e1e6b8','6570708a97bccb76',
+        '7431f38b66ce9a28','731293d341c380ad',vertex_alpha=True)
     for name,prefab,mesh,material,texture in [
         ('ram','0ad79e1d185f0108','04b7934e16ca9673','0dea87d27fe5ae11','a89603f6fa82ea4a'),
         ('trail','0ad79e1d185f0108','3d9b845d4f1b967b','b9246400cbf0c162','1ae332a508471414'),

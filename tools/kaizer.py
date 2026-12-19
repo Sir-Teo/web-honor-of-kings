@@ -5,6 +5,8 @@ from export import out,json,texture
 def export_kaizer():
     parts={}
     for name,prefab,mesh,material,tex in [
+        ('cut','0da5cf1e7f4762ec','cd7463b2bf98c29e','ae7d3f627c2fd9a5','aa300547b8076aec'),
+        ('armored','c043ac7a92354719','ef2485255d39eb86','670e2d04d5967780','2392b03d914689a1'),
         ('slash','fbd0a55ec97bcd41','6bb0233759a0f5fd','7482683226e9ae14','326f7ae26040f7ba'),
         ('arc','5127ba2aa3e5f652','200f1210b2799001','9148246fe354418c','053d82a9f7db956f'),
         ('coil','69c97f681b541bd0','ee3e99033cb27ea1','33f183db01847dab','c29653a0908f3570'),
