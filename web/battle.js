@@ -928,6 +928,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(!e.repeat&&view.mapOrders.follow()){calls.close();showDesktop()}
       return
     }
+    if(e.shiftKey&&k==='i'&&!calls.open){
+      e.preventDefault()
+      if(!e.repeat&&!recapOpen()&&picker.hidden&&aimOwner==null)$('#defendAlert')?.click()
+      return
+    }
     if(!recapOpen()&&!e.repeat&&calls.key(k)){e.preventDefault();return}
     if(k==='k'&&!p.hp){
       if(!e.repeat)recapOpen()?resume():recapButton.click()
@@ -1221,8 +1226,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(!opening)mini.title=''
     }
     calls.draw()
-    radio.update()
-    announce()
+    const threat=radio.update()
+    announce(!calls.open&&picker.hidden&&aimOwner==null&&!recapOpen()?threat:null)
     if(desktop())updateVitals()
     updateScore()
     refreshShop()

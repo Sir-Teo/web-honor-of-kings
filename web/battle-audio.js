@@ -1,19 +1,8 @@
 import {primeSound,sound} from './audio.js'
 import {speaker} from './voices.js'
+import {threatenedStructure,urgency} from './signals.js'
 
-const urgency=d=>d.kind==='base'?3:d.tier===1?2:1
 const warning=['','tower','high-ground','crystal']
-
-export function threatenedStructure(g){
-  let target
-  for(const d of g.defenses){
-    if(!d.hp||d.team!==g.player.team||!(d.underAttackUntil>g.time))continue
-    if(!target||urgency(d)>urgency(target)||urgency(d)===urgency(target)&&
-      d.underAttackUntil>target.underAttackUntil)target=d
-  }
-  return target
-}
-
 const commands={attack:'attack',retreat:'retreat',gather:'gather'}
 function signalLine(call){
   if(call.local&&call.type==='attack')return 'charge'

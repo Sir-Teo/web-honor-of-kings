@@ -5,6 +5,18 @@ import {bossName,nextPit,rallyWindow} from './river.js'
 import {laneNames} from './shadow.js'
 import {dist} from './kits.js'
 
+export const urgency=d=>d.kind==='base'?3:d.tier===1?2:1
+
+export function threatenedStructure(g){
+  let target
+  for(const d of g.defenses){
+    if(!d.hp||d.team!==g.player.team||!(d.underAttackUntil>g.time))continue
+    if(!target||urgency(d)>urgency(target)||urgency(d)===urgency(target)&&
+      d.underAttackUntil>target.underAttackUntil)target=d
+  }
+  return target
+}
+
 export const commands=[
   ['attack','Attack','j'],['retreat','Retreat','u'],
   ['gather','Assemble','i'],['caution','Caution','o']

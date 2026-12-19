@@ -47,14 +47,38 @@ async function run(){
       await heard('announcer-attack')
       await p.evaluate(()=>{game.time+=2;game.hurt(game.heroes[5],tower(3),100)})
       await heard('announcer-tower')
+      const alert=p.locator('#defendAlert')
+      await alert.waitFor()
+      assert.match(await alert.textContent(),/Defend Mid Lane.*Outer tower/)
+      assert.doesNotMatch(await alert.textContent(),/NaN/)
+      const check=()=>p.evaluate(()=>{
+        const a=document.querySelector('#defendAlert').getBoundingClientRect()
+        const overlap=el=>{
+          const b=el.getBoundingClientRect()
+          return b.width&&b.height&&a.x<b.right&&a.right>b.x&&a.y<b.bottom&&a.bottom>b.y
+        }
+        return [...document.querySelectorAll('#mini,#allies,#expandMap,#quick,#score,#pause,#shop,#status,#buffs')].filter(overlap).map(e=>e.id)
+      })
+      assert.deepEqual(await check(),[])
       if(process.env.CAPTURE)await p.screenshot({path:'.work/call'+width+'.jpg'})
+      if(touch)await press('#defendAlert')
+      else await p.keyboard.press('Shift+i')
+      await alert.waitFor({state:'hidden'})
+      assert.ok(await p.evaluate(()=>game.call.type==='gather'&&game.call.objective===tower(3)))
       await p.evaluate(()=>{
         tower(3).hp=tower(2).hp=0
         game.hurt(game.heroes[5],tower(1),100)
       })
       await heard('announcer-high-ground')
+      await alert.waitFor()
+      assert.ok(await alert.isDisabled())
       await p.evaluate(()=>{tower(1).hp=0;game.hurt(game.heroes[5],game.bases[0],100)})
       await heard('announcer-crystal')
+      assert.match(await alert.textContent(),/Defend crystal/)
+      await p.evaluate(()=>game.time+=2)
+      await alert.waitFor({state:'hidden'})
+      if(!touch)await p.keyboard.press('Shift+i')
+      assert.ok(await p.evaluate(()=>game.call.objective===tower(3)))
       for(const key of ['attack','tower','high-ground','crystal']){
         const count=await p.evaluate(n=>cues.filter(c=>Math.abs(c-n)<3).length,sounds['announcer-'+key].samples)
         assert.equal(count,1,key)

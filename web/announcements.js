@@ -4,6 +4,8 @@ import {breakdown} from './recap-ui.js'
 import {attacker,finishRecap} from './recap.js'
 import {firstRespawn} from './ace.js'
 import {art} from './heroes.js'
+import {laneNames} from './shadow.js'
+import {sendSignal,liveCall,threatenedStructure} from './signals.js'
 
 const multikills=['','','Double Kill','Triple Kill','Quadra Kill','Penta Kill']
 const side=e=>e.team===2?'neutral':e.team?'red':'blue'
@@ -51,11 +53,39 @@ function actor(g,event){
   return portrait(event.killer||g.heroes.find(u=>u.team===event.team&&u.hero.name===event.by)?.hero)
 }
 
+function defenseAlert(g,d){
+  const base=d.kind==='base'
+  const title=base?'Defend crystal':'Defend '+laneNames[d.lane]+' Lane'
+  const tier=base?'':['','High ground','Inner tower','Outer tower'][d.tier]+' · '
+  const button=document.createElement('button')
+  button.id='defendAlert'
+  button.setAttribute('aria-keyshortcuts','Shift+I')
+  button.innerHTML=`<img src="assets/${actorIcon(base?'Crystal':'Tower',d.team)}.png" alt="">
+    <span>${title}<span>${tier}<b></b> HP</span></span>
+    <img src="assets/signal-gather.png" alt="Assemble"><kbd>Shift I</kbd>`
+  button.onclick=()=>{
+    // The target can change while a finger is down or between HUD updates.
+    if(button.isConnected&&threatenedStructure(g)===d&&!button.disabled&&sendSignal(g,'auto',d))button.remove()
+  }
+  return button
+}
+
 export function announcement(el,g){
   const next=bannerFeed(g)
   let shown,countdown
-  return ()=>{
+  return target=>{
     const current=next()
+    if(!current&&target&&!(g.call?.objective===target&&liveCall(g))){
+      if(shown!==target||!el.firstChild){
+        shown=target
+        el.replaceChildren(defenseAlert(g,target))
+      }
+      const button=el.firstChild
+      button.disabled=g.call?.ready>g.time
+      const health=button.querySelector('b'),label=Math.ceil(100*target.hp/target.max)+'%'
+      if(health.textContent!==label)health.textContent=label
+      return
+    }
     if(current?.fallen){
       if(shown!==current){
         const enemy=current.event.aceTeam!==g.player.team

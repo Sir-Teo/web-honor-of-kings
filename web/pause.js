@@ -233,6 +233,7 @@ function guide(g,desktop){
   if(!g.practice)lines.push([desktop?'Backquote / ← →':'Auto view','While respawning, follow fights automatically. Select a teammate to stay with them.'])
   if(desktop)lines.push(['M','Open team signals'],['J / U / I / O','Attack / Retreat / Assemble / Caution at the cursor on the field or minimap'],['K','Death recap while respawning'])
   else lines.push(['Team signals','Tap + for the full map. Hold + and slide to a command to signal at your hero, or slide onto the minimap to mark a location.'])
+  lines.push([desktop?'Shift + I':'Tap Defend','Call nearby teammates to the tower or crystal in the warning banner.'])
   lines.push([desktop?'Tab then S':'Scoreboard → Signals','Share status or equipment. Mark an enemy spell as used to estimate its cooldown. Select again to clear.'])
   lines.push([desktop?'N':'Active item','Use your equipped item. In the shop, select an owned item and choose Equip to switch abilities.'])
   if(g.player.hero.id===538&&desktop)lines.push([keys.skills[1],'Hold to charge, then release to dash.'])

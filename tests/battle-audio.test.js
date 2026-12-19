@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {battleCalls,threatenedStructure} from '../web/battle-audio.js'
-import {sendSignal} from '../web/signals.js'
+import {battleCalls} from '../web/battle-audio.js'
+import {sendSignal,threatenedStructure} from '../web/signals.js'
 
 function setup(){
   const g=new Match(heroes.find(h=>h.id===538),{sound:true,voices:true,announcerVolume:100})
