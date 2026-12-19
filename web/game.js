@@ -47,7 +47,7 @@ import {incoming,sampleControl,shotLabel} from './recap.js'
 import {pageFor,bonuses} from './arcana.js'
 import {advanceHalberd,basicRecovery,arenaDefense} from './lu-bu.js'
 import {iceShield,iceDamage,chill,frostPenalty} from './zhaojun.js'
-import {firstWave,waveInterval,deployWave,windup,releaseShot} from './waves.js'
+import {firstWave,waveInterval,deployWave,provokeWave,laneTarget,windup,releaseShot} from './waves.js'
 import {sampleEconomy} from './economy.js'
 import {roamTeam,roamTick,roamShare,dropGold,botRoam} from './roaming.js'
 import {monsterReward,shareHunt,startHunt,huntTick} from './hunting.js'
@@ -783,6 +783,7 @@ export class Match{
       u.attackAt=t
     }
     if(u.hero){
+      provokeWave(this,u,v)
       const sequence=basicAttacks(u.hero.id)
       // Luban reserves the longer third track for his piercing barrage.
       const count=u.hero.id===112?2:sequence.length
@@ -1353,7 +1354,8 @@ export class Match{
       u.joinedWave=this.units.some(m=>m.kind==='minion'&&m.team===u.team&&m.lane===u.lane&&m.hp&&m.step===4)
       holding=!u.joinedWave
     }
-    let v=assist?riverTarget(this,u,assist):call?signalTarget(this,u,call):invader||u.camp||this.target(u,holding?Math.max(5,u.range):u.hero?14:8)
+    let v=u.kind==='minion'?laneTarget(this,u):
+      assist?riverTarget(this,u,assist):call?signalTarget(this,u,call):invader||u.camp||this.target(u,holding?Math.max(5,u.range):14)
     // Keep the HUD on the same decision as the lane AI, including pursuit.
     if(u.kind==='minion')u.focusedLife=v===this.player?v.life:null
     if(u.hero&&(!call||call.objective||call.heroTarget)&&(!u.camp||invader)){

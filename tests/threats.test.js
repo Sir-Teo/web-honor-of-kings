@@ -56,3 +56,52 @@ test('monster warning follows the actual strike victim before switching to the n
   Object.assign(g.falcon,{hp:100,aggro:p})
   assert.equal(threatIcon(g.falcon,p,g.time),undefined)
 })
+
+function duel(team){
+  const g=new Match(heroes[0])
+  g.time=50
+  const a=g.heroes[team*5],b=g.heroes[(1-team)*5]
+  Object.assign(a,{x:50,y:50})
+  Object.assign(b,{x:52,y:50})
+  const guard=g.add(b.team,'minion',{x:55,y:50},500,80,6)
+  Object.assign(guard,{skin:'archer'+b.team,lane:1,speed:5})
+  const decoy=g.add(a.team,'minion',{x:54,y:50},500,80,6)
+  return {g,a,b,guard,decoy}
+}
+
+for(const team of [0,1])test('team '+team+' basic attack draws nearby enemy minions, then farming resumes',()=>{
+  const {g,a,b,guard,decoy}=duel(team)
+  const far=g.add(b.team,'minion',{x:59,y:50},500,80,6)
+  assert.equal(g.target(guard,8),decoy)
+  g.hurt(a,b,30,true,false,false,'Skill')
+  assert.ok(!guard.retaliation)
+  g.attack(a,b)
+  assert.ok(!far.retaliation&&!decoy.retaliation)
+  g.bot(guard,0)
+  assert.equal(guard.windup.v,a)
+  assert.equal(!!threatIcon(guard,g.player,g.time),a===g.player)
+  guard.windup=null
+  g.time+=3
+  g.bot(guard,0)
+  assert.equal(guard.windup.v,decoy)
+  assert.equal(threatIcon(guard,g.player,g.time),undefined)
+})
+
+test('retaliation drops on stealth, leaving range, death or a new life',()=>{
+  for(const change of [{hiddenUntil:55},{x:41},{hp:0},{life:2}]){
+    const {g,a,b,guard,decoy}=duel(0)
+    g.attack(a,b)
+    assert.equal(guard.retaliation.attacker,a)
+    Object.assign(a,change)
+    g.bot(guard,0)
+    assert.equal(guard.retaliation,null)
+    assert.equal(guard.windup.v,decoy)
+  }
+})
+
+test('attacking a minion or attempting an attack on cooldown leaves the wave alone',()=>{
+  const {g,a,b,guard}=duel(0)
+  g.attack(a,guard)
+  g.attack(a,b)
+  assert.ok(!guard.retaliation)
+})

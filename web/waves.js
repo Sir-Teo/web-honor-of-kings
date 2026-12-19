@@ -11,6 +11,28 @@ const stats={
 export const waveTypes=Object.keys(stats)
 export const firstWave=10,waveInterval=33
 
+// Reuse the ordinary lane acquisition distance. Refresh on each basic attack.
+const laneRadius=8
+export function provokeWave(g,attacker,victim){
+  if(!victim.hero||attacker.team===victim.team)return
+  for(const m of g.units){
+    if(m.kind!=='minion'||m.team!==victim.team||!m.hp||m.flight)continue
+    if(Math.hypot(m.x-attacker.x,m.y-attacker.y)>laneRadius)continue
+    m.retaliation={attacker,life:attacker.life,until:g.time+2.5}
+    m.focusedLife=attacker===g.player?attacker.life:null
+  }
+}
+
+export function laneTarget(g,m){
+  if(m.retaliation){
+    const {attacker,life,until}=m.retaliation
+    if(g.time<until&&attacker.hp&&attacker.life===life&&
+      Math.hypot(m.x-attacker.x,m.y-attacker.y)<=laneRadius&&!g.concealed(attacker,m.team))return attacker
+    m.retaliation=null
+  }
+  return g.target(m,laneRadius)
+}
+
 export function formation(g,team,lane,at=g.time){
   const high=g.defenses.filter(d=>d.team!==team&&d.kind==='tower'&&d.tier===1&&d.hp)
   if(!high.length)return ['super','siege','cannon']

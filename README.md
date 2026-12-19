@@ -405,6 +405,8 @@ When Execute is available, a marker on visible enemy health bars shows how much 
 
 ## Jungle equipment and Smite
 
+The [S37 update notes](https://www.taptap.cn/moment/587296784879977373) describe nearby minions switching to a hero who basic-attacks an opposing hero. In the browser, starting that attack draws enemy minions within eight map units for 2.5 seconds. Further basic attacks refresh the timer. Minions finish committed swings and drop pursuit if the attacker dies, leaves range or breaks vision. The range, timing and treatment of swings are estimates. Skill damage alone does not trigger retaliation.
+
 A yellow mark beside a minion’s health bar shows it is pursuing or attacking you. A red horned mark identifies monsters targeting you. During a swing the mark follows the committed victim, even if another hero draws the monster’s attention. The browser uses `Battle_MinionHatred` and `Battle_MonsterIcon` from the APK’s Battle_Atlas. Placement and timing are browser choices.
 
 When a camp is chasing you, an amber boundary and **Near reset** appear within two map units of losing aggression. The browser checks both your distance from spawn (12 units) and the monster’s (9 units). In a pack, the closest limit takes priority. **Resetting** means the monster is returning home and cannot take damage. These distances and the warning timing are browser adaptations.
