@@ -6,6 +6,7 @@ const enemies=(g,u,center,r)=>g.enemies(u,r,center).filter(e=>e.kind!=='tower'&&
 export const barrageShape={kind:'line',reach:12,width:1.3}
 export const barrageReady=u=>u.barrage||u.hits>=4
 
+export const barragePower=u=>120+.5*u.atk
 export function suppress(g,u){
   if(!barrageReady(u)){
     u.hits=(u.hits||0)+1
@@ -17,7 +18,7 @@ export function suppress(g,u){
   const {reach,width}=barrageShape
   const end={x:u.x+reach*v.x,y:u.y+reach*v.y}
   const base=70+5*(u.level-1),ratio=.045+(u.bonus?.attack||0)*.0001
-  const other=120+.5*u.atk
+  const other=barragePower(u)
   for(let n=0;n<3;n++)g.later(u,n*.15,()=>{
     if(u.stun>g.time)return
     g.effect('arrow',start,end,'#ffe598',.18)

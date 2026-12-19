@@ -32,6 +32,7 @@ export function yuSpeed(u,t){
   const winds=rank?(.1+.025*rank)*(u.winds>t?2:1):0
   return ((u.baseSpeed||0)+(u.bonus?.speed||0)+(u.auraSpeed||0))/100+(u.stormStrike>t?.2:0)+winds+(u.vaultSpeed>t?.2:0)
 }
+export const boltPower=u=>90+Math.round(90*(u.level-1)/14)+.12*u.atk
 export function dryadAttack(g,u,v){
   const t=g.time
   u.next=t+.76/(1+yuSpeed(u,t))
@@ -39,7 +40,7 @@ export function dryadAttack(g,u,v){
   if(v.kind==='tower'||v.kind==='base')return
   if(!(u.nextBolt>t)&&!g.sample([true,false,false,false]))return
   u.nextBolt=0
-  const damage=90+Math.round(90*(u.level-1)/14)+.12*u.atk
+  const damage=boltPower(u)
   const life=v.life
   g.later(u,.1,()=>{
     if(v.hp&&v.life===life)g.shots.push({u,v,life,x:u.x,y:u.y,speed:30,damage,secondary:true,dryad:true})

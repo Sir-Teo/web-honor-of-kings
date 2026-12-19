@@ -1,3 +1,4 @@
+import {basePower,strike,adjustedDamage} from './strikes.js'
 import {advanceVote} from './surrender.js'
 import {organizeRiver,riverOrder,riverTarget} from './river-team.js'
 import {maxLevel,maxRank,skillOrder,defaultOrder,nextSkill,xpNeeded} from './skill-order.js'
@@ -6,11 +7,11 @@ import {combatNumber} from './combat-text.js'
 import {castGaruda,advanceFeathers,wingSpeed,scatter,keenFeathers,clearDread,flee} from './garuda.js'
 import {castDevara,advanceJudgment,advanceThunder,thunderAttack} from './devara.js'
 import {castAngela,advanceFire} from './angela.js'
-import {castDian,advanceDian,leapTarget,chargeRange as dianReach,rageAttack,dianDamage,beginCleave,outburstHeal} from './dian-wei.js'
-import {castKaizer,advanceTempest,advanceBlade,armorAttack,armorBlock,kaizerMove} from './kaizer.js'
+import {castDian,advanceDian,leapTarget,chargeRange as dianReach,beginCleave,outburstHeal} from './dian-wei.js'
+import {castKaizer,advanceTempest,advanceBlade,armorBlock,kaizerMove} from './kaizer.js'
 import {castGao,advanceGao,shadowCooldown} from './gao.js'
 import {advanceMech,castMech,mechSpeed,slamMech} from './liu-shan.js'
-import {advanceHammer,hammerDamage,hammerSlow,hammerImpact,updateEarth,spinSpeed} from './wuyan.js'
+import {advanceHammer,hammerSlow,hammerImpact,updateEarth,spinSpeed} from './wuyan.js'
 import {advanceFan,castQiao} from './xiao-qiao.js'
 import {advanceDaji,castDaji,captivatePenalty} from './daji.js'
 import {covered,engageCrystal,repairCrystal,siege} from './structures.js'
@@ -383,17 +384,10 @@ export class Match{
     if(u.hero?.id===123&&u.enchant>this.time&&!buildings(v))pure=true
     if(v.invulnerable>this.time||!alive(v)||this.winner!==null||(!pure&&!magic&&v.immune>this.time))return
     if(u.buff&&v.jungle&&!pure)damage*=.75
-    if(u.jungle&&v.kind==='minion'&&this.time<600&&!pure)damage*=.75
     if(u.hero&&v.hero&&u.team!==v.team)u.heroCombat=v.heroCombat=this.time
     if(u.hero)u.lastFight=this.time
     if(v.hero)v.lastFight=this.time
-    if(!pure){
-      if(u.rageUntil>this.time)damage*=1.1
-      if(u.weakenedUntil>this.time)damage*=1-u.weakness
-      if(v.guardUntil>this.time)damage*=.8
-      if(v.starGuard>this.time)damage*=1-(.15+.15*v.ranks[2])
-    }
-    if(!pure&&onPath(this,v))damage*=.9
+    if(!pure)damage=adjustedDamage(this,u,v,damage)
     if(buildings(v)){
       if(this.locked(v))return
       if(damage>0)v.underAttackUntil=this.time+2
@@ -657,35 +651,12 @@ export class Match{
     if(u.hero?.id===174)dryadAttack(this,u,v)
     if(u.hero?.id===114&&u.slam>t)return slamMech(this,u,v)
     if(u.hero?.id===112&&suppress(this,u))return
-    let power=u.atk+armorAttack(u,t)+rageAttack(u,t)
-    if(u.hero?.id===105)power+=heavyStrike(this,u,v)
+    let power=basePower(u,t)
     if(u.hero?.id===110)return keenFeathers(this,u,power)
     if(u.hero?.id===537)return thunderAttack(this,u,v,power)
-    const cleave=u.hero?.id===129&&u.empowered>t
-    if(cleave){
-      u.empowered=0
-      power+=dianDamage(u,0,t)
-    }
-    if(u.hero?.id===193){
-      if(u.empowered>t){
-        const landing=shift(u,u.face,Math.max(0,dist(u,v)-1.5))
-        if(open(landing.x,landing.y))u.tempestDash={from:pos(u),to:landing,start:t,end:t+.13}
-        u.empowered=0
-        u.action='Spell2_1'
-        power+=130+32*(u.ranks[1]-1)+.35*((u.bonus?.attack||0)+armorAttack(u,t))
-      }
-      const splash=this.enemies(u,3,v).filter(e=>e!==v&&!buildings(e))
-      if(!splash.length&&!buildings(v))power*=1.5
-    }
     if(buildings(u)&&v.hero){
       power*=Math.min(3,1+.6*(u.chain||0))
       u.chain=(u.chain||0)+1
-    }
-    let hammer
-    if(u.hammer>t&&!buildings(v)){
-      u.hammer=0
-      hammer={damage:hammerDamage(u,0),slow:hammerSlow(u)}
-      power+=hammer.damage
     }
     if(u.hero?.id===152){
       u.hits=(u.hits||0)+1
@@ -694,18 +665,26 @@ export class Match{
         return
       }
     }
-    if(u.hero?.id===169&&u.multi>t)power=125+25*(u.ranks[0]-1)+.8*power
-    let critical=false
-    const monkey=u.hero?.id===167
-    const rate=Math.min(100,(u.bonus?.crit||0)+(monkey?20:0))
-    if(rate&&!buildings(v)){
-      u.critCharge=(u.critCharge||0)+rate
-      if(u.critCharge>=100){critical=true;u.critCharge-=100}
+    const cleave=u.hero?.id===129&&u.empowered>t,valiant=u.charge>t
+    let hammer,critical=false
+    if(u.hero){
+      const result=strike(this,u,v,power)
+      power=result.power;critical=result.critical;u.critCharge=result.charge
+      if(u.hero.id===105)heavyStrike(this,u,v)
+      if(cleave)u.empowered=0
+      if(u.hero.id===193&&u.empowered>t){
+        const landing=shift(u,u.face,Math.max(0,dist(u,v)-1.5))
+        if(open(landing.x,landing.y))u.tempestDash={from:pos(u),to:landing,start:t,end:t+.13}
+        u.empowered=0
+        u.action='Spell2_1'
+      }
+      if(result.hammer){
+        u.hammer=0
+        hammer={damage:result.hammer,slow:hammerSlow(u)}
+      }
+      if(u.hero.id===167)staffAttack(u,v,t)
+      if(valiant)chargeStrike(this,u,v)
     }
-    if(monkey)power=staffAttack(u,v,t,power,critical)
-    else if(critical)power*=2+(u.bonus?.critDamage||0)/100
-    const valiant=u.charge>t
-    if(valiant)power=chargeStrike(this,u,v)
     if(u.hero?.id===169)return bowAttack(this,u,v,power,critical)
     const shot={u,v,life:v.life,hammer,valiant,critical,sourceLife:u.life,...pos(u),damage:power,speed:u.range>4?30:55}
     if(cleave)beginCleave(this,u,v,shot)

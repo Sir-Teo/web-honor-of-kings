@@ -1,0 +1,73 @@
+import {boltPower} from './traits.js'
+import {chargeDamage} from './arthur.js'
+import {enhancedDamage} from './devara.js'
+import {rageAttack,dianDamage} from './dian-wei.js'
+import {featherPower} from './garuda.js'
+import {bowPower,stacks} from './hou-yi.js'
+import {armorAttack} from './kaizer.js'
+import {heavyDamage} from './lian-po.js'
+import {mechDamage} from './liu-shan.js'
+import {barrageReady,barragePower} from './luban.js'
+import {onPath} from './shadow.js'
+import {staffDamage} from './wukong.js'
+import {hammerDamage} from './wuyan.js'
+import {spearCount,spearPower} from './ying.js'
+import {iceDamage} from './zhaojun.js'
+import {frozenBonus} from './common.js'
+
+const structure=v=>v.kind==='tower'||v.kind==='base'
+export const basePower=(u,t)=>u.atk+armorAttack(u,t)+rageAttack(u,t)
+
+// Resolve damage before consuming marks, attack counters, or skill buffs.
+// Reading a health bar must not advance the next attack.
+export function strike(g,u,v,power){
+  const t=g.time,id=u.hero.id,building=structure(v)
+  if(id===105&&!building)power+=heavyDamage(u)
+  if(id===129&&u.empowered>t)power+=dianDamage(u,0,t)
+  if(id===193){
+    if(u.empowered>t)power+=130+32*(u.ranks[1]-1)+.35*((u.bonus?.attack||0)+armorAttack(u,t))
+    if(!building&&!g.enemies(u,3,v).some(e=>e!==v&&!structure(e)))power*=1.5
+  }
+  const hammer=u.hammer>t&&!building?hammerDamage(u,0):0
+  power+=hammer
+  if(id===169&&u.multi>t)power=125+25*(u.ranks[0]-1)+.8*power
+  const rate=building?0:Math.min(100,(u.bonus?.crit||0)+(id===167?20:0))
+  const charge=(u.critCharge||0)+rate,critical=charge>=100
+  if(id===167)power=staffDamage(u,v,t,power,critical)
+  else if(critical)power*=2+(u.bonus?.critDamage||0)/100
+  if(u.charge>t)power=chargeDamage(u)
+  return {power,critical,hammer,charge:critical?charge-100:charge}
+}
+
+export function adjustedDamage(g,u,v,damage){
+  const t=g.time
+  if(u.jungle&&v.kind==='minion'&&t<600)damage*=.75
+  if(u.rageUntil>t)damage*=1.1
+  if(u.weakenedUntil>t)damage*=1-u.weakness
+  if(v.guardUntil>t)damage*=.8
+  if(v.starGuard>t)damage*=1-(.15+.15*v.ranks[2])
+  if(onPath(g,v))damage*=.9
+  return damage
+}
+
+// Estimate a complete attack on a stationary lane minion. Exclude delayed
+// burns, random follow-up bolts, and damage from attacks already in flight.
+export function lastHitDamage(g,v){
+  const u=g.player,t=g.time,id=u.hero.id
+  if(!u.hp||!v.hp||v.team===u.team||v.kind!=='minion'||v.invulnerable>t||g.winner!==null)return 0
+  const pure=id===123&&u.enchant>t
+  const hit=power=>(pure?power:adjustedDamage(g,u,v,power))+frozenBonus(u,v,t)
+  if(id===538){
+    const n=spearCount(u,t)
+    if(n)return hit(spearPower(u,v,n,0))*(n===3?1:4)
+  }
+  if(id===114&&u.slam>t)return hit(mechDamage(u,0))
+  if(id===112&&barrageReady(u))return hit(barragePower(u))*3
+  if(id===152&&(u.hits||0)%3===2)return hit(iceDamage(u,60,.12))*3
+  const base=basePower(u,t)
+  if(id===110)return hit(featherPower(u,base))
+  if(id===537)return hit(base)+(u.thunderHit>t?hit(enhancedDamage(u)):0)
+  const {power}=strike(g,u,v,base)
+  if(id===174&&u.nextBolt>t)return hit(power)+hit(boltPower(u))
+  return hit(id===169?bowPower(power,stacks(u,t)===3):power)
+}

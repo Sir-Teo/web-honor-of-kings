@@ -29,6 +29,11 @@ function gain(u,t){
   u.willUntil=t+5
 }
 
+export function spearPower(u,e,n,j){
+  const level=1+(u.level-1)/14
+  return n===3?(150*level+.9*u.atk)*(2-e.hp/e.max):(50*level+.35*u.atk)*(n===2&&j===2?2:1)
+}
+
 export function spearAttack(g,u,target){
   const t=g.time,n=spearCount(u,t),v=u.face
   u.stacks=0
@@ -39,7 +44,6 @@ export function spearAttack(g,u,target){
   u.action=['','Spell4_Run','Spell5','Spell6'][n]
   g.cue(u,'538-spear'+n)
   const level=1+(u.level-1)/14
-  const power=50*level+.35*u.atk
   if(n===1){
     u.shield=Math.max(u.shield,120*level+.5*u.atk)
     u.shieldUntil=Math.max(u.shieldUntil,t+1.5)
@@ -53,7 +57,7 @@ export function spearAttack(g,u,target){
     let healed=false
     for(const e of foes){
       if((e.kind==='base'||e.kind==='tower')&&e!==target)continue
-      let damage=n===3?(150*level+.9*u.atk)*(2-e.hp/e.max):power*(n===2&&j===2?2:1)
+      let damage=spearPower(u,e,n,j)
       if(u.bonus?.crit){
         u.critCharge=(u.critCharge||0)+u.bonus.crit
         if(u.critCharge>=100){damage*=2;u.critCharge-=100}

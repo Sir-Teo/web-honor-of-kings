@@ -4,6 +4,7 @@ import {dist} from './kits.js'
 const gold='#ffb948'
 export const stacks=(u,t)=>u.chastiseUntil>t?u.chastise:0
 
+export const bowPower=(power,enhanced)=>power*(enhanced?1.2:1)
 export function bowAttack(g,u,target,power,critical=false){
   const t=g.time,count=stacks(u,t),enhanced=count===3,volley=u.multi>t
   const bonus=count*(.02+.02*(u.level-1)/14)
@@ -20,7 +21,7 @@ export function bowAttack(g,u,target,power,critical=false){
   for(const v of targets){
     // One attack roll and one impact per target. The three shafts travel together.
     g.shots.push({u,v,life:v.life,x:u.x,y:u.y,speed:32,bow:true,volley,enhanced,
-      sourceLife:u.life,critical,secondary:v!==target,damage:power*(enhanced?1.2:1)*(v===target?1:.5)})
+      sourceLife:u.life,critical,secondary:v!==target,damage:bowPower(power,enhanced)*(v===target?1:.5)})
   }
 }
 

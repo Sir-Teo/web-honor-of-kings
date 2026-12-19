@@ -12,13 +12,13 @@ const direction=(a,b)=>{
   return {x:(b.x-a.x)/d,y:(b.y-a.y)/d}
 }
 
+export const heavyDamage=u=>u.ranks[0]&&u.ramHits===2?250+50*(u.ranks[0]-1)+bonus(u):0
 export function heavyStrike(g,u,v){
   if(!u.ranks[0]||!ground(v))return 0
   u.ramHits=((u.ramHits||0)+1)%3
   if(u.ramHits)return 0
   u.action='Atk1_Suit'
   g.effect('ring',v,v,color,.25,2)
-  return 250+50*(u.ranks[0]-1)+bonus(u)
 }
 
 function slow(g,e,rate,end){

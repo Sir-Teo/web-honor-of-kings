@@ -53,8 +53,9 @@ export function scatter(g,u){
   return true
 }
 
+export const featherPower=(u,power)=>120+Math.round(120*(u.level-1)/14)+power+.35*(u.magic||0)
 export function keenFeathers(g,u,power){
-  const damage=120+Math.round(120*(u.level-1)/14)+power+.35*(u.magic||0)
+  const damage=featherPower(u,power)
   g.feathers.push({x:u.x,y:u.y,v:u.face,u,life:u.life,left:11,release:g.time+.1,seen:new Set(),
     strike:e=>g.hurt(u,e,damage*(structure(e)?.5:1),true)})
 }

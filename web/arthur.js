@@ -40,10 +40,10 @@ function approach(g,u,v){
   Object.assign(u,open(landing.x,landing.y)?landing:{x:v.x,y:v.y})
 }
 
+export const chargeDamage=u=>325+65*(u.ranks[0]-1)+(u.bonus?.attack||0)
 export function chargeStrike(g,u,v){
   u.charge=0
   approach(g,u,v)
-  return 325+65*(u.ranks[0]-1)+(u.bonus?.attack||0)
 }
 
 export function chargeImpact(g,u,v){

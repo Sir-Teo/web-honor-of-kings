@@ -10,7 +10,16 @@ export function blockSkill(g,u){
   return true
 }
 
-export function staffAttack(u,target,t,power,critical){
+function staffMark(u,target,t){
+  const mark=target.mark
+  return mark?.owner===u&&mark.until>t&&mark.left?mark:null
+}
+export function staffDamage(u,target,t,power,critical){
+  if(u.empowered>t)power+=475
+  if(critical)power*=1.5+(u.bonus?.critDamage||0)/100
+  return power+(staffMark(u,target,t)?.damage||0)
+}
+export function staffAttack(u,target,t){
   if(u.empowered>t){
     const d=Math.max(0,Math.hypot(target.x-u.x,target.y-u.y)-1.5)
     const x=u.x+u.face.x*d,y=u.y+u.face.y*d
@@ -18,15 +27,9 @@ export function staffAttack(u,target,t,power,critical){
     u.action='Atk4_'+(2+(u.staffCombo||0))
     u.staffCombo=((u.staffCombo||0)+1)%3
     u.empowered=0
-    power+=475
   }
-  if(critical)power*=1.5+(u.bonus?.critDamage||0)/100
-  const mark=target.mark
-  if(mark?.owner===u&&mark.until>t&&mark.left){
-    mark.left--
-    power+=mark.damage
-  }
-  return power
+  const mark=staffMark(u,target,t)
+  if(mark)mark.left--
 }
 
 // Keep a legal position at every interruption point, even over a wall.
