@@ -20,6 +20,7 @@ import {enemyPortraits} from './portraits.js'
 import {stacks as bowStacks} from './hou-yi.js'
 import {beginCharge,chargeLevel,spearForms,spearCount} from './ying.js'
 import {beginPortal,cancelPortal,destination} from './portal.js'
+import {wheelRadius} from './skill-wheel.js'
 import {shape,burst} from './aim.js'
 import {loading,scoreboard,time} from './match-ui.js'
 import {lastHitDamage} from './strikes.js'
@@ -436,8 +437,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells){
       touch=e.pointerType!=='mouse'
       edge=touch&&settings.edgeCancel
       dragging=false
-      const mode=touch?settings.skillWheel:'normal'
-      radius=b.clientWidth*(mode==='quick'?.78:mode==='precise'?1.55:1.1)
+      radius=wheelRadius(settings,pick.id,b.clientWidth,touch)
       startPreview(i)
     }
     b.onpointermove=e=>{
