@@ -101,7 +101,9 @@ async function main(){
       else await p.keyboard.press('Space')
       await p.waitForFunction(()=>flames===2&&!world.getObjectByName('jingubang_van_01_High').visible)
       await p.evaluate(()=>{
-        Object.assign(game.player,{x:53,y:38})
+        // Cross a narrow obstacle and then a wide one en route to the
+        // forward fountain spawn, exercising both airborne animations.
+        Object.assign(game.player,{x:48,y:33})
         window.checkJump=0
       })
       const recall=()=>hasTouch?press('#recall'):p.keyboard.press('f')
@@ -109,6 +111,7 @@ async function main(){
       await p.waitForSelector('#recall[aria-label="Ride Nimbus Cloud"]')
       await recall()
       await p.waitForSelector('#recall[aria-label="Cancel flight"]')
+      assert.deepEqual(await p.evaluate(()=>game.player.nimbus.jumps.map(j=>j.name)),['Run1_Jump1','Run1_Jump2'])
       for(let i=0;i<2;i++){
         await p.waitForFunction(i=>window.freeze&&actor.nimbus.visible&&actor.last==='Run1_Jump'+(i+1),i)
         assert.ok(await p.evaluate(()=>actor.nimbus.children[0].material.transparent))
