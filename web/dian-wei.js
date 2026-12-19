@@ -49,7 +49,7 @@ export function castDian(g,u,i,{start,target,hit,color}){
   const power=dianDamage(u,i,t),rank=u.ranks[i]-1
   const land=()=>{
     let count=0,heroes=0
-    g.effect('ring',u,u,color,.4,4)
+    g.effect('ring',u,u,color,.4,4).dian=i===2?'leap':'stomp'
     for(const e of g.enemies(u,4)){
       if(!unit(e)||i===1&&e.immune>g.time||!hit(e,1,0,0,i===2,power))continue
       count++
@@ -83,7 +83,7 @@ export function beginCleave(g,u,v,shot){
   const until=g.time+Math.min(.25,(u.busy-g.time)*.55)
   u.dianMotion={start,end,from:g.time,until,land(){
     if(v.life!==shot.life||!v.hp||dist(u,v)>chargeRange(u))return
-    g.effect('ring',v,v,'#ffc071',.28,3)
+    g.effect('ring',v,v,'#ffc071',.28,3).dian='cleave'
     for(const e of g.enemies(u,3,v)){
       if(e!==v&&!unit(e))continue
       g.shots.push({...shot,x:e.x,y:e.y,v:e,life:e.life})

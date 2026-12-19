@@ -1,3 +1,4 @@
+import {dianEffects} from './dian-effects.js'
 import {halberdEffects} from './halberd-effects.js'
 import {wukongEffects} from './wukong-effects.js'
 import {glowSheet} from './glow-sheet.js'
@@ -77,7 +78,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
   const [map,drawHealth,arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText()])
-  let renderer,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
+  let renderer,drawDian,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const active=game.heroes.map(u=>u.hero)
@@ -171,6 +172,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       }),
       active.some(h=>h.id===110)&&garudaEffects(scene,game).then(draw=>drawGaruda=draw),
       active.some(h=>h.id===169)&&bowEffects(scene,game).then(draw=>drawBow=draw),
+      active.some(h=>h.id===129)&&dianEffects(scene,game).then(draw=>drawDian=draw),
       active.some(h=>h.id===123)&&halberdEffects(scene,game).then(draw=>drawHalberd=draw),
       active.some(h=>h.id===167)&&wukongEffects(scene,game).then(draw=>drawWukong=draw),
       hasArthur&&arthurEffects(scene,game).then(draw=>drawArthur=draw),
@@ -209,6 +211,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         const id=u.buff||u.hero.id
         const body=await loadBody(id,quality==='high')
         body.clips={}
+        if(id===129)body.axe=body.getObjectByName('Bip001 Prop1')
         if(id===123||id===129)body.leapRoot=body.getObjectByName('Bip001')
         if(id===114)body.mechHead=Object.values(body.bones).find(b=>b.name==='Bip001 Head')
         if(id===537){
@@ -630,6 +633,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       drawDivine?.(visible)
       drawGaruda?.(hidden,visible)
       drawOverlord(hidden,visible)
+      drawDian?.(hidden,visible,models)
       drawHalberd?.(hidden,visible,models)
       drawWukong?.(hidden,visible)
       drawArthur?.(hidden,visible)
@@ -1001,6 +1005,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     if(player.hp)radar.marker(player,'#b2ff65')
     radar.signal(ctx,screen)
     for(const f of game.fx){
+      if(f.dian&&drawDian)continue
       if(f.halberd&&drawHalberd)continue
       if(f.arthur||f.slam||f.kaizer&&drawKaizer)continue
       if(f.kind==='spear'||f.kind==='formation'||f.kind==='whirlwind'||f.kind==='meteor')continue

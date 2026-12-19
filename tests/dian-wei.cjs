@@ -24,11 +24,12 @@ async function run(){
             })
             window.peak=[Math.min(...ys),Math.max(...ys)]
           }`],
-        ['field','renderer.render(scene,camera)','window.actor=models.get(player);renderer.render(scene,camera)']
+        ['field','renderer.render(scene,camera)','window.actor=models.get(player);window.mesh=n=>scene.getObjectByName(n);renderer.render(scene,camera)']
       ])await p.route('**/'+name+'.js',async route=>{
         const response=await route.fetch()
         const body=(await response.text()).replace(from,to)
           .replace('let t=(now-played)/1000','let t=(now-played)/1000; if(preview&&preview===leapClip)t=Math.min(t,.3)')
+          .replace('drawAim(ctx,screen(player),s,aspect,spec,direction,player)','window.previewDistance=direction.distance;drawAim(ctx,screen(player),s,aspect,spec,direction,player)')
         await route.fulfill({response,body})
       })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
@@ -49,6 +50,7 @@ async function run(){
             Object.assign(this.heroes[5],{x:57,y:50,hp:10000,max:10000})
           }
           if(!window.freeze)tick.call(this,dt)
+          if(this.fx.some(f=>f.dian===window.holdAt&&f.dian&&this.time-f.start>.12))window.freeze=true
           if(window.capture&&this.player.dianMotion&&this.time-this.player.dianStart>.28)window.freeze=true
         }
       })
@@ -56,20 +58,53 @@ async function run(){
       await p.waitForSelector('#score b')
       if(!hasTouch)await p.mouse.move(width*.6,height*.5)
       await p.evaluate(()=>window.capture=true)
-      await cast(2)
-      await p.waitForFunction(()=>window.freeze&&actor.last==='Spell3')
+      if(hasTouch){
+        const client=await p.context().newCDPSession(p)
+        const rect=await p.locator('.spell.s2').boundingBox()
+        const x=rect.x+rect.width/2,y=rect.y+rect.height/2
+        for(const [type,dx] of [['touchStart',0],['touchMove',36]]){
+          await client.send('Input.dispatchTouchEvent',{type,touchPoints:[{x:x+dx,y}]})
+        }
+        await p.waitForFunction(()=>window.previewDistance===5.75)
+        await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+      }else{
+        await p.keyboard.down('r')
+        await p.waitForFunction(()=>window.previewDistance===5.75)
+        await p.keyboard.up('r')
+      }
+      await p.waitForFunction(()=>window.freeze&&actor.last==='Spell3'&&mesh('ms_dianwei_CPmj_QX_pmq_002')?.visible)
+      assert.ok(await p.evaluate(()=>mesh('ms_CPmj_lzq_230').matrixWorld.equals(actor.axe.matrixWorld)))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/dian'+width+'.jpg'})
       assert.ok(await p.evaluate(()=>game.player.x>50&&game.player.x<56))
-      await p.evaluate(()=>window.capture=window.freeze=false)
+      const resume=hold=>p.evaluate(hold=>{window.capture=window.freeze=false;window.holdAt=hold},hold)
+      const check=async(name,id)=>{
+        await p.waitForFunction(id=>window.freeze&&mesh(id)?.visible,id)
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/dian'+width+name+'.jpg'})
+      }
+      await resume('leap')
+      await check('leap','ms_CPmj_QX_pmq_082')
+      await resume('stomp')
       await p.waitForFunction(()=>document.querySelector('#buffs').textContent.includes('Rage 1/6'))
       await cast(1)
       await p.waitForFunction(()=>document.querySelector('#buffs').textContent.includes('+200%'))
+      await check('stomp','ms_CPmj_QX_pmq_079')
+      await resume('cleave')
       await cast(0)
       await p.waitForSelector('#attack.empowered')
       await p.waitForFunction(()=>game.time>=game.player.busy)
       if(hasTouch)await press('#attack')
       else await p.keyboard.press('Space')
       await p.waitForFunction(()=>actor.last==='Spell4')
+      await check('cleave','ms_CPmj_pxy_142_s3')
+      assert.ok(await p.evaluate(()=>{
+        const buffs=document.querySelector('#buffs').getBoundingClientRect()
+        return ['#allies','#score'].every(selector=>{
+          const box=document.querySelector(selector).getBoundingClientRect()
+          return buffs.left>=box.right||buffs.right<=box.left||buffs.top>=box.bottom||buffs.bottom<=box.top
+        })
+      }),'Buffs must clear teammate portraits and the score')
+      await resume(null)
+      await p.waitForFunction(()=>!mesh('ms_CPmj_pxy_142_s3').visible)
       await press('#pause')
       assert.match(await p.innerText('.abilityList'),/lifesteal/)
       assert.deepEqual(errors,[])

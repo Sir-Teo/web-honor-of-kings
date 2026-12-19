@@ -969,10 +969,13 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
 .payouts strong,.payouts em{white-space:nowrap}
 
 /* Keep the four team slots fixed as heroes die and respawn. */
+.battle{
+  --ally-start:calc(clamp(95px,min(18vw,30dvh),220px) + clamp(31px,4vw,42px) + 5px);
+  --ally-size:clamp(27px,min(3.2vw,calc(7dvh - 14px)),48px)
+}
 #allies{
-  --portrait:clamp(27px,min(3.2vw,calc(7dvh - 14px)),48px);
-  position:absolute;display:flex;gap:4px;top:4px;
-  left:calc(clamp(95px,min(18vw,30dvh),220px) + clamp(31px,4vw,42px) + 5px)
+  --portrait:var(--ally-size);
+  position:absolute;display:flex;gap:4px;top:4px;left:var(--ally-start)
 }
 #allies button{
   position:relative;display:block;background:#061527c9;border:none;
@@ -1019,6 +1022,15 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
 @media(orientation:landscape) and (max-width:760px){
   #allies{--portrait:27px;gap:3px;top:1px}
   #allies .watching span{bottom:35%}
+}
+/* Reserve the four teammate slots and score controls when several buffs stack. */
+@media(orientation:landscape) and (min-width:540px){
+  .battle #buffs,.battle #announcement:not(:empty)~#buffs{
+    top:2%;left:calc(var(--ally-start) + 4 * var(--ally-size) + 18px);
+    right:calc(2% + clamp(145px,21vw,215px));transform:none;
+    justify-content:center;flex-wrap:wrap
+  }
+  .battle #buffs span{font-size:clamp(11px,1.35vw,13px);padding:3px clamp(4px,.65vw,8px)}
 }
 #buffs .danger{background:#711e33e6;color:#ffefbd}
 
