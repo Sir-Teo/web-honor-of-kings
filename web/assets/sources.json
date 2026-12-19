@@ -14471,5 +14471,36 @@
       435,
       106
     ]
+  },
+  "wukong/slam/AnimatorController": {
+    "key": "13c5d1a72141f162",
+    "sha256": "107c0af7a576347a179bc81ba1c66354e1e67e86f574b1a740ae68b658dff764"
+  },
+  "wukong/slam/AnimationClip": {
+    "key": "ec21f7883ea2b1a7",
+    "sha256": "d2cef29da5a0d4c09a9727f88cd3bc5ef291a62954fb288a7535129cad2b0856"
+  },
+  "wukong/slam/floor-material": {
+    "key": "c54dda2977de3572",
+    "sha256": "d2131772ec46de75a54b26c2dbbdeac85e7f9521a9a93e1145fb95968fea5468"
+  },
+  "wukong/slam/floor-texture": {
+    "key": "4d8667d67f0718f2",
+    "sha256": "58f3b2267a2c6ec6216667f7a6e81fbce6d01c757e1de35aa3b3da955cc14d44"
+  },
+  "cudgel-floor.png": {
+    "key": "8edb90db9c6910f1",
+    "sha256": "29cf1272f402623655b50437f45f00d88dcdd890c5a5ab5a32751764c6cc419d",
+    "match": "visual"
+  },
+  "cudgel-ray.png": {
+    "key": "4b411c4339cd8732",
+    "sha256": "e811d70c3c07594bbf0df80cd3a6c13981ef9cb67cfd4d4c4d750f1a0a483559",
+    "match": "substitute"
+  },
+  "cudgel-wave.png": {
+    "key": "34440ac0a65d631f",
+    "sha256": "6b224bf73b4295bf9f521dcb68304f4dff820bd7a807ee8678bff3d0588fe3e5",
+    "match": "substitute"
   }
 }

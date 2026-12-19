@@ -42,7 +42,7 @@ def decode(d,nodes,*,ui=False,materials=None):
         # Form the channel map from Unity object path and property hashes.
         for j in range(i,len(d)-28,4):
             n=u(j)
-            if not total//4<=n<=total or j+4+n*28>len(d):continue
+            if not (total+3)//4<=n<=total or j+4+n*28>len(d):continue
             bindings=[]
             for t in range(n):
                 path,attr,_,_,_,kind,_=read('7I',j+4+t*28)
@@ -106,7 +106,9 @@ def decode(d,nodes,*,ui=False,materials=None):
         lookup={zlib.crc32(p.encode()):k for p,k in paths(nodes)}
         for j in range(i,len(d)-28,4):
             n=u(j)
-            if not total//4<=n<=total//3 or j+4+n*28>len(d):continue
+            # A single translation has three scalar channels. Its binding
+            # count must be one, never a zero in the preceding padding.
+            if not (total+3)//4<=n<=total//3 or j+4+n*28>len(d):continue
             # Transform channels carry vectors or quaternions. GameObject
             # activation is a scalar that still occupies one curve slot.
             bindings=[]
