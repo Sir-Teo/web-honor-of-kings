@@ -903,7 +903,7 @@ dialog:has(.history){width:min(970px,96vw);max-width:none;max-height:94dvh;paddi
 :is(.buff-report,.wave-report,.structure-report,.clear-report) th:first-child{width:22%}
 :is(.buff-report,.wave-report,.structure-report,.clear-report) tr>:nth-child(2){color:#96e8ff}
 :is(.buff-report,.wave-report,.structure-report,.clear-report) tr>:nth-child(3){color:#ffa8a0}
-.battle.leaping #status{top:61%;padding:.26em 1.8em;font-size:clamp(12px,3.2dvh,16px)}
+.battle.leaping #announcement~#status{top:61%;padding:.26em 1.8em;font-size:clamp(12px,3.2dvh,16px)}
 
 #arcanaPick{display:flex;align-items:center;gap:.5em;color:var(--gold);border-color:#edd09099}
 #arcanaPick img{width:1.7em}
@@ -1167,6 +1167,11 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
   .desktop #allies{top:calc(2% + 46px)}
   .battle #buffs{top:calc(clamp(95px,18vw,220px) + 7px);left:70%;flex-direction:column;align-items:center;max-width:26%}
   .battle #buffs span{font-size:11px;padding:3px 4px}
+  .battle #announcement:not(:empty)~#buffs{
+    left:max(164px,48%);right:12%;transform:none;max-width:none;
+    flex-direction:row;flex-wrap:wrap;justify-content:center;gap:2px
+  }
+  .battle #announcement:not(:empty)~#buffs span{font-size:10px;padding:2px 3px}
   .battle #portal{top:calc(clamp(95px,18vw,220px) + 8px)}
   .battle:has(#portal:not([hidden])) #buffs{top:32%;left:50%}
   .battle:has(#summon:not([hidden])) #buffs{

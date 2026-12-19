@@ -95,6 +95,19 @@ async function run(){
         })
       })
       if(process.env.CAPTURE)await p.screenshot({path:'.work/staff-vault'+width+'.jpg'})
+      await p.evaluate(()=>{
+        game.hurt(game.heroes[1],game.heroes[5],1e6)
+        game.notice('Azure Golem · +102 gold')
+      })
+      await p.waitForSelector('#announcement strong')
+      const layout=await p.evaluate(()=>{
+        const status=document.querySelector('#status').getBoundingClientRect()
+        const banner=document.querySelector('#announcement').getBoundingClientRect()
+        const clear=[...document.querySelectorAll('#buffs span')].every(el=>el.getBoundingClientRect().bottom<=banner.top)
+        return clear&&status.height>0&&status.top>innerHeight*.55&&status.top>banner.bottom&&status.bottom<innerHeight
+      })
+      assert.ok(layout,'Both announcements should clear the airborne player')
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/staff-notice'+width+'.jpg'})
       await p.evaluate(()=>game.time+=.3)
       await p.waitForFunction(()=>!actor.double.visible)
       assert.deepEqual(errors,[])

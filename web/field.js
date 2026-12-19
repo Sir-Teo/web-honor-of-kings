@@ -1261,7 +1261,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     }
     const crowded=sorted.some(b=>b.u.team!==player.team&&Math.abs(b.x-w/2)<w*.17&&b.y>h*.12&&b.y<h*.32)
     root.classList.toggle('crowded',crowded)
-    root.classList.toggle('leaping',!!player.halberd||!!player.dianMotion&&player.action==='Spell3'||player.beam>t&&h<420)
+    root.classList.toggle('leaping',!!player.leap||!!player.halberd||!!player.dianMotion&&player.action==='Spell3'||player.beam>t&&h<420)
     for(const b of sorted){
       drawHealth(ctx,b.u,b.x,b.y,b.width,b.selection,smiteAim)
       if(b.u.captivated>t&&hearts[2]?.naturalWidth){
