@@ -1,3 +1,4 @@
+import {commonSkills,selectedSpell} from './common.js'
 import {attributes} from './progression.js'
 import {pageFor,bonuses,summary} from './arcana.js'
 import {art,heroes} from './heroes.js'
@@ -32,7 +33,18 @@ function compareRow(name,left,right){
   return cell(left,right)+cell(right,left)
 }
 
-export function showAttributes(dialog,hero,pages){
+function spellCell(key){
+  const spell=commonSkills[key]
+  return `<td title="${spell.description}"><img src="assets/skills/common-${key}.png" alt="">${spell.name}<small>${spell.cd}s</small></td>`
+}
+
+export function showAttributes(dialog,hero,pages,draft){
+  const candidates=draft?draft.teams.flat():heroes
+  const options=draft?draft.teams.map((team,i)=>{
+    const choices=team.filter(h=>h.id!==hero.id).map(h=>
+      `<option value="${h.id}" ${i&&h.lane===hero.lane?'selected':''}>${h.name} · ${h.lane}</option>`).join('')
+    return `<optgroup label="${i?'Enemies':'Allies'}">${choices}</optgroup>`
+  }).reverse().join(''):heroes.filter(h=>h.id!==hero.id).map(h=>`<option value="${h.id}">${h.name}</option>`).join('')
   dialog.innerHTML=`<section class="attributes">
     <header><img src="${art(hero)}" alt=""><div><h2>${hero.name}</h2><small>${hero.role} · ${hero.lane}</small></div>
       <button aria-label="Close attributes">×</button></header>
@@ -45,7 +57,7 @@ export function showAttributes(dialog,hero,pages){
     </div>
     <label class="comparePicker">Compare with
       <select><option value="">Single hero</option>
-        ${heroes.filter(h=>h.id!==hero.id).map(h=>`<option value="${h.id}">${h.name}</option>`).join('')}
+        ${options}
       </select>
     </label>
     <div class="attributeScroll">
@@ -57,22 +69,25 @@ export function showAttributes(dialog,hero,pages){
   const [prev,next,max]=dialog.querySelectorAll('.levelPicker button')
   function update(){
     const level=slider.valueAsNumber
-    const rival=heroes.find(h=>h.id===Number($('select').value))
-    const left=stats(hero,pages,level),right=rival&&stats(rival,pages,level)
+    const rival=candidates.find(h=>h.id===Number($('select').value))
+    const left=stats(hero,pages,level),right=rival&&stats(rival,draft?null:pages,level)
+    const bot=draft&&rival
+    const spells=bot?`<tr class="matchSpells"><th scope="row">Common skill</th>${spellCell(draft.playerSpell)}${spellCell(selectedSpell(rival,draft.botSpells))}</tr>`:''
     $('output').textContent='Lv. '+level
     prev.disabled=level===1;max.disabled=next.disabled=level===15
-    const heading=h=>`<th><img alt="" src="${art(h)}">${h.name}</th>`
+    const side=bot&&(draft.teams[1].includes(rival)?'Enemy':'Ally')
+    const heading=(h,label)=>`<th><img alt="" src="${art(h)}">${h.name}${bot?`<small>${label}</small>`:''}</th>`
     $('table').classList.toggle('comparing',!!rival)
-    $('thead tr').innerHTML='<th>Attribute</th>'+(rival?heading(hero)+heading(rival):'<th>Base</th><th>Arcana</th><th>Total</th>')
+    $('thead tr').innerHTML='<th>Attribute</th>'+(rival?heading(hero,'You')+heading(rival,side):'<th>Base</th><th>Arcana</th><th>Total</th>')
     const names=new Set([...left.keys(),...right?.keys()??[]])
-    $('tbody').innerHTML=Array.from(names,name=>{
+    $('tbody').innerHTML=spells+Array.from(names,name=>{
       const a=left.get(name)
       const cells=right?compareRow(name,a,right.get(name)):
         `<td>${display(a.value)+a.suffix}</td><td>${a.bonus?'+'+display(a.bonus)+a.suffix:'—'}</td>
         <td>${display(a.total)+a.suffix}</td>`
       return `<tr><th scope="row">${name}</th>${cells}</tr>`
     }).join('')
-    $('.attributeScroll small').textContent=(rival?'Includes each hero’s Arcana · ':'')+'Before equipment and temporary effects'
+    $('.attributeScroll > small').textContent=(bot?'Your Arcana and recommended bot Arcana · ':rival?'Includes each hero’s Arcana · ':'')+'Before equipment and temporary effects'
   }
   $('select').onchange=()=>{update();$('.attributeScroll').scrollTop=0}
   slider.oninput=update

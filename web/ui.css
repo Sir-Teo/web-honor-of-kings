@@ -873,7 +873,7 @@ dialog:has(.attributes){width:min(610px,95vw);max-height:96dvh;padding:0;overflo
 .comparing img{width:2em;height:2em;vertical-align:middle;margin-right:.5em}
 @media(max-width:500px){.comparing img{display:block;margin:0 auto .2em}}
 @media(max-height:400px){.comparing img{display:none}}
-.attributeScroll small{display:block;text-align:center;padding:1.1em}
+.attributeScroll > small{display:block;text-align:center;padding:1.1em}
 @media(max-width:450px),(max-height:450px){
  .attributes header,.levelPicker{gap:.4em;padding:.5em .7em}
  .attributes th,.attributes td{padding:.6em .45em}
@@ -1638,3 +1638,19 @@ dialog:has(.actionPicker){padding:0;width:min(480px,94vw)}
 .actionPicker>div button{display:flex;align-items:center;text-align:left;gap:.6em;padding:.7em .5em;min-height:3em}
 .actionPicker small{color:var(--gold);border:1px solid #edd09080;border-radius:.25em;padding:.1em .35em}
 @media(max-height:400px),(max-width:420px){.actionPicker{font-size:13px}}
+
+.heroTools #heroStats{display:flex;align-items:center;padding:.35em .65em}
+.matchSpells img{border-radius:50%}
+.matchSpells small,.comparing thead small{display:block;margin-top:.15em}
+@media(max-height:400px){
+  .comparing thead small{display:inline;margin-left:.5em}
+  .matchSpells small{display:inline;margin-left:.35em}
+}
+@media(max-width:660px){
+  .heroTools #heroStats{padding:.35em;width:2.45em;justify-content:center}
+  .heroTools #heroStats img{margin:0}
+  .heroTools #heroStats span{display:none}
+}
+@media(max-width:435px){
+  .draft header:has(.heroTools #heroStats) .browse{position:static;transform:none;padding:.25em;letter-spacing:0;font-size:1em}
+}
