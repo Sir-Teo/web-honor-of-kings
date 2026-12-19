@@ -41,7 +41,7 @@ import {bossName} from './river.js'
 import {landscape,surface} from './terrain.js'
 import * as T from './lib/three.module.min.js'
 import {fadeBody,bodyFactory,loadBody,motion,animate,setArmor,shieldOrbit} from './models.js'
-import {action,art,basicAttacks,mechClips,dajiEffects,thunderClips} from './heroes.js'
+import {action,art,attackClips,mechClips,dajiEffects,thunderClips} from './heroes.js'
 
 const colors=['#5ad5ff','#ff5c60']
 const tex=async key=>{
@@ -217,7 +217,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         }
         if(u.buff){
           await Promise.all(monsterClips(u).map(async a=>body.clips[a]=await motion(id,a)))
-        }else await Promise.all(['Idle','Run',...basicAttacks(id),...(id===129?['Spell4']:[]),...(id===153?['Atk5','Spell3_1','Spell3_2']:[]),...(id===114?mechClips:[]),...(id===142?['Spell3_2','Spell3_3']:[]),...(id===110?['Idle_Run','Run_Stop','Spell3_2','Spell3_3','Spell3_4',...movingCasts]:[]),...(id===105?['Atk1_Suit','Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell1_Idle','Spell2_Idle']:[]),...([117,123].includes(id)?['Spell3_2']:[]),...(id===169?['Atk2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Atk2_Suit','Atk3_Suit','Spell2_1','Spell2_1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===537?thunderRecovery:[]),...(id===538?yingClips:[]),...(id===167?[...cloudClips,'Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),'Dead','Stun',...[0,1,2].map(i=>action(u.hero,i))].map(async a=>body.clips[a]=await motion(id,a)))
+        }else await Promise.all(['Idle','Run',...attackClips(id),...(id===129?['Spell4']:[]),...(id===153?['Atk5','Spell3_1','Spell3_2']:[]),...(id===114?mechClips:[]),...(id===142?['Spell3_2','Spell3_3']:[]),...(id===110?['Idle_Run','Run_Stop','Spell3_2','Spell3_3','Spell3_4',...movingCasts]:[]),...(id===105?['Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell1_Idle','Spell2_Idle']:[]),...([117,123].includes(id)?['Spell3_2']:[]),...(id===169?['Atk2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Atk2_Suit','Atk3_Suit','Atk4_Suit','Spell2_1','Spell2_1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===537?thunderRecovery:[]),...(id===538?yingClips:[]),...(id===167?[...cloudClips,'Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),'Dead','Stun',...[0,1,2].map(i=>action(u.hero,i))].map(async a=>body.clips[a]=await motion(id,a)))
         body.scale.multiplyScalar(u===game.sprite?2:u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.wild?1.2:u.buff?1.5:1.25)
         if(id===193){
           body.blades=[body.normal,body.suit].map(vortexBlade)
@@ -593,7 +593,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
             elapsed=runSeconds(u)
             m.rotation.y=u.runYaw??m.rotation.y
           }
-          if(u.hero&&u.attackAt!=null&&(m.legacyClips&&thunderClips.includes(a)||/^Atk[123](_Suit)?$/.test(a)||m.blades&&a.startsWith('Spell2_1'))){
+          if(u.hero&&u.attackAt!=null&&(m.legacyClips&&thunderClips.includes(a)||/^Atk(?:[1234](_Suit)?|_Suit)$/.test(a)||m.blades&&a.startsWith('Spell2_1'))){
             const fraction=(t-u.attackAt)/Math.max(.01,u.busy-u.attackAt)
             elapsed=Math.min(.999,fraction)*(clip.rows.length-1)/clip.rate
           }

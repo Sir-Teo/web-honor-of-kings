@@ -56,7 +56,7 @@ export {dist}
 import {canUseCommon,executeDamage,frozenBonus,commonSkills,recommended,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
 import {purchase,autoBuy,refreshGear,spentSanctuary} from './equipment.js'
 import {open,travel,waypoint} from './nav.js'
-import {heroes,matchTeams,action,basicAttacks} from './heroes.js'
+import {heroes,matchTeams,action,basicAttacks,criticalClips} from './heroes.js'
 
 import {lanes,onPath,advanceFlight,deployNearest} from './shadow.js'
 export {lanes}
@@ -697,7 +697,8 @@ export class Match{
       u.swing=u.attackAt!=null&&t-u.attackAt<2?(u.swing+1)%count:0
       u.attackAt=t
       u.weaponRoll=weaponRoll(u,t)
-      if(u.hero.id===152)u.swing=(u.hits||0)%3
+      // Triple icicles replace a shot without consuming the next ordinary pose.
+      if(u.hero.id===152&&u.hits)u.swing=(u.hits-Math.floor(u.hits/3))%count
       u.action=sequence[u.swing]
       if(u.hero.id===538){
         u.yingAim=Math.atan2(u.face.x,u.face.y)
@@ -736,6 +737,7 @@ export class Match{
     if(u.hero?.id===152){
       u.hits=(u.hits||0)+1
       if(u.hits%3===0){
+        u.action='Atk4'
         for(let n=0;n<3;n++)this.shots.push(rangedShot({u,v,life:v.life,roll:u.weaponRoll,...pos(u),speed:32-n*5,damage:iceDamage(u,60,.12),ice:true,offset:n-1}))
         return
       }
@@ -745,7 +747,8 @@ export class Match{
     if(u.hero){
       const result=strike(this,u,v,power)
       power=result.power;critical=result.critical;u.critCharge=result.charge
-      if(u.hero.id===105)ramHits=heavyStrike(u,v)
+      if((critical&&criticalClips.has(u.hero.id))||result.hammer)u.action='Atk4'
+      if(u.hero.id===105)ramHits=heavyStrike(u,v,critical)
       if(cleave)u.empowered=0
       if(u.hero.id===193&&u.empowered>t){
         const landing=shift(u,u.face,Math.max(0,dist(u,v)-1.5))

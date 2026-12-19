@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {heroes,basicAttacks} from '../web/heroes.js'
+import {heroes,attackClips} from '../web/heroes.js'
 import {Match} from '../web/game.js'
 
 test('Every basic attack track resolves against its selected APK skeleton',()=>{
@@ -9,7 +9,9 @@ test('Every basic attack track resolves against its selected APK skeleton',()=>{
   let extras=0
   for(const h of heroes){
     const {nodes}=asset(h.id)
-    for(const action of basicAttacks(h.id)){
+    const clips=attackClips(h.id)
+    if(h.id===193)clips.push(...clips.map(name=>name+'_Suit'))
+    for(const action of clips){
       const clip=asset(h.id+'-'+action.toLowerCase())
       if(action!=='Atk1')extras++
       for(const [key] of clip.tracks)assert.ok(nodes[key])
@@ -17,7 +19,7 @@ test('Every basic attack track resolves against its selected APK skeleton',()=>{
       assert.ok(clip.rows.length>1&&clip.rows.every(r=>r.length===length&&r.every(Number.isFinite)))
     }
   }
-  assert.equal(extras,42)
+  assert.equal(extras,57)
 })
 
 test('Repeated attacks chain, reset after a break and leave special shots available',()=>{

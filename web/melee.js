@@ -1,19 +1,19 @@
 // Approximate first contact from forward extension and weapon velocity in
 // each APK clip. Denominators count intervals between animation samples.
 const contact={
-  166:[10/47,10/47],105:[7/46],538:[5/53,6/56,9/53],
-  167:[8/46,10/46,9/46],123:[9/43,10/43,9/39],
-  114:[9/34,9/34,9/40],117:[8/39,9/39,14/41],
-  153:[9/40,9/40,9/40],129:[9/31,9/40,9/34],193:[7/41,8/41,9/41]
+  166:[10/47,10/47],105:[7/46,7/46,7/46],538:[5/53,6/56,9/53],
+  167:[8/46,10/46,9/46],123:[9/43,10/43,9/39,9/43],
+  114:[9/34,9/34,9/40],117:[8/39,9/39,14/41,9/39],
+  153:[9/40,9/40,9/40],129:[9/31,9/40,9/34],193:[7/41,8/41,9/41,9/41]
 }
-const armored=[9/46,9/58,8/57]
+const armored=[9/46,9/58,8/57,9/57]
 
 export function prepareMelee(s){
   const u=s.u,id=u.hero.id
   if(!contact[id])return
   const frames=id===193&&u.armorUntil>u.attackAt?armored:contact[id]
   // Wukong's empowered staff clips play at 2.4x their native rate.
-  const delay=u.action.startsWith('Atk4_')?11/30/2.4:frames[u.swing]*(u.busy-u.attackAt)
+  const delay=u.action.startsWith('Atk4_')?11/30/2.4:frames[u.action==='Atk4'?3:u.swing]*(u.busy-u.attackAt)
   s.meleeAt=u.attackAt+delay
   s.reach=u.range
 }

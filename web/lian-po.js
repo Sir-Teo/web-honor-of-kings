@@ -17,10 +17,10 @@ const direction=(a,b)=>{
 }
 
 export const heavyDamage=u=>u.ranks[0]&&u.ramHits===2?250+50*(u.ranks[0]-1)+bonus(u):0
-export function heavyStrike(u,v){
+export function heavyStrike(u,v,critical){
   if(!u.ranks[0]||!ground(v))return
   const next=((u.ramHits||0)+1)%3
-  if(!next)u.action='Atk1_Suit'
+  if(!next)u.action=critical?'Atk_Suit':'Atk1_Suit'
   return next
 }
 export function heavyImpact(g,u,v,next){

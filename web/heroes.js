@@ -77,13 +77,21 @@ export function cardArt(h){
   return [105,142,166,169,174,538].includes(h.id)?art(h):null
 }
 // Atk2 has a separate combat meaning for Hou Yi and Devara. Lian Po
-// switches to Atk1_Suit for his heavy strike.
+// switches to a separate heavy clip on every third landed strike.
 export const mechClips=['Spell1_idle','Spell1_run','Spell1_atk']
 export const thunderClips=Array.from({length:8},(_,i)=>'Atk'+(i+1))
 export function basicAttacks(id){
   if(id===537)return thunderClips
-  if([105,169].includes(id))return ['Atk1']
+  if(id===169)return ['Atk1']
   return id===166?['Atk1','Atk2']:['Atk1','Atk2','Atk3']
+}
+// Keep special strikes out of the ordinary combo rotation.
+export const criticalClips=new Set([117,118,123,184,193])
+export function attackClips(id){
+  const base=basicAttacks(id)
+  if(id===105)return [...base,'Atk1_Suit','Atk_Suit']
+  if(criticalClips.has(id)||id===174||id===152)return [...base,'Atk4']
+  return base
 }
 export const action=(h,i)=>h.id===114&&i===0?'Spell1_start':h.id===167&&i===1?'Spell2_1':[110,123,142].includes(h.id)&&i===2?'Spell3_1':h.id===105&&i>0?'Spell'+(i+1)+'_Suit':'Spell'+(i+1)
 

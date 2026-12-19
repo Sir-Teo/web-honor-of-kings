@@ -14,7 +14,7 @@ import {spellFor} from './loadouts.js'
 import {chooseSpell,editLoadouts,loadoutLabel} from './loadout-ui.js'
 import {sound,unlock,stopSounds,skillAudio,voiced} from './audio.js'
 import {lobby,settings,save} from './lobby.js'
-import {heroes,mechClips,draftPool,teamFor,art,action,skillIcon,basicAttacks} from './heroes.js'
+import {heroes,mechClips,draftPool,teamFor,art,action,skillIcon,attackClips} from './heroes.js'
 import {fadeBody,loadBody,motion,animate,setArmor} from './models.js'
 import * as T from './lib/three.module.min.js'
 
@@ -171,7 +171,7 @@ function draft(library=false){
   const formActive=id=>pick.id===id&&performance.now()>=armorAt&&performance.now()<armorAt+8000
   async function previewAttack(){
     if(!renderer)return
-    const token=++request,sequence=basicAttacks(pick.id)
+    const token=++request,sequence=attackClips(pick.id)
     const suit=formActive(193),legacy=formActive(537)
     const clip=await motion(legacy?'legacy':pick.id,sequence[combo++%sequence.length]+(suit?'_Suit':''))
     if(token!==request||!stage.isConnected)return

@@ -44,6 +44,7 @@ export function dryadAttack(g,u,v){
   if(v.kind==='tower'||v.kind==='base')return
   if(!(u.nextBolt>t)&&!g.sample([true,false,false,false]))return
   u.nextBolt=0
+  u.action='Atk4'
   const damage=boltPower(u)
   const life=v.life
   g.shots.push(rangedShot({u,v,life,x:u.x,y:u.y,speed:30,damage,secondary:true,dryad:true},.05))
