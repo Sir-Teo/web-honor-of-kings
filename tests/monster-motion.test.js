@@ -201,3 +201,17 @@ test('Dark Tyrant keeps four separately textured armor meshes on its animated sk
     assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[size,size])
   }
 })
+
+test('Overlord keeps the active torso on a separate APK texture',()=>{
+  const {parts,nodes}=asset('overlord'),sources=asset('sources')
+  const torso=parts.find(p=>p.name==='PVPMonster_OverLord_ShenTi_Mid')
+  assert.equal(torso.index.length,3630)
+  assert.ok(torso.bones.every(id=>nodes[id]))
+  assert.equal(torso.diffuse,'overlord-shenti.png')
+  assert.ok(!torso.dark)
+  assert.equal(sources[torso.diffuse+'/material'].key,'4708044bb51b13e6')
+  assert.equal(sources[torso.diffuse+'/texture'].key,'4999507c7b354dc2')
+  assert.equal(sources[torso.diffuse].key,'febab63aac635c9c')
+  const png=readFileSync(new URL('../web/assets/'+torso.diffuse,import.meta.url))
+  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[256,256])
+})

@@ -58,6 +58,11 @@ async function run(){
         },at)
         await check(at+.1,'Idle',id+'-idle')
         if(id==='tyrant')assert.deepEqual(await p.evaluate(()=>models.get(monster).darkParts.map(m=>m.visible)),[false,false,false,false])
+        if(id==='overlord'){
+          const maps=await p.evaluate(()=>models.get(monster).children
+            .filter(m=>m.isSkinnedMesh&&m.visible).map(m=>m.material.map.image.src.split('/').pop()).sort())
+          assert.deepEqual(maps,['overlord-body.png','overlord-shenti.png'])
+        }
         if(at<240){
           const count=await p.evaluate(()=>models.get(monster).children.find(c=>c.isMesh).geometry.index.count)
           assert.equal(count,{azure:[2676,8172],crimson:[2736,5088],lizard:[1188,2586]}[id][touch?0:1])
