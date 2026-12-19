@@ -15,7 +15,7 @@ export function signalPanel(root,g,view,clear,signal){
       <small></small>
     </aside>
     <section id="signalMap" hidden>
-      <header>Team signals <button aria-label="Close signals">×</button></header>
+      <header>Team signals <span id="routeHint" hidden></span><button aria-label="Close signals">×</button></header>
       <canvas width="480" height="480" aria-label="Choose signal location"></canvas>
       <div>${commands.map(([type,name,key])=>`<button data-call="${type}">
         <img src="assets/signal-${type}.png" alt="">${name}<kbd>${key.toUpperCase()}</kbd>
@@ -24,6 +24,7 @@ export function signalPanel(root,g,view,clear,signal){
     </section>`)
   const panel=root.querySelector('#signalMap'),map=panel.querySelector('canvas')
   const hint=panel.querySelector('small'),touchHint=hint.textContent
+  const routeHint=panel.querySelector('#routeHint')
   let instruction=touchHint
   const pen=map.getContext('2d'),buttons=panel.querySelectorAll('[data-call]')
   let pointer,drag,selected,hover
@@ -58,6 +59,12 @@ export function signalPanel(root,g,view,clear,signal){
         command?'Release to signal here':'Slide to a signal or the minimap')
     }
     if(panel.hidden)return
+    const count=g.input.order?.queue?.length||0
+    routeHint.hidden=!count
+    if(count){
+      const text=count+' queued · Backspace to undo'
+      if(routeHint.textContent!==text)routeHint.textContent=text
+    }
     if(!cooling)preview(hint,selected==='auto'&&hover,instruction)
     pen.drawImage(mini,0,0,map.width,map.height)
   }

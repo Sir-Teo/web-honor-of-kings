@@ -803,6 +803,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     if(paused||e.metaKey||e.ctrlKey||e.altKey)return
     const k=actionKey(e,settings)
+    if(k==='backspace'&&endingAt===null&&g.input.order?.goal){
+      // A held key must not empty the route or interrupt the current leg.
+      e.preventDefault()
+      if(!e.repeat)g.input.order.queue.pop()
+      return
+    }
     if(!recapOpen()&&!e.repeat&&calls.key(k)){e.preventDefault();return}
     if(k==='k'&&!p.hp){
       if(!e.repeat)recapOpen()?resume():recapButton.click()

@@ -1164,6 +1164,10 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
 #signalMap header,#signalMap small{grid-column:1/-1;text-align:center}
 #signalMap header{display:flex;align-items:center;justify-content:space-between;font:1.26em Display;color:var(--gold)}
 #signalMap header button{width:36px;height:36px;font-size:21px}
+#routeHint{display:none}
+@media(min-width:440px){
+  .desktop #routeHint:not([hidden]){display:block;font:clamp(12px,2dvh,16px) HoK;color:var(--pale)}
+}
 #signalMap canvas{width:100%;border:1px solid #9ebbd6;cursor:crosshair}
 #signalMap div{display:grid;gap:5px;align-content:center}
 #signalMap div button{display:flex;align-items:center;gap:.45em;padding:.45em .65em;font-size:inherit;text-align:left}
