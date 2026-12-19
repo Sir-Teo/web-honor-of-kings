@@ -52,6 +52,17 @@ function leveling(u,player,t){
   return u.team===player.team&&t-u.levelAt<1.35
 }
 
+// A committed swing keeps its victim until contact even when aggro changes.
+export function threatIcon(u,player,t){
+  if(!player.hp||!u.hp||u.team===player.team||u.stun>t||u.returning||u.sideObjective||u.flight)return
+  const minion=u.kind==='minion'
+  if(!minion&&!u.buff)return
+  const strike=minion?u.windup:u.monsterStrike
+  const targeting=strike?strike.v===player&&strike.life===player.life:
+    minion?u.focusedLife===player.life:u.aggro===player
+  if(targeting)return minion?'Battle_MinionHatred':'Battle_MonsterIcon'
+}
+
 export async function healthBars(game,reduced){
   const flame=new Image()
   if(game.heroes.some(u=>u.hero.id===167))flame.src='assets/cudgel-mark.png'
@@ -130,6 +141,11 @@ export async function healthBars(game,reduced){
         }
       }else shown.delete(u)
       if(selection)bar(ctx,'Battle_Soldier_Select',x-width/2-4,y-4,width+8,h+8)
+      const threat=threatIcon(u,player,t)
+      if(threat){
+        const size=small?13:17
+        bar(ctx,threat,x+width/2+5,y+(h-size)/2,size,size)
+      }
       if(marked)timer(x-width/2,y+h+1,width)
       if(u.mark)marks(ctx,u,x,y+h+2,9)
       if(u.shield>0)bar(ctx,'bl_organ_shield',x-width/2,y-3,width*Math.min(1,u.shield/u.max),3)

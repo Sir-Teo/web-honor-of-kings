@@ -38,22 +38,27 @@ async function main(){
           window.camp=this.camps[0]
           this.golem(camp,0)
           Object.assign(this.player,{x:50,y:50,level:1})
+          window.archer=this.add(1,'minion',{x:55,y:49},550,85,6)
+          Object.assign(archer,{skin:'archer1',lane:1,speed:5})
+          this.bot(archer,0)
           Object.assign(camp,{spawn:{x:39,y:50},x:47,y:50,hp:1350,aggro:this.player})
         }
       })
       await press('.confirm button')
       await p.waitForFunction(()=>drawn.has('Near reset · 1350')&&document.querySelector('#common.empowered'))
       const seen=()=>p.evaluate(()=>[...drawn])
-      for(const key of ['Battle_Monster_Escape','Excute_nl_bigmonster','nl_bigmonster_empty'])
+      for(const key of ['Battle_MinionHatred','Battle_MonsterIcon','Battle_Monster_Escape','Excute_nl_bigmonster','nl_bigmonster_empty'])
         assert.ok((await seen()).includes(key),key)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/leash'+width+'.jpg'})
       await p.evaluate(()=>{
         drawn.clear()
+        archer.hp=0
         game.player.x=51.1
         game.golem(camp,0)
       })
       await p.waitForFunction(()=>drawn.has('Resetting')&&!document.querySelector('#common.empowered'))
-      assert.ok(!(await seen()).includes('Excute_nl_bigmonster'))
+      for(const key of ['Battle_MinionHatred','Battle_MonsterIcon','Excute_nl_bigmonster'])
+        assert.ok(!(await seen()).includes(key),key)
       await p.evaluate(()=>{
         drawn.clear()
         Object.assign(camp,camp.spawn)

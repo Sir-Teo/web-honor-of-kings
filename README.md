@@ -405,6 +405,8 @@ When Execute is available, a marker on visible enemy health bars shows how much 
 
 ## Jungle equipment and Smite
 
+A yellow mark beside a minion’s health bar shows it is pursuing or attacking you. A red horned mark identifies monsters targeting you. During a swing the mark follows the committed victim, even if another hero draws the monster’s attention. The browser uses `Battle_MinionHatred` and `Battle_MonsterIcon` from the APK’s Battle_Atlas. Placement and timing are browser choices.
+
 When a camp is chasing you, an amber boundary and **Near reset** appear within two map units of losing aggression. The browser checks both your distance from spawn (12 units) and the monster’s (9 units). In a pack, the closest limit takes priority. **Resetting** means the monster is returning home and cannot take damage. These distances and the warning timing are browser adaptations.
 
 The ready Smite button shows damage against the visible target a tap would hit. Drag or hold G and aim to preview a different target. Primal Bond and frozen-target bonus damage affect the number. A gold outline means the current target is within lethal range. The HUD uses the APK’s monster escape badge and separate health strips for camps, golems and river bosses. Run `node tests/jungle-hud.cjs` to check reset states, boss penalties and the lethal threshold.

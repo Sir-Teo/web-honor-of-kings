@@ -1354,6 +1354,8 @@ export class Match{
       holding=!u.joinedWave
     }
     let v=assist?riverTarget(this,u,assist):call?signalTarget(this,u,call):invader||u.camp||this.target(u,holding?Math.max(5,u.range):u.hero?14:8)
+    // Keep the HUD on the same decision as the lane AI, including pursuit.
+    if(u.kind==='minion')u.focusedLife=v===this.player?v.life:null
     if(u.hero&&(!call||call.objective||call.heroTarget)&&(!u.camp||invader)){
       const order=siege(this,u,v)
       if(order==='leave'){
