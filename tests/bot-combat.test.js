@@ -110,3 +110,55 @@ test('Wukong checks the space beyond a target outside the tower ring',()=>{
   assert.equal(u.action,'Atk4_2')
   assert.ok(Math.hypot(u.x-tower.x,u.y-tower.y)>tower.range)
 })
+
+function crossing(id,slot){
+  const {g,u,e,act}=duel(id)
+  g.bot=g.defend=()=>{}
+  Object.assign(u,{x:45,y:48,ranks:[0,0,0]})
+  Object.assign(e,{x:54,y:47})
+  u.ranks[slot]=1
+  g.input.move={x:0,y:1}
+  const advance=steps=>{for(let n=0;n<steps;n++)g.tick(1/30)}
+  advance(4)
+  return {g,u,e,act,advance}
+}
+
+test('bots lead projectiles and delayed area casts across a moving target',()=>{
+  for(const [id,slot] of [[142,1],[152,1],[174,0],[106,0],[109,0]]){
+    const {g,u,e,act,advance}=crossing(id,slot)
+    act()
+    assert.ok(u.face.y>.2,u.hero.name)
+    assert.ok(u.cd[slot]>g.time)
+    advance(45)
+    assert.ok(e.hp<e.max,u.hero.name)
+  }
+})
+
+test('a dodge after release beats the prediction and a hidden turn clears the track',()=>{
+  const {g,u,e,act,advance}=crossing(142,1)
+  act()
+  g.input.move={x:0,y:-1}
+  advance(20)
+  assert.equal(e.hp,e.max)
+  e.hiddenUntil=g.time+.05
+  advance(1)
+  assert.equal(e.observed,null)
+  advance(1)
+  assert.equal(e.observed.speed,undefined)
+  assert.equal(u.face.y>0,true)
+})
+
+test('a blink, a stop, or a sudden change of direction discards the previous heading',()=>{
+  for(const action of ['blink','stop','turn']){
+    const {g,u,e,act,advance}=crossing(174,0)
+    if(action==='blink')e.x-=3
+    else{
+      g.input.move={x:0,y:action==='stop'?0:-1}
+      advance(1)
+    }
+    act()
+    assert.ok(u.oak)
+    const angle=Math.atan2(e.y-u.y,e.x-u.x)
+    assert.ok(Math.abs(u.oak.v.y-Math.sin(angle))<1e-8,action)
+  }
+})

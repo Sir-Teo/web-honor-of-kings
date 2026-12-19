@@ -1,6 +1,6 @@
 import {acoustics,contact,skillContact} from './impact-audio.js'
 import {recordLoss} from './health-loss.js'
-import {primedAttack,rotation,inPosition,jungleThreat} from './bot-combat.js'
+import {primedAttack,rotation,inPosition,jungleThreat,observeMovement,leadAim} from './bot-combat.js'
 import {breakStealth,traceTick,tempestBonus,damageTaken,gearHit} from './item-effects.js'
 import {defensiveActiveTick} from './defensive-actives.js'
 import {finishDome,maim,useActive} from './active-items.js'
@@ -1348,8 +1348,8 @@ export class Match{
           return
         }
         for(const i of rotation(this,u,v,d)){
-          if(!inPosition(u,v,d,i))continue
-          const aim={...dir(u,v),distance:d}
+          if(!u.ranks[i]||u.cd[i]>t&&!this.canRecast(u,i)||!inPosition(u,v,d,i))continue
+          const aim=leadAim(this,u,v,i,d)||{...dir(u,v),distance:d}
           if(this.cast(u,i,aim))return
         }
       }
@@ -1592,6 +1592,7 @@ export class Match{
       else this.bot(u,dt)
     }
     portalTick(this)
+    observeMovement(this,dt)
     sampleEconomy(this)
   }
 }

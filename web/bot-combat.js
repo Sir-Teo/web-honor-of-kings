@@ -1,6 +1,10 @@
 import {covered} from './structures.js'
 import {barrageReady} from './luban.js'
-import {shape} from './aim.js'
+import {afterglow,shape} from './aim.js'
+import {travel} from './nav.js'
+import {fanRelease,fanSpeed} from './xiao-qiao.js'
+import {sunSpeed} from './hou-yi.js'
+import {yuTier} from './consort-yu.js'
 
 // The same skill can refresh an unspent basic attack. Take the attack first
 // when it is ready, especially between Wukong's three staff strikes.
@@ -62,4 +66,63 @@ export function jungleThreat(g,u){
     nearest=e
   }
   return nearest
+}
+
+// One track per hero, shared by the opposing team. Sample after everyone
+// moves so initiative order doesn't change the measured speed. Discard
+// turns, blinks and broken sight before extrapolating a fresh stride.
+export function observeMovement(g,dt){
+  for(const u of g.heroes){
+    const old=u.observed
+    if(!u.hp||g.concealed(u,1-u.team)||dt<=0||dt>.15){
+      u.observed=null
+      continue
+    }
+    const sample={x:u.x,y:u.y,life:u.life,at:g.time}
+    u.observed=sample
+    if(!old||old.life!==u.life||!u.moving)continue
+    const dx=u.x-old.x,dy=u.y-old.y,d=Math.hypot(dx,dy)
+    if(d<.001||d>dt*16)continue
+    sample.dx=dx/d
+    sample.dy=dy/d
+    if(old.dx!=null&&old.dx*sample.dx+old.dy*sample.dy>.94)sample.speed=d/dt
+  }
+}
+
+// Release delay in seconds, then ground speed for travelling shots.
+// Homing spells, lunges and instant casts use the current target position.
+const timing={
+  106:[[fanRelease,fanSpeed],[.3]],
+  109:[[0,30]],
+  112:[[.3],[0,34]],
+  118:[[0,28],null,[0,28]],
+  142:[[.12,31],[.12,23]],
+  152:[null,[.85]],
+  153:[null,[0,30]],
+  169:[null,[afterglow.delay],[0,sunSpeed]],
+  174:[[1,32]],
+  184:[null,[0,28]],
+  193:[[.16,32]],
+  537:[null,[.12,25]]
+}
+export function leadAim(g,u,v,i,d){
+  const track=v.observed,id=u.hero.id,shot=timing[id]?.[i]
+  if(!shot||!track?.speed||track.life!==v.life||g.time-track.at>.15||
+    v.stun>g.time||g.concealed(v,u.team)||!d)return
+  // A dash or a sharp turn may already have occurred this frame.
+  const dx=v.x-track.x,dy=v.y-track.y,moved=Math.hypot(dx,dy)
+  if(moved>16*(g.time-track.at)+.001||dx*track.dx+dy*track.dy<moved*.94)return
+  if(id===112&&i===1&&d<=4)return // point-blank knockback
+  const delay=id===174?1/(1+.2*yuTier(u,g.time)):shot[0]
+  const speed=shot[1]
+  // Refine the travel time once for enemies running across or away.
+  let distance=d,point
+  for(let step=0;step<(speed?2:1);step++){
+    const seconds=delay+(speed?distance/speed:0)
+    point={x:v.x,y:v.y}
+    travel(point,{x:track.dx,y:track.dy},Math.min(9,track.speed*seconds))
+    distance=Math.hypot(point.x-u.x,point.y-u.y)
+  }
+  if(distance<.01)return
+  return {x:(point.x-u.x)/distance,y:(point.y-u.y)/distance,distance}
 }
