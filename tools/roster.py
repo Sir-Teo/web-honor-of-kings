@@ -3,8 +3,48 @@ import json
 import re
 from collections import Counter, defaultdict
 from pathlib import Path
+from struct import unpack_from
 
+from catalog import metadata
 from export import UnityPy, decode, heroes, out, prefabs, rig, root
+
+
+def audit_renderers(paths, bipeds, meshes, skinned):
+    """Find body references even when no object or bone has a familiar name."""
+    links = defaultdict(set)
+    prefabs_with_skin = set()
+    total = empty = 0
+    for path in sorted(paths):
+        blob = (root.parent/path).read_bytes()
+        for kind, _, ident, start, size in metadata(blob):
+            if kind != 137:  # SkinnedMeshRenderer
+                continue
+            total += 1
+            prefabs_with_skin.add(path)
+            # Material lists differ by one 12-byte pointer. Four renderers
+            # have an extra float after the bones. Empty rigs also count.
+            matches = []
+            for offset in (192, 204):
+                key, count = unpack_from('<qI', blob, start+offset)
+                if size-offset-count*12 in (56, 60) and (not key or key in meshes):
+                    matches.append(key)
+            assert len(matches) == 1, (path, ident, matches)
+            key, = matches
+            if key:
+                links[key].add(path)
+            else:
+                empty += 1
+    print(f'{total} renderers in {len(prefabs_with_skin)} prefabs, {empty} null pointers, '
+          f'{len(links)} distinct linked meshes')
+    other = sorted((meshes[key], key) for key, refs in links.items() if not refs & bipeds)
+    print(f'{len(other)} meshes referenced only outside Bip prefabs')
+    for name, key in other:
+        print(f'  {name}  {", ".join(sorted(links[key]))}')
+    unlinked = sorted((bones, path, meshes[key]) for (path, key), bones in skinned.items()
+                      if key not in links)
+    print(f'{len(unlinked)} meshes with bind poses but no direct renderer link')
+    for bones, path, name in reversed(unlinked):
+        print(f'  {name}  {path}  ({bones} bind poses)')
 
 
 def audit_bipeds(paths, meshes):
@@ -37,6 +77,7 @@ def audit():
     files = defaultdict(set)
     clips = set()
     bipeds = set()
+    objects = set()
     meshes = {}
     with Path('.work/index').open() as catalog:
         for kind, name, path, ident, *_ in map(json.loads, catalog):
@@ -46,8 +87,10 @@ def audit():
                 files[path].add(int(ident))
             elif kind == 74:
                 clips.add(path)
-            elif kind == 1 and name.lower().startswith('bip'):
-                bipeds.add(path)
+            elif kind == 1:
+                objects.add(path)
+                if name.lower().startswith('bip'):
+                    bipeds.add(path)
 
     # A numeric name may belong to an effect or prop. Keep candidates
     # separate from the explicitly matched body meshes in the exporter.
@@ -88,6 +131,7 @@ def audit():
         for path, name, bones in candidates[hero]:
             print(f'Inspect {path}  {name}  ({bones} bind poses)')
     audit_bipeds(bipeds, meshes)
+    audit_renderers(objects, bipeds, meshes, skinned)
 
 
 if __name__ == '__main__':
