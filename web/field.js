@@ -3,7 +3,7 @@ import {reviveDelay} from './sanctuary.js'
 import {cloudClips,cloudPose} from './nimbus.js'
 import {devaraPose,thunderRecovery} from './devara-motion.js'
 import {yingClips,yingPose} from './ying-motion.js'
-import {glideAction,groundRun,runSeconds} from './locomotion.js'
+import {glideAction,groundRun,runSeconds,travelPose,restClips} from './locomotion.js'
 import {divineEffects} from './divine-effects.js'
 import {rangedEffects} from './ranged-effects.js'
 import {rangedHeight} from './ranged.js'
@@ -40,7 +40,7 @@ import {inSight} from './vision.js'
 import {bossName} from './river.js'
 import {landscape,surface} from './terrain.js'
 import * as T from './lib/three.module.min.js'
-import {fadeBody,bodyFactory,loadBody,motion,animate,setArmor,shieldOrbit} from './models.js'
+import {fadeBody,bodyFactory,loadBody,motion,animate,registerVariation,setArmor,shieldOrbit} from './models.js'
 import {action,art,attackClips,mechClips,dajiEffects,thunderClips} from './heroes.js'
 
 const colors=['#5ad5ff','#ff5c60']
@@ -81,6 +81,7 @@ async function glowSheet(key){
 }
 
 export async function field(root,game,report=()=>{},heroReady=()=>{}){
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const canvas=root.querySelector('#world'),overlay=root.querySelector('#overlay')
   const ctx=overlay.getContext('2d'),mini=root.querySelector('#mini').getContext('2d')
   const camera=new T.OrthographicCamera(-30,30,16,-16,.1,220)
@@ -217,7 +218,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         }
         if(u.buff){
           await Promise.all(monsterClips(u).map(async a=>body.clips[a]=await motion(id,a)))
-        }else await Promise.all(['Idle','Run',...attackClips(id),...(id===129?['Spell4']:[]),...(id===153?['Atk5','Spell3_1','Spell3_2']:[]),...(id===114?mechClips:[]),...(id===142?['Spell3_2','Spell3_3']:[]),...(id===110?['Idle_Run','Run_Stop','Spell3_2','Spell3_3','Spell3_4',...movingCasts]:[]),...(id===105?['Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell1_Idle','Spell2_Idle']:[]),...([117,123].includes(id)?['Spell3_2']:[]),...(id===169?['Atk2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Atk2_Suit','Atk3_Suit','Atk4_Suit','Spell2_1','Spell2_1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===537?thunderRecovery:[]),...(id===538?yingClips:[]),...(id===167?[...cloudClips,'Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),'Dead','Stun',...[0,1,2].map(i=>action(u.hero,i))].map(async a=>body.clips[a]=await motion(id,a)))
+        }else await Promise.all(['Idle','Run',...attackClips(id),...([129,153].includes(id)?['Run2']:[]),...(id===129?['Spell4']:[]),...(id===153?['Atk5','Spell3_1','Spell3_2']:[]),...(id===114?mechClips:[]),...(id===142?['Spell3_2','Spell3_3']:[]),...(id===110?['Idle_Run','Run_Stop','Spell3_2','Spell3_3','Spell3_4',...movingCasts]:[]),...(id===105?['Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell1_Idle','Spell2_Idle']:[]),...([117,123].includes(id)?['Spell3_2']:[]),...(id===169?['Atk2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Atk2_Suit','Atk3_Suit','Atk4_Suit','Spell2_1','Spell2_1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===537?thunderRecovery:[]),...(id===538?yingClips:[]),...(id===167?[...cloudClips,'Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),'Dead','Stun',...[0,1,2].map(i=>action(u.hero,i))].map(async a=>body.clips[a]=await motion(id,a)))
         body.scale.multiplyScalar(u===game.sprite?2:u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.wild?1.2:u.buff?1.5:1.25)
         if(id===193){
           body.blades=[body.normal,body.suit].map(vortexBlade)
@@ -260,6 +261,13 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         lightBody(body,quality)
         models.set(u,body);scene.add(body)
         if(u.hero)heroReady(id)
+        // Optional variations never hold up entry to a match.
+        if(u.hero&&!reduced.matches)for(const base of ['Idle','Run']){
+          for(const key of restClips(id,base))motion(id,key).then(clip=>{
+            registerVariation(body,body.clips[base],clip)
+            body.clips[key]=clip
+          }).catch(console.warn)
+        }
       })
     ]
     let completed=0
@@ -563,9 +571,10 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
             if(u.moving&&movingCasts.includes(a+'_Run'))a+='_Run'
             a=glideAction(m,a,t)
           }
+          const travel=travelPose(u,m,a,t,reduced.matches)
           const pose=m.nimbus?cloudPose(u,t,a,m.clips):
             m.legacyClips?devaraPose(u,m,a,t,legacy):
-            u.hero?.id===538?yingPose(u,m,a,t):castPose(u,m,a,t)
+            u.hero?.id===538?yingPose(u,m,a,t):castPose(u,m,a,t)??travel
           if(m.nimbus)m.nimbus.visible=!!pose?.visible
           if(pose){
             a=pose.name

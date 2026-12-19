@@ -1,3 +1,4 @@
+import {restClips,variedPose} from './locomotion.js'
 import {leapFraming} from './cast-motion.js'
 import {loadEntrance,entrancePose} from './entrance.js'
 import {teamPicker} from './team-picker.js'
@@ -15,7 +16,7 @@ import {chooseSpell,editLoadouts,loadoutLabel} from './loadout-ui.js'
 import {sound,unlock,stopSounds,skillAudio,voiced} from './audio.js'
 import {lobby,settings,save} from './lobby.js'
 import {heroes,mechClips,draftPool,teamFor,art,action,skillIcon,attackClips} from './heroes.js'
-import {fadeBody,loadBody,motion,animate,setArmor} from './models.js'
+import {registerVariation,fadeBody,loadBody,motion,animate,setArmor} from './models.js'
 import * as T from './lib/three.module.min.js'
 
 const root=document.querySelector('main'),dialog=document.querySelector('dialog')
@@ -228,7 +229,10 @@ function draft(library=false){
     const alternate=armored&&(!!model.transformed||!!model.openWing)
     const showing=preview&&(!model.transformed||legacyPreview===alternate)
     const clip=showing?preview:armored?armoredIdle:idle
-    if(!opening)animate(model,clip,clip===preview?Math.max(0,t):alternate?(now-armorAt)/1000:now/1000,alternate)
+    const resting=model.rest&&!opening&&!preview&&!reduced.matches&&(shadowAt===Infinity||now>=shadowAt+4300)
+    if(model.rest&&!resting)model.rest.cycle=null
+    const pose=resting&&variedPose(model.rest,pick.id,'Idle',now/1000)
+    if(!opening)animate(model,pose?model.rest.clips[pose.name]:clip,pose?pose.elapsed:clip===preview?Math.max(0,t):alternate?(now-armorAt)/1000:now/1000,alternate)
     if(model.transformed&&model.lastLegacy!==alternate){
       model.lastLegacy=alternate
       bio.querySelectorAll('.skills img').forEach((img,i)=>{
@@ -316,6 +320,13 @@ function draft(library=false){
       const [body,clip,suitIdle]=await Promise.all([loadBody(h.id,settings.quality!=='eco'),motion(h.id,'Idle'),h.id===193?motion(h.id,'Idle_Suit'):h.id===537?motion('legacy','Idle'):h.id===110?motion(110,'Spell3_2'):null])
       if(revision!==token)return
       model=body;idle=clip;armoredIdle=suitIdle
+      if(!reduced.matches&&restClips(h.id,'Idle').length){
+        body.rest={clips:{Idle:clip}}
+        motion(h.id,'Rest').then(rest=>{
+          registerVariation(body,clip,rest)
+          body.rest.clips.Rest=rest
+        }).catch(console.warn)
+      }
       model.scale.multiplyScalar(h.id===110?.81:h.id===537?.96:h.id===112?1.6:h.id===114?.91:h.id===123?.99:h.id===142?1.25:h.id===105?1.06:1.12)
       lightBody(model,settings.quality)
       scene.add(model)

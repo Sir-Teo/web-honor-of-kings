@@ -1,10 +1,13 @@
+import {Vector3,Quaternion} from '../web/lib/three.module.min.js'
+import {animate,registerVariation} from '../web/models.js'
+import {readFileSync} from 'node:fs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {open,travel} from '../web/nav.js'
 import {flee} from '../web/garuda.js'
-import {glideAction,groundRun,runSeconds,walkGround} from '../web/locomotion.js'
+import {glideAction,groundRun,runSeconds,walkGround,restClips,travelPose,variedPose} from '../web/locomotion.js'
 
 const east={x:1,y:0}
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} vs ${b}`)
@@ -76,4 +79,89 @@ test('Garuda can brake, reverse and cast before her movement transitions finish'
   assert.equal(glideAction(m,'Idle',38/30),'Idle')
   assert.equal(glideAction(m,'Run',.1),'Idle_Run')
   for(const action of ['Spell1_Run','Atk1','Stun','Dead'])assert.equal(glideAction(m,action,.1),action)
+})
+
+function rig(id,action,names){
+  const nodes=JSON.parse(readFileSync('web/assets/'+id+'.json')).nodes
+  const clips={}
+  for(const name of [action,...names]){
+    const c=clips[name]=JSON.parse(readFileSync('web/assets/'+id+'-'+name.toLowerCase()+'.json'))
+    const width=c.tracks.reduce((n,[key,type])=>{
+      assert.ok(nodes[key])
+      return n+(type==='quaternion'?4:3)
+    },0)
+    assert.ok(c.rows.every(row=>row.length===width&&row.every(Number.isFinite)))
+  }
+  return {clips}
+}
+
+test('Sun Bin completes each flight variation and carries skipped frames to the next loop',()=>{
+  const model=rig(118,'Run',restClips(118,'Run'))
+  const pick=t=>variedPose(model,118,'Run',t)
+  let t=0
+  assert.equal(pick(t).name,'Run')
+  for(const name of ['Run_1','Run_2','Run_3']){
+    t+=125/30
+    assert.equal(pick(t-.001).name,'Run')
+    assert.equal(pick(t+.01).name,name)
+    near(pick(t+.01).elapsed,.01)
+    t+=(model.clips[name].rows.length-1)/30
+    assert.equal(pick(t+.02).name,'Run')
+    near(pick(t+.02).elapsed,.02)
+  }
+  assert.equal(pick(t*10000+5).name,'Run_1')
+})
+
+test('Lian Po keeps his stride through the running variation and drops it on combat',()=>{
+  const m=rig(105,'Run',restClips(105,'Run')),u={hero:{id:105,move:400},runDistance:4}
+  near(travelPose(u,m,'Run',2).elapsed,.5)
+  u.runDistance=40
+  assert.equal(travelPose(u,m,'Run',9).name,'Run_rest')
+  near(travelPose(u,m,'Run',11).elapsed,5-125/30)
+  u.lastFight=11
+  assert.equal(travelPose(u,m,'Run',12),undefined)
+  assert.equal(travelPose(u,m,'Run',16).name,'Run')
+})
+
+test('recall, reduced motion and combat interrupt rest without affecting boosted runs',()=>{
+  for(const id of [153,123,110]){
+    const action=id===110?'Run':'Idle'
+    const m=rig(id,action,restClips(id,action)),u={hero:{id}}
+    assert.equal(travelPose(u,m,action,0).name,action)
+    assert.equal(travelPose(u,m,action,6).name,id===110?'Run_Rest':'Rest')
+    u.recall=9
+    assert.equal(travelPose(u,m,action,7),undefined)
+    u.recall=0
+    assert.equal(travelPose(u,m,action,10).name,action)
+    assert.equal(travelPose(u,m,action,16,true),undefined)
+    assert.equal(travelPose(u,m,'Atk1',17),undefined)
+  }
+  for(const id of [129,153]){
+    const m=rig(id,'Run',['Run2']),u={hero:{id},rush:4,fadeSpeed:4,lastFight:3}
+    assert.equal(travelPose(u,m,'Run',3).name,'Run2')
+    assert.equal(travelPose(u,m,'Run',4),undefined)
+    assert.ok(groundRun(u,'Run2'))
+  }
+  assert.equal(glideAction({last:'Run_Rest'},'Idle',5),'Run_Stop')
+})
+
+test('interrupting a variation restores every channel omitted by the base clip',()=>{
+  for(const [id,base] of [[110,'Run'],[118,'Run'],[153,'Idle']]){
+    const names=restClips(id,base)
+    const {clips}=rig(id,base,names)
+    const {nodes}=JSON.parse(readFileSync('web/assets/'+id+'.json'))
+    const bones={},model={bones}
+    for(const [key,{position,rotation,scale}] of Object.entries(nodes)){
+      bones[key]={position:new Vector3(...position),quaternion:new Quaternion(...rotation),scale:new Vector3(...scale)}
+    }
+    animate(model,clips[base],.1)
+    const initial=JSON.stringify(bones)
+    for(const name of names){
+      registerVariation(model,clips[base],clips[name])
+      animate(model,clips[name],.7)
+      assert.ok(model.restoreTracks.length)
+      animate(model,clips[base],.1)
+      assert.ok(JSON.stringify(bones)===initial,id+' '+name)
+    }
+  }
 })

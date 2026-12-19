@@ -17,7 +17,7 @@ export function walkGround(u,v,distance){
 // airborne casts keep their continuous bob even under heavy slows.
 export function groundRun(u,action,legacy){
   if(!u.hero||legacy||[110,118,184].includes(u.hero.id))return false
-  return action==='Run'||(action==='Run01'&&u.hero.id===538)||action==='Run_Suit'||(action==='Spell1_Run'&&u.hero.id===166)
+  return action==='Run'||action==='Run2'||action==='Run_rest'||(action==='Run01'&&u.hero.id===538)||action==='Run_Suit'||(action==='Spell1_Run'&&u.hero.id===166)
 }
 export const runSeconds=u=>(u.runDistance||0)*50/u.hero.move
 
@@ -31,6 +31,57 @@ export function glideAction(m,action,t){
     const clip=m.clips[transition]
     return (t-m.since)*clip.rate<clip.rows.length-1?transition:action
   }
-  const switching=start?m.last==='Idle'||m.last==='Run_Stop':m.last==='Run'||m.last==='Idle_Run'
+  const switching=start?m.last==='Idle'||m.last==='Run_Stop':m.last==='Run'||m.last==='Run_Rest'||m.last==='Idle_Run'
   return switching?transition:action
+}
+
+// The extra flight and walking sequences start and finish at the first
+// pose of Run. Rest clips share the opening pose of Idle.
+const variations={
+  105:{Run:['Run_rest']},
+  110:{Run:['Run_Rest']},
+  118:{Run:['Run_1','Run_2','Run_3']},
+  123:{Idle:['Rest']},
+  153:{Idle:['Rest']}
+}
+export const restClips=(id,action)=>variations[id]?.[action]||[]
+const duration=c=>(c.rows.length-1)/c.rate
+
+// Use the same clock as the base animation, including distance for Lian Po.
+// Keep any fractional frame past a boundary when the browser skips a frame.
+export function variedPose(model,id,action,clock){
+  const names=restClips(id,action)
+  if(!names.length||!names.every(k=>model.clips[k])){
+    model.cycle=null
+    return
+  }
+  const period=duration(model.clips[action])
+  const normal=period*Math.ceil(4/period)
+  if(model.cycle?.action!==action){
+    const phase=action==='Run'&&id===105?clock%period:0
+    const length=names.reduce((total,k)=>total+normal+duration(model.clips[k]),0)
+    model.cycle={action,start:clock-phase,length}
+  }
+  let elapsed=(clock-model.cycle.start)%model.cycle.length
+  for(const name of names){
+    if(elapsed<normal)return {name:action,elapsed}
+    elapsed-=normal
+    const length=duration(model.clips[name])
+    if(elapsed<length)return {name,elapsed}
+    elapsed-=length
+  }
+  return {name:action,elapsed:0}
+}
+
+export function travelPose(u,m,action,t,reduced){
+  const id=u.hero?.id
+  if(!variations[id]&&id!==129)return
+  if(reduced||u.recall||u.lastFight>t-3||action!=='Run'&&action!=='Idle'){
+    m.cycle=null
+  }else{
+    const pose=variedPose(m,id,action,groundRun(u,action)?runSeconds(u):t)
+    if(pose)return pose
+  }
+  if(action==='Run'&&!u.recall&&((id===153&&u.fadeSpeed>t)||(id===129&&u.rush>t)))
+    return {name:'Run2'}
 }

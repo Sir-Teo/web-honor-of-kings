@@ -77,7 +77,21 @@ export function setArmor(model,on){
   model.suit.visible=on
 }
 
+// Optional clips may key extra wing and accessory transforms. Capture them
+// on entry, so even a mid-frame interruption hands the base rig back intact.
+export function registerVariation(model,base,clip){
+  const extra=clip.tracks.filter(([key,prop])=>!base.tracks.some(([k,p])=>k===key&&p===prop))
+  if(!extra.length)return
+  model.variations??=new Map()
+  model.variations.set(clip,extra.map(([key,prop])=>model.bones[key][prop]))
+}
+
 export function animate(model,clip,elapsed,alternate=false,once=false) {
+  if(model.variations&&model.currentClip!==clip){
+    if(model.restoreTracks)for(const [value,saved] of model.restoreTracks)value.copy(saved)
+    model.restoreTracks=model.variations.get(clip)?.map(value=>[value,value.clone()])
+    model.currentClip=clip
+  }
   if(model.transformed){
     model.base.visible=!alternate
     model.transformed.visible=alternate
