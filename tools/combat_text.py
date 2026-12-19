@@ -7,19 +7,25 @@ def export_combat_text():
     data=source('float-text.json','2fdb5b151ddc82fb')
     assert b'FloatText SDF' in data and struct.unpack_from('<I',data,0x92c)[0]==118
     glyphs={}
+    bearings={}
     for n in range(118):
         _,code,index,_=struct.unpack_from('<4I',data,0x2304+16*n)
-        if chr(code) not in '0123456789+g':continue
+        if chr(code) not in '0123456789+gImmune':continue
         i=0x930+56*(index-1)
         assert struct.unpack_from('<I',data,i)[0]==index
         x,y,w,h=struct.unpack_from('<4i',data,i+28)
+        if chr(code) in 'Immune':
+            bearings[chr(code)]=round(struct.unpack_from('<f',data,i+20)[0],3)
         glyphs[chr(code)]=[x,512-y-h,w,h]
-    assert len(glyphs)==12
+    assert len(glyphs)==17
     pixels=source('float-text.png','a56c41d7d78811d2')
     atlas=Image.frombytes('L',(512,512),pixels,'raw','L',0,-1)
     atlas.save(out/'float-text.png')
     curves={}
     for name,key in {
+        'immuneLeft':'b6e5740064999976','immuneRight':'7e468c3decfd36bf',
+        'towerLeft':'912ce30f23f3e122','towerRight':'1c1f08aece7bdac0',
+        'plateLeft':'5a3052450864dba3','plateRight':'3008099de297e69d',
         'physicalRight':'950e3cd7a7c5608e','physicalLeft':'c9e7007f7b8070f1',
         'magicRight':'250676a4572d11e2','magicLeft':'2b52496419cb00bb',
         'trueRight':'e2c1ab5a30748cf7','trueLeft':'65b900949752a18f',
@@ -42,5 +48,10 @@ def export_combat_text():
         rows=clip['rows']
         color='#'+''.join('%02x'%round(rows[0][k]*255) for k in (r,g,b))
         frames=[[round(row[k],3) for k in (pos,pos+1,scale,scale+1,a)] for row in rows]
+        # Immune_damage switches off the text object without fading its color.
+        if name.startswith('immune'):
+            active=offsets[641021384,2086281974]
+            for frame,row in zip(frames,rows):
+                if row[active]<.5:frame[4]=0
         curves[name]=dict(rate=clip['rate'],color=color,frames=frames)
-    (out/'float-text.json').write_text(json.dumps(dict(glyphs=glyphs,curves=curves),separators=(',',':'))+'\n')
+    (out/'float-text.json').write_text(json.dumps(dict(glyphs=glyphs,bearings=bearings,curves=curves),separators=(',',':'))+'\n')

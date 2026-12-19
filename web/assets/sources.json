@@ -2691,6 +2691,30 @@
     "key": "a56c41d7d78811d2",
     "sha256": "c9c6711cc0f663d4c11fe4b6c9a72fd7ef13d3694753d390d8e5a34ca26e8940"
   },
+  "float-text/immuneLeft": {
+    "key": "b6e5740064999976",
+    "sha256": "cfaee090b188dbc557afd492b3c506f88a9b12c6f3cc1b28f246d8d5aca194e7"
+  },
+  "float-text/immuneRight": {
+    "key": "7e468c3decfd36bf",
+    "sha256": "7d6c28469bdff0ecbbbb0f78cfab0a7b0e1fab6a6a18e2c45fd7dca80802185c"
+  },
+  "float-text/towerLeft": {
+    "key": "912ce30f23f3e122",
+    "sha256": "5dc47d96e7ae0c86746937e2b1bebd800a8607d2e5533f32ae2d08a6c4e4bee3"
+  },
+  "float-text/towerRight": {
+    "key": "1c1f08aece7bdac0",
+    "sha256": "233d261a37ddf2456b452cc11189776b3fd0353a810ae5c4af63854db1eaa089"
+  },
+  "float-text/plateLeft": {
+    "key": "5a3052450864dba3",
+    "sha256": "d46fa2486a66aed5736b19dc257e7741e9ee5de336dd82bc0375b51cd8201efe"
+  },
+  "float-text/plateRight": {
+    "key": "3008099de297e69d",
+    "sha256": "4b1b52c7a1b1411fbbe24e92e29971cf208c5bd207d1558f083d42a385299759"
+  },
   "float-text/physicalRight": {
     "key": "950e3cd7a7c5608e",
     "sha256": "07f19e68ec740e82214020564bd5762e996798e1e142d580e936b083a6ee4762"

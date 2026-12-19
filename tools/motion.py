@@ -46,7 +46,7 @@ def decode(d,nodes,*,ui=False,materials=None):
             bindings=[]
             for t in range(n):
                 path,attr,_,_,_,kind,_=read('7I',j+4+t*28)
-                if kind not in (1,4,23,114,198,199):break
+                if kind not in (1,4,23,114,198,199,224):break
                 bindings.append(((path,attr),attr if kind==4 else 0))
             if len(bindings)==n:break
         else:raise ValueError('No UI track bindings')
