@@ -2,7 +2,7 @@ import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
 
-export async function slamModels(scene,game){
+export async function slamPools(scene){
   const loader=new T.TextureLoader()
   const [parts,fissure,crater,vortex,glow,streak]=await Promise.all([
     fetch('assets/lian-po.json').then(r=>r.json()),
@@ -13,6 +13,11 @@ export async function slamModels(scene,game){
     const additive=name!=='ground'&&name!=='trail'
     pools[name]=effectPool(scene,parts[name],map,additive?{blending:T.AdditiveBlending}:{})
   }
+  return pools
+}
+
+export async function slamModels(scene,game){
+  const pools=await slamPools(scene)
   function flat(name,p,size,yaw,alpha,y=.13){
     const mesh=pools[name].take(alpha)
     mesh.position.set(p.x,y,p.y)

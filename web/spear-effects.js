@@ -7,7 +7,7 @@ function visible(game,f){
     (inSight(game,f.p,game.player.team)||inSight(game,f.end,game.player.team))
 }
 
-export async function spearModels(scene,game){
+export async function spearPools(scene){
   const loader=new T.TextureLoader()
   const [data,streak,light]=await Promise.all([
     fetch('assets/spears.json').then(r=>r.json()),
@@ -23,6 +23,11 @@ export async function spearModels(scene,game){
     }
     pools[style]=effectPool(scene,part,texture,{blending:T.AdditiveBlending})
   }
+  return pools
+}
+
+export async function spearModels(scene,game){
+  const pools=await spearPools(scene)
   return ()=>{
     for(const f of game.fx){
       if(!visible(game,f))continue
