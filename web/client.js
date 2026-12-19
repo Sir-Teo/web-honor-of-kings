@@ -1,3 +1,4 @@
+import {loadEntrance,entrancePose} from './entrance.js'
 import {teamPicker} from './team-picker.js'
 import {showSkillPreview} from './skill-preview-ui.js'
 import {gallery} from './gallery.js'
@@ -120,7 +121,10 @@ function draft(library=false){
     }
   }
   window.addEventListener('keydown',draftKeys)
+  let entrance
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   function releaseHero(){
+    entrance=null
     if(!model)return
     scene.remove(model)
     model.traverse(part=>{
@@ -200,13 +204,19 @@ function draft(library=false){
     const windup=pick.id===114&&preview&&followUps?.length===1
     const leap=preview&&preview===leapClip
     const pull=leap?Math.max(0,Math.min(1,t*6,(.85-t)*3)):jump?Math.min(1,Math.max(0,(1.2-t)*2)):windup?Math.min(1,Math.max(0,t*2-1.6)):0
-    const zoom=1-.48*pull
-    if(camera.zoom!==zoom){
+    const opening=entrance&&!preview&&!reduced.matches&&entrance.frame(now,camera.right/1.65)
+    if(entrance&&!opening){
+      entrance.reset()
+      entrance=null
+    }
+    camera.position.x=opening?-opening.x:0
+    const zoom=opening?opening.zoom:1-.48*pull
+    const rise=opening?opening.rise:(leap?3.1:1.6)*pull
+    if(camera.zoom!==zoom||camera.top!==3+rise){
       // Keep the floor at the bottom of the preview as the frustum expands.
       camera.zoom=zoom
-      const rise=leap?3.1:1.6
-      camera.top=3+rise*pull
-      camera.bottom=-.3+rise*pull
+      camera.top=3+rise
+      camera.bottom=-.3+rise
       camera.updateProjectionMatrix()
     }
     const armored=now>=armorAt&&now<armorAt+(model.openWing?4570:8000)
@@ -214,7 +224,7 @@ function draft(library=false){
     const alternate=armored&&(!!model.transformed||!!model.openWing)
     const showing=preview&&(!model.transformed||legacyPreview===alternate)
     const clip=showing?preview:armored?armoredIdle:idle
-    animate(model,clip,clip===preview?Math.max(0,t):alternate?(now-armorAt)/1000:now/1000,alternate)
+    if(!opening)animate(model,clip,clip===preview?Math.max(0,t):alternate?(now-armorAt)/1000:now/1000,alternate)
     if(model.transformed&&model.lastLegacy!==alternate){
       model.lastLegacy=alternate
       bio.querySelectorAll('.skills img').forEach((img,i)=>{
@@ -251,8 +261,8 @@ function draft(library=false){
   }
   async function select(h){
     if(assignment.id!==h.id)assignment=h
-    const token=++revision
-    legacyPreview=false;shadowAt=Infinity;request++;combo=0;followUps=null;armorAt=Infinity;pick=h;markFavorites();showChoice();turn=-.3;preview=null
+    const token=++revision,selection=++request
+    legacyPreview=false;shadowAt=Infinity;combo=0;followUps=null;armorAt=Infinity;pick=h;markFavorites();showChoice();turn=-.3;preview=null
     root.querySelectorAll('.roster button').forEach((b,i)=>b.setAttribute('aria-pressed',heroes[i]===pick))
     root.querySelector('.roster [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'})
     if(library)root.querySelector('.team').innerHTML=
@@ -274,6 +284,7 @@ function draft(library=false){
     info(0)
     buttons.forEach((b,i)=>b.onclick=async()=>{
       const job=++request
+      entrance?.reset();entrance=null
       followUps=null
       info(i)
       stopSounds()
@@ -297,6 +308,7 @@ function draft(library=false){
     })
     releaseHero()
     if(renderer)try{
+      const show=loadEntrance(h.id,reduced.matches)
       const [body,clip,suitIdle]=await Promise.all([loadBody(h.id,settings.quality!=='eco'),motion(h.id,'Idle'),h.id===193?motion(h.id,'Idle_Suit'):h.id===537?motion('legacy','Idle'):h.id===110?motion(110,'Spell3_2'):null])
       if(revision!==token)return
       model=body;idle=clip;armoredIdle=suitIdle
@@ -304,6 +316,10 @@ function draft(library=false){
       lightBody(model,settings.quality)
       scene.add(model)
       stage.replaceChildren(renderer.domElement)
+      if(show)show.then(entry=>{
+        if(entry&&revision===token&&request===selection&&!reduced.matches)
+          entrance=entrancePose(body,h.id,entry,performance.now())
+      })
       return
     }catch(e){console.error(e)}
     if(revision===token)stage.innerHTML=`<img src="${art(h)}">`
