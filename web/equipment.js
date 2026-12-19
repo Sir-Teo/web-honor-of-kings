@@ -225,6 +225,7 @@ export function rewardHunt(u){
 // A preorder is local to this match and always requests one additional copy.
 export function preorder(u,id){
   if(id!=null&&!quote(u,indexOf(id))?.allowed)return false
+  u.autoOrder=null
   u.preorder=id
   return true
 }
@@ -232,6 +233,7 @@ export function preorder(u,id){
 // Save the actual transaction. Repricing a recipe later would lose partial
 // component credit, exchanges and the positions of duplicate items.
 function logGear(u,action,item,gold,used=[]){
+  u.autoOrder=null
   u.buildLog?.push({at:Math.floor(u.roamClock||0),action,item,gold,used,bag:u.bag.slice()})
 }
 
@@ -382,6 +384,19 @@ export function recommend(u,ids){
   }
   const next=nextBuildItem(u,ids)
   return next?.offer??null
+}
+
+// A countdown belongs to the particular offer the player saw. Check the
+// live recipe and price again before spending, including repeated items.
+export function advancePurchase(u,ids,time){
+  const offer=recommend(u,ids)
+  if(!offer){u.autoOrder=null;return}
+  const pending=u.autoOrder
+  if(pending?.i!==offer.i||pending.cost!==offer.cost||ids.some((id,i)=>id!==pending.ids[i])){
+    u.autoOrder={...offer,ids,at:time+5}
+    return
+  }
+  if(time+1e-8>=pending.at&&purchase(u,offer.i))return items[offer.i]
 }
 
 // Preview the saved plan independently of a temporary preorder.

@@ -74,7 +74,8 @@ import {setupRiver,riverPhase,riverTick,stormTick,claimBoss,lightning,bossName} 
 import {clearControl,castKit,restore,dist} from './kits.js'
 export {dist}
 import {shieldTotal,canUseCommon,executeDamage,frozenBonus,commonSkills,recommended,selectedSpell,flashLanding,areaTargets,disruptTarget,disruptDuration,healTargets,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
-import {purchase,autoBuy,buildFor,validBuild,refreshGear,spentSanctuary} from './equipment.js'
+import {matchBuild} from './loadouts.js'
+import {purchase,autoBuy,advancePurchase,buildFor,validBuild,refreshGear,spentSanctuary} from './equipment.js'
 import {open,dashLanding,waypoint,route} from './nav.js'
 import {heroes,matchTeams,action,basicAttacks,criticalClips} from './heroes.js'
 
@@ -1616,6 +1617,12 @@ export class Match{
       if(u.hero){
         if(u.summonUntil&&(!u.hp||t>=u.summonUntil||u!==this.player&&t>=u.summonUntil-57))deployNearest(this,u)
         u.gold+=dt*3;u.xp+=experience
+        if(u===this.player){
+          if(this.settings.autoBuy){
+            const bought=advancePurchase(u,matchBuild(u,this.settings),t)
+            if(bought&&!(this.until>t))this.notice('Purchased · '+bought.name)
+          }else if(u.autoOrder)u.autoOrder=null
+        }
         while(u.level<maxLevel&&u.xp>=xpNeeded(u.level)){
           u.xp-=xpNeeded(u.level);u.level++
           if(u.hp)u.levelAt=t

@@ -26,7 +26,7 @@ async function main(){
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       const before=await saved()
       await press('#settings')
-      for(const name of ['Screen','Layout','Skills','Keys','Audio','Attack']){
+      for(const name of ['Battle','Layout','Skills','Keys','Audio','Attack']){
         await press(link(name))
         await verify(name)
       }

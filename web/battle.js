@@ -364,6 +364,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     pauseMatch()
     pauseMenu(dialog,g,desktop(),{resume,again,leave:()=>quit(),changed:name=>{
       if(name==='sound'||name.endsWith('Volume')){configureAudio(settings);unlock()}
+      if(name==='autoBuy')p.autoOrder=null
       if(name==='autoAttack')g.input.autoStopped=false
       if(name==='preciseAttack'&&!settings.preciseAttack&&g.input.lock?.precise)g.lockTarget(null)
       if(name==='touchLayouts')syncTouch()
@@ -385,6 +386,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function refreshShop(){
     $('#shop').innerHTML='Shop<br>'+Math.floor(p.gold)
     const offer=recommend(p,matchBuild(p,settings))
+    const order=p.autoOrder
+    if(order&&order.i===offer?.i&&order.cost===offer.cost){
+      const remaining=Math.max(1,Math.ceil(order.at-g.time))+'s'
+      if(quick.dataset.seconds!==remaining)quick.dataset.seconds=remaining
+    }else if(quick.hasAttribute('data-seconds'))delete quick.dataset.seconds
     if(offer?.i===suggestion?.i&&offer?.cost===suggestion?.cost&&p.preorder===orderTarget)return
     suggestion=offer
     orderTarget=p.preorder

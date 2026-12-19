@@ -2518,3 +2518,10 @@ form.settings>.gold{grid-column:2;justify-self:start}
   .attackModes{max-width:60dvh;gap:4%;margin-bottom:.45em}
   .attackModes span{font-size:.9em}
 }
+
+#quick[data-seconds]{position:relative}
+#quick[data-seconds]::before{
+  content:attr(data-seconds);position:absolute;left:0;bottom:0;
+  padding:.06em .3em;background:#061426ee;border:1px solid #eac780aa;
+  color:var(--gold);font-weight:bold;border-radius:.2em;pointer-events:none
+}

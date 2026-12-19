@@ -11,10 +11,12 @@ function volume(name,title){
 // and the section links all navigate the same set of controls.
 export function matchFields(extra){
   const groups=[
-    ['Screen','Battle display',`
+    ['Battle','Battle settings',`
       ${extra}
       <label><span>Fullscreen<small class="fullStatus" role="status">Applies immediately to this tab</small></span><input class="fullToggle" aria-label="Fullscreen" type="checkbox"></label>
       <label>Keep screen awake in battle<input name="keepAwake" type="checkbox"></label>
+      <label>Auto-buy equipment<input type="checkbox" name="autoBuy"></label>
+      <small class="chaseHelp">Buy the suggested item after five seconds. Preorders come first. Tap the item or press V to buy early.</small>
       <label>Damage numbers<input type="checkbox" name="numbers"></label>
       <label>Enemy portraits<input type="checkbox" name="portraits"></label>
       <label>Offscreen enemy alerts<input type="checkbox" name="edgeAlerts"></label>
