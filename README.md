@@ -467,6 +467,16 @@ On a visible hero’s level-up, the overlay samples the size, opacity and color 
 
 Run `node --test tests/*.test.js` for the simulation and asset tests. With Chrome and Playwright, `node tests/recap.cjs` checks desktop and touch death recaps. Also, `node tests/desktop.cjs` checks keyboard and mouse controls and `node tests/storm.cjs` advances the match clock to exercise both Tempest Dragon pits and rewards. Run `node tests/audio.cjs` with Playwright and Chrome to verify playback, pause and saved mute. With Playwright and Chrome available, run `node tests/browser.cjs` against the running server to exercise the lobby, preference persistence, hero details, all twenty-one draft choices, touch input, purchases, score, rotation, replay and exit.
 
+The lobby, animation and desktop control tests can also run in Playwright WebKit. With the local server running and Playwright WebKit installed, use
+
+```sh
+WEBKIT=1 node tests/lobby.cjs
+WEBKIT=1 node tests/lobby-motion.cjs
+WEBKIT=1 node tests/desktop.cjs
+```
+
+Set `WEBKIT_EXECUTABLE_PATH` to use a specific installed WebKit launcher. The desktop test switches from mouse aiming to touch and back to right-click movement during one match. These checks emulate phone and desktop input. They do not measure frame rates on physical phones.
+
 ## Equipment
 
 Open Equipment → Edit build, choose a hero, select a slot and pick its replacement. Changes save locally per hero. Reset restores that hero's role defaults. You can also edit the active hero's build from the match shop. Moving boots to a different slot swaps the two items.

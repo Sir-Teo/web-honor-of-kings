@@ -1,10 +1,13 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
-    const p=await browser.newPage({viewport:{width:1280,height:720}})
+    // WebKit needs touch capability at context creation. Chrome can enable
+    // it mid-match, which also exercises a mouse-only start.
+    const hybrid=browser.browserType().name()==='webkit'
+    const p=await browser.newPage({viewport:{width:1280,height:720},hasTouch:hybrid})
     const errors=[]
     p.on('pageerror',e=>errors.push(e.message))
     p.setDefaultTimeout(7000)
@@ -31,6 +34,11 @@ async function main(){
     })
     await p.keyboard.press('Enter')
     await p.waitForSelector('#score b')
+    if(hybrid){
+      assert.equal(await p.isVisible('#stick'),true)
+      await p.mouse.move(704,346)
+      await p.waitForSelector('#vitals:visible')
+    }
     assert.equal(await p.isVisible('#stick'),false)
     await p.mouse.move(810,340)
     await p.keyboard.down('q')
@@ -97,11 +105,14 @@ async function main(){
     await checkDistance(5/1.6)
     await p.keyboard.press('Escape')
     await p.keyboard.up('q')
-    const cdp=await p.context().newCDPSession(p)
-    await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5})
+    const cdp=hybrid?null:await p.context().newCDPSession(p)
+    if(cdp)await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5})
     await p.keyboard.down('q')
-    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:520,y:360,id:1}]})
-    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+    if(hybrid)await p.touchscreen.tap(520,360)
+    else{
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:520,y:360,id:1}]})
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+    }
     await p.keyboard.up('q')
     await p.waitForSelector('#stick:visible')
     assert.equal(await p.evaluate(()=>game.input.preview),null)
