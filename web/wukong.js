@@ -1,3 +1,4 @@
+import {targetable} from './targeting.js'
 import {markLaunch} from './control.js'
 import {cloudJumps} from './nimbus.js'
 import {open,dashLanding} from './nav.js'
@@ -33,7 +34,7 @@ export function staffDamage(u,target,t,power,critical){
 export const staffRate=2.4,staffWindup=11/30/staffRate
 export function advanceStaff(u,t){
   const {from,to,start,target,life}=u.staffDash
-  if(!u.hp||u.stun>t||!target.hp||target.life!==life){
+  if(!u.hp||u.stun>t||!targetable(target,t,life)){
     u.staffDash=null
     return
   }

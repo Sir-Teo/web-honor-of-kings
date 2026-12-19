@@ -1,3 +1,4 @@
+import {targetable} from './targeting.js'
 import {fountains,fountainRadius} from './assets/terrain/fountain.js'
 
 export function spawnSlot(team,i){
@@ -18,7 +19,7 @@ export function springGuard(team){
 
 export function defendFountain(game,guard){
   if(guard.ready>game.time)return
-  const v=game.heroes.find(u=>u.team!==guard.team&&u.hp&&insideFountain(u,guard.team))
+  const v=game.heroes.find(u=>u.team!==guard.team&&targetable(u,game.time)&&insideFountain(u,guard.team))
   if(!v)return
   guard.ready=game.time+.65
   game.shots.push({u:guard,v,life:v.life,x:guard.x,y:guard.y,damage:10000,speed:37})

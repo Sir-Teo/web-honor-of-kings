@@ -1,3 +1,4 @@
+import {targetable} from './targeting.js'
 import {markLaunch} from './control.js'
 import {controlDuration} from './boots.js'
 import {disable} from './rewards.js'
@@ -57,8 +58,8 @@ function beginCharge(g,u,to,end,shot){
 export function advanceCharge(g,u){
   const {to,end,shot,wave,samples}=u.chargeDash
   const t=g.time
-  if(!u.hp||u.stun>t||shot&&(shot.done||u.life!==shot.sourceLife||!shot.v.hp||
-      shot.v.life!==shot.life||g.concealed(shot.v,u.team))){
+  if(!u.hp||u.stun>t||shot&&(shot.done||u.life!==shot.sourceLife||!targetable(shot.v,t,shot.life)||
+      g.concealed(shot.v,u.team))){
     if(shot)shot.done=true
     u.chargeDash=null
     return
@@ -102,7 +103,7 @@ export function advanceExcalibur(g,u){
   // Preserve the last visible landing point if the victim disappears.
   // Neither a new life nor a teleport across the map can redirect the leap.
   if(!leap.lost){
-    if(!target.hp||target.life!==life||g.concealed(target,u.team)||dist(center,target)>shape(u.hero,2).reach)
+    if(!targetable(target,g.time,life)||g.concealed(target,u.team)||dist(center,target)>shape(u.hero,2).reach)
       leap.lost=true
     else {center.x=target.x;center.y=target.y}
   }

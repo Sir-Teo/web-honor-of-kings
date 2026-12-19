@@ -1,3 +1,4 @@
+import {targetable} from './targeting.js'
 import {shape} from './aim.js'
 import {dist,restore} from './kits.js'
 import {intercept} from './projectiles.js'
@@ -106,7 +107,7 @@ export function advanceNotes(g,dt){
     // Carry unused time into each leg so six hits take the same time at any tick rate.
     while(elapsed>1e-8){
       const e=n.target
-      if(!e.hp||e.life!==n.life||e.returning)return false
+      if(!targetable(e,g.time,n.life)||e.returning)return false
       const step=Math.min(n.remaining,elapsed),fraction=step/n.remaining
       n.x+=(e.x-n.x)*fraction;n.y+=(e.y-n.y)*fraction
       n.remaining-=step

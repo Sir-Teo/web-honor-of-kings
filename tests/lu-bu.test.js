@@ -233,3 +233,87 @@ test('enchanted attacks bypass physical immunity and heal only on a successful h
   tick(4)
   assert.equal(p.hp,1173)
 })
+
+test('the leap dodge follows the APK root from crouch to landing without protecting the windup',()=>{
+  const clip=JSON.parse(readFileSync('web/assets/123-spell3_1.json'))
+  const {nodes}=JSON.parse(readFileSync('web/assets/123.json'))
+  const root=clip.tracks.findIndex(([id,prop])=>nodes[id].name==='Bip001'&&prop==='position')
+  assert.ok(root>=0)
+  const height=1+clip.tracks.slice(0,root).reduce((n,[,key])=>n+(key==='quaternion'?4:3),0)
+  const y=i=>clip.rows[i][height]
+  assert.equal(clip.rate,30)
+  assert.ok(y(15)>y(16)&&y(17)>y(16)&&y(32)>10)
+  assert.ok(y(41)>2&&Math.abs(y(42)-y(0))<.1)
+  const {g,p,e,tick}=setup()
+  assert.ok(g.cast(p,2,east))
+  const damage=()=>{
+    const hp=p.hp
+    g.hurt(e,p,100,false,true)
+    return hp-p.hp
+  }
+  tick(16)
+  assert.equal(damage(),100)
+  assert.ok(g.enemies(e,10).includes(p))
+  tick(1)
+  assert.equal(damage(),0)
+  assert.equal(g.concealed(p,e.team),false)
+  assert.equal(g.enemies(e,10).includes(p),false)
+  tick(24)
+  assert.equal(damage(),0)
+  tick(1)
+  assert.equal(damage(),100)
+  assert.ok(g.enemies(e,10).includes(p))
+})
+
+test('taking off breaks tower focus, dodges released bolts and restarts the chain on landing',()=>{
+  const {g,p,tick}=setup()
+  const d=g.defenses.find(v=>v.kind==='tower'&&v.team===1)
+  Object.assign(d,{x:43,y:50,focus:p,chain:4})
+  assert.ok(g.cast(p,2,east))
+  tick(16)
+  g.attack(d,p)
+  assert.equal(g.shots.at(-1).damage,d.atk*3)
+  tick(1)
+  assert.equal(g.shots.length,0)
+  assert.equal(p.hp,p.max)
+  assert.ok(!g.fx.some(f=>f.kind==='defenseImpact'))
+  const defend=()=>Match.prototype.defend.call(g,d)
+  defend()
+  assert.equal(d.focus,null)
+  assert.equal(d.chain,0)
+  d.next=g.time
+  defend()
+  assert.ok(!d.focus)
+  const minion=g.add(0,'minion',d,5000,1,1)
+  defend()
+  assert.equal(d.focus,minion)
+  minion.hp=0
+  tick(25)
+  d.next=g.time
+  defend()
+  assert.equal(d.focus,p)
+  assert.equal(g.shots.at(-1).damage,d.atk)
+})
+
+test('a leap drops locks and homing spells while ordinary damage immunity keeps the lock',()=>{
+  const hero=heroes.find(h=>h.id===123)
+  const g=new Match(heroes[0],{},null,heroes,null,undefined,null,hero)
+  const [p,e]=g.heroes
+  Object.assign(p,{x:48,y:50})
+  Object.assign(e,{x:52,y:50})
+  e.invulnerable=.1
+  assert.ok(g.lockHero(e))
+  assert.equal(g.lockedTarget(),e)
+  assert.ok(g.cast(e,2,{x:-1,y:0,distance:3}))
+  for(let i=0;i<16;i++)g.tick(1/30)
+  assert.equal(g.lockedTarget(),e)
+  g.dajiShots.push({u:p,target:e,life:e.life,x:44,y:50,impact(){assert.fail('dodge failed')}})
+  g.tick(1/30)
+  assert.equal(g.lockedTarget(),null)
+  assert.equal(g.dajiShots.length,0)
+  assert.equal(g.lockHero(e),false)
+  assert.equal(g.attackTarget(12),null)
+  assert.equal(g.preciseTarget({x:e.x-p.x,y:e.y-p.y}),null)
+  for(let i=0;i<25;i++)g.tick(1/30)
+  assert.ok(g.lockHero(e))
+})

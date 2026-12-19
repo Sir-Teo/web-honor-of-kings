@@ -1,3 +1,4 @@
+import {targetable} from './targeting.js'
 import {oakSpeed} from './projectiles.js'
 import {dist} from './kits.js'
 import {shape} from './aim.js'
@@ -40,7 +41,7 @@ export function castYu(g,u,i,{target,v,hit}){
 
 function advanceVault(g,u){
   const a=u.vault,e=a.target,elapsed=g.time-a.start
-  const valid=e.hp&&e.life===a.life
+  const valid=targetable(e,g.time,a.life)
   if(!a.impact){
     if(!valid){
       Object.assign(u,a.origin)

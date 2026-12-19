@@ -1,8 +1,8 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[844,390,true],[390,844,true]]){
       const page=await browser.newPage({viewport:{width,height},hasTouch})
@@ -63,7 +63,18 @@ async function run(){
       })
       await page.evaluate(()=>{game.player.shield=0})
       await page.waitForFunction(()=>layers('qiu_an').length===1&&layers('qiu_an')[0].position.x>50)
-      await page.evaluate(()=>{advance(18);pair(2,44)})
+      const portrait='#portraits [aria-label="Lock Lu Bu"]'
+      await press(portrait)
+      await page.waitForSelector(portrait+'[aria-pressed=true]')
+      await page.evaluate(()=>{advance(18);pair(2,16)})
+      assert.ok(await page.evaluate(()=>game.lockedHero()===game.heroes[1]))
+      await page.evaluate(()=>advance(10))
+      await page.waitForSelector(portrait,{state:'hidden'})
+      assert.ok(await page.evaluate(()=>game.heroes.every(h=>h.invulnerable>game.time)&&
+        !game.concealed(game.heroes[1],0)&&!game.lockedHero()))
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/lu-air-'+width+'.jpg'})
+      await page.evaluate(()=>advance(18))
+      await page.waitForSelector(portrait+'[aria-pressed=false]')
       // An invisible arena group still contains a visible mesh of the same name.
       await check('arenas',()=>layers('1231_LvBu_Mid004').filter(o=>o.isGroup).length===2,()=>{
         const [a,b]=layers('1231_LvBu_Mid004').filter(o=>o.isGroup)

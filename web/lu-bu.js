@@ -13,6 +13,17 @@ export const slashContact=17/30,slashReach=6
 // In the 30 fps Spell3_1 track Bip001 lifts after frame 16 and reaches
 // standing height again on frame 42. Horizontal travel follows that window.
 export const lift=16/30,landing=42/30
+
+// Run before resolving any unit's hits. A windup can still be punished.
+// Use the same tolerance as land() so a hit on frame 42 can connect.
+export function liftHalberd(u,t){
+  const {start}=u.halberd
+  const until=start+landing-1e-8
+  if(t<=start+lift+1e-8||t>=until)return
+  u.untargetableUntil=until
+  u.invulnerable=Math.max(u.invulnerable||0,until)
+}
+
 export function destination(start,end){
   if(open(end.x,end.y))return end
   const steps=Math.ceil(Math.hypot(end.x-start.x,end.y-start.y)*8)

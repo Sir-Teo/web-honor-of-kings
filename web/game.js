@@ -1,3 +1,4 @@
+import {targetable} from './targeting.js'
 import {attackRate,attackInterval,unitAttackInterval} from './attack-speed.js'
 import {dewOffsets} from './assets/terrain/dew.js'
 import {firstDew,collectDew} from './dew.js'
@@ -53,7 +54,7 @@ import {castTime,advanceTimeShots,timeSpeed} from './sun-bin.js'
 import {activeCall,signalTarget,trackCall} from './signals.js'
 import {attacker,incoming,sampleControl,shotLabel} from './recap.js'
 import {pageFor,bonuses} from './arcana.js'
-import {advanceHalberd,basicRecovery} from './lu-bu.js'
+import {advanceHalberd,basicRecovery,liftHalberd} from './lu-bu.js'
 import {iceShield,iceDamage,chill,frostPenalty,iceCapacity,iceRecharge,burstIce} from './zhaojun.js'
 import {firstWave,waveInterval,deployWave,marchSpeed,vanguardSpeed,provokeWave,laneTarget,windup,releaseShot} from './waves.js'
 import {sampleEconomy} from './economy.js'
@@ -192,7 +193,8 @@ export class Match{
     return u.kind==='tower'&&towers.some(t=>u.lane===t.lane&&t.tier>u.tier)
   }
   enemies(u,r,p=u){
-    return this.units.filter(v=>alive(v)&&u.team!==v.team&&(!v.buff||u.hero&&!v.returning)&&dist(v,p)<=r)
+    return this.units.filter(v=>targetable(v,this.time)&&u.team!==v.team&&
+      (!v.buff||u.hero&&!v.returning)&&dist(v,p)<=r)
   }
   shadow(u){
     const t=this.time
@@ -262,7 +264,7 @@ export class Match{
       if(!d.shield)this.breakTowerShield(d)
       d.decayAt+=ticks
     }
-    if(d.focus&&(!alive(d.focus)||dist(d,d.focus)>d.range)){
+    if(d.focus&&(!targetable(d.focus,this.time)||dist(d,d.focus)>d.range)){
       d.focus=null;d.chain=0
     }
     if(this.time<d.next||this.time<d.stun)return
@@ -307,7 +309,7 @@ export class Match{
     endRecall(u)
   }
   canFocus(e){
-    return e.hp>0&&e.team!==this.player.team&&!e.returning&&
+    return targetable(e,this.time)&&e.team!==this.player.team&&!e.returning&&
       !this.concealed(e,this.player.team)&&!(buildings(e)&&this.locked(e))
   }
   lockable(e){
@@ -546,7 +548,7 @@ export class Match{
         if(!v.shield)this.breakTowerShield(v)
       }
     }
-    if(v.hero&&u.hero&&alive(u)){
+    if(v.hero&&u.hero&&targetable(u,this.time)){
       for(const d of this.defenses)if(d.team===v.team&&alive(d)&&dist(d,v)<=d.range&&dist(d,u)<=d.range&&!d.focus?.hero){
         d.focus=u;d.chain=0
       }
@@ -806,7 +808,7 @@ export class Match{
   }
   attack(u,v){
     if(u.teleport||u.mechSpin&&!(u.slam>this.time)||u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.claw)return
-    if(u.hurricane||u.hammerDash||u.quake||u.halberd||this.time<u.next||!v||u.busy>this.time)return
+    if(u.hurricane||u.hammerDash||u.quake||u.halberd||this.time<u.next||!v||!targetable(v,this.time)||u.busy>this.time)return
     const t=this.time
     if(u.traceUntil>t)breakStealth(u,t)
     if(u.kind==='base')engageCrystal(u,t)
@@ -1287,7 +1289,7 @@ export class Match{
     if(u.monsterStrike){
       const {v,life,damage,at}=u.monsterStrike
       // Commit to the original target even if another hero draws aggro.
-      if(u.returning||t<u.stun||!alive(v)||v.life!==life){
+      if(u.returning||t<u.stun||!targetable(v,t,life)){
         u.monsterStrike=null
         u.action='Idle'
       }else{
@@ -1302,7 +1304,7 @@ export class Match{
       u.hp=Math.min(u.max,u.hp+dt*u.max*.7)
       if(dist(u,u.spawn)<.5)Object.assign(u,u.spawn,{returning:false,hp:u.max})
       else this.walkTo(u,u.spawn,dt)
-    }else if(enemy&&t>=u.stun){
+    }else if(enemy&&targetable(enemy,t)&&t>=u.stun){
       if(dist(u,enemy)<=u.range)this.attack(u,enemy)
       else this.walkTo(u,enemy,dt)
     }
@@ -1498,6 +1500,7 @@ export class Match{
       if(this.winner!==null)return
     }
     const t=this.time
+    for(const u of this.heroes)if(u.halberd)liftHalberd(u,t)
     for(const u of this.heroes)if(u.hp&&(u.bloodConversion||u.impactField))defensiveActiveTick(this,u)
     for(const u of this.heroes)if(u.dread&&u.dread<=t)clearDread(u)
     for(const u of this.heroes)if(u.star)advanceStar(u,t)
@@ -1546,14 +1549,14 @@ export class Match{
     for(const s of this.shots){
       // An aimed strike needs team vision until contact or release. Each
       // bolt has its own release time, including Consort Yu's second hand.
-      if((s.meleeAt!=null||s.launch)&&this.concealed(s.v,s.u.team)){
+      if(!targetable(s.v,t,s.life)||(s.meleeAt!=null||s.launch)&&this.concealed(s.v,s.u.team)){
+        if(s.u.windup===s){s.u.windup=null;s.u.interrupted=true}
         s.done=true
         continue
       }
       if(s.meleeAt!=null&&!meleeReady(s,t))continue
       const flight=s.launch?releaseRanged(s,t,dt):s.laneType?releaseShot(this,s,dt):s.yuBolt?Math.min(dt,t-s.release):dt
       if(s.done||s.launch||s.u.windup===s)continue
-      if(!alive(s.v)||s.v.life!==s.life){s.done=true;continue}
       if(s.meleeAt!=null||dist(s,s.v)<=s.speed*flight){
         const v=s.v
         const before=v.hp

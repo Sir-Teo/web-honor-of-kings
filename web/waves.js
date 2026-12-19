@@ -1,3 +1,4 @@
+import {targetable} from './targeting.js'
 import {waveStart,riverDistances} from './lane-routes.js'
 import {waveReward} from './farming.js'
 
@@ -68,7 +69,7 @@ export function provokeWave(g,attacker,victim){
 export function laneTarget(g,m){
   if(m.retaliation){
     const {attacker,life,until}=m.retaliation
-    if(g.time<until&&attacker.hp&&attacker.life===life&&
+    if(g.time<until&&targetable(attacker,g.time,life)&&
       Math.hypot(m.x-attacker.x,m.y-attacker.y)<=laneRadius&&!g.concealed(attacker,m.team))return attacker
     m.retaliation=null
   }

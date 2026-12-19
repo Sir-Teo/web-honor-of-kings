@@ -1,3 +1,4 @@
+import {targetable} from './targeting.js'
 import {markLaunch} from './control.js'
 import {intercept} from './projectiles.js'
 import {shape} from './aim.js'
@@ -90,7 +91,7 @@ export function advanceBlade(g,u,dt){
         return
       }
     }else{
-      if(!b.target.hp||b.target.life!==b.life||b.target.returning)b.target=u
+      if(!targetable(b.target,g.time,b.life)||b.target.returning)b.target=u
       const target=b.target,d=distance(b,target)
       const f=d?Math.min(1,step/d):1
       b.x+=(target.x-b.x)*f;b.y+=(target.y-b.y)*f

@@ -1,3 +1,4 @@
+import {targetable} from './targeting.js'
 import {controlDuration} from './boots.js'
 import {shape} from './aim.js'
 
@@ -63,7 +64,7 @@ export function castDaji(g,u,i,{start,v,target,hit}){
 function advance(g,s,dt){
   const e=s.target
   if(e){
-    if(!e.hp||e.life!==s.life)return false
+    if(!targetable(e,g.time,s.life))return false
     const dx=e.x-s.x,dy=e.y-s.y,d=Math.hypot(dx,dy),step=dt*32
     if(d<=step){s.impact(e);return false}
     s.x+=dx*step/d;s.y+=dy*step/d
