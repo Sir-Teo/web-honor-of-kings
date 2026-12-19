@@ -1,6 +1,7 @@
 import {controlLock} from './control.js'
 import {acoustics,contact,skillContact} from './impact-audio.js'
 import {recordLoss} from './health-loss.js'
+import {escapeFlash,rescueTeam} from './bot-common.js'
 import {primedAttack,rotation,inPosition,jungleThreat,observeMovement,leadAim,evadeSpell} from './bot-combat.js'
 import {breakStealth,traceTick,tempestBonus,damageTaken,gearHit} from './item-effects.js'
 import {defensiveActiveTick} from './defensive-actives.js'
@@ -1263,12 +1264,13 @@ export class Match{
             !this.concealed(b,u.team)&&this.useCommon(u,{...dir(u,b),distance}))return
         }
       }
+      if(u.common==='heal')rescueTeam(this,u,home(u.team))
+      if(u.common==='flash'&&escapeFlash(this,u,home(u.team)))return
       if(evadeSlam(this,u,dt)||evadeSpell(this,u,dt))return
       if(u.recall){
         if(u.hero.id===167&&!u.nimbus&&u.recall-t<recallDuration-.3)this.toggleRecall(u)
         return
       }
-      if(u.common==='heal'&&u.hp<u.max*.4)this.useCommon(u)
       const safe=!(u.lastFight>t-3)&&dist(u,home(u.team))>10
       if(safe&&(u.hp<u.max*.65||u.mana<u.maxMana*.25))this.recover(u)
       if(u.hp<u.max*.17||u.mana<u.maxMana*.06)u.retreat=true
