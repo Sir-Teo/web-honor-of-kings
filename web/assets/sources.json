@@ -1511,6 +1511,14 @@
     "key": "df942900adf2b37c",
     "sha256": "e23d879da8394c81515bcb119691addc0a200bcd773e29d64874a48e012988aa"
   },
+  "167-run1_jump1.json": {
+    "key": "520144174083aba8",
+    "sha256": "33595f6d08318da90746a461c4e264d8cba7b4724c589e87847aa915eaf8686c"
+  },
+  "167-run1_jump2.json": {
+    "key": "753199be07f5ec49",
+    "sha256": "a25e1288cee21548533cf7477c702d2052c9965e19f96c8fc2c46e590dc38817"
+  },
   "167-atk1.json": {
     "key": "dd3ec15d6f8d4489",
     "sha256": "14c156eed0351d7cad8f8784f9b5265c3e070c99ec97d2e7a6028cb9cfe32497"
