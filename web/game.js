@@ -4,7 +4,7 @@ import {controlLock} from './control.js'
 import {acoustics,contact,skillContact} from './impact-audio.js'
 import {recordLoss} from './health-loss.js'
 import {escapeFlash,rescueTeam,combatSpell,purifyBot} from './bot-common.js'
-import {primedAttack,rotation,inPosition,jungleThreat,observeMovement,leadAim,evadeSpell} from './bot-combat.js'
+import {primedAttack,rotation,inPosition,jungleThreat,observeMovement,leadAim,evadeSpell,evadeProjectile} from './bot-combat.js'
 import {breakStealth,traceTick,tempestBonus,damageTaken,gearHit} from './item-effects.js'
 import {defensiveActiveTick} from './defensive-actives.js'
 import {finishDome,maim,useActive} from './active-items.js'
@@ -1265,7 +1265,7 @@ export class Match{
       if(u.common==='heal')rescueTeam(this,u,home(u.team))
       if(u.common==='flash'&&escapeFlash(this,u,home(u.team)))return
       if(!['smite','heal','flash','cleanse'].includes(u.common)&&combatSpell(this,u))return
-      if(evadeSlam(this,u,dt)||evadeSpell(this,u,dt))return
+      if(evadeSlam(this,u,dt)||evadeSpell(this,u,dt)||evadeProjectile(this,u,dt))return
       if(u.recall){
         if(u.hero.id===167&&!u.nimbus&&u.recall-t<recallDuration-.3)this.toggleRecall(u)
         return

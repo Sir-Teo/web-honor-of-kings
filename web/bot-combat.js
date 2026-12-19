@@ -1,4 +1,4 @@
-import {rocketSpeed,oakSpeed,daggerSpeed,fireSpeed,cinderSpeed} from './projectiles.js'
+import {rocketSpeed,rocketRadius,sunRadius,oakSpeed,daggerSpeed,fireSpeed,cinderSpeed} from './projectiles.js'
 import {vaultPath} from './wukong.js'
 import {escapeHeading} from './river-team.js'
 import {inSight} from './vision.js'
@@ -156,4 +156,63 @@ export function evadeSpell(g,u,dt){
   if(!u.evading.heading)return false
   g.walk(u,u.evading.heading,dt)
   return true
+}
+
+// Watch released, straight-line shots only. A bot that loses sight of the
+// projectile must spot it again before reacting. Homing attacks are excluded.
+const sightings=new WeakMap()
+export function evadeProjectile(g,u,dt){
+  if(!g.sunArrows.length&&!g.rockets.length&&!g.oakBolts.length&&!g.daggers.length&&!g.fireballs.length)return false
+  let danger,hold=false
+  function watch(p,speed,width,round=false,remaining=p.left){
+    if(p.u.team===u.team||p.release>g.time||p.seen?.has(u))return
+    const dx=p.v?.x??p.dx,dy=p.v?.y??p.dy
+    const x=u.x-p.x,y=u.y-p.y,along=x*dx+y*dy,side=y*dx-x*dy
+    if(along<=0||along>24||Math.abs(side)>width+4||!inSight(g,p,u.team))return
+    let seen=sightings.get(p)
+    if(!seen)sightings.set(p,seen=new Map())
+    let track=seen.get(u)
+    if(!track||track.life!==u.life||g.time-track.last>dt+1e-6){
+      track={life:u.life,start:g.time}
+      seen.set(u,track)
+    }
+    track.last=g.time
+    if(g.time-track.start<.15||along>remaining||Math.abs(side)>width+.45)return
+    const contact=(along-(round?Math.sqrt(Math.max(0,width*width-side*side)):0))/speed
+    if(contact<=0||contact>.48||u.invulnerable>g.time+contact||u.recall&&u.recall<g.time+contact)return
+    // Keep the safety margin without letting a near miss mask a direct hit.
+    if(Math.abs(side)>=width+.15){hold=true;return}
+    if(Math.abs(side)+u.speed*contact<width+.16)return
+    if(!danger||contact<danger.contact)danger={dx,dy,side,width,contact}
+  }
+  for(const p of g.sunArrows)watch(p,sunSpeed,sunRadius,true,142-p.travel)
+  for(const p of g.rockets)watch(p,rocketSpeed,rocketRadius,true,Infinity)
+  for(const p of g.daggers)watch(p,daggerSpeed,p.width)
+  for(const p of g.fireballs)watch(p,p.slow?cinderSpeed:fireSpeed,p.width)
+  for(const p of g.oakBolts){
+    const {reach,width}=shape(p.u.hero,0)
+    watch(p,oakSpeed,width,false,reach-p.distance)
+  }
+  if(!danger)return hold&&!u.recall
+  const {dx,dy,side,width,contact}=danger
+  const distance=u.speed*contact
+  for(const sign of side<0?[-1,1]:[1,-1]){
+    const needed=width+.16-side*sign
+    if(distance<needed)continue
+    const heading={x:-dy*sign,y:dx*sign}
+    const probe={x:u.x,y:u.y}
+    let safe=true
+    for(let moved=0;moved<needed;moved+=.3){
+      travel(probe,heading,Math.min(.3,needed-moved))
+      if(unsupported(g,u,probe.x,probe.y)||g.warnings.some(w=>w.team!==u.team&&
+        Math.hypot(probe.x-w.x,probe.y-w.y)<=w.radius&&inSight(g,w,u.team))){
+        safe=false
+        break
+      }
+    }
+    if(!safe||sign*((probe.y-u.y)*dx-(probe.x-u.x)*dy+side)<width+.15)continue
+    g.walk(u,heading,Math.min(dt,needed/u.speed))
+    return true
+  }
+  return false
 }
