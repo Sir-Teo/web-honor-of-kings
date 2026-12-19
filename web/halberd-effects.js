@@ -3,15 +3,18 @@ import {motion} from './models.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
-import {landing} from './lu-bu.js'
+import {halberdTrails} from './halberd-trails.js'
+import {landing,slashContact} from './lu-bu.js'
 
 export async function halberdPools(scene){
   const loader=new T.TextureLoader()
-  const [data,clip,arena,trail,glow,soul]=await Promise.all([
-    fetch('assets/lu-bu.json').then(r=>r.json()),motion('halberds','rise'),
+  const [[data,maps],clip,arena,trail,glow,soul]=await Promise.all([
+    fetch('assets/lu-bu.json').then(r=>r.json()).then(async data=>
+      [data,await Promise.all(data.trails.layers.map(layer=>loader.loadAsync('assets/'+layer.texture)))]),
+    motion('halberds','rise'),
     ...['halberds','arthur-trail','ember','soul-blast'].map(k=>loader.loadAsync('assets/'+k+'.png'))
   ])
-  const pools={arena:arenaPool(scene,data.arena,arena,clip)}
+  const pools={arena:arenaPool(scene,data.arena,arena,clip),trails:halberdTrails(scene,data,maps)}
   for(const [name,map] of Object.entries({rim:trail,warning:trail,impact:glow,blade:trail,slash:glow,soul,shield:soul,swing:trail})){
     pools[name]=effectPool(scene,data[name],map,{blending:T.AdditiveBlending})
   }
@@ -34,6 +37,10 @@ export async function halberdEffects(scene,game){
       if(u.shield>0&&u.soulUntil===u.shieldUntil&&u.shieldUntil>t&&!hidden.has(u)&&visible(u)){
         const shield=place('shield',u,1.25,t*3,6.8,.3+.32*u.shield/u.soulSize)
         if(u.halberd)models.get(u)?.leapRoot?.getWorldPosition(shield.position)
+      }
+      if(u.halberdSlash&&!hidden.has(u)&&visible(u)){
+        const slash=u.halberdSlash
+        pools.trails.draw(t-slash.at+slashContact,u,slash.dir,reduced)
       }
       if(u.halberd&&seen(u.halberd.to)){
         const progress=Math.min(1,(t-u.halberd.start)/landing)
@@ -69,8 +76,11 @@ export async function halberdEffects(scene,game){
         const fan=place('soul',f.p,.25,yaw,1,fade)
         fan.scale.set(15,7*(1-.8*a),1)
       }else{
-        place('blade',f.p,.7,yaw,6/5.84,fade)
-        place('slash',f.p,.5,yaw+Math.PI,14,.7*fade)
+        pools.trails.draw(t-f.start+slashContact,f.p,f.end,reduced)
+        const edge=place('blade',f.p,.7,yaw,6/5.84,fade)
+        edge.material.color.setRGB(1,.52,.57)
+        const ground=place('slash',f.p,.5,yaw+Math.PI,14,.5*fade)
+        ground.material.color.setRGB(1,.22,.32)
       }
     }
     for(const pool of Object.values(pools))pool.finish()

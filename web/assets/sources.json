@@ -4845,6 +4845,44 @@
     "key": "2676982474a9c8c3",
     "sha256": "164ce71b3b40063f4918a6464d687bd1a2db7c0c4e07e4dd1e1910b7afa5fdb8"
   },
+  "lu-bu/trails/prefab": {
+    "key": "97851fc625116a86",
+    "sha256": "9391c8746c6033dc7d71783f45cbc410aadf8264336b22f6a5b569016e19f1f9"
+  },
+  "lu-bu/trails/mesh": {
+    "key": "46df3a8894ce1f24",
+    "sha256": "c7f419475e4924c35a94f2c80d61fb5bc7a6f34bbc16c89d34f2cc613fce17aa"
+  },
+  "lu-bu/trails/daoguang_01/material": {
+    "key": "117ae3d723b30888",
+    "sha256": "4901a4279dc190a093285dea3c66794c9994973a0eee5595c0c229c05d0b5bd0"
+  },
+  "lu-bu/trails/daoguang_01/texture": {
+    "key": "b65c9a1f242dcae0",
+    "sha256": "0393e9452796df62674fc559f932225fab9dd7a65d3d16548e9e2b58a9faea0a"
+  },
+  "halberd-daoguang_01.png": {
+    "key": "7ba5300949006c56",
+    "sha256": "15a8bb404deab100744f6138dfdfada0b8dd5ef6ac59339f1427a060d25fc7ba",
+    "match": "visual"
+  },
+  "lu-bu/trails/motion": {
+    "key": "bf0059910d61f57e",
+    "sha256": "445682c24b5f5499ae136b2c408d3c3ed8f9686375ae5d1d8ce6d17fe1f83cad"
+  },
+  "lu-bu/trails/daoguang_05/material": {
+    "key": "dd82deee2f8cf26f",
+    "sha256": "039d99bea91e86963458f9fe9ad6c542a556c29d6324f3dd345ef6e420518ecf"
+  },
+  "lu-bu/trails/daoguang_05/texture": {
+    "key": "bef4b30c6c4303ff",
+    "sha256": "b3be3a2bf19c6c38d68141ec1d87d8d18de95d20698d0e3bad9098b7fde686a8"
+  },
+  "halberd-daoguang_05.png": {
+    "key": "5848e5bb0acf230c",
+    "sha256": "e50e595943973663d6ca68bcf56c2fdab6e2c571f9c44b5edd68c14c8acf7190",
+    "match": "visual"
+  },
   "dian-wei/axe/Mesh": {
     "key": "b7c8f564054fc8ee",
     "sha256": "6e6cf931f055b846c1a9dff8ed4822a7afed9c205c9d844b8192a2fbf99e2dd3"

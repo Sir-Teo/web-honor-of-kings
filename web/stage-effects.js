@@ -79,7 +79,7 @@ export async function stageEffects(body,id){
     loaders[id](body),previewProjectile(body,id),
     id===537&&lightningPools(body,true).catch(console.warn)
   ])
-  const reduced=bolts&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
+  const reduced=(bolts||id===123)&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
   const hands=bolts&&[body.base,body.transformed].map(form=>
     ['L','R'].map(side=>form.getObjectByName('Bip001 '+side+' Hand')))
   const pools=assets.pools||assets
@@ -268,6 +268,7 @@ export async function stageEffects(body,id){
     if(fan)fan(slot===0?t:-1,aspect)
     if(ranged)ranged(slot,t,leftClips,aspect,progress)
     if(fighter)fighter(slot,t,leftClips,aspect)
+    if(id===123&&slot===0)pools.trails.draw(t,null,null,reduced?.matches)
     if(strike)strike(slot,t,leftClips)
     if(slot!=null&&t>=0){
       if(id===167)pools.power.attach(bone('Prop1'),elapsed)

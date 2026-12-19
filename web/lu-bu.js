@@ -68,7 +68,7 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
   if(!i){
     // Steering and Flash move the origin without redirecting the swing.
     // Resolve the targets together at contact, even if Lu Bu is stunned.
-    u.halberdSlash={at:t+slashContact,strike(){
+    u.halberdSlash={at:t+slashContact,dir:v,strike(){
       g.effect('sector',u,v,color,.35,6).halberd='slash'
       sweep(false)
     }}

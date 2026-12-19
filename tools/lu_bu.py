@@ -1,6 +1,76 @@
 """Lu Bu LOD3 effect meshes and their APK material references."""
+from struct import pack, unpack_from
+from zlib import crc32
+from area_spells import animation
 from effect_mesh import effect_mesh
-from export import out,json
+from level_up import particle_layer
+from export import Image, MeshHandler, UnityPy, json, out, rig, source, sources, texture2ddecoder
+
+
+def slash_trails(swing):
+    key = '97851fc625116a86'
+    prefab = source('lu-bu/trails/prefab', key)
+    nodes, _ = rig(prefab)
+    objects = list(UnityPy.load(prefab).objects)
+    def components(kind):
+        return {unpack_from('<q', o.get_raw_data(), 4)[0]:o for o in objects if o.type.name == kind}
+    names = {o.read().m_Name:o.path_id for o in objects if o.type.name == 'GameObject'}
+    by_name = {node['name']:node for node in nodes.values()}
+    emitters = components('ParticleSystem')
+    renderers = components('ParticleSystemRenderer')
+    def asset(label, key):
+        return next(iter(UnityPy.load(source('lu-bu/trails/'+label, key)).objects))
+    mesh = asset('mesh', '46df3a8894ce1f24')
+    layers = []
+    # The detached ETC streams are visual matches. The renderer links the
+    # mesh and material, and the material identifies the main texture record.
+    for name, mat, tex, pixels, fmt in [
+        ('daoguang_01','117ae3d723b30888','b65c9a1f242dcae0','7ba5300949006c56',45),
+        ('daoguang_05','dd82deee2f8cf26f','bef4b30c6c4303ff','5848e5bb0acf230c',47)
+    ]:
+        owner = names[name]
+        renderer = renderers[owner].get_raw_data()
+        material = asset(name+'/material',mat)
+        image = asset(name+'/texture',tex)
+        assert all(pack('<q',obj.path_id) in renderer for obj in (mesh,material))
+        props = material.read().m_SavedProperties
+        assert dict(props.m_TexEnvs)['_MainTex'].m_Texture.m_PathID == image.path_id
+        record = image.read()
+        assert (record.m_Width,record.m_Height,record.m_TextureFormat) == (128,128,fmt)
+        file = 'halberd-'+name+'.png'
+        data = source(file,pixels)
+        sources[file]['match'] = 'visual'
+        assert len(data) == record.m_StreamData.size
+        raw = (texture2ddecoder.decode_etc2 if fmt==45 else texture2ddecoder.decode_etc2a8)(data,128,128)
+        Image.frombytes('RGBA',(128,128),raw,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
+        p = emitters[owner].read()
+        burst, = p.EmissionModule.m_Bursts
+        assert (burst.time,burst.countCurve.scalar,p.simulationSpeed,p.InitialModule.startSpeed.scalar)==(0,1,1,0)
+        spin = p.RotationModule.curve
+        assert p.RotationModule.enabled and spin.minMaxState==1 and not p.RotationModule.separateAxes
+        first,last = spin.maxCurve.m_Curve
+        assert (first.time,last.time,first.outSlope,last.inSlope)==(0,1,0,0)
+        node = by_name[name]
+        assert nodes[node['parent']]['name']=='New'
+        # Animator paths are relative to LvBu_daooguang_1. Select the
+        # two main texture scales, offsets and the four tint channels.
+        path = crc32(('New/'+name).encode())
+        props_ids = [base+(k<<28) for base in (109495689,1090582214) for k in range(4)]
+        clip = animation('trails','bf0059910d61f57e',[(path,v,0) for v in props_ids],'lu-bu')
+        assert clip['rate']==30 and len(clip['frames'])==79
+        layers.append(dict(name=name,texture=file,delay=round(p.startDelay.scalar,5),
+            spin=[first.value*spin.scalar,last.value*spin.scalar],
+            position=node['position'],rotation=node['rotation'],scale=node['scale'],
+            gain=dict(props.m_Floats).get('_TintColorMultiplier',1),material=clip,**particle_layer(p)))
+    # The basic swing and both ribbons share one mesh, with vertex opacity
+    # applied only to the ribbons.
+    geometry = MeshHandler(mesh.read(),version=(2022,3,5,1))
+    geometry.process()
+    assert [round(c,6) for vertex in geometry.m_Vertices for c in vertex]==swing['position']
+    assert len(geometry.m_Colors)==len(geometry.m_Vertices)
+    colors = [round(c,6) for vertex in geometry.m_Colors for c in vertex]
+    return dict(layers=layers,rgba=colors,rotation=by_name['LvBu_daooguang_1']['rotation'])
+
 
 def export_lu_bu():
     parts={}
@@ -23,4 +93,5 @@ def export_lu_bu():
             (out/'halberds-rise.json').write_text(json.dumps(clip,separators=(',',':'),allow_nan=False)+'\n')
         else:
             parts[name]=effect_mesh('lu-bu/'+name,prefab,mesh,material,tex)
+    parts['trails']=slash_trails(parts['swing'])
     (out/'lu-bu.json').write_text(json.dumps(parts,separators=(',',':'),allow_nan=False)+'\n')
