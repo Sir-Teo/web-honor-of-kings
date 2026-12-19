@@ -1,7 +1,7 @@
 import {BanPick} from './ban-pick.js'
 import {banPickStage} from './ban-pick-stage.js'
 import {heroes,art,matchTeams,skillIcon} from './heroes.js'
-import {laneSymbol,positions} from './lanes.js'
+import {assigned,laneSymbol,positions} from './lanes.js'
 import {commonSkills} from './common.js'
 import {spellFor} from './loadouts.js'
 import {chooseSpell,editLoadouts,loadoutLabel} from './loadout-ui.js'
@@ -45,7 +45,7 @@ export function banPick(root,dialog,setup,settings,save,back,play){
         <div id="bpGrid">${heroes.map(h=>`<button data-hero="${h.id}" title="${h.name} · ${h.lane}">
           ${portrait(h)}${laneIcon(h.lane)}<span>${h.name}</span><i></i></button>`).join('')}</div>
         <section id="bpReady" hidden>
-          <div id="bpStage" role="button" tabindex="0" title="Drag or use the arrow keys to rotate"></div>
+          <div id="bpStage" role="img" tabindex="0" aria-keyshortcuts="ArrowLeft ArrowRight" title="Drag or use the arrow keys to rotate"></div>
           <div id="bpBuild"></div>
         </section>
       </section>
@@ -56,7 +56,7 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     </footer>`
   const grid=$('#bpGrid'),ready=$('#bpReady'),confirm=$('#bpConfirm'),timer=$('#bpTurn')
   const cards=all('[data-hero]'),sides=all('[data-side]'),filters=all('[data-filter]')
-  let selected=draft.preferred,filter='',trading=null,deadline=0,timeout,pausedAt,starting=false,preview
+  let selected=draft.preferred,filter='',displaced='',trading=null,deadline=0,timeout,pausedAt,starting=false,preview
   const color=side=>draft.first===side?blue:red
   const tradingHero=()=>trading==null?null:draft.picks[0][trading]
   function leave(){
@@ -109,6 +109,7 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     })
   }
   function renderGrid(){
+    grid.classList.toggle('filtered',!!filter)
     for(const b of filters)b.setAttribute('aria-pressed',b.dataset.filter===filter)
     cards.forEach((b,i)=>{
       const h=heroes[i],ban=draft.bans.findIndex(side=>side.includes(h))
@@ -126,6 +127,7 @@ export function banPick(root,dialog,setup,settings,save,back,play){
   }
   function selectHero(h){
     if(draft.phase==='intent')draft.plan(h)
+    displaced=''
     selected=h
     render()
   }
@@ -133,7 +135,9 @@ export function banPick(root,dialog,setup,settings,save,back,play){
   function renderReady(){
     const h=draft.player,spell=spellFor(h,settings)
     const other=tradingHero()
-    const focus=other||h
+    const focus=other?assigned(other,draft.lane):h
+    const skills=focus.skills.map(([name])=>name)
+    if(focus.id===153)skills.push('Shadow')
     preview??=banPickStage($('#bpStage'),settings)
     preview.show(focus)
     $('#bpBuild').innerHTML=`<section class="bpHero">
@@ -142,7 +146,7 @@ export function banPick(root,dialog,setup,settings,save,back,play){
           <h2>${focus.name}</h2><span>${focus.role} · ${draft.lane}</span></div>
       </section>
       <div class="bpSkills">
-        ${focus.skills.map(([name],i)=>`<button title="${name}" aria-label="${name}">${skillIcon(focus,i)}</button>`).join('')}
+        ${skills.map((name,i)=>`<button title="${name}" aria-label="${name}">${skillIcon(focus,i)}</button>`).join('')}
         <button aria-label="Passive">${passiveIcon(focus)}</button>
       </div>
       ${other?`<p>${other.name} takes ${draft.lane}. ${h.name} takes ${other.lane}.</p>`:
@@ -153,7 +157,7 @@ export function banPick(root,dialog,setup,settings,save,back,play){
           <button id="bpMatch" aria-keyshortcuts="S"><img alt="" src="assets/stats.png">Matchup</button>
         </div>`}`
     all('.bpSkills button').forEach((b,i)=>{
-      b.onclick=()=>showSkillPreview(dialog,focus,i===focus.skills.length&&focus.id===153?4:i,settings,save)
+      b.onclick=()=>showSkillPreview(dialog,focus,i,settings,save)
     })
     if(other)return
     $('#bpGear').onclick=()=>editLoadouts(dialog,h,settings,()=>{save();renderReady()})
@@ -174,7 +178,7 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     $('.bpBar h1').textContent=action
     $('.bpBar small').textContent=intent?'Choose a hero and an allied slot':
       ban?'Three bans per team':done?'Choose an ally to swap heroes':
-      mine?'Choose for '+lane:'Pick '+turn+' · '+draft.lanes[team][turn-1]
+      mine?displaced||'Choose for '+lane:'Pick '+turn+' · '+draft.lanes[team][turn-1]
     $('#bpSide').hidden=!intent
     $('#bpSide').textContent=draft.first?'Pick second ⇄':'Pick first ⇄'
     timer.hidden=intent
@@ -184,15 +188,15 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     ready.hidden=!done
     if(done)renderReady()
     else renderGrid()
-    const h=done?draft.player:selected
+    const h=draft.player||selected
     const note=done?settings.difficulty+' AI · 5v5':ban?'Banned for both teams':
-      intent?'Pick '+(draft.seat+1)+' · '+lane:
+      intent?'Pick '+(draft.seat+1)+' · '+lane:draft.player?'Locked in · '+lane:displaced&&!h?displaced:
       h&&h.lane!==lane?'Off lane · '+lane:lane
-    $('#bpChoice').innerHTML=`${h?portrait(h):icon('ban-'+color(0))}
+    $('#bpChoice').innerHTML=`${h?portrait(h):icon(ban?'ban-'+color(0):'empty')}
       <div><b>${h?.name||'Select a hero'}</b><small>${note}</small></div>`
     $('#bpCancel').hidden=trading==null
     confirm.disabled=ban&&!h
-    confirm.textContent=intent?'Show pick':ban?'Ban':mine?'Lock in':waiting?draft.player?'Finish picks':'My turn':
+    confirm.textContent=intent?'Show pick':ban?'Ban':mine?'Lock in':waiting?draft.player?'Finish picks':'Skip to pick':
       trading==null?'Start battle':'Swap heroes'
   }
 
@@ -232,15 +236,20 @@ export function banPick(root,dialog,setup,settings,save,back,play){
   },{signal})
   function step(automatic=false){
     if(starting||signal.aborted)return
+    const previous=draft.phase
     if(draft.phase==='intent'){
       draft.start()
       selected=null
     }else if(draft.phase==='ban'){
       if(!draft.ban(selected))return
       selected=draft.remaining.includes(draft.preferred)?draft.preferred:null
+      if(!selected)displaced=draft.preferred.name+' was banned'
     }else if(draft.waiting){
       draft.advance(!automatic)
-      if(!draft.remaining.includes(selected))selected=null
+      if(selected&&!draft.remaining.includes(selected)){
+        displaced=selected.name+' was picked'
+        selected=null
+      }
       if(automatic)sound('select',.3)
     }else if(draft.mine){
       if(!draft.pick(selected))return
@@ -263,8 +272,10 @@ export function banPick(root,dialog,setup,settings,save,back,play){
       return
     }
     if(draft.mine&&!selected)selected=draft.suggestion()
-    filter=''
-    grid.scrollTop=0
+    if(draft.phase!==previous||draft.mine&&filter&&filter!==selected.lane){
+      filter=''
+      grid.scrollTop=0
+    }
     next()
   }
   confirm.onclick=()=>step()
@@ -285,19 +296,31 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     if(!key.startsWith('arrow')||draft.player)return
     e.preventDefault()
     const cols=getComputedStyle(grid).gridTemplateColumns.split(' ').length
-    const step={arrowright:1,arrowleft:-1,arrowup:-cols,arrowdown:cols}[key]
-    const row=cards.filter(b=>!b.hidden)
-    let i=row.indexOf(cards[heroes.indexOf(selected)])
-    if(i<0)i=step>0?-step:row.length-1-step
-    for(let n=0;n<row.length;n++){
-      i=(i+step+row.length)%row.length
-      if(!row[i]?.disabled){
-        selectHero(heroes[cards.indexOf(row[i])])
-        row[i].focus({preventScroll:true})
-        row[i].scrollIntoView({block:'nearest'})
-        break
+    const visible=cards.filter(b=>!b.hidden)
+    const from=visible.indexOf(cards[heroes.indexOf(selected)])
+    const direction=key==='arrowleft'||key==='arrowup'?-1:1
+    let target
+    // Keep the same column when possible, then try its nearest open neighbor.
+    if(from>=0&&(key==='arrowup'||key==='arrowdown')){
+      const rows=Math.ceil(visible.length/cols),column=from%cols
+      for(let n=1;n<rows&&!target;n++){
+        const offset=((Math.floor(from/cols)+direction*n+rows)%rows)*cols
+        for(let i=0;i<cols;i++){
+          const b=visible[offset+i]
+          if(!b||b.disabled)continue
+          if(!target||Math.abs(i-column)<Math.abs(visible.indexOf(target)%cols-column))target=b
+        }
       }
     }
+    let i=from<0&&direction<0?0:from
+    for(let n=0;n<visible.length&&!target;n++){
+      i=(i+direction+visible.length)%visible.length
+      if(!visible[i].disabled)target=visible[i]
+    }
+    if(!target)return
+    selectHero(heroes[cards.indexOf(target)])
+    target.focus({preventScroll:true})
+    target.scrollIntoView({block:'nearest'})
   },{signal})
   next()
 }

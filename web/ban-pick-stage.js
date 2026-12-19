@@ -61,8 +61,9 @@ export function banPickStage(stage,settings){
     if(hero.id===active)return
     const token=++version
     active=hero.id
+    stage.hidden=false
     stage.dataset.hero=hero.id
-    stage.setAttribute('aria-label',hero.name+' · Drag to rotate')
+    stage.setAttribute('aria-label',hero.name+' · Drag or use left and right arrows to rotate')
     stage.setAttribute('aria-busy','true')
     release()
     drag=null
