@@ -1,3 +1,4 @@
+import {holdSurface,releaseSurface} from './control-surfaces.js'
 import {staffRate} from './wukong.js'
 import {leashRemaining,huntRadius,roamRadius} from './jungle.js'
 import {echoEffects} from './echo-effects.js'
@@ -170,7 +171,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   let updateTerrain
   const hidden=new Set()
   const drawOverlord=overlordEffect(scene,game)
-  const pools={}
+  const surfaces={},pools={}
   async function prepareMinions(id){
     const rig=id==='tempest'?'vanguard':id
     const [make,...entries]=await Promise.all([bodyFactory(id),
@@ -189,6 +190,9 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   if(renderer){
     const lineup=lineupStage(renderer)
     const jobs=[
+      ...['ice',...(active.some(h=>h.id===117)?['stone']:[])].map(async key=>{
+        surfaces[key]=await tex('control-'+key)
+      }),
       ...[...waveTypes.flatMap(type=>[type+0,type+1]),'vanguard','tempest'].map(prepareMinions),
       landscape(scene,map,quality).then(update=>updateTerrain=update),
       active.some(h=>h.id===537)&&echoEffects(scene,game).then(draw=>drawEcho=draw),
@@ -558,6 +562,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         }
         if(u.boss&&!u.hp)m.visible=false
         if(u.kind!=='minion'||u.hp&&visible(u))continue
+        releaseSurface(m)
         // Only retain an already visible body. The simulation removes the
         // defeated unit immediately, independently of the renderer pool.
         if(!u.hp&&m.visible&&u.defeat?.visible&&visible(u)){
@@ -587,6 +592,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
           const [name,age,once]=pose
           m.position.set(point.x,u===game.sprite&&u.hp?2.45:.08,point.y)
           if(u.hp)m.position.y+=elevation(u,t)
+          if(holdSurface(m,u,t,surfaces))continue
           m.rotation.y=Math.atan2(u.face.x,u.face.y)
           m.last=name
           animate(m,m.clips[name],age,false,once)
@@ -609,8 +615,9 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         if(!m.visible)continue
         m.position.set(u.x,u.flight?1.2:.08,u.y)
         if(!u.nimbus)m.position.y+=elevation(u,t)
+        if(u.skin&&holdSurface(m,u,t,surfaces))continue
         const facing=u.claw?.face||u.mechSpin?.face||u.hurricane?.face||(u.volley?.end>t?u.volley.direction:u.face)
-        m.rotation.y=Math.atan2(facing.x,facing.y)
+        if(!u.hero)m.rotation.y=Math.atan2(facing.x,facing.y)
         if(u.kind==='tower'){
           const [tower,ruin]=m.children
           const age=u.hp?0:Math.max(0,t-(u.destroyedAt??t-.44))
@@ -651,6 +658,10 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
             part.material=original
           }
           m.moonMaterials=null
+        }
+        if(u.hero){
+          if(holdSurface(m,u,t,surfaces))continue
+          m.rotation.y=Math.atan2(facing.x,facing.y)
         }
         if(m.clips){
           const stunned=m.clips.Stun&&u.stun>t
@@ -1553,6 +1564,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     return best
   }
   function dispose(){
+    for(const texture of Object.values(surfaces))texture.dispose()
     lighting?.dispose()
     scene.traverse(m=>{if(m.isMesh){if(m.isInstancedMesh)m.dispose();m.geometry.dispose();m.material.map?.dispose();m.material.alphaMap?.dispose();m.material.dispose();m.skeleton?.dispose()}})
     renderer?.dispose()
