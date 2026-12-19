@@ -9,7 +9,7 @@ import {destination} from './lu-bu.js'
 
 export const legacyDamage=(rank,magic)=>100+50*rank+.22*magic
 export const punchInterval=interval=>interval*.7
-export const judgmentRadius=4,judgmentDelay=.35,judgmentRelease=.12
+export const judgmentRadius=4,judgmentDelay=.35,judgmentRelease=.12,judgmentSpeed=25
 
 const unit=e=>e.kind!=='tower'&&e.kind!=='base'
 const resolve=(u,n)=>u.resolve=Math.min(6,(u.resolve||0)+n)
@@ -148,17 +148,41 @@ export function advanceThunder(g,u){
   if(f===1)u.lightningDash=null
 }
 
+// A glancing hit stops the orb on its original line, never at the
+// interceptor's center. Only the pre-cast guide filters by visibility.
+function judgmentContact(g,u,origin,v,reach,width,hidden){
+  let target,distance=reach
+  for(const e of g.enemies(u,reach+width,origin)){
+    if(!unit(e)||hidden?.has(e))continue
+    const x=e.x-origin.x,y=e.y-origin.y
+    const along=x*v.x+y*v.y
+    if(along<0||along>distance||target&&along===distance||Math.abs(x*v.y-y*v.x)>width)continue
+    target=e
+    distance=along
+  }
+  return {target,distance}
+}
+
+export function judgmentPreview(g,hidden){
+  const {player:u,input}=g
+  const {preview:v,shape:spec}=input
+  if(!v||u.hero.id!==537||spec!==shape(u.hero,1)||!u.hp||input.cancel||input.castError)return
+  const length=Math.hypot(v.x,v.y)
+  if(!length)return
+  const dir={x:v.x/length,y:v.y/length}
+  const {target,distance}=judgmentContact(g,u,u,dir,spec.reach,spec.width,hidden)
+  const center={x:u.x+dir.x*distance,y:u.y+dir.y*distance}
+  return {target,distance,center,radius:judgmentRadius}
+}
+
 export function advanceJudgment(g,dt){
   if(!g.judgments.length)return
   g.judgments=g.judgments.filter(p=>{
     if(p.u.life!==p.life)return false
     if(g.time<p.release)return true
     if(!p.detonate){
-      const step=Math.min(p.left,25*Math.min(dt,g.time-p.release))
-      const along=e=>(e.x-p.x)*p.v.x+(e.y-p.y)*p.v.y
-      const first=g.enemies(p.u,step+p.width,p).filter(e=>unit(e)&&along(e)>=0&&along(e)<=step&&
-        Math.abs((e.x-p.x)*p.v.y-(e.y-p.y)*p.v.x)<=p.width).sort((a,b)=>along(a)-along(b))[0]
-      const d=first?along(first):step
+      const step=Math.min(p.left,judgmentSpeed*Math.min(dt,g.time-p.release))
+      const {target:first,distance:d}=judgmentContact(g,p.u,p,p.v,step,p.width)
       p.x+=p.v.x*d;p.y+=p.v.y*d;p.left-=d
       if(!first&&p.left>1e-7)return true
       p.detonate=g.time+judgmentDelay

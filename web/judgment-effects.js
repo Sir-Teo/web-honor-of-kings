@@ -1,7 +1,7 @@
 import * as T from './lib/three.module.min.js'
 import {effectPool,sample} from './effect-pool.js'
 import {particleFrame} from './particle-frame.js'
-import {judgmentDelay,judgmentRadius,judgmentRelease} from './devara.js'
+import {judgmentDelay,judgmentRadius,judgmentRelease,judgmentSpeed} from './devara.js'
 
 // Both tuan emitters face the camera. The impact also drives a separate
 // mesh whose second UV axis runs from the outside of the ring inwards.
@@ -62,7 +62,7 @@ export async function judgmentLayers(scene,{travel,burst,ring}){
   }
   function preview(time,rotation,reduced){
     // Show a nine-unit shot, compressed to fit the hero selection stage.
-    const age=time-judgmentRelease,duration=9/25,remaining=duration+judgmentDelay-age
+    const age=time-judgmentRelease,duration=9/judgmentSpeed,remaining=duration+judgmentDelay-age
     if(age<0)return
     const z=.72+Math.min(duration,age)*3
     if(remaining>0)flight(0,z,age,remaining<=judgmentDelay?remaining:0,rotation,reduced,.56)

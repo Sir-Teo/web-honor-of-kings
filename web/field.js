@@ -35,6 +35,7 @@ import {portalProgress} from './portal.js'
 import {reviveDelay} from './sanctuary.js'
 import {cloudClips,cloudPose} from './nimbus.js'
 import {devaraPose,thunderRecovery} from './devara-motion.js'
+import {judgmentPreview} from './devara.js'
 import {swingPose} from './attack-motion.js'
 import {yingClips,yingPose} from './ying-motion.js'
 import {strideWeight,signalPose,hasFollowMe,glideAction,groundRun,runSeconds,travelPose,restClips} from './locomotion.js'
@@ -892,7 +893,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     const lock=game.lockedTarget()
     hidden.clear()
     for(const u of game.units)if(!u.hp||game.concealed(u,player.team))hidden.add(u)
-    const impact=globalImpact(game,hidden)
+    const longShot=globalImpact(game,hidden)
+    const impact=longShot||judgmentPreview(game,hidden)
     const marker=targetMarker(game,lock,impact?.target)
     ctx.clearRect(0,0,w,h)
     camera.position.set(cx,80*aspect,cy+80*tilt)
@@ -1430,7 +1432,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           ctx.drawImage(hearts[2],right-(j+1.5)*size*.5,top-size*.2,size,size)
       }
     }
-    radar.frame(cx,cy,w/s,h/s/aspect,impact)
+    radar.frame(cx,cy,w/s,h/s/aspect,longShot)
     for(const u of game.heroes)if(u!==player&&u!==game.input.spectator&&!hidden.has(u))radar.marker(u,colors[u.team])
     if(game.input.spectator)radar.marker(game.input.spectator,"#ffe398")
     if(player.hp)radar.marker(player,'#b2ff65')

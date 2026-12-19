@@ -4,7 +4,7 @@ const assert=require('node:assert/strict')
 async function run(){
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
-    for(const [name,slot,key,radius] of [['Hou Yi',2,'r',4],['Luban No.7',1,'e',3]]){
+    for(const [name,slot,key,radius] of [['Devara',1,'e',4],['Hou Yi',2,'r',4],['Luban No.7',1,'e',3]]){
       for(const [width,height,hasTouch] of [[1280,720,false],[740,320,true],[320,568,true]]){
         const p=await browser.newPage({viewport:{width,height},hasTouch})
         const errors=[]
@@ -30,13 +30,14 @@ async function run(){
           const proto=CanvasRenderingContext2D.prototype
           const {drawImage,clearRect}=proto
           proto.clearRect=function(...args){
-            if(this.canvas.id==='overlay'){window.mark=null;window.blast=null}
+            if(this.canvas.id==='overlay'){window.mark=null;window.blast=null;window.pathLength=null}
             return clearRect.apply(this,args)
           }
           proto.drawImage=function(img,...args){
             if(this.canvas.id==='mini'&&img.src?.endsWith('map-ring-yellow.png')&&args[6]===36)
               window.mark=Math.round((args[4]+18)/2.4)
             if(img.src?.endsWith('aim-zone.png'))window.blast=args[2]*104/256
+            if(img.src?.endsWith('aim-line.png'))window.pathLength=args[3]
             return drawImage.call(this,img,...args)
           }
         })
@@ -53,17 +54,23 @@ async function run(){
           await p.mouse.move(950,360)
           await p.keyboard.down(key)
         }
-        await p.waitForFunction(r=>window.mark===48&&Math.abs(window.blast-r)<.001,radius)
-        if(process.env.CAPTURE)await p.screenshot({path:'.work/global'+slot+'-'+width+'.jpg'})
+        const local=name==='Devara'
+        const check=()=>p.waitForFunction(([r,local])=>Math.abs(window.blast-r)<.001&&
+          (local?window.mark===null&&Math.abs(window.pathLength-8)<.01:window.mark===48),[radius,local])
+        await check()
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/'+(local?'judgment-aim':'global'+slot)+'-'+width+'.jpg'})
         await p.evaluate(()=>Object.assign(nearby,{revealed:0,hiddenUntil:99}))
-        await p.waitForFunction(()=>window.mark===76)
-        await p.evaluate(()=>Object.assign(distant,{revealed:0,hiddenUntil:99}))
-        await p.waitForFunction(()=>window.mark===null&&window.blast===null)
+        if(local)await p.waitForFunction(()=>window.mark===null&&window.pathLength===14&&window.blast===4)
+        else{
+          await p.waitForFunction(()=>window.mark===76)
+          await p.evaluate(()=>Object.assign(distant,{revealed:0,hiddenUntil:99}))
+          await p.waitForFunction(()=>window.mark===null&&window.blast===null)
+        }
         await p.evaluate(()=>nearby.revealed=90)
-        await p.waitForFunction(()=>window.mark===48)
+        await check()
         if(hasTouch)await touch('touchCancel')
         else await p.keyboard.press('Escape')
-        await p.waitForFunction(()=>!game.input.preview)
+        await p.waitForFunction(()=>!game.input.preview&&window.blast===null)
         assert.equal(await p.evaluate(i=>game.player.cd[i],slot),0)
         assert.deepEqual(errors,[])
         console.log(name,width,'visible interceptor, splash, fog and cancellation OK')

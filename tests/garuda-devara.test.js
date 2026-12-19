@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {heroes} from '../web/heroes.js'
 import {Match} from '../web/game.js'
+import {shape} from '../web/aim.js'
+import {judgmentPreview} from '../web/devara.js'
 import {open} from '../web/nav.js'
 
 function duel(id){
@@ -118,6 +120,36 @@ test('Thunderblaze hits each unit once during travel and keeps its full shield',
   assert.equal(p.x,56)
   assert.deepEqual(hits,[[e.x,530,true]])
   assert.equal(p.lightningDash,null)
+})
+
+test('Judgment aims down the cast line and skips unseen interceptors until release',()=>{
+  const {g,p,e}=duel(537)
+  e.y=51.5
+  const behind=g.add(1,'minion',{x:59,y:49},2000,0,0)
+  g.add(1,'minion',{x:51,y:51.61},2000,0,0)
+  g.add(1,'tower',{x:51,y:50},2000,0,0)
+  Object.assign(g.input,{preview:{x:2,y:0},shape:shape(p.hero,1)})
+  const hidden=new Set()
+  const preview=()=>judgmentPreview(g,hidden)
+  assert.deepEqual(preview(),{target:e,distance:4,center:{x:54,y:50},radius:4})
+  hidden.add(e)
+  assert.equal(preview().target,behind)
+  hidden.add(behind)
+  assert.deepEqual(preview(),{target:undefined,distance:14,center:{x:64,y:50},radius:4})
+  assert.equal(g.judgments.length,0)
+  for(const key of ['cancel','castError']){
+    g.input[key]=true
+    assert.equal(preview(),undefined)
+    g.input[key]=false
+  }
+  g.input.shape=shape(p.hero,0)
+  assert.equal(preview(),undefined)
+  e.hiddenUntil=3
+  assert.ok(g.concealed(e,p.team))
+  assert.ok(g.cast(p,1,{x:1,y:0}))
+  g.tick(.32)
+  assert.equal(g.judgments[0].x,54)
+  assert.equal(g.judgments[0].y,50)
 })
 
 test('Divine Judgment stops on contact and only pushes enemies still inside the explosion',()=>{
