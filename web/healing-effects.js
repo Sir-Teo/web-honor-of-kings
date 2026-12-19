@@ -1,12 +1,12 @@
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 
-// Each pulse belongs to a specific life. Recovery ends as soon as damage
-// interrupts it, while an independent Heal or Healing Dew can still finish.
+// Each pulse belongs to a specific life. Interruption on one channel
+// should leave pulses from other healing sources visible.
 export function pulseVisible(fx,hidden){
   const u=fx.target
   return u.life===fx.life&&!hidden.has(u)&&
-    (fx.source!=='recovery'||u.recoverUntil===fx.until)
+    (!fx.channel||u[fx.channel]===fx.until)
 }
 
 export async function healingEffects(scene,game,camera){

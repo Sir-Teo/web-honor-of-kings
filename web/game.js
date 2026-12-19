@@ -1,4 +1,5 @@
 import {attackRate,attackInterval,unitAttackInterval} from './attack-speed.js'
+import {firstDew,collectDew} from './dew.js'
 import {respawnDelay} from './respawn.js'
 import {spawnSlot,insideFountain,springGuard,defendFountain,guardDuration,guardSpeed} from './fountain.js'
 import {beginPractice,practiceSpawn,refreshPractice,recordPracticeHit} from './practice.js'
@@ -77,7 +78,7 @@ export {dist}
 import {shieldTotal,canUseCommon,commonCooldown,executeDamage,frozenBonus,commonSkills,recommended,selectedSpell,flashLanding,areaTargets,disruptTarget,disruptDuration,healTargets,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
 import {matchBuild} from './loadouts.js'
 import {purchase,autoBuy,advancePurchase,buildFor,validBuild,refreshGear,spentSanctuary} from './equipment.js'
-import {open,dashLanding,waypoint,route} from './nav.js'
+import {open,dashLanding,waypoint,route,clearLine} from './nav.js'
 import {heroes,matchTeams,action,basicAttacks,criticalClips} from './heroes.js'
 
 import {lanes,onPath,advanceFlight,deployNearest} from './shadow.js'
@@ -151,7 +152,7 @@ export class Match{
     this.defenses=this.units.filter(buildings)
     this.dew=this.defenses.filter(d=>d.tier===3).map(tower=>{
       const inner=lanes[tower.lane][tower.team?6:2]
-      return {...shift(tower,dir(tower,inner),4.5),tower,ready:60}
+      return {...shift(tower,dir(tower,inner),4.5),tower,ready:firstDew}
     })
     this.bases=this.units.filter(u=>u.kind==='base')
     if(practiceOpponent)beginPractice(this)
@@ -240,30 +241,11 @@ export class Match{
     })
     return true
   }
-  healingPulse(u,source,radius){
+  healingPulse(u,source,radius,channel=source==='recovery'?'recoverUntil':null){
     const fx=this.effect('healing',u,u,'#8effac',.8,radius)
-    Object.assign(fx,{source,target:u,life:u.life,until:u.recoverUntil})
+    Object.assign(fx,{source,target:u,life:u.life,channel,until:u[channel]})
   }
-  collectDew(){
-    for(const drop of this.dew){
-      if(!drop.tower.hp||drop.ready>this.time)continue
-      const u=this.heroes.filter(h=>alive(h)&&h.team===drop.tower.team&&
-        (h.hp<h.max||h.mana<h.maxMana)&&dist(h,drop)<=1.45)
-        .sort((a,b)=>dist(a,drop)-dist(b,drop))[0]
-      if(!u)continue
-      drop.ready=this.time+60
-      this.cue(u,'tower-heal')
-      if(u===this.player)this.notice('Healing Dew')
-      const pulse=()=>{
-        restore(this,u,u.max*.05)
-        u.mana=Math.min(u.maxMana,u.mana+u.maxMana*.05)
-        this.healingPulse(u,'dew',1.8)
-      }
-      pulse()
-      this.later(u,1,pulse)
-      this.later(u,2,pulse)
-    }
-  }
+  collectDew(){collectDew(this)}
   defend(d){
     if(d.shield&&this.time>=d.decayAt){
       const ticks=1+Math.floor(this.time-d.decayAt)
@@ -632,6 +614,9 @@ export class Match{
         darkCurtain(v,t)
         damage=Math.max(0,v.hp-1)
       }
+      // Only actual HP loss to enemy heroes or defenses interrupts the
+      // pickup. The roaming equipment grant has its own duration.
+      if(damage>0&&u.team!==v.team&&(u.hero||buildings(u)))v.dewUntil=0
       if(u.hero&&damage>0){
         const hit=Math.min(v.hp,damage)
         u.damage+=hit
@@ -747,6 +732,7 @@ export class Match{
     v.earth=v.spinBarrier=v.hammer=0
     v.blade=v.tempestDash=null;v.summoning=v.brand=0;v.fan=null;v.meteorUntil=v.breeze=0
     cancelTeleport(v)
+    v.dewUntil=v.sharedDewUntil=0
     v.life++;this.reveal(v);v.shadowSpeed=v.fadeSpeed=0;v.dagger=null;v.double=v.strike=null;v.captivated=0;v.burningUntil=0;v.blazeUntil=0;v.mark=null;v.burn=null
     if(v.boss||buildings(v)){
       const name=v.boss?bossName(v):v.kind==='base'?'Crystal':['','High ground tower','Inner tower','Outer tower'][v.tier]
@@ -1335,13 +1321,15 @@ export class Match{
         return
       }
       const safe=!(u.lastFight>t-3)&&dist(u,home(u.team))>10
-      if(safe&&(u.hp<u.max*.65||u.mana<u.maxMana*.25))this.recover(u)
       if(u.hp<u.max*.17||u.mana<u.maxMana*.06)u.retreat=true
       if(u.hp>u.max*.8&&u.mana>=u.maxMana*.75)u.retreat=false
-      if(u.retreat){
-        stealSpeed(this,u)
-        const drop=this.dew.find(d=>d.tower.hp&&d.tower.team===u.team&&d.ready<=t&&
-          dist(u,d)<12&&dist(d,home(u.team))<=dist(u,home(u.team))+1)
+      const low=safe&&(u.hp<u.max*.65||u.mana<u.maxMana*.25)
+      const drop=(u.retreat||low)&&this.dew.find(d=>d.tower.hp&&d.tower.team===u.team&&d.ready<=t&&
+        dist(u,d)<(u.retreat?12:6)&&dist(d,home(u.team))<=dist(u,home(u.team))+1&&
+        (u.retreat||clearLine(u,d)))
+      if(low&&!drop&&!(u.dewUntil>t||u.sharedDewUntil>t))this.recover(u)
+      if(drop||u.retreat){
+        if(u.retreat)stealSpeed(this,u)
         if(!drop&&safe&&dist(u,home(u.team))>55&&this.toggleRecall(u))return
         this.walkTo(u,drop||u.spawn,dt)
         return

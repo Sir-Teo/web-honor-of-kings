@@ -62,7 +62,7 @@ test('one Healing Dew grows on walkable ground behind each outer tower',async()=
   }
 })
 
-test('Dew heals the closest injured ally in three pulses with a shared regrowth timer',()=>{
+test('Dew heals the closest injured ally in five pulses with a shared regrowth timer',()=>{
   const cues=[],g=new Match(heroes[1],{},key=>cues.push(key))
   const d=g.dew[0],p=g.player,a=g.heroes[1],enemy=g.heroes[5]
   g.wave=Infinity;g.bot=()=>{}
@@ -73,18 +73,18 @@ test('Dew heals the closest injured ally in three pulses with a shared regrowth 
   assert.equal(d.ready,60)
   g.time=60
   g.collectDew()
-  assert.equal(d.ready,120)
+  assert.equal(d.ready,135)
   assert.deepEqual(cues,['tower-heal'])
-  assert.ok(Math.abs(p.hp-p.max*.55)<1e-6)
-  assert.equal(p.mana,p.maxMana*.05)
+  assert.equal(p.hp,p.max*.5+225)
+  assert.equal(p.mana,16)
   assert.equal(a.hp,a.max*.5)
   assert.equal(enemy.hp,enemy.max*.5)
   for(const job of g.queue.splice(0))job.fn()
-  assert.equal(p.hp,p.max*.65)
-  assert.equal(p.mana,p.maxMana*.15)
-  g.time=120;d.tower.hp=0
+  assert.equal(p.hp,p.max*.5+1125)
+  assert.equal(p.mana,80)
+  g.time=135;d.tower.hp=0
   g.collectDew()
-  assert.equal(d.ready,120)
+  assert.equal(d.ready,135)
 })
 
 test('full health and mana, enemies and dead allies do not consume Dew',()=>{
@@ -95,7 +95,7 @@ test('full health and mana, enemies and dead allies do not consume Dew',()=>{
   assert.equal(d.ready,60)
   g.player.mana=0
   g.collectDew()
-  assert.equal(d.ready,120)
+  assert.equal(d.ready,135)
 })
 
 test('timed protection applies only within tower range',()=>{
