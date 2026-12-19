@@ -114,3 +114,24 @@ test('APK recall meshes have valid UVs, triangles and animation frames through c
   assert.ok(effects.channel.parts.lift.frames[208][4]<0)
   assert.equal(effects.arrival.parts.column.frames.at(-1)[3],0)
 })
+
+test('healing visuals respect vision, interruptions and recipient lives',async()=>{
+  const {pulseVisible}=await import('../web/healing-effects.js')
+  const {g,p,step}=arena()
+  p.common='heal'
+  assert.ok(g.recover(p))
+  step(1)
+  assert.ok(g.useCommon(p))
+  const visible=new Set(),hidden=new Set([p])
+  const pulse=source=>g.fx.find(f=>f.kind==='healing'&&f.source===source&&f.target===p)
+  const recovery=pulse('recovery'),heal=pulse('heal')
+  for(const f of [recovery,heal]){
+    assert.ok(pulseVisible(f,visible))
+    assert.equal(pulseVisible(f,hidden),false)
+  }
+  g.hurt(g.heroes[5],p,10)
+  assert.equal(pulseVisible(recovery,visible),false)
+  assert.ok(pulseVisible(heal,visible))
+  p.life++
+  assert.equal(pulseVisible(heal,visible),false)
+})

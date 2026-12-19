@@ -62,7 +62,7 @@ import {brush,concealed} from './vision.js'
 import {setupRiver,riverPhase,riverTick,stormTick,claimBoss,lightning,bossName} from './river.js'
 import {clearControl,castKit,restore,dist} from './kits.js'
 export {dist}
-import {shieldTotal,canUseCommon,executeDamage,frozenBonus,commonSkills,recommended,flashLanding,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
+import {shieldTotal,canUseCommon,executeDamage,frozenBonus,commonSkills,recommended,flashLanding,healTargets,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
 import {purchase,autoBuy,refreshGear,spentSanctuary} from './equipment.js'
 import {open,travel,waypoint,route} from './nav.js'
 import {heroes,matchTeams,action,basicAttacks,criticalClips} from './heroes.js'
@@ -220,9 +220,13 @@ export class Match{
       if(!u.recoverUntil||u.recoverUntil!==t+5)return
       restore(this,u,u.max*.03)
       u.mana=Math.min(u.maxMana,u.mana+u.maxMana*.03)
-      this.effect('ring',u,u,'#8effac',.45,1.6)
+      this.healingPulse(u,'recovery',1.6)
     })
     return true
+  }
+  healingPulse(u,source,radius){
+    const fx=this.effect('healing',u,u,'#8effac',.8,radius)
+    Object.assign(fx,{source,target:u,life:u.life,until:u.recoverUntil})
   }
   collectDew(){
     for(const drop of this.dew){
@@ -237,7 +241,7 @@ export class Match{
       const pulse=()=>{
         restore(this,u,u.max*.05)
         u.mana=Math.min(u.maxMana,u.mana+u.maxMana*.05)
-        this.effect('ring',u,u,'#8effac',.45,1.8)
+        this.healingPulse(u,'dew',1.8)
       }
       pulse()
       this.later(u,1,pulse)
@@ -899,10 +903,10 @@ export class Match{
         break
       }
       case 'heal':
-        for(const v of this.heroes)if(alive(v)&&u.team===v.team&&dist(u,v)<=9){
+        for(const v of healTargets(this,u)){
           restore(this,v,.15*v.max,u)
           v.healSpeed=t+2
-          this.effect('ring',v,v,'#7effad',.5,2)
+          this.healingPulse(v,'heal',2)
         }
         break
       case 'execute':{

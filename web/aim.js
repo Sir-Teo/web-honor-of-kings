@@ -35,7 +35,7 @@ const kits={
   174:[line(18,1.7),self(2),self(12)],
   538:[line(6,2.2),line(8,2),line(11,3)]
 }
-const common={flash:dash(commonSkills.flash.reach),heal:self(9),smite:self(commonSkills.smite.radius),cleanse:self(2)}
+const common={flash:dash(commonSkills.flash.reach),heal:self(commonSkills.heal.radius),smite:self(commonSkills.smite.radius),cleanse:self(2)}
 export const shape=(hero,i,key)=>i===3?(common[key]||self(commonSkills[key].radius)):kits[hero.id][i]
 export function reach(spec,aim){
   if(spec.kind!=='area')return spec.reach

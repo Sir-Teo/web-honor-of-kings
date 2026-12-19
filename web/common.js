@@ -6,7 +6,7 @@ import {sanctuaryReady} from './sanctuary.js'
 export const commonSkills={
   flash:{reach:5,audio:true,name:'Flash',cd:120,description:'Blink a short distance. Drag to aim, or tap to go forward.'},
   smite:{radius:7,audio:true,name:'Smite',cd:30,description:'Deal 1,500–2,200 true damage to a nearby monster or minion and stun non-bosses for 1s. Unlocks jungle gear.'},
-  heal:{audio:true,name:'Heal',cd:120,description:'Restore 15% max health to yourself and nearby allied heroes. Gain 15% movement speed for 2 seconds.'},
+  heal:{radius:9,audio:true,name:'Heal',cd:120,description:'Restore 15% max health to yourself and nearby allied heroes. Gain 15% movement speed for 2 seconds.'},
   execute:{audio:true,name:'Execute',cd:60,radius:5,description:'Deal 16% of nearby enemy heroes’ missing HP as true damage. A kill cuts the cooldown to 6s.'},
   sprint:{audio:true,name:'Sprint',cd:90,radius:2,description:'Clear slows. Gain 30% speed for 10s and halve new slows. Gain another 20% speed out of combat.'},
   stun:{audio:true,name:'Stun',cd:90,radius:5,description:'Stun nearby enemies for 0.75s and slow them for 1s.'},
@@ -33,6 +33,9 @@ export function flashLanding(u,aim){
 export const recommended=h=>h.lane==='Jungle'?'smite':h.lane==='Roaming'?'heal':'flash'
 
 export const smiteDamage=u=>1500+50*(u.level-1)
+export function healTargets(g,u){
+  return g.heroes.filter(v=>v.hp>0&&v.team===u.team&&Math.hypot(v.x-u.x,v.y-u.y)<=commonSkills.heal.radius)
+}
 export function smiteTarget(g,u,aim){
   const range=commonSkills.smite.radius
   const distance=Math.min(range,aim?.distance??(aim?.fraction||0)*range)

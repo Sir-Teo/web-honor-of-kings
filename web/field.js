@@ -54,7 +54,8 @@ import {landing} from './lu-bu.js'
 import {waveTypes,laneClips,laneAction} from './waves.js'
 import {flashEffects} from './flash-effects.js'
 import {smiteEffects} from './smite-effects.js'
-import {smiteTarget} from './common.js'
+import {healingEffects,pulseVisible} from './healing-effects.js'
+import {healTargets,smiteTarget} from './common.js'
 import {spearCount,spearForms} from './ying.js'
 import {oakTargets} from './consort-yu.js'
 import {chargeInRange,chargeReach} from './arthur.js'
@@ -96,7 +97,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
   const [map,drawHealth,arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText()])
-  let renderer,drawSmite,drawYu,drawMech,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
+  let renderer,drawHealing,drawSmite,drawYu,drawMech,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const drawFlash=game.heroes.some(u=>u.common==='flash')&&await flashEffects(ctx)
@@ -210,6 +211,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       fire&&flameModels(scene,game).then(draw=>drawFire=draw),
       winterEffects(scene,game).then(draw=>drawWinter=draw),
       game.heroes.some(u=>u.common==='smite')&&smiteEffects(scene,game,camera).then(draw=>drawSmite=draw),
+      healingEffects(scene,game,camera).then(draw=>drawHealing=draw),
       recallEffects(scene,game).then(draw=>drawRecall=draw),
       active.some(h=>h.id===112)&&lubanEffects(scene,game,camera).then(draw=>drawLuban=draw),
       ...[0,1].map(async team=>{
@@ -666,6 +668,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         }
       }
       drawSmite?.(visible,reduced.matches)
+      drawHealing(hidden,visible,reduced.matches)
       drawRecall(hidden,visible)
       drawLuban?.(visible)
       drawWinter?.(hidden,visible)
@@ -1057,6 +1060,13 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     if(player.hp)radar.marker(player,'#b2ff65')
     radar.signal(ctx,screen)
     for(const f of game.fx){
+      if(f.kind==='healing'){
+        if(!drawHealing&&pulseVisible(f,hidden)){
+          const age=(t-f.start)/f.duration
+          ring(...screen(f.target),s*f.r*(.6+.4*age),f.color,2)
+        }
+        continue
+      }
       if(f.kind==='flash'){
         if(drawFlash&&inSight(game,f.p,player.team))drawFlash(f,t-f.start,screen,s,reduced.matches)
         continue
@@ -1345,6 +1355,9 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     if(aim&&!game.input.cancel&&game.input.shape!==burst){
       let spec=game.input.shape,direction=aim
       if(game.input.castError)spec={kind:'self',reach:spec.reach}
+      if(player.common==='heal'&&spec===shape(player.hero,3,'heal')){
+        for(const ally of healTargets(game,player))ring(...screen(ally),1.6*s,'#8effac',2)
+      }
       if(player.common==='smite'&&spec===shape(player.hero,3,'smite')){
         const target=smiteTarget(game,player,game.input.autoAim?null:aim)
         if(target)ring(...screen(target),1.85*s,'#ffda72',3)

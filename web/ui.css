@@ -543,7 +543,7 @@ dialog:has(.gallery){padding:0;width:min(900px,94vw)}
 }
 #portalMap canvas{width:min(93vw,calc(100dvh - 80px),580px);border:1px solid #8bb4df;cursor:crosshair}
 .battle #portalMap button{padding:.5em 2em;border-color:#f4d796;color:var(--gold)}
-#buffs .spear img,#buffs .bow img{width:1.45em;height:1.45em;border-radius:50%;vertical-align:middle;margin-right:.4em}
+#buffs .spear img,#buffs .bow img,#buffs .heal img{width:1.45em;height:1.45em;border-radius:50%;vertical-align:middle;margin-right:.4em}
 
 #combat .aux{width:calc(.82 * var(--b));background:center/contain no-repeat;border:0}
 #combat #attack.empowered,#combat #lastHit.empowered,#common.empowered{box-shadow:0 0 0 2px #ffdc87,0 0 14px #ffb44099}

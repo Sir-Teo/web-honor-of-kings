@@ -960,6 +960,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     recovery.classList.toggle('cool',left>0)
     recovery.classList.toggle('active',p.recoverUntil>g.time)
     recovery.textContent=left>0?left:''
+    if(p.hp&&p.healSpeed>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span class="heal"><img src="assets/skills/common-heal.png" alt="Heal">+15% speed ${Math.ceil(p.healSpeed-g.time)}s</span>`)
     if(p.recoverUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Recovery ${Math.ceil(p.recoverUntil-g.time)}s</span>`)
     recall.classList.toggle('channel',p.recall>g.time)
     const canFly=pick.id===167&&p.recall>g.time&&!p.nimbus&&Math.hypot(p.x-p.spawn.x,p.y-p.spawn.y)>=1
