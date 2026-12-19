@@ -2,7 +2,7 @@ import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
 
-export async function songEffects(scene,game){
+export async function songPools(scene){
   const loader=new T.TextureLoader()
   const [data,note,pulse,light,gold]=await Promise.all([
     fetch('assets/cai-yan.json').then(r=>r.json()),
@@ -12,6 +12,11 @@ export async function songEffects(scene,game){
   for(const [name,map] of Object.entries({hymn:light,pulse,edge:light,tune:gold,ward:pulse,impact:light,sound:note})){
     pools[name]=effectPool(scene,data[name],map,{blending:T.AdditiveBlending})
   }
+  return pools
+}
+
+export async function songEffects(scene,game){
+  const pools=await songPools(scene)
   function place(name,p,y,yaw,size,opacity){
     const mesh=pools[name].take(opacity)
     mesh.position.set(p.x,y,p.y)

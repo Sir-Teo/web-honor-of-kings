@@ -4,7 +4,7 @@ import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
 import {shape} from './aim.js'
 
-export async function qiaoEffects(scene,game){
+export async function qiaoPools(scene){
   const loader=new T.TextureLoader()
   const [data,fan,glow,light,flower]=await Promise.all([
     fetch('assets/xiao-qiao.json').then(r=>r.json()),
@@ -19,6 +19,11 @@ export async function qiaoEffects(scene,game){
   const plane=new T.PlaneGeometry()
   pools.flower=effectPool(scene,{name:'huazhen_xjj_02_1',position:plane.attributes.position.array,
     uv:plane.attributes.uv.array,index:Array.from(plane.index.array)},flower,{blending:T.AdditiveBlending,color:0xff8add})
+  return pools
+}
+
+export async function qiaoEffects(scene,game){
+  const pools=await qiaoPools(scene)
   function place(name,p,y,yaw,size,opacity){
     const mesh=pools[name].take(opacity)
     mesh.position.set(p.x,y,p.y)

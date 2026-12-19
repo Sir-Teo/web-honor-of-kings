@@ -2,10 +2,8 @@ import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
 
-export async function timeEffects(scene,game){
+export async function timePools(scene,enemy=false){
   const loader=new T.TextureLoader()
-  // Drafts have a single Sun Bin. Match the field to his team on this client.
-  const enemy=game.heroes.some(u=>u.hero.id===118&&u.team!==game.player.team)
   const [data,blue,trail,glow]=await Promise.all([
     fetch('assets/sun-bin.json').then(r=>r.json()),
     ...['sling-blade',enemy?'arthur-trail':'kaizer-trail',enemy?'ember':'thunder-core'].map(k=>loader.loadAsync('assets/'+k+'.png'))
@@ -17,6 +15,13 @@ export async function timeEffects(scene,game){
     if(enemy&&map===blue)options.color=new T.Color().setRGB(5,.22,.1)
     pools[name]=effectPool(scene,data[name],map,options)
   }
+  return pools
+}
+
+export async function timeEffects(scene,game){
+  // Drafts have a single Sun Bin. Match the field to his team on this client.
+  const enemy=game.heroes.some(u=>u.hero.id===118&&u.team!==game.player.team)
+  const pools=await timePools(scene,enemy)
   function place(name,p,y,yaw,size,opacity){
     const mesh=pools[name].take(opacity)
     mesh.position.set(p.x,y,p.y)
