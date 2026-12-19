@@ -1,4 +1,4 @@
-import {commands,sendSignal} from './signals.js'
+import {commands,mapSignal,sendSignal} from './signals.js'
 
 function locationOn(el,x,y){
   const b=el.getBoundingClientRect()
@@ -26,19 +26,27 @@ export function signalPanel(root,g,view,clear,signal){
   const hint=panel.querySelector('small'),touchHint=hint.textContent
   let instruction=touchHint
   const pen=map.getContext('2d'),buttons=panel.querySelectorAll('[data-call]')
-  let pointer,drag,selected
+  let pointer,drag,selected,hover
   function choose(type){
     selected=type
     for(const button of buttons)button.setAttribute('aria-pressed',button.dataset.call===type)
   }
   function close(){
     resetQuick()
+    hover=null
     panel.hidden=true
     drag=null
   }
   function draw(){
+    if(!quick.hidden){
+      const {point,command}=finger
+      const label=g.call?.ready>g.time?'Signal cooling down':point?mapSignal(g,point).label:
+        command?'Release to signal here':'Slide to a signal or the minimap'
+      if(caption.textContent!==label)caption.textContent=label
+    }
     if(panel.hidden)return
-    if(!(g.call?.ready>g.time)&&hint.textContent!==instruction)hint.textContent=instruction
+    const description=hover&&selected==='auto'?mapSignal(g,hover).label:instruction
+    if(!(g.call?.ready>g.time)&&hint.textContent!==description)hint.textContent=description
     pen.drawImage(mini,0,0,map.width,map.height)
   }
   function toggle(){
@@ -80,8 +88,8 @@ export function signalPanel(root,g,view,clear,signal){
       option.classList.toggle('over',over)
       if(over)command=option.dataset.quick
     }
-    caption.textContent=g.call?.ready>g.time?'Signal cooling down':point?'Signal on map':
-      command?'Release to signal here':'Slide to a signal or the minimap'
+    finger.point=point
+    finger.command=command
     if(command)return [command,g.player]
     if(point)return ['auto',point]
   }
@@ -110,6 +118,10 @@ export function signalPanel(root,g,view,clear,signal){
   }
   panel.querySelector('header button').onclick=close
   panel.onpointerdown=e=>{if(e.target===panel||e.button===2)close()}
+  map.onpointermove=e=>{
+    if(e.pointerType==='mouse')hover=locationOn(map,e.clientX,e.clientY)
+  }
+  map.onpointerleave=()=>hover=null
   map.onpointerdown=e=>{
     if(e.pointerType!=='mouse'||e.button!==2)return
     const point=locationOn(map,e.clientX,e.clientY)

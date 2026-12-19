@@ -24,11 +24,20 @@ function objectiveName(u){
   return laneNames[u.lane]+' Lane '+['','high ground','inner','outer'][u.tier]+' tower'
 }
 
+export function mapSignal(g,point){
+  const objective=mapObjective(g,point)
+  if(!objective)return {type:'caution',label:'Caution'}
+  const defend=objective.team===g.player.team
+  const locked=!defend&&!objective.boss&&g.locked(objective)
+  const label=(locked?'Protected · ':defend?'Defend ':'Attack ')+objectiveName(objective)
+  return {objective,type:defend?'gather':'attack',locked,label}
+}
+
 // Snapshot responders so a late arrival or respawn can't inherit an old call.
 export function sendSignal(g,type,point){
-  const objective=type==='auto'?mapObjective(g,point):null
-  const defend=objective?.team===g.player.team
-  if(type==='auto')type=!objective?'caution':defend?'gather':'attack'
+  const auto=type==='auto'?mapSignal(g,point):null
+  const objective=auto?.objective
+  if(auto)type=auto.type
   const command=commands.find(([key])=>key===type)
   if(!command||g.winner!==null||g.call?.ready>g.time||
     !Number.isFinite(point.x)||!Number.isFinite(point.y))return false
@@ -38,13 +47,13 @@ export function sendSignal(g,type,point){
   const call={x:bound(point.x),y:bound(point.y),type,at:g.time,ready:g.time+1,
     until:g.time+(type==='retreat'?4:type==='caution'?2:7)}
   if(objective){
-    if(!defend&&!objective.boss&&g.locked(objective)){
-      g.notice('Protected · '+objectiveName(objective))
+    if(auto.locked){
+      g.notice(auto.label)
       return false
     }
     call.objective=objective
     call.life=objective.life
-    call.label=(defend?'Defend ':'Attack ')+objectiveName(objective)
+    call.label=auto.label
   }
   const allies=g.heroes.filter(u=>u!==g.player&&u.team===g.player.team&&u.hp&&!u.recall&&
     dist(u,call)<=(fallback?16:34))

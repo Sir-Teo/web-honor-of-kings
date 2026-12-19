@@ -32,6 +32,12 @@ async function run(){
         const r=await btn.boundingBox()
         assert.ok(r.x>=0&&r.y>=0&&r.x+r.width<=width+1&&r.y+r.height<=height+1)
       }
+      if(!hasTouch){
+        const base=await p.evaluate(()=>({x:game.bases[1].x,y:game.bases[1].y}))
+        await p.mouse.move(board.x+board.width*base.x/100,board.y+board.height*base.y/100)
+        await p.waitForFunction(()=>document.querySelector('#signalMap small').textContent==='Protected · crystal')
+        assert.equal(await p.evaluate(()=>!!game.call),false)
+      }
       await press('[data-call="gather"]')
       await press('#signalMap canvas')
       await p.waitForSelector('#signalMap',{state:'hidden'})
@@ -91,7 +97,14 @@ async function run(){
         await p.waitForFunction(()=>game.time>game.call.ready&&!game.input.move.x)
         const mini=await p.locator('#mini').boundingBox()
         await touch('touchStart',plus)
+        const tower=await p.evaluate(()=>{
+          const {x,y}=game.defenses.find(d=>d.team===0&&d.lane===1&&d.tier===3)
+          return {x,y}
+        })
+        await touch('touchMove',{id:2,x:mini.width*tower.x/100,y:mini.height*tower.y/100})
+        await p.waitForFunction(label=>document.querySelector('#quickSignals small').textContent===label,'Defend Mid Lane outer tower')
         await touch('touchMove',{id:2,x:mini.width*.5,y:mini.height*.5})
+        await p.waitForFunction(label=>document.querySelector('#quickSignals small').textContent===label,'Caution')
         await touch('touchEnd')
         await p.waitForFunction(()=>game.call.type==='caution'&&Math.abs(game.call.x-50)<1)
         assert.equal(await p.isVisible('#signalMap'),false)
