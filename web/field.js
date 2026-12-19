@@ -89,7 +89,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   const scene=new T.Scene(),models=new Map(),props={},portraits={}
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
-  const [map,drawHealth,arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),winter&&tex('frost'),winter&&glowSheet('snow'),combatText()])
+  const [map,drawHealth,arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText()])
   let renderer,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
@@ -179,7 +179,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       active.some(h=>h.id===110)&&garudaEffects(scene,game).then(draw=>drawGaruda=draw),
       active.some(h=>h.id===169)&&bowEffects(scene,game).then(draw=>drawBow=draw),
       fire&&flameModels(scene,game).then(draw=>drawFire=draw),
-      winter&&winterEffects(scene,game).then(draw=>drawWinter=draw),
+      winterEffects(scene,game).then(draw=>drawWinter=draw),
       recallEffects(scene,game).then(draw=>drawRecall=draw),
       active.some(h=>h.id===112)&&lubanEffects(scene,game,camera).then(draw=>drawLuban=draw),
       ...[0,1].map(async team=>{
@@ -711,7 +711,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       for(const u of game.heroes)if((u.quake||u.hurricane)&&!hidden.has(u))hammer.hero(u,t,screen,s,aspect,ring)
       for(const f of game.fx)if(f.kind==='hammer'&&inSight(game,f.p,player.team))hammer.smash(f,t,screen,s,aspect)
     }
-    if(winter)for(const f of game.fx){
+    for(const f of game.fx){
       if(!['winter','prison','frost'].includes(f.kind)||!inSight(game,f.p,player.team))continue
       const [x,y]=screen(f.p),a=(t-f.start)/f.duration
       const storm=f.kind==='winter',warning=f.kind==='prison'

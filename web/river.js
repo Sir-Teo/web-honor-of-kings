@@ -1,3 +1,5 @@
+import {disable} from './rewards.js'
+import {controlDuration} from './boots.js'
 import {dist} from './kits.js'
 
 export function setupRiver(g){
@@ -106,7 +108,7 @@ export function riverTick(g,b,dt){
     zone.hit=true
     for(const v of g.heroes)if(v.hp&&dist(v,zone)<=zone.radius){
       g.hurt(b,v,1.8*b.atk,false,false,false,'Slam')
-      if(v.hp&&!(v.indomitable>t||v.invulnerable>t))v.stun=Math.max(v.stun,t+(storm?1:.8))
+      if(v.hp&&!(v.indomitable>t||v.invulnerable>t))disable(g,b,v,t+(storm?1:.8)*controlDuration(v,t))
     }
   }
   if(!b.aggro?.hp||dist(b,b.aggro)>b.range){

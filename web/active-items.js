@@ -1,3 +1,4 @@
+import {bloodFury,startImpact} from './defensive-actives.js'
 import {open} from './nav.js'
 import {clearControl} from './kits.js'
 import {clearSlows} from './traits.js'
@@ -8,10 +9,12 @@ import {moonguard} from './moonguard.js'
 const moon={name:'Moonguard',ready:'moonReady',text:'Immune and unable to act for 1.5s'}
 const sky={name:'Dispel',ready:'skyReady',text:'Reduce incoming damage for 3s'}
 const bow={name:'Daybreak',ready:'bowReady',text:'Increase speed and ranged attack reach for 5s'}
-export const actives={1239:moon,1242:moon,11311:sky,1157:sky,1141:bow,1156:bow}
+const blood={name:'Blood Fury',ready:'bloodReady',text:'Convert health to a shield over 4s'}
+const ice={name:'Impact',ready:'impactReady',text:'Slow and freeze nearby enemies after 0.75s'}
+export const actives={1328:blood,1350:blood,1341:ice,1351:ice,1239:moon,1242:moon,11311:sky,1157:sky,1141:bow,1156:bow}
 
 export function selectActive(u,id){
-  if(!actives[id]||!(u.magicItems?.has(id)||u.weapons?.has(id)))return false
+  if(!actives[id]||!(u.magicItems?.has(id)||u.weapons?.has(id)||u.defenseItems?.has(id)))return false
   u.activeItem=id
   return true
 }
@@ -20,10 +23,12 @@ export function useActive(g,u){
   const id=u.activeItem,active=actives[id],t=g.time
   if(!active||!u.hp||g.winner!==null||u[active.ready]>t||u.moonUntil>t)return false
   if(active===moon)return moonguard(g,u)
-  if(active===bow&&(u.stun>t||u.silence>t))return false
+  if(active!==sky&&(u.stun>t||u.silence>t))return false
   endRecall(u)
   u[active.ready]=t+75
-  if(active===sky){
+  if(active===blood)bloodFury(g,u,id===1350)
+  else if(active===ice)startImpact(g,u,id===1351)
+  else if(active===sky){
     u.skyUntil=t+3
     u.dome=id===1157
     if(u.dome){

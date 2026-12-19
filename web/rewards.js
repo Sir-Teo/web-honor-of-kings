@@ -26,6 +26,11 @@ export function contribute(g,u,v,amount,kind='damage'){
 // knock-ups, stuns and silences must not earn the same duration twice.
 export function disable(g,u,v,end,key='stun'){
   if(!v.hp)return
+  if(v.iceArmor&&key==='stun'&&end>g.time&&!(v.iceReady>g.time)){
+    v.iceBarrier=.1*v.max
+    v.iceUntil=g.time+5
+    v.iceReady=g.time+15
+  }
   const before=Math.max(g.time,v.stun||0,v.silence||0)
   contribute(g,u,v,100*(end-before),'control')
   v[key]=Math.max(v[key]||0,end)

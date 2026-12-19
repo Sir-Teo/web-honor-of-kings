@@ -72,6 +72,10 @@ const catalog=[
   [1157,'Immovable · Sky Dome',3280,{attack:80,cdr:10,armor:150},[11311,1349]],
   [1141,'Sunchaser',2100,{attack:40,speed:20,crit:15,swift:7.5},[1123,1116,1111]],
   [1156,'Haste · Sunpool',3320,{attack:40,speed:20,crit:15,swift:7.5},[1141,1349]],
+  [1328,'Blood Rage',2180,{attack:75,health:900},[1122,1321]],
+  [1350,'Ravage · Phantom',3350,{attack:75,health:900},[1328,1349]],
+  [1341,'Frigid Charge',2030,{armor:150,cdr:7.5,health:900},[1324,1321]],
+  [1351,'Amble · Winter',3190,{armor:150,cdr:7.5,health:900},[1341,1349]],
 ]
 
 const acts=[
@@ -235,7 +239,8 @@ export function spentSanctuary(u){
 
 export function refreshGear(u){equip(u,u.bag)}
 const plans={
-  RoamTank:[1701,1714,1411,1422,1724,1325,1333,1323,1335,1324,1336,1347],
+  RoamTank:[1701,1714,1411,1422,1724,1325,1333,1323,1335,1324,1341,1347,1351],
+  LianPo:[1701,1714,1411,1422,1724,1325,1333,1323,1335,1122,1328,1347,1350],
   RoamSupport:[1701,1711,1411,1423,1747,1226,1325,1231,1232],
   Jungle:[1511,1523,1411,1533,1425,1132,1136,1131,1325],
   Support:[1211,1411,1214,1226,1325,1231,1232,1222],
@@ -254,12 +259,14 @@ export function autoBuy(u){
 
 // Final slots only. Quick buy walks recipes using the player's current inventory.
 function rolePlan(hero){
+  if(hero.id===105)return 'LianPo'
   if(hero.lane==='Roaming')return hero.role==='Tank'?'RoamTank':'RoamSupport'
   if(hero.id===142)return 'Angela'
   return hero.id===537?'Mage':hero.role
 }
 const defaults={
-  RoamTank:[1724,1422,1333,1335,1336,1347],
+  RoamTank:[1724,1422,1333,1335,1341,1347],
+  LianPo:[1724,1422,1333,1335,1328,1347],
   RoamSupport:[1747,1423,1226,1325,1231,1232],
   Jungle:[1533,1425,1132,1136,1131,1325],
   Support:[1423,1226,1325,1231,1232,1222],

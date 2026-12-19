@@ -745,7 +745,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     }
     $('#buffs').innerHTML=['azure','crimson','reign','stormUntil','primalUntil','wounded','dread','legacyUntil','enchant','hiddenUntil','fade'].filter(k=>p[k]>g.time)
       .map(k=>`<span class="${k}">${k==='hiddenUntil'?'Stealth':k==='legacyUntil'?'Legacy':k==='stormUntil'?'Storm':k==='primalUntil'?'Primal Bond':k} ${Math.ceil(p[k]-g.time)}s</span>`).join('')
-    for(const [key,label] of [['skyUntil','Dispel'],['daybreakUntil','Daybreak'],['maimSlow','Maim'],['moonUntil','Moonguard'],['curtainUntil','Dark Curtain'],['imperil','Imperil'],['coldUntil','Cold Steel'],['shockUntil','Frost Shock'],['rallyUntil','Rally'],['mirrorUntil','Revealed'],['sprintUntil','Sprint'],['guardUntil','Intimidate'],['weakenedUntil','Weakened'],['rageUntil','Frenzy'],['charge','Charge'],['whirlUntil','Whirl'],['nextBolt','Extra bolt'],['shadowSpeed','Attack speed'],['vaultSpeed','Attack speed'],['stormStrike','Storm Strike']]){
+    for(const [key,label] of [['bloodUntil','Blood Fury'],['impactSlow','Impact'],['skyUntil','Dispel'],['daybreakUntil','Daybreak'],['maimSlow','Maim'],['moonUntil','Moonguard'],['curtainUntil','Dark Curtain'],['imperil','Imperil'],['coldUntil','Cold Steel'],['shockUntil','Frost Shock'],['rallyUntil','Rally'],['mirrorUntil','Revealed'],['sprintUntil','Sprint'],['guardUntil','Intimidate'],['weakenedUntil','Weakened'],['rageUntil','Frenzy'],['charge','Charge'],['whirlUntil','Whirl'],['nextBolt','Extra bolt'],['shadowSpeed','Attack speed'],['vaultSpeed','Attack speed'],['stormStrike','Storm Strike']]){
       if(p[key]>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>${label} ${Math.ceil(p[key]-g.time)}s</span>`)
     }
     if(p.hp&&windSpeed(p,g.time))$('#buffs').insertAdjacentHTML('beforeend','<span>Divine Wind</span>')
@@ -753,6 +753,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       p.hp&&g.enemies(p,5).some(e=>e.hiddenUntil>g.time)?'Shadow nearby':''
     if(warning)$('#buffs').insertAdjacentHTML('beforeend',`<span class="danger">${warning}</span>`)
     if(p.hp&&p.defenseItems?.has(1337))$('#buffs').insertAdjacentHTML('beforeend',`<span>Revive · ${sanctuaryStatus(p,g.time)}</span>`)
+    if(p.iceUntil>g.time&&p.iceBarrier>0)$('#buffs').insertAdjacentHTML('beforeend',`<span>Ice Armor · ${Math.ceil(p.iceUntil-g.time)}s</span>`)
     if(p.manaShieldUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Mana Shield · ${Math.ceil(p.manaShieldUntil-g.time)}s</span>`)
     if(p.excaliburUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Excalibur ×${p.excaliburStacks} · ${Math.ceil(p.excaliburUntil-g.time)}s</span>`)
     if(p.purgeUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Purge ×${p.purgeStacks} · ${Math.ceil(p.purgeUntil-g.time)}s</span>`)

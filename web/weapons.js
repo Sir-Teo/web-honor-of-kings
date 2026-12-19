@@ -1,3 +1,4 @@
+import {apoplexy} from './defensive-actives.js'
 import {restore,shieldTotal} from './kits.js'
 
 export const weapons=[
@@ -82,7 +83,7 @@ export function weaponTick(g,u,dt){
 
 // One shared record per swing, including split arrows and delayed area hits.
 // A projectile already in flight cannot consume a later cast's charge.
-export const hasWeaponEffects=u=>u.weapons||u.magicItems?.has(1236)||u.magicItems?.has(1728)
+export const hasWeaponEffects=u=>u.weapons||u.defenseItems?.has(1328)||u.defenseItems?.has(1350)||u.magicItems?.has(1236)||u.magicItems?.has(1728)
 export const bladeSpeed=(u,t)=>u.excaliburUntil>t?.1*u.excaliburStacks:0
 
 export function weaponRoll(u,t){
@@ -91,7 +92,7 @@ export function weaponRoll(u,t){
 }
 export function weaponDamage(u,v,t,master=u.master){
   const gear=u.weapons
-  let physical=0,sorcery=0,excalibur=0
+  let physical=apoplexy(u),sorcery=0,excalibur=0
   if(gear?.has(1155)||gear?.has(1141)||gear?.has(1156))physical+=ranged(u)?50:25
   if(gear?.has(1126))physical+=80+80*progress(u)+.07*(v.bonus?.health||0)
   if(master===u.master&&master?.until>t){

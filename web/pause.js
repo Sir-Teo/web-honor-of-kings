@@ -79,6 +79,11 @@ function stats(g){
   if(p.auraDefense)list.push(['Guardian defenses','+'+Math.round(p.auraDefense)])
   if(p.auraSpeed)list.push(['Agility attack speed','+'+p.auraSpeed+'%'],['Agility cooldown reduction',p.auraSpeed*.75+'%'])
   if(p.jungle?.limit)list.push(['Jungle rewards',p.hunts+' / '+p.jungle.limit])
+  if(p.defenseItems?.has(1328)||p.defenseItems?.has(1350))list.push(['Blood Fury',p.bloodReady>g.time?Math.ceil(p.bloodReady-g.time)+'s':'Ready'])
+  if(p.iceArmor){
+    list.push(['Ice Armor',p.iceReady>g.time?Math.ceil(p.iceReady-g.time)+'s':'Ready'])
+    list.push(['Impact',p.impactReady>g.time?Math.ceil(p.impactReady-g.time)+'s':'Ready'])
+  }
   if(p.weapons?.has(11311)||p.weapons?.has(1157)){
     list.push(['Dispel',p.skyReady>g.time?Math.ceil(p.skyReady-g.time)+'s':'Ready'])
     list.push(['Maim',p.maimReady>g.time?Math.ceil(p.maimReady-g.time)+'s':'Ready'])

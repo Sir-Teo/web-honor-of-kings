@@ -11,7 +11,13 @@ export const defenseItems=[
   [1347,'Longnight Guardian',2020,{armor:90,resist:180,health:900,swift:7.5},[1323,1325,11110]],
   [1337,"Sage's Sanctuary",2280,{cdr:5,armor:150,resist:150,health:900}]
 ]
+const iceNote='Ice Armor · Gain 10% resistance. Hard control grants a 10% max HP shield for 5s. Cooldown 15s. '
+const bloodNote='Blood Fury · Trade 30% of current HP over 4s for a shield worth '
 export const defenseNotes={
+  1328:'Apoplexy · Basic attacks add 1.5% max HP as physical damage, increased by 25–50% below half HP. '+bloodNote+'40% max HP. Cooldown 75s.',
+  1350:'Apoplexy · Basic attacks add 1.5% max HP as physical damage, increased by 37.5–75% below half HP. '+bloodNote+'50% max HP. Deal 4% max HP as magic damage nearby each second, capped at 200 against monsters. Cooldown 75s.',
+  1341:iceNote+'Impact · Slow enemies within 450 by 30–60%. After 0.75s, deal 100–200 magic damage and freeze for 0.75s. Cooldown 75s.',
+  1351:iceNote+'Impact · Slow enemies within 600 by 90%. After 0.75s, deal 100–200 magic damage and freeze for 0.75s. Cooldown 75s.',
   1349:'Upgrade component · Available at 20:00 or from the second revival of Sage’s Sanctuary.',
   1331:'Conflagration · Burn nearby foes for 1.5% of your max HP each second, doubled against monsters and minions. Cut healing by 35% for 2.5s.',
   1332:'Fated · Gain 4% max HP. Restore 0.5% max HP per second, doubled after 3s without taking hero or tower damage.',
@@ -27,6 +33,7 @@ export const defenseNotes={
 export function equipDefense(u,ids,total){
   const gear=new Set(ids.filter(id=>defenseNotes[id]))
   u.defenseItems=gear.size?gear:null
+  u.iceArmor=gear.has(1341)||gear.has(1351)
   if(gear.has(1335))total.armor=(total.armor||0)+Math.round(total.resist*.15)
   else u.veil=0
   if(!gear.has(1331))u.capeAt=null
@@ -36,6 +43,9 @@ export function equipDefense(u,ids,total){
 
 export function resetDefense(u){
   u.guardHits=u.guardHeal=u.capeAt=null
+  if(u.impactField)u.impactField.warning.duration=0
+  u.bloodConversion=u.impactField=null
+  u.bloodUntil=u.furyShield=u.iceUntil=u.iceBarrier=u.impactSlow=0
   u.fearlessUntil=u.coldUntil=u.shockUntil=u.imperil=u.veil=0
 }
 const scale=u=>1+(u.level-1)/14
