@@ -1,20 +1,23 @@
+import {bootScale} from './boots.js'
 import {open} from './nav.js'
 import {controlLock} from './control.js'
 import {shieldTotal} from './kits.js'
 import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
+const executeText=seconds=>`Deal 16% of nearby enemy heroes’ missing HP as true damage. A kill cuts the cooldown to ${seconds}s.`
+const teleportText=seconds=>`Select an allied minion, tower, ruin or crystal. Protect it for 2s, then arrive beside it. Cancel or cast within 30s of portal travel for a ${seconds}s cooldown.`
 export const commonSkills={
   flash:{reach:5,audio:true,name:'Flash',cd:120,description:'Blink a short distance. Drag to aim, or tap to go forward.'},
   smite:{timer:'smiteSpeed',duration:2,radius:7,audio:true,name:'Smite',cd:30,description:'Deal 1,500–2,200 true damage to a nearby monster or minion and stun non-bosses for 1s. Hunting Knife upgrades it to Smite Aura, which can also steal speed from heroes.'},
   heal:{radius:9,audio:true,name:'Heal',cd:120,description:'Restore 15% max health to yourself and nearby allied heroes. Gain 15% movement speed for 2 seconds.'},
-  execute:{audio:true,name:'Execute',cd:60,radius:5,description:'Deal 16% of nearby enemy heroes’ missing HP as true damage. A kill cuts the cooldown to 6s.'},
+  execute:{audio:true,name:'Execute',cd:60,reducedCd:6,radius:5,description:executeText(6)},
   sprint:{timer:'sprintUntil',duration:10,audio:true,name:'Sprint',cd:90,radius:2,description:'Clear slows. Gain 30% speed for 10s and halve new slows. Gain another 20% speed out of combat.'},
   stun:{audio:true,name:'Stun',cd:90,radius:5,description:'Stun nearby enemies for 0.75s and slow them for 1s.'},
   frenzy:{timer:'rageUntil',duration:7,audio:true,name:'Frenzy',cd:60,radius:2,description:'Gain 10% damage, 15% control resistance, 20% physical and 30% magical lifesteal for 7s.'},
   intimidate:{audio:true,name:'Intimidate',cd:90,radius:6,description:'Reduce nearby enemies’ damage by 25% and your damage taken by 20% for 4s.'},
   disrupt:{name:'Disrupt',cd:90,radius:10,description:'Silence a nearby enemy structure for 2–5s, or protect an allied one and double its attack speed for 4s.'},
   cleanse:{timer:'purifyUntil',duration:1.5,audio:true,name:'Purify',cd:120,description:'Clear debuffs and gain crowd control immunity for 1.5 seconds. Can be used while stunned.'},
-  teleport:{name:'Teleport',cd:75,reducedCd:50,radius:0,description:'Select an allied minion, tower, ruin or crystal. Protect it for 2s, then arrive beside it. Cancel or cast within 30s of portal travel for a 50s cooldown.'}
+  teleport:{name:'Teleport',cd:75,reducedCd:50,radius:0,description:teleportText(50)}
 }
 // Flash can cross a wall. Search only the landing cells, starting at
 // maximum range and stepping back until the hero has room to land.
@@ -42,9 +45,23 @@ const smiteHeroDamage=u=>200+15*(u.level-1)
 export const smiteDamage=(u,target)=>target?.hero?smiteHeroDamage(u):
   u.jungle?1600+100*(u.level-1):1500+50*(u.level-1)
 
+// A shortened cooldown is fixed at cast time, including a cancelled Teleport.
+const scaledSeconds=(u,seconds)=>seconds*(u.boots===1423?1-.1*bootScale(u):1)
+export function commonCooldown(u,t,reduced=false){
+  const skill=commonSkills[u.common]
+  const short=reduced||u.common==='teleport'&&u.portalUsedAt>t-30
+  return scaledSeconds(u,short?skill.reducedCd:skill.cd)
+}
+
 export function equippedSpell(u){
-  if(u.common!=='smite'||!u.jungle)return commonSkills[u.common]
-  return {...commonSkills.smite,name:'Smite Aura',
+  const base=commonSkills[u.common]
+  const spell=u.boots===1423?{...base,cd:+scaledSeconds(u,base.cd).toFixed(2)}:base
+  if(spell!==base&&base.reducedCd){
+    spell.reducedCd=+scaledSeconds(u,base.reducedCd).toFixed(2)
+    spell.description=(u.common==='execute'?executeText:teleportText)(spell.reducedCd)
+  }
+  if(u.common!=='smite'||!u.jungle)return spell
+  return {...spell,name:'Smite Aura',
     description:`Deal ${smiteDamage(u)} true damage to a monster or minion and stun non-bosses for 1s. Aim at a hero to deal ${smiteHeroDamage(u)} true damage and steal 30% movement speed for 2s. Tap prioritizes monsters.`}
 }
 export function healTargets(g,u){

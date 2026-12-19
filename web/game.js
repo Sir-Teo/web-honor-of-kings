@@ -74,7 +74,7 @@ import {brush,concealed} from './vision.js'
 import {setupRiver,riverPhase,riverTick,stormTick,claimBoss,lightning,bossName} from './river.js'
 import {clearControl,castKit,restore,dist} from './kits.js'
 export {dist}
-import {shieldTotal,canUseCommon,executeDamage,frozenBonus,commonSkills,recommended,selectedSpell,flashLanding,areaTargets,disruptTarget,disruptDuration,healTargets,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
+import {shieldTotal,canUseCommon,commonCooldown,executeDamage,frozenBonus,commonSkills,recommended,selectedSpell,flashLanding,areaTargets,disruptTarget,disruptDuration,healTargets,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
 import {matchBuild} from './loadouts.js'
 import {purchase,autoBuy,advancePurchase,buildFor,validBuild,refreshGear,spentSanctuary} from './equipment.js'
 import {open,dashLanding,waypoint,route} from './nav.js'
@@ -917,12 +917,10 @@ export class Match{
     if(!canUseCommon(this,u))return false
     const skill=commonSkills[key]
     if(!skill)return false
-    const scale=u.boots===1423?1-.1*bootScale(u):1
-    let cooldown=skill.cd
+    let cooldown=commonCooldown(u,t)
     switch(key){
       case 'teleport':
-        if(!beginTeleport(this,u,aim?.destination,skill.reducedCd*scale))return false
-        if(u.portalUsedAt>t-30)cooldown=skill.reducedCd
+        if(!beginTeleport(this,u,aim?.destination,commonCooldown(u,t,true)))return false
         break
       case 'flash':{
         const dest=flashLanding(u,aim)
@@ -957,6 +955,7 @@ export class Match{
         }
         break
       case 'execute':{
+        const refund=commonCooldown(u,t,true)
         const targets=areaTargets(this,u)
         if(!targets.length){
           if(u===this.player)this.notice('No injured enemy hero in range')
@@ -965,7 +964,7 @@ export class Match{
         this.effect('ring',u,u,'#ff9950',14/30,skill.radius).areaSpell=key
         for(const v of targets){
           this.hurt(u,v,executeDamage(v),false,true,false,'Execute')
-          if(!alive(v)&&!v.sanctuary)cooldown=6
+          if(!alive(v)&&!v.sanctuary)cooldown=refund
         }
         break
       }
@@ -1028,7 +1027,6 @@ export class Match{
       default:return false
     }
     endRecall(u)
-    cooldown*=scale
     u.commonDuration=cooldown
     u.commonReady=t+cooldown
     if(skill.audio)this.cue(u,key)

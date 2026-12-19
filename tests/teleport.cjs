@@ -60,6 +60,21 @@ async function main(){
       await p.waitForSelector('#score b')
       assert.equal(await p.evaluate(()=>game.player.common),'teleport')
       assert.equal(await p.isVisible('#portal'),false)
+      if(hasTouch){
+        const cdp=await p.context().newCDPSession(p)
+        const {x,y,width:w,height:h}=await p.locator('#common').boundingBox()
+        await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x+w/2,y:y+h/2}]})
+        await p.waitForSelector('#skillTip')
+        assert.match(await p.textContent('#skillTip'),/Teleport.*Lift to close/s)
+        await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+        await p.waitForSelector('#skillTip',{state:'hidden'})
+        assert.ok(await p.isHidden('#portalMap'))
+      }else{
+        await p.hover('#common')
+        await p.waitForSelector('#skillTip')
+        assert.match(await p.textContent('#skillTip'),/Teleport.*Press G to select a destination/s)
+        await p.mouse.move(width/2,height/2)
+      }
       const map='#portalMap canvas'
       await spell()
       await p.waitForSelector(map)

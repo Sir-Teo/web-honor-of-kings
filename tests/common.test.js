@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {heroes} from '../web/heroes.js'
 import {Match,dist} from '../web/game.js'
-import {executeMarker,flashLanding,disruptHint,areaTargets} from '../web/common.js'
+import {commonSummary} from '../web/skill-details.js'
+import {equippedSpell,executeMarker,flashLanding,disruptHint,areaTargets} from '../web/common.js'
 import {open} from '../web/nav.js'
 
 test('Flash moves along aim to open ground, cancels recall and respects cooldown',()=>{
@@ -64,6 +65,26 @@ function arena(common){
   Object.assign(e,{x:53,y:50,hp:1000,max:2000})
   return {g,p,e}
 }
+
+test('common spell details follow Tranquility, portal travel and Execute refunds',()=>{
+  const {g,p,e}=arena('execute')
+  Object.assign(p,{level:15,boots:1423})
+  assert.equal(commonSummary(g),'48s cooldown · Ready')
+  assert.match(equippedSpell(p).description,/4.8s/)
+  e.hp=1
+  assert.ok(g.useCommon(p))
+  assert.equal(+p.commonDuration.toFixed(2),4.8)
+  assert.equal(commonSummary(g),'48s cooldown · 5s left')
+  Object.assign(p,{common:'teleport',commonReady:0,portalUsedAt:0})
+  assert.equal(commonSummary(g),'40s cooldown · Ready')
+  assert.match(equippedSpell(p).description,/40s/)
+  g.time=30
+  assert.equal(commonSummary(g),'60s cooldown · Ready')
+  Object.assign(p,{common:'flash',level:1})
+  assert.equal(commonSummary(g),'108s cooldown · Ready')
+  assert.ok(g.useCommon(p))
+  assert.equal(p.commonDuration,108)
+})
 
 test('Execute hits only nearby injured heroes, scales with missing health and refunds on a kill',()=>{
   const {g,p,e}=arena('execute')

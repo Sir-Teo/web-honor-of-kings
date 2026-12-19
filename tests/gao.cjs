@@ -58,7 +58,21 @@ async function run(){
       })
       await press('.confirm button')
       await p.waitForSelector('#score b')
-      if(!hasTouch)await p.mouse.move(width*.6,height*.5)
+      if(hasTouch){
+        const cdp=await p.context().newCDPSession(p)
+        const {x,y,width:w,height:h}=await p.locator('#shadow').boundingBox()
+        await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x+w/2,y:y+h/2}]})
+        await p.waitForSelector('#skillTip')
+        assert.match(await p.textContent('#skillTip'),/Shadow.*Rank 2 · 22s cooldown · Ready.*Lift to close/s)
+        await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+        await p.waitForSelector('#skillTip',{state:'hidden'})
+        assert.ok(await p.evaluate(()=>!game.player.shadowReady))
+      }else{
+        await p.hover('#shadow')
+        await p.waitForSelector('#skillTip')
+        assert.match(await p.textContent('#skillTip'),/Shadow.*Rank 2 · 22s cooldown · Ready.*Press T to hide/s)
+        await p.mouse.move(width*.6,height*.5)
+      }
       if(hasTouch)await press('#shadow')
       else await p.keyboard.press('t')
       await p.waitForFunction(()=>window.actor?.fadeOpacity===.36&&document.querySelector('#buffs').textContent.includes('Revealed in'))

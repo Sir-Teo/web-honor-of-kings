@@ -662,7 +662,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       dragging=false
       radius=wheelRadius(settings,pick.id,b.clientWidth,touch)
       startPreview(i)
-      if(touch&&settings.holdSkillInfo&&i<3&&!chargedSkill(pick.id,i)&&!g.canRecast(p,i))tip.hold(i)
+      if(touch&&settings.holdSkillInfo&&!chargedSkill(pick.id,i)&&!g.canRecast(p,i))tip.hold(i)
     }
     b.onpointermove=e=>{
       if(e.pointerId!==aimOwner||tip.reading)return
@@ -721,7 +721,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   function describeControl(button){
     const rank=button.classList.contains('spell')?button.lastElementChild.textContent:''
-    const description=[button.dataset.blocked,rank].filter(Boolean).join(' · ')
+    const description=[button.dataset.blocked,rank,button.dataset.damage].filter(Boolean).join(' · ')
     if(description)button.setAttribute('aria-description',description)
     else button.removeAttribute('aria-description')
   }
@@ -755,7 +755,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     applyTouchLayout(touchNodes,layoutFor(settings.touchLayouts,orientation(),pick.id))
   }
   syncTouch()
-  const tip=skillTip(g,$('#dock'),skills,upgrades)
+  const tip=skillTip(g,$('#dock'),casts,upgrades,shadow)
   let bindings
   function syncButtons(){
     bindings=matchKeys(settings)
@@ -769,7 +769,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     ]){
       button.dataset.key=key
       button.setAttribute('aria-keyshortcuts',key)
-      button.title=key+' · '+title
+      if(button!==commonButton)button.title=key+' · '+title
     }
     skills.forEach((b,i)=>{
       const key=bindings.skills[i]
@@ -1137,7 +1137,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       b.classList.toggle('letter',b.firstChild.textContent===bindings.skills[i])
     })
     tip.update(now,desktop()&&aimOwner==null&&!contacts.size&&!dialog.open&&p.hp)
-    if(tip.reading){
+    if(aimOwner!=null&&tip.reading){
       g.input.cancel=true
       g.input.preview=g.input.castTarget=g.input.dashPath=g.input.collision=null
     }
@@ -1151,7 +1151,6 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       commonButton.classList.toggle('channel',!!p.teleport)
       if(commonButton.getAttribute('aria-label')!==name){
         commonButton.setAttribute('aria-label',name)
-        commonButton.title=bindings.common+' · '+name
       }
     }
     cooldownRing(commonButton,p.teleport?0:p.commonReady-g.time,p.commonDuration)
@@ -1163,7 +1162,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       commonButton.textContent=remaining>0?remaining:damage
       const name=p.jungle?'Smite Aura':'Smite'
       if(commonButton.getAttribute('aria-label')!==name)commonButton.setAttribute('aria-label',name)
-      commonButton.title=bindings.common+' · '+name+' · '+damage+' damage'+(preview?.target.hero?' · '+preview.target.hero.name:'')+(preview?.lethal?' · Lethal':'')
+      const detail=damage+' damage'+(preview?.target.hero?' · '+preview.target.hero.name:'')+(preview?.lethal?' · Lethal':'')
+      if(commonButton.dataset.damage!==detail){
+        commonButton.dataset.damage=detail
+        describeControl(commonButton)
+      }
       commonButton.classList.toggle('empowered',!!preview?.lethal)
     }else commonButton.textContent=p.teleport?'Cancel':remaining>0?remaining:spell.name
     commonButton.classList.toggle('cool',remaining>0&&!p.teleport)

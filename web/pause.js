@@ -11,11 +11,11 @@ import {xpNeeded,maxLevel} from './skill-order.js'
 import {guardSpeed} from './fountain.js'
 import {wingSpeed} from './garuda.js'
 import {enhancedHeal,enhancedDamage,punchInterval} from './devara.js'
-import {skillSummary,liveSkillRanks} from './skill-details.js'
+import {skillSummary,liveSkillRanks,commonSummary,shadowSummary} from './skill-details.js'
 import {rageAttack,chargeRange} from './dian-wei.js'
 import {sanctuaryStatus} from './sanctuary.js'
 import {armorAttack,armorBlock} from './kaizer.js'
-import {shadowCooldown,shadowInfo} from './gao.js'
+import {shadowInfo} from './gao.js'
 import {mechSpeed,repairAmount} from './liu-shan.js'
 import {earthShield,spinShield,spinSpeed} from './wuyan.js'
 import {matchFields,fillPreferences,readPreference} from './preferences.js'
@@ -60,10 +60,10 @@ function skillList(g,desktop){
   return [
     row(passiveIcon(h),'P',name,passive,description),
     ...skills,
-    ...(h.id===153?[row(skillIcon(h,3),desktop?'T':'IV','Shadow',shadowCooldown(p)+'s cooldown · '+state(p.shadowReady),shadowInfo,3)]:[]),
+    ...(h.id===153?[row(skillIcon(h,3),desktop?'T':'IV','Shadow',shadowSummary(g),shadowInfo,3)]:[]),
     ...(p.roam?.skill?[row(`<img src="assets/items/${p.roam.id}.png" alt="">`, '',p.roam.skill.name,
       (desktop?'Y · ':'')+state(g.time+roamCooldown(g,p))+' · Team cooldown',p.roam.skill.text)]:[]),
-    row(image('common-'+p.common),'',spell.name,spell.cd+'s cooldown · '+state(p.commonReady),spell.description),
+    row(image('common-'+p.common),'',spell.name,commonSummary(g),spell.description),
     row(image('recall'),'','Recall',recallDuration+'s channel',h.id===167?'Use Recall again to ride the Nimbus Cloud home. Movement, damage or another press interrupts flight.':'Stand still to return to base. Movement, combat or tapping again cancels.'),
     row(image('recovery'),'','Recovery',recoveryCooldown+'s cooldown · '+state(p.recoveryReady),'Restore health and mana over 5s. Incoming hits interrupt healing.')
   ].join('')

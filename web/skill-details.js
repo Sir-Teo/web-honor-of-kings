@@ -4,6 +4,7 @@ import {afterglowDamage,sunDamage} from './hou-yi.js'
 import {oakDamage,vaultDamage} from './consort-yu.js'
 import {windSpeed} from './traits.js'
 import {shadowDamage,shadowCooldown} from './gao.js'
+import {commonCooldown,smiteDamage} from './common.js'
 import {maxRank,maxLevel} from './skill-order.js'
 import {frostDamage,iceCapacity} from './zhaojun.js'
 import {bladeDamage,tempestDamage,armorAttack,armorBlock} from './kaizer.js'
@@ -84,6 +85,21 @@ export function skillDetails(p,i,t){
   if(h.id===106)detail.push(Math.round(qiaoDamage(p,i))+(i===1?' damage':' first hit'))
   if(h.id===109)detail.push(Math.round(dajiDamage(p,i))+(i===2?' damage per heart':' damage'))
   return detail
+}
+
+const readyState=(end,t)=>end>t?Math.ceil(end-t)+'s left':'Ready'
+
+export function commonSummary(g,damage){
+  const p=g.player
+  const detail=[+commonCooldown(p,g.time).toFixed(2)+'s cooldown']
+  if(p.common==='smite')detail.push(damage||smiteDamage(p)+' vs monsters')
+  detail.push(p.teleport?'Channeling':readyState(p.commonReady,g.time))
+  return detail.join(' · ')
+}
+
+export function shadowSummary(g){
+  const p=g.player
+  return 'Rank '+(1+p.ranks[2])+' · '+shadowCooldown(p)+'s cooldown · '+readyState(p.shadowReady,g.time)
 }
 
 // Both the pause menu and the desktop action bar use the current loadout.
