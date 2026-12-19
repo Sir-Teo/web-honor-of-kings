@@ -5555,6 +5555,122 @@
     "key": "b04fe881e23355ff",
     "sha256": "8ddb50945e130444dd56d0d54c8902881c8d969133d7bccd7b44d78986612f90"
   },
+  "echo/weapon/Mesh": {
+    "key": "b89ca528eaacaaca",
+    "sha256": "d0d266bae598701de209176c443b5ea0cc92461e90caff9de7ba100c21b639cc"
+  },
+  "echo/weapon/Material": {
+    "key": "cac544dad8aca694",
+    "sha256": "44b2ac9b639db3a1ada95ea2297a608598cfc0e828d661ac70b5eb7be25f7bd1"
+  },
+  "echo/weapon/Texture2D": {
+    "key": "8ab01125d8729158",
+    "sha256": "7b770a14ecbb07f17c211ffdb1001f07feaa41d993c08aa029931cedf60f4af5"
+  },
+  "echo/weapon/prefab": {
+    "key": "b5b0d01fc7a0d952",
+    "sha256": "fb12dbd49406b4e0cc74e280753e80a3358ed3a14a545cd67d612003a6a3cf82"
+  },
+  "echo/rise/Mesh": {
+    "key": "d72916dd25dc8804",
+    "sha256": "9e779a28fdf3c634aa0f093a990e2ae3be1daef0dc3fd1d70eed91dcae31a808"
+  },
+  "echo/rise/Material": {
+    "key": "912545a163dd5938",
+    "sha256": "01804817a4bec2a93c5655a3c95148991b4febe0bfc70e3c83d4196735ac6b06"
+  },
+  "echo/rise/Texture2D": {
+    "key": "4ad5c741d81f0d65",
+    "sha256": "8f702c8a505a61186216d735d3130f12279fa818f6da444159629d6506a98804"
+  },
+  "echo/rise/prefab": {
+    "key": "7097e5c22269d496",
+    "sha256": "ca724b769082e79e70b88afefd62ed4469a41e611ba19780295a5f2930babc4b"
+  },
+  "echo/rim/Mesh": {
+    "key": "2674e9e87438babc",
+    "sha256": "58b84b5064f86cdff65215745e6fac0b98b6fdf80d403712c80b8e8c305811c9"
+  },
+  "echo/rim/Material": {
+    "key": "3e4c7d876c035d51",
+    "sha256": "cff526d7d7a8a1544496876ac21b0d267b86ae7a19570330b2ad2905f0fdedf3"
+  },
+  "echo/rim/Texture2D": {
+    "key": "e9201bd31b3a78d0",
+    "sha256": "5e2970f3c81e380359affc35b6d5bebf41ac9f58a38f90c29fba5e6f6d124095"
+  },
+  "echo/rim/prefab": {
+    "key": "d99fe5fb6bbc7da0",
+    "sha256": "47d2172072666b621c1e717081fe9e8ebca81355185036165df066b0743e3108"
+  },
+  "echo/aura/Mesh": {
+    "key": "71ac529383557c6d",
+    "sha256": "c6944d06f61a14981bbdba7bd9211046c2eec76c86163535baf5998a2abd0ca7"
+  },
+  "echo/aura/Material": {
+    "key": "0e8b3b1e1c81f735",
+    "sha256": "7abe3e246207a589d8a2bde1b0091a5ae5db91b3e433e834cc84d818fcb22cc1"
+  },
+  "echo/aura/Texture2D": {
+    "key": "1399a7f9210bf35a",
+    "sha256": "3b2726884604e06e76233c288e3c32efe104ce6f64edab0b5b0ec85287068fbc"
+  },
+  "echo/aura/prefab": {
+    "key": "3ef85c9a6c5166f4",
+    "sha256": "a4f806ff956c4558430aa7e32e7afe939e380951e2676469912267c9c43827c3"
+  },
+  "echo/cracks/Mesh": {
+    "key": "9e9e9b32cc1158a9",
+    "sha256": "acc9b56ca59a811d6d1e96df69329437c6ae8e170bcfae6a8847e744d4ffea7b"
+  },
+  "echo/cracks/Material": {
+    "key": "9e21d79accaaf8ad",
+    "sha256": "3390028a02064f0a3fd1c85d45bdef2bac6454f98174aaa35b7852d39a9b0490"
+  },
+  "echo/cracks/Texture2D": {
+    "key": "5fc21d1fed990adb",
+    "sha256": "24b561b432e2c2c039627a9645b96d3ca87f34c9a3ebb9defcf3bd97b7b24bda"
+  },
+  "echo/cracks/prefab": {
+    "key": "240e5345f61327fc",
+    "sha256": "109379df659a03f2237d0dd5fe82a32ace1c139a92c056475550477c633ed172"
+  },
+  "echo/lightning/Mesh": {
+    "key": "fb6849d0c9efb59d",
+    "sha256": "3d4e40c0f859c97ad5368c4c6806a3c679c2ef27d11ba0fff212a32082d45f4d"
+  },
+  "echo/lightning/Material": {
+    "key": "2e13310dbc7a053f",
+    "sha256": "81dda9e003db8f31fdc11f63bf4838838e2c455e04b81cd545e5c3ec939da284"
+  },
+  "echo/lightning/Texture2D": {
+    "key": "d624ae97c4ad508a",
+    "sha256": "71502f1ea0e5a373c491903b7ee5a22bffa7d31feed285af9e6434c28267d7e7"
+  },
+  "echo/lightning/prefab": {
+    "key": "240e5345f61327fc",
+    "sha256": "109379df659a03f2237d0dd5fe82a32ace1c139a92c056475550477c633ed172"
+  },
+  "echo/spread/Mesh": {
+    "key": "ef2eaae45d6f38e2",
+    "sha256": "fdf920cf5336a38f952f37192eb7707b0dce65399de3a958ecc3b90e087c55a8"
+  },
+  "echo/spread/Material": {
+    "key": "c223528f5070c31c",
+    "sha256": "7ad2975c0388db17bee1047ced3ace081c34370a32465231d6cd92a144ca5628"
+  },
+  "echo/spread/Texture2D": {
+    "key": "c81539c7dafde00d",
+    "sha256": "e0051dded64c3a9757ba5b6815f2bd5ceff05c6e029e56108d4cb03606fb5327"
+  },
+  "echo/spread/prefab": {
+    "key": "240e5345f61327fc",
+    "sha256": "109379df659a03f2237d0dd5fe82a32ace1c139a92c056475550477c633ed172"
+  },
+  "echo-weapon.png": {
+    "key": "39007ed74b463f23",
+    "sha256": "20a7daa9bc02b876b16b064b9c3613d5fa39e046d80fe8e681987a2d5851a9b0"
+  },
   "overlord-buff/Mesh": {
     "key": "d755ac7aa5249174",
     "sha256": "3015b35d357a1b69525034b6acd4c573a29f2291b97d90dcf95d10964fb94173"
