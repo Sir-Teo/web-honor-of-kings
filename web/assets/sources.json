@@ -2779,6 +2779,38 @@
     "key": "9316cedd61050318",
     "sha256": "7da378861b10ecb2a62306064636db68838ab47903dc53096f996073d2653647"
   },
+  "float-text/incomingPhysical": {
+    "key": "4ecf7db49c74e8a2",
+    "sha256": "4e368866aa4c216b708c7c2f91dd2e31c310a6d7b8bfb5644f6a33d0c0db6389"
+  },
+  "float-text/incomingMagic": {
+    "key": "92b3db5040dc62c9",
+    "sha256": "4c780afa03fba092e15981e6e0a91c983711e6c0fad65b356be2264d27f925e1"
+  },
+  "float-text/physicalHeavyLeft": {
+    "key": "4ba85491f9fc211f",
+    "sha256": "c88ca1642add19c9d04e9a66e4323c5cde66bbc7cfe095627f8d3224d056ed7d"
+  },
+  "float-text/physicalHeavyRight": {
+    "key": "d4d30c09c6382d83",
+    "sha256": "3cbb937759fbf4971eb0c110705de947fd45f066e94e5d088b280a8b7106005c"
+  },
+  "float-text/magicHeavyLeft": {
+    "key": "107f4645c2aedde2",
+    "sha256": "ab0f5e3dc84ca73903f2a679f2bffa30fbfb01634a6889e34235d9f487cc3885"
+  },
+  "float-text/magicHeavyRight": {
+    "key": "cf99a22efd4f09f7",
+    "sha256": "efa8b30a070985f98877cc9ce74ef5bd4ef7c179509d9c4ed4659928a493dbe9"
+  },
+  "float-text/trueHeavyLeft": {
+    "key": "2b963ac599e9261c",
+    "sha256": "1da72c892943e30c6cc8cc8d1901791c39de93c0a258423f47fdb96dd4fcccf9"
+  },
+  "float-text/trueHeavyRight": {
+    "key": "d607eae1841908ec",
+    "sha256": "4fc64bf8598665aec140e53e3ffc07160de3f823925c8cb70b87742422a388be"
+  },
   "recall/column": {
     "key": "078b1139f5572693",
     "sha256": "7c84cda44f06a7bc148922862afa468f9c981b5857cbc022b9b50ac42c259b03"

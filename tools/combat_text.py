@@ -33,7 +33,11 @@ def export_combat_text():
         'magicCritRight':'e6c3118474bf2298','magicCritLeft':'3e514f0decd08afe',
         'trueCritRight':'27b3e60c1501c36d','trueCritLeft':'9a2be914481e9e16',
         'heal':'7cc5bc446e8845b8','gold':'8f03ba2d3db745ed',
-        'kill':'77c627c8c53c35f8','assist':'9316cedd61050318'
+        'kill':'77c627c8c53c35f8','assist':'9316cedd61050318',
+        'incomingPhysical':'4ecf7db49c74e8a2','incomingMagic':'92b3db5040dc62c9',
+        'physicalHeavyLeft':'4ba85491f9fc211f','physicalHeavyRight':'d4d30c09c6382d83',
+        'magicHeavyLeft':'107f4645c2aedde2','magicHeavyRight':'cf99a22efd4f09f7',
+        'trueHeavyLeft':'2b963ac599e9261c','trueHeavyRight':'d607eae1841908ec'
     }.items():
         # AnimationClip begins at 224 in these containers, versus 144 on heroes.
         clip=decode(source('float-text/'+name,key)[80:],{},ui=True)
@@ -48,8 +52,8 @@ def export_combat_text():
         rows=clip['rows']
         color='#'+''.join('%02x'%round(rows[0][k]*255) for k in (r,g,b))
         frames=[[round(row[k],3) for k in (pos,pos+1,scale,scale+1,a)] for row in rows]
-        # Immune_damage switches off the text object without fading its color.
-        if name.startswith('immune'):
+        # Respect the authored activation keys as well as font opacity.
+        if name.startswith('immune') or 'Heavy' in name:
             active=offsets[641021384,2086281974]
             for frame,row in zip(frames,rows):
                 if row[active]<.5:frame[4]=0
