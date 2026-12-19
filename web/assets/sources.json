@@ -3159,6 +3159,18 @@
     "key": "cfe6ab897d92176e",
     "sha256": "a046141432acd307039eaace41a4f1c14edd0d671d76be998109cae51645ec97"
   },
+  "status/red/motion": {
+    "key": "d21de53940964763",
+    "sha256": "74f7e86ce96156938ec6f80bb5df585307f7a1f6c6270edaf9386124f04e37fb"
+  },
+  "status/purple/motion": {
+    "key": "7c7a7c7d6e074900",
+    "sha256": "363ad8ce82bad40b342673a901fc78cd684b6014452587d215d582a187674563"
+  },
+  "status/gold/motion": {
+    "key": "f7b391f94547cfd4",
+    "sha256": "822608831a32a38454f7a7d74c6e44cf5cc1e2a00944fdccb9029cabb1a373bd"
+  },
   "luban/grenade/Mesh": {
     "key": "d79c943ba50f55b2",
     "sha256": "595711ccd3ad0b81c6539ab42d412b6d3152ee585f3f62c4c511be83d640b7fa"

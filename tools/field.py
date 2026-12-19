@@ -30,6 +30,7 @@ from buff_spells import export_buff_spells
 from portal_effects import export_portal
 from sanctuary_effects import export_sanctuary
 from shield_effects import export_shields
+from status_motion import export_status_motion
 from combat_text import export_combat_text
 from UnityPy.export.Texture2DConverter import astc
 from export import mesh
@@ -52,6 +53,7 @@ def export_field():
     export_portal()
     export_sanctuary()
     export_shields()
+    export_status_motion()
     export_luban()
     export_winter()
     export_bow()
