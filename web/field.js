@@ -79,7 +79,7 @@ import {splitFan,vortexBlade} from './fan.js'
 import {repairRate,repairing,shotMultiplier,incomingDefense,defenseLight,defenseWarning} from './structures.js'
 import {lightBody,shadowStage} from './lighting.js'
 import {landing} from './lu-bu.js'
-import {waveTypes,laneClips,laneAction} from './waves.js'
+import {waveTypes,laneClips,laneAction,laneStride} from './waves.js'
 import {flashEffects} from './flash-effects.js'
 import {smiteEffects} from './smite-effects.js'
 import {buffEffects} from './buff-effects.js'
@@ -741,11 +741,18 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       if(u.skin){
         const name=laneAction(u,t,m.clips),clip=m.clips[name]
         if(m.last!==name){m.last=name;m.since=t}
-        const length=(clip.rows.length-1)/clip.rate
-        const swing=name.startsWith('Atk')
-        const age=swing?length*(t-u.attackAt)/(u.next-u.attackAt):
-          name==='Born'?length*(t-u.spawnedAt)/1.2:t-m.since
-        animate(m,clip,age,false,swing||name==='Born')
+        if(u.squad&&(name==='Run'||name==='Run2')){
+          const {seconds,weight,fastSeconds}=laneStride(u,m.clips)
+          m.rotation.y=u.runYaw??m.rotation.y
+          if(weight<1)animate(m,m.clips.Run,seconds)
+          if(weight>0)animate(m,m.clips.Run2,fastSeconds,false,false,weight)
+        }else{
+          const length=(clip.rows.length-1)/clip.rate
+          const swing=name.startsWith('Atk')
+          const age=swing?length*(t-u.attackAt)/(u.next-u.attackAt):
+            name==='Born'?length*(t-u.spawnedAt)/1.2:t-m.since
+          animate(m,clip,age,false,swing||name==='Born')
+        }
         hitReaction(m,u,t,reduced.matches)
         continue
       }

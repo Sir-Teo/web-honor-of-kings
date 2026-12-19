@@ -21,6 +21,7 @@ async function run(){
         const response=await route.fetch()
         const body=(await response.text()).replace('for(const drop of game.dew){',`
           window.pose=window.wave?.map(u=>(flat?flat.actors.drawn.has(u):models.get(u)?.visible)&&models.get(u)?.last)
+          window.retired=window.previous?.every(u=>!models.has(u))
           window.clock=t
           for(const drop of game.dew){`)
         await route.fulfill({response,body})
@@ -39,20 +40,36 @@ async function run(){
           window.step=to=>{
             Object.assign(this.player,this.player.spawn)
             while(this.time<to)tick.call(this,1/30)
-            Object.assign(this.player,{x:center.x-3,y:center.y+3})
+            Object.assign(this.player,{x:center.x-3,y:center.y-3})
+            window.wave=this.units.filter(u=>u.squad&&u.lane===lane)
           }
           step(lane===1?23:27.6)
-          window.wave=this.units.filter(u=>u.squad&&u.lane===lane)
         }
       },lane)
       await press('.confirm button')
       await p.waitForFunction(()=>window.pose?.length===6&&pose.every(a=>a==='Run'))
       await p.evaluate(t=>step(t),[29.55,24.8,29.3][lane])
+      const hudReady=()=>p.waitForFunction(()=>document.querySelector('#score time')?.textContent===
+        [Math.floor(g.time/60),Math.floor(g.time%60)].map(n=>String(n).padStart(2,'0')).join(':'))
       await p.waitForFunction(()=>clock===g.time&&pose.every(Boolean))
+      await hudReady()
       assert.ok(await p.evaluate(()=>pose.filter(a=>a==='Atk1').length>=2))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/march'+width+'.jpg'})
+      for(const [start,delay] of [[835,lane===1?11.5:15.4],[1099,lane===1?10.3:13.7]]){
+        await p.evaluate(([start,delay])=>{
+          window.previous=wave
+          for(const u of g.units)if(u.squad)u.hp=0
+          g.shots=[]
+          g.time=g.wave=start
+          step(start+delay)
+        },[start,delay])
+        await p.waitForFunction(()=>clock===g.time&&retired&&pose.length===6&&pose.every(a=>a==='Run2'))
+        await hudReady()
+        assert.equal(await p.evaluate(()=>wave.filter(u=>u.siege&&u.runDistance>0).length),2)
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/march'+width+'-'+start+'.jpg'})
+      }
       assert.deepEqual(errors,[])
-      console.log(width,height,flat?'Canvas':'WebGL',lane,'both waves march and engage OK')
+      console.log(width,height,flat?'Canvas':'WebGL',lane,'opening clash and accelerated cannon waves OK')
       await p.close()
     }
   }finally{await browser.close()}

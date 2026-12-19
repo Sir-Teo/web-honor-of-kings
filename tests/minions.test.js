@@ -229,3 +229,37 @@ test('Objectives offers the closest visible enemy per lane and respects signal c
   near.hp=far.hp=0
   assert.equal(clearReport(g),'')
 })
+
+import {marchSpeed,laneStride} from '../web/waves.js'
+
+test('all 14 walking rigs keep their run phase when slowed, displaced or changing speed',()=>{
+  const g=new Match(heroes[0])
+  const east={x:1,y:0}
+  for(const type of waveTypes)for(const team of [0,1]){
+    const id=type+team
+    const clips=Object.fromEntries(laneClips(id).filter(k=>k.startsWith('Run')).map(k=>
+      [k,JSON.parse(readFileSync('web/assets/'+id+'-'+k.toLowerCase()+'.json'))]))
+    const lane=team?1:2
+    const u=Object.assign(g.add(team,'minion',{x:50,y:50},100,60,3),{squad:{},skin:id,lane,speed:marchSpeed(lane,0)})
+    g.walk(u,east,.1)
+    const {seconds,weight}=laneStride(u,clips)
+    assert.ok(Math.abs(seconds-.1*(lane===1?1:1.1))<1e-8)
+    assert.equal(weight,0)
+    u.slow=1
+    g.walk(u,east,.1)
+    const slower=laneStride(u,clips)
+    assert.ok(Math.abs(slower.seconds-seconds*1.55)<1e-8)
+    u.x+=5
+    assert.deepEqual(laneStride(u,clips),slower)
+    for(const [at,mix] of [[840,.5],[1080,1]]){
+      u.speed=marchSpeed(lane,at)
+      const stride=laneStride(u,clips)
+      assert.equal(stride.seconds,slower.seconds)
+      if(clips.Run2){
+        assert.ok(Math.abs(stride.weight-mix)<1e-8)
+        const phase=(clip,age)=>age*clip.rate/(clip.rows.length-1)
+        assert.ok(Math.abs(phase(clips.Run2,stride.fastSeconds)-phase(clips.Run,stride.seconds))<1e-8)
+      }else assert.equal(stride.weight,0)
+    }
+  }
+})

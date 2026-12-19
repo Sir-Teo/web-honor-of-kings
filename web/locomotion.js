@@ -10,8 +10,9 @@ export function walkGround(u,v,distance){
     if(open(u.x,u.y))u.skyLanding={x:u.x,y:u.y}
   }else travel(u,v,distance)
   const moved=Math.hypot(u.x-x,u.y-y)
-  u.moving=!u.hero||moved>0
-  if(u.hero&&moved){
+  const walking=u.hero||u.squad
+  u.moving=!walking||moved>0
+  if(walking&&moved){
     u.runDistance=(u.runDistance||0)+moved
     u.runYaw=Math.atan2(u.x-x,u.y-y)
   }

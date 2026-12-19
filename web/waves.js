@@ -20,6 +20,18 @@ export function marchSpeed(lane,time){
   return lane===1?3.5+progress:(385+110*progress)/100
 }
 
+// Use distance for the feet and wheels. Both takes cover one cycle but
+// have different frame counts, so sample them at the same fraction of a turn.
+export function laneStride(u,clips){
+  const seconds=(u.runDistance||0)/marchSpeed(1,0)
+  const normal=clips.Run,fast=clips.Run2
+  const period=(normal.rows.length-1)/normal.rate
+  const phase=(seconds%period)/period
+  const base=marchSpeed(u.lane,0)
+  const weight=fast?Math.min(1,Math.max(0,(u.speed-base)/(marchSpeed(u.lane,1080)-base))):0
+  return {seconds,weight,fastSeconds:fast?phase*(fast.rows.length-1)/fast.rate:0}
+}
+
 // Reuse the ordinary lane acquisition distance. Refresh on each basic attack.
 const laneRadius=8
 export function provokeWave(g,attacker,victim){
