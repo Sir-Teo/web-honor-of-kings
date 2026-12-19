@@ -1,3 +1,4 @@
+import {rangedHeight} from './ranged.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {shape} from './aim.js'
@@ -21,6 +22,13 @@ export async function flameModels(scene,game){
   const up=new T.Vector3(0,1,0),direction=new T.Vector3()
   return (hidden,visible)=>{
     const t=game.time,team=game.player.team
+    for(const shot of game.shots){
+      if(shot.launch||shot.u.hero?.id!==142||!visible(shot)||!inSight(game,shot,team))continue
+      const ball=balls.take()
+      ball.position.set(shot.x,rangedHeight(shot),shot.y)
+      ball.rotation.set(0,Math.atan2(shot.v.x-shot.x,shot.v.y-shot.y),t*11,'YXZ')
+      ball.scale.setScalar(2.8)
+    }
     for(const p of game.fireballs){
       if(t<p.release||!visible(p)||!inSight(game,p,team))continue
       const ball=balls.take()

@@ -1,3 +1,4 @@
+from ranged import export_ranged
 from lane_shots import export_lane_shots
 from angela import export_flames
 from garuda import export_feathers
@@ -25,6 +26,7 @@ def export_field():
     export_bow()
     export_flames()
     export_lane_shots()
+    export_ranged()
     export_overlord_buff()
     export_feathers()
     # ChooseBranch map and selected, allied and enemy lane markers.

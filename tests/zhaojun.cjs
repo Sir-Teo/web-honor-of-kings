@@ -55,7 +55,7 @@ async function main(){
       await p.evaluate(()=>{
         game.player.busy=0
         game.attack(game.player,target)
-        step(2)
+        step(4)
       })
       await p.waitForFunction(()=>countIce('fangpian_van_03')===3)
       await snap('attack')

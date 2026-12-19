@@ -60,3 +60,17 @@ test('stuns, deaths and respawns cancel pending volleys but never recall release
     assert.equal(g.shots.length,0)
   }
 })
+
+test('ranged meshes have valid geometry and traceable APK prefab, material and texture references',()=>{
+  const json=name=>JSON.parse(readFileSync('web/assets/'+name+'.json'))
+  const sources=json('sources'),models=json('ranged')
+  assert.deepEqual(Object.keys(models).sort(),['bullet','heart','note','time'])
+  for(const [key,model] of Object.entries(models)){
+    for(const role of ['prefab','Mesh','Material','Texture2D'])
+      assert.match(sources['ranged/'+key+'/'+role].sha256,/^[0-9a-f]{64}$/)
+    const n=model.position.length/3
+    assert.ok(n>=4&&model.uv.length===2*n&&model.index.length%3===0)
+    assert.ok(model.index.every(i=>Number.isInteger(i)&&i>=0&&i<n))
+    assert.ok([...model.position,...model.uv].every(Number.isFinite))
+  }
+})

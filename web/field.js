@@ -1,3 +1,4 @@
+import {rangedEffects} from './ranged-effects.js'
 import {rangedHeight} from './ranged.js'
 import {laneShots} from './lane-shots.js'
 import {overlordEffect} from './overlord-effect.js'
@@ -80,7 +81,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
   const [map,drawHealth,arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),winter&&tex('frost'),winter&&glowSheet('snow'),combatText()])
-  let renderer,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots
+  let renderer,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const active=game.heroes.map(u=>u.hero)
@@ -152,6 +153,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     const jobs=[
       ...[...waveTypes.flatMap(type=>[type+0,type+1]),'vanguard','tempest'].map(prepareMinions),
       landscape(scene,map),
+      rangedEffects(scene,game,camera).then(draw=>drawRanged=draw),
       laneShots(scene,game).then(draw=>drawLaneShots=draw),
       tex('luban-glow').then(map=>{
         const flare=new T.Mesh(new T.PlaneGeometry(),new T.MeshBasicMaterial({
@@ -587,6 +589,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       drawWinter?.(hidden,visible)
       drawBow?.(visible)
       drawLaneShots?.(visible)
+      drawRanged?.(visible,aspect)
       drawGaruda?.(hidden,visible)
       drawOverlord(hidden,visible)
       drawFire?.(hidden,visible)
@@ -1109,7 +1112,24 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         drawShaft(shot,shot.v.x-shot.x,shot.v.y-shot.y,s*(shot.secondary?.65:.95),shot.enhanced,rangedHeight(shot))
         continue
       }
-      ctx.beginPath();ctx.arc(...screen(shot,rangedHeight(shot)),4,0,7);ctx.fillStyle=colors[shot.u.team]||"#ffd982";ctx.fill()
+      const id=shot.u.hero?.id
+      if(drawRanged&&[109,184,118,112].includes(id)||drawFire&&id===142)continue
+      const point=screen(shot,rangedHeight(shot))
+      if(id===106){
+        if(meteor.naturalWidth)ctx.drawImage(meteor,point[0]-s,point[1]-s,s*2,s*2)
+        petal(...point,shot.u.swing,.85*s,t*9)
+        continue
+      }
+      if(id===109||id===184){
+        const image=id===109?hearts[2]:note
+        if(image?.naturalWidth)ctx.drawImage(image,point[0]-s,point[1]-s,2*s,2*s)
+        continue
+      }
+      if(id===112||id===118||id===142||id===152){
+        drawShaft(shot,shot.v.x-shot.x,shot.v.y-shot.y,s,false,rangedHeight(shot))
+        continue
+      }
+      ctx.beginPath();ctx.arc(...point,4,0,7);ctx.fillStyle=colors[shot.u.team]||"#ffd982";ctx.fill()
     }
     drawNumbers(ctx,game,screen,bars,w,h,s)
     if(player.oak){

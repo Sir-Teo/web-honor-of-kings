@@ -1,0 +1,46 @@
+import * as T from './lib/three.module.min.js'
+import {effectPool} from './effect-pool.js'
+import {rangedHeight} from './ranged.js'
+import {inSight} from './vision.js'
+
+// Pair the prefab geometry with visually matching textures from the APK.
+const parts={
+  109:['heart','soul-blast'],184:['note','earworm'],
+  118:['time','lane-blue'],112:['bullet','lane-red']
+}
+export async function rangedEffects(scene,game,camera){
+  const ids=game.heroes.map(u=>u.hero.id).filter(id=>parts[id])
+  if(!ids.length)return null
+  const loader=new T.TextureLoader(),pools={}
+  const data=await fetch('assets/ranged.json').then(r=>r.json())
+  await Promise.all(ids.map(async id=>{
+    const [key,texture]=parts[id]
+    const map=await loader.loadAsync('assets/'+texture+'.png')
+    pools[id]=effectPool(scene,data[key],map,id===109?{transparent:false,depthWrite:true}:{blending:T.AdditiveBlending})
+  }))
+  const axis=new T.Vector3(1,0,0),dir=new T.Vector3()
+  return (visible,aspect)=>{
+    for(const shot of game.shots){
+      const id=shot.u.hero?.id
+      if(!pools[id]||shot.launch||!visible(shot)||!inSight(game,shot,game.player.team))continue
+      const mesh=pools[id].take(),dx=shot.v.x-shot.x,dz=shot.v.y-shot.y
+      mesh.position.set(shot.x,rangedHeight(shot),shot.y)
+      if(id===112){
+        // Crossed streaks run along the local X axis.
+        mesh.quaternion.setFromUnitVectors(axis,dir.set(dx,0,dz).normalize())
+        mesh.scale.setScalar(.13)
+      }else{
+        mesh.quaternion.copy(camera.quaternion)
+        if(id===118){
+          mesh.rotateZ(Math.atan2(-dz*aspect,dx))
+          mesh.scale.set(46,3.6,1)
+        }else{
+          mesh.rotateZ(id===109?.28*Math.sin(game.time*18):game.time*9)
+          mesh.rotateX(id===109?-Math.PI/2:Math.PI/2)
+          mesh.scale.setScalar(id===109?3.5:1.6)
+        }
+      }
+    }
+    for(const pool of Object.values(pools))pool.finish()
+  }
+}
