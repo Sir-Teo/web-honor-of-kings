@@ -2,7 +2,7 @@ import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
 
-export async function mechEffects(scene,game){
+export async function mechPools(scene){
   const loader=new T.TextureLoader()
   const [data,light,ring,impact,trail]=await Promise.all([
     fetch('assets/liu-shan.json').then(r=>r.json()),
@@ -12,6 +12,11 @@ export async function mechEffects(scene,game){
   for(const [name,map] of Object.entries({charge:light,warning:ring,ground:impact,claw:trail,spin:light,rim:light})){
     pools[name]=effectPool(scene,data[name],map,{blending:T.AdditiveBlending})
   }
+  return pools
+}
+
+export async function mechEffects(scene,game){
+  const pools=await mechPools(scene)
   function place(name,p,y,yaw,size,opacity){
     const m=pools[name].take(opacity)
     m.position.set(p.x,y,p.y)

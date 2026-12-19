@@ -2,7 +2,7 @@ import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
 
-export async function dajiSpells(scene,game,camera){
+export async function dajiPools(scene){
   const loader=new T.TextureLoader()
   const [data,heart,blast,charm]=await Promise.all([
     fetch('assets/daji.json').then(r=>r.json()),
@@ -18,6 +18,11 @@ export async function dajiSpells(scene,game,camera){
     pools[name]=effectPool(scene,data[name],map,map===pink?
       {transparent:false,depthWrite:true}:{blending:T.AdditiveBlending})
   }
+  return pools
+}
+
+export async function dajiSpells(scene,game,camera){
+  const pools=await dajiPools(scene)
   function place(name,p,y,yaw,size,opacity){
     const mesh=pools[name].take(opacity)
     mesh.position.set(p.x,y,p.y)

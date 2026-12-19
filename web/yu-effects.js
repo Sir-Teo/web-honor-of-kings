@@ -3,7 +3,7 @@ import {effectPool} from './effect-pool.js'
 import {rangedHeight} from './ranged.js'
 import {inSight} from './vision.js'
 
-export async function yuEffects(scene,game){
+export async function yuPools(scene){
   const loader=new T.TextureLoader()
   const [data,arrow,light,glow,trail]=await Promise.all([
     fetch('assets/consort-yu.json').then(r=>r.json()),
@@ -13,6 +13,11 @@ export async function yuEffects(scene,game){
   for(const [name,map] of Object.entries({bolt:arrow,glow,wake:light,winds:light,gust:trail,vault:trail,landing:light,hit:light})){
     pools[name]=effectPool(scene,data[name],map,{color:0x93ffac,blending:T.AdditiveBlending})
   }
+  return pools
+}
+
+export async function yuEffects(scene,game){
+  const pools=await yuPools(scene)
   function place(name,p,height,yaw,size,opacity,pitch=-Math.PI/2){
     const m=pools[name].take(opacity)
     m.position.set(p.x,height,p.y)
