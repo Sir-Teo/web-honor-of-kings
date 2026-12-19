@@ -138,7 +138,7 @@ export function claimBoss(g,u,b){
   }
   if(!tyrant){
     g.vanguards[u.team]=2
-    if(b.dark&&u.hero)u.summonUntil=g.time+60
+    if(b.dark&&u.hero){u.summonAt=g.time;u.summonUntil=g.time+60}
   }
   g.notice((u.team?'Red':'Blue')+' defeated '+bossName(b)+(tyrant?' · Reign':' · 2 Vanguard waves'))
 }

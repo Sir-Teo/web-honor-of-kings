@@ -12,6 +12,7 @@ function setup(team=0){
   assert.equal(summon(g,u,1),false)
   g.hurt(u,b,b.max*2)
   assert.equal(g.vanguards[team],2)
+  assert.equal(u.summonAt,g.time)
   assert.equal(u.summonUntil,g.time+60)
   return {g,u}
 }

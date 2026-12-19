@@ -1,3 +1,4 @@
+import {overlordEffect} from './overlord-effect.js'
 import {garudaEffects} from './garuda-effects.js'
 import {bowEffects} from './bow-effects.js'
 import {winterEffects} from './winter-effects.js'
@@ -119,6 +120,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   dew.src='assets/skills/dew.png'
   const radar=minimap(mini,map.image,game,portraits)
   const hidden=new Set()
+  const drawOverlord=overlordEffect(scene,game)
   const pools={}
   async function prepareMinions(id){
     const rig=id==='tempest'?'vanguard':id
@@ -572,6 +574,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       drawWinter?.(hidden,visible)
       drawBow?.(visible)
       drawGaruda?.(hidden,visible)
+      drawOverlord(hidden,visible)
       renderer.render(scene,camera)
       if(ending!=null)return
     }else{

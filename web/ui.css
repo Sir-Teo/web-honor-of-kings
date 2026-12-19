@@ -961,7 +961,13 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
   .battle #buffs{top:calc(clamp(95px,18vw,220px) + 7px);left:70%;flex-direction:column;align-items:center;max-width:26%}
   .battle #buffs span{font-size:11px;padding:3px 4px}
   .battle #portal{top:calc(clamp(95px,18vw,220px) + 8px)}
-  .battle:has(#portal:not([hidden])) #buffs,.battle:has(#summon:not([hidden])) #buffs{top:32%;left:50%}
+  .battle:has(#portal:not([hidden])) #buffs{top:32%;left:50%}
+  .battle:has(#summon:not([hidden])) #buffs{
+    top:calc(clamp(95px,18vw,220px) + 58px);left:1%;transform:none;align-items:start;max-width:30%
+  }
+  .battle #summon:not([hidden])~#status{
+    top:54%;width:94%;padding:.4em;white-space:normal
+  }
   #allies .watching span{bottom:38%}
 }
 @media(orientation:landscape) and (max-width:760px){
