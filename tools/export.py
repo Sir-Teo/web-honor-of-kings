@@ -111,14 +111,14 @@ def detail_skin(hero,nodes,m,h,indices):
     return palette,indices
 
 def mesh(name,key,hero,detail=False):
-    nodes,skins=rig(source(str(hero)+"-rig",prefabs[hero]))
+    prefab=source(str(hero)+"-rig",prefabs[hero])
+    nodes,skins=rig(prefab)
     parts=[]
     for obj in UnityPy.load(source(name,key)).objects:
         if obj.type.name!='Mesh':continue
         m=obj.read()
         # The prefab leaves the alternate torso inactive.
         if hero=='vanguard' and 'ShenTi' in m.m_Name:continue
-        if hero=='storm' and '_Vfx' in m.m_Name:continue
         # The Falcon's detached coin is a separate effect.
         if hero=='falcon' and m.m_Name=='JinBi_Mid':continue
         # Buff death effects use a separate material from the body.
@@ -151,6 +151,9 @@ def mesh(name,key,hero,detail=False):
                           joints=pack(h.m_BoneIndices),bind=[[getattr(b,f'e{i}{j}') for i in range(4) for j in range(4)] for b in m.m_BindPose],position=pack(h.m_Vertices),uv=pack(h.m_UV0),index=indices))
         if h.m_Normals:
             parts[-1]['normal']=b64encode(normals).decode('ascii')
+        if hero=='storm' and '_Vfx' in m.m_Name:
+            from storm_effects import storm_effect
+            parts[-1]['stormEffect']=storm_effect(source,prefab,obj,h.m_Colors)
         print(m.m_Name,len(h.m_Vertices),len(indices)//3,[(round(min(v),2),round(max(v),2)) for v in zip(*h.m_Vertices)])
     assert parts
     clips={} if detail else json.loads(Path('tools/clips.json').read_text())[str(hero)]
