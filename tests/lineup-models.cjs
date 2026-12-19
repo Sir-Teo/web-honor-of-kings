@@ -16,8 +16,23 @@ async function run(){
       const renderer=new T.WebGLRenderer({antialias:true})
       const stage=lineupStage(renderer)
       document.body.innerHTML='<div id="gallery" style="display:grid;grid-template-columns:repeat(5,1fr);background:#142139;color:white"></div>'
-      for(const h of heroes.filter(h=>!cardArt(h))){
+      function checkNormals(body,name){
+        body.traverse(m=>{
+          if(!m.isSkinnedMesh)return
+          const {normal,position}=m.geometry.attributes
+          if(!(normal?.array instanceof Int8Array)||!normal.normalized||normal.count!==position.count)
+            throw Error('Missing packed normals on '+name)
+          const v=new T.Vector3()
+          for(let i=0;i<normal.count;i++){
+            if(Math.abs(v.fromBufferAttribute(normal,i).length()-1)>.008)throw Error('Invalid normal on '+name)
+          }
+        })
+      }
+      for(const h of heroes){
         const body=await loadBody(h.id)
+        checkNormals(body,h.name)
+        if([537,538].includes(h.id))checkNormals(await loadBody(h.id,true),h.name)
+        if(cardArt(h))continue
         body.scale.multiplyScalar(1.25)
         body.clips={Idle:await motion(h.id,'Idle')}
         lightBody(body,'standard')

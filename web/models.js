@@ -54,6 +54,10 @@ function instantiate(nodes,parts,map,suit,wings){
   for(const part of parts) {
     const g = new T.BufferGeometry()
     g.setAttribute('position',new T.Float32BufferAttribute(part.position,3))
+    if(part.normal){
+      const normals=Int8Array.from(atob(part.normal),c=>c.charCodeAt(0))
+      g.setAttribute('normal',new T.BufferAttribute(normals,3,true))
+    }
     g.setAttribute('uv',new T.Float32BufferAttribute(part.uv,2))
     g.setAttribute('skinWeight',new T.Float32BufferAttribute(part.weights,4))
     g.setAttribute('skinIndex',new T.Uint16BufferAttribute(part.joints,4))

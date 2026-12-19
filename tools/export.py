@@ -1,4 +1,5 @@
 """Export APK textures and compressed meshes into the web client."""
+from base64 import b64encode
 from motion import decode,paths
 from zlib import crc32
 from rig import rig,prefabs
@@ -87,7 +88,7 @@ def detail_skin(hero,nodes,m,h,indices):
         assert all(len({valid[i] for i in indices[n:n+3]})==1 for n in range(0,len(indices),3))
         remap={i:j for j,i in enumerate(k for k,keep in enumerate(valid) if keep)}
         indices=[remap[i] for i in indices if valid[i]]
-        for attr in ('m_Vertices','m_UV0','m_BoneIndices','m_BoneWeights'):
+        for attr in ('m_Vertices','m_Normals','m_UV0','m_BoneIndices','m_BoneWeights'):
             rows=getattr(h,attr)
             setattr(h,attr,[rows[i] for i in remap])
         kept=[i for i,b in enumerate(palette) if b]
@@ -116,8 +117,18 @@ def mesh(name,key,hero,detail=False):
         if detail:
             skins[obj.path_id],indices=detail_skin(hero,nodes,m,h,indices)
         assert len(h.m_Vertices)==len(h.m_UV0) and max(indices)<len(h.m_Vertices)
+        # Preserve the authored normals across UV seams. Signed normalized
+        # bytes feed WebGL directly, with four base64 characters per vertex.
+        if h.m_Normals:
+            assert len(h.m_Normals)==len(h.m_Vertices)
+            assert all(.99<sum(v*v for v in row)<1.01 for row in h.m_Normals)
+            normals=bytes(round(x*127)&255 for row in h.m_Normals for x in row)
+        else:
+            assert hero in ('crystal0','crystal1')
         parts.append(dict(name=m.m_Name,bones=skins[obj.path_id],weights=pack(h.m_BoneWeights),
                           joints=pack(h.m_BoneIndices),bind=[[getattr(b,f'e{i}{j}') for i in range(4) for j in range(4)] for b in m.m_BindPose],position=pack(h.m_Vertices),uv=pack(h.m_UV0),index=indices))
+        if h.m_Normals:
+            parts[-1]['normal']=b64encode(normals).decode('ascii')
         print(m.m_Name,len(h.m_Vertices),len(indices)//3,[(round(min(v),2),round(max(v),2)) for v in zip(*h.m_Vertices)])
     assert parts
     clips={} if detail else json.loads(Path('tools/clips.json').read_text())[str(hero)]
