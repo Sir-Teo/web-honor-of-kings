@@ -10,7 +10,6 @@ import {songEffects} from './song-effects.js'
 import {earwormTarget,tuneTarget} from './cai-yan.js'
 import {timeEffects} from './time-effects.js'
 import {timePreview} from './sun-bin.js'
-import {strikePath} from './gao.js'
 import {gaoEffects} from './gao-effects.js'
 import {dianEffects} from './dian-effects.js'
 import {halberdEffects} from './halberd-effects.js'
@@ -65,7 +64,7 @@ import {healingEffects,pulseVisible} from './healing-effects.js'
 import {healTargets,smiteTarget,areaTargets,disruptTarget,executeMarker} from './common.js'
 import {spearCount,spearForms} from './ying.js'
 import {oakTargets} from './consort-yu.js'
-import {chargeInRange,chargeReach} from './arthur.js'
+import {chargeReach} from './arthur.js'
 import {indicators,shape,burst} from './aim.js'
 import {minimap} from './minimap.js'
 import {drawEdges,edgeEnemies} from './enemy-edge.js'
@@ -1442,8 +1441,16 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         const target=smiteTarget(game,player,game.input.autoAim?null:aim)
         if(target)ring(...screen(target),1.85*s,'#ffda72',3)
       }
-      if(player.hero.id===166&&spec===shape(player.hero,0)&&(game.input.autoAim||chargeInRange(game,player)))
-        spec={kind:'self',reach:chargeReach}
+      const path=game.input.dashPath
+      if(path){
+        const length=Math.hypot(path.end.x-player.x,path.end.y-player.y)
+        spec={...spec,landing:path.end}
+        if(spec.kind==='dash'||path.v){
+          spec.reach=length
+          if(length)direction={x:(path.end.x-player.x)/length,y:(path.end.y-player.y)/length}
+        }
+        if(path.victim)ring(...screen(path.victim),s*(path.victim.hero?1.65:1.25),'#ffda72',3)
+      }else if(player.hero.id===166&&spec===shape(player.hero,0))spec={kind:'self',reach:chargeReach}
       if(player.hero.id===114){
         const slot=spec===shape(player.hero,1)?1:spec===shape(player.hero,2)?2:0
         if(slot)for(const e of mechTargets(game,player,slot,aim)){
@@ -1476,11 +1483,6 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
           drawAim(ctx,screen(impact.center),s,aspect,{kind:'self',reach:impact.radius},null,impact.center)
           if(impact.target)ring(...screen(impact.target),1.65*s,'#ffda72',3)
         }
-      }
-      if(player.hero.id===153&&spec===shape(player.hero,2)){
-        const path=strikePath(player,aim,spec.reach)
-        spec={...spec,reach:path.left}
-        direction=path.v
       }
       if(player.hero.id===174&&spec===shape(player.hero,2)){
         const e=game.input.castTarget

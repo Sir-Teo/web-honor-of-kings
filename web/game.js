@@ -1,3 +1,4 @@
+import {directionalDash} from './dash.js'
 import {recoverSwing} from './attack-motion.js'
 import {controlLock} from './control.js'
 import {acoustics,contact,skillContact} from './impact-audio.js'
@@ -993,6 +994,10 @@ export class Match{
   resolveCast(u,i,aim=null,portrait=null){
     const t=this.time,id=u.hero.id
     if(portrait&&(u!==this.player||!this.portraitVisible(portrait)))return {error:'Target unavailable'}
+    if(u===this.player&&!aim&&!portrait&&this.settings.dashAim==='move'&&directionalDash(u,i,t)){
+      const move=this.input.move
+      if(move.x||move.y)aim=unit(move.x,move.y)
+    }
     const chosen=u===this.player?(portrait||this.lockedHero()):null
     const direct=(id===129&&i===2)||(id===109&&i===1)||(id===174&&i===2)||(id===166&&i===2)
     const useLock=chosen&&direct&&(portrait||!aim||id!==166&&id!==129)

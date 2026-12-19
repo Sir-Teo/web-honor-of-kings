@@ -64,6 +64,7 @@ export function indicators(){
       image('zone',x-extent,y-extent,2*extent,2*extent)
     }
     const r=reach(spec,aim),w=spec.width
+    if(spec.landing)zone(spec.landing.x-player.x,spec.landing.y-player.y,1.2)
     if(spec===common.flash){
       const dest=flashLanding(player,aim)
       if(dest){

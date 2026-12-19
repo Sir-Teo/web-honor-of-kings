@@ -21,6 +21,10 @@ export const matchFields=`
       <small class="chaseHelp">Press Q, E, R or G to cast at the cursor. Hold Shift first to preview. Charged skills still cast on release.</small>
       <div class="wheelSettings"></div>
       <label>Drag past wheel to cancel<input type="checkbox" name="edgeCancel"></label>
+      <label>Dash direction<select name="dashAim">
+        <option value="target">Enemy target</option><option value="move">Movement</option>
+      </select></label>
+      <small class="chaseHelp">Movement follows the joystick or WASD on tap. Aim manually to override.</small>
       <label>Follow skill aim<input type="checkbox" name="followSkills"></label>
       <label>Game audio<input type="checkbox" name="sound"></label>
       <label>Hero voices<input type="checkbox" name="voices"></label>

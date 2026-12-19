@@ -1,3 +1,4 @@
+import {dashGuide} from './dash.js'
 import {controlLock,castLockHint} from './control.js'
 import {speaker} from './voices.js'
 import {windSpeed} from './boots.js'
@@ -164,6 +165,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells){
     p.chargingAt=null
     if(typeof aimOwner==='string')root.querySelector('.aiming')?.classList.remove('aiming')
     gesture=null
+    g.input.dashPath=null
     g.input.castTarget=null
     g.input.castError=null
     g.input.autoAim=false
@@ -739,6 +741,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells){
       else{
         const result=g.resolveCast(p,previewSlot,raw,dragTarget)
         g.input.castTarget=result.target
+        g.input.dashPath=!result.error&&dashGuide(g,p,previewSlot,result.v,!!result.aim)
         g.input.castError=result.error
         g.input.preview=result.error?p.face:!result.aim&&g.input.shape.kind==='area'
           ?{...result.v,distance:result.range}:result.aim||result.v

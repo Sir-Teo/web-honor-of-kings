@@ -14,6 +14,7 @@ async function main(){
         const draw=CanvasRenderingContext2D.prototype.drawImage
         CanvasRenderingContext2D.prototype.drawImage=function(img,...args){
           if(img.src?.endsWith('/cudgel-mark.png'))window.flames++
+          if(window.game?.input.dashPath?.victim&&img.src?.endsWith('/aim-zone.png'))window.landingDrawn=true
           return draw.call(this,img,...args)
         }
       })
@@ -46,8 +47,39 @@ async function main(){
       })
       await press('.confirm button')
       await p.waitForSelector('#score b')
-      if(hasTouch)await press('.spell.s1')
-      else{await p.mouse.move(900,360);await p.keyboard.press('e')}
+      await press('#pause')
+      await press('.pauseMenu nav button:nth-child(3)')
+      await p.selectOption('[name=dashAim]','move')
+      await press('#resume')
+      await p.evaluate(()=>window.freeze=true)
+      let release
+      if(hasTouch){
+        const cdp=await p.context().newCDPSession(p)
+        const touch=(type,...touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
+        const center=async (sel,id)=>{
+          const b=await p.locator(sel).boundingBox()
+          return {id,x:b.x+b.width/2,y:b.y+b.height/2}
+        }
+        const stick=await center('#stick',1),skill=await center('.spell.s1',2)
+        await touch('touchStart',stick)
+        stick.x-=25
+        await touch('touchMove',stick)
+        await touch('touchStart',stick,skill)
+        await p.waitForFunction(()=>game.input.dashPath?.end.x===44)
+        await touch('touchMove',stick,{...skill,x:skill.x+33})
+        release=()=>touch('touchEnd')
+      }else{
+        await p.mouse.move(900,360)
+        await p.keyboard.down('e')
+        release=()=>p.keyboard.up('e')
+      }
+      await p.waitForFunction(()=>window.landingDrawn&&game.input.dashPath?.victim===game.heroes[5])
+      const predicted=await p.evaluate(()=>game.input.dashPath.contact)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/vaultAim'+width+'.jpg'})
+      await release()
+      await p.waitForFunction(()=>!game.input.dashPath&&game.player.leap)
+      assert.equal(await p.evaluate(()=>game.player.double.x),predicted.x)
+      await p.evaluate(()=>window.freeze=false)
       await p.waitForFunction(()=>game.player.leap&&game.time-game.player.leap.start>.22)
       assert.ok(await p.evaluate(()=>game.player.x>game.player.double.x&&game.heroes[5].hp<20000))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/vault'+width+'.jpg'})
