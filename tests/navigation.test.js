@@ -111,3 +111,81 @@ test('fast walks reach a tight jungle turn without oscillating past the waypoint
   assert.equal(g.input.order,null)
   assert.ok(dist(p,goal)<=.32)
 })
+
+test('attack-move engages in range and resumes its path after losing sight',()=>{
+  const g=new Match(heroes[0]),p=g.player,e=g.heroes[5]
+  g.bot=()=>{}
+  Object.assign(p,{x:50,y:50})
+  Object.assign(e,{x:52,y:50})
+  const goal={x:57,y:50}
+  assert.ok(!open(goal.x,goal.y))
+  g.order(goal)
+  const walkGoal=g.input.order.goal
+  assert.ok(open(walkGoal.x,walkGoal.y))
+  g.order(goal,null,false,true)
+  assert.deepEqual(g.input.order.goal,walkGoal)
+  g.tick(1/30)
+  assert.equal(g.input.focus,e)
+  for(let i=0;i<14;i++)g.tick(1/30)
+  assert.ok(e.hp<e.max)
+  assert.equal(p.x,50)
+  e.hiddenUntil=20
+  for(let i=0;i<180&&g.input.order;i++)g.tick(1/30)
+  assert.ok(dist(p,walkGoal)<=.32)
+  assert.equal(g.input.order,null)
+})
+
+test('attack-move passes idle camps even under a precise lock, then retaliates',()=>{
+  const g=new Match(heroes[0]),p=g.player,c=g.camps[0]
+  Object.assign(p,{x:50,y:50})
+  Object.assign(c,{x:52,y:50,hp:c.max,aggro:null})
+  assert.ok(g.lockTarget(c))
+  g.order({x:57,y:50},null,false,true)
+  g.playerActions(1/30)
+  assert.ok(p.x>50)
+  assert.equal(c.hp,c.max)
+  c.aggro=p
+  g.playerActions(1/30)
+  assert.equal(g.input.focus,c)
+  assert.equal(p.lastStrike.target,c)
+})
+
+test('queued attack-move and plain walking keep separate engagement rules',()=>{
+  const g=new Match(heroes[0]),p=g.player,e=g.heroes[5]
+  Object.assign(p,{x:50,y:50})
+  Object.assign(e,{x:52,y:50})
+  g.order({x:51,y:50})
+  g.order({x:55,y:50},null,true,true)
+  g.order({x:57,y:50},null,true)
+  for(let i=0;i<30&&!g.input.order.attackMove;i++)g.playerActions(1/30)
+  assert.equal(e.hp,e.max)
+  assert.ok(g.input.order.attackMove)
+  g.playerActions(1/30)
+  assert.equal(p.lastStrike.target,e)
+  g.time=2
+  e.x=75
+  for(let i=0;i<90&&g.input.order.attackMove;i++)g.playerActions(1/30)
+  assert.equal(g.input.order.attackMove,false)
+  g.input.move={x:-1,y:0}
+  g.playerActions(1/30)
+  assert.equal(g.input.order,null)
+})
+
+test('attack-move kills an enemy and continues through the next stop',()=>{
+  const g=new Match(heroes[0]),p=g.player,e=g.heroes[5]
+  g.bot=()=>{}
+  Object.assign(p,{x:50,y:50})
+  Object.assign(e,{x:52,y:50,hp:1})
+  const stop={x:54,y:50},end={x:50,y:50}
+  g.order(stop,null,false,true)
+  g.order(end,null,true)
+  for(let i=0;i<45&&e.hp;i++)g.tick(1/30)
+  assert.equal(e.hp,0)
+  assert.deepEqual(g.input.order.queue[0].goal,end)
+  for(let i=0;i<90&&g.input.order?.attackMove;i++)g.tick(1/30)
+  assert.ok(dist(p,stop)<=.32)
+  assert.deepEqual(g.input.order.goal,end)
+  for(let i=0;i<90&&g.input.order;i++)g.tick(1/30)
+  assert.ok(dist(p,end)<=.32)
+  assert.equal(g.input.order,null)
+})

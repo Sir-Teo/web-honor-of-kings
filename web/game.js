@@ -271,7 +271,7 @@ export class Match{
     }
     if(d.focus)this.attack(d,d.focus)
   }
-  order(point,target=null,append=false){
+  order(point,target=null,append=false,attackMove=false){
     const u=this.player
     if(!alive(u)||u.moonUntil>this.time)return
     const current=append&&!target&&this.input.order?.goal?this.input.order:null
@@ -294,11 +294,11 @@ export class Match{
       const path=route(from,goal)
       if(!path.length&&dist(from,goal)>1)return
       if(current){
-        current.queue.push({goal,path})
+        current.queue.push({goal,path,attackMove})
         return
       }
       u.route=path
-      this.input.order={goal,queue:[]}
+      this.input.order={goal,queue:[],attackMove}
     }
     endRecall(u)
   }
@@ -351,12 +351,26 @@ export class Match{
   followOrder(dt){
     const u=this.player,order=this.input.order,e=order.target
     if(e&&(e.life!==order.life||!this.canFocus(e))){this.input.order=null;return}
+    if(order.attackMove&&!this.input.aiming&&!this.input.preview){
+      // Scan only within attack range. Keep the original path and never
+      // pursue a departing target or pull an unengaged camp along the way.
+      const range=attackRange(u,this.time),lock=this.lockedTarget()
+      const target=lock&&dist(u,lock)<=range&&(!lock.buff||lock.aggro===u)
+        ?lock:this.target(u,range,true)
+      if(target){
+        order.stuck=0
+        this.input.focus=target
+        this.attack(u,target)
+        return
+      }
+    }
     const goal=e||order.goal
     if(dist(u,goal)<=(e?attackRange(u,this.time):.32)){
       if(e)this.attack(u,e)
       else if(order.queue?.length){
         const next=order.queue.shift()
         order.goal=next.goal
+        order.attackMove=next.attackMove
         order.stuck=0
         // Replan from the actual arrival point, including any displacement.
         u.route=route(u,next.goal)
