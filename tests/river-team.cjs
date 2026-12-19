@@ -52,7 +52,8 @@ async function run(){
       await press('[data-panel="2"]')
       assert.equal(await p.locator('.pit-health:not(.unseen)').count(),1)
       assert.equal(await p.locator('.pit-health:not(.unseen)').textContent(),'12,500 HP')
-      assert.equal(await p.locator('.pit-health.unseen').textContent(),'Out of sight')
+      assert.deepEqual(await p.locator('.pit-health.unseen').allTextContents(),Array(3).fill('Out of sight'))
+      assert.equal(await p.locator('[data-rally=falcon],[data-rally=sprite]').count(),0)
       assert.ok(await p.locator('.report').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/rally'+width+'.jpg'})
       await press('[data-rally="0"]')
@@ -70,6 +71,28 @@ async function run(){
       await press('[data-rally="0"]')
       await p.waitForFunction(()=>game.call?.spawnAt===600&&!document.querySelector('dialog[open]'))
       assert.equal(await p.evaluate(()=>game.call.label),'Assemble · Shadow Overlord in 12s')
+      await p.evaluate(()=>{
+        game.time=595
+        Object.assign(game.player,game.falcon.spawn)
+        game.falcon.hp=1234
+      })
+      await press('#score')
+      await press('[data-panel="2"]')
+      assert.equal(await p.textContent('[data-pit=falcon] .pit-health'),'1,234 HP')
+      await press('[data-rally=falcon]')
+      await p.waitForFunction(()=>game.call.objective===game.falcon&&!document.querySelector('dialog[open]'))
+      await p.evaluate(()=>{
+        game.time=597
+        game.sprite.hp=0
+        game.sprite.deadUntil=599
+        game.portal.open=true
+      })
+      await press('#score')
+      await press('[data-panel="2"]')
+      assert.equal(await p.textContent('[data-rally=sprite]'),'Assemble')
+      assert.ok(await p.locator('.report').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+      await press('[data-rally=sprite]')
+      await p.waitForFunction(()=>game.call.spawnAt===599&&!document.querySelector('dialog[open]'))
       assert.deepEqual(errors,[])
       console.log(width,height,'Allied objective signal and player override OK')
       await p.close()

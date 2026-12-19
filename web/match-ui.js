@@ -97,30 +97,36 @@ export function waveReport(g){
 export function riverReport(g){
   if(g.winner!==null)return ''
   const remaining=end=>time(Math.max(0,Math.ceil(end-g.time)))
+  const {sprite,falcon,portal}=g
+  function card(unit,key,location,name,state,reward,icon){
+    const upcoming=nextPit(g,unit)
+    const soon=upcoming&&upcoming.seconds<=rallyWindow
+    const seen=unit.hp&&(unit.sideObjective?!g.concealed(unit,g.player.team):inSight(g,unit,g.player.team))
+    const health=seen?`<div class="pit-health"><meter min="0" max="${unit.max}" value="${unit.hp}" aria-label="${name} health"></meter>${Math.ceil(unit.hp).toLocaleString('en-US')} HP</div>`:unit.hp?'<div class="pit-health unseen">Out of sight</div>':''
+    const wait=g.call?.ready>g.time
+    const action=soon?'Assemble':'Call attack'
+    const rally=soon||unit.hp&&(!unit.sideObjective||seen)?`<button data-rally="${key}" aria-label="${action} on ${name}" ${wait?'disabled':''}><img src="assets/signal-${soon?'gather':'attack'}.png" alt="">${wait?'Signal cooling down':action}</button>`:''
+    const image=`<img src="assets/${icon}.png" alt="">`
+    return `<article data-pit="${key}"><small>${image}${location}</small><strong>${name}</strong><b>${state}</b>${health}<span>${reward}</span>${rally}</article>`
+  }
   const cards=g.bosses.map((b,index)=>{
     const storm=b===g.storm,upcoming=nextPit(g,b)
     const name=upcoming?.name??bossName(b)
-    const rallySoon=upcoming&&upcoming.seconds<=rallyWindow
     const pit=storm&&!b.hp?'Either pit':(b.spawn.x<50?'Upper river':'Lower river')
     const reward=storm?'Team shields, lightning and tower disruption':b.buff==='tyrant'?'Reign · Chain lightning':(upcoming?.dark??b.dark)?'Two waves + Shadow Vanguard summon':'Two waves of Vanguards'
     const state=b.hp?'Alive':!storm&&!upcoming?'Unavailable':'Spawns in '+remaining(upcoming?.at??b.deadUntil)
-    const seen=b.hp&&inSight(g,b,g.player.team)
     const icon=upcoming?.icon??(b.buff+(b.dark?'-dark':''))
-    const health=seen?`<div class="pit-health"><meter min="0" max="${b.max}" value="${b.hp}" aria-label="${bossName(b)} health"></meter>${Math.ceil(b.hp).toLocaleString('en-US')} HP</div>`:b.hp?'<div class="pit-health unseen">Out of sight</div>':''
-    const wait=g.call?.ready>g.time
-    const action=rallySoon?'Assemble':'Call attack'
-    const rally=b.hp||rallySoon?`<button data-rally="${index}" aria-label="${action} on ${name}" ${wait?'disabled':''}><img src="assets/signal-${rallySoon?'gather':'attack'}.png" alt="">${wait?'Signal cooling down':action}</button>`:''
-    return `<article><small><img src="assets/map-${icon}.png" alt="">${pit}</small><strong>${name}</strong><b>${state}</b>${health}<span>${reward}</span>${rally}</article>`
+    return card(b,index,pit,name,state,reward,'map-'+icon)
   }).join('')
-  const {sprite,falcon,portal}=g
-  const portalState=portal.channel?'Channeling':portal.ready>g.time?'Ready in '+remaining(portal.ready):'Portal open'
-  const side=g.time<600?`<article><small>Clash Lane</small><strong>Teleportation Sprite</strong>
-    <b>${sprite.hp?'Alive':portal.open?portalState:'Spawns in '+remaining(sprite.deadUntil)}</b>
-    <span>${portal.open?(sprite.deadUntil<600?'Sprite returns in '+remaining(sprite.deadUntil):'Portal closes in '+remaining(600)):'Defeat it to open the portal'}</span></article>
-    ${falcon.deadUntil===Infinity?'':`<article><small>Farm Lane</small><strong>Fire Falcon</strong><b>${falcon.hp?'Alive':'Spawns in '+remaining(falcon.deadUntil)}</b><span>100 bonus gold split across the team</span></article>`}`:''
+  const portalState=portal.channel?'Channeling':portal.ready>=Math.min(sprite.deadUntil,600)?'Spent':portal.ready>g.time?'Ready in '+remaining(portal.ready):'Portal open'
+  const clash=g.time<600?card(sprite,'sprite','Clash Lane',sprite.wild.name,
+    sprite.hp?'Alive':portal.open?portalState:'Spawns in '+remaining(sprite.deadUntil),
+    portal.open?(sprite.deadUntil<600?'Sprite returns in '+remaining(sprite.deadUntil):'Portal closes in '+remaining(600)):'Defeat it to open the portal','map-portal'):''
+  const farm=falcon.deadUntil===Infinity?'':card(falcon,'falcon','Farm Lane',falcon.wild.name,
+    falcon.hp?'Alive':'Spawns in '+remaining(falcon.deadUntil),'100 bonus gold split across the team','branch-farm')
   const next=g.time<600?'Dark bosses in '+remaining(600):g.time<1200?'Tempest Dragon in '+remaining(1200):''
   const active=g.player.stormUntil>g.time?'Storm Awakening · '+remaining(g.player.stormUntil):''
-  return `<section class="river-report">${cards}${side}</section>${next||active?`<p class="river-clock">${next||active}</p>`:''}`
+  return `<section class="river-report">${cards}${clash}${farm}</section>${next||active?`<p class="river-clock">${next||active}</p>`:''}`
 }
 function objectiveArt(o){
   const icon=o.name==='Crystal'?'map-base-'+(o.team?'blue':'red'):objectiveBanner(o)?.icon
@@ -216,8 +222,9 @@ export function scoreboard(dialog,g,actions){
       report.innerHTML=riverReport(g)+waveReport(g)+structureReport(g)+timeline(g)
       for(const button of report.querySelectorAll('[data-rally]')){
         button.onclick=()=>{
-          const boss=g.bosses[button.dataset.rally]
-          if(boss&&sendSignal(g,'auto',boss.hp?boss:boss.spawn))actions.resume()
+          const key=button.dataset.rally
+          const target=key==='sprite'||key==='falcon'?g[key]:g.bosses[key]
+          if(target&&sendSignal(g,'auto',target.hp?target:target.spawn))actions.resume()
         }
       }
       return
