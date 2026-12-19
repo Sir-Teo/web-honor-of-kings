@@ -1,8 +1,8 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
     for(const [width,height] of [[1280,720],[800,450]]){
       const page=await browser.newPage({viewport:{width,height},hasTouch:true})
@@ -88,6 +88,38 @@ async function run(){
       await page.keyboard.press('x')
       assert.ok(!await page.isVisible(map))
       assert.equal(await order(),null)
+      // Pick real integer screen pixels just inside a sloped bank. Their
+      // world positions vary with the viewport and the size of each map.
+      async function bank(selector,y0){
+        const click=await page.locator(selector).evaluate(async(el,y0)=>{
+          const {open,nearGround}=await import('./nav.js')
+          const b=el.getBoundingClientRect()
+          for(let y=Math.ceil(b.y+b.height*y0);y<b.bottom;y++){
+            for(let x=Math.ceil(b.x+b.width*.08);x<b.x+b.width*.42;x++){
+              const wx=(x-b.x)*100/b.width,wy=(y-b.y)*100/b.height
+              const goal=nearGround(wx,wy,.48)
+              if(goal&&!open(wx,wy))return {x,y,goal}
+            }
+          }
+        },y0)
+        assert.ok(click)
+        await page.mouse.click(click.x,click.y,{button:'right'})
+        return click.goal
+      }
+      const a=await bank('#mini',.29)
+      assert.deepEqual((await order()).goal,a)
+      await page.keyboard.press('m')
+      await page.waitForSelector(map)
+      await page.keyboard.down('Shift')
+      await page.keyboard.down('Control')
+      const b=await bank(map,.57)
+      await page.keyboard.up('Control')
+      await page.keyboard.up('Shift')
+      const [stop]=(await order()).queue
+      assert.deepEqual(stop.goal,b)
+      assert.equal(stop.attackMove,true)
+      assert.deepEqual(stop.path[0],b)
+      await page.keyboard.press('x')
       await page.tap('#mini')
       assert.equal(await order(),null)
       assert.ok(await page.isVisible('#stick'))

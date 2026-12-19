@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {open,travel,waypoint,clearLine} from '../web/nav.js'
+import {open,travel,waypoint,clearLine,nearGround} from '../web/nav.js'
 import {Match,lanes,unit,dist} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 
@@ -86,6 +86,37 @@ test('queued stops route around jungle walls in order and can be replaced or can
   assert.equal(g.input.order.queue.length,0)
   g.order(stops[0],null,true)
   g.stopAttacks()
+  assert.equal(g.input.order,null)
+})
+
+test('slightly missed bank clicks and queued attack-moves stay on the intended edge',()=>{
+  const g=new Match(heroes[0]),p=g.player
+  Object.assign(p,{x:50,y:50})
+  const stops=[{x:11,y:46},{x:11.5,y:22},{x:11,y:30.5}]
+  const goals=stops.map((q,i)=>{
+    assert.ok(!open(q.x,q.y))
+    g.order(q,null,i!==0,i===1)
+    const goal=nearGround(q.x,q.y,.5)
+    assert.ok(goal&&dist(q,goal)<=.5)
+    return goal
+  })
+  const order=g.input.order
+  let from=p
+  for(const leg of [{goal:order.goal,path:p.route},...order.queue]){
+    for(const point of [...leg.path].reverse()){
+      assert.ok(clearLine(from,point))
+      from=point
+    }
+    assert.deepEqual(from,leg.goal)
+  }
+  g.attackMoveScan=()=>({})
+  for(const [i,goal] of goals.entries()){
+    assert.deepEqual(g.input.order.goal,goal)
+    assert.equal(g.input.order.attackMove,i===1)
+    const active=g.input.order.goal
+    for(let k=0;k<900&&g.input.order?.goal===active;k++)g.followOrder(1/30)
+    assert.ok(dist(p,goal)<=.32)
+  }
   assert.equal(g.input.order,null)
 })
 

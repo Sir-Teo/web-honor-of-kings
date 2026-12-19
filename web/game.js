@@ -79,7 +79,7 @@ export {dist}
 import {shieldTotal,canUseCommon,commonCooldown,executeDamage,frozenBonus,commonSkills,recommended,selectedSpell,flashLanding,areaTargets,disruptTarget,disruptDuration,healTargets,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
 import {matchBuild} from './loadouts.js'
 import {purchase,autoBuy,advancePurchase,buildFor,validBuild,refreshGear,spentSanctuary} from './equipment.js'
-import {open,dashLanding,waypoint,route,clearLine} from './nav.js'
+import {open,nearGround,dashLanding,waypoint,route,clearLine} from './nav.js'
 import {heroes,matchTeams,action,basicAttacks,criticalClips} from './heroes.js'
 
 import {setupSpirits,tickSpirits,tendSpirit} from './vision-spirit.js'
@@ -288,8 +288,9 @@ export class Match{
       this.input.autoStopped=false
       this.input.order={target,life:target.life}
     }else{
-      const goal=open(point.x,point.y)?pos(point):{x:clamp(point.x),y:clamp(point.y)}
-      // Snap clicks on terrain to a walkable edge facing the player.
+      // A click just inside a bank belongs to the nearest edge, even when
+      // approaching from the other side. Deeper clicks prefer the near side.
+      const goal=nearGround(point.x,point.y,.5)||{x:clamp(point.x),y:clamp(point.y)}
       const from=current?.queue.at(-1)?.goal||current?.goal||u
       const back=dir(goal,from)
       for(let i=0;i<20&&!open(goal.x,goal.y);i++)Object.assign(goal,shift(goal,back,.25))
