@@ -4,10 +4,30 @@ export const frostDamage=(rank,ap,i)=>[350+70*rank+.5*ap,250+50*rank+.5*ap,200+1
 // Interpolate the published level 1 and level 15 values.
 const progress=u=>(u.level-1)/14
 export const iceDamage=(u,base,ratio)=>base*(1+progress(u))+ratio*(u.magic||0)
+export const iceCapacity=u=>iceDamage(u,450,.58)
+export const iceBurstPower=u=>iceDamage(u,400,.75)
+export const iceRecharge=5
 
 export function iceShield(u){
-  u.shield=iceDamage(u,450,.58)
+  u.shield=iceCapacity(u)
   u.shieldUntil=Infinity
+}
+
+export function burstIce(g,u){
+  const radius=4,power=iceBurstPower(u)
+  const burst=g.effect('frost',u,u,'#8addff',.45,radius)
+  burst.shatter=true
+  // Lock the footprint when the shield breaks. Finish the triggering hit
+  // before applying retaliation, even when the hit defeats the caster.
+  const contacts=g.enemies(u,radius,burst.p).filter(e=>e.kind!=='tower'&&e.kind!=='base'&&
+    !(e.invulnerable>g.time)).map(e=>[e,e.life])
+  g.later(null,0,()=>{
+    for(const [e,life] of contacts){
+      if(!e.hp||life!==e.life||e.returning||e.invulnerable>g.time)continue
+      chill(u,e,g.time)
+      g.hurt(u,e,power,true,false,false,'Shield burst')
+    }
+  })
 }
 
 export function chill(u,e,t){
@@ -44,6 +64,7 @@ export function castIce(g,u,i,at,area,hit){
       strike()
     })
   }else{
+    if(u.shield>0)burstIce(g,u)
     iceShield(u)
     const storm=g.effect('winter',at,at,'#9ae8ff',winterInterval*winterPulses,radius)
     storm.caster=u;storm.life=u.life;storm.pulse=-1

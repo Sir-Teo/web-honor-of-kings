@@ -114,3 +114,68 @@ test('falling icicles land with all ten pulses and stop before the storm ends',a
   }
   assert.equal(fallPhase(4.8,fall),null)
 })
+
+test('a partially depleted Frozen Heart replenishes only after five seconds away from combat',()=>{
+  const {g,u,e}=arena()
+  iceShield(u)
+  e.x=55
+  g.hurt(e,u,100,true)
+  assert.equal(u.shield,916)
+  g.tick(4)
+  g.hurt(u,e,30,true)
+  g.tick(4.99)
+  assert.equal(u.shield,916)
+  g.tick(.02)
+  assert.equal(u.shield,1016)
+  assert.equal(e.max-e.hp,30)
+  assert.equal(g.fx.some(f=>f.shatter),false)
+})
+
+test('Winter Is Here shatters the old shield around Wang, independently of the storm location',()=>{
+  const {g,u,e,step}=arena()
+  iceShield(u)
+  g.hurt(e,u,100,true)
+  e.x=48
+  const far=g.add(1,'minion',{x:60,y:50},20000,10,5)
+  assert.ok(g.cast(u,2,{x:1,y:0,distance:10}))
+  assert.equal(u.shield,1016)
+  assert.equal(g.fx.filter(f=>f.shatter).length,1)
+  u.x=61
+  step(1)
+  assert.equal(e.max-e.hp,950)
+  assert.equal(far.max-far.hp,470)
+  assert.ok(e.frostEnd>g.time)
+  step(14)
+  assert.equal(e.max-e.hp,950)
+})
+
+test('a lethal shield break holds its origin and contacts across movement and defeat',()=>{
+  const {g,u,e,step}=arena()
+  const other=g.add(1,'minion',{x:55,y:50},20000,10,5)
+  const protectedUnit=g.add(1,'minion',{x:51,y:50},20000,10,5)
+  protectedUnit.invulnerable=.01
+  g.hurt(e,u,1e6,false,true)
+  assert.equal(u.hp,0)
+  const burst=g.fx.find(f=>f.shatter)
+  assert.deepEqual(burst.p,{x:50,y:50})
+  Object.assign(u,{x:60,magic:1200})
+  other.x=52
+  e.x=58
+  step(2)
+  assert.equal(e.max-e.hp,950)
+  assert.equal(other.hp,other.max)
+  assert.equal(protectedUnit.hp,protectedUnit.max)
+  assert.equal(u.hp,0)
+})
+
+test('replacing a broken shield cannot duplicate the burst or strike a new life',()=>{
+  const {g,u,e,step}=arena()
+  g.hurt(e,u,u.shield,true)
+  assert.equal(u.shield,0)
+  e.life++
+  g.cast(u,2,{x:-1,y:0,distance:9})
+  step(1)
+  assert.equal(u.shield,1016)
+  assert.equal(e.hp,e.max)
+  assert.equal(g.fx.filter(f=>f.shatter).length,1)
+})

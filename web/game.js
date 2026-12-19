@@ -51,7 +51,7 @@ import {activeCall,signalTarget,trackCall} from './signals.js'
 import {attacker,incoming,sampleControl,shotLabel} from './recap.js'
 import {pageFor,bonuses} from './arcana.js'
 import {advanceHalberd,basicRecovery} from './lu-bu.js'
-import {iceShield,iceDamage,chill,frostPenalty} from './zhaojun.js'
+import {iceShield,iceDamage,chill,frostPenalty,iceCapacity,iceRecharge,burstIce} from './zhaojun.js'
 import {firstWave,waveInterval,deployWave,provokeWave,laneTarget,windup,releaseShot} from './waves.js'
 import {sampleEconomy} from './economy.js'
 import {rewardMinion} from './farming.js'
@@ -504,7 +504,8 @@ export class Match{
     this.fx.push(effect)
     return effect
   }
-  later(u,delay,fn){this.queue.push({u,life:u.life,at:this.time+delay,fn})}
+  // Pass null for an effect that has already detached from its caster.
+  later(u,delay,fn){this.queue.push({u,life:u?.life,at:this.time+delay,fn})}
   hurt(u,v,damage,magic=false,pure=false,secondary=false,cause='Basic attack',critical=false,shot){
     if(v.buff){
       if(!u.hero||v.returning)return
@@ -557,7 +558,7 @@ export class Match{
       if(alive(u))restore(this,u,v.dagger.heal)
     }
     if(u.hero?.id===152){
-      u.combatUntil=t+5
+      u.combatUntil=t+iceRecharge
       damage+=frozenBonus(u,v,t)
     }
     if(v.boots===1421&&!magic&&!pure)damage*=1-.06*bootScale(v)
@@ -616,15 +617,9 @@ export class Match{
       if(v.spinBarrier)v.spinBarrier=Math.max(0,v.spinBarrier-block)
       if(block&&!v.shield&&v.beam>t&&v.indomitable===v.beam)v.indomitable=v.preBeamImmunity
       if(v.hero.id===152){
-        v.combatUntil=t+5
+        v.combatUntil=t+iceRecharge
         if(block&&!magic&&!pure&&!buildings(u))chill(v,u,t)
-        if(block&&!v.shield)this.later(v,.01,()=>{
-          this.effect('frost',v,v,'#8addff',.45,4)
-          for(const e of this.enemies(v,4))if(!buildings(e)){
-            chill(v,e,this.time)
-            this.hurt(v,e,iceDamage(v,400,.75),true,false,false,'Shield burst')
-          }
-        })
+        if(block&&!v.shield)burstIce(this,v)
       }
       if(damage>=v.hp&&curtainReady(v,t)){
         darkCurtain(v,t)
@@ -1527,7 +1522,7 @@ export class Match{
       else u.arena=null
     }
     const work=this.queue;this.queue=[]
-    for(const job of work)if(job.u.life===job.life){
+    for(const job of work)if(!job.u||job.u.life===job.life){
       if(job.at<=t)job.fn();else this.queue.push(job)
     }
     for(const u of this.heroes)if(u.fan)advanceFan(this,u,dt)
@@ -1662,7 +1657,7 @@ export class Match{
         }
         if(u.hero.id===117)updateEarth(u,t)
         else if(t>u.shieldUntil)u.shield=0
-        if(u.hero.id===152&&!u.shield&&u.combatUntil<=t)iceShield(u)
+        if(u.hero.id===152&&u.combatUntil<=t&&u.shield<iceCapacity(u))iceShield(u)
         if(u.hero.id===153){
           if(u.fade&&t>=u.fade){u.fade=0;u.hiddenUntil=t+30;u.fadeSpeed=t+5}
           if(u.hiddenUntil){
