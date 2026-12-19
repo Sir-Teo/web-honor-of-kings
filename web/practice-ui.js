@@ -2,6 +2,7 @@ import {art,heroes} from './heroes.js'
 import {commonSkills,canTeleport} from './common.js'
 import {maxLevel} from './skill-order.js'
 import {practiceCommand,practiceTeleport,comboDps,comboGap} from './practice.js'
+import {bindCampGuide} from './camp-guide.js'
 
 export function chooseOpponent(dialog,pick,spell,launch){
   const roster=heroes
@@ -140,7 +141,7 @@ export function practicePanel(dialog,g,actions){
     <header><img src="assets/practice-light.png" alt=""><h2>Practice</h2><button id="damageToggle" aria-expanded="false" aria-controls="damageStats">Damage</button><button id="practiceTeleport"><img src="assets/skills/common-teleport.png" alt="">Teleport</button></header>
     ${damageReport(g)}
     <div class="practiceCommands">
-    <div class="practiceSwitches"><button data-action="ai">Enemy AI</button><button data-action="waves">Minion waves</button></div>
+    <div class="practiceSwitches"><button data-action="ai">Enemy AI</button><button data-action="waves">Minion waves</button><button data-jungle>Jungle map</button></div>
     <div class="trainees">${g.heroes.map((u,i)=>`<section aria-label="${i?'Enemy':'Your hero'}">
       <div><img alt="" src="${art(u.hero)}"><div><b>${i?'Enemy':'You'} · ${u.hero.name}</b><small></small></div></div>
       <button data-action="level">Level +1</button>
@@ -164,6 +165,14 @@ export function practicePanel(dialog,g,actions){
     toggle.textContent=report.hidden?'Damage':'Commands'
   }
   const jump=panel.querySelector('#practiceTeleport')
+  const jungle=panel.querySelector('[data-jungle]')
+  bindCampGuide(jungle,g,resume)
+  jungle.setAttribute('aria-keyshortcuts','J')
+  panel.onkeydown=e=>{
+    if(e.key.toLowerCase()!=='j'||e.altKey||e.ctrlKey||e.metaKey||!report.hidden)return
+    e.preventDefault()
+    if(!e.repeat)jungle.click()
+  }
   function render(){
     jump.disabled=!canTeleport(g,g.player)
     jump.title=jump.disabled?(g.player.hp?'Wait for actions and control effects to end':'Revive first'):''

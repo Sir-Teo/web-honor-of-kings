@@ -126,7 +126,7 @@ async function run(){
       await press('[data-panel="2"]')
       const buffs=p.locator('.buff-report')
       await buffs.scrollIntoViewIfNeeded()
-      assert.equal(await buffs.locator('button').count(),2)
+      assert.equal(await buffs.locator('[data-rally]').count(),2)
       assert.equal(await buffs.locator('td:has-text("Out of sight")').count(),2)
       assert.match(await p.textContent('[data-rally=camp-0]'),/2,312 HPAttack/)
       assert.match(await p.textContent('[data-rally=camp-1]'),/Spawns in 00:10Assemble/)

@@ -7,6 +7,7 @@ import {endRecall} from './wukong.js'
 import {nextPit,spawnRiverBoss,bossName} from './river.js'
 import {beginRiverAttack} from './river-attacks.js'
 import {dist} from './kits.js'
+import {awakenCamp} from './jungle.js'
 
 // Keep the actual fountain for Recall. After a defeat the opponent needs
 // to be reachable again even if AI and minion waves are both turned off.
@@ -17,6 +18,9 @@ export function practiceSpawn(u){
 
 export function beginPractice(g){
   g.practice={ai:false,guard:new Set(),unlimited:new Set(),combo:null,previous:null}
+  // Retain the initial combat state. The renderer and pack members keep
+  // references to the same actors even when a drill is restarted.
+  g.practice.camps=new Map(g.camps.map(c=>[c,{...c}]))
   g.wave=Infinity
   for(const u of g.heroes){
     practiceSpawn(u)
@@ -103,6 +107,22 @@ export function drillLock(g,b){
   if(b===g.storm)return b.hp?'':'Wait for Tempest Dragon to spawn'
   if((!b.hp&&!nextPit(g,b))||g.time+5>=(b.dark?1200:600))return 'Wait for the next river phase'
   return ''
+}
+
+export function practiceCamp(g,c){
+  if(!g.practice?.camps.has(c)||c.wild?.small)return false
+  const {spawn,homeFace}=c
+  if(!practiceTeleport(g,spawn.x+3.9*homeFace.x,spawn.y+3.9*homeFace.y))return false
+  for(const member of c.wild?.pack??[c]){
+    const initial=g.practice.camps.get(member),life=member.life+1
+    for(const key of Object.keys(member))if(!Object.hasOwn(initial,key))delete member[key]
+    Object.assign(member,initial,{life,deadUntil:g.time})
+    if(member.wild)delete member.wild.observedClear
+    awakenCamp(member,g.time)
+  }
+  g.player.face={x:-homeFace.x,y:-homeFace.y}
+  g.lockTarget(null)
+  return true
 }
 
 export function practiceBoss(g,b,kind){

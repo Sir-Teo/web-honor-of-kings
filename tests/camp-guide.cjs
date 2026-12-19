@@ -1,0 +1,97 @@
+const assert=require('node:assert/strict')
+const launch=require('./launch-browser.cjs')
+
+async function run(){
+  const browser=await launch()
+  try{
+    for(const [width,height] of [[1280,720],[390,844],[740,320],[320,568]]){
+      const touch=width<1000,p=await browser.newPage({viewport:{width,height},hasTouch:touch})
+      p.setDefaultTimeout(10000)
+      const errors=[]
+      p.on('pageerror',e=>errors.push(e.message))
+      p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+      const press=s=>touch?p.tap(s):p.click(s)
+      const key=k=>p.keyboard.press(k)
+      const capture=async label=>{
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/camp-'+label+width+'.jpg'})
+      }
+      const inspect=async label=>{
+        await p.waitForFunction(()=>document.querySelector('.campTerrain>img')?.naturalWidth>0)
+        await capture(label)
+        assert.equal(await p.locator('.campTerrain>img').evaluate(img=>getComputedStyle(img).objectFit),'fill')
+        assert.equal(await p.locator('[data-site]').count(),16)
+        assert.equal(await p.locator('[data-camp]').count(),8)
+        const fit=await p.locator('dialog[open]').evaluate(el=>[el.scrollWidth-el.clientWidth,el.scrollHeight-el.clientHeight])
+        assert.ok(fit.every(d=>d<2),width+' overflow '+fit)
+      }
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await p.evaluate(async()=>{
+        const {Match}=await import('./game.js')
+        Match.prototype.tick=function(){window.game=this}
+      })
+      await press('#heroes')
+      await press('#practice')
+      await press('.practicePicker .gold')
+      await p.waitForFunction(()=>window.game?.practice)
+      if(touch)await press('#training')
+      else await key('7')
+      if(touch)await press('[data-jungle]')
+      else await key('j')
+      await inspect('drill')
+      if(touch){
+        await press('[data-site].bear.otherSide')
+        await press('[data-start]')
+      }else{
+        await key('ArrowUp')
+        await key('ArrowRight')
+        await key('ArrowDown')
+        await key('8')
+        assert.equal(await p.getAttribute('[data-side="1"]','aria-pressed'),'true')
+        assert.equal(await p.getAttribute('[data-camp="bear"]','aria-pressed'),'true')
+        await key('Enter')
+      }
+      await p.waitForFunction(()=>!document.querySelector('dialog[open]'))
+      assert.ok(await p.evaluate(()=>{
+        const c=game.camps.find(c=>c.buff==='bear'&&c.side===1)
+        return c.hp===4100&&game.camps.filter(c=>c.hp).length===1&&
+          Math.abs(Math.hypot(game.player.x-c.x,game.player.y-c.y)-3.9)<.01
+      }))
+      if(touch)await press('#score')
+      else await key('Tab')
+      await press('[data-panel="2"]')
+      if(touch)await press('[data-jungle]')
+      else await key('j')
+      await press('[data-camp="boar"]')
+      await inspect('pack')
+      assert.match(await p.textContent('.campInfo'),/2 monsters/)
+      if(touch)await press('[data-back]')
+      else await key('Escape')
+      await p.waitForSelector('.buff-report')
+      await press('#resume')
+      await p.evaluate(()=>{window.game=null})
+      await p.reload()
+      await p.evaluate(async()=>{
+        const {Match}=await import('./game.js')
+        Match.prototype.tick=function(){window.game=this}
+      })
+      await press('#play')
+      await press('.confirm button')
+      await p.waitForFunction(()=>window.game?.player)
+      await press('#score')
+      await press('[data-panel="2"]')
+      await press('[data-jungle]')
+      await press('[data-camp="bear"]')
+      await inspect('walk')
+      await press('[data-start]')
+      assert.ok(await p.evaluate(()=>{
+        const site=game.camps.find(c=>c.side===0&&c.buff==='bear').spawn
+        const {goal}=game.input.order
+        return !game.practice&&goal.x===site.x&&goal.y===site.y&&!document.querySelector('dialog[open]')
+      }))
+      assert.deepEqual(errors,[])
+      console.log(width,height,'Camp map, selection, drill, back and walk OK')
+      await p.close()
+    }
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

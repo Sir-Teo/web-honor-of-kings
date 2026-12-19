@@ -2791,3 +2791,85 @@ form.settings>.gold{grid-column:2;justify-self:start}
   }
   .results nav button[aria-pressed=true]:after{border-color:var(--gold)}
 }
+
+/* The jungle map shares the battlefield crop and camp markers with the minimap. */
+.practiceSwitches{grid-template-columns:1fr 1fr auto}
+.practiceSwitches [data-jungle],.buff-report [data-jungle]{
+  color:var(--gold);background:#143352 url(assets/branch-jungle.png) .5em center/1.5em no-repeat;
+  padding:.45em .7em .45em 2.25em
+}
+.buff-report [data-jungle]{display:inline-flex;width:auto;vertical-align:middle;margin:0 0 0 .7em;min-height:2.6em}
+@media(pointer:fine){.buff-report [data-jungle]::after{content:"J";padding:0 .3em;background:#06172a;border:1px solid #688aab;border-radius:3px}}
+dialog:has(.campGuide){width:fit-content;padding:0;max-height:min(96dvh,var(--safe-height))}
+.campGuide{--size:min(46vw,calc(var(--safe-height) - 94px),470px);font-size:clamp(13px,2dvh,17px)}
+.campGuide button{margin:0;padding:.33em .6em;min-height:2.65em}
+.campGuide header{display:flex;align-items:center;gap:.55em;padding:.48em .85em;background:#071c36;border-bottom:1px solid #8cadce57}
+.campGuide h2{margin:0 auto 0 0;font-size:1.28em}
+.campGuide header img{width:2em}
+.campGuide header button{min-width:5em}
+.campBody{display:flex;align-items:center;padding:1em;gap:1.2em}
+.campTerrain{width:var(--size);aspect-ratio:1;position:relative;overflow:hidden;outline:1px solid #7299c2}
+.campTerrain>img{position:absolute;max-width:none;object-fit:fill;opacity:.86;pointer-events:none}
+.campTerrain [data-site]{
+  position:absolute;transform:translate(-50%,-50%);width:10%;min-height:0;aspect-ratio:1;
+  padding:0;background:transparent;border:0;border-radius:50%;display:grid;place-items:center
+}
+.campTerrain [data-site]::before{
+  content:"";position:absolute;inset:20%;border-radius:50%;border:1px solid #ebcc88;
+  background:#0a1e35;box-shadow:0 1px 4px #000b
+}
+.campTerrain .azure::before{border-color:#7ce2ff;background:#064680}
+.campTerrain .crimson::before{border-color:#ffaea6;background:#901e1e}
+.campTerrain [data-site] img{position:absolute;width:110%;max-width:none}
+.campTerrain :is(.azure,.crimson) img{width:47%}
+.campTerrain .otherSide{opacity:.54}
+.campTerrain [data-site]:hover::before{border-color:white;inset:13%}
+.campTerrain [aria-pressed=true]::after{
+  content:"";position:absolute;z-index:-1;inset:-5%;background:url(assets/map-ring-yellow.png) center/contain no-repeat;
+  filter:drop-shadow(0 1px 3px black)
+}
+.campTerrain [data-site][aria-pressed=true]::before{inset:14%}
+.campChoices{width:min(42vw,24em);display:grid;align-content:center;gap:.8em}
+.campSides,.campList{display:grid;grid-template-columns:1fr 1fr;gap:.4em}
+.campSides button:first-child{color:#9bdeff}
+.campSides button:last-child{color:#ffafa5}
+.campSides button[aria-pressed=true]{background:#2e6388;border-color:currentColor}
+.campSides button:last-child[aria-pressed=true]{background:#722938}
+.campList button{display:flex;align-items:center;text-align:left;gap:.45em;min-height:2.85em}
+.campList [aria-pressed=true]{border-color:var(--gold);background:linear-gradient(110deg,#755832,#443a31);color:#ffebbc}
+.campList kbd{font:inherit;font-size:.85em;border:1px solid #8eabc478;padding:.08em .35em;background:#071931ac;border-radius:3px}
+.campInfo{display:grid;grid-template-columns:1fr auto;gap:.25em;padding:.55em .6em;background:#071d35bd}
+.campInfo strong{color:var(--gold)}
+.campInfo small{grid-column:1/-1;color:var(--pale);font-size:.91em}
+@media(pointer:coarse){
+  .campList kbd{display:none}
+  .campList button{justify-content:center;text-align:center}
+}
+@media(max-width:540px){
+  .practiceSwitches :is([data-action],[data-jungle]){font-size:.91em;padding-inline:.23em}
+  .practiceSwitches [data-jungle]{background-image:none}
+  .campGuide{--size:clamp(164px,calc(96dvh - 370px),min(81vw,380px))}
+  .campBody{flex-direction:column;padding:.65em;gap:.7em}
+  .campChoices{width:min(90vw,26em);gap:.55em}
+  .campList button{padding-inline:.25em;font-size:.94em}
+}
+@media(max-width:540px) and (max-height:700px){
+  .campGuide{--size:clamp(164px,calc(96dvh - 312px),min(81vw,380px));font-size:13px}
+  .campGuide header{padding:.28em .65em}
+  .campBody{padding:.46em;gap:.5em}
+  .campChoices{gap:.36em}
+  .campGuide button:not([data-site]){min-height:2.43em}
+  .campList{gap:.26em}
+  .campInfo{padding:.3em .6em}
+}
+@media(max-height:480px) and (orientation:landscape){
+  .campGuide{--size:min(43vw,calc(var(--safe-height) - 70px))}
+  .campGuide header{padding:.27em .65em}
+  .campBody{flex-direction:row;padding:.6em;gap:.8em}
+  .campChoices{width:min(48vw,28em);gap:.44em}
+  .campGuide button{min-height:2.4em}
+  .campTerrain [data-site]{min-height:0}
+  .campList,.campSides{gap:.24em}
+  .campInfo{padding:.24em .45em}
+  .campList button{font-size:.95em}
+}

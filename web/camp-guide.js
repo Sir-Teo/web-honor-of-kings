@@ -1,0 +1,129 @@
+import {campSeconds,golemState} from './jungle.js'
+import {practiceCamp} from './practice.js'
+import {canTeleport} from './common.js'
+import {bounds} from './canvas-terrain.js'
+
+const campName=(g,c)=>c.wild?.name??golemState(g,c).name
+const icon=c=>c.wild?'wild':'golem'
+
+// Show only public openings, witnessed clears and the HP of visible
+// members. The static location and reward never depend on fog state.
+export function campDetails(g,c){
+  const members=c.wild?.pack??[c]
+  const seconds=g.time<30&&c.deadUntil===30?Math.ceil(30-g.time):campSeconds(g,c)
+  const visible=members.filter(m=>m.hp&&!g.concealed(m,g.player.team))
+  const hp=visible.reduce((n,m)=>n+Math.ceil(m.hp),0)
+  const state=seconds?'Spawns in '+seconds+'s':!hp?'Out of sight':
+    visible.every(m=>m.returning)?'Resetting':hp.toLocaleString('en-US')+' HP in sight'
+  const gold=c.wild?members.reduce((n,m)=>n+m.wild.gold,0):102
+  return {name:campName(g,c),state,gold,count:members.length,respawn:c.respawn}
+}
+
+export function bindCampGuide(button,g,resume){
+  if(!button)return
+  const dialog=button.closest('dialog')
+  button.onclick=()=>{
+    const previous=dialog.firstElementChild,scroll=dialog.scrollTop
+    const report=button.closest('.report'),reportScroll=report?.scrollTop
+    const camps=g.camps.filter(c=>!c.wild?.small)
+    const allied=camps.filter(c=>c.side===g.player.team)
+    let selected=allied[0]
+    const guide=document.createElement('section')
+    guide.className='campGuide'
+    guide.setAttribute('aria-label','Jungle map')
+    guide.innerHTML=`<header><img src="assets/branch-jungle.png" alt=""><h2>Jungle map</h2>
+      <button data-back>Back</button></header>
+      <div class="campBody">
+        <div class="campTerrain">
+          <img alt="" src="assets/terrain/battlefield-low.webp" style="left:${bounds.left}%;top:${bounds.top}%;width:${bounds.width}%;height:${bounds.height}%">
+          ${camps.map((c,i)=>`<button data-site="${i}" tabindex="-1" class="${c.buff}"
+            aria-label="${c.side===g.player.team?'Allied':'Enemy'} ${campName(g,c)}"
+            style="left:${c.spawn.x}%;top:${c.spawn.y}%"><img src="assets/map-${icon(c)}.png" alt=""></button>`).join('')}
+        </div>
+        <div class="campChoices">
+          <div class="campSides">${['Allied side','Enemy side'].map((label,i)=>
+            `<button data-side="${i?1-g.player.team:g.player.team}">${label}</button>`).join('')}</div>
+          <div class="campList">${allied.map((c,i)=>`<button data-camp="${c.buff}" aria-keyshortcuts="${i+1}"><kbd>${i+1}</kbd>${campName(g,c)}</button>`).join('')}</div>
+          <div class="campInfo" role="status"></div>
+          <button class="gold" data-start>${g.practice?'Start camp drill':'Walk to camp'}</button>
+        </div>
+      </div>`
+    const sites=[...guide.querySelectorAll('[data-site]')]
+    const choices=[...guide.querySelectorAll('[data-camp]')]
+    const sides=[...guide.querySelectorAll('[data-side]')]
+    const start=guide.querySelector('[data-start]'),info=guide.querySelector('.campInfo')
+    const blocked=!g.player.hp?'Revive first':g.player.moonUntil>g.time||g.practice&&!canTeleport(g,g.player)?
+      'Finish your current action first':''
+    if(blocked){start.disabled=true;start.textContent=blocked}
+    function choose(side,buff,focus=false){
+      selected=camps.find(c=>c.side===side&&c.buff===buff)
+      for(const b of sides)b.setAttribute('aria-pressed',Number(b.dataset.side)===side)
+      sites.forEach((b,i)=>{
+        b.setAttribute('aria-pressed',camps[i]===selected)
+        b.classList.toggle('otherSide',camps[i].side!==side)
+      })
+      for(const b of choices){
+        const active=b.dataset.camp===buff
+        b.setAttribute('aria-pressed',active)
+        b.tabIndex=active?0:-1
+        if(active&&focus)b.focus({preventScroll:true})
+      }
+      const {name,state,gold,count,respawn}=campDetails(g,selected)
+      info.innerHTML=`<strong>${name}</strong><span>${state}</span>
+        <small>${count>1?count+' monsters':'1 monster'} · ${gold} base gold · ${respawn}s respawn</small>`
+    }
+    const back=()=>{
+      guide.replaceWith(previous)
+      dialog.scrollTop=scroll
+      if(report)report.scrollTop=reportScroll
+      button.focus({preventScroll:true})
+    }
+    guide.querySelector('[data-back]').onclick=back
+    sites.forEach((b,i)=>b.onclick=()=>choose(camps[i].side,camps[i].buff))
+    sides.forEach(b=>b.onclick=()=>choose(Number(b.dataset.side),selected.buff))
+    choices.forEach(b=>b.onclick=()=>choose(selected.side,b.dataset.camp))
+    start.onclick=()=>{
+      if(g.practice){
+        if(!practiceCamp(g,selected))return
+        g.notice(campName(g,selected)+' · Camp reset')
+      }else{
+        g.order(selected.spawn)
+        if(!g.input.order)return
+        g.notice('Moving to '+campName(g,selected))
+      }
+      resume(true)
+    }
+    guide.onkeydown=e=>{
+      if(e.altKey||e.metaKey||e.ctrlKey||e.isComposing)return
+      const i=allied.findIndex(c=>c.buff===selected.buff)
+      const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-2,ArrowDown:2}[e.key]
+      if(e.key==='Escape'){e.preventDefault();back();return}
+      if(e.key==='Enter'&&(choices.includes(e.target)||sites.includes(e.target))){
+        e.preventDefault()
+        if(!e.repeat)start.click()
+      }else if(delta&&sides.includes(e.target)){
+        e.preventDefault()
+        if(Math.abs(delta)===1){
+          choose(1-selected.side,selected.buff)
+          sides.find(b=>Number(b.dataset.side)===selected.side).focus()
+        }else choose(selected.side,selected.buff,true)
+      }else if(delta===-2&&i<2&&choices.includes(e.target)){
+        e.preventDefault()
+        sides.find(b=>Number(b.dataset.side)===selected.side).focus()
+      }else if(delta===2&&i>=allied.length-2&&choices.includes(e.target)&&!blocked){
+        e.preventDefault()
+        start.focus()
+      }else if(delta&&e.target===start){
+        e.preventDefault()
+        choose(selected.side,selected.buff,true)
+      }else if(delta||/^[1-8]$/.test(e.key)){
+        e.preventDefault()
+        const index=delta?(i+delta+allied.length)%allied.length:Number(e.key)-1
+        choose(selected.side,allied[index].buff,true)
+      }
+    }
+    previous.replaceWith(guide)
+    dialog.scrollTop=0
+    choose(selected.side,selected.buff,true)
+  }
+}

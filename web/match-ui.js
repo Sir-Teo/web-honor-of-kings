@@ -1,6 +1,7 @@
 import {respawnSeconds} from './respawn.js'
 import {bindRecaps} from './recap-ui.js'
 import {golemState} from './jungle.js'
+import {bindCampGuide} from './camp-guide.js'
 import {reportKeys} from './report-keys.js'
 import {matchRanks} from './match-ranks.js'
 import {matchAwards,badges} from './awards.js'
@@ -218,7 +219,7 @@ export function buffReport(g){
     const {name}=golemState(g,pair[0])
     return `<tr><th class="${buff}">${name}</th>${[g.player.team,1-g.player.team].map(side=>cell(pair.find(c=>c.side===side))).join('')}</tr>`
   }
-  return `<table class="buff-report"><caption>Jungle buffs</caption>
+  return `<table class="buff-report"><caption>Jungle buffs <button data-jungle aria-keyshortcuts="J">Jungle map</button></caption>
     <thead><tr><th>Camp</th><th>Allied side</th><th>Enemy side</th></tr></thead>
     <tbody>${row('azure')}${row('crimson')}</tbody></table>`
 }
@@ -303,6 +304,11 @@ export function scoreboard(dialog,g,actions){
     }
     dialog.querySelector('.results').onkeydown=e=>{
       if(e.altKey||e.ctrlKey||e.metaKey)return
+      if(e.key.toLowerCase()==='j'&&report.querySelector('[data-jungle]')){
+        e.preventDefault()
+        if(!e.repeat)report.querySelector('[data-jungle]').click()
+        return
+      }
       if(e.key.toLowerCase()==='s'){
         e.preventDefault()
         if(!e.repeat)signals.click()
@@ -364,6 +370,7 @@ export function scoreboard(dialog,g,actions){
     if(i===2){
       report.innerHTML=riverReport(g)+buffReport(g)+clearReport(g)+waveReport(g)+structureReport(g)+timeline(g)
       bindPitGuides(report,g,actions.drill)
+      bindCampGuide(report.querySelector('[data-jungle]'),g,actions.drill)
       for(const button of report.querySelectorAll('[data-rally]')){
         button.onclick=()=>{
           const key=button.dataset.rally
@@ -401,7 +408,12 @@ export function scoreboard(dialog,g,actions){
     buttons.forEach((b,j)=>b.onclick=()=>show(j))
     show(i===1?0:-1)
   }
-  tabs.forEach((b,i)=>b.onclick=()=>select(i))
+  tabs.forEach((b,i)=>b.onclick=()=>{
+    // WebKit can leave focus on the dialog after a mouse click. Keep
+    // shortcuts and arrow navigation on the newly active scoreboard tab.
+    b.focus({preventScroll:true})
+    select(i)
+  })
   select(0)
   for(const [id,fn] of Object.entries({backHistory:actions.back,reuseTeams:actions.reuse,resume:actions.resume,leave:actions.heroes,lobby:actions.home,replay:actions.again})){
     const button=dialog.querySelector('#'+id)
