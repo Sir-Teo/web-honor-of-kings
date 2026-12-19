@@ -1,3 +1,4 @@
+from river_parts import export_river_parts
 from defense_flashes import export_defense_flashes
 from target_rings import export_target_rings
 from spawn import export_spawn
@@ -140,6 +141,7 @@ def export_field():
     texture('storm-body.png','5c8b1c730e794a7a',512,512)
     mesh('overlord.json','a2f3e8c9704e2f7c','overlord')
     mesh('tyrant.json','25427ab1d70a2b13','tyrant')
+    export_river_parts()
     pixels=texture2ddecoder.decode_etc2a8(source('overlord-body.png','283dc715ba4e1fdc'),512,512)
     Image.frombytes('RGBA',(512,512),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).convert('RGB').save(out/'overlord-body.png')
     image=astc(source('tyrant-body.png','8652fbbd94f1d6ea'),512,512,(8,8))

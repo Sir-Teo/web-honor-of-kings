@@ -11944,5 +11944,57 @@
   "object:8287009575228471686": {
     "key": "3b87b8668954ff2e",
     "sha256": "3d7aa1b62b224621a745f270fa8d6239d44e064580507f4423a891359124e54e"
+  },
+  "tyrant-zhoubu.png/material": {
+    "key": "5cc4acd04eb0bbfc",
+    "sha256": "370bfdc7b374b21ff4191dbc3a351684334df2f18849c16f06f63ede863741f3"
+  },
+  "tyrant-zhoubu.png/texture": {
+    "key": "25c116ff57d6a64e",
+    "sha256": "6e6e0c765dd8d48aeeac86a37e9bed485e423794207c57ee1f8bbb2b002d94eb"
+  },
+  "tyrant-zhoubu.png": {
+    "key": "9c6e0d10cec731c1",
+    "sha256": "e31fe11042dffbc81f8e63fabc01f3905f2ddabb5e58a26ef0f40f89e71e0e5d",
+    "match": "visual"
+  },
+  "tyrant-jiaobu.png/material": {
+    "key": "6e34b394bcb6fbb6",
+    "sha256": "addb4be952d17fa172bb99bd685111dbb6b08553b189bd114edca76dc5330c9f"
+  },
+  "tyrant-jiaobu.png/texture": {
+    "key": "1564c40d279db7fe",
+    "sha256": "3e67d0f1f10c709e509773b43c0f6d3a9d1e6d37d4e20d60cd1e69e5fc63cb83"
+  },
+  "tyrant-jiaobu.png": {
+    "key": "ffdbacd24d17e680",
+    "sha256": "fcbda212be11ea4ae38a938ffe38c02188b744e27802bded0083e3866dd656f9",
+    "match": "visual"
+  },
+  "tyrant-toubu.png/material": {
+    "key": "750c102b0707199c",
+    "sha256": "7449008926757739c504d5767909b4e6864a143e9e4be93e091b24faa242ac10"
+  },
+  "tyrant-toubu.png/texture": {
+    "key": "28d4c15efa90f5bb",
+    "sha256": "47ea64300d8d6f3b89f7d459a3efd9d9b7db1afeba026d1b8d01fac1cb21503a"
+  },
+  "tyrant-toubu.png": {
+    "key": "1ebe3a290c26a173",
+    "sha256": "2a164302f5ca78dfeade02f0a34f8724d21e68bb9076367cc0a40e4bc4cbdea3",
+    "match": "visual"
+  },
+  "tyrant-jianbu.png/material": {
+    "key": "5061ec648262996c",
+    "sha256": "1cdc9b99d211c9bdadcdfe5abfa499e493b2d98f692fa0426ff137d9dd8b830d"
+  },
+  "tyrant-jianbu.png/texture": {
+    "key": "c2b41fb39065afe6",
+    "sha256": "ab50e39f748ae098bc2481cdc5c2427a94bbef2b73897ce7eb36444d148d05a2"
+  },
+  "tyrant-jianbu.png": {
+    "key": "4b788d13b968a462",
+    "sha256": "21d5a42ec49f50738e5abcadf70ac8c66e6982ffb3163b2f28368567c1b87d41",
+    "match": "visual"
   }
 }

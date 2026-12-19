@@ -181,3 +181,23 @@ test('slam warnings lock the ground and align damage with each boss strike',()=>
     assert.equal(p.hp,after)
   }
 })
+
+test('Dark Tyrant keeps four separately textured armor meshes on its animated skeleton',()=>{
+  const {parts,nodes}=asset('tyrant'),sources=asset('sources')
+  const normal=parts.filter(p=>!p.dark),armor=parts.filter(p=>p.dark)
+  assert.equal(normal.length,1)
+  assert.equal(normal[0].index.length,960*3)
+  assert.equal(armor.length,4)
+  assert.equal(new Set(armor.map(p=>p.diffuse)).size,4)
+  for(const p of armor){
+    assert.match(p.name,/^PVPMonster_Darkoppressor_New_/)
+    assert.ok(p.bones.every(id=>nodes[id]))
+    const source=sources[p.diffuse]
+    assert.equal(source.match,'visual')
+    assert.ok(sources[p.diffuse+'/material'].sha256)
+    assert.ok(sources[p.diffuse+'/texture'].sha256)
+    const png=readFileSync(new URL('../web/assets/'+p.diffuse,import.meta.url))
+    const size=p.name.includes('TouBu')?512:128
+    assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[size,size])
+  }
+})
