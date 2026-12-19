@@ -1,4 +1,5 @@
 from golem_buffs import export_golem_buffs
+from golem_death import export_golem_deaths
 from river_parts import export_river_parts
 from defense_flashes import export_defense_flashes
 from target_rings import export_target_rings
@@ -75,6 +76,7 @@ def export_field():
     export_area_spells()
     export_buff_spells()
     export_golem_buffs()
+    export_golem_deaths()
     export_portal()
     export_sanctuary()
     export_shields()

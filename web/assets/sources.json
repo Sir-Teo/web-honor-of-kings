@@ -12271,5 +12271,29 @@
   "storm-smoke/_MainTex2": {
     "key": "110eed7763066ecf",
     "sha256": "71d349dbfb691c62d6c02b2db80c47a763fc3ce24260e8e8cfc01870951129ae"
+  },
+  "azure-defeat/Mesh": {
+    "key": "1284db0f0076be29",
+    "sha256": "dc35a1ad0a615436a3d3dce4b8b2650adc830696efa2748d193df148401cf285"
+  },
+  "azure-defeat/prefab": {
+    "key": "280a41d87acd8f5f",
+    "sha256": "192d52f30012657baf2499e998621b9acecb632ee4c6bb022c3c85aad5230cad"
+  },
+  "azure-defeat/Material": {
+    "key": "63c43b9651a53b12",
+    "sha256": "e1c25070139489d36c0581d1066eb758c31a9abb670731ec837cd3854090e8b4"
+  },
+  "crimson-defeat/Mesh": {
+    "key": "76b39cb424ee8bd3",
+    "sha256": "d1598ee0b6946f2cf8da1f9b1a1ede7afe5a3ad1c4ee21cd9381d6c8da7c2253"
+  },
+  "crimson-defeat/prefab": {
+    "key": "3b4780d489671e85",
+    "sha256": "e77540a948a98bd17e8bc7eca5fafeae5f783648b8d581e5532657a67c1ed95c"
+  },
+  "crimson-defeat/Material": {
+    "key": "514b6576239ccabe",
+    "sha256": "d800e0851db49afa0fb027b17cc0057f67b906af9e496ac4270b8351de0a2249"
   }
 }

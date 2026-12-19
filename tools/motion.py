@@ -9,7 +9,7 @@ def paths(nodes):
             node=nodes[node['parent']]
         yield '/'.join(path),key
 
-def decode(d,nodes,*,ui=False):
+def decode(d,nodes,*,ui=False,materials=None):
     def read(fmt,i):return struct.unpack_from('<'+fmt,d,i)
     def u(i):return read('I',i)[0]
     extra=((u(144)+3)&~3)-4
@@ -101,7 +101,8 @@ def decode(d,nodes,*,ui=False):
             for t in range(n):
                 path,attr,_,_,_,kind,_=read('7I',j+4+t*28)
                 # Activation and skinned material curves each take one scalar.
-                if kind in (1,137):bindings.append((None,0))
+                if kind==137 and materials is not None:bindings.append(((path,attr),0))
+                elif kind in (1,137):bindings.append((None,0))
                 elif kind==4 and attr in props:bindings.append((lookup.get(path),attr))
                 else:break
             if len(bindings)!=n:continue
@@ -137,14 +138,17 @@ def decode(d,nodes,*,ui=False):
         assert len(result)==cols
         return result
     tracks=[]
+    scalars=[]
     j=0
     for key,p in bindings:
         n=1 if p==0 else 4 if p==2 else 3
-        if key:tracks.append((key,props[p],j,n))
+        if key and not p and materials is not None:scalars.append((key,j))
+        elif key:tracks.append((key,props[p],j,n))
         j+=n
     assert tracks
     rows=[]
     for frame in range(frames):
         values=[stream(c,frame/hz) for c in curves]+dense(frame)+list(constants)
+        for key,col in scalars:materials.setdefault(key,[]).append(round(values[col],5))
         rows.append([round(v,5) for _,_,j,n in tracks for v in values[j:j+n]])
     return dict(rate=hz,tracks=[[k,p] for k,p,_,_ in tracks],rows=rows)

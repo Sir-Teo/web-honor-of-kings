@@ -110,7 +110,7 @@ def detail_skin(hero,nodes,m,h,indices):
         m.m_BindPose=[m.m_BindPose[i] for i in kept]
     return palette,indices
 
-def mesh(name,key,hero,detail=False):
+def mesh(name,key,hero,detail=False,*,golem_effect=False):
     prefab=source(str(hero)+"-rig",prefabs[hero])
     nodes,skins=rig(prefab)
     parts=[]
@@ -122,7 +122,7 @@ def mesh(name,key,hero,detail=False):
         # The Falcon's detached coin is a separate effect.
         if hero=='falcon' and m.m_Name=='JinBi_Mid':continue
         # Buff death effects use a separate material from the body.
-        if hero in ('azure','crimson') and '_TX_' in m.m_Name:continue
+        if hero in ('azure','crimson') and ('_TX_' in m.m_Name)!=golem_effect:continue
         h=MeshHandler(m,version=(2022,3,5,1))
         h.process()
         def pack(rows):
@@ -156,6 +156,9 @@ def mesh(name,key,hero,detail=False):
             parts[-1]['stormEffect']=storm_effect(source,prefab,obj,h.m_Colors)
         print(m.m_Name,len(h.m_Vertices),len(indices)//3,[(round(min(v),2),round(max(v),2)) for v in zip(*h.m_Vertices)])
     assert parts
+    if golem_effect:
+        assert detail and len(parts)==1
+        return parts[0]
     clips={} if detail else json.loads(Path('tools/clips.json').read_text())[str(hero)]
     for action,asset in clips.items():
         file=f'{hero}-{action.lower()}.json'
