@@ -13,15 +13,25 @@ export const slashContact=17/30,slashReach=6
 // In the 30 fps Spell3_1 track Bip001 lifts after frame 16 and reaches
 // standing height again on frame 42. Horizontal travel follows that window.
 export const lift=16/30,landing=42/30
+const takeoff=17/30
 
 // Run before resolving any unit's hits. A windup can still be punished.
 // Use the same tolerance as land() so a hit on frame 42 can connect.
 export function liftHalberd(u,t){
   const {start}=u.halberd
   const until=start+landing-1e-8
-  if(t<=start+lift+1e-8||t>=until)return
+  if(t+1e-8<start+takeoff||t>=until)return
   u.untargetableUntil=until
   u.invulnerable=Math.max(u.invulnerable||0,until)
+}
+
+export function leapPhase(u,t){
+  if(!u.halberd)return
+  const flight=u.untargetableUntil>t
+  const end=u.halberd.start+(flight?landing:takeoff)
+  const timer=(Math.max(1,Math.ceil((end-t)*10-1e-6))/10).toFixed(1)+'s'
+  const label=flight?'Landing':'Takeoff'
+  return {end,timer,label,state:flight?'Untargetable':'Control immunity'}
 }
 
 export function destination(start,end){

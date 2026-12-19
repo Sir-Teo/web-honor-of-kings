@@ -2,7 +2,7 @@ import {layoutSettings} from './layout-editor.js'
 import {keyEditor} from './key-editor.js'
 import {defense,flatPierce,percentPierce} from './mitigation.js'
 import {protectionPercent,towerPenalty} from './structures.js'
-import {arenaDefense,soulActive,soulConversion} from './lu-bu.js'
+import {arenaDefense,leapPhase,soulActive,soulConversion} from './lu-bu.js'
 import {basePower} from './strikes.js'
 import {matchKeys,castMode,castOverride} from './match-keys.js'
 import {shieldStatus} from './zhaojun.js'
@@ -113,6 +113,8 @@ function stats(g){
   const penaltyRate=towerPenalty(g,p)
   if(penaltyRate)list.push(['Enemy tower protection','−'+protectionPercent(penaltyRate)+' damage dealt'])
   const ring=arenaDefense(p,g.time)
+  const phase=leapPhase(p,g.time)
+  if(phase)list.push(['Leap',phase.state+' · '+phase.label+' in '+phase.timer])
   if(ring)list.push(['Tremble, Mortals','+'+ring+' defenses'])
   if(p.hero.id===123&&p.enchant>g.time)list.push(['Enchanted halberd','True damage · '+Math.ceil(p.enchant-g.time)+'s'])
   if(p.hp&&soulActive(p,g.time)){

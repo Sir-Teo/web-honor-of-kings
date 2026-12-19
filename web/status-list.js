@@ -12,7 +12,7 @@ import {sanctuaryStatus} from './sanctuary.js'
 import {mechSpeed} from './liu-shan.js'
 import {spinSpeed} from './wuyan.js'
 import {barrageReady} from './luban.js'
-import {arenaDefense} from './lu-bu.js'
+import {arenaDefense,leapPhase} from './lu-bu.js'
 import {frostPenalty,shieldStatus} from './zhaojun.js'
 import {stacks as bowStacks} from './hou-yi.js'
 import {chargeLevel,spearForms,spearCount} from './ying.js'
@@ -213,6 +213,11 @@ export function statusList(g,{movement='Steer',castLock}={}){
     const count=spearCount(p,t),form=spearForms[count]
     if(form)add('will',count+' · '+form.name+' '+left(p.willUntil),skill(id),p.willUntil,'spear',false,'status-53809')
     if(p.chargingAt!=null)add('chargeLevel','Charge '+Math.floor(100*chargeLevel(p,t))+'%',skill(id,1))
+  }
+  const phase=leapPhase(p,t)
+  if(phase){
+    const info=skill(123,2)
+    list.push({...info,key:'leap',label:phase.label+' in '+phase.timer,end:phase.end,timer:phase.timer})
   }
   if(p.arena?.until>t){
     const defense=arenaDefense(p,t)

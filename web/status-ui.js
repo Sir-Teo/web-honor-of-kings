@@ -61,7 +61,7 @@ export function statusStrip(root,g,signal){
         const b=el.children[j+1]||el.appendChild(document.createElement('b'))
         text(b,line)
       }
-      const left=e.end>g.time?Math.ceil(e.end-g.time)+'s':''
+      const left=e.timer??(e.end>g.time?Math.ceil(e.end-g.time)+'s':'')
       attr(el,'data-timer',live?left:'–')
       attr(el,'aria-label',e.name+' · '+(live?title(e):'Ended'))
       if(selected)selection={e,live}

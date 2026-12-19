@@ -138,3 +138,32 @@ test('Holy Mark, Crimson slow, true damage and Hunter can end independently',()=
   g.time=5
   assert.equal(find(g,'holyMark'),undefined)
 })
+
+test('Lu Bu shows both leap phases and keeps a previous arena during unlimited Practice',()=>{
+  const h=hero(123),g=new Match(h,{},null,heroes,null,undefined,null,hero(166))
+  const p=g.player
+  g.practice.unlimited.add(p)
+  const advance=count=>{for(let i=0;i<count;i++)g.tick(1/30)}
+  const leap=()=>g.cast(p,2,{x:1,y:0,distance:2})
+  assert.ok(leap())
+  const prep=find(g,'leap')
+  assert.equal(prep.icon,skillImage(h,2))
+  assert.equal(prep.label,'Takeoff in 0.6s')
+  advance(16)
+  assert.equal(find(g,'leap').timer,'0.1s')
+  advance(1)
+  assert.equal(find(g,'leap').label,'Landing in 0.9s')
+  advance(25)
+  assert.equal(find(g,'leap'),undefined)
+  const ring=find(g,'arena')
+  assert.equal(ring.end,p.arena.until)
+  advance(20)
+  assert.ok(leap())
+  advance(18)
+  assert.equal(find(g,'arena').end,ring.end)
+  assert.equal(find(g,'leap').timer,'0.8s')
+  check(statusList(g))
+  advance(24)
+  assert.equal(find(g,'leap'),undefined)
+  assert.ok(find(g,'arena').end>ring.end)
+})

@@ -79,10 +79,13 @@ async function run(){
       const portrait='#portraits [aria-label="Lock Lu Bu"]'
       await press(portrait)
       await page.waitForSelector(portrait+'[aria-pressed=true]')
-      await page.evaluate(()=>{advance(18);pair(2,16)})
+      await page.evaluate(()=>{advance(18);pair(2,8)})
+      await page.waitForFunction(()=>document.querySelector('#buffs [data-effect=leap]')?.textContent==='Takeoff in 0.2s')
+      await page.evaluate(()=>advance(8))
       assert.ok(await page.evaluate(()=>game.lockedHero()===game.heroes[1]))
       await page.evaluate(()=>advance(10))
       await page.waitForSelector(portrait,{state:'hidden'})
+      await page.waitForSelector('#buffs [data-effect=leap][data-timer="0.5s"]')
       assert.ok(await page.evaluate(()=>game.heroes.every(h=>h.invulnerable>game.time)&&
         !game.concealed(game.heroes[1],0)&&!game.lockedHero()))
       if(width===844)await page.waitForFunction(()=>{
@@ -91,8 +94,14 @@ async function run(){
           (bars[0].right<=bars[1].left||bars[1].right<=bars[0].left)
       })
       if(process.env.CAPTURE)await page.screenshot({path:'.work/lu-air-'+width+'.jpg'})
+      await press('#pause')
+      await press('.pauseMenu nav button:nth-child(2)')
+      assert.match(await page.innerText('.pauseMenu dl'),/Untargetable · Landing in 0.5s/)
+      await press('#resume')
       await page.evaluate(()=>advance(18))
       await page.waitForSelector(portrait+'[aria-pressed=false]')
+      await page.waitForSelector('#buffs [data-effect=arena]')
+      assert.equal(await page.locator('#buffs [data-effect=leap]').count(),0)
       // An invisible arena group still contains a visible mesh of the same name.
       await check('arenas',()=>layers('1231_LvBu_Mid004').filter(o=>o.isGroup).length===2,()=>{
         const [a,b]=layers('1231_LvBu_Mid004').filter(o=>o.isGroup)
