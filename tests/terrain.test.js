@@ -61,7 +61,12 @@ test('terrain streams use the dimensions and block formats from the APK Texture2
   const batches=JSON.parse(readFileSync('web/assets/terrain/scene.json'))
   const sources=JSON.parse(readFileSync('web/assets/sources.json'))
   const keys=new Set()
-  for(const {name,key} of batches){
+  for(const {name,key,low} of batches){
+    if(low){
+      const small=sources['terrain/'+low+'.webp']
+      assert.deepEqual([small.width,small.height,small.format],[256,256,34],name)
+      assert.ok(sources[small.texture]?.sha256)
+    }
     const file='terrain/'+key+'.webp'
     const info=sources[file]
     assert.ok(sources[info.texture]?.sha256,name)

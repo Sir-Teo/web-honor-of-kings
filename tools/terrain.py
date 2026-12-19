@@ -186,6 +186,11 @@ def save_terrain():
             indices=np.concatenate(triangles)
             assert indices.max()<n
             batches.append(dict(name=name,key=key,count=n,indices=indices.size))
+            low=name.replace('_size_512','_size_256')
+            if low!=name and low in mapping:
+                file=mapping[low]+'.webp'
+                terrain_texture(file,low,mapping[low]).convert('RGB').save(dest/file,quality=92)
+                batches[-1]['low']=mapping[low]
             stream.write(packed.astype('<i2').tobytes())
             stream.write(indices.astype('<u2').tobytes())
     (dest/'scene.json').write_text(json.dumps(batches,indent=2)+'\n')

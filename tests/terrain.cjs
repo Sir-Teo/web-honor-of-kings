@@ -1,5 +1,6 @@
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
+const batches=require('../web/assets/terrain/scene.json')
 
 async function main(){
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
@@ -47,6 +48,12 @@ async function main(){
       assert.deepEqual(errors,[])
       assert.ok(coverage>.85,quality+' platform visible fraction '+coverage)
       assert.ok(images.includes('sky.webp'))
+      const variants=batches.filter(b=>b.low)
+      assert.equal(variants.length,41)
+      for(const {name,key,low} of variants){
+        assert.equal(images.includes(low+'.webp'),quality==='eco',name)
+        assert.equal(images.includes(key+'.webp'),quality!=='eco',name)
+      }
       assert.deepEqual(images.filter(s=>s.startsWith('ground')), [quality==='high'?'ground-hd.webp':'ground.webp'])
       console.log(quality,width,height,'corner coverage',coverage.toFixed(3))
       await p.close()

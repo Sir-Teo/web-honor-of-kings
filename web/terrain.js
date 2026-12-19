@@ -112,6 +112,8 @@ export async function landscape(scene,map,quality,shadows=false){
   horizon.rotation.x=-Math.PI/2
   horizon.position.set(50,-10,41.5)
   scene.add(horizon)
+  // Select one stream per material before starting downloads.
+  if(quality==='eco')for(const batch of batches)if(batch.low)batch.key=batch.low
   const materials=new Map([['ground',ground]])
   await Promise.all([...new Set(batches.map(b=>b.key))].map(async key=>{
     if(key==='ground')return
