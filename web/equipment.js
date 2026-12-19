@@ -320,7 +320,20 @@ export function botUpgrade(hero,common,item){
   return upgrade?.recipe.includes(item.id)?upgrade:null
 }
 
+// Before Pearl of Origin unlocks, buy the recipe's usable base item.
+// A converted Sage's Sanctuary can supply the pearl early.
+export function earlyItem(id){
+  const item=items[indexOf(id)]
+  return item.recipe.includes(1349)?item.recipe.find(part=>part!==1349):id
+}
+
 export function autoBuy(u){
+  if(u.botBuild){
+    const plan=(u.roamClock||0)<1200&&!u.bag.includes(indexOf(1349))?u.botBuild.map(earlyItem):u.botBuild
+    const next=nextBuildItem(u,plan)
+    if(next?.offer)purchase(u,next.offer.i)
+    return
+  }
   const plan=plans[rolePlan(u.hero,u.common)]
   u.buildStep??=0
   const i=plan[u.buildStep]
@@ -331,11 +344,15 @@ export function autoBuy(u){
   if(offer&&purchase(u,offer.i)&&offer.i===i)u.buildStep++
 }
 
+export function validBuild(ids){
+  return Array.isArray(ids)&&ids.length===6&&Array.from(ids).every(id=>indexOf(id)>=0)
+    &&ids.filter(id=>items[indexOf(id)].stats.move).length<=1
+    &&ids.filter(id=>items[indexOf(id)].jungle||items[indexOf(id)].roam).length<=1
+}
+
 export function buildFor(hero,builds,common){
   const ids=builds?.[hero.id]
-  if(Array.isArray(ids)&&ids.length===6&&ids.every(id=>indexOf(id)>=0)
-    &&ids.filter(id=>items[indexOf(id)].stats.move).length<=1
-    &&ids.filter(id=>items[indexOf(id)].jungle||items[indexOf(id)].roam).length<=1){
+  if(validBuild(ids)){
     if(common&&common!=='smite')return ids.map(id=>items[indexOf(id)].jungle?defaults[hero.role][1]:id)
     return ids.slice()
   }

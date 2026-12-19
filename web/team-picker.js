@@ -50,9 +50,9 @@ function gearPlan(panel,hero,spell,pages){
   })
 }
 
-export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell,botArcana){
+export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell,botLoadouts){
   // The Arcana editor replaces a page on Save. Keep it local until Confirm teams.
-  const spells={...botSpells},pages={...botArcana}
+  const spells={...botSpells},pages={...botLoadouts?.arcana},builds={...botLoadouts?.builds}
   let team=slot===pick?1:0,lane=slot.lane,browse=lane
   dialog.innerHTML=`<section class="teamPicker">
     <header><h2>Team setup</h2>
@@ -178,7 +178,7 @@ export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell,bot
   }
   $('.teamPicker header button').onclick=()=>dialog.close()
   $('#shuffleTeams').onclick=()=>{pool=draftPool();browse=lane;refresh()}
-  $('#applyTeams').onclick=()=>{dialog.close();apply(pool,spells,pages)}
+  $('#applyTeams').onclick=()=>{dialog.close();apply(pool,spells,{arcana:pages,builds})}
   refresh()
   dialog.showModal()
   $('.teamPairs [aria-pressed=true]').focus({preventScroll:true})

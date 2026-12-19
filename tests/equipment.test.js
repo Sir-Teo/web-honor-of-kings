@@ -304,3 +304,21 @@ test('Team setup shows the exact upgrade and extra gold that bots use after 20 m
   }
   assert.deepEqual(upgrades,new Set([1242,1157,1156,1350,1351]))
 })
+
+test('bot custom slots buy components, count duplicates and finish Pearl upgrades when unlocked',()=>{
+  const u=shopper()
+  u.botBuild=[1156,1422,1111,1111,1131,1335]
+  const ids=()=>u.bag.map(i=>items[i].id).sort()
+  u.gold=300
+  autoBuy(u)
+  assert.equal(u.bag.length,1)
+  assert.ok(u.gold<300)
+  for(let i=0;i<200;i++){u.gold+=100;autoBuy(u)}
+  assert.deepEqual(ids(),[1141,...u.botBuild.slice(1)].sort())
+  u.roamClock=1200
+  autoBuy(u)
+  assert.deepEqual(ids(),u.botBuild.slice().sort())
+  const gold=u.gold
+  autoBuy(u)
+  assert.equal(u.gold,gold)
+})

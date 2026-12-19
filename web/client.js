@@ -59,7 +59,7 @@ function draft(library=false,setup){
   if(setup)pick=setup.pick
   const totals=heroTotals()
   const level=setup?.difficulty??settings.difficulty
-  let pool=setup?.pool??draftPool(),botSpells=setup?.botSpells??{},botArcana=setup?.botArcana??{}
+  let pool=setup?.pool??draftPool(),botSpells=setup?.botSpells??{},botLoadouts=setup?.botLoadouts??{}
   root.className='draft'
   root.innerHTML=`<header><button class="back">‹ Lobby</button><button class="browse" aria-haspopup="dialog" aria-label="Browse heroes by lane" aria-keyshortcuts="/" title="Browse heroes (/)">${library?'Heroes':'Hero Selection'} ▾</button><section class="heroTools">${library?'':'<button id="heroStats" aria-label="Matchup" aria-keyshortcuts="S" aria-haspopup="dialog" title="Compare teams (S)"><img src="assets/stats.png" alt=""><span>Matchup</span></button>'}<button class="heart" aria-keyshortcuts="F"></button><button class="help" aria-label="Controls">?</button></section></header>
   <div class="stage" role="button" tabindex="0" aria-keyshortcuts="Space" aria-label="Preview basic attack" title="Tap to attack · Drag to rotate"></div>
@@ -97,7 +97,7 @@ function draft(library=false,setup){
   let assignment=setup?.assignment??pick
   const current=()=>spellFor(assignment,settings)
   heroStats.onclick=()=>showAttributes(dialog,assignment,settings,library?null:{
-    teams:matchTeams(assignment,pool),playerSpell:current(),botSpells,botArcana
+    teams:matchTeams(assignment,pool),playerSpell:current(),botSpells,botLoadouts
   })
   function showChoice(){
     loadoutPick.innerHTML=loadoutLabel(assignment,settings)
@@ -312,11 +312,11 @@ function draft(library=false,setup){
       `<button class="ally" style="--lane-icon:url(${laneSymbol(ally.lane,!i)})" aria-haspopup="dialog" aria-label="Edit teams · ${ally.name} · ${ally.lane}" title="Team setup (H)"><span><img src="${art(ally)}" alt="${ally.name}"><i class="draftSpell" role="img"></i></span><div>${i?ally.name:'You'}<small>${ally.lane}</small></div></button>`).join('')
     root.querySelector('.team h3 button').onclick=()=>root.querySelector('.ally').click()
     root.querySelectorAll('.ally').forEach((button,i)=>{
-      button.onclick=()=>teamPicker(dialog,assignment,pool,allies[i],(next,spells,pages)=>{
-        pool=next;botSpells=spells;botArcana=pages
+      button.onclick=()=>teamPicker(dialog,assignment,pool,allies[i],(next,spells,loadouts)=>{
+        pool=next;botSpells=spells;botLoadouts=loadouts
         updateTeam()
         root.querySelectorAll('.ally')[i].focus({preventScroll:true})
-      },botSpells,current(),botArcana)
+      },botSpells,current(),botLoadouts)
     })
     root.querySelectorAll('.draftSpell').forEach((badge,i)=>showSpell(badge,i?selectedSpell(allies[i],botSpells):current()))
     const lane=bio.querySelector('#lanePick')
@@ -430,7 +430,7 @@ function draft(library=false,setup){
     try{
       const {start}=await import('./battle.js')
       dispose()
-      start(root,dialog,assignment,()=>draft(),current(),pool,home,botSpells,level,botArcana)
+      start(root,dialog,assignment,()=>draft(),current(),pool,home,botSpells,level,botLoadouts)
     }catch(err){console.error(err);b.textContent='Retry';b.disabled=false}
   }
 }

@@ -329,19 +329,37 @@ test('reused teams keep bot Arcana by hero and take the player page from current
   const pages={[ally.id]:preset('Tank'),[enemy.id]:preset('Magic'),[pick.id]:preset('Support')}
   pages[enemy.id][5]--
   pages[enemy.id][2]++
-  const g=new Match(pick,{arcana:{}},null,pool,{},undefined,pages)
+  const g=new Match(pick,{arcana:{}},null,pool,{},undefined,{arcana:pages})
   g.winner=0
   const report=restoreReport(snapshot(g))
   const setup=draftFromReport(report)
-  assert.equal(setup.botArcana[pick.id],undefined)
+  assert.equal(setup.botLoadouts.arcana[pick.id],undefined)
   const personal={[pick.id]:preset('Physical'),[ally.id]:preset('Speed')}
-  const replay=new Match(setup.assignment,{arcana:personal},null,setup.pool,setup.botSpells,setup.difficulty,setup.botArcana)
+  const replay=new Match(setup.assignment,{arcana:personal},null,setup.pool,setup.botSpells,setup.difficulty,setup.botLoadouts)
   assert.deepEqual(replay.player.arcana,personal[pick.id])
   for(const h of [ally,enemy]){
     const bot=replay.heroes.find(u=>u.hero.id===h.id)
     assert.deepEqual(bot.arcana,pages[h.id])
     assert.deepEqual(bot.arcanaStats,bonuses(pages[h.id]))
-    assert.equal(bot.max,levelUnit(h,{arcana:setup.botArcana},1).max)
-    assert.notEqual(bot.arcana,setup.botArcana[h.id])
+    assert.equal(bot.max,levelUnit(h,{arcana:setup.botLoadouts.arcana},1).max)
+    assert.notEqual(bot.arcana,setup.botLoadouts.arcana[h.id])
   }
+})
+
+test('bot equipment plans survive unfinished purchases and malformed history plans are ignored',()=>{
+  const pool=draftPool(),pick=heroes[0],enemy=matchTeams(pick,pool)[1][0]
+  const ids=[1531,1422,1131,1132,1133,1134]
+  const builds={[enemy.id]:ids,[pick.id]:ids}
+  const g=new Match(pick,{},null,pool,{[enemy.id]:'smite'},'hard',{builds})
+  assert.equal(g.player.botBuild,undefined)
+  assert.deepEqual(g.heroes[5].botBuild,ids)
+  g.winner=0
+  const data=snapshot(g)
+  const setup=draftFromReport(restoreReport(data))
+  assert.deepEqual(setup.botLoadouts.builds,{[enemy.id]:ids})
+  const next=new Match(setup.assignment,{},null,setup.pool,{[enemy.id]:'flash'},setup.difficulty,setup.botLoadouts)
+  assert.notEqual(next.heroes[5].botBuild[0],1531)
+  assert.equal(setup.botLoadouts.builds[enemy.id][0],1531)
+  data.heroes[5].botBuild[1]=-1
+  assert.deepEqual(draftFromReport(restoreReport(data)).botLoadouts.builds,{})
 })

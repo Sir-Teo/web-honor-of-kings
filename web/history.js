@@ -5,7 +5,7 @@ import {arcana,count} from './arcana.js'
 import {assigned} from './lanes.js'
 import {sampleEconomy} from './economy.js'
 import {heroes,matchTeams} from './heroes.js'
-import {items,indexOf,wealth} from './equipment.js'
+import {items,indexOf,wealth,validBuild} from './equipment.js'
 
 const key='hok.history.v1'
 export const limit=20
@@ -25,7 +25,7 @@ export function snapshot(g,finished=Date.now()){
       hero:u.hero.id,lane:u.hero.lane,team:u.team,level:u.level,bag:u.bag.map(i=>items[i].id),
       buildLog:u.buildLog?.map(({at,action,item,gold,used,bag})=>
         [at,action,items[item].id,gold,used.map(i=>items[i].id),bag.map(i=>items[i].id)]),
-      value:wealth(u),common:u.common,fixedSpell:u.fixedSpell,ranks:u.ranks.slice(),arcana:u.arcana?.slice(),
+      value:wealth(u),common:u.common,fixedSpell:u.fixedSpell,botBuild:u.botBuild?.slice(),ranks:u.ranks.slice(),arcana:u.arcana?.slice(),
       damageTo:Object.entries(u.damageTo).map(([id,split])=>[Number(id),...split]),
       kills:u.kills,deaths:u.deaths,assists:u.assists,
       damage:u.damage,taken:u.taken,healing:u.healing,structureDamage:u.structureDamage
@@ -112,6 +112,7 @@ function details(h,end){
       return {at,action,item:itemIndex(id),gold,used:slots(used),bag:slots(bag)}
     })
   }
+  if(validBuild(h.botBuild))info.botBuild=h.botBuild.slice()
   if(h.fixedSpell===true)info.fixedSpell=true
   if(typeof h.common==='string'&&Object.hasOwn(commonSkills,h.common))info.common=h.common
   if(Array.isArray(h.ranks)&&h.ranks.length===3&&h.ranks.every((n,i)=>
@@ -198,7 +199,8 @@ export function draftFromReport(report){
   }))return null
   const botSpells=Object.fromEntries(bots.filter(u=>u.common&&(u.fixedSpell||u.common!==recommended(u.hero))).map(u=>[u.hero.id,u.common]))
   const botArcana=Object.fromEntries(bots.filter(u=>u.arcana).map(u=>[u.hero.id,u.arcana.slice()]))
-  return {pick,assignment,pool,botSpells,botArcana,difficulty:report.difficulty}
+  const builds=Object.fromEntries(bots.filter(u=>u.botBuild).map(u=>[u.hero.id,u.botBuild.slice()]))
+  return {pick,assignment,pool,botSpells,botLoadouts:{arcana:botArcana,builds},difficulty:report.difficulty}
 }
 
 function read(){
