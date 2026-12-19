@@ -3379,6 +3379,10 @@
     "key": "31190e4e43250fc7",
     "sha256": "517ff54812b4b1c32e5320468be63efc9a621782bcae3770d799098e1a092e7f"
   },
+  "winter/ice/AnimationClip": {
+    "key": "0947bf76bbeca277",
+    "sha256": "e109308ce30c1179e6345cb1714d5e8db96fa4722839dd3187986ef4ae087bdd"
+  },
   "winter-bolt.png": {
     "key": "e8782d91fac63e02",
     "sha256": "f32ff78039356ec01c7752ad7b17da7eb7b2fd24b26dad2511211d88d41def84"

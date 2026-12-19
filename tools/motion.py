@@ -54,7 +54,11 @@ def decode(d,nodes,*,ui=False):
         props[4]='euler'
     elif legacy:
         # Optional extra array follows the legacy clip block.
-        i=next(j for j in range(i,i+128,4) if 1<u(j)<200 and 0<u(j+4)<100 and d[j+8:j+11] in (b'Bip',b'bip',b'Bon',b'120',b'130',b'com',b'Jin'))
+        # A single root translation has no path names, one terminator
+        # and one position property. Match the complete binding header.
+        def root_translation(j):
+            return total==3 and read('6I',j)==(0,1,0xffffffff,1,1,49)
+        i=next(j for j in range(i,i+128,4) if root_translation(j) or 1<u(j)<200 and 0<u(j+4)<100 and d[j+8:j+11] in (b'Bip',b'bip',b'Bon',b'120',b'130',b'com',b'Jin'))
         names=[]
         n=u(i);i+=4
         for _ in range(n):
