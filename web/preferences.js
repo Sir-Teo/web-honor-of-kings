@@ -23,6 +23,8 @@ export const matchFields=`
       </select></label>
       <label>Keyboard quick cast<input type="checkbox" name="quickCast"></label>
       <small class="chaseHelp">Press Q, E, R or G to cast at the cursor. Hold Shift first to preview. Charged skills still cast on release.</small>
+      <label>Desktop click to cast<input type="checkbox" name="clickCast"></label>
+      <small class="chaseHelp">Select a skill with Q, E, R, G or a click. Left-click to cast. Right-click to cancel. This turns off quick cast.</small>
       <div class="wheelSettings"></div>
       <label>Drag past wheel to cancel<input type="checkbox" name="edgeCancel"></label>
       <label>Dash direction<select name="dashAim">
@@ -39,9 +41,22 @@ export const matchFields=`
 export function fillPreferences(panel,settings){
   const fields=panel.querySelectorAll(':is(input,select):not(.wheelSettings *)')
   for(const el of fields)el[el.type==='checkbox'?'checked':'value']=settings[el.name]
+  for(const el of fields){
+    const other=castAlternative(el.name)
+    if(other)el.addEventListener('change',()=>{
+      if(el.checked)panel.querySelector('[name='+other+']').checked=false
+    })
+  }
   return fields
 }
 
+function castAlternative(name){
+  if(name==='quickCast')return 'clickCast'
+  if(name==='clickCast')return 'quickCast'
+}
+
 export function readPreference(el,settings){
+  const other=castAlternative(el.name)
+  if(other&&el.checked)settings[other]=false
   settings[el.name]=el.type==='checkbox'?el.checked:el.value
 }

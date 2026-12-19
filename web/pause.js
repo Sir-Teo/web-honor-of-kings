@@ -145,8 +145,8 @@ function guide(g,desktop){
     ['WASD','Move'],['Right-click','Walk on the field or minimap, or chase an enemy on the field'],['Shift + right-click','Add a stop to your route'],['X','Stop and release target'],
     ['Mouse wheel','Zoom in on the battlefield or scroll back to the full view'],
     ['Shift-click','Lock a visible enemy for basic attacks. Click again with Shift to release.'],
-    ['Left click / Space','Attack in range'],['Q / E / R',g.settings.quickCast?'Cast on press. Hold Shift first to aim and release to cast.':'Hold to aim and release to cast'],['Right-click / Esc','Cancel aim'],
-    ['1 / 2 / 3','Upgrade skills'],['G',g.settings.quickCast?'Cast common skill on press. Shift + G to preview.':'Common skill'],['F / H','Recall / Recovery'],
+    ['Left click / Space','Attack in range'],['Q / E / R',g.settings.clickCast?'Select then click the field or an enemy portrait. Hold Shift first to cast on release. Charged skills always use release.':g.settings.quickCast?'Cast on press. Hold Shift first to aim and release to cast.':'Hold to aim and release to cast'],['Right-click / Esc','Cancel aim'],
+    ['1 / 2 / 3','Upgrade skills'],['G',g.settings.clickCast?'Select common skill and click the field to cast.':g.settings.quickCast?'Cast common skill on press. Shift + G to preview.':'Common skill'],['F / H','Recall / Recovery'],
     ['B / V','Shop / Quick buy'],['Tab','Scoreboard'],['P','Teleport when available']
   ]:[['Move',g.settings.stickMode==='follow'?'Start in the lower left and drag to steer. The joystick follows your thumb.':'Drag the left joystick'],['Attack','Hold the large attack button'],['Skills',g.settings.edgeCancel?'Drag to aim. Release outside the red ring to cancel.':'Drag to aim. Release to cast or move onto Cancel.'],['Touch skill aim','Quick needs a shorter drag. Precise gives more room to place a skill.'],['Upgrade','Tap + beside an available skill'],['Map','Hold and drag to look around']]
   lines.push([desktop?'Hold 7 / 8 / 9 / 0':'Hold an ally portrait','Follow a teammate. Blue shows health. A green dot means their ultimate is ready.'])

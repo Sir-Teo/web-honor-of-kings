@@ -3,7 +3,7 @@ import {art} from './heroes.js'
 
 // Keep enemy order stable across the match. Reserve a vanished portrait's
 // space during a drag so its neighbor cannot inherit the release.
-export function enemyPortraits(panel,g){
+export function enemyPortraits(panel,g,castOn){
   const enemies=g.heroes.filter(e=>e.team!==g.player.team)
   const buttons=enemies.map(e=>{
     const b=document.createElement('button')
@@ -11,7 +11,9 @@ export function enemyPortraits(panel,g){
     b.title='Lock '+e.hero.name
     b.setAttribute('aria-label',b.title)
     b.innerHTML=`<img alt="" src="${art(e.hero)}">`
-    b.onclick=()=>g.lockHero(g.lockedHero()===e?null:e)
+    b.onclick=()=>{
+      if(!castOn?.(e))g.lockHero(g.lockedHero()===e?null:e)
+    }
     b.onpointerup=event=>{
       if(event.pointerType==='touch'&&!event.isPrimary&&b.contains(document.elementFromPoint(event.clientX,event.clientY)))b.click()
     }

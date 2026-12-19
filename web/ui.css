@@ -442,6 +442,9 @@ dialog:has(.gallery){padding:0;width:min(900px,94vw)}
 .desktop #dock .aiming{box-shadow:0 0 16px #64e8ff;border-color:#fff}
 .desktop #keys{display:block;order:3;margin-left:.5em;padding-left:1.2em;border-left:1px solid #aac8e44d;color:#b0c8de;line-height:1.6;font-size:max(11px,.94em)}
 #keys b{color:#fff}
+.keyModes{display:inline-grid;vertical-align:top}
+.keyModes>span{grid-area:1/1}
+#keys:not(.casting) .keyModes>span:last-child,#keys.casting .keyModes>span:first-child{visibility:hidden}
 @media(max-width:840px){.desktop #keys{display:none}}
 @media(max-width:600px){.desktop #vitals{display:none}.desktop #dock{--key:min(9.4vw,50px);font-size:max(9px,calc(.22 * var(--key)))}}
 .desktop #dock .spell.letter small,#castHint{display:none}

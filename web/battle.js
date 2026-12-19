@@ -87,7 +87,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells){
     ${pick.skills.map(([name],i)=>`<div class="slot"><button class="spell s${i}" aria-label="${name}"><span></span>${skillIcon(pick,i)}<small>${'QER'[i]}</small><i></i></button>
       <button hidden class="upgrade s${i}" aria-label="Upgrade ${name}">+</button></div>`).join('')}</div>
     <button id="common" style="--icon:url(assets/skills/common-${common}.png)" aria-label="${spell.name}" title="G · ${spell.name}">${spell.name}</button><button id="recovery" aria-label="Recovery" title="H · Recover health and mana for 5s"></button><button id="recall" aria-label="Recall"></button>
-    <div id="keys"><b>WASD</b> Move<br><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu<span id="cycleHint"><br><b>L</b> Cycle target</span></div>
+    <div id="keys"><b>WASD</b> Move<br><span class="keyModes"><span><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu</span><span><b>Right-click</b> Cancel aim<br><b>X</b> Stop &nbsp; <b>Esc</b> Cancel</span></span><span id="cycleHint"><br><b>L</b> Cycle target</span></div>
     </div><div id="announcement" role="status" aria-live="polite"></div><div id="status"><span></span><small id="scoreMessage" aria-live="polite" hidden></small><small id="watchInfo"></small><div><button hidden id="deathRecap">Death recap</button><button hidden id="spectate" aria-keyshortcuts="ArrowLeft ArrowRight">Watch ally</button></div></div><div id="buffs"></div>
     ${loading(g)}`
   let view,raf,paused=true,last=performance.now(),acc=0,mapOwner,joystick,pendingAttack,aimOwner,mouseAim
@@ -147,21 +147,36 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells){
   const precision=precisionControl(g,view,$('#attack'),wheel)
   const panField=cameraDrag(overlay,g,view)
   const allies=allyPortraits($('#allies'),g,$('#spectate'))
-  const portraits=enemyPortraits($('#portraits'),g)
+  const portraits=enemyPortraits($('#portraits'),g,target=>{
+    if(aimOwner!=='click')return false
+    if(previewSlot<3&&g.input.shape!==burst&&g.portraitVisible(target)){
+      releaseSkill(previewSlot,null,target)
+      stopAim()
+    }
+    return true
+  })
   let previewSlot,dragTarget=null,gesture=null
   function releaseSkill(i,aim,target=dragTarget){
     if(i===3)g.useCommon(p,aim)
     else g.cast(p,i,aim,target)
   }
+  const charged=i=>pick.id===538&&i===1
+  function desktopAim(i,owner){
+    aimOwner=owner
+    casts[i].classList.add('aiming')
+    castHint(i)
+  }
   function startPreview(i){
     previewSlot=i
-    if(pick.id===538&&i===1)beginCharge(g,p)
+    $('#keys').classList.add('casting')
+    if(charged(i))beginCharge(g,p)
     if(pick.id===110&&i===2&&p.volley){
       g.input.shape=burst
       g.input.preview=p.face
     }else g.input.shape=shape(pick,i,common)
   }
   function stopAim(){
+    $('#keys').classList.remove('casting')
     p.chargingAt=null
     if(typeof aimOwner==='string')root.querySelector('.aiming')?.classList.remove('aiming')
     gesture=null
@@ -411,6 +426,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells){
         }
         if(panField.start(e)){mouseAim=null;return}
         if(e.pointerType!=='mouse')return
+        if(aimOwner==='click'&&e.button===0){
+          mouseAim=[e.clientX,e.clientY]
+          releaseSkill(previewSlot,cursor(),null)
+          stopAim()
+          return
+        }
       }
       if(e.button===2){
         if(el.id!=='overlay')return
@@ -461,7 +482,13 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells){
   casts.forEach((b,i)=>{
     let originX,originY,radius,touch,edge,dragging
     b.onpointerdown=e=>{
-      if(e.button!==0||aimOwner!=null)return
+      if(e.button!==0)return
+      if(aimOwner==='click'){
+        const same=i===previewSlot
+        stopAim()
+        if(same)return
+      }
+      if(aimOwner!=null)return
       precision.yieldToSkill(attackPointers)
       aimOwner=e.pointerId;b.setPointerCapture(aimOwner)
       originX=e.clientX;originY=e.clientY
@@ -503,6 +530,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells){
       if(e.pointerId!==aimOwner||paused)return
       if(g.input.cancel){stopAim();return}
       if(i<3&&!p.ranks[i])g.upgrade(p,i)
+      else if(!touch&&!dragging&&settings.clickCast&&!charged(i))desktopAim(i,'click')
       else releaseSkill(i,gesture)
     }
     b.onlostpointercapture=e=>{if(e.pointerId===aimOwner)stopAim()}
@@ -548,7 +576,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells){
       (g.canRecast(p,i)?null:ready>g.time?'Cooling down':i<3&&p.mana<pick.cost[i]?'Not enough mana':g.input.castError)||
       (i===3&&common==='flash'&&!flashLanding(p,g.input.preview)?'No room to Flash':'')
     const name=g.input.shape===burst?'Burst':i===3?spell.name:pick.skills[i][0]
-    const text=name+' · '+(reason||'Release to cast · Right-click to cancel')
+    const confirm=aimOwner==='click'?'Left-click':'Release'
+    const text=name+' · '+(reason||confirm+' to cast · Right-click to cancel')
     if(hint.textContent!==text)hint.textContent=text
   }
   function syncButtons(){
@@ -630,22 +659,26 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells){
     if(k==='h')recovery.click()
     if(k==='tab')showScores()
     const i=hotkeys.indexOf(k)
-    if(i<0||aimOwner!=null||!p.hp)return
+    if(i<0||!p.hp)return
+    if(aimOwner==='click'){
+      const same=i===previewSlot
+      stopAim()
+      if(same&&!e.shiftKey)return
+    }
+    if(aimOwner!=null)return
     if(i<3&&!p.ranks[i]){g.upgrade(p,i);return}
     precision.yieldToSkill(attackPointers)
     const aim=cursor()
     const portrait=i<3&&desktop()&&!(pick.id===110&&i===2&&p.volley)?portraits.hovered():null
     // Ying needs the full key hold to determine her dash range.
-    if(settings.quickCast&&!e.shiftKey&&!(pick.id===538&&i===1)){
+    if(settings.quickCast&&!e.shiftKey&&!charged(i)){
       releaseSkill(i,aim,portrait)
       return
     }
-    aimOwner=k
     dragTarget=portrait
     startPreview(i)
     g.input.preview=aim||p.face
-    casts[i].classList.add('aiming')
-    castHint(i)
+    desktopAim(i,settings.clickCast&&desktop()&&!e.shiftKey&&!charged(i)?'click':k)
   },{signal})
   window.addEventListener('keyup',e=>{
     const k=e.key.toLowerCase()
