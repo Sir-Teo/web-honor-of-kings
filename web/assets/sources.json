@@ -2307,6 +2307,66 @@
     "key": "b25347f4609940b1",
     "sha256": "5878dca9b2919f62ad5bc13c581bb5f1a27da3364bdd5ad565670b62ba6dc0cf"
   },
+  "lane-shots/bolt/Mesh": {
+    "key": "67c970dbd54139bd",
+    "sha256": "86eafa98e3517d4b6c6caa5af3c3519b56b046abe1e70f19cab0456db7fd0834"
+  },
+  "lane-shots/bolt/Material": {
+    "key": "32c8dbc8605308c3",
+    "sha256": "50021c7c52c1d9b4e47a8be0df7f24b03aae490e933199f5d146a77218b7eed8"
+  },
+  "lane-shots/bolt/Texture2D": {
+    "key": "d27b0f084035fccf",
+    "sha256": "fbdd7154d290c2b9c49e33e0d59a81e0a4c40c35be8b879724e3a9a08586fbfa"
+  },
+  "lane-shots/bolt/prefab": {
+    "key": "a72ebe311546824e",
+    "sha256": "efd3a0e9214368e067652f9ee0357a1836321e2e2f1dbfed69777317b170a464"
+  },
+  "lane-shots/shell/Mesh": {
+    "key": "bdb353974f736485",
+    "sha256": "812103b741525586f2161cb93579b6c11b4abbedf826d80354f0d72b095b8748"
+  },
+  "lane-shots/shell/Material": {
+    "key": "c2e54b9f102e2ed9",
+    "sha256": "5406a0dccad14aa4e0050ec5f54fa618f75413bf7ab0f0db0e714461d7a10723"
+  },
+  "lane-shots/shell/Texture2D": {
+    "key": "56290e5b4438075e",
+    "sha256": "c2ba83a6bd694c15caa0b263a4f4f8598f89b561c616850492ffccb5cc49873c"
+  },
+  "lane-shots/shell/prefab": {
+    "key": "df577715ad2ea903",
+    "sha256": "4a80e69efa3d050d8d9054472e90583339b169291945b242861a7b7f59f0d377"
+  },
+  "lane-shots/trail/Mesh": {
+    "key": "6fd243d7dd85fb52",
+    "sha256": "bd5533312a80731c0ca7b4ae1cd526e7b343455d9be388b7bf55fd486188bac5"
+  },
+  "lane-shots/trail/Material": {
+    "key": "b455aae6260828b5",
+    "sha256": "b4c74532de3c147efabeb6c7d82cacc2fd2e5148f76c7029e7b07731285d42b1"
+  },
+  "lane-shots/trail/Texture2D": {
+    "key": "189384b5cab25899",
+    "sha256": "47b0d9e7f786aef27b6edeed8e71c75ed0998c00012d440072cb7ae629976c9e"
+  },
+  "lane-shots/trail/prefab": {
+    "key": "b7e120bf850e82cc",
+    "sha256": "56de9d8108e09a1bfdc69c7304b5c61bc0e6679a07c850b2a2c1dc41bcec44a5"
+  },
+  "lane-bolt.png": {
+    "key": "7886b3f7ea1f9534",
+    "sha256": "72776103ce4b8a678bd221151fe4445d0482ff18f330db8278c172aa0bf643f7"
+  },
+  "lane-blue.png": {
+    "key": "23e14470118ebc83",
+    "sha256": "c909e9135660e9d395c8f48a665c1cd6b7515fa55af76b157ef021e2623e8ca6"
+  },
+  "lane-red.png": {
+    "key": "d147e166636fe88c",
+    "sha256": "1a0387986fd1b2fe6ad58ed595175c237bd840647e187877ead9f89302fb7d2c"
+  },
   "overlord-buff/Mesh": {
     "key": "d755ac7aa5249174",
     "sha256": "3015b35d357a1b69525034b6acd4c573a29f2291b97d90dcf95d10964fb94173"
