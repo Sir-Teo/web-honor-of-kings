@@ -1,3 +1,4 @@
+import {daggerSpeed} from './projectiles.js'
 import {destination} from './lu-bu.js'
 import {shape} from './aim.js'
 
@@ -69,7 +70,7 @@ export function advanceGao(g,dt){
     e.dagger=null
     if(e.hp)g.hurt(mark.owner,e,mark.base+mark.rate*(e.max-e.hp),false,false,false,'Sling')
   }
-  if(g.daggers.length)g.daggers=g.daggers.filter(p=>sweep(g,p,Math.min(p.left,30*dt)))
+  if(g.daggers.length)g.daggers=g.daggers.filter(p=>sweep(g,p,Math.min(p.left,daggerSpeed*dt)))
   for(const u of g.heroes){
     const p=u.strike
     if(!p||g.time<p.launch)continue

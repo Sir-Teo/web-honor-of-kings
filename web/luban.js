@@ -2,7 +2,7 @@ import {swingRelease} from './attack-motion.js'
 import {controlDuration} from './boots.js'
 import {basicHit} from './weapons.js'
 import {travel} from './nav.js'
-import {intercept} from './projectiles.js'
+import {intercept,rocketSpeed,rocketRadius} from './projectiles.js'
 import {blockSkill} from './wukong.js'
 
 export const grenadeDamage=(rank,bonus)=>520+104*rank+1.2*bonus
@@ -103,8 +103,8 @@ export function castLuban(g,u,i,{start,v,range,shift,hit,color}){
 export function advanceLuban(g,dt){
   const t=g.time
   if(g.rockets.length)g.rockets=g.rockets.filter(r=>{
-    const step=dt*34
-    const contact=intercept(g,r,step,1.5)
+    const step=dt*rocketSpeed
+    const contact=intercept(g,r,step,rocketRadius)
     if(contact){
       explode(g,{...r,center:contact.first})
       return false

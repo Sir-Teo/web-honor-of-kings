@@ -1,3 +1,4 @@
+import {rocketSpeed,oakSpeed,daggerSpeed,fireSpeed,cinderSpeed} from './projectiles.js'
 import {vaultPath} from './wukong.js'
 import {escapeHeading} from './river-team.js'
 import {inSight} from './vision.js'
@@ -97,13 +98,13 @@ export function observeMovement(g,dt){
 const timing={
   106:[[fanRelease,fanSpeed],[.3]],
   109:[[0,30]],
-  112:[[.3],[0,34]],
+  112:[[.3],[0,rocketSpeed]],
   118:[[0,28],null,[0,28]],
-  142:[[.12,31],[.12,23]],
+  142:[[.12,fireSpeed],[.12,cinderSpeed]],
   152:[null,[.85]],
-  153:[null,[0,30]],
+  153:[null,[0,daggerSpeed]],
   169:[null,[afterglow.delay],[0,sunSpeed]],
-  174:[[1,32]],
+  174:[[1,oakSpeed]],
   184:[null,[0,28]],
   193:[[.16,32]],
   537:[null,[.12,25]]

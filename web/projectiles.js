@@ -1,3 +1,7 @@
+// Used by flight, target leading and defensive movement.
+export const rocketSpeed=34,rocketRadius=1.5,sunRadius=2
+export const oakSpeed=32,daggerSpeed=30,fireSpeed=31,cinderSpeed=23
+
 // Sweep a projectile segment against unit hit circles, including unseen enemies.
 export function intercept(g,{u,x,y,dx,dy},step,radius,units=g.heroes){
   let first=null,distance=Infinity

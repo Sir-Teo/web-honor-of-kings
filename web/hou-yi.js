@@ -3,7 +3,7 @@ import {tempestBonus} from './item-effects.js'
 import {bladeSpeed,curtainSpeed} from './weapons.js'
 import {rangedShot} from './ranged.js'
 import {afterglow} from './aim.js'
-import {intercept} from './projectiles.js'
+import {intercept,sunRadius} from './projectiles.js'
 import {dist} from './kits.js'
 
 export const afterglowDamage=(rank,bonus)=>480+96*rank+1.1*bonus
@@ -83,7 +83,7 @@ export function castBow(g,u,i,{start,v,range,hit,shift}){
 export function advanceSun(g,arrow,dt){
   const {u,dx,dy,hit,damage,rank}=arrow
   const step=dt*sunSpeed
-  const {first,distance}=intercept(g,arrow,step,2)||{}
+  const {first,distance}=intercept(g,arrow,step,sunRadius)||{}
   if(!first){
     arrow.x+=dx*step;arrow.y+=dy*step;arrow.travel+=step
     return arrow.x>=0&&arrow.x<=100&&arrow.y>=0&&arrow.y<=100&&arrow.travel<142

@@ -1,3 +1,4 @@
+import {fireSpeed,cinderSpeed} from './projectiles.js'
 import {controlDuration} from './boots.js'
 import {shape} from './aim.js'
 
@@ -43,7 +44,7 @@ export function castAngela(g,u,i,{start,v,aim,range,shift,hit,shield}){
 function sweep(g,p,dt){
   if(p.life!==p.u.life)return false
   if(g.time<=p.release)return true
-  const step=Math.min(p.left,(p.slow?23:31)*Math.min(dt,g.time-p.release))
+  const step=Math.min(p.left,(p.slow?cinderSpeed:fireSpeed)*Math.min(dt,g.time-p.release))
   const along=e=>(e.x-p.x)*p.v.x+(e.y-p.y)*p.v.y
   const targets=g.enemies(p.u,step+p.width,p).filter(e=>e.kind!=='tower'&&e.kind!=='base'&&
     !p.seen?.has(e)&&along(e)>=0&&along(e)<=step+1e-8&&

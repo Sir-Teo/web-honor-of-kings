@@ -1,3 +1,4 @@
+import {oakSpeed} from './projectiles.js'
 import {dist} from './kits.js'
 import {shape} from './aim.js'
 import {protectingWinds,yuSpeed} from './traits.js'
@@ -96,7 +97,7 @@ export function advanceYu(g,dt){
   for(const b of g.oakBolts){
     const {reach}=shape(b.u.hero,0)
     const before=b.distance
-    b.distance=Math.min(reach,before+32*Math.min(dt,g.time-b.release))
+    b.distance=Math.min(reach,before+oakSpeed*Math.min(dt,g.time-b.release))
     const {x,y}=b.origin,v=b.v
     const targets=oakTargets(g,b.u,v,b.origin,before,b.distance,b.seen)
     for(const e of targets){
