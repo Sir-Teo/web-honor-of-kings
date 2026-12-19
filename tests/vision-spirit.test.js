@@ -178,3 +178,19 @@ test('bots detour to an allied ruin and hold at a visible hostile spirit without
   }
   assert.equal(s.state,'cooldown')
 })
+
+test('the Visioncupbig eye opens into the looping pose and pans the iris',()=>{
+  const {rise,loop,parts}=JSON.parse(readFileSync('web/assets/spirit-eye.json'))
+  assert.deepEqual(parts.map(p=>p.position.length/3),[216,420,151])
+  for(const part of parts){
+    const count=part.position.length/3
+    assert.equal(part.uv.length,2*count)
+    if(part.rgba)assert.equal(part.rgba.length,4*count)
+    assert.ok(part.index.every(i=>i>=0&&i<count))
+  }
+  assert.equal(rise.frames.length,14)
+  assert.deepEqual(rise.frames.at(-1),[-0,1.4,-0,.5,.5,.77])
+  assert.equal(loop.frames.length,122)
+  assert.deepEqual(loop.frames[0],loop.frames.at(-1))
+  assert.deepEqual([loop.frames[30][3],loop.frames[90][3]],[.08,-.08])
+})

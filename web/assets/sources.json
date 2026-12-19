@@ -14403,5 +14403,33 @@
       558,
       132
     ]
+  },
+  "spirit-eye/prefab": {
+    "key": "f9f292408bfe992c",
+    "sha256": "a4aeee991f9cfd27cd87440bbe8ce3f74a83a609872a1bb84112bd6b9ddecad2"
+  },
+  "spirit-eye/Mesh": {
+    "key": "86311796547c54c6",
+    "sha256": "4084b6681de4093f48132852e8d53aa05349e801b59862010ca155f2e17d9706"
+  },
+  "spirit-eye/yanjing_cpmj_hjj_001/Material": {
+    "key": "c9e48483bb9967bb",
+    "sha256": "5669bbf692e4a574f80871018a29c9af767285ef00cb95ed570320a60b34dcdd"
+  },
+  "spirit-eye/yanjing_cpmj_hjj_002/Material": {
+    "key": "9f6d99756d059009",
+    "sha256": "478d768ab2e651566156badfd48cae00fc040e442b8d063f4d139ce9f76e5e11"
+  },
+  "spirit-eye/yanjing_cpmj_hjj_003/Material": {
+    "key": "4486b73f56a3d05e",
+    "sha256": "627d5d4b9ef82f1a638a8fe1c447d88c5dc16c4a172c0dd21f72904eb6e06d0c"
+  },
+  "spirit-eye/rise": {
+    "key": "2199788a535c9036",
+    "sha256": "dff916e2865343caa0f117ae98fbef0bef1486c38449fb61b45a479ae4eaf70a"
+  },
+  "spirit-eye/loop": {
+    "key": "9d0959baaf875766",
+    "sha256": "f4a9ee88b902e617edf8dd2f3dbcab36a99ce69f9ec49dd213acf0676ef318b8"
   }
 }

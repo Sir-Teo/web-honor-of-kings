@@ -2,6 +2,18 @@
 from struct import pack
 from export import source,UnityPy,MeshHandler,rig,decode
 
+def flatten(rows):return [round(x,6) for row in rows for x in row]
+
+def effect_geometry(model,*,vertex_alpha=False):
+    h=MeshHandler(model,version=(2022,3,5,1))
+    h.process()
+    part=dict(name=model.m_Name,position=flatten(h.m_Vertices),uv=flatten(h.m_UV0),
+        index=[i for group in h.get_triangles() for tri in group for i in tri])
+    if vertex_alpha:
+        assert len(h.m_Colors)==len(h.m_Vertices)
+        part['rgba']=flatten(h.m_Colors)
+    return part,h
+
 def effect_mesh(prefix,prefab,mesh,material,tex,*,vertex_alpha=False,animation_root=None,clip_key=None):
     files={}
     def read(key,role):
@@ -14,15 +26,7 @@ def effect_mesh(prefix,prefab,mesh,material,tex,*,vertex_alpha=False,animation_r
     assert pack('<q',obj.path_id) in effect and pack('<q',mat.path_id) in effect
     assert pack('<q',image.path_id) in files['Material']
     model=obj.read()
-    h=MeshHandler(model,version=(2022,3,5,1))
-    h.process()
-    def flatten(rows):return [round(x,6) for row in rows for x in row]
-    part=dict(name=model.m_Name,position=flatten(h.m_Vertices),uv=flatten(h.m_UV0),
-        index=[i for group in h.get_triangles() for tri in group for i in tri])
-
-    if vertex_alpha:
-        assert len(h.m_Colors)==len(h.m_Vertices)
-        part['rgba']=flatten(h.m_Colors)
+    part,h=effect_geometry(model,vertex_alpha=vertex_alpha)
     if animation_root is None:return part
     nodes,skins=rig(effect)
     root=next(n for n in nodes.values() if n['name']==animation_root)
