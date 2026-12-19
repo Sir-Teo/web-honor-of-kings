@@ -52,6 +52,7 @@ import {repairRate,repairing} from './structures.js'
 import {lightBody,shadowStage} from './lighting.js'
 import {landing} from './lu-bu.js'
 import {waveTypes,laneClips,laneAction} from './waves.js'
+import {flashEffects} from './flash-effects.js'
 import {smiteEffects} from './smite-effects.js'
 import {smiteTarget} from './common.js'
 import {spearCount,spearForms} from './ying.js'
@@ -98,6 +99,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   let renderer,drawSmite,drawYu,drawMech,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
+  const drawFlash=game.heroes.some(u=>u.common==='flash')&&await flashEffects(ctx)
   const active=game.heroes.map(u=>u.hero)
   const slam=active.some(h=>h.id===105)&&await slamSprites(ctx,game,!!renderer)
   const hasArthur=active.some(h=>h.id===166)
@@ -1055,6 +1057,10 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     if(player.hp)radar.marker(player,'#b2ff65')
     radar.signal(ctx,screen)
     for(const f of game.fx){
+      if(f.kind==='flash'){
+        if(drawFlash&&inSight(game,f.p,player.team))drawFlash(f,t-f.start,screen,s,reduced.matches)
+        continue
+      }
       if(f.kind==='smite'){
         const age=(t-f.start)/.28
         if(!drawSmite&&age<1&&inSight(game,f.p,player.team)){

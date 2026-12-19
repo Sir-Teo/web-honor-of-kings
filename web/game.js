@@ -882,9 +882,9 @@ export class Match{
           if(u===this.player)this.notice('No room to Flash')
           return false
         }
-        this.effect('ring',u,u,'#ffe196',.23,1.6)
+        this.effect('flash',u,u,'#ffe196',10/30)
         Object.assign(u,dest)
-        this.effect('ring',u,u,'#ffe196',.28,2)
+        this.effect('flash',u,u,'#ffe196',10/30).arrival=true
         break
       }
       case 'smite':{

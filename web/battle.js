@@ -23,7 +23,7 @@ import {beginPortal,cancelPortal,destination} from './portal.js'
 import {shape,burst} from './aim.js'
 import {loading,scoreboard,time} from './match-ui.js'
 import {lastHitDamage} from './strikes.js'
-import {commonSkills,smiteDamage,executeMarker} from './common.js'
+import {commonSkills,smiteDamage,executeMarker,flashLanding} from './common.js'
 import {sound,soundEnabled,unlock,stopSounds,voiced,skillAudio} from './audio.js'
 import {buildFor,recommend,purchase,items,indexOf} from './equipment.js'
 import {settings,save} from './lobby.js'
@@ -509,7 +509,8 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   function castHint(i){
     const ready=i===3?p.commonReady:p.cd[i]
     const reason=blocked(i===3?'common':'skill',i)||
-      (g.canRecast(p,i)?null:ready>g.time?'Cooling down':i<3&&p.mana<pick.cost[i]?'Not enough mana':g.input.castError)
+      (g.canRecast(p,i)?null:ready>g.time?'Cooling down':i<3&&p.mana<pick.cost[i]?'Not enough mana':g.input.castError)||
+      (i===3&&common==='flash'&&!flashLanding(p,g.input.preview)?'No room to Flash':'')
     const name=g.input.shape===burst?'Burst':i===3?spell.name:pick.skills[i][0]
     const text=name+' · '+(reason||'Release to cast · Right-click to cancel')
     if(hint.textContent!==text)hint.textContent=text
