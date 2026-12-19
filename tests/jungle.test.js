@@ -102,3 +102,27 @@ test('ordinary camps share aggression and respawn only after the last member fal
     assert.ok(u.hp===u.max&&u.hp>u.wild.base&&!u.defeat&&!u.aggro)
   }
 })
+
+test('camp warnings and reset use the same hero and monster boundaries',async()=>{
+  const {leashRemaining}=await import('../web/jungle.js')
+  const g=new Match(heroes[0]),c=g.camps[0],p=g.player
+  g.time=30
+  g.golem(c,0)
+  c.spawn={x:50,y:50}
+  Object.assign(c,{x:58,y:50,aggro:p})
+  Object.assign(p,{x:62,y:50})
+  assert.equal(leashRemaining(c),0)
+  g.golem(c,0)
+  assert.equal(c.aggro,p)
+  p.x=60
+  assert.equal(leashRemaining(c),1)
+  c.x=59.1
+  g.golem(c,0)
+  assert.equal(c.returning,true)
+  assert.equal(c.aggro,null)
+  Object.assign(c,{returning:false,aggro:p,x:55})
+  p.x=62.1
+  g.golem(c,0)
+  assert.equal(c.returning,true)
+  assert.equal(leashRemaining(g.bosses[0]),Infinity)
+})

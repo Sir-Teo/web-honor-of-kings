@@ -1,4 +1,13 @@
 import {monsterReward} from './hunting.js'
+export const huntRadius=12,roamRadius=9
+export function leashRemaining(camp){
+  const {spawn,aggro}=camp
+  if(!aggro||camp.sideObjective||camp.boss)return Infinity
+  if(!aggro.hp)return -Infinity
+  return Math.min(huntRadius-Math.hypot(aggro.x-spawn.x,aggro.y-spawn.y),
+    roamRadius-Math.hypot(camp.x-spawn.x,camp.y-spawn.y))
+}
+
 // Adapted from the camp transforms in APK scene 04309855167474e1.
 // The cats and hatchling are shifted off collision boundaries and away from the rocks.
 // Species, display name, position, base health, attack, gold, XP.

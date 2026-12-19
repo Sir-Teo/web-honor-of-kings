@@ -65,6 +65,15 @@ const executeRate=.16
 export const executeDamage=v=>executeRate*(v.max-v.hp)
 export const frozenBonus=(u,v,t)=>u.hero?.id===152&&v.frozen>t&&u.ranks[1]?120+30*u.ranks[1]+.2*(u.magic||0):0
 export const smiteThreshold=(u,v,t)=>smiteDamage(u)*(v.boss&&u.primalUntil>t?.4:1)+frozenBonus(u,v,t)
+// Resolve the same tap or drag target as the cast. Keep hidden targets
+// out of the button and reticle even when a blind cast could connect.
+export function smitePreview(g,u,aim){
+  if(u.common!=='smite'||!canUseCommon(g,u))return null
+  const target=smiteTarget(g,u,aim)
+  if(!target||g.concealed(target,u.team))return null
+  const damage=smiteThreshold(u,target,g.time)
+  return {target,damage,lethal:target.hp<=damage}
+}
 export {shieldTotal}
 
 // Area damage may catch concealed units. Only expose visible recipients

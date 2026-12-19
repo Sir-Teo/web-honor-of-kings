@@ -246,3 +246,21 @@ test('area previews respect vision without giving invisible enemies immunity',()
     assert.ok(!immune.stun&&!immune.weakenedUntil)
   }
 })
+
+test('Smite preview follows aim, boss penalties, cooldown and visibility',async()=>{
+  const {smitePreview}=await import('../web/common.js')
+  const g=new Match(heroes[0]),p=g.player,b=g.bosses[0],c=g.camps[0]
+  Object.assign(p,{x:50,y:50,common:'smite',level:1,primalUntil:20})
+  Object.assign(b,{x:55,y:50,hp:601,invulnerable:0})
+  Object.assign(c,{x:49,y:50,hp:1200})
+  const aim={x:1,y:0,distance:5}
+  assert.deepEqual(smitePreview(g,p),{target:c,damage:1500,lethal:true})
+  assert.deepEqual(smitePreview(g,p,aim),{target:b,damage:600,lethal:false})
+  b.hp=600
+  assert.equal(smitePreview(g,p,aim).lethal,true)
+  p.commonReady=5
+  assert.equal(smitePreview(g,p,aim),null)
+  p.commonReady=0
+  g.concealed=()=>true
+  assert.equal(smitePreview(g,p,aim),null)
+})

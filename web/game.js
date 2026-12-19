@@ -61,7 +61,7 @@ import {advanceSun,bowAttack,bowHit,castBow} from './hou-yi.js'
 import {advanceStar,castYing,spearAttack,spearForms,spearCount,chargeLevel} from './ying.js'
 import {setupPortal,claimSide,sideTick,portalTick,cancelPortal,botPortal} from './portal.js'
 import {reach,shape} from './aim.js'
-import {setupJungle,claimWild,jungleTarget,firstCamp} from './jungle.js'
+import {leashRemaining,setupJungle,claimWild,jungleTarget,firstCamp} from './jungle.js'
 import {brush,concealed} from './vision.js'
 import {setupRiver,riverPhase,riverTick,stormTick,claimBoss,lightning,bossName} from './river.js'
 import {clearControl,castKit,restore,dist} from './kits.js'
@@ -1213,7 +1213,7 @@ export class Match{
       if(!u.wild)this.cue(u,u.buff+'-born')
     }
     const enemy=u.aggro
-    if(enemy&&(!alive(enemy)||dist(enemy,u.spawn)>12||dist(u,u.spawn)>9)){
+    if(leashRemaining(u)<0){
       u.aggro=null;u.returning=true;u.burn=null
     }
     if(u.monsterStrike){
