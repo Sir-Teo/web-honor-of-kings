@@ -22,25 +22,30 @@ function orbit(parent,data,shield,trail){
   return group
 }
 
-export async function previewShields(body){
-  const [data,shield,trail]=await Promise.all([parts(),texture('shield'),glowSheet('arthur-trail')])
-  const group=orbit(body,data,shield,new T.CanvasTexture(trail))
-  group.position.y=1.1
-  return group
-}
-
-export async function arthurEffects(scene,game){
+export async function arthurPools(scene){
   const [data,shield,trail,flame,seal,charge]=await Promise.all([
     parts(),...['shield','trail','flame','seal','charge'].map(texture)
   ])
-  const rings=new Map()
-  for(const u of game.heroes)if(u.hero.id===166)rings.set(u,orbit(scene,data,shield,trail))
   const marks=effectPool(scene,data.mark,shield)
   const rush=effectPool(scene,data.charge,trail,add)
   const column=effectPool(scene,data.seal,flame,add)
   const rims=effectPool(scene,data.halo,trail,add)
   const rays=effectPool(scene,data.ray,charge,add)
   const seals=effectPool(scene,data.floor,seal,add)
+  return {pools:{marks,rush,column,rims,rays,seals},data,shield,trail}
+}
+
+export async function arthurPreview(body){
+  const [{pools,data,shield},trail]=await Promise.all([arthurPools(body),glowSheet('arthur-trail')])
+  body.shields=orbit(body,data,shield,new T.CanvasTexture(trail))
+  body.shields.position.y=1.1
+  return pools
+}
+
+export async function arthurEffects(scene,game){
+  const {pools:{marks,rush,column,rims,rays,seals},data,shield,trail}=await arthurPools(scene)
+  const rings=new Map()
+  for(const u of game.heroes)if(u.hero.id===166)rings.set(u,orbit(scene,data,shield,trail))
   function horizontal(pool,p,height,yaw,radius,depth,opacity){
     const mesh=pool.take(opacity)
     mesh.position.set(p.x,height,p.y)

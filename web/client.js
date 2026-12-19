@@ -1,6 +1,6 @@
 import {beamSegment} from './ranged-stage.js'
 import {stageEffects,stageFraming} from './stage-effects.js'
-import {previewShields} from './arthur-effects.js'
+import {arthurPreview} from './arthur-effects.js'
 import {yingFraming} from './ying-motion.js'
 import {restClips,variedPose} from './locomotion.js'
 import {loadEntrance,entrancePose} from './entrance.js'
@@ -356,7 +356,7 @@ function draft(library=false){
       stageEffects(body,h.id).then(draw=>{body.showSkill=draw}).catch(console.warn)
       if(h.id===166){
         body.whirlAt=Infinity
-        previewShields(body).then(group=>{body.shields=group}).catch(console.warn)
+        arthurPreview(body).catch(console.warn)
       }
       stage.replaceChildren(renderer.domElement)
       if(show)show.then(entry=>{

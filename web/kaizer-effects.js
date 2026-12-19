@@ -2,7 +2,7 @@ import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
 
-export async function kaizerEffects(scene,game){
+export async function kaizerPools(scene){
   const loader=new T.TextureLoader()
   const [parts,blade,arc,trail,burst]=await Promise.all([
     fetch('assets/kaizer.json').then(r=>r.json()),
@@ -13,6 +13,11 @@ export async function kaizerEffects(scene,game){
     pools[name]=effectPool(scene,parts[name],map,name==='slash'?{}:{blending:T.AdditiveBlending})
   }
   pools.flash=effectPool(scene,parts.arc,burst,{blending:T.AdditiveBlending})
+  return pools
+}
+
+export async function kaizerEffects(scene,game){
+  const pools=await kaizerPools(scene)
   function place(name,p,y,yaw,size,opacity){
     const mesh=pools[name].take(opacity)
     mesh.position.set(p.x,y,p.y)
