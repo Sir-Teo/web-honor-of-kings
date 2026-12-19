@@ -10947,5 +10947,18 @@
   "object:-4534595965113799355": {
     "key": "a6f124a974d7ec24",
     "sha256": "0a9f8de6b15af4b9fc77978228abf574419c34d05fd085938030aeb600ebac58"
+  },
+  "sprite-detail.json": {
+    "key": "9b28969de9f2d10e",
+    "sha256": "5a7b0eb8f6283df9753ee3dcc7ac0f8884de07dc92dbb4592ca185a9000f0b10"
+  },
+  "falcon-detail.json": {
+    "key": "ae6afd033c95e72e",
+    "sha256": "b6f5800a6861ae5002dfd04ef5dd03264f39e5845b937cbfcf65eee8ff67d2e4"
+  },
+  "falcon-detail-body.png": {
+    "key": "20f5dbe4b29596bd",
+    "sha256": "d96f16bde8b68e8e2695c5790b0b02f4213b7ff5407c7772ecdac8f93df8050c",
+    "match": "visual"
   }
 }

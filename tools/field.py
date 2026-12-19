@@ -50,7 +50,17 @@ def structure_texture(name,key):
     image=Image.frombytes('RGBA',(256,256),pixels,'raw','BGRA')
     image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).convert('RGB').save(out/name)
 
+def export_side_detail():
+    mesh('sprite-detail.json','9b28969de9f2d10e','sprite',detail=True)
+    mesh('falcon-detail.json','ae6afd033c95e72e','falcon',detail=True)
+    # This atlas includes the coin strip beside the narrower wing UVs.
+    file='falcon-detail-body.png'
+    image=astc(source(file,'20f5dbe4b29596bd'),256,256,(8,8))
+    sources[file]['match']='visual'
+    image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).convert('RGB').save(out/file)
+
 def export_field():
+    export_side_detail()
     export_heroes()
     export_combat_text()
     export_recall()

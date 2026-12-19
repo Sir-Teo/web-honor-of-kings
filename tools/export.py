@@ -107,6 +107,8 @@ def mesh(name,key,hero,detail=False):
         # The prefab leaves the alternate torso inactive.
         if hero=='vanguard' and 'ShenTi' in m.m_Name:continue
         if hero=='storm' and '_Vfx' in m.m_Name:continue
+        # The Falcon's detached coin is a separate effect.
+        if hero=='falcon' and m.m_Name=='JinBi_Mid':continue
         # Buff death effects use a separate material from the body.
         if hero in ('azure','crimson') and '_TX_' in m.m_Name:continue
         h=MeshHandler(m,version=(2022,3,5,1))
@@ -116,6 +118,14 @@ def mesh(name,key,hero,detail=False):
         indices=[i for group in h.get_triangles() for tri in group for i in tri]
         if detail:
             skins[obj.path_id],indices=detail_skin(hero,nodes,m,h,indices)
+            if hero=='sprite':
+                # The mid prefab's bind skeleton is 40% of the battle rig.
+                # Convert both mesh and inverse bind translations to battle units.
+                h.m_Vertices=[[x*2.5 for x in row] for row in h.m_Vertices]
+                for b in m.m_BindPose:
+                    b.e03*=2.5
+                    b.e13*=2.5
+                    b.e23*=2.5
         assert len(h.m_Vertices)==len(h.m_UV0) and max(indices)<len(h.m_Vertices)
         # Preserve the authored normals across UV seams. Signed normalized
         # bytes feed WebGL directly, with four base64 characters per vertex.
