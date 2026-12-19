@@ -40,6 +40,7 @@ def export_fountain():
         # Keep the actual emitter on the decorative mesh outside the playable grid.
         emitter = dict(x=round(50+tower.x/1.11,4), y=round(50-tower.z/1.11,4))
         teams.append(dict(x=x,y=y,slots=slots,emitter=emitter))
+    (out/'terrain').mkdir(exist_ok=True)
     (out/'terrain'/'fountain.js').write_text(
         'export const fountainRadius='+str(radius)+'\nexport const fountains='+json.dumps(teams,separators=(',',':'))+'\n')
 
