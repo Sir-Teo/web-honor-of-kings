@@ -58,3 +58,22 @@ test('swapping two bots preserves every other slot and works for every player la
     }
   }
 })
+
+test('any non-player hero can fill any bot slot without changing lane counts or unrelated slots',()=>{
+  for(const h of heroes)for(const [lane] of positions){
+    const pick=assigned(h,lane),pool=heroes,teams=matchTeams(pick,pool)
+    for(const side of [0,1])for(const slot of teams[side])for(const next of heroes){
+      const changed=replaceBot(pick,pool,side,slot.lane,next.id)
+      if(slot===pick||next.id===pick.id){assert.equal(changed,pool);continue}
+      const actual=matchTeams(pick,changed)
+      for(const t of [0,1])teams[t].forEach((v,i)=>{
+        assert.equal(actual[t][i].id,v===slot?next.id:v===next?slot.id:v.id)
+        assert.equal(actual[t][i].lane,v.lane)
+      })
+      assert.deepEqual(changed.map(h=>h.lane),pool.map(h=>h.lane))
+      assert.equal(new Set(changed.map(h=>h.id)).size,heroes.length)
+      const restored=replaceBot(pick,changed,side,slot.lane,slot.id)
+      assert.ok(restored.every((h,i)=>h===pool[i]))
+    }
+  }
+})

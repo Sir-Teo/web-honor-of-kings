@@ -62,26 +62,29 @@ export function matchTeams(pick,pool){
   return [allies,teamFor(opponents.find(h=>h.lane==='Farm Lane'),opponents)]
 }
 
-// Swapping positions within one lane preserves every other draft slot,
-// including the opponent when selecting a previously unused hero.
-export function replaceBot(pick,pool,team,lane,id){
-  const current=matchTeams(pick,pool)[team].find(h=>h.lane===lane)
-  const next=pool.find(h=>h.id===id)
-  if(current.id===pick.id||id===pick.id||next?.lane!==lane)return pool
-  return pool.map(h=>h===current?next:h===next?current:h)
-}
-
-// Keep slot order and the number of choices in each lane stable. A bot can
-// play outside its recommended lane without editing the shared hero catalog.
-export function swapBotLanes(pick,pool,team,from,to){
-  const side=matchTeams(pick,pool)[team]
-  const a=side?.find(h=>h.lane===from),b=side?.find(h=>h.lane===to)
-  if(!a||!b||a===b||a.id===pick.id||b.id===pick.id)return pool
+// Exchange heroes in place. The lane belongs to the slot, including bench
+// slots, so unrelated picks and the order of both teams stay unchanged.
+function exchange(pool,a,b){
+  if(!a||!b||a===b)return pool
   const place=(hero,lane)=>{
+    if(hero.lane===lane)return hero
     const original=heroes.find(h=>h.id===hero.id)
     return original.lane===lane?original:{...original,lane}
   }
-  return pool.map(h=>h===a?place(b,from):h===b?place(a,to):h)
+  return pool.map(h=>h===a?place(b,a.lane):h===b?place(a,b.lane):h)
+}
+
+export function replaceBot(pick,pool,team,lane,id){
+  const current=matchTeams(pick,pool)[team]?.find(h=>h.lane===lane)
+  if(current?.id===pick.id||id===pick.id)return pool
+  return exchange(pool,current,pool.find(h=>h.id===id))
+}
+
+export function swapBotLanes(pick,pool,team,from,to){
+  const side=matchTeams(pick,pool)[team]
+  const a=side?.find(h=>h.lane===from),b=side?.find(h=>h.lane===to)
+  if(a?.id===pick.id||b?.id===pick.id)return pool
+  return exchange(pool,a,b)
 }
 
 // Keep the circular minimap icons separate from the taller loading portraits.
