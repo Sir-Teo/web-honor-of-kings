@@ -17,7 +17,7 @@ export function walkGround(u,v,distance){
 // airborne casts keep their continuous bob even under heavy slows.
 export function groundRun(u,action,legacy){
   if(!u.hero||legacy||[110,118,184].includes(u.hero.id))return false
-  return action==='Run'||action==='Run_Suit'||(action==='Spell1_Run'&&u.hero.id===166)
+  return action==='Run'||(action==='Run01'&&u.hero.id===538)||action==='Run_Suit'||(action==='Spell1_Run'&&u.hero.id===166)
 }
 export const runSeconds=u=>(u.runDistance||0)*50/u.hero.move
 

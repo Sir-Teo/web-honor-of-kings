@@ -3,13 +3,19 @@ const assert=require('node:assert/strict')
 async function main(){
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
-    for(const [width,height,hasTouch] of [[1280,720,false],[844,390,true]]){
+    for(const [width,height,hasTouch] of [[1280,720,false],[844,390,true],[390,844,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
       p.setDefaultTimeout(8000)
       const press=selector=>hasTouch?p.tap(selector):p.click(selector)
+      await p.route('**/field.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('renderer.render(scene,camera)',
+          'window.actor=models.get(player);window.drawTime=game.time;renderer.render(scene,camera)')
+        await route.fulfill({response,body})
+      })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await press('.roster button:nth-child(5)')
@@ -21,7 +27,7 @@ async function main(){
             Object.assign(this.player,{x:50,y:50,level:4,ranks:[2,1,1]})
             Object.assign(this.heroes[5],{x:55,y:50,hp:20000,max:20000})
           }
-          tick.call(this,dt)
+          if(!window.freeze)tick.call(this,dt)
         }
       })
       await press('.confirm button')
@@ -66,8 +72,32 @@ async function main(){
       }else await p.keyboard.down('Space')
       await p.waitForFunction(()=>game.player.action==='Spell6'&&!game.player.stacks)
       await checkAttack(0)
+      await p.waitForFunction(()=>actor.last==='Spell6_1')
+      // Step through actual APK poses independently of the browser frame rate.
+      await p.evaluate(()=>{
+        window.freeze=true
+        window.u=game.player
+        Object.assign(u,{x:50,y:50,runYaw:0,moving:true,stacks:0})
+        Object.assign(game.heroes[5],{x:52,y:50})
+      })
+      for(const [i,frame] of [5,6,9].entries()){
+        const time=await p.evaluate(i=>{
+          game.time+=i?1:3
+          game.attack(u,game.heroes[5])
+          game.time=game.shots.find(s=>s.u===u&&s.meleeAt>game.time).meleeAt
+          return game.time
+        },i)
+        await p.waitForFunction(time=>drawTime===time,time)
+        const result=await p.evaluate(frame=>{
+          const clip=actor.clips[actor.last]
+          const key=clip.tracks[0][0]
+          return [actor.last,actor.bones[key].position.distanceTo({x:clip.rows[frame][0],y:clip.rows[frame][1],z:clip.rows[frame][2]})]
+        },frame)
+        assert.equal(result[0],'Atk'+(i+1)+'_Run')
+        assert.ok(result[1]<.001)
+      }
       assert.deepEqual(errors,[])
-      console.log(width,height,mode,'Starburn, charged Cloudchaser and Wildfire OK')
+      console.log(width,height,mode,'Starburn, charged Cloudchaser, Wildfire and moving strikes OK')
       await p.close()
     }
   }finally{await browser.close()}

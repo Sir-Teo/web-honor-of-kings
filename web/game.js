@@ -666,6 +666,10 @@ export class Match{
       u.attackAt=t
       if(u.hero.id===152)u.swing=(u.hits||0)%3
       u.action=sequence[u.swing]
+      if(u.hero.id===538){
+        u.yingAim=Math.atan2(u.face.x,u.face.y)
+        u.yingMoving=!!u.moving
+      }
     }
     if(u.stormStrike>t){
       u.next=t+(u.next-t)/(1+.2*u.interval/.76)
