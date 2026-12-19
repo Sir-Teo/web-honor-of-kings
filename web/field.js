@@ -1,3 +1,4 @@
+import {garudaEffects} from './garuda-effects.js'
 import {bowEffects} from './bow-effects.js'
 import {winterEffects} from './winter-effects.js'
 import {monsterClips,arriving,monsterPose} from './monster-motion.js'
@@ -20,7 +21,7 @@ import {smiteTarget} from './common.js'
 import {spearCount,spearForms} from './ying.js'
 import {vaultTarget} from './consort-yu.js'
 import {excaliburTarget,chargeInRange,chargeReach} from './arthur.js'
-import {indicators,shape} from './aim.js'
+import {indicators,shape,burst} from './aim.js'
 import {minimap} from './minimap.js'
 import {healthBars,placeBars} from './health.js'
 import {inSight} from './vision.js'
@@ -75,7 +76,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
   const [map,drawHealth,arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),winter&&tex('frost'),winter&&glowSheet('snow'),combatText()])
-  let renderer,drawRecall,drawLuban,drawWinter,drawBow
+  let renderer,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const active=game.heroes.map(u=>u.hero)
@@ -147,6 +148,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         props.flare=flare
         scene.add(flare)
       }),
+      active.some(h=>h.id===110)&&garudaEffects(scene,game).then(draw=>drawGaruda=draw),
       active.some(h=>h.id===169)&&bowEffects(scene,game).then(draw=>drawBow=draw),
       winter&&winterEffects(scene,game).then(draw=>drawWinter=draw),
       recallEffects(scene,game).then(draw=>drawRecall=draw),
@@ -569,6 +571,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       drawLuban?.(visible)
       drawWinter?.(hidden,visible)
       drawBow?.(visible)
+      drawGaruda?.(hidden,visible)
       renderer.render(scene,camera)
       if(ending!=null)return
     }else{
@@ -714,6 +717,14 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       ctx.drawImage(recallRing,-2.6,-2.6,5.2,5.2)
       ctx.restore()
     }
+    // Draw the radial guide beneath units and labels in crowded fights.
+    const aim=game.input.preview
+    if(aim&&!game.input.cancel&&game.input.shape===burst){
+      ctx.save()
+      ctx.globalAlpha=.65
+      drawAim(ctx,screen(player),s,aspect,burst,aim,player)
+      ctx.restore()
+    }
     const bars=[]
     const lock=game.lockedHero()
     const order=game.input.order
@@ -812,6 +823,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       if(f.kind==='formation'&&inSight(game,f.p,player.team)){
         const pulse=(t-f.start)*2
         ring(...screen(f.p),s*f.r,f.color)
+        if(drawGaruda)continue
         for(let k=0;k<10;k++){
           const phase=pulse+k*.037,angle=k*2.4+Math.floor(phase)
           const r=f.r*Math.sqrt(k/10),height=5*(1-phase%1)
@@ -926,7 +938,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       const [x,y]=screen(shot,1.4),r=shot.ultimate?s:s*.68
       if(hourglass.naturalWidth)ctx.drawImage(hourglass,x-r,y-r,2*r,2*r)
     }
-    for(const p of game.feathers){
+    if(!drawGaruda)for(const p of game.feathers){
       if(t>=p.release&&inSight(game,p,player.team))drawShaft(p,p.v.x,p.v.y,s*(p.seen?2.3:1.6))
     }
     for(const bolt of game.oakBolts){
@@ -1023,7 +1035,6 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       drawAim(ctx,screen(player),s,aspect,shape(player.hero,0),player.oak.v,player)
       ctx.globalAlpha=1
     }
-    const aim=game.input.preview
     if(!aim&&player.hp&&player.hero.id===112&&barrageReady(player)){
       const from=screen(player)
       const target=order?.target||game.attackTarget()
@@ -1054,7 +1065,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       drawAim(ctx,screen(player),s,aspect,{kind:'self',reach:dianReach(player)},player.face,player)
       ctx.restore()
     }
-    if(aim&&!game.input.cancel){
+    if(aim&&!game.input.cancel&&game.input.shape!==burst){
       let spec=game.input.shape,direction=aim
       if(player.common==='smite'&&spec===shape(player.hero,3,'smite')){
         const target=smiteTarget(game,player,aim)
@@ -1091,7 +1102,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   }
   function dispose(){
     lighting?.dispose()
-    scene.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.map?.dispose();m.material.alphaMap?.dispose();m.material.dispose();m.skeleton?.dispose()}})
+    scene.traverse(m=>{if(m.isMesh){if(m.isInstancedMesh)m.dispose();m.geometry.dispose();m.material.map?.dispose();m.material.alphaMap?.dispose();m.material.dispose();m.skeleton?.dispose()}})
     renderer?.dispose()
   }
   // Mouse events and the viewport use CSS pixels. Undo the ground projection

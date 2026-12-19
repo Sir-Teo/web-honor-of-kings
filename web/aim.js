@@ -9,8 +9,11 @@ const sector=reach=>({kind:'sector',reach})
 const dash=reach=>({kind:'dash',reach})
 export const clawShape={...sector(5),cosine:.45}
 export const afterglow={...area(4),inner:2,delay:.4}
+const barrage=line(24,2.5)
+export const burst={...self(barrage.reach),dread:5}
+export const burstAngle=(i,count)=>2*Math.PI*i/count
 const kits={
-  110:[area(4),self(5),line(24,2.5)],
+  110:[area(4),self(5),barrage],
   537:[dash(6),line(14,1.6),self(8)],
   129:[self(5.3),self(4),area(4,8)],
   184:[self(8),line(14,1.6),self(8)],
@@ -62,6 +65,17 @@ export function indicators(){
     if(spec.kind==='area'||spec.kind==='self'){
       const d=spec.reach
       image('range',-d,-d,2*d,2*d)
+      if(spec===burst){
+        image('range',-spec.dread,-spec.dread,2*spec.dread,2*spec.dread)
+        const count=player.volley?.left||0
+        const width=Math.min(1.1,22/Math.max(count,1))
+        for(let i=0;i<count;i++){
+          ctx.save()
+          ctx.rotate(burstAngle(i,count))
+          image('arrow',spec.dread,-width/2,3,width)
+          ctx.restore()
+        }
+      }
       if(spec.kind==='area'){
         const axis=k=>Math.min(98,Math.max(2,player[k]+aim[k]*r))
         const target={x:axis('x'),y:axis('y')}

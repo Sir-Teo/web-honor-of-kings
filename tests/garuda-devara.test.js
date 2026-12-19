@@ -201,6 +201,7 @@ test('Both forms alternate the two clips for each attack style',()=>{
 })
 
 import {purchase,refreshGear} from '../web/equipment.js'
+import {burst,burstAngle} from '../web/aim.js'
 import {wingSpeed} from '../web/garuda.js'
 
 test('Feathers can miss and only the front target absorbs a barrage',()=>{
@@ -256,4 +257,24 @@ for(const cleanse of [true,false])test('Dread respects Arcana and purchases unti
   }else g.tick(2)
   assert.equal(e.atk,base+40)
   assert.equal(e.dread,0)
+})
+
+test('Burst uses the preview directions, remaining ammo and Dread radius',()=>{
+  const {g,p,e}=duel(110)
+  e.x=p.x+burst.dread
+  const outside=g.add(1,'minion',{x:e.x+.01,y:50},4000,0,0)
+  g.cast(p,2,{x:0,y:-1})
+  g.tick(.7)
+  const count=p.volley.left
+  const old=new Set(g.feathers)
+  assert.ok(g.cast(p,2,{x:1,y:0}))
+  const released=g.feathers.filter(f=>!old.has(f))
+  assert.equal(released.length,count)
+  for(const [i,shot] of released.entries()){
+    assert.equal(shot.left,burst.reach)
+    const a=burstAngle(i,count)
+    assert.deepEqual(shot.v,{x:Math.cos(a),y:Math.sin(a)})
+  }
+  assert.ok(e.fearUntil>g.time)
+  assert.equal(outside.fearUntil,undefined)
 })

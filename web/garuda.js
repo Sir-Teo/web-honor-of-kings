@@ -1,9 +1,10 @@
 import {blockSkill} from './wukong.js'
-import {shape} from './aim.js'
+import {shape,burst,burstAngle} from './aim.js'
 import {refreshGear} from './equipment.js'
 import {disable} from './rewards.js'
 import {travel} from './nav.js'
 
+export const formationInterval=.5,formationPulses=5
 const structure=e=>e.kind==='tower'||e.kind==='base'
 export const movingCasts=['Spell1_Run','Spell2_Run','Spell3_3_Run','Spell3_4_Run']
 export const wingShield=u=>300+30*(u.ranks[1]-1)+.55*(u.magic||0)
@@ -37,7 +38,7 @@ export function scatter(g,u){
   const count=volley.left
   u.volley=null
   u.action='Spell3_4';u.busy=g.time+.6
-  for(const foe of g.enemies(u,5)){
+  for(const foe of g.enemies(u,burst.dread)){
     if(structure(foe)||foe.invulnerable>g.time||foe.indomitable>g.time||blockSkill(g,foe))continue
     foe.dread=g.time+2
     if(foe.hero)refreshGear(foe)
@@ -47,7 +48,7 @@ export function scatter(g,u){
     disable(g,u,foe,foe.fearUntil)
   }
   for(let j=0;j<count;j++){
-    const angle=j*2*Math.PI/count
+    const angle=burstAngle(j,count)
     volley.fire({x:Math.cos(angle),y:Math.sin(angle)},g.time)
   }
   return true
@@ -64,8 +65,8 @@ export function castGaruda(g,u,i,{start,v,range,shift,hit,shield,color}){
   const t=g.time,spec=shape(u.hero,i),damage=garudaDamage(u,i)
   if(!i){
     const at=shift(start,v,range),slow=featherSlow(u)
-    g.effect('formation',at,at,color,2.5,spec.width)
-    for(let j=0;j<5;j++)g.later(u,j*.5,()=>{
+    g.effect('formation',at,at,color,formationPulses*formationInterval,spec.width)
+    for(let j=0;j<formationPulses;j++)g.later(u,j*formationInterval,()=>{
       for(const e of g.enemies(u,spec.width,at)){
         if(!hit(e,1,0,0,false,damage)||e.indomitable>g.time||!e.hp)continue
         e.featherSlow=g.time+1;e.featherRate=slow

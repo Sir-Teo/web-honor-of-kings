@@ -12,7 +12,7 @@ async function run(){
       const press=s=>hasTouch?p.tap(s):p.click(s)
       await p.route('**/field.js',async route=>{
         const response=await route.fetch()
-        const body=(await response.text()).replace('renderer.render(scene,camera)','window.actor=models.get(player);renderer.render(scene,camera)')
+        const body=(await response.text()).replace('renderer.render(scene,camera)','window.actor=models.get(player);window.stage=scene;renderer.render(scene,camera)')
         await route.fulfill({response,body})
       })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
@@ -29,7 +29,9 @@ async function run(){
             Object.assign(this.player,{x:50,y:50,level:4,ranks:[2,1,1]})
             Object.assign(this.heroes[5],{x:58,y:50,hp:10000,max:10000})
           }
+          if(window.pauseSim)return
           tick.call(this,dt*.55)
+          if(window.waitBurst&&!this.player.volley&&this.feathers.length>15&&this.time>=window.waitBurst+.11)window.pauseSim=true
         }
       })
       await press('.confirm button')
@@ -62,8 +64,25 @@ async function run(){
       if(process.env.CAPTURE)await p.screenshot({path:'.work/garuda'+width+'.jpg'})
       await cast(1)
       await p.waitForFunction(()=>actor.last==='Spell2_Run'&&game.player.shield>0)
-      await cast(2)
-      await p.waitForFunction(()=>actor.last==='Spell3_4_Run'&&!game.player.volley)
+      await p.waitForFunction(()=>stage.getObjectByName('110_jialouluo_spell01_yu_Mid').visible)
+      const button=await point('.spell.s2',2)
+      if(hasTouch)await touch('touchStart',stick,button)
+      else await p.keyboard.down('r')
+      await p.waitForFunction(()=>game.input.preview&&game.input.shape.dread===5)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/gBurst'+width+'.jpg'})
+      await p.evaluate(()=>{window.waitBurst=game.time})
+      if(hasTouch)await touch('touchEnd',button)
+      else await p.keyboard.up('r')
+      await p.waitForFunction(()=>window.pauseSim&&actor.last==='Spell3_4_Run'&&!game.player.volley)
+      const stats=await p.evaluate(()=>{
+        const meshes=stage.children.filter(m=>m.name==='110_jialouluo_spell01_yu4_Mid')
+        return [meshes.length,meshes[0].isInstancedMesh,meshes[0].count]
+      })
+      assert.equal(stats[0],1)
+      assert.ok(stats[1]&&stats[2]>15)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/gScatter'+width+'.jpg'})
+      await p.evaluate(()=>{window.waitBurst=0;window.pauseSim=false;game.player.shield=0})
+      await p.waitForFunction(()=>!stage.getObjectByName('110_jialouluo_spell01_yu_Mid').visible)
       if(hasTouch)await touch('touchEnd')
       else await p.keyboard.up('d')
       assert.ok(await p.evaluate(()=>game.player.x>50))

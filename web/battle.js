@@ -15,7 +15,7 @@ import {enemyPortraits} from './portraits.js'
 import {stacks as bowStacks} from './hou-yi.js'
 import {beginCharge,chargeLevel,spearForms,spearCount} from './ying.js'
 import {beginPortal,cancelPortal,destination} from './portal.js'
-import {shape} from './aim.js'
+import {shape,burst} from './aim.js'
 import {loading,scoreboard,time} from './match-ui.js'
 import {lastHitDamage} from './strikes.js'
 import {commonSkills,smiteDamage,executeMarker} from './common.js'
@@ -133,7 +133,10 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   function startPreview(i){
     previewSlot=i
     if(pick.id===538&&i===1)beginCharge(g,p)
-    g.input.shape=shape(pick,i,common)
+    if(pick.id===110&&i===2&&p.volley){
+      g.input.shape=burst
+      g.input.preview=p.face
+    }else g.input.shape=shape(pick,i,common)
   }
   function stopAim(){
     p.chargingAt=null
@@ -387,7 +390,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
         }
       }
       const [cx,cy]=offset(e,cancel)
-      dragTarget=i<3?portraits.at(e.clientX,e.clientY):null
+      dragTarget=i<3&&g.input.shape!==burst?portraits.at(e.clientX,e.clientY):null
       g.input.cancel=!dragTarget&&(edge?d>radius*1.35:Math.hypot(cx,cy)<=cancel.clientWidth*.65)
       if(touch){
         const scale=radius/Math.max(d,radius)
@@ -396,7 +399,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
         wheel.classList.toggle('locked',!!dragTarget)
       }
       cancel.classList.toggle('active',g.input.cancel)
-      g.input.preview=d<3?null:{...unit(x,y),fraction:Math.min(1,d/radius)}
+      g.input.preview=g.input.shape===burst?p.face:d<3?null:{...unit(x,y),fraction:Math.min(1,d/radius)}
     }
     b.onpointerup=e=>{
       if(e.pointerId!==aimOwner||paused)return
@@ -407,7 +410,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     b.onlostpointercapture=e=>{if(e.pointerId===aimOwner)stopAim()}
   })
   $('#portraits').onpointermove=e=>{
-    if(typeof aimOwner==='string'&&previewSlot<3)dragTarget=portraits.at(e.clientX,e.clientY)
+    if(typeof aimOwner==='string'&&previewSlot<3&&g.input.shape!==burst)dragTarget=portraits.at(e.clientX,e.clientY)
   }
   $('#portraits').onpointerleave=()=>{if(typeof aimOwner==='string')dragTarget=null}
   const hotkeys='qerg'
@@ -494,7 +497,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     casts[i].classList.add('aiming')
     const ready=i===3?p.commonReady:p.cd[i]
     const blocked=g.canRecast(p,i)?null:ready>g.time?'Cooling down':i<3&&p.mana<pick.cost[i]?'Not enough mana':null
-    hint.textContent=(i===3?spell.name:pick.skills[i][0])+' · '+(blocked||'Release to cast · Right-click to cancel')
+    hint.textContent=(g.input.shape===burst?'Burst':i===3?spell.name:pick.skills[i][0])+' · '+(blocked||'Release to cast · Right-click to cancel')
   },{signal})
   window.addEventListener('keyup',e=>{
     const k=e.key.toLowerCase()
@@ -599,7 +602,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       recallAudio=new AbortController()
       sound('recall',.35,recallAudio.signal,Math.max(0,recallDuration-(p.recall-g.time)))
     }else if((!p.recall||p.nimbus)&&recallAudio)stopRecall()
-    if(!p.hp&&aimOwner!=null)stopAim()
+    if(aimOwner!=null&&(!p.hp||g.input.shape===burst&&!p.volley))stopAim()
     if(pick.id===538&&aimOwner!=null){
       if(p.chargingAt!=null)g.input.shape={kind:'line',reach:5+3*chargeLevel(p,g.time),width:2}
       else if(previewSlot===2)
