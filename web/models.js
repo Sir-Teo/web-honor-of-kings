@@ -1,5 +1,7 @@
 import * as T from './lib/three.module.min.js'
 
+import {loadStormMaps,stormMaterial} from './storm-effects.js'
+
 const cache = new Map()
 // Share successful and pending loads across previews and matches. A network
 // failure must leave the key available for the next attempt.
@@ -33,7 +35,12 @@ export async function bodyFactory(id,detail=false) {
       // Keep phase parts on the original skeleton and load their material
       // before play so an offline match can still switch at ten minutes.
       const loader=new T.TextureLoader()
-      await Promise.all(data.parts.filter(p=>p.diffuse).map(async part=>{
+      await Promise.all(data.parts.map(async part=>{
+        if(part.stormEffect){
+          part.stormMaps=await loadStormMaps(loader,part.stormEffect).catch(()=>null)
+          return
+        }
+        if(!part.diffuse)return
         part.texture=await loader.loadAsync('./assets/'+part.diffuse)
         part.texture.colorSpace=T.SRGBColorSpace
       }))
@@ -61,6 +68,7 @@ export function instantiate(nodes,parts,map,suit,wings){
   }
   for(const [key,tr] of Object.entries(nodes)) (bones[tr.parent]||group).add(bones[key])
   for(const part of parts) {
+    if(part.stormEffect&&!part.stormMaps)continue
     const g = new T.BufferGeometry()
     g.setAttribute('position',new T.Float32BufferAttribute(part.position,3))
     if(part.normal){
@@ -73,7 +81,13 @@ export function instantiate(nodes,parts,map,suit,wings){
     g.setIndex(part.index)
     const armored=suit&&part.name.includes('_Suit_')
     const wing=wings&&part.name.includes("_Wing")
-    const mesh=new T.SkinnedMesh(g,new T.MeshBasicMaterial({map:part.texture||(wing?wings:armored?suit:map),side:T.DoubleSide}))
+    const material=part.stormEffect?stormMaterial(group,g,part):
+      new T.MeshBasicMaterial({map:part.texture||(wing?wings:armored?suit:map),side:T.DoubleSide})
+    const mesh=new T.SkinnedMesh(g,material)
+    if(part.stormEffect){
+      mesh.name=part.name
+      mesh.stormEffect=true
+    }
     if(part.dark){
       mesh.name=part.name
       mesh.visible=false
@@ -164,7 +178,7 @@ export function fadeBody(model,opacity){
   // A preview can also contain a second rig and additive skill meshes.
   // Fade only the skins belonging to this actor.
   model.children.forEach(part=>{
-    if(!part.isSkinnedMesh)return
+    if(!part.isSkinnedMesh||part.stormEffect)return
     const m=part.material
     if(m.transparent!==(opacity<1)){
       m.transparent=opacity<1

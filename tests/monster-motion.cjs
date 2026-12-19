@@ -9,6 +9,7 @@ async function run(){
       p.on('request',r=>{
         if(/tyrant-(jianbu|jiaobu|toubu|zhoubu)\.png$/.test(r.url()))armorRequests.push(r.url())
       })
+      p.on('console',msg=>{if(msg.text().includes('Shader Error'))errors.push(msg.text())})
       p.on('pageerror',e=>errors.push(e.message))
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
       p.setDefaultTimeout(10000)
@@ -136,6 +137,23 @@ async function run(){
         Object.assign(game.player,monster.spawn,{x:monster.x-4,hp:game.player.max})
       })
       await check(1202,'Born')
+      const smoke=()=>p.evaluate(()=>{
+        const effects=models.get(monster).children.filter(m=>m.stormEffect)
+        if(effects.length!==2||effects.some(m=>!m.visible||m.castShadow||!m.isSkinnedMesh||
+          m.material.depthWrite||!m.material.transparent||m.geometry.attributes.color.itemSize!==4))
+          throw Error('Missing or incorrectly shaded Tempest Dragon effect')
+        const {map,alphaMap}=effects.find(m=>m.name.endsWith('02')).material
+        return [alphaMap.offset.x,map.offset.x]
+      })
+      const start=await smoke()
+      await check(1202.1,'Born')
+      const moved=await smoke()
+      assert.ok(Math.abs(moved[0]-start[0]-.07)<1e-6)
+      assert.ok(Math.abs(moved[1]-start[1]-.03)<1e-6)
+      await p.emulateMedia({reducedMotion:'reduce'})
+      await check(1202.2,'Born')
+      assert.deepEqual(await smoke(),[0,0])
+      await p.emulateMedia({reducedMotion:'no-preference'})
       for(const [time,action] of [[1204,'Spell2'],[1216,'Spell1']]){
         await p.evaluate(time=>{
           game.time=time

@@ -625,6 +625,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           if(holdSurface(m,u,t,surfaces))continue
           m.rotation.y=Math.atan2(u.face.x,u.face.y)
           m.last=name
+          if(m.scrollSmoke)m.scrollSmoke(reduced.matches?0:t*.1)
           animate(m,m.clips[name],age,false,once)
           continue
         }

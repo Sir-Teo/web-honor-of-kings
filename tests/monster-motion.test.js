@@ -257,3 +257,24 @@ test('crystal highlights retain the APK material settings and identify substitut
     assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[size,size])
   }
 })
+
+test('Tempest Dragon glow and smoke retain their APK bindings, transparency and material references',()=>{
+  const {nodes,parts}=asset('storm'),sources=asset('sources')
+  const layers=parts.filter(p=>p.stormEffect)
+  assert.equal(layers.length,2)
+  for(const [i,part] of layers.entries()){
+    assert.equal(part.name,'PVPMonster_FengBaoLongWang_Vfx0'+(i+1))
+    const effect=part.stormEffect
+    assert.deepEqual(part.bones.map(k=>nodes[k].name),i?['Bone_016','Bone_016_L']:['Bone_005','Bone_016_L','Bone_016'])
+    assert.equal(effect.alpha.length,i?522:316)
+    assert.equal(effect.alpha.length*3,part.position.length)
+    assert.equal(part.weights.length,effect.alpha.length*4)
+    assert.equal(Math.min(...effect.alpha),0)
+    assert.equal(Math.max(...effect.alpha),255)
+    assert.equal(effect.gain,2)
+    const prefix=i?'storm-smoke/':'storm-glow/'
+    for(const id of i?['Material','_MainTex1','_MainTex2']:['Material','_MainTex'])assert.ok(sources[prefix+id].sha256)
+    for(const layer of [effect.map,effect.mask].filter(Boolean))assert.ok(sources[layer.substitute].sha256)
+  }
+  assert.deepEqual(layers[1].stormEffect.speed,[7,0,3,0])
+})
