@@ -1,4 +1,5 @@
 import {matchFields,fillPreferences,readPreference} from './preferences.js'
+import {copyBuild} from './copy-build.js'
 import {showHistory} from './history-ui.js'
 import {soundEnabled,unlock} from './audio.js'
 import {equipment} from './shop.js'
@@ -16,7 +17,11 @@ for(const field of ['builds','spells','arcana','loadouts','orders'])if(!settings
 settings.favorites=Array.isArray(settings.favorites)?[...new Set(settings.favorites.filter(Number.isInteger))]:[]
 soundEnabled(settings.sound)
 export function save(){
-  try{localStorage.setItem(key,JSON.stringify(settings))}catch{}
+  try{localStorage.setItem(key,JSON.stringify(settings));return true}catch{return false}
+}
+
+export function copyGear(hero,bag,done){
+  copyBuild(hero,bag,settings,save,done)
 }
 
 export function lobby(root,dialog,pick,draft,help){
@@ -42,7 +47,7 @@ export function lobby(root,dialog,pick,draft,help){
   const $=s=>root.querySelector(s)
   $('#play').onclick=()=>draft()
   $('#heroes').onclick=$('.profile').onclick=()=>draft(true)
-  $('#history').onclick=()=>showHistory(dialog,setup=>draft(false,setup))
+  $('#history').onclick=()=>showHistory(dialog,setup=>draft(false,setup),copyGear)
   $('#guide').onclick=$('.help').onclick=help
   $('#settings').onclick=()=>{
     dialog.innerHTML=`<form method="dialog" class="settings">

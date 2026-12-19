@@ -1556,3 +1556,26 @@ dialog:has(.teamPicker){width:min(920px,96vw);max-height:97dvh;padding:0;backgro
   .heroReport .buildAfter p{margin:.3em 0 0}
   .heroReport nav button{font-size:.92em}
 }
+
+.heroReport .copyButton{float:right;color:var(--gold);margin:0 0 .4em .5em;font-size:.94em}
+.buildSlots,.gearInfo>div{clear:both}
+.copyPreview{overflow-y:auto;overscroll-behavior:contain;padding:1em 1.2em}
+.copyPreview b,.copyGear .copied{color:var(--gold)}
+.copyPreview p{margin:0 0 1em}
+.copyGear{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.65em .35em;margin:.9em 0;font-size:.88em;text-align:center;overflow-wrap:anywhere;color:var(--pale)}
+.copyGear img{width:min(100%,3.7em);aspect-ratio:1;display:block;margin:0 auto .4em;border-radius:50%;border:1px solid currentColor}
+@media(max-width:500px){
+  .copyGear{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-height:400px){
+  .copyPreview{padding:.55em 1em}
+  .copyGear{margin:.45em 0}
+  .copyGear img{width:3em}
+}
+@media(max-height:600px){
+  .copyPreview{padding:.5em .9em}
+  .copyPreview p{margin:0 0 .55em}
+  .copyGear{margin:.5em 0;row-gap:.4em}
+  .copyGear img{width:3.1em;margin-bottom:.2em}
+  .copyGear:last-of-type img{width:2.5em}
+}

@@ -26,7 +26,7 @@ import {lastHitDamage} from './strikes.js'
 import {commonSkills,smiteDamage,executeMarker,flashLanding,disruptHint} from './common.js'
 import {sound,soundEnabled,unlock,stopSounds,voiced,skillAudio} from './audio.js'
 import {buildFor,recommend,purchase,items,indexOf} from './equipment.js'
-import {settings,save} from './lobby.js'
+import {settings,save,copyGear} from './lobby.js'
 import {equipment} from './shop.js'
 import {barrageReady} from './luban.js'
 import {useActive,actives} from './active-items.js'
@@ -233,7 +233,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells){
   }
   function showScores(){
     paused=true;clear();stopSounds()
-    scoreboard(dialog,g,{resume,again,heroes:()=>quit(),home:()=>quit(home)})
+    scoreboard(dialog,g,{copyGear,resume,again,heroes:()=>quit(),home:()=>quit(home)})
   }
   function again(){
     quit(()=>start(root,dialog,pick,leave,common,pool,home,botSpells))

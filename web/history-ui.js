@@ -19,7 +19,7 @@ function row(g,i){
   </button>`
 }
 
-export function showHistory(dialog,reuse){
+export function showHistory(dialog,reuse,copyGear){
   const matches=recent()
   const played=[...new Map(matches.map(g=>[g.player.hero.id,g.player.hero])).values()]
   let filter='',scroll=0
@@ -56,7 +56,7 @@ export function showHistory(dialog,reuse){
         }
         dialog.addEventListener('cancel',cancel)
         const setup=reuse&&draftFromReport(games[index])
-        scoreboard(dialog,games[index],{back,reuse:setup&&(()=>{
+        scoreboard(dialog,games[index],{back,copyGear,reuse:setup&&(()=>{
           dialog.removeEventListener('cancel',cancel)
           dialog.close()
           reuse(setup)

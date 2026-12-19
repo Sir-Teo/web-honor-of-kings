@@ -42,7 +42,16 @@ function damagePanel(panel,g,u){
   select(0)
 }
 
-function equipmentPanel(panel,u,slot){
+function addCopyButton(container,hero,bag,copyGear){
+  if(!bag.length||!copyGear)return
+  const button=document.createElement('button')
+  button.className='copyButton'
+  button.textContent='Copy build'
+  button.onclick=()=>copyGear(hero,bag,message=>button.textContent=message)
+  container.prepend(button)
+}
+
+function equipmentPanel(panel,u,slot,copyGear){
   const gear=u.bag.map(i=>items[i])
   panel.innerHTML=`<div class="heroGear">${gear.map(item=>`<button><img src="${item.icon}" alt="">${item.name}</button>`).join('')||'<p>No equipment purchased.</p>'}</div>
     <div class="gearInfo"></div>`
@@ -54,6 +63,7 @@ function equipmentPanel(panel,u,slot){
       <small>${item.category} · ${amount(item.price)} gold</small><p>${item.note}</p>
       ${item.recipe.length?'<b>Components</b>':''}
       ${item.recipe.map(id=>{const part=items[indexOf(id)];return `<div><img src="${part.icon}" alt="">${part.name}<small>${amount(part.price)} gold</small></div>`}).join('')}`
+    addCopyButton(panel.querySelector('.gearInfo'),u.hero,u.bag,copyGear)
   }
   buttons.forEach((b,i)=>b.onclick=()=>choose(i))
   if(gear.length)choose(gear[slot]?slot:0)
@@ -70,7 +80,7 @@ function skillPanel(panel,u){
       <dl>${summary(bonuses(u.arcana)).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`:''}</div>`
 }
 
-function buildPanel(panel,u,time){
+function buildPanel(panel,u,time,copyGear){
   const log=u.buildLog
   if(!log?.length){
     panel.innerHTML='<p>'+(log?'No equipment changes yet.':'This match was saved before build history was available.')+'</p>'
@@ -97,8 +107,9 @@ function buildPanel(panel,u,time){
       <div class="buildCost">Net gold spent <b>${amount(spent)}</b></div>
       ${e.used.length?`<p>${e.action==='upgrade'?'Components':'Replaced'} · ${e.used.map(j=>items[j].name).join(' + ')}</p>`:''}
       <details class="buildNote"><summary></summary><p></p></details>`
+    addCopyButton(detail,u.hero,e.bag,copyGear)
     const note=detail.querySelector('details')
-    const slots=detail.querySelectorAll('button')
+    const slots=detail.querySelectorAll('.buildSlots button')
     function inspect(item,slot){
       slots.forEach((b,j)=>b.setAttribute('aria-pressed',slot===j))
       note.querySelector('summary').textContent=items[item].name
@@ -120,7 +131,7 @@ function buildPanel(panel,u,time){
   }
 }
 
-export function heroReport(g,player,slot,time){
+export function heroReport(g,player,slot,time,copyGear){
   const dialog=document.createElement('dialog')
   dialog.className='heroReport'
   dialog.setAttribute('aria-label','Hero report')
@@ -139,9 +150,9 @@ export function heroReport(g,player,slot,time){
     stepBuild=null
     panel.className=['matchups','matchEquipment','abilityList','matchBuild'][tab]
     if(tab===0)damagePanel(panel,g,u)
-    if(tab===1)equipmentPanel(panel,u,slot)
+    if(tab===1)equipmentPanel(panel,u,slot,copyGear)
     if(tab===2)skillPanel(panel,u)
-    if(tab===3)stepBuild=buildPanel(panel,u,time)
+    if(tab===3)stepBuild=buildPanel(panel,u,time,copyGear)
     panel.scrollTop=0
     slot=undefined
   }

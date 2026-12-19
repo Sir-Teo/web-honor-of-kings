@@ -227,7 +227,7 @@ export function scoreboard(dialog,g,actions){
       else{
         content.innerHTML=boards(g,j)
         for(const row of content.querySelectorAll('[data-player]')){
-          row.onclick=e=>heroReport(g,g.heroes[row.dataset.player],e.target.dataset.slot,time)
+          row.onclick=e=>heroReport(g,g.heroes[row.dataset.player],e.target.dataset.slot,time,actions.copyGear)
           row.onkeydown=e=>{
             if(e.key==='Enter'||e.key===' '){e.preventDefault();row.click()}
           }
