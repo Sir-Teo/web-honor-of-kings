@@ -140,7 +140,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const kaizerSprites=!renderer&&hasKaizer&&await Promise.all(['arc','burst'].map(key=>glowSheet('kaizer-'+key)))
   const thunder=active.some(h=>h.id===537)?thunderEffects(ctx):null
   const spear=active.some(h=>h.id===538)?spearEffects(ctx):null
-  const fire=active.some(h=>h.id===142)?flameEffects(ctx):null
+  const fire=active.some(h=>h.id===142)?flameEffects(ctx,elevation):null
   for(const hero of active){
     const img=new Image();img.src=art(hero);portraits[hero.id]=img
   }

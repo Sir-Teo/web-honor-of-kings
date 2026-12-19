@@ -22,9 +22,25 @@ async function run(){
       await press('.skills button[title="Blazing Brilliance"]')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        const proto=CanvasRenderingContext2D.prototype
+        const {drawImage,clearRect}=proto
+        proto.clearRect=function(...args){
+          if(this.canvas.id==='overlay'){
+            window.frameCount=(window.frameCount||0)+1
+            window.mark=null
+          }
+          return clearRect.apply(this,args)
+        }
+        proto.drawImage=function(image,...args){
+          if(this.canvas.id==='overlay'&&image.src?.endsWith('/burning.png')){
+            window.mark=args[0]/64+4*args[1]/64
+          }
+          return drawImage.call(this,image,...args)
+        }
         Match.prototype.tick=function(dt){
           if(!this.time){
             window.game=this;this.bot=this.defend=()=>{};this.wave=Infinity
+            window.advance=dt=>tick.call(this,dt)
             Object.assign(this.player,{x:50,y:50,level:4,ranks:[2,1,1]})
             Object.assign(this.heroes[5],{x:58,y:50,hp:10000,max:10000})
           }
@@ -38,7 +54,7 @@ async function run(){
       await p.waitForSelector('#score b')
       if(!hasTouch)await p.mouse.move(width*.6,height*.5)
       await cast(1)
-      await p.waitForFunction(()=>game.cinders.length&&game.heroes[5].stun>game.time)
+      await p.waitForFunction(()=>game.cinders.length&&game.heroes[5].stun>game.time&&window.mark===0)
       await p.evaluate(()=>window.barrage=true)
       await cast(0)
       await p.waitForFunction(()=>window.freeze&&stage.children.filter(m=>m.name==='yanqiu_van_01'&&m.visible).length===5)
@@ -50,6 +66,7 @@ async function run(){
       await p.evaluate(()=>window.capture=true)
       await cast(2)
       await p.waitForFunction(()=>window.freeze&&actor.last==='Spell3_2')
+      assert.deepEqual(await p.evaluate(()=>[game.heroes[5].burning,window.mark]),[10,10])
       if(process.env.CAPTURE)await p.screenshot({path:'.work/angela'+width+'.jpg'})
       assert.ok(await p.evaluate(()=>stage.getObjectByName('anqila_qiu01_RM').visible))
       const stick=await p.locator('#stick').boundingBox()
@@ -83,8 +100,39 @@ async function run(){
       await p.waitForFunction(()=>actor.last==='Spell3_3')
       assert.equal(await p.evaluate(()=>game.player.beam),0)
       await p.waitForFunction(()=>!stage.getObjectByName('anqila_van_01').visible&&!stage.getObjectByName('anqila_van_02').visible)
+      const hiddenFrame=await p.evaluate(()=>{
+        window.freeze=true
+        Object.assign(game.heroes[5],{hiddenUntil:game.time+3,revealed:0})
+        return frameCount
+      })
+      await p.waitForFunction(n=>frameCount>n&&window.mark===null,hiddenFrame)
+      await p.evaluate(()=>game.heroes[5].hiddenUntil=0)
+      await p.waitForFunction(()=>window.mark===10)
+      assert.ok(await p.evaluate(()=>{
+        const e=game.heroes[5]
+        Object.assign(e,{common:'cleanse',commonReady:0})
+        return game.useCommon(e)
+      }))
+      await p.waitForFunction(()=>window.mark===null)
       await press('#pause')
       assert.match(await p.innerText('.abilityList'),/per pulse/)
+      await press('#resume')
+      await p.evaluate(()=>{
+        const u=game.player,e=game.heroes[5]
+        for(let i=0;i<80;i++)advance(.05)
+        Object.assign(game.heroes[1],{x:54,y:50}) // Maintain allied vision after defeat.
+        game.input.camera={x:54,y:50}
+        u.cd[1]=0
+        game.cast(u,1,{x:1,y:0})
+        for(let i=0;i<4;i++)advance(.05)
+        game.hurt(e,u,1e6,false,true)
+        for(let i=0;i<16;i++)advance(.05)
+      })
+      await p.waitForFunction(()=>!game.player.hp&&window.mark!==null&&stage.getObjectByName('anqila_xuanfeng_a_RM').visible)
+      await p.evaluate(()=>{for(let i=0;i<60;i++)advance(.05)})
+      await p.waitForFunction(()=>window.mark===5&&!stage.getObjectByName('anqila_xuanfeng_a_RM').visible)
+      await p.evaluate(()=>{for(let i=0;i<60;i++)advance(.05)})
+      await p.waitForFunction(()=>window.mark===null)
       assert.deepEqual(errors,[])
       await p.close()
       console.log('Angela fire combo passed',width,height)

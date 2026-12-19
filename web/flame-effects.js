@@ -1,12 +1,47 @@
 import {inSight} from './vision.js'
 import {shape} from './aim.js'
+import {burningArt as art} from './assets/burning.js'
 
-export function flameEffects(ctx){
-  const [core,pulse,glow,beam]=['cinder','fire-pulse','ember','blaze'].map(name=>{
+export function flameEffects(ctx,elevation){
+  const [core,pulse,glow,beam,sheet,mask]=['cinder','fire-pulse','ember','blaze','burning','level-glow_shan'].map(name=>{
     const img=new Image()
     img.src='assets/'+name+'.png'
     return img
   })
+  let halo
+  function burning(u,t,screen,s){
+    const frame=art.frames[u.burning-1]
+    if(frame==null||!sheet.naturalWidth)return
+    const w=sheet.naturalWidth/art.cols,h=sheet.naturalHeight/art.rows
+    const [x,y]=screen(u,art.height+elevation(u,t))
+    const scale=Math.max(24,s),r=art.size*scale/2
+    ctx.save()
+    ctx.translate(x+art.x*scale,y)
+    if(u.burning===art.frames.length&&mask.naturalWidth){
+      if(!halo){
+        halo=document.createElement('canvas')
+        halo.width=mask.naturalWidth
+        halo.height=mask.naturalHeight
+        const c=halo.getContext('2d')
+        c.drawImage(mask,0,0)
+        c.globalCompositeOperation='source-in'
+        c.fillStyle='rgb('+art.glow.rgb.join(',')+')'
+        c.fillRect(0,0,halo.width,halo.height)
+      }
+      const d=art.glow.size*scale
+      ctx.save()
+      ctx.globalAlpha=art.glow.opacity
+      ctx.globalCompositeOperation='lighter'
+      ctx.drawImage(halo,-d/2,-d/2,d,d)
+      ctx.restore()
+    }
+    // Separate the orange mark from the beam on bright terrain.
+    ctx.shadowColor='#38131b'
+    ctx.shadowBlur=3
+    ctx.shadowOffsetY=1
+    ctx.drawImage(sheet,frame%art.cols*w,Math.floor(frame/art.cols)*h,w,h,-r,-r,2*r,2*r)
+    ctx.restore()
+  }
   const sprite=(img,r)=>{
     if(img.naturalWidth)ctx.drawImage(img,-r,-r,2*r,2*r)
   }
@@ -83,6 +118,9 @@ export function flameEffects(ctx){
       ctx.translate(reach-1,0)
       sprite(glow,2)
       ctx.restore()
+    }
+    for(const u of game.heroes){
+      if(u.burningUntil>t&&!hidden.has(u))burning(u,t,screen,s)
     }
   }
 }
