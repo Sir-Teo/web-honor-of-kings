@@ -495,6 +495,10 @@
     "key": "c8b2bf081a90e6ea",
     "sha256": "9d6a95a64a6cb5ab2ec0f1e6fdfdf9c22222a256d60a5d53c575d69b5177c3b0"
   },
+  "legacy-spell2_1.json": {
+    "key": "be0c5150ecd1111c",
+    "sha256": "8b77021f0d2f2bae9209e178f462c0a8b6e82ebf8466ec4336636f46260af1d5"
+  },
   "legacy-atk3.json": {
     "key": "fa91bcb5a8043493",
     "sha256": "84a69b6ea770472ec9b6bce891839818dba3893393c8188fcc88e54b11beb44b"
@@ -562,6 +566,34 @@
   "537.json": {
     "key": "5685492ec4132b91",
     "sha256": "0cca393c7ce916b8591ad8be0544646833011fc5e0964d404fc2867e8285f695"
+  },
+  "537-spell1_run.json": {
+    "key": "7588058f0797bfbe",
+    "sha256": "99231b190af67338369642d9d31dacd1eb3d45f0b623f8fe736bbce1409a55e6"
+  },
+  "537-rest.json": {
+    "key": "81d79d56b3a51642",
+    "sha256": "62e2dbd35ab2647e1ebe990587f2c2bb9908da3af1cd268e44b4f387531c701f"
+  },
+  "537-spell2_1.json": {
+    "key": "cabde476d817ce85",
+    "sha256": "eb65779277c116aa60d1ec4201519e65732469e684225288d70a7204fefc3dbe"
+  },
+  "537-run_idle.json": {
+    "key": "d18ba334230ee43f",
+    "sha256": "87c4223294d44faf844600ab817d262ac415cb536eb1255ce68232870e4490db"
+  },
+  "537-spell1_idle.json": {
+    "key": "a240342f308b36c6",
+    "sha256": "ed89127f05822ae3594d532bcd9d6736412a549be38b04ec5c731696e5ab40bd"
+  },
+  "537-spell2_1_run.json": {
+    "key": "b2bad8bd60612ad1",
+    "sha256": "0aa6f94df2fe4384526107a188a34b247a5de1e2f2bfcda4e52c0ab8a4c22c90"
+  },
+  "537-idle_run.json": {
+    "key": "ed933ca29f020fab",
+    "sha256": "32a1ffa9ccc72b764bf49edc6b7d56ff744b380140a963857c5c78b1f275a221"
   },
   "537-atk3.json": {
     "key": "b6c8b576245c76f5",

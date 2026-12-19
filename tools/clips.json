@@ -412,6 +412,13 @@
     "Atk3": "a0bbce8ef27a14c7"
   },
   "537": {
+    "Spell1_Run": "7588058f0797bfbe",
+    "Rest": "81d79d56b3a51642",
+    "Spell2_1": "cabde476d817ce85",
+    "Run_Idle": "d18ba334230ee43f",
+    "Spell1_Idle": "a240342f308b36c6",
+    "Spell2_1_Run": "b2bad8bd60612ad1",
+    "Idle_Run": "ed933ca29f020fab",
     "Atk3": "b6c8b576245c76f5",
     "Atk5": "f276b8e4e0b77e37",
     "Atk6": "3a579eb328c2e41e",
@@ -429,6 +436,7 @@
     "Stun": "6911f08c1b51cba8"
   },
   "legacy": {
+    "Spell2_1": "be0c5150ecd1111c",
     "Atk3": "fa91bcb5a8043493",
     "Atk5": "4faa0fa93d229a13",
     "Atk6": "234b104d916c0a51",
