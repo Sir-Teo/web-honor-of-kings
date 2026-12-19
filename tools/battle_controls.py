@@ -19,6 +19,19 @@ def export_controls():
     export_sprite('Battle_KillNotify_Blue_Soldier','d0d2531b02037ea1','4081af2292e7e25d','notify-soldier.png')
     export_sprite('kn_Tower','f6af127f64dd5c71','a15e633d5318f446','notify-tower.png')
     export_sprite('Battle_KillNotify_Bg_Mini_Blue','e595883c1755a1e4','4197c5f173bef62a','notify-mini-blue.png')
+    export_rank_icons()
+
+def export_rank_icons():
+    # These ten 68x104 streams share dimensions. Match the gold, EXP,
+    # crossed swords, bars and first-place symbols by appearance.
+    for name,asset,record,key in [
+        ('gold','Eco','07146f73b58f8a79','be60c96c6c1d97b9'),
+        ('level','EXP','92f0819f00dfb65c','1eca7bc10c5bd498'),
+        ('kda','kda','d81d67de8a90c0d5','152eec7ca729eed0'),
+        ('damage','FightData','4b88fa6879834ce0','2f56bce19d7defaa'),
+        ('rank','TotalRank','c9b2e731bba44983','1d8aaea92fdece51')
+    ]:
+        export_sprite('Battle_Icon_'+asset,record,key,'compare-'+name+'.png')
 
 def export_sprite(asset,record,key,file):
     objects=UnityPy.load(source(asset,record)).objects

@@ -8323,6 +8323,46 @@
     "key": "4197c5f173bef62a",
     "sha256": "3d451af93ffe1e90e1e33488d7f97491529fc34d87afe39a364920b9ca6c5d13"
   },
+  "Battle_Icon_Eco": {
+    "key": "07146f73b58f8a79",
+    "sha256": "3c8da16688cee8d72fbef6c2a8e478e9abf821a5266e9800086dec4907d00af9"
+  },
+  "compare-gold.png": {
+    "key": "be60c96c6c1d97b9",
+    "sha256": "210191d109fdc5efcc0ae6c3fee243c68db9fc6f1cec093b006bf4082617406e"
+  },
+  "Battle_Icon_EXP": {
+    "key": "92f0819f00dfb65c",
+    "sha256": "564a656b418e1746acbb042add3d1e3334cab6256c62d0f099d9a7020fe2e963"
+  },
+  "compare-level.png": {
+    "key": "1eca7bc10c5bd498",
+    "sha256": "f4d1a232c5158ad6efcaa37f863b99e9354ddbeac26be47deae5e4ae5fb31efe"
+  },
+  "Battle_Icon_kda": {
+    "key": "d81d67de8a90c0d5",
+    "sha256": "fc707dc6eec317ba6da12900d787f0432660d28622c7a8ca3456949ce6cbafdf"
+  },
+  "compare-kda.png": {
+    "key": "152eec7ca729eed0",
+    "sha256": "38eb81973c982b56683d11d853b5520c8b1cf09d5b17df7d73557e45a577b492"
+  },
+  "Battle_Icon_FightData": {
+    "key": "4b88fa6879834ce0",
+    "sha256": "70ed3e3a757132c077db02599f0cc8692a0150ca99379c34a203596c00c3f645"
+  },
+  "compare-damage.png": {
+    "key": "2f56bce19d7defaa",
+    "sha256": "13d29d98a70ebd970040f29d72e4d7207c1656a542466da2daa4c34125db46cc"
+  },
+  "Battle_Icon_TotalRank": {
+    "key": "c9b2e731bba44983",
+    "sha256": "afbbebded869bae279325fe8c40d58865401d01a9728bd567eac5006a560412d"
+  },
+  "compare-rank.png": {
+    "key": "1d8aaea92fdece51",
+    "sha256": "217a43eb1ba7eb1a80eb1afd95769b3b2f9bd0b4c5bca13de65b54e08aa722c3"
+  },
   "Battle_Atlas": {
     "key": "64e7ea83760ecd5e",
     "sha256": "1f6124ae41809f8dc7eacae1b05f03facc57e4a1e73c8ab13539d95919655ec6"
