@@ -42,6 +42,17 @@ async function main(){
       else await p.keyboard.press('Space')
       await p.waitForFunction(()=>strikes.length===2)
       assert.deepEqual(await p.evaluate(()=>strikes[1]),['hero',false])
+      await p.evaluate(()=>{
+        game.player.next=game.time+2
+        game.player.attackAt=game.time
+      })
+      await p.waitForFunction(()=>document.querySelector('#attack.recharging')&&
+        parseFloat(document.querySelector('#attack').style.getPropertyValue('--progress'))>5)
+      const ring=await p.locator('#attack').evaluate(el=>getComputedStyle(el,'::before').backgroundImage)
+      assert.match(ring,/conic-gradient/)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/swing'+width+'.jpg'})
+      await p.evaluate(()=>game.player.next=game.time)
+      await p.waitForFunction(()=>!document.querySelector('#attack.recharging'))
       assert.deepEqual(errors,[])
       await p.close()
       console.log('Short attack taps passed',width,height)

@@ -1071,6 +1071,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(p.guardHeal)$('#buffs').insertAdjacentHTML('beforeend','<span>Guardian</span>')
     if(p.dagger)$('#buffs').insertAdjacentHTML('beforeend',`<span class="danger">Sling ${Math.ceil(p.dagger.until-g.time)}s</span>`)
     if(p.jungle?.limit)$('#buffs').insertAdjacentHTML('beforeend',`<span>Hunter ${p.hunts}/${p.jungle.limit}</span>`)
+    // All three attack commands share one timer. Use the actual interval
+    // after haste, slows and hero-specific adjustments to the swing.
+    cooldownRing(basic,p.hp?p.next-g.time:0,p.next-p.attackAt)
     if(pick.id===537){
       const ready=p.thunderHit>g.time
       basic.classList.toggle('empowered',ready)
