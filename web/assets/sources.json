@@ -3087,6 +3087,78 @@
     "key": "0512e684b756f636",
     "sha256": "86f3b73651aa8ae68baab6ae261a0ae2c3da8d3c737bd5b6ec0c2d60570f8408"
   },
+  "shield/hero/Mesh": {
+    "key": "db6dd72b69c18841",
+    "sha256": "273c9c1b6d34fba6cbb37a27fc827de8faf97dc8db2f61560434a7db926fc2c1"
+  },
+  "shield/hero/Material": {
+    "key": "1d71a13caf66123c",
+    "sha256": "be2de7cc9ccf7b9eefaecbd8f9fb82455f93b31bd9d70645e6c86f88c19c18a9"
+  },
+  "shield/hero/Texture2D": {
+    "key": "ef823e785d120746",
+    "sha256": "cc36d59d63bf8f7293cb388c9b5e2bdd21c364d1103cbb4d65f9158cc82c65c6"
+  },
+  "shield/hero/prefab": {
+    "key": "3ccf35daee9dd593",
+    "sha256": "fe512caaf9031ae06459f2cc34e35f2bbacbd1eefe427107424aef72de09b8f1"
+  },
+  "shield/rescue/Mesh": {
+    "key": "915bf37a23c38bdb",
+    "sha256": "fc3f94bc6b19c86611eaadc2e67a8aeff29588de054a65fecbce77d7f4210076"
+  },
+  "shield/rescue/Material": {
+    "key": "f452464726539acb",
+    "sha256": "153a1c9de730ea11b6f8d347f2381ba87209516e8908481c0cc56fbc021465d1"
+  },
+  "shield/rescue/Texture2D": {
+    "key": "7c968631ae4cc0c1",
+    "sha256": "86296d48849feed9bf0b0262abcfcf770aa582a089a1adbc9fda1ef836bf0e9a"
+  },
+  "shield/rescue/prefab": {
+    "key": "24294686f660e829",
+    "sha256": "c6a5c2d9056daf24442ff8ff79325964477257e588c41dc0b63162293092926a"
+  },
+  "shield/guard/Mesh": {
+    "key": "b4b398186685e9e8",
+    "sha256": "8a6eb0c561d91389327bb9b3840eb4914b475776c6dbb16b7af0d450452d8e75"
+  },
+  "shield/guard/Material": {
+    "key": "0f2a5d893da17885",
+    "sha256": "982f23e914fcb6770c0dfb1ea4fa05a9e49f8bbb83429172c878cfae7ab20ea1"
+  },
+  "shield/guard/Texture2D": {
+    "key": "c09566bcd24042d9",
+    "sha256": "8e179fcc3ed557e3cc9dcf65c99666e1826c542333978695bb50613a70aa7503"
+  },
+  "shield/guard/prefab": {
+    "key": "f0eb505362781328",
+    "sha256": "82669592996a4fcab615029dedd5431fdeb4d8aaf1154fc3486a11df5fd02d12"
+  },
+  "shield/wall/Mesh": {
+    "key": "14757d5186bfe830",
+    "sha256": "edc81fa28563763821936796a927a7bf4ee1beb361c840cfa8b6a8638f8cb088"
+  },
+  "shield/wall/Material": {
+    "key": "9b724b0ae9572749",
+    "sha256": "16ab24c402e58cbaf6203a333e2cabbbdd31d7d54399ce569b1e237835f919d6"
+  },
+  "shield/wall/Texture2D": {
+    "key": "34b7970e66eeab29",
+    "sha256": "7ce60f86de6c1666100f00bc708eba27778e087f47cf3161ab82a772572c329f"
+  },
+  "shield/wall/prefab": {
+    "key": "f0eb505362781328",
+    "sha256": "82669592996a4fcab615029dedd5431fdeb4d8aaf1154fc3486a11df5fd02d12"
+  },
+  "shield/tower/motion": {
+    "key": "05e8b64db796b724",
+    "sha256": "94b7e9415532365ffd5e333a39269303faa30366794498d0e5e74562f5aadb72"
+  },
+  "shield/hero/motion": {
+    "key": "cfe6ab897d92176e",
+    "sha256": "a046141432acd307039eaace41a4f1c14edd0d671d76be998109cae51645ec97"
+  },
   "luban/grenade/Mesh": {
     "key": "d79c943ba50f55b2",
     "sha256": "595711ccd3ad0b81c6539ab42d412b6d3152ee585f3f62c4c511be83d640b7fa"
