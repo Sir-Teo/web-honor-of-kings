@@ -13,6 +13,9 @@ export const magicItems=[
   [1727,'Twilight Stream',2040,{magic:160,cdr:10,health:500},[1214,1221,1311]]
 ]
 export const magicNotes={
+  1227:'Mana Shield · Below 30% HP, break control and gain a shield worth 500–1,000 plus magic attack and 7.5% bonus HP. Gain 30% movement speed for 4s. Cooldown 90s.',
+  1236:'Savagery · After a skill, your next basic hit within 5s deals 180–360 plus 40% magic attack as magic damage. Shares Savagery with Master Sword. Cooldown 2.5s.',
+  1728:'Precision · Basic hits deal 60 extra physical damage. Excalibur · Gain 10% attack speed per hit for 5s, up to twice. At two stacks add 30% magic attack as magic damage every 0.2s.',
   1239:'Moonguard · Become immune for 1.5s. You cannot move, attack or cast during this time. Cooldown 75s.',
   1242:'Moonguard · Become immune and unable to act for 1.5s. Then gain 60% fading movement speed and recover 1,000 HP plus magic attack over 2s. Cooldown 75s.',
   1226:'Mana Spring · Restore 1.5% mana and 0.5% HP per second. At full mana, restore 1% HP instead.',
@@ -31,6 +34,8 @@ const scale=u=>1+(u.level-1)/(maxLevel-1)
 export function equipMagic(u,ids,total){
   const gear=new Set(ids.filter(id=>magicNotes[id]))
   u.magicItems=gear.size?gear:null
+  if(!gear.has(1728))u.excaliburUntil=0
+  if(!gear.has(1227))u.manaShieldUntil=u.manaShield=0
   if(!gear.has(1727))u.purgeUntil=0
   if(!gear.has(1237))u.rewardLeft=u.rewardAt=0
   if(gear.has(1244)){
@@ -45,6 +50,14 @@ export function equipMagic(u,ids,total){
   }
   u.enlightenment=gear.has(1238)?Math.floor(power/100)*.005:0
 }
+export function manaShield(u,t){
+  if(!u.magicItems?.has(1227)||u.manaShieldReady>t||!u.hp||u.hp>=.3*u.max)return false
+  u.manaShieldReady=t+90
+  u.manaShieldUntil=t+4
+  u.manaShield=500*scale(u)+u.magic+.075*(u.bonus.health||0)
+  return true
+}
+
 export function augurTick(g,u,dt,leveled=false){
   if(!u.magicItems?.has(1237))return
   if(u.level===maxLevel&&!u.rewardAt)u.rewardAt=g.time+45

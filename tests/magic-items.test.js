@@ -5,7 +5,9 @@ import {heroes} from '../web/heroes.js'
 import {purchase,sell,indexOf,items,refreshGear} from '../web/equipment.js'
 import {magicItems,purgePierce,augurTick} from '../web/magic-items.js'
 import {clearSlows} from '../web/traits.js'
-import {restore} from '../web/kits.js'
+import {weaponRoll,weaponHit,armSword,bladeSpeed} from '../web/weapons.js'
+import {lastHitDamage} from '../web/strikes.js'
+import {restore,shieldTotal} from '../web/kits.js'
 
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} vs ${b}`)
 function duel(...gear){
@@ -19,7 +21,7 @@ function duel(...gear){
 }
 
 test('magic gear stays outside Roam and all recipes have creditable components',()=>{
-  for(const [id] of magicItems){
+  for(const [id] of [...magicItems,[1227],[1236],[1243],[1728]]){
     const item=items[indexOf(id)]
     assert.equal(item.category,'Magic')
     assert.equal(item.roam,null)
@@ -125,4 +127,103 @@ test('Holy Grail restores more health at full mana and Void Staff pierces 45%',(
   near(p.hp-before,before-p.max/2+p.max*.005*.02)
   e.bonus.resist=600
   near(skill(),100/1.55)
+})
+
+test('Ardent Dominion clears control after a surviving hit and preserves other shields',()=>{
+  const {g,p,e}=duel(1227,1243)
+  Object.assign(p,{hp:.3*p.max+10,slow:5,stun:8,fearUntil:4,silence:3,frozen:9})
+  g.hurt(e,p,10,false,true)
+  assert.equal(shieldTotal(p,0),0)
+  g.hurt(e,p,10,false,true)
+  assert.deepEqual([p.stun,p.slow,p.frozen,p.fearUntil,p.silence],[0,0,0,0,0])
+  const shield=500+210+.075*450,hp=p.hp
+  near(shieldTotal(p,0),shield)
+  p.shield=100
+  g.hurt(e,p,200,false,true)
+  near(shieldTotal(p,0),shield-100)
+  near(p.hp,hp)
+  near(shieldTotal(p,4),100)
+  g.time=5
+  g.hurt(e,p,110,false,true)
+  near(p.hp,hp-10)
+  assert.equal(shieldTotal(p,5),0)
+  sell(p,0)
+  purchase(p,indexOf(1227))
+  g.hurt(e,p,1,false,true)
+  assert.equal(shieldTotal(p,5),0)
+  g.time=90
+  g.hurt(e,p,1,false,true)
+  near(shieldTotal(p,90),shield)
+})
+
+test('a lethal blow cannot activate Mana Shield',()=>{
+  const {g,p,e}=duel(1227)
+  g.hurt(e,p,p.max,false,true)
+  assert.equal(p.hp,0)
+  assert.ok(!p.manaShieldReady)
+})
+
+test('Staves charge on successful skill use and never buff an earlier projectile',()=>{
+  const {g,p,e}=duel(1236)
+  const earlier=weaponRoll(p,0)
+  p.mana=0
+  assert.equal(g.cast(p,0),false)
+  assert.ok(!p.master)
+  p.mana=500
+  assert.ok(g.cast(p,0))
+  near(p.masterReady,2.5)
+  weaponHit(g,p,e,earlier)
+  near(e.hp,e.max)
+  const roll=weaponRoll(p,0)
+  weaponHit(g,p,e,roll);weaponHit(g,p,e,roll)
+  near(e.max-e.hp,180+.4*180)
+  assert.equal(p.master,null)
+  armSword(p,2.49)
+  assert.equal(p.master,null)
+  armSword(p,2.5)
+  assert.ok(p.master)
+  sell(p,0)
+  assert.equal(p.master,null)
+})
+
+test('Golden Blade stacks once per basic hit and last-hit previews leave all charges intact',()=>{
+  const {g,p,e}=duel(1728,1236,1135)
+  const hit=()=>{
+    const roll=weaponRoll(p,g.time)
+    weaponHit(g,p,e,roll)
+    weaponHit(g,p,e,roll)
+  }
+  hit()
+  near(bladeSpeed(p,0),.1)
+  near(e.max-e.hp,60+40)
+  g.time=1
+  hit()
+  near(bladeSpeed(p,1),.2)
+  near(e.max-e.hp,2*(60+40))
+  armSword(p,1)
+  const minion={kind:'minion',hp:5000,max:5000,team:e.team}
+  const expected=60+40+160+180+.7*p.magic
+  for(let i=0;i<2;i++)near(lastHitDamage(g,minion),p.atk+expected)
+  const before=e.hp
+  hit()
+  near(before-e.hp,expected)
+  near(p.excaliburReady,1.2)
+  assert.equal(p.sparks,0)
+  near(bladeSpeed(p,6),0)
+  sell(p,0)
+  near(bladeSpeed(p,1),0)
+})
+
+test('Golden Blade grants attack speed on actual impacts including shield hits',()=>{
+  const {g,p,e}=duel(1728)
+  e.manaShieldUntil=4;e.manaShield=1000
+  g.attack(p,e)
+  near(bladeSpeed(p,0),0)
+  g.tick(.4)
+  near(bladeSpeed(p,.4),.1)
+  near(e.manaShield,1000-p.atk-60)
+  near(e.hp,e.max)
+  g.time=1
+  g.attack(p,e)
+  near(p.next-1,.76/(.76/p.interval+.1))
 })

@@ -1,3 +1,4 @@
+import {shieldTotal} from './kits.js'
 import {castPose} from './cast-motion.js'
 import {reviveDelay} from './sanctuary.js'
 import {cloudClips,cloudPose} from './nimbus.js'
@@ -889,7 +890,8 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       if(u.crimson>t)ring(x,y,2*s,'#ff5827',3)
       if(u.tempest||u.stormUntil>t)ring(x,y,(u.tempest?2.5:2.15)*s,'#95e8ff',2)
       if(u===game.input.spectator)ring(x,y,2*s,"#ffe398",2.5)
-      if(u===player||u.shield>0)ring(x,y,1.65*s,u.shield?'#9bfaff':'#eeffa9',2)
+      const shielded=shieldTotal(u,t)>0
+      if(u===player||shielded)ring(x,y,1.65*s,shielded?'#9bfaff':'#eeffa9',2)
       if((u.kind==='tower'||u.kind==='base')&&u.team&&Math.hypot(u.x-player.x,u.y-player.y)<18){
         const locked=u.focus===player&&u.stun<=t
         ring(x,y,u.range*s,u.stun>t?'#a9efff70':locked?'#ff5040':u.focus?'#70eea7ab':'#ffb76aab',locked?3:1.5)

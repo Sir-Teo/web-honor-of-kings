@@ -1,4 +1,4 @@
-import {weaponDamage} from './weapons.js'
+import {hasWeaponEffects,weaponDamage} from './weapons.js'
 import {fearless} from './defense-items.js'
 import {boltPower} from './traits.js'
 import {chargeDamage} from './arthur.js'
@@ -63,7 +63,7 @@ export function lastHitDamage(g,v){
   if(!u.hp||!v.hp||v.team===u.team||v.kind!=='minion'||v.invulnerable>t||g.winner!==null)return 0
   const pure=id===123&&u.enchant>t
   const hit=power=>(pure?power:adjustedDamage(g,u,v,power))+frozenBonus(u,v,t)
-  if(!u.weapons)return prediction(g,v,u,t,id,hit)
+  if(!hasWeaponEffects(u))return prediction(g,v,u,t,id,hit)
   const {physical,magic}=weaponDamage(u,v,t)
   return prediction(g,v,u,t,id,hit)+adjustedDamage(g,u,v,physical+magic)
 }

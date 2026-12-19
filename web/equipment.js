@@ -63,6 +63,10 @@ const catalog=[
   [1239,'Splendor',2080,{vamp:12,magic:170,cdr:7.5},[1222,1214]],
   [1242,'Enigma · Moon Goddess',3340,{vamp:12,magic:170,cdr:7.5},[1239,1349]],
   [1426,'Boots of Deftness',700,{move:70,health:300},[1411]],
+  [1243,'Nebulon Wood',840,{magic:60,health:450},[1211,1311]],
+  [1227,'Ardent Dominion',2040,{magic:150,vamp:12,swift:7.5},[1222,1224]],
+  [1236,'Staves of Sorcery',2080,{magic:180,mana:300,health:600,swift:7.5},[1243,1224,1212]],
+  [1728,'Golden Blade',2070,{speed:20,magic:150,swift:7.5},[1224,1221,1112]],
 ]
 
 const acts=[

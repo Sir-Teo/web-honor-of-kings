@@ -1,8 +1,8 @@
 import {controlDuration,bootScale,windSpeed} from './boots.js'
 import {focusBonus} from './score-signals.js'
 import {moonguard,moonTick,moonSpeed} from './moonguard.js'
-import {magicHit,purgePierce,augurTick} from './magic-items.js'
-import {weaponRoll,weaponHit,curtainReady,darkCurtain,curtainSpeed,masterSpeed,armSword,punisher,weaponTick} from './weapons.js'
+import {manaShield,magicHit,purgePierce,augurTick} from './magic-items.js'
+import {bladeSpeed,weaponRoll,weaponHit,curtainReady,darkCurtain,curtainSpeed,masterSpeed,armSword,punisher,weaponTick} from './weapons.js'
 import {beginSanctuary,finishSanctuary} from './sanctuary.js'
 import {defenseHit,defenseTick,resetDefense,refreshVeil,fearless,armorSlow,attackSlow} from './defense-items.js'
 import {walkGround} from './locomotion.js'
@@ -55,7 +55,7 @@ import {brush,concealed} from './vision.js'
 import {setupRiver,riverPhase,riverTick,stormTick,claimBoss,lightning,bossName} from './river.js'
 import {clearControl,castKit,restore,dist} from './kits.js'
 export {dist}
-import {canUseCommon,executeDamage,frozenBonus,commonSkills,recommended,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
+import {shieldTotal,canUseCommon,executeDamage,frozenBonus,commonSkills,recommended,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
 import {purchase,autoBuy,refreshGear,spentSanctuary} from './equipment.js'
 import {open,travel,waypoint} from './nav.js'
 import {heroes,matchTeams,action,basicAttacks,criticalClips} from './heroes.js'
@@ -507,6 +507,10 @@ export class Match{
         damage-=saved;v.rescue-=saved
         support(this,v.rescuer,v,saved,'shield')
       }
+      if(v.manaShieldUntil>t){
+        const absorbed=Math.min(v.manaShield,damage)
+        damage-=absorbed;v.manaShield-=absorbed
+      }
       const block=Math.min(v.shield,damage)
       v.shield-=block;damage-=block
       if(v.spinBarrier)v.spinBarrier=Math.max(0,v.spinBarrier-block)
@@ -549,6 +553,9 @@ export class Match{
     v.hp=Math.max(0,v.hp-damage)
     if(u.magicItems&&dealt>0&&!secondary&&!buildings(v))magicHit(this,u,v,cause)
     if(v.hero&&dealt>0&&v.hp){
+      if(manaShield(v,t)){
+        clearDread(v);clearSlows(v);clearControl(v)
+      }
       defenseHit(this,v,u,dealt)
       punisher(v,t)
       if(u.weapons?.has(11210)&&!secondary)v.imperil=t+2.5
@@ -572,6 +579,7 @@ export class Match{
       return dealt
     }
     if(v.hero){
+      v.manaShield=v.manaShieldUntil=v.excaliburUntil=0
       v.moonRise=v.rewardLeft=v.freezeSlow=v.purgeUntil=0
       resetDefense(v)
       v.master=v.punisherHeal=null
@@ -708,7 +716,7 @@ export class Match{
         u.yingMoving=!!u.moving
       }
     }
-    const boost=(u.stormStrike>t?.2:0)+curtainSpeed(u,t)
+    const boost=bladeSpeed(u,t)+(u.stormStrike>t?.2:0)+curtainSpeed(u,t)
     if(boost){
       u.next=t+(u.next-t)/(1+boost*u.interval/.76)
       u.busy=Math.min(u.next,u.busy)
@@ -1111,7 +1119,7 @@ export class Match{
     const slow=(u.freezeSlow>t?1-u.freezeRate:1)*(1-armorSlow(u,t))*(u.cinderSlow>t?1-u.cinderRate:1)*(u.dianSlow>t?1-u.dianRate:1)*(u.brandSlow>t?1-u.brandPenalty:1)*(u.daggerSlow>t?1-.45*(u.daggerSlow-t):1)*(u.mechSlow>t?1-u.mechRate:1)*(u.hammerSlow>t?1-u.hammerRate:1)*(u.lapseSlow>t?.1:u.timeSlow>t?1-u.timeRate:1)*(u.halberdSlow>t?1-u.halberdRate:1)*(1-frostPenalty(u,t))*(1-ordnance)*(u.mirrorUntil>t?1-u.mirrorRate:1)*(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
       (u.chill>t?1-.15*u.chillStacks:1)*(u.slow>t?.55:1)
     const movement=(sprint?(1+slow)/2:slow)*(u.slow>t?1:u.breeze>t?1.25:1)
-    walkGround(u,v,dt*(u.speed+(timeSpeed(u,t)+wingSpeed(u,t)+windSpeed(u,t))/50)*speed*(1+fearless(u,t)+curtainSpeed(u,t)+masterSpeed(u,t)+moonSpeed(u,t))*movement*(u.rush>t?1+.2*(u.rush-t):1)*hymnSpeed(u,t)*(u.healSpeed>t?1.15:1))
+    walkGround(u,v,dt*(u.speed+(timeSpeed(u,t)+wingSpeed(u,t)+windSpeed(u,t))/50)*speed*(1+fearless(u,t)+curtainSpeed(u,t)+masterSpeed(u,t)+moonSpeed(u,t)+(u.manaShieldUntil>t?.3:0))*movement*(u.rush>t?1+.2*(u.rush-t):1)*hymnSpeed(u,t)*(u.healSpeed>t?1.15:1))
   }
   golem(u,dt){
     const t=this.time
@@ -1340,29 +1348,30 @@ export class Match{
       if(s.meleeAt!=null||dist(s,s.v)<=s.speed*flight){
         const v=s.v
         const before=v.hp
-        const shield=v.shield
+        const shield=shieldTotal(v,t)
         if(s.hammer)hammerImpact(this,s)
         if(s.ramHits!=null)heavyImpact(this,s.u,v,s.ramHits)
         if(s.staffMark&&v.mark===s.staffMark&&s.staffMark.left)s.staffMark.left--
         this.hurt(s.u,v,s.damage,!!s.ice,false,s.secondary,s.hammer?s.u.hero.skills[0][0]:undefined,s.critical)
-        if(s.roll&&(before>v.hp||shield>v.shield))weaponHit(this,s.u,v,s.roll)
-        if(s.meleeAt!=null&&(before>v.hp||shield>v.shield)&&!this.concealed(v,this.player.team)){
+        const landed=before>v.hp||shield>shieldTotal(v,t)
+        if(s.roll&&landed)weaponHit(this,s.u,v,s.roll)
+        if(s.meleeAt!=null&&landed&&!this.concealed(v,this.player.team)){
           const flash=this.effect('melee',v,s.u,null,s.critical?.23:.16,s.critical?2.3:1.4)
           flash.critical=s.critical
         }
-        if(s.u.hero?.id===166&&(before>v.hp||shield>v.shield)){
+        if(s.u.hero?.id===166&&landed){
           markedHit(this,s.u,v)
           if(s.valiant)chargeImpact(this,s.u,v)
         }
-        if(s.critical&&s.u.ripper&&s.u.hp&&s.sourceLife===s.u.life&&(before>v.hp||shield>v.shield))
+        if(s.critical&&s.u.ripper&&s.u.hp&&s.sourceLife===s.u.life&&landed)
           s.u.stormStrike=t+3.5
-        if(s.dryad&&(before>v.hp||shield>v.shield))dryadHit(this,s.u,v)
-        if(s.bow&&(before>v.hp||shield>v.shield))bowHit(this,s)
+        if(s.dryad&&landed)dryadHit(this,s.u,v)
+        if(s.bow&&landed)bowHit(this,s)
         if(s.u.kind==='tower'&&before>v.hp)this.cue(v,'tower-hit')
         if(s.u.outburst>t&&s.u.hp&&before>v.hp&&!buildings(v))
           restore(this,s.u,outburstHeal(s.u,before-v.hp))
         if(s.ice&&!buildings(v))chill(s.u,v,t)
-        if(s.u.enchant>t&&alive(s.u)&&!buildings(v)&&(before>v.hp||shield>v.shield))restore(this,s.u,basicRecovery(s.u))
+        if(s.u.enchant>t&&alive(s.u)&&!buildings(v)&&landed)restore(this,s.u,basicRecovery(s.u))
         if(!s.secondary&&s.u.crimson>t&&alive(v)&&!buildings(v)&&!v.returning&&!(v.invulnerable>t||v.immune>t)){
           if(!(v.indomitable>t)){v.chillStacks=v.chill>t?2:1;v.chill=t+2}
           v.burn={owner:s.u,next:v.burn?.next??t+1,left:2}

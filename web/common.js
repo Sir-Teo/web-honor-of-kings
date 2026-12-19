@@ -1,3 +1,4 @@
+import {shieldTotal} from './kits.js'
 import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
 export const commonSkills={
@@ -39,7 +40,7 @@ const executeRate=.16
 export const executeDamage=v=>executeRate*(v.max-v.hp)
 export const frozenBonus=(u,v,t)=>u.hero?.id===152&&v.frozen>t&&u.ranks[1]?120+30*u.ranks[1]+.2*(u.magic||0):0
 export const smiteThreshold=(u,v,t)=>smiteDamage(u)*(v.boss&&u.primalUntil>t?.4:1)+frozenBonus(u,v,t)
-export const shieldTotal=(v,t)=>v.shield+(v.rescueUntil>t?v.rescue:0)+(v.stormUntil>t?v.stormShield:0)
+export {shieldTotal}
 
 // At the breakpoint, missing-HP damage plus any frozen bonus equals HP plus shields.
 export function executeMarker(g,v){

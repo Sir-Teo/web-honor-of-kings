@@ -1,4 +1,4 @@
-import {restore} from './kits.js'
+import {restore,shieldTotal} from './kits.js'
 
 export const weapons=[
   [1125,'Demonsbane',2060,{attack:90,resist:150,health:600},[1122,1313,1111]],
@@ -38,7 +38,8 @@ export function equipWeapons(u,ids,total,base){
   }
   if(!gear.has(1127))u.curtainAge=0
   if(!gear.has(11210))u.punisherHeal=null
-  if(!gear.has(1134)){u.master=null;u.masterSpeedUntil=0}
+  if(!gear.has(1134))u.masterSpeedUntil=0
+  if(u.master&&!(u.master.arcane?u.magicItems?.has(1236):gear.has(1134)))u.master=null
   if(!gear.has(1135))u.sparks=0
 }
 
@@ -52,10 +53,11 @@ export function darkCurtain(u,t){
 export const curtainSpeed=(u,t)=>u.curtainUntil>t?.15:0
 export const masterSpeed=(u,t)=>u.masterSpeedUntil>t?.12:0
 export function armSword(u,t){
-  if(!u.weapons?.has(1134)||u.masterReady>t)return
-  u.master={until:t+5}
-  u.masterSpeedUntil=t+2
-  u.masterReady=t+3
+  const arcane=!!u.magicItems?.has(1236)
+  if((!arcane&&!u.weapons?.has(1134))||u.masterReady>t)return
+  u.master={until:t+5,arcane}
+  if(u.weapons?.has(1134))u.masterSpeedUntil=t+2
+  u.masterReady=t+(arcane?2.5:3)
 }
 export function punisher(u,t){
   if(!u.weapons?.has(11210)||u.punisherReady>t||u.hp>=u.max*.3)return
@@ -74,18 +76,28 @@ export function weaponTick(g,u,dt){
 
 // One shared record per swing, including split arrows and delayed area hits.
 // A projectile already in flight cannot consume a later cast's charge.
+export const hasWeaponEffects=u=>u.weapons||u.magicItems?.has(1236)||u.magicItems?.has(1728)
+export const bladeSpeed=(u,t)=>u.excaliburUntil>t?.1*u.excaliburStacks:0
+
 export function weaponRoll(u,t){
-  if(!u.weapons&&u.boots!==1425)return
+  if(!hasWeaponEffects(u)&&u.boots!==1425)return
   return {life:u.life,master:u.master?.until>t?u.master:null}
 }
 export function weaponDamage(u,v,t,master=u.master){
   const gear=u.weapons
-  let physical=0,magic=0
+  let physical=0,sorcery=0,excalibur=0
   if(gear?.has(1155))physical+=ranged(u)?50:25
   if(gear?.has(1126))physical+=80+80*progress(u)+.07*(v.bonus?.health||0)
-  if(gear?.has(1134)&&master===u.master&&master?.until>t)physical+=.8*u.atk
-  if(gear?.has(1135))magic=40+40*progress(u)+((u.sparks||0)===2?160+240*progress(u):0)
-  return {physical,magic}
+  if(master===u.master&&master?.until>t){
+    if(master.arcane)sorcery=180+180*progress(u)+.4*u.magic
+    else if(gear?.has(1134))physical+=.8*u.atk
+  }
+  if(u.magicItems?.has(1728)){
+    physical+=60
+    if(bladeSpeed(u,t)>=.2&&!(u.excaliburReady>t))excalibur=.3*u.magic
+  }
+  const spark=gear?.has(1135)?40+40*progress(u)+((u.sparks||0)===2?160+240*progress(u):0):0
+  return {physical,magic:sorcery+excalibur+spark,sorcery,excalibur,spark}
 }
 
 export function weaponHit(g,u,v,roll){
@@ -93,13 +105,20 @@ export function weaponHit(g,u,v,roll){
   roll.used=true
   if(u.boots===1425)restore(g,u,(ranged(u)?30:20)*(1+progress(u)),null,false)
   const t=g.time
-  const {physical,magic}=weaponDamage(u,v,t,roll.master)
+  const {physical,sorcery,excalibur,spark}=weaponDamage(u,v,t,roll.master)
+  if(u.magicItems?.has(1728)){
+    if(excalibur)u.excaliburReady=t+.2
+    u.excaliburStacks=u.excaliburUntil>t?2:1
+    u.excaliburUntil=t+5
+  }
   if(roll.master&&roll.master===u.master)u.master=null
   if(physical&&v.hp)g.hurt(u,v,physical,false,false,true,'Weapon damage')
-  if(!magic)return
+  if(sorcery&&v.hp)g.hurt(u,v,sorcery,true,false,true,'Savagery')
+  if(excalibur&&v.hp)g.hurt(u,v,excalibur,true,false,true,'Excalibur')
+  if(!spark)return
   u.sparks=((u.sparks||0)+1)%3
   const chain=u.sparks===0?160+240*progress(u):0
-  if(v.hp)g.hurt(u,v,magic-chain,true,false,true,'Spark')
+  if(v.hp)g.hurt(u,v,spark-chain,true,false,true,'Spark')
   if(!chain)return
   const seen=new Set()
   let target=v,from=u
@@ -116,8 +135,8 @@ export function weaponHit(g,u,v,roll){
 
 // Special basic attacks bypass the normal shot queue.
 export function basicHit(g,u,v,roll,...args){
-  const hp=v.hp,shield=v.shield
+  const hp=v.hp,shield=shieldTotal(v,g.time)
   const dealt=g.hurt(u,v,...args)
-  if(roll&&(hp>v.hp||shield>v.shield))weaponHit(g,u,v,roll)
+  if(roll&&(hp>v.hp||shield>shieldTotal(v,g.time)))weaponHit(g,u,v,roll)
   return dealt
 }

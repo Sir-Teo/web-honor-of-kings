@@ -1,4 +1,4 @@
-import {curtainSpeed} from './weapons.js'
+import {bladeSpeed,curtainSpeed} from './weapons.js'
 import {rangedShot} from './ranged.js'
 import {dist} from './kits.js'
 
@@ -34,7 +34,7 @@ export function protectingWinds(g,u){
 export function yuSpeed(u,t){
   const rank=u.ranks[1]
   const winds=rank?(windSpeed(rank))*(u.winds>t?2:1):0
-  return ((u.baseSpeed||0)+(u.bonus?.speed||0)+(u.auraSpeed||0))/100+curtainSpeed(u,t)+(u.stormStrike>t?.2:0)+winds+(u.vaultSpeed>t?.2:0)
+  return ((u.baseSpeed||0)+(u.bonus?.speed||0)+(u.auraSpeed||0))/100+bladeSpeed(u,t)+curtainSpeed(u,t)+(u.stormStrike>t?.2:0)+winds+(u.vaultSpeed>t?.2:0)
 }
 export const boltPower=u=>90+Math.round(90*(u.level-1)/14)+.12*u.atk
 export function dryadAttack(g,u,v){
