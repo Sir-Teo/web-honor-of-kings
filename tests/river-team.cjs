@@ -18,15 +18,27 @@ async function run(){
         Match.prototype.tick=function(){
           if(window.game)return
           window.game=this
-          this.time=265
-          const b=this.bosses[0],j=this.heroes.find(u=>!u.team&&u.hero.lane==='Jungle')
-          Object.assign(j,{x:b.x+5,y:b.y,camp:b})
-          b.hp=b.max-3500
-          this.bosses[1].hp=9000
-          this.sprite.hp=this.sprite.max
-          this.falcon.hp=this.falcon.max
-          this.wave=this.time+21
-          organizeRiver(this)
+          this.time=80
+          const j=this.heroes.find(u=>!u.team&&u.hero.lane==='Jungle')
+          const friend=this.heroes.find(u=>!u.team&&u.lane===2)
+          Object.assign(j,{level:4,ranks:[2,1,1],x:62,y:82})
+          Object.assign(friend,{x:76,y:92})
+          Object.assign(this.heroes[5],{x:85,y:92})
+          this.bot(j,1/30)
+          window.advanceToRiver=()=>{
+            this.time=265
+            window.ping=false
+            j.gank=null
+            for(const h of [friend,this.heroes[5]])Object.assign(h,h.spawn)
+            const b=this.bosses[0]
+            Object.assign(j,{x:b.x+5,y:b.y,camp:b})
+            b.hp=b.max-3500
+            this.bosses[1].hp=9000
+            this.sprite.hp=this.sprite.max
+            this.falcon.hp=this.falcon.max
+            this.wave=this.time+21
+            organizeRiver(this)
+          }
         }
         const draw=CanvasRenderingContext2D.prototype.drawImage
         CanvasRenderingContext2D.prototype.drawImage=function(img,...args){
@@ -35,6 +47,14 @@ async function run(){
         }
       })
       await press('.confirm button')
+      await p.waitForFunction(()=>window.ping&&document.querySelector('#status span')?.textContent.includes('Attack '+game.heroes[5].hero.name))
+      assert.equal(await p.evaluate(()=>!!game.call),false)
+      assert.match(await p.getAttribute('#allies button[data-signal=attack]','aria-label'),/Attacking /)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/gank'+width+'.jpg'})
+      await p.evaluate(()=>game.heroes[5].hiddenUntil=game.time+5)
+      await p.waitForFunction(()=>!document.querySelector('#status span').textContent)
+      assert.equal(await p.locator('#allies button[data-signal]').count(),0)
+      await p.evaluate(()=>advanceToRiver())
       await p.waitForFunction(()=>window.ping&&document.querySelector('#status span')?.textContent.includes('Attack Overlord'))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/team'+width+'.jpg'})
       if(hasTouch)await press('#expandMap')
@@ -45,7 +65,8 @@ async function run(){
       assert.equal(await p.evaluate(()=>game.call.type),'retreat')
       await press('#score')
       await press('[data-panel="2"]')
-      assert.equal(await p.locator('[data-rally]:disabled').count(),2)
+      assert.equal(await p.locator('.river-report [data-rally]:disabled').count(),2)
+      assert.equal(await p.locator('[data-rally]:enabled').count(),0)
       await press('#resume')
       await p.evaluate(()=>game.time+=2)
       await press('#score')

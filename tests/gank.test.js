@@ -1,0 +1,77 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {openingGank,trackGank} from '../web/bot-combat.js'
+import {sendSignal,gankPing} from '../web/signals.js'
+
+function situation(team=0){
+  const g=new Match(heroes[0])
+  g.time=80
+  const jungler=g.heroes.find(h=>h.team===team&&h.hero.lane==='Jungle')
+  const friend=g.heroes.find(h=>h.team===team&&h.lane===(team?0:2)&&h!==jungler)
+  const enemy=g.heroes.find(h=>h.team!==team)
+  const place=(x,y)=>team?{x:100-x,y:100-y}:{x,y}
+  Object.assign(jungler,place(62,82),{level:4,ranks:[2,1,1]})
+  Object.assign(friend,place(76,92))
+  Object.assign(enemy,place(85,92))
+  return {g,jungler,friend,enemy}
+}
+
+test('junglers on both sides can join the side lane, only allies signal, and commands take priority',()=>{
+  for(const team of [0,1]){
+    const {g,jungler:j,enemy}=situation(team)
+    g.bot(j,.05)
+    assert.equal(j.gank?.heroTarget,enemy)
+    assert.ok(j.moving)
+    assert.equal(g.call,undefined)
+    assert.equal(gankPing(g)?.heroTarget,team?undefined:enemy)
+    if(team)continue
+    assert.ok(sendSignal(g,'retreat',j))
+    assert.equal(gankPing(g),undefined)
+    g.bot(j,.05)
+    assert.equal(j.gank,null)
+    assert.equal(openingGank(g,j),undefined)
+  }
+})
+
+test('an ultimate, enough health, a free camp and a nearby teammate are required',()=>{
+  for(const modify of [
+    ({jungler:j})=>j.hp=j.max*.2,
+    ({jungler:j})=>j.ranks[2]=0,
+    ({jungler:j})=>j.cd[2]=90,
+    ({g,jungler:j})=>Object.assign(g.camps[0],{hp:200,aggro:j}),
+    ({enemy:e})=>e.hiddenUntil=90,
+    ({friend:a})=>a.recall=86,
+    ({g})=>g.time=120
+  ]){
+    const s=situation()
+    modify(s)
+    assert.equal(openingGank(s.g,s.jungler),undefined)
+    assert.ok(!s.jungler.ganked)
+  }
+})
+
+test('the signal follows a visible target, expires before pursuit and stops at lost vision or tower protection',()=>{
+  for(const end of [
+    ({enemy:e})=>e.hiddenUntil=100,
+    ({enemy:e})=>e.life++,
+    ({enemy:e})=>e.hp=0,
+    ({g})=>g.time+=6,
+    ({friend:a,enemy:e})=>{Object.assign(a,{x:93,y:77});Object.assign(e,{x:95,y:72})}
+  ]){
+    const s=situation(),{g,jungler:j,enemy:e}=s
+    assert.equal(openingGank(g,j),e)
+    e.x++
+    trackGank(g,j)
+    assert.equal(gankPing(g).x,e.x)
+    g.time+=3
+    assert.equal(gankPing(g),undefined)
+    assert.equal(openingGank(g,j),e)
+    end(s)
+    trackGank(g,j)
+    assert.equal(j.gank,null)
+    e.hiddenUntil=0
+    assert.equal(openingGank(g,j),undefined)
+  }
+})

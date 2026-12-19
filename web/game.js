@@ -11,7 +11,7 @@ import {controlLock} from './control.js'
 import {acoustics,contact,skillContact} from './impact-audio.js'
 import {recordLoss} from './health-loss.js'
 import {secureObjective,reserveSmite,stealSpeed,escapeFlash,rescueTeam,combatSpell,purifyBot} from './bot-common.js'
-import {kite,primedAttack,rotation,inPosition,jungleThreat,observeMovement,leadAim,evadeSpell,evadeProjectile} from './bot-combat.js'
+import {kite,primedAttack,rotation,inPosition,jungleThreat,openingGank,trackGank,observeMovement,leadAim,evadeSpell,evadeProjectile} from './bot-combat.js'
 import {breakStealth,traceTick,tempestBonus,damageTaken,gearHit} from './item-effects.js'
 import {defensiveActiveTick} from './defensive-actives.js'
 import {finishDome,maim,useActive} from './active-items.js'
@@ -1356,6 +1356,7 @@ export class Match{
     if(u.hero&&u.common==='teleport'&&!assist&&botTeleport(this,u,call))return
     const push=u.hero&&!call&&acePush(this,u)
     if(call||push){
+      u.gank=null
       u.camp=null
       if(call?.type==='retreat'||call?.type==='caution'){
         this.walkTo(u,home(u.team),dt)
@@ -1370,9 +1371,10 @@ export class Match{
         }
       }
       if(!u.camp?.hp||u.camp.returning){
-        u.camp=jungleTarget(this,u)
+        invader=openingGank(this,u)
+        u.camp=invader?null:jungleTarget(this,u)
       }
-      invader=jungleThreat(this,u)
+      invader??=jungleThreat(this,u)
       if(!invader&&u.camp&&dist(u,u.camp)>6){
         this.walkTo(u,u.camp,dt)
         return
@@ -1735,6 +1737,7 @@ export class Match{
       recoverCast(hero,t,hero.teleport?hero:this.portal.channel?.u)
     }
     trackCall(this)
+    for(const u of this.heroes)if(u.gank)trackGank(this,u)
     observeMovement(this,dt)
     sampleEconomy(this)
   }

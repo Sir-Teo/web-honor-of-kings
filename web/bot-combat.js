@@ -257,3 +257,48 @@ export function kite(g,u,v,d,dt){
   }
   if(heading)g.walk(u,heading,dt,length)
 }
+
+// Between camps, use the first ultimate to help an ally on a side lane.
+// Tower pressure and the ordinary combat AI still decide how to engage.
+export function openingGank(g,u){
+  if(u.gank){
+    trackGank(g,u)
+    return u.gank?.heroTarget
+  }
+  if(u.ganked||g.time>=120||u.level!==4||!u.ranks[2]||u.cd[2]>g.time||
+    u.hp<u.max*.45||u.mana<u.maxMana*.15||g.camps.some(c=>c.hp&&c.aggro===u))return
+  let best,score=Infinity
+  for(const e of g.heroes){
+    if(e.team===u.team||!e.hp||e.invulnerable>g.time||g.concealed(e,u.team))continue
+    const distance=Math.hypot(e.x-u.x,e.y-u.y)
+    if(distance>36||unsupported(g,u,e.x,e.y))continue
+    const near=h=>Math.hypot(e.x-h.x,e.y-h.y)<=15
+    const partner=g.heroes.find(h=>h!==u&&h.team===u.team&&h.lane!==1&&
+      h.hp>=h.max*.2&&!h.recall&&!h.retreat&&near(h))
+    if(!partner)continue
+    const tower=g.defenses.find(d=>d.team===u.team&&d.tier===3&&d.lane===partner.lane)
+    if(!tower||Math.hypot(e.x-tower.x,e.y-tower.y)>25)continue
+    const cost=distance+10*e.hp/e.max
+    if(cost<score){score=cost;best=e}
+  }
+  if(!best)return
+  u.ganked=true
+  u.gank={type:'attack',heroTarget:best,life:best.life,x:best.x,y:best.y,
+    at:g.time,until:g.time+3,label:u.hero.name+' · Attack '+best.hero.name}
+  return best
+}
+
+// Check every tick, even when the jungler is stunned. A lost target
+// cannot be tracked through brush or reacquired after a respawn.
+export function trackGank(g,u){
+  const call=u.gank
+  if(!call)return
+  const e=call.heroTarget
+  if(!u.hp||u.recall||u.retreat||u.hp<u.max*.27||g.time>=call.at+9||
+    !e.hp||e.life!==call.life||g.concealed(e,u.team)||
+    Math.hypot(e.x-u.x,e.y-u.y)>40||unsupported(g,u,e.x,e.y)){
+    u.gank=null
+    return
+  }
+  call.x=e.x;call.y=e.y
+}

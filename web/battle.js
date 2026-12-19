@@ -1,3 +1,4 @@
+import {gankPing} from './signals.js'
 import {skillTip} from './skill-tip.js'
 import {guardSpeed} from './fountain.js'
 import {practicePanel,updatePracticeDps} from './practice-ui.js'
@@ -1319,7 +1320,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     if(badge.hidden===!!icon)badge.hidden=!icon
     const targeting=aimOwner!=null&&previewSlot===3&&common==='disrupt'&&!g.input.cancel
-    $('#status span').textContent=!p.hp?countdown():targeting?disruptHint(g,p):p.recall?channel+' · '+Math.ceil(p.recall-g.time):g.until>g.time?g.message:riverPing(g)?.label||''
+    $('#status span').textContent=!p.hp?countdown():targeting?disruptHint(g,p):p.recall?channel+' · '+Math.ceil(p.recall-g.time):g.until>g.time?g.message:(riverPing(g)||gankPing(g))?.label||''
   }
   // Three.js restores its renderer first. Keep the simulation and input
   // paused until the player can see the field and chooses to resume.

@@ -1,5 +1,5 @@
 import {respawnSeconds} from './respawn.js'
-import {activeCall,commands,signalIcon} from './signals.js'
+import {activeCall,gankPing,commands,signalIcon} from './signals.js'
 import {art} from './heroes.js'
 
 export const allyKeys='7890'
@@ -136,11 +136,14 @@ export function allyPortraits(panel,g,toggle){
     const summary=pinned?describe(pinned,allyState(g,pinned)):''
     if(infoLine.textContent!==summary)infoLine.textContent=summary
     toggle.setAttribute('aria-pressed',String(!!pinned))
+    const attack=gankPing(g)
     for(const [i,u] of allies.entries()){
       const button=buttons[i],info=allyState(g,u)
-      const call=u.hp&&!u.recall&&!u.retreat&&activeCall(g,u)
+      const leading=attack&&attack===u.gank
+      const call=u.hp&&!u.recall&&!u.retreat&&(leading?attack:activeCall(g,u))
       const command=call&&commands.find(([type])=>type===call.type)
-      const label=describe(u,info)+(command?' · Assigned to '+(call.label||command[1]):'')
+      const label=describe(u,info)+(!command?'':leading?' · Attacking '+attack.heroTarget.hero.name:
+        ' · Assigned to '+(call.label||command[1]))
       const icon=command&&signalIcon(call)
       if(command&&button.dataset.icon!==icon){
         button.dataset.signal=call.type

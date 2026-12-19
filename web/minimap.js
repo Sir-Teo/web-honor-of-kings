@@ -3,7 +3,7 @@ import {nextPit,rallyWindow} from './river.js'
 import {campSeconds} from './jungle.js'
 import {riverPing} from './river-team.js'
 import {openingGuide} from './lanes.js'
-import {commands,liveCall,signalIcon,specialSignals} from './signals.js'
+import {commands,liveCall,gankPing,signalIcon,specialSignals} from './signals.js'
 import {radius,inSight} from './vision.js'
 
 // A low resolution sight mask is shared by the map and the field overlay.
@@ -102,7 +102,7 @@ export function minimap(ctx,ground,game,portraits){
     icons[type]=img
   }
   function signal(field,screen,bars){
-    const call=liveCall(game)?game.call:riverPing(game)
+    const call=liveCall(game)?game.call:riverPing(game)||gankPing(game)
     if(!call)return
     const icon=icons[signalIcon(call)]
     const img=icon?.naturalWidth?icon:icons[call.type]

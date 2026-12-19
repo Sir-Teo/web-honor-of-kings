@@ -239,3 +239,14 @@ export function signalTarget(g,u,call){
   }
   return g.target(u,Math.max(5,u.range))
 }
+
+// A bot's call identifies a visible target without taking over the
+// player's command, cooldown or responders.
+export function gankPing(g){
+  if(liveCall(g))return
+  for(const u of g.heroes){
+    if(!u.gank||u===g.player||u.team!==g.player.team||g.time>=u.gank.until)continue
+    const v=u.gank.heroTarget
+    if(v.hp&&v.life===u.gank.life&&!g.concealed(v,u.team))return u.gank
+  }
+}
