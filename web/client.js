@@ -9,6 +9,7 @@ import {chooseAction} from './hero-actions.js'
 import {speaker} from './voices.js'
 import {previewRecast,weaponDuration} from './weapon-stage.js'
 import {beamSegment} from './ranged-stage.js'
+import {canvasStage} from './canvas-stage.js'
 import {stageEffects,stageFraming} from './stage-effects.js'
 import {yingFraming} from './ying-motion.js'
 import {restClips,variedPose} from './locomotion.js'
@@ -199,15 +200,17 @@ function draft(library=false,setup){
   try{
     renderer=new T.WebGLRenderer({antialias:settings.quality!=='eco',alpha:true})
     renderer.setPixelRatio(Math.min(settings.quality==='eco'?1:2,devicePixelRatio))
-  }catch{}
-  const lighting=settings.shadows?shadowStage(scene,renderer,settings.quality,true):null
+  }catch{
+    renderer=canvasStage(settings.quality)
+  }
+  const lighting=settings.shadows&&renderer.isWebGLRenderer?shadowStage(scene,renderer,settings.quality,true):null
   if(settings.quality!=='eco'){
     camera.position.y=1.35
     camera.lookAt(0,0,0)
   }
   function resize(){
-    if(!renderer)return
     const w=stage.clientWidth,h=stage.clientHeight
+    if(!w||!h)return
     renderer.setSize(w,h,false)
     camera.right=1.65*w/h;camera.left=-camera.right;camera.updateProjectionMatrix()
   }
@@ -233,7 +236,6 @@ function draft(library=false,setup){
   let recast,skillStart=0,skillSlot=null,legacyPreview=false
   const formActive=id=>pick.id===id&&performance.now()>=armorAt&&performance.now()<armorAt+8000
   async function previewAttack(action){
-    if(!renderer)return
     const token=++request,sequence=attackClips(pick.id)
     const suit=!action&&formActive(193),legacy=!action&&formActive(537)
     const index=action?sequence.indexOf(action):combo++%sequence.length
@@ -256,7 +258,7 @@ function draft(library=false,setup){
   stage.onpointermove=e=>{if(drag!=null){turn+=(e.clientX-drag)*.014;drag=e.clientX}}
   stage.onlostpointercapture=()=>drag=null
   let armorAt=Infinity,armoredIdle,followUps
-  renderer?.setAnimationLoop(now=>{
+  renderer.setAnimationLoop(now=>{
     if(!model)return
     model.rotation.y=turn
     let t=(now-played)/1000
@@ -412,9 +414,9 @@ function draft(library=false,setup){
     releaseHero()
     actions.hidden=true
     const portrait=cardArt(h)
-    stage.setAttribute('aria-busy',!!renderer)
+    stage.setAttribute('aria-busy','true')
     stage.innerHTML=`<img class="${portrait?'':'avatar'}" src="${portrait||art(h)}" alt="${h.name}">`
-    if(renderer)try{
+    try{
       const show=loadEntrance(h.id,reduced.matches)
       const [body,clip,suitIdle]=await Promise.all([loadBody(h.id,settings.quality!=='eco'),motion(h.id,'Idle'),h.id===193?motion(h.id,'Idle_Suit'):h.id===537?motion('legacy','Idle'):h.id===110?motion(110,'Spell3_2'):null])
       if(revision!==token)return

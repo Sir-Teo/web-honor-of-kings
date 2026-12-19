@@ -1,0 +1,125 @@
+import {groundAspect} from './terrain.js'
+import {RepeatWrapping,AdditiveBlending} from './lib/three.module.min.js'
+
+const tilt=Math.sqrt(1-groundAspect**2)
+const textures=new WeakMap()
+function diffuse(image){
+  if(textures.has(image))return textures.get(image)
+  const canvas=document.createElement('canvas')
+  const w=canvas.width=image.width,h=canvas.height=image.height
+  const ctx=canvas.getContext('2d')
+  ctx.drawImage(image,0,0)
+  const pixels=ctx.getImageData(0,0,w,h)
+  const texture={w,h,rgba:pixels.data}
+  textures.set(image,texture)
+  return texture
+}
+
+// Our APK meshes bind in identity space. Each palette entry maps the
+// original vertex directly to the animated skeleton in world coordinates.
+export function project(mesh,origin,screen,view){
+  const {position,skinIndex,skinWeight}=mesh.geometry.attributes
+  const p=position.array,indices=skinIndex?.array,weights=skinWeight?.array
+  mesh.skeleton?.update()
+  const matrix=mesh.skeleton?.boneMatrices||mesh.matrixWorld.elements
+  for(let i=0,j=0;i<p.length;i+=3,j+=4){
+    const x=p[i],y=p[i+1],z=p[i+2]
+    let a=0,b=0,c=0
+    for(let k=0;k<(weights?4:1);k++){
+      const w=weights?weights[j+k]:1
+      if(!w)continue
+      const m=indices?indices[j+k]*16:0
+      a+=w*(matrix[m]*x+matrix[m+4]*y+matrix[m+8]*z+matrix[m+12])
+      b+=w*(matrix[m+1]*x+matrix[m+5]*y+matrix[m+9]*z+matrix[m+13])
+      c+=w*(matrix[m+2]*x+matrix[m+6]*y+matrix[m+10]*z+matrix[m+14])
+    }
+    if(view){
+      // Preview cameras can tilt and zoom. Convert clip coordinates to
+      // canvas pixels and reverse depth so the nearest fragment wins.
+      const m=view.matrix
+      screen[i]=(1+m[0]*a+m[4]*b+m[8]*c+m[12])*view.width/2
+      screen[i+1]=(1-m[1]*a-m[5]*b-m[9]*c-m[13])*view.height/2
+      screen[i+2]=-(m[2]*a+m[6]*b+m[10]*c+m[14])
+      continue
+    }
+    a-=origin.x;b-=origin.y;c-=origin.z
+    screen[i]=a
+    screen[i+1]=groundAspect*c-tilt*b
+    screen[i+2]=groundAspect*b+tilt*c
+  }
+}
+
+// Orthographic projection keeps UVs and depth linear across each triangle.
+// Both sides are visible, as on the WebGL battle materials.
+export function raster(mesh,points,frame,depth,stride){
+  const {geometry,material}=mesh
+  const {w,h,rgba}=diffuse(material.map.image)
+  const repeat=material.map.wrapS===RepeatWrapping
+  const uv=geometry.attributes.uv.array,indices=geometry.index.array
+  const preview=!!frame.matrix
+  const fx=preview&&material.transparent
+  const additive=fx&&material.blending===AdditiveBlending
+  const tint=preview&&material.color
+  const red=tint?Math.sqrt(tint.r):1,green=tint?Math.sqrt(tint.g):1,blue=tint?Math.sqrt(tint.b):1
+  const vertex=fx&&material.vertexColors&&geometry.attributes.color
+  const {map}=material
+  if(fx&&map.matrixAutoUpdate)map.updateMatrix()
+  const mat=fx&&map.matrix.elements
+  const pixels=frame.image.data
+  const {scale,left,top,width,height}=frame
+  const first=geometry.drawRange.start,end=Math.min(first+geometry.drawRange.count,indices.length)
+  for(let n=first;n+2<end;n+=3){
+    const i=indices[n],j=indices[n+1],k=indices[n+2]
+    const ax=(points[i*3]-left)*scale,ay=(points[i*3+1]-top)*scale
+    const bx=(points[j*3]-left)*scale,by=(points[j*3+1]-top)*scale
+    const cx=(points[k*3]-left)*scale,cy=(points[k*3+1]-top)*scale
+    const det=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax)
+    if(Math.abs(det)<.0001)continue
+    const x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx)-.5)),x1=Math.min(width-1,Math.floor(Math.max(ax,bx,cx)-.5))
+    const y0=Math.max(0,Math.ceil(Math.min(ay,by,cy)-.5)),y1=Math.min(height-1,Math.floor(Math.max(ay,by,cy)-.5))
+    const du=(cy-ay)/det,dv=(ay-by)/det
+    for(let y=y0;y<=y1;y++){
+      let u=(x0+.5-ax)*du-(y+.5-ay)*(cx-ax)/det
+      let v=(x0+.5-ax)*dv+(y+.5-ay)*(bx-ax)/det
+      for(let x=x0;x<=x1;x++,u+=du,v+=dv){
+        const r=1-u-v
+        if(u<0||v<0||r<0)continue
+        const dst=y*stride+x
+        const z=r*points[3*i+2]+u*points[3*j+2]+v*points[3*k+2]
+        if(z<=depth[dst])continue
+        if(!fx||material.depthWrite)depth[dst]=z
+        let tx=r*uv[i*2]+u*uv[j*2]+v*uv[k*2]
+        let ty=1-(r*uv[i*2+1]+u*uv[j*2+1]+v*uv[k*2+1])
+        if(mat){
+          const s=mat[0]*tx+mat[3]*(1-ty)+mat[6]
+          ty=1-(mat[1]*tx+mat[4]*(1-ty)+mat[7])
+          tx=s
+        }
+        if(repeat){tx-=Math.floor(tx);ty-=Math.floor(ty)}
+        const src=4*(Math.min(h-1,Math.max(0,Math.floor(ty*h)))*w+Math.min(w-1,Math.max(0,Math.floor(tx*w))))
+        const d=dst*4
+        let R=rgba[src]*red,G=rgba[src+1]*green,B=rgba[src+2]*blue
+        if(fx){
+          let alpha=material.opacity*rgba[src+3]/255
+          if(material.alphaMap===map)alpha*=rgba[src+1]/255
+          if(vertex){
+            const vtx=vertex.array,l=vertex.itemSize
+            R*=r*vtx[i*l]+u*vtx[j*l]+v*vtx[k*l]
+            G*=r*vtx[i*l+1]+u*vtx[j*l+1]+v*vtx[k*l+1]
+            B*=r*vtx[i*l+2]+u*vtx[j*l+2]+v*vtx[k*l+2]
+            if(l===4)alpha*=r*vtx[i*l+3]+u*vtx[j*l+3]+v*vtx[k*l+3]
+          }
+          if(alpha<=0)continue
+          const below=pixels[d+3]/255*(additive?1:1-alpha)
+          const out=Math.min(1,alpha+below)
+          pixels[d]=(R*alpha+pixels[d]*below)/out
+          pixels[d+1]=(G*alpha+pixels[d+1]*below)/out
+          pixels[d+2]=(B*alpha+pixels[d+2]*below)/out
+          pixels[d+3]=255*out
+        }else{
+          pixels[d]=R;pixels[d+1]=G;pixels[d+2]=B;pixels[d+3]=255
+        }
+      }
+    }
+  }
+}

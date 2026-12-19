@@ -4,7 +4,8 @@ const {pinwheel,scatter}=require('../web/assets/feathers.json')
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const cpu=process.env.CANVAS==='1'
+  const browser=await chromium.launch({channel:'chrome',args:[cpu?'--disable-webgl':'--enable-unsafe-swiftshader']})
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[360,780,true],[740,320,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
@@ -91,7 +92,20 @@ async function main(){
           if(hasTouch)await press('.skills button:nth-child('+(i+1)+')')
           else await p.keyboard.press('qer'[i])
           await p.waitForFunction(([i,mesh])=>stageState.slot===i&&stageState.visible.includes(mesh),[i,mesh])
-          if(process.env.CAPTURE)await p.screenshot({path:'.work/stage-'+[width,id,i].join('-')+'.jpg'})
+          if(cpu){
+            const samples=await p.evaluate(()=>{
+              const c=document.querySelector('.stage canvas')
+              const pixels=c.getContext('2d').getImageData(0,0,c.width,c.height).data
+              let visible=0
+              const colors=new Set()
+              for(let k=0;k<pixels.length;k+=4)if(pixels[k+3]>100){
+                colors.add(pixels[k]);visible++
+              }
+              return [visible,colors.size]
+            })
+            assert.ok(samples[0]>120&&samples[1]>28,JSON.stringify({width,id,i,samples}))
+          }
+          if(process.env.CAPTURE)await p.screenshot({path:'.work/'+(cpu?'cpu-':'')+'stage-'+[width,id,i].join('-')+'.jpg'})
           if(id===117&&i===1){
             assert.equal(await p.evaluate(()=>stageState.visible.includes('1171_ZhongWuYan_Mid')),false)
             await p.evaluate(()=>window.sample=.36)
