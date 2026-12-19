@@ -1,6 +1,6 @@
 import {golemState} from './jungle.js'
 import {matchAwards,badges} from './awards.js'
-import {objectiveBanner} from './objective-banners.js'
+import {actorIcon,objectiveBanner} from './objective-banners.js'
 import {heroTotals} from './history.js'
 import {emblem,earned} from './proficiency.js'
 import {scoreSignal,signalBoard} from './score-signals.js'
@@ -157,7 +157,7 @@ export function riverReport(g){
   return `<section class="river-report">${cards}${clash}${farm}</section>${next||active?`<p class="river-clock">${next||active}</p>`:''}`
 }
 function objectiveArt(o){
-  const icon=o.name==='Crystal'?'map-base-'+(o.team?'blue':'red'):objectiveBanner(o)?.icon
+  const icon=o.name==='Crystal'?actorIcon('Crystal',1-o.team):objectiveBanner(o)?.icon
   return icon?`<img src="assets/${icon}.png" alt="">`:''
 }
 function timeline(g){

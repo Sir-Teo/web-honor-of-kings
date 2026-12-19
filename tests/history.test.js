@@ -1,5 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
+import {combatReport} from '../web/announcements.js'
 import {Match} from '../web/game.js'
 import {assigned,positions} from '../web/lanes.js'
 import {heroes,draftPool,swapBotLanes,replaceBot,matchTeams} from '../web/heroes.js'
@@ -284,4 +285,18 @@ test('the same Smite upgrade is shown in planned, live and saved builds without 
   assert.ok(sell(u,u.bag.indexOf(indexOf(1511))))
   assert.equal(equippedSpell(u).name,'Smite')
   assert.equal(equippedSpell(saved.player).name,'Smite Aura')
+})
+
+test('saved executions retain the team portrait and attacker name in the combat log and recap',()=>{
+  const g=new Match(heroes[0])
+  g.time=200
+  const siege=Object.assign(g.add(0,'minion',g.heroes[5],500,50,6),{siege:true})
+  g.hurt(siege,g.heroes[5],1e6)
+  g.hurt(g.bases[1],g.player,1e6)
+  g.winner=1
+  const saved=restoreReport(JSON.parse(JSON.stringify(snapshot(g,200))))
+  const report=combatReport(saved,String)
+  assert.match(report,/notify-cannon-blue\.png" alt="Siege minion"/)
+  assert.match(report,/notify-crystal-red\.png" alt="Crystal"/)
+  assert.equal(saved.combatLog.at(-1).recap.hits.at(-1).source,'Crystal')
 })

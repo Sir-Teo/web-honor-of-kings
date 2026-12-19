@@ -8,15 +8,26 @@ const bosses=new Map([
   ['Tempest Dragon',['storm','Storm Awakening']]
 ])
 
+export function actorIcon(by,team){
+  const color=team?'red':'blue'
+  if(by==='Minions')return team?'notify-soldier-red':'notify-soldier'
+  if(by==='Siege minion')return 'notify-cannon-'+color
+  if(by==='Tower')return 'notify-tower-'+color
+  if(by==='Crystal')return 'notify-crystal-'+color
+  if(by==='Vanguard'||by==='Shadow Vanguard')return 'notify-vanguard'
+  if(bosses.has(by))return 'notify-'+bosses.get(by)[0]
+  if(team===2)return 'notify-wild'
+}
+
 export function objectiveBanner(event){
   const {team,by,lane,name}=event
   const side=team?'Red':'Blue'
   const boss=bosses.get(name)
-  if(boss)return {team,by,title:name,icon:'map-'+boss[0],detail:side+' · '+by+' · '+boss[1]}
-  if(name==='Shadow Vanguard')return {team,by,title:name,icon:'map-overlord-dark',
+  if(boss)return {team,by,title:name,icon:actorIcon(name,team),detail:side+' · '+by+' · '+boss[1]}
+  if(name==='Shadow Vanguard')return {team,by,title:name,icon:actorIcon(name,team),
     detail:side+' · '+by+' · '+laneNames[lane]+' Lane'}
   if(['Outer tower','Inner tower','High ground tower'].includes(name)){
-    return {team,by,title:team?'Allied tower lost':'Enemy tower down',icon:'notify-tower',
+    return {team,by,title:team?'Allied tower lost':'Enemy tower down',icon:actorIcon('Tower',1-team),
       detail:by+' · '+laneNames[lane]+' Lane · '+name}
   }
 }

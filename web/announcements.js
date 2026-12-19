@@ -1,8 +1,7 @@
-import {bannerFeed} from './objective-banners.js'
+import {actorIcon,bannerFeed} from './objective-banners.js'
 import {breakdown} from './recap-ui.js'
-import {finishRecap} from './recap.js'
+import {attacker,finishRecap} from './recap.js'
 import {art} from './heroes.js'
-import {bossName} from './river.js'
 
 const multikills=['','','Double Kill','Triple Kill','Quadra Kill','Penta Kill']
 const side=e=>e.team===2?'neutral':e.team?'red':'blue'
@@ -13,7 +12,7 @@ export function recordDefeat(g,killer,v,source,contributors,payouts){
   v.streak=v.chainKills=0
   const event={
     payouts,at:g.time,team:killer?.team??source.team,killer:killer?.hero,
-    by:killer?.hero.name||(source.boss?bossName(source):source.wild?.name||(source.buff?'Golem':source.kind==='tower'?'Tower':'Minions')),
+    by:attacker(killer||source),
     victim:v.hero,assists:contributors.filter(h=>h!==killer).map(h=>h.hero),
     title:killer?'Defeated':'Executed',tier:1
   }
@@ -44,9 +43,8 @@ function portrait(h){
 }
 
 function actor(g,event){
-  if(event.by==='Minions')return '<img src="assets/notify-soldier.png" alt="Minions">'
-  if(event.by==='Tower')return '<img src="assets/notify-tower.png" alt="Tower">'
-  if(event.by==='Vanguard')return '<img src="assets/map-overlord-dark.png" alt="Vanguard">'
+  const icon=actorIcon(event.by,event.team)
+  if(icon)return `<img src="assets/${icon}.png" alt="${event.team===2?'Monster':event.by}">`
   return portrait(event.killer||g.heroes.find(u=>u.team===event.team&&u.hero.name===event.by)?.hero)
 }
 
@@ -59,16 +57,20 @@ export function announcement(el,g){
     shown=current
     if(!current){el.replaceChildren();return}
     const {team,victim,title,tier,by,icon,detail}=current
+    const tint=icon?(team?'red':'mini-blue'):team===2?'purple':tier===3?'gold':tier===2?'purple':team?'red':'blue'
+    const skin=`--tint:url(assets/notify-${tint}.png);--crest:url(assets/notify-top-${tint}.png)`
     if(icon){
-      el.innerHTML=`<div class="objective ${side(current)}" style="--tint:url(assets/notify-${team?'red':'mini-blue'}.png)">
+      el.innerHTML=`<div class="objective ${side(current)}" style="${skin}">
         ${actor(g,current)}<strong>${title}</strong><img src="assets/${icon}.png" alt="">
         <small>${detail}</small></div>`
       return
     }
-    const tint=team===2?'purple':tier===3?'gold':tier===2?'purple':team?'red':'blue'
-    el.innerHTML=`<div class="${side(current)}" style="--tint:url(assets/notify-${tint}.png)">
-      ${actor(g,current)}<strong>${title}</strong>${portrait(victim)}
-      <small>${by} &nbsp;›&nbsp; ${victim.name}</small></div>`
+    const killer=actor(g,current)
+    const assists=current.assists.length?
+      `<span class="assistHeads" role="group" aria-label="Assists">${current.assists.map(portrait).join('')}</span>`:'›'
+    el.innerHTML=`<div class="defeatNotice ${side(current)}" style="${skin}">
+      ${killer?`<span class="sourceHead">${killer}</span>`:''}<strong>${title}</strong><span class="victimHead">${portrait(victim)}</span>
+      <small><span>${by}</span> ${assists} <span>${victim.name}</span></small></div>`
   }
 }
 

@@ -1,4 +1,4 @@
-import {bannerFeed} from "../web/objective-banners.js"
+import {actorIcon,bannerFeed,objectiveBanner} from "../web/objective-banners.js"
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
@@ -60,9 +60,9 @@ test('an enemy tower and a boss share the banner in order while a hero kill has 
   g.time=2.8
   assert.equal(next(),first)
   g.time=3
-  assert.equal(next().icon,'notify-tower')
+  assert.equal(next().icon,'notify-tower-red')
   g.time=5.7
-  assert.equal(next().icon,'map-tyrant-dark')
+  assert.equal(next().icon,'notify-tyrant-dark')
   assert.match(next().detail,/Red .*Reign/)
   g.time=8.5
   assert.equal(next(),undefined)
@@ -85,4 +85,35 @@ test('a fight clears stale calls and never repeats a tower already displayed',()
   }
   g.time=11
   assert.equal(next(),undefined)
+})
+
+test('executions name the actual attacker in the banner and recap',()=>{
+  for(const [kind,by,icon] of [
+    ['base','Crystal','notify-crystal-red'],['tower','Tower','notify-tower-red'],
+    ['soldier','Minions','notify-soldier-red'],['siege','Siege minion','notify-cannon-red'],
+    ['vanguard','Vanguard','notify-vanguard']
+  ]){
+    const {g,p,kill}=setup()
+    const source=g.defenses.find(d=>d.team===1&&d.kind===kind)||
+      Object.assign(g.add(1,'minion',p,500,50,6),{siege:kind!=='soldier',vanguard:kind==='vanguard'})
+    const event=kill(source,p)
+    assert.equal(event.title,'Executed')
+    assert.equal(event.by,by)
+    assert.equal(event.recap.hits.at(-1).source,by)
+    assert.equal(actorIcon(event.by,event.team),icon)
+  }
+})
+
+test('objective portraits use the destroyed team for towers and the actual boss form',()=>{
+  const {g}=setup()
+  const tower=g.defenses.find(d=>!d.team&&d.tier===3)
+  const siege=Object.assign(g.add(1,'minion',tower,500,50,6),{siege:true})
+  g.hurt(siege,tower,1e6)
+  const event=objectiveBanner(g.objectives.at(-1))
+  assert.equal(event.by,'Siege minion')
+  assert.equal(event.icon,'notify-tower-blue')
+  for(const [name,id] of [['Overlord','overlord'],['Shadow Overlord','overlord-dark'],
+    ['Tyrant','tyrant'],['Dark Tyrant','tyrant-dark'],['Tempest Dragon','storm'],['Shadow Vanguard','vanguard']]){
+    assert.equal(objectiveBanner({name,team:0,lane:1}).icon,'notify-'+id)
+  }
 })

@@ -3,12 +3,13 @@ import {bossName} from './river.js'
 
 const windowSeconds=10
 
-function attacker(u){
+export function attacker(u){
   if(u.hero)return u.hero.name
   if(u.boss)return bossName(u)
   if(u.wild)return u.wild.name
   if(u.buff)return 'Golem'
   if(u.vanguard)return 'Vanguard'
+  if(u.kind==='minion'&&u.siege)return 'Siege minion'
   return {tower:'Tower',base:'Crystal',minion:'Minions'}[u.kind]||'Monster'
 }
 

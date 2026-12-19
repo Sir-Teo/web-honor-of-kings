@@ -70,6 +70,18 @@ def export_battle_hud():
     pixels=texture2ddecoder.decode_etc2a8(source(atlas,'baf0ec2c681f72ff'),2048,1024)
     image=Image.frombytes('RGBA',(2048,1024),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM)
     for key,entries in [
+        ('9010adc102220217',[('notify-crystal-blue','kn_Crysta_Blue_round',65,65)]),
+        ('93ae11572144e055',[('notify-crystal-red','kn_Crysta_Red_round',65,65)]),
+        ('3aaec35da840372b',[('notify-tower-blue','kn_Tower_Blue_round',65,65)]),
+        ('0f7e96babdf4368b',[('notify-tower-red','kn_Tower_Red_round',65,65)]),
+        ('8c186b2a5e784990',[
+            ('notify-overlord','kn_custom_dalong',58,58),
+            ('notify-tyrant','kn_custom_heianbaojun',58,58),
+            ('notify-storm','kn_custom_fengbaolongwang',58,58)]),
+        ('5e0a61bbcc2c34fd',[('notify-overlord-dark','kn_custom_dalong10',58,58)]),
+        ('0ec1a6ad1ce84dba',[('notify-tyrant-dark','kn_custom_heianbaojun10',58,58)]),
+        ('ff29e5254d703c7f',[('notify-vanguard','kn_custom_anyingxianfeng',34,34)]),
+        ('ef6875015d931562',[('notify-wild','kn_yeguai',65,65)]),
         ('73fbe7ab417a51e8',[
             ('notify-ring-blue','KillNotify_Blue_Ring',63,63),
             ('notify-ring-red','KillNotify_Red_ring',63,63),
@@ -96,7 +108,7 @@ def export_battle_hud():
     ]:
         prefab=(root/key).read_bytes()
         for file,suffix,width,height in entries:
-            name='Battle_'+suffix
+            name=suffix if suffix.startswith('kn_') else 'Battle_'+suffix
             assert (name+'.png').encode() in prefab
             # Sprite names swap the second and third characters of each group of five.
             encoded=list(name)

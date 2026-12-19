@@ -12465,5 +12465,104 @@
       297,
       347
     ]
+  },
+  "notify-crystal-blue.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1709,
+      671,
+      1774,
+      736
+    ]
+  },
+  "notify-crystal-red.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1776,
+      671,
+      1841,
+      736
+    ]
+  },
+  "notify-tower-blue.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1622,
+      697,
+      1687,
+      762
+    ]
+  },
+  "notify-tower-red.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1518,
+      713,
+      1583,
+      778
+    ]
+  },
+  "notify-overlord.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1843,
+      678,
+      1901,
+      736
+    ]
+  },
+  "notify-tyrant.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      403,
+      681,
+      461,
+      739
+    ]
+  },
+  "notify-storm.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1903,
+      678,
+      1961,
+      736
+    ]
+  },
+  "notify-overlord-dark.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      688,
+      675,
+      746,
+      733
+    ]
+  },
+  "notify-tyrant-dark.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      201,
+      681,
+      259,
+      739
+    ]
+  },
+  "notify-vanguard.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      839,
+      664,
+      873,
+      698
+    ]
+  },
+  "notify-wild.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1430,
+      725,
+      1495,
+      790
+    ]
   }
 }
