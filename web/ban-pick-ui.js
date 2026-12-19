@@ -1,0 +1,303 @@
+import {BanPick} from './ban-pick.js'
+import {banPickStage} from './ban-pick-stage.js'
+import {heroes,art,matchTeams,skillIcon} from './heroes.js'
+import {laneSymbol,positions} from './lanes.js'
+import {commonSkills} from './common.js'
+import {spellFor} from './loadouts.js'
+import {chooseSpell,editLoadouts,loadoutLabel} from './loadout-ui.js'
+import {editArcana} from './arcana-ui.js'
+import {showAttributes} from './attributes-ui.js'
+import {showSkillPreview} from './skill-preview-ui.js'
+import {passiveIcon} from './passives.js'
+import {sound,stopSounds} from './audio.js'
+import {speaker} from './voices.js'
+
+const blue='blue',red='red'
+const icon=(name,alt='')=>`<img alt="${alt}" src="assets/bp-${name}.png">`
+const laneIcon=(name,active=false)=>`<img class="bpLane" alt="" src="${laneSymbol(name,active)}">`
+const portrait=h=>`<img class="bpPortrait" src="${art(h)}" alt="">`
+const label=lane=>lane.replace(' Lane','')
+
+function teamPanel(side){
+  return `<aside data-side="${side}" aria-label="${side?'Opponents':'Your team'}">
+    <div class="bpBans"></div>
+    ${Array.from({length:5},(_,i)=>`<button class="bpSlot" data-seat="${i}"></button>`).join('')}
+  </aside>`
+}
+
+export function banPick(root,dialog,setup,settings,save,back,play){
+  const draft=new BanPick(setup)
+  const all=s=>[...root.querySelectorAll(s)],$=s=>root.querySelector(s)
+  const events=new AbortController(),{signal}=events
+  root.className='banPick'
+  root.innerHTML=`<header class="bpBar">
+    <button id="bpExit" aria-keyshortcuts="Escape">‹ Lobby</button>
+    <div aria-live="polite"><h1></h1><small></small></div>
+    <button id="bpSide" aria-keyshortcuts="F" title="Change first pick (F)"></button>
+    <span id="bpTurn" hidden></span></header>
+    <div class="bpArena">
+      ${teamPanel(0)}
+      <section class="bpCenter">
+        <nav aria-label="Filter heroes by lane">
+          <button data-filter="">All</button>
+          ${positions.map(([name])=>`<button data-filter="${name}" aria-label="${name}">${laneIcon(name)}<span>${label(name)}</span></button>`).join('')}
+        </nav>
+        <div id="bpGrid">${heroes.map(h=>`<button data-hero="${h.id}" title="${h.name} · ${h.lane}">
+          ${portrait(h)}${laneIcon(h.lane)}<span>${h.name}</span><i></i></button>`).join('')}</div>
+        <section id="bpReady" hidden>
+          <div id="bpStage" role="button" tabindex="0" title="Drag or use the arrow keys to rotate"></div>
+          <div id="bpBuild"></div>
+        </section>
+      </section>
+      ${teamPanel(1)}
+    </div>
+    <footer class="bpFooter"><div id="bpChoice"></div>
+      <button id="bpCancel" hidden>Cancel</button><button class="gold" id="bpConfirm" aria-keyshortcuts="Enter"></button>
+    </footer>`
+  const grid=$('#bpGrid'),ready=$('#bpReady'),confirm=$('#bpConfirm'),timer=$('#bpTurn')
+  const cards=all('[data-hero]'),sides=all('[data-side]'),filters=all('[data-filter]')
+  let selected=draft.preferred,filter='',trading=null,deadline=0,timeout,pausedAt,starting=false,preview
+  const color=side=>draft.first===side?blue:red
+  const tradingHero=()=>trading==null?null:draft.picks[0][trading]
+  function leave(){
+    clearTimeout(timeout)
+    events.abort()
+    preview?.dispose()
+    stopSounds()
+  }
+  $('#bpExit').onclick=()=>{leave();back()}
+  $('#bpSide').onclick=()=>{draft.plan(selected,draft.seat,1-draft.first);render()}
+  $('#bpCancel').onclick=()=>{trading=null;render()}
+  for(const button of filters)button.onclick=()=>{
+    filter=button.dataset.filter
+    renderGrid()
+    grid.scrollTop=0
+  }
+  function selectSeat(i){
+    if(draft.phase==='intent')draft.plan(selected,i)
+    else if(draft.phase==='ready')trading=i===draft.seat||i===trading?null:i
+    render()
+  }
+  for(const b of sides[0].querySelectorAll('[data-seat]'))b.onclick=()=>selectSeat(+b.dataset.seat)
+  function renderSide(el,team){
+    const c=color(team),intent=draft.phase==='intent',done=draft.phase==='ready'
+    el.dataset.color=c
+    el.querySelector('.bpBans').innerHTML=`<b>${team?'Enemy':'Allies'}</b>`+
+      Array.from({length:3},(_,i)=>{
+        const h=draft.bans[team][i]
+        return `<span title="${h?h.name+' banned':'Ban '+(i+1)}">${h?portrait(h):''}${icon('ban-'+c,h?h.name+' banned':'')}</span>`
+      }).join('')
+    el.querySelectorAll('[data-seat]').forEach((b,i)=>{
+      const me=!team&&i===draft.seat,lane=draft.lanes[team][i],pick=draft.picks[team][i]
+      const active=draft.team===team&&i===draft.picks[team].length
+      const hero=pick||(me?(selected&&draft.phase==='pick'?selected:draft.preferred):null)
+      const shown=pick||hero&&draft.remaining.includes(hero)
+      const canTrade=!team&&done&&!me
+      b.disabled=!!team||!(intent||canTrade)
+      b.classList.toggle('me',me)
+      b.classList.toggle('current',active)
+      b.classList.toggle('trading',!team&&i===trading)
+      b.dataset.pick=pick?.id??''
+      const action=intent&&!team?'Choose position '+(i+1):canTrade?'Swap with '+pick.name:me?'You':team?'Enemy':'Ally'
+      b.setAttribute('aria-label',[action,lane,shown?hero.name:'',active?'Choosing':''].filter(Boolean).join(' · '))
+      b.innerHTML=`<span class="bpSeatFace">
+          ${shown?portrait(hero):icon('empty')}
+          ${laneIcon(lane,me)}
+        </span><div><b>${me?'You':shown?hero.name:active?'Choosing…':'Pick '+(i+1)}</b>
+        <small>${me&&shown?hero.name:lane}</small></div>
+        <i>${canTrade?'⇄':pick?icon('lock-'+c):i+1}</i>`
+    })
+  }
+  function renderGrid(){
+    for(const b of filters)b.setAttribute('aria-pressed',b.dataset.filter===filter)
+    cards.forEach((b,i)=>{
+      const h=heroes[i],ban=draft.bans.findIndex(side=>side.includes(h))
+      const team=draft.picks.findIndex(side=>side.some(u=>u.id===h.id))
+      const protectedPick=draft.phase==='ban'&&h===draft.preferred
+      b.hidden=!!filter&&h.lane!==filter
+      b.disabled=ban!==-1||team!==-1||protectedPick||!!draft.player
+      b.classList.toggle('taken',ban!==-1||team!==-1)
+      b.classList.toggle('recommend',draft.phase==='pick'&&h.lane===draft.lane&&!b.disabled)
+      b.setAttribute('aria-pressed',selected===h)
+      const status=ban!==-1?'Banned':team!==-1?'Picked':protectedPick?'Your preference':''
+      b.setAttribute('aria-label',[h.name,h.lane,status].filter(Boolean).join(' · '))
+      b.querySelector('i').innerHTML=ban!==-1?icon('ban-'+color(ban)):team!==-1?icon('lock-'+color(team)):protectedPick?icon('ready'):''
+    })
+  }
+  function selectHero(h){
+    if(draft.phase==='intent')draft.plan(h)
+    selected=h
+    render()
+  }
+  cards.forEach((b,i)=>b.onclick=()=>selectHero(heroes[i]))
+  function renderReady(){
+    const h=draft.player,spell=spellFor(h,settings)
+    const other=tradingHero()
+    const focus=other||h
+    preview??=banPickStage($('#bpStage'),settings)
+    preview.show(focus)
+    $('#bpBuild').innerHTML=`<section class="bpHero">
+        ${portrait(focus)}
+        <div><small>${other?'Swap with '+h.name:'Your hero'}</small>
+          <h2>${focus.name}</h2><span>${focus.role} · ${draft.lane}</span></div>
+      </section>
+      <div class="bpSkills">
+        ${focus.skills.map(([name],i)=>`<button title="${name}" aria-label="${name}">${skillIcon(focus,i)}</button>`).join('')}
+        <button aria-label="Passive">${passiveIcon(focus)}</button>
+      </div>
+      ${other?`<p>${other.name} takes ${draft.lane}. ${h.name} takes ${other.lane}.</p>`:
+        `<button id="bpGear" aria-keyshortcuts="B">${loadoutLabel(h,settings)}</button>
+        <div class="bpOptions">
+          <button id="bpSpell" aria-keyshortcuts="G"><img alt="" src="assets/skills/common-${spell}.png">${commonSkills[spell].name}</button>
+          <button id="bpArcana" aria-keyshortcuts="A"><img alt="" src="assets/arcana-slot.png">Arcana</button>
+          <button id="bpMatch" aria-keyshortcuts="S"><img alt="" src="assets/stats.png">Matchup</button>
+        </div>`}`
+    all('.bpSkills button').forEach((b,i)=>{
+      b.onclick=()=>showSkillPreview(dialog,focus,i===focus.skills.length&&focus.id===153?4:i,settings,save)
+    })
+    if(other)return
+    $('#bpGear').onclick=()=>editLoadouts(dialog,h,settings,()=>{save();renderReady()})
+    $('#bpSpell').onclick=()=>chooseSpell(dialog,spell,key=>{settings.spells[h.id]=key;save();renderReady()})
+    $('#bpArcana').onclick=()=>editArcana(dialog,h,settings.arcana,save)
+    $('#bpMatch').onclick=()=>showAttributes(dialog,h,settings,{
+      teams:matchTeams(h,draft.lineup().pool),playerSpell:spell,botSpells:{},botLoadouts:{}
+    })
+  }
+  function render(){
+    const {phase,team,mine,waiting,lane}=draft
+    const done=phase==='ready',intent=phase==='intent',ban=phase==='ban'
+    root.dataset.phase=phase
+    root.dataset.turn=waiting?'bot':mine?'player':phase
+    const turn=team==null?null:draft.picks[team].length+1
+    const action=intent?'Show your hero':ban?'Ban a hero':done?'Final preparations':
+      mine?'Your pick':team?'Enemy picking':'Ally picking'
+    $('.bpBar h1').textContent=action
+    $('.bpBar small').textContent=intent?'Choose a hero and an allied slot':
+      ban?'Three bans per team':done?'Choose an ally to swap heroes':
+      mine?'Choose for '+lane:'Pick '+turn+' · '+draft.lanes[team][turn-1]
+    $('#bpSide').hidden=!intent
+    $('#bpSide').textContent=draft.first?'Pick second ⇄':'Pick first ⇄'
+    timer.hidden=intent
+    if(!draft.seconds)timer.innerHTML=done?icon('ready','Ready'):icon('vs','VS')
+    sides.forEach(renderSide)
+    grid.hidden=$('.bpCenter nav').hidden=done
+    ready.hidden=!done
+    if(done)renderReady()
+    else renderGrid()
+    const h=done?draft.player:selected
+    const note=done?settings.difficulty+' AI · 5v5':ban?'Banned for both teams':
+      intent?'Pick '+(draft.seat+1)+' · '+lane:
+      h&&h.lane!==lane?'Off lane · '+lane:lane
+    $('#bpChoice').innerHTML=`${h?portrait(h):icon('ban-'+color(0))}
+      <div><b>${h?.name||'Select a hero'}</b><small>${note}</small></div>`
+    $('#bpCancel').hidden=trading==null
+    confirm.disabled=ban&&!h
+    confirm.textContent=intent?'Show pick':ban?'Ban':mine?'Lock in':waiting?draft.player?'Finish picks':'My turn':
+      trading==null?'Start battle':'Swap heroes'
+  }
+
+  // Only time the player's bans and picks. A hidden tab neither drafts
+  // for the player nor silently advances the opposing side.
+  function displayClock(){
+    clearTimeout(timeout)
+    if(pausedAt!=null||starting||signal.aborted||!deadline)return
+    const left=deadline-performance.now()
+    if(left<=0){step(true);return}
+    if(draft.seconds){
+      const seconds=Math.ceil(left/1000)
+      timer.textContent=seconds
+      timer.classList.toggle('urgent',seconds<=5)
+    }
+    timeout=setTimeout(displayClock,Math.min(left,250))
+  }
+  function next(){
+    deadline=draft.waiting?performance.now()+950:draft.seconds?performance.now()+draft.seconds*1000:0
+    timer.classList.remove('urgent')
+    render()
+    displayClock()
+    if(draft.mine||draft.phase==='ready'){
+      if(draft.mine)cards[heroes.indexOf(selected)]?.scrollIntoView({block:'nearest'})
+      else ready.scrollTop=0
+    }
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){
+      pausedAt=performance.now()
+      clearTimeout(timeout)
+    }else if(pausedAt!=null){
+      if(deadline)deadline+=performance.now()-pausedAt
+      pausedAt=null
+      displayClock()
+    }
+  },{signal})
+  function step(automatic=false){
+    if(starting||signal.aborted)return
+    if(draft.phase==='intent'){
+      draft.start()
+      selected=null
+    }else if(draft.phase==='ban'){
+      if(!draft.ban(selected))return
+      selected=draft.remaining.includes(draft.preferred)?draft.preferred:null
+    }else if(draft.waiting){
+      draft.advance(!automatic)
+      if(!draft.remaining.includes(selected))selected=null
+      if(automatic)sound('select',.3)
+    }else if(draft.mine){
+      if(!draft.pick(selected))return
+      speaker(draft.player.id,settings)('select')
+      selected=null
+    }else if(trading!=null){
+      draft.exchange(trading)
+      trading=null
+    }else{
+      starting=true
+      confirm.disabled=true
+      confirm.textContent='Loading…'
+      $('#bpExit').disabled=true
+      play(draft.lineup(),leave).catch(error=>{
+        console.error(error)
+        starting=false
+        $('#bpExit').disabled=confirm.disabled=false
+        confirm.textContent='Retry'
+      })
+      return
+    }
+    if(draft.mine&&!selected)selected=draft.suggestion()
+    filter=''
+    grid.scrollTop=0
+    next()
+  }
+  confirm.onclick=()=>step()
+  window.addEventListener('keydown',e=>{
+    if(e.defaultPrevented||dialog.open||starting||e.ctrlKey||e.metaKey||e.altKey)return
+    const key=e.key.toLowerCase()
+    const click=b=>{e.preventDefault();if(!e.repeat)b?.click()}
+    if(key==='escape')return click(trading==null?$('#bpExit'):$('#bpCancel'))
+    if(draft.phase==='intent'){
+      if(key==='f')return click($('#bpSide'))
+      if(/^[1-5]$/.test(key))return click(sides[0].querySelectorAll('button')[+key-1])
+    }
+    if(draft.phase==='ready'){
+      const id={b:'bpGear',g:'bpSpell',a:'bpArcana',s:'bpMatch'}[key]
+      if(id)return click($('#'+id))
+    }
+    if(key==='enter'&&(e.target===document.body||grid.contains(e.target)||e.target===confirm))return click(confirm)
+    if(!key.startsWith('arrow')||draft.player)return
+    e.preventDefault()
+    const cols=getComputedStyle(grid).gridTemplateColumns.split(' ').length
+    const step={arrowright:1,arrowleft:-1,arrowup:-cols,arrowdown:cols}[key]
+    const row=cards.filter(b=>!b.hidden)
+    let i=row.indexOf(cards[heroes.indexOf(selected)])
+    if(i<0)i=step>0?-step:row.length-1-step
+    for(let n=0;n<row.length;n++){
+      i=(i+step+row.length)%row.length
+      if(!row[i]?.disabled){
+        selectHero(heroes[cards.indexOf(row[i])])
+        row[i].focus({preventScroll:true})
+        row[i].scrollIntoView({block:'nearest'})
+        break
+      }
+    }
+  },{signal})
+  next()
+}

@@ -44,7 +44,7 @@ export function lobby(root,dialog,pick,enter,help){
     </header>
     <img class="brand" alt="Honor of Kings" src="assets/logo.png">
     <section class="launch">
-      <h1>Hero’s Gorge</h1>
+      <div class="launchHeading"><h1>Hero’s Gorge</h1><button id="banPick" aria-keyshortcuts="D" title="Ban and pick · 5v5 AI (D)"><img alt="" src="assets/bp-vs.png">Draft</button></div>
       <button id="prepick" aria-keyshortcuts="L" aria-haspopup="dialog" title="Lane Pre-pick (L)"><span></span> ▾</button>
       <div id="difficulty" role="group" aria-label="Enemy AI difficulty">
         ${levels.map(level=>`<button value="${level}" aria-pressed="${level===settings.difficulty}">${level}</button>`).join('')}
@@ -88,6 +88,7 @@ export function lobby(root,dialog,pick,enter,help){
     refreshLanes()
   })
   $('#play').onclick=()=>draft(false,prepareDraft(pick,settings))
+  $('#banPick').onclick=()=>draft(false,{pick,...prepareDraft(pick,settings),competitive:true})
   $('#solo').onclick=()=>draft(true,{pick,practice:true})
   $('#heroes').onclick=$('.profile').onclick=()=>draft(true)
   $('#history').onclick=()=>showHistory(dialog,setup=>draft(false,setup),copyGear)

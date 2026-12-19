@@ -1,4 +1,5 @@
 import {chooseOpponent} from './practice-ui.js'
+import {banPick} from './ban-pick-ui.js'
 import {syncFullscreen} from './display.js'
 import {thunderSound} from './impact-audio.js'
 import {heroTotals} from './history.js'
@@ -65,6 +66,7 @@ window.addEventListener('keydown',e=>{
   if(!root.classList.contains('lobby')||dialog.open||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return
   const key=e.key.toLowerCase()
   if(key==='l')root.querySelector('#prepick').click()
+  if(key==='d')root.querySelector('#banPick').click()
   if(key==='x')root.querySelector('#solo').click()
   if(key==='enter'&&e.target===document.body){
     e.preventDefault()
@@ -74,6 +76,14 @@ window.addEventListener('keydown',e=>{
 function home(){lobby(root,dialog,pick,draft,help)}
 function draft(library=false,setup){
   if(setup)pick=setup.pick
+  if(setup?.competitive)return banPick(root,dialog,setup,settings,save,home,async (lineup,dispose)=>{
+    const {start}=await import('./battle.js')
+    dispose()
+    pick=heroes.find(h=>h.id===lineup.pick.id)
+    sound('start')
+    start(root,dialog,lineup.pick,()=>draft(false,{pick,competitive:true}),spellFor(lineup.pick,settings),
+      lineup.pool,home,{},settings.difficulty,{})
+  })
   const practice=!!setup?.practice
   const totals=heroTotals()
   const level=setup?.difficulty??settings.difficulty
