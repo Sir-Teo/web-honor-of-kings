@@ -6,6 +6,7 @@ from ying import export_spears
 from kaizer import export_kaizer
 from lian_po import export_lian_po
 from arthur import export_arthur
+from daji import export_daji
 from cai_yan import export_cai_yan
 from sun_bin import export_sun_bin
 from gao import export_gao
@@ -46,6 +47,7 @@ def export_field():
     export_gao()
     export_sun_bin()
     export_cai_yan()
+    export_daji()
     structure_texture("halberds.png","ec575c597e898792")
     export_lane_shots()
     export_ranged()

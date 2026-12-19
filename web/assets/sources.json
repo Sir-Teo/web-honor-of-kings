@@ -4235,6 +4235,134 @@
     "key": "0ff548b07db7ce20",
     "sha256": "2e49f4e88e809f09ece56092048564bc7a74335d6cdc7a005cc21a5f2686d60f"
   },
+  "daji/wave/Mesh": {
+    "key": "8c0251851e1f5c10",
+    "sha256": "b7fe862e47027ac7605f78056a2803ae5294a718d6341a5963df941db28cd5aa"
+  },
+  "daji/wave/Material": {
+    "key": "a09201c2f2a4718c",
+    "sha256": "0516c26a1568424e625b2b0799ceb5601fb5c78c808817cc98d9c9d3ecb28d62"
+  },
+  "daji/wave/Texture2D": {
+    "key": "c66b3ce194f5095e",
+    "sha256": "11dd2d1435c7df9d76dd17dfbb6e3bbf9ab3ed08713cd1815d2a25f2b17cb06e"
+  },
+  "daji/wave/prefab": {
+    "key": "d51a789767e9eab4",
+    "sha256": "77d7a633c441837cf4f86186aa5b91b7b56217c6721fa69f8232c58ef0e78b14"
+  },
+  "daji/wake/Mesh": {
+    "key": "7a518ffe28d2dffe",
+    "sha256": "d82f8c3924a6c99726d20e43d1d8eec21ab7b9505ee6d002848c9e96b55556db"
+  },
+  "daji/wake/Material": {
+    "key": "6f38645bdd1d13a5",
+    "sha256": "7d5a8c1c46da6e85568f9d94ea272cb71d3260d5b7812699466909405b0ba0c7"
+  },
+  "daji/wake/Texture2D": {
+    "key": "eff14f6a5d031c0d",
+    "sha256": "b083163289d607c51c316892380d01e2aab23c05c8d674e5120cffc4372838ef"
+  },
+  "daji/wake/prefab": {
+    "key": "d51a789767e9eab4",
+    "sha256": "77d7a633c441837cf4f86186aa5b91b7b56217c6721fa69f8232c58ef0e78b14"
+  },
+  "daji/pulse/Mesh": {
+    "key": "a11cc02c53b97848",
+    "sha256": "28e06d1ead00ec6e3d9890d18139d5158c9319518ec2293940ee7c5a15ec1069"
+  },
+  "daji/pulse/Material": {
+    "key": "6709219cd53d3f23",
+    "sha256": "25ccd6403886e08cbd556661a192393694b0378ee98e2c60f6bdb7d47bc3afc3"
+  },
+  "daji/pulse/Texture2D": {
+    "key": "295d83985b3d81bb",
+    "sha256": "65e716a4f4a6c2c3fc7b0ef4d35d2ce136f553f43a1ada053c33b5e4a99876f8"
+  },
+  "daji/pulse/prefab": {
+    "key": "f567c49607a938a8",
+    "sha256": "f362fe43c334f373a5f8a281782d3faa98c508a34e26f86c0fd9127d2bd7b37f"
+  },
+  "daji/charm/Mesh": {
+    "key": "297821ba5b64f6c1",
+    "sha256": "2b8f733f1d3e789c58ec2bde780be381c785bcc8c87c256737b60ffef99930aa"
+  },
+  "daji/charm/Material": {
+    "key": "620bd8b9b050a3f2",
+    "sha256": "39e97c0480ceef9d7a3fc746ef6a233b956870f58a35c425317638887c44e5df"
+  },
+  "daji/charm/Texture2D": {
+    "key": "f2634be060bacc27",
+    "sha256": "8950225361f5f4dd0f9f966dc745f1b4eb32f08c07c8f2ed9d498d0c94043971"
+  },
+  "daji/charm/prefab": {
+    "key": "816d7e5eb39afd39",
+    "sha256": "890ad78545e9a93cd58a7fb371a85cecf28d13df2206db8d1df7975406561959"
+  },
+  "daji/cage/Mesh": {
+    "key": "708105afa27396df",
+    "sha256": "1155f707c323b3df457142a3942b582976087118ca9b29b6e59a145a71288883"
+  },
+  "daji/cage/Material": {
+    "key": "ecaacf5abefbfa7a",
+    "sha256": "aa496dbb17a8103dff0691f5f6a7a897653e531b4a86a5fa51b14c8884a25b1e"
+  },
+  "daji/cage/Texture2D": {
+    "key": "b6cc0d7b240c2c1f",
+    "sha256": "38ed64cbad27c4df56ca02fe01ec35fc0e5ab5a327b1e97d24e5d3ad97338423"
+  },
+  "daji/cage/prefab": {
+    "key": "13aeb902a1463f4a",
+    "sha256": "10280ea0c5da1181620912c489f450dfa0a9a4f660f9cdca88e0feccb2b28994"
+  },
+  "daji/heart/Mesh": {
+    "key": "297821ba5b64f6c1",
+    "sha256": "2b8f733f1d3e789c58ec2bde780be381c785bcc8c87c256737b60ffef99930aa"
+  },
+  "daji/heart/Material": {
+    "key": "620bd8b9b050a3f2",
+    "sha256": "39e97c0480ceef9d7a3fc746ef6a233b956870f58a35c425317638887c44e5df"
+  },
+  "daji/heart/Texture2D": {
+    "key": "f2634be060bacc27",
+    "sha256": "8950225361f5f4dd0f9f966dc745f1b4eb32f08c07c8f2ed9d498d0c94043971"
+  },
+  "daji/heart/prefab": {
+    "key": "96dee88a448508a6",
+    "sha256": "f8a94faa2c95aa30c69ba69c1871405c43b24164bff51af5085f877223a51c5e"
+  },
+  "daji/swirl/Mesh": {
+    "key": "07bcbb76758ce19a",
+    "sha256": "71d423d12679991ea6109dc3a83c4117f81ca06be119185bfd840d741c9cb5c8"
+  },
+  "daji/swirl/Material": {
+    "key": "7578d84c87d68d57",
+    "sha256": "070a8c73e06f65aea582a67da65d4751be996421963ffab607954c48b06a6eb5"
+  },
+  "daji/swirl/Texture2D": {
+    "key": "478be980f5f64416",
+    "sha256": "cd7168137dd052166520f3d538fc5d4ac968929bdf6a84bc690f2c8773db9cf2"
+  },
+  "daji/swirl/prefab": {
+    "key": "4ef552171c2272a5",
+    "sha256": "d0b4ddce597a7efd9e6113041e027f3c0a3a5a56a29300a78341829a87ba686a"
+  },
+  "daji/halo/Mesh": {
+    "key": "742adc1766a084f9",
+    "sha256": "2dc8f66d893864ef0bda2d6dc1f5fd4c7ae2e8b429038b6c2821230768a252c9"
+  },
+  "daji/halo/Material": {
+    "key": "e4156de3f62f3949",
+    "sha256": "039e933c1d15fbe3249ac571bbd8c1c7e1af2ba6557e71d13f55a8ed53836a6e"
+  },
+  "daji/halo/Texture2D": {
+    "key": "14dd3cd64604e6d2",
+    "sha256": "664b6273f833872d165f0e265fee31f988bf777723ff845411cd584c5f7fa9f9"
+  },
+  "daji/halo/prefab": {
+    "key": "4ef552171c2272a5",
+    "sha256": "d0b4ddce597a7efd9e6113041e027f3c0a3a5a56a29300a78341829a87ba686a"
+  },
   "halberds.png": {
     "key": "ec575c597e898792",
     "sha256": "40a0e981fb44cab47dda08515c7d9525b9b6bc504d8222cb70f9186426bd174c"
