@@ -68,8 +68,22 @@ async function main(){
       await p.waitForFunction(()=>actor.last==='Spell3_2'&&shown('1231_LvBu_Mid004')&&!shown('xuanzeyuanhuan_van_01fx'))
       if(process.env.LU_CAPTURE)await p.screenshot({path:process.env.LU_CAPTURE+width+'sweep.jpg'})
       await p.waitForFunction(()=>actor.last==='Idle')
+      async function stats(){
+        await press('#pause')
+        await press('.pauseMenu nav button:nth-child(2)')
+        const values=await p.evaluate(()=>Object.fromEntries([...document.querySelectorAll('.pauseMenu dl dt')].map(dt=>[dt.textContent,dt.nextElementSibling.textContent])))
+        if(process.env.LU_CAPTURE)await p.screenshot({path:process.env.LU_CAPTURE+width+'stats.jpg'})
+        await press('#resume')
+        return values
+      }
+      const inside=await stats()
+      assert.equal(inside['Tremble, Mortals'],'+150 defenses')
+      assert.match(inside['Enchanted halberd'],/True damage/)
       await p.evaluate(()=>{game.player.x=game.player.arena.center.x-8})
       await p.waitForFunction(()=>document.querySelector('#buffs').textContent.includes('Outside ring'))
+      const outside=await stats()
+      assert.equal(outside['Tremble, Mortals'],undefined)
+      for(const key of ['Physical defense','Magic defense'])assert.equal(inside[key]-outside[key],150)
       await p.evaluate(()=>game.time=game.player.arena.until)
       await p.waitForFunction(()=>!game.player.arena&&!shown('1231_LvBu_Mid004')&&!shown('ms_CPmj_lzq_101'))
       assert.deepEqual(errors,[])

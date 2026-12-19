@@ -1,3 +1,6 @@
+import {defense,flatPierce,percentPierce} from './mitigation.js'
+import {arenaDefense} from './lu-bu.js'
+import {basePower} from './strikes.js'
 import {matchKeys,castMode,castOverride} from './match-keys.js'
 import {wheelSettings} from './wheel-settings.js'
 import {propose,waitToVote} from './surrender.js'
@@ -58,6 +61,19 @@ function stats(g){
   const p=g.player
   const list=[['Health',Math.ceil(p.hp)+' / '+p.max]]
   if(p.maxMana)list.push(['Mana',Math.floor(p.mana)+' / '+p.maxMana])
+  const display=n=>Number(n.toFixed(1))
+  list.push(['Physical attack',display(basePower(p,g.time))],['Magic attack',display(p.magic||0)])
+  for(const magic of [false,true]){
+    const type=magic?'Magic':'Physical'
+    const flat=flatPierce(p,g.time,magic),percent=percentPierce(p,g.time,magic)
+    list.push([type+' defense',display(defense(p,g.time,magic))])
+    if(flat)list.push([type+' pierce',display(flat)])
+    if(percent)list.push([type+' penetration',display(percent)+'%'])
+  }
+  const ring=arenaDefense(p,g.time)
+  if(ring)list.push(['Tremble, Mortals','+'+ring+' defenses'])
+  if(p.hero.id===123&&p.enchant>g.time)list.push(['Enchanted halberd','True damage · '+Math.ceil(p.enchant-g.time)+'s'])
+  if(p.wardEnd>g.time)list.push(['Tune of Tranquility','+'+display(p.ward)+' defenses'])
   if(p.hero.id===537)list.push(['Thunder Resolve',(p.resolve||0)+' / 6'],
     ['Enhanced damage',Math.round(enhancedDamage(p))],['Enhanced recovery',Math.round(enhancedHeal(p))+' HP'])
   if(p.hero.id===129){
@@ -106,8 +122,7 @@ function stats(g){
   if(p.weapons?.has(1134)||p.magicItems?.has(1236)||p.defenseItems?.has(13310))list.push(['Savagery',p.master?.until>g.time?'Charged':p.masterReady>g.time?Math.ceil(p.masterReady-g.time)+'s':'Ready'])
   if(p.weapons?.has(1135))list.push(['Spark',(p.sparks||0)+' / 3'])
   if(p.weapons?.has(11210))list.push(['Mortal Punisher',p.punisherReady>g.time?Math.ceil(p.punisherReady-g.time)+'s':'Ready'])
-  if(p.bonus?.crit)list.push(['Critical rate',Math.min(100,p.bonus.crit+(p.hero.id===167?20:0))+'%'],['Critical damage',((p.hero.id===167?150:200)+(p.bonus.critDamage||0))+'%'])
-  if(p.bonus?.physicalPierce)list.push(['Physical pierce',p.bonus.physicalPierce])
+  if(p.bonus?.crit||p.hero.id===167)list.push(['Critical rate',Math.min(100,(p.bonus?.crit||0)+(p.hero.id===167?20:0))+'%'],['Critical damage',((p.hero.id===167?150:200)+(p.bonus?.critDamage||0))+'%'])
   if(p.defenseItems?.has(1337))list.push(["Sage's Sanctuary",sanctuaryStatus(p,g.time)])
   if(p.defenseItems?.has(1335))list.push(['Mist Veil',Math.ceil(p.veil||0)+' magic shield · '+Math.max(0,Math.ceil(p.veilReady-g.time)||0)+'s to refresh'])
   if(p.defenseItems?.has(1338))list.push(['Fearless','+'+(p.fearlessUntil>g.time?p.fearless:0)+'% damage and movement'])
@@ -126,10 +141,7 @@ function stats(g){
     if(p.hurricane)list.push(['Hurricane Hammer','+'+Math.round(spinSpeed(p)*100)+'% speed'],['Spin shield',Math.ceil(p.spinBarrier||0)])
   }
   if(p.hero.id===105)list.push(['Battle Spirit',Math.floor(p.spirit)+'%'])
-  if(p.hero.id===537)list.push(['Thunder Resolve',(p.resolve||0)+' / 6'])
   list.push(['XP',p.level===maxLevel?'Max level':Math.floor(p.xp)+' / '+xpNeeded(p.level)],
-    ['Physical attack',p.atk],['Magic attack',Math.round(p.magic||0)],
-    ['Physical defense',(p.baseDefense?.armor||0)+(p.bonus?.armor||0)],['Magic defense',Math.max(0,(p.baseDefense?.resist||0)+(p.bonus?.resist||0)-penalty)],
     ['Your bounty',g.firstBlood?bounty(p):300],['Gold available',Math.floor(p.gold)],['Total value',wealth(p)],
     ['Kills / Deaths / Assists',[p.kills,p.deaths,p.assists].join(' / ')],
     ['Allies healed',Math.floor(p.healing)],['Hero damage',Math.floor(p.damage)],['Damage taken',Math.floor(p.taken)],

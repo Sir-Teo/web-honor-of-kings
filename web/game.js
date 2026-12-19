@@ -1,3 +1,4 @@
+import {defenseMultiplier} from './mitigation.js'
 import {recastFraction} from './recast.js'
 import {difficulty} from './difficulty.js'
 import {directionalDash} from './dash.js'
@@ -14,7 +15,7 @@ import {finishDome,maim,useActive} from './active-items.js'
 import {controlDuration,bootScale,windSpeed} from './boots.js'
 import {focusBonus} from './score-signals.js'
 import {moonguard,moonTick,moonSpeed} from './moonguard.js'
-import {manaShield,magicHit,purgePierce,augurTick} from './magic-items.js'
+import {manaShield,magicHit,augurTick} from './magic-items.js'
 import {bladeSpeed,weaponRoll,weaponHit,curtainReady,darkCurtain,curtainSpeed,masterSpeed,armSword,punisher,weaponTick} from './weapons.js'
 import {beginSanctuary,finishSanctuary} from './sanctuary.js'
 import {defenseHit,defenseTick,resetDefense,refreshVeil,fearless,armorSlow,attackSlow} from './defense-items.js'
@@ -38,7 +39,7 @@ import {castGao,advanceGao,shadowCooldown} from './gao.js'
 import {advanceMech,castMech,mechSpeed,slamMech} from './liu-shan.js'
 import {advanceHammer,hammerSlow,hammerImpact,updateEarth,spinSpeed} from './wuyan.js'
 import {advanceFan,castQiao} from './xiao-qiao.js'
-import {advanceDaji,castDaji,captivatePenalty,charmTarget,heartTargets} from './daji.js'
+import {advanceDaji,castDaji,charmTarget,heartTargets} from './daji.js'
 import {acePush,shotMultiplier,covered,unsupportedDamage,plateWindow,engageCrystal,repairCrystal,siege} from './structures.js'
 import {contribute,awardDefeat,support,disable} from './rewards.js'
 import {castSong,triggerHymn,hymnSpeed,advanceNotes,supportTeam} from './cai-yan.js'
@@ -46,7 +47,7 @@ import {castTime,advanceTimeShots,timeSpeed} from './sun-bin.js'
 import {activeCall,signalTarget,trackCall} from './signals.js'
 import {attacker,incoming,sampleControl,shotLabel} from './recap.js'
 import {pageFor,bonuses} from './arcana.js'
-import {advanceHalberd,basicRecovery,arenaDefense} from './lu-bu.js'
+import {advanceHalberd,basicRecovery} from './lu-bu.js'
 import {iceShield,iceDamage,chill,frostPenalty} from './zhaojun.js'
 import {firstWave,waveInterval,deployWave,provokeWave,laneTarget,windup,releaseShot} from './waves.js'
 import {sampleEconomy} from './economy.js'
@@ -505,7 +506,7 @@ export class Match{
       if(v.wild)for(const mate of v.wild.pack)if(mate.hp&&!mate.returning)mate.aggro=u
       if(v.boss&&u.primalUntil>this.time)damage*=.4
     }
-    if(u.hero?.id===123&&u.enchant>this.time&&!buildings(v))pure=true
+    if(u.hero?.id===123&&u.enchant>this.time&&!secondary&&!magic&&!buildings(v))pure=true
     if(!alive(v)||this.winner!==null)return
     const showHit=u===this.player||v===this.player
     if(v.invulnerable>this.time||(!pure&&!magic&&v.immune>this.time)){
@@ -541,7 +542,6 @@ export class Match{
     }
     if(v.siege&&u.kind==='tower')damage*=v.vanguard?.5:.65
     const t=this.time
-    const ringArmor=arenaDefense(v,t)
     if(u.hero?.id===117&&!buildings(v)&&!(v.stoneUntil>t||v.indomitable>t)&&this.sample([true,false])){
       v.petrifiedUntil=t+.75*controlDuration(v,t);disable(this,u,v,v.petrifiedUntil);v.stoneUntil=t+8
     }
@@ -556,14 +556,8 @@ export class Match{
     }
     if(v.boots===1421&&!magic&&!pure)damage*=1-.06*bootScale(v)
     if(v.armorUntil>t&&!pure)damage=Math.max(0,damage-armorBlock(v))
-    if((ringArmor||v.bonus||v.auraDefense||v.wardEnd>t)&&!pure&&!buildings(u)){
-      const key=magic?'resist':'armor'
-      const penalty=magic?captivatePenalty(v,t):0
-      const defense=ringArmor-penalty+(v.baseDefense?.[key]||0)+(v.bonus?.[key]||0)+(v.wardEnd>t?v.ward:0)+(v.auraDefense||0)
-      const pierce=(magic?u.bonus?.penetration:u.bonus?.pierce)||0
-      const flat=((magic?u.bonus?.magicPierce:u.bonus?.physicalPierce)||0)+(magic?purgePierce(u,t):0)
-      damage*=600/(600+Math.max(0,defense-flat)*(1-Math.max(pierce/100,u.hero?.id===123?.35:0)))
-    }
+    if(!pure&&!buildings(u)&&(v.baseDefense||v.bonus||v.auraDefense||v.wardEnd>t||v.arena?.until>t))
+      damage*=defenseMultiplier(u,v,t,magic,secondary)
     if(u.hero?.id===105&&alive(u)){
       u.spirit=Math.min(100,u.spirit+8)
       u.combatUntil=this.time+5
