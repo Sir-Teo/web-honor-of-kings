@@ -88,3 +88,14 @@ test('queued stops route around jungle walls in order and can be replaced or can
   g.stopAttacks()
   assert.equal(g.input.order,null)
 })
+
+test('a map order cannot cut through the diagonal gap near Fire Beak',()=>{
+  const g=new Match(heroes[0]),p=g.player,goal={x:47,y:95}
+  Object.assign(p,{x:74,y:52})
+  assert.ok(open(65.75,75.25)&&open(65.25,75.75))
+  assert.ok(!open(65.25,75.25)&&!open(65.75,75.75))
+  g.order(goal)
+  for(let i=0;i<600&&g.input.order;i++)g.followOrder(1/30)
+  assert.equal(g.input.order,null)
+  assert.ok(dist(p,goal)<=.32)
+})

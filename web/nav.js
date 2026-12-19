@@ -21,10 +21,25 @@ export function travel(u,v,distance){
   }
 }
 
+// Traverse every grid boundary. Sampling at fixed intervals can jump
+// between two diagonally touching cells separated by blocked corners.
 function clearLine(a,b){
-  const dx=b.x-a.x,dy=b.y-a.y
-  const steps=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))*scale*2)
-  for(let i=1;i<=steps;i++)if(!open(a.x+dx*i/steps,a.y+dy*i/steps))return false
+  if(!Number.isFinite(a.x+a.y+b.x+b.y)||!open(b.x,b.y))return false
+  const x=a.x*scale,y=a.y*scale
+  let col=Math.floor(x),row=Math.floor(y)
+  const endX=Math.floor(b.x*scale),endY=Math.floor(b.y*scale)
+  const sx=Math.sign(endX-col),sy=Math.sign(endY-row)
+  const dx=Math.abs(b.x*scale-x),dy=Math.abs(b.y*scale-y)
+  let tx=sx>0?col+1-x:x-col,ty=sy>0?row+1-y:y-row
+  while(col!==endX||row!==endY){
+    const crossX=col!==endX&&(row===endY||tx*dy<=ty*dx)
+    const crossY=row!==endY&&(col===endX||ty*dx<=tx*dy)
+    const cell=row*side+col
+    if(crossX&&!free[cell+sx]||crossY&&!free[cell+sy*side])return false
+    if(crossX){col+=sx;tx++}
+    if(crossY){row+=sy;ty++}
+    if(crossX&&crossY&&!free[row*side+col])return false
+  }
   return true
 }
 
