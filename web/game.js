@@ -386,12 +386,13 @@ export class Match{
     if(order.stuck>.5)this.input.order=null
   }
   stopAttacks(){
+    this.input.bufferedAttack=null
     this.input.autoStopped=true
     this.player.lastStrike=null
     this.input.order=this.input.focus=null
     this.lockHero(null)
   }
-  playerActions(dt){
+  playerActions(dt,pressed,buffer){
     const u=this.player,input=this.input,t=this.time
     const moving=input.move.x||input.move.y
     if(input.precision){
@@ -402,10 +403,29 @@ export class Match{
     if(input.order)return this.followOrder(dt)
     if(moving)this.walk(u,input.move,dt)
     const range=attackRange(u,t)
+    // Only a new press can reserve a swing. A held button continues to
+    // use normal targeting, and releasing it never schedules another hit.
+    if(buffer&&!pressed&&(!input.attack||input.attackMode===buffer.mode)&&
+       !input.aiming&&!input.preview&&!u.recall&&input.lock===buffer.lock&&
+       buffer.until>=t&&buffer.life===buffer.target.life&&
+       dist(u,buffer.target)<=range&&this.canFocus(buffer.target)){
+      input.focus=buffer.target
+      if(Math.max(u.next,u.busy)>t)input.bufferedAttack=buffer
+      else this.attack(u,input.focus)
+      return
+    }
     if(input.attack){
       input.autoStopped=false
       input.focus=this.attackTarget(range)
-      if(input.focus)return this.attack(u,input.focus)
+      if(input.focus){
+        const ready=Math.max(u.next,u.busy)
+        if(pressed&&!input.aiming&&!input.preview&&ready>t&&ready<=t+.15){
+          input.bufferedAttack={target:input.focus,life:input.focus.life,lock:input.lock,
+            mode:input.attackMode,until:t+.15+dt}
+          return
+        }
+        return this.attack(u,input.focus)
+      }
       // A held attack can close a short gap. Steering and aiming always win.
       const gap=this.settings.chase==='close'?2:this.settings.chase==='long'?5:0
       if(!gap||moving||input.aiming||input.preview)return
@@ -1436,6 +1456,10 @@ export class Match{
     this.walkTo(u,path[u.step],dt)
   }
   tick(dt){
+    // A tick skipped due to death, crowd control or a channel drops the request.
+    const {attackPressed,bufferedAttack}=this.input
+    this.input.attackPressed=false
+    this.input.bufferedAttack=null
     this.input.focus=null
     const recent=this.player.lastStrike
     if(recent&&(recent.until<=this.time||!this.player.hp||recent.life!==recent.target.life||
@@ -1681,7 +1705,7 @@ export class Match{
       if(u!==this.player&&u.common==='cleanse')purifyBot(this,u)
       if(u.fearUntil>t)flee(u,t,dt)
       if(t<u.stun&&(u===this.player||u.hero?.id!==129))continue
-      if(u===this.player)this.playerActions(dt)
+      if(u===this.player)this.playerActions(dt,attackPressed,bufferedAttack)
       else this.bot(u,dt)
     }
     portalTick(this)

@@ -187,6 +187,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   })
   let previewSlot,dragTarget=null,gesture=null
   function releaseSkill(i,aim,target=dragTarget){
+    g.input.bufferedAttack=null
     if(i===3)g.useCommon(p,target&&common==='smite'?{smiteUnit:target}:aim)
     else g.cast(p,i,aim,target)
   }
@@ -197,6 +198,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     castHint(i)
   }
   function startPreview(i){
+    g.input.bufferedAttack=null
     previewSlot=i
     $('#keys').classList.add('casting')
     if(chargedSkill(pick.id,i))beginCharge(g,p)
@@ -231,6 +233,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(!keepRoute||!g.input.order?.goal)g.input.order=null
     g.input.hover=null
     held.clear();attackPointers.clear();g.input.camera=mapOwner=pendingAttack=mouseAim=null
+    g.input.bufferedAttack=null
     g.input.attack=false;g.input.move={x:0,y:0}
     resetStick()
   }
@@ -865,7 +868,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     g.input.attack=!!mode
     g.input.aiming=aimOwner!=null
-    while(acc>=1/30){g.tick(1/30);pendingAttack=null;acc-=1/30}
+    while(acc>=1/30){
+      g.input.attackPressed=!!pendingAttack&&pendingAttack===mode
+      g.tick(1/30)
+      pendingAttack=null
+      acc-=1/30
+    }
     if(p.recall>g.time&&!p.nimbus&&!recallAudio){
       recallAudio=new AbortController()
       sound('recall',.35,recallAudio.signal,Math.max(0,recallDuration-(p.recall-g.time)))
