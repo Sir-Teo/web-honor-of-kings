@@ -1,3 +1,4 @@
+import {walkGround} from './locomotion.js'
 import {rangedShot,releaseRanged} from './ranged.js'
 import {prepareMelee,meleeReady} from './melee.js'
 import {monsterContact} from './monster-motion.js'
@@ -1042,9 +1043,10 @@ export class Match{
   walk(u,v,dt){
     if(!v||(!v.x&&!v.y))return
     if(u.lightningDash||u.dianMotion||u.tempestDash||u.strike||u.leap)return
-    u.moving=true;u.face=v;endRecall(u)
+    u.face=v;endRecall(u)
     const t=this.time
     if(u.rising>t){
+      u.moving=true
       Object.assign(u,shift(u,v,dt*u.speed*1.3))
       if(open(u.x,u.y))u.landing=pos(u)
       return
@@ -1062,7 +1064,7 @@ export class Match{
     const slow=(u.cinderSlow>t?1-u.cinderRate:1)*(u.dianSlow>t?1-u.dianRate:1)*(u.brandSlow>t?1-u.brandPenalty:1)*(u.daggerSlow>t?1-.45*(u.daggerSlow-t):1)*(u.mechSlow>t?1-u.mechRate:1)*(u.hammerSlow>t?1-u.hammerRate:1)*(u.lapseSlow>t?.1:u.timeSlow>t?1-u.timeRate:1)*(u.halberdSlow>t?1-u.halberdRate:1)*(1-frostPenalty(u,t))*(1-ordnance)*(u.mirrorUntil>t?1-u.mirrorRate:1)*(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
       (u.chill>t?1-.15*u.chillStacks:1)*(u.slow>t?.55:1)
     const movement=(sprint?(1+slow)/2:slow)*(u.slow>t?1:u.breeze>t?1.25:1)
-    travel(u,v,dt*(u.speed+(timeSpeed(u,t)+wingSpeed(u,t))/50)*speed*movement*(u.rush>t?1+.2*(u.rush-t):1)*hymnSpeed(u,t)*(u.healSpeed>t?1.15:1))
+    walkGround(u,v,dt*(u.speed+(timeSpeed(u,t)+wingSpeed(u,t))/50)*speed*movement*(u.rush>t?1+.2*(u.rush-t):1)*hymnSpeed(u,t)*(u.healSpeed>t?1.15:1))
   }
   golem(u,dt){
     const t=this.time

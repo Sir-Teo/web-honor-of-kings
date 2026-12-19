@@ -2,7 +2,7 @@ import {blockSkill} from './wukong.js'
 import {shape,burst,burstAngle} from './aim.js'
 import {refreshGear} from './equipment.js'
 import {disable} from './rewards.js'
-import {travel} from './nav.js'
+import {walkGround} from './locomotion.js'
 
 export const formationInterval=.5,formationPulses=5
 const structure=e=>e.kind==='tower'||e.kind==='base'
@@ -27,9 +27,8 @@ export function clearDread(u){
 
 export function flee(u,t,dt){
   if(!(u.fearUntil>t)||u.indomitable>t||u.launchedUntil>t||u.frozen>t||u.petrifiedUntil>t)return
-  u.moving=true
   u.face=u.fleeDir
-  travel(u,u.face,u.speed*dt)
+  walkGround(u,u.face,u.speed*dt)
 }
 
 export function scatter(g,u){

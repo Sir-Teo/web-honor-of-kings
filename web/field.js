@@ -1,3 +1,4 @@
+import {groundRun,runSeconds} from './locomotion.js'
 import {divineEffects} from './divine-effects.js'
 import {rangedEffects} from './ranged-effects.js'
 import {rangedHeight} from './ranged.js'
@@ -563,6 +564,10 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
             }
           }
           const clip=(legacy?m.legacyClips:m.clips)[a]
+          if(groundRun(u,a,legacy)){
+            elapsed=runSeconds(u)
+            m.rotation.y=u.runYaw??m.rotation.y
+          }
           if(u.hero&&u.attackAt!=null&&(m.legacyClips&&thunderClips.includes(a)||/^Atk[123](_Suit)?$/.test(a)||m.blades&&a.startsWith('Spell2_1'))){
             const fraction=(t-u.attackAt)/Math.max(.01,u.busy-u.attackAt)
             elapsed=Math.min(.999,fraction)*(clip.rows.length-1)/clip.rate
