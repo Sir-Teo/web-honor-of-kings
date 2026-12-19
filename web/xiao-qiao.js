@@ -1,6 +1,9 @@
 import {controlDuration} from './boots.js'
 import {shape} from './aim.js'
 
+// Prop1 swings forward at frame 12 of the 30 fps Spell1 clip.
+export const fanRelease=12/30,fanSpeed=36
+
 export function qiaoDamage(u,i){
   const rank=u.ranks[i]-1,magic=u.magic||0
   return [585+50*rank+.8*magic,300+40*rank+.5*magic,400+100*rank+magic][i]
@@ -17,8 +20,7 @@ export function stormTargets(g,u,hits){
 export function castQiao(g,u,i,{v,range,shift,hit}){
   const spec=shape(u.hero,i),power=qiaoDamage(u,i)
   if(!i){
-    // Prop1 swings forward at frame 12 of the 30 fps Spell1 clip.
-    u.fan={release:g.time+12/30,dx:v.x,dy:v.y,left:spec.reach,width:spec.width,
+    u.fan={release:g.time+fanRelease,dx:v.x,dy:v.y,left:spec.reach,width:spec.width,
       seen:new Set(),hits:0,hit,power}
     return
   }
@@ -72,7 +74,7 @@ export function advanceFan(g,u,dt){
   const f=u.fan
   if(g.time<f.release)return
   if(f.x==null){f.x=u.x;f.y=u.y}
-  let travel=Math.min(dt,g.time-f.release)*36
+  let travel=Math.min(dt,g.time-f.release)*fanSpeed
   if(f.left>0){
     const step=Math.min(f.left,travel)
     sweep(g,u,f,step)

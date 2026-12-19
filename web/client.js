@@ -1,3 +1,5 @@
+import {previewFan} from './qiao-effects.js'
+import {splitFan} from './fan.js'
 import {previewShields} from './arthur-effects.js'
 import {yingFraming} from './ying-motion.js'
 import {restClips,variedPose} from './locomotion.js'
@@ -244,6 +246,7 @@ function draft(library=false){
       })
     }
     if(pick.id===153)fadeBody(model,1-.64*Math.max(0,Math.min(1,(now-shadowAt)/1500,(4300+shadowAt-now)/500)))
+    model.showFan?.(preview&&preview===model.fanClip?t:-1,aspect)
     if(model.shields){
       model.shields.visible=whirl>=0&&whirl<5
       if(model.shields.visible){
@@ -323,6 +326,7 @@ function draft(library=false){
         followUps=follow.length?follow:null
         leapClip=(h.id===129||h.id===123)&&i===2?clip:null
         preview=clip;played=performance.now()
+        if(h.id===106&&model&&i===0)model.fanClip=clip
         if(h.id===166&&model&&i===1)model.whirlAt=played
         legacyPreview=legacy
         if(!suit&&!legacy)armorAt=i!==2?Infinity:h.id===193?played+1000:h.id===537?played+1500:h.id===110?played+430:Infinity
@@ -344,6 +348,9 @@ function draft(library=false){
       model.scale.multiplyScalar(h.id===110?.81:h.id===537?.96:h.id===112?1.6:h.id===114?.91:h.id===123?.99:h.id===142?1.25:h.id===105?1.06:1.12)
       lightBody(model,settings.quality)
       scene.add(model)
+      if(h.id===106){
+        previewFan(body,splitFan(body)).then(draw=>{body.showFan=draw}).catch(console.warn)
+      }
       if(h.id===166){
         body.whirlAt=Infinity
         previewShields(body).then(group=>{body.shields=group}).catch(console.warn)

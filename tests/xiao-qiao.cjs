@@ -12,6 +12,13 @@ async function run(){
       p.setDefaultTimeout(15000)
       const press=s=>hasTouch?p.tap(s):p.click(s)
       const cast=i=>hasTouch?press('.spell.s'+i):p.keyboard.press('qer'[i])
+      await p.route('**/client.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text())
+          .replace('let t=(now-played)/1000','let t=(now-played)/1000;if(window.freezeFan&&model.fanClip)t=Math.min(.7,t)')
+          .replace('renderer.render(scene,camera)','window.previewModel=model;renderer.render(scene,camera)')
+        await route.fulfill({response,body})
+      })
       await p.route('**/field.js',async route=>{
         const response=await route.fetch()
         const body=(await response.text()).replace('renderer.render(scene,camera)','window.mesh=name=>scene.getObjectByName(name);renderer.render(scene,camera)')
@@ -20,6 +27,13 @@ async function run(){
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await press('.roster button:has-text("Xiao Qiao")')
+      await p.waitForFunction(()=>window.previewModel?.showFan)
+      await p.evaluate(()=>window.freezeFan=true)
+      await press('.skills button[title="Blossoming Fan"]')
+      await p.waitForFunction(()=>previewModel.getObjectByName('sanzi_xjj_01')?.visible)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/showfan'+width+'.jpg'})
+      await p.evaluate(()=>window.freezeFan=false)
+      await p.waitForFunction(()=>!previewModel.getObjectByName('sanzi_xjj_01').visible)
       await p.evaluate(async()=>{
         const {BufferGeometry}=await import('./lib/three.module.min.js')
         const setRange=BufferGeometry.prototype.setDrawRange

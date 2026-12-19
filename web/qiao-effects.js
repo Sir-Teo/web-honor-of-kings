@@ -1,3 +1,4 @@
+import {fanRelease,fanSpeed} from './xiao-qiao.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
@@ -62,5 +63,31 @@ export async function qiaoEffects(scene,game){
       }
     }
     for(const pool of Object.values(pools))pool.finish()
+  }
+}
+
+// The hero viewer has no world target. Keep the fan inside the stage and
+// blend its position with the animated hand at launch and catch.
+export async function previewFan(body,release){
+  const [data,map]=await Promise.all([
+    fetch('assets/xiao-qiao.json').then(r=>r.json()),
+    new T.TextureLoader().loadAsync('assets/blossoming-fan.png')
+  ])
+  const pool=effectPool(body,data.fan,map,{transparent:false,depthWrite:true})
+  const hand=body.getObjectByName('Bip001 Prop1'),point=new T.Vector3()
+  return (time,aspect)=>{
+    const elapsed=time-fanRelease,progress=elapsed*fanSpeed/(2*shape({id:106},0).reach)
+    const flying=progress>=0&&progress<1
+    release(flying)
+    if(flying){
+      const fan=pool.take(),arc=Math.sin(progress*Math.PI)
+      const reach=Math.min(1.05,aspect*.84)
+      body.worldToLocal(hand.getWorldPosition(point))
+      fan.position.set(reach*Math.sin(progress*2*Math.PI),1.5+.4*arc,1.2*arc)
+      fan.position.lerp(point,Math.max(0,1-arc*3))
+      fan.rotation.set(.85,elapsed*22,.2)
+      fan.scale.setScalar(Math.min(.68,aspect*.56))
+    }
+    pool.finish()
   }
 }
