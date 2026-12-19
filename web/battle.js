@@ -1,7 +1,7 @@
 import {statusStrip} from './status-ui.js'
 import {spiritDestination} from './vision-spirit.js'
 import {endBanner,endingImages,bannerStart} from './end-banner.js'
-import {resultCall} from './battle-audio.js'
+import {resultCall,battleCalls} from './battle-audio.js'
 import {gankPing} from './signals.js'
 import {skillTip} from './skill-tip.js'
 import {practicePanel,updatePracticeDps} from './practice-ui.js'
@@ -11,7 +11,6 @@ import {maxRank,maxLevel} from './skill-order.js'
 import {matchKeys,actionKey,castMode,chargedSkill,mapSkill} from './match-keys.js'
 import {dashGuide,collisionPoint} from './dash.js'
 import {controlLock,castLockHint} from './control.js'
-import {speaker} from './voices.js'
 import {precisionControl} from './precision.js'
 import {voteDuration} from './surrender.js'
 import {riverPing} from './river-team.js'
@@ -171,7 +170,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   if(signal.aborted){view.dispose();return}
   $('.loading').remove();paused=false;last=performance.now()
-  g.onVoice=speaker(pick.id,settings)
+  const radio=battleCalls(g)
+  signal.addEventListener('abort',radio.stop,{once:true})
+  g.onVoice=radio.hero
   function startPlaying(){
     if(settings.keepAwake&&!document.hidden)awake.start()
     if(!started){
@@ -370,6 +371,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function pauseMatch(){
     paused=true
     awake.stop()
+    radio.stop()
     clear()
     stopSounds()
   }
@@ -1219,6 +1221,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(!opening)mini.title=''
     }
     calls.draw()
+    radio.update()
     announce()
     if(desktop())updateVitals()
     updateScore()

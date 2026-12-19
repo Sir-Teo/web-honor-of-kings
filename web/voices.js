@@ -22,11 +22,12 @@ export function lineFor(id,event){
 // One speaker per screen, including while the audio is being fetched.
 export function speaker(id,settings,play=sound){
   let active
-  return async event=>{
+  function stop(){active?.controller.abort();active=null}
+  async function say(event){
     if(!settings.sound||!settings.voices)return
     const line=lineFor(id,event)
     if(!line){
-      if(event==='death'){active?.controller.abort();active=null}
+      if(event==='death')stop()
       return
     }
     const rank=priority[line]||1
@@ -38,4 +39,6 @@ export function speaker(id,settings,play=sound){
     if(!node)release()
     else node.addEventListener('ended',release,{once:true})
   }
+  say.stop=stop
+  return say
 }

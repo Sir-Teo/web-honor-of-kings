@@ -111,6 +111,7 @@ export function sendSignal(g,type,point){
   const fallback=type==='retreat'||type==='caution'
   const call={x:bound(point.x),y:bound(point.y),type,at:g.time,ready:g.time+1,
     until:g.time+(type==='retreat'?4:type==='caution'?2:7)}
+  if(point===g.player&&!auto)call.local=true
   if(waveTarget){
     call.waveTarget=waveTarget
     call.label=auto.label
