@@ -199,7 +199,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         surfaces[key]=await tex('control-'+key)
       }),
       ...[...waveTypes.flatMap(type=>[type+0,type+1]),'vanguard','tempest'].map(prepareMinions),
-      landscape(scene,map,quality).then(update=>updateTerrain=update),
+      landscape(scene,map,quality,!!lighting).then(update=>updateTerrain=update),
       active.some(h=>h.id===537)&&echoEffects(scene,game).then(draw=>drawEcho=draw),
       active.some(h=>h.id===110||h.id===537)&&divineEffects(scene,game).then(draw=>drawDivine=draw),
       rangedEffects(scene,game,camera).then(draw=>drawRanged=draw),

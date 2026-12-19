@@ -47,23 +47,32 @@ export function shadowStage(scene,renderer,quality,preview=false){
   Object.assign(c,{left:-span/2,right:span/2,bottom:-span/2,top:span/2,near:.1,far:135})
   c.updateProjectionMatrix()
   sun.shadow.bias=-.00012
-  const material=new T.ShadowMaterial({color:0x08132c,opacity:preview?.54:.44,depthWrite:false})
-  const floor=new T.Mesh(new T.PlaneGeometry(span,span),material)
-  floor.rotation.x=-Math.PI/2
-  floor.receiveShadow=true
-  scene.add(sun,sun.target,floor)
+  scene.add(sun,sun.target)
+  // Only the hero showcase uses a flat stage. In battle the APK terrain
+  // receives shadows directly, including grass and raised stone platforms.
+  let floor
+  if(preview){
+    const material=new T.ShadowMaterial({color:0x08132c,opacity:.54,depthWrite:false})
+    floor=new T.Mesh(new T.PlaneGeometry(span,span),material)
+    floor.rotation.x=-Math.PI/2
+    floor.receiveShadow=true
+    scene.add(floor)
+  }
   const snap=n=>Math.round(n*size/span)*span/size
   function follow(x,z){
     x=snap(x);z=snap(z)
     sun.position.set(x-24,60,z+14)
     sun.target.position.set(x,0,z)
-    floor.position.set(x,preview?0:.025,z)
+    floor?.position.set(x,0,z)
   }
   follow(0,0)
   return {follow,dispose(){
-    scene.remove(sun,sun.target,floor)
+    scene.remove(sun,sun.target)
     sun.shadow.dispose()
-    floor.geometry.dispose()
-    material.dispose()
+    if(floor){
+      scene.remove(floor)
+      floor.geometry.dispose()
+      floor.material.dispose()
+    }
   }}
 }

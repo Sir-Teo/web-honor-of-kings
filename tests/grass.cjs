@@ -16,7 +16,9 @@ async function main(){
       const scene=new T.Scene(),camera=new T.OrthographicCamera(-4,4,4,-4,.1,50)
       camera.position.set(43,20,55)
       camera.lookAt(43,0,43)
-      const update=await landscape(scene,await surface('ground'),'standard')
+      const {shadowStage}=await import('./lighting.js')
+      shadowStage(scene,renderer,'standard').follow(43,43)
+      const update=await landscape(scene,await surface('ground'),'standard',true)
       const hero={x:43,y:43},hidden=new Set([hero]),clear=new Set()
       function frame(time,heroes=[],mask=clear,reduced=false){
         update(time,heroes,mask,()=>true,reduced)

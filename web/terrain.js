@@ -43,10 +43,30 @@ function interactiveGrass(material){
     }
   }
 }
-export async function landscape(scene,map,quality){
+// Keep the baked colors. Only apply the fraction of the directional light
+// blocked by live actors. The shadow map uses position with zero normal bias.
+function receiveShadows(material){
+  const compile=material.onBeforeCompile
+  material.onBeforeCompile=shader=>{
+    compile.call(material,shader)
+    shader.vertexShader=shader.vertexShader.replace('#include <beginnormal_vertex>',
+      'vec3 objectNormal=vec3(0.0,1.0,0.0);')
+    shader.fragmentShader=shader.fragmentShader.replace('#include <shadowmap_pars_fragment>',`
+      #include <shadowmap_pars_fragment>
+      #include <shadowmask_pars_fragment>
+    `).replace('#include <opaque_fragment>',`
+      float occlusion=1.0-getShadowMask();
+      outgoingLight=diffuseColor.rgb*mix(vec3(1.0),vec3(0.43,0.48,0.59),occlusion);
+      #include <opaque_fragment>
+    `)
+  }
+}
+
+export async function landscape(scene,map,quality,shadows=false){
+  const Surface=shadows?T.MeshLambertMaterial:T.MeshBasicMaterial
   // Center_texA has black padding beyond the playable surface. Let the
   // underlying cliffs show through it instead of covering them with a quad.
-  const ground=new T.MeshBasicMaterial({map,side:T.DoubleSide})
+  const ground=new Surface({map,side:T.DoubleSide})
   ground.onBeforeCompile=shader=>{
     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>', `
       #include <map_fragment>
@@ -73,7 +93,7 @@ export async function landscape(scene,map,quality){
     if(key==='ground')return
     const image=await surface(key)
     image.wrapS=image.wrapT=T.RepeatWrapping
-    materials.set(key,new T.MeshBasicMaterial({map:image,side:T.DoubleSide,alphaTest:.4}))
+    materials.set(key,new Surface({map:image,side:T.DoubleSide,alphaTest:.4}))
   }))
   let offset=0,updateGrass
   for(const {key,count,indices,name} of batches){
@@ -97,8 +117,15 @@ export async function landscape(scene,map,quality){
     offset+=indices*2
     const m=new T.Mesh(geo,materials.get(key))
     if(quality!=='eco'&&name.includes('InteractiveGrass'))updateGrass=interactiveGrass(m.material)
+    m.receiveShadow=shadows
     m.name=name
     scene.add(m)
+  }
+  if(shadows)for(const [key,material] of materials){
+    receiveShadows(material)
+    // Keep the river and bending grass programs separate from static props.
+    const variant=key==='ground'?'river':batches.some(b=>b.key===key&&b.name.includes('InteractiveGrass'))?'grass':'prop'
+    material.customProgramCacheKey=()=>variant
   }
   if(offset!==bytes.byteLength)throw Error('Invalid terrain buffers')
   if(water)return (time,heroes,hidden,visible,reduced)=>{

@@ -36,10 +36,24 @@ function measure(renderer,scene,camera,actor){
   for(let i=0;i<lit.length;i+=4)if(Math.abs(triangles[i+1]-lit[i+1])>3)shading++
   let darker=0
   for(let i=0;i<lit.length;i+=4)if(clear[i+1]-lit[i+1]>5)darker++
+  // Lift the actor above the rock beside mid lane. Toggle just the prop
+  // receivers, leaving ground and caster unchanged between the two samples.
+  let rock=0
+  if(actor.visible&&renderer.shadowMap.enabled){
+    const props=scene.children.filter(m=>m.receiveShadow&&m.name.includes('Rock'))
+    const position=actor.position.clone()
+    actor.position.set(59,7,47.6)
+    const shaded=pixels()
+    for(const mesh of props)mesh.receiveShadow=false
+    const bare=pixels()
+    for(const mesh of props)mesh.receiveShadow=true
+    actor.position.copy(position)
+    for(let i=1;i<shaded.length;i+=4)if(bare[i]-shaded[i]>5)rock++
+  }
   const light=scene.children.find(m=>m.isDirectionalLight)
   const resolve=window.sampleShadow
   window.sampleShadow=null
-  resolve({visible:actor.visible,shading,darker,enabled:renderer.shadowMap.enabled,size:light?.shadow.map?.width||0})
+  resolve({rock,visible:actor.visible,shading,darker,enabled:renderer.shadowMap.enabled,size:light?.shadow.map?.width||0})
 }
 async function main(){
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
@@ -81,10 +95,11 @@ async function main(){
       assert.equal(seen.size,{eco:0,standard:512,high:1024}[quality])
       assert.ok(quality==='eco'?seen.darker===0:seen.darker>8,JSON.stringify(seen))
       assert.ok(quality==='eco'?seen.shading===0:seen.shading>8,JSON.stringify(seen))
+      assert.ok(quality==='eco'?seen.rock===0:seen.rock>8,JSON.stringify(seen))
       assert.equal(hidden.shading,0)
       assert.equal(hidden.visible,false)
       assert.equal(hidden.darker,0)
-      console.log(quality,'normal shading pixels',seen.shading,'shadow pixels',seen.darker,'hidden',hidden.darker)
+      console.log(quality,'normal shading pixels',seen.shading,'shadow pixels',seen.darker,'rock',seen.rock,'hidden',hidden.darker)
       await p.close()
     }
   }finally{await browser.close()}
