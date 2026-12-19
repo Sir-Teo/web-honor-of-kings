@@ -1,3 +1,4 @@
+import {riverSurface} from './river-surface.js'
 import * as T from './lib/three.module.min.js'
 
 const folder='./assets/terrain/'
@@ -52,6 +53,7 @@ export async function landscape(scene,map,quality){
       if (max(max(diffuseColor.r, diffuseColor.g), diffuseColor.b) < 0.004) discard;
     `)
   }
+  const water=quality!=='eco'&&riverSurface(ground)
   // Center region bounds fitted to the scene's planar UV coordinates.
   const base=new T.Mesh(new T.PlaneGeometry(111.5/1.11,111.5/1.11),ground)
   base.rotation.x=-Math.PI/2
@@ -100,5 +102,8 @@ export async function landscape(scene,map,quality){
     scene.add(m)
   }
   if(offset!==bytes.byteLength)throw Error('Invalid terrain buffers')
-  return updateGrass
+  if(water)return (time,heroes,hidden,visible,reduced)=>{
+    updateGrass?.(time,heroes,hidden,visible,reduced)
+    water(time,heroes,hidden,visible,reduced)
+  }
 }
