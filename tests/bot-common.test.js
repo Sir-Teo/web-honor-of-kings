@@ -75,7 +75,7 @@ test('Flash avoids hostile warnings and tower range even while fleeing',()=>{
 
 test('a tower target can escape without an enemy hero nearby',()=>{
   const {g,u,enemy,act}=fight('flash')
-  const tower=g.defenses.find(d=>d.x===59&&d.y===41)
+  const tower=g.defenses.find(d=>d.team&&d.lane===1&&d.tier===3)
   Object.assign(u,{x:55,y:46,hp:u.max*.2})
   Object.assign(enemy,{x:90,y:10})
   tower.focus=u

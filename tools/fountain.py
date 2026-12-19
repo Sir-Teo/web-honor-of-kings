@@ -2,6 +2,7 @@
 from struct import unpack_from
 from math import atan2
 from scipy.spatial.transform import Rotation
+from lane_routes import export_lanes
 from export import UnityPy, json, out, source
 
 # SideA/B extend beyond the 100-unit navigation grid. Move each formation
@@ -42,8 +43,7 @@ def export_fountain():
         emitter = dict(x=round(50+tower.x/1.11,4), y=round(50-tower.z/1.11,4))
         teams.append(dict(x=x,y=y,slots=slots,emitter=emitter))
 
-        # Browser tower centers lie on the lane paths. Preserve each pickup's
-        # displacement from that tower, including the asymmetric side lanes.
+        # Preserve the displacement from each tower, including the asymmetric side lanes.
         group = nodes['Mst_5_BuXueHuaGroup_'+color]
         children = [objects[c.m_PathID].read() for c in group.m_Children]
         offsets = []
@@ -55,6 +55,7 @@ def export_fountain():
                                 yaw=round(2*atan2(q.y,q.w),6)))
         flowers.append(offsets)
     (out/'terrain').mkdir(exist_ok=True)
+    export_lanes(objects, transforms, nodes, name)
     (out/'terrain'/'dew.js').write_text(
         'export const dewOffsets='+json.dumps(flowers,separators=(',',':'))+'\n')
     (out/'terrain'/'fountain.js').write_text(

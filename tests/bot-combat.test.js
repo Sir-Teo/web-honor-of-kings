@@ -83,7 +83,7 @@ test('a jungler intercepts an invader then resumes the same camp after losing vi
 
 test('junglers avoid unsupported dives, then engage when an allied wave arrives',()=>{
   const {g,u,e,act}=duel(167,5.8)
-  const tower=g.defenses.find(t=>t.team&&t.x===59&&t.y===41)
+  const tower=g.defenses.find(t=>t.team&&t.lane===1&&t.tier===3)
   assert.ok(Math.hypot(u.x-tower.x,u.y-tower.y)>tower.range)
   assert.ok(Math.hypot(e.x-tower.x,e.y-tower.y)<tower.range)
   const camp=g.camps[0]
@@ -99,7 +99,7 @@ test('junglers avoid unsupported dives, then engage when an allied wave arrives'
 
 test('Wukong checks the space beyond a target outside the tower ring',()=>{
   const {g,u,e,act}=duel(167,5.8)
-  const tower=g.defenses.find(t=>t.team&&t.x===59&&t.y===41)
+  const tower=g.defenses.find(t=>t.team&&t.lane===1&&t.tier===3)
   u.x=46;e.x=51.8
   assert.ok(Math.hypot(e.x-tower.x,e.y-tower.y)>tower.range)
   act()
@@ -223,7 +223,7 @@ test('friendly warnings and a completed recall take priority over dodging',()=>{
 
 test('the dodge path skirts unsupported tower range even when the shortest exit crosses it',()=>{
   const {g,u,e}=duel(166)
-  const tower=g.defenses.find(d=>d.team&&d.x===59&&d.y===41)
+  const tower=g.defenses.find(d=>d.team&&d.lane===1&&d.tier===3)
   g.warn(e,{x:49,y:51},3.5,.85)
   for(let i=0;i<16;i++){
     evadeSpell(g,u,.05)

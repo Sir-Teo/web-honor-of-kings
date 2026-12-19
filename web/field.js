@@ -725,6 +725,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       const facing=u.claw?.face||u.mechSpin?.face||u.hurricane?.face||(u.volley?.end>t?u.volley.direction:u.face)
       if(!u.hero)m.rotation.y=Math.atan2(facing.x,facing.y)
       if(u.kind==='tower'){
+        // PVP_16 points the front of each static tower along local +X.
+        // Converting Unity Z to the screen's south axis reverses yaw.
+        m.rotation.y=-u.yaw
         const [tower,ruin]=m.children
         const age=u.hp?0:Math.max(0,t-(u.destroyedAt??t-.44))
         tower.visible=u.hp>0||age<.44

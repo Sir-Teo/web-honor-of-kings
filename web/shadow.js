@@ -1,10 +1,7 @@
 import {dist} from './kits.js'
 
-export const lanes=[
-  [[10,90],[5,75],[4,57],[4,31],[10,10],[30,4],[53,5],[75,5],[90,10]],
-  [[10,90],[19,81],[31,69],[41,59],[50,50],[59,41],[69,31],[81,19],[90,10]],
-  [[10,90],[25,95],[47,95],[73,95],[90,90],[96,69],[96,43],[95,25],[90,10]]
-].map(path=>path.map(([x,y])=>({x,y})))
+import {lanes} from './lane-routes.js'
+export {lanes}
 
 export const laneNames=['Clash','Mid','Farm']
 function segmentDistance(p,a,b){

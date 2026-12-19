@@ -118,8 +118,10 @@ export class Match{
     for(const team of [0,1]){
       this.add(team,'base',home(team),11000,430,11)
       lanes.forEach((path,lane)=>{
-        for(let tier=1;tier<=3;tier++)
-          Object.assign(this.add(team,'tower',path[team?8-tier:tier],[0,9500,8000,6500][tier],390,11),{lane,tier,shield:0,plates:0})
+        for(let tier=1;tier<=3;tier++){
+          const site=path[team?8-tier:tier]
+          Object.assign(this.add(team,'tower',site,[0,9500,8000,6500][tier],390,11),{lane,tier,yaw:site.yaw,shield:0,plates:0})
+        }
       })
       teams[team].forEach((hero,i)=>{
         const lane=laneFor[hero.lane]
