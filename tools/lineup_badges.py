@@ -14,3 +14,7 @@ def export_badges():
         export_sprite('HeroProficiency_Level_'+str(i),record,key,f'proficiency-{i}.png')
     export_sprite('PVPLoading_Img_BlueKuang2','513ec1b62379b7d0','c8197f8f1af20977','ribbon-blue.png')
     export_sprite('PVPLoading_Img_RedKuang2','6bc49b9359998227','01532b00b360b942','ribbon-red.png')
+    # The two RGBA pennants have the same dimensions. Color assignments
+    # follow the blue introductory and red maximum proficiency treatments.
+    export_sprite('HeroProficiency_Bg_Level_1_loading','5f85c205adee1700','32d57bd460446440','proficiency-loading.png')
+    export_sprite('HeroProficiency_Bg_Level_Max_loading','e577ac8097c10d23','2c1be081be663ef2','proficiency-loading-max.png')

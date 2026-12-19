@@ -12009,5 +12009,21 @@
     "key": "febab63aac635c9c",
     "sha256": "702494fa3d59c64039b172e7c202a5d1efc97fe38fd7edacb44334b12f2089a0",
     "match": "visual"
+  },
+  "HeroProficiency_Bg_Level_1_loading": {
+    "key": "5f85c205adee1700",
+    "sha256": "6536d768cb71c860e236b4f983fac45841ba2e760613d0e6e678492f4f2fb9c5"
+  },
+  "proficiency-loading.png": {
+    "key": "32d57bd460446440",
+    "sha256": "b4936d4aab8ca1506b98075c532ec7e35e88fae1c8ae79e926945a2de4f4df3a"
+  },
+  "HeroProficiency_Bg_Level_Max_loading": {
+    "key": "e577ac8097c10d23",
+    "sha256": "d941a5130b94d1349e42e391514bdc23ee00d186a76bb5e88e421b8ddde769cd"
+  },
+  "proficiency-loading-max.png": {
+    "key": "2c1be081be663ef2",
+    "sha256": "97dbe072d903eef1319058b4ddb289340398b228cb6cad963b949b8e6332770f"
   }
 }
