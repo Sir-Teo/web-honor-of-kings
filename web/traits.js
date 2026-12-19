@@ -1,3 +1,4 @@
+import {rangedShot} from './ranged.js'
 import {dist} from './kits.js'
 
 export const windSpeed=(rank)=>.1+.025*rank
@@ -44,9 +45,7 @@ export function dryadAttack(g,u,v){
   u.nextBolt=0
   const damage=boltPower(u)
   const life=v.life
-  g.later(u,.1,()=>{
-    if(v.hp&&v.life===life)g.shots.push({u,v,life,x:u.x,y:u.y,speed:30,damage,secondary:true,dryad:true})
-  })
+  g.shots.push(rangedShot({u,v,life,x:u.x,y:u.y,speed:30,damage,secondary:true,dryad:true},.05))
 }
 export function dryadHit(g,u,v){
   if(!v.hp||v.indomitable>g.time||v.boss)return

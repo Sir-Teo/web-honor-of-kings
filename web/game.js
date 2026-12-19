@@ -1,3 +1,4 @@
+import {rangedShot,releaseRanged} from './ranged.js'
 import {prepareMelee,meleeReady} from './melee.js'
 import {monsterContact} from './monster-motion.js'
 import {skillCooldown} from './skill-cooldown.js'
@@ -696,7 +697,7 @@ export class Match{
     if(u.hero?.id===152){
       u.hits=(u.hits||0)+1
       if(u.hits%3===0){
-        for(let n=0;n<3;n++)this.shots.push({u,v,life:v.life,...pos(u),speed:32-n*5,damage:iceDamage(u,60,.12),ice:true,offset:n-1})
+        for(let n=0;n<3;n++)this.shots.push(rangedShot({u,v,life:v.life,...pos(u),speed:32-n*5,damage:iceDamage(u,60,.12),ice:true,offset:n-1}))
         return
       }
     }
@@ -730,7 +731,8 @@ export class Match{
     if(cleave)beginCleave(this,u,v,shot)
     else if(u.tempestDash)u.tempestDash.shot=shot
     else{
-      if(u.hero)prepareMelee(shot)
+      if(u.hero&&u.hero.range>4)rangedShot(shot)
+      else if(u.hero)prepareMelee(shot)
       this.shots.push(shot)
     }
   }
@@ -1282,8 +1284,8 @@ export class Match{
     if(this.sunArrows.length)this.sunArrows=this.sunArrows.filter(a=>advanceSun(this,a,dt))
     for(const s of this.shots){
       if(s.meleeAt!=null&&!meleeReady(s,t))continue
-      const flight=s.laneType?releaseShot(this,s,dt):dt
-      if(s.done||s.u.windup===s)continue
+      const flight=s.launch?releaseRanged(s,t,dt):s.laneType?releaseShot(this,s,dt):dt
+      if(s.done||s.launch||s.u.windup===s)continue
       if(!alive(s.v)||s.v.life!==s.life){s.done=true;continue}
       if(s.meleeAt!=null||dist(s,s.v)<=s.speed*flight){
         const v=s.v

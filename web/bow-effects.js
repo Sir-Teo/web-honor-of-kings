@@ -1,3 +1,4 @@
+import {rangedHeight} from './ranged.js'
 import {afterglow} from './aim.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
@@ -34,13 +35,13 @@ export async function bowEffects(scene,game){
   return visible=>{
     const team=game.player.team
     for(const shot of game.shots){
-      if(!shot.bow||!visible(shot)||!inSight(game,shot,team))continue
+      if(shot.launch||!shot.bow||!visible(shot)||!inSight(game,shot,team))continue
       const dx=shot.v.x-shot.x,dy=shot.v.y-shot.y,d=Math.hypot(dx,dy)||1
       const yaw=Math.atan2(dx,dy),size=shot.secondary?.76:1
       const count=shot.enhanced?1:0
       for(let i=-count;i<=count;i++){
         const spread=i*Math.min(.62*size,d*.24)
-        const x=shot.x-dy/d*spread,z=shot.y+dx/d*spread,y=1.4+spread*.32
+        const x=shot.x-dy/d*spread,z=shot.y+dx/d*spread,y=rangedHeight(shot)+spread*.32
         const arrow=arrows.take()
         arrow.position.set(x,y,z)
         arrow.rotation.y=yaw

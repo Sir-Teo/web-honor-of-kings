@@ -1,0 +1,62 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {rangedHeight} from '../web/ranged.js'
+
+function scene(id){
+  const g=new Match(heroes.find(h=>h.id===id)),u=g.player
+  g.wave=Infinity;g.bot=g.defend=()=>{}
+  g.sample=()=>false
+  Object.assign(u,{x:50,y:50})
+  const v=g.add(1,'minion',{x:58,y:50},20000,1,1)
+  return {g,u,v}
+}
+
+test('25 firing motions use the APK sample timeline and spawn from the moving caster',()=>{
+  let count=0
+  for(const id of [142,169,174,106,109,152,112,184,118]){
+    const {g,u,v}=scene(id)
+    for(let n=1;n<=([169,112].includes(id)?2:3);n++){
+      if(id===169&&n===2)u.multi=10
+      g.attack(u,v)
+      assert.equal(u.action,'Atk'+n)
+      const shot=g.shots[0],{origin,at}=shot.launch
+      const {rows}=JSON.parse(readFileSync('web/assets/'+id+'-atk'+n+'.json'))
+      assert.equal(rows.length-1,origin[1])
+      assert.ok(Math.abs((at-g.time)/(u.busy-g.time)*(rows.length-1)-origin[0])<1e-6)
+      const hp=v.hp
+      g.tick(at-g.time-.001)
+      assert.ok(shot.launch)
+      u.x+=.5
+      g.tick(.002)
+      assert.equal(v.hp,hp)
+      assert.equal(shot.launch,null)
+      assert.ok(Math.abs(shot.x-u.x-origin[2])<=shot.speed*.001+.0001)
+      assert.ok(Math.abs(shot.y-u.y+origin[3])<=shot.speed*.001+.0001)
+      assert.ok(Math.abs(rangedHeight(shot)-origin[4])<.02)
+      g.tick(.45)
+      assert.ok(v.hp<hp)
+      assert.equal(g.shots.length,0)
+      g.time=u.next
+      count++
+    }
+  }
+  assert.equal(count,25)
+})
+
+test('stuns, deaths and respawns cancel pending volleys but never recall released projectiles',()=>{
+  for(const id of [169,174,152,109])for(const when of ['before','after'])for(const interrupt of [
+    u=>u.stun=1,u=>u.hp=0,u=>u.life++
+  ]){
+    const {g,u,v}=scene(id)
+    Object.assign(u,{hits:2,nextBolt:5,chastise:3,chastiseUntil:3,multi:5})
+    g.attack(u,v)
+    if(when==='after')g.tick(.14)
+    interrupt(u)
+    g.tick(.5)
+    assert.equal(v.hp<v.max,when==='after')
+    assert.equal(g.shots.length,0)
+  }
+})

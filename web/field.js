@@ -1,3 +1,4 @@
+import {rangedHeight} from './ranged.js'
 import {laneShots} from './lane-shots.js'
 import {overlordEffect} from './overlord-effect.js'
 import {garudaEffects} from './garuda-effects.js'
@@ -1055,7 +1056,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       ctx.restore()
     }
     for(const shot of game.shots){
-      if(shot.meleeAt!=null)continue
+      if(shot.launch||shot.meleeAt!=null)continue
       if(shot.laneType&&(drawLaneShots||shot.u.windup===shot))continue
       if(!inSight(game,shot,player.team))continue
       if(shot.laneType){
@@ -1087,7 +1088,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       }
       if(drawWinter&&shot.u.hero?.id===152)continue
       if(shot.ice&&snow){
-        const [x,y]=screen(shot,1.4)
+        const [x,y]=screen(shot,rangedHeight(shot))
         const dx=shot.v.x-shot.x,dy=(shot.v.y-shot.y)*aspect
         const size=Math.max(11,s*.84)
         ctx.save()
@@ -1100,15 +1101,15 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         continue
       }
       if(shot.yuBolt||shot.dryad||shot.u.hero?.id===174){
-        drawShaft(shot,shot.v.x-shot.x,shot.v.y-shot.y,s*(shot.yuBolt?1.2:shot.dryad?.65:.9))
+        drawShaft(shot,shot.v.x-shot.x,shot.v.y-shot.y,s*(shot.yuBolt?1.2:shot.dryad?.65:.9),false,rangedHeight(shot))
         continue
       }
       if(shot.bow){
         if(drawBow)continue
-        drawShaft(shot,shot.v.x-shot.x,shot.v.y-shot.y,s*(shot.secondary?.65:.95),shot.enhanced)
+        drawShaft(shot,shot.v.x-shot.x,shot.v.y-shot.y,s*(shot.secondary?.65:.95),shot.enhanced,rangedHeight(shot))
         continue
       }
-      ctx.beginPath();ctx.arc(...screen(shot,1.4),4,0,7);ctx.fillStyle=colors[shot.u.team]||"#ffd982";ctx.fill()
+      ctx.beginPath();ctx.arc(...screen(shot,rangedHeight(shot)),4,0,7);ctx.fillStyle=colors[shot.u.team]||"#ffd982";ctx.fill()
     }
     drawNumbers(ctx,game,screen,bars,w,h,s)
     if(player.oak){

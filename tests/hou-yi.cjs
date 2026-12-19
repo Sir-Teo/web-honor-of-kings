@@ -114,7 +114,7 @@ async function main(){
       await snap('strike')
       await p.evaluate(()=>{window.pausePhase=null;window.hold=false})
       await p.waitForFunction(()=>count('houyi_van_01')===0&&count('zhu_van_01')===0)
-      await p.evaluate(()=>{
+      await p.evaluate(async()=>{
         window.hold=true
         const u=game.player
         Object.assign(u,{chastise:3,chastiseUntil:game.time+3,next:0,busy:0})
@@ -122,7 +122,9 @@ async function main(){
         game.cast(u,0)
         u.busy=0
         game.attack(u,game.heroes[5])
+        const {releaseRanged}=await import('./ranged.js')
         for(const s of game.shots.filter(s=>s.bow)){
+          releaseRanged(s,s.launch.at,0)
           s.x=(u.x+s.v.x)/2;s.y=(u.y+s.v.y)/2
         }
       })

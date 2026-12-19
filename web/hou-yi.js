@@ -1,3 +1,4 @@
+import {rangedShot} from './ranged.js'
 import {afterglow} from './aim.js'
 import {intercept} from './projectiles.js'
 import {dist} from './kits.js'
@@ -25,8 +26,8 @@ export function bowAttack(g,u,target,power,critical=false){
   }
   for(const v of targets){
     // One attack roll and one impact per target. The three shafts travel together.
-    g.shots.push({u,v,life:v.life,x:u.x,y:u.y,speed:32,bow:true,volley,enhanced,
-      sourceLife:u.life,critical,secondary:v!==target,damage:bowPower(power,enhanced)*(v===target?1:.5)})
+    g.shots.push(rangedShot({u,v,life:v.life,x:u.x,y:u.y,speed:32,bow:true,volley,enhanced,
+      sourceLife:u.life,critical,secondary:v!==target,damage:bowPower(power,enhanced)*(v===target?1:.5)}))
   }
 }
 
