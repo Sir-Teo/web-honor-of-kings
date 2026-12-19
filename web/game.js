@@ -1,4 +1,4 @@
-import {contact,skillContact} from './impact-audio.js'
+import {acoustics,contact,skillContact} from './impact-audio.js'
 import {recordLoss} from './health-loss.js'
 import {primedAttack,rotation,inPosition,jungleThreat} from './bot-combat.js'
 import {breakStealth,traceTick,tempestBonus,damageTaken,gearHit} from './item-effects.js'
@@ -427,8 +427,8 @@ export class Match{
   }
   cue(u,key){
     if(!this.onSound)return
-    const volume=u===this.player?1:.55*Math.max(0,1-dist(u,this.player)/18)
-    if(volume>0)this.onSound(key,volume)
+    const mix=acoustics(this,u)
+    if(mix)this.onSound(key,mix.volume*(u===this.player?1:.55),mix.pan)
   }
   sample(list){
     this.seed=(Math.imul(this.seed,1664525)+1013904223)>>>0

@@ -1,3 +1,21 @@
+import {inSight} from './vision.js'
+
+// Visibility belongs to the team even when the camera is following an ally.
+// Keep the player's own feedback centered during a map drag.
+export function acoustics(g,source){
+  const player=g.player
+  if(source===player)return {volume:1,pan:0}
+  if(source.team!==player.team){
+    if(source.hero?g.concealed(source,player.team):!inSight(g,source,player.team))return
+  }
+  const listener=g.audioView||player
+  const dx=source.x-listener.x,dy=source.y-listener.y
+  const volume=1-Math.hypot(dx,dy)/18
+  if(volume<=0)return
+  const pan=Math.max(-.85,Math.min(.85,dx/(listener.halfWidth||18)))
+  return {volume,pan}
+}
+
 // Wwise events matched to individual parts of the same cast.
 export function skillContact(id,slot,repeat,age,stun){
   if(id===538){
@@ -15,14 +33,14 @@ export function skillContact(id,slot,repeat,age,stun){
 }
 
 export function contact(g,target,key){
-  if(!key||!g.onSound||g.concealed(target,g.player.team))return
+  if(!key||!g.onSound)return
   // Collapse a group strike into one contact. Throttle sustained beams
   // separately from the browser's general voice limit.
   const recent=g.lastContact??=new Map()
   const delay=key==='142-beam'?.45:key==='142-flame'||key==='538-star'?.35:.14
   if(g.time-(recent.get(key)??-Infinity)<delay)return
-  const volume=target===g.player?1:Math.max(0,1-Math.hypot(target.x-g.player.x,target.y-g.player.y)/18)
-  if(!volume)return
+  const mix=acoustics(g,target)
+  if(!mix)return
   recent.set(key,g.time)
-  g.onSound(key,volume*.62)
+  g.onSound(key,mix.volume*.62,mix.pan)
 }

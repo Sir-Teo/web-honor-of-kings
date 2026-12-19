@@ -150,3 +150,38 @@ test('a shielded contact plays an impact even when no HP is lost',()=>{
   assert.ok(e.shield<5000)
   assert.deepEqual(cues,['538-0','538-cut','538-return'])
 })
+
+test('enemy sounds respect brush, active scouting, stealth and fog even under the camera',()=>{
+  const {g,u,e,cues}=encounter(166)
+  Object.assign(u,{x:46,y:46})
+  Object.assign(e,{x:43,y:43})
+  g.cue(e,'in grass')
+  g.scout(u,e,2,1)
+  g.cue(e,'scouted')
+  e.hiddenUntil=1
+  g.cue(e,'stealth')
+  g.time=1
+  g.cue(e,'expired')
+  g.audioView={x:50,y:50,halfWidth:12}
+  Object.assign(u,{x:5,y:95})
+  Object.assign(e,{x:50,y:50})
+  g.cue(e,'fog')
+  g.cue({x:50,y:50},'blind blast')
+  assert.deepEqual(cues,['scouted'])
+})
+
+test('panning to a teammate moves the listener while personal cues remain centered',()=>{
+  const cues=[]
+  const g=new Match(heroes[0],{},(...cue)=>cues.push(cue))
+  const ally=g.heroes[1]
+  Object.assign(ally,{x:45,y:50})
+  g.cue(ally,'distant')
+  g.audioView={x:50,y:50,halfWidth:10}
+  g.cue(ally,'left')
+  ally.x=55
+  g.cue(ally,'right')
+  g.cue(g.player,'self')
+  assert.deepEqual(cues.map(([key,,pan])=>[key,pan]),[['left',-.5],['right',.5],['self',0]])
+  assert.equal(cues[0][1],cues[1][1])
+  assert.equal(cues[2][1],1)
+})

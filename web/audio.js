@@ -21,7 +21,7 @@ export function soundEnabled(value){
   enabled=value
   if(!enabled)stopSounds()
 }
-export async function sound(key,volume=.35,signal,offset=0,sync=false){
+export async function sound(key,volume=.35,signal,offset=0,sync=false,pan=0){
   if(!enabled||!context||document.hidden)return
   const now=performance.now()
   if(now-(last.get(key)??-Infinity)<120)return
@@ -42,7 +42,12 @@ export async function sound(key,volume=.35,signal,offset=0,sync=false){
     const node=context.createBufferSource(),gain=context.createGain()
     gain.gain.value=volume
     node.buffer=buffer
-    node.connect(gain).connect(context.destination)
+    const stereo=pan&&context.createStereoPanner?context.createStereoPanner():null
+    node.connect(gain)
+    if(stereo){
+      stereo.pan.value=pan
+      gain.connect(stereo).connect(context.destination)
+    }else gain.connect(context.destination)
     if(playing.size>=8){
       const oldest=playing.values().next().value
       oldest.stop();playing.delete(oldest)
@@ -52,7 +57,7 @@ export async function sound(key,volume=.35,signal,offset=0,sync=false){
     signal?.addEventListener('abort',stop,{once:true})
     node.onended=()=>{
       signal?.removeEventListener('abort',stop)
-      playing.delete(node);node.disconnect();gain.disconnect()
+      playing.delete(node);node.disconnect();gain.disconnect();stereo?.disconnect()
     }
     node.start(0,offset)
     return node

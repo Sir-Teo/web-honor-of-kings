@@ -417,6 +417,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     const pointer=mouse&&groundDelta(mouse[0]-w/2,mouse[1]-h/2)
     const center=rig.frame(player,game.input,viewport,dt,assist,pointer)
     cx=center.x;cy=center.y
+    game.audioView={x:cx,y:cy,halfWidth:viewport.width/2}
   }
   function render(ending){
     const t=game.time

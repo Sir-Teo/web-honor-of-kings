@@ -37,9 +37,9 @@ import {field,crystalStart} from './field.js'
 import {art,skillIcon} from './heroes.js'
 
 export async function start(root,dialog,pick,leave,common,pool,home){
-  const g=new Match(pick,settings,(key,volume)=>{
+  const g=new Match(pick,settings,(key,volume,pan)=>{
     if(/^\d/.test(key)&&!(key.endsWith('-attack')?voiced.has(Number(key.split('-')[0])):skillAudio(Number(key.split('-')[0]))))return
-    sound(key,volume*.35)
+    sound(key,volume*.35,undefined,0,false,pan)
   },pool),p=g.player
   p.common=common
   const spell=commonSkills[common]

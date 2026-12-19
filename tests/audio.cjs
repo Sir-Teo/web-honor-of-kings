@@ -6,7 +6,13 @@ async function main(){
     const page=await browser.newPage({hasTouch:true})
     page.setDefaultTimeout(6500)
     await page.addInitScript(()=>{
-      window.played=[];window.stopped=0
+      window.played=[];window.stopped=0;window.panners=[]
+      const create=AudioContext.prototype.createStereoPanner
+      AudioContext.prototype.createStereoPanner=function(){
+        const node=create.call(this)
+        panners.push(node)
+        return node
+      }
       const p=AudioBufferSourceNode.prototype,start=p.start,stop=p.stop
       p.start=function(...args){window.played.push(this.buffer.duration);return start.apply(this,args)}
       p.stop=function(...args){window.stopped++;return stop.apply(this,args)}
@@ -30,8 +36,31 @@ async function main(){
     await page.check('[name=sound]')
     await page.tap('.settings .gold')
     await page.tap('#play')
+    await page.evaluate(async()=>{
+      const {Match}=await import('./game.js'),tick=Match.prototype.tick
+      Match.prototype.tick=function(dt){
+        window.game=this
+        this.bot=()=>{}
+        tick.call(this,dt)
+      }
+    })
     await page.tap('.confirm button')
     await page.waitForSelector('#score b')
+    await page.waitForFunction(()=>window.game?.audioView)
+    await page.evaluate(()=>{
+      const ally=game.heroes[1]
+      game.input.camera={x:50,y:50}
+      Object.assign(ally,{x:43,y:50})
+    })
+    await page.waitForFunction(()=>game.audioView.x===50)
+    await page.evaluate(()=>game.cue(game.heroes[1],'538-cut'))
+    await page.waitForFunction(()=>panners.some(node=>node.pan.value<-.25))
+    await page.evaluate(()=>{
+      game.heroes[1].x=57
+      game.cue(game.heroes[1],'538-return')
+    })
+    await page.waitForFunction(()=>panners.some(node=>node.pan.value>.25))
+    await page.evaluate(()=>game.input.camera=null)
     await page.tap('.spell.s0')
     await page.waitForFunction(()=>played.some(d=>Math.abs(d-1.85)<.02))
     const before=await page.evaluate(()=>stopped)
