@@ -7,6 +7,23 @@ import {soulMaps,soulShield} from './soul-shield.js'
 import {halberdTrails} from './halberd-trails.js'
 import {landing,slashContact,soulActive,soulDuration} from './lu-bu.js'
 
+// Practice allows mirror matches. Each visible cast needs its own transforms,
+// UV animation and skeleton. Keep the second instance only if casts overlap.
+function perCast(method,create){
+  const instances=[create(false)]
+  let used=0
+  return {
+    [method](...args){
+      if(used===instances.length)instances.push(create(true))
+      return instances[used++][method](...args)
+    },
+    finish(){
+      for(const instance of instances)instance.finish()
+      used=0
+    }
+  }
+}
+
 export async function halberdPools(scene){
   const loader=new T.TextureLoader()
   async function assets(){
@@ -21,8 +38,12 @@ export async function halberdPools(scene){
     assets(),motion('halberds','rise'),
     ...['halberds','arthur-trail','ember','soul-blast'].map(k=>loader.loadAsync('assets/'+k+'.png'))
   ])
-  const pools={arena:arenaPool(scene,data.arena,arena,clip),trails:halberdTrails(scene,data,trails),
-    shield:soulShield(scene,data,shield)}
+  const [orb,stream,mask]=shield
+  const pools={
+    arena:perCast('take',()=>arenaPool(scene,data.arena,arena,clip)),
+    trails:perCast('draw',copy=>halberdTrails(scene,data,copy?trails.map(map=>map.clone()):trails)),
+    shield:perCast('draw',copy=>soulShield(scene,data,[orb,copy?stream.clone():stream,mask]))
+  }
   for(const [name,map] of Object.entries({rim:trail,warning:trail,impact:glow,blade:trail,slash:glow,soul,swing:trail})){
     pools[name]=effectPool(scene,data[name],map,{blending:T.AdditiveBlending})
   }

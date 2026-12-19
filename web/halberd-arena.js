@@ -12,7 +12,7 @@ export function arenaFrame(age,duration,reduced=false){
   return raised+(lower-raised)*(age-rise)/(duration-rise-fall)
 }
 
-// The draft guarantees one Lu Bu. Both viewers can reuse a single skeleton.
+// Reuse this cast's skeleton when the next arena replaces it.
 export function arenaPool(scene,data,map,clip){
   map.colorSpace=T.SRGBColorSpace
   const arena=instantiate(data.nodes,data.parts,map)

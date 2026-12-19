@@ -12,8 +12,7 @@ export async function soulMaps(loader,{qiu_an,wind}){
   }))
 }
 
-// The roster admits one Lu Bu. The billboard and the rotating wind around
-// it can stay allocated between casts, including while the hero is hidden.
+// Reuse the billboard and its rotating wind layer between casts.
 export function soulShield(scene,{shield,souls},[orb,stream,mask]){
   const {wind,qiu_an:globe}=souls
   const preview=!scene.isScene

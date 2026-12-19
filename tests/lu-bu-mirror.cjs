@@ -1,0 +1,80 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+
+async function run(){
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  try{
+    for(const [width,height,hasTouch] of [[1280,720,false],[844,390,true],[390,844,true]]){
+      const page=await browser.newPage({viewport:{width,height},hasTouch})
+      const errors=[]
+      page.on('pageerror',e=>errors.push(e.message))
+      page.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+      page.setDefaultTimeout(10000)
+      const press=selector=>hasTouch?page.tap(selector):page.click(selector)
+      await require('./watch-actor.cjs')(page)
+      await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await press('#heroes')
+      await press('.roster button:has-text("Lu Bu")')
+      await press('#practice')
+      await press('.opponents [value="123"]')
+      await page.evaluate(async()=>{
+        const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        Match.prototype.tick=function(dt){
+          window.game=this
+          if(!window.stopped)tick.call(this,dt)
+        }
+      })
+      await press('.practicePicker .gold')
+      await page.waitForFunction(()=>window.game?.time>.1&&window.world)
+      await page.evaluate(()=>{
+        window.stopped=true
+        window.layers=name=>world.getObjectsByProperty('name',name).filter(o=>o.visible)
+        window.advance=frames=>{
+          window.stopped=false
+          for(let i=0;i<frames;i++)game.tick(1/30)
+          window.stopped=true
+        }
+        const [left,right]=game.heroes
+        Object.assign(left,{x:48,y:50})
+        Object.assign(right,{x:52,y:50})
+        window.pair=(slot,frames)=>{
+          const cast=game.cast(left,slot,{x:1,y:0,distance:3})
+          advance(3)
+          if(!cast||!game.cast(right,slot,{x:-1,y:0,distance:3}))throw Error('Mirror cast failed')
+          advance(frames)
+        }
+        pair(0,14)
+      })
+      const check=async(label,ready,inspect)=>{
+        await page.waitForFunction(ready)
+        if(process.env.CAPTURE)await page.screenshot({path:'.work/lu-mirror-'+label+'-'+width+'.jpg'})
+        assert.ok(await page.evaluate(inspect),label+' at '+width)
+      }
+      await check('trails',()=>layers('daoguang_01').length===2,()=>['daoguang_01','daoguang_05'].every(name=>{
+        const [a,b]=layers(name)
+        return a&&b&&a.parent.position.x!==b.parent.position.x&&a.parent.rotation.y!==b.parent.rotation.y&&
+          a.material.map!==b.material.map&&!a.material.map.offset.equals(b.material.map.offset)
+      }))
+      await page.evaluate(()=>{advance(18);pair(1,4)})
+      await check('shields',()=>layers('qiu_an').length>0,()=>{
+        const [a,b]=layers('qiu_an'),[c,d]=layers('ms_CPmj_lzq_101')
+        return a&&b&&c&&d&&a.position.x!==b.position.x&&c.position.x!==d.position.x&&
+          c.material.map.offset.x!==d.material.map.offset.x
+      })
+      await page.evaluate(()=>{game.player.shield=0})
+      await page.waitForFunction(()=>layers('qiu_an').length===1&&layers('qiu_an')[0].position.x>50)
+      await page.evaluate(()=>{advance(18);pair(2,44)})
+      // An invisible arena group still contains a visible mesh of the same name.
+      await check('arenas',()=>layers('1231_LvBu_Mid004').filter(o=>o.isGroup).length===2,()=>{
+        const [a,b]=layers('1231_LvBu_Mid004').filter(o=>o.isGroup)
+        return a&&b&&a.position.x!==b.position.x&&a.children.find(o=>o.isSkinnedMesh).skeleton!==b.children.find(o=>o.isSkinnedMesh).skeleton
+      })
+      await page.evaluate(()=>advance(185))
+      await page.waitForFunction(()=>!layers('1231_LvBu_Mid004').some(o=>o.isGroup)&&!layers('qiu_an').length)
+      assert.deepEqual(errors,[])
+      console.log(width,height,'Lu Bu Practice mirror trails, shield break and arenas OK')
+      await page.close()
+    }
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})
