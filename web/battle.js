@@ -93,7 +93,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     <aside id="effectInfo" hidden role="tooltip"><img alt=""><strong></strong><b></b><p></p><small></small></aside>
     </div>
     ${loading(g)}`
-  let view,raf,paused=true,last=performance.now(),acc=0,mapOwner,joystick,pendingAttack,aimOwner,mouseAim
+  let view,raf,paused=true,last=performance.now(),acc=0,mapOwner,mapMouse,joystick,pendingAttack,aimOwner,mouseAim
   const attackPointers=new Map(),held=new Set(),skills=[...root.querySelectorAll('.spell')]
   const awake=matchWakeLock(navigator.wakeLock)
   signal.addEventListener('abort',awake.stop,{once:true})
@@ -265,7 +265,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     $('#portalMap').hidden=true
     if(!keepRoute||!g.input.order?.goal)g.input.order=null
     g.input.hover=g.input.dewHover=g.input.spiritHover=g.input.movePreview=null
-    held.clear();attackPointers.clear();g.input.camera=mapOwner=pendingAttack=mouseAim=null
+    held.clear();attackPointers.clear();g.input.camera=mapOwner=mapMouse=pendingAttack=mouseAim=null
     g.input.bufferedAttack=null
     setAttackMode(null)
     g.input.move={x:0,y:0}
@@ -514,6 +514,21 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const box=mini.getBoundingClientRect()
     return {x:100*(e.clientX-box.x)/box.width,y:100*(e.clientY-box.y)/box.height}
   }
+  const globalShot=i=>i>=0&&i<3&&shape(pick,i).reach>=100
+  // Keep this pointer separate from field hover, movement and beam steering.
+  // Recompute the bearing as the player moves, even with a stationary mouse.
+  function aimCursor(i){
+    if(!mapMouse||!globalShot(i))return cursor()
+    const point=mapPoint(mapMouse)
+    const x=point.x-p.x,y=point.y-p.y
+    return x||y?{...unit(x,y),distance:Math.hypot(x,y)}:null
+  }
+  function trackMapMouse(e){
+    if(e.pointerType!=='mouse'||paused||contacts.size)return
+    mapMouse={clientX:e.clientX,clientY:e.clientY}
+  }
+  mini.onpointerenter=trackMapMouse
+  mini.onpointerleave=e=>{if(e.pointerType==='mouse')mapMouse=null}
   function pan(e){
     if(mapOwner!==e.pointerId)return
     g.input.camera=mapPoint(e)
@@ -521,6 +536,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   mini.onpointerdown=e=>{
     if(mapOwner!=null||paused)return
+    if(e.pointerType==='mouse'&&e.button===0&&aimOwner==='click'&&globalShot(previewSlot)){
+      trackMapMouse(e)
+      releaseSkill(previewSlot,aimCursor(previewSlot),null)
+      stopAim()
+      return
+    }
     if(e.pointerType==='mouse'&&e.button===2){
       view.mapOrders.walk(mapPoint(e),e)
       return
@@ -530,6 +551,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     mapOwner=e.pointerId;mini.setPointerCapture(mapOwner);pan(e)
   }
   mini.onpointermove=e=>{
+    trackMapMouse(e)
     if(mapOwner==null&&e.pointerType==='mouse'){
       mini.title=view.mapOrders.hit(mapPoint(e))?'Right-click or press End to follow the opening guide':''
     }
@@ -811,7 +833,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const name=g.input.shape===burst?'Burst':i===3?(common==='smite'&&p.jungle?'Smite Aura':spell.name):pick.skills[i][0]
     const confirm=aimOwner==='click'?'Left-click':'Release'
     const warning=g.input.collision?'Short landing · ':''
-    const text=name+' · '+(reason||warning+confirm+' to cast · Right-click to cancel')
+    const where=globalShot(i)?(mapMouse?'Minimap':'Aim on field or map'):name
+    const text=where+' · '+(reason||warning+confirm+' to cast · Right-click to cancel')
     if(hint.textContent!==text)hint.textContent=text
   }
   const touchNodes=controlNodes(root)
@@ -980,7 +1003,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(aimOwner!=null)return
     if(i<3&&!p.ranks[i]){g.upgrade(p,i);return}
     precision.yieldToSkill(attackPointers)
-    const aim=cursor()
+    const aim=aimCursor(i)
     const portrait=portraitCast(i)&&desktop()&&!(pick.id===110&&i===2&&p.volley)?portraits.hovered():null
     // Ying needs the full key hold to determine her dash range.
     if(casting(i)==='press'&&!e.shiftKey){
@@ -998,7 +1021,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     held.delete(k)
     if(k===' ')held.delete('heroAttack')
     if(paused||aimOwner!==k)return
-    const i=hotkeys.indexOf(k),aim=cursor()
+    const i=hotkeys.indexOf(k),aim=aimCursor(i)
     releaseSkill(i,aim)
     stopAim()
   },{signal})
@@ -1127,7 +1150,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     view.positionCamera(elapsed,keyboard?mouseAim:null,settings.followSkills&&!dragTarget&&(keyboard?!!mouseAim:!!gesture))
     updateLocks()
     if(aimOwner!=null&&!tip.reading){
-      const raw=keyboard?cursor():gesture
+      const raw=keyboard?aimCursor(previewSlot):gesture
       g.input.autoAim=!raw&&!dragTarget
       if(previewSlot===3&&common==='smite'&&dragTarget){
         g.input.preview={...p.face,smiteUnit:dragTarget}
