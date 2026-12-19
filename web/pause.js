@@ -4,6 +4,7 @@ import {defense,flatPierce,percentPierce} from './mitigation.js'
 import {arenaDefense} from './lu-bu.js'
 import {basePower} from './strikes.js'
 import {matchKeys,castMode,castOverride} from './match-keys.js'
+import {iceCapacity,iceBurstPower,shieldStatus} from './zhaojun.js'
 import {wheelSettings} from './wheel-settings.js'
 import {propose,waitToVote} from './surrender.js'
 import {xpNeeded,maxLevel} from './skill-order.js'
@@ -42,8 +43,11 @@ function skillList(g,desktop){
   const skills=h.skills.map(([title,,text],i)=>{
     return row(skillIcon(h,i),desktop?matchKeys(g.settings).skills[i]:['I','II','III'][i],title,skillSummary(g,i),text)
   })
+  let passive='Passive'
+  if(h.id===109)passive+=' · −'+reductionPerStack(p)+' magic defense per stack'
+  if(h.id===152)passive+=' · '+Math.ceil(iceCapacity(p))+' shield · '+Math.round(iceBurstPower(p))+' burst damage'
   return [
-    row(passiveIcon(h),'P',name,h.id===109?'Passive · −'+reductionPerStack(p)+' magic defense per stack':'Passive',description),
+    row(passiveIcon(h),'P',name,passive,description),
     ...skills,
     ...(h.id===153?[row(skillIcon(h,3),desktop?'T':'IV','Shadow',shadowCooldown(p)+'s cooldown · '+state(p.shadowReady),shadowInfo)]:[]),
     ...(p.roam?.skill?[row(`<img src="assets/items/${p.roam.id}.png" alt="">`, '',p.roam.skill.name,
@@ -71,6 +75,10 @@ function stats(g){
   if(ring)list.push(['Tremble, Mortals','+'+ring+' defenses'])
   if(p.hero.id===123&&p.enchant>g.time)list.push(['Enchanted halberd','True damage · '+Math.ceil(p.enchant-g.time)+'s'])
   if(p.wardEnd>g.time)list.push(['Tune of Tranquility','+'+display(p.ward)+' defenses'])
+  if(p.hero.id===152&&p.hp){
+    const {amount,wait}=shieldStatus(p,g.time)
+    list.push(['Frozen Heart',amount+' shield'+(wait?' · '+wait+'s to refresh':'')])
+  }
   if(p.hero.id===537)list.push(['Thunder Resolve',(p.resolve||0)+' / 6'],
     ['Enhanced damage',Math.round(enhancedDamage(p))],['Enhanced recovery',Math.round(enhancedHeal(p))+' HP'])
   if(p.hero.id===129){

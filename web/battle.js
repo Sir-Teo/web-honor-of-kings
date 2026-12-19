@@ -25,7 +25,7 @@ import {signalPanel} from './signal-ui.js'
 import {breakdown,bindRecaps} from './recap-ui.js'
 import {respawnProgress,respawnSeconds} from './respawn.js'
 import {arenaDefense} from './lu-bu.js'
-import {frostPenalty} from './zhaojun.js'
+import {frostPenalty,shieldStatus} from './zhaojun.js'
 import {recordMatch} from './history.js'
 import {announcement} from './announcements.js'
 import {pauseMenu} from './pause.js'
@@ -1295,7 +1295,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         basic.setAttribute('aria-label',ready?'Attack · Three icicles':'Attack')
         basic.title=ready?'Three icicles · '+attackHint:attackHint
       }
-      if(count)$('#buffs').insertAdjacentHTML('beforeend',`<span>${ready?'Icicles ready':'Icicles 1 / 3'}</span>`)
+      if(p.hp){
+        const {amount,wait}=shieldStatus(p,g.time)
+        const label=amount?'Shield '+amount+(wait?' · '+wait+'s':''):'Shield in '+wait+'s'
+        const icicles=count?`<b>${ready?'Icicles ready':'Icicles 1 / 3'}</b>`:''
+        $('#buffs').insertAdjacentHTML('beforeend',`<span class="effectStatus frozenHeart"><img src="assets/skills/152-passive.png" alt="Frozen Heart"><b>${label}</b>${icicles}</span>`)
+      }
     }
     if(p.songEnd>g.time||p.tuneEnd>g.time){
       const labels=[]

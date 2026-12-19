@@ -10,7 +10,7 @@ export const passives={
   167:['The Great Sage','After a skill, your next attack leaps to the target and deals extra damage. Start with 20% critical chance. Critical hits deal 150% damage, including the enhanced strike. Tap Recall twice to fly home on a Nimbus Cloud.'],
   106:['Encouraging Thoughts','Hitting an enemy with a skill grants 25% movement speed for 2s. Keep moving between casts.'],
   109:['Captivate','Each skill hit lowers magic defense by 36–72 for 3s, based on your level. Stacks up to 3 times.'],
-  152:['Frozen Heart','Gain a shield outside combat. Every third attack fires three icicles. Skills, icicles and shield breaks slow movement and attacks by 25–50%, fading over 2s. Physical hits on the shield also chill attackers.'],
+  152:['Frozen Heart','Refresh your shield after 5s out of combat. It chills physical attackers and bursts for magic damage when broken. Every third attack fires three icicles. Skills, icicles and bursts slow movement and attacks by 25–50%, fading over 2s.'],
   123:['Bloodthirsty Ancestry','Basic attacks and skills gain 35% physical pierce. While enchanted, they deal true damage and basic attacks restore 80–160 health plus 1.3% of extra health. Equipment effects keep their own damage type.'],
   112:['Suppressive Fire','Use a skill or make four basic attacks to prime a three-shot barrage. Each piercing shot deals 70–140 damage plus 4.5% of enemy heroes’ max health. Every 100 bonus physical attack adds another 1% of max health.'],
   114:['Magnetic Barrier','Damaging a structure with a skill restores 280–672 health based on level. Control skills disable structures for 1.2s.'],

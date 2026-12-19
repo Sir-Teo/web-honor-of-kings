@@ -4,7 +4,7 @@ import {afterglowDamage,sunDamage} from './hou-yi.js'
 import {oakDamage,vaultDamage} from './consort-yu.js'
 import {windSpeed} from './traits.js'
 import {shadowDamage} from './gao.js'
-import {frostDamage} from './zhaojun.js'
+import {frostDamage,iceCapacity} from './zhaojun.js'
 import {bladeDamage,tempestDamage,armorAttack,armorBlock} from './kaizer.js'
 import {ramDamage,magmaShield,tremorDamage} from './lian-po.js'
 import {slashDamage,soulDamage,leapDamage} from './lu-bu.js'
@@ -35,7 +35,10 @@ export function skillDetails(p,i,t){
     case 169:return [!i?'4s volley':i===1?value(afterglowDamage(r,a),'center damage'):value(sunDamage(r,a))]
     case 174:return [!i?value(oakDamage(r,a),'first hit'):i===1?percent(windSpeed(r+1))+' passive attack speed':value(vaultDamage(r,a),'first bolt')]
     case 153:return [value(shadowDamage(r,a,i),'per hit')]
-    case 152:return [value(frostDamage(r,m,i),i===2?'per pulse':'damage')]
+    case 152:{
+      const damage=frostDamage(r,m,i)
+      return i===2?[value(damage,'per pulse'),Math.ceil(iceCapacity(p))+' shield']:[value(damage)]
+    }
     case 193:{
       const attack=a+armorAttack(p,t)
       return [!i?value(bladeDamage(r,attack)):i===1?value(tempestDamage(r,attack),'per hit before isolation'):value(armorBlock(p),'blocked per hit')]

@@ -21,6 +21,17 @@ async function main(){
           return add.apply(this,objects)
         }
         window.countIce=name=>stage.children.filter(m=>m.name===name&&m.visible).length
+        const proto=CanvasRenderingContext2D.prototype
+        const {drawImage,clearRect}=proto
+        proto.clearRect=function(...args){
+          if(this.canvas.id==='overlay')window.zones=[]
+          return clearRect.apply(this,args)
+        }
+        proto.drawImage=function(image,...args){
+          if(this.canvas.id==='overlay'&&image.src?.endsWith('/aim-zone.png'))
+            window.zones.push([args[0]+args[2]/2,Math.round(args[2]*104/256)])
+          return drawImage.call(this,image,...args)
+        }
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         Match.prototype.tick=function(dt){
           if(!this.time){
@@ -36,11 +47,23 @@ async function main(){
       await press('.confirm button')
       await p.waitForSelector('#score b')
       await p.waitForSelector('#attack.empowered')
-      if(hasTouch)await press('.spell.s2')
+      const session=hasTouch&&await p.context().newCDPSession(p)
+      if(hasTouch){
+        const box=await p.locator('.spell.s2').boundingBox()
+        await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height/2}]})
+      }
       else{
         await p.mouse.move(770,360)
-        await p.keyboard.press('r')
+        await p.keyboard.down('r')
       }
+      await p.waitForFunction(()=>window.zones?.length===2)
+      assert.deepEqual(await p.evaluate(()=>zones[0]),[0,4])
+      assert.ok(await p.evaluate(()=>zones[1][0]>4&&zones[1][1]===6))
+      if(process.env.ICE_CAPTURE)await p.screenshot({path:process.env.ICE_CAPTURE+width+'aim.jpg'})
+      await p.evaluate(()=>game.hurt(target,game.player,game.player.shield,false,true))
+      await p.waitForFunction(()=>zones.length===1&&zones[0][1]===6)
+      if(hasTouch)await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+      else await p.keyboard.up('r')
       await p.waitForFunction(()=>game.fx.some(f=>f.kind==='winter')&&game.heroes[5].frostEnd>game.time)
       await p.evaluate(()=>{
         window.freezeTime=true
@@ -85,6 +108,39 @@ async function main(){
       await snap('burst')
       await p.evaluate(()=>{step(18);game.effect('frost',target,target,'#aff8ff',.5,3)})
       await p.waitForFunction(()=>!countIce('Hanqi_CPxs_zl_004'))
+      const badge=p.locator('#buffs .frozenHeart')
+      const capacity=await p.evaluate(()=>Math.ceil(game.player.shield))
+      assert.match(await badge.innerText(),new RegExp('Shield '+capacity))
+      await p.evaluate(()=>{
+        game.hurt(target,game.player,100,false,true)
+        step(3)
+      })
+      await p.waitForFunction(()=>document.querySelector('.frozenHeart')?.innerText.includes('· 5s'))
+      assert.match(await badge.innerText(),new RegExp('Shield '+(capacity-100)))
+      await press('#pause')
+      assert.match(await p.innerText('.abilityList article:first-child'),new RegExp(capacity+' shield · [0-9]+ burst damage'))
+      await press('.pauseMenu nav button:nth-child(2)')
+      assert.match(await p.innerText('.pauseMenu dl'),new RegExp((capacity-100)+' shield · 5s to refresh'))
+      await press('#resume')
+      await p.evaluate(()=>{
+        game.hurt(target,game.player,game.player.shield,false,true)
+        step(3)
+      })
+      const ring='xuanzeyuanhuan_van_06',flash='fangpian_van_01'
+      await p.waitForFunction(names=>names.every(n=>countIce(n)===1),[ring,flash])
+      assert.match(await badge.innerText(),/Shield in 5s/)
+      await snap('shatter')
+      await p.evaluate(()=>step(8))
+      await p.waitForFunction(names=>names.every(n=>!countIce(n)),[ring,flash])
+      await p.evaluate(()=>step(142))
+      await p.waitForFunction(n=>document.querySelector('.frozenHeart')?.innerText.includes('Shield '+n),capacity)
+      await p.emulateMedia({reducedMotion:'reduce'})
+      await p.evaluate(()=>{
+        game.hurt(target,game.player,game.player.shield,false,true)
+        step(3)
+      })
+      await p.waitForFunction(()=>document.querySelector('.frozenHeart')?.innerText.includes('Shield in'))
+      assert.deepEqual(await p.evaluate(names=>names.map(countIce),[ring,flash]),[0,0])
       await p.evaluate(()=>window.freezeTime=false)
       await p.waitForFunction(()=>!document.querySelector('#attack').classList.contains('empowered'))
       assert.deepEqual(errors,[])

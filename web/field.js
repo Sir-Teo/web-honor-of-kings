@@ -886,7 +886,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       drawSpawn(hidden,visible,reduced.matches)
       drawRecall(hidden,visible)
       drawLuban?.(visible)
-      drawWinter?.(hidden,visible)
+      drawWinter?.(hidden,visible,reduced.matches)
       drawBow?.(visible)
       drawLaneShots?.(visible)
       drawRanged?.(visible,aspect)
@@ -1111,6 +1111,16 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     }
     // Draw the radial guide beneath units and labels in crowded fights.
     const aim=game.input.preview
+    // Overlapping area indicators can cover both teams' health bars.
+    // Movement skills still need the corrected landing point below.
+    const groundAim=aim&&!impact&&!game.input.cancel&&!game.input.castError&&
+      game.input.shape?.kind==='area'&&!game.input.dashPath&&!game.input.collision
+    if(groundAim){
+      ctx.save()
+      ctx.globalAlpha=.8
+      drawAim(ctx,screen(player),s,aspect,game.input.shape,aim,player)
+      ctx.restore()
+    }
     if(drawShadow&&player.hp&&player.hiddenUntil>t&&!aim)
       drawShadow(ctx,screen(player),s,aspect,player.detected)
     const smiteAim=aim&&!game.input.cancel&&!game.input.castError&&player.common==='smite'&&
@@ -1666,7 +1676,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       drawAim(ctx,screen(player),s,aspect,{kind:'self',reach:dianReach(player)},player.face,player)
       ctx.restore()
     }
-    if(aim&&!impact&&!game.input.cancel&&game.input.shape!==burst){
+    if(aim&&!groundAim&&!impact&&!game.input.cancel&&game.input.shape!==burst){
       let spec=game.input.shape,direction=aim
       if(game.input.castError)spec={kind:'self',reach:spec.reach}
       if(spec===shape(player.hero,3,player.common)){

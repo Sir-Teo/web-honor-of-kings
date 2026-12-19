@@ -7,14 +7,21 @@ export const iceDamage=(u,base,ratio)=>base*(1+progress(u))+ratio*(u.magic||0)
 export const iceCapacity=u=>iceDamage(u,450,.58)
 export const iceBurstPower=u=>iceDamage(u,400,.75)
 export const iceRecharge=5
+export const iceBurstRadius=4
 
 export function iceShield(u){
   u.shield=iceCapacity(u)
   u.shieldUntil=Infinity
 }
 
+export function shieldStatus(u,t){
+  const amount=Math.ceil(u.shield)
+  const wait=u.shield<iceCapacity(u)?Math.max(0,Math.ceil(u.combatUntil-t)):0
+  return {amount,wait}
+}
+
 export function burstIce(g,u){
-  const radius=4,power=iceBurstPower(u)
+  const radius=iceBurstRadius,power=iceBurstPower(u)
   const burst=g.effect('frost',u,u,'#8addff',.45,radius)
   burst.shatter=true
   // Lock the footprint when the shield breaks. Finish the triggering hit

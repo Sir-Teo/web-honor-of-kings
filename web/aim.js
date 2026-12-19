@@ -1,4 +1,5 @@
 import {destination} from './lu-bu.js'
+import {iceBurstRadius} from './zhaojun.js'
 import {commonSkills,flashLanding} from './common.js'
 // Distances are measured on the ground plane. A short drag moves an area
 // spell partway towards its maximum range, while skillshots retain full reach.
@@ -99,6 +100,12 @@ export function indicators(){
         }
       }
       if(spec.kind==='area'){
+        if(spec===kits[152][2]&&player.shield>0){
+          ctx.save()
+          ctx.globalAlpha*=.6
+          zone(0,0,iceBurstRadius)
+          ctx.restore()
+        }
         const point=areaLanding(player,spec,aim,r)
         const offset=k=>point[k]-player[k]
         zone(offset('x'),offset('y'),w)
