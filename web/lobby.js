@@ -42,7 +42,7 @@ export function lobby(root,dialog,pick,draft,help){
   const $=s=>root.querySelector(s)
   $('#play').onclick=()=>draft()
   $('#heroes').onclick=$('.profile').onclick=()=>draft(true)
-  $('#history').onclick=()=>showHistory(dialog)
+  $('#history').onclick=()=>showHistory(dialog,setup=>draft(false,setup))
   $('#guide').onclick=$('.help').onclick=help
   $('#settings').onclick=()=>{
     dialog.innerHTML=`<form method="dialog" class="settings">

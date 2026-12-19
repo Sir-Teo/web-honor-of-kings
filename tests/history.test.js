@@ -1,9 +1,10 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
-import {heroes} from '../web/heroes.js'
+import {assigned,positions} from '../web/lanes.js'
+import {heroes,draftPool} from '../web/heroes.js'
 import {wealth,mvp} from '../web/match-ui.js'
-import {snapshot,restoreReport,recordMatch,recent,limit,sessionOnly} from '../web/history.js'
+import {draftFromReport,snapshot,restoreReport,recordMatch,recent,limit,sessionOnly} from '../web/history.js'
 import {items} from '../web/equipment.js'
 
 function match(){
@@ -124,4 +125,30 @@ test('legacy reports omit unknown hero details and ignore invalid loadout fields
   for(const key of ['common','ranks','arcana','damageTo'])assert.equal(u[key],undefined)
   h.damageTo=[[heroes[1].id,-10,0,0]]
   assert.throws(()=>restoreReport(data))
+})
+
+test('reuse teams restores every hero and lane with an editable bench and a fresh match',()=>{
+  for(const pick of heroes)for(const [lane] of positions){
+    const previous=new Match(assigned(pick,lane),{},null,draftPool(()=>.63))
+    previous.winner=1
+    previous.player.level=15
+    const report=restoreReport(snapshot(previous))
+    const setup=draftFromReport(report)
+    assert.equal(setup.pick,pick)
+    assert.equal(setup.assignment.lane,lane)
+    assert.deepEqual(new Set(setup.pool),new Set(heroes))
+    const next=new Match(setup.assignment,{},null,setup.pool)
+    const slots=g=>g.heroes.map(u=>[u.hero.id,u.hero.lane,u.team,u.spawn])
+    assert.deepEqual(slots(next),slots(previous))
+    assert.equal(next.player.level,1)
+    assert.equal(next.winner,null)
+  }
+})
+
+test('history with duplicate heroes or impossible bot lanes cannot seed a draft',()=>{
+  const data=snapshot(match())
+  data.heroes[1].lane=data.heroes[2].lane
+  assert.equal(draftFromReport(restoreReport(data)),null)
+  data.heroes[1]=data.heroes[2]
+  assert.equal(draftFromReport(restoreReport(data)),null)
 })

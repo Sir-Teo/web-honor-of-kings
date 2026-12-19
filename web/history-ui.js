@@ -1,4 +1,4 @@
-import {recent,sessionOnly,limit} from './history.js'
+import {recent,sessionOnly,limit,draftFromReport} from './history.js'
 import {mvp,scoreboard,time} from './match-ui.js'
 import {art} from './heroes.js'
 import {items} from './equipment.js'
@@ -19,7 +19,7 @@ function row(g,i){
   </button>`
 }
 
-export function showHistory(dialog){
+export function showHistory(dialog,reuse){
   const matches=recent()
   const played=[...new Map(matches.map(g=>[g.player.hero.id,g.player.hero])).values()]
   let filter='',scroll=0
@@ -55,7 +55,12 @@ export function showHistory(dialog){
           list(index)
         }
         dialog.addEventListener('cancel',cancel)
-        scoreboard(dialog,games[index],{back})
+        const setup=reuse&&draftFromReport(games[index])
+        scoreboard(dialog,games[index],{back,reuse:setup&&(()=>{
+          dialog.removeEventListener('cancel',cancel)
+          dialog.close()
+          reuse(setup)
+        })})
         dialog.querySelector('[data-panel="0"]').focus()
       }
     }

@@ -127,6 +127,9 @@ function timeline(g){
 
 export function scoreboard(dialog,g,actions){
   const done=g.winner!==null,title=g.winner?'Defeat':'Victory'
+  const historyButtons=actions.reuse?
+    '<button id="backHistory">Back to history</button><button id="reuseTeams" class="gold">Reuse teams</button>':
+    '<button id="backHistory" class="gold">Back to history</button>'
   dialog.innerHTML=`<section class="results">
     <header><strong>${g.score[0]}</strong>
       <div>${done?`<img alt="${title}" src="assets/${title.toLowerCase()}.png">`:'<b>Battle overview</b>'}
@@ -135,7 +138,7 @@ export function scoreboard(dialog,g,actions){
     </header>
     <nav>${['Overview','Statistics','Objectives','Combat'].map((label,i)=>`<button data-panel="${i}">${i===1||i===2?`<img src="assets/${i===1?'stats':'record'}.png" alt="">`:''}${label}</button>`).join('')}</nav>
     <div class="report"></div>
-    <footer>${actions.back?'<button id="backHistory" class="gold">Back to history</button>':done?'<button id="lobby">Lobby</button><button id="leave">Hero selection</button><button class="gold" id="replay">Play again</button>':'<small id="scoreHint">Kills / Deaths / Assists</small><button id="jumpTeam" hidden>Enemies</button><button id="scoreSignals" aria-keyshortcuts="S" title="Team signals (S)">Signals</button><button class="gold" id="resume">Resume</button>'}</footer>
+    <footer>${actions.back?historyButtons:done?'<button id="lobby">Lobby</button><button id="leave">Hero selection</button><button class="gold" id="replay">Play again</button>':'<small id="scoreHint">Kills / Deaths / Assists</small><button id="jumpTeam" hidden>Enemies</button><button id="scoreSignals" aria-keyshortcuts="S" title="Team signals (S)">Signals</button><button class="gold" id="resume">Resume</button>'}</footer>
   </section>`
   const report=dialog.querySelector('.report')
   const tabs=[...dialog.querySelectorAll('[data-panel]')]
@@ -233,7 +236,7 @@ export function scoreboard(dialog,g,actions){
   }
   tabs.forEach((b,i)=>b.onclick=()=>select(i))
   select(0)
-  for(const [id,fn] of Object.entries({backHistory:actions.back,resume:actions.resume,leave:actions.heroes,lobby:actions.home,replay:actions.again})){
+  for(const [id,fn] of Object.entries({backHistory:actions.back,reuseTeams:actions.reuse,resume:actions.resume,leave:actions.heroes,lobby:actions.home,replay:actions.again})){
     const button=dialog.querySelector('#'+id)
     if(button)button.onclick=fn
   }

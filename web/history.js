@@ -2,7 +2,7 @@ import {commonSkills} from './common.js'
 import {arcana,count} from './arcana.js'
 import {assigned} from './lanes.js'
 import {sampleEconomy} from './economy.js'
-import {heroes} from './heroes.js'
+import {heroes,matchTeams} from './heroes.js'
 import {items,indexOf,wealth} from './equipment.js'
 
 const key='hok.history.v1'
@@ -132,6 +132,26 @@ export function restoreReport(record){
   })
   return {trend,finished,winner:team(winner),time:number(time),score:pair(score),towers:pair(towers),
     player,heroes,objectives,combatLog}
+}
+
+// The draft takes the first available hero in each lane, allies first.
+// Keep the whole bench available for edits, including the original player
+// if they switch heroes. Never put the player's lane override in the pool.
+export function draftFromReport(report){
+  const assignment=report.player.hero
+  const pick=catalog.get(assignment.id)
+  const bots=report.heroes.filter(u=>u!==report.player)
+  const priority=bots.map(u=>catalog.get(u.hero.id))
+  if(!pick||new Set([pick,...priority]).size!==10||priority.includes(undefined))return null
+  const pool=[...priority,...heroes.filter(h=>!priority.includes(h))]
+  // Older reports can lack lane information. Offer the shortcut only when
+  // the draft reproduces both teams, including spawn order and assignments.
+  const teams=matchTeams(assignment,pool)
+  if(!report.heroes.every(({hero,team},i)=>{
+    const slot=teams[team][i%5]
+    return team===Math.floor(i/5)&&slot?.id===hero.id&&slot.lane===hero.lane
+  }))return null
+  return {pick,assignment,pool}
 }
 
 function read(){

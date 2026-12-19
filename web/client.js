@@ -39,8 +39,9 @@ function help(){
   dialog.showModal()
 }
 function home(){lobby(root,dialog,pick,draft,help)}
-function draft(library=false){
-  let pool=draftPool()
+function draft(library=false,setup){
+  if(setup)pick=setup.pick
+  let pool=setup?.pool??draftPool()
   root.className='draft'
   root.innerHTML=`<header><button class="back">‹ Lobby</button><button class="browse" aria-haspopup="dialog" aria-label="Browse heroes by lane" aria-keyshortcuts="/" title="Browse heroes (/)">${library?'Heroes':'Hero Selection'} ▾</button><section class="heroTools"><button class="heart" aria-keyshortcuts="F"></button><button class="help" aria-label="Controls">?</button></section></header>
   <div class="stage" role="button" tabindex="0" aria-keyshortcuts="Space" aria-label="Preview basic attack" title="Tap to attack · Drag to rotate"></div>
@@ -75,7 +76,7 @@ function draft(library=false){
   if(heroStats)heroStats.onclick=()=>showAttributes(dialog,pick,settings.arcana)
   const commonPick=root.querySelector('#commonPick')
   const loadoutPick=root.querySelector('#loadoutPick')
-  let assignment=pick
+  let assignment=setup?.assignment??pick
   const current=()=>spellFor(assignment,settings)
   function showChoice(){
     loadoutPick.innerHTML=loadoutLabel(assignment,settings)

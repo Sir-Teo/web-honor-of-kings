@@ -16,6 +16,9 @@ async function main(){
       await p.waitForSelector('.noMatches')
       await press('.history header button')
       await press('#play')
+      await press('#lanePick')
+      await press('[data-position="jungle"]')
+      await press('#applyLane')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js')
         const tick=Match.prototype.tick
@@ -31,6 +34,8 @@ async function main(){
         game.hurt(game.player,game.bases[1],1e6)
       })
       await p.waitForSelector('#lobby')
+      const lineup=()=>p.evaluate(()=>game.heroes.map(u=>[u.team,u.hero.id,u.hero.lane]))
+      const saved=await lineup()
       const overview=await p.locator('.boards').innerText()
       await press('#lobby')
       await p.reload()
@@ -93,6 +98,22 @@ async function main(){
       await press('.matchRow:last-child')
       await press('#backHistory')
       assert.equal(await p.inputValue('.history select'),'166')
+      await press('.matchRow:last-child')
+      assert.ok(await p.locator('.results footer').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+      await press('#reuseTeams')
+      assert.match(await p.textContent('#lanePick'),/Jungle/)
+      await press('.ally >> nth=1')
+      await p.keyboard.press('Escape')
+      assert.equal(await p.isVisible('dialog'),false)
+      await p.evaluate(async()=>{
+        const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        Match.prototype.tick=function(dt){window.game=this;tick.call(this,dt)}
+      })
+      await press('.confirm button')
+      await p.waitForSelector('#score b')
+      await p.waitForFunction(()=>window.game?.time>0)
+      assert.deepEqual(await lineup(),saved)
+      assert.equal(await p.evaluate(()=>game.winner),null)
       assert.deepEqual(errors,[])
       console.log(width,height,'completed report, reload, battle details and hero filter OK')
       await p.close()
