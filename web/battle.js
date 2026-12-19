@@ -1,6 +1,7 @@
 import {statusStrip} from './status-ui.js'
 import {spiritDestination} from './vision-spirit.js'
-import {endBanner,endingImages} from './end-banner.js'
+import {endBanner,endingImages,bannerStart} from './end-banner.js'
+import {resultCall} from './battle-audio.js'
 import {gankPing} from './signals.js'
 import {skillTip} from './skill-tip.js'
 import {practicePanel,updatePracticeDps} from './practice-ui.js'
@@ -373,7 +374,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     stopSounds()
   }
   function showScores(){
-    pauseMatch()
+    if(!paused)pauseMatch()
     scoreboard(dialog,g,{copyGear,resume,again,heroes:()=>quit(),home:()=>quit(home),
       drill:()=>{setFreeCamera(false);resume()}})
   }
@@ -888,7 +889,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   window.addEventListener('keydown',e=>{
     if(endingAt!==null&&!e.repeat&&['Escape','Enter',' '].includes(e.key)){
       e.preventDefault()
-      results(true)
+      results()
       return
     }
     if(e.key==='Control'&&!paused&&!e.metaKey&&!e.altKey)held.add('control')
@@ -1065,26 +1066,29 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     vote.lastElementChild.value=v.failedAt!=null?0:Math.max(0,voteDuration-g.time+v.start)
   }
   let nextHud=0,endingAt=null,banner,lastRecast=0
-  function results(skipped=false){
-    if(skipped)stopSounds()
+  let playResult,crystalAudio
+  function results(){
+    crystalAudio?.abort()
     endingAt=null
     banner?.remove()
     banner=null
     $('#skipEnding')?.remove()
     showScores()
-    if(g.winner===0)sound('clear')
+    playResult()
   }
   function finish(now){
     recordMatch(g)
     pauseMatch()
+    playResult=resultCall(g.winner,signal)
     if(dialog.open)dialog.close()
     if(!view.canFinish()||matchMedia('(prefers-reduced-motion: reduce)').matches)return results()
     endingAt=now
-    sound('crystal-break',.35,signal,crystalStart,true)
+    crystalAudio=new AbortController()
+    sound('crystal-break',.35,crystalAudio.signal,crystalStart,true)
     root.classList.add('ending')
     banner=endBanner(root,g.winner)
     root.insertAdjacentHTML('beforeend','<button id="skipEnding">Skip ›</button>')
-    $('#skipEnding').onclick=()=>results(true)
+    $('#skipEnding').onclick=()=>results()
     $('#skipEnding').focus()
     view.render(0)
   }
@@ -1092,6 +1096,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     raf=requestAnimationFrame(frame)
     if(endingAt!==null){
       const age=(now-endingAt)/1000
+      if(age>=bannerStart)playResult()
       if(age>=2.65)results()
       else{view.render(age);banner.draw(age)}
       return
@@ -1412,7 +1417,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   // Three.js restores its renderer first. Keep the simulation and input
   // paused until the player can see the field and chooses to resume.
   function lost(){
-    if(endingAt!==null)return results(true)
+    if(endingAt!==null)return results()
     if(g.winner!==null)return
     graphicsLost=true
     if(!paused)options()

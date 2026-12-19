@@ -31,11 +31,12 @@ export function stopSounds(){
 }
 const menuCues=new Set(['button','start','select','clear'])
 function channel(key){
+  if(key.startsWith('announcer-'))return 'announcerVolume'
   if(key.startsWith('voice-'))return 'voiceVolume'
   if(menuCues.has(key)||key.endsWith('-select'))return 'interfaceVolume'
   return 'effectsVolume'
 }
-const levels={effectsVolume:1,interfaceVolume:1,voiceVolume:1}
+const levels={effectsVolume:1,interfaceVolume:1,voiceVolume:1,announcerVolume:1}
 export function configureAudio(settings){
   enabled=settings.sound
   for(const key of Object.keys(levels)){
@@ -43,6 +44,21 @@ export function configureAudio(settings){
     levels[key]=Number.isFinite(value)?Math.min(100,Math.max(0,value))/100:1
   }
   if(!enabled)stopSounds()
+}
+function decoded(key){
+  if(!buffers.has(key)){
+    buffers.set(key,fetch('./assets/audio/'+key+'.wav').then(r=>{
+      if(!r.ok)throw Error('Missing sound '+key)
+      return r.arrayBuffer()
+    }).then(data=>context.decodeAudioData(data)).catch(error=>{
+      buffers.delete(key)
+      throw error
+    }))
+  }
+  return buffers.get(key)
+}
+export function primeSound(key){
+  if(enabled&&context&&levels[channel(key)]&&!document.hidden)decoded(key).catch(()=>{})
 }
 export async function sound(key,volume=.35,signal,offset=0,sync=false,pan=0){
   if(!enabled||!context||document.hidden)return
@@ -54,13 +70,7 @@ export async function sound(key,volume=.35,signal,offset=0,sync=false,pan=0){
   key=sample(key)
   const token=epoch
   try{
-    if(!buffers.has(key)){
-      buffers.set(key,fetch('./assets/audio/'+key+'.wav').then(r=>{
-        if(!r.ok)throw Error('Missing sound '+key)
-        return r.arrayBuffer()
-      }).then(data=>context.decodeAudioData(data)))
-    }
-    const buffer=await buffers.get(key)
+    const buffer=await decoded(key)
     if(!levels[group]||signal?.aborted||token!==epoch||document.hidden||context.state!=='running')return
     // A late crystal download should still match the camera's frame.
     if(sync)offset+=(performance.now()-now)/1000
@@ -85,9 +95,10 @@ export async function sound(key,volume=.35,signal,offset=0,sync=false,pan=0){
       signal?.removeEventListener('abort',stop)
       playing.delete(node);node.disconnect();gain.disconnect();stereo?.disconnect()
     }
-    node.start(0,offset)
+    // A negative offset is an event delay on the audio clock.
+    node.start(offset<0?context.currentTime-offset:0,Math.max(0,offset))
     return node
   }catch{
-    buffers.delete(key)
+    return
   }
 }

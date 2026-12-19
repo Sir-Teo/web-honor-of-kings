@@ -90,6 +90,7 @@ export function matchFields(extra){
       <label><span><img src="assets/settings-volume.png" alt="">Game audio</span><input type="checkbox" name="sound"></label>
       ${volume('interfaceVolume','Menu sounds')}
       ${volume('effectsVolume','Battle effects')}
+      ${volume('announcerVolume','Battle announcer')}
       <label><span><img src="assets/settings-voice.png" alt="">Hero voices</span><input type="checkbox" name="voices"></label>
       ${volume('voiceVolume','Voice volume')}`]
   ]

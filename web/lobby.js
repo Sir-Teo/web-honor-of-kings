@@ -13,7 +13,7 @@ import {art} from './heroes.js'
 import {lobbyEffects} from './lobby-effects.js'
 
 const key='hok.preferences'
-export const settings={difficulty:'Standard',prepick:{},favorites:[],quality:'standard',cameraElevation:'standard',heroNames:'off',keepAwake:false,shadows:true,target:'default',chase:'off',stickMode:'fixed',keyboard:'qwerty',keyLayouts:{},touchLayouts:{},panSpeed:'normal',skillWheel:'normal',dashAim:'target',collisionWarning:false,skillRadius:110,aimByHero:{},castByHero:{},quickCast:false,clickCast:false,edgeCancel:false,holdSkillInfo:true,followSkills:false,autoBuy:false,autoAttack:false,preciseAttack:false,advanced:true,lastHitHints:true,portraits:true,edgeAlerts:true,visionRange:false,sound:true,interfaceVolume:100,effectsVolume:100,voiceVolume:100,voices:true,numbers:true,auto:true,order:-1,orders:{},builds:{},spells:{},arcana:{},loadouts:{}}
+export const settings={difficulty:'Standard',prepick:{},favorites:[],quality:'standard',cameraElevation:'standard',heroNames:'off',keepAwake:false,shadows:true,target:'default',chase:'off',stickMode:'fixed',keyboard:'qwerty',keyLayouts:{},touchLayouts:{},panSpeed:'normal',skillWheel:'normal',dashAim:'target',collisionWarning:false,skillRadius:110,aimByHero:{},castByHero:{},quickCast:false,clickCast:false,edgeCancel:false,holdSkillInfo:true,followSkills:false,autoBuy:false,autoAttack:false,preciseAttack:false,advanced:true,lastHitHints:true,portraits:true,edgeAlerts:true,visionRange:false,sound:true,interfaceVolume:100,effectsVolume:100,announcerVolume:100,voiceVolume:100,voices:true,numbers:true,auto:true,order:-1,orders:{},builds:{},spells:{},arcana:{},loadouts:{}}
 try{
   const saved=JSON.parse(localStorage.getItem(key))
   for(const k of Object.keys(settings)){

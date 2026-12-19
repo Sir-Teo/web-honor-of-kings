@@ -1916,5 +1916,117 @@
     "media": 56731429,
     "sha256": "f63a6a53f76ab4fca77b93c05e9e634d3d0cada1736ae050b0d2202b09dae5ad",
     "samples": 23232
+  },
+  "announcer-victory": {
+    "bank": "1faa845aede6da1c",
+    "event": 4255177484,
+    "media": 685876986,
+    "sha256": "1cd26a3ea06873fdfa60b0c323d09cc75a16eec3c7473c41236b6be2c612a714",
+    "samples": 75302
+  },
+  "battle-call-victory": {
+    "bank": "1faa845aede6da1c",
+    "event": 4255177484,
+    "media": 613750399,
+    "sha256": "ffe6d9faf5c7a17aeb8a7cbe46dfa33ae7da20952038ec57c057f5819fa208d4",
+    "samples": 157780
+  },
+  "battle-call-victory-hit": {
+    "bank": "1faa845aede6da1c",
+    "event": 4255177484,
+    "media": 857473772,
+    "sha256": "e8a8687a18653627b1878e1a5990e6cccbe6898497de56c54051090f94b3f30b",
+    "samples": 105953
+  },
+  "announcer-defeat": {
+    "bank": "1faa845aede6da1c",
+    "event": 84100931,
+    "media": 281673542,
+    "sha256": "f53a3b9b5d6238782eb0f8dbb457aad947754522729f093cf9072945b350919c",
+    "samples": 79064
+  },
+  "battle-call-defeat": {
+    "bank": "1faa845aede6da1c",
+    "event": 84100931,
+    "media": 256049079,
+    "sha256": "c54868208592247eed27fa90d8dd3cd2321c8bbca55737f5383bb18be77d216a",
+    "samples": 142594
+  },
+  "announcer-tower": {
+    "bank": "1faa845aede6da1c",
+    "event": 940923787,
+    "media": 700528203,
+    "sha256": "b8fef6ca49a2be30dabb20dd549db9ec515b5b720ff9643f863f517bcab1486e",
+    "samples": 61376
+  },
+  "announcer-high-ground": {
+    "bank": "1faa845aede6da1c",
+    "event": "Play_shuijing",
+    "media": 756463351,
+    "sha256": "c83b595fa3f7a75df796354fd11530d690d299616eda729c49ab855a26e54168",
+    "samples": 84032
+  },
+  "announcer-crystal": {
+    "bank": "1faa845aede6da1c",
+    "event": "Play_gaodi_fangyuta",
+    "media": 410081728,
+    "sha256": "6bc0429fde9a91c4dacfacf375f41b6d40631c089af0cdbff9b191ef95a8cd1d",
+    "samples": 60224
+  },
+  "battle-call-warning": {
+    "bank": "1faa845aede6da1c",
+    "event": 940923787,
+    "media": 589670147,
+    "sha256": "3ebdd2f7c7b4d866931fabb2a09e6fa62d8d934ece9456972cc7b618d1e673d6",
+    "samples": 66804
+  },
+  "announcer-gather": {
+    "bank": "1faa845aede6da1c",
+    "event": "Play_V61_bobao_zhanshu_bjd_1",
+    "media": 295670981,
+    "sha256": "43e6f6039b37081215c3fb52007571d5694b907f5491f06ee6e9bcfb74788dc9",
+    "samples": 46656
+  },
+  "announcer-attack": {
+    "bank": "1faa845aede6da1c",
+    "event": "Play_V61_bobao_zhanshu_bjd_2",
+    "media": 263835713,
+    "sha256": "05ffb3a14531d65f87c93d8076f2d3d23bcdf7f5e2cc615fea69af0fe8714e3b",
+    "samples": 40768
+  },
+  "announcer-retreat": {
+    "bank": "1faa845aede6da1c",
+    "event": "Play_V61_bobao_zhanshu_bjd_3",
+    "media": 499069866,
+    "sha256": "b493fd3f9a4ff1857a60e748c512e0e6bed6cbef69987834c5f93056df180ae8",
+    "samples": 51520
+  },
+  "battle-call-gather": {
+    "bank": "1faa845aede6da1c",
+    "event": "Play_V61_bobao_zhanshu_bjd_1",
+    "media": 697806807,
+    "sha256": "8f480f0ad666096e729d8887d4dc08a8ffa3add2c53712427d664dedeb9e10f4",
+    "samples": 89792
+  },
+  "battle-call-retreat": {
+    "bank": "1faa845aede6da1c",
+    "event": "Play_V61_bobao_zhanshu_bjd_3",
+    "media": 879050272,
+    "sha256": "9be48d495c293351f9bf14165dd40690aa09401e1d0a3b2c2cd4f662011c65be",
+    "samples": 82129
+  },
+  "announcer-charge": {
+    "bank": "1faa845aede6da1c",
+    "event": 1283413505,
+    "media": 946510589,
+    "sha256": "d163b0b648f4c731d5f28e25714ae41b7a6a48c88f71319f2ad2f43fa4cb3b6b",
+    "samples": 30272
+  },
+  "announcer-fall-back": {
+    "bank": "1faa845aede6da1c",
+    "event": 1564007020,
+    "media": 331093439,
+    "sha256": "6c4038b31ba17a7879c0f1672f82cc2b478e082e7ec91420ddcc3737af564599",
+    "samples": 30400
   }
 }

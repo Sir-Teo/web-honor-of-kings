@@ -1,5 +1,6 @@
 const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
+const sounds=require('../web/assets/audio/sources.json')
 async function run(){
   const browser=await launch()
   const cpu=process.env.CANVAS==='1'
@@ -49,8 +50,10 @@ async function run(){
       })
       await p.addInitScript(()=>{
         const proto=AudioBufferSourceNode.prototype,play=proto.start
+        window.cues=[]
         proto.start=function(...args){
           if(args[1]>=4.05)window.breakOffset=args[1]
+          cues.push([Math.round(this.buffer.duration*24000),args[0]-this.context.currentTime,args[1]])
           return play.apply(this,args)
         }
       })
@@ -155,6 +158,12 @@ async function run(){
       await p.waitForSelector('#lobby')
       assert.equal(await p.locator('#endBanner').count(),0)
       assert.equal(await p.locator('#skipEnding').count(),0)
+      const line=sounds[team?'announcer-victory':'announcer-defeat'].samples
+      const effect=sounds[team?'battle-call-victory':'battle-call-defeat'].samples
+      await p.waitForFunction(expected=>expected.every(n=>cues.some(c=>Math.abs(c[0]-n)<3)),[line,effect])
+      const spoken=await p.evaluate(n=>cues.filter(c=>Math.abs(c[0]-n)<3),line)
+      assert.equal(spoken.length,1)
+      if(!team&&!reduced&&!missing)assert.ok(spoken[0][1]>.15&&spoken[0][1]<=.301)
       if(missing){
         assert.ok(failed&&delayed)
         await delayed.abort()

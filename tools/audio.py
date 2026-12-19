@@ -4,6 +4,8 @@ from pathlib import Path
 import av
 
 def event_id(name):
+    # Stripped banks retain the numeric HIRC IDs even without event names.
+    if isinstance(name,int):return name
     h=2166136261
     for byte in name.lower().encode('ascii'):
         h=((h*16777619)^byte)&0xffffffff
@@ -62,7 +64,7 @@ def export(tool):
     with tempfile.TemporaryDirectory() as folder:
         stem=Path(folder)/'clip'
         for name,(key,event,ident) in json.loads(Path('tools/events.json').read_text()).items():
-            group='20000000' if name.startswith('voice-') else '0'
+            group='20000000' if name.startswith(('voice-','announcer-','battle-call-','showcase-')) else '0'
             bank=Path('.work/raw',group,key).read_bytes()
             root,sep,n=name.rpartition('-alt')
             base=None

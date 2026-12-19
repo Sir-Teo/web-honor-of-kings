@@ -1,6 +1,6 @@
 import {endingArt} from './assets/ending.js'
 
-const start=1.38
+export const bannerStart=1.38
 export const endingImages=['victory','defeat'].flatMap(result=>
   ['wing','title'].map(role=>'assets/ending-'+result+'-'+role+'.png'))
 
@@ -35,8 +35,8 @@ export function endBanner(root,winner){
   let last=-1
   return {
     draw(age){
-      if(age<start||layers.some(img=>!img.naturalWidth))return
-      const frame=Math.min(parts[0].alpha.length-1,Math.floor((age-start)*endingArt.rate))
+      if(age<bannerStart||layers.some(img=>!img.naturalWidth))return
+      const frame=Math.min(parts[0].alpha.length-1,Math.floor((age-bannerStart)*endingArt.rate))
       if(last===frame)return
       last=frame
       panel.hidden=false

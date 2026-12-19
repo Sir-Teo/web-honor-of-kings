@@ -1368,5 +1368,85 @@
     "7e38d534ac090bc2",
     "Play_DiFanLuo_J_Skill_D_Hit",
     56731429
+  ],
+  "announcer-victory": [
+    "1faa845aede6da1c",
+    4255177484,
+    685876986
+  ],
+  "battle-call-victory": [
+    "1faa845aede6da1c",
+    4255177484,
+    613750399
+  ],
+  "battle-call-victory-hit": [
+    "1faa845aede6da1c",
+    4255177484,
+    857473772
+  ],
+  "announcer-defeat": [
+    "1faa845aede6da1c",
+    84100931,
+    281673542
+  ],
+  "battle-call-defeat": [
+    "1faa845aede6da1c",
+    84100931,
+    256049079
+  ],
+  "announcer-tower": [
+    "1faa845aede6da1c",
+    940923787,
+    700528203
+  ],
+  "announcer-high-ground": [
+    "1faa845aede6da1c",
+    "Play_shuijing",
+    756463351
+  ],
+  "announcer-crystal": [
+    "1faa845aede6da1c",
+    "Play_gaodi_fangyuta",
+    410081728
+  ],
+  "battle-call-warning": [
+    "1faa845aede6da1c",
+    940923787,
+    589670147
+  ],
+  "announcer-gather": [
+    "1faa845aede6da1c",
+    "Play_V61_bobao_zhanshu_bjd_1",
+    295670981
+  ],
+  "announcer-attack": [
+    "1faa845aede6da1c",
+    "Play_V61_bobao_zhanshu_bjd_2",
+    263835713
+  ],
+  "announcer-retreat": [
+    "1faa845aede6da1c",
+    "Play_V61_bobao_zhanshu_bjd_3",
+    499069866
+  ],
+  "battle-call-gather": [
+    "1faa845aede6da1c",
+    "Play_V61_bobao_zhanshu_bjd_1",
+    697806807
+  ],
+  "battle-call-retreat": [
+    "1faa845aede6da1c",
+    "Play_V61_bobao_zhanshu_bjd_3",
+    879050272
+  ],
+  "announcer-charge": [
+    "1faa845aede6da1c",
+    1283413505,
+    946510589
+  ],
+  "announcer-fall-back": [
+    "1faa845aede6da1c",
+    1564007020,
+    331093439
   ]
 }
