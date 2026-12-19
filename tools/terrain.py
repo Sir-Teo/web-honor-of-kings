@@ -17,6 +17,7 @@ for l in open('.work/index'):
     if not l.startswith(('[21,','[43,','[28,')):continue
     t,n,k,i,_,_=json.loads(l)
     if k.startswith('0/'):assets[int(i)]=(n,k[2:],t)
+ground_material='Center_texA_high'
 scene='180d2e4ecac9edbb'
 objects={o.path_id:o for o in UnityPy.load(source('scene',scene)).objects}
 
@@ -86,11 +87,19 @@ def groups():
         raw=next(objects[c.component.m_PathID].get_raw_data() for c in go.m_Component if objects[c.component.m_PathID].type.name=='MeshRenderer')
         if not raw[12]:continue
         mat=[material(unpack_from('<q',raw,124+j*12)[0]) for j in range(unpack_from('<I',raw,116)[0])]
-        if not mat or mat[0]=='Center_texA_high':continue
+        if not mat:continue
         h=geometry(m.m_Mesh.m_PathID)
         if not h or np.abs(h.m_UV0).max()>15:continue
         tr=transform(go.m_Component[0].component.m_PathID)
         xyz=np.asarray(h.m_Vertices)[:,:3] @ tr[:3,:3].T+tr[:3,3]
+        if mat[0]==ground_material:
+            # Both submeshes use the same ground texture. Share their vertices.
+            assert all(name==ground_material for name in mat)
+            # This atlas is projected across all 16 tiles. UV0 folds back at
+            # duplicates along tile borders and stretches the ground artwork.
+            uv=(xyz[:,[0,2]]-[.07,.34])/111.5+.5
+            grouped[ground_material].append((xyz,uv,np.concatenate(h.get_triangles())))
+            continue
         for name,indices in zip(mat,h.get_triangles()):
             if name and indices:grouped[name].append((xyz,np.asarray(h.m_UV0)[:,:2],np.asarray(indices)))
     return grouped
@@ -122,17 +131,22 @@ def save_terrain():
         img=astc(raw,size,size,(block,block)).transpose(Image.Transpose.FLIP_TOP_BOTTOM)
         img.convert('RGB').save(dest/(name+'.webp'),quality=92)
     batches=[]
+    terrain=groups()
+    assert len(terrain[ground_material])==16
     with (dest/'scene.bin').open('wb') as stream:
-        for name,parts in batches_by_size(groups()):
-            if name not in mapping:continue
-            key=mapping[name]
-            raw=source('terrain/'+key+'.webp',key)
-            # Some material names retain the 512 suffix across tiers.
-            # Mipmapped ASTC streams include the lower levels after level 0.
-            size={21888:256,65536:512,87424:512,349568:1024}[len(raw)]
-            img=astc(raw,size,size,(8,8)).transpose(Image.Transpose.FLIP_TOP_BOTTOM)
-            if name.startswith('Side'):img=img.convert('RGB')
-            img.save(dest/(key+'.webp'),quality=92)
+        for name,parts in batches_by_size(terrain):
+            if name==ground_material:
+                key='ground'
+            else:
+                if name not in mapping:continue
+                key=mapping[name]
+                raw=source('terrain/'+key+'.webp',key)
+                # Some material names retain the 512 suffix across tiers.
+                # Mipmapped ASTC streams include the lower levels after level 0.
+                size={21888:256,65536:512,87424:512,349568:1024}[len(raw)]
+                img=astc(raw,size,size,(8,8)).transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+                if name.startswith('Side'):img=img.convert('RGB')
+                img.save(dest/(key+'.webp'),quality=92)
             positions=[]
             triangles=[]
             n=0
@@ -143,7 +157,9 @@ def save_terrain():
             v=np.concatenate(positions)
             assert n<65536 and np.isfinite(v).all()
             # 1/256 world units; 1/2048 UV precision. Index lists are uint16.
-            packed=np.rint(v*[256,256,256,2048,2048])
+            # Preserve sub-texel offsets on the 4096px ground atlas.
+            uv_scale=16384 if name==ground_material else 2048
+            packed=np.rint(v*[256,256,256,uv_scale,uv_scale])
             assert abs(packed).max()<32768, (name,abs(packed).max())
             indices=np.concatenate(triangles)
             assert indices.max()<n

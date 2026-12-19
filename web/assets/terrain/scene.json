@@ -1,5 +1,11 @@
 [
   {
+    "name": "Center_texA_high",
+    "key": "ground",
+    "count": 3304,
+    "indices": 10239
+  },
+  {
     "name": "PGD_BuffBlue_01_02_D_Baked_size_512",
     "key": "6face6a3ddd131ac",
     "count": 1268,

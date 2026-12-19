@@ -46,7 +46,7 @@ function interactiveGrass(material){
 export async function landscape(scene,map,quality){
   // Center_texA has black padding beyond the playable surface. Let the
   // underlying cliffs show through it instead of covering them with a quad.
-  const ground=new T.MeshBasicMaterial({map})
+  const ground=new T.MeshBasicMaterial({map,side:T.DoubleSide})
   ground.onBeforeCompile=shader=>{
     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>', `
       #include <map_fragment>
@@ -54,12 +54,7 @@ export async function landscape(scene,map,quality){
     `)
   }
   const water=quality!=='eco'&&riverSurface(ground)
-  // Center region bounds fitted to the scene's planar UV coordinates.
-  const base=new T.Mesh(new T.PlaneGeometry(111.5/1.11,111.5/1.11),ground)
-  base.rotation.x=-Math.PI/2
-  base.position.set(50+.07/1.11,-.04,50-.34/1.11)
   scene.background=new T.Color(0x122c37)
-  scene.add(base)
   const [sky,batches,bytes]=await Promise.all([
     surface('sky'),
     fetch(folder+'scene.json').then(r=>r.json()),
@@ -73,22 +68,26 @@ export async function landscape(scene,map,quality){
   horizon.rotation.x=-Math.PI/2
   horizon.position.set(50,-10,41.5)
   scene.add(horizon)
-  const materials=new Map()
+  const materials=new Map([['ground',ground]])
   await Promise.all([...new Set(batches.map(b=>b.key))].map(async key=>{
+    if(key==='ground')return
     const image=await surface(key)
     image.wrapS=image.wrapT=T.RepeatWrapping
     materials.set(key,new T.MeshBasicMaterial({map:image,side:T.DoubleSide,alphaTest:.4}))
   }))
   let offset=0,updateGrass
   for(const {key,count,indices,name} of batches){
+    // Center_texA uses the original 16 tile meshes, with higher UV precision
+    // for the 4096px texture. Leave space above the surface for ground effects.
+    const floor=key==='ground',uvScale=floor?16384:2048
     const packed=new Int16Array(bytes,offset,count*5)
     const pos=new Float32Array(count*3),uv=new Float32Array(count*2)
     for(let i=0;i<count;i++){
       pos[i*3]=50+packed[i*5]/(256*1.11)
-      pos[i*3+1]=packed[i*5+1]/(256*1.11)
+      pos[i*3+1]=packed[i*5+1]/(256*1.11)-(floor?.04:0)
       pos[i*3+2]=50-packed[i*5+2]/(256*1.11)
-      uv[i*2]=packed[i*5+3]/2048
-      uv[i*2+1]=packed[i*5+4]/2048
+      uv[i*2]=packed[i*5+3]/uvScale
+      uv[i*2+1]=packed[i*5+4]/uvScale
     }
     offset+=count*10
     const geo=new T.BufferGeometry()

@@ -18,7 +18,7 @@ async function main(){
         const scene=new T.Scene(),camera=new T.OrthographicCamera(-4,4,4,-4,.1,50)
         const update=await landscape(scene,await surface(quality==='high'?'ground-hd':'ground'),quality)
         // Isolate Center_texA from animated grass and any foreground props.
-        for(const m of scene.children)m.visible=m.geometry.type==='PlaneGeometry'
+        for(const m of scene.children)m.visible=m.name==='Center_texA_high'
         const walker={x:38,y:38,hero:{id:166},moving:true,life:1}
         const clear=new Set(),hidden=new Set([walker])
         function frame(x,y,time,heroes=[],mask=clear,reduced=false){
