@@ -8,7 +8,7 @@ function locationOn(el,x,y){
 
 export function signalPanel(root,g,view,clear,signal){
   const mini=root.querySelector('#mini')
-  root.insertAdjacentHTML('beforeend',`
+  mini.parentElement.insertAdjacentHTML('beforeend',`
     <button id="expandMap" title="M · Team signals" aria-label="Team signals">+</button>
     <aside id="quickSignals" hidden aria-hidden="true">
       ${commands.map(([type,name])=>`<span data-quick="${type}"><img src="assets/signal-${type}.png" alt="">${name}</span>`).join('')}

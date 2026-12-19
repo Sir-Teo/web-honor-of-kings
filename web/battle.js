@@ -57,6 +57,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const desktop=()=>root.classList.contains('desktop')
   root.classList.toggle('desktop',matchMedia('(pointer:fine)').matches)
   root.innerHTML=`<canvas id="world"></canvas><canvas id="overlay"></canvas>
+    <div id="battleControls">
     <button id="cameraMode" aria-label="Free camera" aria-pressed="false" aria-keyshortcuts="\` Home" title="Toggle free camera (backquote). Use arrows or screen edges to pan. Home follows your hero.">Follow</button>
     <canvas id="mini" aria-label="Drag to look around. Right-click to walk. Ctrl-right-click to attack-move. Shift-right-click to add a stop." width="240" height="240"></canvas>
     <div id="vote" hidden>
@@ -94,6 +95,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     <button id="common" style="--icon:url(assets/skills/common-${common}.png)" aria-label="${spell.name}" title="G · ${spell.name}">${spell.name}</button><button id="recovery" aria-label="Recovery" title="H · Recover health and mana for 5s"></button><button id="recall" aria-label="Recall"></button>
     <div id="keys"><b></b> Move<br><span class="keyModes"><span><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu</span><span><b>Right-click</b> Cancel aim<br><b>X</b> Stop &nbsp; <b>Esc</b> Cancel</span></span><span id="cycleHint"><br><b>L</b> Cycle target</span><span id="watchKeys"><b>&#96;</b> Auto view<br><b>7 8 9 0</b> Watch ally<br><b>← →</b> Cycle allies<br><b>K</b> Death recap</span></div>
     </div><div id="announcement" role="status" aria-live="polite"></div><div id="status"><span></span><small id="scoreMessage" aria-live="polite" hidden><img hidden alt=""><b></b></small><small id="watchInfo"></small><div><button hidden id="deathRecap">Death recap</button><button hidden id="spectate" aria-keyshortcuts="&#96;">Auto view</button></div></div><div id="buffs"></div>
+    </div>
     ${loading(g)}`
   let view,raf,paused=true,last=performance.now(),acc=0,mapOwner,joystick,pendingAttack,aimOwner,mouseAim
   const attackPointers=new Map(),held=new Set(),skills=[...root.querySelectorAll('.spell')]

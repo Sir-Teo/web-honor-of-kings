@@ -523,6 +523,8 @@ Hero Selection shows each ally’s common skill beside their portrait. The loadi
 
 On supported browsers, **Settings → Fullscreen** changes the current tab immediately, including the lobby, hero picker and match. **Keep screen awake in battle** is optional and starts off. It requests a screen wake lock during active play. Pausing, opening the shop or scoreboard, switching apps or leaving the match releases it. Battery saving and browser policy can prevent the lock. These controls are hidden where the respective browser features are unavailable.
 
+The battlefield fills the screen while the lobby, hero picker and match controls account for display cutouts and system gestures. Run `node tests/safe-area.cjs` to test rotation and skill aiming with simulated screen insets in Chrome.
+
 Switching apps while the battlefield loads pauses the match at 00:00. Returning to a suspended tab requires **Resume**. Reloading or discarding the page still loses the active match. Run `node tests/interrupt-loading.cjs` and `node tests/display.cjs` for browser checks. The latter uses the browser’s fullscreen implementation and a simulated wake lock.
 
 Pause with Escape or the pause button to inspect Skills, Stats, Settings and Controls. Skill cooldowns include current rank and cooldown modifiers. The Stats tab shows current health, resources, equipment bonuses, gold and damage. The simulation stays paused when switching tabs.
