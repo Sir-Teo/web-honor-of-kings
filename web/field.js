@@ -1,3 +1,4 @@
+import {yuEffects} from './yu-effects.js'
 import {mechEffects} from './mech-effects.js'
 import {mechTargets} from './liu-shan.js'
 import {qiaoEffects} from './qiao-effects.js'
@@ -52,7 +53,7 @@ import {landing} from './lu-bu.js'
 import {waveTypes,laneClips,laneAction} from './waves.js'
 import {smiteTarget} from './common.js'
 import {spearCount,spearForms} from './ying.js'
-import {vaultTarget} from './consort-yu.js'
+import {vaultTarget,oakTargets} from './consort-yu.js'
 import {excaliburTarget,chargeInRange,chargeReach} from './arthur.js'
 import {indicators,shape,burst} from './aim.js'
 import {minimap} from './minimap.js'
@@ -90,7 +91,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
   const [map,drawHealth,arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText()])
-  let renderer,drawMech,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
+  let renderer,drawYu,drawMech,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const active=game.heroes.map(u=>u.hero)
@@ -184,6 +185,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       }),
       active.some(h=>h.id===110)&&garudaEffects(scene,game).then(draw=>drawGaruda=draw),
       active.some(h=>h.id===169)&&bowEffects(scene,game).then(draw=>drawBow=draw),
+      active.some(h=>h.id===174)&&yuEffects(scene,game).then(draw=>drawYu=draw),
       active.some(h=>h.id===114)&&mechEffects(scene,game).then(draw=>drawMech=draw),
       active.some(h=>h.id===106)&&qiaoEffects(scene,game).then(draw=>drawQiao=draw),
       active.some(h=>h.id===109)&&dajiSpells(scene,game,camera).then(draw=>drawDaji=draw),
@@ -653,6 +655,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       drawDivine?.(visible)
       drawGaruda?.(hidden,visible)
       drawOverlord(hidden,visible)
+      drawYu?.(hidden,visible)
       drawMech?.(hidden,visible)
       drawQiao?.(hidden,visible)
       drawDaji?.(hidden,visible)
@@ -1032,6 +1035,10 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     radar.signal(ctx,screen)
     for(const f of game.fx){
       if(f.mech&&drawMech||f.kind==='heartHit'||f.flower&&drawQiao)continue
+      if(f.kind==='yuHit'){
+        if(!drawYu&&inSight(game,f.p,player.team))ring(...screen(f.p),s*f.r,f.color,2)
+        continue
+      }
       if(f.kind==='earworm'){
         if(!drawSong&&inSight(game,f.p,player.team)){
           const age=(t-f.start)/f.duration
@@ -1135,7 +1142,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     if(!drawGaruda)for(const p of game.feathers){
       if(t>=p.release&&inSight(game,p,player.team))drawShaft(p,p.v.x,p.v.y,s*(p.seen?2.3:1.6))
     }
-    for(const bolt of game.oakBolts){
+    if(!drawYu)for(const bolt of game.oakBolts){
       if(inSight(game,bolt,player.team))drawShaft(bolt,bolt.v.x,bolt.v.y,2.3*s)
     }
     for(const rocket of game.rockets){
@@ -1226,7 +1233,8 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         ctx.restore()
         continue
       }
-      if(shot.yuBolt||shot.dryad||shot.u.hero?.id===174){
+      if(shot.u.hero?.id===174){
+        if(drawYu)continue
         drawShaft(shot,shot.v.x-shot.x,shot.v.y-shot.y,s*(shot.yuBolt?1.2:shot.dryad?.65:.9),false,rangedHeight(shot))
         continue
       }
@@ -1255,6 +1263,13 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       ctx.beginPath();ctx.arc(...point,4,0,7);ctx.fillStyle=colors[shot.u.team]||"#ffd982";ctx.fill()
     }
     drawNumbers(ctx,game,screen,bars,w,h,s)
+    if(player.hero.id===174){
+      const direction=player.oak?.v||(!game.input.cancel&&game.input.shape===shape(player.hero,0)&&aim)
+      if(direction){
+        const targets=oakTargets(game,player,direction).filter(e=>!hidden.has(e))
+        targets.forEach((e,i)=>ring(...screen(e),s*(i?1.2:1.6),i?'#a3ffb7':'#ffda72',i?1.5:3))
+      }
+    }
     if(player.oak){
       ctx.globalAlpha=.5
       drawAim(ctx,screen(player),s,aspect,shape(player.hero,0),player.oak.v,player)
