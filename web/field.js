@@ -1,3 +1,4 @@
+import {targetMarker,targetRings} from './target-rings.js'
 import {spawnEffects} from './spawn-effects.js'
 import {holdSurface,releaseSurface} from './control-surfaces.js'
 import {staffRate} from './wukong.js'
@@ -110,7 +111,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
   const [map,{drawHealth,bar,drawBadge},arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game,reduced),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText()])
-  let renderer,drawSpawn,drawShields,drawSanctuary,drawPortal,drawBuffs,drawArea,drawHealing,drawSmite,drawYu,drawMech,drawHammer,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawEcho,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
+  let renderer,drawTarget,drawSpawn,drawShields,drawSanctuary,drawPortal,drawBuffs,drawArea,drawHealing,drawSmite,drawYu,drawMech,drawHammer,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawEcho,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const drawFlash=game.heroes.some(u=>u.common==='flash')&&await flashEffects(ctx)
@@ -235,6 +236,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       portalEffects(scene,game).then(draw=>drawPortal=draw),
       shieldEffects(scene,game,elevation).then(draw=>drawShields=draw),
       sanctuaryEffects(scene,game).then(draw=>drawSanctuary=draw),
+      targetRings(scene).then(draw=>drawTarget=draw),
       spawnEffects(scene,game).then(draw=>drawSpawn=draw),
       recallEffects(scene,game).then(draw=>drawRecall=draw),
       active.some(h=>h.id===112)&&lubanEffects(scene,game,camera).then(draw=>drawLuban=draw),
@@ -524,6 +526,8 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       // The break occurs at frame 150. Enter during the last second of wind-up.
       animate(crystal,crystal.dead,crystalStart+ending,false,true)
     }
+    const lock=game.lockedTarget()
+    const marker=targetMarker(game,lock)
     hidden.clear()
     for(const u of game.units)if(!u.hp||game.concealed(u,player.team))hidden.add(u)
     ctx.clearRect(0,0,w,h)
@@ -775,6 +779,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       drawPortal(hidden,visible,reduced.matches)
       drawShields(hidden,visible,reduced.matches)
       drawSanctuary(visible,reduced.matches)
+      drawTarget(marker,hidden,visible)
       drawSpawn(hidden,visible,reduced.matches)
       drawRecall(hidden,visible)
       drawLuban?.(visible)
@@ -1004,7 +1009,6 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     }
     const bars=[]
     const precise=game.input.precision
-    const lock=game.lockedTarget()
     const selected=precise&&!precise.pending?precise.target:lock||game.input.order?.target
     const selection=precise&&!precise.pending?'Battle_bgHp_Select':'Battle_bgHp_Select2'
     if(precise&&!precise.pending){
@@ -1049,10 +1053,10 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
           ctx.drawImage(portraits[u.hero.id],x-1.5*s,y-1.8*s,3*s,4.67*s);ctx.restore()
         }else{ctx.fillStyle=color;ctx.fillRect(x-s*.5,y-s*.5,s,s)}
       }
-      if(precise?.target===u)ring(x,y,(small?1.35:2.4)*s,'#ffe598',3)
-      else if(lock===u)ring(x,y,(small?1.25:2.3)*s,'#ff5544',3)
-      else if(order?.target===u||(game.input.attack?game.input.focus:game.input.hover)===u)
-        ring(x,y,(u.kind==='minion'?1.1:2.1)*s,order?.target===u?'#ff5544':'#ffcc76',2.5)
+      if(!renderer&&marker?.target===u){
+        const exact=marker.mode==='precise'
+        ring(x,y,(small?1.3:2.3)*s,exact?'#ffe598':'#ffcc76',exact?3:2.5)
+      }
       if(u.healPulse>t&&healBadge.naturalWidth){
         const life=(u.healPulse-t)/.46
         const size=Math.min(44,Math.max(25,1.8*s))

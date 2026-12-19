@@ -369,6 +369,7 @@ export class Match{
   }
   stopAttacks(){
     this.input.autoStopped=true
+    this.player.lastStrike=null
     this.input.order=this.input.focus=null
     this.lockHero(null)
   }
@@ -766,6 +767,7 @@ export class Match{
       const count=u.hero.id===112?2:sequence.length
       u.swing=u.attackAt!=null&&t-u.attackAt<2?(u.swing+1)%count:0
       u.attackAt=t
+      if(u===this.player)u.lastStrike={target:v,life:v.life,until:t+.35}
       u.weaponRoll=weaponRoll(u,t)
       // Triple icicles replace a shot without consuming the next ordinary pose.
       if(u.hero.id===152&&u.hits)u.swing=(u.hits-Math.floor(u.hits/3))%count
@@ -1382,6 +1384,8 @@ export class Match{
   }
   tick(dt){
     this.input.focus=null
+    const recent=this.player.lastStrike
+    if(recent&&(recent.until<=this.time||!this.player.hp||!recent.target.hp))this.player.lastStrike=null
     if(this.input.lock)this.lockedTarget()
     if(this.winner!==null)return
     sampleControl(this,dt)
