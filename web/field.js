@@ -1,3 +1,5 @@
+import {strikePath} from './gao.js'
+import {gaoEffects} from './gao-effects.js'
 import {dianEffects} from './dian-effects.js'
 import {halberdEffects} from './halberd-effects.js'
 import {wukongEffects} from './wukong-effects.js'
@@ -78,7 +80,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
   const [map,drawHealth,arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText()])
-  let renderer,drawDian,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
+  let renderer,drawGao,drawDian,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const active=game.heroes.map(u=>u.hero)
@@ -172,6 +174,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       }),
       active.some(h=>h.id===110)&&garudaEffects(scene,game).then(draw=>drawGaruda=draw),
       active.some(h=>h.id===169)&&bowEffects(scene,game).then(draw=>drawBow=draw),
+      active.some(h=>h.id===153)&&gaoEffects(scene,game).then(draw=>drawGao=draw),
       active.some(h=>h.id===129)&&dianEffects(scene,game).then(draw=>drawDian=draw),
       active.some(h=>h.id===123)&&halberdEffects(scene,game).then(draw=>drawHalberd=draw),
       active.some(h=>h.id===167)&&wukongEffects(scene,game).then(draw=>drawWukong=draw),
@@ -633,6 +636,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       drawDivine?.(visible)
       drawGaruda?.(hidden,visible)
       drawOverlord(hidden,visible)
+      drawGao?.(hidden,visible)
       drawDian?.(hidden,visible,models)
       drawHalberd?.(hidden,visible,models)
       drawWukong?.(hidden,visible)
@@ -1005,6 +1009,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     if(player.hp)radar.marker(player,'#b2ff65')
     radar.signal(ctx,screen)
     for(const f of game.fx){
+      if(f.gao&&drawGao)continue
       if(f.dian&&drawDian)continue
       if(f.halberd&&drawHalberd)continue
       if(f.arthur||f.slam||f.kaizer&&drawKaizer)continue
@@ -1119,7 +1124,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     if(!drawBow)for(const sun of game.sunArrows){
       if(sun.u.team===player.team||inSight(game,sun,player.team))drawShaft(sun,sun.dx,sun.dy,3*s)
     }
-    for(const shot of game.daggers){
+    if(!drawGao)for(const shot of game.daggers){
       if(!dagger.naturalWidth||!inSight(game,shot,player.team))continue
       ctx.save()
       ctx.translate(...screen(shot,1.15))
@@ -1262,6 +1267,11 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       }
       if(player.hero.id===166&&spec===shape(player.hero,0)&&chargeInRange(game,player))
         spec={kind:'self',reach:chargeReach}
+      if(player.hero.id===153&&spec===shape(player.hero,2)){
+        const path=strikePath(player,aim,spec.reach)
+        spec={...spec,reach:path.left}
+        direction=path.v
+      }
       if(player.hero.id===174&&spec===shape(player.hero,2)){
         const e=vaultTarget(game,player,aim)
         if(e)ring(...screen(e),2*s,'#ffda72',3)

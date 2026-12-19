@@ -13,7 +13,8 @@ async function run(){
       const cast=i=>hasTouch?press('.spell.s'+i):p.keyboard.press('qer'[i])
       await p.route('**/field.js',async route=>{
         const response=await route.fetch()
-        const body=(await response.text()).replace('renderer.render(scene,camera)','window.actor=models.get(player);renderer.render(scene,camera)')
+        const body=(await response.text()).replace('renderer.render(scene,camera)','window.actor=models.get(player);window.shown=n=>scene.getObjectByName(n)?.visible;renderer.render(scene,camera)')
+          .replace('drawAim(ctx,screen(player),s,aspect,spec,direction,player)','window.previewReach=spec.reach;drawAim(ctx,screen(player),s,aspect,spec,direction,player)')
         await route.fulfill({response,body})
       })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
@@ -35,7 +36,9 @@ async function run(){
             Object.assign(this.heroes[5],{x:54,y:50,hp:10000,max:10000})
           }
           if(!window.freeze)tick.call(this,dt)
-          if(this.player.double&&window.capture)window.freeze=true
+          if(window.hold==='dagger'&&this.daggers[0]?.x>52.5)window.freeze=true
+          if(window.hold==='split'&&this.player.double&&this.time-this.player.double.start>.1)window.freeze=true
+          if(window.hold==='strike'&&this.player.strike&&this.player.x>53)window.freeze=true
         }
       })
       await press('.confirm button')
@@ -44,15 +47,39 @@ async function run(){
       if(hasTouch)await press('#shadow')
       else await p.keyboard.press('t')
       await p.waitForFunction(()=>window.actor?.fadeOpacity===.36&&document.querySelector('#buffs').textContent.includes('Revealed in'))
+      const resume=hold=>p.evaluate(hold=>{window.hold=hold;window.freeze=false},hold)
+      await resume('dagger')
       await cast(1)
+      await p.waitForFunction(()=>window.freeze&&shown('bishou_lanlingwang_wjf_01'))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/gao'+width+'dagger.jpg'})
+      await resume('split')
       await p.waitForFunction(()=>game.heroes[5].dagger)
-      await p.evaluate(()=>window.capture=true)
+      await p.waitForFunction(()=>shown('cjb_wjf_01')&&!shown('bishou_lanlingwang_wjf_01')&&!shown('trail_wjf_003'))
       await cast(0)
-      await p.waitForFunction(()=>window.freeze&&actor.double.visible)
+      await p.waitForFunction(()=>window.freeze&&actor.double.visible&&shown('daoguang_wjf_lanlingwang_02'))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/gao'+width+'.jpg'})
-      await p.evaluate(()=>window.capture=window.freeze=false)
-      await cast(2)
-      await p.waitForFunction(()=>game.player.x>57&&!game.player.strike)
+      await p.evaluate(()=>game.player.x=48)
+      await resume('strike')
+      if(hasTouch){
+        const client=await p.context().newCDPSession(p)
+        const rect=await p.locator('.spell.s2').boundingBox()
+        const x=rect.x+rect.width/2,y=rect.y+rect.height/2
+        for(const [type,dx] of [['touchStart',0],['touchMove',42]]){
+          await client.send('Input.dispatchTouchEvent',{type,touchPoints:[{x:x+dx,y}]})
+        }
+        await p.waitForFunction(()=>window.previewReach===8.375)
+        await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+      }else{
+        await p.keyboard.down('r')
+        await p.waitForFunction(()=>window.previewReach===8.375)
+        await p.keyboard.up('r')
+      }
+      await p.waitForFunction(()=>window.freeze&&shown('ms_CPgt_wlt_104'))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/gao'+width+'strike.jpg'})
+      await resume(null)
+      await p.waitForFunction(()=>!game.player.strike&&shown('daoguang_wjf_lanlingwang_03'))
+      assert.ok(await p.evaluate(()=>Math.abs(game.player.x-56.375)<.001))
+      await p.waitForFunction(()=>!shown('ms_CPgt_wlt_104')&&!shown('daoguang_wjf_lanlingwang_03'))
       assert.deepEqual(errors,[])
       await p.close()
       console.log('Gao shadow combo passed',width,height)

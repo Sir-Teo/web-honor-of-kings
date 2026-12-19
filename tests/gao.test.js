@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
+import {strikePath} from '../web/gao.js'
 import {heroes} from '../web/heroes.js'
 
 function scene(){
@@ -71,4 +72,34 @@ test('Purify clears Sling slow, follow-up stun and pending detonation',()=>{
   const hp=a.hp
   advance(95)
   assert.ok(a.hp>=hp)
+})
+
+test('Strike stops at the previewed terrain edge and only damages targets along that path',()=>{
+  const {g,u,a,b,advance}=scene()
+  u.x=48
+  a.x=56
+  b.x=56.75
+  const hits=[]
+  g.hurt=(_,target)=>hits.push(target.x)
+  const path=strikePath(u,east,9)
+  assert.equal(path.left,8.375)
+  g.cast(u,2,east)
+  advance(14)
+  assert.equal(u.x,56.375)
+  assert.deepEqual(hits,[56])
+  const trail=g.fx.find(f=>f.gao==='strike')
+  assert.deepEqual(trail.p,{x:48,y:50})
+  assert.deepEqual(trail.end,{x:u.x,y:u.y})
+})
+
+test('Strike corrects its preview direction when the map boundary clips one axis',()=>{
+  const {g,u,advance}=scene()
+  u.x=92
+  const aim={x:.8,y:.6}
+  const path=strikePath(u,aim,9)
+  assert.ok(path.v.x<aim.x&&path.v.y>aim.y)
+  g.cast(u,2,aim)
+  advance(15)
+  assert.ok(Math.abs(u.x-(92+path.v.x*path.left))<1e-6)
+  assert.ok(Math.abs(u.y-(50+path.v.y*path.left))<1e-6)
 })

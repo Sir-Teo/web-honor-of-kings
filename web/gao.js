@@ -5,6 +5,13 @@ export const shadowDamage=(rank,attack,i)=>[400+80*rank+1.35*attack,200+40*rank+
 
 export const shadowCooldown=u=>24-2*u.ranks[2]
 
+export function strikePath(start,v,reach){
+  const axis=k=>Math.max(2,Math.min(98,start[k]+v[k]*reach))
+  const end=destination(start,{x:axis('x'),y:axis('y')})
+  const dx=end.x-start.x,dy=end.y-start.y,left=Math.hypot(dx,dy)
+  return {end,left,v:left?{x:dx/left,y:dy/left}:v,origin:{x:start.x,y:start.y}}
+}
+
 export function castGao(g,u,i,{start,v,shift,hit}){
   const rank=u.ranks[i]-1,attack=u.bonus?.attack||0
   const damage=shadowDamage(rank,attack,i)
@@ -12,7 +19,7 @@ export function castGao(g,u,i,{start,v,shift,hit}){
   if(!i){
     const list=g.enemies(u,4.5).filter(e=>e.kind!=='tower'&&e.kind!=='base')
     const target=list.filter(e=>e.hero).sort((a,b)=>a.hp-b.hp)[0]||g.sample(list)
-    g.effect('ring',u,u,'#84bcff',.35,4.5)
+    g.effect('ring',u,u,'#84bcff',.35,4.5).gao='split'
     for(const e of list)strike(e)
     if(target?.hp){
       const dx=u.x-target.x,dy=u.y-target.y,d=Math.hypot(dx,dy)||1
@@ -31,10 +38,7 @@ export function castGao(g,u,i,{start,v,shift,hit}){
     g.daggers.push({...path,mark})
     return
   }
-  const end=destination(start,shift(start,v,reach))
-  const left=Math.hypot(end.x-start.x,end.y-start.y)
-  if(left)path.v={x:(end.x-start.x)/left,y:(end.y-start.y)/left}
-  u.strike={...path,left,launch:g.time+.18}
+  u.strike={...path,...strikePath(start,v,reach),launch:g.time+.18}
   u.action='Spell3_1'
 }
 
@@ -70,7 +74,11 @@ export function advanceGao(g,dt){
     const p=u.strike
     if(!p||g.time<p.launch)continue
     u.action='Spell3_2'
-    if(!sweep(g,p,Math.min(p.left,40*Math.min(dt,g.time-p.launch))))u.strike=null
+    if(!sweep(g,p,Math.min(p.left,40*Math.min(dt,g.time-p.launch)))){
+      p.x=p.end.x;p.y=p.end.y
+      g.effect('strike',p.origin,p,'#84bcff',.25,p.width).gao='strike'
+      u.strike=null
+    }
     u.x=p.x;u.y=p.y
   }
 }
