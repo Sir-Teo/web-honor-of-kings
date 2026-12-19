@@ -52,7 +52,7 @@ async function run(){
       await slot(2)
       await press('.loadouts [data-reset]')
       assert.match(await p.innerText('[data-edit=spell]'),/Flash/)
-      await press('.loadouts header button')
+      await press('.loadouts header [aria-label=Cancel]')
       await press('.confirm button')
       assert.match(await p.innerText('#commonPick'),/Execute/)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/prepare'+width+'.jpg'})

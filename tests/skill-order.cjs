@@ -40,7 +40,7 @@ async function run(){
       await press('[data-rank="0"]')
       await press('.orderEditor header button')
       await closeChild()
-      await press('.loadouts header button')
+      await press('.loadouts header [aria-label=Cancel]')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         Match.prototype.tick=function(dt){window.game=this;tick.call(this,dt)}

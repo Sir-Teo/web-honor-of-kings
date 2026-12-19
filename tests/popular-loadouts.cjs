@@ -1,0 +1,78 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+
+async function run(){
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  try{
+    for(const [width,height,hasTouch] of [[1280,720,false],[320,568,true],[740,320,true],[390,844,true]]){
+      const p=await browser.newPage({viewport:{width,height},hasTouch})
+      const errors=[]
+      p.setDefaultTimeout(9000)
+      p.on('pageerror',e=>errors.push(e.message))
+      p.on('response',r=>{if(!r.ok()&&r.status()!==304)errors.push(r.status()+" "+r.url())})
+      const press=s=>hasTouch?p.tap(s):p.click(s)
+      const open=()=>hasTouch?press('#loadoutPick'):p.keyboard.press('b')
+      const browse=()=>hasTouch?press('[data-edit=popular]'):p.keyboard.press('p')
+      const closed=()=>p.waitForSelector('dialog.popular',{state:'detached'})
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await press('#play')
+      await open()
+      await press('.loadouts nav button:nth-child(2)')
+      await browse()
+      await p.waitForFunction(()=>[...document.querySelectorAll('.popular img')].length===15&&
+        [...document.querySelectorAll('.popular img')].every(im=>im.naturalWidth>0))
+      assert.equal(await p.locator('.popular .kitItems span').count(),12)
+      assert.ok(await p.evaluate(()=>[...document.querySelectorAll('.popular,.popular section,.popular article')].every(el=>el.scrollWidth<=el.clientWidth+1)))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/popular'+width+'.jpg'})
+      if(hasTouch)await press('.popular header button')
+      else await p.keyboard.press('Escape')
+      await closed()
+      assert.match(await p.innerText('[data-edit=spell]'),/Flash/)
+      await browse()
+      if(hasTouch)await press('.popular article:last-child button')
+      else{
+        await p.keyboard.press('ArrowDown')
+        await p.keyboard.press('Enter')
+      }
+      await closed()
+      assert.match(await p.innerText('[data-edit=build]'),/Glacial Buckler/)
+      assert.match(await p.innerText('[data-edit=arcana]'),/Mutation ×10/)
+      assert.match(await p.innerText('[data-edit=spell]'),/Execute/)
+      await press('.loadouts header [aria-label=Cancel]')
+      await open()
+      await press('.loadouts nav button:nth-child(2)')
+      assert.match(await p.innerText('[data-edit=spell]'),/Flash/)
+      await press('[data-edit=order]')
+      await press('[data-rank="1"]')
+      await press('.orderEditor .gold')
+      await p.waitForSelector('.orderEditor',{state:'detached'})
+      await browse()
+      if(hasTouch)await press('.popular article:first-child button')
+      else await p.keyboard.press('1')
+      await closed()
+      await press('.loadouts .gold')
+      await p.reload()
+      await press('#play')
+      assert.match(await p.innerText('#loadoutPick'),/Loadout 2/)
+      assert.match(await p.innerText('#commonPick'),/Execute/)
+      const prefs=await p.evaluate(()=>JSON.parse(localStorage.getItem('hok.preferences')))
+      assert.equal(prefs.orders[166][0],1)
+      assert.equal(prefs.loadouts[166].slots[0].spells[166],'flash')
+      assert.deepEqual(prefs.builds[166],[1422,13310,1331,1327,1335,1338])
+      await p.evaluate(async()=>{
+        const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        Match.prototype.tick=function(dt){window.game=this;tick.call(this,dt)}
+      })
+      await press('.confirm button')
+      await p.waitForFunction(()=>window.game?.time>0)
+      assert.equal(await p.evaluate(()=>game.player.common),'execute')
+      assert.equal(await p.evaluate(()=>game.player.arcana[0]),10)
+      assert.equal(await p.evaluate(()=>game.player.ranks[1]),1)
+      assert.match(await p.getAttribute('#quick','aria-label'),/Boots of Speed/)
+      assert.deepEqual(errors,[])
+      console.log(width,height,'Popular preview, cancel, saved skill order and match OK')
+      await p.close()
+    }
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})
