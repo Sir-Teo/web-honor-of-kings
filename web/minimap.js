@@ -94,7 +94,7 @@ export function minimap(ctx,ground,game,portraits){
     img.src='assets/signal-'+type+'.png'
     icons[type]=img
   }
-  function signal(field,screen){
+  function signal(field,screen,bars){
     const call=liveCall(game)?game.call:riverPing(game)
     if(!call)return
     const img=icons[call.type]
@@ -102,10 +102,14 @@ export function minimap(ctx,ground,game,portraits){
     const age=game.time-call.at
     const pulse=1+.16*Math.sin(age*9)
     const [x,y]=screen(call)
+    const bar=call.heroTarget&&bars.find(b=>b.u===call.heroTarget)
+    const fieldY=bar?bar.y-(bar.channel||bar.selection?50:32):y-36
     const raised=call.spawnAt||call.heroTarget
     const markerY=call.y*scale
     const offset=raised?(markerY<32?21:-21):0
-    for(const [pen,cx,cy,r] of [[ctx,call.x*scale,markerY+offset,raised?10:15],[field,x,y-(call.heroTarget?68:36),19]]){
+    const marks=[[ctx,call.x*scale,markerY+offset,raised?10:15]]
+    if(!call.heroTarget||bar)marks.push([field,x,fieldY,19])
+    for(const [pen,cx,cy,r] of marks){
       pen.save()
       pen.shadowColor='#04152a';pen.shadowBlur=6
       pen.globalAlpha=Math.min(1,2*(call.until-game.time))

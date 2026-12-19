@@ -128,6 +128,36 @@ async function run(){
         await p.waitForSelector('#quickSignals',{state:'hidden'})
         assert.equal(await p.isVisible('#signalMap'),false)
       }
+      await p.waitForFunction(()=>game.time>game.call.ready)
+      await p.evaluate(()=>{
+        const [me,a,b,,,e]=game.heroes
+        Object.assign(me,{x:50,y:52})
+        Object.assign(a,{x:45,y:50})
+        Object.assign(b,{x:46,y:52})
+        Object.assign(e,{x:54,y:50})
+      })
+      const mark=async(x,y)=>{
+        if(hasTouch)await press('#expandMap')
+        else await p.keyboard.press('m')
+        await p.waitForSelector('#signalMap canvas')
+        const px=board.x+board.width*x/100,py=board.y+board.height*y/100
+        if(hasTouch)await p.touchscreen.tap(px,py)
+        else await p.mouse.click(px,py)
+        await p.waitForSelector('#signalMap',{state:'hidden'})
+      }
+      await mark(54,50)
+      await p.waitForFunction(()=>document.querySelectorAll('#allies [data-signal=attack]').length===2)
+      assert.ok(await p.evaluate(()=>game.call.heroTarget===game.heroes[5]))
+      assert.match(await p.getAttribute('#allies [data-signal]:first-child','aria-label'),/Assigned to Attack/)
+      await p.evaluate(()=>game.heroes[5].x=56)
+      await p.waitForFunction(()=>game.call.x===56)
+      if(process.env.SIGNAL_CAPTURE)await p.screenshot({path:process.env.SIGNAL_CAPTURE+'hero'+width+'.jpg'})
+      await p.evaluate(()=>game.heroes[5].hiddenUntil=game.time+5)
+      await p.waitForFunction(()=>!document.querySelector('#allies [data-signal]')&&game.time>game.call.ready)
+      await mark(45,50)
+      await p.waitForFunction(()=>document.querySelector('#allies [data-signal=gather]'))
+      assert.ok(await p.evaluate(()=>game.call.heroTarget===game.heroes[1]))
+      assert.equal(await p.getAttribute('#allies button:first-child','data-signal'),null)
       assert.deepEqual(errors,[])
       console.log(width,height,'Signal controls OK')
       await p.close()

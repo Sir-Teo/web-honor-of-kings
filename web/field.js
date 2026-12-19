@@ -1214,7 +1214,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     for(const u of game.heroes)if(u!==player&&u!==game.input.spectator&&!hidden.has(u))radar.marker(u,colors[u.team])
     if(game.input.spectator)radar.marker(game.input.spectator,"#ffe398")
     if(player.hp)radar.marker(player,'#b2ff65')
-    radar.signal(ctx,screen)
+    radar.signal(ctx,screen,sorted)
     for(const f of game.fx){
       if(f.kind==='defenseImpact'){
         const image=f.team===player.team?blueImpact:redImpact

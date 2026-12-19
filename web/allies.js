@@ -1,3 +1,4 @@
+import {activeCall,commands} from './signals.js'
 import {art} from './heroes.js'
 
 export const allyKeys='7890'
@@ -99,7 +100,16 @@ export function allyPortraits(panel,g,toggle){
     toggle.setAttribute('aria-pressed',String(!!pinned))
     for(const [i,u] of allies.entries()){
       const button=buttons[i],info=allyState(g,u)
-      const label=describe(u,info)
+      const call=u.hp&&!u.recall&&!u.retreat&&activeCall(g,u)
+      const command=call&&commands.find(([type])=>type===call.type)
+      const label=describe(u,info)+(command?' · Assigned to '+(call.label||command[1]):'')
+      if(command&&button.dataset.signal!==call.type){
+        button.dataset.signal=call.type
+        button.style.setProperty('--signal','url(assets/signal-'+call.type+'.png)')
+      }else if(!command&&button.dataset.signal){
+        delete button.dataset.signal
+        button.style.removeProperty('--signal')
+      }
       const selected=u===pinned
       const hint=!u.hp||g.player.sanctuary?'':!dead?' · Hold to view':selected?' · Stop watching':' · Watch'
       if(button.dataset.label===label+hint)continue
