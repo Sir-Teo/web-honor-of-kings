@@ -1,15 +1,17 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
-    for(const [quality,shadows] of [['eco',false],['standard',true],['high',false],['high',true]]){
+    for(const [quality,shadows,missing] of [['eco',false],['standard',true],['high',false],['high',true],['high',true,true]]){
       const page=await browser.newPage({viewport:{width:640,height:480}})
-      const errors=[],masks=[]
+      const errors=[],masks=[],canopy=[]
       page.on('pageerror',e=>errors.push(e.message))
       page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
       page.on('request',r=>{if(r.url().endsWith('/grass.bin'))masks.push(r.url())})
+      page.on('request',r=>{if(r.url().includes('/terrain/canopy.'))canopy.push(r.url())})
+      if(missing)await page.route('**/terrain/canopy.bin',route=>route.fulfill({body:'incomplete'}))
       await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
       const result=await page.evaluate(async([quality,shadows])=>{
         const T=await import('./lib/three.module.min.js')
@@ -34,6 +36,12 @@ async function main(){
         const diff=(a,b)=>a.reduce((n,v,i)=>n+(v!==b[i]),0)
         const meshes=scene.children.filter(m=>m.isMesh)
         for(const m of meshes)m.visible=m.name.includes('MYHDTree_')
+        const weighted=meshes.filter(m=>m.visible).reduce((n,m)=>{
+          const {position,branchWind,leafMotion}=m.geometry.attributes
+          if(!branchWind)return n
+          if(branchWind.count!==position.count||leafMotion.count!==position.count)throw Error('Missing tree vertices')
+          return n+branchWind.count
+        },0)
         const moving=diff(frame(1),frame(2))
         const still=diff(frame(1,true),frame(2,true))
         for(const m of meshes)m.visible=m.name.includes('TreeTrunk')
@@ -55,10 +63,12 @@ async function main(){
         camera.position.set(37,20,44)
         camera.lookAt(37,0,32)
         frame(2)
-        return {moving,still,trunks,pixels,brightness:Math.round(light/(3*pixels))}
+        return {moving,still,trunks,weighted,pixels,brightness:Math.round(light/(3*pixels))}
       },[quality,shadows])
       console.log(quality,shadows,result)
       assert.equal(masks.length,quality==='eco'?0:1)
+      assert.equal(canopy.length,quality==='high'?2:0)
+      assert.equal(result.weighted,quality==='high'&&!missing?90810:0)
       assert.equal(result.still+result.trunks,0)
       assert.ok(result.pixels>5000)
       assert.ok(result.brightness>45&&result.brightness<110)

@@ -80,8 +80,36 @@ def material(key):
         if ptr in assets and assets[ptr][2]==28:
             return assets[ptr][0]
 
+def canopy_weight(colors,count):
+    if colors is None:return np.full(count,255,'u1')
+    c=np.asarray(colors)
+    assert c.shape==(count,4)
+    # Some crowns have a grayscale channel and opaque alpha. Others have
+    # painted alpha, including the two base groups with red and green masks.
+    if (c[:,3]==255).all() and (c[:,:3]==c[:,:1]).all():
+        return c[:,0].astype('u1')
+    return c[:,3].astype('u1')
+
+def export_canopy(dest,sections):
+    profiles={}
+    for key,_ in sections:
+        if key in profiles:continue
+        mat=asset(key).read()
+        settings=mat.m_SavedProperties
+        values=dict(settings.m_Floats)
+        wind=dict(settings.m_Colors)['_WindParam']
+        assert wind.g==0 and values['_BranchBendingFactor']==0
+        profiles[key]=dict(name=mat.m_Name,wind=[wind.r,wind.b,round(wind.a,5)],
+            frequency=values['_WindFrequency'],phase=values['_WindPhase2'],
+            edge=values['_EdgeBendingFactor'],flutter=round(values['_EdgeFrequencyFactor'],5))
+    # Keep the original material boundaries inside the shared tree atlas.
+    data=dict(profiles=profiles,sections=[[str(k),len(w)] for k,w in sections])
+    (dest/'canopy.json').write_text(json.dumps(data,indent=2)+'\n')
+    (dest/'canopy.bin').write_bytes(b''.join(w.tobytes() for _,w in sections))
+
 def groups():
     grass=[]
+    canopy=[]
     grouped=defaultdict(list)
     for o in objects.values():
         if o.type.name!='MeshFilter':continue
@@ -90,7 +118,8 @@ def groups():
         if not go.m_IsActive:continue
         raw=next(objects[c.component.m_PathID].get_raw_data() for c in go.m_Component if objects[c.component.m_PathID].type.name=='MeshRenderer')
         if not raw[12]:continue
-        mat=[material(unpack_from('<q',raw,124+j*12)[0]) for j in range(unpack_from('<I',raw,116)[0])]
+        keys=[unpack_from('<q',raw,124+j*12)[0] for j in range(unpack_from('<I',raw,116)[0])]
+        mat=[material(k) for k in keys]
         if not mat:continue
         h=geometry(m.m_Mesh.m_PathID)
         if not h or np.abs(h.m_UV0).max()>15:continue
@@ -104,15 +133,17 @@ def groups():
             uv=(xyz[:,[0,2]]-[.07,.34])/111.5+.5
             grouped[ground_material].append((xyz,uv,np.concatenate(h.get_triangles())))
             continue
-        for name,indices in zip(mat,h.get_triangles()):
+        for key,name,indices in zip(keys,mat,h.get_triangles()):
             if not name or not indices:continue
             grouped[name].append((xyz,np.asarray(h.m_UV0)[:,:2],np.asarray(indices)))
+            if 'MYHDTree_' in name:
+                canopy.append((key,canopy_weight(h.m_Colors,len(xyz))))
             if 'InteractiveGrass' in name:
                 colors=np.asarray(h.m_Colors)
                 assert colors.shape==(len(xyz),4) and not colors[:,1:3].any()
                 # Keep the two authored channels in the same order as scene.bin.
                 grass.append(colors[:,[0,3]].astype('u1'))
-    return grouped,np.concatenate(grass)
+    return grouped,np.concatenate(grass),canopy
 
 def batches_by_size(groups):
     for name,parts in sorted(groups.items()):
@@ -177,7 +208,8 @@ def save_terrain():
         # Alpha on the ground is shader data, not coverage.
         terrain_texture(file,name,key).convert('RGB').save(dest/file,quality=92)
     batches=[]
-    terrain,grass=groups()
+    terrain,grass,canopy=groups()
+    export_canopy(dest,canopy)
     (dest/'grass.bin').write_bytes(grass.tobytes())
     assert len(terrain[ground_material])==16
     with (dest/'scene.bin').open('wb') as stream:

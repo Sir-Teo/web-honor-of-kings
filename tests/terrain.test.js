@@ -64,6 +64,30 @@ test('APK grass masks follow the packed grass mesh and distinguish roots from ti
   assert.ok(heights[1]/counts[1]-heights[0]/counts[0]>.75)
 })
 
+test('tree material sections align with both packed batches and their original APK sources',()=>{
+  const {profiles,sections}=JSON.parse(readFileSync('web/assets/terrain/canopy.json'))
+  const sources=JSON.parse(readFileSync('web/assets/sources.json'))
+  const batches=JSON.parse(readFileSync('web/assets/terrain/scene.json'))
+  const mask=readFileSync('web/assets/terrain/canopy.bin')
+  let offset=0
+  const boundaries=new Set()
+  assert.equal(Object.keys(profiles).length,11)
+  for(const [id,count] of sections){
+    assert.ok(sources['object:'+id].sha256)
+    assert.ok(profiles[id].frequency>0&&profiles[id].wind[2]>.1)
+    offset+=count
+    boundaries.add(offset)
+  }
+  assert.equal(mask.length,offset)
+  assert.equal(mask.reduce((sum,x)=>sum+x,0),15995423)
+  offset=0
+  for(const b of batches.filter(b=>b.name.includes('MYHDTree_'))){
+    offset+=b.count
+    assert.ok(boundaries.has(offset))
+  }
+  assert.equal(offset,mask.length)
+})
+
 test('terrain streams use the dimensions and block formats from the APK Texture2D objects',()=>{
   const batches=JSON.parse(readFileSync('web/assets/terrain/scene.json'))
   const sources=JSON.parse(readFileSync('web/assets/sources.json'))

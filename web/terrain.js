@@ -34,6 +34,62 @@ function swayCanopy(material,clock){
   }
 }
 
+// Eleven materials share the same leaf texture. Expand their settings once
+// at load time so they still render in the two original terrain batches.
+async function canopyData(){
+  const [{profiles,sections},weights]=await Promise.all([
+    fetch(folder+'canopy.json').then(r=>r.json()),
+    fetch(folder+'canopy.bin').then(r=>r.arrayBuffer()).then(b=>new Uint8Array(b))
+  ])
+  const wind=new Float32Array(weights.length*4),leaf=new Uint8Array(weights.length*3)
+  let offset=0
+  for(const [id,count] of sections){
+    const {wind:[x,z,strength],frequency,phase,edge,flutter}=profiles[id]
+    const end=offset+count
+    for(;offset<end;offset++){
+      // As for terrain positions, reverse Unity Z and scale world units.
+      wind[offset*4]=x*strength/1.11
+      wind[offset*4+1]=-z*strength/1.11
+      wind[offset*4+2]=frequency
+      wind[offset*4+3]=phase
+      leaf[offset*3]=weights[offset]
+      leaf[offset*3+1]=edge
+      leaf[offset*3+2]=Math.round(flutter*100)
+    }
+  }
+  if(offset!==weights.length)throw Error('Invalid tree weights')
+  offset=0
+  return (geo,count)=>{
+    const end=offset+count
+    geo.setAttribute('branchWind',new T.BufferAttribute(wind.subarray(offset*4,end*4),4))
+    geo.setAttribute('leafMotion',new T.BufferAttribute(leaf.subarray(offset*3,end*3),3))
+    offset=end
+  }
+}
+
+function treeWind(material,clock){
+  material.onBeforeCompile=shader=>{
+    shader.uniforms.windTime=clock
+    shader.vertexShader=`
+      uniform float windTime;
+      attribute vec4 branchWind;
+      attribute vec3 leafMotion;
+    `+shader.vertexShader.replace('#include <begin_vertex>',`
+      #include <begin_vertex>
+      if(windTime>=0.0){
+        float t=windTime*branchWind.z;
+        float wave=dot(position.xz,vec2(.39,.16))-t;
+        float swell=.5+.5*sin(wave*.47+branchWind.w);
+        float edge=sin(dot(position,vec3(1.1,.65,.72))+t*leafMotion.z*.1);
+        float weight=leafMotion.x/255.;
+        vec2 bend=branchWind.xy*weight*(swell*sin(wave)+edge*leafMotion.y*.025);
+        transformed.xz+=bend;
+        transformed.y-=dot(bend,bend)*.5;
+      }
+    `)
+  }
+}
+
 function interactiveGrass(material,clock){
   const mask=new T.DataTexture(maskPixels,16,16,T.RedFormat)
   mask.magFilter=mask.minFilter=T.LinearFilter
@@ -157,13 +213,14 @@ export async function landscape(scene,map,quality,shadows=false){
   }
   scene.background=new T.Color(0x122c37)
   const clock={value:-1}
-  const [sky,batches,bytes,grass,waterNormal]=await Promise.all([
+  const [sky,batches,bytes,grass,waterNormal,canopy]=await Promise.all([
     surface('sky'),
     fetch(folder+'scene.json').then(r=>r.json()),
     fetch(folder+'scene.bin').then(r=>r.arrayBuffer()),
     quality!=='eco'&&fetch(folder+'grass.bin').then(r=>r.arrayBuffer()),
     // Normal components are linear data. Skip the sRGB conversion in surface().
-    quality!=='eco'&&new T.TextureLoader().loadAsync(folder+'water-normal.webp')
+    quality!=='eco'&&new T.TextureLoader().loadAsync(folder+'water-normal.webp'),
+    quality==='high'&&canopyData().catch(()=>null)
   ])
   const water=waterNormal&&riverSurface(ground,waterNormal)
   // The APK sky dome uses a perspective camera. Tile its mountain texture
@@ -217,6 +274,10 @@ export async function landscape(scene,map,quality,shadows=false){
     }else if(quality!=='eco'&&name.startsWith('PGD_railRed_01_04_')){
       lightGate(m.material)
       variants.set(key,'gate')
+    }else if(canopy&&name.includes('MYHDTree_')){
+      canopy(geo,count)
+      treeWind(m.material,clock)
+      variants.set(key,'tree')
     }else if(quality==='high'&&/MYHD(Tree_|Foliage)/.test(name)){
       swayCanopy(m.material,clock)
       variants.set(key,'canopy')
