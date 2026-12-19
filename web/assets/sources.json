@@ -11181,6 +11181,46 @@
     "sha256": "205dc7ae8c67cdb7f72ae31d697b6f76fe925c51c37ce676b81d72ba3c29c7f5",
     "match": "visual"
   },
+  "settings/newbie": {
+    "key": "90747cc742af3eb5",
+    "sha256": "07cce58b0d0d193b65d84f7555b0264a94a437ff52db20246e94a61c8d28ba3d"
+  },
+  "settings/basic/texture": {
+    "key": "7331571a4113bf4e",
+    "sha256": "8dc62d7606c5873456cd151d5f698a383f63674866d8458414567f816953c458"
+  },
+  "settings/basic/pixels": {
+    "key": "3aca37bbe802ec08",
+    "sha256": "bb3927fbc783d2094c825eebe25f5687a5d533e356fad2fe958bbc903fcbcec0",
+    "match": "visual"
+  },
+  "settings/advanced/texture": {
+    "key": "65e3c89a976b3f83",
+    "sha256": "3adf8ba77d2fe669d0bad9766cdcac2cb4f158f1641d6791960b769fae4716db"
+  },
+  "settings/advanced/pixels": {
+    "key": "71a4f7b00370d69b",
+    "sha256": "da0e5cf2b8991c3954fa06fcf5c6ba4955b21802fa0418cc981871e8c3dec0a2",
+    "match": "visual"
+  },
+  "settings/tab/texture": {
+    "key": "3e54e6f32cdc5f7a",
+    "sha256": "a9e22a36f2a2dca6b3d4fe06bf4749ace322479a1fd8c51e461016cc1a052410"
+  },
+  "settings/tab/pixels": {
+    "key": "7e87756fac8a8f8f",
+    "sha256": "808caa7b4e05b7e9342707360464f81f4a4a89afdfe968d07cbe012441c7303c",
+    "match": "visual"
+  },
+  "settings/atlas/texture": {
+    "key": "daffeeb1c821429a",
+    "sha256": "1c140384d464e5c9e516767382c553a716f0586876b3fe6e14a720bcd96b0017"
+  },
+  "settings/atlas/pixels": {
+    "key": "7deeaf118f940ab9",
+    "sha256": "9e07065d2da4c9e99ef4099df7e81e3cd60cc55461570cc9cac59e44c5e41c22",
+    "match": "visual"
+  },
   "target/Character/normal/Mesh": {
     "key": "eccaed183e1f4795",
     "sha256": "e40fda0fb1e1e14b21a7ac651dafe602df950fd79d9170b6c6be6040efe113eb"
