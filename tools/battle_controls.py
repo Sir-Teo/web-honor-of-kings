@@ -14,6 +14,12 @@ def export_controls():
     ]:
         export_sprite('Battle_'+asset,record,key,name+'.png')
 
+    # Standalone objective announcements, visually matched to the detached
+    # 100px portraits and the short version of the blue notification strip.
+    export_sprite('Battle_KillNotify_Blue_Soldier','d0d2531b02037ea1','4081af2292e7e25d','notify-soldier.png')
+    export_sprite('kn_Tower','f6af127f64dd5c71','a15e633d5318f446','notify-tower.png')
+    export_sprite('Battle_KillNotify_Bg_Mini_Blue','e595883c1755a1e4','4197c5f173bef62a','notify-mini-blue.png')
+
 def export_sprite(asset,record,key,file):
     objects=UnityPy.load(source(asset,record)).objects
     sprite=next(o.read() for o in objects if o.type.name=='Sprite')
