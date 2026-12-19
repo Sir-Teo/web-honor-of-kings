@@ -112,6 +112,7 @@ async function main(){
       else await p.keyboard.up('e')
       await p.waitForFunction(()=>game.player.stacks===3&&game.player.chargingAt==null)
       await p.waitForFunction(()=>document.querySelector('.spear')?.textContent.includes('Wildfire'))
+      await p.waitForFunction(()=>document.querySelector('#buffs img[src="assets/status-53809.png"]')?.naturalWidth===46)
       await checkAttack(3,'Wildfire')
       await p.evaluate(()=>{Object.assign(game.heroes[5],{x:game.player.x+6,y:game.player.y})})
       if(hasTouch){

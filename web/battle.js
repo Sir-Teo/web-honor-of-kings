@@ -116,9 +116,13 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     events.abort();cancelAnimationFrame(raf);view?.dispose();dialog.close();next()
   }
   $('.loading button').onclick=()=>quit()
-  // Prime optional menu art alongside the battlefield. A missing icon
+  // Prime optional status and menu art alongside the battlefield. A missing icon
   // must never delay joining a match or trigger a full battlefield retry.
-  for(const src of ['assets/skills/'+pick.id+'-passive.png',...items.map(item=>item.icon)]){
+  const badges=[]
+  if(pick.id===169)badges.push(16901,16911)
+  if(pick.id===538)badges.push(53809)
+  if(g.heroes.some(h=>h.hero.id===142))badges.push(14202)
+  for(const src of [...badges.map(id=>'assets/status-'+id+'.png'),'assets/skills/'+pick.id+'-passive.png',...items.map(item=>item.icon)]){
     const image=new Image()
     image.fetchPriority='low'
     image.src=src
@@ -1231,7 +1235,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         basic.setAttribute('aria-label',form?'Attack · '+form.name:'Attack')
         basic.title=form?form.name+' · '+attackHint:attackHint
       }
-      if(form)$('#buffs').insertAdjacentHTML('beforeend',`<span class="spear"><img src="assets/skills/538-passive.png" alt="">${count} · ${form.name} ${Math.ceil(p.willUntil-g.time)}s</span>`)
+      if(form)$('#buffs').insertAdjacentHTML('beforeend',`<span class="spear"><img src="assets/status-53809.png" alt="">${count} · ${form.name} ${Math.ceil(p.willUntil-g.time)}s</span>`)
       if(p.chargingAt!=null)$('#buffs').insertAdjacentHTML('beforeend',`<span>Charge ${Math.floor(100*chargeLevel(p,g.time))}%</span>`)
     }
     if(p.arena?.until>g.time){
@@ -1264,13 +1268,13 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     if(pick.id===169){
       const count=bowStacks(p,g.time)
-      if(count)$('#buffs').insertAdjacentHTML('beforeend',`<span class="bow"><img src="assets/skills/169-passive.png" alt="">${count===3?'Triple Shot':count+' / 3'} · ${Math.ceil(p.chastiseUntil-g.time)}s</span>`)
-      if(p.multi>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Volley ${Math.ceil(p.multi-g.time)}s</span>`)
+      if(count)$('#buffs').insertAdjacentHTML('beforeend',`<span class="bow"><img src="assets/status-16901.png" alt="">${count===3?'Triple Shot':count+' / 3'} · ${Math.ceil(p.chastiseUntil-g.time)}s</span>`)
+      if(p.multi>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span class="effectStatus"><img src="assets/status-16911.png" alt="">Volley ${Math.ceil(p.multi-g.time)}s</span>`)
     }
     if(p.volley)$('#buffs').insertAdjacentHTML('beforeend',`<span class="bow"><img src="assets/skills/110-2.png" alt="">${p.volley.left} arrows</span>`)
     if(p.wingSpeed>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Wing speed ${Math.ceil(p.wingSpeed-g.time)}s</span>`)
-    if(p.blazeUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Speed +${2*p.blaze}%</span>`)
-    if(p.burningUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Burning ×${p.burning}</span>`)
+    if(p.blazeUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span class="effectStatus"><img src="assets/status-14202.png" alt="">Speed +${2*p.blaze}%</span>`)
+    if(p.burningUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span class="effectStatus"><img src="assets/status-14202.png" alt="">Burning ×${p.burning}</span>`)
     if(onPath(g,p))$('#buffs').insertAdjacentHTML('beforeend','<span>Shadow Path '+Math.ceil(g.paths[p.team].until-g.time)+'s</span>')
     cooldownRing(recovery,p.recoveryReady-g.time,recoveryCooldown)
     const left=Math.ceil(p.recoveryReady-g.time)

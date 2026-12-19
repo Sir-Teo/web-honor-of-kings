@@ -46,6 +46,7 @@ async function run(){
       if(process.env.CAPTURE)await p.screenshot({path:'.work/angelaFire'+width+'.jpg'})
       await p.evaluate(()=>window.freeze=window.barrage=false)
       await p.waitForFunction(()=>game.heroes[5].burning>=6)
+      await p.waitForFunction(()=>document.querySelector('#buffs img[src="assets/status-14202.png"]')?.naturalWidth===46)
       await p.evaluate(()=>window.capture=true)
       await cast(2)
       await p.waitForFunction(()=>window.freeze&&actor.last==='Spell3_2')

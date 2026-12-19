@@ -59,6 +59,7 @@ async function main(){
         if(process.env.BOW_CAPTURE)await p.screenshot({path:process.env.BOW_CAPTURE+width+name+'.jpg'})
       }
       await p.waitForFunction(()=>window.hold&&count('jian_dr_02')===3)
+      await p.waitForFunction(()=>document.querySelector('#buffs img[src="assets/status-16901.png"]')?.naturalWidth===46)
       await snap('triple')
       if(hasTouch)await touch('touchEnd',[])
       else await p.keyboard.up('Space')
@@ -129,6 +130,7 @@ async function main(){
         }
       })
       await p.waitForFunction(()=>count('jian_dr_02')===9&&count('jiantou_van_01')===9)
+      await p.waitForFunction(()=>document.querySelector('#buffs img[src="assets/status-16911.png"]')?.naturalWidth===46)
       await snap('volley')
       await p.evaluate(()=>window.hold=false)
       await p.waitForFunction(()=>count('jian_dr_02')===0&&count('jiantou_van_01')===0)
