@@ -87,6 +87,7 @@ import {indicators,shape,burst} from './aim.js'
 import {minimap} from './minimap.js'
 import {drawEdges,edgeEnemies} from './enemy-edge.js'
 import {controlParticles} from './control-particles.js'
+import {shadowWarnings} from './shadow-warning.js'
 import {healthBars,placeBars} from './health.js'
 import {inSight,visibleDouble} from './vision.js'
 import {bossName} from './river.js'
@@ -122,6 +123,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const camera=new T.OrthographicCamera(-30,30,16,-16,.1,220)
   const scene=new T.Scene(),models=new Map(),props={},portraits={}
   const quality=game.settings.quality
+  const stealth=shadowWarnings(game,reduced)
   const winter=game.heroes.some(u=>u.hero.id===152)
   const [map,{drawHealth,bar,drawBadge},arrow,lightning,frost,snow,drawNumbers,drawControlParticle,drawLevel]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game,reduced),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText(),controlParticles(),levelEffects(ctx,quality)])
   let renderer,drawCoins,drawLightning,drawTarget,drawSpawn,drawShields,drawSanctuary,drawPortal,drawCrystals,drawBuffs,drawArea,drawHealing,drawSmite,drawYu,drawMech,drawHammer,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawEcho,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
@@ -1297,6 +1299,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     const edges=ending==null?edgeEnemies(game,hidden,screen,w,h):[]
     // A hero just below the camera can still project a detached HP bar over the HUD.
     const occupied=[]
+    if(stealth)for(const b of bars)stealth.prepare(b)
     const sorted=placeBars(edges.length?bars.filter(b=>!edges.some(e=>e.u===b.u)):bars,player,t,occupied,game.settings.heroNames)
     occupied.push(...structures)
     // Hero bars move when heroes crowd a camp. Fit labels after that layout.
@@ -1327,9 +1330,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     root.classList.toggle('namesCrowded',(names==='enemy'||names==='all')&&
       sorted.some(b=>(names==='all'||b.u.team!==player.team)&&Math.abs(b.x-w/2)<Math.min(190,w*.48)&&
         b.y>h*.11&&b.y<h*.29+28))
+    if(stealth)root.classList.toggle('shadowCrowded',sorted.some(b=>b.warning&&
+      Math.abs(b.x-w/2)<Math.min(190,w*.48)&&b.y-b.warningTop<h*.3&&b.y-b.warningTop+b.warningSize>h*.1))
     root.classList.toggle('leaping',!!player.leap||!!player.halberd||!!player.dianMotion&&player.action==='Spell3'||player.beam>t&&h<420)
     for(const b of sorted){
       drawHealth(ctx,b.u,b.x,b.y,b.width,b.selection,smiteAim)
+      stealth?.draw(ctx,b)
       if(b.u.captivated>t&&hearts[2]?.naturalWidth){
         const size=Math.max(19,b.width*.26)
         const right=Math.max(size*1.5,Math.min(w,b.x+b.width/2))

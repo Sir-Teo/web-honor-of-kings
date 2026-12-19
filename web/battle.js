@@ -1,4 +1,5 @@
 import {endBanner,endingImages} from './end-banner.js'
+import {shadowThreat} from './shadow-warning.js'
 import {gankPing} from './signals.js'
 import {skillTip} from './skill-tip.js'
 import {guardSpeed} from './fountain.js'
@@ -1190,7 +1191,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     if(p.hp&&windSpeed(p,g.time))$('#buffs').insertAdjacentHTML('beforeend','<span>Divine Wind</span>')
     const warning=p.detected?'Revealed in '+Math.ceil(p.detected+3-g.time)+'s':
-      p.hp&&g.enemies(p,5).some(e=>e.hiddenUntil>g.time)?'Shadow nearby':''
+      ['','Shadow nearby','Shadow close','Shadow very close'][shadowThreat(g,p)]
     if(warning)$('#buffs').insertAdjacentHTML('beforeend',`<span class="danger">${warning}</span>`)
     if(p.hp&&p.defenseItems?.has(1337))$('#buffs').insertAdjacentHTML('beforeend',`<span>Revive · ${sanctuaryStatus(p,g.time)}</span>`)
     if(p.tempestUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Tempest ×${p.tempestCount} · ${Math.ceil(p.tempestUntil-g.time)}s</span>`)

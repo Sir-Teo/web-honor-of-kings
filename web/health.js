@@ -297,8 +297,12 @@ export function placeBars(entries,player,t,placed=[],names){
   entries.sort((a,b)=>priority(a.u)-priority(b.u))
   for(const bar of entries){
     const {u,x,y,width}=bar,k=Math.max(.32,width/186)
-    const top=bar.channel||status(u,t)?30:bar.selection?28:leveling(u,player,t)?38:u===player&&brush(u)?24:
+    let top=bar.channel||status(u,t)?30:bar.selection?28:leveling(u,player,t)?38:u===player&&brush(u)?24:
       Math.ceil(17*k)+(showName(u,player,names)?20:2)
+    if(bar.warningSize){
+      top+=bar.warningSize
+      bar.warningTop=top
+    }
     const bottom=Math.ceil((u.captivated>t?80:43)*k)+2
     const neighbors=placed.filter(b=>Math.abs(b.x-x)<246*k)
     const options=[y]

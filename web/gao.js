@@ -85,4 +85,4 @@ export function advanceGao(g,dt){
   }
 }
 
-export const shadowInfo='Fade over 1.5s into 30s of stealth. Gain movement speed for 5s on entry and attack speed for 5s on exit. Attacking, casting or staying near enemy heroes for 3s reveals you.'
+export const shadowInfo='Fade over 1.5s into 30s of stealth. Gain movement speed for 5s on entry and attack speed for 5s on exit. Enemies see a warning that fills as you approach. Attacking, casting or staying close for 3s reveals you.'
