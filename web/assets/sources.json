@@ -12201,5 +12201,55 @@
     "key": "ea8d47ef385b104f",
     "sha256": "aa376cf7e80bbccecacdf308777f8a0129e5ce0a18d89de87082e02f95599750",
     "match": "substitute"
+  },
+  "golem-noise.png": {
+    "key": "25bc70085799771e",
+    "sha256": "1a371b4fed3494c2d1fc995e23eb78c773610f3089241301c1b2f69f157a493b",
+    "match": "substitute"
+  },
+  "golem-line.png": {
+    "key": "63af211a51253d11",
+    "sha256": "06ddee0f7a0a204db365a0526eb1c99fc6de3580a8483f6f1fe6a9d978b88c53",
+    "match": "substitute"
+  },
+  "crimson-highlight/Mesh": {
+    "key": "2116c4675329ceda",
+    "sha256": "09739331325737ff80f1f0be4e8cead0d9bd00d251a78ba0d7af861dc6e44311"
+  },
+  "crimson-highlight/Material": {
+    "key": "b6c3053be4265d54",
+    "sha256": "3f57678077dd010c29615244423434a78355293ded6550f4dea1b4e8717f1359"
+  },
+  "crimson-highlight/Texture2D": {
+    "key": "833dce817125abfb",
+    "sha256": "25e0bb2ac5c85754cb843bc9f228b1a2b48d4975e88f4841df645b6406fbcc78"
+  },
+  "crimson-highlight/prefab": {
+    "key": "c02d25c492dbb96b",
+    "sha256": "04e7a0700dd68c6b8fee9fe30cebaf150330e1dc065ae089d2bc32ba47ff429d"
+  },
+  "crimson-highlight/DissolveTex": {
+    "key": "2df49adcdf4b7a51",
+    "sha256": "0021404bd0885ffc0dd86776cefeaef59f48a60f254f87a4131a32fa9e1fa093"
+  },
+  "azure-highlight/Mesh": {
+    "key": "ba11db3a68fbe14d",
+    "sha256": "24204ec97ace1387cfa5b12d9b7300e3afd56626e39ea8b95ed26b68bbb7b95b"
+  },
+  "azure-highlight/Material": {
+    "key": "ab58f76a99e48d17",
+    "sha256": "b44fbfdba2bca30cb75d5b972f9289b671684fec9d2d5ba729715c225a1841a8"
+  },
+  "azure-highlight/Texture2D": {
+    "key": "833dce817125abfb",
+    "sha256": "25e0bb2ac5c85754cb843bc9f228b1a2b48d4975e88f4841df645b6406fbcc78"
+  },
+  "azure-highlight/prefab": {
+    "key": "b4f591b966cade13",
+    "sha256": "5ea9a68642fe89605560b48b298de616f67438956e00987fa35a087f8b48f6d0"
+  },
+  "azure-highlight/DissolveTex": {
+    "key": "2df49adcdf4b7a51",
+    "sha256": "0021404bd0885ffc0dd86776cefeaef59f48a60f254f87a4131a32fa9e1fa093"
   }
 }
