@@ -14,7 +14,7 @@ export function pursuit(g,u,v){
   return ahead?1+chaseBonus(u):1
 }
 
-const slows=['scarSlow','impactSlow','maimSlow','freezeSlow','cinderSlow','dianSlow','brandSlow','daggerSlow','mechSlow','hammerSlow','lapseSlow','timeSlow',
+const slows=['smiteSlow','scarSlow','impactSlow','maimSlow','freezeSlow','cinderSlow','dianSlow','brandSlow','daggerSlow','mechSlow','hammerSlow','lapseSlow','timeSlow',
   'coldUntil','shockUntil','bombSlow','grenadeSlow','mirrorUntil','vaultSlow','dryadSlow','slamSlow','slow','frostEnd',
   'halberdSlow','chill','featherSlow','siegeSlow','sunSlow']
 export function clearSlows(u,t=Infinity){

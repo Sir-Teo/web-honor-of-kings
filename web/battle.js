@@ -162,9 +162,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   cameraMode.onclick=()=>{cameraMode.blur();toggleCamera()}
   const allies=allyPortraits($('#allies'),g,$('#spectate'))
+  const portraitCast=i=>i<3||common==='smite'&&p.jungle
   const portraits=enemyPortraits($('#portraits'),g,target=>{
     if(aimOwner!=='click')return false
-    if(previewSlot<3&&g.input.shape!==burst&&g.portraitVisible(target)){
+    if(portraitCast(previewSlot)&&g.input.shape!==burst&&g.portraitVisible(target)){
       releaseSkill(previewSlot,null,target)
       stopAim()
     }
@@ -172,7 +173,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   })
   let previewSlot,dragTarget=null,gesture=null
   function releaseSkill(i,aim,target=dragTarget){
-    if(i===3)g.useCommon(p,aim)
+    if(i===3)g.useCommon(p,target&&common==='smite'?{smiteUnit:target}:aim)
     else g.cast(p,i,aim,target)
   }
   const charged=i=>pick.id===538&&i===1
@@ -533,7 +534,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         }
       }
       const [cx,cy]=offset(e,cancel)
-      dragTarget=i<3&&g.input.shape!==burst?portraits.at(e.clientX,e.clientY):null
+      dragTarget=portraitCast(i)&&g.input.shape!==burst?portraits.at(e.clientX,e.clientY):null
       g.input.cancel=!dragTarget&&(edge?d>radius*1.35:Math.hypot(cx,cy)<=cancel.clientWidth*.65)
       if(touch){
         const scale=radius/Math.max(d,radius)
@@ -554,7 +555,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     b.onlostpointercapture=e=>{if(e.pointerId===aimOwner)stopAim()}
   })
   $('#portraits').onpointermove=e=>{
-    if(typeof aimOwner==='string'&&previewSlot<3&&g.input.shape!==burst)dragTarget=portraits.at(e.clientX,e.clientY)
+    if(typeof aimOwner==='string'&&portraitCast(previewSlot)&&g.input.shape!==burst)dragTarget=portraits.at(e.clientX,e.clientY)
   }
   $('#portraits').onpointerleave=()=>{if(typeof aimOwner==='string')dragTarget=null}
   const hotkeys='qerg'
@@ -595,7 +596,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const reason=heldLock(i)||
       (g.canRecast(p,i)?null:ready>g.time?'Cooling down':i<3&&p.mana<pick.cost[i]?'Not enough mana':g.input.castError)||
       (i===3&&common==='flash'&&!flashLanding(p,g.input.preview)?'No room to Flash':'')
-    const name=g.input.shape===burst?'Burst':i===3?spell.name:pick.skills[i][0]
+    const name=g.input.shape===burst?'Burst':i===3?(common==='smite'&&p.jungle?'Smite Aura':spell.name):pick.skills[i][0]
     const confirm=aimOwner==='click'?'Left-click':'Release'
     const text=name+' · '+(reason||confirm+' to cast · Right-click to cancel')
     if(hint.textContent!==text)hint.textContent=text
@@ -710,7 +711,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(i<3&&!p.ranks[i]){g.upgrade(p,i);return}
     precision.yieldToSkill(attackPointers)
     const aim=cursor()
-    const portrait=i<3&&desktop()&&!(pick.id===110&&i===2&&p.volley)?portraits.hovered():null
+    const portrait=portraitCast(i)&&desktop()&&!(pick.id===110&&i===2&&p.volley)?portraits.hovered():null
     // Ying needs the full key hold to determine her dash range.
     if(settings.quickCast&&!e.shiftKey&&!charged(i)){
       releaseSkill(i,aim,portrait)
@@ -846,7 +847,14 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(aimOwner!=null){
       const raw=keyboard?cursor():gesture
       g.input.autoAim=!raw&&!dragTarget
-      if(previewSlot===3||g.input.shape===burst)g.input.preview=raw||p.face
+      if(previewSlot===3&&common==='smite'&&dragTarget){
+        g.input.preview={...p.face,smiteUnit:dragTarget}
+        g.input.castError=!g.portraitVisible(dragTarget)?'Target unavailable':
+          Math.hypot(p.x-dragTarget.x,p.y-dragTarget.y)>spell.radius?'Out of range':null
+      }else if(previewSlot===3||g.input.shape===burst){
+        g.input.castError=null
+        g.input.preview=raw||p.face
+      }
       else{
         const result=g.resolveCast(p,previewSlot,raw,dragTarget)
         g.input.castTarget=result.target
@@ -933,7 +941,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       const preview=aimed&&g.input.cancel?null:smitePreview(g,p,aimed&&!g.input.autoAim?g.input.preview:null)
       const damage=Math.floor(preview?.damage??smiteDamage(p))
       commonButton.textContent=remaining>0?remaining:damage
-      commonButton.title='G · Smite · '+damage+' damage'+(preview?.lethal?' · Lethal':'')
+      const name=p.jungle?'Smite Aura':'Smite'
+      if(commonButton.getAttribute('aria-label')!==name)commonButton.setAttribute('aria-label',name)
+      commonButton.title='G · '+name+' · '+damage+' damage'+(preview?.target.hero?' · '+preview.target.hero.name:'')+(preview?.lethal?' · Lethal':'')
       commonButton.classList.toggle('empowered',!!preview?.lethal)
     }else commonButton.textContent=remaining>0?remaining:spell.name
     commonButton.classList.toggle('cool',remaining>0)

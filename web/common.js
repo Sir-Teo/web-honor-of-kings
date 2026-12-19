@@ -5,7 +5,7 @@ import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
 export const commonSkills={
   flash:{reach:5,audio:true,name:'Flash',cd:120,description:'Blink a short distance. Drag to aim, or tap to go forward.'},
-  smite:{radius:7,audio:true,name:'Smite',cd:30,description:'Deal 1,500–2,200 true damage to a nearby monster or minion and stun non-bosses for 1s. Unlocks jungle gear.'},
+  smite:{radius:7,audio:true,name:'Smite',cd:30,description:'Deal 1,500–2,200 true damage to a nearby monster or minion and stun non-bosses for 1s. Hunting Knife upgrades it to Smite Aura, which can also steal speed from heroes.'},
   heal:{radius:9,audio:true,name:'Heal',cd:120,description:'Restore 15% max health to yourself and nearby allied heroes. Gain 15% movement speed for 2 seconds.'},
   execute:{audio:true,name:'Execute',cd:60,radius:5,description:'Deal 16% of nearby enemy heroes’ missing HP as true damage. A kill cuts the cooldown to 6s.'},
   sprint:{timer:'sprintUntil',duration:10,audio:true,name:'Sprint',cd:90,radius:2,description:'Clear slows. Gain 30% speed for 10s and halve new slows. Gain another 20% speed out of combat.'},
@@ -37,7 +37,15 @@ export function selectedSpell(hero,spells){
   return typeof key==='string'&&Object.hasOwn(commonSkills,key)?key:recommended(hero)
 }
 
-export const smiteDamage=u=>1500+50*(u.level-1)
+const smiteHeroDamage=u=>200+15*(u.level-1)
+export const smiteDamage=(u,target)=>target?.hero?smiteHeroDamage(u):
+  u.jungle?1600+100*(u.level-1):1500+50*(u.level-1)
+
+export function smiteSpell(u){
+  if(!u.jungle)return commonSkills.smite
+  return {...commonSkills.smite,name:'Smite Aura',
+    description:`Deal ${smiteDamage(u)} true damage to a monster or minion and stun non-bosses for 1s. Aim at a hero to deal ${smiteHeroDamage(u)} true damage and steal 30% movement speed for 2s. Tap prioritizes monsters.`}
+}
 export function healTargets(g,u){
   return g.heroes.filter(v=>v.hp>0&&v.team===u.team&&Math.hypot(v.x-u.x,v.y-u.y)<=commonSkills.heal.radius)
 }
@@ -47,8 +55,17 @@ export function smiteTarget(g,u,aim){
   const x=u.x+(aim?.x||0)*distance,y=u.y+(aim?.y||0)*distance
   let best=null,score=Infinity
   for(const v of g.enemies(u,range)){
-    if(!v.buff&&v.kind!=='minion'||v.invulnerable>g.time)continue
-    const cost=(v.buff?0:20)+Math.hypot(v.x-x,v.y-y)
+    if(v.invulnerable>g.time)continue
+    if(v.hero){
+      if(!u.jungle||g.concealed(v,u.team))continue
+    }else if(!v.buff&&v.kind!=='minion')continue
+    if(aim?.smiteUnit){
+      if(v===aim.smiteUnit&&!g.concealed(v,u.team))return v
+      continue
+    }
+    // Keep a tap safe for securing monsters even when a hero dives the pit.
+    const priority=v.buff?0:v.hero?(distance?0:20):40
+    const cost=priority+Math.hypot(v.x-x,v.y-y)
     if(cost<score){best=v;score=cost}
   }
   return best
@@ -64,7 +81,7 @@ export function canUseCommon(g,u){
 const executeRate=.16
 export const executeDamage=v=>executeRate*(v.max-v.hp)
 export const frozenBonus=(u,v,t)=>u.hero?.id===152&&v.frozen>t&&u.ranks[1]?120+30*u.ranks[1]+.2*(u.magic||0):0
-export const smiteThreshold=(u,v,t)=>smiteDamage(u)*(v.boss&&u.primalUntil>t?.4:1)+frozenBonus(u,v,t)
+export const smiteThreshold=(u,v,t)=>smiteDamage(u,v)*(v.boss&&u.primalUntil>t?.4:1)+frozenBonus(u,v,t)
 // Resolve the same tap or drag target as the cast. Keep hidden targets
 // out of the button and reticle even when a blind cast could connect.
 export function smitePreview(g,u,aim){
@@ -72,7 +89,9 @@ export function smitePreview(g,u,aim){
   const target=smiteTarget(g,u,aim)
   if(!target||g.concealed(target,u.team))return null
   const damage=smiteThreshold(u,target,g.time)
-  return {target,damage,lethal:target.hp<=damage}
+  const lethal=target.hero?target.hp+shieldTotal(target,g.time)<=damage&&
+    !curtainReady(target,g.time)&&!sanctuaryReady(target,g.time):target.hp<=damage
+  return {target,damage,lethal}
 }
 export {shieldTotal}
 

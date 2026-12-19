@@ -21,12 +21,12 @@ import {yuTier} from './consort-yu.js'
 import {yuSpeed} from './traits.js'
 import {art,skillIcon} from './heroes.js'
 import {passives,passiveIcon} from './passives.js'
-import {commonSkills,smiteDamage} from './common.js'
+import {commonSkills,smiteSpell,smiteDamage} from './common.js'
 import {recallDuration,recoveryCooldown} from './game.js'
 import {time,wealth} from './match-ui.js'
 
 function skillList(g,desktop){
-  const p=g.player,h=p.hero,spell=commonSkills[p.common]
+  const p=g.player,h=p.hero,spell=p.common==='smite'?smiteSpell(p):commonSkills[p.common]
   const [name,description]=passives[h.id]
   const row=(icon,key,title,detail,text)=>`<article>
     <div>${icon||key}</div><div><b>${title}</b><small>${detail}</small><p>${text}</p></div>

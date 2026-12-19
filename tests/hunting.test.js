@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {indexOf,items,purchase,sell,quote,buildFor,recommend,rewardHunt} from '../web/equipment.js'
-import {smiteDamage,smiteTarget,smiteThreshold} from '../web/common.js'
+import {smiteDamage,smiteTarget,smiteThreshold,smitePreview} from '../web/common.js'
 function setup(){
   const g=new Match(heroes.find(h=>h.id===167)),p=g.player,m=g.camps[0]
   g.wave=Infinity;g.bot=()=>{};g.defend=()=>{}
@@ -128,5 +128,48 @@ test('Upgraded Hunter scales with maximum health and ranged attackers deal half 
     m.returning=true
     g.tick(.5)
     assert.equal(m.hunters,null)
+  }
+})
+
+test('Hunting Knife upgrades Smite, keeps monster tap priority and allows a directed speed steal',()=>{
+  const {g,p,m}=setup(),enemy=g.heroes[5]
+  Object.assign(enemy,{x:p.x+3,y:p.y,revealed:60,boots:1422})
+  const aim={x:1,y:0,distance:3}
+  assert.equal(smiteTarget(g,p,aim),m)
+  assert.ok(purchase(p,indexOf(1511)))
+  assert.equal(smitePreview(g,p).damage,1600)
+  assert.equal(smiteTarget(g,p),m)
+  assert.equal(smitePreview(g,p,aim).damage,200)
+  const hp=enemy.hp
+  assert.ok(g.useCommon(p,aim))
+  assert.equal(enemy.hp,hp-200)
+  assert.equal(enemy.smiteSlow,1.5)
+  assert.equal(p.smiteSpeed,2)
+  assert.ok(!enemy.stun)
+  assert.equal(m.hp,m.max)
+  enemy.common='cleanse'
+  assert.ok(g.useCommon(enemy))
+  assert.equal(enemy.smiteSlow,0)
+  assert.ok(sell(p,0))
+  assert.equal(p.commonReady,30)
+  g.time=30
+  assert.equal(smitePreview(g,p,aim).damage,1500)
+})
+
+test('an explicit Smite Aura target must stay visible, vulnerable and in range without fallback',()=>{
+  const {g,p,m}=setup(),enemy=g.heroes[5],aim={smiteUnit:enemy}
+  purchase(p,indexOf(1523))
+  p.level=15
+  Object.assign(enemy,{x:p.x+6,y:p.y,hp:400,shield:11})
+  assert.equal(smitePreview(g,p).damage,3000)
+  assert.equal(smitePreview(g,p,aim).lethal,false)
+  enemy.shield=10
+  assert.equal(smitePreview(g,p,aim).lethal,true)
+  for(const state of [{x:p.x+8},{x:p.x+6,invulnerable:1},{invulnerable:0,hiddenUntil:1}]){
+    Object.assign(enemy,state)
+    assert.equal(smitePreview(g,p,aim),null)
+    assert.equal(g.useCommon(p,aim),false)
+    assert.equal(p.commonReady,0)
+    assert.equal(m.hp,m.max)
   }
 })

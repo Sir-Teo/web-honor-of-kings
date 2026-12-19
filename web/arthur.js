@@ -24,7 +24,7 @@ export function holyVanguard(g,u){
   if(g.time<(u.vanguardAt??2))return
   u.vanguardAt=(u.vanguardAt??2)+2
   if(u.vanguardAt<=g.time)u.vanguardAt=g.time+2
-  const impaired=[u.lapseSlow,u.timeSlow,u.grenadeSlow,u.bombSlow,u.mirrorUntil,u.vaultSlow,u.dryadSlow,u.slamSlow,u.sunSlow,u.featherSlow,u.siegeSlow,u.chill,u.halberdSlow,u.frostEnd,u.shockUntil,u.coldUntil,u.slow,u.stun].some(end=>end>g.time)
+  const impaired=[u.smiteSlow,u.lapseSlow,u.timeSlow,u.grenadeSlow,u.bombSlow,u.mirrorUntil,u.vaultSlow,u.dryadSlow,u.slamSlow,u.sunSlow,u.featherSlow,u.siegeSlow,u.chill,u.halberdSlow,u.frostEnd,u.shockUntil,u.coldUntil,u.slow,u.stun].some(end=>end>g.time)
   restore(g,u,(100+Math.round(100*(u.level-1)/14)+.025*(u.bonus?.health||0))*(impaired?2:1))
 }
 

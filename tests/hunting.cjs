@@ -45,7 +45,7 @@ async function main(){
       assert.equal(await p.evaluate(()=>game.player.jungle.tier),2)
       assert.ok(await p.evaluate(()=>document.querySelector('.equipment nav').scrollWidth<=document.querySelector('.equipment').clientWidth))
       await press('#resume')
-      await p.waitForFunction(()=>document.querySelector('#common').textContent==='1750')
+      await p.waitForFunction(()=>document.querySelector('#common').textContent==='2100')
       assert.equal(await p.locator('#common').evaluate(b=>getComputedStyle(b).color),'rgb(255, 255, 255)')
       if(process.env.CAPTURE)await p.screenshot({path:'.work/smite'+width+'.jpg'})
       if(hasTouch)await press('#common')
@@ -53,6 +53,36 @@ async function main(){
       await p.waitForFunction(()=>game.player.hunts===1&&!monster.hp)
       await p.waitForSelector('#common.cool')
       assert.match(await p.textContent('#buffs'),/Hunter 1\/15/)
+      await p.evaluate(()=>{
+        const u=game.player
+        u.commonReady=0
+        Object.assign(game.heroes[5],{x:u.x+4,y:u.y,revealed:game.time+100})
+        Object.assign(game.camps[1],{x:u.x+2,y:u.y,hp:3000,next:999})
+      })
+      const portrait='#portraits button:first-child'
+      await p.waitForSelector(portrait)
+      assert.equal(await p.getAttribute('#common','aria-label'),'Smite Aura')
+      const center=async sel=>{
+        const {x,y,width,height}=await p.locator(sel).boundingBox()
+        return {x:x+width/2,y:y+height/2}
+      }
+      const end=await center(portrait)
+      let release
+      if(hasTouch){
+        const client=await p.context().newCDPSession(p)
+        const touch=(type,...touchPoints)=>client.send('Input.dispatchTouchEvent',{type,touchPoints})
+        await touch('touchStart',await center('#common'))
+        await touch('touchMove',end)
+        release=()=>touch('touchEnd')
+      }else{
+        await p.mouse.move(end.x,end.y)
+        await p.keyboard.down('g')
+        release=()=>p.keyboard.up('g')
+      }
+      await p.waitForFunction(()=>document.querySelector('#common').textContent==='275')
+      await release()
+      await p.waitForFunction(()=>game.heroes[5].smiteSlow>game.time&&game.player.smiteSpeed>game.time)
+      assert.equal(await p.evaluate(()=>game.camps[1].hp),3000)
       assert.deepEqual(errors,[])
       console.log(width,height,'Jungle quick buy, upgrade, Smite and Reward OK')
       await p.close()
