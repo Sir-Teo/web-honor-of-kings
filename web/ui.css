@@ -353,6 +353,8 @@ dialog:has(.results){width:100vw;height:100dvh;max-height:none;max-width:none;bo
 .measure meter::-webkit-meter-optimum-value{background:var(--side)}
 .timeline{margin:0 auto;padding:0;max-width:54em}
 .timeline li{display:grid;grid-template-columns:5em 5em 1fr auto;padding:.8em;align-items:center;border-bottom:1px solid #ffffff21;background:#3587b525}
+.timeline li span{display:flex;align-items:center;gap:.5em}
+.timeline li img{width:2em;height:2em;object-fit:contain;border-radius:50%;background:#07182d}
 .timeline li.red{background:#ac45642b}
 .timeline b{color:#85d9ff}.timeline .red b{color:#ff9d96}
 .empty-log{text-align:center}
@@ -677,6 +679,11 @@ dialog:has(.pauseMenu){padding:0;width:min(680px,96vw);max-height:96dvh;overflow
   height:3.1em;background:var(--tint) center/100% 100% no-repeat,linear-gradient(90deg,transparent,#06162bd9 24% 76%,transparent);
   text-shadow:0 1px 3px #000,0 1px 5px #000
 }
+#announcement .objective{gap:.45em;padding:0 .6em}
+#announcement .objective strong{font-size:1.22em;flex:1;line-height:1}
+#announcement .objective img:last-of-type{object-fit:contain;background:#081d37;border-color:var(--slayer)}
+#announcement .objective img[src$="notify-tower.png"]:last-of-type{border-color:var(--victim)}
+#announcement .objective small{white-space:nowrap;font-size:.91em;text-shadow:0 1px 3px #000,0 0 5px #000}
 #announcement strong{font:1.42em Display,HoK,sans-serif;color:#ffe6ac}
 #announcement img,.combat-log img{
   width:2.75em;height:2.75em;border-radius:50%;border:2px solid var(--slayer);
@@ -697,11 +704,20 @@ dialog:has(.pauseMenu){padding:0;width:min(680px,96vw);max-height:96dvh;overflow
   .battle{--notice-top:calc(clamp(95px,18vw,220px) + 16px + clamp(38px,6.4vw,65px))}
   #announcement{top:var(--notice-top);font-size:clamp(11px,3.4vw,18px)}
   .battle #announcement:not(:empty)~#status{top:calc(var(--notice-top) + clamp(51px,16vw,84px))}
-  .battle:has(#summon:not([hidden])){--notice-top:calc(18% + 100px)}
+  .battle:has(#summon:not([hidden])){--notice-top:calc(18% + 70px)}
 }
 @media(orientation:landscape) and (max-width:650px){
   #announcement{top:calc(2% + 33px);font-size:10px}
   .battle #announcement:not(:empty)~#buffs{top:2%;left:45%}
+}
+@media(orientation:portrait) and (max-height:650px){
+  #announcement .objective{
+    display:grid;grid-template-columns:2.75em minmax(0,1fr) 2.75em;grid-template-rows:1.65em 1.45em;
+    width:min(27em,96vw);gap:0;padding:0 .35em
+  }
+  #announcement .objective img{grid-row:1/3}
+  #announcement .objective img:last-of-type{grid-column:3}
+  #announcement .objective small{position:static;grid-area:2/2;font-size:.86em}
 }
 .combat-log{max-width:52em;margin:auto;padding:0}
 .combat-log li{

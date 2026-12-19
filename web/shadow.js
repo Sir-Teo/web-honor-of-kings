@@ -40,7 +40,6 @@ function launch(g,u,lane){
   Object.assign(dragon,{lane,spawnedAt:g.time,speed:5,skin:'vanguard',vanguard:true,shadowVanguard:true,siege:true,
     interval:.7,flight:{path,struck:new Set()}})
   g.objectives.push({time:g.time,team,lane,by:u.hero.name,name:'Shadow Vanguard'})
-  g.notice((team?'Red':'Blue')+' Shadow Vanguard · '+laneNames[lane])
   return dragon
 }
 

@@ -1,3 +1,4 @@
+import {objectiveBanner} from './objective-banners.js'
 import {heroTotals} from './history.js'
 import {emblem,earned} from './proficiency.js'
 import {scoreSignal,signalBoard} from './score-signals.js'
@@ -124,10 +125,14 @@ export function riverReport(g){
   const active=g.player.stormUntil>g.time?'Storm Awakening · '+remaining(g.player.stormUntil):''
   return `<section class="river-report">${cards}${side}</section>${next||active?`<p class="river-clock">${next||active}</p>`:''}`
 }
+function objectiveArt(o){
+  const icon=o.name==='Crystal'?'map-base-'+(o.team?'blue':'red'):objectiveBanner(o)?.icon
+  return icon?`<img src="assets/${icon}.png" alt="">`:''
+}
 function timeline(g){
   return g.objectives.length?`<ol class="timeline">${g.objectives.slice().reverse().map(o=>
     `<li class="${o.team?'red':'blue'}"><time>${time(o.time)}</time><b>${teamName(o.team)}</b>
-    <span>${o.name}${o.lane==null?'':' · '+['Clash','Mid','Farm'][o.lane]}</span><small>${o.by}</small></li>`).join('')}</ol>`:
+    <span>${objectiveArt(o)}${o.name}${o.lane==null?'':' · '+['Clash','Mid','Farm'][o.lane]}</span><small>${o.by}</small></li>`).join('')}</ol>`:
     '<p class="empty-log">Structure, boss and summon events will appear here.</p>'
 }
 

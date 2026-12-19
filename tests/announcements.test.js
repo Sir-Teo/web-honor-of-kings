@@ -1,3 +1,4 @@
+import {bannerFeed} from "../web/objective-banners.js"
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
@@ -44,4 +45,44 @@ test('Unassisted monsters do not claim first blood and tower finishes use hero c
   assert.equal(e.title,'First Blood')
   assert.equal(e.killer,p.hero)
   assert.equal(p.kills,1)
+})
+
+test('an enemy tower and a boss share the banner in order while a hero kill has priority',()=>{
+  const {g,p,foes,kill}=setup(),next=bannerFeed(g)
+  const tower=g.defenses.find(u=>u.team&&u.tier===3&&u.lane===1)
+  g.hurt(p,tower,1e6)
+  assert.equal(next().title,'Enemy tower down')
+  assert.match(next().detail,/Mid Lane · Outer tower/)
+  g.time=.3
+  const first=kill(p,foes[0])
+  assert.equal(next(),first)
+  g.objectives.push({name:'Dark Tyrant',by:foes[1].hero.name,time:.4,team:1})
+  g.time=2.8
+  assert.equal(next(),first)
+  g.time=3
+  assert.equal(next().icon,'notify-tower')
+  g.time=5.7
+  assert.equal(next().icon,'map-tyrant-dark')
+  assert.match(next().detail,/Red .*Reign/)
+  g.time=8.5
+  assert.equal(next(),undefined)
+})
+
+test('a fight clears stale calls and never repeats a tower already displayed',()=>{
+  const {g,p,foes,kill}=setup(),next=bannerFeed(g)
+  const tower=g.defenses.find(u=>!u.team&&u.tier===3&&u.lane===0)
+  g.hurt(foes[0],tower,1e6)
+  assert.equal(next().title,'Allied tower lost')
+  g.time=1
+  kill(p,foes[0])
+  assert.equal(next().title,'First Blood')
+  g.time=3.7
+  assert.equal(next(),undefined)
+  g.objectives.push({name:'Tempest Dragon',time:4,team:0,by:p.hero.name})
+  for(let i=1;i<=3;i++){
+    g.time=2+2*i
+    assert.equal(kill(p,foes[i]),next())
+  }
+  g.time=11
+  assert.equal(next(),undefined)
 })

@@ -1,3 +1,4 @@
+import {bannerFeed} from './objective-banners.js'
 import {breakdown} from './recap-ui.js'
 import {finishRecap} from './recap.js'
 import {art} from './heroes.js'
@@ -42,18 +43,31 @@ function portrait(h){
   return h?`<img src="${art(h)}" alt="${h.name}">`:''
 }
 
+function actor(g,event){
+  if(event.by==='Minions')return '<img src="assets/notify-soldier.png" alt="Minions">'
+  if(event.by==='Tower')return '<img src="assets/notify-tower.png" alt="Tower">'
+  if(event.by==='Vanguard')return '<img src="assets/map-overlord-dark.png" alt="Vanguard">'
+  return portrait(event.killer||g.heroes.find(u=>u.team===event.team&&u.hero.name===event.by)?.hero)
+}
+
 export function announcement(el,g){
+  const next=bannerFeed(g)
   let shown
   return ()=>{
-    const last=g.combatLog.at(-1)
-    const current=last&&g.time-last.at<2.6?last:null
+    const current=next()
     if(shown===current)return
     shown=current
     if(!current){el.replaceChildren();return}
-    const {team,killer,victim,title,tier,by}=current
+    const {team,victim,title,tier,by,icon,detail}=current
+    if(icon){
+      el.innerHTML=`<div class="objective ${side(current)}" style="--tint:url(assets/notify-${team?'red':'mini-blue'}.png)">
+        ${actor(g,current)}<strong>${title}</strong><img src="assets/${icon}.png" alt="">
+        <small>${detail}</small></div>`
+      return
+    }
     const tint=team===2?'purple':tier===3?'gold':tier===2?'purple':team?'red':'blue'
     el.innerHTML=`<div class="${side(current)}" style="--tint:url(assets/notify-${tint}.png)">
-      ${portrait(killer)}<strong>${title}</strong>${portrait(victim)}
+      ${actor(g,current)}<strong>${title}</strong>${portrait(victim)}
       <small>${by} &nbsp;›&nbsp; ${victim.name}</small></div>`
   }
 }
@@ -74,7 +88,7 @@ export function combatReport(g,time){
   return '<ol class="combat-log">'+g.combatLog.slice().reverse().map(e=>
     `<li class="${side(e)}">
       <time>${time(e.at)}</time>
-      <div>${portrait(e.killer)}<span>${e.by}</span></div>
+      <div>${actor(g,e)}<span>${e.by}</span></div>
       <b>${e.title}</b>
       <div>${portrait(e.victim)}<span>${e.victim.name}</span></div>
       ${rewards(e)}

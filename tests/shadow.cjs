@@ -35,6 +35,14 @@ async function main(){
       await press('.confirm button')
       await page.waitForSelector('#summon')
       await page.waitForFunction(()=>window.orbit?.visible)
+      await page.waitForSelector('#announcement .objective.blue')
+      assert.equal(await page.textContent('#announcement strong'),'Shadow Overlord')
+      assert.match(await page.textContent('#announcement small'),/2 Vanguard waves/)
+      if(width===320)assert.ok(await page.evaluate(()=>{
+        const box=s=>document.querySelector(s).getBoundingClientRect()
+        const banner=box('#announcement .objective'),detail=box('#announcement small')
+        return box('#summon').bottom<=banner.top&&detail.bottom<=banner.bottom&&detail.right<=banner.right
+      }))
       const pose=()=>page.evaluate(()=>orbit.children.find(c=>c.isSkinnedMesh).skeleton.boneMatrices.slice(0,16).join())
       const first=await pose()
       await page.evaluate(()=>{game.player.x+=1})

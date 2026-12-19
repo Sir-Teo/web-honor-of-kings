@@ -725,7 +725,6 @@ export class Match{
       for(const m of this.enemies(v,v.range))if(m.kind==='minion'){
         m.siegeSlow=this.time+3;m.siegeSpeed=1-.3*(4-v.tier)
       }
-      this.notice((v.team?'Enemy':'Allied')+' tower destroyed')
     }
     if(u.flight&&v.kind==='minion'){
       const team=this.heroes.filter(h=>h.team===u.team)

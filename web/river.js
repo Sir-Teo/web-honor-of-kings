@@ -72,7 +72,6 @@ function claimStorm(g,u,b){
     h.stormBolt=g.time
     blessing(g,h)
   }
-  g.notice((u.team?'Red':'Blue')+' defeated Tempest Dragon · Storm Awakening')
 }
 
 export function bossName(b){
@@ -167,7 +166,6 @@ export function claimBoss(g,u,b){
     g.vanguards[u.team]=2
     if(b.dark&&u.hero){u.summonAt=g.time;u.summonUntil=g.time+60}
   }
-  g.notice((u.team?'Red':'Blue')+' defeated '+bossName(b)+(tyrant?' · Reign':' · 2 Vanguard waves'))
 }
 export function lightning(g,u,v){
   if(!(u.reign>g.time)||u.boltReady>g.time||v.kind==='tower'||v.kind==='base')return
