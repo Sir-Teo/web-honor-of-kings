@@ -80,3 +80,22 @@ test('chase follows only a held attack, respects target class and stops when ste
   assert.ok(p.attackAt>0)
   assert.ok(p.x<51.5)
 })
+
+test('a precise camp lock waits for a manual attack or aggression against the player',()=>{
+  const {g,p,e}=duel({autoAttack:true})
+  const camp=g.camps[0]
+  Object.assign(camp,{x:52,y:50,hp:camp.max,aggro:null})
+  assert.ok(g.lockTarget(camp))
+  g.playerActions(1/30)
+  assert.equal(p.attackAt,undefined)
+  assert.equal(g.lockedTarget(),camp)
+  assert.equal(g.attackTarget(),camp)
+  camp.aggro=e
+  assert.equal(g.attackTarget(3,true),null)
+  camp.aggro=p
+  assert.equal(g.attackTarget(3,true),camp)
+  camp.aggro=null
+  g.input.attack=true
+  g.playerActions(1/30)
+  assert.equal(p.lastStrike.target,camp)
+})

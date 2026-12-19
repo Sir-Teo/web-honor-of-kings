@@ -434,7 +434,12 @@ export class Match{
     const u=this.player,{hover,attackMode}=this.input
     if(!automatic&&(attackMode==='tower'||attackMode==='minion'))return this.auxiliaryTarget(attackMode,r)
     const locked=this.lockedTarget()
-    if(locked)return dist(u,locked)<=r?locked:null
+    if(locked){
+      // Selecting a camp is not an attack command. Retaliate only once
+      // the monster is fighting this hero, as with attack-move.
+      if(automatic&&locked.buff&&locked.aggro!==u)return null
+      return dist(u,locked)<=r?locked:null
+    }
     return !automatic&&hover&&dist(u,hover)<=r&&this.canFocus(hover)?hover:this.target(u,r,automatic)
   }
   target(u,r,automatic=false){
