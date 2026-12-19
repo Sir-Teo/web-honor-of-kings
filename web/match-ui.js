@@ -1,4 +1,5 @@
 import {golemState} from './jungle.js'
+import {matchRanks} from './match-ranks.js'
 import {matchAwards,badges} from './awards.js'
 import {actorIcon,objectiveBanner} from './objective-banners.js'
 import {heroTotals} from './history.js'
@@ -237,6 +238,7 @@ function timeline(g){
 
 export function scoreboard(dialog,g,actions){
   const awards=matchAwards(g)
+  const panels=[['Overview'],['Statistics','stats'],['Objectives','record'],['Combat'],['Ranks','compare-rank']]
   const done=g.winner!==null,title=g.winner?'Defeat':'Victory'
   const historyButtons=actions.reuse?
     '<button id="backHistory">Back to history</button><button id="reuseTeams" class="gold">Reuse teams</button>':
@@ -249,7 +251,7 @@ export function scoreboard(dialog,g,actions){
       <small>${g.objectives.at(-1)?.name==='Surrender'?'Surrender':'Hero’s Gorge'} · ${g.difficulty} AI · ${time(g.time)}</small></div>
       <strong>${g.score[1]}</strong>
     </header>
-    <nav>${['Overview','Statistics','Objectives','Combat'].map((label,i)=>`<button data-panel="${i}">${i===1||i===2?`<img src="assets/${i===1?'stats':'record'}.png" alt="">`:''}${label}</button>`).join('')}</nav>
+    <nav>${panels.map(([label,icon],i)=>`<button data-panel="${i}">${icon?`<img src="assets/${icon}.png" alt="">`:''}${label}</button>`).join('')}</nav>
     <div class="report"></div>
     <footer>${actions.back?historyButtons:done?'<button id="lobby">Lobby</button><button id="leave">Hero selection</button><button class="gold" id="replay">Play again</button>':'<small id="scoreHint">Kills / Deaths / Assists</small><button id="jumpTeam" hidden>Enemies</button><button id="scoreSignals" aria-keyshortcuts="S" title="Team signals (S)">Signals</button><button class="gold" id="resume">Resume</button>'}</footer>
   </section>`
@@ -257,7 +259,7 @@ export function scoreboard(dialog,g,actions){
   const tabs=[...dialog.querySelectorAll('[data-panel]')]
   const signals=dialog.querySelector('#scoreSignals')
   if(signals){
-    signals.onclick=()=>select(signals.getAttribute('aria-pressed')==='true'?0:4)
+    signals.onclick=()=>select(signals.getAttribute('aria-pressed')==='true'?0:'signals')
     dialog.querySelector('.results').onkeydown=e=>{
       if(e.altKey||e.ctrlKey||e.metaKey)return
       if(e.key.toLowerCase()==='s'){
@@ -285,12 +287,16 @@ export function scoreboard(dialog,g,actions){
     tabs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
     report.scrollTop=0
     if(signals){
-      signals.setAttribute('aria-pressed',i===4)
-      dialog.querySelector('#jumpTeam').hidden=i!==4
+      signals.setAttribute('aria-pressed',i==='signals')
+      dialog.querySelector('#jumpTeam').hidden=i!=='signals'
       report.onscroll=null
-      dialog.querySelector('#scoreHint').textContent=i===4?'Choose a team message':'Kills / Deaths / Assists'
+      dialog.querySelector('#scoreHint').textContent=i==='signals'?'Choose a team message':i===4?'Select a column to sort':'Kills / Deaths / Assists'
     }
     if(i===4){
+      matchRanks(report,g,u=>heroReport(g,u,undefined,time,actions.copyGear,awards))
+      return
+    }
+    if(i==='signals'){
       report.innerHTML=signalBoard(g)
       const jump=dialog.querySelector('#jumpTeam')
       const enemy=report.querySelector('.enemy')

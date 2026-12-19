@@ -2037,3 +2037,54 @@ dialog:has(.actionPicker){padding:0;width:min(480px,94vw)}
 #botArcana span{color:#c2e3ff;font-size:.94em}
 #botOrder{padding:.1em .4em;font-size:.94em}
 #botGear #botOrder img{width:1.65em;border-radius:50%}
+
+/* Ten-player comparisons in the live scoreboard and saved reports. */
+.results nav [data-panel="4"] img{width:1.7em}
+.rankings{
+  width:100%;max-width:68em;margin:auto;border-spacing:0;table-layout:fixed;
+  text-align:center;font-variant-numeric:tabular-nums
+}
+.rankings thead{position:sticky;top:0;background:#0d223d;z-index:1}
+.rankings th,.rankings td{padding:0;border-bottom:1px solid #badfff2e}
+.rankings thead th{width:17%;color:#bcd8f4}
+.rankings thead th:first-child{width:6%}
+.rankings thead th:nth-child(2){width:26%;text-align:left}
+.rankings button{display:flex;align-items:center;gap:.4em;background:transparent;border:0;padding:.15em;width:100%}
+.rankings thead button{justify-content:center;min-height:3em}
+.rankings thead img{width:1.75em}
+.rankings [aria-sort],.rankings .sortValue{color:var(--gold);background:#ffc46211}
+.rankings [aria-sort=descending] button:after{content:'↓'}
+.rankings [aria-sort=ascending] button:after{content:'↑'}
+.rankings tbody tr{
+  cursor:pointer;--side:#78d9ff;--wash:#3389b835;
+  background:linear-gradient(90deg,var(--wash),#0001)
+}
+.rankings tbody .red{--side:#ff9b99;--wash:#ba3a4c35}
+.rankings tbody tr:is(:hover,:focus-within){background-color:#7096d038}
+.rankings .you{box-shadow:inset 4px 0 var(--gold);color:var(--gold)}
+.rankings tbody button{min-height:max(3em,40px);text-align:left;gap:.7em;padding:.25em 0}
+.rankings tbody img{width:2.55em;aspect-ratio:1;object-fit:cover;object-position:50% 22%;border-radius:50%;border:1px solid var(--side)}
+.rankings small{display:block;color:var(--pale);font-size:max(10px,.78em);margin-top:.16em}
+.rankings th small{color:var(--side)}
+.rankHelp{text-align:center;color:var(--pale);margin:.8em;font-size:.88em}
+@media(max-width:900px){
+  .results nav button{padding-inline:.48em}
+}
+@media(max-width:560px){
+  .rankings thead th{width:16%}
+  .rankings thead th:nth-child(2){width:29%}
+  .rankings thead th:nth-child(4){width:12%}
+  .rankings thead th:last-child{width:21%}
+  .rankings thead img{display:none}
+  .rankings button{gap:.1em}
+  .rankings tbody button{gap:.3em}
+  .rankings tbody img{width:2em}
+  .rankings tbody th span{overflow-wrap:anywhere}
+  .rankings tbody td{font-size:.94em}
+  .results nav button{padding-inline:.32em}
+}
+@media(min-width:901px) and (min-height:650px) and (orientation:landscape){
+  .rankings{font-size:min(1em,2dvh)}
+  .rankings tbody button{min-height:5.3dvh;padding:0}
+  .rankings tbody img{width:2.25em}
+}
