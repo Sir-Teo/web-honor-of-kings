@@ -3,7 +3,7 @@ const assert=require('node:assert/strict')
 async function run(){
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
-    for(const [width,height,id] of [[1280,720,537],[568,320,110],[320,568,537],[390,844,110]]){
+    for(const [width,height,id] of [[1280,720,537],[568,320,110],[320,568,537],[390,844,110],[844,390,110]]){
       const touch=width!==1280,p=await browser.newPage({viewport:{width,height},hasTouch:touch})
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
@@ -22,12 +22,20 @@ async function run(){
       let release
       const hold=new Promise(resolve=>release=resolve)
       await p.route('**/'+id+'-dead.json',async route=>{await hold;await route.continue()})
+      const offlineSky=width===844
+      if(offlineSky)await p.route('**/lineup-sky.png',route=>route.abort())
       await press('.confirm button')
       await p.waitForFunction(()=>document.querySelectorAll('.lineup [aria-busy=false]').length===9)
       assert.equal(await p.getAttribute('.lineup [aria-busy=true]','data-hero'),String(id))
       assert.equal(await p.getAttribute('.lineup .you img','src'),'./assets/'+id+'-card.png')
       assert.deepEqual(await p.locator('.lineup span').evaluateAll(nodes=>nodes.slice(0,5).map(n=>n.textContent)),spells)
       await p.waitForFunction(()=>[...document.querySelectorAll('.lineup img')].every(i=>i.naturalWidth))
+      assert.ok(await p.locator('.lineup .avatar').count())
+      if(offlineSky){
+        assert.equal(await p.locator('.lineup canvas').count(),0)
+        assert.ok(await p.locator('.lineup .avatar img:visible').count())
+      }else await p.waitForFunction(()=>[...document.querySelectorAll('.lineup .avatar')].every(f=>f.querySelector('canvas')))
+      assert.equal(await p.locator('.lineup .bust canvas').count(),0)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/prepared'+width+'.jpg'})
       const overflow=await p.evaluate(()=>[...document.querySelectorAll('.lineup article,.lineup span,.lineup b,.lineup small')].filter(el=>el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1).map(el=>[el.tagName,el.textContent.trim(),el.scrollWidth,el.clientWidth,el.scrollHeight,el.clientHeight]))
       assert.deepEqual(overflow,[])

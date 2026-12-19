@@ -1,3 +1,4 @@
+import {lineupStage} from './lineup.js'
 import {yuEffects} from './yu-effects.js'
 import {mechEffects} from './mech-effects.js'
 import {mechTargets} from './liu-shan.js'
@@ -168,6 +169,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     }}
   }
   if(renderer){
+    const lineup=lineupStage(renderer)
     const jobs=[
       ...[...waveTypes.flatMap(type=>[type+0,type+1]),'vanguard','tempest'].map(prepareMinions),
       landscape(scene,map),
@@ -279,7 +281,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         }
         lightBody(body,quality)
         models.set(u,body);scene.add(body)
-        if(u.hero)heroReady(id)
+        if(u.hero)lineup.show(heroReady(id),body,id)
         // Optional variations never hold up entry to a match.
         if(u.hero&&!reduced.matches)for(const base of ['Idle','Run']){
           for(const key of restClips(id,base))motion(id,key).then(clip=>{
@@ -298,7 +300,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     }catch(error){
       dispose()
       throw error
-    }
+    }finally{lineup.dispose()}
   }
   const aspect=.76,tilt=Math.sqrt(1-aspect*aspect)
   const rig=cameraRig()

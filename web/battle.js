@@ -106,7 +106,10 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       progress.value=percent
       $('.loading p').textContent='Loading battlefield · '+percent+'%'
     },id=>{
-      if(!signal.aborted)$(`.lineup [data-hero="${id}"]`).setAttribute('aria-busy','false')
+      if(signal.aborted)return
+      const card=$(`.lineup [data-hero="${id}"]`)
+      card.setAttribute('aria-busy','false')
+      return card.querySelector('.avatar')
     })
   }catch(error){
     if(signal.aborted)return
