@@ -3880,6 +3880,67 @@
     "key": "b25347f4609940b1",
     "sha256": "5878dca9b2919f62ad5bc13c581bb5f1a27da3364bdd5ad565670b62ba6dc0cf"
   },
+  "angela/burning/material": {
+    "key": "b6bb223464b6ba34",
+    "sha256": "dcddd77049a9670d7fe60a8963c7498b56144c412ef90a8602eded4e787c7ad7"
+  },
+  "angela/burning/texture": {
+    "key": "3c6bc7846ee19208",
+    "sha256": "daefe993d08d0e2111f6a22f77843406502909f962d9019ff7ba98f9bf5f8524"
+  },
+  "angela/burning/glow/material": {
+    "key": "97b0b7c5e5f585ad",
+    "sha256": "f47718fe89ffb2a98653668aae9b7c2960ae7747cc0224a907e8cb26d1513174"
+  },
+  "angela/burning/glow/texture": {
+    "key": "dd92e8c1afa35446",
+    "sha256": "0baa497942ec4866a1588e71c372d0774f89c14f26b3943f0659ca014b454ff7"
+  },
+  "angela/burning/1": {
+    "key": "fdce864c8f0bd082",
+    "sha256": "5f43c974bdba47b620f6ed5d671ae1b4e2490e85cbe4d47fdd554578806f53da"
+  },
+  "angela/burning/2": {
+    "key": "79ff48090b62f69d",
+    "sha256": "1ab73ac0c17f0563c4a1a8a986e7a76efaa9d8e39d06381383ec92e9578a0a76"
+  },
+  "angela/burning/3": {
+    "key": "678ad29bd5eadf3f",
+    "sha256": "04ea08037791609a02b3cafebcdc1c76bf3e79d91eb9e50fa3170d0e13e0bbb0"
+  },
+  "angela/burning/4": {
+    "key": "055517e8b70513b3",
+    "sha256": "05a8a45353be499cfc7d7b1c00d0a8fab8eb5678d61fc1efddee8cf202687ce0"
+  },
+  "angela/burning/5": {
+    "key": "5d30fc1b2ff50b0e",
+    "sha256": "d0d7e391273de33af6475ba2bf241feb918c7e1fb2b1b9b090e866cbde573972"
+  },
+  "angela/burning/6": {
+    "key": "e75e92285527d73e",
+    "sha256": "9b17bfbee616c92e1cc56be8d1548d7c7c80a65f1dac803593ff7017caa10812"
+  },
+  "angela/burning/7": {
+    "key": "a0b9af9ab24ffb44",
+    "sha256": "6edbbb0e304fce832fe769e80a6d6144645152f0e26969e51db24e399d883c59"
+  },
+  "angela/burning/8": {
+    "key": "91701e0aa3aef92f",
+    "sha256": "4b89786d12e1af0f2ce3e0df65db01f867c80d1c2a59dfb21bd344722bd50aa5"
+  },
+  "angela/burning/9": {
+    "key": "badf94d628606dcc",
+    "sha256": "c6a51e9e8fb046dec6f3cb896e74eef2b0e7494e58295b33be4893ccc1861c11"
+  },
+  "angela/burning/10": {
+    "key": "af64a0ad1dec3fc9",
+    "sha256": "ee6045d1f1a3b5f96351e029e3dcd8ae955767026efa31ffc217226d900d0375"
+  },
+  "burning.png": {
+    "key": "6404ec05f6c8399c",
+    "sha256": "02203cb484180e62563079fc6ef5ea5a6f35e6305f082878887fba08b785ad8a",
+    "match": "visual"
+  },
   "ying/spin/Mesh": {
     "key": "f280d566a082250a",
     "sha256": "acb23d5b238e90cd996dabac2e8d5b28ef67ccb13ba8a3c64ae7628facaa4fb6"
