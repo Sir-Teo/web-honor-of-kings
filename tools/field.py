@@ -11,6 +11,7 @@ from crystal_break import export_crystal_break
 from level_up import export_level_up
 from settings_art import export_settings
 from lobby import export_lobby
+from ban_pick import export_ban_pick
 from end_banner import export_end_banner
 from settlement import export_settlement
 from shadow_warning import export_shadow_warning
@@ -184,6 +185,7 @@ def export_field():
     export_level_up()
     export_settings()
     export_lobby()
+    export_ban_pick()
     export_end_banner()
     export_settlement()
     export_shadow_warning()
