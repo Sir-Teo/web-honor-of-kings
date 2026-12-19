@@ -1,0 +1,125 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {practiceCommand} from '../web/practice.js'
+import {indexOf,purchase} from '../web/equipment.js'
+import {open} from '../web/nav.js'
+import {recordMatch} from '../web/history.js'
+import {maxRank} from '../web/skill-order.js'
+
+function setup(pick=heroes[1],enemy=heroes[0]){
+  const g=new Match(pick,{auto:false},null,heroes,null,'Standard',null,enemy)
+  const [p,e]=g.heroes
+  const advance=seconds=>{for(let i=0;i<seconds*30;i++)g.tick(1/30)}
+  return {g,p,e,advance}
+}
+
+test('practice accepts every distinct pairing with legal ranks and two clear starting points',()=>{
+  for(const pick of heroes)for(const enemy of heroes){
+    if(pick===enemy)continue
+    const {g,p,e}=setup(pick,enemy)
+    assert.deepEqual(g.heroes.map(u=>u.hero.id),[pick.id,enemy.id])
+    assert.equal(p,g.player)
+    for(const h of [p,e]){
+      assert.equal(h.level,4)
+      assert.ok(open(h.x,h.y))
+      assert.equal(h.lane,1)
+      assert.equal(h.ranks[2],1)
+      assert.equal(h.ranks.reduce((n,r)=>n+r,0),4)
+      assert.equal(h.step,4)
+    }
+  }
+})
+
+test('training upgrades respect manual plans and recalculate health, mana and attack',()=>{
+  const {g,p,e}=setup()
+  const {max,atk,maxMana}=p
+  practiceCommand(g,p,'level')
+  assert.ok(p.max>max&&p.atk>atk&&p.maxMana>maxMana)
+  assert.equal(p.level,5)
+  for(let i=0;i<15;i++)practiceCommand(g,p,'level')
+  practiceCommand(g,e,'max')
+  for(const u of [p,e]){
+    assert.equal(u.level,15)
+    assert.equal(u.points,0)
+    assert.deepEqual(u.ranks,[0,1,2].map(i=>maxRank(u.level,i)))
+  }
+})
+
+test('no cooldown is independent per hero, preserves a live channel and can be switched off',()=>{
+  const {g,p,e,advance}=setup()
+  e.cd[0]=10
+  p.commonReady=p.recoveryReady=25
+  practiceCommand(g,p,'unlimited')
+  assert.ok(g.cast(p,2))
+  advance(.3)
+  assert.ok(p.beam>g.time)
+  assert.equal(g.canRecast(p,2),false)
+  advance(.3)
+  assert.ok(g.canRecast(p,2))
+  assert.equal(p.cd[2],0)
+  assert.equal(e.cd[0],10)
+  assert.equal(p.mana,p.maxMana)
+  assert.equal(p.commonReady+p.recoveryReady,0)
+  assert.ok(g.cast(p,2))
+  assert.equal(p.beam,0)
+  practiceCommand(g,p,'unlimited')
+  advance(.6)
+  assert.ok(g.cast(p,0))
+  advance(.2)
+  assert.ok(p.cd[0]>g.time)
+})
+
+test('normal and manual revives bring a stationary practice target back within reach',()=>{
+  const {g,p,e,advance}=setup()
+  practiceCommand(g,e,'guard')
+  g.hurt(p,e,1e6,false,true)
+  assert.equal(e.hp,e.max)
+  practiceCommand(g,e,'guard')
+  const {x,y}=e
+  for(const automatic of [true,false]){
+    Object.assign(e,{x:35,y:64})
+    g.hurt(p,e,1e6,false,true)
+    assert.equal(e.hp,0)
+    if(automatic)advance(Math.ceil(e.deadUntil-g.time)+1)
+    else practiceCommand(g,e,'restore')
+    assert.equal(e.hp,e.max)
+    assert.deepEqual([e.x,e.y],[x,y])
+  }
+  assert.ok(Math.hypot(e.x-e.spawn.x,e.y-e.spawn.y)>30)
+})
+
+test('a single roaming hero can buy gear without a gold recipient, with enemy AI and waves independently switchable',()=>{
+  const {g,p,e,advance}=setup()
+  practiceCommand(g,p,'gold')
+  assert.equal(p.gold,10300)
+  assert.ok(purchase(p,indexOf(1714)))
+  const enemy=[e.x,e.y]
+  advance(12)
+  assert.deepEqual([e.x,e.y],enemy)
+  assert.ok(p.auraDefense>0)
+  assert.ok(!g.units.some(u=>u.kind==='minion'))
+  practiceCommand(g,p,'waves')
+  advance(.2)
+  assert.ok(g.units.some(u=>u.kind==='minion'))
+  practiceCommand(g,p,'waves')
+  assert.equal(g.wave,Infinity)
+  practiceCommand(g,p,'ai')
+  advance(2)
+  assert.ok(e.damage||e.x!==enemy[0]||e.y!==enemy[1])
+})
+
+test('practice cannot grant proficiency, modify normal matches or accept commands after ending',()=>{
+  const {g,p}=setup()
+  g.winner=0
+  recordMatch(g)
+  assert.equal(g.proficiency,undefined)
+  assert.equal(practiceCommand(g,p,'max'),false)
+  const normal=new Match(heroes[0])
+  assert.equal(normal.heroes.length,10)
+  assert.equal(practiceCommand(normal,normal.player,'gold'),false)
+  assert.equal(normal.player.gold,300)
+  assert.equal(normal.player.level,1)
+  assert.ok(Number.isFinite(normal.wave))
+})

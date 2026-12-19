@@ -33,8 +33,8 @@ export function loading(g){
       <i class="heroProgress" role="progressbar" aria-label="${u.hero.name} loading" aria-valuenow="0"></i>
     </article>`
   }).join('')}</div>`
-  return `<section class="loading">
-    <header><img src="assets/logo.png" alt="Honor of Kings"><b>Hero’s Gorge &nbsp; · &nbsp; 5v5</b><button>Back to heroes</button></header>
+  return `<section class="loading${g.practice?' solo':''}">
+    <header><img src="assets/logo.png" alt="Honor of Kings"><b>Hero’s Gorge &nbsp; · &nbsp; ${g.practice?'Practice':'5v5'}</b><button>Back to heroes</button></header>
     ${side(0)}
     <div class="versus"><span>Blue team</span><img src="assets/versus.png" alt="versus"><span>Red team</span></div>
     ${side(1)}
@@ -248,13 +248,14 @@ export function scoreboard(dialog,g,actions){
       ${done&&g.proficiency?`<aside class="proficiencyGain">${emblem(g.proficiency)}<b>+${earned(g.winner)}</b></aside>`:''}
       <strong>${g.score[0]}</strong>
       <div>${done?`<img alt="${title}" src="assets/${title.toLowerCase()}.png">`:'<b>Battle overview</b>'}
-      <small>${g.objectives.at(-1)?.name==='Surrender'?'Surrender':'Hero’s Gorge'} · ${g.difficulty} AI · ${time(g.time)}</small></div>
+      <small>${g.practice?'Practice':g.objectives.at(-1)?.name==='Surrender'?'Surrender':'Hero’s Gorge'} · ${g.difficulty} AI · ${time(g.time)}</small></div>
       <strong>${g.score[1]}</strong>
     </header>
     <nav>${panels.map(([label,icon],i)=>`<button data-panel="${i}">${icon?`<img src="assets/${icon}.png" alt="">`:''}${label}</button>`).join('')}</nav>
     <div class="report"></div>
     <footer>${actions.back?historyButtons:done?'<button id="lobby">Lobby</button><button id="leave">Hero selection</button><button class="gold" id="replay">Play again</button>':'<small id="scoreHint">Kills / Deaths / Assists</small><button id="jumpTeam" hidden>Enemies</button><button id="scoreSignals" aria-keyshortcuts="S" title="Team signals (S)">Signals</button><button class="gold" id="resume">Resume</button>'}</footer>
   </section>`
+  if(g.practice&&done)dialog.querySelector('#leave').textContent='Heroes'
   const report=dialog.querySelector('.report')
   const tabs=[...dialog.querySelectorAll('[data-panel]')]
   const signals=dialog.querySelector('#scoreSignals')

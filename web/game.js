@@ -1,3 +1,4 @@
+import {beginPractice,practiceSpawn,refreshPractice} from './practice.js'
 import {defenseMultiplier} from './mitigation.js'
 import {recastFraction} from './recast.js'
 import {difficulty} from './difficulty.js'
@@ -92,7 +93,7 @@ const buildings=u=>u.kind==='tower'||u.kind==='base'
 const attackRange=(u,t)=>u.hero?.id===112&&barrageReady(u)?barrageShape.reach:u.charge>t?chargeReach:u.hero?.id===538?(spearForms[spearCount(u,t)]?.reach??u.range):u.empowered>t?(u.hero.id===129?dianReach(u):7):u.range+(u.daybreakUntil>t&&u.hero.range>4?1.25:0)
 const laneFor={'Clash Lane':0,'Mid Lane':1,'Farm Lane':2,Roaming:2,Jungle:0}
 export class Match{
-  constructor(pick,settings={},onSound=null,pool=heroes,botSpells,level=settings.difficulty,botLoadouts){
+  constructor(pick,settings={},onSound=null,pool=heroes,botSpells,level=settings.difficulty,botLoadouts,practiceOpponent){
     this.warnings=[]
     this.notes=[]
     this.timeShots=[];this.timeFields=[]
@@ -105,7 +106,7 @@ export class Match{
     this.seed=12345
     this.time=0;this.units=[];this.scouts=[];this.fx=[];this.shots=[];this.sunArrows=[];this.oakBolts=[];this.judgments=[];this.feathers=[];this.fireballs=[];this.cinders=[];this.daggers=[];this.dajiShots=[];this.queue=[];this.score=[0,0];this.objectives=[];this.wave=firstWave;this.winner=null
     this.input={move:{x:0,y:0},attack:false,aim:null}
-    const teams=matchTeams(pick,pool)
+    const teams=practiceOpponent?[[pick],[practiceOpponent]]:matchTeams(pick,pool)
     for(const team of [0,1]){
       this.add(team,'base',home(team),11000,430,11)
       lanes.forEach((path,lane)=>{
@@ -148,7 +149,8 @@ export class Match{
       return {...shift(tower,dir(tower,inner),4.5),tower,ready:60}
     })
     this.bases=this.units.filter(u=>u.kind==='base')
-    this.notice(pick.lane+' · '+(pick.lane==='Jungle'?'Camps at 0:30':pick.lane==='Roaming'?'Support Farm Lane':'Destroy the enemy crystal'))
+    if(practiceOpponent)beginPractice(this)
+    else this.notice(pick.lane+' · '+(pick.lane==='Jungle'?'Camps at 0:30':pick.lane==='Roaming'?'Support Farm Lane':'Destroy the enemy crystal'))
   }
   add(team,kind,p,hp,atk,range){
     const u={...pos(p),team,kind,hp,max:hp,atk,range,next:0,interval:1,speed:4.1,
@@ -509,7 +511,7 @@ export class Match{
     if(u.hero?.id===123&&u.enchant>this.time&&!secondary&&!magic&&!buildings(v))pure=true
     if(!alive(v)||this.winner!==null)return
     const showHit=u===this.player||v===this.player
-    if(v.teleportGuards||v.invulnerable>this.time||(!pure&&!magic&&v.immune>this.time)){
+    if(this.practice?.guard.has(v)||v.teleportGuards||v.invulnerable>this.time||(!pure&&!magic&&v.immune>this.time)){
       if(showHit&&damage>0)combatNumber(this,v,damage,'immune')
       return
     }
@@ -1366,7 +1368,7 @@ export class Match{
         this.walkTo(u,home(u.team),dt)
         return
       }
-    }else if(u.hero?.lane==='Jungle'){
+    }else if(!this.practice&&u.hero?.lane==='Jungle'){
       if(t<30&&!u.camp&&!this.target(u,8)){
         const camp=firstCamp(this,u)
         if(camp&&!camp.hp){
@@ -1458,6 +1460,15 @@ export class Match{
     if(dist(u,path[u.step])<1.3&&u.step!==8*(1-u.team))u.step+=u.team?-1:1
     this.walkTo(u,path[u.step],dt)
   }
+  respawn(u){
+    const t=this.time
+    if(u.sanctuary)finishSanctuary(u,t)
+    else{
+      Object.assign(u,u.spawn,{hp:u.max,mana:u.maxMana,defeat:null,step:u.team?7:1,retreat:false,spawnedAt:t})
+      if(this.practice)practiceSpawn(u)
+    }
+    if(u===this.player){this.cue(u,'revive');this.onVoice?.('revive')}
+  }
   tick(dt){
     // A tick skipped due to death, crowd control or a channel drops the request.
     const {attackPressed,bufferedAttack}=this.input
@@ -1469,6 +1480,7 @@ export class Match{
       !this.canFocus(recent.target)))this.player.lastStrike=null
     if(this.input.lock)this.lockedTarget()
     if(this.winner!==null)return
+    if(this.practice)refreshPractice(this)
     sampleControl(this,dt)
     this.time+=dt
     if(this.vote){
@@ -1605,11 +1617,7 @@ export class Match{
         }
         if(u.points&&(u!==this.player||this.settings.auto!==false&&t>=u.autoAt))this.autoUpgrade(u)
         if(u.portalRotation)returnToLane(this,u)
-        if(!alive(u)&&t>=u.deadUntil){
-          if(u.sanctuary)finishSanctuary(u,t)
-          else Object.assign(u,u.spawn,{hp:u.max,mana:u.maxMana,defeat:null,step:u.team?7:1,retreat:false,spawnedAt:t})
-          if(u===this.player){this.cue(u,'revive');this.onVoice?.('revive')}
-        }
+        if(!alive(u)&&t>=u.deadUntil)this.respawn(u)
         if(!alive(u))continue
         if(u.skyLanding)finishDome(u,t)
         if(u.traceUntil)traceTick(this,u,dt)
@@ -1705,6 +1713,7 @@ export class Match{
         }
       }
       if(u.lightningDash||u.dianMotion||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.quake||u.hammerDash||u.halberd||u.vault||u.oak||u.tremor||u.magma||t<u.beam||u.star?.returnAt>t||this.portal.channel?.u===u)continue
+      if(this.practice&&!this.practice.ai&&u.hero&&u!==this.player)continue
       if(u!==this.player&&u.common==='cleanse')purifyBot(this,u)
       if(u.fearUntil>t)flee(u,t,dt)
       if(t<u.stun&&(u===this.player||u.hero?.id!==129))continue

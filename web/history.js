@@ -248,7 +248,7 @@ export function heroTotals(entries=read()){
 }
 
 export function recordMatch(g){
-  if(g.winner===null||recorded.has(g))return
+  if(g.practice||g.winner===null||recorded.has(g))return
   recorded.add(g)
   sampleEconomy(g)
   const previous=read(),totals=heroTotals(previous),id=g.player.hero.id

@@ -162,8 +162,8 @@ export function roamTick(g,dt){
       const count=1+Math.floor((t-u.guerrillaAt)/3)
       const reward=(top?6:5)*count
       u.guerrillaAt+=3*count
-      const poorest=g.heroes.filter(h=>h.team===u.team&&h!==u).reduce((a,b)=>a.gold<=b.gold?a:b)
-      poorest.gold+=reward
+      const poorest=g.heroes.filter(h=>h.team===u.team&&h!==u).reduce((a,b)=>a&&a.gold<=b.gold?a:b,null)
+      if(poorest)poorest.gold+=reward
       u.xp+=reward
     }
     if(!u.hp||!gear.aura)continue

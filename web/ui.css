@@ -2145,3 +2145,70 @@ dialog:has(.actionPicker){padding:0;width:min(480px,94vw)}
   .rankings tbody button{min-height:5.3dvh;padding:0}
   .rankings tbody img{width:2.25em}
 }
+
+/* Hero practice uses the team portrait space for the training controls. */
+.libraryActions{width:22%;display:grid;gap:.4em}
+.libraryActions .confirm{width:100%}
+.libraryActions .confirm button,#practice{font-size:1.11em;padding:.25em;height:min(7.6dvh,3.1em)}
+#practice,.practicePicker footer .gold{display:flex;align-items:center;justify-content:center;gap:.4em}
+#practice img,.practicePicker footer img{width:1.5em}
+#allies #training{background:#081f39e6 url(assets/practice-light.png) .45em center/1.6em no-repeat;color:var(--gold);border:1px solid #d4ba7e9c;border-radius:3px;padding:0 .6em 0 2.3em;width:auto;height:clamp(32px,5.7dvh,44px);font-size:clamp(13px,1.9dvh,17px)}
+#allies #training:after{display:none}
+.desktop #training:before{content:'7 · '}
+.loading.solo .lineup{grid-template-columns:1fr;grid-template-rows:1fr;width:min(25vw,30dvh)}
+dialog:has(:is(.practicePanel,.practicePicker)){padding:0;width:min(720px,95vw);max-height:min(94dvh,var(--safe-height))}
+:is(.practicePanel,.practicePicker){font-size:clamp(13px,1.95dvh,18px)}
+:is(.practicePanel,.practicePicker) :is(header,footer),.practiceOptions{display:flex;align-items:center;gap:1em;padding:.7em 1em}
+:is(.practicePanel,.practicePicker) header{background:#071c36;color:var(--gold);border-bottom:1px solid #8cadce57}
+:is(.practicePanel,.practicePicker) small{display:block;color:var(--pale);font-size:.93em;margin-top:.2em}
+:is(.practicePanel,.practicePicker) h2{font-size:1.38em}
+:is(.practicePanel,.practicePicker) footer{position:sticky;bottom:0;background:#071c36;justify-content:flex-end;border-top:1px solid #8cadce57;gap:.6em}
+:is(.practicePanel,.practicePicker) button{min-height:2.7em;padding:.4em .8em}
+:is(.practicePanel,.practicePicker) [aria-pressed=true]{color:var(--gold);background:#634f34;border-color:var(--gold);box-shadow:inset 0 0 0 1px #ffe19866}
+.practicePicker header img,.trainees img{width:3.25em;aspect-ratio:1;border-radius:50%;object-position:50% 20%;border:1px solid var(--gold)}
+.practiceOptions{justify-content:space-between;flex-wrap:wrap;gap:.3em}
+.practiceOptions label{display:flex;align-items:center;gap:.4em}
+.practiceOptions img{width:2em;border-radius:50%}
+.practiceOptions select{font:inherit;color:var(--gold);background:#0b233f;padding:.5em;border:1px solid #98b4ce66}
+.opponentName{margin-right:auto;color:var(--gold);font-weight:bold}
+.opponents{display:grid;grid-template-columns:repeat(5,1fr);gap:.5em;padding:0 1em 1em}
+.opponents button{transition:none;display:grid;justify-items:center;font-size:.9em;padding:.4em .1em;gap:.25em}
+.opponents img{width:clamp(42px,7.6dvh,78px);aspect-ratio:1;border-radius:50%;object-position:center 20%}
+.practicePanel header img{width:2em}
+.practicePanel header small{margin-left:auto}
+.practiceSwitches,.trainees{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7em;padding:.75em 1em}
+.practicePanel [aria-pressed]:after{content:' · Off';color:var(--pale)}
+.practicePanel [aria-pressed=true]:after{content:' · On';color:var(--gold)}
+.trainees{padding-top:0}
+.trainees section{display:grid;grid-template-columns:1fr 1fr;gap:.4em;align-content:start}
+.trainees section>div{display:flex;align-items:center;gap:.6em;background:#23518285;padding:.5em;border-top:2px solid #7dd8ff}
+.trainees section+section>div{background:#84344470;border-color:#ff9386}
+.trainees section>:not(:is([data-action=level],[data-action=max])){grid-column:1/-1}
+.trainees button{padding:.4em .25em}
+.practicePanel #resume{min-width:7em}
+@media(orientation:portrait){
+ .libraryActions{width:95%;grid-template-columns:1fr 1fr}
+ .libraryActions .confirm{order:1}
+ .loading.solo .lineup{width:90%;height:min(14dvh,8em)}
+ .loading.solo .lineup article{grid-template-columns:20% 2.6em minmax(0,1fr) 30%}
+}
+@media(max-width:520px){
+ .opponents{grid-template-columns:repeat(4,1fr);gap:.3em;padding:0 .5em .5em}
+ .opponents button{font-size:.83em}
+ .trainees,.practiceSwitches{padding-inline:.5em;gap:.4em}
+ .trainees section>div{gap:.35em;padding:.35em}
+ .trainees img{width:2.2em}
+ .trainees section{grid-template-columns:1fr}
+ .trainees :is([data-action=level],[data-action=max]){grid-column:1/-1}
+ .trainees small{font-size:.78em}
+ .practiceOptions{padding:.55em}
+ .practicePicker footer{padding:.6em;gap:.4em}
+ .practicePicker footer button{padding-inline:.5em}
+ .opponentName{font-size:.9em}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .opponents{grid-template-columns:repeat(7,1fr)}
+ .practicePanel :is(header,footer),.practicePicker :is(header,footer){padding:.35em .7em}
+ .trainees section>[data-action]{grid-column:auto}
+ .practicePanel button{min-height:2.35em}
+}

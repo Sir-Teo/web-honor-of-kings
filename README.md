@@ -105,6 +105,16 @@ Open **History** in the lobby to review the last 20 completed 5v5 matches on thi
 
 After a match, open **Statistics → Lead** and drag along the chart or use the arrow keys. The chart compares each team’s unspent gold plus the value of its equipment. It samples every ten seconds, after kills or objectives and at the final score. The three most recent events at the selected time appear with the chart. Run `node tests/history.cjs` to verify reload, navigation and chart interaction.
 
+### Hero practice
+
+Open **Heroes**, select a hero and tap **Practice** or press **X**. Pick one of the other 20 heroes and a common skill. You start at level 4 across the river from each other in Mid Lane. The opponent waits for you. Towers, camps and the shop work as they do in a regular battle.
+
+Tap **Practice** beside the map or press **7** to pause and open the training controls. You can turn enemy AI and new minion waves on separately. Existing waves keep fighting when you disable new ones. Each hero has independent controls for levels, 10,000 gold, invincibility, cooldowns and recovery. No cooldown refills mana and refreshes hero skills, the common skill and Recovery. Cast animations, crowd control, active items and recast timing still apply. After defeat, both manual and timed revives return heroes to Mid Lane. Recall still leads to the fountain. Restart keeps your matchup and common skill and resets the session. Practice awards no proficiency and creates no match history.
+
+This browser adaptation follows the [solo practice entry](https://www.reddit.com/r/honorofkings/comments/1ykp1ji/where_to_practice_to_learn_new_heroes/) and [training command descriptions](https://www.9game.cn/news/7226169.html). The starting positions, starting level, default switches and respawn rules are browser choices. The light and dark practice icons use visually matched 46 × 46 streams from the supplied APK. Run `node tests/practice.cjs` for the browser flow and `node --test tests/practice.test.js` for the simulation checks.
+
+### 5v5 battles
+
 Choose **Easy**, **Standard** or **Hard** above Start Battle. These browser AI levels change how quickly opponents react to visible ground attacks and incoming projectiles. Easy opponents also aim directly at moving targets. Allies always use Standard. The lobby remembers your choice locally. Play again and Reuse teams keep the previous match’s level without changing your lobby preference.
 
 From the lobby, use Start Battle for the 5v5 draft or Heroes to inspect stats and abilities. Equipment highlights one preferred purchase in the shop. Settings stores sound effects, graphics quality, target priority, damage numbers and automatic skill upgrades locally when browser storage is available.

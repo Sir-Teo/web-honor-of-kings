@@ -1,0 +1,91 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+const url=process.argv[2]||'http://127.0.0.1:4180/'
+async function run(){
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  try{
+    for(const [width,height] of [[1280,720],[320,568],[740,320],[390,844]]){
+      const touch=width<1000
+      const p=await browser.newPage({viewport:{width,height},hasTouch:touch,reducedMotion:'reduce'})
+      p.setDefaultTimeout(9000)
+      const errors=[]
+      p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+      p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+      const press=sel=>touch?p.tap(sel):p.click(sel)
+      const capture=async label=>{
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/practice-'+label+width+'.jpg'})
+      }
+      const controls=async()=>{
+        if(touch)await press('#training')
+        else await p.keyboard.press('7')
+        await p.waitForSelector('.practicePanel')
+      }
+      await p.goto(url)
+      await press('#heroes')
+      await press('.roster button:nth-child(2)')
+      await capture('library')
+      if(touch)await press('#practice')
+      else await p.keyboard.press('x')
+      assert.equal(await p.locator('.opponents button').count(),20)
+      assert.equal(await p.locator('.opponents button[value="142"]').count(),0)
+      await p.selectOption('.practiceOptions select','sprint')
+      await press('.opponents [value="166"]')
+      await capture('picker')
+      await p.evaluate(async()=>{
+        const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        Match.prototype.tick=function(dt){window.game=this;tick.call(this,dt)}
+      })
+      await press('.practicePicker .gold')
+      await p.waitForFunction(()=>window.game?.time>.15)
+      assert.deepEqual(await p.evaluate(()=>[game.heroes.map(u=>u.hero.name),game.player.common,game.player.level,game.practice.ai]),[['Angela','Arthur'],'sprint',4,false])
+      await capture('field')
+      if(touch)await press('.spell.s0')
+      else await p.keyboard.press('q')
+      await p.waitForFunction(()=>game.player.cd[0]>game.time&&game.player.damage>0)
+      await controls()
+      const side=(who,action)=>'.trainees section:'+who+'-child [data-action='+action+']'
+      await press(side('first','level'))
+      await press(side('first','gold'))
+      await press(side('first','unlimited'))
+      await press(side('last','max'))
+      await press(side('last','guard'))
+      await press('[data-action=ai]')
+      await press('[data-action=waves]')
+      await capture('commands')
+      assert.ok(await p.evaluate(()=>game.player.gold>=10300&&game.player.level===5&&game.heroes[1].level===15&&game.practice.guard.has(game.heroes[1])&&!game.player.cd[0]))
+      assert.ok(await p.evaluate(()=>document.querySelector('dialog').scrollWidth<=document.querySelector('dialog').clientWidth+1))
+      await press('#resume')
+      await p.waitForFunction(()=>game.units.some(u=>u.kind==='minion')&&game.practice.ai)
+      await press('#score')
+      assert.equal(await p.locator('.board>div').count(),2)
+      await press('#resume')
+      await controls()
+      await press('#replay')
+      await p.waitForFunction(()=>game.player.level===4&&game.time>.1)
+      assert.ok(await p.evaluate(()=>game.practice&&!game.practice.ai&&game.heroes[1].hero.id===166&&game.player.common==='sprint'))
+      await p.evaluate(()=>game.hurt(game.heroes[1],game.player,1e6,false,true))
+      await controls()
+      await press(side('first','restore'))
+      assert.ok(await p.evaluate(()=>game.player.hp===game.player.max))
+      await press('#resume')
+      await press('#pause')
+      await press('.pauseMenu nav button:nth-child(3)')
+      assert.equal(await p.locator('#startVote').count(),0)
+      await press('#resume')
+      await p.evaluate(()=>game.winner=0)
+      await p.waitForSelector('.results')
+      assert.equal(await p.evaluate(()=>localStorage.getItem('hok.history.v1')),null)
+      await press('#leave')
+      await p.waitForSelector('#practice')
+      await press('.confirm button')
+      await press('.confirm button')
+      await p.waitForFunction(()=>game.heroes.length===10&&game.time>.1)
+      assert.equal(await p.locator('#training').count(),0)
+      assert.equal(await p.evaluate(()=>game.player.level),1)
+      assert.deepEqual(errors,[])
+      console.log(width,height,'Practice, controls, restart, revive, history isolation and return to 5v5 OK')
+      await p.close()
+    }
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

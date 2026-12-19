@@ -1,3 +1,4 @@
+import {practicePanel} from './practice-ui.js'
 import {matchWakeLock} from './display.js'
 import {recastFraction} from './recast.js'
 import {maxRank,maxLevel} from './skill-order.js'
@@ -45,11 +46,11 @@ import {recallDuration,recallProgress} from './recall.js'
 import {field,crystalStart} from './field.js'
 import {art,skillIcon} from './heroes.js'
 
-export async function start(root,dialog,pick,leave,common,pool,home,botSpells,level,botLoadouts){
+export async function start(root,dialog,pick,leave,common,pool,home,botSpells,level,botLoadouts,opponent){
   const g=new Match(pick,settings,(key,volume,pan)=>{
     if(/^\d/.test(key)&&!(key.endsWith('-attack')?voiced.has(Number(key.split('-')[0])):skillAudio(Number(key.split('-')[0]))))return
     sound(key,volume*.35,undefined,0,false,pan)
-  },pool,botSpells,level,botLoadouts),p=g.player
+  },pool,botSpells,level,botLoadouts,opponent),p=g.player
   p.common=common
   const spell=commonSkills[common]
   const events=new AbortController(),signal=events.signal
@@ -64,7 +65,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     <div id="vote" hidden>
       <span role="status"><b></b><small></small></span><div>${'<i></i>'.repeat(5)}</div><progress max="${voteDuration}"></progress>
     </div>
-    <div id="allies" role="group" aria-label="Teammates"></div>
+    <div id="allies" role="group" aria-label="${opponent?'Training':'Teammates'}">${opponent?'<button id="training" aria-label="Practice controls" aria-keyshortcuts="7" aria-haspopup="dialog" title="Practice controls (7)">Practice</button>':''}</div>
     <button id="portal" hidden>Teleport</button>
     <section id="portalMap" hidden>
       <b>Select an allied tower or minion</b>
@@ -343,7 +344,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     scoreboard(dialog,g,{copyGear,resume,again,heroes:()=>quit(),home:()=>quit(home)})
   }
   function again(){
-    quit(()=>start(root,dialog,pick,leave,common,pool,home,botSpells,g.difficulty,botLoadouts))
+    quit(()=>start(root,dialog,pick,leave,common,pool,home,botSpells,g.difficulty,botLoadouts,opponent))
+  }
+  if(g.practice)$('#training').onclick=()=>{
+    pauseMatch()
+    practicePanel(dialog,g,{again,leave:()=>quit(),resume:()=>{refreshShop();resume()}})
   }
   function options(){
     pauseMatch()
@@ -787,6 +792,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(g.input.freeCamera&&k.startsWith('arrow'))e.preventDefault()
     if(k==='tab'||e.code==='Space'||k==='escape')e.preventDefault()
     if(e.repeat)return
+    if(g.practice&&k==='7'){$('#training').click();return}
     const teammate=allyKeys.indexOf(k)
     if(teammate>=0){
       if(picker.hidden&&aimOwner==null)allies.follow(teammate,k)
