@@ -14,13 +14,13 @@ async function main(){
       await p.route('**/client.js',async route=>{
         const response=await route.fetch()
         const body=(await response.text()).replace('renderer.render(scene,camera)',
-          'renderer.render(scene,camera);window.playing=opening&&entrance.manual?entrance.action:null;window.selected=pick.id')
+          'renderer.render(scene,camera);window.playing=opening&&entrance.manual?entrance.action:attacking?attackClips(pick.id)[attackIndex]:null;window.selected=pick.id')
         await route.fulfill({response,body})
       })
       if(width===390)await p.emulateMedia({reducedMotion:'reduce'})
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press(width===390?'#heroes':'#play')
-      const roster=touch?['Angela','Hou Yi','Lian Po','Lu Bu','Devara','Ying']:['Lian Po','Wuyan','Lu Bu','Angela','Wukong','Hou Yi','Kaizer','Devara','Ying']
+      const roster=touch?['Angela','Hou Yi','Lian Po','Lu Bu','Wuyan','Wukong','Luban No.7','Devara','Ying']:['Lian Po','Wuyan','Lu Bu','Angela','Wukong','Hou Yi','Kaizer','Devara','Luban No.7','Sun Bin','Dian Wei','Wang Zhaojun','Gao Changgong','Consort Yu','Cai Yan','Ying']
       for(const name of roster){
         await press('.roster button:has-text("'+name+'")')
         await p.waitForSelector('#heroActions:visible')
@@ -38,10 +38,16 @@ async function main(){
             await p.waitForTimeout(740)
             await p.screenshot({path:'.work/'+name.replaceAll(' ','')+action+width+'.jpg'})
           }
-          if(process.env.CAPTURE&&['Hi','Mid','Mid_1','Execute','Exclusive'].includes(action)){
+          if(process.env.CAPTURE&&['Spell3a','Spell4','Atk5','Atk4_2','Atk3'].includes(action)){
             await p.waitForTimeout(350)
             await p.screenshot({path:'.work/action-'+action+width+'.jpg'})
           }
+        }
+        if(name==='Lian Po'&&!touch){
+          await open()
+          await p.keyboard.press('0')
+          await p.waitForFunction(()=>!window.playing&&!document.querySelector('dialog[open]'))
+          assert.equal(await p.locator('dialog[open]').count(),0)
         }
         await press('.skills button:first-child')
         await p.waitForFunction(()=>!window.playing)

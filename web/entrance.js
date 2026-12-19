@@ -14,6 +14,10 @@ const poses={
   167:[7.9,7.4],169:[4.65,4.6],193:[4.2,4.6],537:[3.4,3.6],538:[3.5,4.1]
 }
 
+const combatPoses={
+  Spell3a:[3.8,5.4],Spell4:[4.6,5.5],Atk5:[4.8,4.8],Atk4_2:[5.6,6.5]
+}
+
 export function loadEntrance(id,reduced){
   if(reduced||!framing[id])return null
   return motion(id,'Show').catch(()=>null)
@@ -67,9 +71,18 @@ export function entrancePose(model,id,clip,start,action='Show',idle){
       }
       animate(model,clip,Math.min(t,duration),false,!run,weight)
       if(showcase)return showcaseFrame(id,action,t,weight,aspect)
+      if(combatPoses[action]){
+        // Keep the widest weapon sweep inside the portrait team rails.
+        // Narrow the view only once the attack blends back into idle.
+        const [height,width]=combatPoses[action]
+        const safeWidth=aspect<1.3?.66:1
+        const span=Math.max(height,width/(aspect*safeWidth))
+        const extra=(span-3.3)*weight
+        return {zoom:3.3/(3.3+extra),rise:extra*.37,x:0}
+      }
       // The airborne entries descend into the scene. Ease toward the regular
       // portrait framing as the hero settles into the final stance.
-      const [height,width]=show?framing[id]:run?[3.55,4]:action==='Exclusive'?[3.7,5.1]:poses[id]
+      const [height,width]=show?framing[id]:run?[3.55,4]:action==='Exclusive'?[3.7,5.1]:poses[id]||[3.6,4.2]
       const wide=Math.max(height,width/Math.max(.82,aspect))
       const p=Math.max(0,Math.min(1,(duration-t)/(show?.85:.22)))
       const blend=p*p*(3-2*p)

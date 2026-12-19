@@ -197,6 +197,7 @@ function draft(library=false,setup){
   actions.onclick=()=>chooseAction(dialog,pick,async action=>{
     stage.focus({preventScroll:true})
     if(action==='Attack')return previewAttack()
+    if(attackClips(pick.id).includes(action))return previewAttack(action)
     const token=++request
     entrance?.reset();entrance=null
     preview=followUps=skillSlot=recast=null
@@ -211,11 +212,11 @@ function draft(library=false,setup){
   let press,attackIndex,combo=0,request=0
   let recast,skillStart=0,skillSlot=null,legacyPreview=false
   const formActive=id=>pick.id===id&&performance.now()>=armorAt&&performance.now()<armorAt+8000
-  async function previewAttack(){
+  async function previewAttack(action){
     if(!renderer)return
     const token=++request,sequence=attackClips(pick.id)
-    const suit=formActive(193),legacy=formActive(537)
-    const index=combo++%sequence.length
+    const suit=!action&&formActive(193),legacy=!action&&formActive(537)
+    const index=action?sequence.indexOf(action):combo++%sequence.length
     const clip=await motion(legacy?'legacy':pick.id,sequence[index]+(suit?'_Suit':''))
     if(token!==request||!stage.isConnected)return
     shadowAt=Infinity;followUps=null;legacyPreview=legacy

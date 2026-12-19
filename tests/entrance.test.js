@@ -61,7 +61,7 @@ test('all hero viewer actions animate their own APK rigs and restore the origina
       assert.equal(JSON.stringify(bones),snapshot)
     }
   }
-  assert.equal(extra,24)
+  assert.equal(extra,39)
 })
 
 test('alternate showcases keep rotating weapons and airborne poses in view',async()=>{
@@ -152,4 +152,32 @@ test('Devara returns from Aerial guard to the live idle clock regardless of fram
   action.reset()
   animate(model,idle,(end+219.99)/1000)
   assert.ok(pose().every((v,i)=>Math.abs(v-last[i])<1e-5))
+})
+
+test('special melee actions clear the portrait team rails through the full weapon sweep',async()=>{
+  const {instantiate}=await import('../web/models.js')
+  const {Texture}=await import('../web/lib/three.module.min.js')
+  const v=new Vector3()
+  for(const [id,key] of [[117,'Spell3a'],[129,'Spell4'],[153,'Atk5'],[167,'Atk4_2']]){
+    const {nodes,parts}=asset(id),model=instantiate(nodes,parts,new Texture())
+    model.scale.multiplyScalar(1.12)
+    const clip=asset(id+'-'+key.toLowerCase())
+    const action=entrancePose(model,id,clip,0,key,asset(id+'-idle'))
+    for(let i=0;i<clip.rows.length;i++){
+      const time=i*1000/clip.rate
+      const portrait=action.frame(time,.9),landscape=action.frame(time,1.75)
+      model.updateMatrixWorld(true)
+      let radius=0,top=0
+      for(const mesh of model.children.filter(m=>m.isSkinnedMesh)){
+        for(let j=0;j<mesh.geometry.attributes.position.count;j++){
+          mesh.getVertexPosition(j,v).applyMatrix4(mesh.matrixWorld)
+          const r=Math.hypot(v.x,v.z)
+          radius=Math.max(radius,r)
+          top=Math.max(top,v.y+r*.15)
+        }
+      }
+      assert.ok(radius<=1.65*.9*.66/portrait.zoom,key+' width at '+i)
+      assert.ok(top<=3+landscape.rise+1.65*(1/landscape.zoom-1),key+' height at '+i)
+    }
+  }
 })
