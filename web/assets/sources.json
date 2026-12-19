@@ -3799,6 +3799,154 @@
     "key": "da1d2957883bf4c7",
     "sha256": "785419914461520729090d2b70323e2d9f496c57d980f529c925b31b464e04aa"
   },
+  "gao/dagger/Mesh": {
+    "key": "64e5c108b60d84c9",
+    "sha256": "6c506e8a7e957b52694610c5188c308d60e9a973d276e4d6db8ecc0149872a1c"
+  },
+  "gao/dagger/Material": {
+    "key": "507dce7c023bca38",
+    "sha256": "0ed5ab02b28661d25f3f91f600ee424dcf75c09db52a99880c662e0aaa7f6818"
+  },
+  "gao/dagger/Texture2D": {
+    "key": "c316fbdff113410f",
+    "sha256": "febfa46480c89424888d5e033232a6ac2de955c14ce3d35412876e1d57fe452d"
+  },
+  "gao/dagger/prefab": {
+    "key": "6a01405a783915e4",
+    "sha256": "32ddf76f9708d09d86275b70cce1d1ffd194fb3dd32601288533efe351ad5bf9"
+  },
+  "gao/trail/Mesh": {
+    "key": "e26c890470adc2c6",
+    "sha256": "92e6ebbdeb38cb6a10c90fab88a809998e4261bb6c18d35c059ab854ff83699a"
+  },
+  "gao/trail/Material": {
+    "key": "3a864c8c6872f892",
+    "sha256": "76701cbba9e76197a239a0826afe392a2d30f67c7601e328dbd9592c2640edd7"
+  },
+  "gao/trail/Texture2D": {
+    "key": "3f5519798d4c0f9f",
+    "sha256": "1efc885104ae0efbfeb9af2c50245cf56f3e73d11c966f1aa1b2cf7037945dfa"
+  },
+  "gao/trail/prefab": {
+    "key": "6a01405a783915e4",
+    "sha256": "32ddf76f9708d09d86275b70cce1d1ffd194fb3dd32601288533efe351ad5bf9"
+  },
+  "gao/mark/Mesh": {
+    "key": "0e5351161c85d89b",
+    "sha256": "757d1f4ac97192ea65bccc49b34895ee951e8dff1e6b07b4407953fa68bb3595"
+  },
+  "gao/mark/Material": {
+    "key": "3355dc5081390233",
+    "sha256": "a00c5fc6e38c0adc5ba3c474bc780bc06ec0df96f943688d2660650f1f3fb0e5"
+  },
+  "gao/mark/Texture2D": {
+    "key": "eff9916c5d507ffd",
+    "sha256": "1991ed18ec3ac261a90d19a7810e2f090303fe3cacdbf7a2aa2e2516d63e9e49"
+  },
+  "gao/mark/prefab": {
+    "key": "5c44e7f28e68ee40",
+    "sha256": "e4c2d157f865773ee94b8b33e12dc6576ae86ac596611d58ac87df7962e74797"
+  },
+  "gao/swipe/Mesh": {
+    "key": "03de7b2e714c79ff",
+    "sha256": "efcfbc0527d2d8421fcf98fb2082cec049dd41993c7b8d346c1e9f16f673fc55"
+  },
+  "gao/swipe/Material": {
+    "key": "844e6704d6922eff",
+    "sha256": "e8359b1a8fc759a4a3f219e5a52b637b4022b4a2c4600cc11a6649f1c69092f4"
+  },
+  "gao/swipe/Texture2D": {
+    "key": "ae24e83ebc1e769b",
+    "sha256": "f2469439bdf98c59b6bfeabeba2cc88d1f4778761266d8372de9fbdaff0a8f29"
+  },
+  "gao/swipe/prefab": {
+    "key": "a060313932a7b777",
+    "sha256": "590e7f2aa4ed656421fef55157c08e02ba76aa2119ca7e7b4724d3a18d2e4754"
+  },
+  "gao/split/Mesh": {
+    "key": "6b0962255917cbfa",
+    "sha256": "6acb13fd71a23d356d523d7e0777804367888ad8e8beffd2df86d657644495e9"
+  },
+  "gao/split/Material": {
+    "key": "f8846ebf2ac64af1",
+    "sha256": "b82f892875a6baaa2196d0c82bd38389520c42b0e8becce96ff6c8a8cb218df1"
+  },
+  "gao/split/Texture2D": {
+    "key": "cd527bdeffc96248",
+    "sha256": "33b22f622da39109fdc8f21d2b047b58df43aa232a8d0fa0eca7a691cdb9da67"
+  },
+  "gao/split/prefab": {
+    "key": "4ae702e618b84e82",
+    "sha256": "2c2291118b2063a2fe37177928260af7fad90458cff592b6543eb5d8b3b7e514"
+  },
+  "gao/double/Mesh": {
+    "key": "03de7b2e714c79ff",
+    "sha256": "efcfbc0527d2d8421fcf98fb2082cec049dd41993c7b8d346c1e9f16f673fc55"
+  },
+  "gao/double/Material": {
+    "key": "0990887ffb91e06c",
+    "sha256": "a2ec626228e2e2032da827e75dd97b9ae908ac0b995e595385b50978e77bce0b"
+  },
+  "gao/double/Texture2D": {
+    "key": "c68d7c4bd4472837",
+    "sha256": "f1e611a777ffd8078b6f6ac5a3f7c0cbf69f08632a2c5a533238be684329170e"
+  },
+  "gao/double/prefab": {
+    "key": "11351cc4a336c097",
+    "sha256": "ed58421aaa9b880c1eb394aea5bd1ef1087e4f3bb10358962ada144d247e72bc"
+  },
+  "gao/charge/Mesh": {
+    "key": "fd43ee610f724bd3",
+    "sha256": "1f0d6ca9a54bd3122d0bda2eac256a05f159184da575ba0b64dabdaaa3ec6797"
+  },
+  "gao/charge/Material": {
+    "key": "be95a945acbaa79b",
+    "sha256": "4e0d3fce65b6a145b55c2d7a944a4260fb6c71f659163c42b3f2e49aae9ef5d6"
+  },
+  "gao/charge/Texture2D": {
+    "key": "d35d09ada1cb2d0f",
+    "sha256": "4a9336f052a290258b0728675344d62484ed8d686beb6e40546bad6b737d08df"
+  },
+  "gao/charge/prefab": {
+    "key": "01f37b6df3ef67cd",
+    "sha256": "a79f03703e09bbb67c3041996700017b5e7ee0a8d366bae3989040c5ac9688d7"
+  },
+  "gao/dash/Mesh": {
+    "key": "13778b4421457831",
+    "sha256": "c1f45fcf76c1310543046716daffe60634e79ba574962f710c2da2cf931630b7"
+  },
+  "gao/dash/Material": {
+    "key": "ddb64f45afd2f52b",
+    "sha256": "6bda148532eccf2769679a32c84972dd213652ce4a16d913da6f6810517f29f2"
+  },
+  "gao/dash/Texture2D": {
+    "key": "0b7992e079fb19a5",
+    "sha256": "f4c07dd1ddb392be4c2b198350d81f66a44a17619e18b1a9b87358129759201c"
+  },
+  "gao/dash/prefab": {
+    "key": "155faa8ba7dc8e08",
+    "sha256": "9b243b2379b4fdd1883611b3012577b686c2b2ddc68f129d0fa2170c35066aa3"
+  },
+  "gao/strike/Mesh": {
+    "key": "fed65e0ceca68305",
+    "sha256": "b4298fd02f5b558bd2c0fad30264fa9e703174b043e6079a6425efd81cb8294f"
+  },
+  "gao/strike/Material": {
+    "key": "844e6704d6922eff",
+    "sha256": "e8359b1a8fc759a4a3f219e5a52b637b4022b4a2c4600cc11a6649f1c69092f4"
+  },
+  "gao/strike/Texture2D": {
+    "key": "ae24e83ebc1e769b",
+    "sha256": "f2469439bdf98c59b6bfeabeba2cc88d1f4778761266d8372de9fbdaff0a8f29"
+  },
+  "gao/strike/prefab": {
+    "key": "b1dd1355c3c4f196",
+    "sha256": "031428c8298ac0eaf9c7f98034927991c6ad5d3a772fd7ccc007c8c1b7089f7a"
+  },
+  "sling-blade.png": {
+    "key": "44a06e6c1676786f",
+    "sha256": "6458da5cfea16725a0a9be4e0df5c201380b12dca1d4c542566c6f81292bffd0"
+  },
   "halberds.png": {
     "key": "ec575c597e898792",
     "sha256": "40a0e981fb44cab47dda08515c7d9525b9b6bc504d8222cb70f9186426bd174c"
