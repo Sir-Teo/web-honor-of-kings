@@ -10,7 +10,7 @@ import {xpNeeded,maxLevel} from './skill-order.js'
 import {guardSpeed} from './fountain.js'
 import {wingSpeed} from './garuda.js'
 import {enhancedHeal,enhancedDamage} from './devara.js'
-import {skillDetails} from './skill-details.js'
+import {skillSummary} from './skill-details.js'
 import {rageAttack,chargeRange} from './dian-wei.js'
 import {sanctuaryStatus} from './sanctuary.js'
 import {armorAttack,armorBlock} from './kaizer.js'
@@ -40,13 +40,7 @@ function skillList(g,desktop){
   const image=key=>`<img src="assets/skills/${key}.png" alt="">`
   const state=end=>end>g.time?Math.ceil(end-g.time)+'s left':'Ready'
   const skills=h.skills.map(([title,,text],i)=>{
-    const rank=p.ranks[i]
-    const detail=[rank?'Rank '+rank:g.canUpgrade(p,i)?'Available':'Planned Lv. '+Math.max(p.level+1,p.skillOrder.indexOf(i)+1),+g.cooldown(p,i).toFixed(2)+'s cooldown']
-    if(g.suggestedSkill(p)===i)detail.push('Suggested upgrade')
-    detail.push(...skillDetails(p,i,g.time))
-    if(p.maxMana)detail.push(h.cost[i]+' MP')
-    if(rank)detail.push(g.canRecast(p,i)?'Recast':state(p.cd[i]))
-    return row(skillIcon(h,i),desktop?matchKeys(g.settings).skills[i]:['I','II','III'][i],title,detail.join(' · '),text)
+    return row(skillIcon(h,i),desktop?matchKeys(g.settings).skills[i]:['I','II','III'][i],title,skillSummary(g,i),text)
   })
   return [
     row(passiveIcon(h),'P',name,h.id===109?'Passive · −'+reductionPerStack(p)+' magic defense per stack':'Passive',description),

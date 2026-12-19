@@ -1,3 +1,4 @@
+import {skillTip} from './skill-tip.js'
 import {guardSpeed} from './fountain.js'
 import {practicePanel,updatePracticeDps} from './practice-ui.js'
 import {matchWakeLock} from './display.js'
@@ -221,6 +222,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     castHint(i)
   }
   function startPreview(i){
+    tip.hide()
     g.input.bufferedAttack=null
     previewSlot=i
     $('#keys').classList.add('casting')
@@ -245,6 +247,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     cancel.hidden=true;cancel.classList.remove('active')
   }
   function clear(keepRoute=false){
+    tip.hide()
     endSteering()
     precision.clear()
     stopAim()
@@ -729,6 +732,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     applyTouchLayout(touchNodes,layoutFor(settings.touchLayouts,orientation(),pick.id))
   }
   syncTouch()
+  const tip=skillTip(g,$('#dock'),skills,upgrades)
   let bindings
   function syncButtons(){
     bindings=matchKeys(settings)
@@ -745,10 +749,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       button.title=key+' · '+title
     }
     skills.forEach((b,i)=>{
-      const [name,,text]=pick.skills[i],key=bindings.skills[i]
+      const key=bindings.skills[i]
       b.querySelector('small').textContent=key
       b.setAttribute('aria-keyshortcuts',key)
-      b.title=key+' · '+name+' — '+text
     })
     $('#combat').classList.toggle('advanced',settings.advanced)
     if(settings.advanced)basic.before(...auxiliary)
@@ -769,10 +772,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     image.src='assets/skills/538-attack'+i+'.png'
     return image
   }):null
-  skills.forEach((b,i)=>{
-    const [name]=pick.skills[i]
-    upgrades[i].title=(i+1)+' · Upgrade '+name
-    upgrades[i].dataset.key=i+1
+  upgrades.forEach((button,i)=>{
+    button.setAttribute('aria-keyshortcuts',i+1)
+    button.dataset.key=i+1
   })
   window.addEventListener('keydown',e=>{
     if(endingAt!==null&&!e.repeat&&['Escape','Enter',' '].includes(e.key)){
@@ -1089,6 +1091,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       b.classList.toggle('cool',cd>0||!p.ranks[i])
       b.classList.toggle('letter',b.firstChild.textContent===bindings.skills[i])
     })
+    tip.update(now,desktop()&&aimOwner==null&&!contacts.size&&!dialog.open&&p.hp)
     if(settings.advanced){
       const target=settings.lastHitHints&&p.hp?g.auxiliaryTarget('minion'):null
       attackButtons.minion.classList.toggle('empowered',!!target&&target.hp<=lastHitDamage(g,target))

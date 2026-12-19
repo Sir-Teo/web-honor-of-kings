@@ -2436,3 +2436,28 @@ dialog:has(.prepick){width:min(96vw,1000px);max-height:min(96dvh,var(--safe-heig
  .prepick footer{padding-top:.3em}
  .prepick footer button{min-height:32px;padding-block:.3em}
 }
+
+/* Leave the skill buttons and their upgrade shortcuts unobstructed. */
+#skillTip{display:none}
+.desktop #dock:has(#skillTip:not([hidden])){z-index:6}
+.desktop #skillTip:not([hidden]){
+  display:block;position:absolute;pointer-events:none;z-index:5;right:0;bottom:calc(100% + 8px);
+  width:min(26em,94vw);white-space:normal;text-align:left;font:clamp(12px,1vw,16px)/1.28 HoK,sans-serif;
+  color:#e4effc;padding:.78em 1em;background:linear-gradient(115deg,#183856f7,#041629fa);
+  border:1px solid #90b2cf91;border-top-color:#edcb8f;box-shadow:0 5px 22px #02101c91
+}
+.desktop #dock:has(.upgrade:not([hidden])) #skillTip{bottom:calc(100% + max(42px,.74 * var(--key)))}
+#skillTip>div{display:flex;align-items:center;gap:.7em}
+#skillTip img{width:3.1em;border:1px solid var(--gold);border-radius:50%}
+#skillTip b{font-size:1.22em;color:var(--gold)}
+#skillTip small,#skillTip strong,#skillTip span{display:block}
+#skillTip small{font-size:.96em;color:#b8dcff}
+#skillTip p{margin:.54em 0}
+#skillTip strong{color:#ffe8b6}
+#skillTip span{border-top:1px solid #8ab2cd55;margin-top:.4em;padding-top:.4em;color:#a5e8f7}
+@media(max-width:700px){
+ .desktop #skillTip:not([hidden]){left:50%;transform:translateX(-50%)}
+}
+@media(max-height:410px){
+ .desktop #skillTip:not([hidden]){font-size:11px;padding:.45em .7em;width:min(36em,94vw);left:50%;transform:translateX(-50%)}
+}

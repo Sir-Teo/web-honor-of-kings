@@ -38,6 +38,18 @@ async function run(){
         }
       }
       await verify([1,0,0])
+      if(!hasTouch){
+        await page.hover('.spell.s0')
+        await page.waitForSelector('#skillTip')
+        assert.match(await page.textContent('#skillTip'),/Rank 1 .*cooldown.*Ready/s)
+        assert.match(await page.textContent('#skillTip'),/Hold Q to aim/)
+        assert.equal(await page.evaluate(()=>!!game.input.preview),false)
+        await page.keyboard.down('q')
+        await page.waitForSelector('#skillTip',{state:'hidden'})
+        await page.keyboard.press('Escape')
+        await page.keyboard.up('q')
+        await page.mouse.move(500,300)
+      }
       assert.equal(await page.locator('.spell.locked').count(),2)
       assert.match(await page.locator('.spell.s2 span').evaluate(el=>getComputedStyle(el).backgroundImage),/skill-locked/)
       if(process.env.CAPTURE)await page.screenshot({path:'.work/lock-'+width+'.jpg'})
@@ -51,6 +63,21 @@ async function run(){
       const art=await page.locator('.upgrade').evaluateAll(bs=>bs.map(b=>getComputedStyle(b).backgroundImage))
       assert.equal(art.filter(url=>url.includes('skill-suggest')).length,1)
       assert.equal(art.filter(url=>url.includes('skill-learn')).length,2)
+      if(!hasTouch){
+        for(const [w,h] of [[1280,720],[360,720],[640,320],[1024,768]]){
+          await page.setViewportSize({width:w,height:h})
+          await page.hover('.upgrade.s0')
+          await page.waitForSelector('#skillTip')
+          assert.match(await page.textContent('#skillTip strong'),/Upgrade \[1\] .*Rank 2/)
+          const box=await page.locator('#skillTip').boundingBox()
+          const button=await page.locator('.upgrade.s0').boundingBox()
+          assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=w&&box.y+box.height<=button.y,JSON.stringify({box,button,w,h}))
+          if(process.env.CAPTURE)await page.screenshot({path:'.work/skill-hover-'+w+'.jpg'})
+          await page.mouse.move(0,0)
+        }
+        await page.setViewportSize({width,height})
+        await verify([1,0,0])
+      }else assert.equal(await page.isVisible('#skillTip'),false)
       if(process.env.CAPTURE)await page.screenshot({path:'.work/upgrade-'+width+'.jpg'})
       for(const i of [2,1,0]){
         if(hasTouch)await press('.upgrade.s'+i)

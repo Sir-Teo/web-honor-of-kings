@@ -81,3 +81,22 @@ export function skillDetails(p,i,t){
   if(h.id===109)detail.push(Math.round(dajiDamage(p,i))+(i===2?' damage per heart':' damage'))
   return detail
 }
+
+// Both the pause menu and the desktop action bar use the current loadout.
+export function skillSummary(g,i){
+  const p=g.player,rank=p.ranks[i]
+  const detail=[rank?'Rank '+rank:g.canUpgrade(p,i)?'Available':'Planned Lv. '+Math.max(p.level+1,p.skillOrder.indexOf(i)+1),+g.cooldown(p,i).toFixed(2)+'s cooldown']
+  if(g.suggestedSkill(p)===i)detail.push('Suggested upgrade')
+  detail.push(...skillDetails(p,i,g.time))
+  if(p.maxMana)detail.push(p.hero.cost[i]+' MP')
+  if(rank)detail.push(g.canRecast(p,i)?'Recast':p.cd[i]>g.time?Math.ceil(p.cd[i]-g.time)+'s left':'Ready')
+  return detail.join(' · ')
+}
+
+export function upgradeSummary(g,i){
+  const p=g.player
+  if(!g.canUpgrade(p,i))return ''
+  const next={...p,ranks:p.ranks.slice()}
+  next.ranks[i]++
+  return ['Rank '+next.ranks[i],+g.cooldown(next,i).toFixed(2)+'s cooldown',...skillDetails(next,i,g.time)].join(' · ')
+}
