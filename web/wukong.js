@@ -26,14 +26,14 @@ export function staffDamage(u,target,t,power,critical){
   return power+(staffMark(u,target,t)?.damage||0)
 }
 // All three empowered takes reach the ground on frame 11 at 2.4x playback.
-export const staffWindup=11/30/2.4
+export const staffRate=2.4,staffWindup=11/30/staffRate
 export function advanceStaff(u,t){
   const {from,to,start,target,life}=u.staffDash
   if(!u.hp||u.stun>t||!target.hp||target.life!==life){
     u.staffDash=null
     return
   }
-  const f=Math.max(0,Math.min(1,(t-start)/staffWindup))
+  const f=t>=start+staffWindup?1:Math.max(0,(t-start)/staffWindup)
   // Commit to the initial contact point. A target can still evade the swing.
   const p=f*f*(3-2*f)
   Object.assign(u,destination(from,{x:from.x+(to.x-from.x)*p,y:from.y+(to.y-from.y)*p}))

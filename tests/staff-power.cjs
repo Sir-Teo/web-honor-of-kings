@@ -25,7 +25,10 @@ async function run(){
             Object.assign(this.player,{x:48,y:50,ranks:[1,1,1],level:4})
             Object.assign(this.heroes[5],{x:53,y:50})
           }
+          if(window.freeze)return
           tick.call(this,dt)
+          const dash=this.player.staffDash
+          if(!window.sampled&&dash&&this.time-dash.start>.05)window.sampled=window.freeze=true
         }
         window.lights=()=>world.children.filter(m=>m.visible&&m.name==='liu_van_01')
       })
@@ -50,8 +53,39 @@ async function run(){
       if(hasTouch)await press('#attack')
       else await p.keyboard.press('Space')
       await p.waitForFunction(()=>game.player.staffCombo===1&&!lights().length)
+      await p.waitForFunction(()=>window.freeze&&actor.last==='Atk4_2'&&actor.position.x===game.player.x)
+      assert.ok(await p.evaluate(()=>actor.position.x>48&&actor.position.x<51.5))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/staff-charge'+width+'.jpg'})
+      await p.evaluate(()=>window.freeze=false)
+      await p.waitForFunction(()=>!game.player.staffDash&&game.time>game.player.busy)
+      await p.evaluate(()=>{
+        window.freeze=true
+        Object.assign(game.player,{x:48,y:50})
+        Object.assign(game.heroes[5],{x:70,y:50})
+        const camp=game.camps[0]
+        Object.assign(camp,{x:52,y:50,hp:10,deadUntil:0})
+        if(!game.cast(game.player,1,{x:1,y:0})||camp.hp)throw Error('Vault missed camp')
+        game.time+=.5*15/31
+      })
+      await p.waitForFunction(()=>actor.double.visible&&game.player.double.execute)
+      // The double is halfway through the execute clip at frame 15.
+      assert.ok(await p.evaluate(()=>{
+        const {tracks,rows}=actor.clips.Execute
+        let i=0
+        return tracks.every(([key,prop])=>{
+          const value=actor.double.bones[key][prop]
+          const actual=value.toArray()
+          const desired=value.clone().fromArray(rows[15],i)
+          i+=actual.length
+          if(prop==='quaternion')return value.angleTo(desired.normalize())<.001
+          return value.distanceTo(desired)<.001
+        })
+      }))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/staff-finish'+width+'.jpg'})
+      await p.evaluate(()=>game.time+=.3)
+      await p.waitForFunction(()=>!actor.double.visible)
       assert.deepEqual(errors,[])
-      console.log(width,height,'empowered staff alignment and consumption passed')
+      console.log(width,height,'empowered staff alignment, charge and finishing double passed')
       await p.close()
     }
   }finally{await browser.close()}
