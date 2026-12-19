@@ -7,7 +7,7 @@ export const commands=[
   ['gather','Assemble','i'],['caution','Caution','o']
 ]
 
-// Only snap to public map objectives. An empty tap remains a caution ping.
+// Resolve public objectives before testing nearby visible hero markers.
 function mapObjective(g,point){
   let closest,gap=5
   for(const u of [...g.defenses,...g.bosses]){
@@ -27,6 +27,18 @@ function objectiveName(u){
 
 export function mapSignal(g,point){
   const objective=mapObjective(g,point)
+  // Prefer the objective when the hero marker overlaps its center.
+  let gap=objective?Math.min(3.5,dist(point,objective.hp?objective:objective.spawn)-.5):3.5
+  let heroTarget
+  for(const u of g.heroes){
+    if(!u.hp||g.concealed(u,g.player.team))continue
+    const d=dist(point,u)
+    if(d<gap){heroTarget=u;gap=d}
+  }
+  if(heroTarget){
+    const ally=heroTarget.team===g.player.team
+    return {heroTarget,type:ally?'gather':'attack',label:(ally?'Protect ':'Attack ')+heroTarget.hero.name}
+  }
   if(!objective)return {type:'caution',label:'Caution'}
   if(!objective.hp){
     const pit=nextPit(g,objective)
@@ -41,11 +53,12 @@ export function mapSignal(g,point){
 // Snapshot responders so a late arrival or respawn can't inherit an old call.
 export function sendSignal(g,type,point){
   const auto=type==='auto'?mapSignal(g,point):null
-  const objective=auto?.objective
+  const objective=auto?.objective,heroTarget=auto?.heroTarget
   if(auto)type=auto.type
   const command=commands.find(([key])=>key===type)
   if(!command||g.winner!==null||g.call?.ready>g.time||
     !Number.isFinite(point.x)||!Number.isFinite(point.y))return false
+  if(heroTarget)point=heroTarget
   if(objective)point=auto.pit?objective.spawn:objective
   const bound=n=>Math.min(98,Math.max(2,n))
   const fallback=type==='retreat'||type==='caution'
@@ -64,7 +77,12 @@ export function sendSignal(g,type,point){
     }
     call.label=auto.label
   }
-  const allies=g.heroes.filter(u=>u!==g.player&&u.team===g.player.team&&u.hp&&!u.recall&&
+  if(heroTarget){
+    call.heroTarget=heroTarget
+    call.life=heroTarget.life
+    call.label=auto.label
+  }
+  const allies=g.heroes.filter(u=>u!==g.player&&u!==heroTarget&&u.team===g.player.team&&u.hp&&!u.recall&&
     dist(u,call)<=(fallback?16:34))
   // Let a nearby Smite carrier help secure the pit, even with two laners closer.
   const cost=u=>dist(u,call)-(objective?.boss&&u.common==='smite'&&u.commonReady<=call.until?10:0)
@@ -78,8 +96,19 @@ export function sendSignal(g,type,point){
 export function liveCall(g){
   const c=g.call
   if(!c||g.time>=c.until)return false
+  if(c.heroTarget)return c.heroTarget.hp>0&&c.heroTarget.life===c.life&&!g.concealed(c.heroTarget,g.player.team)
   if(c.spawnAt)return nextPit(g,c.objective)?.at===c.spawnAt
   return !c.objective||c.objective.hp>0&&c.objective.life===c.life
+}
+
+// Update on simulation ticks, independent of the camera or expanded map.
+// Losing vision ends pursuit permanently, even if the enemy reappears.
+export function trackCall(g){
+  const c=g.call
+  if(!c?.heroTarget||g.time>=c.until)return
+  if(!liveCall(g)){c.until=g.time;return}
+  c.x=c.heroTarget.x
+  c.y=c.heroTarget.y
 }
 
 export function activeCall(g,u){
@@ -88,6 +117,13 @@ export function activeCall(g,u){
 }
 
 export function signalTarget(g,u,call){
+  if(call.heroTarget){
+    if(!liveCall(g))return null
+    if(call.type==='attack')return dist(u,call.heroTarget)<=14?call.heroTarget:null
+    // Intercept visible enemy heroes around the ally, ignoring jungle camps.
+    const threats=g.heroes.filter(e=>e.team!==u.team&&dist(e,call)<=10&&dist(e,u)<=14&&g.canFocus(e))
+    return threats.sort((a,b)=>dist(a,call)-dist(b,call))[0]||null
+  }
   if(call.objective){
     const target=call.objective
     if(call.type==='attack')return g.canFocus(target)&&dist(target,u)<=14?target:null

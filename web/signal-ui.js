@@ -20,7 +20,7 @@ export function signalPanel(root,g,view,clear,signal){
       <div>${commands.map(([type,name,key])=>`<button data-call="${type}">
         <img src="assets/signal-${type}.png" alt="">${name}<kbd>${key.toUpperCase()}</kbd>
       </button>`).join('')}</div>
-      <small>Tap an objective or choose a signal</small>
+      <small>Tap a hero, objective or signal</small>
     </section>`)
   const panel=root.querySelector('#signalMap'),map=panel.querySelector('canvas')
   const hint=panel.querySelector('small'),touchHint=hint.textContent

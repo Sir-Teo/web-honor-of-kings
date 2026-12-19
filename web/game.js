@@ -41,7 +41,7 @@ import {shotMultiplier,covered,engageCrystal,repairCrystal,siege} from './struct
 import {contribute,awardDefeat,support,disable} from './rewards.js'
 import {castSong,triggerHymn,hymnSpeed,advanceNotes,supportTeam} from './cai-yan.js'
 import {castTime,advanceTimeShots,timeSpeed} from './sun-bin.js'
-import {activeCall,signalTarget} from './signals.js'
+import {activeCall,signalTarget,trackCall} from './signals.js'
 import {incoming,sampleControl} from './recap.js'
 import {pageFor,bonuses} from './arcana.js'
 import {advanceHalberd,basicRecovery,arenaDefense} from './lu-bu.js'
@@ -1353,7 +1353,7 @@ export class Match{
       holding=!u.joinedWave
     }
     let v=assist?riverTarget(this,u,assist):call?signalTarget(this,u,call):invader||u.camp||this.target(u,holding?Math.max(5,u.range):u.hero?14:8)
-    if(u.hero&&(!call||call.objective)&&(!u.camp||invader)){
+    if(u.hero&&(!call||call.objective||call.heroTarget)&&(!u.camp||invader)){
       const order=siege(this,u,v)
       if(order==='leave'){
         this.walkTo(u,home(u.team),dt)
@@ -1436,6 +1436,7 @@ export class Match{
     }
     roamTick(this,dt)
     riverPhase(this)
+    trackCall(this)
     organizeRiver(this)
     this.collectDew()
     for(const path of this.paths)if(path&&path.until<=t)this.paths[path.team]=null
@@ -1650,6 +1651,7 @@ export class Match{
     }
     portalTick(this)
     for(const hero of this.heroes)recoverSwing(hero,t)
+    trackCall(this)
     observeMovement(this,dt)
     sampleEconomy(this)
   }

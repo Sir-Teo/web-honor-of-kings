@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Match,dist} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {activeCall,sendSignal,signalTarget} from '../web/signals.js'
+import {activeCall,liveCall,mapSignal,sendSignal,signalTarget} from '../web/signals.js'
 
 function setup(){
   const g=new Match(heroes[0])
@@ -126,4 +126,61 @@ test('Assemble gestures never reserve a cast or resume after interruption',async
     g.time+=clip.rows.length/clip.rate
     assert.equal(pose(),undefined)
   }
+})
+
+test('map hero calls follow visible enemies and end permanently at loss of vision',()=>{
+  const {g,a,b,e}=setup()
+  g.bot=()=>{}
+  Object.assign(a,{x:47,y:50})
+  Object.assign(b,{x:49,y:50})
+  Object.assign(e,{x:51,y:50})
+  assert.equal(mapSignal(g,{x:52,y:51}).heroTarget,e)
+  assert.ok(sendSignal(g,'auto',e))
+  assert.equal(g.message,'Attack '+e.hero.name)
+  assert.equal(signalTarget(g,a,activeCall(g,a)),e)
+  e.x=54
+  g.tick(1/30)
+  assert.equal(g.call.x,54)
+  e.hiddenUntil=5
+  e.x=56
+  g.tick(1/30)
+  assert.equal(g.call.x,54)
+  assert.equal(activeCall(g,a),null)
+  assert.equal(mapSignal(g,e).heroTarget,undefined)
+  e.hiddenUntil=0
+  g.tick(1/30)
+  assert.equal(liveCall(g),false)
+  assert.equal(signalTarget(g,a,g.call),null)
+})
+
+test('protect calls exclude the ally from responders and intercept only visible hero threats',()=>{
+  const {g,a,b,c,e}=setup()
+  Object.assign(a,{x:50,y:50})
+  Object.assign(b,{x:51,y:50})
+  Object.assign(c,{x:52,y:50})
+  Object.assign(e,{x:54,y:50})
+  assert.ok(sendSignal(g,'auto',a))
+  assert.equal(g.message,'Protect '+a.hero.name)
+  assert.deepEqual([...g.call.responders.keys()],[b,c])
+  assert.equal(signalTarget(g,b,g.call),e)
+  e.hiddenUntil=5
+  assert.equal(signalTarget(g,b,g.call),null)
+  g.hurt(e,a,1e6)
+  assert.equal(liveCall(g),false)
+  assert.equal(activeCall(g,b),null)
+})
+
+test('objective markers win overlaps and manual signals remain stationary',()=>{
+  const {g,a}=setup()
+  const tower=g.defenses.find(d=>d.team===0&&d.tier===3)
+  Object.assign(a,{x:tower.x,y:tower.y})
+  assert.equal(mapSignal(g,a).objective,tower)
+  a.x+=2
+  assert.equal(mapSignal(g,a).heroTarget,a)
+  assert.ok(sendSignal(g,'attack',a))
+  assert.equal(g.call.heroTarget,undefined)
+  const x=g.call.x
+  a.x+=1
+  g.tick(1/30)
+  assert.equal(g.call.x,x)
 })

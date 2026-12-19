@@ -102,7 +102,10 @@ export function minimap(ctx,ground,game,portraits){
     const age=game.time-call.at
     const pulse=1+.16*Math.sin(age*9)
     const [x,y]=screen(call)
-    for(const [pen,cx,cy,r] of [[ctx,call.x*scale,call.y*scale-(call.spawnAt?21:0),call.spawnAt?10:15],[field,x,y-36,19]]){
+    const raised=call.spawnAt||call.heroTarget
+    const markerY=call.y*scale
+    const offset=raised?(markerY<32?21:-21):0
+    for(const [pen,cx,cy,r] of [[ctx,call.x*scale,markerY+offset,raised?10:15],[field,x,y-(call.heroTarget?68:36),19]]){
       pen.save()
       pen.shadowColor='#04152a';pen.shadowBlur=6
       pen.globalAlpha=Math.min(1,2*(call.until-game.time))
