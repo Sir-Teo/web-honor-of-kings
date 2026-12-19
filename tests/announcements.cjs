@@ -24,6 +24,9 @@ async function run(){
       await press('.confirm button')
       await p.waitForSelector('#score b')
       await p.evaluate(()=>{
+        // Random drafts can include Wuyan or Wang Zhaojun. Absorbed
+        // damage earns no assist, so start with an unshielded victim.
+        game.heroes[5].shield=0
         game.hurt(game.heroes[1],game.heroes[5],300)
         game.hurt(game.player,game.heroes[5],1e6)
       })
@@ -43,6 +46,7 @@ async function run(){
       })
       assert.deepEqual(overlaps,[],width+'x'+height+' overlapping banner: '+overlaps)
       await p.evaluate(()=>{
+        game.heroes[6].shield=0
         for(const ally of game.heroes.slice(1,5))game.hurt(ally,game.heroes[6],100)
         game.hurt(game.player,game.heroes[6],1e6)
       })
