@@ -65,7 +65,8 @@ export function indicators(){
     }
     const r=reach(spec,aim),w=spec.width
     if(spec.landing)zone(spec.landing.x-player.x,spec.landing.y-player.y,1.2)
-    if(spec===common.flash){
+    if(spec.kind==='impact')zone(0,0,r)
+    else if(spec===common.flash){
       const dest=flashLanding(player,aim)
       if(dest){
         const dx=dest.x-player.x,dy=dest.y-player.y

@@ -1,0 +1,75 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+
+async function run(){
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  try{
+    for(const [name,slot,key,radius] of [['Hou Yi',2,'r',4],['Luban No.7',1,'e',3]]){
+      for(const [width,height,hasTouch] of [[1280,720,false],[740,320,true],[320,568,true]]){
+        const p=await browser.newPage({viewport:{width,height},hasTouch})
+        const errors=[]
+        p.on('pageerror',e=>errors.push(e.message))
+        p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+        p.setDefaultTimeout(8000)
+        const press=s=>hasTouch?p.tap(s):p.click(s)
+        await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+        await press('#play')
+        await press('.roster button:has-text("'+name+'")')
+        await p.evaluate(async()=>{
+          const {Match}=await import('./game.js')
+          Match.prototype.tick=function(){
+            if(window.game)return
+            window.game=this
+            this.time=60
+            Object.assign(this.player,{x:40,y:50,ranks:[1,1,1],level:4})
+            window.nearby=this.heroes[5]
+            window.distant=this.heroes[6]
+            Object.assign(nearby,{x:48,y:50,revealed:90})
+            Object.assign(distant,{x:76,y:50,revealed:90})
+          }
+          const proto=CanvasRenderingContext2D.prototype
+          const {drawImage,clearRect}=proto
+          proto.clearRect=function(...args){
+            if(this.canvas.id==='overlay'){window.mark=null;window.blast=null}
+            return clearRect.apply(this,args)
+          }
+          proto.drawImage=function(img,...args){
+            if(this.canvas.id==='mini'&&img.src?.endsWith('map-ring-yellow.png')&&args[6]===36)
+              window.mark=Math.round((args[4]+18)/2.4)
+            if(img.src?.endsWith('aim-zone.png'))window.blast=args[2]*104/256
+            return drawImage.call(this,img,...args)
+          }
+        })
+        await press('.confirm button')
+        await p.waitForSelector('#score b')
+        const cdp=await p.context().newCDPSession(p)
+        const touch=(type,...touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
+        if(hasTouch){
+          const b=await p.locator('.spell.s'+slot).boundingBox()
+          const point={x:b.x+b.width/2,y:b.y+b.height/2,id:1}
+          await touch('touchStart',point)
+          await touch('touchMove',{...point,x:point.x+36})
+        }else{
+          await p.mouse.move(950,360)
+          await p.keyboard.down(key)
+        }
+        await p.waitForFunction(r=>window.mark===48&&Math.abs(window.blast-r)<.001,radius)
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/global'+slot+'-'+width+'.jpg'})
+        await p.evaluate(()=>Object.assign(nearby,{revealed:0,hiddenUntil:99}))
+        await p.waitForFunction(()=>window.mark===76)
+        await p.evaluate(()=>Object.assign(distant,{revealed:0,hiddenUntil:99}))
+        await p.waitForFunction(()=>window.mark===null&&window.blast===null)
+        await p.evaluate(()=>nearby.revealed=90)
+        await p.waitForFunction(()=>window.mark===48)
+        if(hasTouch)await touch('touchCancel')
+        else await p.keyboard.press('Escape')
+        await p.waitForFunction(()=>!game.input.preview)
+        assert.equal(await p.evaluate(i=>game.player.cd[i],slot),0)
+        assert.deepEqual(errors,[])
+        console.log(name,width,'visible interceptor, splash, fog and cancellation OK')
+        await p.close()
+      }
+    }
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

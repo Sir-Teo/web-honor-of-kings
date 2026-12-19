@@ -1,3 +1,4 @@
+import {globalImpact} from './global-aim.js'
 import {targetMarker,targetRings} from './target-rings.js'
 import {spawnEffects} from './spawn-effects.js'
 import {holdSurface,releaseSurface} from './control-surfaces.js'
@@ -540,9 +541,10 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       animate(crystal,crystal.dead,crystalStart+ending,false,true)
     }
     const lock=game.lockedTarget()
-    const marker=targetMarker(game,lock)
     hidden.clear()
     for(const u of game.units)if(!u.hp||game.concealed(u,player.team))hidden.add(u)
+    const impact=globalImpact(game,hidden)
+    const marker=targetMarker(game,impact?.target||lock)
     ctx.clearRect(0,0,w,h)
     if(renderer){
       camera.position.set(cx,80*aspect,cy+80*tilt)
@@ -1020,6 +1022,10 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       drawAim(ctx,screen(player),s,aspect,burst,aim,player)
       ctx.restore()
     }
+    if(impact){
+      drawAim(ctx,screen(impact.center),s,aspect,{kind:'impact',reach:impact.radius},null,player)
+      drawAim(ctx,screen(player),s,aspect,{...game.input.shape,reach:impact.distance},aim,player)
+    }
     const bars=[]
     const precise=game.input.precision
     const selected=precise&&!precise.pending?precise.target:lock||game.input.order?.target
@@ -1186,7 +1192,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
           ctx.drawImage(hearts[2],right-(j+1.5)*size*.5,top-size*.2,size,size)
       }
     }
-    radar.frame(cx,cy,w/s,h/s/aspect)
+    radar.frame(cx,cy,w/s,h/s/aspect,impact)
     for(const u of game.heroes)if(u!==player&&u!==game.input.spectator&&!hidden.has(u))radar.marker(u,colors[u.team])
     if(game.input.spectator)radar.marker(game.input.spectator,"#ffe398")
     if(player.hp)radar.marker(player,'#b2ff65')
@@ -1502,7 +1508,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       drawAim(ctx,screen(player),s,aspect,{kind:'self',reach:dianReach(player)},player.face,player)
       ctx.restore()
     }
-    if(aim&&!game.input.cancel&&game.input.shape!==burst){
+    if(aim&&!impact&&!game.input.cancel&&game.input.shape!==burst){
       let spec=game.input.shape,direction=aim
       if(game.input.castError)spec={kind:'self',reach:spec.reach}
       if(spec===shape(player.hero,3,player.common)){

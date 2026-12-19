@@ -268,14 +268,22 @@ export function minimap(ctx,ground,game,portraits){
     else ctx.drawImage(img,-10,rocket?-5:-6,20,rocket?10:12)
     ctx.restore()
   }
-  function frame(cx,cy,w,h){
+  function highlight(target){
+    const ring=icons['ring-yellow']
+    if(!ring.naturalWidth)return
+    ctx.drawImage(ring,9,9,66,66,target.x*scale-18,target.y*scale-18,36,36)
+  }
+  function frame(cx,cy,w,h,impact){
     const {preview,shape,cancel}=game.input
-    if(preview&&!cancel&&shape?.kind==='line'&&shape.reach>=100){
+    if(preview&&!cancel&&!game.input.castError&&shape?.kind==='line'&&shape.reach>=100){
+      const distance=impact?.distance??shape.reach
       ctx.beginPath()
       ctx.moveTo(player.x*scale,player.y*scale)
-      ctx.lineTo((player.x+preview.x*shape.reach)*scale,(player.y+preview.y*shape.reach)*scale)
+      ctx.lineTo((player.x+preview.x*distance)*scale,(player.y+preview.y*distance)*scale)
       ctx.strokeStyle='#ffda82';ctx.lineWidth=3;ctx.stroke()
     }
+    // The yellow atlas disk sits behind the portrait and its health gauge.
+    if(impact)highlight(impact.target)
     for(const a of game.sunArrows)projectile(a,false)
     for(const a of game.rockets)projectile(a,true)
     ctx.strokeStyle='#ffffffac';ctx.lineWidth=1.5
