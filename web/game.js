@@ -549,7 +549,6 @@ export class Match{
       }
     }
     if(v.hero&&u.hero&&alive(u)){
-      if(!pure&&u.team!==v.team)damage*=1-towerPenalty(this,u)
       for(const d of this.defenses)if(d.team===v.team&&alive(d)&&dist(d,v)<=d.range&&dist(d,u)<=d.range&&!d.focus?.hero){
         d.focus=u;d.chain=0
       }
@@ -568,6 +567,7 @@ export class Match{
       u.combatUntil=t+iceRecharge
       damage+=frozenBonus(u,v,t)
     }
+    if(!pure&&u.hero&&v.hero&&u.team!==v.team)damage*=1-towerPenalty(this,u)
     if(v.boots===1421&&!magic&&!pure)damage*=1-.06*bootScale(v)
     if(v.armorUntil>t&&!pure)damage=Math.max(0,damage-armorBlock(v))
     if(!pure&&!buildings(u)&&(v.baseDefense||v.bonus||v.auraDefense||v.wardEnd>t||v.arena?.until>t))

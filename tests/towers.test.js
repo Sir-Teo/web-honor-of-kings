@@ -329,3 +329,12 @@ test('the strongest tower penalty wins at an overlap and does not stack or reduc
   Object.assign(p,{x:g.bases[1].x,y:g.bases[1].y})
   assert.equal(towerPenalty(g,p),0)
 })
+
+test('tower protection includes the ice bonus before shields absorb magic damage',()=>{
+  const {g,p,tower}=push(),v=g.heroes[5]
+  Object.assign(p,{hero:heroes.find(h=>h.id===152),ranks:[1,1,1],magic:0})
+  Object.assign(v,{x:tower.x,y:tower.y,hero:heroes[1],max:5000,hp:5000,shield:60,frozen:1})
+  g.hurt(p,v,250,true)
+  assert.equal(v.shield,0)
+  assert.equal(v.hp,5000-(250+150)*.75+60)
+})
