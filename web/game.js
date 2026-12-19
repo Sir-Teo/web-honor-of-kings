@@ -82,6 +82,7 @@ import {purchase,autoBuy,advancePurchase,buildFor,validBuild,refreshGear,spentSa
 import {open,dashLanding,waypoint,route,clearLine} from './nav.js'
 import {heroes,matchTeams,action,basicAttacks,criticalClips} from './heroes.js'
 
+import {setupSpirits,tickSpirits,tendSpirit} from './vision-spirit.js'
 import {waveStart,marchTarget} from './lane-routes.js'
 import {lanes,onPath,advanceFlight,deployNearest} from './shadow.js'
 export {lanes}
@@ -154,6 +155,7 @@ export class Match{
     setupRiver(this)
     setupPortal(this)
     this.defenses=this.units.filter(buildings)
+    setupSpirits(this)
     this.dew=this.defenses.filter(d=>d.tier===3).map(tower=>{
       const {dx,dy,yaw}=dewOffsets[tower.team][tower.lane]
       return {x:tower.x+dx,y:tower.y+dy,yaw,tower,ready:firstDew}
@@ -1452,6 +1454,7 @@ export class Match{
       }
       return
     }
+    if(u.hero&&!push&&!call&&tendSpirit(this,u,dt))return
     this.walkTo(u,marchTarget(u),dt)
   }
   respawn(u){
@@ -1736,6 +1739,7 @@ export class Match{
       else this.bot(u,dt)
     }
     portalTick(this)
+    tickSpirits(this)
     for(const hero of this.heroes){
       recoverSwing(hero,t)
       recoverCast(hero,t,hero.teleport?hero:this.portal.channel?.u)
