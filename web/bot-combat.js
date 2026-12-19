@@ -11,6 +11,8 @@ import {travel} from './nav.js'
 import {fanRelease,fanSpeed} from './xiao-qiao.js'
 import {sunSpeed} from './hou-yi.js'
 import {yuTier} from './consort-yu.js'
+import {judgmentPush,judgmentRadius} from './devara.js'
+import {pursuitMargin} from './jungle.js'
 
 // The same skill can refresh an unspent basic attack. Take the attack first
 // when it is ready, especially between Wukong's three staff strikes.
@@ -45,6 +47,16 @@ export function rotation(g,u,v,d){
 
 export function inPosition(u,v,d,i){
   const id=u.hero.id
+  if(id===537&&i===1&&v.sector){
+    // Divine Judgment can knock an entire pack out of its pursuit
+    // area. Simulate the push against the same terrain before casting.
+    for(const member of v.wild?.pack??[v]){
+      if(!member.hp||member.returning||Math.hypot(member.x-v.x,member.y-v.y)>judgmentRadius)continue
+      const point={x:member.x,y:member.y}
+      judgmentPush(u,point,u.face)
+      if(pursuitMargin(member.sector,point)<.2)return false
+    }
+  }
   // Keep long cooldowns for fights, major objectives and mech sieges.
   if(i===2&&!v.hero&&!v.boss&&!(id===114&&(v.kind==='tower'||v.kind==='base')))return false
   if(id===153&&(!i&&d>4.5||i===2&&(!v.hero||d<4)))return false

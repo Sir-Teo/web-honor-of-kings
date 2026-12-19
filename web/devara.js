@@ -175,6 +175,11 @@ export function judgmentPreview(g,hidden){
   return {target,distance,center,radius:judgmentRadius}
 }
 
+export function judgmentPush(u,e,heading){
+  const d=dist(e,u)
+  travel(e,d?{x:(e.x-u.x)/d,y:(e.y-u.y)/d}:heading,Math.max(1,4-d*.22))
+}
+
 export function advanceJudgment(g,dt){
   if(!g.judgments.length)return
   g.judgments=g.judgments.filter(p=>{
@@ -192,8 +197,7 @@ export function advanceJudgment(g,dt){
     g.effect('thunder',p,p,'#8fdaff',.7,judgmentRadius).judgment=true
     for(const e of g.enemies(p.u,judgmentRadius,p)){
       if(!unit(e)||!p.hit(e,1,.35,0,false,p.power)||!e.hp||e.indomitable>g.time)continue
-      const d=dist(e,p.u)
-      travel(e,d?{x:(e.x-p.u.x)/d,y:(e.y-p.u.y)/d}:p.v,Math.max(1,4-d*.22))
+      judgmentPush(p.u,e,p.v)
     }
     return false
   })

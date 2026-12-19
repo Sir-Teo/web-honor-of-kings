@@ -1,4 +1,5 @@
-// Verify the opening route, Smite and first branch purchase for both sides.
+// Verify every pick's opening route, Smite, first branch purchase and full
+// clear. A ranged jungler can secure both buffs yet repeatedly reset a pack.
 import assert from 'node:assert/strict'
 import {heroes,swapBotLanes,replaceBot} from '../web/heroes.js'
 import {Match} from '../web/game.js'
@@ -24,6 +25,9 @@ for(const team of [0,1]){
     assert.equal(bot.jungle?.tier,2,label)
     const [goal]=buildFor(bot.hero,null,bot.common)
     assert.equal(bot.jungle.stat,items[indexOf(goal)].jungle.stat,label)
+    const untouched=()=>game.camps.filter(c=>c.side===team&&c.life===1)
+    while(game.time<180&&game.winner===null&&untouched().length)game.tick(.05)
+    assert.deepEqual(untouched().map(c=>c.buff),[],label+' missed a camp')
   }
-  console.log('Team',team,clears.length,'Azure clears by',Math.max(...clears).toFixed(2)+'s')
+  console.log('Team',team,clears.length,'full clears by 180s, Azure by',Math.max(...clears).toFixed(2)+'s')
 }

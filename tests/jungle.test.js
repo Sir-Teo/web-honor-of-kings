@@ -5,6 +5,8 @@ import {Match} from '../web/game.js'
 import {heroes,teamFor} from '../web/heroes.js'
 import {open} from '../web/nav.js'
 import {campSites} from '../web/assets/terrain/camps.js'
+import {wouldReset} from '../web/jungle.js'
+import {inPosition} from '../web/bot-combat.js'
 
 test('both 5v5 sides use reachable APK placements with separate cub and piglet transforms',()=>{
   const g=new Match(heroes[0])
@@ -154,6 +156,31 @@ test('camp warnings and reset use the same hero and monster boundaries',async()=
   g.golem(c,0)
   assert.equal(c.returning,true)
   assert.equal(leashRemaining(g.bosses[0]),Infinity)
+})
+
+test('equally distant ranged pulls can be safe or lead the lizard across a flank',()=>{
+  const g=new Match(heroes[0]),c=g.camps.find(m=>m.buff==='lizard')
+  g.time=30
+  g.golem(c,0)
+  const side={x:c.x+5,y:c.y},along={x:c.x+5/Math.SQRT2,y:c.y+5/Math.SQRT2}
+  assert.ok(open(side.x,side.y)&&open(along.x,along.y))
+  assert.equal(wouldReset(c,side),true)
+  assert.equal(wouldReset(c,along),false)
+  assert.equal(wouldReset(g.bosses[0],side),false)
+})
+
+test('Devara bots check the actual Judgment displacement without moving the camp during planning',()=>{
+  const g=new Match(heroes.find(h=>h.id===537)),u=g.player
+  const c=g.camps.find(m=>m.buff==='cheetah'&&m.side===1)
+  g.time=60
+  for(const member of c.wild.pack)g.golem(member,0)
+  for(const [x,y,allowed] of [[76.7,41,false],[81,41,true]]){
+    Object.assign(u,{x,y})
+    const d=Math.hypot(c.x-x,c.y-y)
+    assert.equal(inPosition(u,c,d,1),allowed)
+    assert.equal(inPosition(u,c,d,0),true)
+    for(const m of c.wild.pack)assert.deepEqual({x:m.x,y:m.y},m.spawn)
+  }
 })
 
 test('all APK pursuit sectors include the home pose and reject both flanks and the far arc',async()=>{

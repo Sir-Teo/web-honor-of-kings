@@ -1,5 +1,6 @@
 import {campSites} from './assets/terrain/camps.js'
 import {monsterReward} from './hunting.js'
+import {clearLine} from './nav.js'
 export const golemBuffDuration=70
 export const huntRadius=12
 
@@ -21,6 +22,21 @@ export function leashRemaining(camp){
   if(!aggro||camp.sideObjective||camp.boss)return Infinity
   if(!aggro.hp)return -Infinity
   return Math.min(targetMargin(camp),pursuitMargin(camp.sector,camp))
+}
+
+// A ranged hero can hit across a bank or from beyond a monster's pursuit
+// sector. Check where every member would have to stand to hit back.
+export function wouldReset(camp,hero){
+  if(!camp.sector)return false
+  const outside=m=>{
+    if(!m.hp||m.returning)return false
+    const x=hero.x-m.x,y=hero.y-m.y,d=Math.hypot(x,y)
+    if(d<=m.range)return false
+    if(!clearLine(m,hero))return true
+    const step=(d-m.range+.25)/d
+    return pursuitMargin(m.sector,{x:m.x+x*step,y:m.y+y*step})<.2
+  }
+  return camp.wild?camp.wild.pack.some(outside):outside(camp)
 }
 
 const golemHP=6000

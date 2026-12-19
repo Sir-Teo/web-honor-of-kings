@@ -72,7 +72,7 @@ import {advanceSun,bowAttack,bowHit,castBow} from './hou-yi.js'
 import {advanceStar,castYing,spearAttack,spearForms,spearCount,chargeLevel} from './ying.js'
 import {setupPortal,claimSide,sideTick,portalTick,cancelPortal,botPortal,returnToLane,beginTeleport,cancelTeleport,botTeleport} from './portal.js'
 import {reach,shape} from './aim.js'
-import {golemBuffDuration,leashRemaining,setupJungle,awakenCamp,claimWild,jungleTarget,firstCamp} from './jungle.js'
+import {golemBuffDuration,leashRemaining,setupJungle,awakenCamp,claimWild,jungleTarget,firstCamp,wouldReset} from './jungle.js'
 import {brush,concealed} from './vision.js'
 import {setupRiver,riverPhase,riverTick,stormTick,claimBoss,lightning,bossName} from './river.js'
 import {clearControl,castKit,restore,dist} from './kits.js'
@@ -1430,6 +1430,10 @@ export class Match{
     if(holding&&!v)return
     if(v){
       const d=dist(u,v)
+      if(u.hero&&d>2.5&&wouldReset(v,u)){
+        this.walkTo(u,v,dt)
+        return
+      }
       if(u.hurricane&&!buildings(v)){
         // Keep the target inside the high-damage annulus. A full dash at
         // point-blank range would leave the target behind the next rotation.
