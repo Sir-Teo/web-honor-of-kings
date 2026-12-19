@@ -11,10 +11,10 @@ async function main(){
       p.setDefaultTimeout(8000)
       const press=sel=>hasTouch?p.tap(sel):p.click(sel)
       // Exercise the equipment visuals in a match without the ice mage.
-      await p.route('**/game.js',async route=>{
+      await p.route('**/heroes.js',async route=>{
         const r=await route.fetch()
-        await route.fulfill({response:r,body:(await r.text()).replace('const teams=matchTeams(pick,pool)',
-          'const teams=matchTeams(pick,pool.filter(h=>h.id!==152))')})
+        await route.fulfill({response:r,body:(await r.text()).replace('const pool=heroes.slice()',
+          'const pool=heroes.filter(h=>h.id!==152)')})
       })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
@@ -78,7 +78,7 @@ async function main(){
       const stats=await p.innerText('.pauseMenu dl')
       for(const name of ['Impact','Blood Fury','Ice Armor'])assert.ok(stats.includes(name))
       assert.deepEqual(errors,[])
-      console.log(width,height,'Impact freeze without Lady Zhen, Blood Fury and cooldowns OK')
+      console.log(width,height,'Impact freeze without Wang Zhaojun, Blood Fury and cooldowns OK')
       await p.close()
     }
   }finally{await browser.close()}

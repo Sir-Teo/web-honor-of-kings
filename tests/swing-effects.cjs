@@ -22,8 +22,8 @@ async function run(){
           renderer.render(scene,camera)`))
       await patch('field.js',s=>s.replace('renderer.render(scene,camera)',
         'window.field=scene.children.filter(m=>m.visible).map(m=>m.name);renderer.render(scene,camera)'))
-      await patch('game.js',s=>s.replace('const teams=matchTeams(pick,pool)',
-        'const teams=[[105,117,123,193,166],[118,152,174,184,142]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))'))
+      await patch('game.js',s=>s.replace('matchTeams(pick,pool)',
+        '[[105,117,123,193,166],[118,152,174,184,142]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))'))
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       for(const [name,mesh] of [['Kaizer',cut],['Lian Po',punch]]){

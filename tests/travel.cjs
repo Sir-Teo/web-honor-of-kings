@@ -16,13 +16,12 @@ async function run(){
         const response=await route.fetch()
         await route.fulfill({response,body:(await response.text()).replace(from,to)})
       })
-      await patch('**/game.js','const teams=matchTeams(pick,pool)',
-        'const teams=[[105,110,118,129,153],[123,152,174,184,142]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
+      await patch('**/game.js','matchTeams(pick,pool)',
+        '[[105,110,118,129,153],[123,152,174,184,142]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
       await patch('**/field.js','renderer.render(scene,camera)',
         'window.ready=game.heroes.slice(0,6).every((u,i)=>models.get(u)?.clips?.[["Run_rest","Run_Rest","Run_3","Run2","Rest","Rest"][i]]);window.clips=game.heroes.map(u=>models.get(u)?.last);renderer.render(scene,camera)')
-      await patch('**/client.js','if(!opening)animate(model,',`
-        window.stagePose=preview?'preview':pose?.name
-        if(!opening)animate(model,`)
+      await patch('**/client.js','renderer.render(scene,camera)',
+        "window.stagePose=preview?'preview':pose?.name;renderer.render(scene,camera)")
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       if(width!==740){
