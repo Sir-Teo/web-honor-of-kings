@@ -740,6 +740,26 @@ dialog:has(.pauseMenu){padding:0;width:min(680px,96vw);max-height:96dvh;overflow
 .pauseMenu article b,.keyList b{color:var(--gold)}
 .pauseMenu article p{font-size:.94em;line-height:1.36;margin:.35em 0 0}
 .keyList b{flex:0 0 31%}
+.skillRows article>div+div{flex:1;min-width:0}
+.pauseMenu .rankToggle{float:right;margin:0 0 .35em .55em;padding:.55em .75em;color:#d5eaff}
+.rankToggle kbd{color:var(--gold);font:inherit;margin-right:.35em}
+.liveRanks{--title-height:4em;padding-bottom:1em;font-variant-numeric:tabular-nums}
+.liveRanks .rankTitle{position:sticky;top:0;height:var(--title-height);z-index:1;display:flex;align-items:center;gap:.65em;padding:.55em 0;background:#0c2441 url(assets/skill-header.png) center/100% 100% no-repeat}
+.rankTitle img{width:2.65em;height:2.65em;border:1px solid var(--gold);border-radius:50%}
+.liveRanks .rankTitle button{flex:none;padding:.6em .85em}
+.liveRanks table{border-collapse:collapse;width:100%;line-height:1.35}
+.liveRanks th,.liveRanks td{padding:.65em .45em;border-bottom:1px solid #a7d4ff26;text-align:center}
+.liveRanks th{font-weight:normal;white-space:nowrap}
+.liveRanks th:last-child,.liveRanks td:last-child{text-align:left}
+.liveRanks thead{position:sticky;top:var(--title-height);color:var(--pale);background:#0b203a}
+.liveRanks thead th{font-size:.9em}
+.liveRanks [aria-current]{color:var(--gold);background:#dbab4726;box-shadow:inset 2px 0 var(--gold)}
+.liveRanks>small,.liveRanks p{margin-top:.85em;line-height:1.45}
+@media(max-width:440px),(max-height:450px){
+  .liveRanks th,.liveRanks td{padding:.48em .3em}
+  .liveRanks{--title-height:3.4em}
+  .liveRanks .rankTitle{padding:.32em 0}
+}
 .pauseMenu dl>div{justify-content:space-between;gap:.55em;padding:.6em 0}
 .pauseMenu dd{color:var(--gold);margin:0;font-variant-numeric:tabular-nums;text-align:right}
 @media(min-width:600px){

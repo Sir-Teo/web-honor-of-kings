@@ -11,7 +11,7 @@ import {xpNeeded,maxLevel} from './skill-order.js'
 import {guardSpeed} from './fountain.js'
 import {wingSpeed} from './garuda.js'
 import {enhancedHeal,enhancedDamage,punchInterval} from './devara.js'
-import {skillSummary} from './skill-details.js'
+import {skillSummary,liveSkillRanks} from './skill-details.js'
 import {rageAttack,chargeRange} from './dian-wei.js'
 import {sanctuaryStatus} from './sanctuary.js'
 import {armorAttack,armorBlock} from './kaizer.js'
@@ -43,13 +43,15 @@ function vanguardStatus(p,t){
 function skillList(g,desktop){
   const p=g.player,h=p.hero,spell=equippedSpell(p)
   const [name,description]=passives[h.id]
-  const row=(icon,key,title,detail,text)=>`<article>
-    <div>${icon||key}</div><div><b>${title}</b><small>${detail}</small><p>${text}</p></div>
+  const row=(icon,key,title,detail,text,i)=>`<article>
+    <div>${icon||key}</div><div>
+    ${i==null?'':`<button class="rankToggle" data-slot="${i}" aria-label="${title} ranks" ${desktop?`aria-keyshortcuts="${key}"`:''}>${desktop?`<kbd>${key}</kbd> `:''}Ranks ›</button>`}
+    <b>${title}</b><small>${detail}</small><p>${text}</p></div>
   </article>`
   const image=key=>`<img src="assets/skills/${key}.png" alt="">`
   const state=end=>end>g.time?Math.ceil(end-g.time)+'s left':'Ready'
   const skills=h.skills.map(([title,,text],i)=>{
-    return row(skillIcon(h,i),desktop?matchKeys(g.settings).skills[i]:['I','II','III'][i],title,skillSummary(g,i),text)
+    return row(skillIcon(h,i),desktop?matchKeys(g.settings).skills[i]:['I','II','III'][i],title,skillSummary(g,i),text,i)
   })
   let passive='Passive'
   if(h.id===166&&p.hp)passive+=' · '+vanguardStatus(p,g.time)
@@ -58,13 +60,35 @@ function skillList(g,desktop){
   return [
     row(passiveIcon(h),'P',name,passive,description),
     ...skills,
-    ...(h.id===153?[row(skillIcon(h,3),desktop?'T':'IV','Shadow',shadowCooldown(p)+'s cooldown · '+state(p.shadowReady),shadowInfo)]:[]),
+    ...(h.id===153?[row(skillIcon(h,3),desktop?'T':'IV','Shadow',shadowCooldown(p)+'s cooldown · '+state(p.shadowReady),shadowInfo,3)]:[]),
     ...(p.roam?.skill?[row(`<img src="assets/items/${p.roam.id}.png" alt="">`, '',p.roam.skill.name,
       (desktop?'Y · ':'')+state(g.time+roamCooldown(g,p))+' · Team cooldown',p.roam.skill.text)]:[]),
     row(image('common-'+p.common),'',spell.name,spell.cd+'s cooldown · '+state(p.commonReady),spell.description),
     row(image('recall'),'','Recall',recallDuration+'s channel',h.id===167?'Use Recall again to ride the Nimbus Cloud home. Movement, damage or another press interrupts flight.':'Stand still to return to base. Movement, combat or tapping again cancels.'),
     row(image('recovery'),'','Recovery',recoveryCooldown+'s cooldown · '+state(p.recoveryReady),'Restore health and mana over 5s. Incoming hits interrupt healing.')
   ].join('')
+}
+
+function rankPanel(g,i){
+  const p=g.player,h=p.hero
+  const [title,,description]=i===3?['Shadow',null,shadowInfo]:h.skills[i]
+  const current=i===3?p.ranks[2]+1:p.ranks[i]
+  const available=i!==3&&g.canUpgrade(p,i)
+  const rows=liveSkillRanks(g,i).map(({rank,level,cooldown,details})=>`
+    <tr ${rank===current?'aria-current="true"':''}>
+      <th scope="row">${rank}${rank===current?' · Now':available&&rank===current+1?' · Next':''}</th>
+      <td>${level}</td><td>${+cooldown.toFixed(2)}s</td><td>${details.join(' · ')}</td>
+    </tr>`).join('')
+  return `<div class="rankTitle"><button aria-label="Back to skills">‹ Skills</button>
+    ${skillIcon(h,i)}<div><b>${title}</b>
+    <small>${current?'Rank '+current:'Unlearned'}${i!==3&&p.maxMana?' · '+h.cost[i]+' MP':''}</small></div>
+    </div>
+    <table aria-label="${title} ranks">
+      <thead><tr><th>Rank</th><th>Min Lv.</th><th>Cooldown</th><th>Effect</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <small>At Lv. ${p.level} with current gear, Arcana and buffs. Damage before defenses.</small>
+    <p>${description}</p>`
 }
 
 function stats(g){
@@ -198,6 +222,7 @@ function guide(g,desktop){
   lines.push([desktop?'N':'Active item','Use your equipped item. In the shop, select an owned item and choose Equip to switch abilities.'])
   if(g.player.hero.id===538&&desktop)lines.push([keys.skills[1],'Hold to charge, then release to dash.'])
   if(g.player.hero.id===153&&desktop)lines.push(['T','Shadow'])
+  lines.push(['Skills → Ranks','Compare ranks with your current gear and buffs.'+(desktop?' Press a skill key on the Skills tab to inspect it. Backspace returns to the list.':'')])
   if(!desktop&&g.settings.preciseAttack)lines.push(['Precise basic attack','Drag Attack toward an enemy. Release on gold to lock and attack. Release on red to clear.'])
   if(g.settings.edgeAlerts)lines.push(['Offscreen enemies','Red arrows show nearby enemies in team vision. The red ring shows remaining health.'])
   if(g.settings.portraits)lines.push([desktop?'L / Portraits':'Enemy portraits','Tap to lock or unlock. Drag a skill to aim it once.'+(desktop?' L cycles targets.':'')])
@@ -217,7 +242,10 @@ export function pauseMenu(dialog,g,desktop,{page='Skills',resume,again,leave,cha
   dialog.innerHTML=`<section class="pauseMenu">
     <header><img src="${art(p.hero)}" alt=""><div><b>${p.hero.name}</b><small>Lv. ${p.level} · ${p.hero.lane}</small></div><strong>Paused · ${time(g.time)}</strong></header>
     <nav>${labels.map(label=>`<button>${label}</button>`).join('')}</nav>
-    <section class="abilityList">${skillList(g,desktop)}</section>
+    <section class="abilityList">
+      <div class="skillRows">${skillList(g,desktop)}</div>
+      <div class="liveRanks" hidden></div>
+    </section>
     <dl hidden>${stats(g)}</dl>
     <section class="settings liveSettings" hidden>
       ${matchFields(`
@@ -249,9 +277,37 @@ export function pauseMenu(dialog,g,desktop,{page='Skills',resume,again,leave,cha
     dialog.querySelector('#leave').textContent='Heroes'
     dialog.querySelector('#replay').textContent='Restart'
   }
+  const list=dialog.querySelector('.abilityList')
+  const rows=list.querySelector('.skillRows'),ranks=list.querySelector('.liveRanks')
+  let listScroll=0,slot
+  function showRanks(button){
+    if(ranks.hidden)listScroll=list.scrollTop
+    slot=button.dataset.slot
+    ranks.innerHTML=rankPanel(g,Number(slot))
+    rows.hidden=true
+    ranks.hidden=false
+    list.scrollTop=0
+    const current=ranks.querySelector('[aria-current]')
+    if(current)list.scrollTop=Math.max(0,Math.ceil(current.getBoundingClientRect().bottom-list.getBoundingClientRect().bottom))
+    ranks.querySelector('button').focus({preventScroll:true})
+  }
+  function backToSkills(){
+    rows.hidden=false
+    ranks.hidden=true
+    list.scrollTop=listScroll
+    const button=rows.querySelector(`[data-slot="${slot}"]`)
+    button.focus({preventScroll:true})
+    button.scrollIntoView({block:'nearest'})
+  }
+  list.onclick=e=>{
+    const button=e.target.closest('button')
+    if(!button)return
+    if(rows.contains(button))showRanks(button)
+    else backToSkills()
+  }
   function updatePreference(name){
     changed(name)
-    if(name==='keyboard')dialog.querySelector('.abilityList').innerHTML=skillList(g,desktop)
+    if(name==='keyboard')rows.innerHTML=skillList(g,desktop)
     dialog.querySelector('.keyList').innerHTML=guide(g,desktop)
   }
   for(const field of fillPreferences(panel,g.settings))field.onchange=()=>{
@@ -276,8 +332,16 @@ export function pauseMenu(dialog,g,desktop,{page='Skills',resume,again,leave,cha
   select(Math.max(0,labels.indexOf(page)))
   dialog.querySelector('.pauseMenu').onkeydown=e=>{
     // Leave sliders, drop-downs and the layout editor in charge of their keys.
-    if(e.target.id!=='resume'&&![...tabs].includes(e.target))return
     if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
+    if(selected===0&&desktop){
+      const button=[...rows.querySelectorAll('.rankToggle')].find(b=>b.getAttribute('aria-keyshortcuts')===e.key.toUpperCase())
+      if(button||e.key==='Backspace'&&!ranks.hidden){
+        e.preventDefault()
+        if(!e.repeat)button?showRanks(button):backToSkills()
+        return
+      }
+    }
+    if(e.target.id!=='resume'&&![...tabs].includes(e.target)&&!list.contains(e.target))return
     const pane=pages[selected]
     const step=Math.max(40,pane.clientHeight-40)
     const scroll={ArrowDown:40,ArrowUp:-40,PageDown:step,PageUp:-step,Home:-pane.scrollHeight,End:pane.scrollHeight}
