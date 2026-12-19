@@ -715,6 +715,9 @@ dialog:has(.pauseMenu){padding:0;width:min(680px,96vw);max-height:96dvh;overflow
 .combat-log li>div:last-of-type img{border-color:var(--victim)}
 #announcement .blue{--source-ring:url(assets/notify-ring-blue.png);--target-ring:url(assets/notify-ring-red.png)}
 #announcement .red{--source-ring:url(assets/notify-ring-red.png);--target-ring:url(assets/notify-ring-blue.png)}
+#announcement .aceNotice>span{display:flex;gap:.24em}
+#announcement .aceNotice img{width:2.35em;height:2.35em;border-color:var(--victim);filter:grayscale(.6)}
+#announcement .aceNotice small{white-space:nowrap;text-shadow:0 1px 3px #000,0 0 5px #000}
 #announcement .defeatNotice>span{position:relative;width:3.1em;height:3.1em;display:grid;place-items:center}
 #announcement .defeatNotice>span img{border:0;width:87%;height:87%}
 #announcement .neutral .sourceHead img{border:1px solid var(--slayer)}

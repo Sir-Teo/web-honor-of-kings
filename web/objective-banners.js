@@ -1,3 +1,4 @@
+import {firstRespawn} from './ace.js'
 import {laneNames} from './shadow.js'
 
 const bosses=new Map([
@@ -36,7 +37,7 @@ export function objectiveBanner(event){
 // through a fight, but discard stale calls rather than replaying a long backlog.
 export function bannerFeed(g){
   const pending=[]
-  let cursor=0,active,start
+  let cursor=0,active,start,ace
   return ()=>{
     while(cursor<g.objectives.length){
       const event=g.objectives[cursor++]
@@ -44,10 +45,18 @@ export function bannerFeed(g){
       if(banner)pending.push({time:event.time,banner})
     }
     const last=g.combatLog.at(-1)
-    if(last&&g.time-last.at<2.6){
-      if(active&&g.time-start<.75)pending.unshift(active)
-      active=null
-      return last
+    // Keep the final kill and its Ace together. A newer kill still takes priority.
+    if(last&&g.time-last.at<3.8){
+      const age=g.time-last.at
+      if(last.aceTeam!=null&&age>=1.6&&firstRespawn(g,last.aceTeam)){
+        if(ace?.event!==last)ace={event:last,fallen:g.heroes.filter(u=>u.team===last.aceTeam)}
+        return ace
+      }
+      if(age<2.6&&ace?.event!==last){
+        if(active&&g.time-start<.75)pending.unshift(active)
+        active=null
+        return last
+      }
     }
     if(active&&g.time-start<2.6)return active.banner
     while(pending.length&&g.time-pending[0].time>=6)pending.shift()

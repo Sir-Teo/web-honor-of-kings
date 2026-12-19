@@ -33,6 +33,7 @@ export function snapshot(g,finished=Date.now()){
     objectives:g.objectives.map(({time,team,name,lane,by})=>({time,team,name,lane,by})),
     combatLog:g.combatLog.map(e=>({
       at:e.at,team:e.team,by:e.by,killer:e.killer?.id,victim:e.victim.id,
+      ...(e.aceTeam==null?{}:{aceTeam:e.aceTeam}),
       ...(e.payouts?{payouts:e.payouts}:{}),
       ...(e.recap?{recap:e.recap}:{}),title:e.title,assists:e.assists.map(h=>h.id)
     }))
@@ -149,6 +150,7 @@ export function restoreReport(record){
   }))
   const combatLog=record.combatLog.map(e=>({
     team:e.team===2?2:team(e.team),at:number(e.at),title:label(e.title),by:label(e.by),
+    ...(e.aceTeam==null?{}:{aceTeam:team(e.aceTeam)}),
     ...(e.payouts?{payouts:restorePayouts(e)}:{}),
     ...(e.recap?{recap:restoreRecap(e.recap,e.at)}:{}),
     killer:e.killer==null?null:hero(e.killer),victim:hero(e.victim),assists:e.assists.map(hero)

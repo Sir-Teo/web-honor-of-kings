@@ -1,6 +1,7 @@
 import {actorIcon,bannerFeed} from './objective-banners.js'
 import {breakdown} from './recap-ui.js'
 import {attacker,finishRecap} from './recap.js'
+import {firstRespawn} from './ace.js'
 import {art} from './heroes.js'
 
 const multikills=['','','Double Kill','Triple Kill','Quadra Kill','Penta Kill']
@@ -30,6 +31,7 @@ export function recordDefeat(g,killer,v,source,contributors,payouts){
     event.title=first?'First Blood':multi||(shutdown?'Shut Down':spree||'Defeated')
     event.tier=first||killer.chainKills>=4||killer.streak>=6?3:multi||spree||shutdown?2:1
   }
+  if(firstRespawn(g,v.team))event.aceTeam=v.team
   g.combatLog.push(event)
   if(v===g.player)g.onVoice?.('death')
   else if(killer===g.player&&killer.hp){
@@ -50,9 +52,23 @@ function actor(g,event){
 
 export function announcement(el,g){
   const next=bannerFeed(g)
-  let shown
+  let shown,countdown
   return ()=>{
     const current=next()
+    if(current?.fallen){
+      if(shown!==current){
+        const enemy=current.event.aceTeam!==g.player.team
+        const color=enemy?'blue':'red'
+        el.innerHTML=`<div class="aceNotice ${color}" style="--tint:url(assets/notify-${color}.png);--crest:url(assets/notify-top-${color}.png)">
+          <strong>Ace</strong><span>${current.fallen.map(u=>portrait(u.hero)).join('')}</span>
+          <small>${enemy?'Enemy':'Allied'} team down · First respawn in <time></time></small></div>`
+        countdown=el.querySelector('time')
+        shown=current
+      }
+      const left=Math.ceil(firstRespawn(g,current.event.aceTeam)-g.time)+'s'
+      if(countdown.textContent!==left)countdown.textContent=left
+      return
+    }
     if(shown===current)return
     shown=current
     if(!current){el.replaceChildren();return}
@@ -91,7 +107,7 @@ export function combatReport(g,time){
     `<li class="${side(e)}">
       <time>${time(e.at)}</time>
       <div>${actor(g,e)}<span>${e.by}</span></div>
-      <b>${e.title}</b>
+      <b>${e.title}${e.aceTeam==null?'':'<br><small>Ace · '+(e.aceTeam?'Red':'Blue')+' team down</small>'}</b>
       <div>${portrait(e.victim)}<span>${e.victim.name}</span></div>
       ${rewards(e)}
       ${e.recap?`<details><summary>Death recap</summary>${breakdown(e.recap)}</details>`:''}
