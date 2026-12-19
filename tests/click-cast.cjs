@@ -92,6 +92,13 @@ async function run(){
         await p.waitForFunction(()=>document.querySelector('#castHint').textContent.includes('Left-click'))
         await p.keyboard.press('Escape')
         assert.deepEqual(await p.evaluate(()=>casts),['cast','cast'])
+        if(await p.isVisible('#combatStats')){
+          // A tap on the actual portrait must still reach Stats, even
+          // though switching layouts hides that button on touch.
+          await p.tap('#combatStats')
+          await p.waitForSelector('.pauseMenu')
+          assert.equal(await p.textContent('.pauseMenu nav [aria-pressed=true]'),'Stats')
+        }
       }else if(index===5){
         await p.keyboard.down('e')
         await p.waitForFunction(()=>game.player.chargingAt!=null&&game.input.shape.reach>5)

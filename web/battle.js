@@ -309,15 +309,19 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(tip.browsing)tip.hide()
     const returning=e.pointerType==='touch'&&desktop()
     if(e.pointerType!=='mouse')contacts.add(e.pointerId)
+    // A browser can snap a finger on the blank edge of the desktop dock
+    // to the nearby Stats button. Check the actual contact before reflow.
+    const hit=returning&&document.elementFromPoint(e.clientX,e.clientY)
+    const fieldTouch=hit===overlay||hit?.id==='dock'
     // Touch browsers hit-test the compatibility click again after pointerup.
     // Keep click controls in place through that hit-test. Drag controls need
     // the new layout immediately to measure their touch radius.
     const button=e.target.closest('button')
-    if(returning&&button?.onclick&&!button.onpointerdown)return
+    if(returning&&!fieldTouch&&button?.onclick&&!button.onpointerdown)return
     layout(e.pointerType==='mouse')
     // The browser hit-tested before the joystick became visible. Capture
     // this first drag on the stick so it moves the hero instead of the camera.
-    if(returning&&e.target===overlay&&document.elementFromPoint(e.clientX,e.clientY)===stick){
+    if(fieldTouch&&document.elementFromPoint(e.clientX,e.clientY)===stick){
       e.stopPropagation()
       startStick(e)
     }
