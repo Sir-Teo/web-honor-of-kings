@@ -1979,3 +1979,13 @@ dialog:has(.actionPicker){padding:0;width:min(480px,94vw)}
   #botGear li small{display:inline-block;white-space:nowrap;margin:0 .15em}
   #botGear p{margin-block:.25em}
 }
+
+.structure-report caption small{display:block;color:#b9d8f2;margin-top:.35em}
+.structure-report button{
+  display:flex;align-items:center;justify-content:center;gap:.25em;
+  width:100%;min-height:40px;margin:.35em 0 0;padding:.25em .1em;
+  font:inherit;color:inherit;background:#16365a;border:1px solid #79b8ed70
+}
+.structure-report button img{width:1.7em;flex:none}
+.structure-report button:disabled{opacity:.65}
+.structure-report button:enabled:is(:hover,:focus-visible){border-color:var(--gold);color:var(--gold)}

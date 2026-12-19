@@ -1,3 +1,4 @@
+import {guarded,plateThresholds} from './structures.js'
 import {portalProgress} from './portal.js'
 import {visibleLoss} from './health-loss.js'
 import {recoveryRate} from './kits.js'
@@ -148,6 +149,17 @@ export async function healthBars(game,reduced){
       }
       if(marked)timer(x-width/2,y+h+1,width)
       if(u.mark)marks(ctx,u,x,y+h+2,9)
+      if(u.kind==='tower'||u.kind==='base'){
+        if(guarded(game,u)){
+          const size=Math.max(18,Math.min(26,width*.34))
+          bar(ctx,'bl_icon_organ_'+side,x-width/2-size-2,y+(h-size)/2,size,size)
+        }
+        const ticks=plateThresholds(u,t)
+        for(let i=1;i<=ticks;i++){
+          const key=side==='self'?'Battle_Defense_Shield_Scale_Blue':'Battle_Defense_Shield_Scale_Red'
+          bar(ctx,key,Math.round(x-width/2+width*i/4)-1,y-1,2,h+2)
+        }
+      }
       if(u.shield>0)bar(ctx,'bl_organ_shield',x-width/2,y-3,width*Math.min(1,u.shield/u.max),3)
       return
     }

@@ -38,7 +38,7 @@ import {advanceMech,castMech,mechSpeed,slamMech} from './liu-shan.js'
 import {advanceHammer,hammerSlow,hammerImpact,updateEarth,spinSpeed} from './wuyan.js'
 import {advanceFan,castQiao} from './xiao-qiao.js'
 import {advanceDaji,castDaji,captivatePenalty,charmTarget,heartTargets} from './daji.js'
-import {acePush,shotMultiplier,covered,engageCrystal,repairCrystal,siege} from './structures.js'
+import {acePush,shotMultiplier,covered,unsupportedDamage,plateWindow,engageCrystal,repairCrystal,siege} from './structures.js'
 import {contribute,awardDefeat,support,disable} from './rewards.js'
 import {castSong,triggerHymn,hymnSpeed,advanceNotes,supportTeam} from './cai-yan.js'
 import {castTime,advanceTimeShots,timeSpeed} from './sun-bin.js'
@@ -256,9 +256,10 @@ export class Match{
   }
   defend(d){
     if(d.shield&&this.time>=d.decayAt){
-      d.shield=Math.max(0,d.shield-d.max*.05)
+      const ticks=1+Math.floor(this.time-d.decayAt)
+      d.shield=Math.max(0,d.shield-ticks*d.max*.05)
       if(!d.shield)this.cue(d,d.team?'tower-break-red':'tower-break-blue')
-      d.decayAt++
+      d.decayAt+=ticks
     }
     if(d.focus&&(!alive(d.focus)||dist(d,d.focus)>d.range)){
       d.focus=null;d.chain=0
@@ -497,8 +498,8 @@ export class Match{
         u.disrupted=v;v.stun=Math.max(v.stun,this.time+5)
         this.effect('ring',v,v,'#96e7ff',.7,3)
       }
-      if(!covered(this,v))damage*=.45
-      if(u.hero&&v.kind==='tower'&&dist(u,v)<=v.range)damage*=this.time<240?.75:this.time<600?.9:.95
+      if(!covered(this,v))damage*=unsupportedDamage
+      if(u.hero&&v.kind==='tower'&&dist(u,v)<=v.range)damage*=this.time<plateWindow?.75:this.time<600?.9:.95
       if(v.shield){
         const block=Math.min(v.shield,damage)
         v.shield-=block;damage-=block
@@ -638,7 +639,7 @@ export class Match{
       if(u.weapons?.has(11210)&&!secondary)v.imperil=t+2.5
     }
     if(v.kind==='tower'&&damage>0&&v.hp)this.cue(v,'tower-damage')
-    if(v.tier===3&&this.time<240&&v.hp){
+    if(v.tier===3&&this.time<plateWindow&&v.hp){
       const plates=Math.floor(4*(v.max-v.hp)/v.max)
       if(plates>v.plates){
         this.cue(v,v.team?'tower-generate-red':'tower-generate-blue')

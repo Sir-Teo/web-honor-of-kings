@@ -214,3 +214,67 @@ test('released defense shots warn through retreat and source death until impact 
   p.life++
   assert.equal(warning(),undefined)
 })
+
+test('structure guards follow live minion cover, lane locks and crystal exposure',async()=>{
+  const {guarded}=await import('../web/structures.js')
+  const {g,p,tower,minion}=push(),base=g.bases[1]
+  assert.equal(guarded(g,base),false)
+  assert.equal(guarded(g,tower),false)
+  minion.x=tower.x+tower.range
+  assert.equal(guarded(g,tower),false)
+  minion.x+=.1
+  assert.ok(guarded(g,tower))
+  const inner=g.defenses.find(d=>d.team===1&&d.tier===2&&d.lane===1)
+  assert.equal(guarded(g,inner),false)
+  minion.hp=0
+  g.hurt(p,tower,1e6)
+  assert.equal(guarded(g,tower),false)
+  assert.ok(guarded(g,inner))
+  for(const d of g.defenses)if(d.team===1&&d.lane===1)d.hp=0
+  assert.ok(guarded(g,base))
+  const siege=g.add(0,'minion',base,100,10,2)
+  const hp=base.hp
+  assert.equal(guarded(g,base),false)
+  g.hurt(p,base,100)
+  assert.equal(base.hp,hp-100)
+  siege.hp=0
+  g.hurt(p,base,100)
+  assert.equal(base.hp,hp-145)
+})
+
+test('outer tower plate marks clear on break or timeout and shields decay across skipped ticks',async()=>{
+  const {plateThresholds}=await import('../web/structures.js')
+  const {g,p,tower}=push()
+  assert.equal(plateThresholds(tower,0),3)
+  g.hurt(p,tower,2200)
+  assert.equal(plateThresholds(tower,g.time),2)
+  g.time=3.8;g.defend(tower)
+  assert.equal(tower.shield,tower.max*.1)
+  g.defend(tower)
+  assert.equal(tower.shield,tower.max*.1)
+  g.time=6;g.defend(tower)
+  assert.equal(tower.shield,0)
+  assert.equal(plateThresholds(tower,239),2)
+  assert.equal(plateThresholds(tower,240),0)
+})
+
+test('Objectives only offers exposed structures and observes the team signal cooldown',async()=>{
+  const {structureReport}=await import('../web/match-ui.js')
+  const {g,tower,minion}=push()
+  const options=()=>structureReport(g).match(/<button[^>]+>/g)
+  assert.equal(options().length,6)
+  assert.ok(options().some(tag=>tag.includes('aria-label="Attack Mid Lane outer tower"')))
+  minion.hp=0
+  assert.ok(options().some(tag=>tag.includes('Attack Mid Lane outer tower · 55% damage reduction')))
+  tower.hp=0
+  assert.ok(options().some(tag=>tag.includes('Attack Mid Lane inner tower')))
+  assert.ok(!options().some(tag=>tag.includes('Attack crystal')))
+  for(const d of g.defenses)if(d.team===1&&d.lane===1)d.hp=0
+  assert.ok(options().some(tag=>tag.includes('Attack crystal')))
+  g.call={ready:1}
+  assert.ok(options().every(tag=>tag.includes('disabled')))
+  g.time=1
+  assert.ok(options().every(tag=>!tag.includes('disabled')))
+  g.winner=1
+  assert.equal(structureReport(g),'')
+})

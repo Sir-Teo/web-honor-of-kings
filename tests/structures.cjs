@@ -14,10 +14,16 @@ async function run(){
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await p.evaluate(async()=>{
+        const atlas=await fetch('assets/bars.json').then(r=>r.json())
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         const proto=CanvasRenderingContext2D.prototype
         const {fillText,ellipse,drawImage}=proto
         proto.drawImage=function(img,...args){
+          if(img.src?.endsWith('/bars.png')){
+            for(const key of ['bl_icon_organ_enemy','Battle_Defense_Shield_Scale_Red']){
+              if(atlas[key].every((v,i)=>args[i]===v))window[key]=(window[key]||0)+1
+            }
+          }
           if(img.src?.endsWith('/defense-charge-red.png')&&window.impacted&&this.globalAlpha>.7){
             window.charged=true
             window.freeze=true
@@ -39,7 +45,7 @@ async function run(){
             window.game=this;this.bot=()=>{};this.wave=Infinity
             const d=this.defenses.find(x=>x.team&&x.tier===3&&x.lane===1)
             Object.assign(this.player,{x:d.x-6,y:d.y+6,hp:50000,max:50000})
-            d.hp=d.max*.5
+            d.hp=d.max*.5;d.plates=2
             this.bases[1].hp-=5000
           }
           if(!window.freeze)tick.call(this,dt)
@@ -53,6 +59,7 @@ async function run(){
       await p.waitForSelector('#score b')
       await p.waitForFunction(()=>game.defenses.some(d=>d.focus===game.player)&&game.shots.some(s=>s.v===game.player))
       await p.waitForFunction(()=>window.incoming&&window.warning)
+      await p.waitForFunction(()=>window.bl_icon_organ_enemy&&window.Battle_Defense_Shield_Scale_Red)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/siege'+width+'.jpg'})
       await p.evaluate(()=>{
         const d=game.defenses.find(d=>d.focus===game.player)
@@ -93,7 +100,41 @@ async function run(){
       assert.match(await table.innerText(),/\+55 HP\/s/)
       assert.ok(await table.evaluate(e=>e.getBoundingClientRect().right<=innerWidth&&e.scrollWidth<=e.clientWidth+1))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/defenses'+width+'.jpg'})
-      await press('#resume')
+      const call=async label=>{
+        const button=p.locator('.structure-report [aria-label^="'+label+'"]')
+        await button.scrollIntoViewIfNeeded()
+        if(hasTouch)await button.tap()
+        else{await button.focus();await p.keyboard.press('Enter')}
+        await p.waitForFunction(name=>game.call?.label===name,label)
+        await p.waitForSelector('.structure-report',{state:'hidden'})
+      }
+      const objectives=async()=>{
+        await press('#score')
+        await press('[data-panel="2"]')
+        await table.scrollIntoViewIfNeeded()
+      }
+      assert.equal(await table.locator('button').count(),6)
+      assert.equal(await table.locator('img[src$="guard-red.png"]').count(),3)
+      await call('Attack Mid Lane outer tower')
+      assert.ok(await p.evaluate(()=>game.call.objective.team===1&&game.call.type==='attack'))
+      await p.evaluate(()=>{
+        game.call.objective.hp=0
+        game.call.ready=game.time
+        const inner=game.defenses.find(d=>d.team===1&&d.lane===1&&d.tier===2)
+        game.add(0,'minion',inner,5000,0,2).skin='warrior0'
+      })
+      await objectives()
+      assert.equal(await table.locator('[aria-label="Attack Mid Lane inner tower"] img[src$="signal-attack.png"]').count(),1)
+      await call('Defend Farm Lane outer tower')
+      assert.ok(await p.evaluate(()=>game.call.objective.team===0&&game.call.type==='gather'))
+      await p.evaluate(()=>{
+        game.call.ready=game.time
+        for(const d of game.defenses)if(d.team===1&&d.lane===1)d.hp=0
+      })
+      await objectives()
+      await call('Attack crystal')
+      assert.ok(await p.evaluate(()=>game.call.objective===game.bases[1]))
+
       assert.deepEqual(errors,[])
       await p.close()
       console.log('Defenses passed',width,height)

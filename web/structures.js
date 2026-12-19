@@ -9,6 +9,16 @@ export function repairing(c,t){
 export function repairCrystal(c,t,dt){
   if(repairing(c,t))c.hp=Math.min(c.max,c.hp+repairRate*Math.min(dt,t-(c.repairAt??0)))
 }
+export const unsupportedDamage=.45
+export const plateWindow=240
+export function plateThresholds(d,t){
+  return d.hp&&d.tier===3&&t<plateWindow?Math.max(0,3-d.plates):0
+}
+
+export function guarded(g,d){
+  return !!d.hp&&(d.kind==='tower'||d.kind==='base')&&!g.locked(d)&&!covered(g,d)
+}
+
 export function covered(g,d){
   return g.units.some(m=>m.kind==='minion'&&m.team!==d.team&&m.hp>0&&dist(d,m)<=d.range)
 }
