@@ -87,8 +87,31 @@ async function run(){
       await p.evaluate(()=>game.time=38.1)
       await p.waitForFunction(()=>drawn===game.time&&!actors.get(camp).control.amount.value)
       assert.notDeepEqual(await p.evaluate(()=>window.pose()),pose)
+      await p.evaluate(()=>{
+        Object.assign(hero,{stun:40,silence:41})
+        const draw=CanvasRenderingContext2D.prototype.drawImage
+        window.symbols=[]
+        CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
+          if(this.canvas.id==='overlay'&&image.width===256&&args[2]===83)
+            symbols.push([game.time,args[0],this.getTransform().b])
+          return draw.call(this,image,...args)
+        }
+      })
+      await p.waitForFunction(()=>symbols.some(([,x])=>x===86))
+      await p.evaluate(()=>game.time=38.225)
+      await p.waitForFunction(()=>symbols.some(([t,x,b])=>t===game.time&&x===86&&b>.9))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/stunned'+width+'.jpg'})
+      await p.emulateMedia({reducedMotion:'reduce'})
+      await p.evaluate(()=>game.time=38.375)
+      await p.waitForFunction(()=>symbols.some(([t,x,b])=>t===game.time&&x===86&&b===0))
+      await p.evaluate(()=>game.time=40)
+      await p.waitForFunction(()=>symbols.some(([t,x,b])=>t===40&&x===1&&b===0))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/silenced'+width+'.jpg'})
+      await p.evaluate(()=>{cleanse(hero);game.time=40.25})
+      await p.waitForFunction(()=>drawn===game.time)
+      assert.ok(await p.evaluate(()=>symbols.every(([t])=>t<game.time)))
       assert.deepEqual(errors,[])
-      console.log(width,height,quality,'stone, ice, held pose and control release passed')
+      console.log(width,height,quality,'stone, ice, stun, reduced motion, silence and control release passed')
       await p.close()
     }
   }finally{await browser.close()}

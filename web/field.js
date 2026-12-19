@@ -79,6 +79,7 @@ import {chargeReach} from './arthur.js'
 import {indicators,shape,burst} from './aim.js'
 import {minimap} from './minimap.js'
 import {drawEdges,edgeEnemies} from './enemy-edge.js'
+import {controlParticles} from './control-particles.js'
 import {healthBars,placeBars} from './health.js'
 import {inSight} from './vision.js'
 import {bossName} from './river.js'
@@ -114,7 +115,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const scene=new T.Scene(),models=new Map(),props={},portraits={}
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
-  const [map,{drawHealth,bar,drawBadge},arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game,reduced),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText()])
+  const [map,{drawHealth,bar,drawBadge},arrow,lightning,frost,snow,drawNumbers,drawControlParticle]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game,reduced),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText(),controlParticles()])
   let renderer,drawLightning,drawTarget,drawSpawn,drawShields,drawSanctuary,drawPortal,drawCrystals,drawBuffs,drawArea,drawHealing,drawSmite,drawYu,drawMech,drawHammer,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawEcho,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
@@ -1155,9 +1156,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         const head=u.mechJump&&models.get(u)?.mechHead
         const rider=(u.nimbus||models.get(u)?.last==='Home_Stop')&&models.get(u)?.rider
         const height=rider?Math.max(0,rider.matrixWorld.elements[13]-1):head?Math.max(0,head.matrixWorld.elements[13]-.75):root?Math.max(0,root.position.y-1)*1.25:elevation(u,t)
+        drawControlParticle(ctx,u,t,x,barY-height*tilt*s,s,reduced.matches)
         bars.push({u,x,channel:game.portal.channel?.u===u,y:barY-height*tilt*s,width,selection:u===selected&&selection})
       }
-      else drawHealth(ctx,u,x,barY,width,u===selected&&selection)
+      else{
+        if(small||u.wild)drawControlParticle(ctx,u,t,x,barY,s,reduced.matches)
+        drawHealth(ctx,u,x,barY,width,u===selected&&selection)
+      }
       if((u.kind==='tower'||u.kind==='base')&&(u.stun>t||u.fortifiedUntil>t)){
         ctx.font='bold 12px HoK';ctx.textAlign='center';ctx.fillStyle='#a9efff'
         ctx.fillText((u.stun>t?'Disabled · '+Math.ceil(u.stun-t):'Fortified · '+Math.ceil(u.fortifiedUntil-t))+'s',x,barY-5)

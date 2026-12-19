@@ -1,3 +1,4 @@
+import {controlSymbol} from '../web/control-particles.js'
 import {visibleLoss} from '../web/health-loss.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -106,4 +107,18 @@ test('control bar follows extensions, overlapping silence and early cleanses',()
   assert.equal(controlProgress(u,5),0)
   clearControl(u)
   assert.equal(controlProgress(u,3),0)
+})
+
+test('Only ordinary stuns and silences show overhead particles, respecting control priority',()=>{
+  const u={hp:5,stun:5,silence:7}
+  assert.equal(controlSymbol(u,3),'stun')
+  for(const field of ['frozen','petrifiedUntil','launchedUntil','fearUntil','moonUntil']){
+    assert.equal(controlSymbol({...u,[field]:4},3),undefined)
+  }
+  assert.equal(controlSymbol({...u,charmEnd:4,captivated:5},3),undefined)
+  assert.equal(controlSymbol({...u,hp:0},3),undefined)
+  assert.equal(controlSymbol(u,5),'silence')
+  assert.equal(controlSymbol(u,7),undefined)
+  clearControl(u)
+  assert.equal(controlSymbol(u,3),undefined)
 })
