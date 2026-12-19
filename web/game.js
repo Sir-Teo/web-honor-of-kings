@@ -1,7 +1,7 @@
 import {controlLock} from './control.js'
 import {acoustics,contact,skillContact} from './impact-audio.js'
 import {recordLoss} from './health-loss.js'
-import {escapeFlash,rescueTeam} from './bot-common.js'
+import {escapeFlash,rescueTeam,combatSpell,purifyBot} from './bot-common.js'
 import {primedAttack,rotation,inPosition,jungleThreat,observeMovement,leadAim,evadeSpell} from './bot-combat.js'
 import {breakStealth,traceTick,tempestBonus,damageTaken,gearHit} from './item-effects.js'
 import {defensiveActiveTick} from './defensive-actives.js'
@@ -63,7 +63,7 @@ import {brush,concealed} from './vision.js'
 import {setupRiver,riverPhase,riverTick,stormTick,claimBoss,lightning,bossName} from './river.js'
 import {clearControl,castKit,restore,dist} from './kits.js'
 export {dist}
-import {shieldTotal,canUseCommon,executeDamage,frozenBonus,commonSkills,recommended,flashLanding,healTargets,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
+import {shieldTotal,canUseCommon,executeDamage,frozenBonus,commonSkills,recommended,flashLanding,disruptTarget,healTargets,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
 import {purchase,autoBuy,refreshGear,spentSanctuary} from './equipment.js'
 import {open,travel,waypoint,route} from './nav.js'
 import {heroes,matchTeams,action,basicAttacks,criticalClips} from './heroes.js'
@@ -954,8 +954,7 @@ export class Match{
         this.effect('ring',u,u,'#acaaff',.4,skill.radius)
         break
       case 'disrupt':{
-        const d=this.defenses.filter(v=>alive(v)&&dist(v,u)<=skill.radius)
-          .sort((a,b)=>dist(u,a)-dist(u,b))[0]
+        const d=disruptTarget(this,u)
         if(!d){
           if(u===this.player)this.notice('No structure in range')
           return false
@@ -1266,6 +1265,7 @@ export class Match{
       }
       if(u.common==='heal')rescueTeam(this,u,home(u.team))
       if(u.common==='flash'&&escapeFlash(this,u,home(u.team)))return
+      if(!['smite','heal','flash','cleanse'].includes(u.common)&&combatSpell(this,u))return
       if(evadeSlam(this,u,dt)||evadeSpell(this,u,dt))return
       if(u.recall){
         if(u.hero.id===167&&!u.nimbus&&u.recall-t<recallDuration-.3)this.toggleRecall(u)
@@ -1606,6 +1606,7 @@ export class Match{
         }
       }
       if(u.lightningDash||u.dianMotion||u.tempestDash||u.strike||u.mechJump||u.quake||u.hammerDash||u.halberd||u.vault||u.oak||u.tremor||u.magma||t<u.beam||u.star?.returnAt>t||this.portal.channel?.u===u)continue
+      if(u!==this.player&&u.common==='cleanse')purifyBot(this,u)
       if(u.fearUntil>t)flee(u,t,dt)
       if(t<u.stun&&(u===this.player||u.hero?.id!==129))continue
       if(u===this.player)this.playerActions(dt)

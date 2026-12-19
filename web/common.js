@@ -62,9 +62,14 @@ export const frozenBonus=(u,v,t)=>u.hero?.id===152&&v.frozen>t&&u.ranks[1]?120+3
 export const smiteThreshold=(u,v,t)=>smiteDamage(u)*(v.boss&&u.primalUntil>t?.4:1)+frozenBonus(u,v,t)
 export {shieldTotal}
 
+export function disruptTarget(g,u){
+  return g.defenses.filter(v=>v.hp>0&&Math.hypot(v.x-u.x,v.y-u.y)<=commonSkills.disrupt.radius)
+    .sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y))[0]
+}
+
 // At the breakpoint, missing-HP damage plus any frozen bonus equals HP plus shields.
-export function executeMarker(g,v){
-  const u=g.player,t=g.time
+export function executeMarker(g,v,u=g.player){
+  const t=g.time
   if(u.common!=='execute'||!v.hero||v.team===u.team||v.hp<=0||v.invulnerable>t||!canUseCommon(g,u)||g.concealed(v,u.team))return null
   const bonus=frozenBonus(u,v,t),shield=shieldTotal(v,t)
   const limit=(executeRate*v.max+bonus-shield)/(1+executeRate)

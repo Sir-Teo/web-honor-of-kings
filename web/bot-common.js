@@ -1,4 +1,4 @@
-import {canUseCommon,flashLanding,healTargets} from './common.js'
+import {canUseCommon,commonSkills,disruptTarget,executeMarker,flashLanding,healTargets} from './common.js'
 import {dist,shieldTotal} from './kits.js'
 import {inSight} from './vision.js'
 
@@ -56,4 +56,45 @@ export function escapeFlash(g,u,home){
   if(!aim||!g.useCommon(u,aim))return false
   u.retreat=true
   return true
+}
+
+// Purify must be considered before the ordinary stun gate prevents actions.
+export function purifyBot(g,u){
+  if(!canUseCommon(g,u)||u.recall)return
+  const until=Math.max(u.stun,u.silence,u.fearUntil||0)
+  if(until<=g.time){u.purifyAt=0;return}
+  if(!u.purifyAt)u.purifyAt=g.time+.15
+  if(g.time>=u.purifyAt&&until>g.time+.25&&g.useCommon(u))u.purifyAt=0
+}
+
+export function combatSpell(g,u){
+  if(u.recall||!canUseCommon(g,u))return false
+  const key=u.common,t=g.time
+  if(key==='disrupt'){
+    const d=disruptTarget(g,u)
+    if(!d||d.stun>t||d.fortifiedUntil>t||!d.focus?.hp)return false
+    // Only invest the cooldown when a hero is actually contesting the tower.
+    const contested=g.heroes.some(v=>v.hp&&v.team!==d.team&&dist(v,d)<=d.range&&!g.concealed(v,u.team))
+    return contested&&g.useCommon(u)
+  }
+  const enemies=g.heroes.filter(v=>v.team!==u.team&&v.hp&&!(v.invulnerable>t)&&
+    dist(u,v)<=15&&!g.concealed(v,u.team))
+  if(!enemies.length)return false
+  const near=v=>dist(u,v)<=commonSkills[key].radius
+  switch(key){
+    case 'execute':
+      return enemies.some(v=>executeMarker(g,v,u)?.lethal)&&g.useCommon(u)
+    case 'stun':
+      return enemies.some(v=>near(v)&&!(v.indomitable>t)&&v.stun<=t)&&g.useCommon(u)
+    case 'intimidate':{
+      const attackers=enemies.filter(v=>near(v)&&!(v.weakenedUntil>t))
+      return (attackers.length>=2||attackers.length===1&&u.hp<u.max*.6)&&g.useCommon(u)
+    }
+    case 'frenzy':
+      return !u.retreat&&u.next<=t+.3&&enemies.some(v=>dist(u,v)<=u.range)&&g.useCommon(u)
+    case 'sprint':
+      return (u.retreat||u.hp<u.max*.25||u.slow>t||
+        enemies.some(v=>v.hp<v.max*.4&&dist(u,v)>u.range&&dist(u,v)<=u.range+5))&&g.useCommon(u)
+  }
+  return false
 }

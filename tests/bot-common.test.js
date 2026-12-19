@@ -97,3 +97,57 @@ test('bots never blink on a hidden threat, through control or into an unsafe are
     assert.equal(u.commonReady,0,reason)
   }
 })
+
+test('combat spells wait for a visible enemy and apply their actual effects',()=>{
+  for(const [spell,check] of [
+    ['execute',(u,e)=>!e.hp],
+    ['stun',(u,e)=>e.stun>90],
+    ['intimidate',(u,e)=>e.weakenedUntil>90],
+    ['frenzy',u=>u.rageUntil>90],
+    ['sprint',u=>u.sprintUntil>90]
+  ]){
+    const {u,enemy,act}=fight(spell)
+    Object.assign(enemy,{hp:100,hiddenUntil:100,revealed:0})
+    Object.assign(u,{hp:u.max*.5,slow:95})
+    act()
+    assert.equal(u.commonReady,0,spell)
+    enemy.revealed=100
+    act()
+    assert.ok(u.commonReady>90&&check(u,enemy),spell)
+  }
+})
+
+test('Execute waits until damage can overcome shielding',()=>{
+  const {u,enemy,act}=fight('execute')
+  Object.assign(enemy,{hp:100,shield:2000,shieldUntil:95})
+  act()
+  assert.equal(u.commonReady,0)
+  enemy.shield=0
+  act()
+  assert.equal(enemy.hp,0)
+  assert.equal(u.commonReady,96)
+})
+
+test('Purify bots can respond during stun without cleansing instantly',()=>{
+  const {g,u}=fight('cleanse')
+  u.stun=g.time+2
+  g.tick(.05)
+  assert.ok(u.stun>g.time)
+  for(let i=0;i<5;i++)g.tick(.05)
+  assert.equal(u.stun,0)
+  assert.ok(u.indomitable>g.time&&u.commonReady>g.time)
+})
+
+test('Disrupt bots save their cast for an active siege on the closest tower',()=>{
+  for(const team of [0,1]){
+    const {g,u,enemy,act}=fight('disrupt')
+    const d=g.defenses.find(d=>d.team===team&&d.tier===3&&d.lane===1)
+    Object.assign(u,{x:d.x+1,y:d.y})
+    Object.assign(enemy,{x:d.x-2,y:d.y})
+    act()
+    assert.equal(u.commonReady,0)
+    d.focus=team?u:enemy
+    act()
+    assert.ok((team?d.stun:d.fortifiedUntil)>g.time)
+  }
+})
