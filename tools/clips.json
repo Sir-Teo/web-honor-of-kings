@@ -23,7 +23,8 @@
     "Spell2": "3c718aa52e86dfc1",
     "Dead": "2ce4ff65fee3b1e1",
     "Stun": "3237d85fa0e5909f",
-    "Show": "7232c18ca065dd45"
+    "Show": "7232c18ca065dd45",
+    "Spell2_Suit": "9eec5886cc45dca5"
   },
   "142": {
     "Spell3_2": "1f40899f6d7c5f77",
@@ -63,7 +64,8 @@
     "Spell2": "6b89277259b11bab",
     "Dead": "bbdea37389bfbf7f",
     "Stun": "42f39ff9d03ac561",
-    "Atk2": "660be2b834e45718"
+    "Atk2": "660be2b834e45718",
+    "Spell1_Idle": "bcd4a6696e46bb8a"
   },
   "538": {
     "Atk1_Run": "232c42e911d435ad",
@@ -246,7 +248,8 @@
     "Stun": "c874f2dc9a0a37b0",
     "Atk2": "9acd8065c88fafe1",
     "Atk3": "999444592b1ee169",
-    "Show": "53a4b97ee107081a"
+    "Show": "53a4b97ee107081a",
+    "Spell3_2": "335d617b81f50d7e"
   },
   "153": {
     "Spell1": "f9b266fd0b545676",
@@ -301,7 +304,8 @@
     "Stun": "374efb96857f7b4f",
     "Atk2": "af9158a01d035396",
     "Atk3": "ec5d8af0fe8bae8a",
-    "Show": "86965dca146ee58a"
+    "Show": "86965dca146ee58a",
+    "Spell3_2": "d86daa420a444aad"
   },
   "overlord": {
     "Idle": "a33661db912808f0",
