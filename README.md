@@ -185,6 +185,10 @@ Hero bars use the 12.1.1.10 APK’s damage sprites to show recent HP loss after 
 
 On desktop **Shift-click** an enemy to lock it, then use Space or left click. Shift-click again or press X to clear. Both input methods can pick a hero, monster, minion or an exposed structure within 16 map units. Vision loss, death or moving outside that radius clears the lock. Only a hero lock can guide a hero-targeted skill. Run `node tests/precision.cjs` to exercise both layouts, touch cancellation and combined movement and attack.
 
+Hold **Execute**, **Stun** or **Intimidate** to see eligible visible targets. Execute marks lethal hits in red. Hold **Disrupt** to see which nearby tower or crystal will be fortified or disabled and for how long. Repeating Disrupt on the same structure within 90 seconds adds one second.
+
+The WebGL effects use five meshes and two animation clips from the APK’s ZhanSha, Xuanyun and Ruohua resources. The browser adapts the size, rotation, opacity and material offsets, using APK light textures from other effects. Disrupt reuses the Xuanyun ring. Run `node tests/area-spells.cjs` to check targeting, rendering and cleanup on desktop and touch layouts.
+
 **Flash** previews the reachable landing point. It can cross a wall if the far side is open. A dim marker under your hero means there is no landing spot in that direction. Releasing there leaves Flash ready. The light at each end uses the APK Shanxian prefab offsets and the arrival clip’s rotation and fade, with visually matched APK light textures. The browser adapts their size and timing. Run `node tests/flash.cjs` to check shortened and blocked jumps.
 
 Touch matches keep the left joystick and right attack and skill cluster. Hold a skill still to preview automatic targeting. The indicator tracks moving targets until release. Drag to aim manually, or release over Cancel to stop casting. Hold Attack for repeated basic attacks. On hybrid devices, using the other input layout clears pending movement and aim.

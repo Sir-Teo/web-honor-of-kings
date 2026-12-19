@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {heroes} from '../web/heroes.js'
 import {Match,dist} from '../web/game.js'
-import {executeMarker,flashLanding} from '../web/common.js'
+import {executeMarker,flashLanding,disruptHint,areaTargets} from '../web/common.js'
 import {open} from '../web/nav.js'
 
 test('Flash moves along aim to open ground, cancels recall and respects cooldown',()=>{
@@ -158,6 +158,7 @@ test('Disrupt scales with match time, repeated casts add one second and allies f
     Object.assign(p,{x:d.x,y:d.y})
     assert.ok(g.useCommon(p))
     assert.equal(d.stun,time+duration)
+    assert.equal(disruptHint(g,p),'Disable enemy tower · 1s')
     const ally=g.heroes[1]
     Object.assign(ally,{x:d.x,y:d.y,common:'disrupt'})
     assert.ok(g.useCommon(ally))
@@ -166,6 +167,7 @@ test('Disrupt scales with match time, repeated casts add one second and allies f
   const {g,p,e}=arena('disrupt')
   const d=g.defenses.find(v=>!v.team&&v.tier===3)
   Object.assign(p,{x:d.x,y:d.y})
+  assert.equal(disruptHint(g,p),'Fortify allied tower · 4s')
   assert.ok(g.useCommon(p))
   g.hurt(e,d,100)
   assert.equal(d.hp,d.max)
@@ -224,8 +226,7 @@ test('Flash previews clear thin walls, stop short of thick walls and reject bloc
   }
 })
 
-test('area previews respect vision without giving invisible enemies immunity',async()=>{
-  const {areaTargets}=await import('../web/common.js')
+test('area previews respect vision without giving invisible enemies immunity',()=>{
   for(const key of ['execute','stun','intimidate']){
     const g=new Match(heroes[0]),u=g.player,[visible,hidden,immune]=g.heroes.slice(5)
     Object.assign(u,{common:key,x:50,y:50})

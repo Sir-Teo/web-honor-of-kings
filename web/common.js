@@ -85,6 +85,19 @@ export function disruptTarget(g,u){
     .sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y))[0]
 }
 
+export function disruptDuration(g,u,d){
+  if(d.disruptUntil>g.time)return 1
+  if(d.team===u.team)return 4
+  return g.time<240?2:g.time<600?3.5:5
+}
+
+export function disruptHint(g,u){
+  const d=disruptTarget(g,u)
+  if(!d)return 'No structure in range'
+  const action=d.team===u.team?'Fortify allied':'Disable enemy'
+  return action+' '+(d.kind==='base'?'crystal':'tower')+' · '+disruptDuration(g,u,d)+'s'
+}
+
 // At the breakpoint, missing-HP damage plus any frozen bonus equals HP plus shields.
 export function executeMarker(g,v,u=g.player){
   const t=g.time

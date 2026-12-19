@@ -63,7 +63,7 @@ import {brush,concealed} from './vision.js'
 import {setupRiver,riverPhase,riverTick,stormTick,claimBoss,lightning,bossName} from './river.js'
 import {clearControl,castKit,restore,dist} from './kits.js'
 export {dist}
-import {shieldTotal,canUseCommon,executeDamage,frozenBonus,commonSkills,recommended,selectedSpell,flashLanding,areaTargets,disruptTarget,healTargets,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
+import {shieldTotal,canUseCommon,executeDamage,frozenBonus,commonSkills,recommended,selectedSpell,flashLanding,areaTargets,disruptTarget,disruptDuration,healTargets,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
 import {purchase,autoBuy,refreshGear,spentSanctuary} from './equipment.js'
 import {open,travel,waypoint,route} from './nav.js'
 import {heroes,matchTeams,action,basicAttacks,criticalClips} from './heroes.js'
@@ -916,7 +916,7 @@ export class Match{
           if(u===this.player)this.notice('No injured enemy hero in range')
           return false
         }
-        this.effect('ring',u,u,'#ff9950',.35,skill.radius)
+        this.effect('ring',u,u,'#ff9950',14/30,skill.radius).areaSpell=key
         for(const v of targets){
           this.hurt(u,v,executeDamage(v),false,true,false,'Execute')
           if(!alive(v)&&!v.sanctuary)cooldown=6
@@ -936,7 +936,7 @@ export class Match{
           endRecall(v)
           cancelPortal(this,v)
         }
-        this.effect('ring',u,u,'#7acaff',.35,skill.radius)
+        this.effect('ring',u,u,'#7acaff',.35,skill.radius).areaSpell=key
         break
       case 'frenzy':
         u.rageUntil=t+7
@@ -949,7 +949,7 @@ export class Match{
           v.intimidatedUntil=t+5
           v.weakenedUntil=t+4
         }
-        this.effect('ring',u,u,'#acaaff',.4,skill.radius)
+        this.effect('ring',u,u,'#acaaff',26/30,skill.radius).areaSpell=key
         break
       case 'disrupt':{
         const d=disruptTarget(this,u)
@@ -957,17 +957,17 @@ export class Match{
           if(u===this.player)this.notice('No structure in range')
           return false
         }
-        const repeat=d.disruptUntil>t
+        const duration=disruptDuration(this,u,d)
         d.disruptUntil=t+90
         if(d.team===u.team){
-          const end=Math.max(t,d.fortifiedUntil||0)+(repeat?1:4)
+          const end=Math.max(t,d.fortifiedUntil||0)+duration
           d.invulnerable=Math.max(d.invulnerable||0,end)
           if(!(d.fortifiedUntil>t)&&d.next>t)d.next=t+(d.next-t)/2
           d.fortifiedUntil=end
         }else{
-          d.stun=Math.max(d.stun,t)+(repeat?1:t<240?2:t<600?3.5:5)
+          d.stun=Math.max(d.stun,t)+duration
         }
-        this.effect('ring',d,d,d.team===u.team?'#63e4ff':'#ff8970',.65,4)
+        this.effect('ring',d,d,d.team===u.team?'#63e4ff':'#ff8970',.65,4).areaSpell=key
         break
       }
       case 'cleanse':

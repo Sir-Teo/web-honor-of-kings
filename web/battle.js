@@ -23,7 +23,7 @@ import {beginPortal,cancelPortal,destination} from './portal.js'
 import {shape,burst} from './aim.js'
 import {loading,scoreboard,time} from './match-ui.js'
 import {lastHitDamage} from './strikes.js'
-import {commonSkills,smiteDamage,executeMarker,flashLanding} from './common.js'
+import {commonSkills,smiteDamage,executeMarker,flashLanding,disruptHint} from './common.js'
 import {sound,soundEnabled,unlock,stopSounds,voiced,skillAudio} from './audio.js'
 import {buildFor,recommend,purchase,items,indexOf} from './equipment.js'
 import {settings,save} from './lobby.js'
@@ -975,7 +975,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells){
     message.hidden=!(g.scoreMessage?.until>g.time)
     const text=message.hidden?'':g.scoreMessage.text
     if(message.textContent!==text)message.textContent=text
-    $('#status span').textContent=!p.hp?countdown():p.recall?channel+' · '+Math.ceil(p.recall-g.time):g.until>g.time?g.message:riverPing(g)?.label||''
+    const targeting=aimOwner!=null&&previewSlot===3&&common==='disrupt'&&!g.input.cancel
+    $('#status span').textContent=!p.hp?countdown():targeting?disruptHint(g,p):p.recall?channel+' · '+Math.ceil(p.recall-g.time):g.until>g.time?g.message:riverPing(g)?.label||''
   }
   // Three.js restores its renderer first. Keep the simulation and input
   // paused until the player can see the field and chooses to resume.
