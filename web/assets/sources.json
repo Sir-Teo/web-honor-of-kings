@@ -2131,6 +2131,66 @@
     "key": "5bff7218297a18cc",
     "sha256": "5f515adce13d5dbc8f95fa19b401aa052c664a6e9a1f4483a432ed05542edfb7"
   },
+  "bow/arrow/Mesh": {
+    "key": "5de2a7ffafbf2719",
+    "sha256": "03c768ceba08198e946a820732a171a003fa01744b451374f605fb9c368335bc"
+  },
+  "bow/arrow/Material": {
+    "key": "ce69f6045cc171d4",
+    "sha256": "6e5fd340264a4cd53f8346017db940ffa0dfee89491b7308e163fb220d72a390"
+  },
+  "bow/arrow/Texture2D": {
+    "key": "959caef7e7fda82b",
+    "sha256": "c2040b40a8dca4bf6f70d5f6506bdbb127975a6c45bbe6d481b9d74498c97590"
+  },
+  "bow/arrow/prefab": {
+    "key": "fa0f1ca4e8ba0e15",
+    "sha256": "bbdbcca5266a36744fbbd359436c445f70412ec6f5f41727cac8a32209cd87c1"
+  },
+  "bow/flare/Mesh": {
+    "key": "25c7ec73d7a5dcf7",
+    "sha256": "0db4169b44220eba8ac6876885e63b4bb052c2c62fa8f1418e57c66574e0f52c"
+  },
+  "bow/flare/Material": {
+    "key": "349569f4668d1c18",
+    "sha256": "37735322d4c703bbc1eb1e2b5b3db4ee84087c3336ed349951f09cd61357c0cd"
+  },
+  "bow/flare/Texture2D": {
+    "key": "149cd1e346f9acda",
+    "sha256": "903977b6c84fbea47bc084232bcba522fba143f5643eb62c17347351a6224fb0"
+  },
+  "bow/flare/prefab": {
+    "key": "0df771dfff8ab85a",
+    "sha256": "44e6807ab61f6c5907b3544ffe5efc8cb0ac1e10288bc2b4c1dc8d3ec3b9feae"
+  },
+  "bow/phoenix/Mesh": {
+    "key": "4b6bf175b9e9a404",
+    "sha256": "324fe6c0549b37235ffdef28f641d0eb8154cabb9fec25dbe8240fcd645bb10e"
+  },
+  "bow/phoenix/Material": {
+    "key": "2d1394c6df9c8fe8",
+    "sha256": "a12f819c7b65780d91302b33b770007c2428e98a8b561006269898ad39221114"
+  },
+  "bow/phoenix/Texture2D": {
+    "key": "13ec4d7b21f1d16d",
+    "sha256": "b4082f36063aebdc57b49b9c2d9806b1fe7415abc6f49afc67adc62816aca78e"
+  },
+  "bow/phoenix/prefab": {
+    "key": "598b44902becc84d",
+    "sha256": "3587cf485cfde6aa5294c69e72cf7bca568b6ff02f226bdc6413bf7ef0bdaa6f"
+  },
+  "bow-arrow.png": {
+    "key": "53728ef521b75f21",
+    "sha256": "b09664010a52be8d5a31a431bb992e89e5ccdfd6b4c6fad761ec62280eedb251"
+  },
+  "bow-flare.png": {
+    "key": "3e575511ecf14d27",
+    "sha256": "49481e05c0c374c2ba57c0ab91fb43d13239c7e81a0194fb2f3127b62d0a2c93"
+  },
+  "phoenix-body.png": {
+    "key": "cd80e2ccffa852b4",
+    "sha256": "7bd45083b426600e76126589fa57ee78525d437af218bc05ddfc0ccd43ddcfcf"
+  },
   "branch-map.png": {
     "key": "cc7d10891eb66327",
     "sha256": "f56ac8291b1d6a70328d747e42d0cd0bf7d8b6eebbb6deb22fcdd45e5c93d1b7"
