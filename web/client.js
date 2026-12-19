@@ -196,18 +196,19 @@ function draft(library=false,setup){
     entrance=entrancePose(model,pick.id,clip,performance.now(),action)
     entrance.manual=true
   })
-  let press,combo=0,request=0
+  let press,attackIndex,combo=0,request=0
   let recast,skillStart=0,skillSlot=null,legacyPreview=false
   const formActive=id=>pick.id===id&&performance.now()>=armorAt&&performance.now()<armorAt+8000
   async function previewAttack(){
     if(!renderer)return
     const token=++request,sequence=attackClips(pick.id)
     const suit=formActive(193),legacy=formActive(537)
-    const clip=await motion(legacy?'legacy':pick.id,sequence[combo++%sequence.length]+(suit?'_Suit':''))
+    const index=combo++%sequence.length
+    const clip=await motion(legacy?'legacy':pick.id,sequence[index]+(suit?'_Suit':''))
     if(token!==request||!stage.isConnected)return
     shadowAt=Infinity;followUps=null;legacyPreview=legacy
     if(!suit&&!legacy)armorAt=Infinity
-    skillSlot=null;preview=clip;played=performance.now()
+    attackIndex=index;skillSlot=null;preview=clip;played=performance.now()
     if(voiced.has(pick.id))sound(pick.id+'-attack')
   }
   stage.onpointerdown=e=>{
@@ -255,7 +256,8 @@ function draft(library=false,setup){
     if(model.rest&&!resting)model.rest.cycle=null
     const pose=resting&&variedPose(model.rest,pick.id,'Idle',now/1000)
     const whirl=pick.id===166&&skillSlot===1&&t<5
-    const framing=opening||stageFraming(pick.id,preview||whirl?skillSlot:null,t,aspect,pull,followUps?.length)||yingFraming(pose,aspect)
+    const attacking=preview&&skillSlot==null&&attackIndex!=null
+    const framing=opening||stageFraming(pick.id,preview||whirl?skillSlot:null,t,aspect,pull,followUps?.length,attacking)||yingFraming(pose,aspect)
     const zoom=framing?framing.zoom:1-.48*pull
     const rise=framing?framing.rise:1.6*pull
     if(camera.zoom!==zoom||camera.top!==3+rise){
@@ -281,7 +283,7 @@ function draft(library=false,setup){
     if(pick.id===153)fadeBody(model,1-.64*Math.max(0,Math.min(1,(now-shadowAt)/1500,(4300+shadowAt-now)/500)))
     // Area effects can outlast the casting pose.
     const lingering=pick.id===538&&recast?.spin||[166,118,106,110,537].includes(pick.id)||skillSlot===1&&(pick.id===142||pick.id===152)||pick.id===112&&skillSlot===2
-    model.showSkill?.(preview||lingering?skillSlot:null,t,aspect,followUps?.length,camera,progress,(now-skillStart)/1000,recast)
+    model.showSkill?.(preview||lingering?skillSlot:null,t,aspect,followUps?.length,camera,progress,(now-skillStart)/1000,recast,attacking?attackIndex:null)
     renderer.render(scene,camera)
   })
   function showSpell(badge,key){

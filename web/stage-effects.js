@@ -1,3 +1,4 @@
+import {previewSweep} from './swing-effects.js'
 import {weaponFraming,weaponPools,weaponStages} from './weapon-stage.js'
 import {fighterPools,fighterFraming,fighterStage} from './fighter-stage.js'
 import {rangedPools,rangedStage,rangedFraming} from './ranged-stage.js'
@@ -20,7 +21,11 @@ const ramp=x=>Math.max(0,Math.min(1,x))
 const fade=(t,end)=>ramp(t*8)*ramp((end-t)*6)
 
 // Keep the floor in frame as the jump rises or the mech extends its arms.
-export function stageFraming(id,slot,t,aspect,pull,remaining){
+export function stageFraming(id,slot,t,aspect,pull,remaining,attacking){
+  if(attacking&&id===193){
+    const zoom=Math.min(.82,aspect/1.53)
+    return {zoom,rise:1.14*(1/zoom-1)}
+  }
   if(weaponPools[id])return weaponFraming(id,slot,t,aspect,remaining)
   if(fighterPools[id])return fighterFraming(id,slot,t,aspect)
   if(rangedPools[id])return rangedFraming(id,slot,aspect)
@@ -227,7 +232,8 @@ export async function stageEffects(body,id){
   const ranged=rangedPools[id]&&rangedStage(body,id,assets,place)
   const fighter=fighterPools[id]&&await fighterStage(body,id,place)
   const strike=melee[id]&&await meleeStage(body,id,place)
-  return (slot,t,aspect,leftClips,camera,progress,elapsed=t,recast)=>{
+  return (slot,t,aspect,leftClips,camera,progress,elapsed=t,recast,attackIndex)=>{
+    if(attackIndex!=null&&(id===105||id===193))previewSweep(pools,id,attackIndex,body.suit?.visible,progress)
     if(fan)fan(slot===0?t:-1,aspect)
     if(ranged)ranged(slot,t,leftClips,aspect,progress)
     if(fighter)fighter(slot,t,leftClips,aspect)

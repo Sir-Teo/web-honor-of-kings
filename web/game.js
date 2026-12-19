@@ -1449,6 +1449,7 @@ export class Match{
         if(s.meleeAt!=null&&landed&&!this.concealed(v,this.player.team)){
           const flash=this.effect('melee',v,s.u,null,s.critical?.23:.16,s.critical?2.3:1.4)
           flash.critical=s.critical
+          if(s.sweep)flash.sweep=s.sweep
           if(s.u.hero?.id===153)flash.gao='swipe'
           if(s.u.hero?.id===129)flash.dian='swing'
           if(s.u.hero?.id===123)flash.halberd='swing'

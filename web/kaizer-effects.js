@@ -1,3 +1,4 @@
+import {hitSweep} from './swing-effects.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
@@ -9,7 +10,7 @@ export async function kaizerPools(scene){
     ...['blade','arc','trail','burst'].map(n=>loader.loadAsync('assets/kaizer-'+n+'.png'))
   ])
   const pools={}
-  for(const [name,map] of Object.entries({slash:blade,arc,coil:trail,wind:trail,rise:trail,pulse:trail})){
+  for(const [name,map] of Object.entries({cut:trail,armored:arc,slash:blade,arc,coil:trail,wind:trail,rise:trail,pulse:trail})){
     pools[name]=effectPool(scene,parts[name],map,name==='slash'?{}:{blending:T.AdditiveBlending})
   }
   pools.flash=effectPool(scene,parts.arc,burst,{blending:T.AdditiveBlending})
@@ -40,6 +41,10 @@ export async function kaizerEffects(scene,game){
       }
     }
     for(const f of game.fx){
+      if(f.sweep&&pools[f.sweep.kind]){
+        hitSweep(f,pools,game,visible)
+        continue
+      }
       if(!f.kaizer||!visible(f.p)||!inSight(game,f.p,game.player.team))continue
       const a=(t-f.start)/f.duration
       if(a<0||a>=1)continue

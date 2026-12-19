@@ -1,3 +1,4 @@
+import {hitSweep} from './swing-effects.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
@@ -9,7 +10,7 @@ export async function slamPools(scene){
     ...['ram-fissure','slam-crater','slam-vortex','ember','blaze'].map(n=>loader.loadAsync('assets/'+n+'.png'))
   ])
   const pools={}
-  for(const [name,map] of Object.entries({ram:streak,trail:fissure,pull:vortex,magma:streak,ground:crater,ring:glow,finish:streak})){
+  for(const [name,map] of Object.entries({punch:streak,ram:streak,trail:fissure,pull:vortex,magma:streak,ground:crater,ring:glow,finish:streak})){
     const additive=name!=='ground'&&name!=='trail'
     pools[name]=effectPool(scene,parts[name],map,additive?{blending:T.AdditiveBlending}:{})
   }
@@ -34,6 +35,10 @@ export async function slamModels(scene,game){
       flat('magma',u.magma,12,left*3,.4+.35*(1-left))
     }
     for(const f of game.fx){
+      if(f.sweep&&pools[f.sweep.kind]){
+        hitSweep(f,pools,game,visible)
+        continue
+      }
       if(!f.slam||!(visible(f.p)&&inSight(game,f.p,team)||visible(f.end)&&inSight(game,f.end,team)))continue
       const a=(t-f.start)/f.duration
       if(a<0||a>=1)continue

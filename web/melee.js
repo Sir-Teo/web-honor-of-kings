@@ -9,12 +9,18 @@ const contact={
 }
 const armored=[9/46,9/58,8/57,9/57]
 
+export function contactFraction(id,index,suit){
+  return (id===193&&suit?armored:contact[id])[index]
+}
+
 export function prepareMelee(s){
   const u=s.u,id=u.hero.id
   if(!contact[id])return
-  const frames=id===193&&u.armorUntil>u.attackAt?armored:contact[id]
+  const suit=u.armorUntil>u.attackAt
+  const index=u.action==='Atk4'?3:u.swing
+  if(id===105||id===193)s.sweep={kind:id===105?'punch':suit?'armored':'cut',reverse:index%2}
   // Wukong's empowered staff clips play at 2.4x their native rate.
-  const delay=u.action.startsWith('Atk4_')?11/30/2.4:frames[u.action==='Atk4'?3:u.swing]*(u.busy-u.attackAt)
+  const delay=u.action.startsWith('Atk4_')?11/30/2.4:contactFraction(id,index,suit)*(u.busy-u.attackAt)
   s.meleeAt=u.attackAt+delay
   s.reach=u.range
   swingRelease(u,s.meleeAt)
