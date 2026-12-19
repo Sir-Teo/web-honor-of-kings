@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {heroes} from '../web/heroes.js'
 import {preset,pageFor} from '../web/arcana.js'
 import {buildFor,indexOf,items} from '../web/equipment.js'
-import {loadoutPages,applyLoadout,activeLoadout,spellFor} from '../web/loadouts.js'
+import {loadoutPages,applyLoadout,activeLoadout,spellFor,copiedBuild,storeBuild} from '../web/loadouts.js'
 
 const [arthur,angela]=heroes
 const legacy=()=>({builds:{166:[1111,1131,1124,1132,1325,1323]},spells:{166:'heal'},arcana:{166:preset('Tank')}})
@@ -48,4 +48,36 @@ test('invalid slots and stale saved IDs fall back without modifying preferences'
   assert.deepEqual(pages[1].builds[166],buildFor(arthur))
   assert.deepEqual(pages[1].arcana[166],pageFor(arthur))
   assert.equal(applyLoadout(arthur,settings,pages,3),false)
+})
+
+test('report imports retain duplicate items, fill empty slots and leave the other pages untouched',()=>{
+  const settings=legacy(),before=structuredClone(settings)
+  const bag=[1111,1111,1422].map(indexOf)
+  const preview=copiedBuild(arthur,bag,loadoutPages(arthur,settings)[0])
+  assert.deepEqual(preview.ids,[1111,1111,1422,1131,1124,1132])
+  assert.deepEqual(settings,before)
+  assert.equal(storeBuild(arthur,settings,0,bag),true)
+  assert.deepEqual(settings.builds[166],preview.ids)
+  assert.deepEqual(settings.arcana,before.arcana)
+  assert.deepEqual(settings.spells,before.spells)
+  assert.equal(storeBuild(arthur,settings,1,[]),false)
+  assert.equal(storeBuild(arthur,settings,1,[1421,1422].map(indexOf)),false)
+  assert.equal(storeBuild(arthur,settings,1,[1533,1724].map(indexOf)),false)
+})
+
+test('jungle imports select Smite only on the destination and replace incompatible roaming gear',()=>{
+  const settings=legacy(),pages=loadoutPages(arthur,settings)
+  pages[1].builds[166]=[1724,1422,1333,1335,1341,1347]
+  pages[1].arcana[166]=preset('Speed')
+  applyLoadout(arthur,settings,pages,0)
+  const before=structuredClone(settings)
+  assert.ok(storeBuild(arthur,settings,1,[indexOf(1533)]))
+  const result=loadoutPages(arthur,JSON.parse(JSON.stringify(settings)))
+  assert.deepEqual(result[1].builds[166],[1533,1422,1333,1335,1341,1347])
+  assert.equal(result[1].spells[166],'smite')
+  assert.deepEqual(result[1].arcana[166],preset('Speed'))
+  assert.deepEqual(settings.builds,before.builds)
+  assert.deepEqual(settings.spells,before.spells)
+  assert.deepEqual(settings.loadouts[166].slots[2],before.loadouts[166].slots[2])
+  assert.equal(activeLoadout(arthur,settings),0)
 })
