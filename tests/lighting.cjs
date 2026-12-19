@@ -1,8 +1,8 @@
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 
-// Compare two renders of the same pose. Only the enemy's contribution to
-// the shadow map changes. Read the WebGL canvas before the HUD is composed.
+// Render the same pose with and without enemy shadows, then substitute
+// triangle normals for the APK data. Read pixels before HUD composition.
 function measure(renderer,scene,camera,actor){
   if(!window.sampleShadow)return
   const image=document.createElement('canvas')
@@ -19,12 +19,27 @@ function measure(renderer,scene,camera,actor){
   for(const m of casters)m.castShadow=false
   const clear=pixels()
   for(const m of casters)m.castShadow=true
+  const originals=new Map()
+  actor.traverse(m=>{
+    if(!m.isSkinnedMesh)return
+    originals.set(m,m.geometry)
+    m.geometry=m.geometry.clone()
+    m.geometry.deleteAttribute('normal')
+    m.geometry.computeVertexNormals()
+  })
+  const triangles=pixels()
+  for(const [mesh,geometry] of originals){
+    mesh.geometry.dispose()
+    mesh.geometry=geometry
+  }
+  let shading=0
+  for(let i=0;i<lit.length;i+=4)if(Math.abs(triangles[i+1]-lit[i+1])>3)shading++
   let darker=0
   for(let i=0;i<lit.length;i+=4)if(clear[i+1]-lit[i+1]>5)darker++
   const light=scene.children.find(m=>m.isDirectionalLight)
   const resolve=window.sampleShadow
   window.sampleShadow=null
-  resolve({visible:actor.visible,darker,enabled:renderer.shadowMap.enabled,size:light?.shadow.map?.width||0})
+  resolve({visible:actor.visible,shading,darker,enabled:renderer.shadowMap.enabled,size:light?.shadow.map?.width||0})
 }
 async function main(){
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
@@ -65,9 +80,11 @@ async function main(){
       assert.equal(seen.enabled,quality!=='eco')
       assert.equal(seen.size,{eco:0,standard:512,high:1024}[quality])
       assert.ok(quality==='eco'?seen.darker===0:seen.darker>8,JSON.stringify(seen))
+      assert.ok(quality==='eco'?seen.shading===0:seen.shading>8,JSON.stringify(seen))
+      assert.equal(hidden.shading,0)
       assert.equal(hidden.visible,false)
       assert.equal(hidden.darker,0)
-      console.log(quality,'shadow pixels',seen.darker,'hidden',hidden.darker)
+      console.log(quality,'normal shading pixels',seen.shading,'shadow pixels',seen.darker,'hidden',hidden.darker)
       await p.close()
     }
   }finally{await browser.close()}
