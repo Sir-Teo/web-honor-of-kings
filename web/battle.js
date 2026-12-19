@@ -95,7 +95,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     <button id="moon" hidden data-key="N" aria-keyshortcuts="N" aria-label="Moonguard"><span></span></button>
     <button id="roam" hidden data-key="Y" aria-keyshortcuts="Y"><span></span></button>
     <div id="dock"><div id="castHint"></div>
-    <div id="vitals"><img src="${art(pick)}" alt=""><div><strong></strong><div class="health"><span></span></div><div class="resource"><span></span></div></div></div>
+    <div id="vitals"><button id="combatStats" aria-label="Hero stats" aria-keyshortcuts="F2" title="Hero stats (F2)" data-key="F2"><img src="${art(pick)}" alt=""></button><div><strong></strong><div class="health"><span></span></div><div class="resource"><span></span></div></div></div>
     ${combatMarkup(pick,common,settings.advanced)}
     <div id="keys"><b></b> Move<br><span class="keyModes"><span><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu</span><span><b>Right-click</b> Cancel aim<br><b>X</b> Stop &nbsp; <b>Esc</b> Cancel</span></span><span id="cycleHint"><br><b>L</b> Cycle target</span><span id="watchKeys"><b>&#96;</b> Auto view<br><b>7 8 9 0</b> Watch ally<br><b>← →</b> Cycle allies<br><b>K</b> Death recap</span></div>
     </div><div id="announcement" role="status" aria-live="polite"></div><div id="status"><span></span><small id="scoreMessage" aria-live="polite" hidden><img hidden alt=""><b></b></small><small id="watchInfo"></small><div><button hidden id="deathRecap">Death recap</button><button hidden id="spectate" aria-keyshortcuts="&#96;">Auto view</button></div></div><div id="buffs"></div>
@@ -371,9 +371,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       refreshShop();resume()
     }})
   }
-  function options(){
+  function options(page='Skills'){
     pauseMatch()
-    pauseMenu(dialog,g,desktop(),{resume,again,leave:()=>quit(),changed:name=>{
+    pauseMenu(dialog,g,desktop(),{page,resume,again,leave:()=>quit(),changed:name=>{
       if(name==='sound'||name.endsWith('Volume')){configureAudio(settings);unlock()}
       if(name==='cameraElevation')view.zoomBy(0)
       if(name==='autoBuy')p.autoOrder=null
@@ -427,7 +427,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   dialog.addEventListener('cancel',e=>{e.preventDefault();resume()},{signal})
   $('#score').onclick=showScores
-  $('#pause').onclick=options;$('#shop').onclick=shop
+  $('#pause').onclick=()=>options();$('#shop').onclick=shop
+  $('#combatStats').onclick=()=>options('Stats')
   const moon=$('#moon')
   moon.onpointerup=e=>{
     if(e.pointerType==='touch'&&!e.isPrimary&&moon.contains(document.elementFromPoint(e.clientX,e.clientY)))moon.click()
@@ -802,7 +803,18 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       results(true)
       return
     }
-    if(paused||e.metaKey||e.ctrlKey||e.altKey)return
+    if(e.metaKey||e.ctrlKey||e.altKey)return
+    if(e.key==='F2'&&!e.shiftKey&&endingAt===null){
+      if(e.repeat)return
+      if(paused){
+        if(dialog.open&&dialog.querySelector('.pauseMenu > dl:not([hidden])'))resume()
+      }else if(!recapOpen()){
+        showDesktop()
+        options('Stats')
+      }
+      return
+    }
+    if(paused)return
     const k=actionKey(e,settings)
     if(k==='backspace'&&endingAt===null&&g.input.order?.goal){
       // A held key must not empty the route or interrupt the current leg.

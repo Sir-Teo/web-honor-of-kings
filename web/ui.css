@@ -504,6 +504,9 @@ dialog:has(.gallery){padding:0;width:min(900px,94vw)}
   font-size:calc(.22 * var(--key));white-space:nowrap
 }
 .desktop #vitals{display:flex;align-items:center;gap:.8em;margin-right:.65em}
+#combatStats{position:relative;pointer-events:auto;border:0;background:none;border-radius:50%;font-size:inherit}
+#combatStats:is(:hover,:focus-visible) img{outline:2px solid var(--gold)}
+#combatStats img{display:block}
 #vitals img{width:var(--key);height:var(--key);border:1px solid var(--gold);border-radius:50%;object-position:center 21%}
 #vitals strong{color:var(--gold);font-size:1.07em}
 #vitals .health,#vitals .resource{width:11em;background:linear-gradient(to right,var(--meter) var(--fill),#020c18 var(--fill));margin-top:3px;text-align:center;line-height:1.36;border-radius:2px;font-size:max(10px,.87em);text-shadow:0 1px 3px #000}

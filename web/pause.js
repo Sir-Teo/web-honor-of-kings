@@ -186,7 +186,7 @@ function guide(g,desktop){
     ['Shift-click','Lock a visible enemy for basic attacks. Click again with Shift to release.'],
     ['Left click / Space','Attack in range'],[keys.skills.split('').join(' / '),custom?[0,1,2].map(i=>keys.skills[i]+' on '+mode(i)).join(' · ') + '. Hold Shift first to preview.':g.settings.clickCast?'Select then click the field or an enemy portrait. Hold Shift first to cast on release. Charged skills always use release.':g.settings.quickCast?'Cast on press. Hold Shift first to aim and release to cast.':'Hold to aim and release to cast'],['Right-click / Esc','Cancel aim'],
     ['1 / 2 / 3','Upgrade skills'],[keys.common,g.player.common==='teleport'?'Select a destination on the map. Press again or Esc to cancel.':custom?'Common skill on '+mode(3):g.settings.clickCast?'Select common skill and click the field to cast.':g.settings.quickCast?'Cast common skill on press. Shift + '+keys.common+' to preview.':'Common skill'],[keys.recall+' / '+keys.recovery,'Recall / Recovery'],
-    ['B / V','Shop / Quick buy'],['Tab','Scoreboard'],['P','Clash Lane portal when available']
+    ['B / V','Shop / Quick buy'],['Tab','Scoreboard'],['F2 / Hero portrait','Open Stats. Press F2 again to resume.'],['P','Clash Lane portal when available']
   ]:[['Move',g.settings.stickMode==='follow'?'Start near the joystick and drag to steer. The joystick follows your thumb.':'Drag the left joystick'],['Attack','Hold the large attack button'],['Skills',g.settings.edgeCancel?'Drag to aim. Release outside the red ring to cancel.':'Drag to aim. Release to cast or move onto Cancel.'],['Touch skill aim','Quick needs a shorter drag. Precise gives more room to place a skill.'],['Upgrade','Tap + beside an available skill'],['Map','Hold and drag to look around']]
   if(g.practice)lines.push([desktop?'7':'Practice','Adjust levels, gold, cooldowns, waves and enemy AI.'])
   else lines.push([desktop?'Hold 7 / 8 / 9 / 0':'Hold an ally portrait','Follow a teammate. Blue shows health. Green means their ultimate is ready. Lightning means low mana.'])
@@ -210,11 +210,12 @@ function guide(g,desktop){
   return lines.map(([key,text])=>`<div><b>${key}</b><span>${text}</span></div>`).join('')
 }
 
-export function pauseMenu(dialog,g,desktop,{resume,again,leave,changed}){
+export function pauseMenu(dialog,g,desktop,{page='Skills',resume,again,leave,changed}){
   const p=g.player,wait=waitToVote(g)
+  const labels=['Skills','Stats','Settings','Controls']
   dialog.innerHTML=`<section class="pauseMenu">
     <header><img src="${art(p.hero)}" alt=""><div><b>${p.hero.name}</b><small>Lv. ${p.level} · ${p.hero.lane}</small></div><strong>Paused · ${time(g.time)}</strong></header>
-    <nav>${['Skills','Stats','Settings','Controls'].map((label,i)=>`<button aria-pressed="${i===0}">${label}</button>`).join('')}</nav>
+    <nav>${labels.map(label=>`<button>${label}</button>`).join('')}</nav>
     <section class="abilityList">${skillList(g,desktop)}</section>
     <dl hidden>${stats(g)}</dl>
     <section class="settings liveSettings" hidden>
@@ -262,12 +263,30 @@ export function pauseMenu(dialog,g,desktop,{resume,again,leave,changed}){
     changed(name)
     if(name==='castByHero')dialog.querySelector('.keyList').innerHTML=guide(g,desktop)
   })
-  const tabs=dialog.querySelectorAll('nav button')
+  const tabs=dialog.querySelectorAll('.pauseMenu > nav button')
   const pages=dialog.querySelectorAll('.pauseMenu > :is(section,dl)')
-  tabs.forEach((b,i)=>b.onclick=()=>{
+  let selected=0
+  function select(i){
+    selected=i
     tabs.forEach((t,j)=>t.setAttribute('aria-pressed',i===j))
     pages.forEach((page,j)=>page.hidden=i!==j)
-  })
+  }
+  tabs.forEach((b,i)=>b.onclick=()=>select(i))
+  select(Math.max(0,labels.indexOf(page)))
+  dialog.querySelector('.pauseMenu').onkeydown=e=>{
+    // Leave sliders, drop-downs and the layout editor in charge of their keys.
+    if(e.target.id!=='resume'&&![...tabs].includes(e.target))return
+    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
+    const pane=pages[selected]
+    const step=Math.max(40,pane.clientHeight-40)
+    const scroll={ArrowDown:40,ArrowUp:-40,PageDown:step,PageUp:-step,Home:-pane.scrollHeight,End:pane.scrollHeight}
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      select((selected+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length)
+      tabs[selected].focus()
+    }else if(Object.hasOwn(scroll,e.key))pane.scrollTop+=scroll[e.key]
+    else return
+    e.preventDefault()
+  }
   dialog.querySelector('#resume').onclick=resume
   dialog.querySelector('#leave').onclick=leave
   dialog.querySelector('#replay').onclick=again
