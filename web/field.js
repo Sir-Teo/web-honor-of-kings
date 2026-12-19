@@ -6,6 +6,7 @@ import {dewVisuals} from './dew-visuals.js'
 import {dewRadius} from './dew.js'
 import {poseArmor} from './tower-armor.js'
 import {towerProtection} from './tower-protection.js'
+import {towerHits} from './tower-hit.js'
 import {canvasStage} from './canvas-stage.js'
 import {fountains,fountainRadius} from './assets/terrain/fountain.js'
 import {pickupValue} from './roaming.js'
@@ -115,7 +116,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const winter=game.heroes.some(u=>u.hero.id===152)
   let renderer,drawCoins,drawTarget,drawSpawn,drawShields,drawSanctuary,drawPortal,drawCrystals,drawBuffs,drawArea,drawHealing,drawSmite,drawRecall
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
-  let protection,flowers,drawSpirits
+  let protection,flowers,drawSpirits,drawTowerHit
+  towerHits(ctx,quality).then(draw=>drawTowerHit=draw).catch(console.warn)
   spiritModels(game,scene,models).then(draw=>drawSpirits=draw).catch(console.warn)
   dewVisuals(game,scene,models,tex,!renderer).then(fx=>flowers=fx).catch(console.warn)
   towerProtection(scene,game,tex,quality,!renderer).then(fx=>protection=fx).catch(console.warn)
@@ -1456,7 +1458,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     for(const f of game.fx){
       if(f.kind==='defenseImpact'){
         const image=f.team===player.team?blueImpact:redImpact
-        if(!reduced.matches&&image.naturalWidth&&inSight(game,f.p,player.team)){
+        if(!reduced.matches&&inSight(game,f.p,player.team)){
+          if(f.tower&&drawTowerHit){
+            drawTowerHit(...screen(f.p,1),s*f.r/2.5,t-f.start,f.start*2*Math.PI)
+            continue
+          }
+          if(!image.naturalWidth)continue
           const age=(t-f.start)/f.duration
           const [x,y]=screen(f.p,1),size=s*f.r*(.65+.65*age)
           ctx.save()

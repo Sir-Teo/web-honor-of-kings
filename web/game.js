@@ -1584,7 +1584,9 @@ export class Match{
         if(s.dryad&&landed)dryadHit(this,s.u,v)
         if(s.bow&&landed)bowHit(this,s)
         if((buildings(s.u)||s.u.kind==='fountain')&&landed&&!this.concealed(v,this.player.team)){
-          this.effect('defenseImpact',v,v,null,.2,v.hero?3.8:2.6).team=s.u.team
+          const impact=this.effect('defenseImpact',v,v,null,.2,v.hero?3.8:2.6)
+          impact.team=s.u.team
+          impact.tower=s.u.kind==='tower'
         }
         if((s.u.kind==='tower'||s.u.kind==='fountain')&&before>v.hp)this.cue(v,'tower-hit')
         if(s.u.outburst>t&&s.u.hp&&before>v.hp&&!buildings(v))

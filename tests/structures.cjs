@@ -28,7 +28,7 @@ async function run(){
             window.charged=true
             window.freeze=true
           }
-          if(img.src?.endsWith('/defense-impact-red.png'))window.impacted=true
+          if(img.dataset?.particle==='tower-hit-glow')window.impacted=true
           return drawImage.call(this,img,...args)
         }
         proto.fillText=function(label,...args){
