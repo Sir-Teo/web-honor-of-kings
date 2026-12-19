@@ -10960,5 +10960,9 @@
     "key": "20f5dbe4b29596bd",
     "sha256": "d96f16bde8b68e8e2695c5790b0b02f4213b7ff5407c7772ecdac8f93df8050c",
     "match": "visual"
+  },
+  "terrain/13da054ae1f97a1d.webp": {
+    "key": "13da054ae1f97a1d",
+    "sha256": "b46f215f7c2f09a109ee8081e555f5a575814db2f3866836630ee4cd96e53491"
   }
 }

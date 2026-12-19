@@ -143,7 +143,7 @@ def save_terrain():
                 raw=source('terrain/'+key+'.webp',key)
                 # Some material names retain the 512 suffix across tiers.
                 # Mipmapped ASTC streams include the lower levels after level 0.
-                size={21888:256,65536:512,87424:512,349568:1024}[len(raw)]
+                size={16384:256,21888:256,65536:512,87424:512,349568:1024}[len(raw)]
                 img=astc(raw,size,size,(8,8)).transpose(Image.Transpose.FLIP_TOP_BOTTOM)
                 if name.startswith('Side'):img=img.convert('RGB')
                 img.save(dest/(key+'.webp'),quality=92)
