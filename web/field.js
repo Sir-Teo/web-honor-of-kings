@@ -23,6 +23,7 @@ import {portalProgress} from './portal.js'
 import {reviveDelay} from './sanctuary.js'
 import {cloudClips,cloudPose} from './nimbus.js'
 import {devaraPose,thunderRecovery} from './devara-motion.js'
+import {swingPose} from './attack-motion.js'
 import {yingClips,yingPose} from './ying-motion.js'
 import {glideAction,groundRun,runSeconds,travelPose,restClips} from './locomotion.js'
 import {divineEffects} from './divine-effects.js'
@@ -718,6 +719,18 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
           if(defeat&&elapsed>(clip.rows.length-1)/clip.rate+.35){m.visible=false;continue}
           if(pose?.weight!=null)layeredPose(m,m.clips[pose.base||'Idle'],clip,pose)
           else animate(m,clip,pose?.elapsed??elapsed,legacy||wings,!!defeat||!!(m.legacyClips&&pose))
+          if(u.swingMotion&&!pose&&!defeat&&!stunned){
+            const swing=swingPose(u,a,t,legacy)
+            if(swing){
+              m.rotation.y=swing.yaw
+              if(swing.weight){
+                const base=(legacy?m.legacyClips:m.clips)[swing.base]
+                animate(m,base,swing.elapsed,legacy||wings,false,swing.weight)
+                // Carry the hover cycle across the end of the attack lock.
+                if(swing.weight===1){m.last=swing.base;m.since=u.swingMotion.step}
+              }
+            }
+          }
           // Both follow-up clips dip Bip001 below the floor around frame 5.
           if(m.dashRoot&&a.startsWith('Spell2_1'))m.dashRoot.position.y=Math.max(.55,m.dashRoot.position.y)
           // Compress only the excess height so the apex clears the HUD.

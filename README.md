@@ -303,6 +303,8 @@ Ying, Angela, Lian Po and Devara use separate impact sounds on selected attacks 
 
 ## Current fidelity
 
+When you steer during a basic attack, the hero faces the original strike direction through melee contact or the last projectile release. The next step blends into the APK run cycle over up to 160 ms. Stopping during that transition settles into idle. The transition time is a browser estimate and leaves movement, cooldowns and damage timing unchanged. Ying uses her dedicated moving attack clips. Run `node tests/attack-motion.cjs` to compare rendered bone transforms with the supplied run clips and `node tests/ying.cjs` to check Ying.
+
 The browser uses the fourth attack animation for critical strikes by Wuyan, Lu Bu, Kaizer, Sun Bin and Cai Yan. Wuyan also uses it for her empowered hammer. Lian Po cycles three punches and uses a separate heavy animation for a critical third hit. Consort Yu fires the extra bolt from the other hand. Wang Zhaojun casts triple icicles with her fourth track. These assignments and release frames are inferred from the APK’s weapon and hand movements. Run `node tests/attack-variants.cjs` to check the clips in WebGL across desktop, portrait and landscape layouts.
 
 Floating numbers use the supplied APK’s FloatText font atlas and 16 animation tracks. Orange shows physical damage, magenta shows magic damage, white shows true damage, and green shows healing. Critical hits have larger animations. Gold payouts have separate tracks for minions, kills and assists. Turn off **Damage numbers** to hide damage and healing while keeping gold visible.
