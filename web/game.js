@@ -1279,6 +1279,12 @@ export class Match{
     if(this.portal.owner===u&&botPortal(this,u))return
     const t=this.time
     if(u.hero){
+      // The shop works during retreat and recall. Check for affordable
+      // recipe parts on a timer rather than walking the tree every frame.
+      if(!(u.nextShop>t)){
+        autoBuy(u)
+        u.nextShop=t+.5
+      }
       // A nearby jungler can secure a contested pit between team orders.
       if(u.common==='smite'&&!u.recall&&canUseCommon(this,u)){
         for(const b of this.bosses){
@@ -1306,7 +1312,6 @@ export class Match{
         this.walkTo(u,drop||home(u.team),dt)
         return
       }
-      if(u.gold>=250)autoBuy(u)
       if(u.hero.id===184&&t>u.busy&&supportTeam(this,u))return
       if(u.roam?.skill)botRoam(this,u)
     }

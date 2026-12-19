@@ -213,13 +213,16 @@ test('bots finish the same six items as the shop across every lane and Smite ove
       const u=shopper(hero)
       u.common=common
       u.gold=0
+      const plan=buildFor(hero,null,common)
       const label=[hero.name,lane,common].join(' · ')
       for(let n=0;n<180;n++){
         u.gold+=100
         autoBuy(u)
       }
-      const plan=buildFor(hero,null,common)
-      assert.deepEqual(u.bag.map(i=>items[i].id).sort(),plan.slice().sort(),label)
+      assert.deepEqual(u.bag.map(i=>items[i].id),plan,label)
+      const purchases=u.buildLog.map(row=>items[row.item].id)
+      assert.deepEqual(purchases.filter(id=>plan.includes(id)),plan,label)
+      assert.equal(u.gold,18000-plan.reduce((n,id)=>n+items[indexOf(id)].price,0),label)
       assert.equal(!!u.roam,lane==='Roaming'&&common!=='smite',label)
       const magic=hero.id===537||['Mage','Support'].includes(hero.role)
       if(common==='smite'){
@@ -229,5 +232,46 @@ test('bots finish the same six items as the shop across every lane and Smite ove
       if(magic)assert.ok(u.magic>0,label)
       else if(hero.role!=='Tank')assert.ok(u.bonus.attack>0,label)
     }
+  }
+})
+
+test('bots buy affordable components in combat and combine them while retreating',()=>{
+  const g=new Match(heroes[0])
+  const u=g.heroes[5]
+  u.hero=heroes[0]
+  u.common='flash'
+  u.bag=[1111,1411].map(indexOf)
+  u.buildStep=2
+  u.gold=300
+  g.time=12
+  g.bot(u,1/30)
+  assert.deepEqual(u.bag.map(i=>items[i].id),[1111,1411,1311])
+  assert.equal(u.gold,0)
+  assert.equal(u.buildStep,2)
+  u.gold=210
+  u.hp=1
+  g.time+=.5
+  g.bot(u,1/30)
+  assert.equal(u.buildStep,3)
+  assert.equal(u.gold,0)
+  assert.deepEqual(u.bag.map(i=>items[i].id),[1411,1122])
+  assert.deepEqual(u.buildLog.at(-1).used,[1111,1311].map(indexOf))
+})
+
+test('uneven bot income finishes every recipe with exact gold and no stranded components',()=>{
+  for(const h of heroes){
+    const u=shopper(h)
+    const plan=buildFor(h,null,u.common)
+    let remaining=plan.reduce((sum,id)=>sum+items[indexOf(id)].price,0)
+    u.gold=0
+    for(let step=0;step<220;step++){
+      const income=Math.min(remaining,[3,25,72,300,113,48,175][step%7])
+      remaining-=income
+      u.gold+=income
+      autoBuy(u)
+      assert.ok(u.bag.length<=6&&u.gold>=0)
+    }
+    assert.equal(u.gold,0,h.name)
+    assert.deepEqual(u.bag,plan.map(indexOf),h.name)
   }
 })

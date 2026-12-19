@@ -267,29 +267,6 @@ export function spentSanctuary(u){
 }
 
 export function refreshGear(u){equip(u,u.bag)}
-const plans={
-  RoamTank:[1701,1714,1411,1422,1724,1325,1333,1323,1335,1324,1341,1347,1351],
-  LianPo:[1701,1714,1411,1422,1724,1325,1333,1323,1335,1122,1328,1347,1350],
-  RoamSupport:[1701,1711,1411,1423,1747,1226,1325,1231,1232],
-  RoamPhysical:[1701,1711,1411,1422,1723,1122,1131,1132,1345,1327,1323,1335],
-  RoamMarksman:[1701,1711,1411,1425,1723,1121,1133,1123,1136,1155,1132],
-  JungleMagic:[1511,1521,1411,1531,1423,1214,1226,1224,1233,1232,1231],
-  JungleTank:[1511,1522,1411,1532,1422,1325,1331,1323,1335,1321,1333,1324,1336],
-  Jungle:[1511,1523,1411,1533,1425,1132,1136,1131,1325],
-  Support:[1211,1411,1214,1423,1226,1325,1231,1232,1222],
-  Angela:[1211,1411,1214,1423,1226,1224,1233,1232,1231,1239,1242],
-  Mage:[1211,1411,1214,1423,1226,1224,1233,1232,1231,1240],
-  Tank:[1311,1411,1325,1422,1331,1323,1335,1321,1333,1324,1336,1332],
-  Marksman:[1111,1411,1121,1425,1133,1123,1136,1126,1155,1141,1156],
-  Fighter:[1111,1411,1122,1421,1131,1124,1132,11311,1325,1323,1157],
-  Assassin:[1111,1411,1124,1425,1137,1121,1133,1134,1138,1127]
-}
-export function autoBuy(u){
-  const plan=plans[rolePlan(u.hero,u.common)]
-  u.buildStep??=0
-  if(u.buildStep<plan.length&&purchase(u,indexOf(plan[u.buildStep])))u.buildStep++
-}
-
 // Final slots only. Quick buy walks recipes using the player's current inventory.
 function rolePlan(hero,common){
   const magic=hero.id===537||hero.role==='Mage'||hero.role==='Support'
@@ -321,6 +298,33 @@ const defaults={
   Fighter:[1421,1131,11311,1132,1325,1323],
   Assassin:[1425,1137,1133,1134,1138,1127]
 }
+// Buy a starter and basic boots before completing the six items shown in
+// Team setup. Each opener feeds the first recipes in its role's plan.
+const openers={
+  RoamTank:[1701,1714,1411],LianPo:[1701,1714,1411],
+  RoamSupport:[1701,1711,1411],RoamPhysical:[1701,1711,1411],RoamMarksman:[1701,1711,1411],
+  JungleMagic:[1511,1521,1411],JungleTank:[1511,1522,1411],Jungle:[1511,1523,1411],
+  Support:[1211,1411,1214],Angela:[1211,1411,1214],Mage:[1211,1411,1214],
+  Tank:[1311,1411,1325],Marksman:[1111,1411,1121],Fighter:[1111,1411,1122],Assassin:[1111,1411,1124]
+}
+const lateUpgrades={RoamTank:1351,LianPo:1350,Angela:1242,Marksman:1156,Fighter:1157}
+const plans=Object.fromEntries(Object.entries(defaults).map(([role,ids])=>{
+  const plan=[...openers[role],...ids]
+  if(lateUpgrades[role])plan.push(lateUpgrades[role])
+  return [role,plan.map(indexOf)]
+}))
+
+export function autoBuy(u){
+  const plan=plans[rolePlan(u.hero,u.common)]
+  u.buildStep??=0
+  const i=plan[u.buildStep]
+  if(i==null)return
+  const deal=quote(u,i)
+  if(!deal.allowed)return
+  const offer=nextPurchase(u,i,deal)
+  if(offer&&purchase(u,offer.i)&&offer.i===i)u.buildStep++
+}
+
 export function buildFor(hero,builds,common){
   const ids=builds?.[hero.id]
   if(Array.isArray(ids)&&ids.length===6&&ids.every(id=>indexOf(id)>=0)
