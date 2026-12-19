@@ -12295,5 +12295,9 @@
   "crimson-defeat/Material": {
     "key": "514b6576239ccabe",
     "sha256": "d800e0851db49afa0fb027b17cc0057f67b906af9e496ac4270b8351de0a2249"
+  },
+  "117-spell3a.json": {
+    "key": "15831350275e5dfd",
+    "sha256": "7e69f22f477fcd414210d43427c2ea48f0fcb0c0c1e9aca122c619340256e1f4"
   }
 }
