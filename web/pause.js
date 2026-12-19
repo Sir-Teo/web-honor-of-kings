@@ -1,3 +1,4 @@
+import {matchKeys} from './match-keys.js'
 import {wheelSettings} from './wheel-settings.js'
 import {propose,waitToVote} from './surrender.js'
 import {xpNeeded,maxLevel} from './skill-order.js'
@@ -39,7 +40,7 @@ function skillList(g,desktop){
     detail.push(...skillDetails(p,i,g.time))
     if(p.maxMana)detail.push(h.cost[i]+' MP')
     if(rank)detail.push(g.canRecast(p,i)?'Recast':state(p.cd[i]))
-    return row(skillIcon(h,i),desktop?'QER'[i]:['I','II','III'][i],title,detail.join(' · '),text)
+    return row(skillIcon(h,i),desktop?matchKeys(g.settings).skills[i]:['I','II','III'][i],title,detail.join(' · '),text)
   })
   return [
     row(passiveIcon(h),'P',name,h.id===109?'Passive · −'+reductionPerStack(p)+' magic defense per stack':'Passive',description),
@@ -141,11 +142,12 @@ function stats(g){
 }
 
 function guide(g,desktop){
+  const keys=matchKeys(g.settings)
   const lines=desktop?[
-    ['WASD','Move'],['Right-click','Walk on the field or minimap, or chase an enemy on the field'],['Shift + right-click','Add a stop to your route'],['X','Stop and release target'],
+    [keys.move,'Move'],['Right-click','Walk on the field or minimap, or chase an enemy on the field'],['Shift + right-click','Add a stop to your route'],['X','Stop and release target'],
     ['Mouse wheel','Zoom in on the battlefield or scroll back to the full view'],
     ['Shift-click','Lock a visible enemy for basic attacks. Click again with Shift to release.'],
-    ['Left click / Space','Attack in range'],['Q / E / R',g.settings.clickCast?'Select then click the field or an enemy portrait. Hold Shift first to cast on release. Charged skills always use release.':g.settings.quickCast?'Cast on press. Hold Shift first to aim and release to cast.':'Hold to aim and release to cast'],['Right-click / Esc','Cancel aim'],
+    ['Left click / Space','Attack in range'],[keys.skills.split('').join(' / '),g.settings.clickCast?'Select then click the field or an enemy portrait. Hold Shift first to cast on release. Charged skills always use release.':g.settings.quickCast?'Cast on press. Hold Shift first to aim and release to cast.':'Hold to aim and release to cast'],['Right-click / Esc','Cancel aim'],
     ['1 / 2 / 3','Upgrade skills'],['G',g.settings.clickCast?'Select common skill and click the field to cast.':g.settings.quickCast?'Cast common skill on press. Shift + G to preview.':'Common skill'],['F / H','Recall / Recovery'],
     ['B / V','Shop / Quick buy'],['Tab','Scoreboard'],['P','Teleport when available']
   ]:[['Move',g.settings.stickMode==='follow'?'Start in the lower left and drag to steer. The joystick follows your thumb.':'Drag the left joystick'],['Attack','Hold the large attack button'],['Skills',g.settings.edgeCancel?'Drag to aim. Release outside the red ring to cancel.':'Drag to aim. Release to cast or move onto Cancel.'],['Touch skill aim','Quick needs a shorter drag. Precise gives more room to place a skill.'],['Upgrade','Tap + beside an available skill'],['Map','Hold and drag to look around']]
@@ -163,7 +165,7 @@ function guide(g,desktop){
   if(g.settings.followSkills)lines.push(['Follow skill aim','Aiming a line or area skill shifts the view toward the edge of its range.'])
   if(g.settings.autoAttack)lines.push(['Auto basic attack','Attack in range when idle. Moving, aiming, recalling or hiding in brush prevents automatic attacks.'+(desktop?' Press X to stop until you attack again.':'')])
   if(g.settings.chase&&g.settings.chase!=='off')lines.push(['Chase distance','Hold Attack to approach a nearby target. Release or steer to stop chasing.'])
-  if(g.settings.advanced)lines.push([desktop?'Z / C':'Helmet / Tower','Target minions and monsters or exposed structures. Land the last hit on a minion for 50% more gold.'])
+  if(g.settings.advanced)lines.push([desktop?keys.minion+' / C':'Helmet / Tower','Target minions and monsters or exposed structures. Land the last hit on a minion for 50% more gold.'])
   lines.push(['Objective','Stay behind your minions. Break the towers in one lane and destroy the enemy crystal.'])
   return lines.map(([key,text])=>`<div><b>${key}</b><span>${text}</span></div>`).join('')
 }
@@ -202,6 +204,7 @@ export function pauseMenu(dialog,g,desktop,{resume,again,leave,changed}){
   for(const field of fillPreferences(panel,g.settings))field.onchange=()=>{
     readPreference(field,g.settings)
     changed(field.name)
+    if(field.name==='keyboard')dialog.querySelector('.abilityList').innerHTML=skillList(g,desktop)
     dialog.querySelector('.keyList').innerHTML=guide(g,desktop)
   }
   wheelSettings(panel,g.settings,p.hero,changed)

@@ -1,3 +1,4 @@
+import {matchKeys,actionKey} from './match-keys.js'
 import {dashGuide} from './dash.js'
 import {controlLock,castLockHint} from './control.js'
 import {speaker} from './voices.js'
@@ -80,14 +81,14 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells){
     <div id="dock"><div id="castHint"></div>
     <div id="vitals"><img src="${art(pick)}" alt=""><div><strong></strong><div class="health"><span></span></div><div class="resource"><span></span></div></div></div>
     <div id="combat" class="${settings.advanced?'advanced':''}">
-      <button class="aux" id="lastHit" data-attack="minion" aria-label="Last hit" title="Z · Attack minions and monsters"></button>
+      <button class="aux" id="lastHit" data-attack="minion" aria-label="Last hit"></button>
       <button class="aux" id="attackTower" data-attack="tower" aria-label="Attack structures" title="C · Attack towers and crystal"></button>
       <button id="attack" aria-label="Attack"></button>
     ${pick.id===153?`<button id="shadow" title="T · Shadow" aria-label="Shadow" aria-keyshortcuts="T">${skillIcon(pick,3)}<span></span></button>`:''}
-    ${pick.skills.map(([name],i)=>`<div class="slot"><button class="spell s${i}" aria-label="${name}"><span></span>${skillIcon(pick,i)}<small>${'QER'[i]}</small><i></i></button>
+    ${pick.skills.map(([name],i)=>`<div class="slot"><button class="spell s${i}" aria-label="${name}"><span></span>${skillIcon(pick,i)}<small></small><i></i></button>
       <button hidden class="upgrade s${i}" aria-label="Upgrade ${name}">+</button></div>`).join('')}</div>
     <button id="common" style="--icon:url(assets/skills/common-${common}.png)" aria-label="${spell.name}" title="G · ${spell.name}">${spell.name}</button><button id="recovery" aria-label="Recovery" title="H · Recover health and mana for 5s"></button><button id="recall" aria-label="Recall"></button>
-    <div id="keys"><b>WASD</b> Move<br><span class="keyModes"><span><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu</span><span><b>Right-click</b> Cancel aim<br><b>X</b> Stop &nbsp; <b>Esc</b> Cancel</span></span><span id="cycleHint"><br><b>L</b> Cycle target</span></div>
+    <div id="keys"><b></b> Move<br><span class="keyModes"><span><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu</span><span><b>Right-click</b> Cancel aim<br><b>X</b> Stop &nbsp; <b>Esc</b> Cancel</span></span><span id="cycleHint"><br><b>L</b> Cycle target</span></div>
     </div><div id="announcement" role="status" aria-live="polite"></div><div id="status"><span></span><small id="scoreMessage" aria-live="polite" hidden></small><small id="watchInfo"></small><div><button hidden id="deathRecap">Death recap</button><button hidden id="spectate" aria-keyshortcuts="ArrowLeft ArrowRight">Watch ally</button></div></div><div id="buffs"></div>
     ${loading(g)}`
   let view,raf,paused=true,last=performance.now(),acc=0,mapOwner,joystick,pendingAttack,aimOwner,mouseAim
@@ -263,7 +264,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells){
       if(name==='sound'){soundEnabled(settings.sound);unlock()}
       if(name==='autoAttack')g.input.autoStopped=false
       if(name==='preciseAttack'&&!settings.preciseAttack&&g.input.lock?.precise)g.lockTarget(null)
-      if(name==='advanced'||name==='portraits')syncButtons()
+      if(name==='advanced'||name==='portraits'||name==='keyboard')syncButtons()
       save()
     }})
     syncResume()
@@ -580,7 +581,20 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells){
     const text=name+' · '+(reason||confirm+' to cast · Right-click to cancel')
     if(hint.textContent!==text)hint.textContent=text
   }
+  let bindings
   function syncButtons(){
+    bindings=matchKeys(settings)
+    $('#keys > b').textContent=bindings.move
+    const minion=attackButtons.minion
+    minion.dataset.key=bindings.minion
+    minion.setAttribute('aria-keyshortcuts',bindings.minion)
+    minion.title=bindings.minion+' · Attack minions and monsters'
+    skills.forEach((b,i)=>{
+      const [name,,text]=pick.skills[i],key=bindings.skills[i]
+      b.querySelector('small').textContent=key
+      b.setAttribute('aria-keyshortcuts',key)
+      b.title=key+' · '+name+' — '+text
+    })
     $('#combat').classList.toggle('advanced',settings.advanced)
     if(settings.advanced)basic.before(...auxiliary)
     else for(const b of auxiliary)b.remove()
@@ -588,7 +602,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells){
     if(!settings.portraits&&!g.input.lock?.precise)g.lockHero(null)
     portraits.update(false,null)
   }
-  const labels=new Map([[basic,'Space'],[$('#lastHit'),'Z'],[$('#attackTower'),'C'],[recall,'F'],[recovery,'H'],[commonButton,'G'],[$('#shop'),'B'],[$('#score'),'Tab'],[shadow,'T']])
+  const labels=new Map([[basic,'Space'],[$('#attackTower'),'C'],[recall,'F'],[recovery,'H'],[commonButton,'G'],[$('#shop'),'B'],[$('#score'),'Tab'],[shadow,'T']])
   for(const [button,key] of labels)if(button)button.dataset.key=key
   syncButtons()
   const attackHint='Hold left click or Space to attack · Shift-click to lock'
@@ -602,8 +616,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells){
   }):null
   recall.title='F · Recall to base'
   skills.forEach((b,i)=>{
-    const [name,,text]=pick.skills[i]
-    b.title=hotkeys[i].toUpperCase()+' · '+name+' — '+text
+    const [name]=pick.skills[i]
     upgrades[i].title=(i+1)+' · Upgrade '+name
     upgrades[i].dataset.key=i+1
   })
@@ -614,7 +627,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells){
       return
     }
     if(paused||e.metaKey||e.ctrlKey||e.altKey)return
-    const k=e.key.toLowerCase()
+    const k=actionKey(e,settings)
     if(!recapOpen()&&!e.repeat&&calls.key(k)){e.preventDefault();return}
     if(k==='k'&&!p.hp){
       if(!e.repeat)recapOpen()?resume():recapButton.click()
@@ -681,7 +694,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells){
     desktopAim(i,settings.clickCast&&desktop()&&!e.shiftKey&&!charged(i)?'click':k)
   },{signal})
   window.addEventListener('keyup',e=>{
-    const k=e.key.toLowerCase()
+    const k=actionKey(e,settings)
     allies.release(k)
     held.delete(k)
     if(paused||aimOwner!==k)return
@@ -863,10 +876,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells){
       if(suggested===i&&g.settings.auto!==false)upgrade.dataset.seconds=Math.ceil(p.autoAt-g.time)+'s'
       else if(upgrade.hasAttribute('data-seconds'))delete upgrade.dataset.seconds
       b.lastElementChild.textContent='•'.repeat(p.ranks[i])
-      const fallback=desktop()?'QER'[i]:['I','II','III'][i]
+      const fallback=desktop()?bindings.skills[i]:['I','II','III'][i]
       b.firstChild.textContent=extra?(pick.id===538?'':pick.id===142?'Stop':i===2?'Burst':'Free'):!p.ranks[i]?(g.canUpgrade(p,i)?fallback:'Lv. '+Math.max(p.level+1,p.skillOrder.indexOf(i)+1)):cd>0?cd:empty?'MP':b.children.length===4?'':fallback
       b.classList.toggle('cool',cd>0||!p.ranks[i])
-      b.classList.toggle('letter',b.firstChild.textContent==='QER'[i])
+      b.classList.toggle('letter',b.firstChild.textContent===bindings.skills[i])
     })
     if(settings.advanced){
       const target=settings.lastHitHints&&p.hp?g.auxiliaryTarget('minion'):null
@@ -988,7 +1001,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells){
     }
     if(p.oak)$('#buffs').insertAdjacentHTML('beforeend',`<span>Oak Bolt ${Math.floor(100*(g.time-p.oak.start)*p.oak.rate)}%</span>`)
     if(pick.id===105){
-      if(p.tremor)$('#buffs').insertAdjacentHTML('beforeend','<span>Tremor '+(p.tremor.stage+1)+' / 3 · '+(desktop()?'WASD':'Steer')+'</span>')
+      if(p.tremor)$('#buffs').insertAdjacentHTML('beforeend','<span>Tremor '+(p.tremor.stage+1)+' / 3 · '+(desktop()?bindings.move:'Steer')+'</span>')
       else if(p.ramHits===2)$('#buffs').insertAdjacentHTML('beforeend','<span>Heavy strike ready</span>')
     }
     if(pick.id===538){

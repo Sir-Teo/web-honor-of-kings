@@ -21,16 +21,20 @@ export const matchFields=`
       <label>Camera drag<select name="panSpeed">
         <option value="off">Off</option><option value="slow">Slow</option><option value="normal">Normal</option><option value="fast">Fast</option>
       </select></label>
+      <label>Match keyboard<select name="keyboard">
+        <option value="qwerty">QWERTY · WASD</option><option value="azerty">AZERTY · ZQSD</option>
+      </select></label>
+      <small class="chaseHelp">AZERTY uses A for the first skill and W for last hits. The number row works without Shift.</small>
       <label>Keyboard quick cast<input type="checkbox" name="quickCast"></label>
-      <small class="chaseHelp">Press Q, E, R or G to cast at the cursor. Hold Shift first to preview. Charged skills still cast on release.</small>
+      <small class="chaseHelp">Press a skill key to cast at the cursor. Hold Shift first to preview. Charged skills still cast on release.</small>
       <label>Desktop click to cast<input type="checkbox" name="clickCast"></label>
-      <small class="chaseHelp">Select a skill with Q, E, R, G or a click. Left-click to cast. Right-click to cancel. This turns off quick cast.</small>
+      <small class="chaseHelp">Select a skill by key or click. Left-click to cast. Right-click to cancel. This turns off quick cast.</small>
       <div class="wheelSettings"></div>
       <label>Drag past wheel to cancel<input type="checkbox" name="edgeCancel"></label>
       <label>Dash direction<select name="dashAim">
         <option value="target">Enemy target</option><option value="move">Movement</option>
       </select></label>
-      <small class="chaseHelp">Movement follows the joystick or WASD on tap. Aim manually to override.</small>
+      <small class="chaseHelp">Movement follows the joystick or movement keys on tap. Aim manually to override.</small>
       <label>Follow skill aim<input type="checkbox" name="followSkills"></label>
       <label>Game audio<input type="checkbox" name="sound"></label>
       <label>Hero voices<input type="checkbox" name="voices"></label>
