@@ -33,7 +33,10 @@ export function disable(g,u,v,end,key='stun'){
   }
   const before=Math.max(g.time,v.stun||0,v.silence||0)
   contribute(g,u,v,100*(end-before),'control')
-  v[key]=Math.max(v[key]||0,end)
+  if(end>(v[key]||0)){
+    v[key+'Start']=g.time
+    v[key]=end
+  }
 }
 
 export function bounty(v){

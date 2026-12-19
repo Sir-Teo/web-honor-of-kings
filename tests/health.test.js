@@ -2,7 +2,9 @@ import {visibleLoss} from '../web/health-loss.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {status,placeBars} from '../web/health.js'
+import {disable} from '../web/rewards.js'
+import {clearControl} from '../web/kits.js'
+import {status,placeBars,controlProgress} from '../web/health.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 
@@ -86,4 +88,22 @@ test('a selected target reserves space for its HP readout',()=>{
   const player={team:0},e={team:1},other={team:1}
   const [b,a]=placeBars([{u:e,x:140,y:100,width:65,selection:true},{u:other,x:140,y:80,width:65}],player,1)
   assert.ok(b.y+16<=a.y-26)
+})
+
+test('control bar follows extensions, overlapping silence and early cleanses',()=>{
+  const g=new Match(heroes[0]),u=g.player,e=g.heroes[5]
+  disable(g,e,u,2)
+  assert.equal(controlProgress(u,0),1)
+  g.time=1
+  disable(g,e,u,1.5)
+  assert.equal(controlProgress(u,1),.5)
+  disable(g,e,u,3)
+  disable(g,e,u,5,'silence')
+  assert.equal(controlProgress(u,1),1)
+  assert.equal(controlProgress(u,2),.5)
+  assert.deepEqual(status(u,3),['silence','Silenced'])
+  assert.equal(controlProgress(u,3),.5)
+  assert.equal(controlProgress(u,5),0)
+  clearControl(u)
+  assert.equal(controlProgress(u,3),0)
 })

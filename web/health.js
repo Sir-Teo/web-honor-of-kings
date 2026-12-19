@@ -28,6 +28,16 @@ export function status(u,t){
   if(u.indomitable>t)return ['controlled_immunity','Resist']
 }
 
+// The badge may change from a knock-up to a stun while movement remains
+// locked. Show that continuous lock first, then any remaining silence.
+export function controlProgress(u,t){
+  const key=u.stun>t?'stun':u.silence>t?'silence':null
+  if(!key)return 0
+  const start=u[key+'Start']
+  if(start==null||start>t)return 0
+  return (u[key]-t)/(u[key]-start)
+}
+
 function leveling(u,player,t){
   return u.team===player.team&&t-u.levelAt<1.35
 }
@@ -131,6 +141,11 @@ export async function healthBars(game){
       badge(ctx,state[0],93*k-41,-29,72,26)
       ctx.font='bold 10px HoK'
       ctx.fillText(state[1],93*k+12,-13)
+      const remaining=controlProgress(u,t)
+      if(remaining){
+        bar(ctx,'Battle_bgMp',93*k-32,-6,64,3)
+        bar(ctx,'Battle_Img_DurationTimeBar',93*k-32,-6,64*remaining,3)
+      }
     }else if(selection){
       const label=Math.ceil(u.hp)+' / '+Math.ceil(u.max)
       ctx.font='bold '+Math.max(10,20*k)+'px HoK'
