@@ -870,6 +870,8 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     const bars=[]
     const precise=game.input.precision
     const lock=game.lockedTarget()
+    const selected=precise&&!precise.pending?precise.target:lock||game.input.order?.target
+    const selection=precise&&!precise.pending?'Battle_bgHp_Select':'Battle_bgHp_Select2'
     if(precise&&!precise.pending){
       const [x,y]=screen(player),[tx,ty]=screen({x:player.x+precise.x,y:player.y+precise.y})
       ctx.save()
@@ -957,9 +959,9 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         const head=u.mechJump&&models.get(u)?.mechHead
         const rider=(u.nimbus||models.get(u)?.last==='Home_Stop')&&models.get(u)?.rider
         const height=rider?Math.max(0,rider.matrixWorld.elements[13]-1):head?Math.max(0,head.matrixWorld.elements[13]-.75):root?Math.max(0,root.position.y-1)*1.25:elevation(u,t)
-        bars.push({u,x,y:barY-height*tilt*s,width})
+        bars.push({u,x,y:barY-height*tilt*s,width,selection:u===selected&&selection})
       }
-      else drawHealth(ctx,u,x,barY,width)
+      else drawHealth(ctx,u,x,barY,width,u===selected&&selection)
       if((u.kind==='tower'||u.kind==='base')&&(u.stun>t||u.fortifiedUntil>t)){
         ctx.font='bold 12px HoK';ctx.textAlign='center';ctx.fillStyle='#a9efff'
         ctx.fillText((u.stun>t?'Disabled · '+Math.ceil(u.stun-t):'Fortified · '+Math.ceil(u.fortifiedUntil-t))+'s',x,barY-5)
@@ -1019,7 +1021,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     root.classList.toggle('crowded',crowded)
     root.classList.toggle('leaping',!!player.halberd||!!player.dianMotion&&player.action==='Spell3'||player.beam>t&&h<420)
     for(const b of sorted){
-      drawHealth(ctx,b.u,b.x,b.y,b.width)
+      drawHealth(ctx,b.u,b.x,b.y,b.width,b.selection)
       if(b.u.captivated>t&&hearts[2]?.naturalWidth){
         const size=Math.max(19,b.width*.26)
         const right=Math.max(size*1.5,Math.min(w,b.x+b.width/2))

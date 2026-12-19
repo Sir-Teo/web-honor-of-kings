@@ -1,3 +1,4 @@
+import {recordLoss} from './health-loss.js'
 import {primedAttack,rotation,inPosition,jungleThreat} from './bot-combat.js'
 import {breakStealth,traceTick,tempestBonus,damageTaken,gearHit} from './item-effects.js'
 import {defensiveActiveTick} from './defensive-actives.js'
@@ -585,7 +586,10 @@ export class Match{
     if(u.hero&&buildings(v))u.structureDamage+=dealt
     if(v.hero&&u.hero)v.taken+=dealt
     v.hp=Math.max(0,v.hp-damage)
-    if(v.hero&&dealt>0)damageTaken(this,v,u,dealt,cause)
+    if(v.hero&&dealt>0){
+      recordLoss(v,t,dealt)
+      damageTaken(this,v,u,dealt,cause)
+    }
     if((u.weapons||u.defenseItems)&&!secondary&&dealt>0)gearHit(this,u,v,cause)
     if(u.weapons&&!secondary&&dealt>0)maim(u,v,t,cause)
     if(u.magicItems&&dealt>0&&!secondary&&!buildings(v))magicHit(this,u,v,cause)

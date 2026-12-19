@@ -1,3 +1,4 @@
+import {visibleLoss} from './health-loss.js'
 import {recoveryRate} from './kits.js'
 import {lastHitDamage} from './strikes.js'
 import {maxLevel,xpNeeded} from './skill-order.js'
@@ -23,6 +24,7 @@ export function status(u,t){
   if(u.silence>t)return ['silence','Silenced']
   if(u.invulnerable>t)return ['Battle_Wudi_Tag','Immune']
   if(u.immune>t)return ['Battle_WuliMianYi_Tag','Physical']
+  if(u.shroud>t)return ['Battle_MianYiDanCi_Tag','Shroud']
   if(u.indomitable>t)return ['controlled_immunity','Resist']
 }
 
@@ -41,7 +43,7 @@ export async function healthBars(game){
     }
   }
   const [bar,badge]=await Promise.all([sheet('bars'),sheet('status')])
-  return (ctx,u,x,y,width)=>{
+  return (ctx,u,x,y,width,selection)=>{
     const t=game.time,player=game.player
     const marked=u.dagger?.until>t&&(u.dagger.owner===player||u===player)
     const timer=(left,top,w)=>bar(ctx,u.dagger.triggered?'Battle_whiteHp':'Battle_YellowShieldHp',left,top,w*(u.dagger.until-t)/3,2)
@@ -61,6 +63,7 @@ export async function healthBars(game){
         if(lethal)bar(ctx,u.boss?'Excute_nl_dragon':'Excute_nl_monster',x-width/2,y,width*u.hp/u.max,h)
         if(limit<u.max)bar(ctx,lethal?'bl_killable':'bl_killunable',Math.round(x-width/2+width*limit/u.max)-2,y-1,4,h+2)
       }
+      if(selection)bar(ctx,'Battle_Soldier_Select',x-width/2-4,y-4,width+8,h+8)
       if(marked)timer(x-width/2,y+h+1,width)
       if(u.mark)marks(ctx,u,x,y+h+2,9)
       if(u.shield>0)bar(ctx,'bl_organ_shield',x-width/2,y-3,width*Math.min(1,u.shield/u.max),3)
@@ -73,9 +76,17 @@ export async function healthBars(game){
     const color=u===player?'green':u.team===player.team?'blue':'red'
     ctx.save()
     ctx.translate(left,Math.round(y))
+    if(selection)bar(ctx,selection,-17*k,-22*k,220*k,70*k)
     bar(ctx,'Battle_bgHp',-56*k,-17*k,246*k,60*k)
     bar(ctx,'Battle_'+color+'Hp_v44',0,0,hp,16*k)
-    bar(ctx,'Battle_whiteHp',hp,0,186*k*shield/total,16*k)
+    const end=186*k*(u.hp+shield)/total
+    bar(ctx,'Battle_whiteHp',hp,0,end-hp,16*k)
+    const loss=Math.min(visibleLoss(u,t),total-u.hp-shield)
+    if(loss>0){
+      const sprite=u===player?'Battle_greenHp_deduction':u.team===player.team?'Battle_blueHp_sham':
+        loss>=u.max*.15?'Battle_redHp_deductionHigh':'Battle_redHp_deduction'
+      bar(ctx,sprite,end,0,186*k*loss/total,16*k)
+    }
     if(u.flux?.until>t&&u.flux.damage&&u.team===player.team){
       const heal=Math.min(u.max-u.hp,u.flux.damage*.25*recoveryRate(u,t))
       ctx.globalAlpha=.6
@@ -120,6 +131,12 @@ export async function healthBars(game){
       badge(ctx,state[0],93*k-41,-29,72,26)
       ctx.font='bold 10px HoK'
       ctx.fillText(state[1],93*k+12,-13)
+    }else if(selection){
+      const label=Math.ceil(u.hp)+' / '+Math.ceil(u.max)
+      ctx.font='bold '+Math.max(10,20*k)+'px HoK'
+      const w=Math.ceil(ctx.measureText(label).width)+12
+      bar(ctx,'Battle_bgHp_Value2',93*k-w/2,-26,w,16)
+      ctx.fillText(label,93*k,-14)
     }else if(leveling(u,player,t)){
       const age=t-u.levelAt
       ctx.globalAlpha=Math.min(1,(1.35-age)*3)
@@ -146,7 +163,7 @@ export function placeBars(entries,player,t){
   const placed=[]
   for(const bar of entries){
     const {u,x,y,width}=bar,k=Math.max(.32,width/186)
-    const top=status(u,t)?30:leveling(u,player,t)?38:Math.ceil(17*k)+2,bottom=Math.ceil((u.captivated>t?80:43)*k)+2
+    const top=status(u,t)?30:bar.selection?28:leveling(u,player,t)?38:Math.ceil(17*k)+2,bottom=Math.ceil((u.captivated>t?80:43)*k)+2
     const neighbors=placed.filter(b=>Math.abs(b.x-x)<246*k)
     const options=[y]
     for(const b of neighbors){

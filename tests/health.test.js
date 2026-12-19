@@ -1,3 +1,4 @@
+import {visibleLoss} from '../web/health-loss.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -50,4 +51,39 @@ test('Dian Wei breaks airborne control with a skill and still gets Rage',()=>{
   assert.equal(u.rage,2)
   assert.equal(status(u,0),undefined)
   assert.equal(u.launchedUntil,0)
+})
+
+test('loss follows actual health through shield absorption, rapid hits, healing and respawn',()=>{
+  const g=new Match(heroes[0]),u=g.player,e=g.heroes[5]
+  u.shield=150
+  g.hurt(e,u,100,false,true)
+  assert.equal(visibleLoss(u,0),0)
+  g.hurt(e,u,250,false,true)
+  assert.equal(visibleLoss(u,0),200)
+  g.time=.32
+  assert.ok(Math.abs(visibleLoss(u,g.time)-100)<.001)
+  g.hurt(e,u,80,false,true)
+  assert.ok(Math.abs(visibleLoss(u,g.time)-180)<.001)
+  assert.ok(Math.abs(visibleLoss(u,.52)-64)<.001)
+  u.hp=u.max-220
+  assert.equal(visibleLoss(u,.52),20)
+  assert.equal(visibleLoss(u,.85),0)
+  u.life++
+  assert.equal(visibleLoss(u,.52),0)
+})
+
+test('Shroud yields to stronger control states and the immune badge after blocking',()=>{
+  const u={shroud:2}
+  assert.equal(status(u,1)[1],'Shroud')
+  u.stun=1.3
+  assert.equal(status(u,1)[1],'Stunned')
+  u.invulnerable=1.8
+  assert.equal(status(u,1.4)[1],'Immune')
+  assert.equal(status(u,2),undefined)
+})
+
+test('a selected target reserves space for its HP readout',()=>{
+  const player={team:0},e={team:1},other={team:1}
+  const [b,a]=placeBars([{u:e,x:140,y:100,width:65,selection:true},{u:other,x:140,y:80,width:65}],player,1)
+  assert.ok(b.y+16<=a.y-26)
 })
