@@ -148,11 +148,14 @@ export function portalTick(g){
   u.portalUsedAt=t
   arrive(g,u,v,v)
 }
-function arrive(g,u,v,point){
+export function teleportTo(g,u,point){
   u.x=point.x;u.y=point.y;u.route=null
   if(u===g.player)g.onVoice?.('tp')
   g.effect('ring',point,point,'#a9efff',.7,3).portalArrival=true
   if(u.team===g.player.team||!g.concealed(u,g.player.team))g.notice(u.hero.name+' teleported')
+}
+function arrive(g,u,v,point){
+  teleportTo(g,u,point)
   if(u!==g.player&&v.kind!=='base'){
     u.portalRotation={lane:u.lane,until:g.time+12}
     u.camp=null

@@ -346,7 +346,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   if(g.practice)$('#training').onclick=()=>{
     pauseMatch()
-    practicePanel(dialog,g,{again,leave:()=>quit(),resume:()=>{refreshShop();resume()}})
+    practicePanel(dialog,g,{again,mini,leave:()=>quit(),resume:jumped=>{
+      if(jumped)setFreeCamera(false)
+      refreshShop();resume()
+    }})
   }
   function options(){
     pauseMatch()

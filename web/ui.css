@@ -2281,3 +2281,20 @@ dialog.touchEditor[open]{
   .layoutSliders{display:flex;gap:1em;padding:.1em 0}
   .layoutSliders label{display:flex}
 }
+
+#practiceTeleport{display:flex;align-items:center;gap:.4em;padding:.2em .65em;color:var(--gold)}
+#practiceTeleport img{border-radius:50%}
+dialog:has(.practiceMap){width:fit-content;max-height:min(96dvh,var(--safe-height));padding:.7em}
+.practiceMap{display:flex;align-items:center;gap:1em;font-size:clamp(13px,2.2dvh,17px)}
+.practiceMap div{position:relative}
+.practiceMap canvas{width:min(62vw,calc(var(--safe-height) - 56px),540px);display:block;cursor:crosshair;outline:1px solid #9ed7ff}
+.practiceMap img{position:absolute;width:14%;transform:translate(-50%,-50%)}
+.practiceMap h2{color:var(--gold)}
+.practiceMap aside{max-width:12em;display:grid;gap:1em}
+@media(pointer:coarse){.practiceMap small{display:none}}
+@media(orientation:portrait){
+ .practiceMap{flex-direction:column}
+ .practiceMap canvas{width:min(83vw,calc(var(--safe-height) - 185px),540px)}
+ .practiceMap aside{grid-template-columns:1fr auto;max-width:none;width:100%;gap:.3em}
+ .practiceMap button{grid-area:1/2/3/3}
+}

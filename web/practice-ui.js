@@ -1,7 +1,7 @@
 import {art,heroes} from './heroes.js'
-import {commonSkills} from './common.js'
+import {commonSkills,canTeleport} from './common.js'
 import {maxLevel} from './skill-order.js'
-import {practiceCommand} from './practice.js'
+import {practiceCommand,practiceTeleport} from './practice.js'
 
 export function chooseOpponent(dialog,pick,spell,launch){
   const roster=heroes
@@ -36,10 +36,55 @@ export function chooseOpponent(dialog,pick,spell,launch){
   dialog.scrollTop=0
 }
 
-export function practicePanel(dialog,g,{resume,again,leave}){
+function practiceMap(dialog,g,mini,resume,back){
+  dialog.innerHTML=`<section class="practiceMap">
+    <div>
+      <canvas tabindex="0" width="480" height="480" aria-label="Teleport destination. Move with arrow keys and press Enter."></canvas>
+      <img hidden src="assets/map-ring-yellow.png" alt="">
+    </div>
+    <aside>
+      <h2>Teleport</h2>
+      <p role="status">Choose a spot on the map.</p>
+      <small>Arrow keys to aim · Enter to go</small>
+      <button>Back</button>
+    </aside>
+  </section>`
+  const map=dialog.querySelector('canvas'),cursor=dialog.querySelector('img')
+  map.getContext('2d').drawImage(mini,0,0,map.width,map.height)
+  let x=g.player.x,y=g.player.y
+  function go(){
+    if(practiceTeleport(g,x,y))resume(true)
+    else dialog.querySelector('p').textContent='Choose open ground.'
+  }
+  map.onclick=e=>{
+    const box=map.getBoundingClientRect()
+    x=100*(e.clientX-box.left)/box.width
+    y=100*(e.clientY-box.top)/box.height
+    cursor.hidden=true
+    go()
+  }
+  map.onkeydown=e=>{
+    if(e.key==='Enter'){e.preventDefault();go();return}
+    const delta={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key]
+    if(!delta)return
+    e.preventDefault()
+    const shift=(n,d)=>Math.min(99,Math.max(1,n+d*(e.shiftKey?8:2)))
+    x=shift(x,delta[0])
+    y=shift(y,delta[1])
+    cursor.hidden=false
+    cursor.style.left=x+'%'
+    cursor.style.top=y+'%'
+  }
+  dialog.querySelector('button').onclick=back
+  dialog.scrollTop=0
+  map.focus({preventScroll:true})
+}
+
+export function practicePanel(dialog,g,actions){
+  const {resume,again,leave,mini}=actions
   const state=g.practice
   dialog.innerHTML=`<section class="practicePanel">
-    <header><img src="assets/practice-light.png" alt=""><h2>Practice</h2><small>Paused · Mid Lane</small></header>
+    <header><img src="assets/practice-light.png" alt=""><h2>Practice</h2><small>Paused</small><button id="practiceTeleport"><img src="assets/skills/common-teleport.png" alt="">Teleport</button></header>
     <div class="practiceSwitches"><button data-action="ai">Enemy AI</button><button data-action="waves">Minion waves</button></div>
     <div class="trainees">${g.heroes.map((u,i)=>`<section aria-label="${i?'Enemy':'Your hero'}">
       <div><img alt="" src="${art(u.hero)}"><div><b>${i?'Enemy':'You'} · ${u.hero.name}</b><small></small></div></div>
@@ -54,7 +99,10 @@ export function practicePanel(dialog,g,{resume,again,leave}){
   </section>`
   const panel=dialog.firstElementChild
   const sides=[...panel.querySelectorAll('.trainees section')]
+  const jump=panel.querySelector('#practiceTeleport')
   function render(){
+    jump.disabled=!canTeleport(g,g.player)
+    jump.title=jump.disabled?(g.player.hp?'Wait for actions and control effects to end':'Revive first'):''
     panel.querySelector('[data-action=ai]').setAttribute('aria-pressed',state.ai)
     panel.querySelector('[data-action=waves]').setAttribute('aria-pressed',Number.isFinite(g.wave))
     sides.forEach((side,i)=>{
@@ -70,10 +118,11 @@ export function practicePanel(dialog,g,{resume,again,leave}){
     practiceCommand(g,target?g.heroes[sides.indexOf(target)]:g.player,b.dataset.action)
     render()
   })
+  jump.onclick=()=>practiceMap(dialog,g,mini,resume,()=>practicePanel(dialog,g,actions))
   panel.querySelector('#leave').onclick=leave
   panel.querySelector('#replay').onclick=again
-  panel.querySelector('#resume').onclick=resume
+  panel.querySelector('#resume').onclick=()=>resume()
   render()
-  dialog.showModal()
+  if(!dialog.open)dialog.showModal()
   dialog.scrollTop=0
 }

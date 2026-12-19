@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {practiceCommand} from '../web/practice.js'
+import {practiceCommand,practiceTeleport} from '../web/practice.js'
 import {indexOf,purchase} from '../web/equipment.js'
 import {open} from '../web/nav.js'
 import {recordMatch} from '../web/history.js'
@@ -123,4 +123,36 @@ test('practice cannot grant proficiency, modify normal matches or accept command
   assert.equal(normal.player.gold,300)
   assert.equal(normal.player.level,1)
   assert.ok(Number.isFinite(normal.wave))
+})
+
+test('training map cancels recall and orders, keeps spell cooldown and lands beside a wall',()=>{
+  const {g,p}=setup()
+  p.common='sprint'
+  p.commonReady=90
+  p.recall=6
+  p.route=[{x:30,y:70}]
+  g.input.order={goal:{x:30,y:70}}
+  assert.ok(practiceTeleport(g,25,75))
+  assert.deepEqual([p.x,p.y,p.route,g.input.order,p.recall],[25,75,null,null,0])
+  assert.equal(p.commonReady,90)
+  assert.ok(g.fx.some(f=>f.portalArrival))
+  assert.equal(open(5,5),false)
+  assert.ok(practiceTeleport(g,5,5))
+  assert.ok(open(p.x,p.y)&&Math.hypot(p.x-5,p.y-5)<=3)
+})
+
+test('training map never bypasses casts, death, crowd control or match restrictions',()=>{
+  const {g,p}=setup()
+  const {x,y}=p
+  for(const [key,value] of Object.entries({hp:0,beam:1,stun:1,teleport:{},staffDash:{},nimbus:{},chargingAt:0})){
+    const saved=p[key]
+    p[key]=value
+    assert.equal(practiceTeleport(g,25,75),false,key)
+    p[key]=saved
+  }
+  for(const target of [[-1,20],[100,100],[NaN,10],[0,0]])assert.equal(practiceTeleport(g,...target),false)
+  assert.deepEqual([p.x,p.y],[x,y])
+  g.winner=1
+  assert.equal(practiceTeleport(g,25,75),false)
+  assert.equal(practiceTeleport(new Match(heroes[0]),25,75),false)
 })

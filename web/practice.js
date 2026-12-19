@@ -1,5 +1,8 @@
 import {refreshGear} from './equipment.js'
 import {maxLevel} from './skill-order.js'
+import {canTeleport} from './common.js'
+import {nearGround} from './nav.js'
+import {teleportTo} from './portal.js'
 import {endRecall} from './wukong.js'
 
 // Keep the actual fountain for Recall. After a defeat the opponent needs
@@ -73,5 +76,17 @@ export function practiceCommand(g,u,command){
     case 'waves':g.wave=Number.isFinite(g.wave)?Infinity:g.time;break
     default:return false
   }
+  return true
+}
+
+export function practiceTeleport(g,x,y){
+  const u=g.player
+  if(!g.practice||!canTeleport(g,u))return false
+  const dest=nearGround(x,y,3)
+  if(!dest)return false
+  endRecall(u)
+  g.input.order=g.input.bufferedAttack=null
+  u.moving=false
+  teleportTo(g,u,dest)
   return true
 }

@@ -21,6 +21,23 @@ export function travel(u,v,distance){
   }
 }
 
+// Small map targets often straddle walls. Keep exact hits on open ground,
+// otherwise snap to the nearest walkable cell within the requested radius.
+export function nearGround(x,y,radius){
+  if(!Number.isFinite(x+y)||x<0||x>=100||y<0||y>=100)return null
+  if(open(x,y))return {x,y}
+  let best=null,limit=radius*radius
+  const min=n=>Math.max(0,Math.floor((n-radius)*scale))
+  const max=n=>Math.min(side-1,Math.floor((n+radius)*scale))
+  for(let row=min(y);row<=max(y);row++)for(let col=min(x);col<=max(x);col++){
+    const cell=row*side+col
+    if(!free[cell])continue
+    const point=world(cell),d=(point.x-x)**2+(point.y-y)**2
+    if(d<=limit){best=point;limit=d}
+  }
+  return best
+}
+
 // Traverse every grid boundary. Sampling at fixed intervals can jump
 // between two diagonally touching cells separated by blocked corners.
 function clearLine(a,b){

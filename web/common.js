@@ -72,13 +72,25 @@ export function smiteTarget(g,u,aim){
   return best
 }
 
+function movingCast(u,t){
+  return u.lightningDash||u.dianMotion||u.tempestDash||u.staffDash||u.strike||u.halberd||u.vault||u.oak||u.star?.returnAt>t
+}
+
+// The training map shares Teleport's movement restrictions independently
+// of which common skill the player equipped or its cooldown.
+export function canTeleport(g,u){
+  const t=g.time
+  return g.winner===null&&u.hp>0&&!controlLock(u,t,'teleport')&&!(u.beam>t||movingCast(u,t)||
+    u.teleport||g.portal.channel?.u===u||u.busy>t||u.chargingAt!=null||
+    u.mechSpin||u.mechJump||u.claw||u.hurricane||u.hammerDash||u.quake||u.tremor||u.magma||u.rising>t||
+    u.leap||u.windup||u.flight||u.nimbus)
+}
+
 export function canUseCommon(g,u){
   const t=g.time
-  if(g.winner!==null||u.hp<=0||u.moonUntil>t||u.commonReady>t)return false
-  if(u.common==='teleport'&&(u.teleport||g.portal.channel?.u===u||u.busy>t||u.chargingAt!=null||
-    u.mechSpin||u.mechJump||u.hurricane||u.hammerDash||u.quake||u.tremor||u.magma||u.rising>t||
-    u.leap||u.windup||u.flight||u.nimbus))return false
-  if(u.lightningDash||u.dianMotion||u.tempestDash||u.staffDash||u.strike||u.halberd||u.vault||u.oak||u.star?.returnAt>t)return false
+  if(u.commonReady>t)return false
+  if(u.common==='teleport')return canTeleport(g,u)
+  if(g.winner!==null||u.hp<=0||movingCast(u,t))return false
   return !controlLock(u,t,'common')&&(u.common==='cleanse'||!(u.beam>t))
 }
 
