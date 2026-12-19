@@ -46,5 +46,9 @@ export function enemyPortraits(panel,g){
     const b=document.elementFromPoint(x,y)?.closest('#portraits button')
     return b?enemies[buttons.indexOf(b)]:null
   }
-  return {update,cycle,at}
+  function hovered(){
+    const index=buttons.findIndex(b=>!b.hidden&&b.matches(':hover'))
+    return enemies[index]??null
+  }
+  return {update,cycle,at,hovered}
 }

@@ -16,6 +16,8 @@ export const matchFields=`
       <label>Camera drag<select name="panSpeed">
         <option value="off">Off</option><option value="slow">Slow</option><option value="normal">Normal</option><option value="fast">Fast</option>
       </select></label>
+      <label>Keyboard quick cast<input type="checkbox" name="quickCast"></label>
+      <small class="chaseHelp">Press Q, E, R or G to cast at the cursor. Hold Shift first to preview. Charged skills still cast on release.</small>
       <label>Touch skill aim<select name="skillWheel">
         <option value="quick">Quick</option><option value="normal">Normal</option><option value="precise">Precise</option>
       </select></label>

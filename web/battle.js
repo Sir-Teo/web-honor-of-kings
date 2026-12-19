@@ -146,9 +146,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells){
   const allies=allyPortraits($('#allies'),g,$('#spectate'))
   const portraits=enemyPortraits($('#portraits'),g)
   let previewSlot,dragTarget=null,gesture=null
-  function releaseSkill(i,aim){
+  function releaseSkill(i,aim,target=dragTarget){
     if(i===3)g.useCommon(p,aim)
-    else g.cast(p,i,aim,dragTarget)
+    else g.cast(p,i,aim,target)
   }
   function startPreview(i){
     previewSlot=i
@@ -597,9 +597,17 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells){
     if(i<0||aimOwner!=null||!p.hp)return
     if(i<3&&!p.ranks[i]){g.upgrade(p,i);return}
     precision.yieldToSkill(attackPointers)
+    const aim=cursor()
+    const portrait=i<3&&desktop()&&!(pick.id===110&&i===2&&p.volley)?portraits.hovered():null
+    // Ying needs the full key hold to determine her dash range.
+    if(settings.quickCast&&!e.shiftKey&&!(pick.id===538&&i===1)){
+      releaseSkill(i,aim,portrait)
+      return
+    }
     aimOwner=k
+    dragTarget=portrait
     startPreview(i)
-    g.input.preview=cursor()||p.face
+    g.input.preview=aim||p.face
     casts[i].classList.add('aiming')
     castHint(i)
   },{signal})
