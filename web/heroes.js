@@ -89,6 +89,7 @@ export function basicAttacks(id){
 export const criticalClips=new Set([117,118,123,184,193])
 export function attackClips(id){
   const base=basicAttacks(id)
+  if(id===169)return [...base,'Atk2']
   if(id===105)return [...base,'Atk1_Suit','Atk_Suit']
   if(criticalClips.has(id)||id===174||id===152)return [...base,'Atk4']
   return base

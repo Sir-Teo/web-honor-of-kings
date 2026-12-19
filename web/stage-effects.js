@@ -1,3 +1,5 @@
+import {previewShots} from './shot-stage.js'
+import {previewProjectile} from './ranged-effects.js'
 import {previewSweep} from './swing-effects.js'
 import {weaponFraming,weaponPools,weaponStages} from './weapon-stage.js'
 import {fighterPools,fighterFraming,fighterStage} from './fighter-stage.js'
@@ -71,7 +73,9 @@ export function stageFraming(id,slot,t,aspect,pull,remaining,attacking){
 
 export async function stageEffects(body,id){
   if(!loaders[id])return
-  const assets=await loaders[id](body),pools=assets.pools||assets
+  const [assets,basic]=await Promise.all([loaders[id](body),previewProjectile(body,id)])
+  const pools=assets.pools||assets
+  if(basic)pools.basic=basic
   const fan=id===106&&previewFan(body,splitFan(body),pools.fan)
   const point=new T.Vector3(),rotation=new T.Quaternion()
   const bone=name=>body.getObjectByName('Bip001 '+name)
@@ -233,7 +237,13 @@ export async function stageEffects(body,id){
   const fighter=fighterPools[id]&&await fighterStage(body,id,place)
   const strike=melee[id]&&await meleeStage(body,id,place)
   return (slot,t,aspect,leftClips,camera,progress,elapsed=t,recast,attackIndex)=>{
-    if(attackIndex!=null&&(id===105||id===193))previewSweep(pools,id,attackIndex,body.suit?.visible,progress)
+    if(attackIndex!=null){
+      if(id===105||id===193)previewSweep(pools,id,attackIndex,body.suit?.visible,progress)
+      else{
+        body.getWorldQuaternion(rotation).invert().multiply(camera.quaternion)
+        previewShots(id,attackIndex,t,Math.min(1,aspect),place,rotation)
+      }
+    }
     if(fan)fan(slot===0?t:-1,aspect)
     if(ranged)ranged(slot,t,leftClips,aspect,progress)
     if(fighter)fighter(slot,t,leftClips,aspect)

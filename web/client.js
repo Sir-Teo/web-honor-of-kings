@@ -1,3 +1,4 @@
+import {shotFraming} from './shot-stage.js'
 import {matchKeys} from './match-keys.js'
 import {chooseAction} from './hero-actions.js'
 import {speaker} from './voices.js'
@@ -257,7 +258,8 @@ function draft(library=false,setup){
     const pose=resting&&variedPose(model.rest,pick.id,'Idle',now/1000)
     const whirl=pick.id===166&&skillSlot===1&&t<5
     const attacking=preview&&skillSlot==null&&attackIndex!=null
-    const framing=opening||stageFraming(pick.id,preview||whirl?skillSlot:null,t,aspect,pull,followUps?.length,attacking)||yingFraming(pose,aspect)
+    const baseFrame=opening||stageFraming(pick.id,preview||whirl?skillSlot:null,t,aspect,pull,followUps?.length,attacking)||yingFraming(pose,aspect)
+    const framing=attacking?shotFraming(pick.id,attackIndex,aspect,turn,model.scale.y,progress,baseFrame):baseFrame
     const zoom=framing?framing.zoom:1-.48*pull
     const rise=framing?framing.rise:1.6*pull
     if(camera.zoom!==zoom||camera.top!==3+rise){

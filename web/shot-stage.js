@@ -1,0 +1,85 @@
+import {launches,rightBolt} from './ranged.js'
+
+const tripleShot=(id,index)=>id===152&&index===3||id===169&&index===1
+// Prop1 settles in front of Luban at sample 6 of the 58-frame Atk3.
+const strafe=[6,58,1.32,-.36,.72]
+
+// Allow extra space when a rotated model shoots across the screen.
+export function shotFraming(id,index,aspect,turn,scale,progress,base){
+  const origins=launches[id]
+  if(!origins)return base
+  const [,,forward,side]=origins[index]||strafe
+  const reach=forward/1.25+1.95*Math.min(1,aspect)
+  const spread=tripleShot(id,index)?.37:0
+  const extent=scale*(Math.abs(Math.sin(turn))*reach+Math.abs(side)/1.25+spread+.46)
+  const fit=1.65*aspect/extent
+  const {zoom=1,rise=0}=base||{}
+  const target=Math.min(zoom,id===112?.88:1,aspect,fit)
+  const blend=Math.min(1,progress*10,(1-progress)*(id===184&&index===3?14:6))
+  const extra=blend*(1/target-1/zoom)
+  return {zoom:1/(1/zoom+extra),rise:rise+1.15*extra}
+}
+
+// Match offsets include the 1.25 battlefield scale. Shorten the flight in
+// the viewer so the shot remains visible when the model is turned sideways.
+export function previewShots(id,index,t,span,place,facing){
+  const origins=launches[id]
+  if(!origins)return
+  const triple=tripleShot(id,index)
+  const barrage=id===112&&index===2
+  function fire(origin,delay,offset,duration){
+    const [frame,,forward,side,height]=origin
+    const age=t-frame/30-delay
+    if(age<0||age>=duration)return
+    const p=age/duration,k=Math.min(1,(1-p)*4)
+    const spread=offset*(.12+.25*p)
+    const x=-side/1.25+spread,y=height/1.25+spread*.44+(1.1-height/1.25)*p*.45
+    const z=forward/1.25+p*1.95*span
+    const shot=(key,size,yaw=0)=>place(key,x,y,z,size,k,0,yaw)
+    if(id===169){
+      shot('arrows',1.45)
+      const glow=place('flares',x,y,z+.5,1,.75*k,-Math.PI/2,-Math.PI/2)
+      glow.scale.set(1.78,.24/.1,1)
+    }else if(id===152){
+      shot('bolts',triple?1.12:.94,Math.PI/2)
+    }else if(id===174){
+      const size=delay?.71:.92
+      shot('bolt',size)
+      shot('glow',size).scale.z*=1.6
+    }else if(id===142){
+      shot('balls',1.95).rotateZ(age*11)
+    }else if(id===110){
+      shot('dart',.44)
+      if(age<.23){
+        const ring=place('release',-side/1.25,height/1.25,forward/1.25,.42+age*3,1-age/.23,0)
+        ring.rotateZ(age*4)
+      }
+    }else if(id===112){
+      shot('basic',barrage?.082:.057,-Math.PI/2)
+    }else if(id===106){
+      for(const [key,size] of [['meteor',.91],['flower',.56]]){
+        const m=shot(key,size)
+        m.quaternion.copy(facing)
+        m.rotateZ(age*9)
+      }
+    }else{
+      const m=shot('basic',id===109?1.64:.68)
+      m.quaternion.copy(facing)
+      if(id===118){
+        m.scale.set(25,2.2,1)
+        m.rotateZ(.14)
+      }else{
+        m.rotateZ(id===109?.28*Math.sin(age*18):age*9)
+        m.rotateX(id===109?-Math.PI/2:Math.PI/2)
+      }
+    }
+  }
+  if(barrage){
+    for(let i=0;i<3;i++)fire(strafe,i*.15,0,.26)
+  }else if(triple){
+    for(let i=-1;i<=1;i++)fire(origins[index],0,i,id===152?.46*27/(27-i*5):.46)
+  }else{
+    fire(origins[index],0,0,id===184&&index===3?.38:.46)
+    if(id===174&&index===3)fire(rightBolt,.05,0,.46)
+  }
+}

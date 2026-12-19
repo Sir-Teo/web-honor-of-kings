@@ -1,0 +1,88 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+const names={
+  106:'meteor',109:'ms_CPgt_wlt_124',110:'110_jialouluo_spell01_yu4_Mid',
+  112:'chongjibo_van_01',118:'ms_CPgt_zy_010',142:'yanqiu_van_01',152:'fangpian_van_03',
+  169:'jian_dr_02',174:'ms_jian_zhuli_001',184:'plane_ryan_008'
+}
+async function run(){
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  try{
+    for(const [width,height,hasTouch] of [[1280,720,false],[390,844,true],[740,320,true]]){
+      const p=await browser.newPage({viewport:{width,height},hasTouch})
+      p.setDefaultTimeout(7000)
+      const errors=[]
+      p.on('pageerror',e=>errors.push(e.message))
+      p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+      const press=s=>hasTouch?p.tap(s):p.click(s)
+      await p.route('**/client.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('let t=(now-played)/1000','let t=window.sample??(now-played)/1000')
+          .replace('renderer.render(scene,camera)',`
+            renderer.render(scene,camera)
+            window.edge=name=>{
+              const point=model.position.clone()
+              let edge=0
+              for(const m of model.children.filter(m=>m.name===name&&m.visible)){
+                for(let j=0;j<m.geometry.attributes.position.count;j++){
+                  m.getVertexPosition(j,point).applyMatrix4(m.matrixWorld).project(camera)
+                  edge=Math.max(edge,Math.abs(point.x),Math.abs(point.y))
+                }
+              }
+              return edge
+            }
+            if(model.showSkill)window.state={id:pick.id,index:attacking?attackIndex:null,t,
+              names:model.children.filter(m=>m.isMesh&&!m.isSkinnedMesh&&m.visible).map(m=>m.name)}
+          `)
+        await route.fulfill({response,body})
+      })
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await press('#play')
+      const heroes=await p.evaluate(async()=>{
+        const {heroes,attackClips}=await import('./heroes.js')
+        const {launches}=await import('./ranged.js')
+        return heroes.filter(h=>launches[h.id]).map(h=>[h.name,h.id,attackClips(h.id).map((_,i)=>launches[h.id][i]?.[0]??6)])
+      })
+      assert.equal(heroes.length,10)
+      let total=0
+      for(const [hero,id,frames] of heroes){
+        await press('.roster button:has-text("'+hero+'")')
+        await p.waitForFunction(id=>window.state?.id===id,id)
+        for(const [index,frame] of frames.entries()){
+          const release=frame/30,mesh=names[id]
+          const check=async(age,count)=>{
+            await p.evaluate(t=>window.sample=t,release+age)
+            await p.waitForFunction(([i,t])=>state.index===i&&Math.abs(state.t-t)<1e-5,[index,release+age])
+            const [visible,bound]=await p.evaluate(name=>[state.names,edge(name)],mesh)
+            assert.ok(bound<=1,JSON.stringify({hero,index,age,width,bound}))
+            assert.equal(visible.filter(n=>n===mesh).length,count,JSON.stringify({hero,index,age,visible}))
+          }
+          await p.evaluate(t=>window.sample=t,release-.01)
+          if(hasTouch)await press('.stage canvas')
+          else await p.keyboard.press('Space')
+          await check(-.01,0)
+          const double=id===174&&index===3,burst=id===112&&index===2
+          if(double)await check(.02,1)
+          await check(.19,id===169&&index===1||id===152&&index===3?3:double||burst?2:1)
+          if(process.env.CAPTURE&&index===frames.length-1)await p.screenshot({path:'.work/shot-'+width+'-'+id+'.jpg'})
+          if(burst)await check(.46,1)
+          if(index===frames.length-1){
+            const box=await p.locator('.stage canvas').boundingBox()
+            const x=box.x+box.width/2,y=box.y+box.height/2
+            await p.mouse.move(x,y)
+            await p.mouse.down()
+            await p.mouse.move(x-90,y)
+            await p.mouse.up()
+            await check(.35,id===169||id===152?3:double||burst?2:1)
+          }
+          await check(id===184&&index===3?.41:.59,0)
+          total++
+        }
+      }
+      assert.deepEqual(errors,[])
+      console.log(width,height,total,'ranged attack releases and cleanup passed')
+      await p.close()
+    }
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})
