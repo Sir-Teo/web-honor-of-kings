@@ -1,6 +1,7 @@
 """Read the 5v5 scene. Resolve streamed geometry by padded size and local bounds."""
 from field import export_field,source, sources,root,out,UnityPy,MeshHandler,Image,json
 from level_grid import export_brush
+from navmesh import export_walk
 from collections import defaultdict
 from functools import lru_cache
 from struct import unpack_from
@@ -215,6 +216,7 @@ def save_terrain():
     (dest/'scene.json').write_text(json.dumps(batches,indent=2)+'\n')
     export_water()
     export_brush()
+    export_walk()
     (out/'sources.json').write_text(json.dumps(sources,indent=2)+'\n')
 
 if __name__=='__main__':

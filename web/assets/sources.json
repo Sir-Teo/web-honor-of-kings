@@ -14761,5 +14761,13 @@
   "terrain/brush.js": {
     "key": "d4926a1e86cda453",
     "sha256": "d08a8febd6c4956fb981f535cc01fec503c6adfba076158808b3feb9ee1c54f5"
+  },
+  "terrain/walk.js": {
+    "key": "be9aa14d0c4975df",
+    "sha256": "ccab6422002148266ee79be75665552a3d78845690389c52bd88b95e9a347c04"
+  },
+  "terrain/walk-variant": {
+    "key": "3ed5c6a58c2d7ace",
+    "sha256": "b18c7ca2c3b5887009a2a531109e2639c14e8d9a2237b4ed2231fb1cd2c21ab8"
   }
 }

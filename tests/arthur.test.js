@@ -128,6 +128,7 @@ test('a stun, lost vision or new life stops the charge while sidestepping evades
 
 test('an attack tapped near the end of an aimed dash carries into a single strike',()=>{
   const {g,u,v}=setup()
+  u.y=v.y=49
   v.x=58
   g.cast(u,0,{x:1,y:0})
   g.tick(.12)

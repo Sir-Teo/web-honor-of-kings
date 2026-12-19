@@ -1,87 +1,174 @@
-import {rows} from './assets/terrain/walk.js'
+import {vertices,triangles} from './assets/terrain/walk.js'
 
-const side=rows.length,scale=side/100
-const index=(x,y)=>Math.floor(y*scale)*side+Math.floor(x*scale)
-const world=i=>({x:(i%side+.5)/scale,y:(Math.floor(i/side)+.5)/scale})
-const free=Uint8Array.from(rows.join(''),c=>Number(c==='.'))
-export function open(x,y){
-  return x>=0&&y>=0&&x<100&&y<100&&free[index(x,y)]===1
+// PVP_16 uses millimetres in XZ. Positive Z points up the browser map.
+// Clip the outer fountain triangles to the playable window. The rest of
+// the field retains the original edges, including the narrow river turns.
+const points=vertices.map(([x,z])=>({x:50+x/1110,y:50-z/1110}))
+const eps=1e-8
+const cross=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x)
+const length=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y)
+const mix=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t})
+function clip(poly,distance){
+  if(poly.every(p=>distance(p)>=0))return poly
+  const result=[]
+  let a=poly.at(-1)
+  for(const b of poly){
+    const from=distance(a),to=distance(b)
+    if(from*to<0)result.push(mix(a,b,from/(from-to)))
+    if(to>=0)result.push(b)
+    a=b
+  }
+  return result
 }
 
-// Advance in sub-cell increments. Diagonal movement slides along a blocked edge.
+// Spatial buckets accelerate local steering without quantizing positions.
+const side=25,scale=side/100
+const bins=Array.from({length:side*side},()=>({faces:[],walls:[]}))
+const faces=[],walls=[]
+const cell=x=>Math.max(0,Math.min(side-1,Math.floor(x*scale)))
+function store(points,key,item){
+  const left=cell(Math.min(...points.map(p=>p.x))-eps),right=cell(Math.max(...points.map(p=>p.x))+eps)
+  const top=cell(Math.min(...points.map(p=>p.y))-eps),bottom=cell(Math.max(...points.map(p=>p.y))+eps)
+  for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++)bins[y*side+x][key].push(item)
+}
+
+function build(){
+  const edges=new Map()
+  const key=p=>Math.round(p.x*1e7)+','+Math.round(p.y*1e7)
+  for(const triangle of triangles){
+    let poly=triangle.map(i=>points[i])
+    // Nav extends past the Clash Lane bank. Its innermost terrain vertex
+    // is at (5.455, 6.922). Keep movement on the rendered side of the rim.
+    poly=clip(poly,p=>p.x+p.y-12.4)
+    for(const axis of ['x','y']){
+      poly=clip(poly,p=>p[axis])
+      poly=clip(poly,p=>99.9999-p[axis])
+    }
+    if(poly.length<3)continue
+    const center={x:0,y:0}
+    for(const p of poly){center.x+=p.x/poly.length;center.y+=p.y/poly.length}
+    const face={id:faces.length,center,poly,links:[]}
+    faces.push(face)
+    store(poly,'faces',face)
+    let a=poly.at(-1)
+    for(const b of poly){
+      const from=key(a),to=key(b)
+      const opposite=to+'/'+from,neighbor=edges.get(opposite)
+      if(neighbor){
+        edges.delete(opposite)
+        const mid=mix(a,b,.5),cost=length(center,mid)+length(neighbor.face.center,mid)
+        face.links.push({to:neighbor.face,a,b,cost})
+        neighbor.face.links.push({to:face,a:b,b:a,cost})
+      }else edges.set(from+'/'+to,{face,a,b})
+      a=b
+    }
+  }
+  for(const edge of edges.values()){
+    walls.push(edge)
+    store([edge.a,edge.b],'walls',edge)
+  }
+}
+build()
+
+function locate(x,y){
+  if(!(x>=0&&x<100&&y>=0&&y<100))return
+  const bin=bins[Math.floor(y*scale)*side+Math.floor(x*scale)]
+  outer:for(const face of bin.faces){
+    const {poly}=face
+    let a=poly.at(-1)
+    for(const b of poly){
+      if((b.x-a.x)*(y-a.y)-(b.y-a.y)*(x-a.x)<-eps)continue outer
+      a=b
+    }
+    return face
+  }
+}
+export function open(x,y){return !!locate(x,y)}
+
+// Return the first outward crossing of the segment, even if the far end
+// would already be back on walkable ground. Shared triangle edges are free.
+function crossing(p,q){
+  const left=cell(Math.min(p.x,q.x)),right=cell(Math.max(p.x,q.x))
+  const top=cell(Math.min(p.y,q.y)),bottom=cell(Math.max(p.y,q.y))
+  let hit,first=1
+  for(let row=top;row<=bottom;row++)for(let col=left;col<=right;col++){
+    for(const wall of bins[row*side+col].walls){
+      const {a,b}=wall
+      const end=cross(a,b,q)
+      if(end>=-eps)continue
+      const start=cross(a,b,p)
+      if(start < -eps||end>=start)continue
+      const t=Math.max(0,start/(start-end))
+      if(t>=first)continue
+      const x=p.x+t*(q.x-p.x)-a.x,y=p.y+t*(q.y-p.y)-a.y
+      const dx=b.x-a.x,dy=b.y-a.y,s=x*dx+y*dy
+      if(s< -eps||s>dx*dx+dy*dy+eps)continue
+      first=t
+      hit=wall
+    }
+  }
+  return hit&&{...hit,t:first}
+}
+
+export function clearLine(a,b){
+  return open(a.x,a.y)&&open(b.x,b.y)&&!crossing(a,b)
+}
+
+// Slide the unused part of the step along the sloping bank. A second
+// crossing can stop a slide in an inside corner, never carry it through.
 export function travel(u,v,distance){
-  const count=Math.ceil(distance*scale*2)
-  for(let i=0;i<count;i++){
-    const x=u.x+v.x*distance/count,y=u.y+v.y*distance/count
-    const horizontal=open(x,u.y),vertical=open(u.x,y)
-    if(horizontal&&vertical&&open(x,y)){u.x=x;u.y=y}
-    else if(horizontal&&(!vertical||Math.abs(v.x)>Math.abs(v.y)))u.x=x
-    else if(vertical)u.y=y
-    else break
+  if(!(distance>0))return
+  let dx=v.x*distance,dy=v.y*distance
+  for(let i=0;i<3&&dx*dx+dy*dy>1e-16;i++){
+    const end={x:u.x+dx,y:u.y+dy}
+    const wall=crossing(u,end)
+    if(!wall){
+      if(open(end.x,end.y)){u.x=end.x;u.y=end.y}
+      break
+    }
+    const {a,b,t}=wall
+    const f=Math.max(0,t-1e-10/Math.hypot(dx,dy))
+    u.x+=f*dx;u.y+=f*dy
+    const x=b.x-a.x,y=b.y-a.y
+    const slide=(1-t)*(x*dx+y*dy)/(x*x+y*y)
+    dx=x*slide;dy=y*slide
   }
 }
 
-// Small map targets often straddle walls. Keep exact hits on open ground,
-// otherwise snap to the nearest walkable cell within the requested radius.
 export function nearGround(x,y,radius){
   if(!Number.isFinite(x+y)||x<0||x>=100||y<0||y>=100)return null
   if(open(x,y))return {x,y}
   let best=null,limit=radius*radius
-  const min=n=>Math.max(0,Math.floor((n-radius)*scale))
-  const max=n=>Math.min(side-1,Math.floor((n+radius)*scale))
-  for(let row=min(y);row<=max(y);row++)for(let col=min(x);col<=max(x);col++){
-    const cell=row*side+col
-    if(!free[cell])continue
-    const point=world(cell),d=(point.x-x)**2+(point.y-y)**2
-    if(d<=limit){best=point;limit=d}
+  for(const {a,b} of walls){
+    const dx=b.x-a.x,dy=b.y-a.y
+    const t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy)))
+    const px=a.x+t*dx,py=a.y+t*dy,d=(px-x)**2+(py-y)**2
+    if(d<=limit){best={x:px,y:py};limit=d}
   }
   return best
 }
 
-// Traverse every grid boundary. Sampling at fixed intervals can jump
-// between two diagonally touching cells separated by blocked corners.
-export function clearLine(a,b){
-  if(!Number.isFinite(a.x+a.y+b.x+b.y)||!open(b.x,b.y))return false
-  const x=a.x*scale,y=a.y*scale
-  let col=Math.floor(x),row=Math.floor(y)
-  const endX=Math.floor(b.x*scale),endY=Math.floor(b.y*scale)
-  const sx=Math.sign(endX-col),sy=Math.sign(endY-row)
-  const dx=Math.abs(b.x*scale-x),dy=Math.abs(b.y*scale-y)
-  let tx=sx>0?col+1-x:x-col,ty=sy>0?row+1-y:y-row
-  while(col!==endX||row!==endY){
-    const crossX=col!==endX&&(row===endY||tx*dy<=ty*dx)
-    const crossY=row!==endY&&(col===endX||ty*dx<=tx*dy)
-    const cell=row*side+col
-    if(crossX&&!free[cell+sx]||crossY&&!free[cell+sy*side])return false
-    if(crossX){col+=sx;tx++}
-    if(crossY){row+=sy;ty++}
-    if(crossX&&crossY&&!free[row*side+col])return false
-  }
-  return true
-}
-
-// A* with octile distance. Reuse an indexed min-heap so a cheaper approach
-// to an open cell updates its priority without allocating duplicate entries.
-const heap=new Uint16Array(free.length),slot=new Int32Array(free.length)
-const previous=new Int32Array(free.length),cost=new Float64Array(free.length),score=new Float64Array(free.length)
-const offsets=[1,-1,side,-side,side+1,side-1,-side+1,-side-1]
+// A* over adjacent ground faces. Charge the walk through each shared edge
+// and use straight-line distance to the destination face as the lower bound.
+const heap=new Uint16Array(faces.length),slot=new Int32Array(faces.length)
+const previous=new Int32Array(faces.length),via=new Array(faces.length)
+const cost=new Float64Array(faces.length),score=new Float64Array(faces.length)
 const earlier=(a,b)=>score[a]<score[b]||score[a]===score[b]&&cost[a]>cost[b]
-function put(i,cell){heap[i]=cell;slot[cell]=i}
+function put(i,id){heap[i]=id;slot[id]=i}
 
-export function route(a,b){
-  if(!(a.x>=0&&a.x<100&&a.y>=0&&a.y<100)||!open(b.x,b.y))return []
-  const start=index(a.x,a.y),goal=index(b.x,b.y)
-  if(start===goal)return []
-  if(clearLine(a,b))return [{x:b.x,y:b.y}]
-  const gx=goal%side,gy=Math.floor(goal/side)
+function corridor(from,to){
   slot.fill(-1)
-  put(0,start)
-  cost[start]=0
+  put(0,from.id)
+  cost[from.id]=0
   let count=1
   while(count){
-    const cell=heap[0]
-    if(cell===goal)break
-    slot[cell]=-2
+    const id=heap[0]
+    if(id===to.id){
+      const path=[]
+      for(let i=id;i!==from.id;i=previous[i])path.push(via[i])
+      return path.reverse()
+    }
+    slot[id]=-2
     const last=heap[--count]
     if(count){
       let i=0
@@ -94,20 +181,15 @@ export function route(a,b){
       }
       put(i,last)
     }
-    for(const step of offsets){
-      const next=cell+step
-      if(!free[next]||slot[next]===-2)continue
-      const diagonal=Math.abs(step)!==1&&Math.abs(step)!==side
-      if(diagonal){
-        const row=Math.sign(step)*side
-        if(!free[cell+row]||!free[next-row])continue
-      }
-      const distance=cost[cell]+(diagonal?Math.SQRT2:1)
+    for(const link of faces[id].links){
+      const next=link.to.id
+      if(slot[next]===-2)continue
+      const distance=cost[id]+link.cost
       if(slot[next]>=0&&distance>=cost[next])continue
-      previous[next]=cell
+      previous[next]=id
+      via[next]=link
       cost[next]=distance
-      const dx=Math.abs(next%side-gx),dy=Math.abs(Math.floor(next/side)-gy)
-      score[next]=distance+Math.max(dx,dy)+(Math.SQRT2-1)*Math.min(dx,dy)
+      score[next]=distance+length(link.to.center,to.center)
       let i=slot[next]<0?count++:slot[next]
       while(i>0){
         const parent=(i-1)>>1
@@ -118,24 +200,51 @@ export function route(a,b){
       put(i,next)
     }
   }
-  if(!count)return []
-  // Turn the cell chain into straight, walkable legs. The minimap draws
-  // these same bends, with the nearest waypoint at the end of the array.
-  let n=0
-  for(let c=goal;c!==start;c=previous[c])heap[n++]=c
-  const path=[]
-  let anchor=a,last=a
-  for(let i=n-1;i>=0;i--){
-    const point=i?world(heap[i]):{x:b.x,y:b.y}
-    if(!clearLine(anchor,point)){
-      path.push(last)
-      anchor=last
-    }
-    last=point
-  }
-  path.push(last)
-  return path.reverse()
 }
+
+// Pull a taut route through the shared edges. Narrow the funnel until
+// one side crosses the other, then turn at the last visible corner.
+function pull(start,goal,path){
+  const portals=path.map(({a,b})=>{
+    const inset=Math.min(.25,.025/length(a,b))
+    return [mix(a,b,inset),mix(b,a,inset)]
+  })
+  portals.push([goal,goal])
+  const result=[]
+  let apex=start,left=start,right=start,li=-1,ri=-1
+  for(let i=0;i<portals.length;i++){
+    const [r,l]=portals[i]
+    if(cross(apex,right,r)>=0){
+      if(apex===right||cross(apex,left,r)<0){
+        right=r;ri=i
+      }else{
+        result.push(left)
+        apex=right=left;i=li
+        continue
+      }
+    }
+    if(cross(apex,left,l)<=0){
+      if(apex===left||cross(apex,right,l)>0){
+        left=l;li=i
+      }else{
+        result.push(right)
+        apex=left=right;i=ri
+      }
+    }
+  }
+  if(result.at(-1)!==goal)result.push(goal)
+  return result.reverse()
+}
+
+export function route(a,b){
+  const from=locate(a.x,a.y),to=locate(b.x,b.y)
+  if(!from||!to)return []
+  const goal={x:b.x,y:b.y}
+  if(from===to||!crossing(a,b))return [goal]
+  const path=corridor(from,to)
+  return path?pull(a,goal,path):[]
+}
+
 export function waypoint(u,goal){
   if(u.skyLanding)return goal
   if(clearLine(u,goal)){u.route=null;return goal}

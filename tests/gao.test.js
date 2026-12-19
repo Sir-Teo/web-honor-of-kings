@@ -79,16 +79,16 @@ test('Purify clears Sling slow, follow-up stun and pending detonation',()=>{
 test('Strike stops at the previewed terrain edge and only damages targets along that path',()=>{
   const {g,u,a,b,advance}=scene()
   u.x=48
-  a.x=56
+  a.x=55.75
   b.x=56.75
   const hits=[]
   g.hurt=(_,target)=>hits.push(target.x)
   const path=strikePath(u,east,9)
-  assert.equal(path.left,8.375)
+  assert.equal(path.left,7.875)
   g.cast(u,2,east)
   advance(14)
-  assert.equal(u.x,56.375)
-  assert.deepEqual(hits,[56])
+  assert.equal(u.x,55.875)
+  assert.deepEqual(hits,[55.75])
   const trail=g.fx.find(f=>f.gao==='strike')
   assert.deepEqual(trail.p,{x:48,y:50})
   assert.deepEqual(trail.end,{x:u.x,y:u.y})

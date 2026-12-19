@@ -1,13 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {open,travel,waypoint} from '../web/nav.js'
+import {open,travel,waypoint,clearLine} from '../web/nav.js'
 import {Match,lanes,unit,dist} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 
 test('jungle wall blocks normal movement while a bot can walk around it',()=>{
   const u={x:6,y:40},goal={x:16,y:40}
   travel(u,{x:1,y:0},10)
-  assert.ok(u.x<10&&open(u.x,u.y))
+  assert.ok(Math.abs(u.x-(50-44350/1110))<1e-7&&open(u.x,u.y))
   for(let i=0;i<250&&dist(u,goal)>.5;i++){
     const to=waypoint(u,goal)
     travel(u,unit(to.x-u.x,to.y-u.y),.16)
@@ -92,8 +92,11 @@ test('queued stops route around jungle walls in order and can be replaced or can
 test('a map order cannot cut through the diagonal gap near Fire Beak',()=>{
   const g=new Match(heroes[0]),p=g.player,goal={x:47,y:95}
   Object.assign(p,{x:74,y:52})
-  assert.ok(open(65.75,75.25)&&open(65.25,75.75))
-  assert.ok(!open(65.25,75.25)&&!open(65.75,75.75))
+  const north={x:65.5,y:73},south={x:65.5,y:78}
+  assert.ok(open(north.x,north.y)&&open(south.x,south.y))
+  assert.ok(!open(65.75,75.25)&&!open(65.25,75.75))
+  assert.equal(clearLine(north,south),false)
+  assert.equal(clearLine(p,goal),false)
   g.order(goal)
   for(let i=0;i<600&&g.input.order;i++)g.followOrder(1/30)
   assert.equal(g.input.order,null)

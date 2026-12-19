@@ -34,6 +34,7 @@ test('Wukong closes a gap before spending his slam, then uses staff attacks betw
 
 test('Luban pushes a diver back and fires Suppressive Fire before the next skill',()=>{
   const {g,u,e,act}=duel(112)
+  u.y=e.y=53
   act()
   assert.ok(e.x>56&&u.barrage)
   assert.equal(g.rockets.length,1)

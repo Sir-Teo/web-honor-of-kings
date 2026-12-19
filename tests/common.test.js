@@ -235,7 +235,7 @@ test('Execute does not advertise a kill through fog, immunity, silence, cooldown
 })
 
 test('Flash previews clear thin walls, stop short of thick walls and reject blocked landings',()=>{
-  for(const [x,y,expected] of [[32,35,37],[44,35,48.75],[41,38,46],[49,36,null]]){
+  for(const [x,y,expected] of [[32,35,37],[41,38,44],[43.75,37,48.75],[49.5,36,null]]){
     const g=new Match(heroes[0]),p=g.player
     Object.assign(p,{x,y,face:{x:1,y:0}})
     assert.ok(open(x,y))

@@ -107,6 +107,7 @@ test('each extra form and attack is bound to the corresponding APK skeleton',()=
 
 test('Thunderblaze hits each unit once during travel and keeps its full shield',()=>{
   const {g,p,e}=duel(537)
+  p.y=e.y=49
   p.ranks[0]=6;p.magic=100;p.bonus={health:1000}
   const hits=[]
   g.hurt=(_,target,power,magic)=>hits.push([target.x,power,magic])

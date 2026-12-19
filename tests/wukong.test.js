@@ -139,7 +139,8 @@ test('Nimbus travels to the fountain with a second press and preserves a late re
 })
 test('Interrupting Nimbus over blocked terrain lands on the last open ground',()=>{
   const {g,u,v}=setup()
-  Object.assign(u,{x:84,y:24})
+  Object.assign(u,{x:84,y:23})
+  assert.ok(open(u.x,u.y))
   g.toggleRecall(u);g.toggleRecall(u)
   for(let i=0;i<150&&u.nimbus&&open(u.x,u.y);i++)g.tick(1/60)
   assert.ok(u.nimbus&&!open(u.x,u.y))
@@ -217,11 +218,12 @@ test('vault previews identify the first visible contact and match landings again
 test('hidden enemies do not leak into vault previews but can intercept the released dash',async()=>{
   const {vaultPath}=await import('../web/wukong.js')
   const {g,u,v}=setup()
+  u.y=v.y=49
   v.hiddenUntil=5
   assert.ok(g.concealed(v,u.team))
   const path=vaultPath(g,u,east)
   assert.equal(path.victim,undefined)
-  assert.deepEqual(path.end,{x:56,y:50})
+  assert.deepEqual(path.end,{x:56,y:49})
   g.cast(u,1,east)
   assert.ok(u.leap&&u.x<54&&v.hp<9000)
 })

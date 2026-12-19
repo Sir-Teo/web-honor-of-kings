@@ -118,12 +118,12 @@ test('An enemy fighting in fog does not trigger a rally without vision',()=>{
 test('both junglers escape boss slams through walkable ground and stay outside until impact',()=>{
   for(const id of ['overlord','tyrant','storm'])for(const hz of [15,30,60]){
     let tried=0
-    for(let i=0;i<12;i++){
+    for(let i=0;i<24;i++){
       const g=new Match(heroes[0]),b=g.units.find(u=>u.buff===id)
       const u=g.heroes.find(h=>h.team===i%2&&h.hero.lane==='Jungle')
       g.time=b.deadUntil
       riverPhase(g);riverTick(g,b,0);g.time+=4
-      const x=b.x+4*Math.cos(i*Math.PI/6),y=b.y+4*Math.sin(i*Math.PI/6)
+      const x=b.x+4*Math.cos(i*Math.PI/12),y=b.y+4*Math.sin(i*Math.PI/12)
       if(!open(x,y))continue
       tried++
       Object.assign(u,{x,y,camp:b})

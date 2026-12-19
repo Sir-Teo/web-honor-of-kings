@@ -107,18 +107,18 @@ async function run(){
         for(const [type,dx] of [['touchStart',0],['touchMove',42]]){
           await client.send('Input.dispatchTouchEvent',{type,touchPoints:[{x:x+dx,y}]})
         }
-        await p.waitForFunction(()=>window.previewReach===8.375)
+        await p.waitForFunction(()=>window.previewReach===7.875)
         await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
       }else{
         await p.keyboard.down('r')
-        await p.waitForFunction(()=>window.previewReach===8.375)
+        await p.waitForFunction(()=>window.previewReach===7.875)
         await p.keyboard.up('r')
       }
       await p.waitForFunction(()=>window.freeze&&shown('ms_CPgt_wlt_104'))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/gao'+width+'strike.jpg'})
       await resume(null)
       await p.waitForFunction(()=>!game.player.strike&&shown('daoguang_wjf_lanlingwang_03'))
-      assert.ok(await p.evaluate(()=>Math.abs(game.player.x-56.375)<.001))
+      assert.ok(await p.evaluate(()=>Math.abs(game.player.x-55.875)<.001))
       await p.waitForFunction(()=>!shown('ms_CPgt_wlt_104')&&!shown('daoguang_wjf_lanlingwang_03'))
       assert.deepEqual(errors,[])
       await p.close()

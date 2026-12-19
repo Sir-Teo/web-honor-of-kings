@@ -31,7 +31,8 @@ test('stride follows walking speed across slows, haste and frame rates',()=>{
 
 test('sliding tracks the wall and stops at contact without rotating skill aim',()=>{
   const u=new Match(heroes[0]).player
-  travel(u,east,100)
+  Object.assign(u,{x:6,y:40})
+  travel(u,east,10)
   assert.ok(open(u.x,u.y))
   while(open(u.x+.01,u.y))walkGround(u,east,.01)
   const start=runSeconds(u)

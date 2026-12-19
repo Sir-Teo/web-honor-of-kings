@@ -65,7 +65,11 @@ async function main(){
         stick.x-=25
         await touch('touchMove',stick)
         await touch('touchStart',stick,skill)
-        await p.waitForFunction(()=>game.input.dashPath?.end.x===44)
+        // A westward vault stops on the sloped river bank before x=44.
+        await p.waitForFunction(()=>{
+          const end=game.input.dashPath?.end
+          return end&&Math.hypot(end.x-44.126,end.y-49.990)<.01
+        })
         await touch('touchMove',stick,{...skill,x:skill.x+33})
         release=()=>touch('touchEnd')
       }else{

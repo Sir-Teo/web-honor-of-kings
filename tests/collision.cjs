@@ -51,11 +51,11 @@ async function main(){
       }
       await p.waitForFunction(()=>window.warned&&game.input.collision?.x>47.99)
       const before=await p.evaluate(()=>game.input.dashPath.end)
-      assert.ok(before.x<47)
+      assert.ok(Math.hypot(before.x-47.348,before.y-41.662)<.03,JSON.stringify(before))
       if(!hasTouch)assert.match(await p.innerText('#castHint'),/Short landing/)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/collision'+width+'.jpg'})
       await release()
-      await p.waitForFunction(()=>!game.input.collision&&game.player.cd[0]>0)
+      await p.waitForFunction(()=>!game.input.collision&&!game.player.chargeDash&&game.player.cd[0]>0)
       const after=await p.evaluate(()=>({x:game.player.x,y:game.player.y}))
       assert.ok(Math.hypot(before.x-after.x,before.y-after.y)<.01)
       assert.deepEqual(errors,[])

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {rows} from '../web/assets/terrain/walk.js'
+import {open} from '../web/nav.js'
 
 test('the packed APK ground covers the navigation grid with continuous projected UVs',()=>{
   const batches=JSON.parse(readFileSync('web/assets/terrain/scene.json'))
@@ -10,7 +10,7 @@ test('the packed APK ground covers the navigation grid with continuous projected
   assert.equal(key,'ground')
   assert.equal(count,3304)
   assert.equal(indices,10239)
-  const size=rows.length,covered=new Uint8Array(size*size)
+  const size=200,covered=new Uint8Array(size*size)
   let offset=0
   function cover({count,indices,key}){
     const points=Array.from({length:count},(_,i)=>{
@@ -40,7 +40,7 @@ test('the packed APK ground covers the navigation grid with continuous projected
     offset+=batch.count*10+batch.indices*2
   }
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-    if(rows[y][x]==='.')assert.ok(covered[y*size+x],`missing terrain at cell ${x},${y}`)
+    if(open((x+.5)/2,(y+.5)/2))assert.ok(covered[y*size+x],`missing terrain at cell ${x},${y}`)
   }
 })
 

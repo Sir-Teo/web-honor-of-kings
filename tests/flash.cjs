@@ -17,7 +17,7 @@ async function run(){
           if(!this.time){
             window.game=this
             this.wave=Infinity;this.bot=()=>{}
-            Object.assign(this.player,{x:44,y:35,face:{x:1,y:0}})
+            Object.assign(this.player,{x:44.25,y:35,face:{x:1,y:0}})
           }
           const blink=this.fx.find(f=>f.kind==='flash')
           if(!blink||this.time-blink.start<window.hold)tick.call(this,dt)
@@ -52,13 +52,13 @@ async function run(){
       else await p.keyboard.up('g')
       await p.waitForFunction(()=>window.lit===game.time&&game.time-game.fx.find(f=>f.kind==='flash').start>=hold)
       const anchors=await p.evaluate(()=>game.fx.filter(f=>f.kind==='flash').map(f=>f.p.x))
-      assert.deepEqual(anchors,[44,48.75])
-      assert.equal(await p.evaluate(()=>game.player.x),48.75)
+      assert.deepEqual(anchors,[44.25,49])
+      assert.equal(await p.evaluate(()=>game.player.x),49)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/flash'+width+'.jpg'})
       await p.evaluate(()=>window.hold=Infinity)
       await p.waitForFunction(()=>!game.fx.some(f=>f.kind==='flash'))
       await p.evaluate(()=>{
-        Object.assign(game.player,{x:49,y:36,face:{x:1,y:0},commonReady:0})
+        Object.assign(game.player,{x:49.5,y:36,face:{x:1,y:0},commonReady:0})
         window.marker=null;window.reach=null
       })
       await p.waitForTimeout(250)
@@ -74,7 +74,7 @@ async function run(){
         await p.keyboard.up('g')
       }
       await p.waitForFunction(()=>game.message==='No room to Flash')
-      assert.deepEqual(await p.evaluate(()=>[game.player.x,game.player.commonReady]),[49,0])
+      assert.deepEqual(await p.evaluate(()=>[game.player.x,game.player.commonReady]),[49.5,0])
       assert.deepEqual(errors,[])
       console.log(width,height,'Flash marker, landing, light anchors and fade OK')
       await p.close()

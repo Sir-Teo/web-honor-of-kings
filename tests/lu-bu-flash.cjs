@@ -19,8 +19,8 @@ async function run(){
         Match.prototype.tick=function(dt){
           if(!this.time){
             window.game=this
-            Object.assign(this.player,{x:44,y:35})
-            Object.assign(this.heroes[1],{x:48.75,y:30,revealed:100})
+            Object.assign(this.player,{x:44.25,y:35})
+            Object.assign(this.heroes[1],{x:49,y:30,revealed:100})
           }
           // Leave the cast clock at mid-swing while the second input is held.
           if(!this.player.halberdSlash||this.player.halberdSlash.at-this.time>.3||this.player.commonReady)tick.call(this,dt)
@@ -71,7 +71,7 @@ async function run(){
       else await page.keyboard.up('g')
       await page.waitForFunction(()=>game.player.commonReady>0&&!game.player.halberdSlash)
       assert.deepEqual(await page.evaluate(()=>[game.player.x,game.player.y,game.player.enchant>game.time,
-        game.heroes[1].hp<game.heroes[1].max,game.input.preview]),[48.75,35,true,true,null])
+        game.heroes[1].hp<game.heroes[1].max,game.input.preview]),[49,35,true,true,null])
       assert.deepEqual(errors,[])
       console.log(width,height,'Flash preview and committed sweep match at the wall')
       await page.close()
