@@ -1,3 +1,4 @@
+import {chooseAction} from './hero-actions.js'
 import {speaker} from './voices.js'
 import {previewRecast,weaponDuration} from './weapon-stage.js'
 import {beamSegment} from './ranged-stage.js'
@@ -45,7 +46,7 @@ function draft(library=false,setup){
   root.className='draft'
   root.innerHTML=`<header><button class="back">‹ Lobby</button><button class="browse" aria-haspopup="dialog" aria-label="Browse heroes by lane" aria-keyshortcuts="/" title="Browse heroes (/)">${library?'Heroes':'Hero Selection'} ▾</button><section class="heroTools"><button class="heart" aria-keyshortcuts="F"></button><button class="help" aria-label="Controls">?</button></section></header>
   <div class="stage" role="button" tabindex="0" aria-keyshortcuts="Space" aria-label="Preview basic attack" title="Tap to attack · Drag to rotate"></div>
-  <div class="draftSetup"><button id="loadoutPick" aria-keyshortcuts="B" aria-haspopup="dialog" title="Loadouts (B)"></button>${library?'<button id="heroStats" aria-haspopup="dialog" aria-keyshortcuts="S" title="Attributes (S)"><img src="assets/stats.png" alt="">Attributes</button>':'<button id="commonPick" aria-haspopup="dialog" aria-keyshortcuts="G" title="Common skills (G)"></button>'}<button id="arcanaPick" aria-haspopup="dialog" aria-keyshortcuts="A" title="Arcana (A)"><img src="assets/arcana-slot.png" alt="">Arcana</button></div><aside class="team"></aside><section class="bio"></section>
+  <div class="draftSetup"><button id="heroActions" aria-keyshortcuts="V" aria-haspopup="dialog" title="Hero actions (V)" hidden>Actions ▾</button><button id="loadoutPick" aria-keyshortcuts="B" aria-haspopup="dialog" title="Loadouts (B)"></button>${library?'<button id="heroStats" aria-haspopup="dialog" aria-keyshortcuts="S" title="Attributes (S)"><img src="assets/stats.png" alt="">Attributes</button>':'<button id="commonPick" aria-haspopup="dialog" aria-keyshortcuts="G" title="Common skills (G)"></button>'}<button id="arcanaPick" aria-haspopup="dialog" aria-keyshortcuts="A" title="Arcana (A)"><img src="assets/arcana-slot.png" alt="">Arcana</button></div><aside class="team"></aside><section class="bio"></section>
   <footer><nav class="roster">${heroes.map(h=>`<button><img src="${art(h)}"><span>${h.name}</span></button>`).join('')}</nav>
   <div class="confirm"><button class="gold">${library?'Select hero':'Confirm'}</button><small>5v5 · Battle against AI</small></div></footer>`
   root.querySelector('.help').onclick=help
@@ -115,6 +116,7 @@ function draft(library=false,setup){
       if(k==='/'){e.preventDefault();browse(true);return}
       if(k==='d')bio.querySelector('#skillDetails').click()
       if(k==='f')favorite.click()
+      if(k==='v'&&!actions.hidden)actions.click()
       if(k==='b')loadoutPick.click()
       if(k==='g')commonPick?.click()
       if(k==='h')root.querySelector('.ally')?.click()
@@ -172,6 +174,21 @@ function draft(library=false,setup){
   }
   const observer=new ResizeObserver(resize)
   observer.observe(stage)
+  const actions=root.querySelector('#heroActions')
+  actions.onclick=()=>chooseAction(dialog,pick,async action=>{
+    stage.focus({preventScroll:true})
+    if(action==='Attack')return previewAttack()
+    const token=++request
+    entrance?.reset();entrance=null
+    preview=followUps=skillSlot=recast=null
+    shadowAt=armorAt=Infinity
+    stopSounds()
+    if(action==='Idle')return
+    const clip=await motion(pick.id,action).catch(()=>null)
+    if(!clip||token!==request||!model||!stage.isConnected)return
+    entrance=entrancePose(model,pick.id,clip,performance.now(),action)
+    entrance.manual=true
+  })
   let press,combo=0,request=0
   let recast,skillStart=0,skillSlot=null,legacyPreview=false
   const formActive=id=>pick.id===id&&performance.now()>=armorAt&&performance.now()<armorAt+8000
@@ -221,7 +238,7 @@ function draft(library=false,setup){
     const windup=pick.id===114&&preview&&followUps?.length===1
     const pull=jump?Math.min(1,Math.max(0,(1.2-t)*2)):windup?Math.min(1,Math.max(0,t*2-1.6)):0
     const aspect=camera.right/1.65
-    const opening=entrance&&!preview&&!reduced.matches&&entrance.frame(now,aspect)
+    const opening=entrance&&!preview&&(entrance.manual||!reduced.matches)&&entrance.frame(now,aspect)
     if(entrance&&!opening){
       entrance.reset()
       entrance=null
@@ -342,6 +359,7 @@ function draft(library=false,setup){
       }
     })
     releaseHero()
+    actions.hidden=true
     const portrait=cardArt(h)
     stage.setAttribute('aria-busy',!!renderer)
     stage.innerHTML=`<img class="${portrait?'':'avatar'}" src="${portrait||art(h)}" alt="${h.name}">`
@@ -362,6 +380,7 @@ function draft(library=false,setup){
       scene.add(model)
       stageEffects(body,h.id).then(draw=>{body.showSkill=draw}).catch(console.warn)
       stage.replaceChildren(renderer.domElement)
+      actions.hidden=false
       stage.setAttribute('aria-busy','false')
       if(show)show.then(entry=>{
         if(entry&&revision===token&&request===selection&&!reduced.matches)

@@ -1623,3 +1623,18 @@ dialog.shopPresets{width:min(630px,95vw);padding:0;font-size:clamp(12px,1.6vw,16
   .liveSettings .wheelSettings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.6em}
   .liveSettings .aimSample{grid-column:1/-1}
 }
+
+.draftSetup #heroActions{position:absolute;bottom:calc(100% + .6em);left:0;color:var(--gold);padding:.4em .65em;min-height:2.4em}
+@media(orientation:portrait){
+  .draftSetup #heroActions{position:static;order:3;min-height:2.9em}
+}
+dialog:has(.actionPicker){padding:0;width:min(480px,94vw)}
+.actionPicker header{display:flex;gap:.7em;align-items:center;background:#07172899;padding:.75em}
+.actionPicker h2,.actionPicker button{margin:0}
+.actionPicker h2{font-size:1.12em}
+.actionPicker header img{width:2.8em;aspect-ratio:1;object-fit:cover;object-position:50% 20%;border-radius:50%;border:1px solid var(--gold)}
+.actionPicker header button{margin-left:auto;font-size:1.5em;background:none;border:0;padding:.15em .4em}
+.actionPicker>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55em;padding:.8em}
+.actionPicker>div button{display:flex;align-items:center;text-align:left;gap:.6em;padding:.7em .5em;min-height:3em}
+.actionPicker small{color:var(--gold);border:1px solid #edd09080;border-radius:.25em;padding:.1em .35em}
+@media(max-height:400px),(max-width:420px){.actionPicker{font-size:13px}}
