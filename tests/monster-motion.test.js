@@ -233,3 +233,27 @@ test('buff crystals use opposing APK rotations, separate materials and ground pl
     }
   }
 })
+
+test('crystal highlights retain the APK material settings and identify substitute masks',()=>{
+  const buffs=asset('golem-buffs'),sources=asset('sources')
+  for(const [key,velocity,offset,gain,threshold] of [
+    ['azure',[-1,2.5,-1,-5],[.7,.2],1.2,.1],
+    ['crimson',[1,-2,-1,-5],[.7,0],2,.27]
+  ]){
+    const {highlight:h,index,name}=buffs[key]
+    assert.equal(h.name,name.replace(/001$/,'002'))
+    assert.equal(h.index.length,index.length)
+    assert.deepEqual(h.speed,velocity)
+    assert.deepEqual(h.offset,offset)
+    assert.ok(Math.abs(h.gain-gain)<1e-6)
+    assert.ok(Math.abs(h.threshold-threshold)<1e-6)
+    assert.equal(h.width,1.5)
+    for(const type of ['Mesh','Material','Texture2D','DissolveTex','prefab'])assert.ok(sources[key+'-highlight/'+type].sha256)
+  }
+  for(const [name,size] of [['noise',128],['line',64]]){
+    const file='golem-'+name+'.png'
+    assert.equal(sources[file].match,'substitute')
+    const png=readFileSync(new URL('../web/assets/'+file,import.meta.url))
+    assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[size,size])
+  }
+})

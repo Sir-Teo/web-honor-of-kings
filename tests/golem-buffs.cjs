@@ -7,6 +7,8 @@ async function run(){
       const touch=width<1000,p=await browser.newPage({viewport:{width,height},hasTouch:touch})
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
+      p.on('console',msg=>{if(msg.text().includes('Shader Error'))errors.push(msg.text())})
+      if(width===740)await p.route('**/golem-noise.png',route=>route.abort())
       p.setDefaultTimeout(9000)
       const press=s=>touch?p.tap(s):p.click(s)
       if(width===320)await p.route('**/azure-crystals.png',route=>route.abort())
@@ -28,8 +30,19 @@ async function run(){
       const frame=async t=>{
         await p.evaluate(t=>game.time=t,t)
         await p.waitForFunction(t=>frameAt===t,t)
-        return p.evaluate(()=>stage.children.filter(m=>m.visible&&/^MS_(blue|red)longbuff/.test(m.name))
-          .map(m=>({name:m.name,x:m.position.x,z:m.position.z,q:m.quaternion.toArray()})))
+        const meshes=await p.evaluate(()=>stage.children.filter(m=>m.visible&&/^MS_(blue|red)longbuff/.test(m.name))
+          .map(m=>({name:m.name,x:m.position.x,z:m.position.z,q:m.quaternion.toArray(),
+            scale:m.scale.toArray(),uv:m.material.map.offset.toArray(),mask:m.material.alphaMap?.offset.toArray()})))
+        const bases=meshes.filter(m=>m.name.endsWith('001'))
+        const layers=meshes.filter(m=>m.name.endsWith('002'))
+        assert.equal(layers.length,width===740?0:bases.length)
+        for(const layer of layers){
+          const base=bases.find(m=>m.name.slice(0,-1)===layer.name.slice(0,-1)&&m.x===layer.x&&m.z===layer.z)
+          assert.deepEqual(layer.q,base.q)
+          assert.deepEqual(layer.scale,base.scale)
+          base.scroll=[layer.uv,layer.mask]
+        }
+        return bases
       }
       await p.evaluate(()=>{
         Object.assign(game.player,{x:50,y:50,azure:140,crimson:140})
@@ -50,6 +63,7 @@ async function run(){
       const next=await frame(75)
       for(const [i,mesh] of next.entries()){
         assert.notDeepEqual(mesh.q,first[i].q)
+        if(width!==740)for(const j of [0,1])assert.notDeepEqual(mesh.scroll[j],first[i].scroll[j])
         assert.equal(mesh.x,50)
         assert.equal(mesh.z,50)
       }
