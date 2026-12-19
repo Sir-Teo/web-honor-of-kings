@@ -44,6 +44,16 @@ export function advanceHalberd(u,t){
 const extraHealth=u=>u.bonus?.health||0
 export const arenaDefense=(u,t)=>u.arena?.until>t&&Math.hypot(u.x-u.arena.center.x,u.y-u.arena.center.y)<=6?u.arena.defense:0
 export const basicRecovery=u=>80+80*(u.level-1)/14+.013*extraHealth(u)
+export const sweepHealing=(u,rank,leap=false)=>130+(leap?65:26)*rank+.025*extraHealth(u)
+export const ringDefense=rank=>150+75*rank
+export const soulSlow=rank=>.15+.03*rank
+export const shieldPerSoul=(u,rank)=>350+70*rank+.07*extraHealth(u)
+export const soulDuration=5
+export const soulActive=(u,t)=>u.shield>0&&u.shieldUntil===u.soulUntil&&u.soulUntil>t
+export const soulConversion=u=>{
+  const cost=u.shield*.25
+  return {cost,heal:cost*.5}
+}
 
 export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,color}){
   const t=g.time,rank=u.ranks[i]-1
@@ -58,7 +68,7 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
     if(targets.some(e=>e.hero&&!(e.invulnerable>g.time)))u.enchant=g.time+8
     else if(!leap)u.enchant=0
     const damage=leap?leapDamage(rank,bonus):slashDamage(rank,bonus)
-    const heal=130+(leap?65:26)*rank+.025*extraHealth(u)
+    const heal=sweepHealing(u,rank,leap)
     for(const e of targets){
       if(!hit(e,0,leap?1:0,0,false,damage))continue
       if(leap)markLaunch(e,g.time,1)
@@ -78,19 +88,21 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
     g.effect('sector',start,v,color,.35,8).halberd='soul'
     let souls=0
     for(const e of area(u,8))if(forward(e)&&hit(e,0,0,0,false,soulDamage(rank,bonus))){
-      slow(e,3,.15+.03*rank)
+      slow(e,3,soulSlow(rank))
       souls++
     }
     if(!souls)return
-    shield(Math.min(3,souls)*(350+70*rank+.07*extraHealth(u)),5)
+    shield(Math.min(3,souls)*shieldPerSoul(u,rank),soulDuration)
     u.soulSize=u.shield
     const expiry=u.shieldUntil
     u.soulUntil=expiry
-    for(let j=1;j<=4;j++)g.later(u,j,()=>{
-      if(u.shieldUntil!==expiry)return
-      const n=u.shield*.25
-      u.shield-=n
-      restore(g,u,n*.5)
+    u.soulNext=t+1
+    for(let j=1;j<soulDuration;j++)g.later(u,j,()=>{
+      if(u.soulUntil!==expiry||!soulActive(u,g.time))return
+      const {cost,heal}=soulConversion(u)
+      u.shield-=cost
+      u.soulNext=j+1<soulDuration?t+j+1:null
+      restore(g,u,heal)
     })
     return
   }
@@ -102,13 +114,13 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
   u.halberd={start:t,from:start,to:center,land(){
     sweep(true)
     const crossed=new Set()
-    u.arena={center,until:g.time+6,defense:150+75*rank,check(){
+    u.arena={center,until:g.time+6,defense:ringDefense(rank),check(){
       for(const e of area(center,6.6)){
         if(crossed.has(e)||Math.hypot(e.x-center.x,e.y-center.y)<5.4)continue
         crossed.add(e)
         if(!hit(e,0,0,0,false,150+75*rank+.75*bonus))continue
         slow(e,2,.3+.15*rank)
-        if(e.hero)restore(g,u,130+65*rank+.025*extraHealth(u))
+        if(e.hero)restore(g,u,sweepHealing(u,rank,true))
       }
     }}
   }}

@@ -1,7 +1,7 @@
 import {layoutSettings} from './layout-editor.js'
 import {keyEditor} from './key-editor.js'
 import {defense,flatPierce,percentPierce} from './mitigation.js'
-import {arenaDefense} from './lu-bu.js'
+import {arenaDefense,basicRecovery,soulActive,soulConversion} from './lu-bu.js'
 import {basePower} from './strikes.js'
 import {matchKeys,castMode,castOverride} from './match-keys.js'
 import {iceCapacity,iceBurstPower,shieldStatus} from './zhaojun.js'
@@ -56,6 +56,7 @@ function skillList(g,desktop){
   let passive='Passive'
   if(h.id===166&&p.hp)passive+=' · '+vanguardStatus(p,g.time)
   if(h.id===109)passive+=' · −'+reductionPerStack(p)+' magic defense per stack'
+  if(h.id===123)passive+=' · '+Math.round(basicRecovery(p)*recoveryRate(p,g.time))+' HP per enchanted attack'
   if(h.id===152)passive+=' · '+Math.ceil(iceCapacity(p))+' shield · '+Math.round(iceBurstPower(p))+' burst damage'
   return [
     row(passiveIcon(h),'P',name,passive,description),
@@ -114,6 +115,13 @@ function stats(g){
   const ring=arenaDefense(p,g.time)
   if(ring)list.push(['Tremble, Mortals','+'+ring+' defenses'])
   if(p.hero.id===123&&p.enchant>g.time)list.push(['Enchanted halberd','True damage · '+Math.ceil(p.enchant-g.time)+'s'])
+  if(p.hp&&soulActive(p,g.time)){
+    list.push(['Souleater',Math.ceil(p.shield)+' shield · '+(p.soulUntil-g.time).toFixed(1)+'s'])
+    if(p.soulNext!=null){
+      const heal=Math.round(soulConversion(p).heal*recoveryRate(p,g.time))
+      list.push(['Next conversion','Up to '+heal+' HP in '+(p.soulNext-g.time).toFixed(1)+'s'])
+    }
+  }
   if(p.wardEnd>g.time)list.push(['Tune of Tranquility','+'+display(p.ward)+' defenses'])
   if(p.hero.id===152&&p.hp){
     const {amount,wait}=shieldStatus(p,g.time)

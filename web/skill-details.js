@@ -9,7 +9,8 @@ import {maxRank,maxLevel} from './skill-order.js'
 import {frostDamage,iceCapacity} from './zhaojun.js'
 import {bladeDamage,tempestDamage,armorAttack,armorBlock} from './kaizer.js'
 import {ramDamage,magmaShield,tremorDamage} from './lian-po.js'
-import {slashDamage,soulDamage,leapDamage} from './lu-bu.js'
+import {slashDamage,soulDamage,leapDamage,sweepHealing,shieldPerSoul,soulSlow,ringDefense} from './lu-bu.js'
+import {recoveryRate} from './kits.js'
 import {grenadeDamage,rocketDamage,airDamage} from './luban.js'
 import {bombDamage,fieldDamage,timeReduction} from './sun-bin.js'
 import {staffShield,vaultStrike,staffSlam} from './wukong.js'
@@ -46,7 +47,12 @@ export function skillDetails(p,i,t){
       return [!i?value(bladeDamage(r,attack)):i===1?value(tempestDamage(r,attack),'per hit before isolation'):value(armorBlock(p),'blocked per hit')]
     }
     case 105:return [!i?value(ramDamage(r,p))+' + 5% max HP':i===1?value(magmaShield(r,p),'shield'):value(tremorDamage(r,p),'first outer hit')]
-    case 123:return [value([slashDamage,soulDamage,leapDamage][i](r,a))]
+    case 123:{
+      if(i===1)return [value(soulDamage(r,a)),value(shieldPerSoul(p,r),'shield per soul'),percent(soulSlow(r))+' slow']
+      const heal=sweepHealing(p,r,i===2)*recoveryRate(p,t)
+      if(!i)return [value(slashDamage(r,a)),value(heal,'HP per enchanted hit')]
+      return [value(leapDamage(r,a)),'+'+ringDefense(r)+' defenses',value(heal,'HP per hero')]
+    }
     case 112:return [value([grenadeDamage,rocketDamage,airDamage][i](r,a),i===2?'per bomb':'damage')]
     case 118:return [!i?value(bombDamage(r,m),'explosion damage'):i===1?percent(timeReduction(p))+' cooldown reduction':value(fieldDamage({rank:r,magic:m}),'initial damage')]
     case 167:return [!i?value(staffShield(p),'shield'):i===1?value(vaultStrike(r,a),'vault damage'):value(staffSlam(r,a))]

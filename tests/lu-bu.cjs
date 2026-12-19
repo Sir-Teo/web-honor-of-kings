@@ -64,6 +64,25 @@ async function main(){
       else await p.keyboard.press('e')
       await p.waitForFunction(()=>window.hold&&shown('qiu_an')&&shown('ms_CPmj_lzq_101')&&shown('ms_CPmj_pxy_083'))
       if(process.env.LU_CAPTURE)await p.screenshot({path:process.env.LU_CAPTURE+width+'soul.jpg'})
+      const current=await p.evaluate(()=>{
+        const {shield,soulUntil,soulNext}=game.player
+        return {shield,left:(soulUntil-game.time).toFixed(1),wait:(soulNext-game.time).toFixed(1)}
+      })
+      await press('#pause')
+      const details=await p.locator('.skillRows article small').allTextContents()
+      assert.match(details[0],/HP per enchanted attack/)
+      assert.match(details[1],/HP per enchanted hit/)
+      assert.ok(details[2].includes(Math.round(current.shield)+' shield per soul · 15% slow'))
+      assert.match(details[3],/\+150 defenses · \d+ HP per hero/)
+      if(hasTouch)await press('.rankToggle[data-slot="1"]')
+      else await p.keyboard.press('e')
+      await p.waitForSelector('.liveRanks table')
+      assert.match(await p.locator('.liveRanks tbody tr').last().innerText(),/shield per soul · 30% slow/)
+      assert.ok(await p.locator('.abilityList').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+      if(process.env.LU_CAPTURE)await p.screenshot({path:process.env.LU_CAPTURE+width+'ranks.jpg'})
+      const active=await stats(true)
+      assert.equal(active.Souleater,Math.ceil(current.shield)+' shield · '+current.left+'s')
+      assert.equal(active['Next conversion'],'Up to '+Math.round(current.shield/8)+' HP in '+current.wait+'s')
       await p.evaluate(()=>{window.pauseAt='done';window.hold=false})
       await p.waitForFunction(()=>game.time>game.player.busy)
       assert.ok(await p.evaluate(()=>!shown('daoguang_01')&&!shown('daoguang_05')))
@@ -79,15 +98,17 @@ async function main(){
       await p.waitForFunction(()=>actor.last==='Spell3_2'&&shown('1231_LvBu_Mid004')&&!shown('xuanzeyuanhuan_van_01fx'))
       if(process.env.LU_CAPTURE)await p.screenshot({path:process.env.LU_CAPTURE+width+'sweep.jpg'})
       await p.waitForFunction(()=>actor.last==='Idle')
-      async function stats(){
-        await press('#pause')
+      async function stats(paused=false){
+        if(!paused)await press('#pause')
         await press('.pauseMenu nav button:nth-child(2)')
         const values=await p.evaluate(()=>Object.fromEntries([...document.querySelectorAll('.pauseMenu dl dt')].map(dt=>[dt.textContent,dt.nextElementSibling.textContent])))
-        if(process.env.LU_CAPTURE)await p.screenshot({path:process.env.LU_CAPTURE+width+'stats.jpg'})
+        if(process.env.LU_CAPTURE)await p.screenshot({path:process.env.LU_CAPTURE+width+(paused?'souls':'stats')+'.jpg'})
         await press('#resume')
         return values
       }
       const inside=await stats()
+      assert.equal(inside.Souleater,undefined)
+      assert.equal(inside['Next conversion'],undefined)
       assert.equal(inside['Tremble, Mortals'],'+150 defenses')
       assert.match(inside['Enchanted halberd'],/True damage/)
       await p.evaluate(()=>{game.player.x=game.player.arena.center.x-8})

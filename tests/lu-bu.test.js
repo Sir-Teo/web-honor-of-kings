@@ -6,7 +6,9 @@ import {readFileSync} from 'node:fs'
 import {Vector3} from '../web/lib/three.module.min.js'
 import {animate,instantiate} from '../web/models.js'
 import {castPose} from '../web/cast-motion.js'
-import {slashContact,destination} from '../web/lu-bu.js'
+import {slashContact,destination,soulActive,soulConversion} from '../web/lu-bu.js'
+import {skillDetails,liveSkillRanks} from '../web/skill-details.js'
+import {previewRanks} from '../web/skill-preview.js'
 import {open} from '../web/nav.js'
 import {shape} from '../web/aim.js'
 
@@ -118,6 +120,44 @@ test('control does not cancel the committed sweep, but a defeat does',()=>{
   }
 })
 
+test('Lu Bu previews use the planned or live build and apply current healing penalties',()=>{
+  const {g,p,tick}=setup()
+  const rows=previewRanks(p.hero,{},false)
+  assert.deepEqual(rows[1][0].details,['100 damage','350 shield per soul','15% slow'])
+  assert.deepEqual(rows[2][2].details,['1300 damage','+300 defenses','260 HP per hero'])
+  assert.deepEqual(skillDetails(p,0,g.time),['1400 damage','285 HP per enchanted hit'])
+  assert.deepEqual(skillDetails(p,1,g.time),['235 damage','770 shield per soul','30% slow'])
+  assert.deepEqual(skillDetails(p,2,g.time),['1540 damage','+300 defenses','285 HP per hero'])
+  p.hp=1000
+  p.wounded=5
+  assert.equal(liveSkillRanks(g,0).at(-1).details[1],'143 HP per enchanted hit')
+  assert.equal(liveSkillRanks(g,2)[0].details[2],'78 HP per hero')
+  g.cast(p,0,east)
+  tick(17)
+  assert.equal(p.hp,1142.5)
+})
+
+test('Souleater conversion follows shield damage and stops one second before expiry',()=>{
+  const {g,p,e,tick}=setup()
+  p.hp=1000
+  g.cast(p,1,east)
+  assert.equal(p.soulNext,1)
+  assert.equal(soulActive(p,g.time),true)
+  g.hurt(e,p,130,false,true)
+  assert.deepEqual(soulConversion(p),{cost:160,heal:80})
+  tick(31)
+  assert.equal(p.shield,480)
+  assert.equal(p.hp,1080)
+  assert.equal(p.soulNext,2)
+  tick(90)
+  assert.equal(p.shield,202.5)
+  assert.equal(p.soulNext,null)
+  assert.equal(soulActive(p,g.time),true)
+  tick(30)
+  assert.equal(soulActive(p,g.time),false)
+  assert.equal(p.hp,1218.75)
+})
+
 test('Souleater caps at three souls and cannot drain a replacement shield',()=>{
   const {g,p,e,tick}=setup()
   for(let i=0;i<4;i++)g.add(1,'minion',{x:46+i,y:50},3000,1,1)
@@ -129,6 +169,7 @@ test('Souleater caps at three souls and cannot drain a replacement shield',()=>{
   tick(31)
   assert.equal(p.shield,1732.5)
   p.shield=600;p.shieldUntil=8
+  assert.equal(soulActive(p,g.time),false)
   tick(32)
   assert.equal(p.shield,600)
 })

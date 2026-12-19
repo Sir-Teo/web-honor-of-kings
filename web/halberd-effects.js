@@ -5,7 +5,7 @@ import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
 import {soulMaps,soulShield} from './soul-shield.js'
 import {halberdTrails} from './halberd-trails.js'
-import {landing,slashContact} from './lu-bu.js'
+import {landing,slashContact,soulActive,soulDuration} from './lu-bu.js'
 
 export async function halberdPools(scene){
   const loader=new T.TextureLoader()
@@ -42,8 +42,8 @@ export async function halberdEffects(scene,game){
     const t=game.time,seen=p=>visible(p)&&inSight(game,p,game.player.team)
     for(const u of game.heroes){
       if(u.hero.id!==123||!u.hp)continue
-      if(u.shield>0&&u.soulUntil===u.shieldUntil&&u.shieldUntil>t&&!hidden.has(u)&&visible(u)){
-        pools.shield.draw(t-u.soulUntil+5,u,u.halberd&&models.get(u)?.leapRoot,reduced)
+      if(soulActive(u,t)&&!hidden.has(u)&&visible(u)){
+        pools.shield.draw(t-u.soulUntil+soulDuration,u,u.halberd&&models.get(u)?.leapRoot,reduced)
       }
       if(u.halberdSlash&&!hidden.has(u)&&visible(u)){
         const slash=u.halberdSlash

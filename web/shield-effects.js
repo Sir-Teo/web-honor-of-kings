@@ -1,6 +1,7 @@
 import * as T from './lib/three.module.min.js'
 import {effectPool,sample} from './effect-pool.js'
 import {shieldTotal} from './kits.js'
+import {soulActive} from './lu-bu.js'
 
 export async function shieldEffects(scene,game,elevation){
   const loader=new T.TextureLoader()
@@ -35,7 +36,7 @@ export async function shieldEffects(scene,game,elevation){
       const age=t-starts.get(u),height=elevation(u,t)
       const rescue=u.rescueUntil>t?u.rescue:0
       // Souleater, Overcharge and Golden Winged Blessing already have hero-specific meshes.
-      const dedicated=u.soulUntil>t&&u.soulUntil===u.shieldUntil||u.overcharge>t||u.wingSpeed>t
+      const dedicated=soulActive(u,t)||u.overcharge>t||u.wingSpeed>t
       const general=amount>rescue+(dedicated?u.shield:0)
       if(general||u.veil){
         const [alpha,offset]=sample(hero,reduced?1:age)
