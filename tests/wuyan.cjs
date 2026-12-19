@@ -43,6 +43,7 @@ async function run(){
       await press('#resume')
       if(!hasTouch)await p.mouse.move(width*.6,height*.5)
       await cast(0)
+      await p.waitForFunction(()=>actor.last==='Spell3_1')
       await p.evaluate(()=>window.capture=window.freeze=false)
       await p.waitForFunction(()=>game.player.hurricane&&game.player.x>53&&actor.last==='Spell3')
       await p.waitForFunction(()=>actor.last==='Spell3_2')

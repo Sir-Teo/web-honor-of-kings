@@ -242,7 +242,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         }
         if(u.buff){
           await Promise.all(monsterClips(u).map(async a=>body.clips[a]=await motion(id,a)))
-        }else await Promise.all(['Idle','Run',...attackClips(id),...([129,153].includes(id)?['Run2']:[]),...(id===129?['Spell4']:[]),...(id===153?['Atk5','Spell3_1','Spell3_2']:[]),...(id===114?mechClips:[]),...(id===142?['Spell3_2','Spell3_3']:[]),...(id===110?['Idle_Run','Run_Stop','Spell3_2','Spell3_3','Spell3_4',...movingCasts]:[]),...(id===105?['Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell1_Idle','Spell2_Idle']:[]),...([117,123].includes(id)?['Spell3_2']:[]),...(id===169?['Atk2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Atk2_Suit','Atk3_Suit','Atk4_Suit','Spell2_1','Spell2_1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===537?thunderRecovery:[]),...(id===538?yingClips:[]),...(id===167?[...cloudClips,'Float','Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),'Dead','Stun',...[0,1,2].map(i=>action(u.hero,i))].map(async a=>body.clips[a]=await motion(id,a)))
+        }else await Promise.all(['Idle','Run',...attackClips(id),...([129,153].includes(id)?['Run2']:[]),...(id===129?['Spell4']:[]),...(id===153?['Atk5','Spell3_1','Spell3_2']:[]),...(id===114?mechClips:[]),...(id===142?['Spell3_2','Spell3_3']:[]),...(id===110?['Idle_Run','Run_Stop','Spell3_2','Spell3_3','Spell3_4',...movingCasts]:[]),...(id===105?['Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell1_Idle','Spell2_Idle']:[]),...(id===117?['Spell3_1','Spell3_2']:id===123?['Spell3_2']:[]),...(id===169?['Atk2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Atk2_Suit','Atk3_Suit','Atk4_Suit','Spell2_1','Spell2_1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===537?thunderRecovery:[]),...(id===538?yingClips:[]),...(id===167?[...cloudClips,'Float','Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),'Dead','Stun',...[0,1,2].map(i=>action(u.hero,i))].map(async a=>body.clips[a]=await motion(id,a)))
         body.scale.multiplyScalar(u===game.sprite?2:u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.wild?1.2:u.buff?1.5:1.25)
         if(id===193){
           body.blades=[body.normal,body.suit].map(vortexBlade)
@@ -637,7 +637,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
           if(a==='Spell3'&&u.vault)elapsed=t-u.vault.start
           if(!defeat&&u.tremor)elapsed=t-u.tremor.start
           if(defeat&&elapsed>(clip.rows.length-1)/clip.rate+.35){m.visible=false;continue}
-          if(pose?.weight!=null)layeredPose(m,m.clips.Idle,clip,pose)
+          if(pose?.weight!=null)layeredPose(m,m.clips[pose.base||'Idle'],clip,pose)
           else animate(m,clip,pose?.elapsed??elapsed,legacy||wings,!!defeat||!!(m.legacyClips&&pose))
           // Both follow-up clips dip Bip001 below the floor around frame 5.
           if(m.dashRoot&&a.startsWith('Spell2_1'))m.dashRoot.position.y=Math.max(.55,m.dashRoot.position.y)

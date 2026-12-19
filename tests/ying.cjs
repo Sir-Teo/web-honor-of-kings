@@ -58,6 +58,24 @@ async function main(){
         return button.ariaLabel===name&&getComputedStyle(button).backgroundImage.includes(n?'538-attack'+n+'.png':'assets/attack.png')
       },[n,n?'Attack · '+name:'Attack'])
       await checkAttack(0)
+      await p.waitForFunction(()=>window.actor?.clips.Atk_Rest&&actor.clips.Atk_Rest01)
+      await p.evaluate(()=>{
+        window.freeze=true
+        Object.assign(game.player,{moving:true,runYaw:0,runDistance:0})
+      })
+      await p.waitForFunction(()=>actor.cycle?.action==='Run')
+      await p.evaluate(()=>game.player.runDistance=4.6*game.player.hero.move/50)
+      await p.waitForFunction(()=>actor.last==='Atk_Rest')
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/ying-run'+width+'.jpg'})
+      await p.evaluate(()=>Object.assign(game.player,{attackAt:game.time-.7,runDistance:0}))
+      await p.waitForFunction(()=>actor.cycle?.action==='Run01')
+      await p.evaluate(()=>game.player.runDistance=1.1*game.player.hero.move/50)
+      await p.waitForFunction(()=>actor.last==='Atk_Rest01')
+      await p.evaluate(()=>{
+        delete game.player.attackAt
+        game.player.runDistance=0
+        window.freeze=false
+      })
       const ult=()=>hasTouch?p.tap('.spell.s2'):p.keyboard.press('r')
       if(!hasTouch){
         await p.mouse.move(950,360)

@@ -5,7 +5,7 @@ export const yingClips=[
 ]
 
 function transition(m,t,name,from,next){
-  if(m.last===from)return name
+  if(m.last===from||from==='Run01'&&m.last==='Atk_Rest01')return name
   if(m.last!==name)return next
   const clip=m.clips[name]
   return (t-m.since)*clip.rate<clip.rows.length-1?name:next

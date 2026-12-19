@@ -46,7 +46,7 @@ const variations={
   110:{Run:['Run_Rest']},
   118:{Run:['Run_1','Run_2','Run_3']},
   123:{Idle:['Rest']},
-  538:{Idle:['Idle_Rest','Idle_Rest01']},
+  538:{Idle:['Idle_Rest','Idle_Rest01'],Run:['Atk_Rest','Atk_Rest01']},
   153:{Idle:['Rest']}
 }
 export const restClips=(id,action)=>variations[id]?.[action]||[]
@@ -84,9 +84,34 @@ export function variedPose(model,id,action,clock){
   return {name:action,elapsed:0}
 }
 
+// Both spear flourishes cover two strides. Match the feet to the current
+// run cycle even if a slow or a speed boost changes midway through the pose.
+function spearRun(u,m,t){
+  const combat=t-u.attackAt<3
+  const base=combat?'Run01':'Run',name=combat?'Atk_Rest01':'Atk_Rest'
+  const clip=m.clips[name]
+  if(!clip||!combat&&(t-u.attackAt<4||u.lastFight>t-3)){
+    m.cycle=null
+    return
+  }
+  const clock=runSeconds(u),stride=duration(m.clips[base])
+  if(m.cycle?.action!==base){
+    const wait=combat?1:Math.ceil(4/stride)
+    m.cycle={action:base,start:clock-clock%stride+wait*stride,period:(wait+2)*stride}
+  }
+  const offset=clock-m.cycle.start
+  if(offset<0)return
+  const phase=(offset%m.cycle.period)/(2*stride)
+  if(phase>=1)return
+  const f=Math.min(1,phase*6,(1-phase)*6)
+  return {name,base,baseTime:clock%stride,elapsed:phase*(clip.rows.length-2)/clip.rate,
+    weight:f*f*(3-2*f),yaw:u.runYaw}
+}
+
 export function travelPose(u,m,action,t,reduced){
   const id=u.hero?.id
   if(!variations[id]&&id!==129)return
+  if(id===538&&action==='Run'&&!reduced&&!u.recall)return spearRun(u,m,t)
   if(id===538&&(action!=='Idle'||t-u.attackAt<4)){m.cycle=null;return}
   if(reduced||u.recall||u.lastFight>t-3||action!=='Run'&&action!=='Idle'){
     m.cycle=null

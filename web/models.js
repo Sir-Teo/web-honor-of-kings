@@ -127,7 +127,7 @@ const q=new T.Quaternion(),v=new T.Vector3(),blendQ=new T.Quaternion(),blendV=ne
 // Ying’s partial tracks leave some hair and cloth bones unkeyed. Sample
 // Idle underneath them and blend the two long flourishes at both ends.
 export function layeredPose(model,base,clip,pose){
-  animate(model,base,0)
+  animate(model,base,pose.baseTime??0)
   animate(model,clip,pose.elapsed,false,true,pose.weight)
 }
 

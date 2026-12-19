@@ -134,3 +134,29 @@ test('Ying’s two rest tracks blend at the endpoints and widen the camera durin
   assert.equal(travelPose(u,model,'Idle',20,true),undefined)
   assert.equal(idle(21).name,'Idle')
 })
+
+test('running flourishes follow stride distance and yield to combat, stops and reduced motion',()=>{
+  const {u}=duel()
+  const m={clips:{...clips,Run:asset('Run'),Atk_Rest:asset('Atk_Rest'),Atk_Rest01:asset('Atk_Rest01')}}
+  const run=(seconds,t,reduced=false)=>{
+    u.runDistance=seconds*u.hero.move/50
+    return travelPose(u,m,'Run',t,reduced)
+  }
+  assert.equal(run(0,0),undefined)
+  const a=run(5,5)
+  assert.equal(a.name,'Atk_Rest')
+  near(a.weight,1)
+  near(a.elapsed,.8)
+  assert.deepEqual(run(5,6),a)
+  assert.equal(travelPose(u,m,'Stun',6),undefined)
+  u.attackAt=6
+  assert.equal(run(0,6.5),undefined)
+  const b=run(1.4,7)
+  assert.equal(b.name,'Atk_Rest01')
+  near(b.elapsed,19/30)
+  m.last=b.name
+  assert.equal(yingPose(u,m,'Idle',7).name,'Run_Idle')
+  assert.equal(yingPose(u,m,'Run',9.01).name,'Run_Rest')
+  assert.equal(run(1.4,7.1,true),undefined)
+  assert.equal(m.cycle,null)
+})

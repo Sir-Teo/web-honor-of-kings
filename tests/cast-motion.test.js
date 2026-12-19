@@ -57,3 +57,20 @@ test('selection camera shows the leap apex and stays anchored to the floor',()=>
     }
   }
 })
+
+test('a moving Hurricane Hammer follows the pulse clock across dashes and recovery',()=>{
+  const u={hero:{id:117},hurricane:{start:4},moving:true}
+  const m=model(117,'Spell3','Spell3_1')
+  for(let n=0;n<8;n++){
+    const pose=castPose(u,m,'Spell3',4+n*.4+.01)
+    assert.equal(pose.name,'Spell3_1')
+    assert.ok(Math.abs(pose.elapsed*30-(n%2*.5+.01/.8)*25)<1e-6)
+  }
+  u.moving=false
+  assert.equal(castPose(u,m,'Spell3',6),undefined)
+  u.hammerDash={}
+  assert.equal(castPose(u,m,'Spell3',6).name,'Spell3_1')
+  assert.equal(castPose(u,m,'Stun',6),undefined)
+  u.hurricane=null;u.spinEnd=7.2
+  assert.equal(castPose(u,model(117,'Spell3_1','Spell3_2'),'Idle',7.2).name,'Spell3_2')
+})

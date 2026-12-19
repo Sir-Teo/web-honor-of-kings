@@ -5,6 +5,13 @@ export function castPose(u,m,action,t){
   if(id===105&&action==='Spell2_Suit'&&u.magma)
     return {name:action,elapsed:Math.max(0,t-u.magma.end+1)}
   if(id===123&&action==='Spell3_1')return {name:action,elapsed:Math.max(0,t-u.halberdStart)}
+  if(id===117&&action==='Spell3'&&u.hurricane&&(u.moving||u.hammerDash)){
+    // The travelling loop makes two turns in 25 frames. Keep the hammer
+    // facing forward on every second pulse, even on a mid-spin dash.
+    const loop=m.clips.Spell3_1
+    const phase=(t-u.hurricane.start)/.8
+    return {name:'Spell3_1',elapsed:(phase-Math.floor(phase))*(loop.rows.length-1)/loop.rate}
+  }
   if(u.recall||action!=='Idle'&&action!=='Idle_Suit')return
   let from,name,elapsed
   if(id===123){
@@ -12,7 +19,7 @@ export function castPose(u,m,action,t){
     from='Spell3_1';name='Spell3_2';elapsed=t-u.halberdStart-58/30
   }else if(id===117){
     // The hammer returns to the front on the eighth damage pulse at frame 96.
-    from='Spell3';name='Spell3_2';elapsed=t-u.spinEnd
+    from=m.last==='Spell3_1'?'Spell3_1':'Spell3';name='Spell3_2';elapsed=t-u.spinEnd
   }else if(id===105){
     // The ground hold lasts through frame 30. Play the remaining rise only at rest.
     from=name='Spell2_Suit';elapsed=t-u.busy+1
