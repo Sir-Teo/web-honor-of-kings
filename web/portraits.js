@@ -1,3 +1,4 @@
+import {estimate,focusedEnemy} from './score-signals.js'
 import {art} from './heroes.js'
 
 // Keep enemy order stable across the match. Reserve a vanished portrait's
@@ -23,6 +24,12 @@ export function enemyPortraits(panel,g){
       const b=buttons[i],visible=g.portraitVisible(e)
       if(!aiming&&b.hidden===visible)b.hidden=!visible
       b.style.visibility=visible?'':'hidden'
+      const left=visible&&!b.hidden?estimate(g,e):0
+      if(left){
+        const label='~'+left+'s'
+        if(b.dataset.timer!==label)b.dataset.timer=label
+      }else if(b.dataset.timer)delete b.dataset.timer
+      b.classList.toggle('focusCall',visible&&!b.hidden&&focusedEnemy(g,e))
       if(!visible||b.hidden)continue
       const pressed=String(locked===e)
       if(b.getAttribute('aria-pressed')!==pressed)b.setAttribute('aria-pressed',pressed)

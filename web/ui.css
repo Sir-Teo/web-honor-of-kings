@@ -549,7 +549,7 @@ dialog:has(.gallery){padding:0;width:min(900px,94vw)}
   display:flex;gap:6px;pointer-events:none;--portrait:clamp(35px,min(7vw,10dvh),56px)
 }
 #portraits button{
-  width:var(--portrait);height:var(--portrait);border-radius:50%;border:0;padding:3px;
+  position:relative;width:var(--portrait);height:var(--portrait);border-radius:50%;border:0;padding:3px;
   pointer-events:auto;background:conic-gradient(#ff725e var(--hp),#271a27 var(--hp));
   box-shadow:0 1px 4px #000c
 }
@@ -1450,4 +1450,14 @@ dialog:has(.teamPicker){width:min(920px,96vw);max-height:97dvh;padding:0;backgro
   .pingGear{grid-template-columns:repeat(6,1fr)}
   .pingGear button{min-height:3.3em}
   .results footer:has(#jumpTeam:not([hidden])) #scoreHint{display:none}
+}
+
+#portraits button[data-timer]::after{
+  content:attr(data-timer);position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  padding:.08em .28em;border-radius:.35em;color:#ffdfa4;background:#041328ef;
+  font:bold clamp(10px,calc(var(--portrait)*.26),14px)/1.15 HoK;pointer-events:none
+}
+#portraits button.focusCall::before{
+  content:'';position:absolute;left:-8%;top:-8%;width:48%;height:48%;pointer-events:none;
+  background:url(assets/signal-attack.png) center/contain no-repeat;filter:drop-shadow(0 1px 2px #001)
 }

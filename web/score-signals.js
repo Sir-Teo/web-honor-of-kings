@@ -4,7 +4,7 @@ import {items,wealth} from './equipment.js'
 import {art} from './heroes.js'
 
 const remaining=(g,end)=>Math.max(0,Math.ceil((end||0)-g.time))
-const estimate=(g,u)=>remaining(g,g.spellReports?.get(u))
+export const estimate=(g,u)=>remaining(g,g.spellReports?.get(u))
 const amount=u=>wealth(u).toLocaleString('en-US')
 
 function ultimate(g,u){
@@ -60,10 +60,12 @@ export function scoreSignal(g,u,key){
 
 // Normal range and visibility checks run before this preference. A report
 // cannot redirect movement orders, reveal a hidden position or survive death.
-export function focusBonus(g,u,v){
+export function focusedEnemy(g,v){
   const call=g.focusCall
-  return call&&u.hero&&u!==g.player&&u.team===g.player.team&&call.target===v&&
-    call.life===v.life&&call.until>g.time?4:0
+  return call?.target===v&&v.hp>0&&call.life===v.life&&call.until>g.time
+}
+export function focusBonus(g,u,v){
+  return u.hero&&u!==g.player&&u.team===g.player.team&&focusedEnemy(g,v)?4:0
 }
 
 export function signalBoard(g){

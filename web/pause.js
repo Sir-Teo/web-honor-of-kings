@@ -134,6 +134,7 @@ function guide(g,desktop){
   lines.push([desktop?'Hold 7 / 8 / 9 / 0':'Hold an ally portrait','Follow a teammate. Blue shows health. A green dot means their ultimate is ready.'])
   if(desktop)lines.push(['M','Open team signals'],['J / U / I / O','Attack / Retreat / Assemble / Caution at the cursor on the field or minimap'],['K','Death recap while respawning'])
   else lines.push(['Team signals','Tap + beside the minimap and drag a signal onto the map.'])
+  lines.push([desktop?'Tab then S':'Scoreboard → Signals','Share status or equipment. Mark an enemy spell as used to estimate its cooldown. Select again to clear.'])
   if(g.player.hero.id===153&&desktop)lines.push(['T','Shadow'])
   if(!desktop&&g.settings.preciseAttack)lines.push(['Precise basic attack','Drag Attack toward an enemy. Release on gold to lock and attack. Release on red to clear.'])
   if(g.settings.portraits)lines.push([desktop?'L / Portraits':'Enemy portraits','Tap to lock or unlock. Drag a skill to aim it once.'+(desktop?' L cycles targets.':'')])

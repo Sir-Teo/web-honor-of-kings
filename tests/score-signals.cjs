@@ -24,6 +24,8 @@ async function run(){
               u.bag=[0,1,2,3,4,5]
               u.ranks=[1,1,1];u.gold=20000
             }
+            Object.assign(this.player,{x:50,y:50})
+            Object.assign(this.heroes[5],{x:56,y:50,exposed:60})
             this.heroes[5].common='flash'
             this.heroes[5].commonReady=31
             this.heroes[1].commonReady=45
@@ -63,6 +65,13 @@ async function run(){
       }
       await p.waitForSelector('#scoreMessage')
       assert.match(await p.textContent('#scoreMessage'),/used Flash/)
+      const target='#portraits button:first-child.focusCall[data-timer]'
+      await p.waitForSelector(target)
+      await p.evaluate(()=>game.heroes[5].hiddenUntil=game.time+5)
+      await p.waitForSelector(target,{state:'detached'})
+      await p.evaluate(()=>game.heroes[5].hiddenUntil=0)
+      await p.waitForSelector(target)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/focus-ping'+width+'.jpg'})
       await open()
       assert.match(await p.innerText(enemy),/^~1[12]\ds$/)
       await press(enemy)
