@@ -55,7 +55,7 @@ import {waveTypes,laneClips,laneAction} from './waves.js'
 import {flashEffects} from './flash-effects.js'
 import {smiteEffects} from './smite-effects.js'
 import {healingEffects,pulseVisible} from './healing-effects.js'
-import {healTargets,smiteTarget} from './common.js'
+import {healTargets,smiteTarget,areaTargets,disruptTarget,executeMarker} from './common.js'
 import {spearCount,spearForms} from './ying.js'
 import {oakTargets} from './consort-yu.js'
 import {chargeInRange,chargeReach} from './arthur.js'
@@ -1355,6 +1355,17 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     if(aim&&!game.input.cancel&&game.input.shape!==burst){
       let spec=game.input.shape,direction=aim
       if(game.input.castError)spec={kind:'self',reach:spec.reach}
+      if(spec===shape(player.hero,3,player.common)){
+        if(player.common==='disrupt'){
+          const tower=disruptTarget(game,player)
+          if(tower)ring(...screen(tower),3*s,tower.team===player.team?'#63e4ff':'#ff8970',3)
+        }else if(['execute','stun','intimidate'].includes(player.common)){
+          for(const target of areaTargets(game,player,true)){
+            const lethal=player.common==='execute'&&executeMarker(game,target)?.lethal
+            ring(...screen(target),(target.hero?1.55:1.1)*s,lethal?'#ff6344':'#ffdb83',lethal?4:2)
+          }
+        }
+      }
       if(player.common==='heal'&&spec===shape(player.hero,3,'heal')){
         for(const ally of healTargets(game,player))ring(...screen(ally),1.6*s,'#8effac',2)
       }

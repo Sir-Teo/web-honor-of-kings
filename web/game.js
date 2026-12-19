@@ -63,7 +63,7 @@ import {brush,concealed} from './vision.js'
 import {setupRiver,riverPhase,riverTick,stormTick,claimBoss,lightning,bossName} from './river.js'
 import {clearControl,castKit,restore,dist} from './kits.js'
 export {dist}
-import {shieldTotal,canUseCommon,executeDamage,frozenBonus,commonSkills,recommended,selectedSpell,flashLanding,disruptTarget,healTargets,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
+import {shieldTotal,canUseCommon,executeDamage,frozenBonus,commonSkills,recommended,selectedSpell,flashLanding,areaTargets,disruptTarget,healTargets,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
 import {purchase,autoBuy,refreshGear,spentSanctuary} from './equipment.js'
 import {open,travel,waypoint,route} from './nav.js'
 import {heroes,matchTeams,action,basicAttacks,criticalClips} from './heroes.js'
@@ -911,7 +911,7 @@ export class Match{
         }
         break
       case 'execute':{
-        const targets=this.enemies(u,skill.radius).filter(v=>v.hero&&v.hp<v.max&&!(v.invulnerable>t))
+        const targets=areaTargets(this,u)
         if(!targets.length){
           if(u===this.player)this.notice('No injured enemy hero in range')
           return false
@@ -929,8 +929,7 @@ export class Match{
         this.effect('ring',u,u,'#ffbf68',.35,2)
         break
       case 'stun':
-        for(const v of this.enemies(u,skill.radius)){
-          if(buildings(v)||v.boss||v.indomitable>t||v.invulnerable>t)continue
+        for(const v of areaTargets(this,u)){
           const duration=controlDuration(v,t)
           disable(this,u,v,t+.75*duration)
           v.slow=Math.max(v.slow,t+duration)
@@ -945,8 +944,7 @@ export class Match{
         break
       case 'intimidate':
         u.guardUntil=t+4
-        for(const v of this.enemies(u,skill.radius)){
-          if(buildings(v)||v.invulnerable>t)continue
+        for(const v of areaTargets(this,u)){
           v.weakness=v.intimidatedUntil>t?.125:.25
           v.intimidatedUntil=t+5
           v.weakenedUntil=t+4

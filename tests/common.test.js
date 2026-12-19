@@ -223,3 +223,24 @@ test('Flash previews clear thin walls, stop short of thick walls and reject bloc
     if(!landing)assert.equal(g.fx.length,0)
   }
 })
+
+test('area previews respect vision without giving invisible enemies immunity',async()=>{
+  const {areaTargets}=await import('../web/common.js')
+  for(const key of ['execute','stun','intimidate']){
+    const g=new Match(heroes[0]),u=g.player,[visible,hidden,immune]=g.heroes.slice(5)
+    Object.assign(u,{common:key,x:50,y:50})
+    for(const e of [visible,hidden,immune])Object.assign(e,{x:51,y:50,hp:1000})
+    visible.revealed=1
+    hidden.hiddenUntil=5
+    immune.invulnerable=2
+    const minion=g.add(1,'minion',{x:52,y:50},500,1,1)
+    const preview=areaTargets(g,u,true)
+    assert.ok(preview.includes(visible))
+    assert.ok(!preview.includes(hidden)&&!preview.includes(immune))
+    assert.equal(preview.includes(minion),key!=='execute')
+    assert.ok(g.useCommon(u))
+    for(const e of [visible,hidden])assert.ok(key==='execute'?e.hp<1000:key==='stun'?e.stun>0:e.weakenedUntil>0)
+    assert.equal(immune.hp,1000)
+    assert.ok(!immune.stun&&!immune.weakenedUntil)
+  }
+})

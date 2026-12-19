@@ -67,6 +67,19 @@ export const frozenBonus=(u,v,t)=>u.hero?.id===152&&v.frozen>t&&u.ranks[1]?120+3
 export const smiteThreshold=(u,v,t)=>smiteDamage(u)*(v.boss&&u.primalUntil>t?.4:1)+frozenBonus(u,v,t)
 export {shieldTotal}
 
+// Area damage may catch concealed units. Only expose visible recipients
+// while aiming, without changing which units get hit on release.
+export function areaTargets(g,u,preview=false){
+  const key=u.common
+  return g.enemies(u,commonSkills[key].radius).filter(v=>{
+    if(v.kind==='tower'||v.kind==='base'||v.invulnerable>g.time)return false
+    if(preview&&g.concealed(v,u.team))return false
+    if(key==='execute')return !!v.hero&&v.hp<v.max
+    if(key==='stun')return !v.boss&&!(v.indomitable>g.time)
+    return key==='intimidate'
+  })
+}
+
 export function disruptTarget(g,u){
   return g.defenses.filter(v=>v.hp>0&&Math.hypot(v.x-u.x,v.y-u.y)<=commonSkills.disrupt.radius)
     .sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y))[0]

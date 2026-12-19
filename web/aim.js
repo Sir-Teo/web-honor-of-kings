@@ -36,7 +36,9 @@ const kits={
   538:[line(6,2.2),line(8,2),line(11,3)]
 }
 const common={flash:dash(commonSkills.flash.reach),heal:self(commonSkills.heal.radius),smite:self(commonSkills.smite.radius),cleanse:self(2)}
-export const shape=(hero,i,key)=>i===3?(common[key]||self(commonSkills[key].radius)):kits[hero.id][i]
+// Keep one shape per common skill so equal radii never share targeting rules.
+for(const [key,skill] of Object.entries(commonSkills))common[key]??=self(skill.radius)
+export const shape=(hero,i,key)=>i===3?common[key]:kits[hero.id][i]
 export function reach(spec,aim){
   if(spec.kind!=='area')return spec.reach
   return Math.min(spec.reach,aim.distance??(aim.fraction??1)*spec.reach)
