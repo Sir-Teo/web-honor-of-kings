@@ -300,3 +300,17 @@ test('both golem defeat skins follow the battle rig and retain separate material
     assert.deepEqual(effect.speed,speed)
   }
 })
+
+test('both golems sample all Float channels once over the resolved knock-up, then resume stun',()=>{
+  for(const buff of ['azure','crimson']){
+    const u={buff,hp:500,stunStart:2,stun:3,launchDuration:.75,launchedUntil:2.75}
+    const motions=clips(u)
+    const keys=clip=>new Set(clip.tracks.map(track=>track.join()))
+    assert.equal(motions.Float.tracks.length,122)
+    assert.deepEqual(keys(motions.Float),keys(motions.Idle))
+    assert.deepEqual(monsterPose(u,2,motions),['Float',0,true])
+    assert.deepEqual(monsterPose(u,2.375,motions),['Float',.35,true])
+    assert.deepEqual(monsterPose(u,2.75,motions),['Stun',.75,false])
+    assert.deepEqual(monsterPose(u,3,motions),['Idle',3,false])
+  }
+})

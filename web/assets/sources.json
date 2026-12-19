@@ -12902,5 +12902,13 @@
       255,
       667
     ]
+  },
+  "azure-float.json": {
+    "key": "d63d6430441dece3",
+    "sha256": "72efc16cc99e970e2019865869c8392e0143c9a3694bbefd7e64711356e39177"
+  },
+  "crimson-float.json": {
+    "key": "d63d6430441dece3",
+    "sha256": "72efc16cc99e970e2019865869c8392e0143c9a3694bbefd7e64711356e39177"
   }
 }

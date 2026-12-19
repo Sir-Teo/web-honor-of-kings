@@ -1,3 +1,4 @@
+import {launchPhase} from './control.js'
 // Clip names follow the APK's controller and legacy Animation bindings.
 const swings={
   azure:['Atk1','Atk2','Atk3'],crimson:['Atk1','Atk2','Atk3'],
@@ -23,6 +24,7 @@ export function monsterClips(u){
   if(u.buff==='falcon')return ['Idle','Run','Born','Stun','Dead','Hit']
   const actions=swings[u.buff]||['Atk1']
   return ['Idle','Born',u.buff==='tyrant'?'Leave':'Dead',...actions,
+    ...(['azure','crimson'].includes(u.buff)?['Float']:[]),
     ...(['cheetah','cub','lizard','hatchling'].includes(u.buff)?['Hit']:[]),
     ...(u.boss?['Spell1']:['Run','Stun']),...(u.buff==='storm'?['Spell2']:[])]
 }
@@ -54,7 +56,10 @@ export function monsterPose(u,t,clips,born){
     const name=clips.Leave?'Leave':'Dead',age=t-u.defeat.at
     return age>duration(clips[name])+.35?null:[name,age,true]
   }
-  if(u.stun>t&&clips.Stun)return ['Stun',t,false]
+  if(u.stun>t&&clips.Stun){
+    if(u.launchedUntil>t&&clips.Float)return ['Float',launchPhase(u,t)*duration(clips.Float),true]
+    return ['Stun',t-(u.stunStart??0),false]
+  }
   if(u.action==='Born'&&u.busy>t)return ['Born',Math.max(0,t-u.spawnedAt),true]
   if(u.busy>t&&u.action?.startsWith('Spell')){
     const clip=clips[u.action],hit=slamFrame[u.buff][u.action]/clip.rate

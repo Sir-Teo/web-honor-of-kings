@@ -127,8 +127,22 @@ async function run(){
       await p.evaluate(()=>{cleanse(hero);game.time=40.25})
       await p.waitForFunction(()=>drawn===game.time)
       assert.ok(await p.evaluate(()=>symbols.every(([t])=>t<game.time)))
+      await p.evaluate(()=>{
+        window.golems=[camp,game.camps.find(c=>c.buff==='crimson')]
+        Object.assign(golems[1],{x:54,y:50,hp:1000,deadUntil:0})
+        for(const u of golems)Object.assign(u,{stunStart:41,stun:42,launchDuration:.75,launchedUntil:41.75})
+        game.time=41.375
+      })
+      await p.waitForFunction(()=>drawn===game.time&&golems.every(u=>actors.get(u).last==='Float'))
+      assert.ok(await p.evaluate(()=>golems.every(u=>Math.abs(actors.get(u).position.y-2.28)<.001)))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/float'+width+'.jpg'})
+      await p.evaluate(()=>game.time=41.75)
+      await p.waitForFunction(()=>drawn===game.time&&golems.every(u=>actors.get(u).last==='Stun'))
+      assert.ok(await p.evaluate(()=>golems.every(u=>actors.get(u).position.y===.08)))
+      await p.evaluate(()=>game.time=42)
+      await p.waitForFunction(()=>drawn===game.time&&golems.every(u=>actors.get(u).last==='Idle'))
       assert.deepEqual(errors,[])
-      console.log(width,height,quality,'stone, ice, stun, reduced motion, silence and control release passed')
+      console.log(width,height,quality,'stone, ice, stun, reduced motion, silence, airborne golems and release passed')
       await p.close()
     }
   }finally{await browser.close()}

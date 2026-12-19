@@ -156,7 +156,8 @@
     "Dead": "8789fd05b52fe5a0",
     "Stun": "fed29eceec6374fd",
     "Atk2": "7401bf236658f3c6",
-    "Atk3": "538d9c0aa190fe20"
+    "Atk3": "538d9c0aa190fe20",
+    "Float": "d63d6430441dece3"
   },
   "crimson": {
     "Idle": "9fe47f562d1795bb",
@@ -166,7 +167,8 @@
     "Dead": "8789fd05b52fe5a0",
     "Stun": "fed29eceec6374fd",
     "Atk2": "7401bf236658f3c6",
-    "Atk3": "538d9c0aa190fe20"
+    "Atk3": "538d9c0aa190fe20",
+    "Float": "d63d6430441dece3"
   },
   "109": {
     "Idle": "7acb89b5a8da1ec4",

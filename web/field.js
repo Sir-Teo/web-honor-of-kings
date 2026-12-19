@@ -294,6 +294,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           ...legacy.map(async a=>{body.legacyClips[a]=await motion('legacy',a);advance()}),
           ...actions.map(async a=>{body.clips[a]=await motion(id,a);advance()})
         ])
+        if(u.kind==='golem'){
+          // Float keys extra channels that running and stun clips leave untouched.
+          const {Stun,Run,Float}=body.clips
+          const run=new Set(Run.tracks.map(track=>track.join()))
+          registerVariation(body,{tracks:Stun.tracks.filter(track=>run.has(track.join()))},Float)
+        }
         body.scale.multiplyScalar(u===game.sprite?2:u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.wild?1.2:u.buff?1.5:1.25)
         if(id===193){
           body.blades=[body.normal,body.suit].map(vortexBlade)
@@ -1152,7 +1158,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       const width=u.boss?Math.max(94,Math.min(160,s*8)):u.wild?(u.wild.small?1.45:2.45)*s:small?1.7*s:Math.max(48,Math.min(105,s*5))
       // Clear the Dark Tyrant's crest at the top of the slam windup.
       const bossHeight=u===game.storm?7.1:u.buff==='tyrant'&&u.dark?7.5:6.4
-      const barY=y-(u.boss?bossHeight:u.shadowVanguard?(u.flight?5.7:4.6):u.vanguard?3.3:u.sideObjective?3.25:u.wild?(u.wild.small?1.25:2.25):small?(u.siege||u.super?2.1:1.4):u.buff?3.2:u.hero?2.55:4.15)*s-8
+      // Float tips the golem's crest above its resting silhouette.
+      const lift=renderer&&!u.hero&&u.launchedUntil>t?elevation(u,t)*(tilt+(u.kind==='golem'?.64:0))*s:0
+      const barY=y-lift-(u.boss?bossHeight:u.shadowVanguard?(u.flight?5.7:4.6):u.vanguard?3.3:u.sideObjective?3.25:u.wild?(u.wild.small?1.25:2.25):small?(u.siege||u.super?2.1:1.4):u.buff?3.2:u.hero?2.55:4.15)*s-8
       if(u.hero){
         // Keep the ground marker in place while the health bar follows the leap.
         const root=(u.halberd||u.dianMotion&&u.action==='Spell3')&&models.get(u)?.leapRoot

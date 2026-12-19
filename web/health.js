@@ -134,11 +134,14 @@ export async function healthBars(game,reduced){
         if(limit<u.max)bar(ctx,lethal?'bl_killable':'bl_killunable',Math.round(x-width/2+width*limit/u.max)-2,y-1,4,h+2)
       }
       if((small||u.buff)&&u.stun>t){
-        drawControl(ctx,u,status(u,t),x,y-2,t,true)
+        // Named monsters already carry a name and HP total above the frame.
+        const named=u.buff&&!u.wild?.small
+        const cx=named?x+width/2+15:x,cy=named?y+h/2+11:y-2
+        drawControl(ctx,u,status(u,t),cx,cy,t,true)
         const remaining=controlProgress(u,t)
         if(remaining){
-          bar(ctx,'Battle_bgMp',x-11,y-5,22,2)
-          bar(ctx,'Battle_Img_DurationTimeBar',x-11,y-5,22*remaining,2)
+          bar(ctx,'Battle_bgMp',cx-11,cy-3,22,2)
+          bar(ctx,'Battle_Img_DurationTimeBar',cx-11,cy-3,22*remaining,2)
         }
       }else shown.delete(u)
       if(selection)bar(ctx,'Battle_Soldier_Select',x-width/2-4,y-4,width+8,h+8)
