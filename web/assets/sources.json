@@ -2719,6 +2719,30 @@
     "key": "b6ec2fc364b34c17",
     "sha256": "9d21f9986f089906c4105ea0b7334c6199384e88ead62728b62f114e91773b74"
   },
+  "smite/Mesh": {
+    "key": "fa6cb5c3a85732b7",
+    "sha256": "6ac2e446fa0a44ee5acdc77b69d7a1cf468c714da8b98d1239b623f715d9fdd1"
+  },
+  "smite/Material": {
+    "key": "36dd17dda4f2433e",
+    "sha256": "ee815453ff180118e5916f7fa3ff6b5244e8989a03f2d3792af7fe320509270e"
+  },
+  "smite/Texture2D": {
+    "key": "ad30c2c0dfebea02",
+    "sha256": "3841d1af1eabcce42288a08a8a0deab58782fca6051a2312c56f4c4287232526"
+  },
+  "smite/prefab": {
+    "key": "57902bb66525f573",
+    "sha256": "513ce6ee6f31f2a2436d915d63bef1a676f3fc097498b78b7d4ba01e4883b6de"
+  },
+  "smite.png": {
+    "key": "b309f6c20130ecc1",
+    "sha256": "15032c9c4dd38659376e659cfd03d7d2ce96d2c1d9f42c26be3ef71dcae044b0"
+  },
+  "smite/motion": {
+    "key": "729e13f4e04c278c",
+    "sha256": "cff0f29545011ff96d1ca8c68cc18d3bf018cebcad2b4078720b67393f00b062"
+  },
   "luban/grenade/Mesh": {
     "key": "d79c943ba50f55b2",
     "sha256": "595711ccd3ad0b81c6539ab42d412b6d3152ee585f3f62c4c511be83d640b7fa"
