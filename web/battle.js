@@ -374,7 +374,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   function showScores(){
     pauseMatch()
-    scoreboard(dialog,g,{copyGear,resume,again,heroes:()=>quit(),home:()=>quit(home)})
+    scoreboard(dialog,g,{copyGear,resume,again,heroes:()=>quit(),home:()=>quit(home),
+      drill:()=>{setFreeCamera(false);resume()}})
   }
   function again(){
     quit(()=>start(root,dialog,pick,leave,common,pool,home,botSpells,g.difficulty,botLoadouts,opponent))

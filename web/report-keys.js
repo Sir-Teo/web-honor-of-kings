@@ -29,6 +29,24 @@ export function reportKeys(root){
     if(tabs.includes(target)){
       if(dx)across(tabs,true)
       if(dy>0)move(metric()||sort()||firstPlayer()||root.querySelector('.report button:enabled'))
+    }else if(target.matches('[data-boss-guide],.pit-actions [data-rally]')){
+      const card=target.closest('[data-pit]')
+      const guide=card.querySelector('[data-boss-guide]')
+      if(dx){
+        const other=all('[data-boss-guide]').find(el=>el!==guide)
+        if(other)move(target===guide?other:other.parentElement.querySelector('[data-rally]:enabled')||other)
+      }else if(dy<0)move(target===guide?current():guide)
+      else{
+        const trial=root.querySelector('#'+guide.getAttribute('aria-controls')+':not([hidden]) [data-drill]')
+        const below=target===guide&&(trial||card.querySelector('[data-rally]:enabled'))
+        move(below||root.querySelector('#resume'))
+      }
+    }else if(target.matches('[data-drill]')){
+      const section=target.closest('[data-guide]')
+      const guide=root.querySelector('[aria-controls="'+section.id+'"]')
+      const buttons=[...section.querySelectorAll('button')]
+      if(dx)across(buttons,false)
+      else move(buttons[buttons.indexOf(target)+dy]||(dy<0?guide:guide.parentElement.querySelector('[data-rally]:enabled')||root.querySelector('#resume')))
     }else if(target.matches('[data-stat],[data-sort]')){
       const stats=target.hasAttribute('data-stat')
       if(dx)across(all(stats?'[data-stat]':'[data-sort]'),stats)

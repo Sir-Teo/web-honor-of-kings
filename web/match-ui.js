@@ -21,6 +21,7 @@ import {spiritIcon} from './vision-spirit.js'
 import {economyChart} from './economy.js'
 import {combatReport} from './announcements.js'
 import {bossName,nextPit,rallyWindow} from './river.js'
+import {pitGuide,bindPitGuides} from './pit-guide.js'
 import {items,wealth} from './equipment.js'
 import {art,cardArt,skillIcon} from './heroes.js'
 import {commonSkills,equippedSpell} from './common.js'
@@ -235,7 +236,8 @@ export function riverReport(g){
     const action=soon?'Assemble':'Call attack'
     const rally=soon||unit.hp&&(!unit.sideObjective||seen)?`<button data-rally="${key}" aria-label="${action} on ${name}" ${wait?'disabled':''}><img src="assets/signal-${soon?'gather':'attack'}.png" alt="">${wait?'Signal cooling down':action}</button>`:''
     const image=`<img src="assets/${icon}.png" alt="">`
-    return `<article data-pit="${key}"><small>${image}${location}</small><strong>${name}</strong><b>${state}</b>${health}<span>${reward}</span>${rally}</article>`
+    const controls=unit.boss?`<div class="pit-actions"><button data-boss-guide="${key}" aria-label="${name} attacks" aria-expanded="false" aria-controls="pit-guide-${key}">Attacks</button>${rally}</div>`:rally
+    return `<article data-pit="${key}"><small>${image}${location}</small><strong>${name}</strong><b>${state}</b>${health}<span>${reward}</span>${controls}</article>`
   }
   const cards=g.bosses.map((b,index)=>{
     const storm=b===g.storm,upcoming=nextPit(g,b)
@@ -254,7 +256,8 @@ export function riverReport(g){
     falcon.hp?'Alive':'Spawns in '+remaining(falcon.deadUntil),'100 bonus gold split across the team','branch-farm')
   const next=g.time<600?'Dark bosses in '+remaining(600):g.time<1200?'Tempest Dragon in '+remaining(1200):''
   const active=g.player.stormUntil>g.time?'Storm Awakening · '+remaining(g.player.stormUntil):''
-  return `<section class="river-report">${cards}${clash}${farm}</section>${next||active?`<p class="river-clock">${next||active}</p>`:''}`
+  const guides=g.bosses.map((b,i)=>pitGuide(g,b,i)).join('')
+  return `<section class="river-report">${cards}${guides}${clash}${farm}</section>${next||active?`<p class="river-clock">${next||active}</p>`:''}`
 }
 function objectiveArt(o){
   const icon=o.name==='Crystal'?actorIcon('Crystal',1-o.team):objectiveBanner(o)?.icon
@@ -328,7 +331,7 @@ export function scoreboard(dialog,g,actions){
       signals.setAttribute('aria-pressed',i==='signals')
       dialog.querySelector('#jumpTeam').hidden=i!=='signals'
       report.onscroll=null
-      dialog.querySelector('#scoreHint').textContent=i==='signals'?'Choose a team message':i===4?'Select a column to sort':'Kills / Deaths / Assists'
+      dialog.querySelector('#scoreHint').textContent=i==='signals'?'Choose a team message':i===4?'Select a column to sort':i===2?(g.practice?'Choose Attacks to practice':'Choose Attacks for dodge tips'):'Kills / Deaths / Assists'
     }
     if(i===4){
       matchRanks(report,g,u=>heroReport(g,u,undefined,time,actions.copyGear,awards))
@@ -360,6 +363,7 @@ export function scoreboard(dialog,g,actions){
     if(i===3){report.innerHTML=combatReport(g,time);bindRecaps(report);return}
     if(i===2){
       report.innerHTML=riverReport(g)+buffReport(g)+clearReport(g)+waveReport(g)+structureReport(g)+timeline(g)
+      bindPitGuides(report,g,actions.drill)
       for(const button of report.querySelectorAll('[data-rally]')){
         button.onclick=()=>{
           const key=button.dataset.rally

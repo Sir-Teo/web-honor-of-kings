@@ -4,6 +4,9 @@ import {canTeleport} from './common.js'
 import {nearGround} from './nav.js'
 import {teleportTo} from './portal.js'
 import {endRecall} from './wukong.js'
+import {nextPit,spawnRiverBoss,bossName} from './river.js'
+import {beginRiverAttack} from './river-attacks.js'
+import {dist} from './kits.js'
 
 // Keep the actual fountain for Recall. After a defeat the opponent needs
 // to be reachable again even if AI and minion waves are both turned off.
@@ -89,6 +92,38 @@ export function practiceTeleport(g,x,y){
   g.input.order=g.input.bufferedAttack=null
   u.moving=false
   teleportTo(g,u,dest)
+  return true
+}
+
+// A drill resets only the chosen pit. Do not advance lane waves, the other
+// pit, or a phase transition to make the selected boss available.
+export function drillLock(g,b){
+  if(!g.practice||!g.bosses.includes(b))return 'Practice only'
+  if(!canTeleport(g,g.player))return g.player.hp?'Finish your current action first':'Revive first'
+  if(b===g.storm)return b.hp?'':'Wait for Tempest Dragon to spawn'
+  if((!b.hp&&!nextPit(g,b))||g.time+5>=(b.dark?1200:600))return 'Wait for the next river phase'
+  return ''
+}
+
+export function practiceBoss(g,b,kind){
+  if(drillLock(g,b))return false
+  if(kind!=='slam'&&(b===g.storm||kind!==(b.buff==='overlord'?'sweep':'pulse')))return false
+  // Face the open river so the same outward movement evades either pit.
+  const side=b.spawn.x<50?-1:1
+  if(!practiceTeleport(g,b.spawn.x+5.5*side,b.spawn.y))return false
+  b.life++
+  if(b!==g.storm){
+    b.dark=nextPit(g,b)?.dark??b.dark
+    spawnRiverBoss(b)
+  }else Object.assign(b,{hp:b.max,aggro:null,impact:null,monsterStrike:null,busy:0,action:'Idle',attackAt:null,burn:null,slam:0})
+  Object.assign(b,{face:{x:side,y:0},next:g.time+1,deadUntil:g.time})
+  // Let the normal combat system take over if the player attacks. A
+  // passive player gets just one move, even after a failed dodge.
+  const p=g.player,life=p.life
+  g.later(b,1,()=>{
+    if(b.hp&&p.hp&&p.life===life&&dist(b,p)<=b.range)beginRiverAttack(g,b,p,kind)
+  })
+  g.notice(bossName(b)+' · '+(kind==='slam'?'Slam':kind==='pulse'?'Roar':'Sweep'))
   return true
 }
 

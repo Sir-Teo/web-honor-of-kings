@@ -157,6 +157,10 @@ After a match, open **Statistics → Lead** and drag along the chart or use the 
 
 ### Hero practice
 
+To practice a river fight, open the score, choose **Objectives → Attacks**, then **Try sweep**, **Try roar** or **Try slam**. On desktop, press **Tab**, **3**, then **↓**. Use **←** and **→** to pick a boss and **Enter** to open its guide. Press **↓** to reach the drills. Choose a move with the arrows and press **Enter**. Walk left from Overlord or right from Tyrant to practice clearing the red rim.
+
+This browser practice tool resets the chosen boss and moves you to the open side of the pit. After one second the boss winds up once. Attacking it starts a regular fight. The clock and other pit stay unchanged. Tempest Dragon drills require a live dragon. In a normal match, **Attacks** shows dodge tips and the time left until a visible attack hits. Run `node tests/pit-guide.cjs` with the game server running to check the controls.
+
 In the lobby tap **Practice** or press **X**. Choose your hero, then **Opponent**. On desktop use the arrow keys and Enter for both picks. In the opponent grid, **G** focuses the common skill list. You can also open **Heroes**, select a hero and tap **Practice** or press **X**. Pick any of the 21 heroes as your opponent, including your own hero for a mirror match. You start at level 4 across the river from each other in Mid Lane. The opponent waits for you. Towers, camps and the shop work as they do in a regular battle.
 
 The lobby uses the English START artwork, line ornament, feature banner and caption from the supplied APK’s `BtnCon` prefab and `003_Lobby_GroupCommon_Atlas_LOD2`. The detached atlas stream is a visual match. The browser assigns the feature banner to Practice and keeps the adjacent gold button for 5v5. Press **Enter** from the lobby to start the 5v5 draft. Run `node tests/lobby.cjs` to check both entry points on desktop and touch.

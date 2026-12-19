@@ -96,6 +96,12 @@ export function nextPit(g,b){
     icon:b.buff+(dark?'-dark':''),life:b.life+(upgrade?1:0)}
 }
 
+export function spawnRiverBoss(b){
+  b.max=b.dark?32000:16000
+  b.atk=b.dark?520:320
+  Object.assign(b,b.spawn,{hp:b.max,defeat:null,aggro:null,slam:0,special:0,busy:0,next:0,action:'Idle',burn:null,attackAt:null,impact:null,monsterStrike:null})
+}
+
 export function riverTick(g,b,dt){
   const t=g.time
   const storm=b===g.storm
@@ -108,9 +114,7 @@ export function riverTick(g,b,dt){
   }
   if(!b.hp){
     if(t<b.deadUntil)return
-    b.max=b.dark?32000:16000
-    b.atk=b.dark?520:320
-    Object.assign(b,b.spawn,{hp:b.max,defeat:null,aggro:null,slam:0,special:0,busy:0,next:0,action:'Idle',burn:null,attackAt:null,impact:null,monsterStrike:null})
+    spawnRiverBoss(b)
     const call=g.call
     if(call?.objective===b&&call.spawnAt===b.deadUntil&&call.life===b.life&&call.until>t){
       call.type='attack'
