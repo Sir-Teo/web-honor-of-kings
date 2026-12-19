@@ -56,3 +56,23 @@ test('APK grass masks follow the packed grass mesh and distinguish roots from ti
   assert.deepEqual(sums,[1404598,5782905])
   assert.ok(heights[1]/counts[1]-heights[0]/counts[0]>.75)
 })
+
+test('terrain streams use the dimensions and block formats from the APK Texture2D objects',()=>{
+  const batches=JSON.parse(readFileSync('web/assets/terrain/scene.json'))
+  const sources=JSON.parse(readFileSync('web/assets/sources.json'))
+  const keys=new Set()
+  for(const {name,key} of batches){
+    const file='terrain/'+key+'.webp'
+    const info=sources[file]
+    assert.ok(sources[info.texture]?.sha256,name)
+    assert.ok([34,48,50,51].includes(info.format),name)
+    const bytes=readFileSync('web/assets/'+file)
+    const extended=bytes.toString('ascii',12,16)==='VP8X'
+    const size=extended?[bytes.readUIntLE(24,3)+1,bytes.readUIntLE(27,3)+1]:
+      [bytes.readUInt16LE(26),bytes.readUInt16LE(28)]
+    assert.deepEqual(size,[info.width,info.height],name)
+    if(name.includes('InteractiveGrass'))assert.deepEqual([...size,info.format],[256,256,48])
+    if(name.includes('railRed'))keys.add(key)
+  }
+  assert.equal(keys.size,4)
+})

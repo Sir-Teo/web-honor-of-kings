@@ -8265,15 +8265,27 @@
   },
   "terrain/ground.webp": {
     "key": "46da8b4154ecf8ab",
-    "sha256": "f12a07f084b5cfb4eaa59c401d0657794fef1904f2468cd6c0e9b4a72075328b"
+    "sha256": "f12a07f084b5cfb4eaa59c401d0657794fef1904f2468cd6c0e9b4a72075328b",
+    "width": 2048,
+    "height": 2048,
+    "format": 34,
+    "texture": "object:-2486251697706436177"
   },
   "terrain/ground-hd.webp": {
     "key": "7b0e2759495cf83c",
-    "sha256": "928dce82e29019e1008d6b54296c39e1b3b41806b5f066c8c5935b34828a5d6f"
+    "sha256": "928dce82e29019e1008d6b54296c39e1b3b41806b5f066c8c5935b34828a5d6f",
+    "width": 4096,
+    "height": 4096,
+    "format": 51,
+    "texture": "object:-6857203466241592926"
   },
   "terrain/sky.webp": {
     "key": "953e11e9a734b8f6",
-    "sha256": "2abfd0b425e5b1dd4d5c1baccfa5d0893f2d6137037d8e7e64d86b0f5bcb9447"
+    "sha256": "2abfd0b425e5b1dd4d5c1baccfa5d0893f2d6137037d8e7e64d86b0f5bcb9447",
+    "width": 512,
+    "height": 512,
+    "format": 50,
+    "texture": "object:-9123876407343414557"
   },
   "object:6742558442466446848": {
     "key": "d1f3dfe2a346efe0",
@@ -10157,211 +10169,419 @@
   },
   "terrain/6face6a3ddd131ac.webp": {
     "key": "6face6a3ddd131ac",
-    "sha256": "13051ef5d4db01d4c1f3ec545042921a1308b801f00412095a0ed930b6b722cc"
+    "sha256": "13051ef5d4db01d4c1f3ec545042921a1308b801f00412095a0ed930b6b722cc",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:-7793219961479620339"
   },
   "terrain/9145a610a30a76de.webp": {
     "key": "9145a610a30a76de",
-    "sha256": "777ce9f86ebdafc4655b0f1fb4329d56840b553dc32349ac38b23ab75c8388dd"
+    "sha256": "777ce9f86ebdafc4655b0f1fb4329d56840b553dc32349ac38b23ab75c8388dd",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:2472015255670419293"
   },
   "terrain/4a590a78d86492c6.webp": {
     "key": "4a590a78d86492c6",
-    "sha256": "d835800870beadc57c2a4e0d718807e88aa4e0038e5f5f30ebb86534f6cc0818"
+    "sha256": "d835800870beadc57c2a4e0d718807e88aa4e0038e5f5f30ebb86534f6cc0818",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:-1713614186639833395"
   },
   "terrain/718c613883bafd42.webp": {
     "key": "718c613883bafd42",
-    "sha256": "d85a9351c6412116ff3cab0599bb5790f4df7df1576b90b640f0be04e657fe20"
+    "sha256": "d85a9351c6412116ff3cab0599bb5790f4df7df1576b90b640f0be04e657fe20",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:1044792762704539306"
   },
   "terrain/6d9bffa29f7f5736.webp": {
     "key": "6d9bffa29f7f5736",
-    "sha256": "bac2d3576f0d1086f8a019a53188068e59daf41482733559843cc5a5adee9ad2"
+    "sha256": "bac2d3576f0d1086f8a019a53188068e59daf41482733559843cc5a5adee9ad2",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:-5327743023052158860"
   },
   "terrain/394212574b931e88.webp": {
     "key": "394212574b931e88",
-    "sha256": "5e6ace992b0e0bb3c7a2923b365efa732b2cdf3773fa58cbdc887391a944a43a"
+    "sha256": "5e6ace992b0e0bb3c7a2923b365efa732b2cdf3773fa58cbdc887391a944a43a",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:7752535568168754375"
   },
   "terrain/c34996a9b1089e49.webp": {
     "key": "c34996a9b1089e49",
-    "sha256": "c331dea06d97af74a1c5abddc40a064532d889e46f471fdbca918b6d036b92fc"
+    "sha256": "c331dea06d97af74a1c5abddc40a064532d889e46f471fdbca918b6d036b92fc",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:-1385749037448101504"
   },
   "terrain/15f62110a78588f1.webp": {
     "key": "15f62110a78588f1",
-    "sha256": "4624487e170c50e4e11ac1d8687f7c7b1e0b532dc734728b24fb55ed61f7c9de"
+    "sha256": "4624487e170c50e4e11ac1d8687f7c7b1e0b532dc734728b24fb55ed61f7c9de",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:999009286853601061"
   },
   "terrain/2c4ef532beee9b5b.webp": {
     "key": "2c4ef532beee9b5b",
-    "sha256": "f704a78e6ec2f5580ad6e1a327b3a89f23a06a1518ebfcaf5e380d1c1730acc4"
+    "sha256": "f704a78e6ec2f5580ad6e1a327b3a89f23a06a1518ebfcaf5e380d1c1730acc4",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:3345669059345282115"
   },
   "terrain/bd4c18ec4f6dcfe1.webp": {
     "key": "bd4c18ec4f6dcfe1",
-    "sha256": "f2bf3ccad1430f6c5852d539794de21f076e8ac92dad61c7445ddb8a7883cd9d"
+    "sha256": "f2bf3ccad1430f6c5852d539794de21f076e8ac92dad61c7445ddb8a7883cd9d",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:920965569098332228"
   },
   "terrain/def03754cc9dde63.webp": {
     "key": "def03754cc9dde63",
-    "sha256": "74a57ed68575087358635d66a0e1284419d27543074ff7f1ffeeafccb71d4ba0"
+    "sha256": "74a57ed68575087358635d66a0e1284419d27543074ff7f1ffeeafccb71d4ba0",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:6910488293648752818"
   },
   "terrain/677ea71fd58ef0b2.webp": {
     "key": "677ea71fd58ef0b2",
-    "sha256": "72377eb79aa8078dcf680e41a9c29e3a79485941d08846e33864b74ad9126364"
+    "sha256": "72377eb79aa8078dcf680e41a9c29e3a79485941d08846e33864b74ad9126364",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:-328121118032686033"
   },
   "terrain/13325394e1c7ca29.webp": {
     "key": "13325394e1c7ca29",
-    "sha256": "ab0e8706a2ab992b31bb6d2e8c39cd73dd16820dfd406633ab8b844e5310bd2f"
+    "sha256": "ab0e8706a2ab992b31bb6d2e8c39cd73dd16820dfd406633ab8b844e5310bd2f",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:3028312495211191654"
   },
   "terrain/f0b1a9dae20ecda1.webp": {
     "key": "f0b1a9dae20ecda1",
-    "sha256": "2ae7dedb288b9690811f3e27d834e6e5834c252d8027eec84502dd5f99e63dad"
+    "sha256": "2ae7dedb288b9690811f3e27d834e6e5834c252d8027eec84502dd5f99e63dad",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:-5355023805226390359"
   },
   "terrain/25a1efdcd7675d2a.webp": {
     "key": "25a1efdcd7675d2a",
-    "sha256": "29372891df6f1c474baec6bc562127edcc236d0be80f4a6bb353827cd1fe8501"
+    "sha256": "29372891df6f1c474baec6bc562127edcc236d0be80f4a6bb353827cd1fe8501",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:-8581752103788475726"
   },
   "terrain/bf1c645d8d2d82d2.webp": {
     "key": "bf1c645d8d2d82d2",
-    "sha256": "8437cb32109d439a624052e3635d9b18b81c5467e6a828fd50c9867401db362b"
+    "sha256": "8437cb32109d439a624052e3635d9b18b81c5467e6a828fd50c9867401db362b",
+    "width": 256,
+    "height": 256,
+    "format": 51,
+    "texture": "object:-6412343294710805890"
   },
   "terrain/ceb2131c5ce95e63.webp": {
     "key": "ceb2131c5ce95e63",
-    "sha256": "d3d0f10de96dce91c67491dd8b194e36dea4db7a015662ecaf1cce7aafd66c51"
+    "sha256": "d3d0f10de96dce91c67491dd8b194e36dea4db7a015662ecaf1cce7aafd66c51",
+    "width": 256,
+    "height": 256,
+    "format": 48,
+    "texture": "object:-5189148317699664152"
   },
   "terrain/5971a77aeb73eab3.webp": {
     "key": "5971a77aeb73eab3",
-    "sha256": "87406e65d9d5934449391e4a2c403677f0ad7ebb26eb75653ae93a1a913b0905"
+    "sha256": "87406e65d9d5934449391e4a2c403677f0ad7ebb26eb75653ae93a1a913b0905",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:-5485970417171252131"
   },
   "terrain/41dbf56a739c687d.webp": {
     "key": "41dbf56a739c687d",
-    "sha256": "528def253bb1adc9729ccad4d8e9933c0910df2c5ef0e14d69db8a7dca7a0bde"
+    "sha256": "528def253bb1adc9729ccad4d8e9933c0910df2c5ef0e14d69db8a7dca7a0bde",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:-5374622572248230141"
   },
   "terrain/b95416a4cb6a0fbe.webp": {
     "key": "b95416a4cb6a0fbe",
-    "sha256": "76f33416bc8af7f0f810d8a114f0df697b27c486840b8dec33b8aa85cf0f284a"
+    "sha256": "76f33416bc8af7f0f810d8a114f0df697b27c486840b8dec33b8aa85cf0f284a",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:-730954089414896763"
   },
   "terrain/ca6c94e958343b15.webp": {
     "key": "ca6c94e958343b15",
-    "sha256": "aeb8eb798ebd1d0d0b1d9b6cba20017c9c1155db5d3a0705379e938dfd3e4cd0"
+    "sha256": "aeb8eb798ebd1d0d0b1d9b6cba20017c9c1155db5d3a0705379e938dfd3e4cd0",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:3496517677288460577"
   },
   "terrain/baed14ade8a3613f.webp": {
     "key": "baed14ade8a3613f",
-    "sha256": "6b5ac0701c031ce3b94600aca7b8be845c994280e218dd9c4af452f366334fab"
+    "sha256": "6b5ac0701c031ce3b94600aca7b8be845c994280e218dd9c4af452f366334fab",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:-122054129509994121"
   },
   "terrain/baf3d8f8e8081ba0.webp": {
     "key": "baf3d8f8e8081ba0",
-    "sha256": "10f130d5e491d9b5f3bf92f23ea0a4107b269934744835dca57489e6faa2e6c7"
+    "sha256": "10f130d5e491d9b5f3bf92f23ea0a4107b269934744835dca57489e6faa2e6c7",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:8192442967480853470"
   },
   "terrain/bf36df9d8dd3df89.webp": {
     "key": "bf36df9d8dd3df89",
-    "sha256": "4617128c5577ef93edc8da920a04b4608ee6b88ab7d491870c7619f6bfe3dd76"
+    "sha256": "4617128c5577ef93edc8da920a04b4608ee6b88ab7d491870c7619f6bfe3dd76",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:-3705948017867627307"
   },
   "terrain/e8814c2bfad889db.webp": {
     "key": "e8814c2bfad889db",
-    "sha256": "9c705db18bb36ccd4ac90caa4ab351039214a70554ce4a5407ec21ea622dbea4"
+    "sha256": "9c705db18bb36ccd4ac90caa4ab351039214a70554ce4a5407ec21ea622dbea4",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:1306048613028832558"
   },
   "terrain/a931094cdbe3ae7b.webp": {
     "key": "a931094cdbe3ae7b",
-    "sha256": "40afe84394a0e39158caddab07e989ac37f1003d24d383522c988b9db26e39fb"
+    "sha256": "40afe84394a0e39158caddab07e989ac37f1003d24d383522c988b9db26e39fb",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:-1096276618829050145"
   },
   "terrain/5e8fd6e14c5e3d57.webp": {
     "key": "5e8fd6e14c5e3d57",
-    "sha256": "7258905c4dcb6e14e947e5677e30337f042b71397c66041312ed59b238f6f66b"
+    "sha256": "7258905c4dcb6e14e947e5677e30337f042b71397c66041312ed59b238f6f66b",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:7705903199840034384"
   },
   "terrain/5ae4cc7fc83e023a.webp": {
     "key": "5ae4cc7fc83e023a",
-    "sha256": "5074c8c9201e2595b5712704d66b060bda46bb908321ac423d7d8d05d7aa60cd"
+    "sha256": "5074c8c9201e2595b5712704d66b060bda46bb908321ac423d7d8d05d7aa60cd",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:5415824596161759716"
   },
   "terrain/6390542351c26d79.webp": {
     "key": "6390542351c26d79",
-    "sha256": "da73a15a273de2472da3f6b3d78b4540259f4fce9a7f2a09292cc862061df6e6"
+    "sha256": "da73a15a273de2472da3f6b3d78b4540259f4fce9a7f2a09292cc862061df6e6",
+    "width": 1024,
+    "height": 1024,
+    "format": 51,
+    "texture": "object:-5659071819398866423"
   },
   "terrain/76e76b1e24d618f3.webp": {
     "key": "76e76b1e24d618f3",
-    "sha256": "82933c72833f651d1af87ca93f27026c55e0e47ac7aeac677c2a69c78cd970d1"
+    "sha256": "82933c72833f651d1af87ca93f27026c55e0e47ac7aeac677c2a69c78cd970d1",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:8494738903302621300"
   },
   "terrain/f4dcda9ae647dcc0.webp": {
     "key": "f4dcda9ae647dcc0",
-    "sha256": "f5f2edee29bfd6f52b89f9dbd0a546532f428faf4e6e62575f1204979175d7d6"
+    "sha256": "f5f2edee29bfd6f52b89f9dbd0a546532f428faf4e6e62575f1204979175d7d6",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:8907157023440034150"
   },
   "terrain/5c2f5a728e1967b2.webp": {
     "key": "5c2f5a728e1967b2",
-    "sha256": "3a53bffbdf493763b408e62ac078295993b3ac053fce08b8935b6d2b07244759"
+    "sha256": "3a53bffbdf493763b408e62ac078295993b3ac053fce08b8935b6d2b07244759",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:-8375859386690076217"
   },
   "terrain/f8f8f9256abf8ac9.webp": {
     "key": "f8f8f9256abf8ac9",
-    "sha256": "e071e3146341916d1e95a7343d95e9010008e85dd12ce6b84d06ecb7def870e7"
+    "sha256": "e071e3146341916d1e95a7343d95e9010008e85dd12ce6b84d06ecb7def870e7",
+    "width": 256,
+    "height": 256,
+    "format": 51,
+    "texture": "object:-919619135754724695"
   },
   "terrain/f362a36ec15883f2.webp": {
     "key": "f362a36ec15883f2",
-    "sha256": "90333aedd37ecc4f863879add63bd4f2dc23bafa3b70e3213fccbe529cefeb02"
+    "sha256": "90333aedd37ecc4f863879add63bd4f2dc23bafa3b70e3213fccbe529cefeb02",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:-8006356758197733700"
   },
   "terrain/cff70cc23d292ecf.webp": {
     "key": "cff70cc23d292ecf",
-    "sha256": "cec0f7d1d628008ab4488bd12f8efdebeb632368fdcba26ccaea23a29888322c"
+    "sha256": "cec0f7d1d628008ab4488bd12f8efdebeb632368fdcba26ccaea23a29888322c",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:2279773971045647318"
   },
   "terrain/59887641ebac323f.webp": {
     "key": "59887641ebac323f",
-    "sha256": "e45439893820ebe0f3cf719ec2926a0806c5d906f796b0c865ecdaae182aaf8c"
+    "sha256": "e45439893820ebe0f3cf719ec2926a0806c5d906f796b0c865ecdaae182aaf8c",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:3276010715158544737"
   },
   "terrain/ff7451cb4d026f1a.webp": {
     "key": "ff7451cb4d026f1a",
-    "sha256": "27e8759f54e533fca113f75327e858be47d0b1fa40382baf1f23507cc6da5219"
+    "sha256": "27e8759f54e533fca113f75327e858be47d0b1fa40382baf1f23507cc6da5219",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:-3859870914168569969"
   },
   "terrain/e5aac94217f03d39.webp": {
     "key": "e5aac94217f03d39",
-    "sha256": "7f9b86b99a34a70b24b124d63505fd745689e1c157c80ba19cfceb2ecc450822"
+    "sha256": "7f9b86b99a34a70b24b124d63505fd745689e1c157c80ba19cfceb2ecc450822",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:-1292476247264321241"
   },
   "terrain/2b5cafba1944562e.webp": {
     "key": "2b5cafba1944562e",
-    "sha256": "b9abe650b8dd25a4b055075465a97b6a9464ab7ed90414fcb939f66f70b9e31a"
+    "sha256": "b9abe650b8dd25a4b055075465a97b6a9464ab7ed90414fcb939f66f70b9e31a",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:6517306007505756795"
   },
   "terrain/3cc39a342e44eac9.webp": {
     "key": "3cc39a342e44eac9",
-    "sha256": "1322704b1b936852c9109336f6dd8601aa23ed8237174fc9ca29db7fea63b427"
+    "sha256": "1322704b1b936852c9109336f6dd8601aa23ed8237174fc9ca29db7fea63b427",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:1329839013665754984"
   },
   "terrain/d4b6f13286555b73.webp": {
     "key": "d4b6f13286555b73",
-    "sha256": "2ee5c1c7c17b7d5a94fc24b0f174ffda8307622645120b4ee7a734f14e2bbe15"
+    "sha256": "2ee5c1c7c17b7d5a94fc24b0f174ffda8307622645120b4ee7a734f14e2bbe15",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:-1923711595996649256"
   },
   "terrain/d4d5cfcc069c1be1.webp": {
     "key": "d4d5cfcc069c1be1",
-    "sha256": "e7a011c13253d88d2265f68a6ed266223d8ac62c799001aa9df612f51eb202bc"
+    "sha256": "e7a011c13253d88d2265f68a6ed266223d8ac62c799001aa9df612f51eb202bc",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:-7851460883095257831"
   },
   "terrain/d75a6794a53ace19.webp": {
     "key": "d75a6794a53ace19",
-    "sha256": "62c001436c22d21abb9fd8ceadb93c9a5ae8eaaaa6e96eee29cf7f2dad02a2b9"
+    "sha256": "62c001436c22d21abb9fd8ceadb93c9a5ae8eaaaa6e96eee29cf7f2dad02a2b9",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:830103935251918144"
   },
   "terrain/b157c628c319f43c.webp": {
     "key": "b157c628c319f43c",
-    "sha256": "4001eb2d65b1d90231e7a1bb1c25365282d7552487713816ea493cbb5847aadc"
+    "sha256": "4001eb2d65b1d90231e7a1bb1c25365282d7552487713816ea493cbb5847aadc",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:-7494024342595255784"
   },
   "terrain/a78cbd8915bdb6b7.webp": {
     "key": "a78cbd8915bdb6b7",
-    "sha256": "365f98dee212344daf469e29772c7caa874fe06b3a65bb1d9397dd0db12a56d1"
+    "sha256": "365f98dee212344daf469e29772c7caa874fe06b3a65bb1d9397dd0db12a56d1",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:5738042896431374440"
   },
   "terrain/312ca4bfc389a5e7.webp": {
     "key": "312ca4bfc389a5e7",
-    "sha256": "e43a6bcf61a1c6cc294eb3bb795a92cc668db6acf731187d14ba05d78bc2b14a"
+    "sha256": "e43a6bcf61a1c6cc294eb3bb795a92cc668db6acf731187d14ba05d78bc2b14a",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:-4627566986832389796"
   },
   "terrain/be369e7b6c9b9d3f.webp": {
     "key": "be369e7b6c9b9d3f",
-    "sha256": "a77cb7bd22f7c0bf6559bfcfcb8933f58a492aa472240ab966ae90b6418ea445"
+    "sha256": "a77cb7bd22f7c0bf6559bfcfcb8933f58a492aa472240ab966ae90b6418ea445",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:-1032252930242980428"
   },
   "terrain/74954ea86636a622.webp": {
     "key": "74954ea86636a622",
-    "sha256": "07d6a0c3158b560a33d120582d2e2f565c0e617be8bf580d737eecc8421dce48"
+    "sha256": "07d6a0c3158b560a33d120582d2e2f565c0e617be8bf580d737eecc8421dce48",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:4296348204732126089"
   },
   "terrain/e772f91b557341d9.webp": {
     "key": "e772f91b557341d9",
-    "sha256": "b07d98237d396bc7c447c0adf98b882814eaf9a25f50a69deb0527b9f7385efb"
+    "sha256": "b07d98237d396bc7c447c0adf98b882814eaf9a25f50a69deb0527b9f7385efb",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:4126164004338130425"
   },
   "terrain/990b70c1ab8f461a.webp": {
     "key": "990b70c1ab8f461a",
-    "sha256": "7367164c47c6c9f4fa4828f39fe1fa795e21c6a2999775c9f81197a829fead50"
+    "sha256": "7367164c47c6c9f4fa4828f39fe1fa795e21c6a2999775c9f81197a829fead50",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:2531207419285776726"
   },
   "terrain/08a8ad0cda85c719.webp": {
     "key": "08a8ad0cda85c719",
-    "sha256": "b88d2fbfc08cd7ad435368ae4e6257d5cee00b81e412cd6751b2ddd4777f1ffb"
+    "sha256": "b88d2fbfc08cd7ad435368ae4e6257d5cee00b81e412cd6751b2ddd4777f1ffb",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:-6128713501701206027"
   },
   "terrain/44f6f39016ebb8ea.webp": {
     "key": "44f6f39016ebb8ea",
-    "sha256": "aeb6ba9d4d7239c3382eb9121b7e389ce6d1139c1016158b554b70cfd3b12a3a"
+    "sha256": "aeb6ba9d4d7239c3382eb9121b7e389ce6d1139c1016158b554b70cfd3b12a3a",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:4387826598527600095"
   },
   "MiniMap_Atlas.prefab": {
     "key": "83b04b8c7160ae2a",
@@ -10963,7 +11183,11 @@
   },
   "terrain/13da054ae1f97a1d.webp": {
     "key": "13da054ae1f97a1d",
-    "sha256": "b46f215f7c2f09a109ee8081e555f5a575814db2f3866836630ee4cd96e53491"
+    "sha256": "b46f215f7c2f09a109ee8081e555f5a575814db2f3866836630ee4cd96e53491",
+    "width": 256,
+    "height": 256,
+    "format": 51,
+    "texture": "object:7703813534502995472"
   },
   "105-skip1.json": {
     "key": "b81c4930aa701f70",
@@ -10988,5 +11212,245 @@
   "169-skip2.json": {
     "key": "d2017731806ccfac",
     "sha256": "f5b79f8480ae483fb6f75c8dc0ef0d62f3b92890a37681bc31bb67d33515484a"
+  },
+  "object:-2486251697706436177": {
+    "key": "eca7f9be3e62563e",
+    "sha256": "28a611213f8813b12f7097b27077787e11cdb53a30fec2d2ff107c4a89e42623"
+  },
+  "object:-6857203466241592926": {
+    "key": "e2819bf8b0178eb4",
+    "sha256": "0c80dc35d48204e6bf71708227460d1a51175b255c6dfe893ab9214bcf337495"
+  },
+  "object:-9123876407343414557": {
+    "key": "46602f919422cdc0",
+    "sha256": "f15547f8d20183e9d3ca8973064d9c36ca6ce7bbdcb776d33a798ce2034591af"
+  },
+  "object:3111424968451656259": {
+    "key": "8f12fc5c7d6379f1",
+    "sha256": "0eabdc3f09df4fbe8f711484a819fdb13a32e7cc81c002e72dc3b226023da6af"
+  },
+  "object:-7793219961479620339": {
+    "key": "a8d22c12baf636fe",
+    "sha256": "82df52158ddfe2310d85b7f58abd4b0f8359f3ef19693ea505895380b9301355"
+  },
+  "object:2472015255670419293": {
+    "key": "4bf85b2079868cb0",
+    "sha256": "ffd7a2c88333d01a9f6933940567b72b9d675e7504ced35abbc1c79a50e07180"
+  },
+  "object:-1713614186639833395": {
+    "key": "5f8e6a172d2d9be5",
+    "sha256": "7adf67d09949bc6be5a79d5c2af7d3fab58020d04732cc8b623dd79d6fb82933"
+  },
+  "object:7703813534502995472": {
+    "key": "4f789c7cbd175971",
+    "sha256": "af658e20027c6c621731ac1bd615a1917c1d11d592016e347172c8fb992b20f9"
+  },
+  "object:-5327743023052158860": {
+    "key": "708494e42201d649",
+    "sha256": "98804487a4585d62d0e162a2c507e9124f9c0de2ffc60afa4d310a52bcf926ad"
+  },
+  "object:7752535568168754375": {
+    "key": "a1d22f67d394c598",
+    "sha256": "b78cbac7585980300104622eff05b7b8a1b0ca1af62701d851af56b5a742190b"
+  },
+  "object:-1385749037448101504": {
+    "key": "f0be977622fd1dd5",
+    "sha256": "71633be70b651fab00027b6383bf2afeb464d0f24d3581f9330dae42eb91419d"
+  },
+  "object:999009286853601061": {
+    "key": "31e5902cc3f5ab47",
+    "sha256": "e1b8269413cd4086ed4dd98df89cc0048b40e7b2b72ead3053236514baf8e4e6"
+  },
+  "object:1044792762704539306": {
+    "key": "abd1761919e42fe3",
+    "sha256": "4334fb460391974d76d81a1936377b56105be505942eb9e8df4015fc70312885"
+  },
+  "object:3345669059345282115": {
+    "key": "fa9b499128ce97ea",
+    "sha256": "827add9ca8217698f987527883ff0c33ef7b31fcdaa5b82e6b5f9674783326de"
+  },
+  "object:920965569098332228": {
+    "key": "bc50e976ae8d3541",
+    "sha256": "d2f5343d9c6c9d396cf7019fbb4380de5452d938ea9bfa30fd27fece8689030d"
+  },
+  "object:6910488293648752818": {
+    "key": "ecb9d4e93e8a4385",
+    "sha256": "6ccd4f0c0439f80cbe3e8eb4470061b3795cf8b897268829033e38d2b90d3ec2"
+  },
+  "object:-328121118032686033": {
+    "key": "3728ac8605fe84d4",
+    "sha256": "bde4837ef4705aed251f10f255211452506a8d50652ba403336aaa958961c4cc"
+  },
+  "object:3028312495211191654": {
+    "key": "cb5cf39bf9f4b914",
+    "sha256": "2677b5608d729a2f2b787f92fbc9a9a50ffe394bd4a0e80453ae87239a76a435"
+  },
+  "object:-5355023805226390359": {
+    "key": "21bf751653a1526b",
+    "sha256": "f73bc2a8afdd0a524467397e11fdf7976c523b7157a49ea9238c9896dcdd1d1b"
+  },
+  "object:-8581752103788475726": {
+    "key": "091df548fbb7c4cb",
+    "sha256": "212ac500b479c2c34e951c154ffbd1d98e2e10c9af3bfb878cdf3bf9f7986a17"
+  },
+  "object:-6412343294710805890": {
+    "key": "d4b126a486947113",
+    "sha256": "11796701cce83bed0125bacdc2160181c2ffdd058327b662c2544f09253500ce"
+  },
+  "object:-5189148317699664152": {
+    "key": "6389bf1f51b1419c",
+    "sha256": "83792318f6895fb1091136d21154a2dbcec44add87830bf8547ea236448d8429"
+  },
+  "object:-5485970417171252131": {
+    "key": "b507caa747fddb9e",
+    "sha256": "f9f85ae84a185f446d3bf096c885c3f95288785844ea923597d3989454f4d630"
+  },
+  "object:-5374622572248230141": {
+    "key": "410ce8e973675a9a",
+    "sha256": "406cc2a296ea14a5bb5d89aa24287bd1b52e0b4bf1a4c361278ddccfaddd2f0a"
+  },
+  "object:-730954089414896763": {
+    "key": "0beeea9639e01683",
+    "sha256": "d5b2cd82276b3f48b1d7e244a405df6b8c70f2ad55352278051a2ed7cc928a33"
+  },
+  "object:3496517677288460577": {
+    "key": "92e6465940d72636",
+    "sha256": "580cbfea9a342873a5d3c1227f60ed729e0be9670d73acbc8766225706043d78"
+  },
+  "object:-122054129509994121": {
+    "key": "8c9620569ef4b750",
+    "sha256": "a698468a194004cf333bdb3140657ab2b0cc36f30322ab8263c70c5df4d16335"
+  },
+  "object:8192442967480853470": {
+    "key": "bfdcb5be0d89cc0e",
+    "sha256": "6411dd37fe7e4035343d3a161fa269d22e1203d729607052998f7efa76569d4b"
+  },
+  "object:-3705948017867627307": {
+    "key": "60d4f862f2638287",
+    "sha256": "1de5decfb18b8443b9a9ccfbdcd782988d25cba9054cc7b98f82664c199b59c5"
+  },
+  "object:1306048613028832558": {
+    "key": "6c944c173ec60a24",
+    "sha256": "708b0242ed9b59b2bc63414a3aa63a12ac3e415b88a0a2fe0d5d146c1f272c65"
+  },
+  "object:-1096276618829050145": {
+    "key": "25bb3923570f8348",
+    "sha256": "33e751adc9a984c8a0b131f44342faf38ab917373dbdda72fae87fefe75e9491"
+  },
+  "object:7705903199840034384": {
+    "key": "686383cafa3e1614",
+    "sha256": "7891ffffaa8ced8075501f1503b4b80855df28014532f7c57d7554ebca2d3448"
+  },
+  "object:5415824596161759716": {
+    "key": "4be8192bf9412c3e",
+    "sha256": "d545caf63194940a9c8c965d7954c6587a11e6c6dd257452ca930024d72d2280"
+  },
+  "object:-5659071819398866423": {
+    "key": "c8448c815aa1aae1",
+    "sha256": "31368c4121cdce35845a79a214a50a6273c835009b165019d42d4a15b3babb70"
+  },
+  "object:8494738903302621300": {
+    "key": "b4726607e6b4377a",
+    "sha256": "e69b9dcc657b398884423b3bd1f07eb46c123c7bb613330c27c008a9e94061d1"
+  },
+  "object:8907157023440034150": {
+    "key": "8a529f27d8d64c09",
+    "sha256": "ef3082b4b4c2b0d142f518e148c6287df3679d12cc02196ddbaa3bee971bf89a"
+  },
+  "object:-8375859386690076217": {
+    "key": "067680d794b0be82",
+    "sha256": "466d4b1b28f85d671c0c9ea0804a3725fa811b59dff7d75fce07db6f38ee62d2"
+  },
+  "object:-919619135754724695": {
+    "key": "8247f9c750d8a744",
+    "sha256": "9b4cad2bf068e3562660ff609cc66ce611d0681b830376435f26de3c82c3c7c9"
+  },
+  "object:-8006356758197733700": {
+    "key": "119dc8b3a3ded4f1",
+    "sha256": "f61a45803f8f57a911a536013b67542c9c5d6d8483dcbf188da6361191b89af7"
+  },
+  "object:2279773971045647318": {
+    "key": "9eb468610cca8373",
+    "sha256": "da23d8ca2878d8da896fe70387b4fe91503d2e7abd564f4580010433fe176171"
+  },
+  "object:3276010715158544737": {
+    "key": "0d001473ff1eaa4f",
+    "sha256": "619ba50f7a674da805ae0237fb0ea5b59f55bfad26d9fbf32b5e2d3b121550f7"
+  },
+  "object:-3859870914168569969": {
+    "key": "9a60c71fc8bd0b7f",
+    "sha256": "d10d173f1b5eb8491efa2a36704aba526c43f51f5f73379863db29e5060febb8"
+  },
+  "object:-1292476247264321241": {
+    "key": "004232ae92ca5aba",
+    "sha256": "52e209cda0d0f4c2f86f58a0dcc983f1bf43c163874d964fe85b1603fb2dbd37"
+  },
+  "object:6517306007505756795": {
+    "key": "5c66a9288e4c9060",
+    "sha256": "b1ad59efe3dcd3a5bd869b7974f80b1de46c6d8fbf31268257e7bb45baa5b06e"
+  },
+  "object:1329839013665754984": {
+    "key": "8c115d361ebfaea5",
+    "sha256": "88a88a1238291c82d4aff2df734248a9c04043c2499ba469815df1a97c456689"
+  },
+  "object:-1923711595996649256": {
+    "key": "544819bdc6a3550c",
+    "sha256": "f85e4f5e9059d4bd6d146f67d67a4af0de7d03aefbda166c3cfdd56b3a90380f"
+  },
+  "object:-7851460883095257831": {
+    "key": "3f5329010d381143",
+    "sha256": "cd69d9614e564b26f7fd0e4316b8b6dd94e567333746768dae9a5201df598fae"
+  },
+  "object:830103935251918144": {
+    "key": "7dac0e950fcf5dc6",
+    "sha256": "a29ed0b63882fa16db88556e4c84081247a5a77a722b27b339f439e3dcc17948"
+  },
+  "object:-7494024342595255784": {
+    "key": "4299d386101f6dc5",
+    "sha256": "4c91980eaace6bf6129f5cc8956ad8ecf5269352af6df92065f299f98b58bc0e"
+  },
+  "object:5738042896431374440": {
+    "key": "e71949e6550a129b",
+    "sha256": "c12a52ce5a561e179e29335f12fb55f93ecc14cb6f66cf4dde3a1441540ee0f6"
+  },
+  "object:-4627566986832389796": {
+    "key": "c45a8d15563e4f3e",
+    "sha256": "89ecb7964cb290fb56ce11c9340b310f26759fee5f9235b7ed2018e2f90b11c4"
+  },
+  "object:-1032252930242980428": {
+    "key": "4f8335dbbd9fa1d6",
+    "sha256": "6814106e285d4619f7d4354d85a9bd33ea859977a35850dcec5f89232b31dcdd"
+  },
+  "object:4296348204732126089": {
+    "key": "aa0e6a2df8253d54",
+    "sha256": "c11b832223555171d1a8728ae7a46a20dc42758d2045872c7627089582d1425f"
+  },
+  "object:4126164004338130425": {
+    "key": "046750d116806c98",
+    "sha256": "2f5d51a1d8a348cf06f1a4e2427d5730e79d460cc26fd2238670fe63f9d341d7"
+  },
+  "terrain/03c73ac1711ce3e6.webp": {
+    "key": "03c73ac1711ce3e6",
+    "sha256": "ef2a34edcf3e95c0939af36be5b32100c909d7654edad86ba9b7ca7f33863d53",
+    "width": 512,
+    "height": 512,
+    "format": 51,
+    "texture": "object:-768180524118577431"
+  },
+  "object:-768180524118577431": {
+    "key": "a52624aed7302ec3",
+    "sha256": "07dcef95d50d7d223b63ffa33b4e0ef6d32c1a9f5794937d11f00f841e0f3a2c"
+  },
+  "object:2531207419285776726": {
+    "key": "5568b7fe67ea6f96",
+    "sha256": "1ed90ed24a3a43428f20937ed659f146e776c0e3dfc2b4b2f036a57d64a2c464"
+  },
+  "object:-6128713501701206027": {
+    "key": "7ddcff858f45cadc",
+    "sha256": "ef98126286f7827f08674a0238ce72a22fa054f000a1c65013c4fe7834e40d04"
+  },
+  "object:4387826598527600095": {
+    "key": "63d34aae51861ca7",
+    "sha256": "c1c281ae1400f06e62a10a2d063b41619aaa99d6f9c4ed50eda5e70f95ededb5"
   }
 }

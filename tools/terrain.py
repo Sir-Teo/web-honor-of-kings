@@ -124,19 +124,37 @@ def batches_by_size(groups):
             batch.append(part)
         if batch:yield name,batch
 
+def terrain_texture(file,name,key):
+    raw=source('terrain/'+file,key)
+    # A 256px ASTC 4x4 texture and a 512px ASTC 8x8 texture both use
+    # 65536 bytes. Get the layout from Texture2D, including mipmapped assets.
+    matches=[]
+    for ident,(label,_,kind) in assets.items():
+        if label==name and kind==28:
+            tex=asset(ident).read()
+            if tex.m_StreamData.size==len(raw):matches.append((ident,tex))
+    assert len(matches)==1,(name,key,len(raw))
+    ident,tex=matches[0]
+    w,h,fmt=tex.m_Width,tex.m_Height,tex.m_TextureFormat
+    sources['terrain/'+file].update(width=w,height=h,format=fmt,texture='object:'+str(ident))
+    if fmt==34:
+        pixels=texture2ddecoder.decode_etc1(raw,w,h)
+        image=Image.frombytes('RGBA',(w,h),pixels,'raw','BGRA')
+    else:
+        block={48:4,50:6,51:8}[fmt]
+        image=astc(raw,w,h,(block,block))
+    return image.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+
 def save_terrain():
     dest=out/'terrain'
     dest.mkdir(exist_ok=True)
     mapping=json.loads(Path('tools/terrain-textures.json').read_text())
-    ground=source('terrain/ground.webp','46da8b4154ecf8ab')
-    pixels=texture2ddecoder.decode_etc1(ground,2048,2048)
-    base=Image.frombytes('RGBA',(2048,2048),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+    base=terrain_texture('ground.webp','Center_texA_low','46da8b4154ecf8ab')
     base.convert('RGB').save(dest/'ground.webp',quality=96)
-    for name,key,size,block in [('ground-hd','7b0e2759495cf83c',4096,8),('sky','953e11e9a734b8f6',512,6)]:
-        raw=source('terrain/'+name+'.webp',key)
+    for file,name,key in [('ground-hd.webp',ground_material,'7b0e2759495cf83c'),
+                          ('sky.webp','PGD_M_MYHDSky_03_D','953e11e9a734b8f6')]:
         # Alpha on the ground is shader data, not coverage.
-        img=astc(raw,size,size,(block,block)).transpose(Image.Transpose.FLIP_TOP_BOTTOM)
-        img.convert('RGB').save(dest/(name+'.webp'),quality=92)
+        terrain_texture(file,name,key).convert('RGB').save(dest/file,quality=92)
     batches=[]
     terrain,grass=groups()
     (dest/'grass.bin').write_bytes(grass.tobytes())
@@ -148,11 +166,7 @@ def save_terrain():
             else:
                 if name not in mapping:continue
                 key=mapping[name]
-                raw=source('terrain/'+key+'.webp',key)
-                # Some material names retain the 512 suffix across tiers.
-                # Mipmapped ASTC streams include the lower levels after level 0.
-                size={16384:256,21888:256,65536:512,87424:512,349568:1024}[len(raw)]
-                img=astc(raw,size,size,(8,8)).transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+                img=terrain_texture(key+'.webp',name,key)
                 if name.startswith('Side'):img=img.convert('RGB')
                 img.save(dest/(key+'.webp'),quality=92)
             positions=[]
