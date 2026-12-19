@@ -2847,6 +2847,114 @@
     "key": "33fe30a101beb77e",
     "sha256": "238cd18ceb34db01e197fdde3af74cce59fbd6d14bb660b918307121cf09e231"
   },
+  "kaizer/slash/Mesh": {
+    "key": "6bb0233759a0f5fd",
+    "sha256": "447001d041a7f08b7e21c39731186c39f38ae71e0f27ed105a7eea8072481f77"
+  },
+  "kaizer/slash/Material": {
+    "key": "7482683226e9ae14",
+    "sha256": "87e2ba57ec03860ff41a57f8f1cb1fc0fb8ed745a3bf6c58cb499b646dda7c40"
+  },
+  "kaizer/slash/Texture2D": {
+    "key": "326f7ae26040f7ba",
+    "sha256": "342931198a89e537f51e1a71ebe706ebf098598828d4d792370198da4ac4a2f6"
+  },
+  "kaizer/slash/prefab": {
+    "key": "fbd0a55ec97bcd41",
+    "sha256": "23fb3041e710f6dde40dfce5469c6309306a00dea1aa706b0ca423c9fd7cdb72"
+  },
+  "kaizer/arc/Mesh": {
+    "key": "200f1210b2799001",
+    "sha256": "24a0b5eececa8a99a87d9bdef448c7d51c46a633ba79cf09fffe1368b74ba2e6"
+  },
+  "kaizer/arc/Material": {
+    "key": "9148246fe354418c",
+    "sha256": "340b8fe1fec8011b654f233c94510481221e0822844af8ce56d0bcebfc39744a"
+  },
+  "kaizer/arc/Texture2D": {
+    "key": "053d82a9f7db956f",
+    "sha256": "2557386f00a320cd3427d7a52d89ad9c7ba8ecc218be1857bfeee49146eec597"
+  },
+  "kaizer/arc/prefab": {
+    "key": "5127ba2aa3e5f652",
+    "sha256": "c91d5d2902981785d23bfacd356632704b8697248b80a110e9c426c561f69194"
+  },
+  "kaizer/coil/Mesh": {
+    "key": "ee3e99033cb27ea1",
+    "sha256": "b0b119fc05fb2d1ba4ed6493ab94d78672f7a1b8bd3da9f5b010f20936d6444e"
+  },
+  "kaizer/coil/Material": {
+    "key": "33f183db01847dab",
+    "sha256": "0ed9dfab8675cd658b102433bb06c5b58221e3a462a6f7e4c934a2f30485da29"
+  },
+  "kaizer/coil/Texture2D": {
+    "key": "c29653a0908f3570",
+    "sha256": "fd61925c1eb032906b0c41550e038b59e55bd7a43d1c311be7f504a6eb87f48f"
+  },
+  "kaizer/coil/prefab": {
+    "key": "69c97f681b541bd0",
+    "sha256": "5d1cd0fbefe5b479ffbeac75dd3be1f7b286104898bf6b379096716e46d17400"
+  },
+  "kaizer/wind/Mesh": {
+    "key": "aea431397c1c7f6e",
+    "sha256": "2e6fe8455d6045ef512452363cc6a4df2f359de8d13de25a36f44cba7b4c652c"
+  },
+  "kaizer/wind/Material": {
+    "key": "3462fd76264b0124",
+    "sha256": "186313b6a8fb4b3a326fab1d9f6d9073b2dc2492f072a7824c9ba78b8f8849ad"
+  },
+  "kaizer/wind/Texture2D": {
+    "key": "3bad7e38897fc3bf",
+    "sha256": "1e8f23c2aea711aebdf983a073251a4d857545d1328dba060ea47385e9995eb8"
+  },
+  "kaizer/wind/prefab": {
+    "key": "69c97f681b541bd0",
+    "sha256": "5d1cd0fbefe5b479ffbeac75dd3be1f7b286104898bf6b379096716e46d17400"
+  },
+  "kaizer/rise/Mesh": {
+    "key": "39f1bd804b2fedc1",
+    "sha256": "90fdd87b66c9c26a357e2c7fa11ca37039c1d5b183ed1770d1e9f68060cddda8"
+  },
+  "kaizer/rise/Material": {
+    "key": "d858523a4aaeffb5",
+    "sha256": "f2b801d7a58fe51c91e677f33cf2383e4a74fd2741c4cc103c4902a31edeabe8"
+  },
+  "kaizer/rise/Texture2D": {
+    "key": "50f406cdc28b9885",
+    "sha256": "543cf9e67895950eb7881f5f6da820fcc3902f3948e527f6b1bc7255151741f8"
+  },
+  "kaizer/rise/prefab": {
+    "key": "69c97f681b541bd0",
+    "sha256": "5d1cd0fbefe5b479ffbeac75dd3be1f7b286104898bf6b379096716e46d17400"
+  },
+  "kaizer/pulse/Mesh": {
+    "key": "0924c840fbb6f0ef",
+    "sha256": "57d7ef2f9569286159d8fe08b97db4f5daa3b79740282dc7fd14401e95f50982"
+  },
+  "kaizer/pulse/Material": {
+    "key": "12cff1780091b036",
+    "sha256": "bc03942cb5a81731218b9c6db7c115a9b8be9d837fe8a40242b37dd657fa2481"
+  },
+  "kaizer/pulse/Texture2D": {
+    "key": "b570644dc7d29b01",
+    "sha256": "fabfb4c39109be79b44c548e72bcace851b7d451e22244f5a4a5597013eb73d0"
+  },
+  "kaizer/pulse/prefab": {
+    "key": "ffef4bed4d822e9f",
+    "sha256": "d2f14324330ce3d112294192f085804e828bc06f9fa544f048760399b22df844"
+  },
+  "kaizer-arc.png": {
+    "key": "80fb3a53522eaa03",
+    "sha256": "1952a4c1981d86a5c30f869b78dcf051f53c8f90f9ef7854a35a38aadead5680"
+  },
+  "kaizer-trail.png": {
+    "key": "ef21178c5dcb40e4",
+    "sha256": "699f05d0a5909ff135a0136e5c94b2c8796f199b520dcff78df4c82944ec844c"
+  },
+  "kaizer-burst.png": {
+    "key": "f698efb6a483f41b",
+    "sha256": "9d0c630fe0b02b5a7fa97c028bda3ac14d8a16b423e6638836a6517de2e06e12"
+  },
   "lane-shots/bolt/Mesh": {
     "key": "67c970dbd54139bd",
     "sha256": "86eafa98e3517d4b6c6caa5af3c3519b56b046abe1e70f19cab0456db7fd0834"
@@ -4890,6 +4998,10 @@
   "melee-crit.png": {
     "key": "f603b548a405f223",
     "sha256": "bb4425f401eeed74b098672a15f504530b693516e62236fe52161641e824781d"
+  },
+  "kaizer-blade.png": {
+    "key": "5f46d648ad9ab981",
+    "sha256": "7fd70465d371c7d0e4c4b20a122ab450a5ca819c2c9f1646575706c8b376c274"
   },
   "hammer-rocks.png": {
     "key": "f7b0aec9453f1fd2",

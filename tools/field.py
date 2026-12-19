@@ -3,6 +3,7 @@ from ranged import export_ranged
 from lane_shots import export_lane_shots
 from angela import export_flames
 from ying import export_spears
+from kaizer import export_kaizer
 from garuda import export_feathers
 from hou_yi import export_bow
 from overlord import export_overlord_buff
@@ -28,6 +29,7 @@ def export_field():
     export_bow()
     export_flames()
     export_spears()
+    export_kaizer()
     export_lane_shots()
     export_ranged()
     export_divine()
@@ -267,6 +269,7 @@ def export_field():
                           ('feather-ring.png','a4e11a4bb616e704',128),
                           ('melee-hit.png','b143641ac34d1301',128),
                           ('melee-crit.png','f603b548a405f223',256),
+                          ('kaizer-blade.png','5f46d648ad9ab981',128),
                           ('hammer-rocks.png','f7b0aec9453f1fd2',128),
                           ('hammer-impact.png','009c54bfd2149f9f',128),
                           ('meteor.png','6ce367e07ea4a94c',128),
