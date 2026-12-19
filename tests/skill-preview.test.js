@@ -38,3 +38,30 @@ test('Shadow follows the actual ultimate upgrades even when delayed',()=>{
   assert.deepEqual(rows[3].map(s=>s.level),[1,5,8,12])
   assert.deepEqual(rows[3].map(s=>s.cooldown),[24,22,20,18])
 })
+
+test('matchup at each level uses player plans and default bot upgrades independently',async()=>{
+  const {levelSkills}=await import('../web/skill-preview.js')
+  const {skillDetails}=await import('../web/skill-details.js')
+  for(const h of heroes){
+    const settings={arcana:{[h.id]:preset('Support')},orders:{[h.id]:completeOrder([],1)}}
+    const g=new Match(h,settings)
+    for(const u of [g.player,g.heroes[5]]){
+      const plan=u===g.player?settings:{}
+      for(let level=1;level<=15;level++){
+        if(level>1){
+          u.xp=120+u.level*20
+          g.bot=g.defend=()=>{};g.tick(1/30)
+          g.autoUpgrade(u)
+        }
+        const rows=levelSkills(u.hero,plan,level)
+        assert.deepEqual(rows.slice(0,3).map(r=>r.rank),u.ranks)
+        for(const [i,rank] of u.ranks.entries()){
+          assert.equal(rows[i].cooldown,rank?g.cooldown(u,i):null)
+          assert.deepEqual(rows[i].details,skillDetails(u,i,0))
+          assert.equal(rows[i].unlock<=level,rank>0)
+        }
+        if(u.hero.id===153)assert.equal(rows[3].cooldown,24-2*u.ranks[2])
+      }
+    }
+  }
+})

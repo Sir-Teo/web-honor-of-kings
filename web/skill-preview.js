@@ -5,10 +5,30 @@ import {pageFor,bonuses} from './arcana.js'
 import {refreshGear} from './equipment.js'
 import {shadowCooldown} from './gao.js'
 
-export function previewRanks(hero,settings,withArcana=true){
+function previewUnit(hero,settings,withArcana){
   const arcana=withArcana?pageFor(hero,settings.arcana):null
-  const u={hero,arcana,arcanaStats:arcana?bonuses(arcana):{},bag:[],ranks:[0,0,0],
+  return {hero,arcana,arcanaStats:arcana?bonuses(arcana):{},bag:[],ranks:[0,0,0],
     hp:hero.hp,max:hero.hp,mana:hero.mana,maxMana:hero.mana}
+}
+
+// Recompute at the selected hero level, even when the skill itself has
+// not gained a rank since an earlier level.
+export function levelSkills(hero,settings,level){
+  const u=previewUnit(hero,settings,true)
+  const order=skillOrder(hero,settings)
+  u.level=level
+  for(const i of order.slice(0,level))u.ranks[i]++
+  refreshGear(u)
+  const skills=u.ranks.map((rank,i)=>({
+    rank,unlock:order.indexOf(i)+1,cooldown:rank?skillCooldown(u,i,0):null,
+    details:skillDetails(u,i,0)
+  }))
+  if(hero.id===153)skills.push({rank:u.ranks[2]+1,unlock:1,cooldown:shadowCooldown(u),details:[]})
+  return skills
+}
+
+export function previewRanks(hero,settings,withArcana=true){
+  const u=previewUnit(hero,settings,withArcana)
   const rows=[[],[],[]]
   if(hero.id===153)rows.push([])
   for(const [step,i] of skillOrder(hero,settings).entries()){
