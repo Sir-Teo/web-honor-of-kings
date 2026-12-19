@@ -1,4 +1,4 @@
-import {waveStart} from './lane-routes.js'
+import {waveStart,riverDistances} from './lane-routes.js'
 import {waveReward} from './farming.js'
 
 // Each entry contains base HP, attack and attack range in map units.
@@ -12,12 +12,33 @@ const stats={
   siege:[3000,300,7]
 }
 export const waveTypes=Object.keys(stats)
-export const firstWave=10,waveInterval=33
+export const firstWave=10,waveInterval=33,vanguardSpeed=5
+const rampStart=600,rampEnd=1080
 
 // One map unit per 100 movement points. Side waves travel 10% faster.
 export function marchSpeed(lane,time){
-  const progress=Math.max(0,Math.min(1,(time-600)/480))
+  const progress=Math.max(0,Math.min(1,(time-rampStart)/(rampEnd-rampStart)))
   return lane===1?3.5+progress:(385+110*progress)/100
+}
+
+// Predict the leader's arrival without consulting any units under fog.
+// Split the journey at each change of acceleration, including waves
+// that depart just before 10:00 or 18:00.
+export function riverArrival(team,lane,start,vanguard=false){
+  let left=riverDistances[team][lane]
+  if(vanguard)return start+left/vanguardSpeed
+  for(const end of [rampStart,rampEnd]){
+    if(start>=end)continue
+    const a=marchSpeed(lane,start),b=marchSpeed(lane,end)
+    const distance=(a+b)/2*(end-start)
+    if(left<=distance){
+      const finalSpeed=Math.sqrt(a*a+2*left*(b-a)/(end-start))
+      return start+2*left/(a+finalSpeed)
+    }
+    left-=distance
+    start=end
+  }
+  return start+left/marchSpeed(lane,start)
 }
 
 // Use distance for the feet and wheels. Both takes cover one cycle but
@@ -28,7 +49,7 @@ export function laneStride(u,clips){
   const period=(normal.rows.length-1)/normal.rate
   const phase=(seconds%period)/period
   const base=marchSpeed(u.lane,0)
-  const weight=fast?Math.min(1,Math.max(0,(u.speed-base)/(marchSpeed(u.lane,1080)-base))):0
+  const weight=fast?Math.min(1,Math.max(0,(u.speed-base)/(marchSpeed(u.lane,rampEnd)-base))):0
   return {seconds,weight,fastSeconds:fast?phase*(fast.rows.length-1)/fast.rate:0}
 }
 

@@ -125,3 +125,44 @@ test('speed ramps from 10 to 18 minutes on active squads and preserves Vanguard 
     }
   }
 })
+
+import {riverArrival} from '../web/waves.js'
+import {waveReport} from '../web/match-ui.js'
+
+test('estimated river times match unopposed marches across the acceleration boundaries',()=>{
+  for(const start of [10,590,604,840,1070,1099])for(const vanguard of [false,true]){
+    const g=new Match(heroes[0])
+    g.time=start
+    if(vanguard)g.vanguards=[2,2]
+    g.spawnWave()
+    const leaders=g.units.filter(u=>u.skin?.startsWith('warrior')||u.vanguard)
+    assert.equal(leaders.length,6)
+    for(const u of leaders){
+      const eta=riverArrival(u.team,u.lane,start,vanguard)
+      for(g.time=start;g.time<start+22;g.time+=1/30){
+        if(u.team?u.x<=u.y:u.x>=u.y)break
+        if(!vanguard)u.speed=marchSpeed(u.lane,g.time)
+        g.walkTo(u,marchTarget(u),1/30)
+      }
+      assert.ok(Math.abs(g.time-eta)<.25,`${start} team ${u.team} lane ${u.lane} at ${g.time}, expected ${eta}`)
+    }
+  }
+})
+
+test('the next wave report uses the public schedule, towers and boss rewards only',()=>{
+  const g=new Match(heroes[0])
+  g.units=null
+  assert.match(waveReport(g),/map-troop-blue.png/)
+  assert.match(waveReport(g),/~00:25/)
+  g.wave=241
+  assert.match(waveReport(g),/Ballista/)
+  g.vanguards[0]=2
+  assert.match(waveReport(g),/map-vanguard.png/)
+  for(const d of g.defenses)if(d.team===0&&d.tier===1)d.hp=0
+  assert.match(waveReport(g),/Double super/)
+  assert.match(waveReport(g),/map-siege-red.png/)
+  g.wave=Infinity
+  assert.equal(waveReport(g),'')
+  g.wave=300;g.winner=1
+  assert.equal(waveReport(g),'')
+})

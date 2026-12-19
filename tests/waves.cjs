@@ -1,9 +1,9 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
-    for(const [width,height,hasTouch,index,id,quality] of [[1280,720,false,5,538,'high'],[320,568,true,21,537,'standard']]){
+    for(const [width,height,hasTouch,index,id,quality] of [[1280,720,false,5,538,'high'],[320,568,true,21,537,'standard'],[844,390,true,5,538,'standard']]){
       const page=await browser.newPage({viewport:{width,height},hasTouch})
       const errors=[],assets=[]
       page.on('pageerror',e=>errors.push(e.message))
@@ -39,7 +39,11 @@ async function main(){
       await press('#score')
       await press('[data-panel="2"]')
       const report=page.locator('.wave-report')
-      assert.deepEqual(await report.locator('td').allTextContents(),['Cannon','Tempest Vanguard','Super','Tempest Vanguard','Cannon','Tempest Vanguard'])
+      assert.deepEqual(await report.locator('td span').allTextContents(),['Cannon','Tempest Vanguard','Super','Tempest Vanguard','Cannon','Tempest Vanguard'])
+      assert.deepEqual(await report.locator('time').allTextContents(),['~10:24','~10:19','~10:19','~10:15','~10:23','~10:19'])
+      await report.scrollIntoViewIfNeeded()
+      await page.waitForFunction(()=>[...document.querySelectorAll('.wave-report img')].every(i=>i.naturalWidth>0))
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/river-time'+width+'.jpg'})
       assert.ok(await report.evaluate(el=>el.getBoundingClientRect().right<=innerWidth&&el.scrollWidth<=el.clientWidth+1))
       await press('#resume')
       await page.evaluate(()=>{const g=window.game;g.time=604;g.spawnWave()})

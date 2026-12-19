@@ -44,6 +44,12 @@ const marches=routes.map((side,team)=>side.lanes.map(({soldiers,bots},lane)=>({
   bots:bots.map(path=>split(path,lane,team))
 })))
 
+// Arc length from SoldierArea to the intersection with the river.
+export const riverDistances=marches.map((paths,team)=>paths.map(({soldiers},lane)=>{
+  const path=[waveStart(team,lane),...soldiers.slice(0,4).flat()]
+  return path.reduce((sum,p,i)=>i?sum+distance(path[i-1],p):0,0)
+}))
+
 function march(u){
   const lane=marches[u.team][u.lane]
   if(!u.hero)return lane.soldiers

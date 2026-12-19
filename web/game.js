@@ -55,7 +55,7 @@ import {attacker,incoming,sampleControl,shotLabel} from './recap.js'
 import {pageFor,bonuses} from './arcana.js'
 import {advanceHalberd,basicRecovery} from './lu-bu.js'
 import {iceShield,iceDamage,chill,frostPenalty,iceCapacity,iceRecharge,burstIce} from './zhaojun.js'
-import {firstWave,waveInterval,deployWave,marchSpeed,provokeWave,laneTarget,windup,releaseShot} from './waves.js'
+import {firstWave,waveInterval,deployWave,marchSpeed,vanguardSpeed,provokeWave,laneTarget,windup,releaseShot} from './waves.js'
 import {sampleEconomy} from './economy.js'
 import {rewardMinion} from './farming.js'
 import {roamTeam,roamTick,botRoam,nearbyGold} from './roaming.js'
@@ -173,7 +173,7 @@ export class Match{
     for(const team of [0,1])for(let lane=0;lane<3;lane++){
       if(this.vanguards[team]){
         const dragon=this.add(team,'minion',waveStart(team,lane),5000+growth*250,380+growth*25,8)
-        Object.assign(dragon,{lane,spawnedAt:this.time,speed:5,skin:'vanguard',vanguard:true,siege:true,tempest:this.tempestWaves[team]})
+        Object.assign(dragon,{lane,spawnedAt:this.time,speed:vanguardSpeed,skin:'vanguard',vanguard:true,siege:true,tempest:this.tempestWaves[team]})
         if(dragon.tempest){dragon.skin='tempest';dragon.interval=.8;dragon.hp=dragon.max=Math.round(dragon.max*1.25)}
         continue
       }

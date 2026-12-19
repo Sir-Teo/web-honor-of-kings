@@ -16,7 +16,7 @@ import {heroReport} from './hero-report.js'
 import {laneBadge} from './lanes.js'
 import {repairing,repairRate,guarded,unsupportedDamage,protectionRate,protectionPercent,towerDivers} from './structures.js'
 import {bounty} from './rewards.js'
-import {formation} from './waves.js'
+import {formation,riverArrival} from './waves.js'
 import {economyChart} from './economy.js'
 import {combatReport} from './announcements.js'
 import {bossName,nextPit,rallyWindow} from './river.js'
@@ -164,15 +164,25 @@ export function clearReport(g){
 export function waveReport(g){
   if(g.winner!==null||!Number.isFinite(g.wave))return ''
   const unit=(team,lane)=>{
-    if(g.vanguards[team])return g.tempestWaves[team]?'Tempest Vanguard':'Vanguard'
-    const squad=formation(g,team,lane,g.wave)
-    if(squad.includes('siege'))return 'Double super'
-    if(squad.includes('super'))return 'Super'
-    return {ballista:'Ballista',cannon:'Cannon',wizard:'Standard'}[squad[2]]
+    if(g.vanguards[team])return g.tempestWaves[team]?['Tempest Vanguard','tempest']:['Vanguard','vanguard']
+    const squad=formation(g,team,lane,g.wave),side=team?'-red':'-blue'
+    if(squad.includes('siege'))return ['Double super','siege'+side]
+    if(squad.includes('super'))return ['Super','super'+side]
+    if(squad.includes('cannon'))return ['Cannon','cannon'+side]
+    if(squad.includes('ballista'))return ['Ballista','cannon'+side]
+    return ['Standard','troop'+side]
   }
-  return `<table class="wave-report"><caption>Next wave in ${time(Math.max(0,Math.ceil(g.wave-g.time)))}</caption>
+  const cell=(team,lane)=>{
+    const [name,icon]=unit(team,lane)
+    const eta=time(Math.round(riverArrival(team,lane,g.wave,g.vanguards[team])))
+    return `<td><span>${name}</span><small><img src="assets/map-${icon}.png" alt="">
+      <time aria-label="Estimated river arrival ${eta}">~${eta}</time></small></td>`
+  }
+  const team=g.player.team
+  return `<table class="wave-report"><caption>Next wave in ${time(Math.max(0,Math.ceil(g.wave-g.time)))}
+      <small>Estimated river arrival if unopposed</small></caption>
     <thead><tr><th>Lane</th><th>Allies</th><th>Enemies</th></tr></thead>
-    <tbody>${['Clash','Mid','Farm'].map((name,i)=>`<tr><th>${name}</th><td>${unit(0,i)}</td><td>${unit(1,i)}</td></tr>`).join('')}</tbody></table>`
+    <tbody>${laneNames.map((name,i)=>`<tr><th>${name}</th>${cell(team,i)}${cell(1-team,i)}</tr>`).join('')}</tbody></table>`
 }
 
 export function buffReport(g){
