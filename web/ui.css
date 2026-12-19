@@ -933,6 +933,7 @@ dialog:has(.history){width:min(970px,96vw);max-width:none;max-height:94dvh;paddi
 :is(.buff-report,.wave-report,.structure-report,.clear-report) th:first-child{width:22%}
 :is(.buff-report,.wave-report,.structure-report,.clear-report) tr>:nth-child(2){color:#96e8ff}
 :is(.buff-report,.wave-report,.structure-report,.clear-report) tr>:nth-child(3){color:#ffa8a0}
+.battle.namesCrowded:not(.respawning) #announcement:empty~#status,
 .battle.leaping #announcement~#status{top:61%;padding:.26em 1.8em;font-size:clamp(12px,3.2dvh,16px)}
 
 #arcanaPick{display:flex;align-items:center;gap:.5em;color:var(--gold);border-color:#edd09099}

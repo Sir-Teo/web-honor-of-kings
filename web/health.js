@@ -271,20 +271,35 @@ export async function healthBars(game,reduced){
     }else if(u===player&&u.rageEnd>t){
       ctx.fillStyle='#ffdc8b'
       ctx.fillText('Rage ×'+u.rage,87*k,-8)
+    }else if(showName(u,player,game.settings.heroNames)){
+      ctx.font='bold '+Math.max(11,23*k)+'px HoK'
+      ctx.fillStyle=u===player?'#fff3c4':u.team===player.team?'#d6f1ff':'#ffdfd4'
+      ctx.strokeStyle='#061522'
+      ctx.lineJoin='round'
+      ctx.lineWidth=3
+      const top=-Math.ceil(17*k)-3
+      ctx.strokeText(u.hero.name,93*k,top,204*k)
+      ctx.fillText(u.hero.name,93*k,top,204*k)
     }
     ctx.restore()
   }
   return {drawHealth,bar,drawBadge}
 }
 
+function showName(u,player,mode){
+  return mode==='all'||mode==='enemy'&&u.team!==player.team
+}
+
 // Reserve the player's position first. Keep crowded bars close to their unit,
 // even when several allies share the fountain or a landing point.
-export function placeBars(entries,player,t,placed=[]){
+export function placeBars(entries,player,t,placed=[],names){
   const priority=u=>u===player?0:u.team!==player.team?1:2
   entries.sort((a,b)=>priority(a.u)-priority(b.u))
   for(const bar of entries){
     const {u,x,y,width}=bar,k=Math.max(.32,width/186)
-    const top=bar.channel||status(u,t)?30:bar.selection?28:leveling(u,player,t)?38:u===player&&brush(u)?24:Math.ceil(17*k)+2,bottom=Math.ceil((u.captivated>t?80:43)*k)+2
+    const top=bar.channel||status(u,t)?30:bar.selection?28:leveling(u,player,t)?38:u===player&&brush(u)?24:
+      Math.ceil(17*k)+(showName(u,player,names)?20:2)
+    const bottom=Math.ceil((u.captivated>t?80:43)*k)+2
     const neighbors=placed.filter(b=>Math.abs(b.x-x)<246*k)
     const options=[y]
     for(const b of neighbors){

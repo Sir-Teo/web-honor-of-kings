@@ -364,6 +364,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     pauseMatch()
     pauseMenu(dialog,g,desktop(),{resume,again,leave:()=>quit(),changed:name=>{
       if(name==='sound'||name.endsWith('Volume')){configureAudio(settings);unlock()}
+      if(name==='cameraElevation')view.zoomBy(0)
       if(name==='autoBuy')p.autoOrder=null
       if(name==='autoAttack')g.input.autoStopped=false
       if(name==='preciseAttack'&&!settings.preciseAttack&&g.input.lock?.precise)g.lockTarget(null)

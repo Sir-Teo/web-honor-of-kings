@@ -386,7 +386,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     shopRight=purchaseArea?.getBoundingClientRect().right||0
   }
   const barWidth=()=>Math.max(48,Math.min(105,s*5))
-  let w,h,s,cx,cy,magnification=1
+  // Both camera presets use the same projection for the scene, aim,
+  // screen picks, minimap bounds and overlay. Wheel zoom is temporary.
+  const defaultZoom=()=>game.settings.cameraElevation==='close'?1.2:1
+  let w,h,s,cx,cy,magnification=defaultZoom()
   function project(){
     const scale=w<h?Math.max(w/23,h/46):Math.max(w/45,h/27)
     s=scale*magnification
@@ -394,7 +397,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     camera.updateProjectionMatrix()
   }
   function zoomBy(delta){
-    const next=delta===0?1:Math.min(1.6,Math.max(1,magnification*Math.exp(-delta*.0015)))
+    const next=delta===0?defaultZoom():Math.min(1.6,Math.max(1,magnification*Math.exp(-delta*.0015)))
     if(next===magnification)return
     magnification=next
     project()
@@ -1292,7 +1295,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     const edges=ending==null?edgeEnemies(game,hidden,screen,w,h):[]
     // A hero just below the camera can still project a detached HP bar over the HUD.
     const occupied=[]
-    const sorted=placeBars(edges.length?bars.filter(b=>!edges.some(e=>e.u===b.u)):bars,player,t,occupied)
+    const sorted=placeBars(edges.length?bars.filter(b=>!edges.some(e=>e.u===b.u)):bars,player,t,occupied,game.settings.heroNames)
     occupied.push(...structures)
     // Hero bars move when heroes crowd a camp. Fit labels after that layout.
     if(monsterLabels.length){
@@ -1316,6 +1319,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     }
     const crowded=sorted.some(b=>b.u.team!==player.team&&Math.abs(b.x-w/2)<w*.17&&b.y>h*.12&&b.y<h*.32)
     root.classList.toggle('crowded',crowded)
+    // The compact status banner normally sits just above the bars. Move it
+    // below the fight when it would occupy the line used for hero names.
+    const names=game.settings.heroNames
+    root.classList.toggle('namesCrowded',(names==='enemy'||names==='all')&&
+      sorted.some(b=>(names==='all'||b.u.team!==player.team)&&Math.abs(b.x-w/2)<Math.min(190,w*.48)&&
+        b.y>h*.11&&b.y<h*.29+28))
     root.classList.toggle('leaping',!!player.leap||!!player.halberd||!!player.dianMotion&&player.action==='Spell3'||player.beam>t&&h<420)
     for(const b of sorted){
       drawHealth(ctx,b.u,b.x,b.y,b.width,b.selection,smiteAim)

@@ -143,6 +143,10 @@ From the lobby, use Start Battle for the 5v5 draft or Heroes to inspect stats an
 
 Open **Settings** in the lobby or pause a match and choose **Settings**. Jump between sections with a tap, click or the arrow keys when a section button has focus. **Attack** lets you select the basic or advanced diagram to hide or show the last-hit and tower buttons. **Audio** has separate menu, effect and voice levels. All three default to 100% of the original browser mix. Save commits lobby edits and Cancel discards them. Fullscreen and paused-match settings take effect immediately.
 
+Under **Settings → Battle**, [Camera elevation and Hero names](https://crypto-monsters.jp/otom-lingbao/en/guide/controls-settings/) work on desktop and touch. **Standard** keeps the full view. **Close-up** enlarges the battlefield by 20% in this browser build. Wheel zoom lasts until you switch to touch, change the preset or start another match. Aim, minimap bounds and screen targeting use the same scale.
+
+Set names to **Enemies** or **Everyone** to see visible heroes’ names above their health bars. Names default to **Off**. Target HP, control effects, level-up notices and brush status take priority. Run `node tests/elevation.cjs` to check visibility, camera scale, mouse aiming and orientation changes.
+
 In **Settings → Battle**, enable **Auto-buy equipment** to follow the active shop preset and buy affordable parts. An explicit preorder takes priority. Tap the offer or press **V** to buy early. Pausing stops the countdown. Changing the plan, offer or inventory starts a fresh countdown. The option defaults to off.
 
 The [auto-purchase guide](https://revolutionarena.com/english/honor-of-kings-basic-game-guide-with-the-main-information-about-the-mobile-moba/) describes following a preset. APK 12.1.1.10 includes `AutoBuyEquipModeToggle` and `AutoBuyEquipCounting`. The five-second delay is a browser tuning choice. Run `node --test tests/auto-buy.test.js` and `node tests/auto-buy.cjs` to check all hero plans and desktop and touch purchases.

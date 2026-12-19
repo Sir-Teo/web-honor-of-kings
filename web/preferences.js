@@ -13,6 +13,12 @@ export function matchFields(extra){
   const groups=[
     ['Battle','Battle settings',`
       ${extra}
+      <label>Camera elevation<select name="cameraElevation">
+        <option value="standard">Standard</option><option value="close">Close-up</option>
+      </select></label>
+      <label>Hero names<select name="heroNames">
+        <option value="off">Off</option><option value="enemy">Enemies</option><option value="all">Everyone</option>
+      </select></label>
       <label><span>Fullscreen<small class="fullStatus" role="status">Applies immediately to this tab</small></span><input class="fullToggle" aria-label="Fullscreen" type="checkbox"></label>
       <label>Keep screen awake in battle<input name="keepAwake" type="checkbox"></label>
       <label>Auto-buy equipment<input type="checkbox" name="autoBuy"></label>

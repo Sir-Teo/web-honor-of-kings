@@ -122,3 +122,17 @@ test('Only ordinary stuns and silences show overhead particles, respecting contr
   clearControl(u)
   assert.equal(controlSymbol(u,3),undefined)
 })
+
+test('hero names reserve space only for the selected teams, with status badges taking priority',()=>{
+  const player={team:0},enemy={team:1}
+  function layout(mode){
+    const bounds=[]
+    placeBars([player,enemy].map((u,i)=>({u,x:100+i*200,y:120,width:80})),player,1,bounds,mode)
+    return bounds.map(b=>b.top)
+  }
+  const off=layout('off'),all=layout('all')
+  assert.ok(all[0]<off[0]&&all[1]<off[1])
+  assert.deepEqual(layout('enemy'),[off[0],all[1]])
+  enemy.stun=2
+  assert.equal(layout('off')[1],layout('all')[1])
+})
