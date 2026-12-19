@@ -72,7 +72,7 @@ export async function slamSprites(ctx,game,modeled){
     await img.decode()
     return img
   }))
-  return (screen,s,aspect)=>{
+  return (screen,s,aspect,hasModels=modeled)=>{
     for(const f of game.fx){
       if(!f.slam||!(inSight(game,f.p,game.player.team)||inSight(game,f.end,game.player.team)))continue
       const a=(game.time-f.start)/f.duration
@@ -83,7 +83,7 @@ export async function slamSprites(ctx,game,modeled){
       const dash=f.slam==='ram',dx=f.end.x-f.p.x,dz=f.end.y-f.p.y,d=Math.hypot(dx,dz)
       if(dash)ctx.rotate(Math.atan2(dz,dx))
       ctx.globalAlpha=Math.min(1,(1-a)*3)
-      if(!modeled){
+      if(!hasModels){
         if(dash){
           ctx.rotate(-Math.PI/2)
           ctx.drawImage(fissure,-f.r,0,2*f.r,d)

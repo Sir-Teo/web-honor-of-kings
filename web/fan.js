@@ -17,13 +17,18 @@ export function vortexBlade(mesh){
   const size=1.1
   const bone=mesh.skeleton.bones.findIndex(b=>b.name==='Bip001 Prop1')
   const g=mesh.geometry,{position,uv,skinIndex}=g.attributes
-  const points=[],coords=[]
+  const points=[],coords=[],index=[],vertices=new Map()
   for(const j of g.index.array){
     if(skinIndex.getX(j)!==bone)continue
-    points.push(position.getX(j),position.getY(j),position.getZ(j))
-    coords.push(uv.getX(j),uv.getY(j))
+    if(!vertices.has(j)){
+      vertices.set(j,vertices.size)
+      points.push(position.getX(j),position.getY(j),position.getZ(j))
+      coords.push(uv.getX(j),uv.getY(j))
+    }
+    index.push(vertices.get(j))
   }
   const flying=new T.BufferGeometry()
+  flying.setIndex(index)
   flying.setAttribute('position',new T.Float32BufferAttribute(points,3))
   flying.setAttribute('uv',new T.Float32BufferAttribute(coords,2))
   flying.center()

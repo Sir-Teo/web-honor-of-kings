@@ -77,8 +77,27 @@ export function spinLayers(place,phase,alpha){
   place('head',1.1,8,.85*alpha,phase+Math.PI/2)
 }
 
-export async function wuyanEffects(scene,game){
+export async function wuyanEffects(scene,game,camera,canvas=false){
   const pools=await wuyanPools(scene)
+  // Canvas caches the body separately from translucent skill effects.
+  // Follow the animated bone in the effect scene without baking its glow
+  // into the next cached pose.
+  const mounts=new Map()
+  function mount(weapon){
+    if(!canvas||!weapon)return weapon
+    if(!mounts.has(weapon)){
+      const holder=new T.Group()
+      holder.name=weapon.name
+      holder.matrixAutoUpdate=false
+      scene.add(holder)
+      mounts.set(weapon,holder)
+    }
+    const holder=mounts.get(weapon)
+    weapon.updateWorldMatrix(true,false)
+    holder.matrix.copy(weapon.matrixWorld)
+    holder.matrixWorldNeedsUpdate=true
+    return holder
+  }
   function place(p,key,y,size,opacity,yaw=0,pitch=-Math.PI/2){
     const mesh=pools[key].take(opacity)
     mesh.position.set(p.x,y,p.y)
@@ -94,7 +113,7 @@ export async function wuyanEffects(scene,game){
       if(quake&&visible(quake.center)&&inSight(game,quake.center,game.player.team))
         warningLayers(place.bind(null,quake.center),u.team!==game.player.team,t-quake.start)
       if(hidden.has(u)||!visible(u))continue
-      if(quake)pools.hammerCharge.attach(models.get(u)?.hammer,t-quake.start,reduced)
+      if(quake)pools.hammerCharge.attach(mount(models.get(u)?.hammer),t-quake.start,reduced)
       if(dash){
         const k=Math.min(1,3*(dash.end-t)/dash.duration)
         place(u,'dash',1.1,26,k,Math.atan2(dash.dir.x,dash.dir.y)+Math.PI,0)

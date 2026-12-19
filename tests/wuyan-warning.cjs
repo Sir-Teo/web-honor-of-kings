@@ -13,7 +13,14 @@ async function run(){
       p.on('pageerror',e=>errors.push(e.message))
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
       p.setDefaultTimeout(12000)
+      let parts
       if(!flat)await require('./watch-actor.cjs')(p)
+      else await p.route('**/field.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('skills.draw(hidden,visible,models,reduced.matches,aspect)',
+          'skills.draw(hidden,visible,models,reduced.matches,aspect);window.world=skillScene')
+        await route.fulfill({response,body})
+      })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#solo')
       await press('.roster button:has-text("Wuyan")')
@@ -59,6 +66,8 @@ async function run(){
           }else tick.call(this,dt)
         }
       },flat)
+      // Hold the mesh response until both fallback warnings have drawn.
+      if(flat)await p.route('**/assets/wuyan.json',route=>{parts=route})
       await press('.practicePicker .gold')
       await p.waitForFunction(()=>window.game?.time>.05)
       let cdp
@@ -83,24 +92,25 @@ async function run(){
       assert.ok(Math.hypot(center.x-50-outer[0],center.y-50-outer[1])<.001)
       if(flat){
         await p.waitForFunction(()=>corners['wuyan-ally.png']?.size===4&&corners['wuyan-enemy.png']?.size===4)
-      }else{
-        await p.waitForFunction(name=>world.getObjectByName(name+'_E')?.visible,rim.name)
-        assert.deepEqual(await p.evaluate(name=>[name,name+'_E'].map(k=>{
-          const m=world.getObjectByName(k)
-          return [m.visible,m.material.map.image.src.split('/').pop(),m.material.opacity]
-        }),rim.name),[[true,'wuyan-ally.png',.91804],[true,'wuyan-enemy.png',.528]])
-        const weapons=await p.evaluate(name=>{
-          window.heads=world.getObjectsByProperty('name',name)
-          return heads.map(mesh=>[mesh.visible,mesh.parent.name,mesh.position.toArray(),
-            mesh.parent.getObjectByName('glow_1')?.visible])
-        },charge.name)
-        assert.deepEqual(weapons,Array(2).fill([true,'Bip001 Prop1',charge.center,true]))
-        assert.ok(await p.evaluate(()=>heads[0].parent!==heads[1].parent))
+        await parts.continue()
       }
+      await p.waitForFunction(name=>world.getObjectsByProperty('name',name).filter(m=>m.visible).length===2,charge.name)
+      await p.waitForFunction(name=>world.getObjectByName(name+'_E')?.visible,rim.name)
+      assert.deepEqual(await p.evaluate(name=>[name,name+'_E'].map(k=>{
+        const m=world.getObjectByName(k)
+        return [m.visible,m.material.map.image.src.split('/').pop(),m.material.opacity]
+      }),rim.name),[[true,'wuyan-ally.png',.91804],[true,'wuyan-enemy.png',.528]])
+      const weapons=await p.evaluate(name=>{
+        window.heads=world.getObjectsByProperty('name',name)
+        return heads.map(mesh=>[mesh.visible,mesh.parent.name,mesh.position.toArray(),
+          mesh.parent.getObjectByName('glow_1')?.visible])
+      },charge.name)
+      assert.deepEqual(weapons,Array(2).fill([true,'Bip001 Prop1',charge.center,true]))
+      assert.ok(await p.evaluate(()=>heads[0].parent!==heads[1].parent))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/wuyan-zones-'+width+'.jpg'})
       await p.evaluate(()=>{window.released=true;window.freeze=false})
       await p.waitForFunction(()=>!game.warnings.length)
-      if(!flat)await p.waitForFunction(name=>[name,name+'_E'].every(k=>!world.getObjectByName(k).visible)
+      await p.waitForFunction(name=>[name,name+'_E'].every(k=>!world.getObjectByName(k).visible)
         &&heads.every(m=>!m.visible&&!m.parent.getObjectByName('glow_1').visible),rim.name)
       assert.deepEqual(errors,[])
       console.log(width,height,'Wuyan aim, simultaneous warnings and impact OK')

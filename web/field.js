@@ -1,3 +1,4 @@
+import {battleSkills} from './battle-skills.js'
 import {spiritMarkers,spiritModels} from './spirit-visuals.js'
 import {insideFountain} from './fountain.js'
 import {crystalBreak,crystalStart} from './crystal-break.js'
@@ -11,7 +12,6 @@ import {pickupValue} from './roaming.js'
 import {laneCoins} from './lane-coins.js'
 import {doubleDuration,splitElapsed} from './double-motion.js'
 import {launchPhase} from './control.js'
-import {lightningEffects} from './lightning.js'
 import {updateDefeat} from './golem-death.js'
 import {golemBuffs} from './golem-buffs.js'
 import {globalImpact} from './global-aim.js'
@@ -21,24 +21,12 @@ import {spawnEffects} from './spawn-effects.js'
 import {holdSurface,releaseSurface} from './control-surfaces.js'
 import {staffRate,monkeyPose,vaultDuration} from './wukong.js'
 import {leashRemaining,huntRadius,roamRadius} from './jungle.js'
-import {echoEffects} from './echo-effects.js'
-import {wuyanEffects} from './wuyan-effects.js'
 import {lineupStage} from './lineup.js'
-import {yuEffects} from './yu-effects.js'
-import {mechEffects} from './mech-effects.js'
 import {mechTargets} from './liu-shan.js'
-import {qiaoEffects} from './qiao-effects.js'
 import {stormTargets} from './xiao-qiao.js'
-import {dajiSpells} from './daji-effects.js'
 import {heartTargets} from './daji.js'
-import {songEffects} from './song-effects.js'
 import {earwormTarget,tuneTarget} from './cai-yan.js'
-import {timeEffects} from './time-effects.js'
 import {timePreview} from './sun-bin.js'
-import {gaoEffects} from './gao-effects.js'
-import {dianEffects} from './dian-effects.js'
-import {halberdEffects} from './halberd-effects.js'
-import {wukongEffects} from './wukong-effects.js'
 import {glowSheet} from './glow-sheet.js'
 import {shieldTotal} from './kits.js'
 import {castPose,recoverableCast} from './cast-motion.js'
@@ -50,28 +38,20 @@ import {devaraPose,thunderRecovery} from './devara-motion.js'
 import {swingPose} from './attack-motion.js'
 import {yingClips,yingPose} from './ying-motion.js'
 import {strideWeight,signalPose,hasFollowMe,glideAction,groundRun,runSeconds,travelPose,restClips} from './locomotion.js'
-import {divineEffects} from './divine-effects.js'
-import {rangedEffects} from './ranged-effects.js'
 import {rangedHeight} from './ranged.js'
 import {laneShots} from './lane-shots.js'
 import {overlordEffect} from './overlord-effect.js'
-import {garudaEffects} from './garuda-effects.js'
-import {bowEffects} from './bow-effects.js'
-import {winterEffects} from './winter-effects.js'
 import {monsterClips,arriving,departing,monsterPose} from './monster-motion.js'
 import {barrageReady,barrageShape} from './luban.js'
-import {lubanEffects} from './luban-effects.js'
 import {shieldEffects,canvasShields} from './shield-effects.js'
 import {sanctuaryEffects} from './sanctuary-effects.js'
 import {recallEffects} from './recall-effects.js'
 import {combatText} from './combat-text.js'
 import {movingCasts} from './garuda.js'
 import {thunderEffects} from './thunder-effects.js'
-import {arthurEffects,arthurSprites} from './arthur-effects.js'
-import {slamModels,slamSprites} from './lian-po-effects.js'
-import {kaizerEffects} from './kaizer-effects.js'
-import {spearModels,spearEffects} from './spear-effects.js'
-import {flameModels} from './flame-models.js'
+import {arthurSprites} from './arthur-effects.js'
+import {slamSprites} from './lian-po-effects.js'
+import {spearEffects} from './spear-effects.js'
 import {flameEffects} from './flame-effects.js'
 import {leapLanding,chargeRange as dianReach} from './dian-wei.js'
 import {hammerEffects} from './hammer-effects.js'
@@ -133,7 +113,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const stealth=shadowWarnings(game,reduced)
   const drawShadow=game.player.hero.id===153&&shadowCircle()
   const winter=game.heroes.some(u=>u.hero.id===152)
-  let renderer,drawCoins,drawLightning,drawTarget,drawSpawn,drawShields,drawSanctuary,drawPortal,drawCrystals,drawBuffs,drawArea,drawHealing,drawSmite,drawYu,drawMech,drawHammer,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawEcho,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
+  let renderer,drawCoins,drawTarget,drawSpawn,drawShields,drawSanctuary,drawPortal,drawCrystals,drawBuffs,drawArea,drawHealing,drawSmite,drawRecall,drawLaneShots
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   let protection,flowers,drawSpirits
   spiritModels(game,scene,models).then(draw=>drawSpirits=draw).catch(console.warn)
@@ -254,7 +234,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     body.scale.multiplyScalar(u===game.sprite?2:u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.wild?1.2:u.buff?1.5:1.25)
     if(id===193){
       body.blades=[body.normal,body.suit].map(vortexBlade)
-      scene.add(...body.blades)
+      skillScene.add(...body.blades)
       body.dashRoot=Object.values(body.bones).find(b=>b.name==='Bip001')
     }
     if(id===106)body.releaseFan=splitFan(body)
@@ -338,15 +318,23 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   }
   const endingScene=new T.Group()
   scene.add(endingScene)
-  let effectStage,monkeyScene
+  const skillScene=renderer?scene:new T.Scene()
+  if(!renderer)scene.add(skillScene)
+  const skills=battleSkills(skillScene,game,camera,!renderer),fx=skills.fx
+  const visiblePart=m=>m.visible&&(m.isMesh||m.isSprite||m.children.some(visiblePart))
+  let effectStage
   function paintEffects(group){
     effectStage??=canvasStage(quality)
     effectStage.setSize(w,h)
     ctx.save()
-    effectStage.render(group,camera,(layer,light)=>{
+    effectStage.render(group,camera,(layer,light,left,top,width,height)=>{
       ctx.globalCompositeOperation=light?'lighter':'source-over'
-      ctx.drawImage(layer,0,0,w,h)
-    })
+      if(group===endingScene)ctx.drawImage(layer,0,0,w,h)
+      else{
+        const sx=w/layer.width,sy=h/layer.height
+        ctx.drawImage(layer,left,top,width,height,left*sx,top*sy,width*sx,height*sy)
+      }
+    },group===skillScene)
     ctx.restore()
   }
   async function prepareCrystal(team){
@@ -373,30 +361,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }),
       ...[...waveTypes.flatMap(type=>[type+0,type+1]),'vanguard','tempest'].map(prepareMinions),
       landscape(scene,map,quality,!!lighting).then(update=>updateTerrain=update),
-      active.some(h=>h.id===537)&&echoEffects(scene,game).then(draw=>drawEcho=draw),
-      active.some(h=>h.id===110||h.id===537)&&divineEffects(scene,game).then(draw=>drawDivine=draw),
-      rangedEffects(scene,game,camera).then(draw=>drawRanged=draw),
-      lightningEffects(scene,game).then(draw=>drawLightning=draw).catch(console.warn),
+      ...skills.preload(),
       laneShots(scene,game).then(draw=>drawLaneShots=draw),
-      active.some(h=>h.id===110)&&garudaEffects(scene,game).then(draw=>drawGaruda=draw),
-      active.some(h=>h.id===169)&&bowEffects(scene,game).then(draw=>drawBow=draw),
-      active.some(h=>h.id===174)&&yuEffects(scene,game).then(draw=>drawYu=draw),
-      active.some(h=>h.id===117)&&wuyanEffects(scene,game).then(draw=>drawHammer=draw),
-      active.some(h=>h.id===114)&&mechEffects(scene,game).then(draw=>drawMech=draw),
-      active.some(h=>h.id===106)&&qiaoEffects(scene,game).then(draw=>drawQiao=draw),
-      active.some(h=>h.id===109)&&dajiSpells(scene,game,camera).then(draw=>drawDaji=draw),
-      active.some(h=>h.id===184)&&songEffects(scene,game).then(draw=>drawSong=draw),
-      active.some(h=>h.id===118)&&timeEffects(scene,game).then(draw=>drawTime=draw),
-      active.some(h=>h.id===153)&&gaoEffects(scene,game).then(draw=>drawGao=draw),
-      active.some(h=>h.id===129)&&dianEffects(scene,game).then(draw=>drawDian=draw),
-      active.some(h=>h.id===123)&&halberdEffects(scene,game).then(draw=>drawHalberd=draw),
-      active.some(h=>h.id===167)&&wukongEffects(scene,game).then(draw=>drawWukong=draw),
-      hasArthur&&arthurEffects(scene,game).then(draw=>drawArthur=draw),
-      slam&&slamModels(scene,game).then(draw=>drawSlam=draw),
-      hasKaizer&&kaizerEffects(scene,game).then(draw=>drawKaizer=draw),
-      spear&&spearModels(scene,game).then(draw=>drawSpear=draw),
-      fire&&flameModels(scene,game).then(draw=>drawFire=draw),
-      winterEffects(scene,game).then(draw=>drawWinter=draw),
       game.heroes.some(u=>u.common==='smite')&&smiteEffects(scene,game,camera).then(draw=>drawSmite=draw),
       golemBuffs(scene,game).then(draw=>drawCrystals=draw).catch(console.warn),
       buffEffects(scene,game,camera).then(draw=>drawBuffs=draw),
@@ -409,7 +375,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       targetRings(scene).then(draw=>drawTarget=draw),
       spawnEffects(scene,game).then(draw=>drawSpawn=draw),
       recallEffects(scene,game).then(draw=>drawRecall=draw),
-      active.some(h=>h.id===112)&&lubanEffects(scene,game,camera).then(draw=>drawLuban=draw),
       ...[0,1].flatMap(team=>[prepareStructure('tower'+team,team),prepareStructure('base'+team,team)]),
       ...[...game.heroes,...game.camps,game.sprite,game.falcon,...game.bosses,game.storm].map(u=>prepareActor(u,lineup))
     ]
@@ -424,11 +389,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       throw error
     }finally{lineup.dispose()}
   }
-  if(!renderer&&active.some(h=>h.id===167)){
-    monkeyScene=new T.Group()
-    scene.add(monkeyScene)
-    wukongEffects(monkeyScene,game).then(draw=>drawWukong=draw).catch(console.warn)
-  }
+  if(!renderer)skills.stream(()=>disposed)
   // A slow or missing end sequence must never block play or the results.
   if(!reduced.matches){
     for(const team of [0,1])prepareCrystal(team).catch(console.warn)
@@ -589,7 +550,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     ctx.save()
     ctx.globalAlpha=.7
     ring(x,y,r,edge,1.6)
-    if(!drawSong&&pulse.naturalWidth){
+    if(!fx.song&&pulse.naturalWidth){
       const phase=((Math.max(u.songEnd||0,u.tuneEnd||0)-t)*2)%1
       const d=r*(1-.32*phase)*128/90
       ctx.globalAlpha=.55+.35*phase
@@ -599,7 +560,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     if(u.tuneEnd>t&&target?.wardEnd>t&&!hidden.has(target)){
       const [tx,ty]=screen(target)
       ring(tx,ty,2.2*s,ally?'#ffe09c':edge,3)
-      if(!drawSong&&target!==u&&note.naturalWidth){
+      if(!fx.song&&target!==u&&note.naturalWidth){
         const progress=Math.min(1,(t-u.tunePulse)*2)
         const x1=x+(tx-x)*progress,y1=y+(ty-y)*progress-s*1.3
         ctx.drawImage(note,x1-s,y1-s,2*s,2*s)
@@ -616,7 +577,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     drawAim(ctx,point,s,aspect,{kind:'self',reach:radius},null,center)
     ctx.globalAlpha=.85
     ring(x,y,s*radius,color,2)
-    if(!drawTime)ring(x,y,s*radius*remaining/duration,color,3)
+    if(!fx.time)ring(x,y,s*radius*remaining/duration,color,3)
     ctx.globalAlpha=1
     if(x<0||x>w||y<0||y>h)return ctx.restore()
     const bottom=Math.min(h-size/2,y+s*radius*aspect+size*.3)
@@ -934,16 +895,15 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     const impact=globalImpact(game,hidden)
     const marker=targetMarker(game,lock,impact?.target)
     ctx.clearRect(0,0,w,h)
-    if(renderer||ending!=null||monkeyScene){
-      camera.position.set(cx,80*aspect,cy+80*tilt)
-      camera.lookAt(cx,0,cy)
-      if(ending!=null)drawBreak?.(game.bases[1-game.winner],camera,ending)
-      lighting?.follow(cx,cy)
-    }
+    camera.position.set(cx,80*aspect,cy+80*tilt)
+    camera.lookAt(cx,0,cy)
+    if(ending!=null)drawBreak?.(game.bases[1-game.winner],camera,ending)
+    lighting?.follow(cx,cy)
     const visible=u=>Math.abs(u.x-cx)<w/2/s+6&&Math.abs(u.y-cy)<h/2/s/aspect+9
     poseActors(t,visible)
     flowers?.update(visible,reduced.matches,ending)
     drawSpirits?.(visible,reduced.matches,ending)
+    if(renderer||ending==null)skills.draw(hidden,visible,models,reduced.matches,aspect)
     if(renderer){
       if(ending==null)protection?.draw(hidden,visible,reduced.matches)
       else protection?.hide()
@@ -959,33 +919,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       drawTarget(marker,hidden,visible)
       drawSpawn(hidden,visible,reduced.matches)
       drawRecall(hidden,visible)
-      drawLuban?.(visible)
-      drawWinter?.(hidden,visible,reduced.matches)
-      drawBow?.(visible)
       drawLaneShots?.(visible)
-      drawRanged?.(visible,aspect)
       updateTerrain?.(t,game.heroes,hidden,visible,reduced.matches)
-      drawEcho?.(hidden,visible,reduced.matches)
-      drawDivine?.(visible)
-      drawLightning?.(visible,reduced.matches)
-      drawGaruda?.(hidden,visible,reduced.matches)
       drawOverlord(hidden,visible)
-      drawYu?.(hidden,visible)
-      drawHammer?.(hidden,visible,reduced.matches,models)
-      drawMech?.(hidden,visible)
-      drawQiao?.(hidden,visible)
-      drawDaji?.(hidden,visible)
-      drawSong?.(hidden,visible)
-      drawTime?.(hidden,visible)
-      drawGao?.(hidden,visible)
-      drawDian?.(hidden,visible,models)
-      drawHalberd?.(hidden,visible,models,reduced.matches)
-      drawWukong?.(hidden,visible,models,reduced.matches)
-      drawArthur?.(hidden,visible)
-      drawSlam?.(hidden,visible)
-      drawKaizer?.(hidden,visible)
-      drawSpear?.()
-      drawFire?.(hidden,visible)
       renderer.render(scene,camera)
       if(ending!=null)return
     }else{
@@ -999,10 +935,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       flat.draw(ctx,x,y,s,aspect)
       flowers?.paint(ctx,screen,s)
       flat.actors.paint(ctx,models,screen,s,t)
-      if(ending==null&&drawWukong){
-        drawWukong(hidden,visible,models,reduced.matches)
-        if(monkeyScene.children.some(m=>m.visible))paintEffects(monkeyScene)
-      }
+      if(ending==null&&skillScene.children.some(visiblePart))paintEffects(skillScene)
       if(ending==null)drawShields?.(hidden,visible,reduced.matches,ctx,screen,s)
       if(ending==null)protection?.draw(hidden,visible,reduced.matches,ctx,screen,s)
       if(ending!=null){
@@ -1018,7 +951,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       const fan=u.fan
       if(fan?.x!=null&&inSight(game,fan,player.team)){
         const [x,y]=screen(fan,1.45)
-        if(!renderer&&fanIcon.naturalWidth)ctx.drawImage(fanIcon,x-s,y-s,s*2,s*2)
+        if(!fx.qiao&&fanIcon.naturalWidth)ctx.drawImage(fanIcon,x-s,y-s,s*2,s*2)
         for(let k=0;k<6;k++){
           const angle=t*9+k*Math.PI/3
           petal(x+Math.cos(angle)*1.8*s,y+Math.sin(angle)*1.8*s*aspect,k,.44*s,angle)
@@ -1079,16 +1012,16 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
       ctx.restore()
     }
-    if(holy)holy(screen,s,aspect,hidden)
-    if(slam)slam(screen,s,aspect)
+    if(holy&&!fx.arthur)holy(screen,s,aspect,hidden)
+    if(slam)slam(screen,s,aspect,!!fx.slam)
     spear?.(game,screen,s,aspect)
     if(hammer){
       for(const u of game.heroes){
         if(u.quake&&inSight(game,u.quake.center,player.team))
-          hammer.warning(u.quake,u.team!==player.team,t,screen,s,aspect,ring,!!drawHammer)
-        if(u.hurricane&&!hidden.has(u))hammer.hero(u,t,screen,s,aspect,ring,!!drawHammer,reduced.matches)
+          hammer.warning(u.quake,u.team!==player.team,t,screen,s,aspect,ring,!!fx.hammer)
+        if(u.hurricane&&!hidden.has(u))hammer.hero(u,t,screen,s,aspect,ring,!!fx.hammer,reduced.matches)
       }
-      for(const f of game.fx)if(f.kind==='hammer'&&!(f.mech&&drawMech)&&inSight(game,f.p,player.team))hammer.smash(f,t,screen,s,aspect)
+      for(const f of game.fx)if(f.kind==='hammer'&&!(f.mech&&fx.mech)&&inSight(game,f.p,player.team))hammer.smash(f,t,screen,s,aspect)
     }
     for(const f of game.fx){
       if(!['winter','prison','frost'].includes(f.kind)||!inSight(game,f.p,player.team))continue
@@ -1105,7 +1038,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       ctx.globalAlpha=fade*(warning?.12+.18*a:storm?.19:.46)
       // WebGL places Wang's ice under the units. Keep the canvas fill for
       // item procs, prison warnings and the fallback renderer.
-      if(!drawWinter||!(storm||f.iceBurst))ctx.drawImage(frost.image,-r,-r,2*r,2*r)
+      if(!fx.winter||!(storm||f.iceBurst))ctx.drawImage(frost.image,-r,-r,2*r,2*r)
       if(storm){
         ctx.globalCompositeOperation='lighter'
         ctx.globalAlpha=.85*fade
@@ -1344,7 +1277,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         ctx.restore()
       }
       if(u.bomb)timeZone(u,4,u.bomb.color,u.bomb.until,3)
-      if(!drawTime&&u.flux?.until>t)ring(x,y,s*(2+.4*(u.flux.until-t)),'#6bf3ff',2)
+      if(!fx.time&&u.flux?.until>t)ring(x,y,s*(2+.4*(u.flux.until-t)),'#6bf3ff',2)
       if(u.magma){
         const [mx,my]=screen(u.magma)
         ring(mx,my,6*s,'#ffc35a',2)
@@ -1354,11 +1287,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         ring(x,y,6*s,'#ffb64d',2)
         ring(x,y,3*s,'#ffdf94',1)
       }
-      if(!drawArthur&&u.holyMark?.until>t)ring(x,y,2.35*s,'#ffd572',2.5)
+      if(!fx.arthur&&u.holyMark?.until>t)ring(x,y,2.35*s,'#ffd572',2.5)
       if(u===player&&u.charge>t)ring(x,y,chargeReach*s,'#ffdb8366',1.5)
       if(u.mechSpin)ring(x,y,5*s,'#7af5ffae',1.5)
       if(u.mechJump)ring(...screen(u.mechJump),3*s,'#ffda84aa',1.5)
-      if(!drawArthur&&u.whirlUntil>t)ring(x,y,5*s,'#ffdb8399',1.5)
+      if(!fx.arthur&&u.whirlUntil>t)ring(x,y,5*s,'#ffdb8399',1.5)
       if((!drawCrystals||!u.hero)&&u.azure>t)ring(x,y,1.8*s,'#3298ff',3)
       if((!drawCrystals||!u.hero)&&u.crimson>t)ring(x,y,2*s,'#ff5827',3)
       if(u.tempest||u.stormUntil>t)ring(x,y,(u.tempest?2.5:2.15)*s,'#95e8ff',2)
@@ -1408,14 +1341,14 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         monsterLabel((u.boss?bossName(u):u.wild?u.wild.name:(u.buff==='azure'?'Azure':'Crimson')+' Golem')+' · '+Math.ceil(u.hp),x,barY-5)
       }
     }
-    thunder?.(game,screen,s,aspect,hidden,!!drawEcho)
-    fire?.(game,screen,s,aspect,hidden,!!drawFire)
+    thunder?.(game,screen,s,aspect,hidden,!!fx.echo)
+    fire?.(game,screen,s,aspect,hidden,!!fx.fire)
     // Keep airborne and health labels above the falling stars and petals.
     for(const f of game.fx){
       if(f.kind==='formation'&&inSight(game,f.p,player.team)){
         const pulse=(t-f.start)*2
         ring(...screen(f.p),s*f.r,f.color)
-        if(drawGaruda)continue
+        if(fx.garuda)continue
         for(let k=0;k<10;k++){
           const phase=pulse+k*.037,angle=k*2.4+Math.floor(phase)
           const r=f.r*Math.sqrt(k/10),height=5*(1-phase%1)
@@ -1515,9 +1448,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         }
         continue
       }
-      if(f.monkey==='slam'&&(drawWukong||t-f.start>=.5))continue
+      if(f.monkey==='slam'&&(fx.wukong||t-f.start>=.5))continue
       if(f.portalArrival&&(drawPortal||!inSight(game,f.p,player.team)))continue
-      if(f.kind==='bolt'&&drawLightning)continue
+      if(f.kind==='bolt'&&fx.lightning)continue
       if(f.buffSpell&&drawBuffs)continue
       if(f.areaSpell&&drawArea)continue
       if(f.kind==='healing'){
@@ -1541,25 +1474,25 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         }
         continue
       }
-      if(f.mech&&drawMech||f.kind==='heartHit'||f.flower&&drawQiao)continue
+      if(f.mech&&fx.mech||f.kind==='heartHit'||f.flower&&fx.qiao)continue
       if(f.kind==='yuHit'){
-        if(!drawYu&&inSight(game,f.p,player.team))ring(...screen(f.p),s*f.r,f.color,2)
+        if(!fx.yu&&inSight(game,f.p,player.team))ring(...screen(f.p),s*f.r,f.color,2)
         continue
       }
       if(f.kind==='earworm'){
-        if(!drawSong&&inSight(game,f.p,player.team)){
+        if(!fx.song&&inSight(game,f.p,player.team)){
           const age=(t-f.start)/f.duration
           ring(...screen(f.p),s*f.r*(.5+age),'#7effce',2)
         }
         continue
       }
-      if((f.cannon||f.ordnance&&f.kind==='ring')&&drawLuban)continue
-      if(f.scatter&&drawGaruda)continue
-      if(f.timeSpell&&drawTime)continue
-      if(f.gao&&drawGao)continue
-      if(f.dian&&drawDian)continue
-      if(f.halberd&&drawHalberd)continue
-      if(f.arthur||f.slam||f.kaizer&&drawKaizer)continue
+      if((f.cannon||f.ordnance&&f.kind==='ring')&&fx.luban)continue
+      if(f.scatter&&fx.garuda)continue
+      if(f.timeSpell&&fx.time)continue
+      if(f.gao&&fx.gao)continue
+      if(f.dian&&fx.dian)continue
+      if(f.halberd&&fx.halberd)continue
+      if(f.arthur||f.slam||f.kaizer&&fx.kaizer)continue
       if(f.kind==='spear'||f.kind==='formation'||f.kind==='whirlwind'||f.kind==='meteor')continue
       if(f.kind==='gold'||f.kind==='number')continue
       if(!inSight(game,f.p,player.team)&&(f.kind==='sector'||!inSight(game,f.end,player.team)))continue
@@ -1577,8 +1510,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         ctx.restore()
         continue
       }
-      if(!drawDivine&&f.kind==='featherRelease')ring(x,y,s*(.5+a),f.color,2)
-      if(!drawDivine&&f.kind==='fist')ring(...screen(f.end,1),s*f.r*(.45+.35*a),f.color,3)
+      if(!fx.divine&&f.kind==='featherRelease')ring(x,y,s*(.5+a),f.color,2)
+      if(!fx.divine&&f.kind==='fist')ring(...screen(f.end,1),s*f.r*(.45+.35*a),f.color,3)
       if(f.kind==='melee'){
         const image=f.critical?meleeCrit:meleeHit
         if(image.naturalWidth){
@@ -1601,12 +1534,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         const [cx,cy]=screen(f.p)
         ctx.globalAlpha=Math.min(1,(1-a)*6)
         ring(cx,cy,f.r*s,f.color,2)
-        if(f.ordnance&&drawLuban)continue // Keep the team-colored perimeter.
+        if(f.ordnance&&fx.luban)continue // Keep the team-colored perimeter.
         ctx.globalAlpha*=.55
         ring(cx,cy,f.r*s*(1-(a*5)%1),f.color,3)
       }
-      if(f.kind==='ring'&&!(drawBow&&f.solar))ring(x,y,f.r*s*(.45+a*.55),f.color,4)
-      if(f.kind==='arrow'&&!(f.strafe&&drawRanged)){
+      if(f.kind==='ring'&&!(fx.bow&&f.solar))ring(x,y,f.r*s*(.45+a*.55),f.color,4)
+      if(f.kind==='arrow'&&!(f.strafe&&fx.ranged)){
         const [tx,ty]=screen(f.end,1)
         const step=Math.min(7,Math.floor(a*8))+3
         ctx.save()
@@ -1633,7 +1566,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
     }
     ctx.globalAlpha=1
-    if(!drawSong&&note.naturalWidth)for(const n of game.notes){
+    if(!fx.song&&note.naturalWidth)for(const n of game.notes){
       if(n.u.team!==player.team&&!inSight(game,n,player.team))continue
       const [x,y]=screen(n,1.4)
       const size=s*1.55
@@ -1643,19 +1576,19 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       ctx.drawImage(note,-size,-size,size*2,size*2)
       ctx.restore()
     }
-    if(!drawTime)for(const shot of game.timeShots){
+    if(!fx.time)for(const shot of game.timeShots){
       if(shot.u.team!==player.team&&!inSight(game,shot,player.team))continue
       drawShaft(shot,shot.dx,shot.dy,shot.ultimate?3*s:2*s)
       const [x,y]=screen(shot,1.4),r=shot.ultimate?s:s*.68
       if(hourglass.naturalWidth)ctx.drawImage(hourglass,x-r,y-r,2*r,2*r)
     }
-    if(!drawGaruda)for(const p of game.feathers){
+    if(!fx.garuda)for(const p of game.feathers){
       if(t>=p.release&&inSight(game,p,player.team))drawShaft(p,p.v.x,p.v.y,s*(p.seen?2.3:1.6))
     }
-    if(!drawYu)for(const bolt of game.oakBolts){
+    if(!fx.yu)for(const bolt of game.oakBolts){
       if(inSight(game,bolt,player.team))drawShaft(bolt,bolt.v.x,bolt.v.y,2.3*s)
     }
-    if(!drawLuban)for(const rocket of game.rockets){
+    if(!fx.luban)for(const rocket of game.rockets){
       if(rocket.u.team===player.team||inSight(game,rocket,player.team))drawShaft(rocket,rocket.dx,rocket.dy,2.2*s)
     }
     for(const ship of game.airships){
@@ -1669,10 +1602,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }else ring(...center,ship.range*s,ship.color,2)
       ctx.restore()
     }
-    if(!drawBow)for(const sun of game.sunArrows){
+    if(!fx.bow)for(const sun of game.sunArrows){
       if(sun.u.team===player.team||inSight(game,sun,player.team))drawShaft(sun,sun.dx,sun.dy,3*s)
     }
-    if(!drawGao)for(const shot of game.daggers){
+    if(!fx.gao)for(const shot of game.daggers){
       if(!dagger.naturalWidth||!inSight(game,shot,player.team))continue
       ctx.save()
       ctx.translate(...screen(shot,1.15))
@@ -1681,7 +1614,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       ctx.drawImage(dagger,24,105,230,48,-3.5*s,-.42*s,4*s,.84*s)
       ctx.restore()
     }
-    if(!drawDaji)for(const shot of game.dajiShots){
+    if(!fx.daji)for(const shot of game.dajiShots){
       const img=hearts[shot.i]
       if(!img?.naturalWidth||!inSight(game,shot,player.team))continue
       const [x,y]=screen(shot,1.35)
@@ -1729,7 +1662,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           continue
         }
       }
-      if(drawWinter&&shot.u.hero?.id===152)continue
+      if(fx.winter&&shot.u.hero?.id===152)continue
       if(shot.ice&&snow){
         const [x,y]=screen(shot,rangedHeight(shot))
         const dx=shot.v.x-shot.x,dy=(shot.v.y-shot.y)*aspect
@@ -1744,17 +1677,17 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         continue
       }
       if(shot.u.hero?.id===174){
-        if(drawYu)continue
+        if(fx.yu)continue
         drawShaft(shot,shot.v.x-shot.x,shot.v.y-shot.y,s*(shot.yuBolt?1.2:shot.dryad?.65:.9),false,rangedHeight(shot))
         continue
       }
       if(shot.bow){
-        if(drawBow)continue
+        if(fx.bow)continue
         drawShaft(shot,shot.v.x-shot.x,shot.v.y-shot.y,s*(shot.secondary?.65:.95),shot.enhanced,rangedHeight(shot))
         continue
       }
       const id=shot.u.hero?.id
-      if(drawRanged&&[109,184,118,112].includes(id)||drawFire&&id===142)continue
+      if(fx.ranged&&[109,184,118,112].includes(id)||fx.fire&&id===142)continue
       const point=screen(shot,rangedHeight(shot))
       if(id===106){
         if(meteor.naturalWidth)ctx.drawImage(meteor,point[0]-s,point[1]-s,s*2,s*2)

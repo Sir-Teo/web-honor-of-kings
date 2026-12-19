@@ -29,11 +29,11 @@ async function main(){
       })
       await trace('client',s=>s.replace('let t=(now-played)/1000','let t=window.sample??(now-played)/1000')
         .replace('renderer.render(scene,camera)','renderer.render(scene,camera);window.stage=model'))
-      await trace('field',s=>s.replace('ctx.drawImage(layer,0,0,w,h)','ctx.drawImage(layer,0,0,w,h);window.painted=game.time')
+      await trace('field',s=>s.replace('ctx.drawImage(layer,left,top','window.painted=game.time;ctx.drawImage(layer,left,top')
         .replace('radar.draw(ctx,left,top',`
-          window.effects=monkeyScene||scene
+          window.effects=skillScene
           window.clock=game.time
-          window.flat=!!monkeyScene
+          window.flat=!!flat
           radar.draw(ctx,left,top`))
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
