@@ -2,6 +2,7 @@ from struct import unpack_from
 import UnityPy
 
 prefabs={
+    'dew':'61acc714935aa5a9',
     'crystal0':'0d0bcfbabfef9265',
     'crystal1':'781040a0aa872e9e',
     'falcon':'9c03caff8e6ad74d',

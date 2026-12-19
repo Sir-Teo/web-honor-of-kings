@@ -14253,5 +14253,51 @@
   "tower-protection/rig": {
     "key": "e2540601b08952f7",
     "sha256": "186bb575bed8e0acc579de0be6794decb168410ea93862c775bb93e73e4a8250"
+  },
+  "dew-rig": {
+    "key": "61acc714935aa5a9",
+    "sha256": "561128749bc62091e3b88242787aa18001fef3829867c80aaa7d7872c6d2cd06"
+  },
+  "dew.json": {
+    "key": "a3b006979155b956",
+    "sha256": "54b1b5deab56c106b3f5a2c6f24e7eda7eecd5304f55e4ebad8c040cac1bdf45"
+  },
+  "dew-idle.json": {
+    "key": "de9a03e60cb33375",
+    "sha256": "4abd8e2a41b177b9f7cb87909b4124484fe07e417cc982f750242da289eb2c8d"
+  },
+  "dew-open.json": {
+    "key": "1d040560ef0ddc41",
+    "sha256": "4ccf5a196546f184117a0a7d046155d533bc4caeba8790c8289c434e5a4ff92f"
+  },
+  "dew/Material": {
+    "key": "af69e8571de68a9d",
+    "sha256": "cff0675d7027faa947f1f812ff3b73b76cd76763c9f749f1c69699a681ef24ab"
+  },
+  "dew/Texture2D": {
+    "key": "aec9009d3cc54b9b",
+    "sha256": "9b3ae83fb1b53bda7810b544a5a467a2680b245b8b946b2c18aea83f9bdbdbaa"
+  },
+  "dew-body.png": {
+    "key": "9df85dd52fbcef6f",
+    "sha256": "a8d8474ca07bec898555c1892031008034dd88a2efb8cfc193681c69bc45c21a",
+    "match": "visual",
+    "texture": "object:8190406717148242065"
+  },
+  "dew/countdown/Mesh": {
+    "key": "47df4e12f570b113",
+    "sha256": "be11fdf6b742fc01a46f14e0543df0f79f30fb830a860f3fddc3d22d8e12c743"
+  },
+  "dew/countdown/Material": {
+    "key": "0b5613d1396258c4",
+    "sha256": "48e7989e18b748ee65341733eb5efa37770e06fbe5d95659310119795e87b947"
+  },
+  "dew/countdown/Texture2D": {
+    "key": "b3b4d49281f71378",
+    "sha256": "ee17a500e1650728f34a93ccca285039668bf77f7d511376f291b9d398cb4a25"
+  },
+  "dew/countdown/prefab": {
+    "key": "322711bbe00e2a54",
+    "sha256": "9b6043e41675bc35893effe23387f9bf4447535a638109f0e660d9b7aba4fceb"
   }
 }

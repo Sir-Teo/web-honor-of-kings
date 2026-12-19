@@ -1,5 +1,7 @@
 import {insideFountain} from './fountain.js'
 import {crystalBreak,crystalStart} from './crystal-break.js'
+import {dewVisuals} from './dew-visuals.js'
+import {dewRadius} from './dew.js'
 import {towerProtection} from './tower-protection.js'
 import {canvasStage} from './canvas-stage.js'
 import {fountains,fountainRadius} from './assets/terrain/fountain.js'
@@ -131,7 +133,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const winter=game.heroes.some(u=>u.hero.id===152)
   let renderer,drawCoins,drawLightning,drawTarget,drawSpawn,drawShields,drawSanctuary,drawPortal,drawCrystals,drawBuffs,drawArea,drawHealing,drawSmite,drawYu,drawMech,drawHammer,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawEcho,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
-  let protection
+  let protection,flowers
+  dewVisuals(game,scene,models,tex,!renderer).then(fx=>flowers=fx).catch(console.warn)
   towerProtection(scene,game,tex,quality,!renderer).then(fx=>protection=fx).catch(console.warn)
   const terrain=renderer?surface(quality==='high'?'ground-hd':'ground'):
     import('./canvas-terrain.js').then(m=>m.canvasTerrain(quality))
@@ -905,6 +908,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     }
     const visible=u=>Math.abs(u.x-cx)<w/2/s+6&&Math.abs(u.y-cy)<h/2/s/aspect+9
     poseActors(t,visible)
+    flowers?.update(visible,reduced.matches,ending)
     if(renderer){
       if(ending==null)protection?.draw(hidden,visible,reduced.matches)
       else protection?.hide()
@@ -958,6 +962,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         ctx.translate(-w/2,-h/2)
       }
       flat.draw(ctx,x,y,s,aspect)
+      flowers?.paint(ctx,screen,s)
       flat.actors.paint(ctx,models,screen,s,t)
       if(ending==null)protection?.draw(hidden,visible,reduced.matches,ctx,screen,s)
       if(ending!=null){
@@ -1113,14 +1118,19 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       if(x<0||x>w||y<0||y>h)continue
       if(drop.ready>t){
         if(drop.tower.team===player.team&&drop.ready-t<=10){
+          ctx.save()
           ctx.font='bold 12px HoK';ctx.fillStyle='#baffba';ctx.textAlign='center'
-          ctx.fillText('Dew · '+Math.ceil(drop.ready-t)+'s',x,y)
+          ctx.shadowColor='#001423';ctx.shadowBlur=3
+          ctx.fillText('Dew · '+Math.ceil(drop.ready-t)+'s',x,y-(flowers?1.65*s:0))
+          ctx.restore()
         }
         continue
       }
-      ring(x,y,1.45*s,'#9dff9e',1.5)
-      const size=Math.max(21,s*1.85)
-      if(dew.naturalWidth)ctx.drawImage(dew,x-size/2,y-size*.86+Math.sin(t*3)*2,size,size)
+      if(!flowers)ring(x,y,dewRadius*s,'#9dff9e',1.5)
+      if(flowers&&drop.tower.team!==player.team)continue
+      const size=flowers?Math.max(15,s):Math.max(21,s*1.85)
+      const lift=flowers?s*1.1+size:size*.86
+      if(dew.naturalWidth)ctx.drawImage(dew,x-size/2,y-lift+(reduced.matches?0:Math.sin(t*3)*2),size,size)
     }
     if(game.portal.open){
       const {ready,channel}=game.portal
@@ -1851,6 +1861,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     for(const texture of Object.values(surfaces))texture.dispose()
     lighting?.dispose()
     protection?.dispose()
+    flowers?.dispose()
     endingStage?.dispose()
     scene.traverse(m=>{
       if(!m.isMesh&&!m.isSprite)return

@@ -1,5 +1,6 @@
-"""Project PVP_16's two revive formations onto the browser terrain."""
+"""Project PVP_16 revive formations and outer tower pickups onto browser terrain."""
 from struct import unpack_from
+from math import atan2
 from scipy.spatial.transform import Rotation
 from export import UnityPy, json, out, source
 
@@ -20,7 +21,7 @@ def export_fountain():
 
     transforms = [o.read() for o in objects.values() if o.type.name == 'Transform']
     nodes = {name(t):t for t in transforms}
-    teams = []
+    teams,flowers = [],[]
     for side, color, sign in [('Left','Blue',1), ('Right','Red',-1)]:
         area = nodes['ReviveArea_'+side]
         origin = area.m_LocalPosition
@@ -40,7 +41,22 @@ def export_fountain():
         # Keep the actual emitter on the decorative mesh outside the playable grid.
         emitter = dict(x=round(50+tower.x/1.11,4), y=round(50-tower.z/1.11,4))
         teams.append(dict(x=x,y=y,slots=slots,emitter=emitter))
+
+        # Browser tower centers lie on the lane paths. Preserve each pickup's
+        # displacement from that tower, including the asymmetric side lanes.
+        group = nodes['Mst_5_BuXueHuaGroup_'+color]
+        children = [objects[c.m_PathID].read() for c in group.m_Children]
+        offsets = []
+        for lane,side in zip(['Up','Mid','Down'],['Top','Mid','Bot'][::sign]):
+            tower = nodes['Tower_'+color+'_'+lane+'_newstyle_01'].m_LocalPosition
+            flower = next(t for t in children if name(t)=='Mst_5_BuXueHua_'+side)
+            p,q = flower.m_LocalPosition,flower.m_LocalRotation
+            offsets.append(dict(dx=round((p.x-tower.x)/1.11,4),dy=round((tower.z-p.z)/1.11,4),
+                                yaw=round(2*atan2(q.y,q.w),6)))
+        flowers.append(offsets)
     (out/'terrain').mkdir(exist_ok=True)
+    (out/'terrain'/'dew.js').write_text(
+        'export const dewOffsets='+json.dumps(flowers,separators=(',',':'))+'\n')
     (out/'terrain'/'fountain.js').write_text(
         'export const fountainRadius='+str(radius)+'\nexport const fountains='+json.dumps(teams,separators=(',',':'))+'\n')
 

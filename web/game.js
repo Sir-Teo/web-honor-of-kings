@@ -1,4 +1,5 @@
 import {attackRate,attackInterval,unitAttackInterval} from './attack-speed.js'
+import {dewOffsets} from './assets/terrain/dew.js'
 import {firstDew,collectDew} from './dew.js'
 import {respawnDelay} from './respawn.js'
 import {spawnSlot,insideFountain,springGuard,defendFountain,guardDuration,guardSpeed} from './fountain.js'
@@ -151,8 +152,8 @@ export class Match{
     setupPortal(this)
     this.defenses=this.units.filter(buildings)
     this.dew=this.defenses.filter(d=>d.tier===3).map(tower=>{
-      const inner=lanes[tower.lane][tower.team?6:2]
-      return {...shift(tower,dir(tower,inner),4.5),tower,ready:firstDew}
+      const {dx,dy,yaw}=dewOffsets[tower.team][tower.lane]
+      return {x:tower.x+dx,y:tower.y+dy,yaw,tower,ready:firstDew}
     })
     this.bases=this.units.filter(u=>u.kind==='base')
     if(practiceOpponent)beginPractice(this)

@@ -3,6 +3,7 @@ from golem_death import export_golem_deaths
 from river_parts import export_river_parts
 from defense_flashes import export_defense_flashes
 from tower_protection import export_tower_protection
+from dew import export_dew
 from target_rings import export_target_rings
 from spawn import export_spawn
 from crystal_break import export_crystal_break
@@ -179,6 +180,7 @@ def export_field():
     export_target_rings()
     export_defense_flashes()
     export_tower_protection()
+    export_dew()
     export_smite()
     export_flash()
     export_healing()

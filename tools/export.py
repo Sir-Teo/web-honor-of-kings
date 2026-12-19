@@ -114,6 +114,9 @@ def detail_skin(hero,nodes,m,h,indices):
 def mesh(name,key,hero,detail=False,*,golem_effect=False):
     prefab=source(str(hero)+"-rig",prefabs[hero])
     nodes,skins=rig(prefab)
+    if hero=='dew':
+        # Animation paths start on the flower child, below the effect root.
+        next(n for n in nodes.values() if n['name']=='flower_Idle_mid')['parent']='0'
     parts=[]
     for obj in UnityPy.load(source(name,key)).objects:
         if obj.type.name!='Mesh':continue
