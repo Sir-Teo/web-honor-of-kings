@@ -58,7 +58,14 @@ export function openingGuide(g){
   const points=[u.spawn]
   for(const goal of goals){
     const steps=route(points.at(-1),goal)
-    points.push(...steps.reverse(),goal)
+    // Keep the opening guide sampled at sub-unit intervals along each leg.
+    for(const end of steps.reverse()){
+      const start=points.at(-1),dx=end.x-start.x,dy=end.y-start.y
+      const n=Math.ceil(Math.hypot(dx,dy)*2)
+      for(let j=1;j<n;j++)points.push({x:start.x+dx*j/n,y:start.y+dy*j/n})
+      points.push(end)
+    }
+    if(!steps.length)points.push(goal)
   }
   const key=positions.find(([name])=>name===u.hero.lane)[1]
   return {points,key,until:jungle?30:20}

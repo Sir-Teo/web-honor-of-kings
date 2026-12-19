@@ -99,3 +99,15 @@ test('a map order cannot cut through the diagonal gap near Fire Beak',()=>{
   assert.equal(g.input.order,null)
   assert.ok(dist(p,goal)<=.32)
 })
+
+test('fast walks reach a tight jungle turn without oscillating past the waypoint',()=>{
+  const g=new Match(heroes[0]),p=g.player,goal={x:82.6,y:54.1}
+  Object.assign(p,{x:26,y:48,sprintUntil:30,lastFight:-10})
+  g.order(goal)
+  for(let i=0;i<400&&g.input.order;i++){
+    g.followOrder(1/30)
+    assert.ok(open(p.x,p.y))
+  }
+  assert.equal(g.input.order,null)
+  assert.ok(dist(p,goal)<=.32)
+})

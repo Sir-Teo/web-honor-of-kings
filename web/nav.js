@@ -43,36 +43,89 @@ function clearLine(a,b){
   return true
 }
 
-const queue=new Uint16Array(free.length),previous=new Int32Array(free.length)
+// A* with octile distance. Reuse an indexed min-heap so a cheaper approach
+// to an open cell updates its priority without allocating duplicate entries.
+const heap=new Uint16Array(free.length),slot=new Int32Array(free.length)
+const previous=new Int32Array(free.length),cost=new Float64Array(free.length),score=new Float64Array(free.length)
 const offsets=[1,-1,side,-side,side+1,side-1,-side+1,-side-1]
+const earlier=(a,b)=>score[a]<score[b]||score[a]===score[b]&&cost[a]>cost[b]
+function put(i,cell){heap[i]=cell;slot[cell]=i}
+
 export function route(a,b){
+  if(!(a.x>=0&&a.x<100&&a.y>=0&&a.y<100)||!open(b.x,b.y))return []
   const start=index(a.x,a.y),goal=index(b.x,b.y)
-  if(!free[goal])return []
-  previous.fill(-1);previous[start]=start
-  queue[0]=start
+  if(start===goal)return []
+  if(clearLine(a,b))return [{x:b.x,y:b.y}]
+  const gx=goal%side,gy=Math.floor(goal/side)
+  slot.fill(-1)
+  put(0,start)
+  cost[start]=0
   let count=1
-  for(let i=0;i<count&&previous[goal]<0;i++){
-    const cell=queue[i]
+  while(count){
+    const cell=heap[0]
+    if(cell===goal)break
+    slot[cell]=-2
+    const last=heap[--count]
+    if(count){
+      let i=0
+      while(2*i+1<count){
+        let child=2*i+1
+        if(child+1<count&&earlier(heap[child+1],heap[child]))child++
+        if(!earlier(heap[child],last))break
+        put(i,heap[child])
+        i=child
+      }
+      put(i,last)
+    }
     for(const step of offsets){
       const next=cell+step
-      if(!free[next]||previous[next]>=0)continue
-      if(Math.abs(step)!==1&&Math.abs(step)!==side){
+      if(!free[next]||slot[next]===-2)continue
+      const diagonal=Math.abs(step)!==1&&Math.abs(step)!==side
+      if(diagonal){
         const row=Math.sign(step)*side
         if(!free[cell+row]||!free[next-row])continue
       }
+      const distance=cost[cell]+(diagonal?Math.SQRT2:1)
+      if(slot[next]>=0&&distance>=cost[next])continue
       previous[next]=cell
-      queue[count++]=next
+      cost[next]=distance
+      const dx=Math.abs(next%side-gx),dy=Math.abs(Math.floor(next/side)-gy)
+      score[next]=distance+Math.max(dx,dy)+(Math.SQRT2-1)*Math.min(dx,dy)
+      let i=slot[next]<0?count++:slot[next]
+      while(i>0){
+        const parent=(i-1)>>1
+        if(!earlier(next,heap[parent]))break
+        put(i,heap[parent])
+        i=parent
+      }
+      put(i,next)
     }
   }
+  if(!count)return []
+  // Turn the cell chain into straight, walkable legs. The minimap draws
+  // these same bends, with the nearest waypoint at the end of the array.
+  let n=0
+  for(let c=goal;c!==start;c=previous[c])heap[n++]=c
   const path=[]
-  if(previous[goal]>=0)for(let c=goal;c!==start;c=previous[c])path.push(world(c))
-  return path
+  let anchor=a,last=a
+  for(let i=n-1;i>=0;i--){
+    const point=i?world(heap[i]):{x:b.x,y:b.y}
+    if(!clearLine(anchor,point)){
+      path.push(last)
+      anchor=last
+    }
+    last=point
+  }
+  path.push(last)
+  return path.reverse()
 }
 export function waypoint(u,goal){
   if(u.skyLanding)return goal
   if(clearLine(u,goal)){u.route=null;return goal}
   let path=u.route
-  if(!path?.length||Math.hypot(path[0].x-goal.x,path[0].y-goal.y)>2){
+  // The target may have moved around a corner or a knockback may have
+  // put a wall between this unit and the next bend.
+  if(!path||path.length<2||Math.hypot(path[0].x-goal.x,path[0].y-goal.y)>2||!clearLine(u,path.at(-1))){
     path=u.route=route(u,goal)
   }
   while(path.length>1&&clearLine(u,path[path.length-2]))path.pop()

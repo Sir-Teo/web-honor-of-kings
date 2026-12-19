@@ -364,7 +364,7 @@ export class Match{
       return
     }
     const from=pos(u)
-    this.walk(u,dir(u,waypoint(u,goal)),dt)
+    this.walkTo(u,goal,dt)
     order.stuck=dist(from,u)<.001?(order.stuck||0)+dt:0
     if(order.stuck>.5)this.input.order=null
   }
@@ -393,7 +393,7 @@ export class Match{
       const gap=this.settings.chase==='close'?2:this.settings.chase==='long'?5:0
       if(!gap||moving||input.aiming||input.preview)return
       input.focus=this.attackTarget(range+gap)
-      if(input.focus)this.walk(u,dir(u,waypoint(u,input.focus)),dt)
+      if(input.focus)this.walkTo(u,input.focus,dt)
       return
     }
     if(!this.settings.autoAttack||input.autoStopped||moving||input.aiming||input.preview||u.recall||
@@ -1176,7 +1176,12 @@ export class Match{
     }
     return true
   }
-  walk(u,v,dt){
+  walkTo(u,goal,dt){
+    // Stop at a bend even if haste would take us past it in one tick.
+    const next=waypoint(u,goal)
+    this.walk(u,dir(u,next),dt,dist(u,next))
+  }
+  walk(u,v,dt,limit=Infinity){
     if(u.moonUntil>this.time||!v||(!v.x&&!v.y))return
     if(u.lightningDash||u.dianMotion||u.tempestDash||u.staffDash||u.strike||u.leap)return
     u.face=v;endRecall(u)
@@ -1201,7 +1206,8 @@ export class Match{
       (u.chill>t?1-.15*u.chillStacks:1)*(u.slow>t?.55:1)
     const activeSpeed=tempestBonus(u,t)+(u.traceUntil>t?.3:0)+(u.dome&&u.skyUntil>t?.3:0)+(u.daybreakUntil>t?(u.sunpool?.4:.2):0)
     const movement=(sprint?(1+slow)/2:slow)*(u.slow>t?1:u.breeze>t?1.25:1)
-    walkGround(u,v,dt*(u.speed+(timeSpeed(u,t)+wingSpeed(u,t)+windSpeed(u,t))/50)*speed*(1+activeSpeed+fearless(u,t)+curtainSpeed(u,t)+masterSpeed(u,t)+moonSpeed(u,t)+(u.manaShieldUntil>t?.3:0))*movement*(u.rush>t?1+.2*(u.rush-t):1)*hymnSpeed(u,t)*(u.healSpeed>t?1.15:1))
+    const distance=dt*(u.speed+(timeSpeed(u,t)+wingSpeed(u,t)+windSpeed(u,t))/50)*speed*(1+activeSpeed+fearless(u,t)+curtainSpeed(u,t)+masterSpeed(u,t)+moonSpeed(u,t)+(u.manaShieldUntil>t?.3:0))*movement*(u.rush>t?1+.2*(u.rush-t):1)*hymnSpeed(u,t)*(u.healSpeed>t?1.15:1)
+    walkGround(u,v,Math.min(distance,limit))
     if(u===this.player&&u.moving&&!this.firstMove){
       this.firstMove=true
       this.onVoice?.('firstmove')
@@ -1237,10 +1243,10 @@ export class Match{
     if(u.returning){
       u.hp=Math.min(u.max,u.hp+dt*u.max*.7)
       if(dist(u,u.spawn)<.5)Object.assign(u,u.spawn,{returning:false,hp:u.max})
-      else this.walk(u,dir(u,waypoint(u,u.spawn)),dt)
+      else this.walkTo(u,u.spawn,dt)
     }else if(enemy&&t>=u.stun){
       if(dist(u,enemy)<=u.range)this.attack(u,enemy)
-      else this.walk(u,dir(u,waypoint(u,enemy)),dt)
+      else this.walkTo(u,enemy,dt)
     }
   }
   monsterHit(u,v,damage,slam=false){
@@ -1283,7 +1289,7 @@ export class Match{
         const drop=this.dew.find(d=>d.tower.hp&&d.tower.team===u.team&&d.ready<=t&&
           dist(u,d)<12&&dist(d,home(u.team))<=dist(u,home(u.team))+1)
         if(!drop&&safe&&dist(u,home(u.team))>55&&this.toggleRecall(u))return
-        this.walk(u,dir(u,waypoint(u,drop||home(u.team))),dt)
+        this.walkTo(u,drop||home(u.team),dt)
         return
       }
       if(u.gold>=250)autoBuy(u)
@@ -1296,14 +1302,14 @@ export class Match{
     if(call){
       u.camp=null
       if(call.type==='retreat'||call.type==='caution'){
-        this.walk(u,dir(u,waypoint(u,home(u.team))),dt)
+        this.walkTo(u,home(u.team),dt)
         return
       }
     }else if(u.hero?.lane==='Jungle'){
       if(t<30&&!u.camp&&!this.target(u,8)){
         const camp=firstCamp(this,u)
         if(camp&&!camp.hp){
-          if(dist(u,camp.spawn)>2)this.walk(u,dir(u,waypoint(u,camp.spawn)),dt)
+          if(dist(u,camp.spawn)>2)this.walkTo(u,camp.spawn,dt)
           return
         }
       }
@@ -1312,7 +1318,7 @@ export class Match{
       }
       invader=jungleThreat(this,u)
       if(!invader&&u.camp&&dist(u,u.camp)>6){
-        this.walk(u,dir(u,waypoint(u,u.camp)),dt)
+        this.walkTo(u,u.camp,dt)
         return
       }
     }
@@ -1331,14 +1337,14 @@ export class Match{
     if(u.hero&&(!call||call.objective)&&(!u.camp||invader)){
       const order=siege(this,u,v)
       if(order==='leave'){
-        this.walk(u,dir(u,waypoint(u,home(u.team))),dt)
+        this.walkTo(u,home(u.team),dt)
         return
       }
       if(order==='wait')return
       if(order)v=order
     }
     if(call&&!v){
-      if(dist(u,call)>2.5)this.walk(u,dir(u,waypoint(u,call)),dt)
+      if(dist(u,call)>2.5)this.walkTo(u,call,dt)
       return
     }
     if(holding&&!v)return
@@ -1348,14 +1354,14 @@ export class Match{
         // Keep the target inside the high-damage annulus. A full dash at
         // point-blank range would leave the target behind the next rotation.
         if(v.hero&&d>=8.3&&d<=9.5&&this.cast(u,0,dir(u,v)))return
-        if(d>4.5)this.walk(u,dir(u,waypoint(u,v)),dt)
+        if(d>4.5)this.walkTo(u,v,dt)
         else if(d<3.4)this.walk(u,d?dir(v,u):dir(u,home(u.team)),dt)
         return
       }
       if(u.hero?.id===153&&v.hero){
         if(d>8&&!u.hiddenUntil&&!u.fade)this.shadow(u)
         if(u.fade>t&&d>u.range){
-          this.walk(u,dir(u,waypoint(u,v)),dt)
+          this.walkTo(u,v,dt)
           return
         }
       }
@@ -1367,7 +1373,7 @@ export class Match{
       if(u.hero&&(!buildings(v)||u.hero.id===114)&&t>u.busy&&d<(u.range>5?12:7)){
         if(u.hero.id===114&&u.slam>t){
           if(d<=u.range)this.attack(u,v)
-          else this.walk(u,dir(u,waypoint(u,v)),dt)
+          else this.walkTo(u,v,dt)
           return
         }
         for(const i of rotation(this,u,v,d)){
@@ -1377,12 +1383,12 @@ export class Match{
         }
       }
       if(d<=attackRange(u,t))this.attack(u,v)
-      else this.walk(u,dir(u,waypoint(u,v)),dt)
+      else this.walkTo(u,v,dt)
       return
     }
     const path=lanes[u.lane]
     if(dist(u,path[u.step])<1.3&&u.step!==8*(1-u.team))u.step+=u.team?-1:1
-    this.walk(u,dir(u,waypoint(u,path[u.step])),dt)
+    this.walkTo(u,path[u.step],dt)
   }
   tick(dt){
     this.input.focus=null

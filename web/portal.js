@@ -1,7 +1,7 @@
 import {monsterReward} from './hunting.js'
 import {endRecall} from './wukong.js'
 import {dist} from './kits.js'
-import {open,waypoint} from './nav.js'
+import {open} from './nav.js'
 
 export function setupPortal(g){
   function objective(buff,name,x,y,base,first){
@@ -50,8 +50,7 @@ export function sideTick(g,u,dt){
     const d=dist(u,attacker)||1
     g.walk(u,{x:(u.x-attacker.x)/d,y:(u.y-attacker.y)/d},dt)
   }else if(!u.aggro&&dist(u,u.spawn)>.4){
-    const p=waypoint(u,u.spawn),d=dist(u,p)||1
-    g.walk(u,{x:(p.x-u.x)/d,y:(p.y-u.y)/d},dt)
+    g.walkTo(u,u.spawn,dt)
   }
 }
 
