@@ -145,7 +145,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   const panField=cameraDrag(overlay,g,view)
   const allies=allyPortraits($('#allies'),g,$('#spectate'))
   const portraits=enemyPortraits($('#portraits'),g)
-  let previewSlot,dragTarget=null
+  let previewSlot,dragTarget=null,gesture=null
   function releaseSkill(i,aim){
     if(i===3)g.useCommon(p,aim)
     else g.cast(p,i,aim,dragTarget)
@@ -161,6 +161,10 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   function stopAim(){
     p.chargingAt=null
     if(typeof aimOwner==='string')root.querySelector('.aiming')?.classList.remove('aiming')
+    gesture=null
+    g.input.castTarget=null
+    g.input.castError=null
+    g.input.autoAim=false
     hint.textContent=''
     dragTarget=null;aimOwner=null;g.input.preview=null;g.input.cancel=false
     wheel.hidden=true
@@ -461,13 +465,13 @@ export async function start(root,dialog,pick,leave,common,pool,home){
         wheel.classList.toggle('locked',!!dragTarget)
       }
       cancel.classList.toggle('active',g.input.cancel)
-      g.input.preview=g.input.shape===burst?p.face:d<3?null:{...unit(x,y),fraction:Math.min(1,d/radius)}
+      gesture=d<3?null:{...unit(x,y),fraction:Math.min(1,d/radius)}
     }
     b.onpointerup=e=>{
       if(e.pointerId!==aimOwner||paused)return
       if(g.input.cancel){stopAim();return}
       if(i<3&&!p.ranks[i])g.upgrade(p,i)
-      else releaseSkill(i,g.input.preview)
+      else releaseSkill(i,gesture)
     }
     b.onlostpointercapture=e=>{if(e.pointerId===aimOwner)stopAim()}
   })
@@ -505,7 +509,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   function castHint(i){
     const ready=i===3?p.commonReady:p.cd[i]
     const reason=blocked(i===3?'common':'skill',i)||
-      (g.canRecast(p,i)?null:ready>g.time?'Cooling down':i<3&&p.mana<pick.cost[i]?'Not enough mana':null)
+      (g.canRecast(p,i)?null:ready>g.time?'Cooling down':i<3&&p.mana<pick.cost[i]?'Not enough mana':g.input.castError)
     const name=g.input.shape===burst?'Burst':i===3?spell.name:pick.skills[i][0]
     const text=name+' · '+(reason||'Release to cast · Right-click to cancel')
     if(hint.textContent!==text)hint.textContent=text
@@ -712,14 +716,21 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     }
     const keyboard=typeof aimOwner==='string'
     allies.sync()
-    view.positionCamera(elapsed,keyboard?mouseAim:null,settings.followSkills&&!dragTarget&&(!keyboard||!!mouseAim))
+    view.positionCamera(elapsed,keyboard?mouseAim:null,settings.followSkills&&!dragTarget&&(keyboard?!!mouseAim:!!gesture))
     updateLocks()
-    if(keyboard){
-      g.input.preview=cursor()||p.face
-      castHint(previewSlot)
+    if(aimOwner!=null){
+      const raw=keyboard?cursor():gesture
+      g.input.autoAim=!raw&&!dragTarget
+      if(previewSlot===3||g.input.shape===burst)g.input.preview=raw||p.face
+      else{
+        const result=g.resolveCast(p,previewSlot,raw,dragTarget)
+        g.input.castTarget=result.target
+        g.input.castError=result.error
+        g.input.preview=result.error?p.face:!result.aim&&g.input.shape.kind==='area'
+          ?{...result.v,distance:result.range}:result.aim||result.v
+      }
+      if(keyboard)castHint(previewSlot)
     }
-    g.input.previewPortrait=dragTarget
-    if(dragTarget)g.input.preview=g.portraitAim(dragTarget)
     portraits.update(aimOwner!=null,dragTarget)
     // Render the map at the picker resolution only while it is expanded.
     const mapSize=calls.open||!picker.hidden?480:240

@@ -988,6 +988,42 @@ export class Match{
     if(skill.audio)this.cue(u,key)
     return true
   }
+  // Resolve from the original gesture. A stationary hold has no explicit
+  // aim, even while its indicator follows a moving enemy.
+  resolveCast(u,i,aim=null,portrait=null){
+    const t=this.time,id=u.hero.id
+    if(portrait&&(u!==this.player||!this.portraitVisible(portrait)))return {error:'Target unavailable'}
+    const chosen=u===this.player?(portrait||this.lockedHero()):null
+    const direct=(id===129&&i===2)||(id===109&&i===1)||(id===174&&i===2)||(id===166&&i===2)
+    const useLock=chosen&&direct&&(portrait||!aim||id!==166&&id!==129)
+    if(useLock&&(dist(u,chosen)>shape(u.hero,i).reach||chosen.invulnerable>t)){
+      return {error:'Target unavailable'}
+    }
+    if(chosen&&(portrait||!aim||useLock))aim=this.portraitAim(chosen)
+    let target
+    if(useLock)target=chosen
+    else if(id===129&&i===2)target=leapTarget(this,u,aim)
+    else if(id===174&&i===2)target=vaultTarget(this,u,aim)
+    else if(id===166&&i===2)target=excaliburTarget(this,u,aim)
+    else if(id===169&&i===2)target=this.enemies(u,30).filter(e=>e.hero&&!this.concealed(e,u.team))
+      .sort((a,b)=>dist(a,u)-dist(b,u))[0]
+    else if(id===109&&i===1)target=charmTarget(this,u,aim)
+    else if(id===109&&i===2)target=heartTargets(this,u,i)[0]
+    else target=this.target(u,16)
+    if((id===166||id===174||id===129)&&i===2){
+      if(!target){
+        return {error:id===129?'No enemy in range':'No enemy hero in range'}
+      }
+      aim=dir(u,target)
+    }
+    if(id===109&&i&&!target){
+      return {error:'No enemy in range'}
+    }
+    const v=aim||(target?dir(u,target):u.face)
+    const spec=shape(u.hero,i)
+    const range=aim&&spec.kind==='area'?reach(spec,aim):Math.min(9,aim?9:target?dist(u,target):9)
+    return {aim,target,v,range}
+  }
   cast(u,i,aim=null,portrait=null){
     const t=this.time
     const id=u.hero.id
@@ -1009,37 +1045,13 @@ export class Match{
     }
     const bonusCast=this.canRecast(u,i)
     if(u.cd[i]>t&&!bonusCast)return false
-    if(portrait&&(u!==this.player||!this.portraitVisible(portrait)))return false
-    const chosen=u===this.player?(portrait||this.lockedHero()):null
-    const direct=(id===129&&i===2)||(id===109&&i===1)||(id===174&&i===2)||(id===166&&i===2)
-    const useLock=chosen&&direct&&(portrait||!aim||id!==166&&id!==129)
-    if(useLock&&(dist(u,chosen)>shape(u.hero,i).reach||chosen.invulnerable>t)){
-      this.notice('Target unavailable')
+    const result=this.resolveCast(u,i,aim,portrait)
+    if(result.error){
+      if(u===this.player)this.notice(result.error)
       return false
     }
-    if(chosen&&(portrait||!aim||useLock))aim=this.portraitAim(chosen)
-    let target
-    if(useLock)target=chosen
-    else if(id===129&&i===2)target=leapTarget(this,u,aim)
-    else if(id===174&&i===2)target=vaultTarget(this,u,aim)
-    else if(id===166&&i===2)target=excaliburTarget(this,u,aim)
-    else if(id===169&&i===2)target=this.enemies(u,30).filter(e=>e.hero&&!this.concealed(e,u.team))
-      .sort((a,b)=>dist(a,u)-dist(b,u))[0]
-    else if(id===109&&i===1)target=charmTarget(this,u,aim)
-    else if(id===109&&i===2)target=heartTargets(this,u,i)[0]
-    else target=this.target(u,16)
-    if((id===166||id===174||id===129)&&i===2){
-      if(!target){
-        if(u===this.player)this.notice(id===129?'No enemy in range':'No enemy hero in range')
-        return false
-      }
-      aim=dir(u,target)
-    }
-    if(id===109&&i&&!target){
-      if(u===this.player)this.notice('No enemy in range')
-      return false
-    }
-    let v=aim|| (target?dir(u,target):u.face)
+    aim=result.aim
+    const {target,v,range}=result
     const start=pos(u),color=u.team?'#ff8e62':'#7beaff'
     const cost=bonusCast&&id===538?0:u.hero.cost[i]
     if(u.mana<cost){
@@ -1093,8 +1105,6 @@ export class Match{
       else travel(u,d<0?reverse(v):v,Math.abs(d))
     }
     const shield=(amount,duration)=>{u.shield=amount;u.shieldUntil=t+duration}
-    const spec=shape(u.hero,i)
-    const range=aim&&spec.kind==='area'?reach(spec,aim):Math.min(9,aim?9:target?dist(u,target):9)
     switch(id){
       case 184:
         castSong(this,u,i,{start,v,hit})

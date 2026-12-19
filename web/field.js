@@ -5,7 +5,7 @@ import {mechTargets} from './liu-shan.js'
 import {qiaoEffects} from './qiao-effects.js'
 import {stormTargets} from './xiao-qiao.js'
 import {dajiSpells} from './daji-effects.js'
-import {charmTarget,heartTargets} from './daji.js'
+import {heartTargets} from './daji.js'
 import {songEffects} from './song-effects.js'
 import {earwormTarget,tuneTarget} from './cai-yan.js'
 import {timeEffects} from './time-effects.js'
@@ -44,7 +44,7 @@ import {kaizerEffects} from './kaizer-effects.js'
 import {spearModels,spearEffects} from './spear-effects.js'
 import {flameModels} from './flame-models.js'
 import {flameEffects} from './flame-effects.js'
-import {leapTarget,leapLanding,chargeRange as dianReach} from './dian-wei.js'
+import {leapLanding,chargeRange as dianReach} from './dian-wei.js'
 import {hammerEffects} from './hammer-effects.js'
 import {cameraRig} from './camera.js'
 import {splitFan,vortexBlade} from './fan.js'
@@ -54,8 +54,8 @@ import {landing} from './lu-bu.js'
 import {waveTypes,laneClips,laneAction} from './waves.js'
 import {smiteTarget} from './common.js'
 import {spearCount,spearForms} from './ying.js'
-import {vaultTarget,oakTargets} from './consort-yu.js'
-import {excaliburTarget,chargeInRange,chargeReach} from './arthur.js'
+import {oakTargets} from './consort-yu.js'
+import {chargeInRange,chargeReach} from './arthur.js'
 import {indicators,shape,burst} from './aim.js'
 import {minimap} from './minimap.js'
 import {healthBars,placeBars} from './health.js'
@@ -1325,11 +1325,12 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     }
     if(aim&&!game.input.cancel&&game.input.shape!==burst){
       let spec=game.input.shape,direction=aim
+      if(game.input.castError)spec={kind:'self',reach:spec.reach}
       if(player.common==='smite'&&spec===shape(player.hero,3,'smite')){
-        const target=smiteTarget(game,player,aim)
+        const target=smiteTarget(game,player,game.input.autoAim?null:aim)
         if(target)ring(...screen(target),1.85*s,'#ffda72',3)
       }
-      if(player.hero.id===166&&spec===shape(player.hero,0)&&chargeInRange(game,player))
+      if(player.hero.id===166&&spec===shape(player.hero,0)&&(game.input.autoAim||chargeInRange(game,player)))
         spec={kind:'self',reach:chargeReach}
       if(player.hero.id===114){
         const slot=spec===shape(player.hero,1)?1:spec===shape(player.hero,2)?2:0
@@ -1342,8 +1343,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       }
       if(player.hero.id===109){
         if(spec===shape(player.hero,1)){
-          const chosen=game.input.previewPortrait||(lock?.hero?lock:null)
-          const target=charmTarget(game,player,aim===player.face?null:aim,chosen)
+          const target=game.input.castTarget
           if(target)ring(...screen(target),1.8*s,'#ffda72',3)
         }else if(spec===shape(player.hero,2)){
           for(const e of heartTargets(game,player,2))ring(...screen(e),1.5*s,'#ff98d0',2)
@@ -1371,11 +1371,11 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         direction=path.v
       }
       if(player.hero.id===174&&spec===shape(player.hero,2)){
-        const e=vaultTarget(game,player,aim)
+        const e=game.input.castTarget
         if(e)ring(...screen(e),2*s,'#ffda72',3)
       }
       if([166,129].includes(player.hero.id)&&spec===shape(player.hero,2)){
-        const e=player.hero.id===129?leapTarget(game,player,aim):excaliburTarget(game,player,aim)
+        const e=game.input.castTarget
         if(e){
           const center=player.hero.id===129?leapLanding(player,e):e
           const dx=center.x-player.x,dy=center.y-player.y,distance=Math.hypot(dx,dy)

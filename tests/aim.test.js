@@ -24,3 +24,23 @@ test('drag strength, cursor distance and maximum range place the same area as th
     assert.equal(miss.hp,900)
   }
 })
+
+test('direct skill previews respect locks, portrait overrides and unavailable targets',()=>{
+  for(const [id,slot] of [[166,2],[129,2],[109,1],[174,2]]){
+    const g=new Match(heroes.find(h=>h.id===id),{portraits:true})
+    const p=g.player,[left,right]=g.heroes.slice(5)
+    Object.assign(p,{x:50,y:50,ranks:[1,1,1]})
+    Object.assign(left,{x:44,y:50,revealed:100})
+    Object.assign(right,{x:54,y:50,revealed:100})
+    g.lockHero(left)
+    const drag={x:1,y:0,distance:4}
+    assert.equal(g.resolveCast(p,slot).target,left)
+    assert.equal(g.resolveCast(p,slot,drag).target,[166,129].includes(id)?right:left)
+    assert.equal(g.resolveCast(p,slot,drag,right).target,right)
+    left.invulnerable=5
+    assert.equal(g.resolveCast(p,slot).error,'Target unavailable')
+    assert.equal(g.cast(p,slot),false)
+    assert.equal(p.cd[slot],0)
+    assert.equal(g.lockedHero(),left)
+  }
+})

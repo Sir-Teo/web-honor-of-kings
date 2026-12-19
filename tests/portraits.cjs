@@ -61,6 +61,7 @@ async function main(){
         assert.equal(await p.evaluate(()=>g.lockedHero()),null)
         await press(first)
         await touch('touchStart',start)
+        await p.waitForFunction(()=>g.input.autoAim&&g.input.castTarget===g.heroes[5])
         await touch('touchMove',{x:start.x-30,y:start.y})
         await p.waitForSelector('#cancelCast:visible')
         await touch('touchMove',await center('#cancelCast'))
@@ -70,12 +71,14 @@ async function main(){
         await touch('touchStart',start)
         await touch('touchMove',end)
         await p.waitForSelector(last+'.chosen')
+        assert.ok(await p.evaluate(()=>g.input.castTarget===g.heroes[9]))
         await touch('touchEnd')
       }else{
         await p.mouse.move(start.x,start.y)
         await p.keyboard.down('e')
         await p.mouse.move(end.x,end.y,{steps:3})
         await p.waitForSelector(last+'.chosen')
+        assert.ok(await p.evaluate(()=>g.input.castTarget===g.heroes[9]))
         await p.keyboard.up('e')
       }
       await p.waitForFunction(()=>g.heroes[9].stun>g.time)

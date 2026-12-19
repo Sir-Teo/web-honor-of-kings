@@ -63,6 +63,26 @@ async function main(){
         return {x:b.x+b.width/2,y:b.y+b.height/2,id:1}
       }
       const a=await center('.spell.s0')
+      // Hold still to track the automatic area target, then release without
+      // turning the preview into a manual aim or moving the camera.
+      await p.evaluate(()=>{
+        game.tick=()=>{}
+        Object.assign(game.heroes[5],{x:54,y:50,revealed:100})
+      })
+      await touch('touchStart',a)
+      await p.waitForFunction(()=>game.input.autoAim&&game.input.preview?.distance===4)
+      await p.evaluate(()=>Object.assign(game.heroes[5],{x:50,y:45}))
+      await p.waitForFunction(()=>game.input.preview?.distance===5&&game.input.preview.y===-1)
+      assert.ok(await p.isHidden('#skillWheel'))
+      await touch('touchEnd')
+      await p.waitForFunction(()=>game.scouts.length===1&&!game.input.preview)
+      assert.deepEqual(await p.evaluate(()=>[game.scouts[0].x,game.scouts[0].y]),[50,45])
+      await p.evaluate(()=>{
+        const u=game.player
+        u.cd[0]=0;u.mana=u.maxMana;game.scouts=[]
+        Object.assign(game.heroes[5],{x:92,y:8})
+        delete game.tick
+      })
       const begin=async()=>{
         await touch('touchStart',a)
         await touch('touchMove',{...a,y:a.y-25})
