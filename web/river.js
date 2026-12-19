@@ -58,7 +58,7 @@ export function stormTick(g,u){
   for(const e of enemies){
     g.effect('bolt',u,e,'#99eaff',.32,.55)
     if(!(e.indomitable>g.time||e.invulnerable>g.time))e.slow=Math.max(e.slow,g.time+1)
-    g.hurt(u,e,e.max*(e.hero?.05:.2),false,true)
+    g.hurt(u,e,e.max*(e.hero?.05:.2),false,true,true,'Storm Awakening')
   }
 }
 

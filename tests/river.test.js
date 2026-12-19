@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {riverTick,bossName} from '../web/river.js'
+import {riverTick,bossName,stormTick} from '../web/river.js'
 import {open} from '../web/nav.js'
 
 const match=()=>{
@@ -183,4 +183,21 @@ test('Primal Bond reduces boss damage and the Tempest Dragon temporarily halves 
   g.time+=6;p.commonReady=0
   g.useCommon(p)
   assert.equal(p.hp,hp+.225*p.max)
+})
+
+test('Storm Awakening is a separate damage source and does not trigger attack equipment',()=>{
+  const g=match(),p=g.player,e=g.heroes[5]
+  Object.assign(p,{x:50,y:50})
+  Object.assign(e,{x:51,y:50,stormUntil:330,stormBolt:240,weapons:new Set([1159,1128,11210])})
+  const hp=p.hp
+  stormTick(g,e)
+  assert.equal(p.hp,hp-p.max*.05)
+  assert.equal(p.slow,g.time+1)
+  assert.equal(g.incoming.at(-1).cause,'Storm Awakening')
+  assert.equal(g.incoming.at(-1).type,'true')
+  assert.ok(!e.tempestCount&&!e.frostbiteReady&&!p.freezeCount&&!p.imperil)
+  g.hurt(e,p,10)
+  assert.equal(e.tempestCount,1)
+  assert.equal(p.freezeCount,1)
+  assert.ok(e.frostbiteReady>g.time&&p.imperil>g.time)
 })
