@@ -12,8 +12,9 @@ export function timeReduction(u){
   return .075+.015*(u.ranks[1]-1)
 }
 
+export const hourglassSpeed=u=>65+65*(u.level-1)/14
 export function timeSpeed(u,t){
-  const passive=u.hourglass>t?65+65*(u.level-1)/14:0
+  const passive=u.hourglass>t?hourglassSpeed(u):0
   return passive+(u.flux?.until>t?u.flux.speed:0)
 }
 

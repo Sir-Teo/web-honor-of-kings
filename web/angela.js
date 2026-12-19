@@ -8,6 +8,7 @@ export function flameDamage(u,i){
 }
 export const beamShield=u=>850+450*(u.ranks[2]-1)+.88*(u.magic||0)
 export const cinderSlow=u=>.3+.06*(u.ranks[1]-1)
+export const burnPerStack=u=>10+(u.level-1)*10/14+.02*(u.magic||0)
 
 export function castAngela(g,u,i,{start,v,aim,range,shift,hit,shield}){
   const {reach,width}=shape(u.hero,i),power=flameDamage(u,i),t=g.time

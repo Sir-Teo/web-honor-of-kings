@@ -1,6 +1,7 @@
 import {skillOrder} from './skill-order.js'
 import {skillCooldown} from './skill-cooldown.js'
 import {skillDetails} from './skill-details.js'
+import {passiveDetails} from './passive-details.js'
 import {pageFor,bonuses} from './arcana.js'
 import {buildFor,indexOf,refreshGear} from './equipment.js'
 import {shadowCooldown} from './gao.js'
@@ -37,6 +38,15 @@ export function plannedSkills(u){
   }))
   if(hero.id===153)skills.push({rank:u.ranks[2]+1,unlock:1,cooldown:shadowCooldown(u),details:[]})
   return skills
+}
+
+export function previewPassive(hero,settings,withArcana=true){
+  const u=previewUnit(hero,settings,withArcana)
+  return [1,8,15].map(level=>{
+    u.level=level
+    refreshGear(u)
+    return {level,detail:passiveDetails(u)}
+  })
 }
 
 export function previewRanks(hero,settings,withArcana=true){

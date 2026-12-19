@@ -38,13 +38,13 @@ import {recallDuration} from './recall.js'
 import {combatNumber} from './combat-text.js'
 import {castGaruda,advanceFeathers,wingSpeed,scatter,keenFeathers,clearDread,flee} from './garuda.js'
 import {castDevara,advanceJudgment,advanceThunder,thunderAttack,advanceThunderAttack} from './devara.js'
-import {castAngela,advanceFire} from './angela.js'
+import {castAngela,advanceFire,burnPerStack} from './angela.js'
 import {castDian,advanceDian,leapTarget,chargeRange as dianReach,beginCleave,outburstHeal} from './dian-wei.js'
 import {castKaizer,advanceTempest,advanceBlade,armorBlock,kaizerMove} from './kaizer.js'
 import {castGao,advanceGao,shadowCooldown,shadowRadius,shadowRemaining} from './gao.js'
 import {advanceMech,castMech,mechSpeed,slamMech} from './liu-shan.js'
 import {advanceHammer,hammerSlow,hammerImpact,updateEarth,spinSpeed,clearQuake} from './wuyan.js'
-import {advanceFan,castQiao} from './xiao-qiao.js'
+import {advanceFan,castQiao,breezeSpeed} from './xiao-qiao.js'
 import {advanceDaji,castDaji,charmTarget,heartTargets} from './daji.js'
 import {acePush,shotMultiplier,covered,unsupportedDamage,plateWindow,engageCrystal,repairCrystal,siege,towerPenalty} from './structures.js'
 import {contribute,awardDefeat,support,disable} from './rewards.js'
@@ -64,7 +64,7 @@ import {recordDefeat} from './announcements.js'
 import {advanceNimbus,endRecall,rideNimbus,advanceLeap,advanceStaff,blockSkill,castWukong,staffAttack} from './wukong.js'
 import {vaultTarget,castYu,advanceYu} from './consort-yu.js'
 import {pursuit,chaseBonus,clearSlows,dryadAttack,dryadHit} from './traits.js'
-import {advanceLianPo,castLianPo,heavyStrike,heavyImpact} from './lian-po.js'
+import {advanceLianPo,castLianPo,heavyStrike,heavyImpact,spiritRecovery} from './lian-po.js'
 import {chargeReach,chargeStrike,advanceCharge,chargeImpact,markedHit,markedSpeed,holyVanguard,excaliburTarget,advanceExcalibur,castArthur} from './arthur.js'
 import {advanceLuban,castLuban,suppress,barrageReady,barrageShape} from './luban.js'
 import {advanceSun,bowAttack,bowHit,castBow} from './hou-yi.js'
@@ -1132,7 +1132,7 @@ export class Match{
     const scaling=u.hero.role==='Mage'?u.atk-(u.bonus?.attack||0)+(u.magic||0)*.3:u.atk
     const power=(scaling+u.level*13)*(1+.09*(u.ranks[i]-1))
     const castLife=u.life
-    const burnPower=id===142?10+(u.level-1)*10/14+.02*(u.magic||0):0
+    const burnPower=id===142?burnPerStack(u):0
     const hit=(e,m,stun,slow,pure=false,damage=power*m,magic=false,secondary=false)=>{
       if(buildings(e)||e.invulnerable>this.time)return
       if(blockSkill(this,e))return
@@ -1250,7 +1250,7 @@ export class Match{
     const slow=(u.smiteSlow>t?.7:1)*(u.scarSlow>t?1-u.scarRate:1)*(u.impactSlow>t?1-u.impactRate:1)*(u.maimSlow>t?1-u.maimRate:1)*(u.freezeSlow>t?1-u.freezeRate:1)*(1-armorSlow(u,t))*(u.cinderSlow>t?1-u.cinderRate:1)*(u.dianSlow>t?1-u.dianRate:1)*(u.brandSlow>t?1-u.brandPenalty:1)*(u.daggerSlow>t?1-.45*(u.daggerSlow-t):1)*(u.mechSlow>t?1-u.mechRate:1)*(u.hammerSlow>t?1-u.hammerRate:1)*(u.lapseSlow>t?.1:u.timeSlow>t?1-u.timeRate:1)*(u.halberdSlow>t?1-u.halberdRate:1)*(1-frostPenalty(u,t))*(1-ordnance)*(u.mirrorUntil>t?1-u.mirrorRate:1)*(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
       (u.chill>t?1-.15*u.chillStacks:1)*(u.slow>t?.55:1)
     const activeSpeed=guardSpeed(u,t)+(u.smiteSpeed>t?.3:0)+tempestBonus(u,t)+(u.traceUntil>t?.3:0)+(u.dome&&u.skyUntil>t?.3:0)+(u.daybreakUntil>t?(u.sunpool?.4:.2):0)
-    const movement=(sprint?(1+slow)/2:slow)*(u.slow>t?1:u.breeze>t?1.25:1)
+    const movement=(sprint?(1+slow)/2:slow)*(u.slow>t?1:u.breeze>t?breezeSpeed:1)
     return (u.speed+(timeSpeed(u,t)+wingSpeed(u,t)+windSpeed(u,t))/50)*speed*(1+activeSpeed+fearless(u,t)+curtainSpeed(u,t)+masterSpeed(u,t)+moonSpeed(u,t)+(u.manaShieldUntil>t?.3:0))*movement*(u.rush>t?1+.2*(u.rush-t):1)*hymnSpeed(u,t)*(u.healSpeed>t?1.15:1)
   }
   walk(u,v,dt,limit=Infinity){
@@ -1696,7 +1696,7 @@ export class Match{
         if(u.hero.id===105){
           if(t<u.combatUntil)u.spirit=Math.min(100,u.spirit+dt*8)
           else if(u.spirit>0&&!(u.decay>t)){
-            restore(this,u,70+5*(u.level-1)+.015*(u.bonus?.health||0))
+            restore(this,u,spiritRecovery(u))
             u.spirit=Math.max(0,u.spirit-10);u.decay=t+.5
           }
         }

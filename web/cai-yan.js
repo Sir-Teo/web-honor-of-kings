@@ -20,8 +20,10 @@ function heal(g,u,a,amount){
   }
 }
 
+export const hymnBoost=u=>.35+.025*(u.level-1)
+export const hymnHeal=u=>250+20*(u.level-1)+.5*(u.magic||0)
 export function hymnSpeed(u,t){
-  const passive=u.hymn>t?(.35+.025*(u.level-1))*(u.hymn-t)/2:0
+  const passive=u.hymn>t?hymnBoost(u)*(u.hymn-t)/2:0
   return 1+passive+(u.songEnd>t?.4:0)
 }
 
@@ -29,7 +31,7 @@ export function triggerHymn(g,u){
   if(u.hymnReady>g.time)return
   u.hymnReady=g.time+10
   u.hymn=g.time+2
-  for(const delay of [1,2])g.later(u,delay,()=>heal(g,u,u,250+20*(u.level-1)+.5*(u.magic||0)))
+  for(const delay of [1,2])g.later(u,delay,()=>heal(g,u,u,hymnHeal(u)))
 }
 
 function notePath(u,start,v){

@@ -4,6 +4,7 @@ import {shape} from './aim.js'
 
 export const bladeDamage=(rank,bonus)=>300+60*rank+.85*bonus
 export const tempestDamage=(rank,bonus)=>160+rank*32+.6*bonus
+export const isolatedMultiplier=1.5
 
 const unit=e=>e.kind!=='base'&&e.kind!=='tower'
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
@@ -29,7 +30,7 @@ export function castKaizer(g,u,i,{start,v,shift,hit,color,restore}){
         Math.abs((e.x-u.x)*v.y-(e.y-u.y)*v.x)<3)
       const launch=delay>.1
       g.effect('line',u,shift(u,v,5),color,.25,3).kaizer=launch?'launch':'slash'
-      const power=(tempestDamage(rank,bonus))*(foes.length===1?1.5:1)
+      const power=tempestDamage(rank,bonus)*(foes.length===1?isolatedMultiplier:1)
       for(const e of foes){
         if(e.immune>g.time||!hit(e,1,launch?1:0,0,false,power))continue
         if(launch)markLaunch(e,g.time,1)

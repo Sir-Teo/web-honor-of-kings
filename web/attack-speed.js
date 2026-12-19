@@ -7,6 +7,7 @@ import {spearCount} from './ying.js'
 
 export const windSpeed=rank=>.1+.025*rank
 export const chaseBonus=u=>.15+.15*(u.level-1)/14
+export const bowSpeed=u=>.02+.02*(u.level-1)/14
 
 // Cold Steel and Frost Shock share the stronger penalty. Chill fades
 // independently. Sample both at windup so neither can retime a flying shot.
@@ -30,7 +31,7 @@ export function attackRate(u,t){
   const id=u.hero.id
   if(id===174)return 1+yuSpeed(u,t)
   let extra=bonus(u,t)
-  if(id===169)extra+=stacks(u,t)*(.02+.02*(u.level-1)/14)
+  if(id===169)extra+=stacks(u,t)*bowSpeed(u)
   if(id===153&&(u.shadowSpeed>t||u.hiddenUntil>t))extra+=2*chaseBonus(u)
   if(u.outburst>t)extra+=2*u.intensity
   if(u.brand>t)extra+=u.brandRate

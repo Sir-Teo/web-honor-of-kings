@@ -36,6 +36,7 @@ function gain(u,t){
   u.willUntil=t+5
 }
 
+export const spearShield=u=>120*(1+(u.level-1)/14)+.5*u.atk
 export function spearPower(u,e,n,j){
   const level=1+(u.level-1)/14
   return n===3?(150*level+.9*u.atk)*(2-e.hp/e.max):(50*level+.35*u.atk)*(n===2&&j===2?2:1)
@@ -50,7 +51,7 @@ export function spearAttack(g,u,target,speed){
   g.cue(u,'538-spear'+n)
   const level=1+(u.level-1)/14
   if(n===1){
-    u.shield=Math.max(u.shield,120*level+.5*u.atk)
+    u.shield=Math.max(u.shield,spearShield(u))
     u.shieldUntil=Math.max(u.shieldUntil,t+1.5)
   }
   const hits=[0,4,3,1][n],roll=u.weaponRoll

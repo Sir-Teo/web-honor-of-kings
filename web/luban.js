@@ -15,6 +15,8 @@ export const strafeOrigin=[6,58,1.32,-.36,.72]
 export const strafeInterval=.15
 export const barrageShape={kind:'line',reach:12,width:1.3}
 export const barrageReady=u=>u.barrage||u.hits>=4
+export const barrageBase=u=>70+5*(u.level-1)
+export const barrageRatio=u=>.045+(u.bonus?.attack||0)*.0001
 
 export const barragePower=u=>120+.5*u.atk
 export function suppress(g,u){
@@ -30,7 +32,7 @@ export function suppress(g,u){
   const start={x:u.x,y:u.y},v=u.face
   const {reach,width}=barrageShape
   const end={x:u.x+reach*v.x,y:u.y+reach*v.y}
-  const base=70+5*(u.level-1),ratio=.045+(u.bonus?.attack||0)*.0001
+  const base=barrageBase(u),ratio=barrageRatio(u)
   const other=barragePower(u),roll=u.weaponRoll
   g.effect('strafeLane',start,end,'#ffe598',last+.18,width)
   for(let n=0;n<3;n++)g.later(u,windup+n*strafeInterval,()=>{

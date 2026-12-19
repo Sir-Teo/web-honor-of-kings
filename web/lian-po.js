@@ -5,6 +5,7 @@ import {open,travel} from './nav.js'
 export const ramDamage=(rank,u)=>55+11*rank+.15*bonus(u)
 export const magmaShield=(rank,u)=>360+72*rank+.085*(u.bonus?.health||0)
 export const tremorDamage=(rank,u)=>200+rank*100+.5*bonus(u)
+export const spiritRecovery=u=>70+5*(u.level-1)+.015*(u.bonus?.health||0)
 
 const ground=e=>e.kind!=='tower'&&e.kind!=='base'
 const bonus=u=>u.bonus?.attack||0

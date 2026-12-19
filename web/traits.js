@@ -32,6 +32,7 @@ export function protectingWinds(g,u){
   u.nextBolt=g.time+5
 }
 export const boltPower=u=>90+Math.round(90*(u.level-1)/14)+.12*u.atk
+export const boltSlow=u=>.1+.1*(u.level-1)/14
 export function dryadAttack(g,u,v){
   const t=g.time
   if(v.kind==='tower'||v.kind==='base')return
@@ -45,6 +46,6 @@ export function dryadAttack(g,u,v){
 export function dryadHit(g,u,v){
   if(!v.hp||v.indomitable>g.time||v.boss)return
   v.dryadStacks=v.dryadSlow>g.time?2:1
-  v.dryadRate=v.dryadStacks*(.1+.1*(u.level-1)/14)
+  v.dryadRate=v.dryadStacks*boltSlow(u)
   v.dryadSlow=g.time+2
 }

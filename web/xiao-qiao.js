@@ -3,6 +3,7 @@ import {shape} from './aim.js'
 
 // Prop1 swings forward at frame 12 of the 30 fps Spell1 clip.
 export const fanRelease=12/30,fanSpeed=36
+export const breezeSpeed=1.25
 
 export function qiaoDamage(u,i){
   const rank=u.ranks[i]-1,magic=u.magic||0

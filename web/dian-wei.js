@@ -5,7 +5,8 @@ import {clearSlows} from './traits.js'
 import {destination} from './lu-bu.js'
 
 const unit=e=>e.kind!=='base'&&e.kind!=='tower'
-export const rageAttack=(u,t)=>u.rageEnd>t?u.rage*(14+u.level):0
+export const ragePerStack=u=>14+u.level
+export const rageAttack=(u,t)=>u.rageEnd>t?u.rage*ragePerStack(u):0
 export const chargeRange=u=>u.hero.range+6*.35
 export function dianDamage(u,i,t){
   const rank=u.ranks[i]-1,bonus=(u.bonus?.attack||0)+rageAttack(u,t)

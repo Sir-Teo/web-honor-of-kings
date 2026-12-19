@@ -4,7 +4,47 @@ import {heroes} from '../web/heroes.js'
 import {Match} from '../web/game.js'
 import {preset} from '../web/arcana.js'
 import {completeOrder,botPreview,xpNeeded} from '../web/skill-order.js'
-import {previewRanks} from '../web/skill-preview.js'
+import {previewRanks,previewPassive} from '../web/skill-preview.js'
+import {passiveDetails} from '../web/passive-details.js'
+import {refreshGear} from '../web/equipment.js'
+
+test('passives use battle values at early, middle and maximum level for every hero',()=>{
+  for(const h of heroes){
+    const settings={arcana:{[h.id]:preset('Magic')}}
+    const u=new Match(h,settings).player
+    const rows=previewPassive(h,settings)
+    assert.deepEqual(rows.map(r=>r.level),[1,8,15])
+    for(const {level,detail} of rows){
+      u.level=level
+      refreshGear(u)
+      assert.match(detail,/\d/,h.name)
+      assert.doesNotMatch(detail,/NaN|undefined|Infinity/)
+      assert.equal(detail,passiveDetails(u,1),h.name)
+    }
+  }
+})
+
+test('The Great Sage shows critical and ordinary staff damage without consuming a buff',()=>{
+  const h=heroes.find(h=>h.id===167)
+  assert.deepEqual(previewPassive(h,{},false).map(r=>r.detail),[
+    '648 empowered damage · 972 critical','802 empowered damage · 1203 critical',
+    '956 empowered damage · 1434 critical'
+  ])
+  for(const withArcana of [false,true]){
+    const settings=withArcana?{arcana:{}}:{}
+    const u=new Match(h,settings).player
+    Object.assign(u,{empowered:20,critCharge:80})
+    assert.equal(passiveDetails(u,10),previewPassive(h,settings,withArcana)[0].detail)
+    assert.deepEqual([u.empowered,u.critCharge],[20,80])
+  }
+})
+
+test('passive healing in Pause respects the current time and anti-healing',()=>{
+  const u=new Match(heroes.find(h=>h.id===114),{}).player
+  u.wounded=12
+  assert.match(passiveDetails(u,11),/^140 HP/)
+  assert.match(passiveDetails(u,12),/^280 HP/)
+})
 
 test('every planned upgrade uses its in-match cooldown with the chosen Arcana',()=>{
   for(const h of heroes){
@@ -68,7 +108,7 @@ test('matchup at each level uses player plans and default bot upgrades independe
 
 test('planned equipment matches battle stats and skills at each purchase without editing saved builds',async()=>{
   const {levelUnit,plannedSkills}=await import('../web/skill-preview.js')
-  const {buildFor,indexOf,refreshGear}=await import('../web/equipment.js')
+  const {buildFor,indexOf}=await import('../web/equipment.js')
   const {skillDetails}=await import('../web/skill-details.js')
   for(const h of heroes){
     const settings={arcana:{},builds:{[h.id]:buildFor(h).reverse()}}
@@ -84,6 +124,7 @@ test('planned equipment matches battle stats and skills at each purchase without
       for(const key of ['bag','max','maxMana','bonus','atk','speed','magic','haste']){
         assert.deepEqual(preview[key],u[key],h.name+' '+key)
       }
+      assert.equal(passiveDetails(preview),passiveDetails(u),h.name)
       for(const [i,row] of plannedSkills(preview).slice(0,3).entries()){
         assert.equal(row.cooldown,g.cooldown(u,i))
         assert.deepEqual(row.details,skillDetails(u,i,0))
