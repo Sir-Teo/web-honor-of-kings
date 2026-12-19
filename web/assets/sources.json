@@ -12767,5 +12767,23 @@
   "lightning/Mesh": {
     "key": "1a11c231c8d24b7b",
     "sha256": "ee5a631b8a1ff40d61d5e923592c9382b88e2e819c426427362a71f325bccb22"
+  },
+  "guard-blue.png": {
+    "atlas": "bars.png",
+    "rect": [
+      256,
+      599,
+      324,
+      667
+    ]
+  },
+  "guard-red.png": {
+    "atlas": "bars.png",
+    "rect": [
+      187,
+      599,
+      255,
+      667
+    ]
   }
 }

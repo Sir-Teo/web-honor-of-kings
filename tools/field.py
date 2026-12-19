@@ -141,6 +141,15 @@ def export_battle_hud():
             image.crop(rect).save(out/(file+'.png'))
             sources[file+'.png']=dict(atlas=atlas,rect=rect)
 
+def export_bar_icons(atlas,rects):
+    for name,sprite in [('ally-health','Battle_blueHp_v44'),
+                        ('guard-blue','bl_icon_organ_self'),('guard-red','bl_icon_organ_enemy')]:
+        x,y,w,h=rects[sprite]
+        rect=(x,y,x+w,y+h)
+        atlas.crop(rect).save(out/(name+'.png'))
+        sources[name+'.png']=dict(atlas='bars.png',rect=rect)
+
+
 def export_field():
     export_battle_hud()
     export_side_detail()
@@ -404,10 +413,7 @@ def export_field():
         (out/(name+'.json')).write_text(json.dumps(rects,indent=2)+'\n')
         if name=='bars':
             with Image.open(out/file) as atlas:
-                x,y,w,h=rects['Battle_blueHp_v44']
-                rect=(x,y,x+w,y+h)
-                atlas.crop(rect).save(out/'ally-health.png')
-                sources['ally-health.png']=dict(atlas=file,rect=rect)
+                export_bar_icons(atlas,rects)
     # Reuse APK effects for skills, impacts and defensive fire.
     for file,key,size in [('heal-badge.png','8e7969f11ce883c7',128),
                           ('heal-pulse.png','0aa44e2e180a7e9a',128),
