@@ -11996,5 +11996,18 @@
     "key": "4b788d13b968a462",
     "sha256": "21d5a42ec49f50738e5abcadf70ac8c66e6982ffb3163b2f28368567c1b87d41",
     "match": "visual"
+  },
+  "overlord-shenti.png/material": {
+    "key": "4708044bb51b13e6",
+    "sha256": "bf76134f62fdbc22932471776b77a904f2f88a40f0d70f644abc8bcc29139a0c"
+  },
+  "overlord-shenti.png/texture": {
+    "key": "4999507c7b354dc2",
+    "sha256": "8ca78012f72ee8b651399cce6ddd3d2888dc9704991945b7ae831dff2ccbe786"
+  },
+  "overlord-shenti.png": {
+    "key": "febab63aac635c9c",
+    "sha256": "702494fa3d59c64039b172e7c202a5d1efc97fe38fd7edacb44334b12f2089a0",
+    "match": "visual"
   }
 }
