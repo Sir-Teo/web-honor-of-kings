@@ -50,7 +50,8 @@ def export(tool):
     with tempfile.TemporaryDirectory() as folder:
         stem=Path(folder)/'clip'
         for name,(key,event,ident) in json.loads(Path('tools/events.json').read_text()).items():
-            bank=Path('.work/raw/0',key).read_bytes()
+            group='20000000' if name.startswith('voice-') else '0'
+            bank=Path('.work/raw',group,key).read_bytes()
             raw=media(bank,event,ident)
             stem.with_suffix('.wem').write_bytes(raw)
             ogg=stem.with_suffix('.ogg')

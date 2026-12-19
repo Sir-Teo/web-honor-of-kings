@@ -553,5 +553,215 @@
     "e3dba42ed1cd7c75",
     "Play_V112_RedBuff_Attack_2_Hit",
     641677205
+  ],
+  "voice-105-kill": [
+    "09d414f43b88c5e0",
+    "Play_LianPo_VO_Kill",
+    507391968
+  ],
+  "voice-105-q": [
+    "09d414f43b88c5e0",
+    "Play_LianPo_VO_Skill_A",
+    85013855
+  ],
+  "voice-169-q": [
+    "7e1577dd4c258577",
+    "Play_HouYi_VO_Skill_A",
+    397828160
+  ],
+  "voice-169-e": [
+    "7e1577dd4c258577",
+    "Play_HouYi_VO_Skill_B",
+    188679619
+  ],
+  "voice-169-r": [
+    "7e1577dd4c258577",
+    "Play_HouYi_VO_Skill_C",
+    851501706
+  ],
+  "voice-169-death": [
+    "7e1577dd4c258577",
+    "Play_HouYi_VO_Dead",
+    586490576
+  ],
+  "voice-142-e": [
+    "b60ffcbae4dcf564",
+    "Play_MeiLin_VO_Skill_B",
+    363468800
+  ],
+  "voice-142-r": [
+    "b60ffcbae4dcf564",
+    "Play_MeiLin_VO_Skill_C",
+    334758028
+  ],
+  "voice-538-q": [
+    "8773899135c7a886",
+    "Play_YunYing_VO_Skill_A",
+    373826249
+  ],
+  "voice-538-e": [
+    "8773899135c7a886",
+    "Play_YunYing_VO_Skill_B",
+    122589759
+  ],
+  "voice-538-r": [
+    "8773899135c7a886",
+    "Play_YunYing_VO_Skill_C",
+    20416793
+  ],
+  "voice-538-firstmove": [
+    "8773899135c7a886",
+    "Play_YunYing_VO_firstmove",
+    857278557
+  ],
+  "voice-538-revive": [
+    "8773899135c7a886",
+    "Play_YunYing_VO_Reborn",
+    638815951
+  ],
+  "voice-538-kill": [
+    "8773899135c7a886",
+    "Play_YunYing_VO_Kill",
+    46522190
+  ],
+  "voice-538-first": [
+    "8773899135c7a886",
+    "Play_YunYing_VO_killfb",
+    905470818
+  ],
+  "voice-538-kill2": [
+    "8773899135c7a886",
+    "Play_YunYing_VO_kill2",
+    84269576
+  ],
+  "voice-538-kill3": [
+    "8773899135c7a886",
+    "Play_YunYing_VO_kill3",
+    957077582
+  ],
+  "voice-538-kill4": [
+    "8773899135c7a886",
+    "Play_YunYing_VO_kill4",
+    226916982
+  ],
+  "voice-538-kill5": [
+    "8773899135c7a886",
+    "Play_YunYing_VO_kill5",
+    472082231
+  ],
+  "voice-538-tp": [
+    "8773899135c7a886",
+    "Play_YunYing_VO_tp",
+    184846849
+  ],
+  "voice-110-start": [
+    "78e07542eab1482c",
+    "Play_Garuda_VO_Start",
+    149534941
+  ],
+  "voice-110-death": [
+    "78e07542eab1482c",
+    "Play_Garuda_VO_Death",
+    319017613
+  ],
+  "voice-110-revive": [
+    "78e07542eab1482c",
+    "Play_Garuda_VO_Revive",
+    750277311
+  ],
+  "voice-110-r": [
+    "78e07542eab1482c",
+    "Play_Garuda_VO_SkillC_1",
+    512863989
+  ],
+  "voice-110-burst": [
+    "78e07542eab1482c",
+    "Play_Garuda_VO_SkillC_2",
+    329363450
+  ],
+  "voice-110-first": [
+    "78e07542eab1482c",
+    "Play_Garuda_VO_KillFB",
+    9584857
+  ],
+  "voice-110-kill": [
+    "78e07542eab1482c",
+    "Play_Garuda_VO_Kill",
+    175597946
+  ],
+  "voice-110-kill5": [
+    "78e07542eab1482c",
+    "Play_Garuda_VO_KillPenta",
+    112319651
+  ],
+  "voice-110-assist": [
+    "78e07542eab1482c",
+    "Play_Garuda_VO_Assists",
+    809388472
+  ],
+  "voice-110-tp": [
+    "78e07542eab1482c",
+    "Play_Garuda_VO_TP",
+    763727819
+  ],
+  "voice-537-start": [
+    "2eb62ee57c48612f",
+    "Play_DiFanLuo_VO_Start",
+    535886574
+  ],
+  "voice-537-revive": [
+    "2eb62ee57c48612f",
+    "Play_DiFanLuo_VO_Revive",
+    405878471
+  ],
+  "voice-537-q": [
+    "2eb62ee57c48612f",
+    "Play_DiFanLuo_VO_Skill_A",
+    169143008
+  ],
+  "voice-537-e": [
+    "2eb62ee57c48612f",
+    "Play_DiFanLuo_VO_Skill_B",
+    823655630
+  ],
+  "voice-537-r": [
+    "2eb62ee57c48612f",
+    "Play_DiFanLuo_VO_Skill_C",
+    501062724
+  ],
+  "voice-537-kill": [
+    "2eb62ee57c48612f",
+    "Play_DiFanLuo_VO_Kill",
+    38748108
+  ],
+  "voice-537-tp": [
+    "2eb62ee57c48612f",
+    "Play_DiFanLuo_VO_TP",
+    789626164
+  ],
+  "voice-537-legacy-q": [
+    "2eb62ee57c48612f",
+    "Play_DiFanLuoBS_VO_Skill_A",
+    64724407
+  ],
+  "voice-537-legacy-e": [
+    "2eb62ee57c48612f",
+    "Play_DiFanLuoBS_VO_Skill_B",
+    333840430
+  ],
+  "voice-105-select": [
+    "09d414f43b88c5e0",
+    "Play_Showcase_VO_LianPo",
+    149829439
+  ],
+  "voice-169-select": [
+    "7e1577dd4c258577",
+    "Play_Showcase_VO_HouYi",
+    782896750
+  ],
+  "voice-142-select": [
+    "b60ffcbae4dcf564",
+    "Play_Showcase_VO_AnQiLa",
+    674569767
   ]
 }

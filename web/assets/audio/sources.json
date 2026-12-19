@@ -775,5 +775,299 @@
     "media": 641677205,
     "sha256": "e34bec9954863137abd0e924db8f30dc7eafa34e831453029b4fa198e6acc2bc",
     "samples": 23197
+  },
+  "voice-105-kill": {
+    "bank": "09d414f43b88c5e0",
+    "event": "Play_LianPo_VO_Kill",
+    "media": 507391968,
+    "sha256": "7b867a313653c562464cdb6a17048fbcd0fc2eb226934bb666fb0d302374dfaa",
+    "samples": 70230
+  },
+  "voice-105-q": {
+    "bank": "09d414f43b88c5e0",
+    "event": "Play_LianPo_VO_Skill_A",
+    "media": 85013855,
+    "sha256": "74a3dfe8e82785724f3694692a479c54d6ccb32809cde28ed8d909579a11f81d",
+    "samples": 59478
+  },
+  "voice-169-q": {
+    "bank": "7e1577dd4c258577",
+    "event": "Play_HouYi_VO_Skill_A",
+    "media": 397828160,
+    "sha256": "57fe0d36700b6c32f978484ae94cdb2cfb0662d00649ea0fc62342c00a6b8e0a",
+    "samples": 38315
+  },
+  "voice-169-e": {
+    "bank": "7e1577dd4c258577",
+    "event": "Play_HouYi_VO_Skill_B",
+    "media": 188679619,
+    "sha256": "de7e796f774a60e8c1ce11fdd5ea770d1f4e7f6dc432849de7f01969a148e6c6",
+    "samples": 37974
+  },
+  "voice-169-r": {
+    "bank": "7e1577dd4c258577",
+    "event": "Play_HouYi_VO_Skill_C",
+    "media": 851501706,
+    "sha256": "3f024bbf066ec2ccdd8e3046b6c3e03f61e23454f85764c830802a0c4428aeab",
+    "samples": 50774
+  },
+  "voice-169-death": {
+    "bank": "7e1577dd4c258577",
+    "event": "Play_HouYi_VO_Dead",
+    "media": 586490576,
+    "sha256": "bced1a8a3c50e42a37234b20fc5d28323cba571ef8043cb453f39b1144feca16",
+    "samples": 85590
+  },
+  "voice-142-e": {
+    "bank": "b60ffcbae4dcf564",
+    "event": "Play_MeiLin_VO_Skill_B",
+    "media": 363468800,
+    "sha256": "c0d19334f478e982d1d872bf073bf8584a5a2914a2fd8709961e4378be836cd2",
+    "samples": 107264
+  },
+  "voice-142-r": {
+    "bank": "b60ffcbae4dcf564",
+    "event": "Play_MeiLin_VO_Skill_C",
+    "media": 334758028,
+    "sha256": "e97759b2035732fbeb7eddd851d1b9bcb5a4b6e7e93014cd05ce568fda98c725",
+    "samples": 35243
+  },
+  "voice-538-q": {
+    "bank": "8773899135c7a886",
+    "event": "Play_YunYing_VO_Skill_A",
+    "media": 373826249,
+    "sha256": "8d6854a763ee00d0d4ecad1fb01f6b953366dee3dd8f88e9c7e2d412f68edc01",
+    "samples": 55382
+  },
+  "voice-538-e": {
+    "bank": "8773899135c7a886",
+    "event": "Play_YunYing_VO_Skill_B",
+    "media": 122589759,
+    "sha256": "f61d26f9a83be0e34a8104e91f3f17348028d39996181a2807bbdaa4b4d1e1fa",
+    "samples": 69376
+  },
+  "voice-538-r": {
+    "bank": "8773899135c7a886",
+    "event": "Play_YunYing_VO_Skill_C",
+    "media": 20416793,
+    "sha256": "8d5f64d94736aed8b426c88e44089f09354be3dde90749a439eef96d592de85d",
+    "samples": 59648
+  },
+  "voice-538-firstmove": {
+    "bank": "8773899135c7a886",
+    "event": "Play_YunYing_VO_firstmove",
+    "media": 857278557,
+    "sha256": "c2181abe90ad36fe9e11f459a4c223b0a4de7f0594cb87c1580df6b2eacaeb54",
+    "samples": 109483
+  },
+  "voice-538-revive": {
+    "bank": "8773899135c7a886",
+    "event": "Play_YunYing_VO_Reborn",
+    "media": 638815951,
+    "sha256": "a84a5a3b8cbbd8b9ba54c839229f8f6ee24b645427f98aeb1811b03681260319",
+    "samples": 63915
+  },
+  "voice-538-kill": {
+    "bank": "8773899135c7a886",
+    "event": "Play_YunYing_VO_Kill",
+    "media": 46522190,
+    "sha256": "1c62f4a9587ca6b7c3532ca333b13ea6c9a22ecba4fc0116adea9ca2d7e5cc82",
+    "samples": 61355
+  },
+  "voice-538-first": {
+    "bank": "8773899135c7a886",
+    "event": "Play_YunYing_VO_killfb",
+    "media": 905470818,
+    "sha256": "db57deb9d126cd085dfa2feb82c8c2261de1d3b16979e26f71a2a57ea6b3adb1",
+    "samples": 70230
+  },
+  "voice-538-kill2": {
+    "bank": "8773899135c7a886",
+    "event": "Play_YunYing_VO_kill2",
+    "media": 84269576,
+    "sha256": "f3f89fd196cb8b2542e38b2e5e893732ec4ae1337e5c23d30f3bc85821a09f5d",
+    "samples": 120576
+  },
+  "voice-538-kill3": {
+    "bank": "8773899135c7a886",
+    "event": "Play_YunYing_VO_kill3",
+    "media": 957077582,
+    "sha256": "71398750890f2d4e00a43440be83148743f522ade7b283d73f24dce0cad6c5e1",
+    "samples": 48555
+  },
+  "voice-538-kill4": {
+    "bank": "8773899135c7a886",
+    "event": "Play_YunYing_VO_kill4",
+    "media": 226916982,
+    "sha256": "66f2dbcb40366dc5d03c44fe50079eb0132de7f900387bb148ee0148e6c4d4d9",
+    "samples": 55382
+  },
+  "voice-538-kill5": {
+    "bank": "8773899135c7a886",
+    "event": "Play_YunYing_VO_kill5",
+    "media": 472082231,
+    "sha256": "785fd8748ede9b75fb63762f38fae449aaefb666f00ed04ba671128f18e39696",
+    "samples": 85590
+  },
+  "voice-538-tp": {
+    "bank": "8773899135c7a886",
+    "event": "Play_YunYing_VO_tp",
+    "media": 184846849,
+    "sha256": "c7be8111820a57a8c4a87ebbc125cb4d4f4205c12d6c7e8b6826c758e4855d7b",
+    "samples": 102486
+  },
+  "voice-110-start": {
+    "bank": "78e07542eab1482c",
+    "event": "Play_Garuda_VO_Start",
+    "media": 149534941,
+    "sha256": "c22c4f97b142203a58004d13202dcc8cef71b8fa20995e00a49e24ec152a7607",
+    "samples": 93952
+  },
+  "voice-110-death": {
+    "bank": "78e07542eab1482c",
+    "event": "Play_Garuda_VO_Death",
+    "media": 319017613,
+    "sha256": "68a671f41838a9df68552edce6d3d3b76b40ed6aa037a42627c33e2713ce0c2a",
+    "samples": 135424
+  },
+  "voice-110-revive": {
+    "bank": "78e07542eab1482c",
+    "event": "Play_Garuda_VO_Revive",
+    "media": 750277311,
+    "sha256": "9049560e171b47f46ff7eab8b004feacc1b0ed0eb9abdd8d3ae6a7e98b5779db",
+    "samples": 99243
+  },
+  "voice-110-r": {
+    "bank": "78e07542eab1482c",
+    "event": "Play_Garuda_VO_SkillC_1",
+    "media": 512863989,
+    "sha256": "b45ba0a54c62fcb8cea5a15d3735afe781a678c957e4ae50796e94ba44a374f5",
+    "samples": 97536
+  },
+  "voice-110-burst": {
+    "bank": "78e07542eab1482c",
+    "event": "Play_Garuda_VO_SkillC_2",
+    "media": 329363450,
+    "sha256": "4c0882a5c670c6576ff55411042916176768dd130677e8bbb7d2b3728c18c6b7",
+    "samples": 54016
+  },
+  "voice-110-first": {
+    "bank": "78e07542eab1482c",
+    "event": "Play_Garuda_VO_KillFB",
+    "media": 9584857,
+    "sha256": "0ec9014b7e9adff07f6d75bdb2e4ca3da1e5ac7642d6a5abf3c04ba62f7905f0",
+    "samples": 121259
+  },
+  "voice-110-kill": {
+    "bank": "78e07542eab1482c",
+    "event": "Play_Garuda_VO_Kill",
+    "media": 175597946,
+    "sha256": "69d7d8db37b48ead6bc73ccc43d5602b63a37fadcb1c55e116d0d2863f337fba",
+    "samples": 94806
+  },
+  "voice-110-kill5": {
+    "bank": "78e07542eab1482c",
+    "event": "Play_Garuda_VO_KillPenta",
+    "media": 112319651,
+    "sha256": "4f9ebf02b8ddbabedaa339b75acf70c95dad9f2254dfeadb30d30a7251267fda",
+    "samples": 98560
+  },
+  "voice-110-assist": {
+    "bank": "78e07542eab1482c",
+    "event": "Play_Garuda_VO_Assists",
+    "media": 809388472,
+    "sha256": "c965ae4b09ba75027937caf2e2e0d247b201ed2dca6c6c29e983b2b0c8da38e9",
+    "samples": 93952
+  },
+  "voice-110-tp": {
+    "bank": "78e07542eab1482c",
+    "event": "Play_Garuda_VO_TP",
+    "media": 763727819,
+    "sha256": "608da9ea06ce6d999ff9c9af53fb795362db4180f30825be3be44ecf90e81b18",
+    "samples": 74155
+  },
+  "voice-537-start": {
+    "bank": "2eb62ee57c48612f",
+    "event": "Play_DiFanLuo_VO_Start",
+    "media": 535886574,
+    "sha256": "97d964834aad71806292be2449b5f9aa84c77ef6209c4955b4b528cb72f30cd8",
+    "samples": 193280
+  },
+  "voice-537-revive": {
+    "bank": "2eb62ee57c48612f",
+    "event": "Play_DiFanLuo_VO_Revive",
+    "media": 405878471,
+    "sha256": "55ced1518288422bd83c232c040e75335f038ede2f1a490edaec54ac02fffbc7",
+    "samples": 128086
+  },
+  "voice-537-q": {
+    "bank": "2eb62ee57c48612f",
+    "event": "Play_DiFanLuo_VO_Skill_A",
+    "media": 169143008,
+    "sha256": "4ea24fcc91e451af06e0f3968d4a7fe484a35e4f270da03a65e801f12eeb3593",
+    "samples": 37974
+  },
+  "voice-537-e": {
+    "bank": "2eb62ee57c48612f",
+    "event": "Play_DiFanLuo_VO_Skill_B",
+    "media": 823655630,
+    "sha256": "bdbfe4df0e99226603b6689b79c27a2effdd404010901b4963596bd3f5614fb1",
+    "samples": 44459
+  },
+  "voice-537-r": {
+    "bank": "2eb62ee57c48612f",
+    "event": "Play_DiFanLuo_VO_Skill_C",
+    "media": 501062724,
+    "sha256": "1a0a390dd28c90c821b1e0f85a6c01fd4fa7183128c53ee1c6826f13ac07ff9f",
+    "samples": 61184
+  },
+  "voice-537-kill": {
+    "bank": "2eb62ee57c48612f",
+    "event": "Play_DiFanLuo_VO_Kill",
+    "media": 38748108,
+    "sha256": "b6bdc4076d11417b978b6df89c05f669f1a8ff40d57b09348d65977810379d67",
+    "samples": 153686
+  },
+  "voice-537-tp": {
+    "bank": "2eb62ee57c48612f",
+    "event": "Play_DiFanLuo_VO_TP",
+    "media": 789626164,
+    "sha256": "db1686e5a59079242f8f430236ecf3435135a6d8b2ebcb5d359a9a30684b4d01",
+    "samples": 151126
+  },
+  "voice-537-legacy-q": {
+    "bank": "2eb62ee57c48612f",
+    "event": "Play_DiFanLuoBS_VO_Skill_A",
+    "media": 64724407,
+    "sha256": "52ff18367864360ad89bd319e11febf15d51a2a89e18dd898ca667a4dd05ebbe",
+    "samples": 42070
+  },
+  "voice-537-legacy-e": {
+    "bank": "2eb62ee57c48612f",
+    "event": "Play_DiFanLuoBS_VO_Skill_B",
+    "media": 333840430,
+    "sha256": "71106155e5ab9155442c6097e0119a2d21c27a3762be28913cf05dbc79e9d23b",
+    "samples": 54016
+  },
+  "voice-105-select": {
+    "bank": "09d414f43b88c5e0",
+    "event": "Play_Showcase_VO_LianPo",
+    "media": 149829439,
+    "sha256": "d6fc0f7a443b5ec3bd2090ec0bbd7afae116d46a4e16466996747d09403d33cf",
+    "samples": 76032
+  },
+  "voice-169-select": {
+    "bank": "7e1577dd4c258577",
+    "event": "Play_Showcase_VO_HouYi",
+    "media": 782896750,
+    "sha256": "97f877fdf793360aa139e207a3c4ee65245247997899402d738402595c783893",
+    "samples": 51456
+  },
+  "voice-142-select": {
+    "bank": "b60ffcbae4dcf564",
+    "event": "Play_Showcase_VO_AnQiLa",
+    "media": 674569767,
+    "sha256": "1e6f1198ac340b26e6267e3b538962dd38a838a00f1fe3ae7dba7147b05be001",
+    "samples": 129280
   }
 }
