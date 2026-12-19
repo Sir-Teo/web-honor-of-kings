@@ -338,7 +338,17 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   }
   const endingScene=new T.Group()
   scene.add(endingScene)
-  let endingStage
+  let effectStage,monkeyScene
+  function paintEffects(group){
+    effectStage??=canvasStage(quality)
+    effectStage.setSize(w,h)
+    ctx.save()
+    effectStage.render(group,camera,(layer,light)=>{
+      ctx.globalCompositeOperation=light?'lighter':'source-over'
+      ctx.drawImage(layer,0,0,w,h)
+    })
+    ctx.restore()
+  }
   async function prepareCrystal(team){
     const id='crystal'+team
     const [crystal,dead]=await Promise.all([loadBody(id),motion(id,'Dead')])
@@ -413,6 +423,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       dispose()
       throw error
     }finally{lineup.dispose()}
+  }
+  if(!renderer&&active.some(h=>h.id===167)){
+    monkeyScene=new T.Group()
+    scene.add(monkeyScene)
+    wukongEffects(monkeyScene,game).then(draw=>drawWukong=draw).catch(console.warn)
   }
   // A slow or missing end sequence must never block play or the results.
   if(!reduced.matches){
@@ -919,7 +934,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     const impact=globalImpact(game,hidden)
     const marker=targetMarker(game,lock,impact?.target)
     ctx.clearRect(0,0,w,h)
-    if(renderer||ending!=null){
+    if(renderer||ending!=null||monkeyScene){
       camera.position.set(cx,80*aspect,cy+80*tilt)
       camera.lookAt(cx,0,cy)
       if(ending!=null)drawBreak?.(game.bases[1-game.winner],camera,ending)
@@ -965,7 +980,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       drawGao?.(hidden,visible)
       drawDian?.(hidden,visible,models)
       drawHalberd?.(hidden,visible,models,reduced.matches)
-      drawWukong?.(hidden,visible,models)
+      drawWukong?.(hidden,visible,models,reduced.matches)
       drawArthur?.(hidden,visible)
       drawSlam?.(hidden,visible)
       drawKaizer?.(hidden,visible)
@@ -984,18 +999,15 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       flat.draw(ctx,x,y,s,aspect)
       flowers?.paint(ctx,screen,s)
       flat.actors.paint(ctx,models,screen,s,t)
+      if(ending==null&&drawWukong){
+        drawWukong(hidden,visible,models,reduced.matches)
+        if(monkeyScene.children.some(m=>m.visible))paintEffects(monkeyScene)
+      }
       if(ending==null)drawShields?.(hidden,visible,reduced.matches,ctx,screen,s)
       if(ending==null)protection?.draw(hidden,visible,reduced.matches,ctx,screen,s)
       if(ending!=null){
         ctx.restore()
-        endingStage??=canvasStage(quality)
-        endingStage.setSize(w,h)
-        ctx.save()
-        endingStage.render(endingScene,camera,(layer,light)=>{
-          ctx.globalCompositeOperation=light?'lighter':'source-over'
-          ctx.drawImage(layer,0,0,w,h)
-        })
-        ctx.restore()
+        paintEffects(endingScene)
         return
       }
     }
@@ -1503,6 +1515,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         }
         continue
       }
+      if(f.monkey==='slam'&&(drawWukong||t-f.start>=.5))continue
       if(f.portalArrival&&(drawPortal||!inSight(game,f.p,player.team)))continue
       if(f.kind==='bolt'&&drawLightning)continue
       if(f.buffSpell&&drawBuffs)continue
@@ -1916,7 +1929,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     protection?.dispose()
     flowers?.dispose()
     drawShields?.dispose?.()
-    endingStage?.dispose()
+    effectStage?.dispose()
     scene.traverse(m=>{
       if(!m.isMesh&&!m.isSprite)return
       if(m.isInstancedMesh)m.dispose()

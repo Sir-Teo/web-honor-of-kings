@@ -45,7 +45,7 @@ export function meleeFraming(id,slot,t,aspect,remaining){
   }
 }
 
-export async function meleeStage(body,id,place){
+export async function meleeStage(body,id,place,cudgel){
   // The parent already mirrors the rig on X. Keep the second rig in the
   // same space and offset it to show the strike behind the vault.
   const [double,attack]=id===167?await Promise.all([loadBody(id),motion(id,'Atk4_2')]):[]
@@ -104,7 +104,7 @@ export async function meleeStage(body,id,place){
       else place('swing',0,1,0,2.7,fade(age-.55,.52),-1.4,age*7)
     }
   }
-  function monkey(slot,t,remaining){
+  function monkey(slot,t,remaining,reduced){
     double.visible=slot===1&&remaining===0&&t>=0&&t<doubleDuration
     if(double.visible){
       animate(double,attack,t*staffRate,false,true)
@@ -116,19 +116,11 @@ export async function meleeStage(body,id,place){
       const k=fade(t,.54)
       if(remaining)place('vault',0,.28,0,1,k).scale.set(19,38,1)
       else place('swing',0,1.14,0,1,k,-.45,t*6).scale.set(27,27,1)
-    }else{
-      const age=t-.09
-      if(age<0||age>.74)return
-      const k=fade(age,.74),size=1.3*(1-.55*(age/.74)**2)
-      place('staff',0,.616*size,1,size,k,-Math.PI/2,age*6)
-      const radius=.55+1.4*Math.sqrt(age/.74)
-      place('blast',0,.13,.4,radius,k,-Math.PI/2,age*3).scale.z=.8
-      place('wave',0,.16,.4,radius,.85*k,-Math.PI/2,-age*3).scale.z=1.6*k
-    }
+    }else cudgel(t,0,.85,.4,0,reduced)
   }
   const cast=id===129?dian:id===123?halberd:monkey
-  return (slot,t,remaining)=>{
-    if(slot!=null&&t>=0)cast(slot,t,remaining)
+  return (slot,t,remaining,reduced)=>{
+    if(slot!=null&&t>=0)cast(slot,t,remaining,reduced)
     else if(double)double.visible=false
   }
 }

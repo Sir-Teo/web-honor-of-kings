@@ -5,7 +5,6 @@ import {readFileSync} from 'node:fs'
 import * as T from '../web/lib/three.module.min.js'
 import {animate,loadBody,motion} from '../web/models.js'
 import {stageEffects,stageFraming} from '../web/stage-effects.js'
-import {meleeStage} from '../web/melee-stage.js'
 import {heroes,previewClips} from '../web/heroes.js'
 
 test('draft camera contains the animated hero throughout all sixty-three skill previews',async t=>{
@@ -18,8 +17,7 @@ test('draft camera contains the animated hero throughout all sixty-three skill p
     const model=await loadBody(id)
     model.scale.multiplyScalar(id===110?.81:id===112?1.6:id===537?.96:id===105?1.06:id===114?.91:id===123?.99:id===142?1.25:1.12)
     model.rotation.y=-.3
-    const strike=id===167&&await meleeStage(model,id,()=>new T.Object3D())
-    const effects=(id===169||id===142||id===153||id===193)&&await stageEffects(model,id)
+    const effects=[167,169,142,153,193].includes(id)&&await stageEffects(model,id)
     const meshes=[]
     model.traverse(m=>{if(m.isSkinnedMesh)meshes.push(m)})
     for(const aspect of [.78,.9,1.6]){
@@ -45,7 +43,6 @@ test('draft camera contains the animated hero throughout all sixty-three skill p
             camera.bottom=-.3+rise
             camera.updateProjectionMatrix()
             animate(model,clip,time,legacy)
-            if(strike)strike(slot,time,Math.max(0,normalLength-index-1))
             if(effects)effects(slot,time,aspect,Math.max(0,normalLength-index-1),camera,f/(clip.rows.length-1))
             model.updateMatrixWorld()
             const rays=id===142?model.children.filter(m=>m.visible&&['anqila_van_01','anqila_van_02'].includes(m.name)):[]

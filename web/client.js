@@ -205,6 +205,7 @@ function draft(library=false,setup){
   let renderer,model,idle,preview,played,drag,turn=0,revision=0
   try{
     renderer=new T.WebGLRenderer({antialias:settings.quality!=='eco',alpha:true})
+    renderer.localClippingEnabled=true
     renderer.setPixelRatio(Math.min(settings.quality==='eco'?1:2,devicePixelRatio))
   }catch{
     renderer=canvasStage(settings.quality)

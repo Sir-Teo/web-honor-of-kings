@@ -112,7 +112,8 @@ export function castWukong(g,u,i,v,hit){
   }
   if(i===2){
     const tip={x:u.x+u.face.x,y:u.y+u.face.y}
-    g.effect('ring',u,tip,'#ffd263',.5,5).monkey='slam'
+    // The impact emitter starts after 100ms. Its ground layer lives for 2s.
+    g.effect('ring',u,tip,'#ffd263',2.1,5).monkey='slam'
     for(const e of g.enemies(u,5)){
       if(!hit(e,1,1,0,false,staffSlam(rank,extra))||!e.hp)continue
       markLaunch(e,t,1)

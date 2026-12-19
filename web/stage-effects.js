@@ -79,7 +79,7 @@ export async function stageEffects(body,id){
     loaders[id](body),previewProjectile(body,id),
     id===537&&lightningPools(body,true).catch(console.warn)
   ])
-  const reduced=(bolts||id===123||id===117)&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
+  const reduced=(bolts||id===123||id===117||id===167)&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
   const hands=bolts&&[body.base,body.transformed].map(form=>
     ['L','R'].map(side=>form.getObjectByName('Bip001 '+side+' Hand')))
   const pools=assets.pools||assets
@@ -243,7 +243,7 @@ export async function stageEffects(body,id){
   }
   const ranged=rangedPools[id]&&rangedStage(body,id,assets,place)
   const fighter=fighterPools[id]&&await fighterStage(body,id,place)
-  const strike=melee[id]&&await meleeStage(body,id,place)
+  const strike=melee[id]&&await meleeStage(body,id,place,pools.staff?.impact)
   return (slot,t,aspect,leftClips,camera,progress,elapsed=t,recast,attackIndex)=>{
     if(bolts){
       // Odd indices are the close punches. The other four tracks release
@@ -270,7 +270,7 @@ export async function stageEffects(body,id){
     if(fighter)fighter(slot,t,leftClips,aspect)
     if(id===123&&slot===0)pools.trails.draw(t,null,null,reduced?.matches)
     if(id===123&&slot===1)pools.shield.draw(t,null,null,reduced?.matches)
-    if(strike)strike(slot,t,leftClips)
+    if(strike)strike(slot,t,leftClips,reduced?.matches)
     if(slot!=null&&t>=0){
       if(id===167)pools.power.attach(bone('Prop1'),elapsed)
       if(id===117&&slot===1)pools.hammerCharge.attach(bone('Prop1'),t,reduced?.matches)

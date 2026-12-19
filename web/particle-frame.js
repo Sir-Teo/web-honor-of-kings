@@ -21,5 +21,7 @@ export function particleFrame(layer,age){
   const width=sample(layer.width,t,1,true)
   const height=layer.length?sample(layer.length,t,1,true):width
   const rgb=[1,2,3].map(channel=>Math.round(255*sample(layer.color,t,channel)))
-  return {width,height,alpha,rgb}
+  const frame={width,height,alpha,rgb}
+  if(layer.depth)frame.depth=sample(layer.depth,t,1,true)
+  return frame
 }

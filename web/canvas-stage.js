@@ -34,7 +34,7 @@ export function canvasStage(quality){
         points=new Float32Array(mesh.geometry.attributes.position.count*3)
         vertices.set(mesh,points)
       }
-      const clip=composite&&mesh.material.depthTest
+      const clip=mesh.clipGround||composite&&mesh.material.depthTest
       if(clip&&(!heights||heights.length<points.length/3))heights=new Float32Array(points.length/3)
       project(mesh,null,points,frame,clip&&heights)
       raster(mesh,points,frame,depth,frame.width,clip&&heights)

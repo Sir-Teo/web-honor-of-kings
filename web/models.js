@@ -147,7 +147,9 @@ export function animate(model,clip,elapsed,alternate=false,once=false,weight=1) 
     model.foldedWing.visible=!alternate
   }
   const {rows,rate,tracks}=clip
-  const f=once?Math.min(elapsed*rate,rows.length-1):elapsed*rate%(rows.length-1)
+  // A newly loaded pose can have a start time ahead of the render clock.
+  const frame=Math.max(0,elapsed*rate)
+  const f=once||rows.length===1?Math.min(frame,rows.length-1):frame%(rows.length-1)
   const row=rows[Math.floor(f)]
   const next=rows[Math.floor(f)+1]||row
   const t=f%1

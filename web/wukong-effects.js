@@ -1,12 +1,64 @@
 import * as T from './lib/three.module.min.js'
-import {effectPool} from './effect-pool.js'
+import {effectPool,sample} from './effect-pool.js'
+import {particleFrame} from './particle-frame.js'
 import {inSight} from './vision.js'
+
+const ground=new T.Plane(new T.Vector3(0,1,0),0)
+
+// Both the draft and the battlefield run the same emitter clock. The
+// prefab's -90° X rotation sends local Z up and local Y backwards.
+function impact(data,pools,age,x,z,size,yaw,reduced){
+  const {scale}=data
+  const height=data.floor.offset[1]
+  function emit(name,frame,px,py,pz,spin=0){
+    const mesh=pools[name].take(frame.alpha)
+    mesh.material.color.setRGB(...frame.rgb.map(v=>v/255),T.SRGBColorSpace)
+    mesh.position.set(x+px*size,py*size,z+pz*size)
+    mesh.rotation.set(-Math.PI/2,yaw+spin,0,'YXZ')
+    mesh.scale.set(frame.width*size,frame.height*size,(frame.depth??frame.width)*size)
+    return mesh
+  }
+  const staff=particleFrame(data.staff,age-data.staff.delay)
+  if(staff){
+    const [dx,dy,dz]=reduced?data.frames.at(-1):sample(data,age)
+    const reach=-dy*scale
+    const mesh=emit('staff',staff,dx+Math.sin(yaw)*reach,(height+dz)*scale,Math.cos(yaw)*reach)
+    // The transparent hero preview has no depth-writing floor.
+    mesh.clipGround=true
+    mesh.material.clippingPlanes??=[ground]
+  }
+  const floor=particleFrame(data.floor,age-data.floor.delay)
+  if(floor&&floor.rgb.some(v=>v))emit('floor',floor,0,height*scale,0)
+  if(reduced)return
+  const wave=particleFrame(data.wave,age-data.wave.delay)
+  if(wave){
+    const [dx,dy,dz]=data.wave.offset
+    for(let i=0;i<data.wave.count;i++){
+      const mesh=emit('wave',wave,dx*scale,(height+dz)*scale,-dy*scale,i*Math.PI)
+      mesh.material.opacity*=.5
+    }
+  }
+  const blast=particleFrame(data.blast,age-data.blast.delay)
+  if(blast){
+    // Five sparks in the authored cone. A fixed spread keeps replays
+    // stable even if a frame is skipped between emission and impact.
+    const {count,radius,angle,sizeRatio}=data.blast
+    for(let i=0;i<count;i++){
+      const spin=2*Math.PI*i/count
+      const mesh=emit('blast',blast,radius*Math.sin(yaw+spin),height*scale,
+        radius*Math.cos(yaw+spin),spin)
+      mesh.rotateX(angle*Math.PI/180)
+      mesh.scale.multiplyScalar(1+(sizeRatio-1)*i/(count-1))
+    }
+  }
+}
 
 export async function wukongPools(scene){
   const loader=new T.TextureLoader()
-  const [data,staff,trail,glow,spin,ray,power]=await Promise.all([
+  const [data,staff,trail,spin,ray,power,floor,wave,blast]=await Promise.all([
     fetch('assets/wukong.json').then(r=>r.json()),
-    ...['cudgel','arthur-trail','ember','slam-vortex','arthur-charge','cudgel-glow'].map(k=>loader.loadAsync('assets/'+k+'.png'))
+    ...['cudgel','arthur-trail','slam-vortex','arthur-charge','cudgel-glow',
+      'cudgel-floor','cudgel-wave','cudgel-ray'].map(k=>loader.loadAsync('assets/'+k+'.png'))
   ])
   // The length of the crossed planes follows U. Spread the bright center
   // over the grip so it remains visible outside the solid staff.
@@ -14,9 +66,13 @@ export async function wukongPools(scene){
   power.rotation=Math.PI/2
   power.repeat.x=.32
   const pools={}
-  for(const [name,map] of Object.entries({power,staff,guard:trail,block:trail,blast:trail,wave:glow,vault:ray,swing:spin})){
+  const plane=new T.PlaneGeometry()
+  data.floor={name:'dimian_baoguang',position:plane.attributes.position.array,
+    uv:plane.attributes.uv.array,index:Array.from(plane.index.array)}
+  for(const [name,map] of Object.entries({power,staff,guard:trail,block:trail,blast,wave,floor,vault:ray,swing:spin})){
     pools[name]=effectPool(scene,data[name],map,name==='staff'?{}:{blending:T.AdditiveBlending})
   }
+  pools.staff.impact=(...args)=>impact(data.slam,pools,...args)
   const {position,rotation,scale}=data.power.mount
   const mount=new T.Matrix4().compose(new T.Vector3(...position),new T.Quaternion(...rotation),new T.Vector3(...scale).multiply(new T.Vector3(1.9,1,1.9)))
   const ends=[mount,new T.Matrix4().makeRotationY(Math.PI).multiply(mount)]
@@ -45,7 +101,7 @@ export async function wukongEffects(scene,game){
     mesh.scale.set(size,size,height)
     return mesh
   }
-  return (hidden,visible,models)=>{
+  return (hidden,visible,models,reduced)=>{
     const t=game.time
     for(const u of game.heroes){
       if(u.hero.id!==167||!u.hp||hidden.has(u)||!visible(u))continue
@@ -60,12 +116,8 @@ export async function wukongEffects(scene,game){
       const age=t-f.start,a=age/f.duration,fade=Math.min(1,(1-a)*3)
       if(a<0||a>=1)continue
       if(f.monkey==='slam'){
-        // The staff runs along local Z, with its lower cap at -0.616.
-        const scale=3.1*(1-.55*a*a)
-        place('staff',f.end,.616*scale,age*6,scale,scale,fade)
-        const r=f.r*(.32+.68*Math.sqrt(a))
-        place('blast',f.p,.12,a*2,r,1.7,fade)
-        place('wave',f.p,.16,-a*2,r,4*(1-a),fade*.85)
+        const yaw=Math.atan2(f.end.x-f.p.x,f.end.y-f.p.y)
+        pools.staff.impact(age,f.end.x,f.end.y,1,yaw,reduced)
       }else if(f.monkey==='block'){
         place('block',f.p,.12,age*7,.5+.45*a,1.6,fade)
       }else{
