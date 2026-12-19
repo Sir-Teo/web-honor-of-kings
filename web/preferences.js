@@ -20,10 +20,14 @@ export const matchFields=`
       <small class="chaseHelp">Sharpen the edge of allied sight on the battlefield and minimap. Brush and stealth can still hide enemies inside it.</small>
       <label>Minion and tower buttons<input type="checkbox" name="advanced"></label>
       <label>Minion last-hit hints<input type="checkbox" name="lastHitHints"></label>
+      <div class="layoutEntry">
+        <button class="editLayout" type="button" aria-haspopup="dialog"><img src="assets/layout-edit.png" alt="">Customize touch layout</button>
+        <small>Move, swap or resize buttons. Portrait and landscape keep separate layouts.</small>
+      </div>
       <label>Movement joystick<select name="stickMode">
         <option value="fixed">Fixed</option><option value="follow">Follow</option>
       </select></label>
-      <small class="chaseHelp">Follow starts the joystick under your thumb in the lower left. Drag beyond the circle to move it.</small>
+      <small class="chaseHelp">Follow starts under your thumb near the joystick. Drag beyond the circle to move it.</small>
       <label>Camera drag<select name="panSpeed">
         <option value="off">Off</option><option value="slow">Slow</option><option value="normal">Normal</option><option value="fast">Fast</option>
       </select></label>

@@ -2212,3 +2212,73 @@ dialog:has(:is(.practicePanel,.practicePicker)){padding:0;width:min(720px,95vw);
  .trainees section>[data-action]{grid-column:auto}
  .practicePanel button{min-height:2.35em}
 }
+
+/* Stored centers are fractions of the unobstructed viewport. Override only
+   edited controls, leaving joystick translation and desktop layout intact. */
+.battle:not(.desktop) #battleControls :is(#stick,button).positioned{
+  --diameter:max(36px,calc(var(--b) * var(--touch-size)));
+  --control-width:var(--diameter);
+  --cx:calc(var(--safe-width) * var(--touch-x));
+  --cy:calc(var(--safe-height) * var(--touch-y));
+  --gap:calc(var(--control-width) / 2 + 3px);
+  --dx:0px;--dy:0px;
+  position:fixed;right:auto;bottom:auto;
+  left:calc(env(safe-area-inset-left) + clamp(var(--gap),var(--cx) + var(--dx),var(--safe-width) - var(--gap)));
+  top:calc(env(safe-area-inset-top) + clamp(48px + var(--gap),var(--cy) + var(--dy),var(--safe-height) - var(--gap)));
+  width:var(--control-width);height:var(--control-width);translate:-50% -50%;opacity:var(--touch-opacity)
+}
+.battle:not(.desktop) #battleControls #combat button.positioned.upgrade{
+  --control-width:max(30px,calc(var(--diameter) * .52));
+  --dx:calc(var(--diameter) * var(--learn-offset));--dy:calc(var(--diameter) * -.44);
+  transform:none
+}
+.layoutEntry{border-top:1px solid #93b4d932;padding:.8em 0}
+.layoutEntry button{display:flex;align-items:center;gap:.6em;min-height:44px;color:var(--gold);width:100%;text-align:left}
+.layoutEntry img{height:1.55em}
+.layoutEntry small{display:block;margin-top:.45em;color:var(--pale);line-height:1.35}
+dialog.touchEditor[open]{
+  position:fixed;inset:0;margin:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;
+  overflow:hidden;touch-action:none;user-select:none;border:none;
+  background:linear-gradient(#021125c9,#06162c99),url(assets/canyon.png) center/cover
+}
+.layoutPreview,.layoutBattle{position:absolute;inset:0;display:block}
+.battle.layoutBattle{background:none}
+.layoutBattle .spell i{--learned:0deg}
+.layoutBattle #battleControls [data-button]{cursor:grab;touch-action:none}
+.layoutBattle #battleControls [data-button][aria-pressed=true]{
+  outline:2px solid var(--gold);outline-offset:3px;z-index:2;box-shadow:0 0 15px #ffe8a39c
+}
+.layoutBattle #battleControls [data-button].overlap{outline:2px dashed #ff9079;outline-offset:2px}
+.layoutBattle #battleControls [data-button]:active{cursor:grabbing}
+.layoutBattle #battleControls #combat .upgrade{pointer-events:none;opacity:.8}
+.layoutTools{
+  position:absolute;z-index:3;top:max(4px,env(safe-area-inset-top));left:calc(env(safe-area-inset-left) + var(--safe-width) / 2);transform:translateX(-50%);
+  width:min(48em,calc(var(--safe-width) - 10px));padding:.6em .85em;
+  background:linear-gradient(100deg,#0f2b4dfa,#071933cd),url(assets/layout-detail.png) right center/auto 100% no-repeat,#081e38;
+  border:1px solid #80acd68a;box-shadow:0 4px 15px #0411266b;font-size:clamp(12px,1.8dvh,18px)
+}
+.layoutScope,.layoutSliders{display:flex;align-items:center;gap:.6em}
+.layoutTools :is(select,button){height:2.8em;padding:.25em .65em;min-width:0;font:inherit}
+.layoutTools select{background:#0c213e;border:1px solid #8ebadc8c;color:#e4efff;flex:1 1 0}
+.layoutTools button{flex-shrink:0}
+.layoutSliders{gap:1.6em;padding:.25em 0}
+.layoutSliders label{display:flex;flex:1;min-width:0;align-items:center;gap:.45em}
+.layoutSliders input{height:2.4em;flex:1;min-width:0;margin:0;accent-color:#f1d48f}
+.layoutSliders output{width:3.1em;text-align:right;color:var(--gold)}
+.layoutTools small{display:block;color:#c5defa;text-align:center;font-size:.93em}
+.layoutTools .warning{color:#ffb59e}
+@media(max-width:540px){
+  .layoutScope{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.4em}
+  .layoutScope select{grid-column:span 3}
+  .layoutScope button{grid-column:span 2;padding:0 .25em}
+  .layoutSliders{display:grid;gap:0}
+  .layoutSliders label{display:grid;grid-template-columns:4em 1fr 3.2em}
+  .layoutSliders input{width:100%}
+}
+@media(max-height:450px) and (orientation:landscape){
+  .layoutTools{padding:.3em .6em}
+  .layoutScope{display:flex;gap:.35em}
+  .layoutTools :is(select,button){height:2.45em;padding:.15em .45em}
+  .layoutSliders{display:flex;gap:1em;padding:.1em 0}
+  .layoutSliders label{display:flex}
+}

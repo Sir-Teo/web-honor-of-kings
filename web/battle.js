@@ -44,7 +44,8 @@ import {laneNames,summon,onPath} from './shadow.js'
 import {Match,unit,recoveryCooldown} from './game.js'
 import {recallDuration,recallProgress} from './recall.js'
 import {field,crystalStart} from './field.js'
-import {art,skillIcon} from './heroes.js'
+import {art} from './heroes.js'
+import {stickMarkup,combatMarkup,applyTouchLayout,layoutFor,controlNodes,orientation,followZone} from './touch-layout.js'
 
 export async function start(root,dialog,pick,leave,common,pool,home,botSpells,level,botLoadouts,opponent){
   const g=new Match(pick,settings,(key,volume,pan)=>{
@@ -80,21 +81,14 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       ${laneNames.map((name,i)=>`<button data-lane="${i}"><kbd>${4+i}</kbd>${name}</button>`).join('')}
     </section>
     <div id="portraits" role="group" aria-label="Enemy targets"></div>
-    <div id="stick"><img src="assets/stick.png" alt=""><div aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+    ${stickMarkup}
     <div id="skillWheel" aria-hidden="true" hidden><img src="assets/stick.png" alt=""><b>Cancel</b></div>
     <div id="cancelCast" hidden>Cancel</div>
     <button id="moon" hidden data-key="N" aria-keyshortcuts="N" aria-label="Moonguard"><span></span></button>
     <button id="roam" hidden data-key="Y" aria-keyshortcuts="Y"><span></span></button>
     <div id="dock"><div id="castHint"></div>
     <div id="vitals"><img src="${art(pick)}" alt=""><div><strong></strong><div class="health"><span></span></div><div class="resource"><span></span></div></div></div>
-    <div id="combat" class="${settings.advanced?'advanced':''}">
-      <button class="aux" id="lastHit" data-attack="minion" aria-label="Last hit"></button>
-      <button class="aux" id="attackTower" data-attack="tower" aria-label="Attack structures"></button>
-      <button id="attack" aria-label="Attack"></button>
-    ${pick.id===153?`<button id="shadow" title="T · Shadow" aria-label="Shadow" aria-keyshortcuts="T">${skillIcon(pick,3)}<span></span></button>`:''}
-    ${pick.skills.map(([name],i)=>`<div class="slot"><button class="spell s${i}" aria-label="${name}"><span></span>${skillIcon(pick,i)}<small></small><i aria-hidden="true"></i></button>
-      <button hidden class="upgrade s${i}" aria-label="Upgrade ${name}"></button></div>`).join('')}</div>
-    <button id="common" style="--icon:url(assets/skills/common-${common}.png)" aria-label="${spell.name}">${spell.name}</button><button id="recovery" aria-label="Recovery"></button><button id="recall" aria-label="Recall"></button>
+    ${combatMarkup(pick,common,settings.advanced)}
     <div id="keys"><b></b> Move<br><span class="keyModes"><span><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu</span><span><b>Right-click</b> Cancel aim<br><b>X</b> Stop &nbsp; <b>Esc</b> Cancel</span></span><span id="cycleHint"><br><b>L</b> Cycle target</span><span id="watchKeys"><b>&#96;</b> Auto view<br><b>7 8 9 0</b> Watch ally<br><b>← →</b> Cycle allies<br><b>K</b> Death recap</span></div>
     </div><div id="announcement" role="status" aria-live="polite"></div><div id="status"><span></span><small id="scoreMessage" aria-live="polite" hidden><img hidden alt=""><b></b></small><small id="watchInfo"></small><div><button hidden id="deathRecap">Death recap</button><button hidden id="spectate" aria-keyshortcuts="&#96;">Auto view</button></div></div><div id="buffs"></div>
     </div>
@@ -360,6 +354,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(name==='sound'){soundEnabled(settings.sound);unlock()}
       if(name==='autoAttack')g.input.autoStopped=false
       if(name==='preciseAttack'&&!settings.preciseAttack&&g.input.lock?.precise)g.lockTarget(null)
+      if(name==='touchLayouts')syncTouch()
       if(name==='advanced'||name==='portraits'||name==='keyboard')syncButtons()
       save()
     }})
@@ -534,8 +529,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     el.onpointerdown=e=>{
       if(el===overlay){
         if(settings.stickMode==='follow'&&e.pointerType==='touch'&&joystick==null&&p.hp){
-          const box=overlay.getBoundingClientRect()
-          if(e.clientX<box.left+box.width*.4&&e.clientY>box.top+box.height*.55){
+          const area=followZone(overlay.getBoundingClientRect(),stick.classList.contains('positioned')&&stick.getBoundingClientRect())
+          if(e.clientX>=area.left&&e.clientX<area.right&&e.clientY>area.top&&e.clientY<=area.bottom){
             startStick(e)
             return
           }
@@ -721,6 +716,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const text=name+' · '+(reason||confirm+' to cast · Right-click to cancel')
     if(hint.textContent!==text)hint.textContent=text
   }
+  const touchNodes=controlNodes(root)
+  function syncTouch(){
+    applyTouchLayout(touchNodes,layoutFor(settings.touchLayouts,orientation(),pick.id))
+  }
+  syncTouch()
   let bindings
   function syncButtons(){
     bindings=matchKeys(settings)
@@ -878,7 +878,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     resource.style.setProperty('--fill',(p.maxMana?100*p.mana/p.maxMana:pick.id===537?(p.resolve||0)*100/6:p.spirit)+'%')
     resource.firstChild.textContent=p.maxMana?Math.floor(p.mana)+' / '+p.maxMana:pick.id===537?'Resolve '+(p.resolve||0)+' / 6':'Spirit '+Math.floor(p.spirit)
   }
-  window.addEventListener('resize',()=>{clear();view.resize()},{signal})
+  window.addEventListener('resize',()=>{clear();syncTouch();view.resize()},{signal})
   const axis=(a,b)=>Number(held.has(a))-Number(held.has(b))
   function cooldownRing(button,left,duration){
     if(left>0&&duration>0){
