@@ -60,7 +60,7 @@ import {winterEffects} from './winter-effects.js'
 import {monsterClips,arriving,departing,monsterPose} from './monster-motion.js'
 import {barrageReady,barrageShape} from './luban.js'
 import {lubanEffects} from './luban-effects.js'
-import {shieldEffects} from './shield-effects.js'
+import {shieldEffects,canvasShields} from './shield-effects.js'
 import {sanctuaryEffects} from './sanctuary-effects.js'
 import {recallEffects} from './recall-effects.js'
 import {combatText} from './combat-text.js'
@@ -141,6 +141,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     import('./canvas-terrain.js').then(m=>m.canvasTerrain(quality))
   const [map,{drawHealth,bar,drawBadge,clearBars,pickBar},arrow,lightning,frost,snow,drawNumbers,drawControlParticle,drawLevel]=await Promise.all([terrain,healthBars(game,reduced),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText(),controlParticles(),levelEffects(ctx,quality)])
   const flat=renderer?null:map
+  if(flat)canvasShields(scene,game,elevation).then(draw=>drawShields=draw).catch(console.warn)
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const drawFlash=game.heroes.some(u=>u.common==='flash')&&await flashEffects(ctx)
   const active=game.heroes.map(u=>u.hero)
@@ -968,6 +969,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       flat.draw(ctx,x,y,s,aspect)
       flowers?.paint(ctx,screen,s)
       flat.actors.paint(ctx,models,screen,s,t)
+      if(ending==null)drawShields?.(hidden,visible,reduced.matches,ctx,screen,s)
       if(ending==null)protection?.draw(hidden,visible,reduced.matches,ctx,screen,s)
       if(ending!=null){
         ctx.restore()
@@ -1889,6 +1891,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     lighting?.dispose()
     protection?.dispose()
     flowers?.dispose()
+    drawShields?.dispose?.()
     endingStage?.dispose()
     scene.traverse(m=>{
       if(!m.isMesh&&!m.isSprite)return

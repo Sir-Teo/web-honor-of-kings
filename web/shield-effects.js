@@ -2,6 +2,8 @@ import * as T from './lib/three.module.min.js'
 import {effectPool,sample} from './effect-pool.js'
 import {shieldTotal} from './kits.js'
 import {soulActive} from './lu-bu.js'
+import {canvasStage} from './canvas-stage.js'
+import {groundAspect} from './terrain.js'
 
 export async function shieldEffects(scene,game,elevation){
   const loader=new T.TextureLoader()
@@ -66,4 +68,39 @@ export async function shieldEffects(scene,game,elevation){
     }
     for(const pool of Object.values(pools))pool.finish()
   }
+}
+
+// Share WebGL's pool, color, opacity and UV animation. Only rasterize
+// active shells and reuse the same small surface across all recipients.
+export async function canvasShields(scene,game,elevation){
+  const layers=new T.Group()
+  scene.add(layers)
+  const update=await shieldEffects(layers,game,elevation)
+  const camera=new T.OrthographicCamera(-3,3,3,-3,.1,24)
+  const offset=new T.Vector3(0,10*groundAspect,10*Math.sqrt(1-groundAspect**2))
+  camera.position.copy(offset)
+  camera.lookAt(0,0,0)
+  let stamp
+  function draw(hidden,visible,reduced,ctx,screen,s){
+    update(hidden,visible,reduced)
+    ctx.save()
+    ctx.globalCompositeOperation='lighter'
+    for(const mesh of layers.children){
+      if(!mesh.visible||!mesh.material.opacity)continue
+      if(!stamp){
+        stamp=canvasStage(game.settings.quality)
+        stamp.setSize(72,72)
+      }
+      // Center tall Rescue domes above the recipient's feet.
+      camera.position.copy(mesh.position).add(offset)
+      camera.position.y+=.85
+      const {x,y,z}=mesh.position
+      const [px,py]=screen({x,y:z},y+.85)
+      stamp.render(mesh,camera)
+      ctx.drawImage(stamp.domElement,px-3*s,py-3*s,6*s,6*s)
+    }
+    ctx.restore()
+  }
+  draw.dispose=()=>stamp?.dispose()
+  return draw
 }
