@@ -1996,3 +1996,9 @@ dialog:has(.actionPicker){padding:0;width:min(480px,94vw)}
  .botPlan{margin:.15em 0;font-size:.95em}
  #botArcana{min-height:32px;padding-block:.45em}
 }
+#botBuild{flex:1;gap:.12em;justify-content:center;padding:.25em .1em;font-size:.94em;min-height:36px;line-height:1.15}
+#botBuild span{color:#c2e3ff;white-space:nowrap;font-size:.94em}
+#botBuild:is(:hover,:focus-visible){border-color:var(--gold)}
+@media(max-height:640px) and (orientation:portrait),(max-height:460px) and (orientation:landscape){
+ #botBuild{min-height:32px;padding-block:.1em}
+}

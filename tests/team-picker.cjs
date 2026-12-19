@@ -91,6 +91,20 @@ async function run(){
       if(process.env.CAPTURE)await p.screenshot({path:'.work/botGear'+width+'.jpg'})
       assert.ok(await p.locator('.teamPicker').evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().bottom<=innerHeight))
       await p.selectOption('#botSpell','frenzy')
+      if(touch)await press('#botBuild')
+      else{await p.focus('#botBuild');await p.keyboard.press('Enter')}
+      assert.ok(await p.isDisabled('[data-gear="1531"]'))
+      await press('[data-gear="1311"]')
+      await press('.equipment #done')
+      await p.waitForFunction(()=>document.activeElement.id==='botBuild')
+      assert.match(await p.innerText('#botGear li:first-child'),/Ruby/)
+      await press('#botBuild')
+      await press('#resetBuild')
+      assert.doesNotMatch(await p.getAttribute('.slots button:first-child','aria-label'),/Ruby/)
+      await p.keyboard.press('Escape')
+      await p.waitForSelector('.equipment',{state:'hidden'})
+      assert.match(await p.innerText('#botGear li:first-child'),/Ruby/)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/customGear'+width+'.jpg'})
       await press('[data-side="1"][data-lane="Farm Lane"]')
       const lastItem='#botGear li:last-child button'
       if(touch)await press(lastItem)
@@ -163,6 +177,9 @@ async function run(){
       await p.selectOption('#compareHero',String(id(expected[2])))
       assert.match(await p.innerText('.attributeScroll > small'),/custom bot Arcana/)
       const previewHP=Number(await p.innerText('.attributes tbody tr:has-text("Max HP") td:last-child'))
+      await p.selectOption('#gearCount','1')
+      const equippedHP=Number(await p.innerText('.attributes tbody tr:has-text("Max HP") td:last-child'))
+      assert.equal(equippedHP,previewHP+300)
       await press('[aria-label="Close attributes"]')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
@@ -184,6 +201,10 @@ async function run(){
       assert.deepEqual(await spells(),['frenzy','flash','smite','cleanse'])
       assert.deepEqual(await lineup(),ids)
       assert.equal(await p.evaluate(()=>window.spawnHP),previewHP)
+      assert.ok(await p.evaluate(hp=>{
+        const bot=game.heroes.find(u=>!u.team&&u.hero.lane==='Jungle')
+        return bot.botBuild[0]===1311&&bot.bag.length===1&&bot.max===hp
+      },equippedHP))
       assert.ok(await p.evaluate(()=>{
         const bot=game.heroes.find(u=>!u.team&&u.hero.lane==='Jungle')
         return bot.arcana[0]===9&&bot.arcana[1]===1&&bot.arcana[15]===10&&bot.arcana[25]===10
@@ -195,6 +216,10 @@ async function run(){
       assert.deepEqual(await spells(),['frenzy','flash','smite','cleanse'])
       assert.deepEqual(await lineup(),ids)
       assert.equal(await p.evaluate(()=>window.spawnHP),previewHP)
+      assert.ok(await p.evaluate(hp=>{
+        const bot=game.heroes.find(u=>!u.team&&u.hero.lane==='Jungle')
+        return bot.botBuild[0]===1311&&bot.bag.length===1&&bot.max===hp
+      },equippedHP))
       assert.ok(await p.evaluate(()=>{
         const bot=game.heroes.find(u=>!u.team&&u.hero.lane==='Jungle')
         return bot.arcana[0]===9&&bot.arcana[1]===1&&bot.arcana[15]===10&&bot.arcana[25]===10

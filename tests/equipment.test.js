@@ -322,3 +322,18 @@ test('bot custom slots buy components, count duplicates and finish Pearl upgrade
   autoBuy(u)
   assert.equal(u.gold,gold)
 })
+
+test('every catalog item can lead a custom bot build with incremental income',()=>{
+  for(const {id,name} of items){
+    const u=shopper()
+    u.gold=300
+    u.common='smite'
+    u.botBuild=[id,1131,1132,1133,1325,1226]
+    for(let step=0;step<180;step++){
+      u.roamClock=step*10
+      autoBuy(u)
+      u.gold+=100
+    }
+    assert.deepEqual(u.bag.map(i=>items[i].id).sort(),u.botBuild.slice().sort(),name)
+  }
+})

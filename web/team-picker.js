@@ -1,16 +1,34 @@
-import {botUpgrade,buildFor,indexOf,items} from './equipment.js'
+import {equipment} from './shop.js'
+import {botUpgrade,buildFor,earlyItem,indexOf,items} from './equipment.js'
 import {heroes,art,draftPool,matchTeams,replaceBot,swapBotLanes} from './heroes.js'
 import {selectedSpell,commonSkills,recommended} from './common.js'
 import {editArcana} from './arcana-ui.js'
 import {pageFor,presetName} from './arcana.js'
 import {positions,laneSymbol} from './lanes.js'
 
-function gearPlan(panel,hero,spell,pages){
-  const plan=buildFor(hero,null,spell).map(id=>items[indexOf(id)])
+function gearPlan(panel,hero,spell,pages,builds){
+  const plan=buildFor(hero,builds,spell).map(id=>items[indexOf(id)])
   const total=plan.reduce((sum,item)=>sum+item.price,0)
-  panel.innerHTML=`<section class="botPlan"><span><b>${hero.name}</b> · ${total} gold</span>
+  panel.innerHTML=`<section class="botPlan">
+      <button id="botBuild" aria-haspopup="dialog" aria-label="Edit ${hero.name} equipment · ${total} gold">
+        <b>${hero.name}</b><span>${builds[hero.id]?'Edit custom':'Edit gear'} · ${total} gold</span>
+      </button>
       <button id="botArcana" aria-haspopup="dialog"></button></section>
     <ol>${plan.map(item=>`<li><button><img alt="" src="${item.icon}"><span>${item.name}<small>${item.price}</small></span></button></li>`).join('')}</ol>`
+  panel.querySelector('#botBuild').onclick=()=>{
+    const editor=document.createElement('dialog')
+    document.body.append(editor)
+    const draft={builds:{...builds}}
+    editor.onclose=()=>editor.remove()
+    equipment(editor,draft,{hero,common:spell,prepare:true,onSave:()=>{},onClose:()=>{
+      if(draft.builds[hero.id])builds[hero.id]=draft.builds[hero.id]
+      else delete builds[hero.id]
+      editor.close()
+      gearPlan(panel,hero,spell,pages,builds)
+      panel.querySelector('#botBuild').focus({preventScroll:true})
+    }})
+    editor.querySelector('.slots button').focus()
+  }
   const runes=panel.querySelector('#botArcana')
   function label(){
     const name=presetName(pageFor(hero,pages))||'Custom'
@@ -26,7 +44,8 @@ function gearPlan(panel,hero,spell,pages){
   }
   const buttons=[...panel.querySelectorAll('li button')]
   buttons.forEach((button,i)=>button.onclick=()=>{
-    const item=plan[i],upgrade=botUpgrade(hero,spell,item)
+    const item=plan[i],upgrade=!builds[hero.id]&&botUpgrade(hero,spell,item)
+    const early=earlyItem(item.id)
     const parts=item.recipe.map(id=>items[indexOf(id)])
     const balance=item.price-parts.reduce((sum,part)=>sum+part.price,0)
     const height=panel.offsetHeight
@@ -35,6 +54,7 @@ function gearPlan(panel,hero,spell,pages){
       <article tabindex="0">
         <img src="${item.icon}" alt=""><strong>${item.price} gold</strong>
         <p>${item.note}</p>
+        ${early!==item.id?`<p>Before 20:00 · Build ${items[indexOf(early)].name} first</p>`:item.id===1349?'<p>Available from 20:00</p>':''}
         ${parts.length?`<strong>Recipe · ${balance} gold to combine</strong>
           ${parts.map(part=>`<section><img src="${part.icon}" alt="">${part.name}<small>${part.price}</small></section>`).join('')}`:''}
         ${upgrade?`<strong>Bot upgrade from 20:00</strong>
@@ -43,7 +63,7 @@ function gearPlan(panel,hero,spell,pages){
       </article></section>`
     const back=panel.querySelector('button')
     back.onclick=()=>{
-      gearPlan(panel,hero,spell,pages)
+      gearPlan(panel,hero,spell,pages,builds)
       panel.querySelectorAll('li button')[i].focus({preventScroll:true})
     }
     back.focus({preventScroll:true})
@@ -144,7 +164,7 @@ export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell,bot
       spells[selectedHero.id]=select.value
       refresh()
     }
-    if(!gear.hidden)return gearPlan(gear,selectedHero,key,pages)
+    if(!gear.hidden)return gearPlan(gear,selectedHero,key,pages,builds)
     filters.querySelector('span').textContent=browse
     for(const input of filters.querySelectorAll('input')){
       input.checked=input.value===browse
