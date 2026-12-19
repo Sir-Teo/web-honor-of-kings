@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {cameraRig,cameraDrag} from '../web/camera.js'
+import {cameraRig,cameraDrag,scrollCamera} from '../web/camera.js'
 
 const landscape={width:45,height:35,portrait:false}
 const portrait={width:20,height:60,portrait:true}
@@ -84,4 +84,41 @@ test('spectator follows live movement, yields to map panning and releases on res
   assert.deepEqual(frame(),{x:60,y:55})
   hero.hp=1
   assert.deepEqual(frame(),{x:40,y:40})
+})
+
+test('free camera holds its ground through movement, skill follow and an ally peek',()=>{
+  const rig=cameraRig(),input={...shot,freeCamera:{x:42,y:61}}
+  const hero={hp:20,x:65,y:75}
+  assert.deepEqual(rig.frame(hero,input,landscape,.1,true),{x:42,y:61})
+  input.camera={x:70,y:50}
+  assert.deepEqual(rig.frame(hero,input,landscape,.1,true),input.camera)
+  input.camera=null
+  hero.x=60
+  assert.deepEqual(rig.frame(hero,input,landscape,.1,true),{x:42,y:61})
+  hero.hp=0
+  input.spectator={hp:30,x:36,y:56}
+  assert.deepEqual(rig.frame(hero,input,landscape,.1,true),{x:36,y:56})
+})
+
+test('edge scroll respects drag settings, frame time, zoom and immediate reversal at map bounds',()=>{
+  const input={freeCamera:{x:77,y:50}},held=new Set()
+  const view={groundDelta:(x,y)=>({x:x/20,y:y/10})}
+  const scroll=(pos,speed='normal')=>scrollCamera(input,held,pos,view,1000,600,.1,speed)
+  scroll([1000,300],'off')
+  scroll([500,300])
+  assert.equal(input.freeCamera.x,77)
+  scroll([1000,300])
+  assert.equal(input.freeCamera.x,80)
+  cameraRig().frame({...player,hp:1},input,landscape,.1)
+  assert.equal(input.freeCamera.x,77.5)
+  held.add('arrowleft')
+  scroll([1000,300])
+  assert.equal(input.freeCamera.x,74.5)
+  input.camera={x:4,y:6}
+  scroll([0,0])
+  assert.equal(input.freeCamera.x,74.5)
+  held.clear()
+  input.camera=null
+  scroll([500,600],'fast')
+  assert.equal(input.freeCamera.y,59.9)
 })

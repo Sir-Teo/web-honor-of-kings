@@ -8,7 +8,7 @@ export function cameraRig(){
   let dx=0,dy=0
   function reset(){dx=dy=0}
   function frame(player,input,{width,height,portrait},dt,assist,mouse){
-    const target=input.camera||(!player.hp&&input.spectator?.hp?input.spectator:null)
+    const target=input.camera||(player.hp?input.freeCamera:input.spectator?.hp?input.spectator:null)
     if(target){
       reset()
       // At spawn, follow mode permits a narrow margin beyond the map.
@@ -16,7 +16,10 @@ export function cameraRig(){
       const {x,y,origin}=target
       const bound=(n,span,start)=>start==null?pan(n,span):
         clamp(n,Math.min(start,span/2),Math.max(start,100-span/2))
-      return {x:bound(x,width,origin?.x),y:bound(y,height,origin?.y)}
+      const center={x:bound(x,width,origin?.x),y:bound(y,height,origin?.y)}
+      // Store the bounded position so reversing at an edge responds immediately.
+      if(target===input.freeCamera)Object.assign(target,center)
+      return center
     }
     const x=follow(player.x,width,.19)
     const y=follow(player.y+(portrait?3:0),height,.13)
@@ -60,6 +63,27 @@ export function cameraRig(){
   return {frame,reset}
 }
 
+const panScale=speed=>speed==='fast'?1.65:speed==='slow'?.65:1
+
+// Scale panning with the visible battlefield so zoom does not change how
+// long it takes to cross the viewport. Keyboard input overrides the mouse.
+export function scrollCamera(input,held,pointer,view,width,height,dt,speed){
+  if(!input.freeCamera||input.camera||dt<=0)return
+  let x=Number(held.has('arrowright'))-Number(held.has('arrowleft'))
+  let y=Number(held.has('arrowdown'))-Number(held.has('arrowup'))
+  if(!x&&!y&&pointer&&speed!=='off'){
+    const zone=clamp(Math.min(width,height)*.03,10,24)
+    const edge=(n,span)=>clamp((n-span+zone)/zone,0,1)-clamp((zone-n)/zone,0,1)
+    x=edge(pointer[0],width)
+    y=edge(pointer[1],height)
+  }
+  if(!x&&!y)return
+  const travel=dt*Math.min(width,height)*panScale(speed)/Math.max(1,Math.hypot(x,y))
+  const delta=view.groundDelta(x*travel,y*travel)
+  input.freeCamera.x+=delta.x
+  input.freeCamera.y+=delta.y
+}
+
 export function cameraDrag(el,game,view){
   let drag
   function start(e){
@@ -76,10 +100,11 @@ export function cameraDrag(el,game,view){
     const dx=drag.x-e.clientX,dy=drag.y-e.clientY
     if(!drag.point&&Math.hypot(dx,dy)<(drag.mouse?3:8))return true
     if(game.input.camera&&game.input.camera!==drag.point){release();return true}
-    const scale=game.settings.panSpeed==='fast'?1.65:game.settings.panSpeed==='slow'?.65:1
+    const scale=panScale(game.settings.panSpeed)
     const delta=view.groundDelta(dx,dy)
     drag.point={origin:drag.origin,x:drag.origin.x+delta.x*scale,y:drag.origin.y+delta.y*scale}
     game.input.camera=drag.point
+    if(game.input.freeCamera)game.input.freeCamera=drag.point
     el.classList.add('panning')
     return true
   }
