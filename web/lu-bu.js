@@ -8,7 +8,7 @@ export const leapDamage=(rank,bonus)=>650+325*rank+2.4*bonus
 
 // In Spell1 the tip of Bip001 Prop1 crosses the forward plane on frame
 // 17, passes through center between 17 and 18 and clears the arc on 19.
-export const slashContact=17/30
+export const slashContact=17/30,slashReach=6
 
 // In the 30 fps Spell3_1 track Bip001 lifts after frame 16 and reaches
 // standing height again on frame 42. Horizontal travel follows that window.
@@ -64,7 +64,7 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
     e.halberdRate=rate
   }
   const sweep=leap=>{
-    const targets=area(u,6).filter(e=>leap||forward(e))
+    const targets=area(u,leap?6:slashReach).filter(e=>leap||forward(e))
     if(targets.some(e=>e.hero&&!(e.invulnerable>g.time)))u.enchant=g.time+8
     else if(!leap)u.enchant=0
     const damage=leap?leapDamage(rank,bonus):slashDamage(rank,bonus)
@@ -79,7 +79,7 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
     // Steering and Flash move the origin without redirecting the swing.
     // Resolve the targets together at contact, even if Lu Bu is stunned.
     u.halberdSlash={at:t+slashContact,dir:v,strike(){
-      g.effect('sector',u,v,color,.35,6).halberd='slash'
+      g.effect('sector',u,v,color,.35,slashReach).halberd='slash'
       sweep(false)
     }}
     return

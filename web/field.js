@@ -79,7 +79,7 @@ import {smiteEffects} from './smite-effects.js'
 import {buffEffects} from './buff-effects.js'
 import {areaEffects,areaSpells} from './area-effects.js'
 import {healingEffects,pulseVisible} from './healing-effects.js'
-import {healTargets,smitePreview,areaTargets,disruptTarget,executeMarker} from './common.js'
+import {healTargets,smitePreview,areaTargets,disruptTarget,executeMarker,flashLanding,canUseCommon} from './common.js'
 import {spearCount,spearForms} from './ying.js'
 import {oakTargets} from './consort-yu.js'
 import {chargeReach} from './arthur.js'
@@ -1114,6 +1114,17 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     }
     // Draw the radial guide beneath units and labels in crowded fights.
     const aim=game.input.preview
+    // Flash moves the origin during Impaling Thrust. Show the committed
+    // arc at the actual landing cell, under units and the Flash arrow.
+    if(player.halberdSlash&&aim&&!game.input.cancel&&game.input.shape===shape(player.hero,3,'flash')&&canUseCommon(game,player)){
+      const landing=flashLanding(player,aim)
+      if(landing){
+        ctx.save()
+        ctx.globalAlpha=.65
+        drawAim(ctx,screen(landing),s,aspect,shape(player.hero,0),player.halberdSlash.dir,player)
+        ctx.restore()
+      }
+    }
     // Overlapping area indicators can cover both teams' health bars.
     // Movement skills still need the corrected landing point below.
     const groundAim=aim&&!impact&&!game.input.cancel&&!game.input.castError&&

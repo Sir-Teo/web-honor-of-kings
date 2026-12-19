@@ -1,4 +1,4 @@
-import {destination} from './lu-bu.js'
+import {destination,slashReach} from './lu-bu.js'
 import {iceBurstRadius} from './zhaojun.js'
 import {commonSkills,flashLanding} from './common.js'
 // Distances are measured on the ground plane. A short drag moves an area
@@ -26,7 +26,7 @@ const kits={
   112:[area(3.5),line(140,1.5),line(32,7)],
   114:[self(3),clawShape,self(5)],
   117:[dash(5),area(3.5,4),self(5)],
-  123:[sector(6),sector(8),{...area(6),snap:destination}],
+  123:[sector(slashReach),sector(8),{...area(6),snap:destination}],
   142:[line(15,2.4),line(14,1.6),line(19,2)],
   152:[area(3.6),area(3.5),area(6)],
   153:[self(4.5),line(14,1.4),line(9,2)],
