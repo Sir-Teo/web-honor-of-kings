@@ -1,3 +1,4 @@
+from winter import export_winter
 from luban import export_luban
 from recall import export_recall
 from combat_text import export_combat_text
@@ -15,6 +16,7 @@ def export_field():
     export_combat_text()
     export_recall()
     export_luban()
+    export_winter()
     # ChooseBranch map and selected, allied and enemy lane markers.
     for name,keys in {
         'map':['cc7d10891eb66327'],

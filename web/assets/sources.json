@@ -2091,6 +2091,46 @@
     "key": "7fcc94f4cd959d24",
     "sha256": "2c147a38c12a85e8b3f744045349316e3a0d719bc3e4534f289f263fe3acdf2a"
   },
+  "winter/bolt/Mesh": {
+    "key": "c1637f3ff376981d",
+    "sha256": "d752286cc60ec77d18e20a35d546cee7915509cb06a16c000614899c76999fc2"
+  },
+  "winter/bolt/Material": {
+    "key": "a1834af153b080a7",
+    "sha256": "9aa7b6fcaa952387b3a5c3c7c0da59b0b85f5b2a812e75bafa0ead4189a2f18e"
+  },
+  "winter/bolt/Texture2D": {
+    "key": "6ba696fc591f36f9",
+    "sha256": "ffe8a5d560dab614d7786c598690b127e1233beeb87f3e9c836a65c2948d79d3"
+  },
+  "winter/bolt/prefab": {
+    "key": "152cb845e758d3fe",
+    "sha256": "008f80b173a6dd310edf9df326015fa1e188bf492f73abe8686a1f2dad4b6eb1"
+  },
+  "winter/ice/Mesh": {
+    "key": "cc6dcbcb9eb97d96",
+    "sha256": "d9f8c13dd34748fc4d50e818fc096db1d556e39887697a70cc6027d8fe52551a"
+  },
+  "winter/ice/Material": {
+    "key": "e06e870f722a2893",
+    "sha256": "0e6b176aace1dc63bf53890708e5eafba1caf8fd565499acf88a49464838b26a"
+  },
+  "winter/ice/Texture2D": {
+    "key": "97cebd772513dacd",
+    "sha256": "0724e632b9b07e99cac2583db3335829912d3310b1f758eec982c682edca1128"
+  },
+  "winter/ice/prefab": {
+    "key": "31190e4e43250fc7",
+    "sha256": "517ff54812b4b1c32e5320468be63efc9a621782bcae3770d799098e1a092e7f"
+  },
+  "winter-bolt.png": {
+    "key": "e8782d91fac63e02",
+    "sha256": "f32ff78039356ec01c7752ad7b17da7eb7b2fd24b26dad2511211d88d41def84"
+  },
+  "winter-ice.png": {
+    "key": "5bff7218297a18cc",
+    "sha256": "5f515adce13d5dbc8f95fa19b401aa052c664a6e9a1f4483a432ed05542edfb7"
+  },
   "branch-map.png": {
     "key": "cc7d10891eb66327",
     "sha256": "f56ac8291b1d6a70328d747e42d0cd0bf7d8b6eebbb6deb22fcdd45e5c93d1b7"
