@@ -136,3 +136,20 @@ test('hero names reserve space only for the selected teams, with status badges t
   enemy.stun=2
   assert.equal(layout('off')[1],layout('all')[1])
 })
+
+test('stacked leap bars keep both immunity badges clear of the landscape effect strip',()=>{
+  const player={team:0,invulnerable:3},enemy={team:1,invulnerable:3}
+  for(const width of [48,90,105]){
+    const strip={left:260,right:640,width:844,bottom:38},occupied=[]
+    const [a,b]=placeBars([{u:player,x:422,y:62,width},{u:enemy,x:447,y:64,width}],
+      player,1,occupied,'all',strip)
+    assert.equal(b.x,422)
+    assert.ok(a.x>b.x)
+    for(const r of occupied){
+      assert.ok(r.top>=strip.bottom)
+      assert.ok(r.left>=0&&r.right<=strip.width)
+    }
+    assert.ok(occupied[0].right<occupied[1].left)
+    assert.equal(occupied[1].x,a.x)
+  }
+})

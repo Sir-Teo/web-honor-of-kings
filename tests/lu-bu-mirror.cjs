@@ -19,6 +19,19 @@ async function run(){
       await press('.opponents [value="123"]')
       await page.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        const frame=(await fetch('assets/bars.json').then(r=>r.json())).Battle_bgHp
+        const proto=CanvasRenderingContext2D.prototype,{drawImage,clearRect}=proto
+        proto.clearRect=function(...args){
+          if(this.canvas.id==='overlay')window.bars=[]
+          return clearRect.apply(this,args)
+        }
+        proto.drawImage=function(img,...args){
+          if(this.canvas.id==='overlay'&&img.src?.endsWith('/bars.png')&&frame.every((v,i)=>args[i]===v)){
+            const {a,d,e,f}=this.getTransform()
+            bars.push({left:e/a+args[4],right:e/a+args[4]+args[6],top:f/d+args[5]})
+          }
+          return drawImage.call(this,img,...args)
+        }
         Match.prototype.tick=function(dt){
           window.game=this
           if(!window.stopped)tick.call(this,dt)
@@ -72,6 +85,11 @@ async function run(){
       await page.waitForSelector(portrait,{state:'hidden'})
       assert.ok(await page.evaluate(()=>game.heroes.every(h=>h.invulnerable>game.time)&&
         !game.concealed(game.heroes[1],0)&&!game.lockedHero()))
+      if(width===844)await page.waitForFunction(()=>{
+        const bottom=document.querySelector('#buffs').getBoundingClientRect().bottom
+        return bottom>0&&bars.length===2&&bars.every(b=>b.top>bottom)&&
+          (bars[0].right<=bars[1].left||bars[1].right<=bars[0].left)
+      })
       if(process.env.CAPTURE)await page.screenshot({path:'.work/lu-air-'+width+'.jpg'})
       await page.evaluate(()=>advance(18))
       await page.waitForSelector(portrait+'[aria-pressed=false]')

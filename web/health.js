@@ -318,7 +318,7 @@ function showName(u,player,mode){
 
 // Reserve the player's position first. Keep crowded bars close to their unit,
 // even when several allies share the fountain or a landing point.
-export function placeBars(entries,player,t,placed=[],names){
+export function placeBars(entries,player,t,placed=[],names,strip){
   const priority=u=>u===player?0:u.team!==player.team?1:2
   entries.sort((a,b)=>priority(a.u)-priority(b.u))
   for(const bar of entries){
@@ -331,8 +331,10 @@ export function placeBars(entries,player,t,placed=[],names){
     }
     const gauge=u===player&&u.hiddenUntil>t?(u.dagger?.until>t?40:32)*k+(u.recall>t?7:0)+4:0
     const bottom=Math.ceil(Math.max(gauge,(u.captivated>t?80:43)*k))+2
+    const left=149*k,right=97*k
+    const below=strip&&x+right>strip.left&&x-left<strip.right&&y>=0?strip.bottom+top:0
     const neighbors=placed.filter(b=>Math.abs(b.x-x)<246*k)
-    const options=[y]
+    const options=[below?Math.max(y,below):y]
     for(const b of neighbors){
       options.push(b.top-bottom)
       if(b.bottom+top<=y+width*.35)options.push(b.bottom+top)
@@ -346,13 +348,24 @@ export function placeBars(entries,player,t,placed=[],names){
       }
       return score
     }
-    let best=cost(y)
+    let best=Infinity
     for(const offset of options){
-      if(offset<y-width*1.2)continue
+      if(offset<y-width*1.2||below&&offset<below)continue
       const score=cost(offset)
       if(score<best){bar.y=offset;best=score}
     }
-    placed.push({x,left:x-149*k,right:x+97*k,top:bar.y-top,bottom:bar.y+bottom})
+    // When a leap leaves no vertical room, move the secondary bar sideways.
+    // The same coordinates drive drawing, mouse hits and damage labels.
+    if(below&&best>width&&y<below+top+bottom){
+      const line=Math.max(y,below)
+      for(const b of neighbors)for(const side of [b.left-right-2,b.right+left+2]){
+        const score=Math.abs(side-x)+Math.abs(line-y)
+        if(score>=best||side<left||side+right>strip.width)continue
+        if(placed.some(p=>side-left<p.right&&side+right>p.left&&line-top<p.bottom&&line+bottom>p.top))continue
+        bar.x=side;bar.y=line;best=score
+      }
+    }
+    placed.push({x:bar.x,left:bar.x-left,right:bar.x+right,top:bar.y-top,bottom:bar.y+bottom})
   }
   return entries.reverse()
 }

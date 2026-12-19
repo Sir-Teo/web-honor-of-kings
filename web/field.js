@@ -104,7 +104,7 @@ async function prop(key,skin=key){
 export {crystalStart}
 
 export async function field(root,game,report=()=>{},heroProgress=()=>{}){
-  let shopObserver
+  let hudObserver
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const canvas=root.querySelector('#world'),overlay=root.querySelector('#overlay')
   const ctx=overlay.getContext('2d'),mini=root.querySelector('#mini').getContext('2d')
@@ -398,10 +398,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   }
   const aspect=groundAspect,tilt=Math.sqrt(1-aspect*aspect)
   const rig=cameraRig()
-  const purchaseArea=root.querySelector('#purchaseArea')
-  let shopRight=0
-  function measureShop(){
+  const purchaseArea=root.querySelector('#purchaseArea'),buffs=root.querySelector('#buffs')
+  let shopRight=0,strip
+  function measureHud(){
     shopRight=purchaseArea?.getBoundingClientRect().right||0
+    // In landscape the effect row fills the gap between portraits and score.
+    const box=buffs?.getBoundingClientRect()
+    strip=w>h&&box?.height?{left:box.left,right:box.right,bottom:box.bottom+3,width:w}:null
   }
   const barWidth=()=>Math.max(48,Math.min(105,s*5))
   // Both camera presets use the same projection for the scene, aim,
@@ -424,18 +427,15 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   function resize(){
     rig.reset()
     w=root.clientWidth;h=root.clientHeight
-    measureShop()
+    measureHud()
     const ratio=Math.min(devicePixelRatio,quality==='eco'?1:quality==='high'?2.5:1.75)
     overlay.width=w*ratio;overlay.height=h*ratio;ctx.setTransform(ratio,0,0,ratio,0,0)
     project()
     renderer?.setPixelRatio(ratio);renderer?.setSize(w,h,false)
   }
   resize()
-  if(purchaseArea){
-    shopObserver=new ResizeObserver(measureShop)
-    shopObserver.observe(purchaseArea)
-    shopObserver.observe(purchaseArea.parentElement)
-  }
+  hudObserver=new ResizeObserver(measureHud)
+  for(const el of [purchaseArea,purchaseArea?.parentElement,buffs])if(el)hudObserver.observe(el)
   const player=game.player
   const screen=(p,z=0)=>[w/2+(p.x-cx)*s,h/2+((p.y-cy)*aspect-z*tilt)*s]
   function ring(x,y,r,color,thick=1.5){
@@ -1406,7 +1406,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     // A hero just below the camera can still project a detached HP bar over the HUD.
     const occupied=[]
     if(stealth)for(const b of bars)stealth.prepare(b)
-    const sorted=placeBars(edges.length?bars.filter(b=>!edges.some(e=>e.u===b.u)):bars,player,t,occupied,game.settings.heroNames)
+    const sorted=placeBars(edges.length?bars.filter(b=>!edges.some(e=>e.u===b.u)):bars,player,t,occupied,game.settings.heroNames,strip)
     occupied.push(...structures)
     // Hero bars move when heroes crowd a camp. Fit labels after that layout.
     if(monsterLabels.length){
@@ -1881,7 +1881,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   }
   function dispose(){
     disposed=true
-    shopObserver?.disconnect()
+    hudObserver?.disconnect()
     for(const texture of Object.values(surfaces))texture.dispose()
     lighting?.dispose()
     protection?.dispose()
