@@ -763,5 +763,610 @@
     "b60ffcbae4dcf564",
     "Play_Showcase_VO_AnQiLa",
     674569767
+  ],
+  "537-legacy-attack": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Attack_S",
+    637088913
+  ],
+  "537-legacy-hit": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Attack_Hit_S",
+    242966317
+  ],
+  "537-legacy-close": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_J_Attack_S",
+    1061404272
+  ],
+  "537-legacy-close-hit": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_J_Attack_Hit_S",
+    984518932
+  ],
+  "537-legacy-0": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Skill_A_S",
+    398923815
+  ],
+  "537-legacy-1": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Skill_B_S",
+    636676114
+  ],
+  "537-legacy-blast": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Skill_B_Exp_S",
+    1034847342
+  ],
+  "537-enhanced": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Skill_D",
+    942509070
+  ],
+  "537-legacy-enhanced": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Skill_D_S",
+    262108832
+  ],
+  "537-close-enhanced": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_J_Skill_D",
+    93531746
+  ],
+  "537-legacy-close-enhanced": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_J_Skill_D_S",
+    701882661
+  ],
+  "537-close-enhanced-hit": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_J_Skill_D_Hit",
+    734771670
+  ],
+  "azure-attack-alt2": [
+    "e3dba42ed1cd7c75",
+    "Play_V112_BlueBuff_Attack",
+    705263316
+  ],
+  "azure-attack-alt3": [
+    "e3dba42ed1cd7c75",
+    "Play_V112_BlueBuff_Attack",
+    38571130
+  ],
+  "crimson-attack-alt2": [
+    "e3dba42ed1cd7c75",
+    "Play_V112_RedBuff_Attack",
+    812441841
+  ],
+  "crimson-attack-alt3": [
+    "e3dba42ed1cd7c75",
+    "Play_V112_RedBuff_Attack",
+    861967358
+  ],
+  "105-attack-alt2": [
+    "79b186710bb8202a",
+    "Play_LianPo_Attack",
+    37984504
+  ],
+  "105-attack-alt3": [
+    "79b186710bb8202a",
+    "Play_LianPo_Attack",
+    904789622
+  ],
+  "169-attack-alt2": [
+    "aef8c5689c09cc8b",
+    "Play_HouYi_Attack",
+    884229752
+  ],
+  "169-attack-alt3": [
+    "aef8c5689c09cc8b",
+    "Play_HouYi_Attack",
+    725933485
+  ],
+  "169-0-alt2": [
+    "aef8c5689c09cc8b",
+    "Play_HouYi_Skill_A",
+    654261636
+  ],
+  "169-0-alt3": [
+    "aef8c5689c09cc8b",
+    "Play_HouYi_Skill_A",
+    207539359
+  ],
+  "538-attack-alt2": [
+    "b7ef094b852525bd",
+    "Play_YunYing_Attack",
+    99594619
+  ],
+  "538-attack-alt3": [
+    "b7ef094b852525bd",
+    "Play_YunYing_Attack",
+    831500332
+  ],
+  "142-attack-alt2": [
+    "e630c2c734bc1632",
+    "Play_MeiLin_Attack",
+    275514154
+  ],
+  "142-attack-alt3": [
+    "e630c2c734bc1632",
+    "Play_MeiLin_Attack",
+    692755276
+  ],
+  "overlord-dead-alt2": [
+    "e3dba42ed1cd7c75",
+    "Play_V72_SFX_Monster_Zhuzai_Dead",
+    671409278
+  ],
+  "overlord-dead-alt3": [
+    "e3dba42ed1cd7c75",
+    "Play_V72_SFX_Monster_Zhuzai_Dead",
+    916250426
+  ],
+  "overlord-slam-alt2": [
+    "e3dba42ed1cd7c75",
+    "Play_V72_SFX_Monster_Zhuzai_Bash",
+    400984046
+  ],
+  "overlord-slam-alt3": [
+    "e3dba42ed1cd7c75",
+    "Play_V72_SFX_Monster_Zhuzai_Bash",
+    702261349
+  ],
+  "reign-alt2": [
+    "e3dba42ed1cd7c75",
+    "Play_V72_SFX_Monster_Baojun_Thunder",
+    921253722
+  ],
+  "reign-alt3": [
+    "e3dba42ed1cd7c75",
+    "Play_V72_SFX_Monster_Baojun_Thunder",
+    636417062
+  ],
+  "tyrant-attack-alt2": [
+    "e3dba42ed1cd7c75",
+    "Play_V72_SFX_Monster_Baojun_Attack",
+    265604114
+  ],
+  "tyrant-attack-alt3": [
+    "e3dba42ed1cd7c75",
+    "Play_V72_SFX_Monster_Baojun_Attack",
+    669256010
+  ],
+  "tyrant-slam-alt2": [
+    "e3dba42ed1cd7c75",
+    "Play_V72_SFX_Monster_Baojun_Jumpattack",
+    503298391
+  ],
+  "tyrant-slam-alt3": [
+    "e3dba42ed1cd7c75",
+    "Play_V72_SFX_Monster_Baojun_Jumpattack",
+    429554471
+  ],
+  "overlord-attack-alt2": [
+    "e3dba42ed1cd7c75",
+    "Play_V72_SFX_Monster_Zhuzai_Attack",
+    434489436
+  ],
+  "overlord-attack-alt3": [
+    "e3dba42ed1cd7c75",
+    "Play_V72_SFX_Monster_Zhuzai_Attack",
+    485745142
+  ],
+  "storm-born-alt2": [
+    "e3dba42ed1cd7c75",
+    "Play_DaLong_VO_Anger",
+    376039133
+  ],
+  "storm-born-alt3": [
+    "e3dba42ed1cd7c75",
+    "Play_DaLong_VO_Anger",
+    1031484496
+  ],
+  "storm-attack-alt2": [
+    "e3dba42ed1cd7c75",
+    "Play_DaLong_Attack",
+    445965943
+  ],
+  "storm-attack-alt3": [
+    "e3dba42ed1cd7c75",
+    "Play_DaLong_Attack",
+    1061818235
+  ],
+  "storm-slam-alt2": [
+    "e3dba42ed1cd7c75",
+    "Play_DaLong_Skill_A",
+    644812690
+  ],
+  "110-2-alt2": [
+    "e8a803a97a401d8a",
+    "Play_Garuda_Skill_C_Hit",
+    446258574
+  ],
+  "110-2-alt3": [
+    "e8a803a97a401d8a",
+    "Play_Garuda_Skill_C_Hit",
+    555337175
+  ],
+  "110-2-alt4": [
+    "e8a803a97a401d8a",
+    "Play_Garuda_Skill_C_Hit",
+    951155522
+  ],
+  "110-2-alt5": [
+    "e8a803a97a401d8a",
+    "Play_Garuda_Skill_C_Hit",
+    732992531
+  ],
+  "537-attack-alt2": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Attack",
+    497348239
+  ],
+  "537-attack-alt3": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Attack",
+    356310390
+  ],
+  "537-0-alt2": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Skill_A",
+    359294444
+  ],
+  "537-0-alt3": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Skill_A",
+    754570753
+  ],
+  "537-1-alt2": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Skill_B",
+    689884091
+  ],
+  "537-1-alt3": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Skill_B",
+    1067788371
+  ],
+  "tower-damage-alt2": [
+    "a47beab8965462d1",
+    "Play_FangYuta_Damage",
+    172234538
+  ],
+  "tower-attack-alt2": [
+    "a47beab8965462d1",
+    "Play_FangYuta_Attack",
+    834080771
+  ],
+  "tower-hit-alt2": [
+    "a47beab8965462d1",
+    "Play_FangYuta_Attack_Hit",
+    399186909
+  ],
+  "tower-hit-alt3": [
+    "a47beab8965462d1",
+    "Play_FangYuta_Attack_Hit",
+    58130437
+  ],
+  "169-hit-alt2": [
+    "aef8c5689c09cc8b",
+    "Play_HouYi_Attack_Hit",
+    461970452
+  ],
+  "169-hit-alt3": [
+    "aef8c5689c09cc8b",
+    "Play_HouYi_Attack_Hit",
+    222734309
+  ],
+  "169-volley-alt2": [
+    "aef8c5689c09cc8b",
+    "Play_HouYi_Skill_A_Hit",
+    64171450
+  ],
+  "169-volley-alt3": [
+    "aef8c5689c09cc8b",
+    "Play_HouYi_Skill_A_Hit",
+    30654883
+  ],
+  "538-hit-alt2": [
+    "b7ef094b852525bd",
+    "Play_YunYing_Attack_Hit",
+    68438833
+  ],
+  "538-hit-alt3": [
+    "b7ef094b852525bd",
+    "Play_YunYing_Attack_Hit",
+    270999277
+  ],
+  "538-rush-alt2": [
+    "b7ef094b852525bd",
+    "Play_YunYing_Skill_B_Hit",
+    54408057
+  ],
+  "538-rush-alt3": [
+    "b7ef094b852525bd",
+    "Play_YunYing_Skill_B_Hit",
+    321312596
+  ],
+  "538-sweep-alt2": [
+    "b7ef094b852525bd",
+    "Play_YunYing_Skill_C_2_1_Hit",
+    468151484
+  ],
+  "142-hit-alt2": [
+    "e630c2c734bc1632",
+    "Play_MeiLin_Attack_Hit",
+    784497277
+  ],
+  "142-hit-alt3": [
+    "e630c2c734bc1632",
+    "Play_MeiLin_Attack_Hit",
+    98523935
+  ],
+  "142-pulse-alt2": [
+    "e630c2c734bc1632",
+    "Play_MeiLin_Skill_B_Hit_2",
+    562272456
+  ],
+  "142-pulse-alt3": [
+    "e630c2c734bc1632",
+    "Play_MeiLin_Skill_B_Hit_2",
+    201135400
+  ],
+  "142-beam-alt2": [
+    "e630c2c734bc1632",
+    "Play_MeiLin_Skill_C_Hit",
+    757687090
+  ],
+  "142-beam-alt3": [
+    "e630c2c734bc1632",
+    "Play_MeiLin_Skill_C_Hit",
+    1053082763
+  ],
+  "537-hit-alt2": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Attack_Hit",
+    830668757
+  ],
+  "537-hit-alt3": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Attack_Hit",
+    984668120
+  ],
+  "537-close-alt2": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_J_Attack",
+    637597264
+  ],
+  "537-close-alt3": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_J_Attack",
+    53000309
+  ],
+  "537-close-hit-alt2": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_J_Attack_Hit",
+    487096434
+  ],
+  "537-close-hit-alt3": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_J_Attack_Hit",
+    383880433
+  ],
+  "537-dash-alt2": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Skill_A_Hit",
+    25426267
+  ],
+  "537-dash-alt3": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Skill_A_Hit",
+    523371697
+  ],
+  "537-blast-alt2": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Skill_B_Exp",
+    533379108
+  ],
+  "537-blast-alt3": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Skill_B_Exp",
+    924933145
+  ],
+  "537-judgment-alt2": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Skill_B_Hit",
+    797344511
+  ],
+  "537-judgment-alt3": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Skill_B_Hit",
+    496658386
+  ],
+  "537-echo-alt2": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Skill_C_Hit",
+    964391991
+  ],
+  "537-echo-alt3": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Skill_C_Hit",
+    375446993
+  ],
+  "tyrant-impact-alt2": [
+    "e3dba42ed1cd7c75",
+    "Play_XiaoLong_Attack_Hit",
+    311444421
+  ],
+  "tyrant-impact-alt3": [
+    "e3dba42ed1cd7c75",
+    "Play_XiaoLong_Attack_Hit",
+    554739466
+  ],
+  "tyrant-smash-alt2": [
+    "e3dba42ed1cd7c75",
+    "Play_XiaoLong_Skill_Hit",
+    903935309
+  ],
+  "overlord-impact-alt2": [
+    "e3dba42ed1cd7c75",
+    "Play_DaLong_Attack_Hit",
+    184558803
+  ],
+  "overlord-impact-alt3": [
+    "e3dba42ed1cd7c75",
+    "Play_DaLong_Attack_Hit",
+    732918706
+  ],
+  "overlord-smash-alt2": [
+    "e3dba42ed1cd7c75",
+    "Play_DaLong_Skill_A_Hit",
+    184558803
+  ],
+  "overlord-smash-alt3": [
+    "e3dba42ed1cd7c75",
+    "Play_DaLong_Skill_A_Hit",
+    230315759
+  ],
+  "azure-impact-alt2": [
+    "e3dba42ed1cd7c75",
+    "Play_V112_BlueBuff_Attack_2_Hit",
+    641677205
+  ],
+  "azure-impact-alt3": [
+    "e3dba42ed1cd7c75",
+    "Play_V112_BlueBuff_Attack_2_Hit",
+    30300130
+  ],
+  "crimson-impact-alt2": [
+    "e3dba42ed1cd7c75",
+    "Play_V112_RedBuff_Attack_2_Hit",
+    30300130
+  ],
+  "crimson-impact-alt3": [
+    "e3dba42ed1cd7c75",
+    "Play_V112_RedBuff_Attack_2_Hit",
+    321108115
+  ],
+  "537-legacy-attack-alt2": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Attack_S",
+    1003163821
+  ],
+  "537-legacy-attack-alt3": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Attack_S",
+    131607478
+  ],
+  "537-legacy-hit-alt2": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Attack_Hit_S",
+    617662472
+  ],
+  "537-legacy-hit-alt3": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Attack_Hit_S",
+    822824295
+  ],
+  "537-legacy-close-alt2": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_J_Attack_S",
+    343364917
+  ],
+  "537-legacy-close-alt3": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_J_Attack_S",
+    509030827
+  ],
+  "537-legacy-close-hit-alt2": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_J_Attack_Hit_S",
+    630953522
+  ],
+  "537-legacy-close-hit-alt3": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_J_Attack_Hit_S",
+    1004799752
+  ],
+  "537-legacy-0-alt2": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Skill_A_S",
+    1061103650
+  ],
+  "537-legacy-0-alt3": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Skill_A_S",
+    595898066
+  ],
+  "537-legacy-1-alt2": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Skill_B_S",
+    202438253
+  ],
+  "537-legacy-1-alt3": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Skill_B_S",
+    757793404
+  ],
+  "537-legacy-blast-alt2": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Skill_B_Exp_S",
+    504947015
+  ],
+  "537-legacy-blast-alt3": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Skill_B_Exp_S",
+    51555728
+  ],
+  "537-enhanced-alt2": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Skill_D",
+    561470040
+  ],
+  "537-enhanced-alt3": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Skill_D",
+    815160773
+  ],
+  "537-legacy-enhanced-alt2": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Skill_D_S",
+    52892730
+  ],
+  "537-legacy-enhanced-alt3": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Skill_D_S",
+    235558879
+  ],
+  "537-close-enhanced-alt2": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_J_Skill_D",
+    234012522
+  ],
+  "537-close-enhanced-alt3": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_J_Skill_D",
+    146027735
+  ],
+  "537-legacy-close-enhanced-alt2": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_J_Skill_D_S",
+    194631533
+  ],
+  "537-legacy-close-enhanced-alt3": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_J_Skill_D_S",
+    166392556
+  ],
+  "537-close-enhanced-hit-alt2": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_J_Skill_D_Hit",
+    57420490
+  ],
+  "537-close-enhanced-hit-alt3": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_J_Skill_D_Hit",
+    56731429
   ]
 }

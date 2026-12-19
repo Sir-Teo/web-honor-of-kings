@@ -12,7 +12,7 @@ def event_id(name):
 def u32(data,i):
     return struct.unpack_from('<I',data,i)[0]
 
-def media(bank,event,expected):
+def media(bank,event,expected,base=None):
     # Verify both the named HIRC event and its link through the play action
     # to the DIDX media entry. Some actions select from a random container.
     start=bank.index(b'HIRC')
@@ -33,6 +33,17 @@ def media(bank,event,expected):
         return any(linked(k) for k,(t,_) in objects.items()
                    if t in (2,5,6,9) and struct.pack('<I',k) in b)
     assert linked(event_id(event)),event
+    if base is not None:
+        _,actions=objects[event_id(event)]
+        for i in range(actions[0]):
+            kind,action=objects[u32(actions,1+4*i)]
+            if kind!=3 or action[1]!=4:continue
+            kind,container=objects.get(u32(action,2),(None,None))
+            if kind!=5:continue
+            children={u32(sound,5) for k,(t,sound) in objects.items()
+                      if t==2 and struct.pack('<I',k) in container}
+            if {base,expected}<=children:break
+        else:raise ValueError(f'{event}: no shared random container')
     index=bank.index(b'DIDX')
     data=bank.index(b'DATA',index)+8
     for i in range(index+8,index+8+u32(bank,index+4),12):
@@ -47,12 +58,21 @@ def export(tool):
     output=Path('web/assets/audio')
     output.mkdir(exist_ok=True)
     manifest={}
+    counts={}
     with tempfile.TemporaryDirectory() as folder:
         stem=Path(folder)/'clip'
         for name,(key,event,ident) in json.loads(Path('tools/events.json').read_text()).items():
             group='20000000' if name.startswith('voice-') else '0'
             bank=Path('.work/raw',group,key).read_bytes()
-            raw=media(bank,event,ident)
+            root,sep,n=name.rpartition('-alt')
+            base=None
+            if sep and n.isdigit():
+                original=manifest[root]
+                assert (key,event)==(original['bank'],original['event'])
+                assert int(n)==counts.get(root,1)+1
+                counts[root]=int(n)
+                base=original['media']
+            raw=media(bank,event,ident,base)
             stem.with_suffix('.wem').write_bytes(raw)
             ogg=stem.with_suffix('.ogg')
             subprocess.run([tool/'ww2ogg',stem.with_suffix('.wem'),'--pcb',tool/'packed_codebooks_aoTuV_603.bin','-o',ogg],check=True,stdout=subprocess.DEVNULL)
@@ -65,6 +85,7 @@ def export(tool):
                 frames=dst.getnframes()
                 assert 500<frames<24000*15,(name,frames)
             manifest[name]=dict(bank=key,event=event,media=ident,sha256=hashlib.sha256(raw).hexdigest(),samples=frames)
+    (output/'variants.js').write_text('export const variants='+json.dumps(counts,indent=2)+'\n')
     (output/'sources.json').write_text(json.dumps(manifest,indent=2)+'\n')
 
 if __name__=='__main__':export(Path(sys.argv[1]))
