@@ -1,3 +1,4 @@
+from awards import export_awards
 from lineup_badges import export_badges
 from battle_controls import export_controls
 from divine import export_divine
@@ -354,6 +355,7 @@ def export_field():
         pixels=source(file,key)
         assert len(pixels)==110*110*4
         Image.frombytes('RGBA',(110,110),pixels).transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
+    export_awards()
     export_badges()
     export_controls()
     b=source('Battle_Atlas','64e7ea83760ecd5e')

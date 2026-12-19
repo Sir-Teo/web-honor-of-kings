@@ -7999,6 +7999,86 @@
     "key": "57f80d1525006d74",
     "sha256": "2fb15f1ff309f6626029b5c4d0d198459f553d328bcb07c13f068afd1d4bd42a"
   },
+  "KillMost": {
+    "key": "93f1559da1ec626b",
+    "sha256": "ec89545ae08ac2e22b0d317092f28310fd5f4948010df6378f3c98924634b87c"
+  },
+  "award-kills.png": {
+    "key": "f59c1a8f87787cfd",
+    "sha256": "9b1b6f4876739b992e903e488c0d006633469ec69817e96edec1f659e149e684"
+  },
+  "AsssistMost": {
+    "key": "b3e481fa8104bdcb",
+    "sha256": "67261980509086880b5430965d449aa1d0caba6e7eb5a987f5b9e6c94f2336fc"
+  },
+  "award-assists.png": {
+    "key": "7b2a32e949613a61",
+    "sha256": "f9335271d34bc30fe9908bfb641d78536830ffa0bab4f07f7f93f971c87de94d"
+  },
+  "HurtMost": {
+    "key": "0300c23d716c4b14",
+    "sha256": "f9e297d47c5a8fb7733568a6db31448f737f8c7bbe7ab8b32528d43b56d3d8ee"
+  },
+  "award-damage.png": {
+    "key": "27e594b495a4d864",
+    "sha256": "53d700cfb68f73de4388e85ad8d31063e216740c5d73beb6c40f8bd12d3c2660"
+  },
+  "HurtTakenMost": {
+    "key": "c496e4e996915d9d",
+    "sha256": "dc4d7f0230f1a33a9cf990203dedb3e91be589900b852c40a8714c7161b0f348"
+  },
+  "award-taken.png": {
+    "key": "4dc534157f7a853f",
+    "sha256": "6fed61b5f4068072b1fa4dc4173b289bcc977610c01e770edeb5a588b71af7a3"
+  },
+  "GetCoinMost": {
+    "key": "b3e3504a0192d086",
+    "sha256": "1d4399266f8f051fe25aedabe4763c5ca91e9f32a2e7b484cfff6cc108dc1ecf"
+  },
+  "award-gold.png": {
+    "key": "5c8274b80e541b84",
+    "sha256": "39d4c5b5611cb5c6f42f0933594c6a5766b67aa5fb5a05f18452764190b0b9f6"
+  },
+  "KillOrganMost": {
+    "key": "b9bf70c84bca7062",
+    "sha256": "955be66968f12dfb034d7ac6be8c2ae506bee2a1df217ff7fa38d57128dd3683"
+  },
+  "award-towers.png": {
+    "key": "df4c5a952dfc906a",
+    "sha256": "97655d7dcf206b3b669e390b25df7d70c81977c97dd574866d89c47072cf64cf"
+  },
+  "TripleKill": {
+    "key": "1570a2512786a6f7",
+    "sha256": "6b30c5a0303f2f5346c160a111e63e9309de3b1a5e14ca6d75aa982f932af2fd"
+  },
+  "award-triple.png": {
+    "key": "984e2ce7ca2b8e41",
+    "sha256": "6df4e141b06e5381289479be6363d4f07caae3587d72e9c11464c02f26af33c4"
+  },
+  "QuataryKill": {
+    "key": "4127016073d9f10f",
+    "sha256": "16526e4bfff3aa68d7ccd8c048076b69121545cb9f3bd6ff93ed62542303e448"
+  },
+  "award-quadra.png": {
+    "key": "f74eeba8458d0e87",
+    "sha256": "bda3767f0594146564b6c486c7e5507b366e8250b78998ffffa9a8f0d06781fb"
+  },
+  "PentaKill": {
+    "key": "5e2bc0518c1f20b0",
+    "sha256": "2d04d9edd6b5a8fdc2c5795b20e7c667405ce9e320c6c049a328cf4ddbf788f2"
+  },
+  "award-penta.png": {
+    "key": "375ad5b005dcaead",
+    "sha256": "5162e14f913f70e6039a200176acf50e88ee69a2315ca9e43cfc470a314e5bd7"
+  },
+  "Legendary": {
+    "key": "779819f0c5d64a2e",
+    "sha256": "ab445a909633f14fab1a87f1f09a46e90b955d0e24951b2fe0792c9e0f08b3ff"
+  },
+  "award-legendary.png": {
+    "key": "588ff2908a3873c4",
+    "sha256": "61a0184c77b2d6942c0cf44ce5f81e4a806a32d008261134bfdcfc1691d50b98"
+  },
   "HeroProficiency_Level_1": {
     "key": "1c8e2e984e4d0a58",
     "sha256": "c6211281ba85c1ccb0fa784261763d578c4662527ab9e205f9548fbcd3409795"
