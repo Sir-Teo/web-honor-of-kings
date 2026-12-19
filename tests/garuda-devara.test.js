@@ -406,3 +406,16 @@ test('Millennium Echo has seven drawable meshes and a tracked weapon texture',()
     }
   }
 })
+
+test('Thunderblaze retains both APK afterimage poses without the unbound weapon islands',()=>{
+  const read=name=>JSON.parse(readFileSync('web/assets/'+name+'.json'))
+  const data=read('thunderblaze'),refs=read('sources')
+  assert.ok(data.color.length===3&&data.color.every(c=>c>0&&c<=1))
+  for(const [key,mesh,count] of [['trace','02648560105065ec',4430],['legacyTrace','02c11b8ed07c3506',4559]]){
+    const {position,index}=data[key]
+    assert.ok(position.every(Number.isFinite))
+    assert.equal(index.length,3*count)
+    assert.ok(index.every(i=>Number.isInteger(i)&&i>=0&&3*i<position.length))
+    for(const source of [key,mesh,'f8cc9574eaaa08e6'])assert.match(refs['dash/'+source].sha256,/^[a-f0-9]{64}$/)
+  }
+})
