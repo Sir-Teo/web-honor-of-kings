@@ -1,4 +1,4 @@
-import {controlLock} from './control.js'
+import {controlLock,castLockHint} from './control.js'
 import {speaker} from './voices.js'
 import {windSpeed} from './boots.js'
 import {precisionControl} from './precision.js'
@@ -506,9 +506,13 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells){
       }
     }
   }
+  function heldLock(i){
+    const action=i===3?'common':'skill'
+    return blocked(action,i)&&castLockHint(p,g.time,action)
+  }
   function castHint(i){
     const ready=i===3?p.commonReady:p.cd[i]
-    const reason=blocked(i===3?'common':'skill',i)||
+    const reason=heldLock(i)||
       (g.canRecast(p,i)?null:ready>g.time?'Cooling down':i<3&&p.mana<pick.cost[i]?'Not enough mana':g.input.castError)||
       (i===3&&common==='flash'&&!flashLanding(p,g.input.preview)?'No room to Flash':'')
     const name=g.input.shape===burst?'Burst':i===3?spell.name:pick.skills[i][0]
@@ -839,6 +843,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells){
     }
     $('#buffs').innerHTML=['azure','crimson','reign','stormUntil','primalUntil','wounded','dread','legacyUntil','enchant','hiddenUntil','fade'].filter(k=>p[k]>g.time)
       .map(k=>`<span class="${k}">${k==='hiddenUntil'?'Stealth':k==='legacyUntil'?'Legacy':k==='stormUntil'?'Storm':k==='primalUntil'?'Primal Bond':k} ${Math.ceil(p[k]-g.time)}s</span>`).join('')
+    if(aimOwner!=null&&!desktop()&&!g.input.cancel){
+      const lock=heldLock(previewSlot)
+      if(lock)$('#buffs').insertAdjacentHTML('afterbegin',`<span>${lock}</span>`)
+    }
     if(spell.timer&&p[spell.timer]>g.time){
       const left=p[spell.timer]-g.time
       $('#buffs').insertAdjacentHTML('beforeend',`<span class="bow"><img src="assets/skills/common-${common}.png" alt="">${spell.name} ${left<2?Math.ceil(left*10)/10:Math.ceil(left)}s</span>`)

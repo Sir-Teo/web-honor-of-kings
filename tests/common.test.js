@@ -26,6 +26,7 @@ test('Smite ignores heroes, prefers monsters, and costs nothing without targets'
   Object.assign(c,{x:p.x+3,y:p.y,hp:c.max})
   assert.ok(g.useCommon(p))
   assert.equal(c.hp,c.max-1500)
+  assert.equal(c.stunStart,0)
   assert.equal(c.stun,1)
   assert.equal(m.hp,500)
   g.time=30

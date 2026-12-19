@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {controlLock} from '../web/control.js'
+import {controlLock,castLockHint} from '../web/control.js'
 import {actives,useActive} from '../web/active-items.js'
 import {commonSkills,canUseCommon} from '../web/common.js'
 
@@ -37,4 +37,16 @@ test('Moonguard blocks even control breaks until its stasis ends',()=>{
   assert.equal(g.cast(u,0),false)
   assert.equal(useActive(g,u),false)
   assert.equal(canUseCommon(g,u),false)
+})
+
+test('held casts count the full overlapping control interval and respect escapes',()=>{
+  const u={hero:{id:166},common:'cleanse',stun:12,silence:14}
+  assert.equal(castLockHint(u,11,'skill'),'Stunned · Locked 3.0s')
+  assert.equal(castLockHint(u,12.01,'skill'),'Silenced · Locked 2.0s')
+  assert.equal(castLockHint(u,14,'skill'),'')
+  assert.equal(castLockHint(u,11,'common'),'')
+  u.moonUntil=11.5
+  assert.equal(castLockHint(u,11,'common'),'Moonguard · Locked 0.5s')
+  u.hero.id=129
+  assert.equal(castLockHint(u,11.5,'skill'),'')
 })

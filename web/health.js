@@ -11,8 +11,13 @@ async function sheet(name){
   const image=new Image()
   image.src='./assets/'+name+'.png'
   const [rects]=await Promise.all([fetch('./assets/'+name+'.json').then(r=>r.json()),image.decode()])
-  return (ctx,key,x,y,w,h)=>{
-    if(w>0)ctx.drawImage(image,...rects[key],x,y,w,h)
+  return (ctx,key,x,y,w,h,icon=false)=>{
+    if(w<=0)return
+    if(icon){
+      const [sx,sy,,size]=rects[key]
+      // The circular symbol is centered about 46 pixels into the 150px badge.
+      ctx.drawImage(image,sx+19,sy,size,size,x,y,w,h)
+    }else ctx.drawImage(image,...rects[key],x,y,w,h)
   }
 }
 
@@ -43,7 +48,7 @@ function leveling(u,player,t){
   return u.team===player.team&&t-u.levelAt<1.35
 }
 
-export async function healthBars(game){
+export async function healthBars(game,reduced){
   const flame=new Image()
   if(game.heroes.some(u=>u.hero.id===167))flame.src='assets/cudgel-mark.png'
   function marks(ctx,u,x,y,size){
@@ -53,7 +58,30 @@ export async function healthBars(game){
       ctx.drawImage(flame,27,19,58,89,x+size*(j-count/2),y,size,size*1.5)
     }
   }
-  const [bar,badge]=await Promise.all([sheet('bars'),sheet('status')])
+  const [bar,badge,clips]=await Promise.all([
+    sheet('bars'),sheet('status'),fetch('assets/status-motion.json').then(r=>r.json())
+  ])
+  const shown=new WeakMap()
+  function badgeFrame(u,key,t){
+    const color=key==='silence'?'purple':key==='stun'||key==='knock_up'||key==='fear'||
+      key==='petrify'||key==='freeze'?'red':'gold'
+    const clip=clips[color]
+    let current=shown.get(u)
+    if(current?.key!==key||current.life!==u.life){
+      const start=key==='silence'?u.silenceStart:color==='red'?u.stunStart:null
+      current={key,life:u.life,start:start??t}
+      shown.set(u,current)
+    }
+    const i=Math.max(0,Math.floor((t-current.start)*clip.rate))
+    return reduced.matches?clip.frames.at(-1):clip.frames[i]||clip.frames.at(-1)
+  }
+  function drawControl(ctx,u,state,x,y,t,compact){
+    const [scale,label]=badgeFrame(u,state[0],t)
+    if(compact||!label){
+      const size=(compact?16:26)*scale
+      badge(ctx,state[0],x-size/2,y-size-3,size,size,true)
+    }else drawBadge(ctx,state[0],state[1],x,y)
+  }
   function drawBadge(ctx,key,label,x,y){
     badge(ctx,key,x-41,y-29,72,26)
     ctx.textAlign='center';ctx.fillStyle='white';ctx.font='bold 10px HoK'
@@ -79,6 +107,14 @@ export async function healthBars(game){
         if(lethal)bar(ctx,u.boss?'Excute_nl_dragon':'Excute_nl_monster',x-width/2,y,width*u.hp/u.max,h)
         if(limit<u.max)bar(ctx,lethal?'bl_killable':'bl_killunable',Math.round(x-width/2+width*limit/u.max)-2,y-1,4,h+2)
       }
+      if((small||u.buff)&&u.stun>t){
+        drawControl(ctx,u,status(u,t),x,y-2,t,true)
+        const remaining=controlProgress(u,t)
+        if(remaining){
+          bar(ctx,'Battle_bgMp',x-11,y-5,22,2)
+          bar(ctx,'Battle_Img_DurationTimeBar',x-11,y-5,22*remaining,2)
+        }
+      }else shown.delete(u)
       if(selection)bar(ctx,'Battle_Soldier_Select',x-width/2-4,y-4,width+8,h+8)
       if(marked)timer(x-width/2,y+h+1,width)
       if(u.mark)marks(ctx,u,x,y+h+2,9)
@@ -144,8 +180,9 @@ export async function healthBars(game){
     ctx.fillText(u.level,-26*k,21*k)
     const channel=game.portal.channel?.u===u?game.portal.channel:null
     const state=channel?['transmitting','Teleport']:status(u,t)
+    if(!state)shown.delete(u)
     if(state){
-      drawBadge(ctx,state[0],state[1],93*k,0)
+      drawControl(ctx,u,state,93*k,0,t,false)
       const remaining=channel?1-portalProgress(channel,t):controlProgress(u,t)
       if(remaining){
         bar(ctx,'Battle_bgMp',93*k-32,-6,64,3)

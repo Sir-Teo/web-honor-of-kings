@@ -900,7 +900,7 @@ export class Match{
         }
         this.effect('smite',target,target,'#fff199',51/60,2)
         this.hurt(u,target,smiteDamage(u),false,true,false,'Smite')
-        if(alive(target)&&!target.boss)target.stun=Math.max(target.stun,t+1)
+        if(alive(target)&&!target.boss)disable(this,u,target,t+1)
         break
       }
       case 'heal':
