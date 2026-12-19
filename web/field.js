@@ -152,6 +152,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   const dew=new Image()
   dew.src='assets/skills/dew.png'
   const radar=minimap(mini,map.image,game,portraits)
+  let updateGrass
   const hidden=new Set()
   const drawOverlord=overlordEffect(scene,game)
   const pools={}
@@ -174,7 +175,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     const lineup=lineupStage(renderer)
     const jobs=[
       ...[...waveTypes.flatMap(type=>[type+0,type+1]),'vanguard','tempest'].map(prepareMinions),
-      landscape(scene,map),
+      landscape(scene,map,quality).then(update=>updateGrass=update),
       active.some(h=>h.id===110||h.id===537)&&divineEffects(scene,game).then(draw=>drawDivine=draw),
       rangedEffects(scene,game,camera).then(draw=>drawRanged=draw),
       laneShots(scene,game).then(draw=>drawLaneShots=draw),
@@ -656,6 +657,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       drawBow?.(visible)
       drawLaneShots?.(visible)
       drawRanged?.(visible,aspect)
+      updateGrass?.(t,game.heroes,hidden,visible,reduced.matches)
       drawDivine?.(visible)
       drawGaruda?.(hidden,visible)
       drawOverlord(hidden,visible)

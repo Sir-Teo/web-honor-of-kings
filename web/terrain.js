@@ -6,7 +6,43 @@ export async function surface(name){
   map.colorSpace=T.SRGBColorSpace
   return map
 }
-export async function landscape(scene,map){
+// The baked interactive grass shares arena coordinates with the heroes.
+// Bend the tips only, keeping the roots fixed in the ground.
+function interactiveGrass(material){
+  const clock={value:0},centers={value:new Float32Array(20)},count={value:0}
+  material.onBeforeCompile=shader=>{
+    Object.assign(shader.uniforms,{grassTime:clock,heroCenters:centers,heroCount:count})
+    shader.vertexShader=`
+      uniform float grassTime;
+      uniform vec2 heroCenters[10];
+      uniform int heroCount;
+    `+shader.vertexShader.replace('#include <begin_vertex>',`
+      #include <begin_vertex>
+      float tip=grassTime<0.0?0.0:smoothstep(0.05,1.45,position.y);
+      vec2 bend=vec2(0.085,0.035)*sin(dot(position.xz,vec2(1.35,0.9))+grassTime*2.2);
+      for(int i=0;i<10;i++){
+        if(i>=heroCount)break;
+        vec2 delta=position.xz-heroCenters[i];
+        bend+=delta*(1.0-smoothstep(0.1,2.0,dot(delta,delta)));
+      }
+      bend*=inversesqrt(1.0+dot(bend,bend)*2.0);
+      transformed.xz+=tip*bend;
+      transformed.y-=tip*dot(bend,bend);
+    `)
+  }
+  return (time,heroes,hidden,visible,reduced)=>{
+    clock.value=reduced?-1:time
+    count.value=0
+    if(reduced)return
+    for(const h of heroes){
+      if(hidden.has(h)||!visible(h))continue
+      const i=count.value++*2
+      centers.value[i]=h.x
+      centers.value[i+1]=h.y
+    }
+  }
+}
+export async function landscape(scene,map,quality){
   // Center_texA has black padding beyond the playable surface. Let the
   // underlying cliffs show through it instead of covering them with a quad.
   const ground=new T.MeshBasicMaterial({map})
@@ -41,7 +77,7 @@ export async function landscape(scene,map){
     image.wrapS=image.wrapT=T.RepeatWrapping
     materials.set(key,new T.MeshBasicMaterial({map:image,side:T.DoubleSide,alphaTest:.4}))
   }))
-  let offset=0
+  let offset=0,updateGrass
   for(const {key,count,indices,name} of batches){
     const packed=new Int16Array(bytes,offset,count*5)
     const pos=new Float32Array(count*3),uv=new Float32Array(count*2)
@@ -59,8 +95,10 @@ export async function landscape(scene,map){
     geo.setIndex(new T.BufferAttribute(new Uint16Array(bytes,offset,indices),1))
     offset+=indices*2
     const m=new T.Mesh(geo,materials.get(key))
+    if(quality!=='eco'&&name.includes('InteractiveGrass'))updateGrass=interactiveGrass(m.material)
     m.name=name
     scene.add(m)
   }
   if(offset!==bytes.byteLength)throw Error('Invalid terrain buffers')
+  return updateGrass
 }
