@@ -24,7 +24,7 @@ async function run(){
             })
             window.peak=[Math.min(...ys),Math.max(...ys)]
           }`],
-        ['field','renderer.render(scene,camera)','window.actor=models.get(player);renderer.render(scene,camera)']
+        ['field','renderer.render(scene,camera)','window.actor=models.get(player);window.shown=name=>scene.getObjectByName(name)?.visible;renderer.render(scene,camera)']
       ])await p.route('**/'+name+'.js',async route=>{
         const response=await route.fetch()
         const body=(await response.text()).replace(from,to)
@@ -61,23 +61,25 @@ async function run(){
         await p.keyboard.up('d')
       }
       await press('#attack')
-      await p.waitForFunction(()=>window.freeze&&actor.last==='Spell1_atk')
+      await p.waitForFunction(()=>window.freeze&&actor.last==='Spell1_atk'&&shown('Plan_CPxs_kx_002'))
       assert.equal(await p.evaluate(()=>game.heroes[5].hp),10000)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/liu-jump'+width+'.jpg'})
       await p.evaluate(()=>{window.release=true;window.freeze=false})
       await p.waitForFunction(()=>game.heroes[5].launchedUntil>game.time)
+      await p.waitForFunction(()=>shown('ms_CPgt_zy_243'))
       await cast(2)
-      await p.waitForFunction(()=>actor.last==='Spell3')
+      await p.waitForFunction(()=>actor.last==='Spell3'&&shown('ms_CPgt_zy_246')&&shown('raylang_dimian_plane_2'))
       if(!hasTouch)await p.mouse.move(width*.6,height*.5)
       await cast(1)
       await p.waitForFunction(()=>actor.last==='Spell2')
       await p.waitForFunction(()=>actor.last==='Spell3'&&game.player.mechSpin.count>=2)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/liu-spin'+width+'.jpg'})
       await press('#pause')
       assert.match(await p.innerText('.abilityList'),/per hit/)
       await press('.pauseMenu nav button:nth-child(2)')
       assert.match(await p.innerText('.pauseMenu dl'),/Mech repair/)
       await press('#resume')
-      await p.waitForFunction(()=>!game.player.mechSpin)
+      await p.waitForFunction(()=>!game.player.mechSpin&&!shown('ms_CPgt_zy_246'))
       assert.deepEqual(errors,[])
       await p.close()
       console.log('Liu Shan preview and combo passed',width,height)
