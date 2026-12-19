@@ -4,8 +4,37 @@ import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {heroes,teamFor} from '../web/heroes.js'
 import {open} from '../web/nav.js'
+import {campSites} from '../web/assets/terrain/camps.js'
 
-test('every pick has all five roles, and both bot junglers can clear all seven camps per side',()=>{
+test('both 5v5 sides use reachable APK placements with separate cub and piglet transforms',()=>{
+  const g=new Match(heroes[0])
+  assert.equal(g.camps.length,20)
+  assert.deepEqual(g.camps.map(c=>c.buff).slice(0,4),['azure','crimson','azure','crimson'])
+  assert.deepEqual(g.camps[0].spawn,{x:27.9099,y:47.6306})
+  assert.deepEqual(g.camps[3].spawn,{x:46.4865,y:21.7117})
+  for(const side of [0,1]){
+    const units=g.camps.filter(c=>c.side===side)
+    assert.equal(units.length,10)
+    for(const c of units){
+      const {x,y,face,den}=campSites[side][c.buff]
+      assert.ok(open(x,y))
+      assert.deepEqual(c.spawn,{x,y})
+      assert.ok(Math.abs(Math.hypot(face.x,face.y)-1)<1e-5)
+      assert.equal(c.wild?.pack.length??1,['cheetah','cub','boar','piglet'].includes(c.buff)?2:1)
+      if(c.buff==='lizard')assert.ok(!open(den.x,den.y))
+      g.time=30
+      g.golem(c,0)
+      assert.deepEqual(c.face,face)
+      c.face={x:0,y:1}
+      c.returning=true
+      g.golem(c,0)
+      assert.deepEqual(c.face,face)
+      assert.equal(c.returning,false)
+    }
+  }
+})
+
+test('every pick has all five roles, and both bot junglers can clear all eight camps per side',()=>{
   for(const h of heroes)assert.equal(new Set(teamFor(h).map(u=>u.lane)).size,5)
   const g=new Match(heroes[0])
   for(let i=0;i<3600;i++)g.tick(1/30)
@@ -58,8 +87,8 @@ test('eight jungle models have their own APK skeleton, texture and combat tracks
   const json=file=>JSON.parse(readFileSync('web/assets/'+file+'.json'))
   const source=json('sources'),g=new Match(heroes[0])
   const wild=g.camps.filter(u=>u.wild)
-  assert.equal(wild.length,18)
-  assert.equal(new Set(wild.map(u=>u.wild.pack)).size,10)
+  assert.equal(wild.length,16)
+  assert.equal(new Set(wild.map(u=>u.wild.pack)).size,12)
   const ids=new Set(wild.map(u=>u.buff))
   assert.equal(ids.size,8)
   for(const id of ids){
@@ -76,7 +105,8 @@ test('eight jungle models have their own APK skeleton, texture and combat tracks
 
 test('ordinary camps share aggression and respawn only after the last member falls',()=>{
   const g=new Match(heroes[0]),p=g.player
-  const [a,b,c]=g.camps.find(m=>m.buff==='boar').wild.pack
+  const [a,b]=g.camps.find(m=>m.buff==='boar').wild.pack
+  assert.equal(a.wild.pack.length,2)
   g.bot=()=>{};g.wave=Infinity
   g.time=29;g.tick(.5)
   assert.equal(a.hp,0)
@@ -86,16 +116,14 @@ test('ordinary camps share aggression and respawn only after the last member fal
   g.hurt(p,b,b.hp,false,true)
   assert.equal(p.gold,gold+19)
   assert.equal(a.aggro,p)
-  assert.equal(c.aggro,p)
   assert.equal(p.piglet,undefined)
   assert.equal(b.deadUntil,Infinity)
   g.time=109;g.golem(b,0)
   assert.equal(b.hp,0)
   g.hurt(p,a,a.hp,false,true)
-  g.hurt(p,c,c.hp,false,true)
-  assert.equal(p.gold,gold+78)
+  assert.equal(p.gold,gold+59)
   assert.deepEqual(g.score,[0,0])
-  for(const u of [a,b,c]){
+  for(const u of [a,b]){
     assert.equal(u.deadUntil,179)
     g.time=178;g.golem(u,0);assert.equal(u.hp,0)
     g.time=179;g.golem(u,0)

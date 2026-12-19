@@ -143,7 +143,7 @@ test('all camp swings deal one melee hit at their animated contact frame',()=>{
       count++
     }
   }
-  assert.equal(count,16)
+  assert.equal(count,17)
 })
 
 test('escaping, interruption, leash resets and death prevent delayed camp damage',()=>{

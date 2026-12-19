@@ -7,6 +7,7 @@ from struct import unpack_from
 from scipy.spatial.transform import Rotation
 
 from export import out
+from camp_spawns import export_camps
 
 def export_lanes(objects, records, nodes, name):
     transforms = {tr.m_GameObject.m_PathID:tr for tr in records}
@@ -49,6 +50,7 @@ def export_lanes(objects, records, nodes, name):
             points.append(position(child))
         return points
 
+    export_camps(nodes, components, name, children, position)
     routes = []
     for team,color in enumerate(['Blue','Red'],1):
         lanes = []

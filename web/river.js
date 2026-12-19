@@ -1,16 +1,19 @@
 import {beginRiverAttack,advanceRiverAttack} from './river-attacks.js'
 import {dist} from './kits.js'
+import {riverSites} from './assets/terrain/camps.js'
+
+const location=({x,y})=>({x,y})
 
 export function setupRiver(g){
   g.paths=[null,null]
   g.vanguards=[0,0]
   g.tempestWaves=[false,false]
-  g.bosses=['overlord','tyrant'].map((buff,i)=>{
-    const spawn=i?{x:67,y:71}:{x:33,y:29}
+  g.bosses=['overlord','tyrant'].map(buff=>{
+    const [site]=riverSites[buff],spawn=location(site)
     const b=g.add(2,'boss',spawn,16000,320,11)
-    return Object.assign(b,{spawn,buff,boss:true,hp:0,deadUntil:240,interval:2,indomitable:Infinity})
+    return Object.assign(b,{spawn,homeFace:site.face,buff,boss:true,hp:0,deadUntil:240,interval:2,indomitable:Infinity})
   })
-  g.pits=g.bosses.map(b=>b.spawn)
+  g.pits=riverSites.storm.map(location)
   g.storm=Object.assign(g.add(2,'boss',g.pits[0],50000,760,11),{
     buff:'storm',boss:true,hp:0,deadUntil:1200,interval:1.7,indomitable:Infinity
   })
@@ -28,9 +31,10 @@ export function riverPhase(g){
 
 function spawnStorm(g,b){
   b.spawn=g.sample(g.pits)
+  b.homeFace=riverSites.storm[g.pits.indexOf(b.spawn)].face
   const hp=50000+2000*Math.floor((g.time-1200)/60)
   Object.assign(b,b.spawn,{max:hp,hp,defeat:null,aggro:null,slam:0,next:0,spawnedAt:g.time,action:'Born',busy:g.time+3.7,
-    burn:null,charge:false,attackAt:null,impact:null,monsterStrike:null,face:{x:0,y:b.spawn.x<50?1:-1}})
+    burn:null,charge:false,attackAt:null,impact:null,monsterStrike:null,face:{...b.homeFace}})
   g.cue(b,'storm-born')
   g.notice('Tempest Dragon · '+(b.spawn.x<50?'Upper':'Lower')+' river')
 }
@@ -97,9 +101,12 @@ export function nextPit(g,b){
 }
 
 export function spawnRiverBoss(b){
+  const site=riverSites[b.buff][b.dark?1:0]
+  b.spawn=location(site)
+  b.homeFace=site.face
   b.max=b.dark?32000:16000
   b.atk=b.dark?520:320
-  Object.assign(b,b.spawn,{hp:b.max,defeat:null,aggro:null,slam:0,special:0,busy:0,next:0,action:'Idle',burn:null,attackAt:null,impact:null,monsterStrike:null})
+  Object.assign(b,b.spawn,{face:{...b.homeFace},hp:b.max,defeat:null,aggro:null,slam:0,special:0,busy:0,next:0,action:'Idle',burn:null,attackAt:null,impact:null,monsterStrike:null})
 }
 
 export function riverTick(g,b,dt){

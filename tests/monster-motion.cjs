@@ -74,7 +74,7 @@ async function run(){
         return {active:mesh.visible,shadow:mesh.castShadow,visible:body.visible,fade:body.material.opacity,
           threshold:mesh.material.dissolve.value.x,offset:mesh.material.alphaMap.offset.toArray()}
       })
-      for(const [id,at,exit] of [['azure',30,'Dead'],['crimson',50,'Dead'],['lizard',70,'Dead'],['overlord',240,'Dead'],['tyrant',260,'Leave']]){
+      for(const [id,at,exit] of [['azure',30,'Dead'],['crimson',50,'Dead'],['lizard',70,'Dead'],['bear',90,'Dead'],['overlord',240,'Dead'],['tyrant',260,'Leave']]){
         await p.evaluate(([id,at])=>{
           window.monster=game.units.find(u=>u.buff===id)
           monster.deadUntil=at
@@ -97,7 +97,14 @@ async function run(){
         }
         if(at<240){
           const count=await p.evaluate(()=>models.get(monster).children.find(c=>c.isMesh).geometry.index.count)
-          assert.equal(count,{azure:[2676,8172],crimson:[2736,5088],lizard:[1188,2586]}[id][touch?0:1])
+          assert.equal(count,{azure:[2676,8172],crimson:[2736,5088],lizard:[1188,2586],bear:[2352,2352]}[id][touch?0:1])
+        }
+        if(id==='bear'){
+          await p.evaluate(()=>game.attack(monster,game.player))
+          await check(at+.33,'Atk1','bear-swipe')
+          await p.evaluate(()=>{game.time=monster.next;game.attack(monster,game.player)})
+          await check(at+1.7,'Atk2')
+          await check(at+3,'Idle')
         }
         if(id==='azure'){
           await p.evaluate(()=>game.attack(monster,game.player))

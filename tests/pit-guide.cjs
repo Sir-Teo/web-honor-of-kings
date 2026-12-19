@@ -53,7 +53,10 @@ async function run(){
       if(touch)await press('#pit-guide-1 [data-drill=pulse]')
       else await keys('ArrowDown','Enter')
       await p.waitForSelector('.results',{state:'hidden'})
-      assert.deepEqual(await p.evaluate(()=>[game.player.x,game.player.y,!game.input.freeCamera]),[72.5,71,true])
+      assert.deepEqual(await p.evaluate(()=>{
+        const b=game.bosses[1]
+        return [game.player.x-b.x,game.player.y-b.y,!game.input.freeCamera]
+      }),[5.5,0,true])
       await p.evaluate(()=>advance(32))
       assert.equal(await p.evaluate(()=>game.bosses[1].impact.kind),'pulse')
       await open()
@@ -80,6 +83,9 @@ async function run(){
         await p.waitForFunction(()=>game.input.move.x>.7)
         await p.evaluate(()=>advance(25))
         await release()
+        // Desktop samples held keys once per rendered frame. Let the
+        // release reach the simulation before advancing another 100 ticks.
+        await p.waitForFunction(()=>!game.input.move.x&&!game.input.move.y)
         await p.evaluate(()=>advance(100))
         assert.ok(await p.evaluate(()=>game.player.hp===game.player.max&&game.bosses[1].impact.hit))
       }else await p.evaluate(()=>advance(125))

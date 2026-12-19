@@ -1,3 +1,4 @@
+import {campSites} from './assets/terrain/camps.js'
 import {monsterReward} from './hunting.js'
 export const golemBuffDuration=70
 export const huntRadius=12,roamRadius=9
@@ -12,38 +13,38 @@ export function leashRemaining(camp){
 const golemHP=6000
 const openingRoute=['azure','lizard','cheetah','crimson','firebeak']
 
-// Adapted from the camp transforms in APK scene 04309855167474e1.
-// The cats and hatchling are shifted off collision boundaries and away from the rocks.
-// Species, display name, position, base health, attack, gold, XP.
+// Species, display name, estimated base health, attack, gold and XP.
+// Keep the solo lizard's camp economy together after removing the hatchling.
 const camps=[
-  [['cheetah','Cheetah',21.9,59.9,2640,90,40,60],['cub','Cheetah Cub',20.3,61.1,1100,60,40,45]],
-  [['lizard','Lizard',17.4,45.9,2728,150,54,75],['hatchling','Little Lizard',16.4,43.6,850,52,27,35]],
-  [['spiketail','Spiketail Beast',20,32.1,4400,160,51,100]],
-  [['boar','Tusked Boar',47,67.7,2112,100,40,55],['piglet','Little Boar',49.1,68.2,670,44,19,25],
-    ['piglet','Little Boar',46.2,69.5,670,44,19,25]],
-  [['firebeak','Fire Beak',65.1,82,3740,135,58,105]]
+  [['cheetah','Cheetah',2640,90,40,60],['cub','Cheetah Cub',1100,60,40,45]],
+  [['lizard','Lizard',3578,150,81,110]],
+  [['spiketail','Spiketail Beast',4400,160,51,100]],
+  [['boar','Tusked Boar',2112,100,40,55],['piglet','Little Boar',670,44,19,25]],
+  [['firebeak','Fire Beak',3740,135,58,105]],
+  [['bear','Mountain Bear',4100,150,58,105]]
 ]
+
+function placeCamp(g,side,buff,base,attack,pack){
+  const {x,y,face,respawn,sector}=campSites[side][buff]
+  const spawn={x,y}
+  const u=g.add(2,pack?'wild':'golem',spawn,base,attack,pack?2.5:3.5)
+  Object.assign(u,{buff,side,spawn,face:{...face},homeFace:face,hp:0,deadUntil:30,
+    interval:pack?1.35:1.4,respawn:respawn??pack[0].respawn,sector:sector??pack[0].sector})
+  g.camps.push(u)
+  return u
+}
 
 export function setupJungle(g){
   g.camps=[]
-  for(const side of [0,1]){
-    const point=(x,y)=>side?{x:100-x,y:100-y}:{x,y}
-    for(const [buff,x,y] of [['azure',26,48],['crimson',52,79]]){
-      const spawn=point(x,y)
-      const camp=g.add(2,'golem',spawn,golemHP,190,3.5)
-      Object.assign(camp,{buff,side,spawn,hp:0,deadUntil:30,interval:1.4})
-      g.camps.push(camp)
-    }
-  }
+  // Preserve the four golem slots used by map calls and objective clocks.
+  for(const side of [0,1])for(const buff of ['azure','crimson'])
+    placeCamp(g,side,buff,golemHP,190)
   for(const side of [0,1])for(const group of camps){
     const pack=[]
-    for(const [buff,name,x,y,base,attack,gold,xp] of group){
-      const spawn=side?{x:100-x,y:100-y}:{x,y}
-      const u=g.add(2,'wild',spawn,base,attack,2.5)
-      Object.assign(u,{buff,side,spawn,hp:0,deadUntil:30,interval:1.35,
-        wild:{name,base,gold,xp,pack,small:pack.length>0}})
+    for(const [buff,name,base,attack,gold,xp] of group){
+      const u=placeCamp(g,side,buff,base,attack,pack)
+      u.wild={name,base,gold,xp,pack,small:pack.length>0}
       pack.push(u)
-      g.camps.push(u)
     }
   }
 }
@@ -54,7 +55,7 @@ export function awakenCamp(u,t){
   const boar=u.buff==='boar'||u.buff==='piglet'
   u.max=u.wild?Math.round(u.wild.base*(1+growth*.08)):golemHP+growth*320
   u.baseDefense=boar?{armor:420,resist:60}:{armor:210,resist:150}
-  Object.assign(u,u.spawn,{hp:u.max,aggro:null,returning:false,action:'Idle',defeat:null,monsterStrike:null,attackAt:null})
+  Object.assign(u,u.spawn,{face:{...u.homeFace},hp:u.max,aggro:null,returning:false,action:'Idle',defeat:null,monsterStrike:null,attackAt:null})
 }
 
 export function claimWild(g,u,v){
@@ -63,7 +64,7 @@ export function claimWild(g,u,v){
   v.aggro=null
   v.deadUntil=Infinity
   if(pack.every(m=>!m.hp)){
-    for(const m of pack)m.deadUntil=g.time+70
+    for(const m of pack)m.deadUntil=g.time+v.respawn
     pack[0].wild.observedClear=v.defeat?.visible
   }
   if(u===g.player){

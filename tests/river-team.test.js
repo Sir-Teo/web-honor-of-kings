@@ -151,7 +151,7 @@ test('both junglers escape boss slams through walkable ground and stay outside u
 
 test('a slow prevents a full escape and the player remains in control during the slam',()=>{
   const {g,j,b,p}=setup()
-  Object.assign(j,{x:b.x,y:b.y+2,slow:g.time+2})
+  Object.assign(j,{x:b.x,y:b.y+1.5,slow:g.time+2})
   Object.assign(p,{x:j.x,y:j.y})
   Object.assign(b,{aggro:j,slam:g.time})
   riverTick(g,b,0)
@@ -163,8 +163,21 @@ test('a slow prevents a full escape and the player remains in control during the
   assert.ok(Math.hypot(j.x-p.x,j.y-p.y)>2)
   assert.equal(p.x,b.impact.x)
   assert.equal(b.impact.y,b.y+3)
-  assert.equal(p.y,b.y+2+1.5)
+  assert.equal(p.y,b.y+1.5+1.5)
   assert.ok(p.launchedUntil>g.time)
+})
+
+test('a slam against the south wall of the Overlord pit slides along the bank',()=>{
+  const {g,j,b,p}=setup()
+  Object.assign(p,{x:b.x,y:b.y+2})
+  j.camp=null
+  Object.assign(b,{aggro:p,slam:g.time})
+  riverTick(g,b,0)
+  g.time=b.impact.at
+  riverTick(g,b,0)
+  assert.ok(p.launchedUntil>g.time)
+  assert.ok(!open(b.x,b.y+3.5)&&open(p.x,p.y))
+  assert.ok(p.x<b.x&&p.y>b.y+3&&p.y<b.y+3.5)
 })
 
 test('a jungler can steal a visible contested boss between orders but cannot bypass Smite cooldown',()=>{

@@ -682,7 +682,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         if(u.hp)m.position.y+=elevation(u,t)
         if(m.defeatEffect)updateDefeat(m,name==='Dead'?age:null,reduced.matches)
         if(holdSurface(m,u,t,surfaces))continue
-        m.rotation.y=Math.atan2(u.face.x,u.face.y)
+        const facing=born&&u.homeFace||u.face
+        m.rotation.y=Math.atan2(facing.x,facing.y)
         m.last=name
         if(m.scrollSmoke)m.scrollSmoke(reduced.matches?0:t*.1)
         animate(m,m.clips[name],age,false,once)

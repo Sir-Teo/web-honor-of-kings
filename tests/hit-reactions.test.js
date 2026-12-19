@@ -17,11 +17,11 @@ function rig(id){
 }
 const pose=model=>Object.values(model.bones).flatMap(b=>[...b.position.toArray(),...b.quaternion.toArray(),...b.scale.toArray()])
 
-test('hit poses on all nineteen rigs return cleanly to idle, stun and recycled movement',()=>{
+test('hit poses on all twenty rigs return cleanly to idle, stun and recycled movement',()=>{
   const sources=asset('sources')
   const names=Object.keys(sources).filter(name=>name.endsWith('-hit.json'))
-  assert.equal(names.length,19)
-  assert.equal(new Set(names.map(name=>sources[name].key)).size,9)
+  assert.equal(names.length,20)
+  assert.equal(new Set(names.map(name=>sources[name].key)).size,10)
   for(const name of names){
     const id=name.split('-')[0],m=rig(id),base=rig(id)
     const u={hp:500,recoilAt:1,recoilPower:1}

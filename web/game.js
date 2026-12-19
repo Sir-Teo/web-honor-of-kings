@@ -763,7 +763,7 @@ export class Match{
       if(v.wild)return claimWild(this,u,v)
       this.cue(v,v.buff+"-dead")
       if(v.boss)return claimBoss(this,u,v)
-      v.deadUntil=this.time+90
+      v.deadUntil=this.time+v.respawn
       v.aggro=null
       const earned=monsterReward(this,u,v,102,120)
       if(alive(u)){
@@ -1302,7 +1302,7 @@ export class Match{
     }
     if(u.returning){
       u.hp=Math.min(u.max,u.hp+dt*u.max*.7)
-      if(dist(u,u.spawn)<.5)Object.assign(u,u.spawn,{returning:false,hp:u.max})
+      if(dist(u,u.spawn)<.5)Object.assign(u,u.spawn,{returning:false,hp:u.max,face:{...u.homeFace},action:'Idle',attackAt:null})
       else this.walkTo(u,u.spawn,dt)
     }else if(enemy&&targetable(enemy,t)&&t>=u.stun){
       if(dist(u,enemy)<=u.range)this.attack(u,enemy)
@@ -1385,6 +1385,11 @@ export class Match{
       }
       invader??=jungleThreat(this,u)
       if(!invader&&u.camp&&dist(u,u.camp)>6){
+        // Spend the safe travel time between packs on Recovery. Waiting
+        // three seconds after the last hit wastes most of a short crossing.
+        if(!u.camp.boss&&u.hp<u.max*.65&&t>=u.recoveryReady&&dist(u,u.camp)>12&&
+          !this.camps.some(c=>c.hp&&c.aggro===u)&&!this.heroes.some(v=>v.hp&&v.team!==u.team&&
+            dist(v,u)<=12&&!this.concealed(v,u.team)))this.recover(u)
         this.walkTo(u,u.camp,dt)
         return
       }

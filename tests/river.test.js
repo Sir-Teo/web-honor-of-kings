@@ -15,6 +15,21 @@ const match=()=>{
   assert.ok(g.bosses.every(b=>b.hp&&open(b.x,b.y)))
   return g
 }
+test('river phases use their own 5v5 spawns and reset aim on arrival',()=>{
+  const g=match()
+  assert.deepEqual(g.bosses.map(b=>b.spawn),[{x:33.3126,y:29.0063},{x:66.4324,y:71.3243}])
+  for(const b of g.bosses)b.face={x:0,y:1}
+  g.time=600
+  for(const b of g.bosses){
+    riverTick(g,b,0)
+    assert.ok(b.dark&&open(b.x,b.y))
+    assert.deepEqual(b.face,b.homeFace)
+    assert.ok(Math.abs(b.face.x)>.6)
+  }
+  assert.deepEqual(g.bosses.map(b=>b.spawn),[{x:33.318,y:28.9991},{x:66.4595,y:71.3063}])
+  assert.deepEqual(g.pits,[{x:33.3964,y:28.9631},{x:66.2927,y:71.1461}])
+  for(const pit of g.pits)assert.ok(open(pit.x,pit.y))
+})
 test('boss and Vanguard motion tracks bind to APK skeletons',()=>{
   const read=name=>JSON.parse(readFileSync('web/assets/'+name+'.json'))
   for(const id of ['tyrant','overlord','vanguard','storm']){
