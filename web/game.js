@@ -1,3 +1,4 @@
+import {recoverSwing} from './attack-motion.js'
 import {controlLock} from './control.js'
 import {acoustics,contact,skillContact} from './impact-audio.js'
 import {recordLoss} from './health-loss.js'
@@ -1611,6 +1612,7 @@ export class Match{
       else this.bot(u,dt)
     }
     portalTick(this)
+    for(const hero of this.heroes)recoverSwing(hero,t)
     observeMovement(this,dt)
     sampleEconomy(this)
   }

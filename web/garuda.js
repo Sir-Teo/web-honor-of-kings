@@ -1,3 +1,4 @@
+import {swingRelease} from './attack-motion.js'
 import {controlDuration} from './boots.js'
 import {basicHit} from './weapons.js'
 import {blockSkill} from './wukong.js'
@@ -62,6 +63,7 @@ export function keenFeathers(g,u,power){
   const damage=featherPower(u,power),roll=u.weaponRoll
   const hand=hands[u.swing]
   const release=g.time+(u.busy-g.time)*hand[0]/hand[1]
+  swingRelease(u,release)
   g.feathers.push({x:u.x,y:u.y,v:u.face,u,life:u.life,left:11,release,hand,seen:new Set(),
     strike:e=>basicHit(g,u,e,roll,damage*(structure(e)?.5:1),true)})
 }

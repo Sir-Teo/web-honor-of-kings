@@ -1,3 +1,4 @@
+import {swingRelease} from './attack-motion.js'
 import {controlDuration} from './boots.js'
 import {basicHit} from './weapons.js'
 import {travel} from './nav.js'
@@ -19,6 +20,7 @@ export function suppress(g,u){
     return false
   }
   u.action='Atk3'
+  swingRelease(u,g.time+.3)
   u.barrage=false;u.hits=0
   const start={x:u.x,y:u.y},v=u.face
   const {reach,width}=barrageShape

@@ -1,0 +1,38 @@
+import {groundRun,runSeconds} from './locomotion.js'
+
+// One facing for the whole volley. Consort Yu's second hand releases later.
+export function swingRelease(u,at){
+  if(!u.face||u.hero.id===538)return // Ying has her own moving attack tracks.
+  const motion=u.swingMotion
+  if(motion&&motion.start===u.attackAt&&motion.action===u.action){
+    motion.contact=Math.max(motion.contact,at)
+    return
+  }
+  u.swingMotion={start:u.attackAt,action:u.action,contact:at,yaw:Math.atan2(u.face.x,u.face.y)}
+}
+
+// Record the first step after impact on the simulation clock. Releasing the
+// joystick during recovery must not bring back the end of the attack clip.
+export function recoverSwing(u,t){
+  const motion=u.swingMotion
+  if(!motion)return
+  if(!u.hp||u.stun>t||t>=u.busy||u.action!==motion.action||u.attackAt!==motion.start){
+    u.swingMotion=null
+    return
+  }
+  if(u.moving&&t>=motion.contact)motion.step??=t
+}
+
+export function swingPose(u,action,t,legacy){
+  const m=u.swingMotion
+  if(!m||t>=u.busy||u.attackAt!==m.start||u.action!==m.action||
+    action!==m.action&&action!==m.action+'_Suit')return
+  if(m.step==null)return {yaw:m.yaw}
+  const f=Math.min(1,Math.max(0,(t-m.step)/Math.min(.16,u.busy-m.step)))
+  const weight=f*f*(3-2*f)
+  const direction=u.moving&&u.runYaw!=null?u.runYaw:Math.atan2(u.face.x,u.face.y)
+  const turn=direction-m.yaw
+  const base=(u.moving?'Run':'Idle')+(u.hero.id===193&&u.armorUntil>t?'_Suit':'')
+  return {yaw:m.yaw+weight*Math.atan2(Math.sin(turn),Math.cos(turn)),weight,base,
+    elapsed:groundRun(u,base,legacy)?runSeconds(u):t-m.step}
+}

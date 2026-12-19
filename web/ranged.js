@@ -1,3 +1,4 @@
+import {swingRelease} from './attack-motion.js'
 // Release frame, final sample, forward offset, lateral offset and height.
 // Estimated from hand bones and weapon extension in the APK battle rigs,
 // including the field's 1.25 scale. The two bow stances share a draw time.
@@ -21,6 +22,7 @@ export function rangedShot(shot,delay=0){
   const [frame,last]=origin
   shot.sourceLife=u.life
   shot.launch={origin,at:u.attackAt+(u.busy-u.attackAt)*frame/last+delay}
+  swingRelease(u,shot.launch.at)
   return shot
 }
 

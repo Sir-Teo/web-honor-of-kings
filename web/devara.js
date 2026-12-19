@@ -1,3 +1,4 @@
+import {swingRelease} from './attack-motion.js'
 import {contact} from './impact-audio.js'
 import {basicHit} from './weapons.js'
 import {thunderClips} from './heroes.js'
@@ -34,6 +35,7 @@ export function thunderAttack(g,u,v,power){
   const hand=hands[+legacy][thunderClips.indexOf(u.action)]
   u.thunderWindup={v,roll:u.weaponRoll,life:v.life,melee,enhanced,legacy,power,hand,
     at:t+(u.busy-t)*hand[0]/hand[1],action:u.action}
+  swingRelease(u,u.thunderWindup.at)
 }
 
 export function advanceThunderAttack(g,u){

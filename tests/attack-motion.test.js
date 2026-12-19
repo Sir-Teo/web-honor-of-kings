@@ -1,0 +1,78 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {recoverSwing,swingPose} from '../web/attack-motion.js'
+import {readFileSync} from 'node:fs'
+
+function scene(hero){
+  const g=new Match(hero),u=g.player,v=g.heroes[5]
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  Object.assign(u,{x:50,y:50})
+  Object.assign(v,{x:52,y:50})
+  return {g,u,v}
+}
+
+test('each ordinary attack faces the victim through contact before turning into an APK run',()=>{
+  for(const hero of heroes){
+    const {g,u,v}=scene(hero)
+    g.attack(u,v)
+    if(hero.id===538){
+      assert.equal(u.swingMotion,undefined)
+      continue
+    }
+    assert.ok(u.swingMotion,hero.name)
+    const {contact}=u.swingMotion
+    assert.ok(contact>0&&contact<u.busy,hero.name)
+    const {busy,next}=u
+    g.input.move={x:0,y:-1}
+    g.tick(contact-.001)
+    const pose=()=>swingPose(u,u.action,g.time,false)
+    assert.equal(pose().yaw,Math.PI/2,hero.name)
+    assert.ok(u.y<50,hero.name)
+    g.tick(.002)
+    assert.equal(pose().weight,0,hero.name)
+    g.tick(.08)
+    assert.ok(Math.abs(pose().weight-.5)<1e-6)
+    assert.ok(Math.abs(pose().yaw-Math.PI*.75)<1e-6,hero.name)
+    g.tick(.09)
+    assert.equal(pose().weight,1)
+    assert.equal(pose().base,'Run')
+    const clip=JSON.parse(readFileSync('web/assets/'+hero.id+'-run.json'))
+    assert.ok(clip.rows.length>1&&pose().elapsed>0)
+    g.input.move={x:0,y:0}
+    g.tick(.01)
+    assert.equal(pose().base,'Idle')
+    assert.equal(pose().weight,1)
+    assert.equal(u.busy,busy)
+    assert.equal(u.next,next)
+    g.tick(busy-g.time+.01)
+    assert.equal(u.swingMotion,null)
+  }
+})
+
+test('Consort Yu finishes both releases before recovering and stun ends the pose',()=>{
+  const {g,u,v}=scene(heroes.find(h=>h.id===174))
+  u.nextBolt=1
+  g.attack(u,v)
+  assert.equal(g.shots.length,2)
+  assert.equal(u.swingMotion.contact,Math.max(...g.shots.map(s=>s.launch.at)))
+  u.stun=.3
+  recoverSwing(u,.01)
+  assert.equal(u.swingMotion,null)
+})
+
+test('armored Kaizer uses his transformed run and turns across the shortest arc',()=>{
+  const {g,u,v}=scene(heroes.find(h=>h.id===193))
+  u.armorUntil=5
+  v.x=50.01;v.y=48
+  g.attack(u,v)
+  const t=u.swingMotion.contact
+  u.runYaw=-3.1;u.moving=true
+  recoverSwing(u,t)
+  const pose=swingPose(u,u.action+'_Suit',t+.08)
+  assert.equal(pose.base,'Run_Suit')
+  assert.ok(Math.abs(pose.yaw-Math.PI)<.03)
+  assert.equal(swingPose(u,'Spell2',t+.08),undefined)
+})

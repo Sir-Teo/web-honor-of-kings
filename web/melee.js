@@ -1,3 +1,4 @@
+import {swingRelease} from './attack-motion.js'
 // Approximate first contact from forward extension and weapon velocity in
 // each APK clip. Denominators count intervals between animation samples.
 const contact={
@@ -16,6 +17,7 @@ export function prepareMelee(s){
   const delay=u.action.startsWith('Atk4_')?11/30/2.4:frames[u.action==='Atk4'?3:u.swing]*(u.busy-u.attackAt)
   s.meleeAt=u.attackAt+delay
   s.reach=u.range
+  swingRelease(u,s.meleeAt)
 }
 
 export function meleeReady(s,t){
