@@ -29,6 +29,13 @@ import {registerVariation,layeredPose,fadeBody,loadBody,motion,animate,setArmor}
 import * as T from './lib/three.module.min.js'
 
 const root=document.querySelector('main'),dialog=document.querySelector('dialog')
+// Recaps appear in both the live dialog and saved combat reports.
+dialog.addEventListener('toggle',({target})=>{
+  if(target.open&&target.matches('.recap .sources details')){
+    target.scrollIntoView({block:'nearest'})
+  }
+},true)
+
 let pick=heroes[0]
 for(const event of ['pointerdown','pointerup','keydown'])document.addEventListener(event,unlock,true)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSounds()})

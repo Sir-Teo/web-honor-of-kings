@@ -26,6 +26,7 @@ async function run(){
       await p.evaluate(()=>{
         const p=game.player,e=game.heroes[5]
         game.hurt(e,p,500,true,false,false,e.hero.skills[0][0])
+        game.hurt(e,p,100,true,false,false,e.hero.skills[0][0])
         game.hurt(e,p,340,false,true)
         game.hurt(game.defenses.find(u=>u.kind==='tower'&&u.team===1),p,1e6)
         p.deadUntil=game.time+30
@@ -53,8 +54,23 @@ async function run(){
       else await p.keyboard.press('k')
       await p.waitForSelector('dialog[open] .liveRecap')
       assert.match(await p.textContent('.recapHit'),/Final hit\s*Tower/)
-      assert.equal(await p.locator('.recapHit').count(),3)
+      assert.equal(await p.locator('.recapHit').count(),4)
       assert.doesNotMatch(await p.textContent('.liveRecap'),/−0.0s/)
+      const attacker='.sources details:has(summary img)'
+      if(hasTouch)await press(attacker+' summary')
+      else{
+        await p.focus(attacker+' summary')
+        await p.keyboard.press('Enter')
+      }
+      await p.waitForSelector(attacker+'[open] .recapAction')
+      assert.equal(await p.locator('.recapAction:visible').count(),2)
+      assert.match(await p.innerText(attacker),/2 hits/)
+      await p.waitForFunction(()=>{
+        const box=document.querySelector('.sources details[open]').getBoundingClientRect()
+        return box.bottom<=document.querySelector('dialog').getBoundingClientRect().bottom+1&&
+          box.top>=document.querySelector('.liveRecap header').getBoundingClientRect().bottom-1
+      })
+      await p.waitForFunction(()=>[...document.querySelectorAll('.recapAction img')].every(i=>i.naturalWidth))
       const shares=await p.textContent('.damageKey')
       assert.equal(shares.match(/\d+/g).reduce((a,b)=>a+Number(b),0),100)
       assert.ok(await p.evaluate(()=>document.querySelector('dialog').scrollWidth<=innerWidth))
@@ -81,8 +97,10 @@ async function run(){
       assert.ok(await p.evaluate(()=>!game.input.spectator&&!game.input.camera))
       await press('#score')
       await press('[data-panel="3"]')
-      await press('.combat-log summary')
+      await press('.combat-log li > details > summary')
       await p.waitForSelector('.combat-log .recapHit')
+      await press(attacker+' summary')
+      await p.waitForSelector(attacker+'[open] .recapAction')
       assert.ok(await p.evaluate(()=>document.querySelector('.results').scrollWidth<=innerWidth))
       assert.deepEqual(errors,[])
       console.log(width,height,'Live recap, respawn, combat log OK')
