@@ -66,6 +66,19 @@ export function threatIcon(u,player,t){
 }
 
 export async function healthBars(game,reduced){
+  // Store the painted bounds in CSS pixels. Jumping heroes and stacked
+  // bars can be a long way from the ground position of their models.
+  const targets=[]
+  function clearBars(){
+    targets.length=0
+  }
+  function pickBar(x,y){
+    for(let i=targets.length-1;i>=0;i--){
+      const {u,left,top,right,bottom}=targets[i]
+      if(x>=left&&x<=right&&y>=top&&y<=bottom)return game.canFocus(u)?u:null
+    }
+    return null
+  }
   const bonuses={gold:new Image(),xp:new Image()}
   bonuses.gold.src='assets/compare-gold.png'
   bonuses.xp.src='assets/compare-level.png'
@@ -120,6 +133,7 @@ export async function healthBars(game,reduced){
       const fill=finish?'Battle_whiteHp':u.buff?'nl_'+monster:u.kind==='base'?'bl_base_'+side:
         small?(u.vanguard?'bl_anyingxianfeng_':'bl_surpersoldier_')+side:'bl_organ_'+side
       const h=small?3:u.boss?10:u.kind==='base'?9:monster==='bigmonster'?8:6
+      targets.push({u,left:x-width/2-1,right:x+width/2+1,top:y-2,bottom:y+h+2})
       if(u.buff&&monster!=='monster'){
         // Both ornate frames are stored as a left half in Battle_Atlas.
         ctx.save()
@@ -179,6 +193,8 @@ export async function healthBars(game,reduced){
       return
     }
     const k=Math.max(.32,width/186),left=Math.round(x-93*k)
+    // Include the level badge and resource strip, excluding floating labels.
+    targets.push({u,left:left-56*k,right:left+190*k,top:Math.round(y)-17*k,bottom:Math.round(y)+43*k})
     const shield=shieldTotal(u,t)+(u.veil||0)
     const total=Math.max(u.max,u.hp+shield)
     const hp=186*k*u.hp/total
@@ -293,7 +309,7 @@ export async function healthBars(game,reduced){
     }
     ctx.restore()
   }
-  return {drawHealth,bar,drawBadge}
+  return {drawHealth,bar,drawBadge,clearBars,pickBar}
 }
 
 function showName(u,player,mode){

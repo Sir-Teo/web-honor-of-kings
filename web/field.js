@@ -132,7 +132,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const terrain=renderer?surface(quality==='high'?'ground-hd':'ground'):
     import('./canvas-terrain.js').then(m=>m.canvasTerrain(quality))
-  const [map,{drawHealth,bar,drawBadge},arrow,lightning,frost,snow,drawNumbers,drawControlParticle,drawLevel]=await Promise.all([terrain,healthBars(game,reduced),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText(),controlParticles(),levelEffects(ctx,quality)])
+  const [map,{drawHealth,bar,drawBadge,clearBars,pickBar},arrow,lightning,frost,snow,drawNumbers,drawControlParticle,drawLevel]=await Promise.all([terrain,healthBars(game,reduced),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText(),controlParticles(),levelEffects(ctx,quality)])
   const flat=renderer?null:map
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const drawFlash=game.heroes.some(u=>u.common==='flash')&&await flashEffects(ctx)
@@ -420,6 +420,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const defaultZoom=()=>game.settings.cameraElevation==='close'?1.2:1
   let w,h,s,cx,cy,magnification=defaultZoom()
   function project(){
+    clearBars()
     const scale=w<h?Math.max(w/23,h/46):Math.max(w/45,h/27)
     s=scale*magnification
     camera.right=w/2/s;camera.left=-camera.right;camera.top=h/2/s;camera.bottom=-camera.top
@@ -867,6 +868,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     }
   }
   function render(ending){
+    clearBars()
     const t=game.time
     if(ending!=null){
       const base=game.bases[1-game.winner]
@@ -1824,6 +1826,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     drawEdges(ctx,root,bar,portraits,edges,w,h)
   }
   function pickEnemy(x,y){
+    const bar=pickBar(x,y)
+    if(bar)return bar
     let best=null,distance=Infinity
     for(const u of game.units){
       if(u.team===player.team||hidden.has(u))continue
