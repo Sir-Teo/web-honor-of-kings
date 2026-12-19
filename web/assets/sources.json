@@ -2979,6 +2979,58 @@
     "key": "6216aa4130f62fa9",
     "sha256": "8de3b4524e1c64bc9009a26e226c1bc7c953d67bb43a764126ce6fa6c8e221b8"
   },
+  "portal/beam/Mesh": {
+    "key": "6a150debb8ad60b2",
+    "sha256": "bc6e1e97c726c95cdef600f96a6dc4ed36dc072ec5ca6e7166b7595965d89330"
+  },
+  "portal/beam/Material": {
+    "key": "1ea14960cc78bc30",
+    "sha256": "a9f467c6ac89637f85444f20172dd4dcd6a553ebeaac76d9467db67cc206abf0"
+  },
+  "portal/beam/Texture2D": {
+    "key": "72e8c77520f64324",
+    "sha256": "2ea4250d6975b08ffeb5091f4211a67bc2ab4eb666c6cb3db08e0018cd41cbc6"
+  },
+  "portal/beam/prefab": {
+    "key": "30eb57f6221ac314",
+    "sha256": "47d3f550f1b2a817ff4ed6f3ae3926c09bffcbda117bcede999a099a27a408e9"
+  },
+  "portal/circle/Mesh": {
+    "key": "2ee5037fbccd1bf0",
+    "sha256": "bacdd1aebe362052aa98d1888e47b28a05697ba596cc21e0072ed1f530e0fbb0"
+  },
+  "portal/circle/Material": {
+    "key": "a93d4fccdb5066ed",
+    "sha256": "3ab09844227db35c9c7d7ea18f421166e4b05e9553ab7ecfa737bd31ce828e60"
+  },
+  "portal/circle/Texture2D": {
+    "key": "3f8593858d8993e2",
+    "sha256": "43fbc0eb26c5d7d2218fea04131aff2f7da94c0faaa4d3cea35db0b8814b0179"
+  },
+  "portal/circle/prefab": {
+    "key": "abede1e9194aeedf",
+    "sha256": "7aad062e924cbbd758a8927ddae044aad182227bd9160ecec046f61490dd034a"
+  },
+  "portal/exit/Mesh": {
+    "key": "e39ae5a7d16e223c",
+    "sha256": "561dd01fa7bb1d192537f7deffd10553bd161548f41b41dafad5958660d551fd"
+  },
+  "portal/exit/Material": {
+    "key": "145bfb3b068366a8",
+    "sha256": "87bb52c1b4f40af902befebea2013eed7ea2e1a7bc44c0aaf072170f7a481c1c"
+  },
+  "portal/exit/Texture2D": {
+    "key": "89d353ce7b51ae1c",
+    "sha256": "b28baa0f40730114a9e4bb9caf55c75e9650029dde40ac7ef2d46ab4e75c4a1b"
+  },
+  "portal/exit/prefab": {
+    "key": "f77f898645851a8a",
+    "sha256": "a6da24e57952732f3056ea900358453f44398fa89e29c1db20197509fb931e21"
+  },
+  "portal/beam/motion": {
+    "key": "abe4b9259968a37a",
+    "sha256": "299f663a04ef40c6dd6cf26b397f7a97e225ac8d7fc6a05d4d99211fc0ca23a9"
+  },
   "luban/grenade/Mesh": {
     "key": "d79c943ba50f55b2",
     "sha256": "595711ccd3ad0b81c6539ab42d412b6d3152ee585f3f62c4c511be83d640b7fa"
