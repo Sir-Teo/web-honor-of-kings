@@ -1,12 +1,20 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
+  const canvas=process.env.CANVAS==='1'
   try{
     for(const [width,height] of [[1280,720],[740,320],[360,780]]){
       const hasTouch=width!==1280
       const page=await browser.newPage({viewport:{width,height},hasTouch})
+      if(canvas)await page.addInitScript(()=>{
+        const get=HTMLCanvasElement.prototype.getContext
+        HTMLCanvasElement.prototype.getContext=function(type,...args){
+          if(this.id==='world'&&type.startsWith('webgl'))return null
+          return get.call(this,type,...args)
+        }
+      })
       const errors=[]
       page.on('pageerror',e=>{console.error(e.stack);errors.push(e.message)})
       page.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
@@ -14,8 +22,9 @@ async function run(){
       const press=s=>hasTouch?page.tap(s):page.click(s)
       await page.route('**/field.js',async route=>{
         const response=await route.fetch()
-        const body=(await response.text()).replace('renderer.render(scene,camera)',
-          'window.stage=scene;window.frameAt=game.time;renderer.render(scene,camera)')
+        const body=(await response.text()).replace('ctx.drawImage(layer,left,top',
+          'window.painted=game.time;ctx.drawImage(layer,left,top').replace('radar.draw(ctx,left,top',
+          'window.stage=skillScene;window.frameAt=game.time;window.laneReady=!!fx.lane;window.canvas=!!flat;radar.draw(ctx,left,top')
         await route.fulfill({response,body})
       })
       await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
@@ -51,15 +60,17 @@ async function run(){
         await page.evaluate(d=>step.call(game,d),dt)
         await page.waitForFunction(()=>frameAt===game.time)
       }
-      await page.waitForFunction(()=>window.frameAt===5)
+      await page.waitForFunction(()=>window.frameAt===5&&window.laneReady)
+      assert.equal(await page.evaluate(()=>window.canvas),canvas)
       assert.deepEqual(await page.evaluate(()=>counts()),[0,0,0])
       await advance(.18)
       assert.deepEqual(await page.evaluate(()=>counts()),[2,2,5])
+      if(canvas)assert.equal(await page.evaluate(()=>window.painted),5.18)
       assert.ok(await page.evaluate(()=>{
         window.firstBolt=meshes('jian_van_01')[0]
         return firstBolt.position.x>49&&meshes('ChangE_duen_key_001').every(m=>m.position.y>1.8)
       }))
-      if(process.env.CAPTURE)await page.screenshot({path:'.work/laneshot'+width+'.jpg'})
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/laneshot'+(canvas?'canvas':'')+width+'.jpg'})
       await advance(.3)
       assert.deepEqual(await page.evaluate(()=>counts()),[0,0,0])
       assert.ok(await page.evaluate(()=>pairs.every(([,v])=>v.hp<v.max)))

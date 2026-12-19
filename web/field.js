@@ -40,7 +40,6 @@ import {swingPose} from './attack-motion.js'
 import {yingClips,yingPose} from './ying-motion.js'
 import {strideWeight,signalPose,hasFollowMe,glideAction,groundRun,runSeconds,travelPose,restClips} from './locomotion.js'
 import {rangedHeight} from './ranged.js'
-import {laneShots} from './lane-shots.js'
 import {overlordEffect} from './overlord-effect.js'
 import {monsterClips,arriving,departing,monsterPose} from './monster-motion.js'
 import {barrageReady,barrageShape} from './luban.js'
@@ -114,7 +113,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const stealth=shadowWarnings(game,reduced)
   const drawShadow=game.player.hero.id===153&&shadowCircle()
   const winter=game.heroes.some(u=>u.hero.id===152)
-  let renderer,drawCoins,drawTarget,drawSpawn,drawShields,drawSanctuary,drawPortal,drawCrystals,drawBuffs,drawArea,drawHealing,drawSmite,drawRecall,drawLaneShots
+  let renderer,drawCoins,drawTarget,drawSpawn,drawShields,drawSanctuary,drawPortal,drawCrystals,drawBuffs,drawArea,drawHealing,drawSmite,drawRecall
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   let protection,flowers,drawSpirits
   spiritModels(game,scene,models).then(draw=>drawSpirits=draw).catch(console.warn)
@@ -363,7 +362,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       ...[...waveTypes.flatMap(type=>[type+0,type+1]),'vanguard','tempest'].map(prepareMinions),
       landscape(scene,map,quality,!!lighting).then(update=>updateTerrain=update),
       ...skills.preload(),
-      laneShots(scene,game).then(draw=>drawLaneShots=draw),
       game.heroes.some(u=>u.common==='smite')&&smiteEffects(scene,game,camera).then(draw=>drawSmite=draw),
       golemBuffs(scene,game).then(draw=>drawCrystals=draw).catch(console.warn),
       buffEffects(scene,game,camera).then(draw=>drawBuffs=draw),
@@ -921,7 +919,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       drawTarget(marker,hidden,visible)
       drawSpawn(hidden,visible,reduced.matches)
       drawRecall(hidden,visible)
-      drawLaneShots?.(visible)
       updateTerrain?.(t,game.heroes,hidden,visible,reduced.matches)
       drawOverlord(hidden,visible)
       renderer.render(scene,camera)
@@ -1635,7 +1632,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     }
     for(const shot of game.shots){
       if(shot.launch||shot.meleeAt!=null)continue
-      if(shot.laneType&&(drawLaneShots||shot.u.windup===shot))continue
+      if(shot.laneType&&(fx.lane||shot.u.windup===shot))continue
       if(!inSight(game,shot,player.team))continue
       if(shot.laneType){
         const bolt=shot.u.team===player.team?blueShot:redShot

@@ -34,6 +34,9 @@ export async function laneShots(scene,game){
       tangent.set(dx/d,(end-height+4*arc*(1-2*f))/flightDistance,dz/d).normalize()
       if(type==='archer'||type==='ballista'){
         const bolt=bolts.take()
+        // Draw all arrow shafts before the additive trails. Alternating
+        // them would require two Canvas uploads for every flying arrow.
+        bolt.renderOrder=-1
         bolt.position.set(shot.x,y,shot.y)
         bolt.quaternion.setFromUnitVectors(up,tangent)
         bolt.scale.set(length*2,length,length*2)

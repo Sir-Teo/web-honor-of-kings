@@ -15,6 +15,7 @@ async function main(){
       const {garudaEffects}=await import('./garuda-effects.js')
       const {echoEffects}=await import('./echo-effects.js')
       const {halberdEffects}=await import('./halberd-effects.js')
+      const {laneShots}=await import('./lane-shots.js')
       const stage=canvasStage('standard')
       stage.setSize(240,160)
       const camera=new T.OrthographicCamera(-12,12,8,-8,.1,200)
@@ -84,19 +85,31 @@ async function main(){
       g.feathers=[]
       garuda(new Set(),seen,false)
       check('hidden')
+      const lanes=await laneShots(scene,g)
+      for(const laneType of ['archer','ballista','wizard','cannon','siege','vanguard']){
+        g.shots=[0,1].map(team=>({
+          laneType,u:{team},x:team?54:46,y:50,v:p,release:4.9,flightDistance:8
+        }))
+        lanes(seen)
+        check(laneType)
+      }
+      lanes(()=>false)
+      check('offscreen')
       stage.dispose()
       return rows
     })
     console.table(rows)
     for(const r of rows){
       assert.ok(r.identical,r.label)
-      if(['reduced','hidden'].includes(r.label))assert.equal(r.passes,0)
+      if(['reduced','hidden','offscreen'].includes(r.label))assert.equal(r.passes,0)
       else{
         assert.ok(r.left>5&&r.right>5,r.label)
         assert.ok(r.fraction<.45,r.label)
       }
     }
     assert.equal(rows.find(r=>r.label==='opaque then additive').passes,2)
+    for(const label of ['archer','ballista','cannon','siege'])
+      assert.equal(rows.find(r=>r.label===label).passes,2,label)
     assert.deepEqual(errors,[])
   }finally{await browser.close()}
 }

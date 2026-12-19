@@ -22,6 +22,7 @@ import {slamModels} from './lian-po-effects.js'
 import {kaizerEffects} from './kaizer-effects.js'
 import {spearModels} from './spear-effects.js'
 import {flameModels} from './flame-models.js'
+import {laneShots} from './lane-shots.js'
 
 // Each group owns its effect pool for both teams, including mirror matches.
 // Items can inflict freeze or lightning even without a matching hero.
@@ -34,7 +35,7 @@ const groups=[
   ['gao',gaoEffects,153],['dian',dianEffects,129],['halberd',halberdEffects,123],
   ['wukong',wukongEffects,167],['arthur',arthurEffects,166],['slam',slamModels,105],
   ['kaizer',kaizerEffects,193],['spear',spearModels,538],['fire',flameModels,142],
-  ['winter',winterEffects,152],['luban',lubanEffects,112]
+  ['winter',winterEffects,152],['luban',lubanEffects,112],['lane',laneShots]
 ]
 
 export function battleSkills(scene,game,camera,canvas){
@@ -81,6 +82,7 @@ export function battleSkills(scene,game,camera,canvas){
     fx.kaizer?.(hidden,visible)
     fx.spear?.()
     fx.fire?.(hidden,visible)
+    fx.lane?.(visible)
   }
   return {preload,stream,draw,fx}
 }
