@@ -63,6 +63,10 @@ async function run(){
         window.capture=window.freeze=false
       })
       await p.waitForFunction(()=>window.freeze&&!stage.getObjectByName('anqila_qiu01_RM').visible)
+      assert.ok(await p.locator('.spell.s2').evaluate(b=>{
+        const left=parseFloat(b.style.getPropertyValue('--recast'))
+        return left>0&&left<=100&&getComputedStyle(b,'::before').backgroundImage.includes('conic-gradient')
+      }))
       assert.ok(await p.evaluate(()=>{
         const u=game.player
         return u.x===50&&u.y===50&&['anqila_van_01','anqila_van_02'].every(name=>{

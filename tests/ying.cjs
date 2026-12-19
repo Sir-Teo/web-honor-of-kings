@@ -88,6 +88,10 @@ async function main(){
       await ult()
       const mode=hasTouch?'circle':'sweep'
       await p.waitForSelector('.s2.extra img[src$="-'+mode+'.png"]')
+      assert.ok(await p.locator('.spell.s2').evaluate(b=>{
+        const left=parseFloat(b.style.getPropertyValue('--recast'))
+        return left>0&&left<=100&&getComputedStyle(b,'::before').backgroundImage.includes('conic-gradient')
+      }))
       await checkAttack(1,'Peacemaker')
       await ult()
       await p.waitForFunction(name=>window.checkedBurn&&drawTime===game.time&&spearMeshes.some(m=>m.name===name),

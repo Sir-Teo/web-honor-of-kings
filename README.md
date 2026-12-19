@@ -521,7 +521,7 @@ Hold **R** for Hou Yi’s Burning Sun Arrow or **E** for Luban No.7’s Shark Ca
 
 The browser estimates contact from current positions and accounts for Shark Cannon’s close knockback against terrain. A moving target can dodge and a hidden hero can intercept the shot. The preview never changes your attack lock. Run `node tests/global-aim.cjs` to check both skills on desktop and in both phone orientations.
 
-A blue ring fills clockwise around cooling skills, common spells, Recovery, Shadow and active roaming equipment. It uses the duration when the skill was cast. A refund advances the ring immediately, and a free recast hides it while available. The seconds remaining stay visible in the center.
+A blue ring fills clockwise around cooling skills, common spells, Recovery, Shadow and active roaming equipment. It uses the duration when the skill was cast. A refund advances the ring immediately, and a free recast hides it while available. The seconds remaining stay visible in the center. A gold inner ring counts down the time to scatter Garuda’s arrows, stop Angela’s beam or recast Ying’s Starburn. Ying gets a fresh ring when Spin changes to Sweep. This browser cue uses the same match clock as the skills and freezes during pause.
 
 **Settings → Dash direction** follows the [movement skill settings guide](https://min.news/en/game/26a9e10c3cbc56cb9a28912343415fad.html). Enemy target is the default. Choose Movement to steer a tap with the joystick or WASD. With no movement input the normal targeting rules apply. A mouse aim, skill drag or portrait selection takes priority. Targeted leaps, Flash and ground spells keep their own controls.
 

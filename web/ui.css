@@ -525,7 +525,7 @@ dialog:has(.gallery){padding:0;width:min(900px,94vw)}
   .build select{max-width:55%}
 }
 
-#recall.channel::before,.recharging:not(#roam)::before,#roam.recharging span::before{
+.spell.s2.extra::before,#recall.channel::before,.recharging:not(#roam)::before,#roam.recharging span::before{
   content:'';position:absolute;inset:-4px;border-radius:50%;pointer-events:none;
   background:conic-gradient(#96faff var(--progress),#23699766 0);
   mask:radial-gradient(closest-side,transparent calc(100% - 4px),black calc(100% - 3px))
@@ -533,6 +533,10 @@ dialog:has(.gallery){padding:0;width:min(900px,94vw)}
 
 .recharging:not(#roam)::before,#roam.recharging span::before{
   inset:-2px;z-index:1;background:conic-gradient(#9be4ff var(--progress),#263e59b3 0)
+}
+
+.spell.s2.extra::before{
+  inset:-2px;z-index:1;background:conic-gradient(#fff9b0 var(--recast),#583813cc 0)
 }
 
 #summon{

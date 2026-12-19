@@ -1,3 +1,4 @@
+import {recastFraction} from './recast.js'
 import {maxRank,maxLevel} from './skill-order.js'
 import {matchKeys,actionKey,castMode,chargedSkill} from './match-keys.js'
 import {dashGuide} from './dash.js'
@@ -772,7 +773,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     })
     vote.lastElementChild.value=v.failedAt!=null?0:Math.max(0,voteDuration-g.time+v.start)
   }
-  let nextHud=0,endingAt=null
+  let nextHud=0,endingAt=null,lastRecast=0
   function results(skipped=false){
     if(skipped)stopSounds()
     endingAt=null
@@ -877,6 +878,14 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(recapOpen()){
       if(p.hp)resume()
       else dialog.querySelector('.liveRecap header span').textContent=countdown()
+    }
+    // Keep the short Spin window and its transition to Sweep in sync with input.
+    const fraction=recastFraction(p,g.time)
+    if(fraction||lastRecast){
+      if(fraction)skills[2].style.setProperty('--recast',(100*fraction).toFixed(2)+'%')
+      else skills[2].style.removeProperty('--recast')
+      if(!fraction||fraction>lastRecast)nextHud=0
+      lastRecast=fraction
     }
     if(now<nextHud)return
     nextHud=now+100
