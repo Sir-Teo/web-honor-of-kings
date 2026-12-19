@@ -1,4 +1,4 @@
-import {castOverride,chargedSkill} from './match-keys.js'
+import {castOverride,chargedSkill,setCastOverride} from './match-keys.js'
 import {heroes} from './heroes.js'
 import {validMode,wheelPercent,radiusPercent} from './skill-wheel.js'
 
@@ -39,12 +39,7 @@ export function wheelSettings(panel,settings,current,changed){
   const casting=box.querySelector('.heroCasting')
   const slots=[...casting.querySelectorAll('select')]
   slots.forEach((select,i)=>select.onchange=()=>{
-    const id=scope.value
-    const next={...draft.castByHero[id]}
-    if(select.value==='inherit')delete next[i]
-    else next[i]=select.value
-    if(Object.keys(next).length)draft.castByHero[id]=next
-    else delete draft.castByHero[id]
+    setCastOverride(draft,scope.value,i,select.value)
     if(changed){commit();changed('castByHero')}
   })
   const scope=box.querySelector('[name=wheelHero]'),mode=box.querySelector('[name=skillWheel]')

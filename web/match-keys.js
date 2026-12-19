@@ -31,9 +31,27 @@ export function castOverride(settings,id,slot){
   return ['press','release','click'].includes(mode)?mode:'inherit'
 }
 
+export function setCastOverride(settings,id,slot,mode){
+  if(chargedSkill(+id,slot))return
+  const byHero=settings.castByHero??={}
+  const next={...byHero[id]}
+  if(mode==='inherit')delete next[slot]
+  else next[slot]=mode
+  if(Object.keys(next).length)byHero[id]=next
+  else delete byHero[id]
+}
+
 export function castMode(settings,id,slot){
   if(chargedSkill(id,slot))return 'release'
   const local=castOverride(settings,id,slot)
   if(local!=='inherit')return local
   return settings.quickCast?'press':settings.clickCast?'click':'release'
+}
+
+export function castInstructions(settings,id,slot,key){
+  if(chargedSkill(id,slot))return 'Hold '+key+' to charge · Release to dash'
+  const mode=castMode(settings,id,slot)
+  if(mode==='press')return 'Press '+key+' to cast · Shift + '+key+' to aim'
+  if(mode==='click')return 'Press '+key+' to aim · Left-click to cast'
+  return 'Hold '+key+' to aim · Release to cast'
 }

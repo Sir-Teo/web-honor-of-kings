@@ -16,14 +16,29 @@ async function run(){
     assert.ok(await p.isDisabled(slot(1)))
     await p.selectOption(scope,'166')
     await p.selectOption(slot(0),'press')
-    await p.selectOption(slot(1),'click')
+    await p.selectOption(slot(1),'press')
     await p.selectOption(slot(3),'release')
     await p.selectOption(scope,'142')
     assert.equal(await p.inputValue(slot(0)),'inherit')
     await p.click('form.settings .gold')
     await p.reload()
-    assert.deepEqual(await saved(),{166:{0:'press',1:'click',3:'release'}})
+    assert.deepEqual(await saved(),{166:{0:'press',1:'press',3:'release'}})
     await p.click('#play')
+    const inspect=async name=>{
+      await p.click('.roster button:has-text("'+name+'")')
+      await p.keyboard.press('e')
+      await p.keyboard.press('d')
+      await p.waitForSelector('.castOptions')
+    }
+    await inspect('Ying')
+    assert.match(await p.innerText('.castOptions'),/Hold E to charge/)
+    assert.equal(await p.locator('.castOptions button').count(),0)
+    await p.keyboard.press('Escape')
+    await inspect('Arthur')
+    assert.equal(await p.getAttribute('[data-cast="press"]','aria-pressed'),'true')
+    await p.click('[data-cast="click"]')
+    assert.deepEqual(await saved(),{166:{0:'press',1:'click',3:'release'}})
+    await p.keyboard.press('Escape')
     await p.evaluate(async()=>{
       const {Match}=await import('./game.js'),tick=Match.prototype.tick
       Match.prototype.tick=function(dt){

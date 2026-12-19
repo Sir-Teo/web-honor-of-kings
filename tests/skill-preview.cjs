@@ -12,6 +12,12 @@ async function main(){
       p.setDefaultTimeout(7000)
       const press=s=>hasTouch?p.tap(s):p.click(s)
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      if(!hasTouch){
+        await p.evaluate(()=>localStorage.setItem('hok.preferences',JSON.stringify({
+          keyboard:'azerty',quickCast:true,keyLayouts:{azerty:'ZASDCERGFHWQ'}
+        })))
+        await p.reload()
+      }
       await press(library?'#heroes':'#play')
       await press('.roster button:has-text("Angela")')
       await press('.skills button:nth-child(3)')
@@ -19,6 +25,26 @@ async function main(){
       else await p.keyboard.press('d')
       const text=()=>p.innerText('.rankScroll')
       assert.match(await text(),/159 per strike/)
+      if(hasTouch)assert.equal(await p.locator('.castOptions').count(),0)
+      else{
+        await p.keyboard.press('q')
+        assert.match(await text(),/Press C to cast/)
+        await p.setViewportSize({width:360,height:640})
+        assert.ok(await p.locator('.rankScroll').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/casting-narrow.jpg'})
+        await press('[data-cast="release"]')
+        assert.match(await text(),/Hold C to aim/)
+        await p.setViewportSize({width,height})
+        await p.keyboard.press('r')
+        assert.match(await text(),/Press R to cast/)
+        await press('[data-cast="click"]')
+        assert.match(await text(),/Left-click to cast/)
+        await p.keyboard.press('q')
+        assert.equal(await p.getAttribute('[data-cast="release"]','aria-pressed'),'true')
+        await press('[data-cast="inherit"]')
+        await p.keyboard.press('r')
+        assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage['hok.preferences']).castByHero),{142:{2:'click'}})
+      }
       await press('.skillPreview label')
       assert.match(await text(),/150 per strike/)
       if(hasTouch)await press('.skillPreview nav button:nth-child(2)')
@@ -45,6 +71,7 @@ async function main(){
       assert.equal(await firstLevel(),'1')
       assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('hok.preferences')).orders[142][0]),1)
       await press('.skillPreview nav button:last-child')
+      assert.equal(await p.locator('.castOptions').count(),0)
       assert.match(await text(),/Flame Incantation/)
       assert.deepEqual(await p.locator('.passiveLevels tbody th').allTextContents(),['1','8','15'])
       assert.match(await text(),/\+10 damage per Burning stack/)

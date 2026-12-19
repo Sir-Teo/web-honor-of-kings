@@ -1,7 +1,7 @@
 import {equippedSpell} from './common.js'
 import {shadowInfo} from './gao.js'
 import {skillSummary,upgradeSummary,commonSummary,shadowSummary} from './skill-details.js'
-import {castMode,chargedSkill} from './match-keys.js'
+import {castInstructions} from './match-keys.js'
 import {passives} from './passives.js'
 import {passiveDetails} from './passive-details.js'
 
@@ -10,11 +10,7 @@ function instructions(g,i,key){
   if(i==='passive')return 'Hold left click or Space to attack · Shift + Space for heroes only'
   if(i==='shadow')return 'Press '+key+' to hide'
   if(i===3&&g.player.common==='teleport')return 'Press '+key+(g.player.teleport?' to cancel':' to select a destination')
-  if(chargedSkill(id,i))return 'Hold '+key+' to charge · Release to dash'
-  const mode=castMode(g.settings,id,i)
-  if(mode==='press')return 'Press '+key+' to cast · Shift + '+key+' to aim'
-  if(mode==='click')return 'Press '+key+' to aim · Left-click to cast'
-  return 'Hold '+key+' to aim · Release to cast'
+  return castInstructions(g.settings,id,i,key)
 }
 
 function tipDetails(g,i,button){

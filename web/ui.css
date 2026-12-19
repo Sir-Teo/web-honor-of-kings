@@ -1784,6 +1784,19 @@ dialog:has(.skillPreview){padding:0;width:min(620px,96vw);max-height:96dvh;overf
 .rankScroll h2{color:var(--gold);font-size:1.26em;margin:0 0 .35em}
 .rankScroll h2 small{font:normal .73em HoK;margin-left:.75em;white-space:nowrap}
 .rankScroll p{font-size:.96em;line-height:1.4;color:#e0efff}
+.castOptions{font-size:.9em;color:var(--pale)}
+.castOptions>div{display:flex;align-items:center;flex-wrap:wrap;gap:.3em}
+.castOptions b{margin-right:auto;color:#f3f6ff;white-space:nowrap}
+.castOptions kbd{font:inherit;color:var(--gold);border:1px solid #d6bb7f99;padding:.05em .32em;margin-left:.2em}
+.castOptions button{flex:1 0 auto;max-width:7em;padding:.36em .45em;background:#142e4c;border:1px solid #607da3}
+.castOptions button[aria-pressed=true]{background:#3d4450;color:var(--gold);border-color:var(--gold)}
+.castOptions button:is(:hover,:focus-visible){box-shadow:inset 0 0 .8em #86c9ff66}
+.castOptions output{display:block;margin-top:.45em}
+@media(max-width:500px){
+  .castOptions>div{display:grid;grid-template-columns:1fr 1fr}
+  .castOptions b{grid-column:1/-1;margin-bottom:.25em}
+  .castOptions button{max-width:none}
+}
 .rankScroll table{border-spacing:0;width:100%;margin:.85em 0;text-align:center}
 .rankScroll th,.rankScroll td{border-bottom:1px solid #a7c8ef24;padding:.63em .44em}
 .rankScroll thead{position:sticky;top:-1.2em;background:#274466;color:var(--pale)}
