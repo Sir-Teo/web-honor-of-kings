@@ -12,7 +12,7 @@ async function main(){
       const press=s=>hasTouch?p.tap(s):p.click(s)
       const open=()=>hasTouch?press('#heroStats'):p.keyboard.press('s')
       const close=()=>press('[aria-label="Close attributes"]')
-      const selector='.comparePicker select'
+      const selector='#compareHero'
       const hp=()=>p.locator('.attributes tbody tr').filter({hasText:'Max HP'}).locator('td').allTextContents()
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       // Save a custom page for both heroes. Only the player brings it into a match.
@@ -79,6 +79,26 @@ async function main(){
       })))
       await press('.maxLevel')
       assert.ok((await hp()).every((n,i)=>+n>+initial[i]))
+      const unequipped=await hp()
+      await p.selectOption('#gearCount','3')
+      assert.equal(await p.locator('.gearPair img').count(),6)
+      await p.selectOption('#gearCount','6')
+      assert.equal(await p.locator('.gearPair img').count(),12)
+      assert.ok((await hp()).every((n,i)=>+n>+unequipped[i]))
+      await p.waitForFunction(()=>[...document.querySelectorAll('.gearPair img')].every(i=>i.naturalWidth))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/gearstats'+width+'.jpg'})
+      await press('#compareSkills')
+      await skill('2')
+      assert.match((await pair())[1],/12s.*501 per strike/s)
+      assert.ok(await p.evaluate(()=>['.attributes','.gearPair','.matchupSkills','.comparePicker'].every(s=>{
+        const el=document.querySelector(s)
+        return el.scrollWidth<=el.clientWidth+1&&el.clientHeight>=30
+      })))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/gearskills'+width+'.jpg'})
+      await p.selectOption('#gearCount','0')
+      assert.match((await pair())[1],/20s.*239 per strike/s)
+      await press('#compareSkills')
+      assert.deepEqual(await hp(),unequipped)
       const ally=await p.locator('optgroup[label=Allies] option').first().getAttribute('value')
       await p.selectOption(selector,ally)
       assert.equal(await p.inputValue('#heroLevel'),'15')

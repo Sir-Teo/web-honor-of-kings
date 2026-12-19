@@ -52,7 +52,7 @@ async function main(){
       assert.deepEqual(await row('Physical defense'),['360','+23','383'])
       assert.ok(await p.locator('.attributeScroll').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
       await snap('panel')
-      const compare='.comparePicker select'
+      const compare='#compareHero'
       assert.equal(await p.locator(compare+' option').count(),21)
       await p.selectOption(compare,'166')
       assert.deepEqual(await row('Max HP'),['7258','8065'])
@@ -83,7 +83,7 @@ async function main(){
             document.querySelector('#heroStats').click()
             document.querySelector('.maxLevel').click()
             const values=Object.fromEntries([...document.querySelectorAll('.attributes tbody tr')].map(r=>[r.cells[0].textContent,parseFloat(r.cells[3].textContent)]))
-            const selector=document.querySelector('.comparePicker select')
+            const selector=document.querySelector('#compareHero')
             selector.selectedIndex=1
             selector.dispatchEvent(new Event('change'))
             for(const r of document.querySelectorAll('.attributes tbody tr')){

@@ -1787,3 +1787,24 @@ dialog:has(.actionPicker){padding:0;width:min(480px,94vw)}
  .attributes.showSkills .comparePicker{padding:0 .6em 0 0;gap:.4em}
  .attributes.showSkills .comparePicker label{display:none}
 }
+
+.comparePicker #gearCount{flex:0 0 6em}
+.attributes.showGear .proficiencyTrack{display:none}
+.gearPair:not([hidden]){display:flex;grid-column:1/-1;justify-content:center;gap:.6em;padding:.35em .6em .6em;background:#061a30}
+.gearPair>div{min-width:0;text-align:center;width:50%}
+.gearPair strong{display:block;font-size:.88em;color:#afeaff}
+.gearPair>div+div strong{color:#ffdfa2}
+.gearPair>div>div{display:flex;justify-content:center;gap:2%;margin-top:.3em}
+.gearPair img{width:15%;max-width:2.4em;aspect-ratio:1;border-radius:50%}
+@media(max-width:520px){
+ .comparePicker label{display:none}
+ .comparePicker{gap:.3em}
+ .gearPair strong{font-size:.81em}
+}
+@media(max-height:450px){
+ .gearPair:not([hidden]){min-height:32px;padding:.2em .6em}
+ .gearPair>div{display:flex;align-items:center;justify-content:center;gap:.5em}
+ .gearPair>div>div{width:45%;margin:0}
+ .gearPair img{max-width:1.65em}
+ .attributes.showSkills.showGear{grid-template-rows:auto auto auto minmax(0,1fr)}
+}

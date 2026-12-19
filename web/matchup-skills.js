@@ -1,11 +1,11 @@
 import {skillIcon} from './heroes.js'
 import {passiveIcon,passives} from './passives.js'
-import {levelSkills} from './skill-preview.js'
-import {commonSkills,selectedSpell} from './common.js'
-import {spellFor} from './loadouts.js'
+import {plannedSkills} from './skill-preview.js'
+import {commonSkills} from './common.js'
 import {shadowInfo} from './gao.js'
 
-function describe(h,slot,settings,level,spell){
+function describe(unit,slot){
+  const {hero:h,common:spell}=unit
   if(slot==='passive'){
     const [name,text]=passives[h.id]
     return {icon:passiveIcon(h),name,text,info:'Passive'}
@@ -14,7 +14,7 @@ function describe(h,slot,settings,level,spell){
     const {name,description:text,cd}=commonSkills[spell]
     return {icon:`<img src="assets/skills/common-${spell}.png" alt="">`,name,text,info:cd+'s cooldown'}
   }
-  const i=Number(slot),row=levelSkills(h,settings,level)[i]
+  const i=Number(slot),row=plannedSkills(unit)[i]
   if(!row)return {name:'No fourth skill'}
   const [name,,text]=i===3?['Shadow',0,shadowInfo]:h.skills[i]
   const cost=h.cost[i]? ' · '+h.cost[i]+' MP':''
@@ -22,22 +22,22 @@ function describe(h,slot,settings,level,spell){
   return {icon:skillIcon(h,i),name,text,info,effect:row.details.join(' · '),locked:!row.rank}
 }
 
-export function matchupSkills(panel,hero,settings,draft){
+export function matchupSkills(panel,draft){
   const list=panel.querySelector('.skillPair'),nav=panel.querySelector('nav')
   let slot='0'
   const buttons=[...nav.children]
-  let rival,level
+  let units
   function draw(){
-    const fourth=hero.id===153||rival?.id===153
+    const fourth=units.some(u=>u.hero.id===153)
     if(slot==='3'&&!fourth)slot='2'
     for(const b of buttons){
       b.hidden=b.value==='3'&&!fourth
       b.setAttribute('aria-pressed',String(slot===b.value))
     }
-    list.innerHTML=[hero,rival].filter(Boolean).map((h,i)=>{
+    list.innerHTML=units.map((unit,i)=>{
+      const h=unit.hero
       const bot=i&&draft
-      const spell=bot?selectedSpell(h,draft.botSpells):draft?draft.playerSpell:spellFor(h,settings)
-      const {icon,name,text,info,effect,locked}=describe(h,slot,bot?{}:settings,level,spell)
+      const {icon,name,text,info,effect,locked}=describe(unit,slot)
       const side=!i?'You':bot&&draft.teams[1].includes(h)?'Enemy':'Ally'
       return `<article class="${locked?'locked':''}">
         <strong>${draft?side+' · ':''}${h.name}</strong>
@@ -60,5 +60,5 @@ export function matchupSkills(panel,hero,settings,draft){
     const b=choices[(index+choices.length)%choices.length]
     b.click();b.focus()
   }
-  return (other,lv)=>{rival=other;level=lv;draw()}
+  return pair=>{units=pair;draw()}
 }
