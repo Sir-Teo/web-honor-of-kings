@@ -202,6 +202,8 @@ def export_field():
     # 3011000 and 3053700 card portraits, matched to their square icons.
     texture('110-card.png','7d5f0dee8f1a71c3',180,280)
     texture('537-card.png','4a3302d4584aeb4b',180,280)
+    # Starry portrait backdrop from the 180 x 280 ETC2 streams.
+    texture('lineup-sky.png','82ad7a7a1054e02a',180,280)
     # HeroJob banners. The unlabelled ETC2 streams were paired visually.
     for role,key in {
         'fighter':'2de6f2e85fb17063','mage':'ce6f99cedc31c19b','marksman':'56a7a3064467818d',
