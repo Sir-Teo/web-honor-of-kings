@@ -1,4 +1,4 @@
-"""Luban No.7's grenade and Air Support shell from the LOD3 spell prefabs."""
+"""Luban No.7's grenade, Shark Cannon effects and Air Support shell from the LOD3 spell prefabs."""
 from effect_mesh import effect_mesh
 from export import source,out,json,Image,texture2ddecoder,texture
 
@@ -6,6 +6,10 @@ def export_luban():
     models={}
     for kind,prefab,mesh,material,tex in [
         ('grenade','9fa26c9fed1b9ba2','d79c943ba50f55b2','55b38f9027374a46','3a4ee2ff28918c00'),
+        ('jet','4a187f2a984759b5','43cb2d893198a27d','11c018b8e3c86911','96e7518a845a68c7'),
+        ('ray','4a187f2a984759b5','19658010aba59617','94e394c486309099','2bc74fc419352501'),
+        ('streak','d6726578446c0445','b940c49acbecb159','3f37bf6f8dff550b','c7e51d81b5a19542'),
+        ('impact','f15213f683d606e1','b8811d24eaef24bc','d8c629d8cadc3a69','aa2b10c938779987'),
         ('air','002759e292f5a8e1','34e6bcf826cab1b8','90fb2b08c26dc5b3','0a8f22ee98d561a3')
     ]:
         models[kind]=effect_mesh('luban/'+kind,prefab,mesh,material,tex)

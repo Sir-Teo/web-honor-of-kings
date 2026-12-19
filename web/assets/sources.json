@@ -3255,6 +3255,70 @@
     "key": "9fa26c9fed1b9ba2",
     "sha256": "947634e75c648fb4208cf93aa63354a935378629cf067a974d7aae35f7f21eb0"
   },
+  "luban/jet/Mesh": {
+    "key": "43cb2d893198a27d",
+    "sha256": "21cd4af4f88acf5ba90fc10aa145c1b7a97e68d4c319a408924cb59c17ec125b"
+  },
+  "luban/jet/Material": {
+    "key": "11c018b8e3c86911",
+    "sha256": "4b5e4d8090d4b2fc769f468e56a3f8c4df8a6c7013e06977c7fd0558313767b7"
+  },
+  "luban/jet/Texture2D": {
+    "key": "96e7518a845a68c7",
+    "sha256": "f09566297af1407dd815a007f9bcf169c4ed8285c5ae1c4ae55f682e42d800ce"
+  },
+  "luban/jet/prefab": {
+    "key": "4a187f2a984759b5",
+    "sha256": "79ead1be441de8ad5362ed56094fc74746247740ce1c32d945e00dbd8067c2c5"
+  },
+  "luban/ray/Mesh": {
+    "key": "19658010aba59617",
+    "sha256": "b35590096aa9177305180a18d7b58fcafa38b1ef9cf999ffd3f0d4984f32f4d6"
+  },
+  "luban/ray/Material": {
+    "key": "94e394c486309099",
+    "sha256": "b7961d24d24f10fdc5516493546717096bc72b1c9bfa3aaabc608d2c7260ed91"
+  },
+  "luban/ray/Texture2D": {
+    "key": "2bc74fc419352501",
+    "sha256": "a0c9813c75a632310ed46940def8f13dc638db992b14dcb29fdb83e859c24f26"
+  },
+  "luban/ray/prefab": {
+    "key": "4a187f2a984759b5",
+    "sha256": "79ead1be441de8ad5362ed56094fc74746247740ce1c32d945e00dbd8067c2c5"
+  },
+  "luban/streak/Mesh": {
+    "key": "b940c49acbecb159",
+    "sha256": "8cfad513881ec77a1cd043ab7be35f9a6ae05e96223fca6e8adabd1f51f1d7cc"
+  },
+  "luban/streak/Material": {
+    "key": "3f37bf6f8dff550b",
+    "sha256": "36660d1e92a8b1189e51fe1513110dbbec3978c1ea7b4a823a21731518901a59"
+  },
+  "luban/streak/Texture2D": {
+    "key": "c7e51d81b5a19542",
+    "sha256": "0a35d3c3d1b943faf774aa4543796fe7d1e36f10cac1716ed87a8e8157371029"
+  },
+  "luban/streak/prefab": {
+    "key": "d6726578446c0445",
+    "sha256": "ce081f4f19bc3616de27d0eb85b1b41a5654f7bf471197a999662cf95dfd2ce6"
+  },
+  "luban/impact/Mesh": {
+    "key": "b8811d24eaef24bc",
+    "sha256": "d6291f10494a3af644d12e04438685183a5cc5d352dd19988d7149e6abef70e9"
+  },
+  "luban/impact/Material": {
+    "key": "d8c629d8cadc3a69",
+    "sha256": "3cb274dda3e7dcad19b68c721e109e61b91417ffd5925cef4225a9c7207eae86"
+  },
+  "luban/impact/Texture2D": {
+    "key": "aa2b10c938779987",
+    "sha256": "f4902587d522ab2bb827260f386a0c11a012ee53b3525a1eac9f2e4109b0053d"
+  },
+  "luban/impact/prefab": {
+    "key": "f15213f683d606e1",
+    "sha256": "bed39fd55ffd64923c4c8d26998f5f3454886d02a89e4052d66d424d7e24c633"
+  },
   "luban/air/Mesh": {
     "key": "34e6bcf826cab1b8",
     "sha256": "da5678922c3c232cad63a53359292ac084fa5c73e01ada5a44b3e771f5ace22d"
