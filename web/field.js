@@ -1,3 +1,4 @@
+import {updateDefeat} from './golem-death.js'
 import {golemBuffs} from './golem-buffs.js'
 import {globalImpact} from './global-aim.js'
 import {targetMarker,targetRings} from './target-rings.js'
@@ -622,6 +623,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           const [name,age,once]=pose
           m.position.set(point.x,u===game.sprite&&u.hp?2.45:.08,point.y)
           if(u.hp)m.position.y+=elevation(u,t)
+          if(m.defeatEffect)updateDefeat(m,name==='Dead'?age:null,reduced.matches)
           if(holdSurface(m,u,t,surfaces))continue
           m.rotation.y=Math.atan2(u.face.x,u.face.y)
           m.last=name

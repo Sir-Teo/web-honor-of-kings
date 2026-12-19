@@ -278,3 +278,25 @@ test('Tempest Dragon glow and smoke retain their APK bindings, transparency and 
   }
   assert.deepEqual(layers[1].stormEffect.speed,[7,0,3,0])
 })
+
+test('both golem defeat skins follow the battle rig and retain separate material curves',()=>{
+  const sources=asset('sources')
+  for(const [id,bones,end,speed] of [['azure',37,1.13,[-3,1]],['crimson',39,.86,[3,0]]]){
+    const layer=asset(id+'-defeat'),clip=asset(id+'-dead')
+    assert.equal(layer.bones.length,bones)
+    for(const suffix of ['', '-detail']){
+      const {nodes}=asset(id+suffix)
+      assert.ok(layer.bones.every(key=>nodes[key]))
+    }
+    for(const key of ['prefab','Mesh','Material'])assert.ok(sources[id+'-defeat/'+key].sha256)
+    const effect=layer.defeat
+    assert.equal(effect.rate,clip.rate)
+    assert.equal(effect.fade.length,clip.rows.length)
+    assert.equal(effect.threshold.length,clip.rows.length)
+    assert.equal(effect.threshold[0],-.31)
+    assert.ok(Math.abs(effect.threshold.at(-1)-end)<.001)
+    assert.equal(effect.fade[0],1)
+    assert.equal(effect.fade.at(-1),0)
+    assert.deepEqual(effect.speed,speed)
+  }
+})

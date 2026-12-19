@@ -24,7 +24,7 @@ function shade(shader){
 export function lightBody(body,quality){
   if(quality==='eco')return
   body.traverse(part=>{
-    if(!part.isMesh||part.stormEffect)return
+    if(!part.isMesh||part.stormEffect||part.defeatLayer)return
     part.castShadow=true
     if(!part.isSkinnedMesh)return
     if(!part.geometry.attributes.normal)part.geometry.computeVertexNormals()

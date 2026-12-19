@@ -43,6 +43,11 @@ async function run(){
         assert.equal(await p.evaluate(()=>models.get(monster).visible?models.get(monster).last:null),expected)
         if(label&&process.env.CAPTURE)await p.screenshot({path:'.work/monster-'+label+width+'.jpg'})
       }
+      const golemLayer=()=>p.evaluate(()=>{
+        const {mesh,body}=models.get(monster).defeatEffect
+        return {active:mesh.visible,shadow:mesh.castShadow,visible:body.visible,fade:body.material.opacity,
+          threshold:mesh.material.dissolve.value.x,offset:mesh.material.alphaMap.offset.toArray()}
+      })
       for(const [id,at,exit] of [['azure',30,'Dead'],['crimson',50,'Dead'],['lizard',70,'Dead'],['overlord',240,'Dead'],['tyrant',260,'Leave']]){
         await p.evaluate(([id,at])=>{
           window.monster=game.units.find(u=>u.buff===id)
@@ -98,6 +103,24 @@ async function run(){
         await p.evaluate(at=>{game.time=at+5;game.hurt(game.player,monster,1e6)},at)
         await check(at+6,exit,id+'-exit')
         assert.equal(await p.evaluate(()=>game.canFocus(monster)),false)
+        if(id==='azure'||id==='crimson'){
+          const first=await golemLayer()
+          assert.ok(first.active&&first.visible&&!first.shadow)
+          assert.equal(first.fade,1)
+          assert.equal(first.threshold,-.31)
+          await check(at+7,'Dead',id+'-dissolve')
+          const middle=await golemLayer()
+          assert.ok(middle.fade>0&&middle.fade<1&&middle.threshold>0)
+          assert.notDeepEqual(middle.offset,first.offset)
+          await check(at+8.1,'Dead')
+          const end=await golemLayer()
+          assert.ok(!end.active&&!end.visible)
+          await p.evaluate(at=>monster.deadUntil=at+11,at)
+          await check(at+10.5,'Born')
+          const reset=await golemLayer()
+          assert.ok(!reset.active&&reset.visible&&reset.fade===1)
+          await p.evaluate(()=>monster.deadUntil=Infinity)
+        }
         await check(at+12,null)
       }
       await p.evaluate(()=>{

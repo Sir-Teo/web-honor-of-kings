@@ -1,5 +1,6 @@
 import * as T from './lib/three.module.min.js'
 
+import {loadDefeat,defeatMaterial} from './golem-death.js'
 import {loadStormMaps,stormMaterial} from './storm-effects.js'
 
 const cache = new Map()
@@ -44,6 +45,10 @@ export async function bodyFactory(id,detail=false) {
         part.texture=await loader.loadAsync('./assets/'+part.diffuse)
         part.texture.colorSpace=T.SRGBColorSpace
       }))
+      if(id==='azure'||id==='crimson'){
+        const layer=await loadDefeat(id,loader).catch(()=>null)
+        if(layer)data.parts.push(layer)
+      }
       return data
     }),
     new T.TextureLoader().loadAsync('./assets/'+(model==='falcon-detail'?model:id)+'-body.png'),
@@ -81,9 +86,16 @@ export function instantiate(nodes,parts,map,suit,wings){
     g.setIndex(part.index)
     const armored=suit&&part.name.includes('_Suit_')
     const wing=wings&&part.name.includes("_Wing")
-    const material=part.stormEffect?stormMaterial(group,g,part):
+    const material=part.defeat?defeatMaterial(part):part.stormEffect?stormMaterial(group,g,part):
       new T.MeshBasicMaterial({map:part.texture||(wing?wings:armored?suit:map),side:T.DoubleSide})
     const mesh=new T.SkinnedMesh(g,material)
+    if(part.defeat){
+      mesh.name=part.name
+      mesh.visible=false
+      mesh.renderOrder=1
+      mesh.defeatLayer=true
+      group.defeatEffect={mesh,clip:part.defeat,body:group.children.find(c=>c.isSkinnedMesh)}
+    }
     if(part.stormEffect){
       mesh.name=part.name
       mesh.stormEffect=true
@@ -178,7 +190,7 @@ export function fadeBody(model,opacity){
   // A preview can also contain a second rig and additive skill meshes.
   // Fade only the skins belonging to this actor.
   model.children.forEach(part=>{
-    if(!part.isSkinnedMesh||part.stormEffect)return
+    if(!part.isSkinnedMesh||part.stormEffect||part.defeatLayer)return
     const m=part.material
     if(m.transparent!==(opacity<1)){
       m.transparent=opacity<1
