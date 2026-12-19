@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
@@ -115,4 +116,20 @@ test('spinning bots make space, hold the outer band and dash to catch a fleeing 
   g.bot(u,.04)
   assert.equal(u.hammerDash.duration,.4)
   assert.ok(u.hurricane)
+})
+
+test('Wuyan has seven drawable meshes with complete APK references',()=>{
+  const load=name=>JSON.parse(readFileSync(new URL('../web/assets/'+name+'.json',import.meta.url)))
+  const parts=load('wuyan'),sources=load('sources')
+  assert.equal(new Set(Object.values(parts).map(m=>m.name)).size,7)
+  for(const key of ['dash','rim','warning','shock','ground','sweep','head']){
+    const {position,uv,index}=parts[key],count=position.length/3
+    assert.equal(uv.length,2*count)
+    assert.ok(position.every(Number.isFinite)&&uv.every(Number.isFinite))
+    assert.ok(index.length>0&&index.length%3===0)
+    assert.ok(index.every(i=>Number.isInteger(i)&&i>=0&&i<count))
+    for(const type of ['prefab','Material','Mesh','Texture2D']){
+      assert.match(sources['wuyan/'+key+'/'+type].sha256,/^[a-f0-9]{64}$/)
+    }
+  }
 })

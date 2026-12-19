@@ -19,19 +19,20 @@ export function hammerEffects(ctx){
     ctx.drawImage(rocks,(i%2)*64,(i>>1&1)*64,64,64,-r,-r,r*2,r*2)
     ctx.restore()
   }
-  function hero(u,t,screen,s,aspect,ring){
+  function hero(u,t,screen,s,aspect,ring,layered,reduced){
     if(u.quake){
       const [x,y]=screen(u.quake.center)
       const a=(t-u.quake.start)/.7
       ring(x,y,3.5*s,'#ffa75cab',1.5)
-      glow(x,y,1.8*s,aspect,.45+.55*a)
+      glow(x,y,1.8*s,aspect,layered?.18:.45+.55*a)
     }
     const spin=u.hurricane
     if(!spin)return
     const [x,y]=screen(u)
     const phase=(t-spin.start)*Math.PI*5+Math.atan2(spin.face.x,spin.face.y)
-    glow(x,y,5*s,aspect,.6)
+    glow(x,y,5*s,aspect,layered?.16:.6)
     ring(x,y,3*s,'#ffdb926e',1.5)
+    if(reduced)return
     // Prop1 passes forward at frames 0, 12, 24, ... of Spell3.
     for(let n=0;n<12;n++){
       const angle=phase-n*.17,r=(2.6+n*.18)*s

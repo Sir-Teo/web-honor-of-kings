@@ -124,7 +124,7 @@ All 21 heroes have previews for their three active skills. In Hero Selection or 
 | Lian Po | Tremor Slam’s three impacts follow the gauntlets. |
 | Garuda | Tap Wings of Judgment or press R again between 0.35 and 5 seconds to scatter the remaining arrows. |
 | Devara | Millennium Echo changes his form after 1.5 seconds. Try the first two skills again while transformed. |
-| Wuyan | Rock fragments follow the hammer swings. |
+| Wuyan | A dash trail, slam warning, shock wave and rotating hammer arc follow the cast. |
 | Luban No.7 | Watch the grenade arc and the shells fall during Air Support. The rocket uses the volley texture. |
 
 Run `node tests/stage-effects.cjs` to check all 63 previews, both recast controls and passive resets in desktop, portrait and landscape Chrome layouts.
@@ -158,6 +158,8 @@ Kaizer’s two Blade Tempest swings and Invincible Warrior use six meshes from t
 Hold E or R and aim with the mouse, or drag the corresponding skill on touch. Cyan rings highlight visible targets and gold rings mark exposed structures. Robo Smash checks the cone again at contact, so an enemy can still escape. The browser uses six meshes from the APK’s LiuChan skill prefabs. Their texture assignments, rotation, scale and fades approximate the original effects using other textures from the same APK.
 
 Select Overcharge in the draft to preview the APK's activation, charged idle, run and jumping attack clips. The two hand tracks meet on frame 14 of Robo Smash and reach the ground on frame 20 of the jumping attack at 30 fps. The four-second attack window, speed decay curve, cone angle and impact area are estimates. The spin animation is fitted to three seconds. Run `node tests/liu-shan.cjs` to verify the preview bounds, attack timing and combo with keyboard and touch controls.
+
+Wuyan uses seven effect meshes from 12.1.1.10 in the WebGL viewer and battlefield. The browser scales them to the playable ranges and uses other APK textures for glow and streaks, with additive blending to approximate the original materials. Reduced motion keeps the battlefield arc stationary and omits the orbiting rocks. The canvas fallback retains the impact sprites and ground markers.
 
 [Wuyan’s skill tables](https://hub-game.com/hok/en/heroes/zhong-wuyan) provide shield scaling, cooldowns, movement bonuses and physical damage. The APK’s `Spell3_1` loop covers two turns in 25 frames. The browser fits it to two damage pulses while moving or dashing and keeps the original spin clock when movement stops. After the eighth pulse the hammer returns to rest using the APK’s Spell3_2 recovery. During Hurricane Hammer, steer with the joystick or WASD to keep targets between the two rings for 50% more damage. Storm and Stress can dash during the spin. The attack button lights up when the enhanced attack is available. In Pause, Skills shows current damage and Stats shows the passive and spin shields.
 

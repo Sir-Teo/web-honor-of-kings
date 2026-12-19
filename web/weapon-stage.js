@@ -1,3 +1,4 @@
+import {wuyanPools,spinLayers} from './wuyan-effects.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {slamPools} from './lian-po-effects.js'
@@ -49,7 +50,13 @@ async function sprites(body,sheet,entries){
 
 export const weaponPools={
   105:slamPools,538:spearPools,
-  117:b=>sprites(b,null,[['impact','hammer-impact'],['rock','hammer-rocks',{side:2,frames:[0,1,2,3]}]]),
+  117:async b=>{
+    const [base,layers]=await Promise.all([
+      sprites(b,null,[['impact','hammer-impact'],['rock','hammer-rocks',{side:2,frames:[0,1,2,3]}]]),
+      wuyanPools(b)
+    ])
+    return {...base,...layers}
+  },
   112:b=>sprites(b,'luban-projectiles',[['grenade','luban-grenade'],['air','luban-air'],['glow','luban-glow'],
     ['rocket','volley',{side:4,frames:[6,7,8,9,10],additive:true}]]),
   537:b=>sprites(b,null,[['ringFx','thunder-ring'],['flash','thunder-flash'],['core','thunder-core']]),
@@ -122,11 +129,20 @@ function spear(place,slot,t,remaining,recast){
 function hammer(place,slot,t){
   const age=t-(slot===1?21/30:0),spin=slot===2
   if(age<0){
+    place('warning',0,.08,.82,8.6,.85,-1.32)
+    place('rim',0,.09,.82,12,.54,-1.32)
     place('impact',0,.08,.82,2.3,.62+age*.55,-1.32)
     return
   }
   const k=fade(age,spin?3.2:.48)
   if(!k)return
+  if(spin){
+    spinLayers((name,y,size,alpha,yaw)=>place(name,0,.08+y*.34,0,size*.34,alpha,-1.5,yaw),t*5*Math.PI,k)
+  }else if(slot===0){
+    place('dash',0,.7,.15,9,k,0,Math.PI)
+  }else{
+    place('shock',0,.19,.82,1+age*4,k,-1.31)
+  }
   place('impact',0,.16,spin?0:.82,spin?3.2:1+age*5,k,-1.31)
   for(let i=0;i<12;i++){
     const a=spin?t*5*Math.PI-i*.17:i*2.4

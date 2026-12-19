@@ -1,3 +1,4 @@
+import {wuyanEffects} from './wuyan-effects.js'
 import {lineupStage} from './lineup.js'
 import {yuEffects} from './yu-effects.js'
 import {mechEffects} from './mech-effects.js'
@@ -104,7 +105,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
   const [map,{drawHealth,bar,drawBadge},arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game,reduced),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText()])
-  let renderer,drawShields,drawSanctuary,drawPortal,drawBuffs,drawArea,drawHealing,drawSmite,drawYu,drawMech,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
+  let renderer,drawShields,drawSanctuary,drawPortal,drawBuffs,drawArea,drawHealing,drawSmite,drawYu,drawMech,drawHammer,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const drawFlash=game.heroes.some(u=>u.common==='flash')&&await flashEffects(ctx)
@@ -202,6 +203,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       active.some(h=>h.id===110)&&garudaEffects(scene,game).then(draw=>drawGaruda=draw),
       active.some(h=>h.id===169)&&bowEffects(scene,game).then(draw=>drawBow=draw),
       active.some(h=>h.id===174)&&yuEffects(scene,game).then(draw=>drawYu=draw),
+      active.some(h=>h.id===117)&&wuyanEffects(scene,game).then(draw=>drawHammer=draw),
       active.some(h=>h.id===114)&&mechEffects(scene,game).then(draw=>drawMech=draw),
       active.some(h=>h.id===106)&&qiaoEffects(scene,game).then(draw=>drawQiao=draw),
       active.some(h=>h.id===109)&&dajiSpells(scene,game,camera).then(draw=>drawDaji=draw),
@@ -764,6 +766,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       drawGaruda?.(hidden,visible)
       drawOverlord(hidden,visible)
       drawYu?.(hidden,visible)
+      drawHammer?.(hidden,visible,reduced.matches)
       drawMech?.(hidden,visible)
       drawQiao?.(hidden,visible)
       drawDaji?.(hidden,visible)
@@ -856,7 +859,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     if(slam)slam(screen,s,aspect)
     spear?.(game,screen,s,aspect)
     if(hammer){
-      for(const u of game.heroes)if((u.quake||u.hurricane)&&!hidden.has(u))hammer.hero(u,t,screen,s,aspect,ring)
+      for(const u of game.heroes)if((u.quake||u.hurricane)&&!hidden.has(u))hammer.hero(u,t,screen,s,aspect,ring,!!drawHammer,reduced.matches)
       for(const f of game.fx)if(f.kind==='hammer'&&!(f.mech&&drawMech)&&inSight(game,f.p,player.team))hammer.smash(f,t,screen,s,aspect)
     }
     for(const f of game.fx){
