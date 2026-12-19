@@ -3511,6 +3511,154 @@
     "key": "4cc0c9b89e138919",
     "sha256": "83a19113d7873cf2fe691d21c32034664adfb669879112c292949d73c713bda6"
   },
+  "lu-bu/arena/Mesh": {
+    "key": "3770f332058557db",
+    "sha256": "4ca68bb94d1ccde7aa881afc4fdd86dd4222cec88717099b3f529136e779f592"
+  },
+  "lu-bu/arena/Material": {
+    "key": "5a007e5e88ac188b",
+    "sha256": "c8713237e096f404f942faf63a532a37e865c95d552f55f23f2d446d6794b52c"
+  },
+  "lu-bu/arena/Texture2D": {
+    "key": "c65d966694b8b49a",
+    "sha256": "76ef285ea006272a4054bace76f00bfb23239ca9cee3d36ca27d60f3cf1d9a08"
+  },
+  "lu-bu/arena/prefab": {
+    "key": "a32093ee1113edf8",
+    "sha256": "592374aa052ff2c22da03db8444d630efdc38edbd9415f5136674e618f92a378"
+  },
+  "lu-bu/rim/Mesh": {
+    "key": "eb137acad9d21e52",
+    "sha256": "38dbca79fc8ffa8ee02bb969fa77be038f955a42c805f9b96719101b8c0f6d97"
+  },
+  "lu-bu/rim/Material": {
+    "key": "95aaca94e7effdd2",
+    "sha256": "e32bb183d69ba8c3a6958ccfb41c226fd8aa7f528b0e36d5eb85a3cbef588b67"
+  },
+  "lu-bu/rim/Texture2D": {
+    "key": "b197a4fec3f5d066",
+    "sha256": "c3b1433b277472ff16d3cfc1ac09c2a34ae57d23b6bef2c81715d9df098fd8f0"
+  },
+  "lu-bu/rim/prefab": {
+    "key": "a32093ee1113edf8",
+    "sha256": "592374aa052ff2c22da03db8444d630efdc38edbd9415f5136674e618f92a378"
+  },
+  "lu-bu/warning/Mesh": {
+    "key": "af3b30aa1dee0f30",
+    "sha256": "fe08103ac37e6f8c4aae51fb1e18723ff3c97d65e5565b25353263ae6a43db50"
+  },
+  "lu-bu/warning/Material": {
+    "key": "52f98a8ac0996581",
+    "sha256": "31dd11c741c889b486c3d3fb2e84cef6a3c1f7bb0c90259ed197d41cd7260f71"
+  },
+  "lu-bu/warning/Texture2D": {
+    "key": "df1a444c2d019c9b",
+    "sha256": "f99dd1238178c373351f23200ae8d749e7369ec7537a6e25403ec165eef24fc9"
+  },
+  "lu-bu/warning/prefab": {
+    "key": "3c3ffb926e6ea2b0",
+    "sha256": "ef1ac0fabd0971b5eefe671913d2e700403fa51df394904452912dfe03a3b618"
+  },
+  "lu-bu/impact/Mesh": {
+    "key": "fb45cd31c97aa11a",
+    "sha256": "3b1013a0c16720f9a328f32bd065bc1d2e1066aba0b2743d161abb80420ab8f8"
+  },
+  "lu-bu/impact/Material": {
+    "key": "c7260a26b59e9f6d",
+    "sha256": "16bd49b59651a0bd7df5a882e5f456f7237b9a388dfcf9e5034977dfeb9e709f"
+  },
+  "lu-bu/impact/Texture2D": {
+    "key": "e448cc55b6287ce9",
+    "sha256": "8bfb3af69912d47e2c8ca0b4aa14c69a75ff2c4402a96164d72c4f8db8179c09"
+  },
+  "lu-bu/impact/prefab": {
+    "key": "3c3ffb926e6ea2b0",
+    "sha256": "ef1ac0fabd0971b5eefe671913d2e700403fa51df394904452912dfe03a3b618"
+  },
+  "lu-bu/blade/Mesh": {
+    "key": "9757f88425138cda",
+    "sha256": "2e29e903a2cb271a74fbde9d68fedc6d65fe3d1f25ba1c8310513b3c457db0c1"
+  },
+  "lu-bu/blade/Material": {
+    "key": "9d92e2c26fa09864",
+    "sha256": "3c85641a6cfd22277afb5c73c9e35fd69fe40ba7f63c8f6377ab134808a885e2"
+  },
+  "lu-bu/blade/Texture2D": {
+    "key": "4ba6d0a7b9995f29",
+    "sha256": "d996466475a5252eb2ec1cfd1e803f5580e3068b84d0aa87ce8cd6bd95d7f615"
+  },
+  "lu-bu/blade/prefab": {
+    "key": "97851fc625116a86",
+    "sha256": "9391c8746c6033dc7d71783f45cbc410aadf8264336b22f6a5b569016e19f1f9"
+  },
+  "lu-bu/slash/Mesh": {
+    "key": "2b95d9a89995de94",
+    "sha256": "76814da5ddfa72fd8e5c2138a4a7345acdf8749d0defdcf79b1c9e5465083081"
+  },
+  "lu-bu/slash/Material": {
+    "key": "3008928ae2578ab6",
+    "sha256": "7ea94721a38e12db1b35fc58eafa6ac092b8365f912638e4752b55fa91a1f9d3"
+  },
+  "lu-bu/slash/Texture2D": {
+    "key": "0233e20d10e98620",
+    "sha256": "f43137cbd71250ca5d9c3dda44684bcc1ccc850743156838445065529d519873"
+  },
+  "lu-bu/slash/prefab": {
+    "key": "97851fc625116a86",
+    "sha256": "9391c8746c6033dc7d71783f45cbc410aadf8264336b22f6a5b569016e19f1f9"
+  },
+  "lu-bu/soul/Mesh": {
+    "key": "076e6b79b593fc84",
+    "sha256": "b8251c53f88f31baa097453d9f7567a8f0e6de9a392f011198553a37d3710fd4"
+  },
+  "lu-bu/soul/Material": {
+    "key": "39b66d084b8428c7",
+    "sha256": "235647ffc7957be603d12357acab203c1adfcea80ea945fd10a9d80738f8bba9"
+  },
+  "lu-bu/soul/Texture2D": {
+    "key": "ae22b712bc3564ab",
+    "sha256": "ccc91e4366f7906cd277da7ad7edc01a1f41c3efee9450d3362692119a25785a"
+  },
+  "lu-bu/soul/prefab": {
+    "key": "ebadbb15d9621340",
+    "sha256": "dfa2dbabe5513c3d273bf5220fcdc59c3dca6aadf50032b2e2b2883f6882f7f4"
+  },
+  "lu-bu/shield/Mesh": {
+    "key": "e7715d13558a0305",
+    "sha256": "c603407b0b59139575d3e3885763cb62c09c3ace671fae03751f341e94b7f793"
+  },
+  "lu-bu/shield/Material": {
+    "key": "709a8a7622e4adfc",
+    "sha256": "2f99fd49160061e62bbd25e84c34eea3415c94758fe4d8b5de33a030581e6ad6"
+  },
+  "lu-bu/shield/Texture2D": {
+    "key": "e223da97b07499f2",
+    "sha256": "1baf77e4be5535ca8c1e53f7ec8da8274a896300c9a542ec253d94d9703d32bb"
+  },
+  "lu-bu/shield/prefab": {
+    "key": "510b56d5a33b08d8",
+    "sha256": "f0bdabf6fc4c168b63049cdaac1b373b2177601a429792d483829bdb90511303"
+  },
+  "lu-bu/swing/Mesh": {
+    "key": "46df3a8894ce1f24",
+    "sha256": "c7f419475e4924c35a94f2c80d61fb5bc7a6f34bbc16c89d34f2cc613fce17aa"
+  },
+  "lu-bu/swing/Material": {
+    "key": "194d87842b46e959",
+    "sha256": "fbdd01deb0245aa41f0123e34b3b6fa1cb2d25d0ff0b9ebd7e7cc7206d1db974"
+  },
+  "lu-bu/swing/Texture2D": {
+    "key": "ce9290ccdc61d480",
+    "sha256": "ec9be974aa93fb34f3707f4223594c336a5241c4eacb9dc90e670e2ed5ecd1ba"
+  },
+  "lu-bu/swing/prefab": {
+    "key": "2676982474a9c8c3",
+    "sha256": "164ce71b3b40063f4918a6464d687bd1a2db7c0c4e07e4dd1e1910b7afa5fdb8"
+  },
+  "halberds.png": {
+    "key": "ec575c597e898792",
+    "sha256": "40a0e981fb44cab47dda08515c7d9525b9b6bc504d8222cb70f9186426bd174c"
+  },
   "lane-shots/bolt/Mesh": {
     "key": "67c970dbd54139bd",
     "sha256": "86eafa98e3517d4b6c6caa5af3c3519b56b046abe1e70f19cab0456db7fd0834"
