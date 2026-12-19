@@ -3696,6 +3696,38 @@
     "key": "0947bf76bbeca277",
     "sha256": "e109308ce30c1179e6345cb1714d5e8db96fa4722839dd3187986ef4ae087bdd"
   },
+  "winter/ring/Mesh": {
+    "key": "46dd083854cc92e8",
+    "sha256": "7a03d7f5f53b92c9d5e91a949f5a736cd565b4969e5c216f064f698e285b75ad"
+  },
+  "winter/ring/Material": {
+    "key": "a4f9b229b601b2ee",
+    "sha256": "02427b807a3b7dbfdccf1a9727d2b4241348d693fdfc5ee6826404fe10602aab"
+  },
+  "winter/ring/Texture2D": {
+    "key": "e035834e32f1371e",
+    "sha256": "c65837ce6ee17b26be5586cc6921d986b948062cf838a5d1412ef278d32e996c"
+  },
+  "winter/ring/prefab": {
+    "key": "f0abdbab2242cf98",
+    "sha256": "0d6dc929062ab90288fb3ed46a1b184f6955736d0743807ee536a4a2cbc425d3"
+  },
+  "winter/flash/Mesh": {
+    "key": "3d9b845d4f1b967b",
+    "sha256": "5464daf3c06bfb17b97b08fa4544fba31dac682d42f2cc8af0661a8c6720cd19"
+  },
+  "winter/flash/Material": {
+    "key": "40bb5a4fd284d256",
+    "sha256": "ff7dabf24c09e3060f7f04766d738f5a95ef281b0b950c3bbacdf9c8a1eef492"
+  },
+  "winter/flash/Texture2D": {
+    "key": "4e796140dc29be19",
+    "sha256": "b82066399440ae2f2e6b02186982c1e84cee990227f248b8cf51b1f02e75b352"
+  },
+  "winter/flash/prefab": {
+    "key": "f0abdbab2242cf98",
+    "sha256": "0d6dc929062ab90288fb3ed46a1b184f6955736d0743807ee536a4a2cbc425d3"
+  },
   "winter-bolt.png": {
     "key": "e8782d91fac63e02",
     "sha256": "f32ff78039356ec01c7752ad7b17da7eb7b2fd24b26dad2511211d88d41def84"

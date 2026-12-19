@@ -1,7 +1,8 @@
 """Wang Zhaojun's flying attack and three ice spells from the APK LOD3 prefabs."""
 from effect_mesh import effect_mesh
 from export import out,json,texture,source,root,rig,UnityPy,decode
-from struct import pack
+from struct import pack,unpack_from
+from level_up import particle_layer
 
 def export_winter():
     models={}
@@ -32,8 +33,36 @@ def export_winter():
     flight=decode(data,{key:dict(nodes[key],parent='0')})
     assert flight['tracks']==[[key,'position']]
     models['fall']=dict(rate=flight['rate'],rows=flight['rows'],rotation=shard['rotation'])
+    models['shatter']=export_shatter()
     (out/'winter.json').write_text(json.dumps(models,separators=(',',':'))+'\n')
     # Visual matches for the separate ETC2 streams. The long axis of Ice_xjj_04
     # points along negative X on the two longitudinal faces of fangpian_van_03.
     texture('winter-bolt.png','e8782d91fac63e02',64,64)
     texture('winter-ice.png','5bff7218297a18cc',128,128)
+
+
+def export_shatter():
+    key='f0abdbab2242cf98'
+    objects=list(UnityPy.load((root/key).read_bytes()).objects)
+    names={o.path_id:o.read().m_Name for o in objects if o.type.name=='GameObject'}
+    assert 'wangzhaojun_hurt_buff02_LOD3' in names.values()
+    def parts(kind):
+        return {names[unpack_from('<q',o.get_raw_data(),4)[0]]:o
+                for o in objects if o.type.name==kind}
+    systems=parts('ParticleSystem')
+    renderers=parts('ParticleSystemRenderer')
+    layers={}
+    for name,node,mesh,material,tex in [
+        ('ring','circle001','46dd083854cc92e8','a4f9b229b601b2ee','e035834e32f1371e'),
+        ('flash','pingmian_ring','3d9b845d4f1b967b','40bb5a4fd284d256','4e796140dc29be19')
+    ]:
+        p=systems[node].read()
+        assert not p.looping and not p.startDelay.scalar and p.simulationSpeed==1
+        assert not p.InitialModule.startSize.minMaxState and not p.SizeModule.separateAxes
+        model=effect_mesh('winter/'+name,key,mesh,material,tex)
+        renderer=renderers[node].get_raw_data()
+        for obj_key,kind in [(mesh,'Mesh'),(material,'Material')]:
+            ref=next(o for o in UnityPy.load((root/obj_key).read_bytes()).objects if o.type.name==kind)
+            assert pack('<q',ref.path_id) in renderer
+        layers[name]=dict(model=model,**particle_layer(p))
+    return layers
