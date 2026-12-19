@@ -4123,6 +4123,118 @@
     "key": "77fc2e2cc5c6a694",
     "sha256": "aa81b92b8eb3c845170f58349ad9a66864d31c5181b196c3231091f715b607ee"
   },
+  "cai-yan/hymn/Mesh": {
+    "key": "46dd083854cc92e8",
+    "sha256": "7a03d7f5f53b92c9d5e91a949f5a736cd565b4969e5c216f064f698e285b75ad"
+  },
+  "cai-yan/hymn/Material": {
+    "key": "3ebf50efec3f5a63",
+    "sha256": "411d70c982c1961d7a43c647a50a9e8448cac22424826f20540fe8d4072a1f79"
+  },
+  "cai-yan/hymn/Texture2D": {
+    "key": "502ccfd642ad4df5",
+    "sha256": "4c8994a7b643e30042d61042468e2386e41a438475bbe4c4dca479e33ea2c42d"
+  },
+  "cai-yan/hymn/prefab": {
+    "key": "e2c9b792b00e13ff",
+    "sha256": "639fc987d460f3cc0a3fca27e36ba2b979dc586d06267f6f6679de49c1545e4f"
+  },
+  "cai-yan/pulse/Mesh": {
+    "key": "7f197b5bcdeab872",
+    "sha256": "8f112cd7b5388fd86deae15fc36e488c68f4159a19aebd4c7fb152e008f2f8ff"
+  },
+  "cai-yan/pulse/Material": {
+    "key": "9508f1faa753d821",
+    "sha256": "a59dada37e1d1b24a9aa68fb154844e7640f75b149e6ef1d8b4ffbcad9f6d461"
+  },
+  "cai-yan/pulse/Texture2D": {
+    "key": "7efb63606c0f7d14",
+    "sha256": "a51f7b9f37852b61781257ef5b0ef75a18669399d1139c6e5b0a4428158a11fc"
+  },
+  "cai-yan/pulse/prefab": {
+    "key": "e2c9b792b00e13ff",
+    "sha256": "639fc987d460f3cc0a3fca27e36ba2b979dc586d06267f6f6679de49c1545e4f"
+  },
+  "cai-yan/edge/Mesh": {
+    "key": "df4705b52d9ca1be",
+    "sha256": "abc968a780805225294da0acfb61127065fc807c8c1ec62cca718b508d3a8a9d"
+  },
+  "cai-yan/edge/Material": {
+    "key": "b9229c9a4bc4e3c8",
+    "sha256": "62c92a97d7e78a4b08a3e0c956fc669bf11dea46c0e20ca1ac3d6f80b5f3bf00"
+  },
+  "cai-yan/edge/Texture2D": {
+    "key": "ba7cd78b288547c3",
+    "sha256": "df4ac95060ad2edcb6adc0bdb93e47bd5854e30f2737cfc69ecc2ddff133d016"
+  },
+  "cai-yan/edge/prefab": {
+    "key": "e2c9b792b00e13ff",
+    "sha256": "639fc987d460f3cc0a3fca27e36ba2b979dc586d06267f6f6679de49c1545e4f"
+  },
+  "cai-yan/impact/Mesh": {
+    "key": "d93aedef6b406eec",
+    "sha256": "d6672e2bf5494812c74250071c216b56459f9d3f5b2bf8a7a6b9f38c87cf9383"
+  },
+  "cai-yan/impact/Material": {
+    "key": "9bbae5ebe9e964f9",
+    "sha256": "275588e92a39e6a2b878b4a9c16cca1c52045e980fd60cf323738afc98182ed2"
+  },
+  "cai-yan/impact/Texture2D": {
+    "key": "bf7e06e58d1700ba",
+    "sha256": "46c102f06e8ca5517d6047811824ae2576b98fbb19036f3130697803f9f195c0"
+  },
+  "cai-yan/impact/prefab": {
+    "key": "92f2c7a78074661c",
+    "sha256": "762b26bd66d76fe3782e506944a42de1a586f24aea1b3bb577b0d7a8c3e0a748"
+  },
+  "cai-yan/tune/Mesh": {
+    "key": "df4705b52d9ca1be",
+    "sha256": "abc968a780805225294da0acfb61127065fc807c8c1ec62cca718b508d3a8a9d"
+  },
+  "cai-yan/tune/Material": {
+    "key": "cbfb24b8b93d337b",
+    "sha256": "c1c089299b2a103cc7128f99997a14e9b46104a8c18f79ebdbb3fd52db72c328"
+  },
+  "cai-yan/tune/Texture2D": {
+    "key": "1b7bf9ffa97904e4",
+    "sha256": "9ae8c2d6e0f5f02e83932823123336454db8b44de74328a161026dc14046928a"
+  },
+  "cai-yan/tune/prefab": {
+    "key": "98ba167b0a92bfab",
+    "sha256": "209b2f2e42eee9b0d83c8ad9a345d11bec33d01c344a92694b726e9fb22d0407"
+  },
+  "cai-yan/ward/Mesh": {
+    "key": "13f557cd21767c9a",
+    "sha256": "ff7ed320c78702d248db30fcc43618efeb041edc6a220c1490ee5730047dcf02"
+  },
+  "cai-yan/ward/Material": {
+    "key": "2a31fee7b83378c2",
+    "sha256": "df5688611625e01bf2b8ca6cb78970a53c3f755a4e632f6e08db5bea58bd0abb"
+  },
+  "cai-yan/ward/Texture2D": {
+    "key": "3fb7dad08d25b152",
+    "sha256": "20e95baf38a2b895f567ace607ddec5872a8ba5a4220710051ad762eacbd7a8b"
+  },
+  "cai-yan/ward/prefab": {
+    "key": "98ba167b0a92bfab",
+    "sha256": "209b2f2e42eee9b0d83c8ad9a345d11bec33d01c344a92694b726e9fb22d0407"
+  },
+  "cai-yan/sound/Mesh": {
+    "key": "7f47f162cd8624f0",
+    "sha256": "dbd806895092f239ce81cb166fdbe4b54131c70da76f118f3da74c88947a51a4"
+  },
+  "cai-yan/sound/Material": {
+    "key": "be7ddea9ece216c9",
+    "sha256": "f1e56843d5a5ebd7a1a55aab5851c309c7c4053090111c3b42c4996fcb7e4720"
+  },
+  "cai-yan/sound/Texture2D": {
+    "key": "9140ae34e3b92a62",
+    "sha256": "472fa5edce3df45b44d535f4720b37635f4f1c397a5f284cefd75861c81575f7"
+  },
+  "cai-yan/sound/prefab": {
+    "key": "0ff548b07db7ce20",
+    "sha256": "2e49f4e88e809f09ece56092048564bc7a74335d6cdc7a005cc21a5f2686d60f"
+  },
   "halberds.png": {
     "key": "ec575c597e898792",
     "sha256": "40a0e981fb44cab47dda08515c7d9525b9b6bc504d8222cb70f9186426bd174c"
