@@ -12,6 +12,13 @@ async function main(){
       })
       p.setDefaultTimeout(10000)
       const press=selector=>hasTouch?p.tap(selector):p.click(selector)
+      await p.route('**/field.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text())
+          .replace('renderer.render(scene,camera)','window.mesh=n=>scene.getObjectByName(n);renderer.render(scene,camera)')
+          .replace('if(impact){','if(impact){window.prediction={x:impact.center.x,radius:impact.radius};')
+        await route.fulfill({response,body})
+      })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await press('.roster button:nth-child(18)')
@@ -23,7 +30,8 @@ async function main(){
             Object.assign(this.player,{x:40,y:50,ranks:[1,1,1],level:4})
             Object.assign(this.heroes[5],{x:48,y:50,hp:20000,max:20000})
           }
-          tick.call(this,dt)
+          if(!window.freeze)tick.call(this,dt)
+          if(window.holdShot&&this.timeShots.length)window.freeze=true
         }
       })
       await press('.confirm button')
@@ -44,27 +52,41 @@ async function main(){
           await p.keyboard.down(key)
         }
         await p.waitForFunction(()=>game.input.preview?.x>.99)
+        if(index!==1){
+          await p.waitForFunction(radius=>window.prediction?.x===48&&prediction.radius===radius,index?6:4)
+          await p.evaluate(()=>window.holdShot=true)
+        }
         if(hasTouch)await touch('touchEnd',[])
         else await p.keyboard.up(key)
+        if(index!==1){
+          await p.waitForFunction(name=>window.freeze&&mesh(name)?.visible,index?'ms_CPgt_yy_02_a':'ms_CPgt_yzw_019')
+          await p.evaluate(()=>window.holdShot=window.freeze=false)
+        }
       }
       assert.equal(await p.evaluate(()=>game.player.hero.id),118)
       await aim(0,'q')
-      await p.waitForFunction(()=>game.heroes[5].bomb)
+      await p.waitForFunction(()=>game.heroes[5].bomb&&mesh('sunbin_biao_wjf_002')?.visible)
       if(process.env.SUN_CAPTURE)await p.screenshot({path:process.env.SUN_CAPTURE+width+'.jpg'})
       await aim(1,'e')
       await p.waitForFunction(()=>document.querySelector('#buffs').textContent.includes('Time Flux'))
+      await p.waitForFunction(()=>mesh('helix_ryan_012')?.visible&&mesh('quan_wjf_001')?.visible)
+      if(process.env.SUN_CAPTURE)await p.screenshot({path:process.env.SUN_CAPTURE+width+'flux.jpg'})
       await p.evaluate(()=>{
         game.player.bonus.regen=0 // Isolate the rewind from passive Arcana healing.
         game.hurt(game.heroes[5],game.player,500,false,true)
       })
-      await p.waitForFunction(()=>!game.player.flux)
+      await p.waitForFunction(()=>!game.player.flux&&!mesh('quan_wjf_001').visible)
       assert.equal(await p.evaluate(()=>game.player.max-game.player.hp),375)
-      await p.waitForFunction(()=>!game.heroes[5].bomb)
+      await p.waitForFunction(()=>!game.heroes[5].bomb&&!mesh('sunbin_biao_wjf_002').visible)
       await aim(2,'r')
       await p.waitForFunction(()=>game.timeFields.length===1)
       assert.ok(await p.evaluate(()=>game.heroes[5].silence>game.time))
       const hp=await p.evaluate(()=>game.heroes[5].hp)
-      await p.waitForFunction(()=>!game.timeFields.length)
+      await p.waitForFunction(()=>mesh('sunbin_biao_wjf_001')?.visible&&mesh('zhizhen_van_02')?.visible)
+      const yaw=await p.evaluate(()=>mesh('zhizhen_van_01').rotation.y)
+      await p.waitForFunction(y=>mesh('zhizhen_van_01').rotation.y<y-1,yaw)
+      if(process.env.SUN_CAPTURE)await p.screenshot({path:process.env.SUN_CAPTURE+width+'field.jpg'})
+      await p.waitForFunction(()=>!game.timeFields.length&&!mesh('sunbin_biao_wjf_001').visible&&!mesh('zhizhen_van_01').visible)
       assert.ok(await p.evaluate(hp=>game.heroes[5].hp<hp,hp))
       assert.deepEqual(errors,[])
       console.log(width,height,'Time Bomb, Time Flux and Time Lapse OK')

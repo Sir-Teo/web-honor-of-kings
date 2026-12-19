@@ -45,7 +45,7 @@ export function castTime(g,u,i,{start,v,hit,color}){
   const rank=u.ranks[i]-1
   u.hourglass=g.time+2
   if(i===1){
-    g.effect('ring',u,u,color,.4,9)
+    g.effect('ring',u,u,color,.4,9).timeSpell='flux'
     for(const a of g.heroes){
       if(!a.hp||a.team!==u.team||Math.hypot(a.x-u.x,a.y-u.y)>9)continue
       const flux=a.flux={damage:0,until:g.time+2,speed:130+26*rank}
@@ -61,7 +61,7 @@ export function castTime(g,u,i,{start,v,hit,color}){
 }
 
 function affect(g,b,center,radius,damage,slow=0){
-  g.effect('ring',center,center,b.color,.4,radius)
+  g.effect('ring',center,center,b.color,.4,radius).timeSpell=b.ultimate?'lapse':'bomb'
   for(const e of g.enemies(b.u,radius,center)){
     if(!b.hit(e,0,0,0,false,damage)||!e.hp||!slow||e.indomitable>g.time)continue
     const duration=(b.ultimate?1:2)*controlDuration(e,g.time)

@@ -1,3 +1,4 @@
+import {timeEffects} from './time-effects.js'
 import {timePreview} from './sun-bin.js'
 import {strikePath} from './gao.js'
 import {gaoEffects} from './gao-effects.js'
@@ -81,7 +82,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
   const [map,drawHealth,arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText()])
-  let renderer,drawGao,drawDian,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
+  let renderer,drawTime,drawGao,drawDian,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const active=game.heroes.map(u=>u.hero)
@@ -175,6 +176,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       }),
       active.some(h=>h.id===110)&&garudaEffects(scene,game).then(draw=>drawGaruda=draw),
       active.some(h=>h.id===169)&&bowEffects(scene,game).then(draw=>drawBow=draw),
+      active.some(h=>h.id===118)&&timeEffects(scene,game).then(draw=>drawTime=draw),
       active.some(h=>h.id===153)&&gaoEffects(scene,game).then(draw=>drawGao=draw),
       active.some(h=>h.id===129)&&dianEffects(scene,game).then(draw=>drawDian=draw),
       active.some(h=>h.id===123)&&halberdEffects(scene,game).then(draw=>drawHalberd=draw),
@@ -362,14 +364,19 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     drawAim(ctx,point,s,aspect,{kind:'self',reach:radius},null,center)
     ctx.globalAlpha=.85
     ring(x,y,s*radius,color,2)
-    ring(x,y,s*radius*remaining/duration,color,3)
+    if(!drawTime)ring(x,y,s*radius*remaining/duration,color,3)
     ctx.globalAlpha=1
-    const bottom=y+s*radius*aspect
-    if(hourglass.naturalWidth)ctx.drawImage(hourglass,x-size-3,bottom-size/2,size,size)
+    if(x<0||x>w||y<0||y>h)return ctx.restore()
+    const bottom=Math.min(h-size/2,y+s*radius*aspect+size*.3)
+    const labelX=Math.max(size+3,Math.min(w-size*1.4,x))
+    if(hourglass.naturalWidth)ctx.drawImage(hourglass,labelX-size-3,bottom-size/2,size,size)
     ctx.fillStyle='white';ctx.textAlign='left'
     ctx.font='bold '+Math.max(12,size*.55)+'px HoK'
     ctx.shadowColor='#081327';ctx.shadowBlur=4
-    ctx.fillText(remaining.toFixed(1)+'s',x,bottom+5)
+    const label=remaining.toFixed(1)+'s'
+    ctx.strokeStyle='#081327';ctx.lineWidth=3
+    ctx.strokeText(label,labelX,bottom+5)
+    ctx.fillText(label,labelX,bottom+5)
     ctx.restore()
   }
   function elevation(u,t){
@@ -637,6 +644,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       drawDivine?.(visible)
       drawGaruda?.(hidden,visible)
       drawOverlord(hidden,visible)
+      drawTime?.(hidden,visible)
       drawGao?.(hidden,visible)
       drawDian?.(hidden,visible,models)
       drawHalberd?.(hidden,visible,models)
@@ -887,7 +895,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         ctx.restore()
       }
       if(u.bomb)timeZone(u,4,u.bomb.color,u.bomb.until,3)
-      if(u.flux?.until>t)ring(x,y,s*(2+.4*(u.flux.until-t)),'#6bf3ff',2)
+      if(!drawTime&&u.flux?.until>t)ring(x,y,s*(2+.4*(u.flux.until-t)),'#6bf3ff',2)
       if(u.magma){
         const [mx,my]=screen(u.magma)
         ring(mx,my,6*s,'#ffc35a',2)
@@ -1010,6 +1018,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     if(player.hp)radar.marker(player,'#b2ff65')
     radar.signal(ctx,screen)
     for(const f of game.fx){
+      if(f.timeSpell&&drawTime)continue
       if(f.gao&&drawGao)continue
       if(f.dian&&drawDian)continue
       if(f.halberd&&drawHalberd)continue
@@ -1096,7 +1105,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       ctx.drawImage(note,-size,-size,size*2,size*2)
       ctx.restore()
     }
-    for(const shot of game.timeShots){
+    if(!drawTime)for(const shot of game.timeShots){
       if(shot.u.team!==player.team&&!inSight(game,shot,player.team))continue
       drawShaft(shot,shot.dx,shot.dy,shot.ultimate?3*s:2*s)
       const [x,y]=screen(shot,1.4),r=shot.ultimate?s:s*.68
