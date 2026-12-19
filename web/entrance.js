@@ -19,22 +19,55 @@ export function loadEntrance(id,reduced){
   return motion(id,'Show').catch(()=>null)
 }
 
-export function entrancePose(model,id,clip,start,action='Show'){
+function ease(x){
+  x=Math.max(0,Math.min(1,x))
+  return x*x*(3-2*x)
+}
+
+// The alternate showcases lift Angela's book and Hou Yi's bow well above
+// their idle silhouettes. Widen the view for that part of the clip only.
+function showcaseFrame(id,action,t,weight,aspect){
+  const sweep=action==='Skip1'
+  const width=sweep?4.65:id===142?4:3.6
+  const base=Math.max(sweep?3.85:3.3,width/Math.max(.5,aspect))
+  const lift=sweep&&id!==105?ease((t-.18)/.43)*ease(((id===169?1.47:1.82)-t)/.45):0
+  const peak=id===169?7.95:6
+  const span=3.3+(base-3.3+Math.max(0,peak-base)*lift)*weight
+  return {zoom:3.3/span,rise:(span-3.3)*.5,x:0}
+}
+
+export function entrancePose(model,id,clip,start,action='Show',idle){
   // Some entrance tracks move the pelvis or bow independently of the idle rig.
   // Save their original transforms for skill interruptions and the idle handoff.
-  const saved=clip.tracks.map(([key,prop])=>{
-    const value=(model.base||model).bones[key][prop]
-    return [value,value.clone()]
-  })
   const run=action==='Run',show=action==='Show'
+  const showcase=action==='Skip1'||action==='Skip2'
+  const saved=new Map()
+  const tracks=showcase&&idle?clip.tracks.concat(idle.tracks):clip.tracks
+  for(const [key,prop] of tracks){
+    const value=(model.base||model).bones[key][prop]
+    if(!saved.has(value))saved.set(value,value.clone())
+  }
+  function reset(){
+    for(const [target,value] of saved)target.copy(value)
+  }
   const duration=run?3:(clip.rows.length-1)/clip.rate
   return {
     action,
-    reset(){
-      for(const [target,value] of saved)target.copy(value)
-    },
+    reset,
     frame(now,aspect){
       const t=Math.max(0,(now-start)/1000)
+      if(showcase){
+        // Keep the full sweep through the last frame. Rebuild the idle
+        // baseline on each blend frame so playback is independent of FPS.
+        const weight=1-ease((t-duration)/.25)
+        if(!weight)return null
+        if(weight<1){
+          reset()
+          if(idle)animate(model,idle,now/1000)
+        }
+        animate(model,clip,t,false,true,weight)
+        return showcaseFrame(id,action,t,weight,aspect)
+      }
       if(t>=duration)return null
       animate(model,clip,t,false,!run)
       // The airborne entries descend into the scene. Ease toward the regular

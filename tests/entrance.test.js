@@ -61,5 +61,68 @@ test('all hero viewer actions animate their own APK rigs and restore the origina
       assert.equal(JSON.stringify(bones),snapshot)
     }
   }
-  assert.equal(extra,17)
+  assert.equal(extra,23)
+})
+
+test('alternate showcases keep rotating weapons and airborne poses in view',async()=>{
+  const {instantiate}=await import('../web/models.js')
+  const {Texture}=await import('../web/lib/three.module.min.js')
+  const point=new Vector3()
+  for(const [id,scale] of [[105,1.06],[142,1.25],[169,1.12]]){
+    const {nodes,parts}=asset(id)
+    const model=instantiate(nodes,parts,new Texture())
+    model.scale.multiplyScalar(scale)
+    for(const key of ['Skip1','Skip2']){
+      const clip=asset(id+'-'+key.toLowerCase())
+      const action=entrancePose(model,id,clip,0,key)
+      for(let i=0;i<clip.rows.length-1;i++){
+        const time=i*1000/clip.rate
+        const narrow=action.frame(time,.82)
+        const wide=action.frame(time,1.8)
+        model.updateMatrixWorld(true)
+        let radius=0,top=0,bottom=Infinity
+        model.traverse(mesh=>{
+          if(!mesh.isMesh)return
+          for(let j=0;j<mesh.geometry.attributes.position.count;j++){
+            mesh.getVertexPosition(j,point).applyMatrix4(mesh.matrixWorld)
+            const r=Math.hypot(point.x,point.z)
+            radius=Math.max(radius,r)
+            top=Math.max(top,point.y+r*.15)
+            bottom=Math.min(bottom,point.y-r*.15)
+          }
+        })
+        const label=id+' '+key+' frame '+i
+        assert.ok(top<=3+wide.rise+1.65*(1/wide.zoom-1),label+' top '+top)
+        assert.ok(bottom>=-.3,label+' bottom '+bottom)
+        assert.ok(radius<=1.65*.82/narrow.zoom,label+' radius '+radius)
+      }
+      action.reset()
+    }
+  }
+})
+
+test('showcase handoff samples idle at the same time after skipped frames',async()=>{
+  const {instantiate}=await import('../web/models.js')
+  const {Texture}=await import('../web/lib/three.module.min.js')
+  for(const id of [105,142,169]){
+    const {nodes,parts}=asset(id),idle=asset(id+'-idle')
+    for(const key of ['Skip1','Skip2']){
+      const clip=asset(id+'-'+key.toLowerCase())
+      const end=1000*(clip.rows.length-1)/clip.rate
+      const model=instantiate(nodes,parts,new Texture())
+      const action=entrancePose(model,id,clip,0,key,idle)
+      const pose=()=>Object.values(model.bones).flatMap(b=>[...b.position,...b.quaternion,...b.scale])
+      const before=pose()
+      const wide=action.frame(end,.82)
+      for(let frame=0;frame<125;frame+=16)action.frame(end+frame,.82)
+      const middle=action.frame(end+125,.82)
+      const expected=pose()
+      assert.ok(wide.zoom<middle.zoom&&middle.zoom<1)
+      action.reset()
+      assert.deepEqual(pose(),before)
+      assert.deepEqual(action.frame(end+125,.82),middle)
+      assert.deepEqual(pose(),expected)
+      assert.equal(action.frame(end+251,.82),null)
+    }
+  }
 })

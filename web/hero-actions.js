@@ -13,6 +13,7 @@ export function heroActions(id){
   const choices=[]
   if(hasEntrance(id))choices.push(['Show','Entrance'])
   if([105,123,142,169,193].includes(id))choices.push(['PreShow1','Showcase I'],['PreShow2','Showcase II'])
+  if([105,142,169].includes(id))choices.push(['Skip1','Flourish'],['Skip2','Stance'])
   return [...choices,...gestures[id]||[],['Run','Run'],['Attack','Basic attack'],['Idle','Return to idle']]
 }
 

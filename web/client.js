@@ -198,7 +198,7 @@ function draft(library=false,setup){
     if(action==='Idle')return
     const clip=await motion(pick.id,action).catch(()=>null)
     if(!clip||token!==request||!model||!stage.isConnected)return
-    entrance=entrancePose(model,pick.id,clip,performance.now(),action)
+    entrance=entrancePose(model,pick.id,clip,performance.now(),action,idle)
     entrance.manual=true
   })
   let press,attackIndex,combo=0,request=0

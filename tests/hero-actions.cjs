@@ -20,7 +20,7 @@ async function main(){
       if(width===390)await p.emulateMedia({reducedMotion:'reduce'})
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press(width===390?'#heroes':'#play')
-      const roster=touch?['Lu Bu','Devara','Ying']:['Lian Po','Wuyan','Lu Bu','Angela','Wukong','Hou Yi','Kaizer','Devara','Ying']
+      const roster=touch?['Angela','Hou Yi','Lian Po','Lu Bu','Devara','Ying']:['Lian Po','Wuyan','Lu Bu','Angela','Wukong','Hou Yi','Kaizer','Devara','Ying']
       for(const name of roster){
         await press('.roster button:has-text("'+name+'")')
         await p.waitForSelector('#heroActions:visible')
@@ -34,6 +34,10 @@ async function main(){
           if(touch)await press('[data-action="'+action+'"]')
           else await p.keyboard.press(String(entries.indexOf(action)+1))
           await p.waitForFunction(a=>window.playing===a,action)
+          if(process.env.CAPTURE&&action.startsWith('Skip')){
+            await p.waitForTimeout(740)
+            await p.screenshot({path:'.work/'+name.replaceAll(' ','')+action+width+'.jpg'})
+          }
           if(process.env.CAPTURE&&['Hi','Mid','Execute','Exclusive'].includes(action)){
             await p.waitForTimeout(350)
             await p.screenshot({path:'.work/action-'+action+width+'.jpg'})
