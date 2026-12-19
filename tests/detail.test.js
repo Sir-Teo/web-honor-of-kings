@@ -1,9 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {instantiate,animate} from '../web/models.js'
+import * as T from '../web/lib/three.module.min.js'
 
 const mesh=id=>JSON.parse(readFileSync('web/assets/'+id+'.json'))
-for(const id of [537,538,'azure','crimson','lizard'])test(id+' detail mesh uses the battle skeleton and valid skin weights',()=>{
+for(const id of [537,538,'azure','crimson','lizard','sprite','falcon'])test(id+' detail mesh uses the battle skeleton and valid skin weights',()=>{
   const base=mesh(id),detail=mesh(id+'-detail')
   const indices=m=>m.parts.reduce((n,p)=>n+p.index.length,0)
   assert.ok(indices(detail)>indices(base))
@@ -21,6 +23,25 @@ for(const id of [537,538,'azure','crimson','lizard'])test(id+' detail mesh uses 
     for(let i=0;i<p.weights.length;i+=4){
       const sum=p.weights.slice(i,i+4).reduce((a,b)=>a+b,0)
       assert.ok(Math.abs(sum-1)<.001,'weight sum '+sum+' at vertex '+i/4)
+    }
+  }
+})
+
+for(const id of ['falcon','sprite'])test(id+' retains its animated size and position on High',()=>{
+  const models=[id,id+'-detail'].map(name=>{
+    const {nodes,parts}=mesh(name)
+    return instantiate(nodes,parts,new T.Texture())
+  })
+  for(const action of ['idle','dead']){
+    const clip=mesh(id+'-'+action)
+    for(const time of [0,.36]){
+      const bounds=models.map(model=>{
+        animate(model,clip,time)
+        model.updateMatrixWorld(true)
+        const box=new T.Box3().setFromObject(model,true)
+        return [...box.min,...box.max]
+      })
+      assert.ok(bounds[0].every((x,i)=>Math.abs(x-bounds[1][i])<.03),action+' at '+time)
     }
   }
 })

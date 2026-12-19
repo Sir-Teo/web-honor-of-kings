@@ -24,13 +24,13 @@ export async function loadBody(id,detail=false) {
 }
 
 export async function bodyFactory(id,detail=false) {
-  const model=detail&&[538,'537','azure','crimson','lizard'].includes(id)?id+'-detail':id
+  const model=detail&&[538,'537','azure','crimson','lizard','sprite','falcon'].includes(id)?id+'-detail':id
   const [{nodes,parts},map,suit,wings]=await cached(model,()=>Promise.all([
     fetch('./assets/'+(id==='tempest'?'vanguard':model)+'.json').then(r=>{
       if(!r.ok)throw Error('Missing model '+model)
       return r.json()
     }),
-    new T.TextureLoader().loadAsync('./assets/'+id+'-body.png'),
+    new T.TextureLoader().loadAsync('./assets/'+(model==='falcon-detail'?model:id)+'-body.png'),
     id===193?new T.TextureLoader().loadAsync('./assets/193-suit.png'):null,
     id===110?new T.TextureLoader().loadAsync('./assets/110-wings.png'):null
   ]))

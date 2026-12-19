@@ -45,7 +45,7 @@ The unpacker walks the APK's paired package databases and decompresses segmented
 
 ## Battlefield graphics
 
-High graphics uses the 4096 × 4096 center texture from the supplied APK. Low and Standard load the 2048 × 2048 texture to save GPU memory. Each mode uses the extracted base platforms, river railings, jungle camp scenery and trees. The orthographic camera uses the mountain texture beneath the arena. The fog mask extends beyond the minimap so it covers scenery when the camera follows a hero near the edge.
+High graphics loads the more detailed Fire Falcon and Teleportation Sprite meshes. The Falcon also uses a matching feather texture identified visually in the APK. Low and Standard skip these downloads. High uses the 4096 × 4096 center texture from the supplied APK. Low and Standard load the 2048 × 2048 texture to save GPU memory. Each mode uses the extracted base platforms, river railings, jungle camp scenery and trees. The orthographic camera uses the mountain texture beneath the arena. The fog mask extends beyond the minimap so it covers scenery when the camera follows a hero near the edge.
 
 Standard and High light animated meshes using normals computed from the supplied APK geometry. Their moving shadows follow visible heroes, monsters, minions and structures. In Settings, turn off **Dynamic shadows** to keep the lighting without the shadow pass. Low uses the original unlit textures and temporarily disables the shadow switch. The option is saved in the browser.
 
