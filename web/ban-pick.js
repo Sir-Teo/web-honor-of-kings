@@ -1,0 +1,117 @@
+import {heroes,draftPool} from './heroes.js'
+import {assigned} from './lanes.js'
+
+// Blue picks once, then the sides alternate pairs until Red's last pick.
+// Team zero is always the human's team once the match loads.
+const order=[0,1,1,0,0,1,1,0,0,1]
+const backup={
+  'Clash Lane':['Fighter','Tank','Assassin'],
+  'Jungle':['Assassin','Fighter'],
+  'Mid Lane':['Mage','Marksman','Support'],
+  'Roaming':['Support','Tank','Fighter'],
+  'Farm Lane':['Marksman','Mage']
+}
+const prefer=(pool,lane)=>pool.find(h=>h.lane===lane)||
+  backup[lane].map(role=>pool.find(h=>h.role===role)).find(Boolean)||pool[0]
+
+export class BanPick{
+  constructor({pick,fixedLane,pool=draftPool(),opposition=draftPool()}){
+    this.pools=[pool,opposition]
+    this.preferred=pick
+    this.fixedLane=fixedLane
+    this.seat=2
+    this.first=0
+    this.phase='intent'
+    this.bans=[[],[]]
+    this.picks=[[],[]]
+    this.turn=0
+    this.resetPositions()
+  }
+  resetPositions(){
+    this.lanes=this.pools.map(pool=>[...new Set(pool.map(h=>h.lane))])
+    const lane=this.fixedLane||this.preferred.lane,side=this.lanes[0]
+    side.splice(side.indexOf(lane),1)
+    side.splice(this.seat,0,lane)
+  }
+  plan(hero,seat=this.seat,first=this.first){
+    if(this.phase!=='intent'||!heroes.includes(hero)||!Number.isInteger(seat)||seat<0||seat>4||![0,1].includes(first))return false
+    this.preferred=hero
+    this.seat=seat
+    this.first=first
+    this.resetPositions()
+    return true
+  }
+  get lane(){return this.lanes[0][this.seat]}
+  get player(){return this.picks[0][this.seat]}
+  get team(){return this.phase==='pick'?order[this.turn]^this.first:null}
+  get mine(){return this.team===0&&this.picks[0].length===this.seat}
+  get waiting(){return this.phase==='pick'&&!this.mine}
+  get seconds(){return this.phase==='ban'?20:this.mine?30:0}
+  get remaining(){
+    const taken=new Set([...this.bans.flat(),...this.picks.flat()].map(h=>h.id))
+    return heroes.filter(h=>!taken.has(h.id))
+  }
+  start(){
+    if(this.phase!=='intent')return false
+    this.phase='ban'
+    return true
+  }
+  ban(hero){
+    if(this.phase!=='ban'||hero!=null&&(!heroes.includes(hero)||hero===this.preferred))return false
+    if(hero)this.bans[0].push(hero)
+    // Keep at least two natural choices per position in this APK's small
+    // roster. Allies respect the declared intent. Enemies cannot see it.
+    for(let n=0;n<3;n++)for(const side of [this.first,1-this.first]){
+      if(this.bans[side].length>n)continue
+      const free=this.remaining
+      const candidate=this.pools[side].find(h=>free.includes(h)&&(side||h!==this.preferred)&&
+        free.filter(v=>v.lane===h.lane).length>2)
+      this.bans[side].push(candidate)
+    }
+    this.phase='pick'
+    return true
+  }
+  suggestion(){
+    if(this.phase!=='pick')return
+    const team=this.team,free=this.remaining
+    const pool=this.pools[team].filter(h=>free.includes(h))
+    const lane=this.lanes[team][this.picks[team].length]
+    if(this.mine&&free.includes(this.preferred))return this.preferred
+    // Avoid consuming a teammate's lane pool to fill an off-role vacancy.
+    // In the ordinary case the first condition supplies a natural laner.
+    const missing=side=>this.lanes[side].slice(this.picks[side].length)
+    const needs=[...missing(0),...missing(1)]
+    const spare=pool.filter(h=>free.filter(v=>v.lane===h.lane).length>needs.filter(l=>l===h.lane).length)
+    const natural=pool.filter(h=>h.lane===lane)
+    const choices=natural.length?natural:spare.length?spare:pool
+    const reserve=team===0&&!this.player&&!this.mine
+    return prefer(reserve?choices.filter(h=>h!==this.preferred):choices,lane)||prefer(choices,lane)
+  }
+  pick(hero){
+    if(this.phase!=='pick'||!this.remaining.includes(hero))return false
+    const team=this.team,side=this.picks[team]
+    side.push(assigned(hero,this.lanes[team][side.length]))
+    if(++this.turn===order.length)this.phase='ready'
+    return true
+  }
+  // A fast-forward always stops at the human's decision.
+  advance(skip=false){
+    if(!this.waiting)return false
+    do{this.pick(this.suggestion())}while(skip&&this.waiting)
+    return true
+  }
+  exchange(slot){
+    if(this.phase!=='ready'||!this.picks[0][slot]||slot===this.seat)return false
+    const side=this.picks[0],ally=side[slot],me=this.player
+    const original=h=>heroes.find(hero=>hero.id===h.id)
+    side[slot]=assigned(original(me),ally.lane)
+    side[this.seat]=assigned(original(ally),me.lane)
+    return true
+  }
+  lineup(){
+    if(this.phase!=='ready')return
+    // matchTeams reads the first hero in each position as an ally and
+    // puts the human first. Only supply the ten locked assignments.
+    return {pick:this.player,pool:this.picks.flat()}
+  }
+}
