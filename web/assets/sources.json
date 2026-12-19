@@ -2783,6 +2783,70 @@
     "key": "b25347f4609940b1",
     "sha256": "5878dca9b2919f62ad5bc13c581bb5f1a27da3364bdd5ad565670b62ba6dc0cf"
   },
+  "ying/spin/Mesh": {
+    "key": "f280d566a082250a",
+    "sha256": "acb23d5b238e90cd996dabac2e8d5b28ef67ccb13ba8a3c64ae7628facaa4fb6"
+  },
+  "ying/spin/Material": {
+    "key": "243bc3b7f68317a7",
+    "sha256": "37f116548065a87c469151a5f70f9633885849ea2289505eb69217380850fd0e"
+  },
+  "ying/spin/Texture2D": {
+    "key": "042edc7996f8c35e",
+    "sha256": "36d83d0ac4bd85791f3e9d870adc6dbebd7457e38ebb16c2c009ddaa028ef9b4"
+  },
+  "ying/spin/prefab": {
+    "key": "4cd1839d1e3e5c2f",
+    "sha256": "b565c55058b1b144ff212a79f111753bf703ba8a9b33c3006f307217f4478ee1"
+  },
+  "ying/cut/Mesh": {
+    "key": "32ed4632a0064fad",
+    "sha256": "e069a5909716a7c0df88545c5c15c1da112aaa0e6c2ff5eae9116be41628ff8b"
+  },
+  "ying/cut/Material": {
+    "key": "243bc3b7f68317a7",
+    "sha256": "37f116548065a87c469151a5f70f9633885849ea2289505eb69217380850fd0e"
+  },
+  "ying/cut/Texture2D": {
+    "key": "042edc7996f8c35e",
+    "sha256": "36d83d0ac4bd85791f3e9d870adc6dbebd7457e38ebb16c2c009ddaa028ef9b4"
+  },
+  "ying/cut/prefab": {
+    "key": "537d14b62138d169",
+    "sha256": "c892277a3a5652f103420f4e76f5b5b78fe51927a61a344dde498b716c63e72c"
+  },
+  "ying/rush/Mesh": {
+    "key": "0329051671be0e2c",
+    "sha256": "688b76600f06b1f933b46952b2b603bd551f60e5cd0638a5abc0dd596f396a88"
+  },
+  "ying/rush/Material": {
+    "key": "ea8c8e12b87af783",
+    "sha256": "eb4bd3bcf3b8449596407c961718c93a10e17f58057e89f4c8f344413350d71a"
+  },
+  "ying/rush/Texture2D": {
+    "key": "25093b66d7da353b",
+    "sha256": "ae1524dc7065b5fd717e86230262565347d8d28c555846889fbbff0d5faf0b8c"
+  },
+  "ying/rush/prefab": {
+    "key": "24941175f654cf0b",
+    "sha256": "179c83f5052d23bbe4220346e43dc238c5f161a824e109c9848edea93d0df947"
+  },
+  "ying/burn/Mesh": {
+    "key": "0b68d5f479e48458",
+    "sha256": "c343a1237769d8f34589f789d0b271b4e06b6e159b853c9984d4b59f1338fb98"
+  },
+  "ying/burn/Material": {
+    "key": "124f51fc403fe46f",
+    "sha256": "96f35856a2af230735af04376c91a2f0b21f2fe2cc7935442381a885e7ed80cd"
+  },
+  "ying/burn/Texture2D": {
+    "key": "a951e293dbfc7964",
+    "sha256": "e51859e6b836b15b0ba7ea3dcb15410e24478b99d333474e0cb1c4792e403af6"
+  },
+  "ying/burn/prefab": {
+    "key": "33fe30a101beb77e",
+    "sha256": "238cd18ceb34db01e197fdde3af74cce59fbd6d14bb660b918307121cf09e231"
+  },
   "lane-shots/bolt/Mesh": {
     "key": "67c970dbd54139bd",
     "sha256": "86eafa98e3517d4b6c6caa5af3c3519b56b046abe1e70f19cab0456db7fd0834"

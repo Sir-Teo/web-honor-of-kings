@@ -2,6 +2,7 @@ from divine import export_divine
 from ranged import export_ranged
 from lane_shots import export_lane_shots
 from angela import export_flames
+from ying import export_spears
 from garuda import export_feathers
 from hou_yi import export_bow
 from overlord import export_overlord_buff
@@ -26,6 +27,7 @@ def export_field():
     export_winter()
     export_bow()
     export_flames()
+    export_spears()
     export_lane_shots()
     export_ranged()
     export_divine()
