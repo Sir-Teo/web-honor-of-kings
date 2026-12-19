@@ -1,3 +1,4 @@
+import {echoEffects} from './echo-effects.js'
 import {wuyanEffects} from './wuyan-effects.js'
 import {lineupStage} from './lineup.js'
 import {yuEffects} from './yu-effects.js'
@@ -105,7 +106,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
   const [map,{drawHealth,bar,drawBadge},arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game,reduced),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText()])
-  let renderer,drawShields,drawSanctuary,drawPortal,drawBuffs,drawArea,drawHealing,drawSmite,drawYu,drawMech,drawHammer,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
+  let renderer,drawShields,drawSanctuary,drawPortal,drawBuffs,drawArea,drawHealing,drawSmite,drawYu,drawMech,drawHammer,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawEcho,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const drawFlash=game.heroes.some(u=>u.common==='flash')&&await flashEffects(ctx)
@@ -188,6 +189,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     const jobs=[
       ...[...waveTypes.flatMap(type=>[type+0,type+1]),'vanguard','tempest'].map(prepareMinions),
       landscape(scene,map,quality).then(update=>updateTerrain=update),
+      active.some(h=>h.id===537)&&echoEffects(scene,game).then(draw=>drawEcho=draw),
       active.some(h=>h.id===110||h.id===537)&&divineEffects(scene,game).then(draw=>drawDivine=draw),
       rangedEffects(scene,game,camera).then(draw=>drawRanged=draw),
       laneShots(scene,game).then(draw=>drawLaneShots=draw),
@@ -762,6 +764,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       drawLaneShots?.(visible)
       drawRanged?.(visible,aspect)
       updateTerrain?.(t,game.heroes,hidden,visible,reduced.matches)
+      drawEcho?.(hidden,visible,reduced.matches)
       drawDivine?.(visible)
       drawGaruda?.(hidden,visible,reduced.matches)
       drawOverlord(hidden,visible)
@@ -1072,7 +1075,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         ctx.fillText((u.boss?bossName(u):u.wild?u.wild.name:(u.buff==='azure'?'Azure':'Crimson')+' Golem')+' · '+Math.ceil(u.hp),x,barY-5)
       }
     }
-    thunder?.(game,screen,s,aspect,hidden)
+    thunder?.(game,screen,s,aspect,hidden,!!drawEcho)
     fire?.(game,screen,s,aspect,hidden,!!drawFire)
     // Keep airborne and health labels above the falling stars and petals.
     for(const f of game.fx){

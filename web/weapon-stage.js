@@ -1,3 +1,4 @@
+import {echoPools,ascent,landing} from './echo-effects.js'
 import {cannonPools,cannonFlight,cannonImpact} from './shark-cannon.js'
 import {judgment,judgmentPools} from './garuda-effects.js'
 import {wuyanPools,spinLayers} from './wuyan-effects.js'
@@ -60,7 +61,7 @@ export const weaponPools={
     return {...base,...layers}
   },
   112:b=>sprites(b,'luban-projectiles',[['grenade','luban-grenade'],['air','luban-air'],['glow','luban-glow']],cannonPools),
-  537:b=>sprites(b,null,[['ringFx','thunder-ring'],['flash','thunder-flash'],['core','thunder-core']]),
+  537:b=>sprites(b,'echo',[['ringFx','thunder-ring'],['flash','thunder-flash'],['core','thunder-core']],echoPools),
   110:b=>sprites(b,'feathers',[['dart','feathers'],['blades','feathers'],['release','feather-ring']],judgmentPools)
 }
 
@@ -177,6 +178,16 @@ function volley(place,slot,t){
 }
 
 function lightning(place,slot,t){
+  if(slot===2){
+    // The weapon is authored in hero units. Only compress the arena effects.
+    const layer=(name,x,y,z,size,alpha,pitch,yaw)=>name==='weapon'?
+      place(name,x,y,z,size,alpha,pitch,yaw):place(name,x*.5,y*.55,z*.5,size*.45,alpha,pitch,yaw)
+    if(t<1.5)ascent(layer,t,0)
+    else{
+      if(t<1.95)landing(layer,(t-1.5)/.45)
+      if(t<9.5)place('aura',0,.09,0,.59,.68,-1.37,t*1.6)
+    }
+  }
   if(slot===0){
     if(t<.53)place('flash',0,1,.29,2.2,fade(t,.53),0,t*4)
     if(t<2.5)place('ringFx',0,.27,0,2.23,fade(t,2.5),-1.26).rotateZ(t*5)

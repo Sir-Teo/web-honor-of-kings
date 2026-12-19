@@ -9,7 +9,7 @@ export function thunderEffects(ctx){
   const sprite=(img,r)=>{
     if(img.naturalWidth)ctx.drawImage(img,-r,-r,2*r,2*r)
   }
-  return (g,screen,s,aspect,hidden)=>{
+  return (g,screen,s,aspect,hidden,layered)=>{
     const t=g.time,team=g.player.team
     ctx.save()
     ctx.globalCompositeOperation='lighter'
@@ -47,7 +47,7 @@ export function thunderEffects(ctx){
         if(flash.naturalWidth)ctx.drawImage(flash,-Math.hypot(u.x-start.x,u.y-start.y)-1,-2,7,4)
         ctx.restore()
       }
-      if(u.rising>t||u.legacyUntil>t){
+      if(!layered&&(u.rising>t||u.legacyUntil>t)){
         ctx.rotate(t*3)
         ctx.globalAlpha=u.rising>t?.85:.48
         sprite(ring,u.rising>t?2+(u.rising-t)*2:1.95)
@@ -60,7 +60,7 @@ export function thunderEffects(ctx){
       ctx.save()
       ctx.translate(...screen(f.p))
       ctx.scale(s,s*aspect)
-      ctx.globalAlpha=1-a
+      ctx.globalAlpha=(f.echo&&layered?.4:1)*(1-a)
       sprite(flash,f.r)
       ctx.rotate(5*a)
       sprite(ring,f.r*(.6+.65*a))

@@ -73,6 +73,10 @@ test('Millennium Echo lands safely, chains ranged attacks and ends after eight s
   g.cast(p,2)
   g.tick(1.51)
   assert.ok(p.legacyUntil>g.time&&open(p.x,p.y))
+  const echo=g.fx.filter(f=>f.echo)
+  assert.equal(echo.length,1)
+  assert.equal(echo[0].r,6)
+  assert.deepEqual(echo[0].p,{x:p.x,y:p.y})
   assert.ok(p.shield>0&&e.hp<e.max)
   const m=g.add(1,'minion',{x:56,y:50},2000,0,0)
   g.attack(p,e)
@@ -386,4 +390,19 @@ test('Wings of Judgment uses two APK meshes and a stationary Dread ring only on 
   assert.equal(ring.p.x,x)
   g.tick(.61)
   assert.ok(!g.fx.includes(ring))
+})
+
+
+test('Millennium Echo has seven drawable meshes and a tracked weapon texture',()=>{
+  const read=name=>JSON.parse(readFileSync('web/assets/'+name+'.json'))
+  const models=read('echo'),refs=read('sources')
+  assert.match(refs['echo-weapon.png'].sha256,/^[a-f0-9]{64}$/)
+  for(const name of ['weapon','rise','aura','rim','lightning','cracks','spread']){
+    const {position,uv,index}=models[name],count=position.length/3
+    assert.equal(uv.length,count*2)
+    assert.ok(index.length>0&&index.length%3===0&&index.every(i=>Number.isInteger(i)&&i>=0&&i<count))
+    for(const type of ['prefab','Material','Mesh','Texture2D']){
+      assert.match(refs['echo/'+name+'/'+type].sha256,/^[a-f0-9]{64}$/)
+    }
+  }
 })

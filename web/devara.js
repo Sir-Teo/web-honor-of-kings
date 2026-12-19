@@ -118,7 +118,7 @@ export function castDevara(g,u,i,{start,v,shift,hit,shield,color}){
   g.later(u,1.5,()=>{
     if(!open(u.x,u.y))Object.assign(u,u.landing)
     u.legacyUntil=g.time+8
-    g.effect('thunder',u,u,color,.45,6)
+    g.effect('thunder',u,u,color,.45,6).echo=true
     for(const e of g.enemies(u,6))if(unit(e))hit(e,1,0,0,false,200+rank*100+.45*magic)
   })
 }

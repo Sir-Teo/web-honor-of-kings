@@ -1,3 +1,4 @@
+const echo=require('../web/assets/echo.json')
 const {pinwheel,scatter}=require('../web/assets/feathers.json')
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
@@ -89,6 +90,14 @@ async function main(){
             await p.waitForFunction(mesh=>stageState.t===2.2&&stageState.slot===null&&stageState.visible.includes(mesh),mesh)
             await p.evaluate(()=>window.sample=3.8)
             await p.waitForFunction(()=>stageState.t===3.8&&!stageState.visible.length)
+          }
+          if(id===537&&i===2){
+            const check=keys=>p.waitForFunction(names=>names.every(n=>stageState.visible.includes(n)),keys.map(key=>echo[key].name))
+            await check(['rise','weapon','rim'])
+            await p.evaluate(()=>window.sample=1.64)
+            await check(['spread','lightning','cracks','aura'])
+            await p.evaluate(()=>window.sample=9.6)
+            await p.waitForFunction(()=>stageState.t===9.6&&!stageState.visible.length)
           }
           if(id===112&&i===1){
             await p.evaluate(()=>window.sample=1.08)

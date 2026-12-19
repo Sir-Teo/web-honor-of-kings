@@ -1,3 +1,4 @@
+const echo=require('../web/assets/echo.json')
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 async function run(){
@@ -11,11 +12,7 @@ async function run(){
       p.setDefaultTimeout(10000)
       const press=s=>hasTouch?p.tap(s):p.click(s)
       const cast=i=>hasTouch?press('.spell.s'+i):p.keyboard.press('qer'[i])
-      await p.route('**/field.js',async route=>{
-        const response=await route.fetch()
-        const body=(await response.text()).replace('renderer.render(scene,camera)','window.actor=models.get(player);renderer.render(scene,camera)')
-        await route.fulfill({response,body})
-      })
+      await require('./watch-actor.cjs')(p)
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await press('.roster button:has-text("Devara")')
@@ -37,6 +34,8 @@ async function run(){
             Object.assign(this.heroes[5],{x:58,y:50,hp:10000,max:10000})
           }
           if(!window.freeze)tick.call(this,dt)
+          if(window.echoPhase==='rise'&&this.player.rising>this.time&&this.player.rising-this.time<.8)window.freeze=true
+          if(window.echoPhase==='land'&&this.fx.some(f=>f.echo&&this.time-f.start>.15))window.freeze=true
           if(window.capture&&this.judgments[0]?.detonate)window.freeze=true
         }
       })
@@ -62,12 +61,28 @@ async function run(){
       await p.waitForFunction(()=>['Spell1_Run','Idle_Run'].includes(actor.last))
       await steer(false)
       await p.evaluate(()=>Object.assign(game.player,{x:50,y:50}))
+      const parts=async(keys,visible)=>p.waitForFunction(([names,visible])=>
+        names.every(name=>world.children.some(m=>m.name===name&&m.visible===visible)),
+        [keys.map(key=>echo[key].name),visible])
+      const rising=['rise','rim','weapon'],landing=['lightning','spread','cracks']
+      await p.evaluate(()=>window.echoPhase='rise')
       await cast(2)
+      await p.waitForFunction(()=>window.freeze)
+      await parts(rising,true)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/echo-rise'+width+'.jpg'})
+      await p.evaluate(()=>{window.freeze=false;window.echoPhase='land'})
+      await p.waitForFunction(()=>window.freeze)
+      await parts(rising,false)
+      await parts([...landing,'aura'],true)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/echo-land'+width+'.jpg'})
+      await p.evaluate(()=>{window.freeze=false;window.echoPhase=null})
       await p.waitForSelector('.legacyUntil')
       await p.waitForFunction(()=>actor.last==='Spell3'&&actor.transformed.visible)
       await p.evaluate(()=>window.capture=true)
       await cast(1)
       await p.waitForFunction(()=>window.freeze&&actor.transformed.visible)
+      await parts(landing,false)
+      await parts(['aura'],true)
       await p.waitForSelector('#attack.empowered')
       if(process.env.CAPTURE)await p.screenshot({path:'.work/devara'+width+'.jpg'})
       await p.evaluate(()=>window.capture=window.freeze=false)
