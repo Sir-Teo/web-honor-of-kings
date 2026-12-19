@@ -7999,6 +7999,22 @@
     "key": "57f80d1525006d74",
     "sha256": "2fb15f1ff309f6626029b5c4d0d198459f553d328bcb07c13f068afd1d4bd42a"
   },
+  "WinMvp": {
+    "key": "7d796cbc0f2d4cea",
+    "sha256": "b652b67a1f1eb9644a79768a9f13b0250982a394a871923fdd7ec66be8a46e71"
+  },
+  "award-victory.png": {
+    "key": "571809692513a43f",
+    "sha256": "f825f60f0da593b404be7eaa509315c6548ddcd3bf9b4fc762638c73afce92ab"
+  },
+  "LoseWin": {
+    "key": "fe4de036ec1f2fd1",
+    "sha256": "7a32037274b581428ce0962de35b1e6aa89bf2d5b72f019f8e553a59c2da3393"
+  },
+  "award-defeat.png": {
+    "key": "2d19a4505f5c7168",
+    "sha256": "501a23fa6faf9cf8e6f2fb399a6e9a1baef141935fc88054de44d6a0d22aa449"
+  },
   "KillMost": {
     "key": "93f1559da1ec626b",
     "sha256": "ec89545ae08ac2e22b0d317092f28310fd5f4948010df6378f3c98924634b87c"

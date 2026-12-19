@@ -1,3 +1,4 @@
+import {awardPanel} from './awards.js'
 import {art,skillIcon} from './heroes.js'
 import {items,wealth,indexOf} from './equipment.js'
 import {commonSkills} from './common.js'
@@ -131,28 +132,29 @@ function buildPanel(panel,u,time,copyGear){
   }
 }
 
-export function heroReport(g,player,slot,time,copyGear){
+export function heroReport(g,player,slot,time,copyGear,awards,showAwards){
   const dialog=document.createElement('dialog')
   dialog.className='heroReport'
   dialog.setAttribute('aria-label','Hero report')
   document.body.append(dialog)
   dialog.innerHTML=`<header><button aria-label="Previous hero">‹</button><img alt=""><div></div>
     <button aria-label="Next hero">›</button><button aria-label="Close hero report">×</button></header>
-    <nav><button>Damage</button><button>Equipment</button><button>Skills &amp; Arcana</button><button>Build</button></nav><section></section>`
+    <nav><button>Damage</button><button>Equipment</button><button>Skills &amp; Arcana</button><button>Build</button>${awards?'<button>Awards</button>':''}</nav><section></section>`
   const [prev,next,close]=dialog.querySelectorAll('header button')
   const tabs=[...dialog.querySelectorAll('nav button')],panel=dialog.querySelector('section')
-  let stepBuild,index=g.heroes.indexOf(player),tab=slot==null?0:1
+  let stepBuild,index=g.heroes.indexOf(player),tab=showAwards?4:slot==null?0:1
   function render(){
     const u=g.heroes[index]
     dialog.querySelector('header img').src=art(u.hero)
     dialog.querySelector('header div').innerHTML=`<b>${u.hero.name}</b> · Lv. ${u.level}<small>${u.team?'Red':'Blue'} · ${u.hero.lane} · ${u.kills}/${u.deaths}/${u.assists}</small>`
     tabs.forEach((b,i)=>b.setAttribute('aria-pressed',tab===i))
     stepBuild=null
-    panel.className=['matchups','matchEquipment','abilityList','matchBuild'][tab]
+    panel.className=['matchups','matchEquipment','abilityList','matchBuild','matchAwards'][tab]
     if(tab===0)damagePanel(panel,g,u)
     if(tab===1)equipmentPanel(panel,u,slot,copyGear)
     if(tab===2)skillPanel(panel,u)
     if(tab===3)stepBuild=buildPanel(panel,u,time,copyGear)
+    if(tab===4)awardPanel(panel,awards.get(u),time)
     panel.scrollTop=0
     slot=undefined
   }

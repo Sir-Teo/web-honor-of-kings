@@ -13,7 +13,7 @@ function row(g,i){
     <span class="performance">${p.kills} / ${p.deaths} / ${p.assists}
       <small>${g.score[0]} – ${g.score[1]} &nbsp; · &nbsp; ${time(g.time)}</small></span>
     <span class="historyGear">${p.bag.map(k=>`<img alt="${items[k].name}" src="${items[k].icon}">`).join('')}</span>
-    <span class="historyAward">${best(g)?'<img src="assets/mvp.png" alt="MVP">':''}</span>
+    <span class="historyAward">${best(g)?`<img src="assets/award-${g.winner?'defeat':'victory'}.png" alt="MVP">`:''}</span>
     <time>${date.format(g.finished)}</time>
     <span aria-hidden="true">›</span>
   </button>`

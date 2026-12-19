@@ -1712,3 +1712,19 @@ dialog:has(.actionPicker){padding:0;width:min(480px,94vw)}
  .proficiencyGain{left:0;flex-direction:column;gap:0}
  .proficiencyGain .proficiency{width:7vw}
 }
+
+.boardLoadout{flex:1;min-width:0}
+.honors{display:flex;align-items:center;gap:1.5%;padding:.1em 0}
+.honors img{width:11%;max-width:1.35em;aspect-ratio:1;object-fit:contain;pointer-events:auto}
+.honors img:hover{filter:brightness(1.25)}
+.heroReport .matchAwards table{width:100%;border-spacing:0;text-align:right;font-size:.92em}
+.matchAwards th,.matchAwards td{border-bottom:1px solid #aac7ed22;padding:.7em .25em;font-weight:normal}
+.matchAwards th:first-child{text-align:left}
+.matchAwards .won{color:var(--gold);background:#ffc96f12}
+.matchAwards h3{margin:0 0 .55em}
+.matchAwards div>div{display:flex;align-items:center;gap:.6em;border-bottom:1px solid #aac7ed22;padding:.46em .25em}
+.matchAwards img{width:1.7em;aspect-ratio:1;object-fit:contain}
+.matchAwards small{margin-left:auto;color:var(--pale)}
+@media(max-width:650px) and (orientation:portrait){
+  .heroReport .matchAwards>div:last-child{grid-row:1}
+}

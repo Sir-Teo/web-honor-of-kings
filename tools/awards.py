@@ -5,6 +5,8 @@ def export_awards():
     # Detached pixel streams are visual matches. The markers for 3, 4 and 5
     # are 18px RGBA numerals, distinct from the 24px ETC2 category icons.
     for name,asset,record,pixels in [
+        ('victory','WinMvp','7d796cbc0f2d4cea','571809692513a43f'),
+        ('defeat','LoseWin','fe4de036ec1f2fd1','2d19a4505f5c7168'),
         ('kills','KillMost','93f1559da1ec626b','f59c1a8f87787cfd'),
         ('assists','AsssistMost','b3e481fa8104bdcb','7b2a32e949613a61'),
         ('damage','HurtMost','0300c23d716c4b14','27e594b495a4d864'),

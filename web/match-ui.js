@@ -1,3 +1,4 @@
+import {matchAwards,badges} from './awards.js'
 import {objectiveBanner} from './objective-banners.js'
 import {heroTotals} from './history.js'
 import {emblem,earned} from './proficiency.js'
@@ -47,14 +48,10 @@ const metrics=[
   ['Gold',wealth],
   ['Ally healing',u=>u.healing]
 ]
-export function mvp(team){
-  const rating=u=>u.kills*2+u.assists-1.2*u.deaths+u.damage/6000+u.structureDamage/4000+u.taken/12000
-  return team.reduce((best,u)=>rating(u)>rating(best)?u:best)
-}
-function boards(g,metric){
+export {mvp} from './awards.js'
+function boards(g,metric,awards){
   return [0,1].map(t=>{
     const team=g.heroes.filter(u=>u.team===t)
-    const best=g.winner===null?null:mvp(team)
     const stat=metrics[metric]?.[1]
     const total=stat?sum(team,stat):0
     const towers=g.towers?.[t]??g.defenses.filter(d=>d.kind==='tower'&&d.team!==t&&!d.hp).length
@@ -64,9 +61,9 @@ function boards(g,metric){
         <img alt="" src="${art(u.hero)}">
         ${laneBadge(u,g.player)}<span class="identity">${u.hero.name}<small>Lv. ${u.level} · ${wealth(u)} gold</small>${g.winner===null&&g.firstBlood&&bounty(u)!==200?`<small class="bounty">Bounty ${bounty(u)}</small>`:''}</span>
         ${stat?`<span class="measure"><b>${Math.floor(stat(u)).toLocaleString('en-US')}</b> ${total?(100*stat(u)/total).toFixed(1):0}%<meter min="0" max="${total||1}" value="${stat(u)}"></meter></span>`:
-          `<span class="gear">${u.bag.map((i,j)=>`<img data-slot="${j}" alt="${items[i].name}" title="${items[i].name}" src="${items[i].icon}">`).join('')}</span>
+          `<span class="boardLoadout"><span class="gear">${u.bag.map((i,j)=>`<img data-slot="${j}" alt="${items[i].name}" title="${items[i].name}" src="${items[i].icon}">`).join('')}</span>${badges(awards?.get(u))}</span>
           <span class="kda">${u.kills} / ${u.deaths} / ${u.assists}<small>${g.winner===null&&u.deadUntil>g.time?'Revive '+Math.ceil(u.deadUntil-g.time)+'s':Math.floor(u.damage)+' dmg'}</small></span>`}
-        ${best===u?'<span class="mvp"><img src="assets/mvp.png" alt="MVP"></span>':''}
+        ${awards?.get(u).mvp?'<span class="mvp"><img src="assets/mvp.png" alt="MVP"></span>':''}
       </div>`).join('')}
     </section>`
   }).join('')
@@ -137,6 +134,7 @@ function timeline(g){
 }
 
 export function scoreboard(dialog,g,actions){
+  const awards=matchAwards(g)
   const done=g.winner!==null,title=g.winner?'Defeat':'Victory'
   const historyButtons=actions.reuse?
     '<button id="backHistory">Back to history</button><button id="reuseTeams" class="gold">Reuse teams</button>':
@@ -235,9 +233,9 @@ export function scoreboard(dialog,g,actions){
       report.scrollTop=0
       if(j===metrics.length)economyChart(content,g,time)
       else{
-        content.innerHTML=boards(g,j)
+        content.innerHTML=boards(g,j,awards)
         for(const row of content.querySelectorAll('[data-player]')){
-          row.onclick=e=>heroReport(g,g.heroes[row.dataset.player],e.target.dataset.slot,time,actions.copyGear)
+          row.onclick=e=>heroReport(g,g.heroes[row.dataset.player],e.target.dataset.slot,time,actions.copyGear,awards,!!e.target.closest('.honors,.mvp'))
           row.onkeydown=e=>{
             if(e.key==='Enter'||e.key===' '){e.preventDefault();row.click()}
           }
