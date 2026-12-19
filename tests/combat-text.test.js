@@ -9,9 +9,13 @@ import {placeNumber} from '../web/combat-text.js'
 test('the APK contains the glyphs and all damage, healing and payout curves',()=>{
   const read=name=>JSON.parse(readFileSync('web/assets/'+name+'.json'))
   const {glyphs,curves}=read('float-text'),sources=read('sources')
-  for(const c of '0123456789+g'){
+  for(const c of '0123456789+gImmune'){
     const [x,y,w,h]=glyphs[c]
     assert.ok(x>=4&&y>=4&&x+w+4<=512&&y+h+4<=512)
+  }
+  for(const key of ['tower','plate','immune']){
+    assert.ok(curves[key+'Right'].frames[12][0]>0)
+    assert.ok(curves[key+'Left'].frames[12][0]<0)
   }
   for(const key of ['physical','magic','true']){
     for(const variant of ['','Crit']){
@@ -106,4 +110,45 @@ test('Shattered Ice reveals a stealth target in time for its own damage label',(
   p.cd[0]=0
   assert.ok(g.cast(p,0,{x:1,y:0,distance:4}))
   assert.equal(e.revealed,6)
+})
+
+test('immune labels respect visibility, damage type, rapid hits and the numbers switch',()=>{
+  const g=new Match(heroes[0]),p=g.player,e=g.heroes[5]
+  Object.assign(p,{x:50,y:50})
+  Object.assign(e,{x:54,y:50,immune:3,hiddenUntil:.2})
+  const labels=()=>g.fx.filter(f=>f.kind==='number')
+  g.hurt(p,e,300)
+  assert.equal(labels().length,0)
+  g.time=.3
+  g.hurt(p,e,300)
+  g.time=.6
+  g.hurt(p,e,300)
+  assert.equal(e.hp,e.max)
+  assert.deepEqual(labels().map(f=>[f.text,f.curve,f.amount]),[['Immune','immuneRight',0]])
+  g.hurt(p,e,200,true)
+  assert.ok(e.hp<e.max)
+  e.invulnerable=3
+  g.time=1
+  g.hurt(p,e,300,false,true)
+  assert.deepEqual(labels().map(f=>f.key),['immune','magic','immune'])
+  g.time=2
+  g.settings.numbers=false
+  g.hurt(p,e,300)
+  assert.equal(labels().length,3)
+})
+
+test('tower hits split plate absorption from HP loss without zero or duplicate numbers',()=>{
+  const g=new Match(heroes[0]),p=g.player
+  const v=g.defenses.find(d=>d.team!==p.team&&d.tier===3)
+  Object.assign(p,{x:v.x+3,y:v.y})
+  v.shield=110
+  const hp=v.hp
+  g.hurt(p,v,100)
+  assert.equal(v.hp,hp)
+  assert.ok(v.shield>0&&v.shield<110)
+  g.hurt(p,v,1000,false,false,false,'Basic attack',true)
+  assert.equal(v.shield,0)
+  assert.ok(v.hp<hp)
+  assert.deepEqual(g.fx.filter(f=>f.kind==='number').map(f=>[f.curve,f.text]),
+    [['plateRight','110'],['towerLeft',String(Math.round(hp-v.hp))]])
 })

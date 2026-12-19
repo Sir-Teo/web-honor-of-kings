@@ -6,12 +6,16 @@ export function combatNumber(game,target,amount,type,critical=false){
   // a hidden hit must not change a still-visible aggregate at the old spot.
   if(target.team!==game.player.team&&game.concealed(target,game.player.team))return
   const key=type+(critical?'Crit':'')
-  const recent=game.fx.find(f=>f.target===target&&f.life===target.life&&f.key===key&&game.time-f.start<.18)
-  const f=recent||game.effect('number',target,target,null,type==='heal'?1.7:critical?1.3:1.04)
+  const recent=game.fx.find(f=>f.target===target&&f.life===target.life&&f.key===key&&game.time-f.start<(type==='immune'?.65:.18))
+  const f=recent||game.effect('number',target,target,null,type==='heal'?1.7:(critical||type==='tower')?1.3:1.04)
   if(!recent){
     const left=target.nextNumberLeft??(target===game.player)
     if(type!=='heal')target.nextNumberLeft=!left
     Object.assign(f,{key,target,life:target.life,curve:type==='heal'?key:key+(left?'Left':'Right'),amount:0})
+  }
+  if(type==='immune'){
+    f.text='Immune'
+    return
   }
   f.amount+=amount
   f.text=(type==='heal'?'+':'')+Math.round(f.amount)
@@ -23,11 +27,23 @@ export function placeNumber(box,occupied,w,h){
   const x=Math.max(width/2+2,Math.min(w-width/2-2,box.x))
   const y=Math.max(height/2+2,Math.min(h-height/2-2,box.y))
   const side=(box.side||1)*(width+4)
-  const offsets=[[0,0],[0,-1],[side,0],[0,1],[0,-2],[side*2,0],[0,2],[side,-2],[-side,-2],[0,-3],[0,3],[0,-4],[0,4]]
-  for(const [dx,step] of offsets){
+  // Fit beside the actual obstruction before moving a whole line or more.
+  const offsets=[[0,0]]
+  for(const b of occupied){
+    const gapX=(b.width+width)/2+3,gapY=(b.height+height)/2+3
+    if(Math.abs(b.x-x)>=gapX||Math.abs(b.y-y)>=gapY)continue
+    const dx=b.x-x+Math.sign(side)*gapX,dy=b.y-y-gapY
+    if(Math.abs(dx)<Math.abs(dy))offsets.push([dx,0],[0,dy])
+    else offsets.push([0,dy],[dx,0])
+    offsets.push([0,b.y-y+gapY])
+  }
+  const line=height+3
+  offsets.push([0,-line],[side,0],[0,line],[0,-2*line],[side*2,0],[0,2*line],[side,-2*line],
+    [-side,-2*line],[0,-3*line],[0,3*line],[0,-4*line],[0,4*line])
+  for(const [dx,dy] of offsets){
     const cx=x+dx
     if(cx<width/2||cx>w-width/2)continue
-    const cy=y+step*(height+3)
+    const cy=y+dy
     if(cy<height/2||cy>h-height/2)continue
     if(occupied.some(b=>Math.abs(b.x-cx)<(b.width+width)/2+2&&Math.abs(b.y-cy)<(b.height+height)/2+2))continue
     const placed={x:cx,y:cy,width,height}
@@ -57,11 +73,13 @@ function tint(image,color){
 export async function combatText(){
   const image=new Image()
   image.src='assets/float-text.png'
-  const [{glyphs,curves}]=await Promise.all([fetch('assets/float-text.json').then(r=>r.json()),image.decode()])
+  const [{glyphs,bearings,curves}]=await Promise.all([fetch('assets/float-text.json').then(r=>r.json()),image.decode()])
   const sheets=new Map()
   for(const {color} of Object.values(curves))if(!sheets.has(color))sheets.set(color,tint(image,color))
   return (ctx,game,screen,bars,w,h,s)=>{
-    const occupied=bars.map(b=>({x:b.x,y:b.y,width:b.width*1.3,height:58}))
+    const occupied=bars.map(({left,right,top,bottom})=>({
+      x:(left+right)/2,y:(top+bottom)/2,width:right-left,height:bottom-top
+    }))
     ctx.save()
     const size=Math.max(14,Math.min(20,s*.85))
     for(let i=game.fx.length-1;i>=0;i--){
@@ -74,7 +92,8 @@ export async function combatText(){
       const [dx,dy,sx,sy,alpha]=frame
       const [x,y]=screen(f.p,1)
       if(x< -20||x>w+20||y< -20||y>h+50)continue
-      const scale=size*(gold?.78:1)/37
+      const immune=f.key==='immune'
+      const scale=size*(gold?.78:immune?.82:1)/37
       const chars=Array.from(f.text,c=>glyphs[c])
       const advance=chars.reduce((sum,g)=>sum+g[2]+3,0)
       const box=placeNumber({x:x+dx*size,y:y-1.55*s-dy*size-(gold?size:0),
@@ -82,9 +101,10 @@ export async function combatText(){
       if(!box)continue
       ctx.globalAlpha=Math.min(1,alpha)
       let offset=-advance/2
-      for(const [u,v,gw,gh] of chars){
+      for(const [j,[u,v,gw,gh]] of chars.entries()){
+        const top=immune?bearings[f.text[j]]-16:gh/2
         ctx.drawImage(sheets.get(color),u-4,v-4,gw+8,gh+8,
-          box.x+(offset-4)*scale*sx,box.y-(gh/2+4)*scale*sy,(gw+8)*scale*sx,(gh+8)*scale*sy)
+          box.x+(offset-4)*scale*sx,box.y-(top+4)*scale*sy,(gw+8)*scale*sx,(gh+8)*scale*sy)
         offset+=gw+3
       }
     }

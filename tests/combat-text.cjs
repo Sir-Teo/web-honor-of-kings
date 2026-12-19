@@ -49,6 +49,18 @@ async function main(){
       if(process.env.CAPTURE)await p.screenshot({path:'.work/combat'+width+'.jpg'})
       await p.evaluate(()=>game.settings.numbers=false)
       assert.equal(await count(),4)
+      await p.evaluate(()=>{
+        game.settings.numbers=true
+        game.fx=[]
+        const tower=game.defenses.find(d=>d.team===1&&d.lane===1&&d.tier===3)
+        Object.assign(game.player,{x:tower.x-5,y:tower.y+3,immune:20})
+        tower.shield=110
+        game.hurt(game.player,tower,1000)
+        game.hurt(tower,game.player,400)
+        game.time+=.2
+      })
+      assert.equal(await count(),12)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/plate'+width+'.jpg'})
       assert.deepEqual(errors,[])
       console.log(width,'combat labels and gold-only mode OK')
       await p.close()

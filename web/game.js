@@ -484,7 +484,12 @@ export class Match{
       if(v.boss&&u.primalUntil>this.time)damage*=.4
     }
     if(u.hero?.id===123&&u.enchant>this.time&&!buildings(v))pure=true
-    if(v.invulnerable>this.time||!alive(v)||this.winner!==null||(!pure&&!magic&&v.immune>this.time))return
+    if(!alive(v)||this.winner!==null)return
+    const showHit=u===this.player||v===this.player
+    if(v.invulnerable>this.time||(!pure&&!magic&&v.immune>this.time)){
+      if(showHit&&damage>0)combatNumber(this,v,damage,'immune')
+      return
+    }
     if(u.buff&&v.jungle&&!pure)damage*=.75
     if(u.hero&&v.hero&&u.team!==v.team)u.heroCombat=v.heroCombat=this.time
     if(u.hero)u.lastFight=this.time
@@ -503,6 +508,7 @@ export class Match{
       if(v.shield){
         const block=Math.min(v.shield,damage)
         v.shield-=block;damage-=block
+        if(showHit)combatNumber(this,v,block,'plate')
         if(!v.shield)this.cue(v,v.team?'tower-break-red':'tower-break-blue')
       }
     }
@@ -646,7 +652,10 @@ export class Match{
         v.shield=(plates-v.plates)*v.max*.25;v.shieldAt=this.time;v.decayAt=this.time+1;v.plates=plates
       }
     }
-    if(u===this.player||v===this.player)combatNumber(this,v,damage,pure?'true':magic?'magic':'physical',critical)
+    if(showHit){
+      const type=pure?'true':magic?'magic':v.kind==='tower'?'tower':'physical'
+      combatNumber(this,v,damage,type,critical&&type!=='tower')
+    }
     const leech=((magic?u.vamp:u.drain)||0)+(u.rageUntil>t?(magic?.3:.2):0)
     if(!secondary&&leech&&!pure&&alive(u)&&!buildings(v))restore(this,u,dealt*leech)
     if(u.vanguard&&!buildings(v)&&!(v.indomitable>t))v.slow=t+1

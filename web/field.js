@@ -1060,7 +1060,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       drawAim(ctx,screen(impact.center),s,aspect,{kind:'impact',reach:impact.radius},null,player)
       drawAim(ctx,screen(player),s,aspect,{...game.input.shape,reach:impact.distance},aim,player)
     }
-    const bars=[]
+    const bars=[],structures=[]
     const precise=game.input.precision
     const order=game.input.order
     const engagement=order?.attackMove&&game.input.focus
@@ -1163,6 +1163,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         if(small||u.wild)drawControlParticle(ctx,u,t,x,barY,s,reduced.matches)
         drawHealth(ctx,u,x,barY,width,u===selected&&selection)
       }
+      if(u.kind==='tower'||u.kind==='base'){
+        // Reserve the siege protection badge and shield strip beside the HP bar.
+        structures.push({left:x-width/2-28,right:x+width/2+3,top:barY-16,bottom:barY+18})
+      }
       if((u.kind==='tower'||u.kind==='base')&&(u.stun>t||u.fortifiedUntil>t)){
         ctx.font='bold 12px HoK';ctx.textAlign='center';ctx.fillStyle='#a9efff'
         ctx.fillText((u.stun>t?'Disabled · '+Math.ceil(u.stun-t):'Fortified · '+Math.ceil(u.fortifiedUntil-t))+'s',x,barY-5)
@@ -1223,6 +1227,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     // A hero just below the camera can still project a detached HP bar over the HUD.
     const occupied=[]
     const sorted=placeBars(edges.length?bars.filter(b=>!edges.some(e=>e.u===b.u)):bars,player,t,occupied)
+    occupied.push(...structures)
     // Hero bars move when heroes crowd a camp. Fit labels after that layout.
     if(monsterLabels.length){
       ctx.save()
@@ -1530,7 +1535,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
       ctx.beginPath();ctx.arc(...point,4,0,7);ctx.fillStyle=colors[shot.u.team]||"#ffd982";ctx.fill()
     }
-    drawNumbers(ctx,game,screen,bars,w,h,s)
+    drawNumbers(ctx,game,screen,occupied,w,h,s)
     if(player.hero.id===174){
       const direction=player.oak?.v||(!game.input.cancel&&game.input.shape===shape(player.hero,0)&&aim)
       if(direction){
