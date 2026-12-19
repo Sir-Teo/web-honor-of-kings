@@ -3647,6 +3647,18 @@
     "key": "c45f880296335459",
     "sha256": "5c92c7c77d77e4ad4feb3ff31dc6eafd2f4d385502ef7361f54b3352c551088b"
   },
+  "azure-detail.json": {
+    "key": "1284db0f0076be29",
+    "sha256": "dc35a1ad0a615436a3d3dce4b8b2650adc830696efa2748d193df148401cf285"
+  },
+  "crimson-detail.json": {
+    "key": "76b39cb424ee8bd3",
+    "sha256": "d1598ee0b6946f2cf8da1f9b1a1ede7afe5a3ad1c4ee21cd9381d6c8da7c2253"
+  },
+  "lizard-detail.json": {
+    "key": "ce346b7a1ce77d66",
+    "sha256": "9ec5de24cbc4e231360d06f28df306439109719f102e37c4dd1f4dafcca42b7f"
+  },
   "nimbus.json": {
     "key": "6d807e5b1f7a5c42",
     "sha256": "0be151d41e468bb4684795bb8e4ff4003009aac9413481041229a891f86d55b4"

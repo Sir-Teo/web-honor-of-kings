@@ -24,7 +24,7 @@ export async function loadBody(id,detail=false) {
 }
 
 export async function bodyFactory(id,detail=false) {
-  const model=detail&&(id===538||id==='537')?id+'-detail':id
+  const model=detail&&[538,'537','azure','crimson','lizard'].includes(id)?id+'-detail':id
   const [{nodes,parts},map,suit,wings]=await cached(model,()=>Promise.all([
     fetch('./assets/'+(id==='tempest'?'vanguard':model)+'.json').then(r=>{
       if(!r.ok)throw Error('Missing model '+model)

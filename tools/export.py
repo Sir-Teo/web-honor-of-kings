@@ -106,6 +106,8 @@ def mesh(name,key,hero,detail=False):
         # The prefab leaves the alternate torso inactive.
         if hero=='vanguard' and 'ShenTi' in m.m_Name:continue
         if hero=='storm' and '_Vfx' in m.m_Name:continue
+        # Buff death effects use a separate material from the body.
+        if hero in ('azure','crimson') and '_TX_' in m.m_Name:continue
         h=MeshHandler(m,version=(2022,3,5,1))
         h.process()
         def pack(rows):

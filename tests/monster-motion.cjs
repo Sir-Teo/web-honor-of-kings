@@ -17,6 +17,9 @@ async function run(){
         await route.fulfill({response,body})
       })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await press('#settings')
+      await p.selectOption('[name=quality]',touch?'standard':'high')
+      await press('.settings .gold')
       await press('#play')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js')
@@ -30,12 +33,13 @@ async function run(){
         assert.equal(await p.evaluate(()=>models.get(monster).visible?models.get(monster).last:null),expected)
         if(label&&process.env.CAPTURE)await p.screenshot({path:'.work/monster-'+label+width+'.jpg'})
       }
-      for(const [id,at,exit] of [['azure',30,'Dead'],['overlord',240,'Dead'],['tyrant',240,'Leave']]){
-        await p.evaluate(id=>{
+      for(const [id,at,exit] of [['azure',30,'Dead'],['crimson',50,'Dead'],['lizard',70,'Dead'],['overlord',240,'Dead'],['tyrant',240,'Leave']]){
+        await p.evaluate(([id,at])=>{
           window.monster=game.units.find(u=>u.buff===id)
+          monster.deadUntil=at
           game.input.camera={...monster.spawn}
           Object.assign(game.player,monster.spawn,{x:monster.spawn.x-5})
-        },id)
+        },[id,at])
         await check(at-.65,id==='tyrant'?'Leave':'Born',id+'-arrival')
         assert.equal(await p.evaluate(()=>game.canFocus(monster)),false)
         await p.evaluate(async at=>{
@@ -44,6 +48,10 @@ async function run(){
           else game.golem(monster,0)
         },at)
         await check(at+.1,'Idle',id+'-idle')
+        if(at<240){
+          const count=await p.evaluate(()=>models.get(monster).children.find(c=>c.isMesh).geometry.index.count)
+          assert.equal(count,{azure:[2676,5004],crimson:[2736,5088],lizard:[1188,2586]}[id][touch?0:1])
+        }
         if(id==='azure'){
           await p.evaluate(()=>game.attack(monster,game.player))
           await check(30.5,'Atk1')

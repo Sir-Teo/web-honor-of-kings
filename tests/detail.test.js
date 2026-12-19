@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 
 const mesh=id=>JSON.parse(readFileSync('web/assets/'+id+'.json'))
-for(const id of [537,538])test(id+' detail mesh uses the battle skeleton and valid skin weights',()=>{
+for(const id of [537,538,'azure','crimson','lizard'])test(id+' detail mesh uses the battle skeleton and valid skin weights',()=>{
   const base=mesh(id),detail=mesh(id+'-detail')
   const indices=m=>m.parts.reduce((n,p)=>n+p.index.length,0)
   assert.ok(indices(detail)>indices(base))
