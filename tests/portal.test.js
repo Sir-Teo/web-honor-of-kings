@@ -96,3 +96,48 @@ test('a bot can rotate to defend a tower in another lane',()=>{
   assert.equal(bot.x,tower.x)
   assert.equal(bot.lane,2)
 })
+
+function defender(){
+  const {g,p,tower}=unlocked(),bot=g.heroes.find(h=>!h.team&&h.lane!==2&&h!==p)
+  Object.assign(p,p.spawn)
+  Object.assign(bot,{x:12,y:6})
+  portalTick(g)
+  return {g,tower,bot,enemy:g.heroes[5]}
+}
+
+test('a defender walks into the circle, holds during combat and resumes its assigned lane',()=>{
+  const {g,tower,bot,enemy}=defender(),lane=bot.lane
+  Object.assign(enemy,{x:tower.x,y:tower.y})
+  g.defend=()=>{}
+  for(let i=0;i<120&&!g.portal.channel;i++){
+    Match.prototype.bot.call(g,bot,1/30)
+    g.tick(1/30)
+  }
+  assert.equal(g.portal.channel?.u.id,bot.id)
+  g.time+=3;portalTick(g)
+  assert.equal(bot.lane,2)
+  g.time+=13;g.tick(.01)
+  assert.equal(bot.lane,2)
+  Object.assign(enemy,enemy.spawn)
+  g.tick(.01)
+  assert.equal(bot.lane,lane)
+  assert.equal(bot.step,3)
+  assert.equal(bot.portalRotation,null)
+})
+
+test('portal decisions respect vision at both ends and the channel deadline',()=>{
+  const {g,tower,bot,enemy}=defender(),near=g.heroes[6]
+  Object.assign(enemy,{x:tower.x,y:tower.y})
+  Object.assign(near,g.sprite.spawn)
+  g.concealed=v=>v===enemy
+  assert.equal(botPortal(g,bot),false)
+  g.concealed=()=>false
+  assert.equal(botPortal(g,bot),false)
+  g.concealed=v=>v===near
+  assert.equal(botPortal(g,bot),true)
+  g.concealed=()=>true
+  assert.equal(botPortal(g,bot),false)
+  g.concealed=v=>v===near
+  g.time=g.sprite.deadUntil-3
+  assert.equal(botPortal(g,bot),false)
+})

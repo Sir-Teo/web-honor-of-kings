@@ -96,15 +96,44 @@ export function portalTick(g){
   g.effect('ring',v,v,'#a9efff',.7,3).portalArrival=true
   g.notice(u.hero.name+' teleported')
   if(u!==g.player){
+    u.portalRotation={lane:u.lane,until:t+12}
+    u.camp=null
     u.lane=v.lane
     u.step=v.kind==='tower'?(u.team?8-v.tier:v.tier):v.step
   }
 }
 
-// Rotate to help an allied tower under attack once Clash Lane is clear.
-export function botPortal(g,u){
-  if(g.portal.owner!==u||u.hp<u.max*.45||g.enemies(u,11).some(v=>v.hero))return false
-  const target=g.defenses.find(v=>v.kind==='tower'&&v.hp&&v.team===u.team&&v.lane!==u.lane&&
-    g.enemies(v,v.range).some(e=>e.hero&&!g.concealed(e,u.team)))
-  return !!target&&beginPortal(g,u,target)
+const threatened=(g,u,r)=>g.enemies(u,r).some(v=>v.hero&&!g.concealed(v,u.team))
+
+export function portalReach(g,u){
+  const p=g.portal
+  if(!p.open||p.channel||p.owner&&p.owner!==u||g.time<p.ready||u.portalRotation||
+    u.hp<u.max*.45||u.retreat||u.recall||u.stun>g.time||u.beam>g.time)return false
+  const d=dist(u,g.sprite.spawn)
+  return d<=10&&g.time+channelDuration+Math.max(0,d-3)/u.speed<Math.min(600,g.sprite.deadUntil)&&
+    !threatened(g,u,11)
+}
+
+export function botPortal(g,u,dt=0,call=null){
+  const tower=v=>v?.kind==='tower'&&destination(u,v)&&v.lane!==u.lane
+  if(call&&!tower(call.objective)||!portalReach(g,u))return false
+  const target=call?.objective||g.defenses.filter(v=>tower(v)&&threatened(g,v,v.range))
+    .sort((a,b)=>a.tier-b.tier||a.hp/a.max-b.hp/b.max)[0]
+  if(!target)return false
+  if(dist(u,g.sprite.spawn)>3)g.walkTo(u,g.sprite.spawn,dt)
+  else if(g.portal.owner===u&&!(u.busy>g.time))return beginPortal(g,u,target)
+  return true
+}
+
+export function returnToLane(g,u,home=false){
+  const rotation=u.portalRotation
+  if(!rotation)return
+  if(!home&&u.hp&&(g.time<rotation.until||u.heroCombat>g.time-3||threatened(g,u,14)))return
+  u.lane=rotation.lane
+  u.portalRotation=u.route=u.camp=null
+  let step=1
+  if(!home&&u.hp)for(const v of g.defenses){
+    if(v.kind==='tower'&&v.hp&&v.team===u.team&&v.lane===u.lane)step=Math.max(step,v.tier)
+  }
+  u.step=u.team?8-step:step
 }

@@ -59,7 +59,7 @@ import {chargeReach,chargeStrike,chargeImpact,markedHit,markedSpeed,holyVanguard
 import {advanceLuban,castLuban,suppress,barrageReady,barrageShape} from './luban.js'
 import {advanceSun,bowAttack,bowHit,castBow} from './hou-yi.js'
 import {advanceStar,castYing,spearAttack,spearForms,spearCount,chargeLevel} from './ying.js'
-import {setupPortal,claimSide,sideTick,portalTick,cancelPortal,botPortal} from './portal.js'
+import {setupPortal,claimSide,sideTick,portalTick,cancelPortal,botPortal,returnToLane} from './portal.js'
 import {reach,shape} from './aim.js'
 import {leashRemaining,setupJungle,claimWild,jungleTarget,firstCamp} from './jungle.js'
 import {brush,concealed} from './vision.js'
@@ -1276,7 +1276,6 @@ export class Match{
       for(const i of near?[1,0,2]:[0,2,1])if(this.cast(u,i))break
       return
     }
-    if(this.portal.owner===u&&botPortal(this,u))return
     const t=this.time
     if(u.hero){
       // The shop works during retreat and recall. Check for affordable
@@ -1318,6 +1317,7 @@ export class Match{
     let invader
     const assist=u.hero&&riverOrder(this,u)
     const call=assist||u.hero&&activeCall(this,u)
+    if(u.hero&&!assist&&this.portal.open&&botPortal(this,u,dt,call))return
     if(call){
       u.camp=null
       if(call.type==='retreat'||call.type==='caution'){
@@ -1544,6 +1544,7 @@ export class Match{
 
         }
         if(u.points&&(u!==this.player||this.settings.auto!==false&&t>=u.autoAt))this.autoUpgrade(u)
+        if(u.portalRotation)returnToLane(this,u)
         if(!alive(u)&&t>=u.deadUntil){
           if(u.sanctuary)finishSanctuary(u,t)
           else Object.assign(u,u.spawn,{hp:u.max,mana:u.maxMana,defeat:null,step:u.team?7:1,retreat:false,spawnedAt:t})
@@ -1588,6 +1589,7 @@ export class Match{
           else u.returnedAt=t
           endRecall(u)
           Object.assign(u,u.spawn)
+          returnToLane(this,u,true)
           u.step=u.team?7:1;u.route=null
           if(u.landedAt===t)this.effect('ring',u,u,'#75eaff',.5,2.5)
         }
