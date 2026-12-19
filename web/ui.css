@@ -198,6 +198,14 @@ dialog[open]{inset:var(--safe-insets);max-width:var(--safe-width)}
 .settings input:focus-visible,.settings select:focus-visible{outline:2px solid white;outline-offset:2px}
 .settings label{cursor:pointer;min-height:44px}
 .settings select{min-width:42%;text-align:center;cursor:pointer}
+.keyEditor{border-top:1px solid #93b4d932;padding-bottom:4px}
+.keyEditor summary{color:var(--gold);cursor:pointer;padding:12px 0}
+.keyEditor small{display:block;line-height:1.45;margin-bottom:8px}
+.keyEditor small[role=status]{color:var(--gold);min-height:1.45em}
+.keyEditor button{margin-bottom:8px;padding:.55em .8em}
+.keyGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));column-gap:1.2em}
+.settings .keyGrid label{gap:.4em;padding:6px 0}
+.settings .keyGrid select{width:3.6em;min-width:3.6em}
 .settings .chaseHelp{display:block;margin:0 0 1em;line-height:1.4}
 .liveSettings>small:first-child{color:var(--gold);margin:1em 0}
 .liveSettings label{padding:.7em 0}

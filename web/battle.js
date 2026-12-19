@@ -88,12 +88,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     <div id="vitals"><img src="${art(pick)}" alt=""><div><strong></strong><div class="health"><span></span></div><div class="resource"><span></span></div></div></div>
     <div id="combat" class="${settings.advanced?'advanced':''}">
       <button class="aux" id="lastHit" data-attack="minion" aria-label="Last hit"></button>
-      <button class="aux" id="attackTower" data-attack="tower" aria-label="Attack structures" title="C · Attack towers and crystal"></button>
+      <button class="aux" id="attackTower" data-attack="tower" aria-label="Attack structures"></button>
       <button id="attack" aria-label="Attack"></button>
     ${pick.id===153?`<button id="shadow" title="T · Shadow" aria-label="Shadow" aria-keyshortcuts="T">${skillIcon(pick,3)}<span></span></button>`:''}
     ${pick.skills.map(([name],i)=>`<div class="slot"><button class="spell s${i}" aria-label="${name}"><span></span>${skillIcon(pick,i)}<small></small><i aria-hidden="true"></i></button>
       <button hidden class="upgrade s${i}" aria-label="Upgrade ${name}"></button></div>`).join('')}</div>
-    <button id="common" style="--icon:url(assets/skills/common-${common}.png)" aria-label="${spell.name}" title="G · ${spell.name}">${spell.name}</button><button id="recovery" aria-label="Recovery" title="H · Recover health and mana for 5s"></button><button id="recall" aria-label="Recall"></button>
+    <button id="common" style="--icon:url(assets/skills/common-${common}.png)" aria-label="${spell.name}">${spell.name}</button><button id="recovery" aria-label="Recovery"></button><button id="recall" aria-label="Recall"></button>
     <div id="keys"><b></b> Move<br><span class="keyModes"><span><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu</span><span><b>Right-click</b> Cancel aim<br><b>X</b> Stop &nbsp; <b>Esc</b> Cancel</span></span><span id="cycleHint"><br><b>L</b> Cycle target</span><span id="watchKeys"><b>&#96;</b> Auto view<br><b>7 8 9 0</b> Watch ally<br><b>← →</b> Cycle allies<br><b>K</b> Death recap</span></div>
     </div><div id="announcement" role="status" aria-live="polite"></div><div id="status"><span></span><small id="scoreMessage" aria-live="polite" hidden><img hidden alt=""><b></b></small><small id="watchInfo"></small><div><button hidden id="deathRecap">Death recap</button><button hidden id="spectate" aria-keyshortcuts="&#96;">Auto view</button></div></div><div id="buffs"></div>
     </div>
@@ -280,14 +280,22 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       stopAim();e.preventDefault();e.stopPropagation();return
     }
     const returning=e.pointerType==='touch'&&desktop()
-    layout(e.pointerType==='mouse')
     if(e.pointerType!=='mouse')contacts.add(e.pointerId)
+    // Touch browsers hit-test the compatibility click again after pointerup.
+    // Keep click controls in place through that hit-test. Drag controls need
+    // the new layout immediately to measure their touch radius.
+    const button=e.target.closest('button')
+    if(returning&&button?.onclick&&!button.onpointerdown)return
+    layout(e.pointerType==='mouse')
     // The browser hit-tested before the joystick became visible. Capture
     // this first drag on the stick so it moves the hero instead of the camera.
     if(returning&&e.target===overlay&&document.elementFromPoint(e.clientX,e.clientY)===stick){
       e.stopPropagation()
       startStick(e)
     }
+  },{signal,capture:true})
+  root.addEventListener('click',e=>{
+    if(!paused&&desktop()&&(e.pointerType==='touch'||e.sourceCapabilities?.firesTouchEvents))layout(false)
   },{signal,capture:true})
   overlay.addEventListener('wheel',e=>{
     if(!desktop()||paused||endingAt!==null||g.input.camera||e.ctrlKey||e.metaKey||!e.deltaY)return
@@ -708,10 +716,17 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function syncButtons(){
     bindings=matchKeys(settings)
     $('#keys > b').textContent=bindings.move
-    const minion=attackButtons.minion
-    minion.dataset.key=bindings.minion
-    minion.setAttribute('aria-keyshortcuts',bindings.minion)
-    minion.title=bindings.minion+' · Attack minions and monsters'
+    for(const [button,key,title] of [
+      [attackButtons.minion,bindings.minion,'Attack minions and monsters'],
+      [attackButtons.tower,bindings.tower,'Attack towers and crystal'],
+      [recall,bindings.recall,'Recall to base'],
+      [recovery,bindings.recovery,'Recover health and mana for 5s'],
+      [commonButton,bindings.common,commonButton.getAttribute('aria-label')]
+    ]){
+      button.dataset.key=key
+      button.setAttribute('aria-keyshortcuts',key)
+      button.title=key+' · '+title
+    }
     skills.forEach((b,i)=>{
       const [name,,text]=pick.skills[i],key=bindings.skills[i]
       b.querySelector('small').textContent=key
@@ -725,7 +740,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(!settings.portraits&&!g.input.lock?.precise)g.lockHero(null)
     portraits.update(false,null)
   }
-  const labels=new Map([[basic,'Space'],[$('#attackTower'),'C'],[recall,'F'],[recovery,'H'],[commonButton,'G'],[$('#shop'),'B'],[$('#score'),'Tab'],[shadow,'T']])
+  const labels=new Map([[basic,'Space'],[$('#shop'),'B'],[$('#score'),'Tab'],[shadow,'T']])
   for(const [button,key] of labels)if(button)button.dataset.key=key
   syncButtons()
   const attackHint='Hold left click or Space to attack · Shift-click to lock'
@@ -737,7 +752,6 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     image.src='assets/skills/538-attack'+i+'.png'
     return image
   }):null
-  recall.title='F · Recall to base'
   skills.forEach((b,i)=>{
     const [name]=pick.skills[i]
     upgrades[i].title=(i+1)+' · Upgrade '+name
@@ -1066,7 +1080,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       commonButton.classList.toggle('channel',!!p.teleport)
       if(commonButton.getAttribute('aria-label')!==name){
         commonButton.setAttribute('aria-label',name)
-        commonButton.title='G · '+name
+        commonButton.title=bindings.common+' · '+name
       }
     }
     cooldownRing(commonButton,p.teleport?0:p.commonReady-g.time,p.commonDuration)
@@ -1078,7 +1092,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       commonButton.textContent=remaining>0?remaining:damage
       const name=p.jungle?'Smite Aura':'Smite'
       if(commonButton.getAttribute('aria-label')!==name)commonButton.setAttribute('aria-label',name)
-      commonButton.title='G · '+name+' · '+damage+' damage'+(preview?.target.hero?' · '+preview.target.hero.name:'')+(preview?.lethal?' · Lethal':'')
+      commonButton.title=bindings.common+' · '+name+' · '+damage+' damage'+(preview?.target.hero?' · '+preview.target.hero.name:'')+(preview?.lethal?' · Lethal':'')
       commonButton.classList.toggle('empowered',!!preview?.lethal)
     }else commonButton.textContent=p.teleport?'Cancel':remaining>0?remaining:spell.name
     commonButton.classList.toggle('cool',remaining>0&&!p.teleport)
@@ -1262,10 +1276,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     recall.classList.toggle('channel',p.recall>g.time)
     const canFly=pick.id===167&&p.recall>g.time&&!p.nimbus&&Math.hypot(p.x-p.spawn.x,p.y-p.spawn.y)>=1
     const label=canFly?'Ride Nimbus Cloud':p.nimbus?'Cancel flight':p.recall?'Cancel recall':'Recall'
-    recall.title='F · '+label
+    recall.title=bindings.recall+' · '+label
     recall.setAttribute('aria-label',label)
     if(p.recall>g.time)recall.style.setProperty('--progress',100*recallProgress(p,g.time)+'%')
-    const channel=p.nimbus?'Nimbus Cloud':canFly?(desktop()?'F again to fly':'Tap Recall to fly'):'Recalling'
+    const channel=p.nimbus?'Nimbus Cloud':canFly?(desktop()?bindings.recall+' again to fly':'Tap Recall to fly'):'Recalling'
     root.classList.toggle('respawning',!p.hp&&!p.sanctuary)
     recapButton.hidden=!!p.hp||!!p.sanctuary||!g.lastRecap
     const message=$('#scoreMessage')

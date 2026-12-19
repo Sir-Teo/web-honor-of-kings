@@ -1,3 +1,4 @@
+import {keyEditor} from './key-editor.js'
 import {defense,flatPierce,percentPierce} from './mitigation.js'
 import {arenaDefense} from './lu-bu.js'
 import {basePower} from './strikes.js'
@@ -162,7 +163,7 @@ function guide(g,desktop){
     ['Mouse wheel','Zoom in on the battlefield or scroll back to the full view'],
     ['Shift-click','Lock a visible enemy for basic attacks. Click again with Shift to release.'],
     ['Left click / Space','Attack in range'],[keys.skills.split('').join(' / '),custom?[0,1,2].map(i=>keys.skills[i]+' on '+mode(i)).join(' · ') + '. Hold Shift first to preview.':g.settings.clickCast?'Select then click the field or an enemy portrait. Hold Shift first to cast on release. Charged skills always use release.':g.settings.quickCast?'Cast on press. Hold Shift first to aim and release to cast.':'Hold to aim and release to cast'],['Right-click / Esc','Cancel aim'],
-    ['1 / 2 / 3','Upgrade skills'],['G',g.player.common==='teleport'?'Select a destination on the map. Press again or Esc to cancel.':custom?'Common skill on '+mode(3):g.settings.clickCast?'Select common skill and click the field to cast.':g.settings.quickCast?'Cast common skill on press. Shift + G to preview.':'Common skill'],['F / H','Recall / Recovery'],
+    ['1 / 2 / 3','Upgrade skills'],[keys.common,g.player.common==='teleport'?'Select a destination on the map. Press again or Esc to cancel.':custom?'Common skill on '+mode(3):g.settings.clickCast?'Select common skill and click the field to cast.':g.settings.quickCast?'Cast common skill on press. Shift + '+keys.common+' to preview.':'Common skill'],[keys.recall+' / '+keys.recovery,'Recall / Recovery'],
     ['B / V','Shop / Quick buy'],['Tab','Scoreboard'],['P','Clash Lane portal when available']
   ]:[['Move',g.settings.stickMode==='follow'?'Start in the lower left and drag to steer. The joystick follows your thumb.':'Drag the left joystick'],['Attack','Hold the large attack button'],['Skills',g.settings.edgeCancel?'Drag to aim. Release outside the red ring to cancel.':'Drag to aim. Release to cast or move onto Cancel.'],['Touch skill aim','Quick needs a shorter drag. Precise gives more room to place a skill.'],['Upgrade','Tap + beside an available skill'],['Map','Hold and drag to look around']]
   lines.push([desktop?'Hold 7 / 8 / 9 / 0':'Hold an ally portrait','Follow a teammate. Blue shows health. Green means their ultimate is ready. Lightning means low mana.'])
@@ -171,7 +172,7 @@ function guide(g,desktop){
   else lines.push(['Team signals','Tap + for the full map. Hold + and slide to a command to signal at your hero, or slide onto the minimap to mark a location.'])
   lines.push([desktop?'Tab then S':'Scoreboard → Signals','Share status or equipment. Mark an enemy spell as used to estimate its cooldown. Select again to clear.'])
   lines.push([desktop?'N':'Active item','Use your equipped item. In the shop, select an owned item and choose Equip to switch abilities.'])
-  if(g.player.hero.id===538&&desktop)lines.push(['E','Hold to charge, then release to dash.'])
+  if(g.player.hero.id===538&&desktop)lines.push([keys.skills[1],'Hold to charge, then release to dash.'])
   if(g.player.hero.id===153&&desktop)lines.push(['T','Shadow'])
   if(!desktop&&g.settings.preciseAttack)lines.push(['Precise basic attack','Drag Attack toward an enemy. Release on gold to lock and attack. Release on red to clear.'])
   if(g.settings.edgeAlerts)lines.push(['Offscreen enemies','Red arrows show nearby enemies in team vision. The red ring shows remaining health.'])
@@ -181,7 +182,7 @@ function guide(g,desktop){
   if(g.settings.followSkills)lines.push(['Follow skill aim','Aiming a line or area skill shifts the view toward the edge of its range.'])
   if(g.settings.autoAttack)lines.push(['Auto basic attack','Attack in range when idle. Moving, aiming, recalling or hiding in brush prevents automatic attacks.'+(desktop?' Press X to stop until you attack again.':'')])
   if(g.settings.chase&&g.settings.chase!=='off')lines.push(['Chase distance','Hold Attack to approach a nearby target. Release or steer to stop chasing.'])
-  if(g.settings.advanced)lines.push([desktop?keys.minion+' / C':'Helmet / Tower','Target minions and monsters or exposed structures. Land the last hit on a minion for 50% more gold.'])
+  if(g.settings.advanced)lines.push([desktop?keys.minion+' / '+keys.tower:'Helmet / Tower','Target minions and monsters or exposed structures. Land the last hit on a minion for 50% more gold.'])
   lines.push(['Objective','Stay behind your minions. Break the towers in one lane and destroy the enemy crystal.'])
   return lines.map(([key,text])=>`<div><b>${key}</b><span>${text}</span></div>`).join('')
 }
@@ -217,12 +218,16 @@ export function pauseMenu(dialog,g,desktop,{resume,again,leave,changed}){
     start.textContent='Start vote'
     cancel.hidden=true
   }
-  for(const field of fillPreferences(panel,g.settings))field.onchange=()=>{
-    readPreference(field,g.settings)
-    changed(field.name)
-    if(field.name==='keyboard')dialog.querySelector('.abilityList').innerHTML=skillList(g,desktop)
+  function updatePreference(name){
+    changed(name)
+    if(name==='keyboard')dialog.querySelector('.abilityList').innerHTML=skillList(g,desktop)
     dialog.querySelector('.keyList').innerHTML=guide(g,desktop)
   }
+  for(const field of fillPreferences(panel,g.settings))field.onchange=()=>{
+    readPreference(field,g.settings)
+    updatePreference(field.name)
+  }
+  keyEditor(panel,g.settings,updatePreference)
   wheelSettings(panel,g.settings,p.hero,name=>{
     changed(name)
     if(name==='castByHero')dialog.querySelector('.keyList').innerHTML=guide(g,desktop)

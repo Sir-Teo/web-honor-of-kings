@@ -30,7 +30,14 @@ export const matchFields=`
       <label>Match keyboard<select name="keyboard">
         <option value="qwerty">QWERTY · WASD</option><option value="azerty">AZERTY · ZQSD</option>
       </select></label>
-      <small class="chaseHelp">AZERTY uses A for the first skill and W for last hits. The number row works without Shift.</small>
+      <small class="chaseHelp">By default, AZERTY uses A for the first skill and W for last hits. The number row works without Shift.</small>
+      <details class="keyEditor">
+        <summary>Customize match keys</summary>
+        <small>Choosing a letter swaps the two actions. Each keyboard layout keeps its own keys.</small>
+        <div class="keyGrid"></div>
+        <small role="status"></small>
+        <button type="button">Restore default keys</button>
+      </details>
       <label>Keyboard quick cast<input type="checkbox" name="quickCast"></label>
       <small class="chaseHelp">Press a skill key to cast at the cursor. Hold Shift first to preview. Charged skills still cast on release.</small>
       <label>Desktop click to cast<input type="checkbox" name="clickCast"></label>

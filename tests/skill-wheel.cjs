@@ -18,7 +18,7 @@ async function main(){
       await press('#settings')
       await p.selectOption(scope,'152')
       await p.selectOption(mode,'precise')
-      await press('form.settings [type=button]')
+      await press('form.settings > [type=button]')
       assert.equal(await saved(),before)
       await press('#settings')
       await p.selectOption(mode,'quick')

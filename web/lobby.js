@@ -1,3 +1,4 @@
+import {keyEditor} from './key-editor.js'
 import {difficulty,levels} from './difficulty.js'
 import {wheelSettings} from './wheel-settings.js'
 import {matchFields,fillPreferences,readPreference} from './preferences.js'
@@ -8,7 +9,7 @@ import {equipment} from './shop.js'
 import {art} from './heroes.js'
 
 const key='hok.preferences'
-export const settings={difficulty:'Standard',favorites:[],quality:'standard',keepAwake:false,shadows:true,target:'default',chase:'off',stickMode:'fixed',keyboard:'qwerty',panSpeed:'normal',skillWheel:'normal',dashAim:'target',skillRadius:110,aimByHero:{},castByHero:{},quickCast:false,clickCast:false,edgeCancel:false,followSkills:false,autoAttack:false,preciseAttack:false,advanced:true,lastHitHints:true,portraits:true,edgeAlerts:true,visionRange:false,sound:true,voices:true,numbers:true,auto:true,order:-1,orders:{},builds:{},spells:{},arcana:{},loadouts:{}}
+export const settings={difficulty:'Standard',favorites:[],quality:'standard',keepAwake:false,shadows:true,target:'default',chase:'off',stickMode:'fixed',keyboard:'qwerty',keyLayouts:{},panSpeed:'normal',skillWheel:'normal',dashAim:'target',skillRadius:110,aimByHero:{},castByHero:{},quickCast:false,clickCast:false,edgeCancel:false,followSkills:false,autoAttack:false,preciseAttack:false,advanced:true,lastHitHints:true,portraits:true,edgeAlerts:true,visionRange:false,sound:true,voices:true,numbers:true,auto:true,order:-1,orders:{},builds:{},spells:{},arcana:{},loadouts:{}}
 try{
   const saved=JSON.parse(localStorage.getItem(key))
   for(const k of Object.keys(settings)){
@@ -18,7 +19,7 @@ try{
 settings.difficulty=difficulty(settings.difficulty)
 if(settings.keyboard!=='azerty')settings.keyboard='qwerty'
 if(settings.quickCast)settings.clickCast=false
-for(const field of ['builds','spells','arcana','loadouts','orders','aimByHero','castByHero'])if(!settings[field]||Array.isArray(settings[field]))settings[field]={}
+for(const field of ['keyLayouts','builds','spells','arcana','loadouts','orders','aimByHero','castByHero'])if(!settings[field]||Array.isArray(settings[field]))settings[field]={}
 settings.favorites=Array.isArray(settings.favorites)?[...new Set(settings.favorites.filter(Number.isInteger))]:[]
 soundEnabled(settings.sound)
 export function save(){
@@ -75,6 +76,7 @@ export function lobby(root,dialog,pick,draft,help){
     </form>`
     const form=dialog.querySelector('form')
     const fields=fillPreferences(form,settings)
+    const saveKeys=keyEditor(form,settings)
     const saveWheel=wheelSettings(form,settings,pick)
     const {quality,shadows}=form.elements
     let preferred=shadows.checked
@@ -87,10 +89,11 @@ export function lobby(root,dialog,pick,draft,help){
     form.onsubmit=()=>{
       for(const el of fields)readPreference(el,settings)
       saveWheel()
+      saveKeys()
       settings.shadows=preferred
       soundEnabled(settings.sound);unlock();save()
     }
-    form.querySelector('[type=button]').onclick=()=>dialog.close()
+    form.querySelector(':scope > [type=button]').onclick=()=>dialog.close()
     dialog.showModal()
   }
   $('#equipment').onclick=()=>equipment(dialog,settings,{hero:pick,onSave:save,onClose:()=>dialog.close()})

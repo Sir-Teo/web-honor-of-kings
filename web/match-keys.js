@@ -1,18 +1,27 @@
-// Keep match actions in one coordinate system for keydown, held keys and keyup.
-const qwerty={move:'WASD',skills:'QER',minion:'Z'}
-const azerty={move:'ZQSD',skills:'AER',minion:'W'}
-const swaps={a:'q',q:'a',z:'w',w:'z'}
+// Each position is an action. Keep the simulation and held-key set in QWERTY
+// coordinates, even when a player rearranges the letters on another layout.
+const canonical='WASDQERGFHZC'
+const defaults={qwerty:canonical,azerty:'ZQSDAERGFHWC'}
+export const keyActions=['Move up','Move left','Move down','Move right','Skill 1','Skill 2','Ultimate','Common skill','Recall','Recovery','Minions','Towers']
+
+export function keyOrder(settings){
+  const layout=settings.keyboard==='azerty'?'azerty':'qwerty'
+  const saved=settings.keyLayouts?.[layout]
+  if(typeof saved==='string'&&saved.length===canonical.length&&[...canonical].every(k=>saved.includes(k)))return saved
+  return defaults[layout]
+}
 
 export function matchKeys(settings){
-  return settings.keyboard==='azerty'?azerty:qwerty
+  const order=keyOrder(settings)
+  return {move:order.slice(0,4),skills:order.slice(4,7),common:order[7],recall:order[8],recovery:order[9],minion:order[10],tower:order[11]}
 }
 
 export function actionKey(event,settings){
-  const key=event.key.toLowerCase()
-  if(settings.keyboard!=='azerty')return key
   // French number rows normally type punctuation without Shift.
-  if(/^Digit[0-9]$/.test(event.code))return event.code[5]
-  return Object.hasOwn(swaps,key)?swaps[key]:key
+  if(settings.keyboard==='azerty'&&/^Digit[0-9]$/.test(event.code))return event.code[5]
+  const key=event.key.toLowerCase()
+  const index=key.length===1?keyOrder(settings).indexOf(key.toUpperCase()):-1
+  return index<0?key:canonical[index].toLowerCase()
 }
 
 export const chargedSkill=(id,slot)=>id===538&&slot===1

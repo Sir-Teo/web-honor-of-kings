@@ -27,7 +27,7 @@ async function main(){
       await p.tap('#settings')
       assert.equal(await p.inputValue('[name=target]'),'weak')
       assert.equal(await p.isChecked('[name=auto]'),false)
-      await p.tap('.settings [type=button]')
+      await p.tap('.settings > [type=button]')
       await p.tap('#guide')
       await p.tap('dialog .gold')
       await p.tap('#heroes')
