@@ -1171,6 +1171,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         }
         continue
       }
+      if(f.cannon&&drawLuban)continue
       if(f.scatter&&drawGaruda)continue
       if(f.timeSpell&&drawTime)continue
       if(f.gao&&drawGao)continue
@@ -1271,7 +1272,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     if(!drawYu)for(const bolt of game.oakBolts){
       if(inSight(game,bolt,player.team))drawShaft(bolt,bolt.v.x,bolt.v.y,2.3*s)
     }
-    for(const rocket of game.rockets){
+    if(!drawLuban)for(const rocket of game.rockets){
       if(rocket.u.team===player.team||inSight(game,rocket,player.team))drawShaft(rocket,rocket.dx,rocket.dy,2.2*s)
     }
     for(const ship of game.airships){

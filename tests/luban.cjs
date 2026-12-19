@@ -1,3 +1,4 @@
+const parts=require('../web/assets/luban-projectiles.json')
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 async function main(){
@@ -30,6 +31,8 @@ async function main(){
           }
           if(window.freeze)return
           tick.call(this,dt)
+          if(window.capture==='rocket'&&this.rockets[0]?.x>45)window.freeze=true
+          if(window.capture==='impact'&&this.fx.some(f=>f.cannon&&this.time-f.start>.18))window.freeze=true
           const bomb=this.bombs.find(b=>b.kind===window.capture)
           if(bomb&&this.time-bomb.release>=(bomb.at-bomb.release)*.45)window.freeze=true
         }
@@ -56,11 +59,49 @@ async function main(){
         if(hasTouch)await touch('touchEnd',[])
         else await p.keyboard.up(key)
       }
+      const flight=['jet','ray','streak'].map(k=>parts[k].name)
+      const check=async(names,visible)=>p.waitForFunction(([names,visible])=>
+        window.freeze&&names.every(n=>fieldScene.getObjectByName(n)?.visible===visible),[names,visible])
+      await p.evaluate(()=>window.capture='rocket')
       await aim(1,'e')
+      await check(flight,true)
+      const direction=await p.evaluate(name=>{
+        const mesh=fieldScene.getObjectByName(name)
+        const v=mesh.position.clone().set(0,1,0).applyQuaternion(mesh.quaternion)
+        return [v.x,mesh.position.x,game.rockets[0].x]
+      },parts.jet.name)
+      assert.ok(direction[0]>.99&&direction[1]<direction[2])
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/luban-rocket'+width+'.jpg'})
+      await p.evaluate(()=>{
+        const r=game.rockets[0]
+        window.source=r.u
+        r.u=game.heroes[5]
+        window.allied=game.units.filter(u=>!u.team).map(u=>[u,u.x,u.y])
+        for(const [u] of allied){u.x=5;u.y=95}
+        game.input.camera={x:40,y:50}
+      })
+      await check([...flight,'Shark Cannon glow'],false)
+      await p.evaluate(()=>{
+        for(const [u,x,y] of allied)Object.assign(u,{x,y})
+        game.rockets[0].u=source
+        game.input.camera=null
+      })
+      await check(flight,true)
       await p.waitForFunction(()=>game.rockets.length===1)
       await p.waitForSelector('#attack.empowered')
       assert.match(await p.textContent('#buffs'),/Suppressive Fire/)
+      await p.evaluate(()=>{
+        window.capture='impact'
+        game.input.camera={x:73,y:50}
+        game.scout(game.player,game.heroes[5],8,2)
+        window.freeze=false
+      })
       await p.waitForFunction(()=>game.heroes[5].hp<20000&&!game.rockets.length)
+      await check(flight,false)
+      await check([parts.impact.name],true)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/luban-impact'+width+'.jpg'})
+      await p.evaluate(()=>{window.capture=null;window.freeze=false;game.input.camera=null})
+      await p.waitForFunction(n=>!fieldScene.getObjectByName(n).visible,parts.impact.name)
       await p.evaluate(()=>{game.heroes[5].x=48})
       await press('#attack')
       await p.waitForFunction(()=>game.player.action==='Atk3')

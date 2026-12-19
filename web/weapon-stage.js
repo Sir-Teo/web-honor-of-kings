@@ -1,3 +1,4 @@
+import {cannonPools,cannonFlight,cannonImpact} from './shark-cannon.js'
 import {judgment,judgmentPools} from './garuda-effects.js'
 import {wuyanPools,spinLayers} from './wuyan-effects.js'
 import * as T from './lib/three.module.min.js'
@@ -58,8 +59,7 @@ export const weaponPools={
     ])
     return {...base,...layers}
   },
-  112:b=>sprites(b,'luban-projectiles',[['grenade','luban-grenade'],['air','luban-air'],['glow','luban-glow'],
-    ['rocket','volley',{side:4,frames:[6,7,8,9,10],additive:true}]]),
+  112:b=>sprites(b,'luban-projectiles',[['grenade','luban-grenade'],['air','luban-air'],['glow','luban-glow']],cannonPools),
   537:b=>sprites(b,null,[['ringFx','thunder-ring'],['flash','thunder-flash'],['core','thunder-core']]),
   110:b=>sprites(b,'feathers',[['dart','feathers'],['blades','feathers'],['release','feather-ring']],judgmentPools)
 }
@@ -79,7 +79,7 @@ export function weaponFraming(id,slot,t,aspect,remaining){
   }
   if(id===538)return fit(slot===0?1.4:slot===1?1.54:remaining?1.28:2,slot===1?.74:.58,.49)
   if(id===110)return fit(1.63,slot===2&&remaining===0?.65:.78,1.35)
-  if(id===112)return fit(1.12,slot===1?.74:.91,1.27)
+  if(id===112)return slot===1?fit(1.58,.74,1.27):fit(1.12,.91,1.27)
   if(id===117)return fit([.96,1.08,1.55][slot],.85,.92)
   return fit(.92,.87,1.2)
 }
@@ -155,10 +155,13 @@ function hammer(place,slot,t){
 
 function volley(place,slot,t){
   if(slot===1){
-    if(t<.14||t>.79)return
-    const p=(t-.14)/.65
-    const jet=place('rocket'+(6+Math.floor(t*24)%5),0,1.02,.44+1.79*p,1,fade(p,1),-1.4,Math.PI/2)
-    jet.scale.set(1.77,.78,1)
+    // The barrel settles at local (.39, 1.18, .94) on Spell2 frame 15.
+    const age=t-15/30
+    if(age<0||age>=.84)return
+    if(age<.44){
+      const p=age/.44
+      cannonFlight(place,.39,1.18,.94+1.65*p,0,.48*Math.min(1,.2+1.5*p),1)
+    }else cannonImpact(place,.39,2.59,1.24,(age-.44)/.4)
     return
   }
   const air=slot===2

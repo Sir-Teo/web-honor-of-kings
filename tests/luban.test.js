@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
@@ -33,6 +34,13 @@ test('Shark Cannon passes minions, can be dodged and detonates on a late interce
   assert.equal(g.rockets.length,0)
   assert.equal(e.hp,4000)
   assert.equal(other.hp,3500)
+  const impact=g.fx.find(f=>f.cannon)
+  assert.equal(impact.r,3)
+  assert.deepEqual(impact.p,{x:64,y:50})
+  other.x+=5
+  assert.equal(impact.p.x,64)
+  advance(13)
+  assert.ok(!g.fx.includes(impact))
 })
 
 test('Shark Cannon splash uses each enemy’s missing HP before physical damage',()=>{
@@ -146,4 +154,18 @@ test('Air Support shell drops from the release position and lands on the origina
   advance(8)
   assert.equal(g.bombs.length,0)
   assert.equal(e.hp,4000)
+})
+
+
+test('Shark Cannon flight and impact have complete APK references and drawable geometry',()=>{
+  const read=name=>JSON.parse(readFileSync(new URL('../web/assets/'+name+'.json',import.meta.url)))
+  const models=read('luban-projectiles'),sources=read('sources')
+  for(const key of ['jet','ray','streak','impact']){
+    const {position,uv,index}=models[key],n=position.length/3
+    assert.equal(uv.length,2*n)
+    assert.ok(index.length&&index.length%3===0&&index.every(i=>Number.isInteger(i)&&i>=0&&i<n))
+    for(const role of ['Mesh','Material','Texture2D','prefab']){
+      assert.match(sources['luban/'+key+'/'+role].sha256,/^[a-f0-9]{64}$/)
+    }
+  }
 })

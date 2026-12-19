@@ -1,3 +1,4 @@
+import {cannonPools,cannonFlight,cannonImpact} from './shark-cannon.js'
 import * as T from './lib/three.module.min.js'
 import {bombFlight} from './luban.js'
 import {inSight} from './vision.js'
@@ -9,6 +10,14 @@ export async function lubanEffects(scene,game,camera){
     loader.loadAsync('assets/luban-grenade.png'),loader.loadAsync('assets/luban-air.png'),
     loader.loadAsync('assets/luban-glow.png')
   ])
+  const cannon=await cannonPools(scene,models)
+  function place(key,x,y,z,size,opacity,pitch,yaw=0){
+    const mesh=cannon[key].take(opacity)
+    mesh.position.set(x,y,z)
+    mesh.rotation.set(pitch,yaw,0,'YXZ')
+    mesh.scale.setScalar(size)
+    return mesh
+  }
   const pools={}
   const plane=new T.PlaneGeometry(1,1)
   const fades=Array.from({length:7},(_,i)=>new T.MeshBasicMaterial({
@@ -45,6 +54,18 @@ export async function lubanEffects(scene,game,camera){
   const down=new T.Vector3(0,-1,0),direction=new T.Vector3()
   return visible=>{
     for(const pool of Object.values(pools))pool.used=0
+    const team=game.player.team
+    for(const r of game.rockets){
+      if(!visible(r)||r.u.team!==team&&!inSight(game,r,team))continue
+      const scale=Math.min(1,.25+(game.time-r.release)*10)
+      cannonFlight(place,r.x,1.4,r.y,Math.atan2(r.dx,r.dy),scale,1)
+    }
+    for(const f of game.fx){
+      if(f.cannon&&visible(f.p)&&inSight(game,f.p,team)){
+        cannonImpact(place,f.p.x,f.p.y,f.r,(game.time-f.start)/f.duration)
+      }
+    }
+    for(const pool of Object.values(cannon))pool.finish()
     for(const b of game.bombs){
       const p=bombFlight(b,game.time)
       if(!visible(p)||b.u.team!==game.player.team&&!inSight(game,p,game.player.team))continue

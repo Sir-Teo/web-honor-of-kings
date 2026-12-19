@@ -44,7 +44,8 @@ function explode(g,b){
   const grenade=kind==='grenade',rocket=kind==='rocket'
   const radius=grenade?3.5:3
   if(grenade)g.scout(u,center,radius,2)
-  g.effect('ring',center,center,color,.4,radius)
+  const ring=g.effect('ring',center,center,color,.4,radius)
+  if(rocket)ring.cannon=true
   for(const e of enemies(g,u,center,radius)){
     const missing=e.max-e.hp
     if(!hit(e,0,0,0,false,damage)||!e.hp)continue
@@ -83,7 +84,7 @@ export function castLuban(g,u,i,{start,v,range,shift,hit,color}){
       if(x*dx+y*dy<0||Math.abs(x*dy-y*dx)>1.5||e.indomitable>g.time||e.invulnerable>g.time)continue
       if(!blockSkill(g,e))travel(e,{x:dx,y:dy},4)
     }
-    g.rockets.push({...shot,...start,kind:'rocket',damage:rocketDamage(rank,bonus)})
+    g.rockets.push({...shot,...start,release:g.time,kind:'rocket',damage:rocketDamage(rank,bonus)})
   }else{
     const ship={...shot,kind:'air',damage:airDamage(rank,bonus),start,
       x:start.x+4*dx,y:start.y+4*dy,team:u.team,range:7,until:g.time+14,next:g.time}

@@ -55,7 +55,7 @@ async function main(){
         ['Garuda',110,[[.52,'110_jialouluo_spell01_yu4_Mid'],[.63,'110_jialouluo_spell01_yu_Mid'],[.67,'110_jialouluo_spell01_yu4_Mid']]],
         ['Devara',537,[[.27,'thunder-flash'],[.45,'thunder-core'],[.86,'thunder-flash']]],
         ['Wuyan',117,[[.23,'hammer-rocks'],[.88,'hammer-impact'],[1.24,'hammer-rocks']]],
-        ['Luban No.7',112,[[.32,'gongshuban_a_0001'],[.51,'volley'],[.26,'paodan_a_0001']]],
+        ['Luban No.7',112,[[.32,'gongshuban_a_0001'],[.72,'liu_van_01'],[.26,'paodan_a_0001']]],
         ['Arthur',166,[[.34,'Chongjibo_xjj_02'],[.71,'yasedun_van_CPhgz_lwg_01'],[.69,'yase_Cylinder_CPhgz_wzj_001_globle']]],
         ['Gao Changgong',153,[[.28,'daoguang_wjf_lanlingwang_02'],[.49,'bishou_lanlingwang_wjf_01'],[.26,'ms_CPgt_wlt_099']]],
         ['Kaizer',193,[[.55,'Vortex Brand'],[.48,'Mokai_a_0001'],[.85,'yuanhuan_cpmj_3g_007']]],
@@ -89,6 +89,10 @@ async function main(){
             await p.waitForFunction(mesh=>stageState.t===2.2&&stageState.slot===null&&stageState.visible.includes(mesh),mesh)
             await p.evaluate(()=>window.sample=3.8)
             await p.waitForFunction(()=>stageState.t===3.8&&!stageState.visible.length)
+          }
+          if(id===112&&i===1){
+            await p.evaluate(()=>window.sample=1.08)
+            await p.waitForFunction(()=>stageState.visible.includes('yuanhuan_a_0004')&&!stageState.visible.includes('liu_van_01'))
           }
           if(id===167&&i===1){
             await p.evaluate(()=>window.sample=.52)
