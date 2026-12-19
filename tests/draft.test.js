@@ -1,6 +1,7 @@
+import {assigned,positions} from '../web/lanes.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {heroes,draftPool,teamFor} from '../web/heroes.js'
+import {heroes,draftPool,teamFor,matchTeams,replaceBot} from '../web/heroes.js'
 import {Match} from '../web/game.js'
 
 test('draft retains its allies, covers each role twice and never duplicates a hero',()=>{
@@ -21,4 +22,22 @@ test('draft retains its allies, covers each role twice and never duplicates a he
     for(const u of g.heroes.slice(1))bots.add(u.hero)
   }
   assert.equal(bots.size,heroes.length)
+})
+
+test('editing either team swaps only the requested lane for every player assignment',()=>{
+  for(const h of heroes)for(const [lane] of positions){
+    const pick=assigned(h,lane),pool=draftPool(),teams=matchTeams(pick,pool)
+    for(const team of [0,1])for(const slot of teams[team]){
+      for(const next of heroes.filter(n=>n.lane===slot.lane)){
+        const changed=replaceBot(pick,pool,team,slot.lane,next.id)
+        if(slot.id===pick.id||next.id===pick.id){assert.equal(changed,pool);continue}
+        const actual=matchTeams(pick,changed)
+        assert.equal(new Set(changed).size,heroes.length)
+        assert.equal(new Set(actual.flat().map(v=>v.id)).size,10)
+        for(const side of [0,1])teams[side].forEach((v,i)=>{
+          assert.equal(actual[side][i],v===slot?next:v===next?slot:v)
+        })
+      }
+    }
+  }
 })

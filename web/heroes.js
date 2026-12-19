@@ -56,6 +56,21 @@ export function teamFor(pick,pool=heroes){
   return [...roster.values()]
 }
 export const art=h=>'./assets/'+h.id+'.png'
+export function matchTeams(pick,pool){
+  const allies=teamFor(pick,pool)
+  const opponents=pool.filter(h=>!allies.some(a=>a.id===h.id))
+  return [allies,teamFor(opponents.find(h=>h.lane==='Farm Lane'),opponents)]
+}
+
+// Swapping positions within one lane preserves every other draft slot,
+// including the opponent when selecting a previously unused hero.
+export function replaceBot(pick,pool,team,lane,id){
+  const current=matchTeams(pick,pool)[team].find(h=>h.lane===lane)
+  const next=pool.find(h=>h.id===id)
+  if(current.id===pick.id||id===pick.id||next?.lane!==lane)return pool
+  return pool.map(h=>h===current?next:h===next?current:h)
+}
+
 // Keep the circular minimap icons separate from the taller loading portraits.
 export function cardArt(h){
   if(h.id===110||h.id===537)return './assets/'+h.id+'-card.png'
