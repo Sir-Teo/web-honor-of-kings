@@ -24,7 +24,10 @@
     "Dead": "2ce4ff65fee3b1e1",
     "Stun": "3237d85fa0e5909f",
     "Show": "7232c18ca065dd45",
-    "Spell2_Suit": "9eec5886cc45dca5"
+    "Spell2_Suit": "9eec5886cc45dca5",
+    "Atk2": "44cbdb58d6f7dfc5",
+    "Atk3": "cb03062d395af04a",
+    "Atk_Suit": "d5311eb3a7cf76fa"
   },
   "142": {
     "Spell3_2": "1f40899f6d7c5f77",
@@ -51,7 +54,8 @@
     "Dead": "7aa7e25ea82b1688",
     "Stun": "eb87f879d93b5aff",
     "Atk2": "2a4d16f6b88b2e99",
-    "Atk3": "1d621656efffe02c"
+    "Atk3": "1d621656efffe02c",
+    "Atk4": "56b91bf4c4346ed3"
   },
   "166": {
     "Spell1_Run": "561a086e84c79d14",
@@ -235,7 +239,8 @@
     "Dead": "f89f5cfbeaa7e5c6",
     "Stun": "786751662a115661",
     "Atk2": "fadb078de8284d05",
-    "Atk3": "ad5cd007df304852"
+    "Atk3": "ad5cd007df304852",
+    "Atk4": "86cef4675496ffc9"
   },
   "123": {
     "Spell3_1": "5258596cc0c1c71a",
@@ -249,7 +254,8 @@
     "Atk2": "9acd8065c88fafe1",
     "Atk3": "999444592b1ee169",
     "Show": "53a4b97ee107081a",
-    "Spell3_2": "335d617b81f50d7e"
+    "Spell3_2": "335d617b81f50d7e",
+    "Atk4": "2ed6435b7c465d02"
   },
   "153": {
     "Spell1": "f9b266fd0b545676",
@@ -305,7 +311,8 @@
     "Atk2": "af9158a01d035396",
     "Atk3": "ec5d8af0fe8bae8a",
     "Show": "86965dca146ee58a",
-    "Spell3_2": "d86daa420a444aad"
+    "Spell3_2": "d86daa420a444aad",
+    "Atk4": "8fffec4bfdfdb959"
   },
   "overlord": {
     "Idle": "a33661db912808f0",
@@ -355,7 +362,8 @@
     "Dead": "28b716f0fa7765ab",
     "Stun": "8795148835a9fbaf",
     "Atk2": "616222fc13b95c9a",
-    "Atk3": "449938a216a669b0"
+    "Atk3": "449938a216a669b0",
+    "Atk4": "aee67ec97c8bdfaf"
   },
   "118": {
     "Spell3": "0fb50dd2fdd7de9d",
@@ -367,7 +375,8 @@
     "Dead": "6201011e303be534",
     "Stun": "b4a8abbce6c678f2",
     "Atk2": "0fadb1e27dfe8faf",
-    "Atk3": "05a0c151b70626d1"
+    "Atk3": "05a0c151b70626d1",
+    "Atk4": "12080711006c4483"
   },
   "193": {
     "Spell2_1": "21a364c253ee1b95",
@@ -391,7 +400,9 @@
     "Stun_Suit": "bba54008899d91f2",
     "Atk2": "4ed9a6b81c793e5a",
     "Atk3": "8fe6e50f7db76fca",
-    "Show": "5475f3a846b0f3d1"
+    "Show": "5475f3a846b0f3d1",
+    "Atk4_Suit": "6804cd317a79c9fa",
+    "Atk4": "ac9b21c93ebff191"
   },
   "storm": {
     "Idle": "11930782a3f1c50b",

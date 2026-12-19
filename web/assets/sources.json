@@ -979,6 +979,14 @@
     "key": "5475f3a846b0f3d1",
     "sha256": "a088bbfcc9b124b6f0a7fb8da274386b7770c06a5f779b422610430d0cc7294a"
   },
+  "193-atk4_suit.json": {
+    "key": "6804cd317a79c9fa",
+    "sha256": "eca0bece596b37930acd0465b7395e47e4404fc24627811042e1c3a9b8c7ddc6"
+  },
+  "193-atk4.json": {
+    "key": "ac9b21c93ebff191",
+    "sha256": "6624fdec8601223efe8523bbbe524f4c6f9f8112bce0b38515efef91d499c224"
+  },
   "118.png": {
     "key": "9f3e367eedf675cf",
     "sha256": "dacef12da3a3576323f19e9036e6e569850904ecbe561ac068c7e87c63ec2eb8"
@@ -1035,6 +1043,10 @@
     "key": "05a0c151b70626d1",
     "sha256": "fcd5586444ab75577d78084f67b16e68843e2988a56ae2f917540cd20eebcf74"
   },
+  "118-atk4.json": {
+    "key": "12080711006c4483",
+    "sha256": "f8100e86fdfe9b362681db722f6bcf47adef0c28e6e1b13c2e44a510fb783cb8"
+  },
   "184.png": {
     "key": "461d9a01d4f76840",
     "sha256": "005b885dda786bac85cfd87a02c2d478862010c19510f902f0fbaa6e34ee2cd3"
@@ -1090,6 +1102,10 @@
   "184-atk3.json": {
     "key": "449938a216a669b0",
     "sha256": "ffc4c0e06905a017bb4d5aacd27d9463bc10c9bfb8502c0e1a43b42aa73febac"
+  },
+  "184-atk4.json": {
+    "key": "aee67ec97c8bdfaf",
+    "sha256": "4e15ea63c9dcbc9fdca778bd20dcfd24634a91b07211f1d619205cf437c3f84e"
   },
   "129.png": {
     "key": "3cbbef6dae2b0700",
@@ -1214,6 +1230,10 @@
   "117-spell3_2.json": {
     "key": "d86daa420a444aad",
     "sha256": "c3d18456269d8e9929bb4ab0f97d1f998032b48fdb9ea3fdc22bac715fb8daae"
+  },
+  "117-atk4.json": {
+    "key": "8fffec4bfdfdb959",
+    "sha256": "ca522ea0f2a1e3a55f905fb8412c9a95462f02c9368ed7dfaead810574f68280"
   },
   "114.png": {
     "key": "00ff72a2d2d57160",
@@ -1471,6 +1491,10 @@
     "key": "335d617b81f50d7e",
     "sha256": "5fc93d4e1edc22abab84ca78d56a28c61ae8374064bc6a55cb03ec9838ef23ae"
   },
+  "123-atk4.json": {
+    "key": "2ed6435b7c465d02",
+    "sha256": "41a4545423fc4ed7575ae0be93bce2c181fe391d2824028a2e43a1e5a82bf236"
+  },
   "152.png": {
     "key": "43e8a807318e9f37",
     "sha256": "06ec178afaf457b5f12c7f177e109a40b306205dfda39206fb4459e468eccc13"
@@ -1526,6 +1550,10 @@
   "152-atk3.json": {
     "key": "ad5cd007df304852",
     "sha256": "77b6245967d83ea6df8d00d1bd54509285f8282633022dff7c2ac37753244096"
+  },
+  "152-atk4.json": {
+    "key": "86cef4675496ffc9",
+    "sha256": "1bb48bf545d1ba7ee87b3a42c00e401ac8458e45ad19a8a75c1d723ce6e2ffb9"
   },
   "106.png": {
     "key": "6d3b86d31f3e4daf",
@@ -1799,6 +1827,18 @@
     "key": "9eec5886cc45dca5",
     "sha256": "237a644288410673181f9ad162fa60318f3cc1eb69594e66b013d9da81f9536a"
   },
+  "105-atk2.json": {
+    "key": "44cbdb58d6f7dfc5",
+    "sha256": "3af6e54deffbd76f542e8ce3c54a44b95ff2bea7ebfede4eb50e81e08fdf7849"
+  },
+  "105-atk3.json": {
+    "key": "cb03062d395af04a",
+    "sha256": "dd2b1d05aebc9c62df07b6cfdb5017a5fbfae8e7e9abe5836d87141c125361f8"
+  },
+  "105-atk_suit.json": {
+    "key": "d5311eb3a7cf76fa",
+    "sha256": "4ce7a8a5b4fca78d43b6e5a723dc96291b8c887b0b009d71c34a056514befe40"
+  },
   "142.png": {
     "key": "c6ec6bcfd4648fdc",
     "sha256": "1be0626785760598c7000d6045bc08c2610ba35ab8f99644c1fa430af719a5e5"
@@ -2042,6 +2082,10 @@
   "174-atk3.json": {
     "key": "1d621656efffe02c",
     "sha256": "30a157d474d9792efcac6673379a8583e868a794046bcda7454b7db8331a8e89"
+  },
+  "174-atk4.json": {
+    "key": "56b91bf4c4346ed3",
+    "sha256": "90101bd3c13535a64d42af503f060da8c1e8905477dc758aa42592bba815be69"
   },
   "538.png": {
     "key": "fd87a1598f29c532",
