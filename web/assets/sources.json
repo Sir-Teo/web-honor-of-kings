@@ -1855,6 +1855,58 @@
     "key": "dd5158d0af731293",
     "sha256": "8500b5e83dbdd901b2255cd7cbb84fb2bd55395db981e991dc0cf888a92afe9f"
   },
+  "538-atk1_run.json": {
+    "key": "232c42e911d435ad",
+    "sha256": "ac47bad88ce8e7f2e0ab4b2248b6d1931b72bcfa8dde8fa8607eceb028e789c1"
+  },
+  "538-atk2_run.json": {
+    "key": "dd7fbbe3ef023fc1",
+    "sha256": "4a88f3d1f16695bcb3c8e6af4b258988a538d51ecfe5884494564549634c818b"
+  },
+  "538-atk3_run.json": {
+    "key": "89c1a42afb286579",
+    "sha256": "62e498e9a9f2d0d71cf06e9599709658b8b94b97f45e22ee1675804231307e83"
+  },
+  "538-run01.json": {
+    "key": "06ac7f255427bc96",
+    "sha256": "db3feac8c2e125cb1d6fdd7f5b1c32fc2d95733c47ea196298aefecc3ae7c15d"
+  },
+  "538-run_idle.json": {
+    "key": "02d16bbf100a8a65",
+    "sha256": "51404f7c4f1a76c6908fd504147ba1f7189e0442fbc6b3883da072edf8b947ab"
+  },
+  "538-idle01.json": {
+    "key": "6e4a474cbcae00d9",
+    "sha256": "c87e1de6a590703505b6d66198a58d159214c66bcba3b3bad3b9c0f8e129e226"
+  },
+  "538-idle01_up.json": {
+    "key": "50958051c283af87",
+    "sha256": "a073284d965d2675ddaf02a1adf62242ab89cf6fa6407c5097dff2cc6390d374"
+  },
+  "538-run_rest.json": {
+    "key": "affa787e1d8d7698",
+    "sha256": "d6fd60dfb7190fa94bc0ef009f4da46134c6663c2eaefc5f52ba74f76762c80f"
+  },
+  "538-spell4_left.json": {
+    "key": "ce38314e5cc6bd6b",
+    "sha256": "ef3e52bca2aa6782edab24563546b5d26a5c924e72ed49d52fb685c7fe4176c8"
+  },
+  "538-spell4_right.json": {
+    "key": "4cb7a5099e78d07b",
+    "sha256": "09151b3694b16c5c4eeaec19a3dea0dbd7ed79bb80079b491cda82177b114b91"
+  },
+  "538-spell4_back.json": {
+    "key": "9fd374226d65c0cb",
+    "sha256": "b83f52347f2312f1234ef40cf3aa2d5a1610a870aabef0c8f4b5bd4e37935649"
+  },
+  "538-spell5_idle01.json": {
+    "key": "42ecf41290ab2e7f",
+    "sha256": "cabaccbe54a22e252474e37bbe8b992674c8eebc1b70ac895b9ad63e3c81d04c"
+  },
+  "538-spell6_1.json": {
+    "key": "e64cbe9ab4b64403",
+    "sha256": "2f60458883572f16d865af7833f12602c07b8c7c66ac34aef9d19f151dfd0a38"
+  },
   "538-spell1.json": {
     "key": "ecdeacf53e19aaa5",
     "sha256": "d5ddc6ab8b192cc2e82d2bbae3c44fcbe3cf250f6e790218ecb7062afd978d15"
