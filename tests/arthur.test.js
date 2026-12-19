@@ -112,3 +112,44 @@ test('shields move with Arthur and stop hitting after he dies',()=>{
   g.tick(1)
   assert.equal(v.max-v.hp,5000-after)
 })
+
+test('Holy Vanguard recognizes item and hero slows once, even when a buff offsets the speed loss',()=>{
+  for(const [timer,rate] of [
+    ['cinderSlow','cinderRate'],['dianSlow','dianRate'],['brandSlow','brandPenalty'],
+    ['hammerSlow','hammerRate'],['mechSlow','mechRate'],['daggerSlow',null],
+    ['scarSlow','scarRate'],['maimSlow','maimRate'],['impactSlow','impactRate'],['freezeSlow','freezeRate']
+  ]){
+    const {g,u}=setup()
+    Object.assign(u,{hp:1000,[timer]:2.1,valiantUntil:3})
+    if(rate)u[rate]=.2
+    g.tick(2)
+    assert.equal(u.hp,1200,timer)
+    assert.ok(g.walkSpeed(u)>u.speed,timer)
+    assert.ok(g.walkSpeed(u)<u.speed*1.3,timer)
+    g.tick(2)
+    assert.equal(u.hp,1300,timer)
+  }
+})
+
+test('overlapping control grants one extra heal and Purify clears the bonus before a tick',()=>{
+  const {g,u}=setup()
+  Object.assign(u,{hp:1000,common:'cleanse',stun:6,cinderSlow:8,cinderRate:.4,brandSlow:5,brandPenalty:.3})
+  g.tick(2)
+  assert.equal(u.hp,1200)
+  assert.ok(g.useCommon(u))
+  assert.equal(g.walkSpeed(u),u.speed)
+  g.tick(2)
+  assert.equal(u.hp,1300)
+})
+
+test('a rapid revival clears movement penalties before Holy Vanguard can sample a new life',()=>{
+  const {g,u,v}=setup()
+  Object.assign(u,{slow:4,chill:4,chillStacks:2})
+  g.hurt(v,u,1e6,false,true)
+  g.respawn(u)
+  Object.assign(u,{x:50,y:50,hp:1000})
+  g.tick(2)
+  assert.equal(u.hp,1100)
+  assert.equal(u.slow,0)
+  assert.equal(u.chill,0)
+})

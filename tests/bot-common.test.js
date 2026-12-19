@@ -209,3 +209,17 @@ test('healthy targets, basic range and a nearby objective prevent spending Smite
     assert.equal(u.commonReady,0,reason)
   }
 })
+
+test('Sprint reacts to hero and item slows and ignores expired timers',()=>{
+  for(const key of ['cinderSlow','daggerSlow','frostEnd','scarSlow','mechSlow']){
+    const {u,act}=fight('sprint')
+    Object.assign(u,{cinderRate:.3,frostRate:.25,scarRate:.3,mechRate:.15})
+    u[key]=90
+    act()
+    assert.equal(u.commonReady,0)
+    u[key]=91
+    act()
+    assert.ok(u.sprintUntil>90,key)
+    assert.equal(u[key],0)
+  }
+})

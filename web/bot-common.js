@@ -1,3 +1,4 @@
+import {slowed} from './traits.js'
 import {activeCall} from './signals.js'
 import {canUseCommon,commonSkills,disruptTarget,executeMarker,flashLanding,healTargets,smitePreview,smiteThreshold} from './common.js'
 import {dist,shieldTotal} from './kits.js'
@@ -94,7 +95,7 @@ export function combatSpell(g,u){
     case 'frenzy':
       return !u.retreat&&u.next<=t+.3&&enemies.some(v=>dist(u,v)<=u.range)&&g.useCommon(u)
     case 'sprint':
-      return (u.retreat||u.hp<u.max*.25||u.slow>t||
+      return (u.retreat||u.hp<u.max*.25||slowed(u,t)||
         enemies.some(v=>v.hp<v.max*.4&&dist(u,v)>u.range&&dist(u,v)<=u.range+5))&&g.useCommon(u)
   }
   return false

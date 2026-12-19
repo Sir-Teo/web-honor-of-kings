@@ -694,12 +694,12 @@ export class Match{
       v.maimed=null
       finishDome(v,t)
       v.manaShield=v.manaShieldUntil=v.excaliburUntil=0
-      v.moonRise=v.rewardLeft=v.freezeSlow=v.purgeUntil=0
+      v.moonRise=v.rewardLeft=v.purgeUntil=0
       resetDefense(v)
       v.master=v.punisherHeal=null
       v.sparks=v.masterSpeedUntil=v.curtainUntil=0
     }
-    v.hunters=null;v.rescue=v.rallyUntil=v.mirrorUntil=0;v.link=null;v.rallyEnd=0
+    v.hunters=null;v.rescue=v.rallyUntil=0;v.link=null;v.rallyEnd=0
     if(v===this.player||v===this.input.order?.target)this.input.order=null
     // Keep the visible form for its final animation, independent of combat buffs.
     if(v.hero||v.buff||v.skin)v.defeat={at:t,armored:v.armorUntil>t,legacy:v.legacyUntil>t,visible:!this.concealed(v,this.player.team)}
@@ -707,22 +707,23 @@ export class Match{
     v.purifyUntil=v.rageUntil=v.guardUntil=v.weakenedUntil=v.sprintUntil=0
     if(v===this.player||v===this.input.lock?.target)this.input.lock=null
     clearDread(v)
-    v.wingSpeed=v.featherSlow=v.cinderSlow=v.dianSlow=0
+    clearSlows(v)
+    v.wingSpeed=0
     if(v.hero?.id===142)v.beam=v.busy=0
     if(v.hero?.id===129){
       v.dianMotion=null;v.rageEnd=v.rage=v.rush=v.outburst=v.fury=v.empowered=0
       v.range=v.hero.range
     }
-    v.halberd=v.arena=null;v.enchant=v.halberdSlow=v.frostEnd=0
-    v.oak=v.vault=null;v.vaultSpeed=v.vaultSlow=v.stormStrike=0
-    v.magma=v.tremor=null;v.ramHits=v.slamSlow=v.dryadSlow=v.nextBolt=v.winds=0
+    v.halberd=v.arena=null;v.enchant=0
+    v.oak=v.vault=null;v.vaultSpeed=v.stormStrike=0
+    v.magma=v.tremor=null;v.ramHits=v.nextBolt=v.winds=0
     clearControl(v)
     v.songEnd=v.tuneEnd=v.wardEnd=v.healPulse=v.hymn=0;v.recipient=null
     v.charge=v.valiantUntil=v.whirlUntil=0
     v.holyMark=null
-    v.lapseSlow=v.timeSlow=v.hourglass=v.bombSlow=v.grenadeSlow=0
+    v.hourglass=0
     if(v.hero?.id===112){v.hits=0;v.barrage=false}
-    v.baseGuardUntil=v.smiteSlow=v.smiteSpeed=0;v.chastiseUntil=0;v.multi=0;v.sunSlow=0
+    v.baseGuardUntil=v.smiteSpeed=0;v.chastiseUntil=0;v.multi=0
     v.star=null;v.chargingAt=null;v.willUntil=0;v.stacks=0
     v.lightningDash=v.thunderWindup=null;v.thunderHit=0
     if(v.hero?.id===537)v.range=v.hero.range
@@ -731,13 +732,13 @@ export class Match{
     if(v.armorHealth){v.max-=v.armorHealth;v.armorHealth=0;v.armorUntil=0}
     if(v.hero?.id===167){v.double=v.leap=v.staffDash=null;v.shroud=v.leapSpeed=v.shroudSpeed=v.empowered=0}
     v.mechSpin=v.mechJump=v.claw=null
-    v.overcharge=v.mechSlow=0
+    v.overcharge=0
     if(v.hero?.id===114)v.slam=0
     v.hurricane=v.hammerDash=v.quake=null
-    v.earth=v.spinBarrier=v.hammer=v.hammerSlow=0
-    v.blade=v.tempestDash=null;v.summoning=v.brand=v.brandSlow=0;v.fan=null;v.meteorUntil=v.breeze=0
+    v.earth=v.spinBarrier=v.hammer=0
+    v.blade=v.tempestDash=null;v.summoning=v.brand=0;v.fan=null;v.meteorUntil=v.breeze=0
     cancelTeleport(v)
-    v.life++;this.reveal(v);v.shadowSpeed=v.fadeSpeed=0;v.dagger=null;v.daggerSlow=0;v.double=v.strike=null;v.captivated=0;v.burningUntil=0;v.blazeUntil=0;v.mark=null;v.burn=null
+    v.life++;this.reveal(v);v.shadowSpeed=v.fadeSpeed=0;v.dagger=null;v.double=v.strike=null;v.captivated=0;v.burningUntil=0;v.blazeUntil=0;v.mark=null;v.burn=null
     if(v.boss||buildings(v)){
       const name=v.boss?bossName(v):v.kind==='base'?'Crystal':['','High ground tower','Inner tower','Outer tower'][v.tier]
       this.objectives.push({time:this.time,team:u.team,name,lane:v.lane,by:attacker(u)})
@@ -1238,17 +1239,9 @@ export class Match{
     const next=waypoint(u,goal)
     this.walk(u,dir(u,next),dt,dist(u,next))
   }
-  walk(u,v,dt,limit=Infinity){
-    if(u.moonUntil>this.time||!v||(!v.x&&!v.y))return
-    if(u.lightningDash||u.dianMotion||u.tempestDash||u.staffDash||u.strike||u.leap)return
-    u.face=v;endRecall(u)
+  walkSpeed(u,v=u.face){
     const t=this.time
-    if(u.rising>t){
-      u.moving=true
-      Object.assign(u,shift(u,v,dt*u.speed*1.3))
-      if(open(u.x,u.y))u.landing=pos(u)
-      return
-    }
+    if(u.rising>t)return u.speed*1.3
     const blaze=u.blazeUntil>t?1+.02*u.blaze:1
     const sprint=u.sprintUntil>t
     const haste=sprint?(u.lastFight>t-5?1.3:1.5):1
@@ -1263,7 +1256,20 @@ export class Match{
       (u.chill>t?1-.15*u.chillStacks:1)*(u.slow>t?.55:1)
     const activeSpeed=guardSpeed(u,t)+(u.smiteSpeed>t?.3:0)+tempestBonus(u,t)+(u.traceUntil>t?.3:0)+(u.dome&&u.skyUntil>t?.3:0)+(u.daybreakUntil>t?(u.sunpool?.4:.2):0)
     const movement=(sprint?(1+slow)/2:slow)*(u.slow>t?1:u.breeze>t?1.25:1)
-    const distance=dt*(u.speed+(timeSpeed(u,t)+wingSpeed(u,t)+windSpeed(u,t))/50)*speed*(1+activeSpeed+fearless(u,t)+curtainSpeed(u,t)+masterSpeed(u,t)+moonSpeed(u,t)+(u.manaShieldUntil>t?.3:0))*movement*(u.rush>t?1+.2*(u.rush-t):1)*hymnSpeed(u,t)*(u.healSpeed>t?1.15:1)
+    return (u.speed+(timeSpeed(u,t)+wingSpeed(u,t)+windSpeed(u,t))/50)*speed*(1+activeSpeed+fearless(u,t)+curtainSpeed(u,t)+masterSpeed(u,t)+moonSpeed(u,t)+(u.manaShieldUntil>t?.3:0))*movement*(u.rush>t?1+.2*(u.rush-t):1)*hymnSpeed(u,t)*(u.healSpeed>t?1.15:1)
+  }
+  walk(u,v,dt,limit=Infinity){
+    if(u.moonUntil>this.time||!v||(!v.x&&!v.y))return
+    if(u.lightningDash||u.dianMotion||u.tempestDash||u.staffDash||u.strike||u.leap)return
+    u.face=v;endRecall(u)
+    const t=this.time
+    if(u.rising>t){
+      u.moving=true
+      Object.assign(u,shift(u,v,dt*this.walkSpeed(u,v)))
+      if(open(u.x,u.y))u.landing=pos(u)
+      return
+    }
+    const distance=dt*this.walkSpeed(u,v)
     walkGround(u,v,Math.min(distance,limit))
     if(u===this.player&&u.moving&&!this.firstMove){
       this.firstMove=true

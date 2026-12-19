@@ -3,6 +3,7 @@ import {controlDuration} from './boots.js'
 import {disable} from './rewards.js'
 import {dist,restore} from './kits.js'
 import {open} from './nav.js'
+import {slowed} from './traits.js'
 import {reach,shape} from './aim.js'
 
 export const whirlDamage=(rank,u)=>145+18*rank+.8*u.atk
@@ -21,12 +22,14 @@ export function excaliburTarget(g,u,aim){
     .sort((a,b)=>dist(a,point)-dist(b,point))[0]
 }
 
+export const vanguardBoosted=(u,t)=>u.stun>t||slowed(u,t)
+export const vanguardHeal=(u,t)=>(100+Math.round(100*(u.level-1)/14)+.025*(u.bonus?.health||0))*(vanguardBoosted(u,t)?2:1)
+
 export function holyVanguard(g,u){
   if(g.time<(u.vanguardAt??2))return
   u.vanguardAt=(u.vanguardAt??2)+2
   if(u.vanguardAt<=g.time)u.vanguardAt=g.time+2
-  const impaired=[u.smiteSlow,u.lapseSlow,u.timeSlow,u.grenadeSlow,u.bombSlow,u.mirrorUntil,u.vaultSlow,u.dryadSlow,u.slamSlow,u.sunSlow,u.featherSlow,u.siegeSlow,u.chill,u.halberdSlow,u.frostEnd,u.shockUntil,u.coldUntil,u.slow,u.stun].some(end=>end>g.time)
-  restore(g,u,(100+Math.round(100*(u.level-1)/14)+.025*(u.bonus?.health||0))*(impaired?2:1))
+  restore(g,u,vanguardHeal(u,g.time))
 }
 
 export function markedSpeed(g,u){

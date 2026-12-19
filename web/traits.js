@@ -17,6 +17,8 @@ export function pursuit(g,u,v){
 const slows=['smiteSlow','scarSlow','impactSlow','maimSlow','freezeSlow','cinderSlow','dianSlow','brandSlow','daggerSlow','mechSlow','hammerSlow','lapseSlow','timeSlow',
   'coldUntil','shockUntil','bombSlow','grenadeSlow','mirrorUntil','vaultSlow','dryadSlow','slamSlow','slow','frostEnd',
   'halberdSlow','chill','featherSlow','siegeSlow','sunSlow']
+// Sprint, cleanses and passives must all recognize the same active slows.
+export const slowed=(u,t)=>slows.some(key=>u[key]>t)
 export function clearSlows(u,t=Infinity){
   let active=0
   for(const key of slows){
