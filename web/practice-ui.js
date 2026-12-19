@@ -1,7 +1,7 @@
 import {art,heroes} from './heroes.js'
 import {commonSkills,canTeleport} from './common.js'
 import {maxLevel} from './skill-order.js'
-import {practiceCommand,practiceTeleport} from './practice.js'
+import {practiceCommand,practiceTeleport,comboDps,comboGap} from './practice.js'
 
 export function chooseOpponent(dialog,pick,spell,launch){
   const roster=heroes
@@ -80,11 +80,42 @@ function practiceMap(dialog,g,mini,resume,back){
   map.focus({preventScroll:true})
 }
 
+export function updatePracticeDps(label,g){
+  const c=g.practice.combo
+  const text=c&&g.time-c.end<comboGap?comboDps(c)+' DPS':''
+  if(label.textContent!==text)label.textContent=text
+}
+
+function damageReport(g){
+  const {combo,previous}=g.practice
+  const runs=[combo,previous]
+  const amount=n=>Math.round(n).toLocaleString('en-US')
+  const row=(title,read)=>`<tr><th scope="row">${title}</th>${runs.map(c=>`<td>${c?read(c):'—'}</td>`).join('')}</tr>`
+  return `<section class="practiceDamage" id="damageStats" hidden>
+    <h3>Your damage to ${g.heroes[1].hero.name}</h3>
+    <table>
+      <thead><tr><th scope="col">Combo</th><th scope="col">Latest</th><th scope="col">Previous</th></tr></thead>
+      <tbody>
+        ${row('Total',c=>amount(c.total))}
+        ${row('DPS',c=>amount(comboDps(c)))}
+        ${row('Duration',c=>(c.end-c.start).toFixed(2)+' s')}
+        ${row('Hits',c=>c.hits)}
+        ${['Physical','Magic','True'].map((name,i)=>row(name,c=>amount(c.split[i]))).join('')}
+        ${row('Damage mix',c=>`<div class="splitBar">${c.split.map(n=>`<i style="width:${100*n/c.total}%"></i>`).join('')}</div>`)}
+      </tbody>
+    </table>
+    <div><small>Only HP lost counts. Wait ${comboGap} seconds between combos. DPS uses at least one second.</small>
+    <button data-action="resetDamage" ${combo?'':'disabled'}>Reset</button></div>
+  </section>`
+}
+
 export function practicePanel(dialog,g,actions){
   const {resume,again,leave,mini}=actions
   const state=g.practice
   dialog.innerHTML=`<section class="practicePanel">
-    <header><img src="assets/practice-light.png" alt=""><h2>Practice</h2><small>Paused</small><button id="practiceTeleport"><img src="assets/skills/common-teleport.png" alt="">Teleport</button></header>
+    <header><img src="assets/practice-light.png" alt=""><h2>Practice</h2><button id="damageToggle" aria-expanded="false" aria-controls="damageStats">Damage</button><button id="practiceTeleport"><img src="assets/skills/common-teleport.png" alt="">Teleport</button></header>
+    ${damageReport(g)}
+    <div class="practiceCommands">
     <div class="practiceSwitches"><button data-action="ai">Enemy AI</button><button data-action="waves">Minion waves</button></div>
     <div class="trainees">${g.heroes.map((u,i)=>`<section aria-label="${i?'Enemy':'Your hero'}">
       <div><img alt="" src="${art(u.hero)}"><div><b>${i?'Enemy':'You'} · ${u.hero.name}</b><small></small></div></div>
@@ -95,10 +126,19 @@ export function practicePanel(dialog,g,actions){
       <button data-action="guard">Invincible</button>
       <button data-action="unlimited">No cooldown</button>
     </section>`).join('')}</div>
+    </div>
     <footer><button id="leave">Heroes</button><button id="replay">Restart</button><button id="resume" class="gold" autofocus>Resume</button></footer>
   </section>`
   const panel=dialog.firstElementChild
   const sides=[...panel.querySelectorAll('.trainees section')]
+  const toggle=panel.querySelector('#damageToggle')
+  const report=panel.querySelector('#damageStats')
+  toggle.onclick=()=>{
+    report.hidden=!report.hidden
+    panel.querySelector('.practiceCommands').hidden=!report.hidden
+    toggle.setAttribute('aria-expanded',String(!report.hidden))
+    toggle.textContent=report.hidden?'Damage':'Commands'
+  }
   const jump=panel.querySelector('#practiceTeleport')
   function render(){
     jump.disabled=!canTeleport(g,g.player)
@@ -116,6 +156,10 @@ export function practicePanel(dialog,g,actions){
   panel.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{
     const target=b.closest('.trainees section')
     practiceCommand(g,target?g.heroes[sides.indexOf(target)]:g.player,b.dataset.action)
+    if(b.dataset.action==='resetDamage'){
+      for(const cell of report.querySelectorAll('td'))cell.textContent='—'
+      b.disabled=true
+    }
     render()
   })
   jump.onclick=()=>practiceMap(dialog,g,mini,resume,()=>practicePanel(dialog,g,actions))

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {practiceCommand,practiceTeleport} from '../web/practice.js'
+import {practiceCommand,practiceTeleport,comboDps} from '../web/practice.js'
 import {indexOf,purchase} from '../web/equipment.js'
 import {open} from '../web/nav.js'
 import {recordMatch} from '../web/history.js'
@@ -155,4 +155,49 @@ test('training map never bypasses casts, death, crowd control or match restricti
   g.winner=1
   assert.equal(practiceTeleport(g,25,75),false)
   assert.equal(practiceTeleport(new Match(heroes[0]),25,75),false)
+})
+
+test('practice measures actual HP loss by type, ignoring incoming, minion and absorbed hits',()=>{
+  const {g,p,e}=setup()
+  e.shield=150
+  g.hurt(p,e,100,false,true)
+  g.hurt(e,p,100,false,true)
+  const ally=g.add(0,'minion',p,200,30,1)
+  g.hurt(ally,e,10,false,true)
+  g.hurt(e,ally,50)
+  assert.equal(g.practice.combo,null)
+  g.hurt(p,e,140,false,true)
+  assert.equal(g.practice.combo.total,100)
+  assert.equal(comboDps(g.practice.combo),100)
+  g.time=1
+  g.hurt(p,e,120)
+  g.time=2.5
+  g.hurt(p,e,100,true)
+  const c=g.practice.combo
+  assert.deepEqual(c.split,p.damageTo[e.hero.id])
+  assert.ok(c.split.every(n=>n>0))
+  assert.equal(c.hits,3)
+  assert.equal(c.total,p.damage)
+  assert.equal(comboDps(c),Math.round(p.damage/2.5))
+  g.time+=5
+  g.hurt(p,e,1e6,false,true)
+  assert.equal(g.practice.previous,c)
+  assert.equal(g.practice.combo.hits,1)
+  assert.ok(Math.abs(c.total+g.practice.combo.total-e.max)<1e-6)
+  assert.equal(e.hp,0)
+})
+
+test('mirror combos split after revives, reset keeps scoreboard damage intact',()=>{
+  const {g,p,e}=setup(heroes[1],heroes[1])
+  g.hurt(p,e,1e6,false,true)
+  const first=g.practice.combo
+  practiceCommand(g,e,'restore')
+  g.hurt(p,e,100,false,true)
+  assert.equal(g.practice.previous,first)
+  assert.equal(g.practice.combo.total,100)
+  const damage=p.damage
+  practiceCommand(g,p,'resetDamage')
+  assert.equal(p.damage,damage)
+  assert.equal(g.practice.combo,null)
+  assert.equal(g.practice.previous,null)
 })

@@ -61,7 +61,23 @@ async function run(){
       if(touch)await press('.spell.s0')
       else await p.keyboard.press('q')
       await p.waitForFunction(()=>game.player.cd[0]>game.time&&game.player.damage>0)
+      await p.waitForFunction(()=>document.querySelector('#training small').textContent.includes('DPS'))
+      await capture('live')
       await controls()
+      await press('#damageToggle')
+      await capture('damage')
+      assert.ok(await p.evaluate(()=>{
+        const dialog=document.querySelector('dialog')
+        return dialog.scrollWidth<=dialog.clientWidth+1&&dialog.scrollHeight<=dialog.clientHeight+1
+      }),'damage report fits on screen')
+      assert.ok(await p.evaluate(()=>{
+        const total=document.querySelector('#damageStats td').textContent
+        return total===Math.round(game.player.damage).toLocaleString('en-US')&&game.practice.combo.hits>0
+      }))
+      await press('[data-action=resetDamage]')
+      assert.ok(await p.evaluate(()=>!game.practice.combo&&game.player.damage>0))
+      assert.equal(await p.textContent('#damageStats tbody tr:first-child td:first-of-type'),'—')
+      await press('#damageToggle')
       const side=(who,action)=>'.trainees section:'+who+'-child [data-action='+action+']'
       await press(side('first','level'))
       await press(side('first','gold'))

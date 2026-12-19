@@ -1,4 +1,4 @@
-import {beginPractice,practiceSpawn,refreshPractice} from './practice.js'
+import {beginPractice,practiceSpawn,refreshPractice,recordPracticeHit} from './practice.js'
 import {defenseMultiplier} from './mitigation.js'
 import {recastFraction} from './recast.js'
 import {difficulty} from './difficulty.js'
@@ -632,7 +632,9 @@ export class Match{
         // Hero IDs are unique within each team. Count HP lost after absorption,
         // excluding overkill, exactly as in the team damage totals.
         const split=u.damageTo[v.hero.id]??=[0,0,0]
-        split[pure?2:magic?1:0]+=hit
+        const type=pure?2:magic?1:0
+        split[type]+=hit
+        if(this.practice)recordPracticeHit(this,u,v,hit,type)
         contribute(this,u,v,hit)
       }
     }

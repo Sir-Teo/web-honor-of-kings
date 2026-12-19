@@ -1,4 +1,4 @@
-import {practicePanel} from './practice-ui.js'
+import {practicePanel,updatePracticeDps} from './practice-ui.js'
 import {matchWakeLock} from './display.js'
 import {recastFraction} from './recast.js'
 import {maxRank,maxLevel} from './skill-order.js'
@@ -66,7 +66,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     <div id="vote" hidden>
       <span role="status"><b></b><small></small></span><div>${'<i></i>'.repeat(5)}</div><progress max="${voteDuration}"></progress>
     </div>
-    <div id="allies" role="group" aria-label="${opponent?'Training':'Teammates'}">${opponent?'<button id="training" aria-label="Practice controls" aria-keyshortcuts="7" aria-haspopup="dialog" title="Practice controls (7)">Practice</button>':''}</div>
+    <div id="allies" role="group" aria-label="${opponent?'Training':'Teammates'}">${opponent?'<button id="training" aria-label="Practice controls" aria-keyshortcuts="7" aria-haspopup="dialog" title="Practice controls (7)">Practice<small></small></button>':''}</div>
     <button id="portal" hidden>Teleport</button>
     <section id="portalMap" hidden>
       <b>Select an allied tower or minion</b>
@@ -344,7 +344,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function again(){
     quit(()=>start(root,dialog,pick,leave,common,pool,home,botSpells,g.difficulty,botLoadouts,opponent))
   }
-  if(g.practice)$('#training').onclick=()=>{
+  const training=$('#training')
+  if(training)training.onclick=()=>{
     pauseMatch()
     practicePanel(dialog,g,{again,mini,leave:()=>quit(),resume:jumped=>{
       if(jumped)setFreeCamera(false)
@@ -969,6 +970,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       pendingAttack=null
       acc-=1/30
     }
+    if(training)updatePracticeDps(training.lastElementChild,g)
     if(p.recall>g.time&&!p.nimbus&&!recallAudio){
       recallAudio=new AbortController()
       sound('recall',.35,recallAudio.signal,Math.max(0,recallDuration-(p.recall-g.time)))

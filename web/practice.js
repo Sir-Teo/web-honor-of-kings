@@ -13,7 +13,7 @@ export function practiceSpawn(u){
 }
 
 export function beginPractice(g){
-  g.practice={ai:false,guard:new Set(),unlimited:new Set()}
+  g.practice={ai:false,guard:new Set(),unlimited:new Set(),combo:null,previous:null}
   g.wave=Infinity
   for(const u of g.heroes){
     practiceSpawn(u)
@@ -48,6 +48,7 @@ export function practiceCommand(g,u,command){
   const mode=g.practice
   if(!mode||g.winner!==null||!g.heroes.includes(u))return false
   switch(command){
+    case 'resetDamage':mode.combo=mode.previous=null;break
     case 'level':trainTo(g,u,u.level+1);break
     case 'max':trainTo(g,u,maxLevel);break
     case 'gold':u.gold+=10000;break
@@ -90,3 +91,23 @@ export function practiceTeleport(g,x,y){
   teleportTo(g,u,dest)
   return true
 }
+
+export const comboGap=5
+
+// Only measure HP removed by the player from the chosen practice opponent.
+// Record the last hit time so waiting to open the panel never lowers DPS.
+export function recordPracticeHit(g,attacker,target,hit,type){
+  if(attacker!==g.player||target!==g.heroes[1]||hit<=0)return
+  const mode=g.practice,t=g.time
+  let c=mode.combo
+  if(!c||t-c.end>=comboGap||c.life!==target.life||c.sourceLife!==attacker.life){
+    mode.previous=c
+    c=mode.combo={start:t,life:target.life,sourceLife:attacker.life,total:0,hits:0,split:[0,0,0]}
+  }
+  c.end=t
+  c.hits++
+  c.total+=hit
+  c.split[type]+=hit
+}
+
+export const comboDps=c=>Math.round(c.total/Math.max(1,c.end-c.start))

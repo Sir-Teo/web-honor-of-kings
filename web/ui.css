@@ -2175,7 +2175,6 @@ dialog:has(:is(.practicePanel,.practicePicker)){padding:0;width:min(720px,95vw);
 .opponents button{transition:none;display:grid;justify-items:center;font-size:.9em;padding:.4em .1em;gap:.25em}
 .opponents img{width:clamp(42px,7.6dvh,78px);aspect-ratio:1;border-radius:50%;object-position:center 20%}
 .practicePanel header img{width:2em}
-.practicePanel header small{margin-left:auto}
 .practiceSwitches,.trainees{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7em;padding:.75em 1em}
 .practicePanel [aria-pressed]:after{content:' · Off';color:var(--pale)}
 .practicePanel [aria-pressed=true]:after{content:' · On';color:var(--gold)}
@@ -2210,6 +2209,58 @@ dialog:has(:is(.practicePanel,.practicePicker)){padding:0;width:min(720px,95vw);
  .practicePanel :is(header,footer),.practicePicker :is(header,footer){padding:.35em .7em}
  .trainees section>[data-action]{grid-column:auto}
  .practicePanel button{min-height:2.35em}
+}
+
+#practiceTeleport{display:flex;align-items:center;gap:.4em;padding:.2em .65em;color:var(--gold)}
+#practiceTeleport img{border-radius:50%}
+dialog:has(.practiceMap){width:fit-content;max-height:min(96dvh,var(--safe-height));padding:.7em}
+.practiceMap{display:flex;align-items:center;gap:1em;font-size:clamp(13px,2.2dvh,17px)}
+.practiceMap div{position:relative}
+.practiceMap canvas{width:min(62vw,calc(var(--safe-height) - 56px),540px);display:block;cursor:crosshair;outline:1px solid #9ed7ff}
+.practiceMap img{position:absolute;width:14%;transform:translate(-50%,-50%)}
+.practiceMap h2{color:var(--gold)}
+:is(.practicePanel,.practicePicker,.practiceMap) :is(button,h2,p){margin-block:0}
+.practiceMap aside{max-width:12em;display:grid;gap:1em}
+@media(pointer:coarse){.practiceMap small{display:none}}
+@media(orientation:portrait){
+ .practiceMap{flex-direction:column}
+ .practiceMap canvas{width:min(83vw,calc(var(--safe-height) - 185px),540px)}
+ .practiceMap aside{grid-template-columns:1fr auto;max-width:none;width:100%;gap:.3em}
+ .practiceMap button{grid-area:1/2/3/3}
+}
+
+#training small:not(:empty){display:block;color:#d2f0ff;font-size:.82em;line-height:1;white-space:nowrap}
+.practicePanel #damageToggle{margin-left:auto}
+.practiceDamage{padding:.6em 1em}
+.practiceDamage h3{margin:.25em 0 .6em;color:var(--gold);font-weight:normal}
+.practiceDamage table{width:100%;table-layout:fixed;border-collapse:collapse;background:#06183399}
+.practiceDamage :is(th,td){text-align:right;padding:.37em .65em}
+.practiceDamage tr>:first-child{text-align:left}
+.practiceDamage thead,.practiceDamage tbody tr:nth-child(even){background:#32679a40}
+.practiceDamage tbody tr:nth-child(-n+2) td{color:var(--gold)}
+.practiceDamage tbody tr:where(:nth-child(n+5):nth-child(-n+7)) th:before{content:'';display:inline-block;width:.62em;height:.62em;margin-right:.45em;background:#ffab67}
+.practiceDamage tbody tr:nth-child(6) th:before{background:#bf9bff}
+.practiceDamage tbody tr:nth-child(7) th:before{background:#f7faff}
+.practiceDamage .splitBar{height:.62em}
+.practiceDamage>div{display:flex;gap:1em;align-items:center;margin-top:.7em}
+.practiceDamage button{margin-left:auto}
+@media(max-width:520px){
+ .practicePanel header{gap:.45em;padding:.55em}
+ .practicePanel header h2{font-size:1.15em}
+ .practicePanel header>img{display:none}
+ .practicePanel #damageToggle{padding-inline:.4em}
+ .practiceDamage{padding:.45em}
+ .practiceDamage :is(th,td){padding:.43em .3em}
+}
+
+@media(max-height:480px) and (orientation:landscape){
+ .practiceDamage:not([hidden]){display:grid;grid-template-columns:2fr 1fr;grid-template-rows:auto 1fr;column-gap:1em}
+ .practiceDamage table{grid-area:1/1/3/2}
+ .practiceDamage :is(th,td){padding:clamp(.14em,calc(2.7dvh - 6px),.37em) .5em}
+ .practiceDamage>div{display:block;margin:0}
+ .practiceDamage button{margin-top:1em;width:100%}
+ .practiceSwitches{padding-block:.45em}
+ .trainees{padding-bottom:.45em}
 }
 
 /* Stored centers are fractions of the unobstructed viewport. Override only
@@ -2280,21 +2331,4 @@ dialog.touchEditor[open]{
   .layoutTools :is(select,button){height:2.45em;padding:.15em .45em}
   .layoutSliders{display:flex;gap:1em;padding:.1em 0}
   .layoutSliders label{display:flex}
-}
-
-#practiceTeleport{display:flex;align-items:center;gap:.4em;padding:.2em .65em;color:var(--gold)}
-#practiceTeleport img{border-radius:50%}
-dialog:has(.practiceMap){width:fit-content;max-height:min(96dvh,var(--safe-height));padding:.7em}
-.practiceMap{display:flex;align-items:center;gap:1em;font-size:clamp(13px,2.2dvh,17px)}
-.practiceMap div{position:relative}
-.practiceMap canvas{width:min(62vw,calc(var(--safe-height) - 56px),540px);display:block;cursor:crosshair;outline:1px solid #9ed7ff}
-.practiceMap img{position:absolute;width:14%;transform:translate(-50%,-50%)}
-.practiceMap h2{color:var(--gold)}
-.practiceMap aside{max-width:12em;display:grid;gap:1em}
-@media(pointer:coarse){.practiceMap small{display:none}}
-@media(orientation:portrait){
- .practiceMap{flex-direction:column}
- .practiceMap canvas{width:min(83vw,calc(var(--safe-height) - 185px),540px)}
- .practiceMap aside{grid-template-columns:1fr auto;max-width:none;width:100%;gap:.3em}
- .practiceMap button{grid-area:1/2/3/3}
 }
