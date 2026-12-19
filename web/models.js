@@ -29,6 +29,15 @@ export async function bodyFactory(id,detail=false) {
     fetch('./assets/'+(id==='tempest'?'vanguard':model)+'.json').then(r=>{
       if(!r.ok)throw Error('Missing model '+model)
       return r.json()
+    }).then(async data=>{
+      // Keep phase parts on the original skeleton and load their material
+      // before play so an offline match can still switch at ten minutes.
+      const loader=new T.TextureLoader()
+      await Promise.all(data.parts.filter(p=>p.diffuse).map(async part=>{
+        part.texture=await loader.loadAsync('./assets/'+part.diffuse)
+        part.texture.colorSpace=T.SRGBColorSpace
+      }))
+      return data
     }),
     new T.TextureLoader().loadAsync('./assets/'+(model==='falcon-detail'?model:id)+'-body.png'),
     id===193?new T.TextureLoader().loadAsync('./assets/193-suit.png'):null,
@@ -64,7 +73,13 @@ export function instantiate(nodes,parts,map,suit,wings){
     g.setIndex(part.index)
     const armored=suit&&part.name.includes('_Suit_')
     const wing=wings&&part.name.includes("_Wing")
-    const mesh=new T.SkinnedMesh(g,new T.MeshBasicMaterial({map:wing?wings:armored?suit:map,side:T.DoubleSide}))
+    const mesh=new T.SkinnedMesh(g,new T.MeshBasicMaterial({map:part.texture||(wing?wings:armored?suit:map),side:T.DoubleSide}))
+    if(part.dark){
+      mesh.name=part.name
+      mesh.visible=false
+      group.darkParts??=[]
+      group.darkParts.push(mesh)
+    }
     if(wing){group[part.name.includes("Wing01")?"openWing":"foldedWing"]=mesh;mesh.visible=mesh===group.foldedWing}
     if(suit){group[armored?"suit":"normal"]=mesh;mesh.visible=!armored}
     mesh.bind(new T.Skeleton(part.bones.map(k=>bones[k]),part.bind.map(v=>new T.Matrix4().set(...v))),new T.Matrix4())

@@ -608,6 +608,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
           m.visible=visible(point)&&(born?inSight(game,point,player.team):
             u.hp?!hidden.has(u):!!u.defeat?.visible)
           if(!m.visible)continue
+          if(m.darkParts)for(const part of m.darkParts)part.visible=!!u.dark
           const pose=monsterPose(u,t,m.clips,born)
           if(!pose){m.visible=false;continue}
           const [name,age,once]=pose
@@ -1128,7 +1129,9 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       if(u===player||shielded&&(!drawShields||!u.hero&&u.kind!=='tower'))ring(x,y,1.65*s,shielded?'#9bfaff':'#eeffa9',2)
       if(u.wild?.small&&u.hp===u.max&&!u.aggro&&!u.returning)continue
       const width=u.boss?Math.max(94,Math.min(160,s*8)):u.wild?(u.wild.small?1.45:2.45)*s:small?1.7*s:Math.max(48,Math.min(105,s*5))
-      const barY=y-(u===game.storm?7.1:u.boss?6.4:u.shadowVanguard?(u.flight?5.7:4.6):u.vanguard?3.3:u.sideObjective?3.25:u.wild?(u.wild.small?1.25:2.25):small?(u.siege||u.super?2.1:1.4):u.buff?3.2:u.hero?2.55:4.15)*s-8
+      // Clear the Dark Tyrant's crest at the top of the slam windup.
+      const bossHeight=u===game.storm?7.1:u.buff==='tyrant'&&u.dark?7.5:6.4
+      const barY=y-(u.boss?bossHeight:u.shadowVanguard?(u.flight?5.7:4.6):u.vanguard?3.3:u.sideObjective?3.25:u.wild?(u.wild.small?1.25:2.25):small?(u.siege||u.super?2.1:1.4):u.buff?3.2:u.hero?2.55:4.15)*s-8
       if(u.hero){
         // Keep the ground marker in place while the health bar follows the leap.
         const root=(u.halberd||u.dianMotion&&u.action==='Spell3')&&models.get(u)?.leapRoot

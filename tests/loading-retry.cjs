@@ -3,7 +3,7 @@ const assert=require('node:assert/strict')
 async function run(){
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
-    for(const [width,height,file] of [[1280,720,'warrior0.json'],[320,568,'166-dead.json'],[740,320,'ballista1-body.png']]){
+    for(const [width,height,file] of [[1280,720,'warrior0.json'],[320,568,'166-dead.json'],[740,320,'ballista1-body.png'],[844,390,'tyrant-toubu.png']]){
       const touch=width!==1280,p=await browser.newPage({viewport:{width,height},hasTouch:touch})
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))

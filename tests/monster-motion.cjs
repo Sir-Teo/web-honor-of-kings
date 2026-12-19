@@ -5,7 +5,10 @@ async function run(){
   try{
     for(const [width,height] of [[1000,600],[390,844]]){
       const touch=width<500,p=await browser.newPage({viewport:{width,height},hasTouch:touch})
-      const errors=[]
+      const errors=[],armorRequests=[]
+      p.on('request',r=>{
+        if(/tyrant-(jianbu|jiaobu|toubu|zhoubu)\.png$/.test(r.url()))armorRequests.push(r.url())
+      })
       p.on('pageerror',e=>errors.push(e.message))
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
       p.setDefaultTimeout(10000)
@@ -54,6 +57,7 @@ async function run(){
           else game.golem(monster,0)
         },at)
         await check(at+.1,'Idle',id+'-idle')
+        if(id==='tyrant')assert.deepEqual(await p.evaluate(()=>models.get(monster).darkParts.map(m=>m.visible)),[false,false,false,false])
         if(at<240){
           const count=await p.evaluate(()=>models.get(monster).children.find(c=>c.isMesh).geometry.index.count)
           assert.equal(count,{azure:[2676,8172],crimson:[2736,5088],lizard:[1188,2586]}[id][touch?0:1])
@@ -90,6 +94,33 @@ async function run(){
         assert.equal(await p.evaluate(()=>game.canFocus(monster)),false)
         await check(at+12,null)
       }
+      await p.evaluate(()=>{
+        game.time=600
+        advancePit()
+      })
+      await check(600.1,'Idle','dark-tyrant')
+      const armor=()=>p.evaluate(()=>models.get(monster).darkParts.filter(m=>m.visible).map(m=>m.material.map.image.src.split('/').pop()).sort())
+      assert.deepEqual(await armor(),['tyrant-jianbu.png','tyrant-jiaobu.png','tyrant-toubu.png','tyrant-zhoubu.png'])
+      await p.evaluate(()=>Object.assign(game.player,game.player.spawn))
+      await check(601,null)
+      await p.evaluate(()=>{
+        Object.assign(game.player,monster.spawn,{x:monster.x-5})
+        monster.aggro=game.player
+        monster.slam=game.time
+        advancePit()
+      })
+      await check(601.6,'Spell1','dark-tyrant-slam')
+      assert.equal((await armor()).length,4)
+      await p.evaluate(()=>{game.hurt(game.player,monster,1e6)})
+      await check(602.2,'Leave','dark-tyrant-exit')
+      assert.equal((await armor()).length,4)
+      await check(610,null)
+      await check(811,'Leave')
+      assert.equal((await armor()).length,4)
+      await p.evaluate(()=>{game.time=812;advancePit()})
+      await check(812.1,'Idle')
+      assert.equal((await armor()).length,4)
+      assert.equal(armorRequests.length,4)
       await p.evaluate(async()=>{
         const {riverPhase,riverTick}=await import('./river.js')
         game.time=1200
