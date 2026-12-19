@@ -13,6 +13,15 @@ export const thunderShield=u=>360+72*(u.ranks[0]-1)+.055*(u.bonus?.health||0)
 export const enhancedHeal=u=>75+Math.round(75*(u.level-1)/14)+.012*(u.bonus?.health||0)
 export const enhancedDamage=u=>85+Math.round(85*(u.level-1)/14)+.45*(u.magic||0)
 
+// First hand extension in each of the eight clips for both APK rigs.
+// Contact frame, last frame, forward reach, lateral displacement, height.
+const hands=[
+  [[5,47,1.47,-.12,1.6],[8,40,1.12,-.59,2.71],[6,43,.07,-.8,2.98],[6,56,.35,.21,2.61],
+   [7,43,1.25,.48,2.29],[6,43,1.14,-.07,1.82],[5,46,1.42,-.1,1.07],[8,46,.75,-.37,2.92]],
+  [[6,47,1.11,.23,2.49],[6,49,.93,.48,2.1],[7,49,1.53,.24,2.84],[6,51,.08,.15,3.59],
+   [6,43,1.39,.46,2.62],[7,43,1.46,-.41,2.67],[5,46,.27,-.98,1.9],[7,46,.33,.51,3.66]]
+]
+
 export function thunderAttack(g,u,v,power){
   const t=g.time,melee=dist(u,v)<=3.6,enhanced=u.thunderHit>t&&unit(v),legacy=u.legacyUntil>t
   // Alternate left and right strikes separately for each stance.
@@ -20,6 +29,26 @@ export function thunderAttack(g,u,v,power){
   u.action=thunderClips[pair+(u.lastThunder===pair?4:0)]
   u.lastThunder=u.lastThunder===pair?null:pair
   if(melee){u.next=t+(u.next-t)*.7;u.busy=Math.min(u.busy,u.next)}
+  const hand=hands[+legacy][thunderClips.indexOf(u.action)]
+  u.thunderWindup={v,life:v.life,melee,enhanced,legacy,power,hand,
+    at:t+(u.busy-t)*hand[0]/hand[1],action:u.action}
+}
+
+export function advanceThunderAttack(g,u){
+  const {v,life,melee,enhanced,legacy,power,hand,at,action}=u.thunderWindup
+  if(!u.hp||!v.hp||v.life!==life||u.stun>g.time||u.action!==action){
+    u.thunderWindup=null
+    return
+  }
+  if(g.time<at)return
+  u.thunderWindup=null
+  const d=dist(u,v)
+  if(melee&&d>4.2)return
+  const dx=(v.x-u.x)/(d||1),dy=(v.y-u.y)/(d||1)
+  const [,,forward,side,height]=hand
+  const start={x:u.x+dx*forward+dy*side,y:u.y+dy*forward-dx*side}
+  if(!melee)g.effect('bolt',start,v,'#9ffaff',.32).height=height
+  if(enhanced||melee)g.effect('fist',start,v,'#9ffaff',.22,enhanced?2.3:1.45)
   if(unit(v)&&(legacy||melee))resolve(u,legacy?2:1)
   if(enhanced){
     u.thunderHit=0;u.range=u.hero.range
@@ -28,7 +57,6 @@ export function thunderAttack(g,u,v,power){
     for(const e of g.enemies(u,legacy?5:3,v))if(unit(e))
       g.hurt(u,e,damage*(melee||e===v?1:.75),true,false,!melee,'Wish of the Living')
   }
-  if(!melee)g.effect('bolt',u,v,'#9ffaff',.32)
   g.hurt(u,v,power,false,false,enhanced&&!melee)
   if(legacy&&!melee&&unit(v)){
     const seen=new Set([v])

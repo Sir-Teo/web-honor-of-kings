@@ -9,7 +9,7 @@ import {maxLevel,maxRank,skillOrder,defaultOrder,nextSkill,xpNeeded} from './ski
 import {recallDuration} from './recall.js'
 import {combatNumber} from './combat-text.js'
 import {castGaruda,advanceFeathers,wingSpeed,scatter,keenFeathers,clearDread,flee} from './garuda.js'
-import {castDevara,advanceJudgment,advanceThunder,thunderAttack} from './devara.js'
+import {castDevara,advanceJudgment,advanceThunder,thunderAttack,advanceThunderAttack} from './devara.js'
 import {castAngela,advanceFire} from './angela.js'
 import {castDian,advanceDian,leapTarget,chargeRange as dianReach,beginCleave,outburstHeal} from './dian-wei.js'
 import {castKaizer,advanceTempest,advanceBlade,armorBlock,kaizerMove} from './kaizer.js'
@@ -570,7 +570,7 @@ export class Match{
     if(v.hero?.id===112){v.hits=0;v.barrage=false}
     v.chastiseUntil=0;v.multi=0;v.sunSlow=0
     v.star=null;v.chargingAt=null;v.willUntil=0;v.stacks=0
-    v.lightningDash=null;v.thunderHit=0
+    v.lightningDash=v.thunderWindup=null;v.thunderHit=0
     if(v.hero?.id===537)v.range=v.hero.range
     v.volley=null;v.resolve=0;v.legacyUntil=0;v.rising=0
     v.flux=null;v.bomb?.explode()
@@ -1248,6 +1248,7 @@ export class Match{
     for(const u of this.heroes)if(u.star)advanceStar(u,t)
     advanceGao(this,dt)
     for(const u of this.heroes){
+      if(u.thunderWindup)advanceThunderAttack(this,u)
       if(u.lightningDash)advanceThunder(this,u)
       if(u.dianMotion)advanceDian(this,u)
       if(u.blade)advanceBlade(this,u,dt)

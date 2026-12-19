@@ -76,10 +76,12 @@ test('Millennium Echo lands safely, chains ranged attacks and ends after eight s
   assert.ok(p.shield>0&&e.hp<e.max)
   const m=g.add(1,'minion',{x:56,y:50},2000,0,0)
   g.attack(p,e)
+  g.tick(.12)
   assert.equal(m.hp,2000-p.atk*.5)
   g.tick(8.01)
   assert.ok(p.legacyUntil<=g.time)
   g.attack(p,e)
+  g.tick(.12)
   assert.equal(m.hp,2000-p.atk*.5)
 })
 
@@ -161,6 +163,8 @@ test('Ranged enhanced attacks heal once without lifesteal and expire their range
   g.tick(.01)
   assert.equal(p.range,11)
   g.attack(p,e)
+  assert.equal(p.hp,1000)
+  g.tick(.1)
   assert.equal(p.range,8)
   assert.equal(p.hp,1087)
   assert.equal(p.resolve,2)
@@ -277,4 +281,83 @@ test('Burst uses the preview directions, remaining ammo and Dread radius',()=>{
   }
   assert.ok(e.fearUntil>g.time)
   assert.equal(outside.fearUntil,undefined)
+})
+
+test('all sixteen Devara attack clips resolve once at their contact sample',()=>{
+  for(const legacy of [false,true]){
+    const {g,p,e}=duel(537)
+    p.legacyUntil=legacy?30:0
+    e.max=e.hp=30000
+    for(const stance of [0,1,2,3])for(const hand of [0,4]){
+      e.x=stance%2?52:55
+      p.thunderHit=stance>=2?g.time+5:0
+      const before=e.hp
+      g.attack(p,e)
+      const pending=p.thunderWindup
+      const id=legacy?'legacy':'537'
+      const {rows}=JSON.parse(readFileSync('web/assets/'+id+'-atk'+(stance+hand+1)+'.json'))
+      assert.equal(rows.length-1,pending.hand[1])
+      assert.ok(Math.abs((pending.at-g.time)/(p.busy-g.time)*(rows.length-1)-pending.hand[0])<1e-6)
+      g.tick(pending.at-g.time-.001)
+      assert.equal(e.hp,before)
+      g.tick(.002)
+      const after=e.hp
+      assert.ok(after<before)
+      assert.equal(p.thunderWindup,null)
+      g.tick(.02)
+      assert.equal(e.hp,after)
+      g.time=p.next+.01
+    }
+  }
+})
+
+test('escaping the fist or interrupting Devara denies Resolve and preserves the enhancement',()=>{
+  for(const interrupt of [(p,e)=>e.x+=6,p=>p.stun=1,(p,e)=>e.life++]){
+    const {g,p,e}=duel(537)
+    Object.assign(p,{hp:1000,thunderHit:3})
+    e.x=52
+    g.attack(p,e)
+    interrupt(p,e)
+    g.tick(.2)
+    assert.equal(e.hp,e.max)
+    assert.equal(p.hp,1000)
+    assert.equal(p.resolve||0,0)
+    assert.equal(p.thunderHit,3)
+    assert.equal(p.thunderWindup,null)
+  }
+})
+
+test('Garuda releases from the moving rig, pierces point blank and keeps the eleven-unit limit',()=>{
+  const {g,p,e}=duel(110)
+  e.x=50.8
+  const far=g.add(1,'minion',{x:61.7,y:50},5000,0,0)
+  for(let n=1;n<=3;n++){
+    g.attack(p,e)
+    const f=g.feathers[0],before=e.hp
+    const {rows}=JSON.parse(readFileSync('web/assets/110-atk'+n+'.json'))
+    assert.equal(rows.length-1,f.hand[1])
+    g.tick(f.release-g.time-.001)
+    assert.equal(e.hp,before)
+    p.x=50.5
+    g.tick(.002)
+    assert.ok(f.x>51&&e.hp<before)
+    assert.ok(g.fx.some(a=>a.kind==='featherRelease'&&a.p.x>51))
+    g.tick(.4)
+    assert.equal(far.hp,far.max)
+    assert.equal(g.feathers.length,0)
+    g.time=p.next;p.x=50
+  }
+})
+
+test('only an unreleased basic feather is stopped by stun or death',()=>{
+  for(const release of [true,false])for(const die of [true,false]){
+    const {g,p,e}=duel(110)
+    g.attack(p,e)
+    if(release)g.tick(.09)
+    if(die)g.hurt(e,p,1e6)
+    else p.stun=1
+    g.tick(.4)
+    assert.equal(e.hp<e.max,release)
+    assert.equal(g.feathers.length,0)
+  }
 })

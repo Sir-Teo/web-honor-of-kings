@@ -55,9 +55,13 @@ export function scatter(g,u){
 }
 
 export const featherPower=(u,power)=>120+Math.round(120*(u.level-1)/14)+power+.35*(u.magic||0)
+// Release sample, last sample and local hand coordinates at battle scale.
+const hands=[[7,42,1.12,-.21,2.05],[5,38,.94,.24,2.21],[7,44,.57,0,2.03]]
 export function keenFeathers(g,u,power){
   const damage=featherPower(u,power)
-  g.feathers.push({x:u.x,y:u.y,v:u.face,u,life:u.life,left:11,release:g.time+.1,seen:new Set(),
+  const hand=hands[u.swing]
+  const release=g.time+(u.busy-g.time)*hand[0]/hand[1]
+  g.feathers.push({x:u.x,y:u.y,v:u.face,u,life:u.life,left:11,release,hand,seen:new Set(),
     strike:e=>g.hurt(u,e,damage*(structure(e)?.5:1),true)})
 }
 
@@ -98,9 +102,23 @@ export function castGaruda(g,u,i,{start,v,range,shift,hit,shield,color}){
 export function advanceFeathers(g,dt){
   if(!g.feathers.length)return
   g.feathers=g.feathers.filter(p=>{
-    if(p.life!==p.u.life)return false
-    if(p.release>=g.time)return true
-    const step=Math.min(p.left,(p.seen?36:48)*Math.min(dt,g.time-p.release))
+    if(p.hand&&(!p.u.hp||p.u.stun>g.time||p.life!==p.u.life))return false
+    if(!p.seen&&p.life!==p.u.life)return false
+    if(p.release>g.time)return true
+    let reach=0
+    if(p.hand){
+      const [,,forward,side,height]=p.hand
+      p.hand=null
+      p.x=p.u.x;p.y=p.u.y
+      p.height=height;p.side=side
+      reach=forward
+      const hand={x:p.x+forward*p.v.x+side*p.v.y,y:p.y+forward*p.v.y-side*p.v.x}
+      const ring=g.effect('featherRelease',hand,hand,'#ffde90',.23)
+      ring.height=height;ring.yaw=Math.atan2(p.v.x,p.v.y)
+    }
+    // Sweep from the body through the release point so an enemy at
+    // point-blank range is still pierced. Total reach stays at eleven.
+    const step=Math.min(p.left,reach+(p.seen?36:48)*Math.min(dt,g.time-p.release))
     const {v}=p,width=p.seen?1:1.2
     const along=e=>(e.x-p.x)*v.x+(e.y-p.y)*v.y
     const targets=g.enemies(p.u,step+width,p).filter(e=>(p.seen||!structure(e))&&

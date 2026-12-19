@@ -938,7 +938,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       if(f.kind==='gold'||f.kind==='number')continue
       if(!inSight(game,f.p,player.team)&&(f.kind==='sector'||!inSight(game,f.end,player.team)))continue
       const a=(t-f.start)/f.duration
-      const [x,y]=screen(f.p,1)
+      const [x,y]=screen(f.p,f.height??1)
       ctx.globalAlpha=1-a
       if(f.kind==='melee'){
         const image=f.critical?meleeCrit:meleeHit
