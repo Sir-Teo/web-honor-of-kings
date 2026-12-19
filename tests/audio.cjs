@@ -20,6 +20,18 @@ async function main(){
     await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
     await page.tap('#play')
     await page.waitForFunction(()=>played.length>0)
+    const takes=await page.evaluate(async()=>{
+      const {sound}=await import('./audio.js')
+      const buffers=[]
+      for(let i=0;i<4;i++){
+        const first=sound('537-attack'),repeat=sound('537-attack')
+        if(await repeat)throw Error('Repeated cue escaped throttle')
+        buffers.push((await first).buffer)
+        await new Promise(resolve=>setTimeout(resolve,140))
+      }
+      return [new Set(buffers).size,buffers[0]===buffers[3]]
+    })
+    assert.deepEqual(takes,[3,true])
     await page.tap('.back')
     await page.waitForFunction(()=>stopped>0)
     await page.tap('#settings')

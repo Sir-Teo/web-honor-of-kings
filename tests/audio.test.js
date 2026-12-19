@@ -185,3 +185,45 @@ test('panning to a teammate moves the listener while personal cues remain center
   assert.equal(cues[0][1],cues[1][1])
   assert.equal(cues[2][1],1)
 })
+
+test('alternate takes share an event and have distinct APK source recordings',async()=>{
+  const {variants}=await import('../web/assets/audio/variants.js')
+  let total=0
+  for(const [key,n] of Object.entries(variants)){
+    const {bank,event,sha256}=manifest[key],seen=new Set([sha256])
+    for(let i=2;i<=n;i++){
+      const clip=manifest[key+'-alt'+i]
+      assert.equal(clip.event,event)
+      assert.equal(clip.bank,bank)
+      seen.add(clip.sha256)
+      total++
+    }
+    assert.equal(seen.size,n,key)
+  }
+  assert.equal(total,Object.keys(manifest).filter(k=>/-alt\d+$/.test(k)).length)
+})
+
+test('Devara keeps the attack stance through contact when Legacy expires',()=>{
+  for(const [d,enhanced,start,hit] of [
+    [2,false,'close','legacy-close-hit'],[7,false,'attack','legacy-hit'],
+    [2,true,'close-enhanced','close-enhanced-hit'],[7,true,'enhanced','legacy-hit']
+  ]){
+    const {g,u,e,cues,advance}=encounter(537,d)
+    u.legacyUntil=g.time+.01
+    u.thunderHit=enhanced?g.time+2:0
+    g.attack(u,e)
+    advance(21)
+    assert.deepEqual(cues.slice(0,2),['537-legacy-'+start,'537-'+hit])
+  }
+})
+
+test('Devara’s delayed blast retains the form used to launch it',()=>{
+  for(const slot of [0,1]){
+    const {g,u,cues,advance}=encounter(537,3)
+    u.legacyUntil=g.time+.01
+    assert.ok(g.cast(u,slot,{x:1,y:0}))
+    assert.equal(cues[0],'537-legacy-'+slot)
+    advance(32)
+    if(slot===1)assert.ok(cues.includes('537-legacy-blast'))
+  }
+})

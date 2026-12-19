@@ -16,6 +16,12 @@ export function acoustics(g,source){
   return {volume,pan}
 }
 
+// Atk1–4 and Atk5–8 repeat the same four stances on opposite hands.
+export function thunderSound(index,legacy){
+  const stance=['attack','close','enhanced','close-enhanced'][index%4]
+  return (legacy?'537-legacy-':'537-')+stance
+}
+
 // Wwise events matched to individual parts of the same cast.
 export function skillContact(id,slot,repeat,age,stun){
   if(id===538){

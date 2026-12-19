@@ -1,5 +1,5 @@
 import {swingRelease} from './attack-motion.js'
-import {contact} from './impact-audio.js'
+import {contact,thunderSound} from './impact-audio.js'
 import {basicHit} from './weapons.js'
 import {thunderClips} from './heroes.js'
 import {shape} from './aim.js'
@@ -29,6 +29,7 @@ export function thunderAttack(g,u,v,power){
   const t=g.time,melee=dist(u,v)<=3.6,enhanced=u.thunderHit>t&&unit(v),legacy=u.legacyUntil>t
   // Alternate left and right strikes separately for each stance.
   const pair=(enhanced?2:0)+(melee?1:0)
+  g.cue(u,thunderSound(pair,legacy))
   u.action=thunderClips[pair+(u.lastThunder===pair?4:0)]
   u.lastThunder=u.lastThunder===pair?null:pair
   if(melee){u.next=t+(u.next-t)*.7;u.busy=Math.min(u.busy,u.next)}
@@ -66,7 +67,10 @@ export function advanceThunderAttack(g,u){
       g.hurt(u,e,damage*(melee||e===v?1:.75),true,false,!melee,'Wish of the Living')
   }
   basicHit(g,u,v,roll,power,false,false,enhanced&&!melee)
-  if(v.hp<hp||shieldTotal(v,g.time)<shield)contact(g,v,melee?'537-close-hit':'537-hit')
+  if(v.hp<hp||shieldTotal(v,g.time)<shield){
+    const prefix=legacy?'537-legacy-':'537-'
+    contact(g,v,melee&&enhanced?'537-close-enhanced-hit':prefix+(melee?'close-hit':'hit'))
+  }
   if(legacy&&!melee&&unit(v)){
     const seen=new Set([v])
     function chain(source){
@@ -95,7 +99,7 @@ export function castDevara(g,u,i,{start,v,shift,hit,shield,color}){
       u.lightningDash={start,end,length,at:t,hit,power,seen:new Set()}
       shield(thunderShield(u),2.5)
     }else{
-      g.judgments.push({...start,v,u,life:u.life,left:spec.reach,width:spec.width,power,hit,release:t+.12})
+      g.judgments.push({...start,legacy:u.legacyUntil>t,v,u,life:u.life,left:spec.reach,width:spec.width,power,hit,release:t+.12})
     }
     return
   }
@@ -158,7 +162,7 @@ export function advanceJudgment(g,dt){
       p.detonate=g.time+.35
     }
     if(g.time<p.detonate)return true
-    g.cue(p,'537-blast')
+    g.cue(p,p.legacy?'537-legacy-blast':'537-blast')
     g.effect('thunder',p,p,'#8fdaff',.36,4)
     for(const e of g.enemies(p.u,4,p)){
       if(!unit(e)||!p.hit(e,1,.35,0,false,p.power)||!e.hp||e.indomitable>g.time)continue

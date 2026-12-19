@@ -1,3 +1,15 @@
+import {variants} from './assets/audio/variants.js'
+
+const turns=new Map()
+// Rotate after throttling so skipped cues never consume a take.
+function sample(key){
+  const count=variants[key]
+  if(!count)return key
+  const index=turns.get(key)||0
+  turns.set(key,(index+1)%count)
+  return index?key+'-alt'+(index+1):key
+}
+
 // A context is opened only from a user gesture. Delayed fetches from a
 // previous screen are invalidated when that screen is closed.
 let context,enabled=true,epoch=0
@@ -15,7 +27,7 @@ export function stopSounds(){
   epoch++
   for(const node of playing)node.stop()
   playing.clear()
-  last.clear()
+  last.clear();turns.clear()
 }
 export function soundEnabled(value){
   enabled=value
@@ -26,6 +38,7 @@ export async function sound(key,volume=.35,signal,offset=0,sync=false,pan=0){
   const now=performance.now()
   if(now-(last.get(key)??-Infinity)<120)return
   last.set(key,now)
+  key=sample(key)
   const token=epoch
   try{
     if(!buffers.has(key)){

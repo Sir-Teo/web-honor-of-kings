@@ -1,3 +1,4 @@
+import {thunderSound} from './impact-audio.js'
 import {heroTotals} from './history.js'
 import {emblem} from './proficiency.js'
 import {shotFraming} from './shot-stage.js'
@@ -222,7 +223,7 @@ function draft(library=false,setup){
     shadowAt=Infinity;followUps=null;legacyPreview=legacy
     if(!suit&&!legacy)armorAt=Infinity
     attackIndex=index;skillSlot=null;preview=clip;played=performance.now()
-    if(voiced.has(pick.id))sound(pick.id+'-attack')
+    if(voiced.has(pick.id))sound(pick.id===537?thunderSound(index,legacy):pick.id+'-attack')
   }
   stage.onpointerdown=e=>{
     if(e.button!==0||drag!=null)return
@@ -370,8 +371,8 @@ function draft(library=false,setup){
         sound('button')
         return
       }
-      sound(skillAudio(h.id)?h.id+'-'+i:'select')
       const suit=i<2&&formActive(193),legacy=i<2&&formActive(537)
+      sound(legacy?'537-legacy-'+i:skillAudio(h.id)?h.id+'-'+i:'select')
       const again=i===2&&skillSlot===2&&!recast&&previewRecast(h.id,(performance.now()-skillStart)/1000)
       const sequence=again?[again.clip]:previewClips(h,i,suit)
       const [clip,...follow]=await Promise.all(sequence.map(a=>motion(legacy?'legacy':h.id,a)))

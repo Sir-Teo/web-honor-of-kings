@@ -827,8 +827,7 @@ export class Match{
     if(u.hero?.id===538&&spearCount(u,t))return spearAttack(this,u,v)
     if(buildings(u))u.attackAt=t
     if(u.kind==='tower')this.cue(u,'tower-attack')
-    if(u.hero?.id===537&&dist(u,v)<=3.6)this.cue(u,'537-close')
-    else if(u.hero||u.buff&&!u.wild)this.cue(u,(u.buff||u.hero.id)+'-attack')
+    if((u.hero&&u.hero.id!==537)||u.buff&&!u.wild)this.cue(u,(u.buff||u.hero.id)+'-attack')
     if(u.hero?.id===153){
       this.reveal(u)
       if(u.shadowSpeed>t){
@@ -1112,7 +1111,7 @@ export class Match{
     if(u.traceUntil>t)breakStealth(u,t)
     armSword(u,t)
     u.mana-=cost
-    this.cue(u,id+'-'+(id===538&&bonusCast?3:i))
+    this.cue(u,id===537&&i<2&&u.legacyUntil>t?'537-legacy-'+i:id+'-'+(id===538&&bonusCast?3:i))
     endRecall(u);u.face=v;u.action=action(u.hero,i);u.busy=t+.65
     if(bonusCast){if(id===537)u.resolve=0}
     else{
