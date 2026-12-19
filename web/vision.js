@@ -6,6 +6,21 @@ export function brush(p){
   if(p.x<0||p.x>=100||p.y<0||p.y>=100)return 0
   return grass[Math.floor(p.y*side/100)*side+Math.floor(p.x*side/100)]
 }
+// Measure against the same cells used by concealment. A diagonal gap
+// counts only when the warning radius actually reaches its corner.
+export function brushEdge(p){
+  const patch=brush(p)
+  if(!patch)return false
+  const x=p.x*side/100,y=p.y*side/100,r=.45*side/100
+  for(let row=Math.floor(y-r);row<=y+r;row++){
+    for(let col=Math.floor(x-r);col<=x+r;col++){
+      if(col>=0&&col<side&&row>=0&&row<side&&grass[row*side+col]===patch)continue
+      const dx=Math.max(col-x,0,x-col-1),dy=Math.max(row-y,0,y-row-1)
+      if(dx*dx+dy*dy<=r*r)return true
+    }
+  }
+  return false
+}
 export const radius=u=>u.hero?16:u.kind==='minion'?9:u.range
 function within(p,q,r){
   const x=p.x-q.x,y=p.y-q.y

@@ -5,7 +5,7 @@ import {lastHitDamage} from './strikes.js'
 import {maxLevel,xpNeeded} from './skill-order.js'
 import {recallProgress} from './recall.js'
 import {smiteThreshold,commonSkills,canUseCommon,executeMarker,shieldTotal} from './common.js'
-import {brush} from './vision.js'
+import {brush,brushEdge} from './vision.js'
 
 async function sheet(name){
   const image=new Image()
@@ -220,7 +220,12 @@ export async function healthBars(game,reduced){
       ctx.fillText('Lv. '+u.level,93*k,-10-age*5)
     }else if(u===player&&brush(player)){
       ctx.shadowColor='black';ctx.shadowBlur=4
-      ctx.fillText(game.concealed(u,1-u.team)?'Hidden':'Visible',87*k,-8)
+      const hidden=game.concealed(u,1-u.team),edge=brushEdge(u)
+      const label=hidden?'Hidden':'Visible'
+      const size=Math.max(16,34*k)
+      ctx.fillStyle=edge?'#ffdb83':hidden?'white':'#ffaf94'
+      if(edge)bar(ctx,'Battle_EnemyInGrass',93*k-(ctx.measureText(label).width+size)/2-2,-12-size/2,size,size)
+      ctx.fillText(label,93*k+(edge?size/2:0),-8)
     }else if(u===player&&u.rageEnd>t){
       ctx.fillStyle='#ffdc8b'
       ctx.fillText('Rage ×'+u.rage,87*k,-8)
@@ -238,7 +243,7 @@ export function placeBars(entries,player,t){
   const placed=[]
   for(const bar of entries){
     const {u,x,y,width}=bar,k=Math.max(.32,width/186)
-    const top=bar.channel||status(u,t)?30:bar.selection?28:leveling(u,player,t)?38:Math.ceil(17*k)+2,bottom=Math.ceil((u.captivated>t?80:43)*k)+2
+    const top=bar.channel||status(u,t)?30:bar.selection?28:leveling(u,player,t)?38:u===player&&brush(u)?24:Math.ceil(17*k)+2,bottom=Math.ceil((u.captivated>t?80:43)*k)+2
     const neighbors=placed.filter(b=>Math.abs(b.x-x)<246*k)
     const options=[y]
     for(const b of neighbors){

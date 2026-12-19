@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {brush} from '../web/vision.js'
+import {brush,brushEdge} from '../web/vision.js'
 
 function duel(id=109){
   const g=new Match(heroes.find(h=>h.id===id)),[p,ally,,,,e]=g.heroes
@@ -135,4 +135,18 @@ test('Hou Yi retains the visible targets of a split volley',()=>{
   g.tick(.5)
   assert.equal(e.hp,primary)
   assert.ok(second.hp<hp)
+})
+
+test('brush edge cue follows the terrain cells without changing concealment',()=>{
+  const {g,p,e}=duel()
+  Object.assign(e,{x:50,y:50})
+  p.y=43
+  for(const [x,inside,edge] of [[43,true,false],[44,true,true],[44.25,true,true],[44.5,false,false]]){
+    p.x=x
+    assert.equal(!!brush(p),inside)
+    assert.equal(brushEdge(p),edge)
+    assert.equal(g.concealed(p,1),inside)
+  }
+  assert.equal(brushEdge({x:-1,y:0}),false)
+  assert.equal(brushEdge({x:100,y:100}),false)
 })
