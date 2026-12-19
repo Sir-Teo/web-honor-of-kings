@@ -1324,3 +1324,63 @@ dialog:has(.skillPreview){padding:0;width:min(620px,96vw);max-height:96dvh;overf
   .skillPreview nav{grid-row:2/4;flex-direction:column;gap:.4em;overflow:auto;justify-content:safe center;touch-action:pan-y}
   .skillPreview nav button{width:min(3.2em,13dvh);flex-shrink:0}
 }
+
+.team h3 button{padding:0;border:none;background:none;letter-spacing:inherit}
+button.ally{width:100%;padding:0;border:0;text-align:left}
+button.ally:hover,button.ally:focus-visible{outline:1px solid var(--gold)}
+dialog:has(.teamPicker){width:min(920px,96vw);max-height:97dvh;padding:0;background:linear-gradient(115deg,#0e2846ed,#081732f5),url(assets/canyon.png) center/cover}
+.teamPicker{font-size:clamp(12px,min(1.6vw,2.6dvh),17px);padding:1em 1.4em}
+.teamPicker button{margin:0}
+.teamPicker header,.teamPicker footer{display:flex;align-items:center;justify-content:space-between;gap:.6em}
+.teamPicker h2,.botChoices h3{color:var(--gold)}
+.teamPicker header button{padding:.1em .55em;font-size:1.4em}
+.teamBody{display:grid;grid-template-columns:1.55fr 1fr;gap:1.3em;margin:.85em 0;padding:.85em 0;border-block:1px solid #aacfff42}
+.teamPairs{display:grid;grid-template-columns:minmax(0,1fr) 2.6em minmax(0,1fr);gap:.45em;align-items:center;text-align:center}
+.teamPairs>img{width:1.85em;justify-self:center}
+.teamPairs>img:first-of-type{width:100%}
+.teamPairs b:first-child{color:#93dcff}
+.teamPairs b:last-of-type{color:#ffaaa0}
+.teamBody button{display:flex;align-items:center;gap:.65em;text-align:left;padding:.25em .5em;min-width:0;background:linear-gradient(110deg,#275383bf,#1233567a)}
+.teamBody button[data-side="1"]{background:linear-gradient(250deg,#903b53a3,#411e3f88);flex-direction:row-reverse;text-align:right}
+.teamBody button[aria-pressed=true]{border-color:#ffdc8e;box-shadow:inset 0 0 1em #ffca543b;color:var(--gold)}
+.teamBody button:disabled{color:var(--gold);opacity:.8}
+.teamBody button img{width:3.25em;aspect-ratio:1;object-position:center 22%;border:1px solid #87aac3}
+.teamBody small{display:block;margin-top:.15em}
+.botChoices h3{font-size:1.05em;text-align:center;margin:.1em 0 .65em}
+.botChoices div{display:grid;gap:.45em;grid-template-columns:1fr 1fr}
+.botChoices button{flex-direction:column;text-align:center;padding:.65em .15em;gap:.3em}
+.botChoices button img{width:4.2em}
+@media(orientation:portrait){
+ .teamPicker{padding:.65em}
+ .teamBody{grid-template-columns:1fr;gap:.9em}
+ .botChoices div{grid-template-columns:repeat(auto-fit,minmax(16%,1fr));gap:.3em}
+ .botChoices button{font-size:clamp(10px,3vw,14px);overflow-wrap:anywhere}
+ .botChoices button img{width:min(4em,12vw)}
+ .teamPairs{grid-template-columns:minmax(0,1fr) 2em minmax(0,1fr);gap:.35em}
+ .teamPairs button{padding:.25em;gap:.4em}
+}
+@media(max-height:460px) and (orientation:landscape){
+ .teamPicker{padding:.3em .8em}
+ .teamBody{padding:.35em 0;margin:.35em 0;gap:.8em}
+ .teamPairs{gap:.2em}
+ .teamPairs button img{width:9dvh}
+ .botChoices button img{width:10dvh}
+ .botChoices button{padding:.2em}
+ .teamPicker footer button{padding:.4em 1em}
+}
+@media(orientation:landscape){
+ .botChoices button:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;justify-content:center;gap:.8em}
+}
+@media(max-height:640px) and (orientation:portrait){
+ .teamBody{margin:.5em 0;padding:.5em 0;gap:.6em}
+ .teamPairs button img{width:2.8em}
+ .teamPicker footer button{padding:.55em .7em}
+}
+@media(max-height:360px) and (orientation:landscape){
+ .teamPicker{font-size:11px}
+ .teamBody{padding:.18em 0;margin:.18em 0}
+ .teamPairs button{padding:.1em .4em}
+ .botChoices h3{margin:0 0 .3em}
+ .botChoices div{gap:.25em}
+ .botChoices button img{width:9dvh}
+}

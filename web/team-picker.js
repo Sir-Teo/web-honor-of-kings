@@ -1,0 +1,63 @@
+import {heroes,art,draftPool,matchTeams,replaceBot} from './heroes.js'
+import {positions} from './lanes.js'
+
+export function teamPicker(dialog,pick,pool,slot,apply){
+  let team=slot===pick?1:0,lane=slot.lane
+  dialog.innerHTML=`<section class="teamPicker">
+    <header><h2>Team setup</h2><button aria-label="Cancel team changes">×</button></header>
+    <div class="teamBody">
+      <section class="teamPairs">
+        <b>Allies</b><img alt="versus" src="assets/versus.png"><b>Enemies</b>
+      </section>
+      <section class="botChoices"><h3></h3><div></div></section>
+    </div>
+    <footer><button id="shuffleTeams">Shuffle bots</button><button id="applyTeams" class="gold">Confirm teams</button></footer>
+  </section>`
+  const $=s=>dialog.querySelector(s)
+  const pairs=$('.teamPairs')
+  for(const [name,key] of positions){
+    for(const side of [0,1]){
+      if(side)pairs.insertAdjacentHTML('beforeend',`<img src="assets/branch-${key}.png" alt="${name}" title="${name}">`)
+      const button=document.createElement('button')
+      button.dataset.side=side
+      button.dataset.lane=name
+      button.onclick=()=>{team=side;lane=name;refresh()}
+      pairs.append(button)
+    }
+  }
+  function refresh(){
+    const teams=matchTeams(pick,pool)
+    const hero=(side,name)=>teams[side].find(h=>h.lane===name)
+    for(const button of pairs.querySelectorAll('button')){
+      const side=Number(button.dataset.side),name=button.dataset.lane
+      const h=hero(side,name)
+      button.disabled=h===pick
+      button.setAttribute('aria-label',(side?'Enemy ':'Ally ')+name+' · '+h.name)
+      button.setAttribute('aria-pressed',side===team&&lane===name)
+      button.innerHTML=`<img src="${art(h)}" alt=""><span>${h.name}${h===pick?'<small>You</small>':''}</span>`
+    }
+    $('.botChoices h3').textContent=(team?'Enemy':'Ally')+' · '+lane
+    const choices=$('.botChoices div')
+    choices.replaceChildren()
+    for(const h of heroes.filter(h=>h.lane===lane&&h.id!==pick.id)){
+      const button=document.createElement('button')
+      button.dataset.bot=h.id
+      const selected=h===hero(team,lane)
+      button.setAttribute('aria-pressed',selected)
+      const label=selected?'Selected':h===hero(1-team,lane)?'Swap sides':h.role
+      button.innerHTML=`<img src="${art(h)}" alt=""><span>${h.name}<small>${label}</small></span>`
+      button.onclick=()=>{
+        pool=replaceBot(pick,pool,team,lane,h.id)
+        refresh()
+        $('[data-bot="'+h.id+'"]').focus({preventScroll:true})
+      }
+      choices.append(button)
+    }
+  }
+  $('.teamPicker header button').onclick=()=>dialog.close()
+  $('#shuffleTeams').onclick=()=>{pool=draftPool();refresh()}
+  $('#applyTeams').onclick=()=>{dialog.close();apply(pool)}
+  refresh()
+  dialog.showModal()
+  $('.teamPairs [aria-pressed=true]').focus({preventScroll:true})
+}

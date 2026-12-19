@@ -1,3 +1,4 @@
+import {teamPicker} from './team-picker.js'
 import {showSkillPreview} from './skill-preview-ui.js'
 import {gallery} from './gallery.js'
 import {lanePicker,assigned} from './lanes.js'
@@ -26,13 +27,13 @@ document.addEventListener('click',e=>{
   else sound('button')
 },true)
 function help(){
-  dialog.innerHTML='<h2>5v5 · How to play</h2><p>Tap the heading or press / to find a hero. Tap the heart or press F to save a favorite. Tap the hero model or press Space to preview attacks. Drag to rotate. Choose P to read the passive. Tap the skill name or press D to compare ranks with and without Arcana. Tap your lane or press L to change assignments before confirming your hero. Open Loadouts with B to prepare equipment, Arcana and a common skill together. Tap an enemy portrait in battle to lock attacks. Tap again to release or drag a skill to a portrait to aim it once. Follow allied minions down a lane. Break the towers in order and destroy the red crystal. Use Recovery to restore health and mana over 5 seconds. Taking a hit interrupts it. Recall for 7 seconds to return to your fountain. Stay still and avoid combat. From 1:00, walk over the green Healing Dew behind a friendly outer tower to restore health and mana.</p><p>Jungle camps spawn at 0:30. Clear entire packs for gold and experience. Ordinary camps return 70 seconds after the last kill. Golems return after 90 seconds. Azure restores mana and reduces cooldowns. Crimson adds a slow and burn to attacks. Defeat a hero carrying a buff to steal it.</p><p>Defeat the Fire Falcon in Farm Lane for team gold. From 1:00 to 10:00, defeat the Teleportation Sprite in Clash Lane and enter its circle. Tap Teleport or press P, then choose a friendly tower or minion. Stand still for three seconds.</p><p>At 4:00, defeat Tyrant in the lower river for chain lightning or Overlord in the upper river for two waves of Vanguards. At 10:00, the Shadow Overlord grants its slayer a Vanguard summon. Tap Clash, Mid or Farm, or press 4, 5 or 6 within 60 seconds. Follow the path for damage reduction and stronger attacks on structures. At 20:00 the Tempest Dragon replaces both bosses in one river pit. Defeat it for shields, lightning and Vanguard waves that disable towers.</p><p>Drag the minimap or swipe the battlefield to look around. On desktop, drag with the middle button or hold Alt and drag. Release to return. Adjust camera speed and skill tracking in Settings. Allies share vision. Brush hides you until you attack, are scouted or an enemy enters the same patch.</p><p>Drag the left joystick to move. Hold Attack and drag a skill to aim. Release to cast. Drag farther to place area skills at greater range, or release over Cancel to stop. Tap + or press 1, 2, 3 to upgrade a skill. Auto-upgrade spends unused points after six seconds.</p><p>Keyboard and mouse<br>Move with WASD or right-click the ground. Right-click an enemy to chase and attack. Press L to cycle enemy portraits. X stops pursuit and clears your lock. Hold left click or Space to attack in range. With minion and tower buttons enabled, Z targets minions and monsters. C targets exposed structures.<br>Hold Q, E, R or G to aim with the mouse. Release to cast or right-click to cancel. Tap the suggested item or press V to buy it. B opens the shop, F recalls, H uses Recovery, Tab shows scores and Esc pauses.</p><button class="gold">Close</button>'
+  dialog.innerHTML='<h2>5v5 · How to play</h2><p>Tap the heading or press / to find a hero. Tap the heart or press F to save a favorite. Tap a teammate or press H during hero selection to choose bots for both teams. Tap the hero model or press Space to preview attacks. Drag to rotate. Choose P to read the passive. Tap the skill name or press D to compare ranks with and without Arcana. Tap your lane or press L to change assignments before confirming your hero. Open Loadouts with B to prepare equipment, Arcana and a common skill together. Tap an enemy portrait in battle to lock attacks. Tap again to release or drag a skill to a portrait to aim it once. Follow allied minions down a lane. Break the towers in order and destroy the red crystal. Use Recovery to restore health and mana over 5 seconds. Taking a hit interrupts it. Recall for 7 seconds to return to your fountain. Stay still and avoid combat. From 1:00, walk over the green Healing Dew behind a friendly outer tower to restore health and mana.</p><p>Jungle camps spawn at 0:30. Clear entire packs for gold and experience. Ordinary camps return 70 seconds after the last kill. Golems return after 90 seconds. Azure restores mana and reduces cooldowns. Crimson adds a slow and burn to attacks. Defeat a hero carrying a buff to steal it.</p><p>Defeat the Fire Falcon in Farm Lane for team gold. From 1:00 to 10:00, defeat the Teleportation Sprite in Clash Lane and enter its circle. Tap Teleport or press P, then choose a friendly tower or minion. Stand still for three seconds.</p><p>At 4:00, defeat Tyrant in the lower river for chain lightning or Overlord in the upper river for two waves of Vanguards. At 10:00, the Shadow Overlord grants its slayer a Vanguard summon. Tap Clash, Mid or Farm, or press 4, 5 or 6 within 60 seconds. Follow the path for damage reduction and stronger attacks on structures. At 20:00 the Tempest Dragon replaces both bosses in one river pit. Defeat it for shields, lightning and Vanguard waves that disable towers.</p><p>Drag the minimap or swipe the battlefield to look around. On desktop, drag with the middle button or hold Alt and drag. Release to return. Adjust camera speed and skill tracking in Settings. Allies share vision. Brush hides you until you attack, are scouted or an enemy enters the same patch.</p><p>Drag the left joystick to move. Hold Attack and drag a skill to aim. Release to cast. Drag farther to place area skills at greater range, or release over Cancel to stop. Tap + or press 1, 2, 3 to upgrade a skill. Auto-upgrade spends unused points after six seconds.</p><p>Keyboard and mouse<br>Move with WASD or right-click the ground. Right-click an enemy to chase and attack. Press L to cycle enemy portraits. X stops pursuit and clears your lock. Hold left click or Space to attack in range. With minion and tower buttons enabled, Z targets minions and monsters. C targets exposed structures.<br>Hold Q, E, R or G to aim with the mouse. Release to cast or right-click to cancel. Tap the suggested item or press V to buy it. B opens the shop, F recalls, H uses Recovery, Tab shows scores and Esc pauses.</p><button class="gold">Close</button>'
   dialog.querySelector('button').onclick=()=>dialog.close()
   dialog.showModal()
 }
 function home(){lobby(root,dialog,pick,draft,help)}
 function draft(library=false){
-  const pool=draftPool()
+  let pool=draftPool()
   root.className='draft'
   root.innerHTML=`<header><button class="back">‹ Lobby</button><button class="browse" aria-haspopup="dialog" aria-label="Browse heroes by lane" aria-keyshortcuts="/" title="Browse heroes (/)">${library?'Heroes':'Hero Selection'} ▾</button><section class="heroTools"><button class="heart" aria-keyshortcuts="F"></button><button class="help" aria-label="Controls">?</button></section></header>
   <div class="stage" role="button" tabindex="0" aria-keyshortcuts="Space" aria-label="Preview basic attack" title="Tap to attack · Drag to rotate"></div>
@@ -107,6 +108,7 @@ function draft(library=false){
       if(k==='f')favorite.click()
       if(k==='b')loadoutPick.click()
       if(k==='g')commonPick?.click()
+      if(k==='h')root.querySelector('.ally')?.click()
       if(k==='l')root.querySelector('#lanePick')?.click()
       if(k==='a')arcanaPick.click()
       if(k==='s')heroStats?.click()
@@ -229,8 +231,16 @@ function draft(library=false){
   }
   function updateTeam(){
     const allies=teamFor(assignment,pool)
-    root.querySelector('.team').innerHTML='<h3>YOUR TEAM</h3>'+allies.map((ally,i)=>
-      `<article class="ally"><span><img src="${art(ally)}" alt="${ally.name}"><i class="draftSpell" role="img"></i></span><div>${i?ally.name:'You'}<small>${ally.lane}</small></div></article>`).join('')
+    root.querySelector('.team').innerHTML='<h3><button aria-haspopup="dialog" aria-keyshortcuts="H">TEAM SETUP ▾</button></h3>'+allies.map((ally,i)=>
+      `<button class="ally" aria-haspopup="dialog" aria-label="Edit teams · ${ally.name}" title="Team setup (H)"><span><img src="${art(ally)}" alt="${ally.name}"><i class="draftSpell" role="img"></i></span><div>${i?ally.name:'You'}<small>${ally.lane}</small></div></button>`).join('')
+    root.querySelector('.team h3 button').onclick=()=>root.querySelector('.ally').click()
+    root.querySelectorAll('.ally').forEach((button,i)=>{
+      button.onclick=()=>teamPicker(dialog,assignment,pool,allies[i],next=>{
+        pool=next
+        updateTeam()
+        root.querySelectorAll('.ally')[i].focus({preventScroll:true})
+      })
+    })
     root.querySelectorAll('.draftSpell').forEach((badge,i)=>showSpell(badge,i?recommended(allies[i]):current()))
     const lane=bio.querySelector('#lanePick')
     lane.textContent=assignment.lane+' ▾'
