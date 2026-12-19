@@ -7,7 +7,10 @@ async function main(){
     for(const [width,height,hasTouch,quality] of [[1280,720,false,'high'],[740,320,true,'eco'],[320,568,true,'standard'],[844,390,true,null]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
       await p.addInitScript(quality=>localStorage.setItem('hok.preferences',JSON.stringify({quality})),quality||'standard')
-      if(!quality)await p.route('**/terrain/battlefield.webp',r=>r.abort())
+      if(!quality){
+        for(const file of ['terrain/battlefield.webp','166-stun.json','base0.json','base1.json'])
+          await p.route('**/assets/'+file,r=>r.abort())
+      }
       const downloaded=[]
       p.on('response',r=>{if(r.url().includes('/terrain/'))downloaded.push(r.url().split('/').pop())})
       const errors=[]
@@ -51,8 +54,12 @@ async function main(){
           window.step=n=>{for(let i=0;i<n;i++)tick.call(game,1/60)}
         }
       })
-      await press('.confirm button')
+      const failures=quality?[]:['166-stun.json','base0.json'].map(file=>
+        p.waitForEvent('requestfailed',r=>r.url().endsWith('/'+file)))
+      await Promise.all([press('.confirm button'),...failures])
+      if(!quality)await p.evaluate(()=>visibleArt.clear())
       await p.waitForFunction(()=>window.game&&visibleArt.has('notify-crystal-blue.png')&&visibleArt.has('platform'))
+      if(!quality)await p.waitForFunction(()=>visibleArt.has('166.png'))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/fountain-blue-'+width+'.jpg'})
       await p.evaluate(()=>{
         visibleArt.clear()

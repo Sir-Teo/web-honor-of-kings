@@ -1,3 +1,4 @@
+import {canvasActors} from './canvas-actors.js'
 import {platforms} from './assets/terrain/platforms.js'
 
 // Match the camera's maximum overhang plus the soft edge of the vision mask.
@@ -68,5 +69,5 @@ export async function canvasTerrain(quality){
     const base=u.kind==='base',r=(base?2.8:2)*s
     ctx.drawImage((base?crystals:towers)[u.team],x-r,y-r*1.3,r*2,r*2)
   }
-  return {...ground,structure}
+  return {...ground,structure,actors:canvasActors(quality)}
 }

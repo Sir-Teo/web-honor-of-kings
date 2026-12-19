@@ -204,13 +204,120 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     const clips=Object.fromEntries(entries)
     pools[id]={free:[],acquire(){
       let body=this.free.pop()
-      if(!body){body=make();lightBody(body,quality)}
+      if(!body){body=make();if(renderer)lightBody(body,quality)}
       // Run includes the cannon carriage position absent from Idle.
       // Clear every defeat channel before recycling a pooled skeleton.
       else animate(body,clips.Run,0)
       body.clips=clips;body.last=null
       return body
     }}
+  }
+  let disposed=false
+  async function prepareActor(u,lineup){
+    const id=u.buff||u.hero.id
+    const body=await loadBody(id,!!renderer&&quality==='high')
+    body.clips={}
+    if(id===129)body.axe=body.getObjectByName('Bip001 Prop1')
+    if(id===123||id===129||id===166)body.leapRoot=body.getObjectByName('Bip001')
+    if(id===114)body.mechHead=Object.values(body.bones).find(b=>b.name==='Bip001 Head')
+    const legacy=id===537?['Dead','Stun','Idle','Run',...thunderClips,'Spell1','Spell2','Spell2_1','Spell3']:[]
+    const actions=u.buff?monsterClips(u):['Idle','Run',...attackClips(id),...([129,153].includes(id)?['Run2']:[]),...(id===129?['Spell4']:[]),...(id===153?['Atk5','Spell3_1','Spell3_2']:[]),...(id===114?mechClips:[]),...(id===142?['Spell3_2','Spell3_3']:[]),...(id===110?['Idle_Run','Run_Stop','Spell3_2','Spell3_3','Spell3_4',...movingCasts]:[]),...(id===105?['Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell1_Idle','Spell2_Idle']:[]),...(id===117?['Spell3_1','Spell3_2']:id===123?['Spell3_2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Atk2_Suit','Atk3_Suit','Atk4_Suit','Spell2_1','Spell2_1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===537?thunderRecovery:[]),...(id===538?yingClips:[]),...(id===167?[...cloudClips,'Float','Execute','Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),'Dead','Stun',...[0,1,2].map(i=>action(u.hero,i))]
+    // Count the loaded model, each required track and final scene setup.
+    // Optional idle variations and the card background never gate entry.
+    const total=2+actions.length+legacy.length
+    let done=0
+    const advance=()=>{if(lineup&&u.hero)heroProgress(u,Math.floor(++done*100/total))}
+    advance()
+    if(legacy.length)body.legacyClips={}
+    await Promise.all([
+      ...legacy.map(async a=>{body.legacyClips[a]=await motion('legacy',a);advance()}),
+      ...actions.map(async a=>{body.clips[a]=await motion(id,a);advance()})
+    ])
+    if(u.kind==='golem'){
+      // Float keys extra channels that running and stun clips leave untouched.
+      const {Stun,Run,Float}=body.clips
+      const run=new Set(Run.tracks.map(track=>track.join()))
+      registerVariation(body,{tracks:Stun.tracks.filter(track=>run.has(track.join()))},Float)
+    }
+    body.scale.multiplyScalar(u===game.sprite?2:u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.wild?1.2:u.buff?1.5:1.25)
+    if(id===193){
+      body.blades=[body.normal,body.suit].map(vortexBlade)
+      scene.add(...body.blades)
+      body.dashRoot=Object.values(body.bones).find(b=>b.name==='Bip001')
+    }
+    if(id===106)body.releaseFan=splitFan(body)
+    if(u.hero)for(let i=0;i<3;i++){
+      if(recoverableCast(id,i))registerVariation(body,body.clips.Idle,body.clips[action(u.hero,i)])
+    }
+    if(id===167){
+      // Local transforms of the recall effect and its Yun mesh in e69917acf423b334.
+      const mount=new T.Group(),cloud=await prop('nimbus')
+      cloud.material.transparent=true
+      mount.position.set(.472,-.4,.022)
+      mount.rotation.y=Math.PI/4
+      mount.scale.set(.45,.5,.45)
+      cloud.position.set(-.75,.188,-.226)
+      cloud.quaternion.set(-.511239,-.511239,-.488502,.488502)
+      cloud.scale.set(2.791,3.258,3.143)
+      mount.add(cloud)
+      mount.visible=false
+      Object.values(body.bones).find(b=>b.name==='Pt_Cloud').add(mount)
+      body.staff=body.getObjectByName('Bip001 Prop1')
+      body.nimbus=mount
+      body.rider=body.getObjectByName('Bip001 Pelvis')
+    }
+    if(id===117)body.hammer=body.getObjectByName('Bip001 Prop1')
+    if(id===167||id===153){
+      body.double=await loadBody(id)
+      body.double.scale.copy(body.scale)
+      body.double.visible=false
+      if(renderer)lightBody(body.double,quality)
+      if(id===153){
+        fadeBody(body.double,.48)
+        body.double.traverse(part=>{
+          if(part.isMesh){part.material.color.set(0x78caff);part.castShadow=false}
+        })
+      }
+      scene.add(body.double)
+    }
+    if(renderer)lightBody(body,quality)
+    if(disposed)return
+    models.set(u,body);scene.add(body)
+    if(lineup&&u.hero)lineup.show(heroProgress(u,100),body,id)
+    if(u===game.player&&hasFollowMe(id)&&!reduced.matches){
+      motion(id,'FollowMe').then(clip=>{
+        registerVariation(body,body.clips.Idle,clip)
+        body.clips.FollowMe=clip
+      }).catch(console.warn)
+    }
+    // Optional variations never hold up entry to a match.
+    if(u.hero&&!reduced.matches)for(const base of ['Idle','Run']){
+      for(const key of restClips(id,base))motion(id,key).then(clip=>{
+        registerVariation(body,body.clips[base],clip)
+        body.clips[key]=clip
+      }).catch(console.warn)
+    }
+  }
+  async function prepareStructure(key,team){
+    if(key==='base'+team){
+      props[key]=await prop(key)
+      return
+    }
+    const parts=await Promise.all([prop(key),prop('ruin'+team,'ruin')])
+    props[key]=new T.Group().add(...parts)
+  }
+  // Limit downloads on devices without WebGL. Keep each icon or lane
+  // marker until the requested meshes and clips are ready.
+  const requested=new Set()
+  let loading=0
+  function requestActor(u){
+    const building=u.kind==='tower'||u.kind==='base'
+    const key=building?u.kind+u.team:u.skin||u
+    if(loading>=2||requested.has(key))return
+    requested.add(key)
+    loading++
+    const job=building?prepareStructure(key,u.team):u.skin?prepareMinions(u.skin):prepareActor(u)
+    job.catch(console.warn).finally(()=>loading--)
   }
   if(renderer){
     const lineup=lineupStage(renderer)
@@ -290,90 +397,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         props[id]=crystal
         scene.add(crystal)
       }),
-      ...[...game.heroes,...game.camps,game.sprite,game.falcon,...game.bosses,game.storm].map(async u=>{
-        const id=u.buff||u.hero.id
-        const body=await loadBody(id,quality==='high')
-        body.clips={}
-        if(id===129)body.axe=body.getObjectByName('Bip001 Prop1')
-        if(id===123||id===129||id===166)body.leapRoot=body.getObjectByName('Bip001')
-        if(id===114)body.mechHead=Object.values(body.bones).find(b=>b.name==='Bip001 Head')
-        const legacy=id===537?['Dead','Stun','Idle','Run',...thunderClips,'Spell1','Spell2','Spell2_1','Spell3']:[]
-        const actions=u.buff?monsterClips(u):['Idle','Run',...attackClips(id),...([129,153].includes(id)?['Run2']:[]),...(id===129?['Spell4']:[]),...(id===153?['Atk5','Spell3_1','Spell3_2']:[]),...(id===114?mechClips:[]),...(id===142?['Spell3_2','Spell3_3']:[]),...(id===110?['Idle_Run','Run_Stop','Spell3_2','Spell3_3','Spell3_4',...movingCasts]:[]),...(id===105?['Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell1_Idle','Spell2_Idle']:[]),...(id===117?['Spell3_1','Spell3_2']:id===123?['Spell3_2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Atk2_Suit','Atk3_Suit','Atk4_Suit','Spell2_1','Spell2_1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===537?thunderRecovery:[]),...(id===538?yingClips:[]),...(id===167?[...cloudClips,'Float','Execute','Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),'Dead','Stun',...[0,1,2].map(i=>action(u.hero,i))]
-        // Count the loaded model, each required track and final scene setup.
-        // Optional idle variations and the card background never gate entry.
-        const total=2+actions.length+legacy.length
-        let done=0
-        const advance=()=>{if(u.hero)heroProgress(u,Math.floor(++done*100/total))}
-        advance()
-        if(legacy.length)body.legacyClips={}
-        await Promise.all([
-          ...legacy.map(async a=>{body.legacyClips[a]=await motion('legacy',a);advance()}),
-          ...actions.map(async a=>{body.clips[a]=await motion(id,a);advance()})
-        ])
-        if(u.kind==='golem'){
-          // Float keys extra channels that running and stun clips leave untouched.
-          const {Stun,Run,Float}=body.clips
-          const run=new Set(Run.tracks.map(track=>track.join()))
-          registerVariation(body,{tracks:Stun.tracks.filter(track=>run.has(track.join()))},Float)
-        }
-        body.scale.multiplyScalar(u===game.sprite?2:u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.wild?1.2:u.buff?1.5:1.25)
-        if(id===193){
-          body.blades=[body.normal,body.suit].map(vortexBlade)
-          scene.add(...body.blades)
-          body.dashRoot=Object.values(body.bones).find(b=>b.name==='Bip001')
-        }
-        if(id===106)body.releaseFan=splitFan(body)
-        if(u.hero)for(let i=0;i<3;i++){
-          if(recoverableCast(id,i))registerVariation(body,body.clips.Idle,body.clips[action(u.hero,i)])
-        }
-        if(id===167){
-          // Local transforms of the recall effect and its Yun mesh in e69917acf423b334.
-          const mount=new T.Group(),cloud=await prop('nimbus')
-          cloud.material.transparent=true
-          mount.position.set(.472,-.4,.022)
-          mount.rotation.y=Math.PI/4
-          mount.scale.set(.45,.5,.45)
-          cloud.position.set(-.75,.188,-.226)
-          cloud.quaternion.set(-.511239,-.511239,-.488502,.488502)
-          cloud.scale.set(2.791,3.258,3.143)
-          mount.add(cloud)
-          mount.visible=false
-          Object.values(body.bones).find(b=>b.name==='Pt_Cloud').add(mount)
-          body.staff=body.getObjectByName('Bip001 Prop1')
-          body.nimbus=mount
-          body.rider=body.getObjectByName('Bip001 Pelvis')
-        }
-        if(id===117)body.hammer=body.getObjectByName('Bip001 Prop1')
-        if(id===167||id===153){
-          body.double=await loadBody(id)
-          body.double.scale.copy(body.scale)
-          body.double.visible=false
-          lightBody(body.double,quality)
-          if(id===153){
-            fadeBody(body.double,.48)
-            body.double.traverse(part=>{
-              if(part.isMesh){part.material.color.set(0x78caff);part.castShadow=false}
-            })
-          }
-          scene.add(body.double)
-        }
-        lightBody(body,quality)
-        models.set(u,body);scene.add(body)
-        if(u.hero)lineup.show(heroProgress(u,100),body,id)
-        if(u===game.player&&hasFollowMe(id)&&!reduced.matches){
-          motion(id,'FollowMe').then(clip=>{
-            registerVariation(body,body.clips.Idle,clip)
-            body.clips.FollowMe=clip
-          }).catch(console.warn)
-        }
-        // Optional variations never hold up entry to a match.
-        if(u.hero&&!reduced.matches)for(const base of ['Idle','Run']){
-          for(const key of restClips(id,base))motion(id,key).then(clip=>{
-            registerVariation(body,body.clips[base],clip)
-            body.clips[key]=clip
-          }).catch(console.warn)
-        }
-      })
+      ...[...game.heroes,...game.camps,game.sprite,game.falcon,...game.bosses,game.storm].map(u=>prepareActor(u,lineup))
     ]
     let completed=0
     try{
@@ -599,6 +623,252 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     cx=center.x;cy=center.y
     game.audioView={x:cx,y:cy,halfWidth:viewport.width/2}
   }
+  function poseActors(t,visible){
+    for(const [u,m] of models){
+      if(m.blades){
+        const b=u.blade,show=b?.x!=null&&visible(b)&&inSight(game,b,player.team)
+        m.blades[0].updateFlight(b,t,show&&!b.armored)
+        m.blades[1].updateFlight(b,t,show&&b.armored)
+      }
+      m.releaseFan?.(u.fan?.x!=null)
+      if(u.hero?.id===153||u.traceUntil>t||m.wasTracing)fadeBody(m,u.traceUntil>t||u.hiddenUntil>t?.36:u.fade>t?.36+.64*(u.fade-t)/1.5:1)
+      m.wasTracing=u.traceUntil>t
+      if(m.double){
+        const d=u.double,clone=m.double
+        clone.visible=visibleDouble(game,u,player.team)&&visible(d)
+        if(clone.visible){
+          clone.position.set(d.x,.08,d.y)
+          clone.rotation.y=Math.atan2(d.v.x,d.v.y)
+          const clip=d.execute?m.clips.Execute:m.clips.Atk5||m.clips.Atk4_2
+          const age=t-d.start
+          const elapsed=m.clips.Atk5?splitElapsed(clip,age):
+            d.execute?age*(clip.rows.length-1)/clip.rate/doubleDuration:age*staffRate
+          animate(clone,clip,elapsed,false,true)
+        }
+      }
+      if(u.boss&&!u.hp)m.visible=false
+      if(u.kind!=='minion'||u.hp&&visible(u))continue
+      releaseSurface(m)
+      // Only retain an already visible body. The simulation removes the
+      // defeated unit immediately, independently of the renderer pool.
+      if(!u.hp&&m.visible&&u.defeat?.visible&&visible(u)){
+        const age=t-u.defeat.at,clip=m.clips.Dead
+        if(age<=(clip.rows.length-1)/clip.rate){
+          m.last='Dead'
+          m.position.set(u.x,.08,u.y)
+          animate(m,clip,age,false,true)
+          continue
+        }
+      }
+      m.visible=false;models.delete(u)
+      pools[u.skin].free.push(m)
+    }
+    for(const u of game.units){
+      let m=models.get(u)
+      // A kill late in a tick can leave a minion in units for one more frame.
+      if(u.kind==='minion'&&!u.hp)continue
+      if(flat&&!m&&!pools[u.skin]&&!props[u.kind+u.team]){
+        if(visible(u)&&(!hidden.has(u)||u.kind==='tower'))requestActor(u)
+        continue
+      }
+      if(u.buff){
+        const sprite=u===game.sprite
+        const born=(!sprite||!reduced.matches)&&arriving(u,t,m.clips)
+        const leaving=sprite&&!reduced.matches&&departing(u,t,m.clips)
+        const point=born?u.spawn:u
+        m.visible=visible(point)&&(born||leaving?inSight(game,point,player.team):
+          u.hp?!hidden.has(u):!!u.defeat?.visible)
+        if(!m.visible)continue
+        if(m.darkParts)for(const part of m.darkParts)part.visible=!!u.dark
+        const pose=monsterPose(u,t,m.clips,born)
+        if(!pose){m.visible=false;continue}
+        const [name,age,once]=pose
+        // Rise_idle carries a -0.29829 vertical offset on a double-size rig.
+        m.position.set(point.x,sprite&&name!=='Dead' ? .08+2*.29829 : .08,point.y)
+        if(u.hp)m.position.y+=elevation(u,t)
+        if(m.defeatEffect)updateDefeat(m,name==='Dead'?age:null,reduced.matches)
+        if(holdSurface(m,u,t,surfaces))continue
+        m.rotation.y=Math.atan2(u.face.x,u.face.y)
+        m.last=name
+        if(m.scrollSmoke)m.scrollSmoke(reduced.matches?0:t*.1)
+        animate(m,m.clips[name],age,false,once)
+        hitReaction(m,u,t,reduced.matches)
+        continue
+      }
+      const defeat=!u.hp&&u.defeat
+      if(u.hero&&m&&(!m.visible||u.moonUntil>t||u.frozen>t||u.petrifiedUntil>t))m.stride=null
+      if(hidden.has(u)&&!defeat?.visible&&u.kind!=='tower'){if(m)m.visible=false;continue}
+      if(!m){
+        if(!visible(u))continue
+        m=u.skin?pools[u.skin].acquire():props[u.kind+u.team].clone()
+        if(!u.skin)m.castShadow=!!lighting
+        if(u.vanguard){
+          const scale=u.shadowVanguard?1.4:1
+          m.scale.set(-scale,scale,scale)
+        }
+        models.set(u,m)
+        if(!m.parent)scene.add(m)
+      }
+      m.visible=visible(u)
+      if(!m.visible)continue
+      m.position.set(u.x,u.flight?1.2:.08,u.y)
+      if(!u.nimbus&&!u.leap)m.position.y+=elevation(u,t)
+      if(u.skin&&holdSurface(m,u,t,surfaces))continue
+      const facing=u.claw?.face||u.mechSpin?.face||u.hurricane?.face||(u.volley?.end>t?u.volley.direction:u.face)
+      if(!u.hero)m.rotation.y=Math.atan2(facing.x,facing.y)
+      if(u.kind==='tower'){
+        const [tower,ruin]=m.children
+        const age=u.hp?0:Math.max(0,t-(u.destroyedAt??t-.44))
+        tower.visible=u.hp>0||age<.44
+        ruin.visible=!u.hp
+        if(!u.hp&&tower.visible){
+          tower.position.y=-5.5*(age/.44)**2
+          tower.rotation.z=.28*age/.44
+        }
+      }
+      if(u.skin){
+        const name=laneAction(u,t,m.clips),clip=m.clips[name]
+        if(m.last!==name){m.last=name;m.since=t}
+        const length=(clip.rows.length-1)/clip.rate
+        const swing=name.startsWith('Atk')
+        const age=swing?length*(t-u.attackAt)/(u.next-u.attackAt):
+          name==='Born'?length*(t-u.spawnedAt)/1.2:t-m.since
+        animate(m,clip,age,false,swing||name==='Born')
+        hitReaction(m,u,t,reduced.matches)
+        continue
+      }
+      if(u.hero&&u.moonUntil>t){
+        // Hold the current APK pose. Clone materials so other models keep their own tint.
+        if(!m.moonMaterials){
+          m.moonMaterials=new Map()
+          m.traverse(part=>{
+            if(!part.isMesh||!part.material.color)return
+            m.moonMaterials.set(part,part.material)
+            part.material=part.material.clone()
+            part.material.color.setRGB(2.5,1.55,.36)
+            part.material.emissive?.setRGB(.6,.26,.015)
+          })
+        }
+        continue
+      }
+      if(m.moonMaterials){
+        for(const [part,original] of m.moonMaterials){
+          part.material.dispose()
+          part.material=original
+        }
+        m.moonMaterials=null
+      }
+      if(u.hero){
+        if(holdSurface(m,u,t,surfaces))continue
+        m.rotation.y=Math.atan2(facing.x,facing.y)
+      }
+      if(m.clips){
+        const stunned=m.clips.Stun&&u.stun>t
+        let a=defeat?'Dead':stunned?'Stun':t<u.busy?u.action:u.moving?'Run':'Idle'
+        if(u.hero?.id===142&&!defeat&&!stunned){
+          if(u.beam>t)a=t-u.beamStart<.42?'Spell3_1':'Spell3_2'
+          else if(a==='Idle'&&t-(u.beam||u.beamEnd)<13/30)a='Spell3_3'
+        }
+        if(m.mechHead&&!defeat&&!stunned){
+          if(u.mechJump)a='Spell1_atk'
+          else if(u.claw)a='Spell2'
+          else if(u.mechSpin&&!(u.busy>t&&a!=='Spell3'))a='Spell3'
+          else if(u.slam>t&&(a==='Run'||a==='Idle'))a=u.moving?'Spell1_run':'Spell1_idle'
+        }
+        if(u.hurricane&&!defeat&&!stunned)a='Spell3'
+        if(u.leap&&!defeat&&!stunned)a='Spell2_2'
+        if(!defeat&&!stunned&&u.chargingAt!=null)a='Spell2_Run01'
+        if(u.hero?.id===105&&!defeat&&!stunned){
+          if(u.tremor)a='Spell3_Suit'
+          else if(u.ramHits===2&&(a==='Run'||a==='Idle'))a+='_Suit'
+        }
+        if(u.hero?.id===166){
+          if(a==='Run'&&u.valiantUntil>t)a='Spell1_Run'
+          if(a==='Idle'&&u.whirlUntil>t&&!(u.charge>t))a='Spell2_Idle'
+        }
+        if(u.hero?.id===193){
+          const armored=defeat?defeat.armored:u.armorUntil>t
+          setArmor(m,armored)
+          if(armored&&m.clips[a+'_Suit'])a+='_Suit'
+        }
+        const legacy=defeat?defeat.legacy:u.legacyUntil>t,wings=!defeat&&!stunned&&u.volley?.end>t
+        if(wings&&!(t<u.busy&&a!=='Spell3_1')){
+          const elapsed=t-u.volley.start
+          a=elapsed<.43?'Spell3_1':elapsed<1?'Spell3_2':'Spell3_3'
+        }
+        if(u.hero?.id===110){
+          if(u.moving&&movingCasts.includes(a+'_Run'))a+='_Run'
+          a=glideAction(m,a,t)
+        }
+        const travel=travelPose(u,m,a,t,reduced.matches)
+        const gesture=u===player&&hasFollowMe(u.hero.id)&&signalPose(game,m,a,reduced.matches)
+        const pose=gesture||(m.nimbus?cloudPose(u,t,a,m.clips)??monkeyPose(u,m,a,t):
+          m.legacyClips?devaraPose(u,m,a,t,legacy):
+          u.hero?.id===538?travel??yingPose(u,m,a,t):castPose(u,m,a,t,reduced.matches)??travel)
+        if(m.nimbus)m.nimbus.visible=!!pose?.visible
+        if(pose){
+          a=pose.name
+          m.rotation.y=pose.yaw??m.rotation.y
+        }
+        if(m.last!==a||legacy!==m.activeForm){m.last=a;m.since=t;m.activeForm=legacy}
+        let elapsed=t-(defeat?defeat.at:m.since)
+        if(u.hero?.id===110&&a.startsWith('Spell')){
+          if(a.startsWith('Spell3_3'))elapsed=t-u.volley.start-1
+          else if(a.startsWith('Spell3_4'))elapsed=Math.max(0,t-u.busy+.6)
+          else if(!a.startsWith('Spell3'))elapsed=Math.max(0,t-u.busy+.65)
+        }
+        if(u.hero?.id===153&&a.startsWith('Spell3_'))elapsed*=a==='Spell3_1'?3:2.7
+        if(u.mechJump&&a==='Spell1_atk')elapsed=t-u.mechJump.start
+        if(u.claw&&a==='Spell2')elapsed=t-u.claw.start
+        if(u.mechSpin&&a==='Spell3')elapsed=(t-u.mechSpin.start)*(m.clips.Spell3.rows.length-1)/m.clips.Spell3.rate/3
+        if(u.hurricane&&a==='Spell3')elapsed=t-u.hurricane.start
+        if(u.quake&&a==='Spell2')elapsed=t-u.quake.start
+        if(u.hero?.id===142&&a==='Spell3_1')elapsed=(t-u.beamStart)*25/30/.42
+        if(u.hero?.id===142&&a==='Spell3_3')elapsed=t-(u.beam||u.beamEnd)
+        if(u.hero?.id===129&&a==='Spell3')elapsed=t-u.dianStart
+        if(u.hero?.id===129&&a==='Spell4')elapsed=Math.min(.999,(t-u.attackAt)/(u.busy-u.attackAt))*37/30
+        const clip=(legacy?m.legacyClips:m.clips)[a]
+        if(groundRun(u,a,legacy)){
+          elapsed=runSeconds(u)
+          m.rotation.y=u.runYaw??m.rotation.y
+        }
+        if(u.hero&&u.attackAt!=null&&(m.legacyClips&&thunderClips.includes(a)||/^Atk(?:[1234](_Suit)?|_Suit)$/.test(a)||m.blades&&a.startsWith('Spell2_1'))){
+          const fraction=(t-u.attackAt)/Math.max(.01,u.busy-u.attackAt)
+          elapsed=Math.min(.999,fraction)*(clip.rows.length-1)/clip.rate
+        }
+        if(m.blades&&/^Spell[12](_Suit)?$/.test(a))elapsed=Math.min(.999,elapsed/.65)*(clip.rows.length-1)/clip.rate
+        if(a.startsWith('Atk4_')&&u.hero?.id===167)elapsed=(t-u.attackAt)*staffRate
+        if(a==='Spell1'&&u.chargeDash)elapsed=t-u.chargeDash.wave.start
+        if(a==='Spell1'&&u.oakMotion)elapsed=(t-u.oakMotion.start)*u.oakMotion.rate
+        if(a==='Spell3'&&u.vault)elapsed=t-u.vault.start
+        if(!defeat&&u.tremor)elapsed=t-u.tremor.start
+        if(defeat&&elapsed>(clip.rows.length-1)/clip.rate+.35){m.visible=false;continue}
+        const weight=u.hero?strideWeight(m,a,clip,t,!reduced.matches&&!m.transformed&&u.hero.id!==110&&
+          !wings&&!u.recall&&!defeat&&!stunned&&pose?.weight==null):1
+        if(pose?.weight!=null)layeredPose(m,m.clips[pose.base||'Idle'],clip,pose)
+        else animate(m,clip,pose?.elapsed??elapsed,legacy||wings,!!defeat||!!pose?.once||!!(m.legacyClips&&pose),weight)
+        if(u.swingMotion&&!pose&&!defeat&&!stunned){
+          const swing=swingPose(u,a,t,legacy)
+          if(swing){
+            m.rotation.y=swing.yaw
+            if(swing.weight){
+              const base=(legacy?m.legacyClips:m.clips)[swing.base]
+              animate(m,base,swing.elapsed,legacy||wings,false,swing.weight)
+              // Carry the hover cycle across the end of the attack lock.
+              if(swing.weight===1){m.last=swing.base;m.since=u.swingMotion.step}
+            }
+          }
+        }
+        // Both follow-up clips dip Bip001 below the floor around frame 5.
+        if(m.dashRoot&&a.startsWith('Spell2_1'))m.dashRoot.position.y=Math.max(.55,m.dashRoot.position.y)
+        // Compress only the excess height so the apex clears the HUD.
+        if(m.leapRoot&&(a==='Spell3_1'||a==='Spell3')){
+          const root=m.leapRoot.position
+          if(root.y>1)root.y=1+(root.y-1)*.55
+        }
+      }
+    }
+  }
   function render(ending){
     const t=game.time
     if(ending!=null){
@@ -639,247 +909,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         flare.scale.setScalar(age<0?8+4*age:16+15*age)
       }
       lighting?.follow(cx,cy)
-      const visible=u=>Math.abs(u.x-cx)<w/2/s+6&&Math.abs(u.y-cy)<h/2/s/aspect+9
-      for(const [u,m] of models){
-        if(m.blades){
-          const b=u.blade,show=b?.x!=null&&visible(b)&&inSight(game,b,player.team)
-          m.blades[0].updateFlight(b,t,show&&!b.armored)
-          m.blades[1].updateFlight(b,t,show&&b.armored)
-        }
-        m.releaseFan?.(u.fan?.x!=null)
-        if(u.hero?.id===153||u.traceUntil>t||m.wasTracing)fadeBody(m,u.traceUntil>t||u.hiddenUntil>t?.36:u.fade>t?.36+.64*(u.fade-t)/1.5:1)
-        m.wasTracing=u.traceUntil>t
-        if(m.double){
-          const d=u.double,clone=m.double
-          clone.visible=visibleDouble(game,u,player.team)&&visible(d)
-          if(clone.visible){
-            clone.position.set(d.x,.08,d.y)
-            clone.rotation.y=Math.atan2(d.v.x,d.v.y)
-            const clip=d.execute?m.clips.Execute:m.clips.Atk5||m.clips.Atk4_2
-            const age=t-d.start
-            const elapsed=m.clips.Atk5?splitElapsed(clip,age):
-              d.execute?age*(clip.rows.length-1)/clip.rate/doubleDuration:age*staffRate
-            animate(clone,clip,elapsed,false,true)
-          }
-        }
-        if(u.boss&&!u.hp)m.visible=false
-        if(u.kind!=='minion'||u.hp&&visible(u))continue
-        releaseSurface(m)
-        // Only retain an already visible body. The simulation removes the
-        // defeated unit immediately, independently of the renderer pool.
-        if(!u.hp&&m.visible&&u.defeat?.visible&&visible(u)){
-          const age=t-u.defeat.at,clip=m.clips.Dead
-          if(age<=(clip.rows.length-1)/clip.rate){
-            m.last='Dead'
-            m.position.set(u.x,.08,u.y)
-            animate(m,clip,age,false,true)
-            continue
-          }
-        }
-        m.visible=false;models.delete(u)
-        pools[u.skin].free.push(m)
-      }
-      for(const u of game.units){
-        let m=models.get(u)
-        // A kill late in a tick can leave a minion in units for one more frame.
-        if(u.kind==='minion'&&!u.hp)continue
-        if(u.buff){
-          const sprite=u===game.sprite
-          const born=(!sprite||!reduced.matches)&&arriving(u,t,m.clips)
-          const leaving=sprite&&!reduced.matches&&departing(u,t,m.clips)
-          const point=born?u.spawn:u
-          m.visible=visible(point)&&(born||leaving?inSight(game,point,player.team):
-            u.hp?!hidden.has(u):!!u.defeat?.visible)
-          if(!m.visible)continue
-          if(m.darkParts)for(const part of m.darkParts)part.visible=!!u.dark
-          const pose=monsterPose(u,t,m.clips,born)
-          if(!pose){m.visible=false;continue}
-          const [name,age,once]=pose
-          // Rise_idle carries a -0.29829 vertical offset on a double-size rig.
-          m.position.set(point.x,sprite&&name!=='Dead' ? .08+2*.29829 : .08,point.y)
-          if(u.hp)m.position.y+=elevation(u,t)
-          if(m.defeatEffect)updateDefeat(m,name==='Dead'?age:null,reduced.matches)
-          if(holdSurface(m,u,t,surfaces))continue
-          m.rotation.y=Math.atan2(u.face.x,u.face.y)
-          m.last=name
-          if(m.scrollSmoke)m.scrollSmoke(reduced.matches?0:t*.1)
-          animate(m,m.clips[name],age,false,once)
-          hitReaction(m,u,t,reduced.matches)
-          continue
-        }
-        const defeat=!u.hp&&u.defeat
-        if(u.hero&&m&&(!m.visible||u.moonUntil>t||u.frozen>t||u.petrifiedUntil>t))m.stride=null
-        if(hidden.has(u)&&!defeat?.visible&&u.kind!=='tower'){if(m)m.visible=false;continue}
-        if(!m){
-          if(!visible(u))continue
-          m=u.skin?pools[u.skin].acquire():props[u.kind+u.team].clone()
-          if(!u.skin)m.castShadow=!!lighting
-          if(u.vanguard){
-            const scale=u.shadowVanguard?1.4:1
-            m.scale.set(-scale,scale,scale)
-          }
-          models.set(u,m)
-          if(!m.parent)scene.add(m)
-        }
-        m.visible=visible(u)
-        if(!m.visible)continue
-        m.position.set(u.x,u.flight?1.2:.08,u.y)
-        if(!u.nimbus&&!u.leap)m.position.y+=elevation(u,t)
-        if(u.skin&&holdSurface(m,u,t,surfaces))continue
-        const facing=u.claw?.face||u.mechSpin?.face||u.hurricane?.face||(u.volley?.end>t?u.volley.direction:u.face)
-        if(!u.hero)m.rotation.y=Math.atan2(facing.x,facing.y)
-        if(u.kind==='tower'){
-          const [tower,ruin]=m.children
-          const age=u.hp?0:Math.max(0,t-(u.destroyedAt??t-.44))
-          tower.visible=u.hp>0||age<.44
-          ruin.visible=!u.hp
-          if(!u.hp&&tower.visible){
-            tower.position.y=-5.5*(age/.44)**2
-            tower.rotation.z=.28*age/.44
-          }
-        }
-        if(u.skin){
-          const name=laneAction(u,t,m.clips),clip=m.clips[name]
-          if(m.last!==name){m.last=name;m.since=t}
-          const length=(clip.rows.length-1)/clip.rate
-          const swing=name.startsWith('Atk')
-          const age=swing?length*(t-u.attackAt)/(u.next-u.attackAt):
-            name==='Born'?length*(t-u.spawnedAt)/1.2:t-m.since
-          animate(m,clip,age,false,swing||name==='Born')
-          hitReaction(m,u,t,reduced.matches)
-          continue
-        }
-        if(u.hero&&u.moonUntil>t){
-          // Hold the current APK pose. Clone materials so other models keep their own tint.
-          if(!m.moonMaterials){
-            m.moonMaterials=new Map()
-            m.traverse(part=>{
-              if(!part.isMesh||!part.material.color)return
-              m.moonMaterials.set(part,part.material)
-              part.material=part.material.clone()
-              part.material.color.setRGB(2.5,1.55,.36)
-              part.material.emissive?.setRGB(.6,.26,.015)
-            })
-          }
-          continue
-        }
-        if(m.moonMaterials){
-          for(const [part,original] of m.moonMaterials){
-            part.material.dispose()
-            part.material=original
-          }
-          m.moonMaterials=null
-        }
-        if(u.hero){
-          if(holdSurface(m,u,t,surfaces))continue
-          m.rotation.y=Math.atan2(facing.x,facing.y)
-        }
-        if(m.clips){
-          const stunned=m.clips.Stun&&u.stun>t
-          let a=defeat?'Dead':stunned?'Stun':t<u.busy?u.action:u.moving?'Run':'Idle'
-          if(u.hero?.id===142&&!defeat&&!stunned){
-            if(u.beam>t)a=t-u.beamStart<.42?'Spell3_1':'Spell3_2'
-            else if(a==='Idle'&&t-(u.beam||u.beamEnd)<13/30)a='Spell3_3'
-          }
-          if(m.mechHead&&!defeat&&!stunned){
-            if(u.mechJump)a='Spell1_atk'
-            else if(u.claw)a='Spell2'
-            else if(u.mechSpin&&!(u.busy>t&&a!=='Spell3'))a='Spell3'
-            else if(u.slam>t&&(a==='Run'||a==='Idle'))a=u.moving?'Spell1_run':'Spell1_idle'
-          }
-          if(u.hurricane&&!defeat&&!stunned)a='Spell3'
-          if(u.leap&&!defeat&&!stunned)a='Spell2_2'
-          if(!defeat&&!stunned&&u.chargingAt!=null)a='Spell2_Run01'
-          if(u.hero?.id===105&&!defeat&&!stunned){
-            if(u.tremor)a='Spell3_Suit'
-            else if(u.ramHits===2&&(a==='Run'||a==='Idle'))a+='_Suit'
-          }
-          if(u.hero?.id===166){
-            if(a==='Run'&&u.valiantUntil>t)a='Spell1_Run'
-            if(a==='Idle'&&u.whirlUntil>t&&!(u.charge>t))a='Spell2_Idle'
-          }
-          if(u.hero?.id===193){
-            const armored=defeat?defeat.armored:u.armorUntil>t
-            setArmor(m,armored)
-            if(armored&&m.clips[a+'_Suit'])a+='_Suit'
-          }
-          const legacy=defeat?defeat.legacy:u.legacyUntil>t,wings=!defeat&&!stunned&&u.volley?.end>t
-          if(wings&&!(t<u.busy&&a!=='Spell3_1')){
-            const elapsed=t-u.volley.start
-            a=elapsed<.43?'Spell3_1':elapsed<1?'Spell3_2':'Spell3_3'
-          }
-          if(u.hero?.id===110){
-            if(u.moving&&movingCasts.includes(a+'_Run'))a+='_Run'
-            a=glideAction(m,a,t)
-          }
-          const travel=travelPose(u,m,a,t,reduced.matches)
-          const gesture=u===player&&hasFollowMe(u.hero.id)&&signalPose(game,m,a,reduced.matches)
-          const pose=gesture||(m.nimbus?cloudPose(u,t,a,m.clips)??monkeyPose(u,m,a,t):
-            m.legacyClips?devaraPose(u,m,a,t,legacy):
-            u.hero?.id===538?travel??yingPose(u,m,a,t):castPose(u,m,a,t,reduced.matches)??travel)
-          if(m.nimbus)m.nimbus.visible=!!pose?.visible
-          if(pose){
-            a=pose.name
-            m.rotation.y=pose.yaw??m.rotation.y
-          }
-          if(m.last!==a||legacy!==m.activeForm){m.last=a;m.since=t;m.activeForm=legacy}
-          let elapsed=t-(defeat?defeat.at:m.since)
-          if(u.hero?.id===110&&a.startsWith('Spell')){
-            if(a.startsWith('Spell3_3'))elapsed=t-u.volley.start-1
-            else if(a.startsWith('Spell3_4'))elapsed=Math.max(0,t-u.busy+.6)
-            else if(!a.startsWith('Spell3'))elapsed=Math.max(0,t-u.busy+.65)
-          }
-          if(u.hero?.id===153&&a.startsWith('Spell3_'))elapsed*=a==='Spell3_1'?3:2.7
-          if(u.mechJump&&a==='Spell1_atk')elapsed=t-u.mechJump.start
-          if(u.claw&&a==='Spell2')elapsed=t-u.claw.start
-          if(u.mechSpin&&a==='Spell3')elapsed=(t-u.mechSpin.start)*(m.clips.Spell3.rows.length-1)/m.clips.Spell3.rate/3
-          if(u.hurricane&&a==='Spell3')elapsed=t-u.hurricane.start
-          if(u.quake&&a==='Spell2')elapsed=t-u.quake.start
-          if(u.hero?.id===142&&a==='Spell3_1')elapsed=(t-u.beamStart)*25/30/.42
-          if(u.hero?.id===142&&a==='Spell3_3')elapsed=t-(u.beam||u.beamEnd)
-          if(u.hero?.id===129&&a==='Spell3')elapsed=t-u.dianStart
-          if(u.hero?.id===129&&a==='Spell4')elapsed=Math.min(.999,(t-u.attackAt)/(u.busy-u.attackAt))*37/30
-          const clip=(legacy?m.legacyClips:m.clips)[a]
-          if(groundRun(u,a,legacy)){
-            elapsed=runSeconds(u)
-            m.rotation.y=u.runYaw??m.rotation.y
-          }
-          if(u.hero&&u.attackAt!=null&&(m.legacyClips&&thunderClips.includes(a)||/^Atk(?:[1234](_Suit)?|_Suit)$/.test(a)||m.blades&&a.startsWith('Spell2_1'))){
-            const fraction=(t-u.attackAt)/Math.max(.01,u.busy-u.attackAt)
-            elapsed=Math.min(.999,fraction)*(clip.rows.length-1)/clip.rate
-          }
-          if(m.blades&&/^Spell[12](_Suit)?$/.test(a))elapsed=Math.min(.999,elapsed/.65)*(clip.rows.length-1)/clip.rate
-          if(a.startsWith('Atk4_')&&u.hero?.id===167)elapsed=(t-u.attackAt)*staffRate
-          if(a==='Spell1'&&u.chargeDash)elapsed=t-u.chargeDash.wave.start
-          if(a==='Spell1'&&u.oakMotion)elapsed=(t-u.oakMotion.start)*u.oakMotion.rate
-          if(a==='Spell3'&&u.vault)elapsed=t-u.vault.start
-          if(!defeat&&u.tremor)elapsed=t-u.tremor.start
-          if(defeat&&elapsed>(clip.rows.length-1)/clip.rate+.35){m.visible=false;continue}
-          const weight=u.hero?strideWeight(m,a,clip,t,!reduced.matches&&!m.transformed&&u.hero.id!==110&&
-            !wings&&!u.recall&&!defeat&&!stunned&&pose?.weight==null):1
-          if(pose?.weight!=null)layeredPose(m,m.clips[pose.base||'Idle'],clip,pose)
-          else animate(m,clip,pose?.elapsed??elapsed,legacy||wings,!!defeat||!!pose?.once||!!(m.legacyClips&&pose),weight)
-          if(u.swingMotion&&!pose&&!defeat&&!stunned){
-            const swing=swingPose(u,a,t,legacy)
-            if(swing){
-              m.rotation.y=swing.yaw
-              if(swing.weight){
-                const base=(legacy?m.legacyClips:m.clips)[swing.base]
-                animate(m,base,swing.elapsed,legacy||wings,false,swing.weight)
-                // Carry the hover cycle across the end of the attack lock.
-                if(swing.weight===1){m.last=swing.base;m.since=u.swingMotion.step}
-              }
-            }
-          }
-          // Both follow-up clips dip Bip001 below the floor around frame 5.
-          if(m.dashRoot&&a.startsWith('Spell2_1'))m.dashRoot.position.y=Math.max(.55,m.dashRoot.position.y)
-          // Compress only the excess height so the apex clears the HUD.
-          if(m.leapRoot&&(a==='Spell3_1'||a==='Spell3')){
-            const root=m.leapRoot.position
-            if(root.y>1)root.y=1+(root.y-1)*.55
-          }
-        }
-      }
+    }
+    const visible=u=>Math.abs(u.x-cx)<w/2/s+6&&Math.abs(u.y-cy)<h/2/s/aspect+9
+    poseActors(t,visible)
+    if(renderer){
       drawSmite?.(visible,reduced.matches)
       drawCrystals?.(hidden,visible,reduced.matches)
       drawBuffs?.(hidden,visible,reduced.matches)
@@ -924,6 +957,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     }else{
       const [x,y]=screen({x:0,y:0})
       flat.draw(ctx,x,y,s,aspect)
+      flat.actors.paint(ctx,models,screen,s,t)
     }
     const [left,top]=screen({x:0,y:0})
     radar.draw(ctx,left,top,100*s,100*s*aspect)
@@ -1212,7 +1246,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       if(!u.hero)radar.marker(u,color)
       const [x,y]=screen(u)
       if(x< -100||x>w+100||y< -100||y>h+140)continue
-      if(!renderer){
+      if(flat&&!flat.actors.drawn.has(u)){
         if(u.hero&&portraits[u.hero.id].naturalWidth){
           const size=insideFountain(u,u.team)&&u!==player?s*.63:s
           ctx.save();ctx.beginPath();ctx.arc(x,y,1.5*size,0,7);ctx.clip()
@@ -1796,6 +1830,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     return best
   }
   function dispose(){
+    disposed=true
     shopObserver?.disconnect()
     for(const texture of Object.values(surfaces))texture.dispose()
     lighting?.dispose()
