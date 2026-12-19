@@ -87,3 +87,21 @@ test('invalid messages and finished games cannot create a call',()=>{
   assert.ok(!scoreSignal(g,e,'spell'))
   assert.equal(g.scoreMessage,undefined)
 })
+
+test('Smite signals show the equipped upgrade while keeping the existing cooldown estimate',async()=>{
+  const {g,a,e}=setup()
+  const {purchase,indexOf,sell}=await import('../web/equipment.js')
+  e.common='smite'
+  for(const u of [a,e]){
+    u.gold=500
+    assert.ok(purchase(u,indexOf(1511)))
+  }
+  assert.match(signalBoard(g),/Report .* used Smite Aura/)
+  assert.ok(scoreSignal(g,a,'spell'))
+  assert.match(g.scoreMessage.text,/Smite Aura · 8s/)
+  assert.ok(scoreSignal(g,e,'spell'))
+  assert.match(g.scoreMessage.text,/used Smite Aura/)
+  assert.ok(sell(e,0))
+  assert.equal(spellStatus(g,e),'~30s')
+  assert.match(signalBoard(g),/Clear .* Smite estimate/)
+})

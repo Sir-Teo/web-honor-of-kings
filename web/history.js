@@ -136,7 +136,8 @@ export function restoreReport(record){
   const heroes=record.heroes.map(h=>{
     check(h.bag.length<=6)
     const bag=h.bag.map(id=>indexOf(id)).filter(i=>i>=0)
-    return {...details(h,time),hero:assigned(hero(h.hero),h.lane),team:team(h.team),bag,level:number(h.level),value:number(h.value),
+    const jungle=bag.map(i=>items[i].jungle).find(Boolean)
+    return {...details(h,time),jungle,hero:assigned(hero(h.hero),h.lane),team:team(h.team),bag,level:number(h.level),value:number(h.value),
       kills:number(h.kills),deaths:number(h.deaths),assists:number(h.assists),
       damage:number(h.damage),taken:number(h.taken),healing:number(h.healing??0),structureDamage:number(h.structureDamage)}
   })

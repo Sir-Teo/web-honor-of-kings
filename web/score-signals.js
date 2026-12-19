@@ -1,5 +1,5 @@
 import {allyState} from './allies.js'
-import {commonSkills} from './common.js'
+import {equippedSpell} from './common.js'
 import {items,wealth} from './equipment.js'
 import {art} from './heroes.js'
 
@@ -26,7 +26,7 @@ export function spellStatus(g,u){
 export function scoreSignal(g,u,key){
   if(g.winner!==null||!g.heroes.includes(u))return false
   const ally=u.team===g.player.team,name=u.hero.name,who=(ally?'':'Enemy ')+name
-  const spell=commonSkills[u.common]
+  const spell=equippedSpell(u)
   let message,focus=false
   if(key==='spell'){
     if(!spell)return false
@@ -73,7 +73,7 @@ export function signalBoard(g){
     const ally=team===g.player.team
     const rows=g.heroes.map((u,i)=>{
       if(u.team!==team)return ''
-      const name=u.hero.name,spell=commonSkills[u.common],status=spellStatus(g,u)
+      const name=u.hero.name,spell=equippedSpell(u),status=spellStatus(g,u)
       const portrait=!u.hp?'Revive '+remaining(g,u.deadUntil)+'s':ally?allyState(g,u).health+'% HP':'Focus'
       const send=(key,label,body)=>`<button data-ping="${key}" title="${label}" aria-label="${label}">${body}</button>`
       const icon=(src)=>`<img src="${src}" alt="">`

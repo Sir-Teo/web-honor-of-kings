@@ -266,3 +266,22 @@ test('reuse lets default spells follow a lane swap and keeps explicit spells on 
     assert.equal(spell('Mid Lane'),'flash')
   }
 })
+
+test('the same Smite upgrade is shown in planned, live and saved builds without changing the draft spell',async()=>{
+  const {equippedSpell}=await import('../web/common.js')
+  const {levelUnit}=await import('../web/skill-preview.js')
+  const g=match(),u=g.player
+  Object.assign(u,{common:'smite',level:12,gold:5000})
+  assert.ok(purchase(u,indexOf(1511)))
+  const spell=equippedSpell(u)
+  assert.equal(spell.name,'Smite Aura')
+  assert.match(spell.description,/2700 true damage/)
+  assert.match(spell.description,/365 true damage/)
+  assert.deepEqual(equippedSpell(levelUnit(u.hero,{},12,1,'smite')),spell)
+  const saved=restoreReport(JSON.parse(JSON.stringify(snapshot(g,100))))
+  assert.equal(saved.player.common,'smite')
+  assert.deepEqual(equippedSpell(saved.player),spell)
+  assert.ok(sell(u,u.bag.indexOf(indexOf(1511))))
+  assert.equal(equippedSpell(u).name,'Smite')
+  assert.equal(equippedSpell(saved.player).name,'Smite Aura')
+})

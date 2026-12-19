@@ -1,7 +1,7 @@
 import {skillIcon} from './heroes.js'
 import {passiveIcon,passives} from './passives.js'
 import {plannedSkills} from './skill-preview.js'
-import {commonSkills} from './common.js'
+import {equippedSpell} from './common.js'
 import {shadowInfo} from './gao.js'
 
 function describe(unit,slot){
@@ -11,7 +11,7 @@ function describe(unit,slot){
     return {icon:passiveIcon(h),name,text,info:'Passive'}
   }
   if(slot==='common'){
-    const {name,description:text,cd}=commonSkills[spell]
+    const {name,description:text,cd}=equippedSpell(unit)
     return {icon:`<img src="assets/skills/common-${spell}.png" alt="">`,name,text,info:cd+'s cooldown'}
   }
   const i=Number(slot),row=plannedSkills(unit)[i]

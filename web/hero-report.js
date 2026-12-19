@@ -1,7 +1,7 @@
 import {awardPanel} from './awards.js'
 import {art,skillIcon} from './heroes.js'
 import {items,wealth,indexOf} from './equipment.js'
-import {commonSkills} from './common.js'
+import {equippedSpell} from './common.js'
 import {arcana,bonuses,summary} from './arcana.js'
 import {shadowInfo} from './gao.js'
 import {passives,passiveIcon} from './passives.js'
@@ -71,7 +71,7 @@ function equipmentPanel(panel,u,slot,copyGear){
 }
 
 function skillPanel(panel,u){
-  const h=u.hero,[name,text]=passives[h.id],spell=commonSkills[u.common]
+  const h=u.hero,[name,text]=passives[h.id],spell=equippedSpell(u)
   const row=(icon,title,info,desc)=>`<article><span>${icon}</span><div><strong>${title}</strong> <small>${info}</small><p>${desc}</p></div></article>`
   panel.innerHTML=`<div>${row(passiveIcon(h),name,'Passive',text)}
     ${h.skills.map(([title,,desc],i)=>row(skillIcon(h,i),title,u.ranks?'Rank '+u.ranks[i]:'',desc)).join('')}

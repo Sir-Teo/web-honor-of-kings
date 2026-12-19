@@ -41,8 +41,8 @@ const smiteHeroDamage=u=>200+15*(u.level-1)
 export const smiteDamage=(u,target)=>target?.hero?smiteHeroDamage(u):
   u.jungle?1600+100*(u.level-1):1500+50*(u.level-1)
 
-export function smiteSpell(u){
-  if(!u.jungle)return commonSkills.smite
+export function equippedSpell(u){
+  if(u.common!=='smite'||!u.jungle)return commonSkills[u.common]
   return {...commonSkills.smite,name:'Smite Aura',
     description:`Deal ${smiteDamage(u)} true damage to a monster or minion and stun non-bosses for 1s. Aim at a hero to deal ${smiteHeroDamage(u)} true damage and steal 30% movement speed for 2s. Tap prioritizes monsters.`}
 }

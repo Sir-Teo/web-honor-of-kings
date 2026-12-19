@@ -983,6 +983,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       const lock=heldLock(previewSlot)
       if(lock)$('#buffs').insertAdjacentHTML('afterbegin',`<span>${lock}</span>`)
     }
+    for(const [key,label] of [['smiteSpeed','+30%'],['smiteSlow','−30%']]){
+      if(p[key]>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span class="bow ${key}"><img src="assets/skills/common-smite.png" alt="Smite Aura">${label} speed · ${Math.ceil((p[key]-g.time)*10)/10}s</span>`)
+    }
     if(spell.timer&&p[spell.timer]>g.time){
       const left=p[spell.timer]-g.time
       $('#buffs').insertAdjacentHTML('beforeend',`<span class="bow"><img src="assets/skills/common-${common}.png" alt="">${spell.name} ${left<2?Math.ceil(left*10)/10:Math.ceil(left)}s</span>`)

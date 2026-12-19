@@ -1,7 +1,7 @@
 import {matchupSkills} from './matchup-skills.js'
 import {heroTotals} from './history.js'
 import {emblem,proficiency,earned} from './proficiency.js'
-import {commonSkills,selectedSpell} from './common.js'
+import {equippedSpell,selectedSpell} from './common.js'
 import {attributes} from './progression.js'
 import {summary} from './arcana.js'
 import {levelUnit} from './skill-preview.js'
@@ -50,8 +50,8 @@ function compareRow(name,left,right){
   return cell(left,right)+cell(right,left)
 }
 
-function spellCell(key){
-  const spell=commonSkills[key]
+function spellCell(unit){
+  const key=unit.common,spell=equippedSpell(unit)
   return `<td title="${spell.description}"><img src="assets/skills/common-${key}.png" alt="">${spell.name}<small>${spell.cd}s</small></td>`
 }
 
@@ -126,7 +126,7 @@ export function showAttributes(dialog,hero,settings,draft){
     gear.innerHTML=count?pair.map(equipment).join(''):''
     $('.attributes').classList.toggle('showGear',!!count)
     const bot=draft&&rival
-    const spells=bot?`<tr class="matchSpells"><th scope="row">Common skill</th>${spellCell(a.common)}${spellCell(b.common)}</tr>`:''
+    const spells=bot?`<tr class="matchSpells"><th scope="row">Common skill</th>${spellCell(a)}${spellCell(b)}</tr>`:''
     $('output').textContent='Lv. '+level
     prev.disabled=level===1;max.disabled=next.disabled=level===15
     panel.querySelector('small').textContent=count?'Planned gear and Arcana · Before enemy defenses':'Planned ranks with Arcana · Before equipment and defenses'
