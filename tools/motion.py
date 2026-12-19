@@ -58,11 +58,12 @@ def decode(d,nodes,*,ui=False,materials=None):
         # and one position property. Match the complete binding header.
         def root_translation(j):
             return total==3 and read('6I',j)==(0,1,0xffffffff,1,1,49)
-        # Reward crystals and coins animate a single named child.
+        # Reward crystals, coins and tower shields animate a single named child.
         def reward_child(j):
             if u(j)!=1:return False
             name=d[j+8:j+8+u(j+4)]
-            return name==b'Bone001' or (total==3 and name in (b'red_shuijing',b'blue_shuijing'))
+            return (name==b'Bone001' or (total==3 and name in (b'red_shuijing',b'blue_shuijing'))
+                    or (total==10 and name in (b'Bone_C_02',b'Bone006')))
         props[4]='euler'
         if ui:
             # Lobby clips store named RectTransform, CanvasGroup and material

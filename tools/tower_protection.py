@@ -2,7 +2,7 @@
 from struct import pack
 from UnityPy.export.Texture2DConverter import astc
 from effect_mesh import effect_mesh
-from export import Image, UnityPy, json, out, rig, source, sources, texture2ddecoder
+from export import Image, UnityPy, decode, json, out, rig, source, sources, texture2ddecoder
 from level_up import particle_layer
 
 
@@ -10,7 +10,30 @@ def color(c):
     return [round(getattr(c, key), 6) for key in 'rgba']
 
 
+def export_tower_armor():
+    # The two skinned side pieces share TowerDM's albedo with the ruins.
+    for team, (side,prefab,model,material,born,idle,dead) in enumerate([
+        ('Blue','90fa1bf6828dd6bd','595329942ba64096','efec60955d60a1a6',
+         '77ed6576c5ab5ed8','72294341604980ac','2b48368e99cc64f6'),
+        ('Red','1296e2090042910f','7b728ca449ea84a1','b2d29d10a0f79a26',
+         'ff5820534db79b83','5f18128a2d1d9de4','f057f5c5a2641f86')
+    ]):
+        name = 'tower-armor'+str(team)
+        rig_data,pose = effect_mesh(name,prefab,model,material,'4e96824f1c7d4c90',
+            animation_root='PVP_P_Tower'+side+'_02A',clip_key=born)
+        raw = source(name+'/prefab',prefab)
+        clips = {'Born':pose}
+        for action,key in [('Idle',idle),('Dead',dead)]:
+            data = source(name+'/'+action,key)
+            clip = next(o for o in UnityPy.load(data).objects if o.type.name=='AnimationClip')
+            assert pack('<q',clip.path_id) in raw
+            clips[action] = decode(data,rig_data['nodes'])
+        rig_data['clips'] = clips
+        (out/(name+'.json')).write_text(json.dumps(rig_data,separators=(',',':'),allow_nan=False)+'\n')
+
+
 def export_tower_protection():
+    export_tower_armor()
     prefix = 'tower-protection/'
     buff = 'e2540601b08952f7'
     flash = '74907f8d26563b89'

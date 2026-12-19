@@ -247,11 +247,15 @@ export class Match{
     Object.assign(fx,{source,target:u,life:u.life,channel,until:u[channel]})
   }
   collectDew(){collectDew(this)}
+  breakTowerShield(d){
+    d.shieldLostAt=this.time
+    this.cue(d,d.team?'tower-break-red':'tower-break-blue')
+  }
   defend(d){
     if(d.shield&&this.time>=d.decayAt){
       const ticks=1+Math.floor(this.time-d.decayAt)
       d.shield=Math.max(0,d.shield-ticks*d.max*.05)
-      if(!d.shield)this.cue(d,d.team?'tower-break-red':'tower-break-blue')
+      if(!d.shield)this.breakTowerShield(d)
       d.decayAt+=ticks
     }
     if(d.focus&&(!alive(d.focus)||dist(d,d.focus)>d.range)){
@@ -528,7 +532,7 @@ export class Match{
         const block=Math.min(v.shield,damage)
         v.shield-=block;damage-=block
         if(showHit)combatNumber(this,v,block,'plate')
-        if(!v.shield)this.cue(v,v.team?'tower-break-red':'tower-break-blue')
+        if(!v.shield)this.breakTowerShield(v)
       }
     }
     if(v.hero&&u.hero&&alive(u)){

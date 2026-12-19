@@ -14299,5 +14299,61 @@
   "dew/countdown/prefab": {
     "key": "322711bbe00e2a54",
     "sha256": "9b6043e41675bc35893effe23387f9bf4447535a638109f0e660d9b7aba4fceb"
+  },
+  "tower-armor0/Mesh": {
+    "key": "595329942ba64096",
+    "sha256": "bb59796e310f1618bd4a0ce4db3309c72d859ff31eb1de520a4f5f0fe8d82ed2"
+  },
+  "tower-armor0/Material": {
+    "key": "efec60955d60a1a6",
+    "sha256": "1f92a891a1317dee619da677bb46ccabc16192040bf34ff11cb90dfd254f1440"
+  },
+  "tower-armor0/Texture2D": {
+    "key": "4e96824f1c7d4c90",
+    "sha256": "0e94b41cc545b90cf4ba76b95903e6671c0684c2b974ac61f7a0d0ff84b22d17"
+  },
+  "tower-armor0/prefab": {
+    "key": "90fa1bf6828dd6bd",
+    "sha256": "e6ee08297d633492c87e43a11ce9dbd1065a4e81c0b9dc02d274d6d42a6eee93"
+  },
+  "tower-armor0/AnimationClip": {
+    "key": "77ed6576c5ab5ed8",
+    "sha256": "3b944c48d1a5c320a7f83b002c916e5c14443fe8b5918b40cccf1f62b3b0ec6e"
+  },
+  "tower-armor0/Idle": {
+    "key": "72294341604980ac",
+    "sha256": "964d234cb0ac5a0d1e2428dc9a9e6ba689586a7861a043f6ea54c00b87830a59"
+  },
+  "tower-armor0/Dead": {
+    "key": "2b48368e99cc64f6",
+    "sha256": "ea46509ddefeaedcbf2a4ed16d6652d7026adf3afabee08794f9cba5a0dba773"
+  },
+  "tower-armor1/Mesh": {
+    "key": "7b728ca449ea84a1",
+    "sha256": "576aceaed19ba5ce0ba66f6fcebeca7bd753c672fed5df5ea518cb2fd93ab30d"
+  },
+  "tower-armor1/Material": {
+    "key": "b2d29d10a0f79a26",
+    "sha256": "fb7dcc9089ce68f1b9aa88cde5ad5b031655e0aa05f18506b34b7a8b07a22576"
+  },
+  "tower-armor1/Texture2D": {
+    "key": "4e96824f1c7d4c90",
+    "sha256": "0e94b41cc545b90cf4ba76b95903e6671c0684c2b974ac61f7a0d0ff84b22d17"
+  },
+  "tower-armor1/prefab": {
+    "key": "1296e2090042910f",
+    "sha256": "872a8cf596f507b5dcf7f85afbc4932abf86ca7071160000aa18dd53f5f4ca60"
+  },
+  "tower-armor1/AnimationClip": {
+    "key": "ff5820534db79b83",
+    "sha256": "20cedb57595077f84a3155fa2286ac8ff86f2325b937e801b0e2ff419672d9a9"
+  },
+  "tower-armor1/Idle": {
+    "key": "5f18128a2d1d9de4",
+    "sha256": "5f3a03a4821eb9c3254571ec50b0ae731e46582c7fe68c3bf0d2c0bec61fa609"
+  },
+  "tower-armor1/Dead": {
+    "key": "f057f5c5a2641f86",
+    "sha256": "9c9789cfd3cd2461c0cf9e4bb2422fc833e588a9e3a19c3befb3143c6239e329"
   }
 }

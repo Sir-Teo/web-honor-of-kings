@@ -21,7 +21,7 @@ export function canvasActors(quality){
       }
       // Towers sink beneath the platform as the ruined mesh appears.
       const sinking=mesh.position.y<0&&(mesh.name==='tower0'||mesh.name==='tower1')
-      const heights=sinking?(frame.heights??=new Float32Array(points.length/3)):null
+      const heights=sinking||mesh.clipGround?(frame.heights??=new Float32Array(points.length/3)):null
       project(mesh,body.position,points,null,heights)
       for(let i=0;i<points.length;i+=3){
         left=Math.min(left,points[i]);right=Math.max(right,points[i])
@@ -75,9 +75,9 @@ export function canvasActors(quality){
     queue.sort((a,b)=>a[1].position.z-b[1].position.z)
     for(const [unit,body] of queue){
       const {x,y,z}=body.position
-      // Cache the stationary poses. Animate every step of a tower's fall.
+      // Redraw moving shield panels and falling towers until they settle.
       const structure=unit?.kind==='base'?'base':unit?.kind==='tower'?
-        unit.hp?'tower':body.children[0].visible?null:'ruin':null
+        unit.hp?(body.armor?.visible?null:'tower'):body.children[0].visible?null:'ruin':null
       if(draw(ctx,body,...screen({x,y:z},y),s,t,structure))drawn.add(unit)
     }
   }

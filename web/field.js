@@ -2,6 +2,7 @@ import {insideFountain} from './fountain.js'
 import {crystalBreak,crystalStart} from './crystal-break.js'
 import {dewVisuals} from './dew-visuals.js'
 import {dewRadius} from './dew.js'
+import {poseArmor} from './tower-armor.js'
 import {towerProtection} from './tower-protection.js'
 import {canvasStage} from './canvas-stage.js'
 import {fountains,fountainRadius} from './assets/terrain/fountain.js'
@@ -306,11 +307,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }).catch(console.warn)
     }
   }
+  const armor=[]
   async function prepareStructure(key,team){
     if(key==='base'+team){
       props[key]=await prop(key)
       return
     }
+    fetch('assets/tower-armor'+team+'.json').then(r=>r.json()).then(data=>armor[team]=data).catch(console.warn)
     const [tower,ruin]=await Promise.all([prop(key),prop('ruin'+team,quality==='high'?'ruin-hd':'ruin')])
     tower.name=key
     ruin.name='ruin'+team
@@ -725,6 +728,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         const age=u.hp?0:Math.max(0,t-(u.destroyedAt??t-.44))
         tower.visible=u.hp>0||age<.44
         ruin.visible=!u.hp
+        poseArmor(m,u,t,armor[u.team],reduced.matches)
         if(!u.hp&&tower.visible){
           tower.position.y=-5.5*(age/.44)**2
           tower.rotation.z=.28*age/.44

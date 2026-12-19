@@ -254,6 +254,7 @@ test('outer tower plate marks clear on break or timeout and shields decay across
   assert.equal(tower.shield,tower.max*.1)
   g.time=6;g.defend(tower)
   assert.equal(tower.shield,0)
+  assert.equal(tower.shieldLostAt,6)
   assert.equal(plateThresholds(tower,239),2)
   assert.equal(plateThresholds(tower,240),0)
 })

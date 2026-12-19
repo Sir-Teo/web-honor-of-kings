@@ -647,6 +647,8 @@ The eight additional models and their idle, run, attack, stun and defeat animati
 
 ## Tower behavior
 
+When an [outer tower](https://crypto-monsters.jp/otom-lingbao/en/field/tower-1/) gains a temporary shield, three panels rise around it. Each team uses its own APK Tower_02A mesh and Born, Idle and Dead clips with the TowerDM atlas. The number and spacing of panels are browser choices. Reduced motion shows static panels while the shield is active. Run `node tests/tower-armor.cjs` to check both teams on desktop and mobile layouts.
+
 Destroyed towers disappear from targeting immediately. In WebGL the tower tips and sinks over 0.44 seconds, leaving its team's damaged tower mesh on the lane. The intact towers have separate blue and red baked textures from APK 12.1.1.10. The damaged models share the TowerDM atlas at 512 × 512 on High or 256 × 256 on Standard and Low. The pixel streams were matched visually against the meshes. The browser controls the timing of the fall.
 
 A red or blue shield beside a tower or crystal’s health bar means the structure takes 55% less damage until an attacking minion enters range. The marks on outer tower bars show the remaining quarter-health thresholds for temporary shields during the first four minutes. Both the shield emblems and the marks use the APK’s battle health atlas.
