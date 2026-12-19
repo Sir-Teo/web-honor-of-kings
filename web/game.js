@@ -630,6 +630,11 @@ export class Match{
     if(u.hero&&buildings(v))u.structureDamage+=dealt
     if(v.hero&&u.hero)v.taken+=dealt
     v.hp=Math.max(0,v.hp-damage)
+    // Keep flinches visual. A rapid multi-hit should finish one reaction.
+    if(dealt>0&&v.hp&&(v.skin||v.buff)&&!(v.stun>t)&&!(v.recoilAt+.38>t)){
+      v.recoilAt=t
+      v.recoilPower=u.hero?1:.5
+    }
     if(v.hero&&dealt>0){
       recordLoss(v,t,dealt)
       damageTaken(this,v,u,dealt,cause)

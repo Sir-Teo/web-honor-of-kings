@@ -57,7 +57,24 @@ async function run(){
         return p.evaluate(()=>Array.from(pixels))
       }
       const diff=(a,b)=>b.filter((n,i)=>Math.abs(a[i]-n)>8).length
+      await p.evaluate(()=>{
+        window.cat=game.camps.find(c=>c.buff==='cheetah')
+        Object.assign(cat,{x:50,y:54,hp:1200,deadUntil:0})
+        game.hurt(game.heroes[1],troop,35,false,true)
+        game.hurt(game.heroes[1],cat,35,false,true)
+        game.time+=.12
+        window.reactions=()=>[troop,cat].map(u=>Object.values(actors.get(u).bones).flatMap(b=>b.quaternion.toArray()))
+      })
+      await p.waitForFunction(()=>drawn===game.time&&[troop,cat].every(u=>actors.get(u)?.hitReady))
+      const reactions=await p.evaluate(()=>window.reactions())
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/recoil'+width+'.jpg'})
+      await p.emulateMedia({reducedMotion:'reduce'})
+      await sample()
+      const still=await p.evaluate(()=>window.reactions())
+      for(let i=0;i<2;i++)assert.notDeepEqual(still[i],reactions[i])
+      await p.emulateMedia({reducedMotion:'no-preference'})
       const original=await sample()
+      assert.deepEqual(await p.evaluate(()=>window.reactions()),reactions)
       const pose=await p.evaluate(()=>{
         window.soldier=actors.get(troop)
         for(const u of [hero,troop,camp])Object.assign(u,{petrifiedUntil:37,stun:37})
@@ -80,7 +97,7 @@ async function run(){
         hero.busy=game.time
         troop.hp=0
         game.units=game.units.filter(u=>u!==troop)
-        game.time=36.5
+        game.time=36.6
       })
       await p.waitForFunction(()=>drawn===game.time&&actor.last==='Idle')
       assert.ok(await p.evaluate(()=>!actor.control.amount.value&&!soldier.control.amount.value&&actors.get(camp).control.amount.value===1))

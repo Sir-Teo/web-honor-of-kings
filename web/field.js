@@ -85,7 +85,7 @@ import {inSight} from './vision.js'
 import {bossName} from './river.js'
 import {landscape,surface} from './terrain.js'
 import * as T from './lib/three.module.min.js'
-import {fadeBody,bodyFactory,loadBody,motion,animate,layeredPose,registerVariation,setArmor} from './models.js'
+import {fadeBody,bodyFactory,loadBody,motion,animate,hitReaction,layeredPose,registerVariation,setArmor} from './models.js'
 import {action,art,attackClips,mechClips,dajiEffects,thunderClips} from './heroes.js'
 
 const colors=['#5ad5ff','#ff5c60']
@@ -644,6 +644,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           m.last=name
           if(m.scrollSmoke)m.scrollSmoke(reduced.matches?0:t*.1)
           animate(m,m.clips[name],age,false,once)
+          hitReaction(m,u,t,reduced.matches)
           continue
         }
         const defeat=!u.hp&&u.defeat
@@ -685,6 +686,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           const age=swing?length*(t-u.attackAt)/(u.next-u.attackAt):
             name==='Born'?length*(t-u.spawnedAt)/1.2:t-m.since
           animate(m,clip,age,false,swing||name==='Born')
+          hitReaction(m,u,t,reduced.matches)
           continue
         }
         if(u.hero&&u.moonUntil>t){

@@ -176,6 +176,26 @@ export function layeredPose(model,base,clip,pose){
   animate(model,clip,pose.elapsed,false,true,pose.weight)
 }
 
+// Overlay the original hit pose only after sampling the normal animation.
+// Keep the weapon windup intact and ease back into the ongoing stride or swing.
+export function hitReaction(model,u,t,reduced){
+  const {Hit,Idle,Stun}=model.clips
+  const age=t-u.recoilAt
+  if(!Hit||reduced||!(age>=0&&age<.34)||!u.hp||u.stun>t||u.windup||u.monsterStrike)return
+  const base=model.last
+  const strength=base==='Idle'?.9:base.startsWith('Run')?.55:base.startsWith('Atk')?.32:0
+  if(!strength)return
+  if(!model.hitReady){
+    // Cannon carriage and accessory channels can be absent from Idle or Stun.
+    const reset=new Set(Stun.tracks.map(track=>track.join()))
+    registerVariation(model,{tracks:Idle.tracks.filter(track=>reset.has(track.join()))},Hit)
+    model.hitReady=true
+  }
+  const phase=age/.34
+  const weight=strength*u.recoilPower*Math.min(1,phase*7,(1-phase)*2)
+  animate(model,Hit,phase*(Hit.rows.length-1)/Hit.rate,false,true,weight)
+}
+
 export function motion(id,action) {
   const url='./assets/'+id+'-'+action.toLowerCase()+'.json'
   return cached(url,()=>fetch(url).then(r=>{

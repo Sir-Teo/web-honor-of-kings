@@ -101,7 +101,10 @@ export function laneClips(skin){
   const type=laneType(skin)
   const names=['Idle','Run','Stun','Dead']
   if(type==='vanguard')names.push('Born')
-  else if(type!=='archer')names.push('Run2')
+  else{
+    names.push('Hit')
+    if(type!=='archer')names.push('Run2')
+  }
   for(let i=1;i<=(releases[type]?.length||1);i++)names.push('Atk'+i)
   return names
 }

@@ -20,9 +20,10 @@ export function monsterContact(u){
 
 export function monsterClips(u){
   if(u.buff==='sprite')return ['Idle','Dead']
-  if(u.buff==='falcon')return ['Idle','Run','Born','Stun','Dead']
+  if(u.buff==='falcon')return ['Idle','Run','Born','Stun','Dead','Hit']
   const actions=swings[u.buff]||['Atk1']
   return ['Idle','Born',u.buff==='tyrant'?'Leave':'Dead',...actions,
+    ...(['cheetah','cub','lizard','hatchling'].includes(u.buff)?['Hit']:[]),
     ...(u.boss?['Spell1']:['Run','Stun']),...(u.buff==='storm'?['Spell2']:[])]
 }
 
