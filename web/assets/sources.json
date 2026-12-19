@@ -11253,6 +11253,74 @@
     "sha256": "9e07065d2da4c9e99ef4099df7e81e3cd60cc55461570cc9cac59e44c5e41c22",
     "match": "visual"
   },
+  "ending/fade": {
+    "key": "56e258e9c4aa3221",
+    "sha256": "bccb193ce71ed6956b20c2632279e2aef00fb53fc0ec51ff5fd03bcc90c65707"
+  },
+  "ending/plane": {
+    "key": "3acee947681fde2e",
+    "sha256": "91a05859e53e572a2fb3d8160d72481c2897b40bdb935d5a74f876214e1a8632"
+  },
+  "ending/victory": {
+    "key": "4da00b3abfa39206",
+    "sha256": "d3a86fcaaedaf6005c5f05e9de02c53e099f6115790a0f74f04018b39d7ab332"
+  },
+  "ending/victory-wing/material": {
+    "key": "b3d1f2f201144e8c",
+    "sha256": "cfadde37867a6d7d6e02637872f1d3780b686ca8a48dde6a12247ad944170f05"
+  },
+  "ending/victory-wing/texture": {
+    "key": "6f18029cddb9b6a8",
+    "sha256": "c6e432f6ac049559d3b6a41c270e5aec113fe943947d90cb1f5e9734c9b15311"
+  },
+  "ending/victory-wing/pixels": {
+    "key": "51b54e6863557b23",
+    "sha256": "38dfa983a8b47cd0c1af3c7531d4a3a80ec87d82968612c77d0080943f6de09e",
+    "match": "visual"
+  },
+  "ending/victory-title/material": {
+    "key": "7e22969cec054dca",
+    "sha256": "93489005ab7fe3e74ac56eac6117c277e0c6a5cc7c4cfae31337bad4b76e555e"
+  },
+  "ending/victory-title/texture": {
+    "key": "0d9cc1a47fe67af9",
+    "sha256": "ce8c977ae4709c787494853a7c95df9a25ba431a8bf9816018a71bd2efa93058"
+  },
+  "ending/victory-title/pixels": {
+    "key": "5fd685802d922754",
+    "sha256": "c6b0671af6faff62454f98a256b1f0fb11bf4f43ba268d9978045c4e775168fa",
+    "match": "visual"
+  },
+  "ending/defeat": {
+    "key": "cb4cb097b9f7b3ee",
+    "sha256": "89e9ba21ff73a84cc826675ab4bfed4c52fc10dd762cc70a9a204dadf81d9b26"
+  },
+  "ending/defeat-wing/material": {
+    "key": "a377072f919ff56e",
+    "sha256": "12330cbb6bedee9f949c52db843e0619c052d6879eef82709d1a84903d990625"
+  },
+  "ending/defeat-wing/texture": {
+    "key": "7a69009da88f6f24",
+    "sha256": "9b1135ac9cdb94fcfad117bc3bc5bb6c55e9f705b30aa820433113f4e18080af"
+  },
+  "ending/defeat-wing/pixels": {
+    "key": "0fc7d31f7d87c62c",
+    "sha256": "5e93cc81c940265a9c071afb8257d9d466800bda52d7ff8e2e97704d3f67110b",
+    "match": "visual"
+  },
+  "ending/defeat-title/material": {
+    "key": "de01b9bb8c9b7c38",
+    "sha256": "a92a38e1d4192c523e9ff766bf18fadbe663403426d1856ab79eea6b0e49e555"
+  },
+  "ending/defeat-title/texture": {
+    "key": "ca51da0d98b26d9a",
+    "sha256": "fea5947045829ac5f1200f020f2cc6b8b8fb7e29befd42351a7b4cf582dd5cac"
+  },
+  "ending/defeat-title/pixels": {
+    "key": "1d65903e2f003f09",
+    "sha256": "72b90fc86bdd457d97f8c5665fe3912f7aa9e7007249558b29601186e559246f",
+    "match": "visual"
+  },
   "target/Character/normal/Mesh": {
     "key": "eccaed183e1f4795",
     "sha256": "e40fda0fb1e1e14b21a7ac651dafe602df950fd79d9170b6c6be6040efe113eb"
