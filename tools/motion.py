@@ -58,7 +58,11 @@ def decode(d,nodes,*,ui=False):
         # and one position property. Match the complete binding header.
         def root_translation(j):
             return total==3 and read('6I',j)==(0,1,0xffffffff,1,1,49)
-        i=next(j for j in range(i,i+128,4) if root_translation(j) or 1<u(j)<200 and 0<u(j+4)<100 and d[j+8:j+11] in (b'Bip',b'bip',b'Bon',b'120',b'130',b'com',b'Jin'))
+        # Golem reward crystals use a single Euler track on a named child.
+        def crystal_rotation(j):
+            return total==3 and u(j)==1 and d[j+8:j+8+u(j+4)] in (b'red_shuijing',b'blue_shuijing')
+        props[4]='euler'
+        i=next(j for j in range(i,i+128,4) if crystal_rotation(j) or root_translation(j) or 1<u(j)<200 and 0<u(j+4)<100 and d[j+8:j+11] in (b'Bip',b'bip',b'Bon',b'120',b'130',b'com',b'Jin'))
         names=[]
         n=u(i);i+=4
         for _ in range(n):

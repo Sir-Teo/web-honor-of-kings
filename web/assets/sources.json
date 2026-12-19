@@ -12109,5 +12109,55 @@
   "537-mid_1.json": {
     "key": "988e01464a4e6d23",
     "sha256": "7ab1f37853dfc8178446fb5869ccacd7a396b8f9c02e04c9b1dfb9b590698f13"
+  },
+  "crimson-crystals/Mesh": {
+    "key": "dbd1d31d69ae1cb7",
+    "sha256": "63a94de3728acaf17e0b25260315e8d7e941e6d85afd875347e1e02957a7e308"
+  },
+  "crimson-crystals/Material": {
+    "key": "43bd2e22b1ece051",
+    "sha256": "439721316400952c9325b9a9350d0b4c7942ff260e263be780ec39c290a60d51"
+  },
+  "crimson-crystals/Texture2D": {
+    "key": "a2364f5f70cc41a2",
+    "sha256": "c706a0bf6a6a7a89aa8f8affeeaba62918e63327ca14870e4e50f6375c7f5d78"
+  },
+  "crimson-crystals/prefab": {
+    "key": "c02d25c492dbb96b",
+    "sha256": "04e7a0700dd68c6b8fee9fe30cebaf150330e1dc065ae089d2bc32ba47ff429d"
+  },
+  "crimson-crystals/AnimationClip": {
+    "key": "f8b694986a5cf3ee",
+    "sha256": "8f0610206501fa5cfbbf774097903e3b59f1dc5f7f2830915303c5caf27a3be3"
+  },
+  "crimson-crystals.png": {
+    "key": "72345494a098a9d6",
+    "sha256": "ba6e3e1077a251da7e14c42ba5d35f5594b56c790a5ca45d9c508613f6a56c19",
+    "match": "visual"
+  },
+  "azure-crystals/Mesh": {
+    "key": "bb0db97809ee5bb0",
+    "sha256": "2ad792619913743d4d67c61b24fa461e7f55e952bc83c5649a02572c158b50e0"
+  },
+  "azure-crystals/Material": {
+    "key": "2144136f53e0908a",
+    "sha256": "3b91dcaf565bb5cd5d792aeddd01a981295db1f1db7d61de96056c6c05673782"
+  },
+  "azure-crystals/Texture2D": {
+    "key": "9098642bc2aae2ec",
+    "sha256": "3584b3d01e2387dc0d6c10c66dc9be98ffdb7048be723f7200e4c38a1ea9e4c3"
+  },
+  "azure-crystals/prefab": {
+    "key": "b4f591b966cade13",
+    "sha256": "5ea9a68642fe89605560b48b298de616f67438956e00987fa35a087f8b48f6d0"
+  },
+  "azure-crystals/AnimationClip": {
+    "key": "723d53996039f4e3",
+    "sha256": "80372f6e6e6e2263dc9276bd06a63c200d74ccb989c6315495570b3747329a45"
+  },
+  "azure-crystals.png": {
+    "key": "534710092169afb5",
+    "sha256": "f75f72c6ef1f55c5569a2474ba4a580ee9756bb1ea3f34c8e1e1c10ae0bc6d59",
+    "match": "visual"
   }
 }
