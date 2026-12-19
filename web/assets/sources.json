@@ -2227,6 +2227,86 @@
     "key": "a9106469db4cda9c",
     "sha256": "17e61fc1e3a7ec0639672d1b890ba5c4eec410432b27f865704f631233dca1b8"
   },
+  "angela/ball/Mesh": {
+    "key": "df4062826df34f1a",
+    "sha256": "dd546a0c4dd0e282138f22d96e6e17b1ce6c238b6c9e80b927a98d2bf2e91f24"
+  },
+  "angela/ball/Material": {
+    "key": "48d99e1f9abbb203",
+    "sha256": "c85a477bcb7bd2ac0e791f8e45ba680a0780335e50c83b154fbf26b58905c463"
+  },
+  "angela/ball/Texture2D": {
+    "key": "e5de7fa797b48e5f",
+    "sha256": "cb939c11d1f78555cc22c0382770c1451ad9545d73dd430c2600dc036aaec4e3"
+  },
+  "angela/ball/prefab": {
+    "key": "04469114d6354981",
+    "sha256": "42060231f7e25e80141e019da12629afc052e04c45889e6d84760c13ce4afce0"
+  },
+  "angela/vortex/Mesh": {
+    "key": "c70f799af5f2a916",
+    "sha256": "631264a48db58a9ed38ac1cbf3e08ceffe233c742cb8557fdf5fcb5b097510d9"
+  },
+  "angela/vortex/Material": {
+    "key": "33a6f36481790f06",
+    "sha256": "fc558ee70a1362b81533697edfabf1e1539b6a8e31e9b406d66df7c6ad17a839"
+  },
+  "angela/vortex/Texture2D": {
+    "key": "a84836b67a8c3fdd",
+    "sha256": "2bddfa533b457c506dfb50ba140b2a890dbd476a98748c4b54725b4fe30bee77"
+  },
+  "angela/vortex/prefab": {
+    "key": "512e1367a38ed2d8",
+    "sha256": "bfa625c3df698e8c049d55ba78408a1d4958cd3f673b2124da12c05ff54dbeb2"
+  },
+  "angela/shield/Mesh": {
+    "key": "73695a724180c906",
+    "sha256": "6a43a503b311784930802ee55d2293d9581ea435eeba3c88d5ba6b6f18e857d9"
+  },
+  "angela/shield/Material": {
+    "key": "14273829c6cfe82d",
+    "sha256": "761d0e9c1c14ec0ac1833f6aed32d8a58a9315fb2c254f371475dd6219b2c0ab"
+  },
+  "angela/shield/Texture2D": {
+    "key": "d4b9b7f446390d58",
+    "sha256": "75022120d3348eecaeca15eb4fb832c740599bbee211f6f1c15c4f480334accb"
+  },
+  "angela/shield/prefab": {
+    "key": "e9b573079b37053f",
+    "sha256": "613c1c6fbd8dfcaccc85a08571fce8ae8d211f7e791a0054a072a310fcae90a1"
+  },
+  "angela/core/Mesh": {
+    "key": "31fff194436c009c",
+    "sha256": "73fbe2ce5854f591608468de4a6a71e796157895f2995a65c67878b678c0ba8c"
+  },
+  "angela/core/Material": {
+    "key": "dbd6edf1a9cfb0be",
+    "sha256": "d173f9ebd1ebe6aab8d017ad9e2e5252a78fa0ce5997b638b8ff1132d207774c"
+  },
+  "angela/core/Texture2D": {
+    "key": "5bf9b07e29214abe",
+    "sha256": "016ebb7c808c62b1fd53ee245304d67ca0648cc75b45b3f01b960ba5685822f3"
+  },
+  "angela/core/prefab": {
+    "key": "b25347f4609940b1",
+    "sha256": "5878dca9b2919f62ad5bc13c581bb5f1a27da3364bdd5ad565670b62ba6dc0cf"
+  },
+  "angela/beam/Mesh": {
+    "key": "19658010aba59617",
+    "sha256": "b35590096aa9177305180a18d7b58fcafa38b1ef9cf999ffd3f0d4984f32f4d6"
+  },
+  "angela/beam/Material": {
+    "key": "2ef0697abcd17fc8",
+    "sha256": "f636db96d6f6f09cad985ed31877ea70004d42afe0d6c61bec3fa6497652ad35"
+  },
+  "angela/beam/Texture2D": {
+    "key": "e1e49928930f55f1",
+    "sha256": "510ae8f5578d37fb2b607fa2c68e46bfec1c034440f290cb77ad56d9d570a543"
+  },
+  "angela/beam/prefab": {
+    "key": "b25347f4609940b1",
+    "sha256": "5878dca9b2919f62ad5bc13c581bb5f1a27da3364bdd5ad565670b62ba6dc0cf"
+  },
   "overlord-buff/Mesh": {
     "key": "d755ac7aa5249174",
     "sha256": "3015b35d357a1b69525034b6acd4c573a29f2291b97d90dcf95d10964fb94173"
