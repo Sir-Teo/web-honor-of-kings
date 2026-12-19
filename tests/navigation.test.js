@@ -64,3 +64,27 @@ test('a visible hovered opponent takes priority over a nearer opponent',()=>{
   g.tick(1/30)
   assert.equal(g.shots.find(s=>s.u===p)?.v,other)
 })
+
+test('queued stops route around jungle walls in order and can be replaced or cancelled',()=>{
+  const g=new Match(heroes[0]),p=g.player
+  Object.assign(p,{x:6,y:40})
+  const stops=[{x:16,y:40},{x:50,y:50},{x:6,y:40}]
+  for(const stop of stops)g.order(stop,null,true)
+  assert.equal(g.input.order.queue.length,2)
+  for(const stop of stops){
+    const goal=g.input.order.goal
+    assert.deepEqual(goal,stop)
+    for(let i=0;i<1200&&g.input.order?.goal===goal;i++){
+      g.followOrder(1/30)
+      assert.ok(open(p.x,p.y))
+    }
+    assert.ok(dist(p,goal)<=.32)
+  }
+  assert.equal(g.input.order,null)
+  for(const stop of stops)g.order(stop,null,true)
+  g.order(stops[1])
+  assert.equal(g.input.order.queue.length,0)
+  g.order(stops[0],null,true)
+  g.stopAttacks()
+  assert.equal(g.input.order,null)
+})

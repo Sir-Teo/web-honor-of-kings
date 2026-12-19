@@ -60,7 +60,7 @@ import {clearControl,castKit,restore,dist} from './kits.js'
 export {dist}
 import {shieldTotal,canUseCommon,executeDamage,frozenBonus,commonSkills,recommended,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
 import {purchase,autoBuy,refreshGear,spentSanctuary} from './equipment.js'
-import {open,travel,waypoint} from './nav.js'
+import {open,travel,waypoint,route} from './nav.js'
 import {heroes,matchTeams,action,basicAttacks,criticalClips} from './heroes.js'
 
 import {lanes,onPath,advanceFlight,deployNearest} from './shadow.js'
@@ -257,11 +257,14 @@ export class Match{
     }
     if(d.focus)this.attack(d,d.focus)
   }
-  order(point,target=null){
+  order(point,target=null,append=false){
     const u=this.player
     if(!alive(u)||u.moonUntil>this.time)return
-    this.input.order=null
-    u.route=null
+    const current=append&&!target&&this.input.order?.goal?this.input.order:null
+    if(!current){
+      this.input.order=null
+      u.route=null
+    }
     if(target){
       if(!this.canFocus(target))return
       this.lockHero(null)
@@ -270,10 +273,18 @@ export class Match{
     }else{
       const goal={x:clamp(point.x),y:clamp(point.y)}
       // Snap clicks on terrain to a walkable edge facing the player.
-      const back=dir(goal,u)
+      const from=current?.queue.at(-1)?.goal||current?.goal||u
+      const back=dir(goal,from)
       for(let i=0;i<20&&!open(goal.x,goal.y);i++)Object.assign(goal,shift(goal,back,.25))
       if(!open(goal.x,goal.y))return
-      this.input.order={goal}
+      const path=route(from,goal)
+      if(!path.length&&dist(from,goal)>1)return
+      if(current){
+        current.queue.push({goal,path})
+        return
+      }
+      u.route=path
+      this.input.order={goal,queue:[]}
     }
     endRecall(u)
   }
@@ -329,7 +340,13 @@ export class Match{
     const goal=e||order.goal
     if(dist(u,goal)<=(e?attackRange(u,this.time):.32)){
       if(e)this.attack(u,e)
-      else this.input.order=null
+      else if(order.queue?.length){
+        const next=order.queue.shift()
+        order.goal=next.goal
+        order.stuck=0
+        // Replan from the actual arrival point, including any displacement.
+        u.route=route(u,next.goal)
+      }else this.input.order=null
       return
     }
     const from=pos(u)
