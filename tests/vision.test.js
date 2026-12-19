@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {brush,brushEdge} from '../web/vision.js'
+import {brush,brushEdge,visibleDouble} from '../web/vision.js'
 
 function duel(id=109){
   const g=new Match(heroes.find(h=>h.id===id)),[p,ally,,,,e]=g.heroes
@@ -149,4 +149,39 @@ test('brush edge cue follows the terrain cells without changing concealment',()=
   }
   assert.equal(brushEdge({x:-1,y:0}),false)
   assert.equal(brushEdge({x:100,y:100}),false)
+})
+
+test('enemy doubles use sight at the strike, independent of caster concealment',()=>{
+  const {g,p,e}=duel()
+  Object.assign(p,{x:10,y:90})
+  e.double={x:50,y:50,start:0}
+  const m=g.add(0,'minion',{x:50,y:49},800,100,3)
+  e.hiddenUntil=10
+  assert.ok(g.concealed(e,0))
+  assert.ok(visibleDouble(g,e,0))
+  m.hp=0
+  e.revealed=1
+  assert.ok(!g.concealed(e,0))
+  assert.ok(!visibleDouble(g,e,0))
+  assert.ok(visibleDouble(g,e,1))
+  g.scout(p,e.double,2,.25)
+  assert.ok(visibleDouble(g,e,0))
+  g.time=.25
+  assert.ok(!visibleDouble(g,e,0))
+  m.hp=800
+  assert.ok(visibleDouble(g,e,0))
+  g.time=.5
+  assert.ok(!visibleDouble(g,e,0))
+  assert.ok(!visibleDouble(g,e,1))
+})
+
+test('doubles cannot appear before creation or after caster death',()=>{
+  const {g,p}=duel()
+  assert.ok(!visibleDouble(g,p,0))
+  p.double={x:p.x,y:p.y,start:.1}
+  assert.ok(!visibleDouble(g,p,0))
+  g.time=.1
+  assert.ok(visibleDouble(g,p,0))
+  p.hp=0
+  assert.ok(!visibleDouble(g,p,0))
 })

@@ -1,6 +1,6 @@
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
-import {inSight} from './vision.js'
+import {inSight,visibleDouble} from './vision.js'
 
 export async function gaoPools(scene){
   const loader=new T.TextureLoader()
@@ -49,13 +49,13 @@ export async function gaoEffects(scene,game){
       place('mark',e,.72,t*4,.7+.7*remaining,e.dagger.triggered?.45:.92)
     }
     for(const u of game.heroes){
-      if(u.hero.id!==153||hidden.has(u))continue
+      if(u.hero.id!==153)continue
       const d=u.double,p=u.strike
-      if(d&&visible(d)&&t>=d.start+.08&&t<d.start+.39){
+      if(visibleDouble(game,u,game.player.team)&&visible(d)&&t>=d.start+.08&&t<d.start+.39){
         const a=(t-d.start-.08)/.31
         place('double',d,1,-Math.atan2(d.v.y,d.v.x)+a*2-1,4,1-a)
       }
-      if(!p||!visible(u))continue
+      if(!p||hidden.has(u)||!visible(u))continue
       if(t<p.launch)place('charge',u,.22,t*5,4,1-(p.launch-t)/.18)
       else path(p.origin,u,p.width,1)
     }

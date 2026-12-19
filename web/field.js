@@ -82,7 +82,7 @@ import {minimap} from './minimap.js'
 import {drawEdges,edgeEnemies} from './enemy-edge.js'
 import {controlParticles} from './control-particles.js'
 import {healthBars,placeBars} from './health.js'
-import {inSight} from './vision.js'
+import {inSight,visibleDouble} from './vision.js'
 import {bossName} from './river.js'
 import {landscape,surface} from './terrain.js'
 import * as T from './lib/three.module.min.js'
@@ -603,7 +603,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         m.wasTracing=u.traceUntil>t
         if(m.double){
           const d=u.double,clone=m.double
-          clone.visible=!!d&&t-d.start<.5&&!hidden.has(u)&&visible(d)
+          clone.visible=visibleDouble(game,u,player.team)&&visible(d)
           if(clone.visible){
             clone.position.set(d.x,.08,d.y)
             clone.rotation.y=Math.atan2(d.v.x,d.v.y)

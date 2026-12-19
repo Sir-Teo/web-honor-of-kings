@@ -50,3 +50,11 @@ export function concealed(g,u,team){
   }
   return !inSight(g,u,team)
 }
+
+// A body double is a stationary skill effect. Its caster may already have
+// moved into brush, or out of allied vision, before the animation finishes.
+export function visibleDouble(g,u,team){
+  const d=u.double
+  return !!d&&u.hp>0&&g.time>=d.start&&g.time<d.start+.5&&
+    (u.team===team||inSight(g,d,team))
+}
