@@ -14,15 +14,10 @@ export async function kaizerEffects(scene,game){
   }
   pools.flash=effectPool(scene,parts.arc,burst,{blending:T.AdditiveBlending})
   function place(name,p,y,yaw,size,opacity){
-    const mesh=pools[name].take()
-    if(!mesh.userData.independent){
-      mesh.material=mesh.material.clone()
-      mesh.userData.independent=true
-    }
+    const mesh=pools[name].take(opacity)
     mesh.position.set(p.x,y,p.y)
     mesh.rotation.set(-Math.PI/2,yaw,0,'YXZ')
     mesh.scale.setScalar(size)
-    mesh.material.opacity=opacity
     return mesh
   }
   return (hidden,visible)=>{

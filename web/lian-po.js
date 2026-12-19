@@ -25,7 +25,7 @@ export function heavyStrike(u,v,critical){
 }
 export function heavyImpact(g,u,v,next){
   u.ramHits=next
-  if(!next)g.effect('ring',v,v,color,.25,2)
+  if(!next)g.effect('ring',v,v,color,.25,2).slam='heavy'
 }
 
 function slow(g,e,rate,end){
@@ -44,7 +44,7 @@ function ram(g,u,{start,v,dash,hit},rank){
     u.action='Spell3_Suit'
   }
   const length=dist(u,start)
-  g.effect('line',start,u,color,.26,2.7)
+  g.effect('line',start,u,color,.26,2.7).slam='ram'
   for(const e of g.enemies(u,length+2.7,start)){
     if(!ground(e))continue
     const x=e.x-start.x,y=e.y-start.y,d=x*v.x+y*v.y
@@ -61,7 +61,7 @@ function charge(g,u,hit,rank){
   if(near(g,u,p).length)u.cd[0]=0
   g.later(u,1,()=>{
     u.magma=null
-    g.effect('ring',p,p,color,.4,6)
+    g.effect('ring',p,p,color,.4,6).slam='magma'
     for(const e of near(g,u,p)){
       const scale=2-dist(e,p)/6
       hit(e,1,0,0,false,(325+65*rank+.85*bonus(u))*scale)
@@ -77,7 +77,7 @@ function tremor(g,u,{v,range,hit,shift},rank){
   for(const [i,at] of contacts.entries())g.later(u,at,()=>{
     state.stage=i+1
     if(i)g.cue(u,'105-'+(i+2))
-    g.effect('ring',u,u,color,.35,6)
+    g.effect('ring',u,u,color,.35,6).slam=['first','second','finish'][i]
     for(const e of near(g,u,u)){
       const center=dist(e,u)<=3?[.6,.9,1.5][i]*bonus(u):0
       const damage=(i+1)*(tremorDamage(rank,u))+center+(i===2?.1*collision(u,e):0)

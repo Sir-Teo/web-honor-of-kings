@@ -13,7 +13,7 @@ export function effectPool(scene,data,map,options){
   const meshes=[]
   let used=0
   return {
-    take(){
+    take(opacity){
       if(used===meshes.length){
         const mesh=new T.Mesh(geometry,material)
         mesh.name=data.name
@@ -21,6 +21,9 @@ export function effectPool(scene,data,map,options){
         meshes.push(mesh)
       }
       const mesh=meshes[used++]
+      // Simultaneous impacts can be at different points in their fade.
+      if(opacity!=null&&mesh.material===material)mesh.material=material.clone()
+      if(mesh.material!==material)mesh.material.opacity=opacity??material.opacity
       mesh.visible=true
       return mesh
     },

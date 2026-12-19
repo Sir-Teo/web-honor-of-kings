@@ -20,6 +20,7 @@ import {recallEffects} from './recall-effects.js'
 import {combatText} from './combat-text.js'
 import {movingCasts} from './garuda.js'
 import {thunderEffects} from './thunder-effects.js'
+import {slamModels,slamSprites} from './lian-po-effects.js'
 import {kaizerEffects} from './kaizer-effects.js'
 import {spearModels,spearEffects} from './spear-effects.js'
 import {flameModels} from './flame-models.js'
@@ -92,10 +93,11 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
   const [map,drawHealth,arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText()])
-  let renderer,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
+  let renderer,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const active=game.heroes.map(u=>u.hero)
+  const slam=active.some(h=>h.id===105)&&await slamSprites(ctx,game,!!renderer)
   const hasKaizer=active.some(h=>h.id===193)
   const kaizerSprites=!renderer&&hasKaizer&&await Promise.all(['arc','burst'].map(key=>glowSheet('kaizer-'+key)))
   const thunder=active.some(h=>h.id===537)?thunderEffects(ctx):null
@@ -183,6 +185,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       }),
       active.some(h=>h.id===110)&&garudaEffects(scene,game).then(draw=>drawGaruda=draw),
       active.some(h=>h.id===169)&&bowEffects(scene,game).then(draw=>drawBow=draw),
+      slam&&slamModels(scene,game).then(draw=>drawSlam=draw),
       hasKaizer&&kaizerEffects(scene,game).then(draw=>drawKaizer=draw),
       spear&&spearModels(scene,game).then(draw=>drawSpear=draw),
       fire&&flameModels(scene,game).then(draw=>drawFire=draw),
@@ -641,6 +644,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       drawDivine?.(visible)
       drawGaruda?.(hidden,visible)
       drawOverlord(hidden,visible)
+      drawSlam?.(hidden,visible)
       drawKaizer?.(hidden,visible)
       drawSpear?.()
       drawFire?.(hidden,visible)
@@ -718,6 +722,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       }
       ctx.restore()
     }
+    if(slam)slam(screen,s,aspect)
     spear?.(game,screen,s,aspect)
     if(hammer){
       for(const u of game.heroes)if((u.quake||u.hurricane)&&!hidden.has(u))hammer.hero(u,t,screen,s,aspect,ring)
@@ -1006,7 +1011,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     if(player.hp)radar.marker(player,'#b2ff65')
     radar.signal(ctx,screen)
     for(const f of game.fx){
-      if(f.kaizer&&drawKaizer)continue
+      if(f.slam||f.kaizer&&drawKaizer)continue
       if(f.kind==='spear'||f.kind==='formation'||f.kind==='whirlwind'||f.kind==='meteor')continue
       if(f.kind==='gold'||f.kind==='number')continue
       if(!inSight(game,f.p,player.team)&&(f.kind==='sector'||!inSight(game,f.end,player.team)))continue

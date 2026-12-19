@@ -30,12 +30,7 @@ export async function spearModels(scene,game){
       const dx=end.x-p.x,dz=end.y-p.y,length=Math.hypot(dx,dz)
       if(style==='burn'&&length)continue
       const pool=pools[style]||pools.cut
-      const mesh=pool.take()
-      if(!mesh.userData.unique){
-        mesh.material=mesh.material.clone()
-        mesh.userData.unique=true
-      }
-      mesh.material.opacity=Math.min(1,(1-a)*3)
+      const mesh=pool.take(Math.min(1,(1-a)*3))
       // The particle planes are authored in XY with depth along Z.
       let yaw=-Math.atan2(dz,dx)
       mesh.position.set(p.x,.94,p.y)
