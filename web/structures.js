@@ -86,6 +86,7 @@ export function incomingDefense(shots,player){
   let towers=0,crystals=0
   for(const s of shots){
     if(s.done||s.v!==player||s.life!==player.life||s.u.team===player.team)continue
+    if(s.u.kind==='fountain')return 'Fountain shot incoming'
     if(s.u.kind==='tower')towers++
     if(s.u.kind==='base')crystals++
   }

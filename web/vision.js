@@ -1,3 +1,4 @@
+import {insideFountain} from './fountain.js'
 import {doubleDuration} from './double-motion.js'
 import {side,spans} from './assets/terrain/brush.js'
 
@@ -29,6 +30,7 @@ function within(p,q,r){
 }
 
 export function inSight(g,p,team){
+  if(team<2&&insideFountain(p,team))return true
   for(const u of g.units){
     if(u.team===team&&u.hp&&within(p,u,radius(u)))return true
   }
@@ -43,6 +45,7 @@ export function concealed(g,u,team){
     const stealth=u.traceUntil>g.time||u.hiddenUntil>g.time
     if(patch||stealth){
       if(g.defenses.some(d=>d.team===team&&d.hp&&within(d,u,d.range)))return false
+      if(team<2&&insideFountain(u,team))return false
       if(stealth)return true
       if(u.exposed>g.time)return false
       if(g.scouts.some(s=>s.team===team&&s.until>g.time&&within(u,s,s.range)))return false

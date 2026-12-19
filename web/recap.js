@@ -10,7 +10,7 @@ export function attacker(u){
   if(u.buff)return 'Golem'
   if(u.vanguard)return 'Vanguard'
   if(u.kind==='minion'&&u.siege)return 'Siege minion'
-  return {tower:'Tower',base:'Crystal',minion:'Minions'}[u.kind]||'Monster'
+  return {tower:'Tower',base:'Crystal',fountain:'Fountain',minion:'Minions'}[u.kind]||'Monster'
 }
 
 // Display the skill that empowered a swing while preserving basic attack

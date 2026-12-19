@@ -1,3 +1,4 @@
+import {spawnSlot,insideFountain,springGuard,defendFountain,guardDuration,guardSpeed} from './fountain.js'
 import {beginPractice,practiceSpawn,refreshPractice,recordPracticeHit} from './practice.js'
 import {defenseMultiplier} from './mitigation.js'
 import {recastFraction} from './recast.js'
@@ -95,6 +96,7 @@ const attackRange=(u,t)=>u.hero?.id===112&&barrageReady(u)?barrageShape.reach:u.
 const laneFor={'Clash Lane':0,'Mid Lane':1,'Farm Lane':2,Roaming:2,Jungle:0}
 export class Match{
   constructor(pick,settings={},onSound=null,pool=heroes,botSpells,level=settings.difficulty,botLoadouts,practiceOpponent){
+    this.springs=[springGuard(0),springGuard(1)]
     this.warnings=[]
     this.notes=[]
     this.timeShots=[];this.timeFields=[]
@@ -116,8 +118,7 @@ export class Match{
       })
       teams[team].forEach((hero,i)=>{
         const lane=laneFor[hero.lane]
-        const spawn=shift(home(team),unit(team?-1:1,team?1:-1),6)
-        spawn.x+=(i-2)*1.6;spawn.y+=(i-2)*1.6
+        const spawn=spawnSlot(team,i)
         const u=this.add(team,'hero',spawn,hero.hp,hero.atk,hero.range)
         u.fixedSpell=!!botSpells?.[hero.id]
         Object.assign(u,{hero,lane,spawn,spawnedAt:0,common:team||i?selectedSpell(hero,botSpells):recommended(hero),commonReady:0,
@@ -293,7 +294,7 @@ export class Match{
       this.input.autoStopped=false
       this.input.order={target,life:target.life}
     }else{
-      const goal={x:clamp(point.x),y:clamp(point.y)}
+      const goal=open(point.x,point.y)?pos(point):{x:clamp(point.x),y:clamp(point.y)}
       // Snap clicks on terrain to a walkable edge facing the player.
       const from=current?.queue.at(-1)?.goal||current?.goal||u
       const back=dir(goal,from)
@@ -724,7 +725,7 @@ export class Match{
     v.holyMark=null
     v.lapseSlow=v.timeSlow=v.hourglass=v.bombSlow=v.grenadeSlow=0
     if(v.hero?.id===112){v.hits=0;v.barrage=false}
-    v.smiteSlow=v.smiteSpeed=0;v.chastiseUntil=0;v.multi=0;v.sunSlow=0
+    v.baseGuardUntil=v.smiteSlow=v.smiteSpeed=0;v.chastiseUntil=0;v.multi=0;v.sunSlow=0
     v.star=null;v.chargingAt=null;v.willUntil=0;v.stacks=0
     v.lightningDash=v.thunderWindup=null;v.thunderHit=0
     if(v.hero?.id===537)v.range=v.hero.range
@@ -1258,7 +1259,7 @@ export class Match{
     const ordnance=Math.max(u.grenadeSlow>t?u.grenadeRate:0,u.bombSlow>t?u.bombRate:0)
     const slow=(u.smiteSlow>t?.7:1)*(u.scarSlow>t?1-u.scarRate:1)*(u.impactSlow>t?1-u.impactRate:1)*(u.maimSlow>t?1-u.maimRate:1)*(u.freezeSlow>t?1-u.freezeRate:1)*(1-armorSlow(u,t))*(u.cinderSlow>t?1-u.cinderRate:1)*(u.dianSlow>t?1-u.dianRate:1)*(u.brandSlow>t?1-u.brandPenalty:1)*(u.daggerSlow>t?1-.45*(u.daggerSlow-t):1)*(u.mechSlow>t?1-u.mechRate:1)*(u.hammerSlow>t?1-u.hammerRate:1)*(u.lapseSlow>t?.1:u.timeSlow>t?1-u.timeRate:1)*(u.halberdSlow>t?1-u.halberdRate:1)*(1-frostPenalty(u,t))*(1-ordnance)*(u.mirrorUntil>t?1-u.mirrorRate:1)*(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
       (u.chill>t?1-.15*u.chillStacks:1)*(u.slow>t?.55:1)
-    const activeSpeed=(u.smiteSpeed>t?.3:0)+tempestBonus(u,t)+(u.traceUntil>t?.3:0)+(u.dome&&u.skyUntil>t?.3:0)+(u.daybreakUntil>t?(u.sunpool?.4:.2):0)
+    const activeSpeed=guardSpeed(u,t)+(u.smiteSpeed>t?.3:0)+tempestBonus(u,t)+(u.traceUntil>t?.3:0)+(u.dome&&u.skyUntil>t?.3:0)+(u.daybreakUntil>t?(u.sunpool?.4:.2):0)
     const movement=(sprint?(1+slow)/2:slow)*(u.slow>t?1:u.breeze>t?1.25:1)
     const distance=dt*(u.speed+(timeSpeed(u,t)+wingSpeed(u,t)+windSpeed(u,t))/50)*speed*(1+activeSpeed+fearless(u,t)+curtainSpeed(u,t)+masterSpeed(u,t)+moonSpeed(u,t)+(u.manaShieldUntil>t?.3:0))*movement*(u.rush>t?1+.2*(u.rush-t):1)*hymnSpeed(u,t)*(u.healSpeed>t?1.15:1)
     walkGround(u,v,Math.min(distance,limit))
@@ -1342,7 +1343,7 @@ export class Match{
         const drop=this.dew.find(d=>d.tower.hp&&d.tower.team===u.team&&d.ready<=t&&
           dist(u,d)<12&&dist(d,home(u.team))<=dist(u,home(u.team))+1)
         if(!drop&&safe&&dist(u,home(u.team))>55&&this.toggleRecall(u))return
-        this.walkTo(u,drop||home(u.team),dt)
+        this.walkTo(u,drop||u.spawn,dt)
         return
       }
       if(u.hero.id===184&&t>u.busy&&supportTeam(this,u))return
@@ -1464,6 +1465,7 @@ export class Match{
     else{
       Object.assign(u,u.spawn,{hp:u.max,mana:u.maxMana,defeat:null,step:u.team?7:1,retreat:false,spawnedAt:t})
       if(this.practice)practiceSpawn(u)
+      else u.baseGuardUntil=t+guardDuration(t)
     }
     if(u===this.player){this.cue(u,'revive');this.onVoice?.('revive')}
   }
@@ -1506,6 +1508,7 @@ export class Match{
     for(const path of this.paths)if(path&&path.until<=t)this.paths[path.team]=null
     if(this.scouts.length)this.scouts=this.scouts.filter(s=>s.until>t)
     if(t+1e-8>=this.wave)this.spawnWave()
+    for(const guard of this.springs)defendFountain(this,guard)
     for(const u of this.heroes)if(u.hp&&(u.mechJump||u.claw||u.mechSpin))advanceMech(this,u)
     for(const u of this.heroes)if(u.hp&&(u.hammerDash||u.quake||u.hurricane))advanceHammer(this,u,dt)
     for(const u of this.heroes)if(u.hp&&(u.magma||u.tremor))advanceLianPo(this,u,dt)
@@ -1568,10 +1571,10 @@ export class Match{
         if(s.u.hero?.id===174&&landed)this.effect('yuHit',v,v,'#aaffa0',.18,s.yuBolt?1.6:1)
         if(s.dryad&&landed)dryadHit(this,s.u,v)
         if(s.bow&&landed)bowHit(this,s)
-        if(buildings(s.u)&&landed&&!this.concealed(v,this.player.team)){
+        if((buildings(s.u)||s.u.kind==='fountain')&&landed&&!this.concealed(v,this.player.team)){
           this.effect('defenseImpact',v,v,null,.2,v.hero?3.8:2.6).team=s.u.team
         }
-        if(s.u.kind==='tower'&&before>v.hp)this.cue(v,'tower-hit')
+        if((s.u.kind==='tower'||s.u.kind==='fountain')&&before>v.hp)this.cue(v,'tower-hit')
         if(s.u.outburst>t&&s.u.hp&&before>v.hp&&!buildings(v))
           restore(this,s.u,outburstHeal(s.u,before-v.hp))
         if(s.ice&&!buildings(v))chill(s.u,v,t)
@@ -1582,7 +1585,13 @@ export class Match{
         }
         s.done=true
       }
-      else Object.assign(s,shift(s,dir(s,s.v),s.speed*flight))
+      else{
+        // Projectiles can start outside the grid at a spring or hit a hero
+        // beyond the usual two-unit terrain margin. Never clamp their flight.
+        const heading=dir(s,s.v)
+        s.x+=heading.x*s.speed*flight
+        s.y+=heading.y*s.speed*flight
+      }
     }
     this.shots=this.shots.filter(s=>!s.done)
     this.fx=this.fx.filter(f=>f.start+f.duration>t)
@@ -1660,7 +1669,7 @@ export class Match{
           if(u.landedAt===t)this.effect('ring',u,u,'#75eaff',.5,2.5)
         }
         if(u.bonus?.regen)restore(this,u,u.bonus.regen*dt/5)
-        const fountain=dist(u,home(u.team))<8
+        const fountain=insideFountain(u,u.team)
         if(u.magicItems?.has(1226)){
           restore(this,u,u.max*dt*(u.mana>=u.maxMana?.01:.005),null,false)
           u.mana=Math.min(u.maxMana,u.mana+dt*u.maxMana*.015)

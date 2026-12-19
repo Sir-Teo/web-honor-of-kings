@@ -1,3 +1,4 @@
+import {fountains,fountainRadius} from './assets/terrain/fountain.js'
 import {nextPit,rallyWindow} from './river.js'
 import {campSeconds} from './jungle.js'
 import {riverPing} from './river-team.js'
@@ -151,6 +152,7 @@ export function minimap(ctx,ground,game,portraits){
     mask.globalCompositeOperation='source-over'
     mask.fillStyle='#061027';mask.fillRect(-pad,-pad,fog.width,fog.height)
     mask.globalCompositeOperation='destination-out'
+    clear(fountains[player.team],fountainRadius)
     for(const u of game.units)if(u.hp&&u.team===player.team)clear(u,radius(u))
     for(const zone of game.scouts)if(zone.team===player.team&&zone.until>game.time)clear(zone,zone.range)
     field.globalAlpha=strongEdge?.59:.45

@@ -109,7 +109,7 @@ test('Nimbus travels to the fountain with a second press and preserves a late re
 })
 test('Interrupting Nimbus over blocked terrain lands on the last open ground',()=>{
   const {g,u,v}=setup()
-  Object.assign(u,{x:70,y:24})
+  Object.assign(u,{x:84,y:24})
   g.toggleRecall(u);g.toggleRecall(u)
   for(let i=0;i<150&&u.nimbus&&open(u.x,u.y);i++)g.tick(1/60)
   assert.ok(u.nimbus&&!open(u.x,u.y))

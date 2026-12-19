@@ -1,8 +1,7 @@
 import * as T from './lib/three.module.min.js'
 import {effectPool,sample} from './effect-pool.js'
 import {commonSkills} from './common.js'
-
-export const hasBuffSpell=u=>!!commonSkills[u.common]?.timer
+import {guardSpeed} from './fountain.js'
 
 export async function buffEffects(scene,game,camera){
   const loader=new T.TextureLoader()
@@ -20,26 +19,33 @@ export async function buffEffects(scene,game,camera){
   return (hidden,visible,reduced)=>{
     for(const u of game.heroes){
       const skill=commonSkills[u.common]
-      if(!skill?.timer||!(u[skill.timer]>game.time)||hidden.has(u)||!visible(u))continue
-      const left=u[skill.timer]-game.time,age=skill.duration-left
+      if(hidden.has(u)||!visible(u))continue
+      const active=skill?.timer&&u[skill.timer]>game.time
+      const running=active&&(u.common==='sprint'||u.common==='smite')
+      const boost=guardSpeed(u,game.time)
+      if(!active&&!boost)continue
+      const left=active?u[skill.timer]-game.time:0,age=skill.duration-left
       const alpha=Math.min(1,left*4)
-      if(u.common==='cleanse'){
-        for(let i=0;i<4;i++){
-          const arc=arcs.take(.8*alpha)
-          arc.position.set(u.x,1.23,u.y)
-          arc.scale.setScalar(2.4)
-          arc.rotation.y=i*Math.PI/2+(reduced?0:age*3)
-        }
-      }else if((u.common==='sprint'||u.common==='smite')&&u.moving&&!reduced){
-        const tint=sample(data.run,age)
+      if((running||boost)&&u.moving&&!reduced){
+        const tint=sample(data.run,running?age:game.time-u.spawnedAt)
+        const opacity=running?alpha:boost*2
         for(const [i,{position,scale}] of data.trails.entries()){
-          const trail=trails.take(.38*alpha*tint[i*4+3])
+          const trail=trails.take(.38*opacity*tint[i*4+3])
           trail.material.color.fromArray(tint,i*4)
           trail.rotation.y=Math.atan2(u.face.x,u.face.y)
           trail.scale.fromArray(scale)
           // Anchor the leading edge at the runner's feet in world units.
           trail.position.set(u.x,position[1],u.y)
           trail.translateZ(-1.91*scale[2])
+        }
+      }
+      if(!active||running&&u.moving&&!reduced)continue
+      if(u.common==='cleanse'){
+        for(let i=0;i<4;i++){
+          const arc=arcs.take(.8*alpha)
+          arc.position.set(u.x,1.23,u.y)
+          arc.scale.setScalar(2.4)
+          arc.rotation.y=i*Math.PI/2+(reduced?0:age*3)
         }
       }else{
         const frenzy=u.common==='frenzy'

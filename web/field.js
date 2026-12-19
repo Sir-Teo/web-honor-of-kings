@@ -1,3 +1,5 @@
+import {insideFountain} from './fountain.js'
+import {fountains,fountainRadius} from './assets/terrain/fountain.js'
 import {pickupValue} from './roaming.js'
 import {laneCoins} from './lane-coins.js'
 import {doubleDuration,splitElapsed} from './double-motion.js'
@@ -73,7 +75,7 @@ import {landing} from './lu-bu.js'
 import {waveTypes,laneClips,laneAction} from './waves.js'
 import {flashEffects} from './flash-effects.js'
 import {smiteEffects} from './smite-effects.js'
-import {buffEffects,hasBuffSpell} from './buff-effects.js'
+import {buffEffects} from './buff-effects.js'
 import {areaEffects,areaSpells} from './area-effects.js'
 import {healingEffects,pulseVisible} from './healing-effects.js'
 import {healTargets,smitePreview,areaTargets,disruptTarget,executeMarker} from './common.js'
@@ -244,7 +246,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       winterEffects(scene,game).then(draw=>drawWinter=draw),
       game.heroes.some(u=>u.common==='smite')&&smiteEffects(scene,game,camera).then(draw=>drawSmite=draw),
       golemBuffs(scene,game).then(draw=>drawCrystals=draw).catch(console.warn),
-      game.heroes.some(hasBuffSpell)&&buffEffects(scene,game,camera).then(draw=>drawBuffs=draw),
+      buffEffects(scene,game,camera).then(draw=>drawBuffs=draw),
       game.heroes.some(u=>areaSpells.includes(u.common))&&areaEffects(scene,game).then(draw=>drawArea=draw),
       healingEffects(scene,game,camera).then(draw=>drawHealing=draw),
       laneCoins(scene,game).then(draw=>drawCoins=draw),
@@ -439,6 +441,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         ctx.fillText(label,x+icon/2,bottom)
       }
       ctx.restore()
+    }
+    const spring=fountains[1-player.team]
+    if(player.hp&&Math.hypot(player.x-spring.x,player.y-spring.y)<=fountainRadius+5){
+      const [x,y]=screen(spring)
+      ring(x,y,fountainRadius*s,rangeColors.locked,2)
+      if(!incoming){warning('Enemy fountain',threats);threats++}
     }
     for(const d of game.defenses){
       const light=defenseLight(d,t)
@@ -1186,6 +1194,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       if(u===game.input.spectator)ring(x,y,2*s,"#ffe398",2.5)
       const shielded=shieldTotal(u,t)>0||u.veil>0
       if(u===player||shielded&&(!drawShields||!u.hero&&u.kind!=='tower'))ring(x,y,1.65*s,shielded?'#9bfaff':'#eeffa9',2)
+      // Full-health allies crowd the player's badge as the formation arrives.
+      // Restore their bars as they leave, take damage or become selected.
+      if(u.hero&&u!==player&&u.team===player.team&&u.hp===u.max&&u!==selected&&
+        u!==game.input.spectator&&insideFountain(u,u.team)&&insideFountain(player,u.team))continue
       if(u.wild?.small&&u.hp===u.max&&!u.aggro&&!u.returning)continue
       const width=u.boss?Math.max(94,Math.min(160,s*8)):u.wild?(u.wild.small?1.45:2.45)*s:small?1.7*s:barWidth()
       // Clear the Dark Tyrant's crest at the top of the slam windup.
@@ -1520,7 +1532,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           continue
         }
       }
-      if(shot.u.kind==='tower'||shot.u.kind==='base'){
+      if(shot.u.kind==='tower'||shot.u.kind==='base'||shot.u.kind==='fountain'){
         const bolt=shot.u.team===player.team?blueShot:redShot
         if(bolt.naturalWidth){
           const {u,v}=shot

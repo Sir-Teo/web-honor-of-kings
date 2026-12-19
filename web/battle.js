@@ -1,3 +1,4 @@
+import {guardSpeed} from './fountain.js'
 import {practicePanel,updatePracticeDps} from './practice-ui.js'
 import {matchWakeLock} from './display.js'
 import {recastFraction} from './recast.js'
@@ -1150,6 +1151,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     for(const [key,label] of [['smiteSpeed','+30%'],['smiteSlow','−30%']]){
       if(p[key]>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span class="bow ${key}"><img src="assets/skills/common-smite.png" alt="Smite Aura">${label} speed · ${Math.ceil((p[key]-g.time)*10)/10}s</span>`)
     }
+    const respawnBoost=guardSpeed(p,g.time)
+    if(respawnBoost)$('#buffs').insertAdjacentHTML('beforeend',`<span class="bow">Base Guard +${Math.ceil(respawnBoost*100)}% · ${Math.ceil(p.baseGuardUntil-g.time)}s</span>`)
     if(common!=='smite'&&spell.timer&&p[spell.timer]>g.time){
       const left=p[spell.timer]-g.time
       $('#buffs').insertAdjacentHTML('beforeend',`<span class="bow"><img src="assets/skills/common-${common}.png" alt="">${spell.name} ${left<2?Math.ceil(left*10)/10:Math.ceil(left)}s</span>`)

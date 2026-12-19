@@ -14,7 +14,7 @@ export function actorIcon(by,team){
   if(by==='Minions')return team?'notify-soldier-red':'notify-soldier'
   if(by==='Siege minion')return 'notify-cannon-'+color
   if(by==='Tower')return 'notify-tower-'+color
-  if(by==='Crystal')return 'notify-crystal-'+color
+  if(by==='Crystal'||by==='Fountain')return 'notify-crystal-'+color
   if(by==='Vanguard'||by==='Shadow Vanguard')return 'notify-vanguard'
   if(bosses.has(by))return 'notify-'+bosses.get(by)[0]
   if(team===2)return 'notify-wild'
