@@ -13040,5 +13040,21 @@
   "ruin-hd.png": {
     "key": "3f3c67fa0d71e6a5",
     "sha256": "411c41dcffe11c2f75e7f12bca09a99961ebe94bc9c637e52e83f4fb55b2379b"
+  },
+  "Icon_practice_light": {
+    "key": "5131f73e63a0ead8",
+    "sha256": "0178d38be988391faf516dec9ba055e76f3679cf105c387da24eb69d4db07326"
+  },
+  "practice-light.png": {
+    "key": "84afd027d68f7dd8",
+    "sha256": "a5dc04102a6bfbcb5bc90b8965541a53725628264e8fa62e905b3c79c11349ff"
+  },
+  "Icon_practice_Dark": {
+    "key": "a7613de71554208e",
+    "sha256": "f69c1c2d8782c7eb140ff39b41c536643da71e17ff4df285abbe899595dc23cc"
+  },
+  "practice-dark.png": {
+    "key": "99cca8762b2824d9",
+    "sha256": "ce5d66533369c53a7f99131076c06ab345b250ca2e1f2df799b659820f709d7c"
   }
 }

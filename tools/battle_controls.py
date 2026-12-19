@@ -20,6 +20,14 @@ def export_controls():
     export_sprite('kn_Tower','f6af127f64dd5c71','a15e633d5318f446','notify-tower.png')
     export_sprite('Battle_KillNotify_Bg_Mini_Blue','e595883c1755a1e4','4197c5f173bef62a','notify-mini-blue.png')
     export_rank_icons()
+    export_practice()
+
+def export_practice():
+    # The two target-and-arrow sprites are visual matches among the 46px
+    # RGBA streams. Use the pale version on navy and the blue version on gold.
+    export_sprite('Icon_practice_light','5131f73e63a0ead8','84afd027d68f7dd8','practice-light.png')
+    export_sprite('Icon_practice_Dark','a7613de71554208e','99cca8762b2824d9','practice-dark.png')
+
 
 def export_rank_icons():
     # These ten 68x104 streams share dimensions. Match the gold, EXP,
