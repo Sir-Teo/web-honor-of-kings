@@ -1,3 +1,4 @@
+from map_units import export_map_units
 from awards import export_awards
 from lineup_badges import export_badges
 from battle_controls import export_controls
@@ -275,6 +276,7 @@ def export_field():
         file='map-'+name+'.png'
         atlas.crop(rect).save(out/file)
         sources[file]=dict(atlas='MiniMap_Atlas',rect=rect)
+    export_map_units(atlas)
     # UI3D/Battle_Atlas and Battle_Buff_Atlas. The prefab stores four UV pairs per sprite.
     import struct
     for name,key,meta,size,offset in [

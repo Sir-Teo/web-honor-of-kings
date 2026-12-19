@@ -10362,5 +10362,189 @@
   "terrain/44f6f39016ebb8ea.webp": {
     "key": "44f6f39016ebb8ea",
     "sha256": "aeb6ba9d4d7239c3382eb9121b7e389ce6d1139c1016158b554b70cfd3b12a3a"
+  },
+  "MiniMap_Atlas.prefab": {
+    "key": "83b04b8c7160ae2a",
+    "sha256": "5d34167874e0cdc0a217b39fc54c84f9c7a5bb26b9fe3bb32637f5f874978fff"
+  },
+  "map-troop-blue.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "friend",
+    "rect": [
+      174,
+      273,
+      204,
+      303
+    ]
+  },
+  "map-troop-red.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "enemy",
+    "rect": [
+      279,
+      238,
+      309,
+      268
+    ]
+  },
+  "map-ring-green.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Img_Map_GreenLoop",
+    "rect": [
+      716,
+      89,
+      800,
+      173
+    ]
+  },
+  "map-ring-yellow.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Img_Map_YellowLoop",
+    "rect": [
+      860,
+      130,
+      944,
+      214
+    ]
+  },
+  "map-vanguard.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Icon_ZhuZaiXianFeng000",
+    "rect": [
+      65,
+      586,
+      101,
+      622
+    ]
+  },
+  "map-shadow.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Icon_AnYingXianFeng000",
+    "rect": [
+      236,
+      273,
+      272,
+      309
+    ]
+  },
+  "map-tempest.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Icon_FengBaoXianFeng000",
+    "rect": [
+      392,
+      41,
+      428,
+      77
+    ]
+  },
+  "map-portal.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Icon_ChuanSongKou",
+    "rect": [
+      392,
+      0,
+      432,
+      40
+    ]
+  },
+  "map-cannon-blue.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Img_Map_PaoChe_blue",
+    "rect": [
+      0,
+      779,
+      40,
+      819
+    ]
+  },
+  "map-siege-blue.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Img_Map_PaoChe_Strengthen_blue",
+    "rect": [
+      775,
+      41,
+      815,
+      81
+    ]
+  },
+  "map-super-blue.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Img_Map_ChaoJiBing_blue",
+    "rect": [
+      130,
+      692,
+      182,
+      744
+    ]
+  },
+  "map-ring-blue.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Img_Map_BlueLoop",
+    "rect": [
+      45,
+      722,
+      129,
+      806
+    ]
+  },
+  "map-hp-blue.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Img_Map_BlueLoop_Hp",
+    "rect": [
+      422,
+      499,
+      506,
+      583
+    ]
+  },
+  "map-cannon-red.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Img_Map_PaoChe_red",
+    "rect": [
+      775,
+      0,
+      815,
+      40
+    ]
+  },
+  "map-siege-red.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Img_Map_PaoChe_Strengthen_red",
+    "rect": [
+      734,
+      174,
+      774,
+      214
+    ]
+  },
+  "map-super-red.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Img_Map_ChaoJiBing_red",
+    "rect": [
+      507,
+      531,
+      559,
+      583
+    ]
+  },
+  "map-ring-red.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Img_Map_RedLoop",
+    "rect": [
+      816,
+      45,
+      900,
+      129
+    ]
+  },
+  "map-hp-red.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Img_Map_RedLoop_Hp",
+    "rect": [
+      666,
+      453,
+      750,
+      537
+    ]
   }
 }
