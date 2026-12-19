@@ -2,7 +2,7 @@ import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
 
-export async function dianEffects(scene,game){
+export async function dianPools(scene){
   const loader=new T.TextureLoader()
   const [data,trail,glow,ray,ground]=await Promise.all([
     fetch('assets/dian-wei.json').then(r=>r.json()),
@@ -12,6 +12,11 @@ export async function dianEffects(scene,game){
   for(const [name,map] of Object.entries({axe:glow,rush:trail,aura:glow,charge:ray,cleave:trail,swing:trail,fracture:ground,shock:trail,burst:glow})){
     pools[name]=effectPool(scene,data[name],map,{blending:T.AdditiveBlending})
   }
+  return pools
+}
+
+export async function dianEffects(scene,game){
+  const pools=await dianPools(scene)
   function place(name,p,y,yaw,size,opacity){
     const mesh=pools[name].take(opacity)
     mesh.position.set(p.x,y,p.y)

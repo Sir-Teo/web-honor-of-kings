@@ -3,7 +3,7 @@ import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
 import {landing} from './lu-bu.js'
 
-export async function halberdEffects(scene,game){
+export async function halberdPools(scene){
   const loader=new T.TextureLoader()
   const [data,arena,trail,glow,soul]=await Promise.all([
     fetch('assets/lu-bu.json').then(r=>r.json()),
@@ -13,6 +13,11 @@ export async function halberdEffects(scene,game){
   for(const [name,map] of Object.entries({arena,rim:trail,warning:trail,impact:glow,blade:trail,slash:glow,soul,shield:soul,swing:trail})){
     pools[name]=effectPool(scene,data[name],map,name==='arena'?{}:{blending:T.AdditiveBlending})
   }
+  return pools
+}
+
+export async function halberdEffects(scene,game){
+  const pools=await halberdPools(scene)
   function place(name,p,y,yaw,size,opacity){
     const mesh=pools[name].take(opacity)
     mesh.position.set(p.x,y,p.y)

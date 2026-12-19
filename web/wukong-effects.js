@@ -2,7 +2,7 @@ import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
 
-export async function wukongEffects(scene,game){
+export async function wukongPools(scene){
   const loader=new T.TextureLoader()
   const [data,staff,trail,glow,spin,ray]=await Promise.all([
     fetch('assets/wukong.json').then(r=>r.json()),
@@ -12,6 +12,11 @@ export async function wukongEffects(scene,game){
   for(const [name,map] of Object.entries({staff,guard:trail,block:trail,blast:trail,wave:glow,vault:ray,swing:spin})){
     pools[name]=effectPool(scene,data[name],map,name==='staff'?{}:{blending:T.AdditiveBlending})
   }
+  return pools
+}
+
+export async function wukongEffects(scene,game){
+  const pools=await wukongPools(scene)
   function place(name,p,y,yaw,size,height,opacity){
     const mesh=pools[name].take(opacity)
     mesh.position.set(p.x,y,p.y)
