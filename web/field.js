@@ -103,7 +103,7 @@ async function prop(key,skin=key){
 
 export const crystalStart=4.05
 
-export async function field(root,game,report=()=>{},heroReady=()=>{}){
+export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const canvas=root.querySelector('#world'),overlay=root.querySelector('#overlay')
   const ctx=overlay.getContext('2d'),mini=root.querySelector('#mini').getContext('2d')
@@ -274,13 +274,19 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         if(id===129)body.axe=body.getObjectByName('Bip001 Prop1')
         if(id===123||id===129)body.leapRoot=body.getObjectByName('Bip001')
         if(id===114)body.mechHead=Object.values(body.bones).find(b=>b.name==='Bip001 Head')
-        if(id===537){
-          body.legacyClips={}
-          await Promise.all(['Dead','Stun','Idle','Run',...thunderClips,'Spell1','Spell2','Spell2_1','Spell3'].map(async a=>body.legacyClips[a]=await motion('legacy',a)))
-        }
-        if(u.buff){
-          await Promise.all(monsterClips(u).map(async a=>body.clips[a]=await motion(id,a)))
-        }else await Promise.all(['Idle','Run',...attackClips(id),...([129,153].includes(id)?['Run2']:[]),...(id===129?['Spell4']:[]),...(id===153?['Atk5','Spell3_1','Spell3_2']:[]),...(id===114?mechClips:[]),...(id===142?['Spell3_2','Spell3_3']:[]),...(id===110?['Idle_Run','Run_Stop','Spell3_2','Spell3_3','Spell3_4',...movingCasts]:[]),...(id===105?['Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell1_Idle','Spell2_Idle']:[]),...(id===117?['Spell3_1','Spell3_2']:id===123?['Spell3_2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Atk2_Suit','Atk3_Suit','Atk4_Suit','Spell2_1','Spell2_1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===537?thunderRecovery:[]),...(id===538?yingClips:[]),...(id===167?[...cloudClips,'Float','Execute','Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),'Dead','Stun',...[0,1,2].map(i=>action(u.hero,i))].map(async a=>body.clips[a]=await motion(id,a)))
+        const legacy=id===537?['Dead','Stun','Idle','Run',...thunderClips,'Spell1','Spell2','Spell2_1','Spell3']:[]
+        const actions=u.buff?monsterClips(u):['Idle','Run',...attackClips(id),...([129,153].includes(id)?['Run2']:[]),...(id===129?['Spell4']:[]),...(id===153?['Atk5','Spell3_1','Spell3_2']:[]),...(id===114?mechClips:[]),...(id===142?['Spell3_2','Spell3_3']:[]),...(id===110?['Idle_Run','Run_Stop','Spell3_2','Spell3_3','Spell3_4',...movingCasts]:[]),...(id===105?['Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell1_Idle','Spell2_Idle']:[]),...(id===117?['Spell3_1','Spell3_2']:id===123?['Spell3_2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Atk2_Suit','Atk3_Suit','Atk4_Suit','Spell2_1','Spell2_1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===537?thunderRecovery:[]),...(id===538?yingClips:[]),...(id===167?[...cloudClips,'Float','Execute','Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),'Dead','Stun',...[0,1,2].map(i=>action(u.hero,i))]
+        // Count the loaded model, each required track and final scene setup.
+        // Optional idle variations and the card background never gate entry.
+        const total=2+actions.length+legacy.length
+        let done=0
+        const advance=()=>{if(u.hero)heroProgress(id,Math.floor(++done*100/total))}
+        advance()
+        if(legacy.length)body.legacyClips={}
+        await Promise.all([
+          ...legacy.map(async a=>{body.legacyClips[a]=await motion('legacy',a);advance()}),
+          ...actions.map(async a=>{body.clips[a]=await motion(id,a);advance()})
+        ])
         body.scale.multiplyScalar(u===game.sprite?2:u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.wild?1.2:u.buff?1.5:1.25)
         if(id===193){
           body.blades=[body.normal,body.suit].map(vortexBlade)
@@ -320,7 +326,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         }
         lightBody(body,quality)
         models.set(u,body);scene.add(body)
-        if(u.hero)lineup.show(heroReady(id),body,id)
+        if(u.hero)lineup.show(heroProgress(id,100),body,id)
         if(u===game.player&&hasFollowMe(id)&&!reduced.matches){
           motion(id,'FollowMe').then(clip=>{
             registerVariation(body,body.clips.Idle,clip)

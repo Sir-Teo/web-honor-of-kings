@@ -121,9 +121,13 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(signal.aborted)return
       progress.value=percent
       $('.loading p').textContent='Loading battlefield · '+percent+'%'
-    },id=>{
+    },(id,percent)=>{
       if(signal.aborted)return
       const card=$(`.lineup [data-hero="${id}"]`)
+      const bar=card.querySelector('.heroProgress')
+      bar.style.transform='scaleX('+percent/100+')'
+      bar.setAttribute('aria-valuenow',percent)
+      if(percent<100)return
       card.setAttribute('aria-busy','false')
       return card.querySelector('.avatar')
     })

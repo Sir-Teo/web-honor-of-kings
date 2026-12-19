@@ -22,7 +22,7 @@ async function run(){
       await p.evaluate(async id=>{
         const {recordMatch}=await import('./history.js')
         const {Match}=await import('./game.js'),{heroes}=await import('./heroes.js')
-        for(let i=0;i<5;i++){
+        for(let i=0;i<(innerWidth===390?170:5);i++){
           const g=new Match(heroes.find(h=>h.id===id))
           g.winner=0
           recordMatch(g)
@@ -46,7 +46,24 @@ async function run(){
       }else await p.waitForFunction(()=>[...document.querySelectorAll('.lineup .avatar')].every(f=>f.querySelector('canvas')))
       assert.equal(await p.locator('.lineup .bust canvas').count(),0)
       assert.equal(await p.locator('.lineup .proficiency').count(),1)
-      assert.match(await p.getAttribute('.lineup .you .proficiency','aria-label'),/Proficiency 2 · 100 \/ 400/)
+      assert.match(await p.getAttribute('.lineup .you .proficiency','aria-label'),width===390?/Proficiency 5 · 3400 points/:/Proficiency 2 · 100 \/ 400/)
+      const pennant=width===390?'proficiency-loading-max.png':'proficiency-loading.png'
+      assert.ok(await p.locator('.lineup .you .proficiency').evaluate(async(el,file)=>{
+        const image=new Image()
+        image.src='assets/'+file
+        await image.decode()
+        return getComputedStyle(el).backgroundImage.includes(file)&&image.naturalWidth===54&&image.naturalHeight===56
+      },pennant))
+      const bars=await p.locator('.lineup .heroProgress').evaluateAll(list=>list.map(bar=>({
+        value:Number(bar.getAttribute('aria-valuenow')),
+        width:bar.getBoundingClientRect().width/bar.parentElement.clientWidth,
+        player:bar.parentElement.classList.contains('you')
+      })))
+      assert.equal(bars.length,10)
+      for(const bar of bars){
+        assert.ok(bar.player?bar.value>0&&bar.value<100:bar.value===100)
+        assert.ok(Math.abs(bar.width-bar.value/100)<.015)
+      }
       if(touch)assert.ok(await p.evaluate(()=>{
         const loading=document.querySelector('.loading'),stick=document.querySelector('#stick img')
         return Number(getComputedStyle(loading).zIndex)>Number(getComputedStyle(stick).zIndex)
