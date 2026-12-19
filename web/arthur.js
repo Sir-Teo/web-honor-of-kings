@@ -1,3 +1,4 @@
+import {markLaunch} from './control.js'
 import {controlDuration} from './boots.js'
 import {disable} from './rewards.js'
 import {dist,restore} from './kits.js'
@@ -91,7 +92,7 @@ export function castArthur(g,u,i,{aim,target,dash,hit}){
     }
     if(!(e.indomitable>t)){
       disable(g,u,e,t+.5*controlDuration(e,t))
-      e.launchedUntil=t+.5;e.launchDuration=.5
+      markLaunch(e,t,.5)
     }
   }
   for(let n=1;n<=5;n++)g.later(u,n,()=>pulse(center,true,85+20*rank))

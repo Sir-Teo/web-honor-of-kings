@@ -1,3 +1,4 @@
+import {launchPhase} from './control.js'
 import {lightningEffects} from './lightning.js'
 import {updateDefeat} from './golem-death.js'
 import {golemBuffs} from './golem-buffs.js'
@@ -532,7 +533,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   function elevation(u,t){
     if(u.nimbus)return 2*Math.min(1,(t-u.nimbus.start)/u.nimbus.launch)
     if(u.leap)return 2*Math.sin(Math.PI*(t-u.leap.start)/.55)
-    if(u.launchedUntil>t)return 2.2*Math.sin(Math.PI*(u.launchedUntil-t)/(u.launchDuration||.5))
+    if(u.launchedUntil>t)return 2.2*Math.sin(Math.PI*launchPhase(u,t))
     return 0
   }
   const groundDelta=(x,y)=>({x:x/s,y:y/(s*aspect)})

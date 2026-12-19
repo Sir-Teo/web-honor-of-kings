@@ -1,3 +1,4 @@
+import {markLaunch} from './control.js'
 import {dist} from './kits.js'
 import {open,travel} from './nav.js'
 
@@ -33,9 +34,7 @@ function slow(g,e,rate,end){
   if(e.slamSlow>g.time&&e.slamRate>rate)return
   e.slamSlow=end;e.slamRate=rate
 }
-function launch(g,e,duration){
-  if(!(e.indomitable>g.time)&&e.hp){e.launchedUntil=g.time+duration;e.launchDuration=duration}
-}
+
 
 function ram(g,u,{start,v,dash,hit},rank){
   dash(8)
@@ -49,7 +48,7 @@ function ram(g,u,{start,v,dash,hit},rank){
     if(!ground(e))continue
     const x=e.x-start.x,y=e.y-start.y,d=x*v.x+y*v.y
     if(d<0||d>length+1||Math.abs(x*v.y-y*v.x)>2.7)continue
-    if(hit(e,1,.5,0,false,ramDamage(rank,u)+.05*collision(u,e)))launch(g,e,.5)
+    if(hit(e,1,.5,0,false,ramDamage(rank,u)+.05*collision(u,e)))markLaunch(e,g.time,.5)
   }
 }
 
@@ -82,7 +81,7 @@ function tremor(g,u,{v,range,hit,shift},rank){
       const center=dist(e,u)<=3?[.6,.9,1.5][i]*bonus(u):0
       const damage=(i+1)*(tremorDamage(rank,u))+center+(i===2?.1*collision(u,e):0)
       if(!hit(e,1,i===2?1:0,0,false,damage))continue
-      if(i===2)launch(g,e,1)
+      if(i===2)markLaunch(e,g.time,1)
       else slow(g,e,(i+1)*(.15+.075*rank),g.time+1)
     }
     if(i===2)u.tremor=null

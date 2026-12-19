@@ -1,3 +1,4 @@
+import {markLaunch} from './control.js'
 import {controlDuration} from './boots.js'
 import {open} from './nav.js'
 
@@ -50,9 +51,7 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
     const heal=130+(leap?65:26)*rank+.025*extraHealth(u)
     for(const e of targets){
       if(!hit(e,0,leap?1:0,0,false,damage))continue
-      if(leap&&e.hp&&!(e.indomitable>g.time)){
-        e.launchDuration=1;e.launchedUntil=g.time+1
-      }
+      if(leap)markLaunch(e,g.time,1)
       if(u.enchant>g.time&&(!leap||e.hero))restore(g,u,heal)
     }
   }

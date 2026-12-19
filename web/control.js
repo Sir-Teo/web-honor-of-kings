@@ -1,3 +1,19 @@
+import {controlDuration} from './boots.js'
+
+// Apply after resolving the stun. A cleanse on impact cancels the launch,
+// and a shorter follow-up cannot bring a longer launch down early.
+export function markLaunch(u,t,duration){
+  if(!u.hp||u.indomitable>t||!(u.stun>t))return
+  const end=Math.min(u.stun,t+duration*controlDuration(u,t))
+  if(u.launchedUntil>=end)return
+  u.launchDuration=end-t
+  u.launchedUntil=end
+}
+
+export function launchPhase(u,t){
+  return Math.max(0,Math.min(1,1-(u.launchedUntil-t)/(u.launchDuration||.5)))
+}
+
 function breaksControl(u,action){
   return action==='common'&&u.common==='cleanse'||action==='skill'&&u.hero.id===129||
     action==='item'&&(u.activeItem===11311||u.activeItem===1157)

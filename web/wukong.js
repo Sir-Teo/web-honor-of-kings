@@ -1,3 +1,4 @@
+import {markLaunch} from './control.js'
 import {cloudJumps} from './nimbus.js'
 import {open,dashLanding} from './nav.js'
 import {destination} from './lu-bu.js'
@@ -92,7 +93,7 @@ export function castWukong(g,u,i,v,hit){
     g.effect('ring',u,tip,'#ffd263',.5,5).monkey='slam'
     for(const e of g.enemies(u,5)){
       if(!hit(e,1,1,0,false,staffSlam(rank,extra))||!e.hp)continue
-      if(!(e.indomitable>t)){e.launchDuration=1;e.launchedUntil=t+1}
+      markLaunch(e,t,1)
       e.mark={owner:u,until:t+6,left:3,damage:240+120*rank+.65*extra}
     }
     return

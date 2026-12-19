@@ -1,4 +1,4 @@
-import {controlDuration} from './boots.js'
+import {markLaunch} from './control.js'
 import {shape} from './aim.js'
 
 // Prop1 swings forward at frame 12 of the 30 fps Spell1 clip.
@@ -35,8 +35,7 @@ export function castQiao(g,u,i,{v,range,shift,hit}){
       wind.duration=1.5
       for(const e of g.enemies(u,spec.width,center)){
         if(!hit(e,1,1.5,0,false,power)||!e.hp||e.indomitable>g.time)continue
-        e.launchDuration=1.5*controlDuration(e,g.time)
-        e.launchedUntil=g.time+e.launchDuration
+        markLaunch(e,g.time,1.5)
       }
     })
     return

@@ -107,3 +107,12 @@ test('mid-combo Burst Ram redirects the remaining blows and death cancels queued
   assert.equal(e.max-e.hp,5000-hp)
   assert.equal(u.tremor,null)
 })
+
+test('Burst Ram lands when the target can act again with stacked control resistance',()=>{
+  const {g,u,e}=setup()
+  Object.assign(e,{boots:1422,iceArmor:true,rageUntil:2})
+  assert.ok(g.cast(u,0,east))
+  assert.equal(e.stun,.5*.9*.75*.85)
+  assert.equal(e.launchDuration,e.stun)
+  assert.equal(e.launchedUntil,e.stun)
+})

@@ -1,4 +1,4 @@
-import {controlDuration} from './boots.js'
+import {markLaunch} from './control.js'
 import {intercept} from './projectiles.js'
 import {shape} from './aim.js'
 
@@ -32,10 +32,7 @@ export function castKaizer(g,u,i,{start,v,shift,hit,color,restore}){
       const power=(tempestDamage(rank,bonus))*(foes.length===1?1.5:1)
       for(const e of foes){
         if(e.immune>g.time||!hit(e,1,launch?1:0,0,false,power))continue
-        if(launch&&e.hp&&!(e.indomitable>g.time)){
-          e.launchDuration=controlDuration(e,g.time)
-          e.launchedUntil=g.time+e.launchDuration
-        }
+        if(launch)markLaunch(e,g.time,1)
       }
     })
     u.empowered=t+4

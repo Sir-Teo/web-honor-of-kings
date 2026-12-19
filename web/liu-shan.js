@@ -1,3 +1,4 @@
+import {markLaunch} from './control.js'
 import {controlDuration} from './boots.js'
 import {basicHit} from './weapons.js'
 import {clawShape} from './aim.js'
@@ -31,10 +32,7 @@ function impact(g,u,e,i,damage,slow=false,roll){
     if(i<2){
       const duration=structure?1.2:controlDuration(e,t)
       disable(g,u,e,t+duration)
-      if(!structure&&!i){
-        e.launchedUntil=t+duration
-        e.launchDuration=duration
-      }
+      if(!structure&&!i)markLaunch(e,t,1)
     }else if(slow&&!structure){
       e.mechSlow=t+.5
       e.mechRate=mechSlow(u)

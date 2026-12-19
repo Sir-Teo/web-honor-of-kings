@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {controlLock,castLockHint} from '../web/control.js'
+import {controlLock,castLockHint,markLaunch,launchPhase} from '../web/control.js'
 import {actives,useActive} from '../web/active-items.js'
 import {commonSkills,canUseCommon} from '../web/common.js'
 
@@ -49,4 +49,20 @@ test('held casts count the full overlapping control interval and respect escapes
   assert.equal(castLockHint(u,11,'common'),'Moonguard · Locked 0.5s')
   u.hero.id=129
   assert.equal(castLockHint(u,11.5,'skill'),'')
+})
+
+test('an overlapping knock-up respects resistance without inheriting a longer ground stun',()=>{
+  const u={hp:500,boots:1422,stun:4}
+  markLaunch(u,1,1)
+  assert.equal(u.launchedUntil,1.75)
+  assert.equal(launchPhase(u,1.375),.5)
+  markLaunch(u,1.1,.5)
+  assert.equal(u.launchedUntil,1.75)
+  assert.equal(u.launchDuration,.75)
+  assert.equal(launchPhase(u,1.75),1)
+  for(const state of [{stun:0},{hp:0},{indomitable:3}]){
+    const target={hp:500,stun:4,...state}
+    markLaunch(target,1,1)
+    assert.equal(target.launchedUntil,undefined)
+  }
 })

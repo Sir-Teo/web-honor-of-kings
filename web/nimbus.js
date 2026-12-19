@@ -1,3 +1,4 @@
+import {launchPhase} from './control.js'
 import {open} from './nav.js'
 
 export const cloudClips=['Idle_Home','Run1_01','Run1_Jump1','Run1_Jump2','Home_Stop']
@@ -55,7 +56,7 @@ export function cloudPose(u,t,action,clips){
     return {name:'Run1_01',elapsed:travel-from,visible:true}
   }
   if(action==='Stun'&&u.launchedUntil>t){
-    const phase=Math.max(0,1-(u.launchedUntil-t)/(u.launchDuration||.5))
+    const phase=launchPhase(u,t)
     return sample('Float',phase,false)
   }
   if(u.landedAt!=null&&action==='Idle'){
