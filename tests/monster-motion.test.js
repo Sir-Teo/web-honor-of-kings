@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {monsterClips,arriving,monsterPose} from '../web/monster-motion.js'
+import {monsterClips,arriving,monsterPose,monsterContact} from '../web/monster-motion.js'
 import {riverPhase,riverTick} from '../web/river.js'
 import {sideTick} from '../web/portal.js'
 
@@ -11,6 +11,18 @@ const asset=k=>JSON.parse(readFileSync(new URL('../web/assets/'+k+'.json',import
 function clips(u){
   return Object.fromEntries(monsterClips(u).map(k=>[k,asset(u.buff+'-'+k.toLowerCase())]))
 }
+
+test('Mountain Bear alternates swipes and deals damage at peak paw extension',()=>{
+  const u={buff:'bear',hp:1,action:'Atk1',attackAt:32,next:33.35}
+  const motions=clips(u)
+  for(const swing of [0,1,2,3]){
+    u.swing=swing
+    const [name,age,once]=monsterPose(u,monsterContact(u),motions,false)
+    assert.equal(name,swing%2?'Atk2':'Atk1')
+    assert.ok(once)
+    assert.equal(Math.round(age*motions[name].rate),swing%2?9:8)
+  }
+})
 
 test('every monster action has finite samples bound to the matching skeleton',()=>{
   const g=new Match(heroes[0])

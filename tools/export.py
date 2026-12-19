@@ -167,9 +167,9 @@ def mesh(name,key,hero,detail=False,*,golem_effect=False):
     for action,asset in clips.items():
         file=f'{hero}-{action.lower()}.json'
         data=source(file,asset)
-        if action=='Hit' or (hero in ('tyrant','overlord') and action=='Spell2'):
+        if hero=='bear' or action=='Hit' or (hero in ('tyrant','overlord') and action=='Spell2'):
             # Tyrant references an AnimatorController. Overlord and the
-            # camp hit reactions instead reference the clips directly.
+            # bear, and camp hit reactions reference the clips directly.
             from struct import pack
             ref=next(o.path_id for o in UnityPy.load(data).objects if o.type.name=='AnimationClip')
             if hero=='tyrant':

@@ -290,6 +290,9 @@ def export_field():
         ('hatchling','6512f973977c6f00','d722a640a52f9804'),
         ('boar','cc6fbb3d5e2fdab8','f6f4d2c4a439a693'),
         ('piglet','d2367fac00ba4537','3aef7e3d680e214a'),
+        # PVPMonster_BigBear_Low and the ETC2 stream matching the UV seams
+        # of PVPMonster_bear_D_256 (Texture2D 6fb14ffadd5c16b4).
+        ('bear','2531a826575afc98','2c94926abef23c2b'),
         ('firebeak','bfad29b30d15a47e','cfde1e3d3dcabf7f'),
         ('spiketail','e1cd7d8c9376e2e4','49d035fdfbb00c31'),
         ('vanguard','e63fda62f4fe708c','84c1cdeb5653b65d'),

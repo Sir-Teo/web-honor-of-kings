@@ -2,7 +2,7 @@ import {launchPhase} from './control.js'
 // Clip names follow the APK's controller and legacy Animation bindings.
 const swings={
   azure:['Atk1','Atk2','Atk3'],crimson:['Atk1','Atk2','Atk3'],
-  cheetah:['Atk1','Atk3'],cub:['Atk1','Atk3'],
+  cheetah:['Atk1','Atk3'],cub:['Atk1','Atk3'],bear:['Atk1','Atk2'],
   overlord:['Atk1','Atk3'],tyrant:['Atk1','Atk2'],storm:['Atk1','Atk2']
 }
 
@@ -12,7 +12,7 @@ const contact={
   overlord:[10/46,15/56],tyrant:[9/51,9/51],storm:[12/47,13/47],
   azure:[9/46,9/46,16/71],crimson:[9/46,9/46,16/71],
   cheetah:[9/46,9/46],cub:[9/46,9/46],lizard:[9/46],hatchling:[9/46],
-  spiketail:[11/46],boar:[8/37],piglet:[8/37],firebeak:[9/37]
+  spiketail:[11/46],boar:[8/37],piglet:[8/37],firebeak:[9/37],bear:[8/46,9/46]
 }
 export function monsterContact(u){
   const frames=contact[u.buff]
@@ -25,7 +25,7 @@ export function monsterClips(u){
   const actions=swings[u.buff]||['Atk1']
   return ['Idle','Born',u.buff==='tyrant'?'Leave':'Dead',...actions,
     ...(['azure','crimson'].includes(u.buff)?['Float']:[]),
-    ...(['cheetah','cub','lizard','hatchling'].includes(u.buff)?['Hit']:[]),
+    ...(['cheetah','cub','lizard','hatchling','bear'].includes(u.buff)?['Hit']:[]),
     ...(u.boss?['Spell1','Spell2']:['Run','Stun'])]
 }
 

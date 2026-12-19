@@ -233,6 +233,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       const run=new Set(Run.tracks.map(track=>track.join()))
       registerVariation(body,{tracks:Stun.tracks.filter(track=>run.has(track.join()))},Float)
     }
+    if(id==='bear'){
+      // The swipes and fall key 32 channels absent from the resting pose.
+      const {Idle,Atk1,Atk2,Dead}=body.clips
+      for(const clip of [Atk1,Atk2,Dead])registerVariation(body,Idle,clip)
+    }
     body.scale.multiplyScalar(u===game.sprite?2:u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.wild?1.2:u.buff?1.5:1.25)
     if(id===193){
       body.blades=[body.normal,body.suit].map(vortexBlade)

@@ -14833,5 +14833,49 @@
   "tower-hit/lod4": {
     "key": "d1ecd4bf23de10a8",
     "sha256": "f00db4aa89834c13b3ab8d59ccfdd431e28987c33c0383258181847a6dc9b548"
+  },
+  "bear-rig": {
+    "key": "5c5dc8a18e8dd58d",
+    "sha256": "ef7e7a99b4030051e2d8c333969db29f3c8fad0f294d201b6ed7d47778414f8f"
+  },
+  "bear.json": {
+    "key": "2531a826575afc98",
+    "sha256": "656e2f402055a6648df71a7a06e2fbfe02ef9cd3c3b68f1168b36d6134466f3d"
+  },
+  "bear-idle.json": {
+    "key": "1f4c4936ad5fdb17",
+    "sha256": "aee6afc01f905b8f0d88e1a48abda893dc2a95519a84846b47641c0ef39672cf"
+  },
+  "bear-run.json": {
+    "key": "0b94ad80b984e67f",
+    "sha256": "888036be101d9dee89ffa40e7152c88433972883c459a1c6fb37592802ffd3b3"
+  },
+  "bear-atk1.json": {
+    "key": "e7d65802556cfc6d",
+    "sha256": "b6a9434a18e64c72ec23e21117cb56f2e039eadb67679f4f02ac8671f4f3c911"
+  },
+  "bear-atk2.json": {
+    "key": "ba0d073e68580426",
+    "sha256": "cd18579f24148ab95296216083d7b4d88aca8233a7298909a77b1734ac877e28"
+  },
+  "bear-stun.json": {
+    "key": "47c307f0f53c0cfd",
+    "sha256": "a6d40cf85056673ba8ce72b86e787d02a739f69e2e40c01735c5b28a06fadf88"
+  },
+  "bear-dead.json": {
+    "key": "ffa7004f4d452eaa",
+    "sha256": "4e93c9c10c0c0fce999bbd6f92bb2fe702e3490dc6208e63140b4fd72bc7a73b"
+  },
+  "bear-born.json": {
+    "key": "2fd5de889d9df2f1",
+    "sha256": "4a2316ec59a85fadf71fa2426eae4f057a8503393085222be439cd49ec94ba50"
+  },
+  "bear-hit.json": {
+    "key": "be018f646cb7a140",
+    "sha256": "76328f4e134997dfd842a2891ac68c0bfc8a8a2118633cb750f34f657982812b"
+  },
+  "bear-body.png": {
+    "key": "2c94926abef23c2b",
+    "sha256": "61a46922b1bee4fd21ce21af8f18d5454db16b2dae84d72984e0807287f2722b"
   }
 }

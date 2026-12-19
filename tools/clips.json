@@ -532,6 +532,16 @@
     "Dead": "bbbbd83789407b6b",
     "Stun": "859509a0b7667c7d"
   },
+  "bear": {
+    "Idle": "1f4c4936ad5fdb17",
+    "Run": "0b94ad80b984e67f",
+    "Atk1": "e7d65802556cfc6d",
+    "Atk2": "ba0d073e68580426",
+    "Stun": "47c307f0f53c0cfd",
+    "Dead": "ffa7004f4d452eaa",
+    "Born": "2fd5de889d9df2f1",
+    "Hit": "be018f646cb7a140"
+  },
   "cheetah": {
     "Idle": "2b75fe12190585db",
     "Run": "afbe35989d7a2766",
