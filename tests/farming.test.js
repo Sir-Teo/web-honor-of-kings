@@ -1,0 +1,103 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {heroes} from '../web/heroes.js'
+import {Match} from '../web/game.js'
+import {waveReward} from '../web/farming.js'
+import {monsterReward} from '../web/hunting.js'
+
+const mid={x:50,y:50}
+function group(n){
+  const g=new Match(heroes[0])
+  const team=g.heroes.slice(0,5)
+  for(const h of team.slice(0,n))Object.assign(h,mid,{gold:0})
+  const creep=()=>g.add(1,'minion',mid,10,0,1)
+  return {g,team,creep}
+}
+
+test('each early side lane spawns two enhanced ranged minions on both sides',()=>{
+  const {g}=group(1)
+  g.time=10
+  g.spawnWave()
+  const first=g.units.filter(u=>u.kind==='minion')
+  for(const side of [0,1]){
+    const wave=first.filter(u=>u.team===side)
+    assert.equal(wave.length,9)
+    for(const m of wave){
+      const melee=m.skin.startsWith('warrior')
+      const {gold,xp,bonus}=m.reward
+      assert.deepEqual([gold,xp,bonus],melee?[42,65,undefined]:
+        [[35,73,'xp'],[42,56,undefined],[49,40,'gold']][m.lane])
+    }
+  }
+  g.time=240
+  g.spawnWave()
+  const second=g.units.filter(u=>u.kind==='minion'&&!first.includes(u))
+  assert.equal(second.length,18)
+  assert.ok(second.every(m=>!m.reward.bonus))
+  assert.equal(second.filter(m=>m.reward.gold===74).length,6)
+  const farm=first.find(m=>m.team&&m.reward.bonus==='gold')
+  g.hurt(g.player,farm,1e6)
+  assert.equal(g.player.gold,73)
+  assert.equal(g.player.xp,40)
+})
+
+test('gold growth starts at one minute, stops at ten and never changes a Vanguard',()=>{
+  const gold=t=>waveReward('warrior',0,t).gold
+  assert.equal(gold(59),42)
+  assert.ok(gold(90)>gold(59))
+  assert.equal(gold(600),58)
+  assert.equal(gold(1200),58)
+  assert.equal(waveReward('super',2,600).gold,105)
+  assert.equal(waveReward('cannon',2,600).gold,91)
+  assert.equal(waveReward('vanguard',0,800).gold,120)
+})
+
+test('one to five allies share base rewards, only the last hitter gets the extra gold',()=>{
+  for(const [n,rate] of [[1,100],[2,80],[3,55],[4,43],[5,37]]){
+    const {g,team,creep}=group(n)
+    const m=creep()
+    m.reward={gold:100,xp:100}
+    g.hurt(team[0],m,1e4)
+    team.forEach((h,i)=>{
+      assert.equal(h.gold,i<n?rate+(i?0:50):300)
+      assert.equal(h.xp,i<n?rate:0)
+    })
+    assert.equal(g.fx.find(f=>f.kind==='gold').lastHit,true)
+  }
+})
+
+test('tower kills pay nearby living allies only, without last-hit gold',()=>{
+  const {g,team,creep}=group(3)
+  team[1].hp=0
+  team[2].x+=17
+  g.hurt(g.defenses[0],creep(),1000)
+  assert.equal(team[0].gold,42)
+  assert.equal(team[0].xp,65)
+  assert.equal(team[1].gold+team[2].gold,0)
+  assert.equal(g.fx.find(f=>f.kind==='gold').lastHit,false)
+})
+
+test('roaming and early jungle gear protect lane income, including a support last hit',()=>{
+  const {g,team:[p,r,j],creep}=group(3)
+  r.roam={aura:'Guardian',tier:2}
+  j.jungle={tier:1}
+  g.hurt(r,creep(),1e4)
+  assert.deepEqual([p.gold,r.gold,j.gold],[63,10,0])
+  assert.deepEqual([p.xp,r.xp,j.xp],[65,16,0])
+  g.hurt(j,creep(),1e4)
+  assert.deepEqual([p.gold,r.gold,j.gold],[126,20,31])
+  assert.equal(g.roaming[0].drops.length,0)
+  p.x=80
+  g.hurt(g.defenses[0],creep(),1e4)
+  assert.equal(g.roaming[0].drops.length,1)
+})
+
+test('camp sharing honors range, last hits and roam income independently of lane proximity',()=>{
+  const {g,team:[p,a,r,b]}=group(4)
+  a.x+=7
+  b.x+=7.1
+  r.roam={tier:1}
+  assert.equal(monsterReward(g,p,mid,150,100),130)
+  assert.deepEqual([p.gold,a.gold,r.gold,b.gold],[130,80,38,0])
+  assert.deepEqual([p.xp,a.xp,r.xp,b.xp],[80,80,25,0])
+})

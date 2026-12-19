@@ -44,7 +44,7 @@ test('sweep hits minions once, splits bonus gold across teammates and stops at a
     assert.equal(ally.hp,1000)
     assert.equal(d.flight,null)
     assert.equal(d.step,team?3:5)
-    g.heroes.forEach((h,i)=>assert.equal(h.gold,gold[i]+(h.team===team?14.4:0)))
+    g.heroes.forEach((h,i)=>assert.equal(h.gold,gold[i]+(h.team===team?58*1.5/5:0)))
   }
 })
 

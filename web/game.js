@@ -52,7 +52,8 @@ import {advanceHalberd,basicRecovery} from './lu-bu.js'
 import {iceShield,iceDamage,chill,frostPenalty} from './zhaojun.js'
 import {firstWave,waveInterval,deployWave,provokeWave,laneTarget,windup,releaseShot} from './waves.js'
 import {sampleEconomy} from './economy.js'
-import {roamTeam,roamTick,roamShare,dropGold,botRoam} from './roaming.js'
+import {rewardMinion} from './farming.js'
+import {roamTeam,roamTick,botRoam} from './roaming.js'
 import {monsterReward,shareHunt,startHunt,huntTick} from './hunting.js'
 import {recordDefeat} from './announcements.js'
 import {advanceNimbus,endRecall,rideNimbus,advanceLeap,advanceStaff,blockSkill,castWukong,staffAttack} from './wukong.js'
@@ -784,22 +785,11 @@ export class Match{
         m.siegeSlow=this.time+3;m.siegeSpeed=1-.3*(4-v.tier)
       }
     }
-    if(u.flight&&v.kind==='minion'){
-      const team=this.heroes.filter(h=>h.team===u.team)
-      for(const h of team)h.gold+=48*1.5/team.length
-      return
-    }
-    if(v.kind==='minion')dropGold(this,u,v)
-    for(const a of this.heroes)if(a.team===u.team&&(a===u||v.kind==='tower'||dist(v,a)<17)){
-      if(v.kind==='minion'&&!a.hp&&a!==u)continue
-      const earlyJungle=v.kind==='minion'&&a.jungle&&a.jungle.tier<3&&this.time<240
-      if(earlyJungle&&a!==u)continue
-      if(a===this.player)this.cue(a,v.kind==='tower'?'large':'gold')
-      const share=earlyJungle?.5:v.kind==='minion'&&a.roam?roamShare(this.time):1
-      const reward=Math.round((v.kind==='tower'?120:v.kind==='minion'&&a===u?72:48)*share)
-      a.gold+=reward
-      if(a===this.player&&v.kind==='minion')this.effect('gold',v,v,'#ffdf79',1.2,1,'+'+reward+'g')
-      a.xp+=Math.round(65*share)
+    if(v.kind==='minion')return rewardMinion(this,u,v)
+    if(v.kind==='tower')for(const a of this.heroes)if(a.team===u.team){
+      if(a===this.player)this.cue(a,'large')
+      a.gold+=120
+      a.xp+=65
     }
   }
   attack(u,v){

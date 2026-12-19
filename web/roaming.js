@@ -22,8 +22,7 @@ export function roamCooldown(g,u){
 export function dropGold(g,killer,v){
   const team=killer.team
   if(!g.roaming[team]||!g.heroes.some(h=>h.team===team&&h.roam?.aura))return
-  if(g.heroes.some(h=>h.team===team&&!h.roam&&(h===killer||h.hp&&dist(h,v)<17)))return
-  g.roaming[team].drops.push({x:v.x,y:v.y,until:g.time+30})
+  g.roaming[team].drops.push({x:v.x,y:v.y,start:g.time,until:g.time+30})
 }
 
 function collectGold(g,team,side){

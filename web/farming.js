@@ -1,0 +1,63 @@
+import {dist} from './kits.js'
+import {dropGold,roamShare} from './roaming.js'
+
+// Base rewards before the last hit. Fix them when the wave spawns so a
+// surviving early caster keeps the lane bonus displayed over its health.
+const casters=[[35,73,'xp'],[42,56],[49,40,'gold']]
+const rewards={
+  warrior:[42,65],archer:[35,40],wizard:[35,40],ballista:[65,90],
+  cannon:[65,90],super:[75,110],siege:[75,110]
+}
+export function waveReward(type,lane,time){
+  if(type==='vanguard')return {gold:120,xp:195}
+  const early=time<240&&(type==='archer'||type==='wizard')
+  const [gold,xp,bonus]=early?casters[lane]:rewards[type]
+  // Nineteen growth steps from the first minute through ten minutes.
+  const steps=Math.max(0,Math.min(19,Math.floor(time/30)-1))
+  return {gold:Math.floor(gold*(95+2*steps)/95),xp,bonus}
+}
+
+const fractions=[0,1,.8,.55,.43,.37]
+const earlyJungle=(u,t)=>u.jungle?.tier<3&&t<240
+
+// Nearby ordinary earners share the base. The last hit adds half the
+// unsplit base. Roam income and early jungle compensation are separate.
+export function recipients(g,killer,target,lane){
+  const eligible=g.heroes.filter(h=>h.team===killer.team&&
+    (h===killer||h.hp&&(lane?dist(h,target)<17:dist(h,target)<=7)))
+  const regular=eligible.filter(h=>!h.roam&&!(lane&&earlyJungle(h,g.time)))
+  const base=fractions[regular.length]
+  const transfer=killer.hero&&regular.length&&!regular.includes(killer)
+  return eligible.map(hero=>{
+    const last=hero===killer
+    if(lane&&earlyJungle(hero,g.time))return {hero,gold:last ? .75 : 0,xp:last ? .5 : 0}
+    if(hero.roam){
+      const xp=roamShare(g.time)
+      return {hero,gold:xp*(!lane||last&&!transfer?1.5:1),xp}
+    }
+    // Divide a support's last hit among the ordinary earners.
+    const bonus=transfer ? .5/regular.length : last ? .5 : 0
+    return {hero,gold:base+bonus,xp:base}
+  })
+}
+
+export function rewardMinion(g,killer,m){
+  const reward=m.reward||waveReward(m.vanguard?'vanguard':'warrior',m.lane,g.time)
+  if(killer.flight){
+    const team=g.heroes.filter(h=>h.team===killer.team)
+    for(const h of team)h.gold+=reward.gold*1.5/team.length
+    return
+  }
+  const shares=recipients(g,killer,m,true)
+  if(!shares.some(s=>!s.hero.roam&&s.gold))dropGold(g,killer,m)
+  for(const {hero,gold,xp} of shares){
+    if(!gold)continue
+    const earned=Math.floor(reward.gold*gold)
+    hero.gold+=earned
+    hero.xp+=Math.round(reward.xp*xp)
+    if(hero!==g.player)continue
+    g.cue(hero,'gold')
+    const fx=g.effect('gold',m,m,'#ffdf79',1.2,1,'+'+earned+'g')
+    fx.lastHit=hero===killer
+  }
+}

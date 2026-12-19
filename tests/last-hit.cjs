@@ -15,6 +15,7 @@ async function run(){
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await p.evaluate(async()=>{
+        const {waveReward}=await import('./farming.js')
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         const atlas=await (await fetch('./assets/bars.json')).json()
         const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage
@@ -30,7 +31,7 @@ async function run(){
             window.game=this;this.bot=this.defend=()=>{};this.wave=Infinity
             Object.assign(this.player,{x:50,y:50})
             window.creep=this.add(1,'minion',{x:52.8,y:50},460,10,2)
-            creep.skin='wizard1'
+            creep.skin='wizard1';creep.lane=2;creep.reward=waveReward('wizard',2,10)
           }
           tick.call(this,dt)
         }
@@ -54,7 +55,7 @@ async function run(){
       await p.waitForSelector('#lastHit.empowered')
       if(hasTouch)await press('#lastHit')
       else await p.keyboard.press('z')
-      await p.waitForFunction(()=>!creep.hp&&game.fx.some(f=>f.text==='+72g'))
+      await p.waitForFunction(()=>!creep.hp&&game.fx.some(f=>f.text==='+73g'&&f.lastHit))
       await p.waitForSelector('#lastHit:not(.empowered)')
       assert.deepEqual(errors,[])
       console.log(width,height,'White bar, toggling, last hit and gold OK')
