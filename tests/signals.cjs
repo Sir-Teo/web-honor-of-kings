@@ -10,8 +10,15 @@ async function run(){
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
       p.setDefaultTimeout(7500)
       const press=sel=>hasTouch?p.tap(sel):p.click(sel)
+      await p.route('**/field.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('renderer.render(scene,camera)',
+          'renderer.render(scene,camera);window.actor=models.get(player);if(actor.last==="FollowMe")window.sawGesture=true')
+        await route.fulfill({response,body})
+      })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
+      await press('.roster button:has-text("'+(width===320||width===1280?'Ying':'Wuyan')+'")')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         Match.prototype.tick=function(dt){
@@ -23,6 +30,7 @@ async function run(){
       })
       await press('.confirm button')
       await p.waitForSelector('#score b')
+      await p.waitForFunction(()=>window.actor?.clips.FollowMe)
       if(hasTouch)await press('#expandMap')
       else await p.keyboard.press('m')
       await p.waitForSelector('#signalMap canvas')
@@ -43,6 +51,12 @@ async function run(){
       await p.waitForSelector('#signalMap',{state:'hidden'})
       const call=await p.evaluate(()=>({...game.call,responders:null}))
       assert.equal(call.type,'gather')
+      await p.waitForFunction(()=>window.sawGesture)
+      if(!hasTouch){
+        await p.keyboard.down('w')
+        await p.waitForFunction(()=>actor.last!=='FollowMe'&&game.player.moving)
+        await p.keyboard.up('w')
+      }
       assert.ok(Math.abs(call.x-50)<1&&Math.abs(call.y-50)<1)
       await p.waitForFunction(()=>game.time>game.call.ready)
       if(!hasTouch){

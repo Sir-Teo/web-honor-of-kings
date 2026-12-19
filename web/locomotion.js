@@ -122,3 +122,25 @@ export function travelPose(u,m,action,t,reduced){
   if(action==='Run'&&!u.recall&&((id===153&&u.fadeSpeed>t)||(id===129&&u.rush>t)))
     return {name:'Run2'}
 }
+
+// Visual only. Never queue a late gesture after a cast, recall or camera pan.
+export const hasFollowMe=id=>id===117||id===538
+export function signalPose(g,model,action,reduced){
+  const {player,call,time}=g
+  if(!call||call.type!=='gather')return
+  const age=time-call.at
+  if(age<0||age>2)return
+  const clip=model.clips.FollowMe
+  if(model.signalAt!==call.at){
+    model.signalAt=call.at
+    model.following=age<.15
+  }
+  if(reduced||action!=='Idle'||!player.hp||player.moving||player.recall||
+    player.stun>time||player.moonUntil>time||g.portal.channel?.u===player){
+    model.following=false
+  }
+  if(!model.following||!clip)return
+  const left=duration(clip)-age
+  if(left<=0)return
+  return {name:'FollowMe',elapsed:age,baseTime:time,weight:Math.min(1,age/.1,left/.14)}
+}

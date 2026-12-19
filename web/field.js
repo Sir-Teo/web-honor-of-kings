@@ -24,7 +24,7 @@ import {cloudClips,cloudPose} from './nimbus.js'
 import {devaraPose,thunderRecovery} from './devara-motion.js'
 import {swingPose} from './attack-motion.js'
 import {yingClips,yingPose} from './ying-motion.js'
-import {glideAction,groundRun,runSeconds,travelPose,restClips} from './locomotion.js'
+import {signalPose,hasFollowMe,glideAction,groundRun,runSeconds,travelPose,restClips} from './locomotion.js'
 import {divineEffects} from './divine-effects.js'
 import {rangedEffects} from './ranged-effects.js'
 import {rangedHeight} from './ranged.js'
@@ -303,6 +303,12 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         lightBody(body,quality)
         models.set(u,body);scene.add(body)
         if(u.hero)lineup.show(heroReady(id),body,id)
+        if(u===game.player&&hasFollowMe(id)&&!reduced.matches){
+          motion(id,'FollowMe').then(clip=>{
+            registerVariation(body,body.clips.Idle,clip)
+            body.clips.FollowMe=clip
+          }).catch(console.warn)
+        }
         // Optional variations never hold up entry to a match.
         if(u.hero&&!reduced.matches)for(const base of ['Idle','Run']){
           for(const key of restClips(id,base))motion(id,key).then(clip=>{
@@ -676,9 +682,10 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
             a=glideAction(m,a,t)
           }
           const travel=travelPose(u,m,a,t,reduced.matches)
-          const pose=m.nimbus?cloudPose(u,t,a,m.clips):
+          const gesture=u===player&&hasFollowMe(u.hero.id)&&signalPose(game,m,a,reduced.matches)
+          const pose=gesture||(m.nimbus?cloudPose(u,t,a,m.clips):
             m.legacyClips?devaraPose(u,m,a,t,legacy):
-            u.hero?.id===538?travel??yingPose(u,m,a,t):castPose(u,m,a,t)??travel
+            u.hero?.id===538?travel??yingPose(u,m,a,t):castPose(u,m,a,t)??travel)
           if(m.nimbus)m.nimbus.visible=!!pose?.visible
           if(pose){
             a=pose.name

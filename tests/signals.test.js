@@ -97,3 +97,33 @@ test('Objective calls prioritize live bosses while explicit signals stay at the 
   assert.equal(g.call.x,boss.x+1)
   assert.equal(g.call.type,'retreat')
 })
+
+test('Assemble gestures never reserve a cast or resume after interruption',async()=>{
+  const {hasFollowMe,signalPose}=await import('../web/locomotion.js')
+  const {readFileSync}=await import('node:fs')
+  for(const hero of heroes.filter(h=>hasFollowMe(h.id))){
+    const g=new Match(hero),u=g.player
+    const clip=JSON.parse(readFileSync('web/assets/'+hero.id+'-followme.json'))
+    const m={clips:{FollowMe:clip}}
+    const pose=(action='Idle',reduced=false)=>signalPose(g,m,action,reduced)
+    assert.equal(sendSignal(g,'gather',u),true)
+    g.time=.1
+    assert.equal(pose().name,'FollowMe')
+    assert.equal(pose().weight,1)
+    assert.equal(u.busy,0)
+    assert.equal(pose('Run'),undefined)
+    assert.equal(pose(),undefined)
+    g.time=2
+    sendSignal(g,'gather',u)
+    assert.equal(pose('Atk1'),undefined)
+    assert.equal(pose(),undefined)
+    g.time=4
+    sendSignal(g,'gather',u)
+    assert.equal(pose('Idle',true),undefined)
+    g.time=6
+    sendSignal(g,'gather',u)
+    assert.ok(pose())
+    g.time+=clip.rows.length/clip.rate
+    assert.equal(pose(),undefined)
+  }
+})
