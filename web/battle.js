@@ -154,6 +154,14 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const overlay=$('#overlay')
   const precision=precisionControl(g,view,$('#attack'),wheel)
   const panField=cameraDrag(overlay,g,view)
+  let steering=null
+  function endSteering(){
+    if(!steering)return
+    const {id,active}=steering
+    steering=null
+    if(active)g.input.move={x:0,y:0}
+    if(overlay.hasPointerCapture(id))overlay.releasePointerCapture(id)
+  }
   const cameraMode=$('#cameraMode')
   function setFreeCamera(on){
     const origin=view.cameraCenter()
@@ -211,6 +219,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     cancel.hidden=true;cancel.classList.remove('active')
   }
   function clear(keepRoute=false){
+    endSteering()
     precision.clear()
     stopAim()
     panField.release()
@@ -460,7 +469,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(e.button===2){
         if(el.id!=='overlay')return
         const {x,y}=view.aim(e.clientX,e.clientY)
-        g.order({x:p.x+x,y:p.y+y},e.shiftKey||e.ctrlKey?null:view.pickEnemy(e.clientX,e.clientY),e.shiftKey,e.ctrlKey)
+        const target=e.shiftKey||e.ctrlKey?null:view.pickEnemy(e.clientX,e.clientY)
+        g.order({x:p.x+x,y:p.y+y},target,e.shiftKey,e.ctrlKey)
+        if(p.hp&&!target&&!e.shiftKey&&!e.ctrlKey){
+          steering={id:e.pointerId,x:e.clientX,y:e.clientY,active:false}
+          overlay.setPointerCapture(e.pointerId)
+        }
         return
       }
       if(e.button!==0||aimOwner!=null)return
@@ -482,9 +496,20 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     el.onlostpointercapture=e=>{precision.lost(e);attackPointers.delete(e.pointerId)}
   }
   for(const event of ['pointerup','pointercancel','lostpointercapture'])
-    overlay.addEventListener(event,panField.release,{signal})
+    overlay.addEventListener(event,e=>{
+      panField.release(e)
+      if(steering?.id===e.pointerId)endSteering()
+    },{signal})
   overlay.onpointermove=e=>{
     if(panField.move(e))return
+    if(steering?.id===e.pointerId){
+      if(!(e.buttons&2))endSteering()
+      else if(!steering.active&&Math.hypot(e.clientX-steering.x,e.clientY-steering.y)>=8){
+        steering.active=true
+        g.input.order=null
+        p.route=null
+      }
+    }
     if(e.pointerType==='mouse')mouseAim=[e.clientX,e.clientY]
   }
   $('#overlay').onpointerleave=()=>{mouseAim=null;g.input.hover=null}
@@ -685,7 +710,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(k==='escape'&&!picker.hidden){picker.hidden=true;return}
     if(k==='escape'&&g.portal.channel?.u===p){cancelPortal(g,p);return}
     if(k==='escape'){if(aimOwner!=null)stopAim();else options();return}
-    if(['w','a','s','d'].includes(k))layout(true)
+    if(['w','a','s','d'].includes(k)){endSteering();layout(true)}
     held.add(k)
     if(k===' ')pendingAttack='basic'
     if(settings.advanced&&(k==='z'||k==='c'))pendingAttack=k==='z'?'minion':'tower'
@@ -693,6 +718,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(!summonPanel.hidden&&['4','5','6'].includes(k))laneButtons[Number(k)-4].click()
     if(k==='l'&&settings.portraits)portraits.cycle()
     if(k==='x'){
+      endSteering()
       for(const key of [' ','z','c'])held.delete(key)
       attackPointers.clear();pendingAttack=null
       precision.clear();g.stopAttacks();stopAim()
@@ -812,6 +838,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const elapsed=Math.min(.16,(now-last)/1000)
     acc+=elapsed;last=now
     if(joystick==null)g.input.move=unit(axis('d','a'),axis('s','w'))
+    if(steering&&(!p.hp||g.input.move.x||g.input.move.y))endSteering()
+    if(steering?.active){
+      const direction=cursor()
+      if(direction?.distance>.45)g.input.move={x:direction.x,y:direction.y}
+    }
     g.input.beamAim=p.beam>g.time&&desktop()?cursor():null
     g.input.hover=desktop()&&mouseAim?view.pickEnemy(...mouseAim):null
     const special=settings.advanced&&(held.has('z')?'minion':held.has('c')?'tower':null)
