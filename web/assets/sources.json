@@ -14757,5 +14757,9 @@
     "key": "34440ac0a65d631f",
     "sha256": "6b224bf73b4295bf9f521dcb68304f4dff820bd7a807ee8678bff3d0588fe3e5",
     "match": "substitute"
+  },
+  "terrain/brush.js": {
+    "key": "d4926a1e86cda453",
+    "sha256": "d08a8febd6c4956fb981f535cc01fec503c6adfba076158808b3feb9ee1c54f5"
   }
 }

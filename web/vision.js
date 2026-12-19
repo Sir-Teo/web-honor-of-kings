@@ -1,25 +1,32 @@
 import {insideFountain} from './fountain.js'
 import {doubleDuration} from './double-motion.js'
-import {side,spans} from './assets/terrain/brush.js'
+import {width,origin,step,spans,edges} from './assets/terrain/brush.js'
 
-const grass=new Uint8Array(side*side)
+// Map 100 browser units onto the 111 m scene. The package stores four
+// triangles per square, in +Z, +X, -Z, -X order. World Z runs up the map.
+const scale=1110/step,offset=-origin/step
+const grass=new Uint8Array(width*width*4)
 for(const [id,start,end] of spans)grass.fill(id,start,end)
 export function brush(p){
-  if(p.x<0||p.x>=100||p.y<0||p.y>=100)return 0
-  return grass[Math.floor(p.y*side/100)*side+Math.floor(p.x*side/100)]
+  if(!(p.x>=0&&p.x<100&&p.y>=0&&p.y<100))return 0
+  const x=offset+(p.x-50)*scale,z=offset+(50-p.y)*scale
+  const col=Math.floor(x),row=Math.floor(z)
+  const dx=x-col-.5,dz=z-row-.5
+  const sector=Math.abs(dz)>=Math.abs(dx)?(dz>=0?0:2):(dx>=0?1:3)
+  return grass[(row*width+col)*4+sector]
 }
-// Measure against the same cells used by concealment. A diagonal gap
-// counts only when the warning radius actually reaches its corner.
+
+// The hull of a concave patch includes exposed ground. Test the actual
+// outer segments, in half-cell coordinates, including diagonal cuts.
+const edgeDistance=(.45*scale*2)**2
 export function brushEdge(p){
   const patch=brush(p)
   if(!patch)return false
-  const x=p.x*side/100,y=p.y*side/100,r=.45*side/100
-  for(let row=Math.floor(y-r);row<=y+r;row++){
-    for(let col=Math.floor(x-r);col<=x+r;col++){
-      if(col>=0&&col<side&&row>=0&&row<side&&grass[row*side+col]===patch)continue
-      const dx=Math.max(col-x,0,x-col-1),dy=Math.max(row-y,0,y-row-1)
-      if(dx*dx+dy*dy<=r*r)return true
-    }
+  const x=2*(offset+(p.x-50)*scale),z=2*(offset+(50-p.y)*scale)
+  for(const [ax,az,bx,bz] of edges[patch]){
+    const dx=bx-ax,dz=bz-az
+    const t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)))
+    if((x-ax-t*dx)**2+(z-az-t*dz)**2<=edgeDistance)return true
   }
   return false
 }

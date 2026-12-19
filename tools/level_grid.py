@@ -1,0 +1,106 @@
+"""Read the PVP_16 vision grid and check it against the per-brush cell records."""
+from collections import Counter
+from itertools import groupby
+import json
+import re
+from struct import unpack_from
+
+import numpy as np
+from scipy.spatial import ConvexHull
+
+from catalog import metadata
+from export import out, source
+
+
+def integer(data, position, field):
+    # Serialized primitive fields have a V tag and a length-prefixed decimal value.
+    tag = field.encode()
+    tag += bytes(-len(tag) % 4)
+    start = data.index(tag, position)
+    offset = data.index(b'V\0\0\0', start) + 4
+    end = offset + unpack_from('<I', data, offset)[0]
+    return int(data[offset+4:end])
+
+
+def vectors(data, position, field):
+    start = data.index(field.encode(), position)
+    count = data.index(b'Size', start) + 4
+    size = int(data[count+4:count + unpack_from('<I', data, count)[0]])
+    entry = data.index(b'item', count) - 8
+    points = []
+    for _ in range(size):
+        assert data[entry+8:entry+12] == b'item'
+        points.append(tuple(integer(data, entry, key) for key in ('x', 'y')))
+        entry += unpack_from('<I', data, entry)[0]
+    return points
+
+
+# Each metre square is split at its centre. The four stored indices point
+# towards +Z, +X, -Z and -X. Only this ordering matches all 36 hulls.
+corners = ((0, 2), (2, 2), (2, 0), (0, 0))
+
+
+def outline(cells, origin, step, expected):
+    # Integer half-cell coordinates avoid cracks along shared diagonals.
+    edges = Counter()
+    for column, row in cells:
+        x, sector = divmod(column, 4)
+        points = [(x*2+dx, row*2+dy) for dx, dy in
+                  ((1, 1), corners[sector], corners[(sector+1) % 4])]
+        for a, b in zip(points, points[1:]+points[:1]):
+            edges[tuple(sorted((a, b)))] += 1
+    assert max(edges.values()) == 2
+    boundary = [edge for edge, count in edges.items() if count == 1]
+    points = np.array(sorted({p for edge in boundary for p in edge})) * (step//2) + origin
+    hull = points[ConvexHull(points).vertices]
+    assert set(map(tuple, hull)) == set(expected)
+    return [a+b for a, b in sorted(boundary)]
+
+
+def export_brush():
+    blob = source('terrain/brush.js', 'd4926a1e86cda453')
+    row, = (r for r in metadata(blob) if r[:2] == (49, 'PVP_16_Design'))
+    data = blob[row[3]:row[3]+row[4]]
+    offset = data.index(b'FOLevelGridNew\0') + 24
+    width, height, dx, dz, ox, oz, layers, sectors, length = unpack_from('<9i', data, offset)
+    assert (width, height, dx, dz, ox, oz) == (113, 113, 1000, 1000, -56475, -56475)
+    assert (layers, sectors, length) == (1, 4, width*height*4)
+    grid = np.frombuffer(data, np.uint8, length, offset+36).reshape(height, width*4)
+    grass = {integer(data, m.start(), 'ViewBlockId') for m in re.finditer(b'ViewBlockId\0', data)
+             if integer(data, m.start(), 'BlockType') == 1}
+    assert len(grass) == 36
+    edges = {}
+    for record in re.finditer(rb'Assets\.Scripts\.GameSystem\.SerializeGrassCellIndex\x00', data):
+        k = record.start()
+        patch = integer(data, k, 'blockId')
+        assert patch in grass and patch not in edges
+        cells = vectors(data, k, 'cellOriPosArr')
+        assert len(set(cells)) == len(cells)
+        assert set(cells) == {(x, y) for y, x in np.argwhere(grid == patch)}
+        # The independently packed grass bit mask must select the same triangles.
+        start = data.index(b'Data\x04\0\0\0', data.index(b'vData', k)) + 8
+        length = unpack_from('<I', data, start)[0] - 4
+        bits = np.unpackbits(np.frombuffer(data, np.uint8, length, start+4))
+        stride = integer(data, k, 'rowCellNum')
+        x0 = integer(data, k, 'xCellIdx')
+        y0 = integer(data, k, 'yGridMin')
+        assert set(cells) == {(x0 + i % stride, y0 + i // stride) for i in np.flatnonzero(bits)}
+        edges[patch] = outline(cells, ox, dx, vectors(data, k, 'convexVertexArr'))
+
+    assert set(edges) == grass
+    spans = []
+    offset = 0
+    for patch, values in groupby(grid.ravel().tolist()):
+        end = offset + len(list(values))
+        if patch in grass:
+            spans.append([patch, offset, end])
+        offset = end
+    triangles = sum(end-start for _, start, end in spans)
+    assert triangles == 1911
+    dest = out/'terrain'/'brush.js'
+    dest.parent.mkdir(exist_ok=True)
+    dest.write_text(
+        f'export const width={width},origin={ox},step={dx}\n'
+        'export const spans='+json.dumps(spans, separators=(',', ':'))+'\n'
+        'export const edges='+json.dumps(edges, sort_keys=True, separators=(',', ':'))+'\n')
+    print(len(edges), 'brush regions,', triangles, 'triangles')
