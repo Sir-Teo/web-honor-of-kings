@@ -1,5 +1,12 @@
 // Used by flight, target leading and defensive movement.
 export const rocketSpeed=34,rocketRadius=1.5,sunRadius=2
+export const rocketBlast=3,sunBlast=4
+export const recoilRange=4
+export function cannonPush(g,start,dx,dy,e){
+  const x=e.x-start.x,y=e.y-start.y
+  return x*dx+y*dy>=0&&Math.abs(x*dy-y*dx)<=rocketRadius&&
+    !(e.indomitable>g.time||e.invulnerable>g.time)
+}
 export const oakSpeed=32,daggerSpeed=30,fireSpeed=31,cinderSpeed=23
 
 // Sweep a projectile segment against unit hit circles, including unseen enemies.

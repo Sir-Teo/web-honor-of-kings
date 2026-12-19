@@ -3,7 +3,7 @@ import {tempestBonus} from './item-effects.js'
 import {bladeSpeed,curtainSpeed} from './weapons.js'
 import {rangedShot} from './ranged.js'
 import {afterglow} from './aim.js'
-import {intercept,sunRadius} from './projectiles.js'
+import {intercept,sunRadius,sunBlast} from './projectiles.js'
 import {dist} from './kits.js'
 
 export const afterglowDamage=(rank,bonus)=>480+96*rank+1.1*bonus
@@ -90,8 +90,8 @@ export function advanceSun(g,arrow,dt){
   }
   const stun=.75+2.75*Math.min(1,(arrow.travel+distance)/50)
   g.cue(u===g.player?u:first,'169-sun')
-  g.effect('ring',first,first,gold,.44,4).solar='sun'
-  for(const e of g.enemies(u,4,first)){
+  g.effect('ring',first,first,gold,.44,sunBlast).solar='sun'
+  for(const e of g.enemies(u,sunBlast,first)){
     if(hit(e,0,e===first?stun:0,0,false,damage))slow(g,e,.3+.15*rank,1)
   }
   return false

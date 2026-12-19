@@ -2,7 +2,7 @@ import {swingRelease} from './attack-motion.js'
 import {controlDuration} from './boots.js'
 import {basicHit} from './weapons.js'
 import {travel} from './nav.js'
-import {intercept,rocketSpeed,rocketRadius} from './projectiles.js'
+import {intercept,rocketSpeed,rocketRadius,rocketBlast,cannonPush,recoilRange} from './projectiles.js'
 import {blockSkill} from './wukong.js'
 
 export const grenadeDamage=(rank,bonus)=>520+104*rank+1.2*bonus
@@ -48,7 +48,7 @@ export function suppress(g,u){
 function explode(g,b){
   const {u,center,hit,damage,rank,kind,color}=b
   const grenade=kind==='grenade',rocket=kind==='rocket'
-  const radius=grenade?3.5:3
+  const radius=grenade?3.5:rocket?rocketBlast:3
   if(grenade)g.scout(u,center,radius,2)
   const ring=g.effect('ring',center,center,color,.4,radius)
   if(rocket)ring.cannon=true
@@ -86,9 +86,8 @@ export function castLuban(g,u,i,{start,v,range,shift,hit,color}){
   if(!i){
     mark(g,{...shot,kind:'grenade',damage:grenadeDamage(rank,bonus)},shift(start,v,range),.3)
   }else if(i===1){
-    for(const e of enemies(g,u,start,4)){
-      const x=e.x-start.x,y=e.y-start.y
-      if(x*dx+y*dy<0||Math.abs(x*dy-y*dx)>1.5||e.indomitable>g.time||e.invulnerable>g.time)continue
+    for(const e of enemies(g,u,start,recoilRange)){
+      if(!cannonPush(g,start,dx,dy,e))continue
       if(!blockSkill(g,e))travel(e,{x:dx,y:dy},4)
     }
     g.rockets.push({...shot,...start,release:g.time,kind:'rocket',damage:rocketDamage(rank,bonus)})
