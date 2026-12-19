@@ -182,7 +182,7 @@ export function pauseMenu(dialog,g,desktop,{resume,again,leave,changed}){
     <section class="abilityList">${skillList(g,desktop)}</section>
     <dl hidden>${stats(g)}</dl>
     <section class="settings liveSettings" hidden>
-      <small>Changes apply immediately and carry over to future matches.</small>
+      <small>Changes apply immediately.</small>
       <div class="concede">
         <div><b>Surrender</b><small id="voteHelp">${wait?'Available in '+time(wait):g.vote?'Vote in progress':'Four votes end the match in defeat.'}</small></div>
         <button id="startVote" aria-describedby="voteHelp" ${wait||g.vote?'disabled':''}>Start vote</button>

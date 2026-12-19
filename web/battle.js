@@ -1,3 +1,4 @@
+import {matchWakeLock} from './display.js'
 import {recastFraction} from './recast.js'
 import {maxRank,maxLevel} from './skill-order.js'
 import {matchKeys,actionKey,castMode,chargedSkill} from './match-keys.js'
@@ -96,6 +97,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     ${loading(g)}`
   let view,raf,paused=true,last=performance.now(),acc=0,mapOwner,joystick,pendingAttack,aimOwner,mouseAim
   const attackPointers=new Map(),held=new Set(),skills=[...root.querySelectorAll('.spell')]
+  const awake=matchWakeLock(navigator.wakeLock)
+  signal.addEventListener('abort',awake.stop,{once:true})
   const updateScore=scoreDisplay($('#score'),g)
   const announce=announcement($('#announcement'),g)
   let recallAudio
@@ -161,6 +164,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   $('.loading').remove();paused=false;last=performance.now()
   g.onVoice=speaker(pick.id,settings)
   function startPlaying(){
+    if(settings.keepAwake&&!document.hidden)awake.start()
     if(!started){
       started=true
       g.onVoice('start')
@@ -300,15 +304,21 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     dialog.querySelector('button').onclick=resume
     dialog.showModal()
   }
+  function pauseMatch(){
+    paused=true
+    awake.stop()
+    clear()
+    stopSounds()
+  }
   function showScores(){
-    paused=true;clear();stopSounds()
+    pauseMatch()
     scoreboard(dialog,g,{copyGear,resume,again,heroes:()=>quit(),home:()=>quit(home)})
   }
   function again(){
     quit(()=>start(root,dialog,pick,leave,common,pool,home,botSpells,g.difficulty,botLoadouts))
   }
   function options(){
-    paused=true;clear();stopSounds()
+    pauseMatch()
     pauseMenu(dialog,g,desktop(),{resume,again,leave:()=>quit(),changed:name=>{
       if(name==='sound'){soundEnabled(settings.sound);unlock()}
       if(name==='autoAttack')g.input.autoStopped=false
@@ -350,7 +360,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(!paused&&suggestion&&purchase(p,suggestion.i))refreshShop()
   }
   function shop(){
-    paused=true;clear();stopSounds()
+    pauseMatch()
     equipment(dialog,settings,{player:p,time:g.time,onSave:save,onClose:()=>{refreshShop();resume()}})
   }
   dialog.addEventListener('cancel',e=>{e.preventDefault();resume()},{signal})
@@ -836,9 +846,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   function finish(now){
     recordMatch(g)
-    paused=true
-    clear()
-    stopSounds()
+    pauseMatch()
     if(dialog.open)dialog.close()
     if(!view.canFinish||matchMedia('(prefers-reduced-motion: reduce)').matches)return results()
     endingAt=now

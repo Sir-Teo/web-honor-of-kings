@@ -8,7 +8,7 @@ import {equipment} from './shop.js'
 import {art} from './heroes.js'
 
 const key='hok.preferences'
-export const settings={difficulty:'Standard',favorites:[],quality:'standard',shadows:true,target:'default',chase:'off',stickMode:'fixed',keyboard:'qwerty',panSpeed:'normal',skillWheel:'normal',dashAim:'target',skillRadius:110,aimByHero:{},castByHero:{},quickCast:false,clickCast:false,edgeCancel:false,followSkills:false,autoAttack:false,preciseAttack:false,advanced:true,lastHitHints:true,portraits:true,edgeAlerts:true,visionRange:false,sound:true,voices:true,numbers:true,auto:true,order:-1,orders:{},builds:{},spells:{},arcana:{},loadouts:{}}
+export const settings={difficulty:'Standard',favorites:[],quality:'standard',keepAwake:false,shadows:true,target:'default',chase:'off',stickMode:'fixed',keyboard:'qwerty',panSpeed:'normal',skillWheel:'normal',dashAim:'target',skillRadius:110,aimByHero:{},castByHero:{},quickCast:false,clickCast:false,edgeCancel:false,followSkills:false,autoAttack:false,preciseAttack:false,advanced:true,lastHitHints:true,portraits:true,edgeAlerts:true,visionRange:false,sound:true,voices:true,numbers:true,auto:true,order:-1,orders:{},builds:{},spells:{},arcana:{},loadouts:{}}
 try{
   const saved=JSON.parse(localStorage.getItem(key))
   for(const k of Object.keys(settings)){

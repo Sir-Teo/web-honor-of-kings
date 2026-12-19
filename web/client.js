@@ -1,3 +1,4 @@
+import {syncFullscreen} from './display.js'
 import {thunderSound} from './impact-audio.js'
 import {heroTotals} from './history.js'
 import {emblem} from './proficiency.js'
@@ -39,6 +40,7 @@ dialog.addEventListener('toggle',({target})=>{
 
 let pick=heroes[0]
 for(const event of ['pointerdown','pointerup','keydown'])document.addEventListener(event,unlock,true)
+document.addEventListener('fullscreenchange',syncFullscreen)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSounds()})
 document.addEventListener('click',e=>{
   const b=e.target.closest('button')

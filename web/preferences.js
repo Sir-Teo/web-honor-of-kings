@@ -1,5 +1,9 @@
+import {displayControls} from './display.js'
+
 // Shared by the lobby form and the live match settings panel.
 export const matchFields=`
+      <label><span>Fullscreen<small class="fullStatus" role="status">Applies immediately to this tab</small></span><input class="fullToggle" aria-label="Fullscreen" type="checkbox"></label>
+      <label>Keep screen awake in battle<input name="keepAwake" type="checkbox"></label>
       <label>Target priority<select name="target">
         <option value="default">Prefer heroes</option><option value="near">Nearest</option><option value="weak">Lowest HP %</option><option value="absolute">Lowest HP</option>
       </select></label>
@@ -45,7 +49,8 @@ export const matchFields=`
 `
 
 export function fillPreferences(panel,settings){
-  const fields=panel.querySelectorAll(':is(input,select):not(.wheelSettings *)')
+  displayControls(panel)
+  const fields=panel.querySelectorAll(':is(input,select)[name]:not(.wheelSettings *)')
   for(const el of fields)el[el.type==='checkbox'?'checked':'value']=settings[el.name]
   for(const el of fields){
     const other=castAlternative(el.name)
