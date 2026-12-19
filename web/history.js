@@ -166,9 +166,25 @@ export function draftFromReport(report){
   const assignment=report.player.hero
   const pick=catalog.get(assignment.id)
   const bots=report.heroes.filter(u=>u!==report.player)
-  const priority=bots.map(u=>catalog.get(u.hero.id))
-  if(!pick||new Set([pick,...priority]).size!==10||priority.includes(undefined))return null
-  const pool=[...priority,...heroes.filter(h=>!priority.includes(h))]
+  const selected=bots.map(u=>catalog.get(u.hero.id))
+  if(!pick||new Set([pick,...selected]).size!==10||selected.includes(undefined))return null
+  const priority=selected.map((h,i)=>assigned(h,bots[i].hero.lane))
+  // A swapped bot might have moved to the bench before the match. Restore
+  // the catalog's lane counts so changing the player still leaves two teams.
+  const available=heroes.map(h=>h.lane)
+  for(const h of priority){
+    const index=available.indexOf(h.lane)
+    if(index<0)return null
+    available.splice(index,1)
+  }
+  const bench=heroes.filter(h=>!selected.includes(h))
+  const extras=[]
+  for(const h of bench){
+    const index=available.indexOf(h.lane)
+    if(index<0)extras.push(h)
+    else available.splice(index,1)
+  }
+  const pool=[...priority,...bench.map(h=>extras.includes(h)?assigned(h,available.shift()):h)]
   // Older reports can lack lane information. Offer the shortcut only when
   // the draft reproduces both teams, including spawn order and assignments.
   const teams=matchTeams(assignment,pool)

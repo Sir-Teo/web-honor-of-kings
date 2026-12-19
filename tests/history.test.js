@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {assigned,positions} from '../web/lanes.js'
-import {heroes,draftPool} from '../web/heroes.js'
+import {heroes,draftPool,swapBotLanes,replaceBot,matchTeams} from '../web/heroes.js'
 import {wealth,mvp} from '../web/match-ui.js'
 import {draftFromReport,snapshot,restoreReport,recordMatch,recent,limit,sessionOnly} from '../web/history.js'
 import {items,indexOf,purchase,sell,spentSanctuary} from '../web/equipment.js'
@@ -230,4 +230,24 @@ test('each proficiency emblem starts at its cumulative threshold',async()=>{
     if(index)assert.equal(proficiency(total-1).tier,index)
   }
   assert.equal(proficiency(3500).tier,5)
+})
+
+test('reuse teams restores lane swaps even after a substitute puts a swapped bot on the bench',()=>{
+  const pick=heroes[0]
+  let pool=swapBotLanes(pick,heroes,1,'Mid Lane','Jungle')
+  pool=swapBotLanes(pick,pool,0,'Roaming','Farm Lane')
+  const used=new Set(matchTeams(pick,pool).flat().map(h=>h.id))
+  const sub=pool.find(h=>h.lane==='Mid Lane'&&!used.has(h.id))
+  pool=replaceBot(pick,pool,1,'Mid Lane',sub.id)
+  const g=new Match(pick,{},null,pool)
+  g.winner=0
+  const setup=draftFromReport(restoreReport(snapshot(g)))
+  const next=new Match(setup.assignment,{},null,setup.pool,setup.botSpells)
+  const slots=m=>m.heroes.map(u=>[u.hero.id,u.hero.lane,u.team,u.spawn,u.common])
+  assert.deepEqual(slots(next),slots(g))
+  assert.deepEqual(setup.pool.map(h=>h.lane).sort(),heroes.map(h=>h.lane).sort())
+  for(const hero of heroes)for(const [lane] of positions){
+    const draft=matchTeams(assigned(hero,lane),setup.pool)
+    assert.equal(new Set(draft.flat().map(h=>h.id)).size,10)
+  }
 })

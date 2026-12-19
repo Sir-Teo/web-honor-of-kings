@@ -71,6 +71,19 @@ export function replaceBot(pick,pool,team,lane,id){
   return pool.map(h=>h===current?next:h===next?current:h)
 }
 
+// Keep slot order and the number of choices in each lane stable. A bot can
+// play outside its recommended lane without editing the shared hero catalog.
+export function swapBotLanes(pick,pool,team,from,to){
+  const side=matchTeams(pick,pool)[team]
+  const a=side?.find(h=>h.lane===from),b=side?.find(h=>h.lane===to)
+  if(!a||!b||a===b||a.id===pick.id||b.id===pick.id)return pool
+  const place=(hero,lane)=>{
+    const original=heroes.find(h=>h.id===hero.id)
+    return original.lane===lane?original:{...original,lane}
+  }
+  return pool.map(h=>h===a?place(b,from):h===b?place(a,to):h)
+}
+
 // Keep the circular minimap icons separate from the taller loading portraits.
 export function cardArt(h){
   if(h.id===110||h.id===537)return './assets/'+h.id+'-card.png'
