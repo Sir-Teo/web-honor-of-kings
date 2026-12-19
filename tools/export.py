@@ -162,7 +162,13 @@ def mesh(name,key,hero,detail=False,*,golem_effect=False):
     clips={} if detail else json.loads(Path('tools/clips.json').read_text())[str(hero)]
     for action,asset in clips.items():
         file=f'{hero}-{action.lower()}.json'
-        clip=decode(source(file,asset),nodes)
+        data=source(file,asset)
+        if action=='Hit':
+            # Verify that the rig explicitly references this reaction.
+            from struct import pack
+            ref=next(o.path_id for o in UnityPy.load(data).objects if o.type.name=='AnimationClip')
+            assert pack('<q',ref) in prefab
+        clip=decode(data,nodes)
         (out/file).write_text(json.dumps(clip,separators=(',',':'),allow_nan=False))
     (out/name).write_text(json.dumps(dict(nodes=nodes,parts=parts),separators=(',',':')))
 
