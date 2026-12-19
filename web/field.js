@@ -1238,7 +1238,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       const bossHeight=u===game.storm?7.1:u.buff==='tyrant'&&u.dark?7.5:6.4
       // Float tips the golem's crest above its resting silhouette.
       const lift=renderer&&!u.hero&&u.launchedUntil>t?elevation(u,t)*(tilt+(u.kind==='golem'?.64:0))*s:0
-      const barY=y-lift-(u.boss?bossHeight:u.shadowVanguard?(u.flight?5.7:4.6):u.vanguard?3.3:u.sideObjective?3.25:u.wild?(u.wild.small?1.25:2.25):small?(u.siege||u.super?2.1:1.4):u.buff?3.2:u.hero?2.55:4.15)*s-8
+      const barY=y-lift-(u.boss?bossHeight:u.shadowVanguard?(u.flight?5.7:4.6):u.vanguard?3.3:u===game.sprite?2:u.sideObjective?3.25:u.wild?(u.wild.small?1.25:2.25):small?(u.siege||u.super?2.1:1.4):u.buff?3.2:u.hero?2.55:4.15)*s-8
       if(u.hero){
         // Keep the ground marker in place while the health bar follows the leap.
         const root=(u.halberd||u.dianMotion&&u.action==='Spell3')&&models.get(u)?.leapRoot
