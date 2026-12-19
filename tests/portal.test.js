@@ -1,3 +1,4 @@
+import {sendSignal,activeCall,trackCall,liveCall} from '../web/signals.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
@@ -100,6 +101,7 @@ test('a bot can rotate to defend a tower in another lane',()=>{
 function defender(){
   const {g,p,tower}=unlocked(),bot=g.heroes.find(h=>!h.team&&h.lane!==2&&h!==p)
   Object.assign(p,p.spawn)
+  for(const ally of g.heroes)if(!ally.team&&ally!==bot&&ally!==p)Object.assign(ally,{x:10,y:50})
   Object.assign(bot,{x:12,y:6})
   portalTick(g)
   return {g,tower,bot,enemy:g.heroes[5]}
@@ -140,4 +142,44 @@ test('portal decisions respect vision at both ends and the channel deadline',()=
   g.concealed=v=>v===near
   g.time=g.sprite.deadUntil-3
   assert.equal(botPortal(g,bot),false)
+})
+
+test('a remote defender answers a tower ping and stays assigned through arrival',()=>{
+  const {g,tower,bot}=defender()
+  assert.ok(sendSignal(g,'auto',tower))
+  assert.ok(activeCall(g,bot))
+  for(let i=0;i<180&&!bot.portalRotation;i++){
+    if(!g.portal.channel)Match.prototype.bot.call(g,bot,1/30)
+    g.tick(1/30)
+  }
+  assert.equal(bot.x,tower.x)
+  assert.ok(activeCall(g,bot))
+})
+
+test('losing the circle cancels the remote order even if the portal frees up',()=>{
+  const {g,tower,bot}=defender()
+  sendSignal(g,'auto',tower)
+  assert.ok(activeCall(g,bot))
+  Object.assign(g.player,g.sprite.spawn)
+  portalTick(g);trackCall(g)
+  Object.assign(g.player,g.player.spawn)
+  portalTick(g);trackCall(g)
+  assert.ok(!activeCall(g,bot))
+})
+
+test('side objective calls follow visible movement and end permanently in fog',()=>{
+  for(const key of ['sprite','falcon']){
+    const g=match(),unit=g[key],bot=g.heroes[1]
+    g.time=61;g.tick(.01)
+    Object.assign(bot,unit.spawn)
+    assert.ok(sendSignal(g,'auto',unit))
+    assert.equal(g.call.label,'Attack '+unit.wild.name)
+    assert.ok(activeCall(g,bot))
+    unit.x+=2;trackCall(g)
+    assert.equal(g.call.x,unit.x)
+    Object.assign(bot,bot.spawn)
+    trackCall(g)
+    Object.assign(bot,unit.spawn)
+    assert.equal(liveCall(g),false)
+  }
 })

@@ -1,3 +1,4 @@
+import {portalReach} from './portal.js'
 import {bossName,nextPit,rallyWindow} from './river.js'
 import {laneNames} from './shadow.js'
 import {dist} from './kits.js'
@@ -10,7 +11,8 @@ export const commands=[
 // Resolve public objectives before testing nearby visible hero markers.
 function mapObjective(g,point){
   let closest,gap=5
-  for(const u of [...g.defenses,...g.bosses]){
+  for(const u of [...g.defenses,...g.bosses,g.sprite,g.falcon]){
+    if(u.sideObjective&&(!u.hp||g.concealed(u,g.player.team)))continue
     const pit=u.boss&&nextPit(g,u)
     if(!u.hp&&!(pit&&pit.seconds<=rallyWindow))continue
     const d=dist(pit?u.spawn:u,point)
@@ -20,6 +22,7 @@ function mapObjective(g,point){
 }
 
 function objectiveName(u){
+  if(u.sideObjective)return u.wild.name
   if(u.boss)return bossName(u)
   if(u.kind==='base')return 'crystal'
   return laneNames[u.lane]+' Lane '+['','high ground','inner','outer'][u.tier]+' tower'
@@ -45,7 +48,7 @@ export function mapSignal(g,point){
     return {objective,pit,type:'gather',label:'Assemble · '+pit.name+' in '+pit.seconds+'s'}
   }
   const defend=objective.team===g.player.team
-  const locked=!defend&&!objective.boss&&g.locked(objective)
+  const locked=!defend&&!objective.boss&&!objective.sideObjective&&g.locked(objective)
   const label=(locked?'Protected · ':defend?'Defend ':'Attack ')+objectiveName(objective)
   return {objective,type:defend?'gather':'attack',locked,label}
 }
@@ -88,6 +91,15 @@ export function sendSignal(g,type,point){
   const cost=u=>dist(u,call)-(objective?.boss&&u.common==='smite'&&u.commonReady<=call.until?10:0)
   allies.sort((a,b)=>cost(a)-cost(b))
   call.responders=new Map(allies.slice(0,fallback?4:2).map(u=>[u,u.life]))
+  if(objective?.kind==='tower'&&objective.team===g.player.team&&allies.length<2&&g.portal.open){
+    const helper=g.heroes.filter(u=>u!==g.player&&u.team===objective.team&&u.lane!==objective.lane&&
+      !call.responders.has(u)&&portalReach(g,u))
+      .sort((a,b)=>dist(a,g.sprite.spawn)-dist(b,g.sprite.spawn))[0]
+    if(helper){
+      call.portalHelper=helper
+      call.responders.set(helper,helper.life)
+    }
+  }
   g.call=call
   g.notice(call.label||command[1]+'!')
   return true
@@ -97,6 +109,7 @@ export function liveCall(g){
   const c=g.call
   if(!c||g.time>=c.until)return false
   if(c.heroTarget)return c.heroTarget.hp>0&&c.heroTarget.life===c.life&&!g.concealed(c.heroTarget,g.player.team)
+  if(c.objective?.sideObjective&&g.concealed(c.objective,g.player.team))return false
   if(c.spawnAt)return nextPit(g,c.objective)?.at===c.spawnAt
   return !c.objective||c.objective.hp>0&&c.objective.life===c.life
 }
@@ -105,10 +118,18 @@ export function liveCall(g){
 // Losing vision ends pursuit permanently, even if the enemy reappears.
 export function trackCall(g){
   const c=g.call
-  if(!c?.heroTarget||g.time>=c.until)return
+  if(!c||g.time>=c.until)return
+  // Stop a remote responder from walking across the map if it loses the portal.
+  const helper=c.portalHelper
+  if(helper&&!helper.portalRotation&&g.portal.channel?.u!==helper&&!portalReach(g,helper)){
+    c.responders.delete(helper)
+    c.portalHelper=null
+  }
+  const marker=c.heroTarget||(c.objective?.sideObjective&&c.objective)
+  if(!marker)return
   if(!liveCall(g)){c.until=g.time;return}
-  c.x=c.heroTarget.x
-  c.y=c.heroTarget.y
+  c.x=marker.x
+  c.y=marker.y
 }
 
 export function activeCall(g,u){
