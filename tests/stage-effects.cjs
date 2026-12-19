@@ -28,7 +28,7 @@ async function main(){
             const visible=model.children.filter(m=>m.isMesh&&!m.isSkinnedMesh&&m.visible).map(m=>m.name)
             const arena=model.getObjectByName('1231_LvBu_Mid004')
             if(arena?.visible)visible.push(arena.name)
-            for(const trail of ['daoguang_01','daoguang_05'])if(model.getObjectByName(trail)?.visible)visible.push(trail)
+            for(const part of ['daoguang_01','daoguang_05','qiu_an'])if(model.getObjectByName(part)?.visible)visible.push(part)
             if(model.shields?.visible)visible.push(model.shields.children[0].name)
             if(model.getObjectByName('Burning Sun Arrow')?.visible)visible.push('Burning Sun Arrow')
             window.splitModel=model.getObjectByName('Split double')
@@ -88,6 +88,7 @@ async function main(){
           else await p.keyboard.press('qer'[i])
           await p.waitForFunction(([i,mesh])=>stageState.slot===i&&stageState.visible.includes(mesh),[i,mesh])
           if(process.env.CAPTURE)await p.screenshot({path:'.work/stage-'+[width,id,i].join('-')+'.jpg'})
+          if(id===123)assert.equal(await p.evaluate(()=>stageState.visible.includes('qiu_an')),i===1)
           if(id===123)assert.equal(await p.evaluate(()=>stageState.visible.filter(n=>n.startsWith('daoguang_0')).length),i===0?2:0)
           if(id===110&&i===2)assert.ok(await p.evaluate(name=>stageState.visible.includes(name),pinwheel.name))
           if(id===167){

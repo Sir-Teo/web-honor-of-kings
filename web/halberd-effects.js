@@ -3,19 +3,27 @@ import {motion} from './models.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
+import {soulMaps,soulShield} from './soul-shield.js'
 import {halberdTrails} from './halberd-trails.js'
 import {landing,slashContact} from './lu-bu.js'
 
 export async function halberdPools(scene){
   const loader=new T.TextureLoader()
-  const [[data,maps],clip,arena,trail,glow,soul]=await Promise.all([
-    fetch('assets/lu-bu.json').then(r=>r.json()).then(async data=>
-      [data,await Promise.all(data.trails.layers.map(layer=>loader.loadAsync('assets/'+layer.texture)))]),
-    motion('halberds','rise'),
+  async function assets(){
+    const data=await fetch('assets/lu-bu.json').then(r=>r.json())
+    const [trails,shield]=await Promise.all([
+      Promise.all(data.trails.layers.map(layer=>loader.loadAsync('assets/'+layer.texture))),
+      soulMaps(loader,data.souls)
+    ])
+    return {data,trails,shield}
+  }
+  const [{data,trails,shield},clip,arena,trail,glow,soul]=await Promise.all([
+    assets(),motion('halberds','rise'),
     ...['halberds','arthur-trail','ember','soul-blast'].map(k=>loader.loadAsync('assets/'+k+'.png'))
   ])
-  const pools={arena:arenaPool(scene,data.arena,arena,clip),trails:halberdTrails(scene,data,maps)}
-  for(const [name,map] of Object.entries({rim:trail,warning:trail,impact:glow,blade:trail,slash:glow,soul,shield:soul,swing:trail})){
+  const pools={arena:arenaPool(scene,data.arena,arena,clip),trails:halberdTrails(scene,data,trails),
+    shield:soulShield(scene,data,shield)}
+  for(const [name,map] of Object.entries({rim:trail,warning:trail,impact:glow,blade:trail,slash:glow,soul,swing:trail})){
     pools[name]=effectPool(scene,data[name],map,{blending:T.AdditiveBlending})
   }
   return pools
@@ -35,8 +43,7 @@ export async function halberdEffects(scene,game){
     for(const u of game.heroes){
       if(u.hero.id!==123||!u.hp)continue
       if(u.shield>0&&u.soulUntil===u.shieldUntil&&u.shieldUntil>t&&!hidden.has(u)&&visible(u)){
-        const shield=place('shield',u,1.25,t*3,6.8,.3+.32*u.shield/u.soulSize)
-        if(u.halberd)models.get(u)?.leapRoot?.getWorldPosition(shield.position)
+        pools.shield.draw(t-u.soulUntil+5,u,u.halberd&&models.get(u)?.leapRoot,reduced)
       }
       if(u.halberdSlash&&!hidden.has(u)&&visible(u)){
         const slash=u.halberdSlash

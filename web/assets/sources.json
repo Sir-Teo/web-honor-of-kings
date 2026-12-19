@@ -4883,6 +4883,49 @@
     "sha256": "e50e595943973663d6ca68bcf56c2fdab6e2c571f9c44b5edd68c14c8acf7190",
     "match": "visual"
   },
+  "lu-bu/souls/prefab": {
+    "key": "510b56d5a33b08d8",
+    "sha256": "f0bdabf6fc4c168b63049cdaac1b373b2177601a429792d483829bdb90511303"
+  },
+  "lu-bu/souls/qiu_an/material": {
+    "key": "0536ab1fb780342a",
+    "sha256": "e722f71723722628e600b475da56d4a94f3fe9212bd111b20d6736e3cd683480"
+  },
+  "lu-bu/souls/qiu_an/_MainTex": {
+    "key": "bdb2a9044f84cecf",
+    "sha256": "f637228105534c1dc0b73e827aa7ef48694d33b021d26ae86b9c7c5b3955669b"
+  },
+  "halberd-qiu_an_MainTex.png": {
+    "key": "ba16ab9c6876f5b0",
+    "sha256": "79bb1ea5601a726d6e80fa8fe4ea49ca07da36d11f00d753e27ec41bb2fff5fd",
+    "match": "visual"
+  },
+  "lu-bu/souls/wind/material": {
+    "key": "709a8a7622e4adfc",
+    "sha256": "2f99fd49160061e62bbd25e84c34eea3415c94758fe4d8b5de33a030581e6ad6"
+  },
+  "lu-bu/souls/wind/_MainTex1": {
+    "key": "e223da97b07499f2",
+    "sha256": "1baf77e4be5535ca8c1e53f7ec8da8274a896300c9a542ec253d94d9703d32bb"
+  },
+  "halberd-wind_MainTex1.png": {
+    "key": "69f76d7e9bf458f9",
+    "sha256": "2205de68b9e40231eef6e2f5d7c9c0fb72e7144b321d747d04b822327788b5b3",
+    "match": "visual"
+  },
+  "lu-bu/souls/wind/_MainTex2": {
+    "key": "e73fc7a555d57f2b",
+    "sha256": "a8210dd4f8492a30e9ba8b8378ccf7a6bd50919bcacf883f0b52a8cce951c0fb"
+  },
+  "halberd-wind_MainTex2.png": {
+    "key": "03828cf3f1d0f46f",
+    "sha256": "6bce7d2df77516d10042ab5102bc2fddf7656cc220acb548018e3ef939bcf276",
+    "match": "visual"
+  },
+  "lu-bu/souls/mesh": {
+    "key": "e7715d13558a0305",
+    "sha256": "c603407b0b59139575d3e3885763cb62c09c3ace671fae03751f341e94b7f793"
+  },
   "dian-wei/axe/Mesh": {
     "key": "b7c8f564054fc8ee",
     "sha256": "6e6cf931f055b846c1a9dff8ed4822a7afed9c205c9d844b8192a2fbf99e2dd3"

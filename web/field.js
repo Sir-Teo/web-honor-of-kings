@@ -1781,7 +1781,15 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     shopObserver?.disconnect()
     for(const texture of Object.values(surfaces))texture.dispose()
     lighting?.dispose()
-    scene.traverse(m=>{if(m.isMesh){if(m.isInstancedMesh)m.dispose();m.geometry.dispose();m.material.map?.dispose();m.material.alphaMap?.dispose();m.material.dispose();m.skeleton?.dispose()}})
+    scene.traverse(m=>{
+      if(!m.isMesh&&!m.isSprite)return
+      if(m.isInstancedMesh)m.dispose()
+      if(m.isMesh)m.geometry.dispose()
+      m.material.map?.dispose()
+      if(m.material.alphaMap!==m.material.map)m.material.alphaMap?.dispose()
+      m.material.dispose()
+      m.skeleton?.dispose()
+    })
     renderer?.dispose()
   }
   // Mouse events and the viewport use CSS pixels. Undo the ground projection

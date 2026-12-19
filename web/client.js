@@ -168,10 +168,11 @@ function draft(library=false,setup){
     if(!model)return
     scene.remove(model)
     model.traverse(part=>{
-      if(!part.isMesh)return
-      part.geometry.dispose()
+      if(!part.isMesh&&!part.isSprite)return
+      if(part.isMesh)part.geometry.dispose()
       part.skeleton?.dispose()
       part.material.map?.dispose()
+      if(part.material.alphaMap!==part.material.map)part.material.alphaMap?.dispose()
       part.material.dispose()
     })
     model=null

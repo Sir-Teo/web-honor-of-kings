@@ -91,7 +91,6 @@ export async function meleeStage(body,id,place){
     }else if(slot===1){
       const k=fade(t,.65)
       if(k)place('soul',0,.6,.3,1,k,-1.3,Math.PI).scale.set(4,2.6*(1-ramp(t/.65)),1)
-      if(t>.32)place('shield',0,1.2,0,5.2,.6*fade(t-.32,.8),-Math.PI/2,t*4)
     }else{
       const age=luTime(t,remaining)-landing
       if(age<0){

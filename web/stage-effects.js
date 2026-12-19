@@ -269,6 +269,7 @@ export async function stageEffects(body,id){
     if(ranged)ranged(slot,t,leftClips,aspect,progress)
     if(fighter)fighter(slot,t,leftClips,aspect)
     if(id===123&&slot===0)pools.trails.draw(t,null,null,reduced?.matches)
+    if(id===123&&slot===1)pools.shield.draw(t,null,null,reduced?.matches)
     if(strike)strike(slot,t,leftClips)
     if(slot!=null&&t>=0){
       if(id===167)pools.power.attach(bone('Prop1'),elapsed)

@@ -7,9 +7,8 @@ from level_up import particle_layer
 from export import Image, MeshHandler, UnityPy, json, out, rig, source, sources, texture2ddecoder
 
 
-def slash_trails(swing):
-    key = '97851fc625116a86'
-    prefab = source('lu-bu/trails/prefab', key)
+def effect_parts(group, key):
+    prefab = source('lu-bu/'+group+'/prefab', key)
     nodes, _ = rig(prefab)
     objects = list(UnityPy.load(prefab).objects)
     def components(kind):
@@ -19,7 +18,63 @@ def slash_trails(swing):
     emitters = components('ParticleSystem')
     renderers = components('ParticleSystemRenderer')
     def asset(label, key):
-        return next(iter(UnityPy.load(source('lu-bu/trails/'+label, key)).objects))
+        return next(iter(UnityPy.load(source('lu-bu/'+group+'/'+label, key)).objects))
+    return nodes, names, by_name, emitters, renderers, asset
+
+
+def effect_texture(name, image, pixels, fmt=47):
+    record = image.read()
+    assert (record.m_Width,record.m_Height,record.m_TextureFormat) == (128,128,fmt)
+    file = 'halberd-'+name+'.png'
+    data = source(file,pixels)
+    sources[file]['match'] = 'visual'
+    assert len(data) == record.m_StreamData.size
+    raw = (texture2ddecoder.decode_etc2 if fmt==45 else texture2ddecoder.decode_etc2a8)(data,128,128)
+    Image.frombytes('RGBA',(128,128),raw,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
+    return file
+
+
+def soul_shield():
+    _, names, by_name, emitters, renderers, asset = effect_parts('souls','510b56d5a33b08d8')
+    layers = {}
+    for name,key,channels in [
+        ('qiu_an','0536ab1fb780342a',[('_MainTex','bdb2a9044f84cecf','ba16ab9c6876f5b0')]),
+        ('wind','709a8a7622e4adfc',[('_MainTex1','e223da97b07499f2','69f76d7e9bf458f9'),
+                                    ('_MainTex2','e73fc7a555d57f2b','03828cf3f1d0f46f')])
+    ]:
+        owner = names[name]
+        renderer = renderers[owner].get_raw_data()
+        material = asset(name+'/material',key)
+        assert pack('<q',material.path_id) in renderer
+        props = material.read().m_SavedProperties
+        floats = dict(props.m_Floats)
+        maps = []
+        for prop,tex,pixels in channels:
+            ref = dict(props.m_TexEnvs)[prop]
+            image = asset(name+'/'+prop,tex)
+            assert ref.m_Texture.m_PathID == image.path_id
+            file = effect_texture(name+prop,image,pixels)
+            maps.append(dict(texture=file,offset=[ref.m_Offset.x,ref.m_Offset.y],
+                             repeat=[ref.m_Scale.x,ref.m_Scale.y]))
+        p = emitters[owner].read()
+        assert p.startDelay.scalar==0 and not p.looping and not p.RotationModule.enabled
+        node = by_name[name]
+        layer = particle_layer(p)
+        assert layer['life']==5
+        layer.update(position=node['position'],rotation=node['rotation'],scale=node['scale'],
+                     angle=p.InitialModule.startRotation.scalar,maps=maps)
+        if name=='wind':
+            mesh = asset('mesh','e7715d13558a0305')
+            assert pack('<q',mesh.path_id) in renderer
+            layer.update(scroll=floats['_ScrollX'],gain=floats['_MMultiplier'])
+        else:
+            layer['gain']=floats['_TintColorMultiplier']
+        layers[name]=layer
+    return layers
+
+
+def slash_trails(swing):
+    nodes, names, by_name, emitters, renderers, asset = effect_parts('trails','97851fc625116a86')
     mesh = asset('mesh', '46df3a8894ce1f24')
     layers = []
     # The detached ETC streams are visual matches. The renderer links the
@@ -35,14 +90,7 @@ def slash_trails(swing):
         assert all(pack('<q',obj.path_id) in renderer for obj in (mesh,material))
         props = material.read().m_SavedProperties
         assert dict(props.m_TexEnvs)['_MainTex'].m_Texture.m_PathID == image.path_id
-        record = image.read()
-        assert (record.m_Width,record.m_Height,record.m_TextureFormat) == (128,128,fmt)
-        file = 'halberd-'+name+'.png'
-        data = source(file,pixels)
-        sources[file]['match'] = 'visual'
-        assert len(data) == record.m_StreamData.size
-        raw = (texture2ddecoder.decode_etc2 if fmt==45 else texture2ddecoder.decode_etc2a8)(data,128,128)
-        Image.frombytes('RGBA',(128,128),raw,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
+        file = effect_texture(name,image,pixels,fmt)
         p = emitters[owner].read()
         burst, = p.EmissionModule.m_Bursts
         assert (burst.time,burst.countCurve.scalar,p.simulationSpeed,p.InitialModule.startSpeed.scalar)==(0,1,1,0)
@@ -94,4 +142,5 @@ def export_lu_bu():
         else:
             parts[name]=effect_mesh('lu-bu/'+name,prefab,mesh,material,tex)
     parts['trails']=slash_trails(parts['swing'])
+    parts['souls']=soul_shield()
     (out/'lu-bu.json').write_text(json.dumps(parts,separators=(',',':'),allow_nan=False)+'\n')
