@@ -1,0 +1,94 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+
+async function run(){
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  try{
+    for(const [width,height] of [[360,780],[740,320],[1024,768]]){
+      const p=await browser.newPage({viewport:{width,height},hasTouch:true})
+      const errors=[]
+      p.on('pageerror',e=>errors.push(e.message))
+      p.setDefaultTimeout(6500)
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      const mode='[name=stickMode]'
+      await p.tap('#settings')
+      assert.equal(await p.inputValue(mode),'fixed')
+      await p.selectOption(mode,'follow')
+      await p.tap('form.settings .gold')
+      await p.reload()
+      await p.tap('#play')
+      await p.tap('.roster button:nth-child(10)')
+      await p.evaluate(async()=>{
+        const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        Match.prototype.tick=function(dt){window.game=this;tick.call(this,dt)}
+      })
+      await p.tap('.confirm button')
+      await p.waitForSelector('#score b')
+      const cdp=await p.context().newCDPSession(p)
+      const send=(type,...touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
+      const center=async selector=>{
+        const r=await p.locator(selector).boundingBox()
+        return {x:r.x+r.width/2,y:r.y+r.height/2}
+      }
+      const home=await center('#stick')
+      const start=await p.evaluate(()=>{
+        for(let x=.39;x>.1;x-=.04)for(let y=.65;y<.95;y+=.06){
+          const at={x:x*innerWidth,y:y*innerHeight,id:1}
+          if(document.elementFromPoint(at.x,at.y)?.id==='overlay')return at
+        }
+      })
+      assert.ok(start)
+      await send('touchStart',start)
+      const near=async point=>{
+        const c=await center('#stick')
+        assert.ok(Math.hypot(c.x-point.x,c.y-point.y)<1,JSON.stringify({point,c}))
+      }
+      await near(start)
+      const dir=x=>p.waitForFunction(x=>game.input.move.x===x&&!game.input.move.y,x)
+      await dir(0)
+      const right={...start,x:start.x+118}
+      await send('touchMove',right)
+      await dir(1)
+      const base=await center('#stick')
+      assert.ok(base.x>start.x+10)
+      const skill={...await center('.spell.s0'),id:2}
+      await send('touchStart',right,skill)
+      await send('touchMove',{...right,x:base.x-12},{...skill,y:skill.y-35})
+      await p.waitForSelector('#skillWheel:visible')
+      await dir(-1)
+      await send('touchCancel')
+      await dir(0)
+      await near(home)
+      const pan={id:2,x:width*.55,y:height*.49}
+      await send('touchStart',start)
+      await send('touchMove',right)
+      await send('touchStart',right,pan)
+      await send('touchMove',right,{...pan,y:pan.y-35})
+      await p.waitForSelector('#overlay.panning')
+      await dir(1)
+      await send('touchEnd')
+      await dir(0)
+      await near(home)
+      await p.waitForFunction(()=>!game.input.camera)
+      await p.keyboard.down('a')
+      await dir(-1)
+      await p.keyboard.up('a')
+      await dir(0)
+      await p.tap('#pause')
+      await p.tap('.pauseMenu nav button:nth-child(3)')
+      assert.equal(await p.inputValue(mode),'follow')
+      await p.selectOption(mode,'fixed')
+      await p.tap('#resume')
+      await send('touchStart',{...home,x:home.x+16,id:1})
+      await dir(1)
+      await near(home)
+      await send('touchEnd')
+      await dir(0)
+      assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('hok.preferences')).stickMode),'fixed')
+      assert.deepEqual(errors,[])
+      console.log(width,height,'Follow, reverse while aiming, cancel and fixed movement passed')
+      await p.close()
+    }
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

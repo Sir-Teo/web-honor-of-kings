@@ -14,6 +14,10 @@ export const matchFields=`
       <label>Offscreen enemy alerts<input type="checkbox" name="edgeAlerts"></label>
       <label>Minion and tower buttons<input type="checkbox" name="advanced"></label>
       <label>Minion last-hit hints<input type="checkbox" name="lastHitHints"></label>
+      <label>Movement joystick<select name="stickMode">
+        <option value="fixed">Fixed</option><option value="follow">Follow</option>
+      </select></label>
+      <small class="chaseHelp">Follow starts the joystick under your thumb in the lower left. Drag beyond the circle to move it.</small>
       <label>Camera drag<select name="panSpeed">
         <option value="off">Off</option><option value="slow">Slow</option><option value="normal">Normal</option><option value="fast">Fast</option>
       </select></label>

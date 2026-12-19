@@ -184,9 +184,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells){
     $('#portalMap').hidden=true
     if(!keepRoute||!g.input.order?.goal)g.input.order=null
     g.input.hover=null
-    held.clear();attackPointers.clear();g.input.camera=mapOwner=joystick=pendingAttack=mouseAim=null
+    held.clear();attackPointers.clear();g.input.camera=mapOwner=pendingAttack=mouseAim=null
     g.input.attack=false;g.input.move={x:0,y:0}
-    $('#stick img').style.transform=''
+    resetStick()
   }
   function layout(useMouse){
     if(desktop()===useMouse)return
@@ -364,22 +364,51 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells){
     const r=el.getBoundingClientRect()
     return [e.clientX-r.x-r.width/2,e.clientY-r.y-r.height/2]
   }
+  let origin,stickHome,travel
+  function resetStick(){
+    if(joystick!=null&&stick.hasPointerCapture(joystick))stick.releasePointerCapture(joystick)
+    joystick=null
+    g.input.move={x:0,y:0}
+    stick.style.transform=stick.style.pointerEvents=stick.firstChild.style.transform=''
+  }
   function move(e){
     if(e.pointerId!==joystick)return
-    const [x,y]=offset(e,stick),d=Math.hypot(x,y),v=unit(x,y)
+    const x=e.clientX-origin.x,y=e.clientY-origin.y,d=Math.hypot(x,y),v=unit(x,y)
     g.input.move=d<5?{x:0,y:0}:v
-    const r=Math.min(d,stick.clientWidth*.42)
+    const r=Math.min(d,travel)
+    if(origin!==stickHome){
+      // Carry the base along once the thumb reaches full travel.
+      origin.x=e.clientX-v.x*r
+      origin.y=e.clientY-v.y*r
+      stick.style.transform='translate('+(origin.x-stickHome.x)+'px,'+(origin.y-stickHome.y)+'px)'
+    }
     stick.firstChild.style.transform='translate('+v.x*r+'px,'+v.y*r+'px)'
   }
-  stick.onpointerdown=e=>{
-    if(joystick!=null)return
-    joystick=e.pointerId;stick.setPointerCapture(joystick);move(e)
+  function startStick(e){
+    if(joystick!=null||paused||!p.hp)return
+    const rect=stick.getBoundingClientRect()
+    stickHome={x:rect.x+rect.width/2,y:rect.y+rect.height/2}
+    origin=settings.stickMode==='follow'?{x:e.clientX,y:e.clientY}:stickHome
+    travel=stick.clientWidth*.42
+    joystick=e.pointerId
+    stick.setPointerCapture(joystick)
+    // Keep other controls tappable when the floating circle crosses them.
+    if(origin!==stickHome)stick.style.pointerEvents='none'
+    move(e)
   }
+  stick.onpointerdown=startStick
   stick.onpointermove=move
-  stick.onlostpointercapture=e=>{if(e.pointerId===joystick){joystick=null;g.input.move={x:0,y:0};stick.firstChild.style.transform=''}}
+  stick.onlostpointercapture=e=>{if(e.pointerId===joystick)resetStick()}
   for(const el of [$('#attack'),$('#overlay'),...root.querySelectorAll('.aux')]){
     el.onpointerdown=e=>{
       if(el===overlay){
+        if(settings.stickMode==='follow'&&e.pointerType==='touch'&&joystick==null&&p.hp){
+          const box=overlay.getBoundingClientRect()
+          if(e.clientX<box.left+box.width*.4&&e.clientY>box.top+box.height*.55){
+            startStick(e)
+            return
+          }
+        }
         if(panField.start(e)){mouseAim=null;return}
         if(e.pointerType!=='mouse')return
       }
@@ -724,6 +753,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells){
       recallAudio=new AbortController()
       sound('recall',.35,recallAudio.signal,Math.max(0,recallDuration-(p.recall-g.time)))
     }else if((!p.recall||p.nimbus)&&recallAudio)stopRecall()
+    if(joystick!=null&&!p.hp)resetStick()
     if(aimOwner!=null&&(!p.hp||g.input.shape===burst&&!p.volley))stopAim()
     if(pick.id===538&&aimOwner!=null){
       if(p.chargingAt!=null)g.input.shape={kind:'line',reach:5+3*chargeLevel(p,g.time),width:2}
