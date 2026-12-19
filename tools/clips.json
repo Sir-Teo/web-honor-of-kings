@@ -11,7 +11,9 @@
     "Atk2": "cab7246d18767ea1",
     "Show": "877517c9754c5432",
     "PreShow2": "1531034d27447af9",
-    "PreShow1": "d983995ceb77d404"
+    "PreShow1": "d983995ceb77d404",
+    "Skip1": "02130cfa90ac4e7c",
+    "Skip2": "d2017731806ccfac"
   },
   "105": {
     "Spell3_Suit": "c323a775b1596f28",
@@ -32,7 +34,9 @@
     "Atk_Suit": "d5311eb3a7cf76fa",
     "Run_rest": "4ba2becef9d4e2c6",
     "PreShow1": "5422239f468ecfe1",
-    "PreShow2": "0c99caab5e6957a6"
+    "PreShow2": "0c99caab5e6957a6",
+    "Skip1": "b81c4930aa701f70",
+    "Skip2": "3f6c7e7b0d5a1292"
   },
   "142": {
     "Spell3_2": "1f40899f6d7c5f77",
@@ -49,7 +53,9 @@
     "Atk3": "c6793a3714b21c6e",
     "Show": "2ec7cc2c3c382f02",
     "PreShow2": "391441594bc8aa63",
-    "PreShow1": "88844498da6befa4"
+    "PreShow1": "88844498da6befa4",
+    "Skip1": "a95460555b5f5e12",
+    "Skip2": "83005ecbf1af224a"
   },
   "174": {
     "Spell1": "ff826e344dc330c1",

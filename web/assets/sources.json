@@ -10964,5 +10964,29 @@
   "terrain/13da054ae1f97a1d.webp": {
     "key": "13da054ae1f97a1d",
     "sha256": "b46f215f7c2f09a109ee8081e555f5a575814db2f3866836630ee4cd96e53491"
+  },
+  "105-skip1.json": {
+    "key": "b81c4930aa701f70",
+    "sha256": "4725597ade67fee4454559b6bce6187c4f29ae1d7bc41b035245ae6b665ad1d5"
+  },
+  "105-skip2.json": {
+    "key": "3f6c7e7b0d5a1292",
+    "sha256": "818e4870d64c1cd123b0083f81ea7ca7cd0da4d2c98e1b2e71c274068f9844a7"
+  },
+  "142-skip1.json": {
+    "key": "a95460555b5f5e12",
+    "sha256": "1862be27fe3dcec7d3ca07d37e9de22cbb35376aa1c3bacf8a31cc4bc0423b76"
+  },
+  "142-skip2.json": {
+    "key": "83005ecbf1af224a",
+    "sha256": "404d96ccded10cc1e67bc29961ef19c3d11db40e184d2d7ab1900929ebab1b60"
+  },
+  "169-skip1.json": {
+    "key": "02130cfa90ac4e7c",
+    "sha256": "39f8b698eadee54601d8c27524c8fbcbec079ef0b7394a671fabec4888811296"
+  },
+  "169-skip2.json": {
+    "key": "d2017731806ccfac",
+    "sha256": "f5b79f8480ae483fb6f75c8dc0ef0d62f3b92890a37681bc31bb67d33515484a"
   }
 }
