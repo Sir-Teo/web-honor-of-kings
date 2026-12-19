@@ -2536,3 +2536,13 @@ form.settings>.gold{grid-column:2;justify-self:start}
   padding:.06em .3em;background:#061426ee;border:1px solid #eac780aa;
   color:var(--gold);font-weight:bold;border-radius:.2em;pointer-events:none
 }
+
+.results :is(nav,.metric-tabs,.rankings,footer) button:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+.metric-tabs+.boards [data-player],.rankings tbody button{scroll-margin-top:3.2em}
+@media (hover:hover) and (pointer:fine) and (min-width:940px){
+  .results nav button:after{
+    content:attr(aria-keyshortcuts);font-size:.78em;line-height:1.4;min-width:1.45em;
+    border:1px solid #accee26b;border-radius:.23em;background:#03132c99
+  }
+  .results nav button[aria-pressed=true]:after{border-color:var(--gold)}
+}

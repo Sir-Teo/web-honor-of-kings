@@ -1,0 +1,52 @@
+// Keep keys scoped to this scoreboard. Signals, nested hero reports and
+// the lead chart each handle their own arrow keys.
+export function reportKeys(root){
+  const all=selector=>[...root.querySelectorAll(selector)]
+  const tabs=all('[data-panel]')
+  const current=()=>root.querySelector('nav [aria-pressed=true]')
+  const metric=()=>root.querySelector('[data-stat][aria-pressed=true]')
+  const sort=()=>root.querySelector('[aria-sort] button')
+  const firstPlayer=()=>root.querySelector('.board [data-player],.rankings tbody button')
+  root.addEventListener('keydown',e=>{
+    if(e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return
+    const {key,target}=e
+    function move(to,activate=false){
+      if(!to)return
+      e.preventDefault()
+      to.focus()
+      if(activate)to.click()
+    }
+    if(/^[1-5]$/.test(key)){
+      if(!e.repeat)move(tabs[Number(key)-1],true)
+      return
+    }
+    const dx=key==='ArrowLeft'?-1:key==='ArrowRight'?1:0
+    const dy=key==='ArrowUp'?-1:key==='ArrowDown'?1:0
+    if(!dx&&!dy)return
+    function across(buttons,activate){
+      move(buttons[(buttons.indexOf(target)+dx+buttons.length)%buttons.length],activate)
+    }
+    if(tabs.includes(target)){
+      if(dx)across(tabs,true)
+      if(dy>0)move(metric()||sort()||firstPlayer()||root.querySelector('.report button:enabled'))
+    }else if(target.matches('[data-stat],[data-sort]')){
+      const stats=target.hasAttribute('data-stat')
+      if(dx)across(all(stats?'[data-stat]':'[data-sort]'),stats)
+      else move(dy<0?current():firstPlayer()||root.querySelector('[role=slider]'))
+    }else if(target.matches('.board [data-player],.rankings tbody button')){
+      const board=target.closest('.board')
+      const rows=board?[...board.querySelectorAll('[data-player]')]:all('.rankings tbody button')
+      const index=rows.indexOf(target)
+      if(dx&&board){
+        const other=all('.board').find(b=>b!==board)
+        move(other?.querySelectorAll('[data-player]')[index])
+      }else if(dy){
+        if(index===0&&dy<0)move(metric()||sort()||current())
+        else move(rows[index+dy]||root.querySelector('footer .gold'))
+      }
+    }else if(target.matches('footer button')){
+      if(dx)across(all('footer button:not([hidden]):enabled'),false)
+      if(dy<0)move(current())
+    }
+  })
+}

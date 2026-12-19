@@ -1,6 +1,7 @@
 import {respawnSeconds} from './respawn.js'
 import {bindRecaps} from './recap-ui.js'
 import {golemState} from './jungle.js'
+import {reportKeys} from './report-keys.js'
 import {matchRanks} from './match-ranks.js'
 import {matchAwards,badges} from './awards.js'
 import {actorIcon,objectiveBanner} from './objective-banners.js'
@@ -253,16 +254,22 @@ export function scoreboard(dialog,g,actions){
       <small>${g.practice?'Practice':g.objectives.at(-1)?.name==='Surrender'?'Surrender':'Hero’s Gorge'} · ${g.difficulty} AI · ${time(g.time)}</small></div>
       <strong>${g.score[1]}</strong>
     </header>
-    <nav>${panels.map(([label,icon],i)=>`<button data-panel="${i}">${icon?`<img src="assets/${icon}.png" alt="">`:''}${label}</button>`).join('')}</nav>
+    <nav>${panels.map(([label,icon],i)=>`<button data-panel="${i}" aria-keyshortcuts="${i+1}" aria-label="${label}">${icon?`<img src="assets/${icon}.png" alt="">`:''}${label}</button>`).join('')}</nav>
     <div class="report"></div>
     <footer>${actions.back?historyButtons:done?'<button id="lobby">Lobby</button><button id="leave">Hero selection</button><button class="gold" id="replay">Play again</button>':'<small id="scoreHint">Kills / Deaths / Assists</small><button id="jumpTeam" hidden>Enemies</button><button id="scoreSignals" aria-keyshortcuts="S" title="Team signals (S)">Signals</button><button class="gold" id="resume">Resume</button>'}</footer>
   </section>`
   if(g.practice&&done)dialog.querySelector('#leave').textContent='Heroes'
   const report=dialog.querySelector('.report')
   const tabs=[...dialog.querySelectorAll('[data-panel]')]
+  reportKeys(dialog.querySelector('.results'))
   const signals=dialog.querySelector('#scoreSignals')
   if(signals){
-    signals.onclick=()=>select(signals.getAttribute('aria-pressed')==='true'?0:'signals')
+    signals.onclick=()=>{
+      if(signals.getAttribute('aria-pressed')==='true'){
+        select(0)
+        tabs[0].focus()
+      }else select('signals')
+    }
     dialog.querySelector('.results').onkeydown=e=>{
       if(e.altKey||e.ctrlKey||e.metaKey)return
       if(e.key.toLowerCase()==='s'){
