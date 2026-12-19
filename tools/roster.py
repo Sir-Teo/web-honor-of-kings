@@ -1,21 +1,53 @@
 """Audit hero model candidates in the APK catalog and check the exported roster."""
 import json
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 from export import UnityPy, decode, heroes, out, prefabs, rig, root
 
 
+def audit_bipeds(paths, meshes):
+    """Look for hero skeletons independently of the body filename convention."""
+    playable = {'0/'+prefabs[hero] for hero in heroes}
+    assert not playable - paths, playable - paths
+    assigned = {'0/'+key for key in prefabs.values()}
+    groups = Counter()
+    for path in sorted(paths - assigned):
+        nodes, skins = rig((root.parent/path).read_bytes())
+        roots = [n['name'] for n in nodes.values() if n['parent'] == '0']
+        # A reference of zero is common on effect parts and dummy rigs.
+        # Only a nonzero renderer pointer can identify an actual body.
+        names = [meshes[key] for key in skins if key]
+        if not names:
+            groups['no mesh'] += 1
+            print(f'No linked body {path}  {", ".join(roots)}')
+        elif all(n.startswith(('PVPMonster_', 'Mst_', 'JinBi_')) for n in names):
+            groups['field units'] += 1
+        elif all(n[:3].isdigit() and int(n[:3]) in heroes for n in names):
+            groups['known hero variants'] += 1
+        else:
+            groups['inspect'] += 1
+            print(f'Inspect skeleton {path}  {", ".join(roots)}  {", ".join(names)}')
+    print(f'{len(paths)} Bip prefabs, {len(paths & assigned)} in rig assignments, ' +
+          ', '.join(f'{n} {group}' for group, n in sorted(groups.items())))
+
+
 def audit():
     files = defaultdict(set)
     clips = set()
+    bipeds = set()
+    meshes = {}
     with Path('.work/index').open() as catalog:
-        for kind, _, path, ident, *_ in map(json.loads, catalog):
+        for kind, name, path, ident, *_ in map(json.loads, catalog):
             if kind == 43:
+                assert int(ident) not in meshes, (path, ident)
+                meshes[int(ident)] = name
                 files[path].add(int(ident))
             elif kind == 74:
                 clips.add(path)
+            elif kind == 1 and name.lower().startswith('bip'):
+                bipeds.add(path)
 
     # A numeric name may belong to an effect or prop. Keep candidates
     # separate from the explicitly matched body meshes in the exporter.
@@ -55,6 +87,7 @@ def audit():
     for hero in sorted(candidates.keys() - heroes.keys()):
         for path, name, bones in candidates[hero]:
             print(f'Inspect {path}  {name}  ({bones} bind poses)')
+    audit_bipeds(bipeds, meshes)
 
 
 if __name__ == '__main__':
