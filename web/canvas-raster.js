@@ -1,5 +1,5 @@
 import {groundAspect} from './terrain.js'
-import {RepeatWrapping,AdditiveBlending} from './lib/three.module.min.js'
+import {RepeatWrapping,AdditiveBlending,FrontSide} from './lib/three.module.min.js'
 
 const tilt=Math.sqrt(1-groundAspect**2)
 const textures=new WeakMap()
@@ -17,11 +17,11 @@ function diffuse(image){
 
 // Our APK meshes bind in identity space. Each palette entry maps the
 // original vertex directly to the animated skeleton in world coordinates.
-export function project(mesh,origin,screen,view,heights){
+export function project(mesh,origin,screen,view,heights,world=mesh.matrixWorld){
   const {position,skinIndex,skinWeight}=mesh.geometry.attributes
   const p=position.array,indices=skinIndex?.array,weights=skinWeight?.array
   mesh.skeleton?.update()
-  const matrix=mesh.skeleton?.boneMatrices||mesh.matrixWorld.elements
+  const matrix=mesh.skeleton?.boneMatrices||world.elements
   for(let i=0,j=0;i<p.length;i+=3,j+=4){
     const x=p[i],y=p[i+1],z=p[i+2]
     let a=0,b=0,c=0
@@ -54,19 +54,22 @@ export function project(mesh,origin,screen,view,heights){
 // Both sides are visible, as on the WebGL battle materials.
 export function raster(mesh,points,frame,depth,stride,heights){
   const {geometry,material}=mesh
-  const {w,h,rgba}=diffuse(material.map.image)
-  const repeat=material.map.wrapS===RepeatWrapping
-  const uv=geometry.attributes.uv.array,indices=geometry.index.array
+  const {map}=material
+  const {w,h,rgba}=map?diffuse(map.image):{}
+  const repeat=map?.wrapS===RepeatWrapping
+  const uv=geometry.attributes.uv?.array,indices=geometry.index.array
   const preview=!!frame.matrix
   const fx=preview&&material.transparent
   const additive=fx&&material.blending===AdditiveBlending
   const tint=preview&&material.color
   const red=tint?Math.sqrt(tint.r):1,green=tint?Math.sqrt(tint.g):1,blue=tint?Math.sqrt(tint.b):1
   const vertex=fx&&material.vertexColors&&geometry.attributes.color
-  const {map}=material
   const mask=fx&&material.alphaMap&&material.alphaMap!==map&&diffuse(material.alphaMap.image)
-  if(fx&&map.matrixAutoUpdate)map.updateMatrix()
-  const mat=fx&&map.matrix.elements
+  if(fx&&map?.matrixAutoUpdate)map.updateMatrix()
+  const mat=fx&&map?.matrix.elements
+  const wind=mask&&mesh.userData.wind
+  if(wind)material.alphaMap.updateMatrix()
+  const cutout=wind&&material.alphaMap.matrix.elements
   const pixels=frame.image.data
   const {scale,left,top,width,height}=frame
   const first=geometry.drawRange.start,end=Math.min(first+geometry.drawRange.count,indices.length)
@@ -77,9 +80,17 @@ export function raster(mesh,points,frame,depth,stride,heights){
     const bx=(points[j*3]-left)*scale,by=(points[j*3+1]-top)*scale
     const cx=(points[k*3]-left)*scale,cy=(points[k*3+1]-top)*scale
     const det=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax)
-    if(Math.abs(det)<.0001)continue
+    // The untextured Thunderblaze silhouettes only show outward-facing
+    // triangles. The Y axis flips when projected into the Canvas.
+    if(Math.abs(det)<.0001||!map&&material.side===FrontSide&&det>0)continue
     const x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx)-.5)),x1=Math.min(width-1,Math.floor(Math.max(ax,bx,cx)-.5))
     const y0=Math.max(0,Math.ceil(Math.min(ay,by,cy)-.5)),y1=Math.min(height-1,Math.floor(Math.max(ay,by,cy)-.5))
+    if(x1<x0||y1<y0)continue
+    const bounds=frame.bounds
+    if(bounds){
+      bounds.left=Math.min(bounds.left,x0);bounds.top=Math.min(bounds.top,y0)
+      bounds.right=Math.max(bounds.right,x1);bounds.bottom=Math.max(bounds.bottom,y1)
+    }
     const du=(cy-ay)/det,dv=(ay-by)/det
     for(let y=y0;y<=y1;y++){
       let u=(x0+.5-ax)*du-(y+.5-ay)*(cx-ax)/det
@@ -93,8 +104,8 @@ export function raster(mesh,points,frame,depth,stride,heights){
         const dst=y*stride+x
         const z=r*points[3*i+2]+u*points[3*j+2]+v*points[3*k+2]
         if(material.depthTest&&z<=depth[dst])continue
-        let tx=r*uv[i*2]+u*uv[j*2]+v*uv[k*2]
-        let ty=1-(r*uv[i*2+1]+u*uv[j*2+1]+v*uv[k*2+1])
+        let tx=uv?r*uv[i*2]+u*uv[j*2]+v*uv[k*2]:0
+        let ty=uv?1-(r*uv[i*2+1]+u*uv[j*2+1]+v*uv[k*2+1]):0
         // The tower spiral scrolls through a fixed mask in the original UVs.
         const maskX=tx,maskY=ty
         if(mat){
@@ -103,12 +114,20 @@ export function raster(mesh,points,frame,depth,stride,heights){
           tx=s
         }
         if(repeat){tx-=Math.floor(tx);ty-=Math.floor(ty)}
-        const src=4*(Math.min(h-1,Math.max(0,Math.floor(ty*h)))*w+Math.min(w-1,Math.max(0,Math.floor(tx*w))))
+        const src=map?4*(Math.min(h-1,Math.max(0,Math.floor(ty*h)))*w+Math.min(w-1,Math.max(0,Math.floor(tx*w)))):0
         const d=dst*4
-        let R=rgba[src]*red,G=rgba[src+1]*green,B=rgba[src+2]*blue
+        let R=(map?rgba[src]:255)*red,G=(map?rgba[src+1]:255)*green,B=(map?rgba[src+2]:255)*blue
         if(fx){
-          let alpha=material.opacity*rgba[src+3]/255
-          if(material.alphaMap===map)alpha*=rgba[src+1]/255
+          let alpha=material.opacity*(map?rgba[src+3]/255:1)
+          if(map&&material.alphaMap===map)alpha*=rgba[src+1]/255
+          else if(wind){
+            // Lu Bu's wind shader uses the second texture's alpha, with
+            // its own wrapping and scale, rather than the green channel.
+            const s=cutout[0]*maskX+cutout[3]*(1-maskY)+cutout[6]
+            const t=1-(cutout[1]*maskX+cutout[4]*(1-maskY)+cutout[7])
+            const mx=Math.floor((s-Math.floor(s))*mask.w),my=Math.floor((t-Math.floor(t))*mask.h)
+            alpha*=.38+.62*mask.rgba[(my*mask.w+mx)*4+3]/255
+          }
           else if(mask){
             const mx=Math.min(mask.w-1,Math.max(0,Math.floor(maskX*mask.w)))
             const my=Math.min(mask.h-1,Math.max(0,Math.floor(maskY*mask.h)))

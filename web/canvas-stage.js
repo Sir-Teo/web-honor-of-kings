@@ -1,4 +1,4 @@
-import {AdditiveBlending,Matrix4} from './lib/three.module.min.js'
+import {AdditiveBlending,Matrix4,PlaneGeometry,Vector3} from './lib/three.module.min.js'
 import {project,raster} from './canvas-raster.js'
 
 // Hero Selection and Heroes use the same orthographic camera, posed scene
@@ -7,6 +7,8 @@ export function canvasStage(quality){
   const domElement=document.createElement('canvas')
   const context=domElement.getContext('2d')
   const matrix=new Matrix4(),vertices=new WeakMap()
+  const world=new Matrix4(),rotation=new Matrix4(),scale=new Vector3(),center=new Vector3()
+  const billboard={geometry:new PlaneGeometry()}
   const frame={scale:1,left:0,top:0,matrix:matrix.elements}
   const low=quality==='eco'
   let depth,request,heights
@@ -20,15 +22,27 @@ export function canvasStage(quality){
     frame.image=context.createImageData(width,height)
     depth=new Float32Array(width*height)
   }
-  function render(scene,camera,composite){
+  function render(scene,camera,composite,crop=false){
     if(!depth)return
     scene.updateMatrixWorld()
     camera.updateMatrixWorld()
     matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
     frame.image.data.fill(0)
     depth.fill(-Infinity)
+    const bounds=frame.bounds=crop?{left:frame.width,top:frame.height,right:-1,bottom:-1}:null
     const overlays=[]
     function draw(mesh){
+      // The glow and soul orb are centered sprites. Their scale follows
+      // the parent, while the artwork faces the battle camera.
+      if(mesh.isSprite){
+        center.setFromMatrixPosition(mesh.matrixWorld)
+        scale.setFromMatrixScale(mesh.matrixWorld)
+        world.copy(camera.matrixWorld).setPosition(center)
+        world.multiply(rotation.makeRotationZ(mesh.material.rotation)).scale(scale)
+        billboard.matrixWorld=world
+        billboard.material=mesh.material
+        mesh=billboard
+      }
       let points=vertices.get(mesh)
       if(!points){
         points=new Float32Array(mesh.geometry.attributes.position.count*3)
@@ -36,12 +50,19 @@ export function canvasStage(quality){
       }
       const clip=mesh.clipGround||composite&&mesh.material.depthTest
       if(clip&&(!heights||heights.length<points.length/3))heights=new Float32Array(points.length/3)
-      project(mesh,null,points,frame,clip&&heights)
-      raster(mesh,points,frame,depth,frame.width,clip&&heights)
+      const count=mesh.isInstancedMesh?mesh.count:1
+      for(let i=0;i<count;i++){
+        if(mesh.isInstancedMesh){
+          mesh.getMatrixAt(i,world)
+          world.premultiply(mesh.matrixWorld)
+        }
+        project(mesh,null,points,frame,clip&&heights,mesh.isInstancedMesh?world:mesh.matrixWorld)
+        raster(mesh,points,frame,depth,frame.width,clip&&heights)
+      }
     }
     scene.traverseVisible(mesh=>{
-      if(!mesh.isMesh||!mesh.geometry.index||!mesh.geometry.attributes.uv||
-         !mesh.material.map?.image||!mesh.material.visible||!mesh.material.opacity)return
+      if(!mesh.isMesh&&!mesh.isSprite||!mesh.geometry.index||!mesh.material.visible||!mesh.material.opacity)return
+      if(mesh.material.map?(!mesh.material.map.image||!mesh.geometry.attributes.uv):mesh.geometry.attributes.uv)return
       if(mesh.material.transparent)overlays.push(mesh)
       else draw(mesh)
     })
@@ -50,6 +71,19 @@ export function canvasStage(quality){
     // the model. Keep the original depth buffer across color passes.
     let additive=false
     function flush(){
+      if(bounds){
+        if(bounds.right<0)return
+        const {left,top,right,bottom}=bounds
+        const w=right-left+1,h=bottom-top+1
+        context.putImageData(frame.image,0,0,left,top,w,h)
+        composite(domElement,additive,left,top,w,h)
+        // Clear only the previous layer. Preserve depth for the next one.
+        const pixels=frame.image.data,stride=frame.width*4
+        for(let y=top;y<=bottom;y++)pixels.fill(0,y*stride+left*4,y*stride+(right+1)*4)
+        bounds.left=frame.width;bounds.top=frame.height
+        bounds.right=bounds.bottom=-1
+        return
+      }
       context.putImageData(frame.image,0,0)
       composite?.(domElement,additive)
     }
@@ -57,7 +91,7 @@ export function canvasStage(quality){
       const light=mesh.material.blending===AdditiveBlending
       if(composite&&light!==additive){
         flush()
-        frame.image.data.fill(0)
+        if(!crop)frame.image.data.fill(0)
         additive=light
       }
       draw(mesh)
@@ -79,6 +113,8 @@ export function canvasStage(quality){
   }
   function dispose(){
     setAnimationLoop(null)
+    billboard.geometry.dispose()
+    billboard.material=null
     heights=depth=frame.image=null
     domElement.width=domElement.height=0
   }
