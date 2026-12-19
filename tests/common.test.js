@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {heroes} from '../web/heroes.js'
 import {Match,dist} from '../web/game.js'
-import {executeMarker} from '../web/common.js'
+import {executeMarker,flashLanding} from '../web/common.js'
 import {open} from '../web/nav.js'
 
 test('Flash moves along aim to open ground, cancels recall and respects cooldown',()=>{
@@ -208,4 +208,18 @@ test('Execute does not advertise a kill through fog, immunity, silence, cooldown
   assert.equal(executeMarker(g,p),null)
   p.hp=0
   assert.equal(executeMarker(g,e),null)
+})
+
+test('Flash previews clear thin walls, stop short of thick walls and reject blocked landings',()=>{
+  for(const [x,y,expected] of [[32,35,37],[44,35,48.75],[41,38,46],[49,36,null]]){
+    const g=new Match(heroes[0]),p=g.player
+    Object.assign(p,{x,y,face:{x:1,y:0}})
+    assert.ok(open(x,y))
+    const landing=flashLanding(p,null)
+    assert.equal(landing?.x??null,expected)
+    assert.equal(g.useCommon(p,{x:8,y:0}),!!landing)
+    assert.deepEqual([p.x,p.y],[expected??x,y])
+    assert.equal(p.commonReady,landing?120:0)
+    if(!landing)assert.equal(g.fx.length,0)
+  }
 })

@@ -1,5 +1,5 @@
 import {destination} from './lu-bu.js'
-import {commonSkills} from './common.js'
+import {commonSkills,flashLanding} from './common.js'
 // Distances are measured on the ground plane. A short drag moves an area
 // spell partway towards its maximum range, while skillshots retain full reach.
 const line=(reach,width)=>({kind:'line',reach,width})
@@ -35,7 +35,7 @@ const kits={
   174:[line(18,1.7),self(2),self(12)],
   538:[line(6,2.2),line(8,2),line(11,3)]
 }
-const common={flash:dash(5),heal:self(9),smite:self(commonSkills.smite.radius),cleanse:self(2)}
+const common={flash:dash(commonSkills.flash.reach),heal:self(9),smite:self(commonSkills.smite.radius),cleanse:self(2)}
 export const shape=(hero,i,key)=>i===3?(common[key]||self(commonSkills[key].radius)):kits[hero.id][i]
 export function reach(spec,aim){
   if(spec.kind!=='area')return spec.reach
@@ -62,7 +62,19 @@ export function indicators(){
       image('zone',x-extent,y-extent,2*extent,2*extent)
     }
     const r=reach(spec,aim),w=spec.width
-    if(spec.kind==='area'||spec.kind==='self'){
+    if(spec===common.flash){
+      const dest=flashLanding(player,aim)
+      if(dest){
+        const dx=dest.x-player.x,dy=dest.y-player.y
+        zone(dx,dy,1)
+        ctx.rotate(Math.atan2(dy,dx))
+        const distance=Math.hypot(dx,dy)
+        if(distance>1)image('arrow',0,-.75,distance,1.5)
+      }else{
+        ctx.globalAlpha*=.45
+        zone(0,0,1)
+      }
+    }else if(spec.kind==='area'||spec.kind==='self'){
       const d=spec.reach
       image('range',-d,-d,2*d,2*d)
       if(spec===burst){

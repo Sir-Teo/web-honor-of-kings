@@ -62,7 +62,7 @@ import {brush,concealed} from './vision.js'
 import {setupRiver,riverPhase,riverTick,stormTick,claimBoss,lightning,bossName} from './river.js'
 import {clearControl,castKit,restore,dist} from './kits.js'
 export {dist}
-import {shieldTotal,canUseCommon,executeDamage,frozenBonus,commonSkills,recommended,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
+import {shieldTotal,canUseCommon,executeDamage,frozenBonus,commonSkills,recommended,flashLanding,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
 import {purchase,autoBuy,refreshGear,spentSanctuary} from './equipment.js'
 import {open,travel,waypoint,route} from './nav.js'
 import {heroes,matchTeams,action,basicAttacks,criticalClips} from './heroes.js'
@@ -877,15 +877,13 @@ export class Match{
     let cooldown=skill.cd
     switch(key){
       case 'flash':{
-        const v=aim&&(aim.x||aim.y)?unit(aim.x,aim.y):u.face
-        let dest
-        for(let d=5;d>=.5;d-=.25){
-          const p=shift(u,v,d)
-          if(open(p.x,p.y)&&dist(p,u)>.25){dest=p;break}
+        const dest=flashLanding(u,aim)
+        if(!dest){
+          if(u===this.player)this.notice('No room to Flash')
+          return false
         }
-        if(!dest)return false
         this.effect('ring',u,u,'#ffe196',.23,1.6)
-        Object.assign(u,dest,{face:v})
+        Object.assign(u,dest)
         this.effect('ring',u,u,'#ffe196',.28,2)
         break
       }

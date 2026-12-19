@@ -1,9 +1,10 @@
+import {open} from './nav.js'
 import {controlLock} from './control.js'
 import {shieldTotal} from './kits.js'
 import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
 export const commonSkills={
-  flash:{audio:true,name:'Flash',cd:120,description:'Blink a short distance. Drag to aim, or tap to go forward.'},
+  flash:{reach:5,audio:true,name:'Flash',cd:120,description:'Blink a short distance. Drag to aim, or tap to go forward.'},
   smite:{radius:7,audio:true,name:'Smite',cd:30,description:'Deal 1,500–2,200 true damage to a nearby monster or minion and stun non-bosses for 1s. Unlocks jungle gear.'},
   heal:{audio:true,name:'Heal',cd:120,description:'Restore 15% max health to yourself and nearby allied heroes. Gain 15% movement speed for 2 seconds.'},
   execute:{audio:true,name:'Execute',cd:60,radius:5,description:'Deal 16% of nearby enemy heroes’ missing HP as true damage. A kill cuts the cooldown to 6s.'},
@@ -14,6 +15,21 @@ export const commonSkills={
   disrupt:{name:'Disrupt',cd:90,radius:10,description:'Silence a nearby enemy structure for 2–5s, or protect an allied one and double its attack speed for 4s.'},
   cleanse:{audio:true,name:'Purify',cd:120,description:'Clear debuffs and gain crowd control immunity for 1.5 seconds. Can be used while stunned.'}
 }
+// Flash can cross a wall. Search only the landing cells, starting at
+// maximum range and stepping back until the hero has room to land.
+export function flashLanding(u,aim){
+  const v=aim&&(aim.x||aim.y)?aim:u.face
+  const length=Math.hypot(v.x,v.y)
+  if(!length)return null
+  const face={x:v.x/length,y:v.y/length}
+  const clamp=n=>Math.min(98,Math.max(2,n))
+  for(let d=commonSkills.flash.reach;d>=.5;d-=.25){
+    const x=clamp(u.x+face.x*d),y=clamp(u.y+face.y*d)
+    if(open(x,y)&&Math.hypot(x-u.x,y-u.y)>.25)return {x,y,face}
+  }
+  return null
+}
+
 export const recommended=h=>h.lane==='Jungle'?'smite':h.lane==='Roaming'?'heal':'flash'
 
 export const smiteDamage=u=>1500+50*(u.level-1)
