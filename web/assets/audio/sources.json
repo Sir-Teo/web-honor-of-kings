@@ -572,5 +572,208 @@
     "media": 34479114,
     "sha256": "8a13ab5f6679e58801e7042889ea48bc20370f29a54ff0bb8b706da3b131174e",
     "samples": 214622
+  },
+  "538-hit": {
+    "bank": "b7ef094b852525bd",
+    "event": "Play_YunYing_Attack_Hit",
+    "media": 515154820,
+    "sha256": "0c25f3ad3daf96376369db1eb946b2ff3bfc3b5a2dc6b70f77bec101bdbb8db7",
+    "samples": 17763
+  },
+  "538-spear2-hit": {
+    "bank": "b7ef094b852525bd",
+    "event": "Play_YunYing_QiangFa2_Attack_Hit",
+    "media": 653728873,
+    "sha256": "e06d28e95e638ddceeadcbc08e635443bf28edccba676d8409a0f635faf53187",
+    "samples": 27516
+  },
+  "538-spear3-hit": {
+    "bank": "b7ef094b852525bd",
+    "event": "Play_YunYing_QiangFa3_Attack_Hit",
+    "media": 634772321,
+    "sha256": "03c4108fddb5c684af04a30e8a01f9a9af9267e4fcd679e5dd5f4ef1bdcc61e4",
+    "samples": 40333
+  },
+  "538-cut": {
+    "bank": "b7ef094b852525bd",
+    "event": "Play_YunYing_Skill_A_1_Hit",
+    "media": 137418200,
+    "sha256": "457a29db69b69d0f08637a6731381289e27aeb6255b8b0b816be6c8250094970",
+    "samples": 18460
+  },
+  "538-return": {
+    "bank": "b7ef094b852525bd",
+    "event": "Play_YunYing_Skill_A_2_Hit",
+    "media": 171363275,
+    "sha256": "e2678b04e720eb85d89c73fabd0fb2248fa948137a2829548d14df0690f2e33a",
+    "samples": 30302
+  },
+  "538-rush": {
+    "bank": "b7ef094b852525bd",
+    "event": "Play_YunYing_Skill_B_Hit",
+    "media": 87488245,
+    "sha256": "97d3f9296b7e8fdf0cff556f4945a5ee0d8ae34676ffcefb4a0ea45f6ec4f210",
+    "samples": 30859
+  },
+  "538-star": {
+    "bank": "b7ef094b852525bd",
+    "event": "Play_YunYing_Skill_C_1_Hit",
+    "media": 271116911,
+    "sha256": "395d674feb035617a22c610c8f11cc2813ab6aca61f16ba7095015cf72e68715",
+    "samples": 30999
+  },
+  "538-sweep": {
+    "bank": "b7ef094b852525bd",
+    "event": "Play_YunYing_Skill_C_2_1_Hit",
+    "media": 280371897,
+    "sha256": "790a4746f89c240e12480d39d76f7ef9e69573f1f2eba5f91b61a6c747c5b6c3",
+    "samples": 24172
+  },
+  "105-ram": {
+    "bank": "79b186710bb8202a",
+    "event": "Play_LianPo_Skill_A_Hit",
+    "media": 455351787,
+    "sha256": "9a450e5284763e0cf51ba3a6749b76ee8b631eab1720f7f401de7ca435e1d2ae",
+    "samples": 23058
+  },
+  "105-magma": {
+    "bank": "79b186710bb8202a",
+    "event": "Play_LianPo_Skill_B_Hit",
+    "media": 35214111,
+    "sha256": "3c55348e88eac69ae8df427375e7f1d52c3dd72f0a184a17856279f3fd1700a9",
+    "samples": 47439
+  },
+  "142-hit": {
+    "bank": "e630c2c734bc1632",
+    "event": "Play_MeiLin_Attack_Hit",
+    "media": 850048550,
+    "sha256": "c7552b63a5c8f15d6c5052a509f61fd85ddfbc0728059998fb07577b10edddcd",
+    "samples": 29745
+  },
+  "142-flame": {
+    "bank": "e630c2c734bc1632",
+    "event": "Play_MeiLin_Skill_A_Hit",
+    "media": 794423508,
+    "sha256": "d8a534789c1b374e4ff74f76881b693ffff375ac4853846e20c7d19b5b8ac937",
+    "samples": 27934
+  },
+  "142-vortex": {
+    "bank": "e630c2c734bc1632",
+    "event": "Play_MeiLin_Skill_B_Hit_1",
+    "media": 428761437,
+    "sha256": "7147f640d3da82c85bb11a0fe578d9445b6753718d64f723691f13f393ceb0f6",
+    "samples": 23197
+  },
+  "142-pulse": {
+    "bank": "e630c2c734bc1632",
+    "event": "Play_MeiLin_Skill_B_Hit_2",
+    "media": 528720602,
+    "sha256": "6a71ae9c1fd0ce165bb33c78c9f8f5fab3be33be88b18a4d9b6aac786a009691",
+    "samples": 14141
+  },
+  "142-beam": {
+    "bank": "e630c2c734bc1632",
+    "event": "Play_MeiLin_Skill_C_Hit",
+    "media": 16834851,
+    "sha256": "82001a56ee1a8d1c1c4f5e0061a0fbee1ae1518320878ea0b4cb8420ba3e6202",
+    "samples": 19993
+  },
+  "537-hit": {
+    "bank": "7e38d534ac090bc2",
+    "event": "Play_DiFanLuo_Attack_Hit",
+    "media": 1063637628,
+    "sha256": "d07533e25a355bf1ea34cd6e6dba5a5c81eaca110619b49757f914aa446b2bf0",
+    "samples": 21568
+  },
+  "537-close": {
+    "bank": "7e38d534ac090bc2",
+    "event": "Play_DiFanLuo_J_Attack",
+    "media": 216083173,
+    "sha256": "972a6326c8a676204c0d3df883993ee5332984020d65aee5e525be6e6227026c",
+    "samples": 33344
+  },
+  "537-close-hit": {
+    "bank": "7e38d534ac090bc2",
+    "event": "Play_DiFanLuo_J_Attack_Hit",
+    "media": 115893082,
+    "sha256": "059be96d8f5007505e1d223bc041fd644b805e3925c7f2b11010f4e27ffdf111",
+    "samples": 35648
+  },
+  "537-dash": {
+    "bank": "7e38d534ac090bc2",
+    "event": "Play_DiFanLuo_Skill_A_Hit",
+    "media": 756815023,
+    "sha256": "1bcddb6ce22f00ee084648b919e2d1dcb1058ac65435fe6f2b2fc4fd9d39d765",
+    "samples": 26304
+  },
+  "537-blast": {
+    "bank": "7e38d534ac090bc2",
+    "event": "Play_DiFanLuo_Skill_B_Exp",
+    "media": 61586447,
+    "sha256": "f9d049ffa797bb28db383614b40fb1a891d006cf04ca94608e7b46c42493da99",
+    "samples": 44352
+  },
+  "537-judgment": {
+    "bank": "7e38d534ac090bc2",
+    "event": "Play_DiFanLuo_Skill_B_Hit",
+    "media": 214066183,
+    "sha256": "7c53ba738d20a7e5d7076216e61b7a5d25f06b33a300a15b3bc639b613fe4ec8",
+    "samples": 32576
+  },
+  "537-echo": {
+    "bank": "7e38d534ac090bc2",
+    "event": "Play_DiFanLuo_Skill_C_Hit",
+    "media": 41632669,
+    "sha256": "dc9b3d2ef727b8ee866b82a0b7d9b55749179a747811cd4ec0a9a90369c2c36b",
+    "samples": 31424
+  },
+  "crystal-break": {
+    "bank": "a47beab8965462d1",
+    "event": "Play_JiDi_Dead",
+    "media": 1022020426,
+    "sha256": "5227a5fcf6e7cfd8664a70d860cf672f47aac5e17b66f394793e7627d384f1a2",
+    "samples": 191356
+  },
+  "tyrant-impact": {
+    "bank": "e3dba42ed1cd7c75",
+    "event": "Play_XiaoLong_Attack_Hit",
+    "media": 1029771748,
+    "sha256": "1d89e96aa6fae5397f72046ec61375ca4b783ba147a13a48777a19ae2bde37b2",
+    "samples": 15465
+  },
+  "tyrant-smash": {
+    "bank": "e3dba42ed1cd7c75",
+    "event": "Play_XiaoLong_Skill_Hit",
+    "media": 635126078,
+    "sha256": "92b98a63eae96178e33184857580883a00dc3b3e922bf9fcb8fb8e4980eaecd6",
+    "samples": 26819
+  },
+  "overlord-impact": {
+    "bank": "e3dba42ed1cd7c75",
+    "event": "Play_DaLong_Attack_Hit",
+    "media": 230315759,
+    "sha256": "9873027aa5e6a11cb76d4e91666136340e6d65f261cd85169ecee6a3d07293ec",
+    "samples": 21804
+  },
+  "overlord-smash": {
+    "bank": "e3dba42ed1cd7c75",
+    "event": "Play_DaLong_Skill_A_Hit",
+    "media": 732918706,
+    "sha256": "94c769131adfa9c9570e5b006786ede7773108dc6a2d6b694cd0c3a38cb25133",
+    "samples": 23336
+  },
+  "azure-impact": {
+    "bank": "e3dba42ed1cd7c75",
+    "event": "Play_V112_BlueBuff_Attack_2_Hit",
+    "media": 321108115,
+    "sha256": "8535083abf288b381bc6af155eec4cc850a42db26e6f24cd1abd65c2d0baebe0",
+    "samples": 22082
+  },
+  "crimson-impact": {
+    "bank": "e3dba42ed1cd7c75",
+    "event": "Play_V112_RedBuff_Attack_2_Hit",
+    "media": 641677205,
+    "sha256": "e34bec9954863137abd0e924db8f30dc7eafa34e831453029b4fa198e6acc2bc",
+    "samples": 23197
   }
 }

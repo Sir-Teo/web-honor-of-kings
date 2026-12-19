@@ -408,5 +408,150 @@
     "bfeff7260d881966",
     "Play_Portal",
     34479114
+  ],
+  "538-hit": [
+    "b7ef094b852525bd",
+    "Play_YunYing_Attack_Hit",
+    515154820
+  ],
+  "538-spear2-hit": [
+    "b7ef094b852525bd",
+    "Play_YunYing_QiangFa2_Attack_Hit",
+    653728873
+  ],
+  "538-spear3-hit": [
+    "b7ef094b852525bd",
+    "Play_YunYing_QiangFa3_Attack_Hit",
+    634772321
+  ],
+  "538-cut": [
+    "b7ef094b852525bd",
+    "Play_YunYing_Skill_A_1_Hit",
+    137418200
+  ],
+  "538-return": [
+    "b7ef094b852525bd",
+    "Play_YunYing_Skill_A_2_Hit",
+    171363275
+  ],
+  "538-rush": [
+    "b7ef094b852525bd",
+    "Play_YunYing_Skill_B_Hit",
+    87488245
+  ],
+  "538-star": [
+    "b7ef094b852525bd",
+    "Play_YunYing_Skill_C_1_Hit",
+    271116911
+  ],
+  "538-sweep": [
+    "b7ef094b852525bd",
+    "Play_YunYing_Skill_C_2_1_Hit",
+    280371897
+  ],
+  "105-ram": [
+    "79b186710bb8202a",
+    "Play_LianPo_Skill_A_Hit",
+    455351787
+  ],
+  "105-magma": [
+    "79b186710bb8202a",
+    "Play_LianPo_Skill_B_Hit",
+    35214111
+  ],
+  "142-hit": [
+    "e630c2c734bc1632",
+    "Play_MeiLin_Attack_Hit",
+    850048550
+  ],
+  "142-flame": [
+    "e630c2c734bc1632",
+    "Play_MeiLin_Skill_A_Hit",
+    794423508
+  ],
+  "142-vortex": [
+    "e630c2c734bc1632",
+    "Play_MeiLin_Skill_B_Hit_1",
+    428761437
+  ],
+  "142-pulse": [
+    "e630c2c734bc1632",
+    "Play_MeiLin_Skill_B_Hit_2",
+    528720602
+  ],
+  "142-beam": [
+    "e630c2c734bc1632",
+    "Play_MeiLin_Skill_C_Hit",
+    16834851
+  ],
+  "537-hit": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Attack_Hit",
+    1063637628
+  ],
+  "537-close": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_J_Attack",
+    216083173
+  ],
+  "537-close-hit": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_J_Attack_Hit",
+    115893082
+  ],
+  "537-dash": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Skill_A_Hit",
+    756815023
+  ],
+  "537-blast": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Skill_B_Exp",
+    61586447
+  ],
+  "537-judgment": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Skill_B_Hit",
+    214066183
+  ],
+  "537-echo": [
+    "7e38d534ac090bc2",
+    "Play_DiFanLuo_Skill_C_Hit",
+    41632669
+  ],
+  "crystal-break": [
+    "a47beab8965462d1",
+    "Play_JiDi_Dead",
+    1022020426
+  ],
+  "tyrant-impact": [
+    "e3dba42ed1cd7c75",
+    "Play_XiaoLong_Attack_Hit",
+    1029771748
+  ],
+  "tyrant-smash": [
+    "e3dba42ed1cd7c75",
+    "Play_XiaoLong_Skill_Hit",
+    635126078
+  ],
+  "overlord-impact": [
+    "e3dba42ed1cd7c75",
+    "Play_DaLong_Attack_Hit",
+    230315759
+  ],
+  "overlord-smash": [
+    "e3dba42ed1cd7c75",
+    "Play_DaLong_Skill_A_Hit",
+    732918706
+  ],
+  "azure-impact": [
+    "e3dba42ed1cd7c75",
+    "Play_V112_BlueBuff_Attack_2_Hit",
+    321108115
+  ],
+  "crimson-impact": [
+    "e3dba42ed1cd7c75",
+    "Play_V112_RedBuff_Attack_2_Hit",
+    641677205
   ]
 }
