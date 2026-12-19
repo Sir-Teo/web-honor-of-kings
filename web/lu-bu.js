@@ -57,7 +57,7 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
     }
   }
   if(i!==2){
-    g.effect('sector',start,v,color,.35,i?8:6)
+    g.effect('sector',start,v,color,.35,i?8:6).halberd=i?'soul':'slash'
     if(!i)return sweep(false)
     let souls=0
     for(const e of area(u,8))if(forward(e)&&hit(e,0,0,0,false,soulDamage(rank,bonus))){
@@ -66,7 +66,9 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
     }
     if(!souls)return
     shield(Math.min(3,souls)*(350+70*rank+.07*extraHealth(u)),5)
+    u.soulSize=u.shield
     const expiry=u.shieldUntil
+    u.soulUntil=expiry
     for(let j=1;j<=4;j++)g.later(u,j,()=>{
       if(u.shieldUntil!==expiry)return
       const n=u.shield*.25
