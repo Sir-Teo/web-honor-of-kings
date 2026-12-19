@@ -878,7 +878,9 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       ctx.clip()
       const fade=warning?1:Math.min(1,(1-a)*(storm?10:1))
       ctx.globalAlpha=fade*(warning?.12+.18*a:storm?.19:.46)
-      ctx.drawImage(frost.image,-r,-r,2*r,2*r)
+      // WebGL places Wang's ice under the units. Keep the canvas fill for
+      // item procs, prison warnings and the fallback renderer.
+      if(!drawWinter||!(storm||f.iceBurst))ctx.drawImage(frost.image,-r,-r,2*r,2*r)
       if(storm){
         ctx.globalCompositeOperation='lighter'
         ctx.globalAlpha=.85*fade

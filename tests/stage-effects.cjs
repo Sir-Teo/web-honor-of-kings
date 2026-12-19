@@ -89,6 +89,15 @@ async function main(){
           if(id===167)assert.equal(await p.evaluate(()=>stageState.double),i===1)
           const bounds=await p.evaluate(()=>window.bounds())
           assert.ok(bounds.every(x=>Math.abs(x)<=1),JSON.stringify({width,id,i,bounds}))
+          if(id===152){
+            const names=[['Hanqi_CPxs_zl_004'],['Hanqi_CPxs_kx_001'],['Feng_CPxs_kx_001','Hanqi_CPxs_zl_002']]
+            assert.ok(await p.evaluate(names=>names.every(n=>stageState.visible.includes(n)),names[i]))
+            if(i===1){
+              await p.evaluate(()=>window.sample=.4)
+              await p.waitForFunction(()=>stageState.t===.4&&stageState.visible.includes('Hanqi_CPxs_zl_003'))
+              assert.ok(!await p.evaluate(()=>stageState.visible.includes('Hanqi_CPxs_kx_001')))
+            }
+          }
           if((id===152||id===142)&&i===1){
             await p.evaluate(()=>window.sample=2.2)
             await p.waitForFunction(mesh=>stageState.t===2.2&&stageState.slot===null&&stageState.visible.includes(mesh),mesh)

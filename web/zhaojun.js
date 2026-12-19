@@ -34,7 +34,7 @@ export function castIce(g,u,i,at,area,hit){
   }
   if(i===0){
     g.scout(u,at,radius,2)
-    g.effect('frost',at,at,'#aff8ff',.48,radius)
+    g.effect('frost',at,at,'#aff8ff',.48,radius).iceBurst=true
     strike()
   }else if(i===1){
     g.warn(u,at,radius,.85)

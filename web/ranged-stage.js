@@ -3,7 +3,7 @@ import {animate} from './models.js'
 import {effectPool} from './effect-pool.js'
 import {bowPools} from './bow-effects.js'
 import {flamePools} from './flame-models.js'
-import {winterPools,fallPhase,dropShard} from './winter-effects.js'
+import {winterPools,fallPhase,dropShard,winterSurface} from './winter-effects.js'
 import {winterInterval,winterPulses} from './zhaojun.js'
 import {afterglow} from './aim.js'
 
@@ -12,8 +12,8 @@ const fade=(age,end)=>ramp(age*12)*ramp((end-age)*6)
 
 async function frostPools(body){
   const loader=new T.TextureLoader()
-  const [{pools,fall},frost,snow]=await Promise.all([
-    winterPools(body),loader.loadAsync('assets/frost.png'),loader.loadAsync('assets/snow.png')
+  const [{pools,fall,frost},snow]=await Promise.all([
+    winterPools(body),loader.loadAsync('assets/snow.png')
   ])
   // Use the same circular crop as the in-match overlay.
   const circle=new T.CircleGeometry(1,48)
@@ -36,7 +36,7 @@ function ice(place,slot,t,fall){
     const duration=winterInterval*winterPulses
     if(t>=duration)return
     const k=fade(t,duration)
-    place('frost',0,.1,0,1.5,.29*k,-1.39)
+    winterSurface(place,'storm',0,0,1.5,t,k,-1.29)
     place('snow',0,1,0,1.51,.87*k,-.3).rotateZ(t*.62)
     const phase=fallPhase(t,fall)
     if(!phase)return
@@ -48,8 +48,9 @@ function ice(place,slot,t,fall){
     if(t>=3.35)return
     const k=fade(t,3.35)
     place('frost',0,.15,.42,1.22,(.21+.42*ramp(t/.85))*k,-1.3)
-    if(t<.85)return
+    if(t<.85)return winterSurface(place,'spiral',0,.42,1.22,t,k,-1.3)
     const height=.56*ramp((t-.85)*7)*k
+    winterSurface(place,'cage',0,.5,height*1.65,t-3.35,k)
     for(let i=0;i<5;i++){
       const angle=i*2*Math.PI/5
       const shard=place('ice',.64*Math.sin(angle),height,.5+.64*Math.cos(angle),height,.76,.27,angle)
@@ -60,7 +61,7 @@ function ice(place,slot,t,fall){
   const age=t-.23
   if(age<0||age>.75)return
   const k=fade(age,.75)
-  place('frost',0,.17,.5,.53+1.03*Math.sqrt(age),k*.7,-1.28)
+  winterSurface(place,'burst',0,.5,.53+1.03*Math.sqrt(age),age,k,-1.28)
   for(let i=0;i<8;i++){
     const angle=i*Math.PI/4,r=.23+age*1.51
     place('bolts',r*Math.sin(angle),.24+.42*Math.sin(4*age),.4+r*Math.cos(angle),.89,k,0,angle+Math.PI/2)

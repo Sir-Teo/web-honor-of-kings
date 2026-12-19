@@ -51,6 +51,7 @@ async function main(){
         if(process.env.ICE_CAPTURE)await p.screenshot({path:process.env.ICE_CAPTURE+width+tag+'.jpg'})
       }
       await p.waitForFunction(()=>window.stage&&countIce('Bingzhui_CPxs_kx_001')===1)
+      assert.deepEqual(await p.evaluate(()=>['Feng_CPxs_kx_001','Hanqi_CPxs_zl_002'].map(countIce)),[1,1])
       await snap('storm')
       await p.evaluate(()=>{
         game.player.busy=0
@@ -63,13 +64,27 @@ async function main(){
       await p.evaluate(()=>{
         step(158)
         game.cast(game.player,1,{x:1,y:0,distance:5})
-        step(28)
+        step(12)
       })
+      await p.waitForFunction(()=>countIce('Hanqi_CPxs_zl_003')===1&&!countIce('Feng_CPxs_kx_001'))
+      await snap('warning')
+      await p.evaluate(()=>step(16))
       await p.waitForFunction(()=>target.frozen>game.time&&countIce('Bingzhui_CPxs_kx_001')===5)
       assert.equal(await p.evaluate(()=>countIce('fangpian_van_03')),0)
+      assert.deepEqual(await p.evaluate(()=>['Hanqi_CPxs_zl_003','Hanqi_CPxs_kx_001'].map(countIce)),[0,1])
       await snap('prison')
       await p.evaluate(()=>{target.common='cleanse';game.useCommon(target)})
       await p.waitForFunction(()=>countIce('Bingzhui_CPxs_kx_001')===0)
+      assert.equal(await p.evaluate(()=>countIce('Hanqi_CPxs_kx_001')),0)
+      await p.evaluate(()=>{
+        step(20)
+        game.cast(game.player,0,{x:1,y:0,distance:5})
+        step(5)
+      })
+      await p.waitForFunction(()=>countIce('Hanqi_CPxs_zl_004')===1)
+      await snap('burst')
+      await p.evaluate(()=>{step(18);game.effect('frost',target,target,'#aff8ff',.5,3)})
+      await p.waitForFunction(()=>!countIce('Hanqi_CPxs_zl_004'))
       await p.evaluate(()=>window.freezeTime=false)
       await p.waitForFunction(()=>!document.querySelector('#attack').classList.contains('empowered'))
       assert.deepEqual(errors,[])

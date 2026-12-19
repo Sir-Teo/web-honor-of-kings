@@ -30,17 +30,49 @@ const up=new T.Vector3(0,1,0)
 
 export async function winterPools(scene){
   const loader=new T.TextureLoader()
-  const [data,boltMap,iceMap]=await Promise.all([
+  const [data,boltMap,iceMap,frost,trail]=await Promise.all([
     fetch('assets/winter.json').then(r=>r.json()),
-    loader.loadAsync('assets/winter-bolt.png'),loader.loadAsync('assets/winter-ice.png')
+    loader.loadAsync('assets/winter-bolt.png'),loader.loadAsync('assets/winter-ice.png'),
+    loader.loadAsync('assets/frost.png'),loader.loadAsync('assets/kaizer-trail.png')
   ])
   const bolts=effectPool(scene,data.bolt,boltMap,{blending:T.AdditiveBlending})
   const ice=effectPool(scene,data.ice,iceMap,{opacity:.82})
-  return {pools:{bolts,ice},fall:data.fall}
+  const pools={bolts,ice}
+  for(const name of ['burst','storm','cage'])pools[name]=effectPool(scene,data[name],frost,{color:0x95e7ff})
+  for(const name of ['wind','spiral'])pools[name]=effectPool(scene,data[name],trail,{blending:T.AdditiveBlending})
+  return {pools,fall:data.fall,frost}
+}
+
+// The APK surfaces lie in XY, with relief along local Z. Fit each footprint
+// to its gameplay radius and spin around that normal in both camera views.
+export function winterSurface(place,name,x,z,r,age,k,pitch=-Math.PI/2){
+  const draw=(key,scale,alpha,spin,height)=>{
+    const mesh=place(key,x,height,z,r*scale,alpha*k,pitch)
+    mesh.rotateZ(spin)
+    return mesh
+  }
+  if(name==='storm'){
+    draw('storm',.2,.24,age*.22,.09)
+    draw('wind',.245,.96,-age*2.7,.12+r*.06)
+  }else if(name==='spiral'){
+    draw('spiral',.29,.55+age*.6,age*4,.12)
+  }else if(name==='cage'){
+    draw('cage',.45,.49,-age*1.2,.12).scale.z*=1.4
+  }else if(name==='burst'){
+    draw('burst',.2,.56,age*1.6,.13)
+  }
 }
 
 export async function winterEffects(scene,game){
-  const {pools:{bolts,ice},fall}=await winterPools(scene)
+  const {pools,fall}=await winterPools(scene)
+  const {bolts,ice}=pools
+  function place(key,x,y,z,size,opacity,pitch){
+    const m=pools[key].take(opacity)
+    m.position.set(x,y,z)
+    m.rotation.set(pitch,0,0)
+    m.scale.setScalar(size)
+    return m
+  }
   const forward=new T.Vector3(-1,0,0),direction=new T.Vector3()
   return (hidden,visible)=>{
     const t=game.time,team=game.player.team
@@ -56,6 +88,7 @@ export async function winterEffects(scene,game){
     for(const u of game.units){
       if(!(u.frozen>t)||hidden.has(u)||!visible(u))continue
       const size=(u.hero?1:.64)*Math.min(1,(u.frozen-t)*6)
+      winterSurface(place,'cage',u.x,u.y,1.2*size,t-u.frozen,1)
       for(let i=0;i<5;i++){
         const a=i*2*Math.PI/5,mesh=ice.take()
         mesh.position.set(u.x+.62*Math.sin(a)*size,.7*size,u.y+.62*Math.cos(a)*size)
@@ -64,7 +97,18 @@ export async function winterEffects(scene,game){
       }
     }
     for(const f of game.fx){
-      if(f.kind!=='winter'||!visible(f.p)||f.caster.life!==f.life)continue
+      if(!(f.iceBurst||f.kind==='prison'||f.kind==='winter')||!visible(f.p)||!inSight(game,f.p,team))continue
+      const age=t-f.start,a=age/f.duration
+      if(f.iceBurst){
+        winterSurface(place,'burst',f.p.x,f.p.y,f.r*(.6+.4*Math.min(1,a*3)),age,1-a)
+        continue
+      }
+      if(f.kind==='prison'){
+        winterSurface(place,'spiral',f.p.x,f.p.y,f.r,age,1)
+        continue
+      }
+      if(f.caster.life!==f.life)continue
+      winterSurface(place,'storm',f.p.x,f.p.y,f.r,age,Math.min(1,(1-a)*10))
       const phase=fallPhase(t-f.start,fall)
       if(!phase)continue
       const landed=f.pulse===phase.pulse
@@ -78,7 +122,6 @@ export async function winterEffects(scene,game){
         mesh.scale.z*=1.5
       }
     }
-    bolts.finish()
-    ice.finish()
+    for(const pool of Object.values(pools))pool.finish()
   }
 }
