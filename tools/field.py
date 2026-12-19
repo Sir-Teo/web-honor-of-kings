@@ -83,7 +83,15 @@ def export_battle_hud():
     atlas='012_Battle_GroupCommon_Atlas_LOD3'
     pixels=texture2ddecoder.decode_etc2a8(source(atlas,'baf0ec2c681f72ff'),2048,1024)
     image=Image.frombytes('RGBA',(2048,1024),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+    buff_form=source('Form_Battle_Part_BuffSkill','003e650652f6a7f1')
+    assert all(f'BuffSkillBtn_{i}'.encode() in buff_form for i in range(11))
+    assert all(k in buff_form for k in (b'BuffDesc',b'CountdownText',b'OverlyingNumTxt'))
     for key,entries in [
+        ('003e650652f6a7f1',[
+            ('buff-negative','BuffFrameNegative',32,32),
+            ('buff-bg','Bg_buffBg',16,16),
+            ('buff-tip','Global_Frame_QiPao1',20,20)]),
+        ('ca5a6b26d8663dd0',[('buff-positive','BuffFramePositive',32,32)]),
         ('9010adc102220217',[('notify-crystal-blue','kn_Crysta_Blue_round',65,65)]),
         ('93ae11572144e055',[('notify-crystal-red','kn_Crysta_Red_round',65,65)]),
         ('3aaec35da840372b',[('notify-tower-blue','kn_Tower_Blue_round',65,65)]),
@@ -142,7 +150,7 @@ def export_battle_hud():
     ]:
         prefab=(root/key).read_bytes()
         for file,suffix,width,height in entries:
-            name=suffix if suffix.startswith('kn_') else 'Battle_'+suffix
+            name=suffix if suffix.startswith(('kn_','Global_')) else 'Battle_'+suffix
             assert (name+'.png').encode() in prefab
             # Sprite names swap the second and third characters of each group of five.
             encoded=list(name)

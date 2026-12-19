@@ -14431,5 +14431,45 @@
   "spirit-eye/loop": {
     "key": "9d0959baaf875766",
     "sha256": "f4a9ee88b902e617edf8dd2f3dbcab36a99ce69f9ec49dd213acf0676ef318b8"
+  },
+  "Form_Battle_Part_BuffSkill": {
+    "key": "003e650652f6a7f1",
+    "sha256": "30f40a0e55b2cefae0b7ef3f199b60810de1aeaf18016a2429b7d94305e5b752"
+  },
+  "buff-negative.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1986,
+      66,
+      2018,
+      98
+    ]
+  },
+  "buff-bg.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1732,
+      4,
+      1748,
+      20
+    ]
+  },
+  "buff-tip.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      2021,
+      606,
+      2041,
+      626
+    ]
+  },
+  "buff-positive.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      403,
+      74,
+      435,
+      106
+    ]
   }
 }
