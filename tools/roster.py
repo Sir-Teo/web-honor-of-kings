@@ -4,9 +4,42 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 from struct import unpack_from
+from zipfile import ZipFile
 
 from catalog import metadata
 from export import UnityPy, decode, heroes, out, prefabs, rig, root
+
+
+def audit_scenes(apk):
+    """Check Unity objects stored directly in the APK outside the package databases."""
+    totals = Counter()
+    with ZipFile(apk) as archive:
+        for path in archive.namelist():
+            if not path.startswith('assets/bin/Data/') or '/Package/' in path:
+                continue
+            data = archive.read(path)
+            if data[8:12] != b'\0\0\0\x16':
+                continue
+            rows = list(metadata(data))
+            totals.update(t for t, *_ in rows)
+            names = {int(i): name for t, name, i, *_ in rows if t == 1}
+            for kind, _, ident, start, size in rows:
+                if kind not in (111, 137):
+                    continue
+                owner = names[unpack_from('<q', data, start+4)[0]]
+                if kind == 111:  # Legacy Animation in 12.1.1.10
+                    default = unpack_from('<iq', data, start+16)
+                    count = unpack_from('<I', data, start+28)[0]
+                    assert size == 45 + 12*count, (path, ident)
+                    clips = [unpack_from('<iq', data, start+32+12*i) for i in range(count)]
+                    detail = f'default {default}, {sum(map(any,clips))}/{count} clips linked'
+                else:  # Scene renderers in this build have one material.
+                    file_id, mesh, bones = unpack_from('<iqI', data, start+188)
+                    assert size == 248 + 12*bones, (path, ident)
+                    detail = f'{bones} bones, mesh {(file_id,mesh)}'
+                print(f'{path}  {owner}  {detail}')
+    print(f'Outside packages: {totals[43]} meshes, {totals[74]} clips, '
+          f'{totals[137]} skinned renderers, {totals[111]} animation components')
 
 
 def audit_renderers(paths, bipeds, meshes, skinned):
@@ -132,6 +165,11 @@ def audit():
             print(f'Inspect {path}  {name}  ({bones} bind poses)')
     audit_bipeds(bipeds, meshes)
     audit_renderers(objects, bipeds, meshes, skinned)
+    apk = Path('HonorOfKings-12.1.1.10-EN.apk')
+    if apk.is_file():
+        audit_scenes(apk)
+    else:
+        print(f'Skipping built-in scenes, missing {apk}')
 
 
 if __name__ == '__main__':
