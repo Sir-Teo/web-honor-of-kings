@@ -32,7 +32,7 @@ import {cloudClips,cloudPose} from './nimbus.js'
 import {devaraPose,thunderRecovery} from './devara-motion.js'
 import {swingPose} from './attack-motion.js'
 import {yingClips,yingPose} from './ying-motion.js'
-import {signalPose,hasFollowMe,glideAction,groundRun,runSeconds,travelPose,restClips} from './locomotion.js'
+import {strideWeight,signalPose,hasFollowMe,glideAction,groundRun,runSeconds,travelPose,restClips} from './locomotion.js'
 import {divineEffects} from './divine-effects.js'
 import {rangedEffects} from './ranged-effects.js'
 import {rangedHeight} from './ranged.js'
@@ -620,6 +620,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
           continue
         }
         const defeat=!u.hp&&u.defeat
+        if(u.hero&&m&&(!m.visible||u.moonUntil>t||u.frozen>t||u.petrifiedUntil>t))m.stride=null
         if(hidden.has(u)&&!defeat?.visible&&u.kind!=='tower'){if(m)m.visible=false;continue}
         if(!m){
           if(!visible(u))continue
@@ -764,8 +765,10 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
           if(a==='Spell3'&&u.vault)elapsed=t-u.vault.start
           if(!defeat&&u.tremor)elapsed=t-u.tremor.start
           if(defeat&&elapsed>(clip.rows.length-1)/clip.rate+.35){m.visible=false;continue}
+          const weight=u.hero?strideWeight(m,a,clip,t,!reduced.matches&&!m.transformed&&u.hero.id!==110&&
+            !wings&&!u.recall&&!defeat&&!stunned&&pose?.weight==null):1
           if(pose?.weight!=null)layeredPose(m,m.clips[pose.base||'Idle'],clip,pose)
-          else animate(m,clip,pose?.elapsed??elapsed,legacy||wings,!!defeat||!!(m.legacyClips&&pose))
+          else animate(m,clip,pose?.elapsed??elapsed,legacy||wings,!!defeat||!!(m.legacyClips&&pose),weight)
           if(u.swingMotion&&!pose&&!defeat&&!stunned){
             const swing=swingPose(u,a,t,legacy)
             if(swing){

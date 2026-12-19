@@ -361,6 +361,8 @@ Ying, Angela, Lian Po and Devara use separate impact sounds on selected attacks 
 
 ## Current fidelity
 
+During ordinary movement the WebGL renderer blends from the current pose into the APK run cycle over 100 ms and back to idle over 140 ms. A full reversal turns the model over 120 ms. These browser timings affect only the displayed pose. Keyboard and joystick movement take effect on the next simulation tick. Attacks, stuns and casts interrupt the blend. Reduced motion disables it. Garuda and Devara keep their own APK transitions. Run `node tests/stride.cjs` to check keyboard and touch movement.
+
 When you steer during a basic attack, the hero faces the original strike direction through melee contact or the last projectile release. The next step blends into the APK run cycle over up to 160 ms. Stopping during that transition settles into idle. The transition time is a browser estimate and leaves movement, cooldowns and damage timing unchanged. Ying uses her dedicated moving attack clips. Run `node tests/attack-motion.cjs` to compare rendered bone transforms with the supplied run clips and `node tests/ying.cjs` to check Ying.
 
 The browser uses the fourth attack animation for critical strikes by Wuyan, Lu Bu, Kaizer, Sun Bin and Cai Yan. Wuyan also uses it for her empowered hammer. Lian Po cycles three punches and uses a separate heavy animation for a critical third hit. Consort Yu fires the extra bolt from the other hand. Wang Zhaojun casts triple icicles with her fourth track. These assignments and release frames are inferred from the APK’s weapon and hand movements. Run `node tests/attack-variants.cjs` to check the clips in WebGL across desktop, portrait and landscape layouts.
