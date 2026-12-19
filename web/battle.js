@@ -121,7 +121,13 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   if(pick.id===169)badges.push(16901,16911)
   if(pick.id===538)badges.push(53809)
   if(g.heroes.some(h=>h.hero.id===142))badges.push(14202)
-  for(const src of [...endingImages,...['dial','ring','meter','killer'].map(key=>'assets/recap-'+key+'.png'),...badges.map(id=>'assets/status-'+id+'.png'),'assets/skills/'+pick.id+'-passive.png',...items.map(item=>item.icon)]){
+  const panels=['score-center','score-blue','score-red','board-blue','board-red','victory','defeat']
+  for(const src of [
+    ...endingImages,...panels.map(key=>'assets/'+key+'.png'),
+    ...['dial','ring','meter','killer'].map(key=>'assets/recap-'+key+'.png'),
+    ...badges.map(id=>'assets/status-'+id+'.png'),
+    'assets/skills/'+pick.id+'-passive.png',...items.map(item=>item.icon)
+  ]){
     const image=new Image()
     image.fetchPriority='low'
     image.src=src

@@ -44,9 +44,10 @@ heroes = {
     538: ('fd87a1598f29c532', '757154d407d19338', 'dd5158d0af731293'),
 }
 
-def source(name,key):
-    data=(root/key).read_bytes()
+def source(name,key,package='0'):
+    data=(root.parent/package/key).read_bytes()
     sources[name]=dict(key=key,sha256=hashlib.sha256(data).hexdigest())
+    if package!='0': sources[name]['package']=package
     return data
 
 def texture(name,key,w,h):

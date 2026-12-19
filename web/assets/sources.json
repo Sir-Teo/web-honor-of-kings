@@ -7868,15 +7868,6 @@
     "key": "ece4655b7e264602",
     "sha256": "01afe61eb9407abb5b0d79207b94e2cfa7f611c19140ffeed649c5ffdaf7c1da"
   },
-  "victory.png": {
-    "atlas": "Settlement_Atlas",
-    "rect": [
-      780,
-      460,
-      922,
-      488
-    ]
-  },
   "mvp.png": {
     "atlas": "Settlement_Atlas",
     "rect": [
@@ -8558,15 +8549,6 @@
       1197,
       110,
       1276
-    ]
-  },
-  "defeat.png": {
-    "atlas": "Battle_Atlas",
-    "rect": [
-      888,
-      121,
-      1112,
-      170
     ]
   },
   "hourglass.png": {
@@ -11319,6 +11301,91 @@
   "ending/defeat-title/pixels": {
     "key": "1d65903e2f003f09",
     "sha256": "72b90fc86bdd457d97f8c5665fe3912f7aa9e7007249558b29601186e559246f",
+    "match": "visual"
+  },
+  "settlement/score": {
+    "key": "1d180e026fce77ae",
+    "sha256": "3d1021d3325e4804e16e96dd51773411a47d17f5e02ca6ade55ceec40522110d"
+  },
+  "settlement/menu": {
+    "key": "0d39b09ebfc786c5",
+    "sha256": "786a33a40c14596828c594146b2504bfd0214aa91e8ed1c332df4f450282eac9"
+  },
+  "settlement/victory/prefab": {
+    "key": "f285b9bd20e6ba6c",
+    "sha256": "8cb3f7aad44f75c55b83acfb7b8bac3786637c79f1e36b9de85b87f057896990",
+    "package": "2000000000"
+  },
+  "settlement/victory/texture": {
+    "key": "e16db8e4138d219a",
+    "sha256": "67655f61485cfc87d04774d1f70c38ce1b3c25ba6b294048cde3d34a0e7fb75e",
+    "package": "2000000000"
+  },
+  "victory.png": {
+    "key": "2bd2aa4d19671eca",
+    "sha256": "8df3ae6215004bec52a6fb8361f96435c377b306d099bfea28dfa836fb17ff8a",
+    "package": "2000000000",
+    "match": "visual"
+  },
+  "settlement/defeat/prefab": {
+    "key": "1964cd3ceb5a46f2",
+    "sha256": "c8d170348ef4786026c30df439eab339e8f2a1a072c70194577e9229f26c571a",
+    "package": "2000000000"
+  },
+  "settlement/defeat/texture": {
+    "key": "f89109d6ea990e83",
+    "sha256": "f34971e6c782bdd48ba28f87e39b3ac24ac7c30e34785eaacc6ef49f5fe614df",
+    "package": "2000000000"
+  },
+  "defeat.png": {
+    "key": "567af04f447c2d49",
+    "sha256": "767254f5bebf0f1e514630d5367dba74a7a06217ec6b5eef974631da2c2ea5aa",
+    "package": "2000000000",
+    "match": "visual"
+  },
+  "settlement/score-center/texture": {
+    "key": "82c5825a9009db0a",
+    "sha256": "aea44a1732a239e726dd83136548b740a84dbc978e83921151e88d5a8422119c"
+  },
+  "score-center.png": {
+    "key": "d7b93bf9a5f2712c",
+    "sha256": "5365940adf4ee9dd8073be7a77016d22800f5e0b6f0c5d6348525d911e01213b",
+    "match": "visual"
+  },
+  "settlement/score-blue/texture": {
+    "key": "54605274c65c2806",
+    "sha256": "c1ebd4bb55a4fae43c84afe68fb4ee0a195a6948a38c1ca8281fc67d1105efae"
+  },
+  "score-blue.png": {
+    "key": "274010bd958235d8",
+    "sha256": "4d4e643d6d72d49cc5d1030c2bef8f4ad86a7c2e546d9a124b7bf0ad43cc43e4",
+    "match": "visual"
+  },
+  "settlement/score-red/texture": {
+    "key": "64b87221f695d185",
+    "sha256": "78ebe1c61fc3a8366916833934be6d881918892dd2c955cce4b150d5b430d6dd"
+  },
+  "score-red.png": {
+    "key": "fb330ac0c94b19eb",
+    "sha256": "80b4a9d08643008dfbd89d9c3a092106e939bdabc1d6947b2935af422d0a90a7",
+    "match": "visual"
+  },
+  "settlement/board-blue/texture": {
+    "key": "7c99d04cae8e35b4",
+    "sha256": "723fb04302e27bb521d0bb8555a96cf3a744e2ef15ca32a078de6191579ed11d"
+  },
+  "board-blue.png": {
+    "key": "8214fc6d904c08fb",
+    "sha256": "45fbead227135648d862666bd529ef7dda7c34199ff002826dee4774f9161a90",
+    "match": "visual"
+  },
+  "settlement/board-red/texture": {
+    "key": "4e9140b01c393e9d",
+    "sha256": "b18cdabe8f705114470ab491873f7f6c15334b9c788f3d7c784c5b68d3348cd2"
+  },
+  "board-red.png": {
+    "key": "a53dbcc257d465a0",
+    "sha256": "ad0e7a50e439726c016191409237c1ef00ba3772c1b1b5b6e2e51d877ec51ada",
     "match": "visual"
   },
   "target/Character/normal/Mesh": {

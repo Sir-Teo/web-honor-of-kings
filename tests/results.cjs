@@ -31,6 +31,7 @@ async function main(){
       release()
       await p.waitForSelector('#score b')
       await p.tap('#score')
+      assert.equal(await p.locator('[data-panel="0"]').evaluate(el=>getComputedStyle(el,'::after').content),'none')
       await p.tap('[data-panel="2"]')
       await p.waitForSelector('.empty-log')
       await p.tap('#resume')
@@ -42,12 +43,18 @@ async function main(){
       },winningTeam)
       await p.locator('.results header').getByAltText(winningTeam?'Defeat':'Victory',{exact:true}).waitFor()
       assert.equal(await p.locator('#endBanner').count(),0)
+      await p.locator(".results>header>div img").evaluate(img=>img.decode())
       assert.equal(await p.locator('.mvp').count(),2)
       assert.equal(await p.innerText('.proficiencyGain b'),winningTeam?'+10':'+20')
       assert.equal(await p.locator('#resume').count(),0)
       assert.ok(await p.evaluate(()=>{
-        const parts=Array.from(document.querySelector('.results>header').children,e=>e.getBoundingClientRect())
-        return parts.length===4&&parts.every((box,i)=>!i||parts[i-1].right<=box.left)
+        const header=document.querySelector('.results>header')
+        const bounds=header.getBoundingClientRect()
+        const title=header.querySelector('div img'),text=header.querySelector('small').getBoundingClientRect()
+        const parts=Array.from(header.children,e=>e.getBoundingClientRect())
+        return title.naturalWidth===222&&title.getBoundingClientRect().bottom<=text.top&&
+          text.left>=bounds.left&&text.right<=bounds.right&&text.bottom<=bounds.bottom&&
+          parts.length===4&&parts.every((box,i)=>!i||parts[i-1].right<=box.left)
       }))
       await p.tap('[data-panel="1"]')
       for(let i=0;i<4;i++){

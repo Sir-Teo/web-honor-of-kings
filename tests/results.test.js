@@ -1,8 +1,27 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
 import {heroes} from '../web/heroes.js'
 import {Match} from '../web/game.js'
 import {mvp,wealth,time} from '../web/match-ui.js'
+
+test('both localized titles and five scoreboard layers retain their APK dimensions',()=>{
+  const read=file=>readFileSync(new URL('../web/assets/'+file,import.meta.url))
+  const sources=JSON.parse(read('sources.json'))
+  for(const [name,w,h] of [
+    ['victory',222,46],['defeat',222,46],['score-center',360,112],
+    ['score-blue',304,72],['score-red',304,72],['board-blue',344,32],['board-red',344,32]
+  ]){
+    const file=name+'.png',image=read(file)
+    assert.deepEqual([image.readUInt32BE(16),image.readUInt32BE(20)],[w,h])
+    const pkg=w===222?'2000000000':'0'
+    for(const ref of [file,'settlement/'+name+'/texture']){
+      assert.equal(sources[ref].package??'0',pkg)
+      assert.match(sources[ref].sha256,/^[a-f0-9]{64}$/)
+    }
+    assert.equal(sources[file].match,'visual')
+  }
+})
 
 test('combat statistics exclude absorbed damage, overkill and minion hits',()=>{
   const g=new Match(heroes[0]),u=g.player,v=g.heroes[5]

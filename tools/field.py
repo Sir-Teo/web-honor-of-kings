@@ -7,6 +7,7 @@ from spawn import export_spawn
 from level_up import export_level_up
 from settings_art import export_settings
 from end_banner import export_end_banner
+from settlement import export_settlement
 from control_surfaces import export_control_surfaces, export_control_particles
 from map_units import export_map_units
 from awards import export_awards
@@ -167,6 +168,7 @@ def export_field():
     export_level_up()
     export_settings()
     export_end_banner()
+    export_settlement()
     export_target_rings()
     export_defense_flashes()
     export_smite()
@@ -380,7 +382,7 @@ def export_field():
             'loading-blue':(719,77,795,159),'loading-red':(187,87,263,169),
             'versus':(835,268,943,318),'card-blue':(526,121,670,211),'card-gold':(866,121,1010,211)}),
         ('Settlement_Atlas','ece4655b7e264602',1024,{
-            'victory':(780,460,922,488),'mvp':(738,210,828,234),
+            'mvp':(738,210,828,234),
             'stats':(35,153,68,182),'record':(175,153,210,189)}),
     ]:
         pixels=texture2ddecoder.decode_etc2a8(source(atlas_name,key),1024,height)
@@ -491,7 +493,7 @@ def export_field():
     b=source('Battle_Atlas','64e7ea83760ecd5e')
     pixels=texture2ddecoder.decode_etc2a8(b,2048,2048)
     atlas=Image.frombytes('RGBA',(2048,2048),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM)
-    for name,rect in [('pause',(40,1197,110,1276)),('defeat',(888,121,1112,170)),('hourglass',(1663,380,1733,450)),('bounty',(1001,0,1070,77))]:
+    for name,rect in [('pause',(40,1197,110,1276)),('hourglass',(1663,380,1733,450)),('bounty',(1001,0,1070,77))]:
         atlas.crop(rect).save(out/(name+'.png'))
         sources[name+'.png']=dict(atlas='Battle_Atlas',rect=rect)
 
