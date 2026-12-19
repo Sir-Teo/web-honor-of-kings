@@ -133,7 +133,17 @@ dialog button{margin-top:10px}
   filter:brightness(1.28);
   mask:conic-gradient(black var(--learned),transparent 0)
 }
-#combat .upgrade{width:max(29px,calc(.5 * var(--b)));transform:translate(calc(-.84 * var(--b)),calc(-.66 * var(--b)));background:linear-gradient(#fff4b9,#dfa149);border:1px solid #fffbd1;color:#5d3e12;box-shadow:0 2px 6px #0009;padding:0;font:bold 22px/1 sans-serif;z-index:1}
+#combat .upgrade{
+  width:max(30px,calc(.52 * var(--b)));transform:translate(calc(-.84 * var(--b)),calc(-.66 * var(--b)));
+  background:#07182ee6 url(assets/skill-learn.png) center/contain no-repeat;border:none;
+  box-shadow:0 2px 6px #0009;padding:0;z-index:1
+}
+#combat .upgrade.suggested{background-image:url(assets/skill-suggest.png)}
+.spell.locked span{
+  position:absolute;inset:0;display:grid;align-items:end;padding-bottom:9%;
+  background:url(assets/skill-locked.png) center -17%/84% auto no-repeat;
+  color:#d9ebff;font-size:max(10px,.85em);line-height:1
+}
 
 .lobby{font-size:clamp(13px,calc(1.45 * var(--u)),23px);background:linear-gradient(180deg,#061a3ab3,transparent 22%,transparent 54%,#041634de 90%,#04152f),url(assets/lobby.png) center 33%/cover}
 .lobby header,.lobby nav{display:flex;align-items:center;padding:0 max(3%,env(safe-area-inset-left));gap:1em}
@@ -459,8 +469,8 @@ dialog:has(.gallery){padding:0;width:min(900px,94vw)}
   font:bold max(10px,.85em)/1.35 HoK;color:#f6e3b9;padding:0 .43em;background:#0a162a;border:1px solid #7b91a7;border-radius:4px
 }
 .desktop #shop::after,.desktop #score::after{font-size:11px}
-.desktop #combat .upgrade{position:absolute;inset:auto auto 104% 50%;transform:translateX(-50%);width:2.5em;height:1.65em;border-radius:5px;font-size:max(12px,1em)}
-.desktop #dock #combat .upgrade::after{position:static;display:inline;transform:none;padding:0 .2em;color:inherit;background:none;border:0}
+.desktop #combat .upgrade{position:absolute;inset:auto auto 106% 50%;transform:translateX(-50%);width:2.35em;height:2.35em;font-size:max(12px,1em)}
+.desktop #dock #combat .upgrade::after{top:auto;bottom:-.12em;left:94%;padding:0 .26em;pointer-events:none}
 .battle .spell.extra{border-color:#ffe58a;box-shadow:0 0 14px #ffdf62;background:#765428}
 .battle .spell.extra span{font-size:1em}
 .desktop #dock .aiming{box-shadow:0 0 16px #64e8ff;border-color:#fff}

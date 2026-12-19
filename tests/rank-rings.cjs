@@ -38,11 +38,20 @@ async function run(){
         }
       }
       await verify([1,0,0])
+      assert.equal(await page.locator('.spell.locked').count(),2)
+      assert.match(await page.locator('.spell.s2 span').evaluate(el=>getComputedStyle(el).backgroundImage),/skill-locked/)
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/lock-'+width+'.jpg'})
       if(hasTouch)await press('.spell.s0')
       else await page.keyboard.press('q')
       await page.waitForSelector('.spell.s0.recharging')
       await page.evaluate(()=>game.player.xp=10000)
       await page.waitForFunction(()=>game.player.level===15)
+      await page.waitForSelector('.upgrade.suggested')
+      assert.equal(await page.locator('.spell.locked').count(),0)
+      const art=await page.locator('.upgrade').evaluateAll(bs=>bs.map(b=>getComputedStyle(b).backgroundImage))
+      assert.equal(art.filter(url=>url.includes('skill-suggest')).length,1)
+      assert.equal(art.filter(url=>url.includes('skill-learn')).length,2)
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/upgrade-'+width+'.jpg'})
       for(const i of [2,1,0]){
         if(hasTouch)await press('.upgrade.s'+i)
         else await page.keyboard.press(String(i+1))

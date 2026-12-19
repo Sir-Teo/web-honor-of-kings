@@ -89,7 +89,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       <button id="attack" aria-label="Attack"></button>
     ${pick.id===153?`<button id="shadow" title="T · Shadow" aria-label="Shadow" aria-keyshortcuts="T">${skillIcon(pick,3)}<span></span></button>`:''}
     ${pick.skills.map(([name],i)=>`<div class="slot"><button class="spell s${i}" aria-label="${name}"><span></span>${skillIcon(pick,i)}<small></small><i aria-hidden="true"></i></button>
-      <button hidden class="upgrade s${i}" aria-label="Upgrade ${name}">+</button></div>`).join('')}</div>
+      <button hidden class="upgrade s${i}" aria-label="Upgrade ${name}"></button></div>`).join('')}</div>
     <button id="common" style="--icon:url(assets/skills/common-${common}.png)" aria-label="${spell.name}" title="G · ${spell.name}">${spell.name}</button><button id="recovery" aria-label="Recovery" title="H · Recover health and mana for 5s"></button><button id="recall" aria-label="Recall"></button>
     <div id="keys"><b></b> Move<br><span class="keyModes"><span><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu</span><span><b>Right-click</b> Cancel aim<br><b>X</b> Stop &nbsp; <b>Esc</b> Cancel</span></span><span id="cycleHint"><br><b>L</b> Cycle target</span><span id="watchKeys"><b>&#96;</b> Auto view<br><b>7 8 9 0</b> Watch ally<br><b>← →</b> Cycle allies<br><b>K</b> Death recap</span></div>
     </div><div id="announcement" role="status" aria-live="polite"></div><div id="status"><span></span><small id="scoreMessage" aria-live="polite" hidden></small><small id="watchInfo"></small><div><button hidden id="deathRecap">Death recap</button><button hidden id="spectate" aria-keyshortcuts="&#96;">Auto view</button></div></div><div id="buffs"></div>
@@ -962,6 +962,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       b.classList.toggle('empty',empty)
       const upgrade=upgrades[i]
       upgrade.hidden=!g.canUpgrade(p,i)
+      b.classList.toggle('locked',!p.ranks[i]&&upgrade.hidden)
       upgrade.classList.toggle('suggested',suggested===i)
       if(suggested===i&&g.settings.auto!==false)upgrade.dataset.seconds=Math.ceil(p.autoAt-g.time)+'s'
       else if(upgrade.hasAttribute('data-seconds'))delete upgrade.dataset.seconds
@@ -974,7 +975,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         describeControl(b)
       }
       const fallback=desktop()?bindings.skills[i]:['I','II','III'][i]
-      b.firstChild.textContent=extra?(pick.id===538?'':pick.id===142?'Stop':i===2?'Burst':'Free'):!p.ranks[i]?(g.canUpgrade(p,i)?fallback:'Lv. '+Math.max(p.level+1,p.skillOrder.indexOf(i)+1)):cd>0?cd:empty?'MP':b.children.length===4?'':fallback
+      b.firstChild.textContent=extra?(pick.id===538?'':pick.id===142?'Stop':i===2?'Burst':'Free'):!p.ranks[i]?(!upgrade.hidden?fallback:'Lv. '+Math.max(p.level+1,p.skillOrder.indexOf(i)+1)):cd>0?cd:empty?'MP':b.children.length===4?'':fallback
       b.classList.toggle('cool',cd>0||!p.ranks[i])
       b.classList.toggle('letter',b.firstChild.textContent===bindings.skills[i])
     })
