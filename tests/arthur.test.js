@@ -73,9 +73,19 @@ test('Excalibur needs a visible hero, locks by aim and leaves its seal behind',(
   const other=g.heroes[6]
   Object.assign(other,{x:44,y:50,hp:5000,max:5000,shield:0,hero:heroes[1]})
   assert.ok(g.cast(u,2,{x:-1,y:0}))
+  assert.equal(u.x,50)
+  g.tick(6/30)
+  assert.ok(u.x<49&&u.x>45.25)
+  assert.equal(g.cast(u,1),false)
+  assert.equal(g.useCommon(u,{x:-1,y:0}),false)
+  g.tick(4/30)
+  assert.equal(other.hp,5000)
+  assert.ok(!g.fx.some(f=>f.arthur==='seal'))
+  g.tick(1/30)
   assert.equal(other.hp,4200)
   assert.equal(v.hp,5000)
-  assert.equal(m.stun,.5)
+  assert.equal(m.stun,g.time+.5)
+  assert.equal(other.launchedUntil,m.stun)
   assert.ok(dist(u,other)<1.3)
   u.x=70
   const seal=g.fx.find(f=>f.arthur==='seal')
@@ -85,6 +95,38 @@ test('Excalibur needs a visible hero, locks by aim and leaves its seal behind',(
   assert.ok(!g.fx.includes(seal))
   assert.equal(other.hp,4200-5*85)
   assert.equal(m.hp,2000-5*85)
+})
+test('Excalibur tracks its chosen hero through movement until the sword lands',()=>{
+  const {g,u,v}=setup()
+  assert.ok(g.cast(u,2))
+  g.tick(.2)
+  v.y+=2
+  g.input.move={x:-1,y:0}
+  g.tick(.1)
+  assert.ok(u.x>53&&u.y>50)
+  g.input.move={x:0,y:0}
+  g.tick(2/30)
+  assert.equal(v.hp,4200)
+  assert.ok(Math.abs(dist(u,v)-1.25)<1e-6)
+  assert.deepEqual(g.fx.find(f=>f.arthur==='seal').p,{x:56,y:52})
+})
+test('Excalibur never follows a concealed or replaced target and cannot finish after interruption',()=>{
+  for(const reason of ['hidden','new life','stun','death']){
+    const {g,u,v}=setup()
+    g.cast(u,2)
+    g.tick(.15)
+    if(reason==='hidden')v.hiddenUntil=5
+    if(reason==='new life')v.life++
+    if(reason==='stun')u.stun=2
+    if(reason==='death')g.hurt(v,u,10000)
+    v.y+=4
+    g.tick(.25)
+    assert.ok(!u.excalibur)
+    const seal=g.fx.find(f=>f.arthur==='seal')
+    if(reason==='hidden'||reason==='new life')assert.deepEqual(seal.p,{x:56,y:50})
+    else assert.ok(!seal)
+    assert.equal(v.hp,v.max)
+  }
 })
 test('Excalibur cannot lock onto a hidden hero until revealed',()=>{
   const {g,u,v}=setup()

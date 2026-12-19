@@ -38,6 +38,7 @@ async function main(){
             Object.assign(this.heroes[5],{x:56,y:50,shield:0})
           }
           if(!window.freeze)tick.call(this,dt)
+          if(window.stage==='leap'&&this.player.excalibur&&this.time-this.player.excalibur.start>=.19)window.freeze=true
           if(window.stage&&this.fx.some(f=>f.arthur===window.stage&&this.time-f.start>.06))window.freeze=true
         }
       })
@@ -62,14 +63,24 @@ async function main(){
       await p.waitForFunction(()=>g.player.busy<g.time)
       await p.waitForFunction(()=>world.getObjectByName('yasedun_van_CPhgz_lwg_01')?.parent.visible)
       await capture('orbit')
-      await stage('seal')
+      await p.evaluate(()=>{g.heroes[5].x=g.player.x+6})
+      await stage('leap')
       if(!hasTouch){
         await p.keyboard.down('r')
         await p.waitForFunction(()=>g.input.preview&&g.input.shape.kind==='area')
         await p.keyboard.up('r')
       }else await cast(2)
+      await p.waitForFunction(()=>window.freeze&&clock===g.time&&actor.last==='Spell3')
+      assert.ok(await p.evaluate(()=>{
+        const u=g.player
+        return u.x>u.excalibur.from.x+1&&u.x<u.excalibur.center.x-1.25&&actor.leapRoot.position.y>3&&
+          !g.fx.some(f=>f.arthur==='seal')&&!(g.heroes[5].launchedUntil>g.time)
+      }))
+      await capture('leap')
+      await stage('seal')
       await p.waitForFunction(()=>g.fx.some(f=>f.kind==='seal'))
       await verify('yase_Cylinder_CPhgz_wzj_001_globle','guang_van_01','yasedun_van_04')
+      assert.ok(await p.evaluate(()=>!g.player.excalibur&&actor.leapRoot.position.y<1&&g.heroes[5].launchedUntil>g.time))
       await capture('seal')
       const anchored=await p.evaluate(()=>{
         const f=g.fx.find(f=>f.kind==='seal')

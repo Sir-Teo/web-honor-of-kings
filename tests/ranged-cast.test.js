@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {castPose,rangedCast} from '../web/cast-motion.js'
+import {castPose,recoverableCast} from '../web/cast-motion.js'
 import {runSeconds} from '../web/locomotion.js'
 
 function cast(id,i,aim={x:1,y:0}){
@@ -21,10 +21,10 @@ function cast(id,i,aim={x:1,y:0}){
   return {g,u,clip,pose}
 }
 
-test('all 24 ordinary or sustained casts sample the APK clock through recovery without extending busy',()=>{
+test('all 25 recoverable casts sample the APK clock through recovery without extending busy',()=>{
   let count=0
   for(const {id} of heroes)for(let i=0;i<3;i++){
-    if(!rangedCast(id,i))continue
+    if(!recoverableCast(id,i))continue
     const {u,clip,pose}=cast(id,i)
     const length=(clip.rows.length-1)/clip.rate
     const duration=u.castMotion.duration||length
@@ -37,7 +37,7 @@ test('all 24 ordinary or sustained casts sample the APK clock through recovery w
     assert.equal(pose(duration),undefined)
     count++
   }
-  assert.equal(count,24)
+  assert.equal(count,25)
 })
 
 test('walking during the fan throw preserves the release bearing then hands off to the current stride',()=>{

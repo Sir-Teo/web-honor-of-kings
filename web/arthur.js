@@ -5,9 +5,12 @@ import {dist,restore} from './kits.js'
 import {open} from './nav.js'
 import {slowed} from './traits.js'
 import {reach,shape} from './aim.js'
+import {destination} from './lu-bu.js'
 
 export const whirlDamage=(rank,u)=>145+18*rank+.8*u.atk
 export const sealRate=(rank)=>.16+.04*rank
+// Spell3's sword descends on frame 10, then plants on frame 11.
+export const excaliburContact=11/30
 
 const structure=v=>v.kind==='tower'||v.kind==='base'
 const gold='#ffdf87'
@@ -63,6 +66,36 @@ export function chargeImpact(g,u,v){
   g.effect('ring',v,v,gold,.3,2).arthur='impact'
 }
 
+export function advanceExcalibur(g,u){
+  const leap=u.excalibur
+  const {start,from,center,target,life,land}=leap
+  if(!u.hp||u.stun>g.time){
+    u.excalibur=null
+    u.busy=Math.min(u.busy,g.time)
+    return
+  }
+  // Preserve the last visible landing point if the victim disappears.
+  // Neither a new life nor a teleport across the map can redirect the leap.
+  if(!leap.lost){
+    if(!target.hp||target.life!==life||g.concealed(target,u.team)||dist(center,target)>shape(u.hero,2).reach)
+      leap.lost=true
+    else {center.x=target.x;center.y=target.y}
+  }
+  const d=dist(from,center),fraction=d>1.25?1-1.25/d:0
+  const f=g.time+1e-8>=start+excaliburContact?1:(g.time-start)/excaliburContact
+  const progress=f*f*(3-2*f)*fraction
+  const dx=center.x-from.x,dy=center.y-from.y
+  if(d>0){
+    u.face={x:dx/d,y:dy/d}
+    if(u.castMotion)u.castMotion.yaw=Math.atan2(dx,dy)
+  }
+  Object.assign(u,destination(from,{x:from.x+dx*progress,y:from.y+dy*progress}))
+  if(f===1){
+    u.excalibur=null
+    land(!leap.lost)
+  }
+}
+
 export function castArthur(g,u,i,{aim,target,dash,hit}){
   const t=g.time,rank=u.ranks[i]-1
   if(i===0){
@@ -86,18 +119,19 @@ export function castArthur(g,u,i,{aim,target,dash,hit}){
     return
   }
   const center={x:target.x,y:target.y}
-  approach(g,u,target)
-  g.effect('seal',center,center,gold,5,5).arthur='seal'
-  for(const e of g.enemies(u,5,center)){
-    if(structure(e)||e.invulnerable>t)continue
-    if(e===target){
-      if(!hit(e,1,.5,0,false,(sealRate(rank))*e.max,true))continue
-      markedHit(g,u,e)
+  u.excalibur={start:t,from:{x:u.x,y:u.y},target,life:target.life,center,land(locked){
+    const at=g.time
+    g.effect('seal',center,center,gold,5,5).arthur='seal'
+    for(const e of g.enemies(u,5,center)){
+      if(structure(e)||e.invulnerable>at)continue
+      if(e===target&&locked){
+        if(!hit(e,1,.5,0,false,sealRate(rank)*e.max,true))continue
+        markedHit(g,u,e)
+      }else if(!(e.indomitable>at)){
+        disable(g,u,e,at+.5*controlDuration(e,at))
+      }
+      markLaunch(e,at,.5)
     }
-    if(!(e.indomitable>t)){
-      disable(g,u,e,t+.5*controlDuration(e,t))
-      markLaunch(e,t,.5)
-    }
-  }
-  for(let n=1;n<=5;n++)g.later(u,n,()=>pulse(center,true,85+20*rank))
+    for(let n=1;n<=5;n++)g.later(u,n,()=>pulse(center,true,85+20*rank))
+  }}
 }

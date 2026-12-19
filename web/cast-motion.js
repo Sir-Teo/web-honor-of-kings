@@ -1,16 +1,16 @@
 import {groundRun,runSeconds} from './locomotion.js'
 import {winterInterval,winterPulses} from './zhaojun.js'
 
-// Ranged heroes whose casts can return directly to Idle or Run. Other
+// Casts that can blend directly to Idle or Run. Other
 // actions (the steerable beam, Shadow's dash) have dedicated pose clocks.
-export function rangedCast(id,i){
+export function recoverableCast(id,i){
   return [106,109,112,118,152,184].includes(id)||
-    (id===142||id===153)&&i<2||id===169&&i>0
+    (id===142||id===153)&&i<2||id===169&&i>0||id===166&&i===2
 }
 
 export function beginCastMotion(u,i,t,face){
   const id=u.hero.id
-  if(!rangedCast(id,i)){
+  if(!recoverableCast(id,i)){
     u.castMotion=null
     return
   }
@@ -32,7 +32,7 @@ export function recoverCast(u,t,channel){
      t>=cast.step+blend||t>=cast.start+(cast.duration||63/30))u.castMotion=null
 }
 
-function rangedPose(u,m,action,t,reduced){
+function recoveryPose(u,m,action,t,reduced){
   const cast=u.castMotion
   if(!cast||u.action!==cast.action||u.recall||!u.hp||u.stun>t||
     action!==cast.action&&action!=='Idle'&&action!=='Run')return
@@ -56,8 +56,8 @@ function rangedPose(u,m,action,t,reduced){
 
 // Optional animation tails never extend the simulation's attack or movement locks.
 export function castPose(u,m,action,t,reduced=false){
-  const ranged=rangedPose(u,m,action,t,reduced)
-  if(ranged)return ranged
+  const recovery=recoveryPose(u,m,action,t,reduced)
+  if(recovery)return recovery
   const id=u.hero?.id
   if(id===166&&action==='Idle'&&u.charge>t)return {name:'Spell1_Idle'}
   if(id===105&&action==='Spell2_Suit'&&u.magma)

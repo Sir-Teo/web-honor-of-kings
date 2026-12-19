@@ -63,7 +63,7 @@ import {advanceNimbus,endRecall,rideNimbus,advanceLeap,advanceStaff,blockSkill,c
 import {vaultTarget,castYu,advanceYu} from './consort-yu.js'
 import {pursuit,chaseBonus,clearSlows,dryadAttack,dryadHit} from './traits.js'
 import {advanceLianPo,castLianPo,heavyStrike,heavyImpact} from './lian-po.js'
-import {chargeReach,chargeStrike,chargeImpact,markedHit,markedSpeed,holyVanguard,excaliburTarget,castArthur} from './arthur.js'
+import {chargeReach,chargeStrike,chargeImpact,markedHit,markedSpeed,holyVanguard,excaliburTarget,advanceExcalibur,castArthur} from './arthur.js'
 import {advanceLuban,castLuban,suppress,barrageReady,barrageShape} from './luban.js'
 import {advanceSun,bowAttack,bowHit,castBow} from './hou-yi.js'
 import {advanceStar,castYing,spearAttack,spearForms,spearCount,chargeLevel} from './ying.js'
@@ -213,7 +213,7 @@ export class Match{
       return false
     }
     if(this.winner!==null||!alive(u)||u.moonUntil>t||u.stun>t||u.silence>t||u.beam>t||
-      u.mechSpin||u.lightningDash||u.dianMotion||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.claw||u.hurricane||u.hammerDash||u.quake||u.halberd||u.vault||u.oak||u.tremor||u.magma||u.star?.returnAt>t||u.rising>t||u.chargingAt!=null||u.teleport||this.portal.channel?.u===u)return false
+      u.mechSpin||u.lightningDash||u.dianMotion||u.excalibur||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.claw||u.hurricane||u.hammerDash||u.quake||u.halberd||u.vault||u.oak||u.tremor||u.magma||u.star?.returnAt>t||u.rising>t||u.chargingAt!=null||u.teleport||this.portal.channel?.u===u)return false
     if(u===this.player)this.input.order=null
     u.route=null
     u.landedAt=null
@@ -715,6 +715,7 @@ export class Match{
       v.dianMotion=null;v.rageEnd=v.rage=v.rush=v.outburst=v.fury=v.empowered=0
       v.range=v.hero.range
     }
+    v.excalibur=null
     v.halberd=v.arena=null;v.enchant=0
     v.oak=v.vault=null;v.vaultSpeed=v.stormStrike=0
     v.magma=v.tremor=null;v.ramHits=v.nextBolt=v.winds=0
@@ -794,7 +795,7 @@ export class Match{
     }
   }
   attack(u,v){
-    if(u.teleport||u.mechSpin&&!(u.slam>this.time)||u.lightningDash||u.dianMotion||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.claw)return
+    if(u.teleport||u.mechSpin&&!(u.slam>this.time)||u.lightningDash||u.dianMotion||u.excalibur||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.claw)return
     if(u.hurricane||u.hammerDash||u.quake||u.halberd||this.time<u.next||!v||u.busy>this.time)return
     const t=this.time
     if(u.traceUntil>t)breakStealth(u,t)
@@ -1084,7 +1085,7 @@ export class Match{
       return true
     }
     if(!alive(u)||controlLock(u,t,'skill')||u.beam>t||!u.ranks[i])return false
-    if(u.lightningDash||u.dianMotion||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.quake||u.hammerDash||u.hurricane&&i!==0)return false
+    if(u.lightningDash||u.dianMotion||u.excalibur||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.quake||u.hammerDash||u.hurricane&&i!==0)return false
     if(u.rising>t||u.fan&&!i||u.halberd||u.oak||u.vault||u.tremor&&i!==0)return false
     if(id===538&&u.star?.returnAt>t&&i!==2)return false
     if(id===110&&i===2&&u.volley){
@@ -1246,7 +1247,7 @@ export class Match{
   }
   walk(u,v,dt,limit=Infinity){
     if(u.moonUntil>this.time||!v||(!v.x&&!v.y))return
-    if(u.lightningDash||u.dianMotion||u.tempestDash||u.staffDash||u.strike||u.leap)return
+    if(u.lightningDash||u.dianMotion||u.excalibur||u.tempestDash||u.staffDash||u.strike||u.leap)return
     u.face=v;endRecall(u)
     const t=this.time
     if(u.rising>t){
@@ -1492,6 +1493,7 @@ export class Match{
       if(u.thunderWindup)advanceThunderAttack(this,u)
       if(u.lightningDash)advanceThunder(this,u)
       if(u.dianMotion)advanceDian(this,u)
+      if(u.excalibur)advanceExcalibur(this,u)
       if(u.blade)advanceBlade(this,u,dt)
       if(u.tempestDash)advanceTempest(this,u)
       if(u.staffDash)advanceStaff(u,t)
@@ -1721,7 +1723,7 @@ export class Match{
           u.face={x:Math.cos(heading),y:Math.sin(heading)}
         }
       }
-      if(u.lightningDash||u.dianMotion||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.quake||u.hammerDash||u.halberd||u.vault||u.oak||u.tremor||u.magma||t<u.beam||u.star?.returnAt>t||this.portal.channel?.u===u)continue
+      if(u.lightningDash||u.dianMotion||u.excalibur||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.quake||u.hammerDash||u.halberd||u.vault||u.oak||u.tremor||u.magma||t<u.beam||u.star?.returnAt>t||this.portal.channel?.u===u)continue
       if(this.practice&&!this.practice.ai&&u.hero&&u!==this.player)continue
       if(u!==this.player&&u.common==='cleanse')purifyBot(this,u)
       if(u.fearUntil>t)flee(u,t,dt)

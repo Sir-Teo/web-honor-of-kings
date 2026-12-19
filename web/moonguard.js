@@ -9,7 +9,7 @@ export function moonguard(g,u){
   const t=g.time,id=moonItem(u)
   if(!id||!u.hp||g.winner!==null||u.moonReady>t||u.stun>t||u.silence>t||u.beam>t||
     u.chargingAt!=null||u.star?.returnAt>t||u.teleport||g.portal.channel?.u===u||u.rising>t||
-    u.windup||u.flight||u.leap||u.lightningDash||u.dianMotion||u.tempestDash||u.staffDash||u.strike||
+    u.windup||u.flight||u.leap||u.lightningDash||u.dianMotion||u.excalibur||u.tempestDash||u.staffDash||u.strike||
     u.mechJump||u.quake||u.hammerDash||u.halberd||u.vault||u.oak||u.tremor||u.magma)return false
   endRecall(u)
   u.moonReady=t+moonCooldown

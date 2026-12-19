@@ -1,3 +1,4 @@
+import {excaliburContact} from './arthur.js'
 import {doubleDuration,splitElapsed,splitSlash} from './double-motion.js'
 import {arthurPreview} from './arthur-effects.js'
 import {kaizerPools} from './kaizer-effects.js'
@@ -38,7 +39,7 @@ export async function fighterStage(body,id,place){
       wave.scale.set(1.6,1.6,3.1)
     }
     if(slot!==2)return
-    const age=t-11/30
+    const age=t-excaliburContact
     if(age<0||age>=5)return
     const k=fade(age,5),pulse=ramp(1-age%1*3)
     place('seals',0,.12,.42,40,k*(.55+.3*pulse),-1.36).rotateZ(-age*.5)

@@ -34,7 +34,7 @@ import {halberdEffects} from './halberd-effects.js'
 import {wukongEffects} from './wukong-effects.js'
 import {glowSheet} from './glow-sheet.js'
 import {shieldTotal} from './kits.js'
-import {castPose,rangedCast} from './cast-motion.js'
+import {castPose,recoverableCast} from './cast-motion.js'
 import {portalEffects} from './portal-effects.js'
 import {portalProgress} from './portal.js'
 import {reviveDelay} from './sanctuary.js'
@@ -293,7 +293,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         const body=await loadBody(id,quality==='high')
         body.clips={}
         if(id===129)body.axe=body.getObjectByName('Bip001 Prop1')
-        if(id===123||id===129)body.leapRoot=body.getObjectByName('Bip001')
+        if(id===123||id===129||id===166)body.leapRoot=body.getObjectByName('Bip001')
         if(id===114)body.mechHead=Object.values(body.bones).find(b=>b.name==='Bip001 Head')
         const legacy=id===537?['Dead','Stun','Idle','Run',...thunderClips,'Spell1','Spell2','Spell2_1','Spell3']:[]
         const actions=u.buff?monsterClips(u):['Idle','Run',...attackClips(id),...([129,153].includes(id)?['Run2']:[]),...(id===129?['Spell4']:[]),...(id===153?['Atk5','Spell3_1','Spell3_2']:[]),...(id===114?mechClips:[]),...(id===142?['Spell3_2','Spell3_3']:[]),...(id===110?['Idle_Run','Run_Stop','Spell3_2','Spell3_3','Spell3_4',...movingCasts]:[]),...(id===105?['Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell1_Idle','Spell2_Idle']:[]),...(id===117?['Spell3_1','Spell3_2']:id===123?['Spell3_2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Atk2_Suit','Atk3_Suit','Atk4_Suit','Spell2_1','Spell2_1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===537?thunderRecovery:[]),...(id===538?yingClips:[]),...(id===167?[...cloudClips,'Float','Execute','Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),'Dead','Stun',...[0,1,2].map(i=>action(u.hero,i))]
@@ -322,7 +322,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         }
         if(id===106)body.releaseFan=splitFan(body)
         if(u.hero)for(let i=0;i<3;i++){
-          if(rangedCast(id,i))registerVariation(body,body.clips.Idle,body.clips[action(u.hero,i)])
+          if(recoverableCast(id,i))registerVariation(body,body.clips.Idle,body.clips[action(u.hero,i)])
         }
         if(id===167){
           // Local transforms of the recall effect and its Yun mesh in e69917acf423b334.
@@ -1241,7 +1241,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       const barY=y-lift-(u.boss?bossHeight:u.shadowVanguard?(u.flight?5.7:4.6):u.vanguard?3.3:u===game.sprite?2:u.sideObjective?3.25:u.wild?(u.wild.small?1.25:2.25):small?(u.siege||u.super?2.1:1.4):u.buff?3.2:u.hero?2.55:4.15)*s-8
       if(u.hero){
         // Keep the ground marker in place while the health bar follows the leap.
-        const root=(u.halberd||u.dianMotion&&u.action==='Spell3')&&models.get(u)?.leapRoot
+        const root=(u.halberd||u.excalibur||u.dianMotion&&u.action==='Spell3')&&models.get(u)?.leapRoot
         const head=u.mechJump&&models.get(u)?.mechHead
         const rider=(u.nimbus||u.leap||models.get(u)?.last==='Home_Stop')&&models.get(u)?.rider
         const height=rider?Math.max(0,rider.matrixWorld.elements[13]-1):head?Math.max(0,head.matrixWorld.elements[13]-.75):root?Math.max(0,root.position.y-1)*1.25:elevation(u,t)
@@ -1348,7 +1348,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         b.y>h*.11&&b.y<h*.29+28))
     if(stealth)root.classList.toggle('shadowCrowded',sorted.some(b=>b.warning&&
       Math.abs(b.x-w/2)<Math.min(190,w*.48)&&b.y-b.warningTop<h*.3&&b.y-b.warningTop+b.warningSize>h*.1))
-    root.classList.toggle('leaping',!!player.leap||!!player.halberd||!!player.dianMotion&&player.action==='Spell3'||player.beam>t&&h<420)
+    root.classList.toggle('leaping',!!player.leap||!!player.halberd||!!player.excalibur||!!player.dianMotion&&player.action==='Spell3'||player.beam>t&&h<420)
     for(const b of sorted){
       drawHealth(ctx,b.u,b.x,b.y,b.width,b.selection,smiteAim)
       stealth?.draw(ctx,b)
