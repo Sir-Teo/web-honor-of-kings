@@ -81,3 +81,41 @@ test('jungle imports select Smite only on the destination and replace incompatib
   assert.deepEqual(settings.loadouts[166].slots[2],before.loadouts[166].slots[2])
   assert.equal(activeLoadout(arthur,settings),0)
 })
+
+test('in-match presets use the live spell and edit only the selected equipment',async()=>{
+  const {shopSlot,matchBuild,editMatchBuild}=await import('../web/loadouts.js')
+  const settings=legacy(),player={hero:arthur,common:'heal'}
+  const pages=loadoutPages(arthur,settings)
+  pages[2].spells[166]='smite'
+  pages[2].builds[166]=[1531,1131,1124,1132,1325,1323]
+  applyLoadout(arthur,settings,pages,0)
+  const before=structuredClone(settings)
+  assert.equal(shopSlot(player,settings),0)
+  player.shopSlot=2
+  assert.ok(!matchBuild(player,settings).includes(1531))
+  player.common='smite'
+  assert.deepEqual(matchBuild(player,settings),pages[2].builds[166])
+  assert.deepEqual(settings,before)
+  const edited=[1211,1211,1124,1132,1325,1323]
+  editMatchBuild(player,settings,edited)
+  assert.deepEqual(matchBuild(player,settings),edited)
+  editMatchBuild(player,settings,null)
+  assert.deepEqual(matchBuild(player,settings),buildFor(arthur,{},'smite'))
+  delete before.loadouts[166].slots[2].builds[166]
+  assert.deepEqual(settings,before)
+  assert.equal(activeLoadout(arthur,settings),0)
+  assert.equal(shopSlot({hero:arthur},settings),0)
+})
+
+test('preset preview counts duplicate items and keeps a live preorder first',async()=>{
+  const {nextBuildItem,recommend}=await import('../web/equipment.js')
+  const u={hero:arthur,bag:[indexOf(1111)],gold:300,common:'heal',preorder:1211}
+  const ids=[1111,1111,1131]
+  assert.equal(nextBuildItem(u,ids).i,indexOf(1111))
+  assert.equal(recommend(u,ids).i,indexOf(1211))
+  u.preorder=null
+  assert.equal(recommend(u,ids).i,indexOf(1111))
+  u.bag.push(indexOf(1111))
+  assert.equal(nextBuildItem(u,ids).i,indexOf(1131))
+  assert.equal(nextBuildItem(u,[1111,1111]),null)
+})

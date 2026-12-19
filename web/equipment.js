@@ -341,13 +341,19 @@ export function recommend(u,ids){
     const i=indexOf(u.preorder),deal=quote(u,i)
     if(deal?.allowed)return nextPurchase(u,i,deal)
   }
+  const next=nextBuildItem(u,ids)
+  return next?nextPurchase(u,next.i,next.deal):null
+}
+
+// Preview the saved plan independently of a temporary preorder.
+export function nextBuildItem(u,ids){
   const held=u.bag.slice()
   for(const id of ids){
     const i=indexOf(id),slot=held.indexOf(i)
     if(slot>=0){held.splice(slot,1);continue}
     const deal=quote(u,i)
     if(deal.swap||!deal.allowed)continue
-    return nextPurchase(u,i,deal)
+    return {i,deal}
   }
   return null
 }

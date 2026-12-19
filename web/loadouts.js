@@ -72,14 +72,36 @@ export function storeBuild(hero,settings,slot,bag){
   const id=hero.id,active=activeLoadout(hero,settings)
   const plan=copiedBuild(hero,bag,loadoutPages(hero,settings)[slot])
   if(!plan)return false
-  let target=settings
-  if(slot!==active){
-    settings.loadouts??={}
-    const slots=Array.from({length:loadoutCount},(_,i)=>settings.loadouts[id]?.slots?.[i]??null)
-    settings.loadouts[id]={active,slots}
-    target=slots[slot]={...slots[slot]}
-  }
+  const target=buildTarget(settings,id,slot,active)
   target.builds={...target.builds,[id]:plan.ids}
   if(bag.some(i=>items[i].jungle))target.spells={...target.spells,[id]:plan.spell}
   return true
+}
+
+function buildTarget(settings,id,slot,active){
+  if(slot===active)return settings
+  settings.loadouts??={}
+  const slots=Array.from({length:loadoutCount},(_,i)=>settings.loadouts[id]?.slots?.[i]??null)
+  settings.loadouts[id]={active,slots}
+  return slots[slot]={...slots[slot]}
+}
+
+// The match selects only the equipment plan. Read it live so edits and
+// scoreboard copies take effect without changing the pre-match selection.
+export function shopSlot(player,settings){
+  return valid(player.shopSlot)?player.shopSlot:activeLoadout(player.hero,settings)
+}
+
+export function matchBuild(player,settings,slot=shopSlot(player,settings)){
+  const hero=player.hero
+  const source=slot===activeLoadout(hero,settings)?settings:settings.loadouts?.[hero.id]?.slots?.[slot]
+  return buildFor(hero,source?.builds,player.common)
+}
+
+export function editMatchBuild(player,settings,ids){
+  const {hero}=player
+  const target=buildTarget(settings,hero.id,shopSlot(player,settings),activeLoadout(hero,settings))
+  target.builds={...target.builds}
+  if(ids)target.builds[hero.id]=ids.slice()
+  else delete target.builds[hero.id]
 }
