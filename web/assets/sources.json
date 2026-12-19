@@ -12299,5 +12299,18 @@
   "117-spell3a.json": {
     "key": "15831350275e5dfd",
     "sha256": "7e69f22f477fcd414210d43427c2ea48f0fcb0c0c1e9aca122c619340256e1f4"
+  },
+  "012_Battle_GroupCommon_Atlas_LOD3": {
+    "key": "baf0ec2c681f72ff",
+    "sha256": "7cc8984fe52119f63937bbd8ddaacf44122c098953fb52611b926248b17a9d99"
+  },
+  "auto-camera.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      342,
+      84,
+      387,
+      129
+    ]
   }
 }

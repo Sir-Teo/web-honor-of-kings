@@ -62,7 +62,25 @@ def export_side_detail():
     sources[file]['match']='visual'
     image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).convert('RGB').save(out/file)
 
+def export_auto_camera():
+    # autoCameraBtn on Form_Battle_Part_DeathInteraction.
+    import struct
+    name='Battle_DeathInteraction_AutoCamera'
+    assert (name+'.png').encode() in (root/'9e6cf8aacca71a3b').read_bytes()
+    sprites=(root/'c00b04b6922498ec').read_bytes()
+    start=sprites.index(b'BtatleD_eatIhntearctino_AuotCamrea')
+    x,y,w,h=map(int,struct.unpack_from('<4f',sprites,start+36))
+    rect=(x,1024-y-h,x+w,1024-y)
+    assert rect==(342,84,387,129)
+    # Detached stream matched by camera, arrow and spread sprites.
+    atlas='012_Battle_GroupCommon_Atlas_LOD3'
+    pixels=texture2ddecoder.decode_etc2a8(source(atlas,'baf0ec2c681f72ff'),2048,1024)
+    image=Image.frombytes('RGBA',(2048,1024),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+    image.crop(rect).save(out/'auto-camera.png')
+    sources['auto-camera.png']=dict(atlas=atlas,rect=rect)
+
 def export_field():
+    export_auto_camera()
     export_side_detail()
     export_heroes()
     export_combat_text()
