@@ -3,21 +3,22 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import * as T from '../web/lib/three.module.min.js'
 import {animate,loadBody,motion} from '../web/models.js'
-import {stageFraming} from '../web/stage-effects.js'
+import {stageEffects,stageFraming} from '../web/stage-effects.js'
 import {meleeStage} from '../web/melee-stage.js'
 import {heroes,previewClips} from '../web/heroes.js'
 
-test('draft camera contains the animated hero throughout all twenty-seven skill previews',async t=>{
+test('draft camera contains the animated hero throughout all thirty-six skill previews',async t=>{
   t.mock.method(globalThis,'fetch',async url=>({
     ok:true,json:()=>JSON.parse(readFileSync(new URL('../web/'+url,import.meta.url)))
   }))
   t.mock.method(T.TextureLoader.prototype,'loadAsync',async()=>new T.Texture())
   const point=new T.Vector3()
-  for(const id of [109,174,114,106,118,184,123,129,167]){
+  for(const id of [109,174,114,106,118,184,123,129,167,142,152,169]){
     const model=await loadBody(id)
-    model.scale.multiplyScalar(id===114?.91:id===123?.99:1.12)
+    model.scale.multiplyScalar(id===114?.91:id===123?.99:id===142?1.25:1.12)
     model.rotation.y=-.3
     const strike=id===167&&await meleeStage(model,id,()=>new T.Object3D())
+    const effects=(id===169||id===142)&&await stageEffects(model,id)
     const meshes=[]
     model.traverse(m=>{if(m.isSkinnedMesh)meshes.push(m)})
     for(const aspect of [.78,.9,1.6]){
@@ -39,13 +40,15 @@ test('draft camera contains the animated hero throughout all twenty-seven skill 
             camera.updateProjectionMatrix()
             animate(model,clip,time)
             if(strike)strike(slot,time,clips.length-index-1)
+            if(effects)effects(slot,time,aspect,clips.length-index-1,camera,f/(clip.rows.length-1))
             model.updateMatrixWorld()
-            for(const m of meshes){
+            const rays=id===142?model.children.filter(m=>m.visible&&['anqila_van_01','anqila_van_02'].includes(m.name)):[]
+            for(const m of rays.length?[...meshes,...rays]:meshes){
               if(!m.parent.visible)continue
               for(let i=0;i<m.geometry.attributes.position.count;i++){
                 m.getVertexPosition(i,point).applyMatrix4(m.matrixWorld).project(camera)
                 if(Math.abs(point.x)>1||Math.abs(point.y)>1)
-                  assert.fail(JSON.stringify({id,aspect,name,f,point}))
+                  assert.fail(JSON.stringify({id,aspect,name,f,part:m.name,point}))
               }
             }
           }

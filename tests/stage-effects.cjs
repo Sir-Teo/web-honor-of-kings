@@ -14,12 +14,13 @@ async function main(){
         const response=await route.fetch()
         const body=(await response.text()).replace('let t=(now-played)/1000',`
           let t=window.sample??(now-played)/1000
-          if(((pick.id===114||pick.id===129)&&skillSlot===0||pick.id===167&&skillSlot===1)&&followUps?.length){
+          if(((pick.id===114||pick.id===129||pick.id===169)&&skillSlot===0||pick.id===167&&skillSlot===1)&&followUps?.length){
             preview=followUps.at(-1);followUps=[]
           }`).replace('renderer.render(scene,camera)',`
           renderer.render(scene,camera)
           if(model.showSkill){
             const visible=model.children.filter(m=>m.isMesh&&!m.isSkinnedMesh&&m.visible).map(m=>m.name)
+            if(model.getObjectByName('Burning Sun Arrow')?.visible)visible.push('Burning Sun Arrow')
             const double=model.getObjectByName('Furious Advance double')?.visible
             window.stageState={id:pick.id,slot:preview?skillSlot:null,visible,t,double}
             window.bounds=()=>{
@@ -39,6 +40,9 @@ async function main(){
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       for(const [name,id,frames] of [
+        ['Hou Yi',169,[[.46,'jian_dr_02'],[.65,'houyi_van_01'],[.94,'Burning Sun Arrow']]],
+        ['Angela',142,[[.34,'yanqiu_van_01'],[.99,'anqila_xuanfeng_a_RM'],[.69,'anqila_van_02']]],
+        ['Wang Zhaojun',152,[[.48,'fangpian_van_03'],[1.07,'Bingzhui_CPxs_kx_001'],[1.87,'Snow']]],
         ['Wukong',167,[[.35,'yuanzhu_xjj_02'],[.29,'daoguang_van_07'],[.34,'jingubang_van_01_High']]],
         ['Dian Wei',129,[[.42,'ms_CPmj_pxy_142_s3'],[.47,'ms_CPmj_QX_pmq_082'],[.66,'ms_CPmj_QX_pmq_079']]],
         ['Lu Bu',123,[[.58,'ms_CPmj_ljy_008'],[.58,'ms_CPmj_lzq_101'],[1.76,'1231_LvBu_Mid004']]],
@@ -60,6 +64,12 @@ async function main(){
           if(id===167)assert.equal(await p.evaluate(()=>stageState.double),i===1)
           const bounds=await p.evaluate(()=>window.bounds())
           assert.ok(bounds.every(x=>Math.abs(x)<=1),JSON.stringify({width,id,i,bounds}))
+          if((id===152||id===142)&&i===1){
+            await p.evaluate(()=>window.sample=2.2)
+            await p.waitForFunction(mesh=>stageState.t===2.2&&stageState.slot===null&&stageState.visible.includes(mesh),mesh)
+            await p.evaluate(()=>window.sample=3.8)
+            await p.waitForFunction(()=>stageState.t===3.8&&!stageState.visible.length)
+          }
           if(id===167&&i===1){
             await p.evaluate(()=>window.sample=.52)
             await p.waitForFunction(()=>stageState.t===.52&&!stageState.double)
@@ -81,7 +91,7 @@ async function main(){
         await p.waitForFunction(()=>stageState.slot==null&&!stageState.visible.length)
       }
       assert.deepEqual(errors,[])
-      console.log(width,height,'All twenty-seven skill effects, framing and passive reset passed')
+      console.log(width,height,'All thirty-six skill effects, framing and passive reset passed')
       await p.close()
     }
   }finally{await browser.close()}

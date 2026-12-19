@@ -1,0 +1,159 @@
+import * as T from './lib/three.module.min.js'
+import {animate} from './models.js'
+import {effectPool} from './effect-pool.js'
+import {bowPools} from './bow-effects.js'
+import {flamePools} from './flame-models.js'
+import {winterPools,fallPhase} from './winter-effects.js'
+import {winterInterval,winterPulses} from './zhaojun.js'
+import {afterglow} from './aim.js'
+
+const ramp=x=>Math.max(0,Math.min(1,x))
+const fade=(age,end)=>ramp(age*12)*ramp((end-age)*6)
+
+async function frostPools(body){
+  const loader=new T.TextureLoader()
+  const [pools,frost,snow]=await Promise.all([
+    winterPools(body),loader.loadAsync('assets/frost.png'),loader.loadAsync('assets/snow.png')
+  ])
+  // Use the same circular crop as the in-match overlay.
+  const circle=new T.CircleGeometry(1,48)
+  const disc={position:circle.attributes.position.array,uv:circle.attributes.uv.array,index:Array.from(circle.index.array)}
+  pools.frost=effectPool(body,{...disc,name:'Frost'},frost)
+  pools.snow=effectPool(body,{...disc,name:'Snow'},snow,{blending:T.AdditiveBlending})
+  return pools
+}
+export const rangedPools={142:flamePools,152:frostPools,169:bowPools}
+
+export function rangedFraming(id,slot,aspect){
+  const width=id===142&&slot===2?1.28:1.06
+  const max=id===152&&slot===2?.68:id===152?.88:id===142?.86:.96
+  const zoom=Math.min(max,aspect/width)
+  return {zoom,rise:(1/zoom-1)*(id===142?.91:1.37)}
+}
+
+function ice(place,slot,t){
+  if(slot===2){
+    const duration=winterInterval*winterPulses
+    if(t>=duration)return
+    const k=fade(t,duration)
+    place('frost',0,.1,0,1.5,.29*k,-1.39)
+    place('snow',0,1,0,1.51,.87*k,-.3).rotateZ(t*.62)
+    const phase=fallPhase(t)
+    if(!phase)return
+    const angle=phase.pulse*2.4,size=phase.scale*.41
+    place('ice',Math.cos(angle),phase.height*.32+size*1.34,.61+Math.sin(angle)*.38,size,.93,0,angle)
+    return
+  }
+  if(slot===1){
+    if(t>=3.35)return
+    const k=fade(t,3.35)
+    place('frost',0,.15,.42,1.22,(.21+.42*ramp(t/.85))*k,-1.3)
+    if(t<.85)return
+    const height=.56*ramp((t-.85)*7)*k
+    for(let i=0;i<5;i++){
+      const angle=i*2*Math.PI/5
+      const shard=place('ice',.64*Math.sin(angle),height,.5+.64*Math.cos(angle),height,.76,.27,angle)
+      if(i%2)shard.scale.y*=1.34
+    }
+    return
+  }
+  const age=t-.23
+  if(age<0||age>.75)return
+  const k=fade(age,.75)
+  place('frost',0,.17,.5,.53+1.03*Math.sqrt(age),k*.7,-1.28)
+  for(let i=0;i<8;i++){
+    const angle=i*Math.PI/4,r=.23+age*1.51
+    place('bolts',r*Math.sin(angle),.24+.42*Math.sin(4*age),.4+r*Math.cos(angle),.89,k,0,angle+Math.PI/2)
+  }
+}
+
+// Opening, two sustain loops and recovery. The beam expires before recovery.
+const channel=[null,{start:1.21,duration:.79},{start:.42,duration:.79},{start:0,duration:.42}]
+export function beamSegment(hero,slot,remaining){
+  return hero===142&&slot===2?channel[remaining]:null
+}
+
+function flame(place,slot,t,remaining,progress){
+  if(slot===2){
+    // Spell3_1 opens the book, two Spell3_2 loops sustain the beam.
+    if(!remaining)return
+    const segment=channel[remaining]
+    const age=segment.start+progress*segment.duration
+    const k=fade(age-.15,1.85)
+    place('shields',0,1.02,0,2.5,.56*k,0,age*2.4)
+    if(!k)return
+    for(const core of [false,true]){
+      const ray=place(core?'cores':'beams',0,1,.46,1,k,Math.PI/2+.09,.49)
+      ray.rotateY(age*(core?-6:4))
+      const width=(core?2.85:2.3)*(1+.06*Math.sin(age*38))
+      ray.scale.set(width,2.96*k,width)
+    }
+    return
+  }
+  const age=t-.12
+  if(slot===1&&age>=.55){
+    const a=age-.55
+    if(a<3){
+      const size=.31*fade(a,3)
+      const funnel=place('funnels',0,.1,.86,size,.89,-Math.PI/2,-a*4)
+      funnel.scale.z*=1.2
+    }
+    return
+  }
+  const count=slot?0:2
+  for(let j=-count;j<=count;j++){
+    const p=(age-.04*Math.abs(j))/.55
+    if(p<0||p>=1)continue
+    const ball=place('balls',j*.42*(1-p),1.15+.22*Math.sin(p*Math.PI),.48+p*1.8,slot?2.7:1.27,fade(p,1),0,-j*.16)
+    ball.rotateZ(p*5)
+  }
+}
+
+export function rangedStage(body,id,assets,place){
+  const {bird,clip,tips}=assets,point=new T.Vector3()
+  function trail(x,y,z,length,width,k){
+    const flare=place('flares',x,y,z,1,k,-Math.PI/2,-Math.PI/2)
+    flare.scale.set(length/.7,width/.1,1)
+  }
+  function bow(slot,t,remaining,aspect){
+    if(!slot){
+      if(remaining)return
+      const p=(t-6/30)/.62
+      if(p<0||p>1)return
+      for(let i=-1;i<=1;i++){
+        const x=i*(.14+.44*p),y=1.58+i*.16,z=.62+p*1.9,k=fade(p,1)
+        place('arrows',x,y,z,1.36,k,0,i*.26)
+        trail(x,y,z,.87,.28,k)
+      }
+    }else if(slot===1){
+      const age=t-.24
+      if(age<0||age>afterglow.delay+.56)return
+      const p=age/afterglow.delay,k=fade(age,afterglow.delay+.56)
+      const ring=place('rings',0,.1,.57,1.53,k,-1.39)
+      ring.scale.z=.96
+      if(p<1)place('rings',0,.12,.57,.76,k,-1.39)
+      const beam=place('beams',0,2.42*(1-Math.min(1,p*p)),.57,1,k,0,t*3)
+      beam.scale.set(9,7,11).multiplyScalar(k)
+    }else{
+      const age=t-.38,k=fade(age,1.13)
+      if(!k)return
+      bird.visible=true
+      bird.scale.setScalar(Math.min(.4,aspect*.38)*k)
+      bird.rotation.set(.24,.31,.23)
+      bird.position.set(.12*age,1.52-.56*age,.55+age*1.46)
+      animate(bird,clip,age)
+      bird.updateWorldMatrix(true,true)
+      for(const tip of tips){
+        body.worldToLocal(point.setFromMatrixPosition(tip.matrixWorld))
+        trail(point.x,point.y,point.z,1.34,.32,k)
+      }
+    }
+  }
+  return (slot,t,remaining,aspect,progress)=>{
+    if(bird)bird.visible=false
+    if(slot==null||t<0)return
+    if(id===169)bow(slot,t,remaining,aspect)
+    if(id===142)flame(place,slot,t,remaining,progress)
+    if(id===152)ice(place,slot,t)
+  }
+}

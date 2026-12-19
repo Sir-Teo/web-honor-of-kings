@@ -1,3 +1,4 @@
+import {beamSegment} from './ranged-stage.js'
 import {stageEffects,stageFraming} from './stage-effects.js'
 import {previewShields} from './arthur-effects.js'
 import {yingFraming} from './ying-motion.js'
@@ -199,9 +200,19 @@ function draft(library=false){
     if(!model)return
     model.rotation.y=turn
     let t=(now-played)/1000
-    if(preview&&t*preview.rate>=preview.rows.length-1){
+    // Fit Angela's opening and two sustain loops into the two-second channel.
+    // Carry the fractional frame into the next clip on slower devices.
+    let progress=0
+    while(preview){
+      const length=(preview.rows.length-1)/preview.rate
+      const duration=beamSegment(pick.id,skillSlot,followUps?.length)?.duration??length
+      if(t<duration){
+        progress=t/duration
+        t=progress*length
+        break
+      }
       preview=followUps?.shift()||null
-      if(preview){played=now;t=0}
+      if(preview){played+=duration*1000;t-=duration}
     }
     // Frame the full axe or mech at the peak of each jump.
     const jump=pick.id===114&&preview&&followUps?.length===0
@@ -242,9 +253,9 @@ function draft(library=false){
       })
     }
     if(pick.id===153)fadeBody(model,1-.64*Math.max(0,Math.min(1,(now-shadowAt)/1500,(4300+shadowAt-now)/500)))
-    // Clock fields and the storm outlast the casting pose.
-    const lingering=pick.id===118||pick.id===106
-    model.showSkill?.(preview||lingering?skillSlot:null,t,aspect,followUps?.length,camera)
+    // Area effects can outlast the casting pose.
+    const lingering=pick.id===118||pick.id===106||skillSlot===1&&(pick.id===142||pick.id===152)
+    model.showSkill?.(preview||lingering?skillSlot:null,t,aspect,followUps?.length,camera,progress)
     if(model.shields){
       model.shields.visible=whirl>=0&&whirl<5
       if(model.shields.visible){

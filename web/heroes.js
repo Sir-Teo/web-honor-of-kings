@@ -102,7 +102,8 @@ const followUps={
   129:{0:['Spell4']},
   142:{2:['Spell3_2','Spell3_2','Spell3_3']},
   166:{0:['Spell1_Idle']},
-  167:{1:['Spell2_2']}
+  167:{1:['Spell2_2']},
+  169:{0:['Atk2']}
 }
 export function previewClips(hero,slot,suit=false){
   if(hero.id===538&&slot>0)return ['Spell'+(slot+1)+'_1','Spell'+(slot+1)+'_2']

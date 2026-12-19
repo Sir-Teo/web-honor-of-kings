@@ -1,3 +1,4 @@
+import {rangedPools,rangedStage,rangedFraming} from './ranged-stage.js'
 import {meleeFraming,meleeStage} from './melee-stage.js'
 import {halberdPools} from './halberd-effects.js'
 import {dianPools} from './dian-effects.js'
@@ -12,12 +13,13 @@ import {mechPools} from './mech-effects.js'
 import {yuPools} from './yu-effects.js'
 
 const melee={123:halberdPools,129:dianPools,167:wukongPools}
-const loaders={...melee,106:body=>qiaoPools(body,true),118:timePools,184:songPools,109:dajiPools,114:mechPools,174:yuPools}
+const loaders={...melee,...rangedPools,106:body=>qiaoPools(body,true),118:timePools,184:songPools,109:dajiPools,114:mechPools,174:yuPools}
 const ramp=x=>Math.max(0,Math.min(1,x))
 const fade=(t,end)=>ramp(t*8)*ramp((end-t)*6)
 
 // Keep the floor in frame as the jump rises or the mech extends its arms.
 export function stageFraming(id,slot,t,aspect,pull,remaining){
+  if(rangedPools[id])return rangedFraming(id,slot,aspect)
   if(melee[id])return meleeFraming(id,slot,t,aspect,remaining)
   if(id===184){
     const zoom=Math.min(.86,aspect*.79)
@@ -60,7 +62,7 @@ export function stageFraming(id,slot,t,aspect,pull,remaining){
 
 export async function stageEffects(body,id){
   if(!loaders[id])return
-  const pools=await loaders[id](body)
+  const assets=await loaders[id](body),pools=assets.pools||assets
   const fan=id===106&&previewFan(body,splitFan(body),pools.fan)
   const point=new T.Vector3(),rotation=new T.Quaternion()
   const bone=name=>body.getObjectByName('Bip001 '+name)
@@ -218,9 +220,11 @@ export async function stageEffects(body,id){
     if(p<.5)place('meteor',x+.36*(1-2*p),.28+2.4*(1-2*p),.7,.58,1,0)
     else place('flower',x,.22,.7,p,2*(1-p),-1.12,t*3)
   }
+  const ranged=rangedPools[id]&&rangedStage(body,id,assets,place)
   const strike=melee[id]&&await meleeStage(body,id,place)
-  return (slot,t,aspect,leftClips,camera)=>{
+  return (slot,t,aspect,leftClips,camera,progress)=>{
     if(fan)fan(slot===0?t:-1,aspect)
+    if(ranged)ranged(slot,t,leftClips,aspect,progress)
     if(strike)strike(slot,t,leftClips)
     if(slot!=null&&t>=0){
       const span=Math.min(1,aspect)
