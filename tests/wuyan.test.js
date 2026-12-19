@@ -4,6 +4,8 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {spinSpeed} from '../web/wuyan.js'
+import {shape,areaLanding} from '../web/aim.js'
+import {skillDetails} from '../web/skill-details.js'
 
 function scene(){
   const g=new Match(heroes.find(h=>h.id===117)),u=g.player,e=g.heroes[5]
@@ -18,6 +20,8 @@ test('Hurricane Hammer runs eight revolutions, caps four stacks and keeps the pa
   const {g,u,e,frames}=scene()
   const outer=g.add(1,'minion',{x:54,y:50},15000,0,1)
   assert.ok(g.cast(u,2))
+  assert.equal(shape(u.hero,2).inner,3)
+  assert.ok(skillDetails(u,2,0).includes('1050 at edge'))
   assert.equal(g.cooldown(u,2),30)
   assert.equal(spinSpeed(u),.2)
   frames(11)
@@ -49,6 +53,8 @@ test('Shock and Awe resolves at the hammer contact frame and can be dodged',()=>
   const escape=g.add(1,'minion',{x:54,y:50},5000,0,2)
   e.x=54
   assert.ok(g.cast(u,1,{x:1,y:0,distance:4}))
+  assert.equal(g.warnings[0].at,21/30)
+  assert.deepEqual(skillDetails(u,1,0),['1600 damage','2400 at center'])
   frames(20)
   assert.equal(e.hp,e.max)
   escape.y=56
@@ -56,6 +62,34 @@ test('Shock and Awe resolves at the hammer contact frame and can be dodged',()=>
   assert.equal(e.max-e.hp,2400)
   assert.equal(edge.max-edge.hp,1600)
   assert.equal(escape.hp,escape.max)
+  assert.equal(g.warnings.length,0)
+})
+
+test('short drags and cursor casts show both damage zones at the committed landing',()=>{
+  for(const aim of [{x:1,y:0,fraction:.5},{x:1,y:0,distance:2},{x:1,y:0,distance:20}]){
+    const {g,u,frames}=scene()
+    const spec=shape(u.hero,1),point=areaLanding(u,spec,aim)
+    assert.ok(g.cast(u,1,aim))
+    const [{x,y,radius,inner}]=g.warnings
+    assert.deepEqual({x,y},point)
+    assert.deepEqual([radius,inner],[spec.width,spec.inner])
+    const targets=[inner-.001,inner+.001,radius-.001,radius+.001].map(d=>
+      g.add(1,'minion',{x:x+d,y},5000,0,2))
+    u.x-=3
+    frames(21)
+    assert.deepEqual(targets.map(t=>t.max-t.hp),[2400,1600,1600,0])
+  }
+})
+
+test('a death during windup removes only that hammer warning',()=>{
+  const {g,u,e,frames}=scene()
+  const other=g.warn(e,u,2,1)
+  g.cast(u,1)
+  assert.equal(g.warnings.length,2)
+  g.hurt(e,u,1e6,false,true)
+  assert.deepEqual(g.warnings,[other])
+  frames(21)
+  assert.equal(e.hp,e.max)
 })
 
 test('Storm and Stress advances over time and empowers one area hit with a cleansable slow',()=>{

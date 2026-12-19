@@ -1,5 +1,6 @@
 import {destination,slashReach} from './lu-bu.js'
 import {iceBurstRadius} from './zhaojun.js'
+import {shockAndAwe,hurricaneHammer} from './wuyan.js'
 import {commonSkills,flashLanding} from './common.js'
 // Distances are measured on the ground plane. A short drag moves an area
 // spell partway towards its maximum range, while skillshots retain full reach.
@@ -25,7 +26,7 @@ const kits={
   109:[line(15,1.9),self(11),self(11)],
   112:[area(3.5),line(140,1.5),line(32,7)],
   114:[self(3),clawShape,self(5)],
-  117:[dash(5),area(3.5,4),self(5)],
+  117:[dash(5),shockAndAwe,hurricaneHammer],
   123:[sector(slashReach),sector(8),{...area(6),snap:destination}],
   142:[line(15,2.4),line(14,1.6),line(19,2)],
   152:[area(3.6),area(3.5),area(6)],
@@ -88,6 +89,7 @@ export function indicators(){
     }else if(spec.kind==='area'||spec.kind==='self'){
       const d=spec.reach
       image('range',-d,-d,2*d,2*d)
+      if(spec.kind==='self'&&spec.inner)zone(0,0,spec.inner)
       if(spec===burst){
         image('range',-spec.dread,-spec.dread,2*spec.dread,2*spec.dread)
         const count=player.volley?.left||0

@@ -1,3 +1,5 @@
+import {shockAndAwe,hurricaneHammer} from './wuyan.js'
+
 // Both textures are ETC2 streams from the APK. The rock sheet holds four fragments.
 export function hammerEffects(ctx){
   const rocks=new Image(),impact=new Image()
@@ -22,16 +24,17 @@ export function hammerEffects(ctx){
   function hero(u,t,screen,s,aspect,ring,layered,reduced){
     if(u.quake){
       const [x,y]=screen(u.quake.center)
-      const a=(t-u.quake.start)/.7
-      ring(x,y,3.5*s,'#ffa75cab',1.5)
-      glow(x,y,1.8*s,aspect,layered?.18:.45+.55*a)
+      const a=(t-u.quake.start)/shockAndAwe.delay
+      ring(x,y,shockAndAwe.width*s,'#ffa75cab',1.5)
+      ring(x,y,shockAndAwe.inner*s,'#ffdb92cb',1.5)
+      glow(x,y,shockAndAwe.inner*s,aspect,layered?.18:.45+.55*a)
     }
     const spin=u.hurricane
     if(!spin)return
     const [x,y]=screen(u)
     const phase=(t-spin.start)*Math.PI*5+Math.atan2(spin.face.x,spin.face.y)
-    glow(x,y,5*s,aspect,layered?.16:.6)
-    ring(x,y,3*s,'#ffdb926e',1.5)
+    glow(x,y,hurricaneHammer.reach*s,aspect,layered?.16:.6)
+    ring(x,y,hurricaneHammer.inner*s,'#ffdb926e',1.5)
     if(reduced)return
     // Prop1 passes forward at frames 0, 12, 24, ... of Spell3.
     for(let n=0;n<12;n++){

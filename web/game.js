@@ -41,7 +41,7 @@ import {castDian,advanceDian,leapTarget,chargeRange as dianReach,beginCleave,out
 import {castKaizer,advanceTempest,advanceBlade,armorBlock,kaizerMove} from './kaizer.js'
 import {castGao,advanceGao,shadowCooldown,shadowRadius,shadowRemaining} from './gao.js'
 import {advanceMech,castMech,mechSpeed,slamMech} from './liu-shan.js'
-import {advanceHammer,hammerSlow,hammerImpact,updateEarth,spinSpeed} from './wuyan.js'
+import {advanceHammer,hammerSlow,hammerImpact,updateEarth,spinSpeed,clearQuake} from './wuyan.js'
 import {advanceFan,castQiao} from './xiao-qiao.js'
 import {advanceDaji,castDaji,charmTarget,heartTargets} from './daji.js'
 import {acePush,shotMultiplier,covered,unsupportedDamage,plateWindow,engageCrystal,repairCrystal,siege} from './structures.js'
@@ -498,7 +498,9 @@ export class Match{
     return list[Math.floor(this.seed/4294967296*list.length)]
   }
   warn(u,p,radius,delay){
-    this.warnings.push({...pos(p),radius,team:u.team,at:this.time+delay,seen:new Map()})
+    const warning={...pos(p),radius,team:u.team,at:this.time+delay,seen:new Map()}
+    this.warnings.push(warning)
+    return warning
   }
   effect(kind,p,end,color,duration,r=1,text=''){
     const effect={kind,p:pos(p),end:pos(end),color,start:this.time,duration,r,text}
@@ -736,7 +738,8 @@ export class Match{
     v.mechSpin=v.mechJump=v.claw=null
     v.overcharge=0
     if(v.hero?.id===114)v.slam=0
-    v.hurricane=v.hammerDash=v.quake=null
+    clearQuake(this,v)
+    v.hurricane=v.hammerDash=null
     v.earth=v.spinBarrier=v.hammer=0
     v.blade=v.tempestDash=null;v.summoning=v.brand=0;v.fan=null;v.meteorUntil=v.breeze=0
     cancelTeleport(v)

@@ -6,6 +6,7 @@ import {inSight} from './vision.js'
 import {covered} from './structures.js'
 import {barrageReady} from './luban.js'
 import {afterglow,shape} from './aim.js'
+import {shockAndAwe} from './wuyan.js'
 import {travel} from './nav.js'
 import {fanRelease,fanSpeed} from './xiao-qiao.js'
 import {sunSpeed} from './hou-yi.js'
@@ -100,6 +101,7 @@ const timing={
   106:[[fanRelease,fanSpeed],[.3]],
   109:[[0,30]],
   112:[[.3],[0,rocketSpeed]],
+  117:[null,[shockAndAwe.delay]],
   118:[[0,28],null,[0,28]],
   142:[[.12,fireSpeed],[.12,cinderSpeed]],
   152:[null,[.85]],
@@ -143,8 +145,10 @@ export function evadeSpell(g,u,dt){
     const distance=Math.hypot(w.x-u.x,w.y-u.y)
     if(distance>w.radius+3||!inSight(g,w,u.team)){w.seen.delete(u);continue}
     if(!w.seen.has(u))w.seen.set(u,g.time)
-    if(g.time-w.seen.get(u)<reactionTime(g,u)||distance>w.radius+.5)continue
-    if(distance+(w.at-g.time)*u.speed<w.radius)continue
+    if(g.time-w.seen.get(u)+1e-8<reactionTime(g,u)||distance>w.radius+.5)continue
+    // A late escape from the center can still avoid bonus damage even
+    // when the bot has too little time to leave the whole impact circle.
+    if(distance+(w.at-g.time)*u.speed<(w.inner||w.radius))continue
     if(!danger||w.at<danger.at)danger=w
   }
   if(!danger){u.evading=null;return false}

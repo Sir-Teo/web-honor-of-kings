@@ -20,7 +20,7 @@ import {garudaDamage,wingShield,featherSlow} from './garuda.js'
 import {beamShield,cinderSlow,flameDamage} from './angela.js'
 import {dianDamage} from './dian-wei.js'
 import {mechDamage,mechShield,mechSlow} from './liu-shan.js'
-import {hammerDamage,hammerSlow,spinShield} from './wuyan.js'
+import {hammerDamage,hammerBonus,hammerSlow,spinShield} from './wuyan.js'
 import {qiaoDamage} from './xiao-qiao.js'
 import {dajiDamage} from './daji.js'
 
@@ -84,7 +84,9 @@ export function skillDetails(p,i,t){
     if(i===2)detail.push(+(100*mechSlow(p)).toFixed(1)+'% slow')
   }
   if(h.id===117){
-    detail.push(Math.round(hammerDamage(p,i))+[' bonus damage',' damage',' per hit'][i])
+    const damage=hammerDamage(p,i)
+    detail.push(Math.round(damage)+[' bonus damage',' damage',' per hit'][i])
+    if(i)detail.push(value(damage*hammerBonus,i===1?'at center':'at edge'))
     if(!i)detail.push(Math.round(100*hammerSlow(p))+'% slow')
     if(i===2)detail.push(Math.round(spinShield(p))+' shield per stack')
   }

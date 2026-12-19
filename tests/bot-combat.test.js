@@ -179,6 +179,34 @@ test('bots react to Frigid Prison after a delay and stay outside until it lands'
   assert.equal(g.warnings.length,0)
 })
 
+test('a Wuyan bot leads a crossing target with the hammer and commits to that point',()=>{
+  const {u,e,act,g}=duel(117)
+  u.ranks=[0,1,0]
+  e.observed={x:e.x,y:e.y,dx:0,dy:1,speed:3,life:e.life,at:g.time}
+  act()
+  assert.equal(u.quake.center.x,e.x)
+  assert.ok(Math.abs(u.quake.center.y-e.y-3*.7)<1e-8)
+  e.y-=1
+  assert.equal(g.warnings[0].y,u.quake.center.y)
+})
+
+test('late bots can dodge the high damage center even when they cannot leave the whole slam',()=>{
+  const {g,u,e}=duel(166)
+  Object.assign(e,{hero:heroes.find(h=>h.id===117),ranks:[1,1,1],mana:500})
+  Object.assign(u,{speed:5,hp:10000,max:10000})
+  g.sample=()=>false
+  g.bot=g.defend=()=>{}
+  assert.ok(g.cast(e,1,{x:-1,y:0,distance:3}))
+  const zone=g.warnings[0]
+  for(let i=0;i<14;i++){
+    assert.equal(evadeSpell(g,u,.05),i>=3)
+    g.tick(.05)
+  }
+  const d=Math.hypot(u.x-zone.x,u.y-zone.y)
+  assert.ok(d>zone.inner&&d<zone.radius)
+  assert.equal(u.max-u.hp,700)
+})
+
 test('friendly warnings and a completed recall take priority over dodging',()=>{
   const {g,u,e}=duel(166)
   g.warn(u,u,3,1)

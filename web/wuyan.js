@@ -6,6 +6,17 @@ export const earthShield=u=>Math.round(300+300*(u.level-1)/14)+.08*health(u)
 export const spinShield=u=>80+40*(u.ranks[2]-1)+.03*health(u)
 export const hammerSlow=u=>.25+.05*(u.ranks[0]-1)
 export const spinSpeed=u=>u.hurricane?.speed||0
+// The hammer reaches the ground on frame 21 of the 30 fps Spell2 clip.
+export const shockAndAwe={kind:'area',reach:4,width:3.5,inner:1.8,delay:21/30}
+export const hurricaneHammer={kind:'self',reach:5,inner:3}
+export const hammerBonus=1.5
+
+export function clearQuake(g,u){
+  if(!u.quake)return
+  g.warnings=g.warnings.filter(w=>w!==u.quake.warning)
+  u.quake=null
+}
+
 export function hammerDamage(u,i){
   const rank=u.ranks[i]-1,attack=bonus(u)
   return [250+50*rank+.5*attack,700+140*rank+2*attack,300+150*rank+attack][i]
@@ -21,9 +32,11 @@ export function castHammer(g,u,i,{start,v,range,shift,area,hit}){
     return
   }
   if(i===1){
-    const center=shift(start,v,Math.min(4,range))
-    // The hammer head reaches the ground in front of Wuyan at Spell2 frame 21.
-    u.quake={center,start:t,end:t+21/30,area,hit,power}
+    const {reach,width,inner,delay}=shockAndAwe
+    const center=shift(start,v,Math.min(reach,range))
+    const warning=g.warn(u,center,width,delay)
+    warning.inner=inner
+    u.quake={center,start:t,end:t+delay,area,hit,power,warning}
     u.busy=t+.95
     return
   }
@@ -52,11 +65,12 @@ export function advanceHammer(g,u,dt){
   }
   if(quake&&t+1e-8>=quake.end){
     const {center,power,area,hit}=quake
-    u.quake=null
-    g.effect('hammer',center,center,'#ffdc8b',.48,3.5)
-    for(const e of area(center,3.5)){
-      const inner=Math.hypot(center.x-e.x,center.y-e.y)<=1.8
-      hit(e,1,0,0,false,power*(inner?1.5:1))
+    clearQuake(g,u)
+    const {width,inner}=shockAndAwe
+    g.effect('hammer',center,center,'#ffdc8b',.48,width)
+    for(const e of area(center,width)){
+      const central=Math.hypot(center.x-e.x,center.y-e.y)<=inner
+      hit(e,1,0,0,false,power*(central?hammerBonus:1))
     }
   }
   // Spell3 turns once every twelve frames at 30 fps.
@@ -68,9 +82,9 @@ export function advanceHammer(g,u,dt){
       u.spinBarrier=(u.spinBarrier||0)+shield
       u.shield+=shield
     }
-    for(const e of spin.area(u,5)){
-      const edge=Math.hypot(u.x-e.x,u.y-e.y)>3
-      spin.hit(e,1,0,0,false,spin.power*(edge?1.5:1))
+    for(const e of spin.area(u,hurricaneHammer.reach)){
+      const edge=Math.hypot(u.x-e.x,u.y-e.y)>hurricaneHammer.inner
+      spin.hit(e,1,0,0,false,spin.power*(edge?hammerBonus:1))
     }
     if(spin.count===8){
       u.spinEnd=spin.start+3.2
