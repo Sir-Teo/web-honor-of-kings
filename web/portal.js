@@ -58,11 +58,11 @@ export function destination(u,v){
   return v.hp>0&&v.team===u.team&&(v.kind==='tower'||v.kind==='minion')
 }
 const channelDuration=3
-export const portalProgress=(channel,t)=>Math.max(0,Math.min(1,1-(channel.end-t)/channelDuration))
+export const portalProgress=(channel,t)=>Math.max(0,Math.min(1,1-(channel.end-t)/(channel.duration??channelDuration)))
 
 export function beginPortal(g,u,v){
   const p=g.portal
-  if(!p.open||p.owner!==u||p.channel||g.time<p.ready||g.time>=600||!u.hp||
+  if(!p.open||p.owner!==u||p.channel||u.teleport||g.time<p.ready||g.time>=600||!u.hp||
     u.stun>g.time||u.busy>g.time||u.beam>g.time||dist(u,g.sprite.spawn)>3||
     !g.units.includes(v)||!destination(u,v))return false
   if(u===g.player)g.input.order=null
@@ -74,8 +74,62 @@ export function cancelPortal(g,u){
   if(g.portal.channel?.u===u)g.portal.channel=null
 }
 
+// The common skill can channel from anywhere. Only the lane portal uses
+// the shared owner and 30-second lock. Multiple heroes may protect one unit.
+export function teleportTarget(u,v){
+  return v?.team===u.team&&(v.kind==='tower'||v.hp>0&&(v.kind==='minion'||v.kind==='base'))
+}
+export function beginTeleport(g,u,v,cancelDuration){
+  if(u.teleport||!teleportTarget(u,v)||!g.units.includes(v))return false
+  if(u===g.player){
+    g.input.order=null
+    g.input.bufferedAttack=null
+  }
+  u.route=null
+  u.moving=false
+  const duration=2
+  u.teleport={u,v,start:g.time,end:g.time+duration,duration,cancelDuration,x:u.x,y:u.y}
+  v.teleportGuards=(v.teleportGuards||0)+1
+  return true
+}
+function releaseTeleport(u){
+  u.teleport.v.teleportGuards--
+  u.teleport=null
+}
+export function cancelTeleport(u){
+  if(!u.teleport)return
+  const {start,cancelDuration}=u.teleport
+  releaseTeleport(u)
+  u.commonDuration=cancelDuration
+  u.commonReady=start+cancelDuration
+}
+function landing(u,v){
+  // Prefer the side facing the caster. Search around obstructions at a ruin.
+  const angle=Math.atan2(u.y-v.y,u.x-v.x)
+  for(let i=0;i<12;i++){
+    const a=angle+i*Math.PI/6
+    const x=v.x+Math.cos(a),y=v.y+Math.sin(a)
+    if(open(x,y))return {x,y}
+  }
+  if(open(v.x,v.y))return v
+}
+function teleportTick(g,u){
+  const c=u.teleport,t=g.time,{v}=c
+  if(!u.hp||u.stun>t||u.silence>t||u.busy>t||dist(u,c)>.1||!teleportTarget(u,v)||
+     !g.units.includes(v)||u===g.player&&(g.input.attack||g.input.order||g.input.move.x||g.input.move.y)){
+    cancelTeleport(u)
+    return
+  }
+  if(t<c.end)return
+  const point=landing(u,v)
+  if(!point)return cancelTeleport(u)
+  releaseTeleport(u)
+  arrive(g,u,v,point)
+}
+
 export function portalTick(g){
   const p=g.portal,t=g.time
+  for(const hero of g.heroes)if(hero.teleport)teleportTick(g,hero)
   if(t>=600)p.open=false
   const inside=h=>h.hp&&dist(h,g.sprite.spawn)<=3
   if(!p.open||t<p.ready){p.owner=p.channel=null;return}
@@ -91,12 +145,16 @@ export function portalTick(g){
   p.channel=null
   if(!open(v.x,v.y))return
   p.owner=null;p.ready=t+30
-  u.x=v.x;u.y=v.y;u.route=null
+  u.portalUsedAt=t
+  arrive(g,u,v,v)
+}
+function arrive(g,u,v,point){
+  u.x=point.x;u.y=point.y;u.route=null
   if(u===g.player)g.onVoice?.('tp')
-  g.effect('ring',v,v,'#a9efff',.7,3).portalArrival=true
-  g.notice(u.hero.name+' teleported')
-  if(u!==g.player){
-    u.portalRotation={lane:u.lane,until:t+12}
+  g.effect('ring',point,point,'#a9efff',.7,3).portalArrival=true
+  if(u.team===g.player.team||!g.concealed(u,g.player.team))g.notice(u.hero.name+' teleported')
+  if(u!==g.player&&v.kind!=='base'){
+    u.portalRotation={lane:u.lane,until:g.time+12}
     u.camp=null
     u.lane=v.lane
     u.step=v.kind==='tower'?(u.team?8-v.tier:v.tier):v.step
@@ -104,6 +162,17 @@ export function portalTick(g){
 }
 
 const threatened=(g,u,r)=>g.enemies(u,r).some(v=>v.hero&&!g.concealed(v,u.team))
+
+export function botTeleport(g,u,call){
+  if(u.commonReady>g.time||u.teleportCheck>g.time||u.portalRotation||u.recall||u.retreat||
+     u.hp<u.max*.5||u.lastFight>g.time-3||call&&!(call.type==='gather'&&call.objective?.kind==='tower'))return false
+  u.teleportCheck=g.time+.5
+  if(threatened(g,u,12))return false
+  const towers=g.defenses.filter(v=>v.kind==='tower'&&destination(u,v)&&dist(u,v)>30&&(!call||call.objective===v))
+  const target=towers.filter(v=>threatened(g,v,v.range+2))
+    .sort((a,b)=>a.tier-b.tier||a.hp/a.max-b.hp/b.max)[0]
+  return !!target&&g.useCommon(u,{destination:target})
+}
 
 export function portalReach(g,u){
   const p=g.portal

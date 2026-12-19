@@ -136,7 +136,7 @@ export function signalPose(g,model,action,reduced){
     model.following=age<.15
   }
   if(reduced||action!=='Idle'||!player.hp||player.moving||player.recall||
-    player.stun>time||player.moonUntil>time||g.portal.channel?.u===player){
+    player.stun>time||player.moonUntil>time||player.teleport||g.portal.channel?.u===player){
     model.following=false
   }
   if(!model.following||!clip)return

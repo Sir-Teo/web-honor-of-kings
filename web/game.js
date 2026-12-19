@@ -62,7 +62,7 @@ import {chargeReach,chargeStrike,chargeImpact,markedHit,markedSpeed,holyVanguard
 import {advanceLuban,castLuban,suppress,barrageReady,barrageShape} from './luban.js'
 import {advanceSun,bowAttack,bowHit,castBow} from './hou-yi.js'
 import {advanceStar,castYing,spearAttack,spearForms,spearCount,chargeLevel} from './ying.js'
-import {setupPortal,claimSide,sideTick,portalTick,cancelPortal,botPortal,returnToLane} from './portal.js'
+import {setupPortal,claimSide,sideTick,portalTick,cancelPortal,botPortal,returnToLane,beginTeleport,cancelTeleport,botTeleport} from './portal.js'
 import {reach,shape} from './aim.js'
 import {golemBuffDuration,leashRemaining,setupJungle,claimWild,jungleTarget,firstCamp} from './jungle.js'
 import {brush,concealed} from './vision.js'
@@ -206,7 +206,7 @@ export class Match{
       return false
     }
     if(this.winner!==null||!alive(u)||u.moonUntil>t||u.stun>t||u.silence>t||u.beam>t||
-      u.mechSpin||u.lightningDash||u.dianMotion||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.claw||u.hurricane||u.hammerDash||u.quake||u.halberd||u.vault||u.oak||u.tremor||u.magma||u.star?.returnAt>t||u.rising>t||u.chargingAt!=null||this.portal.channel?.u===u)return false
+      u.mechSpin||u.lightningDash||u.dianMotion||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.claw||u.hurricane||u.hammerDash||u.quake||u.halberd||u.vault||u.oak||u.tremor||u.magma||u.star?.returnAt>t||u.rising>t||u.chargingAt!=null||u.teleport||this.portal.channel?.u===u)return false
     if(u===this.player)this.input.order=null
     u.route=null
     u.landedAt=null
@@ -216,7 +216,7 @@ export class Match{
   recover(u){
     const t=this.time
     if(this.winner!==null||!alive(u)||u.moonUntil>t||u.stun>t||u.silence>t||u.beam>t||
-      u.star?.returnAt>t||u.recoveryReady>t||this.portal.channel?.u===u)return false
+      u.star?.returnAt>t||u.recoveryReady>t||u.teleport||this.portal.channel?.u===u)return false
     if(u.hp>=u.max&&u.mana>=u.maxMana){
       if(u===this.player)this.notice('Health and mana are full')
       return false
@@ -509,7 +509,7 @@ export class Match{
     if(u.hero?.id===123&&u.enchant>this.time&&!secondary&&!magic&&!buildings(v))pure=true
     if(!alive(v)||this.winner!==null)return
     const showHit=u===this.player||v===this.player
-    if(v.invulnerable>this.time||(!pure&&!magic&&v.immune>this.time)){
+    if(v.teleportGuards||v.invulnerable>this.time||(!pure&&!magic&&v.immune>this.time)){
       if(showHit&&damage>0)combatNumber(this,v,damage,'immune')
       return
     }
@@ -733,6 +733,7 @@ export class Match{
     v.hurricane=v.hammerDash=v.quake=null
     v.earth=v.spinBarrier=v.hammer=v.hammerSlow=0
     v.blade=v.tempestDash=null;v.summoning=v.brand=v.brandSlow=0;v.fan=null;v.meteorUntil=v.breeze=0
+    cancelTeleport(v)
     v.life++;this.reveal(v);v.shadowSpeed=v.fadeSpeed=0;v.dagger=null;v.daggerSlow=0;v.double=v.strike=null;v.captivated=0;v.burningUntil=0;v.blazeUntil=0;v.mark=null;v.burn=null
     if(v.boss||buildings(v)){
       const name=v.boss?bossName(v):v.kind==='base'?'Crystal':['','High ground tower','Inner tower','Outer tower'][v.tier]
@@ -798,7 +799,7 @@ export class Match{
     }
   }
   attack(u,v){
-    if(u.mechSpin&&!(u.slam>this.time)||u.lightningDash||u.dianMotion||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.claw)return
+    if(u.teleport||u.mechSpin&&!(u.slam>this.time)||u.lightningDash||u.dianMotion||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.claw)return
     if(u.hurricane||u.hammerDash||u.quake||u.halberd||this.time<u.next||!v||u.busy>this.time)return
     const t=this.time
     if(u.traceUntil>t)breakStealth(u,t)
@@ -935,8 +936,13 @@ export class Match{
     if(!canUseCommon(this,u))return false
     const skill=commonSkills[key]
     if(!skill)return false
+    const scale=u.boots===1423?1-.1*bootScale(u):1
     let cooldown=skill.cd
     switch(key){
+      case 'teleport':
+        if(!beginTeleport(this,u,aim?.destination,skill.reducedCd*scale))return false
+        if(u.portalUsedAt>t-30)cooldown=skill.reducedCd
+        break
       case 'flash':{
         const dest=flashLanding(u,aim)
         if(!dest){
@@ -1041,7 +1047,7 @@ export class Match{
       default:return false
     }
     endRecall(u)
-    if(u.boots===1423)cooldown*=1-.1*bootScale(u)
+    cooldown*=scale
     u.commonDuration=cooldown
     u.commonReady=t+cooldown
     if(skill.audio)this.cue(u,key)
@@ -1090,7 +1096,7 @@ export class Match{
   cast(u,i,aim=null,portrait=null){
     const t=this.time
     const id=u.hero.id
-    if(u.moonUntil>t)return false
+    if(u.teleport||u.moonUntil>t)return false
     if(id===142&&alive(u)&&this.canRecast(u,i)){
       if(u.shieldUntil===u.beam)u.shield=0
       if(u.indomitable===u.beam)u.indomitable=u.preBeamImmunity
@@ -1327,7 +1333,7 @@ export class Match{
       if(u.common==='smite'&&secureObjective(this,u))return
       if(u.common==='heal')rescueTeam(this,u,home(u.team))
       if(u.common==='flash'&&escapeFlash(this,u,home(u.team)))return
-      if(!['smite','heal','flash','cleanse'].includes(u.common)&&combatSpell(this,u))return
+      if(!['smite','heal','flash','cleanse','teleport'].includes(u.common)&&combatSpell(this,u))return
       if(evadeSlam(this,u,dt)||evadeSpell(this,u,dt)||evadeProjectile(this,u,dt))return
       if(u.recall){
         if(u.hero.id===167&&!u.nimbus&&u.recall-t<recallDuration-.3)this.toggleRecall(u)
@@ -1352,6 +1358,7 @@ export class Match{
     const assist=u.hero&&riverOrder(this,u)
     const call=assist||u.hero&&activeCall(this,u)
     if(u.hero&&!assist&&this.portal.open&&botPortal(this,u,dt,call))return
+    if(u.hero&&u.common==='teleport'&&!assist&&botTeleport(this,u,call))return
     const push=u.hero&&!call&&acePush(this,u)
     if(call||push){
       u.camp=null
@@ -1672,7 +1679,7 @@ export class Match{
         if(u.kind==='base')repairCrystal(u,t,dt)
         continue
       }
-      if(u.moonUntil>t)continue
+      if(u.moonUntil>t||u.teleport)continue
       if(u!==this.player&&u.activeItem&&u.heroCombat>t-1){
         const low=u.hp<u.max*.45&&[11311,1157,1328,1350,1161,1327].includes(u.activeItem)
         const close=[1341,1351].includes(u.activeItem)&&this.enemies(u,u.activeItem===1351?6:4.5).some(e=>e.hero&&!this.concealed(e,u.team))
@@ -1707,7 +1714,7 @@ export class Match{
     portalTick(this)
     for(const hero of this.heroes){
       recoverSwing(hero,t)
-      recoverCast(hero,t,this.portal.channel?.u)
+      recoverCast(hero,t,hero.teleport?hero:this.portal.channel?.u)
     }
     trackCall(this)
     observeMovement(this,dt)

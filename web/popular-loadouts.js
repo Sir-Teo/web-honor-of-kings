@@ -1,8 +1,7 @@
 import {arcana} from './arcana.js'
 
 // Adapted from the Popular loadouts at https://hub-game.com/hok/en/heroes/{slug}.
-// Use catalogue IDs and saved Arcana indices. Xiao Qiao's second spell uses
-// Flash because Teleport is not in the browser's common skill selection.
+// Use catalogue IDs and saved Arcana indices.
 const builds={
   105:[ // lian-po
     ['Radiance and initiation',[1754,1421,1341,1347,1333,1332],'flash',{0:10,15:10,25:10}],
@@ -10,7 +9,7 @@ const builds={
   ],
   106:[ // xiao-qiao
     ['Magic burst',[1424,1233,1240,1232,1231,1238],'flash',{5:10,10:10,20:10}],
-    ['Splendor defense',[1424,1233,1240,1231,1239,1238],'flash',{5:10,10:10,20:10}]
+    ['Splendor defense',[1424,1233,1240,1231,1239,1238],'teleport',{5:10,10:10,20:10}]
   ],
   109:[ // daji
     ['High magic power',[1424,1233,1232,1240,1238,1231],'flash',{6:10,10:10,22:10}],

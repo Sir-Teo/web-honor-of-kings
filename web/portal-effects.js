@@ -36,6 +36,12 @@ export async function portalEffects(scene,game){
     cross.scale.copy(mesh.scale)
     cross.material.color.set(0xb7eeff)
   }
+  function exit(channel,t,hidden,visible,reduced){
+    const {v,u}=channel
+    if(!visible(v)||v.hp&&hidden.has(v)||u.team!==game.player.team&&!inSight(game,v,game.player.team))return
+    floor(exits,v,2.9,reduced?0:-t,.85)
+    beam(v,portalProgress(channel,t),reduced)
+  }
   return (hidden,visible,reduced)=>{
     const {open,ready,channel}=game.portal,t=game.time
     const spawn=game.sprite.spawn
@@ -43,11 +49,13 @@ export async function portalEffects(scene,game){
       floor(circles,spawn,5.8,reduced?0:t*.45,ready>t?.24:.9)
       if(channel&&!hidden.has(channel.u))beam(channel.u,portalProgress(channel,t),reduced)
     }
-    if(channel&&visible(channel.v)&&!hidden.has(channel.v)&&
-        (channel.u.team===game.player.team||inSight(game,channel.v,game.player.team))){
-      const progress=portalProgress(channel,t)
-      floor(exits,channel.v,2.9,reduced?0:-t,.85)
-      beam(channel.v,progress,reduced)
+    if(channel)exit(channel,t,hidden,visible,reduced)
+    for(const u of game.heroes)if(u.teleport){
+      if(visible(u)&&!hidden.has(u)){
+        floor(circles,u,3.5,reduced?0:t*.45,.85)
+        beam(u,portalProgress(u.teleport,t),reduced)
+      }
+      exit(u.teleport,t,hidden,visible,reduced)
     }
     for(const fx of game.fx){
       if(!fx.portalArrival||!visible(fx.p)||!inSight(game,fx.p,game.player.team))continue

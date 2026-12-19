@@ -1051,6 +1051,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       if(channel&&!drawPortal&&!hidden.has(channel.v)&&inSight(game,channel.v,player.team))
         ring(...screen(channel.v),2*s,'#87ebff',3)
     }
+    if(!drawPortal)for(const u of game.heroes)if(u.teleport){
+      if(!hidden.has(u))ring(...screen(u),2*s*(1-portalProgress(u.teleport,t)),'#fff1ae',3)
+      const {v}=u.teleport
+      if(u.team===player.team||inSight(game,v,player.team))ring(...screen(v),2*s,'#87ebff',3)
+    }
     if(!renderer&&recallRing.naturalWidth)for(const u of game.heroes){
       if(!(u.recall>t)||u.nimbus||hidden.has(u))continue
       const [x,y]=screen(u)
@@ -1191,7 +1196,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         const rider=(u.nimbus||u.leap||models.get(u)?.last==='Home_Stop')&&models.get(u)?.rider
         const height=rider?Math.max(0,rider.matrixWorld.elements[13]-1):head?Math.max(0,head.matrixWorld.elements[13]-.75):root?Math.max(0,root.position.y-1)*1.25:elevation(u,t)
         drawControlParticle(ctx,u,t,x,barY-height*tilt*s,s,reduced.matches)
-        bars.push({u,x,channel:game.portal.channel?.u===u,y:barY-height*tilt*s,width,selection:u===selected&&selection})
+        bars.push({u,x,channel:!!u.teleport||game.portal.channel?.u===u,y:barY-height*tilt*s,width,selection:u===selected&&selection})
       }
       else{
         if(small||u.wild)drawControlParticle(ctx,u,t,x,barY,s,reduced.matches)

@@ -39,7 +39,7 @@ async function run(){
       await press('.ally:nth-of-type(2)')
       assert.equal(await p.locator('.teamPairs button:disabled').count(),1)
       assert.notEqual(await p.inputValue('#botSpell'),'stun')
-      assert.equal(await p.locator('#botSpell option').count(),10)
+      assert.equal(await p.locator('#botSpell option').count(),11)
       await press('#gearToggle')
       await press('[data-side="0"][data-lane="Mid Lane"]')
       assert.equal(await p.innerText('#botArcana'),initialPage)

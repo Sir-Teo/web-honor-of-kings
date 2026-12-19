@@ -64,7 +64,7 @@ function pulse(g,u){
 
 export function activateRoam(g,u){
   const t=g.time,skill=u.roam?.skill
-  if(!skill||!u.hp||u.moonUntil>t||g.winner!==null||u.stun>t||u.silence>t||g.portal.channel?.u===u||roamCooldown(g,u))return false
+  if(!skill||!u.hp||u.moonUntil>t||g.winner!==null||u.stun>t||u.silence>t||u.teleport||g.portal.channel?.u===u||roamCooldown(g,u))return false
   const allies=nearby(g,u)
   switch(skill.name){
     case 'Rescue':

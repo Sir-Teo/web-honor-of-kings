@@ -24,12 +24,13 @@ import {pauseMenu} from './pause.js'
 import {enemyPortraits} from './portraits.js'
 import {stacks as bowStacks} from './hou-yi.js'
 import {beginCharge,chargeLevel,spearForms,spearCount} from './ying.js'
-import {beginPortal,cancelPortal,destination} from './portal.js'
+import {beginPortal,cancelPortal,destination,teleportTarget,cancelTeleport} from './portal.js'
+import {reportIcon} from './score-signals.js'
 import {wheelRadius} from './skill-wheel.js'
 import {shape,burst} from './aim.js'
 import {loading,scoreboard,scoreDisplay} from './match-ui.js'
 import {lastHitDamage} from './strikes.js'
-import {commonSkills,smiteDamage,smitePreview,executeMarker,flashLanding,disruptHint} from './common.js'
+import {commonSkills,canUseCommon,smiteDamage,smitePreview,executeMarker,flashLanding,disruptHint} from './common.js'
 import {sound,soundEnabled,unlock,stopSounds,voiced,skillAudio} from './audio.js'
 import {matchBuild} from './loadouts.js'
 import {recommend,purchase,items,indexOf} from './equipment.js'
@@ -404,34 +405,50 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const calls=signalPanel(root,g,view,()=>clear(true),signal)
   const portal=$('#portal'),picker=$('#portalMap'),map=picker.querySelector('canvas')
   const pen=map.getContext('2d')
+  let spellMap=false
+  function toggleMap(spell){
+    if(!picker.hidden&&spellMap===spell){picker.hidden=true;return}
+    if(aimOwner!=null)stopAim()
+    spellMap=spell
+    picker.querySelector('b').textContent=spell?'Choose an allied tower, ruin, crystal or minion':'Select an allied tower or minion'
+    picker.hidden=false
+    updatePortal()
+  }
+  function toggleTeleport(){
+    if(paused||endingAt!==null)return
+    if(p.teleport){cancelTeleport(p);return}
+    if(canUseCommon(g,p))toggleMap(true)
+  }
   portal.onclick=()=>{
     if(g.portal.channel?.u===p){cancelPortal(g,p);return}
-    if(g.portal.owner===p)picker.hidden=!picker.hidden
+    if(g.portal.owner===p)toggleMap(false)
   }
   picker.querySelector('button').onclick=()=>picker.hidden=true
+  picker.oncontextmenu=e=>{e.preventDefault();picker.hidden=true}
   function updatePortal(){
     const c=g.portal.channel
-    portal.hidden=g.portal.owner!==p
-    if(portal.hidden||c)picker.hidden=true
+    portal.hidden=g.portal.owner!==p||!!p.teleport
+    if(spellMap?(!p.hp||p.commonReady>g.time):(portal.hidden||c))picker.hidden=true
     if(!portal.hidden)portal.textContent=c?'Cancel · '+(c.end-g.time).toFixed(1)+'s':'Teleport'
     if(picker.hidden)return
     pen.drawImage(mini,0,0,map.width,map.height)
-    for(const v of g.units)if(destination(p,v)){
-      const tower=v.kind==='tower'
+    for(const v of g.units)if(spellMap?teleportTarget(p,v):destination(p,v)){
+      const tower=v.kind!=='minion'
       pen.beginPath()
       pen.arc(v.x*4.8,v.y*4.8,tower?14:9,0,2*Math.PI)
-      pen.strokeStyle=tower?'#ffda77':'#96ffff';pen.lineWidth=3;pen.stroke()
+      pen.strokeStyle=!v.hp?'#ccd4ed':tower?'#ffda77':'#96ffff';pen.lineWidth=3;pen.stroke()
     }
   }
   map.onclick=e=>{
+    if(picker.hidden||paused)return
     const box=map.getBoundingClientRect()
     const x=(e.clientX-box.x)*100/box.width,y=(e.clientY-box.y)*100/box.height
     let target,best=6
-    for(const v of g.units)if(destination(p,v)){
+    for(const v of g.units)if(spellMap?teleportTarget(p,v):destination(p,v)){
       const distance=Math.hypot(v.x-x,v.y-y)
       if(distance<best){target=v;best=distance}
     }
-    if(target&&beginPortal(g,p,target))picker.hidden=true
+    if(target&&(spellMap?g.useCommon(p,{destination:target}):beginPortal(g,p,target)))picker.hidden=true
   }
   function pan(e){
     if(mapOwner!==e.pointerId)return
@@ -581,6 +598,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   commonButton.classList.toggle('smite',common==='smite')
   const casts=[...skills,commonButton]
   casts.forEach((b,i)=>{
+    if(i===3&&common==='teleport'){
+      b.onclick=toggleTeleport
+      return
+    }
     let originX,originY,radius,touch,edge,dragging
     b.onpointerdown=e=>{
       if(e.button!==0)return
@@ -765,6 +786,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(k==='escape'&&g.input.spectator){allies.stop();return}
     if(k==='p'&&!portal.hidden){portal.click();return}
     if(k==='escape'&&!picker.hidden){picker.hidden=true;return}
+    if(k==='g'&&common==='teleport'){showDesktop();toggleTeleport();return}
+    if(k==='escape'&&p.teleport){cancelTeleport(p);return}
     if(k==='escape'&&g.portal.channel?.u===p){cancelPortal(g,p);return}
     if(k==='escape'){if(aimOwner!=null)stopAim();else options();return}
     if(['w','a','s','d'].includes(k)){endSteering();layout(true)}
@@ -1038,7 +1061,15 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       attackButtons.minion.classList.toggle('empowered',!!target&&target.hp<=lastHitDamage(g,target))
     }
     if(common==='execute')commonButton.classList.toggle('empowered',g.heroes.some(v=>executeMarker(g,v)?.lethal))
-    cooldownRing(commonButton,p.commonReady-g.time,p.commonDuration)
+    if(common==='teleport'){
+      const name=p.teleport?'Cancel Teleport':'Teleport'
+      commonButton.classList.toggle('channel',!!p.teleport)
+      if(commonButton.getAttribute('aria-label')!==name){
+        commonButton.setAttribute('aria-label',name)
+        commonButton.title='G · '+name
+      }
+    }
+    cooldownRing(commonButton,p.teleport?0:p.commonReady-g.time,p.commonDuration)
     const remaining=Math.ceil(p.commonReady-g.time)
     if(common==='smite'){
       const aimed=aimOwner!=null&&previewSlot===3
@@ -1049,8 +1080,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(commonButton.getAttribute('aria-label')!==name)commonButton.setAttribute('aria-label',name)
       commonButton.title='G · '+name+' · '+damage+' damage'+(preview?.target.hero?' · '+preview.target.hero.name:'')+(preview?.lethal?' · Lethal':'')
       commonButton.classList.toggle('empowered',!!preview?.lethal)
-    }else commonButton.textContent=remaining>0?remaining:spell.name
-    commonButton.classList.toggle('cool',remaining>0)
+    }else commonButton.textContent=p.teleport?'Cancel':remaining>0?remaining:spell.name
+    commonButton.classList.toggle('cool',remaining>0&&!p.teleport)
     const active=p.roam?.skill
     roam.hidden=!active
     const guard=p.activeItem,skill=actives[guard]
@@ -1245,7 +1276,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const icon=!message.hidden&&g.scoreMessage.icon
     if(icon&&badge.dataset.icon!==icon){
       badge.dataset.icon=icon
-      badge.src='assets/report-'+icon+'.png'
+      badge.src=reportIcon(icon)
     }
     if(badge.hidden===!!icon)badge.hidden=!icon
     const targeting=aimOwner!=null&&previewSlot===3&&common==='disrupt'&&!g.input.cancel

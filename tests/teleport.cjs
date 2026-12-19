@@ -1,0 +1,111 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+
+async function main(){
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  try{
+    for(const [width,height,hasTouch] of [[1280,720,false],[320,568,true],[740,320,true]]){
+      const p=await browser.newPage({viewport:{width,height},hasTouch})
+      const errors=[]
+      p.on('pageerror',e=>errors.push(e.message))
+      p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+      p.setDefaultTimeout(10000)
+      if(width===320)await p.emulateMedia({reducedMotion:'reduce'})
+      const press=s=>hasTouch?p.tap(s):p.click(s)
+      const spell=()=>hasTouch?press('#common'):p.keyboard.press('g')
+      await p.route('**/field.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('renderer.render(scene,camera)',
+          'window.world=scene;renderer.render(scene,camera)')
+        await route.fulfill({response,body})
+      })
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await press('#play')
+      await press('.roster button:nth-child(8)')
+      if(width===1280){
+        await p.keyboard.press('b')
+        await p.keyboard.press('p')
+        await p.keyboard.press('2')
+        await p.waitForSelector('.popular',{state:'detached'})
+        await press('.loadouts .gold')
+      }else{
+        await press('#commonPick')
+        await press('[data-common=teleport]')
+      }
+      assert.match(await p.innerText('#commonPick'),/Teleport/)
+      await p.evaluate(async()=>{
+        const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        window.showing=name=>world.children.some(m=>m.name===name&&m.visible)
+        const ctx=CanvasRenderingContext2D.prototype,draw=ctx.drawImage
+        ctx.drawImage=function(image,...args){
+          if(this.canvas.id==='mini'&&image.src?.endsWith('/map-portal.png'))
+            window.destinationMarker=args
+          return draw.call(this,image,...args)
+        }
+        Match.prototype.tick=function(dt){
+          if(window.hold&&this.player.teleport&&this.player.teleport.end-this.time<1.4)return
+          if(!this.time){
+            window.game=this
+            this.time=710
+            this.bot=()=>{}
+            this.wave=Infinity
+            Object.assign(this.player,{x:50,y:50})
+            window.ruin=this.defenses.find(v=>v.x===47&&v.y===95)
+            ruin.hp=0
+          }
+          tick.call(this,dt)
+        }
+      })
+      await press('.confirm button')
+      await p.waitForSelector('#score b')
+      assert.equal(await p.evaluate(()=>game.player.common),'teleport')
+      assert.equal(await p.isVisible('#portal'),false)
+      const map='#portalMap canvas'
+      await spell()
+      await p.waitForSelector(map)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/tele-map-'+width+'.jpg'})
+      const box=await p.locator(map).boundingBox()
+      assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=width&&box.y+box.height<=height)
+      const select=async(x,y)=>{
+        const a=box.x+box.width*x/100,b=box.y+box.height*y/100
+        if(hasTouch)await p.touchscreen.tap(a,b)
+        else await p.mouse.click(a,b)
+      }
+      await select(95,5)
+      assert.ok(await p.isVisible(map))
+      if(hasTouch)await press('#portalMap button')
+      else await p.keyboard.press('Escape')
+      assert.equal(await p.evaluate(()=>game.player.commonReady),0)
+      await spell()
+      await p.evaluate(()=>window.hold=true)
+      await select(47,95)
+      await p.waitForFunction(()=>game.player.teleport?.v===ruin&&game.player.teleport.end-game.time<1.4&&showing('ms_CPgt_yym_001')&&document.querySelector('#common').textContent==='Cancel')
+      assert.equal(await p.innerText('#common'),'Cancel')
+      assert.equal(await p.getAttribute('#common','aria-label'),'Cancel Teleport')
+      assert.ok(await p.locator('#common').evaluate(el=>getComputedStyle(el).color!=='rgba(0, 0, 0, 0)'))
+      const [left,top]=await p.evaluate(()=>destinationMarker)
+      assert.ok(Math.abs(left+11-47*2.4)<.01&&Math.abs(top+11-95*2.4)<.01)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/tele-origin-'+width+'.jpg'})
+      await p.evaluate(()=>game.input.camera={x:47,y:95})
+      await p.waitForFunction(()=>showing('raylang_yuanpan_001'))
+      await p.evaluate(()=>game.input.camera=null)
+      if(hasTouch)await spell()
+      else await p.keyboard.press('Escape')
+      await p.waitForFunction(()=>!game.player.teleport&&!showing('ms_CPgt_yym_001'))
+      assert.equal(await p.evaluate(()=>game.player.commonDuration),50)
+      assert.equal(await p.evaluate(()=>ruin.teleportGuards),0)
+      await p.evaluate(()=>{game.player.commonReady=0;window.hold=false})
+      await spell()
+      await select(47,95)
+      await p.waitForFunction(()=>game.player.teleport?.v===ruin)
+      await p.waitForFunction(()=>!game.player.teleport&&showing('raylang_yuanpan_001'))
+      assert.ok(await p.evaluate(()=>Math.hypot(game.player.x-47,game.player.y-95)<=1.01))
+      assert.equal(await p.evaluate(()=>game.player.commonDuration),75)
+      await p.waitForFunction(()=>!showing('raylang_yuanpan_001'))
+      assert.deepEqual(errors,[])
+      console.log(width,height,'Teleport selection, cancel, ruin arrival and effect cleanup OK')
+      await p.close()
+    }
+  }finally{await browser.close()}
+}
+main().catch(e=>{console.error(e);process.exitCode=1})

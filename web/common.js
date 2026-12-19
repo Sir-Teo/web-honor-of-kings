@@ -13,7 +13,8 @@ export const commonSkills={
   frenzy:{timer:'rageUntil',duration:7,audio:true,name:'Frenzy',cd:60,radius:2,description:'Gain 10% damage, 15% control resistance, 20% physical and 30% magical lifesteal for 7s.'},
   intimidate:{audio:true,name:'Intimidate',cd:90,radius:6,description:'Reduce nearby enemies’ damage by 25% and your damage taken by 20% for 4s.'},
   disrupt:{name:'Disrupt',cd:90,radius:10,description:'Silence a nearby enemy structure for 2–5s, or protect an allied one and double its attack speed for 4s.'},
-  cleanse:{timer:'purifyUntil',duration:1.5,audio:true,name:'Purify',cd:120,description:'Clear debuffs and gain crowd control immunity for 1.5 seconds. Can be used while stunned.'}
+  cleanse:{timer:'purifyUntil',duration:1.5,audio:true,name:'Purify',cd:120,description:'Clear debuffs and gain crowd control immunity for 1.5 seconds. Can be used while stunned.'},
+  teleport:{name:'Teleport',cd:75,reducedCd:50,radius:0,description:'Select an allied minion, tower, ruin or crystal. Protect it for 2s, then arrive beside it. Cancel or cast within 30s of portal travel for a 50s cooldown.'}
 }
 // Flash can cross a wall. Search only the landing cells, starting at
 // maximum range and stepping back until the hero has room to land.
@@ -74,6 +75,9 @@ export function smiteTarget(g,u,aim){
 export function canUseCommon(g,u){
   const t=g.time
   if(g.winner!==null||u.hp<=0||u.moonUntil>t||u.commonReady>t)return false
+  if(u.common==='teleport'&&(u.teleport||g.portal.channel?.u===u||u.busy>t||u.chargingAt!=null||
+    u.mechSpin||u.mechJump||u.hurricane||u.hammerDash||u.quake||u.tremor||u.magma||u.rising>t||
+    u.leap||u.windup||u.flight||u.nimbus))return false
   if(u.lightningDash||u.dianMotion||u.tempestDash||u.staffDash||u.strike||u.halberd||u.vault||u.oak||u.star?.returnAt>t)return false
   return !controlLock(u,t,'common')&&(u.common==='cleanse'||!(u.beam>t))
 }

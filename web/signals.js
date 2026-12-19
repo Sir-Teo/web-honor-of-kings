@@ -184,7 +184,7 @@ export function trackCall(g){
   if(!c||g.time>=c.until)return
   // Stop a remote responder from walking across the map if it loses the portal.
   const helper=c.portalHelper
-  if(helper&&!helper.portalRotation&&g.portal.channel?.u!==helper&&!portalReach(g,helper)){
+  if(helper&&!helper.teleport&&!helper.portalRotation&&g.portal.channel?.u!==helper&&!portalReach(g,helper)){
     c.responders.delete(helper)
     c.portalHelper=null
   }

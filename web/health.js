@@ -226,7 +226,7 @@ export async function healthBars(game,reduced){
       ctx.restore()
     }
     ctx.fillText(u.level,-26*k,21*k)
-    const channel=game.portal.channel?.u===u?game.portal.channel:null
+    const channel=game.portal.channel?.u===u?game.portal.channel:u.teleport
     const state=channel?['transmitting','Teleport']:status(u,t)
     if(!state)shown.delete(u)
     if(state){

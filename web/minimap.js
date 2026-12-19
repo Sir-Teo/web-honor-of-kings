@@ -316,6 +316,19 @@ export function minimap(ctx,ground,game,portraits){
   }
   function frame(cx,cy,w,h,impact){
     const {preview,shape,cancel}=game.input
+    // Follow moving targets. A visible destination reveals no information
+    // about the location of an enemy caster.
+    if(icons.portal.naturalWidth)for(const u of game.heroes){
+      const v=u.teleport?.v
+      if(!v||u.team!==player.team&&!inSight(game,v,player.team))continue
+      const x=v.x*scale,y=v.y*scale
+      ctx.drawImage(icons.portal,x-11,y-11,22,22)
+      ctx.beginPath()
+      ctx.arc(x,y,12,-Math.PI/2,-Math.PI/2+2*Math.PI*(u.teleport.end-game.time)/u.teleport.duration)
+      ctx.strokeStyle=u.team===player.team?'#96ffff':'#ff7973'
+      ctx.lineWidth=2
+      ctx.stroke()
+    }
     if(preview&&!cancel&&!game.input.castError&&shape?.kind==='line'&&shape.reach>=100){
       const distance=impact?.distance??shape.reach
       ctx.beginPath()

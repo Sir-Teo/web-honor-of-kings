@@ -14,7 +14,7 @@ async function main(){
       await press('#play')
       if(hasTouch)await press('#commonPick')
       else await p.keyboard.press('g')
-      await p.waitForFunction(()=>document.querySelectorAll('[data-common] img').length===10&&
+      await p.waitForFunction(()=>document.querySelectorAll('[data-common] img').length===11&&
         [...document.querySelectorAll('[data-common] img')].every(i=>i.naturalWidth))
       assert.ok(await p.locator('.spellbook div').evaluate(el=>el.scrollWidth<=el.clientWidth))
       if(hasTouch)await press('[data-common='+key+']')

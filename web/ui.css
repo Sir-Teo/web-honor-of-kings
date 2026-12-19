@@ -290,6 +290,12 @@ dialog:has(.spellbook){padding:0;width:min(880px,94vw);overflow:hidden}
   background:linear-gradient(transparent 22%,#08062288 50%,transparent 78%),var(--icon) center/cover
 }
 #common.cool{color:white;background:linear-gradient(#061426bf,#061426bf),var(--icon) center/cover;border-color:#69839c}
+.battle #dock #common.channel{
+  padding:0;color:white;border-color:#ffe69a;font-size:clamp(10px,calc(.21 * var(--b)),15px);
+  background:linear-gradient(#16182b22,#18102aea 50%,#16182b22),var(--icon) center/cover
+}
+.battle.desktop #dock #common.channel{font-size:clamp(10px,calc(.21 * var(--key)),15px)}
+#portalMap b{max-width:94vw;line-height:1.15;text-align:center}
 @media(orientation:landscape){#recall{right:calc(5% + var(--b)*5.9)}}
 @media(orientation:portrait){
  #common{left:37%;bottom:calc(7% + 2.5 * var(--b))}

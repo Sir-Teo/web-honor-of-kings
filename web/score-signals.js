@@ -7,6 +7,8 @@ import {art} from './heroes.js'
 const remaining=(g,end)=>Math.max(0,Math.ceil((end||0)-g.time))
 export const estimate=(g,u)=>remaining(g,g.spellReports?.get(u))
 export const ultimateEstimate=(g,u)=>remaining(g,g.ultimateReports?.get(u))
+// The APK signal atlas lacks a Teleport badge. Use its portal map sprite.
+export const reportIcon=key=>key==='teleport'?'assets/map-portal.png':'assets/report-'+key+'.png'
 const amount=u=>wealth(u).toLocaleString('en-US')
 
 export function ultimate(g,u){
@@ -84,7 +86,7 @@ export function signalBoard(g){
       const portrait=!u.hp?'Revive '+remaining(g,u.deadUntil)+'s':ally?allyState(g,u).health+'% HP':'Focus'
       const send=(key,label,body)=>`<button data-ping="${key}" title="${label}" aria-label="${label}">${body}</button>`
       const icon=(src)=>`<img src="${src}" alt="">`
-      const spellIcon=!ally&&estimate(g,u)?'assets/report-'+u.common+'.png':'assets/skills/common-'+u.common+'.png'
+      const spellIcon=!ally&&estimate(g,u)?reportIcon(u.common):'assets/skills/common-'+u.common+'.png'
       const spellLabel=ally?name+' · '+spell.name+' · '+status:estimate(g,u)?'Clear '+name+' '+spell.name+' estimate':'Report '+name+' used '+spell.name
       const left=ultimateEstimate(g,u)
       const ultLabel=left?'Clear '+name+' ultimate estimate':'Report '+name+' used ultimate'
