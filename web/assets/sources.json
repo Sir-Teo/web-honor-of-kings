@@ -8631,6 +8631,33 @@
     "key": "1d8aaea92fdece51",
     "sha256": "217a43eb1ba7eb1a80eb1afd95769b3b2f9bd0b4c5bca13de65b54e08aa722c3"
   },
+  "Battle_Icon_JiNeng": {
+    "key": "e4aab4f8f607c45a",
+    "sha256": "6009ae38e1e4396d80e8cd9c41a45c8fdb6b2dba2165f132d5b84501160ee83a"
+  },
+  "pause-skills.png": {
+    "key": "c4ea5299964d039e",
+    "sha256": "eef1b3bf54469dea7c21646a068d6a88198dd2b97d106fb5d295ff790ea0aac0",
+    "match": "visual"
+  },
+  "Battle_Icon_ShuXing": {
+    "key": "97467982a5a6a0c1",
+    "sha256": "5654cf323ade1a570e234173a5a279dd1c0c814ee3031ebc02a7952e0292406f"
+  },
+  "pause-stats.png": {
+    "key": "64dadb8ef6f1ce42",
+    "sha256": "bcdd1c8a9d44ba138023e7ee98ae536b030dc30074942aa3ed7519d3626aa16b",
+    "match": "visual"
+  },
+  "Lobby_New_Btn_Setting": {
+    "key": "baef2211e82603c2",
+    "sha256": "5768879203e6651a0f42ff8e43da9a50fccbfed90c54a351cf6f7f023d6c3884"
+  },
+  "pause-settings.png": {
+    "key": "b68abd1864e6c9e1",
+    "sha256": "0172ec70abe2dbccb523c731c5d9683de1ba759ad14c7b7a6daa3c60dfe8b056",
+    "match": "visual"
+  },
   "Battle_Atlas": {
     "key": "64e7ea83760ecd5e",
     "sha256": "1f6124ae41809f8dc7eacae1b05f03facc57e4a1e73c8ab13539d95919655ec6"

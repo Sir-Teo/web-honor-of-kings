@@ -722,7 +722,12 @@ dialog:has(.pauseMenu){padding:0;width:min(680px,96vw);max-height:96dvh;overflow
 .pauseMenu header b{font-size:1.18em}
 .pauseMenu small{display:block;color:var(--pale);margin-top:.2em}
 .pauseMenu button{margin:0;padding:.75em .4em;flex:1}
-.pauseMenu nav button{background:#163052;border:0;border-bottom:2px solid #3271a0}
+.pauseMenu nav button{background:#163052;border:0;border-bottom:2px solid #3271a0;display:flex;align-items:center;justify-content:center;gap:.4em}
+.pauseMenu nav button::before{content:"";width:1.55em;height:1.55em;margin:-.3em 0;background:center/contain no-repeat}
+.pauseMenu nav button:nth-child(1)::before{background-image:url(assets/pause-skills.png);background-size:cover}
+.pauseMenu nav button:nth-child(2)::before{background-image:url(assets/pause-stats.png);background-size:cover}
+.pauseMenu nav button:nth-child(3)::before{background-image:url(assets/pause-settings.png)}
+.pauseMenu nav button:nth-child(4)::before{background-image:url(assets/stick.png)}
 .pauseMenu nav [aria-pressed=true]{color:var(--gold);background:linear-gradient(transparent,#5074a057);border-color:var(--gold)}
 .pauseMenu footer{gap:.55em;padding:.7em 1em;border-top:1px solid #719aba55;background:#071a32}
 .pauseMenu>section,.pauseMenu dl{overflow:auto;flex:1;touch-action:pan-y;scrollbar-width:thin;margin:0;padding:0 1.2em}
@@ -732,8 +737,18 @@ dialog:has(.pauseMenu){padding:0;width:min(680px,96vw);max-height:96dvh;overflow
 .pauseMenu article b,.keyList b{color:var(--gold)}
 .pauseMenu article p{font-size:.94em;line-height:1.36;margin:.35em 0 0}
 .keyList b{flex:0 0 31%}
-.pauseMenu dl>div{justify-content:space-between}
-.pauseMenu dd{color:var(--gold);margin:0}
+.pauseMenu dl>div{justify-content:space-between;gap:.55em;padding:.6em 0}
+.pauseMenu dd{color:var(--gold);margin:0;font-variant-numeric:tabular-nums;text-align:right}
+@media(min-width:600px){
+  .pauseMenu dl:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;column-gap:2em}
+}
+@media(max-width:440px){
+  .pauseMenu nav button{padding-inline:.1em;gap:.2em}
+  .pauseMenu nav button::before{width:1.18em;height:1.18em}
+}
+@media(max-width:365px){
+  .pauseMenu nav button::before{display:none}
+}
 @media(max-height:450px){
   .pauseMenu header{padding:.35em 1em}
   .pauseMenu header img{height:2.45em;width:2.45em}

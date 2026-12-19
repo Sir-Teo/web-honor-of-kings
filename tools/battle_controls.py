@@ -1,5 +1,5 @@
 """Standalone 12.1.1.10 battle sprites with their original transparent margins."""
-from export import Image,UnityPy,out,source,texture2ddecoder
+from export import Image,UnityPy,out,source,sources,texture2ddecoder
 
 def export_controls():
     # Match the detached streams by dimensions and imagery. The level textures
@@ -20,6 +20,7 @@ def export_controls():
     export_sprite('kn_Tower','f6af127f64dd5c71','a15e633d5318f446','notify-tower.png')
     export_sprite('Battle_KillNotify_Bg_Mini_Blue','e595883c1755a1e4','4197c5f173bef62a','notify-mini-blue.png')
     export_rank_icons()
+    export_pause_icons()
     export_layout()
     export_practice()
     export_status_icons()
@@ -62,6 +63,17 @@ def export_rank_icons():
         ('rank','TotalRank','c9b2e731bba44983','1d8aaea92fdece51')
     ]:
         export_sprite('Battle_Icon_'+asset,record,key,'compare-'+name+'.png')
+
+def export_pause_icons():
+    # Match detached streams by dimensions and appearance. The 45px
+    # settings gear shares its size with a sword and a mail envelope.
+    for asset,record,key,file in [
+        ('Battle_Icon_JiNeng','e4aab4f8f607c45a','c4ea5299964d039e','pause-skills.png'),
+        ('Battle_Icon_ShuXing','97467982a5a6a0c1','64dadb8ef6f1ce42','pause-stats.png'),
+        ('Lobby_New_Btn_Setting','baef2211e82603c2','b68abd1864e6c9e1','pause-settings.png')
+    ]:
+        export_sprite(asset,record,key,file)
+        sources[file]['match']='visual'
 
 def export_sprite(asset,record,key,file):
     objects=UnityPy.load(source(asset,record)).objects
