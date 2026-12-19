@@ -4,11 +4,12 @@ import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
 import {shape} from './aim.js'
 
-export async function qiaoPools(scene){
+export async function qiaoPools(scene,stage=false){
   const loader=new T.TextureLoader()
-  const [data,fan,glow,light,flower]=await Promise.all([
+  const [data,fan,glow,light,flower,meteor]=await Promise.all([
     fetch('assets/xiao-qiao.json').then(r=>r.json()),
-    ...['blossoming-fan','soul-blast','kaizer-trail','storm-flower'].map(k=>loader.loadAsync('assets/'+k+'.png'))
+    ...['blossoming-fan','soul-blast','kaizer-trail','storm-flower'].map(k=>loader.loadAsync('assets/'+k+'.png')),
+    stage&&loader.loadAsync('assets/meteor.png')
   ])
   for(const map of [light,glow])map.wrapS=map.wrapT=T.RepeatWrapping
   const pools={}
@@ -17,8 +18,10 @@ export async function qiaoPools(scene){
   }
   // Spell03 supplies a particle texture without a mesh. Lay it on the ground.
   const plane=new T.PlaneGeometry()
-  pools.flower=effectPool(scene,{name:'huazhen_xjj_02_1',position:plane.attributes.position.array,
-    uv:plane.attributes.uv.array,index:Array.from(plane.index.array)},flower,{blending:T.AdditiveBlending,color:0xff8add})
+  const sprite={position:plane.attributes.position.array,
+    uv:plane.attributes.uv.array,index:Array.from(plane.index.array)}
+  if(meteor)pools.meteor=effectPool(scene,{...sprite,name:'meteor'},meteor,{blending:T.AdditiveBlending})
+  pools.flower=effectPool(scene,{...sprite,name:'huazhen_xjj_02_1'},flower,{blending:T.AdditiveBlending,color:0xff8add})
   return pools
 }
 
@@ -73,12 +76,7 @@ export async function qiaoEffects(scene,game){
 
 // The hero viewer has no world target. Keep the fan inside the stage and
 // blend its position with the animated hand at launch and catch.
-export async function previewFan(body,release){
-  const [data,map]=await Promise.all([
-    fetch('assets/xiao-qiao.json').then(r=>r.json()),
-    new T.TextureLoader().loadAsync('assets/blossoming-fan.png')
-  ])
-  const pool=effectPool(body,data.fan,map,{transparent:false,depthWrite:true})
+export function previewFan(body,release,pool){
   const hand=body.getObjectByName('Bip001 Prop1'),point=new T.Vector3()
   return (time,aspect)=>{
     const elapsed=time-fanRelease,progress=elapsed*fanSpeed/(2*shape({id:106},0).reach)
@@ -93,6 +91,5 @@ export async function previewFan(body,release){
       fan.rotation.set(.85,elapsed*22,.2)
       fan.scale.setScalar(Math.min(.68,aspect*.56))
     }
-    pool.finish()
   }
 }

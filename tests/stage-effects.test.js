@@ -6,13 +6,13 @@ import {animate,loadBody,motion} from '../web/models.js'
 import {stageFraming} from '../web/stage-effects.js'
 import {action,mechClips} from '../web/heroes.js'
 
-test('draft camera contains the animated hero throughout the nine skill previews',async t=>{
+test('draft camera contains the animated hero throughout all eighteen skill previews',async t=>{
   t.mock.method(globalThis,'fetch',async url=>({
     ok:true,json:()=>JSON.parse(readFileSync(new URL('../web/'+url,import.meta.url)))
   }))
   t.mock.method(T.TextureLoader.prototype,'loadAsync',async()=>new T.Texture())
   const point=new T.Vector3()
-  for(const id of [109,174,114]){
+  for(const id of [109,174,114,106,118,184]){
     const model=await loadBody(id)
     model.scale.multiplyScalar(id===114?.91:1.12)
     model.rotation.y=-.3

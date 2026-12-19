@@ -1,6 +1,4 @@
 import {stageEffects,stageFraming} from './stage-effects.js'
-import {previewFan} from './qiao-effects.js'
-import {splitFan} from './fan.js'
 import {previewShields} from './arthur-effects.js'
 import {yingFraming} from './ying-motion.js'
 import {restClips,variedPose} from './locomotion.js'
@@ -204,7 +202,7 @@ function draft(library=false){
     let t=(now-played)/1000
     if(preview&&t*preview.rate>=preview.rows.length-1){
       preview=followUps?.shift()||null
-      played=now;t=0
+      if(preview){played=now;t=0}
     }
     // Frame the full axe or mech at the peak of each jump.
     const jump=pick.id===114&&preview&&followUps?.length===0
@@ -247,8 +245,9 @@ function draft(library=false){
       })
     }
     if(pick.id===153)fadeBody(model,1-.64*Math.max(0,Math.min(1,(now-shadowAt)/1500,(4300+shadowAt-now)/500)))
-    model.showSkill?.(preview?skillSlot:null,t,aspect,followUps?.length,camera)
-    model.showFan?.(preview&&preview===model.fanClip?t:-1,aspect)
+    // Clock fields and the storm outlast the casting pose.
+    const lingering=pick.id===118||pick.id===106
+    model.showSkill?.(preview||lingering?skillSlot:null,t,aspect,followUps?.length,camera)
     if(model.shields){
       model.shields.visible=whirl>=0&&whirl<5
       if(model.shields.visible){
@@ -314,7 +313,7 @@ function draft(library=false){
       shadowAt=i===3&&h.id===153?performance.now():Infinity
       if(h.id===166&&model)model.whirlAt=Infinity
       if(i>=3){
-        preview=null;armorAt=Infinity
+        skillSlot=null;preview=null;armorAt=Infinity
         sound('button')
         return
       }
@@ -328,7 +327,6 @@ function draft(library=false){
         followUps=follow.length?follow:null
         leapClip=(h.id===129||h.id===123)&&i===2?clip:null
         skillSlot=i;preview=clip;played=performance.now()
-        if(h.id===106&&model&&i===0)model.fanClip=clip
         if(h.id===166&&model&&i===1)model.whirlAt=played
         legacyPreview=legacy
         if(!suit&&!legacy)armorAt=i!==2?Infinity:h.id===193?played+1000:h.id===537?played+1500:h.id===110?played+430:Infinity
@@ -351,9 +349,6 @@ function draft(library=false){
       lightBody(model,settings.quality)
       scene.add(model)
       stageEffects(body,h.id).then(draw=>{body.showSkill=draw}).catch(console.warn)
-      if(h.id===106){
-        previewFan(body,splitFan(body)).then(draw=>{body.showFan=draw}).catch(console.warn)
-      }
       if(h.id===166){
         body.whirlAt=Infinity
         previewShields(body).then(group=>{body.shields=group}).catch(console.warn)

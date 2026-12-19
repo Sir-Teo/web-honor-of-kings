@@ -15,7 +15,7 @@ async function run(){
       await p.route('**/client.js',async route=>{
         const response=await route.fetch()
         const body=(await response.text())
-          .replace('let t=(now-played)/1000','let t=(now-played)/1000;if(window.freezeFan&&model.fanClip)t=Math.min(.7,t)')
+          .replace('let t=(now-played)/1000','let t=(now-played)/1000;if(window.freezeFan&&skillSlot===0)t=Math.min(.7,t)')
           .replace('renderer.render(scene,camera)','window.previewModel=model;renderer.render(scene,camera)')
         await route.fulfill({response,body})
       })
@@ -27,7 +27,7 @@ async function run(){
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await press('.roster button:has-text("Xiao Qiao")')
-      await p.waitForFunction(()=>window.previewModel?.showFan)
+      await p.waitForFunction(()=>window.previewModel?.showSkill)
       await p.evaluate(()=>window.freezeFan=true)
       await press('.skills button[title="Blossoming Fan"]')
       await p.waitForFunction(()=>previewModel.getObjectByName('sanzi_xjj_01')?.visible)

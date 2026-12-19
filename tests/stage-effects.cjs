@@ -20,7 +20,7 @@ async function main(){
           renderer.render(scene,camera)
           if(model.showSkill){
             const visible=model.children.filter(m=>m.isMesh&&!m.isSkinnedMesh&&m.visible).map(m=>m.name)
-            window.stageState={id:pick.id,slot:preview?skillSlot:null,visible}
+            window.stageState={id:pick.id,slot:preview?skillSlot:null,visible,t}
             window.bounds=()=>{
               const point=model.position.clone(),xs=[],ys=[]
               model.traverse(m=>{
@@ -38,6 +38,9 @@ async function main(){
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       for(const [name,id,frames] of [
+        ['Sun Bin',118,[[.4,'ms_CPgt_yzw_019'],[.45,'helix_ryan_012'],[.75,'sunbin_biao_wjf_001']]],
+        ['Cai Yan',184,[[1.2,'xuanzeyuanhuan_van_06'],[.68,'plane_ryan_008'],[2.3,'other_bo_06']]],
+        ['Xiao Qiao',106,[[.72,'sanzi_xjj_01'],[.86,'other_bo_33'],[1.1,'meteor']]],
         ['Consort Yu',174,[[1.28,'ms_jian_zhuli_001'],[.68,'Circle_a_0006'],[.55,'ms_qiliu_zhuli_001']]],
         ['Daji',109,[[.68,'ms_CPgt_wlt_130'],[.72,'ms_CPgt_wlt_124'],[.57,'ms_CPgt_wlt_124']]],
         ['Liu Shan',114,[[.88,'ms_CPgt_zy_243'],[.63,'ms_CPgt_zy_232'],[1.26,'ms_CPgt_zy_246']]]
@@ -53,11 +56,23 @@ async function main(){
           const bounds=await p.evaluate(()=>window.bounds())
           assert.ok(bounds.every(x=>Math.abs(x)<=1),JSON.stringify({width,id,i,bounds}))
         }
+        if(id===118||id===106){
+          // The ultimate keeps playing after the casting clip ends.
+          await p.evaluate(()=>window.sample=4.1)
+          await p.waitForFunction(name=>stageState.t===4.1&&stageState.slot==null&&stageState.visible.includes(name),
+            id===118?'zhizhen_van_01':'meteor')
+          if(id===118){
+            await p.evaluate(()=>window.sample=5.85)
+            await p.waitForFunction(()=>stageState.visible.includes('other_bo_50_1')&&!stageState.visible.includes('zhizhen_van_01'))
+            await p.evaluate(()=>window.sample=6.2)
+            await p.waitForFunction(()=>!stageState.visible.length)
+          }
+        }
         await press('.skills .passive')
         await p.waitForFunction(()=>stageState.slot==null&&!stageState.visible.length)
       }
       assert.deepEqual(errors,[])
-      console.log(width,height,'All nine skill effects, framing and passive reset passed')
+      console.log(width,height,'All eighteen skill effects, framing and passive reset passed')
       await p.close()
     }
   }finally{await browser.close()}

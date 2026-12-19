@@ -1,14 +1,33 @@
+import {songPools} from './song-effects.js'
+import {timePools} from './time-effects.js'
+import {previewFan,qiaoPools} from './qiao-effects.js'
+import {splitFan} from './fan.js'
 import * as T from './lib/three.module.min.js'
 import {dajiPools} from './daji-effects.js'
 import {mechPools} from './mech-effects.js'
 import {yuPools} from './yu-effects.js'
 
-const loaders={109:dajiPools,114:mechPools,174:yuPools}
+const loaders={106:body=>qiaoPools(body,true),118:timePools,184:songPools,109:dajiPools,114:mechPools,174:yuPools}
 const ramp=x=>Math.max(0,Math.min(1,x))
 const fade=(t,end)=>ramp(t*8)*ramp((end-t)*6)
 
 // Keep the floor in frame as the jump rises or the mech extends its arms.
 export function stageFraming(id,slot,t,aspect,pull,remaining){
+  if(id===184){
+    const zoom=Math.min(.86,aspect*.79)
+    return {zoom,rise:Math.max(.06,1.2*(1/zoom-1)-.06)}
+  }
+  if(id===118||id===106){
+    const base=id===118?Math.min(.9,aspect*.81):Math.min(.92,aspect*.74)
+    const floor=1.3*(1/base-1)
+    if(slot==null||id===106&&slot===0)return {zoom:base,rise:floor}
+    // Interpolate the frustum height to follow the launch and landing.
+    const storm=id===106&&slot===2
+    const peak=storm?.36:slot===2?.58:.68
+    const pull=id===106?(storm?ramp(t*5+.15)*ramp((1.16-t)*2.2):ramp(t*6+.6)*ramp((.55-t)*4)):
+      ramp(t*6)*ramp((slot===0?.93-t:.77-t)*4)
+    return {zoom:1/((1-pull)/base+pull/Math.min(base,peak)),rise:(1-pull)*floor+pull*(storm?2.8:slot===2?1.06:.64)}
+  }
   if(id===114){
     const base=Math.min(.91,aspect*.86)
     if(slot===0&&remaining===3)pull=ramp((.9-t)*4)
@@ -36,6 +55,7 @@ export function stageFraming(id,slot,t,aspect,pull,remaining){
 export async function stageEffects(body,id){
   if(!loaders[id])return
   const pools=await loaders[id](body)
+  const fan=id===106&&previewFan(body,splitFan(body),pools.fan)
   const point=new T.Vector3(),rotation=new T.Quaternion()
   const bone=name=>body.getObjectByName('Bip001 '+name)
   const left=bone('L Hand'),right=bone('R Hand'),bow=bone('Prop2')
@@ -120,9 +140,85 @@ export async function stageEffects(body,id){
       place('rim',0,.2,0,.51,.55*k,-Math.PI/2,-t*6)
     }
   }
+  function clock(slot,t,span){
+    if(slot===1){
+      if(t>=2)return
+      const k=fade(t,2)
+      place('flux',0,.1,0,1.55*span,k,-1.3,4*t)
+      place('helix',0,.17,0,span,.8*k,-Math.PI/2,-5*t)
+      return
+    }
+    const field=slot===2,start=field?.26:.2
+    if(t<start)return
+    const age=t-start-.42,duration=field?5:3
+    if(age<0){
+      const hand=joint(left),p=1+age/.42
+      const x=hand.x*(1-p),y=hand.y*(1-p)+.22*p,z=hand.z*(1-p)+p
+      place(field?'orb':'bomb',x,y,z,field?.51:2.7,ramp(p*5),0,t*9)
+      place('wave',x,y,z,.67,ramp(p*5),-.35,-t*7)
+    }else if(age<duration){
+      const k=fade(age,duration),angle=-2*Math.PI*age/duration
+      const r=span*(field?1.32:.9)
+      place(field?'dial':'timer',0,.24,.28,r/.21,k,-1.29)
+      // Rotate the hands in the plane of the tilted dial.
+      place('minute',0,.27,.28,r/.34,k,-1.29).rotateZ(angle-Math.PI/2)
+      if(field){
+        place('hour',0,.28,.28,r/.34,k,-1.29).rotateZ(angle/12-Math.PI/2)
+        place('rim',0,.24,.28,r/.8,.78*k,-1.29).rotateZ(angle)
+      }
+    }else if(age<duration+.4){
+      const p=(age-duration)/.4
+      place(field?'wave':'pop',0,.3,.28,span*(1+p),1-p,-1.29,t*4)
+    }
+  }
+  function song(slot,t,span){
+    if(slot===1){
+      const age=t-.22
+      if(age<0||age>1.22)return
+      const p=age/1.22,hand=joint(left)
+      const x=hand.x*(1-p)+span*Math.sin(3*Math.PI*p)
+      const y=hand.y*(1-p)+p+.62*Math.abs(Math.sin(3*Math.PI*p))
+      place('sound',x,y,.6+p,.86,fade(age,1.22),1.35,t*3)
+      const pulse=(age%.41)/.41
+      place('impact',x,.35,.6+p,.95*pulse,1-pulse,-1,t*5)
+      return
+    }
+    const k=fade(t,slot===0?3:5),phase=(t*2)%1
+    if(!k)return
+    if(slot===0){
+      place('edge',0,.11,0,2.65*span,k,-1.32,-t)
+      place('hymn',0,.13,0,2.65*span,k,-1.32,t*1.5)
+      place('pulse',0,.16,0,2.35*span*(.4+.6*phase),k*(1-phase),-1.32,-t)
+    }else{
+      place('tune',0,.12,0,2.75*span,k,-1.32,t)
+      place('ward',0,.25,0,4.4*span,k*(1-.45*phase),-1.32,t*3)
+    }
+    place('sound',span*Math.cos(4*t),.9+phase,.7,.62,k*Math.sin(Math.PI*phase),1.35,t)
+  }
+  function storm(slot,t,span){
+    if(slot===1&&t<1.8){
+      if(t<.3){
+        place('warning',0,.13,.65,2*span*(1-t/.3),.9,-1.25,t*4)
+      }else{
+        const age=t-.3,k=fade(age,1.5)
+        const funnel=place('spiral',0,.1,.65,.15*span,.65*k,0,-age*6)
+        funnel.scale.y=.19*Math.sin(Math.PI*age/1.5)
+        place('wind',0,.19,.65,.44*span,k,0,age*6)
+      }
+    }
+    if(slot!==2||t>=6)return
+    place('flower',0,.17,0,2.65*span,.7*fade(t,6),-1.3).rotateZ(t*.4)
+    const n=Math.floor(t*2),p=(t*2)%1,x=span*Math.cos(n*2.4)
+    if(p<.5)place('meteor',x+.36*(1-2*p),.28+2.4*(1-2*p),.7,.58,1,0)
+    else place('flower',x,.22,.7,p,2*(1-p),-1.12,t*3)
+  }
   return (slot,t,aspect,leftClips,camera)=>{
+    if(fan)fan(slot===0?t:-1,aspect)
     if(slot!=null&&t>=0){
       const span=Math.min(1,aspect)
+      if(id===118)clock(slot,t,span)
+      if(id===184)song(slot,t,span)
+      if(id===106)storm(slot,t,span)
       if(id===109)daji(slot,t,span,camera)
       if(id===174)yu(slot,t,span)
       if(id===114)mech(slot,t,leftClips)
