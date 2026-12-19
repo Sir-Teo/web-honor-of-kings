@@ -10,7 +10,27 @@ export function dajiDamage(u,i){
   return [570+65*rank+1.2*magic,285+35*rank+.66*magic,325+80*rank+.75*magic][i]
 }
 
-export function castDaji(g,u,i,{start,v,target,nearby,hit}){
+export function heartTargets(g,u,i){
+  return g.enemies(u,shape(u.hero,i).reach).filter(e=>
+    e.kind!=='base'&&e.kind!=='tower'&&!(e.invulnerable>g.time)&&!g.concealed(e,u.team))
+}
+
+export function charmTarget(g,u,aim,locked){
+  const candidates=heartTargets(g,u,1)
+  if(locked)return candidates.includes(locked)?locked:null
+  const reach=shape(u.hero,1).reach
+  const distance=aim?Math.min(reach,aim.distance??(aim.fraction??1)*reach):0
+  const x=u.x+(aim?.x||0)*distance,y=u.y+(aim?.y||0)*distance
+  let best,nearest=Infinity
+  for(const e of candidates){
+    if(best?.hero&&!e.hero)continue
+    const d=Math.hypot(e.x-x,e.y-y)
+    if(d<nearest||e.hero&&!best?.hero){best=e;nearest=d}
+  }
+  return best
+}
+
+export function castDaji(g,u,i,{start,v,target,hit}){
   const power=dajiDamage(u,i),reduction=reductionPerStack(u)
   const struck=new Set()
   function impact(e){
@@ -33,7 +53,7 @@ export function castDaji(g,u,i,{start,v,target,nearby,hit}){
     if(e)g.dajiShots.push({u,i,x:u.x,y:u.y,target:e,life:e.life,impact})
   }
   if(i===1)launch(target)
-  else for(let n=0;n<5;n++)g.later(u,n*.12,()=>launch(g.sample(nearby())))
+  else for(let n=0;n<5;n++)g.later(u,n*.12,()=>launch(g.sample(heartTargets(g,u,2))))
 }
 
 function advance(g,s,dt){

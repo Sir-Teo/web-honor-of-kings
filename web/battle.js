@@ -645,6 +645,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     allies.sync()
     view.positionCamera(elapsed,keyboard?mouseAim:null,settings.followSkills&&!dragTarget&&(!keyboard||!!mouseAim))
     if(keyboard)g.input.preview=cursor()||p.face
+    g.input.previewPortrait=dragTarget
     if(dragTarget)g.input.preview=g.portraitAim(dragTarget)
     portraits.update(aimOwner!=null,dragTarget)
     // Render the map at the picker resolution only while it is expanded.

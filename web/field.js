@@ -1,3 +1,4 @@
+import {charmTarget,heartTargets} from './daji.js'
 import {songEffects} from './song-effects.js'
 import {earwormTarget,tuneTarget} from './cai-yan.js'
 import {timeEffects} from './time-effects.js'
@@ -1288,6 +1289,15 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       }
       if(player.hero.id===166&&spec===shape(player.hero,0)&&chargeInRange(game,player))
         spec={kind:'self',reach:chargeReach}
+      if(player.hero.id===109){
+        if(spec===shape(player.hero,1)){
+          const chosen=game.input.previewPortrait||(lock?.hero?lock:null)
+          const target=charmTarget(game,player,aim===player.face?null:aim,chosen)
+          if(target)ring(...screen(target),1.8*s,'#ffda72',3)
+        }else if(spec===shape(player.hero,2)){
+          for(const e of heartTargets(game,player,2))ring(...screen(e),1.5*s,'#ff98d0',2)
+        }
+      }
       if(player.hero.id===184){
         if(spec===shape(player.hero,1)){
           const first=earwormTarget(game,player,aim)

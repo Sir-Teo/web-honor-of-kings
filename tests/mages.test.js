@@ -296,3 +296,39 @@ test('Angela bots lead with Chaos Cinders and turn a channel only toward visible
   g.tick(.1)
   assert.deepEqual(p.face,heading)
 })
+
+test('Strike a Pose follows cursor distance or drag strength, keeping quick tap and portrait priority',()=>{
+  for(const [aim,lock,far] of [
+    [null,false,false],
+    [{x:1,y:0,distance:10},false,true],
+    [{x:1,y:0,fraction:.95},false,true],
+    [{x:1,y:0,fraction:.95},true,false]
+  ]){
+    const {g,p,e}=duel(109),other=g.heroes[6]
+    Object.assign(other,{x:60,y:50,revealed:10})
+    g.add(1,'minion',{x:50.1,y:50},1000,0,1)
+    if(lock)assert.ok(g.lockHero(e))
+    assert.ok(g.cast(p,1,aim))
+    assert.equal(g.dajiShots[0].target,far?other:e)
+  }
+})
+
+test('Daji skips untargetable enemies at cast time and between Heartbreaker launches',()=>{
+  const {g,p,e}=duel(109)
+  g.bot=g.defend=()=>{}
+  e.invulnerable=3
+  const mana=p.mana
+  assert.equal(g.cast(p,1),false)
+  assert.equal(g.cast(p,2),false)
+  assert.equal(p.mana,mana)
+  e.invulnerable=0
+  assert.ok(g.cast(p,2))
+  g.tick(.02)
+  assert.equal(g.dajiShots.length,1)
+  e.invulnerable=5
+  g.tick(.12)
+  assert.equal(g.dajiShots.length,1)
+  g.tick(.5)
+  assert.equal(e.hp,e.max)
+  assert.equal(e.stacksMagic,undefined)
+})

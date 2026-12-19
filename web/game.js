@@ -28,7 +28,7 @@ import {castGao,advanceGao,shadowCooldown} from './gao.js'
 import {advanceMech,castMech,mechSpeed,slamMech} from './liu-shan.js'
 import {advanceHammer,hammerSlow,hammerImpact,updateEarth,spinSpeed} from './wuyan.js'
 import {advanceFan,castQiao} from './xiao-qiao.js'
-import {advanceDaji,castDaji,captivatePenalty} from './daji.js'
+import {advanceDaji,castDaji,captivatePenalty,charmTarget,heartTargets} from './daji.js'
 import {covered,engageCrystal,repairCrystal,siege} from './structures.js'
 import {contribute,awardDefeat,support,disable} from './rewards.js'
 import {castSong,triggerHymn,hymnSpeed,advanceNotes,supportTeam} from './cai-yan.js'
@@ -993,10 +993,9 @@ export class Match{
     else if(id===166&&i===2)target=excaliburTarget(this,u,aim)
     else if(id===169&&i===2)target=this.enemies(u,30).filter(e=>e.hero&&!this.concealed(e,u.team))
       .sort((a,b)=>dist(a,u)-dist(b,u))[0]
-    else if(id===109&&i){
-      const priority=e=>(e.hero?-12:0)+dist(u,e)
-      target=nearby().sort((a,b)=>priority(a)-priority(b))[0]
-    }else target=this.target(u,16)
+    else if(id===109&&i===1)target=charmTarget(this,u,aim)
+    else if(id===109&&i===2)target=heartTargets(this,u,i)[0]
+    else target=this.target(u,16)
     if((id===166||id===174||id===129)&&i===2){
       if(!target){
         if(u===this.player)this.notice(id===129?'No enemy in range':'No enemy hero in range')
@@ -1088,7 +1087,7 @@ export class Match{
         castMech(this,u,i,v)
         break
       case 109:
-        castDaji(this,u,i,{start,v,target,nearby,hit})
+        castDaji(this,u,i,{start,v,target,hit})
         break
       case 106:
         castQiao(this,u,i,{v,range,shift,hit,nearby})
