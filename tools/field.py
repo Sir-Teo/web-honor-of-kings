@@ -1,3 +1,4 @@
+from target_rings import export_target_rings
 from spawn import export_spawn
 from control_surfaces import export_control_surfaces
 from map_units import export_map_units
@@ -53,6 +54,7 @@ def export_field():
     export_combat_text()
     export_recall()
     export_spawn()
+    export_target_rings()
     export_smite()
     export_flash()
     export_healing()

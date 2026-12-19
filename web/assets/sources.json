@@ -10621,5 +10621,239 @@
     "key": "4e21b4725c078c15",
     "sha256": "ece3b58c502f17e5d36b02111ad858ad7f4339634aba9afb94201a5de7cdaaac",
     "match": "visual"
+  },
+  "target/Character/normal/Mesh": {
+    "key": "eccaed183e1f4795",
+    "sha256": "e40fda0fb1e1e14b21a7ac651dafe602df950fd79d9170b6c6be6040efe113eb"
+  },
+  "target/Character/normal/Material": {
+    "key": "87c7d99b3569effb",
+    "sha256": "7b0d45b833691e919bad2cf01dd0908ac53ebd5427ca8874d27c7ee438def0bd"
+  },
+  "target/Character/normal/Texture2D": {
+    "key": "29438f62db9d4934",
+    "sha256": "bfcfa9fde0ad074a4d16f69497449667bd4b19283bfc04b799645167b7c4044a"
+  },
+  "target/Character/normal/prefab": {
+    "key": "45aee0e2b7825c24",
+    "sha256": "b0ed1e5fcb15154d382b50e44109efdbafa531e33c8ea6f49f85154a85e6f715"
+  },
+  "target/Character/precise/Mesh": {
+    "key": "eccaed183e1f4795",
+    "sha256": "e40fda0fb1e1e14b21a7ac651dafe602df950fd79d9170b6c6be6040efe113eb"
+  },
+  "target/Character/precise/Material": {
+    "key": "b74a3fba05534b8e",
+    "sha256": "a2dcdeb249d5de9b0b5a758b13114cd3c2402abc85a66d985919f39ae433b2ef"
+  },
+  "target/Character/precise/Texture2D": {
+    "key": "d9dcff8e2b8b9f28",
+    "sha256": "84a718d736c348619aa98d21622c42293f5802bdae8aa48c5bf9bf96a7b6ede8"
+  },
+  "target/Character/precise/prefab": {
+    "key": "1b3ceb526935de66",
+    "sha256": "9a1fd5a66e4ecc2e5b65f7ca7eca6338effc3f619a5ed69acb17092eb00963f3"
+  },
+  "target/Minion/normal/Mesh": {
+    "key": "eccaed183e1f4795",
+    "sha256": "e40fda0fb1e1e14b21a7ac651dafe602df950fd79d9170b6c6be6040efe113eb"
+  },
+  "target/Minion/normal/Material": {
+    "key": "5455626346b12087",
+    "sha256": "c363946483c422e84e51226bdeb9cff1b1589834ae0cdb07c20c8ecd8f7f9898"
+  },
+  "target/Minion/normal/Texture2D": {
+    "key": "e15b414f9398338a",
+    "sha256": "d7701abbaa468ea67c4fc626d21ff43d83dd9e97c6162daadc4eeebe45722b81"
+  },
+  "target/Minion/normal/prefab": {
+    "key": "f7b0ca8c4546ef83",
+    "sha256": "53ba71cb1d3c5c8ce2ec5c9bbbd8ff6b86b2e55743f805298b62fb783d6b1a11"
+  },
+  "target/Minion/precise/Mesh": {
+    "key": "eccaed183e1f4795",
+    "sha256": "e40fda0fb1e1e14b21a7ac651dafe602df950fd79d9170b6c6be6040efe113eb"
+  },
+  "target/Minion/precise/Material": {
+    "key": "e3fe3914d1c43723",
+    "sha256": "47b62b998387a8f693fcea3a6253fef79fa1676e5185b911f2b61ba7746bec72"
+  },
+  "target/Minion/precise/Texture2D": {
+    "key": "da182cb148a69afc",
+    "sha256": "c3fd77753fbeb3a9bfcd999c8f91cf224326b683126f7e6b46c438416810baab"
+  },
+  "target/Minion/precise/prefab": {
+    "key": "9118175ba304cb0a",
+    "sha256": "6a9ee41a231c1055e1956176188b642bc691604250e63858913603ea44bae6cf"
+  },
+  "target/Orchin/normal/Mesh": {
+    "key": "eccaed183e1f4795",
+    "sha256": "e40fda0fb1e1e14b21a7ac651dafe602df950fd79d9170b6c6be6040efe113eb"
+  },
+  "target/Orchin/normal/Material": {
+    "key": "09e7ee707b590aee",
+    "sha256": "282c8c2e950faf81b6e05f1b2b392fadbd6d1e10d806fa0c130f25d9aef203b7"
+  },
+  "target/Orchin/normal/Texture2D": {
+    "key": "e15b414f9398338a",
+    "sha256": "d7701abbaa468ea67c4fc626d21ff43d83dd9e97c6162daadc4eeebe45722b81"
+  },
+  "target/Orchin/normal/prefab": {
+    "key": "cb09a5aeb9578bbc",
+    "sha256": "1ccacf8a7cfc0cda972165791408f15cdb4cf135184b60436317cb97ac9e1ee7"
+  },
+  "target/Orchin/precise/Mesh": {
+    "key": "eccaed183e1f4795",
+    "sha256": "e40fda0fb1e1e14b21a7ac651dafe602df950fd79d9170b6c6be6040efe113eb"
+  },
+  "target/Orchin/precise/Material": {
+    "key": "819c0fda33f59a57",
+    "sha256": "631f738df88ad2d102b412d0299c66d56e21b7597046d7b4911d745049c93c35"
+  },
+  "target/Orchin/precise/Texture2D": {
+    "key": "da182cb148a69afc",
+    "sha256": "c3fd77753fbeb3a9bfcd999c8f91cf224326b683126f7e6b46c438416810baab"
+  },
+  "target/Orchin/precise/prefab": {
+    "key": "f693a433e41b6f1e",
+    "sha256": "0b25f5ab330e344e75ad68ceb96146aac73049cd25377c03186ca7eaeb75d2d6"
+  },
+  "target/Buff/normal/Mesh": {
+    "key": "eccaed183e1f4795",
+    "sha256": "e40fda0fb1e1e14b21a7ac651dafe602df950fd79d9170b6c6be6040efe113eb"
+  },
+  "target/Buff/normal/Material": {
+    "key": "2c472b2bfe2d6e66",
+    "sha256": "3ef973f12a1750b85ffad05e4307015b4df7257e46456774da5c241ab3649ca6"
+  },
+  "target/Buff/normal/Texture2D": {
+    "key": "27d9231c95e9df96",
+    "sha256": "c743b44a76c7dc146b75e124695c08c753602d0913c5d03a60ccdd18c0deccd5"
+  },
+  "target/Buff/normal/prefab": {
+    "key": "86c2904dd4cf824c",
+    "sha256": "27e13462ab55bb681752d19adf805c290b33e562df6e3e53a433e9e5f504789f"
+  },
+  "target/Buff/precise/Mesh": {
+    "key": "eccaed183e1f4795",
+    "sha256": "e40fda0fb1e1e14b21a7ac651dafe602df950fd79d9170b6c6be6040efe113eb"
+  },
+  "target/Buff/precise/Material": {
+    "key": "52ca1cc980157221",
+    "sha256": "d6388c99865bb1cb1aa4dcefaf177e4c1b62d38975e00aa631c25150f0ffca5b"
+  },
+  "target/Buff/precise/Texture2D": {
+    "key": "23bf23ac916a57f9",
+    "sha256": "6551e8398c09987e60dc2112db53c6410891548d866f1b8a0a9418034c28cf33"
+  },
+  "target/Buff/precise/prefab": {
+    "key": "b9f3350d4bdf3820",
+    "sha256": "665ff269f28d0adfcf510b276ec2f4435dab97080dcc2005644e7a548203c865"
+  },
+  "target/Boss/normal/Mesh": {
+    "key": "eccaed183e1f4795",
+    "sha256": "e40fda0fb1e1e14b21a7ac651dafe602df950fd79d9170b6c6be6040efe113eb"
+  },
+  "target/Boss/normal/Material": {
+    "key": "dd15e46aaf51301c",
+    "sha256": "ea77996c6e83cb85c28d8cae3b525a59f7b54cefc0892f2d132a54826360470d"
+  },
+  "target/Boss/normal/Texture2D": {
+    "key": "92fa8592409e1698",
+    "sha256": "efc3ae8f1be3360172463a747d4afc9a91c78dd326da439d19851a66c16f41d4"
+  },
+  "target/Boss/normal/prefab": {
+    "key": "02d9d01850704f04",
+    "sha256": "1355f0decf7a608f75640a5bec0d4627e80f6b2958627fad6a6c1f8641e10790"
+  },
+  "target/Boss/precise/Mesh": {
+    "key": "eccaed183e1f4795",
+    "sha256": "e40fda0fb1e1e14b21a7ac651dafe602df950fd79d9170b6c6be6040efe113eb"
+  },
+  "target/Boss/precise/Material": {
+    "key": "93d23611e1f37c9b",
+    "sha256": "0a4d8d2b1db1c86f89def94fe64115cc3874f9701affdfb6cf43d7225f2b5db1"
+  },
+  "target/Boss/precise/Texture2D": {
+    "key": "b7dfe9c885a8c25a",
+    "sha256": "8791b707a9c054d2ee146b0126ce0feb9cf4cc9ae02c8dcf27b519712593a2f2"
+  },
+  "target/Boss/precise/prefab": {
+    "key": "c01ef146d2f9d160",
+    "sha256": "73fa20094f2f0ce7d5a0c4e82f8280908affed9af52497f5cee6001704d7db3e"
+  },
+  "target/Tower/normal/Mesh": {
+    "key": "eccaed183e1f4795",
+    "sha256": "e40fda0fb1e1e14b21a7ac651dafe602df950fd79d9170b6c6be6040efe113eb"
+  },
+  "target/Tower/normal/Material": {
+    "key": "1229e93a804bbbfc",
+    "sha256": "d602350b60f25e2459482dd5cd28f475025d81e43822c902838391bf2fcd35a0"
+  },
+  "target/Tower/normal/Texture2D": {
+    "key": "2418866cb65ac0b5",
+    "sha256": "447f607349874d1fe1fe05403f175e8962a631414585ea768be64b1427f1bd50"
+  },
+  "target/Tower/normal/prefab": {
+    "key": "6e858b68bc087f79",
+    "sha256": "fec7722ca3a4500e4b90bfe53cc8efedb79109fd071d96453583845b97d7aafe"
+  },
+  "target/Tower/precise/Mesh": {
+    "key": "eccaed183e1f4795",
+    "sha256": "e40fda0fb1e1e14b21a7ac651dafe602df950fd79d9170b6c6be6040efe113eb"
+  },
+  "target/Tower/precise/Material": {
+    "key": "f558506c8732f052",
+    "sha256": "5c966a1a684bca5e4c078be522e9893dda16931de7285b447bf2452100ed41b9"
+  },
+  "target/Tower/precise/Texture2D": {
+    "key": "feb98e9dacd84ee0",
+    "sha256": "61352ce3dbb90a7eabe6748577d8e56159857e1bfb78543acd30b9268a75c616"
+  },
+  "target/Tower/precise/prefab": {
+    "key": "8f0bb2fd3d1c9137",
+    "sha256": "013eb0c3f0753f5004fd4440bf5f41a904845cc0148e9bb2f0cea711edf9a143"
+  },
+  "target/ShuiJing/normal/Mesh": {
+    "key": "eccaed183e1f4795",
+    "sha256": "e40fda0fb1e1e14b21a7ac651dafe602df950fd79d9170b6c6be6040efe113eb"
+  },
+  "target/ShuiJing/normal/Material": {
+    "key": "4630c0191486ab77",
+    "sha256": "21ee3f830e40985e33f1ee8810c3f1182df8e9f5dc179e5a391ecbf5f7bc8dd9"
+  },
+  "target/ShuiJing/normal/Texture2D": {
+    "key": "b53db96ac7c61964",
+    "sha256": "8bef73402dad450cacf5a4fa2a64d50b6d97f782bd73198ca3373bba0e961706"
+  },
+  "target/ShuiJing/normal/prefab": {
+    "key": "33e84b99814eba10",
+    "sha256": "77df9ba1d2e4a98f846435dcb10c07d3cd766523522c2aec2d6f90e89eaf924d"
+  },
+  "target/ShuiJing/precise/Mesh": {
+    "key": "eccaed183e1f4795",
+    "sha256": "e40fda0fb1e1e14b21a7ac651dafe602df950fd79d9170b6c6be6040efe113eb"
+  },
+  "target/ShuiJing/precise/Material": {
+    "key": "15cf30e467db027c",
+    "sha256": "4e5dd2ffb3a90cdb0ea096d1dd24d399adfb01b2c59e36ec1890dd73a1f55ea5"
+  },
+  "target/ShuiJing/precise/Texture2D": {
+    "key": "0d4de00f3f0d2d5b",
+    "sha256": "411d27617c50ec3dc98ff7a7fbd61f42d01e747bdac3603eba3f88ade186b234"
+  },
+  "target/ShuiJing/precise/prefab": {
+    "key": "fe719ddcacafe4ac",
+    "sha256": "4325b9f4021bc5790bda6feb038562116f5cbef5843cb4aba5cd4fc65be2503b"
+  },
+  "target-normal.png": {
+    "key": "87ccaf3e75cda771",
+    "sha256": "ac98cb1a1734e24cf3eff6a549d4b901672790eeeb07d1a2a3f14ce7643b97b9",
+    "match": "visual"
+  },
+  "target-precise.png": {
+    "key": "deed19514c90a7d8",
+    "sha256": "22b5367e340b1eaff04c13f851ab06e208f4f779aae1849a62051153618bb101",
+    "match": "visual"
   }
 }
