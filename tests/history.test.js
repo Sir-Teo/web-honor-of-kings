@@ -251,3 +251,18 @@ test('reuse teams restores lane swaps even after a substitute puts a swapped bot
     assert.equal(new Set(draft.flat().map(h=>h.id)).size,10)
   }
 })
+
+test('reuse lets default spells follow a lane swap and keeps explicit spells on heroes',()=>{
+  const pick=heroes[0],enemy=matchTeams(pick,heroes)[1]
+  const mid=enemy.find(h=>h.lane==='Mid Lane')
+  for(const fixed of [false,true]){
+    const g=new Match(pick,{},null,heroes,fixed?{[mid.id]:'flash'}:{})
+    g.winner=1
+    const {assignment,pool,botSpells}=draftFromReport(restoreReport(snapshot(g)))
+    const swapped=swapBotLanes(assignment,pool,1,'Mid Lane','Jungle')
+    const next=new Match(assignment,{},null,swapped,botSpells)
+    const spell=lane=>next.heroes.find(u=>u.team===1&&u.hero.lane===lane).common
+    assert.equal(spell('Jungle'),fixed?'flash':'smite')
+    assert.equal(spell('Mid Lane'),'flash')
+  }
+})

@@ -1,6 +1,6 @@
 import {earned} from './proficiency.js'
 import {difficulty} from './difficulty.js'
-import {commonSkills} from './common.js'
+import {commonSkills,recommended} from './common.js'
 import {arcana,count} from './arcana.js'
 import {assigned} from './lanes.js'
 import {sampleEconomy} from './economy.js'
@@ -25,7 +25,7 @@ export function snapshot(g,finished=Date.now()){
       hero:u.hero.id,lane:u.hero.lane,team:u.team,level:u.level,bag:u.bag.map(i=>items[i].id),
       buildLog:u.buildLog?.map(({at,action,item,gold,used,bag})=>
         [at,action,items[item].id,gold,used.map(i=>items[i].id),bag.map(i=>items[i].id)]),
-      value:wealth(u),common:u.common,ranks:u.ranks.slice(),arcana:u.arcana?.slice(),
+      value:wealth(u),common:u.common,fixedSpell:u.fixedSpell,ranks:u.ranks.slice(),arcana:u.arcana?.slice(),
       damageTo:Object.entries(u.damageTo).map(([id,split])=>[Number(id),...split]),
       kills:u.kills,deaths:u.deaths,assists:u.assists,
       damage:u.damage,taken:u.taken,healing:u.healing,structureDamage:u.structureDamage
@@ -111,6 +111,7 @@ function details(h,end){
       return {at,action,item:itemIndex(id),gold,used:slots(used),bag:slots(bag)}
     })
   }
+  if(h.fixedSpell===true)info.fixedSpell=true
   if(typeof h.common==='string'&&Object.hasOwn(commonSkills,h.common))info.common=h.common
   if(Array.isArray(h.ranks)&&h.ranks.length===3&&h.ranks.every((n,i)=>
     Number.isInteger(n)&&n>=0&&n<=(i===2?3:6)))info.ranks=h.ranks.slice()
@@ -192,7 +193,7 @@ export function draftFromReport(report){
     const slot=teams[team][i%5]
     return team===Math.floor(i/5)&&slot?.id===hero.id&&slot.lane===hero.lane
   }))return null
-  const botSpells=Object.fromEntries(bots.filter(u=>u.common).map(u=>[u.hero.id,u.common]))
+  const botSpells=Object.fromEntries(bots.filter(u=>u.common&&(u.fixedSpell||u.common!==recommended(u.hero))).map(u=>[u.hero.id,u.common]))
   return {pick,assignment,pool,botSpells,difficulty:report.difficulty}
 }
 
