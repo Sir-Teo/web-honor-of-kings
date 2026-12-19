@@ -6,6 +6,8 @@ import {contacts} from '../web/lian-po.js'
 
 function setup(){
   const g=new Match(heroes.find(h=>h.id===105)),u=g.player,e=g.heroes[5]
+  // Keep the dash corridor outside tower protection for base damage checks.
+  g.defenses.find(d=>d.team===1&&d.lane===1&&d.tier===3).hp=0
   g.bot=()=>{};g.wave=Infinity;g.defend=()=>{}
   Object.assign(u,{x:50,y:50,ranks:[1,1,1]})
   Object.assign(e,{x:52,y:50,max:5000,hp:5000,shield:0,hero:heroes[1]})

@@ -7,6 +7,8 @@ import {markedSpeed} from '../web/arthur.js'
 
 function setup(){
   const g=new Match(heroes[0]),u=g.player,v=g.heroes[5]
+  // Keep the dash corridor outside tower protection for base damage checks.
+  g.defenses.find(d=>d.team===1&&d.lane===1&&d.tier===3).hp=0
   g.wave=Infinity;g.bot=()=>{};g.defend=()=>{}
   Object.assign(u,{x:50,y:50,ranks:[1,1,1]})
   Object.assign(v,{x:56,y:50,hp:5000,max:5000,shield:0,hero:heroes[1]})

@@ -12,6 +12,8 @@ import {particleFrame} from '../web/particle-frame.js'
 
 function scene(){
   const g=new Match(heroes.find(h=>h.id===117)),u=g.player,e=g.heroes[5]
+  // Keep the dash corridor outside tower protection for base damage checks.
+  g.defenses.find(d=>d.team===1&&d.lane===1&&d.tier===3).hp=0
   g.wave=Infinity;g.bot=g.defend=()=>{};g.sample=()=>false
   Object.assign(u,{x:50,y:50,ranks:[6,6,3],level:15,bonus:{health:500,attack:100}})
   Object.assign(e,{x:52,y:50,hp:18000,max:18000})

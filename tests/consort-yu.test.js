@@ -6,6 +6,8 @@ import {yuSpeed} from '../web/traits.js'
 
 function setup(){
   const g=new Match(heroes.find(h=>h.id===174)),u=g.player,v=g.heroes[5]
+  // Keep the dash corridor outside tower protection for base damage checks.
+  g.defenses.find(d=>d.team===1&&d.lane===1&&d.tier===3).hp=0
   g.wave=Infinity;g.bot=()=>{};g.defend=()=>{}
   Object.assign(u,{x:50,y:50,ranks:[1,1,1]})
   Object.assign(v,{x:58,y:50,hero:heroes[1],max:9000,hp:9000,shield:0})

@@ -278,3 +278,54 @@ test('Objectives only offers exposed structures and observes the team signal coo
   g.winner=1
   assert.equal(structureReport(g),'')
 })
+
+test('tower dives scale with living attackers and switch rates at 4 and 10 minutes',async()=>{
+  const {towerPenalty,towerDivers}=await import('../web/structures.js')
+  const {g,p,tower}=push()
+  const [friend,dead]=g.heroes.slice(1)
+  Object.assign(friend,{x:tower.x-tower.range,y:tower.y})
+  Object.assign(dead,{x:tower.x,y:tower.y,hp:0})
+  const enemy=g.heroes[5]
+  Object.assign(enemy,{x:tower.x,y:tower.y,hero:heroes[1],shield:0,max:5000,hp:5000})
+  assert.equal(towerDivers(g,tower),2)
+  assert.equal(towerPenalty(g,enemy),0)
+  for(const [time,expected] of [[239.99,285],[240,354],[599.99,354],[600,380]]){
+    g.time=time
+    for(const [v,magic] of [[enemy,false],[enemy,true],[tower,false]]){
+      v.hp=v.max
+      g.hurt(p,v,400,magic)
+      assert.equal(v.hp,v.max-expected)
+    }
+  }
+  g.time=2
+  friend.x-=.01
+  assert.equal(towerPenalty(g,p),.25)
+  for(const h of g.heroes.filter(h=>!h.team))Object.assign(h,{x:p.x,y:p.y,hp:h.max})
+  assert.equal(towerPenalty(g,p),.4)
+  g.time=240
+  assert.equal(towerPenalty(g,p),.16)
+  tower.hp=0
+  assert.equal(towerPenalty(g,p),0)
+})
+
+test('the strongest tower penalty wins at an overlap and does not stack or reduce true damage',async()=>{
+  const {towerPenalty}=await import('../web/structures.js')
+  const {g,p,tower}=push()
+  const other=g.defenses.find(d=>d.team===tower.team&&d.lane===tower.lane&&d.tier===2)
+  Object.assign(p,{x:(tower.x+other.x)/2,y:(tower.y+other.y)/2})
+  Object.assign(g.heroes[1],{x:other.x,y:other.y})
+  assert.equal(towerPenalty(g,p,tower),.25)
+  assert.equal(towerPenalty(g,p,other),.2875)
+  assert.equal(towerPenalty(g,p),.2875)
+  const foe=g.heroes[5]
+  Object.assign(foe,{x:p.x,y:p.y,hero:heroes[1],shield:0,max:5000,hp:5000})
+  g.hurt(p,foe,400)
+  assert.equal(foe.hp,4715)
+  g.hurt(p,foe,400,false,true)
+  assert.equal(foe.hp,4315)
+  p.x=50;p.y=50
+  g.hurt(p,foe,400)
+  assert.equal(foe.hp,3915)
+  Object.assign(p,{x:g.bases[1].x,y:g.bases[1].y})
+  assert.equal(towerPenalty(g,p),0)
+})

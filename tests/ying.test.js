@@ -7,6 +7,8 @@ const v={x:1,y:0}
 function duel(){
   const sounds=[]
   const g=new Match(heroes.find(h=>h.id===538),{},k=>sounds.push(k))
+  // Keep the dash corridor outside tower protection for base damage checks.
+  g.defenses.find(d=>d.team===1&&d.lane===1&&d.tier===3).hp=0
   g.bot=()=>{};g.wave=Infinity
   const p=g.player,e=g.heroes[5]
   Object.assign(p,{x:50,y:50,hp:2000,ranks:[1,1,1]})

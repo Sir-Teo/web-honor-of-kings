@@ -60,6 +60,16 @@ async function run(){
       await p.waitForFunction(()=>game.defenses.some(d=>d.focus===game.player)&&game.shots.some(s=>s.v===game.player))
       await p.waitForFunction(()=>window.incoming&&window.warning)
       await p.waitForFunction(()=>window.bl_icon_organ_enemy&&window.Battle_Defense_Shield_Scale_Red)
+      assert.equal(await p.textContent('.towerPenalty'),'Damage dealt −25%')
+      await p.evaluate(()=>{
+        const d=game.defenses.find(d=>d.focus===game.player)
+        Object.assign(game.heroes[1],{x:d.x,y:d.y})
+      })
+      await p.waitForFunction(()=>document.querySelector('.towerPenalty')?.textContent.includes('28.75%'))
+      await press('#pause')
+      await press('.pauseMenu nav button:nth-child(2)')
+      assert.match(await p.innerText('.pauseMenu dl'),/−28.75% damage dealt/)
+      await press('#resume')
       if(process.env.CAPTURE)await p.screenshot({path:'.work/siege'+width+'.jpg'})
       await p.evaluate(()=>{
         const d=game.defenses.find(d=>d.focus===game.player)
@@ -68,6 +78,7 @@ async function run(){
         window.incoming=window.warning=null
       })
       await p.waitForFunction(()=>window.incoming)
+      await p.waitForSelector('.towerPenalty',{state:'detached'})
       assert.equal(await p.evaluate(()=>window.warning),null)
       await p.evaluate(()=>{game.player.x=window.startX;window.freeze=false})
       await p.waitForFunction(()=>window.warning&&window.charged&&window.impacted)
@@ -96,6 +107,7 @@ async function run(){
       await press('[data-panel="2"]')
       const table=p.locator('.structure-report')
       await table.scrollIntoViewIfNeeded()
+      assert.match(await table.innerText(),/2 in range · −28.75% damage/)
       assert.match(await table.innerText(),/50% \/ 100% \/ 100%/)
       assert.match(await table.innerText(),/\+55 HP\/s/)
       assert.ok(await table.evaluate(e=>e.getBoundingClientRect().right<=innerWidth&&e.scrollWidth<=e.clientWidth+1))

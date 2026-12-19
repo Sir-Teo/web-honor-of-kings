@@ -44,7 +44,7 @@ import {advanceMech,castMech,mechSpeed,slamMech} from './liu-shan.js'
 import {advanceHammer,hammerSlow,hammerImpact,updateEarth,spinSpeed,clearQuake} from './wuyan.js'
 import {advanceFan,castQiao} from './xiao-qiao.js'
 import {advanceDaji,castDaji,charmTarget,heartTargets} from './daji.js'
-import {acePush,shotMultiplier,covered,unsupportedDamage,plateWindow,engageCrystal,repairCrystal,siege} from './structures.js'
+import {acePush,shotMultiplier,covered,unsupportedDamage,plateWindow,engageCrystal,repairCrystal,siege,towerPenalty} from './structures.js'
 import {contribute,awardDefeat,support,disable} from './rewards.js'
 import {castSong,triggerHymn,hymnSpeed,advanceNotes,supportTeam} from './cai-yan.js'
 import {castTime,advanceTimeShots,timeSpeed} from './sun-bin.js'
@@ -540,7 +540,7 @@ export class Match{
         this.effect('ring',v,v,'#96e7ff',.7,3)
       }
       if(!covered(this,v))damage*=unsupportedDamage
-      if(u.hero&&v.kind==='tower'&&dist(u,v)<=v.range)damage*=this.time<plateWindow?.75:this.time<600?.9:.95
+      if(v.kind==='tower')damage*=1-towerPenalty(this,u,v)
       if(v.shield){
         const block=Math.min(v.shield,damage)
         v.shield-=block;damage-=block
@@ -549,6 +549,7 @@ export class Match{
       }
     }
     if(v.hero&&u.hero&&alive(u)){
+      if(!pure&&u.team!==v.team)damage*=1-towerPenalty(this,u)
       for(const d of this.defenses)if(d.team===v.team&&alive(d)&&dist(d,v)<=d.range&&dist(d,u)<=d.range&&!d.focus?.hero){
         d.focus=u;d.chain=0
       }

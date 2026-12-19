@@ -11,6 +11,35 @@ export function repairCrystal(c,t,dt){
 }
 export const unsupportedDamage=.45
 export const plateWindow=240
+
+export function protectionRate(time,count){
+  if(count<1)return 0
+  if(time>=600)return .05
+  return time<plateWindow ? .25+.0375*(count-1) : .10+.015*(count-1)
+}
+export const protectionPercent=rate=>Math.round(rate*10000)/100+'%'
+
+function underTower(d,u){
+  if(!u.hp||!d.hp||d.team===u.team||d.kind!=='tower')return false
+  const x=d.x-u.x,y=d.y-u.y
+  return x*x+y*y<=d.range*d.range
+}
+
+// Count each team member once per tower. At a junction, two adjacent
+// ranges can cover the same attacker. Only the stronger effect applies.
+export function towerDivers(g,d){
+  let count=0
+  for(const h of g.heroes)if(underTower(d,h))count++
+  return count
+}
+export function towerPenalty(g,u,target){
+  if(!u.hero||!u.hp)return 0
+  if(target)return underTower(target,u)?protectionRate(g.time,towerDivers(g,target)):0
+  let count=0
+  for(const d of g.defenses)if(underTower(d,u))count=Math.max(count,towerDivers(g,d))
+  return protectionRate(g.time,count)
+}
+
 export function plateThresholds(d,t){
   return d.hp&&d.tier===3&&t<plateWindow?Math.max(0,3-d.plates):0
 }

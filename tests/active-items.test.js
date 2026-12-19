@@ -13,6 +13,8 @@ import {weaponDamage,weaponRoll,weaponHit} from '../web/weapons.js'
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} vs ${b}`)
 function setup(id,hero=109){
   const g=new Match(heroes.find(h=>h.id===hero))
+  // Keep the dash corridor outside tower protection for base damage checks.
+  g.defenses.find(d=>d.team===1&&d.lane===1&&d.tier===3).hp=0
   const p=g.player,[a,b]=g.heroes.slice(5)
   g.bot=g.defend=()=>{};g.wave=Infinity
   Object.assign(p,{x:50,y:50,gold:50000,roamClock:1200})

@@ -14,7 +14,7 @@ import {sendSignal,visibleTroop} from './signals.js'
 import {inSight} from './vision.js'
 import {heroReport} from './hero-report.js'
 import {laneBadge} from './lanes.js'
-import {repairing,repairRate,guarded,unsupportedDamage} from './structures.js'
+import {repairing,repairRate,guarded,unsupportedDamage,protectionRate,protectionPercent,towerDivers} from './structures.js'
 import {bounty} from './rewards.js'
 import {formation} from './waves.js'
 import {economyChart} from './economy.js'
@@ -115,6 +115,7 @@ export function structureReport(g){
   const lanes=['Clash','Mid','Farm']
   const wait=g.call?.ready>g.time
   const reduction=Math.round(100*(1-unsupportedDamage))+'%'
+  const solo=protectionRate(g.time,1),extra=protectionRate(g.time,2)-solo
   function signal(d){
     if(!d?.hp||g.locked(d))return ''
     const ally=d.team===g.player.team
@@ -129,11 +130,15 @@ export function structureReport(g){
   }
   function lane(team,i){
     const row=g.defenses.filter(d=>d.team===team&&d.lane===i).sort((a,b)=>b.tier-a.tier)
-    return row.map(percent).join(' / ')+signal(row.find(d=>d.hp))
+    const front=row.find(d=>d.hp)
+    const count=front?towerDivers(g,front):0
+    const dive=count?`<small class="divers">${count} in range · −${protectionPercent(protectionRate(g.time,count))} damage</small>`:''
+    return row.map(percent).join(' / ')+dive+signal(front)
   }
   const crystal=c=>percent(c)+' · '+(repairing(c,g.time)?'+'+repairRate+' HP/s':g.locked(c)?'Locked':'Exposed')+signal(c)
   return `<table class="structure-report"><caption>Defenses · Outer / Inner / High ground
-    <small>Shield · ${reduction} less damage without attacking minions</small></caption>
+    <small>Shield · ${reduction} less damage without attacking minions</small>
+    <small>Heroes under enemy towers deal ${protectionPercent(solo)} less damage${extra?', plus '+protectionPercent(extra)+' per extra hero':''}.</small></caption>
     <thead><tr><th>Lane</th><th>Allies</th><th>Enemies</th></tr></thead>
     <tbody>${lanes.map((name,i)=>`<tr><th>${name}</th>${sides.map(team=>`<td>${lane(team,i)}</td>`).join('')}</tr>`).join('')}
     <tr><th>Crystal</th>${sides.map(team=>`<td>${crystal(g.bases[team])}</td>`).join('')}</tr></tbody></table>`
