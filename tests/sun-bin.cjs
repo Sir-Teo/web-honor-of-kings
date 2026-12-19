@@ -16,7 +16,8 @@ async function main(){
         const response=await route.fetch()
         const body=(await response.text())
           .replace('renderer.render(scene,camera)','window.mesh=n=>scene.getObjectByName(n);renderer.render(scene,camera)')
-          .replace('if(impact){','if(impact){window.prediction={x:impact.center.x,radius:impact.radius};')
+          .replace('const impact=timePreview(game,player,aim,spec)',
+            '$&;window.prediction=impact&&{x:impact.center.x,radius:impact.radius}')
         await route.fulfill({response,body})
       })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
