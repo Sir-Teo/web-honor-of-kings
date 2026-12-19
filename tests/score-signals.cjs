@@ -25,7 +25,7 @@ async function run(){
               u.ranks=[1,1,1];u.gold=20000
             }
             Object.assign(this.player,{x:50,y:50})
-            Object.assign(this.heroes[5],{x:56,y:50,exposed:60})
+            Object.assign(this.heroes[5],{level:8,x:56,y:50,exposed:60})
             this.heroes[5].common='flash'
             this.heroes[5].commonReady=31
             this.heroes[1].commonReady=45
@@ -43,7 +43,8 @@ async function run(){
       const enemy='[data-sender="5"] [data-ping="spell"]'
       await open()
       assert.equal(await p.locator('[data-sender]').count(),10)
-      assert.equal(await p.locator('.enemy [data-ping="ult"]').count(),0)
+      await p.locator('.enemy [data-ping="ult"] img').evaluate(img=>img.decode())
+      assert.equal(await p.locator('.enemy [data-ping="ult"]').count(),1)
       assert.equal(await p.innerText(enemy),'Used?')
       assert.ok(await p.evaluate(()=>{
         const el=document.querySelector('.report')
@@ -74,7 +75,19 @@ async function run(){
       if(process.env.CAPTURE)await p.screenshot({path:'.work/focus-ping'+width+'.jpg'})
       await open()
       assert.match(await p.innerText(enemy),/^~1[12]\ds$/)
+      const ult='[data-sender="5"] [data-ping="ult"]'
+      await press(ult)
+      await p.waitForSelector(target+' span:not(:empty)')
+      await p.evaluate(()=>game.heroes[5].hiddenUntil=game.time+5)
+      await p.waitForSelector('#portraits button:first-child span:empty',{state:'attached'})
+      await p.evaluate(()=>game.heroes[5].hiddenUntil=0)
+      await p.waitForSelector(target+' span:not(:empty)')
+      await open()
+      assert.match(await p.innerText(ult),/^~\d+s$/)
       await press(enemy)
+      await p.waitForSelector('#portraits button:first-child.focusCall:not([data-timer]) span:not(:empty)')
+      await open()
+      await press(ult)
       await p.waitForFunction(()=>!game.focusCall)
       await open()
       assert.equal(await p.innerText(enemy),'Used?')

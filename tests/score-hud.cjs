@@ -53,6 +53,7 @@ async function run(){
         Object.assign(dead,{hp:0,deadUntil:game.time+15})
         enemy.commonReady=game.time+77
         enemy.cd[2]=game.time+88
+        game.ultimateReports=new Map([[marked,game.time+37]])
         game.spellReports=new Map([[marked,game.time+53]])
       })
       await press('#score')
@@ -63,7 +64,7 @@ async function run(){
       assert.deepEqual(await skills(0),['29s','16s'])
       assert.deepEqual(await skills(1),['Ready','Ready'])
       assert.equal(await p.textContent('[data-player="2"] .boardRespawn'),'15')
-      assert.deepEqual(await skills(6),['~53s'])
+      assert.deepEqual(await skills(6),['~53s','~37s'])
       assert.equal((await skills(5)).length,1)
       assert.doesNotMatch((await skills(5))[0],/77|88|Ready/)
       assert.ok(await p.locator('.boardSkills').evaluateAll(rows=>rows.every(el=>el.scrollWidth<=el.clientWidth+1)))

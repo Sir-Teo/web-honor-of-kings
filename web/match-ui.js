@@ -3,7 +3,7 @@ import {matchAwards,badges} from './awards.js'
 import {actorIcon,objectiveBanner} from './objective-banners.js'
 import {heroTotals} from './history.js'
 import {emblem,earned} from './proficiency.js'
-import {scoreSignal,signalBoard,estimate,spellStatus,ultimate} from './score-signals.js'
+import {scoreSignal,signalBoard,estimate,ultimateEstimate,spellStatus,ultimate} from './score-signals.js'
 import {sendSignal} from './signals.js'
 import {inSight} from './vision.js'
 import {heroReport} from './hero-report.js'
@@ -78,7 +78,8 @@ function readiness(g,u){
   const label=ally||estimate(g,u)?spellStatus(g,u):spell.name
   const tag=(name,icon,status)=>`<span title="${name===status?name:name+' · '+status}" class="${status==='Ready'?'ready':''}">${icon}${status}</span>`
   const common=tag(spell.name,`<img alt="${spell.name}" src="assets/skills/common-${u.common}.png">`,label)
-  const ult=ally&&u.hp?tag('Ultimate · '+u.hero.skills[2][0],skillIcon(u.hero,2),ultimate(g,u)):''
+  const left=ultimateEstimate(g,u)
+  const ult=(ally?u.hp:left)?tag('Ultimate · '+u.hero.skills[2][0],skillIcon(u.hero,2),ally?ultimate(g,u):'~'+left+'s'):''
   return `<span class="boardSkills">${common}${ult}</span>`
 }
 

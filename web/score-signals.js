@@ -1,3 +1,4 @@
+import {maxRank} from './skill-order.js'
 import {allyState} from './allies.js'
 import {equippedSpell} from './common.js'
 import {items,wealth} from './equipment.js'
@@ -5,6 +6,7 @@ import {art} from './heroes.js'
 
 const remaining=(g,end)=>Math.max(0,Math.ceil((end||0)-g.time))
 export const estimate=(g,u)=>remaining(g,g.spellReports?.get(u))
+export const ultimateEstimate=(g,u)=>remaining(g,g.ultimateReports?.get(u))
 const amount=u=>wealth(u).toLocaleString('en-US')
 
 export function ultimate(g,u){
@@ -28,21 +30,25 @@ export function scoreSignal(g,u,key){
   const ally=u.team===g.player.team,name=u.hero.name,who=(ally?'':'Enemy ')+name
   const spell=equippedSpell(u)
   let message,focus=false
-  if(key==='spell'){
-    if(!spell)return false
-    if(ally)message=name+' · '+spell.name+' · '+spellStatus(g,u)
-    else if(estimate(g,u)){
-      g.spellReports.delete(u)
-      if(g.focusCall?.source==='spell'&&g.focusCall.target===u)g.focusCall=null
-      message=name+' · Timer cleared'
-    }else{
-      g.spellReports??=new Map()
-      g.spellReports.set(u,g.time+spell.cd)
-      message=who+' used '+spell.name
-      focus=!!u.hp
+  if(key==='spell'||key==='ult'){
+    const ult=key==='ult',rank=maxRank(u.level,2)
+    if(!ult&&!spell)return false
+    if(ally)message=name+' · '+(ult?'Ultimate · '+ultimate(g,u):spell.name+' · '+spellStatus(g,u))
+    else{
+      if(ult&&!rank)return false
+      const reports=ult?(g.ultimateReports??=new Map()):(g.spellReports??=new Map())
+      const label=ult?'Ultimate':spell.name
+      if(remaining(g,reports.get(u))){
+        reports.delete(u)
+        if(g.focusCall?.source===key&&g.focusCall.target===u)g.focusCall=null
+        message=name+' · '+label+' timer cleared'
+      }else{
+        const duration=ult?u.hero.skills[2][1]-u.hero.cdStep[2]*(rank-1):spell.cd
+        reports.set(u,g.time+duration)
+        message=who+' used '+label
+        focus=!!u.hp
+      }
     }
-  }else if(key==='ult'&&ally){
-    message=name+' · Ultimate · '+ultimate(g,u)
   }else if(key==='hero'){
     if(!u.hp)message=who+' · Reviving in '+remaining(g,u.deadUntil)+'s'
     else if(ally)message=name+' · '+allyState(g,u).health+'% HP'
@@ -78,16 +84,21 @@ export function signalBoard(g){
       const send=(key,label,body)=>`<button data-ping="${key}" title="${label}" aria-label="${label}">${body}</button>`
       const icon=(src)=>`<img src="${src}" alt="">`
       const spellLabel=ally?name+' · '+spell.name+' · '+status:estimate(g,u)?'Clear '+name+' '+spell.name+' estimate':'Report '+name+' used '+spell.name
+      const left=ultimateEstimate(g,u)
+      const ultLabel=left?'Clear '+name+' ultimate estimate':'Report '+name+' used ultimate'
+      const enemyUlt=maxRank(u.level,2)
+        ?send('ult',ultLabel,icon('assets/report-ultimate.png')+'<small>'+(left?'~'+left+'s':'Ult?')+'</small>')
+        :'<small class="ultLocked">Lv. 4</small>'
       const gear=u.bag.map((index,j)=>send('item'+j,name+' · '+items[index].name,icon(items[index].icon))).join('')
       return `<div data-sender="${i}">
         ${send('hero',name+' · '+portrait,icon(art(u.hero))+'<span>'+name+'<small>'+portrait+'</small></span>')}
         ${send('spell',spellLabel,icon('assets/skills/common-'+u.common+'.png')+'<small>'+status+'</small>')}
-        ${ally?send('ult',name+' · Ultimate · '+ultimate(g,u),'Ult<small>'+ultimate(g,u)+'</small>'):''}
+        ${ally?send('ult',name+' · Ultimate · '+ultimate(g,u),'Ult<small>'+ultimate(g,u)+'</small>'):enemyUlt}
         ${send('gold',name+' · '+amount(u)+' gold',amount(u)+'<small>Gold</small>')}
         <div class="pingGear">${gear||'—'}</div>
       </div>`
     }).join('')
-    return `<section class="pingSide ${ally?'':'enemy'}"><header>${ally?'Allies':'Enemies'}<small>${ally?'Tap to share status':'Tap spell to mark used · Tap again to clear'}</small></header>${rows}</section>`
+    return `<section class="pingSide ${ally?'':'enemy'}"><header>${ally?'Allies':'Enemies'}<small>${ally?'Tap to share status':'Spell or ult · Tap again to clear'}</small></header>${rows}</section>`
   }
   return '<div class="pingBoards">'+side(g.player.team)+side(1-g.player.team)+'</div>'
 }

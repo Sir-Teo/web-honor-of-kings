@@ -1620,7 +1620,6 @@ dialog:has(.teamPicker){width:min(920px,96vw);max-height:97dvh;padding:0;backgro
 .pingSide header{display:flex;align-items:center;justify-content:space-between;gap:.5em;padding:.6em;color:var(--side);background:var(--wash)}
 .pingSide header small{color:#dae8fa;text-align:right}
 .pingSide [data-sender]{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 4em 4.6em 4.8em 9.8em;border-bottom:1px solid #b6deff2e;gap:.25em;padding:.15em}
-.pingSide.enemy [data-sender]{grid-template-columns:minmax(0,1fr) 4em 4.8em 9.8em}
 .pingSide button{padding:.25em .1em;min-height:3.3em;background:#071a3277;line-height:1.15;border:1px solid #b4dfff32;border-radius:.35em}
 .pingSide button:is(:focus-visible,:hover){outline:1px solid var(--gold);background:#264669}
 .pingSide button img{width:2em;height:2em;border-radius:50%;vertical-align:middle}
@@ -1640,8 +1639,7 @@ dialog:has(.teamPicker){width:min(920px,96vw);max-height:97dvh;padding:0;backgro
   .pingSide [data-sender]{grid-template-columns:minmax(0,1fr) 4em 4.5em 5em 10em}
 }
 @media(max-width:500px){
-  .pingSide [data-sender],.pingSide.enemy [data-sender]{grid-template-columns:minmax(0,1fr) 4.5em 5em 5em;padding:.35em .1em}
-  .pingSide.enemy [data-sender]{grid-template-columns:minmax(0,1fr) 5em 5em}
+  .pingSide [data-sender]{grid-template-columns:minmax(0,1fr) 4.5em 5em 5em;padding:.35em .1em}
   .pingGear{grid-column:1/-1;grid-template-columns:repeat(6,1fr);gap:.3em}
   .pingGear button{min-height:3.1em}
   .pingGear img{width:2.5em;height:2.5em}
@@ -1650,16 +1648,20 @@ dialog:has(.teamPicker){width:min(920px,96vw);max-height:97dvh;padding:0;backgro
 
 @media(min-width:501px) and (max-width:729px){
   .pingSide [data-sender]{grid-template-columns:minmax(0,1fr) 4em 4.5em 5em 38%}
-  .pingSide.enemy [data-sender]{grid-template-columns:minmax(0,1fr) 4em 5em 38%}
   .pingGear{grid-template-columns:repeat(6,1fr)}
   .pingGear button{min-height:3.3em}
   .results footer:has(#jumpTeam:not([hidden])) #scoreHint{display:none}
 }
 
-#portraits button[data-timer]::after{
+.ultLocked{text-align:center;color:#93a9bf}
+#portraits button span:not(:empty),#portraits button[data-timer]::after{
   content:attr(data-timer);position:absolute;bottom:0;left:50%;transform:translateX(-50%);
   padding:.08em .28em;border-radius:.35em;color:#ffdfa4;background:#041328ef;
   font:bold clamp(10px,calc(var(--portrait)*.26),14px)/1.15 HoK;pointer-events:none
+}
+#portraits button span:not(:empty){
+  top:-5%;bottom:auto;left:65%;color:#a4ecff;padding-left:1.2em;
+  background:#041328ef url(assets/report-ultimate.png) left center/1.1em no-repeat
 }
 #portraits button.focusCall::before{
   content:'';position:absolute;left:-8%;top:-8%;width:48%;height:48%;pointer-events:none;

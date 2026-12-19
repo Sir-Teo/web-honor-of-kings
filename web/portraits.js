@@ -1,4 +1,4 @@
-import {estimate,focusedEnemy} from './score-signals.js'
+import {estimate,ultimateEstimate,focusedEnemy} from './score-signals.js'
 import {art} from './heroes.js'
 
 // Keep enemy order stable across the match. Reserve a vanished portrait's
@@ -10,7 +10,7 @@ export function enemyPortraits(panel,g,castOn){
     b.hidden=true
     b.title='Lock '+e.hero.name
     b.setAttribute('aria-label',b.title)
-    b.innerHTML=`<img alt="" src="${art(e.hero)}">`
+    b.innerHTML=`<img alt="" src="${art(e.hero)}"><span aria-hidden="true"></span>`
     b.onclick=()=>{
       if(!castOn?.(e))g.lockHero(g.lockedHero()===e?null:e)
     }
@@ -31,6 +31,11 @@ export function enemyPortraits(panel,g,castOn){
         const label='~'+left+'s'
         if(b.dataset.timer!==label)b.dataset.timer=label
       }else if(b.dataset.timer)delete b.dataset.timer
+      const ult=visible&&!b.hidden?ultimateEstimate(g,e):0
+      if(ult){
+        const label='~'+ult+'s'
+        if(b.lastElementChild.textContent!==label)b.lastElementChild.textContent=label
+      }else if(b.lastElementChild.textContent)b.lastElementChild.textContent=''
       b.classList.toggle('focusCall',visible&&!b.hidden&&focusedEnemy(g,e))
       if(!visible||b.hidden)continue
       const pressed=String(locked===e)

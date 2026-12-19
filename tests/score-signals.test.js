@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {scoreSignal,signalBoard,spellStatus} from '../web/score-signals.js'
+import {scoreSignal,signalBoard,ultimateEstimate,spellStatus} from '../web/score-signals.js'
 
 function setup(){
   const g=new Match(heroes[0]),a=g.heroes[1],e=g.heroes[5],other=g.heroes[6]
@@ -104,4 +104,32 @@ test('Smite signals show the equipped upgrade while keeping the existing cooldow
   assert.ok(sell(e,0))
   assert.equal(spellStatus(g,e),'~30s')
   assert.match(signalBoard(g),/Clear .* Smite estimate/)
+})
+
+test('ultimate reports snapshot the level-based cooldown independently of spell reports',()=>{
+  const {g,e}=setup()
+  for(const key of ['cd','ranks','haste','mana','commonReady']){
+    Object.defineProperty(e,key,{get(){throw Error('hidden '+key)}})
+  }
+  e.level=3
+  assert.equal(scoreSignal(g,e,'ult'),false)
+  e.level=8
+  assert.match(signalBoard(g),/Report .* used ultimate/)
+  const duration=e.hero.skills[2][1]-e.hero.cdStep[2]
+  assert.ok(scoreSignal(g,e,'ult'))
+  e.level=12
+  g.time+=1
+  assert.equal(ultimateEstimate(g,e),Math.ceil(duration-1))
+  assert.match(signalBoard(g),/Clear .* ultimate estimate/)
+  scoreSignal(g,e,'spell')
+  scoreSignal(g,e,'ult')
+  assert.equal(ultimateEstimate(g,e),0)
+  assert.equal(g.focusCall.source,'spell')
+  assert.equal(spellStatus(g,e),'~120s')
+  e.hp=0
+  g.focusCall=null
+  scoreSignal(g,e,'ult')
+  assert.equal(g.focusCall,null)
+  g.time+=duration
+  assert.equal(ultimateEstimate(g,e),0)
 })
