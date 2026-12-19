@@ -1,3 +1,4 @@
+import {laneShots} from './lane-shots.js'
 import {overlordEffect} from './overlord-effect.js'
 import {garudaEffects} from './garuda-effects.js'
 import {bowEffects} from './bow-effects.js'
@@ -78,7 +79,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
   const [map,drawHealth,arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),winter&&tex('frost'),winter&&glowSheet('snow'),combatText()])
-  let renderer,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire
+  let renderer,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const active=game.heroes.map(u=>u.hero)
@@ -142,6 +143,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     const jobs=[
       ...[...waveTypes.flatMap(type=>[type+0,type+1]),'vanguard','tempest'].map(prepareMinions),
       landscape(scene,map),
+      laneShots(scene,game).then(draw=>drawLaneShots=draw),
       tex('luban-glow').then(map=>{
         const flare=new T.Mesh(new T.PlaneGeometry(),new T.MeshBasicMaterial({
           map,transparent:true,blending:T.AdditiveBlending,depthWrite:false,depthTest:false
@@ -575,6 +577,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       drawLuban?.(visible)
       drawWinter?.(hidden,visible)
       drawBow?.(visible)
+      drawLaneShots?.(visible)
       drawGaruda?.(hidden,visible)
       drawOverlord(hidden,visible)
       drawFire?.(hidden,visible)
@@ -1006,7 +1009,20 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       ctx.restore()
     }
     for(const shot of game.shots){
-      if(shot.u.windup===shot||!inSight(game,shot,player.team))continue
+      if(shot.laneType&&(drawLaneShots||shot.u.windup===shot))continue
+      if(!inSight(game,shot,player.team))continue
+      if(shot.laneType){
+        const bolt=shot.u.team===player.team?blueShot:redShot
+        if(bolt.naturalWidth){
+          const size=2*s
+          ctx.save()
+          ctx.translate(...screen(shot,.9))
+          ctx.rotate(Math.atan2((shot.y-shot.v.y)*aspect,shot.x-shot.v.x))
+          ctx.drawImage(bolt,-size*.25,-size*.5,size,size)
+          ctx.restore()
+          continue
+        }
+      }
       if(shot.u.kind==='tower'||shot.u.kind==='base'){
         const bolt=shot.u.team===player.team?blueShot:redShot
         if(bolt.naturalWidth){

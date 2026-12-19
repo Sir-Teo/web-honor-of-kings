@@ -1,0 +1,82 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+
+async function run(){
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  try{
+    for(const [width,height] of [[1280,720],[740,320],[360,780]]){
+      const hasTouch=width!==1280
+      const page=await browser.newPage({viewport:{width,height},hasTouch})
+      const errors=[]
+      page.on('pageerror',e=>{console.error(e.stack);errors.push(e.message)})
+      page.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+      page.setDefaultTimeout(10000)
+      const press=s=>hasTouch?page.tap(s):page.click(s)
+      await page.route('**/field.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('renderer.render(scene,camera)',
+          'window.stage=scene;window.frameAt=game.time;renderer.render(scene,camera)')
+        await route.fulfill({response,body})
+      })
+      await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await press('#play')
+      await page.evaluate(async()=>{
+        const {Match}=await import('./game.js')
+        window.step=Match.prototype.tick
+        Match.prototype.tick=function(){
+          if(window.game)return
+          window.game=this
+          this.time=5;this.wave=Infinity;this.bot=this.defend=()=>{}
+          Object.assign(this.player,{x:50,y:50})
+          const add=(team,skin,x,y)=>Object.assign(this.add(team,'minion',{x,y},800,50,7),{skin:skin+team})
+          window.pairs=['archer','ballista','cannon','wizard','siege'].map((skin,i)=>{
+            const y=44+i*3
+            return [add(i%2,skin,46.5,y),add(1-i%2,'warrior',53.5,y)]
+          })
+          window.meshes=name=>stage.children.filter(m=>m.name===name&&m.visible)
+          window.counts=()=>['jian_van_01','ChangE_duen_key_001','chongjibo_van_01'].map(n=>meshes(n).length)
+          window.fire=()=>{
+            for(const [u,v] of pairs){
+              this.attack(u,v)
+              // Align different windups so all five fly in one test frame.
+              const offset=u.windup.release-this.time-.1
+              u.attackAt-=offset;u.next-=offset;u.windup.release-=offset
+            }
+          }
+          fire()
+        }
+      })
+      await press('.confirm button')
+      const advance=async dt=>{
+        await page.evaluate(d=>step.call(game,d),dt)
+        await page.waitForFunction(()=>frameAt===game.time)
+      }
+      await page.waitForFunction(()=>window.frameAt===5)
+      assert.deepEqual(await page.evaluate(()=>counts()),[0,0,0])
+      await advance(.18)
+      assert.deepEqual(await page.evaluate(()=>counts()),[2,2,5])
+      assert.ok(await page.evaluate(()=>{
+        window.firstBolt=meshes('jian_van_01')[0]
+        return firstBolt.position.x>49&&meshes('ChangE_duen_key_001').every(m=>m.position.y>1.8)
+      }))
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/laneshot'+width+'.jpg'})
+      await advance(.3)
+      assert.deepEqual(await page.evaluate(()=>counts()),[0,0,0])
+      assert.ok(await page.evaluate(()=>pairs.every(([,v])=>v.hp<v.max)))
+      await advance(1)
+      await page.evaluate(()=>fire())
+      await advance(.18)
+      assert.ok(await page.evaluate(()=>meshes('jian_van_01')[0]===firstBolt))
+      await page.evaluate(()=>{
+        for(const shot of game.shots)Object.assign(shot,{x:95,y:6})
+        game.time+=.01
+      })
+      await page.waitForFunction(()=>frameAt===game.time)
+      assert.deepEqual(await page.evaluate(()=>counts()),[0,0,0])
+      assert.deepEqual(errors,[])
+      console.log(width,'Windups, bolts, shell arcs, impacts and reuse OK')
+      await page.close()
+    }
+  }finally{await browser.close()}
+}
+run().catch(error=>{console.error(error);process.exitCode=1})

@@ -191,3 +191,20 @@ test('melee minions strike at contact and never launch a traveling shot',()=>{
     assert.equal(g.shots.length,0)
   }
 })
+
+test('the second Tempest animation holds the shot through its long backswing',()=>{
+  const {g,a,b}=duel('tempest')
+  g.tick(1)
+  a.interval=.8
+  g.attack(a,b)
+  const release=.8*45/61
+  assert.equal(a.swing,1)
+  assert.ok(Math.abs(a.windup.release-g.time-release)<1e-10)
+  g.tick(.55)
+  assert.ok(a.windup)
+  g.tick(.05)
+  assert.equal(a.windup,null)
+  assert.ok(g.shots[0].x>a.x)
+  g.tick(.25)
+  assert.equal(b.hp,b.max-2*a.atk)
+})
