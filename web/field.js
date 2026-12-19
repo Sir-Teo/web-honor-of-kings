@@ -1,3 +1,4 @@
+import {cloudClips,cloudPose} from './nimbus.js'
 import {devaraPose,thunderRecovery} from './devara-motion.js'
 import {yingClips,yingPose} from './ying-motion.js'
 import {glideAction,groundRun,runSeconds} from './locomotion.js'
@@ -212,7 +213,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         }
         if(u.buff){
           await Promise.all(monsterClips(u).map(async a=>body.clips[a]=await motion(id,a)))
-        }else await Promise.all(['Idle','Run',...basicAttacks(id),...(id===129?['Spell4']:[]),...(id===153?['Atk5','Spell3_1','Spell3_2']:[]),...(id===114?mechClips:[]),...(id===142?['Spell3_2','Spell3_3']:[]),...(id===110?['Idle_Run','Run_Stop','Spell3_2','Spell3_3','Spell3_4',...movingCasts]:[]),...(id===105?['Atk1_Suit','Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell2_Idle']:[]),...(id===169?['Atk2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Atk2_Suit','Atk3_Suit','Spell2_1','Spell2_1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===537?thunderRecovery:[]),...(id===538?yingClips:[]),...(id===167?['Idle_Home','Run1_01','Home_Stop','Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),'Dead','Stun',...[0,1,2].map(i=>action(u.hero,i))].map(async a=>body.clips[a]=await motion(id,a)))
+        }else await Promise.all(['Idle','Run',...basicAttacks(id),...(id===129?['Spell4']:[]),...(id===153?['Atk5','Spell3_1','Spell3_2']:[]),...(id===114?mechClips:[]),...(id===142?['Spell3_2','Spell3_3']:[]),...(id===110?['Idle_Run','Run_Stop','Spell3_2','Spell3_3','Spell3_4',...movingCasts]:[]),...(id===105?['Atk1_Suit','Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell2_Idle']:[]),...(id===169?['Atk2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Atk2_Suit','Atk3_Suit','Spell2_1','Spell2_1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===537?thunderRecovery:[]),...(id===538?yingClips:[]),...(id===167?[...cloudClips,'Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),'Dead','Stun',...[0,1,2].map(i=>action(u.hero,i))].map(async a=>body.clips[a]=await motion(id,a)))
         body.scale.multiplyScalar(u===game.sprite?2:u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.wild?1.2:u.buff?1.5:1.25)
         if(id===193){
           body.blades=[body.normal,body.suit].map(vortexBlade)
@@ -226,6 +227,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         if(id===167){
           // Local transforms of the recall effect and its Yun mesh in e69917acf423b334.
           const mount=new T.Group(),cloud=await prop('nimbus')
+          cloud.material.transparent=true
           mount.position.set(.472,-.4,.022)
           mount.rotation.y=Math.PI/4
           mount.scale.set(.45,.5,.45)
@@ -236,6 +238,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
           mount.visible=false
           Object.values(body.bones).find(b=>b.name==='Pt_Cloud').add(mount)
           body.nimbus=mount
+          body.rider=body.getObjectByName('Bip001 Pelvis')
         }
         if(id===167||id===153){
           body.double=await loadBody(id)
@@ -535,7 +538,10 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
             if(u.moving&&movingCasts.includes(a+'_Run'))a+='_Run'
             a=glideAction(m,a,t)
           }
-          const pose=u.hero?.id===538?yingPose(u,m,a,t):m.legacyClips&&devaraPose(u,m,a,t,legacy)
+          const pose=m.nimbus?cloudPose(u,t,a,m.clips):
+            m.legacyClips?devaraPose(u,m,a,t,legacy):
+            u.hero?.id===538?yingPose(u,m,a,t):null
+          if(m.nimbus)m.nimbus.visible=!!pose?.visible
           if(pose){
             a=pose.name
             m.rotation.y=pose.yaw??m.rotation.y
@@ -558,20 +564,6 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
           if(u.hero?.id===129&&a==='Spell3')elapsed=t-u.dianStart
           if(u.hero?.id===129&&a==='Spell4')elapsed=Math.min(.999,(t-u.attackAt)/(u.busy-u.attackAt))*37/30
           if(u.hero?.id===123&&a==='Spell3_1')elapsed=t-u.halberdStart
-          if(m.nimbus){
-            m.nimbus.visible=false
-            if(u.nimbus){
-              const {start,launch}=u.nimbus
-              const boarding=t-start<launch
-              a=boarding?'Idle_Home':'Run1_01'
-              elapsed=boarding?(t-start)/launch*1.34:t-start-launch
-              m.nimbus.visible=true
-            }else if(u.landedAt!=null&&t-u.landedAt<.6&&a==='Idle'){
-              a='Home_Stop'
-              elapsed=(t-u.landedAt)*3.3
-              m.nimbus.visible=elapsed<.36
-            }
-          }
           const clip=(legacy?m.legacyClips:m.clips)[a]
           if(groundRun(u,a,legacy)){
             elapsed=runSeconds(u)
@@ -874,7 +866,8 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         // Keep the ground marker in place while the health bar follows the leap.
         const root=(u.halberd||u.dianMotion&&u.action==='Spell3')&&models.get(u)?.leapRoot
         const head=u.mechJump&&models.get(u)?.mechHead
-        const height=head?Math.max(0,head.matrixWorld.elements[13]-.75):root?Math.max(0,root.position.y-1)*1.25:elevation(u,t)
+        const rider=(u.nimbus||models.get(u)?.last==='Home_Stop')&&models.get(u)?.rider
+        const height=rider?Math.max(0,rider.matrixWorld.elements[13]-1):head?Math.max(0,head.matrixWorld.elements[13]-.75):root?Math.max(0,root.position.y-1)*1.25:elevation(u,t)
         bars.push({u,x,y:barY-height*tilt*s,width})
       }
       else drawHealth(ctx,u,x,barY,width)

@@ -1,3 +1,4 @@
+import {cloudJumps} from './nimbus.js'
 import {open} from './nav.js'
 
 export const staffShield=(u)=>500+100*(u.ranks[0]-1)+1.5*u.atk+.15*(u.bonus?.health||0)
@@ -87,6 +88,7 @@ export function rideNimbus(u,t){
   if(d<1||u.recall<=t)return false
   const duration=Math.min(u.recall-t,.65+d/32)
   u.nimbus={x:u.x,y:u.y,start:t,duration,launch:Math.min(.65,duration*.4),safe:{x:u.x,y:u.y}}
+  u.nimbus.jumps=cloudJumps(u.nimbus,u.spawn)
   u.face={x:dx/d,y:dy/d}
   u.leap=null
   u.recall=t+duration

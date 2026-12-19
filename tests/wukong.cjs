@@ -3,13 +3,19 @@ const assert=require('node:assert/strict')
 async function main(){
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
-    for(const [width,height,hasTouch] of [[1280,720,false],[844,390,true]]){
+    for(const [width,height,hasTouch] of [[1280,720,false],[844,390,true],[390,844,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
       p.setDefaultTimeout(7000)
       const press=selector=>hasTouch?p.tap(selector):p.click(selector)
+      await p.route('**/field.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('renderer.render(scene,camera)',
+          'renderer.render(scene,camera);window.actor=models.get(player)')
+        await route.fulfill({response,body})
+      })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await press('.roster button:nth-child(7)')
@@ -22,7 +28,12 @@ async function main(){
             Object.assign(this.heroes[5],{x:54,y:50,hp:20000,max:20000})
           }
           if(this.player.leap&&this.time-this.player.leap.start>.22&&!this.input.attack)return
+          if(window.freeze)return
           tick.call(this,dt)
+          if(this.player.nimbus){
+            const n=this.player.nimbus,j=n.jumps[window.checkJump]
+            if(j&&this.time>=n.start+n.launch+j.start+(j.end-j.start)*(window.checkJump?17:11)/41)window.freeze=true
+          }
         }
       })
       await press('.confirm button')
@@ -35,15 +46,27 @@ async function main(){
       if(hasTouch)await press('#attack')
       else await p.keyboard.press('Space')
       await p.waitForFunction(()=>!game.player.leap&&game.player.action==='Atk4_2')
+      await p.evaluate(()=>{
+        Object.assign(game.player,{x:53,y:38})
+        window.checkJump=0
+      })
       const recall=()=>hasTouch?press('#recall'):p.keyboard.press('f')
       await recall()
       await p.waitForSelector('#recall[aria-label="Ride Nimbus Cloud"]')
       await recall()
       await p.waitForSelector('#recall[aria-label="Cancel flight"]')
-      await p.waitForFunction(()=>game.player.nimbus&&game.player.x<48)
+      for(let i=0;i<2;i++){
+        await p.waitForFunction(i=>window.freeze&&actor.nimbus.visible&&actor.last==='Run1_Jump'+(i+1),i)
+        assert.ok(await p.evaluate(()=>actor.nimbus.children[0].material.transparent))
+        assert.ok(await p.evaluate(()=>actor.rider.matrixWorld.elements[13]>5))
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/cloud-'+width+'-'+i+'.jpg'})
+        await p.evaluate(()=>{window.checkJump++;window.freeze=false})
+      }
       assert.match(await p.textContent('#status'),/Nimbus Cloud/)
       await p.waitForFunction(()=>game.player.landedAt!=null)
       await p.waitForSelector('#recall[aria-label="Recall"]')
+      await p.waitForFunction(()=>actor.last==='Home_Stop')
+      await p.waitForFunction(()=>!actor.nimbus.visible&&actor.last==='Idle')
       assert.ok(await p.evaluate(()=>game.player.x===game.player.spawn.x&&game.player.y===game.player.spawn.y))
       assert.deepEqual(errors,[])
       console.log(width,height,'Body double, vault, staff interrupt and Nimbus recall OK')
