@@ -1,5 +1,63 @@
+import {groundRun,runSeconds} from './locomotion.js'
+import {winterInterval,winterPulses} from './zhaojun.js'
+
+// Ranged heroes whose casts can return directly to Idle or Run. Other
+// actions (the steerable beam, Shadow's dash) have dedicated pose clocks.
+export function rangedCast(id,i){
+  return [106,109,112,118,152,184].includes(id)||
+    (id===142||id===153)&&i<2||id===169&&i>0
+}
+
+export function beginCastMotion(u,i,t,face){
+  const id=u.hero.id
+  if(!rangedCast(id,i)){
+    u.castMotion=null
+    return
+  }
+  const song=id===184&&i!==1
+  const duration=song?(i===0?u.songEnd:u.tuneEnd)-t:
+    id===152&&i===2?winterInterval*winterPulses:0
+  u.castMotion={start:t,action:u.action,yaw:Math.atan2(face.x,face.y),duration,song,step:Infinity}
+}
+
+const blend=.16
+export function recoverCast(u,t,channel){
+  const cast=u.castMotion
+  if(!cast)return
+  // Once the player walks out of recovery, a quick stop must not resume
+  // the spell. Record the step even if this hero is outside the camera.
+  if(!cast.song&&u.moving&&t>=u.busy-blend)cast.step=Math.min(cast.step,t)
+  // Daji's 63-frame charm is the longest ordinary cast in this set.
+  if(!u.hp||u.stun>t||u.recall||u.moonUntil>t||channel===u||u.action!==cast.action||
+     t>=cast.step+blend||t>=cast.start+(cast.duration||63/30))u.castMotion=null
+}
+
+function rangedPose(u,m,action,t,reduced){
+  const cast=u.castMotion
+  if(!cast||u.action!==cast.action||u.recall||!u.hp||u.stun>t||
+    action!==cast.action&&action!=='Idle'&&action!=='Run')return
+  const name=cast.action,clip=m.clips[name],length=(clip.rows.length-1)/clip.rate
+  const duration=cast.duration||length,age=t-cast.start
+  if(age<0||age>=duration)return
+  const elapsed=age*length/duration
+  // Cai Yan stays seated on her instrument while moving. Other casters
+  // keep the launch bearing even as movement updates their simulation face.
+  const turn=u.moving&&u.runYaw!=null?u.runYaw:Math.atan2(u.face.x,u.face.y)
+  const yaw=cast.song?turn:cast.yaw
+  const start=Math.min(duration-blend,cast.step-cast.start)
+  if(age<=start)return {name,elapsed,yaw,once:true}
+  if(reduced)return {name:u.moving?'Run':'Idle'}
+  const f=Math.min(1,(age-start)/blend),weight=1-f*f*(3-2*f)
+  const base=u.moving?'Run':'Idle'
+  const delta=turn-yaw
+  return {name,elapsed,weight,base,baseTime:groundRun(u,base)?runSeconds(u):age-start,
+    yaw:yaw+(1-weight)*Math.atan2(Math.sin(delta),Math.cos(delta))}
+}
+
 // Optional animation tails never extend the simulation's attack or movement locks.
-export function castPose(u,m,action,t){
+export function castPose(u,m,action,t,reduced=false){
+  const ranged=rangedPose(u,m,action,t,reduced)
+  if(ranged)return ranged
   const id=u.hero?.id
   if(id===166&&action==='Idle'&&u.charge>t)return {name:'Spell1_Idle'}
   if(id===105&&action==='Spell2_Suit'&&u.magma)

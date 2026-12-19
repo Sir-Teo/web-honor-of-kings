@@ -2,6 +2,7 @@ import {recastFraction} from './recast.js'
 import {difficulty} from './difficulty.js'
 import {directionalDash} from './dash.js'
 import {recoverSwing} from './attack-motion.js'
+import {beginCastMotion,recoverCast} from './cast-motion.js'
 import {controlLock} from './control.js'
 import {acoustics,contact,skillContact} from './impact-audio.js'
 import {recordLoss} from './health-loss.js'
@@ -1228,6 +1229,7 @@ export class Match{
         castYu(this,u,i,{target,v,hit})
         break
     }
+    beginCastMotion(u,i,t,id===109&&i===1?dir(u,target):v)
     if(u===this.player&&u.hp&&!(id===538&&bonusCast)){
       const legacy=id===537&&u.legacyUntil>t&&i<2
       this.onVoice?.((legacy?'legacy-':'')+'qer'[i])
@@ -1709,7 +1711,10 @@ export class Match{
       else this.bot(u,dt)
     }
     portalTick(this)
-    for(const hero of this.heroes)recoverSwing(hero,t)
+    for(const hero of this.heroes){
+      recoverSwing(hero,t)
+      recoverCast(hero,t,this.portal.channel?.u)
+    }
     trackCall(this)
     observeMovement(this,dt)
     sampleEconomy(this)

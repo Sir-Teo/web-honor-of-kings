@@ -29,7 +29,7 @@ import {halberdEffects} from './halberd-effects.js'
 import {wukongEffects} from './wukong-effects.js'
 import {glowSheet} from './glow-sheet.js'
 import {shieldTotal} from './kits.js'
-import {castPose} from './cast-motion.js'
+import {castPose,rangedCast} from './cast-motion.js'
 import {portalEffects} from './portal-effects.js'
 import {portalProgress} from './portal.js'
 import {reviveDelay} from './sanctuary.js'
@@ -309,6 +309,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           body.dashRoot=Object.values(body.bones).find(b=>b.name==='Bip001')
         }
         if(id===106)body.releaseFan=splitFan(body)
+        if(u.hero)for(let i=0;i<3;i++){
+          if(rangedCast(id,i))registerVariation(body,body.clips.Idle,body.clips[action(u.hero,i)])
+        }
         if(id===167){
           // Local transforms of the recall effect and its Yun mesh in e69917acf423b334.
           const mount=new T.Group(),cloud=await prop('nimbus')
@@ -783,7 +786,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           const gesture=u===player&&hasFollowMe(u.hero.id)&&signalPose(game,m,a,reduced.matches)
           const pose=gesture||(m.nimbus?cloudPose(u,t,a,m.clips)??monkeyPose(u,m,a,t):
             m.legacyClips?devaraPose(u,m,a,t,legacy):
-            u.hero?.id===538?travel??yingPose(u,m,a,t):castPose(u,m,a,t)??travel)
+            u.hero?.id===538?travel??yingPose(u,m,a,t):castPose(u,m,a,t,reduced.matches)??travel)
           if(m.nimbus)m.nimbus.visible=!!pose?.visible
           if(pose){
             a=pose.name
