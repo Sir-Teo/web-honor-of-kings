@@ -72,3 +72,55 @@ test('river transitions suppress obsolete arrivals and use the chosen Tempest pi
   g.time=storm.deadUntil;riverTick(g,storm,0)
   assert.equal(storm.defeat,null)
 })
+
+test('all camp swings deal one melee hit at their animated contact frame',()=>{
+  const g=new Match(heroes[0]),p=g.player
+  let count=0
+  for(const c of new Map(g.camps.map(u=>[u.buff,u])).values()){
+    g.time=30;g.golem(c,0)
+    Object.assign(p,c.spawn,{hp:p.max})
+    c.aggro=p
+    const motions=clips(c)
+    for(const name of monsterClips(c).filter(k=>k.startsWith('Atk'))){
+      const before=p.hp
+      g.golem(c,0)
+      const {at}=c.campStrike
+      const [action,elapsed]=monsterPose(c,at,motions,false)
+      assert.equal(action,name)
+      const frame=elapsed*motions[name].rate
+      assert.ok(Math.abs(Math.round(frame)-frame)<1e-6&&frame>=8&&frame<=16)
+      assert.equal(g.shots.length,0)
+      g.time=at-.001;g.golem(c,0)
+      assert.equal(p.hp,before)
+      g.time=at;g.golem(c,0)
+      assert.ok(p.hp<before)
+      const after=p.hp
+      g.golem(c,0)
+      assert.equal(p.hp,after)
+      g.time=c.next
+      count++
+    }
+  }
+  assert.equal(count,16)
+})
+
+test('escaping, interruption, leash resets and death prevent delayed camp damage',()=>{
+  for(const interrupt of [
+    (g,c,p)=>p.x+=c.range+.1,
+    (g,c)=>c.stun=g.time+1,
+    (g,c,p)=>p.x+=14,
+    (g,c,p)=>p.life++,
+    (g,c,p)=>g.hurt(p,c,1e6)
+  ]){
+    const g=new Match(heroes[0]),c=g.camps[0],p=g.player
+    g.time=30;g.golem(c,0)
+    Object.assign(p,c.spawn)
+    c.aggro=p;g.golem(c,0)
+    const {at}=c.campStrike
+    interrupt(g,c,p)
+    const hp=p.hp
+    g.time=at;g.golem(c,.03)
+    assert.equal(c.campStrike,null)
+    assert.equal(p.hp,hp)
+  }
+})

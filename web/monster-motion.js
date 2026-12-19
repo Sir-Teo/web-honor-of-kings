@@ -5,6 +5,18 @@ const swings={
   overlord:['Atk1','Atk3'],tyrant:['Atk1','Atk2'],storm:['Atk1','Atk2']
 }
 
+// Estimated contact frames from forward extension in the exported clips.
+// Scale with the same attack interval as playback, including attack slows.
+const contact={
+  azure:[9/46,9/46,16/71],crimson:[9/46,9/46,16/71],
+  cheetah:[9/46,9/46],cub:[9/46,9/46],lizard:[9/46],hatchling:[9/46],
+  spiketail:[11/46],boar:[8/37],piglet:[8/37],firebeak:[9/37]
+}
+export function campContact(u){
+  const frames=contact[u.buff]
+  return u.attackAt+(u.next-u.attackAt)*frames[u.swing%frames.length]
+}
+
 export function monsterClips(u){
   if(u.buff==='sprite')return ['Idle','Dead']
   if(u.buff==='falcon')return ['Idle','Run','Born','Stun','Dead']
