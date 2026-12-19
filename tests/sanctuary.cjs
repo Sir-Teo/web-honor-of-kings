@@ -10,10 +10,20 @@ async function main(){
       p.on('pageerror',e=>errors.push(e.message))
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
       const press=s=>hasTouch?p.tap(s):p.click(s)
+      if(width===320)await p.emulateMedia({reducedMotion:'reduce'})
+      await p.route('**/field.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('renderer.render(scene,camera)',
+          'window.fieldScene=scene;renderer.render(scene,camera)')
+        await route.fulfill({response,body})
+      })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        const {models}=await (await fetch('./assets/sanctuary.json')).json()
+        window.layer=key=>fieldScene.children.find(m=>m.visible&&m.name===models[key].mesh.name)
+        window.fountain=()=>fieldScene.children.some(m=>m.visible&&m.name==='Recall arrival')
         const {resurrection}=await (await fetch('./assets/status.json')).json()
         const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage
         proto.drawImage=function(image,...args){
@@ -29,7 +39,8 @@ async function main(){
           }
           if(window.freeze)return
           tick.call(this,dt)
-          if(window.freeze==null&&u.sanctuary&&u.deadUntil-this.time<1.5)window.freeze=true
+          if(window.freeze==null&&u.sanctuary&&u.deadUntil-this.time<.8)window.freeze=true
+          if(window.holdArrival&&u.revivedAt&&this.time-u.revivedAt.time>.25)window.freeze=true
         }
       })
       await press('.confirm button')
@@ -45,7 +56,7 @@ async function main(){
         game.lastRecap={hits:[]}
         game.hurt(game.heroes[5],u,1e6,false,true)
       })
-      await p.waitForFunction(()=>window.freeze&&window.marker&&window.reviveBadge)
+      await p.waitForFunction(()=>window.freeze&&window.marker&&window.reviveBadge&&layer("fire")&&layer("floor"))
       assert.match(await p.textContent('#status span'),/Reviving/)
       assert.ok(await p.isHidden('#deathRecap'))
       assert.ok(await p.isHidden('#spectate'))
@@ -53,8 +64,13 @@ async function main(){
       else await p.keyboard.press('7')
       assert.ok(await p.evaluate(()=>!game.input.spectator&&!game.input.camera))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/sage-'+width+'.jpg'})
-      await p.evaluate(()=>window.freeze=false)
-      await p.waitForFunction(()=>u.hp>0&&u.revivedAt)
+      assert.ok(await p.evaluate(()=>!layer('ray')&&!fountain()))
+      await p.evaluate(()=>{window.holdArrival=true;window.freeze=false})
+      await p.waitForFunction(()=>window.freeze&&u.hp>0&&layer('ray')&&!layer('fire'))
+      assert.ok(await p.evaluate(()=>!fountain()&&layer('ray').material.opacity>0))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/sage-arrival-'+width+'.jpg'})
+      await p.evaluate(()=>{window.holdArrival=window.freeze=false})
+      await p.waitForFunction(()=>!layer('ray')&&!layer('floor'))
       assert.ok(await p.evaluate(()=>u.x===50&&u.y===50&&u.deaths===0))
       await p.waitForSelector('#buffs span:has-text("1/2")')
       await p.evaluate(()=>game.hurt(game.heroes[5],u,1e6,false,true))
@@ -72,9 +88,15 @@ async function main(){
         game.hurt(game.heroes[1],enemy,1e6,false,true)
       })
       await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
-      assert.ok(await p.evaluate(()=>enemy.sanctuary&&game.concealed(enemy,u.team)&&!window.marker&&!window.reviveBadge))
+      assert.ok(await p.evaluate(()=>enemy.sanctuary&&game.concealed(enemy,u.team)&&!window.marker&&!window.reviveBadge&&!layer('fire')&&!layer('floor')))
       await p.evaluate(()=>game.scout(u,enemy,5,2))
-      await p.waitForFunction(()=>window.marker&&window.reviveBadge)
+      await p.waitForFunction(()=>window.marker&&window.reviveBadge&&layer('floor'))
+      await p.evaluate(()=>{
+        window.freeze=false
+        u.deadUntil=game.time+.05
+      })
+      await p.waitForFunction(()=>u.hp&&fountain())
+      assert.ok(await p.evaluate(()=>u.x===u.spawn.x&&u.y===u.spawn.y&&!layer('ray')))
       assert.deepEqual(errors,[])
       console.log(width,height,'Sanctuary purchase, revival marker, input and defeat OK')
       await p.close()

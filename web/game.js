@@ -1507,7 +1507,7 @@ export class Match{
         if(u.points&&(u!==this.player||this.settings.auto!==false&&t>=u.autoAt))this.autoUpgrade(u)
         if(!alive(u)&&t>=u.deadUntil){
           if(u.sanctuary)finishSanctuary(u,t)
-          else Object.assign(u,u.spawn,{hp:u.max,mana:u.maxMana,defeat:null,step:u.team?7:1,retreat:false})
+          else Object.assign(u,u.spawn,{hp:u.max,mana:u.maxMana,defeat:null,step:u.team?7:1,retreat:false,returnedAt:t})
           if(u===this.player){this.cue(u,'revive');this.onVoice?.('revive')}
         }
         if(!alive(u))continue

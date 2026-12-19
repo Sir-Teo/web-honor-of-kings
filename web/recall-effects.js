@@ -73,10 +73,6 @@ export async function recallEffects(scene,game){
     for(const u of game.heroes){
       if(u.hp&&u.recall>t&&!u.nimbus&&!hidden.has(u)&&visible(u))
         play('channel',u,recallDuration*recallProgress(u,t))
-      const point=u.revivedAt
-      if(point&&t-point.time<1&&visible(point)&&
-        (u.team===game.player.team||inSight(game,point,game.player.team)&&!game.concealed(u,game.player.team)))
-        play('arrival',point,t-point.time)
       const elapsed=t-u.returnedAt
       if(elapsed>=0&&elapsed<1&&visible(u.spawn)&&inSight(game,u.spawn,game.player.team))
         play('arrival',u.spawn,elapsed)
