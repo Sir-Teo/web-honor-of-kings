@@ -1,3 +1,5 @@
+import {qiaoEffects} from './qiao-effects.js'
+import {stormTargets} from './xiao-qiao.js'
 import {dajiSpells} from './daji-effects.js'
 import {charmTarget,heartTargets} from './daji.js'
 import {songEffects} from './song-effects.js'
@@ -86,7 +88,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
   const [map,drawHealth,arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText()])
-  let renderer,drawDaji,drawSong,drawTime,drawGao,drawDian,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
+  let renderer,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const active=game.heroes.map(u=>u.hero)
@@ -180,6 +182,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       }),
       active.some(h=>h.id===110)&&garudaEffects(scene,game).then(draw=>drawGaruda=draw),
       active.some(h=>h.id===169)&&bowEffects(scene,game).then(draw=>drawBow=draw),
+      active.some(h=>h.id===106)&&qiaoEffects(scene,game).then(draw=>drawQiao=draw),
       active.some(h=>h.id===109)&&dajiSpells(scene,game,camera).then(draw=>drawDaji=draw),
       active.some(h=>h.id===184)&&songEffects(scene,game).then(draw=>drawSong=draw),
       active.some(h=>h.id===118)&&timeEffects(scene,game).then(draw=>drawTime=draw),
@@ -239,10 +242,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
           scene.add(...body.blades)
           body.dashRoot=Object.values(body.bones).find(b=>b.name==='Bip001')
         }
-        if(id===106){
-          body.fan=splitFan(body)
-          scene.add(body.fan)
-        }
+        if(id===106)body.releaseFan=splitFan(body)
         if(id===167){
           // Local transforms of the recall effect and its Yun mesh in e69917acf423b334.
           const mount=new T.Group(),cloud=await prop('nimbus')
@@ -443,7 +443,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
           m.blades[0].updateFlight(b,t,show&&!b.armored)
           m.blades[1].updateFlight(b,t,show&&b.armored)
         }
-        if(m.fan)m.fan.updateFlight(u.fan,t,u.fan?.x!=null&&visible(u.fan)&&inSight(game,u.fan,player.team))
+        m.releaseFan?.(u.fan?.x!=null)
         if(u.hero?.id===153||u.traceUntil>t||m.wasTracing)fadeBody(m,u.traceUntil>t||u.hiddenUntil>t?.36:u.fade>t?.36+.64*(u.fade-t)/1.5:1)
         m.wasTracing=u.traceUntil>t
         if(m.double){
@@ -650,6 +650,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       drawDivine?.(visible)
       drawGaruda?.(hidden,visible)
       drawOverlord(hidden,visible)
+      drawQiao?.(hidden,visible)
       drawDaji?.(hidden,visible)
       drawSong?.(hidden,visible)
       drawTime?.(hidden,visible)
@@ -986,14 +987,14 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       if(f.kind==='whirlwind'){
         ctx.globalAlpha=Math.min(1,(1-a)*5)
         ring(...screen(f.p),s*f.r,f.color,1.5)
-        for(let k=0;k<32;k++){
-          const height=(a*2+k/32)%1
+        if(f.active)for(let k=0;k<32;k++){
+          const height=((t-f.start)*2+k/32)%1
           const angle=k*2.4+t*9,r=(.25+height*.75)*f.r*s
           const [px,py]=screen(f.p,height*4)
           petal(px+Math.cos(angle)*r,py+Math.sin(angle)*r*aspect,k%16,.65*s,angle)
         }
       }
-      if(f.kind==='meteor'&&meteor.naturalWidth&&!hidden.has(f.target)){
+      if(f.kind==='meteor'&&meteor.naturalWidth&&!hidden.has(f.target)&&f.target.life===f.life){
         const [tx,ty]=screen(f.target,1)
         ctx.save()
         ctx.globalCompositeOperation='lighter'
@@ -1026,7 +1027,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     if(player.hp)radar.marker(player,'#b2ff65')
     radar.signal(ctx,screen)
     for(const f of game.fx){
-      if(f.kind==='heartHit')continue
+      if(f.kind==='heartHit'||f.flower&&drawQiao)continue
       if(f.kind==='earworm'){
         if(!drawSong&&inSight(game,f.p,player.team)){
           const age=(t-f.start)/f.duration
@@ -1293,6 +1294,9 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       }
       if(player.hero.id===166&&spec===shape(player.hero,0)&&chargeInRange(game,player))
         spec={kind:'self',reach:chargeReach}
+      if(player.hero.id===106&&spec===shape(player.hero,2)){
+        for(const e of stormTargets(game,player))ring(...screen(e),1.5*s,'#ff98d0',2)
+      }
       if(player.hero.id===109){
         if(spec===shape(player.hero,1)){
           const chosen=game.input.previewPortrait||(lock?.hero?lock:null)

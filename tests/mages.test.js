@@ -347,3 +347,39 @@ test('Purify clears the charm timer before an unrelated stun and new Captivate s
   assert.ok(e.captivated>g.time&&e.stun>g.time)
   assert.equal(e.charmEnd,0)
 })
+
+test('Meteor Storm skips invulnerable heroes and switches back when they can be hit',()=>{
+  const {g,p,e}=duel(106)
+  g.bot=g.defend=()=>{}
+  const m=g.add(1,'minion',{x:52,y:50},4000,0,1)
+  e.invulnerable=.45
+  g.cast(p,2)
+  g.tick(.02)
+  assert.equal(g.fx.find(f=>f.kind==='meteor').target,m)
+  g.tick(.28)
+  assert.equal(m.hp,3600)
+  g.tick(.21)
+  assert.equal(g.fx.find(f=>f.kind==='meteor').target,e)
+  g.tick(.26)
+  assert.equal(e.hp,e.max-400)
+})
+
+test('Whirlwind switches from warning to vortex on launch and cancels on death during windup',()=>{
+  for(const interrupted of [true,false]){
+    const {g,p,e}=duel(106)
+    g.bot=g.defend=()=>{}
+    g.cast(p,1,{x:1,y:0,distance:6})
+    const wind=g.fx.find(f=>f.kind==='whirlwind')
+    g.tick(.2)
+    assert.ok(!wind.active)
+    if(interrupted)g.hurt(e,p,1e6)
+    g.tick(.12)
+    assert.equal(g.fx.includes(wind),!interrupted)
+    if(interrupted)assert.equal(e.launchedUntil,undefined)
+    else{
+      assert.ok(wind.active)
+      assert.equal(wind.start,g.time)
+      assert.equal(wind.start+wind.duration,e.launchedUntil)
+    }
+  }
+})

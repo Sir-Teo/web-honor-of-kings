@@ -6,7 +6,15 @@ export function qiaoDamage(u,i){
   return [585+50*rank+.8*magic,300+40*rank+.5*magic,400+100*rank+magic][i]
 }
 
-export function castQiao(g,u,i,{v,range,shift,hit,nearby}){
+export function stormTargets(g,u,hits){
+  const pool=g.enemies(u,shape(u.hero,2).reach).filter(e=>
+    e.kind!=='tower'&&e.kind!=='base'&&!(e.invulnerable>g.time)&&
+    !g.concealed(e,u.team)&&(hits?.get(e)||0)<4)
+  const heroes=pool.filter(e=>e.hero)
+  return heroes.length?heroes:pool
+}
+
+export function castQiao(g,u,i,{v,range,shift,hit}){
   const spec=shape(u.hero,i),power=qiaoDamage(u,i)
   if(!i){
     // Prop1 swings forward at frame 12 of the 30 fps Spell1 clip.
@@ -16,8 +24,12 @@ export function castQiao(g,u,i,{v,range,shift,hit,nearby}){
   }
   if(i===1){
     const center=shift(u,v,range)
-    g.effect('whirlwind',center,center,'#ffadeb',1.8,spec.width)
-    g.later(u,.3,()=>{
+    const wind=g.effect('whirlwind',center,center,'#ffadeb',.3,spec.width)
+    g.later(u,wind.duration,()=>{
+      // A canceled cast only draws the warning. Start the vortex on the hit tick.
+      wind.active=true
+      wind.start=g.time
+      wind.duration=1.5
       for(const e of g.enemies(u,spec.width,center)){
         if(!hit(e,1,1.5,0,false,power)||!e.hp||e.indomitable>g.time)continue
         e.launchDuration=1.5*controlDuration(e,g.time)
@@ -29,19 +41,17 @@ export function castQiao(g,u,i,{v,range,shift,hit,nearby}){
   u.breeze=u.meteorUntil=g.time+6
   const hits=new Map()
   for(let n=0;n<12;n++)g.later(u,n*.5,()=>{
-    const pool=nearby().filter(e=>(hits.get(e)||0)<4)
-    const heroes=pool.filter(e=>e.hero)
-    const e=g.sample(heroes.length?heroes:pool)
+    const e=g.sample(stormTargets(g,u,hits))
     if(!e)return
     const life=e.life
-    g.effect('meteor',e,e,'#ffd5ed',.25)
-    g.fx.at(-1).target=e
+    const meteor=g.effect('meteor',e,e,'#ffd5ed',.25)
+    meteor.target=e;meteor.life=life
     g.later(u,.25,()=>{
       if(!e.hp||life!==e.life||e.returning)return
       const count=hits.get(e)||0
       if(hit(e,1,0,0,false,count?power*.5:power)){
         hits.set(e,count+1)
-        g.effect('ring',e,e,'#ffd5ed',.3,1.5)
+        g.effect('ring',e,e,'#ffd5ed',.3,1.5).flower=true
       }
     })
   })

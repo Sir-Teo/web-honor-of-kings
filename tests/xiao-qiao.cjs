@@ -12,6 +12,11 @@ async function run(){
       p.setDefaultTimeout(15000)
       const press=s=>hasTouch?p.tap(s):p.click(s)
       const cast=i=>hasTouch?press('.spell.s'+i):p.keyboard.press('qer'[i])
+      await p.route('**/field.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('renderer.render(scene,camera)','window.mesh=name=>scene.getObjectByName(name);renderer.render(scene,camera)')
+        await route.fulfill({response,body})
+      })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await press('.roster button:has-text("Xiao Qiao")')
@@ -25,27 +30,39 @@ async function run(){
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         Match.prototype.tick=function(dt){
           if(!this.time){
-            window.game=this;this.bot=()=>{};this.wave=Infinity
+            window.game=this;this.bot=this.defend=()=>{};this.wave=Infinity
             Object.assign(this.player,{x:42,y:50,level:4,ranks:[2,1,1]})
             Object.assign(this.heroes[5],{x:50,y:50,hp:8000,max:8000})
           }
           if(!window.freeze)tick.call(this,dt)
+          if(window.warning&&this.fx.some(f=>f.kind==='whirlwind'&&!f.active))window.freeze=true
           if(this.player.fan?.x>=46&&window.capture)window.freeze=true
+          if(this.player.fan?.left===0&&this.player.fan.x<46&&window.returning)window.freeze=true
         }
       })
       await press('.confirm button')
       await p.waitForSelector('#score b')
       if(!hasTouch)await p.mouse.move(width*(.5+8/45),height*.5)
+      await p.evaluate(()=>window.warning=true)
       await cast(1)
-      await p.waitForFunction(()=>game.heroes[5].launchedUntil>game.time)
+      await p.waitForFunction(()=>window.freeze&&mesh('xuanzeyuanhuan_van_004_01')?.visible)
+      assert.ok(await p.evaluate(()=>!mesh('other_bo_33')?.visible))
+      await p.evaluate(()=>window.warning=window.freeze=false)
+      await p.waitForFunction(()=>game.heroes[5].launchedUntil>game.time&&mesh('other_bo_33')?.visible)
+      assert.ok(await p.evaluate(()=>!mesh('xuanzeyuanhuan_van_004_01').visible))
       await cast(2)
       await p.waitForFunction(()=>game.player.meteorUntil>game.time)
       await p.evaluate(()=>window.capture=true)
       await cast(0)
       await p.waitForFunction(()=>window.freeze&&window.bodyIndices===2400)
+      assert.ok(await p.evaluate(()=>mesh('sanzi_xjj_01')?.visible&&mesh('huazhen_xjj_02_1')?.visible))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/fan'+width+'.jpg'})
-      await p.evaluate(()=>window.capture=window.freeze=false)
-      await p.waitForFunction(()=>!game.player.fan&&window.bodyIndices===2712)
+      await p.evaluate(()=>{window.returning=true;window.capture=window.freeze=false})
+      await p.waitForFunction(()=>window.freeze&&mesh('sanzi_xjj_01').position.x===game.player.fan.x)
+      assert.equal(await p.evaluate(()=>window.bodyIndices),2400)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/returnfan'+width+'.jpg'})
+      await p.evaluate(()=>window.returning=window.freeze=false)
+      await p.waitForFunction(()=>!game.player.fan&&window.bodyIndices===2712&&!mesh('sanzi_xjj_01').visible)
       assert.ok(await p.evaluate(()=>game.heroes[5].hp<6900))
       await press('#pause')
       const menu=p.locator('.pauseMenu')

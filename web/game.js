@@ -985,7 +985,6 @@ export class Match{
       return false
     }
     if(chosen&&(portrait||!aim||useLock))aim=this.portraitAim(chosen)
-    const nearby=()=>this.enemies(u,11).filter(e=>!buildings(e)&&!this.concealed(e,u.team))
     let target
     if(useLock)target=chosen
     else if(id===129&&i===2)target=leapTarget(this,u,aim)
@@ -1090,7 +1089,7 @@ export class Match{
         castDaji(this,u,i,{start,v,target,hit})
         break
       case 106:
-        castQiao(this,u,i,{v,range,shift,hit,nearby})
+        castQiao(this,u,i,{v,range,shift,hit})
         break
       case 167:
         castWukong(this,u,i,v,dash,hit)
