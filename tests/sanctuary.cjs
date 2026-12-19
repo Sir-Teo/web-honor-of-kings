@@ -23,7 +23,9 @@ async function main(){
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         const {models}=await (await fetch('./assets/sanctuary.json')).json()
         window.layer=key=>fieldScene.children.find(m=>m.visible&&m.name===models[key].mesh.name)
-        window.fountain=()=>fieldScene.children.some(m=>m.visible&&m.name==='Recall arrival')
+        const {pillar}=await (await fetch('./assets/spawn.json')).json()
+        window.fountain=()=>fieldScene.children.some(m=>m.visible&&m.name===pillar.name)
+        window.arrival=()=>fieldScene.children.some(m=>m.visible&&m.name==='Recall arrival')
         const {resurrection}=await (await fetch('./assets/status.json')).json()
         const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage
         proto.drawImage=function(image,...args){
@@ -64,10 +66,10 @@ async function main(){
       else await p.keyboard.press('7')
       assert.ok(await p.evaluate(()=>!game.input.spectator&&!game.input.camera))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/sage-'+width+'.jpg'})
-      assert.ok(await p.evaluate(()=>!layer('ray')&&!fountain()))
+      assert.ok(await p.evaluate(()=>!layer('ray')&&!fountain()&&!arrival()))
       await p.evaluate(()=>{window.holdArrival=true;window.freeze=false})
       await p.waitForFunction(()=>window.freeze&&u.hp>0&&layer('ray')&&!layer('fire'))
-      assert.ok(await p.evaluate(()=>!fountain()&&layer('ray').material.opacity>0))
+      assert.ok(await p.evaluate(()=>!fountain()&&!arrival()&&layer('ray').material.opacity>0))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/sage-arrival-'+width+'.jpg'})
       await p.evaluate(()=>{window.holdArrival=window.freeze=false})
       await p.waitForFunction(()=>!layer('ray')&&!layer('floor'))
@@ -96,7 +98,7 @@ async function main(){
         u.deadUntil=game.time+.05
       })
       await p.waitForFunction(()=>u.hp&&fountain())
-      assert.ok(await p.evaluate(()=>u.x===u.spawn.x&&u.y===u.spawn.y&&!layer('ray')))
+      assert.ok(await p.evaluate(()=>u.x===u.spawn.x&&u.y===u.spawn.y&&!arrival()&&!layer('ray')))
       assert.deepEqual(errors,[])
       console.log(width,height,'Sanctuary purchase, revival marker, input and defeat OK')
       await p.close()
