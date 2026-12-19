@@ -1,6 +1,9 @@
 import {intercept} from './projectiles.js'
 import {shape} from './aim.js'
 
+export const bladeDamage=(rank,bonus)=>300+60*rank+.85*bonus
+export const tempestDamage=(rank,bonus)=>160+rank*32+.6*bonus
+
 const unit=e=>e.kind!=='base'&&e.kind!=='tower'
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 export const armorAttack=(u,t)=>u.armorUntil>t?50+50*u.ranks[2]:0
@@ -15,7 +18,7 @@ export function castKaizer(g,u,i,{start,v,shift,hit,color,restore}){
   if(!i){
     const {reach,width}=shape(u.hero,i)
     u.blade={u,dx:v.x,dy:v.y,release:t+.16,left:reach,width,seen:new Set(),rate:.15+.03*rank,
-      damage:300+60*rank+.85*bonus,heal:350+70*rank+.05*(u.bonus?.health||0),
+      damage:bladeDamage(rank,bonus),heal:350+70*rank+.05*(u.bonus?.health||0),
       refund:.3*(u.cd[0]-t),hit,restore,armored:u.armorUntil>t}
     return
   }
@@ -24,7 +27,7 @@ export function castKaizer(g,u,i,{start,v,shift,hit,color,restore}){
       const foes=g.enemies(u,5).filter(e=>unit(e)&&(e.x-u.x)*v.x+(e.y-u.y)*v.y>=0&&
         Math.abs((e.x-u.x)*v.y-(e.y-u.y)*v.x)<3)
       g.effect('line',u,shift(u,v,5),color,.25,3)
-      const power=(160+rank*32+.6*bonus)*(foes.length===1?1.5:1)
+      const power=(tempestDamage(rank,bonus))*(foes.length===1?1.5:1)
       const launch=delay>.1
       for(const e of foes){
         if(e.immune>g.time||!hit(e,1,launch?1:0,0,false,power))continue

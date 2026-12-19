@@ -1,5 +1,9 @@
 import {open} from './nav.js'
 
+export const slashDamage=(rank,bonus)=>600+120*rank+2*bonus
+export const soulDamage=(rank,bonus)=>100+20*rank+.35*bonus
+export const leapDamage=(rank,bonus)=>650+325*rank+2.4*bonus
+
 // In the 30 fps Spell3_1 track Bip001 lifts after frame 16 and reaches
 // standing height again on frame 42. Horizontal travel follows that window.
 export const lift=16/30,landing=42/30
@@ -41,7 +45,7 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
     const targets=area(u,6).filter(e=>leap||forward(e))
     if(targets.some(e=>e.hero&&!(e.invulnerable>g.time)))u.enchant=g.time+8
     else if(!leap)u.enchant=0
-    const damage=leap?650+325*rank+2.4*bonus:600+120*rank+2*bonus
+    const damage=leap?leapDamage(rank,bonus):slashDamage(rank,bonus)
     const heal=130+(leap?65:26)*rank+.025*extraHealth(u)
     for(const e of targets){
       if(!hit(e,0,leap?1:0,0,false,damage))continue
@@ -55,7 +59,7 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
     g.effect('sector',start,v,color,.35,i?8:6)
     if(!i)return sweep(false)
     let souls=0
-    for(const e of area(u,8))if(forward(e)&&hit(e,0,0,0,false,100+20*rank+.35*bonus)){
+    for(const e of area(u,8))if(forward(e)&&hit(e,0,0,0,false,soulDamage(rank,bonus))){
       slow(e,3,.15+.03*rank)
       souls++
     }

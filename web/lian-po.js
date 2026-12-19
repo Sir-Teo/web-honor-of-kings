@@ -1,6 +1,10 @@
 import {dist} from './kits.js'
 import {open,travel} from './nav.js'
 
+export const ramDamage=(rank,u)=>55+11*rank+.15*bonus(u)
+export const magmaShield=(rank,u)=>360+72*rank+.085*(u.bonus?.health||0)
+export const tremorDamage=(rank,u)=>200+rank*100+.5*bonus(u)
+
 const ground=e=>e.kind!=='tower'&&e.kind!=='base'
 const bonus=u=>u.bonus?.attack||0
 const collision=(u,e)=>e.hero?e.max:u.max
@@ -42,13 +46,13 @@ function ram(g,u,{start,v,dash,hit},rank){
     if(!ground(e))continue
     const x=e.x-start.x,y=e.y-start.y,d=x*v.x+y*v.y
     if(d<0||d>length+1||Math.abs(x*v.y-y*v.x)>2.7)continue
-    if(hit(e,1,.5,0,false,55+11*rank+.15*bonus(u)+.05*collision(u,e)))launch(g,e,.5)
+    if(hit(e,1,.5,0,false,ramDamage(rank,u)+.05*collision(u,e)))launch(g,e,.5)
   }
 }
 
 function charge(g,u,hit,rank){
   const p=point(u),end=g.time+1
-  u.shield=360+72*rank+.085*(u.bonus?.health||0)
+  u.shield=magmaShield(rank,u)
   u.shieldUntil=g.time+5
   u.magma={...p,end,rank}
   if(near(g,u,p).length)u.cd[0]=0
@@ -73,7 +77,7 @@ function tremor(g,u,{v,range,hit,shift},rank){
     g.effect('ring',u,u,color,.35,6)
     for(const e of near(g,u,u)){
       const center=dist(e,u)<=3?[.6,.9,1.5][i]*bonus(u):0
-      const damage=(i+1)*(200+rank*100+.5*bonus(u))+center+(i===2?.1*collision(u,e):0)
+      const damage=(i+1)*(tremorDamage(rank,u))+center+(i===2?.1*collision(u,e):0)
       if(!hit(e,1,i===2?1:0,0,false,damage))continue
       if(i===2)launch(g,e,1)
       else slow(g,e,(i+1)*(.15+.075*rank),g.time+1)

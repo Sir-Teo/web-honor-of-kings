@@ -2,6 +2,9 @@ import {afterglow} from './aim.js'
 import {intercept} from './projectiles.js'
 import {dist} from './kits.js'
 
+export const afterglowDamage=(rank,bonus)=>480+96*rank+1.1*bonus
+export const sunDamage=(rank,bonus)=>800+400*rank+1.2*bonus
+
 export const sunSpeed=34
 const gold='#ffb948'
 export const stacks=(u,t)=>u.chastiseUntil>t?u.chastise:0
@@ -59,7 +62,7 @@ export function castBow(g,u,i,{start,v,range,hit,shift}){
       g.effect('ring',center,center,gold,.32,width).solar='strike'
       for(const e of g.enemies(u,width,center)){
         const scale=dist(e,center)<=inner?1:.5
-        if(hit(e,0,0,0,false,(480+96*rank+1.1*bonus)*scale)){
+        if(hit(e,0,0,0,false,(afterglowDamage(rank,bonus))*scale)){
           slow(g,e,(.25+.05*rank)*scale,2)
         }
       }
@@ -68,7 +71,7 @@ export function castBow(g,u,i,{start,v,range,hit,shift}){
   }
   const length=Math.hypot(v.x,v.y)
   const dx=length?v.x/length:u.team?-1:1,dy=length?v.y/length:0
-  g.sunArrows.push({u,...start,dx,dy,travel:0,rank,hit,damage:800+400*rank+1.2*bonus})
+  g.sunArrows.push({u,...start,dx,dy,travel:0,rank,hit,damage:sunDamage(rank,bonus)})
 }
 
 // Sweep the whole segment so a long frame cannot skip a nearby interceptor.

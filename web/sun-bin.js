@@ -2,6 +2,9 @@ import {disable} from './rewards.js'
 import {intercept} from './projectiles.js'
 import {restore} from './kits.js'
 
+export const bombDamage=(rank,magic)=>575+115*rank+.6*magic
+export const fieldDamage=(b)=>500+125*b.rank+.45*b.magic
+
 export function timeReduction(u){
   if(u.hero.id!==118||!u.ranks[1])return 0
   return .075+.015*(u.ranks[1]-1)
@@ -55,7 +58,7 @@ function attach(g,b,e){
   const bomb=e.bomb={until:g.time+3,color:b.color,explode(){
     if(e.bomb!==bomb)return
     e.bomb=null
-    affect(g,b,e,4,575+115*rank+.6*magic,.15+.03*rank)
+    affect(g,b,e,4,bombDamage(rank,magic),.15+.03*rank)
   }}
   if(!e.hp)bomb.explode()
   else g.later(e,3,bomb.explode)
@@ -78,7 +81,7 @@ export function advanceTimeShots(g,dt){
       const {x,y}=contact?.first||b
       const field={x,y,shot:b,until:g.time+5}
       g.timeFields.push(field)
-      affect(g,b,field,6,500+125*b.rank+.45*b.magic,1)
+      affect(g,b,field,6,fieldDamage(b),1)
     }else if(contact)attach(g,b,contact.first)
     return false
   })

@@ -1,10 +1,14 @@
 import {open} from './nav.js'
 
+export const staffShield=(u)=>500+100*(u.ranks[0]-1)+1.5*u.atk+.15*(u.bonus?.health||0)
+export const vaultStrike=(rank,extra)=>320+64*rank+extra
+export const staffSlam=(rank,extra)=>250+125*rank+.8*extra
+
 export function blockSkill(g,u){
   if(!(u.shroud>g.time))return false
   u.shroud=0
   u.invulnerable=g.time+.2
-  u.shield=500+100*(u.ranks[0]-1)+1.5*u.atk+.15*(u.bonus?.health||0)
+  u.shield=staffShield(u)
   u.shieldUntil=g.time+4
   g.effect('ring',u,u,'#ffdc88',.35,3)
   return true
@@ -54,7 +58,7 @@ export function castWukong(g,u,i,v,dash,hit){
   if(i===2){
     g.effect('ring',u,u,'#ffd263',.5,5)
     for(const e of g.enemies(u,5)){
-      if(!hit(e,1,1,0,false,250+125*rank+.8*extra)||!e.hp)continue
+      if(!hit(e,1,1,0,false,staffSlam(rank,extra))||!e.hp)continue
       if(!(e.indomitable>t)){e.launchDuration=1;e.launchedUntil=t+1}
       e.mark={owner:u,until:t+6,left:3,damage:240+120*rank+.65*extra}
     }
@@ -73,7 +77,7 @@ export function castWukong(g,u,i,v,dash,hit){
   u.leap={...u.double}
   u.action='Spell2_2';u.busy=t;u.leapSpeed=t+1
   const execute=!victim.boss&&(victim.kind==='minion'||victim.buff)&&victim.hp<victim.max*.15
-  const damage=(320+64*rank+extra)*(victim.boss?1.25+.05*rank:1)
+  const damage=(vaultStrike(rank,extra))*(victim.boss?1.25+.05*rank:1)
   hit(victim,1,0,0,!!execute,execute?victim.hp:damage,false,true)
 }
 

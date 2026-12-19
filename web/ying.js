@@ -1,6 +1,9 @@
 import {restore} from './kits.js'
 import {open} from './nav.js'
 
+export const spearDamage=(rank,bonus)=>180+36*rank+.6*bonus
+export const starDamage=(rank,bonus)=>180+90*rank+.6*bonus
+
 const fire='#ff9842'
 const along=(a,b,v)=>(b.x-a.x)*v.x+(b.y-a.y)*v.y
 function lane(g,u,origin,v,length,width){
@@ -86,7 +89,7 @@ export function advanceStar(u,t){
 export function castYing(g,u,i,{start,v,hit,dash,shift,repeat}){
   const t=g.time,rank=u.ranks[i]-1,bonus=u.bonus?.attack||0
   gain(u,t)
-  const damage=180+36*rank+.6*bonus
+  const damage=spearDamage(rank,bonus)
   const strike=(length,width,dmg,stun=0)=>{
     g.effect('line',start,shift(start,v,length),fire,.24,width)
     for(const e of lane(g,u,start,v,length,width))hit(e,0,stun,0,false,dmg)
@@ -110,7 +113,7 @@ export function castYing(g,u,i,{start,v,hit,dash,shift,repeat}){
     }
     return
   }
-  const main=180+90*rank+.6*bonus
+  const main=starDamage(rank,bonus)
   if(repeat){
     const circle=u.star.returnAt>t
     if(circle&&!open(u.x,u.y)){

@@ -3,6 +3,9 @@ import {dist,restore} from './kits.js'
 import {open} from './nav.js'
 import {reach,shape} from './aim.js'
 
+export const whirlDamage=(rank,u)=>145+18*rank+.8*u.atk
+export const sealRate=(rank)=>.16+.04*rank
+
 const structure=v=>v.kind==='tower'||v.kind==='base'
 const gold='#ffdf87'
 export const chargeReach=7
@@ -68,7 +71,7 @@ export function castArthur(g,u,i,{aim,target,dash,hit}){
   }
   if(i===1){
     u.whirlUntil=t+5
-    for(let n=0;n<5;n++)g.later(u,n,()=>pulse(u,false,145+18*rank+.8*u.atk))
+    for(let n=0;n<5;n++)g.later(u,n,()=>pulse(u,false,whirlDamage(rank,u)))
     return
   }
   const center={x:target.x,y:target.y}
@@ -77,7 +80,7 @@ export function castArthur(g,u,i,{aim,target,dash,hit}){
   for(const e of g.enemies(u,5,center)){
     if(structure(e)||e.invulnerable>t)continue
     if(e===target){
-      if(!hit(e,1,.5,0,false,(.16+.04*rank)*e.max,true))continue
+      if(!hit(e,1,.5,0,false,(sealRate(rank))*e.max,true))continue
       markedHit(g,u,e)
     }
     if(!(e.indomitable>t)){

@@ -1,3 +1,4 @@
+import {skillCooldown} from './skill-cooldown.js'
 import {basePower,strike,adjustedDamage} from './strikes.js'
 import {advanceVote} from './surrender.js'
 import {organizeRiver,riverOrder,riverTarget} from './river-team.js'
@@ -17,7 +18,7 @@ import {advanceDaji,castDaji,captivatePenalty} from './daji.js'
 import {covered,engageCrystal,repairCrystal,siege} from './structures.js'
 import {contribute,awardDefeat,support,disable} from './rewards.js'
 import {castSong,triggerHymn,hymnSpeed,advanceNotes,supportTeam} from './cai-yan.js'
-import {castTime,advanceTimeShots,timeReduction,timeSpeed} from './sun-bin.js'
+import {castTime,advanceTimeShots,timeSpeed} from './sun-bin.js'
 import {activeCall,signalTarget} from './signals.js'
 import {incoming,sampleControl} from './recap.js'
 import {pageFor,bonuses} from './arcana.js'
@@ -725,11 +726,7 @@ export class Match{
     if(u.hero.id===537)return !u.lightningDash&&!(u.rising>this.time)&&i<2&&u.ranks[i]&&u.cd[i]>this.time&&u.resolve===6
     return i===2&&u.hero.id===110&&u.volley?.end>this.time&&this.time>=u.volley.start+.35
   }
-  cooldown(u,i){
-    const rank=Math.max(1,u.ranks[i])
-    const base=u.hero.skills[i][1]-u.hero.cdStep[i]*(rank-1)
-    return base*Math.max(.6,u.haste-(u.auraSpeed||0)*.0075-timeReduction(u))*(u.azure>this.time?.8:1)
-  }
+  cooldown(u,i){return skillCooldown(u,i,this.time)}
   useCommon(u,aim){
     const t=this.time,key=u.common
     if(!canUseCommon(this,u))return false

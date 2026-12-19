@@ -1,6 +1,10 @@
 import {dist,restore} from './kits.js'
 import {intercept} from './projectiles.js'
 
+export const songHeal=(rank,magic)=>60+rank*12+.2*magic
+export const earwormDamage=(rank,magic)=>270+rank*54+.48*magic
+export const tuneHeal=(rank,magic)=>90+rank*45+.45*magic
+
 const inRange=(u,a)=>a.hp&&a.team===u.team&&dist(u,a)<=8
 function weakest(g,u){
   let best
@@ -32,21 +36,21 @@ export function castSong(g,u,i,{start,v,hit}){
   if(i===1){
     const len=Math.hypot(v.x,v.y)
     g.notes.push({...start,u,hit,dx:len?v.x/len:1,dy:len?v.y/len:0,left:14,
-      visits:new Map(),contacts:0,damage:270+rank*54+.48*magic})
+      visits:new Map(),contacts:0,damage:earwormDamage(rank,magic)})
     return
   }
   if(!i){
     u.songEnd=g.time+3
     for(let j=0;j<6;j++)g.later(u,j*.5,()=>{
       for(const a of g.units)if((a.hero||a.kind==='minion')&&inRange(u,a))
-        heal(g,u,a,(60+rank*12+.2*magic)*(a.hero?1:.5))
+        heal(g,u,a,(songHeal(rank,magic))*(a.hero?1:.5))
     })
   }else{
     u.tuneEnd=g.time+5
     for(let j=0;j<10;j++)g.later(u,j*.5,()=>{
       const a=weakest(g,u)
       if(!a)return
-      heal(g,u,a,90+rank*45+.45*magic)
+      heal(g,u,a,tuneHeal(rank,magic))
       a.ward=200+rank*100+.3*magic
       a.wardEnd=g.time+.5
       u.recipient=a

@@ -1,5 +1,7 @@
 import {dist} from './kits.js'
 
+export const windSpeed=(rank)=>.1+.025*rank
+
 export const chaseBonus=u=>.15+.15*(u.level-1)/14
 export function pursuit(g,u,v){
   const ahead=g.heroes.some(e=>{
@@ -29,7 +31,7 @@ export function protectingWinds(g,u){
 }
 export function yuSpeed(u,t){
   const rank=u.ranks[1]
-  const winds=rank?(.1+.025*rank)*(u.winds>t?2:1):0
+  const winds=rank?(windSpeed(rank))*(u.winds>t?2:1):0
   return ((u.baseSpeed||0)+(u.bonus?.speed||0)+(u.auraSpeed||0))/100+(u.stormStrike>t?.2:0)+winds+(u.vaultSpeed>t?.2:0)
 }
 export const boltPower=u=>90+Math.round(90*(u.level-1)/14)+.12*u.atk

@@ -2,6 +2,10 @@ import {travel} from './nav.js'
 import {intercept} from './projectiles.js'
 import {blockSkill} from './wukong.js'
 
+export const grenadeDamage=(rank,bonus)=>520+104*rank+1.2*bonus
+export const rocketDamage=(rank,bonus)=>450+90*rank+1.25*bonus
+export const airDamage=(rank,bonus)=>520+260*rank+1.2*bonus
+
 const enemies=(g,u,center,r)=>g.enemies(u,r,center).filter(e=>e.kind!=='tower'&&e.kind!=='base')
 export const barrageShape={kind:'line',reach:12,width:1.3}
 export const barrageReady=u=>u.barrage||u.hits>=4
@@ -67,16 +71,16 @@ export function castLuban(g,u,i,{start,v,range,shift,hit,color}){
   const shot={u,rank,hit,color,dx,dy}
   u.barrage=true
   if(!i){
-    mark(g,{...shot,kind:'grenade',damage:520+104*rank+1.2*bonus},shift(start,v,range),.3)
+    mark(g,{...shot,kind:'grenade',damage:grenadeDamage(rank,bonus)},shift(start,v,range),.3)
   }else if(i===1){
     for(const e of enemies(g,u,start,4)){
       const x=e.x-start.x,y=e.y-start.y
       if(x*dx+y*dy<0||Math.abs(x*dy-y*dx)>1.5||e.indomitable>g.time||e.invulnerable>g.time)continue
       if(!blockSkill(g,e))travel(e,{x:dx,y:dy},4)
     }
-    g.rockets.push({...shot,...start,kind:'rocket',damage:450+90*rank+1.25*bonus})
+    g.rockets.push({...shot,...start,kind:'rocket',damage:rocketDamage(rank,bonus)})
   }else{
-    const ship={...shot,kind:'air',damage:520+260*rank+1.2*bonus,start,
+    const ship={...shot,kind:'air',damage:airDamage(rank,bonus),start,
       x:start.x+4*dx,y:start.y+4*dy,team:u.team,range:7,until:g.time+14,next:g.time}
     g.scouts.push(ship)
     g.airships.push(ship)

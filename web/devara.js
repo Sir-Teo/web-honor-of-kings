@@ -4,6 +4,8 @@ import {dist,restore} from './kits.js'
 import {open,travel} from './nav.js'
 import {destination} from './lu-bu.js'
 
+export const legacyDamage=(rank,magic)=>100+50*rank+.22*magic
+
 const unit=e=>e.kind!=='tower'&&e.kind!=='base'
 const resolve=(u,n)=>u.resolve=Math.min(6,(u.resolve||0)+n)
 export const thunderDamage=(u,i)=>240+48*(u.ranks[i]-1)+.5*(u.magic||0)
@@ -69,7 +71,7 @@ export function castDevara(g,u,i,{start,v,shift,hit,shield,color}){
     if(!foe)return
     struck.add(foe)
     g.effect('bolt',u,foe,color,.32)
-    if(hit(foe,1,0,0,false,100+50*rank+.22*magic)){
+    if(hit(foe,1,0,0,false,legacyDamage(rank,magic))){
       resolve(u,1)
       u.shield+=160+80*rank+.025*(u.bonus?.health||0)
       u.shieldUntil=g.time+2

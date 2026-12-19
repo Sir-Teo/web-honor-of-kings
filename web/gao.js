@@ -1,11 +1,13 @@
 import {destination} from './lu-bu.js'
 import {shape} from './aim.js'
 
+export const shadowDamage=(rank,attack,i)=>[400+80*rank+1.35*attack,200+40*rank+.9*attack,750+375*rank+2.55*attack][i]
+
 export const shadowCooldown=u=>24-2*u.ranks[2]
 
 export function castGao(g,u,i,{start,v,shift,hit}){
   const rank=u.ranks[i]-1,attack=u.bonus?.attack||0
-  const damage=[400+80*rank+1.35*attack,200+40*rank+.9*attack,750+375*rank+2.55*attack][i]
+  const damage=shadowDamage(rank,attack,i)
   const strike=e=>!(e.immune>g.time)&&hit(e,1,0,0,false,damage)
   if(!i){
     const list=g.enemies(u,4.5).filter(e=>e.kind!=='tower'&&e.kind!=='base')
