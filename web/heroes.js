@@ -133,9 +133,12 @@ export function previewClips(hero,slot,suit=false){
 const arthurIcons=['arthur-charge','slam-vortex','arthur-seal']
 const kaizerIcons=['blade','arc','burst']
 export const dajiEffects=['soul-blast','charm','heart']
+export function skillImage(h,i){
+  if(h.id===166)return 'assets/'+arthurIcons[i]+'.png'
+  if(h.id===193)return 'assets/kaizer-'+kaizerIcons[i]+'.png'
+  if(h.id===109)return 'assets/'+dajiEffects[i]+'.png'
+  return 'assets/skills/'+h.id+'-'+i+'.png'
+}
 export function skillIcon(h,i){
-  if(h.id===166)return `<img src="assets/${arthurIcons[i]}.png" alt="">`
-  if(h.id===193)return `<img src="assets/kaizer-${kaizerIcons[i]}.png" alt="">`
-  if(h.id===109)return `<img src="assets/${dajiEffects[i]}.png" alt="">`
-  return `<img src="assets/skills/${h.id}-${i}.png" alt="">`
+  return `<img src="${skillImage(h,i)}" alt="">`
 }

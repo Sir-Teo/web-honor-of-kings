@@ -1,0 +1,217 @@
+import {heroes,skillImage} from './heroes.js'
+import {passives} from './passives.js'
+import {items} from './equipment.js'
+import {commonSkills} from './common.js'
+import {shadowThreat} from './shadow-warning.js'
+import {shadowRemaining,shadowInfo} from './gao.js'
+import {guardSpeed} from './fountain.js'
+import {protectionPercent,towerPenalty} from './structures.js'
+import {vanguardBoosted,vanguardWait} from './arthur.js'
+import {windSpeed} from './boots.js'
+import {sanctuaryStatus} from './sanctuary.js'
+import {mechSpeed} from './liu-shan.js'
+import {spinSpeed} from './wuyan.js'
+import {barrageReady} from './luban.js'
+import {arenaDefense} from './lu-bu.js'
+import {frostPenalty,shieldStatus} from './zhaojun.js'
+import {stacks as bowStacks} from './hou-yi.js'
+import {chargeLevel,spearForms,spearCount} from './ying.js'
+import {onPath} from './shadow.js'
+import {captivatePenalty} from './daji.js'
+
+const source=(name,file,detail)=>({name,icon:'assets/'+file+'.png',detail})
+const itemIndex=new Map(items.map(i=>[i.id,i]))
+const itemEffects=[
+  ['traceUntil','Traceless',1161],['counterUntil','Countersiege',1327],
+  ['scarSlow','Frostscar',13310,true],['bloodUntil','Blood Fury',1328,false,1350],
+  ['impactSlow','Impact',1341,true,1351],['skyUntil','Dispel',11311,false,1157],
+  ['daybreakUntil','Daybreak',1141,false,1156],['maimSlow','Maim',11311,true,1157],
+  ['moonUntil','Moonguard',1239,false,1242],['curtainUntil','Dark Curtain',1127],
+  ['coldUntil','Cold Steel',1333,true],['shockUntil','Frost Shock',1336,true],
+  ['stormStrike','Storm Strike',1136],['manaShieldUntil','Mana Shield',1227]
+]
+
+const skills=new Map()
+for(const h of heroes){
+  const [name,text]=passives[h.id]
+  skills.set(h.id+'-p',source(h.name+' · '+name,'skills/'+h.id+'-passive',text))
+  for(const [i,[name,,detail]] of h.skills.entries())
+    skills.set(h.id+'-'+i,{name:h.name+' · '+name,icon:skillImage(h,i),detail})
+}
+const skill=(id,i='p')=>skills.get(id+'-'+i)
+const shadow=source('Gao Changgong · Shadow','skills/153-3',shadowInfo)
+const common=key=>source('Common skill · '+commonSkills[key].name,'skills/common-'+key,commonSkills[key].description)
+
+// Each entry has a stable identity even when its label or icon changes.
+// Only expose effects the player can feel. Never include a hidden caster's
+// position or read another player's bag to identify an ambiguous source.
+export function statusList(g,{movement='Steer',castLock}={}){
+  const p=g.player,t=g.time,id=p.hero.id,list=[]
+  const left=end=>Math.ceil(end-t)+'s'
+  function add(key,label,info,end,style='',negative=false,icon){
+    list.push({key,label,name:info.name,detail:info.detail??info.note,icon:icon?'assets/'+icon+'.png':info.icon,
+      end,style,negative})
+  }
+  function timed(key,label,info,style='',negative=false){
+    if(p[key]>t)add(key,label+' '+left(p[key]),info,p[key],style,negative)
+  }
+  function gear(base,upgrade){
+    return itemIndex.get(upgrade&&p.bag.some(i=>items[i]?.id===upgrade)?upgrade:base)
+  }
+  const penalty=towerPenalty(g,p)
+  if(penalty)add('towerPenalty','Damage dealt −'+protectionPercent(penalty),
+    source('Enemy tower','notify-tower-red','Tower protection reduces the damage you deal while diving. Leave the tower’s range to remove the penalty.'),null,'danger towerPenalty',true)
+  if(castLock)add('castLock',castLock,source('Skill unavailable','skill-locked','The selected skill cannot be released yet.'),null,'',true)
+  timed('azure','Azure',source('Azure Golem','map-golem','Gain extra mana regeneration and reduce skill cooldowns by 20%.'),'azure')
+  timed('crimson','Crimson',source('Crimson Golem','map-golem','Basic hits burn the target and stack a slow twice. Towers and crystals are unaffected.'),'crimson')
+  if(p.chill>t)add('crimsonSlow','Slow −'+15*p.chillStacks+'% · '+left(p.chill),
+    source('Crimson Golem','map-golem','Crimson slows you by 15% per stack, up to two stacks.'),p.chill,'',true)
+  timed('reign','Reign',source(p.darkReign?'Dark Tyrant':'Tyrant',p.darkReign?'notify-tyrant-dark':'notify-tyrant','Hitting an enemy triggers chain lightning once every 3s. It deals extra damage to non-heroes.'),'reign')
+  timed('stormUntil','Storm',source('Tempest Dragon','notify-storm','Gain a shield that refreshes out of combat. Lightning slows nearby enemies and deals true damage.'),'stormUntil')
+  timed('primalUntil','Primal Bond',source('Dark river boss','notify-overlord-dark','Deal 60% less damage to river bosses.'),'primalUntil',true)
+  timed('wounded','Wounded',source('Tempest Dragon','notify-storm','Healing received is reduced by 50%.'),'wounded',true)
+  timed('dread','Dread',skill(110,2),'dread',true)
+  timed('legacyUntil','Legacy',skill(537,2),'legacyUntil')
+  timed('enchant','Enchant',skill(123),'enchant')
+  timed('hiddenUntil','Stealth',shadow,'hiddenUntil')
+  timed('fade','Fade',shadow,'fade')
+  for(const [key,label] of [['smiteSpeed','+30%'],['smiteSlow','−30%']]){
+    if(p[key]>t)add(key,label+' speed · '+Math.ceil((p[key]-t)*10)/10+'s',
+      {...common('smite'),name:'Smite Aura'},p[key],'bow '+key,key==='smiteSlow')
+  }
+  const boost=guardSpeed(p,t)
+  if(boost)add('baseGuardUntil','Base Guard +'+Math.ceil(boost*100)+'% · '+left(p.baseGuardUntil),
+    source('Fountain','guard-blue','Gain extra movement speed on respawn. The bonus fades as you leave the base.'),p.baseGuardUntil,'bow')
+  const spell=commonSkills[p.common]
+  if(p.common!=='smite'&&spell?.timer&&p[spell.timer]>t){
+    const end=p[spell.timer],remaining=end-t
+    add(spell.timer,spell.name+' '+(remaining<2?Math.ceil(remaining*10)/10:Math.ceil(remaining))+'s',common(p.common),end,'bow')
+  }
+  for(const [key,label,base,negative,upgrade] of itemEffects){
+    if(!(p[key]>t))continue
+    const item=gear(base,negative?null:upgrade)
+    const effect=negative&&upgrade?source(label,'items/'+base,label==='Impact'?'An enemy’s Frigid Charge or Winter slows you before the freeze.':'An enemy’s Pure Sky or Sky Dome slows you and reduces the damage you deal to that enemy.'):item
+    add(key,label+' '+left(p[key]),effect,p[key],'',negative)
+  }
+  timed('imperil','Imperil',source('Mortal Punisher or Venomous Staff','items/11210','Healing received is reduced by 35%.'),'',true)
+  timed('rallyUntil','Rally',source('Roaming · Rally','items/1723','Gain movement speed from an ally’s Rally. Combat reduces the bonus.'))
+  timed('mirrorUntil','Revealed',source('Roaming · Mirror Domain','items/1737','A revealing wave slows you and exposes your location.'),'',true)
+  timed('guardUntil','Intimidate',common('intimidate'))
+  timed('weakenedUntil','Weakened',source('Intimidate','skills/common-intimidate','Deal '+(p.weakness??.25)*100+'% less damage.'),'',true)
+  if(p.hp&&windSpeed(p,t))add('wind','Divine Wind',gear(1426))
+  const warning=p.hiddenUntil>t&&!g.concealed(p,1-p.team)?'Visible to enemies':
+    p.detected?'Revealed in '+Math.ceil(shadowRemaining(p,t))+'s':
+    ['','Shadow nearby','Shadow close','Shadow very close'][shadowThreat(g,p)]
+  if(warning)add('warning',warning,shadow,null,'danger',true)
+  if(p.hp&&p.defenseItems?.has(1337))add('revive','Revive · '+sanctuaryStatus(p,t),gear(1337))
+  if(p.tempestUntil>t)add('tempest','Tempest ×'+p.tempestCount+' · '+left(p.tempestUntil),gear(1159),p.tempestUntil)
+  if(p.lightShield>0)timed('lightUntil','Firstlight ·',gear(1353))
+  if(p.iceBarrier>0)timed('iceUntil','Ice Armor ·',gear(1341,1351))
+  if(p.excaliburUntil>t)add('excalibur','Excalibur ×'+p.excaliburStacks+' · '+left(p.excaliburUntil),gear(1728),p.excaliburUntil)
+  if(p.purgeUntil>t)add('purge','Purge ×'+p.purgeStacks+' · '+left(p.purgeUntil),gear(1727),p.purgeUntil)
+  if(p.master?.until>t)add('master','Savagery '+left(p.master.until),gear(p.master.scar?13310:p.master.arcane?1236:1134),p.master.until)
+  if(p.sparks)add('spark','Spark '+p.sparks+'/3',gear(1135))
+  if(p.punisherHeal)add('punisher','Mortal Punisher',gear(11210))
+  if(p.veil)add('veil','Mist Veil '+Math.ceil(p.veil),gear(1335))
+  if(p.fearlessUntil>t)add('fearless','Fearless ×'+p.fearless,gear(1338),p.fearlessUntil)
+  if(p.guardHeal)add('guardian','Guardian',gear(1347),p.guardHeal.at+3)
+  if(p.jungle?.limit){
+    const item=p.bag.map(i=>items[i]).find(i=>i.jungle)
+    if(item)add('hunter','Hunter '+p.hunts+'/'+p.jungle.limit,item)
+  }
+
+  // Outgoing effects follow the hero's kit. Incoming marks keep the
+  // originating skill, even if the hero has since left the player's sight.
+  timed('charge','Charge',skill(166,0))
+  timed('whirlUntil','Whirl',skill(166,1))
+  timed('nextBolt','Extra bolt',skill(174,1))
+  timed('vaultSpeed','Attack speed',skill(174,2))
+  timed('shadowSpeed','Attack speed',shadow)
+  timed('winds','Protecting Winds',skill(174,1))
+  timed('breeze','Encouraging Thoughts',skill(106))
+  if(p.dagger)add('dagger','Sling '+left(p.dagger.until),skill(153,1),p.dagger.until,'danger',true)
+  const penaltyMagic=captivatePenalty(p,t)
+  if(penaltyMagic)add('captivated','Captivate −'+penaltyMagic+' · '+left(p.captivated),skill(109),p.captivated,'',true)
+  if(p.mark?.until>t&&p.mark.left)add('mark','Golden Cudgel ×'+p.mark.left,skill(167,2),p.mark.until,'',true)
+  if(id===537){
+    timed('thunderHit','Enhanced',skill(id))
+    if(p.rising>t)add('rising','Ascending',skill(id,2),p.rising)
+    if(g.canRecast(p,0)||g.canRecast(p,1))add('free','Free cast',skill(id))
+  }
+  if(id===129){
+    if(p.rageEnd>t)add('rage','Rage '+p.rage+'/6 · '+left(p.rageEnd),skill(id),p.rageEnd)
+    timed('outburst','+'+200*p.intensity+'% attack speed ·',skill(id,1))
+    timed('fury','Fury',skill(id,2))
+  }
+  if(id===193){
+    timed('summoning','Summoning',skill(id,2))
+    timed('armorUntil','Armor',skill(id,2))
+    timed('brand','Vortex Brand',skill(id,0))
+    timed('empowered','Dash',skill(id,1))
+  }
+  if(id===114){
+    timed('slam','Slam',skill(id,0))
+    if(p.overcharge>t)add('overcharge','Speed +'+Math.ceil(100*mechSpeed(p,t))+'%',skill(id,0),p.overcharge)
+    if(p.mechSpin)add('mechSpin','Spin '+(p.mechSpin.start+3-t).toFixed(1)+'s',skill(id,2),p.mechSpin.start+3)
+  }
+  if(id===117){
+    if(p.hurricane)add('hurricane','Speed +'+Math.round(100*spinSpeed(p))+'% · Shield '+Math.ceil(p.spinBarrier||0),skill(id,2))
+    timed('hammer','Hammer',skill(id,0))
+  }
+  if(id===112)add('barrage',barrageReady(p)?'Suppressive Fire':'Barrage '+(p.hits||0)+'/4',skill(id))
+  if(p.oak)add('oak','Oak Bolt '+Math.floor(100*(t-p.oak.start)*p.oak.rate)+'%',skill(174,0))
+  if(id===105){
+    if(p.tremor)add('tremor','Tremor '+(p.tremor.stage+1)+' / 3 · '+movement,skill(id,2))
+    else if(p.ramHits===2)add('heavy','Heavy strike ready',skill(id,0))
+  }
+  if(id===538){
+    const count=spearCount(p,t),form=spearForms[count]
+    if(form)add('will',count+' · '+form.name+' '+left(p.willUntil),skill(id),p.willUntil,'spear',false,'status-53809')
+    if(p.chargingAt!=null)add('chargeLevel','Charge '+Math.floor(100*chargeLevel(p,t))+'%',skill(id,1))
+  }
+  if(p.arena?.until>t){
+    const defense=arenaDefense(p,t)
+    add('arena',(defense?'Defenses +'+defense:'Outside ring')+' · '+left(p.arena.until),skill(123,2),p.arena.until)
+  }
+  if(id===166&&p.hp>0&&p.hp<p.max&&vanguardBoosted(p,t))
+    add('vanguard','2× Heal · '+vanguardWait(p,t).toFixed(1)+'s',skill(id),null,'effectStatus heal')
+  if(id===152&&p.hp){
+    const count=(p.hits||0)%3,{amount,wait}=shieldStatus(p,t)
+    const labels=[amount?'Shield '+amount+(wait?' · '+wait+'s':''):'Shield in '+wait+'s']
+    if(count)labels.push(count===2?'Icicles ready':'Icicles 1 / 3')
+    add('heart',labels,skill(id),null,'effectStatus frozenHeart')
+  }
+  if(p.songEnd>t||p.tuneEnd>t){
+    const labels=[]
+    if(p.songEnd>t)labels.push('Hymn '+left(p.songEnd))
+    if(p.tuneEnd>t)labels.push('Tune '+left(p.tuneEnd))
+    const info=labels.length===1?skill(184,p.songEnd>t?0:2):
+      source('Cai Yan · Hymn and Tune','skills/184-0','Heal nearby allies. Tune of Tranquility also protects the ally with the lowest HP.')
+    add('song',labels,info,Math.max(p.songEnd||0,p.tuneEnd||0),'bow song')
+  }
+  if(p.wardEnd>t&&id!==184)add('ward','Defense +'+Math.round(p.ward),skill(184,2),p.wardEnd)
+  if(p.flux?.until>t)add('flux','Time Flux · '+(p.flux.until-t).toFixed(1)+'s',skill(118,1),p.flux.until,'bow')
+  if(p.frostEnd>t)add('chill','Chill −'+Math.ceil(100*frostPenalty(p,t))+'%',skill(152),p.frostEnd,'',true)
+  if(id===167){
+    timed('empowered','Staff ready',skill(id))
+    timed('shroud','Shroud',skill(id,0))
+    timed('leapSpeed','Furious Advance',skill(id,1))
+  }
+  if(id===169){
+    const count=bowStacks(p,t)
+    if(count)add('shot',(count===3?'Triple Shot':count+' / 3')+' · '+left(p.chastiseUntil),
+      skill(id),p.chastiseUntil,'bow',false,'status-16901')
+    if(p.multi>t)add('multi','Volley '+left(p.multi),skill(id,0),p.multi,'effectStatus',false,'status-16911')
+  }
+  if(p.volley)add('arrows',p.volley.left+' arrows',skill(110,2),p.volley.end,'bow')
+  timed('wingSpeed','Wing speed',skill(110,1))
+  if(p.blazeUntil>t)add('blaze','Speed +'+2*p.blaze+'%',skill(142),p.blazeUntil,'effectStatus',false,'status-14202')
+  if(p.burningUntil>t)add('burning','Burning ×'+p.burning,skill(142),p.burningUntil,'effectStatus',true,'status-14202')
+  if(onPath(g,p))add('path','Shadow Path '+left(g.paths[p.team].until),
+    source('Shadow Vanguard','map-shadow','Follow the path to deal 10% more damage to structures.'),g.paths[p.team].until)
+  if(p.hp)timed('healSpeed','+15% speed',common('heal'),'heal')
+  timed('recoverUntil','Recovery',source('Recovery','skills/recovery','Regenerate health and mana over 5s. Incoming hits interrupt recovery.'))
+  timed('dewUntil','Dew',source('Healing Dew','skills/dew','Restore health and mana over five pulses. Damage from enemy heroes or structures interrupts healing.'),'heal dew')
+  timed('sharedDewUntil','Shared',source('Healing Dew','skills/dew','An ally’s roaming equipment shares 60% of the recovery with you. Incoming hits do not interrupt it.'),'heal dew')
+  return list
+}
