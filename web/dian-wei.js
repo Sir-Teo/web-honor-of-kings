@@ -30,6 +30,12 @@ export function leapTarget(g,u,aim){
     .sort((a,b)=>(aim?0:Number(!!b.hero)-Number(!!a.hero))||dist(a,point)-dist(b,point))[0]
 }
 
+// Keep the damage preview and the committed jump on the same open ground.
+export function leapLanding(start,target){
+  const d=dist(start,target),f=Math.max(0,1-1.25/(d||1))
+  return destination(start,{x:start.x+(target.x-start.x)*f,y:start.y+(target.y-start.y)*f})
+}
+
 export function castDian(g,u,i,{start,target,hit,color}){
   const t=g.time
   const hard=Number(u.stun>t)+Number(u.silence>t)
@@ -63,8 +69,7 @@ export function castDian(g,u,i,{start,target,hit,color}){
   if(i===1)g.later(u,9/30,land)
   else{
     // Spell3 lifts after frame 3 and plants the axe at frame 15.
-    const d=dist(start,target),f=Math.max(0,1-1.25/(d||1))
-    const end=destination(start,{x:start.x+(target.x-start.x)*f,y:start.y+(target.y-start.y)*f})
+    const end=leapLanding(start,target)
     u.dianStart=t
     u.dianMotion={start,end,from:t+3/30,until:t+15/30,land}
   }

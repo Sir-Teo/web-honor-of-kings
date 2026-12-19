@@ -29,7 +29,7 @@ import {kaizerEffects} from './kaizer-effects.js'
 import {spearModels,spearEffects} from './spear-effects.js'
 import {flameModels} from './flame-models.js'
 import {flameEffects} from './flame-effects.js'
-import {leapTarget,chargeRange as dianReach} from './dian-wei.js'
+import {leapTarget,leapLanding,chargeRange as dianReach} from './dian-wei.js'
 import {hammerEffects} from './hammer-effects.js'
 import {cameraRig} from './camera.js'
 import {splitFan,vortexBlade} from './fan.js'
@@ -1264,8 +1264,9 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       if([166,129].includes(player.hero.id)&&spec===shape(player.hero,2)){
         const e=player.hero.id===129?leapTarget(game,player,aim):excaliburTarget(game,player,aim)
         if(e){
-          const distance=Math.hypot(e.x-player.x,e.y-player.y)
-          direction={x:(e.x-player.x)/(distance||1),y:(e.y-player.y)/(distance||1),distance}
+          const center=player.hero.id===129?leapLanding(player,e):e
+          const dx=center.x-player.x,dy=center.y-player.y,distance=Math.hypot(dx,dy)
+          direction={x:dx/(distance||1),y:dy/(distance||1),distance}
           ring(...screen(e),2*s,'#ffda72',3)
         }else spec={kind:'self',reach:spec.reach}
       }

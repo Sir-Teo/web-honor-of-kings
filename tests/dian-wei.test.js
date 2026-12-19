@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {rageAttack,outburstHeal} from '../web/dian-wei.js'
+import {open} from '../web/nav.js'
+import {rageAttack,outburstHeal,leapLanding} from '../web/dian-wei.js'
 
 function arena(){
   const g=new Match(heroes.find(h=>h.id===129)),u=g.player,[a,b]=g.heroes.slice(5)
@@ -89,4 +90,21 @@ test('Dian Wei bots can cast through a stun without bypassing player controls',(
   assert.equal(u.rage,2)
   assert.ok(u.cd[1]>g.time)
   assert.equal(u.cd[0],0)
+})
+
+test('Leap preview matches the committed point up close, at range and beside terrain',()=>{
+  for(const [x,y,d] of [[50,50,.5],[50,50,7],[36,49,7]]){
+    const {g,u,a,advance}=arena()
+    Object.assign(u,{x,y})
+    Object.assign(a,{x:x+d,y,revealed:10})
+    const preview=leapLanding(u,a)
+    assert.ok(open(preview.x,preview.y))
+    if(x===36)assert.ok(preview.x<x+d-1.25)
+    else assert.equal(preview.x,x+Math.max(0,d-1.25))
+    assert.ok(g.cast(u,2,{x:1,y:0,distance:d}))
+    assert.deepEqual(u.dianMotion.end,preview)
+    a.y+=9
+    advance(15)
+    assert.deepEqual({x:u.x,y:u.y},preview)
+  }
 })
