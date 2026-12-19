@@ -103,7 +103,11 @@
     "Spell2_2": "2ec7a0e2bcca809b",
     "Spell4_Run": "42836c71d0eb00ed",
     "Atk2": "e70520b9557908fb",
-    "Atk3": "f7beecb445044810"
+    "Atk3": "f7beecb445044810",
+    "Spell4_Idle": "8055c833d2b9448e",
+    "Spell2_1": "dec1fd034ccaf0d0",
+    "Idle_Rest": "9a21f37488745af6",
+    "Idle_Rest01": "77f3f6b8c519a63f"
   },
   "167": {
     "Run1_Jump1": "520144174083aba8",
@@ -124,7 +128,8 @@
     "Dead": "b1ac7d82c388bf31",
     "Stun": "04b63a87d6f0a57e",
     "Atk2": "0fac57433d76a44f",
-    "Atk3": "f79ac841454e79ce"
+    "Atk3": "f79ac841454e79ce",
+    "Float": "75abda7c072692fa"
   },
   "azure": {
     "Idle": "9fe47f562d1795bb",

@@ -1903,6 +1903,10 @@
     "key": "f79ac841454e79ce",
     "sha256": "a59baabf2786bf7d54038c5b4af928384d38f4df353b54ef295a65270a61e94e"
   },
+  "167-float.json": {
+    "key": "75abda7c072692fa",
+    "sha256": "dfa6db8aae58df613ed768feb630d91839e61aa769c61478ba78c585cefe8fd9"
+  },
   "105.png": {
     "key": "e82447cbfa0162c9",
     "sha256": "e0d9bbf46582a54c5a0609754abc3c9cfa906dc405c72204e3f71ec4856ba3c3"
@@ -2374,6 +2378,22 @@
   "538-atk3.json": {
     "key": "f7beecb445044810",
     "sha256": "54a1458715996350c6a003efb056c06370074714a091fa8cddf47cc801cedf5d"
+  },
+  "538-spell4_idle.json": {
+    "key": "8055c833d2b9448e",
+    "sha256": "57bde59c0e12eee57e5124158051b7603031cb1d594c8d6a22558520abdf38cd"
+  },
+  "538-spell2_1.json": {
+    "key": "dec1fd034ccaf0d0",
+    "sha256": "23b20a480d9e13d85757372649fa5ae351cf9dc53d792858d0dd5801d73e2c51"
+  },
+  "538-idle_rest.json": {
+    "key": "9a21f37488745af6",
+    "sha256": "937c04ce05f02b4e4b4406e5c15e77972a8224c5d763df76c09c27b018df5efe"
+  },
+  "538-idle_rest01.json": {
+    "key": "77f3f6b8c519a63f",
+    "sha256": "d681baf139ea80e476bf6e7d06d3f2aabfc86bca5bd8ca4a88fcd4d9392d8ec3"
   },
   "538-detail.json": {
     "key": "49ba1dec3bf77b77",
