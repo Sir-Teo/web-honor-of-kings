@@ -153,7 +153,7 @@ function guide(g,desktop){
     ['1 / 2 / 3','Upgrade skills'],['G',custom?'Common skill on '+mode(3):g.settings.clickCast?'Select common skill and click the field to cast.':g.settings.quickCast?'Cast common skill on press. Shift + G to preview.':'Common skill'],['F / H','Recall / Recovery'],
     ['B / V','Shop / Quick buy'],['Tab','Scoreboard'],['P','Teleport when available']
   ]:[['Move',g.settings.stickMode==='follow'?'Start in the lower left and drag to steer. The joystick follows your thumb.':'Drag the left joystick'],['Attack','Hold the large attack button'],['Skills',g.settings.edgeCancel?'Drag to aim. Release outside the red ring to cancel.':'Drag to aim. Release to cast or move onto Cancel.'],['Touch skill aim','Quick needs a shorter drag. Precise gives more room to place a skill.'],['Upgrade','Tap + beside an available skill'],['Map','Hold and drag to look around']]
-  lines.push([desktop?'Hold 7 / 8 / 9 / 0':'Hold an ally portrait','Follow a teammate. Blue shows health. A green dot means their ultimate is ready.'])
+  lines.push([desktop?'Hold 7 / 8 / 9 / 0':'Hold an ally portrait','Follow a teammate. Blue shows health. Green means their ultimate is ready. Lightning means low mana.'])
   lines.push([desktop?'Backquote / ← →':'Auto view','While respawning, follow fights automatically. Select a teammate to stay with them.'])
   if(desktop)lines.push(['M','Open team signals'],['J / U / I / O','Attack / Retreat / Assemble / Caution at the cursor on the field or minimap'],['K','Death recap while respawning'])
   else lines.push(['Team signals','Tap + for the full map. Hold + and slide to a command to signal at your hero, or slide onto the minimap to mark a location.'])

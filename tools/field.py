@@ -62,25 +62,42 @@ def export_side_detail():
     sources[file]['match']='visual'
     image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).convert('RGB').save(out/file)
 
-def export_auto_camera():
-    # autoCameraBtn on Form_Battle_Part_DeathInteraction.
+def export_battle_hud():
     import struct
-    name='Battle_DeathInteraction_AutoCamera'
-    assert (name+'.png').encode() in (root/'9e6cf8aacca71a3b').read_bytes()
+    # Check source names in the prefabs and get each rectangle from its Sprite.
     sprites=(root/'c00b04b6922498ec').read_bytes()
-    start=sprites.index(b'BtatleD_eatIhntearctino_AuotCamrea')
-    x,y,w,h=map(int,struct.unpack_from('<4f',sprites,start+36))
-    rect=(x,1024-y-h,x+w,1024-y)
-    assert rect==(342,84,387,129)
-    # Detached stream matched by camera, arrow and spread sprites.
     atlas='012_Battle_GroupCommon_Atlas_LOD3'
     pixels=texture2ddecoder.decode_etc2a8(source(atlas,'baf0ec2c681f72ff'),2048,1024)
     image=Image.frombytes('RGBA',(2048,1024),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM)
-    image.crop(rect).save(out/'auto-camera.png')
-    sources['auto-camera.png']=dict(atlas=atlas,rect=rect)
+    for key,entries in [
+        ('9e6cf8aacca71a3b',[('auto-camera','DeathInteraction_AutoCamera',45,45)]),
+        ('6ff76328dde205ee',[
+            ('ultimate-bg','HeadSkillTag_1',20,16),
+            ('ultimate-ready','HeadSkillTag_2',20,16),
+            ('ultimate-mana','HeadSkillTag_ShanDian',7,9),
+            ('ally-low','HeadSkillTag_XueLiangDi',21,21)]),
+        ('5c550cc28ebb5789',[
+            ('skill-learn','add_Icon',58,58),
+            ('skill-suggest','Btn_AddBtnYellow',58,58),
+            ('skill-locked','skillFrameBg_lock',63,63)])
+    ]:
+        prefab=(root/key).read_bytes()
+        for file,suffix,width,height in entries:
+            name='Battle_'+suffix
+            assert (name+'.png').encode() in prefab
+            # Sprite names swap the second and third characters of each group of five.
+            encoded=list(name)
+            for i in range(1,len(encoded)-1,5):
+                encoded[i],encoded[i+1]=encoded[i+1],encoded[i]
+            start=sprites.index(struct.pack('<I',len(name))+''.join(encoded).encode())
+            x,y,w,h=map(int,struct.unpack_from('<4f',sprites,start+4+4*((len(name)+3)//4)))
+            assert (w,h)==(width,height)
+            rect=(x,1024-y-h,x+w,1024-y)
+            image.crop(rect).save(out/(file+'.png'))
+            sources[file+'.png']=dict(atlas=atlas,rect=rect)
 
 def export_field():
-    export_auto_camera()
+    export_battle_hud()
     export_side_detail()
     export_heroes()
     export_combat_text()
@@ -342,11 +359,10 @@ def export_field():
         (out/(name+'.json')).write_text(json.dumps(rects,indent=2)+'\n')
         if name=='bars':
             with Image.open(out/file) as atlas:
-                for target,color in [('ally-health.png','blue'),('ultimate-ready.png','green')]:
-                    x,y,w,h=rects['Battle_'+color+'Hp_v44']
-                    rect=(x,y,x+w,y+h)
-                    atlas.crop(rect).save(out/target)
-                    sources[target]=dict(atlas=file,rect=rect)
+                x,y,w,h=rects['Battle_blueHp_v44']
+                rect=(x,y,x+w,y+h)
+                atlas.crop(rect).save(out/'ally-health.png')
+                sources['ally-health.png']=dict(atlas=file,rect=rect)
     # Reuse APK effects for skills, impacts and defensive fire.
     for file,key,size in [('heal-badge.png','8e7969f11ce883c7',128),
                           ('heal-pulse.png','0aa44e2e180a7e9a',128),

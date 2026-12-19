@@ -155,6 +155,7 @@ export function allyPortraits(panel,g,toggle){
       if(dead&&u.hp)button.setAttribute('aria-pressed',String(selected))
       else button.removeAttribute('aria-pressed')
       button.classList.toggle('watching',selected||watch?.u===u)
+      button.classList.toggle('low-health',info.health>0&&info.health<=25)
       button.dataset.state=info.state
       button.style.setProperty('--health',info.health+'%')
       button.querySelector('b').textContent=info.state==='dead'?info.seconds:''

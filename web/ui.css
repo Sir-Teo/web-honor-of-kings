@@ -1078,10 +1078,16 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
   content:'';position:absolute;z-index:1;right:-7%;bottom:5px;width:max(17px,52%);aspect-ratio:1;border-radius:50%;
   background:#051a30 var(--signal) center/contain no-repeat;filter:drop-shadow(0 1px 2px #001)
 }
-#allies [data-state=ready]:after{
-  content:'';position:absolute;right:0;top:0;width:25%;aspect-ratio:1;
-  border:1px solid #18341c;border-radius:50%;background:url(assets/ultimate-ready.png) center/cover;box-shadow:0 0 3px #b9ff42
+#allies button:not([data-state=dead]):after{
+  content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:46%;aspect-ratio:5/4;pointer-events:none;
+  background:url(assets/ultimate-bg.png) center/contain no-repeat
 }
+#allies button[data-state=ready]:after{background-image:url(assets/ultimate-ready.png)}
+#allies button[data-state=mana]:after{
+  background:url(assets/ultimate-mana.png) center/40% auto no-repeat,url(assets/ultimate-bg.png) center/contain no-repeat
+}
+#allies .low-health b{position:absolute;inset:0 0 5px;background:url(assets/ally-low.png) center/100% 100%;pointer-events:none}
 #allies [data-state=dead] img{filter:grayscale(1) brightness(.46)}
 #allies [data-state=dead] b{
   position:absolute;inset:0 0 5px;display:grid;place-items:center;

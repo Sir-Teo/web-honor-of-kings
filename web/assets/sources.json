@@ -7831,12 +7831,12 @@
     ]
   },
   "ultimate-ready.png": {
-    "atlas": "bars.png",
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
     "rect": [
-      130,
-      234,
-      316,
-      250
+      2019,
+      153,
+      2039,
+      169
     ]
   },
   "status.png": {
@@ -12311,6 +12311,60 @@
       84,
       387,
       129
+    ]
+  },
+  "ultimate-bg.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1748,
+      146,
+      1768,
+      162
+    ]
+  },
+  "ultimate-mana.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1841,
+      164,
+      1848,
+      173
+    ]
+  },
+  "ally-low.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1748,
+      164,
+      1769,
+      185
+    ]
+  },
+  "skill-learn.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      302,
+      0,
+      360,
+      58
+    ]
+  },
+  "skill-suggest.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      935,
+      44,
+      993,
+      102
+    ]
+  },
+  "skill-locked.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1015,
+      401,
+      1078,
+      464
     ]
   }
 }

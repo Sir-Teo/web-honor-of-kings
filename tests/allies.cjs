@@ -33,7 +33,21 @@ async function run(){
       assert.deepEqual(await team.evaluateAll(bs=>bs.map(b=>b.dataset.state)),['ready','cooldown','locked','dead'])
       assert.match(await team.last().textContent(),/\d+/)
       assert.ok(await team.first().evaluate(b=>parseFloat(b.style.getPropertyValue('--health'))<60))
+      const tag=button=>button.evaluate(b=>getComputedStyle(b,'::after').backgroundImage)
+      assert.match(await tag(team.first()),/ultimate-ready/)
+      assert.match(await tag(team.nth(1)),/ultimate-bg/)
+      assert.equal(await tag(team.last()),'none')
+      await p.evaluate(()=>{
+        const u=game.heroes[2]
+        Object.assign(u,{x:45,y:45,hp:u.max*.2,mana:0})
+        u.cd[2]=0
+        u.hero={...u.hero,cost:[0,0,100]}
+      })
+      await p.waitForSelector('#allies .low-health[data-state=mana]')
+      assert.match(await tag(team.nth(1)),/ultimate-mana/)
       if(process.env.ALLY_CAPTURE)await p.screenshot({path:process.env.ALLY_CAPTURE+width+'.jpg'})
+      await p.evaluate(()=>game.heroes[2].hp=game.heroes[2].max)
+      await p.waitForSelector('#allies .low-health',{state:'detached'})
       const overlap=()=>p.evaluate(()=>{
         const a=document.querySelector('#allies').getBoundingClientRect()
         return ['#mini','#expandMap','#score','#pause','#portraits button:not([hidden])','#quick','#announcement>div','#portal','#summon'].filter(sel=>{

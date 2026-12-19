@@ -24,12 +24,16 @@ test('Ally portraits distinguish locked, cooling, low mana and available ultimat
   assert.deepEqual(allyState(g,a),{health:0,state:'dead',seconds:4})
 })
 
-test('Roster indicators use the health strips from the supplied APK atlas',()=>{
+test('Roster health strip and skill states use the supplied APK sprite rectangles',()=>{
   const asset=file=>JSON.parse(readFileSync('web/assets/'+file+'.json'))
   const sources=asset('sources'),bars=asset('bars')
-  for(const [file,color] of [['ally-health.png','blue'],['ultimate-ready.png','green']]){
-    const [x,y,w,h]=bars['Battle_'+color+'Hp_v44']
-    assert.deepEqual(sources[file],{atlas:'bars.png',rect:[x,y,x+w,y+h]})
+  const [x,y,w,h]=bars.Battle_blueHp_v44
+  assert.deepEqual(sources['ally-health.png'],{atlas:'bars.png',rect:[x,y,x+w,y+h]})
+  for(const [name,rect] of Object.entries({
+    'ultimate-bg':[1748,146,1768,162],'ultimate-ready':[2019,153,2039,169],
+    'ultimate-mana':[1841,164,1848,173],'ally-low':[1748,164,1769,185]
+  })){
+    assert.deepEqual(sources[name+'.png'],{atlas:'012_Battle_GroupCommon_Atlas_LOD3',rect})
   }
 })
 
