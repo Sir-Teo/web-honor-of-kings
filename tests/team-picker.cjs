@@ -24,6 +24,13 @@ async function run(){
       if(touch)await press('.ally:nth-of-type(2)')
       else await p.keyboard.press('h')
       await p.waitForSelector('.teamPairs')
+      await press('[data-side="0"][data-lane="Mid Lane"]')
+      await press('#gearToggle')
+      const initialPage=await p.innerText('#botArcana')
+      await press('#botArcana')
+      await p.selectOption('.arcEditor select',initialPage.includes('Tank')?'Magic':'Tank')
+      await press('.arcEditor [data-save]')
+      assert.notEqual(await p.innerText('#botArcana'),initialPage)
       await p.selectOption('#botSpell','stun')
       await p.selectOption('#swapLanes',{index:1})
       await press('#shuffleTeams')
@@ -33,6 +40,10 @@ async function run(){
       assert.equal(await p.locator('.teamPairs button:disabled').count(),1)
       assert.notEqual(await p.inputValue('#botSpell'),'stun')
       assert.equal(await p.locator('#botSpell option').count(),10)
+      await press('#gearToggle')
+      await press('[data-side="0"][data-lane="Mid Lane"]')
+      assert.equal(await p.innerText('#botArcana'),initialPage)
+      await press('#gearToggle')
       const before=await teams()
       await press('[data-side="0"][data-lane="Mid Lane"]')
       await p.selectOption('#botSpell','execute')
@@ -61,6 +72,19 @@ async function run(){
       await press('#gearToggle')
       assert.equal(await p.locator('#botGear li').count(),6)
       assert.doesNotMatch(await p.innerText('#botGear'),/Runeblade/)
+      if(touch)await press('#botArcana')
+      else{await p.focus('#botArcana');await p.keyboard.press('Enter')}
+      await p.selectOption('.arcEditor select','Tank')
+      await press('.arcEditor [data-index="0"] [data-minus]')
+      await press('.arcEditor [data-index="1"] [data-plus]')
+      await press('.arcEditor [data-save]')
+      await p.waitForFunction(()=>document.activeElement.id==='botArcana')
+      assert.match(await p.innerText('#botArcana'),/Custom/)
+      await press('#botArcana')
+      await p.selectOption('.arcEditor select','Magic')
+      if(touch)await press('.arcEditor header button')
+      else await p.keyboard.press('Escape')
+      assert.match(await p.innerText('#botArcana'),/Custom/)
       await p.selectOption('#botSpell','smite')
       assert.match(await p.innerText('#botGear'),/Runeblade/)
       await p.waitForFunction(()=>[...document.querySelectorAll('#botGear img')].every(i=>i.naturalWidth===64))
@@ -135,9 +159,18 @@ async function run(){
       await press('#applyTeams')
       assert.deepEqual((await allies()).sort(),expected.filter((_,i)=>!(i%2)).sort())
       assert.equal(await p.locator('.ally .draftSpell[title="Frenzy"]').count(),1)
+      await press('#heroStats')
+      await p.selectOption('#compareHero',String(id(expected[2])))
+      assert.match(await p.innerText('.attributeScroll > small'),/custom bot Arcana/)
+      const previewHP=Number(await p.innerText('.attributes tbody tr:has-text("Max HP") td:last-child'))
+      await press('[aria-label="Close attributes"]')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
-        Match.prototype.tick=function(dt){window.game=this;tick.call(this,dt)}
+        Match.prototype.tick=function(dt){
+          if(this!==window.game)window.spawnHP=this.heroes.find(u=>!u.team&&u.hero.lane==='Jungle').max
+          window.game=this
+          tick.call(this,dt)
+        }
       })
       await press('.confirm button')
       await p.waitForFunction(()=>window.game?.time>0)
@@ -150,12 +183,22 @@ async function run(){
       const ids=expected.map(s=>Number(s.split('/').pop().split('.')[0]))
       assert.deepEqual(await spells(),['frenzy','flash','smite','cleanse'])
       assert.deepEqual(await lineup(),ids)
+      assert.equal(await p.evaluate(()=>window.spawnHP),previewHP)
+      assert.ok(await p.evaluate(()=>{
+        const bot=game.heroes.find(u=>!u.team&&u.hero.lane==='Jungle')
+        return bot.arcana[0]===9&&bot.arcana[1]===1&&bot.arcana[15]===10&&bot.arcana[25]===10
+      }))
       await p.evaluate(()=>window.first=game)
       await press('#pause')
       await press('#replay')
       await p.waitForFunction(()=>game!==first&&game.time>0)
       assert.deepEqual(await spells(),['frenzy','flash','smite','cleanse'])
       assert.deepEqual(await lineup(),ids)
+      assert.equal(await p.evaluate(()=>window.spawnHP),previewHP)
+      assert.ok(await p.evaluate(()=>{
+        const bot=game.heroes.find(u=>!u.team&&u.hero.lane==='Jungle')
+        return bot.arcana[0]===9&&bot.arcana[1]===1&&bot.arcana[15]===10&&bot.arcana[25]===10
+      }))
       assert.deepEqual(errors,[])
       console.log(width,height,'Shuffle, cancel, swap, opponent pick and match lineup OK')
       await p.close()

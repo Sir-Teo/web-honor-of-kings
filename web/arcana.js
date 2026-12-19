@@ -45,6 +45,7 @@ export function recommendedPage(h){
   return 'Physical'
 }
 export const preset=name=>arcana.map((_,i)=>presets[name].includes(i)?10:0)
+export const presetName=page=>Object.keys(presets).find(name=>preset(name).every((n,i)=>n===page[i]))
 export const count=(page,c)=>page.slice(c*10,c*10+10).reduce((a,b)=>a+b,0)
 export function pageFor(hero,pages){
   const page=pages?.[hero.id]

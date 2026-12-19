@@ -1,14 +1,30 @@
 import {botUpgrade,buildFor,indexOf,items} from './equipment.js'
 import {heroes,art,draftPool,matchTeams,replaceBot,swapBotLanes} from './heroes.js'
 import {selectedSpell,commonSkills,recommended} from './common.js'
+import {editArcana} from './arcana-ui.js'
+import {pageFor,presetName} from './arcana.js'
 import {positions,laneSymbol} from './lanes.js'
 
-function gearPlan(panel,hero,spell){
+function gearPlan(panel,hero,spell,pages){
   const plan=buildFor(hero,null,spell).map(id=>items[indexOf(id)])
   const total=plan.reduce((sum,item)=>sum+item.price,0)
-  panel.innerHTML=`<p><b>${hero.name}</b> · ${total} gold</p>
+  panel.innerHTML=`<section class="botPlan"><span><b>${hero.name}</b> · ${total} gold</span>
+      <button id="botArcana" aria-haspopup="dialog"></button></section>
     <ol>${plan.map(item=>`<li><button><img alt="" src="${item.icon}"><span>${item.name}<small>${item.price}</small></span></button></li>`).join('')}</ol>`
-  const buttons=[...panel.querySelectorAll('button')]
+  const runes=panel.querySelector('#botArcana')
+  function label(){
+    const name=presetName(pageFor(hero,pages))||'Custom'
+    runes.textContent='Arcana · '+name
+    runes.setAttribute('aria-label','Edit '+hero.name+' Arcana · '+name)
+  }
+  label()
+  runes.onclick=()=>{
+    const editor=document.createElement('dialog')
+    document.body.append(editor)
+    editor.onclose=()=>{editor.remove();runes.focus({preventScroll:true})}
+    editArcana(editor,hero,pages,label)
+  }
+  const buttons=[...panel.querySelectorAll('li button')]
   buttons.forEach((button,i)=>button.onclick=()=>{
     const item=plan[i],upgrade=botUpgrade(hero,spell,item)
     const parts=item.recipe.map(id=>items[indexOf(id)])
@@ -27,15 +43,16 @@ function gearPlan(panel,hero,spell){
       </article></section>`
     const back=panel.querySelector('button')
     back.onclick=()=>{
-      gearPlan(panel,hero,spell)
-      panel.querySelectorAll('button')[i].focus({preventScroll:true})
+      gearPlan(panel,hero,spell,pages)
+      panel.querySelectorAll('li button')[i].focus({preventScroll:true})
     }
     back.focus({preventScroll:true})
   })
 }
 
-export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell){
-  const spells={...botSpells}
+export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell,botArcana){
+  // The Arcana editor replaces a page on Save. Keep it local until Confirm teams.
+  const spells={...botSpells},pages={...botArcana}
   let team=slot===pick?1:0,lane=slot.lane,browse=lane
   dialog.innerHTML=`<section class="teamPicker">
     <header><h2>Team setup</h2>
@@ -127,7 +144,7 @@ export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell){
       spells[selectedHero.id]=select.value
       refresh()
     }
-    if(!gear.hidden)return gearPlan(gear,selectedHero,key)
+    if(!gear.hidden)return gearPlan(gear,selectedHero,key,pages)
     filters.querySelector('span').textContent=browse
     for(const input of filters.querySelectorAll('input')){
       input.checked=input.value===browse
@@ -161,7 +178,7 @@ export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell){
   }
   $('.teamPicker header button').onclick=()=>dialog.close()
   $('#shuffleTeams').onclick=()=>{pool=draftPool();browse=lane;refresh()}
-  $('#applyTeams').onclick=()=>{dialog.close();apply(pool,spells)}
+  $('#applyTeams').onclick=()=>{dialog.close();apply(pool,spells,pages)}
   refresh()
   dialog.showModal()
   $('.teamPairs [aria-pressed=true]').focus({preventScroll:true})

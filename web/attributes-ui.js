@@ -3,7 +3,7 @@ import {heroTotals} from './history.js'
 import {emblem,proficiency,earned} from './proficiency.js'
 import {equippedSpell,selectedSpell} from './common.js'
 import {attributes} from './progression.js'
-import {summary} from './arcana.js'
+import {summary,presetName,recommendedPage} from './arcana.js'
 import {levelUnit} from './skill-preview.js'
 import {items} from './equipment.js'
 import {spellFor} from './loadouts.js'
@@ -144,7 +144,9 @@ export function showAttributes(dialog,hero,settings,draft){
         <td>${display(a.total)+a.suffix}</td>`
       return `<tr><th scope="row">${name}</th>${cells}</tr>`
     }).join('')
-    $('.attributeScroll > small').textContent=(bot?'Your Arcana and recommended bot Arcana · ':rival?'Includes each hero’s Arcana · ':'')+(count?'Planned items · No hunt stacks or temporary effects':'Before equipment and temporary effects')
+    const page=bot&&presetName(b.arcana)
+    const botPage=bot&&(page===recommendedPage(rival)?'recommended':page||'custom')
+    $('.attributeScroll > small').textContent=(bot?'Your Arcana and '+botPage+' bot Arcana · ':rival?'Includes each hero’s Arcana · ':'')+(count?'Planned items · No hunt stacks or temporary effects':'Before equipment and temporary effects')
   }
   $('#gearCount').onchange=update
   $('#compareHero').onchange=()=>{update();$('.attributeScroll').scrollTop=0}

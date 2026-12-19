@@ -1,4 +1,4 @@
-import {arcana,colors,bonuses,count,pageFor,preset,presets,recommendedPage,summary} from './arcana.js'
+import {arcana,colors,bonuses,count,pageFor,preset,presets,presetName,recommendedPage,summary} from './arcana.js'
 import {art} from './heroes.js'
 
 export function editArcana(dialog,hero,pages,save){
@@ -16,7 +16,7 @@ export function editArcana(dialog,hero,pages,save){
   const $=s=>dialog.querySelector(s),rows=$('.arcRows'),select=$('select')
   const tabs=[...dialog.querySelectorAll('nav button')]
   function update(){
-    select.value=Object.keys(presets).find(name=>preset(name).every((n,i)=>n===page[i]))||''
+    select.value=presetName(page)||''
     const total=page.reduce((a,b)=>a+b,0)
     tabs.forEach((b,i)=>{
       b.setAttribute('aria-pressed',i===color)
