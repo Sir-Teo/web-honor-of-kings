@@ -25,7 +25,8 @@ import {loading,scoreboard,time} from './match-ui.js'
 import {lastHitDamage} from './strikes.js'
 import {commonSkills,smiteDamage,executeMarker,flashLanding,disruptHint} from './common.js'
 import {sound,soundEnabled,unlock,stopSounds,voiced,skillAudio} from './audio.js'
-import {buildFor,recommend,purchase,items,indexOf} from './equipment.js'
+import {matchBuild} from './loadouts.js'
+import {recommend,purchase,items,indexOf} from './equipment.js'
 import {settings,save,copyGear} from './lobby.js'
 import {equipment} from './shop.js'
 import {barrageReady} from './luban.js'
@@ -261,7 +262,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells){
   let suggestion,orderTarget
   function refreshShop(){
     $('#shop').innerHTML='Shop<br>'+Math.floor(p.gold)
-    const offer=recommend(p,buildFor(pick,settings.builds,common))
+    const offer=recommend(p,matchBuild(p,settings))
     if(offer?.i===suggestion?.i&&offer?.cost===suggestion?.cost&&p.preorder===orderTarget)return
     suggestion=offer
     orderTarget=p.preorder

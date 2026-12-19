@@ -1,3 +1,5 @@
+import {shopPresets} from './shop-presets.js'
+import {shopSlot,matchBuild,editMatchBuild} from './loadouts.js'
 import {actives,selectActive} from './active-items.js'
 import {heroes,art} from "./heroes.js"
 import {sanctuaryStatus} from './sanctuary.js'
@@ -10,7 +12,7 @@ export function equipment(dialog,settings,{player,time=0,hero=player?.hero,onSav
   let focus=-1,scroll=0,origin=-1
   let category='All',selected=-1,editing=prepare,slot=0
   dialog.innerHTML=`<section class="equipment">
-    <header><h2>Equipment</h2><strong></strong><button id="${player?'resume':'done'}" class="gold">${player?'Resume':'Done'}</button></header>
+    <header><h2>Equipment</h2><strong></strong>${player?'<button id="shopPresets"></button>':''}<button id="${player?'resume':'done'}" class="gold">${player?'Resume':'Done'}</button></header>
     <nav>${categories.map(c=>`<button>${c}</button>`).join('')}</nav>
     <div class="build" hidden>
       <img alt=""><select aria-label="Hero build">${(player||prepare?[hero]:heroes).map(h=>`<option value="${h.id}">${h.name}</option>`).join('')}</select>
@@ -20,14 +22,33 @@ export function equipment(dialog,settings,{player,time=0,hero=player?.hero,onSav
     <footer></footer></section>`
   const $=s=>dialog.querySelector(s)
   const list=$('.goods'),footer=$('footer')
-  $('header button').onclick=onClose
+  $('header .gold').onclick=onClose
+  const presets=$('#shopPresets')
+  if(presets){
+    presets.title='P · Quick Buy presets'
+    presets.setAttribute('aria-keyshortcuts','P')
+    presets.onclick=()=>shopPresets(player,settings,()=>{
+      slot=0
+      render()
+      presets.focus()
+    })
+    $('.equipment').onkeydown=e=>{
+      if(e.key.toLowerCase()!=='p'||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return
+      e.preventDefault()
+      presets.click()
+    }
+  }
   const tabs=[...dialog.querySelectorAll('nav button')]
   tabs.forEach(b=>b.onclick=()=>{category=b.textContent;focus=-1;list.scrollTop=0;render()})
   const picker=$('.build select')
   picker.disabled=prepare
   picker.value=hero.id
   picker.onchange=()=>{hero=heroes.find(h=>h.id===Number(picker.value));slot=0;render()}
-  $('#resetBuild').onclick=()=>{delete settings.builds[hero.id];onSave();slot=0;render()}
+  $('#resetBuild').onclick=()=>{
+    if(player)editMatchBuild(player,settings,null)
+    else delete settings.builds[hero.id]
+    onSave();slot=0;render()
+  }
   function inspect(i){
     if(focus<0){scroll=list.scrollTop;origin=i}
     focus=i
@@ -76,7 +97,8 @@ export function equipment(dialog,settings,{player,time=0,hero=player?.hero,onSav
     $('#buyPart').onclick=()=>{if(purchase(player,focus)){selected=-1;catalog()}}
   }
   function render(){
-    const plan=buildFor(hero,settings.builds,common)
+    const plan=player?matchBuild(player,settings):buildFor(hero,settings.builds,common)
+    if(presets)presets.textContent='Presets · '+(shopSlot(player,settings)+1)
     $('.build').hidden=!editing
     if(editing){
       $('.build img').src=art(hero)
@@ -98,7 +120,7 @@ export function equipment(dialog,settings,{player,time=0,hero=player?.hero,onSav
     list.innerHTML=order.map(i=>{
       const item=items[i],deal=buying?quote(player,i):null
       const price=buying?deal.cost:item.price
-      const unavailable=prepare&&item.jungle&&common!=='smite'
+      const unavailable=(prepare||player&&editing)&&item.jungle&&common!=='smite'
       const recipe=item.recipe.map(id=>items[indexOf(id)].name).join(' + ')
       const attrs=editing?`data-gear="${item.id}" aria-pressed="${item.id===plan[slot]}"`:buying?'data-buy="'+i+'"'+(deal.affordable?'':' disabled'):'data-order="'+i+'" aria-pressed="'+(settings.order===i)+'"'
       const card=`<button ${attrs} ${unavailable?'disabled':''} class="${!editing&&settings.order===i?'preferred':''}">
@@ -120,7 +142,8 @@ export function equipment(dialog,settings,{player,time=0,hero=player?.hero,onSav
           if(prior>=0)plan[prior]=plan[slot]
         }
         plan[slot]=items[i].id
-        settings.builds[hero.id]=plan
+        if(player)editMatchBuild(player,settings,plan)
+        else settings.builds[hero.id]=plan
         onSave()
       }else if(player){purchase(player,i);selected=-1}
       else{settings.order=settings.order===i?-1:i;onSave()}
@@ -131,7 +154,7 @@ export function equipment(dialog,settings,{player,time=0,hero=player?.hero,onSav
     toggle.textContent=editing?'Back': 'Edit build'
     toggle.onclick=()=>{editing=!editing;category='All';list.scrollTop=0;render()}
     if(editing){
-      footer.innerHTML=`<p>Slot ${slot+1} · ${items[indexOf(plan[slot])].name}</p>Choose an item to replace this slot.`
+      footer.innerHTML=`<p>Slot ${slot+1} · ${items[indexOf(plan[slot])].name}</p>${player?'Edits save to loadout '+(shopSlot(player,settings)+1)+'.':'Choose an item to replace this slot.'}`
       if(!prepare)footer.prepend(toggle)
       return
     }

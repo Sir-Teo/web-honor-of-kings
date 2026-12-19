@@ -1579,3 +1579,34 @@ dialog:has(.teamPicker){width:min(920px,96vw);max-height:97dvh;padding:0;backgro
   .copyGear img{width:3.1em;margin-bottom:.2em}
   .copyGear:last-of-type img{width:2.5em}
 }
+
+#shopPresets{color:var(--gold);padding:.65em .85em}
+@media(max-width:475px){
+  .equipment header:has(#shopPresets) h2{display:none}
+  .equipment header:has(#shopPresets) button{padding:.65em .5em}
+}
+dialog.shopPresets{width:min(630px,95vw);padding:0;font-size:clamp(12px,1.6vw,16px)}
+.shopPresets[open]{display:flex;flex-direction:column}
+.shopPresets header{display:flex;align-items:center;gap:.8em;background:#06172c88;padding:.85em}
+.shopPresets header img{width:3em;aspect-ratio:1;object-fit:cover;object-position:50% 20%;border-radius:50%;border:1px solid var(--gold)}
+.shopPresets h2,.shopPresets button,.shopPresets p{margin:0}
+.shopPresets h2{font-size:1.25em}
+.shopPresets header button{margin-left:auto;background:none;font-size:1.6em;border:0;padding:.2em .35em}
+.shopPresets p{padding:.5em 1em;color:var(--gold)}
+.shopPresets small{color:var(--pale);font-size:.9em}
+.shopPresets section{display:grid;padding:.7em;gap:.5em;overflow:auto;overscroll-behavior:contain}
+.shopPresets section button{display:grid;grid-template-columns:1fr 2fr;align-items:center;text-align:left;padding:.65em;gap:.45em;background:#0a203980}
+.shopPresets [aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:#4176a344}
+.presetGear{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.32em;grid-row:1/3;grid-column:2}
+.presetGear img{width:100%;aspect-ratio:1;display:block;border-radius:50%;border:2px solid #91b9dc66}
+.presetGear img.held{border-color:#71efc3}
+@media(max-width:500px){
+  .shopPresets section button{grid-template-columns:1fr}
+  .presetGear{grid-area:2/1}
+}
+@media(max-height:420px){
+  .shopPresets header{padding:.3em .7em}
+  .shopPresets section{padding:.4em;gap:.3em}
+  .shopPresets section button{padding:.35em .7em;grid-template-columns:1fr 1.2fr}
+  .presetGear img{max-width:3.45em}
+}

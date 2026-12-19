@@ -342,7 +342,7 @@ export function recommend(u,ids){
     if(deal?.allowed)return nextPurchase(u,i,deal)
   }
   const next=nextBuildItem(u,ids)
-  return next?nextPurchase(u,next.i,next.deal):null
+  return next?.offer??null
 }
 
 // Preview the saved plan independently of a temporary preorder.
@@ -353,7 +353,7 @@ export function nextBuildItem(u,ids){
     if(slot>=0){held.splice(slot,1);continue}
     const deal=quote(u,i)
     if(deal.swap||!deal.allowed)continue
-    return {i,deal}
+    return {i,deal,offer:nextPurchase(u,i,deal)}
   }
   return null
 }
