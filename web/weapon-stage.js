@@ -205,10 +205,6 @@ function lightning(place,slot,t,leftClips,recast,legacy){
     }
     if(t<.53)place('flash',0,1,.29,2.2,fade(t,.53),0,t*4)
     if(t<2.5)place('ringFx',0,.27,0,2.23,fade(t,2.5),-1.26).rotateZ(t*5)
-  }else if(slot===1){
-    const age=t-.12
-    if(age>=0&&age<.6)place('core',0,1.14,.72+age*3,.85,1,0).rotateZ(t*6)
-    if(age>.58&&age<.96)place('ringFx',0,1,2.28,2.56,fade(age-.58,.38),0)
   }else if(t<1.5){
     const n=Math.floor(t/.3),p=(t%.3)/.3
     const x=.9*Math.cos(n*2.4)

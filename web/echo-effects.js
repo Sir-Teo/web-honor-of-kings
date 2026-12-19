@@ -1,18 +1,20 @@
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
+import {judgmentLayers} from './judgment-effects.js'
 import {inSight} from './vision.js'
 
 export async function echoPools(scene,data){
   const loader=new T.TextureLoader()
-  const [dash,weapon,ring,flash,core,line]=await Promise.all([
+  const [dash,judgment,weapon,ring,flash,core,line]=await Promise.all([
     fetch('assets/thunderblaze.json').then(r=>r.json()),
+    judgmentLayers(scene,data.judgment),
     ...['echo-weapon','thunder-ring','thunder-flash','thunder-core','healing-streak']
       .map(name=>loader.loadAsync('assets/'+name+'.png'))])
   // Both ring meshes unwrap their circumference along U.
   line.center.set(.5,.5)
   line.rotation=Math.PI/2
   line.wrapS=line.wrapT=T.RepeatWrapping
-  const pools={}
+  const pools={judgment}
   for(const [key,map] of Object.entries({weapon,rim:line,spread:line,aura:ring,cracks:core,rise:ring,lightning:flash})){
     pools[key]=effectPool(scene,data[key],map,key==='weapon'?{}:{
       blending:T.AdditiveBlending,color:map===line?0x54dfff:0xffffff
@@ -59,7 +61,7 @@ export function dashTraces(place,age,legacy,yaw,length){
   }
 }
 
-export async function echoEffects(scene,game){
+export async function echoEffects(scene,game,camera){
   const pools=await echoPools(scene,await fetch('assets/echo.json').then(r=>r.json()))
   const casters=game.heroes.filter(u=>u.hero.id===537)
   function at(p){
@@ -81,8 +83,14 @@ export async function echoEffects(scene,game){
       if(hero.rising>t)ascent(at(hero),Math.max(0,1.5+t-hero.rising),Math.atan2(hero.face.x,hero.face.y),reduced)
       if(hero.legacyUntil>t)at(hero)('aura',0,.13,0,1.25,.6*Math.min(1,(hero.legacyUntil-t)*4),-Math.PI/2,reduced?0:t*1.6)
     }
+    for(const p of game.judgments){
+      if(t<p.release||!visible(p)||!inSight(game,p,game.player.team))continue
+      pools.judgment.flight(p.x,p.y,t-p.release,p.detonate?p.detonate-t:0,camera.quaternion,reduced)
+    }
     for(const f of game.fx){
-      if(f.echo&&visible(f.p)&&inSight(game,f.p,game.player.team))landing(at(f.p),(t-f.start)/f.duration,reduced)
+      if(!(f.echo||f.judgment)||!visible(f.p)||!inSight(game,f.p,game.player.team))continue
+      if(f.echo)landing(at(f.p),(t-f.start)/f.duration,reduced)
+      else pools.judgment.impact(f.p.x,f.p.y,t-f.start,camera.quaternion,reduced)
     }
     for(const pool of Object.values(pools))pool.finish()
   }

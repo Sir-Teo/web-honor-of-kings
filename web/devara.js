@@ -9,6 +9,7 @@ import {destination} from './lu-bu.js'
 
 export const legacyDamage=(rank,magic)=>100+50*rank+.22*magic
 export const punchInterval=interval=>interval*.7
+export const judgmentRadius=4,judgmentDelay=.35,judgmentRelease=.12
 
 const unit=e=>e.kind!=='tower'&&e.kind!=='base'
 const resolve=(u,n)=>u.resolve=Math.min(6,(u.resolve||0)+n)
@@ -100,7 +101,7 @@ export function castDevara(g,u,i,{start,v,shift,hit,shield,color}){
       u.lightningDash={start,end,length,at:t,hit,power,seen:new Set()}
       shield(thunderShield(u),2.5)
     }else{
-      g.judgments.push({...start,legacy:u.legacyUntil>t,v,u,life:u.life,left:spec.reach,width:spec.width,power,hit,release:t+.12})
+      g.judgments.push({...start,legacy:u.legacyUntil>t,v,u,life:u.life,left:spec.reach,width:spec.width,power,hit,release:t+judgmentRelease})
     }
     return
   }
@@ -160,12 +161,12 @@ export function advanceJudgment(g,dt){
       const d=first?along(first):step
       p.x+=p.v.x*d;p.y+=p.v.y*d;p.left-=d
       if(!first&&p.left>1e-7)return true
-      p.detonate=g.time+.35
+      p.detonate=g.time+judgmentDelay
     }
     if(g.time<p.detonate)return true
     g.cue(p,p.legacy?'537-legacy-blast':'537-blast')
-    g.effect('thunder',p,p,'#8fdaff',.36,4)
-    for(const e of g.enemies(p.u,4,p)){
+    g.effect('thunder',p,p,'#8fdaff',.7,judgmentRadius).judgment=true
+    for(const e of g.enemies(p.u,judgmentRadius,p)){
       if(!unit(e)||!p.hit(e,1,.35,0,false,p.power)||!e.hp||e.indomitable>g.time)continue
       const d=dist(e,p.u)
       travel(e,d?{x:(e.x-p.u.x)/d,y:(e.y-p.u.y)/d}:p.v,Math.max(1,4-d*.22))

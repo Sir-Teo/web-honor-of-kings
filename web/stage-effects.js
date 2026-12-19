@@ -274,7 +274,10 @@ export async function stageEffects(body,id){
     if(slot!=null&&t>=0){
       if(id===167)pools.power.attach(bone('Prop1'),elapsed)
       if(id===117&&slot===1)pools.hammerCharge.attach(bone('Prop1'),t,reduced?.matches)
-      weaponStages[id]?.(place,slot,id===110?elapsed:t,leftClips,recast,body.transformed?.visible)
+      if(id===537&&slot===1){
+        body.getWorldQuaternion(rotation).invert().multiply(camera.quaternion)
+        pools.judgment.preview(t,rotation,reduced?.matches)
+      }else weaponStages[id]?.(place,slot,id===110?elapsed:t,leftClips,recast,body.transformed?.visible)
       const span=Math.min(1,aspect)
       if(id===118)clock(slot,t,span)
       if(id===184)song(slot,t,span)

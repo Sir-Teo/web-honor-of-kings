@@ -13,7 +13,7 @@ export function thunderEffects(ctx){
     const t=g.time,team=g.player.team
     ctx.save()
     ctx.globalCompositeOperation='lighter'
-    for(const p of g.judgments){
+    if(!layered)for(const p of g.judgments){
       if(p.release>t||!inSight(g,p,team))continue
       ctx.save()
       if(p.detonate){
@@ -56,8 +56,9 @@ export function thunderEffects(ctx){
       ctx.restore()
     }
     for(const f of g.fx){
-      if(f.kind!=='thunder'||!inSight(g,f.p,team))continue
-      const a=(t-f.start)/f.duration
+      if(f.kind!=='thunder'||f.judgment&&layered||!inSight(g,f.p,team))continue
+      const a=(t-f.start)/(f.judgment?.36:f.duration)
+      if(a>=1)continue
       ctx.save()
       ctx.translate(...screen(f.p))
       ctx.scale(s,s*aspect)

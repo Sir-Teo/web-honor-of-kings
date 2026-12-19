@@ -24,7 +24,7 @@ async function main(){
       const w=surface.width=stage.domElement.width,h=surface.height=stage.domElement.height
       const ctx=surface.getContext('2d',{willReadFrequently:true})
       const p={x:50,y:50,hp:1,team:0,hero:{id:110}}
-      const g={time:5,units:[p],player:p,heroes:[p],fx:[],scouts:[],feathers:[]}
+      const g={time:5,units:[p],player:p,heroes:[p],fx:[],scouts:[],feathers:[],judgments:[]}
       const scene=new T.Scene(),rows=[]
       const seen=()=>true
       function check(label){
@@ -56,7 +56,7 @@ async function main(){
       g.feathers=[]
       garuda(new Set(),seen,false)
       p.hero.id=537
-      const echo=await echoEffects(scene,g)
+      const echo=await echoEffects(scene,g,camera)
       for(const legacy of [false,true]){
         p.thunderCast={origin:{x:46,y:50},length:10,yaw:Math.PI/2,at:4.79,legacy}
         echo(new Set(),seen,false)

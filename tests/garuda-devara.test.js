@@ -393,6 +393,28 @@ test('Wings of Judgment uses two APK meshes and a stationary Dread ring only on 
 })
 
 
+test('Divine Judgment retains three scale channels, a ring and independent impact lifetimes',async()=>{
+  const {particleFrame}=await import('../web/particle-frame.js')
+  const read=name=>JSON.parse(readFileSync('web/assets/'+name+'.json'))
+  const {travel,ring,burst}=read('echo').judgment,refs=read('sources')
+  assert.equal(travel.rate,30)
+  assert.equal(travel.frames.length,22)
+  assert.ok(travel.frames.every(row=>row.length===3&&row.every(Number.isFinite)))
+  assert.ok(travel.frames.some(([x,y])=>x!==y))
+  assert.equal(ring.position.length,66*3)
+  assert.equal(ring.uv.length,66*2)
+  assert.ok(ring.index.length&&ring.index.every(i=>Number.isInteger(i)&&i>=0&&i<66))
+  assert.equal(refs['judgment-orb.png'].match,'visual')
+  assert.equal(refs['judgment-glow.png'].match,'substitute')
+  for(const name of ['flight','impact','controller','clip','ring','orb/material','orb/texture','glow/material','glow/texture'])
+    assert.match(refs['judgment/'+name].sha256,/^[a-f0-9]{64}$/)
+  assert.equal(particleFrame(burst.orb,.1).alpha,1)
+  assert.ok(particleFrame(burst.orb,.1).width>5)
+  assert.equal(particleFrame(burst.orb,.5),undefined)
+  assert.ok(particleFrame(burst.glow,.5).alpha>0)
+  assert.equal(particleFrame(burst.glow,.7),undefined)
+})
+
 test('Millennium Echo has seven drawable meshes and a tracked weapon texture',()=>{
   const read=name=>JSON.parse(readFileSync('web/assets/'+name+'.json'))
   const models=read('echo'),refs=read('sources')

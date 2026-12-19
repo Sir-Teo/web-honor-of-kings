@@ -66,7 +66,7 @@ async function main(){
         ['Lian Po',105,[[.42,'nengliangzhao_van_02'],[.49,'zeze_van_Plane001'],[2.74,'xuan_van_03_2']]],
         ['Ying',538,[[.26,'Knife_van_01b'],[.39,'ZhangFei_sea_15'],[.22,'ZhangFei_sea_15']]],
         ['Garuda',110,[[.52,'110_jialouluo_spell01_yu4_Mid'],[.63,'110_jialouluo_spell01_yu_Mid'],[.67,'110_jialouluo_spell01_yu4_Mid']]],
-        ['Devara',537,[[.27,'thunder-flash'],[.45,'thunder-core'],[.86,'thunder-flash']]],
+        ['Devara',537,[[.27,'thunder-flash'],[.45,'tuan'],[.86,'thunder-flash']]],
         ['Wuyan',117,[[.23,'hammer-rocks'],[.88,'hammer-impact'],[1.24,'hammer-rocks']]],
         ['Luban No.7',112,[[.32,'gongshuban_a_0001'],[.72,'liu_van_01'],[.26,'paodan_a_0001']]],
         ['Arthur',166,[[.34,'Chongjibo_xjj_02'],[.71,'yasedun_van_CPhgz_lwg_01'],[.69,'yase_Cylinder_CPhgz_wzj_001_globle']]],
@@ -146,6 +146,16 @@ async function main(){
             await p.waitForFunction(()=>stageState.t===3.8&&!stageState.visible.length)
           }
           if(id===537&&i===0)assert.ok(await p.evaluate(name=>stageState.visible.includes(name),dash.trace.name))
+          if(id===537&&i===1){
+            for(const [t,orb,glow] of [[.65,true,true],[.94,true,true],[1.4,false,true],[1.56,false,false]]){
+              await p.evaluate(t=>window.sample=t,t)
+              await p.waitForFunction(t=>stageState.t===t,t)
+              const names=await p.evaluate(()=>stageState.visible)
+              assert.equal(names.includes('tuan'),orb)
+              assert.equal(names.includes(echo.judgment.ring.name),glow)
+              if(process.env.CAPTURE&&t===.94)await p.screenshot({path:'.work/judgment-stage-'+width+'.jpg'})
+            }
+          }
           if(id===537&&i===2){
             const check=keys=>p.waitForFunction(names=>names.every(n=>stageState.visible.includes(n)),keys.map(key=>echo[key].name))
             await check(['rise','weapon','rim'])
