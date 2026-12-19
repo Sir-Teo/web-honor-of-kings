@@ -18,6 +18,8 @@ import {wukongEffects} from './wukong-effects.js'
 import {glowSheet} from './glow-sheet.js'
 import {shieldTotal} from './kits.js'
 import {castPose} from './cast-motion.js'
+import {portalEffects} from './portal-effects.js'
+import {portalProgress} from './portal.js'
 import {reviveDelay} from './sanctuary.js'
 import {cloudClips,cloudPose} from './nimbus.js'
 import {devaraPose,thunderRecovery} from './devara-motion.js'
@@ -99,8 +101,8 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   const scene=new T.Scene(),models=new Map(),props={},portraits={}
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
-  const [map,{drawHealth,bar},arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText()])
-  let renderer,drawBuffs,drawArea,drawHealing,drawSmite,drawYu,drawMech,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
+  const [map,{drawHealth,bar,drawBadge},arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText()])
+  let renderer,drawPortal,drawBuffs,drawArea,drawHealing,drawSmite,drawYu,drawMech,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const drawFlash=game.heroes.some(u=>u.common==='flash')&&await flashEffects(ctx)
@@ -217,6 +219,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       game.heroes.some(hasBuffSpell)&&buffEffects(scene,game,camera).then(draw=>drawBuffs=draw),
       game.heroes.some(u=>areaSpells.includes(u.common))&&areaEffects(scene,game).then(draw=>drawArea=draw),
       healingEffects(scene,game,camera).then(draw=>drawHealing=draw),
+      portalEffects(scene,game).then(draw=>drawPortal=draw),
       recallEffects(scene,game).then(draw=>drawRecall=draw),
       active.some(h=>h.id===112)&&lubanEffects(scene,game,camera).then(draw=>drawLuban=draw),
       ...[0,1].map(async team=>{
@@ -676,6 +679,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       drawBuffs?.(hidden,visible,reduced.matches)
       drawArea?.(visible,reduced.matches)
       drawHealing(hidden,visible,reduced.matches)
+      drawPortal(hidden,visible,reduced.matches)
       drawRecall(hidden,visible)
       drawLuban?.(visible)
       drawWinter?.(hidden,visible)
@@ -858,11 +862,10 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         ctx.fillStyle='white';ctx.font='bold 14px HoK';ctx.textAlign='center'
         ctx.fillText(Math.ceil(ready-t)+'s',x,y)
       }
-      if(channel){
-        ring(x,y,3*s*(channel.end-t)/3,'#fff1ae',3)
-        const [tx,ty]=screen(channel.v)
-        ring(tx,ty,2*s,'#87ebff',3)
-      }
+      if(channel&&!hidden.has(channel.u))
+        ring(x,y,3*s*(1-portalProgress(channel,t)),'#fff1ae',3)
+      if(channel&&!drawPortal&&!hidden.has(channel.v)&&inSight(game,channel.v,player.team))
+        ring(...screen(channel.v),2*s,'#87ebff',3)
     }
     if(!renderer&&recallRing.naturalWidth)for(const u of game.heroes){
       if(!(u.recall>t)||u.nimbus||hidden.has(u))continue
@@ -883,6 +886,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       ring(x,y,2*s,color,2)
       ctx.save()
       ctx.translate(x,y-2.4*s)
+      drawBadge(ctx,'resurrection','Reviving',0,4*s+29)
       ctx.beginPath();ctx.arc(0,0,r+3,0,2*Math.PI)
       ctx.fillStyle='#071528';ctx.fill()
       if(reviveIcon.naturalWidth)ctx.drawImage(reviveIcon,-r,-r,2*r,2*r)
@@ -990,7 +994,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         const head=u.mechJump&&models.get(u)?.mechHead
         const rider=(u.nimbus||models.get(u)?.last==='Home_Stop')&&models.get(u)?.rider
         const height=rider?Math.max(0,rider.matrixWorld.elements[13]-1):head?Math.max(0,head.matrixWorld.elements[13]-.75):root?Math.max(0,root.position.y-1)*1.25:elevation(u,t)
-        bars.push({u,x,y:barY-height*tilt*s,width,selection:u===selected&&selection})
+        bars.push({u,x,channel:game.portal.channel?.u===u,y:barY-height*tilt*s,width,selection:u===selected&&selection})
       }
       else drawHealth(ctx,u,x,barY,width,u===selected&&selection)
       if((u.kind==='tower'||u.kind==='base')&&(u.stun>t||u.fortifiedUntil>t)){
@@ -1069,6 +1073,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     if(player.hp)radar.marker(player,'#b2ff65')
     radar.signal(ctx,screen)
     for(const f of game.fx){
+      if(f.portalArrival&&(drawPortal||!inSight(game,f.p,player.team)))continue
       if(f.buffSpell&&drawBuffs)continue
       if(f.areaSpell&&drawArea)continue
       if(f.kind==='healing'){

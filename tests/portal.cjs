@@ -10,13 +10,28 @@ async function main(){
       page.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
       page.setDefaultTimeout(10000)
       const press=s=>hasTouch?page.tap(s):page.click(s)
+      if(width===390)await page.emulateMedia({reducedMotion:'reduce'})
+      await page.route('**/field.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('renderer.render(scene,camera)',
+          'window.world=scene;renderer.render(scene,camera)')
+        await route.fulfill({response,body})
+      })
       await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await press('#commonPick')
       await press('[data-common="smite"]')
       await page.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        const {transmitting}=await (await fetch('./assets/status.json')).json()
+        const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage
+        proto.drawImage=function(image,...args){
+          if(image.src?.endsWith('/status.png')&&transmitting.every((v,i)=>args[i]===v))window.badge=true
+          return draw.call(this,image,...args)
+        }
+        window.showing=name=>world.children.some(m=>m.name===name&&m.visible)
         Match.prototype.tick=function(dt){
+          if(window.hold&&this.portal.channel&&this.portal.channel.end-this.time<2.4)return
           if(!this.time){
             window.game=this
             this.time=60
@@ -46,10 +61,27 @@ async function main(){
       if(process.env.CAPTURE)await page.screenshot({path:'.work/map'+width+'.jpg'})
       const box=await page.locator('#portalMap canvas').boundingBox()
       const x=box.x+box.width*.47,y=box.y+box.height*.95
-      if(hasTouch)await page.touchscreen.tap(x,y)
-      else await page.mouse.click(x,y)
+      const select=()=>hasTouch?page.touchscreen.tap(x,y):page.mouse.click(x,y)
+      await page.evaluate(()=>window.hold=true)
+      await select()
+      await page.waitForFunction(()=>game.portal.channel?.end-game.time<2.4&&window.badge&&
+        showing('ms_CPgt_yym_001')&&showing('ms_circle_CPmj_WF_hys_020'))
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/channel-'+width+'.jpg'})
+      await page.evaluate(()=>game.input.camera={x:47,y:95})
+      await page.waitForFunction(()=>showing('raylang_yuanpan_001'))
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/dest-'+width+'.jpg'})
+      await page.evaluate(()=>game.input.camera=null)
+      if(hasTouch)await press('#portal')
+      else await page.keyboard.press('Escape')
+      await page.waitForFunction(()=>!game.portal.channel&&!showing('ms_CPgt_yym_001')&&!showing('raylang_yuanpan_001'))
+      await page.evaluate(()=>window.hold=false)
+      await press('#portal')
+      await page.waitForSelector('#portalMap canvas')
+      await select()
       await page.waitForFunction(()=>game.portal.channel?.v.kind==='tower')
       await page.waitForFunction(()=>game.portal.ready>game.time)
+      await page.waitForFunction(()=>showing('raylang_yuanpan_001')&&!showing('ms_CPgt_yym_001'))
+      await page.waitForFunction(()=>!showing('raylang_yuanpan_001'))
       assert.deepEqual(await page.evaluate(()=>[game.player.x,game.player.y]),[47,95])
       assert.deepEqual(errors,[])
       console.log(width,height,'Smite, portal map and allied tower arrival OK')

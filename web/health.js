@@ -1,3 +1,4 @@
+import {portalProgress} from './portal.js'
 import {visibleLoss} from './health-loss.js'
 import {recoveryRate} from './kits.js'
 import {lastHitDamage} from './strikes.js'
@@ -53,6 +54,11 @@ export async function healthBars(game){
     }
   }
   const [bar,badge]=await Promise.all([sheet('bars'),sheet('status')])
+  function drawBadge(ctx,key,label,x,y){
+    badge(ctx,key,x-41,y-29,72,26)
+    ctx.textAlign='center';ctx.fillStyle='white';ctx.font='bold 10px HoK'
+    ctx.fillText(label,x+12,y-13)
+  }
   function drawHealth(ctx,u,x,y,width,selection){
     const t=game.time,player=game.player
     const marked=u.dagger?.until>t&&(u.dagger.owner===player||u===player)
@@ -136,12 +142,11 @@ export async function healthBars(game){
       ctx.restore()
     }
     ctx.fillText(u.level,-26*k,21*k)
-    const state=status(u,t)
+    const channel=game.portal.channel?.u===u?game.portal.channel:null
+    const state=channel?['transmitting','Teleport']:status(u,t)
     if(state){
-      badge(ctx,state[0],93*k-41,-29,72,26)
-      ctx.font='bold 10px HoK'
-      ctx.fillText(state[1],93*k+12,-13)
-      const remaining=controlProgress(u,t)
+      drawBadge(ctx,state[0],state[1],93*k,0)
+      const remaining=channel?1-portalProgress(channel,t):controlProgress(u,t)
       if(remaining){
         bar(ctx,'Battle_bgMp',93*k-32,-6,64,3)
         bar(ctx,'Battle_Img_DurationTimeBar',93*k-32,-6,64*remaining,3)
@@ -168,7 +173,7 @@ export async function healthBars(game){
     }
     ctx.restore()
   }
-  return {drawHealth,bar}
+  return {drawHealth,bar,drawBadge}
 }
 
 // Reserve the player's position first. Keep crowded bars close to their unit,
@@ -179,7 +184,7 @@ export function placeBars(entries,player,t){
   const placed=[]
   for(const bar of entries){
     const {u,x,y,width}=bar,k=Math.max(.32,width/186)
-    const top=status(u,t)?30:bar.selection?28:leveling(u,player,t)?38:Math.ceil(17*k)+2,bottom=Math.ceil((u.captivated>t?80:43)*k)+2
+    const top=bar.channel||status(u,t)?30:bar.selection?28:leveling(u,player,t)?38:Math.ceil(17*k)+2,bottom=Math.ceil((u.captivated>t?80:43)*k)+2
     const neighbors=placed.filter(b=>Math.abs(b.x-x)<246*k)
     const options=[y]
     for(const b of neighbors){

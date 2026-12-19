@@ -58,6 +58,9 @@ export function sideTick(g,u,dt){
 export function destination(u,v){
   return v.hp>0&&v.team===u.team&&(v.kind==='tower'||v.kind==='minion')
 }
+const channelDuration=3
+export const portalProgress=(channel,t)=>Math.max(0,Math.min(1,1-(channel.end-t)/channelDuration))
+
 export function beginPortal(g,u,v){
   const p=g.portal
   if(!p.open||p.owner!==u||p.channel||g.time<p.ready||g.time>=600||!u.hp||
@@ -65,7 +68,7 @@ export function beginPortal(g,u,v){
     !g.units.includes(v)||!destination(u,v))return false
   if(u===g.player)g.input.order=null
   endRecall(u)
-  p.channel={u,v,end:g.time+3,x:u.x,y:u.y}
+  p.channel={u,v,end:g.time+channelDuration,x:u.x,y:u.y}
   return true
 }
 export function cancelPortal(g,u){
@@ -91,7 +94,7 @@ export function portalTick(g){
   p.owner=null;p.ready=t+30
   u.x=v.x;u.y=v.y;u.route=null
   if(u===g.player)g.onVoice?.('tp')
-  g.effect('ring',v,v,'#a9efff',.7,3)
+  g.effect('ring',v,v,'#a9efff',.7,3).portalArrival=true
   g.notice(u.hero.name+' teleported')
   if(u!==g.player){
     u.lane=v.lane

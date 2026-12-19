@@ -14,8 +14,10 @@ async function main(){
       await press('#play')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        const {resurrection}=await (await fetch('./assets/status.json')).json()
         const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage
         proto.drawImage=function(image,...args){
+          if(image.src?.endsWith('/status.png')&&resurrection.every((v,i)=>args[i]===v))window.reviveBadge=true
           if(image.src?.endsWith('/items/1337.png'))window.marker=true
           return draw.call(this,image,...args)
         }
@@ -43,7 +45,7 @@ async function main(){
         game.lastRecap={hits:[]}
         game.hurt(game.heroes[5],u,1e6,false,true)
       })
-      await p.waitForFunction(()=>window.freeze&&window.marker)
+      await p.waitForFunction(()=>window.freeze&&window.marker&&window.reviveBadge)
       assert.match(await p.textContent('#status span'),/Reviving/)
       assert.ok(await p.isHidden('#deathRecap'))
       assert.ok(await p.isHidden('#spectate'))
@@ -66,13 +68,13 @@ async function main(){
         Object.assign(enemy,{x:50,y:50,gold:3000})
         purchase(enemy,indexOf(1337))
         window.freeze=true
-        window.marker=false
+        window.marker=window.reviveBadge=false
         game.hurt(game.heroes[1],enemy,1e6,false,true)
       })
       await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
-      assert.ok(await p.evaluate(()=>enemy.sanctuary&&game.concealed(enemy,u.team)&&!window.marker))
+      assert.ok(await p.evaluate(()=>enemy.sanctuary&&game.concealed(enemy,u.team)&&!window.marker&&!window.reviveBadge))
       await p.evaluate(()=>game.scout(u,enemy,5,2))
-      await p.waitForFunction(()=>window.marker)
+      await p.waitForFunction(()=>window.marker&&window.reviveBadge)
       assert.deepEqual(errors,[])
       console.log(width,height,'Sanctuary purchase, revival marker, input and defeat OK')
       await p.close()
