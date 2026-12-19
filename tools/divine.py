@@ -1,5 +1,6 @@
 """Meshes referenced by the DaSiKong and JiaLouLuo attack prefabs."""
 from effect_mesh import effect_mesh
+from judgment import export_judgment
 from export import out,json,texture
 
 def export_divine():
@@ -14,7 +15,7 @@ def export_divine():
     (out/'divine.json').write_text(json.dumps(parts,separators=(',',':'),allow_nan=False)+'\n')
 
     landing='240e5345f61327fc'
-    echo={}
+    echo={'judgment':export_judgment()}
     for name,prefab,mesh,material,tex in [
         ('weapon','b5b0d01fc7a0d952','b89ca528eaacaaca','cac544dad8aca694','8ab01125d8729158'),
         ('rise','7097e5c22269d496','d72916dd25dc8804','912545a163dd5938','4ad5c741d81f0d65'),
