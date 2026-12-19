@@ -12,8 +12,8 @@ export const commands=[
 function mapObjective(g,point){
   let closest,gap=5
   for(const u of [...g.defenses,...g.bosses,g.sprite,g.falcon]){
-    if(u.sideObjective&&(!u.hp||g.concealed(u,g.player.team)))continue
-    const pit=u.boss&&nextPit(g,u)
+    if(u.sideObjective&&u.hp&&g.concealed(u,g.player.team))continue
+    const pit=(u.boss||u.sideObjective)&&nextPit(g,u)
     if(!u.hp&&!(pit&&pit.seconds<=rallyWindow))continue
     const d=dist(pit?u.spawn:u,point)
     if(d<gap){closest=u;gap=d}
@@ -109,7 +109,12 @@ export function liveCall(g){
   const c=g.call
   if(!c||g.time>=c.until)return false
   if(c.heroTarget)return c.heroTarget.hp>0&&c.heroTarget.life===c.life&&!g.concealed(c.heroTarget,g.player.team)
-  if(c.objective?.sideObjective&&g.concealed(c.objective,g.player.team))return false
+  if(c.objective?.sideObjective){
+    const u=c.objective
+    if(u.life!==c.life)return false
+    if(c.spawnAt)return c.spawnAt===u.deadUntil
+    return u.hp>0&&!g.concealed(u,g.player.team)
+  }
   if(c.spawnAt)return nextPit(g,c.objective)?.at===c.spawnAt
   return !c.objective||c.objective.hp>0&&c.objective.life===c.life
 }
@@ -128,6 +133,14 @@ export function trackCall(g){
   const marker=c.heroTarget||(c.objective?.sideObjective&&c.objective)
   if(!marker)return
   if(!liveCall(g)){c.until=g.time;return}
+  // Keep an advance rally on the public spawn point until the team sees it.
+  if(c.spawnAt){
+    if(!marker.hp||g.concealed(marker,g.player.team))return
+    delete c.spawnAt
+    c.type='attack'
+    c.label='Attack '+marker.wild.name
+    c.at=g.time
+  }
   c.x=marker.x
   c.y=marker.y
 }
@@ -147,6 +160,7 @@ export function signalTarget(g,u,call){
   }
   if(call.objective){
     const target=call.objective
+    if(call.spawnAt)return null
     if(call.type==='attack')return g.canFocus(target)&&dist(target,u)<=14?target:null
     const threats=g.enemies(u,target.range,call).filter(e=>e.team!==2&&g.canFocus(e)&&dist(e,u)<=14)
     return threats.sort((a,b)=>dist(a,target)-dist(b,target))[0]||null

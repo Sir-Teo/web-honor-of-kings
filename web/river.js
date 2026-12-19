@@ -84,6 +84,11 @@ export function bossName(b){
 export const rallyWindow=15
 export function nextPit(g,b){
   if(b.hp||b===g.storm)return null
+  if(b.sideObjective){
+    const at=b.deadUntil
+    if(at<=g.time||at===Infinity||b===g.sprite&&at>=600)return null
+    return {at,seconds:Math.ceil(at-g.time),name:b.wild.name,life:b.life}
+  }
   const upgrade=!b.dark&&b.deadUntil>=600
   const at=upgrade?600:b.deadUntil
   if(at>=1200||at<=g.time)return null

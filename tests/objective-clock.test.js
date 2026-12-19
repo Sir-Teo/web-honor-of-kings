@@ -106,3 +106,39 @@ test('a retreat supersedes an advance rally and the random pit never accepts one
   g.storm.deadUntil=1210
   for(const pit of g.pits)assert.equal(mapSignal(g,pit).type,'caution')
 })
+
+test('lane rallies wait at the spawn in fog and attack only on first sight',()=>{
+  for(const key of ['falcon','sprite']){
+    const g=new Match(heroes[0]),unit=g[key],ally=g.heroes[1]
+    g.bot=()=>{};g.wave=Infinity
+    g.time=unit.deadUntil-15.1
+    assert.equal(mapSignal(g,unit.spawn).type,'caution')
+    g.time+=.1
+    Object.assign(ally,{x:unit.x+20,y:unit.y})
+    assert.ok(sendSignal(g,'auto',unit.spawn))
+    assert.equal(g.call.spawnAt,unit.deadUntil)
+    assert.ok(activeCall(g,ally))
+    g.time=unit.deadUntil
+    g.tick(.01)
+    assert.ok(unit.hp)
+    assert.equal(g.call.type,'gather')
+    unit.x+=2
+    g.tick(.01)
+    assert.equal(g.call.x,unit.spawn.x)
+    assert.equal(signalTarget(g,ally,g.call),null)
+    Object.assign(ally,unit.spawn)
+    g.tick(.01)
+    assert.equal(g.call.type,'attack')
+    assert.equal(g.call.x,unit.x)
+    assert.equal(signalTarget(g,ally,g.call)?.id,unit.id)
+    g.hurt(ally,unit,1e6,false,true)
+    assert.equal(liveCall(g),false)
+    if(key==='falcon')assert.equal(nextPit(g,unit),null)
+    else{
+      g.time=unit.deadUntil-12
+      assert.equal(mapSignal(g,unit.spawn).pit.seconds,12)
+      unit.deadUntil=600;g.time=590
+      assert.equal(nextPit(g,unit),null)
+    }
+  }
+})

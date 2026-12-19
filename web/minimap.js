@@ -172,6 +172,10 @@ export function minimap(ctx,ground,game,portraits){
       if(drop.tower.hp&&drop.ready<=game.time&&inSight(game,drop,player.team))
         ctx.drawImage(icons.supply,drop.x*scale-4,drop.y*scale-4,8,8)
     }
+    for(const unit of [game.falcon,game.sprite]){
+      const pit=nextPit(game,unit)
+      if(pit)countdown(unit.spawn,pit.seconds,pit.seconds<=rallyWindow?'#ffed96':'#ffffff')
+    }
     for(const camp of game.camps){
       if(camp.wild&&ctx.canvas.width===size)continue
       countdown(camp.spawn,campSeconds(game,camp),camp.wild?'#ffe4ad':camp.buff==='azure'?'#80edff':'#ff9f86')
