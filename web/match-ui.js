@@ -133,7 +133,9 @@ export function structureReport(g){
     const front=row.find(d=>d.hp)
     const count=front?towerDivers(g,front):0
     const dive=count?`<small class="divers">${count} in range · −${protectionPercent(protectionRate(g.time,count))} damage</small>`:''
-    return row.map(percent).join(' / ')+dive+signal(front)
+    const flower=team===g.player.team&&front?.tier===3&&g.dew.find(d=>d.tower===front)
+    const dew=flower?`<small class="dew"><img src="assets/skills/dew.png" alt="">Dew ${flower.ready<=g.time?'ready':Math.ceil(flower.ready-g.time)+'s'}</small>`:''
+    return row.map(percent).join(' / ')+dew+dive+signal(front)
   }
   const crystal=c=>percent(c)+' · '+(repairing(c,g.time)?'+'+repairRate+' HP/s':g.locked(c)?'Locked':'Exposed')+signal(c)
   return `<table class="structure-report"><caption>Defenses · Outer / Inner / High ground

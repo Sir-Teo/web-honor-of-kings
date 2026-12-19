@@ -3,7 +3,7 @@ const assert=require('node:assert/strict')
 async function main(){
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
-    for(const [width,height,hasTouch] of [[844,390,true],[1280,720,false]]){
+    for(const [width,height,hasTouch] of [[844,390,true],[1280,720,false],[320,568,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
       p.setDefaultTimeout(10000)
       const errors=[]
@@ -25,7 +25,8 @@ async function main(){
             Object.assign(this.player,{x:d.x-3,y:d.y+3,hp:1800})
             window.game=this
           }
-          tick.call(this,dt)
+          if(!window.hold)tick.call(this,dt)
+          if(this.player.dewUntil>this.time)window.hold=true
         }
       })
       await press('.confirm button')
@@ -39,9 +40,38 @@ async function main(){
       })
       assert.equal((await audio).status(),200)
       await p.waitForFunction(()=>document.querySelector('#status span').textContent==='Healing Dew')
-      assert.ok(await p.evaluate(()=>game.dew[1].ready>120&&game.player.hp>2000))
+      assert.ok(await p.evaluate(()=>game.dew[1].ready-game.time===75&&game.player.hp>2000))
+      await p.waitForSelector('#buffs .dew')
+      assert.equal(await p.textContent('#buffs .dew'),'Dew 5s')
+      if(hasTouch)await press('#score')
+      else await p.keyboard.press('Tab')
+      await p.waitForSelector('.results')
+      if(hasTouch)await press('[data-panel="2"]')
+      else await p.keyboard.press('3')
+      const table=p.locator('.structure-report')
+      await table.scrollIntoViewIfNeeded()
+      assert.deepEqual(await table.locator('.dew').allTextContents(),['Dew ready','Dew 75s','Dew ready'])
+      assert.equal(await table.locator('td:last-child .dew').count(),0)
+      assert.ok(await table.evaluate(e=>e.scrollWidth<=e.clientWidth+1))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/dew-report'+width+'.jpg'})
+      await press('#resume')
+      await p.evaluate(async()=>{
+        const {purchase,indexOf}=await import('./equipment.js')
+        const a=game.heroes[1],d=game.dew[1]
+        game.time=d.ready
+        Object.assign(a,{x:d.x,y:d.y,hp:1000,gold:1000})
+        purchase(a,indexOf(1701))
+        game.player.x=d.x-3
+        game.collectDew()
+        game.time+=1
+      })
+      await p.waitForFunction(()=>document.querySelector('#buffs .dew')?.textContent==='Shared 4s')
+      assert.equal(await p.textContent('#status span'),'Shared Healing Dew')
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/dew-shared'+width+'.jpg'})
+      await p.evaluate(()=>game.time+=4)
+      await p.waitForSelector('#buffs .dew',{state:'detached'})
       assert.deepEqual(errors,[])
-      console.log(width,height,'skill labels and Healing Dew pickup audio OK')
+      console.log(width,height,'skill labels, pickup audio, shared healing and allied timers OK')
       await p.close()
     }
   }finally{await browser.close()}

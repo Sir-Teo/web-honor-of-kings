@@ -2246,6 +2246,9 @@ dialog:has(.actionPicker){padding:0;width:min(480px,94vw)}
 
 .structure-report caption small{display:block;color:#b9d8f2;margin-top:.35em}
 .structure-report .divers{display:block;color:var(--gold);margin-top:.3em}
+#buffs .dew,.structure-report .dew{color:#b8ffbf}
+.structure-report .dew{display:flex;align-items:center;justify-content:center;gap:.3em;margin-top:.25em;font-size:.92em}
+.structure-report .dew img{width:1.4em;height:1.4em}
 :is(.structure-report,.clear-report) button{
   display:flex;align-items:center;justify-content:center;gap:.25em;
   width:100%;min-height:40px;margin:.35em 0 0;padding:.25em .1em;

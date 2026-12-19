@@ -1411,6 +1411,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     recovery.textContent=left>0?left:''
     if(p.hp&&p.healSpeed>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span class="heal"><img src="assets/skills/common-heal.png" alt="Heal">+15% speed ${Math.ceil(p.healSpeed-g.time)}s</span>`)
     if(p.recoverUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Recovery ${Math.ceil(p.recoverUntil-g.time)}s</span>`)
+    for(const [key,label] of [['dewUntil','Dew'],['sharedDewUntil','Shared']]){
+      if(p[key]>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span class="heal dew"><img src="assets/skills/dew.png" alt="Healing Dew">${label} ${Math.ceil(p[key]-g.time)}s</span>`)
+    }
     recall.classList.toggle('channel',p.recall>g.time)
     const canFly=pick.id===167&&p.recall>g.time&&!p.nimbus&&Math.hypot(p.x-p.spawn.x,p.y-p.spawn.y)>=1
     const label=canFly?'Ride Nimbus Cloud':p.nimbus?'Cancel flight':p.recall?'Cancel recall':'Recall'

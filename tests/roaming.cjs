@@ -39,6 +39,7 @@ async function main(){
       else await p.keyboard.press('b')
       await press('.equipment nav button:nth-last-child(2)')
       assert.equal(await p.locator('.goods [data-buy]').count(),11)
+      assert.equal(await p.locator('.goods [data-buy]').filter({hasText:'Share 60% of Healing Dew'}).count(),11)
       const blade=p.locator('.goods [data-buy]').filter({hasText:'Guardian · Redemption'}).first()
       assert.match(await blade.textContent(),/1780 gold/)
       if(hasTouch)await blade.tap()

@@ -106,7 +106,8 @@ function roamGear(id,recipe,active){
   const effect=aura==='Agility'?'Attack speed, cooldown reduction and mana regen.':'Defenses and health regen.'
   const note=aura?aura+' aura · '+effect+' Half effect for nearby allies.':'Guerrilla · Extra XP and gold for the poorest teammate.'
   const skill=acts[active]
-  return {id,tier,aura,skill,note:note+(skill?' '+skill.name+' · '+skill.cd+'s · '+skill.text:'')}
+  const dew=' Share 60% of Healing Dew with a nearby ally when either of you picks it up.'
+  return {id,tier,aura,skill,note:note+dew+(skill?' '+skill.name+' · '+skill.cd+'s · '+skill.text:'')}
 }
 
 function jungleGear(id){
