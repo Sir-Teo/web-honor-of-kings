@@ -1,3 +1,4 @@
+import {controlDuration} from './boots.js'
 import {shape} from './aim.js'
 
 export function flameDamage(u,i){
@@ -76,7 +77,7 @@ export function advanceFire(g,dt){
       for(const e of g.enemies(c.u,3,c)){
         const stun=!c.ticks&&e===c.first?1:0
         if(!c.hit(e,1,stun,0,false,c.power)||!e.hp||e.indomitable>g.time)continue
-        e.cinderSlow=g.time+1.5*(e.rageUntil>g.time?.85:1)
+        e.cinderSlow=g.time+1.5*controlDuration(e,g.time)
         e.cinderRate=c.slow
       }
       c.ticks++

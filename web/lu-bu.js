@@ -1,3 +1,4 @@
+import {controlDuration} from './boots.js'
 import {open} from './nav.js'
 
 export const slashDamage=(rank,bonus)=>600+120*rank+2*bonus
@@ -38,7 +39,7 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
   const forward=e=>(e.x-u.x)*v.x+(e.y-u.y)*v.y>=0
   const slow=(e,duration,rate)=>{
     if(e.indomitable>g.time||!e.hp)return
-    e.halberdSlow=g.time+duration*(e.rageUntil>g.time?.85:1)
+    e.halberdSlow=g.time+duration*controlDuration(e,g.time)
     e.halberdRate=rate
   }
   const sweep=leap=>{

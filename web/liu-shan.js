@@ -1,3 +1,4 @@
+import {controlDuration} from './boots.js'
 import {basicHit} from './weapons.js'
 import {clawShape} from './aim.js'
 import {restore,dist} from './kits.js'
@@ -18,7 +19,7 @@ function impact(g,u,e,i,damage,slow=false,roll){
   if(!e.hp||e.returning||e.invulnerable>t||e.immune>t||structure&&g.locked(e)||blockSkill(g,e))return
   if(!(e.indomitable>t)){
     if(i<2){
-      const duration=structure?1.2:e.rageUntil>t?.85:1
+      const duration=structure?1.2:controlDuration(e,t)
       disable(g,u,e,t+duration)
       if(!structure&&!i){
         e.launchedUntil=t+duration

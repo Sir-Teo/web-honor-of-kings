@@ -1,3 +1,4 @@
+import {controlDuration} from './boots.js'
 import {disable} from './rewards.js'
 import {intercept} from './projectiles.js'
 import {restore} from './kits.js'
@@ -40,10 +41,10 @@ function affect(g,b,center,radius,damage,slow=0){
   g.effect('ring',center,center,b.color,.4,radius)
   for(const e of g.enemies(b.u,radius,center)){
     if(!b.hit(e,0,0,0,false,damage)||!e.hp||!slow||e.indomitable>g.time)continue
-    const duration=(b.ultimate?1:2)*(e.rageUntil>g.time?.85:1)
+    const duration=(b.ultimate?1:2)*controlDuration(e,g.time)
     if(b.ultimate){
       e.lapseSlow=g.time+duration
-      disable(g,b.u,e,g.time+1,'silence')
+      disable(g,b.u,e,g.time+duration,'silence')
       if(e.beam>g.time){e.beam=g.time;e.busy=g.time}
     }else{
       e.timeSlow=g.time+duration

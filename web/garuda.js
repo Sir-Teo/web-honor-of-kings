@@ -1,3 +1,4 @@
+import {controlDuration} from './boots.js'
 import {basicHit} from './weapons.js'
 import {blockSkill} from './wukong.js'
 import {shape,burst,burstAngle} from './aim.js'
@@ -44,7 +45,7 @@ export function scatter(g,u){
     if(foe.hero)refreshGear(foe)
     const x=foe.x-u.x,y=foe.y-u.y,d=Math.hypot(x,y)
     foe.fleeDir=d?{x:x/d,y:y/d}:volley.direction
-    foe.fearUntil=g.time+.5
+    foe.fearUntil=g.time+.5*controlDuration(foe,g.time)
     disable(g,u,foe,foe.fearUntil)
   }
   for(let j=0;j<count;j++){

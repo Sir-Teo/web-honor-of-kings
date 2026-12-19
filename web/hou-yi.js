@@ -1,3 +1,4 @@
+import {controlDuration} from './boots.js'
 import {curtainSpeed} from './weapons.js'
 import {rangedShot} from './ranged.js'
 import {afterglow} from './aim.js'
@@ -43,7 +44,7 @@ export function bowHit(g,shot){
 
 function slow(g,e,rate,duration){
   if(e.indomitable>g.time||!e.hp)return
-  e.sunSlow=g.time+duration*(e.rageUntil>g.time?.85:1)
+  e.sunSlow=g.time+duration*controlDuration(e,g.time)
   e.sunRate=rate
 }
 

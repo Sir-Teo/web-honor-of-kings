@@ -1,3 +1,4 @@
+import {controlDuration} from './boots.js'
 import {shape} from './aim.js'
 
 export function qiaoDamage(u,i){
@@ -19,7 +20,7 @@ export function castQiao(g,u,i,{v,range,shift,hit,nearby}){
     g.later(u,.3,()=>{
       for(const e of g.enemies(u,spec.width,center)){
         if(!hit(e,1,1.5,0,false,power)||!e.hp||e.indomitable>g.time)continue
-        e.launchDuration=1.5*(e.rageUntil>g.time?.85:1)
+        e.launchDuration=1.5*controlDuration(e,g.time)
         e.launchedUntil=g.time+e.launchDuration
       }
     })

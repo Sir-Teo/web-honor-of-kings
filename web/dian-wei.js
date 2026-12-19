@@ -1,3 +1,4 @@
+import {controlDuration} from './boots.js'
 import {shape,reach} from './aim.js'
 import {dist,clearControl} from './kits.js'
 import {clearSlows} from './traits.js'
@@ -49,7 +50,7 @@ export function castDian(g,u,i,{start,target,hit,color}){
       if(e.hero)heroes++
       if(e.hp&&!(e.indomitable>g.time)){
         e.dianRate=i===1?.25+.05*rank:.3+.15*rank
-        e.dianSlow=g.time+(i===1?2:3)*(e.rageUntil>g.time?.85:1)
+        e.dianSlow=g.time+(i===1?2:3)*controlDuration(e,g.time)
       }
     }
     if(i===1){

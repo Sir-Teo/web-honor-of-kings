@@ -1,3 +1,4 @@
+import {windSpeed} from './boots.js'
 import {precisionControl} from './precision.js'
 import {voteDuration} from './surrender.js'
 import {riverPing} from './river-team.js'
@@ -746,6 +747,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     for(const [key,label] of [['moonUntil','Moonguard'],['curtainUntil','Dark Curtain'],['imperil','Imperil'],['coldUntil','Cold Steel'],['shockUntil','Frost Shock'],['rallyUntil','Rally'],['mirrorUntil','Revealed'],['sprintUntil','Sprint'],['guardUntil','Intimidate'],['weakenedUntil','Weakened'],['rageUntil','Frenzy'],['charge','Charge'],['whirlUntil','Whirl'],['nextBolt','Extra bolt'],['shadowSpeed','Attack speed'],['vaultSpeed','Attack speed'],['stormStrike','Storm Strike']]){
       if(p[key]>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>${label} ${Math.ceil(p[key]-g.time)}s</span>`)
     }
+    if(p.hp&&windSpeed(p,g.time))$('#buffs').insertAdjacentHTML('beforeend','<span>Divine Wind</span>')
     const warning=p.detected?'Revealed in '+Math.ceil(p.detected+3-g.time)+'s':
       p.hp&&g.enemies(p,5).some(e=>e.hiddenUntil>g.time)?'Shadow nearby':''
     if(warning)$('#buffs').insertAdjacentHTML('beforeend',`<span class="danger">${warning}</span>`)

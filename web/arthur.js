@@ -1,3 +1,4 @@
+import {controlDuration} from './boots.js'
 import {disable} from './rewards.js'
 import {dist,restore} from './kits.js'
 import {open} from './nav.js'
@@ -51,7 +52,7 @@ export function chargeStrike(g,u,v){
 
 export function chargeImpact(g,u,v){
   if(!v.hp||structure(v))return
-  if(!(v.indomitable>g.time))disable(g,u,v,g.time+1.25,'silence')
+  if(!(v.indomitable>g.time))disable(g,u,v,g.time+1.25*controlDuration(v,g.time),'silence')
   if(v.hero)v.holyMark={owner:u,until:g.time+5}
   g.effect('ring',v,v,gold,.3,2)
 }
@@ -84,7 +85,7 @@ export function castArthur(g,u,i,{aim,target,dash,hit}){
       markedHit(g,u,e)
     }
     if(!(e.indomitable>t)){
-      disable(g,u,e,t+.5)
+      disable(g,u,e,t+.5*controlDuration(e,t))
       e.launchedUntil=t+.5;e.launchDuration=.5
     }
   }

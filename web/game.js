@@ -1,3 +1,4 @@
+import {controlDuration,bootScale,windSpeed} from './boots.js'
 import {focusBonus} from './score-signals.js'
 import {moonguard,moonTick,moonSpeed} from './moonguard.js'
 import {magicHit,purgePierce,augurTick} from './magic-items.js'
@@ -455,17 +456,18 @@ export class Match{
     const t=this.time
     const ringArmor=arenaDefense(v,t)
     if(u.hero?.id===117&&!buildings(v)&&!(v.stoneUntil>t||v.indomitable>t)&&this.sample([true,false])){
-      v.petrifiedUntil=t+.75;disable(this,u,v,v.petrifiedUntil);v.stoneUntil=t+8
+      v.petrifiedUntil=t+.75*controlDuration(v,t);disable(this,u,v,v.petrifiedUntil);v.stoneUntil=t+8
     }
     if(v.dagger?.owner===u&&v.dagger.life===u.life&&v.dagger.until>t&&!v.dagger.triggered){
       v.dagger.triggered=true
-      if(!(v.indomitable>t))disable(this,u,v,t+1)
+      if(!(v.indomitable>t))disable(this,u,v,t+controlDuration(v,t))
       if(alive(u))restore(this,u,v.dagger.heal)
     }
     if(u.hero?.id===152){
       u.combatUntil=t+5
       damage+=frozenBonus(u,v,t)
     }
+    if(v.boots===1421&&!magic&&!pure)damage*=1-.06*bootScale(v)
     if(v.armorUntil>t&&!pure)damage=Math.max(0,damage-armorBlock(v))
     if((ringArmor||v.bonus||v.auraDefense||v.wardEnd>t)&&!pure&&!buildings(u)){
       const key=magic?'resist':'armor'
@@ -865,7 +867,7 @@ export class Match{
       case 'stun':
         for(const v of this.enemies(u,skill.radius)){
           if(buildings(v)||v.boss||v.indomitable>t||v.invulnerable>t)continue
-          const duration=v.rageUntil>t?.85:1
+          const duration=controlDuration(v,t)
           disable(this,u,v,t+.75*duration)
           v.slow=Math.max(v.slow,t+duration)
           endRecall(v)
@@ -919,6 +921,7 @@ export class Match{
       default:return false
     }
     endRecall(u)
+    if(u.boots===1423)cooldown*=1-.1*bootScale(u)
     u.commonDuration=cooldown
     u.commonReady=t+cooldown
     if(skill.audio)this.cue(u,key)
@@ -998,10 +1001,10 @@ export class Match{
       if(buildings(e)||e.invulnerable>this.time)return
       if(blockSkill(this,e))return
       if(stun&&!(e.indomitable>this.time)){
-        const end=this.time+stun*(e.rageUntil>this.time?.85:1)
+        const end=this.time+stun*controlDuration(e,this.time)
         disable(this,u,e,end)
       }
-      if(slow&&!(e.indomitable>this.time))e.slow=Math.max(e.slow,this.time+slow*(e.rageUntil>this.time?.85:1))
+      if(slow&&!(e.indomitable>this.time))e.slow=Math.max(e.slow,this.time+slow*controlDuration(e,this.time))
       if(id===142){
         const stacks=e.burningUntil>this.time?e.burning:0
         damage+=stacks*(10+(u.level-1)*10/14+.02*(u.magic||0))
@@ -1108,7 +1111,7 @@ export class Match{
     const slow=(u.freezeSlow>t?1-u.freezeRate:1)*(1-armorSlow(u,t))*(u.cinderSlow>t?1-u.cinderRate:1)*(u.dianSlow>t?1-u.dianRate:1)*(u.brandSlow>t?1-u.brandPenalty:1)*(u.daggerSlow>t?1-.45*(u.daggerSlow-t):1)*(u.mechSlow>t?1-u.mechRate:1)*(u.hammerSlow>t?1-u.hammerRate:1)*(u.lapseSlow>t?.1:u.timeSlow>t?1-u.timeRate:1)*(u.halberdSlow>t?1-u.halberdRate:1)*(1-frostPenalty(u,t))*(1-ordnance)*(u.mirrorUntil>t?1-u.mirrorRate:1)*(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
       (u.chill>t?1-.15*u.chillStacks:1)*(u.slow>t?.55:1)
     const movement=(sprint?(1+slow)/2:slow)*(u.slow>t?1:u.breeze>t?1.25:1)
-    walkGround(u,v,dt*(u.speed+(timeSpeed(u,t)+wingSpeed(u,t))/50)*speed*(1+fearless(u,t)+curtainSpeed(u,t)+masterSpeed(u,t)+moonSpeed(u,t))*movement*(u.rush>t?1+.2*(u.rush-t):1)*hymnSpeed(u,t)*(u.healSpeed>t?1.15:1))
+    walkGround(u,v,dt*(u.speed+(timeSpeed(u,t)+wingSpeed(u,t)+windSpeed(u,t))/50)*speed*(1+fearless(u,t)+curtainSpeed(u,t)+masterSpeed(u,t)+moonSpeed(u,t))*movement*(u.rush>t?1+.2*(u.rush-t):1)*hymnSpeed(u,t)*(u.healSpeed>t?1.15:1))
   }
   golem(u,dt){
     const t=this.time
@@ -1450,7 +1453,7 @@ export class Match{
         }
         if(u.maxMana){
           const rate=.005+(u.azure>t?.03:0)+(fountain?.24:0)
-          u.mana=Math.min(u.maxMana,u.mana+dt*u.maxMana*rate)
+          u.mana=Math.min(u.maxMana,u.mana+dt*u.maxMana*rate+(u.boots===1424?dt*2:0))
         }
         if(u.hero.id===105){
           if(t<u.combatUntil)u.spirit=Math.min(100,u.spirit+dt*8)

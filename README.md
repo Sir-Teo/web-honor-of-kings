@@ -169,7 +169,9 @@ Select **Recipe** under any item or on a selected inventory slot to inspect its 
 
 [Shadow Ripper](https://hokstats.gg/items/1136/) combines [Thunderclap Brand](https://hokstats.gg/items/1116/) with [Twinblades of Destruction](https://hokstats.gg/items/1123/). The three new icons, including Plume of Enchantment, come from APK 12.1.1.10. The build uses the shop’s existing component prices for Iron Sword and Dagger.
 
-Browse 87 items by category in the lobby or open the shop during battle. The price shown in battle already credits owned components. Upgrades consume those components, including duplicate ingredients. Select a bag slot and press Sell to recover 60% of the price. Each role has a separate bot purchase plan.
+All six upgraded boots use the [global equipment reference](https://hub-game.com/hok/en/items) for passive values. In the battle shop, open Boots and select a different pair to switch for free after five minutes. The browser starts that timer on purchase and after each switch, independently of roaming gear. Level bonuses scale linearly from level 1 to 15. Resistance combines multiplicatively with Frenzy on controls that use its duration modifier. Dexterity heals once per basic attack against units. Divine Wind appears on the HUD while the speed bonus is active. Run `node tests/boots.cjs` with the server running to check the shop on desktop and touch layouts.
+
+Browse 88 items by category in the lobby or open the shop during battle. The price shown in battle already credits owned components. Upgrades consume those components, including duplicate ingredients. Select a bag slot and press Sell to recover 60% of the price. Each role has a separate bot purchase plan.
 
 ### Roaming equipment
 

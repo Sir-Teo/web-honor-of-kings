@@ -75,7 +75,7 @@ export function weaponTick(g,u,dt){
 // One shared record per swing, including split arrows and delayed area hits.
 // A projectile already in flight cannot consume a later cast's charge.
 export function weaponRoll(u,t){
-  if(!u.weapons)return
+  if(!u.weapons&&u.boots!==1425)return
   return {life:u.life,master:u.master?.until>t?u.master:null}
 }
 export function weaponDamage(u,v,t,master=u.master){
@@ -91,6 +91,7 @@ export function weaponDamage(u,v,t,master=u.master){
 export function weaponHit(g,u,v,roll){
   if(!roll||roll.used||roll.life!==u.life||!u.hp||v.kind==='tower'||v.kind==='base')return
   roll.used=true
+  if(u.boots===1425)restore(g,u,(ranged(u)?30:20)*(1+progress(u)),null,false)
   const t=g.time
   const {physical,magic}=weaponDamage(u,v,t,roll.master)
   if(roll.master&&roll.master===u.master)u.master=null

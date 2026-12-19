@@ -1,3 +1,4 @@
+import {controlDuration} from './boots.js'
 import {basicHit} from './weapons.js'
 import {travel} from './nav.js'
 import {intercept} from './projectiles.js'
@@ -48,7 +49,7 @@ function explode(g,b){
     if(rocket){
       if(missing>0)g.hurt(u,e,missing*(.05+.01*rank),true,false,true,'Rocket')
     }else if(!(e.indomitable>g.time)){
-      const duration=(grenade?2:1)*(e.rageUntil>g.time?.85:1)
+      const duration=(grenade?2:1)*controlDuration(e,g.time)
       const key=grenade?'grenade':'bomb'
       e[key+'Slow']=g.time+duration
       e[key+'Rate']=.25+.05*rank

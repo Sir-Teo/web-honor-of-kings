@@ -1,3 +1,4 @@
+import {controlDuration} from './boots.js'
 import {intercept} from './projectiles.js'
 import {shape} from './aim.js'
 
@@ -32,7 +33,7 @@ export function castKaizer(g,u,i,{start,v,shift,hit,color,restore}){
       for(const e of foes){
         if(e.immune>g.time||!hit(e,1,launch?1:0,0,false,power))continue
         if(launch&&e.hp&&!(e.indomitable>g.time)){
-          e.launchDuration=e.rageUntil>g.time?.85:1
+          e.launchDuration=controlDuration(e,g.time)
           e.launchedUntil=g.time+e.launchDuration
         }
       }

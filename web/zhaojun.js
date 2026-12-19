@@ -1,3 +1,4 @@
+import {controlDuration} from './boots.js'
 export const frostDamage=(rank,ap,i)=>[350+70*rank+.5*ap,250+50*rank+.5*ap,200+100*rank+.35*ap][i]
 
 // Interpolate the published level 1 and level 15 values.
@@ -28,7 +29,7 @@ export function castIce(g,u,i,at,area,hit){
       if(!hit(e,0,i===1?2.5:0,0,false,damage,true))continue
       if(impacts)impacts.push({unit:e,x:e.x,y:e.y})
       chill(u,e,g.time)
-      if(i===1&&!(e.indomitable>g.time)&&e.hp)e.frozen=g.time+2.5*(e.rageUntil>g.time?.85:1)
+      if(i===1&&!(e.indomitable>g.time)&&e.hp)e.frozen=g.time+2.5*controlDuration(e,g.time)
     }
   }
   if(i===0){

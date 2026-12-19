@@ -1,3 +1,4 @@
+import {bootNotes,bootScale} from './boots.js'
 import {magicItems,magicNotes,equipMagic} from './magic-items.js'
 import {weapons,weaponNotes,equipWeapons} from './weapons.js'
 import {defenseItems,defenseNotes,equipDefense} from './defense-items.js'
@@ -35,7 +36,7 @@ const catalog=[
   [1323,'Cloak of Spirit',800,{resist:150,health:450},[1313,1311]],
   [1324,'Snow Shield',750,{armor:150,cdr:7.5},[1312,1218]],
   [1325,'Guardian Armor',800,{armor:150,health:450},[1312,1311]],
-  [1421,'Shadow Boots',700,{move:50,armor:120,resist:50},[1411]],
+  [1421,'Shadow Boots',700,{move:50,armor:100,resist:50},[1411]],
   [1422,'Resistance Boots',700,{move:50,armor:50,resist:100},[1411]],
   [1423,'Calm Boots',700,{move:50,cdr:15},[1411]],
   [1424,'Arcane Boots',700,{move:50,mana:400},[1411]],
@@ -61,6 +62,7 @@ const catalog=[
   [1349,'Pearl of Origin',800,{armor:150,resist:150}],
   [1239,'Splendor',2080,{vamp:12,magic:170,cdr:7.5},[1222,1214]],
   [1242,'Enigma · Moon Goddess',3340,{vamp:12,magic:170,cdr:7.5},[1239,1349]],
+  [1426,'Boots of Deftness',700,{move:70,health:300},[1411]],
 ]
 
 const acts=[
@@ -99,7 +101,7 @@ export const items=catalog.map(([id,name,price,stats,recipe=[],active])=>{
   const jungle=Math.floor(id/100)===15?jungleGear(id):null
   const roam=!magicNotes[id]&&id>=1700&&id<1800?roamGear(id,recipe,active):null
   const category=magicNotes[id]?'Magic':roam?'Roam':jungle?'Jungle':String(id).startsWith('11')?'Physical':['Physical','Magic','Defense','Boots'][Math.floor(id/100)-11]
-  return {name,price,jungle,roam,note:[note+passive,weaponNotes[id],magicNotes[id],defenseNotes[id],jungle&&jungleNote(jungle),roam?.note].filter(Boolean).join(' · '),stats,id,category,recipe,icon:'assets/items/'+id+'.png'}
+  return {name,price,jungle,roam,note:[note+passive,bootNotes[id],weaponNotes[id],magicNotes[id],defenseNotes[id],jungle&&jungleNote(jungle),roam?.note].filter(Boolean).join(' · '),stats,id,category,recipe,icon:'assets/items/'+id+'.png'}
 })
 // A saved report keeps the original value across balance updates.
 export const wealth=u=>u.value??Math.floor(u.gold+u.bag.reduce((sum,i)=>sum+items[i].price,0))
@@ -121,9 +123,12 @@ export function quote(u,i){
     return {index,owned:false,parts,credit:parts.reduce((sum,p)=>sum+p.credit,0)}
   }
   const sameBranch=item.roam?.skill&&u.roam?.skill&&u.roam.aura===item.roam.aura&&u.roam.id!==item.id
-  const swapWait=sameBranch?Math.max(0,(u.swapReady||0)-(u.roamClock||0)):0
-  const swap=sameBranch&&!swapWait
-  const parts=(swap?[u.roam.id]:item.recipe).map(consume)
+  const switchBoots=bootNotes[item.id]&&u.boots&&item.id!==u.boots
+  const ready=switchBoots?u.bootReady:u.swapReady
+  const exchange=switchBoots?u.boots:sameBranch?u.roam.id:null
+  const swapWait=exchange?Math.max(0,(ready||0)-(u.roamClock||0)):0
+  const swap=!!exchange&&!swapWait
+  const parts=(swap?[exchange]:item.recipe).map(consume)
   const needsPearl=item.id===1349||item.id===1242&&!used.includes(indexOf(1349))
   const locked=needsPearl&&(u.roamClock||0)<1200
   const allowed=!locked&&(!(item.jungle||item.roam)||!keep.some(k=>items[k].roam||items[k].jungle))&&(!item.jungle||u.common==='smite')&&keep.length<6&&!(item.stats.move&&keep.some(k=>items[k].stats.move))
@@ -154,6 +159,8 @@ function equip(u,bag){
   }
   if(u.dread)total.attack=u.arcanaStats?.attack||0
   const ids=bag.map(i=>items[i].id)
+  u.boots=ids.find(id=>bootNotes[id])
+  if(u.boots===1424)total.magicPierce=(total.magicPierce||0)+60*bootScale(u)
   equipMagic(u,ids,total)
   const {attack=0,magic=0,amplify=0,move=0,swift=0,speed=0,health=0,mana=0,cdr=0,drain=0,vamp=0}=total
   const base=attributes(u.hero,u.level)
@@ -192,9 +199,12 @@ export function preorder(u,id){
 export function purchase(u,i){
   const deal=quote(u,i)
   if(!deal?.affordable)return false
-  if(deal.swap)u.swapReady=(u.roamClock||0)+300
+  if(bootNotes[items[i].id])u.bootReady=(u.roamClock||0)+300
+  else if(deal.swap)u.swapReady=(u.roamClock||0)+300
   u.gold-=deal.cost
-  equip(u,[...deal.keep,i])
+  const slot=deal.swap?u.bag.indexOf(deal.used[0]):deal.keep.length
+  deal.keep.splice(slot,0,i)
+  equip(u,deal.keep)
   if(u.preorder&&(u.preorder===items[i].id||!quote(u,indexOf(u.preorder)).allowed))u.preorder=null
   return true
 }
