@@ -331,15 +331,23 @@ export class Match{
     input.focus=this.attackTarget(range,true)
     if(input.focus)this.attack(u,input.focus)
   }
+  auxiliaryTarget(mode,r=attackRange(this.player,this.time)){
+    const u=this.player,tower=mode==='tower'
+    let best=null,distance=Infinity
+    for(const v of this.units){
+      if(tower?!buildings(v):v.kind!=='minion'&&!v.buff)continue
+      const d=dist(u,v)
+      if(d>r||!this.canFocus(v))continue
+      if(v===this.input.hover)return v
+      if(!best||(!tower&&v.hp<best.hp)||((tower||v.hp===best.hp)&&d<distance)){
+        best=v;distance=d
+      }
+    }
+    return best
+  }
   attackTarget(r=attackRange(this.player,this.time),automatic=false){
     const u=this.player,{hover,attackMode}=this.input
-    if(!automatic&&(attackMode==='tower'||attackMode==='minion')){
-      const tower=attackMode==='tower'
-      const choices=this.enemies(u,r).filter(v=>this.canFocus(v)&&
-        (tower?buildings(v):v.kind==='minion'||v.buff))
-      if(choices.includes(hover))return hover
-      return choices.sort((a,b)=>(tower?0:a.hp-b.hp)||dist(a,u)-dist(b,u))[0]||null
-    }
+    if(!automatic&&(attackMode==='tower'||attackMode==='minion'))return this.auxiliaryTarget(attackMode,r)
     const locked=this.lockedHero()
     if(locked)return dist(u,locked)<=r?locked:null
     return !automatic&&hover&&dist(u,hover)<=r&&this.canFocus(hover)?hover:this.target(u,r,automatic)

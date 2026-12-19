@@ -1,0 +1,65 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+
+async function run(){
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  try{
+    for(const [width,height,hasTouch] of [[1280,720,false],[320,568,true],[740,320,true]]){
+      const p=await browser.newPage({viewport:{width,height},hasTouch})
+      const errors=[]
+      p.on('pageerror',e=>errors.push(e.message))
+      p.setDefaultTimeout(10000)
+      const press=s=>hasTouch?p.tap(s):p.click(s)
+      const tab='.pauseMenu nav button:nth-child(3)'
+      const pause=()=>hasTouch?press('#pause'):p.keyboard.press('Escape')
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await press('#play')
+      await p.evaluate(async()=>{
+        const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        const atlas=await (await fetch('./assets/bars.json')).json()
+        const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage
+        proto.drawImage=function(img,...args){
+          if(img.src?.endsWith('/bars.png')&&args[7]===3){
+            for(const key of ['Battle_whiteHp','bl_surpersoldier_enemy'])
+              if(atlas[key].every((n,i)=>n===args[i]))window.fill=key
+          }
+          return draw.call(this,img,...args)
+        }
+        Match.prototype.tick=function(dt){
+          if(!this.time){
+            window.game=this;this.bot=this.defend=()=>{};this.wave=Infinity
+            Object.assign(this.player,{x:50,y:50})
+            window.creep=this.add(1,'minion',{x:52.8,y:50},460,10,2)
+            creep.skin='wizard1'
+          }
+          tick.call(this,dt)
+        }
+      })
+      await press('.confirm button')
+      await p.waitForFunction(()=>window.fill==='bl_surpersoldier_enemy')
+      await p.evaluate(()=>creep.hp=game.player.atk)
+      await p.waitForSelector('#lastHit.empowered')
+      await p.waitForFunction(()=>window.fill==='Battle_whiteHp')
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/lasthit'+width+'.jpg'})
+      const toggle=async()=>{
+        await pause()
+        await press(tab)
+        await press('[name=lastHitHints]')
+        await press('#resume')
+      }
+      await toggle()
+      await p.waitForFunction(()=>window.fill==='bl_surpersoldier_enemy')
+      await p.waitForSelector('#lastHit:not(.empowered)')
+      await toggle()
+      await p.waitForSelector('#lastHit.empowered')
+      if(hasTouch)await press('#lastHit')
+      else await p.keyboard.press('z')
+      await p.waitForFunction(()=>!creep.hp&&game.fx.some(f=>f.text==='+72g'))
+      await p.waitForSelector('#lastHit:not(.empowered)')
+      assert.deepEqual(errors,[])
+      console.log(width,height,'White bar, toggling, last hit and gold OK')
+      await p.close()
+    }
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

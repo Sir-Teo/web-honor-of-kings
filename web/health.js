@@ -1,3 +1,4 @@
+import {lastHitDamage} from './strikes.js'
 import {maxLevel,xpNeeded} from './skill-order.js'
 import {recallProgress} from './recall.js'
 import {smiteThreshold,commonSkills,canUseCommon,executeMarker,shieldTotal} from './common.js'
@@ -38,7 +39,8 @@ export async function healthBars(game){
       const side=u.team===player.team?'self':'enemy'
       const small=u.kind==='minion'
       const frame=small?'bl_soldier_empty':u.buff?'nl_monster_empty':'bl_organ_empty'
-      const fill=u.buff?(u.boss?'nl_dragon':'nl_monster'):u.kind==='base'?'bl_base_'+side:
+      const finish=small&&game.settings.lastHitHints!==false&&u.hp<=lastHitDamage(game,u)
+      const fill=finish?'Battle_whiteHp':u.buff?(u.boss?'nl_dragon':'nl_monster'):u.kind==='base'?'bl_base_'+side:
         small?(u.vanguard?'bl_anyingxianfeng_':'bl_surpersoldier_')+side:'bl_organ_'+side
       const h=small?3:u.kind==='base'||u.boss?9:6
       bar(ctx,frame,x-width/2-1,y-1,width+2,h+2)
