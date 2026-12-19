@@ -1,0 +1,83 @@
+import {chargeDamage,whirlDamage,sealRate} from './arthur.js'
+import {songHeal,earwormDamage,tuneHeal} from './cai-yan.js'
+import {afterglowDamage,sunDamage} from './hou-yi.js'
+import {oakDamage,vaultDamage} from './consort-yu.js'
+import {windSpeed} from './traits.js'
+import {shadowDamage} from './gao.js'
+import {frostDamage} from './zhaojun.js'
+import {bladeDamage,tempestDamage,armorAttack,armorBlock} from './kaizer.js'
+import {ramDamage,magmaShield,tremorDamage} from './lian-po.js'
+import {slashDamage,soulDamage,leapDamage} from './lu-bu.js'
+import {grenadeDamage,rocketDamage,airDamage} from './luban.js'
+import {bombDamage,fieldDamage,timeReduction} from './sun-bin.js'
+import {staffShield,vaultStrike,staffSlam} from './wukong.js'
+import {spearDamage,starDamage} from './ying.js'
+import {legacyDamage,thunderDamage,thunderShield} from './devara.js'
+import {garudaDamage,wingShield,featherSlow} from './garuda.js'
+import {beamShield,cinderSlow,flameDamage} from './angela.js'
+import {dianDamage} from './dian-wei.js'
+import {mechDamage,mechShield,mechSlow} from './liu-shan.js'
+import {hammerDamage,hammerSlow,spinShield} from './wuyan.js'
+import {qiaoDamage} from './xiao-qiao.js'
+import {dajiDamage} from './daji.js'
+
+const percent=n=>+(100*n).toFixed(2)+'%'
+const value=(n,label='damage')=>Math.round(n)+' '+label
+
+// Show the first unmitigated hit or primary benefit. Use the same
+// zero-based rank offset as the cast functions.
+export function skillDetails(p,i,t){
+  if(!p.ranks[i])return []
+  const h=p.hero,r=p.ranks[i]-1,a=p.bonus?.attack||0,m=p.magic||0
+  switch(h.id){
+    case 166:return [!i?value(chargeDamage(p)):i===1?value(whirlDamage(r,p),'per pulse'):percent(sealRate(r))+' max HP']
+    case 184:return [!i?value(songHeal(r,m),'HP per pulse'):i===1?value(earwormDamage(r,m),'first hit'):value(tuneHeal(r,m),'HP per pulse')]
+    case 169:return [!i?'4s volley':i===1?value(afterglowDamage(r,a),'center damage'):value(sunDamage(r,a))]
+    case 174:return [!i?value(oakDamage(r,a),'first hit'):i===1?percent(windSpeed(r+1))+' passive attack speed':value(vaultDamage(r,a),'first bolt')]
+    case 153:return [value(shadowDamage(r,a,i),'per hit')]
+    case 152:return [value(frostDamage(r,m,i),i===2?'per pulse':'damage')]
+    case 193:{
+      const attack=a+armorAttack(p,t)
+      return [!i?value(bladeDamage(r,attack)):i===1?value(tempestDamage(r,attack),'per hit before isolation'):value(armorBlock(p),'blocked per hit')]
+    }
+    case 105:return [!i?value(ramDamage(r,p))+' + 5% max HP':i===1?value(magmaShield(r,p),'shield'):value(tremorDamage(r,p),'first outer hit')]
+    case 123:return [value([slashDamage,soulDamage,leapDamage][i](r,a))]
+    case 112:return [value([grenadeDamage,rocketDamage,airDamage][i](r,a),i===2?'per bomb':'damage')]
+    case 118:return [!i?value(bombDamage(r,m),'explosion damage'):i===1?percent(timeReduction(p))+' cooldown reduction':value(fieldDamage({rank:r,magic:m}),'initial damage')]
+    case 167:return [!i?value(staffShield(p),'shield'):i===1?value(vaultStrike(r,a),'vault damage'):value(staffSlam(r,a))]
+    case 538:return [i===2?value(starDamage(r,a),'main strike'):value(spearDamage(r,a),i?'uncharged':'per hit')]
+    case 537:if(i===2)return [value(legacyDamage(r,m),'per bolt')]
+  }
+  const detail=[],rank=r+1
+  if(h.id===110){
+    detail.push(Math.round(garudaDamage(p,i))+[' per pulse',' damage',' per arrow'][i])
+    if(!i)detail.push(Math.round(featherSlow(p)*100)+'% slow')
+    if(i===1)detail.push(Math.round(wingShield(p))+' shield')
+  }
+  if(h.id===537&&i<2){
+    detail.push(Math.round(thunderDamage(p,i))+' damage')
+    if(!i)detail.push(Math.round(thunderShield(p))+' shield')
+  }
+  if(h.id===142){
+    detail.push(Math.round(flameDamage(p,i))+[' first hit',' per pulse',' per strike'][i])
+    if(i===1)detail.push(Math.round(cinderSlow(p)*100)+'% slow')
+    if(i===2)detail.push(Math.round(beamShield(p))+' shield')
+  }
+  if(h.id===129){
+    detail.push(Math.round(dianDamage(p,i,t))+[' extra damage',' damage',' true damage'][i])
+    if(i===1)detail.push((16+4*rank)+'% lifesteal',(24+6*rank)+' HP per hit')
+  }
+  if(h.id===114){
+    detail.push(Math.round(mechDamage(p,i))+(i===2?' per hit':' damage'))
+    if(!i)detail.push(Math.round(mechShield(p))+' shield')
+    if(i===2)detail.push(+(100*mechSlow(p)).toFixed(1)+'% slow')
+  }
+  if(h.id===117){
+    detail.push(Math.round(hammerDamage(p,i))+[' bonus damage',' damage',' per hit'][i])
+    if(!i)detail.push(Math.round(100*hammerSlow(p))+'% slow')
+    if(i===2)detail.push(Math.round(spinShield(p))+' shield per stack')
+  }
+  if(h.id===106)detail.push(Math.round(qiaoDamage(p,i))+(i===1?' damage':' first hit'))
+  if(h.id===109)detail.push(Math.round(dajiDamage(p,i))+(i===2?' damage per heart':' damage'))
+  return detail
+}

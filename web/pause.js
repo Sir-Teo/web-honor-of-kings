@@ -1,16 +1,15 @@
 import {propose,waitToVote} from './surrender.js'
 import {xpNeeded,maxLevel} from './skill-order.js'
-import {garudaDamage,wingSpeed,wingShield,featherSlow} from './garuda.js'
-import {thunderDamage,thunderShield,enhancedHeal,enhancedDamage} from './devara.js'
-import {beamShield,cinderSlow,flameDamage} from './angela.js'
-import {dianDamage,rageAttack,chargeRange} from './dian-wei.js'
+import {wingSpeed} from './garuda.js'
+import {enhancedHeal,enhancedDamage} from './devara.js'
+import {skillDetails} from './skill-details.js'
+import {rageAttack,chargeRange} from './dian-wei.js'
 import {armorAttack,armorBlock} from './kaizer.js'
 import {shadowCooldown,shadowInfo} from './gao.js'
-import {mechDamage,mechShield,mechSlow,mechSpeed,repairAmount} from './liu-shan.js'
-import {hammerDamage,hammerSlow,earthShield,spinShield,spinSpeed} from './wuyan.js'
+import {mechSpeed,repairAmount} from './liu-shan.js'
+import {earthShield,spinShield,spinSpeed} from './wuyan.js'
 import {matchFields,fillPreferences,readPreference} from './preferences.js'
-import {qiaoDamage} from './xiao-qiao.js'
-import {captivatePenalty,dajiDamage,reductionPerStack} from './daji.js'
+import {captivatePenalty,reductionPerStack} from './daji.js'
 import {bounty} from './rewards.js'
 import {timeReduction,timeSpeed} from './sun-bin.js'
 import {arcana,summary} from './arcana.js'
@@ -35,36 +34,7 @@ function skillList(g,desktop){
     const rank=p.ranks[i]
     const detail=[rank?'Rank '+rank:g.canUpgrade(p,i)?'Available':'Planned Lv. '+Math.max(p.level+1,p.skillOrder.indexOf(i)+1),+g.cooldown(p,i).toFixed(2)+'s cooldown']
     if(g.suggestedSkill(p)===i)detail.push('Suggested upgrade')
-    if(h.id===110&&rank){
-      detail.push(Math.round(garudaDamage(p,i))+[' per pulse',' damage',' per arrow'][i])
-      if(!i)detail.push(Math.round(featherSlow(p)*100)+'% slow')
-      if(i===1)detail.push(Math.round(wingShield(p))+' shield')
-    }
-    if(h.id===537&&rank&&i<2){
-      detail.push(Math.round(thunderDamage(p,i))+' damage')
-      if(!i)detail.push(Math.round(thunderShield(p))+' shield')
-    }
-    if(h.id===142&&rank){
-      detail.push(Math.round(flameDamage(p,i))+[' first hit',' per pulse',' per strike'][i])
-      if(i===1)detail.push(Math.round(cinderSlow(p)*100)+'% slow')
-      if(i===2)detail.push(Math.round(beamShield(p))+' shield')
-    }
-    if(h.id===129&&rank){
-      detail.push(Math.round(dianDamage(p,i,g.time))+[' extra damage',' damage',' true damage'][i])
-      if(i===1)detail.push((16+4*rank)+'% lifesteal',(24+6*rank)+' HP per hit')
-    }
-    if(h.id===114&&rank){
-      detail.push(Math.round(mechDamage(p,i))+(i===2?' per hit':' damage'))
-      if(!i)detail.push(Math.round(mechShield(p))+' shield')
-      if(i===2)detail.push(+(100*mechSlow(p)).toFixed(1)+'% slow')
-    }
-    if(h.id===117&&rank){
-      detail.push(Math.round(hammerDamage(p,i))+[' bonus damage',' damage',' per hit'][i])
-      if(!i)detail.push(Math.round(100*hammerSlow(p))+'% slow')
-      if(i===2)detail.push(Math.round(spinShield(p))+' shield per stack')
-    }
-    if(h.id===106&&rank)detail.push(Math.round(qiaoDamage(p,i))+(i===1?' damage':' first hit'))
-    if(h.id===109&&rank)detail.push(Math.round(dajiDamage(p,i))+(i===2?' damage per heart':' damage'))
+    detail.push(...skillDetails(p,i,g.time))
     if(p.maxMana)detail.push(h.cost[i]+' MP')
     if(rank)detail.push(g.canRecast(p,i)?'Recast':state(p.cd[i]))
     return row(skillIcon(h,i),desktop?'QER'[i]:['I','II','III'][i],title,detail.join(' · '),text)

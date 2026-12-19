@@ -1271,3 +1271,44 @@ dialog.heroReport{width:min(840px,96vw);max-width:none;padding:0;overflow:hidden
 #skillWheel.edge.active::after{border:2px solid #ff796d}
 #skillWheel.edge.active b{display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:.3em .65em;font-size:clamp(12px,2vw,16px);background:#731426e6}
 #skillWheel.locked{opacity:.32}
+
+#skillDetails{padding:.16em 0;text-align:left;border:none;background:none;color:var(--gold)}
+#skillDetails:is(:hover,:focus-visible){text-decoration:underline}
+dialog:has(.skillPreview){padding:0;width:min(620px,96vw);max-height:96dvh;overflow:hidden}
+.skillPreview{display:flex;flex-direction:column;max-height:94dvh;font-size:clamp(13px,1.6vw,16px)}
+.skillPreview header,.skillPreview nav{display:flex;align-items:center;gap:.75em}
+.skillPreview header{background:#07192eaa;padding:.55em 1em}
+.skillPreview header img{width:2.9em;aspect-ratio:1;object-position:top;border:1px solid var(--gold)}
+.skillPreview label{margin-left:auto;display:flex;align-items:center;gap:.3em;cursor:pointer}
+.skillPreview input{width:1.2em;height:1.2em;accent-color:var(--gold)}
+.skillPreview button{margin:0;padding:0}
+.skillPreview header button{background:none;border:none;font-size:1.65em;width:1.3em}
+.skillPreview nav{justify-content:center;padding:.7em;background:#0c1e3699}
+.skillPreview nav button{width:3.2em;aspect-ratio:1;overflow:hidden;border:2px solid #719bc4;border-radius:50%}
+.skillPreview nav img{width:100%;height:100%;display:block}
+.skillPreview nav [aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 12px #ffd47466;background:#4a402f}
+.skillPreview .planLine{display:flex;align-items:center;justify-content:space-between;padding:0 1.1em;background:#102441;color:var(--pale)}
+.skillPreview .planLine button{padding:.6em .3em;background:none;color:var(--gold);border-color:transparent}
+.skillPreview .planLine button:focus-visible{border-color:var(--gold)}
+.rankScroll{overflow:auto;touch-action:pan-y;padding:1em 1.2em}
+.rankScroll h2{color:var(--gold);font-size:1.26em;margin:0 0 .35em}
+.rankScroll h2 small{font:normal .73em HoK;margin-left:.75em;white-space:nowrap}
+.rankScroll p{font-size:.96em;line-height:1.4;color:#e0efff}
+.rankScroll table{border-spacing:0;width:100%;margin:.85em 0;text-align:center}
+.rankScroll th,.rankScroll td{border-bottom:1px solid #a7c8ef24;padding:.63em .44em}
+.rankScroll thead{position:sticky;top:-1.2em;background:#274466;color:var(--pale)}
+.rankScroll tr>:last-child{text-align:left}
+.rankScroll td:last-child{color:var(--gold)}
+.rankScroll tbody tr:nth-child(even){background:#05163044}
+@media(max-width:420px){
+  .rankScroll{padding:.8em}
+  .rankScroll table{font-size:12px}
+  .rankScroll th,.rankScroll td{padding:.65em .3em}
+}
+@media(max-height:490px) and (orientation:landscape){
+  .skillPreview{display:grid;grid-template-columns:5em 1fr;grid-template-rows:auto auto minmax(0,1fr)}
+  .skillPreview header{grid-column:1/-1;padding:.35em .8em}
+  .skillPreview header img{width:2.35em}
+  .skillPreview nav{grid-row:2/4;flex-direction:column;gap:.4em;overflow:auto;justify-content:safe center;touch-action:pan-y}
+  .skillPreview nav button{width:min(3.2em,13dvh);flex-shrink:0}
+}

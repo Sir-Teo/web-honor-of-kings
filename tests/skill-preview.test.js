@@ -1,0 +1,40 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {heroes} from '../web/heroes.js'
+import {Match} from '../web/game.js'
+import {preset} from '../web/arcana.js'
+import {completeOrder} from '../web/skill-order.js'
+import {previewRanks} from '../web/skill-preview.js'
+
+test('every planned upgrade uses its in-match cooldown with the chosen Arcana',()=>{
+  for(const h of heroes){
+    const order=completeOrder([],1)
+    const settings={arcana:{[h.id]:preset('Support')},orders:{[h.id]:order}}
+    const g=new Match(h,settings),u=g.player
+    const rows=previewRanks(h,settings)
+    assert.deepEqual(rows.slice(0,3).map(s=>s.length),[6,6,3])
+    for(const [step,i] of order.entries()){
+      if(step){u.level++;u.points++;assert.ok(g.upgrade(u,i))}
+      const row=rows[i][u.ranks[i]-1]
+      assert.equal(row.level,u.level)
+      assert.equal(row.cooldown,g.cooldown(u,i),h.name)
+      assert.ok(row.details.length)
+      assert.doesNotMatch(row.details.join(' '),/NaN|undefined|Infinity/)
+    }
+  }
+})
+
+test('Arcana toggling restores unmodified rank values without changing the saved page',()=>{
+  const hero=heroes.find(h=>h.id===142),settings={arcana:{142:preset('Magic')}}
+  const page=structuredClone(settings)
+  assert.deepEqual(previewRanks(hero,settings)[2][0].details,['159 per strike','887 shield'])
+  assert.deepEqual(previewRanks(hero,settings,false)[2][0].details,['150 per strike','850 shield'])
+  assert.deepEqual(settings,page)
+})
+
+test('Shadow follows the actual ultimate upgrades even when delayed',()=>{
+  const hero=heroes.find(h=>h.id===153),order=completeOrder([0,1,0,1,2])
+  const rows=previewRanks(hero,{orders:{153:order}})
+  assert.deepEqual(rows[3].map(s=>s.level),[1,5,8,12])
+  assert.deepEqual(rows[3].map(s=>s.cooldown),[24,22,20,18])
+})
