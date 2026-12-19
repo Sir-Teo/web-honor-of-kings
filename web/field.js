@@ -1128,9 +1128,17 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
       if(!flowers)ring(x,y,dewRadius*s,'#9dff9e',1.5)
       if(flowers&&drop.tower.team!==player.team)continue
-      const size=flowers?Math.max(15,s):Math.max(21,s*1.85)
-      const lift=flowers?s*1.1+size:size*.86
-      if(dew.naturalWidth)ctx.drawImage(dew,x-size/2,y-lift+(reduced.matches?0:Math.sin(t*3)*2),size,size)
+      const {top,size}=dewIcon(y)
+      if(dew.naturalWidth)ctx.drawImage(dew,x-size/2,top,size,size)
+      if(game.input.dewHover===drop){
+        ctx.save()
+        ctx.font='bold 13px HoK';ctx.fillStyle='#caffbd';ctx.textAlign='center'
+        ctx.shadowColor='#001423';ctx.shadowBlur=4
+        const label=player.hp<player.max||player.mana<player.maxMana?'Right-click to collect':'Health and mana full'
+        const pad=ctx.measureText(label).width/2+5
+        ctx.fillText(label,Math.max(pad,Math.min(w-pad,x)),Math.max(16,top-6))
+        ctx.restore()
+      }
     }
     if(game.portal.open){
       const {ready,channel}=game.portal
@@ -1841,6 +1849,21 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     }
     drawEdges(ctx,root,bar,portraits,edges,w,h)
   }
+  function dewIcon(y){
+    const size=flowers?Math.max(15,s):Math.max(21,s*1.85)
+    const lift=flowers?s*1.1+size:size*.86
+    return {top:y-lift+(reduced.matches?0:Math.sin(game.time*3)*2),size}
+  }
+  function pickDew(x,y){
+    for(const d of game.dew){
+      if(!d.tower.hp||d.tower.team!==player.team||d.ready>game.time)continue
+      const [px,py]=screen(d)
+      if(px<0||px>w||py<0||py>h)continue
+      const {top,size}=dewIcon(py)
+      if(Math.hypot(px-x,top+size/2-y)<=size/2+2&&inSight(game,d,player.team))return d
+    }
+    return null
+  }
   function pickEnemy(x,y){
     const bar=pickBar(x,y)
     if(bar)return bar
@@ -1881,5 +1904,5 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   }
   const contextLost=()=>!!renderer?.getContext().isContextLost()
   const canFinish=()=>!!props['crystal'+(1-game.winner)]
-  return {render,canFinish,contextLost,resize,zoomBy,dispose,pickEnemy,aim,positionCamera,groundDelta,cameraCenter}
+  return {render,canFinish,contextLost,resize,zoomBy,dispose,pickEnemy,pickDew,aim,positionCamera,groundDelta,cameraCenter}
 }
