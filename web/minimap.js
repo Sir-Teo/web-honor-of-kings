@@ -15,12 +15,17 @@ export function minimap(ctx,ground,game,portraits){
   fog.width=fog.height=size+2*pad
   const mask=fog.getContext('2d')
   mask.translate(pad,pad)
-  const halo=document.createElement('canvas')
-  halo.width=halo.height=96
-  const light=halo.getContext('2d')
-  const edge=light.createRadialGradient(48,48,34,48,48,48)
-  edge.addColorStop(0,'black');edge.addColorStop(1,'transparent')
-  light.fillStyle=edge;light.fillRect(0,0,96,96)
+  function sightDisc(inner){
+    const disc=document.createElement('canvas')
+    disc.width=disc.height=96
+    const light=disc.getContext('2d')
+    const edge=light.createRadialGradient(48,48,inner,48,48,48)
+    edge.addColorStop(0,'black');edge.addColorStop(1,'transparent')
+    light.fillStyle=edge;light.fillRect(0,0,96,96)
+    return disc
+  }
+  const soft=sightDisc(34),sharp=sightDisc(46)
+  let halo=soft
   function clear(u,r){
     mask.drawImage(halo,(u.x-r)*scale,(u.y-r)*scale,2*r*scale,2*r*scale)
   }
@@ -141,16 +146,18 @@ export function minimap(ctx,ground,game,portraits){
     ctx.restore()
   }
   function draw(field,x,y,w,h){
+    const strongEdge=game.settings.visionRange
+    halo=strongEdge?sharp:soft
     mask.globalCompositeOperation='source-over'
     mask.fillStyle='#061027';mask.fillRect(-pad,-pad,fog.width,fog.height)
     mask.globalCompositeOperation='destination-out'
     for(const u of game.units)if(u.hp&&u.team===player.team)clear(u,radius(u))
-    for(const zone of game.scouts)if(zone.team===player.team)clear(zone,zone.range)
-    field.globalAlpha=.45
+    for(const zone of game.scouts)if(zone.team===player.team&&zone.until>game.time)clear(zone,zone.range)
+    field.globalAlpha=strongEdge?.59:.45
     field.drawImage(fog,x-pad*w/size,y-pad*h/size,w*fog.width/size,h*fog.height/size)
     field.globalAlpha=1
     ctx.drawImage(ground,0,0,size,size)
-    ctx.globalAlpha=.6;ctx.drawImage(fog,-pad,-pad);ctx.globalAlpha=1
+    ctx.globalAlpha=strongEdge?.72:.6;ctx.drawImage(fog,-pad,-pad);ctx.globalAlpha=1
     if(game.input.order?.goal)walkRoute(game.input.order)
     else opening()
     if(game.portal.open&&icons.portal.naturalWidth){

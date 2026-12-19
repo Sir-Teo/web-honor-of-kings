@@ -12,6 +12,8 @@ export const matchFields=`
       <small class="chaseHelp">Auto attacks work while standing still. Hold Attack to chase. Move to steer instead.</small>
       <label>Enemy portraits<input type="checkbox" name="portraits"></label>
       <label>Offscreen enemy alerts<input type="checkbox" name="edgeAlerts"></label>
+      <label>Highlight vision range<input type="checkbox" name="visionRange"></label>
+      <small class="chaseHelp">Sharpen the edge of allied sight on the battlefield and minimap. Brush and stealth can still hide enemies inside it.</small>
       <label>Minion and tower buttons<input type="checkbox" name="advanced"></label>
       <label>Minion last-hit hints<input type="checkbox" name="lastHitHints"></label>
       <label>Movement joystick<select name="stickMode">

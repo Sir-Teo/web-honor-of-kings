@@ -517,6 +517,10 @@ The lobby and pause menu offer [camera movement, sensitivity and skill follow op
 
 ## Shared vision
 
+**Settings → Highlight vision range** sharpens the boundary of allied sight on both the battlefield and minimap. It starts off and can be changed during a match. The default keeps the softer shading. Neither mode reveals hidden enemies.
+
+In brush, the **Hidden** or **Visible** label above your health bar turns gold near the edge. The exclamation mark uses the APK’s `Battle_EnemyInGrass` sprite. The [official vision update](https://www.taptap.cn/moment/98570111845140465) describes the display option and edge highlight. The icon choice, 0.45-unit warning distance and shading strength are browser adaptations. Run `node tests/vision-range.cjs` to check both maps and the edge warning.
+
 Targeted basic attacks require team vision until melee contact or projectile release. An enemy who disappears during windup cancels the pending hit, even if they reappear a moment later. Released bolts keep traveling. Consort Yu’s two bolts and Hou Yi’s split volley check each projectile separately. A committed dash still carries the attacker to the chosen point. Area attacks and directional shots can still hit unseen enemies. The browser uses this cutoff for consistency with lane attacks. The [official vision notes](https://www.taptap.cn/moment/57939375685635212) discuss brush concealment but do not specify this exact timing. Run `node tests/ranged.cjs` to check the release boundary.
 
 The minimap uses the APK’s MiniMap_Atlas for towers, crystals, Healing Dew, warnings and long-range shots. Tower and crystal icons dim from the top as they lose health. An exclamation mark flags allied structures under attack for two seconds, including hits on shields. Aim Shark Cannon or Hou Yi’s ultimate to preview the path. Allied shots stay visible, while enemy shots only appear in team vision. The supply sprite uses its named rectangle. The other new sprites were matched visually. Icon assignments, timing and marker sizes are browser approximations. The signal and teleport maps render at double resolution while open.
