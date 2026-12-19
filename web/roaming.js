@@ -1,4 +1,5 @@
 import {dist,restore} from './kits.js'
+import {clearLine} from './nav.js'
 import {endRecall} from './wukong.js'
 
 export const roamTeam=()=>({ready:0,drops:[]})
@@ -25,13 +26,30 @@ export function dropGold(g,killer,v){
   g.roaming[team].drops.push({x:v.x,y:v.y,start:g.time,until:g.time+30})
 }
 
+export const pickupLimit=h=>h.roam?.aura?(h.roam.tier===3?600:450):0
+export const pickupValue=h=>Math.max(0,Math.min(24,pickupLimit(h)-(h.collected||0)))
+
+// A roamer without a combat target can take a short detour for a coin.
+// Avoid detours through walls or into hostile tower range.
+export function nearbyGold(g,u){
+  if(!pickupValue(u)||u.lastFight>g.time-3)return
+  let best,limit=6
+  for(const drop of g.roaming[u.team].drops){
+    const gap=dist(u,drop)
+    if(gap<=2||gap>limit||drop.until<=g.time||!clearLine(u,drop))continue
+    if(g.defenses.some(d=>d.hp&&d.team!==u.team&&dist(d,drop)<d.range+1.2))continue
+    best=drop
+    limit=gap
+  }
+  return best
+}
+
 function collectGold(g,team,side){
   side.drops=side.drops.filter(drop=>{
     if(drop.until<=g.time)return false
     for(const h of g.heroes){
       if(h.team!==team||!h.hp||!h.roam?.aura||dist(h,drop)>2)continue
-      const cap=h.roam.tier===3?600:450
-      const amount=Math.min(24,cap-(h.collected||0))
+      const amount=pickupValue(h)
       if(amount<=0)continue
       h.gold+=amount
       h.collected=(h.collected||0)+amount

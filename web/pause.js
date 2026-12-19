@@ -21,7 +21,7 @@ import {captivatePenalty,reductionPerStack} from './daji.js'
 import {bounty} from './rewards.js'
 import {timeReduction,timeSpeed} from './sun-bin.js'
 import {arcana,summary} from './arcana.js'
-import {roamCooldown} from './roaming.js'
+import {roamCooldown,pickupLimit} from './roaming.js'
 import {yuTier} from './consort-yu.js'
 import {yuSpeed} from './traits.js'
 import {art,skillIcon} from './heroes.js'
@@ -98,6 +98,7 @@ function stats(g){
   if(p.common==='smite')list.push(['Smite damage',smiteDamage(p)])
   if(p.auraDefense)list.push(['Guardian defenses','+'+Math.round(p.auraDefense)])
   if(p.auraSpeed)list.push(['Agility attack speed','+'+p.auraSpeed+'%'],['Agility cooldown reduction',p.auraSpeed*.75+'%'])
+  if(p.roam?.aura)list.push(['Roaming gold collected',(p.collected||0)+' / '+pickupLimit(p)])
   if(p.jungle?.limit)list.push(['Jungle rewards',p.hunts+' / '+p.jungle.limit])
   if(p.defenseItems?.has(1328)||p.defenseItems?.has(1350))list.push(['Blood Fury',p.bloodReady>g.time?Math.ceil(p.bloodReady-g.time)+'s':'Ready'])
   if(p.iceArmor){

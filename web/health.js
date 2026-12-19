@@ -65,6 +65,9 @@ export function threatIcon(u,player,t){
 }
 
 export async function healthBars(game,reduced){
+  const bonuses={gold:new Image(),xp:new Image()}
+  bonuses.gold.src='assets/compare-gold.png'
+  bonuses.xp.src='assets/compare-level.png'
   const flame=new Image()
   if(game.heroes.some(u=>u.hero.id===167))flame.src='assets/cudgel-mark.png'
   function marks(ctx,u,x,y,size){
@@ -145,6 +148,14 @@ export async function healthBars(game,reduced){
         }
       }else shown.delete(u)
       if(selection)bar(ctx,'Battle_Soldier_Select',x-width/2-4,y-4,width+8,h+8)
+      if(small&&u.team!==player.team&&game.settings.lastHitHints!==false){
+        const icon=bonuses[u.reward?.bonus]
+        if(icon?.naturalWidth){
+          // Use the central symbol without the long streaks of the rank badge.
+          const size=Math.max(13,Math.min(19,width*.58))
+          ctx.drawImage(icon,12,30,44,44,x-width/2-size-4,y+(h-size)/2,size,size)
+        }
+      }
       const threat=threatIcon(u,player,t)
       if(threat){
         const size=small?13:17

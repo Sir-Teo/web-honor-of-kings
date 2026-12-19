@@ -1,3 +1,5 @@
+import {pickupValue} from './roaming.js'
+import {laneCoins} from './lane-coins.js'
 import {doubleDuration,splitElapsed} from './double-motion.js'
 import {launchPhase} from './control.js'
 import {lightningEffects} from './lightning.js'
@@ -119,7 +121,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
   const [map,{drawHealth,bar,drawBadge},arrow,lightning,frost,snow,drawNumbers,drawControlParticle]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game,reduced),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText(),controlParticles()])
-  let renderer,drawLightning,drawTarget,drawSpawn,drawShields,drawSanctuary,drawPortal,drawCrystals,drawBuffs,drawArea,drawHealing,drawSmite,drawYu,drawMech,drawHammer,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawEcho,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
+  let renderer,drawCoins,drawLightning,drawTarget,drawSpawn,drawShields,drawSanctuary,drawPortal,drawCrystals,drawBuffs,drawArea,drawHealing,drawSmite,drawYu,drawMech,drawHammer,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawEcho,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const drawFlash=game.heroes.some(u=>u.common==='flash')&&await flashEffects(ctx)
@@ -245,6 +247,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       game.heroes.some(hasBuffSpell)&&buffEffects(scene,game,camera).then(draw=>drawBuffs=draw),
       game.heroes.some(u=>areaSpells.includes(u.common))&&areaEffects(scene,game).then(draw=>drawArea=draw),
       healingEffects(scene,game,camera).then(draw=>drawHealing=draw),
+      laneCoins(scene,game).then(draw=>drawCoins=draw),
       portalEffects(scene,game).then(draw=>drawPortal=draw),
       shieldEffects(scene,game,elevation).then(draw=>drawShields=draw),
       sanctuaryEffects(scene,game).then(draw=>drawSanctuary=draw),
@@ -855,6 +858,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       drawArea?.(visible,reduced.matches)
       drawHealing(hidden,visible,reduced.matches)
       drawPortal(hidden,visible,reduced.matches)
+      drawCoins(visible,reduced.matches)
       drawShields(hidden,visible,reduced.matches)
       drawSanctuary(visible,reduced.matches)
       drawTarget(marker,hidden,visible)
@@ -1010,11 +1014,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       ctx.lineWidth=.13;ctx.strokeStyle=color+'aa';ctx.stroke()
       ctx.restore()
     }
-    if(player.roam?.aura){
+    if(!drawCoins&&pickupValue(player)){
       ctx.save()
       ctx.fillStyle='#ffe38d';ctx.font='bold 13px HoK';ctx.textAlign='center'
       ctx.shadowColor='#231401';ctx.shadowBlur=3
-      for(const drop of game.roaming[player.team].drops)ctx.fillText('Gold',...screen(drop,.4))
+      for(const drop of game.roaming[player.team].drops)if(inSight(game,drop,player.team))ctx.fillText('Gold',...screen(drop,.4))
       ctx.restore()
     }
     for(const u of game.heroes)if(u.link&&u.team===player.team){

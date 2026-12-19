@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {indexOf,purchase,quote,sell} from '../web/equipment.js'
-import {activateRoam,roamCooldown,roamDuration,roamTick} from '../web/roaming.js'
+import {activateRoam,roamCooldown,roamDuration,roamTick,pickupValue,nearbyGold} from '../web/roaming.js'
 import {monsterReward} from '../web/hunting.js'
 
 function setup(id){
@@ -112,4 +112,35 @@ test('Unclaimed minion gold is collected once up to the tier limit',()=>{
   at(1);at(2)
   assert.equal(p.gold,gold+10)
   assert.equal(g.roaming[0].drops.length,0)
+})
+
+test('roam bots collect safe coins between fights and ignore expired or guarded pickups',()=>{
+  const {g,p,a,e}=setup(1714)
+  Object.assign(a,a.spawn)
+  Object.assign(e,e.spawn)
+  const drops=g.roaming[0].drops
+  drops.push({x:48,y:52,until:0},{x:47,y:53,until:30})
+  const coin=drops[1]
+  assert.equal(nearbyGold(g,p),coin)
+  p.lastFight=g.time
+  assert.equal(nearbyGold(g,p),undefined)
+  g.time=4
+  const tower=g.defenses.find(d=>d.team===1&&d.kind==='tower')
+  const {x,y}=tower
+  Object.assign(tower,coin)
+  assert.equal(nearbyGold(g,p),undefined)
+  Object.assign(tower,{x,y})
+  p.gold=0
+  for(let i=0;i<40&&!p.collected;i++){
+    g.bot(p,1/30)
+    roamTick(g,1/30)
+    g.time+=1/30
+  }
+  assert.equal(p.collected,24)
+  assert.equal(g.roaming[0].drops.length,0)
+  p.collected=450
+  assert.equal(pickupValue(p),0)
+  p.gold=10000
+  assert.ok(purchase(p,indexOf(1724)))
+  assert.equal(pickupValue(p),24)
 })

@@ -53,7 +53,7 @@ import {iceShield,iceDamage,chill,frostPenalty} from './zhaojun.js'
 import {firstWave,waveInterval,deployWave,provokeWave,laneTarget,windup,releaseShot} from './waves.js'
 import {sampleEconomy} from './economy.js'
 import {rewardMinion} from './farming.js'
-import {roamTeam,roamTick,botRoam} from './roaming.js'
+import {roamTeam,roamTick,botRoam,nearbyGold} from './roaming.js'
 import {monsterReward,shareHunt,startHunt,huntTick} from './hunting.js'
 import {recordDefeat} from './announcements.js'
 import {advanceNimbus,endRecall,rideNimbus,advanceLeap,advanceStaff,blockSkill,castWukong,staffAttack} from './wukong.js'
@@ -1396,6 +1396,12 @@ export class Match{
       if(order==='leave'){
         this.walkTo(u,home(u.team),dt)
         return
+      }
+      // Keep collecting through the narrow wait zone outside an
+      // unsupported tower. Turning back at its edge would cause oscillation.
+      if(!call&&!push&&!holding&&u.roam&&(!v||buildings(v)&&!covered(this,v)&&dist(u,v)>v.range)){
+        const coin=nearbyGold(this,u)
+        if(coin){this.walkTo(u,coin,dt);return}
       }
       if(order==='wait')return
       if(order)v=order

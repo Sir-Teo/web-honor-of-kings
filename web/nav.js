@@ -40,7 +40,7 @@ export function nearGround(x,y,radius){
 
 // Traverse every grid boundary. Sampling at fixed intervals can jump
 // between two diagonally touching cells separated by blocked corners.
-function clearLine(a,b){
+export function clearLine(a,b){
   if(!Number.isFinite(a.x+a.y+b.x+b.y)||!open(b.x,b.y))return false
   const x=a.x*scale,y=a.y*scale
   let col=Math.floor(x),row=Math.floor(y)
