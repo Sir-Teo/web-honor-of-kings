@@ -59,3 +59,29 @@ test('a large XP award resolves immediately and a delayed ultimate follows the p
   assert.equal(g.suggestedSkill(p),2)
   assert.equal(g.upgrade(p,2),true)
 })
+
+test('bot priorities and custom orders drive every upgrade independently of player settings',()=>{
+  const pool=heroes.slice(),pick=heroes[0]
+  const second=[105,110,117,129,166,167,169]
+  const orders=Object.fromEntries(heroes.map(h=>[h.id,completeOrder([],second.includes(h.id)?0:1)]))
+  for(let i=0;i<heroes.length;i++){
+    pool.push(pool.shift())
+    const defaults=new Match(pick,{orders},null,pool)
+    const match=new Match(pick,{},null,pool,{},undefined,{orders})
+    assert.deepEqual(match.player.skillOrder,defaultOrder)
+    for(const bot of defaults.heroes.slice(1)){
+      assert.equal(bot.skillOrder[0],Number(second.includes(bot.hero.id)))
+      assert.equal(bot.ranks[bot.skillOrder[0]],1)
+    }
+    for(const bot of match.heroes.slice(1)){
+      const order=orders[bot.hero.id]
+      assert.notEqual(bot.skillOrder,order)
+      const expected=[0,0,0]
+      for(const [step,skill] of order.entries()){
+        expected[skill]++
+        if(step){bot.level++;bot.points++;match.autoUpgrade(bot)}
+        assert.deepEqual(bot.ranks,expected)
+      }
+    }
+  }
+})

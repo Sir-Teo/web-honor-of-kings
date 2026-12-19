@@ -1,3 +1,4 @@
+import {botPreview} from './skill-order.js'
 import {matchupSkills} from './matchup-skills.js'
 import {heroTotals} from './history.js'
 import {emblem,proficiency,earned} from './proficiency.js'
@@ -119,7 +120,8 @@ export function showAttributes(dialog,hero,settings,draft){
     const rival=candidates.find(h=>h.id===Number($('#compareHero').value))
     const count=Number($('#gearCount').value)
     const a=levelUnit(hero,settings,level,count,draft?.playerSpell||spellFor(hero,settings))
-    const b=rival&&levelUnit(rival,draft?draft.botLoadouts||{}:settings,level,count,draft?selectedSpell(rival,draft.botSpells):spellFor(rival,settings))
+    const other=draft&&rival?botPreview(rival,draft.botLoadouts):settings
+    const b=rival&&levelUnit(rival,other,level,count,draft?selectedSpell(rival,draft.botSpells):spellFor(rival,settings))
     const pair=[a,b].filter(Boolean)
     const gear=$('.gearPair')
     gear.hidden=!count

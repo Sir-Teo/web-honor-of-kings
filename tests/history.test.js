@@ -363,3 +363,17 @@ test('bot equipment plans survive unfinished purchases and malformed history pla
   data.heroes[5].botBuild[1]=-1
   assert.deepEqual(draftFromReport(restoreReport(data)).botLoadouts.builds,{})
 })
+
+test('reuse preserves all fifteen planned bot ranks and ignores illegal orders',async()=>{
+  const {completeOrder}=await import('../web/skill-order.js')
+  const g=new Match(heroes[0])
+  g.winner=0
+  const order=completeOrder([1,0,1,0,2])
+  g.heroes[5].skillOrder=order
+  const data=snapshot(g)
+  const {orders}=draftFromReport(restoreReport(data)).botLoadouts
+  assert.equal(orders[g.player.hero.id],undefined)
+  assert.deepEqual(orders[g.heroes[5].hero.id],order)
+  data.heroes[5].botOrder[0]=2
+  assert.equal(draftFromReport(restoreReport(data)).botLoadouts.orders[g.heroes[5].hero.id],undefined)
+})

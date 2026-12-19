@@ -24,11 +24,27 @@ export function completeOrder(prefix=[],preferred=0){
 }
 
 export const defaultOrder=Object.freeze(completeOrder())
-export function skillOrder(hero,settings){
-  const saved=settings?.orders?.[hero.id]
+export function validOrder(saved){
   if(Array.isArray(saved)&&saved.length===maxLevel){
     const order=completeOrder(saved)
-    if(order.every((skill,i)=>skill===saved[i]))return order
+    return order.every((skill,i)=>skill===saved[i])
   }
-  return defaultOrder.slice()
+  return false
+}
+
+export function skillOrder(hero,settings){
+  const saved=settings?.orders?.[hero.id]
+  return validOrder(saved)?saved.slice():defaultOrder.slice()
+}
+
+// Bot priorities are independent of the player's saved skill orders.
+const secondFirst=new Set([105,110,117,129,166,167,169])
+export function botOrder(hero,loadouts){
+  const saved=loadouts?.orders?.[hero.id]
+  if(validOrder(saved))return saved.slice()
+  return completeOrder([],secondFirst.has(hero.id)?1:0)
+}
+
+export function botPreview(hero,loadouts){
+  return {...loadouts,orders:{[hero.id]:botOrder(hero,loadouts)}}
 }

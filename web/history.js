@@ -1,3 +1,4 @@
+import {validOrder} from './skill-order.js'
 import {earned} from './proficiency.js'
 import {difficulty} from './difficulty.js'
 import {commonSkills,recommended} from './common.js'
@@ -23,6 +24,7 @@ export function snapshot(g,finished=Date.now()){
     towers:[0,1].map(team=>g.defenses.filter(d=>d.kind==='tower'&&d.team!==team&&!d.hp).length),
     heroes:g.heroes.map(u=>({
       hero:u.hero.id,lane:u.hero.lane,team:u.team,level:u.level,bag:u.bag.map(i=>items[i].id),
+      botOrder:u===g.player?undefined:u.skillOrder?.slice(),
       buildLog:u.buildLog?.map(({at,action,item,gold,used,bag})=>
         [at,action,items[item].id,gold,used.map(i=>items[i].id),bag.map(i=>items[i].id)]),
       value:wealth(u),common:u.common,fixedSpell:u.fixedSpell,botBuild:u.botBuild?.slice(),ranks:u.ranks.slice(),arcana:u.arcana?.slice(),
@@ -112,6 +114,7 @@ function details(h,end){
       return {at,action,item:itemIndex(id),gold,used:slots(used),bag:slots(bag)}
     })
   }
+  if(validOrder(h.botOrder))info.botOrder=h.botOrder.slice()
   if(validBuild(h.botBuild))info.botBuild=h.botBuild.slice()
   if(h.fixedSpell===true)info.fixedSpell=true
   if(typeof h.common==='string'&&Object.hasOwn(commonSkills,h.common))info.common=h.common
@@ -200,7 +203,8 @@ export function draftFromReport(report){
   const botSpells=Object.fromEntries(bots.filter(u=>u.common&&(u.fixedSpell||u.common!==recommended(u.hero))).map(u=>[u.hero.id,u.common]))
   const botArcana=Object.fromEntries(bots.filter(u=>u.arcana).map(u=>[u.hero.id,u.arcana.slice()]))
   const builds=Object.fromEntries(bots.filter(u=>u.botBuild).map(u=>[u.hero.id,u.botBuild.slice()]))
-  return {pick,assignment,pool,botSpells,botLoadouts:{arcana:botArcana,builds},difficulty:report.difficulty}
+  const orders=Object.fromEntries(bots.filter(u=>u.botOrder).map(u=>[u.hero.id,u.botOrder.slice()]))
+  return {pick,assignment,pool,botSpells,botLoadouts:{arcana:botArcana,builds,orders},difficulty:report.difficulty}
 }
 
 function read(){

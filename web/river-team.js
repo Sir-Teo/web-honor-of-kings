@@ -110,7 +110,9 @@ export function escapeHeading(u,b,zone,unsafe){
 export function evadeSlam(g,u,dt){
   for(const b of g.bosses){
     const zone=b.impact
-    if(!b.hp||!zone||zone.hit||zone.at<g.time||dist(u,zone)>zone.radius+.5)continue
+    // A dodge step can carry the bot beyond the warning margin.
+    // Hold it clear so it cannot dash back into the slam before impact.
+    if(!b.hp||!zone||zone.hit||zone.at<g.time||dist(u,zone)>zone.radius+(u.dodge?.zone===zone?1.5:.5))continue
     if(u.invulnerable>zone.at||u.recall&&u.recall<zone.at||!inSight(g,zone,u.team))continue
     if(dist(u,zone)>zone.radius+.15){
       // Don't immediately path back into the warning to resume combat.

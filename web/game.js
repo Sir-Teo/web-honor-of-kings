@@ -25,7 +25,7 @@ import {skillCooldown} from './skill-cooldown.js'
 import {basePower,strike,adjustedDamage} from './strikes.js'
 import {advanceVote} from './surrender.js'
 import {organizeRiver,riverOrder,riverTarget,evadeSlam} from './river-team.js'
-import {maxLevel,maxRank,skillOrder,defaultOrder,nextSkill,xpNeeded} from './skill-order.js'
+import {maxLevel,maxRank,skillOrder,botOrder,defaultOrder,nextSkill,xpNeeded} from './skill-order.js'
 import {recallDuration} from './recall.js'
 import {combatNumber} from './combat-text.js'
 import {castGaruda,advanceFeathers,wingSpeed,scatter,keenFeathers,clearDread,flee} from './garuda.js'
@@ -127,13 +127,11 @@ export class Match{
           u.arcana=pageFor(hero,!team&&!i?settings.arcana:botLoadouts?.arcana)
           u.arcanaStats=bonuses(u.arcana)
         }
+        u.skillOrder=team||i?botOrder(hero,botLoadouts):skillOrder(hero,settings)
+        if(u.skillOrder[0]===1)u.ranks=[0,1,0]
         refreshGear(u)
         if(hero.id===152)iceShield(u)
-        if(!team&&!i){
-          this.player=u
-          u.skillOrder=skillOrder(hero,settings)
-          if(u.skillOrder[0]===1)u.ranks=[0,1,0]
-        }
+        if(!team&&!i)this.player=u
       })
     }
     this.heroes=this.units.filter(u=>u.hero)
