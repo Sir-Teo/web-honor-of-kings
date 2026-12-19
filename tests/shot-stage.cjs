@@ -1,3 +1,4 @@
+const ribbons=require('../web/assets/lightning.json').map(m=>m.name)
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const names={
@@ -38,6 +39,30 @@ async function run(){
       })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
+      await press('.roster button:has-text("Devara")')
+      await p.waitForFunction(()=>window.state?.id===537)
+      const hands=await p.evaluate(async()=>(await import('./devara.js')).thunderHands[0])
+      for(const [i,[frame]] of hands.entries()){
+        if(i===4){
+          const box=await p.locator('.stage canvas').boundingBox()
+          await p.mouse.move(box.x+box.width/2,box.y+box.height/2)
+          await p.mouse.down()
+          await p.mouse.move(box.x+box.width/2-100,box.y+box.height/2)
+          await p.mouse.up()
+        }
+        const release=frame/30
+        await p.evaluate(t=>window.sample=t,release-.01)
+        if(hasTouch)await press('.stage canvas')
+        else await p.keyboard.press('Space')
+        for(const age of [-.01,.06,.36]){
+          await p.evaluate(t=>window.sample=t,release+age)
+          await p.waitForFunction(([i,t])=>state.index===i&&Math.abs(state.t-t)<1e-5,[i,release+age])
+          const bounds=await p.evaluate(names=>state.names.filter(n=>names.includes(n)).map(edge),ribbons)
+          assert.equal(bounds.length,i%2===0&&age===.06?1:0)
+          assert.ok(bounds.every(b=>b>0&&b<=1),JSON.stringify({i,width,bounds}))
+          if(process.env.CAPTURE&&age===.06&&i%2===0)await p.screenshot({path:'.work/bolt-stage'+width+'-'+i+'.jpg'})
+        }
+      }
       const heroes=await p.evaluate(async()=>{
         const {heroes,attackClips}=await import('./heroes.js')
         const {launches}=await import('./ranged.js')

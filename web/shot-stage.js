@@ -5,6 +5,15 @@ import {launches,rightBolt} from './ranged.js'
 const tripleShot=(id,index)=>id===152&&index===3||id===169&&index===1
 // Allow extra space when a rotated model shoots across the screen.
 export function shotFraming(id,index,aspect,turn,scale,progress,base){
+  if(id===537&&index%2===0){
+    const {zoom=1,rise=0}=base||{}
+    const span=Math.min(1,aspect)
+    const reach=Math.abs(Math.sin(turn))*(1.4+span)+Math.abs(Math.cos(turn))*span+.53
+    const fit=Math.min(zoom,1.65*aspect/(scale*reach))
+    const pull=Math.min(1,progress*8,(1-progress)*5)
+    const extra=pull*(1/fit-1/zoom)
+    return {zoom:1/(1/zoom+extra),rise:rise+extra*1.15}
+  }
   const origins=launches[id]
   if(!origins)return base
   const [,,forward,side]=origins[index]||strafeOrigin

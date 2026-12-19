@@ -18,7 +18,7 @@ export const enhancedDamage=u=>85+Math.round(85*(u.level-1)/14)+.45*(u.magic||0)
 
 // First hand extension in each of the eight clips for both APK rigs.
 // Contact frame, last frame, forward reach, lateral displacement, height.
-const hands=[
+export const thunderHands=[
   [[5,47,1.47,-.12,1.6],[8,40,1.12,-.59,2.71],[6,43,.07,-.8,2.98],[6,56,.35,.21,2.61],
    [7,43,1.25,.48,2.29],[6,43,1.14,-.07,1.82],[5,46,1.42,-.1,1.07],[8,46,.75,-.37,2.92]],
   [[6,47,1.11,.23,2.49],[6,49,.93,.48,2.1],[7,49,1.53,.24,2.84],[6,51,.08,.15,3.59],
@@ -32,7 +32,7 @@ export function thunderAttack(g,u,v,power){
   u.action=thunderClips[pair+(u.lastThunder===pair?4:0)]
   u.lastThunder=u.lastThunder===pair?null:pair
   if(melee){u.next=t+(u.next-t)*.7;u.busy=Math.min(u.busy,u.next)}
-  const hand=hands[+legacy][thunderClips.indexOf(u.action)]
+  const hand=thunderHands[+legacy][thunderClips.indexOf(u.action)]
   u.thunderWindup={v,roll:u.weaponRoll,life:v.life,melee,enhanced,legacy,power,hand,
     at:t+(u.busy-t)*hand[0]/hand[1],action:u.action}
   swingRelease(u,u.thunderWindup.at)

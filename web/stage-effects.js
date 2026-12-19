@@ -1,3 +1,5 @@
+import {arc,lightningPools} from './lightning.js'
+import {thunderHands} from './devara.js'
 import {previewShots} from './shot-stage.js'
 import {previewProjectile} from './ranged-effects.js'
 import {previewSweep} from './swing-effects.js'
@@ -73,7 +75,13 @@ export function stageFraming(id,slot,t,aspect,pull,remaining,attacking){
 
 export async function stageEffects(body,id){
   if(!loaders[id])return
-  const [assets,basic]=await Promise.all([loaders[id](body),previewProjectile(body,id)])
+  const [assets,basic,bolts]=await Promise.all([
+    loaders[id](body),previewProjectile(body,id),
+    id===537&&lightningPools(body,true).catch(console.warn)
+  ])
+  const reduced=bolts&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
+  const hands=bolts&&[body.base,body.transformed].map(form=>
+    ['L','R'].map(side=>form.getObjectByName('Bip001 '+side+' Hand')))
   const pools=assets.pools||assets
   if(basic)pools.basic=basic
   const fan=id===106&&previewFan(body,splitFan(body),pools.fan)
@@ -237,6 +245,19 @@ export async function stageEffects(body,id){
   const fighter=fighterPools[id]&&await fighterStage(body,id,place)
   const strike=melee[id]&&await meleeStage(body,id,place)
   return (slot,t,aspect,leftClips,camera,progress,elapsed=t,recast,attackIndex)=>{
+    if(bolts){
+      // Odd indices are the close punches. The other four tracks release
+      // from different hand positions in the two forms.
+      if(attackIndex!=null&&attackIndex%2===0){
+        const form=+body.transformed.visible
+        const [frame]=thunderHands[form][attackIndex]
+        const leftHand=attackIndex===4||form&&attackIndex===0
+        const start=joint(hands[form][leftHand?0:1])
+        const end={x:(leftHand?1:-1)*Math.min(1,aspect),y:.86,z:1.4+Math.min(1,aspect)}
+        arc(bolts,start,end,(t-frame/30)/(attackIndex%4===2?.22:.32),'#9ffaff',attackIndex,reduced?.matches)
+      }
+      for(const pool of bolts)pool.finish()
+    }
     if(attackIndex!=null){
       if(id===105||id===193)previewSweep(pools,id,attackIndex,body.suit?.visible,progress)
       else{

@@ -1,3 +1,4 @@
+import {lightningEffects} from './lightning.js'
 import {updateDefeat} from './golem-death.js'
 import {golemBuffs} from './golem-buffs.js'
 import {globalImpact} from './global-aim.js'
@@ -114,7 +115,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
   const [map,{drawHealth,bar,drawBadge},arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game,reduced),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText()])
-  let renderer,drawTarget,drawSpawn,drawShields,drawSanctuary,drawPortal,drawCrystals,drawBuffs,drawArea,drawHealing,drawSmite,drawYu,drawMech,drawHammer,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawEcho,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
+  let renderer,drawLightning,drawTarget,drawSpawn,drawShields,drawSanctuary,drawPortal,drawCrystals,drawBuffs,drawArea,drawHealing,drawSmite,drawYu,drawMech,drawHammer,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawEcho,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const drawFlash=game.heroes.some(u=>u.common==='flash')&&await flashEffects(ctx)
@@ -205,6 +206,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       active.some(h=>h.id===537)&&echoEffects(scene,game).then(draw=>drawEcho=draw),
       active.some(h=>h.id===110||h.id===537)&&divineEffects(scene,game).then(draw=>drawDivine=draw),
       rangedEffects(scene,game,camera).then(draw=>drawRanged=draw),
+      lightningEffects(scene,game).then(draw=>drawLightning=draw).catch(console.warn),
       laneShots(scene,game).then(draw=>drawLaneShots=draw),
       tex('luban-glow').then(map=>{
         const flare=new T.Mesh(new T.PlaneGeometry(),new T.MeshBasicMaterial({
@@ -833,6 +835,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       updateTerrain?.(t,game.heroes,hidden,visible,reduced.matches)
       drawEcho?.(hidden,visible,reduced.matches)
       drawDivine?.(visible)
+      drawLightning?.(visible,reduced.matches)
       drawGaruda?.(hidden,visible,reduced.matches)
       drawOverlord(hidden,visible)
       drawYu?.(hidden,visible)
@@ -1267,6 +1270,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         continue
       }
       if(f.portalArrival&&(drawPortal||!inSight(game,f.p,player.team)))continue
+      if(f.kind==='bolt'&&drawLightning)continue
       if(f.buffSpell&&drawBuffs)continue
       if(f.areaSpell&&drawArea)continue
       if(f.kind==='healing'){
