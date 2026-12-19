@@ -79,7 +79,22 @@ dialog button{margin-top:10px}
 .battle button{font-size:clamp(11px,1.8vw,18px);text-shadow:0 1px 3px #000;padding:0;touch-action:none}
 #pause,#score,#shop,#recall{position:absolute;background-color:#061426d4;border-color:#bbd7f45c}
 #pause{right:2%;top:2%;width:36px;height:36px;background:url(assets/pause.png) center/56% no-repeat #071b32ad;border-radius:50%}
-#score{right:calc(2% + 45px);top:2%;padding:6px 14px;border-radius:5px}
+#score{
+  right:calc(2% + 45px);top:2%;width:clamp(116px,14vw,154px);height:clamp(36px,5.6dvh,44px);
+  display:grid;grid-template-rows:53% 47%;padding:0;border:0;border-radius:5px;
+  font-size:clamp(12px,1.4vw,15px);line-height:1;font-variant-numeric:tabular-nums
+}
+@media(orientation:portrait) and (max-width:600px){#score{height:36px}}
+.teamScore,.personalScore{display:flex;align-items:center;justify-content:space-evenly}
+.teamScore{background:url(assets/score-bg.png) center/100% 100% no-repeat}
+.teamScore b{min-width:1.5em}
+.personalScore{font-size:max(11px,.85em)}
+.personalScore span,#score time{display:flex;align-items:center;gap:.2em}
+.personalScore span:before,#score time:before{content:'';width:1em;height:1em;background:center/contain no-repeat}
+#score time:before{background-image:url(assets/score-time.png);width:.85em;height:.85em}
+.personalScore span:nth-child(1):before{background-image:url(assets/score-kill.png)}
+.personalScore span:nth-child(2):before{background-image:url(assets/score-death.png)}
+.personalScore span:nth-child(3):before{background-image:url(assets/score-assist.png)}
 #score b:first-child{color:#76eaff}#score b:last-child{color:#ff8787}
 #shop{top:calc(clamp(95px,min(18vw,30dvh),220px) + 8px);left:1%;width:4em;padding:.5em 0;color:var(--gold)}
 #stick{position:absolute;bottom:max(10%,env(safe-area-inset-bottom));left:max(6%,env(safe-area-inset-left));width:calc(2.25 * var(--b));aspect-ratio:1;background:#071a3544;border-radius:100%;border:2px solid transparent;box-shadow:inset 0 0 0 1px #afefff66;display:grid;place-items:center}
@@ -469,6 +484,8 @@ dialog:has(.gallery){padding:0;width:min(900px,94vw)}
   font:bold max(10px,.85em)/1.35 HoK;color:#f6e3b9;padding:0 .43em;background:#0a162a;border:1px solid #7b91a7;border-radius:4px
 }
 .desktop #shop::after,.desktop #score::after{font-size:11px}
+.desktop #score::after{left:auto;right:calc(100% + 3px);top:50%;bottom:auto;transform:translateY(-50%)}
+@media(max-width:600px){.desktop #score::after{display:none}}
 .desktop #combat .upgrade{position:absolute;inset:auto auto 106% 50%;transform:translateX(-50%);width:2.35em;height:2.35em;font-size:max(12px,1em)}
 .desktop #dock #combat .upgrade::after{top:auto;bottom:-.12em;left:94%;padding:0 .26em;pointer-events:none}
 .battle .spell.extra{border-color:#ffe58a;box-shadow:0 0 14px #ffdf62;background:#765428}

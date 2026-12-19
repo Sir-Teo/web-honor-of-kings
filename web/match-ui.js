@@ -40,6 +40,26 @@ export function loading(g){
 }
 
 export const time=t=>[Math.floor(t/60),Math.floor(t%60)].map(x=>String(x).padStart(2,'0')).join(':')
+export function scoreDisplay(button,g){
+  let fields
+  return ()=>{
+    if(!fields){
+      button.innerHTML=`<span class="teamScore"><b></b><time></time><b></b></span>
+        <span class="personalScore"><span title="Kills"></span><span title="Deaths"></span><span title="Assists"></span></span>`
+      fields=button.querySelectorAll('b,time,.personalScore span')
+    }
+    const {kills,deaths,assists}=g.player
+    const values=[g.score[0],time(g.time),g.score[1],kills,deaths,assists]
+    let changed=false
+    fields.forEach((el,i)=>{
+      const value=String(values[i])
+      if(el.textContent!==value){el.textContent=value;changed=true}
+    })
+    if(changed)button.setAttribute('aria-description',
+      `Blue ${g.score[0]}, Red ${g.score[1]} at ${values[1]}. ${kills} kills, ${deaths} deaths, ${assists} assists.`)
+  }
+}
+
 export {wealth}
 const teamName=t=>t?'Red':'Blue'
 const sum=(players,stat)=>players.reduce((value,u)=>value+stat(u),0)

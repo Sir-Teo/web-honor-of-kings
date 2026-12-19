@@ -495,6 +495,8 @@ An [Ace](https://liquipedia.net/honorofkings/Glossary) occurs when all five hero
 
 After an Ace, nearby bots can join a wave sieging an exposed structure. They prefer the crystal, respect retreat calls and stop redirecting when cover disappears or a defender returns. The browser estimates travel time from distance and movement speed, allows a second to attack and limits diversions to 28 map units. Run `node tests/ace.cjs` for desktop and phone checks.
 
+The top-right score shows both team scores and elapsed time above your kills, deaths and assists. The background, clock, sword, skull and assist icons come from the 12.1.1.10 APK score panel. Run `node tests/score-hud.cjs` for desktop and touch layout checks.
+
 Open the score or press Tab during play to inspect both teams. The Combat tab lists credited kills, timestamps and assists during the match and after the crystal falls. Banners show the latest event for 2.6 seconds. The browser uses a [ten-second window between kills](https://bkso.baidu.com/item/%E4%BA%94%E8%BF%9E%E7%BB%9D%E4%B8%96/69099775) and [streak titles](https://www.ianfen.com/article/59835.html) from Killing Spree at three kills through Legendary at seven. Multi-kills take priority over shutdowns and streak titles. These timing and priority rules are approximations. Run `node tests/announcements.cjs` to check banners and assist attribution.
 
 In a live match, open **Scoreboard → Signals** or press **Tab** then **S**. Use the arrow keys and Enter, or tap a portrait, spell, ultimate, gold value or equipment icon. On narrow screens the Enemies button jumps to the other team. A message returns you to play. The interface follows the [scoreboard signal examples](https://game.xiaomi.com/viewpoint/1127866428_1600660211295_16).

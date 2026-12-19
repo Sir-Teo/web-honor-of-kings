@@ -82,6 +82,12 @@ def export_battle_hud():
         ('0ec1a6ad1ce84dba',[('notify-tyrant-dark','kn_custom_heianbaojun10',58,58)]),
         ('ff29e5254d703c7f',[('notify-vanguard','kn_custom_anyingxianfeng',34,34)]),
         ('ef6875015d931562',[('notify-wild','kn_yeguai',65,65)]),
+        ('148ebd4a86362259',[
+            ('score-bg','Img_scorebroadBg',146,56),
+            ('score-time','KDAScore_Icon_time',16,16),
+            ('score-kill','KDAScore_Icon_kill',19,19),
+            ('score-death','KDAScore_Icon_dead',19,19),
+            ('score-assist','KDAScore_Icon_help',19,19)]),
         ('73fbe7ab417a51e8',[
             ('notify-ring-blue','KillNotify_Blue_Ring',63,63),
             ('notify-ring-red','KillNotify_Red_ring',63,63),

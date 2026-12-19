@@ -12564,5 +12564,50 @@
       1495,
       790
     ]
+  },
+  "score-bg.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      735,
+      275,
+      881,
+      331
+    ]
+  },
+  "score-time.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1099,
+      262,
+      1115,
+      278
+    ]
+  },
+  "score-kill.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1192,
+      276,
+      1211,
+      295
+    ]
+  },
+  "score-death.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1439,
+      265,
+      1458,
+      284
+    ]
+  },
+  "score-assist.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1906,
+      265,
+      1925,
+      284
+    ]
   }
 }

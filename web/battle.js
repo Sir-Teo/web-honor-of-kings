@@ -26,7 +26,7 @@ import {beginCharge,chargeLevel,spearForms,spearCount} from './ying.js'
 import {beginPortal,cancelPortal,destination} from './portal.js'
 import {wheelRadius} from './skill-wheel.js'
 import {shape,burst} from './aim.js'
-import {loading,scoreboard,time} from './match-ui.js'
+import {loading,scoreboard,scoreDisplay} from './match-ui.js'
 import {lastHitDamage} from './strikes.js'
 import {commonSkills,smiteDamage,smitePreview,executeMarker,flashLanding,disruptHint} from './common.js'
 import {sound,soundEnabled,unlock,stopSounds,voiced,skillAudio} from './audio.js'
@@ -96,6 +96,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     ${loading(g)}`
   let view,raf,paused=true,last=performance.now(),acc=0,mapOwner,joystick,pendingAttack,aimOwner,mouseAim
   const attackPointers=new Map(),held=new Set(),skills=[...root.querySelectorAll('.spell')]
+  const updateScore=scoreDisplay($('#score'),g)
   const announce=announcement($('#announcement'),g)
   let recallAudio
   function stopRecall(){
@@ -934,7 +935,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     calls.draw()
     announce()
     if(desktop())updateVitals()
-    $('#score').innerHTML=`<b>${g.score[0]}</b> &nbsp; ${time(g.time)} &nbsp; <b>${g.score[1]}</b>`
+    updateScore()
     refreshShop()
     updatePortal()
     summonPanel.hidden=!(p.hp&&p.summonUntil>g.time)
