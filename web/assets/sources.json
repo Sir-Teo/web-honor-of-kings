@@ -10855,5 +10855,25 @@
     "key": "deed19514c90a7d8",
     "sha256": "22b5367e340b1eaff04c13f851ab06e208f4f779aae1849a62051153618bb101",
     "match": "visual"
+  },
+  "defense-charge-blue.png": {
+    "key": "784f6d5e6a27a84f",
+    "sha256": "0a81db5511a8fb1ddc3ae84a7042318ebdb0f36a6ce7f810fbc14ff861ca416b",
+    "match": "visual"
+  },
+  "defense-charge-red.png": {
+    "key": "c2fc70b750624d7e",
+    "sha256": "786fd513af3ff0ba22ea63ed555d745bbdfab932038d76f4facd10f64a4157d6",
+    "match": "visual"
+  },
+  "defense-impact-blue.png": {
+    "key": "757063f787c96902",
+    "sha256": "7f1a2512093129f52d0a638e972c8b835925360f12173ea981ccb7e253350be5",
+    "match": "visual"
+  },
+  "defense-impact-red.png": {
+    "key": "299a166fdb1eba48",
+    "sha256": "6d302e3ec25992df9b95eb913a7fa97faeedc6e6d65983a575f2e018dc776b85",
+    "match": "visual"
   }
 }

@@ -1,3 +1,4 @@
+from defense_flashes import export_defense_flashes
 from target_rings import export_target_rings
 from spawn import export_spawn
 from control_surfaces import export_control_surfaces
@@ -55,6 +56,7 @@ def export_field():
     export_recall()
     export_spawn()
     export_target_rings()
+    export_defense_flashes()
     export_smite()
     export_flash()
     export_healing()
