@@ -1,4 +1,4 @@
-import {activeCall,commands} from './signals.js'
+import {activeCall,commands,signalIcon} from './signals.js'
 import {art} from './heroes.js'
 
 export const allyKeys='7890'
@@ -140,11 +140,14 @@ export function allyPortraits(panel,g,toggle){
       const call=u.hp&&!u.recall&&!u.retreat&&activeCall(g,u)
       const command=call&&commands.find(([type])=>type===call.type)
       const label=describe(u,info)+(command?' · Assigned to '+(call.label||command[1]):'')
-      if(command&&button.dataset.signal!==call.type){
+      const icon=command&&signalIcon(call)
+      if(command&&button.dataset.icon!==icon){
         button.dataset.signal=call.type
-        button.style.setProperty('--signal','url(assets/signal-'+call.type+'.png)')
+        button.dataset.icon=icon
+        button.style.setProperty('--signal','url(assets/signal-'+icon+'.png)')
       }else if(!command&&button.dataset.signal){
         delete button.dataset.signal
+        delete button.dataset.icon
         button.style.removeProperty('--signal')
       }
       const selected=u===pinned

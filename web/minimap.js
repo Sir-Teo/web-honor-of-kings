@@ -2,7 +2,7 @@ import {nextPit,rallyWindow} from './river.js'
 import {campSeconds} from './jungle.js'
 import {riverPing} from './river-team.js'
 import {openingGuide} from './lanes.js'
-import {commands,liveCall} from './signals.js'
+import {commands,liveCall,signalIcon,specialSignals} from './signals.js'
 import {radius,inSight} from './vision.js'
 
 // A low resolution sight mask is shared by the map and the field overlay.
@@ -94,7 +94,7 @@ export function minimap(ctx,ground,game,portraits){
     img.src='assets/map-'+key+'.png'
     icons[key]=img
   }
-  for(const [type] of commands){
+  for(const type of [...commands.map(([key])=>key),...specialSignals]){
     const img=new Image()
     img.src='assets/signal-'+type+'.png'
     icons[type]=img
@@ -102,7 +102,8 @@ export function minimap(ctx,ground,game,portraits){
   function signal(field,screen,bars){
     const call=liveCall(game)?game.call:riverPing(game)
     if(!call)return
-    const img=icons[call.type]
+    const icon=icons[signalIcon(call)]
+    const img=icon?.naturalWidth?icon:icons[call.type]
     if(!img.naturalWidth)return
     const age=game.time-call.at
     const pulse=1+.16*Math.sin(age*9)

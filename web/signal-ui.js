@@ -1,4 +1,4 @@
-import {commands,mapSignal,sendSignal} from './signals.js'
+import {commands,mapSignal,sendSignal,signalIcon} from './signals.js'
 
 function locationOn(el,x,y){
   const b=el.getBoundingClientRect()
@@ -37,23 +37,35 @@ export function signalPanel(root,g,view,clear,signal){
     panel.hidden=true
     drag=null
   }
+  function preview(el,point,fallback){
+    const call=point&&mapSignal(g,point)
+    const label=call?call.label:fallback
+    if(el.textContent!==label)el.textContent=label
+    const icon=call&&signalIcon(call)
+    if(icon&&el.dataset.preview!==icon){
+      el.dataset.preview=icon
+      el.style.setProperty('--preview','url(assets/signal-'+icon+'.png)')
+    }else if(!icon&&el.dataset.preview){
+      delete el.dataset.preview
+      el.style.removeProperty('--preview')
+    }
+  }
   function draw(){
+    const cooling=g.call?.ready>g.time
     if(!quick.hidden){
       const {point,command}=finger
-      const label=g.call?.ready>g.time?'Signal cooling down':point?mapSignal(g,point).label:
-        command?'Release to signal here':'Slide to a signal or the minimap'
-      if(caption.textContent!==label)caption.textContent=label
+      preview(caption,!cooling&&point,cooling?'Signal cooling down':
+        command?'Release to signal here':'Slide to a signal or the minimap')
     }
     if(panel.hidden)return
-    const description=hover&&selected==='auto'?mapSignal(g,hover).label:instruction
-    if(!(g.call?.ready>g.time)&&hint.textContent!==description)hint.textContent=description
+    if(!cooling)preview(hint,selected==='auto'&&hover,instruction)
     pen.drawImage(mini,0,0,map.width,map.height)
   }
   function toggle(){
     if(!panel.hidden)return close()
     clear()
     instruction=root.classList.contains('desktop')?'Click to signal · Right-click to walk · Ctrl to attack-move · Shift to queue':touchHint
-    hint.textContent=instruction
+    preview(hint,null,instruction)
     choose('auto')
     panel.hidden=false
     draw()
@@ -61,7 +73,7 @@ export function signalPanel(root,g,view,clear,signal){
   function send(type,point){
     if(sendSignal(g,type,point))close()
     else if(!panel.hidden){
-      if(g.call?.ready>g.time)hint.textContent='Wait a moment, then tap again'
+      if(g.call?.ready>g.time)preview(hint,null,'Wait a moment, then tap again')
       else close()
     }
   }

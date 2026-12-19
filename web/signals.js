@@ -1,3 +1,4 @@
+import {brush} from './vision.js'
 import {golemState} from './jungle.js'
 import {portalReach} from './portal.js'
 import {bossName,nextPit,rallyWindow} from './river.js'
@@ -8,6 +9,16 @@ export const commands=[
   ['attack','Attack','j'],['retreat','Retreat','u'],
   ['gather','Assemble','i'],['caution','Caution','o']
 ]
+
+export const specialSignals=['brush','buff','wounded']
+
+export function signalIcon(call){
+  if(call.brushWarning)return 'brush'
+  if(call.type==='attack'&&call.objective?.kind==='golem')return 'buff'
+  const ally=call.type==='gather'&&call.heroTarget
+  if(ally&&ally.hp<=ally.max*.25)return 'wounded'
+  return call.type
+}
 
 // Resolve public objectives before testing nearby visible hero markers.
 function mapObjective(g,point){
@@ -53,7 +64,9 @@ export function mapSignal(g,point){
     const ally=heroTarget.team===g.player.team
     return {heroTarget,type:ally?'gather':'attack',label:(ally?'Protect ':'Attack ')+heroTarget.hero.name}
   }
-  if(!objective)return {type:'caution',label:'Caution'}
+  if(!objective)return brush(point)
+    ?{type:'caution',brushWarning:true,label:'Check the brush'}
+    :{type:'caution',label:'Caution'}
   if(!objective.hp){
     const pit=objective.kind==='golem'?golemState(g,objective).pit:nextPit(g,objective)
     return {objective,pit,type:'gather',label:'Assemble · '+pit.name+' in '+pit.seconds+'s'}
@@ -78,6 +91,10 @@ export function sendSignal(g,type,point){
   const fallback=type==='retreat'||type==='caution'
   const call={x:bound(point.x),y:bound(point.y),type,at:g.time,ready:g.time+1,
     until:g.time+(type==='retreat'?4:type==='caution'?2:7)}
+  if(auto?.brushWarning){
+    call.brushWarning=true
+    call.label=auto.label
+  }
   if(objective){
     if(auto.locked){
       g.notice(auto.label)

@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Match,dist} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {activeCall,liveCall,mapSignal,sendSignal,signalTarget} from '../web/signals.js'
+import {activeCall,liveCall,mapSignal,sendSignal,signalIcon,signalTarget} from '../web/signals.js'
 
 function setup(){
   const g=new Match(heroes[0])
@@ -183,4 +183,34 @@ test('objective markers win overlaps and manual signals remain stationary',()=>{
   a.x+=1
   g.tick(1/30)
   assert.equal(g.call.x,x)
+})
+
+test('brush warnings are terrain hints even with no enemies and never acquire hidden targets',()=>{
+  const {g,e}=setup(),point={x:43,y:43}
+  const warning=mapSignal(g,point)
+  assert.equal(signalIcon(warning),'brush')
+  Object.assign(e,point)
+  assert.deepEqual(mapSignal(g,point),warning)
+  assert.ok(sendSignal(g,'auto',point))
+  assert.equal(signalIcon(g.call),'brush')
+  assert.equal(g.call.type,'caution')
+  assert.equal(g.call.heroTarget,undefined)
+  assert.equal(g.message,'Check the brush')
+  g.time++
+  assert.ok(sendSignal(g,'attack',point))
+  assert.equal(signalIcon(g.call),'attack')
+  e.revealed=g.time+3
+  assert.equal(mapSignal(g,point).heroTarget,e)
+})
+
+test('protect markers track health while a buff rally changes icons only when attacking',()=>{
+  const {g,a}=setup()
+  a.hp=a.max/4
+  assert.ok(sendSignal(g,'auto',a))
+  assert.equal(signalIcon(g.call),'wounded')
+  a.hp++
+  assert.equal(signalIcon(g.call),'gather')
+  const objective=g.camps.find(c=>c.kind==='golem')
+  assert.equal(signalIcon({type:'gather',objective}),'gather')
+  assert.equal(signalIcon({type:'attack',objective}),'buff')
 })
