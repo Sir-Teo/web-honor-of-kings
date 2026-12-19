@@ -2779,6 +2779,62 @@
     "key": "4f8120b43d738ead",
     "sha256": "27f44aac3977ae31bd40703a9bc07270e2b3d4f1e325d6a846e8df833c83ba2d"
   },
+  "healing/spiral/Mesh": {
+    "key": "13ba196d21df00c0",
+    "sha256": "1dc9d98fe181aa8d00839a0657e554579a3f21d1cf07edb0b2d8224ac499c9f2"
+  },
+  "healing/spiral/Material": {
+    "key": "453aacce777a3f4b",
+    "sha256": "da6d3243821696fca86369362e98d3961fc8af1475f34acafb4349984b4ba42a"
+  },
+  "healing/spiral/Texture2D": {
+    "key": "a4a03b39f690cc27",
+    "sha256": "039d6f16d78c6729bed4552936763e753645d179e3ee8c39fc8b420cbf49976b"
+  },
+  "healing/spiral/prefab": {
+    "key": "546f6426c632cce2",
+    "sha256": "92ca9aacacd974ae52cdd58d96a768d8d6bfa0bdbc85545b44cf1d008428193a"
+  },
+  "healing/cross/Mesh": {
+    "key": "ec4d05e1fec981a3",
+    "sha256": "eeda6a604237eca13ad4517f49e9f83fb5c85488ab67426c156a0b609283db2e"
+  },
+  "healing/cross/Material": {
+    "key": "f6d3c19964ba3ea2",
+    "sha256": "be83e19690eb8c79111808d000c1eb87fb058c64a7982d2c8de155278d21fdd7"
+  },
+  "healing/cross/Texture2D": {
+    "key": "7f8de725cdb28e32",
+    "sha256": "29936e10f002f91d54cbd3b3ce18f2c10e004d89159d33a9e4c14bc30f27ebf8"
+  },
+  "healing/cross/prefab": {
+    "key": "aa7b71c2b8abad90",
+    "sha256": "d407b6b60c02361520fad4f8863a7eec6a0398d1c90170d8036194eb8be25e3e"
+  },
+  "healing/ring/Mesh": {
+    "key": "df4705b52d9ca1be",
+    "sha256": "abc968a780805225294da0acfb61127065fc807c8c1ec62cca718b508d3a8a9d"
+  },
+  "healing/ring/Material": {
+    "key": "7437cf95e66445f0",
+    "sha256": "a737ffc1df573a24c2dcbfcb9c5e9f12c79000430331174c6b0aebbecf35abf8"
+  },
+  "healing/ring/Texture2D": {
+    "key": "15bb7954e7a407f7",
+    "sha256": "ed03c5e1204068b6a7a2bf25c0cc221268f90217984b9d5c7d303b79b3b65ae7"
+  },
+  "healing/ring/prefab": {
+    "key": "aa7b71c2b8abad90",
+    "sha256": "d407b6b60c02361520fad4f8863a7eec6a0398d1c90170d8036194eb8be25e3e"
+  },
+  "healing-band.png": {
+    "key": "63af211a51253d11",
+    "sha256": "06ddee0f7a0a204db365a0526eb1c99fc6de3580a8483f6f1fe6a9d978b88c53"
+  },
+  "healing-streak.png": {
+    "key": "cba5125eb9294729",
+    "sha256": "a050f384d820e069d759dad9ad2f33519bc18de6805ee7f03d64cda96767eddc"
+  },
   "luban/grenade/Mesh": {
     "key": "d79c943ba50f55b2",
     "sha256": "595711ccd3ad0b81c6539ab42d412b6d3152ee585f3f62c4c511be83d640b7fa"

@@ -24,6 +24,7 @@ from luban import export_luban
 from recall import export_recall
 from smite import export_smite
 from flash import export_flash
+from healing import export_healing
 from combat_text import export_combat_text
 from UnityPy.export.Texture2DConverter import astc
 from export import mesh
@@ -40,6 +41,7 @@ def export_field():
     export_recall()
     export_smite()
     export_flash()
+    export_healing()
     export_luban()
     export_winter()
     export_bow()
