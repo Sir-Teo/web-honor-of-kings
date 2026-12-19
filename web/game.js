@@ -1,4 +1,4 @@
-import {campContact} from './monster-motion.js'
+import {monsterContact} from './monster-motion.js'
 import {skillCooldown} from './skill-cooldown.js'
 import {basePower,strike,adjustedDamage} from './strikes.js'
 import {advanceVote} from './surrender.js'
@@ -549,7 +549,7 @@ export class Match{
     if(v===this.player||v===this.input.order?.target)this.input.order=null
     // Keep the visible form for its final animation, independent of combat buffs.
     if(v.hero||v.buff||v.skin)v.defeat={at:t,armored:v.armorUntil>t,legacy:v.legacyUntil>t,visible:!this.concealed(v,this.player.team)}
-    if(v.campStrike)v.campStrike=null
+    if(v.monsterStrike)v.monsterStrike=null
     v.rageUntil=v.guardUntil=v.weakenedUntil=v.sprintUntil=0
     if(v===this.player||v===this.input.lock?.target)this.input.lock=null
     clearDread(v)
@@ -721,8 +721,8 @@ export class Match{
       if(u.hero.id===167)staffAttack(u,v,t)
       if(valiant)chargeStrike(this,u,v)
     }
-    if(u.kind==='golem'||u.kind==='wild'){
-      u.campStrike={v,life:v.life,damage:power,at:campContact(u)}
+    if(u.boss||u.kind==='golem'||u.kind==='wild'){
+      u.monsterStrike={v,life:v.life,damage:power,at:monsterContact(u)}
       return
     }
     if(u.hero?.id===169)return bowAttack(this,u,v,power,critical)
@@ -1066,23 +1066,23 @@ export class Match{
       if(t<u.deadUntil)return
       const growth=Math.floor((t-30)/30)
       u.max=u.wild?Math.round(u.wild.base*(1+growth*.08)):3300+growth*320
-      Object.assign(u,u.spawn,{hp:u.max,aggro:null,returning:false,action:'Idle',defeat:null,campStrike:null,attackAt:null})
+      Object.assign(u,u.spawn,{hp:u.max,aggro:null,returning:false,action:'Idle',defeat:null,monsterStrike:null,attackAt:null})
       if(!u.wild)this.cue(u,u.buff+'-born')
     }
     const enemy=u.aggro
     if(enemy&&(!alive(enemy)||dist(enemy,u.spawn)>12||dist(u,u.spawn)>9)){
       u.aggro=null;u.returning=true;u.burn=null
     }
-    if(u.campStrike){
-      const {v,life,damage,at}=u.campStrike
+    if(u.monsterStrike){
+      const {v,life,damage,at}=u.monsterStrike
       // Commit to the original target even if another hero draws aggro.
       if(u.returning||t<u.stun||!alive(v)||v.life!==life){
-        u.campStrike=null
+        u.monsterStrike=null
         u.action='Idle'
       }else{
         u.face=dir(u,v)
         if(t<at)return
-        u.campStrike=null
+        u.monsterStrike=null
         if(dist(u,v)<=u.range)this.hurt(u,v,damage)
         return
       }

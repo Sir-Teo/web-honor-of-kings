@@ -84,7 +84,7 @@ test('all camp swings deal one melee hit at their animated contact frame',()=>{
     for(const name of monsterClips(c).filter(k=>k.startsWith('Atk'))){
       const before=p.hp
       g.golem(c,0)
-      const {at}=c.campStrike
+      const {at}=c.monsterStrike
       const [action,elapsed]=monsterPose(c,at,motions,false)
       assert.equal(action,name)
       const frame=elapsed*motions[name].rate
@@ -116,11 +116,68 @@ test('escaping, interruption, leash resets and death prevent delayed camp damage
     g.time=30;g.golem(c,0)
     Object.assign(p,c.spawn)
     c.aggro=p;g.golem(c,0)
-    const {at}=c.campStrike
+    const {at}=c.monsterStrike
     interrupt(g,c,p)
     const hp=p.hp
     g.time=at;g.golem(c,.03)
-    assert.equal(c.campStrike,null)
+    assert.equal(c.monsterStrike,null)
     assert.equal(p.hp,hp)
+  }
+})
+
+test('river boss attacks wait for contact, respect reach and alternate clips',()=>{
+  for(const [id,frames] of Object.entries({overlord:[10,15],tyrant:[9,9],storm:[12,13]})){
+    const g=new Match(heroes[0]),p=g.player,b=g.units.find(u=>u.buff===id)
+    g.time=b.deadUntil
+    riverTick(g,b,0)
+    g.time+=4
+    const motions=clips(b)
+    for(const [i,frame] of frames.entries()){
+      Object.assign(p,b.spawn)
+      b.aggro=p
+      riverTick(g,b,0)
+      const {at}=b.monsterStrike
+      const [action,age]=monsterPose(b,at,motions,false)
+      assert.equal(action,i===0?'Atk1':id==='overlord'?'Atk3':'Atk2')
+      assert.ok(Math.abs(age*motions[action].rate-frame)<1e-6)
+      assert.equal(g.shots.length,0)
+      const before=p.hp
+      g.time=at-.01;riverTick(g,b,0)
+      assert.equal(p.hp,before)
+      if(i)p.x+=b.range+.1
+      g.time=at;riverTick(g,b,0)
+      assert.equal(p.hp<before,!i)
+      assert.equal(b.monsterStrike,null)
+      g.time=b.next
+    }
+  }
+})
+
+test('slam warnings lock the ground and align damage with each boss strike',()=>{
+  for(const [id,action,frame] of [['overlord','Spell1',18],['tyrant','Spell1',44],['storm','Spell2',21],['storm','Spell1',23]]){
+    const g=new Match(heroes[0]),p=g.player,b=g.units.find(u=>u.buff===id)
+    g.time=b.deadUntil;riverTick(g,b,0);g.time+=4
+    Object.assign(p,b.spawn);p.x+=3
+    Object.assign(b,{aggro:p,slam:g.time,charge:action==='Spell1'})
+    riverTick(g,b,0)
+    assert.equal(b.action,action)
+    assert.deepEqual(b.face,{x:1,y:0})
+    const z=b.impact,motions=clips(b),before=p.hp
+    assert.equal(z.at,g.time+1)
+    assert.equal(z.radius,b===g.storm?6:5)
+    const age=t=>monsterPose(b,t,motions,false)[1]
+    assert.ok(age(z.at-.01)<age(z.at)&&age(z.at)<age(z.at+.01))
+    assert.ok(Math.abs(age(z.at)*motions[action].rate-frame)<1e-6)
+    p.x+=z.radius
+    const other=g.heroes[1]
+    Object.assign(other,{x:p.x+.01,y:p.y})
+    g.time=z.at-.01;riverTick(g,b,0)
+    assert.equal(p.hp,before)
+    g.time=z.at;riverTick(g,b,0)
+    assert.ok(z.hit&&p.hp<before&&p.stun>g.time)
+    assert.equal(other.stun,0)
+    const after=p.hp
+    riverTick(g,b,0)
+    assert.equal(p.hp,after)
   }
 })

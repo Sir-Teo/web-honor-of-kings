@@ -19,7 +19,7 @@ export function setupRiver(g){
 export function riverPhase(g){
   if(g.time<1200||g.bosses[0]===g.storm)return
   const retired=g.bosses
-  for(const b of retired){b.hp=0;b.life++;b.aggro=null}
+  for(const b of retired){b.hp=0;b.life++;b.aggro=b.impact=b.monsterStrike=null}
   g.units=g.units.filter(u=>!retired.includes(u))
   g.shots=g.shots.filter(s=>!retired.includes(s.u))
   g.bosses=[g.storm]
@@ -29,7 +29,7 @@ function spawnStorm(g,b){
   b.spawn=g.sample(g.pits)
   const hp=50000+2000*Math.floor((g.time-1200)/60)
   Object.assign(b,b.spawn,{max:hp,hp,defeat:null,aggro:null,slam:0,next:0,spawnedAt:g.time,action:'Born',busy:g.time+3.7,
-    burn:null,charge:false,swings:0,face:{x:0,y:b.spawn.x<50?1:-1}})
+    burn:null,charge:false,attackAt:null,impact:null,monsterStrike:null,face:{x:0,y:b.spawn.x<50?1:-1}})
   g.cue(b,'storm-born')
   g.notice('Tempest Dragon · '+(b.spawn.x<50?'Upper':'Lower')+' river')
 }
@@ -92,8 +92,22 @@ export function riverTick(g,b,dt){
     if(t<b.deadUntil)return
     b.max=b.dark?32000:16000
     b.atk=b.dark?520:320
-    Object.assign(b,b.spawn,{hp:b.max,defeat:null,aggro:null,slam:0,busy:0,next:0,action:'Idle',burn:null})
+    Object.assign(b,b.spawn,{hp:b.max,defeat:null,aggro:null,slam:0,busy:0,next:0,action:'Idle',burn:null,attackAt:null,impact:null,monsterStrike:null})
     if(b===g.bosses[0])g.notice(b.dark?'Shadow Overlord and Dark Tyrant have arrived':'Overlord and Tyrant have arrived')
+  }
+  // Resolve committed attacks before retargeting or resetting the pit.
+  if(b.monsterStrike&&t>=b.monsterStrike.at){
+    const {v,life,damage}=b.monsterStrike
+    b.monsterStrike=null
+    if(v.hp&&v.life===life&&dist(b,v)<=b.range)g.hurt(b,v,damage)
+  }
+  const zone=b.impact
+  if(zone&&!zone.hit&&t>=zone.at){
+    zone.hit=true
+    for(const v of g.heroes)if(v.hp&&dist(v,zone)<=zone.radius){
+      g.hurt(b,v,1.8*b.atk,false,false,false,'Slam')
+      if(v.hp&&!(v.indomitable>t||v.invulnerable>t))v.stun=Math.max(v.stun,t+(storm?1:.8))
+    }
   }
   if(!b.aggro?.hp||dist(b,b.aggro)>b.range){
     b.aggro=g.heroes.find(u=>u.hp&&dist(u,b)<=b.range&&u.camp===b)
@@ -111,24 +125,15 @@ export function riverTick(g,b,dt){
     g.cue(b,b.buff+(b.charge?'-charge':'-slam'))
     b.spellAt=t
     b.action=b.charge?'Spell2':'Spell1';b.busy=t+(storm?2:1.6)
-    const center={x:enemy.x,y:enemy.y}
-    const radius=storm?6:5
-    g.effect('ring',center,center,storm?'#8edbff':'#db92ff',1,radius)
-    g.later(b,1,()=>{
-      for(const v of g.heroes)if(v.hp&&dist(v,center)<=radius){
-        g.hurt(b,v,1.8*b.atk,false,false,false,'Slam')
-        if(!(v.indomitable>g.time))v.stun=Math.max(v.stun,g.time+(storm?1:.8))
-      }
-    })
-  }else{
-    if(storm&&(b.next>t||b.busy>t))return
-    g.attack(b,enemy)
-    if(storm){b.action=++b.swings%2?'Atk1':'Atk2';b.busy=t+1.56}
-  }
+    b.monsterStrike=null
+    const dx=enemy.x-b.x,dy=enemy.y-b.y,d=Math.hypot(dx,dy)
+    if(d)b.face={x:dx/d,y:dy/d}
+    b.impact={x:enemy.x,y:enemy.y,radius:storm?6:5,at:t+1,hit:false}
+  }else g.attack(b,enemy)
 }
 
 export function claimBoss(g,u,b){
-  b.aggro=null;b.deadUntil=g.time+(b.dark?210:240)
+  b.aggro=b.impact=b.monsterStrike=null;b.deadUntil=g.time+(b.dark?210:240)
   if(b===g.storm)return claimStorm(g,u,b)
   const tyrant=b.buff==='tyrant'
   for(const h of g.heroes)if(h.team===u.team){
