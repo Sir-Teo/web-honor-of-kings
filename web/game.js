@@ -1461,6 +1461,7 @@ export class Match{
   }
   respawn(u){
     const t=this.time
+    u.levelAt=undefined
     if(u.sanctuary)finishSanctuary(u,t)
     else{
       Object.assign(u,u.spawn,{hp:u.max,mana:u.maxMana,defeat:null,step:u.team?7:1,retreat:false,spawnedAt:t})
@@ -1615,7 +1616,7 @@ export class Match{
         u.gold+=dt*3;u.xp+=experience
         while(u.level<maxLevel&&u.xp>=xpNeeded(u.level)){
           u.xp-=xpNeeded(u.level);u.level++
-          u.levelAt=t
+          if(u.hp)u.levelAt=t
           refreshGear(u)
           if(u.hp)augurTick(this,u,0,true)
           if(!u.points)u.autoAt=t+6

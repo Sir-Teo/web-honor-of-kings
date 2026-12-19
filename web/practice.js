@@ -26,7 +26,7 @@ function trainTo(g,u,level){
   const next=Math.min(level,maxLevel)
   u.points+=next-u.level
   u.level=next
-  if(g.time)u.levelAt=g.time
+  if(g.time&&u.hp)u.levelAt=g.time
   u.xp=0
   refreshGear(u)
   g.autoUpgrade(u)

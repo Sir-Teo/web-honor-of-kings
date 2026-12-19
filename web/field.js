@@ -9,6 +9,7 @@ import {updateDefeat} from './golem-death.js'
 import {golemBuffs} from './golem-buffs.js'
 import {globalImpact} from './global-aim.js'
 import {targetMarker,targetRings} from './target-rings.js'
+import {levelEffects} from './level-up.js'
 import {spawnEffects} from './spawn-effects.js'
 import {holdSurface,releaseSurface} from './control-surfaces.js'
 import {staffRate,monkeyPose,vaultDuration} from './wukong.js'
@@ -122,7 +123,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const scene=new T.Scene(),models=new Map(),props={},portraits={}
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
-  const [map,{drawHealth,bar,drawBadge},arrow,lightning,frost,snow,drawNumbers,drawControlParticle]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game,reduced),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText(),controlParticles()])
+  const [map,{drawHealth,bar,drawBadge},arrow,lightning,frost,snow,drawNumbers,drawControlParticle,drawLevel]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game,reduced),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText(),controlParticles(),levelEffects(ctx,quality)])
   let renderer,drawCoins,drawLightning,drawTarget,drawSpawn,drawShields,drawSanctuary,drawPortal,drawCrystals,drawBuffs,drawArea,drawHealing,drawSmite,drawYu,drawMech,drawHammer,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawEcho,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const flat=renderer?null:await import('./canvas-terrain.js').then(m=>m.canvasTerrain())
@@ -1170,6 +1171,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       if(!renderer&&(marker?.target===u||marker?.engagement?.target===u)){
         const exact=marker.target===u&&marker.mode==='precise'
         ring(x,y,(small?1.3:2.3)*s,exact?'#ffe598':'#ffcc76',exact?3:2.5)
+      }
+      if(u.hero&&t-u.levelAt<1.5&&!reduced.matches){
+        drawLevel(x,y-elevation(u,t)*tilt*s,s,t-u.levelAt)
       }
       if(u.healPulse>t&&healBadge.naturalWidth){
         const life=(u.healPulse-t)/.46
