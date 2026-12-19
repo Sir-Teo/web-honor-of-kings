@@ -145,6 +145,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const meleeHit=new Image(),meleeCrit=new Image()
   meleeHit.src='assets/melee-hit.png'
   meleeCrit.src='assets/melee-crit.png'
+  const collisionIcon=new Image()
+  collisionIcon.src='assets/map-danger.png'
   const [dangerZone,dangerRim,dangerHit]=['zone','rim','hit'].map(name=>{
     const image=new Image()
     image.src='assets/danger-'+name+'.png'
@@ -1730,6 +1732,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         }else spec={kind:'self',reach:spec.reach}
       }
       drawAim(ctx,screen(player),s,aspect,spec,direction,player)
+      if(game.input.collision&&collisionIcon.naturalWidth){
+        const [x,y]=screen(game.input.collision)
+        const height=Math.max(24,Math.min(40,s*1.65))
+        const width=height*collisionIcon.naturalWidth/collisionIcon.naturalHeight
+        ctx.drawImage(collisionIcon,x-width/2,y-height,width,height)
+      }
     }
     drawEdges(ctx,root,bar,portraits,edges,w,h)
   }

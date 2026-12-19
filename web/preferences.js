@@ -65,6 +65,8 @@ export function matchFields(extra){
         <option value="target">Enemy target</option><option value="move">Movement</option>
       </select></label>
       <small class="chaseHelp">Movement follows the joystick or movement keys on tap. Aim manually to override.</small>
+      <label>Movement collision warning<input type="checkbox" name="collisionWarning"></label>
+      <small class="chaseHelp">A red warning marks a destination you can’t reach. The blue circle shows where you’ll land.</small>
       <label>Follow skill aim<input type="checkbox" name="followSkills"></label>`],
     ['Keys','Mouse and keyboard',`
       <label>Match keyboard<select name="keyboard">

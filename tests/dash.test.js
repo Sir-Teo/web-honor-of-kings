@@ -2,7 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {dashGuide} from '../web/dash.js'
+import {shape,areaLanding} from '../web/aim.js'
+import {flashLanding} from '../web/common.js'
+import {dashGuide,collisionPoint} from '../web/dash.js'
 
 const skills=[[166,0],[105,0],[117,0],[537,0],[153,2],[167,1],[538,1],[538,2]]
 function scene(id){
@@ -54,5 +56,55 @@ test('landing markers match casts across all eight directional moves',()=>{
     g.input.move={x:0,y:0}
     for(let n=0;n<15;n++)g.tick(1/30)
     assert.ok(Math.hypot(u.x-path.end.x,u.y-path.end.y)<1e-6,id+' '+i)
+  }
+})
+
+test('collision markers compare all eight directional endpoints with the actual wall landing',()=>{
+  const preview={x:1,y:0}
+  for(const [id,i,x,distance] of [[166,0,44,4],[105,0,40,8],[117,0,42,5],[537,0,41,6],
+      [153,2,56,9],[167,1,41,6],[538,1,40,7],[538,2,55,10]]){
+    const {g,u,v}=scene(id)
+    Object.assign(u,{x,y:41})
+    Object.assign(v,{x:80,y:80})
+    if(id===538&&i===1)u.chargingAt=-2
+    const dashPath=dashGuide(g,u,i,preview,true)
+    const point=collisionPoint(u,i,{dashPath,preview,shape:{}})
+    assert.deepEqual(point,{x:x+distance,y:41},id+' '+i)
+    assert.ok(g.cast(u,i,preview),id)
+    g.input.move={x:0,y:0}
+    for(let n=0;n<15;n++)g.tick(1/30)
+    assert.ok(Math.hypot(u.x-dashPath.end.x,u.y-dashPath.end.y)<1e-6,id+' '+i)
+  }
+})
+
+test('successful wall crossings and a visible Furious Advance vault avoid false warnings',()=>{
+  const preview={x:1,y:0}
+  for(const id of [105,167]){
+    const {g,u}=scene(id)
+    if(id===105)Object.assign(u,{x:44,y:41})
+    const slot=id===105?0:1,dashPath=dashGuide(g,u,slot,preview,true)
+    if(id===105)assert.equal(dashPath.end.x,52)
+    else assert.ok(dashPath.victim)
+    assert.equal(collisionPoint(u,slot,{preview,dashPath,shape:{}}),undefined)
+  }
+})
+
+test('Flash and Lu Bu show the missed destination only when the landing snaps back',()=>{
+  for(const slot of [2,3]){
+    const {g,u}=scene(123)
+    Object.assign(u,{x:42,y:41,common:'flash'})
+    const spec=shape(u.hero,slot,u.common)
+    const preview={x:1,y:0,distance:5}
+    assert.deepEqual(collisionPoint(u,slot,{shape:spec,preview}),{x:47,y:41})
+    assert.equal(collisionPoint(u,slot,{shape:spec,preview:{...preview,x:-1}}),undefined)
+    const predicted=slot===2?areaLanding(u,spec,preview):flashLanding(u,preview)
+    assert.ok(predicted.x<47)
+    if(slot===2){
+      assert.ok(g.cast(u,slot,preview))
+      assert.deepEqual(u.halberd.to,predicted)
+    }else{
+      assert.ok(g.useCommon(u,preview))
+      assert.deepEqual([u.x,u.y],[predicted.x,predicted.y])
+    }
   }
 })

@@ -44,6 +44,12 @@ export function reach(spec,aim){
   return Math.min(spec.reach,aim.distance??(aim.fraction??1)*spec.reach)
 }
 
+export function areaLanding(player,spec,aim,distance=reach(spec,aim)){
+  const axis=k=>Math.min(98,Math.max(2,player[k]+aim[k]*distance))
+  const target={x:axis('x'),y:axis('y')}
+  return spec.snap?spec.snap(player,target):target
+}
+
 export function indicators(){
   const sprites={}
   for(const name of ['zone','line','arrow','range']){
@@ -93,9 +99,7 @@ export function indicators(){
         }
       }
       if(spec.kind==='area'){
-        const axis=k=>Math.min(98,Math.max(2,player[k]+aim[k]*r))
-        const target={x:axis('x'),y:axis('y')}
-        const point=spec.snap?spec.snap(player,target):target
+        const point=areaLanding(player,spec,aim,r)
         const offset=k=>point[k]-player[k]
         zone(offset('x'),offset('y'),w)
         if(spec.inner)zone(offset('x'),offset('y'),spec.inner)

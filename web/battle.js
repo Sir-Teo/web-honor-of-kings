@@ -6,7 +6,7 @@ import {matchWakeLock} from './display.js'
 import {recastFraction} from './recast.js'
 import {maxRank,maxLevel} from './skill-order.js'
 import {matchKeys,actionKey,castMode,chargedSkill} from './match-keys.js'
-import {dashGuide} from './dash.js'
+import {dashGuide,collisionPoint} from './dash.js'
 import {controlLock,castLockHint} from './control.js'
 import {speaker} from './voices.js'
 import {windSpeed} from './boots.js'
@@ -239,6 +239,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(typeof aimOwner==='string')root.querySelector('.aiming')?.classList.remove('aiming')
     gesture=null
     g.input.dashPath=null
+    g.input.collision=null
     g.input.castTarget=null
     g.input.castError=null
     g.input.autoAim=false
@@ -732,7 +733,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       (i===3&&common==='flash'&&!flashLanding(p,g.input.preview)?'No room to Flash':'')
     const name=g.input.shape===burst?'Burst':i===3?(common==='smite'&&p.jungle?'Smite Aura':spell.name):pick.skills[i][0]
     const confirm=aimOwner==='click'?'Left-click':'Release'
-    const text=name+' · '+(reason||confirm+' to cast · Right-click to cancel')
+    const warning=g.input.collision?'Short landing · ':''
+    const text=name+' · '+(reason||warning+confirm+' to cast · Right-click to cancel')
     if(hint.textContent!==text)hint.textContent=text
   }
   const touchNodes=controlNodes(root)
@@ -1024,6 +1026,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         g.input.preview=result.error?p.face:!result.aim&&g.input.shape.kind==='area'
           ?{...result.v,distance:result.range}:result.aim||result.v
       }
+      g.input.collision=settings.collisionWarning&&!g.input.cancel&&!g.input.castError
+        ?collisionPoint(p,previewSlot,g.input):null
       if(keyboard)castHint(previewSlot)
     }
     portraits.update(aimOwner!=null,dragTarget)
