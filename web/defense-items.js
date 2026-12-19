@@ -8,7 +8,8 @@ export const defenseItems=[
   [1335,'Succubus Cloak',2020,{resist:300,health:1100},[1323,1321]],
   [1336,'Glacial Buckler',2040,{cdr:20,armor:240,health:600},[1324,1325]],
   [1338,'Cuirass of Savagery',2050,{attack:35,armor:210,health:900},[1122,1325]],
-  [1347,'Longnight Guardian',2020,{armor:90,resist:180,health:900,swift:7.5},[1323,1325,11110]]
+  [1347,'Longnight Guardian',2020,{armor:90,resist:180,health:900,swift:7.5},[1323,1325,11110]],
+  [1337,"Sage's Sanctuary",2280,{cdr:5,armor:150,resist:150,health:900}]
 ]
 export const defenseNotes={
   1331:'Conflagration · Burn nearby foes for 1.5% of your max HP each second, doubled against monsters and minions. Cut healing by 35% for 2.5s.',
@@ -17,6 +18,7 @@ export const defenseNotes={
   1334:'Bloodline · Gain 5% more healing per 10% missing HP.',
   1335:'Mist Veil · Every 15s, shield against 400–800 magic damage plus 7% bonus HP. Gain armor equal to 15% of bonus magic defense.',
   1336:'Frost Shock · Lose 10% of current HP in one hit to blast nearby enemies for 130–260 magic damage. Slow by 15–30% and reduce attack speed by 15% for 2s. Cooldown 2s.',
+  1337:'Revive · Return where you fell after 2s with 2,000–3,000 HP. Cooldown 150s. Two revives per match, shared across copies.',
   1338:'Fearless · Hits grant 1% damage and movement speed for 3s, twice as much from heroes. Stacks up to 10 times.',
   1347:'Guardian · Lose over 30% max HP in 3s to heal 320 + 8% max HP over 3s. Cooldown 7s.'
 }

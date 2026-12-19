@@ -23,12 +23,12 @@ function describe(u,{health,state,seconds}){
 export function spectator(g,allies){
   const {input,player}=g
   function select(u){
-    if(player.hp||!u?.hp||!allies.includes(u))return false
+    if(player.hp||player.sanctuary||!u?.hp||!allies.includes(u))return false
     input.spectator=input.spectator===u?null:u
     return true
   }
   function cycle(direction=1){
-    if(player.hp)return
+    if(player.hp||player.sanctuary)return
     const index=allies.indexOf(input.spectator)
     const start=index<0&&direction<0?0:index
     for(let step=1;step<=allies.length;step++){
@@ -39,7 +39,7 @@ export function spectator(g,allies){
   }
   function sync(){
     if(!input.spectator)return
-    if(player.hp)input.spectator=null
+    if(player.hp||player.sanctuary)input.spectator=null
     else if(!input.spectator.hp)cycle()
   }
   return {select,cycle,sync}
@@ -63,6 +63,7 @@ export function allyPortraits(panel,g,toggle){
   }
   function follow(i,owner){
     const u=allies[i]
+    if(g.player.sanctuary)return false
     if(!g.player.hp){
       spectate.select(u)
       update()
@@ -87,7 +88,7 @@ export function allyPortraits(panel,g,toggle){
     return button
   })
   function update(){
-    const dead=!g.player.hp
+    const dead=!g.player.hp&&!g.player.sanctuary
     if(watch&&(!watch.u.hp||dead))release()
     const pinned=g.input.spectator
     toggle.hidden=!dead||!allies.some(u=>u.hp)
@@ -100,7 +101,7 @@ export function allyPortraits(panel,g,toggle){
       const button=buttons[i],info=allyState(g,u)
       const label=describe(u,info)
       const selected=u===pinned
-      const hint=!u.hp?'':!dead?' · Hold to view':selected?' · Stop watching':' · Watch'
+      const hint=!u.hp||g.player.sanctuary?'':!dead?' · Hold to view':selected?' · Stop watching':' · Watch'
       if(button.dataset.label===label+hint)continue
       button.dataset.label=label+hint
       button.setAttribute('aria-label',label+hint)

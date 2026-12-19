@@ -1,3 +1,4 @@
+import {beginSanctuary,finishSanctuary} from './sanctuary.js'
 import {defenseHit,defenseTick,resetDefense,refreshVeil,fearless,armorSlow,attackSlow} from './defense-items.js'
 import {walkGround} from './locomotion.js'
 import {rangedShot,releaseRanged} from './ranged.js'
@@ -616,6 +617,7 @@ export class Match{
     }
     if(v.kind==='base'){this.winner=u.team;return}
     if(v.hero){
+      if(beginSanctuary(v,t))return dealt
       if(v.summonUntil)deployNearest(this,v)
       v.spirit=0;v.deaths++;v.deadUntil=this.time+6+v.level
       const {killer,contributors,payouts}=awardDefeat(this,v,u)
@@ -825,7 +827,7 @@ export class Match{
         this.effect('ring',u,u,'#ff9950',.35,skill.radius)
         for(const v of targets){
           this.hurt(u,v,executeDamage(v),false,true,false,'Execute')
-          if(!alive(v))cooldown=6
+          if(!alive(v)&&!v.sanctuary)cooldown=6
         }
         break
       }
@@ -1366,7 +1368,8 @@ export class Match{
         }
         if(u.points&&(u!==this.player||this.settings.auto!==false&&t>=u.autoAt))this.autoUpgrade(u)
         if(!alive(u)&&t>=u.deadUntil){
-          Object.assign(u,u.spawn,{hp:u.max,mana:u.maxMana,defeat:null,step:u.team?7:1,retreat:false})
+          if(u.sanctuary)finishSanctuary(u,t)
+          else Object.assign(u,u.spawn,{hp:u.max,mana:u.maxMana,defeat:null,step:u.team?7:1,retreat:false})
           if(u===this.player)this.cue(u,'revive')
         }
         if(!alive(u))continue

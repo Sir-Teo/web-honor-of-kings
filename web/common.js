@@ -1,3 +1,4 @@
+import {sanctuaryReady} from './sanctuary.js'
 export const commonSkills={
   flash:{audio:true,name:'Flash',cd:120,description:'Blink a short distance. Drag to aim, or tap to go forward.'},
   smite:{radius:7,audio:true,name:'Smite',cd:30,description:'Deal 1,500–2,200 true damage to a nearby monster or minion and stun non-bosses for 1s. Unlocks jungle gear.'},
@@ -46,6 +47,6 @@ export function executeMarker(g,v){
   const bonus=frozenBonus(u,v,t),shield=shieldTotal(v,t)
   const limit=(executeRate*v.max+bonus-shield)/(1+executeRate)
   if(limit<=0)return null
-  const lethal=v.hp<v.max&&executeDamage(v)+bonus>=v.hp+shield&&Math.hypot(u.x-v.x,u.y-v.y)<=commonSkills.execute.radius
+  const lethal=!sanctuaryReady(v,t)&&v.hp<v.max&&executeDamage(v)+bonus>=v.hp+shield&&Math.hypot(u.x-v.x,u.y-v.y)<=commonSkills.execute.radius
   return {limit,lethal}
 }

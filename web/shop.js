@@ -1,9 +1,11 @@
 import {heroes,art} from "./heroes.js"
+import {sanctuaryStatus} from './sanctuary.js'
 import {buildFor,items,indexOf,quote,resale,sell,purchase,preorder} from './equipment.js'
 
 const categories=['All','Physical','Magic','Defense','Boots','Roam','Jungle']
 const icon=item=>`<img src="${item.icon}" alt="">`
-export function equipment(dialog,settings,{player,hero=player?.hero,onSave,onClose,prepare=false,common=player?.common}){
+export function equipment(dialog,settings,{player,time=0,hero=player?.hero,onSave,onClose,prepare=false,common=player?.common}){
+  const note=item=>item.id===1337&&player?sanctuaryStatus(player,time)+' · '+item.note:item.note
   let focus=-1,scroll=0,origin=-1
   let category='All',selected=-1,editing=prepare,slot=0
   dialog.innerHTML=`<section class="equipment">
@@ -52,7 +54,7 @@ export function equipment(dialog,settings,{player,hero=player?.hero,onSave,onClo
       item.stats.move?'Sell your current boots first':'Conflicting jungle or roaming equipment'
     list.innerHTML=`<section class="recipeInfo">
         <div>${icon(item)}<span>${item.name}<b>${deal.cost} gold</b></span></div>
-        <p>${item.note}</p>
+        <p>${note(item)}</p>
         ${deal.used.length?`<p>Component credit · ${item.price-deal.cost} gold</p>`:''}
         <p>${reason||(queued?'Preordered for Quick Buy.':'Preorder to prioritize this item in Quick Buy.')}</p>
       </section>
@@ -99,7 +101,7 @@ export function equipment(dialog,settings,{player,hero=player?.hero,onSave,onClo
       const recipe=item.recipe.map(id=>items[indexOf(id)].name).join(' + ')
       const attrs=editing?`data-gear="${item.id}" aria-pressed="${item.id===plan[slot]}"`:buying?'data-buy="'+i+'"'+(deal.affordable?'':' disabled'):'data-order="'+i+'" aria-pressed="'+(settings.order===i)+'"'
       const card=`<button ${attrs} ${unavailable?'disabled':''} class="${!editing&&settings.order===i?'preferred':''}">
-        ${icon(item)}<span>${item.name}<b>${price} gold</b><small>${unavailable?'Requires Smite':item.note}</small>
+        ${icon(item)}<span>${item.name}<b>${price} gold</b><small>${unavailable?'Requires Smite':note(item)}</small>
         ${recipe?`<small>Build from ${recipe}</small>`:''}
         ${deal?.swapWait?'<small>Switch in '+Math.ceil(deal.swapWait)+'s</small>':deal?.swap?'<small>Free switch · 300s cooldown</small>':deal?.used.length?`<small>Credit · ${item.price-price} gold</small>`:''}</span>
       </button>`

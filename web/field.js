@@ -1,3 +1,4 @@
+import {reviveDelay} from './sanctuary.js'
 import {cloudClips,cloudPose} from './nimbus.js'
 import {devaraPose,thunderRecovery} from './devara-motion.js'
 import {yingClips,yingPose} from './ying-motion.js'
@@ -131,6 +132,8 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   }
   const hourglass=new Image()
   if(active.some(h=>h.id===118))hourglass.src='assets/hourglass.png'
+  const reviveIcon=new Image()
+  reviveIcon.src='assets/items/1337.png'
   const recallRing=new Image()
   if(!renderer)recallRing.src='assets/map-recall.png'
   const dew=new Image()
@@ -770,6 +773,22 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       ctx.scale(s,s*aspect)
       ctx.rotate(t*2.4)
       ctx.drawImage(recallRing,-2.6,-2.6,5.2,5.2)
+      ctx.restore()
+    }
+    for(const u of game.heroes){
+      if(!u.sanctuary||game.concealed(u,player.team))continue
+      const [x,y]=screen(u.sanctuary)
+      const left=Math.max(0,u.deadUntil-t)/reviveDelay
+      const r=Math.max(12,Math.min(21,s))
+      const color=u.team===player.team?'#ffe29e':'#ff9393'
+      ring(x,y,2*s,color,2)
+      ctx.save()
+      ctx.translate(x,y-2.4*s)
+      ctx.beginPath();ctx.arc(0,0,r+3,0,2*Math.PI)
+      ctx.fillStyle='#071528';ctx.fill()
+      if(reviveIcon.naturalWidth)ctx.drawImage(reviveIcon,-r,-r,2*r,2*r)
+      ctx.beginPath();ctx.arc(0,0,r+2,-Math.PI/2,2*Math.PI*left-Math.PI/2)
+      ctx.strokeStyle=color;ctx.lineWidth=3;ctx.stroke()
       ctx.restore()
     }
     // Draw the radial guide beneath units and labels in crowded fights.

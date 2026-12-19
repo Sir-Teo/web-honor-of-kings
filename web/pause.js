@@ -4,6 +4,7 @@ import {wingSpeed} from './garuda.js'
 import {enhancedHeal,enhancedDamage} from './devara.js'
 import {skillDetails} from './skill-details.js'
 import {rageAttack,chargeRange} from './dian-wei.js'
+import {sanctuaryStatus} from './sanctuary.js'
 import {armorAttack,armorBlock} from './kaizer.js'
 import {shadowCooldown,shadowInfo} from './gao.js'
 import {mechSpeed,repairAmount} from './liu-shan.js'
@@ -78,6 +79,7 @@ function stats(g){
   if(p.auraDefense)list.push(['Guardian defenses','+'+Math.round(p.auraDefense)])
   if(p.auraSpeed)list.push(['Agility attack speed','+'+p.auraSpeed+'%'],['Agility cooldown reduction',p.auraSpeed*.75+'%'])
   if(p.jungle?.limit)list.push(['Jungle rewards',p.hunts+' / '+p.jungle.limit])
+  if(p.defenseItems?.has(1337))list.push(["Sage's Sanctuary",sanctuaryStatus(p,g.time)])
   if(p.defenseItems?.has(1335))list.push(['Mist Veil',Math.ceil(p.veil||0)+' magic shield · '+Math.max(0,Math.ceil(p.veilReady-g.time)||0)+'s to refresh'])
   if(p.defenseItems?.has(1338))list.push(['Fearless','+'+(p.fearlessUntil>g.time?p.fearless:0)+'% damage and movement'])
   if(p.defenseItems?.has(1336))list.push(['Frost Shock',p.shockReady>g.time?Math.ceil(p.shockReady-g.time)+'s':'Ready'])

@@ -4,6 +4,7 @@ import {riverPing} from './river-team.js'
 import {mechSpeed} from './liu-shan.js'
 import {spinSpeed} from './wuyan.js'
 import {cameraDrag} from './camera.js'
+import {sanctuaryStatus} from './sanctuary.js'
 import {allyKeys,allyPortraits} from './allies.js'
 import {signalPanel} from './signal-ui.js'
 import {breakdown} from './recap-ui.js'
@@ -180,9 +181,9 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   }
   const recapButton=$('#deathRecap')
   const recapOpen=()=>dialog.open&&dialog.querySelector('.liveRecap')
-  const countdown=()=>'Respawn in '+Math.max(0,Math.ceil(p.deadUntil-g.time))
+  const countdown=()=>(p.sanctuary?"Sage's Sanctuary · Reviving in ":'Respawn in ')+Math.max(0,Math.ceil(p.deadUntil-g.time))
   recapButton.onclick=()=>{
-    if(paused||p.hp||!g.lastRecap)return
+    if(paused||p.hp||p.sanctuary||!g.lastRecap)return
     clear()
     dialog.innerHTML=`<section class="liveRecap">
       <header><h2>Death recap</h2><span>${countdown()}</span><button aria-label="Close">×</button></header>
@@ -241,7 +242,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   }
   function shop(){
     paused=true;clear();stopSounds()
-    equipment(dialog,settings,{player:p,onSave:save,onClose:()=>{refreshShop();resume()}})
+    equipment(dialog,settings,{player:p,time:g.time,onSave:save,onClose:()=>{refreshShop();resume()}})
   }
   dialog.addEventListener('cancel',e=>{e.preventDefault();resume()},{signal})
   $('#score').onclick=showScores
@@ -729,6 +730,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     const warning=p.detected?'Revealed in '+Math.ceil(p.detected+3-g.time)+'s':
       p.hp&&g.enemies(p,5).some(e=>e.hiddenUntil>g.time)?'Shadow nearby':''
     if(warning)$('#buffs').insertAdjacentHTML('beforeend',`<span class="danger">${warning}</span>`)
+    if(p.hp&&p.defenseItems?.has(1337))$('#buffs').insertAdjacentHTML('beforeend',`<span>Revive · ${sanctuaryStatus(p,g.time)}</span>`)
     if(p.veil)$('#buffs').insertAdjacentHTML('beforeend',`<span>Mist Veil ${Math.ceil(p.veil)}</span>`)
     if(p.fearlessUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Fearless ×${p.fearless}</span>`)
     if(p.guardHeal)$('#buffs').insertAdjacentHTML('beforeend','<span>Guardian</span>')
@@ -849,8 +851,8 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     recall.setAttribute('aria-label',label)
     if(p.recall>g.time)recall.style.setProperty('--progress',100*recallProgress(p,g.time)+'%')
     const channel=p.nimbus?'Nimbus Cloud':canFly?(desktop()?'F again to fly':'Tap Recall to fly'):'Recalling'
-    root.classList.toggle('respawning',!p.hp)
-    recapButton.hidden=!!p.hp||!g.lastRecap
+    root.classList.toggle('respawning',!p.hp&&!p.sanctuary)
+    recapButton.hidden=!!p.hp||!!p.sanctuary||!g.lastRecap
     $('#status span').textContent=!p.hp?countdown():p.recall?channel+' · '+Math.ceil(p.recall-g.time):g.until>g.time?g.message:riverPing(g)?.label||''
   }
   frame(last)
