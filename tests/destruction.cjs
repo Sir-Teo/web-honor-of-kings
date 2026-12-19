@@ -15,7 +15,9 @@ async function run(){
         const response=await route.fetch()
         const body=(await response.text())
           .replace('const age=(now-endingAt)/1000','const age=window.phase??0')
-          .replace('renderer.render(scene,camera)','window.models=models;window.crystal=props["crystal"+(1-game.winner)];window.rendered=ending;renderer.render(scene,camera)')
+          .replace('    poseActors(t,visible)',`    poseActors(t,visible)
+            window.models=models;window.crystal=props['crystal'+(1-game.winner)]
+            window.rendered=ending;window.blast=scene.getObjectByName('jidibaozha')`)
         await route.fulfill({response,body})
       })
       await p.addInitScript(()=>{
@@ -68,6 +70,30 @@ async function run(){
         for(const phase of [.72,1.02,1.32,1.5,2.32]){
           await p.evaluate(t=>window.phase=t,phase)
           await p.waitForFunction(t=>rendered===t&&crystal.visible,phase)
+          const snapshot=await p.evaluate(()=>{
+            const parts=blast.children.filter(m=>m.visible)
+            const active=name=>parts.find(m=>m.name===name)
+            const texture=name=>active(name)?.material.map.image.src.split('/').pop()
+            return {
+              visible:blast.visible,position:blast.position.toArray(),x:crystal.position.x,z:crystal.position.z,
+              pieces:parts.filter(m=>m.name==='Suipian_a_0002').length,
+              ring:texture('raylang_plane_x3'),beam:texture('huozhu_van_02b'),
+              size:active('raylang_jidi_m28')?.scale.x,
+              color:active('raylang_jidi_m28')?.material.color.toArray(),
+              flash:!!active('glow_CPdr_lqy_004')
+            }
+          })
+          assert.ok(snapshot.visible)
+          assert.deepEqual(snapshot.position,[snapshot.x,0,snapshot.z])
+          assert.equal(snapshot.beam,phase<1.15?'crystal-beam'+team+'.png':undefined)
+          assert.equal(snapshot.flash,phase<1.55)
+          assert.equal(snapshot.pieces,phase<.95?0:4)
+          assert.equal(snapshot.ring,phase<.95?undefined:'crystal-ring'+team+'.png')
+          if(phase===1.32){
+            assert.ok(snapshot.size>137&&snapshot.size<143)
+            const [r,,b]=snapshot.color
+            assert.ok(team?r>b:b>r)
+          }
           if(phase<=1.32)assert.equal(await p.isVisible('#endBanner'),false)
           else{
             await p.waitForSelector('#endBanner:not([hidden])')

@@ -13994,5 +13994,172 @@
   "HeroInfo_Icon_TeXie/control": {
     "key": "c003d25592c0c865",
     "sha256": "eaa61a8de510482c489af7984df8e19c7f371ceb8dc730ce5e469612d8f240e6"
+  },
+  "crystal-break/0/rig": {
+    "key": "109545444270196a",
+    "sha256": "92e94700400d31574e6022212ebdcef0ffc7555133efaa9d1f73d019635ff27c"
+  },
+  "crystal-break/0/ground/Mesh": {
+    "key": "7aecbcc668d31f51",
+    "sha256": "96ae466bee1dea5283319abf3bd27f1e9b22a9e785d1a6c2454275856ec7f7cd"
+  },
+  "crystal-break/0/ground/Material": {
+    "key": "0f9c1bc37de44e48",
+    "sha256": "0738b17670823402f4fbb089fdc4d0ec3b30e89b838e5aec5940a52b41cae906"
+  },
+  "crystal-break/0/ground/Texture2D": {
+    "key": "9c256e804e01f72a",
+    "sha256": "a448294fa4acba7667d6397743dd4347d6e623d9008a7d86d9afd14e1b2e6540"
+  },
+  "crystal-break/0/ground/prefab": {
+    "key": "109545444270196a",
+    "sha256": "92e94700400d31574e6022212ebdcef0ffc7555133efaa9d1f73d019635ff27c"
+  },
+  "crystal-break/0/ring/Mesh": {
+    "key": "715630fb034e5f92",
+    "sha256": "5b2ca408447c141920447023e5c9348715794e7762120b3f206332051de95935"
+  },
+  "crystal-break/0/ring/Material": {
+    "key": "ddb7842e6fa2441c",
+    "sha256": "6d6118d9eb771ae7c4115e2a1b166d840bc181dbf7c794e5630ac02b06f8b5c7"
+  },
+  "crystal-break/0/ring/Texture2D": {
+    "key": "fa096600a8bd4a99",
+    "sha256": "60e5eb0055d34cf6ebe32d169f04518343f3c55745c586342c9a5995e4106d40"
+  },
+  "crystal-break/0/ring/prefab": {
+    "key": "109545444270196a",
+    "sha256": "92e94700400d31574e6022212ebdcef0ffc7555133efaa9d1f73d019635ff27c"
+  },
+  "crystal-break/0/beam/Mesh": {
+    "key": "d8db7ff6ca95fab0",
+    "sha256": "dac68d73a789c8c171594a82497d5fad1324267c3ba2a4cfb58d54855af31882"
+  },
+  "crystal-break/0/beam/Material": {
+    "key": "54881f6a46f5d39a",
+    "sha256": "b447a193b3b6d464cc3926e58dc262bbd50542c001defd8882c77a46f66e0826"
+  },
+  "crystal-break/0/beam/Texture2D": {
+    "key": "1e33aac8cc5d754e",
+    "sha256": "3180bdc3e3006cbbef8a64a6bf595f72dc44b19d2d17e2113cce08f954704a85"
+  },
+  "crystal-break/0/beam/prefab": {
+    "key": "109545444270196a",
+    "sha256": "92e94700400d31574e6022212ebdcef0ffc7555133efaa9d1f73d019635ff27c"
+  },
+  "crystal-break/0/animation": {
+    "key": "84f8d5e9169da993",
+    "sha256": "ac1491f2a836de5a77e5c2c578142e7633739254db24a9a9a0615f86c2fbf543"
+  },
+  "crystal-ring0.png": {
+    "key": "ccc84f331e002038",
+    "sha256": "b78af1586d85c2075f37f05af0ff55077ce073210df8793c9898203c9aba2303",
+    "match": "visual"
+  },
+  "crystal-beam0.png": {
+    "key": "7f0bbc21cd0cfa8a",
+    "sha256": "b5fa345e8f0428229ac2111f7f64300f5bf91cbb2a71f17ecd7a1800ed2a8bc2",
+    "match": "visual"
+  },
+  "crystal-break/1/rig": {
+    "key": "f3284d66c11cc07d",
+    "sha256": "0b34a10f824463a11f8e0abb4fa8bf9f9e6d6f3056aca4c0643260f3e1bfc168"
+  },
+  "crystal-break/1/ground/Mesh": {
+    "key": "7aecbcc668d31f51",
+    "sha256": "96ae466bee1dea5283319abf3bd27f1e9b22a9e785d1a6c2454275856ec7f7cd"
+  },
+  "crystal-break/1/ground/Material": {
+    "key": "0f9c1bc37de44e48",
+    "sha256": "0738b17670823402f4fbb089fdc4d0ec3b30e89b838e5aec5940a52b41cae906"
+  },
+  "crystal-break/1/ground/Texture2D": {
+    "key": "9c256e804e01f72a",
+    "sha256": "a448294fa4acba7667d6397743dd4347d6e623d9008a7d86d9afd14e1b2e6540"
+  },
+  "crystal-break/1/ground/prefab": {
+    "key": "f3284d66c11cc07d",
+    "sha256": "0b34a10f824463a11f8e0abb4fa8bf9f9e6d6f3056aca4c0643260f3e1bfc168"
+  },
+  "crystal-break/1/ring/Mesh": {
+    "key": "715630fb034e5f92",
+    "sha256": "5b2ca408447c141920447023e5c9348715794e7762120b3f206332051de95935"
+  },
+  "crystal-break/1/ring/Material": {
+    "key": "2f2f2da49d29b5d4",
+    "sha256": "5bdea55839d775dc65d13962675c780f98b3c1ee2ea83285ef746bfcd6ae7873"
+  },
+  "crystal-break/1/ring/Texture2D": {
+    "key": "96b2b287c4acb665",
+    "sha256": "7d1e7417eece606b0f4d4c80735dfeff276f595bf19b49ce20c591833fdf7ff7"
+  },
+  "crystal-break/1/ring/prefab": {
+    "key": "f3284d66c11cc07d",
+    "sha256": "0b34a10f824463a11f8e0abb4fa8bf9f9e6d6f3056aca4c0643260f3e1bfc168"
+  },
+  "crystal-break/1/beam/Mesh": {
+    "key": "d8db7ff6ca95fab0",
+    "sha256": "dac68d73a789c8c171594a82497d5fad1324267c3ba2a4cfb58d54855af31882"
+  },
+  "crystal-break/1/beam/Material": {
+    "key": "c4ed756ed6d0cabf",
+    "sha256": "c02f9d78550f6119089a11bac683307ad4dc26539df7f038c9322944e9ff0318"
+  },
+  "crystal-break/1/beam/Texture2D": {
+    "key": "31b1b7ce4392a6c8",
+    "sha256": "4b468fea77c49d50029051cbf9834314185be7d5bc1d59d6e48bf69df4595c99"
+  },
+  "crystal-break/1/beam/prefab": {
+    "key": "f3284d66c11cc07d",
+    "sha256": "0b34a10f824463a11f8e0abb4fa8bf9f9e6d6f3056aca4c0643260f3e1bfc168"
+  },
+  "crystal-break/1/animation": {
+    "key": "c086595f92422e0a",
+    "sha256": "65ad272f6194260a651a8ceafa2920fb00caf8c062aaa7198021688c0a4c111a"
+  },
+  "crystal-ring1.png": {
+    "key": "e4c7a49ef687866c",
+    "sha256": "ea1a65e8169cfa684816ae9684024ef2d262705431f893c6cc49f8ef6459aabf",
+    "match": "visual"
+  },
+  "crystal-beam1.png": {
+    "key": "307f2989a27fd66e",
+    "sha256": "e8cea0e14f0a649330054d594b7ce33cc376fafbe9f4e7ebe28c098908deb0b0",
+    "match": "visual"
+  },
+  "crystal-impact.png": {
+    "key": "cd60dab2ff2519da",
+    "sha256": "10a44b22eb95f920ecd59ab576161042527e5bfb595c1eb103885ad9dfab0bc7",
+    "match": "visual"
+  },
+  "crystal-break/fragments/prefab": {
+    "key": "5bd1711129a9f5b7",
+    "sha256": "3e2a16a64716884e4cf95587bebbe9c19a2994d5296cdbc1793ccd4eaa9f26a8"
+  },
+  "crystal-break/fragments/Material": {
+    "key": "3be18f4b89d3c0d7",
+    "sha256": "72f4e81f4b3008e3687f99e17afa73dfc1751582737c8eeb7ca23f0ba593fe1f"
+  },
+  "crystal-break/fragments/Texture2D": {
+    "key": "3990e4064b90f9a2",
+    "sha256": "fe4e19d4a276518dedd63a28ccd76b0613f01422451bde1c4b596abe86f7adbb"
+  },
+  "crystal-fragments.png": {
+    "key": "2eb85c61fc915038",
+    "sha256": "5d8b69a9b679e9d188f6dba390d406f5c73724ff97cd11c7d54a953b2348c8fa",
+    "match": "visual"
+  },
+  "crystal-break/glow/Material": {
+    "key": "e3034d76d199c099",
+    "sha256": "a58a1a8369ea6c3def200cc644e78e8b2d98a02c942170529981dd905c08bf3b"
+  },
+  "crystal-break/glow/Texture2D": {
+    "key": "12c3c9e3c0157b22",
+    "sha256": "df6ee7204a84ac49e072e6055889277546b3387fd58c1761eca1fb6e7f20326d"
+  },
+  "crystal-glow.png": {
+    "key": "1a83443988a1dc4e",
+    "sha256": "d82ef385d432f9d37673c157b79442dda9d304d18133706e2194c8b91b6adb06",
+    "match": "visual"
   }
 }

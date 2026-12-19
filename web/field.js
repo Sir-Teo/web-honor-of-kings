@@ -1,4 +1,5 @@
 import {insideFountain} from './fountain.js'
+import {crystalBreak,crystalStart} from './crystal-break.js'
 import {fountains,fountainRadius} from './assets/terrain/fountain.js'
 import {pickupValue} from './roaming.js'
 import {laneCoins} from './lane-coins.js'
@@ -113,7 +114,7 @@ async function prop(key,skin=key){
   return new T.Mesh(g,new T.MeshBasicMaterial({map,side:T.DoubleSide}))
 }
 
-export const crystalStart=4.05
+export {crystalStart}
 
 export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   let shopObserver
@@ -212,7 +213,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       return body
     }}
   }
-  let disposed=false
+  let disposed=false,drawBreak
   async function prepareActor(u,lineup){
     const id=u.buff||u.hero.id
     const body=await loadBody(id,!!renderer&&quality==='high')
@@ -332,15 +333,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       rangedEffects(scene,game,camera).then(draw=>drawRanged=draw),
       lightningEffects(scene,game).then(draw=>drawLightning=draw).catch(console.warn),
       laneShots(scene,game).then(draw=>drawLaneShots=draw),
-      tex('luban-glow').then(map=>{
-        const flare=new T.Mesh(new T.PlaneGeometry(),new T.MeshBasicMaterial({
-          map,transparent:true,blending:T.AdditiveBlending,depthWrite:false,depthTest:false
-        }))
-        flare.visible=false
-        flare.renderOrder=100
-        props.flare=flare
-        scene.add(flare)
-      }),
+      !reduced.matches&&crystalBreak(scene,tex).then(draw=>drawBreak=draw).catch(console.warn),
       active.some(h=>h.id===110)&&garudaEffects(scene,game).then(draw=>drawGaruda=draw),
       active.some(h=>h.id===169)&&bowEffects(scene,game).then(draw=>drawBow=draw),
       active.some(h=>h.id===174)&&yuEffects(scene,game).then(draw=>drawYu=draw),
@@ -898,16 +891,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     if(renderer){
       camera.position.set(cx,80*aspect,cy+80*tilt)
       camera.lookAt(cx,0,cy)
-      if(ending!=null){
-        const base=game.bases[1-game.winner],flare=props.flare
-        const age=ending-.95
-        flare.visible=age<.65
-        flare.position.set(base.x,2,base.y)
-        flare.quaternion.copy(camera.quaternion)
-        flare.material.color.set(colors[base.team])
-        flare.material.opacity=age<0?(1+age/.95)**3:(1-age/.65)**2
-        flare.scale.setScalar(age<0?8+4*age:16+15*age)
-      }
+      if(ending!=null)drawBreak?.(game.bases[1-game.winner],camera,ending)
       lighting?.follow(cx,cy)
     }
     const visible=u=>Math.abs(u.x-cx)<w/2/s+6&&Math.abs(u.y-cy)<h/2/s/aspect+9

@@ -4,6 +4,7 @@ from river_parts import export_river_parts
 from defense_flashes import export_defense_flashes
 from target_rings import export_target_rings
 from spawn import export_spawn
+from crystal_break import export_crystal_break
 from level_up import export_level_up
 from settings_art import export_settings
 from lobby import export_lobby
@@ -167,6 +168,7 @@ def export_field():
     export_combat_text()
     export_recall()
     export_spawn()
+    export_crystal_break()
     export_level_up()
     export_settings()
     export_lobby()
