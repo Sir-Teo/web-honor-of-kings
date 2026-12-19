@@ -1140,6 +1140,8 @@ export class Match{
     }
     const scaling=u.hero.role==='Mage'?u.atk-(u.bonus?.attack||0)+(u.magic||0)*.3:u.atk
     const power=(scaling+u.level*13)*(1+.09*(u.ranks[i]-1))
+    const castLife=u.life
+    const burnPower=id===142?10+(u.level-1)*10/14+.02*(u.magic||0):0
     const hit=(e,m,stun,slow,pure=false,damage=power*m,magic=false,secondary=false)=>{
       if(buildings(e)||e.invulnerable>this.time)return
       if(blockSkill(this,e))return
@@ -1150,11 +1152,13 @@ export class Match{
       if(slow&&!(e.indomitable>this.time))e.slow=Math.max(e.slow,this.time+slow*controlDuration(e,this.time))
       if(id===142){
         const stacks=e.burningUntil>this.time?e.burning:0
-        damage+=stacks*(10+(u.level-1)*10/14+.02*(u.magic||0))
+        damage+=stacks*burnPower
         e.burning=Math.min(10,stacks+1)
         e.burningUntil=this.time+3
-        u.blaze=u.blazeUntil>this.time?Math.min(10,u.blaze+1):1
-        u.blazeUntil=this.time+3
+        if(u.life===castLife&&u.hp){
+          u.blaze=u.blazeUntil>this.time?Math.min(10,u.blaze+1):1
+          u.blazeUntil=this.time+3
+        }
       }
       if((id===152||id===112)&&!i)e.revealed=Math.max(e.revealed||0,this.time+2)
       if(damage>0){

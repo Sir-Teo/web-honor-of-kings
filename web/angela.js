@@ -42,7 +42,13 @@ export function castAngela(g,u,i,{start,v,aim,range,shift,hit,shield}){
 }
 
 function sweep(g,p,dt){
-  if(p.life!==p.u.life)return false
+  // The five balls leave at different times. Defeat cancels the remaining
+  // windups, while a released ball and its ground effect finish unaided.
+  if(!p.launched){
+    if(p.life!==p.u.life)return false
+    if(g.time<p.release)return true
+    p.launched=true
+  }
   if(g.time<=p.release)return true
   const step=Math.min(p.left,(p.slow?cinderSpeed:fireSpeed)*Math.min(dt,g.time-p.release))
   const along=e=>(e.x-p.x)*p.v.x+(e.y-p.y)*p.v.y
@@ -73,7 +79,6 @@ export function advanceFire(g,dt){
   if(g.fireballs.length)g.fireballs=g.fireballs.filter(p=>sweep(g,p,dt))
   if(!g.cinders.length)return
   g.cinders=g.cinders.filter(c=>{
-    if(c.life!==c.u.life)return false
     while(c.ticks<6&&g.time+1e-8>=c.start+c.ticks*.5){
       for(const e of g.enemies(c.u,3,c)){
         const stun=!c.ticks&&e===c.first?1:0

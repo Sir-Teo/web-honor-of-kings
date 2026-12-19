@@ -383,3 +383,81 @@ test('Whirlwind switches from warning to vortex on launch and cancels on death d
     }
   }
 })
+
+test('Angela loses unreleased fireballs at defeat, including the last pair of a staggered cast',()=>{
+  for(const [delay,count] of [[.1,0],[.14,1],[.18,3],[.21,5]]){
+    const {g,p,e}=duel(142)
+    g.bot=g.defend=()=>{};g.wave=Infinity
+    g.cast(p,0,{x:1,y:0})
+    g.tick(delay)
+    g.hurt(e,p,1e6,false,true)
+    g.tick(.45)
+    assert.equal(g.fireballs.length,0)
+    assert.equal(e.burning||0,count)
+    assert.equal(p.hp,0)
+    assert.equal(p.blazeUntil,0)
+  }
+})
+
+test('a flying Chaos Cinders can stun after defeat and all six pulses use cast-time Burning damage',()=>{
+  const {g,p,e}=duel(142)
+  g.bot=g.defend=()=>{};g.wave=Infinity
+  Object.assign(p,{level:1,magic:0,vamp:.5})
+  p.ranks[1]=1
+  Object.assign(e,{hp:9000,max:9000,stun:0,baseDefense:{resist:0}})
+  g.cast(p,1,{x:1,y:0})
+  g.tick(.2)
+  assert.equal(g.cinders.length,0)
+  g.hurt(e,p,1e6,false,true)
+  p.magic=900
+  g.tick(.25)
+  assert.equal(g.cinders.length,1)
+  assert.equal(e.stun,g.time+1)
+  assert.equal(e.burning,1)
+  for(let i=0;i<5;i++)g.tick(.5)
+  assert.equal(e.burning,6)
+  assert.equal(e.cinderSlow,g.time+1.5)
+  assert.equal(p.damage,6*125+15*10)
+  assert.equal(p.hp,0)
+  assert.equal(p.blazeUntil,0)
+  g.tick(.51)
+  assert.equal(g.cinders.length,0)
+})
+
+test('a lingering vortex can trade kills but a defeated Angela cannot keep channeling',()=>{
+  const {g,p,e}=duel(142)
+  g.bot=g.defend=()=>{};g.wave=Infinity
+  g.cast(p,1,{x:1,y:0})
+  g.tick(.5)
+  assert.equal(g.cinders[0].ticks,1)
+  g.cast(p,2,{x:1,y:0})
+  assert.ok(p.beam>g.time)
+  g.hurt(e,p,1e6,false,true)
+  e.xp=0
+  e.hp=10
+  g.tick(.3)
+  assert.equal(e.hp,10)
+  g.tick(.21)
+  assert.deepEqual(g.score,[1,1])
+  assert.equal(g.combatLog.at(-1).killer,p.hero)
+  assert.equal(p.kills,1)
+  assert.equal(p.hp,0)
+  assert.equal(p.blazeUntil,0)
+})
+
+test('a pre-revival vortex still affects new entrants without giving the new life a speed buff',()=>{
+  const {g,p,e}=duel(142)
+  g.bot=g.defend=()=>{};g.wave=Infinity
+  g.cast(p,1,{x:1,y:0})
+  g.tick(.5)
+  g.hurt(e,p,1e6,false,true)
+  const newcomer=g.heroes[6]
+  Object.assign(newcomer,{x:e.x,y:e.y})
+  g.respawn(p)
+  g.tick(.5)
+  assert.equal(newcomer.burning,1)
+  assert.ok(newcomer.cinderSlow>g.time)
+  assert.equal(newcomer.stun,0)
+  assert.ok(p.hp)
+  assert.equal(p.blazeUntil,0)
+})
