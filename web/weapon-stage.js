@@ -1,0 +1,204 @@
+import * as T from './lib/three.module.min.js'
+import {effectPool} from './effect-pool.js'
+import {slamPools} from './lian-po-effects.js'
+import {spearPools} from './spear-effects.js'
+import {burstAngle} from './aim.js'
+import {contacts} from './lian-po.js'
+import {formationInterval,formationPulses} from './garuda.js'
+
+// The viewer uses the same recast windows as the battle simulation.
+export function previewRecast(id,age){
+  if(id===538&&age>=0&&age<4)return {clip:age<.85?'Spell3_3':'Spell3_2',spin:age<.85}
+  if(id===110&&age>=.35&&age<5)return {clip:'Spell3_4',arrows:89-Math.floor(age*18)}
+}
+
+export function weaponDuration(id,slot,remaining){
+  if(slot!==2||!remaining)return
+  if(id===110)return [0,2,2,.57,.43][remaining]
+  if(id===538)return .85
+}
+
+const ramp=x=>Math.max(0,Math.min(1,x))
+const fade=(t,end)=>ramp(t*13)*ramp((end-t)*7)
+const add={blending:T.AdditiveBlending}
+async function sprites(body,sheet,entries){
+  const loader=new T.TextureLoader()
+  const [models,...textures]=await Promise.all([
+    sheet&&fetch('assets/'+sheet+'.json').then(r=>r.json()),
+    ...entries.map(([,name])=>loader.loadAsync('assets/'+name+'.png'))
+  ])
+  const plane=new T.PlaneGeometry()
+  const quad={position:plane.attributes.position.array,uv:plane.attributes.uv.array,index:Array.from(plane.index.array)}
+  const pools={}
+  entries.forEach(([key,name,grid],i)=>{
+    const map=textures[i],mesh=models?.[key]
+    if(mesh){
+      map.wrapS=map.wrapT=T.RepeatWrapping
+      pools[key]=effectPool(body,mesh,map,{})
+    }else if(grid){
+      for(const frame of grid.frames){
+        const part=map.clone(),n=grid.side
+        part.repeat.setScalar(1/n)
+        part.offset.set(frame%n/n,1-(Math.floor(frame/n)+1)/n)
+        pools[key+frame]=effectPool(body,{...quad,name},part,grid.additive?add:{})
+      }
+    }else pools[key]=effectPool(body,{...quad,name},map,add)
+  })
+  return pools
+}
+
+export const weaponPools={
+  105:slamPools,538:spearPools,
+  117:b=>sprites(b,null,[['impact','hammer-impact'],['rock','hammer-rocks',{side:2,frames:[0,1,2,3]}]]),
+  112:b=>sprites(b,'luban-projectiles',[['grenade','luban-grenade'],['air','luban-air'],['glow','luban-glow'],
+    ['rocket','volley',{side:4,frames:[6,7,8,9,10],additive:true}]]),
+  537:b=>sprites(b,null,[['ringFx','thunder-ring'],['flash','thunder-flash'],['core','thunder-core']]),
+  110:b=>sprites(b,'feathers',[['dart','feathers'],['blades','feathers'],['release','feather-ring']])
+}
+
+export function weaponFraming(id,slot,t,aspect,remaining){
+  if(slot==null)return
+  const fit=(width,max,offset=1)=>{
+    const zoom=Math.min(aspect/width,max)
+    return {zoom,rise:offset*(1/zoom-1)}
+  }
+  if(id===105){
+    if(slot!==2)return fit(.99,.8,.44)
+    const first=ramp(t*4)*ramp((.94-t)*4)
+    const last=ramp((t-1.68)*4.5)*ramp((2.87-t)*3.1)
+    const span=1.36+first*.94+last*1.59
+    return {zoom:1/Math.max(span,1.12/aspect),rise:1.55*first+2.48*last}
+  }
+  if(id===538)return fit(slot===0?1.4:slot===1?1.54:remaining?1.28:2,slot===1?.74:.58,.49)
+  if(id===110)return fit(1.63,slot===2&&remaining===0?.65:.78,1.35)
+  if(id===112)return fit(1.12,slot===1?.74:.91,1.27)
+  if(id===117)return fit([.96,1.08,1.55][slot],.85,.92)
+  return fit(.92,.87,1.2)
+}
+
+function slam(place,slot,t){
+  if(slot===0){
+    if(t>.72)return
+    const k=fade(t,.72)
+    place('ram',0,.93,.85,1,k,0).scale.set(1.04,.93,.55)
+    place('trail',0,.08,0,1,k,-1.33,Math.PI/2).scale.set(29,19,1)
+    return
+  }
+  if(slot===1&&t<1){
+    place('pull',0,.09,0,3.3-1.75*t,.96,-1.37,-6*t)
+    place('magma',0,.12,0,2.85,.45+.28*t,-1.37,3*t)
+    return
+  }
+  const start=slot===1?1:contacts.findLast(at=>at<=t)
+  if(start==null)return
+  const age=t-start
+  if(age>.39)return
+  const k=1-age/.39,size=.46+Math.sqrt(age)*1.7
+  place('ground',0,.07,.22,.82,k)
+  place('ring',0,.12,.22,size,k,-1.35,age*3)
+  if(slot===1||start===contacts[2])place('finish',0,.24,.22,2*size,k,-1.36,age*4)
+}
+
+function spear(place,slot,t,remaining,recast){
+  if(slot===0){
+    const a=t<.4?t:t-.4
+    if(a<.44)place('cut',0,.94,.67,1,fade(a,.44),-1.41,-Math.PI/2+a-.22).scale.set(.44,.34,1.3)
+  }else if(slot===1){
+    const k=remaining?fade(t,.7):fade(t,.49)
+    if(k)place('rush',0,.22,remaining?0:t*2,.32,k,-1.45,-Math.PI/2).scale.z=.55
+  }else if(recast?.spin){
+    if(t<.48)place('spin',0,1,0,.45,fade(t,.48),-1.42,t*13)
+    if(t<3)place('burn',0,.12,0,2.46,fade(t,3),-1.36,t*3)
+  }else if(remaining){
+    const x=ramp(t/.64)
+    if(t<1.12)place('rush',0,.31,1-Math.abs(2*x-1),.37,fade(t,1.12),-1.3,t<.64?-Math.PI/2:Math.PI/2)
+    if(t>.42&&t<1.84)place('spin',0,.83,.75,.35,fade(t-.42,1.42),-1.39,t*11)
+  }else{
+    if(t<.58)place('cut',0,1,.6,1,fade(t,.58),-1.41,-Math.PI/2).scale.set(.57,.37,1.4)
+    if(t>.16)place('burn',0,.15,.61,2.44,fade(t-.16,2.05),-1.32,t*2)
+  }
+}
+
+function hammer(place,slot,t){
+  const age=t-(slot===1?21/30:0),spin=slot===2
+  if(age<0){
+    place('impact',0,.08,.82,2.3,.62+age*.55,-1.32)
+    return
+  }
+  const k=fade(age,spin?3.2:.48)
+  if(!k)return
+  place('impact',0,.16,spin?0:.82,spin?3.2:1+age*5,k,-1.31)
+  for(let i=0;i<12;i++){
+    const a=spin?t*5*Math.PI-i*.17:i*2.4
+    const r=spin?1.04+i*.055:.3+age*2.4
+    const y=spin?1.26-i*.074:age*(.48-age)*(8+i%4*3)
+    place('rock'+i%4,Math.sin(a)*r,.14+y,Math.cos(a)*r+(spin?0:.82),.22-i*.007,k,0).rotateZ(a+t*6)
+  }
+}
+
+function volley(place,slot,t){
+  if(slot===1){
+    if(t<.14||t>.79)return
+    const p=(t-.14)/.65
+    const jet=place('rocket'+(6+Math.floor(t*24)%5),0,1.02,.44+1.79*p,1,fade(p,1),-1.4,Math.PI/2)
+    jet.scale.set(1.77,.78,1)
+    return
+  }
+  const air=slot===2
+  if(air&&t>=14)return
+  const p=(air?t%1:t-.16)/(air?.45:.3)
+  if(p<0||p>1.65)return
+  const x=air?.71*Math.sin(Math.floor(t)*2.4+.9):0
+  if(p<=1){
+    const y=air?1.91*(1-p*p):.84*(1-p)+3.6*p*(1-p)
+    place(air?'air':'grenade',x,y+.22,.37+.73*p,air?1.4:.94,1,air?0:p*6)
+    place('glow',x,y+.26,.37+.73*p,.94,.77,0)
+  }else place('glow',x,.19,1.1,2.6*p,1-(p-1)/.65,-1.3)
+}
+
+function lightning(place,slot,t){
+  if(slot===0){
+    if(t<.53)place('flash',0,1,.29,2.2,fade(t,.53),0,t*4)
+    if(t<2.5)place('ringFx',0,.27,0,2.23,fade(t,2.5),-1.26).rotateZ(t*5)
+  }else if(slot===1){
+    const age=t-.12
+    if(age>=0&&age<.6)place('core',0,1.14,.72+age*3,.85,1,0).rotateZ(t*6)
+    if(age>.58&&age<.96)place('ringFx',0,1,2.28,2.56,fade(age-.58,.38),0)
+  }else if(t<1.5){
+    const n=Math.floor(t/.3),p=(t%.3)/.3
+    const x=.9*Math.cos(n*2.4)
+    place('flash',x,1,.51,2.1,1-p,0).rotateZ(Math.PI/2)
+    place('core',x,.34,.51,1.12,1-p,0)
+  }else if(t<2.12){
+    const p=(t-1.5)/.62
+    place('flash',0,1,.25,2.7,fade(p,1),0)
+    place('ringFx',0,.12,0,2.62,1-p,-1.38)
+  }
+}
+
+function feathers(place,slot,t,remaining,recast){
+  if(!slot){
+    if(t>=formationInterval*formationPulses)return
+    for(let i=0;i<10;i++){
+      const phase=t/formationInterval+i*.035,angle=i*2.4+Math.floor(phase),r=1.42*Math.sqrt(i/10)
+      place('dart',r*Math.cos(angle),2.92*(1-(phase%1)**2),r*Math.sin(angle),.39,1,Math.PI/2,angle)
+    }
+  }else if(slot===1){
+    if(t<3)place('blades',0,.28,0,.83*fade(t,3),1,-1.4,t*4)
+  }else if(recast){
+    if(t>=.6)return
+    const k=fade(t,.6)
+    place('release',0,1.47,0,3.1,k,-1.38)
+    for(let i=0;i<recast.arrows;i++){
+      const angle=burstAngle(i,recast.arrows),r=.44+t*3.24
+      place('dart',r*Math.cos(angle),1.46,r*Math.sin(angle),.34,k,0,Math.PI/2-angle)
+    }
+  }else if(t<5.42){
+    for(let j=Math.max(0,Math.ceil((t-.42)*18));j<=Math.min(89,Math.floor(t*18));j++){
+      const p=(t-j/18)/.42,offset=((j*7)%15-7)*.095
+      place('dart',offset,1.4-p*.34,.43+2.7*p,.49,fade(p,1),.1,offset*.3)
+    }
+  }
+}
+
+export const weaponStages={105:slam,538:spear,117:hammer,112:volley,537:lightning,110:feathers}

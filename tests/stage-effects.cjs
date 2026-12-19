@@ -24,7 +24,7 @@ async function main(){
             if(model.getObjectByName('Burning Sun Arrow')?.visible)visible.push('Burning Sun Arrow')
             const double=model.getObjectByName('Furious Advance double')?.visible
             const blade=model.children.find(m=>m.name==='Vortex Brand'&&m.visible)
-            window.stageState={id:pick.id,slot:preview?skillSlot:null,visible,t,double,
+            window.stageState={recast:recast?.clip,id:pick.id,slot:preview?skillSlot:null,visible,t,double,
               armored:model.suit?.visible,suitBlade:!!blade&&blade.material.map===model.suit.material.map,
               fade:model.fadeOpacity,split:model.getObjectByName('Split double')?.visible}
             window.bounds=()=>{
@@ -39,11 +39,19 @@ async function main(){
               return [Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)]
             }
           }`)
-        await route.fulfill({response,body})
+        await route.fulfill({response,body:body
+          .replace('(performance.now()-skillStart)/1000','window.recastAge??(performance.now()-skillStart)/1000')
+          .replace('(now-skillStart)/1000,recast','window.effectAge??(now-skillStart)/1000,recast')})
       })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       for(const [name,id,frames] of [
+        ['Lian Po',105,[[.42,'nengliangzhao_van_02'],[.49,'zeze_van_Plane001'],[2.74,'xuan_van_03_2']]],
+        ['Ying',538,[[.26,'Knife_van_01b'],[.39,'ZhangFei_sea_15'],[.22,'ZhangFei_sea_15']]],
+        ['Garuda',110,[[.52,'110_jialouluo_spell01_yu4_Mid'],[.63,'110_jialouluo_spell01_yu_Mid'],[.67,'110_jialouluo_spell01_yu4_Mid']]],
+        ['Devara',537,[[.27,'thunder-flash'],[.45,'thunder-core'],[.86,'thunder-flash']]],
+        ['Wuyan',117,[[.23,'hammer-rocks'],[.88,'hammer-impact'],[1.24,'hammer-rocks']]],
+        ['Luban No.7',112,[[.32,'gongshuban_a_0001'],[.51,'volley'],[.26,'paodan_a_0001']]],
         ['Arthur',166,[[.34,'Chongjibo_xjj_02'],[.71,'yasedun_van_CPhgz_lwg_01'],[.69,'yase_Cylinder_CPhgz_wzj_001_globle']]],
         ['Gao Changgong',153,[[.28,'daoguang_wjf_lanlingwang_02'],[.49,'bishou_lanlingwang_wjf_01'],[.26,'ms_CPgt_wlt_099']]],
         ['Kaizer',193,[[.55,'Vortex Brand'],[.48,'Mokai_a_0001'],[.85,'yuanhuan_cpmj_3g_007']]],
@@ -81,6 +89,20 @@ async function main(){
             await p.evaluate(()=>window.sample=.52)
             await p.waitForFunction(()=>stageState.t===.52&&!stageState.double)
           }
+        }
+        if(id===538||id===110){
+          await p.evaluate(id=>{
+            window.recastAge=id===538?.5:1
+            window.sample=window.effectAge=.28
+          },id)
+          if(hasTouch)await press('.skills button:nth-child(3)')
+          else await p.keyboard.press('r')
+          await p.waitForFunction(id=>stageState.recast===(id===538?'Spell3_3':'Spell3_4')&&stageState.visible.length,id)
+          const names=await p.evaluate(()=>stageState.visible)
+          if(id===110)assert.equal(names.filter(n=>n==='110_jialouluo_spell01_yu4_Mid').length,71)
+          else assert.ok(names.includes('Knife_van_01'),names.join())
+          if(process.env.CAPTURE)await p.screenshot({path:'.work/recast-'+width+'-'+id+'.jpg'})
+          await p.evaluate(()=>{delete window.recastAge;delete window.effectAge})
         }
         if(id===166){
           await p.evaluate(()=>window.sample=4.2)
@@ -121,7 +143,7 @@ async function main(){
         await p.waitForFunction(()=>stageState.slot==null&&!stageState.visible.length)
       }
       assert.deepEqual(errors,[])
-      console.log(width,height,'All forty-five skill effects, framing and passive reset passed')
+      console.log(width,height,'All sixty-three skill effects, framing and passive reset passed')
       await p.close()
     }
   }finally{await browser.close()}

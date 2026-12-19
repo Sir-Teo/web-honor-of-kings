@@ -1,3 +1,4 @@
+import {previewRecast,weaponDuration} from './weapon-stage.js'
 import {beamSegment} from './ranged-stage.js'
 import {stageEffects,stageFraming} from './stage-effects.js'
 import {yingFraming} from './ying-motion.js'
@@ -170,7 +171,7 @@ function draft(library=false){
   const observer=new ResizeObserver(resize)
   observer.observe(stage)
   let press,combo=0,request=0
-  let skillSlot=null,legacyPreview=false
+  let recast,skillStart=0,skillSlot=null,legacyPreview=false
   const formActive=id=>pick.id===id&&performance.now()>=armorAt&&performance.now()<armorAt+8000
   async function previewAttack(){
     if(!renderer)return
@@ -204,7 +205,7 @@ function draft(library=false){
     let progress=0
     while(preview){
       const length=(preview.rows.length-1)/preview.rate
-      const duration=beamSegment(pick.id,skillSlot,followUps?.length)?.duration??length
+      const duration=beamSegment(pick.id,skillSlot,followUps?.length)?.duration??weaponDuration(pick.id,skillSlot,followUps?.length)??length
       if(t<duration){
         progress=t/duration
         t=progress*length
@@ -253,8 +254,8 @@ function draft(library=false){
     }
     if(pick.id===153)fadeBody(model,1-.64*Math.max(0,Math.min(1,(now-shadowAt)/1500,(4300+shadowAt-now)/500)))
     // Area effects can outlast the casting pose.
-    const lingering=pick.id===166||pick.id===118||pick.id===106||skillSlot===1&&(pick.id===142||pick.id===152)
-    model.showSkill?.(preview||lingering?skillSlot:null,t,aspect,followUps?.length,camera,progress)
+    const lingering=pick.id===538&&recast?.spin||[166,118,106,110,537].includes(pick.id)||skillSlot===1&&(pick.id===142||pick.id===152)||pick.id===112&&skillSlot===2
+    model.showSkill?.(preview||lingering?skillSlot:null,t,aspect,followUps?.length,camera,progress,(now-skillStart)/1000,recast)
     renderer.render(scene,camera)
   })
   function showSpell(badge,key){
@@ -318,13 +319,14 @@ function draft(library=false){
       }
       sound(skillAudio(h.id)?h.id+'-'+i:'select')
       const suit=i<2&&formActive(193),legacy=i<2&&formActive(537)
-      const sequence=previewClips(h,i,suit)
+      const again=i===2&&skillSlot===2&&!recast&&previewRecast(h.id,(performance.now()-skillStart)/1000)
+      const sequence=again?[again.clip]:previewClips(h,i,suit)
       const [clip,...follow]=await Promise.all(sequence.map(a=>motion(legacy?'legacy':h.id,a)))
       if(job===request&&token===revision&&b.getAttribute('aria-pressed')==='true'){
         followUps=follow.length?follow:null
-        skillSlot=i;preview=clip;played=performance.now()
+        recast=again;skillSlot=i;preview=clip;skillStart=played=performance.now()
         legacyPreview=legacy
-        if(!suit&&!legacy)armorAt=i!==2?Infinity:h.id===193?played+1000:h.id===537?played+1500:h.id===110?played+430:Infinity
+        if(!suit&&!legacy)armorAt=again?Infinity:i!==2?Infinity:h.id===193?played+1000:h.id===537?played+1500:h.id===110?played+430:Infinity
       }
     })
     releaseHero()

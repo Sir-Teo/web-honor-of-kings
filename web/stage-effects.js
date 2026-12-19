@@ -1,3 +1,4 @@
+import {weaponFraming,weaponPools,weaponStages} from './weapon-stage.js'
 import {fighterPools,fighterFraming,fighterStage} from './fighter-stage.js'
 import {rangedPools,rangedStage,rangedFraming} from './ranged-stage.js'
 import {meleeFraming,meleeStage} from './melee-stage.js'
@@ -14,12 +15,13 @@ import {mechPools} from './mech-effects.js'
 import {yuPools} from './yu-effects.js'
 
 const melee={123:halberdPools,129:dianPools,167:wukongPools}
-const loaders={...fighterPools,...melee,...rangedPools,106:body=>qiaoPools(body,true),118:timePools,184:songPools,109:dajiPools,114:mechPools,174:yuPools}
+const loaders={...weaponPools,...fighterPools,...melee,...rangedPools,106:body=>qiaoPools(body,true),118:timePools,184:songPools,109:dajiPools,114:mechPools,174:yuPools}
 const ramp=x=>Math.max(0,Math.min(1,x))
 const fade=(t,end)=>ramp(t*8)*ramp((end-t)*6)
 
 // Keep the floor in frame as the jump rises or the mech extends its arms.
 export function stageFraming(id,slot,t,aspect,pull,remaining){
+  if(weaponPools[id])return weaponFraming(id,slot,t,aspect,remaining)
   if(fighterPools[id])return fighterFraming(id,slot,t,aspect)
   if(rangedPools[id])return rangedFraming(id,slot,aspect)
   if(melee[id])return meleeFraming(id,slot,t,aspect,remaining)
@@ -225,12 +227,13 @@ export async function stageEffects(body,id){
   const ranged=rangedPools[id]&&rangedStage(body,id,assets,place)
   const fighter=fighterPools[id]&&await fighterStage(body,id,place)
   const strike=melee[id]&&await meleeStage(body,id,place)
-  return (slot,t,aspect,leftClips,camera,progress)=>{
+  return (slot,t,aspect,leftClips,camera,progress,elapsed=t,recast)=>{
     if(fan)fan(slot===0?t:-1,aspect)
     if(ranged)ranged(slot,t,leftClips,aspect,progress)
     if(fighter)fighter(slot,t,leftClips,aspect)
     if(strike)strike(slot,t,leftClips)
     if(slot!=null&&t>=0){
+      weaponStages[id]?.(place,slot,id===110?elapsed:t,leftClips,recast)
       const span=Math.min(1,aspect)
       if(id===118)clock(slot,t,span)
       if(id===184)song(slot,t,span)

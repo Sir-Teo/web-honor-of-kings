@@ -87,7 +87,7 @@ Select a hero and click a skill to preview its animation. Drag the model to turn
 
 In Heroes or Hero Selection, tap the skill name or press **D** to see its ranks. Switch skills with the icons, arrow keys or Q/E/R/P. Gao Changgong also has T for Shadow. Each row uses the level in your saved skill order. **Edit skill order** opens the active loadout’s plan. **Use order** saves the change and refreshes the table. Toggle Arcana to compare your current page with base stats without changing your loadout. The table shows a primary effect before defenses, equipment and temporary buffs. The pause menu uses live stats. Run `node tests/skill-preview.cjs` for mouse and touch coverage.
 
-In Hero Selection or Heroes, tap an ability or press **Q**, **E** or **R**. Select the passive to stop playback. The viewer reuses APK battle meshes and textures, tracks the caster’s hands and weapons, and adjusts the camera for jumps and spins. Paths and timing are estimates for a smaller stage without enemy targets.
+All 21 heroes have previews for their three active skills. In Hero Selection or Heroes, tap an ability or press **Q**, **E** or **R**. Select the passive to stop playback. The viewer reuses APK battle meshes and textures, tracks the caster’s hands and weapons, and adjusts the camera for jumps and spins. Paths and timing are estimates for a smaller stage without enemy targets.
 
 | Hero | What to look for in the preview |
 | --- | --- |
@@ -106,6 +106,14 @@ In Hero Selection or Heroes, tap an ability or press **Q**, **E** or **R**. Sele
 | Wang Zhaojun | The prison forms after 0.85 seconds. Ice falls every half second for five seconds during the storm. |
 | Daji | Heartbreaker releases five hearts. |
 | Consort Yu | The camera rises to follow Vaulting Shot. |
+| Ying | Tap Starburn or press R again during the dash to spin. After the return, the second cast sweeps forward. |
+| Lian Po | Tremor Slam’s three impacts follow the gauntlets. |
+| Garuda | Tap Wings of Judgment or press R again between 0.35 and 5 seconds to scatter the remaining arrows. |
+| Devara | Millennium Echo changes his form after 1.5 seconds. Try the first two skills again while transformed. |
+| Wuyan | Rock fragments follow the hammer swings. |
+| Luban No.7 | Watch the grenade arc and the shells fall during Air Support. The rocket uses the volley texture. |
+
+Run `node tests/stage-effects.cjs` to check all 63 previews, both recast controls and passive resets in desktop, portrait and landscape Chrome layouts.
 
 On desktop, scroll the portrait row with the wheel or use the left and right arrow keys to choose a hero. Q, E and R preview active skills. Click or tap the model, or press Space, to preview basic attacks. Drag to rotate. The draft, hero library and battlefield now include eleven more APK attack clips for eight heroes, including Kaizer’s armored fourth attack. Luban reserves his third track for Suppressive Fire. Run `node tests/attack-preview.cjs` for mouse, keyboard and touch checks. Choose P for the passive in either the library or the draft. Angela, Hou Yi, Lian Po, Ying, Garuda and Devara have passive icons in the current APK export. The rest use a P label. Enter confirms a keyboard selection.
 
