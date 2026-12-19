@@ -1,3 +1,4 @@
+import {dragonDamage,tempestBonus,frostbiteDamage} from './item-effects.js'
 import {hasWeaponEffects,weaponDamage} from './weapons.js'
 import {fearless} from './defense-items.js'
 import {boltPower} from './traits.js'
@@ -45,6 +46,7 @@ export function adjustedDamage(g,u,v,damage){
   const t=g.time
   if(u.jungle&&v.kind==='minion'&&t<600)damage*=.75
   if(u.weapons?.has(1138)&&v.hp<v.max*.5)damage*=1.3
+  damage*=1+tempestBonus(u,t)
   damage*=1+fearless(u,t)
   if(u.enlightenment)damage*=1+u.enlightenment
   if(v.enlightenment)damage*=1-v.enlightenment
@@ -65,9 +67,10 @@ export function lastHitDamage(g,v){
   if(!u.hp||!v.hp||v.team===u.team||v.kind!=='minion'||v.invulnerable>t||g.winner!==null)return 0
   const pure=id===123&&u.enchant>t
   const hit=power=>(pure?power:adjustedDamage(g,u,v,power))+frozenBonus(u,v,t)
-  if(!hasWeaponEffects(u))return prediction(g,v,u,t,id,hit)
+  const extra=dragonDamage(u,v,t)+frostbiteDamage(u,t)
+  if(!hasWeaponEffects(u)&&!extra)return prediction(g,v,u,t,id,hit)
   const {physical,magic}=weaponDamage(u,v,t)
-  return prediction(g,v,u,t,id,hit)+adjustedDamage(g,u,v,physical+magic)
+  return prediction(g,v,u,t,id,hit)+adjustedDamage(g,u,v,physical+magic+extra)
 }
 function prediction(g,v,u,t,id,hit){
   if(id===538){

@@ -426,7 +426,8 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
           m.blades[1].updateFlight(b,t,show&&b.armored)
         }
         if(m.fan)m.fan.updateFlight(u.fan,t,u.fan?.x!=null&&visible(u.fan)&&inSight(game,u.fan,player.team))
-        if(u.hero?.id===153)fadeBody(m,u.hiddenUntil>t?.36:u.fade>t?.36+.64*(u.fade-t)/1.5:1)
+        if(u.hero?.id===153||u.traceUntil>t||m.wasTracing)fadeBody(m,u.traceUntil>t||u.hiddenUntil>t?.36:u.fade>t?.36+.64*(u.fade-t)/1.5:1)
+        m.wasTracing=u.traceUntil>t
         if(m.double){
           const d=u.double,clone=m.double
           clone.visible=!!d&&t-d.start<.5&&!hidden.has(u)&&visible(d)

@@ -1,3 +1,4 @@
+import {traceless} from './item-effects.js'
 import {bloodFury,startImpact} from './defensive-actives.js'
 import {open} from './nav.js'
 import {clearControl} from './kits.js'
@@ -11,7 +12,9 @@ const sky={name:'Dispel',ready:'skyReady',text:'Reduce incoming damage for 3s'}
 const bow={name:'Daybreak',ready:'bowReady',text:'Increase speed and ranged attack reach for 5s'}
 const blood={name:'Blood Fury',ready:'bloodReady',text:'Convert health to a shield over 4s'}
 const ice={name:'Impact',ready:'impactReady',text:'Slow and freeze nearby enemies after 0.75s'}
-export const actives={1328:blood,1350:blood,1341:ice,1351:ice,1239:moon,1242:moon,11311:sky,1157:sky,1141:bow,1156:bow}
+const spikes={name:'Countersiege',ready:'counterReady',text:'Reflect part of incoming damage for 3s'}
+const dart={name:'Traceless',ready:'traceReady',text:'Enter stealth, move faster and recover HP'}
+export const actives={1327:spikes,1161:dart,1328:blood,1350:blood,1341:ice,1351:ice,1239:moon,1242:moon,11311:sky,1157:sky,1141:bow,1156:bow}
 
 export function selectActive(u,id){
   if(!actives[id]||!(u.magicItems?.has(id)||u.weapons?.has(id)||u.defenseItems?.has(id)))return false
@@ -26,7 +29,9 @@ export function useActive(g,u){
   if(active!==sky&&(u.stun>t||u.silence>t))return false
   endRecall(u)
   u[active.ready]=t+75
-  if(active===blood)bloodFury(g,u,id===1350)
+  if(active===spikes)u.counterUntil=t+3
+  else if(active===dart)traceless(u,t)
+  else if(active===blood)bloodFury(g,u,id===1350)
   else if(active===ice)startImpact(g,u,id===1351)
   else if(active===sky){
     u.skyUntil=t+3

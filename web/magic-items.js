@@ -87,7 +87,7 @@ export function magicHit(g,u,v,cause){
   // Resolve bonus damage after the triggering hit finishes death and reward handling.
   const life=v.life
   const hit=(target,amount,name)=>g.hurt(u,target,amount,true,false,true,name)
-  if(gear.has(1234)&&v.hp){
+  if(gear.has(1234)&&!u.weapons?.has(1128)&&v.hp){
     v.freezeCount=v.freezeSlow>t?2:1
     v.freezeRate=.05*scale(u)*v.freezeCount
     v.freezeSlow=t+1.5

@@ -1,4 +1,5 @@
 import {controlDuration} from './boots.js'
+import {tempestBonus} from './item-effects.js'
 import {bladeSpeed,curtainSpeed} from './weapons.js'
 import {rangedShot} from './ranged.js'
 import {afterglow} from './aim.js'
@@ -16,7 +17,7 @@ export const bowPower=(power,enhanced)=>power*(enhanced?1.2:1)
 export function bowAttack(g,u,target,power,critical=false){
   const t=g.time,count=stacks(u,t),enhanced=count===3,volley=u.multi>t
   const bonus=count*(.02+.02*(u.level-1)/14)
-  u.next=t+.76/(.76/u.interval+bonus+bladeSpeed(u,t)+curtainSpeed(u,t)+(u.stormStrike>t?.2:0))
+  u.next=t+.76/(.76/u.interval+bonus+tempestBonus(u,t)+bladeSpeed(u,t)+curtainSpeed(u,t)+(u.stormStrike>t?.2:0))
   u.busy=Math.min(t+.5,u.next)
   if(enhanced||volley)u.action='Atk2'
   const targets=[target]

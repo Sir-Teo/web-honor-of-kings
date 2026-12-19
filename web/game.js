@@ -1,3 +1,4 @@
+import {breakStealth,traceTick,tempestBonus,damageTaken,gearHit} from './item-effects.js'
 import {defensiveActiveTick} from './defensive-actives.js'
 import {finishDome,maim,useActive} from './active-items.js'
 import {controlDuration,bootScale,windSpeed} from './boots.js'
@@ -364,7 +365,7 @@ export class Match{
       return
     }
     if(!this.settings.autoAttack||input.autoStopped||moving||input.aiming||input.preview||u.recall||
-       u.hiddenUntil>t||u.fade>t||brush(u)||u.busy>t||u.next>t)return
+       u.traceUntil>t||u.hiddenUntil>t||u.fade>t||brush(u)||u.busy>t||u.next>t)return
     input.focus=this.attackTarget(range,true)
     if(input.focus)this.attack(u,input.focus)
   }
@@ -509,6 +510,11 @@ export class Match{
         damage-=saved;v.rescue-=saved
         support(this,v.rescuer,v,saved,'shield')
       }
+      if(v.lightUntil>t&&v.lightShield){
+        const saved=Math.min(v.lightShield,damage)
+        v.lightShield-=saved;damage-=saved
+        support(this,v.lightSource,v,saved,'shield')
+      }
       if(v.bloodUntil>t){
         const absorbed=Math.min(v.furyShield,damage)
         damage-=absorbed;v.furyShield-=absorbed
@@ -561,6 +567,8 @@ export class Match{
     if(u.hero&&buildings(v))u.structureDamage+=dealt
     if(v.hero&&u.hero)v.taken+=dealt
     v.hp=Math.max(0,v.hp-damage)
+    if(v.hero&&dealt>0)damageTaken(this,v,u,dealt,cause)
+    if((u.weapons||u.defenseItems)&&!secondary&&dealt>0)gearHit(this,u,v,cause)
     if(u.weapons&&!secondary&&dealt>0)maim(u,v,t,cause)
     if(u.magicItems&&dealt>0&&!secondary&&!buildings(v))magicHit(this,u,v,cause)
     if(v.hero&&dealt>0&&v.hp){
@@ -705,6 +713,7 @@ export class Match{
     if(u.mechSpin&&!(u.slam>this.time)||u.lightningDash||u.dianMotion||u.tempestDash||u.strike||u.mechJump||u.claw)return
     if(u.hurricane||u.hammerDash||u.quake||u.halberd||this.time<u.next||!v||u.busy>this.time)return
     const t=this.time
+    if(u.traceUntil>t)breakStealth(u,t)
     if(u.kind==='base')engageCrystal(u,t)
     if(u.hero)u.exposed=t+1
     u.leap=null
@@ -731,7 +740,7 @@ export class Match{
         u.yingMoving=!!u.moving
       }
     }
-    const boost=bladeSpeed(u,t)+(u.stormStrike>t?.2:0)+curtainSpeed(u,t)
+    const boost=tempestBonus(u,t)+bladeSpeed(u,t)+(u.stormStrike>t?.2:0)+curtainSpeed(u,t)
     if(boost){
       u.next=t+(u.next-t)/(1+boost*u.interval/.76)
       u.busy=Math.min(u.next,u.busy)
@@ -1008,6 +1017,7 @@ export class Match{
     }
     if(id===153)this.reveal(u)
     u.exposed=t+1
+    if(u.traceUntil>t)breakStealth(u,t)
     armSword(u,t)
     u.mana-=cost
     this.cue(u,id+'-'+(id===538&&bonusCast?3:i))
@@ -1131,9 +1141,9 @@ export class Match{
     const rally=u.rallyUntil>t?1+(u.heroCombat>=u.rallyFrom?.2:u.rallyRate):1
     const speed=(u.hero?.id===193?kaizerMove(u,t):1)*(1+mechSpeed(u,t))*(1+spinSpeed(u))*rally*monkeySpeed*(u.stormStrike>t?1.05:1)*rush*winds*(u.hero?markedSpeed(this,u):1)*(u.valiantUntil>t?1.3:1)*blaze*haste*charge*(u.volley?.end>t?1.2:1)
     const ordnance=Math.max(u.grenadeSlow>t?u.grenadeRate:0,u.bombSlow>t?u.bombRate:0)
-    const slow=(u.impactSlow>t?1-u.impactRate:1)*(u.maimSlow>t?1-u.maimRate:1)*(u.freezeSlow>t?1-u.freezeRate:1)*(1-armorSlow(u,t))*(u.cinderSlow>t?1-u.cinderRate:1)*(u.dianSlow>t?1-u.dianRate:1)*(u.brandSlow>t?1-u.brandPenalty:1)*(u.daggerSlow>t?1-.45*(u.daggerSlow-t):1)*(u.mechSlow>t?1-u.mechRate:1)*(u.hammerSlow>t?1-u.hammerRate:1)*(u.lapseSlow>t?.1:u.timeSlow>t?1-u.timeRate:1)*(u.halberdSlow>t?1-u.halberdRate:1)*(1-frostPenalty(u,t))*(1-ordnance)*(u.mirrorUntil>t?1-u.mirrorRate:1)*(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
+    const slow=(u.scarSlow>t?1-u.scarRate:1)*(u.impactSlow>t?1-u.impactRate:1)*(u.maimSlow>t?1-u.maimRate:1)*(u.freezeSlow>t?1-u.freezeRate:1)*(1-armorSlow(u,t))*(u.cinderSlow>t?1-u.cinderRate:1)*(u.dianSlow>t?1-u.dianRate:1)*(u.brandSlow>t?1-u.brandPenalty:1)*(u.daggerSlow>t?1-.45*(u.daggerSlow-t):1)*(u.mechSlow>t?1-u.mechRate:1)*(u.hammerSlow>t?1-u.hammerRate:1)*(u.lapseSlow>t?.1:u.timeSlow>t?1-u.timeRate:1)*(u.halberdSlow>t?1-u.halberdRate:1)*(1-frostPenalty(u,t))*(1-ordnance)*(u.mirrorUntil>t?1-u.mirrorRate:1)*(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
       (u.chill>t?1-.15*u.chillStacks:1)*(u.slow>t?.55:1)
-    const activeSpeed=(u.dome&&u.skyUntil>t?.3:0)+(u.daybreakUntil>t?(u.sunpool?.4:.2):0)
+    const activeSpeed=tempestBonus(u,t)+(u.traceUntil>t?.3:0)+(u.dome&&u.skyUntil>t?.3:0)+(u.daybreakUntil>t?(u.sunpool?.4:.2):0)
     const movement=(sprint?(1+slow)/2:slow)*(u.slow>t?1:u.breeze>t?1.25:1)
     walkGround(u,v,dt*(u.speed+(timeSpeed(u,t)+wingSpeed(u,t)+windSpeed(u,t))/50)*speed*(1+activeSpeed+fearless(u,t)+curtainSpeed(u,t)+masterSpeed(u,t)+moonSpeed(u,t)+(u.manaShieldUntil>t?.3:0))*movement*(u.rush>t?1+.2*(u.rush-t):1)*hymnSpeed(u,t)*(u.healSpeed>t?1.15:1))
   }
@@ -1433,6 +1443,7 @@ export class Match{
         }
         if(!alive(u))continue
         if(u.skyLanding)finishDome(u,t)
+        if(u.traceUntil)traceTick(this,u,dt)
         if(u.moonRise)moonTick(this,u,dt)
         if(u.magicItems)augurTick(this,u,dt)
         if(u.weapons)weaponTick(this,u,dt)
@@ -1500,7 +1511,7 @@ export class Match{
       }
       if(u.moonUntil>t)continue
       if(u!==this.player&&u.activeItem&&u.heroCombat>t-1){
-        const low=u.hp<u.max*.45&&[11311,1157,1328,1350].includes(u.activeItem)
+        const low=u.hp<u.max*.45&&[11311,1157,1328,1350,1161,1327].includes(u.activeItem)
         const close=[1341,1351].includes(u.activeItem)&&this.enemies(u,u.activeItem===1351?6:4.5).some(e=>e.hero&&!this.concealed(e,u.team))
         if(low||close||[1141,1156].includes(u.activeItem))useActive(this,u)
       }

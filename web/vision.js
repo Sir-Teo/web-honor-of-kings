@@ -24,9 +24,10 @@ export function concealed(g,u,team){
   if(u.revealed>g.time)return false
   if(u.hero){
     const patch=brush(u)
-    if(patch||u.hiddenUntil>g.time){
+    const stealth=u.traceUntil>g.time||u.hiddenUntil>g.time
+    if(patch||stealth){
       if(g.defenses.some(d=>d.team===team&&d.hp&&within(d,u,d.range)))return false
-      if(u.hiddenUntil>g.time)return true
+      if(stealth)return true
       if(u.exposed>g.time)return false
       if(g.scouts.some(s=>s.team===team&&s.until>g.time&&within(u,s,s.range)))return false
       return !g.heroes.some(h=>h.team===team&&h.hp&&brush(h)===patch)

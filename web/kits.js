@@ -8,7 +8,7 @@ import {castIce} from './zhaojun.js'
 export function clearControl(u){
   u.fearUntil=u.stun=u.silence=u.frozen=u.launchedUntil=u.petrifiedUntil=0
 }
-export const shieldTotal=(v,t)=>(v.shield||0)+(v.bloodUntil>t?v.furyShield:0)+(v.iceUntil>t?v.iceBarrier:0)+(v.manaShieldUntil>t?v.manaShield:0)+(v.rescueUntil>t?v.rescue:0)+(v.stormUntil>t?v.stormShield:0)
+export const shieldTotal=(v,t)=>(v.shield||0)+(v.lightUntil>t?v.lightShield:0)+(v.bloodUntil>t?v.furyShield:0)+(v.iceUntil>t?v.iceBarrier:0)+(v.manaShieldUntil>t?v.manaShield:0)+(v.rescueUntil>t?v.rescue:0)+(v.stormUntil>t?v.stormShield:0)
 export const dist=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y)
 
 export function recoveryRate(u,t){

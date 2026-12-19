@@ -16,6 +16,9 @@ export const weapons=[
 const maimNote='Maim · The first hero hit by a skill slows by 10–20% and deals 20% less damage to you for 3s. Cooldown 8s. '
 const precisionNote='Precision · Basic hits deal 25 extra damage, doubled for ranged heroes. '
 export const weaponNotes={
+  1128:'Deepfrost · Hits slow by 5–10% for 1.5s, stacking twice. Frostbite deals 135–270 plus 45% extra physical attack every 3s.',
+  1159:'Tempest · Basic attack and skill hits grant 2% attack speed, movement speed and damage for 2.5s. Stacks five times.',
+  1161:'Traceless · Enter stealth for 2.5s (1.25s melee), gain 30% movement speed and heal 130–260 plus 6% of HP lost in the preceding 3s every second. Attacking or casting breaks stealth after 0.5s. Cooldown 75s.',
   11311:maimNote+'Dispel · Reduce damage taken by 30% for 3s. Cooldown 75s.',
   1157:maimNote+'Dispel · Cleanse control, reduce damage by 35%, gain 30% movement speed and cross terrain for 3s. Hero kills refresh the duration. Cooldown 75s.',
   1141:precisionNote+'Daybreak · Gain 20% movement speed and 125 ranged attack reach for 5s. Cooldown 75s.',
@@ -45,8 +48,10 @@ export function equipWeapons(u,ids,total,base){
   }
   if(!gear.has(1127))u.curtainAge=0
   if(!gear.has(11210))u.punisherHeal=null
+  if(!gear.has(1159))u.tempestUntil=0
+  if(!gear.has(1161))u.recentLoss=null
   if(!gear.has(1134))u.masterSpeedUntil=0
-  if(u.master&&!(u.master.arcane?u.magicItems?.has(1236):gear.has(1134)))u.master=null
+  if(u.master&&!(u.master.arcane?u.magicItems?.has(1236):u.master.scar?ids.includes(13310):gear.has(1134)))u.master=null
   if(!gear.has(1135))u.sparks=0
 }
 
@@ -61,10 +66,11 @@ export const curtainSpeed=(u,t)=>u.curtainUntil>t?.15:0
 export const masterSpeed=(u,t)=>u.masterSpeedUntil>t?.12:0
 export function armSword(u,t){
   const arcane=!!u.magicItems?.has(1236)
-  if((!arcane&&!u.weapons?.has(1134))||u.masterReady>t)return
-  u.master={until:t+5,arcane}
+  const scar=!arcane&&!!u.defenseItems?.has(13310)
+  if((!arcane&&!scar&&!u.weapons?.has(1134))||u.masterReady>t)return
+  u.master={until:t+5,arcane,scar}
   if(u.weapons?.has(1134))u.masterSpeedUntil=t+2
-  u.masterReady=t+(arcane?2.5:3)
+  u.masterReady=t+(arcane?2.5:scar?1.2:3)
 }
 export function punisher(u,t){
   if(!u.weapons?.has(11210)||u.punisherReady>t||u.hp>=u.max*.3)return
@@ -83,7 +89,7 @@ export function weaponTick(g,u,dt){
 
 // One shared record per swing, including split arrows and delayed area hits.
 // A projectile already in flight cannot consume a later cast's charge.
-export const hasWeaponEffects=u=>u.weapons||u.defenseItems?.has(1328)||u.defenseItems?.has(1350)||u.magicItems?.has(1236)||u.magicItems?.has(1728)
+export const hasWeaponEffects=u=>u.weapons||u.defenseItems?.has(13310)||u.defenseItems?.has(1328)||u.defenseItems?.has(1350)||u.magicItems?.has(1236)||u.magicItems?.has(1728)
 export const bladeSpeed=(u,t)=>u.excaliburUntil>t?.1*u.excaliburStacks:0
 
 export function weaponRoll(u,t){
@@ -95,8 +101,10 @@ export function weaponDamage(u,v,t,master=u.master){
   let physical=apoplexy(u),sorcery=0,excalibur=0
   if(gear?.has(1155)||gear?.has(1141)||gear?.has(1156))physical+=ranged(u)?50:25
   if(gear?.has(1126))physical+=80+80*progress(u)+.07*(v.bonus?.health||0)
+  let scar=0
   if(master===u.master&&master?.until>t){
     if(master.arcane)sorcery=180+180*progress(u)+.4*u.magic
+    else if(master.scar)scar=210+210*progress(u)
     else if(gear?.has(1134))physical+=.8*u.atk
   }
   if(u.magicItems?.has(1728)){
@@ -104,7 +112,7 @@ export function weaponDamage(u,v,t,master=u.master){
     if(bladeSpeed(u,t)>=.2&&!(u.excaliburReady>t))excalibur=.3*u.magic
   }
   const spark=gear?.has(1135)?40+40*progress(u)+((u.sparks||0)===2?160+240*progress(u):0):0
-  return {physical,magic:sorcery+excalibur+spark,sorcery,excalibur,spark}
+  return {physical:physical+scar,scar,magic:sorcery+excalibur+spark,sorcery,excalibur,spark}
 }
 
 export function weaponHit(g,u,v,roll){
@@ -112,14 +120,25 @@ export function weaponHit(g,u,v,roll){
   roll.used=true
   if(u.boots===1425)restore(g,u,(ranged(u)?30:20)*(1+progress(u)),null,false)
   const t=g.time
-  const {physical,sorcery,excalibur,spark}=weaponDamage(u,v,t,roll.master)
+  const {physical,scar,sorcery,excalibur,spark}=weaponDamage(u,v,t,roll.master)
   if(u.magicItems?.has(1728)){
     if(excalibur)u.excaliburReady=t+.2
     u.excaliburStacks=u.excaliburUntil>t?2:1
     u.excaliburUntil=t+5
   }
   if(roll.master&&roll.master===u.master)u.master=null
-  if(physical&&v.hp)g.hurt(u,v,physical,false,false,true,'Weapon damage')
+  if(scar){
+    g.effect('frost',v,v,'#96cdff',.45,3)
+    for(const e of g.enemies(u,3,v)){
+      if(e.kind==='tower'||e.kind==='base'||e.invulnerable>t)continue
+      if(!(e.indomitable>t||e.boss)){
+        e.scarSlow=t+.5
+        e.scarRate=.15*(1+progress(u))*(ranged(u)?.5:1)
+      }
+      g.hurt(u,e,scar,false,false,true,'Frostscar')
+    }
+  }
+  if(physical>scar&&v.hp)g.hurt(u,v,physical-scar,false,false,true,'Weapon damage')
   if(sorcery&&v.hp)g.hurt(u,v,sorcery,true,false,true,'Savagery')
   if(excalibur&&v.hp)g.hurt(u,v,excalibur,true,false,true,'Excalibur')
   if(u.sunpool&&u.daybreakUntil>t&&ranged(u)){

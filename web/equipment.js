@@ -19,7 +19,7 @@ const catalog=[
   [1122,'Sun Crown',760,{attack:35,health:450},[1111,1311]],
   [1123,'Twinblades of Destruction',760,{speed:15,swift:7.5},[1112,11110]],
   [1131,'Star Breaker',2080,{attack:90,health:700,swift:7.5,pierce:30},[1115,1122]],
-  [1132,'Bloodweeper',2020,{attack:80,drain:25,health:500},[1114,1121,1311]],
+  [1132,'Bloodweeper',2020,{attack:80,drain:25,health:500},[1158,1121,1311]],
   [1211,'Spell Tome',275,{magic:35}],
   [1212,'Sapphire',275,{mana:400}],
   [1214,"Saint's Codex",800,{magic:60,cdr:7.5},[1211,1218]],
@@ -76,6 +76,21 @@ const catalog=[
   [1350,'Ravage · Phantom',3350,{attack:75,health:900},[1328,1349]],
   [1341,'Frigid Charge',2030,{armor:150,cdr:7.5,health:900},[1324,1321]],
   [1351,'Amble · Winter',3190,{armor:150,cdr:7.5,health:900},[1341,1349]],
+  [1129,'Swiftstrike Lance',800,{attack:35,speed:15},[1111,1112]],
+  [1154,'Cloud Piercer',800,{speed:15,crit:12},[1112,1113]],
+  [1158,'Bloodsoul',800,{attack:35,drain:12},[1111,1114]],
+  [11211,'Ironbrand',850,{speed:15,health:450},[1112,1311]],
+  [1317,'Cuirass of Swiftness',800,{health:450,cdr:7.5},[1311,1218]],
+  [13211,'Mirror of Radiance',800,{health:450,swift:7.5},[1311,11110]],
+  [13212,'Stone of All Creation',800,{armor:150,resist:150},[1312,1313]],
+  [1345,'Nettle Gauntlet',750,{attack:35,armor:150},[1111,1312]],
+  [1128,'Deepfrost Siege',2040,{attack:70,speed:25,health:750},[1129,11211,1111]],
+  [1159,'Tempest',2080,{attack:50,speed:30,health:600},[1129,11211,1111]],
+  [1161,'Shadow Dart',2040,{attack:40,speed:20,crit:20,health:650},[1154,1122]],
+  [1327,'Spikemail',2020,{attack:45,armor:300,health:700},[1345,1325,1311]],
+  [13310,"Frostscar's Embrace",2060,{attack:60,cdr:10,armor:300},[1345,1324,1111]],
+  [1353,'Dawnlight',2040,{cdr:10,armor:210,health:900},[1317,1325,1218]],
+  [1534,"Dragon's Rage",2040,{armor:160,resist:80,health:1350},[13212,1321,1311]],
 ]
 
 const acts=[
@@ -108,12 +123,16 @@ function jungleNote(gear){
 }
 const labels={move:'Move speed',attack:'Attack',health:'HP',speed:'Attack speed',drain:'Lifesteal',crit:'Crit',swift:'Movement',pierce:'Armor pierce',magic:'Magic attack',mana:'Mana',vamp:'Magic lifesteal',cdr:'Cooldown reduction',armor:'Armor',resist:'Magic defense',penetration:'Magic pierce',amplify:'Magic power'}
 const flat=['move','attack','health','mana','magic','armor','resist']
+// Component IDs can have four or five digits. Some later items were
+// assigned a different prefix from the tab where they are sold.
+const tabs={11:'Physical',12:'Magic',13:'Defense',14:'Boots',15:'Jungle',17:'Roam'}
+const specialTabs={1534:'Defense',1727:'Magic',1728:'Magic'}
 export const items=catalog.map(([id,name,price,stats,recipe=[],active])=>{
   const note=Object.entries(stats).map(([key,value])=>labels[key]+' +'+value+(flat.includes(key)?'':'%')).join(' · ')
   const passive=id===1136?' · Storm Strike grants 20% attack speed and 5% movement speed for 3.5s on a critical hit.':''
-  const jungle=Math.floor(id/100)===15?jungleGear(id):null
-  const roam=!magicNotes[id]&&id>=1700&&id<1800?roamGear(id,recipe,active):null
-  const category=weaponNotes[id]?'Physical':magicNotes[id]?'Magic':roam?'Roam':jungle?'Jungle':String(id).startsWith('11')?'Physical':['Physical','Magic','Defense','Boots'][Math.floor(id/100)-11]
+  const category=specialTabs[id]||tabs[String(id).slice(0,2)]
+  const jungle=category==='Jungle'?jungleGear(id):null
+  const roam=category==='Roam'?roamGear(id,recipe,active):null
   return {name,price,jungle,roam,note:[note+passive,bootNotes[id],weaponNotes[id],magicNotes[id],defenseNotes[id],jungle&&jungleNote(jungle),roam?.note].filter(Boolean).join(' · '),stats,id,category,recipe,icon:'assets/items/'+id+'.png'}
 })
 // A saved report keeps the original value across balance updates.
