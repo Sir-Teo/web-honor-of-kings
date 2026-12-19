@@ -3,6 +3,7 @@ import {effectPool} from './effect-pool.js'
 import * as T from './lib/three.module.min.js'
 import {inSight} from './vision.js'
 import {winterInterval,winterPulses} from './zhaojun.js'
+import {particleFrame} from './particle-frame.js'
 
 // The final two frames hold at ground level. Align first contact with damage.
 export function fallPhase(age,fall){
@@ -28,19 +29,38 @@ export function dropShard(mesh,fall,phase,x,z,size,travel){
 }
 const up=new T.Vector3(0,1,0)
 
-export async function winterPools(scene){
+export async function winterPools(scene,withShield=true){
   const loader=new T.TextureLoader()
-  const [data,boltMap,iceMap,frost,trail]=await Promise.all([
+  const [data,boltMap,iceMap,frost,trail,glow]=await Promise.all([
     fetch('assets/winter.json').then(r=>r.json()),
     loader.loadAsync('assets/winter-bolt.png'),loader.loadAsync('assets/winter-ice.png'),
-    loader.loadAsync('assets/frost.png'),loader.loadAsync('assets/kaizer-trail.png')
+    loader.loadAsync('assets/frost.png'),loader.loadAsync('assets/kaizer-trail.png'),
+    withShield&&loader.loadAsync('assets/level-glow_shan.png')
   ])
   const bolts=effectPool(scene,data.bolt,boltMap,{blending:T.AdditiveBlending})
   const ice=effectPool(scene,data.ice,iceMap,{opacity:.82})
   const pools={bolts,ice}
   for(const name of ['burst','storm','cage'])pools[name]=effectPool(scene,data[name],frost,{color:0x95e7ff})
   for(const name of ['wind','spiral'])pools[name]=effectPool(scene,data[name],trail,{blending:T.AdditiveBlending})
-  return {pools,fall:data.fall,frost}
+  if(withShield){
+    const add={blending:T.AdditiveBlending}
+    pools.ring=effectPool(scene,data.shatter.ring.model,trail,add)
+    pools.flash=effectPool(scene,data.shatter.flash.model,glow,add)
+  }
+  return {pools,fall:data.fall,frost,shatter:data.shatter}
+}
+
+// Both particles occupy the same plane. The ring mesh has a diameter of
+// one and reaches size ten, so scale the whole pair to the damage radius.
+export function shieldBreak(place,layers,x,z,r,age,pitch=-Math.PI/2){
+  for(const key of ['ring','flash']){
+    const frame=particleFrame(layers[key],age)
+    if(!frame||!frame.width)continue
+    const flash=key==='flash'
+    const m=place(key,x,flash?.14:.18,z,frame.width*r/5,frame.alpha*(flash?.75:1),pitch)
+    const [red,green,blue]=frame.rgb
+    m.material.color.setRGB(red/255,green/255,blue/255,T.SRGBColorSpace)
+  }
 }
 
 // The APK surfaces lie in XY, with relief along local Z. Fit each footprint
@@ -64,7 +84,7 @@ export function winterSurface(place,name,x,z,r,age,k,pitch=-Math.PI/2){
 }
 
 export async function winterEffects(scene,game){
-  const {pools,fall}=await winterPools(scene)
+  const {pools,fall,shatter}=await winterPools(scene,game.heroes.some(u=>u.hero.id===152))
   const {bolts,ice}=pools
   function place(key,x,y,z,size,opacity,pitch){
     const m=pools[key].take(opacity)
@@ -74,7 +94,7 @@ export async function winterEffects(scene,game){
     return m
   }
   const forward=new T.Vector3(-1,0,0),direction=new T.Vector3()
-  return (hidden,visible)=>{
+  return (hidden,visible,reduced)=>{
     const t=game.time,team=game.player.team
     for(const shot of game.shots){
       if(shot.launch||shot.u.hero?.id!==152||!visible(shot)||!inSight(game,shot,team))continue
@@ -97,8 +117,12 @@ export async function winterEffects(scene,game){
       }
     }
     for(const f of game.fx){
-      if(!(f.iceBurst||f.kind==='prison'||f.kind==='winter')||!visible(f.p)||!inSight(game,f.p,team))continue
+      if(!(f.iceBurst||f.shatter||f.kind==='prison'||f.kind==='winter')||!visible(f.p)||!inSight(game,f.p,team))continue
       const age=t-f.start,a=age/f.duration
+      if(f.shatter){
+        if(!reduced)shieldBreak(place,shatter,f.p.x,f.p.y,f.r,age)
+        continue
+      }
       if(f.iceBurst){
         winterSurface(place,'burst',f.p.x,f.p.y,f.r*(.6+.4*Math.min(1,a*3)),age,1-a)
         continue

@@ -97,6 +97,13 @@ async function main(){
           if(id===152){
             const names=[['Hanqi_CPxs_zl_004'],['Hanqi_CPxs_kx_001'],['Feng_CPxs_kx_001','Hanqi_CPxs_zl_002']]
             assert.ok(await p.evaluate(names=>names.every(n=>stageState.visible.includes(n)),names[i]))
+            if(i===2){
+              await p.evaluate(()=>window.sample=.1)
+              await p.waitForFunction(()=>stageState.t===.1&&['xuanzeyuanhuan_van_06','fangpian_van_01'].every(n=>stageState.visible.includes(n)))
+              assert.ok((await p.evaluate(()=>window.bounds())).every(x=>Math.abs(x)<=1))
+              await p.evaluate(()=>window.sample=.32)
+              await p.waitForFunction(()=>stageState.t===.32&&!stageState.visible.includes('xuanzeyuanhuan_van_06'))
+            }
             if(i===1){
               await p.evaluate(()=>window.sample=.4)
               await p.waitForFunction(()=>stageState.t===.4&&stageState.visible.includes('Hanqi_CPxs_zl_003'))
