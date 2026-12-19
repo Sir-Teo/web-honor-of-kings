@@ -1,3 +1,4 @@
+import {recastFraction} from './recast.js'
 import {launches} from './ranged.js'
 import {swingRelease} from './attack-motion.js'
 import {controlDuration} from './boots.js'
@@ -37,7 +38,7 @@ export function flee(u,t,dt){
 
 export function scatter(g,u){
   const volley=u.volley
-  if(!volley||g.time<volley.start+.35||g.time>=volley.end)return false
+  if(!recastFraction(u,g.time))return false
   const count=volley.left
   u.volley=null
   g.effect('ring',u,u,'#ffda83',.6,burst.dread).scatter=true

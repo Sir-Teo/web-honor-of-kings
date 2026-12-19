@@ -1,3 +1,4 @@
+import {recastFraction} from './recast.js'
 import {difficulty} from './difficulty.js'
 import {directionalDash} from './dash.js'
 import {recoverSwing} from './attack-motion.js'
@@ -888,10 +889,8 @@ export class Match{
     }
   }
   canRecast(u,i){
-    if(u.hero.id===538)return i===2&&!!u.star&&this.time>=u.star.start+.15&&this.time<u.star.until
-    if(u.hero.id===142)return i===2&&u.beam>this.time&&this.time>=u.beam-1.5
     if(u.hero.id===537)return !u.lightningDash&&!(u.rising>this.time)&&i<2&&u.ranks[i]&&u.cd[i]>this.time&&u.resolve===6
-    return i===2&&u.hero.id===110&&u.volley?.end>this.time&&this.time>=u.volley.start+.35
+    return i===2&&recastFraction(u,this.time)>0
   }
   cooldown(u,i){return skillCooldown(u,i,this.time)}
   useCommon(u,aim){
