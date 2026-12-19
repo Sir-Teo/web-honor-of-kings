@@ -110,6 +110,7 @@ async function prop(key,skin=key){
 export const crystalStart=4.05
 
 export async function field(root,game,report=()=>{},heroProgress=()=>{}){
+  let shopObserver
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const canvas=root.querySelector('#world'),overlay=root.querySelector('#overlay')
   const ctx=overlay.getContext('2d'),mini=root.querySelector('#mini').getContext('2d')
@@ -369,6 +370,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   }
   const aspect=.76,tilt=Math.sqrt(1-aspect*aspect)
   const rig=cameraRig()
+  const purchaseArea=root.querySelector('#purchaseArea')
+  let shopRight=0
+  function measureShop(){
+    shopRight=purchaseArea?.getBoundingClientRect().right||0
+  }
+  const barWidth=()=>Math.max(48,Math.min(105,s*5))
   let w,h,s,cx,cy,magnification=1
   function project(){
     const scale=w<h?Math.max(w/23,h/46):Math.max(w/45,h/27)
@@ -385,12 +392,18 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   function resize(){
     rig.reset()
     w=root.clientWidth;h=root.clientHeight
+    measureShop()
     const ratio=Math.min(devicePixelRatio,quality==='eco'?1:quality==='high'?2.5:1.75)
     overlay.width=w*ratio;overlay.height=h*ratio;ctx.setTransform(ratio,0,0,ratio,0,0)
     project()
     renderer?.setPixelRatio(ratio);renderer?.setSize(w,h,false)
   }
   resize()
+  if(purchaseArea){
+    shopObserver=new ResizeObserver(measureShop)
+    shopObserver.observe(purchaseArea)
+    shopObserver.observe(purchaseArea.parentElement)
+  }
   const player=game.player
   const screen=(p,z=0)=>[w/2+(p.x-cx)*s,h/2+((p.y-cy)*aspect-z*tilt)*s]
   function ring(x,y,r,color,thick=1.5){
@@ -547,6 +560,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const cameraCenter=()=>({x:cx,y:cy})
   function positionCamera(dt,mouse,assist){
     const viewport={width:w/s,height:h/(s*aspect),portrait:w<h}
+    // Match the left extent of Battle_bgHp, including its minimum scale.
+    // Measure the slot, so buying an item never moves the aim origin.
+    if(!viewport.portrait&&shopRight)
+      viewport.leftClearance=(shopRight+149*Math.max(.32,barWidth()/186)+6)/s
     const pointer=mouse&&groundDelta(mouse[0]-w/2,mouse[1]-h/2)
     const center=rig.frame(player,game.input,viewport,dt,assist,pointer)
     cx=center.x;cy=center.y
@@ -1158,7 +1175,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       const shielded=shieldTotal(u,t)>0||u.veil>0
       if(u===player||shielded&&(!drawShields||!u.hero&&u.kind!=='tower'))ring(x,y,1.65*s,shielded?'#9bfaff':'#eeffa9',2)
       if(u.wild?.small&&u.hp===u.max&&!u.aggro&&!u.returning)continue
-      const width=u.boss?Math.max(94,Math.min(160,s*8)):u.wild?(u.wild.small?1.45:2.45)*s:small?1.7*s:Math.max(48,Math.min(105,s*5))
+      const width=u.boss?Math.max(94,Math.min(160,s*8)):u.wild?(u.wild.small?1.45:2.45)*s:small?1.7*s:barWidth()
       // Clear the Dark Tyrant's crest at the top of the slam windup.
       const bossHeight=u===game.storm?7.1:u.buff==='tyrant'&&u.dark?7.5:6.4
       // Float tips the golem's crest above its resting silhouette.
@@ -1683,6 +1700,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     return best
   }
   function dispose(){
+    shopObserver?.disconnect()
     for(const texture of Object.values(surfaces))texture.dispose()
     lighting?.dispose()
     scene.traverse(m=>{if(m.isMesh){if(m.isInstancedMesh)m.dispose();m.geometry.dispose();m.material.map?.dispose();m.material.alphaMap?.dispose();m.material.dispose();m.skeleton?.dispose()}})

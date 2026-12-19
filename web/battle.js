@@ -71,7 +71,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       <button>Cancel</button>
     </section>
     <button id="shop" aria-label="Equipment"></button>
-    <button id="quick" hidden></button>
+    <div id="purchaseArea"><button id="quick" hidden></button></div>
     <button id="score" aria-label="Scoreboard"></button><button id="pause" aria-label="Pause"></button>
     <section id="summon" hidden aria-label="Summon Shadow Vanguard">
       <div><img src="assets/map-overlord-dark.png" alt="">Vanguard <b></b></div>

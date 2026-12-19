@@ -28,6 +28,17 @@ async function run(){
     const portrait=()=>layout(390,844,{top:48,bottom:34})
     const landscape=()=>layout(844,390,{left:48,right:48,bottom:21})
     await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+    await p.evaluate(async()=>{
+      const {Battle_greenHp_v44:[sx,sy]}=await (await fetch('./assets/bars.json')).json()
+      const ctx=CanvasRenderingContext2D.prototype,draw=ctx.drawImage
+      ctx.drawImage=function(image,x,y,...rest){
+        if(this.canvas.id==='overlay'&&x===sx&&y===sy&&image.src?.endsWith('/bars.png')){
+          const m=this.getTransform()
+          window.health={width:innerWidth,x:m.e/m.a,y:m.f/m.d,left:m.e/m.a-56*rest[5]/16}
+        }
+        return draw.call(this,image,x,y,...rest)
+      }
+    })
     for(const rotate of [landscape,()=>layout(740,320,{right:50,bottom:18}),portrait]){
       await rotate()
       await inside('.profile,#settings,#play,.lobby nav button')
@@ -38,10 +49,15 @@ async function run(){
     await inside('.back,.browse,.confirm button,.ally,.help')
     await p.tap('.confirm button')
     await p.waitForSelector('#score b')
-    for(const rotate of [landscape,portrait,()=>layout(740,320,{left:42,right:25,bottom:18})]){
+    for(const rotate of [landscape,portrait,()=>layout(568,320,{left:32,bottom:12}),()=>layout(740,320,{left:42,right:25,bottom:18})]){
       await rotate()
       await inside('#mini,#expandMap,#allies,#pause,#score,#stick,#attack,#recall,#recovery,#common,.spell,#shop,#quick')
       const width=p.viewportSize().width
+      await p.waitForFunction(w=>window.health?.width===w,width)
+      if(width>p.viewportSize().height){
+        const offer=await p.locator('#quick').boundingBox()
+        assert.ok(offer.x+offer.width<await p.evaluate(()=>health.left),width+' quick buy covers level badge')
+      }
       const field=await p.locator('#overlay').boundingBox()
       assert.deepEqual(field,{x:0,y:0,...p.viewportSize()})
       if(process.env.CAPTURE)await p.screenshot({path:'.work/insets'+width+'.jpg'})
@@ -62,6 +78,12 @@ async function run(){
       await p.tap('#resume')
       console.log(width,'Screen cutouts, signal map and skill-drag origin OK')
     }
+    const before=await p.evaluate(()=>health)
+    await p.tap('#quick')
+    await p.waitForSelector('#quick',{state:'hidden'})
+    await p.evaluate(()=>{window.health=null})
+    await p.waitForFunction(()=>window.health)
+    assert.deepEqual(await p.evaluate(()=>health),before,'A purchase moved the player on screen')
     assert.deepEqual(errors,[])
   }finally{await browser.close()}
 }

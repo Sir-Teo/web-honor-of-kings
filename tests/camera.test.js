@@ -7,6 +7,16 @@ const portrait={width:20,height:60,portrait:true}
 const player={x:50,y:50}
 const shot={shape:{kind:'line',reach:140},preview:{x:1,y:0,fraction:1}}
 
+test('shop clearance follows the player along the west edge only',()=>{
+  const view={...landscape,leftClearance:18},rig=cameraRig()
+  const frame=(x,input={})=>rig.frame({x,y:50,hp:1},input,view,.03).x
+  assert.equal(frame(5),9.5)
+  assert.equal(frame(18),22.5)
+  assert.equal(frame(50),50)
+  assert.equal(frame(95),95-45*.19)
+  assert.equal(frame(5,{freeCamera:{x:70,y:50}}),70)
+})
+
 test('manual camera respects the map and does not jump on a drag from spawn',()=>{
   const rig=cameraRig(),spawn={x:5,y:95}
   const origin=rig.frame(spawn,{},landscape,.03)
