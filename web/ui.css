@@ -2332,3 +2332,68 @@ dialog.touchEditor[open]{
   .layoutSliders{display:flex;gap:1em;padding:.1em 0}
   .layoutSliders label{display:flex}
 }
+
+/* Pre-match lane preferences use the map pins from the in-draft lane picker. */
+#prepick{display:flex;align-items:center;justify-content:space-between;gap:.3em;padding:.4em .6em;min-height:34px;background:linear-gradient(90deg,#082243db,#173c5adb,#082243db);color:var(--gold)}
+#prepick small{font-size:.93em;color:#e0edff;padding-right:.5em;border-right:1px solid #c1d7ef66}
+#prepick span{display:flex;align-items:center;gap:.23em;font-size:.95em}
+#prepick img{width:1.24em;height:1.24em}
+#prepick i{font-style:normal;color:#e5edf7}
+dialog:has(.prepick){width:min(96vw,1000px);max-height:min(96dvh,var(--safe-height));font-size:clamp(13px,min(1.65vw,2.45dvh),18px);padding:.85em 1.2em;background:linear-gradient(125deg,#1a4268,#0d233e 62%,#061628)}
+.prepick button,.prepick h2{margin:0}
+.prepick header,.prepick footer,.prepBody,.prepRow,.starters,.prepHead{display:flex;align-items:center}
+.prepick header{justify-content:space-between;border-bottom:1px solid #87b8e040;padding-bottom:.5em}
+.prepick h2{font:1.5em Display,HoK}
+.prepick .dismiss{font-size:1.5em;padding:.1em .6em}
+.prepBody{gap:2%;justify-content:space-evenly}
+.prepick .laneMap{width:min(42%,56dvh)}
+.prepChoices{width:56%;max-width:34em;--label:38%}
+.prepHead,.prepRow{gap:2%;padding:.32em 0}
+.prepHead{font-size:.92em;color:var(--pale);padding-top:.9em}
+.prepHead b:first-child,.prepRow>button{flex:0 0 var(--label)}
+.prepRow{border-bottom:1px solid #87b8e022}
+.prepRow>button{min-width:0;border:1px solid transparent;isolation:isolate;background:transparent;font-weight:bold;min-height:36px;aspect-ratio:264/72;position:relative;text-shadow:0 1px 3px #031124;padding:.1em 0 .1em 10%;text-align:left}
+.prepRow>button img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:-1}
+.prepRow>button[aria-pressed=true]{color:#fff7d7;border-color:#fff1cd77}
+.prepRow>button strong{position:absolute;right:5%;color:#fff0c6}
+.prepRow>button:hover,.prepick button:focus-visible{outline:2px solid #ffe6a7;outline-offset:1px}
+.starters{flex:1;min-width:0;gap:2%}
+.starters button{flex:0 0 18.4%;padding:0;aspect-ratio:1;position:relative;overflow:hidden;opacity:.77}
+.starters img{position:absolute;inset:0;width:100%;height:100%;object-position:center 20%}
+.starters button[aria-pressed=true]{border-color:var(--gold);opacity:1}
+.starters button[aria-pressed=true]::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 1px var(--gold),inset 0 -5px 8px #eca42788}
+.starters button:hover{opacity:1}
+.prepStatus{color:var(--gold);min-height:2.7em;display:grid;align-items:center;text-align:center;white-space:pre-wrap;line-height:1.3}
+.prepick footer{justify-content:center;gap:.6em;border-top:1px solid #87b8e040;padding-top:.7em}
+.prepick footer button{min-width:6em;min-height:36px}
+.prepick footer [aria-pressed=true]{color:var(--gold);border-color:currentColor;background:#204972}
+.prepick footer .gold{min-width:10em}
+@media(max-aspect-ratio:11/10),(max-width:639px){
+ dialog:has(.prepick){width:min(96vw,540px);padding:.6em}
+ .prepick .laneMap{display:none}
+ .prepChoices{flex:1;max-width:none}
+ .prepHead,.prepRow{padding:.5em 0}
+ .prepick footer{gap:1.3%}
+ .prepick footer button{padding:.5em .25em;flex:1;min-width:0}
+ .prepick footer .gold,.prepick footer #heroLane{min-width:0;flex:1.4}
+ .prepStatus{min-height:3.5em}
+}
+@media(max-width:375px){
+ .prepRow>button{font-size:11px;padding-left:9%}
+ .prepChoices{--label:36%}
+ .lobby .brand{bottom:max(41%,calc(16% + 15em))}
+ .prepRow>button strong{right:2%}
+}
+@media(max-height:490px) and (orientation:landscape){
+ dialog:has(.prepick){font-size:12px;padding:.3em .75em}
+ .prepick header{padding-bottom:.2em}
+ .prepick .dismiss{font-size:1.25em}
+ .prepChoices{max-width:31em}
+ .prepick .laneMap{width:min(38%,62dvh)}
+ .prepHead,.prepRow{padding:.08em 0}
+ .prepRow>button{min-height:30px;aspect-ratio:4.35}
+ .starters button{max-width:min(11dvh,18.4%)}
+ .prepStatus{min-height:2em}
+ .prepick footer{padding-top:.3em}
+ .prepick footer button{min-height:32px;padding-block:.3em}
+}

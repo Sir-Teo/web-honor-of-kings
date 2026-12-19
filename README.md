@@ -71,6 +71,12 @@ The exporter matches vertex streams against the combined bounds of each mesh’s
 
 ## Play
 
+In the lobby, tap **Lane Pre-pick** or press **L**. Choose two lanes in order using the map, banners or number keys **1–5**. Tap a portrait to set that lane’s starting hero. Choosing a portrait also adds the lane if you have a free slot. **Swap** or **S** exchanges first choice and backup. **Fill** or **F** takes the remaining lane. Select **Hero lane** to return to picking a hero without a fixed lane. Confirm saves the choices on this browser.
+
+The browser adapts the [official lane pre-pick guide](https://www.youtube.com/watch?v=LxofRFhIB5s), [hero recommendations](https://www.youtube.com/watch?v=yS0vrY2TJxA) and the [ordered pair of lanes reported by players](https://www.reddit.com/r/honorofkings/comments/1nkchlz/) to local bots. Start Battle lets the first bot choose a lane. If it takes your first choice, you get your backup. Fill lets four bots choose distinct lanes first. Hero Selection opens with **Keep lane** on and recommended heroes first. The Heroes library, Practice and saved lineups keep their own picks.
+
+The five lane banners use fifteen 264 × 72 textures from the 12.1.1.10 package, matched visually to the map emblems. Run `node tests/prepick.cjs` to check keyboard and touch selection, saving and cancelling changes, and the resulting lineup and spell in battle.
+
 In Hero Selection, press **H** or tap a teammate to open **Team setup**. Select an ally or opponent and use the common skill menu next to the lane name. A star marks the default. The choice follows that hero when swapping sides, survives **Play again** and **Reuse teams**, and leaves your personal loadouts unchanged. Confirm teams to apply edits. Cancel discards them.
 
 In **Team setup**, select a bot on either team and open **Popular**. Use either setup to fill that hero's equipment, Arcana and common skill for the draft. The Gear panel opens so you can make edits. The bot keeps its skill order. **Confirm teams** applies the changes to matches and rematches. Your own saved setups stay separate. Run `node tests/team-picker.cjs` to verify the opponent's choices in both matches.
@@ -95,7 +101,7 @@ Bots on recommended plans and the default player loadout use the same equipment 
 
 Bots use the same eleven common skills as the player. Their timing is a browser adaptation. For example, a bot checks shields before using Execute, waits briefly before using Purify during a stun, and uses Disrupt during an active siege.
 
-In Hero Selection, tap the lane beneath the hero name or press **L**. Select a position on the map, preview the four allied picks and confirm the assignment. By default, changing heroes restores their recommended position. Enable **Keep lane** to hold the assignment across hero changes in this draft. Gold lane badges mark recommended heroes. Tap the Hero Selection heading to browse those heroes or press **/** to search the entire roster. During slow model loads, the stage shows the selected hero’s APK portrait. Explicitly saved common skills and equipment have priority over lane defaults. Jungle defaults to Smite, and Roaming defaults to Heal.
+In Hero Selection, tap the lane beneath the hero name or press **L**. Select a position on the map, preview the four allied picks and confirm the assignment. By default, changing heroes restores their recommended position. Enable **Keep lane** to hold the assignment across hero changes in this draft. Gold lane badges mark recommended heroes at the front of the roster. Tap the Hero Selection heading to browse those heroes or press **/** to search the entire roster. During slow model loads, the stage shows the selected hero’s APK portrait. Explicitly saved common skills and equipment have priority over lane defaults. Jungle defaults to Smite, and Roaming defaults to Heal.
 
 The opening minimap guide follows the terrain to your outer tower or Azure Golem. It fades at 20 seconds for lanes or 30 seconds for Jungle, and clears on arrival or combat. The route is a suggestion and never moves the player. Both bot junglers head to their own Azure Golem before camps spawn unless responding to combat or a signal. These opening choices and timings are browser adaptations. The lane map and markers come from the APK.
 

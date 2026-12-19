@@ -1,3 +1,5 @@
+import {laneSummary,pickLanes} from './prepick-ui.js'
+import {prepareDraft} from './prepick.js'
 import {layoutSettings} from './layout-editor.js'
 import {keyEditor} from './key-editor.js'
 import {difficulty,levels} from './difficulty.js'
@@ -10,7 +12,7 @@ import {equipment} from './shop.js'
 import {art} from './heroes.js'
 
 const key='hok.preferences'
-export const settings={difficulty:'Standard',favorites:[],quality:'standard',keepAwake:false,shadows:true,target:'default',chase:'off',stickMode:'fixed',keyboard:'qwerty',keyLayouts:{},touchLayouts:{},panSpeed:'normal',skillWheel:'normal',dashAim:'target',skillRadius:110,aimByHero:{},castByHero:{},quickCast:false,clickCast:false,edgeCancel:false,followSkills:false,autoAttack:false,preciseAttack:false,advanced:true,lastHitHints:true,portraits:true,edgeAlerts:true,visionRange:false,sound:true,voices:true,numbers:true,auto:true,order:-1,orders:{},builds:{},spells:{},arcana:{},loadouts:{}}
+export const settings={difficulty:'Standard',prepick:{},favorites:[],quality:'standard',keepAwake:false,shadows:true,target:'default',chase:'off',stickMode:'fixed',keyboard:'qwerty',keyLayouts:{},touchLayouts:{},panSpeed:'normal',skillWheel:'normal',dashAim:'target',skillRadius:110,aimByHero:{},castByHero:{},quickCast:false,clickCast:false,edgeCancel:false,followSkills:false,autoAttack:false,preciseAttack:false,advanced:true,lastHitHints:true,portraits:true,edgeAlerts:true,visionRange:false,sound:true,voices:true,numbers:true,auto:true,order:-1,orders:{},builds:{},spells:{},arcana:{},loadouts:{}}
 try{
   const saved=JSON.parse(localStorage.getItem(key))
   for(const k of Object.keys(settings)){
@@ -42,7 +44,7 @@ export function lobby(root,dialog,pick,draft,help){
     <img class="brand" alt="Honor of Kings" src="assets/logo.png">
     <section class="launch">
       <h1>Hero’s Gorge</h1>
-      <small>5v5 · Enemy AI</small>
+      <button id="prepick" aria-keyshortcuts="L" aria-haspopup="dialog" title="Lane Pre-pick (L)"><small>5v5 AI</small><span></span> ▾</button>
       <div id="difficulty" role="group" aria-label="Enemy AI difficulty">
         ${levels.map(level=>`<button value="${level}" aria-pressed="${level===settings.difficulty}">${level}</button>`).join('')}
       </div>
@@ -61,7 +63,19 @@ export function lobby(root,dialog,pick,draft,help){
     for(const button of choices)button.setAttribute('aria-pressed',button===choice)
     save()
   }
-  $('#play').onclick=()=>draft()
+  const preference=$('#prepick')
+  function refreshLanes(){
+    preference.querySelector('span').innerHTML=laneSummary(settings.prepick)
+    const choice=preference.querySelector('span').textContent
+    preference.setAttribute('aria-label',choice==='Lane Pre-pick'?choice:'Lane Pre-pick · '+choice)
+  }
+  refreshLanes()
+  preference.onclick=()=>pickLanes(dialog,pick,settings,plan=>{
+    settings.prepick=plan
+    save()
+    refreshLanes()
+  })
+  $('#play').onclick=()=>draft(false,prepareDraft(pick,settings))
   $('#heroes').onclick=$('.profile').onclick=()=>draft(true)
   $('#history').onclick=()=>showHistory(dialog,setup=>draft(false,setup),copyGear)
   $('#guide').onclick=$('.help').onclick=help

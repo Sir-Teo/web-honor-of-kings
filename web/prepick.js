@@ -29,9 +29,10 @@ export function firstPick(plan,lane,current,favorites){
 // In a local match, let one bot claim its best lane first. Fill takes the
 // remaining slot after four different roles have been claimed. Keep the
 // same shuffled pool for the draft, bot edits and actual battle.
-export function prepareDraft(current,settings,pool=draftPool()){
+export function prepareDraft(current,settings,pool){
   const plan=lanePreferences(settings.prepick)
   if(!plan.fill&&!plan.order.length)return
+  pool??=draftPool()
   const [main,backup]=plan.order
   const lane=plan.fill?[...new Set(pool.map(h=>h.lane))].at(-1):
     pool[0].lane===main?backup:main

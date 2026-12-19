@@ -54,10 +54,14 @@ function help(){
   const cast=settings.quickCast?`Press ${spells} to cast at the cursor. Hold Shift first to preview.`:
     settings.clickCast?`Select a skill with ${spells}, then left-click to cast. Right-click to cancel.`:
     `Hold ${spells} to aim with the mouse. Release to cast or right-click to cancel.`
-  dialog.innerHTML='<h2>5v5 · How to play</h2><p>Tap the heading or press / to find a hero. In Heroes, tap Practice or press X to try a matchup. Open Practice in battle with 7 to adjust levels, cooldowns, gold and enemy AI. Tap the heart or press F to save a favorite. Tap a teammate or press H during hero selection to choose bots for both teams. Select a bot and choose its common skill. Use Swap lanes to trade positions with another bot on that team. Choose Gear to preview its equipment. A star marks the lane default. Tap Matchup or press S to compare attributes with the opposing laner. Choose Skills to compare abilities at the selected level. Tap the hero model or press Space to preview attacks. Drag to rotate. Choose P to read the passive. Tap the skill name or press D to compare ranks with and without Arcana. Tap your lane or press L to change assignments before confirming your hero. Enable Keep lane to try other heroes in that position. Lane badges mark recommended heroes. Open Loadouts with B to prepare equipment, Arcana and a common skill together. Tap an enemy portrait in battle to lock attacks. Tap again to release or drag a skill to a portrait to aim it once. Follow allied minions down a lane. Break the towers in order and destroy the red crystal. Use Recovery to restore health and mana over 5 seconds. Taking a hit interrupts it. Recall for 7 seconds to return to your fountain. Stay still and avoid combat. From 1:00, walk over the green Healing Dew behind a friendly outer tower to restore health and mana.</p><p>Jungle camps spawn at 0:30. Clear entire packs for gold and experience. Ordinary camps return 70 seconds after the last kill. Golems return after 90 seconds. Azure restores mana and reduces cooldowns. Crimson adds a slow and burn to attacks. Defeat a hero carrying a buff to steal it.</p><p>Defeat the Fire Falcon in Farm Lane for team gold. From 1:00 to 10:00, defeat the Teleportation Sprite in Clash Lane and enter its circle. Tap Teleport or press P, then choose a friendly tower or minion. Stand still for three seconds.</p><p>At 4:00, defeat Tyrant in the lower river for chain lightning or Overlord in the upper river for two waves of Vanguards. At 10:00, the Shadow Overlord grants its slayer a Vanguard summon. Tap Clash, Mid or Farm, or press 4, 5 or 6 within 60 seconds. Follow the path for damage reduction and stronger attacks on structures. At 20:00 the Tempest Dragon replaces both bosses in one river pit. Defeat it for shields, lightning and Vanguard waves that disable towers.</p><p>Drag the minimap or swipe the battlefield to look around. On desktop, drag with the middle button or hold Alt and drag. Release to return. Adjust camera speed and skill tracking in Settings. Allies share vision. Brush hides you until you attack, are scouted or an enemy enters the same patch.</p><p>Drag the left joystick to move. Hold Attack and drag a skill to aim. Release to cast. Drag farther to place area skills at greater range, or release over Cancel to stop. Tap + or press 1, 2, 3 to upgrade a skill. Auto-upgrade spends unused points after six seconds.</p><p>Keyboard and mouse<br>Move with '+keys.move+' or right-click the ground. Right-click an enemy to chase and attack. Press L to cycle enemy portraits. X stops pursuit and clears your lock. Hold left click or Space to attack in range. With minion and tower buttons enabled, '+keys.minion+' targets minions and monsters. '+keys.tower+' targets exposed structures.<br>'+cast+' In Settings, choose a hero to customize casting for each skill. Charged skills always cast on release. Tap the suggested item or press V to buy it. B opens the shop, '+keys.recall+' recalls, '+keys.recovery+' uses Recovery, Tab shows scores and Esc pauses.</p><button class="gold">Close</button>'
+  dialog.innerHTML='<h2>5v5 · How to play</h2><p>In the lobby, press L or tap Lane Pre-pick to choose two lanes in order. Tap a portrait to set your starting hero. Fill takes the remaining lane. Hero lane lets your pick decide.</p><p>Tap the heading or press / to find a hero. In Heroes, tap Practice or press X to try a matchup. Open Practice in battle with 7 to adjust levels, cooldowns, gold and enemy AI. Tap the heart or press F to save a favorite. Tap a teammate or press H during hero selection to choose bots for both teams. Select a bot and choose its common skill. Use Swap lanes to trade positions with another bot on that team. Choose Gear to preview its equipment. A star marks the lane default. Tap Matchup or press S to compare attributes with the opposing laner. Choose Skills to compare abilities at the selected level. Tap the hero model or press Space to preview attacks. Drag to rotate. Choose P to read the passive. Tap the skill name or press D to compare ranks with and without Arcana. Tap your lane or press L to change assignments before confirming your hero. Enable Keep lane to try other heroes in that position. Lane badges mark recommended heroes. Open Loadouts with B to prepare equipment, Arcana and a common skill together. Tap an enemy portrait in battle to lock attacks. Tap again to release or drag a skill to a portrait to aim it once. Follow allied minions down a lane. Break the towers in order and destroy the red crystal. Use Recovery to restore health and mana over 5 seconds. Taking a hit interrupts it. Recall for 7 seconds to return to your fountain. Stay still and avoid combat. From 1:00, walk over the green Healing Dew behind a friendly outer tower to restore health and mana.</p><p>Jungle camps spawn at 0:30. Clear entire packs for gold and experience. Ordinary camps return 70 seconds after the last kill. Golems return after 90 seconds. Azure restores mana and reduces cooldowns. Crimson adds a slow and burn to attacks. Defeat a hero carrying a buff to steal it.</p><p>Defeat the Fire Falcon in Farm Lane for team gold. From 1:00 to 10:00, defeat the Teleportation Sprite in Clash Lane and enter its circle. Tap Teleport or press P, then choose a friendly tower or minion. Stand still for three seconds.</p><p>At 4:00, defeat Tyrant in the lower river for chain lightning or Overlord in the upper river for two waves of Vanguards. At 10:00, the Shadow Overlord grants its slayer a Vanguard summon. Tap Clash, Mid or Farm, or press 4, 5 or 6 within 60 seconds. Follow the path for damage reduction and stronger attacks on structures. At 20:00 the Tempest Dragon replaces both bosses in one river pit. Defeat it for shields, lightning and Vanguard waves that disable towers.</p><p>Drag the minimap or swipe the battlefield to look around. On desktop, drag with the middle button or hold Alt and drag. Release to return. Adjust camera speed and skill tracking in Settings. Allies share vision. Brush hides you until you attack, are scouted or an enemy enters the same patch.</p><p>Drag the left joystick to move. Hold Attack and drag a skill to aim. Release to cast. Drag farther to place area skills at greater range, or release over Cancel to stop. Tap + or press 1, 2, 3 to upgrade a skill. Auto-upgrade spends unused points after six seconds.</p><p>Keyboard and mouse<br>Move with '+keys.move+' or right-click the ground. Right-click an enemy to chase and attack. Press L to cycle enemy portraits. X stops pursuit and clears your lock. Hold left click or Space to attack in range. With minion and tower buttons enabled, '+keys.minion+' targets minions and monsters. '+keys.tower+' targets exposed structures.<br>'+cast+' In Settings, choose a hero to customize casting for each skill. Charged skills always cast on release. Tap the suggested item or press V to buy it. B opens the shop, '+keys.recall+' recalls, '+keys.recovery+' uses Recovery, Tab shows scores and Esc pauses.</p><button class="gold">Close</button>'
   dialog.querySelector('button').onclick=()=>dialog.close()
   dialog.showModal()
 }
+window.addEventListener('keydown',e=>{
+  if(dialog.open||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.key.toLowerCase()!=='l')return
+  root.querySelector('#prepick')?.click()
+})
 function home(){lobby(root,dialog,pick,draft,help)}
 function draft(library=false,setup){
   if(setup)pick=setup.pick
@@ -75,14 +79,15 @@ function draft(library=false,setup){
   root.querySelector('.help').onclick=help
   const favorite=root.querySelector('.heart')
   const saved=settings.favorites
+  const roster=root.querySelector('.roster')
+  const cards=new Map(heroes.map((h,i)=>[h,roster.children[i]]))
+  let ordered=heroes
   function markFavorites(){
     const active=saved.includes(pick.id)
     favorite.setAttribute('aria-pressed',active)
     favorite.setAttribute('aria-label','Favorite '+pick.name)
     favorite.title=(active?'Remove from favorites':'Add to favorites')+' (F)'
-    root.querySelectorAll('.roster button').forEach((button,i)=>{
-      button.classList.toggle('saved',saved.includes(heroes[i].id))
-    })
+    for(const [hero,button] of cards)button.classList.toggle('saved',saved.includes(hero.id))
   }
   function toggle(h){
     const i=saved.indexOf(h.id)
@@ -92,8 +97,8 @@ function draft(library=false,setup){
     markFavorites()
   }
   favorite.onclick=()=>toggle(pick)
-  let fixedLane=''
-  const browse=search=>gallery(dialog,pick,saved,toggle,i=>roster.children[i].click(),search,search?'':fixedLane,totals)
+  let fixedLane=setup?.fixedLane||''
+  const browse=search=>gallery(dialog,pick,saved,toggle,i=>cards.get(heroes[i]).click(),search,search?'':fixedLane,totals)
   root.querySelector('.browse').onclick=()=>browse(false)
   const arcanaPick=root.querySelector('#arcanaPick')
   arcanaPick.onclick=()=>editArcana(dialog,pick,settings.arcana,save)
@@ -116,7 +121,6 @@ function draft(library=false,setup){
     save();showChoice()
   })
   loadoutPick.onclick=()=>editLoadouts(dialog,assignment,settings,()=>{save();showChoice()})
-  const roster=root.querySelector('.roster')
   roster.addEventListener('wheel',e=>{
     if(e.ctrlKey||e.shiftKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return
     e.preventDefault()
@@ -132,7 +136,7 @@ function draft(library=false,setup){
     }
     if(k==='arrowright'||k==='arrowleft'){
       e.preventDefault()
-      const i=(heroes.indexOf(pick)+(k==='arrowright'?1:-1)+heroes.length)%heroes.length
+      const i=(ordered.indexOf(pick)+(k==='arrowright'?1:-1)+ordered.length)%ordered.length
       roster.children[i].click()
       roster.children[i].focus({preventScroll:true})
     }else if(!e.repeat){
@@ -313,6 +317,19 @@ function draft(library=false,setup){
     badge.title=commonSkills[key].name
     badge.setAttribute('aria-label',badge.title)
   }
+  function markLane(){
+    const position=positions.find(([lane])=>lane===fixedLane)
+    if(position)roster.style.setProperty('--branch','url(assets/branch-'+position[1]+'.png)')
+    // Move the buttons themselves so tab, arrow and swipe order agree.
+    ordered=position?[...heroes].sort((a,b)=>Number(b.lane===fixedLane)-Number(a.lane===fixedLane)):heroes
+    for(const hero of ordered){
+      const button=cards.get(hero),recommended=hero.lane===fixedLane
+      button.classList.toggle('laneMatch',recommended)
+      button.title=recommended?'Recommended for '+fixedLane:''
+      roster.append(button)
+    }
+    cards.get(pick).scrollIntoView({block:'nearest',inline:'nearest'})
+  }
   function updateTeam(){
     const allies=teamFor(assignment,pool)
     root.querySelector('.team').innerHTML='<h3><button aria-haspopup="dialog" aria-keyshortcuts="H">TEAM SETUP ▾</button></h3>'+allies.map((ally,i)=>
@@ -332,13 +349,7 @@ function draft(library=false,setup){
     lane.classList.toggle('fixedLane',!!fixedLane)
     lane.onclick=()=>lanePicker(dialog,pick,assignment.lane,pool,settings,(name,keep)=>{
       fixedLane=keep?name:''
-      const key=positions.find(([lane])=>lane===name)[1]
-      roster.style.setProperty('--branch','url(assets/branch-'+key+'.png)')
-      heroes.forEach((hero,i)=>{
-        const button=roster.children[i],recommended=hero.lane===fixedLane
-        button.classList.toggle('laneMatch',recommended)
-        button.title=recommended?'Recommended for '+name:''
-      })
+      markLane()
       assignment=assigned(pick,name)
       updateTeam();showChoice()
     },!!fixedLane)
@@ -347,7 +358,7 @@ function draft(library=false,setup){
     if(assignment.id!==h.id)assignment=assigned(h,fixedLane)
     const token=++revision,selection=++request
     skillSlot=null;legacyPreview=false;shadowAt=Infinity;combo=0;followUps=null;armorAt=Infinity;pick=h;markFavorites();showChoice();turn=-.3;preview=null
-    root.querySelectorAll('.roster button').forEach((b,i)=>b.setAttribute('aria-pressed',heroes[i]===pick))
+    for(const [hero,b] of cards)b.setAttribute('aria-pressed',hero===pick)
     root.querySelector('.roster [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'})
     if(library)root.querySelector('.team').innerHTML=
       `<h3>BASE STATS</h3><div class="stats">Health <b>${h.hp}</b>Attack <b>${h.atk}</b>Mana <b>${h.mana||'—'}</b>Range <b>${h.range>5?'Ranged':'Melee'}</b></div>`
@@ -421,13 +432,13 @@ function draft(library=false,setup){
     }catch(e){console.error(e)}
     if(revision===token)stage.setAttribute('aria-busy','false')
   }
-  root.querySelectorAll('.roster button').forEach((b,i)=>b.onclick=()=>{
-    const h=heroes[i]
+  for(const [h,b] of cards)b.onclick=()=>{
     stopSounds()
     sound([105,142,169].includes(h.id)?h.id+'-select':'select')
     speaker(h.id,settings)('select')
     select(h)
-  })
+  }
+  if(fixedLane)markLane()
   select(pick)
   root.querySelector('.confirm button').onclick=e=>{
     if(library){stopSounds();sound('select');dispose();draft();return}
