@@ -1,3 +1,4 @@
+import {timePreview} from './sun-bin.js'
 import {strikePath} from './gao.js'
 import {gaoEffects} from './gao-effects.js'
 import {dianEffects} from './dian-effects.js'
@@ -1267,6 +1268,13 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       }
       if(player.hero.id===166&&spec===shape(player.hero,0)&&chargeInRange(game,player))
         spec={kind:'self',reach:chargeReach}
+      if(player.hero.id===118&&(spec===shape(player.hero,0)||spec===shape(player.hero,2))){
+        const impact=timePreview(game,player,aim,spec)
+        if(impact){
+          drawAim(ctx,screen(impact.center),s,aspect,{kind:'self',reach:impact.radius},null,impact.center)
+          if(impact.target)ring(...screen(impact.target),1.65*s,'#ffda72',3)
+        }
+      }
       if(player.hero.id===153&&spec===shape(player.hero,2)){
         const path=strikePath(player,aim,spec.reach)
         spec={...spec,reach:path.left}

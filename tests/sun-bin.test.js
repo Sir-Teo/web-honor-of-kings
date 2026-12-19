@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {timeSpeed} from '../web/sun-bin.js'
+import {shape} from '../web/aim.js'
+import {timeSpeed,timePreview} from '../web/sun-bin.js'
 import {clearSlows} from '../web/traits.js'
 
 const east={x:1,y:0}
@@ -98,4 +99,31 @@ test('Time Flux and Hourglass grant flat speed and ranked cooldown reduction',()
   assert.equal(timeSpeed(p,g.time),390)
   assert.equal(timeSpeed(a,g.time),260)
   assert.equal(g.cooldown(p,1),8.5)
+})
+
+test('Time previews use the first visible interception and exclude concealed heroes',()=>{
+  const {g,p,e}=arena()
+  const bomb=shape(p.hero,0),lapse=shape(p.hero,2)
+  const m=g.add(1,'minion',{x:46,y:51.8},3000,0,0)
+  assert.equal(timePreview(g,p,east,bomb).target,e)
+  assert.equal(timePreview(g,p,east,lapse).target,m)
+  e.hiddenUntil=5
+  assert.equal(timePreview(g,p,east,bomb),null)
+  m.y=55
+  assert.deepEqual(timePreview(g,p,east,lapse).center,{x:54,y:50})
+  g.cast(p,0,east)
+  g.tick(.4)
+  assert.ok(e.bomb)
+})
+
+test('Time Lapse preview and deployment agree at the map edge',()=>{
+  const {g,p}=arena()
+  Object.assign(p,{x:96,y:45})
+  const preview=timePreview(g,p,east,shape(p.hero,2))
+  assert.equal(preview.radius,6)
+  assert.deepEqual(preview.center,{x:100,y:45})
+  g.cast(p,2,east)
+  g.tick(.4)
+  const {x,y}=g.timeFields[0]
+  assert.deepEqual({x,y},preview.center)
 })

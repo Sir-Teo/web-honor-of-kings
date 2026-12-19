@@ -1,3 +1,4 @@
+import {shape} from './aim.js'
 import {controlDuration} from './boots.js'
 import {disable} from './rewards.js'
 import {intercept} from './projectiles.js'
@@ -16,6 +17,30 @@ export function timeSpeed(u,t){
   return passive+(u.flux?.until>t?u.flux.speed:0)
 }
 
+function trajectory(u,start,v,spec){
+  const length=Math.hypot(v.x,v.y)
+  const dx=length?v.x/length:1,dy=length?v.y/length:0
+  const edge=(x,d)=>d>0?(100-x)/d:d<0?-x/d:Infinity
+  const left=Math.min(spec.reach,edge(start.x,dx),edge(start.y,dy))
+  return {x:start.x,y:start.y,u,dx,dy,left,width:spec.width}
+}
+
+function timeContact(g,b,step,preview=false){
+  const units=g.enemies(b.u,step+b.width,b).filter(e=>e.kind!=='tower'&&e.kind!=='base'&&
+    (!preview||!g.concealed(e,b.u.team)))
+  return intercept(g,b,step,b.width,units)?.first
+}
+
+// Aiming projects current visible positions. Flight tests every unit again each tick.
+export function timePreview(g,u,v,spec){
+  const b=trajectory(u,u,v,spec)
+  const target=timeContact(g,b,b.left,true)
+  const ultimate=spec===shape(u.hero,2)
+  if(!target&&!ultimate)return null
+  const center=target||{x:b.x+b.dx*b.left,y:b.y+b.dy*b.left}
+  return {center,radius:ultimate?6:4,target}
+}
+
 export function castTime(g,u,i,{start,v,hit,color}){
   const rank=u.ranks[i]-1
   u.hourglass=g.time+2
@@ -32,9 +57,7 @@ export function castTime(g,u,i,{start,v,hit,color}){
     }
     return
   }
-  const length=Math.hypot(v.x,v.y)
-  g.timeShots.push({...start,u,rank,hit,color,ultimate:i===2,magic:u.magic||0,
-    dx:length?v.x/length:1,dy:length?v.y/length:0,left:14})
+  g.timeShots.push({...trajectory(u,start,v,shape(u.hero,i)),rank,hit,color,ultimate:i===2,magic:u.magic||0})
 }
 
 function affect(g,b,center,radius,damage,slow=0){
@@ -74,16 +97,15 @@ export function advanceTimeShots(g,dt){
   if(!g.timeShots.length)return
   g.timeShots=g.timeShots.filter(b=>{
     const step=Math.min(b.left,dt*28)
-    const units=g.enemies(b.u,step+2,b).filter(e=>e.kind!=='tower'&&e.kind!=='base')
-    const contact=intercept(g,b,step,b.ultimate?2:1.6,units)
+    const contact=timeContact(g,b,step)
     b.x+=b.dx*step;b.y+=b.dy*step;b.left-=step
     if(!contact&&b.left>1e-8&&b.x>0&&b.x<100&&b.y>0&&b.y<100)return true
     if(b.ultimate){
-      const {x,y}=contact?.first||b
+      const {x,y}=contact||b
       const field={x,y,shot:b,until:g.time+5}
       g.timeFields.push(field)
       affect(g,b,field,6,fieldDamage(b),1)
-    }else if(contact)attach(g,b,contact.first)
+    }else if(contact)attach(g,b,contact)
     return false
   })
 }
