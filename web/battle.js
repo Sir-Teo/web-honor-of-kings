@@ -101,6 +101,13 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     events.abort();cancelAnimationFrame(raf);view?.dispose();dialog.close();next()
   }
   $('.loading button').onclick=()=>quit()
+  // Prime optional menu art alongside the battlefield. A missing icon
+  // must never delay joining a match or trigger a full battlefield retry.
+  for(const src of ['assets/skills/'+pick.id+'-passive.png',...items.map(item=>item.icon)]){
+    const image=new Image()
+    image.fetchPriority='low'
+    image.src=src
+  }
   const progress=$('.loading progress')
   try{
     view=await field(root,g,percent=>{

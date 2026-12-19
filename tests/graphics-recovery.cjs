@@ -43,9 +43,22 @@ async function run(){
       await p.waitForSelector('#resume:enabled')
       assert.ok(await p.evaluate(()=>colors>8),'restored 3D field has visible detail')
       assert.equal(await p.evaluate(()=>game.time),time)
+      const checkImages=async selector=>{
+        const images=p.locator(selector)
+        assert.ok(await images.count()>0)
+        const missing=await images.evaluateAll(async imgs=>{
+          await Promise.allSettled(imgs.map(img=>img.decode()))
+          return imgs.filter(img=>!img.naturalWidth).map(img=>img.src)
+        })
+        assert.deepEqual(missing,[])
+      }
+      await checkImages('.abilityList img')
       await press('#resume')
       await p.waitForFunction(t=>game.time>t+.15,time)
       assert.ok(await p.evaluate(()=>game===match&&!game.input.move.x&&!game.input.move.y))
+      await press('#shop')
+      await checkImages('.goods img')
+      await press('.equipment #resume')
       assert.deepEqual(errors,[])
       console.log(width,height,'offline graphics recovery OK')
       await p.close()

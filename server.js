@@ -16,7 +16,9 @@ const server=createServer(async(req,res)=>{
   const ext=extname(url.pathname),info=await stat(url).catch(()=>null)
   if(!types[ext]||!info?.isFile()){res.writeHead(404).end();return}
   res.setHeader('Content-Type',types[ext])
-  res.setHeader('Cache-Control','no-cache')
+  // Reuse APK artwork across screens, including short connection drops.
+  const media=path.startsWith('/assets/')&&['.png','.webp','.wav','.ttf'].includes(ext)
+  res.setHeader('Cache-Control',media?'private, max-age=3600':'no-cache')
   res.setHeader('Vary','Accept-Encoding')
   const tag='W/"'+info.size+'-'+info.mtimeMs+'"'
   res.setHeader('ETag',tag)
