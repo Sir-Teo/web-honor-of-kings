@@ -1,3 +1,4 @@
+import {defenseItems,defenseNotes,equipDefense} from './defense-items.js'
 import {attributes} from './progression.js'
 // Slots store catalogue indices. The first six keep existing saved preferences valid.
 // Recipes use item IDs so new items can be added without renumbering components.
@@ -52,7 +53,8 @@ const catalog=[
   [1714,'Guardian',850,{health:500,swift:5},[1701,1311]],
   ...[['Crimson Shadow',1711,[1721,1747,1723,1737]],['Guardian',1714,[1724,1725,1753,1754]]].flatMap(
     ([name,base,ids])=>ids.map((id,i)=>[id,name+' · '+['Redemption','Starspring','Howl','Radiance'][i],
-      2080,{health:1200,swift:7.5},[base,1321],i+1]))
+      2080,{health:1200,swift:7.5},[base,1321],i+1])),
+  ...defenseItems
 ]
 
 const acts=[
@@ -91,7 +93,7 @@ export const items=catalog.map(([id,name,price,stats,recipe=[],active])=>{
   const jungle=Math.floor(id/100)===15?jungleGear(id):null
   const roam=id>=1700&&id<1800?roamGear(id,recipe,active):null
   const category=roam?'Roam':jungle?'Jungle':id===11110?'Physical':['Physical','Magic','Defense','Boots'][Math.floor(id/100)-11]
-  return {name,price,jungle,roam,note:[note+passive,jungle&&jungleNote(jungle),roam?.note].filter(Boolean).join(' · '),stats,id,category,recipe,icon:'assets/items/'+id+'.png'}
+  return {name,price,jungle,roam,note:[note+passive,defenseNotes[id],jungle&&jungleNote(jungle),roam?.note].filter(Boolean).join(' · '),stats,id,category,recipe,icon:'assets/items/'+id+'.png'}
 })
 // A saved report keeps the original value across balance updates.
 export const wealth=u=>u.value??Math.floor(u.gold+u.bag.reduce((sum,i)=>sum+items[i].price,0))
@@ -142,12 +144,13 @@ function equip(u,bag){
     total[gear.stat]=(total[gear.stat]||0)+gear.amount*u.hunts
     if(gear.tier===3)total.cdr=(total.cdr||0)+.2*u.hunts
   }
+  equipDefense(u,bag.map(i=>items[i].id),total)
   if(u.dread)total.attack=u.arcanaStats?.attack||0
   const {attack=0,magic=0,amplify=0,move=0,swift=0,speed=0,health=0,mana=0,cdr=0,drain=0,vamp=0}=total
   const base=attributes(u.hero,u.level)
   if(u.arcana)u.baseDefense={armor:base.armor,resist:base.resist}
   u.baseSpeed=base.speed
-  const max=base.hp+Math.round(health)+(u.armorHealth||0)
+  const max=Math.round((base.hp+Math.round(health))*(u.defenseItems?.has(1332)?1.04:1))+(u.armorHealth||0)
   const maxMana=u.hero.mana?base.mana+mana:0
   if(u.hp)u.hp=Math.min(max,u.hp+Math.max(0,max-u.max))
   u.mana=Math.min(maxMana,u.mana+Math.max(0,maxMana-u.maxMana))
@@ -194,12 +197,12 @@ export function sell(u,slot){
 
 export function refreshGear(u){equip(u,u.bag)}
 const plans={
-  RoamTank:[1701,1714,1411,1422,1724,1325,1323,1324,1122],
+  RoamTank:[1701,1714,1411,1422,1724,1325,1333,1323,1335,1324,1336,1347],
   RoamSupport:[1701,1711,1411,1423,1747,1226,1325,1231,1232],
   Jungle:[1511,1523,1411,1533,1425,1132,1136,1131,1325],
   Support:[1211,1411,1214,1226,1325,1231,1232,1222],
   Mage:[1211,1411,1214,1423,1226,1221,1231,1232,1222,1325],
-  Tank:[1311,1411,1325,1422,1323,1321,1324,1122],
+  Tank:[1311,1411,1325,1422,1331,1323,1335,1321,1333,1324,1336,1332],
   Marksman:[1111,1411,1121,1425,1132,1123,1113,1136,1131,1124,1113],
   Fighter:[1111,1411,1122,1421,1131,1124,1132,1325,1323],
   Assassin:[1111,1411,1124,1425,1121,1132,1131,1113,1325]
@@ -216,12 +219,12 @@ function rolePlan(hero){
   return hero.id===537?'Mage':hero.role
 }
 const defaults={
-  RoamTank:[1724,1422,1325,1323,1324,1122],
+  RoamTank:[1724,1422,1333,1335,1336,1347],
   RoamSupport:[1747,1423,1226,1325,1231,1232],
   Jungle:[1533,1425,1132,1136,1131,1325],
   Support:[1423,1226,1325,1231,1232,1222],
   Mage:[1423,1226,1231,1232,1222,1325],
-  Tank:[1422,1325,1323,1321,1324,1122],
+  Tank:[1422,1331,1335,1333,1336,1332],
   Marksman:[1425,1132,1136,1131,1124,1113],
   Fighter:[1421,1131,1124,1132,1325,1323],
   Assassin:[1425,1124,1132,1131,1113,1325]

@@ -1,3 +1,4 @@
+import {recoveryRate} from './kits.js'
 import {lastHitDamage} from './strikes.js'
 import {maxLevel,xpNeeded} from './skill-order.js'
 import {recallProgress} from './recall.js'
@@ -56,7 +57,7 @@ export async function healthBars(game){
       return
     }
     const k=Math.max(.32,width/186),left=Math.round(x-93*k)
-    const shield=shieldTotal(u,t)
+    const shield=shieldTotal(u,t)+(u.veil||0)
     const total=Math.max(u.max,u.hp+shield)
     const hp=186*k*u.hp/total
     const color=u===player?'green':u.team===player.team?'blue':'red'
@@ -66,7 +67,7 @@ export async function healthBars(game){
     bar(ctx,'Battle_'+color+'Hp_v44',0,0,hp,16*k)
     bar(ctx,'Battle_whiteHp',hp,0,186*k*shield/total,16*k)
     if(u.flux?.until>t&&u.flux.damage&&u.team===player.team){
-      const heal=Math.min(u.max-u.hp,u.flux.damage*(u.wounded>t?.125:.25))
+      const heal=Math.min(u.max-u.hp,u.flux.damage*.25*recoveryRate(u,t))
       ctx.globalAlpha=.6
       bar(ctx,'Battle_greenHp_v44',hp,0,186*k*heal/total,16*k)
       ctx.globalAlpha=1

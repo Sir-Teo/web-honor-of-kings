@@ -1,3 +1,4 @@
+import {fearless} from './defense-items.js'
 import {boltPower} from './traits.js'
 import {chargeDamage} from './arthur.js'
 import {enhancedDamage} from './devara.js'
@@ -42,6 +43,7 @@ export function strike(g,u,v,power){
 export function adjustedDamage(g,u,v,damage){
   const t=g.time
   if(u.jungle&&v.kind==='minion'&&t<600)damage*=.75
+  damage*=1+fearless(u,t)
   if(u.rageUntil>t)damage*=1.1
   if(u.weakenedUntil>t)damage*=1-u.weakness
   if(v.guardUntil>t)damage*=.8

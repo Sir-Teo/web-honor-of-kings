@@ -13,7 +13,7 @@ export function pursuit(g,u,v){
 }
 
 const slows=['cinderSlow','dianSlow','brandSlow','daggerSlow','mechSlow','hammerSlow','lapseSlow','timeSlow',
-  'bombSlow','grenadeSlow','mirrorUntil','vaultSlow','dryadSlow','slamSlow','slow','frostEnd',
+  'coldUntil','shockUntil','bombSlow','grenadeSlow','mirrorUntil','vaultSlow','dryadSlow','slamSlow','slow','frostEnd',
   'halberdSlow','chill','featherSlow','siegeSlow','sunSlow']
 export function clearSlows(u,t=Infinity){
   let active=0

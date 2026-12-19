@@ -10,10 +10,15 @@ export function clearControl(u){
 }
 export const dist=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y)
 
+export function recoveryRate(u,t){
+  const bonus=u.defenseItems?.has(1334)?.05*Math.floor((1-u.hp/u.max)*10+1e-8):0
+  return (1+bonus)*(u.wounded>t?.5:u.imperil>t?.65:1)
+}
+
 export function restore(g,u,n,source,active=true){
   if(!u.hp)return 0
   const before=u.hp
-  u.hp=Math.min(u.max,u.hp+n*(u.wounded>g.time?.5:1))
+  u.hp=Math.min(u.max,u.hp+n*recoveryRate(u,g.time))
   const healed=u.hp-before
   if(source&&source!==u&&u.hero&&source.team===u.team)source.healing+=healed
   if(active&&healed>=5&&u.hero&&(u===g.player||source===g.player))combatNumber(g,u,healed,'heal')
