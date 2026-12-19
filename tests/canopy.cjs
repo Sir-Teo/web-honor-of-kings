@@ -1,0 +1,56 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+
+async function main(){
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  try{
+    for(const [quality,shadows] of [['eco',false],['standard',true],['high',false],['high',true]]){
+      const page=await browser.newPage({viewport:{width:640,height:480}})
+      const errors=[],masks=[]
+      page.on('pageerror',e=>errors.push(e.message))
+      page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+      page.on('request',r=>{if(r.url().endsWith('/grass.bin'))masks.push(r.url())})
+      await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      const result=await page.evaluate(async([quality,shadows])=>{
+        const T=await import('./lib/three.module.min.js')
+        const {surface,landscape}=await import('./terrain.js')
+        const {shadowStage}=await import('./lighting.js')
+        const renderer=new T.WebGLRenderer({preserveDrawingBuffer:true})
+        renderer.setSize(640,480)
+        document.body.replaceChildren(renderer.domElement)
+        const scene=new T.Scene(),camera=new T.OrthographicCamera(-10,10,7.5,-7.5,.1,50)
+        camera.position.set(37,20,44)
+        camera.lookAt(37,0,32)
+        if(shadows)shadowStage(scene,renderer,quality).follow(37,32)
+        const update=await landscape(scene,await surface(quality==='high'?'ground-hd':'ground'),quality,shadows)
+        const gl=renderer.getContext()
+        function frame(t,reduced=false){
+          update?.(t,[],new Set(),()=>true,reduced)
+          renderer.render(scene,camera)
+          const rgba=new Uint8Array(640*480*4)
+          gl.readPixels(0,0,640,480,gl.RGBA,gl.UNSIGNED_BYTE,rgba)
+          return rgba
+        }
+        const diff=(a,b)=>a.reduce((n,v,i)=>n+(v!==b[i]),0)
+        const meshes=scene.children.filter(m=>m.isMesh)
+        for(const m of meshes)m.visible=m.name.includes('MYHDTree_')
+        const moving=diff(frame(1),frame(2))
+        const still=diff(frame(1,true),frame(2,true))
+        for(const m of meshes)m.visible=m.name.includes('TreeTrunk')
+        const trunks=diff(frame(1),frame(2))
+        for(const m of meshes)m.visible=true
+        frame(2)
+        return {moving,still,trunks}
+      },[quality,shadows])
+      console.log(quality,shadows,result)
+      assert.equal(masks.length,quality==='eco'?0:1)
+      assert.equal(result.still+result.trunks,0)
+      if(quality==='high')assert.ok(result.moving>100)
+      else assert.equal(result.moving,0)
+      assert.deepEqual(errors,[])
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/canopy-'+quality+'.jpg'})
+      await page.close()
+    }
+  }finally{await browser.close()}
+}
+main().catch(e=>{console.error(e);process.exitCode=1})

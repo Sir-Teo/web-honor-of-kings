@@ -7,20 +7,43 @@ export async function surface(name){
   map.colorSpace=T.SRGBColorSpace
   return map
 }
-// The baked interactive grass shares arena coordinates with the heroes.
-// Bend the tips only, keeping the roots fixed in the ground.
-function interactiveGrass(material){
-  const clock={value:0},centers={value:new Float32Array(20)},count={value:0}
+// A broad gust travels from the river toward the trees. The material
+// variants share one simulation clock, including pause and reduced motion.
+const windShader=`
+  uniform float windTime;
+  vec2 gust(vec2 p){
+    float phase=dot(p,vec2(.39,.16))-windTime*1.8;
+    float strength=.55+.45*sin(phase*.47+sin(p.y*.31-windTime*.6));
+    return vec2(1.,.41)*strength*(.45+.55*sin(phase));
+  }
+`
+
+function swayCanopy(material,clock){
   material.onBeforeCompile=shader=>{
-    Object.assign(shader.uniforms,{grassTime:clock,heroCenters:centers,heroCount:count})
-    shader.vertexShader=`
-      uniform float grassTime;
+    shader.uniforms.windTime=clock
+    shader.vertexShader=windShader+shader.vertexShader.replace('#include <begin_vertex>',`
+      #include <begin_vertex>
+      if(windTime>=0.0){
+        float crown=smoothstep(.55,4.8,position.y);
+        transformed.xz+=gust(position.xz)*(.16*crown);
+      }
+    `)
+  }
+}
+
+function interactiveGrass(material,clock){
+  const centers={value:new Float32Array(20)},count={value:0}
+  material.onBeforeCompile=shader=>{
+    Object.assign(shader.uniforms,{windTime:clock,heroCenters:centers,heroCount:count})
+    shader.vertexShader=windShader+`
+      attribute vec2 grassMask;
       uniform vec2 heroCenters[10];
       uniform int heroCount;
     `+shader.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
-      float tip=grassTime<0.0?0.0:smoothstep(0.05,1.45,position.y);
-      vec2 bend=vec2(0.085,0.035)*sin(dot(position.xz,vec2(1.35,0.9))+grassTime*2.2);
+      float tip=windTime<0.0?0.0:grassMask.y;
+      float flutter=sin(dot(position.xz,vec2(1.35,.9))-windTime*2.2);
+      vec2 bend=.13*gust(position.xz)+vec2(.045,.018)*flutter*(1.+grassMask.x);
       for(int i=0;i<10;i++){
         if(i>=heroCount)break;
         vec2 delta=position.xz-heroCenters[i];
@@ -31,8 +54,7 @@ function interactiveGrass(material){
       transformed.y-=tip*dot(bend,bend);
     `)
   }
-  return (time,heroes,hidden,visible,reduced)=>{
-    clock.value=reduced?-1:time
+  return (heroes,hidden,visible,reduced)=>{
     count.value=0
     if(reduced)return
     for(const h of heroes){
@@ -75,10 +97,12 @@ export async function landscape(scene,map,quality,shadows=false){
   }
   const water=quality!=='eco'&&riverSurface(ground)
   scene.background=new T.Color(0x122c37)
-  const [sky,batches,bytes]=await Promise.all([
+  const clock={value:-1}
+  const [sky,batches,bytes,grass]=await Promise.all([
     surface('sky'),
     fetch(folder+'scene.json').then(r=>r.json()),
-    fetch(folder+'scene.bin').then(r=>r.arrayBuffer())
+    fetch(folder+'scene.bin').then(r=>r.arrayBuffer()),
+    quality!=='eco'&&fetch(folder+'grass.bin').then(r=>r.arrayBuffer())
   ])
   // The APK sky dome uses a perspective camera. Tile its mountain texture
   // below the arena to cover the same horizon in the orthographic view.
@@ -95,7 +119,8 @@ export async function landscape(scene,map,quality,shadows=false){
     image.wrapS=image.wrapT=T.RepeatWrapping
     materials.set(key,new Surface({map:image,side:T.DoubleSide,alphaTest:.4}))
   }))
-  let offset=0,updateGrass
+  const variants=new Map()
+  let offset=0,grassOffset=0,updateGrass
   for(const {key,count,indices,name} of batches){
     // Center_texA uses the original 16 tile meshes, with higher UV precision
     // for the 4096px texture. Leave space above the surface for ground effects.
@@ -116,7 +141,15 @@ export async function landscape(scene,map,quality,shadows=false){
     geo.setIndex(new T.BufferAttribute(new Uint16Array(bytes,offset,indices),1))
     offset+=indices*2
     const m=new T.Mesh(geo,materials.get(key))
-    if(quality!=='eco'&&name.includes('InteractiveGrass'))updateGrass=interactiveGrass(m.material)
+    if(grass&&name.includes('InteractiveGrass')){
+      geo.setAttribute('grassMask',new T.BufferAttribute(new Uint8Array(grass,grassOffset,count*2),2,true))
+      grassOffset+=count*2
+      updateGrass??=interactiveGrass(m.material,clock)
+      variants.set(key,'grass')
+    }else if(quality==='high'&&/MYHD(Tree_|Foliage)/.test(name)){
+      swayCanopy(m.material,clock)
+      variants.set(key,'canopy')
+    }
     m.receiveShadow=shadows
     m.name=name
     scene.add(m)
@@ -124,12 +157,14 @@ export async function landscape(scene,map,quality,shadows=false){
   if(shadows)for(const [key,material] of materials){
     receiveShadows(material)
     // Keep the river and bending grass programs separate from static props.
-    const variant=key==='ground'?'river':batches.some(b=>b.key===key&&b.name.includes('InteractiveGrass'))?'grass':'prop'
+    const variant=key==='ground'?'river':variants.get(key)||'prop'
     material.customProgramCacheKey=()=>variant
   }
+  if(grass&&grassOffset!==grass.byteLength)throw Error('Invalid grass masks')
   if(offset!==bytes.byteLength)throw Error('Invalid terrain buffers')
   if(water)return (time,heroes,hidden,visible,reduced)=>{
-    updateGrass?.(time,heroes,hidden,visible,reduced)
+    clock.value=reduced?-1:time
+    updateGrass?.(heroes,hidden,visible,reduced)
     water(time,heroes,hidden,visible,reduced)
   }
 }
