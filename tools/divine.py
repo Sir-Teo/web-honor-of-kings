@@ -4,6 +4,7 @@ from export import out,json,texture
 
 def export_divine():
     export_dash()
+    export_lightning()
     parts={}
     for name,prefab,mesh,material,tex in [
         ('fist','6391514f519d9204','b25175f820a10ef1','28eeba06fafe4ff4','2a29ac27f8e7d27f'),
@@ -81,3 +82,36 @@ def export_dash():
         print(name,len(index),posed.min(0),posed.max(0))
         data[name]=dict(name=m.m_Name+'_canying',position=posed.round(5).flatten().tolist(),index=index.flatten().tolist())
     (out/'thunderblaze.json').write_text(json.dumps(data,separators=(',',':'),allow_nan=False)+'\n')
+
+
+def export_lightning():
+    """Four lightning ribbons referenced by DaSiKong_attack02A_01a_LOD3."""
+    from struct import pack
+    from export import source,UnityPy,MeshHandler
+    prefab=source('lightning/prefab','16a2f5c404ae7731')
+    material=source('lightning/Material','27dcd788157fd153')
+    mat=next(o for o in UnityPy.load(material).objects if o.type.name=='Material')
+    assert pack('<q',mat.path_id) in prefab
+    data=[]
+    for obj in UnityPy.load(source('lightning/Mesh','1a11c231c8d24b7b')).objects:
+        if obj.type.name!='Mesh':continue
+        assert pack('<q',obj.path_id) in prefab
+        model=obj.read()
+        h=MeshHandler(model,version=(2022,3,5,1))
+        h.process()
+        assert len(h.m_UV0)==len(h.m_Vertices)
+        # Align each mesh's tapered ends to (0,0,0) and (0,0,1). Preserve
+        # authored lateral displacement and depth relative to that axis.
+        start=min(h.m_Vertices,key=lambda p:p[2])
+        end=max(h.m_Vertices,key=lambda p:p[2])
+        position=[]
+        for x,y,z in h.m_Vertices:
+            a=(z-start[2])/(end[2]-start[2])
+            position.extend([round(x-start[0]-a*(end[0]-start[0]),6),
+                             round(y-start[1]-a*(end[1]-start[1]),6),round(a,6)])
+        data.append(dict(name=model.m_Name,position=position,
+            uv=[round(c,6) for pair in h.m_UV0 for c in pair],
+            index=[i for group in h.get_triangles() for tri in group for i in tri]))
+    assert len(data)==4
+    data.sort(key=lambda part:part['name'])
+    (out/'lightning.json').write_text(json.dumps(data,separators=(',',':'),allow_nan=False)+'\n')

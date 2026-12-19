@@ -12755,5 +12755,17 @@
   "dash/02c11b8ed07c3506": {
     "key": "02c11b8ed07c3506",
     "sha256": "07ebb957f0672f8f06e3cda06986645817d0c93134e85033ebe1a54fc43d733d"
+  },
+  "lightning/prefab": {
+    "key": "16a2f5c404ae7731",
+    "sha256": "d2e0d99a61c432bc49d20240da546c1faa07cceb9c367f8884815673174fed8f"
+  },
+  "lightning/Material": {
+    "key": "27dcd788157fd153",
+    "sha256": "b0aa35b96980d264a2cbafdcd8b097e41a656fa1a95261471480e5143ba3bf32"
+  },
+  "lightning/Mesh": {
+    "key": "1a11c231c8d24b7b",
+    "sha256": "ee5a631b8a1ff40d61d5e923592c9382b88e2e819c426427362a71f325bccb22"
   }
 }
