@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {mechSpeed,repairAmount} from '../web/liu-shan.js'
+import {mechSpeed,repairAmount,mechTargets} from '../web/liu-shan.js'
 
 function scene(){
   const g=new Match(heroes.find(h=>h.id===114)),u=g.player,e=g.heroes[5]
@@ -91,4 +91,24 @@ test('death clears pending mech attacks, movement bonuses and spin',()=>{
   frames(90)
   assert.equal(e.hp,e.max)
   assert.ok(!u.overcharge&&!u.slam&&!u.claw&&!u.mechSpin)
+})
+
+test('mech aiming excludes protected towers and rechecks the cone at contact',()=>{
+  const {g,u,e,frames}=scene(),face={x:1,y:0}
+  const outer=g.defenses.find(v=>v.team&&v.tier===3)
+  const inner=g.defenses.find(v=>v.team&&v.lane===outer.lane&&v.tier===2)
+  Object.assign(outer,{x:54,y:50})
+  Object.assign(inner,{x:55,y:50})
+  e.shroud=1
+  assert.deepEqual(new Set(mechTargets(g,u,1,face)),new Set([outer,e]))
+  assert.equal(e.shroud,1)
+  g.cast(u,1,face)
+  e.x=47
+  frames(14)
+  assert.equal(e.shroud,1)
+  assert.ok(outer.stun>g.time)
+  assert.equal(inner.hp,inner.max)
+  assert.ok(mechTargets(g,u,2).includes(e))
+  e.immune=g.time+1
+  assert.ok(!mechTargets(g,u,2).includes(e))
 })

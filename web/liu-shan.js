@@ -14,6 +14,16 @@ export function mechDamage(u,i){
   return [350+50*rank+1.22*u.atk,400+80*rank+u.atk,380+190*rank+1.1*(u.bonus?.attack||0)][i]
 }
 
+// Aiming can inspect this list without consuming a spell shield.
+export function mechTargets(g,u,i,face,center=u){
+  const radius=[3,clawShape.reach,5][i]
+  return g.enemies(u,radius,center).filter(e=>{
+    if(e.returning||e.invulnerable>g.time||e.immune>g.time)return false
+    if((e.kind==='tower'||e.kind==='base')&&g.locked(e))return false
+    return i!==1||(e.x-u.x)*face.x+(e.y-u.y)*face.y>=clawShape.cosine*dist(u,e)
+  })
+}
+
 function impact(g,u,e,i,damage,slow=false,roll){
   const structure=e.kind==='tower'||e.kind==='base',t=g.time
   if(!e.hp||e.returning||e.invulnerable>t||e.immune>t||structure&&g.locked(e)||blockSkill(g,e))return
@@ -64,21 +74,21 @@ export function advanceMech(g,u){
   if(claw&&t>=claw.start+14/30){
     u.claw=null
     const v=claw.face
-    g.effect('sector',u,v,'#76ecff',.24,clawShape.reach).shape=clawShape
-    for(const e of g.enemies(u,clawShape.reach)){
-      if((e.x-u.x)*v.x+(e.y-u.y)*v.y>=clawShape.cosine*dist(u,e))impact(g,u,e,1,claw.damage)
-    }
+    const fx=g.effect('sector',u,v,'#76ecff',.24,clawShape.reach)
+    fx.shape=clawShape
+    fx.mech=true
+    for(const e of mechTargets(g,u,1,v))impact(g,u,e,1,claw.damage)
   }
   if(jump&&t>=jump.start+20/30){
     u.mechJump=null
-    g.effect('hammer',jump,jump,'#ffdc8b',.42,3)
-    for(const e of g.enemies(u,3,jump))impact(g,u,e,0,jump.damage,false,jump.roll)
+    g.effect('hammer',jump,jump,'#ffdc8b',.42,3).mech=true
+    for(const e of mechTargets(g,u,0,null,jump))impact(g,u,e,0,jump.damage,false,jump.roll)
   }
   while(spin&&spin.count<6&&t>=spin.start+.5*(spin.count+1)){
     spin.count++
     const slow=spin.count%2===0
-    g.effect('ring',u,u,'#8ffaff',.28,5)
-    for(const e of g.enemies(u,5))impact(g,u,e,2,spin.damage,slow)
+    g.effect('ring',u,u,'#8ffaff',.28,5).mech=true
+    for(const e of mechTargets(g,u,2))impact(g,u,e,2,spin.damage,slow)
     if(spin.count===6)u.mechSpin=null
   }
 }

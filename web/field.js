@@ -1,3 +1,5 @@
+import {mechEffects} from './mech-effects.js'
+import {mechTargets} from './liu-shan.js'
 import {qiaoEffects} from './qiao-effects.js'
 import {stormTargets} from './xiao-qiao.js'
 import {dajiSpells} from './daji-effects.js'
@@ -88,7 +90,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
   const [map,drawHealth,arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText()])
-  let renderer,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
+  let renderer,drawMech,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const active=game.heroes.map(u=>u.hero)
@@ -182,6 +184,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       }),
       active.some(h=>h.id===110)&&garudaEffects(scene,game).then(draw=>drawGaruda=draw),
       active.some(h=>h.id===169)&&bowEffects(scene,game).then(draw=>drawBow=draw),
+      active.some(h=>h.id===114)&&mechEffects(scene,game).then(draw=>drawMech=draw),
       active.some(h=>h.id===106)&&qiaoEffects(scene,game).then(draw=>drawQiao=draw),
       active.some(h=>h.id===109)&&dajiSpells(scene,game,camera).then(draw=>drawDaji=draw),
       active.some(h=>h.id===184)&&songEffects(scene,game).then(draw=>drawSong=draw),
@@ -650,6 +653,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       drawDivine?.(visible)
       drawGaruda?.(hidden,visible)
       drawOverlord(hidden,visible)
+      drawMech?.(hidden,visible)
       drawQiao?.(hidden,visible)
       drawDaji?.(hidden,visible)
       drawSong?.(hidden,visible)
@@ -742,7 +746,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     spear?.(game,screen,s,aspect)
     if(hammer){
       for(const u of game.heroes)if((u.quake||u.hurricane)&&!hidden.has(u))hammer.hero(u,t,screen,s,aspect,ring)
-      for(const f of game.fx)if(f.kind==='hammer'&&inSight(game,f.p,player.team))hammer.smash(f,t,screen,s,aspect)
+      for(const f of game.fx)if(f.kind==='hammer'&&!(f.mech&&drawMech)&&inSight(game,f.p,player.team))hammer.smash(f,t,screen,s,aspect)
     }
     for(const f of game.fx){
       if(!['winter','prison','frost'].includes(f.kind)||!inSight(game,f.p,player.team))continue
@@ -1027,7 +1031,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     if(player.hp)radar.marker(player,'#b2ff65')
     radar.signal(ctx,screen)
     for(const f of game.fx){
-      if(f.kind==='heartHit'||f.flower&&drawQiao)continue
+      if(f.mech&&drawMech||f.kind==='heartHit'||f.flower&&drawQiao)continue
       if(f.kind==='earworm'){
         if(!drawSong&&inSight(game,f.p,player.team)){
           const age=(t-f.start)/f.duration
@@ -1294,6 +1298,12 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       }
       if(player.hero.id===166&&spec===shape(player.hero,0)&&chargeInRange(game,player))
         spec={kind:'self',reach:chargeReach}
+      if(player.hero.id===114){
+        const slot=spec===shape(player.hero,1)?1:spec===shape(player.hero,2)?2:0
+        if(slot)for(const e of mechTargets(game,player,slot,aim)){
+          if(!hidden.has(e))ring(...screen(e),1.5*s,e.kind==='tower'||e.kind==='base'?'#ffda72':'#76ecff',2)
+        }
+      }
       if(player.hero.id===106&&spec===shape(player.hero,2)){
         for(const e of stormTargets(game,player))ring(...screen(e),1.5*s,'#ff98d0',2)
       }
