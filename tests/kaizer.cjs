@@ -100,6 +100,7 @@ async function run(){
       await verify('transform','yuanhuan_cpmj_3g_009','Plane_a_0002')
       await stage(null)
       await p.waitForFunction(()=>window.actor?.suit.visible)
+      assert.ok(await p.evaluate(()=>actor.normal.visible))
       await p.evaluate(()=>window.capture=true)
       await cast(0)
       await p.waitForFunction(()=>window.freeze&&actor.blades[1].visible)

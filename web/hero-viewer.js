@@ -12,12 +12,14 @@ function measure(model,rig,camera){
       box.expandByPoint(point)
     }
   }
-  return {rig,yaw:model.rotation.y,armored:rig.suit?.visible,wings:rig.openWing?.visible,box}
+  return {yaw:model.rotation.y,box}
 }
+
+const forms={110:'Wings',193:'Armor',537:'Legacy'}
 
 // The preview owns its geometry and animation clock. Switching the camera
 // only changes the stage bounds and the existing orthographic projection.
-export function heroViewer(root,stage,actions,cycle,reduced){
+export function heroViewer(root,stage,actions,cycle,reduced,changeForm){
   const toggle=root.querySelector('#heroView')
   const panel=document.createElement('section')
   panel.id='heroViewer'
@@ -34,15 +36,25 @@ export function heroViewer(root,stage,actions,cycle,reduced){
         <button aria-pressed="true" aria-keyshortcuts="1" aria-label="Full body" title="Full body (1)"><img src="assets/viewer-body.png" alt=""><span>Full body</span></button>
         <button aria-pressed="false" aria-keyshortcuts="2" aria-label="Close-up" title="Close-up (2)"><img src="assets/viewer-close.png" alt=""><span>Close-up</span></button>
       </div>
+      <button class="viewForm" aria-pressed="false" aria-keyshortcuts="3" hidden></button>
       <small>Drag to rotate · Tap to attack</small>
       <div class="viewSkills"></div>
     </div>`
   root.append(panel)
-  const [back,prev,next,more,full,close]=panel.querySelectorAll('button')
+  const [back,prev,next,more,full,close,form]=panel.querySelectorAll('button')
   const icons=panel.querySelector('.viewSkills')
   const head=new Vector3(),touches=new Map()
-  let target=0,blend=0,last=0,pinch=0,fit,fromKeyboard
+  let target=0,blend=0,last=0,pinch=0,fromKeyboard
+  const fits=new Map()
   const active=()=>!panel.hidden
+  const held=()=>form.getAttribute('aria-pressed')==='true'
+  function switchForm(on){
+    form.setAttribute('aria-pressed',on)
+    changeForm(on)
+    stage.focus({preventScroll:true})
+  }
+  const releaseForm=()=>{if(held())switchForm(false)}
+  form.onclick=()=>switchForm(!held())
   function zoom(value){
     target=Math.max(0,Math.min(1,value))
     full.setAttribute('aria-pressed',target===0)
@@ -50,6 +62,7 @@ export function heroViewer(root,stage,actions,cycle,reduced){
   }
   function show(on,keyboard=false){
     if(on&&toggle.hidden)return
+    if(!on)releaseForm()
     panel.hidden=!on
     root.classList.toggle('viewing',on)
     toggle.setAttribute('aria-expanded',on)
@@ -80,7 +93,12 @@ export function heroViewer(root,stage,actions,cycle,reduced){
       button.setAttribute('aria-pressed',index===i)
   }
   function select(hero,buttons){
-    fit=null
+    fits.clear()
+    const label=forms[hero.id]
+    form.hidden=!label
+    form.setAttribute('aria-pressed',false)
+    form.textContent=label||''
+    form.title=label?'Keep '+label+' on display (3)':''
     panel.querySelector('strong').textContent=hero.name
     icons.replaceChildren()
     for(const [i,button] of [...buttons].entries()){
@@ -95,13 +113,14 @@ export function heroViewer(root,stage,actions,cycle,reduced){
   function ready(loaded){
     toggle.hidden=!loaded
     more.disabled=!loaded
-    for(const button of [close,full,...icons.children])button.disabled=!loaded
+    for(const button of [close,full,form,...icons.children])button.disabled=!loaded
   }
   function key(k){
     if(k==='c'){show(!active(),true);return true}
     if(!active())return false
     if(k==='escape')show(false)
     else if(k==='1'||k==='2')zoom(k==='1'?0:1)
+    else if(k==='3'&&!form.hidden&&!form.disabled)form.click()
     else if(k==='+'||k==='=')zoom(target+.2)
     else if(k==='-')zoom(target-.2)
     else if(k==='v'&&!more.disabled)actions.click()
@@ -145,8 +164,14 @@ export function heroViewer(root,stage,actions,cycle,reduced){
     camera.updateMatrixWorld()
     let wide=Math.min(camera.zoom,aspect*.98),x=0,y=0
     if(idle){
-      if(fit?.rig!==rig||fit.yaw!==model.rotation.y||fit.armored!==rig.suit?.visible||fit.wings!==rig.openWing?.visible)
+      // Each form has its own silhouette. Reuse its framing when toggling
+      // back so a different sample of the idle loop cannot shift the zoom.
+      const form=rig.suit?.visible?rig.suit:rig.openWing?.visible?rig.openWing:rig
+      let fit=fits.get(form)
+      if(!fit||fit.yaw!==model.rotation.y){
         fit=measure(model,rig,camera)
+        fits.set(form,fit)
+      }
       const {min,max}=fit.box
       const half=(camera.top-camera.bottom)/2
       wide=Math.min(1.35,1.76*half/(max.y-min.y),1.66*camera.right/(max.x-min.x))
@@ -165,5 +190,5 @@ export function heroViewer(root,stage,actions,cycle,reduced){
     if(blend)rig.getObjectByName('Bip001 Head').getWorldPosition(head).project(camera)
     camera.setViewOffset(2,2,x*weight+head.x*blend,y*weight+(.19-head.y)*blend,2,2)
   }
-  return {active,select,ready,skill,key,down,move,up,frame}
+  return {active,select,ready,skill,key,down,move,up,frame,held,releaseForm}
 }

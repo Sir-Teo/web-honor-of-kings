@@ -2123,6 +2123,12 @@ dialog.shopPresets{width:min(630px,95vw);padding:0;font-size:clamp(12px,1.6vw,16
 .viewerTop>div button{font-size:2em;color:var(--gold);padding:0 .35em}
 .viewerBottom{bottom:0;height:var(--bottom-bar);background:linear-gradient(transparent,#04142fdd 75%);border-top:1px solid #acdfff36}
 .viewerBottom small{font-size:.92em;color:#c4defc}
+.viewForm{min-height:38px;padding:.45em .72em;border-radius:4px;color:#c4defc}
+.viewForm[aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:#224571}
+@media(pointer:fine) and (min-width:561px){
+  .viewForm::before{content:'3';font-size:.8em;border:1px solid #acc5eb88;border-radius:3px;margin-right:.5em;padding:.05em .3em}
+}
+@media(max-width:1080px){.viewForm:not([hidden])+small{display:none}}
 .viewSkills,.viewZoom,.viewZoom button{display:flex;align-items:center;gap:.8em}
 .viewZoom button{gap:.3em;color:#aaccee;background:none;border:1px solid transparent;padding:.2em .4em;opacity:.78}
 .viewZoom img{width:clamp(38px,3.2em,60px);aspect-ratio:1}
@@ -2143,6 +2149,7 @@ dialog.shopPresets{width:min(630px,95vw);padding:0;font-size:clamp(12px,1.6vw,16
   .viewerTop>div button{padding:0 .3em;font-size:1.8em}
   .viewZoom span{display:none}
   .viewZoom button{padding:.1em}
+  .viewForm{padding:.35em .45em;font-size:clamp(11px,3.6vw,15px)}
   .viewSkills,.viewZoom{gap:1.8vw}
   .viewSkills button,.viewZoom img{width:min(12vw,55px)}
 }

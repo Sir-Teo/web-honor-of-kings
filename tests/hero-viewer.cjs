@@ -28,13 +28,18 @@ async function main(){
             attack:!!attacking,skill:skillSlot,action:opening&&entrance.action,expanded:viewer.active(),
             sized:Math.abs(aspect-stage.clientWidth/stage.clientHeight)<.001}
           if(attacking)window.attacked=true
+          if(window.ageForm){armorAt-=12000;window.ageForm=false}
+          shot.held=viewer.held()
+          shot.alternate=!!(model.transformed?.visible||model.openWing?.visible||model.suit?.visible)
+          shot.age=now-armorAt
+          shot.playing=!!preview
         `)
         await route.fulfill({response,body})
       })
       const press=s=>touch?p.tap(s):p.click(s)
       const key=k=>p.keyboard.press(k)
       const frame=()=>p.waitForFunction(()=>window.shot?.expanded&&shot.sized&&shot.hero===document.querySelector('.viewerTop strong').textContent)
-      const visible=()=>p.evaluate(()=>[...document.querySelectorAll('#heroViewer button')].filter(b=>{
+      const visible=()=>p.evaluate(()=>[...document.querySelectorAll('#heroViewer button:not([hidden])')].filter(b=>{
         const {x,y,width,height}=b.getBoundingClientRect()
         return x<0||y<0||x+width>innerWidth||y+height>innerHeight||
           !b.contains(document.elementFromPoint(x+width/2,y+height/2))
@@ -67,6 +72,30 @@ async function main(){
         })
         assert.ok(edge>.69&&edge<1.01,name+' full body extent '+edge)
         seen.add(name)
+        const label={Devara:'Legacy',Garuda:'Wings',Kaizer:'Armor'}[name]
+        assert.equal(await p.isVisible('.viewForm'),!!label)
+        assert.equal(await p.getAttribute('.viewForm','aria-pressed'),'false')
+        if(label){
+          assert.equal(await p.innerText('.viewForm'),label)
+          const change=()=>touch?press('.viewForm'):key('3')
+          await change()
+          await p.waitForFunction(()=>shot.held&&shot.alternate)
+          await p.evaluate(()=>window.ageForm=true)
+          await p.waitForFunction(()=>shot.age>11000&&shot.alternate)
+          if(name==='Kaizer')assert.ok(await p.evaluate(()=>shot.rig.normal.visible&&shot.rig.suit.visible))
+          assert.deepEqual(await visible(),[])
+          await capture(label)
+          if(touch)await press('.stage')
+          else await key('Space')
+          await p.waitForFunction(()=>shot.attack&&shot.alternate)
+          if(touch)await press('.viewSkills button:first-child')
+          else await key('q')
+          await p.waitForFunction(()=>shot.playing&&shot.skill===0&&shot.alternate)
+          if(name==='Devara')assert.match(await p.getAttribute('.viewSkills img','src'),/537-0-legacy/)
+          await change()
+          await p.waitForFunction(()=>!shot.held&&!shot.alternate&&!shot.playing)
+          await p.evaluate(()=>window.attacked=false)
+        }
         if(name==='Gao Changgong')assert.equal(await p.locator('.viewSkills button').count(),4)
         if(['Lu Bu','Arthur','Angela'].includes(name))await capture(name+'-full')
         if(touch)await press('[aria-label="Close-up"]')
@@ -77,6 +106,7 @@ async function main(){
         if(touch)await press('[aria-label="Full body"]')
         else await key('1')
         await p.waitForFunction(z=>Math.abs(shot.zoom-z)<.001,zoom)
+        if(label)await press('.viewForm')
         if(touch)await press('[aria-label="Next hero"]')
         else await key('ArrowRight')
       }
@@ -141,7 +171,11 @@ async function main(){
       await frame()
       await centered()
       assert.equal(await p.evaluate(()=>shot.hero),'Devara')
+      await press('.viewForm')
+      await p.waitForFunction(()=>shot.held&&shot.alternate)
+      assert.deepEqual(await visible(),[])
       await press('.viewSkills button:nth-child(3)')
+      await p.waitForFunction(()=>!shot.held&&!shot.alternate&&shot.skill===2)
       await p.waitForFunction(()=>shot.rig===shot.model.transformed&&shot.rig.visible)
       await centered()
       assert.match(await p.getAttribute('.viewSkills img','src'),/537-0-legacy/)

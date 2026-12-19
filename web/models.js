@@ -160,7 +160,8 @@ export function instantiate(nodes,parts,map,suit,wings){
 }
 
 export function setArmor(model,on){
-  model.normal.visible=!on
+  // LaFeiEri_Suit_Low adds plates, a helmet and blade extensions.
+  // The arms, thighs and sword underneath are on LaFeiEri_Low.
   model.suit.visible=on
 }
 

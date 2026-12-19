@@ -234,11 +234,20 @@ function draft(library=false,setup){
   const observer=new ResizeObserver(resize)
   observer.observe(stage)
   const actions=root.querySelector('#heroActions')
-  const viewer=heroViewer(root,stage,actions,cycleHero,reduced)
+  const viewer=heroViewer(root,stage,actions,cycleHero,reduced,on=>{
+    // A late skill download must not overwrite a manually selected rig.
+    request++
+    entrance?.reset();entrance=null
+    preview=followUps=skillSlot=recast=null
+    armorAt=on?performance.now():Infinity
+    viewer.skill(-1)
+    stopSounds()
+  })
   actions.onclick=()=>chooseAction(dialog,pick,async action=>{
     stage.focus({preventScroll:true})
     viewer.skill(-1)
     if(action==='Attack')return previewAttack()
+    viewer.releaseForm()
     if(attackClips(pick.id).includes(action))return previewAttack(action)
     const token=++request
     entrance?.reset();entrance=null
@@ -253,7 +262,7 @@ function draft(library=false,setup){
   })
   let press,attackIndex,combo=0,request=0
   let recast,skillStart=0,skillSlot=null,legacyPreview=false
-  const formActive=id=>pick.id===id&&performance.now()>=armorAt&&performance.now()<armorAt+8000
+  const formActive=id=>pick.id===id&&(viewer.held()||performance.now()>=armorAt&&performance.now()<armorAt+8000)
   async function previewAttack(action){
     viewer.skill(-1)
     const token=++request,sequence=attackClips(pick.id)
@@ -262,7 +271,7 @@ function draft(library=false,setup){
     const clip=await motion(legacy?'legacy':pick.id,sequence[index]+(suit?'_Suit':''))
     if(token!==request||!stage.isConnected)return
     shadowAt=Infinity;followUps=null;legacyPreview=legacy
-    if(!suit&&!legacy)armorAt=Infinity
+    if(!suit&&!legacy&&!viewer.held())armorAt=Infinity
     attackIndex=index;skillSlot=null;preview=clip;played=performance.now()
     if(voiced.has(pick.id))sound(pick.id===537?thunderSound(index,legacy):pick.id+'-attack')
   }
@@ -316,7 +325,8 @@ function draft(library=false,setup){
       entrance=null
     }
     camera.position.x=opening?-opening.x:0
-    const resting=model.rest&&!opening&&!preview&&!reduced.matches&&(shadowAt===Infinity||now>=shadowAt+4300)
+    const armored=viewer.held()||now>=armorAt&&now<armorAt+(model.openWing?4570:8000)
+    const resting=model.rest&&!armored&&!opening&&!preview&&!reduced.matches&&(shadowAt===Infinity||now>=shadowAt+4300)
     if(model.rest&&!resting)model.rest.cycle=null
     const pose=resting&&variedPose(model.rest,pick.id,'Idle',now/1000)
     const whirl=pick.id===166&&skillSlot===1&&t<5
@@ -334,7 +344,6 @@ function draft(library=false,setup){
       camera.bottom=-.3+rise
       camera.updateProjectionMatrix()
     }
-    const armored=now>=armorAt&&now<armorAt+(model.openWing?4570:8000)
     if(model.suit)setArmor(model,armored)
     const alternate=armored&&(!!model.transformed||!!model.openWing)
     const showing=preview&&(!model.transformed||legacyPreview===alternate)
@@ -423,6 +432,7 @@ function draft(library=false,setup){
     info(0)
     viewer.select(h,buttons)
     buttons.forEach((b,i)=>b.onclick=async()=>{
+      if(i>=2)viewer.releaseForm()
       const job=++request
       entrance?.reset();entrance=null
       followUps=null
@@ -444,7 +454,7 @@ function draft(library=false,setup){
         followUps=follow.length?follow:null
         recast=again;skillSlot=i;preview=clip;skillStart=played=performance.now()
         legacyPreview=legacy
-        if(!suit&&!legacy)armorAt=again?Infinity:i!==2?Infinity:h.id===193?played+1000:h.id===537?played+1500:h.id===110?played+430:Infinity
+        if(!suit&&!legacy&&!viewer.held())armorAt=again?Infinity:i!==2?Infinity:h.id===193?played+1000:h.id===537?played+1500:h.id===110?played+430:Infinity
       }
     })
     releaseHero()
