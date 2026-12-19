@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
 import {Match,dist} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {markedSpeed} from '../web/arthur.js'
@@ -27,10 +28,12 @@ test('Valiant Charge primes a gap closer and one silence, then rewards follow-up
   assert.equal(u.x,50)
   assert.equal(g.attackTarget(),v)
   g.input.attack=true;g.tick(.2)
-  assert.ok(dist(u,v)<1.3)
+  assert.equal(u.x,50)
   g.input.attack=false;g.tick(.1)
+  assert.ok(u.x>54&&u.x<54.75)
   assert.equal(v.hp,5000)
   g.tick(.01)
+  assert.equal(dist(u,v),1.25)
   assert.equal(v.hp,4675)
   assert.equal(v.silence,g.time+1.25)
   const ally=g.heroes.find(a=>a!==u&&!a.team)
@@ -49,11 +52,98 @@ test('directional charge crosses empty ground while a tap only primes the strike
   assert.equal(u.x,50)
   u.cd[0]=0
   g.cast(u,0,{x:1,y:0})
-  assert.ok(u.x>50)
+  assert.equal(u.x,50)
   const [dash]=g.fx.filter(f=>f.arthur==='rush')
   assert.deepEqual(dash.p,{x:50,y:50})
+  g.tick(.13)
+  assert.ok(u.x>50&&u.x<54)
+  assert.deepEqual(dash.end,{x:u.x,y:u.y})
+  g.tick(.07)
+  assert.equal(u.x,54)
+  assert.equal(u.chargeDash,null)
   assert.deepEqual(dash.end,{x:u.x,y:u.y})
 })
+test('both swings and the aimed dash follow the forward excursion of the APK hips',()=>{
+  const asset=name=>JSON.parse(readFileSync('web/assets/166'+name+'.json'))
+  const {nodes}=asset('')
+  for(const action of ['Spell1','Atk1','Atk2']){
+    const {g,u,v}=setup()
+    if(action==='Spell1'){
+      v.x=80
+      g.cast(u,0,{x:1,y:0})
+    }else{
+      u.charge=3
+      if(action==='Atk2')Object.assign(u,{attackAt:-1,swing:0,bonus:{speed:100}})
+      g.attack(u,v)
+    }
+    const {wave,end,to}=u.chargeDash
+    assert.equal(u.action,action)
+    const {tracks,rows,rate}=asset('-'+action.toLowerCase())
+    const frames=action==='Spell1'?6:10
+    assert.equal(end,action==='Spell1'?frames/rate:frames/(rows.length-1)*u.busy)
+    let col=0
+    for(const [node,kind] of tracks){
+      if(nodes[node].name==='Bip001'&&kind==='position')break
+      col+=kind==='quaternion'?4:3
+    }
+    const z=rows.slice(0,frames+1).map(row=>row[col+2])
+    const min=Math.min(...z),max=Math.max(...z),start=z.indexOf(min)
+    for(let n=1;n<=frames;n++){
+      g.tick(end*n/frames-g.time)
+      const f=n<start?0:(Math.max(...z.slice(start,n+1))-min)/(max-min)
+      assert.ok(Math.abs(u.x-50-f*(to.x-50))<.00001,action+' frame '+n)
+      assert.equal(wave.end.x,u.x)
+      if(n<frames)assert.equal(v.hp,5000)
+    }
+    assert.equal(u.chargeDash,null)
+    assert.equal(v.hp,action==='Spell1'?5000:4675)
+  }
+})
+
+test('a stun, lost vision or new life stops the charge while sidestepping evades the strike',()=>{
+  for(const change of ['stun','hidden','death','sidestep']){
+    const {g,u,v}=setup()
+    u.charge=3
+    g.attack(u,v)
+    g.tick(.08)
+    const x=u.x
+    assert.ok(x>50&&x<54.75)
+    assert.equal(g.toggleRecall(u),false)
+    assert.equal(g.cast(u,1),false)
+    assert.equal(g.useCommon(u,{x:1,y:0}),false)
+    if(change==='stun')u.stun=1
+    if(change==='death')v.life++
+    if(change==='hidden')v.hiddenUntil=1
+    if(change==='sidestep')v.y+=6
+    g.tick(.04)
+    assert.equal(u.x,change==='sidestep'?54.75:x)
+    assert.equal(u.chargeDash,null)
+    assert.equal(g.shots.length,0)
+    assert.equal(v.hp,5000)
+    assert.ok(!v.silence&&!v.holyMark)
+  }
+})
+
+test('an attack tapped near the end of an aimed dash carries into a single strike',()=>{
+  const {g,u,v}=setup()
+  v.x=58
+  g.cast(u,0,{x:1,y:0})
+  g.tick(.12)
+  g.input.attack=g.input.attackPressed=true
+  g.tick(.02)
+  assert.equal(g.input.bufferedAttack.target,v)
+  g.input.attack=false
+  g.tick(u.busy-g.time)
+  assert.equal(u.x,54)
+  assert.ok(u.chargeDash.shot.valiant)
+  g.tick(.11)
+  // The normal stop at 56.75 is inside the river wall.
+  assert.equal(u.x,v.x)
+  assert.equal(v.hp,4675)
+  g.tick(1)
+  assert.equal(v.hp,4675)
+})
+
 test('orbit applies exactly five physical hits',()=>{
   const {g,u,v}=setup()
   u.x=54

@@ -43,9 +43,18 @@ async function main(){
             Object.assign(this.player,{x:50,y:50,ranks:[1,1,1]})
             Object.assign(this.heroes[5],{x:56,y:50,shield:0})
           }
-          if(!window.freeze)tick.call(this,dt)
+          if(!window.freeze){
+            const dash=this.player.chargeDash
+            // Stop on the eighth swing frame even when the browser is busy.
+            if(window.stage==='rush'&&dash){
+              const at=dash.wave.start+.8*(dash.end-dash.wave.start)
+              dt=Math.min(dt,at-this.time)
+              if(this.time+dt>=at-1e-8)window.freeze=true
+            }
+            tick.call(this,dt)
+          }
           if(window.stage==='leap'&&this.player.excalibur&&this.time-this.player.excalibur.start>=.19)window.freeze=true
-          if(window.stage&&this.fx.some(f=>f.arthur===window.stage&&this.time-f.start>.06))window.freeze=true
+          if(window.stage&&window.stage!=='rush'&&this.fx.some(f=>f.arthur===window.stage&&this.time-f.start>.06))window.freeze=true
         }
       })
       await press('.confirm button')
@@ -62,6 +71,12 @@ async function main(){
       if(hasTouch)await p.tap('#attack')
       else await p.keyboard.press('Space')
       await verify('Chongjibo_xjj_02')
+      assert.ok(await p.evaluate(()=>{
+        const wave=world.getObjectByName('Chongjibo_xjj_02')
+        return g.player.x>52&&g.player.x<54&&Math.abs(wave.position.x-g.player.x)<.001&&
+          actor.last==='Atk1'&&!g.heroes[5].holyMark
+      }))
+      await capture('rush')
       await stage(null)
       await p.waitForFunction(()=>g.heroes[5].holyMark?.owner===g.player)
       await cast(1)

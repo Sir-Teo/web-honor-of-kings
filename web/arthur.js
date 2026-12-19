@@ -2,7 +2,8 @@ import {markLaunch} from './control.js'
 import {controlDuration} from './boots.js'
 import {disable} from './rewards.js'
 import {dist,restore} from './kits.js'
-import {open} from './nav.js'
+import {open,dashLanding} from './nav.js'
+import {chargeMotion} from './assets/arthur-motion.js'
 import {slowed} from './traits.js'
 import {reach,shape} from './aim.js'
 import {destination} from './lu-bu.js'
@@ -44,19 +45,43 @@ export function markedHit(g,u,v){
   if(v.hp&&v.holyMark?.owner===u&&v.holyMark.until>g.time)g.hurt(u,v,.01*v.max,true,false,true,'Holy Mark')
 }
 
-function approach(g,u,v){
-  const d=dist(u,v)
-  if(d<=1.25)return
-  const k=1.25/d,landing={x:v.x+(u.x-v.x)*k,y:v.y+(u.y-v.y)*k}
-  const end=open(landing.x,landing.y)?landing:{x:v.x,y:v.y}
-  g.effect('line',u,end,gold,.18,.7).arthur='rush'
-  Object.assign(u,end)
+// Scale the forward part of the APK's Bip001 track to the chosen endpoint.
+// The wave grows behind Arthur and stays at the last point he reached.
+function beginCharge(g,u,to,end,shot){
+  if(dist(u,to)<.001)return
+  const wave=g.effect('line',u,u,gold,end-g.time+.12,.7)
+  wave.arthur='rush'
+  u.chargeDash={to,end,shot,wave,samples:chargeMotion[u.action]}
+}
+
+export function advanceCharge(g,u){
+  const {to,end,shot,wave,samples}=u.chargeDash
+  const t=g.time
+  if(!u.hp||u.stun>t||shot&&(shot.done||u.life!==shot.sourceLife||!shot.v.hp||
+      shot.v.life!==shot.life||g.concealed(shot.v,u.team))){
+    if(shot)shot.done=true
+    u.chargeDash=null
+    return
+  }
+  const {start,p}=wave
+  const frame=(samples.length-1)*Math.min(1,(t-start)/(end-start))
+  const i=Math.floor(frame)
+  const progress=i===samples.length-1?1:samples[i]+(samples[i+1]-samples[i])*(frame-i)
+  Object.assign(u,destination(p,{x:p.x+(to.x-p.x)*progress,y:p.y+(to.y-p.y)*progress}))
+  wave.end.x=u.x
+  wave.end.y=u.y
+  if(t>=end)u.chargeDash=null
 }
 
 export const chargeDamage=u=>325+65*(u.ranks[0]-1)+(u.bonus?.attack||0)
-export function chargeStrike(g,u,v){
+export function chargeStrike(g,shot){
+  const {u,v}=shot
   u.charge=0
-  approach(g,u,v)
+  const d=dist(u,v)
+  if(d<=1.25)return
+  const k=1.25/d,landing={x:v.x+(u.x-v.x)*k,y:v.y+(u.y-v.y)*k}
+  const to=open(landing.x,landing.y)?landing:{x:v.x,y:v.y}
+  beginCharge(g,u,to,shot.meleeAt,shot)
 }
 
 export function chargeImpact(g,u,v){
@@ -96,15 +121,14 @@ export function advanceExcalibur(g,u){
   }
 }
 
-export function castArthur(g,u,i,{aim,target,dash,hit}){
+export function castArthur(g,u,i,{aim,target,v,hit}){
   const t=g.time,rank=u.ranks[i]-1
   if(i===0){
     u.charge=u.valiantUntil=t+3
     u.busy=t+.18
     if(aim&&!chargeInRange(g,u)){
-      const start={x:u.x,y:u.y}
-      dash(4)
-      g.effect('line',start,u,gold,.18,.7).arthur='rush'
+      u.busy=t+(chargeMotion.Spell1.length-1)/30
+      beginCharge(g,u,dashLanding(u,v,4),u.busy)
     }
     return
   }

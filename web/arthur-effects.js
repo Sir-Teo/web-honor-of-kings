@@ -75,6 +75,7 @@ export async function arthurEffects(scene,game){
       if(a<0||a>=1)continue
       if(f.arthur==='rush'){
         const dx=f.end.x-f.p.x,dz=f.end.y-f.p.y,d=Math.hypot(dx,dz)
+        if(!d)continue
         const wave=rush.take(1-a)
         wave.position.set(f.end.x,1,f.end.y)
         wave.rotation.y=Math.atan2(-dx,-dz)
@@ -118,6 +119,7 @@ export async function arthurSprites(ctx,game){
     }
     for(const f of game.fx){
       if(!f.arthur||!inSight(game,f.end,game.player.team))continue
+      if(f.arthur==='rush'&&f.p.x===f.end.x&&f.p.y===f.end.y)continue
       const age=t-f.start
       ctx.save()
       ctx.translate(...screen(f.p))
