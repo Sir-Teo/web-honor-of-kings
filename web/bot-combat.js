@@ -218,3 +218,42 @@ export function evadeProjectile(g,u,dt){
   }
   return false
 }
+
+// Step out of melee reach during a ranged attack's recovery. swingMotion
+// records the LAST release, including both hands and all three strafe pulses.
+export function kite(g,u,v,d,dt){
+  if(u.hero.range<=4||u.hero.id===537||d>=u.range*.72||!u.action?.startsWith('Atk'))return
+  const t=g.time,level=opponentLevel(g,u)
+  if(level==='Easy'||t>=Math.max(u.next,u.busy))return
+  const motion=u.swingMotion
+  if(t<u.busy&&(!motion||motion.action!==u.action||motion.start!==u.attackAt||t<motion.contact))return
+  const gap=u.range*(level==='Hard'?.72:.62)-d
+  if(gap<=0)return
+  const others=g.heroes.filter(e=>e!==v&&e.hp&&e.team!==u.team&&
+    Math.hypot(e.x-u.x,e.y-u.y)<e.range+3&&!g.concealed(e,u.team))
+  const away=Math.atan2(u.y-v.y,u.x-v.x)
+  let best=.05,heading
+  const length=Math.min(1.2,gap)
+  for(const turn of [0,1,-1,2,-2]){
+    const angle=away+turn*Math.PI/6
+    const dir={x:Math.cos(angle),y:Math.sin(angle)}
+    const probe={x:u.x,y:u.y}
+    let safe=true
+    for(let i=0;i<3;i++){
+      travel(probe,dir,length/3)
+      if(unsupported(g,u,probe.x,probe.y)||g.warnings.some(w=>w.team!==u.team&&
+        Math.hypot(probe.x-w.x,probe.y-w.y)<=w.radius+.15&&inSight(g,w,u.team))){
+        safe=false
+        break
+      }
+    }
+    if(!safe)continue
+    let score=Math.hypot(probe.x-v.x,probe.y-v.y)-d
+    for(const e of others){
+      const before=Math.min(e.range+1,Math.hypot(e.x-u.x,e.y-u.y))
+      score-=2*Math.max(0,before-Math.hypot(e.x-probe.x,e.y-probe.y))
+    }
+    if(score>best){best=score;heading=dir}
+  }
+  if(heading)g.walk(u,heading,dt,length)
+}

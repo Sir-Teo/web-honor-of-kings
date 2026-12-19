@@ -6,7 +6,7 @@ import {controlLock} from './control.js'
 import {acoustics,contact,skillContact} from './impact-audio.js'
 import {recordLoss} from './health-loss.js'
 import {secureObjective,reserveSmite,stealSpeed,escapeFlash,rescueTeam,combatSpell,purifyBot} from './bot-common.js'
-import {primedAttack,rotation,inPosition,jungleThreat,observeMovement,leadAim,evadeSpell,evadeProjectile} from './bot-combat.js'
+import {kite,primedAttack,rotation,inPosition,jungleThreat,observeMovement,leadAim,evadeSpell,evadeProjectile} from './bot-combat.js'
 import {breakStealth,traceTick,tempestBonus,damageTaken,gearHit} from './item-effects.js'
 import {defensiveActiveTick} from './defensive-actives.js'
 import {finishDome,maim,useActive} from './active-items.js'
@@ -1407,8 +1407,10 @@ export class Match{
           if(this.cast(u,i,aim))return
         }
       }
-      if(d<=attackRange(u,t))this.attack(u,v)
-      else{
+      if(d<=attackRange(u,t)){
+        if(u.hero&&v.hero&&(u.next>t||u.busy>t))kite(this,u,v,d,dt)
+        else this.attack(u,v)
+      }else{
         if(u.hero&&v.hero)stealSpeed(this,u,v)
         this.walkTo(u,v,dt)
       }

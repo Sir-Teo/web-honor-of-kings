@@ -1,4 +1,4 @@
-import {evadeSpell} from '../web/bot-combat.js'
+import {evadeSpell,kite} from '../web/bot-combat.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
@@ -203,4 +203,56 @@ test('the dodge path skirts unsupported tower range even when the shortest exit 
     assert.ok(Math.hypot(tower.x-u.x,tower.y-u.y)>tower.range)
   }
   assert.ok(Math.hypot(u.x-49,u.y-51)>3.5)
+})
+
+test('ranged bots finish the last shot before stepping away and fire again on schedule',()=>{
+  for(const id of [110,142,169,174,106,109,152,112,184,118]){
+    const {g,u,e,act}=duel(id)
+    u.ranks=[0,0,0]
+    if(id===112)u.barrage=true
+    g.attack(u,e)
+    const {contact}=u.swingMotion
+    const next=Math.max(u.next,u.busy)
+    g.time=contact-.001
+    act()
+    assert.equal(u.x,50,u.hero.name+' windup')
+    g.time=contact+.001
+    act()
+    assert.ok(u.x<50,u.hero.name+' recovery')
+    assert.equal(u.attackAt,80)
+    g.time=next+.001
+    act()
+    assert.equal(u.attackAt,g.time,u.hero.name+' repeat')
+  }
+})
+
+test('spacing respects difficulty, range and close combat kits',()=>{
+  for(const [id,d,level,move] of [[169,3,'Easy',false],[169,6.6,'Standard',false],
+    [169,6.6,'Hard',true],[169,8,'Hard',false],[537,3,'Hard',false],[166,3,'Hard',false]]){
+    const {g,u,e,act}=duel(id,d)
+    g.difficulty=level
+    u.ranks=[0,0,0]
+    g.attack(u,e)
+    g.time+=.42
+    act()
+    assert.equal(u.x<50,move,u.hero.name+' '+level+' '+d)
+  }
+})
+
+test('spacing avoids unsupported tower range, visible warnings and a second visible attacker',()=>{
+  for(const danger of ['tower','warning','attacker','hidden']){
+    const {g,u,e}=duel(169)
+    g.attack(u,e)
+    g.time+=.2
+    if(danger==='tower')g.defenses.push({team:e.team,x:39.9,y:50,range:10,hp:1})
+    if(danger==='warning')g.warnings.push({team:e.team,x:48.8,y:50,radius:.65})
+    if(danger==='attacker'||danger==='hidden'){
+      const other=g.heroes.find(v=>v.team===e.team&&v!==e)
+      Object.assign(other,{x:48,y:50,hiddenUntil:danger==='hidden'?g.time+1:0})
+    }
+    kite(g,u,e,3,.05)
+    if(danger==='hidden')assert.ok(u.x<50&&u.y===50)
+    else if(danger==='warning'||danger==='attacker')assert.ok(u.x<50&&u.y!==50)
+    else assert.equal(u.x,50,danger)
+  }
 })
