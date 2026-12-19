@@ -3123,6 +3123,35 @@
     "key": "abe4b9259968a37a",
     "sha256": "299f663a04ef40c6dd6cf26b397f7a97e225ac8d7fc6a05d4d99211fc0ca23a9"
   },
+  "lane-coin/Mesh": {
+    "key": "83eb9df5315d877f",
+    "sha256": "1994e7a6471016d48efb62103f3c8dca5c560db0fac9f359b69d91525e921724"
+  },
+  "lane-coin/Material": {
+    "key": "8feedd843d18076a",
+    "sha256": "fc7989279836ddf7853dbbdcef13a5a5e8edc6283255089f776d712dcae29aa9"
+  },
+  "lane-coin/Texture2D": {
+    "key": "490e8e75bb2cef1f",
+    "sha256": "93775e7fe1daaaaeef06db7e00df51bf4ddb153278674b316d30fd32ad5592a8"
+  },
+  "lane-coin/prefab": {
+    "key": "098d0f703b0927cb",
+    "sha256": "368e9c2025994af806c6f1c3e26299c47ad063e8be076b58e1d494dbdb14a9ac"
+  },
+  "lane-coin/AnimationClip": {
+    "key": "17b8d26ba5a681f7",
+    "sha256": "a70645653c54ec2bd44f5aa7d201a192c4a756a40cb6270401d2dc943601fc9e"
+  },
+  "lane-coin/Idle": {
+    "key": "c55b38e4371e4bec",
+    "sha256": "9628271fc72476c192f67e7157a587c8b6e212b147aab8ce2ba9f223fdd1d77a"
+  },
+  "lane-coin.png": {
+    "key": "90095491c2a5fbfb",
+    "sha256": "502dc5920199be37183459260b5d27fd33b14020e7fb32b7b30b2465db77a8ca",
+    "match": "visual"
+  },
   "sanctuary/prefab": {
     "key": "f1c71ad183256690",
     "sha256": "775ae9f712bdb3e525110c2aa278e78ae2c7d0a21c94d750b5bda705fa972ced"

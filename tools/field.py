@@ -40,6 +40,7 @@ from healing import export_healing
 from area_spells import export_area_spells
 from buff_spells import export_buff_spells
 from portal_effects import export_portal
+from lane_gold import export_lane_gold
 from sanctuary_effects import export_sanctuary
 from shield_effects import export_shields
 from status_motion import export_status_motion
@@ -167,6 +168,7 @@ def export_field():
     export_golem_buffs()
     export_golem_deaths()
     export_portal()
+    export_lane_gold()
     export_sanctuary()
     export_shields()
     export_status_motion()
