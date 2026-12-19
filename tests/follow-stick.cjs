@@ -49,6 +49,7 @@ async function run(){
       const right={...start,x:start.x+118}
       await send('touchMove',right)
       await dir(1)
+      assert.equal(await p.locator('#stick.steering i').count(),4)
       const base=await center('#stick')
       assert.ok(base.x>start.x+10)
       const skill={...await center('.spell.s0'),id:2}
@@ -58,6 +59,7 @@ async function run(){
       await dir(-1)
       await send('touchCancel')
       await dir(0)
+      assert.equal(await p.locator('#stick.steering').count(),0)
       await near(home)
       const pan={id:2,x:width*.55,y:height*.49}
       await send('touchStart',start)

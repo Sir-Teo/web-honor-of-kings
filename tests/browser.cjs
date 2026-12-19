@@ -84,10 +84,10 @@ async function main(){
       }
       await p.tap('.upgrade.s2')
       await p.keyboard.press('2')
-      await p.waitForFunction(()=>document.querySelector('.spell.s1 i').textContent==='•')
-      assert.equal(await p.locator('.spell.s2 i').textContent(),'•')
+      await p.waitForFunction(()=>document.querySelector('.spell.s1 i').textContent==='Rank 1 of 6')
+      assert.equal(await p.locator('.spell.s2 i').textContent(),'Rank 1 of 3')
       await p.tap('.upgrade.s0')
-      await p.waitForFunction(()=>document.querySelector('.spell.s0 i').textContent==='••')
+      await p.waitForFunction(()=>document.querySelector('.spell.s0 i').textContent==='Rank 2 of 6')
       assert.equal(await p.locator('.upgrade:visible').count(),0)
       const cdp=await p.context().newCDPSession(p)
       async function center(selector,id){

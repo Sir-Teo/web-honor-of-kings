@@ -82,13 +82,20 @@ dialog button{margin-top:10px}
 #score{right:calc(2% + 45px);top:2%;padding:6px 14px;border-radius:5px}
 #score b:first-child{color:#76eaff}#score b:last-child{color:#ff8787}
 #shop{top:calc(clamp(95px,min(18vw,30dvh),220px) + 8px);left:1%;width:4em;padding:.5em 0;color:var(--gold)}
-#stick{position:absolute;bottom:max(10%,env(safe-area-inset-bottom));left:max(6%,env(safe-area-inset-left));width:calc(2.25 * var(--b));aspect-ratio:1;background:#071a3544;border-radius:100%;border:2px solid #afefff7a;box-shadow:inset 0 0 0 5px #09234455;display:grid;place-items:center}
-#stick img{width:48%}
+#stick{position:absolute;bottom:max(10%,env(safe-area-inset-bottom));left:max(6%,env(safe-area-inset-left));width:calc(2.25 * var(--b));aspect-ratio:1;background:#071a3544;border-radius:100%;border:2px solid transparent;box-shadow:inset 0 0 0 1px #afefff66;display:grid;place-items:center}
+#stick img{width:48%;position:relative;z-index:1;pointer-events:none}
+#stick div{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;pointer-events:none}
+#stick i{background:url(assets/stick-base.png) center/100% 100% no-repeat}
+#stick.steering div{filter:brightness(1.75)}
+#stick.steering img{filter:brightness(1.35) drop-shadow(0 0 4px #69d7ff9c)}
+#stick i:nth-child(1){transform:scaleY(-1)}
+#stick i:nth-child(2){transform:scale(-1)}
+#stick i:nth-child(4){transform:scaleX(-1)}
 #combat{position:absolute;bottom:max(5%,env(safe-area-inset-bottom));right:max(3%,env(safe-area-inset-right));width:calc(var(--b)*4.5);height:calc(var(--b)*4.1);pointer-events:none}
 #combat button,#recall,#recovery{border-radius:50%;aspect-ratio:1;width:var(--b)}
 #combat button{position:absolute;pointer-events:auto}
 #combat #attack{width:calc(var(--b)*1.5);right:0;bottom:0;background:url(assets/attack.png) center/cover;border:none}
-.spell{background:radial-gradient(ellipse at 50% 90%,#4cacf5,#17468a 48%,#092748 72%);border:2px solid #ffe5ae;box-shadow:inset 0 0 0 3px #111f39a8,0 1px 6px #051c35}
+.spell{background:radial-gradient(ellipse at 50% 90%,#4cacf5,#17468a 48%,#092748 72%);border:2px solid #102745;box-shadow:inset 0 0 0 3px #111f39a8,0 1px 6px #051c35}
 .spell span{font-size:1.5em}
 .spell small{display:none}
 .spell.cool{background:#071226cc;border-color:#8395a1}
@@ -114,7 +121,18 @@ dialog button{margin-top:10px}
 .azure{color:#83d4ff}.crimson{color:#ff9974}
 @media(max-width:650px){#buffs{top:12%;left:65%}}
 .spell.empty:not(.cool){border-color:#4089bf;background:#081e38cc;color:#83ccff}
-.spell i{position:absolute;bottom:-.65em;left:50%;transform:translateX(-50%);line-height:1;font:normal 12px sans-serif;color:var(--gold);text-shadow:0 1px 2px black;pointer-events:none}
+.spell i{
+  position:absolute;inset:-13%;font-size:0;pointer-events:none;
+  background:url(assets/skill-frame.png) center/99% 99% no-repeat;
+  --ring:url(assets/skill-rank-6.png)
+}
+.spell.s2 i{--ring:url(assets/skill-rank-3.png)}
+.spell i::before,.spell i::after{content:'';position:absolute;inset:0;background:var(--ring) center/100% 100% no-repeat}
+.spell i::before{filter:brightness(.34) saturate(.4)}
+.spell i::after{
+  filter:brightness(1.28);
+  mask:conic-gradient(black var(--learned),transparent 0)
+}
 #combat .upgrade{width:max(29px,calc(.5 * var(--b)));transform:translate(calc(-.84 * var(--b)),calc(-.66 * var(--b)));background:linear-gradient(#fff4b9,#dfa149);border:1px solid #fffbd1;color:#5d3e12;box-shadow:0 2px 6px #0009;padding:0;font:bold 22px/1 sans-serif;z-index:1}
 
 .lobby{font-size:clamp(13px,calc(1.45 * var(--u)),23px);background:linear-gradient(180deg,#061a3ab3,transparent 22%,transparent 54%,#041634de 90%,#04152f),url(assets/lobby.png) center 33%/cover}
@@ -438,7 +456,6 @@ dialog:has(.gallery){padding:0;width:min(900px,94vw)}
   font:bold max(10px,.85em)/1.35 HoK;color:#f6e3b9;padding:0 .43em;background:#0a162a;border:1px solid #7b91a7;border-radius:4px
 }
 .desktop #shop::after,.desktop #score::after{font-size:11px}
-.desktop #combat .spell i{bottom:auto;top:-1em}
 .desktop #combat .upgrade{position:absolute;inset:auto auto 104% 50%;transform:translateX(-50%);width:2.5em;height:1.65em;border-radius:5px;font-size:max(12px,1em)}
 .desktop #dock #combat .upgrade::after{position:static;display:inline;transform:none;padding:0 .2em;color:inherit;background:none;border:0}
 .battle .spell.extra{border-color:#ffe58a;box-shadow:0 0 14px #ffdf62;background:#765428}

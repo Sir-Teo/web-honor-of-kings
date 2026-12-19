@@ -55,6 +55,7 @@ async function run(){
       assert.equal(await blocked('#attack'),'Stunned')
       assert.equal(await blocked('#common'),null)
       assert.equal(await blocked('.spell.s0'),'Stunned')
+      assert.match(await page.getAttribute('.spell.s0','aria-description'),/^Stunned · Rank [0-6] of 6$/)
       assert.match(await page.locator('.spell.s0').evaluate(b=>getComputedStyle(b).filter),/grayscale/)
       if(process.env.CAPTURE)await page.screenshot({path:'.work/control-'+width+'.jpg'})
       if(hasTouch){

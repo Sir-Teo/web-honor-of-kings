@@ -1,3 +1,4 @@
+import {maxRank,maxLevel} from './skill-order.js'
 import {matchKeys,actionKey} from './match-keys.js'
 import {dashGuide} from './dash.js'
 import {controlLock,castLockHint} from './control.js'
@@ -73,7 +74,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       ${laneNames.map((name,i)=>`<button data-lane="${i}"><kbd>${4+i}</kbd>${name}</button>`).join('')}
     </section>
     <div id="portraits" role="group" aria-label="Enemy targets"></div>
-    <div id="stick"><img src="assets/stick.png"></div>
+    <div id="stick"><img src="assets/stick.png" alt=""><div aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
     <div id="skillWheel" aria-hidden="true" hidden><img src="assets/stick.png" alt=""><b>Cancel</b></div>
     <div id="cancelCast" hidden>Cancel</div>
     <button id="moon" hidden data-key="N" aria-keyshortcuts="N" aria-label="Moonguard"><span></span></button>
@@ -85,7 +86,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       <button class="aux" id="attackTower" data-attack="tower" aria-label="Attack structures" title="C · Attack towers and crystal"></button>
       <button id="attack" aria-label="Attack"></button>
     ${pick.id===153?`<button id="shadow" title="T · Shadow" aria-label="Shadow" aria-keyshortcuts="T">${skillIcon(pick,3)}<span></span></button>`:''}
-    ${pick.skills.map(([name],i)=>`<div class="slot"><button class="spell s${i}" aria-label="${name}"><span></span>${skillIcon(pick,i)}<small></small><i></i></button>
+    ${pick.skills.map(([name],i)=>`<div class="slot"><button class="spell s${i}" aria-label="${name}"><span></span>${skillIcon(pick,i)}<small></small><i aria-hidden="true"></i></button>
       <button hidden class="upgrade s${i}" aria-label="Upgrade ${name}">+</button></div>`).join('')}</div>
     <button id="common" style="--icon:url(assets/skills/common-${common}.png)" aria-label="${spell.name}" title="G · ${spell.name}">${spell.name}</button><button id="recovery" aria-label="Recovery" title="H · Recover health and mana for 5s"></button><button id="recall" aria-label="Recall"></button>
     <div id="keys"><b></b> Move<br><span class="keyModes"><span><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu</span><span><b>Right-click</b> Cancel aim<br><b>X</b> Stop &nbsp; <b>Esc</b> Cancel</span></span><span id="cycleHint"><br><b>L</b> Cycle target</span></div>
@@ -384,12 +385,14 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function resetStick(){
     if(joystick!=null&&stick.hasPointerCapture(joystick))stick.releasePointerCapture(joystick)
     joystick=null
+    stick.classList.remove('steering')
     g.input.move={x:0,y:0}
     stick.style.transform=stick.style.pointerEvents=stick.firstChild.style.transform=''
   }
   function move(e){
     if(e.pointerId!==joystick)return
     const x=e.clientX-origin.x,y=e.clientY-origin.y,d=Math.hypot(x,y),v=unit(x,y)
+    stick.classList.toggle('steering',d>=5)
     g.input.move=d<5?{x:0,y:0}:v
     const r=Math.min(d,travel)
     if(origin!==stickHome){
@@ -553,18 +556,20 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(i===2&&pick.id===142&&g.canRecast(p,i))return ''
     return controlLock(p,g.time,action)
   }
+  function describeControl(button){
+    const rank=button.classList.contains('spell')?button.lastElementChild.textContent:''
+    const description=[button.dataset.blocked,rank].filter(Boolean).join(' · ')
+    if(description)button.setAttribute('aria-description',description)
+    else button.removeAttribute('aria-description')
+  }
   function updateLocks(){
     for(const [button,action,i] of controls){
       if(!button)continue
       const reason=p.hp?blocked(action,i):''
       if((button.dataset.blocked||'')===reason)continue
-      if(reason){
-        button.dataset.blocked=reason
-        button.setAttribute('aria-description',reason)
-      }else{
-        delete button.dataset.blocked
-        button.removeAttribute('aria-description')
-      }
+      if(reason)button.dataset.blocked=reason
+      else delete button.dataset.blocked
+      describeControl(button)
     }
   }
   function heldLock(i){
@@ -875,7 +880,14 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       upgrade.classList.toggle('suggested',suggested===i)
       if(suggested===i&&g.settings.auto!==false)upgrade.dataset.seconds=Math.ceil(p.autoAt-g.time)+'s'
       else if(upgrade.hasAttribute('data-seconds'))delete upgrade.dataset.seconds
-      b.lastElementChild.textContent='•'.repeat(p.ranks[i])
+      const ring=b.lastElementChild,rank=p.ranks[i]
+      if(ring.dataset.rank!==String(rank)){
+        const limit=maxRank(maxLevel,i)
+        ring.dataset.rank=rank
+        ring.style.setProperty('--learned',rank/limit*360+'deg')
+        ring.textContent='Rank '+rank+' of '+limit
+        describeControl(b)
+      }
       const fallback=desktop()?bindings.skills[i]:['I','II','III'][i]
       b.firstChild.textContent=extra?(pick.id===538?'':pick.id===142?'Stop':i===2?'Burst':'Free'):!p.ranks[i]?(g.canUpgrade(p,i)?fallback:'Lv. '+Math.max(p.level+1,p.skillOrder.indexOf(i)+1)):cd>0?cd:empty?'MP':b.children.length===4?'':fallback
       b.classList.toggle('cool',cd>0||!p.ranks[i])
