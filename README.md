@@ -489,7 +489,7 @@ The eight additional models and their idle, run, attack, stun and defeat animati
 
 ## Tower behavior
 
-Destroyed towers disappear from targeting immediately. In WebGL the tower tips and sinks over 0.44 seconds, leaving its team's damaged tower mesh on the lane. Both ruins come from the supplied 12.1.1.10 APK. The fall is timed in the browser and the texture assignments are approximate, especially for the intact red tower.
+Destroyed towers disappear from targeting immediately. In WebGL the tower tips and sinks over 0.44 seconds, leaving its team's damaged tower mesh on the lane. The intact towers have separate blue and red baked textures from APK 12.1.1.10. The damaged models share the TowerDM atlas at 512 × 512 on High or 256 × 256 on Standard and Low. The pixel streams were matched visually against the meshes. The browser controls the timing of the fall.
 
 A red or blue shield beside a tower or crystal’s health bar means the structure takes 55% less damage until an attacking minion enters range. The marks on outer tower bars show the remaining quarter-health thresholds for temporary shields during the first four minutes. Both the shield emblems and the marks use the APK’s battle health atlas.
 

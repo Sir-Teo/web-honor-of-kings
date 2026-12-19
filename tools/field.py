@@ -275,8 +275,11 @@ def export_field():
     for name,model,diffuse in [
         # MeshFilter of Yun in the Wukong recall prefab e69917acf423b334.
         ('nimbus','6d807e5b1f7a5c42','2425b516b60c7d4d'),
+        # Both PVP_M_Tower*_01_LOD4 prefabs use dedicated baked maps.
+        # Materials 9ad3fa4008731966 / c8e280ecdaeda3fb reference
+        # eb79533ad92c96df / 542e1cb346558194. Pixel streams matched by UVs.
         ('tower0','ac30aeadfe9188db','3f6da6aa0d9d9984'),
-        ('tower1','aa86e6c37850b3a2','0ec5718d9c096b32'),
+        ('tower1','aa86e6c37850b3a2','a012d0f8328d721e'),
         ('ruin0','a8c5ca40bad7b7b2','0ec5718d9c096b32'),
         ('ruin1','62bebe7ef0a7fa21','0ec5718d9c096b32'),
         ('base0','1dcdce602fcf3dd9','a12d303bd36a8974'),
@@ -299,6 +302,7 @@ def export_field():
     # Both tower DM prefabs use the same atlas. Station DM prefabs have
     # distinct baked textures and animated fracture rigs for each team.
     texture('ruin.png','0ec5718d9c096b32',256,256)
+    texture('ruin-hd.png','3f3c67fa0d71e6a5',512,512)
     for name,key,diffuse in [
         ('crystal0','24390278b6b29f61','026b6a19105b2e5a'),
         ('crystal1','7cfa658b6eb152a0','310c8490c31c5bef')

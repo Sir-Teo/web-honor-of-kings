@@ -7424,8 +7424,8 @@
     "sha256": "58a02a257cf6623c78f21f78615cb2219b036d47ea4632ffdd1e0d0bce3e0d36"
   },
   "tower1.png": {
-    "key": "0ec5718d9c096b32",
-    "sha256": "8771d30e1aa31ace893edf952111f5831abfe1ef48651f74747ca8e0d5ec633a"
+    "key": "a012d0f8328d721e",
+    "sha256": "50c847ce8c90eb8182dfafd73edce17c3e2b83a4078580f6219e28cc559cc6a7"
   },
   "ruin0.json": {
     "key": "a8c5ca40bad7b7b2",
@@ -13036,5 +13036,9 @@
   "skills/common-teleport.png": {
     "key": "2f2910199da21cca",
     "sha256": "c68492042764efca94d4b3bb1d91084200828af7cfdee2f7cd42c8b14d14712a"
+  },
+  "ruin-hd.png": {
+    "key": "3f3c67fa0d71e6a5",
+    "sha256": "411c41dcffe11c2f75e7f12bca09a99961ebe94bc9c637e52e83f4fb55b2379b"
   }
 }

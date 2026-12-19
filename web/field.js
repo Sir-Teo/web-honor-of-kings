@@ -255,7 +255,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       ...[0,1].map(async team=>{
         const id='crystal'+team
         const [tower,ruin,base,crystal,dead]=await Promise.all([
-          prop('tower'+team),prop('ruin'+team,'ruin'),prop('base'+team),loadBody(id),motion(id,'Dead')
+          prop('tower'+team),prop('ruin'+team,quality==='high'?'ruin-hd':'ruin'),prop('base'+team),loadBody(id),motion(id,'Dead')
         ])
         tower.name='tower'+team
         ruin.name='ruin'+team

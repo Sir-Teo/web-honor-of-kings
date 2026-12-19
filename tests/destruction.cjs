@@ -26,6 +26,10 @@ async function run(){
         }
       })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      const quality=touch?reduced?'eco':'standard':'high'
+      await press('#settings')
+      await p.selectOption('[name=quality]',quality)
+      await press('.settings .gold')
       await press('#play')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
@@ -43,6 +47,11 @@ async function run(){
         game.input.camera={x:tower.x,y:tower.y}
       },team)
       await p.waitForFunction(()=>models.get(tower)?.visible)
+      assert.deepEqual(await p.evaluate(()=>models.get(tower).children.map(m=>{
+        const image=m.material.map.image
+        return [m.visible,new URL(image.src).pathname,image.naturalWidth]
+      })),[[true,'/assets/tower'+team+'.png',256],quality==='high'?[false,'/assets/ruin-hd.png',512]:[false,'/assets/ruin.png',256]])
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/tower'+width+'.jpg'})
       await p.evaluate(()=>game.hurt(attacker,tower,1e6))
       await p.waitForFunction(()=>!models.get(tower).children[0].visible&&models.get(tower).children[1].visible)
       assert.equal(await p.evaluate(()=>game.canFocus(tower)),false)
