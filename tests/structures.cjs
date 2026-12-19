@@ -16,7 +16,15 @@ async function run(){
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         const proto=CanvasRenderingContext2D.prototype
-        const {fillText,ellipse}=proto
+        const {fillText,ellipse,drawImage}=proto
+        proto.drawImage=function(img,...args){
+          if(img.src?.endsWith('/defense-charge-red.png')&&window.impacted&&this.globalAlpha>.7){
+            window.charged=true
+            window.freeze=true
+          }
+          if(img.src?.endsWith('/defense-impact-red.png'))window.impacted=true
+          return drawImage.call(this,img,...args)
+        }
         proto.fillText=function(label,...args){
           if(String(label).startsWith('Tower · Next'))window.warning=label
           return fillText.call(this,label,...args)
@@ -34,13 +42,19 @@ async function run(){
             this.bases[1].hp-=5000
           }
           if(!window.freeze)tick.call(this,dt)
+          if(!window.launched&&this.shots.some(s=>s.v===this.player)){
+            window.launched=true
+            window.freeze=true
+          }
         }
       })
       await press('.confirm button')
       await p.waitForSelector('#score b')
       await p.waitForFunction(()=>game.defenses.some(d=>d.focus===game.player)&&game.shots.some(s=>s.v===game.player))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/siege'+width+'.jpg'})
-      await p.waitForFunction(()=>window.warning)
+      await p.evaluate(()=>{window.freeze=false})
+      await p.waitForFunction(()=>window.warning&&window.charged&&window.impacted)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/charge'+width+'.jpg'})
       await p.evaluate(()=>{
         window.freeze=true
         window.d=game.defenses.find(d=>d.focus===game.player)

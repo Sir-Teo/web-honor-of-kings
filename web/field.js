@@ -59,7 +59,7 @@ import {leapLanding,chargeRange as dianReach} from './dian-wei.js'
 import {hammerEffects} from './hammer-effects.js'
 import {cameraRig} from './camera.js'
 import {splitFan,vortexBlade} from './fan.js'
-import {repairRate,repairing,shotMultiplier,defenseWarning} from './structures.js'
+import {repairRate,repairing,shotMultiplier,defenseLight,defenseWarning} from './structures.js'
 import {lightBody,shadowStage} from './lighting.js'
 import {landing} from './lu-bu.js'
 import {waveTypes,laneClips,laneAction} from './waves.js'
@@ -142,7 +142,9 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     note.src='assets/earworm.png'
     healBadge.src='assets/heal-badge.png'
   }
-  const [blueShot,redShot,lockOn]=['blue','red','lock'].map(name=>{
+  const [blueShot,redShot,lockOn,blueCharge,redCharge,blueImpact,redImpact]=[
+    'blue','red','lock','charge-blue','charge-red','impact-blue','impact-red'
+  ].map(name=>{
     const img=new Image()
     img.src='assets/defense-'+name+'.png'
     return img
@@ -378,6 +380,17 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   function drawDefenses(t){
     let threats=0
     for(const d of game.defenses){
+      const light=defenseLight(d,t)
+      if(light&&!reduced.matches&&inSight(game,d,player.team)){
+        const glow=d.team===player.team?blueCharge:redCharge
+        if(glow.naturalWidth){
+          const [x,y]=screen(d,3),size=s*(1.8+2.6*light)
+          ctx.save()
+          ctx.globalAlpha=light
+          ctx.drawImage(glow,x-size/2,y-size/2,size,size)
+          ctx.restore()
+        }
+      }
       const state=defenseWarning(d,player,t)
       if(!state)continue
       const [x,y]=screen(d)
@@ -386,7 +399,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       if(!locked&&state!=='distracted')continue
       const [px,py]=screen(d.focus)
       ctx.save()
-      ctx.beginPath();ctx.moveTo(x,y-3*s);ctx.lineTo(px,py)
+      ctx.beginPath();ctx.moveTo(...screen(d,3));ctx.lineTo(px,py)
       ctx.strokeStyle=locked?'#ff4e42bb':'#70eea788'
       ctx.lineWidth=locked?2:1.5
       ctx.stroke()
@@ -1179,6 +1192,18 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     if(player.hp)radar.marker(player,'#b2ff65')
     radar.signal(ctx,screen)
     for(const f of game.fx){
+      if(f.kind==='defenseImpact'){
+        const image=f.team===player.team?blueImpact:redImpact
+        if(!reduced.matches&&image.naturalWidth&&inSight(game,f.p,player.team)){
+          const age=(t-f.start)/f.duration
+          const [x,y]=screen(f.p,1),size=s*f.r*(.65+.65*age)
+          ctx.save()
+          ctx.globalAlpha=1-age
+          ctx.drawImage(image,x-size/2,y-size/2,size,size)
+          ctx.restore()
+        }
+        continue
+      }
       if(f.portalArrival&&(drawPortal||!inSight(game,f.p,player.team)))continue
       if(f.buffSpell&&drawBuffs)continue
       if(f.areaSpell&&drawArea)continue

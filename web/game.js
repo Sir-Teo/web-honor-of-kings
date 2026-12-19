@@ -787,6 +787,7 @@ export class Match{
       u.busy=Math.min(u.busy,u.next)
     }
     if(u.hero?.id===538&&spearCount(u,t))return spearAttack(this,u,v)
+    if(buildings(u))u.attackAt=t
     if(u.kind==='tower')this.cue(u,'tower-attack')
     if(u.hero?.id===537&&dist(u,v)<=3.6)this.cue(u,'537-close')
     else if(u.hero||u.buff&&!u.wild)this.cue(u,(u.buff||u.hero.id)+'-attack')
@@ -1470,6 +1471,9 @@ export class Match{
         if(s.u.hero?.id===174&&landed)this.effect('yuHit',v,v,'#aaffa0',.18,s.yuBolt?1.6:1)
         if(s.dryad&&landed)dryadHit(this,s.u,v)
         if(s.bow&&landed)bowHit(this,s)
+        if(buildings(s.u)&&landed&&!this.concealed(v,this.player.team)){
+          this.effect('defenseImpact',v,v,null,.2,v.hero?3.8:2.6).team=s.u.team
+        }
         if(s.u.kind==='tower'&&before>v.hp)this.cue(v,'tower-hit')
         if(s.u.outburst>t&&s.u.hp&&before>v.hp&&!buildings(v))
           restore(this,s.u,outburstHeal(s.u,before-v.hp))

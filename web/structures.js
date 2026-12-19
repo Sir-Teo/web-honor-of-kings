@@ -39,3 +39,13 @@ export function defenseWarning(d,player,t){
   if(!d.focus?.hp||dist(d,d.focus)>d.range)return 'idle'
   return d.focus===player?'locked':'distracted'
 }
+
+// Visual timing only. The simulation owns attack cadence, including Fortify.
+export function defenseLight(d,t){
+  if(!d.hp||d.stun>t)return 0
+  const age=t-d.attackAt
+  if(age>=0&&age<.14)return 1-age/.14
+  if(!d.focus?.hp||dist(d,d.focus)>d.range)return 0
+  const left=d.next-t
+  return left>0&&left<.32?1-left/.32:0
+}
