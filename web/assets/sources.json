@@ -2743,6 +2743,22 @@
     "key": "729e13f4e04c278c",
     "sha256": "cff0f29545011ff96d1ca8c68cc18d3bf018cebcad2b4078720b67393f00b062"
   },
+  "smite/light/Mesh": {
+    "key": "3d9b845d4f1b967b",
+    "sha256": "5464daf3c06bfb17b97b08fa4544fba31dac682d42f2cc8af0661a8c6720cd19"
+  },
+  "smite/light/Material": {
+    "key": "38423780aa3fd947",
+    "sha256": "0ef1391446f3c7d5be9cf9d6ea45cd197a3cea89752c48350441abf319b4d3a4"
+  },
+  "smite/light/Texture2D": {
+    "key": "b95a49cccbaae829",
+    "sha256": "974a76cec96245448c46539d14fd093dda82087809807c5f15a0b29aaa890c72"
+  },
+  "smite/light/prefab": {
+    "key": "6ec601a5fc6f9ebe",
+    "sha256": "7c8fe7b34a4ca350f4cdecf584c11576d1cb683730e7d7ec3cd00d8bafd05194"
+  },
   "luban/grenade/Mesh": {
     "key": "d79c943ba50f55b2",
     "sha256": "595711ccd3ad0b81c6539ab42d412b6d3152ee585f3f62c4c511be83d640b7fa"

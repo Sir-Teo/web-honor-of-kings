@@ -10,6 +10,13 @@ async function main(){
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
       p.setDefaultTimeout(10000)
       const press=selector=>hasTouch?p.tap(selector):p.click(selector)
+      if(width===390)await p.emulateMedia({reducedMotion:'reduce'})
+      await p.route('**/field.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('renderer.render(scene,camera)',
+          "window.blade=scene.getObjectByName('chengjiedaomesh_xjj_01');window.clock=game.time;renderer.render(scene,camera)")
+        await route.fulfill({response,body})
+      })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await press('#commonPick')
@@ -25,15 +32,33 @@ async function main(){
             window.pack=this.camps.find(c=>c.buff==='boar').wild.pack
             Object.assign(this.player,pack[0].spawn)
           }
+          const fx=this.fx.find(f=>f.kind==='smite')
+          if(fx&&this.time-fx.start>=window.hold)return
           tick.call(this,dt)
         }
       })
       await press('.confirm button')
       await p.waitForFunction(()=>window.pack?.every(c=>c.hp>0))
+      await p.evaluate(()=>window.hold=.04)
       if(hasTouch)await press('#common')
       else await p.keyboard.press('g')
       await p.waitForFunction(()=>!pack[0].hp&&pack[1].aggro===game.player)
       assert.ok(await p.evaluate(()=>game.player.gold>=340&&pack[0].defeat.visible))
+      const sample=async time=>{
+        await p.evaluate(t=>window.hold=t,time)
+        await p.waitForFunction(()=>window.blade?.visible&&clock===game.time&&
+          clock-game.fx.find(f=>f.kind==='smite').start>=hold)
+        return p.evaluate(()=>[blade.position.y,blade.material.opacity])
+      }
+      const [top,opaque]=await sample(.04)
+      const [landed,fading]=await sample(.23)
+      assert.ok(width===390?top===landed:top>landed+1)
+      assert.ok(opaque>fading)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/blade'+width+'.jpg'})
+      const [,end]=await sample(.65)
+      assert.ok(end<fading*.4)
+      await p.evaluate(()=>window.hold=Infinity)
+      await p.waitForFunction(()=>!blade.visible)
       await p.evaluate(()=>{
         for(const u of pack.slice(1))game.hurt(game.player,u,u.hp)
         game.time=pack[0].deadUntil

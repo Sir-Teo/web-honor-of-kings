@@ -16,5 +16,7 @@ def export_smite():
     height=offsets[0,1]+1
     alpha=offsets[0,0x7daf8b71]
     frames=[[row[height],row[alpha]] for row in clip['rows']]
-    data=dict(mesh=mesh,rate=clip['rate'],frames=frames)
+    plane=effect_mesh('smite/light','6ec601a5fc6f9ebe','3d9b845d4f1b967b',
+                      '38423780aa3fd947','b95a49cccbaae829')
+    data=dict(mesh=mesh,plane=plane,rate=clip['rate'],frames=frames)
     (out/'smite.json').write_text(json.dumps(data,separators=(',',':'),allow_nan=False)+'\n')

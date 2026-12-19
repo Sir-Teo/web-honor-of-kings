@@ -52,6 +52,7 @@ import {repairRate,repairing} from './structures.js'
 import {lightBody,shadowStage} from './lighting.js'
 import {landing} from './lu-bu.js'
 import {waveTypes,laneClips,laneAction} from './waves.js'
+import {smiteEffects} from './smite-effects.js'
 import {smiteTarget} from './common.js'
 import {spearCount,spearForms} from './ying.js'
 import {oakTargets} from './consort-yu.js'
@@ -94,7 +95,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
   const [map,drawHealth,arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText()])
-  let renderer,drawYu,drawMech,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
+  let renderer,drawSmite,drawYu,drawMech,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const active=game.heroes.map(u=>u.hero)
@@ -206,6 +207,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       spear&&spearModels(scene,game).then(draw=>drawSpear=draw),
       fire&&flameModels(scene,game).then(draw=>drawFire=draw),
       winterEffects(scene,game).then(draw=>drawWinter=draw),
+      game.heroes.some(u=>u.common==='smite')&&smiteEffects(scene,game,camera).then(draw=>drawSmite=draw),
       recallEffects(scene,game).then(draw=>drawRecall=draw),
       active.some(h=>h.id===112)&&lubanEffects(scene,game,camera).then(draw=>drawLuban=draw),
       ...[0,1].map(async team=>{
@@ -661,6 +663,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
           }
         }
       }
+      drawSmite?.(visible,reduced.matches)
       drawRecall(hidden,visible)
       drawLuban?.(visible)
       drawWinter?.(hidden,visible)
@@ -1052,6 +1055,16 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     if(player.hp)radar.marker(player,'#b2ff65')
     radar.signal(ctx,screen)
     for(const f of game.fx){
+      if(f.kind==='smite'){
+        const age=(t-f.start)/.28
+        if(!drawSmite&&age<1&&inSight(game,f.p,player.team)){
+          ctx.save()
+          ctx.globalAlpha=1-age
+          ring(...screen(f.p,1),f.r*s*(.45+age*.55),f.color,4)
+          ctx.restore()
+        }
+        continue
+      }
       if(f.mech&&drawMech||f.kind==='heartHit'||f.flower&&drawQiao)continue
       if(f.kind==='yuHit'){
         if(!drawYu&&inSight(game,f.p,player.team))ring(...screen(f.p),s*f.r,f.color,2)

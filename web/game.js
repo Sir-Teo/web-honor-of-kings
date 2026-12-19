@@ -895,7 +895,7 @@ export class Match{
           if(u===this.player)this.notice('No monster or minion in range')
           return false
         }
-        this.effect('ring',target,target,'#fff199',.28,2)
+        this.effect('smite',target,target,'#fff199',51/60,2)
         this.hurt(u,target,smiteDamage(u),false,true,false,'Smite')
         if(alive(target)&&!target.boss)target.stun=Math.max(target.stun,t+1)
         break
