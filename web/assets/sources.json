@@ -3152,6 +3152,10 @@
     "sha256": "502dc5920199be37183459260b5d27fd33b14020e7fb32b7b30b2465db77a8ca",
     "match": "visual"
   },
+  "fountain/prefab": {
+    "key": "1cd66375ce632345",
+    "sha256": "abc9c548164623024d7270a59369f050c8e36b3a2c5e4ce68e2d97daa3b4eaa6"
+  },
   "sanctuary/prefab": {
     "key": "f1c71ad183256690",
     "sha256": "775ae9f712bdb3e525110c2aa278e78ae2c7d0a21c94d750b5bda705fa972ced"
