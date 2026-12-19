@@ -35,6 +35,7 @@ test('Furious Advance executes a low health minion but only boosts damage agains
     Object.assign(target,{x:52,y:50,max:10000,hp:1400})
     g.cast(u,1,east)
     assert.equal(target.hp,boss?1000:0)
+    assert.equal(u.double.execute,!boss)
   }
 })
 test('A staff attack or a skill interrupts a vault, an unavailable skill does not',()=>{
@@ -191,4 +192,42 @@ test('hidden enemies do not leak into vault previews but can intercept the relea
   assert.deepEqual(path.end,{x:56,y:50})
   g.cast(u,1,east)
   assert.ok(u.leap&&u.x<54&&v.hp<9000)
+})
+
+test('empowered staff travels to its landing on contact for all three swings',()=>{
+  for(let combo=0;combo<3;combo++){
+    const {g,u,v}=setup()
+    Object.assign(u,{empowered:5,staffCombo:combo})
+    v.x=56
+    g.attack(u,v)
+    const shot=g.shots[0]
+    assert.equal(u.action,'Atk4_'+(combo+2))
+    assert.equal(u.x,50)
+    g.tick(shot.meleeAt/2)
+    assert.ok(Math.abs(u.x-52.25)<1e-6)
+    assert.equal(v.hp,9000)
+    assert.equal(g.cast(u,0),false)
+    g.tick(shot.meleeAt/2)
+    assert.equal(u.x,54.5)
+    assert.equal(u.staffDash,null)
+    assert.ok(v.hp<9000)
+    assert.equal(g.shots.length,0)
+  }
+})
+
+test('interrupting an empowered staff dash stops it, and a sidestep can evade it',()=>{
+  for(const change of ['stun','death','sidestep']){
+    const {g,u,v}=setup()
+    u.empowered=5
+    g.attack(u,v)
+    g.tick(.05)
+    const x=u.x
+    if(change==='stun')u.stun=1
+    if(change==='death')v.life++
+    if(change==='sidestep')v.y+=6
+    g.tick(.12)
+    assert.equal(u.staffDash,null)
+    assert.equal(u.x,change==='sidestep'?52.5:x)
+    assert.equal(v.hp,9000)
+  }
 })

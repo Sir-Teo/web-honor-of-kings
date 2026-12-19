@@ -1,3 +1,4 @@
+import {staffWindup} from './wukong.js'
 import {swingRelease} from './attack-motion.js'
 // Approximate first contact from forward extension and weapon velocity in
 // each APK clip. Denominators count intervals between animation samples.
@@ -20,7 +21,7 @@ export function prepareMelee(s){
   const index=u.action==='Atk4'?3:u.swing
   if(id===105||id===193)s.sweep={kind:id===105?'punch':suit?'armored':'cut',reverse:index%2}
   // Wukong's empowered staff clips play at 2.4x their native rate.
-  const delay=u.action.startsWith('Atk4_')?11/30/2.4:contactFraction(id,index,suit)*(u.busy-u.attackAt)
+  const delay=u.action.startsWith('Atk4_')?staffWindup:contactFraction(id,index,suit)*(u.busy-u.attackAt)
   s.meleeAt=u.attackAt+delay
   s.reach=u.range
   swingRelease(u,s.meleeAt)

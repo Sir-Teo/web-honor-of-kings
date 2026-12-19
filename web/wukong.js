@@ -25,11 +25,26 @@ export function staffDamage(u,target,t,power,critical){
   if(critical)power*=1.5+(u.bonus?.critDamage||0)/100
   return power+(staffMark(u,target,t)?.damage||0)
 }
+// All three empowered takes reach the ground on frame 11 at 2.4x playback.
+export const staffWindup=11/30/2.4
+export function advanceStaff(u,t){
+  const {from,to,start,target,life}=u.staffDash
+  if(!u.hp||u.stun>t||!target.hp||target.life!==life){
+    u.staffDash=null
+    return
+  }
+  const f=Math.max(0,Math.min(1,(t-start)/staffWindup))
+  // Commit to the initial contact point. A target can still evade the swing.
+  const p=f*f*(3-2*f)
+  Object.assign(u,destination(from,{x:from.x+(to.x-from.x)*p,y:from.y+(to.y-from.y)*p}))
+  if(f===1)u.staffDash=null
+}
+
 export function staffAttack(u,target,t){
   if(u.empowered>t){
     const d=Math.max(0,Math.hypot(target.x-u.x,target.y-u.y)-1.5)
     const x=u.x+u.face.x*d,y=u.y+u.face.y*d
-    if(open(x,y)){u.x=x;u.y=y}
+    if(d>0&&open(x,y))u.staffDash={from:{x:u.x,y:u.y},to:{x,y},start:t,target,life:target.life}
     u.action='Atk4_'+(2+(u.staffCombo||0))
     u.staffCombo=((u.staffCombo||0)+1)%3
     u.empowered=0
@@ -91,6 +106,7 @@ export function castWukong(g,u,i,v,hit){
   u.leap={...u.double}
   u.action='Spell2_2';u.busy=t;u.leapSpeed=t+1
   const execute=!victim.boss&&(victim.kind==='minion'||victim.buff)&&victim.hp<victim.max*.15
+  u.double.execute=!!execute
   const damage=(vaultStrike(rank,extra))*(victim.boss?1.25+.05*rank:1)
   hit(victim,1,0,0,!!execute,execute?victim.hp:damage,false,true)
 }

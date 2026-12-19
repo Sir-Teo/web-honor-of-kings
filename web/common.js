@@ -57,7 +57,7 @@ export function smiteTarget(g,u,aim){
 export function canUseCommon(g,u){
   const t=g.time
   if(g.winner!==null||u.hp<=0||u.moonUntil>t||u.commonReady>t)return false
-  if(u.lightningDash||u.dianMotion||u.tempestDash||u.strike||u.halberd||u.vault||u.oak||u.star?.returnAt>t)return false
+  if(u.lightningDash||u.dianMotion||u.tempestDash||u.staffDash||u.strike||u.halberd||u.vault||u.oak||u.star?.returnAt>t)return false
   return !controlLock(u,t,'common')&&(u.common==='cleanse'||!(u.beam>t))
 }
 
