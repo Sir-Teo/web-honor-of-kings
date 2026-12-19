@@ -10,6 +10,10 @@ export function signalPanel(root,g,view,clear,signal){
   const mini=root.querySelector('#mini')
   root.insertAdjacentHTML('beforeend',`
     <button id="expandMap" title="M · Team signals" aria-label="Team signals">+</button>
+    <aside id="quickSignals" hidden aria-hidden="true">
+      ${commands.map(([type,name])=>`<span data-quick="${type}"><img src="assets/signal-${type}.png" alt="">${name}</span>`).join('')}
+      <small></small>
+    </aside>
     <section id="signalMap" hidden>
       <header>Team signals <button aria-label="Close signals">×</button></header>
       <canvas width="480" height="480" aria-label="Choose signal location"></canvas>
@@ -28,6 +32,7 @@ export function signalPanel(root,g,view,clear,signal){
     for(const button of buttons)button.setAttribute('aria-pressed',button.dataset.call===type)
   }
   function close(){
+    resetQuick()
     panel.hidden=true
     drag=null
   }
@@ -52,7 +57,57 @@ export function signalPanel(root,g,view,clear,signal){
       else close()
     }
   }
-  root.querySelector('#expandMap').onclick=toggle
+  // Capture only the finger that started on +. Opening the full map clears
+  // movement, so quick signals must go straight to the same command handler.
+  const expand=root.querySelector('#expandMap'),quick=root.querySelector('#quickSignals')
+  const options=quick.querySelectorAll('span'),caption=quick.querySelector('small')
+  let finger,timer,touchPress
+  function resetQuick(){
+    clearTimeout(timer)
+    finger=null
+    quick.hidden=true
+  }
+  function trackQuick(e){
+    const x=e.clientX,y=e.clientY
+    if(Math.hypot(x-finger.x,y-finger.y)>9)finger.dragged=true
+    if(!finger.dragged&&quick.hidden)return
+    clearTimeout(timer)
+    quick.hidden=false
+    const point=locationOn(mini,x,y)
+    let command
+    for(const option of options){
+      const over=!!locationOn(option,x,y)
+      option.classList.toggle('over',over)
+      if(over)command=option.dataset.quick
+    }
+    caption.textContent=g.call?.ready>g.time?'Signal cooling down':point?'Signal on map':
+      command?'Release to signal here':'Slide to a signal or the minimap'
+    if(command)return [command,g.player]
+    if(point)return ['auto',point]
+  }
+  expand.onpointerdown=e=>{
+    touchPress=e.pointerType==='touch'
+    if(!touchPress||finger||!panel.hidden)return
+    finger={id:e.pointerId,x:e.clientX,y:e.clientY}
+    expand.setPointerCapture(e.pointerId)
+    timer=setTimeout(()=>{quick.hidden=false;trackQuick(e)},180)
+  }
+  expand.onpointermove=e=>{
+    if(finger?.id===e.pointerId)trackQuick(e)
+  }
+  expand.onpointerup=e=>{
+    if(finger?.id!==e.pointerId)return
+    const target=trackQuick(e),tap=!finger.dragged&&quick.hidden
+    resetQuick()
+    if(target)send(...target)
+    else if(tap)toggle()
+  }
+  expand.onlostpointercapture=expand.onpointercancel=e=>{
+    if(finger?.id===e.pointerId)resetQuick()
+  }
+  expand.onclick=e=>{
+    if(!touchPress||!e.detail)toggle()
+  }
   panel.querySelector('header button').onclick=close
   panel.onpointerdown=e=>{if(e.target===panel||e.button===2)close()}
   map.onpointerdown=e=>{
