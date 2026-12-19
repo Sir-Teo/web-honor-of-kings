@@ -2,6 +2,7 @@ import {riverSurface} from './river-surface.js'
 import * as T from './lib/three.module.min.js'
 
 const folder='./assets/terrain/'
+export const groundAspect=.76
 export async function surface(name){
   const map=await new T.TextureLoader().loadAsync(folder+name+'.webp')
   map.colorSpace=T.SRGBColorSpace

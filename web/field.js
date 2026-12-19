@@ -91,7 +91,7 @@ import {shadowWarnings,shadowCircle} from './shadow-warning.js'
 import {healthBars,placeBars} from './health.js'
 import {inSight,visibleDouble} from './vision.js'
 import {bossName} from './river.js'
-import {landscape,surface} from './terrain.js'
+import {landscape,surface,groundAspect} from './terrain.js'
 import * as T from './lib/three.module.min.js'
 import {fadeBody,bodyFactory,loadBody,motion,animate,hitReaction,layeredPose,registerVariation,setArmor} from './models.js'
 import {action,art,attackClips,mechClips,dajiEffects,thunderClips} from './heroes.js'
@@ -126,10 +126,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const stealth=shadowWarnings(game,reduced)
   const drawShadow=game.player.hero.id===153&&shadowCircle()
   const winter=game.heroes.some(u=>u.hero.id===152)
-  const [map,{drawHealth,bar,drawBadge},arrow,lightning,frost,snow,drawNumbers,drawControlParticle,drawLevel]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game,reduced),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText(),controlParticles(),levelEffects(ctx,quality)])
   let renderer,drawCoins,drawLightning,drawTarget,drawSpawn,drawShields,drawSanctuary,drawPortal,drawCrystals,drawBuffs,drawArea,drawHealing,drawSmite,drawYu,drawMech,drawHammer,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawEcho,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
-  const flat=renderer?null:await import('./canvas-terrain.js').then(m=>m.canvasTerrain())
+  const terrain=renderer?surface(quality==='high'?'ground-hd':'ground'):
+    import('./canvas-terrain.js').then(m=>m.canvasTerrain(quality))
+  const [map,{drawHealth,bar,drawBadge},arrow,lightning,frost,snow,drawNumbers,drawControlParticle,drawLevel]=await Promise.all([terrain,healthBars(game,reduced),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText(),controlParticles(),levelEffects(ctx,quality)])
+  const flat=renderer?null:map
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const drawFlash=game.heroes.some(u=>u.common==='flash')&&await flashEffects(ctx)
   const active=game.heroes.map(u=>u.hero)
@@ -383,7 +385,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       throw error
     }finally{lineup.dispose()}
   }
-  const aspect=.76,tilt=Math.sqrt(1-aspect*aspect)
+  const aspect=groundAspect,tilt=Math.sqrt(1-aspect*aspect)
   const rig=cameraRig()
   const purchaseArea=root.querySelector('#purchaseArea')
   let shopRight=0
@@ -920,7 +922,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       if(ending!=null)return
     }else{
       const [x,y]=screen({x:0,y:0})
-      ctx.drawImage(map.image,0,0,map.image.width,map.image.height,x,y,100*s,100*s*aspect)
       flat.draw(ctx,x,y,s,aspect)
     }
     const [left,top]=screen({x:0,y:0})

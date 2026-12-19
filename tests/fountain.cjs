@@ -4,8 +4,12 @@ const {chromium}=require('playwright')
 async function main(){
   const browser=await chromium.launch({channel:'chrome',args:['--disable-webgl']})
   try{
-    for(const [width,height,hasTouch] of [[1280,720,false],[740,320,true],[320,568,true]]){
+    for(const [width,height,hasTouch,quality] of [[1280,720,false,'high'],[740,320,true,'eco'],[320,568,true,'standard'],[844,390,true,null]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
+      await p.addInitScript(quality=>localStorage.setItem('hok.preferences',JSON.stringify({quality})),quality||'standard')
+      if(!quality)await p.route('**/terrain/battlefield.webp',r=>r.abort())
+      const downloaded=[]
+      p.on('response',r=>{if(r.url().includes('/terrain/'))downloaded.push(r.url().split('/').pop())})
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
@@ -23,6 +27,10 @@ async function main(){
         canvas.drawImage=function(img,x,y,...args){
           if(img.src){
             const corner=platforms.some(b=>img.src.endsWith('/'+b.key+'.webp'))
+            if(this.canvas.id==='overlay'&&img.src.includes('/terrain/battlefield')){
+              const [w,h]=args
+              if(x<=0&&y<=0&&x+w>innerWidth&&y+h>innerHeight)visibleArt.add('platform')
+            }
             const [w,h]=args
             const center=this.getTransform().transformPoint({x:x+w/2,y:y+h/2})
             if(center.x>0&&center.x<this.canvas.width&&center.y>0&&center.y<this.canvas.height)
@@ -59,6 +67,9 @@ async function main(){
       await p.waitForFunction(()=>warnings.has('Fountain shot incoming')&&visibleArt.has('platform'))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/fountain-red-'+width+'.jpg'})
       assert.equal(await p.evaluate(()=>{step(24);return game.lastRecap.hits.at(-1).source}),'Fountain')
+      if(quality)assert.deepEqual(downloaded.filter(f=>/\.(webp|bin)$/.test(f)),
+        [quality==='eco'?'battlefield-low.webp':'battlefield.webp'])
+      else assert.ok(downloaded.includes('ground.webp'))
       assert.deepEqual(errors,[])
       await p.close()
       console.log(width,height,'Canvas platforms, crystals, danger zone and incoming fire OK')

@@ -45,6 +45,8 @@ python3 -m venv .work/env
 .work/env/bin/python tools/navigation.py
 ```
 
+After terrain export, run `node tools/bake-terrain.cjs` with Playwright and Chrome installed. It renders the static APK scene at the battle camera angle into two WebP files using local assets and SwiftShader. Run with `--check` to compare bytes on the same Chrome version.
+
 Run `.work/env/bin/python tools/roster.py` after export to check hero skeletons against mesh bind poses and compare the exported idle, run, first two attacks, stun and defeat clips against fresh decodes. For 12.1.1.10 the catalog contains 2,534 meshes, including 207 with bind poses. All 21 playable heroes pass. The report flags six more mesh names with numeric prefixes outside the playable roster. Those names alone do not establish an additional playable hero. No complete additional rig and animation set was identified.
 
 For audio, build [ww2ogg](https://github.com/hcs64/ww2ogg) and run `.work/env/bin/python tools/audio.py /path/to/ww2ogg-directory`. The directory must contain the executable and packed_codebooks_aoTuV_603.bin. The exporter checks each named Wwise event against the sound bank and records media IDs, original clip hashes and sample counts in web/assets/audio/sources.json.
@@ -67,7 +69,7 @@ On Standard and High, the river uses the APK’s `BakedWaterNoise` normal map. T
 
 Standard and High use the red and alpha channels of 63,916 grass vertices from the 12.1.1.10 APK. The browser interprets alpha as bend strength and red as extra motion at the tips. Visible heroes push grass aside. High also sways tree crowns and smaller foliage in the same wind. The wind and bending formulas are browser approximations. Reduced motion stops both effects, and Low skips the 127,832-byte grass download. Run `node tests/grass.cjs` and `node tests/canopy.cjs` to check visible contact, concealment and motion across graphics settings.
 
-When WebGL is unavailable, the Canvas view uses the APK’s tower and crystal portraits. Both fountain platforms use the same terrain textures and triangle outlines as the 3D scene. Run `node tests/fountain.cjs` to check both bases and incoming fire in Chrome with WebGL disabled.
+When WebGL is unavailable, Canvas uses a static render of the APK map with rocks, brush, riverbanks and both fountains. Low loads a 1500-pixel-wide version and the other quality settings use 3000 pixels. The minimap crops the same image. Team vision and targeting remain live. Heroes, towers and crystals use APK portraits. If the static image cannot load, the client uses the ground texture and two separate fountain platforms. Run `node tests/canvas-terrain.cjs` to compare terrain alignment with WebGL and `node tests/fountain.cjs` to check both bases, incoming fire and load failure with WebGL disabled.
 
 The exporter matches vertex streams against the combined bounds of each mesh’s submeshes. Texture placement and the ground projection are approximate. Navigation still uses the 2048 texture and a separate grass mask. Run `node --test tests/terrain.test.js` to check the packed ground against every walkable cell center and verify texture projection. Run `node tests/terrain.cjs` with Playwright and Chrome to check graphics selection and the lower-right corner of the field.
 

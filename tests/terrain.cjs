@@ -56,6 +56,7 @@ async function main(){
         assert.equal(images.includes(key+'.webp'),quality!=='eco',name)
       }
       assert.deepEqual(images.filter(s=>s.startsWith('ground')), [quality==='high'?'ground-hd.webp':'ground.webp'])
+      assert.ok(!images.some(s=>s.startsWith('battlefield')))
       console.log(quality,width,height,'corner coverage',coverage.toFixed(3))
       await p.close()
     }
