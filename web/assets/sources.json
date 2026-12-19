@@ -11151,6 +11151,36 @@
     "sha256": "ece3b58c502f17e5d36b02111ad858ad7f4339634aba9afb94201a5de7cdaaac",
     "match": "visual"
   },
+  "level-up/prefab": {
+    "key": "b1884d23c3d6323d",
+    "sha256": "c293f7699575db6989dd43737813f8ec3d7c43957c67ccf3d60a3904eba2a3c0"
+  },
+  "level-guangshu/material": {
+    "key": "415f1921734f0a4f",
+    "sha256": "bdaa170384e584d7bd92c55bbf02ce00e5025c3bd76cc174aa2e67f208e89074"
+  },
+  "level-guangshu/texture": {
+    "key": "a5eec9ddd7d2407e",
+    "sha256": "19261f7cc45d89ef48550b16a9ada6c1b24df385153571237cd07bf6292b209f"
+  },
+  "level-guangshu.png": {
+    "key": "c0fb752a123064f0",
+    "sha256": "e22254817051449f94918503fff12469bc8db8c47c62a3decd585297cc051afc",
+    "match": "visual"
+  },
+  "level-glow_shan/material": {
+    "key": "cec52efa1c0982e2",
+    "sha256": "66070ebc3be800375e6f139ad5737bd65f6ece02ace2328e11bf676424fa0a16"
+  },
+  "level-glow_shan/texture": {
+    "key": "dd92e8c1afa35446",
+    "sha256": "0baa497942ec4866a1588e71c372d0774f89c14f26b3943f0659ca014b454ff7"
+  },
+  "level-glow_shan.png": {
+    "key": "6f571803dd3e1351",
+    "sha256": "205dc7ae8c67cdb7f72ae31d697b6f76fe925c51c37ce676b81d72ba3c29c7f5",
+    "match": "visual"
+  },
   "target/Character/normal/Mesh": {
     "key": "eccaed183e1f4795",
     "sha256": "e40fda0fb1e1e14b21a7ac651dafe602df950fd79d9170b6c6be6040efe113eb"
