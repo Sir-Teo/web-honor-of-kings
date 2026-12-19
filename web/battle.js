@@ -271,7 +271,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     allies.release()
     $('#portalMap').hidden=true
     if(!keepRoute||!g.input.order?.goal)g.input.order=null
-    g.input.hover=g.input.dewHover=g.input.spiritHover=null
+    g.input.hover=g.input.dewHover=g.input.spiritHover=g.input.movePreview=null
     held.clear();attackPointers.clear();g.input.camera=mapOwner=pendingAttack=mouseAim=null
     g.input.bufferedAttack=null
     setAttackMode(null)
@@ -865,6 +865,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       results(true)
       return
     }
+    if(e.key==='Control'&&!paused&&!e.metaKey&&!e.altKey)held.add('control')
     if(e.metaKey||e.ctrlKey||e.altKey)return
     if(e.key==='F2'&&!e.shiftKey&&endingAt===null){
       if(e.repeat)return
@@ -1071,7 +1072,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     g.input.beamAim=p.beam>g.time&&desktop()?cursor():null
     g.input.hover=desktop()&&mouseAim?view.pickEnemy(...mouseAim):null
-    const picking=desktop()&&mouseAim&&p.hp&&!g.input.hover&&aimOwner==null
+    const scanning=desktop()&&held.has('control')&&mouseAim&&aimOwner==null&&
+      !steering&&!g.input.camera&&!calls.open&&picker.hidden&&!contacts.size
+    const picking=desktop()&&mouseAim&&p.hp&&!g.input.hover&&aimOwner==null&&!scanning
     g.input.dewHover=picking?view.pickDew(...mouseAim):null
     g.input.spiritHover=picking&&!g.input.dewHover?view.pickSpirit(...mouseAim):null
     const special=settings.advanced&&(held.has('z')?'minion':held.has('c')?'tower':null)
@@ -1142,6 +1145,16 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       mini.getContext('2d').scale(mapSize/240,mapSize/240)
     }
     if(g.winner!==null)return finish(now)
+    if(scanning&&!mode&&p.hp&&!(p.moonUntil>g.time)&&!recapOpen()){
+      const scan=g.attackMoveScan()
+      g.input.movePreview=scan
+      const name=scan.target?.hero?.name
+      const text='Right-click to attack-move · '+(name||(scan.target?'Target in range':'No target in range'))
+      if(hint.textContent!==text)hint.textContent=text
+    }else if(g.input.movePreview){
+      g.input.movePreview=null
+      if(aimOwner==null)hint.textContent=''
+    }
     view.render()
     if(recapOpen()){
       if(p.hp)resume()

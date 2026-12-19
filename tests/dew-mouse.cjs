@@ -43,6 +43,7 @@ async function run(){
     await p.waitForFunction(()=>window.prompted)
     if(process.env.CAPTURE)await p.screenshot({path:'.work/dew-mouse.jpg'})
     await p.keyboard.down('Control')
+    await p.waitForFunction(()=>game.input.movePreview&&!game.input.dewHover)
     await right()
     await p.keyboard.up('Control')
     assert.ok(await p.evaluate(()=>game.input.order.attackMove&&Math.abs(game.input.order.goal.y-game.dew[1].y)>1.45))

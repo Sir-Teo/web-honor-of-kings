@@ -365,6 +365,8 @@ Enable **Desktop click to cast** in lobby or pause settings to aim without holdi
 
 Enable **Keyboard quick cast** in lobby or pause settings to cast Q, E, R and G on key press. Hold **Shift** first to preview a single cast, then release the skill key to fire or press Escape to cancel. Ying’s charged dash always waits for release. Touch and mouse button drags keep their usual aiming behavior. Hover a visible enemy portrait before pressing Q, E or R to aim that skill at the enemy without changing your lock. Run `node tests/quick-cast.cjs` for desktop and touch checks.
 
+Hold **Ctrl** with the mouse over the battlefield to preview basic attack range and the first target an attack-move would engage now. The preview follows temporary range bonuses and visibility changes, keeps your lock and does not issue an order. Release Ctrl to dismiss it. Test both desktop layouts and the return to touch with `node tests/attack-move.cjs`.
+
 **Ctrl + right-click** on the field or either map orders an attack-move. The hero pauses to attack visible enemies and exposed structures in basic attack range, then resumes the route when the way is clear. A locked target in range takes priority. The hero leaves neutral monsters alone unless they are already attacking you. Hold **Ctrl + Shift** while right-clicking to queue an attack-move after your current stop. Amber marks attack-move segments and cyan marks ordinary walks.
 
 Right-click the floating Healing Dew icon to walk directly to the flower. Shift + right-click queues the pickup location. Enemy targeting takes priority where icons overlap. Ctrl + right-click still aims at the terrain.

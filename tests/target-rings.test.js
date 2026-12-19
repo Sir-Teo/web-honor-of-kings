@@ -91,3 +91,37 @@ test('attack-move can mark an alternate target without duplicating a lock or lea
   g.input.focus=e
   assert.equal(marker().engagement,undefined)
 })
+
+test('attack-move preview preserves a distant lock, tracks reach and excludes fog and idle camps',()=>{
+  const g=new Match(heroes[0]),p=g.player,lock=g.heroes[5],near=g.heroes[6],camp=g.camps[0]
+  Object.assign(p,{x:50,y:50})
+  Object.assign(lock,{x:56,y:50})
+  Object.assign(near,{x:52,y:50})
+  Object.assign(camp,{x:51,y:50,hp:camp.max,aggro:null})
+  assert.ok(g.lockHero(lock))
+  g.input.hover=camp
+  function preview(){
+    g.input.movePreview=g.attackMoveScan()
+    return targetMarker(g,g.lockedTarget())
+  }
+  assert.equal(preview().target,near)
+  assert.equal(preview().mode,'precise')
+  assert.equal(g.input.movePreview.range,p.range)
+  p.empowered=g.time+1
+  assert.equal(preview().target,lock)
+  assert.equal(g.input.movePreview.range,7)
+  g.time+=2
+  near.hiddenUntil=g.time+2
+  assert.equal(preview(),undefined)
+  assert.equal(g.lockedTarget(),lock)
+  assert.ok(!g.input.order&&!p.lastStrike)
+  camp.aggro=p
+  const first=preview().target
+  assert.equal(first,camp)
+  g.input.movePreview=null
+  assert.equal(targetMarker(g,g.lockedTarget()).target,lock)
+  g.order({x:54,y:50},null,false,true)
+  g.playerActions(1/30)
+  assert.equal(g.input.focus,first)
+  assert.equal(p.lastStrike.target,first)
+})

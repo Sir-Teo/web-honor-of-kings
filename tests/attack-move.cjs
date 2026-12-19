@@ -1,0 +1,78 @@
+const launch=require('./launch-browser.cjs')
+const assert=require('node:assert/strict')
+
+async function run(){
+  const browser=await launch()
+  try{
+    for(const [width,height,hybrid] of [[1280,720,false],[800,450,true]]){
+      const p=await browser.newPage({viewport:{width,height},hasTouch:hybrid})
+      const errors=[]
+      p.setDefaultTimeout(11000)
+      p.on('pageerror',error=>errors.push(error.message))
+      await require('./watch-actor.cjs')(p)
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await p.click('#play')
+      await p.click('.roster button:has-text("Hou Yi")')
+      await p.evaluate(async()=>{
+        const {Match}=await import('./game.js')
+        Match.prototype.tick=function(){
+          if(window.game)return
+          window.game=this
+          this.time=120
+          Object.assign(this.player,{x:50,y:50})
+          window.enemy=Object.assign(this.heroes[5],{x:55,y:50})
+        }
+        const ctx=CanvasRenderingContext2D.prototype,draw=ctx.drawImage
+        ctx.drawImage=function(img,...args){
+          if(this.canvas.id==='overlay'&&img.src?.endsWith('/aim-range.png'))window.radius=args[2]/2
+          return draw.call(this,img,...args)
+        }
+      })
+      await p.click('.confirm button')
+      await p.waitForFunction(()=>window.game&&window.world)
+      const x=width*.4,y=height*.5
+      await p.mouse.move(x,y)
+      await p.keyboard.down('Control')
+      await p.waitForFunction(()=>game.input.movePreview?.target===enemy&&window.radius===game.player.range&&
+        world.children.some(o=>o.name==='Target precise Character'&&o.visible&&o.position.x===enemy.x))
+      assert.ok(await p.evaluate(()=>!game.input.order&&!game.player.lastStrike))
+      const hint=p.locator('#castHint')
+      assert.ok((await hint.innerText()).includes(await p.evaluate(()=>enemy.hero.name)))
+      assert.ok(await hint.evaluate(el=>el.getBoundingClientRect().left>=0&&el.getBoundingClientRect().right<=innerWidth))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/attack-move-'+width+'.jpg'})
+      await p.evaluate(()=>enemy.hiddenUntil=140)
+      await p.waitForFunction(()=>!game.input.movePreview.target&&
+        !world.children.some(o=>o.name==='Target precise Character'&&o.visible))
+      assert.match(await hint.innerText(),/No target in range/)
+      await p.evaluate(()=>enemy.hiddenUntil=0)
+      await p.waitForFunction(()=>game.input.movePreview?.target===enemy)
+      await p.mouse.click(x,y,{button:'right'})
+      await p.keyboard.up('Control')
+      await p.waitForFunction(()=>!game.input.movePreview&&game.input.order?.attackMove)
+      assert.equal(await hint.textContent(),'')
+      assert.ok(await p.evaluate(()=>{
+        game.playerActions(1/30)
+        return game.input.focus===enemy
+      }))
+      await p.keyboard.press('x')
+      await p.keyboard.down('q')
+      await p.keyboard.down('Control')
+      await p.waitForFunction(()=>game.input.preview&&!game.input.movePreview)
+      assert.match(await hint.innerText(),/to cast|Cooling down/)
+      await p.mouse.click(x,y,{button:'right'})
+      await p.keyboard.up('q')
+      await p.waitForFunction(()=>game.input.movePreview&&!game.input.preview)
+      if(hybrid){
+        await p.touchscreen.tap(x,y)
+        await p.waitForSelector('#stick:visible')
+        assert.ok(await p.evaluate(()=>!game.input.movePreview&&!game.input.order))
+        assert.equal(await hint.textContent(),'')
+      }
+      await p.keyboard.up('Control')
+      assert.deepEqual(errors,[])
+      console.log(width,height,'attack range, marker, fog, order and input handoff OK')
+      await p.close()
+    }
+  }finally{await browser.close()}
+}
+run().catch(error=>{console.error(error);process.exitCode=1})

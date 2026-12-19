@@ -351,15 +351,21 @@ export class Match{
     if(!this.portraitVisible(e))return null
     return {...dir(this.player,e),distance:dist(this.player,e)}
   }
+  attackMoveScan(){
+    // The Ctrl preview and the next attack-move step must agree. An
+    // out-of-range lock stays saved while we fight a closer enemy.
+    const u=this.player,range=attackRange(u,this.time),lock=this.lockedTarget()
+    const target=lock&&dist(u,lock)<=range&&(!lock.buff||lock.aggro===u)
+      ?lock:this.target(u,range,true)
+    return {range,target}
+  }
   followOrder(dt){
     const u=this.player,order=this.input.order,e=order.target
     if(e&&(e.life!==order.life||!this.canFocus(e))){this.input.order=null;return}
     if(order.attackMove&&!this.input.aiming&&!this.input.preview){
       // Scan only within attack range. Keep the original path and never
       // pursue a departing target or pull an unengaged camp along the way.
-      const range=attackRange(u,this.time),lock=this.lockedTarget()
-      const target=lock&&dist(u,lock)<=range&&(!lock.buff||lock.aggro===u)
-        ?lock:this.target(u,range,true)
+      const {target}=this.attackMoveScan()
       if(target){
         order.stuck=0
         this.input.focus=target

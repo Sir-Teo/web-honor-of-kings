@@ -1259,8 +1259,16 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     const precise=game.input.precision
     const order=game.input.order
     const engagement=order?.attackMove&&game.input.focus
-    const selected=precise&&!precise.pending?precise.target:engagement||lock||order?.target
-    const selection=precise&&!precise.pending?'Battle_bgHp_Select':'Battle_bgHp_Select2'
+    const preview=game.input.movePreview
+    const selected=preview?preview.target:precise&&!precise.pending?precise.target:engagement||lock||order?.target
+    const selection=preview||precise&&!precise.pending?'Battle_bgHp_Select':'Battle_bgHp_Select2'
+    if(preview){
+      ctx.save()
+      ctx.globalAlpha=.55
+      drawAim(ctx,screen(player),s,aspect,{kind:'self',reach:preview.range},null,player)
+      ctx.restore()
+      ring(...screen(player),preview.range*s,'#ffe19fcb',1.5)
+    }
     if(precise&&!precise.pending){
       const [x,y]=screen(player),[tx,ty]=screen({x:player.x+precise.x,y:player.y+precise.y})
       ctx.save()

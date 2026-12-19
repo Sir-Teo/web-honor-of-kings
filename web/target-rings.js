@@ -14,6 +14,11 @@ export function targetStyle(u){
 export function targetMarker(game,lock,impact){
   const {player,input,time}=game
   if(!player.hp||game.winner!=null)return
+  if(input.movePreview){
+    const {target}=input.movePreview
+    if(target)return {target,mode:'precise',style:targetStyle(target)}
+    return
+  }
   const aiming=input.precision&&!input.precision.pending
   const strike=player.lastStrike
   const recent=strike&&strike.until>time&&strike.life===strike.target.life?strike.target:null
