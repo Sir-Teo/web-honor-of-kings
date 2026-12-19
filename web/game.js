@@ -38,7 +38,7 @@ import {advanceMech,castMech,mechSpeed,slamMech} from './liu-shan.js'
 import {advanceHammer,hammerSlow,hammerImpact,updateEarth,spinSpeed} from './wuyan.js'
 import {advanceFan,castQiao} from './xiao-qiao.js'
 import {advanceDaji,castDaji,captivatePenalty,charmTarget,heartTargets} from './daji.js'
-import {shotMultiplier,covered,engageCrystal,repairCrystal,siege} from './structures.js'
+import {acePush,shotMultiplier,covered,engageCrystal,repairCrystal,siege} from './structures.js'
 import {contribute,awardDefeat,support,disable} from './rewards.js'
 import {castSong,triggerHymn,hymnSpeed,advanceNotes,supportTeam} from './cai-yan.js'
 import {castTime,advanceTimeShots,timeSpeed} from './sun-bin.js'
@@ -1321,9 +1321,10 @@ export class Match{
     const assist=u.hero&&riverOrder(this,u)
     const call=assist||u.hero&&activeCall(this,u)
     if(u.hero&&!assist&&this.portal.open&&botPortal(this,u,dt,call))return
-    if(call){
+    const push=u.hero&&!call&&acePush(this,u)
+    if(call||push){
       u.camp=null
-      if(call.type==='retreat'||call.type==='caution'){
+      if(call?.type==='retreat'||call?.type==='caution'){
         this.walkTo(u,home(u.team),dt)
         return
       }
@@ -1350,12 +1351,12 @@ export class Match{
     }
     let holding=false
     // Hold the outer tower until the first wave catches up. Still defend close dives.
-    if(!call&&u.hero&&!u.camp&&u.step===4&&t<firstWave+20&&!u.joinedWave){
+    if(!call&&!push&&u.hero&&!u.camp&&u.step===4&&t<firstWave+20&&!u.joinedWave){
       u.joinedWave=this.units.some(m=>m.kind==='minion'&&m.team===u.team&&m.lane===u.lane&&m.hp&&m.step===4)
       holding=!u.joinedWave
     }
     let v=u.kind==='minion'?laneTarget(this,u):
-      assist?riverTarget(this,u,assist):call?signalTarget(this,u,call):invader||u.camp||this.target(u,holding?Math.max(5,u.range):14)
+      assist?riverTarget(this,u,assist):call?signalTarget(this,u,call):push||invader||u.camp||this.target(u,holding?Math.max(5,u.range):14)
     // Keep the HUD on the same decision as the lane AI, including pursuit.
     if(u.kind==='minion')u.focusedLife=v===this.player?v.life:null
     if(u.hero&&(!call||call.objective||call.heroTarget)&&(!u.camp||invader)){

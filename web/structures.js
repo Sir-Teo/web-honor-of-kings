@@ -1,3 +1,4 @@
+import {firstRespawn} from './ace.js'
 import {dist} from './kits.js'
 
 export const repairRate=55
@@ -10,6 +11,25 @@ export function repairCrystal(c,t,dt){
 }
 export function covered(g,d){
   return g.units.some(m=>m.kind==='minion'&&m.team!==d.team&&m.hp>0&&dist(d,m)<=d.range)
+}
+
+// After an Ace, use the wave already drawing fire. Reserve time for a
+// swing before the first defender returns. Recheck cover on every decision.
+export function acePush(g,u){
+  const remaining=firstRespawn(g,1-u.team)-g.time
+  if(remaining<=1||u.camp?.boss&&u.camp.hp||u.hp<u.max*.3)return
+  if(g.defenses.some(d=>d.hp&&d.team===u.team&&d.underAttackUntil>g.time&&
+    (d.kind==='base'||dist(d,u)<18)))return
+  let best,nearest=Infinity
+  for(const d of g.defenses){
+    if(!d.hp||d.team===u.team||d.focus===u)continue
+    const distance=dist(d,u)
+    if(distance>28||distance>u.range+u.speed*(remaining-1))continue
+    if(g.locked(d)||!covered(g,d))continue
+    if(d.kind==='base')return d
+    if(distance<nearest){best=d;nearest=distance}
+  }
+  return best
 }
 
 // Avoid walking into unsupported fire, but keep farming targets outside the ring.
