@@ -6,6 +6,7 @@ from ying import export_spears
 from kaizer import export_kaizer
 from lian_po import export_lian_po
 from arthur import export_arthur
+from dian_wei import export_dian_wei
 from lu_bu import export_lu_bu
 from wukong import export_wukong
 from garuda import export_feathers
@@ -38,6 +39,7 @@ def export_field():
     export_arthur()
     export_wukong()
     export_lu_bu()
+    export_dian_wei()
     structure_texture("halberds.png","ec575c597e898792")
     export_lane_shots()
     export_ranged()

@@ -3655,6 +3655,150 @@
     "key": "2676982474a9c8c3",
     "sha256": "164ce71b3b40063f4918a6464d687bd1a2db7c0c4e07e4dd1e1910b7afa5fdb8"
   },
+  "dian-wei/axe/Mesh": {
+    "key": "b7c8f564054fc8ee",
+    "sha256": "6e6cf931f055b846c1a9dff8ed4822a7afed9c205c9d844b8192a2fbf99e2dd3"
+  },
+  "dian-wei/axe/Material": {
+    "key": "ae1ab5a93ce02c87",
+    "sha256": "902c4272e58ffe7f9de50bd9bef88a06e966f4a70730cd30eb5628123b79c833"
+  },
+  "dian-wei/axe/Texture2D": {
+    "key": "df0c5323ad9f18ae",
+    "sha256": "6e57924e6f664940014ca6f46813f3ea9ebf5796dc5bc49a8c7ab0c8e17e3142"
+  },
+  "dian-wei/axe/prefab": {
+    "key": "5f81053bed33ede4",
+    "sha256": "3236e24d2256c97c8b232ec91ba0bb3c09e4c4a47834d0f4001e8aff3c7e420f"
+  },
+  "dian-wei/rush/Mesh": {
+    "key": "027d4d8490c0efed",
+    "sha256": "2a0f58b4dfcdba219c6e5c977ddabfa164c65994631853eb932057afa6e5d2aa"
+  },
+  "dian-wei/rush/Material": {
+    "key": "7be378ff49249477",
+    "sha256": "cf3ba3225add35553dec4484252cad72df77d51d848eee53bab5df03049a9a2c"
+  },
+  "dian-wei/rush/Texture2D": {
+    "key": "84235dda96d89489",
+    "sha256": "830e38e7082fc3a837b5761fc2b19db9740a4c78cfb9e6479067c79ca0321464"
+  },
+  "dian-wei/rush/prefab": {
+    "key": "75aa1dd107ab9f6e",
+    "sha256": "101b223fade38a8c7b95c18b93f30bcaad09bcd8b0231d75dc7b2eea981d6feb"
+  },
+  "dian-wei/aura/Mesh": {
+    "key": "24fc5fe0f6257004",
+    "sha256": "e51486097fbc70f5c46c671a27981df5f18a5a7f7bf44d438cef8ed40a4fd1ca"
+  },
+  "dian-wei/aura/Material": {
+    "key": "c80279f45af73735",
+    "sha256": "696b25537eb12913b01578978bd956a66a1a425d3548fdc3f28c58d6931c8e66"
+  },
+  "dian-wei/aura/Texture2D": {
+    "key": "3ffaf35b0d63fab7",
+    "sha256": "3bab54b4889efeba6cba364cb3d5dc7fc2721679c0cd349626cfb0111669a18d"
+  },
+  "dian-wei/aura/prefab": {
+    "key": "d080f77c8247fbf3",
+    "sha256": "f11b92777c4bdfdde240ad47550f7f2392a46d526ee3a75a872febea4ab6f759"
+  },
+  "dian-wei/cleave/Mesh": {
+    "key": "552b18cae73c53e3",
+    "sha256": "fca0109f14420ff65207a02d17fc112bebf274b3e8415f499a1c8402aa896660"
+  },
+  "dian-wei/cleave/Material": {
+    "key": "b6f6b81b246ca443",
+    "sha256": "389c09f099cd98248a7d45c419f0e6afdaa34c8d9af12d8e7eed986d990df882"
+  },
+  "dian-wei/cleave/Texture2D": {
+    "key": "7a66f24be8770241",
+    "sha256": "70a7fc0f006574e1c650d2543d0c700d0286050eb702e20fb6009edd6b44323b"
+  },
+  "dian-wei/cleave/prefab": {
+    "key": "20140e11b2ab655b",
+    "sha256": "39451d4c860ab41d3e0983c3a73715325c2b03299df68f01ef267bd70cc52641"
+  },
+  "dian-wei/charge/Mesh": {
+    "key": "f7ccd0e44557c8a7",
+    "sha256": "1cdd384516e305fc0eeef6635d2d61af5f300021391ea17698d71bcc70ab8c52"
+  },
+  "dian-wei/charge/Material": {
+    "key": "dab5e18bc8720b40",
+    "sha256": "ee4a4653864524cbb66ac9102a7591f54acb09b5d89616360b7863d18d086494"
+  },
+  "dian-wei/charge/Texture2D": {
+    "key": "1e8230d6cc2ec60d",
+    "sha256": "d87d3d7bf76772baf99fcaf62d15e93436adff5ad5b5ff6d9cd6792c1df2813d"
+  },
+  "dian-wei/charge/prefab": {
+    "key": "c445d1df16683b42",
+    "sha256": "3b122bfe4f4bf5b1b572fb496d17dc5eb77195e90e1a4e9adf59c9dd52e1efe6"
+  },
+  "dian-wei/swing/Mesh": {
+    "key": "d1f8766be3411576",
+    "sha256": "1664a2a82bf7fa7651798c3d5d646a559241b91cbe7d66001725061814b9f06f"
+  },
+  "dian-wei/swing/Material": {
+    "key": "4f07fd6a7d43bc33",
+    "sha256": "0dfa93f42c4a442b4560bc5af213f78b7168ff0bd7338276463e8887ef2637ff"
+  },
+  "dian-wei/swing/Texture2D": {
+    "key": "6d6b77af9f3da833",
+    "sha256": "9c1bdb287d86add42919b152cd288b359b216ff0d696826e9785f1fcd7b434f8"
+  },
+  "dian-wei/swing/prefab": {
+    "key": "7e7149bf6cb7cdf9",
+    "sha256": "f30556cc385a414847493603ddf4fe1b9552dc9624ba7d173f2a44dec5c405da"
+  },
+  "dian-wei/fracture/Mesh": {
+    "key": "88a7021c1a55431f",
+    "sha256": "77b70adc40d9f1c168336ddc27ac1613b653c4fbba6830e7a9f225303d36048f"
+  },
+  "dian-wei/fracture/Material": {
+    "key": "cf7569c57daae2c2",
+    "sha256": "3c4cbecacee873d0be1cc20810ac55ff0af570725d7dc4030774d8ab6cff1dd8"
+  },
+  "dian-wei/fracture/Texture2D": {
+    "key": "5b1180b6a9397977",
+    "sha256": "0a488987d6fbc8772278902661a32f4097cedb418200abfadd9a210372ac609d"
+  },
+  "dian-wei/fracture/prefab": {
+    "key": "da1d2957883bf4c7",
+    "sha256": "785419914461520729090d2b70323e2d9f496c57d980f529c925b31b464e04aa"
+  },
+  "dian-wei/shock/Mesh": {
+    "key": "4621da14d463ed2a",
+    "sha256": "30941e45b2386e65deace1be7c6d1609100d651d3f828291ac098656ec68aa3e"
+  },
+  "dian-wei/shock/Material": {
+    "key": "be322f25ac97662b",
+    "sha256": "f3339fc5627315cf616455d1935346bd1cfa05dbf64e483e87cee82ef34b5924"
+  },
+  "dian-wei/shock/Texture2D": {
+    "key": "7563eb60079dc1ff",
+    "sha256": "ff9f4e78defc6c7e2688d78572c32d20ed9ef0c215db1467ac8f04c82b1a9d8a"
+  },
+  "dian-wei/shock/prefab": {
+    "key": "da1d2957883bf4c7",
+    "sha256": "785419914461520729090d2b70323e2d9f496c57d980f529c925b31b464e04aa"
+  },
+  "dian-wei/burst/Mesh": {
+    "key": "68f9b1bafa944c31",
+    "sha256": "4882bc8b1491dee14c15d177cc9e5c345d366fd9b9a3d46e50e5a7eb5064a246"
+  },
+  "dian-wei/burst/Material": {
+    "key": "5b9bbab0e96bfcc6",
+    "sha256": "adb5da1125adf16ee77e777fa6c20ae5376dfb38e7985e3d24ec52a8538249fd"
+  },
+  "dian-wei/burst/Texture2D": {
+    "key": "2edc54683c847b89",
+    "sha256": "4f13b3030bb122d2adf39dfb044f42411870a68d6cbb53149b464ebbf0a2a83a"
+  },
+  "dian-wei/burst/prefab": {
+    "key": "da1d2957883bf4c7",
+    "sha256": "785419914461520729090d2b70323e2d9f496c57d980f529c925b31b464e04aa"
+  },
   "halberds.png": {
     "key": "ec575c597e898792",
     "sha256": "40a0e981fb44cab47dda08515c7d9525b9b6bc504d8222cb70f9186426bd174c"
