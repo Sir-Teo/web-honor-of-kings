@@ -4267,6 +4267,22 @@
     "key": "d65c3f5344dac0ef",
     "sha256": "713c4e300b3bf760793150fc42f0b9359f5e674d0967412e71426aee606ab308"
   },
+  "wukong/power/Mesh": {
+    "key": "43cb2d893198a27d",
+    "sha256": "21cd4af4f88acf5ba90fc10aa145c1b7a97e68d4c319a408924cb59c17ec125b"
+  },
+  "wukong/power/Material": {
+    "key": "f737c75445dd3b48",
+    "sha256": "c8c6f035e5de585a9191b0df9658ebe053161d8595d3548dc8cfa3f667b9e6b8"
+  },
+  "wukong/power/Texture2D": {
+    "key": "5c645c874e1b537a",
+    "sha256": "3fb0db7fc9410d99d0b7c494c915519cf17d55b224be65b7a7c201dd8f34a591"
+  },
+  "wukong/power/prefab": {
+    "key": "092c38453b62c272",
+    "sha256": "5c5884e05306f0bd07c786eeb13d2068e87daf733d9c67fa3be4325c0feed1e7"
+  },
   "wukong/staff/Mesh": {
     "key": "0f7b14257df56feb",
     "sha256": "b6693165ed6d7805c60c5668c2d4de31e64a5cf1239cd78725c419476ed92b78"
@@ -4378,6 +4394,10 @@
   "wukong/swing/prefab": {
     "key": "51cd3e0fa3cd70d5",
     "sha256": "57ec0c170331346d356580363026d50fa6645e14cbb1f79af18e0c62a746be72"
+  },
+  "cudgel-glow.png": {
+    "key": "f9553d3a8b9ea55d",
+    "sha256": "e4ea77f18e394fb155760fc66b2cf1dcd7039508890558d38742b3b1b534254c"
   },
   "cudgel.png": {
     "key": "4cc0c9b89e138919",
