@@ -37,13 +37,13 @@ async function run(){
             window.rendered=ending;window.blast=scene.getObjectByName('jidibaozha')`)
           .replace('ctx.drawImage(layer,0,0,w,h)',`
             ctx.drawImage(layer,0,0,w,h)
-            if(!light&&window.lastSample!==ending){
+            if(group===endingScene&&!light&&window.lastSample!==window.rendered){
               const {width,height}=layer
               const pixels=layer.getContext('2d').getImageData(0,0,width,height).data
               let opaque=0
               for(let i=3;i<pixels.length;i+=4)if(pixels[i]>240)opaque++
               window.solid=opaque/(width*height)
-              window.lastSample=ending
+              window.lastSample=window.rendered
             }`)
         await route.fulfill({response,body})
       })

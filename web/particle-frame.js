@@ -22,6 +22,7 @@ export function particleFrame(layer,age){
   const height=layer.length?sample(layer.length,t,1,true):width
   const rgb=[1,2,3].map(channel=>Math.round(255*sample(layer.color,t,channel)))
   const frame={width,height,alpha,rgb}
-  if(layer.depth)frame.depth=sample(layer.depth,t,1,true)
+  // The crystal beam has a fixed depth, the Cudgel wave a third size track.
+  if(layer.depth!=null)frame.depth=Array.isArray(layer.depth)?sample(layer.depth,t,1,true):layer.depth
   return frame
 }
