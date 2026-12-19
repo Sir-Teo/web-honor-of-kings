@@ -20,7 +20,7 @@ export function monsterContact(u){
 }
 
 export function monsterClips(u){
-  if(u.buff==='sprite')return ['Idle','Dead']
+  if(u.buff==='sprite')return ['Rise','Rise_idle','Rise_Out','Dead']
   if(u.buff==='falcon')return ['Idle','Run','Born','Stun','Dead','Hit']
   const actions=swings[u.buff]||['Atk1']
   return ['Idle','Born',u.buff==='tyrant'?'Leave':'Dead',...actions,
@@ -34,10 +34,16 @@ const duration=clip=>(clip.rows.length-1)/clip.rate
 // Play arrivals at the spawn point, even if the previous kill was away
 // from camp. Tempest Dragon chooses its pit only when it actually spawns.
 export function arriving(u,t,clips){
-  if(u.hp||!clips.Born||u.buff==='storm'||!Number.isFinite(u.deadUntil))return false
-  if(u.boss&&u.deadUntil>=(u.dark?1200:600))return false
+  if(u.hp||u.buff==='storm'||!Number.isFinite(u.deadUntil))return false
   const left=u.deadUntil-t
+  if(clips.Rise)return u.deadUntil<600&&left>0&&t>=u.deadUntil-duration(clips.Rise)
+  if(!clips.Born)return false
+  if(u.boss&&u.deadUntil>=(u.dark?1200:600))return false
   return left>0&&left<=duration(clips.Born)
+}
+
+export function departing(u,t,clips){
+  return u.departedAt!=null&&t>=u.departedAt&&t<=u.departedAt+duration(clips.Rise_Out)
 }
 
 // Keep a full second of warning. Play the anticipation and recovery
@@ -45,6 +51,14 @@ export function arriving(u,t,clips){
 const slamFrame={overlord:{Spell1:18},tyrant:{Spell1:44},storm:{Spell1:23,Spell2:21}}
 
 export function monsterPose(u,t,clips,born){
+  // These three clips share the same root and meet at the same hover pose.
+  // Finishing the entrance never grants early vision or targetability.
+  if(clips.Rise){
+    if(born)return ['Rise',Math.max(0,duration(clips.Rise)-(u.deadUntil-t)),true]
+    if(u.hp)return ['Rise_idle',Math.max(0,t-u.deadUntil),false]
+    if(departing(u,t,clips))return ['Rise_Out',t-u.departedAt,true]
+    if(!u.defeat)return null
+  }
   if(born){
     const left=u.deadUntil-t
     // Tyrant's Born root stays below the pit until its final two frames.

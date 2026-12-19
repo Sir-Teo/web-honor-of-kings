@@ -51,7 +51,7 @@ import {overlordEffect} from './overlord-effect.js'
 import {garudaEffects} from './garuda-effects.js'
 import {bowEffects} from './bow-effects.js'
 import {winterEffects} from './winter-effects.js'
-import {monsterClips,arriving,monsterPose} from './monster-motion.js'
+import {monsterClips,arriving,departing,monsterPose} from './monster-motion.js'
 import {barrageReady,barrageShape} from './luban.js'
 import {lubanEffects} from './luban-effects.js'
 import {shieldEffects} from './shield-effects.js'
@@ -681,16 +681,19 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         // A kill late in a tick can leave a minion in units for one more frame.
         if(u.kind==='minion'&&!u.hp)continue
         if(u.buff){
-          const born=arriving(u,t,m.clips)
+          const sprite=u===game.sprite
+          const born=(!sprite||!reduced.matches)&&arriving(u,t,m.clips)
+          const leaving=sprite&&!reduced.matches&&departing(u,t,m.clips)
           const point=born?u.spawn:u
-          m.visible=visible(point)&&(born?inSight(game,point,player.team):
+          m.visible=visible(point)&&(born||leaving?inSight(game,point,player.team):
             u.hp?!hidden.has(u):!!u.defeat?.visible)
           if(!m.visible)continue
           if(m.darkParts)for(const part of m.darkParts)part.visible=!!u.dark
           const pose=monsterPose(u,t,m.clips,born)
           if(!pose){m.visible=false;continue}
           const [name,age,once]=pose
-          m.position.set(point.x,u===game.sprite&&u.hp?2.45:.08,point.y)
+          // Rise_idle carries a -0.29829 vertical offset on a double-size rig.
+          m.position.set(point.x,sprite&&name!=='Dead' ? .08+2*.29829 : .08,point.y)
           if(u.hp)m.position.y+=elevation(u,t)
           if(m.defeatEffect)updateDefeat(m,name==='Dead'?age:null,reduced.matches)
           if(holdSurface(m,u,t,surfaces))continue

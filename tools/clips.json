@@ -606,6 +606,9 @@
   },
   "sprite": {
     "Idle": "4c1f756c1ed14f40",
+    "Rise": "51fb6e0463dd55aa",
+    "Rise_idle": "c848ae065a08c0cb",
+    "Rise_Out": "ae7a42bcfcc7b3d4",
     "Dead": "97bb6ca525b3dd05"
   },
   "super0": {

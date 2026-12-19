@@ -34,7 +34,7 @@ export function claimSide(g,u,v){
 // Keep the bird in the lower river. It flees attacks without fighting back.
 export function sideTick(g,u,dt){
   if(u===g.sprite&&g.time>=600){
-    if(u.hp){u.hp=0;u.life++;u.burn=null}
+    if(u.hp){u.hp=0;u.life++;u.burn=null;u.departedAt=600}
     return
   }
   if(!u.hp){

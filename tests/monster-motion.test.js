@@ -5,6 +5,7 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {monsterClips,arriving,monsterPose} from '../web/monster-motion.js'
 import {riverPhase,riverTick} from '../web/river.js'
+import {sideTick} from '../web/portal.js'
 
 const asset=k=>JSON.parse(readFileSync(new URL('../web/assets/'+k+'.json',import.meta.url)))
 function clips(u){
@@ -29,6 +30,35 @@ test('every monster action has finite samples bound to the matching skeleton',()
     }
   }
   assert.equal(checked.size,15)
+})
+
+test('the sprite emerges before becoming targetable and leaves without a kill at ten minutes',()=>{
+  const g=new Match(heroes[0]),u=g.sprite,c=clips(u)
+  const pose=t=>monsterPose(u,t,c,arriving(u,t,c))
+  assert.equal(pose(59.29),null)
+  assert.deepEqual(pose(59.3),['Rise',0,true])
+  assert.equal(u.hp,0)
+  g.time=60
+  sideTick(g,u,0)
+  assert.ok(u.hp)
+  assert.deepEqual(pose(60),['Rise_idle',0,false])
+  Object.assign(g.player,u.spawn)
+  g.hurt(g.player,u,9999,false,true)
+  assert.equal(pose(60.1)[0],'Dead')
+  assert.ok(g.portal.open)
+  assert.equal(pose(119.5)[0],'Rise')
+  g.time=120
+  sideTick(g,u,0)
+  assert.equal(g.portal.open,false)
+  assert.deepEqual(pose(120),['Rise_idle',0,false])
+  g.time=600
+  sideTick(g,u,0)
+  assert.equal(u.hp,0)
+  assert.deepEqual(pose(600),['Rise_Out',0,true])
+  assert.equal(pose(600.37),null)
+  assert.equal(g.objectives.length,1)
+  u.deadUntil=600
+  assert.equal(arriving(u,599.9,c),false)
 })
 
 test('a cleared pack arrives together at spawn without restoring health early',()=>{

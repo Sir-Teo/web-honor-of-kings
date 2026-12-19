@@ -43,6 +43,32 @@ async function run(){
         assert.equal(await p.evaluate(()=>models.get(monster).visible?models.get(monster).last:null),expected)
         if(label&&process.env.CAPTURE)await p.screenshot({path:'.work/monster-'+label+width+'.jpg'})
       }
+      await p.evaluate(async()=>{
+        window.monster=game.sprite
+        const {sideTick}=await import('./portal.js')
+        window.sideAt=t=>{game.time=t;sideTick(game,monster,0)}
+        game.input.camera={...monster.spawn}
+      })
+      await check(59.4,null)
+      await p.evaluate(()=>Object.assign(game.player,monster.spawn,{x:monster.x-5}))
+      await check(59.45,'Rise')
+      assert.equal(await p.evaluate(()=>game.canFocus(monster)),false)
+      const heightOfHead=()=>p.evaluate(()=>{
+        const head=models.get(monster).getObjectByName('Bip001 Head')
+        return head.matrixWorld.elements[13]
+      })
+      const low=await heightOfHead()
+      await check(59.7,'Rise','sprite-rise')
+      assert.ok(await heightOfHead()>low+.7)
+      await p.emulateMedia({reducedMotion:'reduce'})
+      await check(59.8,null)
+      await p.emulateMedia({reducedMotion:'no-preference'})
+      await p.evaluate(()=>sideAt(60))
+      await check(60.1,'Rise_idle','sprite')
+      assert.ok(await p.evaluate(()=>game.canFocus(monster)))
+      await p.evaluate(()=>sideAt(600))
+      await check(600.1,'Rise_Out')
+      await check(600.4,null)
       const golemLayer=()=>p.evaluate(()=>{
         const {mesh,body}=models.get(monster).defeatEffect
         return {active:mesh.visible,shadow:mesh.castShadow,visible:body.visible,fade:body.material.opacity,

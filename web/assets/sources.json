@@ -6892,6 +6892,18 @@
     "key": "4c1f756c1ed14f40",
     "sha256": "d1488e1d40d06a4a6823fa7677f5a5cd6f589f837ac981fdb6095a1c802c1fb2"
   },
+  "sprite-rise.json": {
+    "key": "51fb6e0463dd55aa",
+    "sha256": "b4795c3be9a2d9156f87fc129c5cf036404b098e8491f885d7692d647090684b"
+  },
+  "sprite-rise_idle.json": {
+    "key": "c848ae065a08c0cb",
+    "sha256": "c9ffa673e59c1a329993b4b58e0eb0f5b8a6f64d208d36156fa8faec29d495c9"
+  },
+  "sprite-rise_out.json": {
+    "key": "ae7a42bcfcc7b3d4",
+    "sha256": "36f1f943aea5509f2e05b53d5bb343a5ae8d673ab62fa58d2f558f2b6e9a4870"
+  },
   "sprite-dead.json": {
     "key": "97bb6ca525b3dd05",
     "sha256": "aa2642f87decdda099541484c1f687b4b503bab3e352fd31a4f7739602286be9"
