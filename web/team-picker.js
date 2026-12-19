@@ -36,7 +36,7 @@ function gearPlan(panel,hero,spell){
 
 export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell){
   const spells={...botSpells}
-  let team=slot===pick?1:0,lane=slot.lane
+  let team=slot===pick?1:0,lane=slot.lane,browse=lane
   dialog.innerHTML=`<section class="teamPicker">
     <header><h2>Team setup</h2>
       <select id="swapLanes" aria-label="Swap lanes"></select>
@@ -47,6 +47,10 @@ export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell){
       </section>
       <section class="botChoices">
         <section class="botHeading"><h3></h3><select aria-label="Bot common skill" id="botSpell"></select></section>
+        <nav id="botLanes" aria-label="Browse heroes by draft lane">
+          <span></span>
+          ${positions.map(([name])=>`<label title="Browse ${name}"><input type="radio" name="botLane" aria-label="Browse ${name}" value="${name}"><img alt=""></label>`).join('')}
+        </nav>
         <div id="botHeroes"></div>
         <section id="botGear" aria-live="polite" hidden></section>
       </section>
@@ -63,14 +67,16 @@ export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell){
       const button=document.createElement('button')
       button.dataset.side=side
       button.dataset.lane=name
-      button.onclick=()=>{team=side;lane=name;refresh()}
+      button.onclick=()=>{team=side;lane=browse=name;refresh()}
       pairs.append(button)
     }
   }
+  const filters=$('#botLanes')
+  filters.onchange=e=>{browse=e.target.value;refresh()}
   const gear=$('#botGear'),toggle=$('#gearToggle')
   toggle.onclick=()=>{
     gear.hidden=!gear.hidden
-    $('#botHeroes').hidden=!gear.hidden
+    filters.hidden=$('#botHeroes').hidden=!gear.hidden
     toggle.setAttribute('aria-expanded',String(!gear.hidden))
     toggle.textContent=gear.hidden?'Gear':'Heroes'
     refresh()
@@ -108,7 +114,7 @@ export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell){
       if(!swap.value)return
       const to=swap.value
       pool=swapBotLanes(pick,pool,team,lane,to)
-      lane=to
+      lane=browse=to
       refresh()
     }
     select.replaceChildren(...Object.entries(commonSkills).map(([key,skill])=>
@@ -122,9 +128,14 @@ export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell){
       refresh()
     }
     if(!gear.hidden)return gearPlan(gear,selectedHero,key)
+    filters.querySelector('span').textContent=browse
+    for(const input of filters.querySelectorAll('input')){
+      input.checked=input.value===browse
+      input.nextElementSibling.src=laneSymbol(input.value,input.checked)
+    }
     const choices=$('#botHeroes')
     choices.replaceChildren()
-    const candidates=new Map(pool.filter(h=>h.lane===lane&&h.id!==pick.id).map(h=>[h.id,h]))
+    const candidates=new Map(pool.filter(h=>h.lane===browse&&h.id!==pick.id).map(h=>[h.id,h]))
     for(const {id} of heroes){
       const h=candidates.get(id)
       if(!h)continue
@@ -132,10 +143,16 @@ export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell){
       button.dataset.bot=h.id
       const selected=h===hero(team,lane)
       button.setAttribute('aria-pressed',selected)
-      const label=selected?'Selected':h===hero(1-team,lane)?'Swap sides':h.role
+      const other=h===hero(1-team,browse),same=h===hero(team,browse)
+      const label=selected?'Selected':other?'Swap sides':same?'Swap lanes':h.role
+      if(!selected){
+        const action=other||same?'Trade '+selectedHero.name+' for ':'Replace '+selectedHero.name+' with '
+        button.title=action+h.name+' · '+lane
+      }
       button.innerHTML=`<img src="${art(h)}" alt=""><span>${h.name}<small>${label}</small></span>`
       button.onclick=()=>{
         pool=replaceBot(pick,pool,team,lane,h.id)
+        browse=lane
         refresh()
         $('[data-bot="'+h.id+'"]').focus({preventScroll:true})
       }
@@ -143,7 +160,7 @@ export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell){
     }
   }
   $('.teamPicker header button').onclick=()=>dialog.close()
-  $('#shuffleTeams').onclick=()=>{pool=draftPool();refresh()}
+  $('#shuffleTeams').onclick=()=>{pool=draftPool();browse=lane;refresh()}
   $('#applyTeams').onclick=()=>{dialog.close();apply(pool,spells)}
   refresh()
   dialog.showModal()

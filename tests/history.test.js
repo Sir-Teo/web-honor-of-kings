@@ -300,3 +300,23 @@ test('saved executions retain the team portrait and attacker name in the combat 
   assert.match(report,/notify-crystal-red\.png" alt="Crystal"/)
   assert.equal(saved.combatLog.at(-1).recap.hits.at(-1).source,'Crystal')
 })
+
+test('reuse restores cross-team lane trades and an off-lane substitute with a manual spell',()=>{
+  const pick=heroes[0]
+  const ally=matchTeams(pick,heroes)[0].find(h=>h.lane==='Roaming')
+  const enemy=matchTeams(pick,heroes)[1].find(h=>h.lane==='Jungle')
+  let pool=replaceBot(pick,heroes,1,'Jungle',ally.id)
+  const bench=pool.find(h=>h.lane==='Mid Lane'&&!matchTeams(pick,pool).flat().includes(h))
+  pool=replaceBot(pick,pool,0,'Farm Lane',bench.id)
+  const g=new Match(pick,{},null,pool,{[bench.id]:'stun'})
+  g.winner=1
+  const setup=draftFromReport(restoreReport(snapshot(g)))
+  const replay=new Match(setup.assignment,{},null,setup.pool,setup.botSpells)
+  const slot=id=>replay.heroes.find(u=>u.hero.id===id)
+  assert.equal(slot(enemy.id).team,0)
+  assert.equal(slot(enemy.id).common,'heal')
+  assert.equal(slot(ally.id).team,1)
+  assert.equal(slot(ally.id).common,'smite')
+  assert.equal(slot(bench.id).hero.lane,'Farm Lane')
+  assert.equal(slot(bench.id).common,'stun')
+})

@@ -3,7 +3,7 @@ const assert=require('node:assert/strict')
 async function run(){
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
-    for(const [width,height] of [[1280,720],[390,844],[320,568],[740,320]]){
+    for(const [width,height] of [[1280,720],[390,844],[320,568],[740,320],[568,320]]){
       const touch=width!==1280,p=await browser.newPage({viewport:{width,height},hasTouch:touch})
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
@@ -103,6 +103,35 @@ async function run(){
       if(process.env.CAPTURE)await p.screenshot({path:'.work/teams'+width+'.jpg'})
       assert.ok(await p.locator('.teamPicker').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
       assert.ok(await p.locator('#applyTeams').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight))
+      await press('[data-side="1"][data-lane="Clash Lane"]')
+      if(touch)await press('#botLanes [value="Roaming"]')
+      else{
+        await p.focus('#botLanes input:checked')
+        for(let i=0;i<3;i++)await p.keyboard.press('ArrowRight')
+      }
+      const id=src=>Number(src.split('/').pop().split('.')[0])
+      assert.equal(await p.inputValue('#botLanes input:checked'),'Roaming')
+      const trade='[data-bot="'+id(expected[6])+'"]'
+      assert.match(await p.innerText(trade),/Swap sides/)
+      if(touch)await press(trade)
+      else{await p.focus(trade);await p.keyboard.press('Enter')}
+      const previous=expected[1]
+      expected[1]=expected[6]
+      expected[6]=previous
+      assert.deepEqual(await teams(),expected)
+      assert.equal(await p.inputValue('#botSpell'),'flash')
+      await press('#botLanes [value="Mid Lane"]')
+      assert.equal(await p.locator('#botHeroes button').count(),5)
+      assert.equal(await p.locator('#botHeroes [data-bot="166"]').count(),0)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/crossLane'+width+'.jpg'})
+      assert.ok(await p.locator('.teamPicker').evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().bottom<=innerHeight))
+      const sub=p.locator('#botHeroes button:not(:has-text("Swap"))').first()
+      expected[1]=await sub.locator('img').evaluate(i=>i.src)
+      if(touch)await sub.tap()
+      else await sub.click()
+      assert.deepEqual(await teams(),expected)
+      assert.equal(await p.inputValue('#botLanes input:checked'),'Clash Lane')
+      assert.equal(await p.locator('#botHeroes [data-bot="166"]').count(),0)
       await press('#applyTeams')
       assert.deepEqual((await allies()).sort(),expected.filter((_,i)=>!(i%2)).sort())
       assert.equal(await p.locator('.ally .draftSpell[title="Frenzy"]').count(),1)
