@@ -26,6 +26,7 @@ async function run(){
           return drawImage.call(this,img,...args)
         }
         proto.fillText=function(label,...args){
+          if(label==='Tower shot incoming')window.incoming=true
           if(String(label).startsWith('Tower · Next'))window.warning=label
           return fillText.call(this,label,...args)
         }
@@ -51,8 +52,17 @@ async function run(){
       await press('.confirm button')
       await p.waitForSelector('#score b')
       await p.waitForFunction(()=>game.defenses.some(d=>d.focus===game.player)&&game.shots.some(s=>s.v===game.player))
+      await p.waitForFunction(()=>window.incoming&&window.warning)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/siege'+width+'.jpg'})
-      await p.evaluate(()=>{window.freeze=false})
+      await p.evaluate(()=>{
+        const d=game.defenses.find(d=>d.focus===game.player)
+        window.startX=game.player.x
+        game.player.x=d.x-d.range-8
+        window.incoming=window.warning=null
+      })
+      await p.waitForFunction(()=>window.incoming)
+      assert.equal(await p.evaluate(()=>window.warning),null)
+      await p.evaluate(()=>{game.player.x=window.startX;window.freeze=false})
       await p.waitForFunction(()=>window.warning&&window.charged&&window.impacted)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/charge'+width+'.jpg'})
       await p.evaluate(()=>{

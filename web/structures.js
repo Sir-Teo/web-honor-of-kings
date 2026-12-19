@@ -49,3 +49,17 @@ export function defenseLight(d,t){
   const left=d.next-t
   return left>0&&left<.32?1-left/.32:0
 }
+
+// A released bolt follows its target even if its source changes focus or falls.
+export function incomingDefense(shots,player){
+  if(!player.hp)return
+  let towers=0,crystals=0
+  for(const s of shots){
+    if(s.done||s.v!==player||s.life!==player.life||s.u.team===player.team)continue
+    if(s.u.kind==='tower')towers++
+    if(s.u.kind==='base')crystals++
+  }
+  const count=towers+crystals
+  if(count>1)return count+' shots incoming'
+  if(count)return towers?'Tower shot incoming':'Crystal shot incoming'
+}

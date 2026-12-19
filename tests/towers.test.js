@@ -189,3 +189,28 @@ test('warning reflects the next launched shot, focus changes and Disrupt',async(
   tower.team=1;p.hp=0
   assert.equal(state(),undefined)
 })
+
+test('released defense shots warn through retreat and source death until impact or respawn',async()=>{
+  const {incomingDefense}=await import('../web/structures.js')
+  const {g,p,tower,minion}=push()
+  const warning=()=>incomingDefense(g.shots,p)
+  g.defend(tower)
+  assert.equal(warning(),undefined)
+  minion.hp=0
+  g.time=2
+  g.defend(tower)
+  const bolt=g.shots.at(-1)
+  p.x=tower.x-20
+  g.defend(tower)
+  tower.hp=0
+  assert.equal(warning(),'Tower shot incoming')
+  g.shots.push({...bolt,u:g.bases[1]})
+  assert.equal(warning(),'2 shots incoming')
+  bolt.done=true
+  assert.equal(warning(),'Crystal shot incoming')
+  p.hp=0
+  assert.equal(warning(),undefined)
+  p.hp=100
+  p.life++
+  assert.equal(warning(),undefined)
+})

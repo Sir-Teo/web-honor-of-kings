@@ -62,7 +62,7 @@ import {leapLanding,chargeRange as dianReach} from './dian-wei.js'
 import {hammerEffects} from './hammer-effects.js'
 import {cameraRig} from './camera.js'
 import {splitFan,vortexBlade} from './fan.js'
-import {repairRate,repairing,shotMultiplier,defenseLight,defenseWarning} from './structures.js'
+import {repairRate,repairing,shotMultiplier,incomingDefense,defenseLight,defenseWarning} from './structures.js'
 import {lightBody,shadowStage} from './lighting.js'
 import {landing} from './lu-bu.js'
 import {waveTypes,laneClips,laneAction} from './waves.js'
@@ -388,7 +388,28 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   }
   const rangeColors={disabled:'#a9efff70',locked:'#ff5040',distracted:'#70eea7ab',idle:'#ffb76aab'}
   function drawDefenses(t){
+    const incoming=incomingDefense(game.shots,player)
+    const [px,py]=screen(player)
     let threats=0
+    function warning(label,row,urgent=false){
+      if(px<0||px>w||py<0||py>h)return
+      const size=Math.min(16,Math.max(12,s*.65))
+      ctx.save()
+      ctx.font='bold '+size+'px HoK';ctx.textAlign='center'
+      const icon=urgent?size+6:0
+      const margin=(ctx.measureText(label).width+icon)/2+8
+      const right=w>h&&py>h*.36?w-Math.min(176,w*.24):w
+      const x=Math.max(margin,Math.min(right-margin,px))
+      const y=py+2*s*aspect+size+row*(size+4)
+      if(y<=h-8||!row){
+        const bottom=Math.min(h-8,y)
+        if(urgent)bar(ctx,'Battle_Hatred',x-margin+7,bottom-size-1,icon,icon)
+        ctx.lineWidth=3;ctx.strokeStyle='#230b10';ctx.fillStyle=urgent?'#ffdf82':'#ffb399'
+        ctx.strokeText(label,x+icon/2,bottom)
+        ctx.fillText(label,x+icon/2,bottom)
+      }
+      ctx.restore()
+    }
     for(const d of game.defenses){
       const light=defenseLight(d,t)
       if(light&&!reduced.matches&&inSight(game,d,player.team)){
@@ -430,20 +451,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         }else ring(px,py,s*1.95,'#ff4938',3)
       }
       const label=(d.kind==='base'?'Crystal':'Tower')+' · Next ×'+shotMultiplier(d).toFixed(1)
-      const size=Math.min(16,Math.max(12,s*.65))
-      ctx.font='bold '+size+'px HoK';ctx.textAlign='center'
-      if(px>=0&&px<=w&&py>=0&&py<=h){
-        const margin=ctx.measureText(label).width/2+8
-        const right=w>h&&py>h*.36?w-Math.min(176,w*.24):w
-        const labelX=Math.max(margin,Math.min(right-margin,px))
-        const bottom=Math.min(h-8,py+2*s*aspect+size+threats*(size+3))
-        ctx.lineWidth=3;ctx.strokeStyle='#230b10';ctx.fillStyle='#ffb399'
-        ctx.strokeText(label,labelX,bottom)
-        ctx.fillText(label,labelX,bottom)
-      }
+      warning(label,threats+(incoming?1:0))
       ctx.restore()
       threats++
     }
+    if(incoming)warning(incoming,0,true)
   }
   function petal(x,y,k,size,angle){
     if(!petals.naturalWidth)return
