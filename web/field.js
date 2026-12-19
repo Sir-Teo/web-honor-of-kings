@@ -54,6 +54,7 @@ import {landing} from './lu-bu.js'
 import {waveTypes,laneClips,laneAction} from './waves.js'
 import {flashEffects} from './flash-effects.js'
 import {smiteEffects} from './smite-effects.js'
+import {buffEffects,hasBuffSpell} from './buff-effects.js'
 import {areaEffects,areaSpells} from './area-effects.js'
 import {healingEffects,pulseVisible} from './healing-effects.js'
 import {healTargets,smiteTarget,areaTargets,disruptTarget,executeMarker} from './common.js'
@@ -98,7 +99,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
   const [map,drawHealth,arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText()])
-  let renderer,drawArea,drawHealing,drawSmite,drawYu,drawMech,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
+  let renderer,drawBuffs,drawArea,drawHealing,drawSmite,drawYu,drawMech,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const drawFlash=game.heroes.some(u=>u.common==='flash')&&await flashEffects(ctx)
@@ -212,6 +213,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       fire&&flameModels(scene,game).then(draw=>drawFire=draw),
       winterEffects(scene,game).then(draw=>drawWinter=draw),
       game.heroes.some(u=>u.common==='smite')&&smiteEffects(scene,game,camera).then(draw=>drawSmite=draw),
+      game.heroes.some(hasBuffSpell)&&buffEffects(scene,game,camera).then(draw=>drawBuffs=draw),
       game.heroes.some(u=>areaSpells.includes(u.common))&&areaEffects(scene,game).then(draw=>drawArea=draw),
       healingEffects(scene,game,camera).then(draw=>drawHealing=draw),
       recallEffects(scene,game).then(draw=>drawRecall=draw),
@@ -670,6 +672,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         }
       }
       drawSmite?.(visible,reduced.matches)
+      drawBuffs?.(hidden,visible,reduced.matches)
       drawArea?.(visible,reduced.matches)
       drawHealing(hidden,visible,reduced.matches)
       drawRecall(hidden,visible)
@@ -1063,6 +1066,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     if(player.hp)radar.marker(player,'#b2ff65')
     radar.signal(ctx,screen)
     for(const f of game.fx){
+      if(f.buffSpell&&drawBuffs)continue
       if(f.areaSpell&&drawArea)continue
       if(f.kind==='healing'){
         if(!drawHealing&&pulseVisible(f,hidden)){

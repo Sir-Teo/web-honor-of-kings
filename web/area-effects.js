@@ -1,14 +1,8 @@
 import * as T from './lib/three.module.min.js'
-import {effectPool} from './effect-pool.js'
+import {effectPool,sample} from './effect-pool.js'
 import {inSight} from './vision.js'
 
 export const areaSpells=['execute','stun','intimidate','disrupt']
-
-function sample(clip,age){
-  const frame=Math.min(clip.frames.length-1,Math.max(0,age*clip.rate))
-  const i=Math.floor(frame),a=clip.frames[i],b=clip.frames[i+1]||a
-  return a.map((value,j)=>T.MathUtils.lerp(value,b[j],frame-i))
-}
 
 export async function areaEffects(scene,game){
   const loader=new T.TextureLoader()

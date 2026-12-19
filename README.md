@@ -185,6 +185,10 @@ Hero bars use the 12.1.1.10 APK’s damage sprites to show recent HP loss after 
 
 On desktop **Shift-click** an enemy to lock it, then use Space or left click. Shift-click again or press X to clear. Both input methods can pick a hero, monster, minion or an exposed structure within 16 map units. Vision loss, death or moving outside that radius clears the lock. Only a hero lock can guide a hero-targeted skill. Run `node tests/precision.cjs` to exercise both layouts, touch cancellation and combined movement and attack.
 
+Press **G** or tap the equipped spell to activate **Sprint**, **Frenzy** or **Purify**. The icon above the battlefield counts down the active effect while the button shows its cooldown. Sprint leaves a trail while walking. Reduced motion keeps the glow steady and stops Purify’s arcs from spinning.
+
+The browser uses the APK’s Chongci trail and Jinghua arc meshes, Sprint tint animation and Kuangbao material motion. It adapts the latter to move a flare on an APK particle plane. Scale, placement, fades and the choice of existing APK light textures are approximations. Run `node tests/buff-spells.cjs` to check movement, countdowns and cleanup on desktop and touch layouts.
+
 Hold **Execute**, **Stun** or **Intimidate** to see eligible visible targets. Execute marks lethal hits in red. Hold **Disrupt** to see which nearby tower or crystal will be fortified or disabled and for how long. Repeating Disrupt on the same structure within 90 seconds adds one second.
 
 The WebGL effects use five meshes and two animation clips from the APK’s ZhanSha, Xuanyun and Ruohua resources. The browser adapts the size, rotation, opacity and material offsets, using APK light textures from other effects. Disrupt reuses the Xuanyun ring. Run `node tests/area-spells.cjs` to check targeting, rendering and cleanup on desktop and touch layouts.

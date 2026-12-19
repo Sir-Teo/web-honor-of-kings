@@ -645,7 +645,7 @@ export class Match{
     // Keep the visible form for its final animation, independent of combat buffs.
     if(v.hero||v.buff||v.skin)v.defeat={at:t,armored:v.armorUntil>t,legacy:v.legacyUntil>t,visible:!this.concealed(v,this.player.team)}
     if(v.monsterStrike)v.monsterStrike=null
-    v.rageUntil=v.guardUntil=v.weakenedUntil=v.sprintUntil=0
+    v.purifyUntil=v.rageUntil=v.guardUntil=v.weakenedUntil=v.sprintUntil=0
     if(v===this.player||v===this.input.lock?.target)this.input.lock=null
     clearDread(v)
     v.wingSpeed=v.featherSlow=v.cinderSlow=v.dianSlow=0
@@ -925,8 +925,8 @@ export class Match{
       }
       case 'sprint':
         clearSlows(u)
-        u.sprintUntil=t+10
-        this.effect('ring',u,u,'#ffbf68',.35,2)
+        u.sprintUntil=t+skill.duration
+        this.effect('ring',u,u,'#ffbf68',.35,2).buffSpell=key
         break
       case 'stun':
         for(const v of areaTargets(this,u)){
@@ -939,8 +939,8 @@ export class Match{
         this.effect('ring',u,u,'#7acaff',.35,skill.radius).areaSpell=key
         break
       case 'frenzy':
-        u.rageUntil=t+7
-        this.effect('ring',u,u,'#ff7653',.35,2)
+        u.rageUntil=t+skill.duration
+        this.effect('ring',u,u,'#ff7653',.35,2).buffSpell=key
         break
       case 'intimidate':
         u.guardUntil=t+4
@@ -976,8 +976,8 @@ export class Match{
         clearSlows(u)
         clearControl(u)
         Object.assign(u,{weakenedUntil:0,dagger:null,burn:null,hunters:null,holyMark:null,mark:null,captivated:0,burningUntil:0,
-          indomitable:Math.max(u.indomitable||0,t+1.5)})
-        this.effect('ring',u,u,'#abedff',.5,3)
+          purifyUntil:t+skill.duration,indomitable:Math.max(u.indomitable||0,t+skill.duration)})
+        this.effect('ring',u,u,'#abedff',.5,3).buffSpell=key
         break
       default:return false
     }

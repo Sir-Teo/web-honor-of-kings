@@ -831,7 +831,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells){
     }
     $('#buffs').innerHTML=['azure','crimson','reign','stormUntil','primalUntil','wounded','dread','legacyUntil','enchant','hiddenUntil','fade'].filter(k=>p[k]>g.time)
       .map(k=>`<span class="${k}">${k==='hiddenUntil'?'Stealth':k==='legacyUntil'?'Legacy':k==='stormUntil'?'Storm':k==='primalUntil'?'Primal Bond':k} ${Math.ceil(p[k]-g.time)}s</span>`).join('')
-    for(const [key,label] of [['traceUntil','Traceless'],['counterUntil','Countersiege'],['scarSlow','Frostscar'],['bloodUntil','Blood Fury'],['impactSlow','Impact'],['skyUntil','Dispel'],['daybreakUntil','Daybreak'],['maimSlow','Maim'],['moonUntil','Moonguard'],['curtainUntil','Dark Curtain'],['imperil','Imperil'],['coldUntil','Cold Steel'],['shockUntil','Frost Shock'],['rallyUntil','Rally'],['mirrorUntil','Revealed'],['sprintUntil','Sprint'],['guardUntil','Intimidate'],['weakenedUntil','Weakened'],['rageUntil','Frenzy'],['charge','Charge'],['whirlUntil','Whirl'],['nextBolt','Extra bolt'],['shadowSpeed','Attack speed'],['vaultSpeed','Attack speed'],['stormStrike','Storm Strike']]){
+    if(spell.timer&&p[spell.timer]>g.time){
+      const left=p[spell.timer]-g.time
+      $('#buffs').insertAdjacentHTML('beforeend',`<span class="bow"><img src="assets/skills/common-${common}.png" alt="">${spell.name} ${left<2?Math.ceil(left*10)/10:Math.ceil(left)}s</span>`)
+    }
+    for(const [key,label] of [['traceUntil','Traceless'],['counterUntil','Countersiege'],['scarSlow','Frostscar'],['bloodUntil','Blood Fury'],['impactSlow','Impact'],['skyUntil','Dispel'],['daybreakUntil','Daybreak'],['maimSlow','Maim'],['moonUntil','Moonguard'],['curtainUntil','Dark Curtain'],['imperil','Imperil'],['coldUntil','Cold Steel'],['shockUntil','Frost Shock'],['rallyUntil','Rally'],['mirrorUntil','Revealed'],['guardUntil','Intimidate'],['weakenedUntil','Weakened'],['charge','Charge'],['whirlUntil','Whirl'],['nextBolt','Extra bolt'],['shadowSpeed','Attack speed'],['vaultSpeed','Attack speed'],['stormStrike','Storm Strike']]){
       if(p[key]>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>${label} ${Math.ceil(p[key]-g.time)}s</span>`)
     }
     if(p.hp&&windSpeed(p,g.time))$('#buffs').insertAdjacentHTML('beforeend','<span>Divine Wind</span>')

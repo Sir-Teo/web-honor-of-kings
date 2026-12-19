@@ -33,3 +33,9 @@ export function effectPool(scene,data,map,options){
     }
   }
 }
+
+export function sample(clip,age){
+  const frame=Math.min(clip.frames.length-1,Math.max(0,age*clip.rate))
+  const i=Math.floor(frame),a=clip.frames[i],b=clip.frames[i+1]||a
+  return a.map((value,j)=>T.MathUtils.lerp(value,b[j],frame-i))
+}
