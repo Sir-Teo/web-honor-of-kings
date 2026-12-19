@@ -72,3 +72,32 @@ test('the third attack sends three separate icicles with level and magic scaling
   assert.equal(e.max-e.hp,432)
   assert.ok(e.frostEnd>g.time)
 })
+
+test('ice impacts stay at the hit position and ignore late arrivals until the next pulse',()=>{
+  const {g,u,e,step}=arena()
+  const other=g.add(1,'minion',{x:70,y:50},20000,10,5)
+  g.cast(u,2,{x:1,y:0,distance:4})
+  const storm=g.fx.find(f=>f.kind==='winter')
+  step(1)
+  assert.equal(storm.pulse,0)
+  assert.deepEqual(storm.impacts.map(hit=>hit.unit),[e])
+  other.x=53
+  e.x=70
+  step(2)
+  assert.equal(storm.impacts[0].x,54)
+  assert.equal(storm.impacts.length,1)
+  step(14)
+  assert.equal(storm.pulse,1)
+  assert.deepEqual(storm.impacts.map(hit=>hit.unit),[other])
+})
+
+test('falling icicles land with all ten pulses and stop before the storm ends',async()=>{
+  const {fallPhase}=await import('../web/winter-effects.js')
+  for(let i=0;i<10;i++){
+    const at=i*.5
+    assert.deepEqual(fallPhase(at),{height:0,scale:1,pulse:i})
+    if(i)assert.ok(fallPhase(at-.1).height>0)
+    assert.ok(fallPhase(at+.1).scale<1)
+  }
+  assert.equal(fallPhase(4.8),null)
+})

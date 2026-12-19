@@ -15,13 +15,16 @@ export function chill(u,e,t){
 
 export const frostPenalty=(e,t)=>e.frostEnd>t?e.frostRate*(e.frostEnd-t)/2:0
 
+export const winterInterval=.5,winterPulses=10
+
 export function castIce(g,u,i,at,area,hit){
   const rank=u.ranks[i]-1,ap=u.magic||0
   const damage=[350+70*rank+.5*ap,250+50*rank+.5*ap,200+100*rank+.35*ap][i]
   const radius=[3.6,3.5,6][i]
-  const strike=()=>{
+  const strike=impacts=>{
     for(const e of area(at,radius)){
       if(!hit(e,0,i===1?2.5:0,0,false,damage,true))continue
+      if(impacts)impacts.push({unit:e,x:e.x,y:e.y})
       chill(u,e,g.time)
       if(i===1&&!(e.indomitable>g.time)&&e.hp)e.frozen=g.time+2.5*(e.rageUntil>g.time?.85:1)
     }
@@ -38,7 +41,12 @@ export function castIce(g,u,i,at,area,hit){
     })
   }else{
     iceShield(u)
-    g.effect('winter',at,at,'#9ae8ff',5,radius)
-    for(let j=0;j<10;j++)g.later(u,j*.5,strike)
+    const storm=g.effect('winter',at,at,'#9ae8ff',winterInterval*winterPulses,radius)
+    storm.caster=u;storm.life=u.life;storm.pulse=-1
+    for(let j=0;j<winterPulses;j++)g.later(u,j*winterInterval,()=>{
+      storm.pulse=j
+      storm.impacts=[]
+      strike(storm.impacts)
+    })
   }
 }

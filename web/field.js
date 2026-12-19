@@ -1,3 +1,4 @@
+import {winterEffects} from './winter-effects.js'
 import {monsterClips,arriving,monsterPose} from './monster-motion.js'
 import {barrageReady,barrageShape} from './luban.js'
 import {lubanEffects} from './luban-effects.js'
@@ -73,7 +74,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
   const [map,drawHealth,arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),winter&&tex('frost'),winter&&glowSheet('snow'),combatText()])
-  let renderer,drawRecall,drawLuban
+  let renderer,drawRecall,drawLuban,drawWinter
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const active=game.heroes.map(u=>u.hero)
@@ -145,6 +146,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         props.flare=flare
         scene.add(flare)
       }),
+      winter&&winterEffects(scene,game).then(draw=>drawWinter=draw),
       recallEffects(scene,game).then(draw=>drawRecall=draw),
       active.some(h=>h.id===112)&&lubanEffects(scene,game,camera).then(draw=>drawLuban=draw),
       ...[0,1].map(async team=>{
@@ -563,6 +565,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       }
       drawRecall(hidden,visible)
       drawLuban?.(visible)
+      drawWinter?.(hidden,visible)
       renderer.render(scene,camera)
       if(ending!=null)return
     }else{
@@ -986,6 +989,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
           continue
         }
       }
+      if(drawWinter&&shot.u.hero?.id===152)continue
       if(shot.ice&&snow){
         const [x,y]=screen(shot,1.4)
         const dx=shot.v.x-shot.x,dy=(shot.v.y-shot.y)*aspect
