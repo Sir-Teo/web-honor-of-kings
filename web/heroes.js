@@ -95,6 +95,21 @@ export function attackClips(id){
 }
 export const action=(h,i)=>h.id===114&&i===0?'Spell1_start':h.id===167&&i===1?'Spell2_1':[110,123,142].includes(h.id)&&i===2?'Spell3_1':h.id===105&&i>0?'Spell'+(i+1)+'_Suit':'Spell'+(i+1)
 
+const followUps={
+  110:{2:['Spell3_2','Spell3_3','Spell3_3','Spell3_4']},
+  114:{0:mechClips},
+  123:{2:['Spell3_2']},
+  129:{0:['Spell4']},
+  142:{2:['Spell3_2','Spell3_2','Spell3_3']},
+  166:{0:['Spell1_Idle']},
+  167:{1:['Spell2_2']}
+}
+export function previewClips(hero,slot,suit=false){
+  if(hero.id===538&&slot>0)return ['Spell'+(slot+1)+'_1','Spell'+(slot+1)+'_2']
+  return [action(hero,slot)+(suit?'_Suit':''),...(followUps[hero.id]?.[slot]||[])]
+}
+
+
 // Reuse APK effects where dedicated skill icons are unavailable.
 const arthurIcons=['arthur-charge','slam-vortex','arthur-seal']
 const kaizerIcons=['blade','arc','burst']

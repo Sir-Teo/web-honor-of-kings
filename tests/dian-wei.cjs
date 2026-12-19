@@ -13,7 +13,7 @@ async function run(){
       const cast=i=>hasTouch?press('.spell.s'+i):p.keyboard.press('qer'[i])
       for(const [name,from,to] of [
         ['client','renderer.render(scene,camera)',`renderer.render(scene,camera)
-          if(leap&&t>.28&&t<.36&&!window.peak){
+          if(preview&&skillSlot===2&&t>.28&&t<.36&&!window.peak){
             const vertex=model.position.clone(),ys=[]
             model.traverse(m=>{
               if(!m.isSkinnedMesh)return
@@ -28,7 +28,7 @@ async function run(){
       ])await p.route('**/'+name+'.js',async route=>{
         const response=await route.fetch()
         const body=(await response.text()).replace(from,to)
-          .replace('let t=(now-played)/1000','let t=(now-played)/1000; if(preview&&preview===leapClip)t=Math.min(t,.3)')
+          .replace('let t=(now-played)/1000','let t=(now-played)/1000; if(preview&&skillSlot===2)t=Math.min(t,.3)')
           .replace('drawAim(ctx,screen(player),s,aspect,spec,direction,player)','window.previewDistance=direction.distance;drawAim(ctx,screen(player),s,aspect,spec,direction,player)')
         await route.fulfill({response,body})
       })

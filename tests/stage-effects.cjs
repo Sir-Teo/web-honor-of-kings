@@ -14,16 +14,17 @@ async function main(){
         const response=await route.fetch()
         const body=(await response.text()).replace('let t=(now-played)/1000',`
           let t=window.sample??(now-played)/1000
-          if(pick.id===114&&skillSlot===0&&followUps?.length){
+          if(((pick.id===114||pick.id===129)&&skillSlot===0||pick.id===167&&skillSlot===1)&&followUps?.length){
             preview=followUps.at(-1);followUps=[]
           }`).replace('renderer.render(scene,camera)',`
           renderer.render(scene,camera)
           if(model.showSkill){
             const visible=model.children.filter(m=>m.isMesh&&!m.isSkinnedMesh&&m.visible).map(m=>m.name)
-            window.stageState={id:pick.id,slot:preview?skillSlot:null,visible,t}
+            const double=model.getObjectByName('Furious Advance double')?.visible
+            window.stageState={id:pick.id,slot:preview?skillSlot:null,visible,t,double}
             window.bounds=()=>{
               const point=model.position.clone(),xs=[],ys=[]
-              model.traverse(m=>{
+              model.traverseVisible(m=>{
                 if(!m.visible||!m.isSkinnedMesh)return
                 for(let i=0;i<m.geometry.attributes.position.count;i++){
                   m.getVertexPosition(i,point).applyMatrix4(m.matrixWorld).project(camera)
@@ -38,6 +39,9 @@ async function main(){
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       for(const [name,id,frames] of [
+        ['Wukong',167,[[.35,'yuanzhu_xjj_02'],[.29,'daoguang_van_07'],[.34,'jingubang_van_01_High']]],
+        ['Dian Wei',129,[[.42,'ms_CPmj_pxy_142_s3'],[.47,'ms_CPmj_QX_pmq_082'],[.66,'ms_CPmj_QX_pmq_079']]],
+        ['Lu Bu',123,[[.58,'ms_CPmj_ljy_008'],[.58,'ms_CPmj_lzq_101'],[1.76,'1231_LvBu_Mid004']]],
         ['Sun Bin',118,[[.4,'ms_CPgt_yzw_019'],[.45,'helix_ryan_012'],[.75,'sunbin_biao_wjf_001']]],
         ['Cai Yan',184,[[1.2,'xuanzeyuanhuan_van_06'],[.68,'plane_ryan_008'],[2.3,'other_bo_06']]],
         ['Xiao Qiao',106,[[.72,'sanzi_xjj_01'],[.86,'other_bo_33'],[1.1,'meteor']]],
@@ -53,8 +57,13 @@ async function main(){
           else await p.keyboard.press('qer'[i])
           await p.waitForFunction(([i,mesh])=>stageState.slot===i&&stageState.visible.includes(mesh),[i,mesh])
           if(process.env.CAPTURE)await p.screenshot({path:'.work/stage-'+[width,id,i].join('-')+'.jpg'})
+          if(id===167)assert.equal(await p.evaluate(()=>stageState.double),i===1)
           const bounds=await p.evaluate(()=>window.bounds())
           assert.ok(bounds.every(x=>Math.abs(x)<=1),JSON.stringify({width,id,i,bounds}))
+          if(id===167&&i===1){
+            await p.evaluate(()=>window.sample=.52)
+            await p.waitForFunction(()=>stageState.t===.52&&!stageState.double)
+          }
         }
         if(id===118||id===106){
           // The ultimate keeps playing after the casting clip ends.
@@ -72,7 +81,7 @@ async function main(){
         await p.waitForFunction(()=>stageState.slot==null&&!stageState.visible.length)
       }
       assert.deepEqual(errors,[])
-      console.log(width,height,'All eighteen skill effects, framing and passive reset passed')
+      console.log(width,height,'All twenty-seven skill effects, framing and passive reset passed')
       await p.close()
     }
   }finally{await browser.close()}

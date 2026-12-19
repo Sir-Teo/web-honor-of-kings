@@ -31,6 +31,6 @@ export function leapFraming(seconds,aspect){
   const sweep=Math.min(1,Math.max(0,(seconds-1.3)/.45))
   const wide=Math.max(4.5,(6+2.25*sweep)/Math.max(.82,aspect))
   const settle=Math.min(1,Math.max(0,(89/30-seconds)/.55))
-  const span=3.3+(wide-3.3+(12.2-wide)*rise)*settle
+  const span=3.3+(wide-3.3+(13.3-wide)*rise)*settle
   return {zoom:3.3/span,rise:(span-3.3)/2}
 }

@@ -2,7 +2,6 @@ import {stageEffects,stageFraming} from './stage-effects.js'
 import {previewShields} from './arthur-effects.js'
 import {yingFraming} from './ying-motion.js'
 import {restClips,variedPose} from './locomotion.js'
-import {leapFraming} from './cast-motion.js'
 import {loadEntrance,entrancePose} from './entrance.js'
 import {teamPicker} from './team-picker.js'
 import {showSkillPreview} from './skill-preview-ui.js'
@@ -18,7 +17,7 @@ import {spellFor} from './loadouts.js'
 import {chooseSpell,editLoadouts,loadoutLabel} from './loadout-ui.js'
 import {sound,unlock,stopSounds,skillAudio,voiced} from './audio.js'
 import {lobby,settings,save} from './lobby.js'
-import {heroes,mechClips,draftPool,teamFor,art,action,skillIcon,attackClips} from './heroes.js'
+import {heroes,previewClips,draftPool,teamFor,art,skillIcon,attackClips} from './heroes.js'
 import {registerVariation,layeredPose,fadeBody,loadBody,motion,animate,setArmor} from './models.js'
 import * as T from './lib/three.module.min.js'
 
@@ -179,7 +178,7 @@ function draft(library=false){
     const suit=formActive(193),legacy=formActive(537)
     const clip=await motion(legacy?'legacy':pick.id,sequence[combo++%sequence.length]+(suit?'_Suit':''))
     if(token!==request||!stage.isConnected)return
-    shadowAt=Infinity;followUps=null;leapClip=null;legacyPreview=legacy
+    shadowAt=Infinity;followUps=null;legacyPreview=legacy
     if(!suit&&!legacy)armorAt=Infinity
     skillSlot=null;preview=clip;played=performance.now()
     if(voiced.has(pick.id))sound(pick.id+'-attack')
@@ -195,7 +194,7 @@ function draft(library=false){
   }
   stage.onpointermove=e=>{if(drag!=null){turn+=(e.clientX-drag)*.014;drag=e.clientX}}
   stage.onlostpointercapture=()=>drag=null
-  let armorAt=Infinity,armoredIdle,followUps,leapClip
+  let armorAt=Infinity,armoredIdle,followUps
   renderer?.setAnimationLoop(now=>{
     if(!model)return
     model.rotation.y=turn
@@ -207,8 +206,7 @@ function draft(library=false){
     // Frame the full axe or mech at the peak of each jump.
     const jump=pick.id===114&&preview&&followUps?.length===0
     const windup=pick.id===114&&preview&&followUps?.length===1
-    const leap=preview&&preview===leapClip
-    const pull=leap?Math.max(0,Math.min(1,t*6,(.85-t)*3)):jump?Math.min(1,Math.max(0,(1.2-t)*2)):windup?Math.min(1,Math.max(0,t*2-1.6)):0
+    const pull=jump?Math.min(1,Math.max(0,(1.2-t)*2)):windup?Math.min(1,Math.max(0,t*2-1.6)):0
     const aspect=camera.right/1.65
     const opening=entrance&&!preview&&!reduced.matches&&entrance.frame(now,aspect)
     if(entrance&&!opening){
@@ -219,11 +217,10 @@ function draft(library=false){
     const resting=model.rest&&!opening&&!preview&&!reduced.matches&&(shadowAt===Infinity||now>=shadowAt+4300)
     if(model.rest&&!resting)model.rest.cycle=null
     const pose=resting&&variedPose(model.rest,pick.id,'Idle',now/1000)
-    const halberd=pick.id===123&&preview&&leapClip
     const whirl=(now-model.whirlAt)/1000
-    const framing=opening||stageFraming(pick.id,preview?skillSlot:null,t,aspect,pull,followUps?.length)||whirl>=0&&whirl<5&&{zoom:.75,rise:.48}||yingFraming(pose,aspect)||halberd&&leapFraming(t+(leap?0:(leapClip.rows.length-1)/leapClip.rate),aspect)
+    const framing=opening||stageFraming(pick.id,preview?skillSlot:null,t,aspect,pull,followUps?.length)||whirl>=0&&whirl<5&&{zoom:.75,rise:.48}||yingFraming(pose,aspect)
     const zoom=framing?framing.zoom:1-.48*pull
-    const rise=framing?framing.rise:(leap?3.1:1.6)*pull
+    const rise=framing?framing.rise:1.6*pull
     if(camera.zoom!==zoom||camera.top!==3+rise){
       // Keep the floor at the bottom of the preview as the frustum expands.
       camera.zoom=zoom
@@ -285,7 +282,7 @@ function draft(library=false){
   async function select(h){
     if(assignment.id!==h.id)assignment=h
     const token=++revision,selection=++request
-    skillSlot=null;legacyPreview=false;shadowAt=Infinity;combo=0;followUps=null;leapClip=null;armorAt=Infinity;pick=h;markFavorites();showChoice();turn=-.3;preview=null
+    skillSlot=null;legacyPreview=false;shadowAt=Infinity;combo=0;followUps=null;armorAt=Infinity;pick=h;markFavorites();showChoice();turn=-.3;preview=null
     root.querySelectorAll('.roster button').forEach((b,i)=>b.setAttribute('aria-pressed',heroes[i]===pick))
     root.querySelector('.roster [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'})
     if(library)root.querySelector('.team').innerHTML=
@@ -318,14 +315,11 @@ function draft(library=false){
         return
       }
       sound(skillAudio(h.id)?h.id+'-'+i:'select')
-      const demo=h.id===123&&i===2?['Spell3_2']:h.id===166&&!i?['Spell1_Idle']:h.id===110&&i===2?['Spell3_2','Spell3_3','Spell3_3','Spell3_4']:h.id===142&&i===2?['Spell3_2','Spell3_2','Spell3_3']:i===0?(h.id===114?mechClips:h.id===129?['Spell4']:[]):[]
       const suit=i<2&&formActive(193),legacy=i<2&&formActive(537)
-      const sequence=h.id===538&&i===1?['Spell2_1','Spell2_2']:
-        h.id===538&&i===2?['Spell3_1','Spell3_2']:[action(h,i)+(suit?'_Suit':''),...demo]
+      const sequence=previewClips(h,i,suit)
       const [clip,...follow]=await Promise.all(sequence.map(a=>motion(legacy?'legacy':h.id,a)))
       if(job===request&&token===revision&&b.getAttribute('aria-pressed')==='true'){
         followUps=follow.length?follow:null
-        leapClip=(h.id===129||h.id===123)&&i===2?clip:null
         skillSlot=i;preview=clip;played=performance.now()
         if(h.id===166&&model&&i===1)model.whirlAt=played
         legacyPreview=legacy

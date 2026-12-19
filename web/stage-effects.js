@@ -1,3 +1,7 @@
+import {meleeFraming,meleeStage} from './melee-stage.js'
+import {halberdPools} from './halberd-effects.js'
+import {dianPools} from './dian-effects.js'
+import {wukongPools} from './wukong-effects.js'
 import {songPools} from './song-effects.js'
 import {timePools} from './time-effects.js'
 import {previewFan,qiaoPools} from './qiao-effects.js'
@@ -7,12 +11,14 @@ import {dajiPools} from './daji-effects.js'
 import {mechPools} from './mech-effects.js'
 import {yuPools} from './yu-effects.js'
 
-const loaders={106:body=>qiaoPools(body,true),118:timePools,184:songPools,109:dajiPools,114:mechPools,174:yuPools}
+const melee={123:halberdPools,129:dianPools,167:wukongPools}
+const loaders={...melee,106:body=>qiaoPools(body,true),118:timePools,184:songPools,109:dajiPools,114:mechPools,174:yuPools}
 const ramp=x=>Math.max(0,Math.min(1,x))
 const fade=(t,end)=>ramp(t*8)*ramp((end-t)*6)
 
 // Keep the floor in frame as the jump rises or the mech extends its arms.
 export function stageFraming(id,slot,t,aspect,pull,remaining){
+  if(melee[id])return meleeFraming(id,slot,t,aspect,remaining)
   if(id===184){
     const zoom=Math.min(.86,aspect*.79)
     return {zoom,rise:Math.max(.06,1.2*(1/zoom-1)-.06)}
@@ -212,8 +218,10 @@ export async function stageEffects(body,id){
     if(p<.5)place('meteor',x+.36*(1-2*p),.28+2.4*(1-2*p),.7,.58,1,0)
     else place('flower',x,.22,.7,p,2*(1-p),-1.12,t*3)
   }
+  const strike=melee[id]&&await meleeStage(body,id,place)
   return (slot,t,aspect,leftClips,camera)=>{
     if(fan)fan(slot===0?t:-1,aspect)
+    if(strike)strike(slot,t,leftClips)
     if(slot!=null&&t>=0){
       const span=Math.min(1,aspect)
       if(id===118)clock(slot,t,span)
