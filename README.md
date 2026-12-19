@@ -65,6 +65,8 @@ On Standard and High, the river uses the APK’s `BakedWaterNoise` normal map. T
 
 Standard and High use the red and alpha channels of 63,916 grass vertices from the 12.1.1.10 APK. The browser interprets alpha as bend strength and red as extra motion at the tips. Visible heroes push grass aside. High also sways tree crowns and smaller foliage in the same wind. The wind and bending formulas are browser approximations. Reduced motion stops both effects, and Low skips the 127,832-byte grass download. Run `node tests/grass.cjs` and `node tests/canopy.cjs` to check visible contact, concealment and motion across graphics settings.
 
+When WebGL is unavailable, the Canvas view uses the APK’s tower and crystal portraits. Both fountain platforms use the same terrain textures and triangle outlines as the 3D scene. Run `node tests/fountain.cjs` to check both bases and incoming fire in Chrome with WebGL disabled.
+
 The exporter matches vertex streams against the combined bounds of each mesh’s submeshes. Texture placement and the ground projection are approximate. Navigation still uses the 2048 texture and a separate grass mask. Run `node --test tests/terrain.test.js` to check the packed ground against every walkable cell center and verify texture projection. Run `node tests/terrain.cjs` with Playwright and Chrome to check graphics selection and the lower-right corner of the field.
 
 ## Play

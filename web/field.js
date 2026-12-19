@@ -125,6 +125,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const [map,{drawHealth,bar,drawBadge},arrow,lightning,frost,snow,drawNumbers,drawControlParticle]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game,reduced),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText(),controlParticles()])
   let renderer,drawCoins,drawLightning,drawTarget,drawSpawn,drawShields,drawSanctuary,drawPortal,drawCrystals,drawBuffs,drawArea,drawHealing,drawSmite,drawYu,drawMech,drawHammer,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawEcho,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
+  const flat=renderer?null:await import('./canvas-terrain.js').then(m=>m.canvasTerrain())
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const drawFlash=game.heroes.some(u=>u.common==='flash')&&await flashEffects(ctx)
   const active=game.heroes.map(u=>u.hero)
@@ -423,7 +424,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     const incoming=incomingDefense(game.shots,player)
     const [px,py]=screen(player)
     let threats=0
-    function warning(label,row,urgent=false){
+    const labels=[]
+    function warning(...args){labels.push(args)}
+    function drawLabel(label,row,urgent=false){
       if(px<0||px>w||py<0||py>h)return
       const size=Math.min(16,Math.max(12,s*.65))
       ctx.save()
@@ -494,6 +497,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       threats++
     }
     if(incoming)warning(incoming,0,true)
+    return ()=>{for(const args of labels)drawLabel(...args)}
   }
   function petal(x,y,k,size,angle){
     if(!petals.naturalWidth)return
@@ -904,6 +908,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     }else{
       const [x,y]=screen({x:0,y:0})
       ctx.drawImage(map.image,0,0,map.image.width,map.image.height,x,y,100*s,100*s*aspect)
+      flat.draw(ctx,x,y,s,aspect)
     }
     const [left,top]=screen({x:0,y:0})
     radar.draw(ctx,left,top,100*s,100*s*aspect)
@@ -1131,7 +1136,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       ring(gx,gy,s*.22,order.attackMove?'#ffe2ab':'#c1fff1',2)
     }
     // A tower can be outside the viewport while its attack radius crosses it.
-    drawDefenses(t)
+    const drawWarnings=drawDefenses(t)
     // Only outline the most urgent camp boundary in a multi-monster pull.
     let warning=null,margin=2
     for(const c of game.camps){
@@ -1156,9 +1161,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       if(x< -100||x>w+100||y< -100||y>h+140)continue
       if(!renderer){
         if(u.hero&&portraits[u.hero.id].naturalWidth){
-          ctx.save();ctx.beginPath();ctx.arc(x,y,1.5*s,0,7);ctx.clip()
-          ctx.drawImage(portraits[u.hero.id],x-1.5*s,y-1.8*s,3*s,4.67*s);ctx.restore()
-        }else{ctx.fillStyle=color;ctx.fillRect(x-s*.5,y-s*.5,s,s)}
+          const size=insideFountain(u,u.team)&&u!==player?s*.63:s
+          ctx.save();ctx.beginPath();ctx.arc(x,y,1.5*size,0,7);ctx.clip()
+          ctx.drawImage(portraits[u.hero.id],x-1.5*size,y-1.8*size,3*size,4.67*size);ctx.restore()
+        }else if(u.kind==='base'||u.kind==='tower')flat.structure(ctx,u,x,y,s)
+        else{ctx.fillStyle=color;ctx.fillRect(x-s*.5,y-s*.5,s,s)}
       }
       if(!renderer&&(marker?.target===u||marker?.engagement?.target===u)){
         const exact=marker.target===u&&marker.mode==='precise'
@@ -1591,6 +1598,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       ctx.beginPath();ctx.arc(...point,4,0,7);ctx.fillStyle=colors[shot.u.team]||"#ffd982";ctx.fill()
     }
     drawNumbers(ctx,game,screen,occupied,w,h,s)
+    // Keep incoming fire warnings above the Canvas structure portraits.
+    drawWarnings()
     if(player.hero.id===174){
       const direction=player.oak?.v||(!game.input.cancel&&game.input.shape===shape(player.hero,0)&&aim)
       if(direction){

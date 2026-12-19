@@ -1,0 +1,68 @@
+const assert=require('node:assert/strict')
+const {chromium}=require('playwright')
+
+async function main(){
+  const browser=await chromium.launch({channel:'chrome',args:['--disable-webgl']})
+  try{
+    for(const [width,height,hasTouch] of [[1280,720,false],[740,320,true],[320,568,true]]){
+      const p=await browser.newPage({viewport:{width,height},hasTouch})
+      const errors=[]
+      p.on('pageerror',e=>errors.push(e.message))
+      p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+      p.setDefaultTimeout(8000)
+      const press=selector=>hasTouch?p.tap(selector):p.click(selector)
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await press('#play')
+      await p.evaluate(async()=>{
+        const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        const {platforms}=await import('./assets/terrain/platforms.js')
+        const canvas=CanvasRenderingContext2D.prototype
+        const {drawImage,fillText}=canvas
+        window.visibleArt=new Set()
+        window.warnings=new Set()
+        canvas.drawImage=function(img,x,y,...args){
+          if(img.src){
+            const corner=platforms.some(b=>img.src.endsWith('/'+b.key+'.webp'))
+            const [w,h]=args
+            const center=this.getTransform().transformPoint({x:x+w/2,y:y+h/2})
+            if(center.x>0&&center.x<this.canvas.width&&center.y>0&&center.y<this.canvas.height)
+              visibleArt.add(corner?'platform':img.src.split('/').pop())
+          }
+          return drawImage.call(this,img,x,y,...args)
+        }
+        canvas.fillText=function(text,...args){
+          if(String(text).includes('ountain'))warnings.add(text)
+          return fillText.call(this,text,...args)
+        }
+        Match.prototype.tick=function(){
+          if(window.game)return
+          window.game=this
+          this.bot=this.defend=()=>{}
+          this.wave=Infinity
+          this.time=2
+          window.step=n=>{for(let i=0;i<n;i++)tick.call(game,1/60)}
+        }
+      })
+      await press('.confirm button')
+      await p.waitForFunction(()=>window.game&&visibleArt.has('notify-crystal-blue.png')&&visibleArt.has('platform'))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/fountain-blue-'+width+'.jpg'})
+      await p.evaluate(()=>{
+        visibleArt.clear()
+        Object.assign(game.player,{x:92,y:8})
+      })
+      await p.waitForFunction(()=>warnings.has('Enemy fountain')&&visibleArt.has('notify-crystal-red.png'))
+      await p.evaluate(()=>{
+        visibleArt.clear()
+        Object.assign(game.player,game.heroes[5].spawn)
+        step(3)
+      })
+      await p.waitForFunction(()=>warnings.has('Fountain shot incoming')&&visibleArt.has('platform'))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/fountain-red-'+width+'.jpg'})
+      assert.equal(await p.evaluate(()=>{step(24);return game.lastRecap.hits.at(-1).source}),'Fountain')
+      assert.deepEqual(errors,[])
+      await p.close()
+      console.log(width,height,'Canvas platforms, crystals, danger zone and incoming fire OK')
+    }
+  }finally{await browser.close()}
+}
+main().catch(e=>{console.error(e);process.exitCode=1})
