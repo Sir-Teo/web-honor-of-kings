@@ -172,6 +172,24 @@ async function run(){
       await p.waitForSelector('#allies [data-icon=wounded]')
       await p.evaluate(()=>game.heroes[1].hp=game.heroes[1].max)
       await p.waitForSelector('#allies [data-icon=gather]')
+      await p.waitForFunction(()=>game.time>game.call.ready)
+      await p.evaluate(()=>{
+        const m=game.add(1,'minion',{x:51,y:46},5000,0,2)
+        Object.assign(m,{skin:'warrior1',lane:1})
+      })
+      await mark(51,46)
+      assert.equal(await p.evaluate(()=>game.call.label),'Clear Mid Lane wave')
+      await p.waitForFunction(()=>game.time>game.call.ready)
+      await press('#score')
+      await press('[data-panel="2"]')
+      const clear='.clear-report [aria-label="Clear Mid Lane wave"]'
+      if(hasTouch)await press(clear)
+      else{
+        await p.focus(clear)
+        await p.keyboard.press('Enter')
+      }
+      await p.waitForSelector('.clear-report',{state:'hidden'})
+      assert.ok(await p.evaluate(()=>game.call.waveTarget.skin==='warrior1'&&game.call.ready>game.time))
       assert.deepEqual(errors,[])
       console.log(width,height,'Signal controls OK')
       await p.close()

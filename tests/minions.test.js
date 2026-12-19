@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
+import {clearReport} from '../web/match-ui.js'
 import {waveTypes,laneClips,laneAction} from '../web/waves.js'
 
 test('all lane and Vanguard animations bind to their own skeletons and can be recycled',()=>{
@@ -207,4 +208,22 @@ test('the second Tempest animation holds the shot through its long backswing',()
   assert.ok(g.shots[0].x>a.x)
   g.tick(.25)
   assert.equal(b.hp,b.max-2*a.atk)
+})
+
+test('Objectives offers the closest visible enemy per lane and respects signal cooldown',()=>{
+  const g=new Match(heroes[0])
+  g.spawnWave()
+  const [far,near,hidden]=g.units.filter(u=>u.kind==='minion'&&u.team===1&&u.lane===2)
+  g.concealed=u=>u!==far&&u!==near
+  Object.assign(far,{x:60,y:40})
+  Object.assign(near,{x:30,y:70})
+  Object.assign(hidden,{x:10,y:90})
+  const html=clearReport(g)
+  assert.equal(html.match(/data-rally/g).length,1)
+  assert.ok(html.includes('wave-'+g.units.indexOf(near)+'"'))
+  assert.match(html,/Clear Farm Lane wave/)
+  g.call={ready:g.time+1}
+  assert.match(clearReport(g),/disabled/)
+  near.hp=far.hp=0
+  assert.equal(clearReport(g),'')
 })

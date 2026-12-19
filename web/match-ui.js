@@ -4,7 +4,9 @@ import {actorIcon,objectiveBanner} from './objective-banners.js'
 import {heroTotals} from './history.js'
 import {emblem,earned} from './proficiency.js'
 import {scoreSignal,signalBoard,estimate,ultimateEstimate,spellStatus,ultimate} from './score-signals.js'
-import {sendSignal} from './signals.js'
+import {dist} from './kits.js'
+import {laneNames} from './shadow.js'
+import {sendSignal,visibleTroop} from './signals.js'
 import {inSight} from './vision.js'
 import {heroReport} from './hero-report.js'
 import {laneBadge} from './lanes.js'
@@ -131,6 +133,21 @@ export function structureReport(g){
     <thead><tr><th>Lane</th><th>Allies</th><th>Enemies</th></tr></thead>
     <tbody>${lanes.map((name,i)=>`<tr><th>${name}</th>${sides.map(team=>`<td>${lane(team,i)}</td>`).join('')}</tr>`).join('')}
     <tr><th>Crystal</th>${sides.map(team=>`<td>${crystal(g.bases[team])}</td>`).join('')}</tr></tbody></table>`
+}
+
+export function clearReport(g){
+  if(g.winner!==null)return ''
+  const base=g.bases[g.player.team],targets=[]
+  for(const [index,m] of g.units.entries()){
+    if(!visibleTroop(g,m))continue
+    const nearest=targets[m.lane]
+    if(!nearest||dist(m,base)<dist(nearest.m,base))targets[m.lane]={m,index}
+  }
+  if(!targets.length)return ''
+  const rows=targets.map(({index},lane)=>`<tr><th>${laneNames[lane]}</th>
+    <td><button data-rally="wave-${index}" aria-label="Clear ${laneNames[lane]} Lane wave" ${g.call?.ready>g.time?'disabled':''}>
+    <img src="assets/signal-attack.png" alt="">Clear wave</button></td></tr>`).join('')
+  return `<table class="clear-report"><caption>Visible enemy waves</caption><tbody>${rows}</tbody></table>`
 }
 
 export function waveReport(g){
@@ -298,10 +315,14 @@ export function scoreboard(dialog,g,actions){
     }
     if(i===3){report.innerHTML=combatReport(g,time);return}
     if(i===2){
-      report.innerHTML=riverReport(g)+buffReport(g)+waveReport(g)+structureReport(g)+timeline(g)
+      report.innerHTML=riverReport(g)+buffReport(g)+clearReport(g)+waveReport(g)+structureReport(g)+timeline(g)
       for(const button of report.querySelectorAll('[data-rally]')){
         button.onclick=()=>{
           const key=button.dataset.rally
+          if(key.startsWith('wave-')){
+            if(sendSignal(g,'wave',g.units[Number(key.slice(5))]))actions.resume()
+            return
+          }
           const target=key.startsWith('structure-')?g.defenses[Number(key.slice(10))]:
             key.startsWith('camp-')?g.camps[Number(key.slice(5))]:key==='sprite'||key==='falcon'?g[key]:g.bosses[key]
           if(target&&sendSignal(g,'auto',target.hp?target:target.spawn))actions.resume()

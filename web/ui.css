@@ -897,12 +897,12 @@ dialog:has(.history){width:min(970px,96vw);max-width:none;max-height:94dvh;paddi
  .leadEvents{grid-column:2;grid-row:2/4;overflow-wrap:anywhere}
  .leadEvents div{padding:.4em 0}
 }
-:is(.buff-report,.wave-report,.structure-report){width:100%;max-width:54em;margin:0 auto 1em;border-collapse:collapse;table-layout:fixed;text-align:center;background:#0b233ea6}
-:is(.buff-report,.wave-report,.structure-report) caption{padding:.5em;color:var(--gold)}
-:is(.buff-report,.wave-report,.structure-report) th,:is(.buff-report,.wave-report,.structure-report) td{padding:.4em .2em;border-bottom:1px solid #7facd735;overflow-wrap:anywhere}
-:is(.buff-report,.wave-report,.structure-report) th:first-child{width:22%}
-:is(.buff-report,.wave-report,.structure-report) tr>:nth-child(2){color:#96e8ff}
-:is(.buff-report,.wave-report,.structure-report) tr>:nth-child(3){color:#ffa8a0}
+:is(.buff-report,.wave-report,.structure-report,.clear-report){width:100%;max-width:54em;margin:0 auto 1em;border-collapse:collapse;table-layout:fixed;text-align:center;background:#0b233ea6}
+:is(.buff-report,.wave-report,.structure-report,.clear-report) caption{padding:.5em;color:var(--gold)}
+:is(.buff-report,.wave-report,.structure-report,.clear-report) th,:is(.buff-report,.wave-report,.structure-report,.clear-report) td{padding:.4em .2em;border-bottom:1px solid #7facd735;overflow-wrap:anywhere}
+:is(.buff-report,.wave-report,.structure-report,.clear-report) th:first-child{width:22%}
+:is(.buff-report,.wave-report,.structure-report,.clear-report) tr>:nth-child(2){color:#96e8ff}
+:is(.buff-report,.wave-report,.structure-report,.clear-report) tr>:nth-child(3){color:#ffa8a0}
 .battle.leaping #status{top:61%;padding:.26em 1.8em;font-size:clamp(12px,3.2dvh,16px)}
 
 #arcanaPick{display:flex;align-items:center;gap:.5em;color:var(--gold);border-color:#edd09099}
@@ -1981,11 +1981,11 @@ dialog:has(.actionPicker){padding:0;width:min(480px,94vw)}
 }
 
 .structure-report caption small{display:block;color:#b9d8f2;margin-top:.35em}
-.structure-report button{
+:is(.structure-report,.clear-report) button{
   display:flex;align-items:center;justify-content:center;gap:.25em;
   width:100%;min-height:40px;margin:.35em 0 0;padding:.25em .1em;
   font:inherit;color:inherit;background:#16365a;border:1px solid #79b8ed70
 }
-.structure-report button img{width:1.7em;flex:none}
-.structure-report button:disabled{opacity:.65}
-.structure-report button:enabled:is(:hover,:focus-visible){border-color:var(--gold);color:var(--gold)}
+:is(.structure-report,.clear-report) button img{width:1.7em;flex:none}
+:is(.structure-report,.clear-report) button:disabled{opacity:.65}
+:is(.structure-report,.clear-report) button:enabled:is(:hover,:focus-visible){border-color:var(--gold);color:var(--gold)}
