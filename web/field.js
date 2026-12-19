@@ -1006,7 +1006,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       ctx.restore()
     }
     for(const shot of game.shots){
-      if(!inSight(game,shot,player.team))continue
+      if(shot.u.windup===shot||!inSight(game,shot,player.team))continue
       if(shot.u.kind==='tower'||shot.u.kind==='base'){
         const bolt=shot.u.team===player.team?blueShot:redShot
         if(bolt.naturalWidth){

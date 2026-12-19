@@ -33,20 +33,60 @@ export function deployWave(g,team,lane,point){
 
 // The archer's second take includes a traveling arrow. The match already
 // renders that projectile from its own target and flight time.
-const attacks={warrior:4,wizard:3,super:2,siege:2,vanguard:2,tempest:2}
+// Release frame / final frame, measured from weapon extension, recoil
+// and arrow disappearance in each APK clip. Both teams share timings.
+const releases={
+  warrior:[15/31,15/31,14/31,10/31],super:[9/41,9/41],
+  archer:[9/25],ballista:[6/31],cannon:[7/31],wizard:[12/41,11/41,11/41],
+  siege:[8/41,8/41],vanguard:[11/37,45/61]
+}
+const laneType=skin=>skin==='tempest'?'vanguard':skin.replace(/[01]$/,'')
+
+export function windup(shot){
+  const {u}=shot,type=laneType(u.skin),frames=releases[type]
+  if(!frames)return
+  const fraction=frames[u.swing%frames.length]
+  shot.laneType=type
+  shot.release=u.attackAt+fraction*(u.next-u.attackAt)
+  u.windup=shot
+  u.interrupted=false
+}
+
+// Return only the portion of the tick after the weapon released.
+// A projectile that has left its source can outlive its shooter.
+export function releaseShot(g,shot,dt){
+  const {u,v,laneType:type}=shot
+  if(u.windup!==shot)return dt
+  const distance=Math.hypot(v.x-u.x,v.y-u.y)
+  if(!u.hp||u.life!==shot.sourceLife||u.stun>g.time||!v.hp||v.life!==shot.life||
+      distance>u.range+.5||g.concealed(v,u.team)){
+    u.windup=null;u.interrupted=true;shot.done=true
+    return 0
+  }
+  if(distance)u.face={x:(v.x-u.x)/distance,y:(v.y-u.y)/distance}
+  if(g.time+1e-8<shot.release)return 0
+  u.windup=null
+  const melee=type==='warrior'||type==='super'
+  if(melee){shot.x=v.x;shot.y=v.y;return 0}
+  const muzzle=Math.min(distance*.6,type==='archer'?1.2:.8)
+  shot.x=u.x+u.face.x*muzzle
+  shot.y=u.y+u.face.y*muzzle
+  shot.flightDistance=distance-muzzle
+  return Math.max(0,Math.min(dt,g.time-shot.release))
+}
 export function laneClips(skin){
-  const type=skin.replace(/[01]$/,'')
+  const type=laneType(skin)
   const names=['Idle','Run','Stun','Dead']
-  if(type==='vanguard'||type==='tempest')names.push('Born')
+  if(type==='vanguard')names.push('Born')
   else if(type!=='archer')names.push('Run2')
-  for(let i=1;i<=(attacks[type]||1);i++)names.push('Atk'+i)
+  for(let i=1;i<=(releases[type]?.length||1);i++)names.push('Atk'+i)
   return names
 }
 
 export function laneAction(u,t,clips){
   if(!u.hp)return 'Dead'
   if(u.stun>t)return 'Stun'
-  if(u.attackAt!=null&&t<u.next&&(!u.moving||t<u.busy)){
+  if(!u.interrupted&&u.attackAt!=null&&t<u.next&&(!u.moving||t<u.busy)){
     const count=clips.Atk4?4:clips.Atk3?3:clips.Atk2?2:1
     return 'Atk'+(1+u.swing%count)
   }

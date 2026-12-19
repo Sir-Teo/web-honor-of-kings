@@ -133,3 +133,61 @@ test('Vanguards descend on deployment and respond immediately to combat',()=>{
   g.attack(d,g.heroes[5])
   assert.equal(laneAction(d,1201.1,clips),'Atk1')
 })
+
+function duel(skin='archer1',range=6){
+  const g=new Match(heroes[0])
+  g.wave=Infinity;g.bot=g.defend=()=>{}
+  const a=Object.assign(g.add(1,'minion',{x:50,y:50},500,80,range),{skin})
+  const b=Object.assign(g.add(0,'minion',{x:50+range,y:50},500,80,2),{skin:'warrior0'})
+  g.attack(a,b)
+  return {g,a,b}
+}
+
+test('lane weapons release on the matching animation frame, scaled to the attack interval',()=>{
+  for(const [skin,frame] of [['archer1',9],['ballista0',6],['wizard1',12],['cannon1',7],['siege0',8],['vanguard',11],['tempest',11]]){
+    const {g,a,b}=duel(skin)
+    const clip=JSON.parse(readFileSync('web/assets/'+(skin==='tempest'?'vanguard':skin)+'-atk1.json'))
+    const release=frame/(clip.rows.length-1)
+    g.tick(release-.01)
+    assert.equal(a.windup,g.shots[0],skin)
+    assert.equal(a.windup.x,a.x)
+    g.tick(.02)
+    assert.equal(a.windup,null)
+    assert.ok(Math.abs(g.shots[0].x-a.x-(skin==='archer1'?1.2:.8)-.3)<1e-7)
+    assert.equal(b.hp,b.max)
+    g.tick(.2)
+    assert.equal(b.hp,b.max-a.atk)
+  }
+})
+
+test('death, stun, lost vision and leaving reach stop the draw but cannot recall a flying arrow',()=>{
+  for(const interrupt of ['death','stun','range','vision','target']){
+    const {g,a,b}=duel()
+    g.tick(.1)
+    if(interrupt==='death')g.hurt(g.player,a,9999)
+    if(interrupt==='stun')a.stun=1
+    if(interrupt==='range')b.x+=2
+    if(interrupt==='vision')g.concealed=()=>true
+    if(interrupt==='target')b.life++
+    g.tick(.1)
+    assert.equal(g.shots.length,0)
+    assert.equal(a.windup,null)
+    assert.equal(b.hp,b.max)
+  }
+  const {g,a,b}=duel()
+  g.tick(.38)
+  g.hurt(g.player,a,9999)
+  g.tick(.2)
+  assert.equal(b.hp,b.max-a.atk)
+})
+
+test('melee minions strike at contact and never launch a traveling shot',()=>{
+  for(const [skin,at] of [['warrior1',15/31],['super0',9/41]]){
+    const {g,a,b}=duel(skin,2)
+    g.tick(at-.01)
+    assert.equal(b.hp,b.max)
+    g.tick(.01)
+    assert.equal(b.hp,b.max-a.atk)
+    assert.equal(g.shots.length,0)
+  }
+})

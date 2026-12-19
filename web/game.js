@@ -24,7 +24,7 @@ import {incoming,sampleControl} from './recap.js'
 import {pageFor,bonuses} from './arcana.js'
 import {advanceHalberd,basicRecovery,arenaDefense} from './lu-bu.js'
 import {iceShield,iceDamage,chill,frostPenalty} from './zhaojun.js'
-import {firstWave,waveInterval,deployWave} from './waves.js'
+import {firstWave,waveInterval,deployWave,windup,releaseShot} from './waves.js'
 import {sampleEconomy} from './economy.js'
 import {roamTeam,roamTick,roamShare,dropGold,botRoam} from './roaming.js'
 import {monsterReward,shareHunt,startHunt,huntTick} from './hunting.js'
@@ -721,6 +721,7 @@ export class Match{
     }
     if(u.hero?.id===169)return bowAttack(this,u,v,power,critical)
     const shot={u,v,life:v.life,hammer,valiant,critical,sourceLife:u.life,...pos(u),damage:power,speed:u.range>4?30:55}
+    if(u.skin&&u.kind==='minion')windup(shot)
     if(cleave)beginCleave(this,u,v,shot)
     else if(u.tempestDash)u.tempestDash.shot=shot
     else this.shots.push(shot)
@@ -1249,8 +1250,10 @@ export class Match{
     advanceYu(this,dt)
     if(this.sunArrows.length)this.sunArrows=this.sunArrows.filter(a=>advanceSun(this,a,dt))
     for(const s of this.shots){
+      const flight=s.laneType?releaseShot(this,s,dt):dt
+      if(s.done||s.u.windup===s)continue
       if(!alive(s.v)||s.v.life!==s.life){s.done=true;continue}
-      if(dist(s,s.v)<=s.speed*dt){
+      if(dist(s,s.v)<=s.speed*flight){
         const v=s.v
         const before=v.hp
         const shield=v.shield
@@ -1275,7 +1278,7 @@ export class Match{
         }
         s.done=true
       }
-      else Object.assign(s,shift(s,dir(s,s.v),s.speed*dt))
+      else Object.assign(s,shift(s,dir(s,s.v),s.speed*flight))
     }
     this.shots=this.shots.filter(s=>!s.done)
     this.fx=this.fx.filter(f=>f.start+f.duration>t)
@@ -1367,6 +1370,7 @@ export class Match{
         if(u.kind==='base')repairCrystal(u,t,dt)
         continue
       }
+      if(u.windup)continue
       if(u.flight){advanceFlight(this,u,dt);continue}
       if(t<u.beam){
         let aim
