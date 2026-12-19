@@ -1,3 +1,4 @@
+import {doubleDuration,splitElapsed} from './double-motion.js'
 import {launchPhase} from './control.js'
 import {lightningEffects} from './lightning.js'
 import {updateDefeat} from './golem-death.js'
@@ -608,8 +609,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
             clone.position.set(d.x,.08,d.y)
             clone.rotation.y=Math.atan2(d.v.x,d.v.y)
             const clip=d.execute?m.clips.Execute:m.clips.Atk5||m.clips.Atk4_2
-            const rate=d.execute?(clip.rows.length-1)/clip.rate/.5:m.clips.Atk5?2.4:staffRate
-            animate(clone,clip,(t-d.start)*rate,false,true)
+            const age=t-d.start
+            const elapsed=m.clips.Atk5?splitElapsed(clip,age):
+              d.execute?age*(clip.rows.length-1)/clip.rate/doubleDuration:age*staffRate
+            animate(clone,clip,elapsed,false,true)
           }
         }
         if(u.boss&&!u.hp)m.visible=false

@@ -1,3 +1,4 @@
+import {doubleDuration,splitElapsed,splitSlash} from './double-motion.js'
 import {arthurPreview} from './arthur-effects.js'
 import {kaizerPools} from './kaizer-effects.js'
 import {gaoPools} from './gao-effects.js'
@@ -90,12 +91,13 @@ export async function fighterStage(body,id,place){
   double.traverse(m=>{if(m.isMesh)m.material.color.set(0x78caff)})
   body.add(double)
   return (slot,t,remaining)=>{
-    double.visible=slot===0&&t>=0&&t<.5
+    double.visible=slot===0&&t>=0&&t<doubleDuration
     if(double.visible){
-      animate(double,attack,t*2.4,false,true)
-      fadeBody(double,.55*fade(t,.5))
+      animate(double,attack,splitElapsed(attack,t),false,true)
+      fadeBody(double,.55*fade(t,doubleDuration))
       place('split',0,1,0,1.8,fade(t,.48),-Math.PI/2,t*5)
-      if(t>.08)place('double',-.49,1,-.34,2.28,fade(t-.08,.31),-Math.PI/2,t*7)
+      const opacity=splitSlash(t)
+      if(opacity)place('double',-.49,1,-.34,2.28,opacity,-Math.PI/2,t*7)
     }
     if(slot===1&&t>=.13&&t<.87){
       const age=t-.13,k=fade(age,.74)

@@ -1,3 +1,4 @@
+import {splitContact} from './double-motion.js'
 import {daggerSpeed} from './projectiles.js'
 import {destination} from './lu-bu.js'
 import {shape} from './aim.js'
@@ -27,7 +28,7 @@ export function castGao(g,u,i,{start,v,shift,hit}){
       const face={x:dx/d,y:dy/d}
       u.double={...shift(target,face,-1.5),start:g.time,v:face}
       const life=target.life
-      g.later(u,.16,()=>{if(target.hp&&life===target.life)strike(target)})
+      g.later(u,splitContact,()=>{if(target.hp&&life===target.life)strike(target)})
     }
     return
   }

@@ -30,6 +30,7 @@ async function main(){
             if(arena?.visible)visible.push(arena.name)
             if(model.shields?.visible)visible.push(model.shields.children[0].name)
             if(model.getObjectByName('Burning Sun Arrow')?.visible)visible.push('Burning Sun Arrow')
+            window.splitModel=model.getObjectByName('Split double')
             const double=model.getObjectByName('Furious Advance double')?.visible
             const blade=model.children.find(m=>m.name==='Vortex Brand'&&m.visible)
             window.stageState={recast:recast?.clip,id:pick.id,slot:preview?skillSlot:null,visible,t,double,
@@ -166,9 +167,19 @@ async function main(){
           if(hasTouch)await press('.skills button[title="Shadow"]')
           else await p.keyboard.press('t')
           await p.waitForFunction(()=>stageState.fade===.36&&!stageState.visible.length&&!stageState.split)
-          await p.evaluate(()=>window.sample=.24)
+          await p.evaluate(()=>window.sample=.16)
           await press('.skills button:first-child')
-          await p.waitForFunction(()=>stageState.fade===1&&stageState.split)
+          await p.waitForFunction(()=>stageState.fade===1&&stageState.split&&stageState.t===.16)
+          const {tracks,rows}=require('../web/assets/153-atk5.json')
+          assert.ok(await p.evaluate(({tracks,row})=>{
+            let i=0
+            return tracks.every(([key,prop])=>{
+              const value=splitModel.bones[key][prop]
+              const expected=value.clone().fromArray(row,i)
+              i+=value.toArray().length
+              return prop==='quaternion'?value.angleTo(expected.normalize())<.001:value.distanceTo(expected)<.001
+            })
+          },{tracks,row:rows[7]}))
         }
         if(id===193){
           await p.waitForFunction(()=>stageState.armored&&stageState.visible.includes('other_bo_50_1'))

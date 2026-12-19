@@ -1,3 +1,5 @@
+import {readFileSync} from 'node:fs'
+import {splitElapsed,splitContact,splitSlash,doubleDuration} from '../web/double-motion.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
@@ -102,4 +104,23 @@ test('Strike corrects its preview direction when the map boundary clips one axis
   advance(15)
   assert.ok(Math.abs(u.x-(92+path.v.x*path.left))<1e-6)
   assert.ok(Math.abs(u.y-(50+path.v.y*path.left))<1e-6)
+})
+
+test('Split damage, shadow contact and the brightest slash coincide',()=>{
+  const clip=JSON.parse(readFileSync('web/assets/153-atk5.json'))
+  const {g,u,a}=scene()
+  a.x=53
+  const hits=[]
+  g.hurt=()=>hits.push(g.time)
+  g.cast(u,0)
+  g.tick(.15)
+  assert.deepEqual(hits,[0])
+  g.tick(.01)
+  assert.deepEqual(hits,[0,splitContact])
+  assert.ok(Math.abs(splitElapsed(clip,splitContact)*clip.rate-7)<1e-8)
+  assert.equal(splitSlash(splitContact),1)
+  assert.ok(splitSlash(.13)<1&&splitSlash(.2)<1)
+  assert.equal(splitSlash(doubleDuration),0)
+  assert.ok(Math.abs(splitElapsed(clip,doubleDuration)*clip.rate-(clip.rows.length-1))<1e-8)
+  for(let i=0;i<50;i++)assert.ok(splitElapsed(clip,i/100)<splitElapsed(clip,(i+1)/100))
 })

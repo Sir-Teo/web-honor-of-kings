@@ -57,6 +57,18 @@ async function run(){
         casters.every(h=>bodyFor(h)?.visible===caster&&bodyFor(h).double.visible===double)&&slash()===double,
         [caster,double])
       await check(false,true)
+      await p.evaluate(()=>game.time=1.16)
+      await p.waitForFunction(()=>{
+        const model=bodyFor(casters.find(h=>h.hero.id===153))
+        const {tracks,rows}=model.clips.Atk5
+        let i=0
+        return tracks.every(([key,prop])=>{
+          const value=model.double.bones[key][prop]
+          const expected=value.clone().fromArray(rows[7],i)
+          i+=value.toArray().length
+          return prop==='quaternion'?value.angleTo(expected.normalize())<.001:value.distanceTo(expected)<.001
+        })
+      })
       await p.evaluate(()=>{
         Object.assign(game.player,{x:10,y:90})
         for(const h of casters)Object.assign(h,{x:50,revealed:2})

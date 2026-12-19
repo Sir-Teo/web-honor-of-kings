@@ -1,3 +1,4 @@
+import {splitSlash} from './double-motion.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight,visibleDouble} from './vision.js'
@@ -51,9 +52,9 @@ export async function gaoEffects(scene,game){
     for(const u of game.heroes){
       if(u.hero.id!==153)continue
       const d=u.double,p=u.strike
-      if(visibleDouble(game,u,game.player.team)&&visible(d)&&t>=d.start+.08&&t<d.start+.39){
-        const a=(t-d.start-.08)/.31
-        place('double',d,1,-Math.atan2(d.v.y,d.v.x)+a*2-1,4,1-a)
+      if(visibleDouble(game,u,game.player.team)&&visible(d)){
+        const age=t-d.start,opacity=splitSlash(age)
+        if(opacity)place('double',d,1,-Math.atan2(d.v.y,d.v.x)+(age-.08)*2/.31-1,4,opacity)
       }
       if(!p||hidden.has(u)||!visible(u))continue
       if(t<p.launch)place('charge',u,.22,t*5,4,1-(p.launch-t)/.18)

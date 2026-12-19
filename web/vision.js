@@ -1,3 +1,4 @@
+import {doubleDuration} from './double-motion.js'
 import {side,spans} from './assets/terrain/brush.js'
 
 const grass=new Uint8Array(side*side)
@@ -55,6 +56,6 @@ export function concealed(g,u,team){
 // moved into brush, or out of allied vision, before the animation finishes.
 export function visibleDouble(g,u,team){
   const d=u.double
-  return !!d&&u.hp>0&&g.time>=d.start&&g.time<d.start+.5&&
+  return !!d&&u.hp>0&&g.time>=d.start&&g.time<d.start+doubleDuration&&
     (u.team===team||inSight(g,d,team))
 }

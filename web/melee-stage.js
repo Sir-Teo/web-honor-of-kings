@@ -1,3 +1,4 @@
+import {doubleDuration} from './double-motion.js'
 import {staffRate} from './wukong.js'
 import * as T from './lib/three.module.min.js'
 import {animate,fadeBody,loadBody,motion} from './models.js'
@@ -105,10 +106,10 @@ export async function meleeStage(body,id,place){
     }
   }
   function monkey(slot,t,remaining){
-    double.visible=slot===1&&remaining===0&&t>=0&&t<.5
+    double.visible=slot===1&&remaining===0&&t>=0&&t<doubleDuration
     if(double.visible){
       animate(double,attack,t*staffRate,false,true)
-      fadeBody(double,.72*ramp((.5-t)*8))
+      fadeBody(double,.72*ramp((doubleDuration-t)*8))
     }
     if(!slot){
       place('guard',0,.12,0,2.3,fade(t,.7),-Math.PI/2,t*4)
