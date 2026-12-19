@@ -110,3 +110,11 @@ export function tendSpirit(g,u,dt){
   }
   return false
 }
+
+export function spiritIcon(s,team){
+  return (s.state==='ready'?'watch-':'spirit-')+(team===s.team?'blue':'red')
+}
+export function spiritDestination(s,team){
+  if(s.team===team&&s.state==='ready')return s.trigger
+  if(s.team!==team&&s.state==='watching')return s
+}

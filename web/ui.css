@@ -2251,6 +2251,8 @@ dialog:has(.actionPicker){padding:0;width:min(480px,94vw)}
 #buffs .dew,.structure-report .dew{color:#b8ffbf}
 .structure-report .dew{display:flex;align-items:center;justify-content:center;gap:.3em;margin-top:.25em;font-size:.92em}
 .structure-report .dew img{width:1.4em;height:1.4em}
+.structure-report .visionSpirit{display:block;color:#99ffdb;margin-top:.35em;font-size:.94em;line-height:1.4}
+.structure-report .visionSpirit img{vertical-align:middle;width:1.5em;margin-right:.2em}
 :is(.structure-report,.clear-report) button{
   display:flex;align-items:center;justify-content:center;gap:.25em;
   width:100%;min-height:40px;margin:.35em 0 0;padding:.25em .1em;

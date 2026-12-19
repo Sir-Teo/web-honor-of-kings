@@ -1,3 +1,4 @@
+import {spiritDestination} from './vision-spirit.js'
 import {endBanner,endingImages} from './end-banner.js'
 import {shadowThreat} from './shadow-warning.js'
 import {shadowRemaining} from './gao.js'
@@ -270,7 +271,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     allies.release()
     $('#portalMap').hidden=true
     if(!keepRoute||!g.input.order?.goal)g.input.order=null
-    g.input.hover=g.input.dewHover=null
+    g.input.hover=g.input.dewHover=g.input.spiritHover=null
     held.clear();attackPointers.clear();g.input.camera=mapOwner=pendingAttack=mouseAim=null
     g.input.bufferedAttack=null
     setAttackMode(null)
@@ -604,7 +605,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       // A floating pickup icon projects past the actual collection radius.
       // Preserve enemy priority, attack-move and the player's queued route.
       const drop=!target&&!e.ctrlKey&&view.pickDew(e.clientX,e.clientY)
-      g.order(drop||{x:p.x+x,y:p.y+y},target,e.shiftKey,e.ctrlKey)
+      const spirit=!target&&!drop&&!e.ctrlKey&&view.pickSpirit(e.clientX,e.clientY)
+      const goal=drop||(spirit&&spiritDestination(spirit,p.team))
+      g.order(goal||{x:p.x+x,y:p.y+y},target,e.shiftKey,e.ctrlKey)
       if(p.hp&&!target&&!e.shiftKey&&!e.ctrlKey){
         steering={id:e.pointerId,x:e.clientX,y:e.clientY,active:false}
         overlay.setPointerCapture(e.pointerId)
@@ -1068,7 +1071,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     g.input.beamAim=p.beam>g.time&&desktop()?cursor():null
     g.input.hover=desktop()&&mouseAim?view.pickEnemy(...mouseAim):null
-    g.input.dewHover=desktop()&&mouseAim&&p.hp&&!g.input.hover&&aimOwner==null?view.pickDew(...mouseAim):null
+    const picking=desktop()&&mouseAim&&p.hp&&!g.input.hover&&aimOwner==null
+    g.input.dewHover=picking?view.pickDew(...mouseAim):null
+    g.input.spiritHover=picking&&!g.input.dewHover?view.pickSpirit(...mouseAim):null
     const special=settings.advanced&&(held.has('z')?'minion':held.has('c')?'tower':null)
     // Keep even a short tap until the simulation has consumed it.
     let mode=special

@@ -8,6 +8,27 @@ import {open,clearLine} from '../web/nav.js'
 import {spiritVisible,tickSpirits,tendSpirit,dispelDuration} from '../web/vision-spirit.js'
 
 const match=()=>new Match(heroes[0])
+test('Objectives reports only allied spirits and counts their return from activation',async()=>{
+  const {structureReport}=await import('../web/match-ui.js')
+  const g=match(),[s,,enemy]=g.spirits
+  enemy.tower.hp=0
+  tickSpirits(g)
+  assert.doesNotMatch(structureReport(g),/Vision Spirit/)
+  s.tower.hp=0
+  tickSpirits(g)
+  assert.equal(structureReport(g).match(/Vision Spirit/g).length,1)
+  assert.match(structureReport(g),/Wake at ruin/)
+  Object.assign(g.player,s.trigger)
+  tickSpirits(g)
+  assert.match(structureReport(g),/On the move/)
+  g.time=s.start+6
+  tickSpirits(g)
+  assert.match(structureReport(g),/Watching · 54s/)
+  g.time=s.start+61
+  tickSpirits(g)
+  assert.match(structureReport(g),/Returns in 59s/)
+})
+
 function start(g,s){
   const ally=g.heroes.find(u=>u.team===s.team)
   s.tower.hp=0

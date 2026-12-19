@@ -1,3 +1,4 @@
+import {spiritVisible,spiritIcon,spiritDestination} from './vision-spirit.js'
 import {fountains,fountainRadius} from './assets/terrain/fountain.js'
 import {nextPit,rallyWindow} from './river.js'
 import {campSeconds} from './jungle.js'
@@ -41,6 +42,13 @@ export function minimap(ctx,ground,game,portraits){
     hit:p=>badge.naturalWidth&&orders.available()&&Math.hypot(p.x*scale-badgeX,p.y*scale-badgeY)<=12,
     walk(p,e){
       if(!e.shiftKey&&orders.hit(p)&&followOpening(game,guide,e.ctrlKey))return
+      if(!e.ctrlKey)for(const spirit of game.spirits){
+        const goal=spiritDestination(spirit,player.team)
+        if(goal&&spiritVisible(game,spirit,player.team)&&Math.hypot(p.x-spirit.x,p.y-spirit.y)*scale<=8){
+          game.order(goal,null,e.shiftKey)
+          return
+        }
+      }
       game.order(p,null,e.shiftKey,e.ctrlKey)
     }
   }
@@ -88,7 +96,7 @@ export function minimap(ctx,ground,game,portraits){
     ctx.restore()
   }
   const icons={}
-  const pairs=['tower1','tower2','tower3','base','rocket','track','troop','cannon','siege','super','ring','hp']
+  const pairs=['tower1','tower2','tower3','base','rocket','track','troop','spirit','watch','cannon','siege','super','ring','hp']
   const bosses=['overlord','overlord-dark','tyrant','tyrant-dark','storm']
   const sprites=[...bosses,...bosses.map(name=>name+'-down'),'golem','wild','recall','supply','danger','arrow',
     'vanguard','shadow','tempest','portal','ring-green','ring-yellow',
@@ -327,6 +335,11 @@ export function minimap(ctx,ground,game,portraits){
       ctx.drawImage(badge,badgeX-22,badgeY-22,44,44)
       ctx.restore()
     }
+    for(const spirit of game.spirits){
+      if(!spiritVisible(game,spirit,player.team))continue
+      const img=icons[spiritIcon(spirit,player.team)]
+      if(img.naturalWidth)ctx.drawImage(img,spirit.x*scale-9,spirit.y*scale-9,18,18)
+    }
     // Follow moving targets. A visible destination reveals no information
     // about the location of an enemy caster.
     if(icons.portal.naturalWidth)for(const u of game.heroes){
@@ -354,5 +367,5 @@ export function minimap(ctx,ground,game,portraits){
     ctx.strokeStyle='#ffffffac';ctx.lineWidth=1.5
     ctx.strokeRect((cx-w/2)*scale,(cy-h/2)*scale,w*scale,h*scale)
   }
-  return {draw,marker,frame,signal,orders}
+  return {draw,marker,frame,signal,orders,icons}
 }

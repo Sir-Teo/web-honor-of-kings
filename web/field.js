@@ -1,3 +1,4 @@
+import {spiritMarkers,spiritModels} from './spirit-visuals.js'
 import {insideFountain} from './fountain.js'
 import {crystalBreak,crystalStart} from './crystal-break.js'
 import {dewVisuals} from './dew-visuals.js'
@@ -134,7 +135,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const winter=game.heroes.some(u=>u.hero.id===152)
   let renderer,drawCoins,drawLightning,drawTarget,drawSpawn,drawShields,drawSanctuary,drawPortal,drawCrystals,drawBuffs,drawArea,drawHealing,drawSmite,drawYu,drawMech,drawHammer,drawQiao,drawDaji,drawSong,drawTime,drawGao,drawDian,drawEcho,drawHalberd,drawWukong,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
-  let protection,flowers
+  let protection,flowers,drawSpirits
+  spiritModels(game,scene,models).then(draw=>drawSpirits=draw).catch(console.warn)
   dewVisuals(game,scene,models,tex,!renderer).then(fx=>flowers=fx).catch(console.warn)
   towerProtection(scene,game,tex,quality,!renderer).then(fx=>protection=fx).catch(console.warn)
   const terrain=renderer?surface(quality==='high'?'ground-hd':'ground'):
@@ -463,6 +465,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     ctx.beginPath();ctx.ellipse(x,y,r,r*aspect,0,0,Math.PI*2)
     ctx.strokeStyle=color;ctx.lineWidth=thick;ctx.stroke()
   }
+  const spirits=spiritMarkers(game,ctx,screen,ring,radar.icons)
+  const pickSpirit=(x,y)=>spirits.pick(x,y,s)
   const rangeColors={disabled:'#a9efff70',locked:'#ff5040',distracted:'#70eea7ab',idle:'#ffb76aab'}
   function drawDefenses(t){
     const incoming=incomingDefense(game.shots,player)
@@ -924,6 +928,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     const visible=u=>Math.abs(u.x-cx)<w/2/s+6&&Math.abs(u.y-cy)<h/2/s/aspect+9
     poseActors(t,visible)
     flowers?.update(visible,reduced.matches,ending)
+    drawSpirits?.(visible,reduced.matches,ending)
     if(renderer){
       if(ending==null)protection?.draw(hidden,visible,reduced.matches)
       else protection?.hide()
@@ -1128,6 +1133,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       ctx.strokeStyle='#94ffde';ctx.lineWidth=2;ctx.setLineDash([6,4]);ctx.lineDashOffset=-t*18;ctx.stroke()
       ctx.restore()
     }
+    if(ending==null)spirits.draw(s)
     for(const drop of game.dew){
       if(!drop.tower.hp||!inSight(game,drop,player.team))continue
       const [x,y]=screen(drop)
@@ -1921,5 +1927,5 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   }
   const contextLost=()=>!!renderer?.getContext().isContextLost()
   const canFinish=()=>!!props['crystal'+(1-game.winner)]
-  return {render,canFinish,contextLost,resize,zoomBy,dispose,pickEnemy,pickDew,aim,positionCamera,groundDelta,cameraCenter,mapOrders:radar.orders}
+  return {render,canFinish,contextLost,resize,zoomBy,dispose,pickEnemy,pickDew,pickSpirit,aim,positionCamera,groundDelta,cameraCenter,mapOrders:radar.orders}
 }

@@ -17,6 +17,7 @@ import {laneBadge} from './lanes.js'
 import {repairing,repairRate,guarded,unsupportedDamage,protectionRate,protectionPercent,towerDivers} from './structures.js'
 import {bounty} from './rewards.js'
 import {formation,riverArrival} from './waves.js'
+import {spiritIcon} from './vision-spirit.js'
 import {economyChart} from './economy.js'
 import {combatReport} from './announcements.js'
 import {bossName,nextPit,rallyWindow} from './river.js'
@@ -128,6 +129,16 @@ export function structureReport(g){
     return `<button data-rally="structure-${g.defenses.indexOf(d)}" title="${info}" aria-label="${info}" ${wait?'disabled':''}>
       <img src="assets/${icon}.png" alt="">${wait?'Wait':attack+' '+name}</button>`
   }
+  function spirit(team,i){
+    if(team!==g.player.team)return ''
+    const s=g.spirits?.find(s=>s.team===team&&s.lane===i)
+    if(!s||s.state==='sealed')return ''
+    const seconds=end=>Math.max(0,Math.ceil(end-g.time))+'s'
+    const state=s.state==='ready'?'Wake at ruin':s.state==='running'?'On the move':
+      s.state==='watching'?'Watching · '+seconds(s.until):'Returns in '+seconds(s.readyAt)
+    const icon=s.state==='cooldown'?'watch-blue':spiritIcon(s,team)
+    return `<small class="visionSpirit"><img src="assets/map-${icon}.png" alt="">Vision Spirit<br>${state}</small>`
+  }
   function lane(team,i){
     const row=g.defenses.filter(d=>d.team===team&&d.lane===i).sort((a,b)=>b.tier-a.tier)
     const front=row.find(d=>d.hp)
@@ -135,7 +146,7 @@ export function structureReport(g){
     const dive=count?`<small class="divers">${count} in range · −${protectionPercent(protectionRate(g.time,count))} damage</small>`:''
     const flower=team===g.player.team&&front?.tier===3&&g.dew.find(d=>d.tower===front)
     const dew=flower?`<small class="dew"><img src="assets/skills/dew.png" alt="">Dew ${flower.ready<=g.time?'ready':Math.ceil(flower.ready-g.time)+'s'}</small>`:''
-    return row.map(percent).join(' / ')+dew+dive+signal(front)
+    return row.map(percent).join(' / ')+dew+spirit(team,i)+dive+signal(front)
   }
   const crystal=c=>percent(c)+' · '+(repairing(c,g.time)?'+'+repairRate+' HP/s':g.locked(c)?'Locked':'Exposed')+signal(c)
   return `<table class="structure-report"><caption>Defenses · Outer / Inner / High ground
