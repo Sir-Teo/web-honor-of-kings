@@ -1456,6 +1456,7 @@ dialog:has(.teamPicker){width:min(920px,96vw);max-height:97dvh;padding:0;backgro
 .teamPicker button{margin:0}
 .teamPicker header,.teamPicker footer{display:flex;align-items:center;justify-content:space-between;gap:.6em}
 .teamPicker h2,.botChoices h3{color:var(--gold)}
+#swapLanes{margin-left:auto;font:inherit;color:var(--gold);background:#112843;border:1px solid #799abe;width:8.6em;padding:.4em .25em}
 .teamPicker header button{padding:.1em .55em;font-size:1.4em}
 .teamBody{display:grid;grid-template-columns:1.55fr 1fr;gap:1.3em;margin:.85em 0;padding:.85em 0;border-block:1px solid #aacfff42}
 .teamPairs{display:grid;grid-template-columns:minmax(0,1fr) 2.6em minmax(0,1fr);gap:.45em;align-items:center;text-align:center}

@@ -1,4 +1,4 @@
-import {heroes,art,draftPool,matchTeams,replaceBot} from './heroes.js'
+import {heroes,art,draftPool,matchTeams,replaceBot,swapBotLanes} from './heroes.js'
 import {selectedSpell,commonSkills,recommended} from './common.js'
 import {positions} from './lanes.js'
 
@@ -6,7 +6,9 @@ export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell){
   const spells={...botSpells}
   let team=slot===pick?1:0,lane=slot.lane
   dialog.innerHTML=`<section class="teamPicker">
-    <header><h2>Team setup</h2><button aria-label="Cancel team changes">×</button></header>
+    <header><h2>Team setup</h2>
+      <select id="swapLanes" aria-label="Swap lanes"></select>
+      <button aria-label="Cancel team changes">×</button></header>
     <div class="teamBody">
       <section class="teamPairs">
         <b>Allies</b><img alt="versus" src="assets/versus.png"><b>Enemies</b>
@@ -46,6 +48,22 @@ export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell){
     }
     $('.botChoices h3').textContent=(team?'Enemy':'Ally')+' · '+lane
     const selectedHero=hero(team,lane),select=$('#botSpell')
+    const swap=$('#swapLanes')
+    swap.setAttribute('aria-label','Swap lanes with '+selectedHero.name)
+    const prompt=new Option('Swap lanes','')
+    prompt.disabled=true
+    swap.replaceChildren(prompt,...positions.flatMap(([name])=>{
+      const other=hero(team,name)
+      return other===pick||other===selectedHero?[]:[new Option(name+' · '+other.name,name)]
+    }))
+    swap.value=''
+    swap.onchange=()=>{
+      if(!swap.value)return
+      const to=swap.value
+      pool=swapBotLanes(pick,pool,team,lane,to)
+      lane=to
+      refresh()
+    }
     select.replaceChildren(...Object.entries(commonSkills).map(([key,skill])=>
       new Option(skill.name+(key===recommended(selectedHero)?' ★':''),key)))
     const key=selectedSpell(selectedHero,spells)
@@ -58,7 +76,10 @@ export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell){
     }
     const choices=$('.botChoices div')
     choices.replaceChildren()
-    for(const h of heroes.filter(h=>h.lane===lane&&h.id!==pick.id)){
+    const candidates=new Map(pool.filter(h=>h.lane===lane&&h.id!==pick.id).map(h=>[h.id,h]))
+    for(const {id} of heroes){
+      const h=candidates.get(id)
+      if(!h)continue
       const button=document.createElement('button')
       button.dataset.bot=h.id
       const selected=h===hero(team,lane)

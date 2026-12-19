@@ -1,7 +1,7 @@
 // Exercise the full simulation without browser input or rendering.
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
-import {heroes,matchTeams} from '../web/heroes.js'
+import {heroes,matchTeams,swapBotLanes} from '../web/heroes.js'
 import {open} from '../web/nav.js'
 
 const stats=[0,1].map(()=>({flash:0,smite:0,heal:0,allyHeals:0}))
@@ -23,8 +23,16 @@ class BotMatch extends Match{
 }
 
 const custom=['execute','stun','sprint','frenzy','cleanse','intimidate','disrupt','smite','heal']
-for(const offset of [0,5,11,17,3]){
-  const pool=heroes.slice(offset).concat(heroes.slice(0,offset))
+for(const offset of [0,5,11,17,3,1]){
+  let pool=heroes.slice(offset).concat(heroes.slice(0,offset))
+  if(offset===1){
+    const pick=pool[0]
+    const allies=matchTeams(pick,pool)[0]
+    pool=swapBotLanes(pick,pool,0,allies[1].lane,allies[2].lane)
+    pool=swapBotLanes(pick,pool,1,'Jungle','Mid Lane')
+    pool=swapBotLanes(pick,pool,1,'Roaming','Farm Lane')
+    assert.equal(pool[0],pick)
+  }
   const overrides=offset===3?Object.fromEntries(matchTeams(pool[0],pool).flat().slice(1)
     .map((hero,i)=>[hero.id,custom[i]])):undefined
   const g=new BotMatch(pool[0],{},null,pool,overrides)
