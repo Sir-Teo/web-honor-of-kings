@@ -553,7 +553,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     hidden.clear()
     for(const u of game.units)if(!u.hp||game.concealed(u,player.team))hidden.add(u)
     const impact=globalImpact(game,hidden)
-    const marker=targetMarker(game,impact?.target||lock)
+    const marker=targetMarker(game,lock,impact?.target)
     ctx.clearRect(0,0,w,h)
     if(renderer){
       camera.position.set(cx,80*aspect,cy+80*tilt)
@@ -1105,8 +1105,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           ctx.drawImage(portraits[u.hero.id],x-1.5*s,y-1.8*s,3*s,4.67*s);ctx.restore()
         }else{ctx.fillStyle=color;ctx.fillRect(x-s*.5,y-s*.5,s,s)}
       }
-      if(!renderer&&marker?.target===u){
-        const exact=marker.mode==='precise'
+      if(!renderer&&(marker?.target===u||marker?.engagement?.target===u)){
+        const exact=marker.target===u&&marker.mode==='precise'
         ring(x,y,(small?1.3:2.3)*s,exact?'#ffe598':'#ffcc76',exact?3:2.5)
       }
       if(u.healPulse>t&&healBadge.naturalWidth){

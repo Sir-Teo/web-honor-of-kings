@@ -11,16 +11,24 @@ export function targetStyle(u){
 
 // A tap can start and release between two rendered frames. Keep the attack
 // target marked through windup unless a new order or lock replaces it.
-export function targetMarker(game,lock){
+export function targetMarker(game,lock,impact){
   const {player,input,time}=game
   if(!player.hp||game.winner!=null)return
   const aiming=input.precision&&!input.precision.pending
   const strike=player.lastStrike
   const recent=strike&&strike.until>time&&strike.life===strike.target.life?strike.target:null
   const target=aiming?input.precision.target:
-    lock||input.order?.target||input.focus||recent||input.hover
+    impact||lock||input.order?.target||input.focus||recent||input.hover
   if(!target?.hp||target.returning||target.team===player.team)return
-  return {target,mode:aiming||lock?'precise':'normal',style:targetStyle(target)}
+  const marker={target,mode:aiming||impact||lock?'precise':'normal',style:targetStyle(target)}
+  // Auxiliary attacks and attack-move can engage a different unit while
+  // retaining the player's lock. A new lock supersedes a previous tap.
+  if(lock&&!aiming&&!impact){
+    const focus=input.focus||(recent&&strike.lock===input.lock?recent:null)
+    if(focus&&focus!==lock&&game.canFocus(focus))
+      marker.engagement={target:focus,mode:'normal',style:targetStyle(focus)}
+  }
+  return marker
 }
 
 export async function targetRings(scene){
@@ -31,7 +39,7 @@ export async function targetRings(scene){
     loader.loadAsync('assets/target-precise.png')
   ])
   const pools={normal:effectPool(scene,mesh,normal),precise:effectPool(scene,mesh,precise)}
-  return (marker,hidden,visible)=>{
+  function draw(marker,hidden,visible){
     if(marker&&!hidden.has(marker.target)&&visible(marker.target)){
       const {mode,style,target}=marker
       const {scale,tint,multiplier}=styles[style][mode]
@@ -43,6 +51,10 @@ export async function targetRings(scene){
       ring.scale.fromArray(scale).multiplyScalar(2)
       ring.material.color.fromArray(tint).convertSRGBToLinear().multiplyScalar(multiplier)
     }
+  }
+  return (marker,hidden,visible)=>{
+    draw(marker,hidden,visible)
+    if(marker?.engagement)draw(marker.engagement,hidden,visible)
     pools.normal.finish()
     pools.precise.finish()
   }

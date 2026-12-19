@@ -14,9 +14,15 @@ async function run(){
       await require('./watch-actor.cjs')(p)
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
+      await press('.roster button:has-text("Hou Yi")')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js')
         Match.prototype.tick=function(){
+          if(window.controls){
+            this.input.focus=null
+            this.playerActions(1/30)
+            return
+          }
           if(window.game)return
           window.game=this
           this.time=300
@@ -47,8 +53,29 @@ async function run(){
       await p.evaluate(()=>{game.input.camera=targets.Orchin;Object.assign(game.player,game.player.spawn)})
       await p.waitForFunction(()=>!rings().length)
       assert.equal(await p.evaluate(()=>world.children.filter(m=>m.name.startsWith('Target ')).length),2)
+      await p.evaluate(()=>{
+        const tower=targets.Tower
+        Object.assign(game.input,{precision:null,order:null,camera:null})
+        Object.assign(game.player,{x:tower.x-6,y:tower.y+1})
+        Object.assign(targets.Character,{x:tower.x-10,y:tower.y+6})
+        Object.assign(targets.Minion,{x:tower.x-9,y:tower.y-4})
+        window.controls=true
+      })
+      await press('#portraits button:visible')
+      await p.waitForFunction(()=>game.lockedHero()===targets.Character)
+      for(const [style,button,key] of [['Minion','#lastHit','z'],['Tower','#attackTower','c']]){
+        if(hasTouch)await press(button)
+        else await p.keyboard.press(key)
+        await p.waitForFunction(style=>game.player.lastStrike?.target===targets[style]&&
+          rings().length===2&&rings().some(m=>m.name==='Target precise Character')&&
+          rings().some(m=>m.name==='Target normal '+style),style)
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/dual-'+style+width+'.jpg'})
+        await p.evaluate(()=>game.time+=2)
+        await p.waitForFunction(()=>rings().length===1&&rings()[0].name==='Target precise Character')
+      }
+      assert.equal(await p.evaluate(()=>world.children.filter(m=>m.name.startsWith('Target ')).length),2)
       assert.deepEqual(errors,[])
-      console.log(width,height,'all 14 target styles, pooling and fog OK')
+      console.log(width,height,'all 14 styles, simultaneous lock and attack, pooling and fog OK')
       await p.close()
     }
   }finally{await browser.close()}

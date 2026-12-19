@@ -788,7 +788,7 @@ export class Match{
       const count=u.hero.id===112?2:sequence.length
       u.swing=u.attackAt!=null&&t-u.attackAt<2?(u.swing+1)%count:0
       u.attackAt=t
-      if(u===this.player)u.lastStrike={target:v,life:v.life,until:t+.35}
+      if(u===this.player)u.lastStrike={target:v,life:v.life,until:t+.35,lock:this.input.lock}
       u.weaponRoll=weaponRoll(u,t)
       // Triple icicles replace a shot without consuming the next ordinary pose.
       if(u.hero.id===152&&u.hits)u.swing=(u.hits-Math.floor(u.hits/3))%count

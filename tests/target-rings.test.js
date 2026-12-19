@@ -37,3 +37,49 @@ test('a precision drag supersedes a lock and never falls through to a different 
   v.life++
   assert.equal(targetMarker(g),undefined)
 })
+
+test('a minion tap keeps its own ring through windup alongside a portrait lock',()=>{
+  const g=new Match(heroes[0]),p=g.player,e=g.heroes[5]
+  Object.assign(p,{x:50,y:50})
+  Object.assign(e,{x:52,y:50})
+  const creep=g.add(1,'minion',{x:49,y:50},500,10,2)
+  assert.ok(g.lockHero(e))
+  Object.assign(g.input,{attack:true,attackMode:'minion'})
+  g.playerActions(1/30)
+  const marker=()=>targetMarker(g,g.lockedTarget())
+  assert.equal(marker().target,e)
+  assert.equal(marker().mode,'precise')
+  assert.equal(marker().engagement.target,creep)
+  assert.equal(marker().engagement.style,'Minion')
+  assert.equal(marker().engagement.mode,'normal')
+  Object.assign(g.input,{attack:false,attackMode:null,focus:null})
+  assert.equal(marker().engagement.target,creep)
+  assert.equal(targetMarker(g,e,e).engagement,undefined)
+  g.input.precision={target:creep}
+  assert.equal(marker().engagement,undefined)
+  g.input.precision=null
+  g.time=.36
+  assert.equal(marker().engagement,undefined)
+  assert.equal(marker().target,e)
+})
+
+test('attack-move can mark an alternate target without duplicating a lock or leaking fog',()=>{
+  const g=new Match(heroes[0]),p=g.player,e=g.heroes[5],other=g.heroes[6]
+  Object.assign(p,{x:50,y:50})
+  Object.assign(e,{x:57,y:50})
+  Object.assign(other,{x:51,y:50})
+  assert.ok(g.lockHero(e))
+  g.order({x:55,y:50},null,false,true)
+  g.playerActions(1/30)
+  const marker=()=>targetMarker(g,g.lockedTarget())
+  assert.equal(marker().engagement.target,other)
+  other.hiddenUntil=10
+  assert.equal(marker().engagement,undefined)
+  other.hiddenUntil=0
+  g.input.focus=null
+  assert.ok(g.lockHero(other))
+  assert.ok(g.lockHero(e))
+  assert.equal(marker().engagement,undefined)
+  g.input.focus=e
+  assert.equal(marker().engagement,undefined)
+})
