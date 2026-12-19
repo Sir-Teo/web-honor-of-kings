@@ -191,9 +191,18 @@ dialog:has(.equipment){width:min(890px,96vw);padding:0;overflow:hidden}
 #sell{margin-left:auto;padding:.6em}
 @media(max-height:440px){.equipment header,.equipment footer{padding:.3em 1em}.equipment nav button{padding:.3em}.inventory>*:not(#sell){width:28px}}
 .skills button{position:relative}
-.spell img,.skills img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;pointer-events:none}
-.spell.cool img,.spell.empty img{opacity:.28}
-.spell span{position:relative;z-index:1}
+@media(pointer:fine){
+  .skills button[aria-keyshortcuts]::after,.skillPreview nav button::after{
+    content:attr(aria-keyshortcuts);position:absolute;bottom:-.42em;left:50%;transform:translateX(-50%);
+    font:bold max(10px,.8em)/1.25 HoK;color:#f6e3b9;padding:0 .38em;background:#0a162a;
+    border:1px solid #7b91a7;border-radius:4px;pointer-events:none
+  }
+  .skillPreview nav button[aria-keyshortcuts]{position:relative;overflow:visible}
+  .skillPreview nav button img{border-radius:50%}
+}
+.spell img,.skills img,#shadow img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;pointer-events:none}
+.spell.cool img,.spell.empty img,#shadow.recharging img{opacity:.28}
+.spell span,#shadow span{position:relative;z-index:1}
 #heroStats img,#commonPick img{width:1.7em;vertical-align:middle;margin-right:.5em;border-radius:50%}
 dialog:has(.spellbook){padding:0;width:min(880px,94vw);overflow:hidden}
 .spellbook{display:flex;flex-direction:column;max-height:89dvh;font-size:clamp(13px,1.6vw,16px)}
@@ -583,7 +592,9 @@ dialog:has(.gallery){padding:0;width:min(900px,94vw)}
 #description{min-height:0;overflow-y:auto;touch-action:pan-y;scrollbar-width:thin}
 @media(orientation:portrait){
   .bio{bottom:22%;height:auto}
-  .bio h1,.bio .role{max-width:52%}
+  .bio h1,.bio .role{max-width:51%}
+  .bio:has(.skills button:nth-child(5)) h1.long{max-width:44%;font-size:4.9vw}
+  .skills:has(button:nth-child(5)) button{width:min(9vw,6dvh)}
   .skills{gap:1vw}
   .skills button{width:min(10vw,6dvh)}
   .bio .role{margin-bottom:.5em}

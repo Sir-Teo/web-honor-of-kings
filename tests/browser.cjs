@@ -50,13 +50,13 @@ async function main(){
       assert.equal(await p.locator('.bio h1').textContent(),name)
       const portraits=sel=>p.locator(sel).evaluateAll(nodes=>nodes.map(n=>n.src))
       const lineup=await portraits('.ally img')
-      const iconCount=[0,3,3,3,3,0,0,2,3,2,0,0,0,0,0,0,1,1,0,3,3][n]||0
+      const iconCount=n===14?4:3
       assert.equal(await p.locator('.skills button:not(.passive) img').count(),iconCount)
       for(const skill of await p.locator('.skills button').all())await skill.tap()
       const passive=await p.textContent('#description b')
       assert.equal(await p.locator('#description small').textContent(),'Passive')
       assert.ok((await p.locator('#description p').textContent()).length>30)
-      assert.equal(await p.locator('.passive img').count(),[1,2,3,4,19,20].includes(n)?1:0)
+      assert.equal(await p.locator('.passive img').count(),1)
       // Supply three levels' worth of XP in the test page to exercise upgrades.
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js')
@@ -72,7 +72,7 @@ async function main(){
       await p.tap('.confirm button')
       await p.waitForSelector('.loading',{state:'detached'})
       await p.waitForSelector('#score b')
-      assert.equal(await p.locator('.spell img').count(),iconCount)
+      assert.equal(await p.locator('.spell img,#shadow img').count(),iconCount)
       assert.equal(await p.textContent('#common'),'Purify')
       assert.match(await p.locator('#common').evaluate(el=>getComputedStyle(el).backgroundImage),/common-cleanse.png/)
       if(n)await p.tap('#common')

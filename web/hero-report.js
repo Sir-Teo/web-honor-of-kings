@@ -2,7 +2,8 @@ import {art,skillIcon} from './heroes.js'
 import {items,wealth,indexOf} from './equipment.js'
 import {commonSkills} from './common.js'
 import {arcana,bonuses,summary} from './arcana.js'
-import {passives} from './passives.js'
+import {shadowInfo} from './gao.js'
+import {passives,passiveIcon} from './passives.js'
 
 const amount=n=>Math.floor(n).toLocaleString('en-US')
 const types=['Physical','Magic','True']
@@ -61,8 +62,9 @@ function equipmentPanel(panel,u,slot){
 function skillPanel(panel,u){
   const h=u.hero,[name,text]=passives[h.id],spell=commonSkills[u.common]
   const row=(icon,title,info,desc)=>`<article><span>${icon}</span><div><strong>${title}</strong> <small>${info}</small><p>${desc}</p></div></article>`
-  panel.innerHTML=`<div>${row('P',name,'Passive',text)}
-    ${h.skills.map(([title,,desc],i)=>row(skillIcon(h,i)||['I','II','III'][i],title,u.ranks?'Rank '+u.ranks[i]:'',desc)).join('')}</div>
+  panel.innerHTML=`<div>${row(passiveIcon(h),name,'Passive',text)}
+    ${h.skills.map(([title,,desc],i)=>row(skillIcon(h,i),title,u.ranks?'Rank '+u.ranks[i]:'',desc)).join('')}
+    ${h.id===153?row(skillIcon(h,3),'Shadow','Fourth skill',shadowInfo):''}</div>
     <div>${spell?row(`<img src="assets/skills/common-${u.common}.png" alt="">`,spell.name,'Common skill',spell.description):''}
     ${u.arcana?`<h3>Arcana</h3><p>${u.arcana.flatMap((n,i)=>n?[arcana[i][0]+' ×'+n]:[]).join(' · ')}</p>
       <dl>${summary(bonuses(u.arcana)).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`:''}</div>`

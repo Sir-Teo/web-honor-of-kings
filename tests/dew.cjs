@@ -12,8 +12,10 @@ async function main(){
       const press=selector=>hasTouch?p.tap(selector):p.click(selector)
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
-      const expected=hasTouch?'I':'Q'
-      assert.equal(await p.textContent('.skills button'),expected)
+      const first=p.locator('.skills button').first()
+      assert.equal(await first.getAttribute('aria-keyshortcuts'),'Q')
+      assert.equal(await first.evaluate(el=>getComputedStyle(el,'::after').content),hasTouch?'none':'"Q"')
+      const icon=await first.locator('img').getAttribute('src')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         Match.prototype.tick=function(dt){
@@ -28,7 +30,7 @@ async function main(){
       })
       await press('.confirm button')
       await p.waitForSelector('#score b')
-      assert.equal(await p.textContent('.spell.s0 span'),expected)
+      assert.equal(await p.getAttribute('.spell.s0 img','src'),icon)
       assert.equal(await p.locator('.spell.s1 small').isVisible(),!hasTouch)
       const audio=p.waitForResponse(r=>r.url().endsWith('tower-heal.wav'))
       await p.evaluate(()=>{
@@ -36,7 +38,7 @@ async function main(){
         Object.assign(game.player,{x:d.x,y:d.y})
       })
       assert.equal((await audio).status(),200)
-      await p.waitForFunction(()=>document.querySelector('#status').textContent==='Healing Dew')
+      await p.waitForFunction(()=>document.querySelector('#status span').textContent==='Healing Dew')
       assert.ok(await p.evaluate(()=>game.dew[1].ready>120&&game.player.hp>2000))
       assert.deepEqual(errors,[])
       console.log(width,height,'skill labels and Healing Dew pickup audio OK')

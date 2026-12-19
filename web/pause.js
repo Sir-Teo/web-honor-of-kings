@@ -43,7 +43,7 @@ function skillList(g,desktop){
   return [
     row(passiveIcon(h),'P',name,h.id===109?'Passive · −'+reductionPerStack(p)+' magic defense per stack':'Passive',description),
     ...skills,
-    ...(h.id===153?[row('',desktop?'T':'IV','Shadow',shadowCooldown(p)+'s cooldown · '+state(p.shadowReady),shadowInfo)]:[]),
+    ...(h.id===153?[row(skillIcon(h,3),desktop?'T':'IV','Shadow',shadowCooldown(p)+'s cooldown · '+state(p.shadowReady),shadowInfo)]:[]),
     ...(p.roam?.skill?[row(`<img src="assets/items/${p.roam.id}.png" alt="">`, '',p.roam.skill.name,
       (desktop?'Y · ':'')+state(g.time+roamCooldown(g,p))+' · Team cooldown',p.roam.skill.text)]:[]),
     row(image('common-'+p.common),'',spell.name,spell.cd+'s cooldown · '+state(p.commonReady),spell.description),

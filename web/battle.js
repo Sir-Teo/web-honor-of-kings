@@ -78,7 +78,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       <button class="aux" id="lastHit" data-attack="minion" aria-label="Last hit" title="Z · Attack minions and monsters"></button>
       <button class="aux" id="attackTower" data-attack="tower" aria-label="Attack structures" title="C · Attack towers and crystal"></button>
       <button id="attack" aria-label="Attack"></button>
-    ${pick.id===153?'<button id="shadow" title="T · Shadow">Shadow</button>':''}
+    ${pick.id===153?`<button id="shadow" title="T · Shadow" aria-label="Shadow" aria-keyshortcuts="T">${skillIcon(pick,3)}<span></span></button>`:''}
     ${pick.skills.map(([name],i)=>`<div class="slot"><button class="spell s${i}" aria-label="${name}"><span></span>${skillIcon(pick,i)}<small>${'QER'[i]}</small><i></i></button>
       <button hidden class="upgrade s${i}" aria-label="Upgrade ${name}">+</button></div>`).join('')}</div>
     <button id="common" style="--icon:url(assets/skills/common-${common}.png)" aria-label="${spell.name}" title="G · ${spell.name}">${spell.name}</button><button id="recovery" aria-label="Recovery" title="H · Recover health and mana for 5s"></button><button id="recall" aria-label="Recall"></button>
@@ -741,7 +741,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     }
     if(shadow){
       cooldownRing(shadow,p.shadowReady-g.time,p.shadowDuration)
-      shadow.textContent=p.shadowReady>g.time?Math.ceil(p.shadowReady-g.time):'Shadow'
+      shadow.lastElementChild.textContent=p.shadowReady>g.time?Math.ceil(p.shadowReady-g.time):''
     }
     $('#buffs').innerHTML=['azure','crimson','reign','stormUntil','primalUntil','wounded','dread','legacyUntil','enchant','hiddenUntil','fade'].filter(k=>p[k]>g.time)
       .map(k=>`<span class="${k}">${k==='hiddenUntil'?'Stealth':k==='legacyUntil'?'Legacy':k==='stormUntil'?'Storm':k==='primalUntil'?'Primal Bond':k} ${Math.ceil(p[k]-g.time)}s</span>`).join('')

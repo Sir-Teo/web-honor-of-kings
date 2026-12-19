@@ -103,7 +103,5 @@ export function skillIcon(h,i){
   if(h.id===166)return `<img src="assets/${arthurIcons[i]}.png" alt="">`
   if(h.id===193)return `<img src="assets/kaizer-${kaizerIcons[i]}.png" alt="">`
   if(h.id===109)return `<img src="assets/${dajiEffects[i]}.png" alt="">`
-  if([105,110,142,169,537,538].includes(h.id)||h.id===152&&i>0||h.id===106&&i<2||h.id===184&&i===0||h.id===118&&i===1)
-    return `<img src="assets/skills/${h.id}-${i}.png" alt="">`
-  return ''
+  return `<img src="assets/skills/${h.id}-${i}.png" alt="">`
 }
