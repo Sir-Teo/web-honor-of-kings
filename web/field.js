@@ -1119,9 +1119,20 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     const groundAim=aim&&!impact&&!game.input.cancel&&!game.input.castError&&
       game.input.shape?.kind==='area'&&!game.input.dashPath&&!game.input.collision
     if(groundAim){
+      const spec=game.input.shape
+      let areaAim=aim
+      // Draw the target and impact area together, underneath the health bars.
+      // Dian Wei hits around his landing. Arthur seals the enemy's position.
+      const target=game.input.castTarget
+      if(target&&(player.hero.id===166||player.hero.id===129)&&spec===shape(player.hero,2)){
+        const center=player.hero.id===129?leapLanding(player,target):target
+        const dx=center.x-player.x,dy=center.y-player.y,distance=Math.hypot(dx,dy)
+        areaAim={x:dx/(distance||1),y:dy/(distance||1),distance}
+        ring(...screen(target),2*s,'#ffda72',3)
+      }
       ctx.save()
       ctx.globalAlpha=.8
-      drawAim(ctx,screen(player),s,aspect,game.input.shape,aim,player)
+      drawAim(ctx,screen(player),s,aspect,spec,areaAim,player)
       ctx.restore()
     }
     if(drawShadow&&player.hp&&player.hiddenUntil>t&&!aim)
@@ -1743,15 +1754,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       if(player.hero.id===174&&spec===shape(player.hero,2)){
         const e=game.input.castTarget
         if(e)ring(...screen(e),2*s,'#ffda72',3)
-      }
-      if([166,129].includes(player.hero.id)&&spec===shape(player.hero,2)){
-        const e=game.input.castTarget
-        if(e){
-          const center=player.hero.id===129?leapLanding(player,e):e
-          const dx=center.x-player.x,dy=center.y-player.y,distance=Math.hypot(dx,dy)
-          direction={x:dx/(distance||1),y:dy/(distance||1),distance}
-          ring(...screen(e),2*s,'#ffda72',3)
-        }else spec={kind:'self',reach:spec.reach}
       }
       drawAim(ctx,screen(player),s,aspect,spec,direction,player)
       if(game.input.collision&&collisionIcon.naturalWidth){
