@@ -1,3 +1,4 @@
+import {focusBonus} from './score-signals.js'
 import {moonguard,moonTick,moonSpeed} from './moonguard.js'
 import {magicHit,purgePierce,augurTick} from './magic-items.js'
 import {weaponRoll,weaponHit,curtainReady,darkCurtain,curtainSpeed,masterSpeed,armSword,punisher,weaponTick} from './weapons.js'
@@ -395,7 +396,7 @@ export class Match{
       const mode=u===this.player?this.settings.target:null
       if(u.siege&&buildings(v)&&dist(u,v)<=u.range)return v
       const d=mode==='absolute'&&v.hero?-1/v.hp:mode==='near'?dist(v,u):mode==='weak'&&v.hero?v.hp/v.max-1:
-        dist(v,u)+(v.hero?(u.hero?-3:4):0)
+        dist(v,u)+(v.hero?(u.hero?-3-focusBonus(this,u,v):4):0)
       if(d<cost){best=v;cost=d}
     }
     return best

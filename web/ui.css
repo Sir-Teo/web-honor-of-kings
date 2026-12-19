@@ -1406,3 +1406,48 @@ dialog:has(.teamPicker){width:min(920px,96vw);max-height:97dvh;padding:0;backgro
  .botChoices div{gap:.25em}
  .botChoices button img{width:9dvh}
 }
+
+/* The live scoreboard keeps inspection and team messages on separate controls. */
+#scoreSignals{display:flex;align-items:center;gap:.4em;padding:.45em .8em}
+#scoreSignals:before{content:'';width:1.4em;height:1.4em;background:url(assets/signal-gather.png) center/contain no-repeat}
+.pingBoards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1vw;min-height:100%}
+.pingSide{--side:#91daff;--wash:#23619144;display:grid;grid-template-rows:auto repeat(5,minmax(4.25em,1fr));border-top:2px solid var(--side);background:linear-gradient(90deg,var(--wash),transparent)}
+.pingSide.enemy{--side:#ffaca7;--wash:#a6334544}
+.pingSide header{display:flex;align-items:center;justify-content:space-between;gap:.5em;padding:.6em;color:var(--side);background:var(--wash)}
+.pingSide header small{color:#dae8fa;text-align:right}
+.pingSide [data-sender]{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 4em 4.6em 4.8em 9.8em;border-bottom:1px solid #b6deff2e;gap:.25em;padding:.15em}
+.pingSide.enemy [data-sender]{grid-template-columns:minmax(0,1fr) 4em 4.8em 9.8em}
+.pingSide button{padding:.25em .1em;min-height:3.3em;background:#071a3277;line-height:1.15;border:1px solid #b4dfff32;border-radius:.35em}
+.pingSide button:is(:focus-visible,:hover){outline:1px solid var(--gold);background:#264669}
+.pingSide button img{width:2em;height:2em;border-radius:50%;vertical-align:middle}
+.pingSide button small{display:block;color:var(--side);font-size:.86em}
+.pingSide [data-ping=hero]{display:flex;align-items:center;gap:.45em;text-align:left;padding-inline:.4em;overflow-wrap:anywhere}
+.pingSide [data-ping=hero] img{width:2.65em;height:2.65em;object-position:50% 22%;border:1px solid var(--side)}
+.pingSide [data-ping=gold]{color:var(--gold)}
+.pingGear{display:grid;grid-template-columns:repeat(3,1fr);gap:.12em;color:#8aa7cb;text-align:center}
+.pingGear button{min-height:0;padding:.04em}
+#status:has(#scoreMessage:not([hidden])){display:block;max-width:94%;padding-inline:.8em}
+#scoreMessage:not([hidden]){display:block;color:#c7efff;white-space:normal;font-size:.95em}
+@media(min-width:730px) and (min-aspect-ratio:13/10){
+  #jumpTeam{display:none}
+}
+@media(max-width:729px),(max-aspect-ratio:13/10){
+  .pingBoards{grid-template-columns:1fr;gap:.7em}
+  .pingSide [data-sender]{grid-template-columns:minmax(0,1fr) 4em 4.5em 5em 10em}
+}
+@media(max-width:500px){
+  .pingSide [data-sender],.pingSide.enemy [data-sender]{grid-template-columns:minmax(0,1fr) 4.5em 5em 5em;padding:.35em .1em}
+  .pingSide.enemy [data-sender]{grid-template-columns:minmax(0,1fr) 5em 5em}
+  .pingGear{grid-column:1/-1;grid-template-columns:repeat(6,1fr);gap:.3em}
+  .pingGear button{min-height:3.1em}
+  .pingGear img{width:2.5em;height:2.5em}
+  #scoreHint{display:none}
+}
+
+@media(min-width:501px) and (max-width:729px){
+  .pingSide [data-sender]{grid-template-columns:minmax(0,1fr) 4em 4.5em 5em 38%}
+  .pingSide.enemy [data-sender]{grid-template-columns:minmax(0,1fr) 4em 5em 38%}
+  .pingGear{grid-template-columns:repeat(6,1fr)}
+  .pingGear button{min-height:3.3em}
+  .results footer:has(#jumpTeam:not([hidden])) #scoreHint{display:none}
+}

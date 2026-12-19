@@ -1,0 +1,89 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {scoreSignal,signalBoard,spellStatus} from '../web/score-signals.js'
+
+function setup(){
+  const g=new Match(heroes[0]),a=g.heroes[1],e=g.heroes[5],other=g.heroes[6]
+  g.time=10
+  Object.assign(a,{x:50,y:50,common:'smite',commonReady:17.5})
+  Object.assign(e,{x:55,y:50,common:'flash',exposed:50})
+  Object.assign(other,{x:53,y:50,exposed:50})
+  return {g,a,e,other}
+}
+
+test('enemy cooldowns use manual reports and cannot read hidden timers',()=>{
+  const {g,e}=setup()
+  for(const key of ['commonReady','cd','mana','ranks']){
+    Object.defineProperty(e,key,{get(){throw Error('hidden '+key)}})
+  }
+  assert.match(signalBoard(g),/Report .* used Flash/)
+  assert.equal(spellStatus(g,e),'Used?')
+  assert.ok(scoreSignal(g,e,'spell'))
+  assert.equal(spellStatus(g,e),'~120s')
+  g.time+=5.3
+  assert.equal(spellStatus(g,e),'~115s')
+  assert.ok(scoreSignal(g,e,'spell'))
+  assert.equal(spellStatus(g,e),'Used?')
+  assert.equal(g.focusCall,null)
+  scoreSignal(g,e,'spell')
+  g.time+=120
+  assert.equal(spellStatus(g,e),'Used?')
+})
+
+test('team messages use live ally cooldowns, ultimate states, health, respawns and gear',()=>{
+  const {g,a}=setup()
+  const check=(key,expected)=>{
+    assert.ok(scoreSignal(g,a,key))
+    assert.match(g.scoreMessage.text,expected)
+    assert.equal(g.scoreMessage.until,g.time+3)
+  }
+  check('spell',/Smite · 8s/)
+  g.time=18
+  check('spell',/Smite · Ready/)
+  check('ult',/Locked/)
+  a.ranks[2]=1;a.cd[2]=23
+  check('ult',/5s/)
+  a.cd[2]=0
+  check('ult',/Ready/)
+  a.hp=a.max*.4
+  check('hero',/40% HP/)
+  a.hp=0;a.deadUntil=23.8
+  check('hero',/Reviving in 6s/)
+  a.bag=[1];a.gold=1000
+  check('item0',/Iron Sword/)
+  check('gold',/1,250 gold/)
+  assert.ok(!scoreSignal(g,a,'item1'))
+})
+
+test('focus only biases in-range allied bots and expires on timeout, loss of sight or death',()=>{
+  const {g,a,e,other}=setup()
+  const order=g.call={type:'gather',until:13}
+  assert.equal(g.target(a,8),other)
+  assert.ok(scoreSignal(g,e,'hero'))
+  assert.equal(g.call,order)
+  assert.equal(g.target(a,8),e)
+  assert.equal(g.target(a,4),other)
+  Object.assign(g.player,{x:50,y:50})
+  assert.equal(g.target(g.player,8),other)
+  e.hiddenUntil=15
+  assert.equal(g.target(a,8),other)
+  e.hiddenUntil=0
+  g.time=17
+  assert.equal(g.target(a,8),other)
+  scoreSignal(g,e,'spell')
+  assert.equal(g.target(a,8),e)
+  e.life++
+  assert.equal(g.target(a,8),other)
+})
+
+test('invalid messages and finished games cannot create a call',()=>{
+  const {g,e}=setup()
+  assert.ok(!scoreSignal(g,e,'ult'))
+  assert.ok(!scoreSignal(g,e,'item9'))
+  assert.ok(!scoreSignal(g,{...e},'hero'))
+  g.winner=0
+  assert.ok(!scoreSignal(g,e,'spell'))
+  assert.equal(g.scoreMessage,undefined)
+})

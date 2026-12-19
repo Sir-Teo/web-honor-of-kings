@@ -1,3 +1,4 @@
+import {scoreSignal,signalBoard} from './score-signals.js'
 import {sendSignal} from './signals.js'
 import {inSight} from './vision.js'
 import {heroReport} from './hero-report.js'
@@ -134,13 +135,68 @@ export function scoreboard(dialog,g,actions){
     </header>
     <nav>${['Overview','Statistics','Objectives','Combat'].map((label,i)=>`<button data-panel="${i}">${i===1||i===2?`<img src="assets/${i===1?'stats':'record'}.png" alt="">`:''}${label}</button>`).join('')}</nav>
     <div class="report"></div>
-    <footer>${actions.back?'<button id="backHistory" class="gold">Back to history</button>':done?'<button id="lobby">Lobby</button><button id="leave">Hero selection</button><button class="gold" id="replay">Play again</button>':'<small>Kills / Deaths / Assists</small><button class="gold" id="resume">Resume</button>'}</footer>
+    <footer>${actions.back?'<button id="backHistory" class="gold">Back to history</button>':done?'<button id="lobby">Lobby</button><button id="leave">Hero selection</button><button class="gold" id="replay">Play again</button>':'<small id="scoreHint">Kills / Deaths / Assists</small><button id="jumpTeam" hidden>Enemies</button><button id="scoreSignals" aria-keyshortcuts="S" title="Team signals (S)">Signals</button><button class="gold" id="resume">Resume</button>'}</footer>
   </section>`
   const report=dialog.querySelector('.report')
   const tabs=[...dialog.querySelectorAll('[data-panel]')]
+  const signals=dialog.querySelector('#scoreSignals')
+  if(signals){
+    signals.onclick=()=>select(signals.getAttribute('aria-pressed')==='true'?0:4)
+    dialog.querySelector('.results').onkeydown=e=>{
+      if(e.altKey||e.ctrlKey||e.metaKey)return
+      if(e.key.toLowerCase()==='s'){
+        e.preventDefault()
+        if(!e.repeat)signals.click()
+        return
+      }
+      if(!e.target.matches('[data-ping]')||!e.key.startsWith('Arrow'))return
+      e.preventDefault()
+      const rows=[...report.querySelectorAll('[data-sender]')]
+      const row=e.target.closest('[data-sender]'),index=rows.indexOf(row)
+      const buttons=[...row.querySelectorAll('[data-ping]')]
+      const column=buttons.indexOf(e.target)
+      if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+        buttons[(column+(e.key==='ArrowLeft'?-1:1)+buttons.length)%buttons.length].focus()
+      }else{
+        const next=rows[(index+(e.key==='ArrowUp'?-1:1)+rows.length)%rows.length]
+        const key=e.target.dataset.ping
+        const target=next.querySelector('[data-ping="'+key+'"]')||next.querySelector('[data-ping="spell"]')
+        target.focus()
+      }
+    }
+  }
   function select(i){
     tabs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
     report.scrollTop=0
+    if(signals){
+      signals.setAttribute('aria-pressed',i===4)
+      dialog.querySelector('#jumpTeam').hidden=i!==4
+      report.onscroll=null
+      dialog.querySelector('#scoreHint').textContent=i===4?'Choose a team message':'Kills / Deaths / Assists'
+    }
+    if(i===4){
+      report.innerHTML=signalBoard(g)
+      const jump=dialog.querySelector('#jumpTeam')
+      const enemy=report.querySelector('.enemy')
+      function atEnemies(){
+        return enemy.getBoundingClientRect().top<=report.getBoundingClientRect().top+2||
+          report.scrollTop+report.clientHeight>=report.scrollHeight-1
+      }
+      report.onscroll=()=>{jump.textContent=atEnemies()?'Allies':'Enemies'}
+      jump.textContent='Enemies'
+      jump.onclick=()=>{
+        if(atEnemies())report.scrollTop=0
+        else report.scrollTop+=enemy.getBoundingClientRect().top-report.getBoundingClientRect().top
+      }
+      for(const button of report.querySelectorAll('[data-ping]')){
+        button.onclick=()=>{
+          const u=g.heroes[button.closest('[data-sender]').dataset.sender]
+          if(scoreSignal(g,u,button.dataset.ping))actions.resume()
+        }
+      }
+      report.querySelector('[data-ping="spell"]').focus({preventScroll:true})
+      return
+    }
     if(i===3){report.innerHTML=combatReport(g,time);return}
     if(i===2){
       report.innerHTML=riverReport(g)+waveReport(g)+structureReport(g)+timeline(g)
