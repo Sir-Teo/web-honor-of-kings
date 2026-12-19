@@ -3031,6 +3031,62 @@
     "key": "abe4b9259968a37a",
     "sha256": "299f663a04ef40c6dd6cf26b397f7a97e225ac8d7fc6a05d4d99211fc0ca23a9"
   },
+  "sanctuary/prefab": {
+    "key": "f1c71ad183256690",
+    "sha256": "775ae9f712bdb3e525110c2aa278e78ae2c7d0a21c94d750b5bda705fa972ced"
+  },
+  "sanctuary/fire/Mesh": {
+    "key": "4cdea60e1ea9a765",
+    "sha256": "ae204d5c5dc38b3d1f9928e19b3b683504307979fb26d8345371f8111baf9906"
+  },
+  "sanctuary/fire/Material": {
+    "key": "34df076ae619898f",
+    "sha256": "d4450c4c2e07722512144f7decd6b9cc8f6b5690df9cd24d8b6c9582861f76f2"
+  },
+  "sanctuary/fire/Texture2D": {
+    "key": "3e6ab0dc2c060c92",
+    "sha256": "9b02d22ab7995a7a0f6268d0e0d4ef91de233dc756c68fbbf6c7f185f773ea43"
+  },
+  "sanctuary/fire/prefab": {
+    "key": "f1c71ad183256690",
+    "sha256": "775ae9f712bdb3e525110c2aa278e78ae2c7d0a21c94d750b5bda705fa972ced"
+  },
+  "sanctuary/floor/Mesh": {
+    "key": "66e33f2f346fb899",
+    "sha256": "e7c6894c8c6b8ab9649278cbd780652f4309a3951e1fdcad1df85359523cd421"
+  },
+  "sanctuary/floor/Material": {
+    "key": "b976fdd54b8f38a1",
+    "sha256": "aa0ef23c73fcf62176b64e1d272ed7419d1158f3934737fb5ed364c874fe69ab"
+  },
+  "sanctuary/floor/Texture2D": {
+    "key": "80ce12229242d8f4",
+    "sha256": "6f4fd3468233fd8b1a53fb7fcfad8ddb46bfd4b0fd8454265b33ff6ead00b92d"
+  },
+  "sanctuary/floor/prefab": {
+    "key": "f1c71ad183256690",
+    "sha256": "775ae9f712bdb3e525110c2aa278e78ae2c7d0a21c94d750b5bda705fa972ced"
+  },
+  "sanctuary/ray/Mesh": {
+    "key": "0a42316e98574e8d",
+    "sha256": "fdfee095bf795c89984914979a7af4fd2db0881aa3763fbf4baf4d77c401ed6b"
+  },
+  "sanctuary/ray/Material": {
+    "key": "1fc72d8ceda096db",
+    "sha256": "53d4d1039e4b3165df3d8d4d5c78107520de4ac5d89410813b8907bec3d67ecf"
+  },
+  "sanctuary/ray/Texture2D": {
+    "key": "a6b427a9f4a5b4e1",
+    "sha256": "7ccb050cb1b029164c64451f0f795c94ecad7d0b8c286ab3f266ed42a566bcf2"
+  },
+  "sanctuary/ray/prefab": {
+    "key": "f1c71ad183256690",
+    "sha256": "775ae9f712bdb3e525110c2aa278e78ae2c7d0a21c94d750b5bda705fa972ced"
+  },
+  "sanctuary/revive/motion": {
+    "key": "0512e684b756f636",
+    "sha256": "86f3b73651aa8ae68baab6ae261a0ae2c3da8d3c737bd5b6ec0c2d60570f8408"
+  },
   "luban/grenade/Mesh": {
     "key": "d79c943ba50f55b2",
     "sha256": "595711ccd3ad0b81c6539ab42d412b6d3152ee585f3f62c4c511be83d640b7fa"

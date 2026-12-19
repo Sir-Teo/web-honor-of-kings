@@ -28,6 +28,7 @@ from healing import export_healing
 from area_spells import export_area_spells
 from buff_spells import export_buff_spells
 from portal_effects import export_portal
+from sanctuary_effects import export_sanctuary
 from combat_text import export_combat_text
 from UnityPy.export.Texture2DConverter import astc
 from export import mesh
@@ -48,6 +49,7 @@ def export_field():
     export_area_spells()
     export_buff_spells()
     export_portal()
+    export_sanctuary()
     export_luban()
     export_winter()
     export_bow()
