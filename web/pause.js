@@ -1,3 +1,4 @@
+import {wheelSettings} from './wheel-settings.js'
 import {propose,waitToVote} from './surrender.js'
 import {xpNeeded,maxLevel} from './skill-order.js'
 import {wingSpeed} from './garuda.js'
@@ -203,6 +204,7 @@ export function pauseMenu(dialog,g,desktop,{resume,again,leave,changed}){
     changed(field.name)
     dialog.querySelector('.keyList').innerHTML=guide(g,desktop)
   }
+  wheelSettings(panel,g.settings,p.hero,changed)
   const tabs=dialog.querySelectorAll('nav button')
   const pages=dialog.querySelectorAll('.pauseMenu > :is(section,dl)')
   tabs.forEach((b,i)=>b.onclick=()=>{

@@ -1,3 +1,4 @@
+import {wheelSettings} from './wheel-settings.js'
 import {matchFields,fillPreferences,readPreference} from './preferences.js'
 import {copyBuild} from './copy-build.js'
 import {showHistory} from './history-ui.js'
@@ -61,6 +62,7 @@ export function lobby(root,dialog,pick,draft,help){
     </form>`
     const form=dialog.querySelector('form')
     const fields=fillPreferences(form,settings)
+    const saveWheel=wheelSettings(form,settings,pick)
     const {quality,shadows}=form.elements
     let preferred=shadows.checked
     shadows.onchange=()=>{preferred=shadows.checked}
@@ -71,6 +73,7 @@ export function lobby(root,dialog,pick,draft,help){
     quality.onchange()
     form.onsubmit=()=>{
       for(const el of fields)readPreference(el,settings)
+      saveWheel()
       settings.shadows=preferred
       soundEnabled(settings.sound);unlock();save()
     }

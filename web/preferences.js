@@ -19,9 +19,7 @@ export const matchFields=`
       </select></label>
       <label>Keyboard quick cast<input type="checkbox" name="quickCast"></label>
       <small class="chaseHelp">Press Q, E, R or G to cast at the cursor. Hold Shift first to preview. Charged skills still cast on release.</small>
-      <label>Touch skill aim<select name="skillWheel">
-        <option value="quick">Quick</option><option value="normal">Normal</option><option value="precise">Precise</option>
-      </select></label>
+      <div class="wheelSettings"></div>
       <label>Drag past wheel to cancel<input type="checkbox" name="edgeCancel"></label>
       <label>Follow skill aim<input type="checkbox" name="followSkills"></label>
       <label>Game audio<input type="checkbox" name="sound"></label>
@@ -31,7 +29,7 @@ export const matchFields=`
 `
 
 export function fillPreferences(panel,settings){
-  const fields=panel.querySelectorAll('input,select')
+  const fields=panel.querySelectorAll(':is(input,select):not(.wheelSettings *)')
   for(const el of fields)el[el.type==='checkbox'?'checked':'value']=settings[el.name]
   return fields
 }
