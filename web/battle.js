@@ -9,7 +9,7 @@ import {voteDuration} from './surrender.js'
 import {riverPing} from './river-team.js'
 import {mechSpeed} from './liu-shan.js'
 import {spinSpeed} from './wuyan.js'
-import {cameraDrag} from './camera.js'
+import {cameraDrag,scrollCamera} from './camera.js'
 import {sanctuaryStatus} from './sanctuary.js'
 import {allyKeys,allyPortraits} from './allies.js'
 import {signalPanel} from './signal-ui.js'
@@ -55,6 +55,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const desktop=()=>root.classList.contains('desktop')
   root.classList.toggle('desktop',matchMedia('(pointer:fine)').matches)
   root.innerHTML=`<canvas id="world"></canvas><canvas id="overlay"></canvas>
+    <button id="cameraMode" aria-label="Free camera" aria-pressed="false" aria-keyshortcuts="\` Home" title="Toggle free camera (backquote). Use arrows or screen edges to pan. Home follows your hero.">Follow</button>
     <canvas id="mini" aria-label="Drag to look around. Right-click to walk. Shift-right-click to add a stop." width="240" height="240"></canvas>
     <div id="vote" hidden>
       <span role="status"><b></b><small></small></span><div>${'<i></i>'.repeat(5)}</div><progress max="${voteDuration}"></progress>
@@ -148,6 +149,18 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const overlay=$('#overlay')
   const precision=precisionControl(g,view,$('#attack'),wheel)
   const panField=cameraDrag(overlay,g,view)
+  const cameraMode=$('#cameraMode')
+  function setFreeCamera(on){
+    const origin=view.cameraCenter()
+    g.input.freeCamera=on?{...origin,origin}:null
+    cameraMode.textContent=on?'Free':'Follow'
+    cameraMode.setAttribute('aria-pressed',String(on))
+  }
+  function toggleCamera(){
+    if(!paused&&p.hp&&desktop()&&!g.input.camera&&aimOwner==null&&picker.hidden&&!calls.open)
+      setFreeCamera(!g.input.freeCamera)
+  }
+  cameraMode.onclick=()=>{cameraMode.blur();toggleCamera()}
   const allies=allyPortraits($('#allies'),g,$('#spectate'))
   const portraits=enemyPortraits($('#portraits'),g,target=>{
     if(aimOwner!=='click')return false
@@ -208,7 +221,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function layout(useMouse){
     if(desktop()===useMouse)return
     clear()
-    if(!useMouse)view.zoomBy(0)
+    if(!useMouse){setFreeCamera(false);view.zoomBy(0)}
     root.classList.toggle('desktop',useMouse)
   }
   root.addEventListener('pointerdown',e=>{
@@ -360,6 +373,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(mapOwner!==e.pointerId)return
     const box=mini.getBoundingClientRect()
     g.input.camera={x:100*(e.clientX-box.x)/box.width,y:100*(e.clientY-box.y)/box.height}
+    if(g.input.freeCamera)g.input.freeCamera=g.input.camera
   }
   mini.onpointerdown=e=>{
     if(mapOwner!=null||paused)return
@@ -639,6 +653,15 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       return
     }
     if(recapOpen())return
+    if(p.hp&&(e.code==='Backquote'||k==='`'||k==='home')){
+      e.preventDefault()
+      if(!e.repeat){
+        if(k==='home')setFreeCamera(false)
+        else{layout(true);toggleCamera()}
+      }
+      return
+    }
+    if(g.input.freeCamera&&k.startsWith('arrow'))e.preventDefault()
     if(k==='tab'||e.code==='Space'||k==='escape')e.preventDefault()
     if(e.repeat)return
     const teammate=allyKeys.indexOf(k)
@@ -812,7 +835,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         g.input.shape=p.star?.returnAt>g.time?{kind:'self',reach:5}:shape(pick,2)
     }
     const keyboard=typeof aimOwner==='string'
+    if(!p.hp&&g.input.freeCamera)setFreeCamera(false)
     allies.sync()
+    if(g.input.freeCamera&&picker.hidden&&!calls.open&&aimOwner==null){
+      const pointer=g.input.attack||p.beam>g.time?null:mouseAim
+      scrollCamera(g.input,held,pointer,view,overlay.clientWidth,overlay.clientHeight,elapsed,settings.panSpeed)
+    }
     view.positionCamera(elapsed,keyboard?mouseAim:null,settings.followSkills&&!dragTarget&&(keyboard?!!mouseAim:!!gesture))
     updateLocks()
     if(aimOwner!=null){

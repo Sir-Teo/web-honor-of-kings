@@ -457,7 +457,9 @@ Run `node tests/results.cjs` with Chrome and Playwright to verify both outcomes,
 
 ## Camera controls
 
-Swipe the battlefield with a free finger while steering with the joystick. On desktop, hold the middle mouse button and drag, or hold Alt and drag with the left button. Release to follow your hero. These gestures leave attack and movement orders alone.
+Desktop starts in **Follow** mode. Click **Follow** beside the minimap or press backquote to toggle **Free** mode. The camera stays where you drag the field or click the minimap. Pan with arrow keys or move the mouse to a screen edge. Setting Camera drag to Off also disables edge scrolling. Hold a teammate shortcut to peek, then release to return to your previous view. Home, death or switching to touch restores Follow mode. Run `node tests/free-camera.cjs` to check these controls.
+
+In Follow mode, swipe the battlefield with a free finger while steering with the joystick. On desktop, hold the middle mouse button and drag, or hold Alt and drag with the left button. Release to follow your hero. These gestures leave attack and movement orders alone.
 
 The lobby and pause menu offer [camera movement, sensitivity and skill follow options](https://www.lagofast.com/en/blog/honor-of-kings-best-settings/). **Camera drag** defaults to Normal. Slow and Fast move the view by 0.65 and 1.65 times the drag distance. Off leaves minimap and teammate views available. Enable **Follow skill aim** to ease toward distant line and area targets. The camera yields to manual views and returns after a cast or cancellation. The desktop bindings, speed multipliers and framing are browser-specific. Run `node tests/camera.cjs` to check swiping during movement, mouse gestures and Hou Yi’s aim on desktop and simulated phones.
 
@@ -465,7 +467,7 @@ The lobby and pause menu offer [camera movement, sensitivity and skill follow op
 
 The minimap uses the APK’s MiniMap_Atlas for towers, crystals, Healing Dew, warnings and long-range shots. Tower and crystal icons dim from the top as they lose health. An exclamation mark flags allied structures under attack for two seconds, including hits on shields. Aim Shark Cannon or Hou Yi’s ultimate to preview the path. Allied shots stay visible, while enemy shots only appear in team vision. The supply sprite uses its named rectangle. The other new sprites were matched visually. Icon assignments, timing and marker sizes are browser approximations. The signal and teleport maps render at double resolution while open.
 
-Hold and drag the minimap to move the camera. Release to follow your hero again. Allied waves, heroes and towers share sight. Attackers remain exposed for a second and teammates can reveal enemies by entering the same patch of brush. Wang Zhaojun and Luban No.7 can scout with their first skills. Gao Changgong's Shadow remains separate from brush concealment. See the [vision guide](https://crypto-monsters.jp/otom-lingbao/en/guide/strategy-vision/). Sight distances and the 34 brush regions inferred from the APK's interactive grass geometry are approximate. Run `node tests/vision.cjs` for portrait and landscape checks of hidden portraits, scouting and two-finger camera control.
+Hold and drag the minimap to move the camera. In Follow mode, release to follow your hero again. Allied waves, heroes and towers share sight. Attackers remain exposed for a second and teammates can reveal enemies by entering the same patch of brush. Wang Zhaojun and Luban No.7 can scout with their first skills. Gao Changgong's Shadow remains separate from brush concealment. See the [vision guide](https://crypto-monsters.jp/otom-lingbao/en/guide/strategy-vision/). Sight distances and the 34 brush regions inferred from the APK's interactive grass geometry are approximate. Run `node tests/vision.cjs` for portrait and landscape checks of hidden portraits, scouting and two-finger camera control.
 
 ## Skill aim
 

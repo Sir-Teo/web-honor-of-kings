@@ -980,6 +980,17 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
 #quickSignals img{display:block;width:clamp(32px,8vw,44px);margin:0 auto 3px}
 #quickSignals .over{color:var(--gold);background:#284e71;box-shadow:inset 0 0 0 1px var(--gold)}
 #quickSignals small{grid-column:1/-1;padding:5px;color:var(--gold);font-size:inherit}
+#cameraMode{display:none}
+.desktop:not(.respawning) #cameraMode{
+  display:block;position:absolute;left:clamp(95px,min(18vw,30dvh),220px);
+  top:calc(clamp(31px,4vw,42px) + 3px);width:clamp(36px,4vw,42px);height:30px;
+  background:#0a2742df;color:#d3edff;font:clamp(10px,1vw,12px) HoK;
+  border:1px solid #779ca8;border-radius:0 6px 6px 0
+}
+.desktop #cameraMode[aria-pressed=true]{color:var(--gold);border-color:currentColor}
+@media(orientation:portrait) and (max-width:600px){
+  .desktop:not(.respawning) #cameraMode{top:32px;height:calc(2% + 10px)}
+}
 .desktop #expandMap{font-size:0}
 .desktop #expandMap:after{content:"M";font:16px HoK}
 #signalMap:not([hidden]){

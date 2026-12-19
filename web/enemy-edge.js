@@ -31,7 +31,7 @@ export function edgeSlots(points,w,h,r,blocked){
 export function edgeEnemies(game,hidden,screen,w,h){
   const {player,input}=game
   const points=[]
-  if(!player.hp||input.camera||game.settings.edgeAlerts===false)return points
+  if(!player.hp||input.camera||input.freeCamera||game.settings.edgeAlerts===false)return points
   for(const u of game.heroes){
     if(u.team===player.team||hidden.has(u))continue
     const distance=Math.hypot(u.x-player.x,u.y-player.y)
@@ -43,7 +43,7 @@ export function edgeEnemies(game,hidden,screen,w,h){
   return points.sort((a,b)=>a.distance-b.distance)
 }
 
-const controls='#mini,#expandMap,#quickSignals,#shop,#quick,#score,#pause,#stick,#portraits,#allies,#buffs,#vitals,#keys,#dock button,#moon,#roam,#summon,#portal,#cancelCast,#skillWheel,#announcement,#vote'
+const controls='#mini,#expandMap,#cameraMode,#quickSignals,#shop,#quick,#score,#pause,#stick,#portraits,#allies,#buffs,#vitals,#keys,#dock button,#moon,#roam,#summon,#portal,#cancelCast,#skillWheel,#announcement,#vote'
 
 export function drawEdges(ctx,root,bar,portraits,points,w,h){
   if(!points.length)return
