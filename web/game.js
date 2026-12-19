@@ -5,7 +5,7 @@ import {recoverSwing} from './attack-motion.js'
 import {controlLock} from './control.js'
 import {acoustics,contact,skillContact} from './impact-audio.js'
 import {recordLoss} from './health-loss.js'
-import {secureObjective,escapeFlash,rescueTeam,combatSpell,purifyBot} from './bot-common.js'
+import {secureObjective,reserveSmite,stealSpeed,escapeFlash,rescueTeam,combatSpell,purifyBot} from './bot-common.js'
 import {primedAttack,rotation,inPosition,jungleThreat,observeMovement,leadAim,evadeSpell,evadeProjectile} from './bot-combat.js'
 import {breakStealth,traceTick,tempestBonus,damageTaken,gearHit} from './item-effects.js'
 import {defensiveActiveTick} from './defensive-actives.js'
@@ -1300,6 +1300,7 @@ export class Match{
       if(u.hp<u.max*.17||u.mana<u.maxMana*.06)u.retreat=true
       if(u.hp>u.max*.8&&u.mana>=u.maxMana*.75)u.retreat=false
       if(u.retreat){
+        stealSpeed(this,u)
         const drop=this.dew.find(d=>d.tower.hp&&d.tower.team===u.team&&d.ready<=t&&
           dist(u,d)<12&&dist(d,home(u.team))<=dist(u,home(u.team))+1)
         if(!drop&&safe&&dist(u,home(u.team))>55&&this.toggleRecall(u))return
@@ -1338,7 +1339,7 @@ export class Match{
     }
     const hunt=u.camp
     if(hunt&&!hunt.boss&&u.common==='smite'&&hunt.hp<=smiteThreshold(u,hunt,t)){
-      if(dist(u,hunt)<=commonSkills.smite.radius&&this.useCommon(u,{smiteUnit:hunt}))return
+      if(dist(u,hunt)<=commonSkills.smite.radius&&!reserveSmite(this,u)&&this.useCommon(u,{smiteUnit:hunt}))return
     }
     let holding=false
     // Hold the outer tower until the first wave catches up. Still defend close dives.
@@ -1396,7 +1397,10 @@ export class Match{
         }
       }
       if(d<=attackRange(u,t))this.attack(u,v)
-      else this.walkTo(u,v,dt)
+      else{
+        if(u.hero&&v.hero)stealSpeed(this,u,v)
+        this.walkTo(u,v,dt)
+      }
       return
     }
     const path=lanes[u.lane]

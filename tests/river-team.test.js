@@ -236,3 +236,36 @@ test('a jungler saves Smite for a contested boss then finishes an exposed hero w
   assert.equal(e.hp,0)
   assert.equal(j.kills,1)
 })
+
+test('a bot clearing Spiketail saves Smite for the neighboring Overlord fight',()=>{
+  const {g,b,j}=setup()
+  const camp=g.camps.find(c=>c.buff==='spiketail'&&c.side===0)
+  Object.assign(j,{x:22,y:32,camp,next:Infinity,busy:Infinity})
+  camp.hp=1200
+  b.hp=b.max-10
+  g.bot(j,.03)
+  assert.equal(camp.hp,1200)
+  assert.equal(j.commonReady,0)
+  b.hp=b.max
+  g.bot(j,.03)
+  assert.equal(camp.hp,0)
+  assert.ok(j.commonReady>g.time)
+})
+
+test('a bot holds Smite Aura during an advance rally and releases it when the call expires',async()=>{
+  const {g,b,j,e}=setup()
+  const {secureObjective}=await import('../web/bot-common.js')
+  const {purchase,indexOf}=await import('../web/equipment.js')
+  g.time=230
+  b.hp=0
+  j.gold=1000
+  assert.ok(purchase(j,indexOf(1511)))
+  Object.assign(e,{x:j.x+1,y:j.y,hp:50,revealed:g.time+25})
+  assert.ok(sendSignal(g,'auto',b.spawn))
+  assert.ok(activeCall(g,j)?.spawnAt)
+  assert.equal(secureObjective(g,j),false)
+  assert.equal(e.hp,50)
+  g.time=g.call.until
+  assert.ok(secureObjective(g,j))
+  assert.equal(e.hp,0)
+})

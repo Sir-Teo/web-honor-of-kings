@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match,dist} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
+import {purchase,indexOf} from '../web/equipment.js'
 import {open} from '../web/nav.js'
 
 function fight(common){
@@ -149,5 +150,62 @@ test('Disrupt bots save their cast for an active siege on the closest tower',()=
     d.focus=team?u:enemy
     act()
     assert.ok((team?d.stun:d.fortifiedUntil)>g.time)
+  }
+})
+
+function auraFight(equipped=true){
+  const state=fight('smite'),{g,u,enemy}=state
+  if(equipped){
+    u.gold=1000
+    assert.ok(purchase(u,indexOf(1511)))
+    u.gold=0
+  }
+  Object.assign(u,{heroCombat:g.time,hp:u.max*.14})
+  enemy.hp=enemy.max
+  return state
+}
+
+test('retreating bots steal movement speed from the nearest visible pursuer and keep moving',()=>{
+  const {g,u,enemy,act}=auraFight()
+  const other=g.heroes[6]
+  Object.assign(other,{x:55,y:50,range:6,revealed:100})
+  act()
+  assert.ok(u.retreat)
+  assert.equal(u.smiteSpeed,92)
+  assert.equal(enemy.smiteSlow,92)
+  assert.ok(!other.smiteSlow)
+  assert.ok(dist(u,{x:50,y:50})>0)
+})
+
+test('retreat keeps Smite for hidden, immune, stunned or distant threats and stale fights',()=>{
+  for(const key of ['hidden','immune','stunned','range','stale','base']){
+    const {u,enemy,act}=auraFight(key!=='base')
+    if(key==='hidden')Object.assign(enemy,{hiddenUntil:100,revealed:0})
+    if(key==='immune')enemy.indomitable=100
+    if(key==='stunned')enemy.stun=100
+    if(key==='range')enemy.x=58
+    if(key==='stale')u.heroCombat=85
+    act()
+    assert.equal(u.commonReady,0,key)
+  }
+})
+
+test('Smite Aura slows a wounded chase target outside basic reach after a fight',()=>{
+  const {u,enemy,act}=auraFight()
+  Object.assign(u,{hp:u.max,range:3,busy:95,next:95})
+  Object.assign(enemy,{x:56,hp:enemy.max*.35})
+  act()
+  assert.equal(u.smiteSpeed,92)
+  assert.equal(enemy.smiteSlow,92)
+})
+
+test('healthy targets, basic range and a nearby objective prevent spending Smite Aura on pursuit',()=>{
+  for(const reason of ['healthy','close','objective']){
+    const {g,u,enemy,act}=auraFight()
+    Object.assign(u,{hp:u.max,range:3,busy:95,next:95})
+    Object.assign(enemy,{x:reason==='close'?52:56,hp:enemy.max*(reason==='healthy'?.75:.35)})
+    if(reason==='objective')Object.assign(g.bosses[0],{x:50,y:56,hp:8000})
+    act()
+    assert.equal(u.commonReady,0,reason)
   }
 })

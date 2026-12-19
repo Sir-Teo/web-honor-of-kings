@@ -1,3 +1,4 @@
+import {activeCall} from './signals.js'
 import {canUseCommon,commonSkills,disruptTarget,executeMarker,flashLanding,healTargets,smitePreview,smiteThreshold} from './common.js'
 import {dist,shieldTotal} from './kits.js'
 import {inSight} from './vision.js'
@@ -99,22 +100,50 @@ export function combatSpell(g,u){
   return false
 }
 
+// A rally can start before a creature spawns. Keep the spell for that
+// assignment even if another target enters range on the way to the pit.
+export function reserveSmite(g,u){
+  const order=activeCall(g,u)?.objective
+  if(order?.boss||order?.sideObjective)return true
+  return [...g.bosses,g.sprite,g.falcon].some(b=>b.hp&&dist(u,b)<=14&&
+    !g.concealed(b,u.team)&&(b.aggro||b.hp<b.max||u.camp===b||
+      g.call?.objective===b&&g.call.until>g.time&&u.team===g.player.team))
+}
+
+// Only slow a hero the bot is already pursuing, or the nearest recent
+// threat on retreat. Lethal hits and objective steals are resolved first.
+export function stealSpeed(g,u,chase=null){
+  const t=g.time
+  if(u.common!=='smite'||!u.jungle||u.recall||!canUseCommon(g,u)||!(u.heroCombat>t-2))return false
+  if(chase&&(u.retreat||u.hp<u.max*.4||chase.hp>chase.max*.4))return false
+  const range=commonSkills.smite.radius
+  let target,nearest=Infinity
+  for(const e of chase?[chase]:g.heroes){
+    if(!e.hero||e.team===u.team||!e.hp||e.invulnerable>t||e.indomitable>t||
+      e.smiteSlow>t||e.stun>t||g.concealed(e,u.team))continue
+    const d=dist(u,e)
+    if(d>range||d>=nearest||!chase&&d>e.range+2)continue
+    target=e
+    nearest=d
+  }
+  if(!target||reserveSmite(g,u))return false
+  return g.useCommon(u,{smiteUnit:target})
+}
+
 // A camp order can be cleared by a teammate's call. Check public objectives
 // independently and reserve the spell when a nearby fight is underway.
 export function secureObjective(g,u){
   if(u.recall||!canUseCommon(g,u))return false
   const range=commonSkills.smite.radius
-  let reserve=false
   for(const b of [...g.bosses,g.sprite,g.falcon]){
     if(!b.hp||dist(u,b)>14||g.concealed(b,u.team))continue
     if(dist(u,b)<=range&&b.hp<=smiteThreshold(u,b,g.time)&&g.useCommon(u,{smiteUnit:b}))return true
-    if(b.aggro||b.hp<b.max||u.camp===b||g.call?.objective===b&&g.call.until>g.time&&u.team===g.player.team)reserve=true
   }
-  if(reserve||!u.jungle)return false
+  if(!u.jungle)return false
   for(const enemy of g.heroes){
     if(enemy.team===u.team||!enemy.hp||dist(u,enemy)>range)continue
     const aim={smiteUnit:enemy}
-    if(smitePreview(g,u,aim)?.lethal)return g.useCommon(u,aim)
+    if(smitePreview(g,u,aim)?.lethal)return !reserveSmite(g,u)&&g.useCommon(u,aim)
   }
   return false
 }

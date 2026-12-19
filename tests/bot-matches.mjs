@@ -4,6 +4,7 @@ import {Match} from '../web/game.js'
 import {heroes,matchTeams,swapBotLanes} from '../web/heroes.js'
 import {open} from '../web/nav.js'
 
+const steals={retreat:0,chase:0}
 const stats=[0,1].map(()=>({flash:0,smite:0,heal:0,allyHeals:0}))
 class BotMatch extends Match{
   useCommon(u,aim){
@@ -15,6 +16,11 @@ class BotMatch extends Match{
     if(u.common==='flash'){
       assert.ok(open(u.x,u.y))
       assert.ok(Math.hypot(u.x-x,u.y-y)>=2.5)
+    }
+    const target=aim?.smiteUnit
+    if(u.common==='smite'&&target?.hero&&target.hp>0&&target.smiteSlow>this.time){
+      assert.ok(u.smiteSpeed>this.time)
+      steals[u.retreat?'retreat':'chase']++
     }
     // Healing credit only counts HP actually restored to another hero.
     if(u.common==='heal'&&u.healing>healing)team.allyHeals++
@@ -55,3 +61,5 @@ for(const [team,counts] of stats.entries()){
 }
 
 for(const key of custom)assert.ok(stats.some(team=>team[key]>0),'Unused custom spell '+key)
+
+console.log('Nonlethal Smite Aura slows',steals)
