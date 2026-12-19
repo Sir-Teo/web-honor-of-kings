@@ -1470,6 +1470,22 @@ dialog:has(.teamPicker){width:min(920px,96vw);max-height:97dvh;padding:0;backgro
 .teamBody button:disabled{color:var(--gold);opacity:.8}
 .teamBody button img{width:3.25em;aspect-ratio:1;object-position:center 22%;border:1px solid #87aac3}
 .teamBody small{display:block;margin-top:.15em}
+#botHeroes[hidden]{display:none}
+#botGear p{color:var(--gold);text-align:center;padding:.25em 0}
+#botGear ol{display:grid;grid-template-columns:1fr 1fr;gap:.45em;margin:.35em 0 0;padding:0}
+#botGear li{display:flex;align-items:center;gap:.5em;background:#103056b3;padding:.4em;font-size:.9em}
+#botGear img{width:2.85em;border:1px solid #99bfda73}
+#botGear small{color:var(--gold);font-size:.9em}
+@media(max-height:640px) and (orientation:portrait),(max-height:460px) and (orientation:landscape){
+ #botGear ol{gap:.22em;margin:0}
+ #botGear li{padding:.16em;font-size:.88em}
+ #botGear img{width:2.65em}
+ #botGear small{display:inline;margin-left:.4em}
+}
+@media(max-width:360px){
+ .teamPicker footer{gap:.3em}
+ .teamPicker footer button{padding-inline:.5em}
+}
 .botChoices h3{font-size:1.05em;text-align:center;margin:.1em 0 .65em}
 .botChoices div{display:grid;gap:.45em;grid-template-columns:1fr 1fr}
 .botChoices button{flex-direction:column;text-align:center;padding:.65em .15em;gap:.3em}

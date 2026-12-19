@@ -1,3 +1,4 @@
+import {buildFor,indexOf,items} from './equipment.js'
 import {heroes,art,draftPool,matchTeams,replaceBot,swapBotLanes} from './heroes.js'
 import {selectedSpell,commonSkills,recommended} from './common.js'
 import {positions} from './lanes.js'
@@ -15,10 +16,13 @@ export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell){
       </section>
       <section class="botChoices">
         <section class="botHeading"><h3></h3><select aria-label="Bot common skill" id="botSpell"></select></section>
-        <div></div>
+        <div id="botHeroes"></div>
+        <section id="botGear" aria-live="polite" hidden></section>
       </section>
     </div>
-    <footer><button id="shuffleTeams">Shuffle bots</button><button id="applyTeams" class="gold">Confirm teams</button></footer>
+    <footer><button id="shuffleTeams">Shuffle bots</button>
+      <button id="gearToggle" aria-controls="botGear" aria-expanded="false">Gear</button>
+      <button id="applyTeams" class="gold">Confirm teams</button></footer>
   </section>`
   const $=s=>dialog.querySelector(s)
   const pairs=$('.teamPairs')
@@ -31,6 +35,14 @@ export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell){
       button.onclick=()=>{team=side;lane=name;refresh()}
       pairs.append(button)
     }
+  }
+  const gear=$('#botGear'),toggle=$('#gearToggle')
+  toggle.onclick=()=>{
+    gear.hidden=!gear.hidden
+    $('#botHeroes').hidden=!gear.hidden
+    toggle.setAttribute('aria-expanded',String(!gear.hidden))
+    toggle.textContent=gear.hidden?'Gear':'Heroes'
+    refresh()
   }
   function refresh(){
     const teams=matchTeams(pick,pool)
@@ -74,7 +86,14 @@ export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell){
       spells[selectedHero.id]=select.value
       refresh()
     }
-    const choices=$('.botChoices div')
+    if(!gear.hidden){
+      const plan=buildFor(selectedHero,null,key).map(id=>items[indexOf(id)])
+      const total=plan.reduce((sum,item)=>sum+item.price,0)
+      gear.innerHTML=`<p><b>${selectedHero.name}</b> · ${total} gold</p>
+        <ol>${plan.map(item=>`<li><img alt="" src="${item.icon}"><span>${item.name}<small>${item.price}</small></span></li>`).join('')}</ol>`
+      return
+    }
+    const choices=$('#botHeroes')
     choices.replaceChildren()
     const candidates=new Map(pool.filter(h=>h.lane===lane&&h.id!==pick.id).map(h=>[h.id,h]))
     for(const {id} of heroes){
