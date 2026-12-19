@@ -1551,6 +1551,10 @@
     "key": "8fffec4bfdfdb959",
     "sha256": "ca522ea0f2a1e3a55f905fb8412c9a95462f02c9368ed7dfaead810574f68280"
   },
+  "117-spell3_1.json": {
+    "key": "75e78fab07cfb7b2",
+    "sha256": "f4d56014603fe7c19032ea54cec2384de639b7811fe997a1cf17362e5810c63c"
+  },
   "114.png": {
     "key": "00ff72a2d2d57160",
     "sha256": "8c15bf195ae4029e164c50a3467d1b8bd9baedf335a000c938e52f00ceada0e4"
@@ -2578,6 +2582,14 @@
   "538-idle_rest01.json": {
     "key": "77f3f6b8c519a63f",
     "sha256": "d681baf139ea80e476bf6e7d06d3f2aabfc86bca5bd8ca4a88fcd4d9392d8ec3"
+  },
+  "538-atk_rest.json": {
+    "key": "065646a0948a4bdd",
+    "sha256": "299aa43d9f2db3156e931448808b777410bdd33f4945ba7832b6424ecf58b3b0"
+  },
+  "538-atk_rest01.json": {
+    "key": "81ced09a7366de7e",
+    "sha256": "9555f26c626c273d4ff7736e9acd95984a8331ebc74b5346dff9f2ec2d47d703"
   },
   "538-detail.json": {
     "key": "49ba1dec3bf77b77",

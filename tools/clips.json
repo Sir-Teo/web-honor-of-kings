@@ -107,7 +107,9 @@
     "Spell4_Idle": "8055c833d2b9448e",
     "Spell2_1": "dec1fd034ccaf0d0",
     "Idle_Rest": "9a21f37488745af6",
-    "Idle_Rest01": "77f3f6b8c519a63f"
+    "Idle_Rest01": "77f3f6b8c519a63f",
+    "Atk_Rest": "065646a0948a4bdd",
+    "Atk_Rest01": "81ced09a7366de7e"
   },
   "167": {
     "Run1_Jump1": "520144174083aba8",
@@ -321,7 +323,8 @@
     "Atk3": "ec5d8af0fe8bae8a",
     "Show": "86965dca146ee58a",
     "Spell3_2": "d86daa420a444aad",
-    "Atk4": "8fffec4bfdfdb959"
+    "Atk4": "8fffec4bfdfdb959",
+    "Spell3_1": "75e78fab07cfb7b2"
   },
   "overlord": {
     "Idle": "a33661db912808f0",
