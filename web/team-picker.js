@@ -1,7 +1,38 @@
-import {buildFor,indexOf,items} from './equipment.js'
+import {botUpgrade,buildFor,indexOf,items} from './equipment.js'
 import {heroes,art,draftPool,matchTeams,replaceBot,swapBotLanes} from './heroes.js'
 import {selectedSpell,commonSkills,recommended} from './common.js'
 import {positions} from './lanes.js'
+
+function gearPlan(panel,hero,spell){
+  const plan=buildFor(hero,null,spell).map(id=>items[indexOf(id)])
+  const total=plan.reduce((sum,item)=>sum+item.price,0)
+  panel.innerHTML=`<p><b>${hero.name}</b> · ${total} gold</p>
+    <ol>${plan.map(item=>`<li><button><img alt="" src="${item.icon}"><span>${item.name}<small>${item.price}</small></span></button></li>`).join('')}</ol>`
+  const buttons=[...panel.querySelectorAll('button')]
+  buttons.forEach((button,i)=>button.onclick=()=>{
+    const item=plan[i],upgrade=botUpgrade(hero,spell,item)
+    const parts=item.recipe.map(id=>items[indexOf(id)])
+    const balance=item.price-parts.reduce((sum,part)=>sum+part.price,0)
+    const height=panel.offsetHeight
+    panel.innerHTML=`<section class="botItem" style="height:${height}px">
+      <header><button>‹ Gear</button><b>${item.name}</b></header>
+      <article tabindex="0">
+        <img src="${item.icon}" alt=""><strong>${item.price} gold</strong>
+        <p>${item.note}</p>
+        ${parts.length?`<strong>Recipe · ${balance} gold to combine</strong>
+          ${parts.map(part=>`<section><img src="${part.icon}" alt="">${part.name}<small>${part.price}</small></section>`).join('')}`:''}
+        ${upgrade?`<strong>Bot upgrade from 20:00</strong>
+          <section><img src="${upgrade.icon}" alt="">${upgrade.name}<small>+${upgrade.price-item.price}</small></section>
+          <p>${upgrade.note}</p>`:''}
+      </article></section>`
+    const back=panel.querySelector('button')
+    back.onclick=()=>{
+      gearPlan(panel,hero,spell)
+      panel.querySelectorAll('button')[i].focus({preventScroll:true})
+    }
+    back.focus({preventScroll:true})
+  })
+}
 
 export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell){
   const spells={...botSpells}
@@ -86,13 +117,7 @@ export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell){
       spells[selectedHero.id]=select.value
       refresh()
     }
-    if(!gear.hidden){
-      const plan=buildFor(selectedHero,null,key).map(id=>items[indexOf(id)])
-      const total=plan.reduce((sum,item)=>sum+item.price,0)
-      gear.innerHTML=`<p><b>${selectedHero.name}</b> · ${total} gold</p>
-        <ol>${plan.map(item=>`<li><img alt="" src="${item.icon}"><span>${item.name}<small>${item.price}</small></span></li>`).join('')}</ol>`
-      return
-    }
+    if(!gear.hidden)return gearPlan(gear,selectedHero,key)
     const choices=$('#botHeroes')
     choices.replaceChildren()
     const candidates=new Map(pool.filter(h=>h.lane===lane&&h.id!==pick.id).map(h=>[h.id,h]))

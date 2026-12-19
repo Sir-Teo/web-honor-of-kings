@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {heroes} from '../web/heroes.js'
 import {Match} from '../web/game.js'
-import {items,indexOf,quote,purchase,sell,autoBuy,buildFor,recommend,preorder} from '../web/equipment.js'
+import {items,indexOf,quote,purchase,sell,autoBuy,botUpgrade,buildFor,recommend,preorder} from '../web/equipment.js'
 
 function shopper(h=heroes[0]){
   const p=new Match(h).player
@@ -274,4 +274,33 @@ test('uneven bot income finishes every recipe with exact gold and no stranded co
     assert.equal(u.gold,0,h.name)
     assert.deepEqual(u.bag,plan.map(indexOf),h.name)
   }
+})
+
+test('Team setup shows the exact upgrade and extra gold that bots use after 20 minutes',()=>{
+  let upgrades=new Set()
+  for(const h of heroes)for(const lane of ['Clash Lane','Mid Lane','Jungle','Farm Lane','Roaming']){
+    const hero={...h,lane}
+    for(const common of ['flash','smite']){
+      const u=shopper(hero)
+      u.common=common
+      u.roamClock=1199
+      for(let i=0;i<20;i++)autoBuy(u)
+      const before=u.bag.slice(),gold=u.gold
+      const expected=before.map(i=>botUpgrade(hero,common,items[i]))
+      assert.ok(expected.filter(Boolean).length<=1)
+      u.roamClock=1200
+      autoBuy(u)
+      const slot=expected.findIndex(Boolean)
+      if(slot<0){
+        assert.deepEqual(u.bag,before)
+        assert.equal(u.gold,gold)
+      }else{
+        const upgrade=expected[slot]
+        upgrades.add(upgrade.id)
+        assert.deepEqual(u.bag,before.filter((_,i)=>i!==slot).concat(indexOf(upgrade.id)))
+        assert.equal(gold-u.gold,upgrade.price-items[before[slot]].price)
+      }
+    }
+  }
+  assert.deepEqual(upgrades,new Set([1242,1157,1156,1350,1351]))
 })

@@ -314,6 +314,12 @@ const plans=Object.fromEntries(Object.entries(defaults).map(([role,ids])=>{
   return [role,plan.map(indexOf)]
 }))
 
+export function botUpgrade(hero,common,item){
+  const id=lateUpgrades[rolePlan(hero,common)]
+  const upgrade=id&&items[indexOf(id)]
+  return upgrade?.recipe.includes(item.id)?upgrade:null
+}
+
 export function autoBuy(u){
   const plan=plans[rolePlan(u.hero,u.common)]
   u.buildStep??=0

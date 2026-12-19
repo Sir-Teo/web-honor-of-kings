@@ -1473,12 +1473,13 @@ dialog:has(.teamPicker){width:min(920px,96vw);max-height:97dvh;padding:0;backgro
 #botHeroes[hidden]{display:none}
 #botGear p{color:var(--gold);text-align:center;padding:.25em 0}
 #botGear ol{display:grid;grid-template-columns:1fr 1fr;gap:.45em;margin:.35em 0 0;padding:0}
-#botGear li{display:flex;align-items:center;gap:.5em;background:#103056b3;padding:.4em;font-size:.9em}
+#botGear li{display:flex;min-width:0}
+#botGear li button{width:100%;flex-direction:row;text-align:left;justify-content:flex-start;border:0;display:flex;align-items:center;gap:.5em;background:#103056b3;padding:.4em;font-size:.9em}
 #botGear img{width:2.85em;border:1px solid #99bfda73}
 #botGear small{color:var(--gold);font-size:.9em}
 @media(max-height:640px) and (orientation:portrait),(max-height:460px) and (orientation:landscape){
  #botGear ol{gap:.22em;margin:0}
- #botGear li{padding:.16em;font-size:.88em}
+ #botGear li button{padding:.16em;font-size:.88em}
  #botGear img{width:2.65em}
  #botGear small{display:inline;margin-left:.4em}
 }
@@ -1808,3 +1809,13 @@ dialog:has(.actionPicker){padding:0;width:min(480px,94vw)}
  .gearPair img{max-width:1.65em}
  .attributes.showSkills.showGear{grid-template-rows:auto auto auto minmax(0,1fr)}
 }
+
+#botGear .botItem{display:flex;flex-direction:column;max-height:46dvh}
+#botGear .botItem header{color:var(--gold);text-align:right;padding-bottom:.3em}
+#botGear .botItem button{white-space:nowrap;padding:.35em .65em}
+#botGear .botItem article{overflow:auto;touch-action:pan-y;overscroll-behavior:contain;font-size:.92em;line-height:1.4;padding:.35em .5em;background:#081a30}
+#botGear .botItem p{text-align:left;color:#d8edff;padding:.3em 0 .65em}
+#botGear .botItem strong{color:var(--gold)}
+#botGear .botItem img{width:2.3em;margin-right:.5em;vertical-align:middle}
+#botGear .botItem section{display:flex;align-items:center;margin:.35em 0}
+#botGear .botItem small{margin-left:auto;white-space:nowrap}
