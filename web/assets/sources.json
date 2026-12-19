@@ -3239,6 +3239,38 @@
     "key": "f7b391f94547cfd4",
     "sha256": "822608831a32a38454f7a7d74c6e44cf5cc1e2a00944fdccb9029cabb1a373bd"
   },
+  "luban/rails/Mesh": {
+    "key": "4425b1b71661a832",
+    "sha256": "361ad1572b50ba4c0e575368c1d62b1d4d7379d42aff6c716e1b997407b08825"
+  },
+  "luban/rails/Material": {
+    "key": "8dcc5fe7ffd6bd7d",
+    "sha256": "6cc8a204d8c1ef9a958608c1d689b6ec9852de58d026f9641c3042890a155b92"
+  },
+  "luban/rails/Texture2D": {
+    "key": "6c98d4bbbef05d20",
+    "sha256": "13b3bc7638b46df0fe3acdadc7ac6ac685276d875f01d09d8417937d37b087a0"
+  },
+  "luban/rails/prefab": {
+    "key": "2fde60f69d3a4b11",
+    "sha256": "ba298dfd979f9340a746d21918a027f8c81b1796218fe70ce34467155e8c48d9"
+  },
+  "luban/muzzle/Mesh": {
+    "key": "d05af5b1427a0e6b",
+    "sha256": "6587b9b7ed0078adf46278b53307811f08560179d8f63eb0025f4a54f79ff574"
+  },
+  "luban/muzzle/Material": {
+    "key": "b1cb3d96c301f370",
+    "sha256": "f36472c3d7106638eb6c1cf2e989889e2da1c67938e28fdc1a243e439676ffd6"
+  },
+  "luban/muzzle/Texture2D": {
+    "key": "3dddef7fcf5e49fa",
+    "sha256": "e34f43d72b8d04973b1d6e998c74696cf083dcc2ae09f99165bf9859f723c775"
+  },
+  "luban/muzzle/prefab": {
+    "key": "2fde60f69d3a4b11",
+    "sha256": "ba298dfd979f9340a746d21918a027f8c81b1796218fe70ce34467155e8c48d9"
+  },
   "luban/grenade/Mesh": {
     "key": "d79c943ba50f55b2",
     "sha256": "595711ccd3ad0b81c6539ab42d412b6d3152ee585f3f62c4c511be83d640b7fa"

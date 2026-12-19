@@ -1,10 +1,12 @@
-"""Luban No.7's grenade, Shark Cannon effects and Air Support shell from the LOD3 spell prefabs."""
+"""Luban No.7's Suppressive Fire warning, grenade, Shark Cannon effects and Air Support shell from the LOD3 spell prefabs."""
 from effect_mesh import effect_mesh
 from export import source,out,json,Image,texture2ddecoder,texture
 
 def export_luban():
     models={}
     for kind,prefab,mesh,material,tex in [
+        ('rails','2fde60f69d3a4b11','4425b1b71661a832','8dcc5fe7ffd6bd7d','6c98d4bbbef05d20'),
+        ('muzzle','2fde60f69d3a4b11','d05af5b1427a0e6b','b1cb3d96c301f370','3dddef7fcf5e49fa'),
         ('grenade','9fa26c9fed1b9ba2','d79c943ba50f55b2','55b38f9027374a46','3a4ee2ff28918c00'),
         ('jet','4a187f2a984759b5','43cb2d893198a27d','11c018b8e3c86911','96e7518a845a68c7'),
         ('ray','4a187f2a984759b5','19658010aba59617','94e394c486309099','2bc74fc419352501'),
