@@ -17,8 +17,9 @@ export function targetMarker(game,lock,impact){
   const aiming=input.precision&&!input.precision.pending
   const strike=player.lastStrike
   const recent=strike&&strike.until>time&&strike.life===strike.target.life?strike.target:null
+  const hover=input.attackMode==='hero'&&!input.hover?.hero?null:input.hover
   const target=aiming?input.precision.target:
-    impact||lock||input.order?.target||input.focus||recent||input.hover
+    impact||lock||input.order?.target||input.focus||recent||hover
   if(!target?.hp||target.returning||target.team===player.team)return
   const marker={target,mode:aiming||impact||lock?'precise':'normal',style:targetStyle(target)}
   // Auxiliary attacks and attack-move can engage a different unit while

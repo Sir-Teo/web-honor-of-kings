@@ -272,7 +272,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     g.input.hover=null
     held.clear();attackPointers.clear();g.input.camera=mapOwner=pendingAttack=mouseAim=null
     g.input.bufferedAttack=null
-    g.input.attack=false;g.input.move={x:0,y:0}
+    setAttackMode(null)
+    g.input.move={x:0,y:0}
     resetStick()
   }
   function layout(useMouse){
@@ -742,6 +743,17 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const hotkeys='qerg'
   const recall=$('#recall'),basic=$('#attack')
   const attackButtons={basic,minion:$('#lastHit'),tower:$('#attackTower')}
+  function setAttackMode(mode){
+    const previous=g.input.attackMode
+    if(previous===mode)return
+    const button=key=>key==='hero'?basic:attackButtons[key]
+    button(previous)?.classList.remove('held')
+    button(mode)?.classList.add('held')
+    basic.dataset.key=mode==='hero'?'Heroes':'Space'
+    basic.setAttribute('aria-label',mode==='hero'?'Attack heroes only':'Attack')
+    g.input.attackMode=mode
+    g.input.attack=!!mode
+  }
   const auxiliary=[$('#lastHit'),$('#attackTower')]
   const controls=[
     ...skills.map((button,i)=>[button,'skill',i]),
@@ -819,8 +831,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const labels=new Map([[basic,'Space'],[$('#shop'),'B'],[$('#score'),'Tab'],[shadow,'T']])
   for(const [button,key] of labels)if(button)button.dataset.key=key
   syncButtons()
-  const attackHint='Hold left click or Space to attack · Shift-click to lock'
+  const attackHint='Hold left click or Space to attack · Shift + Space for heroes only · Shift-click to lock'
   basic.title=attackHint
+  basic.setAttribute('aria-keyshortcuts','Space Shift+Space')
   let shownForm=0
   const spearIcons=pick.id===538?spearForms.map((form,i)=>{
     if(!form)return null
@@ -899,14 +912,20 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(k==='escape'){if(aimOwner!=null)stopAim();else options();return}
     if(['w','a','s','d'].includes(k)){endSteering();layout(true)}
     held.add(k)
-    if(k===' ')pendingAttack='basic'
+    if(k===' '){
+      showDesktop()
+      // Keep the chosen filter until Space is released, even when Shift
+      // comes up first or the press ends between simulation ticks.
+      if(e.shiftKey)held.add('heroAttack')
+      pendingAttack=e.shiftKey?'hero':'basic'
+    }
     if(settings.advanced&&(k==='z'||k==='c'))pendingAttack=k==='z'?'minion':'tower'
     if(['1','2','3'].includes(k))g.upgrade(p,Number(k)-1)
     if(!summonPanel.hidden&&['4','5','6'].includes(k))laneButtons[Number(k)-4].click()
     if(k==='l'&&settings.portraits)portraits.cycle()
     if(k==='x'){
       endSteering()
-      for(const key of [' ','z','c'])held.delete(key)
+      for(const key of [' ','heroAttack','z','c'])held.delete(key)
       attackPointers.clear();pendingAttack=null
       precision.clear();g.stopAttacks();stopAim()
     }
@@ -945,6 +964,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const k=actionKey(e,settings)
     allies.release(k)
     held.delete(k)
+    if(k===' ')held.delete('heroAttack')
     if(paused||aimOwner!==k)return
     const i=hotkeys.indexOf(k),aim=cursor()
     releaseSkill(i,aim)
@@ -1038,13 +1058,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     for(const choice of attackPointers.values())if(choice!=='basic')mode=choice
     if(pendingAttack&&pendingAttack!=='basic')mode=pendingAttack
     const precisionHeld=precision.update()
+    if(!mode&&held.has('heroAttack'))mode='hero'
     if(!mode&&(precisionHeld||attackPointers.size||held.has(' ')||pendingAttack))mode='basic'
-    if(mode!==g.input.attackMode){
-      attackButtons[g.input.attackMode]?.classList.remove('held')
-      attackButtons[mode]?.classList.add('held')
-      g.input.attackMode=mode
-    }
-    g.input.attack=!!mode
+    setAttackMode(mode)
     g.input.aiming=aimOwner!=null
     while(acc>=1/30){
       g.input.attackPressed=!!pendingAttack&&pendingAttack===mode

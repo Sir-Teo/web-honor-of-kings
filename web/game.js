@@ -464,18 +464,21 @@ export class Match{
   attackTarget(r=attackRange(this.player,this.time),automatic=false){
     const u=this.player,{hover,attackMode}=this.input
     if(!automatic&&(attackMode==='tower'||attackMode==='minion'))return this.auxiliaryTarget(attackMode,r)
-    const locked=this.lockedTarget()
+    const heroesOnly=!automatic&&attackMode==='hero'
+    const locked=heroesOnly?this.lockedHero():this.lockedTarget()
     if(locked){
       // Selecting a camp is not an attack command. Retaliate only once
       // the monster is fighting this hero, as with attack-move.
       if(automatic&&locked.buff&&locked.aggro!==u)return null
       return dist(u,locked)<=r?locked:null
     }
-    return !automatic&&hover&&dist(u,hover)<=r&&this.canFocus(hover)?hover:this.target(u,r,automatic)
+    if(!automatic&&hover&&(!heroesOnly||hover.hero)&&dist(u,hover)<=r&&this.canFocus(hover))return hover
+    return this.target(u,r,automatic,heroesOnly)
   }
-  target(u,r,automatic=false){
+  target(u,r,automatic=false,heroesOnly=false){
     let best=null,cost=Infinity
     for(const v of this.enemies(u,r)){
+      if(heroesOnly&&!v.hero)continue
       if(automatic&&v.buff&&v.aggro!==u)continue
       if(this.concealed(v,u.team))continue
       if(buildings(v)&&this.locked(v))continue

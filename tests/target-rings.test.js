@@ -22,6 +22,14 @@ test('a tap keeps its marker briefly after release and stop clears it immediatel
   assert.equal(targetMarker(g),undefined)
 })
 
+test('holding hero attack never paints a minion hover as a valid target',()=>{
+  const g=new Match(heroes[0])
+  const creep=g.add(1,'minion',g.player,500,10,2)
+  Object.assign(g.input,{attackMode:'hero',hover:creep})
+  assert.equal(targetMarker(g),undefined)
+  g.input.hover=g.heroes[5]
+  assert.equal(targetMarker(g).target,g.heroes[5])
+})
 test('a precision drag supersedes a lock and never falls through to a different target',()=>{
   const g=new Match(heroes[0]),v=g.heroes[5],tower=g.defenses.find(d=>d.team&&d.tier===3)
   g.input.hover=v

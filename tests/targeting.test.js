@@ -31,6 +31,42 @@ test('dedicated attacks restrict hover and never fall back to heroes',()=>{
   monster.returning=true
   assert.equal(g.attackTarget(),null)
 })
+test('hero attacks ignore a tower lock and minion hover without clearing either',()=>{
+  const {g,enemy,tower,small}=setup()
+  g.settings.target='near'
+  assert.ok(g.lockTarget(tower))
+  Object.assign(g.input,{attackMode:'hero',hover:small})
+  assert.equal(g.attackTarget(),enemy)
+  assert.equal(g.lockedTarget(),tower)
+  assert.equal(g.attackTarget(4,true),tower)
+  enemy.hp=0
+  assert.equal(g.attackTarget(),null)
+  g.input.attackMode='basic'
+  assert.equal(g.attackTarget(),tower)
+  g.lockTarget(null)
+  assert.equal(g.attackTarget(),small)
+})
+test('hero attacks use the active priority, cursor and hero lock in order',()=>{
+  const {g,p,enemy,tower}=setup(),other=g.heroes[6]
+  Object.assign(other,{x:p.x+.5,y:p.y,max:5000,hp:500})
+  Object.assign(enemy,{max:1000,hp:300})
+  Object.assign(g.input,{attackMode:'hero',hover:tower})
+  g.settings.target='absolute'
+  assert.equal(g.attackTarget(),enemy)
+  g.settings.target='weak'
+  assert.equal(g.attackTarget(),other)
+  g.input.hover=enemy
+  assert.equal(g.attackTarget(),enemy)
+  assert.ok(g.lockHero(other))
+  assert.equal(g.attackTarget(),other)
+  other.x+=7
+  assert.equal(g.attackTarget(),null)
+  assert.equal(g.attackTarget(10),other)
+  other.hiddenUntil=10
+  assert.equal(g.attackTarget(),enemy)
+  enemy.hiddenUntil=10
+  assert.equal(g.attackTarget(),null)
+})
 test('structures become valid in lane order',()=>{
   const {g,p,tower}=setup()
   g.input.attackMode='tower'
