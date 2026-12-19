@@ -4697,6 +4697,64 @@
     "key": "fea1051e2c53941f",
     "sha256": "3344af646868a6aedd2f711736d9dbef4bdd29b74e2e1d91c6d32458d77e1028"
   },
+  "wuyan/warning-ally/prefab": {
+    "key": "ce80373a1ca25cb0",
+    "sha256": "384511fe6762e32a774940cfd2f88bb76d75776d5899a442db1d5f4a19f7f4c6"
+  },
+  "wuyan/warning-ally/controller": {
+    "key": "d3c859af218efdbc",
+    "sha256": "3da2c19e00b42e261d5a4b525982a77e998dce5285d680daa3da1867ba883475"
+  },
+  "wuyan/warning-ally/clip": {
+    "key": "17fe50aae5e2c33d",
+    "sha256": "c087a80ec8900471fd85fea55d0b0f9dd87c0ef7c101d26d00cd8dc9233baa31"
+  },
+  "wuyan/warning-ally/rim": {
+    "key": "5368de5d21c1ec91",
+    "sha256": "e6514d1c74d040045ccfa9b4266c375194f7ac40d18c515a038eabb3e8da278c"
+  },
+  "wuyan/warning-ally/texture": {
+    "key": "ccac973d9ebde5bb",
+    "sha256": "ec2c156e3d035486eb9017ffa173b402e49eff1105d3e7344eccf423eea7a4f7"
+  },
+  "wuyan/warning-ally/fill": {
+    "key": "f8a9465aeaaf12f7",
+    "sha256": "34802a3052bb98a5a480aff0b9ba99e7ebf280fe087aec9790cf8e306457a73f"
+  },
+  "wuyan-ally.png": {
+    "key": "f966ae7f0bd4a70d",
+    "sha256": "5b48b4e591728a62096ee5f7aa29b927e9f84c7e7f3fff12496079d776e056a8",
+    "match": "visual"
+  },
+  "wuyan/warning-enemy/prefab": {
+    "key": "3e0157e66ccf0efd",
+    "sha256": "cc1c7549408cd37c193ee8ae1a8c88f9b73207183381e0d0019580d58cced780"
+  },
+  "wuyan/warning-enemy/controller": {
+    "key": "7fe084b2cd837929",
+    "sha256": "8d3cc89455938b2b6dd8235e3a9abe80ebe4f25ed7ef190f0bd21bab8c7b97e7"
+  },
+  "wuyan/warning-enemy/clip": {
+    "key": "e2f6810bb071fdab",
+    "sha256": "48af1e8e3b46d0eae742cb61ee39aa0bdd27b9216110c300c13ed71f1ed53346"
+  },
+  "wuyan/warning-enemy/rim": {
+    "key": "0e0967b79cb09299",
+    "sha256": "5f056366a0f9ee8f54c5d38d21a3cebd5125feb6010a04bd4d982056ea8bb644"
+  },
+  "wuyan/warning-enemy/texture": {
+    "key": "5d766e0f6fbd8432",
+    "sha256": "f9fd9ec0a871e074a0e67baf40b4ef725dceff501ad9e0567131695735ef7439"
+  },
+  "wuyan/warning-enemy/fill": {
+    "key": "db8c5d80a9371ce6",
+    "sha256": "1a95c3936604ee4c96368a57846fc9bb4d7da3086b31a4baaf9094367ef9352b"
+  },
+  "wuyan-enemy.png": {
+    "key": "a66777eaf4451704",
+    "sha256": "cb62da4f0835fc53c170a02335b1471df0521ea8510350f584c6e7effaaefeb5",
+    "match": "visual"
+  },
   "lu-bu/arena/Mesh": {
     "key": "3770f332058557db",
     "sha256": "4ca68bb94d1ccde7aa881afc4fdd86dd4222cec88717099b3f529136e779f592"

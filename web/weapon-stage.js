@@ -3,6 +3,8 @@ import {echoPools,ascent,landing} from './echo-effects.js'
 import {cannonPools,cannonFlight,cannonImpact} from './shark-cannon.js'
 import {judgment,judgmentPools} from './garuda-effects.js'
 import {wuyanPools,spinLayers} from './wuyan-effects.js'
+import {warningLayers} from './wuyan-warning.js'
+import {shockAndAwe} from './wuyan.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {slamPools} from './lian-po-effects.js'
@@ -130,10 +132,9 @@ function spear(place,slot,t,remaining,recast){
 }
 
 function hammer(place,slot,t){
-  const age=t-(slot===1?21/30:0),spin=slot===2
+  const age=t-(slot===1?shockAndAwe.delay:0),spin=slot===2
   if(age<0){
-    place('warning',0,.08,.82,8.6,.85,-1.32)
-    place('rim',0,.09,.82,12,.54,-1.32)
+    warningLayers((key,y,size,opacity)=>place(key,0,.04+y*.34,.82,size*.34,opacity,-1.32),false,t)
     place('impact',0,.08,.82,2.3,.62+age*.55,-1.32)
     return
   }

@@ -995,7 +995,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     if(slam)slam(screen,s,aspect)
     spear?.(game,screen,s,aspect)
     if(hammer){
-      for(const u of game.heroes)if((u.quake||u.hurricane)&&!hidden.has(u))hammer.hero(u,t,screen,s,aspect,ring,!!drawHammer,reduced.matches)
+      for(const u of game.heroes){
+        if(u.quake&&inSight(game,u.quake.center,player.team))
+          hammer.warning(u.quake,u.team!==player.team,t,screen,s,aspect,ring,!!drawHammer)
+        if(u.hurricane&&!hidden.has(u))hammer.hero(u,t,screen,s,aspect,ring,!!drawHammer,reduced.matches)
+      }
       for(const f of game.fx)if(f.kind==='hammer'&&!(f.mech&&drawMech)&&inSight(game,f.p,player.team))hammer.smash(f,t,screen,s,aspect)
     }
     for(const f of game.fx){

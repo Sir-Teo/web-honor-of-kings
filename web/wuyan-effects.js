@@ -1,15 +1,21 @@
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
+import {warningClips} from './assets/wuyan-warning.js'
+import {warningLayers} from './wuyan-warning.js'
 
 export async function wuyanPools(scene){
   const loader=new T.TextureLoader()
-  const [data,trail,charge,impact,glow]=await Promise.all([
+  const [data,trail,charge,glow,ally,enemy]=await Promise.all([
     fetch('assets/wuyan.json').then(r=>r.json()),
-    ...['arthur-trail','arthur-charge','hammer-impact','ember'].map(k=>loader.loadAsync('assets/'+k+'.png'))
+    ...['arthur-trail','arthur-charge','ember'].map(k=>loader.loadAsync('assets/'+k+'.png')),
+    ...[warningClips.ally,warningClips.enemy].map(clip=>loader.loadAsync('assets/'+clip.file))
   ])
-  const pools={}
-  for(const [key,map] of Object.entries({dash:charge,rim:impact,warning:trail,shock:trail,ground:glow,sweep:trail,head:charge})){
+  const pools={
+    rim:effectPool(scene,data.rim,ally),
+    enemyRim:effectPool(scene,{...data.rim,name:data.rim.name+'_E'},enemy)
+  }
+  for(const [key,map] of Object.entries({dash:charge,warning:trail,shock:trail,ground:glow,sweep:trail,head:charge})){
     pools[key]=effectPool(scene,data[key],map,{blending:T.AdditiveBlending})
   }
   return pools
@@ -29,20 +35,19 @@ export async function wuyanEffects(scene,game){
     mesh.position.set(p.x,y,p.y)
     mesh.rotation.set(pitch,yaw,0,'YXZ')
     mesh.scale.setScalar(size)
+    return mesh
   }
   return (hidden,visible,reduced)=>{
     const t=game.time
     for(const u of game.heroes){
-      if(u.hero.id!==117||!u.hp||hidden.has(u)||!visible(u))continue
+      if(u.hero.id!==117||!u.hp)continue
       const {hammerDash:dash,quake,hurricane:spin}=u
+      if(quake&&visible(quake.center)&&inSight(game,quake.center,game.player.team))
+        warningLayers(place.bind(null,quake.center),u.team!==game.player.team,t-quake.start)
+      if(hidden.has(u)||!visible(u))continue
       if(dash){
         const k=Math.min(1,3*(dash.end-t)/dash.duration)
         place(u,'dash',1.1,26,k,Math.atan2(dash.dir.x,dash.dir.y)+Math.PI,0)
-      }
-      if(quake){
-        const a=(t-quake.start)/(quake.end-quake.start)
-        place(quake.center,'warning',.13,25,.5+.5*a)
-        place(quake.center,'rim',.15,35,.3+.5*a)
       }
       if(spin){
         const phase=Math.atan2(spin.face.x,spin.face.y)+(reduced?0:(t-spin.start)*5*Math.PI)

@@ -1,4 +1,6 @@
 import {shockAndAwe,hurricaneHammer} from './wuyan.js'
+import {warningClips} from './assets/wuyan-warning.js'
+import {warningFrame,warningExtent} from './wuyan-warning.js'
 
 // Both textures are ETC2 streams from the APK. The rock sheet holds four fragments.
 export function hammerEffects(ctx){
@@ -21,14 +23,34 @@ export function hammerEffects(ctx){
     ctx.drawImage(rocks,(i%2)*64,(i>>1&1)*64,64,64,-r,-r,r*2,r*2)
     ctx.restore()
   }
-  function hero(u,t,screen,s,aspect,ring,layered,reduced){
-    if(u.quake){
-      const [x,y]=screen(u.quake.center)
-      const a=(t-u.quake.start)/shockAndAwe.delay
-      ring(x,y,shockAndAwe.width*s,'#ffa75cab',1.5)
-      ring(x,y,shockAndAwe.inner*s,'#ffdb92cb',1.5)
-      glow(x,y,shockAndAwe.inner*s,aspect,layered?.18:.45+.55*a)
+  const rims={}
+  function warning(quake,enemy,t,screen,s,aspect,ring,layered){
+    const [x,y]=screen(quake.center)
+    const {rim,fill}=warningFrame(enemy,t-quake.start)
+    if(!layered){
+      const side=enemy?'enemy':'ally'
+      if(!rims[side]){
+        rims[side]=new Image()
+        rims[side].src='assets/'+warningClips[side].file
+      }
+      const image=rims[side],r=warningExtent*s
+      if(image.naturalWidth){
+        ctx.save()
+        ctx.translate(x,y)
+        ctx.scale(1,aspect)
+        ctx.globalAlpha=rim
+        for(const sign of [1,-1,1,-1]){
+          ctx.scale(sign,-sign)
+          ctx.drawImage(image,0,0,r,r)
+        }
+        ctx.restore()
+      }
     }
+    ring(x,y,shockAndAwe.width*s,enemy?'#ff675ddd':'#ffa75cab',1.5)
+    ring(x,y,shockAndAwe.inner*s,enemy?'#ff8273ee':'#ffdb92cb',1.5)
+    glow(x,y,shockAndAwe.inner*s,aspect,fill*(layered?.18:.65))
+  }
+  function hero(u,t,screen,s,aspect,ring,layered,reduced){
     const spin=u.hurricane
     if(!spin)return
     const [x,y]=screen(u)
@@ -56,5 +78,5 @@ export function hammerEffects(ctx){
     }
     ctx.restore()
   }
-  return {hero,smash}
+  return {hero,warning,smash}
 }

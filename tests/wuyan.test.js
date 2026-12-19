@@ -6,6 +6,8 @@ import {heroes} from '../web/heroes.js'
 import {spinSpeed} from '../web/wuyan.js'
 import {shape,areaLanding} from '../web/aim.js'
 import {skillDetails} from '../web/skill-details.js'
+import {warningClips} from '../web/assets/wuyan-warning.js'
+import {warningFrame} from '../web/wuyan-warning.js'
 
 function scene(){
   const g=new Match(heroes.find(h=>h.id===117)),u=g.player,e=g.heroes[5]
@@ -166,4 +168,24 @@ test('Wuyan has seven drawable meshes with complete APK references',()=>{
       assert.match(sources['wuyan/'+key+'/'+type].sha256,/^[a-f0-9]{64}$/)
     }
   }
+})
+
+test('the two warning controllers use their own 60 fps tint and fade curves',()=>{
+  const sources=JSON.parse(readFileSync('web/assets/sources.json'))
+  for(const [side,key] of [['ally','17fe50aae5e2c33d'],['enemy','e2f6810bb071fdab']]){
+    const clip=warningClips[side]
+    assert.equal(sources['wuyan/warning-'+side+'/clip'].key,key)
+    assert.equal(sources[clip.file].match,'visual')
+    assert.equal(clip.rate,60)
+    for(const layer of [clip.rim,clip.fill]){
+      assert.equal(layer.opacity.length,52)
+      assert.equal(layer.opacity.at(-1),0)
+    }
+    const frame=t=>warningFrame(side==='enemy',t)
+    assert.deepEqual(frame(1),{rim:0,fill:0})
+    const mid=frame(40.5/60)
+    assert.ok(Math.abs(mid.rim-(clip.rim.opacity[40]+clip.rim.opacity[41])/2)<1e-8)
+  }
+  assert.deepEqual(warningFrame(false,.2),{rim:.91804,fill:1})
+  assert.deepEqual(warningFrame(true,.2),{rim:.528,fill:.172})
 })
