@@ -34,6 +34,7 @@ async function main(){
       assert.match(await page.textContent('[data-pit=falcon]'),/Fire FalconAlive/)
       assert.equal(await card.count(),1)
       assert.match(await card.textContent(),hasTouch?/Lower riverTempest DragonAlive/:/Upper riverTempest DragonAlive/)
+      assert.equal(await card.locator('small img').getAttribute('src'),'assets/map-storm.png')
       await press('#resume')
       await page.evaluate(()=>{
         const g=window.game
@@ -46,7 +47,8 @@ async function main(){
       await page.waitForSelector('#buffs .stormUntil')
       await press('#score')
       await press('[data-panel="2"]')
-      assert.match(await card.textContent(),/Spawns in/)
+      assert.match(await card.textContent(),/Either pitTempest DragonSpawns in/)
+      assert.equal(await card.locator('small img').getAttribute('src'),'assets/map-storm-down.png')
       assert.match(await page.textContent('.timeline'),/Tempest Dragon/)
       assert.match(await page.textContent('.river-clock'),/Storm Awakening/)
       assert.deepEqual(errors,[])

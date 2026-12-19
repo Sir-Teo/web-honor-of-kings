@@ -212,7 +212,7 @@ export function riverReport(g){
     const reward=storm?'Team shields, lightning and tower disruption':b.buff==='tyrant'?'Reign · Chain lightning':(upcoming?.dark??b.dark)?'Two waves + Shadow Vanguard summon':'Two waves of Vanguards'
     const state=b.hp?'Alive':!storm&&!upcoming?'Unavailable':'Spawns in '+remaining(upcoming?.at??b.deadUntil)
     const icon=upcoming?.icon??(b.buff+(b.dark?'-dark':''))
-    return card(b,index,pit,name,state,reward,'map-'+icon)
+    return card(b,index,pit,name,state,reward,'map-'+icon+(b.hp?'':'-down'))
   }).join('')
   const portalState=portal.channel?'Channeling':portal.ready>=Math.min(sprite.deadUntil,600)?'Spent':portal.ready>g.time?'Ready in '+remaining(portal.ready):'Portal open'
   const clash=g.time<600?card(sprite,'sprite','Clash Lane',sprite.wild.name,

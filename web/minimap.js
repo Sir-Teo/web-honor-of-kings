@@ -86,7 +86,8 @@ export function minimap(ctx,ground,game,portraits){
   }
   const icons={}
   const pairs=['tower1','tower2','tower3','base','rocket','track','troop','cannon','siege','super','ring','hp']
-  const sprites=['overlord','overlord-dark','tyrant','tyrant-dark','storm','recall','supply','danger','arrow',
+  const bosses=['overlord','overlord-dark','tyrant','tyrant-dark','storm']
+  const sprites=[...bosses,...bosses.map(name=>name+'-down'),'golem','wild','recall','supply','danger','arrow',
     'vanguard','shadow','tempest','portal','ring-green','ring-yellow',
     ...pairs.flatMap(key=>[key+'-blue',key+'-red'])]
   for(const key of sprites){
@@ -131,9 +132,7 @@ export function minimap(ctx,ground,game,portraits){
     const label=seconds<100?String(seconds):Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
     ctx.save()
     if(icon?.naturalWidth){
-      ctx.globalAlpha=.62
       ctx.drawImage(icon,x-12,y-12,24,24)
-      ctx.globalAlpha=1
     }
     ctx.textAlign='center'
     ctx.textBaseline='middle'
@@ -199,8 +198,13 @@ export function minimap(ctx,ground,game,portraits){
       ctx.beginPath();ctx.arc(b.x*scale,b.y*scale,7,0,7);ctx.stroke()
     }else{
       const pit=nextPit(game,b)
-      if(pit)countdown(b.spawn,pit.seconds,pit.seconds<=rallyWindow?'#ffed96':'#ffffff',icons[pit.icon])
+      if(pit)countdown(b.spawn,pit.seconds,pit.seconds<=rallyWindow?'#ffed96':'#ffffff',icons[pit.icon+'-down'])
     }
+    // The next pit is unknown until spawn. Anchor the shared clock
+    // to the edge of the map, away from both rally targets.
+    const storm=game.storm,seconds=Math.ceil(storm.deadUntil-game.time)
+    if(!storm.hp&&seconds>0&&(game.time>=1200||seconds<=30))
+      countdown({x:50,y:14/scale},seconds,'#8cffff',icons['storm-down'])
   }
   function defense(u,x,y){
     const allied=u.team===player.team,base=u.kind==='base'
@@ -272,6 +276,19 @@ export function minimap(ctx,ground,game,portraits){
     if(u.boss)return
     const x=u.x*scale,y=u.y*scale,side=u.team===player.team?'blue':'red'
     if(u.hero)return hero(u,x,y,side,color)
+    if(u.kind==='golem'&&icons.golem.naturalWidth){
+      ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2)
+      ctx.fillStyle='#07182c';ctx.fill()
+      ctx.lineWidth=2;ctx.strokeStyle=color;ctx.stroke()
+      ctx.drawImage(icons.golem,x-6,y-6,12,12)
+      return
+    }
+    if(u.kind==='wild'&&!u.sideObjective&&icons.wild.naturalWidth){
+      const r=u.wild.small?2.5:4
+      // Only the central 12 pixels of the 36-pixel sprite are opaque.
+      ctx.drawImage(icons.wild,12,12,12,12,x-r,y-r,2*r,2*r)
+      return
+    }
     if(u.kind==='minion'&&troop(u,x,y,side))return
     if((u.kind==='base'||u.kind==='tower')&&defense(u,x,y))return
     ctx.beginPath();ctx.arc(x,y,u.kind==='minion'?2:4,0,7);ctx.fillStyle=color;ctx.fill()

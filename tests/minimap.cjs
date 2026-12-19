@@ -73,6 +73,8 @@ async function run(){
       await p.waitForFunction(()=>document.querySelector('#mini').width===480)
       await p.waitForFunction(()=>clocks.filter(t=>t==='2:55').length===2)
       await p.waitForFunction(keys=>keys.every(k=>sprites.includes(k)),[...friendly,...foe])
+      await p.waitForFunction(()=>sprites.includes('overlord-down')&&sprites.includes('tyrant-down'))
+      assert.ok(!(await drawn()).includes('overlord'))
       // Quarter-health enemy at map center. Sample the top right and
       // bottom left at radius 11.5 on the double-resolution signal map.
       const [lit,empty]=await p.evaluate(()=>{
@@ -106,6 +108,31 @@ async function run(){
       else await p.mouse.click(px,py)
       await p.waitForFunction(()=>game.call?.spawnAt===240)
       assert.equal(await p.evaluate(()=>game.call.label),'Assemble · Overlord in 11s')
+      await p.evaluate(()=>{
+        game.time=590
+        for(const b of game.bosses)b.deadUntil=610
+      })
+      await p.waitForFunction(()=>sprites.includes('overlord-dark-down')&&sprites.includes('tyrant-dark-down'))
+      await p.evaluate(()=>{
+        game.time=1170
+        for(const b of game.bosses)Object.assign(b,{hp:b.max,dark:true})
+      })
+      await p.waitForFunction(()=>sprites.includes('storm-down')&&clocks.includes('30')&&
+        sprites.includes('overlord-dark')&&sprites.includes('tyrant-dark'))
+      await p.evaluate(()=>{
+        const g=game
+        g.time=1250
+        g.bosses=[g.storm]
+        g.storm.deadUntil=g.time+25
+        const golem=g.camps[0],wild=g.camps.find(u=>u.kind==='wild')
+        for(const u of [golem,wild])Object.assign(u,{x:50,y:50,hp:u.max})
+      })
+      await p.waitForFunction(()=>sprites.includes('storm-down')&&clocks.includes('25'))
+      assert.ok(!(await drawn()).some(k=>k==='wild'||k==='golem'))
+      await p.evaluate(()=>game.scout(game.player,{x:50,y:50},2,1))
+      await p.waitForFunction(()=>sprites.includes('wild')&&sprites.includes('golem'))
+      await p.evaluate(()=>game.time+=2)
+      await p.waitForFunction(()=>!sprites.includes('wild')&&!sprites.includes('golem'))
       assert.deepEqual(errors,[])
       console.log(width,height,'Wave markers, health rings, towers, supply and vision OK')
       await p.close()
