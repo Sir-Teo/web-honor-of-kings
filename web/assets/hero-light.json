@@ -18,5 +18,25 @@
     "intensity": 16.0,
     "metalness": 1.0,
     "gloss": 1.0
+  },
+  "110": {
+    "glow": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "intensity": 0.0,
+    "metalness": 1.0,
+    "gloss": 1.0
+  },
+  "110-wings": {
+    "glow": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "intensity": 0.0,
+    "metalness": 1.0,
+    "gloss": 1.0
   }
 }

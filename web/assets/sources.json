@@ -14943,5 +14943,41 @@
     "sha256": "43cabd2ec953fcd32faec0f1b135874cb3ff475bcdf66de8aa32fc19bfa9eb5a",
     "texture": "53700_Difanluo_BianShen_M_Lod",
     "match": "visual"
+  },
+  "110-light/material": {
+    "key": "773465f4c586a405",
+    "sha256": "f78e695399eeb35ea1aee2f823004aeb6627f0f19b4c71f7e30cfd5465957981"
+  },
+  "110-light/_MainTex": {
+    "key": "2693013f743cacb3",
+    "sha256": "7c42c2400f984ac7d3638e844c9ea64ad01d9f8f520613b303bdc875b4a081f9"
+  },
+  "110-light/_LightTex": {
+    "key": "cfc2c94d7ddd7865",
+    "sha256": "af6a99277055804345fc4f1f3fbef1df61cf2cc8f9d756876af8c8bd3686ab47"
+  },
+  "110-light.png": {
+    "key": "f5f6135987f4458b",
+    "sha256": "8ddd01e4239e2834de870752f3f4c7793cc56fbffc27ac4ed34cf3c8014377aa",
+    "texture": "11000_Garuda_Body_Mask_Mid",
+    "match": "visual"
+  },
+  "110-wings-light/material": {
+    "key": "8a7bd46cd86c57ec",
+    "sha256": "94177c68a7d38a673f3e34d5483da5f05bfafee15c83c3660419b648ec25ecb9"
+  },
+  "110-wings-light/_MainTex": {
+    "key": "c07dbdf412c5826e",
+    "sha256": "13a1067feb320617bf5dad93c52f0545ea2a7a7161fafd37f387244c8ca777fa"
+  },
+  "110-wings-light/_LightTex": {
+    "key": "2ef896ebbc90cd93",
+    "sha256": "86195ab51288dc20d21ae7d643e96c96d9966e43a2e4e873cdd4c4ff91a35048"
+  },
+  "110-wings-light.png": {
+    "key": "f43bfdf6e6aa9e59",
+    "sha256": "fe3069fbb314d0e27530ad1e45fd72c7b22b1c1e03fd7c4b60dab07111edcf97",
+    "texture": "11000_Garuda_Wing_Mask_Mid",
+    "match": "visual"
   }
 }

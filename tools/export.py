@@ -186,13 +186,15 @@ def mesh(name,key,hero,detail=False,*,golem_effect=False):
         (out/file).write_text(json.dumps(clip,separators=(',',':'),allow_nan=False))
     (out/name).write_text(json.dumps(dict(nodes=nodes,parts=parts),separators=(',',':')))
 
-def export_devara_lighting():
-    # _LightTex is separate from the diffuse on both Mid materials. Check
+def export_hero_lighting():
+    # _LightTex is separate from the diffuse on these materials. Check
     # the Unity path IDs before using the visually matched ETC2 streams.
     settings = {}
-    for form, mat, meta, base, pixels in [
-        ('537', '4e5d39705c9b1dcc', '565344d044b1b81c', 'edcde97d9fd78e05', 'de0dff724c14a932'),
-        ('legacy', 'f4ee53456640f4fb', 'ac0a61447e0a6a0d', '9732a3ace5623d13', '909f0ec342be241b'),
+    for form, mat, meta, base, pixels, size in [
+        ('537', '4e5d39705c9b1dcc', '565344d044b1b81c', 'edcde97d9fd78e05', 'de0dff724c14a932', 1024),
+        ('legacy', 'f4ee53456640f4fb', 'ac0a61447e0a6a0d', '9732a3ace5623d13', '909f0ec342be241b', 1024),
+        ('110', '773465f4c586a405', 'cfc2c94d7ddd7865', '2693013f743cacb3', 'f5f6135987f4458b', 512),
+        ('110-wings', '8a7bd46cd86c57ec', '2ef896ebbc90cd93', 'c07dbdf412c5826e', 'f43bfdf6e6aa9e59', 512),
     ]:
         key = form+'-light'
         obj, = UnityPy.load(source(key+'/material',mat)).objects
@@ -202,14 +204,20 @@ def export_devara_lighting():
             tex, = UnityPy.load(source(key+'/'+slot,asset)).objects
             assert tex.path_id == refs[slot].m_Texture.m_PathID
             info = tex.read()
-            assert (info.m_Width,info.m_Height,info.m_TextureFormat)==(1024,1024,45)
-        texture(key+'.png',pixels,1024,1024)
+            fmt = 47 if form=='110' and slot=='_MainTex' else 45
+            assert (info.m_Width,info.m_Height,info.m_TextureFormat)==(size,size,fmt)
+        texture(key+'.png',pixels,size,size)
         sources[key+'.png'].update(texture=info.m_Name,match='visual')
         floats = dict(props.m_Floats)
         color = dict(props.m_Colors)['_GlowColor']
         settings[form] = dict(glow=[color.r,color.g,color.b],intensity=floats['_GlowIntension'],
                               metalness=floats['_Metalness'],gloss=floats['_Glossiness'])
-    (out/'devara-light.json').write_text(json.dumps(settings,indent=2)+'\n')
+    (out/'hero-light.json').write_text(json.dumps(settings,indent=2)+'\n')
+
+def export_garuda_body(diffuse):
+    file='110-body.png'
+    data=texture2ddecoder.decode_etc2a8(source(file,diffuse),512,512)
+    Image.frombytes('RGBA',(512,512),data,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
 
 def export_heroes():
     for name,key in [('EN','096a0625fb6317fb'),('EN_Bold','449866bb5672ec1d'),('EN_Art','8a9aa58698bb48f4')]:
@@ -256,14 +264,12 @@ def export_heroes():
         else:
             texture(f'{hero}.png',portrait,180,280)
         if hero==110:
-            file='110-body.png'
-            data=texture2ddecoder.decode_etc2a8(source(file,diffuse),512,512)
-            Image.frombytes('RGBA',(512,512),data,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).convert('RGB').save(out/file)
+            export_garuda_body(diffuse)
             texture('110-wings.png','2189cd2d53f88bdf',512,512)
         elif hero==537:
             texture('537-body.png',diffuse,1024,1024)
             texture('legacy-body.png','922caac280aa5c63',1024,1024)
-            export_devara_lighting()
+            export_hero_lighting()
             mesh('legacy.json','c8b2bf081a90e6ea','legacy')
         else:
             texture(f'{hero}-body.png',diffuse,256,256)

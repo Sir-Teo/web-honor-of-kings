@@ -59,7 +59,7 @@ export function raster(mesh,points,frame,depth,stride,heights){
   const repeat=map?.wrapS===RepeatWrapping
   const uv=geometry.attributes.uv?.array,indices=geometry.index.array
   const preview=!!frame.matrix
-  const fx=preview&&material.transparent
+  const fx=preview&&material.transparent||mesh.fabric
   const additive=fx&&material.blending===AdditiveBlending
   const tint=preview&&material.color
   const red=tint?Math.sqrt(tint.r):1,green=tint?Math.sqrt(tint.g):1,blue=tint?Math.sqrt(tint.b):1
@@ -118,7 +118,7 @@ export function raster(mesh,points,frame,depth,stride,heights){
         const d=dst*4
         let R=(map?rgba[src]:255)*red,G=(map?rgba[src+1]:255)*green,B=(map?rgba[src+2]:255)*blue
         if(fx){
-          let alpha=material.opacity*(map?rgba[src+3]/255:1)
+          let alpha=(preview?material.opacity:1)*(map?rgba[src+3]/255:1)
           if(map&&material.alphaMap===map)alpha*=rgba[src+1]/255
           else if(wind){
             // Lu Bu's wind shader uses the second texture's alpha, with

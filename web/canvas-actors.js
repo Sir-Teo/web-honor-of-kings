@@ -9,6 +9,7 @@ export function canvasActors(quality){
   const drawn=new Set()
   function pose(body,frame){
     const parts=[]
+    let fabric
     let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity
     body.updateMatrixWorld(true)
     body.traverseVisible(mesh=>{
@@ -27,7 +28,8 @@ export function canvasActors(quality){
         left=Math.min(left,points[i]);right=Math.max(right,points[i])
         top=Math.min(top,points[i+1]);bottom=Math.max(bottom,points[i+1])
       }
-      parts.push([mesh,points,heights])
+      if(mesh.fabric)fabric=[mesh,points]
+      else parts.push([mesh,points,heights])
     })
     if(!parts.length||!Number.isFinite(left+top+right+bottom))return false
     const scale=Math.min(low?18:30,(size-2)/Math.max(right-left,bottom-top))
@@ -36,7 +38,9 @@ export function canvasActors(quality){
     Object.assign(frame,{width,height,left:left-1/scale,top:top-1/scale,scale})
     depth.fill(-Infinity,0,size*height)
     frame.image.data.fill(0,0,4*size*height)
+    // Blend loose fabric over the solid body, testing against its depth.
     for(const [mesh,points,heights] of parts)raster(mesh,points,frame,depth,size,heights)
+    if(fabric)raster(fabric[0],fabric[1],frame,depth,size)
     frame.context.putImageData(frame.image,0,0,0,0,width,height)
     return true
   }

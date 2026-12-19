@@ -13,32 +13,41 @@ function cached(key,load){
   }))
   return cache.get(key)
 }
-async function devaraLight(form){
+async function heroLight(form){
   const [values,map]=await Promise.all([
-    cached('devara-light',()=>fetch('./assets/devara-light.json').then(r=>r.json())),
+    cached('hero-light',()=>fetch('./assets/hero-light.json').then(r=>r.json())),
     cached(form+'-light',()=>new T.TextureLoader().loadAsync('./assets/'+form+'-light.png'))
   ])
   return {...values[form],map}
 }
 
-function attachLight(body,light){
+function attachLight(body,light,wings=false){
   if(!light)return
   const glow=new T.Color().fromArray(light.glow).convertSRGBToLinear().multiplyScalar(light.intensity)
   let first=true
   body.traverse(part=>{
-    if(!part.isSkinnedMesh)return
+    if(!part.isSkinnedMesh||wings!==(part===body.openWing||part===body.foldedWing))return
     part.material.heroLight={...light,glow}
-    // The three Legacy skins share one map, just like their diffuse.
+    // Several skins share one map, just like their diffuse.
     if(first)part.material.addEventListener('dispose',()=>light.map.dispose())
     first=false
   })
 }
 
 export async function loadBody(id,detail=false,lit=detail) {
+  if(id===110&&lit){
+    const [make,armor,wings]=await Promise.all([
+      bodyFactory(id),heroLight('110').catch(()=>null),heroLight('110-wings').catch(()=>null)
+    ])
+    const body=make()
+    attachLight(body,armor)
+    attachLight(body,wings,true)
+    return body
+  }
   if(id===537){
     const [base,transformed,normal,legacy]=await Promise.all([
       loadBody('537',detail),loadBody('legacy'),
-      lit&&devaraLight('537').catch(()=>null),lit&&devaraLight('legacy').catch(()=>null)
+      lit&&heroLight('537').catch(()=>null),lit&&heroLight('legacy').catch(()=>null)
     ])
     attachLight(base,normal)
     attachLight(transformed,legacy)
@@ -115,6 +124,13 @@ export function instantiate(nodes,parts,map,suit,wings){
     const material=part.defeat?defeatMaterial(part):part.stormEffect?stormMaterial(group,g,part):
       new T.MeshBasicMaterial({map:part.texture||(wing?wings:armored?suit:map),side:T.DoubleSide})
     const mesh=new T.SkinnedMesh(g,material)
+    if(wings&&part.name.includes('_Body02_')){
+      // Garuda's loose fabric has its own UV island and a feathered edge.
+      mesh.fabric=true
+      material.transparent=true
+      material.depthWrite=false
+      material.alphaTest=.05
+    }
     if(part.defeat){
       mesh.name=part.name
       mesh.visible=false
@@ -240,7 +256,7 @@ export function fadeBody(model,opacity){
   model.children.forEach(part=>{
     if(!part.isSkinnedMesh||part.stormEffect||part.defeatLayer)return
     const m=part.material
-    if(m.transparent!==(opacity<1)){
+    if(!part.fabric&&m.transparent!==(opacity<1)){
       m.transparent=opacity<1
       m.depthWrite=!m.transparent
       m.needsUpdate=true

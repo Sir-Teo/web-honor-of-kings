@@ -51,6 +51,14 @@ async function run(){
         await touch('touchEnd',skill)
       }
       await p.waitForFunction(()=>window.actor?.last==='Idle')
+      const skins=await p.evaluate(()=>{
+        const texture=m=>m.material.heroLight?.map.image.src.split('/').pop()
+        const cloth=actor.children.find(m=>m.fabric)
+        const body=actor.children.find(m=>m.isSkinnedMesh&&m!==actor.openWing&&m!==actor.foldedWing&&!m.fabric)
+        return [texture(body),texture(cloth),texture(actor.foldedWing),texture(actor.openWing),
+          cloth.material.transparent,cloth.material.depthWrite,actor.foldedWing.visible]
+      })
+      assert.deepEqual(skins,['110-light.png','110-light.png','110-wings-light.png','110-wings-light.png',true,false,true])
       if(hasTouch){
         stick.x+=20
         await touch('touchStart',stick)
