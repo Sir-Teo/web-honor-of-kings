@@ -22,6 +22,12 @@ async function run(){
       await press('.settings .gold')
       await press('#play')
       await p.evaluate(async()=>{
+        const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage
+        window.danger=[]
+        proto.drawImage=function(image,...args){
+          if(image.src?.includes('/danger-'))danger.push([game.time,image.src.split('/').pop(),args[2]])
+          return draw.call(this,image,...args)
+        }
         const {Match}=await import('./game.js')
         Match.prototype.tick=function(){window.game=this}
       })
@@ -33,7 +39,7 @@ async function run(){
         assert.equal(await p.evaluate(()=>models.get(monster).visible?models.get(monster).last:null),expected)
         if(label&&process.env.CAPTURE)await p.screenshot({path:'.work/monster-'+label+width+'.jpg'})
       }
-      for(const [id,at,exit] of [['azure',30,'Dead'],['crimson',50,'Dead'],['lizard',70,'Dead'],['overlord',240,'Dead'],['tyrant',240,'Leave']]){
+      for(const [id,at,exit] of [['azure',30,'Dead'],['crimson',50,'Dead'],['lizard',70,'Dead'],['overlord',240,'Dead'],['tyrant',260,'Leave']]){
         await p.evaluate(([id,at])=>{
           window.monster=game.units.find(u=>u.buff===id)
           monster.deadUntil=at
@@ -61,13 +67,54 @@ async function run(){
           await p.evaluate(()=>monster.stun=34)
           await check(33,'Stun')
         }
+        if(id==='overlord'||id==='tyrant'){
+          await p.evaluate(async()=>{
+            monster.aggro=game.player
+            monster.slam=game.time
+            const {riverTick}=await import('./river.js')
+            window.advancePit=()=>riverTick(game,monster,0)
+            advancePit()
+          })
+          await check(at+.6,'Spell1',id+'-warning')
+          const rims=await p.evaluate(()=>danger.filter(([t,name])=>t===game.time&&name==='danger-rim.png').slice(-2))
+          assert.equal(rims.length,2)
+          assert.ok(Math.abs(rims[0][2]/rims[1][2]-2)<.001)
+          await p.evaluate(()=>{game.time=monster.impact.at;advancePit()})
+          await check(at+1.15,'Spell1',id+'-hit')
+          assert.ok(await p.evaluate(()=>danger.some(([t,name])=>t===game.time&&name==='danger-hit.png')))
+          await check(at+1.55,'Spell1')
+          assert.ok(await p.evaluate(()=>danger.every(([t])=>t!==game.time)))
+        }
         await p.evaluate(at=>{game.time=at+5;game.hurt(game.player,monster,1e6)},at)
         await check(at+6,exit,id+'-exit')
         assert.equal(await p.evaluate(()=>game.canFocus(monster)),false)
         await check(at+12,null)
       }
+      await p.evaluate(async()=>{
+        const {riverPhase,riverTick}=await import('./river.js')
+        game.time=1200
+        riverPhase(game)
+        window.monster=game.storm
+        riverTick(game,monster,0)
+        game.input.camera={...monster.spawn}
+        Object.assign(game.player,monster.spawn,{x:monster.x-4,hp:game.player.max})
+      })
+      await check(1202,'Born')
+      for(const [time,action] of [[1204,'Spell2'],[1216,'Spell1']]){
+        await p.evaluate(time=>{
+          game.time=time
+          monster.aggro=game.player
+          monster.slam=time
+          advancePit()
+        },time)
+        await check(time+.5,action,'storm-'+action)
+        assert.ok(await p.evaluate(()=>danger.some(([t,name])=>t===game.time&&name==='danger-zone.png')))
+        await p.evaluate(()=>{game.time=monster.impact.at;advancePit()})
+        await check(time+1.05,action)
+        assert.ok(await p.evaluate(()=>danger.some(([t,name])=>t===game.time&&name==='danger-hit.png')))
+      }
       assert.deepEqual(errors,[])
-      console.log(width,height,'Golem and both river pits passed animation, targeting and removal checks')
+      console.log(width,height,'Camps and river bosses passed animation, targeting and slam checks')
       await p.close()
     }
   }finally{await browser.close()}

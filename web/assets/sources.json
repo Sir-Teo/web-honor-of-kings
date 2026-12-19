@@ -3763,6 +3763,16 @@
     "key": "90aca3b8423780c7",
     "sha256": "0523caf6fac7c4075b76c9031dd94a3e51f93b4a59f66070e1b1d7ccae6c535e"
   },
+  "danger-zone.png": {
+    "key": "2dc4621adf13d516",
+    "sha256": "e59294f0fd20977cd141b7506cf20eb9b6274d699ea2a92a905d17cb16203abf",
+    "rect": [
+      34,
+      34,
+      222,
+      222
+    ]
+  },
   "aim-zone.png": {
     "key": "c82bcb3c9ae2d2b3",
     "sha256": "f3ce5b321856af211385dfb5a2d33003b7f81c062e259cf628e578c20be623c9",
@@ -3802,6 +3812,14 @@
       218,
       222
     ]
+  },
+  "danger-rim.png": {
+    "key": "716a986003ebd6c3",
+    "sha256": "bb3747816a05894f5b3745a9e6ee1d03ea3203bbf469a1f20cfde8252e95d813"
+  },
+  "danger-hit.png": {
+    "key": "e70844dd5549eb2b",
+    "sha256": "afe85fa65cd5ec16e36b1705674a89c9fd0727a6b2ffae38b4f3774a8df4e413"
   },
   "110-card.png": {
     "key": "7d5f0dee8f1a71c3",

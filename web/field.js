@@ -89,6 +89,11 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     const img=new Image();img.src=art(hero);portraits[hero.id]=img
   }
   const drawAim=indicators()
+  const [dangerZone,dangerRim,dangerHit]=['zone','rim','hit'].map(name=>{
+    const image=new Image()
+    image.src='assets/danger-'+name+'.png'
+    return image
+  })
   const pulse=new Image(),note=new Image(),healBadge=new Image()
   if(active.some(h=>h.id===184)){
     pulse.src='assets/heal-pulse.png'
@@ -608,6 +613,31 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
           petal(x+Math.cos(angle)*r,y+Math.sin(angle)*r*aspect,k,.6*s,angle*4)
         }
       }
+    }
+    for(const boss of game.bosses){
+      const zone=boss.impact
+      if(!boss.hp||!zone||t>=zone.at+.3||!inSight(game,zone,player.team))continue
+      const [x,y]=screen(zone),r=zone.radius*s
+      const progress=Math.min(1,(t-boss.spellAt)/(zone.at-boss.spellAt))
+      ctx.save()
+      if(!dangerZone.naturalWidth||!dangerRim.naturalWidth||!dangerHit.naturalWidth){
+        ring(x,y,r,'#ff4848',3)
+        ring(x,y,r*progress,'#ff9999',2)
+      }else{
+        ctx.translate(x,y)
+        ctx.scale(1,aspect)
+        // The fixed rim marks the whole hitbox even on the first frame.
+        ctx.globalAlpha=zone.hit?1-(t-zone.at)/.3:1
+        ctx.drawImage(dangerZone,-r,-r,2*r,2*r)
+        ctx.drawImage(dangerRim,-r,-r,2*r,2*r)
+        const pulse=r*progress
+        if(zone.hit)ctx.drawImage(dangerHit,-1.34*r,-1.34*r,2.68*r,2.68*r)
+        else if(pulse>0){
+          ctx.drawImage(dangerZone,-pulse,-pulse,2*pulse,2*pulse)
+          ctx.drawImage(dangerRim,-pulse,-pulse,2*pulse,2*pulse)
+        }
+      }
+      ctx.restore()
     }
     for(const f of game.timeFields){
       if(f.shot.u.team===player.team||inSight(game,f,player.team))

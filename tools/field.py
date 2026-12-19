@@ -151,6 +151,8 @@ def export_field():
         pixels=texture2ddecoder.decode_etc2a8(data,w,h)
         Image.frombytes('RGBA',(w,h),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
     for name,key,rect in [
+        # Visually matched danger-zone fill and rim from the ETC2 streams.
+        ('danger-zone','2dc4621adf13d516',(34,34,222,222)),
         ('aim-zone','c82bcb3c9ae2d2b3',(0,0,256,256)),
         ('aim-line','d6981151c4c87831',(52,0,204,256)),
         ('aim-arrow','54e3ce1406d514c7',(18,108,217,153)),
@@ -161,6 +163,9 @@ def export_field():
         image=Image.frombytes('RGBA',(256,256),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM)
         image.crop(rect).save(out/file)
         sources[file]['rect']=rect
+    for file,key in [('danger-rim.png','716a986003ebd6c3'),('danger-hit.png','e70844dd5549eb2b')]:
+        pixels=texture2ddecoder.decode_etc2a8(source(file,key),128,128)
+        Image.frombytes('RGBA',(128,128),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
     # 3011000 and 3053700 card portraits, matched to their square icons.
     texture('110-card.png','7d5f0dee8f1a71c3',180,280)
     texture('537-card.png','4a3302d4584aeb4b',180,280)
