@@ -21,7 +21,11 @@ async function run(){
           this.time=265
           const b=this.bosses[0],j=this.heroes.find(u=>!u.team&&u.hero.lane==='Jungle')
           Object.assign(j,{x:b.x+5,y:b.y,camp:b})
-          b.hp=b.max
+          b.hp=b.max-3500
+          this.bosses[1].hp=9000
+          this.sprite.hp=this.sprite.max
+          this.falcon.hp=this.falcon.max
+          this.wave=this.time+21
           organizeRiver(this)
         }
         const draw=CanvasRenderingContext2D.prototype.drawImage
@@ -39,6 +43,21 @@ async function run(){
       await press('#signalMap canvas')
       await p.waitForFunction(()=>document.querySelector('#status span').textContent==='Retreat!')
       assert.equal(await p.evaluate(()=>game.call.type),'retreat')
+      await press('#score')
+      await press('[data-panel="2"]')
+      assert.equal(await p.locator('[data-rally]:disabled').count(),2)
+      await press('#resume')
+      await p.evaluate(()=>game.time+=2)
+      await press('#score')
+      await press('[data-panel="2"]')
+      assert.equal(await p.locator('.pit-health:not(.unseen)').count(),1)
+      assert.equal(await p.locator('.pit-health:not(.unseen)').textContent(),'12,500 HP')
+      assert.equal(await p.locator('.pit-health.unseen').textContent(),'Out of sight')
+      assert.ok(await p.locator('.report').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/rally'+width+'.jpg'})
+      await press('[data-rally="0"]')
+      await p.waitForFunction(()=>game.call?.objective===game.bosses[0]&&!document.querySelector('dialog[open]'))
+      assert.equal(await p.evaluate(()=>game.call.label),'Attack Overlord')
       assert.deepEqual(errors,[])
       console.log(width,height,'Allied objective signal and player override OK')
       await p.close()

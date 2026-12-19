@@ -1,3 +1,5 @@
+import {sendSignal} from './signals.js'
+import {inSight} from './vision.js'
 import {heroReport} from './hero-report.js'
 import {laneBadge} from './lanes.js'
 import {repairing,repairRate} from './structures.js'
@@ -92,13 +94,18 @@ export function waveReport(g){
 
 export function riverReport(g){
   if(g.winner!==null)return ''
-  const remaining=end=>time(Math.ceil(end-g.time))
-  const cards=g.bosses.map(b=>{
+  const remaining=end=>time(Math.max(0,Math.ceil(end-g.time)))
+  const cards=g.bosses.map((b,index)=>{
     const storm=b===g.storm,phase=b.dark?1200:600
     const pit=storm&&!b.hp?'Either pit':(b.spawn.x<50?'Upper river':'Lower river')
     const reward=storm?'Team shields, lightning and tower disruption':b.buff==='tyrant'?'Reign · Chain lightning':b.dark?'Two waves + Shadow Vanguard summon':'Two waves of Vanguards'
     const state=b.hp?'Alive':!storm&&b.deadUntil>=phase?'Unavailable':'Spawns in '+remaining(b.deadUntil)
-    return `<article><small>${pit}</small><strong>${bossName(b)}</strong><b>${state}</b><span>${reward}</span></article>`
+    const seen=b.hp&&inSight(g,b,g.player.team)
+    const icon=b.buff+(b.dark?'-dark':'')
+    const health=seen?`<div class="pit-health"><meter min="0" max="${b.max}" value="${b.hp}" aria-label="${bossName(b)} health"></meter>${Math.ceil(b.hp).toLocaleString('en-US')} HP</div>`:b.hp?'<div class="pit-health unseen">Out of sight</div>':''
+    const wait=g.call?.ready>g.time
+    const rally=b.hp?`<button data-rally="${index}" aria-label="Call attack on ${bossName(b)}" ${wait?'disabled':''}><img src="assets/signal-attack.png" alt="">${wait?'Signal cooling down':'Call attack'}</button>`:''
+    return `<article><small><img src="assets/map-${icon}.png" alt="">${pit}</small><strong>${bossName(b)}</strong><b>${state}</b>${health}<span>${reward}</span>${rally}</article>`
   }).join('')
   const {sprite,falcon,portal}=g
   const portalState=portal.channel?'Channeling':portal.ready>g.time?'Ready in '+remaining(portal.ready):'Portal open'
@@ -135,7 +142,16 @@ export function scoreboard(dialog,g,actions){
     tabs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
     report.scrollTop=0
     if(i===3){report.innerHTML=combatReport(g,time);return}
-    if(i===2){report.innerHTML=riverReport(g)+waveReport(g)+structureReport(g)+timeline(g);return}
+    if(i===2){
+      report.innerHTML=riverReport(g)+waveReport(g)+structureReport(g)+timeline(g)
+      for(const button of report.querySelectorAll('[data-rally]')){
+        button.onclick=()=>{
+          const boss=g.bosses[button.dataset.rally]
+          if(boss?.hp&&sendSignal(g,'auto',boss))actions.resume()
+        }
+      }
+      return
+    }
     const withLead=done&&g.trend?.length>1
     const options=(withLead?[...metrics,['Lead']]:metrics).map(([name],j)=>`<button data-stat="${j}">${name}</button>`).join('')
     report.innerHTML=(i===1?`<div class="metric-tabs">${options}</div>`:'')+'<div class="boards"></div>'

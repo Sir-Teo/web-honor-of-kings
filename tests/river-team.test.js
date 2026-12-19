@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {organizeRiver,riverOrder,riverTarget,riverPing} from '../web/river-team.js'
-import {sendSignal} from '../web/signals.js'
+import {activeCall,sendSignal} from '../web/signals.js'
 
 function setup(){
   const g=new Match(heroes[0]),p=g.player,b=g.bosses[0]
@@ -180,4 +180,19 @@ test('a jungler can steal a visible contested boss between orders but cannot byp
   assert.equal(b.impact,null)
   assert.equal(g.vanguards[j.team],2)
   assert.ok(j.commonReady>g.time)
+})
+
+test('boss calls include nearby Smite and expire when the pit changes phase',()=>{
+  const {g,b,j,a,c}=setup()
+  j.x=b.x+12
+  a.x=b.x+5
+  c.x=b.x+6
+  assert.ok(sendSignal(g,'auto',b))
+  assert.ok(g.call.responders.has(j)&&g.call.responders.has(a))
+  g.time+=1
+  j.commonReady=g.time+20
+  assert.ok(sendSignal(g,'auto',b))
+  assert.ok(!g.call.responders.has(j)&&g.call.responders.has(c))
+  b.life++
+  assert.equal(activeCall(g,a),null)
 })

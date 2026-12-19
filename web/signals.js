@@ -43,11 +43,14 @@ export function sendSignal(g,type,point){
       return false
     }
     call.objective=objective
+    call.life=objective.life
     call.label=(defend?'Defend ':'Attack ')+objectiveName(objective)
   }
   const allies=g.heroes.filter(u=>u!==g.player&&u.team===g.player.team&&u.hp&&!u.recall&&
     dist(u,call)<=(fallback?16:34))
-  allies.sort((a,b)=>dist(a,call)-dist(b,call))
+  // Let a nearby Smite carrier help secure the pit, even with two laners closer.
+  const cost=u=>dist(u,call)-(objective?.boss&&u.common==='smite'&&u.commonReady<=call.until?10:0)
+  allies.sort((a,b)=>cost(a)-cost(b))
   call.responders=new Map(allies.slice(0,fallback?4:2).map(u=>[u,u.life]))
   g.call=call
   g.notice(call.label||command[1]+'!')
@@ -56,7 +59,7 @@ export function sendSignal(g,type,point){
 
 export function liveCall(g){
   const c=g.call
-  return !!c&&g.time<c.until&&(!c.objective||c.objective.hp>0)
+  return !!c&&g.time<c.until&&(!c.objective||c.objective.hp>0&&c.objective.life===c.life)
 }
 
 export function activeCall(g,u){
