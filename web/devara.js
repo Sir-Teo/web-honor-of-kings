@@ -47,8 +47,11 @@ export function advanceThunderAttack(g,u){
   const dx=(v.x-u.x)/(d||1),dy=(v.y-u.y)/(d||1)
   const [,,forward,side,height]=hand
   const start={x:u.x+dx*forward+dy*side,y:u.y+dy*forward-dx*side}
-  if(!melee)g.effect('bolt',start,v,'#9ffaff',.32).height=height
-  if(enhanced||melee)g.effect('fist',start,v,'#9ffaff',.22,enhanced?2.3:1.45)
+  if(!melee){
+    const wrist=enhanced?{x:v.x-2*dx,y:v.y-2*dy}:v
+    g.effect('bolt',start,wrist,'#9ffaff',enhanced?.22:.32).height=height
+  }
+  if(enhanced||melee)g.effect('fist',start,v,'#9ffaff',.22,enhanced?3:1.85)
   if(unit(v)&&(legacy||melee))resolve(u,legacy?2:1)
   if(enhanced){
     u.thunderHit=0;u.range=u.hero.range

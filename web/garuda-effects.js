@@ -56,7 +56,9 @@ export async function garudaEffects(scene,game){
     for(const p of game.feathers){
       if(t<p.release||!visible(p)||!inSight(game,p,team))continue
       const yaw=Math.atan2(p.v.x,p.v.y)
-      place(p.x,1.5,p.y,0,yaw,p.seen?1.2:.72,p.seen?1.55:1.06)
+      const f=p.left/11,side=(p.side||0)*f
+      const height=p.height?1.2+(p.height-1.2)*f:1.5
+      place(p.x+side*p.v.y,height,p.y-side*p.v.x,p.height?.08:0,yaw,p.seen?1.2:.72,p.seen?1.55:1.06)
     }
     for(const f of game.fx){
       if(f.kind!=='formation'||!visible(f.p)||!inSight(game,f.p,team))continue

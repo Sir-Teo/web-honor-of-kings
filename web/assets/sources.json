@@ -2431,6 +2431,38 @@
     "key": "854bfb6877550c97",
     "sha256": "c3c35dbf963d86da2b505c97c017eef3da937c857f2ae4dd49630885db0bafe2"
   },
+  "divine/fist/Mesh": {
+    "key": "b25175f820a10ef1",
+    "sha256": "932d2516c6f672c8490c390b203d8f354f709873fa4191cb640b91e4937ddc5f"
+  },
+  "divine/fist/Material": {
+    "key": "28eeba06fafe4ff4",
+    "sha256": "5a5760308b3a5764bc34c5f56995d3294a72ddde648d9c09c095c0ca84d3c7d8"
+  },
+  "divine/fist/Texture2D": {
+    "key": "2a29ac27f8e7d27f",
+    "sha256": "960d75b7e016e7f4c4ac6c962c086155e498093fd14bee8b857b498f367392fa"
+  },
+  "divine/fist/prefab": {
+    "key": "6391514f519d9204",
+    "sha256": "05ba1205f4cdbb88f3f536acc401b41fcafd42ba4c55d8b9818aa169a4bbc245"
+  },
+  "divine/ring/Mesh": {
+    "key": "06d83138148a99af",
+    "sha256": "25815cdfb7e00253979391f6c1f372fc365d23e6280f0422a28bbb4fc24863b2"
+  },
+  "divine/ring/Material": {
+    "key": "1b98bc4be99bc550",
+    "sha256": "b862ef8c45a60b4c13d82df0a4f91bac1691dc52788ad15281dbf66d47de03c6"
+  },
+  "divine/ring/Texture2D": {
+    "key": "006b599992b28bc9",
+    "sha256": "7bf51e1de3bab2d0671beac06a7ed905350719821196352b2764c20c452baad3"
+  },
+  "divine/ring/prefab": {
+    "key": "b04fe881e23355ff",
+    "sha256": "8ddb50945e130444dd56d0d54c8902881c8d969133d7bccd7b44d78986612f90"
+  },
   "overlord-buff/Mesh": {
     "key": "d755ac7aa5249174",
     "sha256": "3015b35d357a1b69525034b6acd4c573a29f2291b97d90dcf95d10964fb94173"
@@ -4302,6 +4334,14 @@
   "shadow-dagger.png": {
     "key": "4e679abddc9ce056",
     "sha256": "fac99c6498db81f65b982bbaccdec4894e3257c6f1989af706e36badb3dd994d"
+  },
+  "divine-fist.png": {
+    "key": "9723bf1be578eab4",
+    "sha256": "2a6ea61dea3df7e0d1a8235ce6c85d304ad7502a239d49271315f9e40eb549cf"
+  },
+  "feather-ring.png": {
+    "key": "a4e11a4bb616e704",
+    "sha256": "6293d8984f19a45de15406f0295120710c98471e3d96d4395df77d10d511b049"
   },
   "melee-hit.png": {
     "key": "b143641ac34d1301",

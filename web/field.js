@@ -1,3 +1,4 @@
+import {divineEffects} from './divine-effects.js'
 import {rangedEffects} from './ranged-effects.js'
 import {rangedHeight} from './ranged.js'
 import {laneShots} from './lane-shots.js'
@@ -81,7 +82,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
   const [map,drawHealth,arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),winter&&tex('frost'),winter&&glowSheet('snow'),combatText()])
-  let renderer,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged
+  let renderer,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const active=game.heroes.map(u=>u.hero)
@@ -153,6 +154,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     const jobs=[
       ...[...waveTypes.flatMap(type=>[type+0,type+1]),'vanguard','tempest'].map(prepareMinions),
       landscape(scene,map),
+      active.some(h=>h.id===110||h.id===537)&&divineEffects(scene,game).then(draw=>drawDivine=draw),
       rangedEffects(scene,game,camera).then(draw=>drawRanged=draw),
       laneShots(scene,game).then(draw=>drawLaneShots=draw),
       tex('luban-glow').then(map=>{
@@ -590,6 +592,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       drawBow?.(visible)
       drawLaneShots?.(visible)
       drawRanged?.(visible,aspect)
+      drawDivine?.(visible)
       drawGaruda?.(hidden,visible)
       drawOverlord(hidden,visible)
       drawFire?.(hidden,visible)
@@ -940,6 +943,8 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       const a=(t-f.start)/f.duration
       const [x,y]=screen(f.p,f.height??1)
       ctx.globalAlpha=1-a
+      if(!drawDivine&&f.kind==='featherRelease')ring(x,y,s*(.5+a),f.color,2)
+      if(!drawDivine&&f.kind==='fist')ring(...screen(f.end,1),s*f.r*(.45+.35*a),f.color,3)
       if(f.kind==='melee'){
         const image=f.critical?meleeCrit:meleeHit
         if(image.naturalWidth){

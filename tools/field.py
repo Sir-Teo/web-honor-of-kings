@@ -1,3 +1,4 @@
+from divine import export_divine
 from ranged import export_ranged
 from lane_shots import export_lane_shots
 from angela import export_flames
@@ -27,6 +28,7 @@ def export_field():
     export_flames()
     export_lane_shots()
     export_ranged()
+    export_divine()
     export_overlord_buff()
     export_feathers()
     # ChooseBranch map and selected, allied and enemy lane markers.
@@ -258,6 +260,9 @@ def export_field():
                           ('ember.png','cbace0ecb93cad78',128),
                           ('blaze.png','6f649bf8ddf19c9b',128),
                           ('shadow-dagger.png','4e679abddc9ce056',256),
+                          # Visually matched effect streams for the fist and release ring.
+                          ('divine-fist.png','9723bf1be578eab4',256),
+                          ('feather-ring.png','a4e11a4bb616e704',128),
                           ('melee-hit.png','b143641ac34d1301',128),
                           ('melee-crit.png','f603b548a405f223',256),
                           ('hammer-rocks.png','f7b0aec9453f1fd2',128),
