@@ -40,7 +40,7 @@ export async function bodyFactory(id,detail=false) {
   return ()=>instantiate(nodes,parts,map,suit,wings)
 }
 
-function instantiate(nodes,parts,map,suit,wings){
+export function instantiate(nodes,parts,map,suit,wings){
   const group = new T.Group()
   const bones={}
   for(const [key,tr] of Object.entries(nodes)) {

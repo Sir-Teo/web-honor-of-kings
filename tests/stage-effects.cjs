@@ -25,6 +25,8 @@ async function main(){
           renderer.render(scene,camera)
           if(model.showSkill){
             const visible=model.children.filter(m=>m.isMesh&&!m.isSkinnedMesh&&m.visible).map(m=>m.name)
+            const arena=model.getObjectByName('1231_LvBu_Mid004')
+            if(arena?.visible)visible.push(arena.name)
             if(model.shields?.visible)visible.push(model.shields.children[0].name)
             if(model.getObjectByName('Burning Sun Arrow')?.visible)visible.push('Burning Sun Arrow')
             const double=model.getObjectByName('Furious Advance double')?.visible
@@ -37,7 +39,9 @@ async function main(){
               model.traverseVisible(m=>{
                 if(!m.visible||!m.isSkinnedMesh)return
                 for(let i=0;i<m.geometry.attributes.position.count;i++){
-                  m.getVertexPosition(i,point).applyMatrix4(m.matrixWorld).project(camera)
+                  m.getVertexPosition(i,point)
+                  if(m.parent===arena&&point.y<0)continue
+                  point.applyMatrix4(m.matrixWorld).project(camera)
                   xs.push(point.x);ys.push(point.y)
                 }
               })

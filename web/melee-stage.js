@@ -97,7 +97,7 @@ export async function meleeStage(body,id,place){
         return
       }
       const k=fade(age,89/30-landing)
-      place('arena',0,-1.8*(1-k),0,.75,k)
+      place('arena',0,0,0,.45,1,0,-.34).pose(age,89/30-landing)
       place('rim',0,.12,0,5.8,k,-Math.PI/2,age)
       if(age<.55)place('impact',0,.23,0,1.42,1-age/.55,-Math.PI/2,age*5)
       else place('swing',0,1,0,2.7,fade(age-.55,.52),-1.4,age*7)

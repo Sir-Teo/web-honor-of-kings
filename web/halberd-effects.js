@@ -1,3 +1,5 @@
+import {arenaPool} from './halberd-arena.js'
+import {motion} from './models.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
@@ -5,13 +7,13 @@ import {landing} from './lu-bu.js'
 
 export async function halberdPools(scene){
   const loader=new T.TextureLoader()
-  const [data,arena,trail,glow,soul]=await Promise.all([
-    fetch('assets/lu-bu.json').then(r=>r.json()),
+  const [data,clip,arena,trail,glow,soul]=await Promise.all([
+    fetch('assets/lu-bu.json').then(r=>r.json()),motion('halberds','rise'),
     ...['halberds','arthur-trail','ember','soul-blast'].map(k=>loader.loadAsync('assets/'+k+'.png'))
   ])
-  const pools={}
-  for(const [name,map] of Object.entries({arena,rim:trail,warning:trail,impact:glow,blade:trail,slash:glow,soul,shield:soul,swing:trail})){
-    pools[name]=effectPool(scene,data[name],map,name==='arena'?{}:{blending:T.AdditiveBlending})
+  const pools={arena:arenaPool(scene,data.arena,arena,clip)}
+  for(const [name,map] of Object.entries({rim:trail,warning:trail,impact:glow,blade:trail,slash:glow,soul,shield:soul,swing:trail})){
+    pools[name]=effectPool(scene,data[name],map,{blending:T.AdditiveBlending})
   }
   return pools
 }
@@ -25,7 +27,7 @@ export async function halberdEffects(scene,game){
     mesh.scale.setScalar(size)
     return mesh
   }
-  return (hidden,visible,models)=>{
+  return (hidden,visible,models,reduced)=>{
     const t=game.time,seen=p=>visible(p)&&inSight(game,p,game.player.team)
     for(const u of game.heroes){
       if(u.hero.id!==123||!u.hp)continue
@@ -40,8 +42,10 @@ export async function halberdEffects(scene,game){
       if(!u.arena||!seen(u.arena.center))continue
       const p=u.arena.center,left=u.arena.until-t,age=6-left
       const rise=Math.min(1,age*5,left*3)
-      // Halberd bases sit about 3.6 mesh units from the arena center.
-      place('arena',p,-3.7*(1-rise),0,6/3.6,Math.min(1,rise*2))
+      // The prefab root already scales the ring to the six-unit combat radius.
+      const arena=pools.arena.take()
+      arena.position.set(p.x,0,p.y)
+      arena.pose(age,6,reduced)
       place('rim',p,.18,age*.45,13.4,.78*rise)
       if(age<.55){
         const a=age/.55

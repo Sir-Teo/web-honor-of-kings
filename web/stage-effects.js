@@ -78,7 +78,7 @@ export async function stageEffects(body,id){
     const m=pools[name].take(opacity)
     // On the transparent menu canvas the dark background of additive
     // textures would otherwise cover the lobby behind the hero.
-    if(m.material.blending===T.AdditiveBlending)m.material.alphaMap=m.material.map
+    if(m.material?.blending===T.AdditiveBlending)m.material.alphaMap=m.material.map
     m.position.set(x,y,z)
     m.scale.setScalar(size)
     m.rotation.set(pitch,yaw,0,'YXZ')

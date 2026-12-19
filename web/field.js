@@ -777,7 +777,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       drawTime?.(hidden,visible)
       drawGao?.(hidden,visible)
       drawDian?.(hidden,visible,models)
-      drawHalberd?.(hidden,visible,models)
+      drawHalberd?.(hidden,visible,models,reduced.matches)
       drawWukong?.(hidden,visible)
       drawArthur?.(hidden,visible)
       drawSlam?.(hidden,visible)
