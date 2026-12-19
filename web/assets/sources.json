@@ -4363,6 +4363,106 @@
     "key": "4ef552171c2272a5",
     "sha256": "d0b4ddce597a7efd9e6113041e027f3c0a3a5a56a29300a78341829a87ba686a"
   },
+  "xiao-qiao/fan/Mesh": {
+    "key": "80597ec4124c6435",
+    "sha256": "1722d5ff060af8c814c7da88db1256cd2822f6d43534e7dd25670704187db99c"
+  },
+  "xiao-qiao/fan/Material": {
+    "key": "0722f9dff53fbb06",
+    "sha256": "bf8474fd43a8358e73c3954f889a028bce6c73a71492572d3697945597821f89"
+  },
+  "xiao-qiao/fan/Texture2D": {
+    "key": "de4c23deccfd8f46",
+    "sha256": "99d56376ff0102d6b1f5c73feacb548cba774996b6580778f27f758b8899db61"
+  },
+  "xiao-qiao/fan/prefab": {
+    "key": "6ee6fa9cbc9effe7",
+    "sha256": "3ccb3f95be42c8d7e57436b01e80cf2c380c166cd1f6ef181db2ac7381efb20c"
+  },
+  "xiao-qiao/edge/Mesh": {
+    "key": "c1d8c5ccf3c294ce",
+    "sha256": "24f19e6dfaaf8ed4f0ed6b30c38fce2f84bbb76a993e6c68d678b234058dc16d"
+  },
+  "xiao-qiao/edge/Material": {
+    "key": "f4fad83426bab7e5",
+    "sha256": "a681937fabe8259ddd15db98e29c84cc0b5ad346840d62716a1043ead5e92a85"
+  },
+  "xiao-qiao/edge/Texture2D": {
+    "key": "fba031d9c9e360f0",
+    "sha256": "97de66476f0fdcfb79b09994740dd442e0fd3a36c1f0444d919b3467c919f5f1"
+  },
+  "xiao-qiao/edge/prefab": {
+    "key": "523a397d40956439",
+    "sha256": "04615fd04382f5f65bb96fe06a291cef2b0a18bc309642b4021f5daf8c85c583"
+  },
+  "xiao-qiao/spiral/Mesh": {
+    "key": "6bda3d5959463d70",
+    "sha256": "2c5e08afc58cc2a5401ab6e484a3d3cbb66ae210326fe256bffd2f836245da5a"
+  },
+  "xiao-qiao/spiral/Material": {
+    "key": "e655b47ef4b6466d",
+    "sha256": "213611009a5d1580f6b1d0368c393d9c8bad8b1e2833b22e716a78662712e77c"
+  },
+  "xiao-qiao/spiral/Texture2D": {
+    "key": "151be43c67cd15fe",
+    "sha256": "2959f1aa6b095d95407af12735f26a3e73df6d66b4df515112aa5a89ee67c1a7"
+  },
+  "xiao-qiao/spiral/prefab": {
+    "key": "f6225ba8e4945857",
+    "sha256": "633111558398912044ca2865d5e81b23dd9406dd043a0c70eafacc3999e6fbf4"
+  },
+  "xiao-qiao/wind/Mesh": {
+    "key": "f44bcf4226bd3628",
+    "sha256": "a93416a76a24c672c0814ba96125fa797edea0b4f437f3f8fc6c3680a85bf0df"
+  },
+  "xiao-qiao/wind/Material": {
+    "key": "6a8ca35eb847e6d6",
+    "sha256": "a83003e6baeca37417b70b536cebcb513096921b75d240944adb5037507d0815"
+  },
+  "xiao-qiao/wind/Texture2D": {
+    "key": "c44819a5163a3923",
+    "sha256": "5121b4b6c076a645a4dc665c95f2462a14d088bc6bd926cb9e649da41b2633c9"
+  },
+  "xiao-qiao/wind/prefab": {
+    "key": "3dc9d602cf6a7db0",
+    "sha256": "e9ec8304d0d9f9fe7ea5eac52125d715ebfd5f08d8cf8d9bef09fc995134db48"
+  },
+  "xiao-qiao/warning/Mesh": {
+    "key": "b48ce41c26528333",
+    "sha256": "37dfbd49a3665f855b2e8d47b49ffa0fa2b2fe68a35ebba12c0bd819da3b4c84"
+  },
+  "xiao-qiao/warning/Material": {
+    "key": "713e61290360c1e0",
+    "sha256": "04e3d585c29f80c8a21732de9b4b0d3b4af57f8c7e52fe03af54770cf5866110"
+  },
+  "xiao-qiao/warning/Texture2D": {
+    "key": "c31dddd071616686",
+    "sha256": "2a2364b72da68ba08d505eda215520a79eb4b706e046e4468e3003bf561128cd"
+  },
+  "xiao-qiao/warning/prefab": {
+    "key": "87a85901f58f2149",
+    "sha256": "cec463539ee106c0aa6b932530ad2ad2e2afe3b2c6c63df16cca72596b6bdad2"
+  },
+  "blossoming-fan.png": {
+    "key": "72a9da36a082837c",
+    "sha256": "fbe156990caa7ab87b96f7963b0e365f6edeb3ca2c7a3aeae9ffb34df2f8a03e"
+  },
+  "storm-flower/prefab": {
+    "key": "632b076851eca419",
+    "sha256": "6e5c54b60953b5f277cce569be2ef097fba4745411e6f70728ab95e87ef6b20e"
+  },
+  "storm-flower/Material": {
+    "key": "1fc3e240eda8481b",
+    "sha256": "9cbc7fd50adfe5f64f9cb2a6eb0e264b4d8f5d3ad308fabcafb8ef69d6482280"
+  },
+  "storm-flower/Texture2D": {
+    "key": "f95d73008bb9f3b8",
+    "sha256": "960a90054375e491831433620b50c904b8d2a2298f663ab12afe57a04661ab0a"
+  },
+  "storm-flower.png": {
+    "key": "42e0cf0bd0561ed7",
+    "sha256": "fca0de48c19bb4b7a1f937a1c1a85a23f116ce18109a2252aff76416da0610a2"
+  },
   "halberds.png": {
     "key": "ec575c597e898792",
     "sha256": "40a0e981fb44cab47dda08515c7d9525b9b6bc504d8222cb70f9186426bd174c"
