@@ -1,3 +1,4 @@
+import {weaponDamage} from './weapons.js'
 import {fearless} from './defense-items.js'
 import {boltPower} from './traits.js'
 import {chargeDamage} from './arthur.js'
@@ -43,6 +44,7 @@ export function strike(g,u,v,power){
 export function adjustedDamage(g,u,v,damage){
   const t=g.time
   if(u.jungle&&v.kind==='minion'&&t<600)damage*=.75
+  if(u.weapons?.has(1138)&&v.hp<v.max*.5)damage*=1.3
   damage*=1+fearless(u,t)
   if(u.rageUntil>t)damage*=1.1
   if(u.weakenedUntil>t)damage*=1-u.weakness
@@ -59,6 +61,11 @@ export function lastHitDamage(g,v){
   if(!u.hp||!v.hp||v.team===u.team||v.kind!=='minion'||v.invulnerable>t||g.winner!==null)return 0
   const pure=id===123&&u.enchant>t
   const hit=power=>(pure?power:adjustedDamage(g,u,v,power))+frozenBonus(u,v,t)
+  if(!u.weapons)return prediction(g,v,u,t,id,hit)
+  const {physical,magic}=weaponDamage(u,v,t)
+  return prediction(g,v,u,t,id,hit)+adjustedDamage(g,u,v,physical+magic)
+}
+function prediction(g,v,u,t,id,hit){
   if(id===538){
     const n=spearCount(u,t)
     if(n)return hit(spearPower(u,v,n,0))*(n===3?1:4)

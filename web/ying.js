@@ -1,3 +1,4 @@
+import {basicHit} from './weapons.js'
 import {restore} from './kits.js'
 import {open} from './nav.js'
 
@@ -51,7 +52,7 @@ export function spearAttack(g,u,target){
     u.shield=Math.max(u.shield,120*level+.5*u.atk)
     u.shieldUntil=Math.max(u.shieldUntil,t+1.5)
   }
-  const hits=[0,4,3,1][n]
+  const hits=[0,4,3,1][n],roll=u.weaponRoll
   for(let j=0;j<hits;j++)g.later(u,(n===3?.35:j*.17)/speed,()=>{
     const length=spearForms[n].reach
     const foes=n===1?g.enemies(u,length):lane(g,u,u,v,length,2.2)
@@ -63,9 +64,9 @@ export function spearAttack(g,u,target){
       let damage=spearPower(u,e,n,j)
       if(u.bonus?.crit){
         u.critCharge=(u.critCharge||0)+u.bonus.crit
-        if(u.critCharge>=100){damage*=2;u.critCharge-=100}
+        if(u.critCharge>=100){damage*=2+(u.bonus.critDamage||0)/100;u.critCharge-=100}
       }
-      const dealt=g.hurt(u,e,damage)
+      const dealt=basicHit(g,u,e,roll,damage)
       if(n===2&&!healed&&dealt>0&&e.kind!=='tower'&&e.kind!=='base'){
         restore(g,u,35*level+.12*u.atk)
         healed=true

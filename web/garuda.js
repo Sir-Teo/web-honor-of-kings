@@ -1,3 +1,4 @@
+import {basicHit} from './weapons.js'
 import {blockSkill} from './wukong.js'
 import {shape,burst,burstAngle} from './aim.js'
 import {refreshGear} from './equipment.js'
@@ -57,11 +58,11 @@ export const featherPower=(u,power)=>120+Math.round(120*(u.level-1)/14)+power+.3
 // Release sample, last sample and local hand coordinates at battle scale.
 const hands=[[7,42,1.12,-.21,2.05],[5,38,.94,.24,2.21],[7,44,.57,0,2.03]]
 export function keenFeathers(g,u,power){
-  const damage=featherPower(u,power)
+  const damage=featherPower(u,power),roll=u.weaponRoll
   const hand=hands[u.swing]
   const release=g.time+(u.busy-g.time)*hand[0]/hand[1]
   g.feathers.push({x:u.x,y:u.y,v:u.face,u,life:u.life,left:11,release,hand,seen:new Set(),
-    strike:e=>g.hurt(u,e,damage*(structure(e)?.5:1),true)})
+    strike:e=>basicHit(g,u,e,roll,damage*(structure(e)?.5:1),true)})
 }
 
 export function castGaruda(g,u,i,{start,v,range,shift,hit,shield,color}){

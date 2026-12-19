@@ -1,3 +1,4 @@
+import {weaponRoll,weaponHit,curtainReady,darkCurtain,curtainSpeed,masterSpeed,armSword,punisher,weaponTick} from './weapons.js'
 import {beginSanctuary,finishSanctuary} from './sanctuary.js'
 import {defenseHit,defenseTick,resetDefense,refreshVeil,fearless,armorSlow,attackSlow} from './defense-items.js'
 import {walkGround} from './locomotion.js'
@@ -516,6 +517,10 @@ export class Match{
           }
         })
       }
+      if(damage>=v.hp&&curtainReady(v,t)){
+        darkCurtain(v,t)
+        damage=Math.max(0,v.hp-1)
+      }
       if(u.hero&&damage>0){
         const hit=Math.min(v.hp,damage)
         u.damage+=hit
@@ -537,7 +542,11 @@ export class Match{
     if(u.hero&&buildings(v))u.structureDamage+=dealt
     if(v.hero&&u.hero)v.taken+=dealt
     v.hp=Math.max(0,v.hp-damage)
-    if(v.hero&&dealt>0&&v.hp)defenseHit(this,v,u,dealt)
+    if(v.hero&&dealt>0&&v.hp){
+      defenseHit(this,v,u,dealt)
+      punisher(v,t)
+      if(u.weapons?.has(11210)&&!secondary)v.imperil=t+2.5
+    }
     if(v.kind==='tower'&&damage>0&&v.hp)this.cue(v,'tower-damage')
     if(v.tier===3&&this.time<240&&v.hp){
       const plates=Math.floor(4*(v.max-v.hp)/v.max)
@@ -556,7 +565,11 @@ export class Match{
       if(u.fury>t&&!pure&&!buildings(v))this.hurt(u,v,v.max*.02,false,true,false,'Fury')
       return dealt
     }
-    if(v.hero)resetDefense(v)
+    if(v.hero){
+      resetDefense(v)
+      v.master=v.punisherHeal=null
+      v.sparks=v.masterSpeedUntil=v.curtainUntil=0
+    }
     v.hunters=null;v.rescue=v.rallyUntil=v.mirrorUntil=0;v.link=null;v.rallyEnd=0
     if(v===this.player||v===this.input.order?.target)this.input.order=null
     // Keep the visible form for its final animation, independent of combat buffs.
@@ -676,6 +689,7 @@ export class Match{
       const count=u.hero.id===112?2:sequence.length
       u.swing=u.attackAt!=null&&t-u.attackAt<2?(u.swing+1)%count:0
       u.attackAt=t
+      u.weaponRoll=weaponRoll(u,t)
       if(u.hero.id===152)u.swing=(u.hits||0)%3
       u.action=sequence[u.swing]
       if(u.hero.id===538){
@@ -683,8 +697,9 @@ export class Match{
         u.yingMoving=!!u.moving
       }
     }
-    if(u.stormStrike>t){
-      u.next=t+(u.next-t)/(1+.2*u.interval/.76)
+    const boost=(u.stormStrike>t?.2:0)+curtainSpeed(u,t)
+    if(boost){
+      u.next=t+(u.next-t)/(1+boost*u.interval/.76)
       u.busy=Math.min(u.next,u.busy)
     }
     if(u.outburst>t||u.brand>t){
@@ -714,7 +729,7 @@ export class Match{
     if(u.hero?.id===152){
       u.hits=(u.hits||0)+1
       if(u.hits%3===0){
-        for(let n=0;n<3;n++)this.shots.push(rangedShot({u,v,life:v.life,...pos(u),speed:32-n*5,damage:iceDamage(u,60,.12),ice:true,offset:n-1}))
+        for(let n=0;n<3;n++)this.shots.push(rangedShot({u,v,life:v.life,roll:u.weaponRoll,...pos(u),speed:32-n*5,damage:iceDamage(u,60,.12),ice:true,offset:n-1}))
         return
       }
     }
@@ -743,7 +758,7 @@ export class Match{
       return
     }
     if(u.hero?.id===169)return bowAttack(this,u,v,power,critical)
-    const shot={u,v,life:v.life,hammer,staffMark,ramHits,valiant,critical,sourceLife:u.life,...pos(u),damage:power,speed:u.range>4?30:55}
+    const shot={u,v,life:v.life,roll:u.weaponRoll,hammer,staffMark,ramHits,valiant,critical,sourceLife:u.life,...pos(u),damage:power,speed:u.range>4?30:55}
     if(u.skin&&u.kind==='minion')windup(shot)
     if(cleave)beginCleave(this,u,v,shot)
     else if(u.tempestDash)u.tempestDash.shot=shot
@@ -955,6 +970,7 @@ export class Match{
     }
     if(id===153)this.reveal(u)
     u.exposed=t+1
+    armSword(u,t)
     u.mana-=cost
     this.cue(u,id+'-'+(id===538&&bonusCast?3:i))
     endRecall(u);u.face=v;u.action=action(u.hero,i);u.busy=t+.65
@@ -1080,7 +1096,7 @@ export class Match{
     const slow=(1-armorSlow(u,t))*(u.cinderSlow>t?1-u.cinderRate:1)*(u.dianSlow>t?1-u.dianRate:1)*(u.brandSlow>t?1-u.brandPenalty:1)*(u.daggerSlow>t?1-.45*(u.daggerSlow-t):1)*(u.mechSlow>t?1-u.mechRate:1)*(u.hammerSlow>t?1-u.hammerRate:1)*(u.lapseSlow>t?.1:u.timeSlow>t?1-u.timeRate:1)*(u.halberdSlow>t?1-u.halberdRate:1)*(1-frostPenalty(u,t))*(1-ordnance)*(u.mirrorUntil>t?1-u.mirrorRate:1)*(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
       (u.chill>t?1-.15*u.chillStacks:1)*(u.slow>t?.55:1)
     const movement=(sprint?(1+slow)/2:slow)*(u.slow>t?1:u.breeze>t?1.25:1)
-    walkGround(u,v,dt*(u.speed+(timeSpeed(u,t)+wingSpeed(u,t))/50)*speed*(1+fearless(u,t))*movement*(u.rush>t?1+.2*(u.rush-t):1)*hymnSpeed(u,t)*(u.healSpeed>t?1.15:1))
+    walkGround(u,v,dt*(u.speed+(timeSpeed(u,t)+wingSpeed(u,t))/50)*speed*(1+fearless(u,t)+curtainSpeed(u,t)+masterSpeed(u,t))*movement*(u.rush>t?1+.2*(u.rush-t):1)*hymnSpeed(u,t)*(u.healSpeed>t?1.15:1))
   }
   golem(u,dt){
     const t=this.time
@@ -1314,6 +1330,7 @@ export class Match{
         if(s.ramHits!=null)heavyImpact(this,s.u,v,s.ramHits)
         if(s.staffMark&&v.mark===s.staffMark&&s.staffMark.left)s.staffMark.left--
         this.hurt(s.u,v,s.damage,!!s.ice,false,s.secondary,s.hammer?s.u.hero.skills[0][0]:undefined,s.critical)
+        if(s.roll&&(before>v.hp||shield>v.shield))weaponHit(this,s.u,v,s.roll)
         if(s.meleeAt!=null&&(before>v.hp||shield>v.shield)&&!this.concealed(v,this.player.team)){
           const flash=this.effect('melee',v,s.u,null,s.critical?.23:.16,s.critical?2.3:1.4)
           flash.critical=s.critical
@@ -1373,6 +1390,7 @@ export class Match{
           if(u===this.player)this.cue(u,'revive')
         }
         if(!alive(u))continue
+        if(u.weapons)weaponTick(this,u,dt)
         if(u.defenseItems)defenseTick(this,u,dt)
         if(u.leap)advanceLeap(u,t)
         stormTick(this,u)

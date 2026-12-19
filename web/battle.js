@@ -724,13 +724,16 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     }
     $('#buffs').innerHTML=['azure','crimson','reign','stormUntil','primalUntil','wounded','dread','legacyUntil','enchant','hiddenUntil','fade'].filter(k=>p[k]>g.time)
       .map(k=>`<span class="${k}">${k==='hiddenUntil'?'Stealth':k==='legacyUntil'?'Legacy':k==='stormUntil'?'Storm':k==='primalUntil'?'Primal Bond':k} ${Math.ceil(p[k]-g.time)}s</span>`).join('')
-    for(const [key,label] of [['imperil','Imperil'],['coldUntil','Cold Steel'],['shockUntil','Frost Shock'],['rallyUntil','Rally'],['mirrorUntil','Revealed'],['sprintUntil','Sprint'],['guardUntil','Intimidate'],['weakenedUntil','Weakened'],['rageUntil','Frenzy'],['charge','Charge'],['whirlUntil','Whirl'],['nextBolt','Extra bolt'],['shadowSpeed','Attack speed'],['vaultSpeed','Attack speed'],['stormStrike','Storm Strike']]){
+    for(const [key,label] of [['curtainUntil','Dark Curtain'],['imperil','Imperil'],['coldUntil','Cold Steel'],['shockUntil','Frost Shock'],['rallyUntil','Rally'],['mirrorUntil','Revealed'],['sprintUntil','Sprint'],['guardUntil','Intimidate'],['weakenedUntil','Weakened'],['rageUntil','Frenzy'],['charge','Charge'],['whirlUntil','Whirl'],['nextBolt','Extra bolt'],['shadowSpeed','Attack speed'],['vaultSpeed','Attack speed'],['stormStrike','Storm Strike']]){
       if(p[key]>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>${label} ${Math.ceil(p[key]-g.time)}s</span>`)
     }
     const warning=p.detected?'Revealed in '+Math.ceil(p.detected+3-g.time)+'s':
       p.hp&&g.enemies(p,5).some(e=>e.hiddenUntil>g.time)?'Shadow nearby':''
     if(warning)$('#buffs').insertAdjacentHTML('beforeend',`<span class="danger">${warning}</span>`)
     if(p.hp&&p.defenseItems?.has(1337))$('#buffs').insertAdjacentHTML('beforeend',`<span>Revive · ${sanctuaryStatus(p,g.time)}</span>`)
+    if(p.master?.until>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Savagery ${Math.ceil(p.master.until-g.time)}s</span>`)
+    if(p.sparks)$('#buffs').insertAdjacentHTML('beforeend',`<span>Spark ${p.sparks}/3</span>`)
+    if(p.punisherHeal)$('#buffs').insertAdjacentHTML('beforeend','<span>Mortal Punisher</span>')
     if(p.veil)$('#buffs').insertAdjacentHTML('beforeend',`<span>Mist Veil ${Math.ceil(p.veil)}</span>`)
     if(p.fearlessUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Fearless ×${p.fearless}</span>`)
     if(p.guardHeal)$('#buffs').insertAdjacentHTML('beforeend','<span>Guardian</span>')

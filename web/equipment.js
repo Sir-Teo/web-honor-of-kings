@@ -1,3 +1,4 @@
+import {weapons,weaponNotes,equipWeapons} from './weapons.js'
 import {defenseItems,defenseNotes,equipDefense} from './defense-items.js'
 import {attributes} from './progression.js'
 // Slots store catalogue indices. The first six keep existing saved preferences valid.
@@ -54,7 +55,7 @@ const catalog=[
   ...[['Crimson Shadow',1711,[1721,1747,1723,1737]],['Guardian',1714,[1724,1725,1753,1754]]].flatMap(
     ([name,base,ids])=>ids.map((id,i)=>[id,name+' · '+['Redemption','Starspring','Howl','Radiance'][i],
       2080,{health:1200,swift:7.5},[base,1321],i+1])),
-  ...defenseItems
+  ...defenseItems,...weapons
 ]
 
 const acts=[
@@ -92,8 +93,8 @@ export const items=catalog.map(([id,name,price,stats,recipe=[],active])=>{
   const passive=id===1136?' · Storm Strike grants 20% attack speed and 5% movement speed for 3.5s on a critical hit.':''
   const jungle=Math.floor(id/100)===15?jungleGear(id):null
   const roam=id>=1700&&id<1800?roamGear(id,recipe,active):null
-  const category=roam?'Roam':jungle?'Jungle':id===11110?'Physical':['Physical','Magic','Defense','Boots'][Math.floor(id/100)-11]
-  return {name,price,jungle,roam,note:[note+passive,defenseNotes[id],jungle&&jungleNote(jungle),roam?.note].filter(Boolean).join(' · '),stats,id,category,recipe,icon:'assets/items/'+id+'.png'}
+  const category=roam?'Roam':jungle?'Jungle':String(id).startsWith('11')?'Physical':['Physical','Magic','Defense','Boots'][Math.floor(id/100)-11]
+  return {name,price,jungle,roam,note:[note+passive,weaponNotes[id],defenseNotes[id],jungle&&jungleNote(jungle),roam?.note].filter(Boolean).join(' · '),stats,id,category,recipe,icon:'assets/items/'+id+'.png'}
 })
 // A saved report keeps the original value across balance updates.
 export const wealth=u=>u.value??Math.floor(u.gold+u.bag.reduce((sum,i)=>sum+items[i].price,0))
@@ -144,10 +145,12 @@ function equip(u,bag){
     total[gear.stat]=(total[gear.stat]||0)+gear.amount*u.hunts
     if(gear.tier===3)total.cdr=(total.cdr||0)+.2*u.hunts
   }
-  equipDefense(u,bag.map(i=>items[i].id),total)
   if(u.dread)total.attack=u.arcanaStats?.attack||0
   const {attack=0,magic=0,amplify=0,move=0,swift=0,speed=0,health=0,mana=0,cdr=0,drain=0,vamp=0}=total
   const base=attributes(u.hero,u.level)
+  const ids=bag.map(i=>items[i].id)
+  equipWeapons(u,ids,total,base)
+  equipDefense(u,ids,total)
   if(u.arcana)u.baseDefense={armor:base.armor,resist:base.resist}
   u.baseSpeed=base.speed
   const max=Math.round((base.hp+Math.round(health))*(u.defenseItems?.has(1332)?1.04:1))+(u.armorHealth||0)
@@ -203,9 +206,9 @@ const plans={
   Support:[1211,1411,1214,1226,1325,1231,1232,1222],
   Mage:[1211,1411,1214,1423,1226,1221,1231,1232,1222,1325],
   Tank:[1311,1411,1325,1422,1331,1323,1335,1321,1333,1324,1336,1332],
-  Marksman:[1111,1411,1121,1425,1132,1123,1113,1136,1131,1124,1113],
+  Marksman:[1111,1411,1121,1425,1133,1123,1136,1126,1155,1138],
   Fighter:[1111,1411,1122,1421,1131,1124,1132,1325,1323],
-  Assassin:[1111,1411,1124,1425,1121,1132,1131,1113,1325]
+  Assassin:[1111,1411,1124,1425,1137,1121,1133,1134,1138,1127]
 }
 export function autoBuy(u){
   const plan=plans[u.common==='smite'?'Jungle':rolePlan(u.hero)]
@@ -225,9 +228,9 @@ const defaults={
   Support:[1423,1226,1325,1231,1232,1222],
   Mage:[1423,1226,1231,1232,1222,1325],
   Tank:[1422,1331,1335,1333,1336,1332],
-  Marksman:[1425,1132,1136,1131,1124,1113],
+  Marksman:[1425,1133,1136,1126,1155,1138],
   Fighter:[1421,1131,1124,1132,1325,1323],
-  Assassin:[1425,1124,1132,1131,1113,1325]
+  Assassin:[1425,1137,1133,1134,1138,1127]
 }
 export function buildFor(hero,builds,common){
   const ids=builds?.[hero.id]

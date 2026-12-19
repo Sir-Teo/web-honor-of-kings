@@ -1,3 +1,4 @@
+import {basicHit} from './weapons.js'
 import {travel} from './nav.js'
 import {intercept} from './projectiles.js'
 import {blockSkill} from './wukong.js'
@@ -22,14 +23,14 @@ export function suppress(g,u){
   const {reach,width}=barrageShape
   const end={x:u.x+reach*v.x,y:u.y+reach*v.y}
   const base=70+5*(u.level-1),ratio=.045+(u.bonus?.attack||0)*.0001
-  const other=barragePower(u)
+  const other=barragePower(u),roll=u.weaponRoll
   for(let n=0;n<3;n++)g.later(u,n*.15,()=>{
     if(u.stun>g.time)return
     g.effect('arrow',start,end,'#ffe598',.18)
     for(const e of g.enemies(u,reach,start)){
       const x=e.x-start.x,y=e.y-start.y
       if(x*v.x+y*v.y>=0&&Math.abs(x*v.y-y*v.x)<width)
-        g.hurt(u,e,e.hero?base+e.max*ratio:other,false,false,false,'Strafe')
+        basicHit(g,u,e,roll,e.hero?base+e.max*ratio:other,false,false,false,'Strafe')
     }
   })
   return true

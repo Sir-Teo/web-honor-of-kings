@@ -1,3 +1,4 @@
+import {basicHit} from './weapons.js'
 import {clawShape} from './aim.js'
 import {restore,dist} from './kits.js'
 import {blockSkill} from './wukong.js'
@@ -12,7 +13,7 @@ export function mechDamage(u,i){
   return [350+50*rank+1.22*u.atk,400+80*rank+u.atk,380+190*rank+1.1*(u.bonus?.attack||0)][i]
 }
 
-function impact(g,u,e,i,damage,slow=false){
+function impact(g,u,e,i,damage,slow=false,roll){
   const structure=e.kind==='tower'||e.kind==='base',t=g.time
   if(!e.hp||e.returning||e.invulnerable>t||e.immune>t||structure&&g.locked(e)||blockSkill(g,e))return
   if(!(e.indomitable>t)){
@@ -29,7 +30,7 @@ function impact(g,u,e,i,damage,slow=false){
     }
   }
   const hp=e.hp,shield=e.shield
-  g.hurt(u,e,damage,false,false,false,u.hero.skills[i][0])
+  basicHit(g,u,e,roll,damage,false,false,false,u.hero.skills[i][0])
   if(structure&&(e.hp<hp||e.shield<shield)){
     restore(g,u,repairAmount(u))
   }
@@ -50,7 +51,7 @@ export function castMech(g,u,i,v){
 
 export function slamMech(g,u,target){
   u.slam=0
-  u.mechJump={start:g.time,x:target.x,y:target.y,damage:mechDamage(u,0)}
+  u.mechJump={roll:u.weaponRoll,start:g.time,x:target.x,y:target.y,damage:mechDamage(u,0)}
   u.action='Spell1_atk'
   u.busy=g.time+.9
 }
@@ -70,7 +71,7 @@ export function advanceMech(g,u){
   if(jump&&t>=jump.start+20/30){
     u.mechJump=null
     g.effect('hammer',jump,jump,'#ffdc8b',.42,3)
-    for(const e of g.enemies(u,3,jump))impact(g,u,e,0,jump.damage)
+    for(const e of g.enemies(u,3,jump))impact(g,u,e,0,jump.damage,false,jump.roll)
   }
   while(spin&&spin.count<6&&t>=spin.start+.5*(spin.count+1)){
     spin.count++

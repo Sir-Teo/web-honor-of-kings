@@ -1,3 +1,4 @@
+import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
 export const commonSkills={
   flash:{audio:true,name:'Flash',cd:120,description:'Blink a short distance. Drag to aim, or tap to go forward.'},
@@ -47,6 +48,6 @@ export function executeMarker(g,v){
   const bonus=frozenBonus(u,v,t),shield=shieldTotal(v,t)
   const limit=(executeRate*v.max+bonus-shield)/(1+executeRate)
   if(limit<=0)return null
-  const lethal=!sanctuaryReady(v,t)&&v.hp<v.max&&executeDamage(v)+bonus>=v.hp+shield&&Math.hypot(u.x-v.x,u.y-v.y)<=commonSkills.execute.radius
+  const lethal=!curtainReady(v,t)&&!sanctuaryReady(v,t)&&v.hp<v.max&&executeDamage(v)+bonus>=v.hp+shield&&Math.hypot(u.x-v.x,u.y-v.y)<=commonSkills.execute.radius
   return {limit,lethal}
 }

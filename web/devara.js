@@ -1,3 +1,4 @@
+import {basicHit} from './weapons.js'
 import {thunderClips} from './heroes.js'
 import {shape} from './aim.js'
 import {dist,restore} from './kits.js'
@@ -30,12 +31,12 @@ export function thunderAttack(g,u,v,power){
   u.lastThunder=u.lastThunder===pair?null:pair
   if(melee){u.next=t+(u.next-t)*.7;u.busy=Math.min(u.busy,u.next)}
   const hand=hands[+legacy][thunderClips.indexOf(u.action)]
-  u.thunderWindup={v,life:v.life,melee,enhanced,legacy,power,hand,
+  u.thunderWindup={v,roll:u.weaponRoll,life:v.life,melee,enhanced,legacy,power,hand,
     at:t+(u.busy-t)*hand[0]/hand[1],action:u.action}
 }
 
 export function advanceThunderAttack(g,u){
-  const {v,life,melee,enhanced,legacy,power,hand,at,action}=u.thunderWindup
+  const {v,roll,life,melee,enhanced,legacy,power,hand,at,action}=u.thunderWindup
   if(!u.hp||!v.hp||v.life!==life||u.stun>g.time||u.action!==action){
     u.thunderWindup=null
     return
@@ -60,7 +61,7 @@ export function advanceThunderAttack(g,u){
     for(const e of g.enemies(u,legacy?5:3,v))if(unit(e))
       g.hurt(u,e,damage*(melee||e===v?1:.75),true,false,!melee,'Wish of the Living')
   }
-  g.hurt(u,v,power,false,false,enhanced&&!melee)
+  basicHit(g,u,v,roll,power,false,false,enhanced&&!melee)
   if(legacy&&!melee&&unit(v)){
     const seen=new Set([v])
     function chain(source){

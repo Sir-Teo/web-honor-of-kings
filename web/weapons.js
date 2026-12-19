@@ -1,0 +1,122 @@
+import {restore} from './kits.js'
+
+export const weapons=[
+  [1125,'Demonsbane',2060,{attack:90,resist:150,health:600},[1122,1313,1111]],
+  [1126,'Doomsday',2100,{attack:40,speed:20,drain:20,health:500},[1122,1112,1114]],
+  [1127,'Destiny',2060,{attack:75,speed:15,health:500},[1121,1112,1311]],
+  [1133,'Eternity Blade',2110,{attack:120,crit:20},[1121,1116]],
+  [1134,'Master Sword',2100,{attack:55,speed:15,crit:20,health:600},[1116,1122,1112]],
+  [1135,'Sparkforged Dagger',2040,{attack:40,speed:35,swift:7.5},[1123,1111,1112]],
+  [1137,'Axe of Torment',2090,{attack:80,cdr:10,health:500},[1124,1122]],
+  [1138,"Overlord's Might",2540,{attack:150,cdr:5},[1121,1121,1218]],
+  [1155,"Daybreaker's Virtue",2570,{attack:75,speed:30,crit:15},[1121,1123,1113]],
+  [11210,'Mortal Punisher',2080,{attack:100,speed:20,drain:20},[1121,1114,1112]]
+]
+export const weaponNotes={
+  1125:'Anti-Mage · Gain magic defense equal to half your physical attack, up to 250.',
+  1126:'Destruction · Basic attacks add 80–160 physical damage plus 7% of the target’s extra HP.',
+  1127:'Dark Curtain · Survive lethal damage at 1 HP. Gain immunity and 15% movement and attack speed for 1s (0.75s ranged), plus 0.01s per 5s equipped, up to 0.5s extra. Cooldown 120s.',
+  1133:'Relentless · Gain 20% critical damage plus 1% per 2% critical rate, up to 50% total.',
+  1134:'Savagery · Casting grants 12% movement speed for 2s. Your next basic hit within 5s deals 80% attack as extra physical damage. Cooldown 3s.',
+  1135:'Spark · Basic attacks add 40–80 magic damage. Every third hit chains lightning for 160–400 magic damage.',
+  1137:'Sever · Gain 90–180 physical pierce as you level.',
+  1138:'Siege Breaker · Deal 30% extra damage to targets below half health.',
+  1155:'Sunder · Gain 15% physical pierce and 25 basic attack damage. Both bonuses double for ranged heroes.',
+  11210:'Imperil · Hits cut healing by 35% for 2.5s. Below 30% HP, recover 375–750 HP over 5s. Cooldown 20s.'
+}
+const progress=u=>(u.level-1)/14
+const ranged=u=>u.hero.range>4
+export function equipWeapons(u,ids,total,base){
+  const gear=new Set(ids.filter(id=>weaponNotes[id]))
+  u.weapons=gear.size?gear:null
+  if(gear.has(1125))total.resist=(total.resist||0)+Math.min(250,Math.floor((base.atk+(total.attack||0))/2))
+  if(gear.has(1137))total.physicalPierce=(total.physicalPierce||0)+Math.round(90+90*progress(u))
+  if(gear.has(1155))total.pierce=Math.max(total.pierce||0,ranged(u)?30:15)
+  if(gear.has(1133)){
+    const rate=total.crit+(u.hero.id===167?20:0)
+    total.critDamage=(total.critDamage||0)+Math.min(50,20+Math.floor(rate/2))
+  }
+  if(!gear.has(1127))u.curtainAge=0
+  if(!gear.has(11210))u.punisherHeal=null
+  if(!gear.has(1134)){u.master=null;u.masterSpeedUntil=0}
+  if(!gear.has(1135))u.sparks=0
+}
+
+export const curtainReady=(u,t)=>u.weapons?.has(1127)&&!(u.curtainReady>t)
+export function darkCurtain(u,t){
+  const bonus=Math.min(.5,Math.floor((u.curtainAge||0)/5)*.01)
+  u.hp=Math.max(1,u.hp)
+  u.curtainReady=t+120
+  u.curtainUntil=u.invulnerable=t+(ranged(u)?.75:1)+bonus
+}
+export const curtainSpeed=(u,t)=>u.curtainUntil>t?.15:0
+export const masterSpeed=(u,t)=>u.masterSpeedUntil>t?.12:0
+export function armSword(u,t){
+  if(!u.weapons?.has(1134)||u.masterReady>t)return
+  u.master={until:t+5}
+  u.masterSpeedUntil=t+2
+  u.masterReady=t+3
+}
+export function punisher(u,t){
+  if(!u.weapons?.has(11210)||u.punisherReady>t||u.hp>=u.max*.3)return
+  u.punisherReady=t+20
+  u.punisherHeal={at:t,rate:75+75*progress(u)}
+}
+export function weaponTick(g,u,dt){
+  if(u.weapons.has(1127))u.curtainAge=Math.min(250,(u.curtainAge||0)+dt)
+  const heal=u.punisherHeal
+  if(heal){
+    const end=Math.min(g.time,heal.at+5)
+    restore(g,u,heal.rate*(end-Math.max(heal.at,g.time-dt)),null,false)
+    if(end>=heal.at+5)u.punisherHeal=null
+  }
+}
+
+// One shared record per swing, including split arrows and delayed area hits.
+// A projectile already in flight cannot consume a later cast's charge.
+export function weaponRoll(u,t){
+  if(!u.weapons)return
+  return {life:u.life,master:u.master?.until>t?u.master:null}
+}
+export function weaponDamage(u,v,t,master=u.master){
+  const gear=u.weapons
+  let physical=0,magic=0
+  if(gear?.has(1155))physical+=ranged(u)?50:25
+  if(gear?.has(1126))physical+=80+80*progress(u)+.07*(v.bonus?.health||0)
+  if(gear?.has(1134)&&master===u.master&&master?.until>t)physical+=.8*u.atk
+  if(gear?.has(1135))magic=40+40*progress(u)+((u.sparks||0)===2?160+240*progress(u):0)
+  return {physical,magic}
+}
+
+export function weaponHit(g,u,v,roll){
+  if(!roll||roll.used||roll.life!==u.life||!u.hp||v.kind==='tower'||v.kind==='base')return
+  roll.used=true
+  const t=g.time
+  const {physical,magic}=weaponDamage(u,v,t,roll.master)
+  if(roll.master&&roll.master===u.master)u.master=null
+  if(physical&&v.hp)g.hurt(u,v,physical,false,false,true,'Weapon damage')
+  if(!magic)return
+  u.sparks=((u.sparks||0)+1)%3
+  const chain=u.sparks===0?160+240*progress(u):0
+  if(v.hp)g.hurt(u,v,magic-chain,true,false,true,'Spark')
+  if(!chain)return
+  const seen=new Set()
+  let target=v,from=u
+  while(target&&seen.size<4){
+    seen.add(target)
+    g.effect('bolt',from,target,'#9ffaff',.24)
+    if(target.hp)g.hurt(u,target,chain,true,false,true,'Chain lightning')
+    from=target
+    const distance=e=>Math.hypot(e.x-from.x,e.y-from.y)
+    target=g.enemies(u,5,from).filter(e=>!seen.has(e)&&e.kind!=='tower'&&e.kind!=='base'&&!g.concealed(e,u.team))
+      .sort((a,b)=>distance(a)-distance(b))[0]
+  }
+}
+
+// Special basic attacks bypass the normal shot queue.
+export function basicHit(g,u,v,roll,...args){
+  const hp=v.hp,shield=v.shield
+  const dealt=g.hurt(u,v,...args)
+  if(roll&&(hp>v.hp||shield>v.shield))weaponHit(g,u,v,roll)
+  return dealt
+}
