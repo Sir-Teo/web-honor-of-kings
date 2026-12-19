@@ -91,6 +91,7 @@ export function castDevara(g,u,i,{start,v,shift,hit,shield,color}){
     if(!i){
       const end=destination(start,shift(start,v,spec.reach))
       const length=dist(start,end)
+      Object.assign(u.thunderCast,{origin:start,length})
       u.lightningDash={start,end,length,at:t,hit,power,seen:new Set()}
       shield(thunderShield(u),2.5)
     }else{

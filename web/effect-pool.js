@@ -3,11 +3,11 @@ import * as T from './lib/three.module.min.js'
 export function effectPool(scene,data,map,options){
   const geometry=new T.BufferGeometry()
   geometry.setAttribute('position',new T.Float32BufferAttribute(data.position,3))
-  geometry.setAttribute('uv',new T.Float32BufferAttribute(data.uv,2))
+  if(data.uv)geometry.setAttribute('uv',new T.Float32BufferAttribute(data.uv,2))
   if(data.rgba)geometry.setAttribute('color',new T.Float32BufferAttribute(data.rgba,4))
   else if(data.colors)geometry.setAttribute('color',new T.Float32BufferAttribute(data.colors,3))
   geometry.setIndex(data.index)
-  map.colorSpace=T.SRGBColorSpace
+  if(map)map.colorSpace=T.SRGBColorSpace
   const material=new T.MeshBasicMaterial({
     map,side:T.DoubleSide,transparent:true,depthWrite:false,vertexColors:!!(data.rgba||data.colors),
     ...options

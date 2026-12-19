@@ -1,3 +1,4 @@
+const dash=require('../web/assets/thunderblaze.json')
 const echo=require('../web/assets/echo.json')
 const {pinwheel,scatter}=require('../web/assets/feathers.json')
 const {chromium}=require('playwright')
@@ -107,6 +108,7 @@ async function main(){
             await p.evaluate(()=>window.sample=3.8)
             await p.waitForFunction(()=>stageState.t===3.8&&!stageState.visible.length)
           }
+          if(id===537&&i===0)assert.ok(await p.evaluate(name=>stageState.visible.includes(name),dash.trace.name))
           if(id===537&&i===2){
             const check=keys=>p.waitForFunction(names=>names.every(n=>stageState.visible.includes(n)),keys.map(key=>echo[key].name))
             await check(['rise','weapon','rim'])

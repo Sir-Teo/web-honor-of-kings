@@ -4,9 +4,10 @@ import {inSight} from './vision.js'
 
 export async function echoPools(scene,data){
   const loader=new T.TextureLoader()
-  const [weapon,ring,flash,core,line]=await Promise.all(
-    ['echo-weapon','thunder-ring','thunder-flash','thunder-core','healing-streak']
-      .map(name=>loader.loadAsync('assets/'+name+'.png')))
+  const [dash,weapon,ring,flash,core,line]=await Promise.all([
+    fetch('assets/thunderblaze.json').then(r=>r.json()),
+    ...['echo-weapon','thunder-ring','thunder-flash','thunder-core','healing-streak']
+      .map(name=>loader.loadAsync('assets/'+name+'.png'))])
   // Both ring meshes unwrap their circumference along U.
   line.center.set(.5,.5)
   line.rotation=Math.PI/2
@@ -15,6 +16,11 @@ export async function echoPools(scene,data){
   for(const [key,map] of Object.entries({weapon,rim:line,spread:line,aura:ring,cracks:core,rise:ring,lightning:flash})){
     pools[key]=effectPool(scene,data[key],map,key==='weapon'?{}:{
       blending:T.AdditiveBlending,color:map===line?0x54dfff:0xffffff
+    })
+  }
+  for(const key of ['trace','legacyTrace']){
+    pools[key]=effectPool(scene,dash[key],null,{
+      blending:T.AdditiveBlending,color:new T.Color(...dash.color),side:T.FrontSide
     })
   }
   return pools
@@ -38,6 +44,21 @@ export function landing(place,a,reduced=false){
   place('lightning',0,3.5,0,8,.84*k,0)
 }
 
+// The prefab poses already lean forward along local Z. Leave each pose
+// behind the caster at a fixed point on the actual wall-limited dash.
+export function dashTraces(place,age,legacy,yaw,length){
+  const key=legacy?'legacyTrace':'trace'
+  const dx=Math.sin(yaw),dz=Math.cos(yaw)
+  for(const fraction of [0,.34,.68]){
+    const distance=length*fraction
+    if(length-distance<1.6||age*length/.24-distance<.7)continue
+    const a=(age-.24*fraction)/.27
+    if(a<=0||a>=1)continue
+    const center=distance-.85
+    place(key,center*dx,0,center*dz,1.25,.74*Math.min(1,a*5)*(1-a),0,yaw)
+  }
+}
+
 export async function echoEffects(scene,game){
   const pools=await echoPools(scene,await fetch('assets/echo.json').then(r=>r.json()))
   const hero=game.heroes.find(u=>u.hero.id===537)
@@ -53,6 +74,10 @@ export async function echoEffects(scene,game){
   return (hidden,visible,reduced)=>{
     const t=game.time
     if(hero.hp&&!hidden.has(hero)&&visible(hero)){
+      const cast=hero.thunderCast
+      if(!reduced&&cast?.origin&&t-cast.at<.46&&
+        (hero.team===game.player.team||inSight(game,cast.origin,game.player.team)))
+        dashTraces(at(cast.origin),t-cast.at,cast.legacy,cast.yaw,cast.length)
       if(hero.rising>t)ascent(at(hero),Math.max(0,1.5+t-hero.rising),Math.atan2(hero.face.x,hero.face.y),reduced)
       if(hero.legacyUntil>t)at(hero)('aura',0,.13,0,1.25,.6*Math.min(1,(hero.legacyUntil-t)*4),-Math.PI/2,reduced?0:t*1.6)
     }

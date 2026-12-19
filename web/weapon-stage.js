@@ -186,7 +186,7 @@ function volley(place,slot,t){
   }else bombImpact(place,x,1.1,air?.76:1.25,(age-duration)/.4)
 }
 
-function lightning(place,slot,t){
+function lightning(place,slot,t,leftClips,recast,legacy){
   if(slot===2){
     // The weapon is authored in hero units. Only compress the arena effects.
     const layer=(name,x,y,z,size,alpha,pitch,yaw)=>name==='weapon'?
@@ -198,6 +198,10 @@ function lightning(place,slot,t){
     }
   }
   if(slot===0){
+    if(t<.53){
+      const fadeOut=fade(t,.53)*Math.min(1,t*10)
+      place(legacy?'legacyTrace':'trace',-.52,0,-1.1-t,1,.56*fadeOut,0)
+    }
     if(t<.53)place('flash',0,1,.29,2.2,fade(t,.53),0,t*4)
     if(t<2.5)place('ringFx',0,.27,0,2.23,fade(t,2.5),-1.26).rotateZ(t*5)
   }else if(slot===1){

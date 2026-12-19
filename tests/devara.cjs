@@ -1,3 +1,4 @@
+const dash=require('../web/assets/thunderblaze.json')
 const echo=require('../web/assets/echo.json')
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
@@ -34,6 +35,7 @@ async function run(){
             Object.assign(this.heroes[5],{x:58,y:50,hp:10000,max:10000})
           }
           if(!window.freeze)tick.call(this,dt)
+          if(window.echoPhase==='dash'&&this.player.lightningDash&&this.time-this.player.lightningDash.at>.18)window.freeze=true
           if(window.echoPhase==='rise'&&this.player.rising>this.time&&this.player.rising-this.time<.8)window.freeze=true
           if(window.echoPhase==='land'&&this.fx.some(f=>f.echo&&this.time-f.start>.15))window.freeze=true
           if(window.capture&&this.judgments[0]?.detonate)window.freeze=true
@@ -55,7 +57,16 @@ async function run(){
       await p.waitForFunction(()=>actor.last==='Run')
       await steer(false)
       await p.waitForFunction(()=>actor.last==='Run_Idle')
-      await cast(0)
+      const checkDash=async key=>{
+        await p.evaluate(()=>{window.echoPhase='dash';game.player.cd[0]=0})
+        await cast(0)
+        await p.waitForFunction(()=>window.freeze)
+        await p.waitForFunction(name=>world.children.some(m=>m.visible&&m.name===name),dash[key].name)
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/'+key+width+'.jpg'})
+        await p.evaluate(()=>{window.freeze=false;window.echoPhase=null})
+        await p.waitForFunction(name=>!world.children.some(m=>m.visible&&m.name===name),dash[key].name)
+      }
+      await checkDash('trace')
       await p.waitForFunction(()=>actor.last==='Spell1_Idle')
       await steer(true)
       await p.waitForFunction(()=>['Spell1_Run','Idle_Run'].includes(actor.last))
@@ -94,6 +105,8 @@ async function run(){
       assert.equal(await p.evaluate(()=>game.player.resolve),6)
       await cast(1)
       await p.waitForFunction(()=>game.player.resolve===0)
+      await p.waitForFunction(()=>game.player.busy<game.time)
+      await checkDash('legacyTrace')
       await press('#pause')
       await press('.pauseMenu nav button:nth-child(2)')
       assert.match(await p.innerText('.pauseMenu dl'),/Thunder Resolve/)

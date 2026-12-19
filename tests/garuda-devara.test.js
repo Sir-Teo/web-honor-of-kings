@@ -419,3 +419,21 @@ test('Thunderblaze retains both APK afterimage poses without the unbound weapon 
     for(const source of [key,mesh,'f8cc9574eaaa08e6'])assert.match(refs['dash/'+source].sha256,/^[a-f0-9]{64}$/)
   }
 })
+
+test('Thunderblaze trails stay fixed on the traveled path and fade after the dash',async()=>{
+  const {dashTraces}=await import('../web/echo-effects.js')
+  function sample(age,length,legacy=false){
+    const poses=[]
+    dashTraces((key,x,y,z,size,opacity)=>poses.push({key,x,z,opacity}),age,legacy,Math.PI/2,length)
+    return poses
+  }
+  assert.deepEqual(sample(0,6),[])
+  assert.deepEqual(sample(.18,0),[])
+  assert.equal(sample(.22,2).length,1)
+  const full=sample(.24,6,true)
+  assert.equal(full.length,3)
+  assert.ok(full.every(p=>p.key==='legacyTrace'&&Math.abs(p.z)<1e-6&&p.opacity>0&&p.opacity<1))
+  assert.equal(full[0].x,sample(.1,6)[0].x)
+  assert.ok(full[0].opacity<full[1].opacity)
+  assert.deepEqual(sample(.46,6),[])
+})

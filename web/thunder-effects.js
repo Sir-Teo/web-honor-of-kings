@@ -44,6 +44,7 @@ export function thunderEffects(ctx){
         const {start}=u.lightningDash
         ctx.save()
         ctx.rotate(Math.atan2(u.y-start.y,u.x-start.x))
+        if(layered)ctx.globalAlpha=.32
         if(flash.naturalWidth)ctx.drawImage(flash,-Math.hypot(u.x-start.x,u.y-start.y)-1,-2,7,4)
         ctx.restore()
       }
