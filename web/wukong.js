@@ -32,8 +32,7 @@ export function staffAttack(u,target,t){
     u.staffCombo=((u.staffCombo||0)+1)%3
     u.empowered=0
   }
-  const mark=staffMark(u,target,t)
-  if(mark)mark.left--
+  return staffMark(u,target,t)
 }
 
 // Keep a legal position at every interruption point, even over a wall.

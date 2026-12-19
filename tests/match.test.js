@@ -102,6 +102,8 @@ test('Wukong blocks a control spell and spends a mark on his leap attack',()=>{
   g.attack(p,mage)
   assert.equal(p.action,'Atk4_2')
   assert.equal(p.empowered,0)
+  assert.equal(mage.mark.left,3)
+  g.tick(.16)
   assert.equal(mage.mark.left,2)
   assert.ok(p.x>50)
 })

@@ -560,7 +560,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
             elapsed=Math.min(.999,fraction)*(clip.rows.length-1)/clip.rate
           }
           if(m.blades&&/^Spell[12](_Suit)?$/.test(a))elapsed=Math.min(.999,elapsed/.65)*(clip.rows.length-1)/clip.rate
-          if(a.startsWith('Atk4_')&&u.hero?.id===167)elapsed*=2.4
+          if(a.startsWith('Atk4_')&&u.hero?.id===167)elapsed=(t-u.attackAt)*2.4
           if(a==='Spell1'&&u.oakMotion)elapsed=(t-u.oakMotion.start)*u.oakMotion.rate
           if(a==='Spell3'&&u.vault)elapsed=t-u.vault.start
           if(!defeat&&u.hero?.id===105){
@@ -1039,6 +1039,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       ctx.restore()
     }
     for(const shot of game.shots){
+      if(shot.meleeAt!=null)continue
       if(shot.laneType&&(drawLaneShots||shot.u.windup===shot))continue
       if(!inSight(game,shot,player.team))continue
       if(shot.laneType){

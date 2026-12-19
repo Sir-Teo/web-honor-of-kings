@@ -45,7 +45,7 @@ test('crimson attacks stack slow twice and burn for two ticks',()=>{
   g.time=30;g.golem(c,0);Object.assign(p,c.spawn)
   p.crimson=100
   for(let i=1;i<=2;i++){
-    p.busy=p.next=0;g.attack(p,c);g.tick(.01)
+    p.busy=p.next=0;g.attack(p,c);g.tick(.11)
     assert.equal(c.chillStacks,i)
   }
   const before=c.hp

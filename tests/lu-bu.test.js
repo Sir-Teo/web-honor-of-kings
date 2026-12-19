@@ -89,6 +89,7 @@ test('the landing point backs out of impassable terrain along the aim direction'
 
 test('enchanted attacks bypass physical immunity and heal only on a successful hit',()=>{
   const {g,p,e,tick}=setup()
+  p.x=e.x-p.range
   p.hp=1000;p.enchant=8
   e.immune=8
   g.attack(p,e)

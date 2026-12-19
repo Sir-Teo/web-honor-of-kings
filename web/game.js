@@ -1,3 +1,4 @@
+import {prepareMelee,meleeReady} from './melee.js'
 import {monsterContact} from './monster-motion.js'
 import {skillCooldown} from './skill-cooldown.js'
 import {basePower,strike,adjustedDamage} from './strikes.js'
@@ -33,7 +34,7 @@ import {recordDefeat} from './announcements.js'
 import {advanceNimbus,endRecall,rideNimbus,advanceLeap,blockSkill,castWukong,staffAttack} from './wukong.js'
 import {vaultTarget,castYu,advanceYu} from './consort-yu.js'
 import {pursuit,chaseBonus,clearSlows,dryadAttack,dryadHit} from './traits.js'
-import {advanceLianPo,castLianPo,heavyStrike} from './lian-po.js'
+import {advanceLianPo,castLianPo,heavyStrike,heavyImpact} from './lian-po.js'
 import {chargeReach,chargeStrike,chargeImpact,markedHit,markedSpeed,holyVanguard,excaliburTarget,castArthur} from './arthur.js'
 import {advanceLuban,castLuban,suppress,barrageReady,barrageShape} from './luban.js'
 import {advanceSun,bowAttack,bowHit,castBow} from './hou-yi.js'
@@ -700,11 +701,11 @@ export class Match{
       }
     }
     const cleave=u.hero?.id===129&&u.empowered>t,valiant=u.charge>t
-    let hammer,critical=false
+    let hammer,staffMark,ramHits,critical=false
     if(u.hero){
       const result=strike(this,u,v,power)
       power=result.power;critical=result.critical;u.critCharge=result.charge
-      if(u.hero.id===105)heavyStrike(this,u,v)
+      if(u.hero.id===105)ramHits=heavyStrike(u,v)
       if(cleave)u.empowered=0
       if(u.hero.id===193&&u.empowered>t){
         const landing=shift(u,u.face,Math.max(0,dist(u,v)-1.5))
@@ -716,7 +717,7 @@ export class Match{
         u.hammer=0
         hammer={damage:result.hammer,slow:hammerSlow(u)}
       }
-      if(u.hero.id===167)staffAttack(u,v,t)
+      if(u.hero.id===167)staffMark=staffAttack(u,v,t)
       if(valiant)chargeStrike(this,u,v)
     }
     if(u.boss||u.kind==='golem'||u.kind==='wild'){
@@ -724,11 +725,14 @@ export class Match{
       return
     }
     if(u.hero?.id===169)return bowAttack(this,u,v,power,critical)
-    const shot={u,v,life:v.life,hammer,valiant,critical,sourceLife:u.life,...pos(u),damage:power,speed:u.range>4?30:55}
+    const shot={u,v,life:v.life,hammer,staffMark,ramHits,valiant,critical,sourceLife:u.life,...pos(u),damage:power,speed:u.range>4?30:55}
     if(u.skin&&u.kind==='minion')windup(shot)
     if(cleave)beginCleave(this,u,v,shot)
     else if(u.tempestDash)u.tempestDash.shot=shot
-    else this.shots.push(shot)
+    else{
+      if(u.hero)prepareMelee(shot)
+      this.shots.push(shot)
+    }
   }
   canUpgrade(u,i){
     if(u.points<1||!Number.isInteger(i)||i<0||i>2)return false
@@ -1277,14 +1281,17 @@ export class Match{
     advanceYu(this,dt)
     if(this.sunArrows.length)this.sunArrows=this.sunArrows.filter(a=>advanceSun(this,a,dt))
     for(const s of this.shots){
+      if(s.meleeAt!=null&&!meleeReady(s,t))continue
       const flight=s.laneType?releaseShot(this,s,dt):dt
       if(s.done||s.u.windup===s)continue
       if(!alive(s.v)||s.v.life!==s.life){s.done=true;continue}
-      if(dist(s,s.v)<=s.speed*flight){
+      if(s.meleeAt!=null||dist(s,s.v)<=s.speed*flight){
         const v=s.v
         const before=v.hp
         const shield=v.shield
         if(s.hammer)hammerImpact(this,s)
+        if(s.ramHits!=null)heavyImpact(this,s.u,v,s.ramHits)
+        if(s.staffMark&&v.mark===s.staffMark&&s.staffMark.left)s.staffMark.left--
         this.hurt(s.u,v,s.damage,!!s.ice,false,s.secondary,s.hammer?s.u.hero.skills[0][0]:undefined,s.critical)
         if(s.u.hero?.id===166&&(before>v.hp||shield>v.shield)){
           markedHit(this,s.u,v)

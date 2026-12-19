@@ -17,12 +17,15 @@ const direction=(a,b)=>{
 }
 
 export const heavyDamage=u=>u.ranks[0]&&u.ramHits===2?250+50*(u.ranks[0]-1)+bonus(u):0
-export function heavyStrike(g,u,v){
-  if(!u.ranks[0]||!ground(v))return 0
-  u.ramHits=((u.ramHits||0)+1)%3
-  if(u.ramHits)return 0
-  u.action='Atk1_Suit'
-  g.effect('ring',v,v,color,.25,2)
+export function heavyStrike(u,v){
+  if(!u.ranks[0]||!ground(v))return
+  const next=((u.ramHits||0)+1)%3
+  if(!next)u.action='Atk1_Suit'
+  return next
+}
+export function heavyImpact(g,u,v,next){
+  u.ramHits=next
+  if(!next)g.effect('ring',v,v,color,.25,2)
 }
 
 function slow(g,e,rate,end){
