@@ -54,6 +54,7 @@ export function route(a,b){
   return path
 }
 export function waypoint(u,goal){
+  if(u.skyLanding)return goal
   if(clearLine(u,goal)){u.route=null;return goal}
   let path=u.route
   if(!path?.length||Math.hypot(path[0].x-goal.x,path[0].y-goal.y)>2){

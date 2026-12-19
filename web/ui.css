@@ -465,7 +465,8 @@ dialog:has(.gallery){padding:0;width:min(900px,94vw)}
   #quick:not([hidden]){gap:.25em;padding-right:.35em}
 }
 .desktop #quick::after{content:'V';padding:.1em .4em;border:1px solid #8baad4;border-radius:3px;font-size:12px}
-#editBuild,#viewOwned{float:right;margin-left:.4em;color:var(--gold);padding:.45em .65em}
+#bindItem:disabled{color:#8dbacb}
+#editBuild,#viewOwned,#bindItem{float:right;margin-left:.4em;color:var(--gold);padding:.45em .65em}
 .build:not([hidden]),.slots{display:flex;align-items:center;gap:.38em}
 .build{background:#06152999;padding:.5em 1em;justify-content:center}
 .build select{background:#0e2844;color:white;border:1px solid #8cb7e36b;padding:.45em;font:inherit;max-width:30%}

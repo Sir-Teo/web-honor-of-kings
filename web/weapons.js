@@ -12,7 +12,13 @@ export const weapons=[
   [1155,"Daybreaker's Virtue",2570,{attack:75,speed:30,crit:15},[1121,1123,1113]],
   [11210,'Mortal Punisher',2080,{attack:100,speed:20,drain:20},[1121,1114,1112]]
 ]
+const maimNote='Maim · The first hero hit by a skill slows by 10–20% and deals 20% less damage to you for 3s. Cooldown 8s. '
+const precisionNote='Precision · Basic hits deal 25 extra damage, doubled for ranged heroes. '
 export const weaponNotes={
+  11311:maimNote+'Dispel · Reduce damage taken by 30% for 3s. Cooldown 75s.',
+  1157:maimNote+'Dispel · Cleanse control, reduce damage by 35%, gain 30% movement speed and cross terrain for 3s. Hero kills refresh the duration. Cooldown 75s.',
+  1141:precisionNote+'Daybreak · Gain 20% movement speed and 125 ranged attack reach for 5s. Cooldown 75s.',
+  1156:precisionNote+'Daybreak · Gain 40% movement speed for 5s. Ranged attacks gain 125 reach and hit a second enemy for 30% damage. Cooldown 75s.',
   1125:'Anti-Mage · Gain magic defense equal to half your physical attack, up to 250.',
   1126:'Destruction · Basic attacks add 80–160 physical damage plus 7% of the target’s extra HP.',
   1127:'Dark Curtain · Survive lethal damage at 1 HP. Gain immunity and 15% movement and attack speed for 1s (0.75s ranged), plus 0.01s per 5s equipped, up to 0.5s extra. Cooldown 120s.',
@@ -86,7 +92,7 @@ export function weaponRoll(u,t){
 export function weaponDamage(u,v,t,master=u.master){
   const gear=u.weapons
   let physical=0,sorcery=0,excalibur=0
-  if(gear?.has(1155))physical+=ranged(u)?50:25
+  if(gear?.has(1155)||gear?.has(1141)||gear?.has(1156))physical+=ranged(u)?50:25
   if(gear?.has(1126))physical+=80+80*progress(u)+.07*(v.bonus?.health||0)
   if(master===u.master&&master?.until>t){
     if(master.arcane)sorcery=180+180*progress(u)+.4*u.magic
@@ -115,6 +121,14 @@ export function weaponHit(g,u,v,roll){
   if(physical&&v.hp)g.hurt(u,v,physical,false,false,true,'Weapon damage')
   if(sorcery&&v.hp)g.hurt(u,v,sorcery,true,false,true,'Savagery')
   if(excalibur&&v.hp)g.hurt(u,v,excalibur,true,false,true,'Excalibur')
+  if(u.sunpool&&u.daybreakUntil>t&&ranged(u)){
+    const target=g.enemies(u,4,v).filter(e=>e!==v&&e.kind!=='tower'&&e.kind!=='base'&&!g.concealed(e,u.team))
+      .sort((a,b)=>Math.hypot(a.x-v.x,a.y-v.y)-Math.hypot(b.x-v.x,b.y-v.y))[0]
+    if(target){
+      g.effect('bolt',u,target,'#ffda83',.2)
+      g.hurt(u,target,.3*u.atk,false,false,true,'Daybreak')
+    }
+  }
   if(!spark)return
   u.sparks=((u.sparks||0)+1)%3
   const chain=u.sparks===0?160+240*progress(u):0

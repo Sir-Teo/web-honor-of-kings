@@ -27,7 +27,7 @@ import {buildFor,recommend,purchase,items,indexOf} from './equipment.js'
 import {settings,save} from './lobby.js'
 import {equipment} from './shop.js'
 import {barrageReady} from './luban.js'
-import {moonguard,moonItem,moonCooldown} from './moonguard.js'
+import {useActive,actives} from './active-items.js'
 import {activateRoam,roamCooldown,roamDuration} from './roaming.js'
 import {laneNames,summon,onPath} from './shadow.js'
 import {Match,unit,recoveryCooldown} from './game.js'
@@ -254,7 +254,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   moon.onpointerup=e=>{
     if(e.pointerType==='touch'&&!e.isPrimary&&moon.contains(document.elementFromPoint(e.clientX,e.clientY)))moon.click()
   }
-  moon.onclick=()=>{if(moonguard(g,p))stopAim()}
+  moon.onclick=()=>{if(useActive(g,p))stopAim()}
   const roam=$('#roam')
   roam.onpointerup=e=>{
     if(e.pointerType==='touch'&&!e.isPrimary&&roam.contains(document.elementFromPoint(e.clientX,e.clientY)))roam.click()
@@ -715,14 +715,15 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     commonButton.classList.toggle('cool',remaining>0)
     const active=p.roam?.skill
     roam.hidden=!active
-    const guard=moonItem(p)
+    const guard=p.activeItem,skill=actives[guard]
     moon.hidden=!guard
     if(guard){
       moon.classList.toggle('paired',!!active)
-      moon.title=(desktop()?'N · ':'')+'Moonguard · Immune and unable to act for 1.5s'
+      moon.setAttribute('aria-label',skill.name)
+      moon.title=(desktop()?'N · ':'')+skill.name+' · '+skill.text
       moon.style.backgroundImage='url(assets/items/'+guard+'.png)'
-      const left=Math.max(0,(p.moonReady||0)-g.time)
-      cooldownRing(moon,left,moonCooldown)
+      const left=Math.max(0,(p[skill.ready]||0)-g.time)
+      cooldownRing(moon,left,75)
       moon.classList.toggle('cool',left>0)
       moon.firstChild.textContent=Math.ceil(left)||''
     }
@@ -744,7 +745,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     }
     $('#buffs').innerHTML=['azure','crimson','reign','stormUntil','primalUntil','wounded','dread','legacyUntil','enchant','hiddenUntil','fade'].filter(k=>p[k]>g.time)
       .map(k=>`<span class="${k}">${k==='hiddenUntil'?'Stealth':k==='legacyUntil'?'Legacy':k==='stormUntil'?'Storm':k==='primalUntil'?'Primal Bond':k} ${Math.ceil(p[k]-g.time)}s</span>`).join('')
-    for(const [key,label] of [['moonUntil','Moonguard'],['curtainUntil','Dark Curtain'],['imperil','Imperil'],['coldUntil','Cold Steel'],['shockUntil','Frost Shock'],['rallyUntil','Rally'],['mirrorUntil','Revealed'],['sprintUntil','Sprint'],['guardUntil','Intimidate'],['weakenedUntil','Weakened'],['rageUntil','Frenzy'],['charge','Charge'],['whirlUntil','Whirl'],['nextBolt','Extra bolt'],['shadowSpeed','Attack speed'],['vaultSpeed','Attack speed'],['stormStrike','Storm Strike']]){
+    for(const [key,label] of [['skyUntil','Dispel'],['daybreakUntil','Daybreak'],['maimSlow','Maim'],['moonUntil','Moonguard'],['curtainUntil','Dark Curtain'],['imperil','Imperil'],['coldUntil','Cold Steel'],['shockUntil','Frost Shock'],['rallyUntil','Rally'],['mirrorUntil','Revealed'],['sprintUntil','Sprint'],['guardUntil','Intimidate'],['weakenedUntil','Weakened'],['rageUntil','Frenzy'],['charge','Charge'],['whirlUntil','Whirl'],['nextBolt','Extra bolt'],['shadowSpeed','Attack speed'],['vaultSpeed','Attack speed'],['stormStrike','Storm Strike']]){
       if(p[key]>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>${label} ${Math.ceil(p[key]-g.time)}s</span>`)
     }
     if(p.hp&&windSpeed(p,g.time))$('#buffs').insertAdjacentHTML('beforeend','<span>Divine Wind</span>')

@@ -1,10 +1,14 @@
-import {travel} from './nav.js'
+import {open,travel} from './nav.js'
 
 // Only walking advances the stride. Teleports, knockbacks and dashes use
 // their own movement paths and must not skip frames of the next run.
 export function walkGround(u,v,distance){
   const x=u.x,y=u.y
-  travel(u,v,distance)
+  if(u.skyLanding){
+    u.x=Math.max(0,Math.min(99.99,x+v.x*distance))
+    u.y=Math.max(0,Math.min(99.99,y+v.y*distance))
+    if(open(u.x,u.y))u.skyLanding={x:u.x,y:u.y}
+  }else travel(u,v,distance)
   const moved=Math.hypot(u.x-x,u.y-y)
   u.moving=!u.hero||moved>0
   if(u.hero&&moved){

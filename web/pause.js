@@ -79,6 +79,11 @@ function stats(g){
   if(p.auraDefense)list.push(['Guardian defenses','+'+Math.round(p.auraDefense)])
   if(p.auraSpeed)list.push(['Agility attack speed','+'+p.auraSpeed+'%'],['Agility cooldown reduction',p.auraSpeed*.75+'%'])
   if(p.jungle?.limit)list.push(['Jungle rewards',p.hunts+' / '+p.jungle.limit])
+  if(p.weapons?.has(11311)||p.weapons?.has(1157)){
+    list.push(['Dispel',p.skyReady>g.time?Math.ceil(p.skyReady-g.time)+'s':'Ready'])
+    list.push(['Maim',p.maimReady>g.time?Math.ceil(p.maimReady-g.time)+'s':'Ready'])
+  }
+  if(p.weapons?.has(1141)||p.weapons?.has(1156))list.push(['Daybreak',p.bowReady>g.time?Math.ceil(p.bowReady-g.time)+'s':'Ready'])
   if(p.magicItems?.has(1239)||p.magicItems?.has(1242))list.push(['Moonguard',p.moonReady>g.time?Math.ceil(p.moonReady-g.time)+'s':'Ready'])
   if(p.magicItems?.has(1233))list.push(['Echo',p.echoReady>g.time?Math.ceil(p.echoReady-g.time)+'s':'Ready'])
   if(p.magicItems?.has(1234))list.push(['Frostbite',p.frostbiteReady>g.time?Math.ceil(p.frostbiteReady-g.time)+'s':'Ready'])
@@ -137,6 +142,7 @@ function guide(g,desktop){
   if(desktop)lines.push(['M','Open team signals'],['J / U / I / O','Attack / Retreat / Assemble / Caution at the cursor on the field or minimap'],['K','Death recap while respawning'])
   else lines.push(['Team signals','Tap + beside the minimap and drag a signal onto the map.'])
   lines.push([desktop?'Tab then S':'Scoreboard → Signals','Share status or equipment. Mark an enemy spell as used to estimate its cooldown. Select again to clear.'])
+  lines.push([desktop?'N':'Active item','Use your equipped item. In the shop, select an owned item and choose Equip to switch abilities.'])
   if(g.player.hero.id===153&&desktop)lines.push(['T','Shadow'])
   if(!desktop&&g.settings.preciseAttack)lines.push(['Precise basic attack','Drag Attack toward an enemy. Release on gold to lock and attack. Release on red to clear.'])
   if(g.settings.portraits)lines.push([desktop?'L / Portraits':'Enemy portraits','Tap to lock or unlock. Drag a skill to aim it once.'+(desktop?' L cycles targets.':'')])

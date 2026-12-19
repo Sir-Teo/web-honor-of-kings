@@ -1,3 +1,4 @@
+import {actives} from './active-items.js'
 import {bootNotes,bootScale} from './boots.js'
 import {magicItems,magicNotes,equipMagic} from './magic-items.js'
 import {weapons,weaponNotes,equipWeapons} from './weapons.js'
@@ -67,6 +68,10 @@ const catalog=[
   [1227,'Ardent Dominion',2040,{magic:150,vamp:12,swift:7.5},[1222,1224]],
   [1236,'Staves of Sorcery',2080,{magic:180,mana:300,health:600,swift:7.5},[1243,1224,1212]],
   [1728,'Golden Blade',2070,{speed:20,magic:150,swift:7.5},[1224,1221,1112]],
+  [11311,'Pure Sky',2140,{attack:80,cdr:10,armor:150},[1124,1324]],
+  [1157,'Immovable · Sky Dome',3280,{attack:80,cdr:10,armor:150},[11311,1349]],
+  [1141,'Sunchaser',2100,{attack:40,speed:20,crit:15,swift:7.5},[1123,1116,1111]],
+  [1156,'Haste · Sunpool',3320,{attack:40,speed:20,crit:15,swift:7.5},[1141,1349]],
 ]
 
 const acts=[
@@ -104,7 +109,7 @@ export const items=catalog.map(([id,name,price,stats,recipe=[],active])=>{
   const passive=id===1136?' · Storm Strike grants 20% attack speed and 5% movement speed for 3.5s on a critical hit.':''
   const jungle=Math.floor(id/100)===15?jungleGear(id):null
   const roam=!magicNotes[id]&&id>=1700&&id<1800?roamGear(id,recipe,active):null
-  const category=magicNotes[id]?'Magic':roam?'Roam':jungle?'Jungle':String(id).startsWith('11')?'Physical':['Physical','Magic','Defense','Boots'][Math.floor(id/100)-11]
+  const category=weaponNotes[id]?'Physical':magicNotes[id]?'Magic':roam?'Roam':jungle?'Jungle':String(id).startsWith('11')?'Physical':['Physical','Magic','Defense','Boots'][Math.floor(id/100)-11]
   return {name,price,jungle,roam,note:[note+passive,bootNotes[id],weaponNotes[id],magicNotes[id],defenseNotes[id],jungle&&jungleNote(jungle),roam?.note].filter(Boolean).join(' · '),stats,id,category,recipe,icon:'assets/items/'+id+'.png'}
 })
 // A saved report keeps the original value across balance updates.
@@ -133,7 +138,7 @@ export function quote(u,i){
   const swapWait=exchange?Math.max(0,(ready||0)-(u.roamClock||0)):0
   const swap=!!exchange&&!swapWait
   const parts=(swap?[exchange]:item.recipe).map(consume)
-  const needsPearl=item.id===1349||item.id===1242&&!used.includes(indexOf(1349))
+  const needsPearl=item.id===1349||item.recipe.includes(1349)&&!used.includes(indexOf(1349))
   const locked=needsPearl&&(u.roamClock||0)<1200
   const allowed=!locked&&(!(item.jungle||item.roam)||!keep.some(k=>items[k].roam||items[k].jungle))&&(!item.jungle||u.common==='smite')&&keep.length<6&&!(item.stats.move&&keep.some(k=>items[k].stats.move))
   return {cost,keep,used,parts,swap,swapWait,locked,allowed,affordable:allowed&&u.gold>=cost}
@@ -169,6 +174,7 @@ function equip(u,bag){
   const {attack=0,magic=0,amplify=0,move=0,swift=0,speed=0,health=0,mana=0,cdr=0,drain=0,vamp=0}=total
   const base=attributes(u.hero,u.level)
   equipWeapons(u,ids,total,base)
+  if(!ids.includes(u.activeItem))u.activeItem=ids.findLast(id=>actives[id])
   equipDefense(u,ids,total)
   if(u.arcana)u.baseDefense={armor:base.armor,resist:base.resist}
   u.baseSpeed=base.speed
@@ -236,8 +242,8 @@ const plans={
   Angela:[1211,1411,1214,1423,1226,1224,1233,1232,1231,1239,1242],
   Mage:[1211,1411,1214,1423,1226,1224,1233,1232,1231,1240],
   Tank:[1311,1411,1325,1422,1331,1323,1335,1321,1333,1324,1336,1332],
-  Marksman:[1111,1411,1121,1425,1133,1123,1136,1126,1155,1138],
-  Fighter:[1111,1411,1122,1421,1131,1124,1132,1325,1323],
+  Marksman:[1111,1411,1121,1425,1133,1123,1136,1126,1155,1141,1156],
+  Fighter:[1111,1411,1122,1421,1131,1124,1132,11311,1325,1323,1157],
   Assassin:[1111,1411,1124,1425,1137,1121,1133,1134,1138,1127]
 }
 export function autoBuy(u){
@@ -260,8 +266,8 @@ const defaults={
   Angela:[1423,1226,1233,1232,1231,1239],
   Mage:[1423,1226,1233,1232,1231,1240],
   Tank:[1422,1331,1335,1333,1336,1332],
-  Marksman:[1425,1133,1136,1126,1155,1138],
-  Fighter:[1421,1131,1124,1132,1325,1323],
+  Marksman:[1425,1133,1136,1126,1155,1141],
+  Fighter:[1421,1131,11311,1132,1325,1323],
   Assassin:[1425,1137,1133,1134,1138,1127]
 }
 export function buildFor(hero,builds,common){

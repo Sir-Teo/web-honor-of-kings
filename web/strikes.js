@@ -50,6 +50,8 @@ export function adjustedDamage(g,u,v,damage){
   if(v.enlightenment)damage*=1-v.enlightenment
   if(u.rageUntil>t)damage*=1.1
   if(u.weakenedUntil>t)damage*=1-u.weakness
+  if(v.skyUntil>t)damage*=v.dome?.65:.7
+  if(v.maimed?.until>t&&v.maimed.enemy===u&&v.maimed.life===u.life)damage*=.8
   if(v.guardUntil>t)damage*=.8
   if(v.starGuard>t)damage*=1-(.15+.15*v.ranks[2])
   if(onPath(g,v))damage*=.9

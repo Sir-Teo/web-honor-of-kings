@@ -1,3 +1,4 @@
+import {actives,selectActive} from './active-items.js'
 import {heroes,art} from "./heroes.js"
 import {sanctuaryStatus} from './sanctuary.js'
 import {buildFor,items,indexOf,quote,resale,sell,purchase,preorder} from './equipment.js'
@@ -164,6 +165,15 @@ export function equipment(dialog,settings,{player,time=0,hero=player?.hero,onSav
       view.textContent='Recipe'
       view.onclick=()=>inspect(player.bag[selected])
       footer.prepend(view)
+      if(actives[item.id]){
+        const bind=document.createElement('button')
+        bind.id='bindItem'
+        bind.disabled=player.activeItem===item.id
+        bind.textContent=bind.disabled?'Equipped':'Equip'
+        bind.title='Assign '+actives[item.id].name+' to the active item button'
+        bind.onclick=()=>{selectActive(player,item.id);render()}
+        footer.prepend(bind)
+      }
       $('#sell').onclick=()=>{sell(player,selected);selected=-1;render()}
     }
   }
