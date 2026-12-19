@@ -24,3 +24,25 @@ def export_control_surfaces():
             assert round(unpack_from('<f', mat, pos)[0], 2) == .85
         texture(prefix + '.png', stream, 128, 128)
         sources[prefix + '.png']['match'] = 'visual'
+
+
+def export_control_particles():
+    from export import out, json
+    prefab = source('stun/prefab', '2985a5abdb1edfc1')
+    mat = source('stun/Material', '9f4d781b6d04e8a9')
+    tex = source('stun/Texture2D', '4955d854bb9447cb')
+    material = next(o for o in UnityPy.load(mat).objects if o.type.name == 'Material')
+    image = next(o for o in UnityPy.load(tex).objects if o.type.name == 'Texture2D')
+    assert pack('<q', material.path_id) in prefab and pack('<q', image.path_id) in mat
+    assert image.read().m_Name == 'FX_add_04'
+    p = next(o.read() for o in UnityPy.load(prefab).objects if o.type.name == 'ParticleSystem')
+    assert p.RotationModule.enabled and not p.InitialModule.startSpeed.scalar
+    tint = p.InitialModule.startColor.maxColor
+    # The custom UV component selects from a 3x3 atlas. The extracted
+    # ETC2 sheet and the two cells are matched visually.
+    texture('control-particles.png', 'bccd4d87ae1cfae1', 256, 256)
+    sources['control-particles.png']['match'] = 'visual'
+    data = dict(size=p.InitialModule.startSize.scalar, speed=p.RotationModule.curve.scalar,
+                tint=[round(x*255) for x in (tint.r,tint.g,tint.b)],
+                stun=[86, 1, 83, 83], silence=[1, 1, 83, 83])
+    (out/'control-particles.json').write_text(json.dumps(data)+'\n')

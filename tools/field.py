@@ -4,7 +4,7 @@ from river_parts import export_river_parts
 from defense_flashes import export_defense_flashes
 from target_rings import export_target_rings
 from spawn import export_spawn
-from control_surfaces import export_control_surfaces
+from control_surfaces import export_control_surfaces, export_control_particles
 from map_units import export_map_units
 from awards import export_awards
 from lineup_badges import export_badges
@@ -181,6 +181,7 @@ def export_field():
     export_wukong()
     export_wuyan()
     export_control_surfaces()
+    export_control_particles()
     export_lu_bu()
     export_dian_wei()
     export_gao()

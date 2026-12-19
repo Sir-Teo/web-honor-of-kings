@@ -10793,6 +10793,23 @@
     "sha256": "80c15b69f6ff683a0ae2791086a0c895c92b25c878018ad4a3c110e0d361b7bd",
     "match": "visual"
   },
+  "stun/prefab": {
+    "key": "2985a5abdb1edfc1",
+    "sha256": "d3cd1183d0aac969501426037f81b0fd38de49537ed1b8b937aae9cd34d40ad3"
+  },
+  "stun/Material": {
+    "key": "9f4d781b6d04e8a9",
+    "sha256": "65cb4d13b9a5a9ad415ec38fec93d1c77928aedd390158871f4ea2f71c751e30"
+  },
+  "stun/Texture2D": {
+    "key": "4955d854bb9447cb",
+    "sha256": "1c23ff45e4c367afaf5ee3ca12b5758ccc39fe49d59f1cc866e3ac6a5f43baf7"
+  },
+  "control-particles.png": {
+    "key": "bccd4d87ae1cfae1",
+    "sha256": "d68add1d5047c9859b1792151469ca7ee6f9e80a13eb8b2b007cec62838b42d2",
+    "match": "visual"
+  },
   "spawn/spiral/Mesh": {
     "key": "d0016e1ac2ae9e9f",
     "sha256": "076d7a1e673c598a3f9fb07f0c474251e59150819d2fe41f0b8b002ba42ef504"
