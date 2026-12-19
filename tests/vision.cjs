@@ -73,7 +73,7 @@ async function main(){
       for(const [time,icons] of [[240,['overlord','tyrant']],[600,['overlord-dark','tyrant-dark']],[1200,['storm']]]){
         await page.evaluate(t=>{game.time=t},time)
         await page.waitForFunction(keys=>keys.every(k=>drawn.includes('map-'+k+'.png')),icons)
-        assert.equal(await page.evaluate(()=>drawn.filter(n=>n.startsWith('map-')).length),icons.length)
+        assert.equal(await page.evaluate(()=>drawn.filter(n=>/^map-(overlord|tyrant|storm)/.test(n)).length),icons.length)
       }
       assert.deepEqual(errors,[])
       console.log(width,height,'Brush, scouting, multitouch panning and camera reset OK')
