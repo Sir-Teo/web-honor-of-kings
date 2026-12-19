@@ -68,7 +68,8 @@ export function banPickStage(stage,settings){
     release()
     drag=null
     try{
-      const result=await Promise.all([loadBody(hero.id,quality!=='eco'),motion(hero.id,'Idle')])
+      const detailed=quality!=='eco'
+      const result=await Promise.all([loadBody(hero.id,detailed,detailed&&!!renderer.isWebGLRenderer),motion(hero.id,'Idle')])
       if(token!==version)return
       ;[body,idle]=result
       turn=body.rotation.y=portraitYaw[hero.id]

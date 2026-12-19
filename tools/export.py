@@ -186,6 +186,31 @@ def mesh(name,key,hero,detail=False,*,golem_effect=False):
         (out/file).write_text(json.dumps(clip,separators=(',',':'),allow_nan=False))
     (out/name).write_text(json.dumps(dict(nodes=nodes,parts=parts),separators=(',',':')))
 
+def export_devara_lighting():
+    # _LightTex is separate from the diffuse on both Mid materials. Check
+    # the Unity path IDs before using the visually matched ETC2 streams.
+    settings = {}
+    for form, mat, meta, base, pixels in [
+        ('537', '4e5d39705c9b1dcc', '565344d044b1b81c', 'edcde97d9fd78e05', 'de0dff724c14a932'),
+        ('legacy', 'f4ee53456640f4fb', 'ac0a61447e0a6a0d', '9732a3ace5623d13', '909f0ec342be241b'),
+    ]:
+        key = form+'-light'
+        obj, = UnityPy.load(source(key+'/material',mat)).objects
+        props = obj.read().m_SavedProperties
+        refs = dict(props.m_TexEnvs)
+        for slot, asset in [('_MainTex',base),('_LightTex',meta)]:
+            tex, = UnityPy.load(source(key+'/'+slot,asset)).objects
+            assert tex.path_id == refs[slot].m_Texture.m_PathID
+            info = tex.read()
+            assert (info.m_Width,info.m_Height,info.m_TextureFormat)==(1024,1024,45)
+        texture(key+'.png',pixels,1024,1024)
+        sources[key+'.png'].update(texture=info.m_Name,match='visual')
+        floats = dict(props.m_Floats)
+        color = dict(props.m_Colors)['_GlowColor']
+        settings[form] = dict(glow=[color.r,color.g,color.b],intensity=floats['_GlowIntension'],
+                              metalness=floats['_Metalness'],gloss=floats['_Glossiness'])
+    (out/'devara-light.json').write_text(json.dumps(settings,indent=2)+'\n')
+
 def export_heroes():
     for name,key in [('EN','096a0625fb6317fb'),('EN_Bold','449866bb5672ec1d'),('EN_Art','8a9aa58698bb48f4')]:
         font=next(o.read() for o in UnityPy.load(source(name+'.ttf',key)).objects if o.type.name=='Font')
@@ -238,6 +263,7 @@ def export_heroes():
         elif hero==537:
             texture('537-body.png',diffuse,1024,1024)
             texture('legacy-body.png','922caac280aa5c63',1024,1024)
+            export_devara_lighting()
             mesh('legacy.json','c8b2bf081a90e6ea','legacy')
         else:
             texture(f'{hero}-body.png',diffuse,256,256)

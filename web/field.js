@@ -209,7 +209,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   let disposed=false,drawBreak
   async function prepareActor(u,lineup){
     const id=u.buff||u.hero.id
-    const body=await loadBody(id,!!renderer&&quality==='high')
+    const body=await loadBody(id,!!renderer&&quality==='high',!!renderer&&quality!=='eco')
     body.clips={}
     if(id===129)body.axe=body.getObjectByName('Bip001 Prop1')
     if(id===123||id===129||id===166)body.leapRoot=body.getObjectByName('Bip001')

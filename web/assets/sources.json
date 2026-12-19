@@ -14907,5 +14907,41 @@
     "sha256": "f0a1c1acf239d0484791a1f83df96c06d2cfbaff639c9c7ab56537644fe0db3b",
     "sprite": "Map_Skill_Indicator_Circle",
     "match": "visual"
+  },
+  "537-light/material": {
+    "key": "4e5d39705c9b1dcc",
+    "sha256": "f4bfc316ba808c178c59b0b5b5fdb031ce8d63481dd3d14577afd578819103fe"
+  },
+  "537-light/_MainTex": {
+    "key": "edcde97d9fd78e05",
+    "sha256": "41578011edb5458a3304bfdb0304b6636370ff11bf91c85656ee67d4bd9cb9bc"
+  },
+  "537-light/_LightTex": {
+    "key": "565344d044b1b81c",
+    "sha256": "7256d30cfd517b9e3c1f041c397935657a8e7ea4aea36242ccafffb9dc76fbe4"
+  },
+  "537-light.png": {
+    "key": "de0dff724c14a932",
+    "sha256": "0555b76630d0b4cf06fec90ca3fd3a58cf1f1574977c6d5707713c5d9becaa51",
+    "texture": "53700_Difanluo_M_Lod",
+    "match": "visual"
+  },
+  "legacy-light/material": {
+    "key": "f4ee53456640f4fb",
+    "sha256": "284917e8db0eff92136638e6ee7cf675ab829ba67c60129429b7cbf3b8da753b"
+  },
+  "legacy-light/_MainTex": {
+    "key": "9732a3ace5623d13",
+    "sha256": "de2117fb2fdfd1da2e55f96b5c57f1bf3bb4ed15144a4982759e461c9684725f"
+  },
+  "legacy-light/_LightTex": {
+    "key": "ac0a61447e0a6a0d",
+    "sha256": "b07e4dd0db28c712da5e3edfb6d50e4808c16f4cb863ca93af87cefced728646"
+  },
+  "legacy-light.png": {
+    "key": "909f0ec342be241b",
+    "sha256": "43cabd2ec953fcd32faec0f1b135874cb3ff475bcdf66de8aa32fc19bfa9eb5a",
+    "texture": "53700_Difanluo_BianShen_M_Lod",
+    "match": "visual"
   }
 }

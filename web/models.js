@@ -13,13 +13,39 @@ function cached(key,load){
   }))
   return cache.get(key)
 }
-export async function loadBody(id,detail=false) {
+async function devaraLight(form){
+  const [values,map]=await Promise.all([
+    cached('devara-light',()=>fetch('./assets/devara-light.json').then(r=>r.json())),
+    cached(form+'-light',()=>new T.TextureLoader().loadAsync('./assets/'+form+'-light.png'))
+  ])
+  return {...values[form],map}
+}
+
+function attachLight(body,light){
+  if(!light)return
+  const glow=new T.Color().fromArray(light.glow).convertSRGBToLinear().multiplyScalar(light.intensity)
+  let first=true
+  body.traverse(part=>{
+    if(!part.isSkinnedMesh)return
+    part.material.heroLight={...light,glow}
+    // The three Legacy skins share one map, just like their diffuse.
+    if(first)part.material.addEventListener('dispose',()=>light.map.dispose())
+    first=false
+  })
+}
+
+export async function loadBody(id,detail=false,lit=detail) {
   if(id===537){
-    const [base,transformed]=await Promise.all([loadBody('537',detail),loadBody('legacy')])
+    const [base,transformed,normal,legacy]=await Promise.all([
+      loadBody('537',detail),loadBody('legacy'),
+      lit&&devaraLight('537').catch(()=>null),lit&&devaraLight('legacy').catch(()=>null)
+    ])
+    attachLight(base,normal)
+    attachLight(transformed,legacy)
     const group=new T.Group()
     group.add(base,transformed)
     group.base=base;group.transformed=transformed
-    transformed.traverse(part=>{if(part.isMesh)part.material.color.multiplyScalar(1.8)})
+    if(!legacy)transformed.traverse(part=>{if(part.isMesh)part.material.color.multiplyScalar(1.8)})
     transformed.visible=false
     return group
   }
