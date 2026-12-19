@@ -144,3 +144,51 @@ export function signalPose(g,model,action,reduced){
   if(left<=0)return
   return {name:'FollowMe',elapsed:age,baseTime:time,weight:Math.min(1,age/.1,left/.14)}
 }
+
+// Blend only ordinary travel. Authored takeoffs, attacks, stance changes
+// and crowd control take over immediately, even midway through a stride.
+const strides=new Set(['Idle','Run','Run2','Run_Suit','Idle_Suit'])
+export function strideWeight(model,action,clip,t,enabled){
+  if(!enabled||!strides.has(action)){
+    model.stride=null
+    return 1
+  }
+  const state=model.stride
+  const dt=state?t-state.time:Infinity
+  const suit=action.endsWith('_Suit')
+  if(!state||dt<0||dt>.2||state.suit!==suit){
+    model.stride={action,suit,time:t,yaw:model.rotation.y}
+    return 1
+  }
+
+  // Follow the short arc across the ±π seam. Movement and attack targeting
+  // use the original heading from the simulation throughout the turn.
+  const delta=model.rotation.y-state.yaw
+  const angle=Math.atan2(Math.sin(delta),Math.cos(delta))
+  const limit=dt*Math.PI/.12
+  if(Math.abs(angle)>limit)model.rotation.y=state.yaw+Math.sign(angle)*limit
+  state.yaw=model.rotation.y
+
+  if(action!==state.action){
+    state.action=action
+    state.start=state.time
+    state.duration=action.startsWith('Idle')?.14:.1
+    // Save the currently displayed pose, including a partially blended
+    // stride if the player reversed input. Reuse storage on later steps.
+    const cache=model.strideTracks??=new Map()
+    if(!cache.has(clip))cache.set(clip,clip.tracks.map(([key,prop])=>{
+      const target=model.bones[key][prop]
+      return [target,target.clone()]
+    }))
+    state.from=cache.get(clip)
+    for(const [target,value] of state.from)value.copy(target)
+  }
+  state.time=t
+  if(!state.from)return 1
+  const f=(t-state.start)/state.duration
+  if(f>=1){state.from=null;return 1}
+  // animate() mixes onto the current transforms. Restore the same source
+  // before each sample so repeat draws never accelerate the transition.
+  for(const [target,value] of state.from)target.copy(value)
+  return f*f*(3-2*f)
+}

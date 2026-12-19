@@ -7,7 +7,7 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {open,travel} from '../web/nav.js'
 import {flee} from '../web/garuda.js'
-import {glideAction,groundRun,runSeconds,walkGround,restClips,travelPose,variedPose} from '../web/locomotion.js'
+import {strideWeight,glideAction,groundRun,runSeconds,walkGround,restClips,travelPose,variedPose} from '../web/locomotion.js'
 
 const east={x:1,y:0}
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} vs ${b}`)
@@ -164,4 +164,75 @@ test('interrupting a variation restores every channel omitted by the base clip',
       assert.ok(JSON.stringify(bones)===initial,id+' '+name)
     }
   }
+})
+
+function movingRig(id){
+  const model=rig(id,'Idle',['Run','Atk1','Stun'])
+  const {nodes}=JSON.parse(readFileSync('web/assets/'+id+'.json'))
+  model.bones={}
+  model.rotation={y:0}
+  for(const [key,{position,rotation,scale}] of Object.entries(nodes)){
+    model.bones[key]={position:new Vector3(...position),quaternion:new Quaternion(...rotation),scale:new Vector3(...scale)}
+  }
+  return model
+}
+function sample(model,name,t,elapsed,yaw=0,enabled=true){
+  model.rotation.y=yaw
+  const clip=model.clips[name]
+  const weight=strideWeight(model,name,clip,t,enabled)
+  animate(model,clip,elapsed,false,false,weight)
+  return weight
+}
+
+test('stride transitions use the displayed pose, even on rapid stops and repeated frames',()=>{
+  for(const {id} of heroes){
+    if([110,537].includes(id))continue
+    const m=movingRig(id)
+    sample(m,'Idle',0,.35)
+    const idle=JSON.stringify(m.bones)
+    near(sample(m,'Run',.05,.05),.5)
+    const middle=JSON.stringify(m.bones)
+    assert.notEqual(middle,idle)
+    sample(m,'Run',.05,.05)
+    assert.equal(JSON.stringify(m.bones)===middle,true,id+' repeat')
+    near(sample(m,'Idle',.05,0),0)
+    assert.equal(JSON.stringify(m.bones)===middle,true,id+' reverse')
+    near(sample(m,'Idle',.12,.07),.5)
+    near(sample(m,'Idle',.2,.15),1)
+    const end=JSON.stringify(m.bones)
+    animate(m,m.clips.Idle,.15)
+    assert.equal(JSON.stringify(m.bones)===end,true,id+' idle')
+  }
+})
+
+test('stride turns take the short arc and combat immediately takes over',()=>{
+  for(const steps of [1,2,6]){
+    const m=movingRig(166)
+    sample(m,'Run',0,0,Math.PI-.1)
+    sample(m,'Run',.01,.01,-Math.PI+.1)
+    near(m.rotation.y,-Math.PI+.1)
+    for(let i=1;i<=steps;i++)sample(m,'Run',.01+.06*i/steps,.1,0)
+    near(m.rotation.y,-Math.PI/2+.1)
+    for(const action of ['Atk1','Stun']){
+      sample(m,'Run',.08,.2)
+      assert.ok(sample(m,'Idle',.1,.02)<1)
+      near(sample(m,action,.11,.05,Math.PI),1)
+      near(m.rotation.y,Math.PI)
+      assert.equal(m.stride,null)
+    }
+  }
+})
+
+test('camera gaps, paused redraws and reduced motion never replay earlier turns',()=>{
+  const m=movingRig(142)
+  sample(m,'Idle',0,0)
+  assert.ok(sample(m,'Run',.02,.02,Math.PI)<1)
+  const yaw=m.rotation.y
+  sample(m,'Run',.02,.02,Math.PI)
+  near(m.rotation.y,yaw)
+  near(sample(m,'Idle',1,0,Math.PI),1)
+  near(m.rotation.y,Math.PI)
+  near(sample(m,'Run',1.01,.1,0,false),1)
+  near(m.rotation.y,0)
+  assert.equal(m.stride,null)
 })
