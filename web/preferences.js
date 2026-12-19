@@ -1,9 +1,32 @@
 import {displayControls} from './display.js'
 
-// Shared by the lobby form and the live match settings panel.
-export const matchFields=`
+function volume(name,title){
+  return `<label class="volumeRow">${title}
+    <input type="range" name="${name}" aria-label="${title}" min="0" max="100" step="1">
+    <output></output>
+  </label>`
+}
+
+// Both entry points use one scrollable document so keyboard focus, swiping
+// and the section links all navigate the same set of controls.
+export function matchFields(extra){
+  const groups=[
+    ['Screen','Battle display',`
+      ${extra}
       <label><span>Fullscreen<small class="fullStatus" role="status">Applies immediately to this tab</small></span><input class="fullToggle" aria-label="Fullscreen" type="checkbox"></label>
       <label>Keep screen awake in battle<input name="keepAwake" type="checkbox"></label>
+      <label>Damage numbers<input type="checkbox" name="numbers"></label>
+      <label>Enemy portraits<input type="checkbox" name="portraits"></label>
+      <label>Offscreen enemy alerts<input type="checkbox" name="edgeAlerts"></label>
+      <label>Highlight vision range<input type="checkbox" name="visionRange"></label>
+      <small class="chaseHelp">Sharpen the edge of allied sight on the battlefield and minimap. Brush and stealth can still hide enemies inside it.</small>`],
+    ['Attack','Basic attacks',`
+      <div class="attackModes" role="group" aria-label="Attack layout">
+        <button type="button" data-mode="basic"><img width="476" height="296" alt="" src="assets/settings-basic.png"><span>Basic</span></button>
+        <button type="button" data-mode="advanced"><img width="476" height="296" alt="" src="assets/settings-advanced.png"><span>Advanced</span></button>
+      </div>
+      <label>Minion and tower buttons<input type="checkbox" name="advanced"></label>
+      <label>Minion last-hit hints<input type="checkbox" name="lastHitHints"></label>
       <label>Target priority<select name="target">
         <option value="default">Prefer heroes</option><option value="near">Nearest</option><option value="weak">Lowest HP %</option><option value="absolute">Lowest HP</option>
       </select></label>
@@ -13,13 +36,8 @@ export const matchFields=`
       <label>Chase distance<select name="chase">
         <option value="off">Off</option><option value="close">Close</option><option value="long">Long</option>
       </select></label>
-      <small class="chaseHelp">Auto attacks work while standing still. Hold Attack to chase. Move to steer instead.</small>
-      <label>Enemy portraits<input type="checkbox" name="portraits"></label>
-      <label>Offscreen enemy alerts<input type="checkbox" name="edgeAlerts"></label>
-      <label>Highlight vision range<input type="checkbox" name="visionRange"></label>
-      <small class="chaseHelp">Sharpen the edge of allied sight on the battlefield and minimap. Brush and stealth can still hide enemies inside it.</small>
-      <label>Minion and tower buttons<input type="checkbox" name="advanced"></label>
-      <label>Minion last-hit hints<input type="checkbox" name="lastHitHints"></label>
+      <small class="chaseHelp">Auto attacks work while standing still. Hold Attack to chase. Move to steer instead.</small>`],
+    ['Layout','Movement and camera',`
       <div class="layoutEntry">
         <button class="editLayout" type="button" aria-haspopup="dialog"><img src="assets/layout-edit.png" alt="">Customize touch layout</button>
         <small>Move, swap or resize buttons. Portrait and landscape keep separate layouts.</small>
@@ -30,7 +48,17 @@ export const matchFields=`
       <small class="chaseHelp">Follow starts under your thumb near the joystick. Drag beyond the circle to move it.</small>
       <label>Camera drag<select name="panSpeed">
         <option value="off">Off</option><option value="slow">Slow</option><option value="normal">Normal</option><option value="fast">Fast</option>
+      </select></label>`],
+    ['Skills','Skill controls',`
+      <label>Auto-upgrade skills<input type="checkbox" name="auto"></label>
+      <div class="wheelSettings"></div>
+      <label>Drag past wheel to cancel<input type="checkbox" name="edgeCancel"></label>
+      <label>Dash direction<select name="dashAim">
+        <option value="target">Enemy target</option><option value="move">Movement</option>
       </select></label>
+      <small class="chaseHelp">Movement follows the joystick or movement keys on tap. Aim manually to override.</small>
+      <label>Follow skill aim<input type="checkbox" name="followSkills"></label>`],
+    ['Keys','Mouse and keyboard',`
       <label>Match keyboard<select name="keyboard">
         <option value="qwerty">QWERTY · WASD</option><option value="azerty">AZERTY · ZQSD</option>
       </select></label>
@@ -45,25 +73,79 @@ export const matchFields=`
       <label>Keyboard quick cast<input type="checkbox" name="quickCast"></label>
       <small class="chaseHelp">Press a skill key to cast at the cursor. Hold Shift first to preview. Charged skills still cast on release.</small>
       <label>Desktop click to cast<input type="checkbox" name="clickCast"></label>
-      <small class="chaseHelp">Select a skill by key or click. Left-click to cast. Right-click to cancel. This turns off quick cast.</small>
-      <div class="wheelSettings"></div>
-      <label>Drag past wheel to cancel<input type="checkbox" name="edgeCancel"></label>
-      <label>Dash direction<select name="dashAim">
-        <option value="target">Enemy target</option><option value="move">Movement</option>
-      </select></label>
-      <small class="chaseHelp">Movement follows the joystick or movement keys on tap. Aim manually to override.</small>
-      <label>Follow skill aim<input type="checkbox" name="followSkills"></label>
-      <label>Game audio<input type="checkbox" name="sound"></label>
-      <label>Hero voices<input type="checkbox" name="voices"></label>
-      <label>Damage numbers<input type="checkbox" name="numbers"></label>
-      <label>Auto-upgrade skills<input type="checkbox" name="auto"></label>
-`
+      <small class="chaseHelp">Select a skill by key or click. Left-click to cast. Right-click to cancel. This turns off quick cast.</small>`],
+    ['Audio','Game audio',`
+      <label><span><img src="assets/settings-volume.png" alt="">Game audio</span><input type="checkbox" name="sound"></label>
+      ${volume('interfaceVolume','Menu sounds')}
+      ${volume('effectsVolume','Battle effects')}
+      <label><span><img src="assets/settings-voice.png" alt="">Hero voices</span><input type="checkbox" name="voices"></label>
+      ${volume('voiceVolume','Voice volume')}`]
+  ]
+  return `<div class="settingsBody">
+    <div class="settingsIndex" role="navigation" aria-label="Settings sections">
+      ${groups.map(([title])=>`<button type="button" aria-controls="options${title}">${title}</button>`).join('')}
+    </div>
+    <div class="settingScroll">
+      ${groups.map(([title,heading,content])=>`<section id="options${title}"><h3>${heading}</h3>${content}</section>`).join('')}
+    </div>
+  </div>`
+}
+
+function navigation(panel){
+  const scroll=panel.querySelector('.settingScroll')
+  const groups=[...scroll.children],links=[...panel.querySelectorAll('.settingsIndex button')]
+  function mark(i){
+    links.forEach((link,j)=>{
+      if(i===j)link.setAttribute('aria-current','location')
+      else link.removeAttribute('aria-current')
+    })
+  }
+  mark(0)
+  scroll.onscroll=()=>mark(groups.findLastIndex(group=>group.offsetTop<=scroll.scrollTop+2))
+  links.forEach((link,i)=>{
+    link.onclick=()=>{
+      scroll.scrollTop=groups[i].offsetTop
+      mark(i)
+    }
+    link.onkeydown=e=>{
+      const j={ArrowUp:i-1,ArrowLeft:i-1,ArrowDown:i+1,ArrowRight:i+1,Home:0,End:links.length-1}[e.key]
+      if(j===undefined)return
+      e.preventDefault()
+      const next=links[(j+links.length)%links.length]
+      next.focus()
+      next.click()
+    }
+  })
+}
+
+function attackLayout(panel){
+  const advanced=panel.querySelector('[name=advanced]')
+  for(const button of panel.querySelectorAll('.attackModes button')){
+    const extra=button.dataset.mode==='advanced'
+    const refresh=()=>button.setAttribute('aria-pressed',advanced.checked===extra)
+    button.onclick=()=>{if(advanced.checked!==extra)advanced.click()}
+    advanced.addEventListener('change',refresh)
+    refresh()
+  }
+}
+
+function volumeMeter(el){
+  const update=()=>{
+    el.nextElementSibling.textContent=el.value+'%'
+    el.style.setProperty('--level',el.value+'%')
+  }
+  el.oninput=update
+  update()
+}
 
 export function fillPreferences(panel,settings){
   displayControls(panel)
+  navigation(panel)
   const fields=panel.querySelectorAll(':is(input,select)[name]:not(.wheelSettings *)')
   for(const el of fields)el[el.type==='checkbox'?'checked':'value']=settings[el.name]
+  attackLayout(panel)
   for(const el of fields){
+    if(el.type==='range')volumeMeter(el)
     const other=castAlternative(el.name)
     if(other)el.addEventListener('change',()=>{
       if(el.checked)panel.querySelector('[name='+other+']').checked=false
@@ -80,5 +162,5 @@ function castAlternative(name){
 export function readPreference(el,settings){
   const other=castAlternative(el.name)
   if(other&&el.checked)settings[other]=false
-  settings[el.name]=el.type==='checkbox'?el.checked:el.value
+  settings[el.name]=el.type==='checkbox'?el.checked:el.type==='range'?el.valueAsNumber:el.value
 }

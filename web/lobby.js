@@ -7,12 +7,12 @@ import {wheelSettings} from './wheel-settings.js'
 import {matchFields,fillPreferences,readPreference} from './preferences.js'
 import {copyBuild} from './copy-build.js'
 import {showHistory} from './history-ui.js'
-import {soundEnabled,unlock} from './audio.js'
+import {configureAudio,unlock} from './audio.js'
 import {equipment} from './shop.js'
 import {art} from './heroes.js'
 
 const key='hok.preferences'
-export const settings={difficulty:'Standard',prepick:{},favorites:[],quality:'standard',keepAwake:false,shadows:true,target:'default',chase:'off',stickMode:'fixed',keyboard:'qwerty',keyLayouts:{},touchLayouts:{},panSpeed:'normal',skillWheel:'normal',dashAim:'target',skillRadius:110,aimByHero:{},castByHero:{},quickCast:false,clickCast:false,edgeCancel:false,followSkills:false,autoAttack:false,preciseAttack:false,advanced:true,lastHitHints:true,portraits:true,edgeAlerts:true,visionRange:false,sound:true,voices:true,numbers:true,auto:true,order:-1,orders:{},builds:{},spells:{},arcana:{},loadouts:{}}
+export const settings={difficulty:'Standard',prepick:{},favorites:[],quality:'standard',keepAwake:false,shadows:true,target:'default',chase:'off',stickMode:'fixed',keyboard:'qwerty',keyLayouts:{},touchLayouts:{},panSpeed:'normal',skillWheel:'normal',dashAim:'target',skillRadius:110,aimByHero:{},castByHero:{},quickCast:false,clickCast:false,edgeCancel:false,followSkills:false,autoAttack:false,preciseAttack:false,advanced:true,lastHitHints:true,portraits:true,edgeAlerts:true,visionRange:false,sound:true,interfaceVolume:100,effectsVolume:100,voiceVolume:100,voices:true,numbers:true,auto:true,order:-1,orders:{},builds:{},spells:{},arcana:{},loadouts:{}}
 try{
   const saved=JSON.parse(localStorage.getItem(key))
   for(const k of Object.keys(settings)){
@@ -24,7 +24,7 @@ if(settings.keyboard!=='azerty')settings.keyboard='qwerty'
 if(settings.quickCast)settings.clickCast=false
 for(const field of ['touchLayouts','keyLayouts','builds','spells','arcana','loadouts','orders','aimByHero','castByHero'])if(!settings[field]||Array.isArray(settings[field]))settings[field]={}
 settings.favorites=Array.isArray(settings.favorites)?[...new Set(settings.favorites.filter(Number.isInteger))]:[]
-soundEnabled(settings.sound)
+configureAudio(settings)
 export function save(){
   try{localStorage.setItem(key,JSON.stringify(settings));return true}catch{return false}
 }
@@ -82,11 +82,12 @@ export function lobby(root,dialog,pick,draft,help){
   $('#settings').onclick=()=>{
     dialog.innerHTML=`<form method="dialog" class="settings">
       <h2>Settings</h2>
+      ${matchFields(`
       <label>Graphics<select name="quality">
         <option value="eco">Low</option><option value="standard">Standard</option><option value="high">High</option>
       </select></label>
       <label>Dynamic shadows<input type="checkbox" name="shadows"></label>
-      ${matchFields}
+      `)}
       <button class="gold">Save</button> <button type="button">Cancel</button>
     </form>`
     const form=dialog.querySelector('form')
@@ -108,7 +109,7 @@ export function lobby(root,dialog,pick,draft,help){
       saveLayout()
       saveKeys()
       settings.shadows=preferred
-      soundEnabled(settings.sound);unlock();save()
+      configureAudio(settings);unlock();save()
     }
     form.querySelector(':scope > [type=button]').onclick=()=>dialog.close()
     dialog.showModal()

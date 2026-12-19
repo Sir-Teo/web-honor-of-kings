@@ -29,12 +29,25 @@ export function stopSounds(){
   playing.clear()
   last.clear();turns.clear()
 }
-export function soundEnabled(value){
-  enabled=value
+const menuCues=new Set(['button','start','select','clear'])
+function channel(key){
+  if(key.startsWith('voice-'))return 'voiceVolume'
+  if(menuCues.has(key)||key.endsWith('-select'))return 'interfaceVolume'
+  return 'effectsVolume'
+}
+const levels={effectsVolume:1,interfaceVolume:1,voiceVolume:1}
+export function configureAudio(settings){
+  enabled=settings.sound
+  for(const key of Object.keys(levels)){
+    const value=settings[key]
+    levels[key]=Number.isFinite(value)?Math.min(100,Math.max(0,value))/100:1
+  }
   if(!enabled)stopSounds()
 }
 export async function sound(key,volume=.35,signal,offset=0,sync=false,pan=0){
   if(!enabled||!context||document.hidden)return
+  const group=channel(key)
+  if(!levels[group])return
   const now=performance.now()
   if(now-(last.get(key)??-Infinity)<120)return
   last.set(key,now)
@@ -48,12 +61,12 @@ export async function sound(key,volume=.35,signal,offset=0,sync=false,pan=0){
       }).then(data=>context.decodeAudioData(data)))
     }
     const buffer=await buffers.get(key)
-    if(signal?.aborted||token!==epoch||document.hidden||context.state!=='running')return
+    if(!levels[group]||signal?.aborted||token!==epoch||document.hidden||context.state!=='running')return
     // A late crystal download should still match the camera's frame.
     if(sync)offset+=(performance.now()-now)/1000
     if(offset>=buffer.duration)return
     const node=context.createBufferSource(),gain=context.createGain()
-    gain.gain.value=volume
+    gain.gain.value=volume*levels[group]
     node.buffer=buffer
     const stereo=pan&&context.createStereoPanner?context.createStereoPanner():null
     node.connect(gain)

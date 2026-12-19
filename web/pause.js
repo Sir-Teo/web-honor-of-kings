@@ -195,13 +195,14 @@ export function pauseMenu(dialog,g,desktop,{resume,again,leave,changed}){
     <section class="abilityList">${skillList(g,desktop)}</section>
     <dl hidden>${stats(g)}</dl>
     <section class="settings liveSettings" hidden>
+      ${matchFields(`
       <small>Changes apply immediately.</small>
       <div class="concede">
         <div><b>Surrender</b><small id="voteHelp">${wait?'Available in '+time(wait):g.vote?'Vote in progress':'Four votes end the match in defeat.'}</small></div>
         <button id="startVote" aria-describedby="voteHelp" ${wait||g.vote?'disabled':''}>Start vote</button>
         <button id="cancelVote" hidden>Cancel</button>
       </div>
-      ${matchFields}
+      `)}
     </section>
     <section class="keyList" hidden>${guide(g,desktop)}</section>
     <footer><button id="leave">Hero selection</button><button id="replay">Play again</button><button id="resume" class="gold" autofocus>Resume</button></footer>

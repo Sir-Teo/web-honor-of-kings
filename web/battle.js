@@ -36,7 +36,7 @@ import {shape,burst} from './aim.js'
 import {loading,scoreboard,scoreDisplay} from './match-ui.js'
 import {lastHitDamage} from './strikes.js'
 import {commonSkills,canUseCommon,smiteDamage,smitePreview,executeMarker,flashLanding,disruptHint} from './common.js'
-import {sound,soundEnabled,unlock,stopSounds,voiced,skillAudio} from './audio.js'
+import {sound,configureAudio,unlock,stopSounds,voiced,skillAudio} from './audio.js'
 import {matchBuild} from './loadouts.js'
 import {recommend,purchase,items,indexOf} from './equipment.js'
 import {settings,save,copyGear} from './lobby.js'
@@ -363,7 +363,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function options(){
     pauseMatch()
     pauseMenu(dialog,g,desktop(),{resume,again,leave:()=>quit(),changed:name=>{
-      if(name==='sound'){soundEnabled(settings.sound);unlock()}
+      if(name==='sound'||name.endsWith('Volume')){configureAudio(settings);unlock()}
       if(name==='autoAttack')g.input.autoStopped=false
       if(name==='preciseAttack'&&!settings.preciseAttack&&g.input.lock?.precise)g.lockTarget(null)
       if(name==='touchLayouts')syncTouch()
