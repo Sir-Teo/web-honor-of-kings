@@ -282,7 +282,13 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(desktop()===useMouse)return
     clear()
     if(!useMouse){setFreeCamera(false);view.zoomBy(0)}
+    setLayout(useMouse)
+  }
+  function setLayout(useMouse){
     root.classList.toggle('desktop',useMouse)
+    // Populate the newly visible panel before the next 100 ms HUD tick.
+    if(useMouse)updateVitals()
+    nextHud=0
   }
   // A trackpad can move while a finger is holding a skill, stick or map.
   // Passive handoff must not cancel a gesture or clear a movement order.
@@ -291,7 +297,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     window.addEventListener(type,e=>contacts.delete(e.pointerId),{signal,capture:true})
   window.addEventListener('blur',()=>contacts.clear(),{signal})
   function showDesktop(){
-    if(!desktop()&&!contacts.size)root.classList.add('desktop')
+    if(!desktop()&&!contacts.size)setLayout(true)
   }
   function cancelWithRightClick(e){
     if(e.button!==2||aimOwner==null)return false

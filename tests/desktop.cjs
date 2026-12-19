@@ -86,7 +86,7 @@ async function main(){
     assert.equal(await p.textContent('.pauseMenu dl > div:first-child dd'),await p.evaluate(()=>Math.ceil(game.player.hp)+' / '+game.player.max))
     assert.equal(await p.evaluate(()=>game.time),stopped)
     await p.click('#resume')
-    for(const [width,height] of [[1920,1080],[1024,768],[640,360],[360,720],[1280,720]]){
+    for(const [width,height] of [[1920,1080],[1024,768],[800,450],[640,360],[360,720],[320,568],[1280,720]]){
       await p.setViewportSize({width,height})
       await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
       const scale=width<height?Math.max(width/23,height/46):Math.max(width/45,height/27)
@@ -99,6 +99,13 @@ async function main(){
       await p.keyboard.up('q')
       const box=await p.locator('#dock').boundingBox()
       assert.ok(box.x>=0&&box.x+box.width<=width&&box.y+box.height<=height)
+      const levels=await p.locator('#dock .spell.locked').evaluateAll(buttons=>buttons.map(button=>{
+        const level=document.createRange()
+        level.selectNodeContents(button.querySelector('span'))
+        const key=button.querySelector('small').getBoundingClientRect()
+        return {gap:key.top-level.getBoundingClientRect().bottom,bottom:key.bottom}
+      }))
+      assert.ok(levels.length>0&&levels.every(r=>r.gap>=0&&r.bottom<=box.y+box.height),JSON.stringify({width,levels}))
       const rects=await p.locator('#dock button:visible').evaluateAll(elements=>elements.map(e=>e.getBoundingClientRect().toJSON()))
       assert.ok(rects.length>=6)
       for(const a of rects)for(const b of rects)if(a!==b)

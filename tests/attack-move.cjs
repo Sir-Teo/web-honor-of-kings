@@ -31,7 +31,13 @@ async function run(){
       await p.click('.confirm button')
       await p.waitForFunction(()=>window.game&&window.world)
       const x=width*.4,y=height*.5
+      if(hybrid)await p.evaluate(()=>{
+        document.addEventListener('pointermove',()=>{
+          window.firstVitals=document.querySelector('#vitals').innerText
+        },{once:true})
+      })
       await p.mouse.move(x,y)
+      if(hybrid)assert.match(await p.evaluate(()=>firstVitals),/Hou Yi[\s\S]+\d+ \/ \d+[\s\S]+\d+ \/ \d+/)
       await p.keyboard.down('Control')
       await p.waitForFunction(()=>game.input.movePreview?.target===enemy&&window.radius===game.player.range&&
         world.children.some(o=>o.name==='Target precise Character'&&o.visible&&o.position.x===enemy.x))

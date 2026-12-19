@@ -527,7 +527,7 @@ dialog:has(.gallery){padding:0;width:min(900px,94vw)}
   --key:clamp(40px,min(5vw,8dvh),76px);
   display:flex;align-items:center;gap:calc(.22 * var(--key));position:absolute;
   bottom:max(12px,2.2dvh);left:50%;transform:translateX(-50%);
-  padding:calc(.22 * var(--key)) calc(.38 * var(--key)) calc(.33 * var(--key));
+  padding:calc(.22 * var(--key)) calc(.38 * var(--key)) max(20px,calc(.36 * var(--key)));
   background:linear-gradient(180deg,#102d48ee,#041326f7);
   border:1px solid #bbd9f450;border-top-color:#ead59bad;border-radius:12px;
   box-shadow:0 5px 24px #02091485,inset 0 1px 5px #6896bf25;
@@ -552,6 +552,10 @@ dialog:has(.gallery){padding:0;width:min(900px,94vw)}
 .desktop #score::after,.desktop #shop::after{
   display:block;content:attr(data-key);position:absolute;top:auto;bottom:-.7em;left:50%;transform:translateX(-50%);z-index:2;
   font:bold max(10px,.85em)/1.35 HoK;color:#f6e3b9;padding:0 .43em;background:#0a162a;border:1px solid #7b91a7;border-radius:4px
+}
+/* Different button diameters share one row of keys below the rank text. */
+.desktop #dock button[data-key]::after,.desktop #dock .spell small{
+  top:calc(50% + .53 * var(--key));bottom:auto
 }
 .desktop #shop::after,.desktop #score::after{font-size:11px}
 .desktop #score::after{left:auto;right:calc(100% + 3px);top:50%;bottom:auto;transform:translateY(-50%)}
