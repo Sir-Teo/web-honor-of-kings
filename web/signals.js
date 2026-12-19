@@ -1,3 +1,4 @@
+import {golemState} from './jungle.js'
 import {portalReach} from './portal.js'
 import {bossName,nextPit,rallyWindow} from './river.js'
 import {laneNames} from './shadow.js'
@@ -18,10 +19,20 @@ function mapObjective(g,point){
     const d=dist(pit?u.spawn:u,point)
     if(d<gap){closest=u;gap=d}
   }
+  for(const camp of g.camps||[]){
+    if(camp.kind!=='golem')continue
+    const {seen,pit}=golemState(g,camp)
+    if(!(seen&&!camp.returning)&&!(pit&&pit.seconds<=rallyWindow))continue
+    const d=dist(pit?camp.spawn:camp,point)
+    if(d<gap){closest=camp;gap=d}
+  }
   return closest
 }
 
-function objectiveName(u){
+const tracked=u=>u?.sideObjective||u?.kind==='golem'
+
+function objectiveName(g,u){
+  if(u.kind==='golem')return golemState(g,u).name
   if(u.sideObjective)return u.wild.name
   if(u.boss)return bossName(u)
   if(u.kind==='base')return 'crystal'
@@ -44,12 +55,12 @@ export function mapSignal(g,point){
   }
   if(!objective)return {type:'caution',label:'Caution'}
   if(!objective.hp){
-    const pit=nextPit(g,objective)
+    const pit=objective.kind==='golem'?golemState(g,objective).pit:nextPit(g,objective)
     return {objective,pit,type:'gather',label:'Assemble · '+pit.name+' in '+pit.seconds+'s'}
   }
   const defend=objective.team===g.player.team
-  const locked=!defend&&!objective.boss&&!objective.sideObjective&&g.locked(objective)
-  const label=(locked?'Protected · ':defend?'Defend ':'Attack ')+objectiveName(objective)
+  const locked=!defend&&!objective.boss&&!tracked(objective)&&g.locked(objective)
+  const label=(locked?'Protected · ':defend?'Defend ':'Attack ')+objectiveName(g,objective)
   return {objective,type:defend?'gather':'attack',locked,label}
 }
 
@@ -88,7 +99,7 @@ export function sendSignal(g,type,point){
   const allies=g.heroes.filter(u=>u!==g.player&&u!==heroTarget&&u.team===g.player.team&&u.hp&&!u.recall&&
     dist(u,call)<=(fallback?16:34))
   // Let a nearby Smite carrier help secure the pit, even with two laners closer.
-  const cost=u=>dist(u,call)-((objective?.boss||objective?.sideObjective)&&u.common==='smite'&&u.commonReady<=call.until?10:0)
+  const cost=u=>dist(u,call)-((objective?.boss||tracked(objective))&&u.common==='smite'&&u.commonReady<=call.until?10:0)
   allies.sort((a,b)=>cost(a)-cost(b))
   call.responders=new Map(allies.slice(0,fallback?4:2).map(u=>[u,u.life]))
   if(objective?.kind==='tower'&&objective.team===g.player.team&&allies.length<2&&g.portal.open){
@@ -109,11 +120,11 @@ export function liveCall(g){
   const c=g.call
   if(!c||g.time>=c.until)return false
   if(c.heroTarget)return c.heroTarget.hp>0&&c.heroTarget.life===c.life&&!g.concealed(c.heroTarget,g.player.team)
-  if(c.objective?.sideObjective){
+  if(tracked(c.objective)){
     const u=c.objective
     if(u.life!==c.life)return false
     if(c.spawnAt)return c.spawnAt===u.deadUntil
-    return u.hp>0&&!g.concealed(u,g.player.team)
+    return u.hp>0&&!u.returning&&!g.concealed(u,g.player.team)
   }
   if(c.spawnAt)return nextPit(g,c.objective)?.at===c.spawnAt
   return !c.objective||c.objective.hp>0&&c.objective.life===c.life
@@ -130,7 +141,7 @@ export function trackCall(g){
     c.responders.delete(helper)
     c.portalHelper=null
   }
-  const marker=c.heroTarget||(c.objective?.sideObjective&&c.objective)
+  const marker=c.heroTarget||(tracked(c.objective)&&c.objective)
   if(!marker)return
   if(!liveCall(g)){c.until=g.time;return}
   // Keep an advance rally on the public spawn point until the team sees it.
@@ -138,7 +149,7 @@ export function trackCall(g){
     if(!marker.hp||g.concealed(marker,g.player.team))return
     delete c.spawnAt
     c.type='attack'
-    c.label='Attack '+marker.wild.name
+    c.label='Attack '+objectiveName(g,marker)
     c.at=g.time
   }
   c.x=marker.x

@@ -104,7 +104,7 @@ export function combatSpell(g,u){
 // assignment even if another target enters range on the way to the pit.
 export function reserveSmite(g,u){
   const order=activeCall(g,u)?.objective
-  if(order?.boss||order?.sideObjective)return true
+  if(order?.boss||order?.sideObjective||order?.kind==='golem')return true
   return [...g.bosses,g.sprite,g.falcon].some(b=>b.hp&&dist(u,b)<=14&&
     !g.concealed(b,u.team)&&(b.aggro||b.hp<b.max||u.camp===b||
       g.call?.objective===b&&g.call.until>g.time&&u.team===g.player.team))
@@ -139,6 +139,9 @@ export function secureObjective(g,u){
     if(!b.hp||dist(u,b)>14||g.concealed(b,u.team))continue
     if(dist(u,b)<=range&&b.hp<=smiteThreshold(u,b,g.time)&&g.useCommon(u,{smiteUnit:b}))return true
   }
+  const call=activeCall(g,u),camp=call?.objective
+  if(camp?.kind==='golem'&&!call.spawnAt&&dist(u,camp)<=range&&
+    camp.hp<=smiteThreshold(u,camp,g.time))return g.useCommon(u,{smiteUnit:camp})
   if(!u.jungle)return false
   for(const enemy of g.heroes){
     if(enemy.team===u.team||!enemy.hp||dist(u,enemy)>range)continue

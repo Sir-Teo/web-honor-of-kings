@@ -81,3 +81,13 @@ export function jungleTarget(g,u){
   return available.filter(c=>c.aggro===u).reduce(nearest,null)
     ||available.filter(c=>!c.wild).reduce(nearest,null)||available.reduce(nearest,null)
 }
+
+// The initial spawn is public. Subsequent countdowns require a witnessed
+// clear, just like the minimap. Never distinguish hidden deaths from fog.
+export function golemState(g,camp){
+  const name=camp.buff==='azure'?'Azure Golem':'Crimson Golem'
+  const seconds=campSeconds(g,camp)
+  const pit=seconds?{at:camp.deadUntil,seconds,name,life:camp.life}:null
+  const seen=!!camp.hp&&!g.concealed(camp,g.player.team)
+  return {name,pit,seen}
+}
