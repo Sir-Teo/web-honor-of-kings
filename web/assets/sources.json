@@ -11388,6 +11388,57 @@
     "sha256": "ad0e7a50e439726c016191409237c1ef00ba3772c1b1b5b6e2e51d877ec51ada",
     "match": "visual"
   },
+  "shadow-warning/prefab": {
+    "key": "49c3a00bfb3629f2",
+    "sha256": "8e15bd84906f3bf769a90f6c5619b79d50f32eba876074ff6ab631bf15fa7e02"
+  },
+  "shadow-warning/quad": {
+    "key": "86cbea1d1430ef54",
+    "sha256": "0916a971dfe2c72d5adbd5fa33a8d63f2c750bdd957e40868304c2eadf481345"
+  },
+  "shadow-warning/clip": {
+    "key": "6ab824beb81e0b50",
+    "sha256": "022576d8baf4e3a32a2e719b7605f6c6a2e50f0919f6fc5315078e4305fa3ea0"
+  },
+  "shadow-warning/base/material": {
+    "key": "157e2d12a7897d07",
+    "sha256": "227c8dbe00418ff4aa3426547618a63cfd56afd36ac308fcd4dee46d92f8da51"
+  },
+  "shadow-warning/base/texture": {
+    "key": "f7d3c24a45d02f2e",
+    "sha256": "acb4b9c56c5a9c626bcabd58833d29f93ae49d0ab37d20858d174456d27030b6"
+  },
+  "shadow-warning-base.png": {
+    "key": "b6832e3f64905193",
+    "sha256": "1bf28c6c75d662559ca81464c2fae655913c2b61b76317daf7939c3fe2d9ee2e",
+    "match": "visual"
+  },
+  "shadow-warning/fill/material": {
+    "key": "521246f4c057cea0",
+    "sha256": "82f0708affdf98fe2fa7436b8813510053ab18d9f1ea7c363958ba9bb08aa74b"
+  },
+  "shadow-warning/fill/texture": {
+    "key": "f7ef0000452bbe38",
+    "sha256": "733c78dbaf2e5a0de26b31af332fdf4174d48af2da691bf48ea215b5aa9cbf9a"
+  },
+  "shadow-warning-fill.png": {
+    "key": "35544fcfc7ae6f7e",
+    "sha256": "23c0774c5963631a584e6a2c3ce103653099807fd3ed8a765a5f64efa52caa12",
+    "match": "visual"
+  },
+  "shadow-warning/outline/material": {
+    "key": "f269ec8e60aa1c42",
+    "sha256": "cc79b7631a01dac14d1472794eca7733c7f76e966023ac9e583e7a0d89072cff"
+  },
+  "shadow-warning/outline/texture": {
+    "key": "4c591a56dea04f3a",
+    "sha256": "a9614cf090d6c8d6816cca95ee4a27ffe4fe938c5889d0e66978ec83d7481b6d"
+  },
+  "shadow-warning-outline.png": {
+    "key": "00a4948152dd1bb7",
+    "sha256": "8494c979e9bc9c98e29004a141c2564bf5d8b68b40bfd37e11d5324d0b8b558e",
+    "match": "visual"
+  },
   "target/Character/normal/Mesh": {
     "key": "eccaed183e1f4795",
     "sha256": "e40fda0fb1e1e14b21a7ac651dafe602df950fd79d9170b6c6be6040efe113eb"
