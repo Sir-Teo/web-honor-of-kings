@@ -59,6 +59,8 @@ export function matchFields(extra){
       </select></label>`],
     ['Skills','Skill controls',`
       <label>Auto-upgrade skills<input type="checkbox" name="auto"></label>
+      <label>Hold to show skill details<input type="checkbox" name="holdSkillInfo"></label>
+      <small class="chaseHelp">On touch, hold a skill still for 1.2s to read it. Lift to close. Drag to aim before details appear. Charged skills and recasts keep their normal controls.</small>
       <div class="wheelSettings"></div>
       <label>Drag past wheel to cancel<input type="checkbox" name="edgeCancel"></label>
       <label>Dash direction<select name="dashAim">

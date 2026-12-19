@@ -21,6 +21,7 @@ def export_controls():
     export_sprite('Battle_KillNotify_Bg_Mini_Blue','e595883c1755a1e4','4197c5f173bef62a','notify-mini-blue.png')
     export_rank_icons()
     export_pause_icons()
+    export_skill_tips()
     export_layout()
     export_practice()
     export_status_icons()
@@ -74,6 +75,13 @@ def export_pause_icons():
     ]:
         export_sprite(asset,record,key,file)
         sources[file]['match']='visual'
+
+def export_skill_tips():
+    # Rounded lower corners match the 34 / 38 / 34 / 4 slice margins.
+    export_sprite('Global_Frame_TipsBg2','bb13c14889ab83fd','88e0af2b5a590aa9','skill-tip.png')
+    sources['skill-tip.png']['match']='visual'
+    export_sprite('Ingame_Tips_Bg','f9b6bfa50b516f8a','4a49e10fd8a862f6','skill-header.png')
+    sources['skill-header.png']['match']='visual'
 
 def export_sprite(asset,record,key,file):
     objects=UnityPy.load(source(asset,record)).objects

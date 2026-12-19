@@ -8670,6 +8670,24 @@
     "sha256": "0172ec70abe2dbccb523c731c5d9683de1ba759ad14c7b7a6daa3c60dfe8b056",
     "match": "visual"
   },
+  "Global_Frame_TipsBg2": {
+    "key": "bb13c14889ab83fd",
+    "sha256": "b36573bee04f8d1f4e976210e8f1124c901cceb51765822f6585692e47820383"
+  },
+  "skill-tip.png": {
+    "key": "88e0af2b5a590aa9",
+    "sha256": "d71498be716fd3ca1695b1f638af3a56cc20bc740daf22a3da6c85f05a3941bf",
+    "match": "visual"
+  },
+  "Ingame_Tips_Bg": {
+    "key": "f9b6bfa50b516f8a",
+    "sha256": "fea56fcc99069741e884edc67f89a2fb9284a504b70822be6c39ccc3b1d48af6"
+  },
+  "skill-header.png": {
+    "key": "4a49e10fd8a862f6",
+    "sha256": "7374d9075a513eb91cb65d42a051f43cbc6ba7c716dea07dc3846e2f27f54304",
+    "match": "visual"
+  },
   "Battle_Atlas": {
     "key": "64e7ea83760ecd5e",
     "sha256": "1f6124ae41809f8dc7eacae1b05f03facc57e4a1e73c8ab13539d95919655ec6"

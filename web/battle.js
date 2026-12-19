@@ -244,6 +244,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }else g.input.shape=shape(pick,i,common)
   }
   function stopAim(){
+    tip.hide()
     $('#keys').classList.remove('casting')
     p.chargingAt=null
     if(typeof aimOwner==='string')root.querySelector('.aiming')?.classList.remove('aiming')
@@ -259,7 +260,6 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     cancel.hidden=true;cancel.classList.remove('active')
   }
   function clear(keepRoute=false){
-    tip.hide()
     endSteering()
     precision.clear()
     stopAim()
@@ -662,13 +662,15 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       dragging=false
       radius=wheelRadius(settings,pick.id,b.clientWidth,touch)
       startPreview(i)
+      if(touch&&settings.holdSkillInfo&&i<3&&!chargedSkill(pick.id,i)&&!g.canRecast(p,i))tip.hold(i)
     }
     b.onpointermove=e=>{
-      if(e.pointerId!==aimOwner)return
+      if(e.pointerId!==aimOwner||tip.reading)return
       const x=e.clientX-originX,y=e.clientY-originY
       const d=Math.hypot(x,y)
       if(!dragging){
         if(d<=10)return
+        tip.hide()
         dragging=true
         cancel.hidden=!!edge
         if(touch){
@@ -693,7 +695,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     b.onpointerup=e=>{
       if(e.pointerId!==aimOwner||paused)return
-      if(g.input.cancel){stopAim();return}
+      if(g.input.cancel||tip.reading){stopAim();return}
       if(i<3&&!p.ranks[i])g.upgrade(p,i)
       else if(!touch&&!dragging&&casting(i)==='click')desktopAim(i,'click')
       else releaseSkill(i,gesture)
@@ -1038,7 +1040,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     view.positionCamera(elapsed,keyboard?mouseAim:null,settings.followSkills&&!dragTarget&&(keyboard?!!mouseAim:!!gesture))
     updateLocks()
-    if(aimOwner!=null){
+    if(aimOwner!=null&&!tip.reading){
       const raw=keyboard?cursor():gesture
       g.input.autoAim=!raw&&!dragTarget
       if(previewSlot===3&&common==='smite'&&dragTarget){
@@ -1135,6 +1137,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       b.classList.toggle('letter',b.firstChild.textContent===bindings.skills[i])
     })
     tip.update(now,desktop()&&aimOwner==null&&!contacts.size&&!dialog.open&&p.hp)
+    if(tip.reading){
+      g.input.cancel=true
+      g.input.preview=g.input.castTarget=g.input.dashPath=g.input.collision=null
+    }
     if(settings.advanced){
       const target=settings.lastHitHints&&p.hp?g.auxiliaryTarget('minion'):null
       attackButtons.minion.classList.toggle('empowered',!!target&&target.hp<=lastHitDamage(g,target))
