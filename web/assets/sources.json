@@ -5543,6 +5543,46 @@
     "key": "f8d3a70feadd7158",
     "sha256": "17b9116507b0d64320c5c6b5c427d1ad03ef0f97578bcacdcad3f6276bdb2583"
   },
+  "garuda/pinwheel/Mesh": {
+    "key": "be92b50aac31f542",
+    "sha256": "df7bc0e21e0710d0fd3d8bc3ebfd03a25c7d7de00c9019dcf560e584d3f990af"
+  },
+  "garuda/pinwheel/Material": {
+    "key": "1302593821605872",
+    "sha256": "150813bdff7cff9925dbe327b642b4458414514c7f4ef1fa9fc7b4d6e90821cd"
+  },
+  "garuda/pinwheel/Texture2D": {
+    "key": "dd4454d5efd33d8b",
+    "sha256": "bcdcc4545d8a628d430316803d8d083e5014f8efe6a5fb298b77d8b76ad10f78"
+  },
+  "garuda/pinwheel/prefab": {
+    "key": "53ea1d4261bd87f2",
+    "sha256": "37c422488eb26cba3420703d0b87a8f4560d5538ba9858b33b0fcbbdb74649c8"
+  },
+  "garuda/scatter/Mesh": {
+    "key": "b78c0686054dd0f4",
+    "sha256": "6fc55501aefbd19ec8ebce5f944416f4e08a13e30a1fc5d62b315abd6eef40f7"
+  },
+  "garuda/scatter/Material": {
+    "key": "4751a0e8f59b1073",
+    "sha256": "1f8f56737c6c43dc8fa6681b3280c72c4ee076e0d2a8bfadeeb96be3d01854f2"
+  },
+  "garuda/scatter/Texture2D": {
+    "key": "a644aba4348c5b28",
+    "sha256": "f56a8a1a8cfbd8d5ab860d6bb87ad32b37bb5a067d5ff91ec3581ce897aa9b66"
+  },
+  "garuda/scatter/prefab": {
+    "key": "b76a284e05eed190",
+    "sha256": "394d692df9235145abd8577eafc5663290650a52fcaae6fd80662e25fa1f80d3"
+  },
+  "garuda-pinwheel.png": {
+    "key": "56c3ee5f449cb3af",
+    "sha256": "1c7927afbd51c714458fdd086bf3cd2b256517af89a6bc114e9ae7ecec7280f5"
+  },
+  "garuda-scatter.png": {
+    "key": "86e9a6b21450af08",
+    "sha256": "c72de22f75767fce42cb849e0a1e323171b8cccb422a92b8aa1fc1644578df4a"
+  },
   "feathers.png": {
     "key": "92a530d300b2551b",
     "sha256": "761b8856d41d506150c848c22652be04bec4911a11392c3fe2f0962cf6988a1d"
