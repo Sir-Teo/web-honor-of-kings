@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {hymnSpeed} from '../web/cai-yan.js'
+import {hymnSpeed,tuneTarget,earwormTarget} from '../web/cai-yan.js'
 
 const east={x:1,y:0}
 function setup(){
@@ -107,4 +107,48 @@ test('Support AI conserves healing at full health and protects a wounded teammat
   g.tick(.05)
   assert.equal(p.recipient,a)
   assert.equal(a.ward,200)
+})
+
+test('Tune selects by health percentage and restarts the note at every pulse',()=>{
+  const {g,p,a,b}=setup()
+  g.bot=()=>{}
+  Object.assign(a,{hp:600,max:4000})
+  Object.assign(b,{hp:500,max:2000})
+  g.time=.17
+  assert.equal(tuneTarget(g,p),a)
+  g.cast(p,2)
+  g.tick(.03)
+  assert.equal(p.recipient,a)
+  assert.equal(p.tunePulse,g.time)
+  a.x+=10
+  assert.equal(tuneTarget(g,p),b)
+  g.tick(.48)
+  assert.equal(p.recipient,b)
+  assert.equal(p.tunePulse,g.time)
+  assert.equal(b.wardEnd,g.time+.5)
+})
+
+test('Earworm aiming omits concealed heroes without removing them from flight collision',()=>{
+  const {g,p,enemy}=setup()
+  g.bot=()=>{}
+  const e=g.heroes[5],m=enemy(53)
+  Object.assign(e,{x:50,y:50,hiddenUntil:5})
+  assert.equal(earwormTarget(g,p,east),m)
+  g.cast(p,1,east)
+  g.tick(.32)
+  assert.ok(e.stun>g.time)
+  assert.equal(g.notes[0].target,m)
+})
+
+test('Earworm carries partial ticks across each bounce',()=>{
+  for(const steps of [1,25,50]){
+    const {g,p,enemy}=setup()
+    g.bot=()=>{}
+    enemy(47);enemy(51);enemy(56)
+    g.cast(p,1,east)
+    for(let i=0;i<steps;i++)g.tick((25/30)/steps)
+    const n=g.notes[0]
+    assert.equal(n.contacts,3)
+    assert.ok(Math.abs(n.remaining-(5.4/28+.75-25/30))<1e-7)
+  }
 })

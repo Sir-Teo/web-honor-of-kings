@@ -1,3 +1,4 @@
+import {earwormTarget,tuneTarget} from './cai-yan.js'
 import {timeEffects} from './time-effects.js'
 import {timePreview} from './sun-bin.js'
 import {strikePath} from './gao.js'
@@ -348,7 +349,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       const [tx,ty]=screen(target)
       ring(tx,ty,2.2*s,ally?'#ffe09c':edge,3)
       if(target!==u&&note.naturalWidth){
-        const progress=(t*2)%1
+        const progress=Math.min(1,(t-u.tunePulse)*2)
         const x1=x+(tx-x)*progress,y1=y+(ty-y)*progress-s*1.3
         ctx.drawImage(note,x1-s,y1-s,2*s,2*s)
       }
@@ -1277,6 +1278,15 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       }
       if(player.hero.id===166&&spec===shape(player.hero,0)&&chargeInRange(game,player))
         spec={kind:'self',reach:chargeReach}
+      if(player.hero.id===184){
+        if(spec===shape(player.hero,1)){
+          const first=earwormTarget(game,player,aim)
+          if(first)ring(...screen(first),1.65*s,'#ffda72',3)
+        }else if(spec===shape(player.hero,2)){
+          const recipient=tuneTarget(game,player)
+          if(recipient)ring(...screen(recipient),2.2*s,'#ffe09c',3)
+        }
+      }
       if(player.hero.id===118&&(spec===shape(player.hero,0)||spec===shape(player.hero,2))){
         const impact=timePreview(game,player,aim,spec)
         if(impact){
