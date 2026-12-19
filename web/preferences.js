@@ -3,6 +3,8 @@ export const matchFields=`
       <label>Target priority<select name="target">
         <option value="default">Prefer heroes</option><option value="near">Nearest</option><option value="weak">Lowest HP %</option><option value="absolute">Lowest HP</option>
       </select></label>
+      <label>Precise basic attack<input type="checkbox" name="preciseAttack"></label>
+      <small class="chaseHelp">Drag Attack toward a target to lock it. Release over empty ground to unlock.</small>
       <label>Auto basic attack<input type="checkbox" name="autoAttack"></label>
       <label>Chase distance<select name="chase">
         <option value="off">Off</option><option value="close">Close</option><option value="long">Long</option>

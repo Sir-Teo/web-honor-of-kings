@@ -1,3 +1,4 @@
+import {precisionControl} from './precision.js'
 import {voteDuration} from './surrender.js'
 import {riverPing} from './river-team.js'
 import {mechSpeed} from './liu-shan.js'
@@ -122,6 +123,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   $('.loading').remove();paused=false;last=performance.now()
   const wheel=$('#skillWheel'),cancel=$('#cancelCast'),hint=$('#castHint')
   const overlay=$('#overlay')
+  const precision=precisionControl(g,view,$('#attack'),wheel)
   const panField=cameraDrag(overlay,g,view)
   const allies=allyPortraits($('#allies'),g)
   const portraits=enemyPortraits($('#portraits'),g)
@@ -147,6 +149,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     cancel.hidden=true;cancel.classList.remove('active')
   }
   function clear(){
+    precision.clear()
     stopAim()
     panField.release()
     stopRecall()
@@ -200,6 +203,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     pauseMenu(dialog,g,desktop(),{resume,again,leave:()=>quit(),changed:name=>{
       if(name==='sound'){soundEnabled(settings.sound);unlock()}
       if(name==='autoAttack')g.input.autoStopped=false
+      if(name==='preciseAttack'&&!settings.preciseAttack&&g.input.lock?.precise)g.lockTarget(null)
       if(name==='advanced'||name==='portraits')syncButtons()
       save()
     }})
@@ -331,12 +335,22 @@ export async function start(root,dialog,pick,leave,common,pool,home){
         return
       }
       if(e.button!==0||aimOwner!=null)return
+      if(el===overlay&&e.shiftKey){
+        const target=view.pickEnemy(e.clientX,e.clientY)
+        g.lockTarget(target===g.lockedTarget()?null:target)
+        return
+      }
+      if(el.id==='attack'&&settings.preciseAttack&&e.pointerType==='touch'){
+        precision.start(e)
+        return
+      }
       if(el.id==='overlay')mouseAim=[e.clientX,e.clientY]
       pendingAttack=el.dataset.attack||'basic'
       attackPointers.set(e.pointerId,pendingAttack)
       el.setPointerCapture(e.pointerId)
     }
-    el.onlostpointercapture=e=>{attackPointers.delete(e.pointerId)}
+    if(el.id==='attack')el.onpointerup=e=>{if(precision.release(e))pendingAttack='basic'}
+    el.onlostpointercapture=e=>{precision.lost(e);attackPointers.delete(e.pointerId)}
   }
   for(const event of ['pointerup','pointercancel','lostpointercapture'])
     overlay.addEventListener(event,panField.release,{signal})
@@ -364,6 +378,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     let originX,originY,radius,touch,edge,dragging
     b.onpointerdown=e=>{
       if(e.button!==0||aimOwner!=null)return
+      precision.yieldToSkill(attackPointers)
       aimOwner=e.pointerId;b.setPointerCapture(aimOwner)
       originX=e.clientX;originY=e.clientY
       touch=e.pointerType!=='mouse'
@@ -422,13 +437,13 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(settings.advanced)basic.before(...auxiliary)
     else for(const b of auxiliary)b.remove()
     $('#cycleHint').hidden=!settings.portraits
-    if(!settings.portraits)g.lockHero(null)
+    if(!settings.portraits&&!g.input.lock?.precise)g.lockHero(null)
     portraits.update(false,null)
   }
   const labels=new Map([[basic,'Space'],[$('#lastHit'),'Z'],[$('#attackTower'),'C'],[recall,'F'],[recovery,'H'],[commonButton,'G'],[$('#shop'),'B'],[$('#score'),'Tab'],[shadow,'T']])
   for(const [button,key] of labels)if(button)button.dataset.key=key
   syncButtons()
-  const attackHint='Hold left click or Space to attack'
+  const attackHint='Hold left click or Space to attack · Shift-click to lock'
   basic.title=attackHint
   let shownForm=0
   const spearIcons=pick.id===538?spearForms.map((form,i)=>{
@@ -479,7 +494,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     if(k==='x'){
       for(const key of [' ','z','c'])held.delete(key)
       attackPointers.clear();pendingAttack=null
-      g.stopAttacks();stopAim()
+      precision.clear();g.stopAttacks();stopAim()
     }
     if(k==='b')shop()
     if(k==='v'&&!quick.hidden)quick.click()
@@ -491,6 +506,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     const i=hotkeys.indexOf(k)
     if(i<0||aimOwner!=null||!p.hp)return
     if(i<3&&!p.ranks[i]){g.upgrade(p,i);return}
+    precision.yieldToSkill(attackPointers)
     aimOwner=k
     startPreview(i)
     g.input.preview=cursor()||p.face
@@ -589,7 +605,8 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     let mode=special
     for(const choice of attackPointers.values())if(choice!=='basic')mode=choice
     if(pendingAttack&&pendingAttack!=='basic')mode=pendingAttack
-    if(!mode&&(attackPointers.size||held.has(' ')||pendingAttack))mode='basic'
+    const precisionHeld=precision.update()
+    if(!mode&&(precisionHeld||attackPointers.size||held.has(' ')||pendingAttack))mode='basic'
     if(mode!==g.input.attackMode){
       attackButtons[g.input.attackMode]?.classList.remove('held')
       attackButtons[mode]?.classList.add('held')

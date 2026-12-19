@@ -732,7 +732,18 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       ctx.restore()
     }
     const bars=[]
-    const lock=game.lockedHero()
+    const precise=game.input.precision
+    const lock=game.lockedTarget()
+    if(precise&&!precise.pending){
+      const [x,y]=screen(player),[tx,ty]=screen({x:player.x+precise.x,y:player.y+precise.y})
+      ctx.save()
+      ring(x,y,16*s,'#94eaff88',1.5)
+      ctx.strokeStyle=precise.target?'#ffe598':'#f59898'
+      ctx.lineWidth=2
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(tx,ty);ctx.stroke()
+      if(!precise.target)ring(tx,ty,1.1*s,ctx.strokeStyle,2)
+      ctx.restore()
+    }
     const order=game.input.order
     if(order?.goal){
       const [gx,gy]=screen(order.goal)
@@ -751,7 +762,8 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
           ctx.drawImage(portraits[u.hero.id],x-1.5*s,y-1.8*s,3*s,4.67*s);ctx.restore()
         }else{ctx.fillStyle=color;ctx.fillRect(x-s*.5,y-s*.5,s,s)}
       }
-      if(lock===u)ring(x,y,2.3*s,'#ff5544',3)
+      if(precise?.target===u)ring(x,y,(small?1.35:2.4)*s,'#ffe598',3)
+      else if(lock===u)ring(x,y,(small?1.25:2.3)*s,'#ff5544',3)
       else if(order?.target===u||(game.input.attack?game.input.focus:game.input.hover)===u)
         ring(x,y,(u.kind==='minion'?1.1:2.1)*s,order?.target===u?'#ff5544':'#ffcc76',2.5)
       if(u.healPulse>t&&healBadge.naturalWidth){

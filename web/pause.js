@@ -109,6 +109,7 @@ function stats(g){
 function guide(g,desktop){
   const lines=desktop?[
     ['WASD','Move'],['Right-click','Walk to a point or chase an enemy'],['X','Stop and release target'],
+    ['Shift-click','Lock a visible enemy for basic attacks. Click again with Shift to release.'],
     ['Left click / Space','Attack in range'],['Q / E / R','Hold to aim and release to cast'],['Right-click / Esc','Cancel aim'],
     ['1 / 2 / 3','Upgrade skills'],['G','Common skill'],['F / H','Recall / Recovery'],
     ['B / V','Shop / Quick buy'],['Tab','Scoreboard'],['P','Teleport when available']
@@ -117,6 +118,7 @@ function guide(g,desktop){
   if(desktop)lines.push(['M','Open team signals'],['J / U / I / O','Attack / Retreat / Assemble / Caution at the cursor on the field or minimap'],['K','Death recap while respawning'])
   else lines.push(['Team signals','Tap + beside the minimap and drag a signal onto the map.'])
   if(g.player.hero.id===153&&desktop)lines.push(['T','Shadow'])
+  if(!desktop&&g.settings.preciseAttack)lines.push(['Precise basic attack','Drag Attack toward an enemy. Release on gold to lock and attack. Release on red to clear.'])
   if(g.settings.portraits)lines.push([desktop?'L / Portraits':'Enemy portraits','Tap to lock or unlock. Drag a skill to aim it once.'+(desktop?' L cycles targets.':'')])
   if(g.settings.panSpeed!=='off')lines.push([desktop?'Middle drag / Alt + drag':'Swipe the field','Drag the terrain to look around. Release to follow your hero again.'])
   if(g.settings.followSkills)lines.push(['Follow skill aim','Aiming a line or area skill shifts the view toward the edge of its range.'])
