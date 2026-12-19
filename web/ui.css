@@ -1520,3 +1520,14 @@ dialog:has(.teamPicker){width:min(920px,96vw);max-height:97dvh;padding:0;backgro
   filter:grayscale(1) brightness(.65);
   outline:2px solid #f5a5a5;outline-offset:-3px
 }
+.teamPairs i{position:relative;flex:none}
+.teamPairs i img{display:block}
+.teamPairs i::after{content:'';position:absolute;right:-.22em;bottom:-.18em;width:1.4em;aspect-ratio:1;background:#07192e var(--spell) center/contain no-repeat;border:1px solid #eed6a4;border-radius:50%;pointer-events:none}
+.teamPairs [data-side="1"] i::after{left:-.22em;right:auto}
+.botHeading{display:flex;justify-content:space-between;gap:.25em;align-items:center;margin-bottom:.5em}
+.botHeading h3{margin:0;font-size:1em}
+#botSpell{font:inherit;color:var(--gold);border:1px solid #799abe;background:#112843 .25em center/1.45em no-repeat;padding:.4em .1em .4em 2em;max-width:58%}
+@media(max-height:460px) and (orientation:landscape){
+ .botHeading{margin-bottom:.2em}
+ #botSpell{padding-block:.2em}
+}

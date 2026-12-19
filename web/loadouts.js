@@ -1,5 +1,5 @@
 import {skillOrder} from './skill-order.js'
-import {commonSkills,recommended} from './common.js'
+import {selectedSpell} from './common.js'
 import {buildFor} from './equipment.js'
 import {pageFor} from './arcana.js'
 
@@ -10,8 +10,7 @@ export function activeLoadout(hero,settings){
   return valid(n)?n:0
 }
 export function spellFor(hero,settings){
-  const key=settings?.spells?.[hero.id]
-  return typeof key==='string'&&Object.hasOwn(commonSkills,key)?key:recommended(hero)
+  return selectedSpell(hero,settings?.spells)
 }
 
 // The existing lobby, draft shortcuts and in-match shop all edit the active

@@ -1,7 +1,7 @@
 // Exercise the full simulation without browser input or rendering.
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
-import {heroes} from '../web/heroes.js'
+import {heroes,matchTeams} from '../web/heroes.js'
 import {open} from '../web/nav.js'
 
 const stats=[0,1].map(()=>({flash:0,smite:0,heal:0,allyHeals:0}))
@@ -10,7 +10,7 @@ class BotMatch extends Match{
     const {x,y,healing}=u
     if(!super.useCommon(u,aim))return false
     const team=stats[u.team]
-    team[u.common]++
+    team[u.common]=(team[u.common]||0)+1
     assert.ok(u.commonReady>this.time)
     if(u.common==='flash'){
       assert.ok(open(u.x,u.y))
@@ -22,9 +22,13 @@ class BotMatch extends Match{
   }
 }
 
-for(const offset of [0,5,11,17]){
+const custom=['execute','stun','sprint','frenzy','cleanse','intimidate','disrupt','smite','heal']
+for(const offset of [0,5,11,17,3]){
   const pool=heroes.slice(offset).concat(heroes.slice(0,offset))
-  const g=new BotMatch(pool[0],{},null,pool)
+  const overrides=offset===3?Object.fromEntries(matchTeams(pool[0],pool).flat().slice(1)
+    .map((hero,i)=>[hero.id,custom[i]])):undefined
+  const g=new BotMatch(pool[0],{},null,pool,overrides)
+  if(overrides)assert.deepEqual(g.heroes.slice(1).map(u=>u.common),custom)
   g.playerActions=dt=>g.bot(g.player,dt)
   for(let i=0;i<20*60*20&&g.winner===null;i++){
     g.tick(1/20)
@@ -41,3 +45,5 @@ for(const [team,counts] of stats.entries()){
   console.log('Team',team,counts)
   for(const [key,n] of Object.entries(counts))assert.ok(n>0,'No '+key+' for team '+team)
 }
+
+for(const key of custom)assert.ok(stats.some(team=>team[key]>0),'Unused custom spell '+key)

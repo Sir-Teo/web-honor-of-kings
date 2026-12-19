@@ -63,7 +63,7 @@ import {brush,concealed} from './vision.js'
 import {setupRiver,riverPhase,riverTick,stormTick,claimBoss,lightning,bossName} from './river.js'
 import {clearControl,castKit,restore,dist} from './kits.js'
 export {dist}
-import {shieldTotal,canUseCommon,executeDamage,frozenBonus,commonSkills,recommended,flashLanding,disruptTarget,healTargets,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
+import {shieldTotal,canUseCommon,executeDamage,frozenBonus,commonSkills,recommended,selectedSpell,flashLanding,disruptTarget,healTargets,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
 import {purchase,autoBuy,refreshGear,spentSanctuary} from './equipment.js'
 import {open,travel,waypoint,route} from './nav.js'
 import {heroes,matchTeams,action,basicAttacks,criticalClips} from './heroes.js'
@@ -87,7 +87,7 @@ const buildings=u=>u.kind==='tower'||u.kind==='base'
 const attackRange=(u,t)=>u.hero?.id===112&&barrageReady(u)?barrageShape.reach:u.charge>t?chargeReach:u.hero?.id===538?(spearForms[spearCount(u,t)]?.reach??u.range):u.empowered>t?(u.hero.id===129?dianReach(u):7):u.range+(u.daybreakUntil>t&&u.hero.range>4?1.25:0)
 const laneFor={'Clash Lane':0,'Mid Lane':1,'Farm Lane':2,Roaming:2,Jungle:0}
 export class Match{
-  constructor(pick,settings={},onSound=null,pool=heroes){
+  constructor(pick,settings={},onSound=null,pool=heroes,botSpells){
     this.warnings=[]
     this.notes=[]
     this.timeShots=[];this.timeFields=[]
@@ -111,7 +111,7 @@ export class Match{
         const spawn=shift(home(team),unit(team?-1:1,team?1:-1),6)
         spawn.x+=(i-2)*1.6;spawn.y+=(i-2)*1.6
         const u=this.add(team,'hero',spawn,hero.hp,hero.atk,hero.range)
-        Object.assign(u,{hero,lane,spawn,common:recommended(hero),commonReady:0,
+        Object.assign(u,{hero,lane,spawn,common:team||i?selectedSpell(hero,botSpells):recommended(hero),commonReady:0,
           mana:hero.mana,maxMana:hero.mana,spirit:0,combatUntil:0,
           ranks:[1,0,0],points:0,autoAt:0,gold:300,level:1,xp:0,kills:0,deaths:0,assists:0,damage:0,damageTo:{},taken:0,healing:0,structureDamage:0,attackers:new Map(),helpers:new Map(),bag:[],cd:[0,0,0],cdDuration:[0,0,0],drain:0,haste:1,
           shield:0,shieldUntil:0,ult:0,recall:0,recoveryReady:0,recoverUntil:0,action:'Idle',busy:0,retreat:false})

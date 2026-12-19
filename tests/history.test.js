@@ -132,13 +132,15 @@ test('reuse teams restores every hero and lane with an editable bench and a fres
     const previous=new Match(assigned(pick,lane),{},null,draftPool(()=>.63))
     previous.winner=1
     previous.player.level=15
+    previous.heroes[1].common='sprint'
+    previous.heroes[9].common='cleanse'
     const report=restoreReport(snapshot(previous))
     const setup=draftFromReport(report)
     assert.equal(setup.pick,pick)
     assert.equal(setup.assignment.lane,lane)
     assert.deepEqual(new Set(setup.pool),new Set(heroes))
-    const next=new Match(setup.assignment,{},null,setup.pool)
-    const slots=g=>g.heroes.map(u=>[u.hero.id,u.hero.lane,u.team,u.spawn])
+    const next=new Match(setup.assignment,{},null,setup.pool,setup.botSpells)
+    const slots=g=>g.heroes.map(u=>[u.hero.id,u.hero.lane,u.team,u.spawn,u.common])
     assert.deepEqual(slots(next),slots(previous))
     assert.equal(next.player.level,1)
     assert.equal(next.winner,null)

@@ -151,7 +151,8 @@ export function draftFromReport(report){
     const slot=teams[team][i%5]
     return team===Math.floor(i/5)&&slot?.id===hero.id&&slot.lane===hero.lane
   }))return null
-  return {pick,assignment,pool}
+  const botSpells=Object.fromEntries(bots.filter(u=>u.common).map(u=>[u.hero.id,u.common]))
+  return {pick,assignment,pool,botSpells}
 }
 
 function read(){

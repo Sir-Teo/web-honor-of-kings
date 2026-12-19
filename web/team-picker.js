@@ -1,7 +1,9 @@
 import {heroes,art,draftPool,matchTeams,replaceBot} from './heroes.js'
+import {selectedSpell,commonSkills,recommended} from './common.js'
 import {positions} from './lanes.js'
 
-export function teamPicker(dialog,pick,pool,slot,apply){
+export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell){
+  const spells={...botSpells}
   let team=slot===pick?1:0,lane=slot.lane
   dialog.innerHTML=`<section class="teamPicker">
     <header><h2>Team setup</h2><button aria-label="Cancel team changes">×</button></header>
@@ -9,7 +11,10 @@ export function teamPicker(dialog,pick,pool,slot,apply){
       <section class="teamPairs">
         <b>Allies</b><img alt="versus" src="assets/versus.png"><b>Enemies</b>
       </section>
-      <section class="botChoices"><h3></h3><div></div></section>
+      <section class="botChoices">
+        <section class="botHeading"><h3></h3><select aria-label="Bot common skill" id="botSpell"></select></section>
+        <div></div>
+      </section>
     </div>
     <footer><button id="shuffleTeams">Shuffle bots</button><button id="applyTeams" class="gold">Confirm teams</button></footer>
   </section>`
@@ -31,12 +36,26 @@ export function teamPicker(dialog,pick,pool,slot,apply){
     for(const button of pairs.querySelectorAll('button')){
       const side=Number(button.dataset.side),name=button.dataset.lane
       const h=hero(side,name)
+      const spell=h===pick?playerSpell:selectedSpell(h,spells)
+      button.style.setProperty('--spell','url(assets/skills/common-'+spell+'.png)')
+      button.title=h.name+' · '+commonSkills[spell].name
       button.disabled=h===pick
-      button.setAttribute('aria-label',(side?'Enemy ':'Ally ')+name+' · '+h.name)
+      button.setAttribute('aria-label',(side?'Enemy ':'Ally ')+name+' · '+button.title)
       button.setAttribute('aria-pressed',side===team&&lane===name)
-      button.innerHTML=`<img src="${art(h)}" alt=""><span>${h.name}${h===pick?'<small>You</small>':''}</span>`
+      button.innerHTML=`<i><img src="${art(h)}" alt=""></i><span>${h.name}${h===pick?'<small>You</small>':''}</span>`
     }
     $('.botChoices h3').textContent=(team?'Enemy':'Ally')+' · '+lane
+    const selectedHero=hero(team,lane),select=$('#botSpell')
+    select.replaceChildren(...Object.entries(commonSkills).map(([key,skill])=>
+      new Option(skill.name+(key===recommended(selectedHero)?' ★':''),key)))
+    const key=selectedSpell(selectedHero,spells)
+    select.value=key
+    select.title=commonSkills[key].description
+    select.style.backgroundImage='url(assets/skills/common-'+key+'.png)'
+    select.onchange=()=>{
+      spells[selectedHero.id]=select.value
+      refresh()
+    }
     const choices=$('.botChoices div')
     choices.replaceChildren()
     for(const h of heroes.filter(h=>h.lane===lane&&h.id!==pick.id)){
@@ -56,7 +75,7 @@ export function teamPicker(dialog,pick,pool,slot,apply){
   }
   $('.teamPicker header button').onclick=()=>dialog.close()
   $('#shuffleTeams').onclick=()=>{pool=draftPool();refresh()}
-  $('#applyTeams').onclick=()=>{dialog.close();apply(pool)}
+  $('#applyTeams').onclick=()=>{dialog.close();apply(pool,spells)}
   refresh()
   dialog.showModal()
   $('.teamPairs [aria-pressed=true]').focus({preventScroll:true})

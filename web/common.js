@@ -32,6 +32,11 @@ export function flashLanding(u,aim){
 
 export const recommended=h=>h.lane==='Jungle'?'smite':h.lane==='Roaming'?'heal':'flash'
 
+export function selectedSpell(hero,spells){
+  const key=spells?.[hero.id]
+  return typeof key==='string'&&Object.hasOwn(commonSkills,key)?key:recommended(hero)
+}
+
 export const smiteDamage=u=>1500+50*(u.level-1)
 export function healTargets(g,u){
   return g.heroes.filter(v=>v.hp>0&&v.team===u.team&&Math.hypot(v.x-u.x,v.y-u.y)<=commonSkills.heal.radius)
