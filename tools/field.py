@@ -70,6 +70,19 @@ def export_battle_hud():
     pixels=texture2ddecoder.decode_etc2a8(source(atlas,'baf0ec2c681f72ff'),2048,1024)
     image=Image.frombytes('RGBA',(2048,1024),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM)
     for key,entries in [
+        ('73fbe7ab417a51e8',[
+            ('notify-ring-blue','KillNotify_Blue_Ring',63,63),
+            ('notify-ring-red','KillNotify_Red_ring',63,63),
+            ('notify-dead','KillNotify_Dead',13,74)]),
+        ('f81463b9aa4bc24d',[
+            ('notify-top-blue','KillNotify_Stage1_Top',55,28),
+            ('notify-top-purple','KillNotify_Stage2_Top',55,28),
+            ('notify-top-gold','KillNotify_Stage3_Top',55,28),
+            ('notify-top-mini-blue','KillNotify_Bg_Mini_Blue_Top',37,19),
+            ('notify-top-red','KillNotify_Bg_Mini_Top',37,19)]),
+        ('949ad32c46ada4bd',[('notify-soldier-red','KillNotify_Red_Soldier',65,65)]),
+        ('347f5996a6f33b75',[('notify-cannon-red','KillNotify_Red_Paoche',65,65)]),
+        ('d6d26d06c4ab1b91',[('notify-cannon-blue','KillNotify_Blue_Paoche',65,65)]),
         ('9e6cf8aacca71a3b',[('auto-camera','DeathInteraction_AutoCamera',45,45)]),
         ('6ff76328dde205ee',[
             ('ultimate-bg','HeadSkillTag_1',20,16),

@@ -12366,5 +12366,104 @@
       1078,
       464
     ]
+  },
+  "notify-ring-blue.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      553,
+      285,
+      616,
+      348
+    ]
+  },
+  "notify-ring-red.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      0,
+      303,
+      63,
+      366
+    ]
+  },
+  "notify-dead.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      683,
+      274,
+      696,
+      348
+    ]
+  },
+  "notify-top-blue.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1166,
+      304,
+      1221,
+      332
+    ]
+  },
+  "notify-top-purple.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1166,
+      334,
+      1221,
+      362
+    ]
+  },
+  "notify-top-gold.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1474,
+      341,
+      1529,
+      369
+    ]
+  },
+  "notify-top-mini-blue.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1287,
+      278,
+      1324,
+      297
+    ]
+  },
+  "notify-top-red.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      0,
+      282,
+      37,
+      301
+    ]
+  },
+  "notify-soldier-red.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      127,
+      316,
+      192,
+      381
+    ]
+  },
+  "notify-cannon-red.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      950,
+      310,
+      1015,
+      375
+    ]
+  },
+  "notify-cannon-blue.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      232,
+      282,
+      297,
+      347
+    ]
   }
 }
