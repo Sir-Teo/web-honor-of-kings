@@ -34,7 +34,7 @@ import {advanceMech,castMech,mechSpeed,slamMech} from './liu-shan.js'
 import {advanceHammer,hammerSlow,hammerImpact,updateEarth,spinSpeed} from './wuyan.js'
 import {advanceFan,castQiao} from './xiao-qiao.js'
 import {advanceDaji,castDaji,captivatePenalty,charmTarget,heartTargets} from './daji.js'
-import {covered,engageCrystal,repairCrystal,siege} from './structures.js'
+import {shotMultiplier,covered,engageCrystal,repairCrystal,siege} from './structures.js'
 import {contribute,awardDefeat,support,disable} from './rewards.js'
 import {castSong,triggerHymn,hymnSpeed,advanceNotes,supportTeam} from './cai-yan.js'
 import {castTime,advanceTimeShots,timeSpeed} from './sun-bin.js'
@@ -800,7 +800,7 @@ export class Match{
     if(u.hero?.id===110)return keenFeathers(this,u,power)
     if(u.hero?.id===537)return thunderAttack(this,u,v,power)
     if(buildings(u)&&v.hero){
-      power*=Math.min(3,1+.6*(u.chain||0))
+      power*=shotMultiplier(u)
       u.chain=(u.chain||0)+1
     }
     if(u.hero?.id===152){

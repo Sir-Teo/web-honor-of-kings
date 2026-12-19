@@ -29,3 +29,13 @@ export function siege(g,u,target){
   }
   return push
 }
+
+// Chain counts shots already launched at the current hero.
+export const shotMultiplier=d=>Math.min(3,1+.6*(d.chain||0))
+
+export function defenseWarning(d,player,t){
+  if(!d.hp||!player.hp||d.team===player.team||dist(d,player)>=d.range+7)return
+  if(d.stun>t)return 'disabled'
+  if(!d.focus?.hp||dist(d,d.focus)>d.range)return 'idle'
+  return d.focus===player?'locked':'distracted'
+}

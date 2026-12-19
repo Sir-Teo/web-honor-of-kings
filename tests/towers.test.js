@@ -154,3 +154,38 @@ test('a ruined tower keeps its collapse time and immediately loses targeting',()
   g.hurt(p,tower,1e6)
   assert.equal(tower.destroyedAt,45)
 })
+
+test('warning reflects the next launched shot, focus changes and Disrupt',async()=>{
+  const {defenseWarning,shotMultiplier}=await import('../web/structures.js')
+  const {g,p,tower,minion}=push()
+  const state=()=>defenseWarning(tower,p,g.time)
+  assert.equal(state(),'idle')
+  g.defend(tower)
+  assert.equal(state(),'distracted')
+  minion.hp=0
+  assert.equal(state(),'idle')
+  for(const multiplier of [1,1.6,2.2,2.8,3,3]){
+    g.time++
+    assert.equal(shotMultiplier(tower),multiplier)
+    g.defend(tower)
+    assert.equal(state(),'locked')
+    assert.equal(g.shots.at(-1).damage,tower.atk*multiplier)
+  }
+  tower.stun=g.time+1
+  assert.equal(state(),'disabled')
+  g.time++
+  assert.equal(state(),'locked')
+  p.x=tower.x-12
+  assert.equal(state(),'idle')
+  g.defend(tower)
+  assert.equal(shotMultiplier(tower),1)
+  p.x=tower.x-19
+  assert.equal(state(),undefined)
+  p.x=tower.x
+  tower.hp=0
+  assert.equal(state(),undefined)
+  tower.hp=100;tower.team=p.team
+  assert.equal(state(),undefined)
+  tower.team=1;p.hp=0
+  assert.equal(state(),undefined)
+})
