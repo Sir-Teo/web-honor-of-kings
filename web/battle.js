@@ -116,6 +116,16 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     image.fetchPriority='low'
     image.src=src
   }
+  // Loading can span an app switch. Keep that interruption even if the
+  // user returns before the last model has finished loading.
+  let interrupted=document.hidden,ready=false,started=false
+  function suspend(){
+    if(!ready)interrupted=true
+    else if(!paused)options()
+  }
+  window.addEventListener('blur',suspend,{signal})
+  window.addEventListener('pagehide',suspend,{signal})
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend()},{signal})
   const progress=$('.loading progress')
   try{
     view=await field(root,g,percent=>{
@@ -150,7 +160,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   if(signal.aborted){view.dispose();return}
   $('.loading').remove();paused=false;last=performance.now()
   g.onVoice=speaker(pick.id,settings)
-  g.onVoice('start')
+  function startPlaying(){
+    if(!started){
+      started=true
+      g.onVoice('start')
+    }
+  }
   const wheel=$('#skillWheel'),cancel=$('#cancelCast'),hint=$('#castHint')
   const overlay=$('#overlay')
   const precision=precisionControl(g,view,$('#attack'),wheel)
@@ -267,9 +282,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     else button.removeAttribute('title')
   }
   function resume(){
-    if(graphicsLost)return options()
+    if(graphicsLost||document.hidden)return options()
     if(g.winner!==null)return
     dialog.close();last=performance.now();paused=false
+    startPlaying()
   }
   const recapButton=$('#deathRecap')
   const recapOpen=()=>dialog.open&&dialog.querySelector('.liveRecap')
@@ -783,8 +799,6 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     resource.firstChild.textContent=p.maxMana?Math.floor(p.mana)+' / '+p.maxMana:pick.id===537?'Resolve '+(p.resolve||0)+' / 6':'Spirit '+Math.floor(p.spirit)
   }
   window.addEventListener('resize',()=>{clear();view.resize()},{signal})
-  window.addEventListener('blur',()=>{if(!paused)options()},{signal})
-  document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused)options()},{signal})
   const axis=(a,b)=>Number(held.has(a))-Number(held.has(b))
   function cooldownRing(button,left,duration){
     if(left>0&&duration>0){
@@ -1223,6 +1237,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     graphicsLost=false
     syncResume()
   },{signal})
+  ready=true
   if(view.canFinish&&world.getContext('webgl2').isContextLost())lost()
+  if(!paused&&!interrupted)startPlaying()
+  // Paint the initial HUD before the pause overlay. With zero elapsed
+  // time the simulation stays at the fountain until an explicit Resume.
   frame(last)
+  if(interrupted&&!paused)options()
 }
