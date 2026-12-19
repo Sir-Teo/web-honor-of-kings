@@ -49,7 +49,7 @@ The exporter matches vertex streams against the combined bounds of each mesh’s
 
 ## Play
 
-In Hero Selection, tap the lane beneath the hero name or press **L**. Select a position on the map, preview the four allied picks and confirm the assignment. The lane applies to the current pick. Changing heroes restores their recommended position. Explicitly saved common skills and equipment have priority over lane defaults. Jungle defaults to Smite, and Roaming defaults to Heal.
+In Hero Selection, tap the lane beneath the hero name or press **L**. Select a position on the map, preview the four allied picks and confirm the assignment. By default, changing heroes restores their recommended position. Enable **Keep lane** to hold the assignment across hero changes in this draft. Gold lane badges mark recommended heroes. Tap the Hero Selection heading to browse those heroes or press **/** to search the entire roster. During slow model loads, the stage shows the selected hero’s APK portrait. Explicitly saved common skills and equipment have priority over lane defaults. Jungle defaults to Smite, and Roaming defaults to Heal.
 
 The opening minimap guide follows the terrain to your outer tower or Azure Golem. It fades at 20 seconds for lanes or 30 seconds for Jungle, and clears on arrival or combat. The route is a suggestion and never moves the player. Both bot junglers head to their own Azure Golem before camps spawn unless responding to combat or a signal. These opening choices and timings are browser adaptations. The lane map and markers come from the APK.
 

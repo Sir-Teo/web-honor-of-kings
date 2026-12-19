@@ -19,6 +19,14 @@ header img{width:calc(13 * var(--u))}
 .draft header .browse{background:transparent;border:none;padding:.4em;position:absolute;left:50%;transform:translateX(-50%);color:var(--gold);font-size:1.35em;letter-spacing:.05em}
 .help{padding:.35em;width:2.25em;border-radius:50%;color:var(--pale)}
 .stage{position:absolute;inset:11% 24% calc(22.5% + 2.45em);cursor:grab;touch-action:none}
+.stage>img{position:absolute;inset:0;margin:auto;max-height:93%;mask-image:linear-gradient(transparent,#000 6%,#000 85%,transparent)}
+.stage>img.avatar{max-width:62%;max-height:62%;mask-image:none}
+@media(orientation:portrait){
+ .stage>img{right:11%;max-width:45%;max-height:88%}
+ .stage>img.avatar{max-width:45%}
+}
+.stage[aria-busy=true]>img{animation:portraitWait .14s step-end}
+@keyframes portraitWait{from{opacity:0}to{opacity:1}}
 .stage canvas,.stage>img{width:100%;height:100%;object-fit:contain}
 .team{position:absolute;top:18%;left:3%;width:21%}
 .team h3{color:var(--pale);font-size:.85em;font-weight:normal;letter-spacing:.1em;margin-bottom:1em}

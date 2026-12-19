@@ -19,7 +19,7 @@ import {spellFor} from './loadouts.js'
 import {chooseSpell,editLoadouts,loadoutLabel} from './loadout-ui.js'
 import {sound,unlock,stopSounds,skillAudio,voiced} from './audio.js'
 import {lobby,settings,save} from './lobby.js'
-import {heroes,previewClips,draftPool,teamFor,art,skillIcon,attackClips} from './heroes.js'
+import {heroes,previewClips,draftPool,teamFor,art,cardArt,skillIcon,attackClips} from './heroes.js'
 import {registerVariation,layeredPose,fadeBody,loadBody,motion,animate,setArmor} from './models.js'
 import * as T from './lib/three.module.min.js'
 
@@ -158,7 +158,6 @@ function draft(library=false,setup){
   try{
     renderer=new T.WebGLRenderer({antialias:settings.quality!=='eco',alpha:true})
     renderer.setPixelRatio(Math.min(settings.quality==='eco'?1:2,devicePixelRatio))
-    stage.append(renderer.domElement)
   }catch{}
   const lighting=settings.shadows?shadowStage(scene,renderer,settings.quality,true):null
   if(settings.quality!=='eco'){
@@ -343,6 +342,9 @@ function draft(library=false,setup){
       }
     })
     releaseHero()
+    const portrait=cardArt(h)
+    stage.setAttribute('aria-busy',!!renderer)
+    stage.innerHTML=`<img class="${portrait?'':'avatar'}" src="${portrait||art(h)}" alt="${h.name}">`
     if(renderer)try{
       const show=loadEntrance(h.id,reduced.matches)
       const [body,clip,suitIdle]=await Promise.all([loadBody(h.id,settings.quality!=='eco'),motion(h.id,'Idle'),h.id===193?motion(h.id,'Idle_Suit'):h.id===537?motion('legacy','Idle'):h.id===110?motion(110,'Spell3_2'):null])
@@ -360,13 +362,14 @@ function draft(library=false,setup){
       scene.add(model)
       stageEffects(body,h.id).then(draw=>{body.showSkill=draw}).catch(console.warn)
       stage.replaceChildren(renderer.domElement)
+      stage.setAttribute('aria-busy','false')
       if(show)show.then(entry=>{
         if(entry&&revision===token&&request===selection&&!reduced.matches)
           entrance=entrancePose(body,h.id,entry,performance.now())
       })
       return
     }catch(e){console.error(e)}
-    if(revision===token)stage.innerHTML=`<img src="${art(h)}">`
+    if(revision===token)stage.setAttribute('aria-busy','false')
   }
   root.querySelectorAll('.roster button').forEach((b,i)=>b.onclick=()=>{
     const h=heroes[i]
