@@ -731,6 +731,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
       p.hp&&g.enemies(p,5).some(e=>e.hiddenUntil>g.time)?'Shadow nearby':''
     if(warning)$('#buffs').insertAdjacentHTML('beforeend',`<span class="danger">${warning}</span>`)
     if(p.hp&&p.defenseItems?.has(1337))$('#buffs').insertAdjacentHTML('beforeend',`<span>Revive · ${sanctuaryStatus(p,g.time)}</span>`)
+    if(p.purgeUntil>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Purge ×${p.purgeStacks} · ${Math.ceil(p.purgeUntil-g.time)}s</span>`)
     if(p.master?.until>g.time)$('#buffs').insertAdjacentHTML('beforeend',`<span>Savagery ${Math.ceil(p.master.until-g.time)}s</span>`)
     if(p.sparks)$('#buffs').insertAdjacentHTML('beforeend',`<span>Spark ${p.sparks}/3</span>`)
     if(p.punisherHeal)$('#buffs').insertAdjacentHTML('beforeend','<span>Mortal Punisher</span>')

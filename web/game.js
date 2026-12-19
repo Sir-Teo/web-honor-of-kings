@@ -1,3 +1,4 @@
+import {magicHit,purgePierce,augurTick} from './magic-items.js'
 import {weaponRoll,weaponHit,curtainReady,darkCurtain,curtainSpeed,masterSpeed,armSword,punisher,weaponTick} from './weapons.js'
 import {beginSanctuary,finishSanctuary} from './sanctuary.js'
 import {defenseHit,defenseTick,resetDefense,refreshVeil,fearless,armorSlow,attackSlow} from './defense-items.js'
@@ -469,7 +470,7 @@ export class Match{
       const penalty=magic?captivatePenalty(v,t):0
       const defense=ringArmor-penalty+(v.baseDefense?.[key]||0)+(v.bonus?.[key]||0)+(v.wardEnd>t?v.ward:0)+(v.auraDefense||0)
       const pierce=(magic?u.bonus?.penetration:u.bonus?.pierce)||0
-      const flat=(magic?u.bonus?.magicPierce:u.bonus?.physicalPierce)||0
+      const flat=((magic?u.bonus?.magicPierce:u.bonus?.physicalPierce)||0)+(magic?purgePierce(u,t):0)
       damage*=600/(600+Math.max(0,defense-flat)*(1-Math.max(pierce/100,u.hero?.id===123?.35:0)))
     }
     if(u.hero?.id===105&&alive(u)){
@@ -542,6 +543,7 @@ export class Match{
     if(u.hero&&buildings(v))u.structureDamage+=dealt
     if(v.hero&&u.hero)v.taken+=dealt
     v.hp=Math.max(0,v.hp-damage)
+    if(u.magicItems&&dealt>0&&!secondary&&!buildings(v))magicHit(this,u,v,cause)
     if(v.hero&&dealt>0&&v.hp){
       defenseHit(this,v,u,dealt)
       punisher(v,t)
@@ -566,6 +568,7 @@ export class Match{
       return dealt
     }
     if(v.hero){
+      v.rewardLeft=v.freezeSlow=v.purgeUntil=0
       resetDefense(v)
       v.master=v.punisherHeal=null
       v.sparks=v.masterSpeedUntil=v.curtainUntil=0
@@ -1093,7 +1096,7 @@ export class Match{
     const rally=u.rallyUntil>t?1+(u.heroCombat>=u.rallyFrom?.2:u.rallyRate):1
     const speed=(u.hero?.id===193?kaizerMove(u,t):1)*(1+mechSpeed(u,t))*(1+spinSpeed(u))*rally*monkeySpeed*(u.stormStrike>t?1.05:1)*rush*winds*(u.hero?markedSpeed(this,u):1)*(u.valiantUntil>t?1.3:1)*blaze*haste*charge*(u.volley?.end>t?1.2:1)
     const ordnance=Math.max(u.grenadeSlow>t?u.grenadeRate:0,u.bombSlow>t?u.bombRate:0)
-    const slow=(1-armorSlow(u,t))*(u.cinderSlow>t?1-u.cinderRate:1)*(u.dianSlow>t?1-u.dianRate:1)*(u.brandSlow>t?1-u.brandPenalty:1)*(u.daggerSlow>t?1-.45*(u.daggerSlow-t):1)*(u.mechSlow>t?1-u.mechRate:1)*(u.hammerSlow>t?1-u.hammerRate:1)*(u.lapseSlow>t?.1:u.timeSlow>t?1-u.timeRate:1)*(u.halberdSlow>t?1-u.halberdRate:1)*(1-frostPenalty(u,t))*(1-ordnance)*(u.mirrorUntil>t?1-u.mirrorRate:1)*(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
+    const slow=(u.freezeSlow>t?1-u.freezeRate:1)*(1-armorSlow(u,t))*(u.cinderSlow>t?1-u.cinderRate:1)*(u.dianSlow>t?1-u.dianRate:1)*(u.brandSlow>t?1-u.brandPenalty:1)*(u.daggerSlow>t?1-.45*(u.daggerSlow-t):1)*(u.mechSlow>t?1-u.mechRate:1)*(u.hammerSlow>t?1-u.hammerRate:1)*(u.lapseSlow>t?.1:u.timeSlow>t?1-u.timeRate:1)*(u.halberdSlow>t?1-u.halberdRate:1)*(1-frostPenalty(u,t))*(1-ordnance)*(u.mirrorUntil>t?1-u.mirrorRate:1)*(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
       (u.chill>t?1-.15*u.chillStacks:1)*(u.slow>t?.55:1)
     const movement=(sprint?(1+slow)/2:slow)*(u.slow>t?1:u.breeze>t?1.25:1)
     walkGround(u,v,dt*(u.speed+(timeSpeed(u,t)+wingSpeed(u,t))/50)*speed*(1+fearless(u,t)+curtainSpeed(u,t)+masterSpeed(u,t))*movement*(u.rush>t?1+.2*(u.rush-t):1)*hymnSpeed(u,t)*(u.healSpeed>t?1.15:1))
@@ -1378,6 +1381,7 @@ export class Match{
           u.xp-=xpNeeded(u.level);u.level++
           u.levelAt=t
           refreshGear(u)
+          if(u.hp)augurTick(this,u,0,true)
           if(!u.points)u.autoAt=t+6
           u.points++
           if(u===this.player)this.notice('Level '+u.level+' · Upgrade a skill')
@@ -1390,6 +1394,7 @@ export class Match{
           if(u===this.player)this.cue(u,'revive')
         }
         if(!alive(u))continue
+        if(u.magicItems)augurTick(this,u,dt)
         if(u.weapons)weaponTick(this,u,dt)
         if(u.defenseItems)defenseTick(this,u,dt)
         if(u.leap)advanceLeap(u,t)
@@ -1429,6 +1434,10 @@ export class Match{
         }
         if(u.bonus?.regen)restore(this,u,u.bonus.regen*dt/5)
         const fountain=dist(u,home(u.team))<8
+        if(u.magicItems?.has(1226)){
+          restore(this,u,u.max*dt*(u.mana>=u.maxMana?.01:.005),null,false)
+          u.mana=Math.min(u.maxMana,u.mana+dt*u.maxMana*.015)
+        }
         if(u.maxMana){
           const rate=.005+(u.azure>t?.03:0)+(fountain?.24:0)
           u.mana=Math.min(u.maxMana,u.mana+dt*u.maxMana*rate)

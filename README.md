@@ -165,13 +165,15 @@ Select **Recipe** under any item or on a selected inventory slot to inspect its 
 
 [Shadow Ripper](https://hokstats.gg/items/1136/) combines [Thunderclap Brand](https://hokstats.gg/items/1116/) with [Twinblades of Destruction](https://hokstats.gg/items/1123/). The three new icons, including Plume of Enchantment, come from APK 12.1.1.10. The build uses the shop’s existing component prices for Iron Sword and Dagger.
 
-Browse 75 items by category in the lobby or open the shop during battle. The price shown in battle already credits owned components. Upgrades consume those components, including duplicate ingredients. Select a bag slot and press Sell to recover 60% of the price. Each role has a separate bot purchase plan.
+Browse 84 items by category in the lobby or open the shop during battle. The price shown in battle already credits owned components. Upgrades consume those components, including duplicate ingredients. Select a bag slot and press Sell to recover 60% of the price. Each role has a separate bot purchase plan.
 
 ### Roaming equipment
 
 Start with Knowledge Gem and upgrade to Guardian for defense and regeneration or Crimson Shadow for attack speed, cooldown reduction and mana. The finished items add an active skill. Press **Y** on desktop or tap the item above Recovery on a phone. Redemption shields allies, Starspring links to an injured ally, Howl accelerates the team and Radiance reveals hidden enemies. Teammates share one active cooldown. Switch for free within the same branch once every five minutes.
 
 The [global equipment guide](https://hub-game.com/hok/en/items) informs the auras, charges, income and cooldowns. Rules are approximations. The browser uses available gold to choose the poorest teammate, seven map units for monster rewards, eight for nearby allies and twelve to break a link. Unclaimed minions leave 24 gold for 30 seconds. The pickup cap is 450 at tier two and 600 at tier three. Team objectives use their own reward rules. Run `node tests/roaming.cjs` with Playwright and Chrome to check purchases, controls and shared shielding across desktop and touch layouts.
+
+Nine additional Magic items, Holy Grail recovery and Void Staff penetration follow the [global equipment reference](https://hub-game.com/hok/en/items). Recipes and map distances are approximate. Echo reaches 3.75 map units. Torment triggers separately per target at 0, 1, 2 and 3 seconds. The browser counts direct hits for Purge and excludes secondary equipment damage. The mage build now includes Scepter of Reverberation and Insatiable Tome. Run `node tests/magic-items.cjs` to verify icons, component discounts and indicators in Chrome.
 
 Ten additional Physical items use the [global equipment reference](https://hub-game.com/hok/en/items) for stats and passive effects. Recipes and map distances are approximate. Multi-hit basic attacks trigger weapon bonuses once per attack. Sparkforged Dagger can hit up to four targets, with up to five map units per hop. Destiny protects against lethal damage before Sage’s Sanctuary can trigger. Marksman and assassin builds now include the new weapons. Run `node tests/weapons.cjs` to check purchases and combat indicators on desktop and emulated touch screens.
 
