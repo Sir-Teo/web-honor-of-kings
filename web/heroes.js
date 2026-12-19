@@ -85,7 +85,7 @@ export function basicAttacks(id){
   if([105,169].includes(id))return ['Atk1']
   return id===166?['Atk1','Atk2']:['Atk1','Atk2','Atk3']
 }
-export const action=(h,i)=>h.id===114&&i===0?'Spell1_start':h.id===167&&i===1?'Spell2_1':[110,123,142].includes(h.id)&&i===2?'Spell3_1':h.id===105&&i===2?'Spell3_Suit':'Spell'+(i+1)
+export const action=(h,i)=>h.id===114&&i===0?'Spell1_start':h.id===167&&i===1?'Spell2_1':[110,123,142].includes(h.id)&&i===2?'Spell3_1':h.id===105&&i>0?'Spell'+(i+1)+'_Suit':'Spell'+(i+1)
 
 // The APK effects double as buttons where Daji's dedicated icons are unavailable.
 export const dajiEffects=['soul-blast','charm','heart']

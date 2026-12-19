@@ -1,3 +1,4 @@
+import {leapFraming} from './cast-motion.js'
 import {loadEntrance,entrancePose} from './entrance.js'
 import {teamPicker} from './team-picker.js'
 import {showSkillPreview} from './skill-preview-ui.js'
@@ -174,7 +175,7 @@ function draft(library=false){
     const suit=formActive(193),legacy=formActive(537)
     const clip=await motion(legacy?'legacy':pick.id,sequence[combo++%sequence.length]+(suit?'_Suit':''))
     if(token!==request||!stage.isConnected)return
-    shadowAt=Infinity;followUps=null;legacyPreview=legacy
+    shadowAt=Infinity;followUps=null;leapClip=null;legacyPreview=legacy
     if(!suit&&!legacy)armorAt=Infinity
     preview=clip;played=performance.now()
     if(voiced.has(pick.id))sound(pick.id+'-attack')
@@ -204,14 +205,17 @@ function draft(library=false){
     const windup=pick.id===114&&preview&&followUps?.length===1
     const leap=preview&&preview===leapClip
     const pull=leap?Math.max(0,Math.min(1,t*6,(.85-t)*3)):jump?Math.min(1,Math.max(0,(1.2-t)*2)):windup?Math.min(1,Math.max(0,t*2-1.6)):0
-    const opening=entrance&&!preview&&!reduced.matches&&entrance.frame(now,camera.right/1.65)
+    const aspect=camera.right/1.65
+    const opening=entrance&&!preview&&!reduced.matches&&entrance.frame(now,aspect)
     if(entrance&&!opening){
       entrance.reset()
       entrance=null
     }
     camera.position.x=opening?-opening.x:0
-    const zoom=opening?opening.zoom:1-.48*pull
-    const rise=opening?opening.rise:(leap?3.1:1.6)*pull
+    const halberd=pick.id===123&&preview&&leapClip
+    const framing=opening||halberd&&leapFraming(t+(leap?0:(leapClip.rows.length-1)/leapClip.rate),aspect)
+    const zoom=framing?framing.zoom:1-.48*pull
+    const rise=framing?framing.rise:(leap?3.1:1.6)*pull
     if(camera.zoom!==zoom||camera.top!==3+rise){
       // Keep the floor at the bottom of the preview as the frustum expands.
       camera.zoom=zoom
@@ -262,7 +266,7 @@ function draft(library=false){
   async function select(h){
     if(assignment.id!==h.id)assignment=h
     const token=++revision,selection=++request
-    legacyPreview=false;shadowAt=Infinity;combo=0;followUps=null;armorAt=Infinity;pick=h;markFavorites();showChoice();turn=-.3;preview=null
+    legacyPreview=false;shadowAt=Infinity;combo=0;followUps=null;leapClip=null;armorAt=Infinity;pick=h;markFavorites();showChoice();turn=-.3;preview=null
     root.querySelectorAll('.roster button').forEach((b,i)=>b.setAttribute('aria-pressed',heroes[i]===pick))
     root.querySelector('.roster [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'})
     if(library)root.querySelector('.team').innerHTML=
@@ -295,12 +299,12 @@ function draft(library=false){
         return
       }
       sound(skillAudio(h.id)?h.id+'-'+i:'select')
-      const demo=h.id===110&&i===2?['Spell3_2','Spell3_3','Spell3_3','Spell3_4']:h.id===142&&i===2?['Spell3_2','Spell3_2','Spell3_3']:i===0?(h.id===114?mechClips:h.id===129?['Spell4']:[]):[]
+      const demo=h.id===123&&i===2?['Spell3_2']:h.id===166&&!i?['Spell1_Idle']:h.id===110&&i===2?['Spell3_2','Spell3_3','Spell3_3','Spell3_4']:h.id===142&&i===2?['Spell3_2','Spell3_2','Spell3_3']:i===0?(h.id===114?mechClips:h.id===129?['Spell4']:[]):[]
       const suit=i<2&&formActive(193),legacy=i<2&&formActive(537)
       const [clip,...follow]=await Promise.all([action(h,i)+(suit?'_Suit':''),...demo].map(a=>motion(legacy?'legacy':h.id,a)))
       if(job===request&&token===revision&&b.getAttribute('aria-pressed')==='true'){
         followUps=follow.length?follow:null
-        leapClip=h.id===129&&i===2?clip:null
+        leapClip=(h.id===129||h.id===123)&&i===2?clip:null
         preview=clip;played=performance.now()
         legacyPreview=legacy
         if(!suit&&!legacy)armorAt=i!==2?Infinity:h.id===193?played+1000:h.id===537?played+1500:h.id===110?played+430:Infinity

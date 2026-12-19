@@ -1,0 +1,59 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {castPose,leapFraming} from '../web/cast-motion.js'
+import {action} from '../web/heroes.js'
+
+function model(id,last,name){
+  const path=new URL('../web/assets/'+id+'-'+name.toLowerCase()+'.json',import.meta.url)
+  return {last,clips:{[name]:JSON.parse(readFileSync(path))}}
+}
+
+test('Lu Bu follows the leap with one full sweep and never replays after moving',()=>{
+  const u={hero:{id:123},halberdStart:4},m=model(123,'Spell3_1','Spell3_2')
+  const end=4+58/30
+  assert.equal(castPose(u,m,'Spell3_1',5).elapsed,1)
+  assert.equal(castPose(u,m,'Idle',end).name,'Spell3_2')
+  m.last='Spell3_2'
+  assert.ok(Math.abs(castPose(u,m,'Idle',end+.5).elapsed-.5)<1e-6)
+  assert.equal(castPose(u,m,'Idle',end+1.04),undefined)
+  assert.equal(castPose(u,m,'Run',end+.1),undefined)
+  m.last='Run'
+  assert.equal(castPose(u,m,'Idle',end+.2),undefined)
+})
+test('Wuyan recovery uses the time of the final pulse and yields to stun, attack and recall',()=>{
+  const u={hero:{id:117},spinEnd:3.2},m=model(117,'Spell3','Spell3_2')
+  assert.equal(castPose(u,m,'Idle',3.2).elapsed,0)
+  for(const name of ['Stun','Atk1','Run','Dead'])assert.equal(castPose(u,m,name,3.3),undefined)
+  m.last='Spell3_2'
+  assert.equal(castPose(u,m,'Idle',3.74),undefined)
+  u.recall=10
+  assert.equal(castPose(u,m,'Idle',3.4),undefined)
+})
+test('Magma Slam stays grounded and the rise yields to Burst Ram or Tremor Smash',()=>{
+  const u={hero:{id:105},magma:{end:5},busy:5}
+  const a=action(u.hero,1),m=model(105,a,a)
+  assert.equal(a,'Spell2_Suit')
+  assert.equal(castPose(u,m,a,4.5).elapsed,.5)
+  u.magma=null
+  assert.equal(castPose(u,m,'Idle_Suit',5.25).elapsed,1.25)
+  assert.equal(castPose(u,m,'Idle',5.75),undefined)
+  for(const i of [0,2])assert.equal(castPose(u,m,action(u.hero,i),5.1),undefined)
+})
+test('Arthur only holds the charged idle until the strike is spent',()=>{
+  const u={hero:{id:166},charge:3}
+  assert.equal(castPose(u,{},'Idle',1).name,'Spell1_Idle')
+  assert.equal(castPose(u,{},'Idle',3),undefined)
+  assert.equal(castPose(u,{},'Run',2),undefined)
+})
+test('selection camera shows the leap apex and stays anchored to the floor',()=>{
+  for(const aspect of [.85,1.55]){
+    assert.ok(3.3*aspect/leapFraming(2.25,aspect).zoom>=8.2)
+    assert.equal(leapFraming(3,aspect).zoom,1)
+    for(const t of [0,.5,1,1.35,1.8,2.25,2.65]){
+      const {rise,zoom}=leapFraming(t,aspect)
+      assert.ok(Math.abs(1.35+rise-1.65/zoom+.3)<1e-6)
+      if(t===1)assert.ok(1.35+rise+1.65/zoom>11.5)
+    }
+  }
+})

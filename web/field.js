@@ -1,3 +1,4 @@
+import {castPose} from './cast-motion.js'
 import {reviveDelay} from './sanctuary.js'
 import {cloudClips,cloudPose} from './nimbus.js'
 import {devaraPose,thunderRecovery} from './devara-motion.js'
@@ -216,7 +217,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         }
         if(u.buff){
           await Promise.all(monsterClips(u).map(async a=>body.clips[a]=await motion(id,a)))
-        }else await Promise.all(['Idle','Run',...basicAttacks(id),...(id===129?['Spell4']:[]),...(id===153?['Atk5','Spell3_1','Spell3_2']:[]),...(id===114?mechClips:[]),...(id===142?['Spell3_2','Spell3_3']:[]),...(id===110?['Idle_Run','Run_Stop','Spell3_2','Spell3_3','Spell3_4',...movingCasts]:[]),...(id===105?['Atk1_Suit','Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell2_Idle']:[]),...(id===169?['Atk2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Atk2_Suit','Atk3_Suit','Spell2_1','Spell2_1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===537?thunderRecovery:[]),...(id===538?yingClips:[]),...(id===167?[...cloudClips,'Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),'Dead','Stun',...[0,1,2].map(i=>action(u.hero,i))].map(async a=>body.clips[a]=await motion(id,a)))
+        }else await Promise.all(['Idle','Run',...basicAttacks(id),...(id===129?['Spell4']:[]),...(id===153?['Atk5','Spell3_1','Spell3_2']:[]),...(id===114?mechClips:[]),...(id===142?['Spell3_2','Spell3_3']:[]),...(id===110?['Idle_Run','Run_Stop','Spell3_2','Spell3_3','Spell3_4',...movingCasts]:[]),...(id===105?['Atk1_Suit','Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell1_Idle','Spell2_Idle']:[]),...([117,123].includes(id)?['Spell3_2']:[]),...(id===169?['Atk2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Atk2_Suit','Atk3_Suit','Spell2_1','Spell2_1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===537?thunderRecovery:[]),...(id===538?yingClips:[]),...(id===167?[...cloudClips,'Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),'Dead','Stun',...[0,1,2].map(i=>action(u.hero,i))].map(async a=>body.clips[a]=await motion(id,a)))
         body.scale.multiplyScalar(u===game.sprite?2:u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.wild?1.2:u.buff?1.5:1.25)
         if(id===193){
           body.blades=[body.normal,body.suit].map(vortexBlade)
@@ -546,7 +547,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
             m.orbit.visible=u.whirlUntil>t
             m.orbit.rotation.y=t*4+m.rotation.y
             if(a==='Run'&&u.valiantUntil>t)a='Spell1_Run'
-            if(a==='Idle'&&u.whirlUntil>t)a='Spell2_Idle'
+            if(a==='Idle'&&u.whirlUntil>t&&!(u.charge>t))a='Spell2_Idle'
           }
           if(u.hero?.id===193){
             const armored=defeat?defeat.armored:u.armorUntil>t
@@ -564,7 +565,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
           }
           const pose=m.nimbus?cloudPose(u,t,a,m.clips):
             m.legacyClips?devaraPose(u,m,a,t,legacy):
-            u.hero?.id===538?yingPose(u,m,a,t):null
+            u.hero?.id===538?yingPose(u,m,a,t):castPose(u,m,a,t)
           if(m.nimbus)m.nimbus.visible=!!pose?.visible
           if(pose){
             a=pose.name
@@ -587,7 +588,6 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
           if(u.hero?.id===142&&a==='Spell3_3')elapsed=t-(u.beam||u.beamEnd)
           if(u.hero?.id===129&&a==='Spell3')elapsed=t-u.dianStart
           if(u.hero?.id===129&&a==='Spell4')elapsed=Math.min(.999,(t-u.attackAt)/(u.busy-u.attackAt))*37/30
-          if(u.hero?.id===123&&a==='Spell3_1')elapsed=t-u.halberdStart
           const clip=(legacy?m.legacyClips:m.clips)[a]
           if(groundRun(u,a,legacy)){
             elapsed=runSeconds(u)
@@ -601,10 +601,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
           if(a.startsWith('Atk4_')&&u.hero?.id===167)elapsed=(t-u.attackAt)*2.4
           if(a==='Spell1'&&u.oakMotion)elapsed=(t-u.oakMotion.start)*u.oakMotion.rate
           if(a==='Spell3'&&u.vault)elapsed=t-u.vault.start
-          if(!defeat&&u.hero?.id===105){
-            if(u.tremor)elapsed=t-u.tremor.start
-            else if(a==='Spell2'&&u.magma)elapsed=(t-u.magma.end+1)*1.2
-          }
+          if(!defeat&&u.tremor)elapsed=t-u.tremor.start
           if(defeat&&elapsed>(clip.rows.length-1)/clip.rate+.35){m.visible=false;continue}
           animate(m,clip,pose?.elapsed??elapsed,legacy||wings,!!defeat||!!(m.legacyClips&&pose))
           // Both follow-up clips dip Bip001 below the floor around frame 5.

@@ -72,7 +72,10 @@ export function advanceHammer(g,u,dt){
       const edge=Math.hypot(u.x-e.x,u.y-e.y)>3
       spin.hit(e,1,0,0,false,spin.power*(edge?1.5:1))
     }
-    if(spin.count===8)u.hurricane=null
+    if(spin.count===8){
+      u.spinEnd=spin.start+3.2
+      u.hurricane=null
+    }
   }
 }
 
