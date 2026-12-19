@@ -269,22 +269,43 @@ export class Match{
     return e.hp>0&&e.team!==this.player.team&&!e.returning&&
       !this.concealed(e,this.player.team)&&!(buildings(e)&&this.locked(e))
   }
+  lockable(e){
+    return !!this.player.hp&&!!e&&dist(this.player,e)<=16&&this.canFocus(e)
+  }
   portraitVisible(e){
-    return this.settings.portraits!==false&&!!this.player.hp&&!!e?.hero&&
-      dist(this.player,e)<=16&&this.canFocus(e)
+    return this.settings.portraits!==false&&!!e?.hero&&this.lockable(e)
+  }
+  preciseTarget(offset){
+    const point={x:this.player.x+offset.x,y:this.player.y+offset.y}
+    let best=null,distance=Infinity
+    for(const e of this.units){
+      const d=dist(e,point)
+      if(d>distance||d>(buildings(e)||e.boss?3:2.2)||!this.lockable(e))continue
+      if(d===distance&&best?.hero)continue
+      best=e;distance=d
+    }
+    return best
   }
   lockHero(e){
     if(e&&!this.portraitVisible(e))return false
-    this.input.lock=e?{target:e,life:e.life}:null
+    return this.lockTarget(e,false)
+  }
+  lockTarget(e,precise=true){
+    if(e&&!this.lockable(e))return false
+    this.input.lock=e?{target:e,life:e.life,precise}:null
     if(e&&this.input.order?.target)this.input.order=null
     return true
   }
-  lockedHero(){
+  lockedTarget(){
     const lock=this.input.lock
     if(!lock)return null
-    if(lock.life===lock.target.life&&this.portraitVisible(lock.target))return lock.target
+    if(lock.life===lock.target.life&&(lock.precise?this.lockable(lock.target):this.portraitVisible(lock.target)))return lock.target
     this.input.lock=null
     return null
+  }
+  lockedHero(){
+    const target=this.lockedTarget()
+    return target?.hero?target:null
   }
   portraitAim(e){
     if(!this.portraitVisible(e))return null
@@ -312,6 +333,10 @@ export class Match{
   playerActions(dt){
     const u=this.player,input=this.input,t=this.time
     const moving=input.move.x||input.move.y
+    if(input.precision){
+      if(moving){input.order=null;this.walk(u,input.move,dt)}
+      return
+    }
     if(moving||input.attack)input.order=null
     if(input.order)return this.followOrder(dt)
     if(moving)this.walk(u,input.move,dt)
@@ -349,7 +374,7 @@ export class Match{
   attackTarget(r=attackRange(this.player,this.time),automatic=false){
     const u=this.player,{hover,attackMode}=this.input
     if(!automatic&&(attackMode==='tower'||attackMode==='minion'))return this.auxiliaryTarget(attackMode,r)
-    const locked=this.lockedHero()
+    const locked=this.lockedTarget()
     if(locked)return dist(u,locked)<=r?locked:null
     return !automatic&&hover&&dist(u,hover)<=r&&this.canFocus(hover)?hover:this.target(u,r,automatic)
   }
@@ -1176,7 +1201,7 @@ export class Match{
   }
   tick(dt){
     this.input.focus=null
-    if(this.input.lock)this.lockedHero()
+    if(this.input.lock)this.lockedTarget()
     if(this.winner!==null)return
     sampleControl(this,dt)
     this.time+=dt

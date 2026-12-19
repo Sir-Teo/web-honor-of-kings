@@ -125,3 +125,53 @@ test('a stale portrait cannot redirect a skill to a different enemy',()=>{
   g.settings.portraits=false
   assert.equal(g.lockHero(g.heroes[6]),false)
 })
+
+test('precision can single out minions, structures and camps independently of portraits',()=>{
+  const {g,p,tower,small,large,enemy}=setup()
+  g.settings.portraits=false
+  small.x=p.x-2;large.y=p.y+2
+  assert.equal(g.preciseTarget({x:0,y:2}),large)
+  assert.ok(g.lockTarget(large))
+  assert.equal(g.lockedHero(),null)
+  assert.equal(g.attackTarget(),large)
+  g.input.attackMode='minion'
+  assert.equal(g.attackTarget(),small)
+  g.input.attackMode='basic'
+  assert.equal(g.preciseTarget({x:1,y:0}),tower)
+  assert.ok(g.lockTarget(tower))
+  assert.equal(g.attackTarget(),tower)
+  const camp=g.add(2,'monster',{x:p.x+2,y:p.y},900,60,2)
+  camp.buff='azure'
+  assert.ok(g.lockTarget(camp))
+  assert.equal(g.attackTarget(),camp)
+  camp.returning=true
+  assert.equal(g.lockedTarget(),null)
+  assert.ok(g.lockTarget(enemy))
+  assert.equal(g.lockedHero(),enemy)
+  assert.equal(g.portraitVisible(enemy),false)
+  enemy.hiddenUntil=10
+  assert.equal(g.lockedTarget(),null)
+  assert.equal(g.preciseTarget({x:0,y:12}),null)
+})
+
+test('precision respects vision, attack range, allied units and respawns',()=>{
+  const g=new Match(heroes[0]),p=g.player
+  Object.assign(p,{x:50,y:50})
+  const target=g.add(1,'minion',{x:59,y:50},200,1,1)
+  assert.equal(g.lockTarget(p),false)
+  assert.ok(g.lockTarget(target))
+  assert.equal(g.attackTarget(),null)
+  target.life++
+  assert.equal(g.lockedTarget(),null)
+  target.x=69
+  assert.equal(g.lockTarget(target),false)
+  target.x=52
+  g.input.precision={x:2,y:0}
+  g.settings.autoAttack=true
+  g.input.attack=true
+  g.input.move={x:1,y:0}
+  g.playerActions(1/30)
+  assert.ok(p.x>50)
+  assert.equal(target.hp,200)
+  assert.ok(!p.attackAt)
+})
