@@ -882,7 +882,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         ctx.globalAlpha*=.55
         ring(cx,cy,f.r*s*(1-(a*5)%1),f.color,3)
       }
-      if(f.kind==='ring')ring(x,y,f.r*s*(.45+a*.55),f.color,4)
+      if(f.kind==='ring'&&!(drawBow&&f.solar))ring(x,y,f.r*s*(.45+a*.55),f.color,4)
       if(f.kind==='arrow'){
         const [tx,ty]=screen(f.end,1)
         const step=Math.min(7,Math.floor(a*8))+3

@@ -8,6 +8,7 @@ const self=reach=>({kind:'self',reach})
 const sector=reach=>({kind:'sector',reach})
 const dash=reach=>({kind:'dash',reach})
 export const clawShape={...sector(5),cosine:.45}
+export const afterglow={...area(4),inner:2,delay:.4}
 const kits={
   110:[area(4),self(5),line(24,2.5)],
   537:[dash(6),line(14,1.6),self(8)],
@@ -27,7 +28,7 @@ const kits={
   153:[self(4.5),line(14,1.4),line(9,2)],
   166:[dash(4),self(5),area(5)],
   167:[self(3.2),dash(6),self(5)],
-  169:[self(10),area(4),line(142,2)],
+  169:[self(10),afterglow,line(142,2)],
   174:[line(18,1.7),self(2),self(12)],
   538:[line(6,2.2),line(8,2),line(11,3)]
 }
@@ -67,6 +68,7 @@ export function indicators(){
         const point=spec.snap?spec.snap(player,target):target
         const offset=k=>point[k]-player[k]
         zone(offset('x'),offset('y'),w)
+        if(spec.inner)zone(offset('x'),offset('y'),spec.inner)
       }
     }else{
       ctx.rotate(Math.atan2(aim.y,aim.x))

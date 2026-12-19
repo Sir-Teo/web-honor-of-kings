@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
+import {shape} from '../web/aim.js'
 import {stacks} from '../web/hou-yi.js'
 
 const east={x:1,y:0}
@@ -129,4 +130,18 @@ test('a spell shield blocks the arrow and interrupts its flight',()=>{
   assert.equal(e.stun,0)
   assert.ok(e.shield>0)
   assert.equal(g.sunArrows.length,0)
+})
+
+test('Afterglow preview boundaries match full damage, half damage and misses',()=>{
+  const {g,p,step}=duel()
+  const spec=shape(p.hero,1)
+  const targets=[spec.inner,spec.inner+.001,spec.width,spec.width+.001].map(d=>
+    g.add(1,'minion',{x:25,y:50+d},2000,0,1))
+  g.cast(p,1,{...east,distance:5})
+  const warning=g.fx.find(f=>f.solar==='aim')
+  assert.deepEqual(warning.p,{x:25,y:50})
+  assert.equal(warning.duration,spec.delay)
+  step(13)
+  assert.deepEqual(targets.map(v=>v.max-v.hp),[480,240,240,0])
+  assert.deepEqual(g.fx.find(f=>f.solar==='strike').p,warning.p)
 })

@@ -1,3 +1,4 @@
+import {afterglow} from './aim.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {animate,loadBody,motion} from './models.js'
@@ -6,13 +7,16 @@ import {sunSpeed} from './hou-yi.js'
 
 export async function bowEffects(scene,game){
   const loader=new T.TextureLoader()
-  const [data,arrowMap,flareMap,bird,clip]=await Promise.all([
+  const [data,arrowMap,flareMap,lightMap,bird,clip]=await Promise.all([
     fetch('assets/bow.json').then(r=>r.json()),
     loader.loadAsync('assets/bow-arrow.png'),loader.loadAsync('assets/bow-flare.png'),
-    loadBody('phoenix'),motion('phoenix','fly')
+    loader.loadAsync('assets/bow-light.png'),loadBody('phoenix'),motion('phoenix','fly')
   ])
   const arrows=effectPool(scene,data.arrow,arrowMap,{color:0xffda64})
   const flares=effectPool(scene,data.flare,flareMap,{blending:T.AdditiveBlending})
+  const rings=effectPool(scene,data.ring,lightMap,{blending:T.AdditiveBlending})
+  const beams=effectPool(scene,data.beam,lightMap,{blending:T.AdditiveBlending})
+  lightMap.wrapS=T.RepeatWrapping
   const tips=Object.values(bird.bones).filter(b=>b.name==='tuowei')
   bird.name='Burning Sun Arrow'
   bird.visible=false
@@ -61,6 +65,29 @@ export async function bowEffects(scene,game){
       }
       trail(sun.x+sun.dx*.5,1.85,sun.y+sun.dy*.5,yaw-Math.PI/2,5.5,2.2)
     }
+    for(const f of game.fx){
+      if(!f.solar||!visible(f.p)||!inSight(game,f.p,team))continue
+      const a=(game.time-f.start)/f.duration
+      const {x,y}=f.p
+      function circle(radius,height){
+        const ring=rings.take()
+        ring.rotation.x=-Math.PI/2
+        ring.position.set(x,.08,y)
+        ring.scale.set(radius/.816,radius/.816,height/.227)
+      }
+      if(f.solar==='aim'){
+        circle(f.r,.45)
+        circle(afterglow.inner,.28+.5*a)
+      }else circle(f.r*(.38+.62*a),2.2*(1-a))
+      if(f.solar==='sun')continue
+      const beam=beams.take()
+      const fade=f.solar==='aim'?a*a:1-a
+      beam.position.set(x,f.solar==='aim'?10*(1-a*a):0,y)
+      beam.scale.set(36*fade,32*fade,54*fade)
+      beam.rotation.y=game.time*3
+    }
+    rings.finish()
+    beams.finish()
     arrows.finish()
     flares.finish()
   }

@@ -2147,6 +2147,38 @@
     "key": "fa0f1ca4e8ba0e15",
     "sha256": "bbdbcca5266a36744fbbd359436c445f70412ec6f5f41727cac8a32209cd87c1"
   },
+  "bow/beam/Mesh": {
+    "key": "4d7b22c23fa92221",
+    "sha256": "3d02cd0f41d70a71b989e99e7d791f16437b5cb96ba08d160515c5db779f9586"
+  },
+  "bow/beam/Material": {
+    "key": "5317a005a1a8317b",
+    "sha256": "50e3d805a044e071548b120ef3eb7e0a359af54634a239d4230a1e9546776894"
+  },
+  "bow/beam/Texture2D": {
+    "key": "2b6541f49923dd8a",
+    "sha256": "7ac79a4b00043687b02d23a8658c67fb1178007325978a4cfb22e59470ea04ca"
+  },
+  "bow/beam/prefab": {
+    "key": "f97966620b5ef0ce",
+    "sha256": "b58772bed40c66cef4a00098bfa3e4c70d2debad4a69324a638327701e8b4dac"
+  },
+  "bow/ring/Mesh": {
+    "key": "d13c01c3e3a2edac",
+    "sha256": "7ba3d479e91c6586f800ecba67771d3b4b6e672a9c51c9b69805a36f442ba377"
+  },
+  "bow/ring/Material": {
+    "key": "d63ad170c4a2b434",
+    "sha256": "5d404d501a2bdaeda546e25b1b7e4392398555362cf8d29414026228673f8d78"
+  },
+  "bow/ring/Texture2D": {
+    "key": "8f0e9bbc7d4824f6",
+    "sha256": "cd374b1594fd7ab44ab1967059c412468b854ec9322f29cfa026d375ec135ef6"
+  },
+  "bow/ring/prefab": {
+    "key": "82c7f3e490519bd1",
+    "sha256": "1aa10e8349ac31438c22f9a44a8380bad61414373d615f7439cfc243e964b235"
+  },
   "bow/flare/Mesh": {
     "key": "25c7ec73d7a5dcf7",
     "sha256": "0db4169b44220eba8ac6876885e63b4bb052c2c62fa8f1418e57c66574e0f52c"
@@ -2190,6 +2222,10 @@
   "phoenix-body.png": {
     "key": "cd80e2ccffa852b4",
     "sha256": "7bd45083b426600e76126589fa57ee78525d437af218bc05ddfc0ccd43ddcfcf"
+  },
+  "bow-light.png": {
+    "key": "a9106469db4cda9c",
+    "sha256": "17e61fc1e3a7ec0639672d1b890ba5c4eec410432b27f865704f631233dca1b8"
   },
   "branch-map.png": {
     "key": "cc7d10891eb66327",

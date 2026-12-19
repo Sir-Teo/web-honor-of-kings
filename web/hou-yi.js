@@ -1,3 +1,4 @@
+import {afterglow} from './aim.js'
 import {intercept} from './projectiles.js'
 import {dist} from './kits.js'
 
@@ -50,13 +51,14 @@ export function castBow(g,u,i,{start,v,range,hit,shift}){
   }
   if(i===1){
     const center=shift(start,v,range)
-    g.scout(u,center,4,2)
-    g.effect('ring',center,center,gold,.4,4)
-    g.later(u,.4,()=>{
+    const {width,inner,delay}=afterglow
+    g.scout(u,center,width,2)
+    g.effect('ring',center,center,gold,delay,width).solar='aim'
+    g.later(u,delay,()=>{
       g.cue(center,'169-afterglow')
-      g.effect('ring',center,center,gold,.32,2)
-      for(const e of g.enemies(u,4,center)){
-        const scale=dist(e,center)<=2?1:.5
+      g.effect('ring',center,center,gold,.32,width).solar='strike'
+      for(const e of g.enemies(u,width,center)){
+        const scale=dist(e,center)<=inner?1:.5
         if(hit(e,0,0,0,false,(480+96*rank+1.1*bonus)*scale)){
           slow(g,e,(.25+.05*rank)*scale,2)
         }
@@ -80,7 +82,7 @@ export function advanceSun(g,arrow,dt){
   }
   const stun=.75+2.75*Math.min(1,(arrow.travel+distance)/50)
   g.cue(u===g.player?u:first,'169-sun')
-  g.effect('ring',first,first,gold,.44,4)
+  g.effect('ring',first,first,gold,.44,4).solar='sun'
   for(const e of g.enemies(u,4,first)){
     if(hit(e,0,e===first?stun:0,0,false,damage))slow(g,e,.3+.15*rank,1)
   }

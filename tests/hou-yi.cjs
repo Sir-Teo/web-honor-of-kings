@@ -34,6 +34,8 @@ async function main(){
           }
           if(window.hold)return
           tick.call(this,dt)
+          const zone=window.pausePhase&&this.fx.find(f=>f.solar===window.pausePhase)
+          if(zone&&this.time-zone.start>=(zone.solar==='aim'?.28:.06))window.hold=true
           const sun=this.sunArrows[0]
           if(sun&&sun.travel>=window.pauseAt)window.hold=true
           if(this.shots.some(s=>s.bow&&s.enhanced&&s.x>=43)&&!window.tripleSeen){
@@ -93,8 +95,43 @@ async function main(){
       assert.ok(sounds.includes('169-hit.wav'))
       await p.waitForTimeout(200)
       assert.ok(sounds.includes('169-sun.wav'))
+      await p.evaluate(()=>{window.pausePhase='aim';game.heroes[5].x=45})
+      if(hasTouch)await press('.spell.s1')
+      else{
+        await p.mouse.move(792,360)
+        await p.keyboard.press('e')
+      }
+      await p.waitForFunction(()=>window.hold&&count('zhu_van_01')===2)
+      const castPoint=await p.evaluate(()=>game.fx.find(f=>f.solar==='aim').p)
+      await snap('zone')
+      await p.evaluate(()=>{window.pausePhase='strike';window.hold=false})
+      await p.waitForFunction(()=>window.hold&&count('zhu_van_01')===1)
+      const impact=await p.evaluate(()=>{
+        const beam=stage.children.find(m=>m.name==='houyi_van_01'&&m.visible)
+        return {x:beam.position.x,y:beam.position.z}
+      })
+      assert.deepEqual(impact,castPoint)
+      await snap('strike')
+      await p.evaluate(()=>{window.pausePhase=null;window.hold=false})
+      await p.waitForFunction(()=>count('houyi_van_01')===0&&count('zhu_van_01')===0)
+      await p.evaluate(()=>{
+        window.hold=true
+        const u=game.player
+        Object.assign(u,{chastise:3,chastiseUntil:game.time+3,next:0,busy:0})
+        for(const y of [47,53])game.add(1,'minion',{x:47,y},4000,1,2).skin='wizard1'
+        game.cast(u,0)
+        u.busy=0
+        game.attack(u,game.heroes[5])
+        for(const s of game.shots.filter(s=>s.bow)){
+          s.x=(u.x+s.v.x)/2;s.y=(u.y+s.v.y)/2
+        }
+      })
+      await p.waitForFunction(()=>count('jian_dr_02')===9&&count('jiantou_van_01')===9)
+      await snap('volley')
+      await p.evaluate(()=>window.hold=false)
+      await p.waitForFunction(()=>count('jian_dr_02')===0&&count('jiantou_van_01')===0)
       assert.deepEqual(errors,[])
-      console.log(width,height,'passive, triple shots, aimed long-range arrow and hit sounds OK')
+      console.log(width,height,'Triple Shot, animated phoenix, Afterglow, nine arrows and hit sounds OK')
       await p.close()
     }
   }finally{await browser.close()}

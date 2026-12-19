@@ -7,6 +7,8 @@ def export_bow():
     arrows={}
     for kind,prefab,mesh,material,tex in [
         ('arrow','fa0f1ca4e8ba0e15','5de2a7ffafbf2719','ce69f6045cc171d4','959caef7e7fda82b'),
+        ('beam','f97966620b5ef0ce','4d7b22c23fa92221','5317a005a1a8317b','2b6541f49923dd8a'),
+        ('ring','82c7f3e490519bd1','d13c01c3e3a2edac','d63ad170c4a2b434','8f0e9bbc7d4824f6'),
         ('flare','0df771dfff8ab85a','25c7ec73d7a5dcf7','349569f4668d1c18','149cd1e346f9acda')
     ]:
         arrows[kind]=effect_mesh('bow/'+kind,prefab,mesh,material,tex)
@@ -22,3 +24,4 @@ def export_bow():
     image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/'bow-arrow.png')
     texture('bow-flare.png','3e575511ecf14d27',128,128)
     texture('phoenix-body.png','cd80e2ccffa852b4',128,128)
+    texture('bow-light.png','a9106469db4cda9c',128,128)
