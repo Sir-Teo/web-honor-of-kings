@@ -40,7 +40,7 @@ export function thunderAttack(g,u,v,power){
 
 export function advanceThunderAttack(g,u){
   const {v,roll,life,melee,enhanced,legacy,power,hand,at,action}=u.thunderWindup
-  if(!u.hp||!v.hp||v.life!==life||u.stun>g.time||u.action!==action){
+  if(!u.hp||!v.hp||v.life!==life||u.stun>g.time||u.action!==action||g.concealed(v,u.team)){
     u.thunderWindup=null
     return
   }

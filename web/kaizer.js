@@ -112,11 +112,12 @@ export function advanceBlade(g,u,dt){
 // The follow-up clip reaches the target in the first quarter of the swing.
 export function advanceTempest(g,u){
   const {from,to,start,end,shot}=u.tempestDash
+  if(g.concealed(shot.v,u.team))shot.done=true
   const f=Math.min(1,(g.time-start)/(end-start))
   u.x=from.x+(to.x-from.x)*f
   u.y=from.y+(to.y-from.y)*f
   if(f<1)return
   u.tempestDash=null
-  if(shot.v.hp&&shot.v.life===shot.life&&distance(u,shot.v)<=u.range)
+  if(!shot.done&&shot.v.hp&&shot.v.life===shot.life&&distance(u,shot.v)<=u.range)
     g.shots.push({...shot,x:u.x,y:u.y})
 }

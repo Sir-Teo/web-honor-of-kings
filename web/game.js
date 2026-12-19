@@ -1416,7 +1416,8 @@ export class Match{
   tick(dt){
     this.input.focus=null
     const recent=this.player.lastStrike
-    if(recent&&(recent.until<=this.time||!this.player.hp||!recent.target.hp))this.player.lastStrike=null
+    if(recent&&(recent.until<=this.time||!this.player.hp||recent.life!==recent.target.life||
+      !this.canFocus(recent.target)))this.player.lastStrike=null
     if(this.input.lock)this.lockedTarget()
     if(this.winner!==null)return
     sampleControl(this,dt)
@@ -1469,6 +1470,12 @@ export class Match{
     advanceYu(this,dt)
     if(this.sunArrows.length)this.sunArrows=this.sunArrows.filter(a=>advanceSun(this,a,dt))
     for(const s of this.shots){
+      // An aimed strike needs team vision until contact or release. Each
+      // bolt has its own release time, including Consort Yu's second hand.
+      if((s.meleeAt!=null||s.launch)&&this.concealed(s.v,s.u.team)){
+        s.done=true
+        continue
+      }
       if(s.meleeAt!=null&&!meleeReady(s,t))continue
       const flight=s.launch?releaseRanged(s,t,dt):s.laneType?releaseShot(this,s,dt):s.yuBolt?Math.min(dt,t-s.release):dt
       if(s.done||s.launch||s.u.windup===s)continue

@@ -57,6 +57,29 @@ async function run(){
       if(process.env.CAPTURE)await p.screenshot({path:'.work/ranged'+width+'.jpg'})
       await p.evaluate(()=>step(.35))
       await p.waitForFunction(()=>!active().length)
+      // Replay the same shot with sight lost on opposite sides of release.
+      for(const released of [false,true]){
+        await p.evaluate(released=>{
+          const u=game.player
+          const victim=window.victim=game.heroes.find(h=>h.team!==u.team)
+          Object.assign(u,{x:47,y:50})
+          Object.assign(victim,{x:54,y:50,hiddenUntil:0})
+          game.time+=2
+          game.lockHero(victim)
+          game.attack(u,victim)
+          const delay=game.shots[0].launch.at-game.time
+          step(delay+(released?.005:-.005))
+          window.before=victim.hp
+          victim.hiddenUntil=game.time+2
+          step(.02)
+        },released)
+        await p.waitForFunction(n=>active().length===n,Number(released))
+        assert.equal(await p.evaluate(()=>game.lockedHero()),null)
+        assert.equal(await p.evaluate(()=>game.shots.length),Number(released))
+        await p.evaluate(()=>step(.4))
+        await p.waitForFunction(()=>!active().length)
+        assert.equal(await p.evaluate(()=>victim.hp<before),released)
+      }
       assert.deepEqual(errors,[])
       console.log(width,height,'Five firing motions, projectile meshes and cleanup OK')
       await p.close()

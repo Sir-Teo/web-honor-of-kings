@@ -57,3 +57,82 @@ test('allied waves share distant vision without revealing invisible enemies',()=
   Object.assign(e,{x:40,y:60,hiddenUntil:10})
   assert.equal(g.concealed(e,0),false)
 })
+
+function windup(id,range=2){
+  const {g,p,e,ally}=duel(id)
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  Object.assign(p,{x:50,y:50})
+  Object.assign(e,{x:50+range,y:50})
+  return {g,p,e,ally}
+}
+
+test('losing sight during a targeted windup cancels the attack even if the target returns',()=>{
+  for(const id of [166,109,537,117,167,193,129]){
+    const {g,p,e}=windup(id,[167,193,129].includes(id)?5:2)
+    if([167,193,129].includes(id))p.empowered=5
+    if(id===117)p.hammer=5
+    p.crimson=5
+    g.lockHero(e)
+    g.attack(p,e)
+    assert.ok(g.shots.length||p.thunderWindup||p.tempestDash||p.dianMotion)
+    const hp=e.hp
+    e.hiddenUntil=1
+    g.tick(.02)
+    assert.equal(g.lockedTarget(),null)
+    assert.equal(p.lastStrike,null)
+    e.hiddenUntil=0
+    g.tick(.5)
+    assert.equal(e.hp,hp,p.hero.name)
+    assert.ok(!e.burn&&!e.hammerSlow)
+    assert.equal(g.shots.length,0)
+    if([167,193,129].includes(id))assert.ok(p.x>50,p.hero.name+' completes the committed dash')
+  }
+})
+
+test('entering unscouted brush cancels the windup while allied sight keeps it valid',()=>{
+  for(const sight of ['none','ally','scout','released']){
+    const {g,p,e,ally}=duel(109)
+    g.bot=g.defend=()=>{}
+    g.wave=Infinity
+    Object.assign(e,{x:44,y:46})
+    assert.ok(!g.concealed(e,0))
+    g.attack(p,e)
+    const hp=e.hp
+    if(sight==='released')g.tick(g.shots[0].launch.at)
+    Object.assign(e,{x:43,y:43})
+    if(sight==='ally')Object.assign(ally,{x:41,y:45})
+    if(sight==='scout')g.scout(p,e,3,1)
+    g.tick(.4)
+    assert.equal(e.hp<hp,sight!=='none',sight)
+  }
+})
+
+test('Consort Yu loses only the unreleased bolt when her target vanishes between hand motions',()=>{
+  const {g,p,e}=windup(174,8)
+  p.nextBolt=5
+  g.attack(p,e)
+  const hp=e.hp
+  assert.equal(g.shots.length,2)
+  g.tick(.06)
+  assert.equal(g.shots.filter(s=>s.launch).length,1)
+  e.hiddenUntil=1
+  g.tick(.05)
+  assert.equal(g.shots.length,1)
+  assert.ok(!g.shots[0].dryad)
+  g.tick(.4)
+  assert.ok(e.hp<hp&&!e.dryadSlow)
+})
+
+test('Hou Yi retains the visible targets of a split volley',()=>{
+  const {g,p,e}=windup(169,7)
+  Object.assign(p,{multi:3,chastise:3,chastiseUntil:3})
+  const second=Object.assign(g.heroes[6],{x:56,y:49})
+  g.attack(p,e)
+  assert.equal(g.shots.length,2)
+  const hp=second.hp,primary=e.hp
+  e.hiddenUntil=1
+  g.tick(.5)
+  assert.equal(e.hp,primary)
+  assert.ok(second.hp<hp)
+})

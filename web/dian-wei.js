@@ -81,7 +81,7 @@ export function beginCleave(g,u,v,shot){
   const end=destination(start,{x:u.x+(v.x-u.x)*f,y:u.y+(v.y-u.y)*f})
   u.action='Spell4'
   const until=g.time+Math.min(.25,(u.busy-g.time)*.55)
-  u.dianMotion={start,end,from:g.time,until,land(){
+  u.dianMotion={start,end,from:g.time,until,cleaveTarget:v,land(){
     if(v.life!==shot.life||!v.hp||dist(u,v)>chargeRange(u))return
     g.effect('ring',v,v,'#ffc071',.28,3).dian='cleave'
     for(const e of g.enemies(u,3,v)){
@@ -92,12 +92,14 @@ export function beginCleave(g,u,v,shot){
 }
 
 export function advanceDian(g,u){
-  const {start,end,from,until,land}=u.dianMotion
+  const motion=u.dianMotion
+  const {start,end,from,until,land,cleaveTarget}=motion
+  if(cleaveTarget&&g.concealed(cleaveTarget,u.team))motion.lostTarget=true
   const f=Math.min(1,Math.max(0,(g.time-from)/(until-from)))
   u.x=start.x+(end.x-start.x)*f
   u.y=start.y+(end.y-start.y)*f
   if(g.time+1e-8>=until){
     u.dianMotion=null
-    land()
+    if(!motion.lostTarget)land()
   }
 }
