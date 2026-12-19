@@ -307,16 +307,25 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   }
   const aspect=.76,tilt=Math.sqrt(1-aspect*aspect)
   const rig=cameraRig()
-  let w,h,s,cx,cy
+  let w,h,s,cx,cy,magnification=1
+  function project(){
+    const scale=w<h?Math.max(w/23,h/46):Math.max(w/45,h/27)
+    s=scale*magnification
+    camera.right=w/2/s;camera.left=-camera.right;camera.top=h/2/s;camera.bottom=-camera.top
+    camera.updateProjectionMatrix()
+  }
+  function zoomBy(delta){
+    const next=delta===0?1:Math.min(1.6,Math.max(1,magnification*Math.exp(-delta*.0015)))
+    if(next===magnification)return
+    magnification=next
+    project()
+  }
   function resize(){
     rig.reset()
     w=root.clientWidth;h=root.clientHeight
     const ratio=Math.min(devicePixelRatio,quality==='eco'?1:quality==='high'?2.5:1.75)
     overlay.width=w*ratio;overlay.height=h*ratio;ctx.setTransform(ratio,0,0,ratio,0,0)
-    s=Math.max(w/45,h/27)
-    if(w<h)s=Math.max(w/23,h/46)
-    camera.right=w/2/s;camera.left=-camera.right;camera.top=h/2/s;camera.bottom=-camera.top
-    camera.updateProjectionMatrix()
+    project()
     renderer?.setPixelRatio(ratio);renderer?.setSize(w,h,false)
   }
   resize()
@@ -1398,5 +1407,5 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   function aim(x,y){
     return {x:(x-w/2)/s+cx-player.x,y:(y-h/2)/(s*aspect)+cy-player.y}
   }
-  return {render,canFinish:!!renderer,resize,dispose,pickEnemy,aim,positionCamera,groundDelta,cameraCenter}
+  return {render,canFinish:!!renderer,resize,zoomBy,dispose,pickEnemy,aim,positionCamera,groundDelta,cameraCenter}
 }

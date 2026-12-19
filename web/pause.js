@@ -142,6 +142,7 @@ function stats(g){
 function guide(g,desktop){
   const lines=desktop?[
     ['WASD','Move'],['Right-click','Walk on the field or minimap, or chase an enemy on the field'],['Shift + right-click','Add a stop to your route'],['X','Stop and release target'],
+    ['Mouse wheel','Zoom in on the battlefield or scroll back to the full view'],
     ['Shift-click','Lock a visible enemy for basic attacks. Click again with Shift to release.'],
     ['Left click / Space','Attack in range'],['Q / E / R','Hold to aim and release to cast'],['Right-click / Esc','Cancel aim'],
     ['1 / 2 / 3','Upgrade skills'],['G','Common skill'],['F / H','Recall / Recovery'],

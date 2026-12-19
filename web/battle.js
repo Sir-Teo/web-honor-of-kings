@@ -175,6 +175,7 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   function layout(useMouse){
     if(desktop()===useMouse)return
     clear()
+    if(!useMouse)view.zoomBy(0)
     root.classList.toggle('desktop',useMouse)
   }
   root.addEventListener('pointerdown',e=>{
@@ -184,6 +185,11 @@ export async function start(root,dialog,pick,leave,common,pool,home){
     }
     layout(e.pointerType==='mouse')
   },{signal,capture:true})
+  overlay.addEventListener('wheel',e=>{
+    if(!desktop()||paused||endingAt!==null||g.input.camera||e.ctrlKey||e.metaKey||!e.deltaY)return
+    e.preventDefault()
+    view.zoomBy(e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?overlay.clientHeight:1))
+  },{signal,passive:false})
   root.addEventListener('contextmenu',e=>e.preventDefault(),{signal})
   function resume(){
     if(g.winner!==null)return
