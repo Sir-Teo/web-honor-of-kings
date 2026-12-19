@@ -13032,5 +13032,9 @@
     "height": 256,
     "format": 3,
     "texture": "object:6746563121646821993"
+  },
+  "skills/common-teleport.png": {
+    "key": "2f2910199da21cca",
+    "sha256": "c68492042764efca94d4b3bb1d91084200828af7cfdee2f7cd42c8b14d14712a"
   }
 }

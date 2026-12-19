@@ -25,6 +25,11 @@ test('all skill slots have distinct APK images and declared source streams',()=>
       consumed.add(id)
     }
   }
+  // Teleport reuses an APK beam sprite as the common skill's button.
+  const teleport='skills/common-teleport.png'
+  assert.equal(sources[teleport].key,supplements['common-teleport'])
+  assert.equal(readFileSync(new URL('../web/assets/'+teleport,import.meta.url)).readUInt32BE(16),128)
+  consumed.add('common-teleport')
   for(const id of Object.keys(supplements)){
     assert.ok(!originals[id],id+' duplicates a dedicated icon')
     assert.ok(consumed.has(id),id+' not used by any skill')
