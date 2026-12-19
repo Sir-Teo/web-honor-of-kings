@@ -113,15 +113,17 @@ export async function landscape(scene,map,quality,shadows=false){
       if (max(max(diffuseColor.r, diffuseColor.g), diffuseColor.b) < 0.004) discard;
     `)
   }
-  const water=quality!=='eco'&&riverSurface(ground)
   scene.background=new T.Color(0x122c37)
   const clock={value:-1}
-  const [sky,batches,bytes,grass]=await Promise.all([
+  const [sky,batches,bytes,grass,waterNormal]=await Promise.all([
     surface('sky'),
     fetch(folder+'scene.json').then(r=>r.json()),
     fetch(folder+'scene.bin').then(r=>r.arrayBuffer()),
-    quality!=='eco'&&fetch(folder+'grass.bin').then(r=>r.arrayBuffer())
+    quality!=='eco'&&fetch(folder+'grass.bin').then(r=>r.arrayBuffer()),
+    // Normal components are linear data. Skip the sRGB conversion in surface().
+    quality!=='eco'&&new T.TextureLoader().loadAsync(folder+'water-normal.webp')
   ])
+  const water=waterNormal&&riverSurface(ground,waterNormal)
   // The APK sky dome uses a perspective camera. Tile its mountain texture
   // below the arena to cover the same horizon in the orthographic view.
   sky.wrapS=sky.wrapT=T.MirroredRepeatWrapping

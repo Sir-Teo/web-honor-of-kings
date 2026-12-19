@@ -48,6 +48,7 @@ async function main(){
       assert.deepEqual(errors,[])
       assert.ok(coverage>.85,quality+' platform visible fraction '+coverage)
       assert.ok(images.includes('sky.webp'))
+      assert.equal(images.includes('water-normal.webp'),quality!=='eco')
       const variants=batches.filter(b=>b.low)
       assert.equal(variants.length,41)
       for(const {name,key,low} of variants){

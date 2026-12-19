@@ -48,6 +48,7 @@ async function main(){
         const still=frame(38,38,4,[],clear,true)
         stats.reduced=diff(still,frame(38,38,5,[walker],clear,true))
         const base=frame(38,38,5)
+        stats.paused=diff(base,frame(38,38,5))
         stats.hidden=diff(base,frame(38,38,5,[walker],hidden))
         stats.airborne=diff(base,frame(38,38,5,[{...walker,leap:true}]))
         stats.contact=diff(base,frame(38,38,5,[walker]))
