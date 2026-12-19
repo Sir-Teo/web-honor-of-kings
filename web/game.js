@@ -213,7 +213,7 @@ export class Match{
       return false
     }
     if(this.winner!==null||!alive(u)||u.moonUntil>t||u.stun>t||u.silence>t||u.beam>t||
-      u.mechSpin||u.lightningDash||u.dianMotion||u.excalibur||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.claw||u.hurricane||u.hammerDash||u.quake||u.halberd||u.vault||u.oak||u.tremor||u.magma||u.star?.returnAt>t||u.rising>t||u.chargingAt!=null||u.teleport||this.portal.channel?.u===u)return false
+      u.mechSpin||u.lightningDash||u.dianMotion||u.excalibur||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.claw||u.hurricane||u.hammerDash||u.quake||u.halberd||u.halberdSlash||u.vault||u.oak||u.tremor||u.magma||u.star?.returnAt>t||u.rising>t||u.chargingAt!=null||u.teleport||this.portal.channel?.u===u)return false
     if(u===this.player)this.input.order=null
     u.route=null
     u.landedAt=null
@@ -716,7 +716,7 @@ export class Match{
       v.range=v.hero.range
     }
     v.excalibur=null
-    v.halberd=v.arena=null;v.enchant=0
+    v.halberdSlash=v.halberd=v.arena=null;v.enchant=0
     v.oak=v.vault=null;v.vaultSpeed=v.stormStrike=0
     v.magma=v.tremor=null;v.ramHits=v.nextBolt=v.winds=0
     clearControl(v)
@@ -1084,7 +1084,7 @@ export class Match{
     }
     if(!alive(u)||controlLock(u,t,'skill')||u.beam>t||!u.ranks[i])return false
     if(u.lightningDash||u.dianMotion||u.excalibur||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.quake||u.hammerDash||u.hurricane&&i!==0)return false
-    if(u.rising>t||u.fan&&!i||u.halberd||u.oak||u.vault||u.tremor&&i!==0)return false
+    if(u.rising>t||u.fan&&!i||u.halberd||u.halberdSlash||u.oak||u.vault||u.tremor&&i!==0)return false
     if(id===538&&u.star?.returnAt>t&&i!==2)return false
     if(id===110&&i===2&&u.volley){
       const released=scatter(this,u)
@@ -1509,7 +1509,7 @@ export class Match{
     for(const u of this.heroes)if(u.hp&&(u.hammerDash||u.quake||u.hurricane))advanceHammer(this,u,dt)
     for(const u of this.heroes)if(u.hp&&(u.magma||u.tremor))advanceLianPo(this,u,dt)
     for(const u of this.heroes)if(u.hp&&u.hero.id===123){
-      if(u.halberd)advanceHalberd(u,t)
+      if(u.halberd||u.halberdSlash)advanceHalberd(u,t)
       if(u.arena?.until>t)u.arena.check()
       else u.arena=null
     }

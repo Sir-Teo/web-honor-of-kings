@@ -23,13 +23,14 @@ async function main(){
             Object.assign(this.heroes[5],{x:55,y:50,hp:20000,max:20000})
           }
           if(!window.hold)tick.call(this,dt)
+          if(window.pauseAt==='windup'&&this.player.halberdSlash?.at-this.time<.04)window.hold=true
           if(this.fx.some(f=>f.halberd===window.pauseAt&&this.time-f.start>.09))window.hold=true
         }
       })
       await press('.confirm button')
       await p.waitForSelector('#score b')
       await p.evaluate(()=>{
-        window.pauseAt='slash'
+        window.pauseAt='windup'
         window.shown=name=>actor.parent.getObjectByName(name)?.visible
       })
       if(hasTouch){
@@ -48,6 +49,10 @@ async function main(){
         await p.waitForFunction(()=>game.input.preview&&game.input.shape?.kind==='sector')
         await p.keyboard.up('q')
       }
+      await p.waitForFunction(()=>window.hold&&actor.last==='Spell1')
+      assert.ok(await p.evaluate(()=>game.heroes[5].hp===20000&&!game.player.enchant&&!shown('ms_CPmj_ljy_008')))
+      if(process.env.LU_CAPTURE)await p.screenshot({path:process.env.LU_CAPTURE+width+'windup.jpg'})
+      await p.evaluate(()=>{window.pauseAt='slash';window.hold=false})
       await p.waitForFunction(()=>game.player.enchant>game.time&&window.hold&&shown('ms_CPmj_ljy_008'))
       if(process.env.LU_CAPTURE)await p.screenshot({path:process.env.LU_CAPTURE+width+'slash.jpg'})
       await p.evaluate(()=>{window.pauseAt='soul';window.hold=false})

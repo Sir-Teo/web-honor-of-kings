@@ -5,7 +5,7 @@ import {winterInterval,winterPulses} from './zhaojun.js'
 // actions (the steerable beam, Shadow's dash) have dedicated pose clocks.
 export function recoverableCast(id,i){
   return [106,109,112,118,152,184].includes(id)||
-    (id===142||id===153)&&i<2||id===169&&i>0||id===166&&i===2
+    (id===123||id===142||id===153)&&i<2||id===169&&i>0||id===166&&i===2
 }
 
 export function beginCastMotion(u,i,t,face){
@@ -23,7 +23,7 @@ export function beginCastMotion(u,i,t,face){
 const blend=.16
 export function recoverCast(u,t,channel){
   const cast=u.castMotion
-  if(!cast)return
+  if(!cast||u.halberdSlash)return
   // Once the player walks out of recovery, a quick stop must not resume
   // the spell. Record the step even if this hero is outside the camera.
   if(!cast.song&&u.moving&&t>=u.busy-blend)cast.step=Math.min(cast.step,t)

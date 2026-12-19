@@ -2,7 +2,7 @@ import {doubleDuration} from './double-motion.js'
 import {staffRate} from './wukong.js'
 import * as T from './lib/three.module.min.js'
 import {animate,fadeBody,loadBody,motion} from './models.js'
-import {landing} from './lu-bu.js'
+import {landing,slashContact} from './lu-bu.js'
 import {leapFraming} from './cast-motion.js'
 
 const ramp=x=>Math.min(1,Math.max(0,x))
@@ -84,10 +84,10 @@ export async function meleeStage(body,id,place){
   }
   function halberd(slot,t,remaining){
     if(!slot){
-      const age=t-.35
-      if(age<0||age>.52)return
-      place('blade',0,.73,0,.4,fade(age,.52),-1.44,Math.PI)
-      place('slash',0,.69,0,6,.75*fade(age,.52),-1.44,0)
+      const age=t-slashContact
+      if(age<0||age>.35)return
+      place('blade',0,.73,0,.4,fade(age,.35),-1.44,Math.PI)
+      place('slash',0,.69,0,6,.75*fade(age,.35),-1.44,0)
     }else if(slot===1){
       const k=fade(t,.65)
       if(k)place('soul',0,.6,.3,1,k,-1.3,Math.PI).scale.set(4,2.6*(1-ramp(t/.65)),1)

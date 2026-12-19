@@ -21,7 +21,7 @@ function cast(id,i,aim={x:1,y:0}){
   return {g,u,clip,pose}
 }
 
-test('all 25 recoverable casts sample the APK clock through recovery without extending busy',()=>{
+test('all 27 recoverable casts sample the APK clock through recovery without extending busy',()=>{
   let count=0
   for(const {id} of heroes)for(let i=0;i<3;i++){
     if(!recoverableCast(id,i))continue
@@ -37,7 +37,7 @@ test('all 25 recoverable casts sample the APK clock through recovery without ext
     assert.equal(pose(duration),undefined)
     count++
   }
-  assert.equal(count,25)
+  assert.equal(count,27)
 })
 
 test('walking during the fan throw preserves the release bearing then hands off to the current stride',()=>{

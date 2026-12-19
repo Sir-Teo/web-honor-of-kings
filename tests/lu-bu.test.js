@@ -2,7 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {destination} from '../web/lu-bu.js'
+import {readFileSync} from 'node:fs'
+import {Vector3} from '../web/lib/three.module.min.js'
+import {animate,instantiate} from '../web/models.js'
+import {castPose} from '../web/cast-motion.js'
+import {slashContact,destination} from '../web/lu-bu.js'
 import {open} from '../web/nav.js'
 import {shape} from '../web/aim.js'
 
@@ -16,16 +20,102 @@ function setup(){
   return {g,p,e,tick}
 }
 
+test('Spell1 crosses the front of the model at contact, even when steering away',()=>{
+  const read=name=>JSON.parse(readFileSync('web/assets/123'+name+'.json'))
+  const {nodes,parts}=read(''),clip=read('-spell1')
+  const body=instantiate(nodes,parts)
+  body.clips={Spell1:clip}
+  const mesh=body.children.find(m=>m.isSkinnedMesh)
+  const {g,p,tick}=setup()
+  p.x=50
+  g.cast(p,0,east)
+  g.input.move={x:-1,y:0}
+  tick(16)
+  const tip=frame=>{
+    animate(body,clip,frame/clip.rate,false,true)
+    body.updateMatrixWorld(true)
+    return mesh.getVertexPosition(663,new Vector3()).applyMatrix4(mesh.matrixWorld)
+  }
+  const frame=Math.round(clip.rate*slashContact)
+  assert.equal(mesh.skeleton.bones[mesh.geometry.attributes.skinIndex.getX(663)].name,'Bip001 Prop1')
+  assert.ok(tip(frame-1).z<0)
+  const near=tip(frame),far=tip(frame+1)
+  assert.ok(near.x>0&&near.z>3&&far.x<0&&far.z>2)
+  tick(1)
+  const pose=castPose(p,body,p.action,g.time)
+  assert.equal(pose.yaw,Math.PI/2)
+  assert.ok(Math.abs(pose.elapsed*clip.rate-frame)<1e-6)
+  tick(2)
+  assert.equal(castPose(p,body,p.action,g.time).base,'Run')
+})
+
 test('halberd sweep follows the forward half-circle and scales from bonus attack and health',()=>{
-  const {g,p,e}=setup()
+  const {g,p,e,tick}=setup()
   for(const i of [0,1])assert.equal(shape(p.hero,i).kind,'sector')
   const behind=g.add(1,'minion',{x:44,y:50},3000,1,1)
   p.hp=1000
   g.cast(p,0,east)
+  assert.equal(g.cast(p,1),false)
+  assert.equal(g.toggleRecall(p),false)
+  tick(16)
+  assert.equal(p.hp,1000)
+  assert.equal(e.max,e.hp)
+  assert.ok(!p.enchant&&!g.fx.some(f=>f.halberd==='slash'))
+  tick(1)
   assert.equal(p.hp,1285)
   assert.equal(e.max-e.hp,1400)
   assert.equal(behind.hp,3000)
-  assert.equal(p.enchant,8)
+  assert.equal(p.enchant,g.time+8)
+})
+
+test('Flash shifts the sweep without turning its bearing or changing the skill cooldown',()=>{
+  const {g,p,e,tick}=setup()
+  const facing={x:0,y:1}
+  Object.assign(e,{x:50,y:55})
+  assert.ok(g.cast(p,0,facing))
+  const ready=p.cd[0]
+  tick(13)
+  assert.ok(g.useCommon(p,east))
+  assert.equal(p.x,50)
+  assert.deepEqual(p.face,{x:1,y:0})
+  tick(4)
+  const effect=g.fx.find(f=>f.halberd==='slash')
+  assert.deepEqual(effect.p,{x:50,y:50})
+  assert.deepEqual(effect.end,facing)
+  assert.equal(e.max-e.hp,1400)
+  tick(8)
+  assert.equal(e.max-e.hp,1400)
+  assert.equal(p.cd[0],ready)
+})
+
+test('a moving slash can miss an escaping hero, lose enchantment and connect with a new target',()=>{
+  const {g,p,e,tick}=setup()
+  const arrived=g.add(1,'minion',{x:70,y:70},3000,1,1)
+  p.enchant=7
+  assert.ok(g.cast(p,0,east))
+  g.input.move={x:1,y:0}
+  tick(16)
+  assert.ok(p.x>47&&p.enchant>g.time)
+  e.x=p.x-1
+  Object.assign(arrived,{x:p.x+5,y:p.y})
+  tick(1)
+  assert.equal(p.enchant,0)
+  assert.equal(e.hp,e.max)
+  assert.equal(arrived.hp,1600)
+})
+
+test('control does not cancel the committed sweep, but a defeat does',()=>{
+  for(const fatal of [false,true]){
+    const {g,p,e,tick}=setup()
+    g.cast(p,0,east)
+    tick(10)
+    if(fatal)g.hurt(e,p,1e6,false,true)
+    else p.stun=g.time+2
+    tick(10)
+    assert.equal(!!p.hp,!fatal)
+    assert.equal(e.max-e.hp,fatal?0:1400)
+    assert.equal(p.halberdSlash,null)
+  }
 })
 
 test('Souleater caps at three souls and cannot drain a replacement shield',()=>{

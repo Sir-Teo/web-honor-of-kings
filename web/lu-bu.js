@@ -6,6 +6,10 @@ export const slashDamage=(rank,bonus)=>600+120*rank+2*bonus
 export const soulDamage=(rank,bonus)=>100+20*rank+.35*bonus
 export const leapDamage=(rank,bonus)=>650+325*rank+2.4*bonus
 
+// In Spell1 the tip of Bip001 Prop1 crosses the forward plane on frame
+// 17, passes through center between 17 and 18 and clears the arc on 19.
+export const slashContact=17/30
+
 // In the 30 fps Spell3_1 track Bip001 lifts after frame 16 and reaches
 // standing height again on frame 42. Horizontal travel follows that window.
 export const lift=16/30,landing=42/30
@@ -20,6 +24,12 @@ export function destination(start,end){
 }
 
 export function advanceHalberd(u,t){
+  if(u.halberdSlash&&t+1e-8>=u.halberdSlash.at){
+    const {strike}=u.halberdSlash
+    u.halberdSlash=null
+    strike()
+  }
+  if(!u.halberd)return
   const {from,to,start,land}=u.halberd
   const progress=Math.max(0,Math.min(1,(t-start-lift)/(landing-lift)))
   u.x=from.x+(to.x-from.x)*progress
@@ -55,9 +65,17 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
       if(u.enchant>g.time&&(!leap||e.hero))restore(g,u,heal)
     }
   }
-  if(i!==2){
-    g.effect('sector',start,v,color,.35,i?8:6).halberd=i?'soul':'slash'
-    if(!i)return sweep(false)
+  if(!i){
+    // Steering and Flash move the origin without redirecting the swing.
+    // Resolve the targets together at contact, even if Lu Bu is stunned.
+    u.halberdSlash={at:t+slashContact,strike(){
+      g.effect('sector',u,v,color,.35,6).halberd='slash'
+      sweep(false)
+    }}
+    return
+  }
+  if(i===1){
+    g.effect('sector',start,v,color,.35,8).halberd='soul'
     let souls=0
     for(const e of area(u,8))if(forward(e)&&hit(e,0,0,0,false,soulDamage(rank,bonus))){
       slow(e,3,.15+.03*rank)
