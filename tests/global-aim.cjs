@@ -30,10 +30,17 @@ async function run(){
           const proto=CanvasRenderingContext2D.prototype
           const {drawImage,clearRect}=proto
           proto.clearRect=function(...args){
-            if(this.canvas.id==='overlay'){window.mark=null;window.blast=null;window.pathLength=null}
+            if(this.canvas.id==='overlay'){
+              window.mark=null;window.blast=null;window.pathLength=null
+              window.guide=null;window.arc=[]
+            }
             return clearRect.apply(this,args)
           }
           proto.drawImage=function(img,...args){
+            if(this.canvas.id==='mini'&&img.src?.includes('/map-aim-')){
+              if(img.src.endsWith('circle.png'))window.arc.push(args[2])
+              else window.guide={red:img.src.endsWith('red.png'),end:args[4]+args[6]}
+            }
             if(this.canvas.id==='mini'&&img.src?.endsWith('map-ring-yellow.png')&&args[6]===36)
               window.mark=Math.round((args[4]+18)/2.4)
             if(img.src?.endsWith('aim-zone.png'))window.blast=args[2]*104/256
@@ -56,21 +63,23 @@ async function run(){
         }
         const local=name==='Devara'
         const check=()=>p.waitForFunction(([r,local])=>Math.abs(window.blast-r)<.001&&
-          (local?window.mark===null&&Math.abs(window.pathLength-8)<.01:window.mark===48),[radius,local])
+          (local?window.mark===null&&Math.abs(window.pathLength-8)<.01&&!window.guide:
+            window.mark===48&&window.guide?.red&&arc.length===4&&arc.every(n=>Math.abs(n-r*2.4)<.01)),[radius,local])
         await check()
         if(process.env.CAPTURE)await p.screenshot({path:'.work/'+(local?'judgment-aim':'global'+slot)+'-'+width+'.jpg'})
         await p.evaluate(()=>Object.assign(nearby,{revealed:0,hiddenUntil:99}))
         if(local)await p.waitForFunction(()=>window.mark===null&&window.pathLength===14&&window.blast===4)
         else{
-          await p.waitForFunction(()=>window.mark===76)
+          await p.waitForFunction(()=>window.mark===76&&window.guide?.red&&guide.end>80&&guide.end<84)
           await p.evaluate(()=>Object.assign(distant,{revealed:0,hiddenUntil:99}))
-          await p.waitForFunction(()=>window.mark===null&&window.blast===null)
+          await p.waitForFunction(()=>window.mark===null&&window.blast===null&&window.guide?.red===false&&
+            Math.abs(guide.end-144)<.01&&!arc.length)
         }
         await p.evaluate(()=>nearby.revealed=90)
         await check()
         if(hasTouch)await touch('touchCancel')
         else await p.keyboard.press('Escape')
-        await p.waitForFunction(()=>!game.input.preview&&window.blast===null)
+        await p.waitForFunction(()=>!game.input.preview&&window.blast===null&&!window.guide&&!arc.length)
         assert.equal(await p.evaluate(i=>game.player.cd[i],slot),0)
         assert.deepEqual(errors,[])
         console.log(name,width,'visible interceptor, splash, fog and cancellation OK')

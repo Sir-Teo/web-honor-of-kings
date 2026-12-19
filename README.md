@@ -880,7 +880,7 @@ Hold and drag the minimap to move the camera. In Follow mode, release to follow 
 
 ## Skill aim
 
-Hold **R** for Hou Yi’s Burning Sun Arrow or **E** for Luban No.7’s Shark Cannon and point with the mouse. On touch screens, drag the skill button. The minimap line stops at the first visible hero in the path. A yellow ring highlights that portrait and a blue circle previews the explosion on the field. These cues reuse the supplied APK’s minimap, target and skill textures.
+Hold **R** for Hou Yi’s Burning Sun Arrow or **E** for Luban No.7’s Shark Cannon and point with the mouse. On touch screens, drag the skill button. A blue path runs to the edge of the minimap. When a visible enemy hero would intercept the shot, the path turns red and ends at contact. A yellow ring highlights that portrait. A white circle on the map and a blue circle on the field show the explosion’s radius. The browser assigns these colors to the APK’s three Map_Skill_Indicator sprites, matched by size and appearance.
 
 The browser estimates contact from current positions and accounts for Shark Cannon’s close knockback against terrain. A moving target can dodge and a hidden hero can intercept the shot. The preview never changes your attack lock. Run `node tests/global-aim.cjs` to check both skills on desktop and in both phone orientations.
 

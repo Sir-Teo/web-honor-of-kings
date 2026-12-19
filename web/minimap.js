@@ -99,7 +99,7 @@ export function minimap(ctx,ground,game,portraits){
   const pairs=['tower1','tower2','tower3','base','rocket','track','troop','spirit','watch','cannon','siege','super','ring','hp']
   const bosses=['overlord','overlord-dark','tyrant','tyrant-dark','storm']
   const sprites=[...bosses,...bosses.map(name=>name+'-down'),'golem','wild','recall','supply','danger','arrow',
-    'vanguard','shadow','tempest','portal','ring-green','ring-yellow',
+    'vanguard','shadow','tempest','portal','ring-green','ring-yellow','aim-normal','aim-red','aim-circle',
     ...pairs.flatMap(key=>[key+'-blue',key+'-red'])]
   for(const key of sprites){
     const img=new Image()
@@ -326,8 +326,45 @@ export function minimap(ctx,ground,game,portraits){
     if(!ring.naturalWidth)return
     ctx.drawImage(ring,9,9,66,66,target.x*scale-18,target.y*scale-18,36,36)
   }
-  function frame(cx,cy,w,h,impact){
+  function shotGuide(impact){
     const {preview,shape,cancel}=game.input
+    if(!preview||cancel||game.input.castError||shape?.kind!=='line'||shape.reach<100)return
+    const length=Math.hypot(preview.x,preview.y)
+    if(!length)return
+    const dx=preview.x/length,dy=preview.y/length
+    const edge=(p,v)=>v>0?(100-p)/v:v<0?-p/v:Infinity
+    const distance=Math.min(impact?.distance??shape.reach,edge(player.x,dx),edge(player.y,dy))*scale
+    if(distance<=0)return
+    const strip=icons[impact?'aim-red':'aim-normal']
+    ctx.save()
+    ctx.translate(player.x*scale,player.y*scale)
+    ctx.rotate(Math.atan2(dy,dx))
+    const half=shape.width*scale
+    if(strip.naturalWidth){
+      // Extend the straight tail while keeping the flare near the contact.
+      const head=Math.min(distance,half*5)
+      if(head<distance)ctx.drawImage(strip,0,0,12,29,0,-half,distance-head,2*half)
+      ctx.drawImage(strip,12,0,60,29,distance-head,-half,head,2*half)
+    }else{
+      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(distance,0)
+      ctx.strokeStyle='#ffda82';ctx.lineWidth=3;ctx.stroke()
+    }
+    ctx.restore()
+  }
+  function blast(impact){
+    const arc=icons['aim-circle']
+    if(!impact||!arc.naturalWidth)return
+    const r=impact.radius*scale
+    ctx.save()
+    ctx.translate(impact.center.x*scale,impact.center.y*scale)
+    // Map_Skill_Indicator_Circle contains only the lower left quadrant.
+    for(let i=0;i<4;i++){
+      ctx.drawImage(arc,-r,0,r,r)
+      ctx.rotate(Math.PI/2)
+    }
+    ctx.restore()
+  }
+  function frame(cx,cy,w,h,impact){
     // Place the opening badge above the tower or camp it points to.
     if(orders.available()&&badge.naturalWidth){
       ctx.save()
@@ -353,13 +390,7 @@ export function minimap(ctx,ground,game,portraits){
       ctx.lineWidth=2
       ctx.stroke()
     }
-    if(preview&&!cancel&&!game.input.castError&&shape?.kind==='line'&&shape.reach>=100){
-      const distance=impact?.distance??shape.reach
-      ctx.beginPath()
-      ctx.moveTo(player.x*scale,player.y*scale)
-      ctx.lineTo((player.x+preview.x*distance)*scale,(player.y+preview.y*distance)*scale)
-      ctx.strokeStyle='#ffda82';ctx.lineWidth=3;ctx.stroke()
-    }
+    shotGuide(impact)
     // The yellow atlas disk sits behind the portrait and its health gauge.
     if(impact)highlight(impact.target)
     for(const a of game.sunArrows)projectile(a,false)
@@ -367,5 +398,5 @@ export function minimap(ctx,ground,game,portraits){
     ctx.strokeStyle='#ffffffac';ctx.lineWidth=1.5
     ctx.strokeRect((cx-w/2)*scale,(cy-h/2)*scale,w*scale,h*scale)
   }
-  return {draw,marker,frame,signal,orders,icons}
+  return {draw,marker,frame,blast,signal,orders,icons}
 }

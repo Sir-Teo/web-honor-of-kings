@@ -1,6 +1,33 @@
 """Read named unit sprites from the APK's UI3D MiniMap atlas."""
 import struct
-from export import source, sources, out
+from export import source, sources, out, UnityPy, Image, texture2ddecoder
+
+
+def export_map_indicators():
+    # These three sprites have separate streams outside MiniMap_Atlas.
+    # Match the blue/red pair and the quarter-circle by dimensions and alpha.
+    for label, meta, key in [
+        ('Normal', 'f23804d0600b70df', 'ac79ccc83e7f21c9'),
+        ('Red', 'ab8569e599f1c09d', '98a78c264a333d9a'),
+        ('Circle', '5fc3ae7e6d5126c7', 'f7a0d3a245bfbe72'),
+    ]:
+        sprite = 'Map_Skill_Indicator_'+label
+        objects = UnityPy.load(source(sprite, meta)).objects
+        tex = next(o.read() for o in objects if o.type.name == 'Texture2D')
+        assert tex.m_Name == sprite
+        size = tex.m_Width, tex.m_Height
+        file = 'map-aim-'+label.lower()+'.png'
+        data = source(file, key)
+        assert len(data) == tex.m_StreamData.size
+        if label == 'Circle':
+            assert tex.m_TextureFormat == 47 and size == (136, 136)
+            pixels = texture2ddecoder.decode_etc2a8(data, *size)
+            image = Image.frombytes('RGBA', size, pixels, 'raw', 'BGRA')
+        else:
+            assert tex.m_TextureFormat == 4 and size == (72, 29)
+            image = Image.frombytes('RGBA', size, data)
+        image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
+        sources[file].update(sprite=sprite, match='visual')
 
 
 def export_map_units(atlas):

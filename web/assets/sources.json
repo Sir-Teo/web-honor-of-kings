@@ -14877,5 +14877,35 @@
   "bear-body.png": {
     "key": "2c94926abef23c2b",
     "sha256": "61a46922b1bee4fd21ce21af8f18d5454db16b2dae84d72984e0807287f2722b"
+  },
+  "Map_Skill_Indicator_Normal": {
+    "key": "f23804d0600b70df",
+    "sha256": "dee27823e32b83207dc6e79c7d89489aa87a923fdefdd91a9bf92e8c82c2bdb7"
+  },
+  "map-aim-normal.png": {
+    "key": "ac79ccc83e7f21c9",
+    "sha256": "a9e777f969816773339667e0cf66e8d84f4bf133d8824acb79079598750a84ba",
+    "sprite": "Map_Skill_Indicator_Normal",
+    "match": "visual"
+  },
+  "Map_Skill_Indicator_Red": {
+    "key": "ab8569e599f1c09d",
+    "sha256": "1101a2d7bceda1b03147080eb95ad3a6abcf338479c19cdf00701683851b4c2d"
+  },
+  "map-aim-red.png": {
+    "key": "98a78c264a333d9a",
+    "sha256": "aa59b658c33b2bcd7122ea18c34979b93d1c5ddd34c273f9195ded2e1580a941",
+    "sprite": "Map_Skill_Indicator_Red",
+    "match": "visual"
+  },
+  "Map_Skill_Indicator_Circle": {
+    "key": "5fc3ae7e6d5126c7",
+    "sha256": "8241ab71806106d0ef2a69030199dd060e541af506371b136f263c3e7589ae15"
+  },
+  "map-aim-circle.png": {
+    "key": "f7a0d3a245bfbe72",
+    "sha256": "f0a1c1acf239d0484791a1f83df96c06d2cfbaff639c9c7ab56537644fe0db3b",
+    "sprite": "Map_Skill_Indicator_Circle",
+    "match": "visual"
   }
 }

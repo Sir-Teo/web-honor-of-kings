@@ -17,7 +17,7 @@ from end_banner import export_end_banner
 from settlement import export_settlement
 from shadow_warning import export_shadow_warning
 from control_surfaces import export_control_surfaces, export_control_particles
-from map_units import export_map_units
+from map_units import export_map_units, export_map_indicators
 from awards import export_awards
 from lineup_badges import export_badges
 from battle_controls import export_controls
@@ -440,6 +440,7 @@ def export_field():
         atlas.crop(rect).save(out/file)
         sources[file]=dict(atlas='MiniMap_Atlas',rect=rect)
     export_map_units(atlas)
+    export_map_indicators()
     # UI3D/Battle_Atlas and Battle_Buff_Atlas. The prefab stores four UV pairs per sprite.
     import struct
     for name,key,meta,size,offset in [
