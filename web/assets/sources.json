@@ -6188,6 +6188,81 @@
     "key": "593bad636b68fda6",
     "sha256": "b67ecf2a9a2ce6d2a7b16201c916ab889117070f006cddfd85ba96afe5594e29"
   },
+  "lane-clash-0.png": {
+    "key": "e629c6abb4af7755",
+    "sha256": "7277b4c379731136136329ec80b1c519284445e53b5d6434e697e69fb9b2d3ff",
+    "match": "visual"
+  },
+  "lane-clash-1.png": {
+    "key": "12a6332d8056b605",
+    "sha256": "9fdabd10782e5bbf48503741ac7d398085f092f5a48d09eff2b1594a69483ac4",
+    "match": "visual"
+  },
+  "lane-clash-2.png": {
+    "key": "5a280177c835e453",
+    "sha256": "1002566bce48729bbfda80fbfc58162976795872aea734158470619b5c8e9602",
+    "match": "visual"
+  },
+  "lane-jungle-0.png": {
+    "key": "e29738beb04b9379",
+    "sha256": "7aa46e46985ecc61929291e64b43180892ca7670d878d727ea1cdb89b75ebee1",
+    "match": "visual"
+  },
+  "lane-jungle-1.png": {
+    "key": "416d40a3f38d3b67",
+    "sha256": "9c820db543d4b88c70c54f2f8c358d8b7114c7a303912bd5644d77269db193ba",
+    "match": "visual"
+  },
+  "lane-jungle-2.png": {
+    "key": "19d693c7abe616e6",
+    "sha256": "708efa8458ca82debc834939e3c8960de2ffe7b309c48eb05a42a80048524340",
+    "match": "visual"
+  },
+  "lane-mid-0.png": {
+    "key": "4a85fc7b58924968",
+    "sha256": "458b1e6c8a8920103b112788e0824a17a6e5810c355a585d9435c21138b2f26b",
+    "match": "visual"
+  },
+  "lane-mid-1.png": {
+    "key": "13d29010e1dd217b",
+    "sha256": "4ed0cb685e10157d9f2e5db99bade75828723555f0e43a3609396056bedd6f62",
+    "match": "visual"
+  },
+  "lane-mid-2.png": {
+    "key": "23a1756511c69b37",
+    "sha256": "93c3cfead672217df2f3d08c3d01e0c773e25c80fc51fa12ae0907b25998641b",
+    "match": "visual"
+  },
+  "lane-roam-0.png": {
+    "key": "43416ac931350682",
+    "sha256": "318e8f180e1f44cb5fba204ca82f56a99ef266171b4722a14e47aec262a6e9f7",
+    "match": "visual"
+  },
+  "lane-roam-1.png": {
+    "key": "c3db08f4b1e50667",
+    "sha256": "9ebb1a2e1964d6ebf60a52f16acf7092139ba3e77cae949c7fe2cbd667dea399",
+    "match": "visual"
+  },
+  "lane-roam-2.png": {
+    "key": "c2cdb39450b1cc5c",
+    "sha256": "0612e536f7ae209b18565f068080658e6ad8ac49660e5c3fb6c350e698fe6a5f",
+    "match": "visual"
+  },
+  "lane-farm-0.png": {
+    "key": "f357c518c1cf63a6",
+    "sha256": "42fa1d898a22b6737041e041838f9b13267029c342d33ee4a5a8cdf3db468eeb",
+    "match": "visual"
+  },
+  "lane-farm-1.png": {
+    "key": "8d885ed83f332337",
+    "sha256": "e37224112c79ea21cc6a71d44acda88c84c90110c57b4d7df6b615b951c9cf96",
+    "match": "visual"
+  },
+  "lane-farm-2.png": {
+    "key": "b774471785627af1",
+    "sha256": "c2a8de90229b57f34005c870f2259127ca3341dbfd06ee1186f83e3a77e62c12",
+    "match": "visual"
+  },
   "archer0-rig": {
     "key": "d7f19bb4e533fec8",
     "sha256": "348742ddf3968c371654ffcee77e18459912131f4c69ae9e2f785b38a06a6a1d"
