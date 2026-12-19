@@ -33,7 +33,7 @@ async function run(){
         Match.prototype.tick=function(dt){
           if(!this.time){
             window.game=this;this.bot=this.defend=()=>{};this.wave=Infinity
-            Object.assign(this.player,{x:50,y:50,level:4,ranks:[2,1,1]})
+            Object.assign(this.player,{x:50,y:38,level:4,ranks:[2,1,1]})
             Object.assign(this.heroes[5],{x:58,y:50,hp:10000,max:10000})
           }
           if(!window.freeze)tick.call(this,dt)
@@ -43,14 +43,35 @@ async function run(){
       await press('.confirm button')
       await p.waitForSelector('#score b')
       if(!hasTouch)await p.mouse.move(width*.6,height*.5)
+      await p.waitForFunction(()=>window.actor?.last==='Idle')
+      const session=await p.context().newCDPSession(p)
+      const stick=hasTouch&&await p.locator('#stick').boundingBox()
+      const steer=async down=>{
+        if(!hasTouch)return down?p.keyboard.down('d'):p.keyboard.up('d')
+        const point={x:stick.x+stick.width/2+20,y:stick.y+stick.height/2,id:1}
+        await session.send('Input.dispatchTouchEvent',{type:down?'touchStart':'touchEnd',touchPoints:down?[point]:[]})
+      }
+      await steer(true)
+      await p.waitForFunction(()=>actor.last==='Idle_Run')
+      await p.waitForFunction(()=>actor.last==='Run')
+      await steer(false)
+      await p.waitForFunction(()=>actor.last==='Run_Idle')
+      await cast(0)
+      await p.waitForFunction(()=>actor.last==='Spell1_Idle')
+      await steer(true)
+      await p.waitForFunction(()=>['Spell1_Run','Idle_Run'].includes(actor.last))
+      await steer(false)
+      await p.evaluate(()=>Object.assign(game.player,{x:50,y:50}))
       await cast(2)
       await p.waitForSelector('.legacyUntil')
+      await p.waitForFunction(()=>actor.last==='Spell3'&&actor.transformed.visible)
       await p.evaluate(()=>window.capture=true)
       await cast(1)
       await p.waitForFunction(()=>window.freeze&&actor.transformed.visible)
       await p.waitForSelector('#attack.empowered')
       if(process.env.CAPTURE)await p.screenshot({path:'.work/devara'+width+'.jpg'})
       await p.evaluate(()=>window.capture=window.freeze=false)
+      await p.waitForFunction(()=>actor.last==='Spell2_1'&&actor.transformed.visible)
       await p.waitForFunction(()=>!game.judgments.length&&game.player.busy<game.time)
       if(hasTouch)await press('#attack')
       else await p.keyboard.press('Space')

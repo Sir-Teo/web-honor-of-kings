@@ -77,6 +77,7 @@ export function advanceThunderAttack(g,u){
 
 export function castDevara(g,u,i,{start,v,shift,hit,shield,color}){
   const t=g.time,rank=u.ranks[i]-1,magic=u.magic||0
+  u.thunderCast={action:u.action,at:t,yaw:Math.atan2(v.x,v.y),legacy:u.legacyUntil>t}
   if(i<2){
     u.thunderHit=t+5;u.next=t
     if(u.legacyUntil>t)u.range=u.hero.range+3

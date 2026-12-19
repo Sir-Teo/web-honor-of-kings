@@ -1,3 +1,4 @@
+import {devaraPose,thunderRecovery} from './devara-motion.js'
 import {yingClips,yingPose} from './ying-motion.js'
 import {glideAction,groundRun,runSeconds} from './locomotion.js'
 import {divineEffects} from './divine-effects.js'
@@ -207,11 +208,11 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         if(id===166)body.orbit=shieldOrbit(body)
         if(id===537){
           body.legacyClips={}
-          await Promise.all(['Dead','Stun','Idle','Run',...thunderClips,'Spell1','Spell2','Spell3'].map(async a=>body.legacyClips[a]=await motion('legacy',a)))
+          await Promise.all(['Dead','Stun','Idle','Run',...thunderClips,'Spell1','Spell2','Spell2_1','Spell3'].map(async a=>body.legacyClips[a]=await motion('legacy',a)))
         }
         if(u.buff){
           await Promise.all(monsterClips(u).map(async a=>body.clips[a]=await motion(id,a)))
-        }else await Promise.all(['Idle','Run',...basicAttacks(id),...(id===129?['Spell4']:[]),...(id===153?['Atk5','Spell3_1','Spell3_2']:[]),...(id===114?mechClips:[]),...(id===142?['Spell3_2','Spell3_3']:[]),...(id===110?['Idle_Run','Run_Stop','Spell3_2','Spell3_3','Spell3_4',...movingCasts]:[]),...(id===105?['Atk1_Suit','Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell2_Idle']:[]),...(id===169?['Atk2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Atk2_Suit','Atk3_Suit','Spell2_1','Spell2_1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===538?yingClips:[]),...(id===167?['Idle_Home','Run1_01','Home_Stop','Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),'Dead','Stun',...[0,1,2].map(i=>action(u.hero,i))].map(async a=>body.clips[a]=await motion(id,a)))
+        }else await Promise.all(['Idle','Run',...basicAttacks(id),...(id===129?['Spell4']:[]),...(id===153?['Atk5','Spell3_1','Spell3_2']:[]),...(id===114?mechClips:[]),...(id===142?['Spell3_2','Spell3_3']:[]),...(id===110?['Idle_Run','Run_Stop','Spell3_2','Spell3_3','Spell3_4',...movingCasts]:[]),...(id===105?['Atk1_Suit','Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell2_Idle']:[]),...(id===169?['Atk2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Atk2_Suit','Atk3_Suit','Spell2_1','Spell2_1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===537?thunderRecovery:[]),...(id===538?yingClips:[]),...(id===167?['Idle_Home','Run1_01','Home_Stop','Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),'Dead','Stun',...[0,1,2].map(i=>action(u.hero,i))].map(async a=>body.clips[a]=await motion(id,a)))
         body.scale.multiplyScalar(u===game.sprite?2:u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.wild?1.2:u.buff?1.5:1.25)
         if(id===193){
           body.blades=[body.normal,body.suit].map(vortexBlade)
@@ -534,10 +535,10 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
             if(u.moving&&movingCasts.includes(a+'_Run'))a+='_Run'
             a=glideAction(m,a,t)
           }
-          const spear=u.hero?.id===538&&yingPose(u,m,a,t)
-          if(spear){
-            a=spear.name
-            m.rotation.y=spear.yaw??m.rotation.y
+          const pose=u.hero?.id===538?yingPose(u,m,a,t):m.legacyClips&&devaraPose(u,m,a,t,legacy)
+          if(pose){
+            a=pose.name
+            m.rotation.y=pose.yaw??m.rotation.y
           }
           if(m.last!==a||legacy!==m.activeForm){m.last=a;m.since=t;m.activeForm=legacy}
           let elapsed=t-(defeat?defeat.at:m.since)
@@ -546,7 +547,6 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
             else if(a.startsWith('Spell3_4'))elapsed=Math.max(0,t-u.busy+.6)
             else if(!a.startsWith('Spell3'))elapsed=Math.max(0,t-u.busy+.65)
           }
-          if(u.hero?.id===537&&a==='Spell1')elapsed=Math.min(elapsed,17/30-.001)
           if(u.hero?.id===153&&a.startsWith('Spell3_'))elapsed*=a==='Spell3_1'?3:2.7
           if(u.mechJump&&a==='Spell1_atk')elapsed=t-u.mechJump.start
           if(u.claw&&a==='Spell2')elapsed=t-u.claw.start
@@ -590,7 +590,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
             else if(a==='Spell2'&&u.magma)elapsed=(t-u.magma.end+1)*1.2
           }
           if(defeat&&elapsed>(clip.rows.length-1)/clip.rate+.35){m.visible=false;continue}
-          animate(m,clip,spear?.elapsed??elapsed,legacy||wings,!!defeat)
+          animate(m,clip,pose?.elapsed??elapsed,legacy||wings,!!defeat||!!(m.legacyClips&&pose))
           // Both follow-up clips dip Bip001 below the floor around frame 5.
           if(m.dashRoot&&a.startsWith('Spell2_1'))m.dashRoot.position.y=Math.max(.55,m.dashRoot.position.y)
           // Compress only the excess height so the apex clears the HUD.
