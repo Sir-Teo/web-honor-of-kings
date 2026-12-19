@@ -191,12 +191,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const precision=precisionControl(g,view,$('#attack'),wheel)
   const panField=cameraDrag(overlay,g,view)
   let steering=null
-  function endSteering(){
+  function endSteering(keepCapture=false){
     if(!steering)return
     const {id,active}=steering
     steering=null
     if(active)g.input.move={x:0,y:0}
-    if(overlay.hasPointerCapture(id))overlay.releasePointerCapture(id)
+    if(!keepCapture&&overlay.hasPointerCapture(id))overlay.releasePointerCapture(id)
   }
   const cameraMode=$('#cameraMode')
   function setFreeCamera(on){
@@ -290,11 +290,20 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function showDesktop(){
     if(!desktop()&&!contacts.size)root.classList.add('desktop')
   }
+  function cancelWithRightClick(e){
+    if(e.button!==2||aimOwner==null)return false
+    stopAim()
+    e.preventDefault()
+    e.stopPropagation()
+    return true
+  }
+  // A second button press is a pointermove, even when the skill button
+  // has captured the pointer and the cursor is now over the battlefield.
+  root.addEventListener('pointermove',e=>{
+    if(!paused&&e.pointerType==='mouse'&&(e.buttons&2))cancelWithRightClick(e)
+  },{signal,capture:true})
   root.addEventListener('pointerdown',e=>{
-    if(paused)return
-    if(e.button===2&&aimOwner!=null){
-      stopAim();e.preventDefault();e.stopPropagation();return
-    }
+    if(paused||cancelWithRightClick(e))return
     const returning=e.pointerType==='touch'&&desktop()
     if(e.pointerType!=='mouse')contacts.add(e.pointerId)
     // Touch browsers hit-test the compatibility click again after pointerup.
@@ -556,61 +565,89 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   stick.onpointerdown=startStick
   stick.onpointermove=move
   stick.onlostpointercapture=e=>{if(e.pointerId===joystick)resetStick()}
-  for(const el of [$('#attack'),$('#overlay'),...root.querySelectorAll('.aux')]){
-    el.onpointerdown=e=>{
-      if(el===overlay){
-        if(settings.stickMode==='follow'&&e.pointerType==='touch'&&joystick==null&&p.hp){
-          const area=followZone(overlay.getBoundingClientRect(),stick.classList.contains('positioned')&&stick.getBoundingClientRect())
-          if(e.clientX>=area.left&&e.clientX<area.right&&e.clientY>area.top&&e.clientY<=area.bottom){
-            startStick(e)
-            return
-          }
-        }
-        if(panField.start(e)){mouseAim=null;return}
-        if(e.pointerType!=='mouse')return
-        if(aimOwner==='click'&&e.button===0){
-          mouseAim=[e.clientX,e.clientY]
-          releaseSkill(previewSlot,cursor(),null)
-          stopAim()
+  function combatPress(e){
+    const el=e.currentTarget
+    if(el===overlay){
+      if(settings.stickMode==='follow'&&e.pointerType==='touch'&&joystick==null&&p.hp){
+        const area=followZone(overlay.getBoundingClientRect(),stick.classList.contains('positioned')&&stick.getBoundingClientRect())
+        if(e.clientX>=area.left&&e.clientX<area.right&&e.clientY>area.top&&e.clientY<=area.bottom){
+          startStick(e)
           return
         }
       }
-      if(e.button===2){
-        if(el.id!=='overlay')return
-        const {x,y}=view.aim(e.clientX,e.clientY)
-        const target=e.shiftKey||e.ctrlKey?null:view.pickEnemy(e.clientX,e.clientY)
-        g.order({x:p.x+x,y:p.y+y},target,e.shiftKey,e.ctrlKey)
-        if(p.hp&&!target&&!e.shiftKey&&!e.ctrlKey){
-          steering={id:e.pointerId,x:e.clientX,y:e.clientY,active:false}
-          overlay.setPointerCapture(e.pointerId)
-        }
+      if(panField.start(e)){mouseAim=null;return}
+      if(e.pointerType!=='mouse')return
+      if(aimOwner==='click'&&e.button===0){
+        mouseAim=[e.clientX,e.clientY]
+        releaseSkill(previewSlot,cursor(),null)
+        stopAim()
         return
       }
-      if(e.button!==0||aimOwner!=null)return
-      if(el===overlay&&e.shiftKey){
-        const target=view.pickEnemy(e.clientX,e.clientY)
-        g.lockTarget(target===g.lockedTarget()?null:target)
-        return
-      }
-      if(el.id==='attack'&&settings.preciseAttack&&e.pointerType==='touch'){
-        precision.start(e)
-        return
-      }
-      if(el.id==='overlay')mouseAim=[e.clientX,e.clientY]
-      pendingAttack=el.dataset.attack||'basic'
-      attackPointers.set(e.pointerId,pendingAttack)
-      el.setPointerCapture(e.pointerId)
     }
+    if(e.button===2){
+      if(el.id!=='overlay')return
+      if(attackPointers.delete(e.pointerId)){
+        pendingAttack=null
+        g.input.bufferedAttack=null
+      }
+      const {x,y}=view.aim(e.clientX,e.clientY)
+      const target=e.shiftKey||e.ctrlKey?null:view.pickEnemy(e.clientX,e.clientY)
+      g.order({x:p.x+x,y:p.y+y},target,e.shiftKey,e.ctrlKey)
+      if(p.hp&&!target&&!e.shiftKey&&!e.ctrlKey){
+        steering={id:e.pointerId,x:e.clientX,y:e.clientY,active:false}
+        overlay.setPointerCapture(e.pointerId)
+      }
+      return
+    }
+    if(e.button!==0||aimOwner!=null)return
+    if(el===overlay&&e.shiftKey){
+      const target=view.pickEnemy(e.clientX,e.clientY)
+      g.lockTarget(target===g.lockedTarget()?null:target)
+      return
+    }
+    if(el.id==='attack'&&settings.preciseAttack&&e.pointerType==='touch'){
+      precision.start(e)
+      return
+    }
+    if(el===overlay){
+      endSteering(true)
+      mouseAim=[e.clientX,e.clientY]
+    }
+    pendingAttack=el.dataset.attack||'basic'
+    attackPointers.set(e.pointerId,pendingAttack)
+    el.setPointerCapture(e.pointerId)
+  }
+  for(const el of [$('#attack'),overlay,...root.querySelectorAll('.aux')]){
+    el.onpointerdown=combatPress
     if(el.id==='attack')el.onpointerup=e=>{if(precision.release(e))pendingAttack='basic'}
-    el.onlostpointercapture=e=>{precision.lost(e);attackPointers.delete(e.pointerId)}
+    if(el!==overlay)el.onlostpointercapture=e=>{precision.lost(e);attackPointers.delete(e.pointerId)}
   }
   for(const event of ['pointerup','pointercancel','lostpointercapture'])
     overlay.addEventListener(event,e=>{
+      // Chrome can drop capture when just one of two buttons is released.
+      // Keep the remaining command attached until its own button comes up.
+      if(event==='lostpointercapture'&&e.pointerType==='mouse'&&
+          ((e.buttons&2)&&steering?.id===e.pointerId||(e.buttons&1)&&attackPointers.has(e.pointerId))){
+        overlay.setPointerCapture(e.pointerId)
+        return
+      }
+      attackPointers.delete(e.pointerId)
       panField.release(e)
       if(steering?.id===e.pointerId)endSteering()
     },{signal})
   overlay.onpointermove=e=>{
     if(panField.move(e))return
+    if(e.pointerType==='mouse'&&!paused&&!contacts.size){
+      showDesktop()
+      mouseAim=[e.clientX,e.clientY]
+      // Only the first press and final release get pointerdown/up.
+      // Let a new attack or move replace the previous mouse command.
+      if(!(e.buttons&1))attackPointers.delete(e.pointerId)
+      if((e.buttons&3)===3&&(e.button===0||e.button===2)){
+        combatPress(e)
+        return
+      }
+    }
     if(steering?.id===e.pointerId){
       if(!(e.buttons&2))endSteering()
       else if(!steering.active&&Math.hypot(e.clientX-steering.x,e.clientY-steering.y)>=8){
@@ -618,10 +655,6 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         g.input.order=null
         p.route=null
       }
-    }
-    if(e.pointerType==='mouse'&&!paused&&!contacts.size){
-      showDesktop()
-      mouseAim=[e.clientX,e.clientY]
     }
   }
   $('#overlay').onpointerleave=()=>{mouseAim=null;g.input.hover=null}
