@@ -1,0 +1,112 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+
+function duel(id,d=3){
+  const g=new Match(heroes.find(h=>h.id===id)),u=g.player,e=g.heroes[5]
+  g.player=e
+  g.time=80
+  g.wave=Infinity
+  Object.assign(u,{x:50,y:50,ranks:[1,1,1],gold:0})
+  Object.assign(e,{x:50+d,y:50,hp:30000,max:30000,hero:heroes[0]})
+  const act=g.bot.bind(g)
+  g.bot=(bot,dt)=>{if(bot===u)act(bot,dt)}
+  return {g,u,e,act:()=>act(u,1/30)}
+}
+
+test('Wukong closes a gap before spending his slam, then uses staff attacks between casts',()=>{
+  const {g,u,e,act}=duel(167,5.8)
+  u.x=45;e.x=50.8;u.y=e.y=53
+  act()
+  assert.ok(u.double)
+  assert.equal(u.cd[2],0)
+  const moves=[u.action]
+  for(let n=0;n<90;n++){
+    g.tick(1/30)
+    if(u.action!==moves.at(-1))moves.push(u.action)
+  }
+  assert.equal(moves.filter(s=>s?.startsWith('Atk4_')).length,3,moves.join())
+  assert.ok(e.hp<e.max)
+  assert.ok(u.cd[2]>g.time)
+})
+
+test('Luban pushes a diver back and fires Suppressive Fire before the next skill',()=>{
+  const {g,u,e,act}=duel(112)
+  act()
+  assert.ok(e.x>56&&u.barrage)
+  assert.equal(g.rockets.length,1)
+  for(let i=0;i<21;i++)g.tick(1/30)
+  assert.equal(u.action,'Atk3')
+  assert.equal(u.barrage,false)
+  assert.equal(u.cd[2],0)
+})
+
+test('Wang Zhaojun chills before freezing and saves her storm when farming',()=>{
+  const {g,u,e,act}=duel(152,4)
+  act()
+  assert.ok(e.frostEnd>g.time)
+  assert.equal(u.cd[2],0)
+  g.time++
+  act()
+  assert.ok(u.cd[1]>g.time)
+  e.hiddenUntil=g.time+8
+  g.add(1,'minion',{x:51,y:50},3000,0,1)
+  g.time++
+  act()
+  assert.equal(u.cd[2],0)
+  assert.ok(u.attackAt)
+})
+
+test('Tremor Slam lands at the selected enemy instead of maximum range',()=>{
+  const {u,e,act}=duel(105,3)
+  act()
+  assert.deepEqual(u.tremor.goal,{x:e.x,y:e.y})
+})
+
+test('a jungler intercepts an invader then resumes the same camp after losing vision',()=>{
+  const {g,u,e,act}=duel(129,2)
+  const camp=g.camps[0]
+  Object.assign(camp,{hp:camp.max,x:63,y:50})
+  u.camp=camp
+  act()
+  assert.ok(u.dianMotion)
+  assert.equal(u.camp,camp)
+  e.hiddenUntil=g.time+10
+  u.dianMotion=null
+  g.time++
+  act()
+  assert.ok(u.moving)
+  assert.equal(u.camp,camp)
+})
+
+test('junglers avoid unsupported dives, then engage when an allied wave arrives',()=>{
+  const {g,u,e,act}=duel(167,5.8)
+  const tower=g.defenses.find(t=>t.team&&t.x===59&&t.y===41)
+  assert.ok(Math.hypot(u.x-tower.x,u.y-tower.y)>tower.range)
+  assert.ok(Math.hypot(e.x-tower.x,e.y-tower.y)<tower.range)
+  const camp=g.camps[0]
+  Object.assign(camp,{hp:camp.max,x:30,y:50})
+  u.camp=camp
+  act()
+  assert.ok(!u.double&&u.x<50)
+  u.x=50;u.y=50
+  g.add(0,'minion',{x:tower.x,y:tower.y+4},3000,0,1)
+  act()
+  assert.ok(u.double)
+})
+
+test('Wukong checks the space beyond a target outside the tower ring',()=>{
+  const {g,u,e,act}=duel(167,5.8)
+  const tower=g.defenses.find(t=>t.team&&t.x===59&&t.y===41)
+  u.x=46;e.x=51.8
+  assert.ok(Math.hypot(e.x-tower.x,e.y-tower.y)>tower.range)
+  act()
+  assert.ok(!u.double&&u.shroud>g.time)
+  act()
+  assert.equal(u.x,46)
+  g.time+=.3
+  act()
+  assert.equal(u.action,'Atk4_2')
+  assert.ok(Math.hypot(u.x-tower.x,u.y-tower.y)>tower.range)
+})

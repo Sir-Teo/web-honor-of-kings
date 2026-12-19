@@ -1,3 +1,4 @@
+import {primedAttack,rotation,inPosition,jungleThreat} from './bot-combat.js'
 import {breakStealth,traceTick,tempestBonus,damageTaken,gearHit} from './item-effects.js'
 import {defensiveActiveTick} from './defensive-actives.js'
 import {finishDome,maim,useActive} from './active-items.js'
@@ -1237,6 +1238,7 @@ export class Match{
       if(u.hero.id===184&&t>u.busy&&supportTeam(this,u))return
       if(u.roam?.skill)botRoam(this,u)
     }
+    let invader
     const assist=u.hero&&riverOrder(this,u)
     const call=assist||u.hero&&activeCall(this,u)
     if(call){
@@ -1256,7 +1258,8 @@ export class Match{
       if(!u.camp?.hp||u.camp.returning){
         u.camp=jungleTarget(this,u)
       }
-      if(u.camp&&dist(u,u.camp)>6){
+      invader=jungleThreat(this,u)
+      if(!invader&&u.camp&&dist(u,u.camp)>6){
         this.walk(u,dir(u,waypoint(u,u.camp)),dt)
         return
       }
@@ -1272,8 +1275,8 @@ export class Match{
       u.joinedWave=this.units.some(m=>m.kind==='minion'&&m.team===u.team&&m.lane===u.lane&&m.hp&&m.step===4)
       holding=!u.joinedWave
     }
-    let v=assist?riverTarget(this,u,assist):call?signalTarget(this,u,call):u.camp||this.target(u,holding?Math.max(5,u.range):u.hero?14:8)
-    if(u.hero&&(!call||call.objective)&&!u.camp){
+    let v=assist?riverTarget(this,u,assist):call?signalTarget(this,u,call):invader||u.camp||this.target(u,holding?Math.max(5,u.range):u.hero?14:8)
+    if(u.hero&&(!call||call.objective)&&(!u.camp||invader)){
       const order=siege(this,u,v)
       if(order==='leave'){
         this.walk(u,dir(u,waypoint(u,home(u.team))),dt)
@@ -1305,21 +1308,19 @@ export class Match{
         }
       }
       if(u.hero?.id===538&&spearCount(u,t)===3&&d<=spearForms[3].reach){this.attack(u,v);return}
+      if(u.hero&&t>=u.busy&&t>=u.next&&primedAttack(u,t)&&d<=attackRange(u,t)){
+        this.attack(u,v)
+        return
+      }
       if(u.hero&&(!buildings(v)||u.hero.id===114)&&t>u.busy&&d<(u.range>5?12:7)){
         if(u.hero.id===114&&u.slam>t){
           if(d<=u.range)this.attack(u,v)
           else this.walk(u,dir(u,waypoint(u,v)),dt)
           return
         }
-        const rotation=u.hero.id===142?[1,0,2]:u.hero.id===153?[1,2,0]:u.hero.id===114?[0,1,2]:u.hero.id===184?[1]:u.hero.id===109?[1,2,0]:u.hero.id===106?[1,0,2]:[2,0,1]
-        for(const i of rotation){
-          if(u.hero.id===153&&(!i&&d>4.5||i===2&&(!v.hero||d<4)))continue
-          if(u.hero.id===114&&i&&d>5)continue
-          if(u.hero.id===117&&(i===2&&(!v.hero||d>5)||!i&&d<4))continue
-          if(u.hero.id===106&&i===2&&(!v.hero||d>11))continue
-          if(i===2&&([110,142,169].includes(u.hero.id)&&!v.hero||u.volley&&d>3))continue
-          const aim=[152,112,117,123,129,110].includes(u.hero.id)?null:dir(u,v)
-          if(u.hero.id===169||u.hero.id===106)aim.distance=d
+        for(const i of rotation(this,u,v,d)){
+          if(!inPosition(u,v,d,i))continue
+          const aim={...dir(u,v),distance:d}
           if(this.cast(u,i,aim))return
         }
       }
