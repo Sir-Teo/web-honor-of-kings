@@ -13,6 +13,13 @@ def export_map_units(atlas):
         'tempest': 'Icon_FengBaoXianFeng000',
         'portal': 'Icon_ChuanSongKou',
     }
+    for name, sprite in {
+        'overlord': 'xiaozhuzai', 'overlord-dark': 'Dalong2',
+        'tyrant': 'Xiaolong', 'tyrant-dark': 'heianbaojun', 'storm': 'yuangubaojun',
+    }.items():
+        names[name+'-down'] = 'Icon_'+sprite+'_Dead'
+    names['golem'] = 'Icon_XiaoGuai_1'
+    names['wild'] = 'Icon_XiaoGuai_2'
     for side in ('blue', 'red'):
         names['cannon-'+side] = 'Img_Map_PaoChe_'+side
         names['siege-'+side] = 'Img_Map_PaoChe_Strengthen_'+side

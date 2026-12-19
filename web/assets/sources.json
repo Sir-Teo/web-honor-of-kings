@@ -12910,5 +12910,75 @@
   "crimson-float.json": {
     "key": "d63d6430441dece3",
     "sha256": "72efc16cc99e970e2019865869c8392e0143c9a3694bbefd7e64711356e39177"
+  },
+  "map-overlord-down.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Icon_xiaozhuzai_Dead",
+    "rect": [
+      686,
+      0,
+      774,
+      88
+    ]
+  },
+  "map-overlord-dark-down.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Icon_Dalong2_Dead",
+    "rect": [
+      392,
+      89,
+      480,
+      177
+    ]
+  },
+  "map-tyrant-down.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Icon_Xiaolong_Dead",
+    "rect": [
+      560,
+      242,
+      648,
+      330
+    ]
+  },
+  "map-tyrant-dark-down.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Icon_heianbaojun_Dead",
+    "rect": [
+      206,
+      440,
+      294,
+      528
+    ]
+  },
+  "map-storm-down.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Icon_yuangubaojun_Dead",
+    "rect": [
+      176,
+      529,
+      264,
+      617
+    ]
+  },
+  "map-golem.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Icon_XiaoGuai_1",
+    "rect": [
+      486,
+      279,
+      522,
+      315
+    ]
+  },
+  "map-wild.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Icon_XiaoGuai_2",
+    "rect": [
+      486,
+      316,
+      522,
+      352
+    ]
   }
 }
