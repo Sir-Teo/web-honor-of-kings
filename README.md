@@ -367,6 +367,10 @@ When Execute is available, a marker on visible enemy health bars shows how much 
 
 ## Jungle equipment and Smite
 
+When a camp is chasing you, an amber boundary and **Near reset** appear within two map units of losing aggression. The browser checks both your distance from spawn (12 units) and the monster’s (9 units). In a pack, the closest limit takes priority. **Resetting** means the monster is returning home and cannot take damage. These distances and the warning timing are browser adaptations.
+
+The ready Smite button shows damage against the visible target a tap would hit. Drag or hold G and aim to preview a different target. Primal Bond and frozen-target bonus damage affect the number. A gold outline means the current target is within lethal range. The HUD uses the APK’s monster escape badge and separate health strips for camps, golems and river bosses. Run `node tests/jungle-hud.cjs` to check reset states, boss penalties and the lethal threshold.
+
 Smite plays the APK’s Chengjie sword mesh, descent and fade at the hit location. Damage still applies immediately. The ETC2 sword texture was matched visually to the mesh. The browser adapts the scale and camera angle and reuses the APK bow flare and hammer impact textures on the Chengjie light plane. Reduced motion skips the drop and streak. Run `node tests/jungle.cjs` to check the effect and camp respawn on desktop and touch layouts.
 
 Pick Smite to unlock seven [jungle items](https://hub-game.com/hok/en/items) with icons from APK 12.1.1.10. Buy Hunting Knife and upgrade toward Rapacious Bite for attack, Runeblade for magic or Giant’s Grip for health. The shop credits components and allows one jungle item at a time. Nearby monster defeats grant Reward stacks on the second and third tiers. Selling the item clears stacks. Hunter deals damage every half second for two seconds. Its scaling and the 4:00 and 10:00 minion rules follow the [jungle equipment guide](https://crypto-monsters.jp/otom-lingbao/en/guide/jungle-core-build/). Team-wide objective payouts remain separate. Advanced recipes use available components and are approximate.

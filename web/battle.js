@@ -27,7 +27,7 @@ import {wheelRadius} from './skill-wheel.js'
 import {shape,burst} from './aim.js'
 import {loading,scoreboard,time} from './match-ui.js'
 import {lastHitDamage} from './strikes.js'
-import {commonSkills,smiteDamage,executeMarker,flashLanding,disruptHint} from './common.js'
+import {commonSkills,smiteDamage,smitePreview,executeMarker,flashLanding,disruptHint} from './common.js'
 import {sound,soundEnabled,unlock,stopSounds,voiced,skillAudio} from './audio.js'
 import {matchBuild} from './loadouts.js'
 import {recommend,purchase,items,indexOf} from './equipment.js'
@@ -928,8 +928,14 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(common==='execute')commonButton.classList.toggle('empowered',g.heroes.some(v=>executeMarker(g,v)?.lethal))
     cooldownRing(commonButton,p.commonReady-g.time,p.commonDuration)
     const remaining=Math.ceil(p.commonReady-g.time)
-    commonButton.textContent=remaining>0?remaining:common==='smite'?smiteDamage(p):spell.name
-    if(common==='smite')commonButton.title='G · Smite · '+smiteDamage(p)+' true damage'
+    if(common==='smite'){
+      const aimed=aimOwner!=null&&previewSlot===3
+      const preview=aimed&&g.input.cancel?null:smitePreview(g,p,aimed&&!g.input.autoAim?g.input.preview:null)
+      const damage=Math.floor(preview?.damage??smiteDamage(p))
+      commonButton.textContent=remaining>0?remaining:damage
+      commonButton.title='G · Smite · '+damage+' damage'+(preview?.lethal?' · Lethal':'')
+      commonButton.classList.toggle('empowered',!!preview?.lethal)
+    }else commonButton.textContent=remaining>0?remaining:spell.name
     commonButton.classList.toggle('cool',remaining>0)
     const active=p.roam?.skill
     roam.hidden=!active

@@ -11,6 +11,10 @@ async function sheet(name){
   const image=new Image()
   image.src='./assets/'+name+'.png'
   const [rects]=await Promise.all([fetch('./assets/'+name+'.json').then(r=>r.json()),image.decode()])
+  // The monster fill UVs include transparent rows below the actual strip.
+  if(name==='bars')for(const [kind,height] of [['monster',8],['bigmonster',10],['dragon',14]]){
+    rects['nl_'+kind][3]=rects['Excute_nl_'+kind][3]=height
+  }
   return (ctx,key,x,y,w,h,icon=false)=>{
     if(w<=0)return
     if(icon){
@@ -94,17 +98,27 @@ export async function healthBars(game,reduced){
     if(!u.hero){
       const side=u.team===player.team?'self':'enemy'
       const small=u.kind==='minion'
+      const monster=u.boss?'dragon':u.buff&&!u.wild?'bigmonster':'monster'
       const frame=small?'bl_soldier_empty':u.buff?'nl_monster_empty':'bl_organ_empty'
       const finish=small&&game.settings.lastHitHints!==false&&u.hp<=lastHitDamage(game,u)
-      const fill=finish?'Battle_whiteHp':u.buff?(u.boss?'nl_dragon':'nl_monster'):u.kind==='base'?'bl_base_'+side:
+      const fill=finish?'Battle_whiteHp':u.buff?'nl_'+monster:u.kind==='base'?'bl_base_'+side:
         small?(u.vanguard?'bl_anyingxianfeng_':'bl_surpersoldier_')+side:'bl_organ_'+side
-      const h=small?3:u.kind==='base'||u.boss?9:6
-      bar(ctx,frame,x-width/2-1,y-1,width+2,h+2)
+      const h=small?3:u.boss?10:u.kind==='base'?9:monster==='bigmonster'?8:6
+      if(u.buff&&monster!=='monster'){
+        // Both ornate frames are stored as a left half in Battle_Atlas.
+        ctx.save()
+        ctx.translate(x,y)
+        for(let i=0;i<2;i++){
+          bar(ctx,'nl_'+monster+'_empty',-width/2-3,-2,width/2+3,h+8)
+          ctx.scale(-1,1)
+        }
+        ctx.restore()
+      }else bar(ctx,frame,x-width/2-1,y-1,width+2,h+2)
       bar(ctx,fill,x-width/2,y,width*u.hp/u.max,h)
       if(u.buff&&player.common==='smite'&&!u.returning&&!(u.invulnerable>t)&&canUseCommon(game,player)){
         const limit=smiteThreshold(player,u,t)
         const lethal=u.hp<=limit&&Math.hypot(player.x-u.x,player.y-u.y)<=commonSkills.smite.radius
-        if(lethal)bar(ctx,u.boss?'Excute_nl_dragon':'Excute_nl_monster',x-width/2,y,width*u.hp/u.max,h)
+        if(lethal)bar(ctx,'Excute_nl_'+monster,x-width/2,y,width*u.hp/u.max,h)
         if(limit<u.max)bar(ctx,lethal?'bl_killable':'bl_killunable',Math.round(x-width/2+width*limit/u.max)-2,y-1,4,h+2)
       }
       if((small||u.buff)&&u.stun>t){

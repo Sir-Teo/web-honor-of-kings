@@ -1,3 +1,4 @@
+import {leashRemaining,huntRadius,roamRadius} from './jungle.js'
 import {echoEffects} from './echo-effects.js'
 import {wuyanEffects} from './wuyan-effects.js'
 import {lineupStage} from './lineup.js'
@@ -63,7 +64,7 @@ import {smiteEffects} from './smite-effects.js'
 import {buffEffects,hasBuffSpell} from './buff-effects.js'
 import {areaEffects,areaSpells} from './area-effects.js'
 import {healingEffects,pulseVisible} from './healing-effects.js'
-import {healTargets,smiteTarget,areaTargets,disruptTarget,executeMarker} from './common.js'
+import {healTargets,smitePreview,areaTargets,disruptTarget,executeMarker} from './common.js'
 import {spearCount,spearForms} from './ying.js'
 import {oakTargets} from './consort-yu.js'
 import {chargeReach} from './arthur.js'
@@ -1007,6 +1008,18 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     }
     // A tower can be outside the viewport while its attack radius crosses it.
     drawDefenses(t)
+    // Only outline the most urgent camp boundary in a multi-monster pull.
+    let warning=null,margin=2
+    for(const c of game.camps){
+      if(!c.hp||c.aggro!==player||hidden.has(c))continue
+      const remaining=leashRemaining(c)
+      if(remaining<margin){warning=c;margin=remaining}
+    }
+    if(warning){
+      const {spawn}=warning
+      const heroLimit=huntRadius-Math.hypot(player.x-spawn.x,player.y-spawn.y)
+      ring(...screen(spawn),(heroLimit<=margin?huntRadius:roamRadius)*s,'#ffb451cb',2)
+    }
     for(const u of game.units){
       if(hidden.has(u))continue
       const color=u.boss?'#edbaff':u.wild?'#f2ce81':u.buff?(u.buff==='azure'?'#63baff':'#ff8849'):u===player?'#a9ff6b':colors[u.team],small=u.kind==='minion'
@@ -1053,8 +1066,8 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       if(u===game.input.spectator)ring(x,y,2*s,"#ffe398",2.5)
       const shielded=shieldTotal(u,t)>0||u.veil>0
       if(u===player||shielded&&(!drawShields||!u.hero&&u.kind!=='tower'))ring(x,y,1.65*s,shielded?'#9bfaff':'#eeffa9',2)
-      if(u.wild?.small&&u.hp===u.max&&!u.aggro)continue
-      const width=u.wild?(u.wild.small?1.45:2.45)*s:small?1.7*s:Math.max(48,Math.min(105,s*5))
+      if(u.wild?.small&&u.hp===u.max&&!u.aggro&&!u.returning)continue
+      const width=u.boss?Math.max(94,Math.min(160,s*8)):u.wild?(u.wild.small?1.45:2.45)*s:small?1.7*s:Math.max(48,Math.min(105,s*5))
       const barY=y-(u===game.storm?7.1:u.boss?6.4:u.shadowVanguard?(u.flight?5.7:4.6):u.vanguard?3.3:u.sideObjective?3.25:u.wild?(u.wild.small?1.25:2.25):small?(u.siege||u.super?2.1:1.4):u.buff?3.2:u.hero?2.55:4.15)*s-8
       if(u.hero){
         // Keep the ground marker in place while the health bar follows the leap.
@@ -1073,7 +1086,11 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         ctx.font='bold 12px HoK';ctx.textAlign='center';ctx.fillStyle='#91ffb3'
         ctx.fillText('+'+repairRate+' HP/s',x,barY-5)
       }
-      if(u.buff&&!u.wild?.small){
+      if(u.buff&&(u.returning||u===warning)){
+        bar(ctx,'Battle_Monster_Escape',x-width/2-21,barY-6,19,18)
+        ctx.font='bold 12px HoK';ctx.textAlign='center';ctx.fillStyle='#ffdb8b'
+        ctx.fillText(u.returning?'Resetting':'Near reset · '+Math.ceil(u.hp),x,barY-5)
+      }else if(u.buff&&!u.wild?.small){
         ctx.font='bold 12px HoK';ctx.textAlign='center';ctx.fillStyle='white'
         ctx.fillText((u.boss?bossName(u):u.wild?u.wild.name:(u.buff==='azure'?'Azure':'Crimson')+' Golem')+' · '+Math.ceil(u.hp),x,barY-5)
       }
@@ -1457,8 +1474,8 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         for(const ally of healTargets(game,player))ring(...screen(ally),1.6*s,'#8effac',2)
       }
       if(player.common==='smite'&&spec===shape(player.hero,3,'smite')){
-        const target=smiteTarget(game,player,game.input.autoAim?null:aim)
-        if(target)ring(...screen(target),1.85*s,'#ffda72',3)
+        const preview=smitePreview(game,player,game.input.autoAim?null:aim)
+        if(preview)ring(...screen(preview.target),1.85*s,preview.lethal?'#ff6344':'#ffda72',3)
       }
       const path=game.input.dashPath
       if(path){
