@@ -50,6 +50,9 @@ test('directional charge crosses empty ground while a tap only primes the strike
   u.cd[0]=0
   g.cast(u,0,{x:1,y:0})
   assert.ok(u.x>50)
+  const [dash]=g.fx.filter(f=>f.arthur==='rush')
+  assert.deepEqual(dash.p,{x:50,y:50})
+  assert.deepEqual(dash.end,{x:u.x,y:u.y})
 })
 test('orbit applies exactly five physical hits',()=>{
   const {g,u,v}=setup()
@@ -75,7 +78,11 @@ test('Excalibur needs a visible hero, locks by aim and leaves its seal behind',(
   assert.equal(m.stun,.5)
   assert.ok(dist(u,other)<1.3)
   u.x=70
+  const seal=g.fx.find(f=>f.arthur==='seal')
+  assert.deepEqual(seal.p,{x:44,y:50})
+  assert.equal(seal.duration,5)
   for(let i=0;i<5;i++)g.tick(1)
+  assert.ok(!g.fx.includes(seal))
   assert.equal(other.hp,4200-5*85)
   assert.equal(m.hp,2000-5*85)
 })

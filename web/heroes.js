@@ -96,9 +96,11 @@ export function attackClips(id){
 export const action=(h,i)=>h.id===114&&i===0?'Spell1_start':h.id===167&&i===1?'Spell2_1':[110,123,142].includes(h.id)&&i===2?'Spell3_1':h.id===105&&i>0?'Spell'+(i+1)+'_Suit':'Spell'+(i+1)
 
 // Reuse APK effects where dedicated skill icons are unavailable.
+const arthurIcons=['arthur-charge','slam-vortex','arthur-seal']
 const kaizerIcons=['blade','arc','burst']
 export const dajiEffects=['soul-blast','charm','heart']
 export function skillIcon(h,i){
+  if(h.id===166)return `<img src="assets/${arthurIcons[i]}.png" alt="">`
   if(h.id===193)return `<img src="assets/kaizer-${kaizerIcons[i]}.png" alt="">`
   if(h.id===109)return `<img src="assets/${dajiEffects[i]}.png" alt="">`
   if([105,110,142,169,537,538].includes(h.id)||h.id===152&&i>0||h.id===106&&i<2||h.id===184&&i===0||h.id===118&&i===1)

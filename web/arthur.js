@@ -40,8 +40,9 @@ function approach(g,u,v){
   const d=dist(u,v)
   if(d<=1.25)return
   const k=1.25/d,landing={x:v.x+(u.x-v.x)*k,y:v.y+(u.y-v.y)*k}
-  g.effect('line',u,landing,gold,.18,.7)
-  Object.assign(u,open(landing.x,landing.y)?landing:{x:v.x,y:v.y})
+  const end=open(landing.x,landing.y)?landing:{x:v.x,y:v.y}
+  g.effect('line',u,end,gold,.18,.7).arthur='rush'
+  Object.assign(u,end)
 }
 
 export const chargeDamage=u=>325+65*(u.ranks[0]-1)+(u.bonus?.attack||0)
@@ -54,7 +55,7 @@ export function chargeImpact(g,u,v){
   if(!v.hp||structure(v))return
   if(!(v.indomitable>g.time))disable(g,u,v,g.time+1.25*controlDuration(v,g.time),'silence')
   if(v.hero)v.holyMark={owner:u,until:g.time+5}
-  g.effect('ring',v,v,gold,.3,2)
+  g.effect('ring',v,v,gold,.3,2).arthur='impact'
 }
 
 export function castArthur(g,u,i,{aim,target,dash,hit}){
@@ -62,7 +63,11 @@ export function castArthur(g,u,i,{aim,target,dash,hit}){
   if(i===0){
     u.charge=u.valiantUntil=t+3
     u.busy=t+.18
-    if(aim&&!chargeInRange(g,u))dash(4)
+    if(aim&&!chargeInRange(g,u)){
+      const start={x:u.x,y:u.y}
+      dash(4)
+      g.effect('line',start,u,gold,.18,.7).arthur='rush'
+    }
     return
   }
   const pulse=(center,magic,damage)=>{
@@ -77,7 +82,7 @@ export function castArthur(g,u,i,{aim,target,dash,hit}){
   }
   const center={x:target.x,y:target.y}
   approach(g,u,target)
-  g.effect('seal',center,center,gold,5,5)
+  g.effect('seal',center,center,gold,5,5).arthur='seal'
   for(const e of g.enemies(u,5,center)){
     if(structure(e)||e.invulnerable>t)continue
     if(e===target){

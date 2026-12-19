@@ -1,3 +1,4 @@
+import {glowSheet} from './glow-sheet.js'
 import {shieldTotal} from './kits.js'
 import {castPose} from './cast-motion.js'
 import {reviveDelay} from './sanctuary.js'
@@ -20,6 +21,7 @@ import {recallEffects} from './recall-effects.js'
 import {combatText} from './combat-text.js'
 import {movingCasts} from './garuda.js'
 import {thunderEffects} from './thunder-effects.js'
+import {arthurEffects,arthurSprites} from './arthur-effects.js'
 import {slamModels,slamSprites} from './lian-po-effects.js'
 import {kaizerEffects} from './kaizer-effects.js'
 import {spearModels,spearEffects} from './spear-effects.js'
@@ -44,7 +46,7 @@ import {inSight} from './vision.js'
 import {bossName} from './river.js'
 import {landscape,surface} from './terrain.js'
 import * as T from './lib/three.module.min.js'
-import {fadeBody,bodyFactory,loadBody,motion,animate,layeredPose,registerVariation,setArmor,shieldOrbit} from './models.js'
+import {fadeBody,bodyFactory,loadBody,motion,animate,layeredPose,registerVariation,setArmor} from './models.js'
 import {action,art,attackClips,mechClips,dajiEffects,thunderClips} from './heroes.js'
 
 const colors=['#5ad5ff','#ff5c60']
@@ -64,26 +66,6 @@ async function prop(key,skin=key){
   return new T.Mesh(g,new T.MeshBasicMaterial({map,side:T.DoubleSide}))
 }
 
-// ETC2 effect sheets store additive light on black. The HUD is transparent
-// over WebGL, so recover coverage before compositing onto that separate layer.
-async function glowSheet(key){
-  const img=new Image()
-  img.src='./assets/'+key+'.png'
-  await img.decode()
-  const sheet=document.createElement('canvas')
-  sheet.width=img.width;sheet.height=img.height
-  const ctx=sheet.getContext('2d')
-  ctx.drawImage(img,0,0)
-  const pixels=ctx.getImageData(0,0,img.width,img.height),p=pixels.data
-  for(let i=0;i<p.length;i+=4){
-    const alpha=Math.max(p[i],p[i+1],p[i+2])
-    p[i+3]=alpha
-    if(alpha)for(let j=i;j<i+3;j++)p[j]=p[j]*255/alpha
-  }
-  ctx.putImageData(pixels,0,0)
-  return sheet
-}
-
 export async function field(root,game,report=()=>{},heroReady=()=>{}){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const canvas=root.querySelector('#world'),overlay=root.querySelector('#overlay')
@@ -93,11 +75,13 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
   const [map,drawHealth,arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText()])
-  let renderer,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
+  let renderer,drawArthur,drawSlam,drawKaizer,drawSpear,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire,drawLaneShots,drawRanged,drawDivine
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const active=game.heroes.map(u=>u.hero)
   const slam=active.some(h=>h.id===105)&&await slamSprites(ctx,game,!!renderer)
+  const hasArthur=active.some(h=>h.id===166)
+  const holy=!renderer&&hasArthur&&await arthurSprites(ctx,game)
   const hasKaizer=active.some(h=>h.id===193)
   const kaizerSprites=!renderer&&hasKaizer&&await Promise.all(['arc','burst'].map(key=>glowSheet('kaizer-'+key)))
   const thunder=active.some(h=>h.id===537)?thunderEffects(ctx):null
@@ -185,6 +169,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       }),
       active.some(h=>h.id===110)&&garudaEffects(scene,game).then(draw=>drawGaruda=draw),
       active.some(h=>h.id===169)&&bowEffects(scene,game).then(draw=>drawBow=draw),
+      hasArthur&&arthurEffects(scene,game).then(draw=>drawArthur=draw),
       slam&&slamModels(scene,game).then(draw=>drawSlam=draw),
       hasKaizer&&kaizerEffects(scene,game).then(draw=>drawKaizer=draw),
       spear&&spearModels(scene,game).then(draw=>drawSpear=draw),
@@ -222,7 +207,6 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         body.clips={}
         if(id===123||id===129)body.leapRoot=body.getObjectByName('Bip001')
         if(id===114)body.mechHead=Object.values(body.bones).find(b=>b.name==='Bip001 Head')
-        if(id===166)body.orbit=shieldOrbit(body)
         if(id===537){
           body.legacyClips={}
           await Promise.all(['Dead','Stun','Idle','Run',...thunderClips,'Spell1','Spell2','Spell2_1','Spell3'].map(async a=>body.legacyClips[a]=await motion('legacy',a)))
@@ -563,9 +547,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
             if(u.tremor)a='Spell3_Suit'
             else if(u.ramHits===2&&(a==='Run'||a==='Idle'))a+='_Suit'
           }
-          if(m.orbit){
-            m.orbit.visible=u.whirlUntil>t
-            m.orbit.rotation.y=t*4+m.rotation.y
+          if(u.hero?.id===166){
             if(a==='Run'&&u.valiantUntil>t)a='Spell1_Run'
             if(a==='Idle'&&u.whirlUntil>t&&!(u.charge>t))a='Spell2_Idle'
           }
@@ -644,6 +626,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       drawDivine?.(visible)
       drawGaruda?.(hidden,visible)
       drawOverlord(hidden,visible)
+      drawArthur?.(hidden,visible)
       drawSlam?.(hidden,visible)
       drawKaizer?.(hidden,visible)
       drawSpear?.()
@@ -722,6 +705,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       }
       ctx.restore()
     }
+    if(holy)holy(screen,s,aspect,hidden)
     if(slam)slam(screen,s,aspect)
     spear?.(game,screen,s,aspect)
     if(hammer){
@@ -898,11 +882,11 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         ring(x,y,6*s,'#ffb64d',2)
         ring(x,y,3*s,'#ffdf94',1)
       }
-      if(u.holyMark?.until>t)ring(x,y,2.35*s,'#ffd572',2.5)
+      if(!drawArthur&&u.holyMark?.until>t)ring(x,y,2.35*s,'#ffd572',2.5)
       if(u===player&&u.charge>t)ring(x,y,chargeReach*s,'#ffdb8366',1.5)
       if(u.mechSpin)ring(x,y,5*s,'#7af5ffae',1.5)
       if(u.mechJump)ring(...screen(u.mechJump),3*s,'#ffda84aa',1.5)
-      if(u.whirlUntil>t)ring(x,y,5*s,'#ffdb8399',1.5)
+      if(!drawArthur&&u.whirlUntil>t)ring(x,y,5*s,'#ffdb8399',1.5)
       if(u.azure>t)ring(x,y,1.8*s,'#3298ff',3)
       if(u.crimson>t)ring(x,y,2*s,'#ff5827',3)
       if(u.tempest||u.stormUntil>t)ring(x,y,(u.tempest?2.5:2.15)*s,'#95e8ff',2)
@@ -1011,7 +995,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     if(player.hp)radar.marker(player,'#b2ff65')
     radar.signal(ctx,screen)
     for(const f of game.fx){
-      if(f.slam||f.kaizer&&drawKaizer)continue
+      if(f.arthur||f.slam||f.kaizer&&drawKaizer)continue
       if(f.kind==='spear'||f.kind==='formation'||f.kind==='whirlwind'||f.kind==='meteor')continue
       if(f.kind==='gold'||f.kind==='number')continue
       if(!inSight(game,f.p,player.team)&&(f.kind==='sector'||!inSight(game,f.end,player.team)))continue

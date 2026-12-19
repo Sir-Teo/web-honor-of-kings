@@ -3067,6 +3067,22 @@
     "key": "082790e29ac1572b",
     "sha256": "5f68956c2c6191ae366bf171e4aa58b2fe6c3a347744c5dec20fb3b9df7fc17c"
   },
+  "arthur/floor/Mesh": {
+    "key": "3d9b845d4f1b967b",
+    "sha256": "5464daf3c06bfb17b97b08fa4544fba31dac682d42f2cc8af0661a8c6720cd19"
+  },
+  "arthur/floor/Material": {
+    "key": "f01ddf6c62f5cf1d",
+    "sha256": "cdc8a44821350c5171d44d3342257418a1dc351c7a1d82f350746612b2c5d273"
+  },
+  "arthur/floor/Texture2D": {
+    "key": "6041db10727511a8",
+    "sha256": "a0eeb0967c4ff98e976250505db3eba6ef97df5ccfd226883aedb0aa103ad74c"
+  },
+  "arthur/floor/prefab": {
+    "key": "4bbb726079a7079d",
+    "sha256": "666a092f74fe5d4a0dab2ffe33ca46a265058203fae9c199b8b8ec808e914819"
+  },
   "arthur/charge/Mesh": {
     "key": "9d41f77a6f2c2e22",
     "sha256": "f86f8289226ce2a57e0d9d08f1e279ce5a74d8d586a7d6a747286d9940361450"

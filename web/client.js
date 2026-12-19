@@ -1,3 +1,4 @@
+import {previewShields} from './arthur-effects.js'
 import {yingFraming} from './ying-motion.js'
 import {restClips,variedPose} from './locomotion.js'
 import {leapFraming} from './cast-motion.js'
@@ -218,7 +219,8 @@ function draft(library=false){
     if(model.rest&&!resting)model.rest.cycle=null
     const pose=resting&&variedPose(model.rest,pick.id,'Idle',now/1000)
     const halberd=pick.id===123&&preview&&leapClip
-    const framing=opening||yingFraming(pose,aspect)||halberd&&leapFraming(t+(leap?0:(leapClip.rows.length-1)/leapClip.rate),aspect)
+    const whirl=(now-model.whirlAt)/1000
+    const framing=opening||whirl>=0&&whirl<5&&{zoom:.75,rise:.48}||yingFraming(pose,aspect)||halberd&&leapFraming(t+(leap?0:(leapClip.rows.length-1)/leapClip.rate),aspect)
     const zoom=framing?framing.zoom:1-.48*pull
     const rise=framing?framing.rise:(leap?3.1:1.6)*pull
     if(camera.zoom!==zoom||camera.top!==3+rise){
@@ -242,6 +244,13 @@ function draft(library=false){
       })
     }
     if(pick.id===153)fadeBody(model,1-.64*Math.max(0,Math.min(1,(now-shadowAt)/1500,(4300+shadowAt-now)/500)))
+    if(model.shields){
+      model.shields.visible=whirl>=0&&whirl<5
+      if(model.shields.visible){
+        model.shields.rotation.set(.4,whirl*4+turn,0)
+        model.shields.scale.setScalar(Math.min(.95,aspect*.77)*Math.min(1,whirl*6,(5-whirl)*6))
+      }
+    }
     renderer.render(scene,camera)
   })
   function showSpell(badge,key){
@@ -299,6 +308,7 @@ function draft(library=false){
       info(i)
       stopSounds()
       shadowAt=i===3&&h.id===153?performance.now():Infinity
+      if(h.id===166&&model)model.whirlAt=Infinity
       if(i>=3){
         preview=null;armorAt=Infinity
         sound('button')
@@ -314,6 +324,7 @@ function draft(library=false){
         followUps=follow.length?follow:null
         leapClip=(h.id===129||h.id===123)&&i===2?clip:null
         preview=clip;played=performance.now()
+        if(h.id===166&&model&&i===1)model.whirlAt=played
         legacyPreview=legacy
         if(!suit&&!legacy)armorAt=i!==2?Infinity:h.id===193?played+1000:h.id===537?played+1500:h.id===110?played+430:Infinity
       }
@@ -334,6 +345,10 @@ function draft(library=false){
       model.scale.multiplyScalar(h.id===110?.81:h.id===537?.96:h.id===112?1.6:h.id===114?.91:h.id===123?.99:h.id===142?1.25:h.id===105?1.06:1.12)
       lightBody(model,settings.quality)
       scene.add(model)
+      if(h.id===166){
+        body.whirlAt=Infinity
+        previewShields(body).then(group=>{body.shields=group}).catch(console.warn)
+      }
       stage.replaceChildren(renderer.domElement)
       if(show)show.then(entry=>{
         if(entry&&revision===token&&request===selection&&!reduced.matches)

@@ -4,18 +4,30 @@ const assert=require('node:assert/strict')
 async function main(){
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
-    for(const hasTouch of [true,false]){
-      const p=await browser.newPage({hasTouch,viewport:hasTouch?{width:844,height:390}:{width:1280,height:720}})
+    for(const [width,height,hasTouch] of [[844,390,true],[1280,720,false],[390,844,true]]){
+      const p=await browser.newPage({hasTouch,viewport:{width,height}})
       const errors=[],files=new Set()
       p.on('pageerror',e=>errors.push(e.message))
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url());else files.add(r.url().split('/').pop())})
       p.setDefaultTimeout(10000)
       const press=s=>hasTouch?p.tap(s):p.click(s)
       const cast=i=>hasTouch?press('.spell.s'+i):p.keyboard.press('qer'[i])
-      await require('./watch-actor.cjs')(p)
+      const capture=async name=>{
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/arthur-'+name+width+'.jpg'})
+      }
+      for(const file of ['client','field'])await p.route('**/'+file+'.js',async route=>{
+        const response=await route.fetch()
+        const inspect=file==='client'?'window.previewGroup=model.shields':'window.actor=models.get(player);window.world=scene;window.clock=game.time'
+        const body=(await response.text()).replace('renderer.render(scene,camera)',inspect+';renderer.render(scene,camera)')
+        await route.fulfill({response,body})
+      })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await press('.roster button:first-child')
+      await press('.skills button[title="Whirling Strike"]')
+      await p.waitForFunction(()=>window.previewGroup?.visible&&previewGroup.scale.x>.55)
+      assert.equal(await p.evaluate(()=>previewGroup.children[0].name),'yasedun_van_CPhgz_lwg_01')
+      await capture('preview')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         Match.prototype.tick=function(dt){
@@ -25,7 +37,8 @@ async function main(){
             Object.assign(this.player,{x:50,y:50,ranks:[1,1,1]})
             Object.assign(this.heroes[5],{x:56,y:50,shield:0})
           }
-          tick.call(this,dt)
+          if(!window.freeze)tick.call(this,dt)
+          if(window.stage&&this.fx.some(f=>f.arthur===window.stage&&this.time-f.start>.06))window.freeze=true
         }
       })
       await press('.confirm button')
@@ -33,18 +46,47 @@ async function main(){
       assert.ok(files.has('166-spell1_run.json')&&files.has('166-spell2_idle.json'))
       await cast(0)
       await p.waitForFunction(()=>g.player.charge>g.time&&g.player.busy<g.time&&actor.last==="Spell1_Idle")
+      const stage=name=>p.evaluate(name=>{window.stage=name;window.freeze=false},name)
+      const verify=async(...names)=>{
+        await p.waitForFunction(()=>window.freeze&&clock===g.time)
+        for(const name of names)assert.ok(await p.evaluate(n=>world.getObjectByName(n)?.visible,name),name)
+      }
+      await stage('rush')
       if(hasTouch)await p.tap('#attack')
       else await p.keyboard.press('Space')
+      await verify('Chongjibo_xjj_02')
+      await stage(null)
       await p.waitForFunction(()=>g.heroes[5].holyMark?.owner===g.player)
       await cast(1)
       await p.waitForFunction(()=>document.querySelector('#buffs').textContent.includes('Whirl'))
       await p.waitForFunction(()=>g.player.busy<g.time)
+      await p.waitForFunction(()=>world.getObjectByName('yasedun_van_CPhgz_lwg_01')?.parent.visible)
+      await capture('orbit')
+      await stage('seal')
       if(!hasTouch){
         await p.keyboard.down('r')
         await p.waitForFunction(()=>g.input.preview&&g.input.shape.kind==='area')
         await p.keyboard.up('r')
       }else await cast(2)
       await p.waitForFunction(()=>g.fx.some(f=>f.kind==='seal'))
+      await verify('yase_Cylinder_CPhgz_wzj_001_globle','guang_van_01','yasedun_van_04')
+      await capture('seal')
+      const anchored=await p.evaluate(()=>{
+        const f=g.fx.find(f=>f.kind==='seal')
+        g.player.x-=4
+        window.freeze=false;window.stage=null
+        return [f.p.x,f.p.y]
+      })
+      await p.waitForFunction(()=>g.fx.some(f=>f.kind==='seal'&&g.time-f.start>.65))
+      assert.deepEqual(await p.evaluate(()=>{
+        const m=world.getObjectByName('yase_Cylinder_CPhgz_wzj_001_globle')
+        return [m.position.x,m.position.z]
+      }),anchored)
+      await capture('ground')
+      await p.evaluate(()=>{g.time+=5})
+      await p.waitForFunction(()=>!world.getObjectByName('yase_Cylinder_CPhgz_wzj_001_globle').visible&&
+        !world.getObjectByName('yasedun_van_CPhgz_lwg_01').parent.visible&&
+        !world.getObjectByName('yasedun_van_04').visible)
       assert.deepEqual(errors,[])
       console.log(hasTouch?'Touch':'Keyboard','Arthur charge, mark, orbit and seal OK')
       await p.close()

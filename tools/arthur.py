@@ -5,6 +5,7 @@ from export import out,json,texture
 def export_arthur():
     parts={}
     for name,prefab,mesh,material,tex in [
+        ('floor','4bbb726079a7079d','3d9b845d4f1b967b','f01ddf6c62f5cf1d','6041db10727511a8'),
         ('charge','4bbb726079a7079d','9d41f77a6f2c2e22','a36fbb4c119da987','22a3a8e4b0a5a192'),
         ('shield','7c2a86ccee3ad152','69304de31b7d75b5','d49e8ea346d70d54','a5964fb0d7cd3466'),
         ('trail','731953d741ae9eb8','3c14c7722e2b22d7','746bdb5026a539dd','85fb398df7defbeb'),
