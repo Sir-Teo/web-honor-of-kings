@@ -3,8 +3,8 @@ from zlib import crc32
 from effect_mesh import effect_mesh
 from export import decode,json,out,source
 
-def animation(name,key,channels):
-    clip=decode(source('area/'+name+'/motion',key),{},ui=True)
+def animation(name,key,channels,group='area'):
+    clip=decode(source(group+'/'+name+'/motion',key),{},ui=True)
     offsets={}
     j=0
     for track,kind in clip['tracks']:

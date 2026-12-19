@@ -2923,6 +2923,62 @@
     "key": "d99d7c362ba08958",
     "sha256": "651adee7ade4297f3e5f59c188ef8348ad3d2289c2d040fe91ace41db83c93f0"
   },
+  "buff/trail/Mesh": {
+    "key": "b4437dc6e6fbc441",
+    "sha256": "864429abe549c6c317fab4ef8cde4d2efd5e98469291253edaa5c4145b87ffe8"
+  },
+  "buff/trail/Material": {
+    "key": "223c2663f00e9c44",
+    "sha256": "728cb223d694c0b8ef5a9b5fffd277195ae76a094d4549fb3bb8f4b8c5b60275"
+  },
+  "buff/trail/Texture2D": {
+    "key": "723a5a2920c0d369",
+    "sha256": "559933b0a45d51098a7fda9a9deb47606d6d1974544caa5e12f04a608242b55c"
+  },
+  "buff/trail/prefab": {
+    "key": "2449b491f6d0cac4",
+    "sha256": "b3321f8f7c1c5ebfb0038888cad0bb7beb66c8fcdad5839aeec278536372036e"
+  },
+  "buff/arc/Mesh": {
+    "key": "43e9ad21b1860a07",
+    "sha256": "ba21f5c38138bde9bee071e0cba35d55c18fc0398c24190036efa6c12a92e4aa"
+  },
+  "buff/arc/Material": {
+    "key": "09f33eea7b01e366",
+    "sha256": "eac25167c0f467a51698b51dcd84621bda015306f14e5fae729866824bc89db1"
+  },
+  "buff/arc/Texture2D": {
+    "key": "27cf6ebf15a61189",
+    "sha256": "541033dfbc4dea585cd63b11d5e27c891899abfdf229ef1dccf7072fe3e93943"
+  },
+  "buff/arc/prefab": {
+    "key": "9cfb2d8d8e51bd57",
+    "sha256": "1caa73e41bdea067f44d094866dc2853909f8190be2fdfe8553a957e2926a5d7"
+  },
+  "buff/plane/Mesh": {
+    "key": "3d9b845d4f1b967b",
+    "sha256": "5464daf3c06bfb17b97b08fa4544fba31dac682d42f2cc8af0661a8c6720cd19"
+  },
+  "buff/plane/Material": {
+    "key": "38423780aa3fd947",
+    "sha256": "0ef1391446f3c7d5be9cf9d6ea45cd197a3cea89752c48350441abf319b4d3a4"
+  },
+  "buff/plane/Texture2D": {
+    "key": "b95a49cccbaae829",
+    "sha256": "974a76cec96245448c46539d14fd093dda82087809807c5f15a0b29aaa890c72"
+  },
+  "buff/plane/prefab": {
+    "key": "6ec601a5fc6f9ebe",
+    "sha256": "7c8fe7b34a4ca350f4cdecf584c11576d1cb683730e7d7ec3cd00d8bafd05194"
+  },
+  "buff/sprint/motion": {
+    "key": "4a7f3845d88bb811",
+    "sha256": "08b8a8fb5fbe04b957b5c985e57ba7f4c2e619bf8455e1b5910841bc32a2f4b4"
+  },
+  "buff/frenzy/motion": {
+    "key": "6216aa4130f62fa9",
+    "sha256": "8de3b4524e1c64bc9009a26e226c1bc7c953d67bb43a764126ce6fa6c8e221b8"
+  },
   "luban/grenade/Mesh": {
     "key": "d79c943ba50f55b2",
     "sha256": "595711ccd3ad0b81c6539ab42d412b6d3152ee585f3f62c4c511be83d640b7fa"
