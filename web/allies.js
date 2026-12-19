@@ -23,13 +23,47 @@ function describe(u,{health,state,seconds}){
 // survives release and menu changes, but never carries into the next life.
 export function spectator(g,allies){
   const {input,player}=g
+  let automatic=false,holdUntil=0
+  function stop(){
+    automatic=false
+    input.spectator=null
+  }
+  function priority(u){
+    if(u.heroCombat>g.time-3)return 3
+    if(g.bosses.some(b=>b.hp&&b.aggro===u))return 2
+    return u.lastFight>g.time-2?1:0
+  }
+  function director(){
+    if(input.spectator?.hp&&(input.camera||g.time<holdUntil))return
+    // Retain the current view on ties so trading blows won't shake the camera.
+    let best=input.spectator?.hp?input.spectator:null
+    let score=best?priority(best):-1
+    for(const ally of allies){
+      if(!ally.hp||ally===best)continue
+      const value=priority(ally)
+      if(value>score){best=ally;score=value}
+    }
+    if(!best){stop();return}
+    if(best!==input.spectator){
+      input.spectator=best
+      holdUntil=g.time+2
+    }
+  }
+  function auto(){
+    if(player.hp||player.sanctuary)return
+    automatic=true
+    holdUntil=0
+    director()
+  }
   function select(u){
     if(player.hp||player.sanctuary||!u?.hp||!allies.includes(u))return false
+    automatic=false
     input.spectator=input.spectator===u?null:u
     return true
   }
   function cycle(direction=1){
     if(player.hp||player.sanctuary)return
+    automatic=false
     const index=allies.indexOf(input.spectator)
     const start=index<0&&direction<0?0:index
     for(let step=1;step<=allies.length;step++){
@@ -39,11 +73,12 @@ export function spectator(g,allies){
     input.spectator=null
   }
   function sync(){
-    if(!input.spectator)return
-    if(player.hp||player.sanctuary)input.spectator=null
-    else if(!input.spectator.hp)cycle()
+    if(!automatic&&!input.spectator)return
+    if(player.hp||player.sanctuary){stop();return}
+    if(automatic)director()
+    else if(input.spectator&&!input.spectator.hp)cycle()
   }
-  return {select,cycle,sync}
+  return {select,cycle,sync,auto,stop,get automatic(){return automatic}}
 }
 
 export function allyPortraits(panel,g,toggle){
@@ -51,8 +86,8 @@ export function allyPortraits(panel,g,toggle){
   const spectate=spectator(g,allies)
   const infoLine=toggle.closest('#status').querySelector('#watchInfo')
   toggle.onclick=()=>{
-    if(g.input.spectator)g.input.spectator=null
-    else spectate.cycle()
+    if(g.input.spectator||spectate.automatic)spectate.stop()
+    else spectate.auto()
     update()
   }
   let watch=null
@@ -93,7 +128,9 @@ export function allyPortraits(panel,g,toggle){
     if(watch&&(!watch.u.hp||dead))release()
     const pinned=g.input.spectator
     toggle.hidden=!dead||!allies.some(u=>u.hp)
-    const text=pinned?'Stop watching':'Watch ally'
+    const text=spectate.automatic?'Stop auto':pinned?'Stop watching':'Auto view'
+    const mode=spectate.automatic?'auto':pinned?'manual':'off'
+    if(toggle.dataset.mode!==mode)toggle.dataset.mode=mode
     if(toggle.textContent!==text)toggle.textContent=text
     const summary=pinned?describe(pinned,allyState(g,pinned)):''
     if(infoLine.textContent!==summary)infoLine.textContent=summary
@@ -125,5 +162,5 @@ export function allyPortraits(panel,g,toggle){
     }
   }
   update()
-  return {update,follow,release,cycle:spectate.cycle,sync:spectate.sync}
+  return {update,follow,release,cycle:spectate.cycle,sync:spectate.sync,stop:spectate.stop}
 }

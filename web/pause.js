@@ -154,6 +154,7 @@ function guide(g,desktop){
     ['B / V','Shop / Quick buy'],['Tab','Scoreboard'],['P','Teleport when available']
   ]:[['Move',g.settings.stickMode==='follow'?'Start in the lower left and drag to steer. The joystick follows your thumb.':'Drag the left joystick'],['Attack','Hold the large attack button'],['Skills',g.settings.edgeCancel?'Drag to aim. Release outside the red ring to cancel.':'Drag to aim. Release to cast or move onto Cancel.'],['Touch skill aim','Quick needs a shorter drag. Precise gives more room to place a skill.'],['Upgrade','Tap + beside an available skill'],['Map','Hold and drag to look around']]
   lines.push([desktop?'Hold 7 / 8 / 9 / 0':'Hold an ally portrait','Follow a teammate. Blue shows health. A green dot means their ultimate is ready.'])
+  lines.push([desktop?'Backquote / ← →':'Auto view','While respawning, follow fights automatically. Select a teammate to stay with them.'])
   if(desktop)lines.push(['M','Open team signals'],['J / U / I / O','Attack / Retreat / Assemble / Caution at the cursor on the field or minimap'],['K','Death recap while respawning'])
   else lines.push(['Team signals','Tap + for the full map. Hold + and slide to a command to signal at your hero, or slide onto the minimap to mark a location.'])
   lines.push([desktop?'Tab then S':'Scoreboard → Signals','Share status or equipment. Mark an enemy spell as used to estimate its cooldown. Select again to clear.'])

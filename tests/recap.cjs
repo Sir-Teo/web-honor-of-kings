@@ -32,12 +32,26 @@ async function run(){
         p.deadUntil=game.time+30
       })
       await p.waitForSelector('#deathRecap')
-      await press('#spectate')
+      await p.evaluate(()=>game.heroes[3].heroCombat=game.time)
+      if(hasTouch)await press('#spectate')
+      else await p.keyboard.press('Backquote')
+      await p.waitForFunction(()=>game.input.spectator===game.heroes[3])
+      await p.waitForSelector('#spectate[data-mode=auto]')
+      if(!hasTouch){
+        await p.waitForSelector('#watchKeys:visible')
+        assert.ok(await p.isHidden('#keys > b'))
+      }
+      if(process.env.RECAP_CAPTURE)await p.screenshot({path:process.env.RECAP_CAPTURE+'auto'+width+'.jpg'})
+      await p.evaluate(()=>{
+        game.heroes[3].heroCombat=-10
+        game.heroes[1].heroCombat=game.time+2
+      })
       await p.waitForFunction(()=>game.input.spectator===game.heroes[1])
       await p.waitForSelector('#allies button:first-child[aria-pressed=true]')
       if(hasTouch)await press('#allies button:nth-child(2)')
       else await p.keyboard.press('ArrowRight')
       await p.waitForFunction(()=>game.input.spectator===game.heroes[2])
+      await p.waitForSelector('#spectate[data-mode=manual]')
       if(hasTouch){
         await p.waitForSelector('#watchInfo:not(:empty)')
         const overlaps=await p.evaluate(()=>{
@@ -96,6 +110,7 @@ async function run(){
       await p.waitForSelector('dialog[open]',{state:'detached'})
       await p.waitForSelector('#deathRecap',{state:'hidden'})
       await p.waitForSelector('#spectate',{state:'hidden'})
+      if(!hasTouch)await p.waitForSelector('#keys > b:visible')
       assert.ok(await p.evaluate(()=>!game.input.spectator&&!game.input.camera))
       await press('#score')
       await press('[data-panel="3"]')

@@ -64,3 +64,67 @@ test('spectating cycles living allies only and ends on a team wipe or respawn',(
   sync()
   assert.equal(g.input.spectator,null)
 })
+
+test('auto view prefers team fights, holds on ties and lets a manual camera take over',()=>{
+  const g=new Match(heroes[0]),allies=g.heroes.slice(1,5)
+  const [farmer,hunter,first,second]=allies
+  const view=spectator(g,allies)
+  g.time=100
+  view.auto()
+  assert.equal(view.automatic,false)
+  g.player.hp=0
+  farmer.lastFight=100
+  Object.assign(g.bosses[0],{hp:500,aggro:hunter})
+  view.auto()
+  assert.equal(g.input.spectator,hunter)
+  first.heroCombat=100
+  g.time=101
+  view.sync()
+  assert.equal(g.input.spectator,hunter)
+  g.time=102
+  view.sync()
+  assert.equal(g.input.spectator,first)
+  first.heroCombat=second.heroCombat=g.time=105
+  view.sync()
+  assert.equal(g.input.spectator,first)
+  g.input.camera={x:50,y:50}
+  second.heroCombat=g.time=109
+  view.sync()
+  assert.equal(g.input.spectator,first)
+  g.input.camera=null
+  view.sync()
+  assert.equal(g.input.spectator,second)
+  view.select(farmer)
+  assert.equal(view.automatic,false)
+  g.time=114
+  view.sync()
+  assert.equal(g.input.spectator,farmer)
+})
+
+test('automatic view immediately replaces a fallen ally and stops on wipe, cancel or respawn',()=>{
+  const g=new Match(heroes[0]),allies=g.heroes.slice(1,5)
+  const view=spectator(g,allies)
+  g.player.hp=0
+  g.player.sanctuary=true
+  view.auto()
+  assert.equal(view.automatic,false)
+  g.player.sanctuary=false
+  view.auto()
+  allies[0].hp=0
+  view.sync()
+  assert.equal(g.input.spectator,allies[1])
+  for(const ally of allies)ally.hp=0
+  view.sync()
+  assert.equal(g.input.spectator,null)
+  assert.equal(view.automatic,false)
+  allies[2].hp=100
+  view.auto()
+  view.stop()
+  view.sync()
+  assert.equal(g.input.spectator,null)
+  view.auto()
+  g.player.hp=1
+  view.sync()
+  assert.equal(view.automatic,false)
+  assert.equal(g.input.spectator,null)
+})

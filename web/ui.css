@@ -466,6 +466,9 @@ dialog:has(.gallery){padding:0;width:min(900px,94vw)}
 .desktop #dock .aiming{box-shadow:0 0 16px #64e8ff;border-color:#fff}
 .desktop #keys{display:block;order:3;margin-left:.5em;padding-left:1.2em;border-left:1px solid #aac8e44d;color:#b0c8de;line-height:1.6;font-size:max(11px,.94em)}
 #keys b{color:#fff}
+#watchKeys{display:none}
+.respawning #keys{position:relative;visibility:hidden}
+.respawning #watchKeys{display:block;position:absolute;left:1.2em;top:50%;transform:translateY(-50%);visibility:visible;white-space:nowrap}
 .keyModes{display:inline-grid;vertical-align:top}
 .keyModes>span{grid-area:1/1}
 #keys:not(.casting) .keyModes>span:last-child,#keys.casting .keyModes>span:first-child{visibility:hidden}
@@ -928,7 +931,9 @@ dialog:has(.attributes){width:min(610px,95vw);max-height:96dvh;padding:0;overflo
 #status>div{display:flex;justify-content:center;gap:5px}
 #status button:not([hidden]){display:block;position:static;pointer-events:auto;margin:.35em 0 0;padding:.48em .65em;color:var(--gold);font-size:inherit;background:#122f50ed;border-color:#dbc58eaa}
 #status #spectate{color:#d9f6ff;border-color:#78bfdeaa}
-.desktop #spectate:after{content:"  [← →]";color:var(--pale)}
+#spectate:not([data-mode=manual]):before{content:"";display:inline-block;width:1.35em;height:1.35em;background:url(assets/auto-camera.png) center/contain no-repeat;vertical-align:middle;margin-right:.24em}
+#status #spectate[data-mode=auto]{color:#fff1b8;border-color:#e6c584}
+.desktop #spectate:after{content:"  [`]";color:var(--pale)}
 .desktop #spectate[aria-pressed=true]:after{content:"  [Esc]"}
 #watchInfo{display:none}
 .battle.respawning:not(.desktop) #stick,

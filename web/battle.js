@@ -91,8 +91,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     ${pick.skills.map(([name],i)=>`<div class="slot"><button class="spell s${i}" aria-label="${name}"><span></span>${skillIcon(pick,i)}<small></small><i aria-hidden="true"></i></button>
       <button hidden class="upgrade s${i}" aria-label="Upgrade ${name}">+</button></div>`).join('')}</div>
     <button id="common" style="--icon:url(assets/skills/common-${common}.png)" aria-label="${spell.name}" title="G · ${spell.name}">${spell.name}</button><button id="recovery" aria-label="Recovery" title="H · Recover health and mana for 5s"></button><button id="recall" aria-label="Recall"></button>
-    <div id="keys"><b></b> Move<br><span class="keyModes"><span><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu</span><span><b>Right-click</b> Cancel aim<br><b>X</b> Stop &nbsp; <b>Esc</b> Cancel</span></span><span id="cycleHint"><br><b>L</b> Cycle target</span></div>
-    </div><div id="announcement" role="status" aria-live="polite"></div><div id="status"><span></span><small id="scoreMessage" aria-live="polite" hidden></small><small id="watchInfo"></small><div><button hidden id="deathRecap">Death recap</button><button hidden id="spectate" aria-keyshortcuts="ArrowLeft ArrowRight">Watch ally</button></div></div><div id="buffs"></div>
+    <div id="keys"><b></b> Move<br><span class="keyModes"><span><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu</span><span><b>Right-click</b> Cancel aim<br><b>X</b> Stop &nbsp; <b>Esc</b> Cancel</span></span><span id="cycleHint"><br><b>L</b> Cycle target</span><span id="watchKeys"><b>&#96;</b> Auto view<br><b>7 8 9 0</b> Watch ally<br><b>← →</b> Cycle allies<br><b>K</b> Death recap</span></div>
+    </div><div id="announcement" role="status" aria-live="polite"></div><div id="status"><span></span><small id="scoreMessage" aria-live="polite" hidden></small><small id="watchInfo"></small><div><button hidden id="deathRecap">Death recap</button><button hidden id="spectate" aria-keyshortcuts="&#96;">Auto view</button></div></div><div id="buffs"></div>
     ${loading(g)}`
   let view,raf,paused=true,last=performance.now(),acc=0,mapOwner,joystick,pendingAttack,aimOwner,mouseAim
   const attackPointers=new Map(),held=new Set(),skills=[...root.querySelectorAll('.spell')]
@@ -684,6 +684,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       return
     }
     if(recapOpen())return
+    if(!p.hp&&(e.code==='Backquote'||k==='`')){
+      e.preventDefault()
+      if(!e.repeat&&!$('#spectate').hidden)$('#spectate').click()
+      return
+    }
     if(p.hp&&(e.code==='Backquote'||k==='`'||k==='home')){
       e.preventDefault()
       if(!e.repeat){
@@ -705,7 +710,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       allies.cycle(k==='arrowleft'?-1:1)
       return
     }
-    if(k==='escape'&&g.input.spectator){g.input.spectator=null;return}
+    if(k==='escape'&&g.input.spectator){allies.stop();return}
     if(k==='p'&&!portal.hidden){portal.click();return}
     if(k==='escape'&&!picker.hidden){picker.hidden=true;return}
     if(k==='escape'&&g.portal.channel?.u===p){cancelPortal(g,p);return}
