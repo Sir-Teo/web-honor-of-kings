@@ -10,11 +10,27 @@ async function main(){
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
       p.setDefaultTimeout(8000)
       const press=sel=>hasTouch?p.tap(sel):p.click(sel)
+      await p.route('**/field.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('renderer.render(scene,camera)',
+          'window.world=scene;renderer.render(scene,camera)')
+        await route.fulfill({response,body})
+      })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await press('.roster button:nth-child(7)')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        const bars=await (await fetch('./assets/bars.json')).json()
+        const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage
+        proto.drawImage=function(img,...args){
+          if(img.src?.endsWith('/bars.png')){
+            for(const key of ['Excute_bl_killable','Excute_bl_killunable']){
+              if(bars[key].every((n,i)=>args[i]===n))window.marker=key
+            }
+          }
+          return draw.call(this,img,...args)
+        }
         Match.prototype.tick=function(dt){
           if(!this.time){
             window.game=this;this.time=30;this.bot=()=>{};this.defend=()=>{};this.wave=Infinity
@@ -24,6 +40,7 @@ async function main(){
             Object.assign(monster,{hp:1700,next:100})
             return
           }
+          if(this.player.smiteSpeed>this.time)this.input.move={x:1,y:0}
           tick.call(this,dt)
         }
       })
@@ -80,11 +97,21 @@ async function main(){
         release=()=>p.keyboard.up('g')
       }
       await p.waitForFunction(()=>document.querySelector('#common').textContent==='275')
+      await p.waitForFunction(()=>window.marker==='Excute_bl_killunable')
+      await p.evaluate(()=>{game.heroes[5].hp=250})
+      await p.waitForFunction(()=>window.marker==='Excute_bl_killable')
+      await p.evaluate(()=>{
+        const enemy=game.heroes[5]
+        enemy.shield=100
+        enemy.shieldUntil=game.time+10
+      })
+      await p.waitForFunction(()=>window.marker==='Excute_bl_killunable')
       await release()
       await p.waitForFunction(()=>game.heroes[5].smiteSlow>game.time&&game.player.smiteSpeed>game.time)
       assert.equal(await p.evaluate(()=>game.camps[1].hp),3000)
       await p.waitForSelector('#buffs .smiteSpeed')
       assert.match(await p.textContent('#buffs .smiteSpeed'),/\+30% speed/)
+      await p.waitForFunction(()=>world.getObjectByName('raylang_guanyu_m22')?.visible)
       await press('#score')
       await press('.board .you .identity')
       await press('.heroReport nav button:nth-child(3)')

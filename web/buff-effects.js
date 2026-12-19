@@ -30,7 +30,7 @@ export async function buffEffects(scene,game,camera){
           arc.scale.setScalar(2.4)
           arc.rotation.y=i*Math.PI/2+(reduced?0:age*3)
         }
-      }else if(u.common==='sprint'&&u.moving&&!reduced){
+      }else if((u.common==='sprint'||u.common==='smite')&&u.moving&&!reduced){
         const tint=sample(data.run,age)
         for(const [i,{position,scale}] of data.trails.entries()){
           const trail=trails.take(.38*alpha*tint[i*4+3])

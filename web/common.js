@@ -5,7 +5,7 @@ import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
 export const commonSkills={
   flash:{reach:5,audio:true,name:'Flash',cd:120,description:'Blink a short distance. Drag to aim, or tap to go forward.'},
-  smite:{radius:7,audio:true,name:'Smite',cd:30,description:'Deal 1,500–2,200 true damage to a nearby monster or minion and stun non-bosses for 1s. Hunting Knife upgrades it to Smite Aura, which can also steal speed from heroes.'},
+  smite:{timer:'smiteSpeed',duration:2,radius:7,audio:true,name:'Smite',cd:30,description:'Deal 1,500–2,200 true damage to a nearby monster or minion and stun non-bosses for 1s. Hunting Knife upgrades it to Smite Aura, which can also steal speed from heroes.'},
   heal:{radius:9,audio:true,name:'Heal',cd:120,description:'Restore 15% max health to yourself and nearby allied heroes. Gain 15% movement speed for 2 seconds.'},
   execute:{audio:true,name:'Execute',cd:60,radius:5,description:'Deal 16% of nearby enemy heroes’ missing HP as true damage. A kill cuts the cooldown to 6s.'},
   sprint:{timer:'sprintUntil',duration:10,audio:true,name:'Sprint',cd:90,radius:2,description:'Clear slows. Gain 30% speed for 10s and halve new slows. Gain another 20% speed out of combat.'},

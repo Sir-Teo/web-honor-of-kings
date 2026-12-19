@@ -91,7 +91,7 @@ export async function healthBars(game,reduced){
     ctx.textAlign='center';ctx.fillStyle='white';ctx.font='bold 10px HoK'
     ctx.fillText(label,x+12,y-13)
   }
-  function drawHealth(ctx,u,x,y,width,selection){
+  function drawHealth(ctx,u,x,y,width,selection,smiteAim){
     const t=game.time,player=game.player
     const marked=u.dagger?.until>t&&(u.dagger.owner===player||u===player)
     const timer=(left,top,w)=>bar(ctx,u.dagger.triggered?'Battle_whiteHp':'Battle_YellowShieldHp',left,top,w*(u.dagger.until-t)/3,2)
@@ -161,8 +161,11 @@ export async function healthBars(game,reduced){
     }
     for(let mark=1000;mark<total;mark+=1000)
       bar(ctx,'Battle_Hpline',Math.round(mark/total*186*k),0,1,16*k)
-    const marker=executeMarker(game,u)
-    if(marker){
+    // Smite Aura has a single recipient. Show its breakpoint only on that
+    // health bar and leave magic-only shields out of true damage absorption.
+    const marker=smiteAim?.target===u?
+      {limit:smiteAim.damage-shieldTotal(u,t),lethal:smiteAim.lethal}:executeMarker(game,u)
+    if(marker&&marker.limit>0&&marker.limit<total){
       const w=Math.max(6,8*k)
       bar(ctx,marker.lethal?'Excute_bl_killable':'Excute_bl_killunable',
         Math.round(marker.limit/total*186*k-w/2),-k,w,18*k)

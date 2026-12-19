@@ -1019,6 +1019,8 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     }
     // Draw the radial guide beneath units and labels in crowded fights.
     const aim=game.input.preview
+    const smiteAim=aim&&!game.input.cancel&&!game.input.castError&&player.common==='smite'&&
+      game.input.shape===shape(player.hero,3,'smite')?smitePreview(game,player,game.input.autoAim?null:aim):null
     if(aim&&!game.input.cancel&&game.input.shape===burst){
       ctx.save()
       ctx.globalAlpha=.65
@@ -1201,7 +1203,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
     root.classList.toggle('crowded',crowded)
     root.classList.toggle('leaping',!!player.halberd||!!player.dianMotion&&player.action==='Spell3'||player.beam>t&&h<420)
     for(const b of sorted){
-      drawHealth(ctx,b.u,b.x,b.y,b.width,b.selection)
+      drawHealth(ctx,b.u,b.x,b.y,b.width,b.selection,smiteAim)
       if(b.u.captivated>t&&hearts[2]?.naturalWidth){
         const size=Math.max(19,b.width*.26)
         const right=Math.max(size*1.5,Math.min(w,b.x+b.width/2))
@@ -1543,10 +1545,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       if(player.common==='heal'&&spec===shape(player.hero,3,'heal')){
         for(const ally of healTargets(game,player))ring(...screen(ally),1.6*s,'#8effac',2)
       }
-      if(player.common==='smite'&&spec===shape(player.hero,3,'smite')){
-        const preview=smitePreview(game,player,game.input.autoAim?null:aim)
-        if(preview)ring(...screen(preview.target),1.85*s,preview.lethal?'#ff6344':'#ffda72',3)
-      }
+      if(smiteAim)ring(...screen(smiteAim.target),1.85*s,smiteAim.lethal?'#ff6344':'#ffda72',3)
       const path=game.input.dashPath
       if(path){
         const length=Math.hypot(path.end.x-player.x,path.end.y-player.y)

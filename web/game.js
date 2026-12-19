@@ -921,8 +921,8 @@ export class Match{
         this.effect('smite',target,target,'#fff199',51/60,2)
         this.hurt(u,target,smiteDamage(u,target),false,true,false,u.jungle?'Smite Aura':'Smite')
         if(target.hero){
-          u.smiteSpeed=t+2
-          if(alive(target)&&!(target.indomitable>t))target.smiteSlow=t+2*controlDuration(target,t)
+          u.smiteSpeed=t+skill.duration
+          if(alive(target)&&!(target.indomitable>t))target.smiteSlow=t+skill.duration*controlDuration(target,t)
         }else if(alive(target)&&!target.boss)disable(this,u,target,t+1)
         break
       }
