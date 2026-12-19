@@ -11,10 +11,10 @@ def size_keys(curve, base):
     return [[f.time, f.value*scale, f.inSlope*scale, f.outSlope*scale] for f in frames]
 
 
-def particle_layer(p):
-    init, size = p.InitialModule, p.SizeModule
-    assert not init.startColor.minMaxState and not init.startLifetime.minMaxState
-    assert size.enabled and p.ColorModule.enabled and p.ColorModule.gradient.minMaxState == 1
+def gradient_keys(p):
+    init = p.InitialModule
+    assert not init.startColor.minMaxState
+    assert p.ColorModule.enabled and p.ColorModule.gradient.minMaxState == 1
     gradient = p.ColorModule.gradient.maxGradient
     assert gradient.m_Mode==0
     def keys(channel, count, channels):
@@ -25,9 +25,14 @@ def particle_layer(p):
             start = init.startColor.maxColor
             rows.append([time, *(getattr(start,c)*getattr(color,c) for c in channels)])
         return rows
-    layer = dict(life=round(init.startLifetime.scalar,4),
-                 color=keys('c',gradient.m_NumColorKeys,'rgb'),
-                 opacity=keys('a',gradient.m_NumAlphaKeys,'a'),
+    return dict(color=keys('c',gradient.m_NumColorKeys,'rgb'),
+                opacity=keys('a',gradient.m_NumAlphaKeys,'a'))
+
+
+def particle_layer(p):
+    init, size = p.InitialModule, p.SizeModule
+    assert size.enabled and not init.startLifetime.minMaxState
+    layer = dict(life=round(init.startLifetime.scalar,4), **gradient_keys(p),
                  width=size_keys(size.curve,init.startSize.scalar))
     if size.separateAxes:
         layer['length']=size_keys(size.y,init.startSizeY.scalar)

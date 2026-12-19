@@ -14799,5 +14799,39 @@
     "key": "656f0f4317c9f49a",
     "sha256": "27244007f3638e9c4ff1d135f1fc11de5ab63673e4cdd286c82df722b1c25b1d",
     "match": "visual"
+  },
+  "tower-hit/lod3": {
+    "key": "6ea055cfbc37425b",
+    "sha256": "9401c4e2a96fe113ed5098101ec2379ed8dab6b4574a1233214ce31b100285e8"
+  },
+  "tower-hit-glow/material": {
+    "key": "26fcf3fcf4f3c1c1",
+    "sha256": "12299004a6dda31f890375009f32d0e3508e747e91b84f71f43f9a6de8997f59"
+  },
+  "tower-hit-glow/texture": {
+    "key": "5f3931db2d11eb77",
+    "sha256": "68b1be487da5eba935d67c7639c5fbbfa6ff2bf71c179079624bc98dad1b5d02"
+  },
+  "tower-hit-glow.png": {
+    "key": "13cdbe66e15721f0",
+    "sha256": "1c090f007e2452a6b0dc322cee44498e81a868e4ae2d6dac63f5daababe9a6d7",
+    "match": "visual"
+  },
+  "tower-hit-lightning/material": {
+    "key": "ce63a768dcf7d551",
+    "sha256": "4c51e46f121fbeef915cc8a4364fea4ee49dfb86441f9e6d9a28b02e5edef289"
+  },
+  "tower-hit-lightning/texture": {
+    "key": "1bb1411fa968f2a0",
+    "sha256": "68951f01307c7f622d4d7f9956415066c1f6da9e02d48ed7904c5bb05fe81ef3"
+  },
+  "tower-hit-lightning.png": {
+    "key": "d2849fcc4099eacd",
+    "sha256": "18d3a7fb07b95e72db25006ddf5d54a856a9593495dba8c9a5efc497b82965e2",
+    "match": "visual"
+  },
+  "tower-hit/lod4": {
+    "key": "d1ecd4bf23de10a8",
+    "sha256": "f00db4aa89834c13b3ab8d59ccfdd431e28987c33c0383258181847a6dc9b548"
   }
 }
