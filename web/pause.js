@@ -10,7 +10,7 @@ import {propose,waitToVote} from './surrender.js'
 import {xpNeeded,maxLevel} from './skill-order.js'
 import {guardSpeed} from './fountain.js'
 import {wingSpeed} from './garuda.js'
-import {enhancedHeal,enhancedDamage} from './devara.js'
+import {enhancedHeal,enhancedDamage,punchInterval} from './devara.js'
 import {skillSummary} from './skill-details.js'
 import {rageAttack,chargeRange} from './dian-wei.js'
 import {sanctuaryStatus} from './sanctuary.js'
@@ -25,12 +25,20 @@ import {timeReduction,timeSpeed} from './sun-bin.js'
 import {arcana,summary} from './arcana.js'
 import {roamCooldown,pickupLimit} from './roaming.js'
 import {yuTier} from './consort-yu.js'
-import {yuSpeed} from './traits.js'
+import {attackInterval,attackRate,attackMultiplier} from './attack-speed.js'
+import {spearCount} from './ying.js'
+import {vanguardHeal,vanguardWait,vanguardBoosted} from './arthur.js'
+import {recoveryRate} from './kits.js'
 import {art,skillIcon} from './heroes.js'
 import {passives,passiveIcon} from './passives.js'
 import {equippedSpell,smiteDamage} from './common.js'
 import {recallDuration,recoveryCooldown} from './game.js'
 import {time,wealth} from './match-ui.js'
+
+function vanguardStatus(p,t){
+  const hp=Math.round(vanguardHeal(p,t)*recoveryRate(p,t))
+  return hp+' HP'+(vanguardBoosted(p,t)?' (2×)':'')+' · '+vanguardWait(p,t).toFixed(1)+'s'
+}
 
 function skillList(g,desktop){
   const p=g.player,h=p.hero,spell=equippedSpell(p)
@@ -44,6 +52,7 @@ function skillList(g,desktop){
     return row(skillIcon(h,i),desktop?matchKeys(g.settings).skills[i]:['I','II','III'][i],title,skillSummary(g,i),text)
   })
   let passive='Passive'
+  if(h.id===166&&p.hp)passive+=' · '+vanguardStatus(p,g.time)
   if(h.id===109)passive+=' · −'+reductionPerStack(p)+' magic defense per stack'
   if(h.id===152)passive+=' · '+Math.ceil(iceCapacity(p))+' shield · '+Math.round(iceBurstPower(p))+' burst damage'
   return [
@@ -64,6 +73,13 @@ function stats(g){
   if(p.maxMana)list.push(['Mana',Math.floor(p.mana)+' / '+p.maxMana])
   const display=n=>Number(n.toFixed(1))
   list.push(['Physical attack',display(basePower(p,g.time))],['Magic attack',display(p.magic||0)])
+  const rate=attackRate(p,g.time),interval=attackInterval(rate),multiplier=attackMultiplier(p,g.time)
+  const spear=p.hero.id===538&&spearCount(p,g.time)
+  list.push(['Move speed',Math.round(g.walkSpeed(p)*50)],['Attack speed bonus',display(100*(rate-1))+'%'],
+    [spear?'Spear Will interval':p.hero.id===537?'Ranged interval':'Attack interval',interval.toFixed(2)+'s'])
+  if(p.hero.id===537)list.push(['Melee interval',punchInterval(interval).toFixed(2)+'s'])
+  if(multiplier<1)list.push(['Attack speed reduction',display(100*(1-multiplier))+'%'])
+  if(p.hero.id===166&&p.hp)list.push(['Holy Vanguard',vanguardStatus(p,g.time)])
   for(const magic of [false,true]){
     const type=magic?'Magic':'Physical'
     const flat=flatPierce(p,g.time,magic),percent=percentPierce(p,g.time,magic)
@@ -92,8 +108,7 @@ function stats(g){
   }
   if(p.hero.id===174){
     const tier=yuTier(p,g.time)
-    list.push(['Attack speed bonus',+(100*yuSpeed(p,g.time)).toFixed(1)+'%'],
-      ['Oak Bolt charge',+(1/(1+.2*tier)).toFixed(2)+'s'],['Vaulting Shot bolts',tier+1])
+    list.push(['Oak Bolt charge',+(1/(1+.2*tier)).toFixed(2)+'s'],['Vaulting Shot bolts',tier+1])
   }
   if(p.hero.id===118)list.push(['Time Flux cooldown reduction',+(100*timeReduction(p)).toFixed(1)+'%'])
   const boost=guardSpeed(p,g.time)

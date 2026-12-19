@@ -23,10 +23,11 @@ export function excaliburTarget(g,u,aim){
 }
 
 export const vanguardBoosted=(u,t)=>u.stun>t||slowed(u,t)
+export const vanguardWait=(u,t)=>Math.max(0,(u.vanguardAt??2)-t)
 export const vanguardHeal=(u,t)=>(100+Math.round(100*(u.level-1)/14)+.025*(u.bonus?.health||0))*(vanguardBoosted(u,t)?2:1)
 
 export function holyVanguard(g,u){
-  if(g.time<(u.vanguardAt??2))return
+  if(vanguardWait(u,g.time))return
   u.vanguardAt=(u.vanguardAt??2)+2
   if(u.vanguardAt<=g.time)u.vanguardAt=g.time+2
   restore(g,u,vanguardHeal(u,g.time))

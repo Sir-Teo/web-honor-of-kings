@@ -4,6 +4,7 @@ import {shadowRemaining} from './gao.js'
 import {gankPing} from './signals.js'
 import {skillTip} from './skill-tip.js'
 import {guardSpeed} from './fountain.js'
+import {vanguardBoosted,vanguardWait} from './arthur.js'
 import {practicePanel,updatePracticeDps} from './practice-ui.js'
 import {matchWakeLock} from './display.js'
 import {recastFraction} from './recast.js'
@@ -1286,6 +1287,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(p.arena?.until>g.time){
       const defense=arenaDefense(p,g.time)
       $('#buffs').insertAdjacentHTML('beforeend',`<span>${defense?'Defenses +'+defense:'Outside ring'} · ${Math.ceil(p.arena.until-g.time)}s</span>`)
+    }
+    if(pick.id===166&&p.hp>0&&p.hp<p.max&&vanguardBoosted(p,g.time)){
+      const wait=vanguardWait(p,g.time).toFixed(1)
+      $('#buffs').insertAdjacentHTML('beforeend',`<span class="effectStatus heal"><img src="assets/skills/166-passive.png" alt="Holy Vanguard">2× Heal · ${wait}s</span>`)
     }
     if(pick.id===152){
       const count=(p.hits||0)%3,ready=count===2

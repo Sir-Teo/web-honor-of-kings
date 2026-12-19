@@ -1,4 +1,4 @@
-import {attackRate,unitAttackInterval} from './attack-speed.js'
+import {attackRate,attackInterval,unitAttackInterval} from './attack-speed.js'
 import {respawnDelay} from './respawn.js'
 import {spawnSlot,insideFountain,springGuard,defendFountain,guardDuration,guardSpeed} from './fountain.js'
 import {beginPractice,practiceSpawn,refreshPractice,recordPracticeHit} from './practice.js'
@@ -804,7 +804,7 @@ export class Match{
     u.face=dir(u,v);endRecall(u)
     if(u.hero?.id===153)this.reveal(u)
     const rate=u.hero?attackRate(u,t):null
-    u.next=t+(u.hero?.76/rate:unitAttackInterval(u,t))
+    u.next=t+(u.hero ? attackInterval(rate) : unitAttackInterval(u,t))
     u.action='Atk1';u.busy=u.hero?Math.min(t+.5,u.next):t+.5
     if(u.buff||u.skin){
       u.swing=u.attackAt!=null&&t-u.attackAt<3?u.swing+1:0

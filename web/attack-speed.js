@@ -11,6 +11,7 @@ export const chaseBonus=u=>.15+.15*(u.level-1)/14
 // Cold Steel and Frost Shock share the stronger penalty. Chill fades
 // independently. Sample both at windup so neither can retime a flying shot.
 export const attackMultiplier=(u,t)=>(1-attackSlow(u,t))*(1-frostPenalty(u,t))
+export const attackInterval=rate=>.76/rate
 
 function bonus(u,t){
   return ((u.baseSpeed||0)+(u.bonus?.speed||0)+(u.auraSpeed||0))/100+

@@ -8,6 +8,7 @@ import {open,travel} from './nav.js'
 import {destination} from './lu-bu.js'
 
 export const legacyDamage=(rank,magic)=>100+50*rank+.22*magic
+export const punchInterval=interval=>interval*.7
 
 const unit=e=>e.kind!=='tower'&&e.kind!=='base'
 const resolve=(u,n)=>u.resolve=Math.min(6,(u.resolve||0)+n)
@@ -32,7 +33,7 @@ export function thunderAttack(g,u,v,power){
   g.cue(u,thunderSound(pair,legacy))
   u.action=thunderClips[pair+(u.lastThunder===pair?4:0)]
   u.lastThunder=u.lastThunder===pair?null:pair
-  if(melee){u.next=t+(u.next-t)*.7;u.busy=Math.min(u.busy,u.next)}
+  if(melee){u.next=t+punchInterval(u.next-t);u.busy=Math.min(u.busy,u.next)}
   const hand=thunderHands[+legacy][thunderClips.indexOf(u.action)]
   u.thunderWindup={v,roll:u.weaponRoll,life:v.life,melee,enhanced,legacy,power,hand,
     at:t+(u.busy-t)*hand[0]/hand[1],action:u.action}
