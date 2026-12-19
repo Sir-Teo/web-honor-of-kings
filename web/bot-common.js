@@ -1,4 +1,4 @@
-import {canUseCommon,commonSkills,disruptTarget,executeMarker,flashLanding,healTargets} from './common.js'
+import {canUseCommon,commonSkills,disruptTarget,executeMarker,flashLanding,healTargets,smitePreview,smiteThreshold} from './common.js'
 import {dist,shieldTotal} from './kits.js'
 import {inSight} from './vision.js'
 
@@ -95,6 +95,26 @@ export function combatSpell(g,u){
     case 'sprint':
       return (u.retreat||u.hp<u.max*.25||u.slow>t||
         enemies.some(v=>v.hp<v.max*.4&&dist(u,v)>u.range&&dist(u,v)<=u.range+5))&&g.useCommon(u)
+  }
+  return false
+}
+
+// A camp order can be cleared by a teammate's call. Check public objectives
+// independently and reserve the spell when a nearby fight is underway.
+export function secureObjective(g,u){
+  if(u.recall||!canUseCommon(g,u))return false
+  const range=commonSkills.smite.radius
+  let reserve=false
+  for(const b of [...g.bosses,g.sprite,g.falcon]){
+    if(!b.hp||dist(u,b)>14||g.concealed(b,u.team))continue
+    if(dist(u,b)<=range&&b.hp<=smiteThreshold(u,b,g.time)&&g.useCommon(u,{smiteUnit:b}))return true
+    if(b.aggro||b.hp<b.max||u.camp===b||g.call?.objective===b&&g.call.until>g.time&&u.team===g.player.team)reserve=true
+  }
+  if(reserve||!u.jungle)return false
+  for(const enemy of g.heroes){
+    if(enemy.team===u.team||!enemy.hp||dist(u,enemy)>range)continue
+    const aim={smiteUnit:enemy}
+    if(smitePreview(g,u,aim)?.lethal)return g.useCommon(u,aim)
   }
   return false
 }

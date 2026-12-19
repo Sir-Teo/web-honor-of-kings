@@ -4,7 +4,7 @@ import {recoverSwing} from './attack-motion.js'
 import {controlLock} from './control.js'
 import {acoustics,contact,skillContact} from './impact-audio.js'
 import {recordLoss} from './health-loss.js'
-import {escapeFlash,rescueTeam,combatSpell,purifyBot} from './bot-common.js'
+import {secureObjective,escapeFlash,rescueTeam,combatSpell,purifyBot} from './bot-common.js'
 import {primedAttack,rotation,inPosition,jungleThreat,observeMovement,leadAim,evadeSpell,evadeProjectile} from './bot-combat.js'
 import {breakStealth,traceTick,tempestBonus,damageTaken,gearHit} from './item-effects.js'
 import {defensiveActiveTick} from './defensive-actives.js'
@@ -1287,14 +1287,7 @@ export class Match{
         autoBuy(u)
         u.nextShop=t+.5
       }
-      // A nearby jungler can secure a contested pit between team orders.
-      if(u.common==='smite'&&!u.recall&&canUseCommon(this,u)){
-        for(const b of this.bosses){
-          const distance=dist(u,b)
-          if(b.hp&&distance<=commonSkills.smite.radius&&b.hp<=smiteThreshold(u,b,t)&&
-            !this.concealed(b,u.team)&&this.useCommon(u,{...dir(u,b),distance}))return
-        }
-      }
+      if(u.common==='smite'&&secureObjective(this,u))return
       if(u.common==='heal')rescueTeam(this,u,home(u.team))
       if(u.common==='flash'&&escapeFlash(this,u,home(u.team)))return
       if(!['smite','heal','flash','cleanse'].includes(u.common)&&combatSpell(this,u))return
@@ -1346,8 +1339,7 @@ export class Match{
     }
     const hunt=u.camp
     if(hunt&&!hunt.boss&&u.common==='smite'&&hunt.hp<=smiteThreshold(u,hunt,t)){
-      const aim={...dir(u,hunt),distance:dist(u,hunt)}
-      if(aim.distance<=commonSkills.smite.radius&&this.useCommon(u,aim))return
+      if(dist(u,hunt)<=commonSkills.smite.radius&&this.useCommon(u,{smiteUnit:hunt}))return
     }
     let holding=false
     // Hold the outer tower until the first wave catches up. Still defend close dives.

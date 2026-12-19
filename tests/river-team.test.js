@@ -196,3 +196,43 @@ test('boss calls include nearby Smite and expire when the pit changes phase',()=
   b.life++
   assert.equal(activeCall(g,a),null)
 })
+
+test('a teammate with Smite answers lane calls and secures the creature through an overlapping enemy',()=>{
+  for(const key of ['falcon','sprite']){
+    const {g,j,e,a,c}=setup(),unit=g[key]
+    Object.assign(unit,{hp:1200})
+    Object.assign(j,{x:unit.x+12,y:unit.y,camp:null})
+    Object.assign(a,{x:unit.x+5,y:unit.y})
+    Object.assign(c,{x:unit.x+6,y:unit.y})
+    Object.assign(e,unit.spawn,{hp:100})
+    assert.ok(sendSignal(g,'auto',unit))
+    assert.ok(activeCall(g,j))
+    j.x=unit.x+6
+    g.bot(j,.03)
+    assert.equal(unit.hp,0)
+    assert.equal(e.hp,100)
+    assert.ok(j.commonReady>g.time)
+    assert.equal(g.objectives.at(-1).by,j.hero.name)
+  }
+})
+
+test('a jungler saves Smite for a contested boss then finishes an exposed hero when safe',async()=>{
+  const {g,j,e,b}=setup()
+  const {secureObjective}=await import('../web/bot-common.js')
+  const {purchase,indexOf}=await import('../web/equipment.js')
+  j.gold=1000
+  assert.ok(purchase(j,indexOf(1511)))
+  Object.assign(e,{x:j.x+1,y:j.y,hp:50,revealed:g.time+5})
+  b.hp=b.max-1
+  assert.equal(secureObjective(g,j),false)
+  b.hp=0
+  e.shield=1000
+  assert.equal(secureObjective(g,j),false)
+  e.shield=0
+  e.revealed=0;e.hiddenUntil=g.time+1
+  assert.equal(secureObjective(g,j),false)
+  e.hiddenUntil=0
+  assert.ok(secureObjective(g,j))
+  assert.equal(e.hp,0)
+  assert.equal(j.kills,1)
+})

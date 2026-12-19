@@ -88,7 +88,7 @@ export function sendSignal(g,type,point){
   const allies=g.heroes.filter(u=>u!==g.player&&u!==heroTarget&&u.team===g.player.team&&u.hp&&!u.recall&&
     dist(u,call)<=(fallback?16:34))
   // Let a nearby Smite carrier help secure the pit, even with two laners closer.
-  const cost=u=>dist(u,call)-(objective?.boss&&u.common==='smite'&&u.commonReady<=call.until?10:0)
+  const cost=u=>dist(u,call)-((objective?.boss||objective?.sideObjective)&&u.common==='smite'&&u.commonReady<=call.until?10:0)
   allies.sort((a,b)=>cost(a)-cost(b))
   call.responders=new Map(allies.slice(0,fallback?4:2).map(u=>[u,u.life]))
   if(objective?.kind==='tower'&&objective.team===g.player.team&&allies.length<2&&g.portal.open){
