@@ -32,7 +32,7 @@ async function run(){
       const banner=p.locator('.aceNotice')
       assert.equal(await banner.locator('img').count(),5)
       assert.match(await banner.innerText(),team?/Enemy team down/:/Allied team down/)
-      assert.equal(await banner.locator('time').textContent(),'6s')
+      assert.equal(await banner.locator('time').textContent(),'20s')
       assert.ok(await banner.evaluate(el=>{
         const a=el.getBoundingClientRect(),b=el.querySelector('small').getBoundingClientRect()
         const controls=['#score','#status','#mini','#quick','#pause','#allies']
@@ -43,7 +43,7 @@ async function run(){
       }),width+' overlapping Ace')
       if(process.env.CAPTURE)await p.screenshot({path:'.work/ace'+width+'.jpg'})
       await p.evaluate(()=>{window.notice=document.querySelector('.aceNotice');game.time++})
-      await p.waitForFunction(()=>notice.querySelector('time').textContent==='5s')
+      await p.waitForFunction(()=>notice.querySelector('time').textContent==='19s')
       assert.ok(await p.evaluate(()=>notice.isConnected))
       await p.evaluate(()=>game.time+=1.2)
       await p.waitForSelector('#announcement:empty',{state:'attached'})

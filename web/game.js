@@ -1,3 +1,4 @@
+import {respawnDelay} from './respawn.js'
 import {spawnSlot,insideFountain,springGuard,defendFountain,guardDuration,guardSpeed} from './fountain.js'
 import {beginPractice,practiceSpawn,refreshPractice,recordPracticeHit} from './practice.js'
 import {defenseMultiplier} from './mitigation.js'
@@ -768,7 +769,8 @@ export class Match{
         return dealt
       }
       if(v.summonUntil)deployNearest(this,v)
-      v.spirit=0;v.deaths++;v.deadUntil=this.time+6+v.level
+      v.spirit=0;v.deaths++
+      v.deadUntil=t+(this.practice?6+v.level:respawnDelay(t))
       const {killer,contributors,payouts}=awardDefeat(this,v,u)
       if(killer?.dome&&killer.skyUntil>t)killer.skyUntil=t+3
       if(killer||!u.buff)this.score[killer?.team??u.team]++
@@ -1624,7 +1626,7 @@ export class Match{
         }
         if(u.points&&(u!==this.player||this.settings.auto!==false&&t>=u.autoAt))this.autoUpgrade(u)
         if(u.portalRotation)returnToLane(this,u)
-        if(!alive(u)&&t>=u.deadUntil)this.respawn(u)
+        if(!alive(u)&&t+1e-8>=u.deadUntil)this.respawn(u)
         if(!alive(u))continue
         if(u.skyLanding)finishDome(u,t)
         if(u.traceUntil)traceTick(this,u,dt)
