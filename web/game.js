@@ -997,7 +997,11 @@ export class Match{
     if(u.lightningDash||u.dianMotion||u.tempestDash||u.strike||u.mechJump||u.quake||u.hammerDash||u.hurricane&&i!==0)return false
     if(u.rising>t||u.fan&&!i||u.halberd||u.oak||u.vault||u.tremor&&i!==0)return false
     if(id===538&&u.star?.returnAt>t&&i!==2)return false
-    if(id===110&&i===2&&u.volley)return scatter(this,u)
+    if(id===110&&i===2&&u.volley){
+      const released=scatter(this,u)
+      if(released&&u===this.player)this.onVoice?.('burst')
+      return released
+    }
     const bonusCast=this.canRecast(u,i)
     if(u.cd[i]>t&&!bonusCast)return false
     if(portrait&&(u!==this.player||!this.portraitVisible(portrait)))return false
@@ -1145,6 +1149,10 @@ export class Match{
         castYu(this,u,i,{target,v,hit})
         break
     }
+    if(u===this.player&&u.hp&&!(id===538&&bonusCast)){
+      const legacy=id===537&&u.legacyUntil>t&&i<2
+      this.onVoice?.((legacy?'legacy-':'')+'qer'[i])
+    }
     return true
   }
   walk(u,v,dt){
@@ -1173,6 +1181,10 @@ export class Match{
     const activeSpeed=tempestBonus(u,t)+(u.traceUntil>t?.3:0)+(u.dome&&u.skyUntil>t?.3:0)+(u.daybreakUntil>t?(u.sunpool?.4:.2):0)
     const movement=(sprint?(1+slow)/2:slow)*(u.slow>t?1:u.breeze>t?1.25:1)
     walkGround(u,v,dt*(u.speed+(timeSpeed(u,t)+wingSpeed(u,t)+windSpeed(u,t))/50)*speed*(1+activeSpeed+fearless(u,t)+curtainSpeed(u,t)+masterSpeed(u,t)+moonSpeed(u,t)+(u.manaShieldUntil>t?.3:0))*movement*(u.rush>t?1+.2*(u.rush-t):1)*hymnSpeed(u,t)*(u.healSpeed>t?1.15:1))
+    if(u===this.player&&u.moving&&!this.firstMove){
+      this.firstMove=true
+      this.onVoice?.('firstmove')
+    }
   }
   golem(u,dt){
     const t=this.time
@@ -1478,7 +1490,7 @@ export class Match{
         if(!alive(u)&&t>=u.deadUntil){
           if(u.sanctuary)finishSanctuary(u,t)
           else Object.assign(u,u.spawn,{hp:u.max,mana:u.maxMana,defeat:null,step:u.team?7:1,retreat:false})
-          if(u===this.player)this.cue(u,'revive')
+          if(u===this.player){this.cue(u,'revive');this.onVoice?.('revive')}
         }
         if(!alive(u))continue
         if(u.skyLanding)finishDome(u,t)

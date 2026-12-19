@@ -1,3 +1,4 @@
+import {speaker} from './voices.js'
 import {previewRecast,weaponDuration} from './weapon-stage.js'
 import {beamSegment} from './ranged-stage.js'
 import {stageEffects,stageFraming} from './stage-effects.js'
@@ -359,6 +360,7 @@ function draft(library=false){
     const h=heroes[i]
     stopSounds()
     sound([105,142,169].includes(h.id)?h.id+'-select':'select')
+    speaker(h.id,settings)('select')
     select(h)
   })
   select(pick)

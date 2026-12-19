@@ -90,6 +90,7 @@ export function portalTick(g){
   if(!open(v.x,v.y))return
   p.owner=null;p.ready=t+30
   u.x=v.x;u.y=v.y;u.route=null
+  if(u===g.player)g.onVoice?.('tp')
   g.effect('ring',v,v,'#a9efff',.7,3)
   g.notice(u.hero.name+' teleported')
   if(u!==g.player){

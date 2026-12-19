@@ -55,6 +55,7 @@ export async function sound(key,volume=.35,signal,offset=0,sync=false){
       playing.delete(node);node.disconnect();gain.disconnect()
     }
     node.start(0,offset)
+    return node
   }catch{
     buffers.delete(key)
   }

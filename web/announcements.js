@@ -31,6 +31,11 @@ export function recordDefeat(g,killer,v,source,contributors,payouts){
     event.tier=first||killer.chainKills>=4||killer.streak>=6?3:multi||spree||shutdown?2:1
   }
   g.combatLog.push(event)
+  if(v===g.player)g.onVoice?.('death')
+  else if(killer===g.player&&killer.hp){
+    const line=event.title==='First Blood'?'first':killer.chainKills>1?'kill'+killer.chainKills:'kill'
+    g.onVoice?.(line)
+  }else if(g.player.hp&&contributors.includes(g.player))g.onVoice?.('assist')
 }
 
 function portrait(h){

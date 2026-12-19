@@ -21,7 +21,8 @@ export const matchFields=`
       </select></label>
       <label>Drag past wheel to cancel<input type="checkbox" name="edgeCancel"></label>
       <label>Follow skill aim<input type="checkbox" name="followSkills"></label>
-      <label>Sound effects<input type="checkbox" name="sound"></label>
+      <label>Game audio<input type="checkbox" name="sound"></label>
+      <label>Hero voices<input type="checkbox" name="voices"></label>
       <label>Damage numbers<input type="checkbox" name="numbers"></label>
       <label>Auto-upgrade skills<input type="checkbox" name="auto"></label>
 `

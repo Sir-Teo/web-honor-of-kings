@@ -1,3 +1,4 @@
+import {speaker} from './voices.js'
 import {windSpeed} from './boots.js'
 import {precisionControl} from './precision.js'
 import {voteDuration} from './surrender.js'
@@ -128,6 +129,8 @@ export async function start(root,dialog,pick,leave,common,pool,home){
   }
   if(signal.aborted){view.dispose();return}
   $('.loading').remove();paused=false;last=performance.now()
+  g.onVoice=speaker(pick.id,settings)
+  g.onVoice('start')
   const wheel=$('#skillWheel'),cancel=$('#cancelCast'),hint=$('#castHint')
   const overlay=$('#overlay')
   const precision=precisionControl(g,view,$('#attack'),wheel)
