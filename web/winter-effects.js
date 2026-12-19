@@ -1,37 +1,7 @@
+import {effectPool} from './effect-pool.js'
 import * as T from './lib/three.module.min.js'
 import {inSight} from './vision.js'
 import {winterInterval,winterPulses} from './zhaojun.js'
-
-function pool(scene,data,map,bolt){
-  const geometry=new T.BufferGeometry()
-  geometry.setAttribute('position',new T.Float32BufferAttribute(data.position,3))
-  geometry.setAttribute('uv',new T.Float32BufferAttribute(data.uv,2))
-  geometry.setIndex(data.index)
-  map.colorSpace=T.SRGBColorSpace
-  const material=new T.MeshBasicMaterial({
-    map,side:T.DoubleSide,transparent:true,depthWrite:false,
-    blending:bolt?T.AdditiveBlending:T.NormalBlending,opacity:bolt?1:.82
-  })
-  const meshes=[]
-  let used=0
-  return {
-    take(){
-      if(used===meshes.length){
-        const mesh=new T.Mesh(geometry,material)
-        mesh.name=data.name
-        scene.add(mesh)
-        meshes.push(mesh)
-      }
-      const mesh=meshes[used++]
-      mesh.visible=true
-      return mesh
-    },
-    finish(){
-      for(let i=used;i<meshes.length;i++)meshes[i].visible=false
-      used=0
-    }
-  }
-}
 
 // The APK icicle points down its local Y axis. Its tip contacts the target
 // at each damage pulse, then the shard sinks into the ground.
@@ -50,7 +20,8 @@ export async function winterEffects(scene,game){
     fetch('assets/winter.json').then(r=>r.json()),
     loader.loadAsync('assets/winter-bolt.png'),loader.loadAsync('assets/winter-ice.png')
   ])
-  const bolts=pool(scene,data.bolt,boltMap,true),ice=pool(scene,data.ice,iceMap,false)
+  const bolts=effectPool(scene,data.bolt,boltMap,{blending:T.AdditiveBlending})
+  const ice=effectPool(scene,data.ice,iceMap,{opacity:.82})
   const forward=new T.Vector3(-1,0,0),direction=new T.Vector3()
   return (hidden,visible)=>{
     const t=game.time,team=game.player.team

@@ -1,3 +1,4 @@
+import {bowEffects} from './bow-effects.js'
 import {winterEffects} from './winter-effects.js'
 import {monsterClips,arriving,monsterPose} from './monster-motion.js'
 import {barrageReady,barrageShape} from './luban.js'
@@ -74,7 +75,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
   const [map,drawHealth,arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),winter&&tex('frost'),winter&&glowSheet('snow'),combatText()])
-  let renderer,drawRecall,drawLuban,drawWinter
+  let renderer,drawRecall,drawLuban,drawWinter,drawBow
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const active=game.heroes.map(u=>u.hero)
@@ -146,6 +147,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         props.flare=flare
         scene.add(flare)
       }),
+      active.some(h=>h.id===169)&&bowEffects(scene,game).then(draw=>drawBow=draw),
       winter&&winterEffects(scene,game).then(draw=>drawWinter=draw),
       recallEffects(scene,game).then(draw=>drawRecall=draw),
       active.some(h=>h.id===112)&&lubanEffects(scene,game,camera).then(draw=>drawLuban=draw),
@@ -566,6 +568,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       drawRecall(hidden,visible)
       drawLuban?.(visible)
       drawWinter?.(hidden,visible)
+      drawBow?.(visible)
       renderer.render(scene,camera)
       if(ending!=null)return
     }else{
@@ -943,7 +946,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       }else ring(...center,ship.range*s,ship.color,2)
       ctx.restore()
     }
-    for(const sun of game.sunArrows){
+    if(!drawBow)for(const sun of game.sunArrows){
       if(sun.u.team===player.team||inSight(game,sun,player.team))drawShaft(sun,sun.dx,sun.dy,3*s)
     }
     for(const shot of game.daggers){
@@ -1008,6 +1011,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
         continue
       }
       if(shot.bow){
+        if(drawBow)continue
         drawShaft(shot,shot.v.x-shot.x,shot.v.y-shot.y,s*(shot.secondary?.65:.95),shot.enhanced)
         continue
       }

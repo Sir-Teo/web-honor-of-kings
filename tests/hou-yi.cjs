@@ -3,7 +3,7 @@ const assert=require('node:assert/strict')
 async function main(){
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
-    for(const [width,height,hasTouch] of [[1280,720,false],[844,390,true]]){
+    for(const [width,height,hasTouch] of [[1280,720,false],[844,390,true],[320,568,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
       const errors=[],sounds=[]
       p.on('pageerror',e=>errors.push(e.message))
@@ -17,6 +17,14 @@ async function main(){
       await press('#play')
       await press('.roster button:nth-child(3)')
       await p.evaluate(async()=>{
+        const {Scene}=await import('./lib/three.module.min.js')
+        const add=Scene.prototype.add
+        Scene.prototype.add=function(...objects){
+          const bird=objects.find(o=>o.name==='Burning Sun Arrow')
+          if(bird){window.bird=bird;window.stage=this}
+          return add.apply(this,objects)
+        }
+        window.count=name=>stage.children.filter(o=>o.name===name&&o.visible).length
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         Match.prototype.tick=function(dt){
           if(!this.time){
@@ -24,7 +32,14 @@ async function main(){
             Object.assign(this.player,{x:40,y:50,ranks:[1,1,1],level:4})
             Object.assign(this.heroes[5],{x:48,y:50,hp:20000,max:20000})
           }
+          if(window.hold)return
           tick.call(this,dt)
+          const sun=this.sunArrows[0]
+          if(sun&&sun.travel>=window.pauseAt)window.hold=true
+          if(this.shots.some(s=>s.bow&&s.enhanced&&s.x>=43)&&!window.tripleSeen){
+            window.tripleSeen=true
+            window.hold=true
+          }
         }
       })
       await press('.confirm button')
@@ -38,10 +53,20 @@ async function main(){
       if(hasTouch)await touch('touchStart',[await center('#attack')])
       else await p.keyboard.down('Space')
       await p.waitForFunction(()=>document.querySelector('.bow')?.innerText.includes('Triple Shot'))
-      await p.waitForFunction(()=>game.shots.some(s=>s.enhanced))
+      const snap=async name=>{
+        if(process.env.BOW_CAPTURE)await p.screenshot({path:process.env.BOW_CAPTURE+width+name+'.jpg'})
+      }
+      await p.waitForFunction(()=>window.hold&&count('jian_dr_02')===3)
+      await snap('triple')
       if(hasTouch)await touch('touchEnd',[])
       else await p.keyboard.up('Space')
-      await p.evaluate(()=>{game.heroes[5].x=82})
+      await p.evaluate(()=>window.hold=false)
+      await p.waitForFunction(()=>!game.shots.some(s=>s.bow))
+      await p.evaluate(()=>{
+        game.heroes[5].x=82
+        window.pauseAt=4
+        window.hold=false
+      })
       if(hasTouch){
         const origin=await center('.spell.s2')
         await touch('touchStart',[origin])
@@ -53,9 +78,18 @@ async function main(){
       await p.waitForFunction(()=>game.input.preview?.x>.99)
       if(hasTouch)await touch('touchEnd',[])
       else await p.keyboard.up('r')
-      await p.waitForFunction(()=>game.sunArrows.length===1)
+      await p.waitForFunction(()=>window.hold&&bird.visible&&bird.position.x>43)
+      assert.equal(await p.evaluate(()=>count('jiantou_van_01')),3)
+      const pose=()=>p.evaluate(()=>Object.values(bird.bones).filter(b=>b.name==='tuowei').map(b=>b.matrixWorld.elements[13]))
+      const start=await pose()
+      await snap('phoenix')
+      await p.evaluate(()=>{window.pauseAt=9;window.hold=false})
+      await p.waitForFunction(()=>window.hold&&bird.position.x>=49)
+      assert.notDeepEqual(await pose(),start)
+      await p.evaluate(()=>{window.pauseAt=Infinity;window.hold=false})
       await p.waitForFunction(()=>game.heroes[5].stun>game.time+2)
       await p.waitForFunction(()=>game.sunArrows.length===0)
+      await p.waitForFunction(()=>!bird.visible&&count('jiantou_van_01')===0)
       assert.ok(sounds.includes('169-hit.wav'))
       await p.waitForTimeout(200)
       assert.ok(sounds.includes('169-sun.wav'))

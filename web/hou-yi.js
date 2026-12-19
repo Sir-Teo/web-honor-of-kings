@@ -1,6 +1,7 @@
 import {intercept} from './projectiles.js'
 import {dist} from './kits.js'
 
+export const sunSpeed=34
 const gold='#ffb948'
 export const stacks=(u,t)=>u.chastiseUntil>t?u.chastise:0
 
@@ -71,7 +72,7 @@ export function castBow(g,u,i,{start,v,range,hit,shift}){
 // Sweep the whole segment so a long frame cannot skip a nearby interceptor.
 export function advanceSun(g,arrow,dt){
   const {u,dx,dy,hit,damage,rank}=arrow
-  const step=dt*34
+  const step=dt*sunSpeed
   const {first,distance}=intercept(g,arrow,step,2)||{}
   if(!first){
     arrow.x+=dx*step;arrow.y+=dy*step;arrow.travel+=step
