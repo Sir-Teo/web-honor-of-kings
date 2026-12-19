@@ -9,6 +9,7 @@ import {recallEffects} from './recall-effects.js'
 import {combatText} from './combat-text.js'
 import {movingCasts} from './garuda.js'
 import {thunderEffects} from './thunder-effects.js'
+import {flameModels} from './flame-models.js'
 import {flameEffects} from './flame-effects.js'
 import {leapTarget,chargeRange as dianReach} from './dian-wei.js'
 import {hammerEffects} from './hammer-effects.js'
@@ -77,7 +78,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
   const quality=game.settings.quality
   const winter=game.heroes.some(u=>u.hero.id===152)
   const [map,drawHealth,arrow,lightning,frost,snow,drawNumbers]=await Promise.all([surface(quality==='high'?'ground-hd':'ground'),healthBars(game),glowSheet('volley'),glowSheet('lightning'),winter&&tex('frost'),winter&&glowSheet('snow'),combatText()])
-  let renderer,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda
+  let renderer,drawRecall,drawLuban,drawWinter,drawBow,drawGaruda,drawFire
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const active=game.heroes.map(u=>u.hero)
@@ -152,6 +153,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       }),
       active.some(h=>h.id===110)&&garudaEffects(scene,game).then(draw=>drawGaruda=draw),
       active.some(h=>h.id===169)&&bowEffects(scene,game).then(draw=>drawBow=draw),
+      fire&&flameModels(scene,game).then(draw=>drawFire=draw),
       winter&&winterEffects(scene,game).then(draw=>drawWinter=draw),
       recallEffects(scene,game).then(draw=>drawRecall=draw),
       active.some(h=>h.id===112)&&lubanEffects(scene,game,camera).then(draw=>drawLuban=draw),
@@ -575,6 +577,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       drawBow?.(visible)
       drawGaruda?.(hidden,visible)
       drawOverlord(hidden,visible)
+      drawFire?.(hidden,visible)
       renderer.render(scene,camera)
       if(ending!=null)return
     }else{
@@ -820,7 +823,7 @@ export async function field(root,game,report=()=>{},heroReady=()=>{}){
       }
     }
     thunder?.(game,screen,s,aspect,hidden)
-    fire?.(game,screen,s,aspect,hidden)
+    fire?.(game,screen,s,aspect,hidden,!!drawFire)
     // Keep airborne and health labels above the falling stars and petals.
     for(const f of game.fx){
       if(f.kind==='formation'&&inSight(game,f.p,player.team)){

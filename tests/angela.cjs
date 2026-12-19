@@ -13,7 +13,7 @@ async function run(){
       const cast=i=>hasTouch?press('.spell.s'+i):p.keyboard.press('qer'[i])
       await p.route('**/field.js',async route=>{
         const response=await route.fetch()
-        const body=(await response.text()).replace('renderer.render(scene,camera)','window.actor=models.get(player);renderer.render(scene,camera)')
+        const body=(await response.text()).replace('renderer.render(scene,camera)','window.actor=models.get(player);window.stage=scene;renderer.render(scene,camera)')
         await route.fulfill({response,body})
       })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
@@ -29,6 +29,8 @@ async function run(){
             Object.assign(this.heroes[5],{x:58,y:50,hp:10000,max:10000})
           }
           if(!window.freeze)tick.call(this,dt)
+          if(window.barrage&&this.fireballs.filter(p=>this.time>=p.release).length===5)window.freeze=true
+          if(window.turning&&this.player.face.y<-.8)window.freeze=true
           if(window.capture&&this.player.beam>this.time&&this.time-this.player.beamStart>.55)window.freeze=true
         }
       })
@@ -37,16 +39,45 @@ async function run(){
       if(!hasTouch)await p.mouse.move(width*.6,height*.5)
       await cast(1)
       await p.waitForFunction(()=>game.cinders.length&&game.heroes[5].stun>game.time)
+      await p.evaluate(()=>window.barrage=true)
       await cast(0)
+      await p.waitForFunction(()=>window.freeze&&stage.children.filter(m=>m.name==='yanqiu_van_01'&&m.visible).length===5)
+      assert.ok(await p.evaluate(()=>stage.getObjectByName('anqila_xuanfeng_a_RM').visible))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/angelaFire'+width+'.jpg'})
+      await p.evaluate(()=>window.freeze=window.barrage=false)
       await p.waitForFunction(()=>game.heroes[5].burning>=6)
       await p.evaluate(()=>window.capture=true)
       await cast(2)
       await p.waitForFunction(()=>window.freeze&&actor.last==='Spell3_2')
       if(process.env.CAPTURE)await p.screenshot({path:'.work/angela'+width+'.jpg'})
+      assert.ok(await p.evaluate(()=>stage.getObjectByName('anqila_qiu01_RM').visible))
+      const stick=await p.locator('#stick').boundingBox()
+      const session=hasTouch&&await p.context().newCDPSession(p)
+      if(hasTouch)await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{
+        x:stick.x+stick.width/2,y:stick.y+stick.height*.15,id:1
+      }]})
+      else await p.mouse.move(width/2,height*.18)
+      await p.evaluate(()=>{
+        game.hurt(game.heroes[5],game.player,game.player.shield+20,false,true)
+        window.turning=true
+        window.capture=window.freeze=false
+      })
+      await p.waitForFunction(()=>window.freeze&&!stage.getObjectByName('anqila_qiu01_RM').visible)
+      assert.ok(await p.evaluate(()=>{
+        const u=game.player
+        return u.x===50&&u.y===50&&['anqila_van_01','anqila_van_02'].every(name=>{
+          const m=stage.getObjectByName(name)
+          m.geometry.computeBoundingBox()
+          const end=m.position.clone().set(0,m.geometry.boundingBox.max.y,0).applyMatrix4(m.matrixWorld)
+          return m.visible&&Math.hypot(end.x-u.x-19*u.face.x,end.z-u.y-19*u.face.y)<.04
+        })
+      }),'both beam layers track the damage endpoint after shield break')
+      if(hasTouch)await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
       await cast(2)
-      await p.evaluate(()=>window.capture=window.freeze=false)
+      await p.evaluate(()=>window.turning=window.freeze=false)
       await p.waitForFunction(()=>actor.last==='Spell3_3')
       assert.equal(await p.evaluate(()=>game.player.beam),0)
+      await p.waitForFunction(()=>!stage.getObjectByName('anqila_van_01').visible&&!stage.getObjectByName('anqila_van_02').visible)
       await press('#pause')
       assert.match(await p.innerText('.abilityList'),/per pulse/)
       assert.deepEqual(errors,[])

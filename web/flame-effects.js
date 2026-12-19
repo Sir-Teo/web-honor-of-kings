@@ -15,7 +15,7 @@ export function flameEffects(ctx){
     const frame=Math.floor(t*19)%9
     ctx.drawImage(pulse,(frame%3)*42,Math.floor(frame/3)*42,42,42,-size,-size,2*size,2*size)
   }
-  return (game,screen,s,aspect,hidden)=>{
+  return (game,screen,s,aspect,hidden,modeled)=>{
     const t=game.time,team=game.player.team
     for(const c of game.cinders){
       if(!inSight(game,c,team))continue
@@ -25,6 +25,7 @@ export function flameEffects(ctx){
       ctx.scale(s,s*aspect)
       ctx.rotate(elapsed*3.4)
       ctx.globalAlpha=Math.min(1,(3-elapsed)*4)
+      if(modeled)ctx.globalAlpha*=.38
       sprite(core,3.45)
       ctx.globalCompositeOperation='lighter'
       ctx.globalAlpha*=.74
@@ -46,9 +47,10 @@ export function flameEffects(ctx){
       ctx.rotate(Math.atan2(p.v.y*aspect,p.v.x))
       ctx.globalCompositeOperation='lighter'
       if(beam.naturalWidth)ctx.drawImage(beam,-3*r,-r,3*r,2*r)
+      if(modeled)ctx.globalAlpha=.55
       sprite(glow,r*1.3)
       flare(elapsed,r)
-      if(p.slow){
+      if(p.slow&&!modeled){
         ctx.rotate(elapsed*7)
         sprite(core,r)
       }
@@ -64,12 +66,13 @@ export function flameEffects(ctx){
       ctx.translate(1,0)
       ctx.globalCompositeOperation='lighter'
       const w=width*(1+.08*Math.sin(elapsed*38))
-      if(beam.naturalWidth){
+      if(!modeled&&beam.naturalWidth){
         for(const r of [w,w*.38]){
           ctx.drawImage(beam,76,0,31,128,0,-r,reach-2,2*r)
           ctx.drawImage(beam,107,0,21,128,reach-2,-r,1,2*r)
         }
       }
+      if(modeled)ctx.globalAlpha=.7
       sprite(glow,2.4)
       for(let j=0;j<6;j++){
         ctx.save()
