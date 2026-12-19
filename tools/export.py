@@ -167,12 +167,22 @@ def mesh(name,key,hero,detail=False,*,golem_effect=False):
     for action,asset in clips.items():
         file=f'{hero}-{action.lower()}.json'
         data=source(file,asset)
-        if action=='Hit':
-            # Verify that the rig explicitly references this reaction.
+        if action=='Hit' or (hero in ('tyrant','overlord') and action=='Spell2'):
+            # Tyrant references an AnimatorController. Overlord and the
+            # camp hit reactions instead reference the clips directly.
             from struct import pack
             ref=next(o.path_id for o in UnityPy.load(data).objects if o.type.name=='AnimationClip')
-            assert pack('<q',ref) in prefab
+            if hero=='tyrant':
+                controller=source('tyrant-controller','1ce35acbcea86a5c')
+                obj,=UnityPy.load(controller).objects
+                assert obj.type.name=='AnimatorController' and pack('<q',obj.path_id) in prefab
+                assert pack('<q',ref) in obj.get_raw_data()
+            else:
+                assert pack('<q',ref) in prefab
         clip=decode(data,nodes)
+        if action=='Spell2' and hero in ('tyrant','overlord'):
+            expected={'tyrant':(140,140),'overlord':(117,92)}
+            assert (len(clip['tracks']),len(clip['rows']))==expected[hero] and clip['rate']==30
         (out/file).write_text(json.dumps(clip,separators=(',',':'),allow_nan=False))
     (out/name).write_text(json.dumps(dict(nodes=nodes,parts=parts),separators=(',',':')))
 

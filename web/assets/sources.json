@@ -7013,6 +7013,10 @@
     "key": "fd1a3df28fa84ef4",
     "sha256": "35331f137c0b7e592f3be8bf2ceb94fe3f523b447687d988ac0c0cee18ae5a5d"
   },
+  "overlord-spell2.json": {
+    "key": "cf060e38fd36ff03",
+    "sha256": "11b64367b4cd3e823c92755d3dc54fcd280a738b640f3b1113e8ef8b3e6d4833"
+  },
   "overlord-born.json": {
     "key": "61f4069c13732e1b",
     "sha256": "67c042d7f962027a8a8d7538e424bb0f5748a1ecc38fc31890c4fe21a5c86d2d"
@@ -7044,6 +7048,14 @@
   "tyrant-spell1.json": {
     "key": "d8bbaf30ca346147",
     "sha256": "467cd46bfaac243ece0884344c8cbb8303d95d045e21fa6ed07344cf65cf2a32"
+  },
+  "tyrant-spell2.json": {
+    "key": "8002cd0052b1f1cf",
+    "sha256": "7e0a7e424a7437bd255059a70be30d6eb779d3cfb3bbd66e0e86b06834024aa4"
+  },
+  "tyrant-controller": {
+    "key": "1ce35acbcea86a5c",
+    "sha256": "bf8067fa62a0b5d8721231e68a0d3827ac4f889caaf85f1322944046b4789202"
   },
   "tyrant-born.json": {
     "key": "5a506d2908470b9d",
