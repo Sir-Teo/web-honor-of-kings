@@ -1378,13 +1378,14 @@ export class Match{
         const shield=shieldTotal(v,t)
         if(s.hammer)hammerImpact(this,s)
         if(s.ramHits!=null)heavyImpact(this,s.u,v,s.ramHits)
-        if(s.staffMark&&v.mark===s.staffMark&&s.staffMark.left)s.staffMark.left--
         this.hurt(s.u,v,s.damage,!!s.ice,false,s.secondary,s.hammer?s.u.hero.skills[0][0]:undefined,s.critical)
         const landed=before>v.hp||shield>shieldTotal(v,t)
+        if(landed&&s.staffMark&&v.mark===s.staffMark&&s.staffMark.left)s.staffMark.left--
         if(s.roll&&landed)weaponHit(this,s.u,v,s.roll)
         if(s.meleeAt!=null&&landed&&!this.concealed(v,this.player.team)){
           const flash=this.effect('melee',v,s.u,null,s.critical?.23:.16,s.critical?2.3:1.4)
           flash.critical=s.critical
+          if(s.u.hero?.id===167)flash.monkey='swing'
         }
         if(s.u.hero?.id===166&&landed){
           markedHit(this,s.u,v)

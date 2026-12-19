@@ -11,7 +11,7 @@ export function blockSkill(g,u){
   u.invulnerable=g.time+.2
   u.shield=staffShield(u)
   u.shieldUntil=g.time+4
-  g.effect('ring',u,u,'#ffdc88',.35,3)
+  g.effect('ring',u,u,'#ffdc88',.35,3).monkey='block'
   return true
 }
 
@@ -56,7 +56,8 @@ export function castWukong(g,u,i,v,dash,hit){
     return
   }
   if(i===2){
-    g.effect('ring',u,u,'#ffd263',.5,5)
+    const tip={x:u.x+u.face.x,y:u.y+u.face.y}
+    g.effect('ring',u,tip,'#ffd263',.5,5).monkey='slam'
     for(const e of g.enemies(u,5)){
       if(!hit(e,1,1,0,false,staffSlam(rank,extra))||!e.hp)continue
       if(!(e.indomitable>t)){e.launchDuration=1;e.launchedUntil=t+1}
@@ -71,8 +72,10 @@ export function castWukong(g,u,i,v,dash,hit){
     if(d<0||d>6||d>=nearest||Math.abs(x*v.y-y*v.x)>1.8)continue
     nearest=d;victim=e
   }
-  if(!victim){dash(6);return}
-  dash(Math.max(0,nearest-.7))
+  const origin={x:u.x,y:u.y}
+  dash(victim?Math.max(0,nearest-.7):6)
+  g.effect('vault',origin,u,'#ffdc88',.26,1.8).monkey='vault'
+  if(!victim)return
   u.double={x:u.x,y:u.y,v,start:t}
   u.leap={...u.double}
   u.action='Spell2_2';u.busy=t;u.leapSpeed=t+1

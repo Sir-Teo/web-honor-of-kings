@@ -138,3 +138,26 @@ test('Nimbus cancels on another press, attack, movement, stun, cast or a success
     assert.equal(u.nimbus,null)
   }
 })
+
+test('Cudgel marks survive immunity and are spent on shield damage',()=>{
+  const {g,u,v}=setup()
+  g.cast(u,2)
+  v.immune=1
+  g.attack(u,v)
+  g.tick(.16)
+  assert.equal(v.mark.left,3)
+  assert.ok(!g.fx.some(f=>f.monkey==='swing'))
+  g.time=1.5
+  v.shield=3000
+  v.shieldUntil=5
+  const hp=v.hp
+  g.attack(u,v)
+  g.tick(.3)
+  assert.equal(v.hp,hp)
+  assert.ok(v.shield<3000)
+  assert.equal(v.mark.left,2)
+  assert.ok(g.fx.some(f=>f.monkey==='swing'))
+  g.time=6.1
+  g.attack(u,v)
+  assert.ok(!g.shots.at(-1).staffMark)
+})

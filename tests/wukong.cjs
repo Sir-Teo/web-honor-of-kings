@@ -10,10 +10,17 @@ async function main(){
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
       p.setDefaultTimeout(7000)
       const press=selector=>hasTouch?p.tap(selector):p.click(selector)
+      await p.addInitScript(()=>{
+        const draw=CanvasRenderingContext2D.prototype.drawImage
+        CanvasRenderingContext2D.prototype.drawImage=function(img,...args){
+          if(img.src?.endsWith('/cudgel-mark.png'))window.flames++
+          return draw.call(this,img,...args)
+        }
+      })
       await p.route('**/field.js',async route=>{
         const response=await route.fetch()
         const body=(await response.text()).replace('renderer.render(scene,camera)',
-          'renderer.render(scene,camera);window.actor=models.get(player)')
+          'renderer.render(scene,camera);window.actor=models.get(player);window.world=scene;window.flames=0;window.drawTime=game.time')
         await route.fulfill({response,body})
       })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
@@ -30,6 +37,7 @@ async function main(){
           if(this.player.leap&&this.time-this.player.leap.start>.22&&!this.input.attack)return
           if(window.freeze)return
           tick.call(this,dt)
+          if(this.fx.some(f=>f.monkey==='slam'&&this.time-f.start>.12)&&window.holdSlam)window.freeze=true
           if(this.player.nimbus){
             const n=this.player.nimbus,j=n.jumps[window.checkJump]
             if(j&&this.time>=n.start+n.launch+j.start+(j.end-j.start)*(window.checkJump?17:11)/41)window.freeze=true
@@ -46,6 +54,20 @@ async function main(){
       if(hasTouch)await press('#attack')
       else await p.keyboard.press('Space')
       await p.waitForFunction(()=>!game.player.leap&&game.player.action==='Atk4_2')
+      await p.waitForFunction(()=>game.player.busy<game.time)
+      const cast=i=>hasTouch?press('.spell.s'+i):p.keyboard.press('qer'[i])
+      await cast(0)
+      await p.waitForFunction(()=>world.getObjectByName('yuanzhu_xjj_02')?.visible&&game.time>game.player.busy)
+      await p.evaluate(()=>window.holdSlam=true)
+      await cast(2)
+      await p.waitForFunction(()=>window.freeze&&drawTime===game.time&&flames===3)
+      assert.ok(await p.evaluate(()=>world.getObjectByName('jingubang_van_01_High')?.visible))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/cudgel'+width+'.jpg'})
+      await p.evaluate(()=>window.holdSlam=window.freeze=false)
+      await p.waitForFunction(()=>game.player.busy<game.time)
+      if(hasTouch)await press('#attack')
+      else await p.keyboard.press('Space')
+      await p.waitForFunction(()=>flames===2&&!world.getObjectByName('jingubang_van_01_High').visible)
       await p.evaluate(()=>{
         Object.assign(game.player,{x:53,y:38})
         window.checkJump=0
@@ -77,7 +99,7 @@ async function main(){
       await p.evaluate(()=>game.time+=.55)
       await p.waitForFunction(()=>actor.last==='Stun')
       assert.deepEqual(errors,[])
-      console.log(width,height,'Body double, vault, staff interrupt and Nimbus recall OK')
+      console.log(width,height,'Body double, vault, staff interrupt, Shroud, Cudgel marks and Nimbus recall OK')
       await p.close()
     }
   }finally{await browser.close()}

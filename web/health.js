@@ -31,6 +31,15 @@ function leveling(u,player,t){
 }
 
 export async function healthBars(game){
+  const flame=new Image()
+  if(game.heroes.some(u=>u.hero.id===167))flame.src='assets/cudgel-mark.png'
+  function marks(ctx,u,x,y,size){
+    if(!flame.naturalWidth||!(u.mark?.until>game.time))return
+    const count=u.mark.left
+    for(let j=0;j<count;j++){
+      ctx.drawImage(flame,27,19,58,89,x+size*(j-count/2),y,size,size*1.5)
+    }
+  }
   const [bar,badge]=await Promise.all([sheet('bars'),sheet('status')])
   return (ctx,u,x,y,width)=>{
     const t=game.time,player=game.player
@@ -53,6 +62,7 @@ export async function healthBars(game){
         if(limit<u.max)bar(ctx,lethal?'bl_killable':'bl_killunable',Math.round(x-width/2+width*limit/u.max)-2,y-1,4,h+2)
       }
       if(marked)timer(x-width/2,y+h+1,width)
+      if(u.mark)marks(ctx,u,x,y+h+2,9)
       if(u.shield>0)bar(ctx,'bl_organ_shield',x-width/2,y-3,width*Math.min(1,u.shield/u.max),3)
       return
     }
@@ -85,6 +95,7 @@ export async function healthBars(game){
     }else if(u.maxMana)bar(ctx,'Battle_BuleMp',0,20*k,186*k*u.mana/u.maxMana,8*k)
     else if(u.hero.id===105)bar(ctx,'Battle_YellowShieldHp',0,20*k,186*k*u.spirit/100,8*k)
     if(marked)timer(0,31*k,186*k)
+    if(u.mark)marks(ctx,u,151*k,31*k,Math.max(11,24*k))
     if(u.recall>t){
       const y=(marked?40:32)*k
       bar(ctx,'Battle_bgMp',0,y,186*k,5)
