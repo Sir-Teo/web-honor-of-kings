@@ -1572,7 +1572,17 @@ dialog.heroReport{width:min(840px,96vw);max-width:none;padding:0;overflow:hidden
 .heroReport .duels [aria-pressed=true],.heroReport .heroGear [aria-pressed=true]{border-color:var(--gold)}
 .heroReport .heroGear button{overflow-wrap:anywhere}
 
-.battle.ending>:not(#world,#skipEnding){display:none!important}
+.battle.ending>:not(#world,#skipEnding,#endBanner){display:none!important}
+#endBanner{
+  position:absolute;inset:0;overflow:hidden;pointer-events:none;
+  background-color:rgb(2 9 18 / calc(.28 * var(--fade)))
+}
+#endBanner:before{content:'';position:absolute;inset:0;opacity:var(--fade);background:linear-gradient(transparent,#030c1caa 48% 52%,transparent)}
+#endBanner>div{position:absolute;left:50%;top:50%;width:min(112vw,195dvh);aspect-ratio:1;transform:translate(-50%,-50%)}
+#endBanner img{position:absolute;object-fit:fill}
+@media (orientation:portrait){
+  #endBanner>div{width:min(185vw,150dvh)}
+}
 #skipEnding{position:absolute;right:max(2vw,env(safe-area-inset-right));bottom:max(4dvh,env(safe-area-inset-bottom));padding:.6em 1.3em;color:var(--gold);background:#041426cf}
 
 .concede{grid-column:1/-1;display:flex;gap:.5em;align-items:center;padding:.6em 0;border-block:1px solid #93b4d932}

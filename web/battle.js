@@ -1,3 +1,4 @@
+import {endBanner,endingImages} from './end-banner.js'
 import {gankPing} from './signals.js'
 import {skillTip} from './skill-tip.js'
 import {guardSpeed} from './fountain.js'
@@ -120,7 +121,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   if(pick.id===169)badges.push(16901,16911)
   if(pick.id===538)badges.push(53809)
   if(g.heroes.some(h=>h.hero.id===142))badges.push(14202)
-  for(const src of [...['dial','ring','meter','killer'].map(key=>'assets/recap-'+key+'.png'),...badges.map(id=>'assets/status-'+id+'.png'),'assets/skills/'+pick.id+'-passive.png',...items.map(item=>item.icon)]){
+  for(const src of [...endingImages,...['dial','ring','meter','killer'].map(key=>'assets/recap-'+key+'.png'),...badges.map(id=>'assets/status-'+id+'.png'),'assets/skills/'+pick.id+'-passive.png',...items.map(item=>item.icon)]){
     const image=new Image()
     image.fetchPriority='low'
     image.src=src
@@ -926,10 +927,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     })
     vote.lastElementChild.value=v.failedAt!=null?0:Math.max(0,voteDuration-g.time+v.start)
   }
-  let nextHud=0,endingAt=null,lastRecast=0
+  let nextHud=0,endingAt=null,banner,lastRecast=0
   function results(skipped=false){
     if(skipped)stopSounds()
     endingAt=null
+    banner?.remove()
+    banner=null
     $('#skipEnding')?.remove()
     showScores()
     if(g.winner===0)sound('clear')
@@ -942,6 +945,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     endingAt=now
     sound('crystal-break',.35,signal,crystalStart,true)
     root.classList.add('ending')
+    banner=endBanner(root,g.winner)
     root.insertAdjacentHTML('beforeend','<button id="skipEnding">Skip ›</button>')
     $('#skipEnding').onclick=()=>results(true)
     $('#skipEnding').focus()
@@ -952,7 +956,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(endingAt!==null){
       const age=(now-endingAt)/1000
       if(age>=2.65)results()
-      else view.render(age)
+      else{view.render(age);banner.draw(age)}
       return
     }
     if(paused)return

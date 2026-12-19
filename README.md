@@ -613,7 +613,9 @@ Play resumes during voting. Your vote counts as yes. Every two seconds an allied
 
 When a crystal falls, the browser saves the result immediately and freezes play. The camera moves in on the defeated base for 2.65 seconds. Each side uses its own 3D crystal and the 4.05–6.70 second segment of its 30 Hz APK destruction clip. The camera timing and flash are browser adaptations using the APK's Luban glow texture.
 
-Click or tap **Skip** or press Enter, Space or Escape to open the results early. Reduced motion and the non-WebGL fallback open results immediately. Run `node tests/destruction.cjs` against the local server to check tower ruins, both crystals, touch and keyboard skipping, reduced motion and match recording.
+After the flash, the Victory or Defeat banner fades in over the field. The exporter reads the mirrored ornaments and English title placement from the APK's `win_Simple` and `lose_Simple` prefabs and the 17 samples of their shared 60 Hz fade. The browser normalizes the title opacity, joins the transparent edges of the two ornaments and adds a dim backdrop. The 1.38-second start time and responsive scaling are browser choices. Missing banner textures never delay the results.
+
+Click or tap **Skip** or press Enter, Space or Escape to open the results early. Reduced motion and the non-WebGL fallback open results immediately. Run `node tests/destruction.cjs` against the local server to check tower ruins, both crystals, banner timing and placement, touch and keyboard skipping, reduced motion and match recording.
 
 If the browser loses its WebGL context during play, the match pauses and clears held inputs. Wait for **Restoring…** to change to **Resume**. The renderer redraws the field before play continues. This requires the browser to restore the context in the same tab. Closing or unloading the page ends the match.
 

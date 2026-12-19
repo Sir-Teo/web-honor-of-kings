@@ -65,9 +65,23 @@ async function run(){
         await p.waitForFunction(()=>window.breakOffset>=4.05&&window.breakOffset<6.7)
         const at=await p.evaluate(()=>game.time)
         assert.equal(await p.evaluate(()=>crystal.name),'crystal'+team)
-        for(const phase of [.72,1.02,1.32,2.32]){
+        for(const phase of [.72,1.02,1.32,1.5,2.32]){
           await p.evaluate(t=>window.phase=t,phase)
           await p.waitForFunction(t=>rendered===t&&crystal.visible,phase)
+          if(phase<=1.32)assert.equal(await p.isVisible('#endBanner'),false)
+          else{
+            await p.waitForSelector('#endBanner:not([hidden])')
+            const images=p.locator('#endBanner img')
+            assert.deepEqual(await images.evaluateAll(list=>list.map(img=>img.naturalWidth)),[512,512,256])
+            const title=images.last()
+            assert.equal(await title.getAttribute('alt'),team?'Victory':'Defeat')
+            const opacity=await title.evaluate(img=>Number(img.style.opacity))
+            if(phase===1.5)assert.ok(opacity>0&&opacity<1)
+            else assert.equal(opacity,1)
+            const box=await title.boundingBox()
+            assert.ok(Math.abs(box.x+box.width/2-width/2)<.02*width)
+            assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=width&&box.y+box.height<=height)
+          }
           if(process.env.CAPTURE)await p.screenshot({path:'.work/end'+width+'-'+phase+'.jpg'})
         }
         assert.equal(await p.evaluate(()=>game.time),at)
@@ -75,6 +89,7 @@ async function run(){
         else await p.keyboard.press('Escape')
       }
       await p.waitForSelector('#lobby')
+      assert.equal(await p.locator('#endBanner').count(),0)
       assert.equal(await p.locator('#skipEnding').count(),0)
       if(reduced)assert.equal(await p.evaluate(()=>window.breakOffset),undefined)
       assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('hok.history.v1')).length),1)
