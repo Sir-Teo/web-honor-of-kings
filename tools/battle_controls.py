@@ -29,7 +29,10 @@ def export_sprite(asset,record,key,file):
     size=tex.m_Width,tex.m_Height
     assert size==(sprite.m_Rect.width,sprite.m_Rect.height)
     data=source(file,key)
-    assert len(data)==tex.m_CompleteImageSize
+    length=tex.m_CompleteImageSize
+    if len(data)!=length:
+        assert len(data)==(length+15)//16*16 and not any(data[length:])
+        data=data[:length]
     if tex.m_TextureFormat==47:
         pixels=texture2ddecoder.decode_etc2a8(data,*size)
         image=Image.frombytes('RGBA',size,pixels,'raw','BGRA')

@@ -12025,5 +12025,85 @@
   "proficiency-loading-max.png": {
     "key": "2c1be081be663ef2",
     "sha256": "97dbe072d903eef1319058b4ddb289340398b228cb6cad963b949b8e6332770f"
+  },
+  "HeroSelect_Icon_ZhuZaiLu": {
+    "key": "a1ef0fd8d32bfaf7",
+    "sha256": "9ac7529de943207771a55f81a6994f69a9427b8e3f968b7dc8f0b99920de2c35"
+  },
+  "select-clash.png": {
+    "key": "3b96cd6e8971a7f8",
+    "sha256": "6fc643a5d6405b0ec4699ee33859a9b62160c0cfa6264e0c66d6501325799d29"
+  },
+  "HeroSelect_Icon_ZhuZaiLu_Golden": {
+    "key": "c9ea876f3b3f0191",
+    "sha256": "b61d0b91b6ac64eb1fa9260fb6f8acc4627b6be79bde2a91e74df66693fb2620"
+  },
+  "select-clash-gold.png": {
+    "key": "a917e165db1e23db",
+    "sha256": "36d446f017cab2fadd163dac9080a7315233c31eae40eca9aa1e22f1325aa85d"
+  },
+  "HeroSelect_Icon_BaoJunLu": {
+    "key": "989292478a488600",
+    "sha256": "9d32b5a44323a1dbda940eb11d74fe87f5cfd0b145f8338d4651bb55adf04606"
+  },
+  "select-farm.png": {
+    "key": "019cbd5233ca35d9",
+    "sha256": "ee626d5d5031aaeae74b389af8c9825b8d3692bd281f9208974d71af17c2d9d4"
+  },
+  "HeroSelect_Icon_BaoJunLu_Golden": {
+    "key": "42f89220d05d2bf4",
+    "sha256": "f46de8fdab87e610e7ec805170f935be23e882b8709c7572cdf613926239449a"
+  },
+  "select-farm-gold.png": {
+    "key": "c63337c6d411d13f",
+    "sha256": "0b350ce5e1fa6a4519803cb8258b9e4b4bda1f23f95027c9dc17d6c0a8b5cbc5"
+  },
+  "HeroSelect_Icon_DaYe": {
+    "key": "e2d42564b083c38e",
+    "sha256": "55dbb0b62bc5b10518d23887d9f43f9d7edff1b1da97556e664ccde796c3717b"
+  },
+  "select-jungle.png": {
+    "key": "bfebdca28da5bdcf",
+    "sha256": "43761e2fe17e4a8235a475dc629a7d0ede12bb003c0157e43ceb3f192b3dad1f"
+  },
+  "HeroSelect_Icon_DaYe_Golden": {
+    "key": "a203cbbbf03c4fe4",
+    "sha256": "079ab8c974f8d4fa498835f652e911f1760e15043b71c0a1c5c7bded768065fe"
+  },
+  "select-jungle-gold.png": {
+    "key": "ed56d84c1f00c9b9",
+    "sha256": "f27c12d502972fb6343dc01bb3178c858d54befa11b3be63684591e6fbbc7da2"
+  },
+  "HeroSelect_Icon_ZhongLu": {
+    "key": "1cbcd078ce850008",
+    "sha256": "92c8de61e270f3d1fa96d973b1f3cf56edea5107a4f0f0af97f700435a5ce40a"
+  },
+  "select-mid.png": {
+    "key": "bd09a226cfb55995",
+    "sha256": "083e29bf3483005cd800c6920033d41c041fb46919dfcf80bc9af98af33e91a5"
+  },
+  "HeroSelect_Icon_ZhongLu_Golden": {
+    "key": "c49e080bd64a220b",
+    "sha256": "01b3f9b24f0922ffa270e2d3973dc47aea7eb592267ebef560e8eef123d262a2"
+  },
+  "select-mid-gold.png": {
+    "key": "67a636aed5d6a7b5",
+    "sha256": "57737ba28755ac47fd81dfe53648d7d17a9100b134278f94ba3de9c632797023"
+  },
+  "HeroSelect_Icon_FuZhu": {
+    "key": "2a2ca83d3881f980",
+    "sha256": "e8ecb5d17172376eb199c702cc488482351662f8e2002dc216e17b5b1e49448b"
+  },
+  "select-roam.png": {
+    "key": "44e8ef87160fbb27",
+    "sha256": "1ba2fa1b6303ad9523f250a912096a968fdf4880f87bed43d0fda377c7ebf766"
+  },
+  "HeroSelect_Icon_FuZhu_Goledn": {
+    "key": "15a1ae7c67d43844",
+    "sha256": "7dece0ee07d516abff38b7e96993c8f866b6b0cbf2ff667fad86cfec07fc4216"
+  },
+  "select-roam-gold.png": {
+    "key": "1bcea455e90399a9",
+    "sha256": "0ca7ca5a035d262cc8e9897ed39d1b04be2c39f89a4a83bf5d4095751b6d135e"
   }
 }
