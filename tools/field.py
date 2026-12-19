@@ -1,3 +1,4 @@
+from spawn import export_spawn
 from control_surfaces import export_control_surfaces
 from map_units import export_map_units
 from awards import export_awards
@@ -51,6 +52,7 @@ def export_field():
     export_heroes()
     export_combat_text()
     export_recall()
+    export_spawn()
     export_smite()
     export_flash()
     export_healing()

@@ -10572,5 +10572,54 @@
     "key": "caa7cefcd834cdba",
     "sha256": "80c15b69f6ff683a0ae2791086a0c895c92b25c878018ad4a3c110e0d361b7bd",
     "match": "visual"
+  },
+  "spawn/spiral/Mesh": {
+    "key": "d0016e1ac2ae9e9f",
+    "sha256": "076d7a1e673c598a3f9fb07f0c474251e59150819d2fe41f0b8b002ba42ef504"
+  },
+  "spawn/spiral/Material": {
+    "key": "cf5581e8fd665d0b",
+    "sha256": "89f4f4ca8baeacfee52d5668293a68313e75a7a28e62024faf441e55f3d6ab70"
+  },
+  "spawn/spiral/Texture2D": {
+    "key": "c3f95206b12a98ec",
+    "sha256": "b9696eff9c3c4d0ae762a1353484c5766190e060d97d103ffa41ffab6c7f0c66"
+  },
+  "spawn/spiral/prefab": {
+    "key": "cc4f42df9e155072",
+    "sha256": "937e9d0f794b875b0e44c9bfe4240d976f35a417c09ca8625757af3d2fa82e3f"
+  },
+  "spawn/pillar/Mesh": {
+    "key": "3a1eb96b284a736c",
+    "sha256": "634170a93d506e47d708f93bfd64008046472f162e0de2d5823b505c8bd0023d"
+  },
+  "spawn/pillar/Material": {
+    "key": "79e90d660b334dc0",
+    "sha256": "b63ef23a377a3fc6c9fa9aca7b7a03f06b5a3a309a88c03ee991c16f791cb9db"
+  },
+  "spawn/pillar/Texture2D": {
+    "key": "832aecb8f123517e",
+    "sha256": "4b7647b87fd1edb642d80d2579ebfddad95b75fda409352d4b735005df082416"
+  },
+  "spawn/pillar/prefab": {
+    "key": "cc4f42df9e155072",
+    "sha256": "937e9d0f794b875b0e44c9bfe4240d976f35a417c09ca8625757af3d2fa82e3f"
+  },
+  "spawn/rig": {
+    "key": "cc4f42df9e155072",
+    "sha256": "937e9d0f794b875b0e44c9bfe4240d976f35a417c09ca8625757af3d2fa82e3f"
+  },
+  "spawn/tint": {
+    "key": "cf5581e8fd665d0b",
+    "sha256": "89f4f4ca8baeacfee52d5668293a68313e75a7a28e62024faf441e55f3d6ab70"
+  },
+  "spawn/motion": {
+    "key": "bcf7831a6e158fc7",
+    "sha256": "024259ff98f64948a841e7b442ed3d0de4ad06d04096ab4aef75c52c1cae0aec"
+  },
+  "spawn-trail.png": {
+    "key": "4e21b4725c078c15",
+    "sha256": "ece3b58c502f17e5d36b02111ad858ad7f4339634aba9afb94201a5de7cdaaac",
+    "match": "visual"
   }
 }
