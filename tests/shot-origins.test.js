@@ -1,12 +1,26 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {sampleOrigins,sampleMuzzles} from '../tools/shot-origins.mjs'
+import {sampleOrigins,sampleMuzzles,sampleStrikes} from '../tools/shot-origins.mjs'
+import {strikes} from '../web/assets/strike-origins.js'
 import {launches,thunderHands,rightHand,muzzles} from '../web/assets/shot-origins.js'
 import {rightBolt} from '../web/ranged.js'
 import {previewShots} from '../web/shot-stage.js'
 import {animate,instantiate} from '../web/models.js'
 import {Vector3} from '../web/lib/three.module.min.js'
+
+test('all 21 melee preview anchors follow the APK weapon surface at the combat frame',()=>{
+  assert.deepEqual(sampleStrikes(),strikes)
+  assert.equal(Object.values(strikes).flat().length,21)
+  for(const [id,clips] of Object.entries(strikes))for(const [i,[frame,x,y,z]] of clips.entries()){
+    const calls=[]
+    const sample=t=>previewShots(+id,i,t,1,null,null,null,false,{draw(...args){calls.push(args)}})
+    sample(frame/30-.001)
+    assert.equal(calls.length,0)
+    sample(frame/30)
+    assert.deepEqual(calls[0].slice(0,5),[+id,0,x,y,z])
+  }
+})
 
 test('all 48 ranged clips reproduce the checked-in hand and weapon measurements',()=>{
   assert.deepEqual(sampleOrigins(),{launches,thunderHands,rightHand})

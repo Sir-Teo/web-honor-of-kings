@@ -82,6 +82,26 @@ async function run(){
       assert.equal(await page.evaluate(key=>stage.children.filter(s=>s.name==='hit-contact-'+key).length,key),count)
       await page.evaluate(()=>hit.p={x:96,y:4})
       await seek(age+.001,0)
+      if(hero==='Lian Po'){
+        // Lose both of Lian Po's layers and only the ring for Liu Shan.
+        // Only Lian Po should need the ordinary melee fallback.
+        // A fresh context prevents an already decoded image bypassing the failed request.
+        const probe=await browser.newPage()
+        await probe.goto(page.url())
+        await probe.route('**/assets/contact-punch*.png',r=>r.abort())
+        await probe.route('**/assets/contact-mech-ring.png',r=>r.abort())
+        const remaining=await probe.evaluate(async()=>{
+          const {contactPools}=await import('./contact-effects.js')
+          const {Scene}=await import('./lib/three.module.min.js')
+          const scene=new Scene()
+          const pool=await contactPools(scene,[105,114,106],'high')
+          for(const id of [105,114,106])pool.draw(id,.13,0,0,0,1,false)
+          pool.finish()
+          return [[...pool.ready],scene.children.filter(o=>o.visible).map(o=>o.name).sort()]
+        })
+        await probe.close()
+        assert.deepEqual(remaining,[[114,106],['hit-contact-fan','hit-contact-mech']])
+      }
       assert.deepEqual(errors,[])
       console.log(width,quality,hero,flat?'Canvas':'WebGL','contact timing, textures, motion, reuse and culling passed')
       await page.close()

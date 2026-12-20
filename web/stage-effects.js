@@ -1,6 +1,8 @@
 import {arc,lightningPools} from './lightning.js'
 import {thunderHands} from './devara.js'
 import {previewShots} from './shot-stage.js'
+import {contactPools} from './contact-effects.js'
+import {contactLayers} from './contact.js'
 import {previewProjectile} from './ranged-effects.js'
 import {swordPose} from './swing-effects.js'
 import {swordFrame} from './kaizer-motion.js'
@@ -79,11 +81,12 @@ export function stageFraming(id,slot,t,aspect,pull,remaining,attacking){
 
 export async function stageEffects(body,id,quality){
   if(!loaders[id])return
-  const [assets,basic,bolts]=await Promise.all([
+  const [assets,basic,bolts,contacts]=await Promise.all([
     id===169?loaders[id](body,quality==='eco'):loaders[id](body),previewProjectile(body,id),
-    id===537&&lightningPools(body,true).catch(console.warn)
+    id===537&&lightningPools(body,true).catch(console.warn),
+    contactLayers(quality)[id]&&contactPools(body,[id],quality)
   ])
-  const reduced=(bolts||id===123||id===117||id===167||id===106||id===169)&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
+  const reduced=(contacts||bolts||id===123||id===169)&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
   const hands=bolts&&[body.base,body.transformed].map(form=>
     ['L','R'].map(side=>form.getObjectByName('Bip001 '+side+' Hand')))
   const pools=assets.pools||assets
@@ -278,17 +281,18 @@ export async function stageEffects(body,id,quality){
     }
     if(attackIndex!=null){
       if(id===105)punchPose(pools,attackIndex,t)
-      else if(id===193){
+      if(id===193){
         swordPose(pools,attackIndex,attackSuit,t-swordFrame(attackIndex,attackSuit)/30)
       }
       else{
         body.getWorldQuaternion(rotation).invert().multiply(camera.quaternion)
-        previewShots(id,attackIndex,t,Math.min(1,aspect),place,rotation,assets.impacts,reduced?.matches)
+        previewShots(id,attackIndex,t,Math.min(1,aspect),place,rotation,assets.impacts,reduced?.matches,contacts)
       }
     }
     if(fan)fan(slot===0?t:-1,aspect)
     if(ranged)ranged(slot,t,leftClips,aspect,progress,reduced?.matches)
     assets.impacts?.finish()
+    contacts?.finish()
     if(id===193&&slot===1){
       // The slash cues use match seconds. The follow-up uses the sword's
       // contact frame, with the armored aura continuing across both clips.

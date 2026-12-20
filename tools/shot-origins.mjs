@@ -2,6 +2,8 @@
 import {readFileSync,writeFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import {animate,instantiate} from '../web/models.js'
+import {attackClips} from '../web/heroes.js'
+import {contactFraction} from '../web/melee.js'
 import {Box3,Vector3} from '../web/lib/three.module.min.js'
 
 const asset=file=>new URL('../web/assets/'+file,import.meta.url)
@@ -96,10 +98,45 @@ export function sampleOrigins(){
   return {launches:basic,thunderHands:[normal,legacy],rightHand}
 }
 
+// The hero viewer has no enemy to attach a hit to. Sample the leading
+// surface of the weapon at the damage frame, in the model's local axes.
+export function sampleStrikes(){
+  const strikes={}
+  const partsByHero={105:/shield/i,114:/Finger/,117:/Prop1/,129:/Prop1/,153:/Forearm/,167:/Prop1/}
+  for(const [key,bone] of Object.entries(partsByHero)){
+    const id=Number(key),{nodes,parts}=load(id)
+    const model=instantiate(nodes,parts,null,null,null,true)
+    strikes[id]=attackClips(id).map((name,i)=>{
+      const clip=load(id+'-'+name.toLowerCase())
+      const frame=contactFraction(id,id===105?Math.min(i,2):i)*(clip.rows.length-1)
+      if(clip.rate!==30||Math.abs(frame-Math.round(frame))>1e-6)throw Error('Unexpected contact '+id+' '+name)
+      animate(model,clip,frame/clip.rate,false,true)
+      model.updateMatrixWorld(true)
+      const points=[]
+      let tip
+      for(const mesh of model.children.filter(m=>m.isSkinnedMesh&&m.visible)){
+        const joints=mesh.geometry.attributes.skinIndex
+        for(let j=0;j<joints.count;j++){
+          if(!bone.test(mesh.skeleton.bones[joints.getX(j)].name))continue
+          const p=mesh.getVertexPosition(j,new Vector3()).applyMatrix4(mesh.matrixWorld)
+          points.push(p)
+          if(!tip||p.z>tip.z)tip=p
+        }
+      }
+      if(!tip||tip.z<=0)throw Error('Missing strike surface '+id+' '+name)
+      const area=points.filter(p=>tip.distanceTo(p)<.22)
+      const center=area.reduce((v,p)=>v.add(p),new Vector3()).divideScalar(area.length)
+      return [Math.round(frame),-center.x,center.y,center.z].map(n=>Number(n.toFixed(5)))
+    })
+  }
+  return strikes
+}
+
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const lines=['// Extracted by tools/shot-origins.mjs. Frame, last frame, forward, side, height.']
   for(const [key,value] of Object.entries({...sampleOrigins(),muzzles:sampleMuzzles()})){
     lines.push('export const '+key+'='+JSON.stringify(value))
   }
   writeFileSync(asset('shot-origins.js'),lines.join('\n')+'\n')
+  writeFileSync(asset('strike-origins.js'),'// Extracted by tools/shot-origins.mjs. Frame, x, y, z.\nexport const strikes='+JSON.stringify(sampleStrikes())+'\n')
 }

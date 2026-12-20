@@ -5,7 +5,8 @@ import {swordFrame,swordSweep} from './kaizer-motion.js'
 // each APK clip. Denominators count intervals between animation samples.
 const contact={
   166:[10/47,10/47],105:[7/46,7/46,7/46],538:[5/53,6/56,9/53],
-  167:[8/46,10/46,9/46],123:[9/43,10/43,9/39,9/43],
+  // Atk3 reverses the staff between frames 8 and 9.
+  167:[8/46,10/46,8/46],123:[9/43,10/43,9/39,9/43],
   114:[9/34,9/34,9/40],117:[8/39,9/39,14/41,9/39],
   153:[9/40,9/40,9/40],129:[9/31,9/40,9/34]
 }

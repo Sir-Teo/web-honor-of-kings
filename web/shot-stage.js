@@ -2,10 +2,21 @@ import {strafeOrigin,strafeInterval} from './luban.js'
 import {strafeLane,strafeFlash} from './shark-cannon.js'
 import {launches,rightBolt,boltDelay} from './ranged.js'
 import {muzzles} from './assets/shot-origins.js'
+import {strikes} from './assets/strike-origins.js'
 
 const tripleShot=(id,index)=>id===152&&index===3||id===169&&index===1
 // Allow extra space when a rotated model shoots across the screen.
 export function shotFraming(id,index,aspect,turn,scale,progress,base){
+  const strike=strikes[id]?.[index]
+  if(strike){
+    const [,x,,z]=strike
+    const reach=Math.abs(z*Math.sin(turn)-x*Math.cos(turn))+.55
+    const {zoom=1,rise=0}=base||{}
+    const fit=1.65*aspect/(scale*reach)
+    if(fit>=zoom)return base
+    const extra=Math.min(1,progress*9,(1-progress)*5)*(1/fit-1/zoom)
+    return {zoom:1/(1/zoom+extra),rise:rise+extra*1.15}
+  }
   if(id===537&&index%2===0){
     const {zoom=1,rise=0}=base||{}
     const span=Math.min(1,aspect)
@@ -31,7 +42,13 @@ export function shotFraming(id,index,aspect,turn,scale,progress,base){
 
 // Match offsets include the 1.25 battlefield scale. Shorten the flight in
 // the viewer so the shot remains visible when the model is turned sideways.
-export function previewShots(id,index,t,span,place,facing,impacts,reduced){
+export function previewShots(id,index,t,span,place,facing,impacts,reduced,contacts){
+  const strike=strikes[id]?.[index]
+  if(strike){
+    const [frame,x,y,z]=strike
+    if(t>=frame/30)contacts?.draw(id,t-frame/30,x,y,z,index,reduced,.42*span)
+    return
+  }
   const origins=launches[id]
   if(!origins)return
   const triple=tripleShot(id,index)
@@ -46,6 +63,7 @@ export function previewShots(id,index,t,span,place,facing,impacts,reduced){
     const z=forward/1.25+p*1.95*span
     if(age>=duration){
       if(id===169&&!offset)impacts?.preview('basic',x,y,z,age-duration,.44*span,reduced)
+      if(!barrage)contacts?.draw(id,age-duration,x,y,z,index+offset+delay,reduced,.42*span)
       return
     }
     const shot=(key,size,yaw=0)=>place(key,x,y,z,size,k,0,yaw)
