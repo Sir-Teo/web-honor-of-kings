@@ -22,11 +22,7 @@ async function run(){
           Object.assign(this.player,{x:50,y:50})
           window.enemy=Object.assign(this.heroes[5],{x:55,y:50})
         }
-        const ctx=CanvasRenderingContext2D.prototype,draw=ctx.drawImage
-        ctx.drawImage=function(img,...args){
-          if(this.canvas.id==='overlay'&&img.src?.endsWith('/aim-range.png'))window.radius=args[2]/2
-          return draw.call(this,img,...args)
-        }
+        window.rangeLayers=()=>world.children.filter(o=>o.visible&&o.name.startsWith('Attack range '))
       })
       await p.click('.confirm button')
       await p.waitForFunction(()=>window.game&&window.world)
@@ -39,13 +35,17 @@ async function run(){
       await p.mouse.move(x,y)
       if(hybrid)assert.match(await p.evaluate(()=>firstVitals),/Hou Yi[\s\S]+\d+ \/ \d+[\s\S]+\d+ \/ \d+/)
       await p.keyboard.down('Control')
-      await p.waitForFunction(()=>game.input.movePreview?.target===enemy&&window.radius===game.player.range&&
+      await p.waitForFunction(()=>game.input.movePreview?.target===enemy&&rangeLayers().length===2&&
+        rangeLayers().every(m=>Math.abs(m.scale.x/2.02-game.player.range)<.001)&&
         world.children.some(o=>o.name==='Target precise Character'&&o.visible&&o.position.x===enemy.x))
       assert.ok(await p.evaluate(()=>!game.input.order&&!game.player.lastStrike))
       const hint=p.locator('#castHint')
       assert.ok((await hint.innerText()).includes(await p.evaluate(()=>enemy.hero.name)))
       assert.ok(await hint.evaluate(el=>el.getBoundingClientRect().left>=0&&el.getBoundingClientRect().right<=innerWidth))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/attack-move-'+width+'.jpg'})
+      await p.evaluate(()=>{game.player.daybreakUntil=130;game.player.face={x:1,y:0}})
+      await p.waitForFunction(()=>rangeLayers().length===2&&rangeLayers().every(m=>
+        Math.abs(m.scale.x/2.02-game.player.range-1.25)<.001&&Math.abs(m.rotation.z+Math.PI/2)<.001))
       await p.evaluate(()=>enemy.hiddenUntil=140)
       await p.waitForFunction(()=>!game.input.movePreview.target&&
         !world.children.some(o=>o.name==='Target precise Character'&&o.visible))
@@ -55,6 +55,7 @@ async function run(){
       await p.mouse.click(x,y,{button:'right'})
       await p.keyboard.up('Control')
       await p.waitForFunction(()=>!game.input.movePreview&&game.input.order?.attackMove)
+      await p.waitForFunction(()=>!rangeLayers().length)
       assert.equal(await hint.textContent(),'')
       assert.ok(await p.evaluate(()=>{
         game.playerActions(1/30)

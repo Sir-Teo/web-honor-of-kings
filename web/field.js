@@ -22,6 +22,7 @@ import {globalImpact,aimWindow} from './global-aim.js'
 import {aimInset} from './aim-inset.js'
 import {airSupport} from './projectiles.js'
 import {targetMarker,targetRings} from './target-rings.js'
+import {attackIndicator,rangePose} from './attack-range.js'
 import {levelEffects} from './level-up.js'
 import {spawnEffects} from './spawn-effects.js'
 import {controlTexture,holdSurface,releaseSurface} from './control-surfaces.js'
@@ -161,7 +162,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     active.some(h=>h.id===105)&&slamSprites(ctx,game,!!renderer),
     !renderer&&active.some(h=>h.id===166)&&arthurSprites(ctx,game),
     !renderer&&active.some(h=>h.id===193)&&Promise.all(['arc','burst'].map(key=>glowSheet('kaizer-'+key))),
-    targetRings(renderer&&scene,displayPoint)
+    targetRings(renderer&&scene,displayPoint),attackIndicator(renderer&&scene,tex)
   ]
   async function canvasEntry(){
     core.push(...controlMaps().map(job=>job.catch(console.warn)))
@@ -185,7 +186,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     }finally{lineup.dispose()}
   }
   const [map,{drawHealth,bar,drawBadge,clearBars,pickBar},arrow,lightning,frost,snow,
-    drawNumbers,drawControlParticle,drawLevel,reticles,drawFlash,slam,holy,kaizerSprites,targets]=
+    drawNumbers,drawControlParticle,drawLevel,reticles,drawFlash,slam,holy,kaizerSprites,targets,drawAttackRange]=
     await (renderer?Promise.all(core):canvasEntry())
   const flat=renderer?null:map
   if(flat)canvasShields(scene,game,elevation,displayPoint).then(draw=>drawShields=draw).catch(console.warn)
@@ -991,6 +992,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     poseActors(t,visible)
     targets.place(marker,hidden,visible,ending==null&&player,shieldTotal(player,t)>0||player.veil>0,
       ending==null&&game.input.spectator)
+    const range=rangePose(game)
+    if(renderer)drawAttackRange(range,displayPoint(player))
     const targeting=ending==null&&game.defenses.find(d=>d.focus===player&&defenseWarning(d,player,t)==='locked')
     const markerFrame=targeting&&reticleFrame(targeting,t,reduced.matches)
     flowers?.update(visible,reduced.matches,ending)
@@ -1028,6 +1031,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       flat.draw(ctx,x,y,s,aspect)
       flat.actors.shade?.(ctx,models,screen,s,t,w,h)
       flowers?.paint(ctx,screen,s)
+      drawAttackRange(range,displayPoint(player),ctx,screen,s,aspect)
       targets.paint(ctx,screen,s,aspect)
       if(markerFrame)reticles.paint(markerFrame,ctx,screen(player),s,aspect)
       flat.actors.paint(ctx,models,screen,s,t)
@@ -1326,13 +1330,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     const preview=game.input.movePreview
     const selected=preview?preview.target:precise&&!precise.pending?precise.target:engagement||lock||order?.target
     const selection=preview||precise&&!precise.pending?'Battle_bgHp_Select':'Battle_bgHp_Select2'
-    if(preview){
-      ctx.save()
-      ctx.globalAlpha=.55
-      drawAim(ctx,screen(player),s,aspect,{kind:'self',reach:preview.range},null,player)
-      ctx.restore()
-      ring(...screen(player),preview.range*s,'#ffe19fcb',1.5)
-    }
     if(precise&&!precise.pending){
       const origin=displayPoint(player)
       const [x,y]=screen(origin),[tx,ty]=screen({x:origin.x+precise.x,y:origin.y+precise.y})
@@ -1409,7 +1406,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         ring(x,y,3*s,'#ffdf94',1)
       }
       if(!fx.arthur&&u.holyMark?.until>t)ring(x,y,2.35*s,'#ffd572',2.5)
-      if(u===player&&u.charge>t)ring(x,y,chargeReach*s,'#ffdb8366',1.5)
+      if(u===player&&u.charge>t&&!range)ring(x,y,chargeReach*s,'#ffdb8366',1.5)
       if(u.mechSpin)ring(x,y,5*s,'#7af5ffae',1.5)
       if(u.mechJump)ring(...screen(u.mechJump),3*s,'#ffda84aa',1.5)
       if(!fx.arthur&&u.whirlUntil>t)ring(x,y,5*s,'#ffdb8399',1.5)
@@ -1870,7 +1867,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       const target=engagement||order?.target||game.attackTarget()
       ctx.save()
       ctx.globalAlpha=.34
-      drawAim(ctx,from,s,aspect,{kind:'self',reach:barrageShape.reach},player.face,player)
+      if(!range)drawAim(ctx,from,s,aspect,{kind:'self',reach:barrageShape.reach},player.face,player)
       if(target&&!hidden.has(target)&&game.canFocus(target)){
         const x=target.x-player.x,y=target.y-player.y
         if(Math.hypot(x,y)<=barrageShape.reach){
@@ -1880,7 +1877,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
       ctx.restore()
     }
-    if(!aim&&player.hp&&player.hero.id===538){
+    if(!aim&&!range&&player.hp&&player.hero.id===538){
       const form=spearForms[spearCount(player,game.time)]
       if(form){
         ctx.save()
@@ -1894,7 +1891,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       const guide=staff?staffGuide(game):tempestGuide(game),origin=screen(player)
       ctx.save()
       ctx.globalAlpha=.32
-      drawAim(ctx,origin,s,aspect,{kind:'self',reach:staff?staffReach:tempestReach},null,player)
+      if(!range)drawAim(ctx,origin,s,aspect,{kind:'self',reach:staff?staffReach:tempestReach},null,player)
       if(guide&&!hidden.has(guide.target)){
         const {target,landing}=guide
         const v={x:landing.x-player.x,y:landing.y-player.y}
@@ -1905,7 +1902,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
       ctx.restore()
     }
-    if(player.hero.id===129&&player.hp&&player.empowered>t&&!aim){
+    if(player.hero.id===129&&player.hp&&player.empowered>t&&!aim&&!range){
       ctx.save()
       ctx.globalAlpha=.38
       drawAim(ctx,screen(player),s,aspect,{kind:'self',reach:dianReach(player)},player.face,player)
