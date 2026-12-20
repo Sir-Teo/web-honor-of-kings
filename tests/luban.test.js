@@ -28,7 +28,7 @@ test('Shark Cannon passes minions, can be dodged and detonates on a late interce
   const {g,u,e,other,advance}=setup()
   const m=g.add(1,'minion',{x:48,y:50},1000,0,0)
   assert.ok(g.cast(u,1,east))
-  advance(10)
+  advance(6+10)
   assert.equal(g.rockets.length,1)
   assert.equal(m.hp,1000)
   assert.equal(e.hp,4000)
@@ -54,18 +54,21 @@ test('Shark Cannon splash uses each enemy’s missing HP before physical damage'
   u.bonus={attack:100}
   Object.assign(other,{x:61,hp:3000,immune:10})
   g.cast(u,1,east)
-  advance(20)
+  advance(6+20)
   assert.equal(e.hp,4000-1025-100)
   assert.equal(other.hp,3000-200)
 })
 
 test('Point blank cannon pushes away front attackers, leaving immune and rear units alone',()=>{
-  const {g,u,e,other}=setup()
+  const {g,u,e,other,advance}=setup()
   Object.assign(u,{x:50,y:50})
   Object.assign(e,{x:51})
   Object.assign(other,{x:52,indomitable:5})
   const behind=g.add(1,'minion',{x:49,y:50},1000,0,0)
   g.cast(u,1,east)
+  advance(5)
+  assert.equal(e.x,51)
+  advance(1)
   assert.ok(e.x>51)
   assert.equal(other.x,52)
   assert.equal(behind.x,49)
@@ -264,4 +267,65 @@ test('Luban’s projectile effects have complete APK references and drawable geo
       assert.match(sources['luban/'+key+'/'+role].sha256,/^[a-f0-9]{64}$/)
     }
   }
+})
+
+test('Shark Cannon checks the release position, pushes once, and never steers after firing',()=>{
+  const {g,u,e,other,advance}=setup()
+  Object.assign(u,{x:50,y:50})
+  Object.assign(e,{x:51,y:50})
+  Object.assign(other,{x:52,y:54})
+  g.cast(u,1,east)
+  assert.equal(g.canRecall(u),false)
+  assert.equal(g.cast(u,0),false)
+  advance(5)
+  assert.equal(e.x,51)
+  u.y=54
+  u.face={x:0,y:1}
+  advance(1)
+  const r=g.rockets[0]
+  assert.equal(r.drawing,false)
+  assert.deepEqual([r.x,r.y,r.dx,r.dy,r.travel],[50,54,1,0,0])
+  assert.equal(e.x,51)
+  assert.ok(other.x>52)
+  const pushed=other.x
+  u.stun=g.time+5
+  u.y=57
+  advance(2)
+  assert.equal(other.x,pushed)
+  assert.equal(r.y,54)
+  assert.ok(Math.abs(r.travel-68/30)<1e-7)
+  advance(4)
+  assert.equal(other.hp,3500)
+})
+
+test('control before cannon release cancels knockback and travel without refunding the cooldown',()=>{
+  for(const status of ['stun','silence','moonUntil']){
+    const {g,u,e,advance}=setup()
+    Object.assign(u,{x:50,y:50})
+    e.x=51
+    g.cast(u,1,east)
+    advance(4)
+    u[status]=g.time+1
+    advance(6)
+    assert.equal(g.rockets.length,0)
+    assert.equal(e.hp,4000)
+    assert.equal(e.x,51)
+    assert.equal(u.shotReady,0)
+    assert.ok(u.cd[1]>g.time)
+  }
+})
+
+test('targets can leave or enter the knockback lane before fire on a partial step',()=>{
+  const {g,u,e,other}=setup()
+  Object.assign(u,{x:50,y:50})
+  Object.assign(e,{x:51,y:50})
+  Object.assign(other,{x:52,y:54})
+  g.cast(u,1,east)
+  g.time=.19
+  e.y=54
+  other.y=50
+  g.tick(.03)
+  assert.equal(e.x,51)
+  assert.ok(other.x>52)
+  assert.ok(Math.abs(g.rockets[0].travel-.02*34)<1e-7)
 })

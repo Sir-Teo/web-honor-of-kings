@@ -245,7 +245,7 @@ export class Match{
   }
   canRecall(u){
     const t=this.time
-    return !(this.winner!==null||!alive(u)||u.moonUntil>t||u.stun>t||u.silence>t||u.beam>t||u.sunDraw>t||
+    return !(this.winner!==null||!alive(u)||u.moonUntil>t||u.stun>t||u.silence>t||u.beam>t||u.shotReady>t||
       u.mechSpin||u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||u.sweepDash||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.claw||u.hurricane||u.hammerDash||u.quake||u.halberd||u.halberdSlash||u.vault||u.oak||u.tremor||u.magma||u.star?.returnAt>t||u.rising>t||u.chargingAt!=null||u.teleport||this.portal.channel?.u===u)
   }
   toggleRecall(u){
@@ -795,7 +795,7 @@ export class Match{
     v.holyMark=null
     v.hourglass=0
     if(v.hero?.id===112){v.hits=0;v.barrage=false}
-    v.baseGuardUntil=v.smiteSpeed=0;v.chastiseUntil=0;v.multi=v.sunDraw=0
+    v.baseGuardUntil=v.smiteSpeed=0;v.chastiseUntil=0;v.multi=v.shotReady=0
     v.star=null;v.chargingAt=null;v.willUntil=0;v.stacks=0
     v.lightningDash=v.thunderWindup=null;v.thunderHit=0
     if(v.hero?.id===537)v.range=v.hero.range
@@ -1845,7 +1845,7 @@ export class Match{
       }
       // Allow short attack taps to buffer as a directional dash ends.
       if((u.chargeDash||u.sweepDash)&&u!==this.player)continue
-      if(u.lightningDash||u.dianMotion||u.excalibur||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.quake||u.hammerDash||u.halberd||u.vault||u.oak||u.sunDraw>t||u.tremor||u.magma||t<u.beam||u.star?.returnAt>t||this.portal.channel?.u===u)continue
+      if(u.lightningDash||u.dianMotion||u.excalibur||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.quake||u.hammerDash||u.halberd||u.vault||u.oak||u.shotReady>t||u.tremor||u.magma||t<u.beam||u.star?.returnAt>t||this.portal.channel?.u===u)continue
       if(this.practice&&!this.practice.ai&&u.hero&&u!==this.player)continue
       if(u!==this.player&&u.common==='cleanse')purifyBot(this,u)
       if(u.fearUntil>t)flee(u,t,dt)

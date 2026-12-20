@@ -1,0 +1,35 @@
+import {fieldLift} from './attack-motion.js'
+
+// Freeze the bearing at cast time but let displacement move the launcher.
+// Only a released projectile can reach the map, observers or collision.
+export function prepareShot(g,shot,delay){
+  const {u}=shot
+  u.shotReady=g.time+delay
+  return {...shot,travel:0,release:u.shotReady,sourceLife:u.life,drawing:true}
+}
+
+// Called only while drawing. Keep an interrupted shot distinct from one
+// released on the tick boundary, which can hit at zero travel.
+export function releaseShot(g,shot,dt){
+  const {u}=shot
+  if(!u.hp||u.life!==shot.sourceLife)return null
+  if(u.stun>g.time||u.silence>g.time||u.moonUntil>g.time){
+    u.shotReady=u.busy=0
+    u.castMotion=null
+    return null
+  }
+  if(g.time+1e-8<shot.release)return 0
+  shot.drawing=false
+  u.shotReady=0
+  shot.x=u.x
+  shot.y=u.y
+  return g.time-shot.release<1e-8?0:Math.min(dt,g.time-shot.release)
+}
+
+// Model-space offset converges on the aim line without changing the
+// projectile's collision radius, distance or minimap bearing.
+export function launchPoint({x,y,dx,dy,travel=4},[,,forward,side,height],level){
+  const k=Math.max(0,1-travel/4)
+  return {x:x+k*(dx*forward+dy*side),y:y+k*(dy*forward-dx*side),
+    height:level+k*(height+fieldLift-level)}
+}

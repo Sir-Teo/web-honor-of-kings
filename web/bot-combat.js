@@ -1,5 +1,5 @@
 import {opponentLevel,reactionTime} from './difficulty.js'
-import {rocketSpeed,rocketRadius,sunRadius,oakSpeed,daggerSpeed,fireSpeed,cinderSpeed,unitContact} from './projectiles.js'
+import {rocketSpeed,rocketWindup,rocketRadius,sunRadius,oakSpeed,daggerSpeed,fireSpeed,cinderSpeed,unitContact} from './projectiles.js'
 import {vaultPath} from './wukong.js'
 import {escapeHeading} from './river-team.js'
 import {inSight} from './vision.js'
@@ -114,7 +114,7 @@ export function observeMovement(g,dt){
 const timing={
   106:[[fanRelease,fanSpeed],[.3]],
   109:[[0,30]],
-  112:[[.3],[0,rocketSpeed]],
+  112:[[.3],[rocketWindup,rocketSpeed]],
   117:[null,[shockAndAwe.delay]],
   118:[[0,timeShotSpeed],null,[0,timeShotSpeed]],
   142:[[.12,fireSpeed],[.12,cinderSpeed]],
@@ -221,7 +221,7 @@ export function evadeProjectile(g,u,dt){
     if(!danger||contact<danger.contact)danger={dx,dy,side,width,contact}
   }
   for(const p of g.sunArrows)if(!p.drawing)watch(p,sunSpeed,sunRadius,true,142-p.travel)
-  for(const p of g.rockets)watch(p,rocketSpeed,rocketRadius,true,Infinity)
+  for(const p of g.rockets)if(!p.drawing)watch(p,rocketSpeed,rocketRadius,true,Infinity)
   for(const p of g.daggers)watch(p,daggerSpeed,p.width)
   for(const p of g.notes)if(!p.target)watch(p,noteSpeed,p.width,true,p.left,true)
   for(const p of g.timeShots)if(!p.ultimate)watch(p,timeShotSpeed,p.width,true,p.left,true)

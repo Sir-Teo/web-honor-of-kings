@@ -3,6 +3,15 @@ const assert=require('node:assert/strict')
 const close=(a,b,epsilon=1e-6)=>assert.ok(Math.abs(a-b)<epsilon,`${a} vs ${b}`)
 
 async function globalFlight(p){
+  // Canvas requests the other heroes when they enter the camera.
+  await p.evaluate(()=>{
+    Object.assign(game.heroes.find(h=>h.hero.id===169),{x:44,y:49})
+    Object.assign(game.heroes.find(h=>h.hero.id===112),{x:44,y:53})
+  })
+  await p.waitForFunction(()=>{
+    drawAt(0)
+    return !!window.launcher&&!!window.bowModel
+  })
   const result=await p.evaluate(()=>{
     const bow=game.heroes.find(h=>h.hero.id===169)
     const luban=game.heroes.find(h=>h.hero.id===112)
@@ -26,6 +35,17 @@ async function globalFlight(p){
     if(!game.cast(bow,2,east))throw Error('second phoenix')
     for(let i=0;i<13;i++)drawAt(1/30)
     if(!game.cast(luban,1,east))throw Error('rocket')
+    const flare=()=>skillScene.children.find(m=>m.name==='Shark Cannon glow'&&m.visible)
+    for(let i=0;i<5;i++){
+      window.tracks=[]
+      drawAt(1/30)
+      if(flare()||tracks.length!==2)throw Error('rocket displayed during windup')
+    }
+    drawAt(1/30)
+    launcher.updateMatrixWorld(true)
+    const mesh=launcher.children.find(m=>m.isSkinnedMesh)
+    const tip=mesh.getVertexPosition(659,mesh.position.clone()).applyMatrix4(mesh.matrixWorld)
+    const offset=tip.distanceTo(flare().position)
     const frames=Array.from({length:5},(_,i)=>{
       window.tracks=[]
       drawAt(i?1/120:1/30)
@@ -37,9 +57,10 @@ async function globalFlight(p){
     const one=birds().map(m=>m.position.z)
     game.sunArrows.length=game.rockets.length=0
     drawAt(0)
-    return {frames,one,remaining:birds().length,origin,release}
+    return {frames,one,remaining:birds().length,origin,release,offset}
   })
   for(let i=0;i<3;i++)close(result.release[i],result.origin[i],.0001)
+  close(result.offset,0,.0001)
   for(const [i,{map,birds}] of result.frames.entries()){
     assert.equal(map.length,3)
     assert.equal(birds.length,2)
@@ -102,6 +123,7 @@ async function main(){
           poseActors(t,visible)
           window.actor=models.get(player)
           window.bowModel=models.get(game.heroes.find(u=>u.hero.id===169))
+          window.launcher=models.get(game.heroes.find(u=>u.hero.id===112))
           window.battleScene=scene
           window.skillScene=skillScene
           window.hasBolts=!!(fx.ranged&&fx.lane&&fx.bow&&fx.luban)

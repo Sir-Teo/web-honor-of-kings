@@ -56,9 +56,11 @@ test('Luban pushes a diver back and fires Suppressive Fire before the next skill
   const {g,u,e,act}=duel(112)
   u.y=e.y=53
   act()
+  assert.equal(e.x,53)
+  for(let i=0;i<6;i++)g.tick(1/30)
   assert.ok(e.x>56&&u.barrage)
   assert.equal(g.rockets.length,1)
-  for(let i=0;i<21;i++)g.tick(1/30)
+  for(let i=0;i<15;i++)g.tick(1/30)
   assert.equal(u.action,'Atk3')
   assert.equal(u.barrage,false)
   assert.equal(u.cd[2],0)
@@ -148,7 +150,7 @@ function crossing(id,slot){
 }
 
 test('bots lead projectiles and delayed area casts across a moving target',()=>{
-  for(const [id,slot] of [[142,1],[152,1],[174,0],[106,0],[109,0],[169,2]]){
+  for(const [id,slot] of [[142,1],[152,1],[174,0],[106,0],[109,0],[169,2],[112,1]]){
     const {g,u,e,act,advance}=crossing(id,slot)
     act()
     assert.ok(u.face.y>.2,u.hero.name)

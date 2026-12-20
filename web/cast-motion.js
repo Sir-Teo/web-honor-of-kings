@@ -6,6 +6,8 @@ import {ramDuration,ramRecovery} from './lian-po.js'
 import {kaizerCastTime} from './kaizer-motion.js'
 import {dianCastElapsed} from './dian-motion.js'
 import {spinInterval} from './wuyan.js'
+import {cannonOrigin} from './assets/shot-origins.js'
+import {rocketWindup} from './projectiles.js'
 
 // Casts that can blend directly to Idle or Run. Other
 // actions (the steerable beam, Shadow's dash) have dedicated pose clocks.
@@ -24,6 +26,7 @@ export function beginCastMotion(u,i,t,face){
   // Oak Bolt releases on frame 30 of 76 intervals. Keep the speed tier
   // from cast time through the rest of the clip, even if a buff expires.
   const duration=id===105?ramRecovery+ramMotion.tail/ramMotion.rate:
+    id===112&&i===1?rocketWindup+(cannonOrigin[1]-cannonOrigin[0])/30:
     id===174&&i===0?76/(30*u.oak.rate):
     song?(i===0?u.songEnd:u.tuneEnd)-t:
     id===152&&i===2?winterInterval*winterPulses:0
@@ -70,6 +73,12 @@ function recoveryPose(u,m,action,t,reduced,distance){
   if(age<0||age>=duration)return
   let elapsed=age*length/duration
   if(kaizer)elapsed=kaizerCastTime(cast.slot,cast.armored,age,clip)
+  else if(u.hero.id===112&&cast.slot===1){
+    // Raise the shoulder launcher during the cast, then play the
+    // recoil and stowing motion at the APK's original frame rate.
+    const release=cannonOrigin[0]/clip.rate
+    elapsed=age<rocketWindup?release*age/rocketWindup:release+age-rocketWindup
+  }
   else if(u.hero.id===129)elapsed=dianCastElapsed(cast.slot,age,clip)
   else if(u.hero.id===105){
     // Run through the last foot plant, brace by the end of the lock,

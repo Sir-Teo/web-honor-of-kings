@@ -1,6 +1,7 @@
 import {supportScan,bombImpact,bombWarning} from './air-support.js'
 import {echoPools,ascent,landing} from './echo-effects.js'
 import {cannonPools,cannonFlight,cannonImpact} from './shark-cannon.js'
+import {cannonOrigin} from './assets/shot-origins.js'
 import {judgment,judgmentPools} from './garuda-effects.js'
 import {readyTime,volleyTime} from './garuda-motion.js'
 import {wuyanPools,spinLayers} from './wuyan-effects.js'
@@ -194,13 +195,16 @@ function hammer(place,slot,t,remaining){
 
 function volley(place,slot,t){
   if(slot===1){
-    // The barrel settles at local (.39, 1.18, .94) on Spell2 frame 15.
-    const age=t-15/30
-    if(age<0||age>=.84)return
-    if(age<.44){
-      const p=age/.44
-      cannonFlight(place,.39,1.18,.94+1.65*p,0,.48*Math.min(1,.2+1.5*p),1)
-    }else cannonImpact(place,.39,2.59,1.24,(age-.44)/.4)
+    const [frame,,forward,side,height]=cannonOrigin
+    const age=t-frame/30,flight=.35
+    if(age<0||age>=flight+.4)return
+    // Undo the battle's scale and X reflection. The menu effects are
+    // children of the rig, which applies that reflection to them too.
+    const x=-side/1.25,z=forward/1.25
+    if(age<flight){
+      const p=age/flight
+      cannonFlight(place,x,height/1.25,z+1.65*p,0,.48*Math.min(1,.2+1.5*p),1)
+    }else cannonImpact(place,x,z+1.65,1.24,(age-flight)/.4)
     return
   }
   const air=slot===2

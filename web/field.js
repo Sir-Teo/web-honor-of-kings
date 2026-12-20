@@ -49,7 +49,7 @@ import {strideWeight,signalPose,hasFollowMe,greeting,glideAction,groundRun,runSe
 import {rangedHeight,rangedRise} from './ranged.js'
 import {overlordEffect} from './overlord-effect.js'
 import {monsterClips,arriving,departing,monsterPose} from './monster-motion.js'
-import {barrageReady,barrageShape,strafeFrame} from './luban.js'
+import {barrageReady,barrageShape,strafeFrame,rocketPoint} from './luban.js'
 import {shieldEffects,canvasShields} from './shield-effects.js'
 import {combatText} from './combat-text.js'
 import {volleyPose,openWings,readyTime} from './garuda-motion.js'
@@ -875,8 +875,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         if(u.hero?.id===110)a=glideAction(m,a,t)
         const neutral=a==='Idle'||a==='Run'||a==='Idle_Suit'||a==='Run_Suit'
         const travel=travelPose(u,m,a,neutral?travelTime:t,reduced.matches,ground.runDistance)
-        const castTime=u.dianMotion?Math.min(frames.flight.time,u.dianMotion.until):
-          u.hero?.id===117||u.hero?.id===105&&u.action==='Spell1'||u.hero?.id===169&&u.action==='Spell3'?frames.flight.time:t
+        const projectedCast=u.hero?.id===117||u.hero?.id===105&&u.action==='Spell1'||
+          u.hero?.id===169&&u.action==='Spell3'||u.hero?.id===112&&u.action==='Spell2'
+        const castTime=u.dianMotion?Math.min(frames.flight.time,u.dianMotion.until):projectedCast?frames.flight.time:t
         const gesture=u===player&&hasFollowMe(u.hero.id)&&signalPose(game,m,a,reduced.matches)
         const pose=volley||gesture||(m.nimbus?cloudPose(u,t,a,m.clips)??monkeyPose(u,m,a,u.leap||u.sweepDash?frames.flight.time:t):
           m.legacyClips?devaraPose(u,m,a,t,legacy,ground.runDistance):
@@ -1732,7 +1733,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       if(inSight(game,bolt,player.team))drawShaft(bolt,bolt.v.x,bolt.v.y,2.3*s)
     }
     if(!fx.luban)for(const rocket of frames.flight.rockets){
-      if(rocket.u.team===player.team||inSight(game,rocket,player.team))drawShaft(rocket,rocket.dx,rocket.dy,2.2*s)
+      if(rocket.u.team===player.team||inSight(game,rocket,player.team)){
+        const point=rocketPoint(rocket)
+        drawShaft(point,rocket.dx,rocket.dy,2.2*s,false,point.height,0)
+      }
     }
     for(const ship of game.airships){
       if(ship.team!==player.team&&!inSight(game,ship,player.team))continue

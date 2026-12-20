@@ -21,7 +21,9 @@ function setup(id=112,distance=16){
 test('an incoming rocket gives a distant bot time to sidestep after sighting it',()=>{
   const {g,bot,cast,tick}=setup()
   cast(1)
-  tick(5)
+  tick(6)
+  assert.equal(g.rockets[0].travel,0)
+  tick(4)
   assert.equal(bot.y,50)
   tick(2)
   assert.ok(bot.y>50)
@@ -34,7 +36,7 @@ test('an incoming rocket gives a distant bot time to sidestep after sighting it'
 test('a close rocket hits before a bot can escape',()=>{
   const {bot,cast,tick}=setup(112,7)
   cast(1)
-  tick(8)
+  tick(6+8)
   assert.equal(bot.y,50)
   assert.ok(bot.hp<bot.max)
 })
@@ -83,7 +85,7 @@ test('a warning or unsupported tower blocks the preferred exit',()=>{
     if(tower)g.defenses=[{x:50,y:62,team:0,hp:5000,range:11}]
     else g.warn(g.player,{x:50,y:52},1,1)
     cast(1)
-    tick(10)
+    tick(6+10)
     assert.ok(bot.y<50)
   }
 })

@@ -134,10 +134,11 @@ test('Burning Sun Arrow and Shark Cannon can cross the camera boundary but only 
     Object.assign(u,{ranks:[1,1,1]})
     Object.assign(enemy,{x:75,y:50,hp:10000,max:10000})
     assert.ok(g.cast(u,slot,{x:1,y:0}))
-    if(id===169)for(let i=0;i<9;i++){
+    const drawTicks=id===169?9:6
+    for(let i=0;i<drawTicks;i++){
       step()
       draw(.5)
-      assert.equal(view.flight.sunArrows.length,i===8?1:0)
+      assert.equal(view.flight[key].length,i===drawTicks-1?1:0)
     }
     step()
     const s=g[key][0],x=s.x

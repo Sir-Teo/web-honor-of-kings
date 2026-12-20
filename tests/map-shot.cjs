@@ -29,7 +29,7 @@ async function run(){
       const setup=mode=>p.evaluate(([mode,i])=>{
         const u=game.player
         game.settings.castByHero={[u.hero.id]:{[i]:mode}}
-        u.sunDraw=u.cd[i]=0;u.x=u.y=50;u.mana=u.maxMana
+        u.shotReady=u.cd[i]=0;u.x=u.y=50;u.mana=u.maxMana
         game.sunArrows=[];game.rockets=[];game.airships=[];game.scouts=[]
       },[mode,slot])
       const shots=()=>p.evaluate(()=>game.rockets.concat(game.sunArrows,game.airships).map(s=>[s.dx,s.dy]))

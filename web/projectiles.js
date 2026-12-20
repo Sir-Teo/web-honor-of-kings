@@ -1,5 +1,6 @@
 // Used by flight, target leading and defensive movement.
 export const rocketSpeed=34,rocketRadius=1.5,sunRadius=2
+export const rocketWindup=.2
 export const rocketBlast=3,sunBlast=4
 export const recoilRange=4
 // The airship starts ahead of Luban and moves for the full scouting window.

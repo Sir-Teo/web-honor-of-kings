@@ -31,8 +31,10 @@ async function run(){
             if(pick.id===169&&model.showSkill){
               const live=model.children.filter(o=>o.visible&&o.name.startsWith('HouYi_hit_'))
               const phoenix=model.getObjectByName('Burning Sun Arrow')
+              const hand=model.getObjectByName('Bip001 L Hand')
               window.view={flat:!renderer.isWebGLRenderer,t,names:live.map(o=>o.name.slice(10)),slot:skillSlot,
-                launch:phoenix?.visible?phoenix.position.toArray():null}
+                launch:phoenix?.visible?phoenix.getWorldPosition(phoenix.position.clone())
+                  .distanceTo(hand.getWorldPosition(hand.position.clone())):null}
             }`)
         await route.fulfill({response,body})
       })
@@ -52,9 +54,9 @@ async function run(){
         if(key==='r'){
           await page.waitForFunction(()=>view.slot===2&&view.t===.29&&!view.launch)
           await page.evaluate(()=>window.sample=.301)
-          await page.waitForFunction(()=>view.t===.301&&view.launch)
-          const [x,y,z]=await page.evaluate(()=>view.launch)
-          assert.ok(Math.hypot(x+.35437/1.25,y-1.58411/1.25,z-.54049/1.25)<.005)
+          await page.waitForFunction(()=>view.t===.301&&view.launch!=null)
+          const gap=await page.evaluate(()=>view.launch)
+          assert.ok(gap<.01,'preview hand separation '+gap)
           await page.evaluate(time=>window.sample=time,t)
         }
         await page.waitForFunction(([name,n])=>view.names.filter(k=>k===name).length===n,[layer,count])

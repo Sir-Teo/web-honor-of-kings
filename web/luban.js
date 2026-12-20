@@ -1,13 +1,15 @@
 import {fieldLift,swingRelease} from './attack-motion.js'
-import {muzzles} from './assets/shot-origins.js'
+import {muzzles,cannonOrigin} from './assets/shot-origins.js'
+import {prepareShot,releaseShot,launchPoint} from './global-shot.js'
 import {controlDuration} from './boots.js'
 import {basicHit} from './weapons.js'
 import {travel} from './nav.js'
-import {intercept,mapContact,rocketSpeed,rocketRadius,rocketBlast,cannonPush,recoilRange,airSupport,supportDistance} from './projectiles.js'
+import {intercept,mapContact,rocketSpeed,rocketWindup,rocketRadius,rocketBlast,cannonPush,recoilRange,airSupport,supportDistance} from './projectiles.js'
 import {blockSkill} from './wukong.js'
 
 export const grenadeDamage=(rank,bonus)=>520+104*rank+1.2*bonus
 export const rocketDamage=(rank,bonus)=>450+90*rank+1.25*bonus
+export const rocketPoint=shot=>launchPoint(shot,cannonOrigin,1.4)
 export const airDamage=(rank,bonus)=>520+260*rank+1.2*bonus
 
 const enemies=(g,u,center,r)=>g.enemies(u,r,center).filter(e=>e.kind!=='tower'&&e.kind!=='base')
@@ -121,11 +123,8 @@ export function castLuban(g,u,i,{start,v,range,shift,hit,color}){
   if(!i){
     mark(g,{...shot,kind:'grenade',damage:grenadeDamage(rank,bonus)},shift(start,v,range),.3)
   }else if(i===1){
-    for(const e of enemies(g,u,start,recoilRange)){
-      if(!cannonPush(g,start,dx,dy,e))continue
-      if(!blockSkill(g,e))travel(e,{x:dx,y:dy},4)
-    }
-    g.rockets.push({...shot,...start,release:g.time,kind:'rocket',damage:rocketDamage(rank,bonus)})
+    const rocket={...shot,...start,kind:'rocket',damage:rocketDamage(rank,bonus)}
+    g.rockets.push(prepareShot(g,rocket,rocketWindup))
   }else{
     const {offset,width,duration}=airSupport
     const ship={...shot,kind:'air',damage:airDamage(rank,bonus),start,
@@ -138,13 +137,23 @@ export function castLuban(g,u,i,{start,v,range,shift,hit,color}){
 export function advanceLuban(g,dt){
   const t=g.time
   if(g.rockets.length)g.rockets=g.rockets.filter(r=>{
-    const step=dt*rocketSpeed
+    let elapsed=dt
+    if(r.drawing){
+      elapsed=releaseShot(g,r,dt)
+      if(elapsed==null)return false
+      if(r.drawing)return true
+      for(const e of enemies(g,r.u,r,recoilRange)){
+        if(!cannonPush(g,r,r.dx,r.dy,e))continue
+        if(!blockSkill(g,e))travel(e,{x:r.dx,y:r.dy},4)
+      }
+    }
+    const step=elapsed*rocketSpeed
     const contact=intercept(g,r,step,rocketRadius)
     if(contact){
       explode(g,{...r,center:contact.first,mapHit:mapContact(r,contact.distance)})
       return false
     }
-    r.x+=r.dx*step;r.y+=r.dy*step
+    r.x+=r.dx*step;r.y+=r.dy*step;r.travel+=step
     return r.x>=0&&r.y>=0&&r.x<=100&&r.y<=100
   })
   if(g.airships.length)g.airships=g.airships.filter(a=>{

@@ -2,7 +2,7 @@ import {supportScan,bombImpact,bombWarning} from './air-support.js'
 import {airSupport} from './projectiles.js'
 import {cannonPools,cannonFlight,cannonImpact,strafeLane,strafeFlash} from './shark-cannon.js'
 import * as T from './lib/three.module.min.js'
-import {bombFlight} from './luban.js'
+import {bombFlight,rocketPoint} from './luban.js'
 import {inSight} from './vision.js'
 
 export async function lubanEffects(scene,game,camera){
@@ -60,7 +60,8 @@ export async function lubanEffects(scene,game,camera){
     for(const r of flight.rockets){
       if(!visible(r)||r.u.team!==team&&!inSight(game,r,team))continue
       const scale=Math.min(1,.25+(flight.time-r.release)*10)
-      cannonFlight(place,r.x,1.4,r.y,Math.atan2(r.dx,r.dy),scale,1)
+      const {x,y,height}=rocketPoint(r)
+      cannonFlight(place,x,height,y,Math.atan2(r.dx,r.dy),scale,1)
     }
     for(const ship of game.airships){
       if(!visible(ship)||ship.team!==team&&!inSight(game,ship,team))continue

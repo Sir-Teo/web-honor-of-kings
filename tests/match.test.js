@@ -15,6 +15,15 @@ for(const hero of heroes)test(hero.name+' actions, cooldowns and animation data'
   for(const i of [0,1,2]){
     assert.ok(g.cast(p,i))
     assert.equal(g.cast(p,i),false)
+    if(p.shotReady){
+      const ticks=hero.id===112?6:9
+      g.bot=()=>{};g.wave=Infinity
+      for(let j=0;j<ticks-1;j++)g.tick(1/30)
+      assert.ok(p.shotReady>g.time)
+      if(i===1)assert.equal(g.cast(p,2),false)
+      g.tick(1/30)
+      assert.equal(p.shotReady,0)
+    }
     if(p.hammerDash||p.quake||p.lightningDash||p.sweepDash||p.halberdSlash){
       assert.equal(g.cast(p,i+1),false)
       g.bot=()=>{};g.wave=Infinity

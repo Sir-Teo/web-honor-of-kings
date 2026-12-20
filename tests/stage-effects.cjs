@@ -27,6 +27,7 @@ async function main(){
           }`).replace('renderer.render(scene,camera)',`
           renderer.render(scene,camera)
           if(model.showSkill){
+            if(pick.id===112)window.launcherModel=model
             const visible=model.children.filter(m=>m.isMesh&&!m.isSkinnedMesh&&m.visible).map(m=>m.name)
             const arena=model.getObjectByName('1231_LvBu_Mid004')
             if(arena?.visible)visible.push(arena.name)
@@ -179,6 +180,17 @@ async function main(){
             }
           }
           if(id===112&&i===1){
+            await p.evaluate(()=>window.sample=.59)
+            await p.waitForFunction(()=>stageState.t===.59&&!stageState.visible.includes('liu_van_01'))
+            await p.evaluate(()=>window.sample=.6)
+            await p.waitForFunction(()=>stageState.t===.6&&stageState.visible.includes('Shark Cannon glow'))
+            const distance=await p.evaluate(()=>{
+              const gun=launcherModel.children.find(m=>m.isSkinnedMesh)
+              const cap=gun.getVertexPosition(659,gun.position.clone()).applyMatrix4(gun.matrixWorld)
+              const glow=launcherModel.children.find(m=>m.name==='Shark Cannon glow'&&m.visible)
+              return cap.distanceTo(glow.getWorldPosition(cap.clone()))
+            })
+            assert.ok(distance<.0001,'preview muzzle separation '+distance)
             await p.evaluate(()=>window.sample=1.08)
             await p.waitForFunction(()=>stageState.visible.includes('yuanhuan_a_0004')&&!stageState.visible.includes('liu_van_01'))
           }

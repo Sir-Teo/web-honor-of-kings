@@ -8,7 +8,7 @@ import {spinDuration} from './wuyan.js'
 export function motionBlocksSkill(u,i,t){
   return !!(u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||u.sweepDash||u.tempestDash||
     u.staffDash||u.strike||u.mechJump||u.quake||u.hammerDash||u.hurricane&&i!==0||
-    u.rising>t||u.fan&&i===0||u.halberd||u.halberdSlash||u.oak||u.vault||u.sunDraw>t||
+    u.rising>t||u.fan&&i===0||u.halberd||u.halberdSlash||u.oak||u.vault||u.shotReady>t||
     u.tremor&&i!==0||u.hero.id===538&&u.star?.returnAt>t&&i!==2)
 }
 
@@ -22,7 +22,7 @@ function canFinish(u,i,t,until){
   if(lock==='Moonguard')return false
   if(lock&&Math.max(u.stun||0,u.silence||0)>until+epsilon)return false
   return ![u.chargeDash?.end,u.sweepDash?.end,u.dianMotion?.until,u.hammerDash?.end,u.tempestDash?.end,
-    u.quake?.end,u.oak?.release,u.sunDraw,u.vault&&u.busy,u.rising,u.halberdSlash?.at,
+    u.quake?.end,u.oak?.release,u.shotReady,u.vault&&u.busy,u.rising,u.halberdSlash?.at,
     u.halberd&&u.halberd.start+landing,i!==0&&u.hurricane&&u.hurricane.start+spinDuration,
     i!==0&&u.tremor&&u.tremor.start+contacts[2],i!==2&&u.star?.returnAt]
     .some(end=>end>until+epsilon)

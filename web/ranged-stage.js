@@ -156,8 +156,8 @@ export function rangedStage(body,id,assets,place){
       bird.rotation.set(.24,.31,.23)
       const [,,forward,side,height]=sunOrigin
       const draw=ramp(1-age/.22)
-      // The stage model omits the battlefield's 1.25 scale.
-      bird.position.set(.12*age+side*draw/1.25,1.52-.56*age+(height/1.25-1.52)*draw,.55+age*1.46+(forward/1.25-.55)*draw)
+      // The menu parent already reflects X and omits the battle scale.
+      bird.position.set(.12*age-side*draw/1.25,1.52-.56*age+(height/1.25-1.52)*draw,.55+age*1.46+(forward/1.25-.55)*draw)
       animate(bird,clip,age)
       bird.updateWorldMatrix(true,true)
       for(const tip of tips){
