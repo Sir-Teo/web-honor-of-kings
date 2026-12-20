@@ -45,6 +45,7 @@ export function castDaji(g,u,i,{start,v,target,hit}){
     g.effect('heartHit',e,e,null,.28,repeat?1.4:2.2).spell=i
     if(!e.hp)return
     e.stacksMagic=e.captivated>g.time?Math.min(3,e.stacksMagic+1):1
+    e.captivator=u
     e.resistPerStack=reduction
     e.captivated=g.time+3
     if(charm&&e.stun>g.time)e.charmEnd=charm

@@ -106,7 +106,7 @@ test('portrait controls displace a single bar without shrinking it or hiding its
   assert.ok(bounds[0].top>=portraits.bottom)
 })
 
-test('compact bars reserve space for visible marks, hearts and recall until expiry',()=>{
+test('compact bars reserve space below for marks and recall, leaving Captivate to the side',()=>{
   for(const width of [48,65,105]){
     const k=Math.max(.32,width/186)
     function depth(effect,t=1){
@@ -119,7 +119,7 @@ test('compact bars reserve space for visible marks, hearts and recall until expi
     assert.ok(depth(mark)>=31*k+1.5*Math.max(11,24*k))
     assert.equal(depth(mark,2),plain)
     assert.equal(depth({mark:{until:2,left:0}}),plain)
-    assert.ok(depth({captivated:2})>=30*k+.8*Math.max(19,width*.26))
+    assert.equal(depth({captivated:2}),plain)
     assert.ok(depth({recall:2,dagger:{until:2}})>=40*k+5)
     assert.equal(depth({captivated:2,recall:2},2),plain)
   }

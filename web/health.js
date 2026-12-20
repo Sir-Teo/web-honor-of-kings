@@ -12,6 +12,7 @@ import {threatPoses} from './tower-aim.js'
 import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
 import {manaShieldReady} from './magic-items.js'
+import {attributeRenderer} from './attribute-hud.js'
 
 // One SoulFore socket per visible hero. Favor the protections that can
 // stop a lethal hit, in the same order as Match.hurt.
@@ -118,6 +119,7 @@ export async function healthBars(game,reduced){
   const [bar,badge,clips]=await Promise.all([
     sheet('bars'),sheet('status'),fetch('assets/status-motion.json').then(r=>r.json())
   ])
+  const attributes=attributeRenderer(clips.attribute,bar,reduced)
   const shown=new WeakMap()
   function badgeFrame(u,key,t){
     const color=key==='silence'?'purple':key==='stun'||key==='knock_up'||key==='fear'||
@@ -325,9 +327,6 @@ export async function healthBars(game,reduced){
       ctx.fillStyle=edge?'#ffdb83':hidden?'white':'#ffaf94'
       if(edge)bar(ctx,'Battle_EnemyInGrass',93*k-(ctx.measureText(label).width+size)/2-2,-12-size/2,size,size)
       ctx.fillText(label,93*k+(edge?size/2:0),-8)
-    }else if(u===player&&u.rageEnd>t){
-      ctx.fillStyle='#ffdc8b'
-      ctx.fillText('Rage ×'+u.rage,87*k,-8)
     }else if(!hideName&&showName(u,player,game.settings.heroNames)){
       ctx.font='bold '+Math.max(11,23*k)+'px HoK'
       ctx.fillStyle=u===player?'#fff3c4':u.team===player.team?'#d6f1ff':'#ffdfd4'
@@ -340,7 +339,7 @@ export async function healthBars(game,reduced){
     }
     ctx.restore()
   }
-  return {drawHealth,bar,drawBadge,clearBars,pickBar}
+  return {drawHealth,bar,drawBadge,clearBars,pickBar,attributes}
 }
 
 function showName(u,player,mode){
@@ -375,7 +374,7 @@ export function heroBounds(u,body,screen,scale){
 
 // Reserve the player's position first. Keep crowded bars close to their unit,
 // even when several allies share the fountain or a landing point.
-export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=strip?.width??Infinity,watched=player,hud=[]){
+export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=strip?.width??Infinity,watched=player,hud=[],attributes){
   const priority=u=>u===player||u===watched?0:u.team!==player.team?1:2
   entries.sort((a,b)=>priority(a.u)-priority(b.u))
   const focus=entries.find(b=>b.u===watched)?.body
@@ -407,6 +406,9 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     // timed indicators. Units elsewhere on the map must have no effect.
     const defer=name&&!bar.warningSize&&bar.density>=4
     let top=badge||Math.ceil(17*k)+(name&&!defer?20:2)
+    const a=attributes?.prepare(bar,player,t,screenWidth)
+    if(attributes)bar.attribute=a
+    if(a)top=Math.max(top,Math.ceil(-a.top))
     if(protectionFrame(u,t))top=Math.max(top,Math.ceil(27*k)+2)
     if(bar.warningSize){
       top+=bar.warningSize
@@ -417,9 +419,8 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     const gauge=u===player&&u.hiddenUntil>t?belowMana+(u.recall>t?7:0)+4:0
     const marks=u.mark?.until>t&&u.mark.left?31*k+1.5*Math.max(11,24*k):0
     const casting=u.recall>t?belowMana+5:0
-    const hearts=u.captivated>t?30*k+.8*Math.max(19,width*.26):0
-    const bottom=Math.ceil(Math.max(gauge,marks,casting,hearts,43*k))+2
-    const left=149*k,right=97*k
+    const bottom=Math.ceil(Math.max(gauge,marks,casting,a?.bottom||0,43*k))+2
+    const left=Math.max(149*k,a?-a.left:0),right=Math.max(97*k,a?.right||0)
     const below=strip&&x+right>strip.left&&x-left<strip.right&&y>=0?strip.bottom+top:0
     // Keep the watched bar anchored when a different character runs
     // underneath it. Other bars can make room for the entire group.

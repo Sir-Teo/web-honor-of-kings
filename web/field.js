@@ -88,7 +88,7 @@ import {minimap} from './minimap.js'
 import {drawEdges,edgeEnemies} from './enemy-edge.js'
 import {controlParticles} from './control-particles.js'
 import {shadowWarnings,shadowCircle} from './shadow-warning.js'
-import {healthBars,placeBars,heroBounds} from './health.js'
+import {healthBars,placeBars,heroBounds,threatIcon} from './health.js'
 import {autoPurchase} from './auto-purchase.js'
 import {inSight,visibleDouble} from './vision.js'
 import {bossName} from './river.js'
@@ -190,7 +190,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }))
     }finally{lineup.dispose()}
   }
-  const [map,{drawHealth,bar,drawBadge,clearBars,pickBar},arrow,lightning,frost,snow,
+  const [map,{drawHealth,bar,drawBadge,clearBars,pickBar,attributes},arrow,lightning,frost,snow,
     drawNumbers,drawControlParticle,drawLevel,reticles,drawFlash,slam,holy,kaizerSprites,targets,drawAttackRange,drawSkillRing,
     {drawAim,place:placeAreas}]=
     await (renderer?Promise.all(core):canvasEntry())
@@ -479,6 +479,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     const box=buffs?.getBoundingClientRect()
     strip=w>h&&box?.height?{left:box.left,right:box.right,bottom:box.bottom+3,width:w}:null
     hudBounds=hudElements.map(el=>el.getBoundingClientRect()).filter(b=>b.width&&b.height)
+    // Portrait effects float below the portraits. Allow bars on either side
+    // of that column, as well as above and below it.
+    if(w<=h&&box?.height)hudBounds.push({left:box.left-2,right:box.right+2,top:box.top-2,bottom:box.bottom+2})
   }
   const barWidth=()=>Math.max(48,Math.min(105,s*5))
   // Both camera presets use the same projection for the scene, aim,
@@ -1313,7 +1316,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       drawAim(ctx,screen(impact.center),s,aspect,{kind:'impact',reach:impact.radius},null,player)
       drawAim(ctx,screen(player),s,aspect,{...game.input.shape,reach:impact.distance},aim,player)
     }
-    const bars=[],structures=[]
+    const bars=[],structures=[],occupied=[]
     const precise=game.input.precision
     const order=game.input.order
     const engagement=order?.attackMove&&game.input.focus
@@ -1430,6 +1433,15 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       else{
         if(small||u.wild)drawControlParticle(ctx,u,t,x,barY,s,reduced.matches)
         drawHealth(ctx,u,x,barY,width,u===selected&&selection)
+        if(u.boss){
+          const b={u,x,y:barY,width}
+          const a=attributes.prepare(b,player,t,w,threatIcon(u,player,t))
+          if(a){
+            b.attribute=a
+            attributes.draw(ctx,b)
+            occupied.push({left:x+a.left,right:x+a.right,top:barY+a.top,bottom:barY+a.bottom})
+          }
+        }
       }
       if(u.kind==='tower'||u.kind==='base'){
         // Reserve the siege protection badge and shield strip beside the HP bar.
@@ -1493,11 +1505,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     }
     const edges=ending==null?edgeEnemies(game,hidden,screen,w,h):[]
     // A hero just below the camera can still project a detached HP bar over the HUD.
-    const occupied=[]
     if(stealth)for(const b of bars)stealth.prepare(b)
     const watched=player.hp?player:game.input.spectator
     const visibleBars=edges.length?bars.filter(b=>!edges.some(e=>e.u===b.u)):bars
-    const sorted=placeBars(visibleBars,player,t,occupied,game.settings.heroNames,strip,w,watched,hudBounds)
+    const sorted=placeBars(visibleBars,player,t,occupied,game.settings.heroNames,strip,w,watched,hudBounds,attributes)
     occupied.push(...structures)
     if(player.autoPurchase&&player.hp&&sorted.at(-1)?.u===player)
       drawPurchase?.(player.autoPurchase,t,sorted.at(-1),occupied,w,h,shopRight,shopBottom)
@@ -1534,14 +1545,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     root.classList.toggle('leaping',!!player.leap||!!player.halberd||!!player.excalibur||!!player.dianMotion&&player.action==='Spell3'||player.beam>t&&h<420)
     for(const b of sorted){
       drawHealth(ctx,b.u,b.x,b.y,b.width,b.selection,smiteAim,b.hideName)
+      attributes.draw(ctx,b)
       stealth?.draw(ctx,b)
-      if(b.u.captivated>t&&hearts[2]?.naturalWidth){
-        const size=Math.max(19,b.width*.26)
-        const right=Math.max(size*1.5,Math.min(w,b.x+b.width/2))
-        const top=b.y+Math.max(.32,b.width/186)*30
-        for(let j=0;j<b.u.stacksMagic;j++)
-          ctx.drawImage(hearts[2],right-(j+1.5)*size*.5,top-size*.2,size,size)
-      }
     }
     radar.frame(cx,cy,w/s,h/s/aspect,longShot)
     for(const u of game.heroes)if(u!==player&&u!==game.input.spectator&&!hidden.has(u))radar.marker(u,colors[u.team])
