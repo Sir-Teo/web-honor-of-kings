@@ -210,6 +210,14 @@ Tap the model or sword in **Final preparations** to cycle through the selected h
 
 The browser uses 15 draft sprites and seven animation clips from the supplied APK. The extractor checks the animation components on Form_HeroSelectBanPick, PanelCenter, Timer and Tips. The team panels and headings follow 60 fps curves. The 30 fps ban display uses the three-portrait layout of pnl_BanHeroDisplay, including its lock icons and title lines. The browser adds hero names and a one-second hold between the two clips. The side animations move inside stationary tap targets on wide screens. Run `node tests/ban-display.cjs` to check the reveal and clock handoff. The atlas texture match is provisional. Run `node --test tests/ban-pick.test.js` for lineups. With the server running, use `node tests/ban-pick.cjs`, `node tests/ban-pick-clock.cjs`, `node tests/ban-pick-find.cjs` and `node tests/ban-pick-layout.cjs` for battle entry, timers, search, touch, keyboard and resizing.
 
+### Common skills
+
+In Hero Selection, tap the common skill or press **G**. Hover or use the arrow keys to inspect a skill. On touchscreens, hold its icon for a moment. The nameplate marks the equipped skill. The ring follows the skill you’re inspecting. Tap the preview or press **Space** with a skill focused to play or stop the demonstration. Tap a skill or press **Enter** to equip it. Use the back arrow or **Esc** to leave your choice unchanged.
+
+The grid uses the supplied APK’s `Form_AddedSkill`, including its selection ring, nameplate, play button, description panel and 60 Hz entrance and exit tracks. The desktop layout keeps the original 896 to 384 panel split. Narrow screens use four columns and place the details below. Reduced motion skips the transitions. Playback always requires a tap, click or keypress. Only the requested animation downloads.
+
+`tools/field.py` calls `tools/added_skill.py` to export the menu. Heal uses the APK’s 420 × 240 still. The other stills and all 11 animations come from the browser practice match. With Playwright, Chrome and Pillow installed, run `node tools/record-spells.cjs` to record them again or `node tools/record-spells.cjs smite heal` to update specific skills. The recorder runs the game at 30 ticks per second and saves every second frame. It uses `.work/env/bin/python` unless you set `PYTHON`. Run `node tests/spellbook.cjs` with the server running to check touch, mouse and keyboard selection, playback and cancellation.
+
 ### Lane Pre-pick and team setup
 
 In the lobby, tap **Lane Pre-pick** or press **L**. Choose two lanes in order using the map, banners or number keys **1–5**. Tap a portrait to set that lane’s starting hero. Choosing a portrait also adds the lane if you have a free slot. **Swap** or **S** exchanges first choice and backup. **Fill** or **F** takes the remaining lane. Select **Hero lane** to return to picking a hero without a fixed lane. Confirm saves the choices on this browser.

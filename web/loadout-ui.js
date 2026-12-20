@@ -7,28 +7,9 @@ import {editArcana} from './arcana-ui.js'
 import {equipment} from './shop.js'
 import {art} from './heroes.js'
 import {popularLoadouts} from './popular-loadouts.js'
+import {chooseSpell} from './spellbook.js'
 
-export function chooseSpell(dialog,current,choose){
-  dialog.innerHTML='<section class="spellbook"><header><h2>Common skills</h2><button aria-label="Cancel">×</button></header><div>'+Object.entries(commonSkills).map(([key,s])=>
-    `<button data-common="${key}" aria-pressed="${current===key}"><img alt="" src="assets/skills/common-${key}.png"><span><b>${s.name}</b><em>${s.cd}s</em><small>${s.description}</small></span></button>`).join('')+'</div></section>'
-  dialog.querySelectorAll('button').forEach(b=>b.onclick=()=>{
-    if(b.dataset.common){
-      choose(b.dataset.common)
-    }
-    dialog.close()
-  })
-  const list=dialog.querySelector('.spellbook div')
-  list.onkeydown=e=>{
-    const index=[...list.children].indexOf(e.target)
-    const cols=getComputedStyle(list).gridTemplateColumns.split(' ').length
-    const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-cols,ArrowDown:cols}[e.key]
-    if(!step||index<0)return
-    e.preventDefault()
-    list.children[index+step]?.focus()
-  }
-  dialog.showModal()
-  list.querySelector('[aria-pressed=true]').focus()
-}
+export {chooseSpell}
 
 function plan(hero,page){
   return buildFor(hero,page.builds,spellFor(hero,page)).map(id=>items[indexOf(id)])

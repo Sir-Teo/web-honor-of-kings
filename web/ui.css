@@ -341,20 +341,8 @@ dialog:has(.equipment){width:min(890px,96vw);padding:0;overflow:hidden}
 .spell:is(.recharging,.empty,[data-blocked]) span{text-shadow:0 1px 3px #020b1c,0 0 5px #020b1c}
 .spell span,#shadow span{position:relative;z-index:1}
 #heroStats img,#commonPick img{width:1.7em;vertical-align:middle;margin-right:.5em;border-radius:50%}
-dialog:has(.spellbook){padding:0;width:min(880px,94vw);overflow:hidden}
-.spellbook{display:flex;flex-direction:column;max-height:89dvh;font-size:clamp(13px,1.6vw,16px)}
-.spellbook header{display:flex;justify-content:space-between;align-items:center;background:#06172c80;padding:0 1em}
-.spellbook h2,.spellbook button{margin:0}
-.spellbook header button{padding:.25em .4em;border:0;font-size:1.65em;background:none}
-.spellbook div{display:grid;grid-template-columns:repeat(2,1fr);overflow:auto;touch-action:pan-y;gap:.55em;padding:.8em}
-.spellbook em{float:right;font-style:normal;color:var(--gold)}
-.spellbook small{display:block;font-size:.88em;color:var(--pale);margin-top:.2em}
-[data-common] img{width:3.2em;border-radius:50%;border:1px solid #d2b879}
-@media(max-width:620px){.spellbook div{grid-template-columns:1fr}}
 .summary img{float:left;width:2.5em;margin-right:.65em;border-radius:50%}
 #heroStats,#commonPick{color:var(--gold);border-color:#edd09099}
-[data-common]{display:flex;align-items:center;gap:.8em;text-align:left;padding:.7em;line-height:1.3;background:#06182d88}
-[data-common][aria-pressed=true]{color:var(--gold);border-color:currentColor;background:#3b536c}
 #common{position:absolute;bottom:5%;right:calc(5% + var(--b)*3.6);border-radius:50%;width:var(--b);aspect-ratio:1;background:#112d48 var(--icon) center/cover;border-color:var(--gold);color:transparent;text-shadow:none}
 #common.smite:not(.cool){
   color:#fff;font-weight:700;text-shadow:0 1px 3px black,0 0 4px black;
