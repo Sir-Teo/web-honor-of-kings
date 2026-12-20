@@ -39,6 +39,7 @@ import {wheelRadius} from './skill-wheel.js'
 import {shape,burst} from './aim.js'
 import {loading,scoreboard,scoreDisplay} from './match-ui.js'
 import {liveScore} from './live-score.js'
+import {healthSegments} from './health.js'
 import {lastHitDamage} from './strikes.js'
 import {commonSkills,canUseCommon,smiteDamage,smitePreview,executeMarker,flashLanding,disruptHint} from './common.js'
 import {sound,configureAudio,unlock,stopSounds,voiced,skillAudio} from './audio.js'
@@ -101,7 +102,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     <button id="moon" hidden data-key="N" aria-keyshortcuts="N" aria-label="Moonguard"><span></span></button>
     <button id="roam" hidden data-key="Y" aria-keyshortcuts="Y"><span></span></button>
     <div id="dock"><div id="castHint"></div>
-    <div id="vitals"><button id="combatStats" aria-label="Hero stats" aria-keyshortcuts="F2" title="Hero stats (F2)" data-key="F2"><img src="${art(pick)}" alt=""></button><div><strong></strong><div class="health"><span></span></div><div class="resource"><span></span></div></div></div>
+    <div id="vitals"><button id="combatStats" aria-label="Hero stats" aria-keyshortcuts="F2" title="Hero stats (F2)" data-key="F2"><img src="${art(pick)}" alt=""></button><div><strong></strong>
+      <div class="health"><span></span><i></i><i></i><i></i><i></i></div>
+      <div class="resource"><span></span></div></div></div>
     ${combatMarkup(pick,common,settings.advanced)}
     <div id="keys"><b></b> Move<br><span class="keyModes"><span><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu</span><span><b>Right-click</b> Cancel aim<br><b>X</b> Stop &nbsp; <b>Esc</b> Cancel</span></span><span id="openingHint" hidden><br><b>End</b> Follow guide</span><span id="cycleHint"><br><b>L</b> Cycle target</span><span id="watchKeys"><b>&#96;</b> Auto view<br><b>7 8 9 0</b> Watch ally<br><b>← →</b> Cycle allies<br><b>K</b> Death recap</span></div>
     </div><div id="announcement" role="status" aria-live="polite"></div><div id="status"><span></span><small id="scoreMessage" aria-live="polite" hidden><img hidden alt=""><b></b></small><small id="watchInfo"></small><div><button hidden id="deathRecap">Death recap</button><button hidden id="spectate" aria-keyshortcuts="&#96;">Auto view</button></div></div><div id="buffs" role="group" aria-label="Active effects" aria-keyshortcuts="F3"></div>
@@ -1093,10 +1096,13 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const vitals=$('#vitals')
   const info=vitals.querySelector('strong')
   const hp=vitals.querySelector('.health'),resource=vitals.querySelector('.resource')
+  const healthStrips=hp.querySelectorAll('i')
   resource.hidden=!p.maxMana&&![105,537].includes(pick.id)
   function updateVitals(){
     info.textContent=pick.name+' · Lv. '+p.level
-    hp.style.setProperty('--fill',100*p.hp/p.max+'%')
+    const {general,veil,total,preview}=healthSegments(p,g.time)
+    const parts=[p.hp,general,veil,preview]
+    healthStrips.forEach((strip,i)=>{strip.style.width=100*parts[i]/total+'%'})
     hp.firstChild.textContent=Math.ceil(p.hp)+' / '+p.max
     resource.style.setProperty('--fill',(p.maxMana?100*p.mana/p.maxMana:pick.id===537?(p.resolve||0)*100/6:p.spirit)+'%')
     resource.firstChild.textContent=p.maxMana?Math.floor(p.mana)+' / '+p.maxMana:pick.id===537?'Resolve '+(p.resolve||0)+' / 6':'Spirit '+Math.floor(p.spirit)

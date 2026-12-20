@@ -66,7 +66,22 @@ async function run(){
       near(general[0],health[2]);near(general[2],.13*span)
       near(veil[0],.51*span);near(veil[2],.22*span)
       near(heal[0],.73*span);near(heal[2],.14*span)
+      if(!hasTouch){
+        const widths=await p.locator('#vitals .health i').evaluateAll(nodes=>nodes.map(n=>
+          n.getBoundingClientRect().width/n.parentElement.getBoundingClientRect().width))
+        assert.equal(widths.length,4)
+        widths.forEach((value,i)=>near(value,[.38,.13,.22,.14][i]))
+      }
       if(process.env.CAPTURE)await p.screenshot({path:(process.env.BOW_CAPTURE||'.work/protect-')+width+'.jpg'})
+      await press('#pause')
+      await press('.pauseMenu nav button:nth-child(2)')
+      const stats=await p.locator('.pauseMenu dl').evaluate(dl=>Object.fromEntries(
+        [...dl.querySelectorAll('dt')].map(dt=>[dt.textContent,dt.nextElementSibling.textContent])))
+      const max=await p.evaluate(()=>me.max)
+      assert.equal(stats['General shield'],String(Math.ceil(max*.13)))
+      assert.equal(stats['Magic-only shield'],String(Math.ceil(max*.22)))
+      assert.equal(stats['Time Flux healing'],Math.round(max*.14)+' HP expected')
+      await press('#resume')
       await p.evaluate(()=>{
         me.hp=me.max
         me.reviveReady=g.time+1

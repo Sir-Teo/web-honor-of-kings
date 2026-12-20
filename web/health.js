@@ -22,6 +22,16 @@ export function protectionFrame(u,t){
   if(manaShieldReady(u,t))return 'Battle_SoulFore_ChiRe'
 }
 
+// The pending Time Flux heal is a forecast. Reserve space for the shields
+// already in play before fitting it into the bar's remaining width.
+export function healthSegments(u,t,ally=true){
+  const general=u.hp?shieldTotal(u,t):0,veil=u.hp&&u.veil||0
+  const current=u.hp+general+veil,total=Math.max(u.max,current)
+  const pending=ally&&u.hp&&u.flux?.until>t?
+    Math.min(u.max-u.hp,u.flux.damage*.25*recoveryRate(u,t)):0
+  return {general,veil,current,total,pending,preview:Math.min(total-current,pending)}
+}
+
 async function sheet(name){
   const image=new Image()
   image.src='./assets/'+name+'.png'
@@ -210,8 +220,7 @@ export async function healthBars(game,reduced){
     const k=Math.max(.32,width/186),left=Math.round(x-93*k)
     // Include the level badge and resource strip, excluding floating labels.
     targets.push({u,left:left-56*k,right:left+190*k,top:Math.round(y)-17*k,bottom:Math.round(y)+43*k})
-    const general=shieldTotal(u,t),veil=u.veil||0,shield=general+veil
-    const total=Math.max(u.max,u.hp+shield)
+    const {general,current,total,preview}=healthSegments(u,t,u.team===player.team)
     const hp=186*k*u.hp/total
     const color=u===player?'green':u.team===player.team?'blue':'red'
     ctx.save()
@@ -219,22 +228,21 @@ export async function healthBars(game,reduced){
     if(selection)bar(ctx,selection,-17*k,-22*k,220*k,70*k)
     bar(ctx,'Battle_bgHp',-56*k,-17*k,246*k,60*k)
     bar(ctx,'Battle_'+color+'Hp_v44',0,0,hp,16*k)
-    const end=186*k*(u.hp+shield)/total
+    const end=186*k*current/total
     // Magic damage consumes the violet section first. Physical and true
     // damage bypass it, including the two finish markers below.
     const split=186*k*(u.hp+general)/total
     bar(ctx,'bl_base_shield_1',hp,0,split-hp,16*k)
     bar(ctx,'bl_base_shield_2',split,0,end-split,16*k)
-    const loss=Math.min(visibleLoss(u,t),total-u.hp-shield)
+    const loss=Math.min(visibleLoss(u,t),total-current)
     if(loss>0){
       const sprite=u===player?'Battle_greenHp_deduction':u.team===player.team?'Battle_blueHp_sham':
         loss>=u.max*.15?'Battle_redHp_deductionHigh':'Battle_redHp_deduction'
       bar(ctx,sprite,end,0,186*k*loss/total,16*k)
     }
-    if(u.flux?.until>t&&u.flux.damage&&u.team===player.team){
-      const heal=Math.min(total-u.hp-shield,u.flux.damage*.25*recoveryRate(u,t))
+    if(preview>0){
       ctx.globalAlpha=.6
-      bar(ctx,'Battle_Hp_recovery',end,0,186*k*heal/total,16*k)
+      bar(ctx,'Battle_Hp_recovery',end,0,186*k*preview/total,16*k)
       ctx.globalAlpha=1
     }
     for(let mark=1000;mark<total;mark+=1000)

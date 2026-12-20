@@ -455,7 +455,9 @@ def verify_battle_controls(data):
 
 def export_bar_icons(atlas,rects):
     for name,sprite in [('ally-health','Battle_blueHp_v44'),
-                        ('guard-blue','bl_icon_organ_self'),('guard-red','bl_icon_organ_enemy')]:
+                        ('guard-blue','bl_icon_organ_self'),('guard-red','bl_icon_organ_enemy'),
+                        ('vital-health','Battle_greenHp_v44'),('vital-heal','Battle_Hp_recovery'),
+                        ('vital-shield','bl_base_shield_1'),('vital-veil','bl_base_shield_2')]:
         x,y,w,h=rects[sprite]
         rect=(x,y,x+w,y+h)
         atlas.crop(rect).save(out/(name+'.png'))

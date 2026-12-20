@@ -7,6 +7,7 @@ import {arenaDefense,leapPhase,soulActive,soulConversion} from './lu-bu.js'
 import {basePower,criticalRate,criticalMultiplier} from './strikes.js'
 import {matchKeys,castMode,castOverride} from './match-keys.js'
 import {shieldStatus} from './zhaojun.js'
+import {healthSegments} from './health.js'
 import {wheelSettings} from './wheel-settings.js'
 import {propose,waitToVote} from './surrender.js'
 import {xpNeeded,maxLevel} from './skill-order.js'
@@ -87,6 +88,10 @@ function rankPanel(g,i){
 function stats(g){
   const p=g.player
   const list=[['Health',Math.ceil(p.hp)+' / '+p.max]]
+  const {general,veil,pending}=healthSegments(p,g.time)
+  if(general)list.push(['General shield',Math.ceil(general)])
+  if(veil)list.push(['Magic-only shield',Math.ceil(veil)])
+  if(pending)list.push(['Time Flux healing',Math.round(pending)+' HP expected'])
   if(p.maxMana)list.push(['Mana',Math.floor(p.mana)+' / '+p.maxMana])
   const display=n=>Number(n.toFixed(1))
   list.push(['Physical attack',display(basePower(p,g.time))],['Magic attack',display(p.magic||0)])

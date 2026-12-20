@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {heroes} from '../web/heroes.js'
 import {Match} from '../web/game.js'
-import {protectionFrame,placeBars} from '../web/health.js'
+import {protectionFrame,placeBars,healthSegments} from '../web/health.js'
 import {indexOf,items,refreshGear} from '../web/equipment.js'
 import {executeMarker,smitePreview} from '../web/common.js'
 import {itemTimer} from '../web/live-score.js'
@@ -25,6 +25,29 @@ test('the APK level frames and shield strips fit their sockets',()=>{
     assert.deepEqual(bars['Battle_SoulFore_'+name].slice(2),[80,80])
   for(const key of ['bl_base_shield_1','bl_base_shield_2'])
     assert.deepEqual(bars[key].slice(2),bars.Battle_greenHp_v44.slice(2))
+  const assets=JSON.parse(readFileSync('web/assets/sources.json'))
+  for(const [strip,key] of Object.entries({shield:'bl_base_shield_1',veil:'bl_base_shield_2',
+    health:'Battle_greenHp_v44',heal:'Battle_Hp_recovery'})){
+    const file='vital-'+strip+'.png'
+    const [x,y,w,h]=bars[key],image=readFileSync('web/assets/'+file)
+    assert.deepEqual(assets[file],{atlas:'bars.png',rect:[x,y,x+w,y+h]})
+    assert.deepEqual([image.readUInt32BE(16),image.readUInt32BE(20)],[w,h])
+  }
+})
+
+test('Time Flux forecasts fit behind live shields and honor healing penalties without rescaling HP',()=>{
+  const u={hp:500,max:1000,flux:{until:10,damage:800},veil:210,shield:200}
+  assert.deepEqual(healthSegments(u,1),{current:910,general:200,veil:210,total:1000,pending:200,preview:90})
+  assert.equal(healthSegments(u,1,false).pending,0)
+  u.imperil=5
+  u.veil=0
+  assert.equal(healthSegments(u,1).preview,130)
+  u.shield=800
+  assert.deepEqual(healthSegments(u,5),{current:1300,general:800,veil:0,total:1300,pending:200,preview:0})
+  assert.equal(healthSegments(u,10).pending,0)
+  u.hp=0
+  assert.equal(healthSegments(u,5).current,0)
+  assert.equal(healthSegments(u,5).pending,0)
 })
 
 test('Destiny precedes Sanctuary on a lethal hit, and each cooldown belongs only to the allied live board',()=>{

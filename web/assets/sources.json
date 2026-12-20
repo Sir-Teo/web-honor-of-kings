@@ -14918,6 +14918,42 @@
       667
     ]
   },
+  "vital-health.png": {
+    "atlas": "bars.png",
+    "rect": [
+      130,
+      234,
+      316,
+      250
+    ]
+  },
+  "vital-heal.png": {
+    "atlas": "bars.png",
+    "rect": [
+      836,
+      248,
+      880,
+      272
+    ]
+  },
+  "vital-shield.png": {
+    "atlas": "bars.png",
+    "rect": [
+      0,
+      510,
+      186,
+      526
+    ]
+  },
+  "vital-veil.png": {
+    "atlas": "bars.png",
+    "rect": [
+      0,
+      527,
+      186,
+      543
+    ]
+  },
   "azure-float.json": {
     "key": "d63d6430441dece3",
     "sha256": "72efc16cc99e970e2019865869c8392e0143c9a3694bbefd7e64711356e39177"
