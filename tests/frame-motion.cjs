@@ -138,7 +138,7 @@ async function main(){
       await p.evaluate(async()=>{
         const {models}=await (await fetch('assets/shields.json')).json()
         window.shieldX=()=>battleScene.getObjectByName(models.hero.mesh.name)?.position.x
-        const {shield}=await (await fetch('assets/arthur.json')).json()
+        const {mesh:shield}=await (await fetch('assets/arthur-whirl.json')).json()
         window.orbitX=()=>battleScene.getObjectByName(shield.name)?.parent.position.x
       })
       await p.waitForFunction(()=>{

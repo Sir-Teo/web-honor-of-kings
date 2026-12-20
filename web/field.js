@@ -1206,7 +1206,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
       ctx.restore()
     }
-    if(holy&&!fx.arthur)holy(screen,s,aspect,hidden)
+    if(holy&&!fx.arthur)holy(screen,s,aspect,hidden,reduced.matches)
     if(slam)slam(screen,s,aspect,!!fx.slam,displayPoint,frames.flight.time)
     spear?.(game,screen,s,aspect,displayPoint,frames.flight.time,!!fx.spear)
     if(hammer){

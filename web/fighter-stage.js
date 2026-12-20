@@ -30,12 +30,13 @@ export function fighterFraming(id,slot,t,aspect){
 }
 
 export async function fighterStage(body,id,place){
-  if(id===166)return (slot,t,remaining,aspect)=>{
+  if(id===166)return (slot,t,remaining,aspect,reduced)=>{
     const group=body.shields
     group.visible=slot===1&&t>=0&&t<5
     if(group.visible){
-      group.rotation.set(.4,t*4+body.rotation.y,0)
-      group.scale.setScalar(Math.min(.95,aspect*.77)*fade(t,5))
+      group.rotation.set(.4,body.rotation.y,0)
+      group.scale.setScalar(Math.min(.73,aspect*.59))
+      group.pose(t,reduced)
     }
     if(slot===0&&remaining&&t<.85){
       const wave=place('rush',0,1,.6,1,fade(t,.85),0,Math.PI)

@@ -94,7 +94,7 @@ export function stageFraming(id,slot,t,aspect,pull,remaining,attacking,vertical)
 
 export async function stageEffects(body,id,quality){
   if(!loaders[id])return
-  const option=[169,142,152].includes(id)?quality==='eco':[105,106,109,117,118,123,129,153,167,184].includes(id)?quality:undefined
+  const option=[169,142,152].includes(id)?quality==='eco':[105,106,109,117,118,123,129,153,166,167,184].includes(id)?quality:undefined
   const [assets,basic,bolts,contacts]=await Promise.all([
     loaders[id](body,option),previewProjectile(body,id),
     id===537&&lightningPools(body,true).catch(console.warn),
@@ -386,7 +386,7 @@ export async function stageEffects(body,id,quality){
       const age=progress*tempestPreviewDuration(leftClips)
       fighter(leftClips?slot:null,leftClips?age:age+tempestPreviewDuration(1),leftClips,aspect)
       if(!leftClips)swordPose(pools,0,suit,t-contactFrame(suit)/30)
-    }else if(fighter)fighter(slot,t,leftClips,aspect)
+    }else if(fighter)fighter(slot,t,leftClips,aspect,reduced?.matches)
     if(id===123&&slot===0)pools.trails.draw(t,null,null,reduced?.matches)
     if(id===123&&slot===1)pools.shield.draw(t,null,null,reduced?.matches)
     if(strike){

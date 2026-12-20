@@ -2,29 +2,49 @@ import {glowSheet} from './glow-sheet.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
+import {whirlFrame} from './whirl.js'
 
 const loader=new T.TextureLoader()
 const texture=name=>loader.loadAsync('assets/arthur-'+name+'.png')
 const parts=()=>fetch('assets/arthur.json').then(r=>r.json())
 const add={blending:T.AdditiveBlending}
 
-// The three shields are baked into one XY mesh. Both halves share the same UVs.
-function orbit(parent,data,shield,trail){
+function orbit(parent,data,shield,trail,whirl){
   const group=new T.Group()
-  const shields=effectPool(group,data.shield,shield).take()
-  shields.rotation.x=-Math.PI/2
-  const light=effectPool(group,data.trail,trail,add).take(.72)
-  light.rotation.x=-Math.PI/2
-  light.scale.setScalar(2.72)
-  light.position.y=-.12
+  const layer=whirl||data.lowOrbit
+  const pool=effectPool(group,layer.mesh||data.shield,shield)
+  const shields=Array.from({length:layer.pivots?.length||1},()=>pool.take())
+  const light=effectPool(group,data.trail,trail,add).take()
+  group.pose=(age,reduced)=>{
+    const frame=whirlFrame(layer,age,reduced)
+    group.visible=!!frame
+    if(!frame)return
+    for(const [i,m] of shields.entries()){
+      const {x,z,yaw,spin,size,opacity}=frame.shields[i]
+      m.position.set(x,0,z)
+      m.rotation.set(-Math.PI/2,yaw,spin,'YXZ')
+      m.scale.setScalar(size)
+      m.material.opacity=opacity
+    }
+    const glow=frame.trail
+    light.visible=!!glow
+    if(!glow)return
+    light.position.y=glow.height
+    light.rotation.set(-Math.PI/2,glow.yaw,0,'YXZ')
+    light.scale.setScalar(glow.width)
+    light.material.opacity=glow.alpha
+    const [r,g,b]=glow.rgb
+    light.material.color.setRGB(r/255,g/255,b/255,T.SRGBColorSpace)
+  }
   group.visible=false
   parent.add(group)
   return group
 }
 
-export async function arthurPools(scene){
-  const [data,shield,trail,flame,seal,charge]=await Promise.all([
-    parts(),...['shield','trail','flame','seal','charge'].map(texture)
+export async function arthurPools(scene,quality){
+  const [data,whirl,shield,trail,flame,seal,charge]=await Promise.all([
+    parts(),quality!=='eco'&&fetch('assets/arthur-whirl.json').then(r=>r.json()),
+    ...['shield','trail','flame','seal','charge'].map(texture)
   ])
   const marks=effectPool(scene,data.mark,shield)
   const rush=effectPool(scene,data.charge,trail,add)
@@ -32,36 +52,37 @@ export async function arthurPools(scene){
   const rims=effectPool(scene,data.halo,trail,add)
   const rays=effectPool(scene,data.ray,charge,add)
   const seals=effectPool(scene,data.floor,seal,add)
-  return {pools:{marks,rush,column,rims,rays,seals},data,shield,trail}
+  return {pools:{marks,rush,column,rims,rays,seals},data,shield,trail,whirl}
 }
 
-export async function arthurPreview(body){
-  const [{pools,data,shield},trail]=await Promise.all([arthurPools(body),glowSheet('arthur-trail')])
-  body.shields=orbit(body,data,shield,new T.CanvasTexture(trail))
+export async function arthurPreview(body,quality){
+  const [{pools,data,shield,whirl},trail]=await Promise.all([arthurPools(body,quality),glowSheet('arthur-trail')])
+  body.shields=orbit(body,data,shield,new T.CanvasTexture(trail),whirl)
   body.shields.position.y=1.1
   return pools
 }
 
 export async function arthurEffects(scene,game){
-  const {pools:{marks,rush,column,rims,rays,seals},data,shield,trail}=await arthurPools(scene)
+  const {pools:{marks,rush,column,rims,rays,seals},data,shield,trail,whirl}=await arthurPools(scene,game.settings.quality)
   const rings=new Map()
-  for(const u of game.heroes)if(u.hero.id===166)rings.set(u,orbit(scene,data,shield,trail))
+  for(const u of game.heroes)if(u.hero.id===166)rings.set(u,orbit(scene,data,shield,trail,whirl))
   function horizontal(pool,p,height,yaw,radius,depth,opacity){
     const mesh=pool.take(opacity)
     mesh.position.set(p.x,height,p.y)
     mesh.rotation.set(-Math.PI/2,yaw,0,'YXZ')
     mesh.scale.set(radius,radius,depth)
   }
-  return (hidden,visible,displayPoint=u=>u)=>{
+  return (hidden,visible,displayPoint=u=>u,time=game.time,reduced=false)=>{
     const t=game.time
     for(const [u,group] of rings){
       group.visible=!!u.hp&&u.whirlUntil>t&&!hidden.has(u)&&visible(u)
       if(!group.visible)continue
-      const left=u.whirlUntil-t,age=5-left
       const {x,y}=displayPoint(u)
-      group.position.set(x,1.05,y)
-      group.rotation.y=age*4
-      group.scale.setScalar(1.98*Math.min(1,.4+age*5,.4+left*5))
+      // Both tiers reach about 3.1 prefab units at the outer edge.
+      const scale=5/3.1
+      group.position.set(x,(whirl||data.lowOrbit).height*scale,y)
+      group.scale.setScalar(scale)
+      group.pose(Math.max(0,time-(u.whirlUntil-5)),reduced)
     }
     for(const u of game.heroes){
       if(!u.hp||hidden.has(u)||!visible(u)||!(u.holyMark?.until>t))continue
@@ -102,14 +123,14 @@ export async function arthurSprites(ctx,game){
   const shield=new Image()
   shield.src='assets/arthur-shield.png'
   await shield.decode()
-  return (screen,s,aspect,hidden)=>{
+  return (screen,s,aspect,hidden,reduced=false)=>{
     const t=game.time
     for(const u of game.heroes){
-      if(!(u.whirlUntil>t)||hidden.has(u))continue
+      if(!u.hp||!(u.whirlUntil>t)||hidden.has(u))continue
       ctx.save()
       ctx.translate(...screen(u,1))
       ctx.scale(s,s*aspect)
-      ctx.rotate((u.whirlUntil-t)*4)
+      if(!reduced)ctx.rotate((u.whirlUntil-t)*2*Math.PI)
       for(let i=0;i<3;i++){
         ctx.rotate(2*Math.PI/3)
         ctx.drawImage(shield,-1,-4.6,1.04,2.9)

@@ -26,8 +26,9 @@ async function main(){
       await press('#play')
       await press('.roster button:first-child')
       await press('.skills button[title="Whirling Strike"]')
-      await p.waitForFunction(()=>window.previewGroup?.visible&&previewGroup.scale.x>.55)
-      assert.equal(await p.evaluate(()=>previewGroup.children[0].name),'yasedun_van_CPhgz_lwg_01')
+      await p.waitForFunction(()=>window.previewGroup?.visible&&previewGroup.children[0].scale.x===1)
+      assert.equal(await p.evaluate(()=>previewGroup.children[0].name),'yasedun_van_01')
+      assert.equal(await p.evaluate(()=>previewGroup.children.filter(m=>m.name==='yasedun_van_01'&&m.visible).length),3)
       await capture('preview')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
@@ -77,7 +78,7 @@ async function main(){
       await cast(1)
       await p.waitForFunction(()=>document.querySelector('#buffs').textContent.includes('Whirl'))
       await p.waitForFunction(()=>g.player.busy<g.time)
-      await p.waitForFunction(()=>world.getObjectByName('yasedun_van_CPhgz_lwg_01')?.parent.visible)
+      await p.waitForFunction(()=>world.getObjectByName('yasedun_van_01')?.parent.visible)
       await capture('orbit')
       await p.evaluate(()=>{g.heroes[5].x=g.player.x+6})
       await stage('leap')
@@ -123,7 +124,7 @@ async function main(){
       await capture('ground')
       await p.evaluate(()=>{g.time+=5})
       await p.waitForFunction(()=>!world.getObjectByName('yase_Cylinder_CPhgz_wzj_001_globle').visible&&
-        !world.getObjectByName('yasedun_van_CPhgz_lwg_01').parent.visible&&
+        !world.getObjectByName('yasedun_van_01').parent.visible&&
         !world.getObjectByName('yasedun_van_04').visible)
       assert.deepEqual(errors,[])
       console.log(hasTouch?'Touch':'Keyboard','Arthur charge, mark, orbit and seal OK')
