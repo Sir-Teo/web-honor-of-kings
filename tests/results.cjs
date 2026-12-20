@@ -46,6 +46,13 @@ async function main(){
       await p.locator(".results>header>div img").evaluate(img=>img.decode())
       assert.equal(await p.locator('.mvp').count(),2)
       assert.equal(await p.innerText('.proficiencyGain b'),winningTeam?'+10':'+20')
+      await p.tap('.proficiencyGain')
+      await p.waitForSelector('.profitReport[open]')
+      assert.equal(await p.innerText('.tierGain small'),winningTeam?'10 points':'20 points')
+      assert.equal(await p.locator('.profitReport [data-axis]').count(),5)
+      await p.tap('.profitReport header button')
+      await p.waitForSelector('.profitReport',{state:'detached'})
+      assert.ok(await p.isVisible('#lobby'))
       assert.equal(await p.locator('#resume').count(),0)
       assert.ok(await p.evaluate(()=>{
         const header=document.querySelector('.results>header')

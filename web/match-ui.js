@@ -12,6 +12,7 @@ import {showMvp} from './mvp.js'
 import {actorIcon,objectiveBanner} from './objective-banners.js'
 import {heroTotals} from './history.js'
 import {emblem,earned} from './proficiency.js'
+import {showProgress} from './progress-report.js'
 import {scoreSignal,signalBoard,estimate,ultimateEstimate,spellStatus,ultimate} from './score-signals.js'
 import {dist} from './kits.js'
 import {laneNames} from './shadow.js'
@@ -311,7 +312,7 @@ export function scoreboard(dialog,g,actions){
     '<button id="backHistory" class="gold">Back to history</button>'
   dialog.innerHTML=`<section class="results">
     <header>
-      ${done&&g.proficiency?`<aside class="proficiencyGain">${emblem(g.proficiency)}<b>+${earned(g.winner)}</b></aside>`:''}
+      ${done&&g.proficiency?`<button type="button" class="proficiencyGain" aria-keyshortcuts="P" aria-haspopup="dialog" aria-label="Match performance and proficiency" title="Match performance and proficiency (P)">${emblem(g.proficiency)}<b>+${earned(g.winner)}</b><span>Progress (P)</span></button>`:''}
       <strong>${g.score[0]}</strong>
       <div>${done?`<img alt="${title}" src="assets/${title.toLowerCase()}.png">`:'<b>Battle overview</b>'}
       <small>${g.practice?'Practice':g.objectives.at(-1)?.name==='Surrender'?'Surrender':'Hero’s Gorge'} · ${g.difficulty} AI · ${time(g.time)}</small></div>
@@ -326,6 +327,8 @@ export function scoreboard(dialog,g,actions){
   const report=dialog.querySelector('.report')
   const tabs=[...dialog.querySelectorAll('[data-panel]')]
   if(done)dialog.querySelector('.reportMvp').onclick=()=>showMvp(g,g.player.team)
+  const progress=dialog.querySelector('.proficiencyGain')
+  if(progress)progress.onclick=()=>showProgress(g,progress)
   reportKeys(dialog.querySelector('.results'))
   const signals=dialog.querySelector('#scoreSignals')
   if(signals){

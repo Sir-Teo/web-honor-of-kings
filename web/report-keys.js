@@ -23,8 +23,8 @@ export function reportKeys(root){
       if(button&&!e.repeat){e.preventDefault();button.focus();button.click()}
       return
     }
-    if(['h','v'].includes(key.toLowerCase())){
-      const button=root.querySelector(key.toLowerCase()==='h'?'.toggleHighlights':'.reportMvp')
+    if(['h','v','p'].includes(key.toLowerCase())){
+      const button=root.querySelector(({h:'.toggleHighlights',v:'.reportMvp',p:'.proficiencyGain'})[key.toLowerCase()])
       if(button&&!e.repeat){e.preventDefault();button.click()}
       return
     }
@@ -57,7 +57,8 @@ export function reportKeys(root){
     }else if(target.matches('.toggleHighlights')){
       if(dx)across(all('.toggleHighlights'),false)
       if(dy)move(dy<0?current():target.closest('.board').querySelector('[data-player]'))
-    }else if(target.matches('.reportMvp')){
+    }else if(target.matches('.reportMvp,.proficiencyGain')){
+      if(dx)move(root.querySelector(target.matches('.reportMvp')?'.proficiencyGain':'.reportMvp'))
       if(dy>0)move(current())
     }else if(target.matches('[data-boss-guide],.pit-actions [data-rally]')){
       const card=target.closest('[data-pit]')
