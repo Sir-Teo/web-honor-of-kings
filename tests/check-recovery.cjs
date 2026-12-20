@@ -1,7 +1,7 @@
 const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
-module.exports=async function checkRecovery(hero,check){
+module.exports=async function checkRecovery(hero,check,setup){
   const browser=await launch()
   try{
     for(const [width,height] of [[1280,720],[740,320],[390,844]]){
@@ -17,6 +17,7 @@ module.exports=async function checkRecovery(hero,check){
         }
       })
       const press=s=>touch?p.tap(s):p.click(s)
+      if(setup)await setup(p)
       await p.route('**/field.js',async route=>{
         const response=await route.fetch()
         const body=(await response.text()).replace('    poseActors(t,visible)\n',
@@ -33,7 +34,7 @@ module.exports=async function checkRecovery(hero,check){
           if(window.g){
             if(window.expectAttack&&this.input.attackPressed){
               window.expectAttack=false
-              tick.call(this,1/30)
+              steps(1)
             }
             return
           }
@@ -41,7 +42,12 @@ module.exports=async function checkRecovery(hero,check){
           this.wave=Infinity;this.time=10;this.defend=this.bot=()=>{}
           Object.assign(this.player,{x:50,y:50,ranks:[1,1,1],level:4,bonus:{speed:80}})
           Object.assign(this.heroes[5],{x:56,y:50,hp:12000,max:12000})
-          window.steps=n=>{for(let i=0;i<n;i++)tick.call(this,1/30)}
+          window.steps=n=>{
+            for(let i=0;i<n;i++){
+              tick.call(this,1/30)
+              window.recordTick?.()
+            }
+          }
           window.matchesPose=(name,t)=>{
             const clip=actor.clips[name],bones={}
             for(const [key,prop] of clip.tracks){

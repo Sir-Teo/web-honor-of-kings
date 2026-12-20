@@ -685,6 +685,19 @@ Ying, Angela, Lian Po and Devara use separate impact sounds on selected attacks 
 
 ## Current fidelity
 
+To compare combat timing, run `CAPTURE=1 node tests/combat-replay.cjs` against the local server. Set `WEBKIT=1` for a second pass in WebKit. This development test uses a fixed lineup, a stationary Lu Bu and a level-four Liu Shan. It operates the desktop and touch controls and samples 170 simulation steps plus the starting state. Look for `.work/combat-<engine>-<width>.json` and screenshots named `.work/replay-<width>-<event>.jpg`. Each log includes positions, action locks, cooldowns, health, shields, control effects and ticks when the game requested sounds.
+
+| Input | Accepted tick | Impact ticks |
+| --- | ---: | --- |
+| E or Robo Smash | 0 | 14 |
+| Q or Overcharge | 25 | Arms the slam |
+| Space or Attack | 47 | 67 |
+| R or Take It for a Spin | 80 | 95, 110, 125, 140, 155, 170 |
+
+The test advances at 30 ticks per second and checks the rendered hand poses at both contacts. Agreement across browsers verifies repeatability. It cannot measure touchscreen latency, audible onset, frame pacing or the timing of a live server.
+
+For a comparison with an original-client recording, use the same hero, opponent, level, build, distance and camera setting. Align each cast to its first visible pose. Compare the first health change, the last frame of crowd control and the first frame that accepts a new direction. Measure the camera in hero heights to account for screen size. Keep input delay separate from cast duration. Check the same changes again during a lane trade, a tower dive and a crowded team fight before applying one hero’s timing to others.
+
 During ordinary movement the WebGL renderer blends from the current pose into the APK run cycle over 100 ms and back to idle over 140 ms. A full reversal turns the model over 120 ms. These browser timings affect only the displayed pose. Keyboard and joystick movement take effect on the next simulation tick. Attacks, stuns and casts interrupt the blend. Reduced motion disables it. Garuda and Devara keep their own APK transitions. Run `node tests/stride.cjs` to check keyboard and touch movement.
 
 In WebGL and Canvas, 32 skills across Angela, Arthur, Cai Yan, Consort Yu, Daji, Gao Changgong, Hou Yi, Liu Shan, Lu Bu, Luban No.7, Sun Bin, Wang Zhaojun and Xiao Qiao use the cast time to sample their APK animations. At rest the hero can finish the animation after the action lock ends. When you move, the model faces the launch direction through release and blends into the current stride over 160 ms. This timing is a browser estimate. Reduced motion skips that blend.
