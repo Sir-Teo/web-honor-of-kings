@@ -1,7 +1,10 @@
+import {lastImpact} from './hurt.js'
+import {recentLosses} from './health-loss.js'
+
 // Record only the parts of a unit that the battlefield can display. Never
 // retain a live hero, a queued callback, an input device or a target graph.
 const shared=['life','max','stun','stunStart','frozen','launchedUntil','launchDuration','petrifiedUntil',
-  'moving','action','busy','attackAt','swing','spawnedAt','deadUntil','interrupted']
+  'moving','action','busy','attackAt','swing','spawnedAt','deadUntil','interrupted','recoilAt','recoilPower']
 const heroKeys=[...shared,'level','maxMana','shieldUntil','veil','silence','fearUntil','slow','recall',
   'recallAt','armorUntil','legacyUntil','moonUntil','rush','hiddenUntil','traceUntil','beam','beamStart',
   'beamEnd','chargingAt','dianStart','ramHits','yingMoving','yingAim','recoverUntil','charge','empowered',
@@ -78,13 +81,31 @@ function watchUnit(record,u,t,due,cache){
       channel(record,'shield',Math.ceil(u.shield),t)
     }
   }
-  if(!u.hero&&!changed&&!due)return
+  const hit=lastImpact(u)
+  if(hit!==cache.hit){
+    cache.hit=hit
+    channel(record,'replayHit',{...hit},t)
+  }
+  if(!u.hero&&!u.boss&&!changed&&!due)return
   for(const key of properties(u.kind))channel(record,key,u[key],t)
   if(cache.defeat!==u.defeat){
     cache.defeat=u.defeat
     channel(record,'defeat',u.defeat?{...snapshot(u.defeat),visible:true}:null,t)
   }
   if(u.hero){
+    const losses=recentLosses(u)
+    if(losses?.at(-1)!==cache.loss){
+      cache.loss=losses.at(-1)
+      channel(record,'replayLosses',losses.slice(),t)
+    }
+    if(cache.defenseItems!==u.defenseItems){
+      cache.defenseItems=u.defenseItems
+      channel(record,'defenseItems',u.defenseItems?new Set(u.defenseItems):null,t)
+    }
+    if(cache.master!==u.master){
+      cache.master=u.master
+      channel(record,'master',u.master?snapshot(u.master):null,t)
+    }
     if(cache.yingCast!==u.yingCast){
       cache.yingCast=u.yingCast
       channel(record,'yingCast',u.yingCast?snapshot(u.yingCast):null,t)
@@ -100,9 +121,10 @@ function watchUnit(record,u,t,due,cache){
       channel(record,'castMotion',cast?{...snapshot(cast),pair:cast.pair?.slice()}:null,t)
     }
   }
-  if(u.boss&&cache.impact!==u.impact){
+  if(u.boss&&(cache.impact!==u.impact||cache.pulse!==u.impact?.index)){
     cache.impact=u.impact
-    channel(record,'impact',u.impact?snapshot(u.impact):null,t)
+    cache.pulse=u.impact?.index
+    channel(record,'impact',u.impact?{...snapshot(u.impact),face:{...u.impact.face}}:null,t)
   }
 }
 

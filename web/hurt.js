@@ -4,6 +4,7 @@ import {curveValue} from './particle-frame.js'
 // Use the same spacing as lane and jungle recoil. Secondary hits shouldn't
 // restart the white frame or turn a long combo into continuous flashing.
 const impacts=new WeakMap()
+export const lastImpact=u=>impacts.get(u)
 export function recordHurt(u,t){
   const last=impacts.get(u)
   if(last&&last.life===u.life&&t>=last.at&&t-last.at<.38)return
@@ -12,7 +13,7 @@ export function recordHurt(u,t){
 
 export function hurtFrame(u,t,reduced){
   if(reduced||!u.hp||u.moonUntil>t)return
-  const hit=impacts.get(u)
+  const hit=u.replayHit??impacts.get(u)
   if(!hit||u.life!==hit.life)return
   const age=t-hit.at
   const tracks=u.hero?hurtCurves.hero:

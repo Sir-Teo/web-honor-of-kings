@@ -1,6 +1,7 @@
 // Browser timings. Each hit drains independently so a rapid volley can't keep
 // the first hit on screen indefinitely. Store actual HP, independent of zoom.
 const history=new WeakMap()
+export const recentLosses=u=>history.get(u)
 const hold=.12,drain=.4
 export function recordLoss(u,t,damage){
   if(!(damage>0&&u.hp>0))return
@@ -11,7 +12,7 @@ export function recordLoss(u,t,damage){
 }
 
 export function visibleLoss(u,t){
-  const losses=history.get(u)
+  const losses=u.replayLosses??history.get(u)
   if(!u.hp||!losses)return 0
   let amount=0
   for(let i=losses.length-1;i>=0;i--){

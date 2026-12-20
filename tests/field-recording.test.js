@@ -6,6 +6,8 @@ import {beginRecording,captureFrame,finishRecording} from '../web/map-recording.
 import {fieldPlayback} from '../web/field-playback.js'
 import {recordMatch,recent} from '../web/history.js'
 import {loadReplay} from '../web/replay-store.js'
+import {hurtFrame} from '../web/hurt.js'
+import {visibleLoss} from '../web/health-loss.js'
 
 function recording(){
   const g=new Match(heroes.find(h=>h.id===166))
@@ -102,6 +104,43 @@ test('camera changes restore lane models, arrows in flight, merged damage and fa
   assert.equal(game.shots.length,0)
   seek(0,0)
   assert.ok(!game.units.some(a=>a.skin))
+})
+
+test('scrubbing a rapid volley restores the original hit flash and health loss',()=>{
+  const g=recording(),p=g.player
+  const frames=[]
+  for(const t of [.4,.5,.6,1.5]){
+    g.time=t
+    g.hurt(g.heroes[5],p,100,false,true)
+    captureFrame(g)
+    frames.push([t,hurtFrame(p,t+.05,false),visibleLoss(p,t+.05)])
+  }
+  const {game,seek}=replay(g)
+  for(const [t,color,loss] of frames.reverse()){
+    seek(t+.05,0)
+    assert.deepEqual(hurtFrame(game.player,t+.05,false),color)
+    assert.equal(visibleLoss(game.player,t+.05),loss)
+  }
+  seek(0,0)
+  assert.equal(visibleLoss(game.player,0),0)
+  assert.equal(hurtFrame(game.player,0,false),undefined)
+})
+
+test('replay preserves the sweep direction and changing river boss pulse count',()=>{
+  const g=recording(),boss=g.bosses[0]
+  const face={x:1,y:0}
+  boss.hp=boss.max
+  boss.impact={kind:'sweep',face,at:241,index:0,hit:false}
+  at(g,240)
+  Object.assign(boss.impact,{index:1,hit:true})
+  at(g,241)
+  face.x=-1
+  const {game,seek}=replay(g)
+  seek(241,0)
+  assert.equal(game.bosses[0].impact.hit,true)
+  seek(240,0)
+  assert.deepEqual(game.bosses[0].impact.face,{x:1,y:0})
+  assert.equal(game.bosses[0].impact.hit,false)
 })
 
 test('report playback restores recorded lineups and precise hp after real combat ticks',async()=>{
