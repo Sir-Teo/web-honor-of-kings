@@ -1,6 +1,9 @@
 import {BanPick} from './ban-pick.js'
 import {banPickStage} from './ban-pick-stage.js'
-import {heroes,art,matchTeams,skillIcon} from './heroes.js'
+import {heroes,art,cardArt,matchTeams,skillIcon} from './heroes.js'
+import {matchesHero} from './gallery.js'
+import {heroTotals} from './history.js'
+import {emblem} from './proficiency.js'
 import {assigned,laneSymbol,positions} from './lanes.js'
 import {commonSkills} from './common.js'
 import {spellFor} from './loadouts.js'
@@ -38,12 +41,21 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     <div class="bpArena">
       ${teamPanel(0)}
       <section class="bpCenter">
-        <nav aria-label="Filter heroes by lane">
+        <nav aria-label="Filter heroes">
           <button data-filter="">All</button>
           ${positions.map(([name])=>`<button data-filter="${name}" aria-label="${name}">${laneIcon(name)}<span>${label(name)}</span></button>`).join('')}
+          <button id="bpFind" aria-keyshortcuts="/" title="Find a hero (/)">Find</button>
+          <select id="bpLane" aria-label="Lane" hidden>
+            <option value="">All lanes</option>
+            ${positions.map(([name])=>`<option value="${name}">${label(name)}</option>`).join('')}
+          </select>
+          <input id="bpQuery" type="search" aria-label="Find a hero" placeholder="Find a hero" enterkeyhint="go" autocomplete="off" spellcheck="false" hidden>
+          <button id="bpSaved" title="Favorites only" aria-label="Favorites only" aria-pressed="false"><img src="assets/favorite.png" alt=""></button>
+          <button id="bpClose" aria-label="Close search" hidden>×</button>
         </nav>
         <div id="bpGrid">${heroes.map(h=>`<button data-hero="${h.id}" title="${h.name} · ${h.lane}">
-          ${portrait(h)}${laneIcon(h.lane)}<span>${h.name}</span><i></i></button>`).join('')}</div>
+          <img class="bpPortrait" src="${cardArt(h)||art(h)}" alt="">${laneIcon(h.lane)}<span>${h.name}</span><i></i></button>`).join('')}</div>
+        <div id="bpEmpty" hidden><p role="status"></p><button>Show all heroes</button></div>
         <section id="bpReady" hidden>
           <div id="bpStage" role="img" tabindex="0" aria-keyshortcuts="ArrowLeft ArrowRight" title="Drag or use the arrow keys to rotate"></div>
           <div id="bpBuild"></div>
@@ -56,7 +68,10 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     </footer>`
   const grid=$('#bpGrid'),ready=$('#bpReady'),confirm=$('#bpConfirm'),timer=$('#bpTurn')
   const cards=all('[data-hero]'),sides=all('[data-side]'),filters=all('[data-filter]')
+  const query=$('#bpQuery'),laneMenu=$('#bpLane'),saved=$('#bpSaved'),empty=$('#bpEmpty')
+  const favorites=settings.favorites,totals=heroTotals()
   let selected=draft.preferred,filter='',displaced='',trading=null,deadline=0,timeout,pausedAt,starting=false,preview
+  let onlySaved=false
   const color=side=>draft.first===side?blue:red
   const tradingHero=()=>trading==null?null:draft.picks[0][trading]
   function leave(){
@@ -68,10 +83,39 @@ export function banPick(root,dialog,setup,settings,save,back,play){
   $('#bpExit').onclick=()=>{leave();back()}
   $('#bpSide').onclick=()=>{draft.plan(selected,draft.seat,1-draft.first);render()}
   $('#bpCancel').onclick=()=>{trading=null;render()}
+  function search(open){
+    for(const button of filters)button.hidden=open
+    $('#bpFind').hidden=open
+    query.hidden=laneMenu.hidden=$('#bpClose').hidden=!open
+    if(open){
+      query.focus({preventScroll:true})
+      renderFooter()
+    }
+    else query.value=''
+  }
+  function filterGrid(){
+    renderGrid()
+    renderFooter()
+    grid.scrollTop=0
+  }
   for(const button of filters)button.onclick=()=>{
     filter=button.dataset.filter
-    renderGrid()
-    grid.scrollTop=0
+    filterGrid()
+  }
+  $('#bpFind').onclick=()=>search(true)
+  function closeSearch(){
+    search(false)
+    filterGrid()
+    $('#bpFind').focus({preventScroll:true})
+  }
+  $('#bpClose').onclick=closeSearch
+  query.oninput=filterGrid
+  laneMenu.onchange=()=>{filter=laneMenu.value;filterGrid()}
+  saved.onclick=()=>{onlySaved=!onlySaved;filterGrid()}
+  empty.querySelector('button').onclick=()=>{
+    filter=''
+    onlySaved=false
+    closeSearch()
   }
   function selectSeat(i){
     if(draft.phase==='intent')draft.plan(selected,i)
@@ -109,27 +153,53 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     })
   }
   function renderGrid(){
-    grid.classList.toggle('filtered',!!filter)
+    const criteria={lane:filter,query:query.value,favorites:onlySaved}
+    grid.classList.toggle('filtered',!!filter||onlySaved||!!query.value.trim())
+    laneMenu.value=filter
+    saved.setAttribute('aria-pressed',onlySaved)
+    saved.firstChild.src=onlySaved?'assets/favorite-on.png':'assets/favorite.png'
     for(const b of filters)b.setAttribute('aria-pressed',b.dataset.filter===filter)
+    grid.querySelector('.bpBio')?.remove()
+    const results=[]
     cards.forEach((b,i)=>{
       const h=heroes[i],ban=draft.bans.findIndex(side=>side.includes(h))
       const team=draft.picks.findIndex(side=>side.some(u=>u.id===h.id))
       const protectedPick=draft.phase==='ban'&&h===draft.preferred
-      b.hidden=!!filter&&h.lane!==filter
+      b.hidden=!matchesHero(h,criteria,favorites)
       b.disabled=ban!==-1||team!==-1||protectedPick||!!draft.player
       b.classList.toggle('taken',ban!==-1||team!==-1)
       b.classList.toggle('recommend',draft.phase==='pick'&&h.lane===draft.lane&&!b.disabled)
       b.setAttribute('aria-pressed',selected===h)
       const status=ban!==-1?'Banned':team!==-1?'Picked':protectedPick?'Your preference':''
+      if(!b.hidden)results.push({b,h,status})
       b.setAttribute('aria-label',[h.name,h.lane,status].filter(Boolean).join(' · '))
       b.querySelector('i').innerHTML=ban!==-1?icon('ban-'+color(ban)):team!==-1?icon('lock-'+color(team)):protectedPick?icon('ready'):''
     })
+    const count=results.length
+    grid.style.setProperty('--matches',Math.max(1,count))
+    empty.hidden=count>0
+    grid.hidden=!empty.hidden
+    if(!empty.hidden)empty.firstChild.textContent=onlySaved&&!favorites.length?
+      'Save favorites with the heart in Heroes.':'No matching heroes'
+    grid.classList.toggle('single',count===1)
+    if(count===1){
+      const {b,h,status}=results[0],points=totals[h.id]
+      const skills=h.skills.map((_,i)=>skillIcon(h,i)).join('')+(h.id===153?skillIcon(h,3):'')
+      b.insertAdjacentHTML('beforeend',`<div class="bpBio">
+        <b>${h.name}</b><small>${h.role} · ${h.lane}</small>
+        <div>${passiveIcon(h)}${skills}</div>
+        <strong>${status||(points?emblem(points)+points+' pts':h===selected?'Selected':'')}</strong>
+      </div>`)
+    }
   }
   function selectHero(h){
+    const searching=!query.hidden
+    if(searching)search(false)
     if(draft.phase==='intent')draft.plan(h)
     displaced=''
     selected=h
     render()
+    if(searching)cards[heroes.indexOf(h)].scrollIntoView({block:'nearest'})
   }
   cards.forEach((b,i)=>b.onclick=()=>selectHero(heroes[i]))
   function renderReady(){
@@ -185,25 +255,39 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     if(!draft.seconds)timer.innerHTML=done?icon('ready','Ready'):icon('vs','VS')
     sides.forEach(renderSide)
     grid.hidden=$('.bpCenter nav').hidden=done
+    if(done)empty.hidden=true
     ready.hidden=!done
     if(done)renderReady()
     else renderGrid()
-    const h=draft.player||selected
-    const note=done?settings.difficulty+' AI · 5v5':ban?'Banned for both teams':
+    renderFooter()
+  }
+  function firstMatch(){
+    return cards.find(b=>!b.hidden&&!b.disabled)
+  }
+  function renderFooter(){
+    const {phase,waiting,mine,lane}=draft
+    const done=phase==='ready',intent=phase==='intent',ban=phase==='ban'
+    const searching=!query.hidden&&!draft.player
+    const h=searching?heroes[cards.indexOf(firstMatch())]:draft.player||selected
+    const note=searching?(h?h.lane:'No available match'):done?settings.difficulty+' AI · 5v5':ban?'Banned for both teams':
       intent?'Pick '+(draft.seat+1)+' · '+lane:draft.player?'Locked in · '+lane:displaced&&!h?displaced:
       h&&h.lane!==lane?'Off lane · '+lane:lane
     $('#bpChoice').innerHTML=`${h?portrait(h):icon(ban?'ban-'+color(0):'empty')}
       <div><b>${h?.name||'Select a hero'}</b><small>${note}</small></div>`
-    const shortcuts=done?(trading==null?
+    renderShortcuts(searching)
+    $('#bpCancel').hidden=trading==null
+    confirm.disabled=(ban||searching)&&!h
+    confirm.textContent=searching?'Select':intent?'Show pick':ban?'Ban':mine?'Lock in':waiting?draft.player?'Finish picks':'Skip to pick':
+      trading==null?'Start battle':'Swap heroes'
+  }
+  function renderShortcuts(searching){
+    const {phase,waiting}=draft
+    const shortcuts=!query.hidden?[...(searching?[['Enter','Select']]:[]),['Esc','Close search']]:phase==='ready'?(trading==null?
       [['1–5','Swap'],['B','Gear'],['G','Spell'],['A','Arcana'],['S','Matchup']]:
       [['1–5','Ally'],['Esc','Cancel'],['Enter','Swap']]):
-      [...(draft.player?[]:[['← ↑ ↓ →','Hero']]),...(intent?[['1–5','Slot'],['F','First pick']]:[]),
+      [...(draft.player?[]:[['← ↑ ↓ →','Hero']]),...(phase==='intent'?[['1–5','Slot'],['F','First pick']]:[]),
         ['Enter',waiting?'Skip':'Confirm']]
     $('#bpKeys').innerHTML=shortcuts.map(([key,action])=>`<span><kbd>${key}</kbd> ${action}</span>`).join('')
-    $('#bpCancel').hidden=trading==null
-    confirm.disabled=ban&&!h
-    confirm.textContent=intent?'Show pick':ban?'Ban':mine?'Lock in':waiting?draft.player?'Finish picks':'Skip to pick':
-      trading==null?'Start battle':'Swap heroes'
   }
 
   // Only time the player's bans and picks. A hidden tab neither drafts
@@ -242,7 +326,7 @@ export function banPick(root,dialog,setup,settings,save,back,play){
   },{signal})
   function step(automatic=false){
     if(starting||signal.aborted)return
-    const previous=draft.phase
+    const previous=draft.phase,wasMine=draft.mine
     if(draft.phase==='intent'){
       draft.start()
       selected=null
@@ -278,17 +362,30 @@ export function banPick(root,dialog,setup,settings,save,back,play){
       return
     }
     if(draft.mine&&!selected)selected=draft.suggestion()
-    if(draft.phase!==previous||draft.mine&&filter&&filter!==selected.lane){
+    if(draft.phase!==previous||wasMine||draft.mine&&query.hidden&&cards[heroes.indexOf(selected)]?.hidden){
+      search(false)
+      onlySaved=false
       filter=''
       grid.scrollTop=0
     }
     next()
   }
-  confirm.onclick=()=>step()
+  confirm.onclick=()=>!query.hidden&&!draft.player?firstMatch()?.click():step()
   window.addEventListener('keydown',e=>{
-    if(e.defaultPrevented||dialog.open||starting||e.ctrlKey||e.metaKey||e.altKey)return
+    if(e.defaultPrevented||dialog.open||starting||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return
     const key=e.key.toLowerCase()
     const click=b=>{e.preventDefault();if(!e.repeat)b?.click()}
+    if(key==='escape'&&!query.hidden)return click($('#bpClose'))
+    if(e.target===query){
+      if(key==='enter'||key==='arrowdown'){
+        const match=firstMatch()
+        click(match)
+        match?.focus({preventScroll:true})
+      }
+      return
+    }
+    if(e.target===laneMenu)return
+    if(key==='/'&&draft.phase!=='ready')return click($('#bpFind'))
     if(key==='escape')return click(trading==null?$('#bpExit'):$('#bpCancel'))
     if(draft.phase==='intent'&&key==='f')return click($('#bpSide'))
     if((draft.phase==='intent'||draft.phase==='ready')&&/^[1-5]$/.test(key)){

@@ -111,11 +111,14 @@ The exporter matches vertex streams against the combined bounds of each mesh’s
 
 Choose **Draft** beside Hero’s Gorge or press **D** for a match with nine bots. **Start Battle** still opens quick selection. In Draft, choose a portrait and an allied slot, switch first pick if desired, then select **Show pick**. Lane Pre-pick keeps your assigned position. Otherwise the hero you show sets your lane. Both teams ban three heroes. Choose one allied ban and let the bots handle the other five. If the enemy takes your hero, pick a replacement.
 
-Use the lane tabs to filter heroes. **Skip to pick** advances to your turn. Select **Lock in**, then **Finish picks** to advance to the completed lineup. Select an ally to preview a trade, then **Swap heroes** to accept. Both players keep their lanes. Drag the 3D model to rotate it. Inspect skills, choose equipment, Arcana and a common skill, or compare both teams in **Matchup**. **Start battle** loads those ten picks at the selected AI difficulty.
+Use the lane tabs or tap the heart to filter by favorites saved in **Heroes**. Tap **Find** to search by name within those filters. A single match shows the hero’s role, lane, skills and availability. Tap the portrait or use **Select** for the first available result. Confirm your ban or pick separately. The draft clock keeps running during search. At expiry, only a selection you already made counts.
+
+**Skip to pick** advances to your turn. Select **Lock in**, then **Finish picks** to advance to the completed lineup. Select an ally to preview a trade, then **Swap heroes** to accept. Both players keep their lanes. Drag the 3D model to rotate it. Inspect skills, choose equipment, Arcana and a common skill, or compare both teams in **Matchup**. **Start battle** loads those ten picks at the selected AI difficulty.
 
 | Desktop input | Draft action |
 | --- | --- |
 | Arrow keys | Select a hero, or rotate a focused model with left and right |
+| / | Search the draft. Enter selects the first available match. Esc closes search |
 | 1–5 | Select your slot before bans or an ally for a trade after picks |
 | F | Change which team picks first before bans |
 | Enter | Confirm a selection or advance bot turns |
@@ -124,7 +127,7 @@ Use the lane tabs to filter heroes. **Skip to pick** advances to your turn. Sele
 
 The [draft guide](https://crypto-monsters.jp/otom-lingbao/en/guide/draft-mode/) describes sharing intent, banning before picks, the blue team's opening pick, the red team's pair and the three bans per team in Peak Tournament. This local mode allows one human ban from any slot, with no rank or proficiency requirement. The browser uses 20 seconds for a ban and 30 for a pick. At expiry it uses the selection or a bot suggestion. A hidden tab pauses the clock. Bots take 950 ms per pick and accept trades immediately. Bot bans leave two natural choices per lane in the 21-hero roster.
 
-The browser uses portraits and 13 draft assets from the supplied APK, including the team markers and timing panel. The atlas texture match is provisional. Run `node --test tests/ban-pick.test.js` for lineups. With the server running, use `node tests/ban-pick.cjs`, `node tests/ban-pick-clock.cjs` and `node tests/ban-pick-layout.cjs` for battle entry, timers, touch, keyboard and resizing.
+The browser uses portraits and 13 draft assets from the supplied APK, including the team markers and timing panel. The atlas texture match is provisional. Run `node --test tests/ban-pick.test.js` for lineups. With the server running, use `node tests/ban-pick.cjs`, `node tests/ban-pick-clock.cjs`, `node tests/ban-pick-find.cjs` and `node tests/ban-pick-layout.cjs` for battle entry, timers, search, touch, keyboard and resizing.
 
 ### Lane Pre-pick and team setup
 
