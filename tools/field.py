@@ -31,6 +31,7 @@ from awards import export_awards
 from lineup_badges import export_badges
 from battle_controls import export_controls
 from gesture import export_gestures
+from edge_alert import export_edge_alert
 from divine import export_divine
 from ranged import export_ranged
 from death_recap import export_death_recap
@@ -831,6 +832,7 @@ def export_field():
     export_badges()
     export_controls()
     export_gestures()
+    export_edge_alert()
     b=source('Battle_Atlas','64e7ea83760ecd5e')
     pixels=texture2ddecoder.decode_etc2a8(b,2048,2048)
     atlas=Image.frombytes('RGBA',(2048,2048),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM)

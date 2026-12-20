@@ -19618,5 +19618,45 @@
   "gesture/cancel/motion": {
     "key": "82c1f92bd05a1678",
     "sha256": "4ad40a3dca36183409e3bf82c92105770dfd29b6eecc20192cb46ce1357ecc4f"
+  },
+  "edge-alert/prefab": {
+    "key": "fe3953486cbd3247",
+    "sha256": "6535f71e063bc6d207ca12a40e654e5982880721ba7706f25ae74e697d89f866"
+  },
+  "edge-alert/animation": {
+    "key": "2e991379fc1fe030",
+    "sha256": "7c755987f897c10f181032596c044a923a820cee35fbd23069184e0b392be011"
+  },
+  "edge-alert/liuguang/Mesh": {
+    "key": "a54e3191d76db221",
+    "sha256": "3683e6705689bd18c6adba3bec165cc6589acbe8b562a82e7443c9227a0f9ef2"
+  },
+  "edge-alert/liuguang/Material": {
+    "key": "41742978f3dcdcb7",
+    "sha256": "facb08e0009c94d2e9e3ad43d9232937ec285211c18be38e981b0eaa14acea3d"
+  },
+  "edge-alert/liuguang/Texture2D": {
+    "key": "87ef617135dc9adf",
+    "sha256": "df6c82bfa643230e44f920518184028247e479672efa40af3a1b5e150993dc3a"
+  },
+  "edge-alert/liuguang/stream": {
+    "key": "14270d1ac6a8bdfc",
+    "sha256": "4c166511703fb23ab210124d92694a1ce9bc97c832cace7f26d627e6b32b4e4a"
+  },
+  "edge-alert/ci/Mesh": {
+    "key": "31edc36fc3c93e6c",
+    "sha256": "9c768f0aa2bb13ee70d9397a5211b242fa0c8895a74cd6491c9613b474f0e8c1"
+  },
+  "edge-alert/ci/Material": {
+    "key": "c776809a75a1b848",
+    "sha256": "f3ce4aaab0ca52d28186dab644dcf24b70a24a8fc93206f3d867f5c54b79d31d"
+  },
+  "edge-alert/ci/Texture2D": {
+    "key": "7919a8260bb23d6c",
+    "sha256": "03f9e32cba5ee9d0b0f6bfa9de894fc431159bae6e3110b7c1af2450bb71d2b4"
+  },
+  "edge-alert/ci/stream": {
+    "key": "aa32ea6c78d608d4",
+    "sha256": "000064e9ef4a3111dd6e6d64afea49dfcb3e1aaf84248df6dabac9bfd691d404"
   }
 }
