@@ -35,6 +35,7 @@ from angela import export_flames
 from ying import export_spears
 from kaizer import export_kaizer
 from lian_po import export_lian_po
+from battle_spirit import export_spirit
 from arthur import export_arthur
 from consort_yu import export_consort_yu
 from liu_shan import export_liu_shan
@@ -419,6 +420,7 @@ def export_field():
     export_spears()
     export_kaizer()
     export_lian_po()
+    export_spirit()
     export_arthur()
     export_wukong()
     export_wuyan()

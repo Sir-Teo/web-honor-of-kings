@@ -17857,5 +17857,55 @@
   "status-10501.png": {
     "key": "088ee87b5a0a60bb",
     "sha256": "8cb04d6a17624d636b4cefbc7ebe54dacf932d383834b62c780c4a378f333e11"
+  },
+  "battle-spirit/LianPo_buff01_LOD3": {
+    "key": "136e5fada164ccfd",
+    "sha256": "a7c6726439c1520e686cd8c9e0c06551e037e7d759263b812c954bfe24da0fc1"
+  },
+  "battle-spirit/ci/Material": {
+    "key": "be79ef846c807116",
+    "sha256": "9acb6e723b46a1583ff6a817094958bc0ba3d1c2d8f0fdbba1f4b699a7b7e893"
+  },
+  "battle-spirit/ci/Texture2D": {
+    "key": "dee8526b8ceb8906",
+    "sha256": "074e73cf4d87180a9213ecffea8e452e1452a9755c1661acee846eac26c2aafe"
+  },
+  "spirit-ci.png": {
+    "key": "ec9ed9f0fe56aa5d",
+    "sha256": "3798a701955648da0e6f2cb8181d32ef601c532c57cf4f30d55cbb74663180ff",
+    "match": "visual"
+  },
+  "battle-spirit/lizi/Material": {
+    "key": "7d6259628fbdadee",
+    "sha256": "37d996133c3a46f638ff249043a0eade4b498462bfbabbe44d79577a479469d3"
+  },
+  "battle-spirit/lizi/Texture2D": {
+    "key": "857d7574f75982f3",
+    "sha256": "817da5161e704736dd0bcd42e8867929fc54f824dd8199bbd80129665599197d"
+  },
+  "spirit-lizi.png": {
+    "key": "a8772bf23ad4d46b",
+    "sha256": "01f1a41c74106e679665f7bbb8478d4f07eeed5d6e577f4132bc094d269fec7e",
+    "match": "visual"
+  },
+  "battle-spirit/fire/Material": {
+    "key": "9074a29e424176d0",
+    "sha256": "4420e3b6c154e41b96bd0cd8f941e6e0532ca18c7302e201fa3acca5b554f3b3"
+  },
+  "battle-spirit/fire/Texture2D": {
+    "key": "66ef0a5ab4293b9e",
+    "sha256": "98969b871de7ea9d21d86e9f12e353d3d35695d8873659c1243556f2c08334c6"
+  },
+  "battle-spirit/LianPo_buff02_LOD3": {
+    "key": "30cd4266e2a4a01f",
+    "sha256": "7117ed719e19a4e26c792a485b422a7a26a8e8b272882602eaf0fd5f0036e32f"
+  },
+  "battle-spirit/LianPo_buff01_LOD4": {
+    "key": "e3548eaed1027a84",
+    "sha256": "9e637211c0da615256d0c801bd9276e9207ee27329e75cd0f92ff6af44e52e2f"
+  },
+  "battle-spirit/LianPo_buff02_LOD4": {
+    "key": "7c3edf96ae2bd1bf",
+    "sha256": "acad491a3bc53603da739056f01d4f3524f797ec53de946ff6ba3d881efa9cc5"
   }
 }
