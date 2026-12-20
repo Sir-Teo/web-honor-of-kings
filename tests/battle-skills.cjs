@@ -88,6 +88,8 @@ async function main(){
       assert.equal(r.cast,true,JSON.stringify(r))
       assert.ok(r.peak>5,JSON.stringify(r))
       if(r.hero==='Xiao Qiao'&&r.skill===1)assert.ok(r.names.includes(fan.name),JSON.stringify(r))
+      if(r.hero==='Gao Changgong'&&r.skill===3)
+        assert.ok(r.names.includes('LanLingWang_CPmj_QX_pmq_05'),JSON.stringify(r))
       if(r.hero==='Devara'&&r.skill===2){
         assert.ok(r.names.includes('tuan'))
         assert.ok(r.names.includes(judgment.ring.name))

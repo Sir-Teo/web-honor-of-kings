@@ -3,15 +3,17 @@ import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight,visibleDouble} from './vision.js'
 import {loadSwings} from './weapon-swings.js'
+import {strikeBlades} from './strike-blades.js'
 
 export async function gaoPools(scene,quality){
   const loader=new T.TextureLoader()
-  const [swings,data,dagger,trail,light,pulse]=await Promise.all([
+  const [swings,data,dagger,trail,light,pulse,edge]=await Promise.all([
     loadSwings(scene,153,quality,loader).catch(console.warn),
     fetch('assets/gao.json').then(r=>r.json()),
-    ...['sling-blade','shadow-dagger','kaizer-trail','thunder-core'].map(k=>loader.loadAsync('assets/'+k+'.png'))
+    ...['sling-blade','shadow-dagger','kaizer-trail','thunder-core','gao-strike'].map(k=>loader.loadAsync('assets/'+k+'.png'))
   ])
   const pools=swings?{swings}:{}
+  pools.blades=strikeBlades(scene,data.blades,edge,quality==='eco')
   for(const [name,map] of Object.entries({dagger,trail,swipe:light,split:light,double:light,mark:pulse,charge:pulse,dash:light,strike:light})){
     pools[name]=effectPool(scene,data[name],map,{blending:T.AdditiveBlending})
   }
@@ -69,8 +71,13 @@ export async function gaoEffects(scene,game){
       if(a<0||a>=1)continue
       if(f.gao==='strike'){
         if(!seen(f.end))continue
-        path(f.p,f.end,f.r,fade)
-        place('strike',f.end,.85,a*4,f.r/1.87,fade)
+        const age=t-f.start,dx=f.end.x-f.p.x,dy=f.end.y-f.p.y
+        if(!reduced)pools.blades.draw(age,f.end.x,f.end.y,Math.atan2(dx,dy),
+          inSight(game,f.p,game.player.team)?Math.hypot(dx,dy):0)
+        if(age<.25){
+          path(f.p,f.end,f.r,1-age*4)
+          place('strike',f.end,.85,age*16,f.r/1.87,1-age*4)
+        }
       }else if(seen(f.p)){
         if(f.gao==='split')place('split',f.p,1,a*5,f.r/.75,fade)
         else{

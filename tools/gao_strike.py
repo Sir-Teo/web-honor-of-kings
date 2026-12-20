@@ -23,8 +23,9 @@ def strike_blades():
     assert (tex.m_Width, tex.m_Height, tex.m_TextureFormat, tex.m_MipCount) == (128, 128, 47, 1)
     assert tex.m_TextureSettings.m_WrapU == 1
     # The external stream has no matching directory name in the package.
-    # Use a visually matched monochrome blade with transparent edges.
-    raw = source('gao-strike.png', '7e8f38522c41bc2e')
+    # A broad monochrome streak keeps the thin mesh visible from above.
+    # The left and right edges are transparent for clamped UV animation.
+    raw = source('gao-strike.png', '8510669237d16aa8')
     assert len(raw) == tex.m_StreamData.size
     pixels = texture2ddecoder.decode_etc2a8(raw, 128, 128)
     Image.frombytes('RGBA', (128, 128), pixels, 'raw', 'BGRA').transpose(

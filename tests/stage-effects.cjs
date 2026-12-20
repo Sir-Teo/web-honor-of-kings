@@ -8,7 +8,7 @@ async function main(){
   const browser=await chromium.launch({channel:'chrome',args:[cpu?'--disable-webgl':'--enable-unsafe-swiftshader']})
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[360,780,true],[740,320,true]]){
-      const p=await browser.newPage({viewport:{width,height},hasTouch})
+      const p=await browser.newPage({viewport:{width,height},hasTouch,reducedMotion:'no-preference'})
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
@@ -41,7 +41,7 @@ async function main(){
             window.splitModel=model.getObjectByName('Split double')
             const double=model.getObjectByName('Furious Advance double')?.visible
             const blade=model.children.find(m=>m.name==='Vortex Brand'&&m.visible)
-            window.stageState={recast:recast?.clip,id:pick.id,slot:preview?skillSlot:null,visible,t,double,
+            window.stageState={recast:recast?.clip,id:pick.id,slot:preview?skillSlot:null,visible,t,double,height:camera.position.y,
               armored:model.suit?.visible,suitBlade:!!blade&&blade.material.map===model.suit.material.map,
               fade:model.fadeOpacity,split:model.getObjectByName('Split double')?.visible}
             window.bounds=()=>{
@@ -227,7 +227,15 @@ async function main(){
         }
         if(id===153){
           await p.evaluate(()=>window.sample=.71)
-          await p.waitForFunction(()=>stageState.visible.includes('daoguang_wjf_lanlingwang_03'))
+          await p.waitForFunction(()=>stageState.visible.includes('daoguang_wjf_lanlingwang_03')&&
+            stageState.visible.includes('LanLingWang_CPmj_QX_pmq_05'))
+          assert.equal(await p.evaluate(()=>stageState.height),4.5)
+          assert.ok((await p.evaluate(()=>window.bounds())).every(x=>Math.abs(x)<=1))
+          if(process.env.CAPTURE)await p.screenshot({path:'.work/'+(cpu?'cpu-':'')+'gao-stage-'+width+'.jpg'})
+          await p.emulateMedia({reducedMotion:'reduce'})
+          await p.waitForFunction(()=>stageState.height<=1.35&&stageState.visible.includes('daoguang_wjf_lanlingwang_03')&&
+            !stageState.visible.includes('LanLingWang_CPmj_QX_pmq_05'))
+          await p.emulateMedia({reducedMotion:'no-preference'})
           if(hasTouch)await press('.skills button[title="Shadow"]')
           else await p.keyboard.press('t')
           await p.waitForFunction(()=>stageState.fade===.36&&!stageState.visible.length&&!stageState.split)

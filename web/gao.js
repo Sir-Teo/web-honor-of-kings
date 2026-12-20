@@ -89,7 +89,7 @@ export function advanceGao(g,dt){
     u.action='Spell3_2'
     if(!sweep(g,p,Math.min(p.left,strikeSpeed*Math.min(dt,g.time-p.launch)))){
       p.x=p.end.x;p.y=p.end.y
-      g.effect('strike',p.origin,p,'#84bcff',.25,p.width).gao='strike'
+      g.effect('strike',p.origin,p,'#84bcff',.5,p.width).gao='strike'
       u.sweepLandedAt=p.finish
       u.strike=null
     }

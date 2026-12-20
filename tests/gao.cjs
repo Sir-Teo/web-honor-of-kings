@@ -4,7 +4,7 @@ async function run(){
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[360,780,true],[740,320,true]]){
-      const p=await browser.newPage({viewport:{width,height},hasTouch})
+      const p=await browser.newPage({viewport:{width,height},hasTouch,reducedMotion:'no-preference'})
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
@@ -54,6 +54,7 @@ async function run(){
           if(window.hold==='dagger'&&this.daggers[0]?.x>52.5)window.freeze=true
           if(window.hold==='split'&&this.player.double&&this.time-this.player.double.start>.1)window.freeze=true
           if(window.hold==='strike'&&this.player.strike&&this.player.x>53)window.freeze=true
+          if(window.hold==='landing'&&this.fx.some(f=>f.gao==='strike'&&this.time-f.start>.16))window.freeze=true
         }
       })
       await press('.confirm button')
@@ -116,10 +117,12 @@ async function run(){
       }
       await p.waitForFunction(()=>window.freeze&&shown('ms_CPgt_wlt_104'))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/gao'+width+'strike.jpg'})
-      await resume(null)
-      await p.waitForFunction(()=>!game.player.strike&&shown('daoguang_wjf_lanlingwang_03'))
+      await resume('landing')
+      await p.waitForFunction(()=>window.freeze&&shown('daoguang_wjf_lanlingwang_03')&&shown('LanLingWang_CPmj_QX_pmq_05'))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/gao'+width+'landing.jpg'})
       assert.ok(await p.evaluate(()=>Math.abs(game.player.x-55.875)<.001))
-      await p.waitForFunction(()=>!shown('ms_CPgt_wlt_104')&&!shown('daoguang_wjf_lanlingwang_03'))
+      await resume(null)
+      await p.waitForFunction(()=>!shown('ms_CPgt_wlt_104')&&!shown('daoguang_wjf_lanlingwang_03')&&!shown('LanLingWang_CPmj_QX_pmq_05'))
       assert.deepEqual(errors,[])
       await p.close()
       console.log('Gao shadow combo passed',width,height)

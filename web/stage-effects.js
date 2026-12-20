@@ -345,7 +345,7 @@ export async function stageEffects(body,id,quality){
     else place('flower',x,.22,.7,p,2*(1-p),-1.12,t*3)
   }
   const ranged=rangedPools[id]&&rangedStage(body,id,assets,place)
-  const fighter=fighterPools[id]&&await fighterStage(body,id,place)
+  const fighter=fighterPools[id]&&await fighterStage(body,id,place,pools)
   const strike=melee[id]&&await meleeStage(body,id,place,pools.staff?.impact)
   return (slot,t,aspect,leftClips,camera,progress,elapsed=t,recast,attackIndex,attackSuit=body.suit?.visible,powered=false,heavyAge=null,axeExtension=0)=>{
     if(id===105&&(heavyAge!=null||attackIndex>=3))

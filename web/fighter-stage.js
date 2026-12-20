@@ -29,7 +29,7 @@ export function fighterFraming(id,slot,t,aspect){
   return {zoom,rise:id===193&&slot===1?rise-.25*ramp((aspect-.9)/.35):rise}
 }
 
-export async function fighterStage(body,id,place){
+export async function fighterStage(body,id,place,pools){
   if(id===166)return (slot,t,remaining,aspect,reduced)=>{
     const group=body.shields
     group.visible=slot===1&&t>=0&&t<5
@@ -88,7 +88,7 @@ export async function fighterStage(body,id,place){
   double.scale.setScalar(.72)
   double.traverse(m=>{if(m.isMesh)m.material.color.set(0x78caff)})
   body.add(double)
-  return (slot,t,remaining)=>{
+  return (slot,t,remaining,aspect,reduced)=>{
     double.visible=slot===0&&t>=0&&t<doubleDuration
     if(double.visible){
       animate(double,attack,splitElapsed(attack,t),false,true)
@@ -105,6 +105,7 @@ export async function fighterStage(body,id,place){
     if(slot!==2)return
     if(remaining)place('charge',0,.18,0,2.7,fade(t,.53),-Math.PI/2,t*5)
     else if(t<.56){
+      if(!reduced)pools.blades.draw(t,0,.65,0,9,Math.min(.42,aspect*.4))
       const k=fade(t,.56)
       place('dash',0,1,-1.42,1.35,k,-Math.PI/2,-Math.PI/2)
       place('strike',0,.78,.7,.75,k,-Math.PI/2,t*9)

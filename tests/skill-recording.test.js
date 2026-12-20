@@ -37,6 +37,7 @@ function state(g){
   return {
     action:u.action,yaw:u.castMotion?.yaw,monkey:u.monkeyCast,
     double:u.double?.start,copy:u.double?.v?.x,leap:u.leap?.start,
+    strike:g.fx.filter(f=>f.gao==='strike').map(f=>[f.start,f.duration,f.p.x,f.p.y,f.end.x,f.end.y]),
     thunder:u.thunderCast?.origin?.x,slash:u.halberdSlash?.dir.x,arena:u.arena?.center.x,
     star:u.star?.dir?.x,spin:u.hurricane?.face.x,vault:u.vault?.impact?.x,
     landing:u.landedAt??null,jumps:u.nimbus?.jumps,charge:u.chargeDash?.wave.start,

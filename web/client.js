@@ -500,8 +500,13 @@ function draft(library=false,setup){
     // the draw from the side while preserving the player's manual turn.
     const oak=pick.id===174&&preview&&skillSlot===0&&!reduced.matches?
       Math.max(0,Math.min(1,(t-.38)*2.4,(2.08-t)*2)):0
+    // Rise during Gao's windup so the flat landing blades face the
+    // camera. Keep the view steady through their staggered releases.
+    const bladePhase=pick.id===153&&preview&&skillSlot===2&&!reduced.matches?
+      Math.max(0,Math.min(1,followUps?.length?progress:(.94-t)*2)):0
+    const blades=bladePhase*bladePhase*(3-2*bladePhase)
     const height=sword?2.4:arc?stageHeight+(arc-stageHeight)*tilt:
-      stageHeight+(2.8-stageHeight)*soul+(2.1-stageHeight)*oak+(3.1-stageHeight)*slamTilt
+      stageHeight+(2.8-stageHeight)*soul+(2.1-stageHeight)*oak+(3.1-stageHeight)*slamTilt+(4.5-stageHeight)*blades
     if(camera.position.y!==height){
       camera.position.y=height
       camera.lookAt(camera.position.x,0,0)
@@ -514,7 +519,7 @@ function draft(library=false,setup){
     const baseFrame=opening||stageFraming(pick.id,slot,t,aspect,pull,followUps?.length,attacking,vertical.matches)
     const framing=attacking?shotFraming(pick.id,attackIndex,aspect,model.rotation.y,model.scale.y,progress,baseFrame,axeExtension):baseFrame
     const zoom=framing?framing.zoom:1-.48*pull
-    const rise=framing?framing.rise:1.6*pull
+    const rise=(framing?framing.rise:1.6*pull)-.18*blades
     if(camera.view?.enabled)camera.clearViewOffset()
     if(camera.zoom!==zoom||camera.top!==3+rise){
       // Keep the floor at the bottom of the preview as the frustum expands.
