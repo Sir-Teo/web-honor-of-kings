@@ -1,5 +1,8 @@
 import {groundRun,runSeconds} from './locomotion.js'
 
+// APK hand positions are relative to the model, not the terrain plane.
+export const fieldLift=.08
+
 // One facing for the whole volley. Consort Yu's second hand releases later.
 export function swingRelease(u,at){
   if(!u.face||u.hero.id===538)return // Ying has her own moving attack tracks.

@@ -386,6 +386,25 @@ test('Garuda releases from the moving rig, pierces point blank and keeps the ele
   }
 })
 
+test('the visible feather starts at its ring and reaches the centerline at the end of the sweep',()=>{
+  const {g,p,e}=duel(110)
+  for(let i=0;i<3;i++){
+    g.attack(p,e)
+    const dart=g.feathers[0]
+    g.tick(dart.release-g.time)
+    const ring=g.fx.find(a=>a.kind==='featherRelease')
+    const {flight}=dart
+    assert.ok(Math.hypot(flight.x-ring.p.x,flight.y-ring.p.y,flight.height-ring.height)<1e-8)
+    const left=dart.left
+    g.tick(left/72)
+    assert.ok(Math.abs(flight.height-(ring.height+1.2)/2)<1e-8)
+    g.tick(left/72)
+    assert.ok(Math.hypot(flight.x-dart.x,flight.y-dart.y,flight.height-1.2)<1e-8)
+    assert.equal(g.feathers.length,0)
+    g.time=p.next
+  }
+})
+
 test('only an unreleased basic feather is stopped by stun or death',()=>{
   for(const release of [true,false])for(const die of [true,false]){
     const {g,p,e}=duel(110)

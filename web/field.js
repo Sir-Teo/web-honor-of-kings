@@ -39,7 +39,7 @@ import {reviveDelay} from './sanctuary.js'
 import {cloudPose} from './nimbus.js'
 import {devaraPose} from './devara-motion.js'
 import {judgmentPreview} from './devara.js'
-import {swingPose} from './attack-motion.js'
+import {fieldLift,swingPose} from './attack-motion.js'
 import {yingPose} from './ying-motion.js'
 import {strideWeight,signalPose,hasFollowMe,greeting,glideAction,groundRun,runSeconds,travelPose,restClips} from './locomotion.js'
 import {rangedHeight,rangedRise} from './ranged.js'
@@ -546,11 +546,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     ctx.drawImage(petals,(k%4)*32,(k>>2)*32,32,32,-size/2,-size/2,size,size)
     ctx.restore()
   }
-  function drawShaft(p,dx,dy,scale,triple=false,height=1.4){
+  function drawShaft(p,dx,dy,scale,triple=false,height=1.4,rise=rangedRise(p)){
     const frame=6+Math.floor(game.time*24)%5
     ctx.save()
     ctx.translate(...screen(p,height))
-    ctx.rotate(Math.atan2(dy*aspect-rangedRise(p)*tilt,dx))
+    ctx.rotate(Math.atan2(dy*aspect-rise*tilt,dx))
     ctx.globalCompositeOperation='lighter'
     const spread=triple?Math.min(.53*scale,Math.hypot(dx,dy)*.24*s,p.travel*.42*s):0
     for(let i=triple?-1:0;i<=(triple?1:0);i++){
@@ -718,7 +718,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
       m.visible=visible(u)
       if(!m.visible)continue
-      m.position.set(u.x,u.flight?1.2:.08,u.y)
+      m.position.set(u.x,u.flight?1.2:fieldLift,u.y)
       if(!u.nimbus&&!u.leap)m.position.y+=elevation(u,t)
       if(u.skin&&holdSurface(m,u,t,surfaces))continue
       const facing=u.claw?.face||u.mechSpin?.face||u.hurricane?.face||(u.volley?.end>t?u.volley.direction:u.face)
@@ -1626,7 +1626,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       if(hourglass.naturalWidth)ctx.drawImage(hourglass,x-r,y-r,2*r,2*r)
     }
     if(!fx.garuda)for(const p of game.feathers){
-      if(t>=p.release&&inSight(game,p,player.team))drawShaft(p,p.v.x,p.v.y,s*(p.seen?2.3:1.6))
+      if(t<p.release||!inSight(game,p,player.team))continue
+      const f=p.flight,{x,y}=p.v
+      if(f)drawShaft(f,x-y*f.lateral,y+x*f.lateral,s*2.3,false,f.height,-f.drop)
+      else drawShaft(p,x,y,s*1.6,false,1.5)
     }
     if(!fx.yu)for(const bolt of game.oakBolts){
       if(inSight(game,bolt,player.team))drawShaft(bolt,bolt.v.x,bolt.v.y,2.3*s)

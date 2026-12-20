@@ -1,6 +1,6 @@
 import {recastFraction} from './recast.js'
 import {launches} from './ranged.js'
-import {swingRelease} from './attack-motion.js'
+import {fieldLift,swingRelease} from './attack-motion.js'
 import {controlDuration} from './boots.js'
 import {basicHit} from './weapons.js'
 import {blockSkill} from './wukong.js'
@@ -119,11 +119,14 @@ export function advanceFeathers(g,dt){
       const [,,forward,side,height]=p.hand
       p.hand=null
       p.x=p.u.x;p.y=p.u.y
-      p.height=height;p.side=side
+      // The collision sweep includes the distance from the body to the
+      // hand. The visible dart only descends over the remaining distance.
+      const span=p.left-forward
+      p.flight={lateral:side/span,drop:(height+fieldLift-1.2)/span}
       reach=forward
       const hand={x:p.x+forward*p.v.x+side*p.v.y,y:p.y+forward*p.v.y-side*p.v.x}
       const ring=g.effect('featherRelease',hand,hand,'#ffde90',.23)
-      ring.height=height;ring.yaw=Math.atan2(p.v.x,p.v.y)
+      ring.height=height+fieldLift;ring.yaw=Math.atan2(p.v.x,p.v.y)
     }
     // Sweep from the body through the release point so an enemy at
     // point-blank range is still pierced. Total reach stays at eleven.
@@ -139,6 +142,11 @@ export function advanceFeathers(g,dt){
       p.seen.add(e)
     }
     p.x+=v.x*step;p.y+=v.y*step;p.left-=step
+    if(p.flight){
+      const f=p.flight,side=f.lateral*p.left
+      f.x=p.x+v.y*side;f.y=p.y-v.x*side
+      f.height=1.2+f.drop*p.left
+    }
     return p.left>1e-7
   })
 }

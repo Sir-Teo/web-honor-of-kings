@@ -1,6 +1,6 @@
 import {thunderHands} from './assets/shot-origins.js'
 export {thunderHands}
-import {weaponOffset} from './attack-motion.js'
+import {fieldLift,weaponOffset} from './attack-motion.js'
 import {contact,thunderSound} from './impact-audio.js'
 import {basicHit} from './weapons.js'
 import {thunderClips} from './heroes.js'
@@ -48,7 +48,7 @@ export function advanceThunderAttack(g,u){
   const start={x:u.x+offset.x,y:u.y+offset.y}
   if(!melee){
     const wrist=enhanced?{x:v.x-2*dx,y:v.y-2*dy}:v
-    g.effect('bolt',start,wrist,'#9ffaff',enhanced?.22:.32).height=hand[4]
+    g.effect('bolt',start,wrist,'#9ffaff',enhanced?.22:.32).height=hand[4]+fieldLift
   }
   if(enhanced||melee)g.effect('fist',start,v,'#9ffaff',.22,enhanced?3:1.85)
   if(unit(v)&&(legacy||melee))resolve(u,legacy?2:1)

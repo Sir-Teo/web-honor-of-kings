@@ -1,4 +1,4 @@
-import {weaponOffset} from './attack-motion.js'
+import {fieldLift,weaponOffset} from './attack-motion.js'
 import {launches,rightHand} from './assets/shot-origins.js'
 export {launches}
 
@@ -35,7 +35,7 @@ export function releaseRanged(shot,t,dt){
   const k=Math.min(1,Math.hypot(v.x-u.x,v.y-u.y)/(forward+.25))
   shot.x=u.x+launch.offset.x*k
   shot.y=u.y+launch.offset.y*k
-  shot.height=height+.08 // field model origin above the ground
+  shot.height=height+fieldLift
   shot.travel=0
   shot.distance=Math.hypot(v.x-shot.x,v.y-shot.y)
   shot.launch=null

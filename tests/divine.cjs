@@ -1,9 +1,10 @@
 const ribbons=require('../web/assets/lightning.json').map(m=>m.name)
-const {chromium}=require('playwright')
+const launchBrowser=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 const {fist,ring}=require('../web/assets/divine.json')
+const {dart}=require('../web/assets/feathers.json')
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchBrowser()
   try{
     for(const [width,height] of [[1280,720],[390,844],[740,320]]){
       const touch=width!==1280,p=await browser.newPage({viewport:{width,height},hasTouch:touch})
@@ -51,7 +52,15 @@ async function run(){
       await press('.confirm button')
       await p.waitForFunction(()=>window.stage&&window.game)
       assert.equal(await p.evaluate(()=>visible().length),0)
-      await p.evaluate(()=>step(.11))
+      await p.evaluate(()=>step(game.feathers[0].release-game.time))
+      await p.waitForFunction(name=>visible().some(m=>m.name===name),ring.name)
+      const separation=await p.evaluate(([mesh,flash])=>{
+        const feather=stage.getObjectByName(mesh),ring=stage.getObjectByName(flash)
+        const origin=Array.from(feather.instanceMatrix.array.slice(12,15))
+        return ring.position.distanceTo(ring.position.clone().fromArray(origin))
+      },[dart.name,ring.name])
+      assert.ok(separation<1e-5,'feather detached from its release ring')
+      await p.evaluate(()=>step(10.14-game.time))
       await p.waitForFunction(()=>visible().length===2)
       await p.waitForFunction(names=>stage.children.some(m=>names.includes(m.name)&&m.visible),ribbons)
       assert.ok(await p.evaluate(()=>visible().every(m=>m.matrixWorld.elements.every(Number.isFinite))))

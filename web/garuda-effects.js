@@ -92,10 +92,9 @@ export async function garudaEffects(scene,game){
     arrows.count=0
     for(const p of game.feathers){
       if(t<p.release||!visible(p)||!inSight(game,p,team))continue
-      const yaw=Math.atan2(p.v.x,p.v.y)
-      const f=p.left/11,side=(p.side||0)*f
-      const height=p.height?1.2+(p.height-1.2)*f:1.5
-      place(p.x+side*p.v.y,height,p.y-side*p.v.x,p.height?.08:0,yaw,p.seen?1.2:.72,p.seen?1.55:1.06)
+      const yaw=Math.atan2(p.v.x,p.v.y),f=p.flight
+      if(f)place(f.x,f.height,f.y,Math.atan2(f.drop,Math.hypot(1,f.lateral)),yaw-Math.atan(f.lateral),1.2,1.55)
+      else place(p.x,1.5,p.y,0,yaw,.72,1.06)
     }
     for(const f of game.fx){
       if(f.scatter&&visible(f.p)&&inSight(game,f.p,team))judgment(drawAt(f.p,0),t-f.start,true,f.r,reduced)
