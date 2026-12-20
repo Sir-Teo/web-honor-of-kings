@@ -1,4 +1,5 @@
 import {targetable} from './targeting.js'
+import {exposeAttack} from './vision.js'
 import {markLaunch} from './control.js'
 import {intercept} from './projectiles.js'
 import {shape} from './aim.js'
@@ -53,7 +54,10 @@ export function castKaizer(g,u,i,{start,v,shift,hit,color,restore}){
     u.hp+=u.armorHealth;u.max+=u.armorHealth
     const pulse=(damage,style='pulse')=>{
       g.effect('ring',u,u,color,.4,4).kaizer=style
-      for(const e of g.enemies(u,4))if(unit(e))g.hurt(u,e,damage,true,false,false,u.hero.skills[2][0])
+      for(const e of g.enemies(u,4))if(unit(e)){
+        if(style==='transform'&&!(e.invulnerable>g.time))exposeAttack(g,u,e)
+        g.hurt(u,e,damage,true,false,false,u.hero.skills[2][0])
+      }
     }
     pulse(250+rank*125+.25*bonus,'transform')
     const burn=50+rank*25+.16*(bonus+armorAttack(u,g.time))

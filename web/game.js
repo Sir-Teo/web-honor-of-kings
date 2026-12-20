@@ -83,7 +83,7 @@ import {castYing,spearAttack,spearForms,spearCount,chargeLevel} from './ying.js'
 import {setupPortal,claimSide,sideTick,portalTick,cancelPortal,botPortal,returnToLane,beginTeleport,cancelTeleport,botTeleport} from './portal.js'
 import {reach,shape} from './aim.js'
 import {golemBuffDuration,leashRemaining,setupJungle,awakenCamp,claimWild,jungleTarget,firstCamp,wouldReset} from './jungle.js'
-import {brush,concealed} from './vision.js'
+import {brush,concealed,exposeAttack} from './vision.js'
 import {setupRiver,riverPhase,riverTick,stormTick,claimBoss,lightning,bossName} from './river.js'
 import {clearControl,castKit,restore,dist,applyImperil} from './kits.js'
 export {dist}
@@ -881,7 +881,7 @@ export class Match{
     }else if(!v||!targetable(v,t))return
     if(u.traceUntil>t)breakStealth(u,t)
     if(u.kind==='base')engageCrystal(u,t)
-    if(u.hero)u.exposed=t+1
+    if(u.hero)exposeAttack(this,u,v)
     u.leap=null
     u.face=emptyDash||dir(u,v);endRecall(u)
     if(u.hero?.id===153)this.reveal(u)
@@ -1035,6 +1035,7 @@ export class Match{
           return false
         }
         this.effect('smite',target,target,'#fff199',51/60,2)
+        exposeAttack(this,u,target)
         this.hurt(u,target,smiteDamage(u,target),false,true,false,u.jungle?'Smite Aura':'Smite')
         if(target.hero){
           u.smiteSpeed=t+skill.duration
@@ -1058,6 +1059,7 @@ export class Match{
         }
         this.effect('ring',u,u,'#ff9950',14/30,skill.radius).areaSpell=key
         for(const v of targets){
+          exposeAttack(this,u,v)
           this.hurt(u,v,executeDamage(v),false,true,false,'Execute')
           if(!alive(v)&&!v.sanctuary)cooldown=refund
         }
@@ -1070,6 +1072,7 @@ export class Match{
         break
       case 'stun':
         for(const v of areaTargets(this,u)){
+          exposeAttack(this,u,v)
           const duration=controlDuration(v,t)
           disable(this,u,v,t+.75*duration)
           v.slow=Math.max(v.slow,t+duration)
@@ -1085,6 +1088,7 @@ export class Match{
       case 'intimidate':
         u.guardUntil=t+4
         for(const v of areaTargets(this,u)){
+          exposeAttack(this,u,v)
           v.weakness=v.intimidatedUntil>t?.125:.25
           v.intimidatedUntil=t+5
           v.weakenedUntil=t+4
@@ -1102,6 +1106,7 @@ export class Match{
         if(d.team===u.team){
           fortifyStructure(d,t,duration)
         }else{
+          exposeAttack(this,u,d)
           d.stun=Math.max(d.stun,t)+duration
           d.disabledBySpellUntil=d.stun
         }
@@ -1200,7 +1205,6 @@ export class Match{
     }
     if(id===153)this.reveal(u)
     if(id===112)interruptBarrage(this,u)
-    u.exposed=t+1
     if(u.traceUntil>t)breakStealth(u,t)
     armSword(u,t)
     u.mana-=cost
@@ -1220,6 +1224,7 @@ export class Match{
     const hit=(e,m,stun,slow,pure=false,damage=power*m,magic=false,secondary=false)=>{
       if(buildings(e)||e.invulnerable>this.time)return
       if(blockSkill(this,e))return
+      exposeAttack(this,u,e,castLife)
       if(stun&&!(e.indomitable>this.time)){
         const end=this.time+stun*controlDuration(e,this.time)
         disable(this,u,e,end)
@@ -1580,6 +1585,7 @@ export class Match{
   }
   respawn(u){
     const t=this.time
+    u.exposed=u.revealed=0
     u.levelAt=undefined
     if(u.sanctuary)finishSanctuary(u,t)
     else{

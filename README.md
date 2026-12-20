@@ -1423,6 +1423,8 @@ The lobby and pause menu offer [camera movement, sensitivity and skill follow op
 
 ## Shared vision
 
+You can heal, raise a shield or prepare Hou Yi’s Volley in brush without giving away your position. Starting a basic attack against the other team or landing a hostile skill breaks brush cover for [one second](https://crypto-monsters.jp/otom-lingbao/en/guide/strategy-vision/). A missed shot or neutral camp hit leaves you hidden. The browser applies this interval from skill contact and requires enemy sight in the area. These timing and distance choices approximate the [vision rules for active attacks and passive effects](https://news.4399.com/wzlm/zixun/gg/m/924655.html). Scouting and explicit reveals work independently. Run `node --test tests/vision.test.js` for delayed hits, targeting and respawns.
+
 **Settings → Highlight vision range** sharpens the boundary of allied sight on both the battlefield and minimap. It starts off and can be changed during a match. The default keeps the softer shading. Neither mode reveals hidden enemies.
 
 The [official brush visibility update](https://www.taptap.cn/moment/156500625473932934) describes how the terrain grid affects sight. This build reads 1,911 triangular brush cells in 36 regions from the APK’s `PVP_16_Design` level grid. A nearby ally in a separate patch cannot reveal an enemy just because the foliage touches. Run `node --test tests/brush-grid.test.js` to check the map projection, neighbouring patches and edge distances.

@@ -44,6 +44,13 @@ export function inSight(g,p,team){
   return g.scouts.some(s=>s.team===team&&s.until>g.time&&within(p,s,s.range))
 }
 
+// A hostile action briefly defeats brush cover. It grants no map vision
+// of its own. A missile may still be in flight after its caster respawns.
+export function exposeAttack(g,u,target,life=u.life){
+  if(u.hp&&u.life===life&&target&&target.team<2&&target.team!==u.team)
+    u.exposed=g.time+1
+}
+
 export function concealed(g,u,team){
   if(team===u.team||team===2||u.kind==='base'||u.kind==='tower')return false
   if(u.revealed>g.time)return false
@@ -54,7 +61,7 @@ export function concealed(g,u,team){
       if(g.defenses.some(d=>d.team===team&&d.hp&&within(d,u,d.range)))return false
       if(team<2&&insideFountain(u,team))return false
       if(stealth)return true
-      if(u.exposed>g.time)return false
+      if(u.exposed>g.time&&inSight(g,u,team))return false
       if(g.scouts.some(s=>s.team===team&&s.until>g.time&&within(u,s,s.range)))return false
       return !g.heroes.some(h=>h.team===team&&h.hp&&brush(h)===patch)
     }

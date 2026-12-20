@@ -5,6 +5,7 @@ import {clawShape} from './aim.js'
 import {restore,dist} from './kits.js'
 import {blockSkill} from './wukong.js'
 import {disable} from './rewards.js'
+import {exposeAttack} from './vision.js'
 import {beginCastMotion} from './cast-motion.js'
 
 export const repairAmount=u=>280+(u.level-1)*28
@@ -29,6 +30,7 @@ export function mechTargets(g,u,i,face,center=u){
 function impact(g,u,e,i,damage,slow=false,roll){
   const structure=e.kind==='tower'||e.kind==='base',t=g.time
   if(!e.hp||e.returning||e.invulnerable>t||e.immune>t||structure&&g.locked(e)||blockSkill(g,e))return
+  exposeAttack(g,u,e)
   if(!(e.indomitable>t)){
     if(i<2){
       const duration=structure?1.2:controlDuration(e,t)

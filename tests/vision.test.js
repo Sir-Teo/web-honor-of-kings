@@ -30,6 +30,79 @@ test('an attack from brush reveals the attacker for one second',()=>{
   g.time=1
   assert.equal(g.target(p,10),null)
 })
+function ambush(id=169){
+  const {g,p,e}=duel(id)
+  g.wave=Infinity
+  g.bot=g.defend=()=>{}
+  Object.assign(p,{x:43,y:43})
+  Object.assign(e,{x:49,y:43,hp:10000,max:10000})
+  const step=n=>{for(let j=0;j<n;j++)g.tick(1/30)}
+  assert.ok(g.concealed(p,e.team))
+  return {g,p,e,step}
+}
+test('healing, preparing a volley and raising a shield preserve brush cover',()=>{
+  for(const [id,i] of [[184,0],[184,2],[169,0],[114,0],[167,0],[118,1],[174,1]]){
+    const {g,p,e,step}=ambush(id)
+    assert.ok(g.cast(p,i),id)
+    step(10)
+    assert.ok(g.concealed(p,e.team),p.hero.name)
+    assert.equal(g.target(e,10),null,p.hero.name)
+  }
+})
+test('a delayed skill breaks cover on contact and the victim can lose sight before it expires',()=>{
+  const {g,p,e,step}=ambush()
+  assert.ok(g.cast(p,1,{x:1,y:0,distance:6}))
+  step(11)
+  assert.ok(g.concealed(p,1))
+  step(2)
+  assert.ok(e.hp<e.max)
+  assert.equal(g.target(e,10),p)
+  e.x=75
+  assert.ok(g.concealed(p,1))
+  e.x=49
+  assert.equal(g.target(e,10),p)
+  g.time=p.exposed
+  assert.ok(g.concealed(p,1))
+})
+test('missing or striking a neutral camp does not grant either team a target',()=>{
+  const {g,p,e,step}=ambush()
+  assert.ok(g.cast(p,1,{x:1,y:0,distance:6}))
+  e.y=51
+  step(14)
+  assert.equal(e.hp,e.max)
+  assert.ok(g.concealed(p,1))
+  const camp=g.add(2,'monster',{x:45,y:43},900,60,2)
+  g.time=1
+  g.attack(p,camp)
+  assert.ok(g.shots.some(s=>s.v===camp))
+  assert.ok(g.concealed(p,1))
+})
+test('a released arrow cannot expose the next life of its caster',()=>{
+  const {g,p,e,step}=ambush()
+  e.x=76
+  assert.ok(g.cast(p,2,{x:1,y:0}))
+  for(let i=0;i<24&&g.sunArrows[0]?.drawing;i++)step(1)
+  assert.equal(g.sunArrows[0].drawing,false)
+  p.life++
+  step(32)
+  assert.ok(e.hp<e.max)
+  assert.ok(!(p.exposed>g.time))
+})
+test('Liu Shan claw and a hostile common spell expose the caster on contact only',()=>{
+  const {g,p,e,step}=ambush(114)
+  e.x=46
+  assert.ok(g.cast(p,1,{x:1,y:0}))
+  step(13)
+  assert.ok(g.concealed(p,1))
+  step(1)
+  assert.ok(e.stun>g.time)
+  assert.equal(g.concealed(p,1),false)
+  g.time=2
+  p.common='stun'
+  assert.ok(g.concealed(p,1))
+  assert.ok(g.useCommon(p))
+  assert.equal(g.concealed(p,1),false)
+})
 test('blind skillshots can hit brush and scouting zones reveal later arrivals',()=>{
   const {g,p,e}=duel(152)
   Object.assign(p,{x:52,y:43})
