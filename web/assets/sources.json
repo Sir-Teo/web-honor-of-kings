@@ -17560,6 +17560,176 @@
       0
     ]
   },
+  "gear-classic.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      368,
+      428,
+      387,
+      446
+    ],
+    "sprite": "Battle_Tradition",
+    "form": "battle/shop",
+    "border": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "gear-classic-on.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1784,
+      412,
+      1803,
+      430
+    ],
+    "sprite": "Battle_Tradition2",
+    "form": "battle/shop",
+    "border": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "gear-compact.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      167,
+      383,
+      186,
+      401
+    ],
+    "sprite": "Battle_Simple",
+    "form": "battle/shop",
+    "border": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "gear-compact-on.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      2016,
+      371,
+      2035,
+      389
+    ],
+    "sprite": "Battle_Simple2",
+    "form": "battle/shop",
+    "border": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "gear-detailed.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1389,
+      66,
+      1408,
+      84
+    ],
+    "sprite": "Battle_Detailed",
+    "form": "battle/shop",
+    "border": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "gear-detailed-on.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      574,
+      59,
+      593,
+      77
+    ],
+    "sprite": "Battle_Detailed2",
+    "form": "battle/shop",
+    "border": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "gear-price.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1565,
+      232,
+      1612,
+      248
+    ],
+    "sprite": "Battle_Icon_SkillNameBg",
+    "form": "battle/shop",
+    "border": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "gear-low.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      153,
+      479,
+      209,
+      535
+    ],
+    "sprite": "BattleEquip_Frame_Low",
+    "form": "battle/shop",
+    "border": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "gear-mid.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      497,
+      481,
+      553,
+      537
+    ],
+    "sprite": "BattleEquip_Frame_Mid",
+    "form": "battle/shop",
+    "border": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "gear-high.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      292,
+      470,
+      348,
+      526
+    ],
+    "sprite": "BattleEquip_Frame_Hig",
+    "form": "battle/shop",
+    "border": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
   "settlement/form": {
     "key": "800cdc45921fb6f5",
     "sha256": "27342d02eaa8084c1ca3ebf1b6d19d27adb34e3ba6e7c7bde465a11ffb98e05e"

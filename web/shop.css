@@ -158,3 +158,136 @@
     .battleShop footer{padding:.25em .6em}
   }
 }
+
+/* The three choices use the selected and idle sprites from Panel_EquipShowModeTab. */
+.shopCatalog{display:contents}
+.shopTree,.shopTiers,.shopMode{display:none}
+.battleShop:not(.showTree) .shopMode{position:relative;display:block;flex:none;z-index:4}
+.shopMode [data-layout=classic]{--mode:url(assets/gear-classic.png);--lit:url(assets/gear-classic-on.png)}
+.shopMode [data-layout=compact]{--mode:url(assets/gear-compact.png);--lit:url(assets/gear-compact-on.png)}
+.shopMode [data-layout=detailed]{--mode:url(assets/gear-detailed.png);--lit:url(assets/gear-detailed-on.png)}
+.battleShop #shopLayout{display:block;width:2.6em;height:2.6em;padding:0;background:#0a2540 var(--lit) center/1.35em auto no-repeat}
+#shopLayouts{
+  background:#0b223b;border:1px solid #8aafd986;box-shadow:0 6px 18px #0008;
+  position:absolute;top:100%;left:0;width:11em
+}
+#shopLayouts button{
+  text-align:left;display:block;border:0;width:100%;padding:0 0 0 3.4em;min-height:3.7em;
+  background:var(--mode) 1em center/1.4em auto no-repeat
+}
+#shopLayouts button[aria-pressed=true]{background-color:#19558b;background-image:var(--lit)}
+#shopLayouts button:focus-visible{outline:1px solid var(--gold);outline-offset:-1px}
+.battleShop .inventory [data-frame=low]:not(#sell){background-image:url(assets/gear-low.png)}
+.battleShop .inventory [data-frame=mid]:not(#sell){background-image:url(assets/gear-mid.png)}
+.battleShop .inventory [data-frame=high]:not(#sell){background-image:url(assets/gear-high.png)}
+.battleShop .inventory [data-frame] img{padding:8%}
+
+.battleShop:not([data-mode=classic]){
+  --item:clamp(38px,min(4.9vw,11dvh),64px);
+  --panel-line:#85b3dc5c
+}
+.battleShop:not([data-mode=classic]) .goods{
+  grid-template-columns:repeat(auto-fill,minmax(calc(var(--item) + 1em),1fr));gap:.35em;padding:.38em
+}
+.battleShop:not([data-mode=classic]) .goods [data-look],.shopTree button{
+  display:flex;justify-content:center;align-items:center;flex-direction:column;min-width:0;gap:0;
+  background:none;padding:.32em .12em;border:1px solid transparent;position:relative;text-align:center
+}
+.battleShop .shopCatalog [data-look]:is(:hover,:focus-visible,[aria-pressed=true]),.shopTree button:is(:hover,:focus-visible,[aria-pressed=true]){
+  background:#4a86b73b;border-color:#a1c6e368;color:var(--gold)
+}
+.battleShop .gearImage{
+  position:relative;display:block;flex:none;width:var(--item);height:var(--item);
+  background:url(assets/gear-slot.png) center/contain no-repeat
+}
+.battleShop .gearImage img{display:block;width:100%;height:100%;border-radius:50%;padding:4%}
+.shopCatalog .saving .gearImage img{opacity:.65}
+.shopCatalog .gearImage:before,.shopCatalog .gearImage:after{
+  position:absolute;z-index:1;pointer-events:none;background:center/contain no-repeat
+}
+.shopCatalog [aria-pressed=true] .gearImage:before{content:"";inset:-13%;background-image:url(assets/gear-select.png)}
+.shopCatalog .held .gearImage:after{content:"";width:42%;height:42%;bottom:-4%;right:-7%;background-image:url(assets/gear-owned.png)}
+.shopCatalog button[data-look].ordered:after,.shopTree button.ordered:after,.shopCatalog button.activeGear:before{
+  content:"";position:absolute;z-index:1;top:0;right:0;width:1.5em;height:1.5em;background:url(assets/gear-order.png) center/contain no-repeat
+}
+.shopCatalog button.activeGear:before{left:0;top:auto;bottom:1em;background-image:url(assets/gear-active.png)}
+.shopCatalog button .gearImage~b{
+  padding:.04em .25em;margin-top:.22em;font-weight:normal;min-width:3.6em;
+  background:url(assets/gear-price.png) center/100% 100% no-repeat;font-size:.91em
+}
+.shopCatalog .held .gearImage~b{color:#94f1ce}
+.battleShop[data-mode=detailed] .shopCatalog{
+  display:grid;grid-area:goods;grid-template-columns:minmax(0,554fr) minmax(11em,320fr);
+  grid-template-rows:auto minmax(0,1fr);grid-template-areas:"tiers tree" "goods tree";
+  min-height:0;min-width:0
+}
+[data-mode=detailed] .shopTiers{grid-area:tiers;display:flex;border-bottom:1px solid var(--panel-line)}
+.shopTiers button{flex:1;background:none;border:none;padding:.65em 0;min-width:0;font-size:.95em}
+.shopTiers button[aria-pressed=true]{background:#19558b url(assets/gear-tab.png) center/100% 175% no-repeat}
+.battleShop[data-mode=detailed] .goods{
+  grid-area:goods;min-height:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,12.4em),1fr));gap:.28em
+}
+.battleShop[data-mode=detailed] .goods [data-look]{
+  display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto;
+  text-align:left;column-gap:.55em;padding:.55em .32em;justify-items:start
+}
+[data-mode=detailed] .goods .gearImage{grid-row:span 2}
+.gearTitle{overflow-wrap:anywhere;font-size:.9em}
+[data-mode=detailed] .goods .gearImage~b{padding:0;background:none}
+[data-mode=detailed] .shopTree{
+  grid-area:tree;display:block;border-left:1px solid var(--panel-line);background:#061a3061;
+  overflow:auto;overscroll-behavior:contain;touch-action:pan-y;text-align:center;min-width:0;
+  --item:clamp(32px,min(4vw,10dvh),56px);--join:.9em
+}
+.gearRoot{display:grid;justify-items:center;padding-top:.7em}
+.gearRoot strong,.shopTree h3{display:block;color:var(--gold);font-size:1em;padding:0 .35em .48em;overflow-wrap:anywhere}
+.shopTree h3{border-top:1px solid var(--panel-line);margin-top:.7em;padding-top:.65em;font-weight:normal}
+.gearRoots,.gearUpgrades{display:flex;justify-content:space-evenly;align-items:flex-start}
+.gearUpgrades{flex-wrap:wrap}
+.gearBranch{flex:1;min-width:0;position:relative;padding-top:var(--join)}
+.gearBranch button{margin:auto;width:100%}
+.gearBranch:before,.gearRoots:before{
+  content:"";position:absolute;top:0;left:50%;height:var(--join);border-left:1px solid #8eabc7a3
+}
+.gearRoots{position:relative;padding-top:var(--join)}
+.gearRoots>.gearBranch:not(:only-child):after{
+  content:"";position:absolute;top:0;left:0;right:0;border-top:1px solid #8eabc7a3
+}
+.gearRoots>.gearBranch:first-child:after{left:50%}
+.gearRoots>.gearBranch:last-child:after{right:50%}
+.gearBranch>div .gearImage{width:calc(var(--item)*.82);height:calc(var(--item)*.82)}
+@media (min-width:600px) and (min-aspect-ratio:6/5){
+  .battleShop.tabsRight[data-mode=detailed] .shopCatalog{
+    grid-template-columns:minmax(11em,320fr) minmax(0,554fr);grid-template-areas:"tree tiers" "tree goods"
+  }
+  .tabsRight .shopTree{border-left:none;border-right:1px solid var(--panel-line)}
+}
+@media(max-width:599px),(max-aspect-ratio:6/5){
+  dialog:has(.battleShop:not([data-mode=classic])){max-height:none}
+  .battleShop:not([data-mode=classic]){
+    height:min(830px,calc(var(--safe-height) - 12px));display:grid;
+    grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "nav" "plan" "goods" "info" "bag";
+    grid-template-rows:auto auto auto minmax(0,1fr) minmax(6em,21%) auto
+  }
+  .battleShop:not([data-mode=classic]) header{grid-area:head}
+  .battleShop:not([data-mode=classic]) nav{grid-area:nav}
+  .battleShop:not([data-mode=classic]) footer{grid-area:bag}
+  .battleShop:not([data-mode=classic]) .goods{grid-area:goods;min-height:0}
+  .battleShop:not([data-mode=classic]) .gearDetail{
+    display:grid;grid-area:info;grid-template-columns:minmax(0,1fr) 8em;grid-template-rows:repeat(3,minmax(0,1fr));gap:.2em;
+    background:#061a30;padding:.28em;min-height:0
+  }
+  .gearDetail .recipeInfo{grid-row:span 3;overflow:auto;touch-action:pan-y;padding:.55em}
+  .gearDetail .recipeInfo>div img{width:2.4em}
+  .battleShop .gearDetail button{padding:.15em}
+  .battleShop .gearDetail :is(.queueGear,.takeGear){padding:.15em}
+}
+@media(max-width:670px){
+  .battleShop header h2{display:none}
+  .battleShop header{gap:.25em;padding:.3em}
+}
+@media(max-width:390px){
+  .battleShop header:has(#shopPresets) button{padding-inline:.3em}
+  .battleShop header strong{white-space:nowrap}
+  .shopTiers button{font-size:.86em}
+}

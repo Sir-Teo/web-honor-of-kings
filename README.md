@@ -960,6 +960,12 @@ Set `WEBKIT_EXECUTABLE_PATH` to use a specific installed WebKit launcher. The de
 
 ## Equipment
 
+During a match, tap the icon at the top left of Equipment or press **B**, then **T**. Choose **1 Classic** for direct purchases, **2 Compact** for a dense grid of icons and prices, or **3 Detailed** for the item list alongside its recipe. The browser saves this choice. In Compact and Detailed, select an item to inspect it before pressing **Buy**. With a catalog item focused, use the arrow keys, Home or End to move and Enter to inspect.
+
+In Detailed, tap Basic, Advanced or Final to filter by tier. Tap the selected filter again to clear it. Choose a component in the tree and buy it to update the original recipe in place. Select **Show tree** to switch to a component or upgrade. Each owned copy gives credit on one branch. When a separate purchase could use credit allocated to a different branch, the detail panel explains the difference.
+
+The 12.1.1.10 `Form_Battle_Equip` prefab supplies three layout choices, the 554-unit list and 320-unit tree, tier frames and price plate. The [shop update notes](https://www.taptap.cn/moment/30012035009875114) describe the compact option and saved layout. The browser uses English labels, moves details below the list on narrow screens and infers tiers from full prices under 700, 700–1,999 and 2,000 gold or higher. Run `node --test tests/hud.test.js tests/shop-layout.test.js` and `node tests/shop-layout.cjs` to check the source graphics, pricing and touch and keyboard flows.
+
 Open Equipment → Edit build, choose a hero, select a slot and pick its replacement. Changes save locally per hero. Reset restores that hero's role defaults. You can also edit the active hero's build from the match shop. Moving boots to a different slot swaps the two items.
 
 During a match, press **V** to buy the first offer or **Shift + V** for the second. Tap either item on touch, even while steering. Tap the gold bag or press **B** to pause and browse the full shop.

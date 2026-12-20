@@ -295,6 +295,16 @@ def export_battle_hud():
             ('gear-gold','Global_Btn_Lv2Yellow',119,48),
             ('gear-flip','Btn_Shezhi',33,33),
             ('gear-preview','Btn_Preview',37,37),
+            ('gear-classic','Tradition',19,18),
+            ('gear-classic-on','Tradition2',19,18),
+            ('gear-compact','Simple',19,18),
+            ('gear-compact-on','Simple2',19,18),
+            ('gear-detailed','Detailed',19,18),
+            ('gear-detailed-on','Detailed2',19,18),
+            ('gear-price','Icon_SkillNameBg',47,16),
+            ('gear-low','BattleEquip_Frame_Low',56,56),
+            ('gear-mid','BattleEquip_Frame_Mid',56,56),
+            ('gear-high','BattleEquip_Frame_Hig',56,56),
         ]),
         ('003e650652f6a7f1',[
             ('buff-negative','BuffFrameNegative',32,32),
@@ -508,6 +518,18 @@ def verify_shop(data):
     assert size(panels['Panel_EquipTab'])==(140,575)
     assert size(panels['Panel_InfoRoot'])==(270,650)
     assert size(panels['Panel_EquipTree'])==(870,549)
+    assert size(panels['Panel_DetailEquipItem'])==(872,546)
+    detail={names[rects[c.path_id].m_GameObject.path_id]:size(rects[c.path_id])
+            for c in panels['Panel_DetailEquipItem'].m_Children}
+    assert detail['Panel_InnerEquipList']==(554,-72)
+    assert detail['Panel_InnerEquipTree']==(320,0)
+    assert detail['Panel_InnerEquipTab']==(554,72)
+    modes=panels['Panel_EquipShowModeTab']
+    while modes.m_Children and names[modes.m_GameObject.path_id]!='ContentContainer':
+        modes=next(rects[c.path_id] for c in modes.m_Children
+                   if names[rects[c.path_id].m_GameObject.path_id] in ('MenuList','ScrollRect','Content','ContentContainer'))
+    assert size(modes)==(212,222)
+    assert [size(rects[c.path_id]) for c in modes.m_Children]==[(212,74)]*3
     assert size(panels['PreviewEquipPanel'])==(706,56)
     assert b'Battle_icon_owned.png' in data and b'Battle_Img_Exchange.png' in data
     bag=panels['Panel_EquipBag']

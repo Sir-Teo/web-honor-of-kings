@@ -73,7 +73,12 @@ test('battle equipment graphics match the shop form, both layouts and the shared
     ['pattern','BattleEquip_Img_HuaWen1',114,33],['background','Global_Bg_Diban2',10,10],
     ['frame','Global_Bg_Frame1',10,10],['blue','Global_Btn_Lv2Blue',119,48],
     ['gold','Global_Btn_Lv2Yellow',119,48],['flip','Battle_Btn_Shezhi',33,33],
-    ['preview','Battle_Btn_Preview',37,37]
+    ['preview','Battle_Btn_Preview',37,37],['price','Battle_Icon_SkillNameBg',47,16],
+    ['classic','Battle_Tradition',19,18],['classic-on','Battle_Tradition2',19,18],
+    ['compact','Battle_Simple',19,18],['compact-on','Battle_Simple2',19,18],
+    ['detailed','Battle_Detailed',19,18],['detailed-on','Battle_Detailed2',19,18],
+    ['low','BattleEquip_Frame_Low',56,56],['mid','BattleEquip_Frame_Mid',56,56],
+    ['high','BattleEquip_Frame_Hig',56,56]
   ]){
     const file='gear-'+key+'.png',meta=sources[file]
     assert.equal(meta.form,'battle/shop')
