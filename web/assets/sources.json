@@ -19536,5 +19536,87 @@
     "key": "50f5167c0284217d",
     "sha256": "793ef802b0165fa0857cadd020f43145b5af19f374e26dc65aa885963f3c3fe6",
     "match": "visual"
+  },
+  "gesture/guide/atlas": {
+    "key": "fab55169e8796c7c",
+    "sha256": "a56b0eacdfab51122f41a450a0f835583206fcb8e4adc37487bcf1e93c90e9ce"
+  },
+  "gesture/guide/pixels": {
+    "key": "c1ae4af073d257f6",
+    "sha256": "3742f574c51cefbb08ea07485912b3e2c623fb81ea3cae20ee1a42c59f99daed",
+    "match": "visual"
+  },
+  "wheel-quarter.png": {
+    "atlas": "gesture/guide/pixels",
+    "rect": [
+      675,
+      4,
+      752,
+      81
+    ],
+    "sprite": "BtatleS_kilClursroBGBule_Hlaf_ext"
+  },
+  "cancel-quarter.png": {
+    "atlas": "gesture/guide/pixels",
+    "rect": [
+      604,
+      4,
+      667,
+      67
+    ],
+    "sprite": "BtatleS_kilClancleAre_aHalf_ext"
+  },
+  "wheel-glow.png": {
+    "atlas": "gesture/guide/pixels",
+    "rect": [
+      44,
+      4,
+      83,
+      43
+    ],
+    "sprite": "BtatleB_g_Tsihi1_ext"
+  },
+  "gesture/hand/atlas": {
+    "key": "ef3c00885dac4e43",
+    "sha256": "6223156470978557f34cd49facbe2fdfcf39658c1e7bf39acb2dd5a30f7022de"
+  },
+  "gesture/hand/pixels": {
+    "key": "13bf82dc61958c0a",
+    "sha256": "7c6c9b480301161018958433e8e6795fec27c43285bb506244dd91085add452b",
+    "match": "visual"
+  },
+  "wheel-hand.png": {
+    "atlas": "gesture/hand/pixels",
+    "rect": [
+      0,
+      0,
+      300,
+      482
+    ],
+    "sprite": "TranslationalControl_0"
+  },
+  "gesture/first/form": {
+    "key": "ff5634174d85812c",
+    "sha256": "3e9928405d78c8eb7c75c7f38d6409ad635eeb746afd5b073120d4b6eafff889"
+  },
+  "gesture/first/motion": {
+    "key": "a01e3830328b2999",
+    "sha256": "bd08034739d32c216300249443557f2869afad46be5229f3a97be89d16f207c4"
+  },
+  "gesture/second/form": {
+    "key": "80869792527deba4",
+    "sha256": "6fc3d6e31a4646ea5521d96622bbba285b167bb7ba10dbf48d4f374cd202e929"
+  },
+  "gesture/second/motion": {
+    "key": "a30489b791948739",
+    "sha256": "c29ef1c29e45170e84bd65467b5aa01a25ac0a8712a57336b1db1493739329ad"
+  },
+  "gesture/cancel/form": {
+    "key": "c58899f9f721b69a",
+    "sha256": "f840acf1372088433d74f4245f827625052fa62362eeb910b85c355cfa8d9015"
+  },
+  "gesture/cancel/motion": {
+    "key": "82c1f92bd05a1678",
+    "sha256": "4ad40a3dca36183409e3bf82c92105770dfd29b6eecc20192cb46ce1357ecc4f"
   }
 }

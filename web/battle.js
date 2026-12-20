@@ -36,7 +36,7 @@ import {beginCharge,cloudReach,spearForms,spearCount} from './ying.js'
 import {beginPortal,cancelPortal,destination,teleportTarget,cancelTeleport} from './portal.js'
 import {reportIcon} from './score-signals.js'
 import {skillReports} from './skill-report-ui.js'
-import {wheelRadius} from './skill-wheel.js'
+import {wheelRadius,wheelSkin,wheelDrag} from './skill-wheel.js'
 import {shape,burst} from './aim.js'
 import {loading,scoreboard,scoreDisplay} from './match-ui.js'
 import {liveScore} from './live-score.js'
@@ -99,8 +99,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     </section>
     <div id="portraits" role="group" aria-label="Enemy targets"></div>
     ${stickMarkup}
-    <div id="skillWheel" aria-hidden="true" hidden><img src="assets/stick.png" alt=""><b>Cancel</b></div>
-    <div id="cancelCast" hidden>Cancel</div>
+    <div id="skillWheel" aria-hidden="true" hidden><img src="assets/stick.png" alt="">${wheelSkin('wheelBase')}<b>Cancel</b></div>
+    <div id="cancelCast" aria-label="Cancel" hidden>${wheelSkin('wheelCancel')}</div>
     <button id="moon" hidden data-key="N" aria-keyshortcuts="N" aria-label="Moonguard"><span></span></button>
     <button id="roam" hidden data-key="Y" aria-keyshortcuts="Y"><span></span></button>
     <div id="dock"><div id="castHint"></div>
@@ -788,15 +788,15 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       }
       const [cx,cy]=offset(e,cancel)
       dragTarget=portraitCast(i)&&g.input.shape!==burst?portraits.at(e.clientX,e.clientY):null
-      g.input.cancel=!dragTarget&&(edge?d>radius*1.35:Math.hypot(cx,cy)<=cancel.clientWidth*.65)
+      const drag=wheelDrag(x,y,radius,edge,Math.hypot(cx,cy),cancel.clientWidth)
+      g.input.cancel=!dragTarget&&drag.cancel
       if(castTouch){
-        const scale=radius/Math.max(d,radius)
-        wheel.firstChild.style.transform='translate('+x*scale+'px,'+y*scale+'px)'
+        wheel.firstChild.style.transform='translate('+drag.x+'px,'+drag.y+'px)'
         wheel.classList.toggle('active',g.input.cancel)
         wheel.classList.toggle('locked',!!dragTarget)
       }
       cancel.classList.toggle('active',g.input.cancel)
-      gesture=d<3?null:{...unit(x,y),fraction:Math.min(1,d/radius)}
+      gesture=d<3?null:{...unit(x,y),fraction:drag.fraction}
     }
     b.onlostpointercapture=e=>{if(e.pointerId===aimOwner)stopAim()}
   })

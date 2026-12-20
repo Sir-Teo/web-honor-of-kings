@@ -14,3 +14,13 @@ export function wheelPercent(settings,id){
 export function wheelRadius(settings,id,width,touch){
   return width*(touch?wheelPercent(settings,id):presets.normal)/100
 }
+
+// The APK stores one lower-left quarter of each circular control.
+export const wheelSkin=name=>`<span class="wheelSkin ${name}" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`
+
+export function wheelDrag(x,y,radius,edge,cancelDistance,cancelWidth){
+  const d=Math.hypot(x,y)
+  const scale=radius/Math.max(d,radius)
+  return {x:x*scale,y:y*scale,fraction:Math.min(1,d/radius),
+    cancel:edge?d>radius*1.35:cancelDistance<=cancelWidth*.65}
+}
