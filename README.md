@@ -329,7 +329,7 @@ All 21 heroes have previews for their three active skills. In Hero Selection or 
 | Hero | What to look for in the preview |
 | --- | --- |
 | Arthur | Whirling Strike’s shields and Excalibur’s field each last five seconds. |
-| Kaizer | Use Invincible Warrior, then Vortex Brand to throw the armored blade. |
+| Kaizer | Press **E** or tap **Blade Tempest** for both slashes and the follow-up attack. Repeat after Invincible Warrior to see the armored version. |
 | Gao Changgong | Split summons a shadow double. Strike plays both dash clips. |
 | Wukong | Furious Advance shows a dash and a vault with an attacking double. |
 | Dian Wei | An empowered cleave follows the charge. |

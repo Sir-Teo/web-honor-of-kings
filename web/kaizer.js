@@ -137,9 +137,11 @@ export function tempestGuide(g){
 // The sword tip crosses the forward arc between frames 8 and 9 of
 // Spell2_1 and at frame 10 of Spell2_1_Suit. Both clips fit the attack lock.
 const contactFrame=armored=>armored?10:8
+export const tempestContact=armored=>contactFrame(armored)/(armored?51:37)
+export const tempestPreviewDuration=remaining=>remaining?.65:.5
 export function beginTempest(u,shot){
   const start=u.attackAt,armored=u.armorUntil>start
-  const end=start+(u.busy-start)*contactFrame(armored)/(armored?51:37)
+  const end=start+(u.busy-start)*tempestContact(armored)
   const from={x:u.x,y:u.y}
   const to=tempestLanding(u,shot?.v,u.face)
   u.action='Spell2_1'

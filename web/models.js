@@ -190,6 +190,7 @@ export function instantiate(nodes,parts,map,suit,wings,hero=false){
     group.add(mesh)
   }
   group.bones=bones
+  if(group.suit)group.dashRoot=Object.values(bones).find(b=>b.name==='Bip001')
   group.scale.x=-1
   return group
 }

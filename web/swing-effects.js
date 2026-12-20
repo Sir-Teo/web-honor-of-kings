@@ -23,9 +23,9 @@ export function hitSweep(f,pools,game,visible){
   sweep(pools[kind],kind,reverse,a,f.end.x,f.end.y,-Math.atan2(dz,dx),Math.max(1.7,Math.hypot(dx,dz)+.35))
 }
 
-export function previewSweep(pools,id,index,suit,progress){
+export function previewSweep(pools,id,index,suit,progress,contact){
   const armored=id===193&&suit
-  const start=contactFraction(id,id===105?index%3:index,armored)
+  const start=contact??contactFraction(id,id===105?index%3:index,armored)
   const a=(progress-start)/.24
   if(a<0||a>=1)return
   const kind=id===105?'punch':armored?'armored':'cut'

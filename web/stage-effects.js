@@ -3,6 +3,7 @@ import {thunderHands} from './devara.js'
 import {previewShots} from './shot-stage.js'
 import {previewProjectile} from './ranged-effects.js'
 import {previewSweep} from './swing-effects.js'
+import {tempestContact,tempestPreviewDuration} from './kaizer.js'
 import {weaponFraming,weaponPools,weaponStages} from './weapon-stage.js'
 import {fighterPools,fighterFraming,fighterStage} from './fighter-stage.js'
 import {rangedPools,rangedStage,rangedFraming} from './ranged-stage.js'
@@ -281,7 +282,14 @@ export async function stageEffects(body,id){
     }
     if(fan)fan(slot===0?t:-1,aspect)
     if(ranged)ranged(slot,t,leftClips,aspect,progress)
-    if(fighter)fighter(slot,t,leftClips,aspect)
+    if(id===193&&slot===1){
+      // The slash cues use match seconds. The follow-up uses the sword's
+      // contact frame, with the armored aura continuing across both clips.
+      const suit=body.suit.visible
+      const age=progress*tempestPreviewDuration(leftClips)
+      fighter(leftClips?slot:null,leftClips?age:age+tempestPreviewDuration(1),leftClips,aspect)
+      if(!leftClips)previewSweep(pools,id,0,suit,progress,tempestContact(suit))
+    }else if(fighter)fighter(slot,t,leftClips,aspect)
     if(id===123&&slot===0)pools.trails.draw(t,null,null,reduced?.matches)
     if(id===123&&slot===1)pools.shield.draw(t,null,null,reduced?.matches)
     if(strike)strike(slot,t,leftClips,reduced?.matches)

@@ -23,7 +23,9 @@ export function fighterFraming(id,slot,t,aspect){
   }
   const width=id===193?[1.47,1.69,1.04]:id===153?[1.24,1.1,1.3]:[1.29]
   const zoom=Math.min(aspect/(width[slot]||1.09),id===193&&slot===1?.74:.93)
-  return {zoom,rise:(1/zoom-1)*(id===193&&slot===1?.41:1.14)}
+  // Keep the floor under Kaizer when portrait screens pull back for his sword.
+  const rise=1.14*(1/zoom-1)
+  return {zoom,rise:id===193&&slot===1?rise-.25*ramp((aspect-.9)/.35):rise}
 }
 
 export async function fighterStage(body,id,place){

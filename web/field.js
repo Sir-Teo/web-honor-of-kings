@@ -266,7 +266,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     if(id===193){
       body.blades=[body.normal,body.suit].map(vortexBlade)
       skillScene.add(...body.blades)
-      body.dashRoot=Object.values(body.bones).find(b=>b.name==='Bip001')
     }
     if(id===106)body.releaseFan=splitFan(body)
     if(id===167){

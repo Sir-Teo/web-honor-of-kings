@@ -6,6 +6,7 @@ import * as T from '../web/lib/three.module.min.js'
 import {animate,loadBody,motion} from '../web/models.js'
 import {stageEffects,stageFraming} from '../web/stage-effects.js'
 import {heroes,previewClips} from '../web/heroes.js'
+import {groundTempest} from '../web/kaizer.js'
 
 test('draft camera contains the animated hero throughout all sixty-three skill previews',async t=>{
   t.mock.method(globalThis,'fetch',async url=>({
@@ -37,13 +38,18 @@ test('draft camera contains the animated hero throughout all sixty-three skill p
           for(let f=0;f<clip.rows.length-1;f++){
             const time=f/clip.rate
             const pull=name==='Spell1_atk'?(1.2-time)*2:name==='Spell1_run'?time*2-1.6:0
-            const {zoom,rise}=stageFraming(id,slot,time,aspect,Math.min(1,Math.max(0,pull)),Math.max(0,normalLength-index-1))
+            const remaining=id===193&&slot===1?1-index%2:Math.max(0,normalLength-index-1)
+            const {zoom,rise}=stageFraming(id,slot,time,aspect,Math.min(1,Math.max(0,pull)),remaining)
             camera.zoom=zoom
             camera.top=3+rise
             camera.bottom=-.3+rise
             camera.updateProjectionMatrix()
             animate(model,clip,time,legacy)
-            if(effects)effects(slot,time,aspect,Math.max(0,normalLength-index-1),camera,f/(clip.rows.length-1))
+            if(id===193){
+              model.suit.visible=name.endsWith('_Suit')
+              if(slot===1&&!remaining)groundTempest(model.dashRoot.position,f,model.suit.visible)
+            }
+            if(effects)effects(slot,time,aspect,remaining,camera,f/(clip.rows.length-1))
             model.updateMatrixWorld()
             const rays=id===142?model.children.filter(m=>m.visible&&['anqila_van_01','anqila_van_02'].includes(m.name)):[]
             for(const m of rays.length?[...meshes,...rays]:meshes){

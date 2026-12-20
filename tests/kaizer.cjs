@@ -25,6 +25,18 @@ async function run(){
       p.setDefaultTimeout(10000)
       const press=s=>hasTouch?p.tap(s):p.click(s)
       const cast=i=>hasTouch?press('.spell.s'+i):p.keyboard.press('qer'[i])
+      await p.route('**/client.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('let t=(now-played)/1000',`
+          if(pick.id===193&&skillSlot===1&&window.comboTime!=null)now=skillStart+window.comboTime
+          let t=(now-played)/1000`).replace('renderer.render(scene,camera)',`
+          renderer.render(scene,camera)
+          if(model.dashRoot)window.combo={
+            suit:model.suit.visible,frames:preview?.rows.length,y:model.dashRoot.position.y,
+            parts:model.children.filter(m=>m.isMesh&&m.visible).map(m=>m.name)
+          }`)
+        await route.fulfill({response,body})
+      })
       await p.route('**/field.js',async route=>{
         const response=await route.fetch()
         const body=(await response.text()).replace('radar.draw(ctx,left,top',`
@@ -44,9 +56,21 @@ async function run(){
           await p.waitForFunction(src=>document.querySelector(src)?.naturalWidth===128,selector+' img[src$="kaizer-'+name+'.png"]')
       }
       await icons('.skills')
+      const preview=async suit=>{
+        await p.evaluate(()=>window.comboTime=700)
+        if(hasTouch)await press('.skills button[title="Blade Tempest"]')
+        else await p.keyboard.press('e')
+        await p.waitForFunction(suit=>window.combo?.frames===(suit?52:38)&&combo.suit===suit,suit)
+        assert.ok(await p.evaluate(()=>combo.y>.85&&combo.y<1&&!combo.parts.includes('Mokai_a_0001')))
+        await p.evaluate(()=>window.comboTime=790)
+        await p.waitForFunction(suit=>combo.parts.includes(suit?'daoguang_df_01':'daoguang_van_13'),suit)
+        if(process.env.CAPTURE)await p.screenshot({path:(process.env.BOW_CAPTURE||'.work/')+'combo'+Number(suit)+'-'+width+'.jpg'})
+        await p.evaluate(()=>{window.comboTime=null})
+      }
+      await preview(false)
       await press('.skills button[title="Invincible Warrior"]')
-      await p.waitForTimeout(1100)
-      await press('.skills button[title="Blade Tempest"]')
+      await p.waitForFunction(()=>combo.suit)
+      await preview(true)
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         Match.prototype.tick=function(dt){

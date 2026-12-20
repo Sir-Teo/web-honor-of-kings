@@ -13,6 +13,7 @@ import {speaker} from './voices.js'
 import {previewRecast,weaponDuration} from './weapon-stage.js'
 import {openWings} from './garuda-motion.js'
 import {beamSegment} from './ranged-stage.js'
+import {groundTempest,tempestPreviewDuration} from './kaizer.js'
 import {canvasStage} from './canvas-stage.js'
 import {stageEffects,stageFraming} from './stage-effects.js'
 import {restClips,variedPose} from './locomotion.js'
@@ -266,7 +267,7 @@ function draft(library=false,setup){
     entrance.manual=true
   })
   let press,attackIndex,combo=0,request=0
-  let recast,skillStart=0,skillSlot=null,legacyPreview=false
+  let recast,skillStart=0,skillSlot=null,legacyPreview=false,suitPreview=false
   const formActive=id=>pick.id===id&&(viewer.held()||performance.now()>=armorAt&&performance.now()<armorAt+8000)
   async function previewAttack(action){
     viewer.skill(-1)
@@ -309,7 +310,8 @@ function draft(library=false,setup){
     let progress=0
     while(preview){
       const length=(preview.rows.length-1)/preview.rate
-      const duration=beamSegment(pick.id,skillSlot,followUps?.length)?.duration??weaponDuration(pick.id,skillSlot,followUps?.length)??length
+      const duration=pick.id===193&&skillSlot===1?tempestPreviewDuration(followUps.length):
+        beamSegment(pick.id,skillSlot,followUps?.length)?.duration??weaponDuration(pick.id,skillSlot,followUps?.length)??length
       if(t<duration){
         progress=t/duration
         // Garuda sustains his loop at the authored rate for the remaining barrage.
@@ -332,7 +334,7 @@ function draft(library=false,setup){
     camera.position.x=opening?-opening.x:0
     const wings=model.openWing&&preview&&skillSlot===2&&
       openWings(recast?.clip??['Spell3_3','Spell3_2','Spell3_1'][followUps.length],t)
-    const armored=viewer.held()||wings||now>=armorAt&&now<armorAt+8000
+    const armored=viewer.held()||wings||now>=armorAt&&now<armorAt+8000||!!preview&&skillSlot===1&&suitPreview
     const resting=model.rest&&!armored&&!opening&&!preview&&!reduced.matches&&(shadowAt===Infinity||now>=shadowAt+4300)
     if(model.rest&&!resting)model.rest.cycle=null
     const pose=resting&&variedPose(model.rest,pick.id,'Idle',now/1000)
@@ -363,6 +365,8 @@ function draft(library=false,setup){
     if(pose?.weight!=null)layeredPose(model,idle,model.rest.clips[pose.name],pose)
     else if(model.openWing&&viewer.held()&&preview)wingCast(model,armoredIdle,(now-armorAt)/1000,preview,t)
     else if(!opening)animate(model,pose?model.rest.clips[pose.name]:clip,pose?pose.elapsed:clip===preview?Math.max(0,t):alternate?(now-armorAt)/1000:now/1000,alternate)
+    if(model.dashRoot&&preview&&skillSlot===1&&!followUps.length)
+      groundTempest(model.dashRoot.position,t*clip.rate,armored)
     if(model.transformed&&model.lastLegacy!==alternate){
       model.lastLegacy=alternate
       bio.querySelectorAll('.skills img').forEach((img,i)=>{
@@ -465,7 +469,7 @@ function draft(library=false,setup){
       if(job===request&&token===revision&&b.getAttribute('aria-pressed')==='true'){
         followUps=follow.length?follow:null
         recast=again;skillSlot=i;preview=clip;skillStart=played=performance.now()
-        legacyPreview=legacy
+        legacyPreview=legacy;suitPreview=suit
         if(!suit&&!legacy&&!viewer.held())armorAt=again?Infinity:i!==2?Infinity:h.id===193?played+1000:h.id===537?played+1500:Infinity
       }
     })
