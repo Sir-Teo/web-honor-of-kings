@@ -62,6 +62,19 @@ def export_highlight():
     motion = dict(size=34, rate=60, x=[clip[k,'m_AnchoredPosition.x'] for k in ('icon1','icon2')],
                   y=clip['icon1','m_AnchoredPosition.y'], scale=clip['icon1','scale'],
                   alpha=clip['icon1','m_Color.a'], bg=clip['bg','m_Alpha'], text=clip['text','m_Alpha'])
+    # History references another copy of the ribbon. Its shared icon
+    # parent has a left-center pivot and moves horizontally as one unit.
+    history = source('settlement/history-form','e3209ac4d10b58a0')
+    assert pack('<q',1048148439032259284) in history and b'HighlightBg_2.png' in history
+    assert pack('<q',6276848520591083687) in history
+    assert source('settlement/history-ribbon','e20b1df830ba1d4e') == raw
+    saved = report_clip('history-highlight','194978366bc9d28e',
+                        'UX_Form_History_Detail_Info_Highlight_Fadein_01',18)
+    for node in ('root/icon/icon1','root/icon/icon2','nullRoot'):
+        assert saved[node,'m_Color.a'] == motion['alpha']
+    assert saved['root/des','m_Alpha'] == motion['text']
+    assert saved['root/bg','m_Color.a'] == motion['bg']
+    motion['history'] = dict(x=saved['root/icon','m_AnchoredPosition.x'],scale=saved['root/icon','scale'])
     (out/'highlight.js').write_text('export const highlightMotion='+json.dumps(motion,separators=(',',':'))+'\n')
 
 

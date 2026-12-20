@@ -16255,5 +16255,17 @@
   "settlement/highlight": {
     "key": "4de539593f086b73",
     "sha256": "dc9e220abe0f3873c2a1154d9dba4de40c9d14657462232edaea8ba17321f879"
+  },
+  "settlement/history-form": {
+    "key": "e3209ac4d10b58a0",
+    "sha256": "0068f9b9e1fc02211b0c91e14c1a86c9a7ade638b542de5da202e76e5ae58661"
+  },
+  "settlement/history-ribbon": {
+    "key": "e20b1df830ba1d4e",
+    "sha256": "be4dbd40be18d18388d62201c463eb179eedb8920534f9f43704e1f36b1e232d"
+  },
+  "settlement/history-highlight": {
+    "key": "194978366bc9d28e",
+    "sha256": "a8aabab82e61aec293a686b598696321102e667aec32bb50029b5ab8693f7c94"
   }
 }

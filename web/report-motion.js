@@ -1,20 +1,26 @@
 import {reportMotion} from './assets/report-motion.js'
 import {highlightMotion as highlight} from './assets/highlight.js'
 
-export function revealHighlights(root){
+export function revealHighlights(root,history){
   if(!root.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return
   const {size,rate,x,y,scale,alpha,bg,text}=highlight
   const duration=(alpha.length-1)*1000/rate
   // Relative to each medal's resting position. Unity's positive Y is up.
-  const icons=x.map(xs=>alpha.map((opacity,i)=>({
+  const saved=highlight.history
+  const group=history&&saved.x.map((pos,i)=>({
+    transform:`translateX(calc(${(pos-saved.x.at(-1))/size} * var(--medal-size))) scale(${saved.scale[i]})`
+  }))
+  const icons=!history&&x.map(xs=>alpha.map((opacity,i)=>({
     opacity,
     transform:`translate(${100*(xs[i]-xs.at(-1))/size}%,${100*(y.at(-1)-y[i])/size}%) scale(${scale[i]})`
   })))
   for(const strip of root.querySelectorAll('.medalHighlight')){
     strip.querySelector('.medalRibbon').animate({opacity:bg},duration)
     strip.querySelector('.medalLabel').animate({opacity:text},duration)
-    strip.querySelectorAll('img').forEach((icon,i)=>icon.animate(icons[i],duration))
+    if(history)strip.querySelector('.medalIcons').animate(group,duration)
+    strip.querySelectorAll('img').forEach((icon,i)=>icon.animate(history?{opacity:alpha}:icons[i],duration))
   }
+  if(history)for(const empty of root.querySelectorAll('.noMedals'))empty.animate({opacity:alpha},duration)
 }
 
 // Apply the two panel clips to the same responsive scoreboard. The live

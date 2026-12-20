@@ -2389,8 +2389,8 @@ dialog:has(.actionPicker){padding:0;width:min(480px,94vw)}
 .noMedals{font-size:.85em;color:#adc3d9}
 .medalHighlight{container-type:inline-size;position:relative;display:flex;align-items:center;gap:1.5%;isolation:isolate;color:#fff}
 .medalRibbon{position:absolute;inset:0;z-index:-1;background:url(assets/highlight.png) center/100% 100%}
-.medalHighlight img{width:min(20%,2.12em);aspect-ratio:1;object-fit:contain}
-.medalHighlight img:first-of-type{margin-left:2%}
+.medalIcons{--medal-size:min(20cqw,2.12em);margin-left:2%;display:flex;gap:min(1.5cqw,.18em);transform-origin:left center}
+.medalIcons img{width:var(--medal-size);aspect-ratio:1;object-fit:contain}
 .medalLabel{font-size:.9em;line-height:1.2;text-shadow:0 1px 2px #001634}
 .medalLabel small{color:#ffe2a3;font-size:.93em;margin:0}
 @container (max-width:10em){

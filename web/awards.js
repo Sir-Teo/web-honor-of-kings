@@ -74,7 +74,8 @@ export function highlight(report,time){
   const detail=best.at!=null?time(best.at):best.value!=null?best.value.toLocaleString('en-US'):
     report.mvp==='victory'?'Winning team':'Losing team'
   return `<span class="medalHighlight">
-    <span class="medalRibbon"></span>${medals.slice(0,2).map(icon).join('')}
+    <span class="medalRibbon"></span>
+    <span class="medalIcons">${medals.slice(0,2).map(icon).join('')}</span>
     <span class="medalLabel">${best.label} <small>${detail}</small></span>
   </span>`
 }

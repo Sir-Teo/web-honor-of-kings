@@ -116,7 +116,7 @@ function boards(g,metric,awards){
     </section>`
   }).join('')
 }
-function bindHighlights(content,g,awards){
+function bindHighlights(content,g,awards,history){
   const switches=content.querySelectorAll('.toggleHighlights')
   for(const button of switches)button.onclick=()=>{
     const active=content.classList.toggle('showHighlights')
@@ -136,7 +136,7 @@ function bindHighlights(content,g,awards){
         row.setAttribute('aria-label',`Inspect ${u.hero.name}`)
       }
     }
-    if(active)revealHighlights(content)
+    if(active)revealHighlights(content,history)
   }
 }
 export function structureReport(g){
@@ -427,7 +427,7 @@ export function scoreboard(dialog,g,actions){
       if(j===metrics.length)economyChart(content,g,time)
       else{
         content.innerHTML=boards(g,j,awards)
-        if(done&&j===-1)bindHighlights(content,g,awards)
+        if(done&&j===-1)bindHighlights(content,g,awards,!!actions.back)
         for(const row of content.querySelectorAll('[data-player]')){
           row.onclick=e=>heroReport(g,g.heroes[row.dataset.player],e.target.dataset.slot,time,actions.copyGear,awards,
             content.classList.contains('showHighlights')||!!e.target.closest('.honors,.mvp'))

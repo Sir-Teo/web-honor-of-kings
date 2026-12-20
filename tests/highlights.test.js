@@ -12,6 +12,8 @@ test('the two settlement icons rise and converge before the label finishes fadin
   const read=file=>readFileSync(new URL('../web/assets/'+file,import.meta.url))
   const sources=JSON.parse(read('sources.json'))
   assert.equal(sources['settlement/highlight'].key,'4de539593f086b73')
+  assert.equal(sources['settlement/history-highlight'].key,'194978366bc9d28e')
+  assert.equal(sources['settlement/history-ribbon'].sha256,sources['highlight.png'].sha256)
   assert.equal(sources['settlement/form'].key,'800cdc45921fb6f5')
   assert.equal(sources['highlight.png'].sprite,'HighlightBg_2')
   const image=read('highlight.png')
@@ -24,6 +26,8 @@ test('the two settlement icons rise and converge before the label finishes fadin
   assert.equal(scale[0],1.71588)
   assert.deepEqual(alpha,bg)
   assert.deepEqual([alpha.indexOf(1),text.indexOf(1)],[11,16])
+  assert.deepEqual([motion.history.x[0],motion.history.x.at(-1)],[-1.60001,17.99993])
+  assert.deepEqual([motion.history.scale[0],motion.history.scale.at(-1)],[1.3977,1])
 })
 
 test('two timed medals take priority over MVP and team leads, including in History',()=>{
