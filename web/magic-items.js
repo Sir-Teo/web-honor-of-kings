@@ -50,8 +50,9 @@ export function equipMagic(u,ids,total){
   }
   u.enlightenment=gear.has(1238)?Math.floor(power/100)*.005:0
 }
+export const manaShieldReady=(u,t)=>u.magicItems?.has(1227)&&!(u.manaShieldReady>t)
 export function manaShield(u,t){
-  if(!u.magicItems?.has(1227)||u.manaShieldReady>t||!u.hp||u.hp>=.3*u.max)return false
+  if(!manaShieldReady(u,t)||!u.hp||u.hp>=.3*u.max)return false
   u.manaShieldReady=t+90
   u.manaShieldUntil=t+4
   u.manaShield=500*scale(u)+u.magic+.075*(u.bonus.health||0)

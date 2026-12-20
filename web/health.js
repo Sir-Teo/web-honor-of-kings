@@ -9,6 +9,18 @@ import {smiteThreshold,commonSkills,canUseCommon,executeMarker,shieldTotal} from
 import {brush,brushEdge} from './vision.js'
 import {shadowDelay,shadowRemaining} from './gao.js'
 import {threatPoses} from './tower-aim.js'
+import {curtainReady} from './weapons.js'
+import {sanctuaryReady} from './sanctuary.js'
+import {manaShieldReady} from './magic-items.js'
+
+// One SoulFore socket per visible hero. Favor the protections that can
+// stop a lethal hit, in the same order as Match.hurt.
+export function protectionFrame(u,t){
+  if(!u.hp)return
+  if(curtainReady(u,t))return 'Battle_SoulFore_Mingdao'
+  if(sanctuaryReady(u,t))return 'Battle_SoulFore_Fuhuojia'
+  if(manaShieldReady(u,t))return 'Battle_SoulFore_ChiRe'
+}
 
 async function sheet(name){
   const image=new Image()
@@ -198,7 +210,7 @@ export async function healthBars(game,reduced){
     const k=Math.max(.32,width/186),left=Math.round(x-93*k)
     // Include the level badge and resource strip, excluding floating labels.
     targets.push({u,left:left-56*k,right:left+190*k,top:Math.round(y)-17*k,bottom:Math.round(y)+43*k})
-    const shield=shieldTotal(u,t)+(u.veil||0)
+    const general=shieldTotal(u,t),veil=u.veil||0,shield=general+veil
     const total=Math.max(u.max,u.hp+shield)
     const hp=186*k*u.hp/total
     const color=u===player?'green':u.team===player.team?'blue':'red'
@@ -208,7 +220,11 @@ export async function healthBars(game,reduced){
     bar(ctx,'Battle_bgHp',-56*k,-17*k,246*k,60*k)
     bar(ctx,'Battle_'+color+'Hp_v44',0,0,hp,16*k)
     const end=186*k*(u.hp+shield)/total
-    bar(ctx,'Battle_whiteHp',hp,0,end-hp,16*k)
+    // Magic damage consumes the violet section first. Physical and true
+    // damage bypass it, including the two finish markers below.
+    const split=186*k*(u.hp+general)/total
+    bar(ctx,'bl_base_shield_1',hp,0,split-hp,16*k)
+    bar(ctx,'bl_base_shield_2',split,0,end-split,16*k)
     const loss=Math.min(visibleLoss(u,t),total-u.hp-shield)
     if(loss>0){
       const sprite=u===player?'Battle_greenHp_deduction':u.team===player.team?'Battle_blueHp_sham':
@@ -216,9 +232,9 @@ export async function healthBars(game,reduced){
       bar(ctx,sprite,end,0,186*k*loss/total,16*k)
     }
     if(u.flux?.until>t&&u.flux.damage&&u.team===player.team){
-      const heal=Math.min(u.max-u.hp,u.flux.damage*.25*recoveryRate(u,t))
+      const heal=Math.min(total-u.hp-shield,u.flux.damage*.25*recoveryRate(u,t))
       ctx.globalAlpha=.6
-      bar(ctx,'Battle_greenHp_v44',hp,0,186*k*heal/total,16*k)
+      bar(ctx,'Battle_Hp_recovery',end,0,186*k*heal/total,16*k)
       ctx.globalAlpha=1
     }
     for(let mark=1000;mark<total;mark+=1000)
@@ -226,7 +242,7 @@ export async function healthBars(game,reduced){
     // Smite Aura has a single recipient. Show its breakpoint only on that
     // health bar and leave magic-only shields out of true damage absorption.
     const marker=smiteAim?.target===u?
-      {limit:smiteAim.damage-shieldTotal(u,t),lethal:smiteAim.lethal}:executeMarker(game,u)
+      {limit:smiteAim.damage-general,lethal:smiteAim.lethal}:executeMarker(game,u)
     if(marker&&marker.limit>0&&marker.limit<total){
       const w=Math.max(6,8*k)
       bar(ctx,marker.lethal?'Excute_bl_killable':'Excute_bl_killunable',
@@ -265,6 +281,10 @@ export async function healthBars(game,reduced){
       bar(ctx,'Battle_Experience',-53*k,-15*k,54*k,54*k)
       ctx.restore()
     }
+    // The 80px sprites include extra transparent rows below the ring.
+    // Center their opening on the 54px experience dial.
+    const frame=protectionFrame(u,t)
+    if(frame)bar(ctx,frame,-66*k,-27*k,80*k,80*k)
     ctx.fillText(u.level,-26*k,21*k)
     const channel=game.portal.channel?.u===u?game.portal.channel:u.teleport
     const state=channel?['transmitting','Teleport']:status(u,t)
@@ -379,6 +399,7 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     // timed indicators. Units elsewhere on the map must have no effect.
     const defer=name&&!bar.warningSize&&bar.density>=4
     let top=badge||Math.ceil(17*k)+(name&&!defer?20:2)
+    if(protectionFrame(u,t))top=Math.max(top,Math.ceil(27*k)+2)
     if(bar.warningSize){
       top+=bar.warningSize
       bar.warningTop=top

@@ -462,6 +462,37 @@ def export_bar_icons(atlas,rects):
         sources[name+'.png']=dict(atlas='bars.png',rect=rect)
 
 
+def export_bar_atlases():
+    # UI3D/Battle_Atlas and Battle_Buff_Atlas. The prefab stores four UV pairs per sprite.
+    import struct
+    for name,key,meta,size,offset in [
+        ('bars','cdc096307fd7251e','8d5855887ff33c31',1024,320),
+        ('status','32853e9fe0c8159f','66e7f63ab438091e',512,332),
+    ]:
+        file=name+'.png'
+        pixels=texture2ddecoder.decode_etc2a8(source(file,key),size,size)
+        Image.frombytes('RGBA',(size,size),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
+        data=source(name+'.json',meta)
+        count=struct.unpack_from('<I',data,offset)[0]
+        offset+=4
+        rects={}
+        for _ in range(count):
+            x,y,_,_,_,_,right,bottom,_,n=struct.unpack_from('<8fII',data,offset)
+            offset+=40
+            sprite=data[offset:offset+n].decode()
+            offset+=((n+3)//4)*4+16
+            if right>x:
+                rects[sprite]=[round(z*size) for z in (x,1-y,right-x,y-bottom)]
+        (out/(name+'.json')).write_text(json.dumps(rects,indent=2)+'\n')
+        if name=='bars':
+            for item in ('ChiRe','Fuhuojia','Mingdao'):
+                assert rects['Battle_SoulFore_'+item][2:]==[80,80]
+            for shield in ('bl_base_shield_1','bl_base_shield_2'):
+                assert rects[shield][2:]==[186,16]
+            with Image.open(out/file) as atlas:
+                export_bar_icons(atlas,rects)
+
+
 def export_field():
     export_battle_hud()
     export_side_detail()
@@ -735,30 +766,7 @@ def export_field():
         sources[file]=dict(atlas='MiniMap_Atlas',rect=rect)
     export_map_units(atlas)
     export_map_indicators()
-    # UI3D/Battle_Atlas and Battle_Buff_Atlas. The prefab stores four UV pairs per sprite.
-    import struct
-    for name,key,meta,size,offset in [
-        ('bars','cdc096307fd7251e','8d5855887ff33c31',1024,320),
-        ('status','32853e9fe0c8159f','66e7f63ab438091e',512,332),
-    ]:
-        file=name+'.png'
-        pixels=texture2ddecoder.decode_etc2a8(source(file,key),size,size)
-        Image.frombytes('RGBA',(size,size),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
-        data=source(name+'.json',meta)
-        count=struct.unpack_from('<I',data,offset)[0]
-        offset+=4
-        rects={}
-        for _ in range(count):
-            x,y,_,_,_,_,right,bottom,_,n=struct.unpack_from('<8fII',data,offset)
-            offset+=40
-            sprite=data[offset:offset+n].decode()
-            offset+=((n+3)//4)*4+16
-            if right>x:
-                rects[sprite]=[round(z*size) for z in (x,1-y,right-x,y-bottom)]
-        (out/(name+'.json')).write_text(json.dumps(rects,indent=2)+'\n')
-        if name=='bars':
-            with Image.open(out/file) as atlas:
-                export_bar_icons(atlas,rects)
+    export_bar_atlases()
     # Reuse APK effects for skills, impacts and defensive fire.
     for file,key,size in [('heal-badge.png','8e7969f11ce883c7',128),
                           ('heal-pulse.png','0aa44e2e180a7e9a',128),

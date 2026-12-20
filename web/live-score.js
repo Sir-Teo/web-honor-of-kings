@@ -20,11 +20,12 @@ export function buildStats(record){
   return [u.max,basePower(u,0),u.magic,defense(u,0,false),defense(u,0,true)].map(Math.round)
 }
 
+const passiveTimers={1127:'curtainReady',1227:'manaShieldReady',1337:'reviveReady'}
 export function itemTimer(g,u,item){
   if(!item||u.team!==g.player.team)return ''
   if(item.roam?.skill)return Math.ceil(roamCooldown(g,u))||''
-  const active=actives[item.id]
-  return active&&u[active.ready]>g.time?Math.ceil(u[active.ready]-g.time):''
+  const ready=actives[item.id]?.ready||passiveTimers[item.id]
+  return ready&&u[ready]>g.time?Math.ceil(u[ready]-g.time):''
 }
 
 function field(root,selector){

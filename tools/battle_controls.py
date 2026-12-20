@@ -35,6 +35,12 @@ def export_auto_purchase():
     def objects(name,key):
         return {o.path_id:o for o in UnityPy.load(source('auto-purchase/'+name,key)).objects}
     bar=objects('health','c3ea773931f200bb')
+    # The level ring is on SoulFore. The two shield components point to
+    # distinct strips in the same UI3D atlas as the item-specific rings.
+    for name,sprite in [('SoulFore','Battle_Experience'),('Shield','bl_base_shield_1'),
+                        ('ShieldMagic','bl_base_shield_2'),('RecoveryBlood','Battle_Hp_recovery')]:
+        obj,=[o.read() for o in bar.values() if o.type.name=='GameObject' and o.read().m_Name==name]
+        assert any(sprite.encode() in bar[c.component.path_id].get_raw_data() for c in obj.m_Component)
     positions={}
     for o in bar.values():
         if o.type.name!='Transform':continue
