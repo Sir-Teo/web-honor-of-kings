@@ -1,5 +1,5 @@
 import {skillImage} from './heroes.js'
-import {wheelDrag,wheelSkin,dragThreshold,edgeRatio} from './skill-wheel.js'
+import {wheelDrag,wheelSkin,wheelStart,movedFromPress,edgeRatio} from './skill-wheel.js'
 
 // Fit the three bootcamp clips to the selected wheel size. Position the
 // hand relative to its first touch so the fingertip follows the same path
@@ -65,6 +65,7 @@ export function gestureGuide(box,edgeSetting,read){
     radius=size*percent/100
     goal={x:field.clientWidth*.42,y:-field.clientHeight*.44,width:size*1.08}
     skill.style.width=size+'px'
+    move(wheel,0,0)
     wheel.style.width=radius*2+'px'
     hand.style.width=size*1.56*(data?.[lesson].handScale??.8)/.8+'px'
     target.style.width=goal.width+'px'
@@ -110,13 +111,15 @@ export function gestureGuide(box,edgeSetting,read){
     if(drag||e.button!==0)return
     reset()
     skill.setPointerCapture(e.pointerId)
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY}
+    const rect=skill.getBoundingClientRect()
+    drag={id:e.pointerId,...wheelStart(e,rect,read().origin)}
+    move(wheel,drag.x-rect.left-rect.width/2,drag.y-rect.top-rect.height/2)
     paint({scale:.8})
   }
   skill.onpointermove=e=>{
     if(e.pointerId!==drag?.id)return
     const x=e.clientX-drag.x,y=e.clientY-drag.y
-    if(drag.range==null&&Math.hypot(x,y)<=dragThreshold)return
+    if(drag.range==null&&!movedFromPress(e,drag))return
     const rect=target.getBoundingClientRect()
     const d=Math.hypot(e.clientX-rect.left-rect.width/2,e.clientY-rect.top-rect.height/2)
     const aim=wheelDrag(x,y,radius,edge,d,goal.width)
@@ -129,6 +132,7 @@ export function gestureGuide(box,edgeSetting,read){
     if(e.pointerId!==drag?.id)return
     const {cancel,range}=drag
     drag=null
+    move(wheel,0,0)
     paint()
     hint.textContent=cancel?'Canceled · Drag again to practice':range?label+' · Released at '+range+'%':'Tap · Auto aim'
   }

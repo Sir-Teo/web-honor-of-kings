@@ -39,7 +39,7 @@ import {beginCharge,cloudReach,spearForms,spearCount} from './ying.js'
 import {beginPortal,cancelPortal,destination,teleportTarget,cancelTeleport} from './portal.js'
 import {reportIcon} from './score-signals.js'
 import {skillReports} from './skill-report-ui.js'
-import {wheelRadius,wheelSkin,wheelDrag,dragThreshold} from './skill-wheel.js'
+import {wheelRadius,wheelSkin,wheelDrag,wheelOrigin,wheelStart,movedFromPress} from './skill-wheel.js'
 import {skillFlashes} from './skill-flash.js'
 import {shape,burst} from './aim.js'
 import {loading,scoreboard,scoreDisplay} from './match-ui.js'
@@ -341,6 +341,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   // A trackpad can move while a finger is holding a skill, stick or map.
   // Passive handoff must not cancel a gesture or clear a movement order.
   const contacts=new Set()
+  const dockPress=new WeakMap()
   for(const type of ['pointerup','pointercancel'])
     window.addEventListener(type,e=>contacts.delete(e.pointerId),{signal,capture:true})
   window.addEventListener('blur',()=>contacts.clear(),{signal})
@@ -374,6 +375,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     // the new layout immediately to measure their touch radius.
     const button=e.target.closest('button')
     if(returning&&!fieldTouch&&button?.onclick&&!button.onpointerdown)return
+    if(returning&&button?.onpointerdown)dockPress.set(e,button.getBoundingClientRect())
     layout(e.pointerType==='mouse')
     // The browser hit-tested before the joystick became visible. Capture
     // this first drag on the stick so it moves the hero instead of the camera.
@@ -761,7 +763,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       b.onclick=toggleTeleport
       return
     }
-    let originX,originY,radius,edge
+    let start,radius,edge
     b.onpointerdown=e=>{
       if(e.button!==0)return
       if(aimOwner==='click'){
@@ -772,8 +774,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(aimOwner!=null)return
       precision.yieldToSkill(attackPointers)
       aimOwner=e.pointerId;b.setPointerCapture(aimOwner)
-      originX=e.clientX;originY=e.clientY
       castTouch=e.pointerType!=='mouse'
+      start=wheelStart(e,dockPress.get(e)??b.getBoundingClientRect(),castTouch?wheelOrigin(settings,pick.id):'finger')
       edge=castTouch&&settings.edgeCancel
       castDragged=false
       radius=wheelRadius(settings,pick.id,b.clientWidth,castTouch)
@@ -782,16 +784,16 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     b.onpointermove=e=>{
       if(e.pointerId!==aimOwner||tip.reading)return
-      const x=e.clientX-originX,y=e.clientY-originY
+      const x=e.clientX-start.x,y=e.clientY-start.y
       const d=Math.hypot(x,y)
       if(!castDragged){
-        if(d<=dragThreshold)return
+        if(!movedFromPress(e,start))return
         tip.hide()
         castDragged=true
         cancel.hidden=!!edge
         if(castTouch){
-          wheel.style.left=originX+'px'
-          wheel.style.top=originY+'px'
+          wheel.style.left=start.x+'px'
+          wheel.style.top=start.y+'px'
           wheel.style.width=radius*2+'px'
           wheel.classList.toggle('edge',!!edge)
           wheel.hidden=false

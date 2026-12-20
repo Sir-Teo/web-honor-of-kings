@@ -1,9 +1,35 @@
 """Export the APK's attack layout examples and shared settings UI."""
-from struct import pack
-from export import Image, UnityPy, out, source, sources, texture2ddecoder
+from struct import pack, unpack_from
+from export import Image, UnityPy, json, out, source, sources, texture2ddecoder
+
+
+def wheel_controls():
+    locations={'OnBtnLoc':'fixed','OnFingerLoc':'finger'}
+    for label,key in [('newbie','90747cc742af3eb5'),('controls','a84cdd43faa16a84')]:
+        objects=list(UnityPy.load(source('settings/'+label,key)).objects)
+        nodes={o.path_id:o.read() for o in objects if o.type.name=='RectTransform'}
+        names={o.path_id:o.read().m_Name for o in objects if o.type.name=='GameObject'}
+        def name(node):return names[node.m_GameObject.path_id]
+        def children(node):return [name(nodes[c.path_id]) for c in node.m_Children]
+        toggle,=[n for n in nodes.values() if name(n)=='RightJoyStickToggle']
+        assert children(toggle)==['Text',*locations,'TopIcon']
+        if label=='newbie':continue
+        slider,=[n for n in nodes.values() if name(n)=='SkillCancleTimeSlider']
+        assert name(nodes[slider.m_Father.path_id])=='SkillCancleTime'
+        assert children(slider)==['Background','Fill Area','Handle Slide Area']
+        record,=[o.get_raw_data() for o in objects if o.type.name=='MonoBehaviour' and o.byte_size==420
+                 and unpack_from('<q',o.get_raw_data(),4)[0]==slider.m_GameObject.path_id]
+        # Unity Slider stores seconds and a continuous value after the direction field.
+        lower,upper,integer,value=unpack_from('<ffIf',record,340)
+        assert not integer and lower<=value<=upper
+        limits=[round(s*1000) for s in (lower,upper,value)]
+        assert limits==[0,200,99]
+    config=dict(origins=list(locations.values()),minimum=limits[0],maximum=limits[1],preset=limits[2])
+    (out/'wheel-controls.js').write_text('export const wheelControls='+json.dumps(config,separators=(',',':'))+'\n')
 
 
 def export_settings():
+    wheel_controls()
     prefab = source('settings/newbie', '90747cc742af3eb5')
     for key, record, stream, name, size in [
         ('basic', '7331571a4113bf4e', '3aca37bbe802ec08', 'Newbie_Setting_Attack_Mode_1', (476,296)),

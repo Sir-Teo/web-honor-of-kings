@@ -1,6 +1,26 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {wheelRadius,wheelPercent} from '../web/skill-wheel.js'
+import {wheelRadius,wheelPercent,wheelOrigin,wheelStart,movedFromPress} from '../web/skill-wheel.js'
+
+test('hero origin and radius overrides inherit independently',()=>{
+  const settings={wheelOrigin:'fixed',skillWheel:'quick',aimByHero:{
+    166:{origin:'finger'},152:{mode:'precise'},112:{origin:'invalid'}
+  }}
+  assert.equal(wheelOrigin(settings,166),'finger')
+  assert.equal(wheelPercent(settings,166),78)
+  assert.equal(wheelOrigin(settings,152),'fixed')
+  assert.equal(wheelOrigin(settings,112),'fixed')
+  assert.equal(wheelOrigin({},166),'finger')
+})
+test('a press near the edge can still tap to cast from either wheel position',()=>{
+  const rect={left:100,top:80,width:60,height:60}
+  for(const mode of ['fixed','finger']){
+    const start=wheelStart({clientX:153,clientY:114},rect,mode)
+    assert.deepEqual([start.x,start.y],mode==='fixed'?[130,110]:[153,114])
+    assert.equal(movedFromPress({clientX:152,clientY:115},start),false)
+    assert.equal(movedFromPress({clientX:140,clientY:114},start),true)
+  }
+})
 
 test('touch wheel presets retain their original reach and mouse drags stay independent',()=>{
   for(const [skillWheel,expected] of [['quick',78],['normal',110],['precise',155],['custom',135]]){

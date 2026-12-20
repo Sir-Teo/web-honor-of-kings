@@ -1,3 +1,5 @@
+import {wheelControls} from './assets/wheel-controls.js'
+
 const presets={quick:78,normal:110,precise:155}
 export const wheelModes=[...Object.keys(presets),'custom']
 export const validMode=mode=>wheelModes.includes(mode)
@@ -13,6 +15,24 @@ export function wheelPercent(settings,id){
 
 export function wheelRadius(settings,id,width,touch){
   return width*(touch?wheelPercent(settings,id):presets.normal)/100
+}
+
+export const validOrigin=value=>wheelControls.origins.includes(value)
+export function wheelOrigin(settings,id){
+  const local=settings.aimByHero?.[id]?.origin
+  if(validOrigin(local))return local
+  return validOrigin(settings.wheelOrigin)?settings.wheelOrigin:'finger'
+}
+
+// The tap threshold always starts at contact, even when a player presses
+// the edge of a fixed button. Only aiming and edge cancellation use its center.
+export function wheelStart(e,rect,origin){
+  return {startX:e.clientX,startY:e.clientY,
+    x:origin==='fixed'?rect.left+rect.width/2:e.clientX,
+    y:origin==='fixed'?rect.top+rect.height/2:e.clientY}
+}
+export function movedFromPress(e,start){
+  return Math.hypot(e.clientX-start.startX,e.clientY-start.startY)>dragThreshold
 }
 
 // The APK stores one lower-left quarter of each circular control.

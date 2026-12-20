@@ -1,12 +1,13 @@
 import {castOverride,chargedSkill,setCastOverride} from './match-keys.js'
 import {heroes} from './heroes.js'
-import {validMode,wheelPercent,radiusPercent,wheelSkin} from './skill-wheel.js'
+import {validMode,wheelPercent,radiusPercent,wheelSkin,wheelOrigin,validOrigin} from './skill-wheel.js'
 import {gestureGuide} from './gesture-guide.js'
 
 // Lobby changes stay in a draft until Save. The pause panel commits each edit.
 export function wheelSettings(panel,settings,current,changed){
   const draft={
     skillWheel:validMode(settings.skillWheel)?settings.skillWheel:'normal',
+    wheelOrigin:wheelOrigin(settings),
     skillRadius:radiusPercent(settings.skillRadius),
     aimByHero:{...settings.aimByHero},
     castByHero:{...settings.castByHero}
@@ -18,6 +19,11 @@ export function wheelSettings(panel,settings,current,changed){
       <option value="">Global default</option>
       ${roster.map(h=>`<option value="${h.id}">${h.name}</option>`).join('')}
     </select></label>
+    <label>Skill wheel position<select name="wheelOrigin">
+      <option value="inherit">Use global</option>
+      <option value="fixed">Fixed on button</option><option value="finger">Finger position</option>
+    </select></label>
+    <small class="chaseHelp wheelHelp"></small>
     <label>Touch skill aim<select name="skillWheel">
       <option value="inherit">Use global</option>
       <option value="quick">Quick</option><option value="normal">Normal</option>
@@ -44,11 +50,13 @@ export function wheelSettings(panel,settings,current,changed){
     if(changed){commit();changed('castByHero')}
   })
   const scope=box.querySelector('[name=wheelHero]'),mode=box.querySelector('[name=skillWheel]')
+  const origin=box.querySelector('[name=wheelOrigin]'),help=box.querySelector('.wheelHelp')
   const slider=box.querySelector('input'),sample=box.querySelector('.aimSample')
   const output=box.querySelector('output'),disc=box.querySelector('.aimDisc')
   const commit=()=>Object.assign(settings,draft)
   const guide=gestureGuide(box,panel.querySelector('[name=edgeCancel]'),()=>({
-    hero:roster.find(h=>h.id===Number(scope.value))||current,percent:Number(slider.value)
+    hero:roster.find(h=>h.id===Number(scope.value))||current,percent:Number(slider.value),
+    origin:wheelOrigin(draft,scope.value)
   }))
   function preview(){
     const percent=Number(slider.value)
@@ -69,6 +77,11 @@ export function wheelSettings(panel,settings,current,changed){
       select.value=select.disabled?'release':castOverride(draft,id,i)
     })
     const local=draft.aimByHero[id]
+    origin.options[0].hidden=origin.options[0].disabled=!id
+    origin.value=id?(validOrigin(local?.origin)?local.origin:'inherit'):draft.wheelOrigin
+    help.textContent=wheelOrigin(draft,id)==='fixed'?
+      'Aim from the center of the skill button, even when you touch its edge.':
+      'Aim from where your finger first touches the skill button.'
     mode.options[0].hidden=mode.options[0].disabled=!id
     mode.value=id?(validMode(local?.mode)?local.mode:'inherit'):draft.skillWheel
     slider.value=wheelPercent(draft,id)
@@ -81,12 +94,18 @@ export function wheelSettings(panel,settings,current,changed){
     if(!id){
       draft.skillWheel=mode.value
       draft.skillRadius=radius
-    }else if(mode.value==='inherit')delete draft.aimByHero[id]
-    else draft.aimByHero[id]={mode:mode.value,radius}
+      draft.wheelOrigin=origin.value
+    }else{
+      const entry=validMode(mode.value)?{mode:mode.value,radius}:{}
+      if(validOrigin(origin.value))entry.origin=origin.value
+      if(Object.keys(entry).length)draft.aimByHero[id]=entry
+      else delete draft.aimByHero[id]
+    }
     show()
     if(changed){commit();changed('skillWheel')}
   }
   scope.onchange=show
+  origin.onchange=update
   mode.onchange=()=>{
     const radius=scope.value?draft.aimByHero[scope.value]?.radius:draft.skillRadius
     if(mode.value==='custom'&&radius!=null)slider.value=radiusPercent(radius)
@@ -94,7 +113,8 @@ export function wheelSettings(panel,settings,current,changed){
   }
   slider.oninput=preview
   slider.onchange=update
-  if(validMode(draft.aimByHero[current.id]?.mode)||draft.castByHero[current.id])scope.value=current.id
+  const local=draft.aimByHero[current.id]
+  if(validMode(local?.mode)||validOrigin(local?.origin)||draft.castByHero[current.id])scope.value=current.id
   show()
   return commit
 }

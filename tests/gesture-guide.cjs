@@ -21,10 +21,10 @@ async function run(){
           return el.scrollWidth<=el.clientWidth+1
         })))
       }
-      async function drag(kind){
+      async function drag(kind,origin='fixed'){
         await p.locator('.gestureField').evaluate(e=>e.scrollIntoView({block:'center'}))
         const b=await p.locator('.gestureSkill').boundingBox()
-        const x=Math.round(b.x+b.width/2),y=Math.round(b.y+b.height/2)
+        const x=Math.round(b.x+b.width*.76),y=Math.round(b.y+b.height/2)
         const radius=(await p.locator('.gestureWheel').boundingBox()).width/2
         const distance=Math.round(radius*.7)
         const aperture=await p.locator('.gestureTarget').boundingBox()
@@ -58,7 +58,8 @@ async function run(){
           const measured=Math.hypot(end[0]-start[0],end[1]-start[1])
           assert.ok(Math.abs(measured-distance)<1)
           const ratio=Number(result.match(/Released at (\d+)%/)?.[1])
-          assert.equal(ratio,Math.round(measured/radius*100))
+          const fromButton=Math.hypot(end[0]-b.x-b.width/2,end[1]-b.y-b.height/2)
+          assert.equal(ratio,Math.min(100,Math.round((origin==='fixed'?fromButton:measured)/radius*100)))
           console.log(width,measured,radius,ratio)
         }
       }
@@ -80,6 +81,8 @@ async function run(){
       if(process.env.BOW_CAPTURE)await p.screenshot({path:process.env.BOW_CAPTURE+'gesture-'+width+'.jpg'})
       await drag('cancel')
       await drag('cast')
+      await p.selectOption('[name=wheelOrigin]','finger')
+      await drag('cast','finger')
       await p.check('[name=edgeCancel]')
       assert.ok(await p.isHidden('.gestureTarget'))
       await p.selectOption('[name=skillWheel]','custom')
@@ -93,7 +96,7 @@ async function run(){
           wheel.top-inset>=field.top&&wheel.left-inset>=field.left&&
           wheel.bottom+inset<=field.bottom&&wheel.right+inset<=field.right
       }))
-      await drag('edge')
+      await drag('edge','finger')
       await press('form.settings > [type=button]')
       assert.equal(await saved(),before)
       await press('#play')

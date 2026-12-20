@@ -22686,5 +22686,9 @@
   "kaizer/warrior/low/aura/mesh": {
     "key": "0924c840fbb6f0ef",
     "sha256": "57d7ef2f9569286159d8fe08b97db4f5daa3b79740282dc7fd14401e95f50982"
+  },
+  "settings/controls": {
+    "key": "a84cdd43faa16a84",
+    "sha256": "1fa5287aff5510e5450f3bcd01505d462de0baa7ec31e0d63480baf45f4e9552"
   }
 }
