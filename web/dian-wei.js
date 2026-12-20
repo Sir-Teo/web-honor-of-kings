@@ -102,6 +102,7 @@ export function advanceDian(g,u){
   const p=dianPoint(motion,g.time)
   u.x=p.x;u.y=p.y
   if(g.time+1e-8>=until){
+    u.sweepLandedAt=until
     u.dianMotion=null
     if(!motion.lostTarget)land()
   }

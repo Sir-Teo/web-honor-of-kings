@@ -79,6 +79,7 @@ function advanceVault(g,u){
   }
   if(elapsed>=vaultDuration){
     Object.assign(u,a.origin)
+    u.sweepLandedAt=a.start+vaultDuration
     u.vault=null
     u.vaultSpeed=g.time+4
   }

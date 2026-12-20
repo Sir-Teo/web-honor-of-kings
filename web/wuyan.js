@@ -63,7 +63,10 @@ export function advanceHammer(g,u,dt){
   if(dash){
     const elapsed=Math.max(0,Math.min(t,dash.end)-(t-dt))
     travel(u,dash.dir,5*elapsed/dash.duration)
-    if(t+1e-8>=dash.end)u.hammerDash=null
+    if(t+1e-8>=dash.end){
+      u.sweepLandedAt=dash.end
+      u.hammerDash=null
+    }
   }
   if(quake&&t+1e-8>=quake.end){
     const {center,power,area,hit}=quake

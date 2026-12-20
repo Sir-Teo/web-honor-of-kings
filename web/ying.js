@@ -164,6 +164,7 @@ export function castYing(g,u,i,{start,v,hit,dash,shift,repeat}){
   g.later(u,.85,()=>{
     if(u.star!==star)return
     Object.assign(u,start)
+    u.sweepLandedAt=star.returnAt
     strike(11,3,main,.4,'return')
   })
 }

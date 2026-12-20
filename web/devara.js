@@ -122,9 +122,10 @@ export function castDevara(g,u,i,{start,v,shift,hit,shield,color}){
   })
 }
 
+const dashDuration=.24
 export function advanceThunder(g,u){
   const {start,end,length,at,seen,hit,power}=u.lightningDash
-  const f=Math.min(1,(g.time-at)/.24)
+  const f=Math.min(1,(g.time-at)/dashDuration)
   const dx=end.x-start.x,dy=end.y-start.y
   const from=dist(u,start)
   u.x=start.x+f*dx;u.y=start.y+f*dy
@@ -137,7 +138,10 @@ export function advanceThunder(g,u){
     seen.add(e)
     hit(e,1,0,0,false,power)
   }
-  if(f===1)u.lightningDash=null
+  if(f===1){
+    u.sweepLandedAt=at+dashDuration
+    u.lightningDash=null
+  }
 }
 
 // A glancing hit stops the orb on its original line, never at the

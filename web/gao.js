@@ -48,7 +48,8 @@ export function castGao(g,u,i,{start,v,shift,hit}){
     g.daggers.push({...path,mark})
     return
   }
-  u.strike={...path,...strikePath(start,v,reach),launch:g.time+.18}
+  const route=strikePath(start,v,reach),launch=g.time+.18
+  u.strike={...path,...route,launch,finish:launch+route.left/strikeSpeed}
   u.action='Spell3_1'
 }
 
@@ -72,6 +73,7 @@ function sweep(g,p,length){
   return p.left>1e-7
 }
 
+const strikeSpeed=40
 export function advanceGao(g,dt){
   for(const e of g.units){
     const mark=e.dagger
@@ -84,9 +86,10 @@ export function advanceGao(g,dt){
     const p=u.strike
     if(!p||g.time<p.launch)continue
     u.action='Spell3_2'
-    if(!sweep(g,p,Math.min(p.left,40*Math.min(dt,g.time-p.launch)))){
+    if(!sweep(g,p,Math.min(p.left,strikeSpeed*Math.min(dt,g.time-p.launch)))){
       p.x=p.end.x;p.y=p.end.y
       g.effect('strike',p.origin,p,'#84bcff',.25,p.width).gao='strike'
+      u.sweepLandedAt=p.finish
       u.strike=null
     }
     u.x=p.x;u.y=p.y

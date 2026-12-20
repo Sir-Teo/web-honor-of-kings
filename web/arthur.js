@@ -71,7 +71,10 @@ export function advanceCharge(g,u){
   Object.assign(u,destination(p,{x:p.x+(to.x-p.x)*progress,y:p.y+(to.y-p.y)*progress}))
   wave.end.x=u.x
   wave.end.y=u.y
-  if(t>=end)u.chargeDash=null
+  if(t>=end){
+    u.sweepLandedAt=end
+    u.chargeDash=null
+  }
 }
 
 export const chargeDamage=u=>325+65*(u.ranks[0]-1)+(u.bonus?.attack||0)
@@ -117,6 +120,7 @@ export function advanceExcalibur(g,u){
   }
   Object.assign(u,destination(from,{x:from.x+dx*progress,y:from.y+dy*progress}))
   if(f===1){
+    u.sweepLandedAt=start+excaliburContact
     u.excalibur=null
     land(!leap.lost)
   }
