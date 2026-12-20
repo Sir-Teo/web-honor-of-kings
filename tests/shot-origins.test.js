@@ -1,13 +1,18 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {sampleOrigins,sampleMuzzles,sampleStrikes,sampleSun} from '../tools/shot-origins.mjs'
+import {sampleOrigins,sampleMuzzles,sampleStrikes,sampleSun,sampleCannon} from '../tools/shot-origins.mjs'
 import {strikes} from '../web/assets/strike-origins.js'
-import {launches,thunderHands,rightHand,muzzles,sunOrigin} from '../web/assets/shot-origins.js'
+import {launches,thunderHands,rightHand,muzzles,sunOrigin,cannonOrigin} from '../web/assets/shot-origins.js'
 import {rightBolt} from '../web/ranged.js'
 import {previewShots} from '../web/shot-stage.js'
 import {animate,instantiate} from '../web/models.js'
 import {Vector3} from '../web/lib/three.module.min.js'
+
+test('Shark Cannon lines up with the shoulder launcher before recoil',()=>{
+  assert.deepEqual(sampleCannon(),cannonOrigin)
+  assert.deepEqual(cannonOrigin.slice(0,2),[18,41])
+})
 
 test('Burning Sun Arrow starts at the APK bow recoil on frame nine',()=>{
   assert.deepEqual(sampleSun(),sunOrigin)
