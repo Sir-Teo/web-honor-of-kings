@@ -25,7 +25,7 @@ import {targetMarker,targetRings} from './target-rings.js'
 import {levelEffects} from './level-up.js'
 import {spawnEffects} from './spawn-effects.js'
 import {controlTexture,holdSurface,releaseSurface} from './control-surfaces.js'
-import {staffRate,staffWindup,monkeyPose,vaultDuration} from './wukong.js'
+import {staffRate,monkeyPose,vaultDuration} from './wukong.js'
 import {leashRemaining,huntRadius,targetMargin} from './jungle.js'
 import {lineupStage} from './lineup.js'
 import {mechTargets} from './liu-shan.js'
@@ -917,8 +917,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           elapsed=Math.min(.999,fraction)*(clip.rows.length-1)/clip.rate
         }
         if(a.startsWith('Atk4_')&&u.hero?.id===167){
-          const end=u.staffDash?u.attackAt+staffWindup:u.busy
-          elapsed=(Math.min(frames.flight.time,end)-u.attackAt)*staffRate
+          // The dash can finish between ticks. Hold frame 11 for the
+          // impact, including point-blank strikes with no dash at all.
+          elapsed=(attackClock(u,t,frames.flight.time)-u.attackAt)*staffRate
         }
         if(a==='Spell1'&&u.chargeDash)elapsed=t-u.chargeDash.wave.start
         if(!defeat&&u.tremor)elapsed=t-u.tremor.start

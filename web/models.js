@@ -347,6 +347,9 @@ export function hitReaction(model,u,t,reduced){
 }
 
 export function motion(id,action) {
+  // 12.1.1.10 binds three distinct empowered staff actions to byte-identical
+  // exported tracks. Keep the action IDs, share one request and decoded clip.
+  if(id===167&&(action==='Atk4_3'||action==='Atk4_4'))action='Atk4_2'
   const url='./assets/'+id+'-'+action.toLowerCase()+'.json'
   return cached(url,()=>fetch(url).then(r=>{
     if (!r.ok) throw Error('Missing animation '+url)

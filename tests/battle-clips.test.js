@@ -9,6 +9,14 @@ import {greeting,hasFollowMe,restClips} from '../web/locomotion.js'
 const assignments=JSON.parse(readFileSync('tools/clips.json'))
 const sources=JSON.parse(readFileSync('web/assets/sources.json'))
 
+test('Wukong empowered staff actions can share their entire decoded track',()=>{
+  const clip=readFileSync('web/assets/167-atk4_2.json')
+  for(const take of [3,4]){
+    assert.ok(clip.equals(readFileSync('web/assets/167-atk4_'+take+'.json')),
+      'Remove the shared motion URL if the APK exports change')
+  }
+})
+
 function verify(id,required,optional,preview){
   const all=new Set([...required,...optional,...preview])
   assert.equal(new Set(required).size,required.length,'duplicate loading slots')

@@ -26,7 +26,7 @@ export function prepareMelee(s){
   s.meleeAt=u.attackAt+delay
   s.reach=u.range
   const yaw=swingRelease(u,s.meleeAt)
-  if(yaw!=null&&!u.action.startsWith('Atk4_')){
+  if(yaw!=null){
     u.swingMotion.melee=true
     if(id===193){
       u.swingMotion.swordArmor=suit
