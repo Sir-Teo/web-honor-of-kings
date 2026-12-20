@@ -1,15 +1,19 @@
 import {wealth} from './equipment.js'
 
+export function teamGold(g){
+  const totals=[0,0]
+  for(const u of g.heroes)totals[u.team]+=wealth(u)
+  return totals
+}
+
 // A sample is [match seconds, blue team value, red team value]. Sample after
 // combat payouts so an event and its impact can be inspected together.
 export function sampleEconomy(g){
   const prev=g.trend.at(-1)
   const count=g.objectives.length+g.combatLog.length
   if(prev&&g.winner===null&&count===g.sampledEvents&&Math.floor(g.time/10)===Math.floor(prev[0]/10))return
-  const totals=[0,0]
-  for(const u of g.heroes)totals[u.team]+=wealth(u)
   if(prev?.[0]===g.time)g.trend.pop()
-  g.trend.push([g.time,...totals])
+  g.trend.push([g.time,...teamGold(g)])
   g.sampledEvents=count
 }
 

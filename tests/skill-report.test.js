@@ -82,3 +82,16 @@ test('ignore invalid controls and reports outside a live 5v5 match',()=>{
   g.winner=0
   assert.equal(shareSkill(g,'h'),false)
 })
+
+test('the score report uses live team wealth including purchased equipment',()=>{
+  const g=match(166)
+  assert.equal(skillReport(g,'tab').state,'Even')
+  const enemy=g.heroes[5]
+  g.player.gold+=3456
+  assert.equal(skillReport(g,'tab').state,'Ahead by 3,456')
+  enemy.gold+=3456
+  enemy.bag.push(0)
+  assert.match(skillReport(g,'tab').state,/Behind by [1-9]/)
+  g.player=enemy
+  assert.match(skillReport(g,'tab').state,/Ahead by [1-9]/)
+})

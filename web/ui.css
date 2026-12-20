@@ -1456,6 +1456,7 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
 #shareLayer button{position:fixed;pointer-events:auto;touch-action:none;background:none;
   padding:0;margin:0;border-radius:50%;border:2px solid #8bdcff;box-shadow:0 0 7px #76d4ff}
 #shareLayer button.selected,#shareLayer button:focus-visible{border-color:#fff4c7;box-shadow:0 0 0 3px #e3ba71,0 0 12px #fff1ad}
+#shareLayer [data-share=tab]{border-radius:5px}
 .shareLine{position:fixed;transform-origin:0 50%;height:2px;background:#a4e6ff;box-shadow:0 0 4px #449dff}
 .shareLine::after{content:'';position:absolute;right:0;top:50%;width:calc(1.125 * var(--chat));aspect-ratio:1;
   transform:translate(50%,-50%);background:url(assets/ping-communicate.png) center/contain}

@@ -335,3 +335,28 @@ test('Clear a visible squad without acquiring stacked waves or regaining lost vi
   assert.ok(sendSignal(g,'retreat',later))
   assert.equal(g.call.waveTarget,undefined)
 })
+
+test('field links hit visible targets more precisely than a minimap tap and cancel on bare ground',()=>{
+  const {g,d,e}=setup()
+  Object.assign(e,{x:50,y:50,revealed:5})
+  const bare={x:50,y:52}
+  assert.equal(mapSignal(g,bare).heroTarget,e)
+  assert.equal(sendSignal(g,'field',bare),false)
+  assert.ok(sendSignal(g,'field',e))
+  assert.equal(g.call.heroTarget,e)
+  assert.ok(g.call.responders.has(d))
+  assert.equal(g.call.type,'attack')
+  g.time=6
+  e.hiddenUntil=15
+  assert.ok(g.concealed(e,g.player.team))
+  assert.equal(sendSignal(g,'field',e),false)
+  Object.assign(e,{x:43,y:43})
+  assert.ok(sendSignal(g,'field',e))
+  assert.ok(g.call.brushWarning)
+  assert.equal(g.call.heroTarget,undefined)
+  g.time++
+  const tower=g.defenses.find(u=>u.team===0&&u.tier===3)
+  assert.ok(sendSignal(g,'field',tower))
+  assert.equal(g.call.objective,tower)
+  assert.equal(g.call.type,'gather')
+})

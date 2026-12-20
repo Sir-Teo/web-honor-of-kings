@@ -632,7 +632,9 @@ The exporter follows the children of `Button_Signal_2`, `Button_Signal_3` and `B
 
 In 5v5, [drag the chat bubble onto a skill](https://www.18183.com/yxzjol/201912/2573473.html) to preview its status. Release to share, or tap chat then tap the skill. On desktop press **Enter** then the assigned skill key. **Esc** cancels. Common skills, Recovery and Gao’s Shadow also work. The report uses the live state on release, even if the cooldown ends during the drag. It leaves movement, attacks and bot orders alone.
 
-The chat button, drag icon, bubble and tail follow `Button_Chat` in APK 12.1.1.10. The browser adds tap selection and remapped keyboard input, displays the report for three seconds and limits it to one per second. These are local match messages. No text or audio goes to other players. Run `node --test tests/skill-report.test.js` and `node tests/skill-report.cjs` for state, layout and simultaneous touch checks.
+[Drag chat to the score](https://www.9game.cn/wzry/9089324.html) or press **Enter** then **Tab** to report the current team gold difference, including equipment. Drag to a hero, wave, objective or brush on the battlefield or minimap for a tactical call. The field uses a smaller target radius. Releasing on empty ground cancels. On the minimap, empty ground signals Caution. Tactical calls follow the same visibility, cooldown and bot response rules as the expanded map.
+
+The chat button, drag icon, bubble and tail follow `Button_Chat` in APK 12.1.1.10. The browser adds tap selection and remapped keyboard input, displays the report for three seconds and limits it to one per second. These are local match messages. No text or audio goes to other players. Run `node --test tests/skill-report.test.js tests/signals.test.js` and `node tests/skill-report.cjs` for state, layout and simultaneous touch checks.
 
 Field markers move above stacked hero health bars or just below the marked point. They shrink when space is tight. When both positions are blocked the call remains on the minimap. This keeps combat labels readable while preserving the target and bot orders.
 

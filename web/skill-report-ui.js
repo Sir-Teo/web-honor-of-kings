@@ -1,13 +1,14 @@
 import {skillReport,shareSkill} from './skill-report.js'
+import {mapSignal,sendSignal,signalCooling} from './signals.js'
 
 // Button_Chat in the battle form. Keep pointer capture on the reporting
 // control, including when a second finger is already moving the stick.
-export function skillReports(root,g,signal,allowed){
+export function skillReports(root,g,view,signal,allowed){
   if(g.practice)return
   const controls=root.querySelector('#battleControls')
   controls.insertAdjacentHTML('beforeend',`
     <button id="shareSkill" aria-label="Share skill status" aria-keyshortcuts="Enter" aria-pressed="false"
-      title="Drag to a skill or press Enter then its key"><img src="assets/ping-chat.png" alt=""></button>
+      title="Drag to a skill, score or target · Enter then skill or Tab"><img src="assets/ping-chat.png" alt=""></button>
     <div id="shareLayer" hidden>
       <div class="shareHint" role="status"></div>
       <div class="shareLine" hidden></div>
@@ -15,7 +16,7 @@ export function skillReports(root,g,signal,allowed){
   const button=controls.querySelector('#shareSkill'),layer=controls.querySelector('#shareLayer')
   const hint=layer.querySelector('.shareHint'),line=layer.querySelector('.shareLine')
   const targets=new Map()
-  for(const [key,selector] of Object.entries({q:'.spell.s0',e:'.spell.s1',r:'.spell.s2',g:'#common',h:'#recovery',t:'#shadow'})){
+  for(const [key,selector] of Object.entries({q:'.spell.s0',e:'.spell.s1',r:'.spell.s2',g:'#common',h:'#recovery',t:'#shadow',tab:'#score'})){
     const source=controls.querySelector(selector)
     if(!source)continue
     const mark=document.createElement('button')
@@ -41,8 +42,9 @@ export function skillReports(root,g,signal,allowed){
   }
   function preview(){
     const report=aim&&skillReport(g,aim)
-    const text=report?report.name+' · '+report.state:
-      press?.moved?'Release here to cancel':root.classList.contains('desktop')?'Select a skill or press its key':'Drag to a skill or tap it'
+    if(press?.moved&&!aim)press.location=location(press.lastX,press.lastY)
+    const text=report?report.name+' · '+report.state:press?.location?.label||
+      (press?.moved?'Release here to cancel':root.classList.contains('desktop')?'Skill key or Tab for team gold':'Choose a skill or the score')
     if(hint.textContent!==text)hint.textContent=text
   }
   function open(){
@@ -57,7 +59,7 @@ export function skillReports(root,g,signal,allowed){
       const report=skillReport(g,key)
       target.x=r.left+r.width/2
       target.y=r.top+r.height/2
-      target.radius=r.width/2
+      target.rect=r
       mark.hidden=!r.width||!report
       mark.classList.remove('selected')
       if(mark.hidden)continue
@@ -65,6 +67,23 @@ export function skillReports(root,g,signal,allowed){
       Object.assign(mark.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'})
     }
     preview()
+  }
+  function location(x,y){
+    const el=document.elementFromPoint(x,y)
+    const field=el?.id==='overlay'
+    if(!field&&el?.id!=='mini')return
+    let point
+    if(field){
+      const enemy=view.pickEnemy(x,y)
+      point=enemy||view.groundPoint(x,y)
+    }else{
+      const r=el.getBoundingClientRect()
+      point={x:100*(x-r.left)/r.width,y:100*(y-r.top)/r.height}
+    }
+    if(point.x<0||point.x>100||point.y<0||point.y>100)return
+    const call=mapSignal(g,point,field)
+    if(field&&call.type==='caution'&&!call.brushWarning)return
+    return {point,type:field?'field':'auto',label:signalCooling(g)?'Signal cooling down':call.label}
   }
   function start(e,key){
     if(e.button!==0||press||!available())return
@@ -86,9 +105,12 @@ export function skillReports(root,g,signal,allowed){
       next=null
       for(const [key,target] of targets){
         if(target.mark.hidden)continue
-        const d=Math.hypot(x-target.x,y-target.y)
-        if(d<=target.radius+4&&d<best){best=d;next=key}
+        const d=Math.hypot(x-target.x,y-target.y),r=target.rect
+        const hit=key==='tab'?x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom:d<=r.width/2+4
+        if(hit&&d<best){best=d;next=key}
       }
+      press.lastX=x
+      press.lastY=y
       const dx=x-press.cx,dy=y-press.cy
       line.hidden=false
       Object.assign(line.style,{left:press.cx+'px',top:press.cy+'px',width:Math.hypot(dx,dy)+'px',
@@ -110,7 +132,11 @@ export function skillReports(root,g,signal,allowed){
       track(e)
       reportedControl=targets.get(aim)?.source
       if(aim)send(aim)
-      else if(press.armed||press.moved)close()
+      else if(press.location){
+        const {type,point}=press.location
+        if(available()&&sendSignal(g,type,point))g.shareReady=g.time+1
+        close()
+      }else if(press.armed||press.moved)close()
       else press=null
     }
     el.onlostpointercapture=el.onpointercancel=e=>{if(press?.id===e.pointerId)close()}

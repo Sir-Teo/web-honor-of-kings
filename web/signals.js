@@ -38,8 +38,8 @@ export function signalIcon(call){
 }
 
 // Resolve public objectives before testing nearby visible hero markers.
-function mapObjective(g,point){
-  let closest,gap=5
+function mapObjective(g,point,radius){
+  let closest,gap=radius
   for(const u of [...g.defenses,...g.bosses,g.sprite,g.falcon]){
     if(u.sideObjective&&u.hp&&g.concealed(u,g.player.team))continue
     const pit=(u.boss||u.sideObjective)&&nextPit(g,u)
@@ -76,10 +76,12 @@ function waveSignal(waveTarget){
   return {waveTarget,type:'attack',label:'Clear '+laneNames[waveTarget.lane]+' Lane wave'}
 }
 
-export function mapSignal(g,point){
-  const objective=mapObjective(g,point)
+export function mapSignal(g,point,field=false){
+  // The zoomed battlefield needs a tighter hit area than the minimap.
+  const objective=mapObjective(g,point,field?2.2:5)
   // Prefer the objective when the hero marker overlaps its center.
-  let gap=objective?Math.min(3.5,dist(point,objective.hp?objective:objective.spawn)-.5):3.5
+  let gap=field?1.5:3.5
+  if(objective)gap=Math.min(gap,dist(point,objective.hp?objective:objective.spawn)-.5)
   let heroTarget
   for(const u of g.heroes){
     if(!u.hp||g.concealed(u,g.player.team))continue
@@ -87,7 +89,7 @@ export function mapSignal(g,point){
     if(d<gap){heroTarget=u;gap=d}
   }
   // Leave room around overlapping hero and objective markers.
-  let troop,radius=Math.min(2.5,gap-.35)
+  let troop,radius=Math.min(field?.9:2.5,gap-.35)
   for(const u of g.units){
     if(u.kind!=='minion')continue
     const d=dist(point,u)
@@ -114,7 +116,8 @@ export function mapSignal(g,point){
 // Snapshot responders so a late arrival or respawn can't inherit an old call.
 export function sendSignal(g,type,point){
   if(type==='wave'&&(!g.units.includes(point)||!visibleTroop(g,point)))return false
-  const auto=type==='auto'?mapSignal(g,point):type==='wave'?waveSignal(point):null
+  const auto=type==='auto'||type==='field'?mapSignal(g,point,type==='field'):type==='wave'?waveSignal(point):null
+  if(type==='field'&&auto.type==='caution'&&!auto.brushWarning)return false
   const waveTarget=auto?.waveTarget
   if(waveTarget)point=waveTarget
   const objective=auto?.objective,heroTarget=auto?.heroTarget

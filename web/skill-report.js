@@ -1,11 +1,19 @@
 import {skillImage} from './heroes.js'
 import {equippedSpell} from './common.js'
+import {teamGold} from './economy.js'
 
 // Use the same clock as the live buttons. A recast remains available
 // even though the underlying cast is already on cooldown.
 export function skillReport(g,key){
   const u=g.player,t=g.time
-  if(!u.hp||g.winner!==null||g.practice||typeof key!=='string'||key.length!==1)return
+  if(!u.hp||g.winner!==null||g.practice)return
+  if(key==='tab'){
+    const totals=teamGold(g),gap=totals[u.team]-totals[1-u.team]
+    const name='Team gold',amount=Math.abs(gap).toLocaleString('en-US')
+    const state=gap>0?'Ahead by '+amount:gap<0?'Behind by '+amount:'Even'
+    return {name,image:'assets/shop-coin.png',state,text:name+' · '+state}
+  }
+  if(typeof key!=='string'||key.length!==1)return
   let name,image,end,state
   const slot='qer'.indexOf(key)
   if(slot>=0){
