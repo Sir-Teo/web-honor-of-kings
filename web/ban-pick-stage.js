@@ -1,5 +1,5 @@
 import * as T from './lib/three.module.min.js'
-import {animate,loadBody,motion} from './models.js'
+import {animate,loadActor,motion} from './models.js'
 import {lightBody,shadowStage} from './lighting.js'
 import {portraitYaw} from './lineup.js'
 import {canvasStage} from './canvas-stage.js'
@@ -68,8 +68,7 @@ export function banPickStage(stage,settings){
     release()
     drag=null
     try{
-      const detailed=quality!=='eco'
-      const result=await Promise.all([loadBody(hero.id,detailed,detailed&&!!renderer.isWebGLRenderer),motion(hero.id,'Idle')])
+      const result=await Promise.all([loadActor(hero.id,quality,!!renderer.isWebGLRenderer,true),motion(hero.id,'Idle')])
       if(token!==version)return
       ;[body,idle]=result
       turn=body.rotation.y=portraitYaw[hero.id]

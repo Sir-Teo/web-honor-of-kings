@@ -4,7 +4,7 @@ import {arthurPreview} from './arthur-effects.js'
 import {kaizerPools} from './kaizer-effects.js'
 import {gaoPools} from './gao-effects.js'
 import {vortexBlade} from './fan.js'
-import {loadBody,motion,animate,fadeBody} from './models.js'
+import {motion,animate,fadeBody} from './models.js'
 
 export const fighterPools={166:arthurPreview,193:kaizerPools,153:gaoPools}
 const ramp=x=>Math.max(0,Math.min(1,x))
@@ -84,7 +84,7 @@ export async function fighterStage(body,id,place){
       }
     }
   }
-  const [double,attack]=await Promise.all([loadBody(id),motion(id,'Atk5')])
+  const double=body.makeDouble(),attack=await motion(id,'Atk5')
   double.name='Split double'
   double.visible=false
   double.position.set(-.49,.06,-.34)

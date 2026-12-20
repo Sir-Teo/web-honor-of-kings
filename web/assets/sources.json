@@ -15269,5 +15269,9 @@
     ],
     "sprite": "Signal_Normal",
     "form": "battle/signal-form"
+  },
+  "167-low.json": {
+    "key": "3fb6c9018d3e9a31",
+    "sha256": "084dfd5d011833f13895abaab58d389e0e521e6538c6d983789ee52b2154769d"
   }
 }

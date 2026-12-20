@@ -84,7 +84,7 @@ import {inSight,visibleDouble} from './vision.js'
 import {bossName} from './river.js'
 import {landscape,surface,groundAspect} from './terrain.js'
 import * as T from './lib/three.module.min.js'
-import {fadeBody,bodyFactory,loadBody,motion,animate,hitReaction,layeredPose,registerVariation,setArmor} from './models.js'
+import {fadeBody,bodyFactory,loadBody,loadActor,motion,animate,hitReaction,layeredPose,registerVariation,setArmor} from './models.js'
 import {action,art,attackClips,mechClips,dajiEffects,thunderClips} from './heroes.js'
 
 const colors=['#5ad5ff','#ff5c60']
@@ -217,7 +217,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   let disposed=false,drawBreak
   async function prepareActor(u,lineup){
     const id=u.buff||u.hero.id
-    const body=await loadBody(id,!!renderer&&quality==='high',!!renderer&&quality!=='eco')
+    const body=await loadActor(id,quality,!!renderer)
     body.clips={}
     if(id===129)body.axe=body.getObjectByName('Bip001 Prop1')
     if(id===123||id===129||id===166)body.leapRoot=body.getObjectByName('Bip001')
@@ -275,7 +275,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     }
     if(id===117)body.hammer=body.getObjectByName('Bip001 Prop1')
     if(id===167||id===153){
-      body.double=await loadBody(id)
+      body.double=body.makeDouble()
       body.double.scale.copy(body.scale)
       body.double.visible=false
       if(renderer)lightBody(body.double,quality)

@@ -61,8 +61,20 @@ export async function loadBody(id,detail=false,lit=detail) {
   return (await bodyFactory(id,detail))()
 }
 
-export async function bodyFactory(id,detail=false) {
+// Large hero previews use the more detailed rigs on Standard too. Keep
+// the texture and animation identifiers independent of the selected mesh.
+export async function loadActor(id,quality,webgl,preview=false){
+  if(id===167&&quality==='eco')return (await modelFactory(id,'167-low'))()
+  const detail=preview?quality!=='eco':webgl&&quality==='high'
+  return loadBody(id,detail,webgl&&quality!=='eco')
+}
+
+export function bodyFactory(id,detail=false) {
   const model=detail&&[538,'537','azure','crimson','lizard','sprite','falcon'].includes(id)?id+'-detail':id
+  return modelFactory(id,model)
+}
+
+async function modelFactory(id,model){
   const [{nodes,parts},map,suit,wings]=await cached(model,()=>Promise.all([
     fetch('./assets/'+(id==='tempest'?'vanguard':model)+'.json').then(r=>{
       if(!r.ok)throw Error('Missing model '+model)
@@ -93,7 +105,14 @@ export async function bodyFactory(id,detail=false) {
   map.colorSpace=T.SRGBColorSpace
   if(wings)wings.colorSpace=T.SRGBColorSpace
   if(suit)suit.colorSpace=T.SRGBColorSpace
-  return ()=>instantiate(nodes,parts,map,suit,wings)
+  const make=()=>instantiate(nodes,parts,map,suit,wings)
+  if(id!==167&&id!==153)return make
+  return ()=>{
+    const body=make()
+    // The double needs its own skeleton, with the same mesh as its owner.
+    body.makeDouble=make
+    return body
+  }
 }
 
 export function instantiate(nodes,parts,map,suit,wings){

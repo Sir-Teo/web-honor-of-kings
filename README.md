@@ -79,6 +79,8 @@ The unpacker walks the APK's paired package databases and decompresses segmented
 
 ## Battlefield graphics
 
+On Low, Wukong and his Furious Advance double use the APK’s 797-triangle `1671_SunWuKong_Low` mesh in previews and matches. Standard and High keep the 2,978-triangle model. Both models use the same 33 animated bones, including the staff. Run `node tests/wukong-detail.cjs` to check browser downloads, the preview and the vault in battle.
+
 High uses the 2,724-triangle Azure Golem from the APK. Two head ornaments and two tail segments follow the head and tail because the supplied battle animations lack independent tracks for them. Low and Standard use the 892-triangle model.
 
 High graphics loads the more detailed Fire Falcon and Teleportation Sprite meshes. The Falcon also uses a matching feather texture identified visually in the APK. Low and Standard skip these downloads. High uses the 4096 × 4096 center texture from the supplied APK. Low and Standard load the 2048 × 2048 texture to save GPU memory. Each mode uses the extracted base platforms, river railings, jungle camp scenery and trees. The orthographic camera uses the mountain texture beneath the arena. The fog mask extends beyond the minimap so it covers scenery when the camera follows a hero near the edge.

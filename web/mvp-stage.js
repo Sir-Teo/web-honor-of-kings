@@ -1,5 +1,5 @@
 import * as T from './lib/three.module.min.js'
-import {loadBody,animate,motion} from './models.js'
+import {loadActor,animate,motion} from './models.js'
 import {loadEntrance,entrancePose} from './entrance.js'
 import {portraitYaw,previewScale} from './lineup.js'
 import {canvasStage} from './canvas-stage.js'
@@ -74,9 +74,8 @@ export function mvpStage(slot,settings,staticPose){
     portrait.src=cardArt(h)||art(h)
     portrait.alt=h.name
     slot.replaceChildren(portrait)
-    const detailed=quality!=='eco'
     const [actor,loop,show]=await Promise.all([
-      loadBody(h.id,detailed,detailed&&renderer.isWebGLRenderer),
+      loadActor(h.id,quality,!!renderer.isWebGLRenderer,true),
       motion(h.id,'Idle'),loadEntrance(h.id,staticPose||brief)
     ])
     if(version!==token){release(actor);return}

@@ -32,7 +32,7 @@ import {chooseSpell,editLoadouts,loadoutLabel} from './loadout-ui.js'
 import {sound,unlock,stopSounds,skillAudio,voiced} from './audio.js'
 import {lobby,settings,save} from './lobby.js'
 import {heroes,previewClips,draftPool,teamFor,matchTeams,art,cardArt,skillIcon,attackClips} from './heroes.js'
-import {registerVariation,layeredPose,fadeBody,loadBody,motion,animate,setArmor} from './models.js'
+import {registerVariation,layeredPose,fadeBody,loadActor,motion,animate,setArmor} from './models.js'
 import * as T from './lib/three.module.min.js'
 
 const root=document.querySelector('main'),dialog=document.querySelector('dialog')
@@ -464,8 +464,7 @@ function draft(library=false,setup){
     stage.innerHTML=`<img class="${portrait?'':'avatar'}" src="${portrait||art(h)}" alt="${h.name}">`
     try{
       const show=loadEntrance(h.id,reduced.matches)
-      const detailed=settings.quality!=='eco'
-      const [body,clip,suitIdle]=await Promise.all([loadBody(h.id,detailed,detailed&&!!renderer.isWebGLRenderer),motion(h.id,'Idle'),h.id===193?motion(h.id,'Idle_Suit'):h.id===537?motion('legacy','Idle'):h.id===110?motion(110,'Spell3_2'):null])
+      const [body,clip,suitIdle]=await Promise.all([loadActor(h.id,settings.quality,!!renderer.isWebGLRenderer,true),motion(h.id,'Idle'),h.id===193?motion(h.id,'Idle_Suit'):h.id===537?motion('legacy','Idle'):h.id===110?motion(110,'Spell3_2'):null])
       if(revision!==token)return
       model=body;idle=clip;armoredIdle=suitIdle
       if(!reduced.matches&&restClips(h.id,'Idle').length){

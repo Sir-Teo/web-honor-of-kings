@@ -71,7 +71,7 @@ def read_type(self,reader,file,ref):
 SerializedType.__init__=read_type
 
 def detail_skin(hero,nodes,m,h,indices):
-    # The higher-detail models have different bone palette orders. Match
+    # Alternate meshes can have different bone palette orders. Match
     # Unity path hashes to the animated skeleton instead of copying indices.
     lookup={crc32(path.encode()):key for path,key in paths(nodes)}
     palette=[lookup.get(code) for code in m.m_BoneNameHashes]
@@ -95,6 +95,12 @@ def detail_skin(hero,nodes,m,h,indices):
         bones=skins[2294900825739133033]
         assert missing=={i for i,k in enumerate(bones) if k=='0'}=={39}
     else:assert not missing
+    if hero==167:
+        assert m.m_Name=='1671_SunWuKong_Low'
+        assert len(palette)==len(set(palette))==33
+        assert len(indices)==797*3 and len(h.m_Vertices)==798
+        staff=next(i for i,b in enumerate(palette) if nodes[b]['name']=='Bip001 Prop1')
+        assert any(staff==j and w>0 for ii,ww in zip(h.m_BoneIndices,h.m_BoneWeights) for j,w in zip(ii,ww))
     if missing:
         valid=[not any(w and i in missing for i,w in zip(joints,weights))
                for joints,weights in zip(h.m_BoneIndices,h.m_BoneWeights)]
@@ -279,6 +285,7 @@ def export_heroes():
             texture(f'{hero}-body.png',diffuse,256,256)
         mesh(f'{hero}.json',model,hero)
     mesh('538-detail.json','49ba1dec3bf77b77',538,detail=True)
+    mesh('167-low.json','3fb6c9018d3e9a31',167,detail=True)
     mesh('537-detail.json','02648560105065ec',537,detail=True)
     for name,key in [('gorge','bcc995552e304a9f'),('draft','5fdac7de2d8d2590'),('sky','1fece6c9ed60d48c')]:
         texture(name+'.png',key,1024,1024)

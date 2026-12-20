@@ -5,10 +5,21 @@ import {instantiate,animate} from '../web/models.js'
 import * as T from '../web/lib/three.module.min.js'
 
 const mesh=id=>JSON.parse(readFileSync('web/assets/'+id+'.json'))
-for(const id of [537,538,'azure','crimson','lizard','sprite','falcon'])test(id+' detail mesh uses the battle skeleton and valid skin weights',()=>{
-  const base=mesh(id),detail=mesh(id+'-detail')
+for(const id of [167,537,538,'azure','crimson','lizard','sprite','falcon'])test(id+' alternate mesh uses the battle skeleton and valid skin weights',()=>{
+  const base=mesh(id),detail=mesh(id+(id===167?'-low':'-detail'))
   const indices=m=>m.parts.reduce((n,p)=>n+p.index.length,0)
-  assert.ok(indices(detail)>indices(base))
+  if(id===167){
+    assert.equal(indices(detail),797*3)
+    assert.equal(indices(base),2978*3)
+    const original=base.parts[0],small=detail.parts[0]
+    assert.equal(small.name,'1671_SunWuKong_Low')
+    assert.equal(small.position.length/3,798)
+    assert.equal(small.bones.length,33)
+    small.bones.forEach((key,i)=>{
+      const transform=original.bind[original.bones.indexOf(key)]
+      assert.ok(small.bind[i].every((x,j)=>Math.abs(x-transform[j])<1e-6))
+    })
+  }else assert.ok(indices(detail)>indices(base))
   assert.deepEqual(detail.nodes,base.nodes)
   for(const p of detail.parts){
     const count=p.position.length/3
@@ -23,6 +34,27 @@ for(const id of [537,538,'azure','crimson','lizard','sprite','falcon'])test(id+'
     for(let i=0;i<p.weights.length;i+=4){
       const sum=p.weights.slice(i,i+4).reduce((a,b)=>a+b,0)
       assert.ok(Math.abs(sum-1)<.001,'weight sum '+sum+' at vertex '+i/4)
+    }
+  }
+})
+
+test('Low Wukong follows all 21 clips including the staff, vault and cloud jumps',()=>{
+  const models=['167','167-low'].map(name=>{
+    const {nodes,parts}=mesh(name)
+    return instantiate(nodes,parts,new T.Texture())
+  })
+  const clips=Object.keys(JSON.parse(readFileSync('tools/clips.json'))[167])
+  assert.equal(clips.length,21)
+  for(const action of clips){
+    const clip=mesh('167-'+action.toLowerCase())
+    for(let i=0;i<clip.rows.length;i++){
+      const bounds=models.map(model=>{
+        animate(model,clip,i/clip.rate,false,true)
+        model.updateMatrixWorld(true)
+        const box=new T.Box3().setFromObject(model,true)
+        return [...box.min,...box.max]
+      })
+      assert.ok(bounds[0].every((x,j)=>Math.abs(x-bounds[1][j])<.1),action+' frame '+i)
     }
   }
 })

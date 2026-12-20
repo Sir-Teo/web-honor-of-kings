@@ -1,7 +1,7 @@
 import {doubleDuration} from './double-motion.js'
 import {staffRate} from './wukong.js'
 import * as T from './lib/three.module.min.js'
-import {animate,fadeBody,loadBody,motion} from './models.js'
+import {animate,fadeBody,motion} from './models.js'
 import {landing,slashContact} from './lu-bu.js'
 import {leapFraming} from './cast-motion.js'
 
@@ -48,7 +48,8 @@ export function meleeFraming(id,slot,t,aspect,remaining){
 export async function meleeStage(body,id,place,cudgel){
   // The parent already mirrors the rig on X. Keep the second rig in the
   // same space and offset it to show the strike behind the vault.
-  const [double,attack]=id===167?await Promise.all([loadBody(id),motion(id,'Atk4_2')]):[]
+  const double=id===167?body.makeDouble():null
+  const attack=double&&await motion(id,'Atk4_2')
   if(double){
     double.name='Furious Advance double'
     double.scale.setScalar(.84)
