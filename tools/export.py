@@ -198,6 +198,24 @@ def mesh(name,key,hero,detail=False,*,golem_effect=False):
         (out/file).write_text(json.dumps(clip,separators=(',',':'),allow_nan=False))
     (out/name).write_text(json.dumps(dict(nodes=nodes,parts=parts),separators=(',',':')))
 
+def hip_travel(hero,action,last):
+    """Scale forward hip travel after wind-up, holding at maximum extension."""
+    nodes=json.loads((out/f'{hero}.json').read_text())['nodes']
+    clip=json.loads((out/f'{hero}-{action.lower()}.json').read_text())
+    assert clip['rate']==30 and len(clip['rows'])>last
+    column=0
+    for key,kind in clip['tracks']:
+        if kind=='position' and nodes[key]['name']=='Bip001':
+            break
+        column+=4 if kind=='quaternion' else 3
+    else:
+        raise ValueError(f'{hero} {action} has no Bip001 translation')
+    z=[row[column+2] for row in clip['rows'][:last+1]]
+    start,peak=z.index(min(z)),z.index(max(z))
+    assert start<peak and z[start:peak+1]==sorted(z[start:peak+1])
+    return [round((z[max(start,min(i,peak))]-z[start])/(z[peak]-z[start]),6)
+            for i in range(last+1)]
+
 def hero_program(name,key):
     """Read the GLES program block in these 12.1.1.10 YARP shaders."""
     data=source(name,key)

@@ -1,27 +1,10 @@
 """The XiangYu spell prefabs reference YaSe shield and seal materials."""
 from effect_mesh import effect_mesh
-from export import out,json,texture
+from export import out,json,texture,hip_travel
 
 def charge_motion():
-    # Use the forward travel of the hips after the wind-up. Keep the actor
-    # in place during the backswing and stop at maximum extension.
-    nodes=json.loads((out/'166.json').read_text())['nodes']
-    paths={}
-    for action,last in [('Spell1',6),('Atk1',10),('Atk2',10)]:
-        clip=json.loads((out/f'166-{action.lower()}.json').read_text())
-        assert clip['rate']==30
-        column=0
-        for key,kind in clip['tracks']:
-            if kind=='position' and nodes[key]['name']=='Bip001':
-                break
-            column+=4 if kind=='quaternion' else 3
-        else:
-            raise ValueError(f'Arthur {action} has no Bip001 translation')
-        z=[row[column+2] for row in clip['rows'][:last+1]]
-        start,peak=z.index(min(z)),z.index(max(z))
-        assert start<peak and z[start:peak+1]==sorted(z[start:peak+1])
-        paths[action]=[round((z[max(start,min(i,peak))]-z[start])/(z[peak]-z[start]),6)
-                       for i in range(last+1)]
+    paths={action:hip_travel(166,action,last)
+           for action,last in [('Spell1',6),('Atk1',10),('Atk2',10)]}
     (out/'arthur-motion.js').write_text('export const chargeMotion='+json.dumps(paths,separators=(',',':'))+'\n')
 
 def export_arthur():

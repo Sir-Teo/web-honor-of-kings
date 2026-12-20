@@ -1,8 +1,12 @@
 """YunYing battle particle meshes from the EN package."""
 from effect_mesh import effect_mesh
-from export import out,json
+from export import out,json,hip_travel
 
 def export_spears():
+    # Spell2_2 reaches the forward hip extreme at 5. The spear follows at 6.
+    path=hip_travel(538,'Spell2_2',6)
+    assert path[:2]==[0,0] and path[4]<path[5]==path[6]==1
+    (out/'cloudchaser.js').write_text('export const cloudchaser='+json.dumps(path,separators=(',',':'))+'\n')
     parts={}
     for name,prefab,mesh,material,texture in [
         ('spin','4cd1839d1e3e5c2f','f280d566a082250a','243bc3b7f68317a7','042edc7996f8c35e'),
