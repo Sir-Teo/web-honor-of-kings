@@ -624,7 +624,11 @@ The browser uses the APK’s Chongci trail and Jinghua arc meshes, Sprint tint a
 
 Hold **Execute**, **Stun** or **Intimidate** to see eligible visible targets. Execute marks lethal hits in red. Hold **Disrupt** to see which nearby tower or crystal will be fortified or disabled and for how long. Repeating Disrupt on the same structure within 90 seconds adds one second.
 
-The WebGL effects use five meshes and two animation clips from the APK’s ZhanSha, Xuanyun and Ruohua resources. The browser adapts the size, rotation, opacity and material offsets, using APK light textures from other effects. Disrupt reuses the Xuanyun ring. Run `node tests/area-spells.cjs` to check targeting, rendering and cleanup on desktop and touch layouts.
+The WebGL effects use five meshes and two animation clips from the APK’s ZhanSha, Xuanyun and Ruohua resources. The browser adapts the size, rotation, opacity and material offsets, using APK light textures from other effects. Run `node tests/area-spells.cjs` to check targeting, rendering and cleanup on desktop and touch layouts.
+
+Disrupt shows a gold shell around a fortified tower or crystal. The structure takes no damage and recharges its next shot twice as fast while the spell lasts. A cooldown that crosses expiry finishes at normal speed. A second cast can extend the protection without replaying the opening flash. A disabled structure stops firing. Both countdowns appear above the health bar if the two effects overlap.
+
+WebGL and Canvas use the two shield meshes, seven emitters and material motion from `fangyutahudun_01` in 12.1.1.10. The browser adapts the emitter timing to the spell duration, samples the spark paths deterministically and uses light textures from other APK effects. The disabled structure shows the APK common skill icon because the detached `ganrao_cpmj_hjj_002` image has no confirmed match. Reduced motion keeps the shell steady and omits the burst and sparks. Run `node tests/disrupt.cjs` to check simultaneous effects, countdown placement, expiry and destruction.
 
 **Flash** previews the reachable landing point. It can cross a wall if the far side is open. A dim marker under your hero means there is no landing spot in that direction. Releasing there leaves Flash ready. The light at each end uses the APK Shanxian prefab offsets and the arrival clip’s rotation and fade, with visually matched APK light textures. The browser adapts their size and timing. Run `node tests/flash.cjs` to check shortened and blocked jumps.
 
