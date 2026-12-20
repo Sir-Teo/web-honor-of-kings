@@ -20835,5 +20835,137 @@
   "battle/watch-ally": {
     "key": "42f00f8c10b35601",
     "sha256": "192887fdcf1623f5b4e87ea0399ccd19065d95fe859f6f1de700cb04d31654b7"
+  },
+  "frost-items/19f95874ab523e99": {
+    "key": "19f95874ab523e99",
+    "sha256": "b24763e23869fef197b4b5b8e53ba9b7df12ff9bc69f36731192323f1636ab06"
+  },
+  "frost-ring.png": {
+    "key": "083210675a3e6c46",
+    "sha256": "2e7f0dcdd3ac51e9f65185d4771a388781a24c3741d731050eca6d19f9483b95",
+    "match": "visual",
+    "texture": "Circle_jj_01"
+  },
+  "frost-items/f1c53b86833075e3": {
+    "key": "f1c53b86833075e3",
+    "sha256": "1f1c52d37338507f56807b49864fcd03d19ae3cea0415c09a9b0823d000e43ce"
+  },
+  "frost-line.png": {
+    "key": "e74da21755feb963",
+    "sha256": "a99c021a895eaf601fc63fe4098a601a3c3f6514a36fff05a75ea278c9c4dfe9",
+    "match": "visual",
+    "texture": "jiguang_van_02"
+  },
+  "frost-items/987293754aa80a21": {
+    "key": "987293754aa80a21",
+    "sha256": "416caf2d14590ba4e0ad3d3a7eecc7d78cdce2335e143af607b13e31cff0570a"
+  },
+  "frost-wave.png": {
+    "key": "cddc45887f85d47c",
+    "sha256": "7b0d0c58221f9e9a2e17178164da3a505e36869e85e4e150559875f379ff8fd3",
+    "match": "visual",
+    "texture": "wenli_CPgt_wlt_039_low"
+  },
+  "frost-items/ac487db3fe9c0110": {
+    "key": "ac487db3fe9c0110",
+    "sha256": "7a78dc7e228f7af822407a7cb2b52c43fd88068c7fc57e6a5a87b5d07b41c9dc"
+  },
+  "frost-mask.png": {
+    "key": "56abace144ef258b",
+    "sha256": "7073dfc274e5146261f5683b5040d1d6c05b182aa76b160d2cf70e1128eb5967",
+    "match": "visual",
+    "texture": "WenLi_CPgt_zy_021"
+  },
+  "frost-items/2cf02c117e67ba70": {
+    "key": "2cf02c117e67ba70",
+    "sha256": "b1a9798134614e75ae035209f8d3c615a68455d34e7e44cf3cb9f381dd6a27f6"
+  },
+  "frost-ice.png": {
+    "key": "fd46c3aa0f040f76",
+    "sha256": "76a95804ba512da280f9f3a9b82f382ad2a98b5f00921a5b6ca58e0058c26fd6",
+    "match": "visual",
+    "texture": "object_CPgt_hyy_011"
+  },
+  "frost-items/7f294eb1cde86489": {
+    "key": "7f294eb1cde86489",
+    "sha256": "daa3481358a96b00d26963beefba5ee246fcad81463f6934f5a92adfd103a8b2"
+  },
+  "frost-aura.png": {
+    "key": "61db157a9386a749",
+    "sha256": "118ba2fd68bda16028c298a2393cbd27a5d414e9b71a507c2eae004adc9c3320",
+    "match": "visual",
+    "texture": "Glow_CPmj_WF_lt_086"
+  },
+  "frost-items/1d1c6768af0f1ad3": {
+    "key": "1d1c6768af0f1ad3",
+    "sha256": "3634d8e713bcece4d5a5ce00c42fd5e37166bfd325da11f595fab791fb79fe3d"
+  },
+  "frost-items/9c4cb5950e44d3a7": {
+    "key": "9c4cb5950e44d3a7",
+    "sha256": "986db6909fee1520952b205111200f7ac964ee24eaecb027d1ebb8196e3855de"
+  },
+  "frost-items/3bd8a17209afbc2b": {
+    "key": "3bd8a17209afbc2b",
+    "sha256": "9cd966a601cc2ab45c4a85d233c7036565ae3411fc19bd755bf73ff7fcbcd09b"
+  },
+  "frost-items/0766f3a5752b640a": {
+    "key": "0766f3a5752b640a",
+    "sha256": "b2b6e688f877e836dfabd8e63507b7fb563f5ad6e20800402e434305d7dbfc05"
+  },
+  "frost-items/dce603fe4e0235b6": {
+    "key": "dce603fe4e0235b6",
+    "sha256": "badb7354febca96c0e92b3b85423f4e3260849735a25bfc3b60e41fe7f444caa"
+  },
+  "frost-items/c9e5ce073b8b78b7": {
+    "key": "c9e5ce073b8b78b7",
+    "sha256": "a595915f9e6db9dcc81151c803b1efa27e619c0be2cfd3610a1dfd08cc1df368"
+  },
+  "frost-items/dd92e8c1afa35446": {
+    "key": "dd92e8c1afa35446",
+    "sha256": "0baa497942ec4866a1588e71c372d0774f89c14f26b3943f0659ca014b454ff7"
+  },
+  "frost-items/3a17905ba85fa28a": {
+    "key": "3a17905ba85fa28a",
+    "sha256": "1a1bacd8dc7d484b01e6f080a409e8e56d1145cf74a7e4f2db5e14976e6d347d"
+  },
+  "frost-items/de2a2bb68c3aa5e1": {
+    "key": "de2a2bb68c3aa5e1",
+    "sha256": "5bad338a9f02d96157aa781b7b52b8515f6653ba13a1f7c604cde01c1e339309"
+  },
+  "frost-items/71a379b083cc260b": {
+    "key": "71a379b083cc260b",
+    "sha256": "0e018b967d3294c40f5661a63d5bbf7f69d7e9655cda0fde9246dbbef5949b0b"
+  },
+  "frost-items/4996d526fb5c9522": {
+    "key": "4996d526fb5c9522",
+    "sha256": "00bf686b07b88a9749fad578aa279835619df1a9b1a94cc690deddccf418c58e"
+  },
+  "frost-items/c061533dd2dcf347": {
+    "key": "c061533dd2dcf347",
+    "sha256": "18be5f970c238d9b1f1a0d761872052a0507dfa762f60f0ba409d058bb6716f2"
+  },
+  "frost-items/02dc0937d0a2c069": {
+    "key": "02dc0937d0a2c069",
+    "sha256": "db82706c83c5b69cbb56a46906bc1e59b8bc87831092363550427600c5ab20f0"
+  },
+  "frost-items/1cd7292dce8d84ed": {
+    "key": "1cd7292dce8d84ed",
+    "sha256": "816b8be672c79b624f9179bb33a09543a34ef8dee2dacfb1a3be3e8196052117"
+  },
+  "frost-items/cfadc61cbd6708b3": {
+    "key": "cfadc61cbd6708b3",
+    "sha256": "269f87d5929d860df7efc4d2e23e96d816f7c1fe6b19da21bf2403796a57ebaf"
+  },
+  "frost-items/68fb9f937ab8b7f9": {
+    "key": "68fb9f937ab8b7f9",
+    "sha256": "a113c4b97235b254278846ddbf4ee6aad0b963e0b34059ef8d0458b547d7dea7"
+  },
+  "frost-items/34fa046da61f3955": {
+    "key": "34fa046da61f3955",
+    "sha256": "dee9cc9b9581f0a9794f31aae6c37649733615c9a80f2f81dec633834f480820"
+  },
+  "frost-items/629833e6f0b5d5ed": {
+    "key": "629833e6f0b5d5ed",
+    "sha256": "34525e59528129edbde568bfe689c93f52635c3c4dd863ba4b8d2caf5c1aecbf"
   }
 }

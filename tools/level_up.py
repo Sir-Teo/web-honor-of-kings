@@ -11,11 +11,13 @@ def size_keys(curve, base):
     return [[f.time, f.value*scale, f.inSlope*scale, f.outSlope*scale] for f in frames]
 
 
-def gradient_keys(p):
+def gradient_keys(p, gradient=None):
     init = p.InitialModule
     assert not init.startColor.minMaxState
-    assert p.ColorModule.enabled and p.ColorModule.gradient.minMaxState == 1
-    gradient = p.ColorModule.gradient.maxGradient
+    assert p.ColorModule.enabled
+    if gradient is None:
+        assert p.ColorModule.gradient.minMaxState == 1
+        gradient = p.ColorModule.gradient.maxGradient
     assert gradient.m_Mode==0
     def keys(channel, count, channels):
         rows = []
