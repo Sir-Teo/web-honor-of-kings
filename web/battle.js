@@ -473,7 +473,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const {refresh:refreshShop,buy:buyOffer}=quickBuy(root,g,settings,()=>paused)
   function shop(){
     pauseMatch()
-    equipment(dialog,settings,{player:p,time:g.time,onSave:save,onClose:()=>{refreshShop();resume()}})
+    equipment(dialog,settings,{player:p,time:g.time,game:g,onSave:save,onClose:()=>{refreshShop();resume()}})
   }
   dialog.addEventListener('cancel',e=>{
     e.preventDefault()
@@ -958,9 +958,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     if(paused){
       // In WebKit a mouse click can leave focus outside the command panel.
-      if(dialog.open&&!e.repeat&&['t','p'].includes(e.key.toLowerCase())&&!document.querySelector('.shopPresets[open]')){
-        const command=dialog.querySelector(e.key.toLowerCase()==='t'?'.battleShop:not(.showTree) #shopLayout':'#shopPresets')
-        if(command){e.preventDefault();command.click()}
+      if(dialog.open&&!e.repeat&&!document.querySelector('.shopPresets[open]')){
+        const selector={t:'.battleShop:not(.showTree) #shopLayout',p:'#shopPresets',y:'.battleShop .gearMsg'}[e.key.toLowerCase()]
+        const command=selector&&dialog.querySelector(selector)
+        if(command?.getClientRects().length){e.preventDefault();command.click()}
       }
       if(g.practice&&dialog.open&&!e.repeat){
         const key=e.key.toLowerCase()

@@ -9,7 +9,7 @@ export function skillReports(root,g,view,signal,allowed){
   const controls=root.querySelector('#battleControls')
   controls.insertAdjacentHTML('beforeend',`
     <button id="shareSkill" aria-label="Team chat and skill status" aria-keyshortcuts="Enter" aria-pressed="false"
-      title="Tap for team chat or drag to a skill, score or target · Enter then skill, Tab or number"><img src="assets/ping-chat.png" alt=""></button>
+      title="Tap for team chat or drag to a skill, shop, score or target · Enter then skill, B, Tab or number"><img src="assets/ping-chat.png" alt=""></button>
     <div id="shareLayer" hidden>
       <div class="shareHint" role="status"></div>
       <div class="shareLine" hidden></div>
@@ -17,7 +17,7 @@ export function skillReports(root,g,view,signal,allowed){
   const button=controls.querySelector('#shareSkill'),layer=controls.querySelector('#shareLayer')
   const hint=layer.querySelector('.shareHint'),line=layer.querySelector('.shareLine')
   const targets=new Map()
-  for(const [key,selector] of Object.entries({q:'.spell.s0',e:'.spell.s1',r:'.spell.s2',g:'#common',h:'#recovery',t:'#shadow',tab:'#score'})){
+  for(const [key,selector] of Object.entries({q:'.spell.s0',e:'.spell.s1',r:'.spell.s2',g:'#common',h:'#recovery',t:'#shadow',tab:'#score',b:'#shop'})){
     const source=controls.querySelector(selector)
     if(!source)continue
     const mark=document.createElement('button')
@@ -48,14 +48,15 @@ export function skillReports(root,g,view,signal,allowed){
     return g.player.hp>0&&g.winner===null&&!(g.shareReady>g.time)&&allowed()
   }
   function send(key){
-    if(available())shareSkill(g,key)
+    if(available()&&(key!=='b'||!press||press.gear===skillReport(g,key)?.image))shareSkill(g,key)
     close()
   }
   function preview(){
     const report=aim&&skillReport(g,aim)
     if(press?.moved&&!aim)press.location=location(press.lastX,press.lastY)
-    const text=report?report.name+' · '+report.state:press?.location?.label||
-      (press?.moved?'Release here to cancel':root.classList.contains('desktop')?'Skill key or Tab for team gold':'Choose a skill or the score')
+    const changed=press&&aim==='b'&&press.gear!==report?.image
+    const text=changed?'Build changed · Release to cancel':report?report.name+' · '+report.state:press?.location?.label||
+      (press?.moved?'Release here to cancel':root.classList.contains('desktop')?'Skill key · B for gear · Tab for team gold':'Choose a skill, shop or score')
     if(hint.textContent!==text)hint.textContent=text
   }
   function open(drag=false){
@@ -119,7 +120,7 @@ export function skillReports(root,g,view,signal,allowed){
       for(const [key,target] of targets){
         if(target.mark.hidden)continue
         const d=Math.hypot(x-target.x,y-target.y),r=target.rect
-        const hit=key==='tab'?x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom:d<=r.width/2+4
+        const hit=key==='tab'||key==='b'?x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom:d<=r.width/2+4
         if(hit&&d<best){best=d;next=key}
       }
       press.lastX=x
@@ -132,6 +133,7 @@ export function skillReports(root,g,view,signal,allowed){
     if(aim!==next){
       targets.get(aim)?.mark.classList.remove('selected')
       aim=next
+      if(aim==='b')press.gear=skillReport(g,'b')?.image
       targets.get(aim)?.mark.classList.add('selected')
     }
     preview()

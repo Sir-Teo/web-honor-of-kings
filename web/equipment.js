@@ -385,16 +385,18 @@ function purchaseChoices(u,{i,deal},limit){
 }
 
 export function quickStatus(u,ids,limit=2){
-  const status={offers:[],blocked:null}
+  const status={offers:[],blocked:null,target:null}
   if(u.preorder){
     const i=indexOf(u.preorder),deal=quote(u,i)
     if(deal?.allowed){
+      status.target=i
       status.offers=purchaseChoices(u,{i,deal},limit)
       return status
     }
   }
   const next=buildTarget(u,ids,status)
   if(next){
+    status.target=next.i
     status.offers=purchaseChoices(u,next,limit)
     if(status.offers.length)status.blocked=null
   }

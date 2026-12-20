@@ -1,13 +1,15 @@
 import {skillImage} from './heroes.js'
 import {equippedSpell} from './common.js'
 import {teamGold} from './economy.js'
-import {rememberMessage} from './team-messages.js'
+import {shareStatus} from './team-messages.js'
+import {nextGearReport} from './gear-report.js'
 
 // Use the same clock as the live buttons. A recast remains available
 // even though the underlying cast is already on cooldown.
 export function skillReport(g,key){
   const u=g.player,t=g.time
   if(!u.hp||g.winner!==null||g.practice)return
+  if(key==='b')return nextGearReport(g)
   if(key==='tab'){
     const totals=teamGold(g),gap=totals[u.team]-totals[1-u.team]
     const name='Team gold',amount=Math.abs(gap).toLocaleString('en-US')
@@ -45,10 +47,5 @@ export function skillReport(g,key){
 }
 
 export function shareSkill(g,key){
-  const report=skillReport(g,key)
-  if(!report||g.shareReady>g.time)return false
-  g.scoreMessage={text:report.text,image:report.image,until:g.time+3}
-  rememberMessage(g,report.text,report.image)
-  g.shareReady=g.time+1
-  return true
+  return shareStatus(g,skillReport(g,key))
 }

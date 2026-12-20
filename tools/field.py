@@ -305,6 +305,7 @@ def export_battle_hud():
             ('gear-low','BattleEquip_Frame_Low',56,56),
             ('gear-mid','BattleEquip_Frame_Mid',56,56),
             ('gear-high','BattleEquip_Frame_Hig',56,56),
+            ('gear-send','BattleEquip_Btn_Send',46,26),
         ]),
         ('003e650652f6a7f1',[
             ('buff-negative','BuffFrameNegative',32,32),
@@ -525,6 +526,7 @@ def verify_shop(data):
     assert detail['Panel_InnerEquipList']==(554,-72)
     assert detail['Panel_InnerEquipTree']==(320,0)
     assert detail['Panel_InnerEquipTab']==(554,72)
+    assert any(names[r.m_GameObject.path_id]=='sendMsg' and size(r)==(56,33) for r in rects.values())
     modes=panels['Panel_EquipShowModeTab']
     while modes.m_Children and names[modes.m_GameObject.path_id]!='ContentContainer':
         modes=next(rects[c.path_id] for c in modes.m_Children

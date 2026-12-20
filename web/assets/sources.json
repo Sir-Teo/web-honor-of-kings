@@ -17742,6 +17742,23 @@
       0
     ]
   },
+  "gear-send.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1012,
+      466,
+      1058,
+      492
+    ],
+    "sprite": "BattleEquip_Btn_Send",
+    "form": "battle/shop",
+    "border": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
   "settlement/form": {
     "key": "800cdc45921fb6f5",
     "sha256": "27342d02eaa8084c1ca3ebf1b6d19d27adb34e3ba6e7c7bde465a11ffb98e05e"

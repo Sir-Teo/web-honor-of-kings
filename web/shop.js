@@ -1,5 +1,7 @@
 import {plannedGear,shopPresets} from './shop-presets.js'
 import {layoutFor,layoutPicker,browseRows,shopRows,componentTree,tier} from './shop-layout.js'
+import {gearReport} from './gear-report.js'
+import {shareStatus} from './team-messages.js'
 import {shopSlot,matchBuild,editMatchBuild} from './loadouts.js'
 import {actives,selectActive} from './active-items.js'
 import {heroes,art} from "./heroes.js"
@@ -8,7 +10,7 @@ import {buildFor,items,indexOf,quote,resale,sell,purchase,preorder,quickStatus} 
 
 const categories=['All','Physical','Magic','Defense','Boots','Roam','Jungle']
 const icon=item=>`<img src="${item.icon}" alt="">`
-export function equipment(dialog,settings,{player,time=0,hero=player?.hero,onSave,onClose,prepare=false,common=player?.common}){
+export function equipment(dialog,settings,{player,time=0,game,hero=player?.hero,onSave,onClose,prepare=false,common=player?.common}){
   const note=item=>item.id===1337&&player?sanctuaryStatus(player,time)+' · '+item.note:item.note
   let focus=-1,scroll=0,origin=-1,preview=-1,showPlan=false,planSlot
   let category='All',selected=-1,editing=prepare,slot=0
@@ -163,6 +165,23 @@ export function equipment(dialog,settings,{player,time=0,hero=player?.hero,onSav
         ${deal.used.length?`<p>Component credit · ${item.price-deal.cost} gold</p>`:''}
         <p>${reason||(queued?'Preordered for Quick Buy.':'Preorder to prioritize this item in Quick Buy.')}</p>`
   }
+  function attachReport(info,i){
+    if(!game)return
+    const owned=player.bag[selected]===i
+    const report=gearReport(game,i,owned)
+    if(!report)return
+    const send=document.createElement('button')
+    send.className='gearMsg'
+    send.disabled=game.shareReady>time
+    send.textContent=send.disabled?'Chat cooling down':report.state
+    send.setAttribute('aria-label','Tell team · '+report.text)
+    send.setAttribute('aria-keyshortcuts','Y')
+    send.title='Tell team (Y) · '+report.text
+    send.onclick=()=>{
+      if(shareStatus(game,gearReport(game,i,owned)))onClose()
+    }
+    info.querySelector('div').after(send)
+  }
   function previewItem(i){
     if(!items[i])return
     preview=i
@@ -198,6 +217,7 @@ export function equipment(dialog,settings,{player,time=0,hero=player?.hero,onSav
         tree.querySelector('button').focus({preventScroll:true})
       }
     }else view.onclick=()=>inspect(i)
+    attachReport(detail.querySelector('.recipeInfo'),i)
     detail.querySelector('.queueGear').onclick=()=>{preorder(player,queued?null:item.id);render()}
     detail.querySelector('.takeGear').onclick=()=>buy(i)
   }
@@ -224,6 +244,7 @@ export function equipment(dialog,settings,{player,time=0,hero=player?.hero,onSav
         ${upgrades.length?`<h3>Builds into</h3><div class="upgrades">${upgrades.map(other=>`<button data-part="${indexOf(other.id)}">${icon(other)}${other.name}</button>`).join('')}</div>`:''}
         ${!deal.parts.length&&!upgrades.length?'<p>Standalone item</p>':''}
       </section>`
+    attachReport(list.querySelector('.recipeInfo'),focus)
     list.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>inspect(Number(b.dataset.part)))
     footer.innerHTML=`<div class="recipeActions"><button id="recipeBack">Back</button>
       <button id="preorder" ${!queued&&!deal.allowed?'disabled':''}>${queued?'Cancel order':player.preorder?'Replace order':'Preorder'}</button>

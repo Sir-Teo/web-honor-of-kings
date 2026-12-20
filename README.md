@@ -960,6 +960,10 @@ Set `WEBKIT_EXECUTABLE_PATH` to use a specific installed WebKit launcher. The de
 
 ## Equipment
 
+In a 5v5 match, drag the chat bubble onto the gold bag or press **Enter** then **B** to report how much gold you need for your preorder or next build item. The cost includes owned components. If auto-buy changes the target mid-drag, release to cancel. To [share the price difference for a specific item](https://www.taptap.cn/moment/128967790387266875), inspect it in Equipment and tap the paper plane or press **Y**. Select an inventory slot to report ownership. In portrait Classic view, open **Recipe** to reach the send button.
+
+The icon is `BattleEquip_Btn_Send` from the supplied APK. The browser adds the gold bag gesture and keyboard shortcuts. Sending resumes play and puts the item in team chat history. It leaves purchases and tactical orders unchanged. Run `node --test tests/gear-report.test.js` and `node tests/gear-report.cjs` with the local server to check timing and prices.
+
 During a match, tap the icon at the top left of Equipment or press **B**, then **T**. Choose **1 Classic** for direct purchases, **2 Compact** for a dense grid of icons and prices, or **3 Detailed** for the item list alongside its recipe. The browser saves this choice. In Compact and Detailed, select an item to inspect it before pressing **Buy**. With a catalog item focused, use the arrow keys, Home or End to move and Enter to inspect.
 
 In Detailed, tap Basic, Advanced or Final to filter by tier. Tap the selected filter again to clear it. Choose a component in the tree and buy it to update the original recipe in place. Select **Show tree** to switch to a component or upgrade. Each owned copy gives credit on one branch. When a separate purchase could use credit allocated to a different branch, the detail panel explains the difference.

@@ -252,8 +252,8 @@ function guide(g,desktop){
   lines.push([desktop?'Shift + I':'Tap Defend','Call nearby teammates to the tower or crystal in the warning banner.'])
   if(!desktop)lines.push(['Scoreboard','Tap the score for the report. Hold it for live scores and slide down to compare builds.'])
   lines.push([desktop?'Tab then S':'Scoreboard → Signals','Share status or equipment. Mark an enemy spell as used to estimate its cooldown. Select again to clear.'])
-  if(!g.practice)lines.push(desktop?['Enter then skill or Tab','Share a cooldown or team gold difference. Drag chat to a target to call for help. Esc cancels.']:
-    ['Chat bubble','Drag to a skill for its status, the score for team gold, or a target on the field or minimap to call for help.'])
+  if(!g.practice)lines.push(desktop?['Enter then skill, B or Tab','Share skill status, gold needed for your next item or the team gold difference. In Equipment, Y shares the selected item. Esc cancels.']:
+    ['Chat bubble','Drag to a skill for its status, the gold bag for your next item, the score for team gold, or a target on the field or minimap to call for help.'])
   lines.push([desktop?'N':'Active item','Use your equipped item. In the shop, select an owned item and choose Equip to switch abilities.'])
   if(g.player.hero.id===538&&desktop)lines.push([keys.skills[1],'Hold to charge, then release to dash.'])
   if(g.player.hero.id===153&&desktop)lines.push(['T','Shadow'])

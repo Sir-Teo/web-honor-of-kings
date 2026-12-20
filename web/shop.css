@@ -291,3 +291,15 @@
   .battleShop header strong{white-space:nowrap}
   .shopTiers button{font-size:.86em}
 }
+
+/* Form_Battle_Equip uses a 56 × 33 send button by the selected item. */
+.battleShop .recipeInfo button.gearMsg{
+  display:flex;align-items:center;justify-content:start;flex-direction:row;flex-wrap:nowrap;
+  gap:.48em;width:100%;margin-top:.52em;padding:.25em .1em;min-height:32px;
+  background:none;border:0;text-align:left;color:#b0dcff;font-size:.94em
+}
+.battleShop .gearMsg:before{
+  content:"";flex:none;width:2.8em;aspect-ratio:56/33;
+  background:url(assets/gear-send.png) center/contain no-repeat
+}
+.battleShop .gearMsg:focus-visible{outline:1px solid var(--gold)}

@@ -88,7 +88,7 @@ test('battle equipment graphics match the shop form, three layouts and the share
     ['compact','Battle_Simple',19,18],['compact-on','Battle_Simple2',19,18],
     ['detailed','Battle_Detailed',19,18],['detailed-on','Battle_Detailed2',19,18],
     ['low','BattleEquip_Frame_Low',56,56],['mid','BattleEquip_Frame_Mid',56,56],
-    ['high','BattleEquip_Frame_Hig',56,56]
+    ['high','BattleEquip_Frame_Hig',56,56],['send','BattleEquip_Btn_Send',46,26]
   ]){
     const file='gear-'+key+'.png',meta=sources[file]
     assert.equal(meta.form,'battle/shop')
