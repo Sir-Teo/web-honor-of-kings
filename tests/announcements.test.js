@@ -3,6 +3,23 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
+import {notifyMotion as motion} from '../web/assets/notify-motion.js'
+
+test('two-head battle tracks retain the visible samples of the 30 fps APK clips',()=>{
+  assert.equal(motion.rate,30)
+  assert.deepEqual([motion.width,motion.diameter,motion.offset],[400,62,198])
+  for(const track of Object.values(motion).filter(Array.isArray))assert.equal(track.length,61)
+  assert.deepEqual(motion.alpha.slice(0,6),[0,.104,.352,.648,.896,1])
+  assert.equal(motion.low[1],1)
+  assert.equal(motion.alpha[55],.5)
+  assert.equal(motion.alpha[60],0)
+  assert.equal(motion.assists[5],.5)
+  assert.equal(motion.assists[10],1)
+  assert.deepEqual([motion.distance[7],motion.distance[13],motion.distance[60]],[60,0,40])
+  assert.ok(motion.victim[58]<motion.killer[58])
+  assert.equal(motion.slashAlpha.indexOf(1),18)
+  assert.deepEqual(motion.slash.slice(18,24),[0,.17188,.55001,.92812,1.1,1])
+})
 
 function setup(){
   const g=new Match(heroes[0]),p=g.player,foes=g.heroes.slice(5)

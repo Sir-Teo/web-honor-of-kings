@@ -5,8 +5,8 @@ from ban_pick import atlas_sheet
 from export import UnityPy, decode, out, source
 
 
-def prefab(key, name):
-    data = source('loading/'+name, key)
+def prefab(key, name, group='loading'):
+    data = source(group+'/'+name, key)
     objects = list(UnityPy.load(data).objects)
     names = {o.path_id:o.read(check_read=False).m_Name for o in objects if o.type.name=='GameObject'}
     assert name in names.values()
@@ -31,7 +31,7 @@ def prefab(key, name):
                 colors.setdefault(node,[]).append(unpack_from('<4f',raw,44))
 
     def curves(owner, title, file, rate):
-        raw = source('loading/'+title, file)
+        raw = source(group+'/'+title, file)
         obj, = [o for o in UnityPy.load(raw).objects if o.type.name=='AnimationClip']
         assert obj.path_id in owners[owner]
         header = obj.get_raw_data()

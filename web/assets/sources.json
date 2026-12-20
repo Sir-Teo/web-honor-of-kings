@@ -16411,5 +16411,37 @@
     ],
     "sprite": "Laodin_gBg_oNrmal",
     "asset": "Loading_Bg_Normal"
+  },
+  "notify/Form_Battle_Part_KillNotify": {
+    "key": "f81463b9aa4bc24d",
+    "sha256": "e425d4d38eee5d59504d5fd4846a8bd88d6b2b0d16d710614016fa9a843d81a3"
+  },
+  "notify/Common_2Head": {
+    "key": "c65a316ad4c1d0ed",
+    "sha256": "892f7cb5d8c89a49416886f85c2bd700405b56d1fd9a234a9555375b4c9382e8"
+  },
+  "notify/Common_2Head_Width": {
+    "key": "6dd8c7469f120930",
+    "sha256": "01f763556ce482fcecc32e5a90679a885b3414bcfdeb1d93e8ad1f832602b051"
+  },
+  "notify/Common_2Head_low": {
+    "key": "8696f31a1475257a",
+    "sha256": "3ad3fe6ba523d63985341bc68fc87f9ff21641ef76430a27b7a178082a546f38"
+  },
+  "notify/Common_Tips": {
+    "key": "54f5fdf3064fe9ea",
+    "sha256": "9ca1310f7fe6ae46ccef54e075e2bb3f2e5a29ac5e987e004db3786008cb7da1"
+  },
+  "notify/PlayerID_A": {
+    "key": "f618885ea43a15b1",
+    "sha256": "a73719a0e17e156e6f0c28b0c8425b45a9d596155c420db15910e13764ddc50c"
+  },
+  "notify/PlayerID_B": {
+    "key": "b9ff9b86cb6f1896",
+    "sha256": "2833f5d744eab4b981d3f036e5c0990e933699bb991de6e12a0f5b3327b4c929"
+  },
+  "notify/Battle_Assist": {
+    "key": "1e024f190c450615",
+    "sha256": "7c1e3f1286def97f2ef2c8edf08c191f3df57033243919e280eb551cf226ae8a"
   }
 }

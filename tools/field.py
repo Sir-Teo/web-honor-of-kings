@@ -16,6 +16,7 @@ from settings_art import export_settings
 from lobby import export_lobby
 from ban_pick import export_ban_pick
 from loading import export_loading
+from kill_notify import export_kill_notify
 from end_banner import export_end_banner
 from settlement import export_settlement
 from mvp import export_mvp
@@ -328,6 +329,7 @@ def export_field():
     export_lobby()
     export_ban_pick()
     export_loading()
+    export_kill_notify()
     export_end_banner()
     export_settlement()
     export_mvp()
