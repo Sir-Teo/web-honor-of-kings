@@ -678,7 +678,8 @@ dialog:has(.gallery){padding:0;width:min(900px,94vw)}
   border-radius:3px;background:#0a162ae6;color:#ffe6ba;font-size:11px
 }
 @media(orientation:portrait),(max-height:510px),(max-width:1100px){
-  #purchaseArea{width:auto;flex-direction:row;gap:.45em}
+  /* Reserve the two slots so purchases cannot shift the follow camera. */
+  #purchaseArea{width:calc(2 * max(40px,3.2em) + .45em);flex-direction:row;gap:.45em}
   #purchaseArea button:not([hidden]){padding:0}
   #purchaseArea .itemName:before,#purchaseArea .itemName{display:none}
   .desktop #purchaseArea button::after{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 3px)}

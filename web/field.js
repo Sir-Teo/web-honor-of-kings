@@ -80,6 +80,7 @@ import {drawEdges,edgeEnemies} from './enemy-edge.js'
 import {controlParticles} from './control-particles.js'
 import {shadowWarnings,shadowCircle} from './shadow-warning.js'
 import {healthBars,placeBars} from './health.js'
+import {autoPurchase} from './auto-purchase.js'
 import {inSight,visibleDouble} from './vision.js'
 import {bossName} from './river.js'
 import {landscape,surface,groundAspect} from './terrain.js'
@@ -119,7 +120,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const winter=game.heroes.some(u=>u.hero.id===152)
   let renderer,drawCoins,drawTarget,drawSpawn,drawShields,drawSanctuary,drawPortal,drawCrystals,drawBuffs,drawArea,drawHealing,drawSmite,drawRecall
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
-  let protection,flowers,drawSpirits,drawTowerHit
+  let protection,flowers,drawSpirits,drawTowerHit,drawPurchase
+  autoPurchase(ctx,reduced).then(draw=>drawPurchase=draw).catch(console.warn)
   towerHits(ctx,quality).then(draw=>drawTowerHit=draw).catch(console.warn)
   spiritModels(game,scene,models).then(draw=>drawSpirits=draw).catch(console.warn)
   dewVisuals(game,scene,models,tex,!renderer).then(fx=>flowers=fx).catch(console.warn)
@@ -413,10 +415,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const aspect=groundAspect,tilt=Math.sqrt(1-aspect*aspect)
   const inset=aimInset(root.querySelector('#aimInset'),game,radar,bar,aspect)
   const rig=cameraRig()
-  const purchaseArea=root.querySelector('#purchaseArea'),buffs=root.querySelector('#buffs')
-  let shopRight=0,strip
+  const purchaseArea=root.querySelector('#purchaseArea'),shopButton=root.querySelector('#shop'),buffs=root.querySelector('#buffs')
+  let shopRight=0,shopBottom=0,strip
   function measureHud(){
-    shopRight=purchaseArea?.getBoundingClientRect().right||0
+    const shop=purchaseArea?.getBoundingClientRect()
+    shopRight=shop?.right||0
+    shopBottom=Math.max(shop?.bottom||0,shopButton?.getBoundingClientRect().bottom||0)+5
     // In landscape the effect row fills the gap between portraits and score.
     const box=buffs?.getBoundingClientRect()
     strip=w>h&&box?.height?{left:box.left,right:box.right,bottom:box.bottom+3,width:w}:null
@@ -450,7 +454,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   }
   resize()
   hudObserver=new ResizeObserver(measureHud)
-  for(const el of [purchaseArea,purchaseArea?.parentElement,buffs])if(el)hudObserver.observe(el)
+  for(const el of [purchaseArea,shopButton,purchaseArea?.parentElement,buffs])if(el)hudObserver.observe(el)
   const player=game.player
   const screen=(p,z=0)=>[w/2+(p.x-cx)*s,h/2+((p.y-cy)*aspect-z*tilt)*s]
   function ring(x,y,r,color,thick=1.5){
@@ -1436,6 +1440,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     if(stealth)for(const b of bars)stealth.prepare(b)
     const sorted=placeBars(edges.length?bars.filter(b=>!edges.some(e=>e.u===b.u)):bars,player,t,occupied,game.settings.heroNames,strip)
     occupied.push(...structures)
+    if(player.autoPurchase&&player.hp&&sorted.at(-1)?.u===player)
+      drawPurchase?.(player.autoPurchase,t,sorted.at(-1),occupied,w,h,shopRight,shopBottom)
     // Hero bars move when heroes crowd a camp. Fit labels after that layout.
     if(monsterLabels.length){
       ctx.save()

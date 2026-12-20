@@ -26,6 +26,46 @@ def export_controls():
     export_practice()
     export_status_icons()
     export_hero_camera()
+    export_auto_purchase()
+
+def export_auto_purchase():
+    """Resolve AutoBuyEquipAni and its socket on the hero HP display."""
+    from struct import unpack_from
+    from export import decode,json
+    def objects(name,key):
+        return {o.path_id:o for o in UnityPy.load(source('auto-purchase/'+name,key)).objects}
+    bar=objects('health','c3ea773931f200bb')
+    positions={}
+    for o in bar.values():
+        if o.type.name!='Transform':continue
+        t=o.read()
+        if not t.m_Father.path_id:continue
+        parent=bar[t.m_Father.path_id].read()
+        if bar[parent.m_GameObject.path_id].read().m_Name=='Blood_Bar_Hero':
+            positions[bar[t.m_GameObject.path_id].read().m_Name]=t.m_LocalPosition
+    start=positions['BloodHud'].x
+    anchor=positions['AutoBuyEquipRefPos']
+    prefab=objects('prefab','5bf1852369eaf5cd')
+    animation,=[o.read(check_read=False) for o in prefab.values() if o.type.name=='Animation']
+    assert prefab[animation.m_GameObject.path_id].read().m_Name=='AutoBuyEquipAni'
+    picture,=[o for o in prefab.values() if o.type.name=='MonoBehaviour']
+    raw=picture.get_raw_data()
+    assert prefab[unpack_from('<q',raw,4)[0]].read().m_Name=='EquipPic'
+    size=unpack_from('<2i',raw,104)
+    assert size==(64,64)
+    data=source('auto-purchase/animation','97453a9d6521debc')
+    obj,=UnityPy.load(data).objects
+    assert animation.m_Animation.path_id==obj.path_id and b'AutoBuyEquip' in data
+    clip=decode(data,{},ui=True)
+    assert clip['rate']==60 and len(clip['rows'])==62
+    assert clip['tracks'][:2]==[['EquipPic','position'],[('EquipPic','material._Color.a'),'scalar']]
+    assert all(r[2]==0 and r[4:]==[1,1,1] for r in clip['rows'])
+    # Store offsets from the left end of the fill in prefab units. The
+    # final row duplicates the invisible sample at one second.
+    frames=[[round(anchor.x+x-start,5),round(anchor.y+y,5),a] for x,y,_,a,*rgb in clip['rows']]
+    assert frames[-1]==frames[-2]
+    result=dict(rate=clip['rate'],size=size[0],span=round(positions['BloodBack'].x-start,5),frames=frames[:-1])
+    (out/'auto-purchase.json').write_text(json.dumps(result,separators=(',',':'))+'\n')
 
 def export_hero_camera():
     from struct import pack

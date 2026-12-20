@@ -15345,5 +15345,17 @@
     "sprite": "Battle_Img_Exchange",
     "form": "battle/signal-form",
     "border": 0
+  },
+  "auto-purchase/health": {
+    "key": "c3ea773931f200bb",
+    "sha256": "39fc1df8b4eb2935e88ec08eb6dbc5623376ebd3ebd7b90eac59481a12956dff"
+  },
+  "auto-purchase/prefab": {
+    "key": "5bf1852369eaf5cd",
+    "sha256": "ad17d7e70a6a744b66c2fc76d6886317fac0c61fe4c115b35fe075e9ea504628"
+  },
+  "auto-purchase/animation": {
+    "key": "97453a9d6521debc",
+    "sha256": "0c0d6620b9cff9db299d752a1800c67dd85512a00321cbbf8cd909803ad28a00"
   }
 }

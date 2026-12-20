@@ -1,9 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {advancePurchase,indexOf,purchase,sell,preorder,recommend} from '../web/equipment.js'
+import {advancePurchase,indexOf,purchase,sell,preorder,recommend,items} from '../web/equipment.js'
 import {matchBuild} from '../web/loadouts.js'
+import {purchaseFrame} from '../web/auto-purchase.js'
 
 const hero=heroes.find(h=>h.id===166)
 function match(settings={}){
@@ -29,11 +31,41 @@ test('automatic purchases are opt-in, use match time and honor cancellation',()=
   g.settings.autoBuy=true
   tick(150)
   assert.deepEqual(p.bag,[])
+  assert.equal(p.autoPurchase,undefined)
   tick(1)
   assert.deepEqual(p.bag,[offer.i])
   assert.equal(p.buildLog[0].gold,-offer.cost)
   assert.equal(p.autoOrder,null)
   assert.ok(Math.abs(p.gold-(300+g.time*3-offer.cost))<1e-6)
+  assert.deepEqual(p.autoPurchase,{start:g.time,icon:items[offer.i].icon})
+  tick(31)
+  assert.equal(p.autoPurchase,null)
+})
+
+test('the APK auto-buy icon follows the health strip and samples subframes',()=>{
+  const clip=JSON.parse(readFileSync(new URL('../web/assets/auto-purchase.json',import.meta.url)))
+  assert.equal(clip.frames.length,clip.rate+1)
+  const bar={width:93,x:420,y:150}
+  const frame=(age,reduced=false,occupied=[],shop=0)=>purchaseFrame(clip,age,bar,occupied,800,400,reduced,shop,200)
+  const still=frame(.5)
+  assert.equal(still.right-still.left,32)
+  assert.ok(still.right<bar.x-149/2)
+  assert.equal(still.top,140)
+  assert.equal(frame(0).alpha,0)
+  assert.ok(frame(.075).top>still.top)
+  assert.ok(Math.abs(frame(.075).alpha-.426)<1e-6)
+  assert.equal(still.alpha,1)
+  assert.ok(frame(.95).alpha<.2)
+  assert.deepEqual(frame(.99,true),still)
+  assert.deepEqual(frame(0,true),still)
+  assert.equal(frame(1),undefined)
+  assert.equal(frame(-1),undefined)
+  const right=frame(.5,false,[still])
+  assert.ok(right.left>bar.x+97/2)
+  assert.deepEqual(frame(.5,false,[],still.right),right)
+  assert.equal(frame(.5,false,[still,right]),undefined)
+  bar.x=77
+  assert.ok(frame(.5).left>bar.x)
 })
 
 test('preorder replaces the timer and unaffordable offers cannot spend gold',()=>{
@@ -63,6 +95,7 @@ test('manual purchases, sales and changes to the plan restart even identical off
   advancePurchase(p,[1111,1111],4)
   assert.equal(p.autoOrder.at,9)
   assert.ok(purchase(p,indexOf(1111)))
+  assert.equal(p.autoPurchase,undefined)
   advancePurchase(p,[1111,1111],8)
   assert.equal(p.autoOrder.at,13)
   assert.ok(sell(p,0))

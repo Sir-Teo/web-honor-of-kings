@@ -1651,9 +1651,13 @@ export class Match{
         if(u.summonUntil&&(!u.hp||t>=u.summonUntil||u!==this.player&&t>=u.summonUntil-57))deployNearest(this,u)
         u.gold+=dt*3;u.xp+=experience
         if(u===this.player){
+          if(u.autoPurchase&&(!u.hp||t-u.autoPurchase.start>=1))u.autoPurchase=null
           if(this.settings.autoBuy){
             const bought=advancePurchase(u,matchBuild(u,this.settings),t)
-            if(bought&&!(this.until>t))this.notice('Purchased · '+bought.name)
+            if(bought){
+              if(u.hp)u.autoPurchase={start:t,icon:bought.icon}
+              if(!(this.until>t))this.notice('Purchased · '+bought.name)
+            }
           }else if(u.autoOrder)u.autoOrder=null
         }
         while(u.level<maxLevel&&u.xp>=xpNeeded(u.level)){
