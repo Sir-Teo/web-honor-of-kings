@@ -3971,12 +3971,12 @@
     "sha256": "7ba3d479e91c6586f800ecba67771d3b4b6e672a9c51c9b69805a36f442ba377"
   },
   "bow/ring/Material": {
-    "key": "d63ad170c4a2b434",
-    "sha256": "5d404d501a2bdaeda546e25b1b7e4392398555362cf8d29414026228673f8d78"
+    "key": "db8fe611a9ad0b2a",
+    "sha256": "0b84718f4ed95444264492e72a781e12087edfacfd0cd9a27f07eb63534aeec5"
   },
   "bow/ring/Texture2D": {
-    "key": "8f0e9bbc7d4824f6",
-    "sha256": "cd374b1594fd7ab44ab1967059c412468b854ec9322f29cfa026d375ec135ef6"
+    "key": "723a5a2920c0d369",
+    "sha256": "559933b0a45d51098a7fda9a9deb47606d6d1974544caa5e12f04a608242b55c"
   },
   "bow/ring/prefab": {
     "key": "82c7f3e490519bd1",
@@ -4028,7 +4028,8 @@
   },
   "bow-light.png": {
     "key": "a9106469db4cda9c",
-    "sha256": "17e61fc1e3a7ec0639672d1b890ba5c4eec410432b27f865704f631233dca1b8"
+    "sha256": "17e61fc1e3a7ec0639672d1b890ba5c4eec410432b27f865704f631233dca1b8",
+    "match": "visual"
   },
   "angela/ball/Mesh": {
     "key": "df4062826df34f1a",
@@ -22408,6 +22409,56 @@
   "luban-field.png": {
     "key": "824e2842902b0ffc",
     "sha256": "3c6874fbb5f21194c3e50f4f018b86a32f06f02463626294552bc73b1c0a414a",
+    "match": "visual"
+  },
+  "bow/afterglow/enemy/LOD4": {
+    "key": "f3b6c6b6c144a38f",
+    "sha256": "cb5d627869c22a00bf83227ce29e58c709e36abb46d629909bf4f84c35757c73"
+  },
+  "bow/zone/Mesh": {
+    "key": "dce603fe4e0235b6",
+    "sha256": "badb7354febca96c0e92b3b85423f4e3260849735a25bfc3b60e41fe7f444caa"
+  },
+  "bow/zone/Material": {
+    "key": "d63ad170c4a2b434",
+    "sha256": "5d404d501a2bdaeda546e25b1b7e4392398555362cf8d29414026228673f8d78"
+  },
+  "bow/zone/Texture2D": {
+    "key": "8f0e9bbc7d4824f6",
+    "sha256": "cd374b1594fd7ab44ab1967059c412468b854ec9322f29cfa026d375ec135ef6"
+  },
+  "bow/zone/prefab": {
+    "key": "82c7f3e490519bd1",
+    "sha256": "1aa10e8349ac31438c22f9a44a8380bad61414373d615f7439cfc243e964b235"
+  },
+  "bow/afterglow/ally/LOD4": {
+    "key": "5cb40cab0e0090ce",
+    "sha256": "ed02f53653d05cf9dab124b418c4d9513d0f440722b67bdbbfddb7a678e72d40"
+  },
+  "bow/afterglow/impact/LOD4": {
+    "key": "186c73cbca80d827",
+    "sha256": "c613959a6939e699384307c50b3e91066200671cc00496bce21d04fafc387efd"
+  },
+  "bow/afterglow/enemy/LOD3": {
+    "key": "5dd152f12fe4d23c",
+    "sha256": "202f606d2a52b012d30b1efc4abe633c8f3081d1021b4567eca2f847a0e84063"
+  },
+  "bow/afterglow/ally/LOD3": {
+    "key": "82c7f3e490519bd1",
+    "sha256": "1aa10e8349ac31438c22f9a44a8380bad61414373d615f7439cfc243e964b235"
+  },
+  "bow/afterglow/impact/LOD3": {
+    "key": "f97966620b5ef0ce",
+    "sha256": "b58772bed40c66cef4a00098bfa3e4c70d2debad4a69324a638327701e8b4dac"
+  },
+  "bow-zone.png": {
+    "key": "eeb8853f3c8ee565",
+    "sha256": "c231d10348b146df3299a534963731bdf86786a5cc9e1fa73ca853a072e71ddb",
+    "match": "visual"
+  },
+  "bow-ring.png": {
+    "key": "5c5bdb550efe67de",
+    "sha256": "ea9e1ceb528ffc7b0a3438692183784d8b1c0613dc2f52d35dfba0f33c0c674a",
     "match": "visual"
   }
 }

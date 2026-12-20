@@ -79,7 +79,7 @@ import {spearCount,spearForms} from './ying.js'
 import {oakTargets} from './consort-yu.js'
 import {chargeReach} from './arthur.js'
 import {castAreas,groundAim as loadGroundAim} from './ground-aim.js'
-import {shape,burst} from './aim.js'
+import {afterglow,shape,burst} from './aim.js'
 import {minimap} from './minimap.js'
 import {edgeAlerts,edgeEnemies} from './enemy-edge.js'
 import {oakPoint} from './oak-bolt.js'
@@ -1723,6 +1723,17 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       if(f.kind==='gold'||f.kind==='number')continue
       if(!inSight(game,f.p,player.team)&&(f.kind==='sector'||!inSight(game,f.end,player.team)))continue
       const a=(t-f.start)/f.duration
+      if(f.solar==='aim'||f.solar==='strike'){
+        // Keep both hit boundaries readable while Canvas streams the meshes.
+        if(!fx.bow){
+          const [x,y]=screen(f.p,0)
+          const tint=f.team!=null&&f.team!==player.team?'#ff5040':'#ffb948'
+          ctx.globalAlpha=f.solar==='aim'?.9:1-a
+          ring(x,y,f.r*s,tint,2)
+          if(f.solar==='aim')ring(x,y,afterglow.inner*s,tint,1.5)
+        }
+        continue
+      }
       const [x,y]=screen(f.p,f.height??1)
       ctx.globalAlpha=1-a
       if(f.kind==='bladeSweep'){

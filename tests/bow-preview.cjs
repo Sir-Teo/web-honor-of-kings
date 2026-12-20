@@ -33,6 +33,9 @@ async function run(){
               const phoenix=model.getObjectByName('Burning Sun Arrow')
               const hand=model.getObjectByName('Bip001 L Hand')
               window.view={flat:!renderer.isWebGLRenderer,t,names:live.map(o=>o.name.slice(10)),slot:skillSlot,
+                zones:model.children.filter(o=>o.visible&&o.name==='yuanxuanze_van_01').length,
+                flash:model.children.some(o=>o.visible&&o.name==='zhu_van_01'),
+                beam:model.children.some(o=>o.visible&&o.name==='houyi_van_01'),
                 launch:phoenix?.visible?phoenix.getWorldPosition(phoenix.position.clone())
                   .distanceTo(hand.getWorldPosition(hand.position.clone())):null}
             }`)
@@ -43,6 +46,16 @@ async function run(){
       await press('.roster button:has-text("Hou Yi")')
       await page.waitForFunction(()=>window.view)
       assert.equal(await page.evaluate(()=>view.flat),flat)
+      await page.evaluate(()=>window.sample=.44)
+      if(touch)await press('.skills button:nth-child(2)')
+      else await page.keyboard.press('e')
+      await page.waitForFunction(()=>view.slot===1&&view.zones===3&&!view.beam&&!view.flash)
+      if(process.env.BOW_CAPTURE)await page.screenshot({path:process.env.BOW_CAPTURE+'aim'+width+'.jpg'})
+      await page.evaluate(()=>window.sample=.72)
+      await page.waitForFunction(()=>view.slot===1&&!view.zones&&view.beam&&view.flash)
+      if(process.env.BOW_CAPTURE)await page.screenshot({path:process.env.BOW_CAPTURE+'beam'+width+'.jpg'})
+      await page.evaluate(()=>window.sample=4)
+      await page.waitForFunction(()=>view.t===4&&!view.zones&&!view.beam&&!view.flash)
       for(const [key,t,layer,count] of [
         ['Space',.695,low?'flare':'star',1],['q',.855,low?'flare':'flash',3],['r',1.165,'wave',1]
       ]){

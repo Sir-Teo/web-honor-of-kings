@@ -68,10 +68,10 @@ export function castBow(g,u,i,{start,v,range,hit,shift}){
     const {width,inner,delay}=afterglow
     g.scout(u,center,width,2)
     g.warn(u,center,width,delay)
-    g.effect('ring',center,center,gold,delay,width).solar='aim'
+    Object.assign(g.effect('ring',center,center,gold,delay,width),{solar:'aim',team:u.team})
     g.later(u,delay,()=>{
       g.cue(center,'169-afterglow')
-      g.effect('ring',center,center,gold,.32,width).solar='strike'
+      Object.assign(g.effect('ring',center,center,gold,.5,width),{solar:'strike',team:u.team})
       for(const e of g.enemies(u,width,center)){
         const scale=dist(e,center)<=inner?1:.5
         if(hit(e,0,0,0,false,(afterglowDamage(rank,bonus))*scale)){

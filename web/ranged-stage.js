@@ -2,6 +2,7 @@ import * as T from './lib/three.module.min.js'
 import {animate} from './models.js'
 import {effectPool} from './effect-pool.js'
 import {bowPools} from './bow-effects.js'
+import {drawAfterglow} from './afterglow.js'
 import {sunRelease} from './hou-yi.js'
 import {sunOrigin,flameOrigins} from './assets/shot-origins.js'
 import {flameRelease} from './angela.js'
@@ -144,13 +145,9 @@ export function rangedStage(body,id,assets,place){
       }
     }else if(slot===1){
       const age=t-.24
-      if(age<0||age>afterglow.delay+.56)return
-      const p=age/afterglow.delay,k=fade(age,afterglow.delay+.56)
-      const ring=place('rings',0,.1,.57,1.53,k,-1.39)
-      ring.scale.z=.96
-      if(p<1)place('rings',0,.12,.57,.76,k,-1.39)
-      const beam=place('beams',0,2.42*(1-Math.min(1,p*p)),.57,1,k,0,t*3)
-      beam.scale.set(9,7,11).multiplyScalar(k)
+      const warn=age<afterglow.delay
+      drawAfterglow(place,assets.layers,0,.57,1.25,warn?'aim':'strike',
+        warn?age:age-afterglow.delay,false,reduced,true)
     }else{
       // Leave the last half second of Spell3 for the phoenix landing.
       const age=t-sunRelease,end=.74

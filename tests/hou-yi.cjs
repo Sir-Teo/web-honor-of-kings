@@ -109,7 +109,7 @@ async function main(){
         await p.mouse.move(792,360)
         await p.keyboard.press('e')
       }
-      await p.waitForFunction(()=>window.hold&&count('zhu_van_01')===2)
+      await p.waitForFunction(()=>window.hold&&count('yuanxuanze_van_01')===3)
       const castPoint=await p.evaluate(()=>game.fx.find(f=>f.solar==='aim').p)
       await snap('zone')
       await p.evaluate(()=>{window.pausePhase='strike';window.hold=false})

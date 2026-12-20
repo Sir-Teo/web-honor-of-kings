@@ -1,5 +1,5 @@
 import {rangedHeight,rangedRise} from './ranged.js'
-import {afterglow} from './aim.js'
+import {drawAfterglow} from './afterglow.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {animate,bodyFactory,motion} from './models.js'
@@ -9,15 +9,19 @@ import {bowImpacts} from './bow-impacts.js'
 
 export async function bowPools(scene,low=false){
   const loader=new T.TextureLoader()
-  const [data,arrowMap,flareMap,lightMap,makeBird,clip,impacts]=await Promise.all([
+  const [data,arrowMap,flareMap,zoneMap,ringMap,lightMap,makeBird,clip,impacts]=await Promise.all([
     fetch('assets/bow.json').then(r=>r.json()),
     loader.loadAsync('assets/bow-arrow.png'),loader.loadAsync('assets/bow-flare.png'),
+    loader.loadAsync('assets/bow-zone.png'),loader.loadAsync('assets/bow-ring.png'),
     loader.loadAsync('assets/bow-light.png'),bodyFactory('phoenix'),motion('phoenix','fly'),
     bowImpacts(scene,low).catch(console.warn)
   ])
   const arrows=effectPool(scene,data.arrow,arrowMap,{color:0xffda64})
   const flares=effectPool(scene,data.flare,flareMap,{blending:T.AdditiveBlending})
-  const rings=effectPool(scene,data.ring,lightMap,{blending:T.AdditiveBlending})
+  // Alpha compositing preserves the enemy red over pale river stones.
+  const zones=effectPool(scene,data.zone,zoneMap)
+  const rings=effectPool(scene,data.ring,ringMap,{blending:T.AdditiveBlending})
+  ringMap.wrapS=T.RepeatWrapping
   const beams=effectPool(scene,data.beam,lightMap,{blending:T.AdditiveBlending})
   lightMap.wrapS=T.RepeatWrapping
   function spawn(){
@@ -30,11 +34,19 @@ export async function bowPools(scene,low=false){
     scene.add(bird)
     return {bird,tips}
   }
-  return {pools:{arrows,flares,rings,beams},...spawn(),clip,spawn,impacts}
+  return {pools:{arrows,flares,zones,rings,beams},layers:low?data.afterglow4:data.afterglow3,...spawn(),clip,spawn,impacts}
 }
 
 export async function bowEffects(scene,game){
-  const {pools:{arrows,flares,rings,beams},bird,clip,tips,spawn,impacts}=await bowPools(scene,game.settings.quality==='eco')
+  const {pools,bird,clip,tips,spawn,impacts,layers}=await bowPools(scene,game.settings.quality==='eco')
+  const {arrows,flares,rings}=pools
+  function place(key,x,y,z,size,alpha,pitch){
+    const mesh=pools[key].take(alpha)
+    mesh.position.set(x,y,z)
+    mesh.scale.setScalar(size)
+    mesh.rotation.x=pitch
+    return mesh
+  }
   const birds=[{bird,tips}]
   // The flare quad starts at its leading edge and extends along local -X.
   function trail(x,y,z,yaw,length,width,slope=0){
@@ -90,28 +102,18 @@ export async function bowEffects(scene,game){
         impacts?.draw(f,age,reduced)
         continue
       }
-      const a=age/f.duration
       const {x,y}=f.p
-      function circle(radius,height){
-        const ring=rings.take()
-        ring.rotation.x=-Math.PI/2
-        ring.position.set(x,.08,y)
-        ring.scale.set(radius/.816,radius/.816,height/.227)
-      }
-      if(f.solar==='aim'){
-        circle(f.r,.45)
-        circle(afterglow.inner,.28+.5*a)
-      }else circle(f.r*(.38+.62*a),2.2*(1-a))
-      if(f.solar==='sun')continue
-      const beam=beams.take()
-      const fade=f.solar==='aim'?a*a:1-a
-      beam.position.set(x,f.solar==='aim'?10*(1-a*a):0,y)
-      beam.scale.set(36*fade,32*fade,54*fade)
-      beam.rotation.y=game.time*3
+      if(f.solar==='sun'){
+        const a=age/f.duration
+        const rim=place('rings',x,.08,y,f.r*(.38+.62*a)/.816,1-a,-Math.PI/2)
+        rim.material.color.set(0xffb948)
+        rim.scale.z=2.2*(1-a)/.227
+      }else drawAfterglow(place,layers,x,y,f.r,f.solar,age,f.team!=null&&f.team!==team,reduced)
     }
     impacts?.finish()
     rings.finish()
-    beams.finish()
+    pools.zones.finish()
+    pools.beams.finish()
     arrows.finish()
     flares.finish()
   }

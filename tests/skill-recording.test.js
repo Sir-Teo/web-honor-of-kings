@@ -279,3 +279,26 @@ test('rewinding across a canceled barrage restores the lane and the right muzzle
     assert.equal(game.fx.some(f=>f.strafe),t!==g.time)
   }
 })
+
+test('rewinding Afterglow restores the caster team for both the warning and the impact',()=>{
+  for(const team of [0,1]){
+    const g=recording(team?174:169),u=g.heroes[team*5]
+    assert.equal(u.hero.id,169)
+    Object.assign(u,{ranks:[1,1,1],mana:500})
+    assert.ok(g.cast(u,1,{x:team?-1:1,y:0,distance:3}))
+    captureFrame(g)
+    for(let i=0;i<31;i++)advance(g)
+    const {game,seek}=fieldPlayback(g,structuredClone(finishRecording(g).field))
+    for(const [time,phase] of [[31,null],[30.7,'strike'],[30.2,'aim'],[30.5,'strike']]){
+      seek(time,0)
+      const zones=game.fx.filter(f=>f.solar)
+      assert.equal(zones.length,phase?1:0)
+      if(!phase)continue
+      const [fx]=zones
+      assert.equal(fx.team,team)
+      assert.equal(fx.solar,phase)
+      assert.equal(fx.p.x,team?49:52)
+      assert.equal(fx.r,4)
+    }
+  }
+})
