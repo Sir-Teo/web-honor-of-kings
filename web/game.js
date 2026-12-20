@@ -15,6 +15,7 @@ import {controlLock} from './control.js'
 import {motionBlocksSkill,advanceSkill} from './skill-buffer.js'
 import {acoustics,contact,skillContact} from './impact-audio.js'
 import {recordLoss} from './health-loss.js'
+import {recordHurt} from './hurt.js'
 import {secureObjective,reserveSmite,stealSpeed,escapeFlash,rescueTeam,combatSpell,purifyBot} from './bot-common.js'
 import {kite,primedAttack,rotation,inPosition,jungleThreat,openingGank,trackGank,observeMovement,leadAim,evadeSpell,evadeProjectile} from './bot-combat.js'
 import {breakStealth,traceTick,tempestBonus,damageTaken,gearHit} from './item-effects.js'
@@ -672,6 +673,7 @@ export class Match{
     if(u.hero&&buildings(v))u.structureDamage+=dealt
     if(v.hero&&u.hero)v.taken+=dealt
     v.hp=Math.max(0,v.hp-damage)
+    if(dealt>0&&v.hp)recordHurt(v,t)
     // Keep flinches visual. A rapid multi-hit should finish one reaction.
     if(dealt>0&&v.hp&&(v.skin||v.buff)&&!(v.stun>t)&&!(v.recoilAt+.38>t)){
       v.recoilAt=t

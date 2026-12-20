@@ -50,6 +50,33 @@ export function project(mesh,origin,screen,view,heights,world=mesh.matrixWorld){
   }
 }
 
+// Only hit frames need the animated normals. Use the palette already updated
+// by project(), without applying bone translation to a direction.
+const edgeBuffers=new WeakMap()
+export function hurtWeights(mesh,power){
+  const g=mesh.geometry
+  if(!g.attributes.normal)g.computeVertexNormals()
+  const {normal,skinWeight,skinIndex}=g.attributes
+  const palette=mesh.skeleton?.boneMatrices||mesh.matrixWorld.elements
+  let edges=edgeBuffers.get(mesh)
+  if(!edges)edgeBuffers.set(mesh,edges=new Float32Array(normal.count))
+  for(let i=0;i<normal.count;i++){
+    const x=normal.getX(i),y=normal.getY(i),z=normal.getZ(i)
+    let a=0,b=0,c=0
+    for(let j=0;j<(skinWeight?4:1);j++){
+      const w=skinWeight?skinWeight.array[4*i+j]:1
+      if(!w)continue
+      const m=skinIndex?skinIndex.array[4*i+j]*16:0
+      a+=w*(palette[m]*x+palette[m+4]*y+palette[m+8]*z)
+      b+=w*(palette[m+1]*x+palette[m+5]*y+palette[m+9]*z)
+      c+=w*(palette[m+2]*x+palette[m+6]*y+palette[m+10]*z)
+    }
+    const facing=(groundAspect*b+tilt*c)/Math.sqrt(Math.max(.000001,a*a+b*b+c*c))
+    edges[i]=(1-Math.min(1,Math.max(0,facing)))**(2*(power+.001))
+  }
+  return edges
+}
+
 // Orthographic projection keeps UVs and depth linear across each triangle.
 // Both sides are visible, as on the WebGL battle materials.
 export function raster(mesh,points,frame,depth,stride,heights){
@@ -71,6 +98,8 @@ export function raster(mesh,points,frame,depth,stride,heights){
   if(wind)material.alphaMap.updateMatrix()
   const cutout=wind&&material.alphaMap.matrix.elements
   const pixels=frame.image.data
+  const hurt=frame.hurt&&!mesh.clipGround&&frame.hurt
+  const edges=hurt&&hurtWeights(mesh,hurt[3])
   const {scale,left,top,width,height}=frame
   const first=geometry.drawRange.start,end=Math.min(first+geometry.drawRange.count,indices.length)
   for(let n=first;n+2<end;n+=3){
@@ -117,6 +146,13 @@ export function raster(mesh,points,frame,depth,stride,heights){
         const src=map?4*(Math.min(h-1,Math.max(0,Math.floor(ty*h)))*w+Math.min(w-1,Math.max(0,Math.floor(tx*w)))):0
         const d=dst*4
         let R=(map?rgba[src]:255)*red,G=(map?rgba[src+1]:255)*green,B=(map?rgba[src+2]:255)*blue
+        if(edges){
+          const e=(r*edges[i]+u*edges[j]+v*edges[k])*255*255
+          // Canvas stores display RGB. Approximate linear addition with gamma 2.
+          R=Math.sqrt(R*R+e*hurt[0]*hurt[0])
+          G=Math.sqrt(G*G+e*hurt[1]*hurt[1])
+          B=Math.sqrt(B*B+e*hurt[2]*hurt[2])
+        }
         if(fx){
           let alpha=(preview?material.opacity:1)*(map?rgba[src+3]/255:1)
           if(map&&material.alphaMap===map)alpha*=rgba[src+1]/255

@@ -35,7 +35,7 @@ export function canvasActors(quality){
     const scale=Math.min(low?18:30,(size-2)/Math.max(right-left,bottom-top))
     const width=Math.min(size,Math.ceil((right-left)*scale)+2)
     const height=Math.min(size,Math.ceil((bottom-top)*scale)+2)
-    Object.assign(frame,{width,height,left:left-1/scale,top:top-1/scale,scale})
+    Object.assign(frame,{width,height,left:left-1/scale,top:top-1/scale,scale,hurt:body.hurt})
     depth.fill(-Infinity,0,size*height)
     frame.image.data.fill(0,0,4*size*height)
     // Blend loose fabric over the solid body, testing against its depth.
@@ -54,10 +54,11 @@ export function canvasActors(quality){
       f={canvas,context,image:context.createImageData(size,size),next:-1}
       frames.set(body,f)
     }
-    if(t>=f.next||f.last!==body.last||f.form!==body.activeForm||f.structure!==structure){
+    // Invalidate static towers as well as moving poses on both edges of a hit.
+    if(t>=f.next||!!body.hurt!==!!f.hurt||f.last!==body.last||f.form!==body.activeForm||f.structure!==structure){
       f.ready=pose(body,f)
       f.structure=structure
-      f.next=structure?Infinity:t+1/(low?15:30)
+      f.next=body.hurt?t+1/30:structure?Infinity:t+1/(low?15:30)
       f.last=body.last
       f.form=body.activeForm
     }

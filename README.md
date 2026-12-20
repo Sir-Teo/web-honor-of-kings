@@ -506,6 +506,10 @@ Release a ready skill during a short dash, stun or silence and its button reads 
 
 The [S20 control change](https://www.taptap.cn/moment/30012035009875114) describes discarding a pending skill during hard control longer than half a second. This browser uses a single 0.5-second window for remaining control and the end of movement skills. It leaves immediate combos and control breaks available. This timing is an adaptation. Run `node --test tests/skill-buffer.test.js` and `node tests/skill-buffer.cjs` to check combos, aim, cancellation, resource costs and input layouts.
 
+When a hit costs health, heroes flash white at the edges and then red. The browser samples the APK’s four `RGBCurve_Hurt_Hero` channels over 100 ms. Minions and jungle units use `RGBCurve_Hurt`, and towers and crystals use `RGBCurve_Hurt_Organ`. The hero shaders use the fourth channel to sharpen the edge and square the tinted vertex color before interpolation. The browser applies that response across units, estimates the unit assignments, and approximates linear color addition on Canvas. Hits absorbed by shields and fatal blows skip the flash. The browser spaces flashes on each unit by at least 380 ms, matching its recoil limit. Reduced motion disables them.
+
+Run `node tests/hurt.cjs` to compare pixels with and without a hit across all 21 heroes in WebGL and Canvas on Standard and Eco. The check also verifies that the original pose colors return after the flash.
+
 The health bars use three seven-frame Blood_kongzhi clips from the APK for incoming status badges. Reduced motion shows the settled badge immediately. Stunned minions and jungle monsters show a smaller icon with a duration bar. The browser adapts the icon crop and label timing. Run `node tests/control.cjs` to check overlapping effects, touch aiming and keyboard release.
 
 ### Touch layout

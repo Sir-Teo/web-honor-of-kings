@@ -65,6 +65,7 @@ import {splitFan,vortexBlade} from './fan.js'
 import {splitArrow} from './archer.js'
 import {repairRate,repairing,nextShotLabel,incomingDefense,defenseLight,defenseWarning} from './structures.js'
 import {lightBody,shadowStage} from './lighting.js'
+import {bindHurt,updateHurt} from './hurt.js'
 import {landing} from './lu-bu.js'
 import {waveTypes,laneClips,laneAction,laneStride} from './waves.js'
 import {flashEffects} from './flash-effects.js'
@@ -215,7 +216,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       if(!body){
         body=make()
         if(id.startsWith('archer'))body.arrow=splitArrow(body)
-        if(renderer)lightBody(body,quality)
+        if(renderer){
+          lightBody(body,quality)
+          bindHurt(body)
+        }
       }
       // Run includes the cannon carriage position absent from Idle.
       // Clear every defeat channel before recycling a pooled skeleton.
@@ -295,7 +299,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
       scene.add(body.double)
     }
-    if(renderer)lightBody(body,quality)
+    if(renderer){
+      lightBody(body,quality)
+      bindHurt(body)
+    }
     if(disposed)return
     models.set(u,body);scene.add(body)
     if(lineup&&u.hero)lineup.show(heroProgress(u,100),body,id)
@@ -663,6 +670,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       if(u.boss&&!u.hp)m.visible=false
       if(u.kind!=='minion'||u.hp&&visible(u))continue
       releaseSurface(m)
+      updateHurt(m,u,t,true)
       // Only retain an already visible body. The simulation removes the
       // defeated unit immediately, independently of the renderer pool.
       if(!u.hp&&m.visible&&u.defeat?.visible&&visible(u)){
@@ -694,6 +702,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         m.visible=visible(point)&&(born||leaving?inSight(game,point,player.team):
           u.hp?!hidden.has(u):!!u.defeat?.visible)
         if(!m.visible)continue
+        updateHurt(m,u,t,reduced.matches)
         if(m.darkParts)for(const part of m.darkParts)part.visible=!!u.dark
         const pose=monsterPose(u,t,m.clips,born)
         if(!pose){m.visible=false;continue}
@@ -717,6 +726,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       if(!m){
         if(!visible(u))continue
         m=u.skin?pools[u.skin].acquire():props[u.kind+u.team].clone()
+        if(renderer&&!u.skin)bindHurt(m,true)
         if(!u.skin)m.castShadow=!!lighting
         if(u.vanguard){
           const scale=u.shadowVanguard?1.4:1
@@ -727,6 +737,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
       m.visible=visible(u)
       if(!m.visible)continue
+      updateHurt(m,u,t,reduced.matches||(!u.skin&&!u.hero&&!inSight(game,u,player.team)))
       const ground=displayPoint(u)
       m.position.set(ground.x,u.flight?1.2:fieldLift,ground.y)
       if(!u.nimbus&&!u.leap)m.position.y+=elevation(u,t)
