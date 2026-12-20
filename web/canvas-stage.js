@@ -14,7 +14,7 @@ export function canvasStage(quality,shadows=false){
   const low=quality==='eco'
   if(!low)frame.outlines=[]
   let shadow=!low&&shadows&&canvasShadow()
-  let depth,request,heights
+  let depth,request,heights,lightContext
   function setSize(w,h){
     if(!(w>0&&h>0))return
     const scale=Math.min(low?1:2,Math.sqrt((low?170000:480000)/(w*h)))
@@ -89,8 +89,15 @@ export function canvasStage(quality,shadows=false){
         if(bounds.right<0)return
         const {left,top,right,bottom}=bounds
         const w=right-left+1,h=bottom-top+1
-        context.putImageData(frame.image,0,0,left,top,w,h)
-        composite(domElement,additive,left,top,w,h)
+        // WebKit can defer the source-over copy until after the next
+        // putImageData. Never let an opaque black additive mask overwrite
+        // the source for a normal pass that has yet to reach the terrain.
+        if(additive&&!lightContext)lightContext=document.createElement('canvas').getContext('2d')
+        const target=additive?lightContext:context
+        if(target.canvas.width!==frame.width)target.canvas.width=frame.width
+        if(target.canvas.height!==frame.height)target.canvas.height=frame.height
+        target.putImageData(frame.image,0,0,left,top,w,h)
+        composite(target.canvas,additive,left,top,w,h)
         // Clear only the previous layer. Preserve depth for the next one.
         const pixels=frame.image.data,stride=frame.width*4
         for(let y=top;y<=bottom;y++)pixels.fill(0,y*stride+left*4,y*stride+(right+1)*4)
@@ -131,6 +138,8 @@ export function canvasStage(quality,shadows=false){
     billboard.geometry.dispose()
     billboard.material=null
     shadow=heights=depth=frame.image=null
+    if(lightContext)lightContext.canvas.width=lightContext.canvas.height=0
+    lightContext=null
     domElement.width=domElement.height=0
   }
   const renderCard=(scene,camera,ctx)=>render(scene,camera,null,false,ctx)

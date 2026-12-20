@@ -24,7 +24,7 @@ async function run(){
       await page.route('**/field.js',async route=>{
         const response=await route.fetch()
         const body=(await response.text()).replace('    if(opening)opening.update(reduced.matches,ending)',
-          '    opening.update(reduced.matches,ending);window.layer=opening.group;window.flat=!renderer;window.motion=reduced.matches;window.frame=game.time')
+          '    opening.update(reduced.matches,ending);window.layer=opening.group;window.flat=!renderer;window.motion=reduced.matches;window.frame=game.time;window.project=screen')
         await route.fulfill({response,body})
       })
       await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
@@ -49,6 +49,22 @@ async function run(){
       assert.ok(a.some(([name])=>name==='Opening '+role))
       assert.equal(a.filter(([name])=>name===(role==='clash'?'Signal_JianTou02':'fangpian_van_01')).length,role==='clash'?4:8)
       const mode=canvas?'canvas':'gl'
+      if(canvas){
+        // Read a real screenshot. Reading the game canvas directly can
+        // force WebKit to flush pending copies, hiding a blend regression.
+        const pixels=await page.screenshot()
+        const peak=await page.evaluate(async data=>{
+          const image=new Image()
+          image.src='data:image/png;base64,'+data
+          await image.decode()
+          const pos=layer.children[1].position
+          const [x,y]=project({x:pos.x,y:pos.z},pos.y)
+          const ctx=document.createElement('canvas').getContext('2d')
+          ctx.drawImage(image,x-5,y-5,10,10,0,0,10,10)
+          return Math.max(...ctx.getImageData(0,0,10,10).data.filter((_,i)=>i%4===0))
+        },pixels.toString('base64'))
+        assert.ok(peak>135,role+' emblem disappeared under its ring, peak red '+peak)
+      }
       if(process.env.CAPTURE)await page.screenshot({path:(process.env.BOW_CAPTURE||'.work/lane-')+width+'-'+role+'-'+mode+'.jpg'})
       const step=async t=>{
         await page.evaluate(t=>game.time=t,t)
