@@ -4,6 +4,7 @@ from zlib import crc32
 from area_spells import animation
 from effect_mesh import effect_mesh
 from level_up import particle_layer
+from halberd_attacks import export_attacks
 from export import Image, MeshHandler, UnityPy, json, out, rig, source, sources, texture2ddecoder
 
 
@@ -143,4 +144,5 @@ def export_lu_bu():
             parts[name]=effect_mesh('lu-bu/'+name,prefab,mesh,material,tex)
     parts['trails']=slash_trails(parts['swing'])
     parts['souls']=soul_shield()
+    parts['attacks']=export_attacks(parts['swing'],effect_parts)
     (out/'lu-bu.json').write_text(json.dumps(parts,separators=(',',':'),allow_nan=False)+'\n')
