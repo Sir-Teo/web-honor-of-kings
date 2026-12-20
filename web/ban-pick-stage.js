@@ -2,6 +2,7 @@ import * as T from './lib/three.module.min.js'
 import {animate,loadActor,motion} from './models.js'
 import {lightBody,shadowStage} from './lighting.js'
 import {portraitYaw} from './lineup.js'
+import {art,cardArt} from './heroes.js'
 import {canvasStage} from './canvas-stage.js'
 
 // Frame the active skin from its posed vertices. Ignore alternate forms,
@@ -30,7 +31,9 @@ export function banPickStage(stage,settings){
   }
   const shadow=renderer.isWebGLRenderer&&settings.shadows?shadowStage(scene,renderer,quality,true):null
   const canvas=renderer.domElement
-  stage.append(canvas)
+  const portrait=new Image()
+  portrait.alt=''
+  stage.append(portrait,canvas)
   let dirty=true
   function resize(){
     const w=stage.clientWidth,h=stage.clientHeight
@@ -65,6 +68,9 @@ export function banPickStage(stage,settings){
     stage.dataset.hero=hero.id
     stage.setAttribute('aria-label',hero.name+' · Drag or use left and right arrows to rotate')
     stage.setAttribute('aria-busy','true')
+    portrait.src=cardArt(hero)||art(hero)
+    portrait.hidden=false
+    canvas.hidden=true
     release()
     drag=null
     try{
@@ -76,21 +82,28 @@ export function banPickStage(stage,settings){
       box=idleBounds(body,idle)
       scene.add(body)
       resize()
-      stage.setAttribute('aria-busy','false')
+      frame(performance.now())
     }catch(error){
       if(token!==version)return
+      release()
       stage.setAttribute('aria-busy','false')
-      stage.hidden=true
+      stage.setAttribute('aria-label',hero.name)
       console.warn(error)
     }
   }
-  renderer.setAnimationLoop(now=>{
+  function frame(now){
     if(!body||!box||reduced.matches&&!dirty)return
     animate(body,idle,reduced.matches?0:now/1000)
     body.rotation.y=turn
     renderer.render(scene,camera)
+    if(canvas.hidden){
+      canvas.hidden=false
+      portrait.hidden=true
+      stage.setAttribute('aria-busy','false')
+    }
     dirty=false
-  })
+  }
+  renderer.setAnimationLoop(frame)
   stage.onpointerdown=e=>{
     if(!body||drag||e.button!==0)return
     stage.setPointerCapture(e.pointerId)

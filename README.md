@@ -141,6 +141,8 @@ The [draft guide](https://crypto-monsters.jp/otom-lingbao/en/guide/draft-mode/) 
 
 After the bans, the draft shows the enemy’s three choices above the three allied bans. Tap the portraits or press Enter to continue. **Skip to pick** also advances the bot turns. Your pick clock starts after the reveal. Reduced motion goes straight to the grid, with the six bans still visible above the team slots.
 
+During final preparations, the hero portrait stays visible until the first animated pose has rendered. If the model fails to load, the portrait stays in place and you can still trade. Run `node tests/ban-preview.cjs` for delayed loads, missing models and trade recovery in Canvas and WebGL.
+
 The browser uses 15 draft sprites and seven animation clips from the supplied APK. The extractor checks the animation components on Form_HeroSelectBanPick, PanelCenter, Timer and Tips. The team panels and headings follow 60 fps curves. The 30 fps ban display uses the three-portrait layout of pnl_BanHeroDisplay, including its lock icons and title lines. The browser adds hero names and a one-second hold between the two clips. The side animations move inside stationary tap targets on wide screens. Run `node tests/ban-display.cjs` to check the reveal and clock handoff. The atlas texture match is provisional. Run `node --test tests/ban-pick.test.js` for lineups. With the server running, use `node tests/ban-pick.cjs`, `node tests/ban-pick-clock.cjs`, `node tests/ban-pick-find.cjs` and `node tests/ban-pick-layout.cjs` for battle entry, timers, search, touch, keyboard and resizing.
 
 ### Lane Pre-pick and team setup
