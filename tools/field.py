@@ -93,7 +93,23 @@ def export_battle_hud():
     assert all(k in buff_form for k in (b'BuffDesc',b'CountdownText',b'OverlyingNumTxt'))
     form=source('battle/signal-form','148ebd4a86362259')
     verify_battle_controls(form)
+    shop='a9f107c3dbd457ed'
+    verify_shop(source('battle/shop',shop))
     for key,entries in [
+        (shop,[
+            ('gear-slot','Img_ZhuangBeiKuang',56,56),
+            ('gear-select','Global_Img_Select',72,72),
+            ('gear-owned','BattleEquip_owned',20,20),
+            ('gear-order','BattleEquip_Icon_PreBuy_new',37,37),
+            ('gear-active','BattleEquip_Icon_ZhuDong',27,20),
+            ('gear-tab','Global_Frame_SelectBg3',126,91),
+            ('gear-pattern','BattleEquip_Img_HuaWen1',114,33),
+            ('gear-background','Global_Bg_Diban2',10,10),
+            ('gear-frame','Global_Bg_Frame1',10,10),
+            ('gear-blue','Global_Btn_Lv2Blue',119,48),
+            ('gear-gold','Global_Btn_Lv2Yellow',119,48),
+            ('gear-flip','Btn_Shezhi',33,33),
+        ]),
         ('003e650652f6a7f1',[
             ('buff-negative','BuffFrameNegative',32,32),
             ('buff-bg','Bg_buffBg',16,16),
@@ -174,7 +190,7 @@ def export_battle_hud():
     ]:
         prefab=(root/key).read_bytes()
         for file,suffix,width,height in entries:
-            name=suffix if suffix.startswith(('kn_','Global_','Signal_')) else 'Battle_'+suffix
+            name=suffix if suffix.startswith(('kn_','Global_','Signal_','BattleEquip_')) else 'Battle_'+suffix
             assert (name+'.png').encode() in prefab
             # Sprite names swap the second and third characters of each group of five.
             encoded=list(name)
@@ -187,12 +203,47 @@ def export_battle_hud():
             rect=(x,1024-y-h,x+w,1024-y)
             image.crop(rect).save(out/(file+'.png'))
             sources[file+'.png']=dict(atlas=atlas,rect=rect)
+            if key==shop:
+                border=struct.unpack_from('<4f',sprites,offset+24)
+                sources[file+'.png'].update(sprite=name,form='battle/shop',border=list(map(int,border)))
             if file.startswith(('ping-','shop-')) or name.startswith('Signal_'):
                 sources[file+'.png'].update(sprite=name,form='battle/signal-form')
             if file.startswith('shop-'):
                 border=struct.unpack_from('<4f',sprites,offset+24)
                 assert len(set(border))==1
                 sources[file+'.png']['border']=int(border[0])
+
+def verify_shop(data):
+    from motion import decode
+    objects=list(UnityPy.load(data).objects)
+    names={o.path_id:o.read(check_read=False).m_Name for o in objects if o.type.name=='GameObject'}
+    assert 'Form_Battle_Equip' in names.values()
+    rects={o.path_id:o.read() for o in objects if o.type.name=='RectTransform'}
+    main,=[i for i,r in rects.items() if names[r.m_GameObject.path_id]=='Panel_Main']
+    def size(r):
+        return round(r.m_SizeDelta.x),round(r.m_SizeDelta.y)
+    panels={names[r.m_GameObject.path_id]:r for r in rects.values() if r.m_Father.path_id==main}
+    assert size(rects[main])==(1280,650)
+    assert size(panels['Panel_EquipTab'])==(140,575)
+    assert size(panels['Panel_InfoRoot'])==(270,650)
+    assert size(panels['Panel_EquipTree'])==(870,549)
+    bag=panels['Panel_EquipBag']
+    slots=[names[rects[c.path_id].m_GameObject.path_id] for c in bag.m_Children]
+    assert size(bag)==(722,114) and all('equipItem'+str(i) in slots for i in range(6))
+    for side,key,offset in [('Left','30f191ade273207e',-65),('Right','75fee9db87d6c284',64)]:
+        raw=source('battle/shop-'+side.lower(),key)
+        clip,=[o for o in UnityPy.load(raw).objects if o.type.name=='AnimationClip']
+        assert clip.path_id.to_bytes(8,'little',signed=True) in data
+        assert ('Equip_'+side).encode() in clip.get_raw_data()[:32]
+        motion=decode(raw[clip.byte_start-144:],{},ui=True)
+        column=0
+        for path,kind in motion['tracks']:
+            if path==('Panel_EquipTree','m_AnchoredPosition.x'):
+                assert all(row[column]==offset for row in motion['rows'])
+                break
+            column+=dict(scalar=1,quaternion=4).get(kind,3)
+        else:
+            raise ValueError('Missing equipment tree position')
 
 def verify_battle_controls(data):
     # The form includes other icons (including CheTui). Follow the child
