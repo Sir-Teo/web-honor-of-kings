@@ -1,6 +1,7 @@
 import {fieldPlayback} from './field-playback.js'
 import {field} from './field.js'
 import {settings} from './lobby.js'
+import {replayAudio} from './replay-audio.js'
 
 export async function replayStage(root,report,track,progress,unavailable){
   const {game,seek}=fieldPlayback(report,track,settings)
@@ -8,7 +9,37 @@ export async function replayStage(root,report,track,progress,unavailable){
     <canvas hidden data-layer="mini" width="240" height="240"></canvas>
     <canvas hidden data-layer="aimInset" width="350" height="210"></canvas>`
   const view=await field(root,game,progress)
-  let width,height,pending,time=0,selected=0
+  let width,height,pending,time=0,selected=0,muted=false,rate=1,playing=false
+  const audio=track.sounds?.length?replayAudio(track.sounds,settings):null
+  const button=audio&&document.createElement('button')
+  if(button){
+    button.className='trackAudio'
+    button.setAttribute('aria-keyshortcuts','M')
+    button.setAttribute('aria-label','Replay audio')
+    button.innerHTML='<img src="assets/settings-volume.png" alt=""><span></span>'
+    button.onclick=()=>{
+      muted=!muted
+      listen(rate,playing)
+      button.focus({preventScroll:true})
+    }
+    root.append(button)
+  }
+  function listen(speed,running){
+    if(!audio)return
+    const enabled=settings.sound&&speed<=2
+    const audible=enabled&&!muted
+    if(rate!==speed||button.getAttribute('aria-pressed')!==String(audible)){
+      button.disabled=!enabled
+      button.setAttribute('aria-pressed',String(audible))
+      button.lastElementChild.textContent=audible?'On':'Off'
+      button.title=!settings.sound?'Game audio disabled in Settings':speed>2?'Audio available at 2× or slower':
+        audible?'Mute replay (M)':'Enable replay audio (M)'
+    }
+    rate=speed
+    playing=running
+    if(!audible||!playing)audio.stop()
+    else audio.update(time,speed,game.input.spectator,game.audioView)
+  }
   function draw(t,index){
     time=t;selected=index
     if(!root.isConnected||!root.clientWidth||!root.clientHeight)return
@@ -38,7 +69,8 @@ export async function replayStage(root,report,track,progress,unavailable){
   game.onReplayAsset=refresh
   const observer=new ResizeObserver(refresh)
   observer.observe(root)
-  return {draw,dispose(){
+  return {draw,listen,dispose(){
+    audio?.stop()
     observer.disconnect()
     game.onReplayAsset=null
     cancelAnimationFrame(pending)

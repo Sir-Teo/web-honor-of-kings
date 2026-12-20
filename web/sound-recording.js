@@ -23,11 +23,17 @@ export function soundRecorder(g){
     if(key.startsWith('announcer-')){
       if(announcement)announcement.until=Math.min(announcement.until,g.time)
       announcement=item
+      // A seek past the warning must not resume an interrupted line.
+      for(const u of g.heroes)if(u.team===g.player.team){
+        const last=speakers.get(u.hero.id)
+        if(last)last.item.until=Math.min(last.item.until,g.time)
+      }
     }
     sounds.push(item)
     return item
   }
   function voice(u,event){
+    if(u.team===g.player.team&&announcement?.until>g.time)return
     const id=u.hero.id,line=lineFor(id,event),last=speakers.get(id)
     if(!line){
       if(last&&event==='death')last.item.until=Math.min(g.time,last.item.until)

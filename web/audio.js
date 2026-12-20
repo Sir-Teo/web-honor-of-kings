@@ -69,12 +69,19 @@ export function primeSound(key){
 }
 export async function sound(key,volume=.35,signal,offset=0,sync=false,pan=0){
   if(!enabled||!context||document.hidden)return
-  const group=channel(key)
-  if(!levels[group])return
+  if(!levels[channel(key)])return
   const now=performance.now()
   if(now-(last.get(key)??-Infinity)<120)return
   last.set(key,now)
-  key=sample(key)
+  return playClip(sample(key),volume,signal,offset,sync,pan)
+}
+
+// Replays already resolved the recording and throttle on their own clock.
+// Share the live context, decoded buffers, channel gains and voice limit.
+export async function playClip(key,volume,signal,offset,sync,pan,rate=1){
+  const group=channel(key)
+  if(!enabled||!context||!levels[group]||signal?.aborted||document.hidden)return
+  const now=performance.now()
   const token=epoch
   try{
     const buffer=await decoded(key)
@@ -85,12 +92,13 @@ export async function sound(key,volume=.35,signal,offset=0,sync=false,pan=0){
       })
     }
     if(!levels[group]||signal?.aborted||token!==epoch||document.hidden||context.state!=='running')return
-    // A late crystal download should still match the camera's frame.
-    if(sync)offset+=(performance.now()-now)/1000
+    // A late download should still match the camera's frame.
+    if(sync)offset+=rate*(performance.now()-now)/1000
     if(offset>=buffer.duration)return
     const node=context.createBufferSource(),gain=context.createGain()
     gain.gain.value=volume*levels[group]
     node.buffer=buffer
+    if(rate!==1)node.playbackRate.value=rate
     const stereo=pan&&context.createStereoPanner?context.createStereoPanner():null
     node.connect(gain)
     if(stereo){

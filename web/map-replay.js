@@ -151,6 +151,7 @@ export async function showMapReplay(report,g,clock){
       toggle.disabled=false
     }
     const show=stage.hidden
+    if(!show)field.listen(Number(speed.value),false)
     root.classList.toggle('fieldView',show)
     stage.hidden=!show
     canvas.hidden=show
@@ -168,7 +169,10 @@ export async function showMapReplay(report,g,clock){
     let actors
     if(stage.hidden)draw(frame,time,selected)
     else{
-      try{actors=field.draw(time,selected)}
+      try{
+        actors=field.draw(time,selected)
+        if(actors)field.listen(Number(speed.value),playing)
+      }
       catch(error){unavailable(error)}
     }
     slider.value=time
@@ -201,7 +205,7 @@ export async function showMapReplay(report,g,clock){
       if(time>=g.time)time=0
       last=performance.now()
       request=requestAnimationFrame(advance)
-    }
+    }else field?.listen(Number(speed.value),false)
   }
   function advance(now){
     if(!root.isConnected||!dialog.open||document.hidden||document.querySelector('.mvpView[open]'))return setPlaying(false)
@@ -213,11 +217,12 @@ export async function showMapReplay(report,g,clock){
   }
   function seek(t){
     time=Math.max(0,Math.min(g.time,t))
+    setPlaying(false)
     jump.value=''
     render()
-    setPlaying(false)
   }
   play.onclick=()=>setPlaying(!playing)
+  speed.onchange=()=>{if(!stage.hidden)field.listen(Number(speed.value),playing)}
   slider.oninput=()=>seek(+slider.value)
   jump.onchange=()=>{
     if(jump.value==='')return
@@ -242,7 +247,10 @@ export async function showMapReplay(report,g,clock){
   }
   root.onkeydown=e=>{
     if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('select'))return
-    if(e.key.toLowerCase()==='f'&&toggle){
+    if(e.key.toLowerCase()==='m'&&!stage.hidden){
+      e.preventDefault()
+      if(!e.repeat)stage.querySelector('.trackAudio')?.click()
+    }else if(e.key.toLowerCase()==='f'&&toggle){
       e.preventDefault()
       if(!e.repeat)toggle.click()
     }else if(e.key===' '){
