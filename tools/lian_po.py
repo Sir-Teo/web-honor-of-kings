@@ -51,7 +51,7 @@ def ram_motion():
     heights=[row[col+1] for row in clip['rows']]
     dips=[i for i in range(1,len(heights)-1) if heights[i-1]>heights[i]<heights[i+1]]
     assert dips[:4]==[7,18,27,40]
-    layers.update(plant=dips[2],brace=dips[3],rate=clip['rate'])
+    layers.update(plant=dips[2],brace=dips[3],tail=len(heights)-1-dips[3],rate=clip['rate'])
     (out/'ram-motion.js').write_text('export const ramMotion='+json.dumps(layers,separators=(',',':'))+'\n')
 
 def export_lian_po():

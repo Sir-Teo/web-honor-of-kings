@@ -8,10 +8,11 @@ import {warningLayers} from './wuyan-warning.js'
 import {shockAndAwe} from './wuyan.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
-import {slamPools} from './lian-po-effects.js'
+import {slamPools,ramLayers} from './lian-po-effects.js'
+import {ramMotion} from './assets/ram-motion.js'
 import {spearPools} from './spear-effects.js'
 import {burstAngle} from './aim.js'
-import {contacts} from './lian-po.js'
+import {contacts,ramDuration,ramRecovery} from './lian-po.js'
 import {formationInterval,formationPulses} from './garuda.js'
 
 // The viewer uses the same recast windows as the battle simulation.
@@ -91,10 +92,23 @@ export function weaponFraming(id,slot,t,aspect,remaining){
 
 function slam(place,slot,t){
   if(slot===0){
-    if(t>.72)return
-    const k=fade(t,.72)
-    place('ram',0,.93,.85,1,k,0).scale.set(1.04,.93,.55)
-    place('trail',0,.08,0,1,k,-1.33,Math.PI/2).scale.set(29,19,1)
+    // The viewer plays the uncompressed clip. Keep the particle phase
+    // aligned with the same foot plant and brace as the battle.
+    const {plant,brace,rate}=ramMotion,frame=t*rate
+    const age=frame<plant?frame/plant*ramDuration:frame<brace?
+      ramDuration+(frame-plant)/(brace-plant)*(ramRecovery-ramDuration):
+      ramRecovery+(frame-brace)/rate
+    ramLayers(age,(key,size,opacity)=>{
+      if(key==='glow')return place(key,0,.94,.1,size*.47,opacity,0)
+      if(key==='ram'){
+        const mesh=place(key,0,.93,.85,1,opacity,0)
+        mesh.scale.set(size*.45,size*.41,.55)
+        return mesh
+      }
+      const trail=place(key,0,.08,0,1,opacity,-1.33,Math.PI/2)
+      trail.scale.set(29,19,1)
+      return trail
+    })
     return
   }
   if(slot===1&&t<1){

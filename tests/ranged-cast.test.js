@@ -25,25 +25,28 @@ function cast(id,i,aim={x:1,y:0},speed=0){
   return {g,u,clip,pose}
 }
 
-test('all 35 recoverable casts sample the APK clock through recovery without extending busy',()=>{
+test('all 36 recoverable casts sample the APK clock through recovery without extending busy',()=>{
   let count=0
   for(const {id} of heroes)for(let i=0;i<3;i++){
     if(!recoverableCast(id,i))continue
     const {u,clip,pose}=cast(id,i)
     const length=(clip.rows.length-1)/clip.rate
     const duration=u.castMotion.duration||length
-    assert.equal(u.busy,id===174&&i===0?u.oak.release+.12:id===174&&i===2?1.2:.65)
+    assert.equal(u.busy,id===105?.5:id===174&&i===0?u.oak.release+.12:id===174&&i===2?1.2:.65)
     assert.ok(duration>u.busy)
     assert.ok(u.castMotion.duration||length<=63/30)
     assert.equal(pose(u.busy+.01).name,id===166&&i===1?'Spell2_Idle':u.action)
-    assert.ok(Math.abs(pose(duration/2).elapsed-length/2)<1e-6)
+    if(id===105){
+      assert.equal(pose(.3).elapsed,27/30)
+      assert.equal(pose(.5).elapsed,40/30)
+    }else assert.ok(Math.abs(pose(duration/2).elapsed-length/2)<1e-6)
     const charged=id===114&&i===0
     assert.equal(pose(duration-.08).base,charged?'Spell1_idle':'Idle')
     if(charged)assert.equal(pose(duration).name,'Spell1_idle')
     else assert.equal(pose(duration),undefined)
     count++
   }
-  assert.equal(count,35)
+  assert.equal(count,36)
 })
 
 test('walking during the fan throw preserves the release bearing then hands off to the current stride',()=>{
@@ -218,5 +221,25 @@ test('Garuda only resumes a barrage when it is still active and the other spell 
   assert.equal(pose(g.time).name,'Spell1_Run')
   g.tick(.4)
   assert.ok(u.volley)
+  assert.equal(u.castMotion,null)
+})
+
+test('Burst Ram arrives before steering and blends to the primed heavy run without restarting',()=>{
+  const {u,g,pose}=cast(105,0)
+  const goal=u.sweepDash.to
+  u.ramHits=2
+  g.input.move={x:0,y:1}
+  for(let i=0;i<9;i++)g.tick(1/30)
+  assert.equal(u.sweepDash,null)
+  assert.deepEqual({x:u.x,y:u.y},goal)
+  assert.equal(pose(g.time).yaw,Math.PI/2)
+  g.tick(1/30)
+  assert.ok(u.y>goal.y)
+  const midway=pose(g.time+.08)
+  assert.equal(midway.base,'Run_Suit')
+  assert.ok(Math.abs(midway.weight-.5)<1e-6)
+  assert.ok(Math.abs(midway.yaw-Math.PI/4)<1e-5)
+  assert.equal(pose(g.time+.08,true).name,'Run_Suit')
+  g.tick(.17)
   assert.equal(u.castMotion,null)
 })

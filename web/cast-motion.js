@@ -1,24 +1,27 @@
 import {groundRun,runSeconds} from './locomotion.js'
 import {winterInterval,winterPulses} from './zhaojun.js'
 import {movingCasts} from './assets/hero-transitions.js'
+import {ramMotion} from './assets/ram-motion.js'
+import {ramDuration,ramRecovery} from './lian-po.js'
 
 // Casts that can blend directly to Idle or Run. Other
 // actions (the steerable beam, Shadow's dash) have dedicated pose clocks.
 export function recoverableCast(id,i){
-  return [106,109,112,118,152,174,184].includes(id)||
+  return id===105&&i===0||[106,109,112,118,152,174,184].includes(id)||
     (id===110||id===114||id===123||id===142||id===153)&&i<2||(id===169||id===166)&&i>0
 }
 
 export function beginCastMotion(u,i,t,face){
   const id=u.hero.id
-  if(!recoverableCast(id,i)){
+  if(!recoverableCast(id,i)||u.tremor){
     u.castMotion=null
     return
   }
   const song=id===184&&i!==1
   // Oak Bolt releases on frame 30 of 76 intervals. Keep the speed tier
   // from cast time through the rest of the clip, even if a buff expires.
-  const duration=id===174&&i===0?76/(30*u.oak.rate):
+  const duration=id===105?ramRecovery+ramMotion.tail/ramMotion.rate:
+    id===174&&i===0?76/(30*u.oak.rate):
     song?(i===0?u.songEnd:u.tuneEnd)-t:
     id===152&&i===2?winterInterval*winterPulses:0
   const pair=movingCasts[id]?.[u.action]
@@ -31,7 +34,7 @@ export function recoverCast(u,t,channel){
   if(!cast||u.halberdSlash)return
   // Once the player walks out of recovery, a quick stop must not resume
   // the spell. Record the step even if this hero is outside the camera.
-  if(!cast.song&&!cast.pair&&u.moving&&t>=u.busy-blend)cast.step=Math.min(cast.step,t)
+  if(!cast.song&&!cast.pair&&u.moving&&(u.hero.id===105||t>=u.busy-blend))cast.step=Math.min(cast.step,t)
   // Daji's charm is the longest cast without an explicit duration.
   if(!u.hp||u.stun>t||u.recall||u.moonUntil>t||channel===u||u.action!==cast.action||u.mechSpin&&t>=u.busy||
     u.volley&&t>=u.busy||t>=cast.step+blend||t>=cast.start+(cast.duration||63/30))u.castMotion=null
@@ -51,14 +54,24 @@ function chargedPose(u,t,moving=u.moving){
 function recoveryPose(u,m,action,t,reduced,distance){
   const cast=u.castMotion
   if(!cast||u.action!==cast.action||u.recall||!u.hp||u.stun>t||
-    action!==cast.action&&action!=='Idle'&&action!=='Run')return
+    action!==cast.action&&action!=='Idle'&&action!=='Run'&&
+    !(u.hero.id===105&&(action==='Idle_Suit'||action==='Run_Suit')))return
   // Both branches of a MoveState tree share a clock. Starting or stopping
   // mid-cast must never replay the first frame or restart the damage effect.
   const name=cast.pair?.[u.moving?1:0]??cast.action
   const clip=m.clips[name],length=(clip.rows.length-1)/clip.rate
   const duration=cast.duration||length,age=t-cast.start
   if(age<0||age>=duration)return
-  const elapsed=age*length/duration
+  let elapsed=age*length/duration
+  if(u.hero.id===105){
+    // Run through the last foot plant, brace by the end of the lock,
+    // then play the remaining recovery at its authored speed.
+    const {plant,brace,rate}=ramMotion
+    const frame=age<ramDuration?age/ramDuration*plant:
+      age<ramRecovery?plant+(brace-plant)*(age-ramDuration)/(ramRecovery-ramDuration):
+      brace+(age-ramRecovery)*rate
+    elapsed=frame/rate
+  }
   // Cai Yan's songs and MoveState casts travel with the player. Other
   // casters keep the launch bearing even when the simulation turns.
   const turn=u.moving&&u.runYaw!=null?u.runYaw:Math.atan2(u.face.x,u.face.y)
@@ -66,7 +79,7 @@ function recoveryPose(u,m,action,t,reduced,distance){
   const start=Math.min(duration-blend,cast.step-cast.start)
   if(age<=start)return {name,elapsed,yaw,once:true}
   const charged=chargedPose(u,t)
-  const base=charged?.name??(u.moving?'Run':'Idle')
+  const base=charged?.name??((u.moving?'Run':'Idle')+(u.hero.id===105&&u.ramHits===2?'_Suit':''))
   if(reduced)return charged??{name:base}
   const f=Math.min(1,(age-start)/blend),weight=1-f*f*(3-2*f)
   const delta=turn-yaw

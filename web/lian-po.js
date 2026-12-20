@@ -1,6 +1,8 @@
 import {markLaunch} from './control.js'
 import {dist} from './kits.js'
 import {open,travel} from './nav.js'
+import {beginSweep,afterSweep} from './dash-sweep.js'
+import {ramMotion} from './assets/ram-motion.js'
 
 export const ramDamage=(rank,u)=>55+11*rank+.15*bonus(u)
 export const magmaShield=(rank,u)=>360+72*rank+.085*(u.bonus?.health||0)
@@ -37,20 +39,21 @@ function slow(g,e,rate,end){
 }
 
 
-function ram(g,u,{start,v,dash,hit},rank){
-  dash(8)
+export const ramDuration=ramMotion.shield.life
+export const ramRecovery=.5
+const ramLifetime=Math.max(...[ramMotion.shield,ramMotion.glow,ramMotion.trail].map(p=>p.delay+p.life))
+
+function ram(g,u,{start,v,hit},rank){
   if(u.tremor){
     u.tremor.landed=true
     u.action='Spell3_Suit'
   }
-  const length=dist(u,start)
-  g.effect('line',start,u,color,.26,2.7).slam='ram'
-  for(const e of g.enemies(u,length+2.7,start)){
-    if(!ground(e))continue
-    const x=e.x-start.x,y=e.y-start.y,d=x*v.x+y*v.y
-    if(d<0||d>length+1||Math.abs(x*v.y-y*v.x)>2.7)continue
-    if(hit(e,1,.5,0,false,ramDamage(rank,u)+.05*collision(u,e)))markLaunch(e,g.time,.5)
-  }
+  const wave=g.effect('line',start,start,color,ramLifetime,2.7)
+  wave.slam='ram'
+  const base=ramDamage(rank,u)
+  beginSweep(u,wave,v,8,ramDuration,e=>{
+    if(hit(e,1,.5,0,false,base+.05*collision(u,e)))markLaunch(e,g.time,.5)
+  })
 }
 
 function charge(g,u,hit,rank){
@@ -91,7 +94,7 @@ function tremor(g,u,{v,range,hit,shift},rank){
 
 export function castLianPo(g,u,i,ctx){
   const rank=u.ranks[i]-1
-  const until=g.time+[.5,1,contacts[2]+.12][i]
+  const until=g.time+[ramRecovery,1,contacts[2]+.12][i]
   u.indomitable=Math.max(u.indomitable||0,until)
   u.busy=Math.max(until,u.tremor?u.tremor.start+contacts[2]+.12:0)
   if(i===0)ram(g,u,ctx,rank)
@@ -109,7 +112,11 @@ export function advanceLianPo(g,u,dt){
       travel(e,direction(e,m),Math.min(9*charging,Math.max(0,dist(e,m)-.8)))
   }
   const state=u.tremor
-  if(!state)return
+  // Burst Ram owns the horizontal movement. The queued fist impacts
+  // continue to use Tremor Smash's original start and current position.
+  if(!state||u.sweepDash)return
+  dt=afterSweep(u,g.time,dt)
+  if(dt<1e-8)return
   const elapsed=g.time-state.start
   if(!state.landed){
     const {origin,goal}=state

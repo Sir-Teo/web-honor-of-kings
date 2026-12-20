@@ -70,7 +70,7 @@ import {advanceLianPo,castLianPo,heavyStrike,heavyImpact,spiritRecovery} from '.
 import {chargeReach,chargeStrike,advanceCharge,chargeImpact,markedHit,markedSpeed,holyVanguard,excaliburTarget,advanceExcalibur,castArthur} from './arthur.js'
 import {advanceLuban,castLuban,suppress,barrageReady,barrageShape} from './luban.js'
 import {advanceSun,bowAttack,bowHit,castBow} from './hou-yi.js'
-import {advanceSweep} from './dash-sweep.js'
+import {advanceSweep,afterSweep} from './dash-sweep.js'
 import {advanceStar,castYing,spearAttack,spearForms,spearCount,chargeLevel} from './ying.js'
 import {setupPortal,claimSide,sideTick,portalTick,cancelPortal,botPortal,returnToLane,beginTeleport,cancelTeleport,botTeleport} from './portal.js'
 import {reach,shape} from './aim.js'
@@ -1228,7 +1228,7 @@ export class Match{
         castBow(this,u,i,{start,v,range,hit,shift})
         break
       case 105:
-        castLianPo(this,u,i,{start,v,range,dash,hit,shift})
+        castLianPo(this,u,i,{start,v,range,hit,shift})
         break
       case 538:
         castYing(this,u,i,{start,v,hit,dash,shift,repeat:bonusCast})
@@ -1271,6 +1271,10 @@ export class Match{
   walk(u,v,dt,limit=Infinity){
     if(u.moonUntil>this.time||!v||(!v.x&&!v.y))return
     if(u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||u.sweepDash||u.tempestDash||u.staffDash||u.strike||u.leap)return
+    if(u.sweepLandedAt!=null){
+      dt=afterSweep(u,this.time,dt)
+      if(dt<1e-8)return
+    }
     u.face=v;endRecall(u)
     const t=this.time
     if(u.rising>t){

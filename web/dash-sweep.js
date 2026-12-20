@@ -27,6 +27,12 @@ export function sweepEnd(f,displayPoint){
   return f.dasher?.sweepDash?.wave===f&&displayPoint?displayPoint(f.dasher):f.end
 }
 
+// Landing and steering can share a tick. Don't spend the dash's time
+// again on walking, including movement between Tremor Smash strikes.
+export function afterSweep(u,t,dt){
+  return u.sweepLandedAt==null?dt:Math.max(0,Math.min(dt,t-u.sweepLandedAt))
+}
+
 export function advanceSweep(g,u){
   const {wave,dir,seen,impact,life,action,end}=u.sweepDash
   const t=g.time
@@ -54,6 +60,7 @@ export function advanceSweep(g,u){
   if(length>1e-8)sweep(from,{x:dx/length,y:dy/length},length)
   if(t+1e-8>=end&&u.hp&&u.life===life){
     u.sweepDash=null
+    u.sweepLandedAt=end
     sweep(next,dir,1)
   }
 }
