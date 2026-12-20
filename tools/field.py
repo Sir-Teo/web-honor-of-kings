@@ -144,8 +144,15 @@ def export_battle_hud():
     verify_battle_controls(form)
     shop='a9f107c3dbd457ed'
     verify_shop(source('battle/shop',shop))
+    info='45f7110677bfb21d'
+    verify_hero_info(source('battle/hero-info',info))
     export_team_fights()
     for key,entries in [
+        (info,[
+            ('hero-info-frame','Img_skillFrame2_ext',33,33),
+            ('hero-info-arrow','Global_Btn_JianTou4',39,47),
+            ('hero-info-close','Global_Btn_CloseBtn6',30,30),
+            ('hero-info-select','Global_Btn_Select3_ext',93,19)]),
         ('e3b66349d1c7aa1b',[
             ('fight-head','HeroBgFrame',20,20),
             ('fight-track','Frame_CommonBg',10,10),
@@ -254,13 +261,17 @@ def export_battle_hud():
             encoded=list(name)
             for i in range(1,len(encoded)-1,5):
                 encoded[i],encoded[i+1]=encoded[i+1],encoded[i]
-            start=sprites.index(struct.pack('<I',len(name))+''.join(encoded).encode())
+            # The frame's atlas name preserves its literal 2_ext suffix.
+            label='BtatleI_mg_ksillrFame2_ext' if file=='hero-info-frame' else ''.join(encoded)
+            start=sprites.index(struct.pack('<I',len(name))+label.encode())
             offset=start+4+4*((len(name)+3)//4)
             x,y,w,h=map(int,struct.unpack_from('<4f',sprites,offset))
             assert (w,h)==(width,height)
             rect=(x,1024-y-h,x+w,1024-y)
             image.crop(rect).save(out/(file+'.png'))
             sources[file+'.png']=dict(atlas=atlas,rect=rect)
+            if key==info:
+                sources[file+'.png'].update(sprite=name,form='battle/hero-info')
             if file.startswith('fight-'):
                 sources[file+'.png'].update(sprite=name,form='battle/team-fights')
             if key==shop:
@@ -272,6 +283,32 @@ def export_battle_hud():
                 border=struct.unpack_from('<4f',sprites,offset+24)
                 assert len(set(border))==1
                 sources[file+'.png']['border']=int(border[0])
+
+def verify_hero_info(data):
+    """Check the source geometry and text colors used by the responsive report."""
+    from catalog import metadata
+    from struct import unpack_from
+    rows=list(metadata(data))
+    names={int(k):n for t,n,k,*_ in rows if t==1}
+    assert 'Form_Battle_HeroInfo' in names.values()
+    sizes,colors={},{}
+    for t,n,k,p,z in rows:
+        if t not in (224,114): continue
+        name=names[unpack_from('<q',data,p+4)[0]]
+        if t==224:
+            size=tuple(round(x,1) for x in unpack_from('<2f',data,p+z-16))
+            sizes.setdefault(name,[]).append(size)
+        elif name in ('Text_Tittle','Text_Detail','Text_CD','Text_EnergyCost') and z>=160:
+            color=tuple(round(x*255) for x in unpack_from('<4f',data,p+44))
+            colors.setdefault(name,[]).append(color)
+    assert sizes['SkillTipsBg']==[(1210,578)]
+    for i in range(5):
+        assert (1210,115.6) in sizes['Panel'+str(i)]
+    assert sizes['SkillFrame']==[(80,80)]*5 and sizes['SkillImg']==[(-4,-4)]*5
+    assert sizes['SkillDesc']==[(772,0)]*5
+    assert colors['Text_Tittle']==[(221,235,255,255)]*5
+    for name in ('Text_Detail','Text_CD','Text_EnergyCost'):
+        assert colors[name]==[(149,180,224,255)]*5
 
 def verify_shop(data):
     from motion import decode

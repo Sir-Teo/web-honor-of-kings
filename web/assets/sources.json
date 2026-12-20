@@ -17907,5 +17907,53 @@
   "battle-spirit/LianPo_buff02_LOD4": {
     "key": "7c3edf96ae2bd1bf",
     "sha256": "acad491a3bc53603da739056f01d4f3524f797ec53de946ff6ba3d881efa9cc5"
+  },
+  "battle/hero-info": {
+    "key": "45f7110677bfb21d",
+    "sha256": "f5d1cd59cae2f7d2e341e25687cfa7b0a51e738e229fc559bcf6163de05546de"
+  },
+  "hero-info-frame.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1155,
+      267,
+      1188,
+      300
+    ],
+    "sprite": "Battle_Img_skillFrame2_ext",
+    "form": "battle/hero-info"
+  },
+  "hero-info-arrow.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      443,
+      572,
+      482,
+      619
+    ],
+    "sprite": "Global_Btn_JianTou4",
+    "form": "battle/hero-info"
+  },
+  "hero-info-close.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1728,
+      564,
+      1758,
+      594
+    ],
+    "sprite": "Global_Btn_CloseBtn6",
+    "form": "battle/hero-info"
+  },
+  "hero-info-select.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1130,
+      621,
+      1223,
+      640
+    ],
+    "sprite": "Global_Btn_Select3_ext",
+    "form": "battle/hero-info"
   }
 }
