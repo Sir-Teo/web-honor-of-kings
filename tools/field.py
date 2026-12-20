@@ -16,6 +16,7 @@ from crystal_break import export_crystal_break
 from level_up import export_level_up
 from settings_art import export_settings
 from lobby import export_lobby
+from match_confirm import export_match_confirm
 from ban_pick import export_ban_pick
 from team_stage import export_team_stage
 from loading import export_loading
@@ -508,6 +509,7 @@ def export_field():
     export_level_up()
     export_settings()
     export_lobby()
+    export_match_confirm()
     export_ban_pick()
     export_team_stage()
     export_loading()

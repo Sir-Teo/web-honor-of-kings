@@ -19385,5 +19385,139 @@
   "swings/DianWei_attack_03_A_LOD4/prefab": {
     "key": "7d57147c8f1da807",
     "sha256": "68286218b57e13140a668f3ddbc5c089112052cc2afb28c82b976a59a7a34a90"
+  },
+  "match-confirm/form": {
+    "key": "404a7fe0d2673538",
+    "sha256": "ceb7cf46bf9b3258e345cf5b51cf41dae2790572875b7d7c6d4b46388959ecdd"
+  },
+  "match-confirm/panel": {
+    "key": "28bc81e73aec0d10",
+    "sha256": "58f63f52a1f13cd1ecf534072be9c86d00072ca52666376a9064e2b3ac1592e0"
+  },
+  "match-confirm/backdrop": {
+    "key": "2b94a3e399e10b08",
+    "sha256": "ba267ae943d44aea0df0d4565cc68e7301d790da09d280ea803f4c6823cabccf"
+  },
+  "match-confirm/map-texture": {
+    "key": "6231de41707c417c",
+    "sha256": "9309287bdbc2692bd8fbbc30a11d6ec1d70a182afe32e5b33ac827f808002438"
+  },
+  "match-confirm/map-pixels": {
+    "key": "27f902f3954adbe7",
+    "sha256": "99401f5b88cca262d5867ca055dd46eb0309510e27b94e9186f504af4e5668af",
+    "match": "visual",
+    "texture": "MatchingUI_Bg_Map3_copy_0"
+  },
+  "match-map.png": {
+    "stream": "match-confirm/map-pixels",
+    "texture": "MatchingUI_Bg_Map3_copy_0"
+  },
+  "match-confirm/orbit-texture": {
+    "key": "2fae38d71d12dad2",
+    "sha256": "d0e156ccb0378a56da7552966dea0d58fc8a69eb108bec3b61fbb9035ab75c28"
+  },
+  "match-confirm/orbit-pixels": {
+    "key": "17a0c2b7651629e1",
+    "sha256": "66187c53f824aeebc29ad819673514cdf0e09f791dcd4ece81a34c788fdf4406",
+    "match": "visual",
+    "texture": "MatchingUI_Img_Bg_copy_0"
+  },
+  "match-orbit.png": {
+    "stream": "match-confirm/orbit-pixels",
+    "texture": "MatchingUI_Img_Bg_copy_0"
+  },
+  "match-confirm/diamond-texture": {
+    "key": "06b85734548fe429",
+    "sha256": "fc25ee4304d1b5b3a7fe78f4a105cd95f0244407ce577f0662319b4bcf69e598"
+  },
+  "match-confirm/diamond-pixels": {
+    "key": "20df1712320e999d",
+    "sha256": "bf21a8be84699efe50d815c58fc554460c90c88af8e09e2e5b562a0b406dd02e",
+    "match": "visual",
+    "texture": "MatchingUI_Img_Bg3"
+  },
+  "match-diamond.png": {
+    "stream": "match-confirm/diamond-pixels",
+    "texture": "MatchingUI_Img_Bg3"
+  },
+  "match-confirm/blue-texture": {
+    "key": "fdc0c3998f6b3eea",
+    "sha256": "17a33bbeba1cf0a993d39d908ff95720786dfb9614bc64e74eee9c3458ed7f89"
+  },
+  "match-confirm/blue-pixels": {
+    "key": "48ff0c6f9a4e8c26",
+    "sha256": "0e869151ef62169418b9381245b5065d09276b1caaa74c4741d34b916c8122a2",
+    "match": "visual",
+    "texture": "MatchingUI_Img_BlueBg"
+  },
+  "match-blue.png": {
+    "stream": "match-confirm/blue-pixels",
+    "texture": "MatchingUI_Img_BlueBg"
+  },
+  "match-confirm/red-texture": {
+    "key": "6ef617d6bc99bbbf",
+    "sha256": "a5690b5b91fa79f39aeb2d7f2ae6d69a355e83be95ad3f031738608770c64b5c"
+  },
+  "match-confirm/red-pixels": {
+    "key": "a3d739e6914a6b47",
+    "sha256": "5c194c169513a369853b2d324acad63206fd53c174f31f6fb234c79dee648ca9",
+    "match": "visual",
+    "texture": "MatchingUI_Img_RedBg"
+  },
+  "match-red.png": {
+    "stream": "match-confirm/red-pixels",
+    "texture": "MatchingUI_Img_RedBg"
+  },
+  "match-confirm/accept-texture": {
+    "key": "83799428b19c30be",
+    "sha256": "37648e3791a98a4e7d0a384e08389493a71cd1a22f7c2fb294ff70c93a1710c0"
+  },
+  "match-confirm/accept-pixels": {
+    "key": "a204e321f0153a17",
+    "sha256": "fcae37b36f4074a4038d05e119899d32891d0b5ce24e6582d0707af4e0130647",
+    "match": "visual",
+    "texture": "Match_Btn_Yellow72"
+  },
+  "match-accept.png": {
+    "stream": "match-confirm/accept-pixels",
+    "texture": "Match_Btn_Yellow72"
+  },
+  "match-confirm/atlas-texture": {
+    "key": "db3f84fea9cd53c3",
+    "sha256": "ab43da3fbcb3bb7140fece696b61fd1850bb9805909b552cca9caaa6c5b089fd"
+  },
+  "match-confirm/atlas-pixels": {
+    "key": "596605226bccd256",
+    "sha256": "23a8f052244b590e1acb89912ee0f431cd834036e5c9d28fd2462c5c7a488577",
+    "match": "visual",
+    "texture": "009_Matching_GroupCommon_Atlas_LOD3"
+  },
+  "match-player-blue.png": {
+    "atlas": "match-confirm/atlas-pixels",
+    "sprite": "MtachignUI_mIg_PalyeruBle",
+    "rect": [
+      0,
+      370,
+      63,
+      433
+    ]
+  },
+  "match-player-red.png": {
+    "atlas": "match-confirm/atlas-pixels",
+    "sprite": "MtachignUI_mIg_PalyereRd",
+    "rect": [
+      65,
+      370,
+      128,
+      433
+    ]
+  },
+  "match-confirm/entry": {
+    "key": "cfd4cfe33d0d507d",
+    "sha256": "e8a7310fd3f69b85e15512322714c89ee9fafd4df006e1ad339f4a72a0ff17c9"
+  },
+  "match-confirm/timer": {
+    "key": "1b49fd5ba9a0fab7",
+    "sha256": "3e683e075b6a405b6909bca07354f7eb3b2f6620e7a8a56babe250261ec1fffc"
   }
 }
