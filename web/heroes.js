@@ -119,6 +119,7 @@ export const action=(h,i)=>h.id===114&&i===0?'Spell1_start':h.id===167&&i===1?'S
 const followUps={
   110:{2:['Spell3_2','Spell3_3']},
   114:{0:mechClips},
+  117:{0:['Atk4']},
   123:{2:['Spell3_2']},
   129:{0:['Spell4']},
   142:{2:['Spell3_2','Spell3_2','Spell3_3']},

@@ -311,6 +311,7 @@ function draft(library=false,setup){
     // Fit Angela's opening and two sustain loops into the two-second channel.
     // Carry the fractional frame into the next clip on slower devices.
     let progress=0
+    const hammerCombo=pick.id===117&&skillSlot===0
     while(preview){
       const length=(preview.rows.length-1)/preview.rate
       const approach=pick.id===167&&skillSlot===1&&followUps?.length
@@ -323,7 +324,7 @@ function draft(library=false,setup){
         progress=t/duration
         // Wukong's approach and Garuda's sustained barrage sample their
         // in-place loops at the original rate until the next phase begins.
-        if(!approach&&!rush&&!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
+        if(!approach&&!rush&&!hammerCombo&&!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
         break
       }
       preview=followUps?.shift()||null
@@ -374,6 +375,9 @@ function draft(library=false,setup){
     // Blade Tempest. Its follow-up has an independent attack clock.
     const kaizerCast=pick.id===193&&preview&&(skillSlot===0||skillSlot===1&&followUps.length)
     let sampleTime=t
+    // Attacking on landing interrupts Spell1. Only the empowered swing
+    // fits the whole clip to the attack window.
+    if(hammerCombo&&preview&&!followUps.length)sampleTime=progress*(clip.rows.length-1)/clip.rate
     if(kaizerCast)sampleTime=kaizerCastTime(skillSlot,suitPreview,
       skillSlot===0?t:progress*tempestPreviewDuration(1),clip)
     if(pick.id===129&&preview&&skillSlot!=null)

@@ -5,7 +5,8 @@ import {judgment,judgmentPools} from './garuda-effects.js'
 import {readyTime,volleyTime} from './garuda-motion.js'
 import {wuyanPools,spinLayers} from './wuyan-effects.js'
 import {warningLayers} from './wuyan-warning.js'
-import {shockAndAwe} from './wuyan.js'
+import {hammerDuration,shockAndAwe,spinAngle,spinDuration} from './wuyan.js'
+import {contactFraction} from './melee.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {slamPools,ramLayers} from './lian-po-effects.js'
@@ -21,7 +22,9 @@ export function previewRecast(id,age){
   if(id===110&&age>=.35&&age<volleyTime)return {clip:'Spell3_4',arrows:89-Math.floor(age*18)}
 }
 
+const hammerSwing=.5
 export function weaponDuration(id,slot,remaining){
+  if(id===117&&slot===0)return remaining?hammerDuration(false):hammerSwing
   if(slot!==2||!remaining)return
   if(id===110)return remaining===2?readyTime:volleyTime-readyTime
   if(id===538)return .85
@@ -86,7 +89,8 @@ export function weaponFraming(id,slot,t,aspect,remaining){
   if(id===538)return fit(slot===0?1.4:slot===1?1.54:remaining?1.28:2,slot===1?.74:.58,.49)
   if(id===110)return fit(1.63,slot===2&&remaining===0?.65:.78,1.35)
   if(id===112)return slot===1?fit(1.58,.74,1.27):slot===2?fit(1.74,.7,.96):fit(1.39,.82,1.02)
-  if(id===117)return fit([.96,1.08,1.55][slot],.85,.92)
+  // Keep the same framing through the dash, low sweep and overhead recovery.
+  if(id===117)return slot===0?fit(1.28,.68,.48):fit(slot===1?1.08:1.55,.85,.92)
   return fit(.92,.87,1.2)
 }
 
@@ -146,27 +150,31 @@ function spear(place,slot,t,remaining,recast){
   }
 }
 
-function hammer(place,slot,t){
-  const age=t-(slot===1?shockAndAwe.delay:0),spin=slot===2
-  if(age<0){
+function hammer(place,slot,t,remaining){
+  const dash=slot===0&&remaining,spin=slot===2
+  const hit=slot===1?shockAndAwe.delay:slot===0&&!dash?hammerSwing*contactFraction(117,3):0
+  const age=Math.max(0,t-hit)
+  if(t+1e-8<hit){
+    if(slot===0)return
     warningLayers((key,y,size,opacity)=>place(key,0,.04+y*.34,.82,size*.34,opacity,-1.32),false,t)
-    place('impact',0,.08,.82,2.3,.62+age*.55,-1.32)
+    place('impact',0,.08,.82,2.3,.62+(t-hit)*.55,-1.32)
     return
   }
-  const k=fade(age,spin?3.2:.48)
+  const duration=slot===0?.32:.48
+  const k=spin?fade(age,spinDuration):dash?ramp(3*(1-age/hammerDuration(false))):ramp(1-age/duration)
   if(!k)return
   if(spin){
-    spinLayers((name,y,size,alpha,yaw)=>place(name,0,.08+y*.34,0,size*.34,alpha,-1.5,yaw),t*5*Math.PI,k)
-  }else if(slot===0){
+    spinLayers((name,y,size,alpha,yaw)=>place(name,0,.08+y*.34,0,size*.34,alpha,-1.5,yaw),spinAngle(t),k)
+  }else if(dash){
     place('dash',0,.7,.15,9,k,0,Math.PI)
   }else{
-    place('shock',0,.19,.82,1+age*4,k,-1.31)
+    place('shock',0,.19,.82,(slot===0?1.7:2.38)*(.2+.8*Math.sqrt(age/duration)),k,-1.31)
   }
   place('impact',0,.16,spin?0:.82,spin?3.2:1+age*5,k,-1.31)
   for(let i=0;i<12;i++){
-    const a=spin?t*5*Math.PI-i*.17:i*2.4
+    const a=spin?spinAngle(t)-i*.17:i*2.4
     const r=spin?1.04+i*.055:.3+age*2.4
-    const y=spin?1.26-i*.074:age*(.48-age)*(8+i%4*3)
+    const y=spin?1.26-i*.074:age*(duration-age)*(8+i%4*3)
     place('rock'+i%4,Math.sin(a)*r,.14+y,Math.cos(a)*r+(spin?0:.82),.22-i*.007,k,0).rotateZ(a+t*6)
   }
 }
