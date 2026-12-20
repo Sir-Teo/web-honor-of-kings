@@ -32,11 +32,11 @@ function attack(id,swing,duration){
   return {u,t}
 }
 
-test('each staff and hammer attack links its mobile prefab, material, texture and mesh',()=>{
+test('each staff, axe and hammer attack links its mobile prefab, material, texture and mesh',()=>{
   const keys=new Set(),textures=new Set()
-  for(const id of [117,167])for(const tier of [3,4]){
+  for(const id of [117,129,167])for(const tier of [3,4]){
     const {data}=setup(id,tier)
-    const name=id===117?'zhongwuyan':'Wukong'
+    const name={117:'zhongwuyan',129:'DianWei',167:'Wukong'}[id]
     for(const [i,layers] of data.layers.entries()){
       keys.add(sources[`swings/${name}_attack_0${i+1}_LOD${tier}/prefab`].key)
       for(const layer of layers){
@@ -52,8 +52,27 @@ test('each staff and hammer attack links its mobile prefab, material, texture an
       }
     }
   }
-  assert.equal(keys.size,12)
-  assert.equal(textures.size,9)
+  assert.equal(keys.size,18)
+  assert.equal(textures.size,13)
+})
+
+test('the low tier retains the rotating axe edge and blade but omits the shadow and halo',()=>{
+  for(const tier of [3,4]){
+    const {layers,geometry}=read('129-swings-'+tier)
+    assert.equal(layers.length,3)
+    for(const swing of layers){
+      assert.deepEqual(swing.map(l=>l.name),tier===3?
+        ['axe-shadow','axe-blade','axe-edge','axe-halo']:['axe-blade','axe-edge'])
+      for(const layer of swing){
+        assert.equal(layer.limit,1)
+        assert.ok(layer.hierarchy)
+        if(layer.name==='axe-halo')assert.equal(layer.count,30)
+        else assert.ok(geometry[layer.mesh].rgba.some((v,i)=>i%4===3&&v<1))
+        if(layer.name==='axe-edge')near(layer.angularVelocity[0][1],-50*Math.PI/3)
+        if(layer.name==='axe-shadow')assert.ok(layer.length.length&&layer.depth.length)
+      }
+    }
+  }
 })
 
 test('a confirmed swing holds its own contact frame at every attack speed, then yields to movement',()=>{

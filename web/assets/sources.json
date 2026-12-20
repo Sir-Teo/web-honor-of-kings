@@ -17955,5 +17955,97 @@
     ],
     "sprite": "Global_Btn_Select3_ext",
     "form": "battle/hero-info"
+  },
+  "swings/DianWei_attack_01_LOD3/prefab": {
+    "key": "7e7149bf6cb7cdf9",
+    "sha256": "f30556cc385a414847493603ddf4fe1b9552dc9624ba7d173f2a44dec5c405da"
+  },
+  "swings/axe-shadow/Material": {
+    "key": "77efe7c1c5fdcf31",
+    "sha256": "71da60b6ba0057b3e9260930042648c9bf212647de7749342bae97359e8a796a"
+  },
+  "swings/axe-shadow/Texture2D": {
+    "key": "3d41999e4f1d9aa4",
+    "sha256": "4c67a2cc2e0a1e194808c957e8d59ce0bc8a0cb9eb41bf0294ff90ce1d63361a"
+  },
+  "swing-axe-shadow.png": {
+    "key": "59d4e9066b573142",
+    "sha256": "ee9a555813f9ffd7e681576843bf5e4827904ffa1d830ec89995531009d03598",
+    "match": "visual",
+    "texture": "DianWei_CPmj_QX_pxy_002"
+  },
+  "swings/axe-arc/Mesh": {
+    "key": "d1f8766be3411576",
+    "sha256": "1664a2a82bf7fa7651798c3d5d646a559241b91cbe7d66001725061814b9f06f"
+  },
+  "swings/axe-edge/Material": {
+    "key": "92d354e240542449",
+    "sha256": "38ea65dde46e115bac028d1d111b0cf7898e7dabae5182ccf3776f7a34e6e2d7"
+  },
+  "swings/axe-edge/Texture2D": {
+    "key": "da9cf8d80897abc9",
+    "sha256": "25d4b1e5028591efae8fb89d22cf8979b5140fa35c2c4b652f2a7a5ad331cf34"
+  },
+  "swing-axe-edge.png": {
+    "key": "8ac8398598e83cf7",
+    "sha256": "1db7103b482ec9beeef602491610557dee4803aabab79b7742f2a84ecec0d718",
+    "match": "visual",
+    "texture": "raylang_qiutu_t16"
+  },
+  "swings/axe-edge/Mesh": {
+    "key": "3b2ee37b096a9ab1",
+    "sha256": "1061f5c337f36628346625011d849b2fcd1e04d434b69c38494a56e8ebf126c1"
+  },
+  "swings/axe-blade/Material": {
+    "key": "4f07fd6a7d43bc33",
+    "sha256": "0dfa93f42c4a442b4560bc5af213f78b7168ff0bd7338276463e8887ef2637ff"
+  },
+  "swings/axe-blade/Texture2D": {
+    "key": "6d6b77af9f3da833",
+    "sha256": "9c1bdb287d86add42919b152cd288b359b216ff0d696826e9785f1fcd7b434f8"
+  },
+  "swing-axe-blade.png": {
+    "key": "515f493063b0c5fa",
+    "sha256": "f214b6395b408bb907a77cf1c41ade894880e7f4454fd27c04f4cbf99bc2130b",
+    "match": "visual",
+    "texture": "DianWei_CPmj_QX_pxy_001"
+  },
+  "swings/axe-halo/Material": {
+    "key": "6e9bb04cbcea0539",
+    "sha256": "f90b8a5bc646de3b6b9644c2cbb2c50e104f5a974174699d0df5f768f8e931d6"
+  },
+  "swings/axe-halo/Texture2D": {
+    "key": "7be8724149818baf",
+    "sha256": "98ff902183ec3d61a35e3770c1977d2c97ef536ec95ea63f4b6202acd4dbdd40"
+  },
+  "swing-axe-halo.png": {
+    "key": "c5231fb6772c8d45",
+    "sha256": "241e555f9978570f0515d399bf93b5035d93ba504c6fa9ad2235edbbde9977ea",
+    "match": "visual",
+    "texture": "DianWei_CPmj_QX_pxy_003"
+  },
+  "swings/axe-halo/Mesh": {
+    "key": "a227bc69f020e640",
+    "sha256": "a9769b8191dcd9cb594857d68ee9409a4851525125ad466843f445f51f093dea"
+  },
+  "swings/DianWei_attack_02_LOD3/prefab": {
+    "key": "ccec1f985eaca4ab",
+    "sha256": "3f69227f29138ae3f6f680bf0b82c4c54301f07572e3ccf7d9314d4855cad329"
+  },
+  "swings/DianWei_attack_03_LOD3/prefab": {
+    "key": "7231facb2051cce6",
+    "sha256": "75f2a4bab3acf5a33996c1d7a75d97c42c34891cca6d6284662972dc16a5fe86"
+  },
+  "swings/DianWei_attack_01_LOD4/prefab": {
+    "key": "5d6af1ebef04aea4",
+    "sha256": "d09c26a118e6f9bfe6f3e9a29f1973c5c300e1407195389b48899d113d24c965"
+  },
+  "swings/DianWei_attack_02_LOD4/prefab": {
+    "key": "013c27d8f3642106",
+    "sha256": "ced9aa6b802cc6be20be22b7121167aae30a1ab5eb500944371a252da1fdc8ce"
+  },
+  "swings/DianWei_attack_03_LOD4/prefab": {
+    "key": "a8aa7fa43afe537a",
+    "sha256": "038bbbf4fcb4d0ee467c91a6a396b567c5d9224f9765bec66d621064593f6c08"
   }
 }

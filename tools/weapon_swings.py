@@ -1,11 +1,15 @@
-"""Wukong and Wuyan basic attack emitters from both mobile quality tiers."""
+"""Basic attack emitters from both mobile quality tiers."""
 from struct import pack, unpack_from
 from effect_mesh import effect_geometry
 from export import Image, UnityPy, json, out, rig, source, sources, texture2ddecoder
-from level_up import particle_layer
+from level_up import particle_layer, size_keys
 
 # Tiers are independent. Wuyan's second swing even changes mesh and pivot.
 prefabs = {
+    129: ('DianWei', [
+        ('7e7149bf6cb7cdf9','5d6af1ebef04aea4'),
+        ('ccec1f985eaca4ab','013c27d8f3642106'),
+        ('7231facb2051cce6','a8aa7fa43afe537a')]),
     167: ('Wukong', [
         ('67783dd0d5086340','f1f1dd41830b579b'),
         ('51cd3e0fa3cd70d5','9244343f00dc38aa'),
@@ -18,6 +22,10 @@ prefabs = {
 # Material and Texture2D pointers are verified. Detached streams are visual
 # matches, with the crescent choices checked against the trimmed mesh UVs.
 materials = {
+    'axe-shadow': ('77efe7c1c5fdcf31','3d41999e4f1d9aa4','59d4e9066b573142'),
+    'axe-edge': ('92d354e240542449','da9cf8d80897abc9','8ac8398598e83cf7'),
+    'axe-halo': ('6e9bb04cbcea0539','7be8724149818baf','c5231fb6772c8d45'),
+    'axe-blade': ('4f07fd6a7d43bc33','6d6b77af9f3da833','515f493063b0c5fa'),
     'staff': ('0f9a2e50fdfc0f6d','4adda24c18508da9','76a8180f248a0240'),
     'staff-low': ('77f199bbc593662f','12526d0200086dfd','e62a63f33494f835'),
     'thrust': ('ace74256fe824b32','91a754dde351eb37','4fcd1954bd62e966'),
@@ -29,6 +37,7 @@ materials = {
     'shock': ('686565bcba14c62e','77d94b37c513b8dc','2bd55d111978770a')
 }
 meshes = {
+    'axe-arc':'d1f8766be3411576', 'axe-edge':'3b2ee37b096a9ab1', 'axe-halo':'a227bc69f020e640',
     'staff1':'3d9b845d4f1b967b', 'staff2':'1858bb9f8aeb73bf',
     'rays':'ffd768ce4d07dee7', 'hammer':'7018663ee2dc952f',
     'hammer-low':'257adfecd78bac7c'
@@ -51,14 +60,18 @@ def material(label, renderer):
     record = tex.read()
     file = 'swing-'+label+'.png'
     raw = source(file,pixels)
-    w = record.m_Width
-    assert w==record.m_Height and record.m_StreamData.size==len(raw)
+    w,h = record.m_Width,record.m_Height
+    assert record.m_StreamData.size==len(raw)
     decode = {45:texture2ddecoder.decode_etc2,47:texture2ddecoder.decode_etc2a8,
               50:lambda data,x,y:texture2ddecoder.decode_astc(data,x,y,6,6)}
-    data = decode[record.m_TextureFormat](raw,w,w)
-    Image.frombytes('RGBA',(w,w),data,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
+    data = decode[record.m_TextureFormat](raw,w,h)
+    Image.frombytes('RGBA',(w,h),data,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
     sources[file].update(match='visual',texture=record.m_Name)
-    return dict(file=file,opaque=min(data[3::4])==255,repeat=record.m_TextureSettings.m_WrapU==0,
+    options = {}
+    if dict(props.m_Floats).get('_BlendDst')==10 and label.startswith('axe-'):
+        assert dict(props.m_Floats)['_BlendSrc']==5
+        options['normal']=True
+    return dict(**options,file=file,opaque=min(data[3::4])==255,repeat=record.m_TextureSettings.m_WrapU==0,
                 uv=[main.m_Scale.x,main.m_Scale.y,main.m_Offset.x,main.m_Offset.y],
                 tint=[tint.r,tint.g,tint.b,tint.a],gain=dict(props.m_Floats)['_TintColorMultiplier'])
 
@@ -78,10 +91,14 @@ def emitters(hero, index, lod, key, geometry):
         p = component.read()
         initial = p.InitialModule
         burst, = p.EmissionModule.m_Bursts
-        assert (burst.time,p.simulationSpeed,p.scalingMode,initial.startSize.minMaxState)==(0,1,2,0)
+        assert (burst.time,p.simulationSpeed,p.scalingMode,initial.startSize.minMaxState)==(0,1,0 if hero==129 else 2,0)
         raw = renderers[owner].get_raw_data()
         mode = unpack_from('<i',raw,180)[0]
-        if hero==167:
+        if hero==129:
+            label={'daoguang_andi':'axe-shadow','daoguang_01_gl':'axe-edge',
+                   'glow (1)':'axe-halo','daoguang_01_bule':'axe-blade'}[node]
+            assert mode==4 and initial.maxNumParticles==1 and not initial.size3D
+        elif hero==167:
             label = 'staff' if index<3 else 'rays' if node=='ray002' else 'thrust'
             if lod==4:label+='-low'
         else:
@@ -97,15 +114,25 @@ def emitters(hero, index, lod, key, geometry):
             chain.insert(0,{k:parent[k] for k in ('position','rotation','scale')})
             parent=nodes[parent['parent']]
         layer['chain']=chain
+        if hero==129:
+            # The halo asks for a burst of 30 with a one-particle cap.
+            # Particle size curves multiply the same start size on all axes.
+            layer.update(hierarchy=True,limit=initial.maxNumParticles)
+            if p.SizeModule.separateAxes:
+                layer.update(length=size_keys(p.SizeModule.y,initial.startSize.scalar),
+                             depth=size_keys(p.SizeModule.z,initial.startSize.scalar))
         if mode==4:
             mesh = 'staff'+str(index) if hero==167 and index<3 else label
+            if label in ('axe-blade','axe-shadow'):mesh='axe-arc'
             link = asset(meshes[mesh],'Mesh','swings/'+mesh)
             assert pack('<q',link.path_id) in raw
-            geometry[mesh],_ = effect_geometry(link.read(),vertex_alpha=mesh=='rays')
+            geometry[mesh],_ = effect_geometry(link.read(),vertex_alpha=mesh in ('rays','axe-edge','axe-arc'))
             layer['mesh']=mesh
             if p.RotationModule.enabled:
-                assert not p.RotationModule.curve.minMaxState
-                layer['spin']=p.RotationModule.curve.scalar
+                if p.RotationModule.curve.minMaxState:
+                    layer['angularVelocity']=size_keys(p.RotationModule.curve,1)
+                else:
+                    layer['spin']=p.RotationModule.curve.scalar
         elif mode==1:
             assert label.startswith('thrust') and p.UVModule.enabled
             uv=p.UVModule
@@ -119,6 +146,10 @@ def emitters(hero, index, lod, key, geometry):
             assert p.ShapeModule.enabled and p.ShapeModule.angle==0
             layer['speed']=initial.startSpeed.scalar
         layers.append(layer)
+    if hero==129:
+        assert len(layers)==(4 if lod==3 else 2)
+        order=['axe-shadow','axe-blade','axe-edge','axe-halo']
+        return sorted(layers,key=lambda x:order.index(x['name']))
     assert len(layers)==(2 if index==3 and (hero==117 or lod==3) else 1)
     return sorted(layers,key=lambda x:x['name'])
 
