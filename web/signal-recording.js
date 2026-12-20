@@ -1,4 +1,5 @@
-import {liveCall,gankPing,signalChoices,signalIcon,specialSignals} from './signals.js'
+import {latestSignal,liveCall,gankPing,signalChoices,signalIcon,specialSignals} from './signals.js'
+import {canGesture,hasFollowMe} from './locomotion.js'
 import {riverPing} from './river-team.js'
 import {floor} from './replay-motion.js'
 
@@ -14,7 +15,8 @@ const icons=new Set([...names.keys(),...specialSignals])
 // pulse clock separate from visibility so an interrupted call doesn't
 // fade in anticipation of a switch or restart when it returns.
 export function signalRecorder(g){
-  const orders=[],reports=[],events=[]
+  const orders=[],reports=[],events=[],gestures=[]
+  const gesturesEnabled=hasFollowMe(g.player.hero.id)
   const announced=new WeakMap()
   function sample(rows,c){
     const last=rows.at(-1)
@@ -36,17 +38,43 @@ export function signalRecorder(g){
     }
     rows.push(g.time,{at:c.at,until:c.until,type:c.type,icon,hero,raised,points:[g.time,c.x,c.y]})
   }
+  // Only the local hero gestures. The marker can outlive an interrupted
+  // clip, and a teammate's subsequent ping must never trigger it again.
+  let lastAt,gesture
+  function watchGesture(){
+    const c=latestSignal(g),u=g.player,t=g.time
+    if(!gesture&&c?.at===lastAt)return
+    const idle=canGesture(g)&&!(u.busy>t||u.swingMotion?.poseEnd>t&&u.action===u.swingMotion.action||
+      u.chargingAt!=null||u.hurricane)
+    if(gesture&&(t>=gesture.until||c?.at!==lastAt||!idle)){
+      gesture.until=Math.min(t,gesture.until)
+      gesture=null
+    }
+    if(!c||lastAt===c.at)return
+    lastAt=c.at
+    if(!idle||(c.type!=='gather'&&c.type!=='coming')||t-c.at>=.15)return
+    gesture={at:c.at,until:c.at+2,type:c.type}
+    gestures.push(t,gesture)
+  }
   function capture(){
     sample(orders,primarySignal(g))
     sample(reports,g.signalReport?.until>g.time?g.signalReport:null)
+    if(gesturesEnabled)watchGesture()
   }
   // Input can arrive between simulation ticks, including just before a
   // moving target vanishes. Sample before the next visibility update.
   g.recordSignal=capture
   return {capture,finish(){
     delete g.recordSignal
-    return {orders,reports,events}
+    return {orders,reports,events,gestures}
   }}
+}
+
+export function gestureAt(track,time){
+  const rows=track?.gestures
+  if(!Array.isArray(rows)||rows.length%2)return
+  const c=rows[floor(rows,time,2)+1]
+  if(c?.at<=time&&c.until>time)return c
 }
 
 export function signalsAt(track,time,heroes){

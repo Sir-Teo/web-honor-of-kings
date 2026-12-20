@@ -141,23 +141,28 @@ export function travelPose(u,m,action,t,reduced,distance){
 // Visual only. Never queue a late gesture after a cast, recall or camera pan.
 export const greeting=id=>id===117?'SayHi':id===538?'Hi':null
 export const hasFollowMe=id=>!!greeting(id)
+export function canGesture(g){
+  const {player:u,time:t}=g
+  return !!u.hp&&!u.moving&&!u.recall&&!(u.stun>t||u.moonUntil>t||u.teleport||g.portal.channel?.u===u)
+}
 export function signalPose(g,model,action,reduced){
-  const {player,time}=g,call=latestSignal(g)
+  const {player,time}=g,call=g.replay?g.replayGesture:latestSignal(g)
   if(!call)return
   const name=call.type==='gather'?'FollowMe':call.type==='coming'?greeting(player.hero.id):null
   if(!name)return
   const age=time-call.at
   if(age<0||age>2)return
   const clip=model.clips[name]
-  if(model.signalAt!==call.at){
-    model.signalAt=call.at
-    model.following=!!clip&&age<.15
+  const stopped=reduced||action!=='Idle'||!canGesture(g)
+  if(!g.replay){
+    if(model.signalAt!==call.at){
+      model.signalAt=call.at
+      model.following=!!clip&&age<.15
+    }
+    if(stopped)model.following=false
+    if(!model.following)return
   }
-  if(reduced||action!=='Idle'||!player.hp||player.moving||player.recall||
-    player.stun>time||player.moonUntil>time||player.teleport||g.portal.channel?.u===player){
-    model.following=false
-  }
-  if(!model.following||!clip)return
+  if(stopped||!clip)return
   const left=duration(clip)-age
   if(left<=0)return
   return {name,elapsed:age,baseTime:time,weight:Math.min(1,age/.1,left/.14)}

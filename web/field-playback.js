@@ -2,7 +2,7 @@ import {floor,move} from './replay-motion.js'
 import {Match} from './game.js'
 import {waveTypes} from './waves.js'
 import {spellPlayback} from './spell-recording.js'
-import {signalsAt} from './signal-recording.js'
+import {signalsAt,gestureAt} from './signal-recording.js'
 
 const skins=new Set([...waveTypes.flatMap(type=>[type+0,type+1]),'vanguard','tempest'])
 function troop(a){
@@ -40,6 +40,7 @@ export function fieldPlayback(report,track,settings={}){
   function seek(t,index){
     game.time=t
     game.replaySignals=signalsAt(track.signals,t,game.heroes)
+    game.replayGesture=gestureAt(track.signals,t)
     game.units=[]
     game.bosses=t>=1200?[game.storm]:pits
     for(const {a,u,channels} of units){

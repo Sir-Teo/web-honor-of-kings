@@ -404,6 +404,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       for(const name of ['FollowMe',greeting(id)])motion(id,name).then(clip=>{
         if(disposed)return
         body.clips[name]=clip
+        game.onReplayAsset?.()
       }).catch(console.warn)
     }
     // Optional variations never hold up entry to a match.

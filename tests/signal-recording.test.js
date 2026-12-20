@@ -115,3 +115,45 @@ test('orders override river and gank signals, then reveal only a still-visible p
   assert.deepEqual(at(2.3),[])
   assert.equal(signals.events.length,3)
 })
+
+test('Wuyan and Ying seek into their own greeting clips and never resume interrupted gestures',async()=>{
+  const {signalPose,greeting}=await import('../web/locomotion.js')
+  const {readFileSync}=await import('node:fs')
+  for(const id of [117,538]){
+    const g=new Match(heroes.find(h=>h.id===id))
+    beginRecording(g)
+    const step=(t,props={})=>{
+      Object.assign(g.player,props)
+      g.time=t
+      captureFrame(g)
+    }
+    assert.ok(sendSignal(g,'gather',g.player))
+    step(.5,{moving:true})
+    step(.6,{moving:false})
+    step(1)
+    assert.ok(sendSignal(g,'coming',g.player))
+    step(1.8,{action:'Atk1',busy:1.95})
+    step(2)
+    step(3,{moving:true})
+    assert.ok(sendSignal(g,'coming',g.player))
+    step(3.03,{moving:false})
+    step(4)
+    const {game,seek}=fieldPlayback(g,structuredClone(finishRecording(g)).field)
+    const model={clips:{}}
+    for(const key of ['FollowMe',greeting(id)])
+      model.clips[key]=JSON.parse(readFileSync('web/assets/'+id+'-'+key.toLowerCase()+'.json'))
+    const pose=(t,reduced=false)=>{
+      seek(t,4)
+      return signalPose(game,model,'Idle',reduced)
+    }
+    assert.equal(pose(3.1),undefined)
+    assert.equal(pose(2),undefined)
+    assert.equal(pose(1.5).name,greeting(id))
+    assert.equal(pose(1.5).elapsed,.5)
+    assert.equal(pose(1.5,true),undefined)
+    assert.equal(pose(.7),undefined)
+    assert.equal(pose(.3).name,'FollowMe')
+    assert.equal(pose(1.5).weight,1)
+    assert.equal(pose(1.8),undefined)
+  }
+})

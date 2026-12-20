@@ -332,6 +332,8 @@ For a newly recorded match, choose **3D** or press **F** in Replay to follow the
 
 Choose a **Team** entry in **Jump to event** to pause at a signal. Press **Play** to watch the marker move. The overview shows every active signal from your side. In 3D, signals appear within the camera view. A call stops tracking an enemy when your team loses sight of them, even when you follow that enemy in Replay. Quick reports can appear alongside an order. Earlier recordings lack this signal history.
 
+If you played Wuyan or Ying, follow your hero in 3D to see the APK gestures for **Assemble** and **On my way**. Replay uses the idle state at the command tick. Moving or attacking cuts the gesture short. Reduced motion keeps the icons and skips the gestures.
+
 Run `node --test tests/signal-recording.test.js` to check visibility and timing. Run `node tests/signal-replay.cjs` to check the APK markers in the map and battlefield views after reloading History and rewinding.
 
 The field view reconstructs the fight with the browser game's APK models, terrain and animation clips. It samples movement ten times per second for the first 40 minutes and five times per second after that. It also tracks combat changes between samples, including released attacks, hit flashes and health loss. Seeking uses these records without running the bots or accepting battle commands.
