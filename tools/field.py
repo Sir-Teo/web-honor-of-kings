@@ -783,7 +783,6 @@ def export_field():
                           ('thunder-ring.png','697e22991b6f0fa6',128),
                           ('thunder-core.png','38fcd01faa3c2147',128),
                           ('thunder-flash.png','f78fa50745d2ac0e',128),
-                          ('cinder.png','87964f43f5e8d961',128),
                           ('fire-pulse.png','6acd355338e593cd',128),
                           ('ember.png','cbace0ecb93cad78',128),
                           ('blaze.png','6f649bf8ddf19c9b',128),

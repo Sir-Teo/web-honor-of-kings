@@ -170,6 +170,25 @@ export function sampleOak(){
     [i,clip.rows.length-1,...[z,x,y].map(n=>Number(n.toFixed(5)))])
 }
 
+// MeiLin's spellbook is Prop1 in both cast clips. Preserve the existing
+// 120 ms windup and 40 ms stagger, sampling between the 30 Hz poses.
+export function sampleAngela(){
+  const {nodes,parts}=load(142)
+  const model=instantiate(nodes,parts,null,null,null,true)
+  model.scale.multiplyScalar(1.25)
+  const book=model.getObjectByName('Bip001 Prop1')
+  return [1,2].map(slot=>{
+    const clip=load('142-spell'+slot)
+    if(clip.rate!==30||clip.rows.length!==37-slot)throw Error('Unexpected Angela Spell'+slot)
+    return (slot===1?[3.6,4.8,6]:[3.6]).map(frame=>{
+      animate(model,clip,frame/clip.rate,false,true)
+      const {x,y,z}=book.getWorldPosition(new Vector3())
+      if(z<1.2||z>1.5)throw Error('Unexpected book position')
+      return [frame,clip.rows.length-1,...[z,x,y].map(n=>Number(n.toFixed(5)))]
+    })
+  })
+}
+
 export function sampleOrigins(){
   const launches={},rightHand=[]
   for(const [id,attacks] of Object.entries(motions)){
@@ -233,7 +252,7 @@ export function sampleStrikes(){
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const lines=['// Extracted by tools/shot-origins.mjs. Frame, last frame, forward, side, height.']
-  for(const [key,value] of Object.entries({...sampleOrigins(),muzzles:sampleMuzzles(),sunOrigin:sampleSun(),cannonOrigin:sampleCannon(),dajiOrigins:sampleDaji(),fanOrigin:sampleFan(),oakDraw:sampleOak()})){
+  for(const [key,value] of Object.entries({...sampleOrigins(),muzzles:sampleMuzzles(),sunOrigin:sampleSun(),cannonOrigin:sampleCannon(),dajiOrigins:sampleDaji(),fanOrigin:sampleFan(),oakDraw:sampleOak(),flameOrigins:sampleAngela()})){
     lines.push('export const '+key+'='+JSON.stringify(value))
   }
   writeFileSync(asset('shot-origins.js'),lines.join('\n')+'\n')

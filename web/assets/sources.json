@@ -9153,7 +9153,8 @@
   },
   "cinder.png": {
     "key": "87964f43f5e8d961",
-    "sha256": "3adcf18d9db086a348ab6a6ee5528fd6d14813080f1ddc78a99f13529dc29c54"
+    "sha256": "3adcf18d9db086a348ab6a6ee5528fd6d14813080f1ddc78a99f13529dc29c54",
+    "match": "visual"
   },
   "fire-pulse.png": {
     "key": "6acd355338e593cd",
@@ -19700,5 +19701,137 @@
   "oak/halo/Texture2D": {
     "key": "c41c377716d6ed78",
     "sha256": "4aff5d6e599641f61a90789ddb035d3cf82a350694eaa2476292b4776c5f8419"
+  },
+  "angela/ring/Mesh": {
+    "key": "8cdc16a45e6390a1",
+    "sha256": "3fe99d5f3a6541315379c3db10d4144b9a03444d23b424233e659caa76b0161e"
+  },
+  "angela/ring/Material": {
+    "key": "e7214571557e49f5",
+    "sha256": "04330f50cad39870b2ef2e8b3ac38788510d9ff8a4a641f31989085735104b26"
+  },
+  "angela/ring/Texture2D": {
+    "key": "4084944c122c0175",
+    "sha256": "6142969b8ed1e7b9a5ce74d310595e1f9a002a59c8e49f59b1b629dafd33e73c"
+  },
+  "angela/ring/prefab": {
+    "key": "512e1367a38ed2d8",
+    "sha256": "bfa625c3df698e8c049d55ba78408a1d4958cd3f673b2124da12c05ff54dbeb2"
+  },
+  "angela/cinder.png/texture": {
+    "key": "5fd5bb79ed6a0b98",
+    "sha256": "529d5ae97878af6ced6f61d0c3954c9a397ec59a08cca717e9ade61fababe5af"
+  },
+  "angela/barrage-halo.png/texture": {
+    "key": "f2de855b20898ade",
+    "sha256": "c6cdf69647a2f99d551dc071d922e35b7d3cb33c12577690f45961f001245363"
+  },
+  "barrage-halo.png": {
+    "key": "c5873afe77006d31",
+    "sha256": "365c103b0ec7e9f0a4277c92493346320640107a699842dcb5664072e7ffeb07",
+    "match": "visual"
+  },
+  "angela/cinders-spiral.png/texture": {
+    "key": "a84836b67a8c3fdd",
+    "sha256": "2bddfa533b457c506dfb50ba140b2a890dbd476a98748c4b54725b4fe30bee77"
+  },
+  "cinders-spiral.png": {
+    "key": "99a80d47ab822606",
+    "sha256": "bba4e4ecdd4e4c244e43785a56056795c18d5fbea3ec095049b1ebc77c414e40",
+    "match": "visual"
+  },
+  "angela/cinders-flame.png/texture": {
+    "key": "4084944c122c0175",
+    "sha256": "6142969b8ed1e7b9a5ce74d310595e1f9a002a59c8e49f59b1b629dafd33e73c"
+  },
+  "cinders-flame.png": {
+    "key": "2c72c0c7bec4d5e0",
+    "sha256": "c0d41ade5d01e2101610d40c4049162a230655a274a00d7561fdd0fcfd672ac2",
+    "match": "visual"
+  },
+  "angela/cinders-mask.png/texture": {
+    "key": "83118503b17da090",
+    "sha256": "939dc52c559259aae6c6d831c5e3706df5ef36380982534f0fa3296847932a22"
+  },
+  "cinders-mask.png": {
+    "key": "7fec2231cda76c71",
+    "sha256": "1ac3c9be0d3cf009b9e57c8344791831c1e50b09db73e06c4a12942e0a241a72",
+    "match": "visual"
+  },
+  "angela/orb-low": {
+    "key": "447d9ebc9687f08b",
+    "sha256": "ee651df49fbe7cae0d996c1a5d2f04409954262fa65a82ac1bcf9b330332e1ce"
+  },
+  "angela/floor": {
+    "key": "dd92e8c1afa35446",
+    "sha256": "0baa497942ec4866a1588e71c372d0774f89c14f26b3943f0659ca014b454ff7"
+  },
+  "angela/burst": {
+    "key": "2636b43274abdde6",
+    "sha256": "6e7ad1fe69086b609a6d607683c1de3332808ff9bc976ff62ba5f762227ddb8f"
+  },
+  "angela/center": {
+    "key": "8f35103dbdd3a02c",
+    "sha256": "d13a777890b311dffe2cb902fd6d90a6fd06401421be4ef519c7780a1a055f6a"
+  },
+  "angela/orb/c1842ca933113823": {
+    "key": "c1842ca933113823",
+    "sha256": "7c9523e8c57e557ccbf0a3fff55af8e1eec62d98c348c974ba103d97ef1e96c5"
+  },
+  "angela/orb/456a0a6837bb5434": {
+    "key": "456a0a6837bb5434",
+    "sha256": "f252e7f30a32bc8bf122f0a07fbe942d53a96e2c875a9e47686ac5d90c928854"
+  },
+  "angela/halo/904d53fec2078477": {
+    "key": "904d53fec2078477",
+    "sha256": "fc8e1b214b67e8a1be914eb77d416d5e221fdc2045b7e9f7a92b563aa1e589fe"
+  },
+  "angela/funnels/33a6f36481790f06": {
+    "key": "33a6f36481790f06",
+    "sha256": "fc558ee70a1362b81533697edfabf1e1539b6a8e31e9b406d66df7c6ad17a839"
+  },
+  "angela/funnels/a9443e16db96bf75": {
+    "key": "a9443e16db96bf75",
+    "sha256": "5305a09153479d3b1644e9a57fa841de7330b1db47c2cbd62c48d81964898a30"
+  },
+  "angela/ring/e7214571557e49f5": {
+    "key": "e7214571557e49f5",
+    "sha256": "04330f50cad39870b2ef2e8b3ac38788510d9ff8a4a641f31989085735104b26"
+  },
+  "angela/floor/ef917ce65d321b9c": {
+    "key": "ef917ce65d321b9c",
+    "sha256": "4fcf69aa7f70c0a0bec5d4046bc58b2ce1779d11201957180409c72da1f13d20"
+  },
+  "angela/burst/e58dfbcf97b9ef77": {
+    "key": "e58dfbcf97b9ef77",
+    "sha256": "fc9e12c267b35f53d13a78b21df15a080e4a295590072a33f211cb0ea4804219"
+  },
+  "angela/center/3dbaf945cff1f45f": {
+    "key": "3dbaf945cff1f45f",
+    "sha256": "0ac6e33001e8859a886972b77a64aba307cefa2d65ef9f86120fe1a418d25bab"
+  },
+  "angela/2be8097899229296/prefab": {
+    "key": "2be8097899229296",
+    "sha256": "c4867f8342f3d9d812e8efde76bebcc0dffa5de3785a61ea2c50d9f266ad6b96"
+  },
+  "angela/6e1203b87c33eea5/prefab": {
+    "key": "6e1203b87c33eea5",
+    "sha256": "d9d35c5ad36c62a62ad4ec2c8956ad16fa4d83816f1602c3e772d6ef3fde19ed"
+  },
+  "angela/512e1367a38ed2d8/prefab": {
+    "key": "512e1367a38ed2d8",
+    "sha256": "bfa625c3df698e8c049d55ba78408a1d4958cd3f673b2124da12c05ff54dbeb2"
+  },
+  "angela/86b1ddd1d469bdf4/prefab": {
+    "key": "86b1ddd1d469bdf4",
+    "sha256": "27a98b58e1bd9ae17fc3b330f74856294665ef64d9e801e9831cbcfaa09286dd"
+  },
+  "angela/55debcd1e775fd87/prefab": {
+    "key": "55debcd1e775fd87",
+    "sha256": "f0e413211cac15c30b342f3e8165d67f3221674d276e525ebf151dedc9bcf881"
+  },
+  "angela/d3412994211cadf6/prefab": {
+    "key": "d3412994211cadf6",
+    "sha256": "fb25583b15f4768ad85a270afe9f3bbf9f8a9036a7cb7e1574c0c32001be8116"
   }
 }
