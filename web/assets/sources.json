@@ -15458,5 +15458,9 @@
     "sprite": "HreoSeelct_cIon_eWnhao",
     "control": "Image",
     "form": "hero-select/form"
+  },
+  "166-controller": {
+    "key": "3f90030d0db1cea3",
+    "sha256": "235de728b61b297195d6c64fbb14900c8137bd8c8a873643d0a05dee0569b0bb"
   }
 }

@@ -1,3 +1,5 @@
+import {movingCasts} from './assets/hero-transitions.js'
+
 export const heroes=[
   {id:166,cdStep:[0.6, 0.6, 7],mana:0,cost:[0, 0, 0],name:'Arthur',role:'Fighter',lane:'Clash Lane',hp:3628,atk:175,move:385,range:3.2,
    skills:[['Valiant Charge',8,'Gain 30% speed for 3s. Attack to dash and silence for 1.25s. Mark heroes for 5s to deal bonus magic damage and speed up nearby allies. Aim to dash when no enemies are close.'],['Whirling Strike',12,'Orbit holy shields for 5s, damaging nearby enemies every second.'],['Might of Excalibur',42,'Leap to an enemy hero for 16–24% of their max HP as magic damage. Launch nearby foes for 0.5s and burn the ground for 5s.']]},
@@ -125,7 +127,9 @@ const followUps={
 export function previewClips(hero,slot,suit=false){
   if(hero.id===153&&slot===2)return ['Spell3_1','Spell3_2']
   if(hero.id===538&&slot>0)return ['Spell'+(slot+1)+'_1','Spell'+(slot+1)+'_2']
-  return [action(hero,slot)+(suit?'_Suit':''),...(followUps[hero.id]?.[slot]||[])]
+  const name=action(hero,slot)
+  const standing=movingCasts[hero.id]?.[name]?.[0]??name
+  return [standing+(suit?'_Suit':''),...(followUps[hero.id]?.[slot]||[])]
 }
 
 

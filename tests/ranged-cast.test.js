@@ -5,6 +5,7 @@ import {Match} from '../web/game.js'
 import {heroes,action} from '../web/heroes.js'
 import {castPose,recoverableCast} from '../web/cast-motion.js'
 import {runSeconds} from '../web/locomotion.js'
+import {movingCasts} from '../web/assets/hero-transitions.js'
 
 function cast(id,i,aim={x:1,y:0},speed=0){
   const g=new Match(heroes.find(h=>h.id===id))
@@ -19,11 +20,12 @@ function cast(id,i,aim={x:1,y:0},speed=0){
   const clip=load(name)
   const first=action(u.hero,0)
   const m={clips:{[first]:load(first),[name]:clip}}
+  for(const pair of Object.values(movingCasts[id]||{}))for(const branch of pair)m.clips[branch]=load(branch)
   const pose=(t,reduced=false)=>castPose(u,m,t<u.busy?u.action:u.moving?'Run':'Idle',t,reduced)
   return {g,u,clip,pose}
 }
 
-test('all 32 recoverable casts sample the APK clock through recovery without extending busy',()=>{
+test('all 35 recoverable casts sample the APK clock through recovery without extending busy',()=>{
   let count=0
   for(const {id} of heroes)for(let i=0;i<3;i++){
     if(!recoverableCast(id,i))continue
@@ -33,7 +35,7 @@ test('all 32 recoverable casts sample the APK clock through recovery without ext
     assert.equal(u.busy,id===174&&i===0?u.oak.release+.12:id===174&&i===2?1.2:.65)
     assert.ok(duration>u.busy)
     assert.ok(u.castMotion.duration||length<=63/30)
-    assert.equal(pose(u.busy+.01).name,u.action)
+    assert.equal(pose(u.busy+.01).name,id===166&&i===1?'Spell2_Idle':u.action)
     assert.ok(Math.abs(pose(duration/2).elapsed-length/2)<1e-6)
     const charged=id===114&&i===0
     assert.equal(pose(duration-.08).base,charged?'Spell1_idle':'Idle')
@@ -41,7 +43,7 @@ test('all 32 recoverable casts sample the APK clock through recovery without ext
     else assert.equal(pose(duration),undefined)
     count++
   }
-  assert.equal(count,32)
+  assert.equal(count,35)
 })
 
 test('walking during the fan throw preserves the release bearing then hands off to the current stride',()=>{
@@ -182,4 +184,39 @@ test('a slam can release into walking after contact and a new cast replaces its 
   assert.ok(target.launchedUntil>g.time)
   assert.ok(g.cast(u,1))
   assert.equal(u.castMotion.action,'Spell2')
+})
+
+test('movement changes the Whirling Strike pose once without replaying the shield sweep',()=>{
+  const {u,g,pose}=cast(166,1)
+  assert.equal(pose(.1).name,'Spell2_Idle')
+  const end=u.whirlUntil
+  g.input.move={x:1,y:0}
+  g.tick(.7)
+  assert.equal(pose(g.time).name,'Spell2')
+  assert.equal(pose(g.time).elapsed,.7)
+  g.input.move={x:0,y:0}
+  g.tick(.1)
+  assert.equal(pose(g.time).name,'Spell2_Idle')
+  assert.ok(Math.abs(pose(g.time).elapsed-.8)<1e-7)
+  u.charge=u.valiantUntil=3
+  assert.equal(pose(1).base,'Spell1_Idle')
+  assert.equal(pose(1.2).name,'Spell1_Idle')
+  assert.equal(pose(4),undefined)
+  assert.equal(u.whirlUntil,end)
+})
+
+test('Garuda only resumes a barrage when it is still active and the other spell has released',()=>{
+  const {u,g,pose}=cast(110,1)
+  g.input.move={x:1,y:0}
+  g.tick(.25)
+  assert.equal(pose(g.time).name,'Spell2_Run')
+  g.tick(.55)
+  assert.equal(pose(g.time).name,'Spell2_Run')
+  assert.ok(g.cast(u,2))
+  assert.ok(g.cast(u,0))
+  g.tick(.3)
+  assert.equal(pose(g.time).name,'Spell1_Run')
+  g.tick(.4)
+  assert.ok(u.volley)
+  assert.equal(u.castMotion,null)
 })

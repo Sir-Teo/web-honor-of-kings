@@ -12,7 +12,6 @@ import {volleyTime} from './garuda-motion.js'
 
 export const formationInterval=.5,formationPulses=5
 const structure=e=>e.kind==='tower'||e.kind==='base'
-export const movingCasts=['Spell1_Run','Spell2_Run','Spell3_3_Run','Spell3_4_Run']
 export const wingShield=u=>300+30*(u.ranks[1]-1)+.55*(u.magic||0)
 export const featherSlow=u=>.15+.03*(u.ranks[0]-1)
 export function wingSpeed(u,t){

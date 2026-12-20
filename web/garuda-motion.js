@@ -1,3 +1,5 @@
+import {movingCasts} from './assets/hero-transitions.js'
+
 // 12.1.1.10 Animator states Spell3_ready, Spell3_loop and Spell3_end.
 // Only the middle pose repeats. Burst follows the separate Spell3_4_1 exit.
 export const readyTime=26/30,closeTime=41/30,volleyTime=5
@@ -14,9 +16,9 @@ export function openWings(name,elapsed){
 
 export function volleyPose(u,action,t){
   if(!u.hp||u.recall||u.stun>t)return
-  const moving=u.moving?'_Run':''
+  const moving=u.moving?1:0
   if(action==='Spell3_4')
-    return {name:action+moving,elapsed:Math.max(0,t-u.busy+.6),once:true}
+    return {name:movingCasts[110].Spell3_4_1[moving],elapsed:Math.max(0,t-u.busy+.6),once:true}
   if(action!=='Run'&&action!=='Idle'&&action!=='Spell3_1')return
   const start=u.volley?.start
   if(start!=null&&t<u.volley.end){
@@ -26,5 +28,5 @@ export function volleyPose(u,action,t){
   }
   const end=u.wingFinish
   if(end!=null&&t+epsilon>=end&&t+epsilon<end+closeTime&&!(u.busy>end||u.stun>end))
-    return {name:'Spell3_3'+moving,elapsed:Math.max(0,t-end),once:true}
+    return {name:movingCasts[110].Spell3_end[moving],elapsed:Math.max(0,t-end),once:true}
 }

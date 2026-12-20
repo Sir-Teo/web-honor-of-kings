@@ -1,11 +1,12 @@
 import {groundRun,runSeconds} from './locomotion.js'
 import {winterInterval,winterPulses} from './zhaojun.js'
+import {movingCasts} from './assets/hero-transitions.js'
 
 // Casts that can blend directly to Idle or Run. Other
 // actions (the steerable beam, Shadow's dash) have dedicated pose clocks.
 export function recoverableCast(id,i){
   return [106,109,112,118,152,174,184].includes(id)||
-    (id===114||id===123||id===142||id===153)&&i<2||id===169&&i>0||id===166&&i===2
+    (id===110||id===114||id===123||id===142||id===153)&&i<2||(id===169||id===166)&&i>0
 }
 
 export function beginCastMotion(u,i,t,face){
@@ -20,7 +21,8 @@ export function beginCastMotion(u,i,t,face){
   const duration=id===174&&i===0?76/(30*u.oak.rate):
     song?(i===0?u.songEnd:u.tuneEnd)-t:
     id===152&&i===2?winterInterval*winterPulses:0
-  u.castMotion={start:t,action:u.action,yaw:Math.atan2(face.x,face.y),duration,song,step:Infinity}
+  const pair=movingCasts[id]?.[u.action]
+  u.castMotion={start:t,action:u.action,yaw:Math.atan2(face.x,face.y),duration,song,pair,step:Infinity}
 }
 
 const blend=.16
@@ -29,31 +31,38 @@ export function recoverCast(u,t,channel){
   if(!cast||u.halberdSlash)return
   // Once the player walks out of recovery, a quick stop must not resume
   // the spell. Record the step even if this hero is outside the camera.
-  if(!cast.song&&u.moving&&t>=u.busy-blend)cast.step=Math.min(cast.step,t)
+  if(!cast.song&&!cast.pair&&u.moving&&t>=u.busy-blend)cast.step=Math.min(cast.step,t)
   // Daji's charm is the longest cast without an explicit duration.
   if(!u.hp||u.stun>t||u.recall||u.moonUntil>t||channel===u||u.action!==cast.action||u.mechSpin&&t>=u.busy||
-     t>=cast.step+blend||t>=cast.start+(cast.duration||63/30))u.castMotion=null
+    u.volley&&t>=u.busy||t>=cast.step+blend||t>=cast.start+(cast.duration||63/30))u.castMotion=null
 }
 
 // The last activation pose (frame 27) meets frame zero of the charged idle.
 // Both hovering loops share 41 frame intervals, independent of ground speed.
-function chargedPose(u,t){
+function chargedPose(u,t,moving=u.moving){
+  if(u.hero?.id===166){
+    if(moving&&u.valiantUntil>t)return {name:'Spell1_Run'}
+    if(!moving&&u.charge>t)return {name:'Spell1_Idle'}
+  }
   if(u.hero?.id===114&&u.slam>t)
-    return {name:u.moving?'Spell1_run':'Spell1_idle',elapsed:Math.max(0,t-u.slam+4-27/30)}
+    return {name:moving?'Spell1_run':'Spell1_idle',elapsed:Math.max(0,t-u.slam+4-27/30)}
 }
 
 function recoveryPose(u,m,action,t,reduced){
   const cast=u.castMotion
   if(!cast||u.action!==cast.action||u.recall||!u.hp||u.stun>t||
     action!==cast.action&&action!=='Idle'&&action!=='Run')return
-  const name=cast.action,clip=m.clips[name],length=(clip.rows.length-1)/clip.rate
+  // Both branches of a MoveState tree share a clock. Starting or stopping
+  // mid-cast must never replay the first frame or restart the damage effect.
+  const name=cast.pair?.[u.moving?1:0]??cast.action
+  const clip=m.clips[name],length=(clip.rows.length-1)/clip.rate
   const duration=cast.duration||length,age=t-cast.start
   if(age<0||age>=duration)return
   const elapsed=age*length/duration
-  // Cai Yan stays seated on her instrument while moving. Other casters
-  // keep the launch bearing even as movement updates their simulation face.
+  // Cai Yan's songs and MoveState casts travel with the player. Other
+  // casters keep the launch bearing even when the simulation turns.
   const turn=u.moving&&u.runYaw!=null?u.runYaw:Math.atan2(u.face.x,u.face.y)
-  const yaw=cast.song?turn:cast.yaw
+  const yaw=cast.song||cast.pair?turn:cast.yaw
   const start=Math.min(duration-blend,cast.step-cast.start)
   if(age<=start)return {name,elapsed,yaw,once:true}
   const charged=chargedPose(u,t)
@@ -70,8 +79,7 @@ export function castPose(u,m,action,t,reduced=false){
   const recovery=recoveryPose(u,m,action,t,reduced)
   if(recovery)return recovery
   const id=u.hero?.id
-  if(id===114&&(action==='Idle'||action==='Run'))return chargedPose(u,t)
-  if(id===166&&action==='Idle'&&u.charge>t)return {name:'Spell1_Idle'}
+  if((id===114||id===166)&&(action==='Idle'||action==='Run'))return chargedPose(u,t,action==='Run')
   if(id===105&&action==='Spell2_Suit'&&u.magma)
     return {name:action,elapsed:Math.max(0,t-u.magma.end+1)}
   if(id===123&&action==='Spell3_1')return {name:action,elapsed:Math.max(0,t-u.halberdStart)}

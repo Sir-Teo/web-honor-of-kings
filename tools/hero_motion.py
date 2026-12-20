@@ -98,28 +98,57 @@ def record(key, data):
     return dict(key=key, sha256=hashlib.sha256(data).hexdigest())
 
 
-def rest_timing(source, controllers):
-    """Only take unconditional, fixed-second transitions on the normal form."""
-    values = {}
+def movement_pairs(anim, clips):
+    """Read the stationary and moving leaves of simple one-shot MoveState trees."""
+    names = dict(anim.m_TOS)
+    for machine in anim.m_Controller.m_StateMachineArray:
+        for ref in machine.data.m_StateConstantArray:
+            state = ref.data
+            if state.m_Loop or state.m_Speed != 1:
+                continue
+            for tree in state.m_BlendTreeConstantArray:
+                nodes = [n.data for n in tree.data.m_NodeArray]
+                if not nodes or names.get(nodes[0].m_BlendEventID) != 'MoveState':
+                    continue
+                parent = nodes[0]
+                if parent.m_Blend1dData.data.m_ChildThresholdArray != [0, 1]:
+                    continue
+                leaves = [nodes[i] for i in parent.m_ChildIndices]
+                if len(leaves) != 2 or any(n.m_ChildIndices or n.m_ClipID == 0xffffffff for n in leaves):
+                    continue
+                pair = [clips[anim.m_AnimationClips[n.m_ClipID].path_id]['name'] for n in leaves]
+                if pair[0] != pair[1]:
+                    yield names[state.m_NameID], pair
+
+
+def controller_timing(source, clips, controllers):
+    """Read locomotion exits and the two-clip movement branches used during casts."""
+    values, pairs = {}, {}
     for hero, transitions in [(110, [('Run', 'Run_Rest')]),
+                              (166, []),
                               (537, [('Idle', 'Idle_Rest'), ('Idle_Rest', 'Idle')])]:
         blob = (root/prefabs[hero]).read_bytes()
         animator, = [o.read(check_read=False) for o in UnityPy.load(blob).objects if o.type.name == 'Animator']
         ident = animator.m_Controller.path_id
         data = source(f'{hero}-controller', controllers[ident]['key'])
         obj, = [o for o in UnityPy.load(data).objects if o.path_id == ident]
-        entries = list(states(obj.read(check_read=False)))
+        anim = obj.read(check_read=False)
+        entries = list(states(anim))
+        branches = dict(movement_pairs(anim, clips))
+        if branches:
+            pairs[hero] = branches
         for origin, dest in transitions:
             link, = [t for _, state in entries if state['state'] == origin and state['speed'] == 1
                      for t in state['exits'] if t['to'] == dest and not t['conditions']
                      and t['exitTime'] is not None and t['seconds']]
             values[f'{hero}-{origin}'] = dict(cycles=link['exitTime'], blend=link['blend'])
-    return 'export const restTiming=' + json.dumps(values, separators=(',', ':'))+'\n'
+    return ''.join(f'export const {key}=' + json.dumps(value, separators=(',', ':'))+'\n'
+                   for key, value in [('restTiming', values), ('movingCasts', pairs)])
 
 
 def export_timing(source):
-    _, controllers = catalog()
-    (out/'hero-transitions.js').write_text(rest_timing(source, controllers))
+    clips, controllers = catalog()
+    (out/'hero-transitions.js').write_text(controller_timing(source, clips, controllers))
 
 
 def compare(hero, actions, refs, sources, sync):
@@ -198,7 +227,7 @@ def main():
         refs = linked_clips(hero, clips, controllers)
         report[hero] = compare(hero, actions[str(hero)], refs, sources, args.sync)
     timing_issues = []
-    if args.hero in (None, 110, 537):
+    if args.hero in (None, 110, 166, 537):
         def controller_source(name, key):
             data = (root/key).read_bytes()
             if args.sync:
@@ -206,13 +235,13 @@ def main():
             elif sources.get(name) != record(key, data):
                 timing_issues.append(f'{name} source mismatch')
             return data
-        timing = rest_timing(controller_source, controllers)
+        timing = controller_timing(controller_source, clips, controllers)
         target = out/'hero-transitions.js'
         if not target.exists() or target.read_text() != timing:
             if args.sync:
                 target.write_text(timing)
             else:
-                timing_issues.append('Animation exit or blend timing differs from the controller')
+                timing_issues.append('Animation exits or movement branches differ from the controller')
     if args.sync and sources != json.loads(source_file.read_bytes()):
         source_file.write_text(json.dumps(sources, indent=2)+'\n')
     path = Path('.work/hero-motion'+(f'-{args.hero}' if args.hero else '')+'.json')
