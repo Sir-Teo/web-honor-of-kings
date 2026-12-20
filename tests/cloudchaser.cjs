@@ -71,7 +71,7 @@ async function main(){
       }
       const {cloudchaser}=await import('../web/assets/cloudchaser.js')
       const result=await p.evaluate(name=>{
-        const u=game.player,dash=u.cloudDash
+        const u=game.player,dash=u.sweepDash
         if(!dash)throw Error('no dash '+u.action)
         const frames=[]
         for(let j=0;j<=24;j++){
@@ -81,7 +81,7 @@ async function main(){
           frames.push({x:u.x,y:u.y,hip:hip.position.z,actor:actor.position.x,cam:view.cameraCenter().x,
             fire:flame?.position.x,hp:game.heroes[5].hp})
         }
-        return {frames,goal:dash.to.x,done:u.cloudDash===null}
+        return {frames,goal:dash.to.x,done:u.sweepDash===null}
       },name)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/cloudchaser-'+width+'.jpg'})
       const length=touch?4:7

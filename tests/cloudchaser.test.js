@@ -52,7 +52,7 @@ test('a tap, half charge and full charge follow the preview with no walk or repe
       Object.assign(e,{x:u.x+x,y:u.y+y})
     }
     assert.ok(g.cast(u,1,east))
-    const wave=u.cloudDash.wave
+    const wave=u.sweepDash.wave
     g.input.move={x:0,y:1}
     for(let i=1;i<=5;i++){
       if(i===5)g.input.move={x:0,y:0}
@@ -67,7 +67,7 @@ test('a tap, half charge and full charge follow the preview with no walk or repe
       assert.equal(wide.hp,10000)
       assert.equal(far.hp,10000)
     }
-    assert.equal(u.cloudDash,null)
+    assert.equal(u.sweepDash,null)
     near(tip.featherSlow,1+5/30)
     near(u.x,end.x)
   }
@@ -90,13 +90,13 @@ test('stun or death stops the moving flame and cancels future contacts',()=>{
     const {g,u,foes:[e],step}=duel()
     Object.assign(e,{x:56,y:48})
     g.cast(u,1,east)
-    const {wave}=u.cloudDash
+    const {wave}=u.sweepDash
     step(3)
     const {x}=u
     if(death)g.hurt(e,u,1e7)
     else u.stun=1
     step(4)
-    assert.equal(u.cloudDash,null)
+    assert.equal(u.sweepDash,null)
     near(wave.end.x,x)
     near(u.x,x)
     assert.equal(e.taken,0)
@@ -142,7 +142,7 @@ test('extra frames advance only the visible stroke and never move the collision 
   frames.prepare(1/60)
   assert.equal(frames.point(u),u)
   for(let i=0;i<2;i++){frames.capture();step()}
-  const {wave}=u.cloudDash,x=u.x
+  const {wave}=u.sweepDash,x=u.x
   for(const hz of [60,90,120]){
     for(let j=0;j<hz/30;j++){
       frames.prepare(j/hz)

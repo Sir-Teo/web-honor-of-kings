@@ -1,3 +1,4 @@
+import {sweepEnd} from './dash-sweep.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
@@ -26,16 +27,12 @@ export async function spearPools(scene){
   return pools
 }
 
-function spearEnd(f,displayPoint){
-  return f.cloud?.cloudDash?.wave===f&&displayPoint?displayPoint(f.cloud):f.end
-}
-
 export async function spearModels(scene,game){
   const pools=await spearPools(scene)
   return displayPoint=>{
     for(const f of game.fx){
       if(!visible(game,f))continue
-      const {p,r,style}=f,end=spearEnd(f,displayPoint),age=game.time-f.start,a=age/f.duration
+      const {p,r,style}=f,end=sweepEnd(f,displayPoint),age=game.time-f.start,a=age/f.duration
       const dx=end.x-p.x,dz=end.y-p.y,length=Math.hypot(dx,dz)
       if(style==='burn'&&length)continue
       const pool=pools[style]||pools.cut
@@ -52,7 +49,7 @@ export async function spearModels(scene,game){
         yaw=a*2*Math.PI
         mesh.scale.setScalar(r/3.88)
       }else if(style==='rush'||style==='return'){
-        const progress=f.cloud?1:style==='rush'?Math.min(1,a*1.6):1-a
+        const progress=f.dasher?1:style==='rush'?Math.min(1,a*1.6):1-a
         mesh.position.set(p.x+dx*progress,.22,p.y+dz*progress)
         mesh.scale.set(r/4.13,r/4.13,.78)
       }else{
@@ -80,9 +77,9 @@ export function spearEffects(ctx){
   return (game,screen,s,aspect,displayPoint)=>{
     for(const f of game.fx){
       if(!visible(game,f))continue
-      const {p,r,style}=f,end=spearEnd(f,displayPoint),age=game.time-f.start,a=age/f.duration
+      const {p,r,style}=f,end=sweepEnd(f,displayPoint),age=game.time-f.start,a=age/f.duration
       const dx=end.x-p.x,dy=end.y-p.y,length=Math.hypot(dx,dy)
-      if(f.cloud&&!length)continue
+      if(f.dasher&&!length)continue
       const burn=style==='burn'
       ctx.save()
       ctx.translate(...screen(p,burn?.08:.94))

@@ -90,7 +90,7 @@ export function smiteTarget(g,u,aim){
 }
 
 function movingCast(u,t){
-  return u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||u.cloudDash||u.tempestDash||u.staffDash||u.strike||u.halberd||u.vault||u.oak||u.star?.returnAt>t
+  return u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||u.sweepDash||u.tempestDash||u.staffDash||u.strike||u.halberd||u.vault||u.oak||u.star?.returnAt>t
 }
 
 // The training map shares Teleport's movement restrictions independently

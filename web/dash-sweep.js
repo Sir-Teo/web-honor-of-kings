@@ -1,0 +1,59 @@
+import {dashLanding} from './nav.js'
+import {destination} from './lu-bu.js'
+
+// Use the aim guide's actual landing, including slides and wall crossings.
+// A dash with an in-place running clip travels uniformly. For root motion
+// the normalized samples describe how much ground has been covered.
+export function beginSweep(u,wave,dir,distance,duration,impact,path){
+  const to=dashLanding(wave.p,dir,distance)
+  wave.dasher=u
+  u.sweepDash={wave,dir:{...dir},to,duration,end:wave.start+duration,path,
+    life:u.life,action:u.action,seen:new Set(),impact}
+}
+
+export function sweepPoint({wave:{p,start},to,duration,path},t){
+  let f=Math.max(0,Math.min(1,(t-start)/duration))
+  if(path){
+    const frame=f*(path.length-1),i=Math.floor(frame)
+    f=path[i]+((path[i+1]??path[i])-path[i])*(frame-i)
+  }
+  if(f<1e-10)return p
+  if(f>1-1e-10)return to
+  return destination(p,{x:p.x+(to.x-p.x)*f,y:p.y+(to.y-p.y)*f})
+}
+
+// Detach at the last reached point, even if the same hero dashes again.
+export function sweepEnd(f,displayPoint){
+  return f.dasher?.sweepDash?.wave===f&&displayPoint?displayPoint(f.dasher):f.end
+}
+
+export function advanceSweep(g,u){
+  const {wave,dir,seen,impact,life,action,end}=u.sweepDash
+  const t=g.time
+  if(!u.hp||u.life!==life||u.stun>t||u.action!==action){
+    u.sweepDash=null
+    return
+  }
+  const next=sweepPoint(u.sweepDash,t)
+  if(next===wave.p)return
+  const from={...wave.end}
+  Object.assign(u,next)
+  Object.assign(wave.end,next)
+  // Test the swept strip, including targets crossed between two ticks.
+  function sweep(origin,v,reach){
+    for(const e of g.enemies(u,Math.hypot(reach,wave.r),origin)){
+      if(seen.has(e)||e.kind==='tower'||e.kind==='base')continue
+      const x=e.x-origin.x,y=e.y-origin.y,d=x*v.x+y*v.y
+      if(d<0||d>reach+1e-8||Math.abs(x*v.y-y*v.x)>wave.r)continue
+      seen.add(e)
+      impact(e)
+      if(!u.hp||u.life!==life)break
+    }
+  }
+  const dx=next.x-from.x,dy=next.y-from.y,length=Math.hypot(dx,dy)
+  if(length>1e-8)sweep(from,{x:dx/length,y:dy/length},length)
+  if(t+1e-8>=end&&u.hp&&u.life===life){
+    u.sweepDash=null
+    sweep(next,dir,1)
+  }
+}

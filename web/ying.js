@@ -1,8 +1,8 @@
 import {contact} from './impact-audio.js'
 import {basicHit} from './weapons.js'
 import {restore,shieldTotal} from './kits.js'
-import {open,dashLanding} from './nav.js'
-import {destination} from './lu-bu.js'
+import {open} from './nav.js'
+import {beginSweep} from './dash-sweep.js'
 import {cloudchaser} from './assets/cloudchaser.js'
 import {cloudSpeed} from './assets/hero-transitions.js'
 
@@ -32,7 +32,7 @@ export const cloudReach=(u,t)=>4+3*chargeLevel(u,t)
 export const cloudContact=(cloudchaser.length-1)/(30*cloudSpeed)
 export function beginCharge(g,u){
   const t=g.time
-  if(!u.hp||u.cloudDash||u.moonUntil>t||u.stun>t||u.silence>t||u.star?.returnAt>t||!u.ranks[1]||u.cd[1]>t||u.mana<u.hero.cost[1])return
+  if(!u.hp||u.sweepDash||u.moonUntil>t||u.stun>t||u.silence>t||u.star?.returnAt>t||!u.ranks[1]||u.cd[1]>t||u.mana<u.hero.cost[1])return
   u.chargingAt=t
   u.recall=0
 }
@@ -96,49 +96,6 @@ export function advanceStar(u,t){
   if(open(u.x,u.y))star.safe={x:u.x,y:u.y}
 }
 
-// Sample the same path for simulation ticks and fractional display frames.
-export function cloudPoint({wave:{p,start},to},t){
-  const frame=Math.max(0,Math.min(cloudchaser.length-1,(t-start)*30*cloudSpeed))
-  const i=Math.floor(frame),a=cloudchaser[i],b=cloudchaser[i+1]??a
-  const f=a+(b-a)*(frame-i)
-  if(f<1e-10)return p
-  if(f>1-1e-10)return to
-  return destination(p,{x:p.x+(to.x-p.x)*f,y:p.y+(to.y-p.y)*f})
-}
-
-// The forward hip stroke ends on frame 5. The spear then sweeps one
-// unit beyond the landing. Only test ground covered since the last step.
-export function advanceCloud(g,u){
-  const {wave,dir,seen,hit,damage,rate,life,end}=u.cloudDash
-  const t=g.time
-  if(!u.hp||u.life!==life||u.stun>t||u.action!=='Spell2_2'){
-    u.cloudDash=null
-    return
-  }
-  const done=t+1e-8>=end
-  const next=cloudPoint(u.cloudDash,t)
-  if(next===wave.p)return
-  const from={...wave.end}
-  Object.assign(u,next)
-  Object.assign(wave.end,next)
-  const dx=next.x-from.x,dy=next.y-from.y,length=Math.hypot(dx,dy)
-  function sweep(origin,v,reach){
-    for(const e of lane(g,u,origin,v,reach,2)){
-      if(seen.has(e))continue
-      seen.add(e)
-      if(hit(e,0,0,0,false,damage)&&!(e.indomitable>t)){
-        e.featherSlow=t+1
-        e.featherRate=rate
-      }
-    }
-  }
-  if(length>1e-8)sweep(from,{x:dx/length,y:dy/length},length)
-  if(done){
-    u.cloudDash=null
-    sweep(next,dir,1)
-  }
-}
-
 export function castYing(g,u,i,{start,v,hit,dash,shift,repeat}){
   const t=g.time,rank=u.ranks[i]-1,bonus=u.bonus?.attack||0
   u.yingCast={start:t,yaw:Math.atan2(v.x,v.y)}
@@ -154,13 +111,16 @@ export function castYing(g,u,i,{start,v,hit,dash,shift,repeat}){
     return
   }
   if(i===1){
-    const strength=chargeLevel(u,t),to=dashLanding(start,v,cloudReach(u,t))
+    const strength=chargeLevel(u,t),distance=cloudReach(u,t)
     u.chargingAt=null
     u.action='Spell2_2'
     const wave=spear(g,'rush',start,start,.3,2)
-    wave.cloud=u
-    u.cloudDash={wave,to,dir:{...v},life:u.life,end:t+cloudContact,seen:new Set(),hit,
-      damage:damage*(1+strength),rate:.15+.03*rank}
+    beginSweep(u,wave,v,distance,cloudContact,e=>{
+      if(hit(e,0,0,0,false,damage*(1+strength))&&!(e.indomitable>g.time)){
+        e.featherSlow=g.time+1
+        e.featherRate=.15+.03*rank
+      }
+    },cloudchaser)
     return
   }
   const main=starDamage(rank,bonus)
