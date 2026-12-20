@@ -15236,5 +15236,38 @@
     ],
     "sprite": "Signal_Btn_OpenBigMap",
     "form": "battle/signal-form"
+  },
+  "signal-missing.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1748,
+      805,
+      1790,
+      847
+    ],
+    "sprite": "Signal_Icon_XianShangXiaoShi2",
+    "form": "battle/signal-form"
+  },
+  "signal-coming.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1828,
+      805,
+      1870,
+      847
+    ],
+    "sprite": "Signal_Icon_ZaiLuShang2",
+    "form": "battle/signal-form"
+  },
+  "ping-alert.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1908,
+      805,
+      1936,
+      833
+    ],
+    "sprite": "Signal_Normal",
+    "form": "battle/signal-form"
   }
 }

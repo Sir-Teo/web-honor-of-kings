@@ -493,6 +493,8 @@ In a 5v5 battle on touch, [tap Attack, Retreat or Assemble](https://m.9u5.net/go
 
 The exporter follows the children of `Button_Signal_2`, `Button_Signal_3` and `Button_Signal_4` in the 12.1.1.10 battle form. Their sword, shield and flag use 42-pixel sprites from the common battle atlas. The browser scales the original 40-unit icons, 48-unit buttons and 57-unit spacing together. The smaller minimap markers retain their separate textures.
 
+[Swipe up or down on those buttons](https://www.kxting.com/article/20221020/498096.html) to switch to **Enemy missing**, **On my way** and **Caution**. Swipe again to return. The second set uses this form’s buttons 6–8. On desktop use **Shift+J** for Enemy missing and **Shift+U** for On my way. The expanded map includes all six calls. In the browser, the two informational calls mark a fixed location for three seconds, share the one-second cooldown and leave the current team order and walking route intact.
+
 Tap a visible enemy portrait on the expanded map to call **Attack**, or tap yourself or an ally for **Protect**. The marker follows the hero for up to seven seconds. Losing sight of an enemy ends the call immediately. Protect responders intercept visible enemy heroes near the moving ally. When icons overlap, a tap at the center of an objective still selects the objective. Choosing a command first leaves its marker at a fixed location.
 
 Small APK signal icons on ally portraits show which bots were assigned to your call. Retreat and recall take priority and hide those badges. These coordination rules are browser adaptations.

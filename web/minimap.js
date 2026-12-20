@@ -115,7 +115,10 @@ export function minimap(ctx,ground,game,portraits){
   }
   function signal(field,screen,bars){
     const call=liveCall(game)?game.call:riverPing(game)||gankPing(game)
-    if(!call)return
+    if(call)drawSignal(field,screen,bars,call)
+    if(game.signalReport?.until>game.time)drawSignal(field,screen,bars,game.signalReport)
+  }
+  function drawSignal(field,screen,bars,call){
     const icon=icons[signalIcon(call)]
     const img=icon?.naturalWidth?icon:icons[call.type]
     if(!img.naturalWidth)return

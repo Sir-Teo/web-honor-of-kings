@@ -5,7 +5,7 @@ import {attacker,finishRecap} from './recap.js'
 import {firstRespawn} from './ace.js'
 import {art} from './heroes.js'
 import {laneNames} from './shadow.js'
-import {sendSignal,liveCall,threatenedStructure} from './signals.js'
+import {sendSignal,liveCall,threatenedStructure,signalCooling} from './signals.js'
 
 const multikills=['','','Double Kill','Triple Kill','Quadra Kill','Penta Kill']
 const side=e=>e.team===2?'neutral':e.team?'red':'blue'
@@ -85,7 +85,7 @@ export function announcement(el,g){
         el.replaceChildren(defenseAlert(g,target))
       }
       const button=el.firstChild
-      button.disabled=g.call?.ready>g.time
+      button.disabled=signalCooling(g)
       const health=button.querySelector('b'),label=Math.ceil(100*target.hp/target.max)+'%'
       if(health.textContent!==label)health.textContent=label
       return

@@ -13,7 +13,7 @@ import {emblem,earned} from './proficiency.js'
 import {scoreSignal,signalBoard,estimate,ultimateEstimate,spellStatus,ultimate} from './score-signals.js'
 import {dist} from './kits.js'
 import {laneNames} from './shadow.js'
-import {sendSignal,visibleTroop} from './signals.js'
+import {sendSignal,visibleTroop,signalCooling} from './signals.js'
 import {inSight} from './vision.js'
 import {heroReport} from './hero-report.js'
 import {laneBadge} from './lanes.js'
@@ -118,7 +118,7 @@ export function structureReport(g){
   const percent=d=>d.hp?Math.ceil(d.hp/d.max*100)+'%':'—'
   const sides=[g.player.team,1-g.player.team]
   const lanes=['Clash','Mid','Farm']
-  const wait=g.call?.ready>g.time
+  const wait=signalCooling(g)
   const reduction=Math.round(100*(1-unsupportedDamage))+'%'
   const solo=protectionRate(g.time,1),extra=protectionRate(g.time,2)-solo
   function signal(d){
@@ -171,7 +171,7 @@ export function clearReport(g){
   }
   if(!targets.length)return ''
   const rows=targets.map(({index},lane)=>`<tr><th>${laneNames[lane]}</th>
-    <td><button data-rally="wave-${index}" aria-label="Clear ${laneNames[lane]} Lane wave" ${g.call?.ready>g.time?'disabled':''}>
+    <td><button data-rally="wave-${index}" aria-label="Clear ${laneNames[lane]} Lane wave" ${signalCooling(g)?'disabled':''}>
     <img src="assets/signal-attack.png" alt="">Clear wave</button></td></tr>`).join('')
   return `<table class="clear-report"><caption>Visible enemy waves</caption><tbody>${rows}</tbody></table>`
 }
@@ -202,7 +202,7 @@ export function waveReport(g){
 
 export function buffReport(g){
   if(g.winner!==null)return ''
-  const wait=g.call?.ready>g.time
+  const wait=signalCooling(g)
   function cell(camp){
     const {name,seen,pit}=golemState(g,camp)
     const ready=seen&&!camp.returning
@@ -235,7 +235,7 @@ export function riverReport(g){
     const soon=upcoming&&upcoming.seconds<=rallyWindow
     const seen=unit.hp&&(unit.sideObjective?!g.concealed(unit,g.player.team):inSight(g,unit,g.player.team))
     const health=seen?`<div class="pit-health"><meter min="0" max="${unit.max}" value="${unit.hp}" aria-label="${name} health"></meter>${Math.ceil(unit.hp).toLocaleString('en-US')} HP</div>`:unit.hp?'<div class="pit-health unseen">Out of sight</div>':''
-    const wait=g.call?.ready>g.time
+    const wait=signalCooling(g)
     const action=soon?'Assemble':'Call attack'
     const rally=soon||unit.hp&&(!unit.sideObjective||seen)?`<button data-rally="${key}" aria-label="${action} on ${name}" ${wait?'disabled':''}><img src="assets/signal-${soon?'gather':'attack'}.png" alt="">${wait?'Signal cooling down':action}</button>`:''
     const image=`<img src="assets/${icon}.png" alt="">`

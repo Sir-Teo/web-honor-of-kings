@@ -1,6 +1,7 @@
-import {commands,mapSignal,sendSignal,signalIcon} from './signals.js'
+import {commands,mapSignal,sendSignal,signalIcon,latestSignal,signalCooling,signalChoices,reports} from './signals.js'
 
-const commandArt=type=>'assets/'+(type==='caution'?'signal-':'ping-')+type+'.png'
+const commandArt=type=>'assets/'+(type==='caution'||reports.some(c=>c[0]===type)?'signal-':'ping-')+type+'.png'
+const pages=[commands.slice(0,3),[...reports,commands[3]]]
 
 function locationOn(el,x,y){
   const b=el.getBoundingClientRect()
@@ -13,8 +14,8 @@ export function signalPanel(root,g,view,clear,signal){
   mini.parentElement.insertAdjacentHTML('beforeend',`
     <button id="expandMap" title="M · Team signals" aria-label="Team signals">+</button>
     <div id="directSignals" role="group" aria-label="Quick team signals" ${g.practice?'hidden':''}>
-      ${commands.slice(0,3).map(([type,name])=>`<button data-ping="${type}" aria-label="${name} signal"
-        title="${name} here or drag onto the map"><img src="${commandArt(type)}" alt=""></button>`).join('')}
+      ${pages[0].map(()=>'<button><img alt=""></button>').join('')}
+      <small hidden></small>
     </div>
     <aside id="pingTarget" hidden aria-hidden="true">
       <canvas width="480" height="480"></canvas><i></i><small></small>
@@ -26,7 +27,7 @@ export function signalPanel(root,g,view,clear,signal){
     <section id="signalMap" hidden>
       <header>Team signals <span id="routeHint" hidden></span><button aria-label="Close signals">×</button></header>
       <canvas width="480" height="480" aria-label="Choose signal location"></canvas>
-      <div>${commands.map(([type,name,key])=>`<button data-call="${type}">
+      <div>${signalChoices.map(([type,name,key])=>`<button data-call="${type}">
         <img src="${commandArt(type)}" alt="">${name}<kbd>${key.toUpperCase()}</kbd>
       </button>`).join('')}</div>
       <small>Tap a hero, objective or signal</small>
@@ -62,9 +63,9 @@ export function signalPanel(root,g,view,clear,signal){
     }
   }
   function draw(){
-    const cooling=g.call?.ready>g.time
+    const cooling=signalCooling(g)
     direct.classList.toggle('cooling',cooling)
-    if(cooling)direct.style.setProperty('--remaining',Math.ceil(360*(g.call.ready-g.time))+'deg')
+    if(cooling)direct.style.setProperty('--remaining',Math.ceil(360*(latestSignal(g).ready-g.time))+'deg')
     if(press){
       if(cooling||!direct.getClientRects().length)resetDirect()
       else if(!target.hidden)targetPen.drawImage(mini,0,0,480,480)
@@ -96,28 +97,53 @@ export function signalPanel(root,g,view,clear,signal){
   function send(type,point){
     if(sendSignal(g,type,point))close()
     else if(!panel.hidden){
-      if(g.call?.ready>g.time)preview(hint,null,'Wait a moment, then tap again')
+      if(signalCooling(g))preview(hint,null,'Wait a moment, then tap again')
       else close()
     }
   }
   // A second thumb can aim a call without releasing the stick. Keep pointer
   // capture on the original button and leave the other controls live.
   const direct=root.querySelector('#directSignals'),target=root.querySelector('#pingTarget')
-  const pings=direct.querySelectorAll('button')
+  const pings=direct.querySelectorAll('button'),swapHint=direct.querySelector('small')
   const board=target.querySelector('canvas'),targetPen=board.getContext('2d')
   const marker=target.querySelector('i'),label=target.querySelector('small')
-  let press
+  let press,page=0
+  function setPage(index){
+    page=index
+    direct.dataset.page=page
+    pings.forEach((button,i)=>{
+      const [type,name]=pages[page][i]
+      button.dataset.ping=type
+      button.setAttribute('aria-label',name+' signal')
+      button.title=name+' here · Drag to mark the map · Swipe vertically for more signals'
+      button.firstElementChild.src=type==='caution'?'assets/ping-alert.png':commandArt(type)
+    })
+  }
+  setPage(0)
   function resetDirect(){
     if(!press)return
     press.button.classList.remove('aimingCall','dragCall')
     press=null
     target.hidden=true
+    swapHint.hidden=true
   }
   function trackDirect(e){
     if(!press||e.pointerId!==press.id)return
     const {x,y,button}=press
     if(target.hidden){
-      if(Math.hypot(x-e.clientX,y-e.clientY)<10)return g.player
+      const dx=Math.abs(x-e.clientX),dy=Math.abs(y-e.clientY)
+      if(!press.moved&&Math.hypot(dx,dy)<10)return g.player
+      press.moved=true
+      // A vertical swipe stays on the button strip. Once the player has
+      // reached out for the map, returning to the strip only cancels.
+      if(dx<18){
+        press.swap=dy>=24
+        swapHint.textContent=press.swap?(page?'Attack · Retreat · Assemble':'Enemy missing · On my way · Caution'):'Release to cancel'
+        swapHint.hidden=false
+        return
+      }
+      press.swap=false
+      swapHint.hidden=true
       target.hidden=false
       button.classList.add('dragCall')
       marker.style.backgroundImage='url('+button.firstElementChild.src+')'
@@ -133,11 +159,10 @@ export function signalPanel(root,g,view,clear,signal){
     if(label.textContent!==message)label.textContent=message
     return point
   }
-  for(const button of pings){
-    const type=button.dataset.ping,name=commands.find(c=>c[0]===type)[1]
+  pings.forEach((button,i)=>{
     button.onpointerdown=e=>{
-      if(e.button!==0||e.pointerType==='mouse'||press||finger||!panel.hidden||g.call?.ready>g.time)return
-      press={id:e.pointerId,x:e.clientX,y:e.clientY,button,name}
+      if(e.button!==0||e.pointerType==='mouse'||press||finger||!panel.hidden||signalCooling(g))return
+      press={id:e.pointerId,x:e.clientX,y:e.clientY,button,name:pages[page][i][1]}
       button.setPointerCapture(e.pointerId)
       button.classList.add('aimingCall')
     }
@@ -145,14 +170,15 @@ export function signalPanel(root,g,view,clear,signal){
     button.onpointerup=e=>{
       if(press?.id!==e.pointerId)return
       const point=trackDirect(e)
+      if(press.swap)setPage(1-page)
       resetDirect()
-      if(point)send(type,point)
+      if(point)send(button.dataset.ping,point)
     }
     button.onpointercancel=button.onlostpointercapture=e=>{
       if(press?.id===e.pointerId)resetDirect()
     }
-    button.onclick=e=>{if(!e.detail&&!press)send(type,g.player)}
-  }
+    button.onclick=e=>{if(!e.detail&&!press)send(button.dataset.ping,g.player)}
+  })
   // A saved touch layout has priority. Preserve the position of the other
   // calls so that a moving or temporarily hidden button never reorders them.
   function fit(){
@@ -261,10 +287,10 @@ export function signalPanel(root,g,view,clear,signal){
     if(e.pointerType==='mouse')pointer=[e.clientX,e.clientY]
   },{signal})
   root.addEventListener('pointerleave',()=>pointer=null,{signal})
-  function key(k){
+  function key(k,shift=false){
     if(k==='escape'&&press){resetDirect();return true}
     if(k==='m'){toggle();return true}
-    const command=commands.find(c=>c[2]===k)
+    const command=(shift&&reports.find(c=>c[2]==='shift+'+k))||commands.find(c=>c[2]===k)
     if(!panel.hidden){
       if(g.input.order?.goal&&['w','a','s','d','x'].includes(k)){
         close()

@@ -113,6 +113,9 @@ def export_battle_hud():
             ('ping-attack','Signal_Voice_Atk',42,42),
             ('ping-retreat','Signal_Voice_Def',42,42),
             ('ping-gather','Signal_Voice_Set',42,42),
+            ('signal-missing','Signal_Icon_XianShangXiaoShi2',42,42),
+            ('signal-coming','Signal_Icon_ZaiLuShang2',42,42),
+            ('ping-alert','Signal_Normal',28,28),
             ('ping-frame','Img_YuanQuan',58,58),
             ('ping-held','Signal_Btn_Voice_Highlight',38,38),
             ('ping-drag','AttackOrgan_light',40,41),
@@ -175,7 +178,7 @@ def export_battle_hud():
             rect=(x,1024-y-h,x+w,1024-y)
             image.crop(rect).save(out/(file+'.png'))
             sources[file+'.png']=dict(atlas=atlas,rect=rect)
-            if file.startswith('ping-'):
+            if file.startswith('ping-') or name.startswith('Signal_'):
                 sources[file+'.png'].update(sprite=name,form='battle/signal-form')
 
 def verify_signals(data):
@@ -189,9 +192,12 @@ def verify_signals(data):
         return any(path in objs[c.component.path_id].get_raw_data()
                    for c in go.m_Component if c.component.path_id in objs)
     controls={go.m_Name:go for go in (o.read() for o in objs.values() if o.type.name=='GameObject')}
-    for index,(icon,y) in enumerate([('Atk',53),('Def',-4),('Set',-61)],2):
+    icons={2:'Voice_Atk',3:'Voice_Def',4:'Voice_Set',
+           6:'Icon_XianShangXiaoShi2',7:'Icon_ZaiLuShang2',8:'Normal'}
+    for index,icon in icons.items():
         button=controls['Button_Signal_'+str(index)]
         rect=component(button)
+        y=[53,-4,-61][(index-2)%4]
         assert round(rect.m_AnchoredPosition.y)==y and rect.m_SizeDelta.x==rect.m_SizeDelta.y==48
         assert references(button,'Battle_Img_YuanQuan')
         children={}
@@ -199,11 +205,12 @@ def verify_signals(data):
             child=objs[objs[ref.path_id].read().m_GameObject.path_id].read()
             children[child.m_Name]=child
         size=component(children['icon']).m_SizeDelta
-        assert size.x==size.y==40
-        assert references(children['icon'],'Signal_Voice_'+icon)
+        assert size.x==size.y==(40 if index<5 else 38)
+        assert references(children['icon'],'Signal_'+icon)
         assert references(children['cd'],'Signal_Btn_CD_ext')
         assert references(children['high'],'Signal_Btn_Voice_Highlight')
-        assert references(children['dragHigh'],'Battle_AttackOrgan_light')
+        if index<5:
+            assert references(children['dragHigh'],'Battle_AttackOrgan_light')
 
 def export_bar_icons(atlas,rects):
     for name,sprite in [('ally-health','Battle_blueHp_v44'),

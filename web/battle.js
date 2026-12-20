@@ -968,7 +968,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(!e.repeat&&!recapOpen()&&picker.hidden&&aimOwner==null)$('#defendAlert')?.click()
       return
     }
-    if(!recapOpen()&&!e.repeat&&calls.key(k)){e.preventDefault();return}
+    if(!recapOpen()&&!e.repeat&&calls.key(k,e.shiftKey)){e.preventDefault();return}
     if(k==='k'&&!p.hp){
       if(!e.repeat)recapOpen()?resume():recapButton.click()
       return

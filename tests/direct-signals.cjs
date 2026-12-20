@@ -38,6 +38,16 @@ async function run(){
           assert.equal(await p.evaluate(()=>g.call?.type),type)
           await ready()
         }
+        for(const [key,type] of [['Shift+j','missing'],['Shift+u','coming']]){
+          await p.keyboard.press(key)
+          assert.deepEqual(await p.evaluate(()=>[g.signalReport?.type,g.call.type]),[type,'caution'])
+          await ready()
+        }
+        await p.keyboard.press('m')
+        await p.keyboard.press('Shift+j')
+        assert.equal(await p.getAttribute('[data-call=missing]','aria-pressed'),'true')
+        await p.click('#signalMap canvas')
+        assert.equal(await p.evaluate(()=>g.signalReport.type),'missing')
       }else{
         const command=type=>'[data-ping="'+type+'"]'
         for(const [width,height] of [[1024,768],[844,390],[740,320],[568,320],[430,932],[390,844],[320,568]]){
@@ -55,6 +65,20 @@ async function run(){
           })
           assert.deepEqual(blocked,[],width+'×'+height+' '+blocked)
           if(process.env.CAPTURE)await p.screenshot({path:'.work/ping-buttons-'+width+'.jpg'})
+          await press('#expandMap')
+          assert.equal(await p.locator('#signalMap [data-call]:visible').count(),6)
+          assert.ok(await p.locator('#signalMap').evaluate(el=>{
+            const rect=el.getBoundingClientRect()
+            return [...el.querySelectorAll('canvas,button,small')].every(b=>{
+              const r=b.getBoundingClientRect()
+              return r.left>=rect.left-1&&r.right<=rect.right+1&&r.top>=rect.top-1&&r.bottom<=rect.bottom+1
+            })
+          }),width+' map controls')
+          if(process.env.CAPTURE)await p.screenshot({path:'.work/signal-selection-'+width+'.jpg'})
+          await press('[data-call=coming]')
+          await press('#signalMap canvas')
+          assert.ok(await p.evaluate(()=>g.signalReport.type==='coming'&&Math.abs(g.signalReport.x-50)<1))
+          await ready()
         }
         for(const id of ['portal','summon','vote']){
           assert.ok(await p.evaluate(id=>{
@@ -133,6 +157,29 @@ async function run(){
             await gesture('touchEnd')
             assert.equal(await p.evaluate(()=>g.call.at),before)
             assert.ok(!await p.isVisible('#pingTarget'))
+            const swipe=async dy=>{
+              await gesture('touchStart',call)
+              await gesture('touchMove',{...call,y:call.y+dy})
+              await p.waitForSelector('#directSignals small:visible')
+              await gesture('touchEnd')
+            }
+            await swipe(-36)
+            assert.equal(await p.getAttribute('#directSignals','data-page'),'1')
+            assert.equal(await p.evaluate(()=>g.call.at),before)
+            if(process.env.CAPTURE)await p.screenshot({path:'.work/signal-reports-'+width+'.jpg'})
+            await p.tap(command('missing'))
+            assert.ok(await p.evaluate(()=>g.signalReport.type==='missing'&&g.signalReport.local))
+            await ready()
+            await start()
+            await gesture('touchMove',stick,aim)
+            await gesture('touchEnd',aim)
+            assert.ok(await p.evaluate(()=>g.signalReport.type==='coming'&&Math.abs(g.signalReport.x-28)<1&&
+              Math.abs(g.signalReport.y-72)<1&&g.input.move.x>.9))
+            await gesture('touchEnd')
+            assert.equal(await p.evaluate(()=>g.call.at),before)
+            await ready()
+            await swipe(36)
+            assert.equal(await p.getAttribute('#directSignals','data-page'),'0')
           }
         }
       }

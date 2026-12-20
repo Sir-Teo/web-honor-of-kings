@@ -1,6 +1,6 @@
 import {primeSound,sound} from './audio.js'
 import {speaker} from './voices.js'
-import {threatenedStructure,urgency} from './signals.js'
+import {latestSignal,threatenedStructure,urgency} from './signals.js'
 
 const warning=['','tower','high-ground','crystal']
 const commands={attack:'attack',retreat:'retreat',gather:'gather'}
@@ -40,7 +40,7 @@ export function battleCalls(g,play=sound){
   function update(){
     if(active&&!active.started&&g.time-active.at>1)stop()
     const target=threatenedStructure(g)
-    const ping=g.call
+    const ping=latestSignal(g)
     const fresh=ping&&ping!==previous&&ping.until>g.time&&g.time-ping.at<=1
     previous=ping
     if(target&&(g.time>=ready||urgency(target)>rank)&&!(active?.priority>urgency(target))){

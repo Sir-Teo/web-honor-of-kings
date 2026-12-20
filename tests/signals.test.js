@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Match,dist} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {activeCall,trackCall,liveCall,mapSignal,sendSignal,signalIcon,signalTarget} from '../web/signals.js'
+import {activeCall,trackCall,liveCall,mapSignal,sendSignal,signalIcon,signalTarget,latestSignal,signalCooling} from '../web/signals.js'
 
 function setup(){
   const g=new Match(heroes[0])
@@ -23,6 +23,35 @@ test('Signals select nearby teammates for one life only and rate limit replaceme
   assert.equal(activeCall(g,b),null)
   assert.equal(sendSignal(g,'retreat',c),true)
   assert.deepEqual([...g.call.responders.keys()],[c,b,d])
+})
+
+test('Informational signals share the radio cooldown and preserve bot assignments and movement',()=>{
+  const {g,p,a}=setup()
+  assert.ok(sendSignal(g,'attack',a))
+  const order=g.call,route=g.input.order={goal:{x:21,y:25}}
+  assert.ok(!sendSignal(g,'missing',p))
+  g.time++
+  const location={x:70,y:40}
+  assert.ok(sendSignal(g,'missing',location))
+  assert.equal(latestSignal(g).type,'missing')
+  assert.equal(latestSignal(g).until,g.time+3)
+  location.x=30
+  assert.equal(latestSignal(g).x,70)
+  assert.equal(activeCall(g,a),order)
+  assert.ok(signalCooling(g))
+  assert.ok(!sendSignal(g,'coming',p))
+  assert.ok(!sendSignal(g,'retreat',a))
+  g.time++
+  assert.ok(sendSignal(g,'coming',p))
+  assert.equal(latestSignal(g).label,'On my way!')
+  assert.equal(latestSignal(g).local,true)
+  assert.equal(activeCall(g,a),order)
+  assert.equal(g.input.order,route)
+  g.time++
+  assert.ok(sendSignal(g,'retreat',a))
+  assert.equal(latestSignal(g),g.call)
+  assert.equal(latestSignal(g).type,'retreat')
+  assert.equal(g.signalReport,null)
 })
 
 test('Attack focuses only visible targets near the marker and never reveals them',()=>{

@@ -8,9 +8,10 @@ test('team commands use the battle form sprites and the correct atlas dimensions
   for(const [key,sprite] of Object.entries({
     attack:'Signal_Voice_Atk',retreat:'Signal_Voice_Def',gather:'Signal_Voice_Set',
     frame:'Battle_Img_YuanQuan',held:'Signal_Btn_Voice_Highlight',drag:'Battle_AttackOrgan_light',
-    cd:'Signal_Btn_CD_ext',map:'Signal_Btn_OpenBigMap'
+    cd:'Signal_Btn_CD_ext',map:'Signal_Btn_OpenBigMap',alert:'Signal_Normal',
+    missing:'Signal_Icon_XianShangXiaoShi2',coming:'Signal_Icon_ZaiLuShang2'
   })){
-    const file='ping-'+key+'.png',meta=sources[file]
+    const file=(['missing','coming'].includes(key)?'signal-':'ping-')+key+'.png',meta=sources[file]
     assert.equal(meta.form,'battle/signal-form')
     assert.equal(meta.atlas,'012_Battle_GroupCommon_Atlas_LOD3')
     assert.equal(meta.sprite,sprite)

@@ -1263,6 +1263,12 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
   position:relative;background:url(assets/ping-frame.png) center/100% 100% no-repeat;border:none;transition:none
 }
 #directSignals img{width:83.333%;height:83.333%;object-fit:contain;filter:drop-shadow(0 1px 2px #000)}
+#directSignals[data-page="1"] img{width:79.167%;height:79.167%}
+#directSignals small{
+  position:absolute;right:calc(100% + .6em);top:50%;transform:translateY(-50%);
+  font-size:clamp(12px,2.5dvh,16px);width:max-content;max-width:68vw;
+  text-align:center;color:var(--gold);background:#061835ed;padding:.5em .7em;z-index:6
+}
 #directSignals .aimingCall{background-image:url(assets/ping-held.png)}
 #directSignals .dragCall{background-image:url(assets/ping-drag.png),url(assets/ping-frame.png)}
 #directSignals.cooling button::after{
@@ -1327,15 +1333,21 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
 }
 #signalMap canvas{width:100%;border:1px solid #9ebbd6;cursor:crosshair}
 #signalMap div{display:grid;gap:5px;align-content:center}
-#signalMap div button{display:flex;align-items:center;gap:.45em;padding:.45em .65em;font-size:inherit;text-align:left}
+#signalMap div button{display:flex;align-items:center;gap:.45em;padding:.35em .65em;font-size:inherit;text-align:left}
 #signalMap img{width:2em}
 #signalMap [aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:#264d72}
 #signalMap kbd{display:none;color:var(--pale);margin-left:auto}
 .desktop #signalMap kbd{display:inline}
+@media(orientation:landscape) and (max-height:420px){
+  #signalMap div{gap:3px}
+  #signalMap div button{min-height:30px;height:calc((var(--safe-height) - 100px)/6);padding:.15em .45em}
+  #signalMap img{width:min(7.8dvh,2em)}
+  #signalMap kbd{font-size:.85em}
+}
 @media(orientation:portrait){
-  #signalMap:not([hidden]){grid-template-columns:min(94vw,calc(var(--safe-height) - 164px),560px)}
-  #signalMap div{grid-template-columns:repeat(4,1fr)}
-  #signalMap div button{flex-direction:column;font-size:clamp(11px,3.2vw,16px);padding:.5em .2em}
+  #signalMap:not([hidden]){grid-template-columns:min(94vw,calc(var(--safe-height) - 201px),560px)}
+  #signalMap div{grid-template-columns:repeat(3,1fr)}
+  #signalMap div button{justify-content:center;flex-direction:column;gap:.15em;font-size:clamp(11px,3vw,14px);padding:.35em .15em}
   #signalMap kbd{display:none!important}
 }
 @media(max-width:520px){

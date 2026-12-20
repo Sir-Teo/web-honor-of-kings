@@ -22,7 +22,12 @@ export const commands=[
   ['gather','Assemble','i'],['caution','Caution','o']
 ]
 
-export const specialSignals=['brush','buff','wounded']
+export const reports=[['missing','Enemy missing','shift+j'],['coming','On my way','shift+u']]
+export const signalChoices=[...commands,...reports]
+export const specialSignals=['brush','buff','wounded',...reports.map(([type])=>type)]
+// Notices share the radio and its cooldown. The squad keeps its last order.
+export const latestSignal=g=>g.signalReport??g.call
+export const signalCooling=g=>latestSignal(g)?.ready>g.time
 
 export function signalIcon(call){
   if(call.brushWarning)return 'brush'
@@ -114,8 +119,8 @@ export function sendSignal(g,type,point){
   if(waveTarget)point=waveTarget
   const objective=auto?.objective,heroTarget=auto?.heroTarget
   if(auto)type=auto.type
-  const command=commands.find(([key])=>key===type)
-  if(!command||g.winner!==null||g.call?.ready>g.time||
+  const command=signalChoices.find(([key])=>key===type)
+  if(!command||g.winner!==null||signalCooling(g)||
     !Number.isFinite(point.x)||!Number.isFinite(point.y))return false
   if(heroTarget)point=heroTarget
   if(objective)point=auto.pit?objective.spawn:objective
@@ -124,6 +129,13 @@ export function sendSignal(g,type,point){
   const call={x:bound(point.x),y:bound(point.y),type,at:g.time,ready:g.time+1,
     until:g.time+(type==='retreat'?4:type==='caution'?2:7)}
   if(point===g.player&&!auto)call.local=true
+  if(reports.includes(command)){
+    call.until=g.time+3
+    call.label=command[1]+'!'
+    g.signalReport=call
+    g.notice(call.label)
+    return true
+  }
   if(waveTarget){
     call.waveTarget=waveTarget
     call.label=auto.label
@@ -170,6 +182,7 @@ export function sendSignal(g,type,point){
       call.responders.set(helper,helper.life)
     }
   }
+  g.signalReport=null
   g.call=call
   g.notice(call.label||command[1]+'!')
   return true
