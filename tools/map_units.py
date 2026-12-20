@@ -39,6 +39,8 @@ def export_map_units(atlas):
         for sprite in sprites:
             ref = struct.pack('<qI', -1060380616689393933, len(sprite))+sprite.encode()
             assert any(ref in data for data in marks), (name, sprite)
+    verify('Map_ChuanSongDian', '10b66ea4c2a312e6', 'Icon_ChuanSongDian1')
+    verify('Map_ChuanSongKou', 'e0e603c932180b99', 'Icon_ChuanSongKou')
     names = {
         'low-hp': 'bl_Hp2',
         'struck': 'img_map_HeroStruck',
@@ -48,6 +50,8 @@ def export_map_units(atlas):
         'shadow': 'Icon_AnYingXianFeng000',
         'tempest': 'Icon_FengBaoXianFeng000',
         'portal': 'Icon_ChuanSongKou',
+        'exit': 'Icon_ChuanSongDian1',
+        'exit-lit': 'Icon_ChuanSongDian2',
         'spirit-blue': 'Icon_shiyeguai',
         'spirit-red': 'Icon_shiyeguai_Enemy',
         'watch-blue': 'Icon_shiyedaoju',

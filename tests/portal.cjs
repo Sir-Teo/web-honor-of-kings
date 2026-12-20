@@ -27,6 +27,10 @@ async function main(){
         const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage
         proto.drawImage=function(image,...args){
           if(image.src?.endsWith('/status.png')&&transmitting.every((v,i)=>args[i]===v))window.badge=true
+          if(this.canvas.id==='mini'&&image.src?.endsWith('/map-hp-blue.png')&&args[6]>=32){
+            const [x,y,w,h]=args.slice(-4)
+            window.arrival=[(x+w/2)/2.4,(y+h/2)/2.4]
+          }
           return draw.call(this,image,...args)
         }
         window.showing=name=>world.children.some(m=>m.name===name&&m.visible)
@@ -87,6 +91,8 @@ async function main(){
       await page.waitForFunction(()=>showing('raylang_yuanpan_001')&&!showing('ms_CPgt_yym_001'))
       await page.waitForFunction(()=>!showing('raylang_yuanpan_001'))
       assert.deepEqual(await page.evaluate(()=>[game.player.x,game.player.y]),[tower.x,tower.y])
+      const [ax,ay]=await page.evaluate(()=>window.arrival)
+      assert.ok(Math.hypot(ax-tower.x,ay-tower.y)<.01,'allied arrival ring at the landing point')
       assert.deepEqual(errors,[])
       console.log(width,height,'Smite, portal map and allied tower arrival OK')
       await page.close()

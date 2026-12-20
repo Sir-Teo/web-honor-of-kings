@@ -8,6 +8,7 @@ import {commands,liveCall,gankPing,signalIcon,specialSignals} from './signals.js
 import {radius,inSight} from './vision.js'
 import {airSupport,supportDistance} from './projectiles.js'
 import {lowHealth} from './allies.js'
+import {portalProgress} from './portal.js'
 
 // Keep the horizontal bearing. Use the space over a stack of health bars
 // or just below the marked point. Reserve the largest pulse for the entire
@@ -124,7 +125,7 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced){
   const pairs=[...structures,'fallen','rocket','track','troop','spirit','watch','cannon','siege','super','ring','hp']
   const bosses=['overlord','overlord-dark','tyrant','tyrant-dark','storm']
   const sprites=[...bosses,...bosses.map(name=>name+'-down'),'golem','wild','recall','supply','danger','arrow','struck',
-    'vanguard','shadow','tempest','portal','ring-green','ring-yellow','low-hp','aim-normal','aim-red','aim-circle',
+    'vanguard','shadow','tempest','portal','exit','exit-lit','ring-green','ring-yellow','low-hp','aim-normal','aim-red','aim-circle',
     ...pairs.flatMap(key=>[key+'-blue',key+'-red'])]
   for(const key of sprites){
     const img=new Image()
@@ -453,6 +454,38 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced){
     ctx.drawImage(img,d.x*scale-10,d.y*scale-8,20,16)
     ctx.restore()
   }
+  function exit(channel){
+    const {u,v}=channel,allied=u.team===player.team
+    if(!allied&&!inSight(game,v,player.team))return
+    const idle=icons.exit,lit=icons['exit-lit']
+    if(!idle.naturalWidth||!lit.naturalWidth)return
+    const x=v.x*scale,y=v.y*scale
+    const start=-Math.PI/2,end=start+2*Math.PI*portalProgress(channel,game.time)
+    ctx.drawImage(idle,x-11,y-11,22,22)
+    ctx.save()
+    ctx.beginPath()
+    ctx.moveTo(x,y)
+    ctx.arc(x,y,16,start,end)
+    ctx.clip()
+    ctx.drawImage(lit,x-11,y-11,22,22)
+    ctx.restore()
+    ctx.beginPath()
+    ctx.arc(x,y,12,end,start+2*Math.PI)
+    ctx.strokeStyle=allied?'#96ffff':'#ff7973'
+    ctx.lineWidth=2
+    ctx.stroke()
+  }
+  function arrival(f){
+    const ring=icons[f.portalTeam===player.team?'hp-blue':'hp-red']
+    if(!ring.naturalWidth||!inSight(game,f.p,player.team))return
+    const age=(game.time-f.start)/f.duration
+    if(age<0||age>=1)return
+    const r=reduced?.matches?18:16+9*age
+    ctx.save()
+    if(!reduced?.matches)ctx.globalAlpha=1-age
+    ctx.drawImage(ring,9,9,66,66,f.p.x*scale-r,f.p.y*scale-r,2*r,2*r)
+    ctx.restore()
+  }
   function support(ship){
     const left=ship.until-game.time
     if(ship.team!==player.team||left<=0)return
@@ -478,17 +511,8 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced){
     }
     // Follow moving targets. A visible destination reveals no information
     // about the location of an enemy caster.
-    if(icons.portal.naturalWidth)for(const u of game.heroes){
-      const v=u.teleport?.v
-      if(!v||u.team!==player.team&&!inSight(game,v,player.team))continue
-      const x=v.x*scale,y=v.y*scale
-      ctx.drawImage(icons.portal,x-11,y-11,22,22)
-      ctx.beginPath()
-      ctx.arc(x,y,12,-Math.PI/2,-Math.PI/2+2*Math.PI*(u.teleport.end-game.time)/u.teleport.duration)
-      ctx.strokeStyle=u.team===player.team?'#96ffff':'#ff7973'
-      ctx.lineWidth=2
-      ctx.stroke()
-    }
+    if(game.portal.channel)exit(game.portal.channel)
+    for(const u of game.heroes)if(u.teleport)exit(u.teleport)
     for(const ship of game.airships)support(ship)
     for(const u of game.heroes)if(!u.hp)fallen(u)
     shotGuide(impact)
@@ -506,5 +530,5 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced){
     stripGuide(-dx*start,-dy*start,dx,dy,start+end,game.input.shape.width,!!impact,field,1)
     if(impact)circle(impact.center.x-view.x,impact.center.y-view.y,impact.radius,field,1)
   }
-  return {draw,shade,aimDetail,marker,frame,blast,struck,signal,orders,icons}
+  return {draw,shade,aimDetail,marker,frame,blast,struck,arrival,signal,orders,icons}
 }

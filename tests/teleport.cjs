@@ -38,7 +38,7 @@ async function main(){
         window.showing=name=>world.children.some(m=>m.name===name&&m.visible)
         const ctx=CanvasRenderingContext2D.prototype,draw=ctx.drawImage
         ctx.drawImage=function(image,...args){
-          if(this.canvas.id==='mini'&&image.src?.endsWith('/map-portal.png'))
+          if(this.canvas.id==='mini'&&image.src?.endsWith('/map-exit-lit.png'))
             window.destinationMarker=args
           return draw.call(this,image,...args)
         }

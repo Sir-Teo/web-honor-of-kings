@@ -11536,6 +11536,14 @@
     "key": "83b04b8c7160ae2a",
     "sha256": "5d34167874e0cdc0a217b39fc54c84f9c7a5bb26b9fe3bb32637f5f874978fff"
   },
+  "Map_ChuanSongDian": {
+    "key": "10b66ea4c2a312e6",
+    "sha256": "5ecb2a648e6b596b70edcc8d06dceee48f7051b21d6e77ce424b1b462e22f904"
+  },
+  "Map_ChuanSongKou": {
+    "key": "e0e603c932180b99",
+    "sha256": "ede7077f4a1a58c7479e0dc73120037af82a6e9db9fa7852b6b5e5e9d1f52d65"
+  },
   "Map_HeroLowHPWarningAlice": {
     "key": "bc3aff08ae371e4d",
     "sha256": "da5606cc73e6e9d84a832bfec1aec8ac03b5887647f6f5daa7c8f1e8b52b058d"
@@ -11666,6 +11674,26 @@
       0,
       432,
       40
+    ]
+  },
+  "map-exit.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Icon_ChuanSongDian1",
+    "rect": [
+      65,
+      504,
+      105,
+      544
+    ]
+  },
+  "map-exit-lit.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Icon_ChuanSongDian2",
+    "rect": [
+      206,
+      399,
+      246,
+      439
     ]
   },
   "map-spirit-blue.png": {

@@ -151,7 +151,9 @@ export function portalTick(g){
 export function teleportTo(g,u,point){
   u.x=point.x;u.y=point.y;u.route=null
   if(u===g.player)g.onVoice?.('tp')
-  g.effect('ring',point,point,'#a9efff',.7,3).portalArrival=true
+  const arrival=g.effect('ring',point,point,'#a9efff',.7,3)
+  arrival.portalArrival=true
+  arrival.portalTeam=u.team
   if(u.team===g.player.team||!g.concealed(u,g.player.team))g.notice(u.hero.name+' teleported')
 }
 function arrive(g,u,v,point){

@@ -1551,6 +1551,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     radar.signal(ctx,screen,sorted,occupied,w,h)
     for(const f of game.fx){
       if(f.mapHit)radar.struck(f)
+      if(f.portalArrival)radar.arrival(f)
       if(f.kind==='defenseImpact'){
         const image=f.team===player.team?blueImpact:redImpact
         if(!reduced.matches&&inSight(game,f.p,player.team)){
