@@ -1,5 +1,5 @@
 import {skillImage} from './heroes.js'
-import {wheelDrag,wheelSkin,wheelStart,movedFromPress,edgeRatio} from './skill-wheel.js'
+import {wheelDrag,wheelSkin,wheelStart,movedFromPress,edgeRatio,cancelGuard} from './skill-wheel.js'
 
 // Fit the three bootcamp clips to the selected wheel size. Position the
 // hand relative to its first touch so the fingertip follows the same path
@@ -31,17 +31,19 @@ export function gestureGuide(box,edgeSetting,read){
       <div class="gestureHand" aria-hidden="true"><img alt="" draggable="false">${wheelSkin('wheelShine')}</div>
     </div>
     <div class="gestureHint" role="status"></div></div>`
-  box.querySelector('.aimSample').after(guide)
+  box.querySelector('.cancelDelay').after(guide)
   const [first,second,cancel]=guide.querySelectorAll('.gestureChoices button')
   const field=guide.querySelector('.gestureField'),hint=guide.querySelector('.gestureHint')
   const skill=field.querySelector('button'),target=field.querySelector('.gestureTarget')
   const wheel=field.querySelector('.gestureWheel'),hand=field.querySelector('.gestureHand')
   let slot=0,lesson='first',data,loading,raf,drag,radius,goal,edge,label
   const move=(el,x,y)=>el.style.transform=`translate(calc(-50% + ${x}px),calc(-50% + ${y}px))`
-  function paint({scale=1,x=0,y=0,alpha=1,cancel=false,cancelAlpha=1,handAlpha=0,handX=0,handY=0}={}){
+  function paint({scale=1,x=0,y=0,alpha=1,cancel=false,waiting=false,cancelAlpha=1,handAlpha=0,handX=0,handY=0}={}){
     skill.firstChild.style.transform=`scale(${scale})`
     wheel.classList.toggle('active',cancel)
     target.classList.toggle('active',cancel)
+    wheel.classList.toggle('waiting',waiting)
+    target.classList.toggle('waiting',waiting)
     target.style.opacity=cancelAlpha
     wheel.style.opacity=alpha
     move(wheel.lastChild,x,y)
@@ -56,7 +58,7 @@ export function gestureGuide(box,edgeSetting,read){
   function reset(){
     stop()
     if(!guide.open||!field.clientWidth)return
-    const {hero,percent}=read()
+    const {hero,percent,delay}=read()
     edge=edgeSetting.checked
     // Preserve the selected ratio even on short screens by scaling the
     // entire example until the full cancellation boundary fits.
@@ -75,7 +77,8 @@ export function gestureGuide(box,edgeSetting,read){
     label=hero.name+' · '+hero.skills[slot][0]
     skill.setAttribute('aria-label','Drag to aim '+label)
     skill.firstChild.src=skillImage(hero,slot)
-    hint.textContent=label+' · Drag the skill to aim. '+(edge?'Drag past the dashed ring to cancel.':'Release over × to cancel.')
+    const zone=edge?'past the dashed ring':'over ×'
+    hint.textContent=label+' · Drag to aim. '+(delay?'Hold '+zone+' for '+delay+' ms to cancel.':'Release '+zone+' to cancel.')
     for(const [i,b] of [first,second,cancel].entries())
       b.setAttribute('aria-pressed',String(lesson===['first','second','cancel'][i]))
     paint()
@@ -112,9 +115,18 @@ export function gestureGuide(box,edgeSetting,read){
     reset()
     skill.setPointerCapture(e.pointerId)
     const rect=skill.getBoundingClientRect()
-    drag={id:e.pointerId,...wheelStart(e,rect,read().origin)}
+    const {origin,delay}=read()
+    drag={id:e.pointerId,guard:cancelGuard(delay),...wheelStart(e,rect,origin)}
     move(wheel,drag.x-rect.left-rect.width/2,drag.y-rect.top-rect.height/2)
     paint({scale:.8})
+  }
+  function showDrag(){
+    if(!drag||!guide.open||!field.isConnected)return
+    const state=drag.guard.state(),waiting=state==='waiting'
+    paint({...drag.aim,scale:.8,cancel:state==='active',waiting})
+    const text=waiting?'Hold to cancel':state?'Release to cancel':label+' · '+drag.range+'% of wheel radius'
+    if(hint.textContent!==text)hint.textContent=text
+    if(waiting)raf=requestAnimationFrame(showDrag)
   }
   skill.onpointermove=e=>{
     if(e.pointerId!==drag?.id)return
@@ -123,14 +135,17 @@ export function gestureGuide(box,edgeSetting,read){
     const rect=target.getBoundingClientRect()
     const d=Math.hypot(e.clientX-rect.left-rect.width/2,e.clientY-rect.top-rect.height/2)
     const aim=wheelDrag(x,y,radius,edge,d,goal.width)
-    drag.cancel=aim.cancel
+    drag.guard.move(aim.cancel)
+    drag.aim=aim
     drag.range=Math.round(aim.fraction*100)
-    paint({...aim,scale:.8})
-    hint.textContent=aim.cancel?'Release to cancel':label+' · '+drag.range+'% of wheel radius'
+    cancelAnimationFrame(raf)
+    showDrag()
   }
   skill.onpointerup=e=>{
     if(e.pointerId!==drag?.id)return
-    const {cancel,range}=drag
+    const {guard,range}=drag
+    const cancel=guard.state()==='active'
+    cancelAnimationFrame(raf)
     drag=null
     move(wheel,0,0)
     paint()

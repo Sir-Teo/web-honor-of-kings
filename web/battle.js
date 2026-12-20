@@ -39,7 +39,7 @@ import {beginCharge,cloudReach,spearForms,spearCount} from './ying.js'
 import {beginPortal,cancelPortal,destination,teleportTarget,cancelTeleport} from './portal.js'
 import {reportIcon} from './score-signals.js'
 import {skillReports} from './skill-report-ui.js'
-import {wheelRadius,wheelSkin,wheelDrag,wheelOrigin,wheelStart,movedFromPress} from './skill-wheel.js'
+import {wheelRadius,wheelSkin,wheelDrag,wheelOrigin,wheelStart,movedFromPress,cancelGuard} from './skill-wheel.js'
 import {skillFlashes} from './skill-flash.js'
 import {shape,burst} from './aim.js'
 import {loading,scoreboard,scoreDisplay} from './match-ui.js'
@@ -263,6 +263,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     return true
   })
   let previewSlot,dragTarget=null,gesture=null
+  let castTouch,castDragged,castGuard,cancelState
   function releaseSkill(i,aim,target=dragTarget){
     if(i===3){
       g.input.bufferedSkill=g.input.bufferedAttack=null
@@ -301,8 +302,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     g.input.autoAim=false
     hint.textContent=''
     dragTarget=null;aimOwner=null;g.input.preview=null;g.input.cancel=false
+    castGuard=null
+    cancelState=null
+    wheel.classList.remove('active','waiting','locked')
     wheel.hidden=true
-    cancel.hidden=true;cancel.classList.remove('active')
+    cancel.hidden=true;cancel.classList.remove('active','waiting')
   }
   function clear(keepRoute=false){
     live.close()
@@ -757,7 +761,18 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const commonButton=$("#common")
   commonButton.classList.toggle('smite',common==='smite')
   const casts=[...skills,commonButton]
-  let castTouch,castDragged
+  function refreshCancel(){
+    const state=castGuard.state()
+    if(state===cancelState)return
+    cancelState=state
+    g.input.cancel=state==='active'
+    for(const el of [wheel,cancel]){
+      el.classList.toggle('active',g.input.cancel)
+      el.classList.toggle('waiting',state==='waiting')
+    }
+    const label=wheel.querySelector('b'),text=state==='waiting'?'Hold to cancel':'Cancel'
+    if(label.textContent!==text)label.textContent=text
+  }
   casts.forEach((b,i)=>{
     if(i===3&&common==='teleport'){
       b.onclick=toggleTeleport
@@ -775,6 +790,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       precision.yieldToSkill(attackPointers)
       aimOwner=e.pointerId;b.setPointerCapture(aimOwner)
       castTouch=e.pointerType!=='mouse'
+      castGuard=cancelGuard(castTouch?settings.cancelDelay:0)
       start=wheelStart(e,dockPress.get(e)??b.getBoundingClientRect(),castTouch?wheelOrigin(settings,pick.id):'finger')
       edge=castTouch&&settings.edgeCancel
       castDragged=false
@@ -802,13 +818,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       const [cx,cy]=offset(e,cancel)
       dragTarget=portraitCast(i)&&g.input.shape!==burst?portraits.at(e.clientX,e.clientY):null
       const drag=wheelDrag(x,y,radius,edge,Math.hypot(cx,cy),cancel.clientWidth)
-      g.input.cancel=!dragTarget&&drag.cancel
+      castGuard.move(!dragTarget&&drag.cancel)
+      refreshCancel()
       if(castTouch){
         wheel.firstChild.style.transform='translate('+drag.x+'px,'+drag.y+'px)'
-        wheel.classList.toggle('active',g.input.cancel)
         wheel.classList.toggle('locked',!!dragTarget)
       }
-      cancel.classList.toggle('active',g.input.cancel)
       gesture=d<3?null:{...unit(x,y),fraction:drag.fraction}
     }
     b.onlostpointercapture=e=>{if(e.pointerId===aimOwner)stopAim()}
@@ -820,6 +835,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(e.pointerId!==aimOwner||paused)return
     const i=previewSlot
     if(!casts[i].contains(e.target))e.stopPropagation()
+    if(castGuard&&castDragged)refreshCancel()
     if(g.input.cancel||tip.reading){stopAim();return}
     if(i<3&&!p.ranks[i])g.upgrade(p,i)
     else if(!castTouch&&!castDragged&&casting(i)==='click')desktopAim(i,'click')
@@ -1259,6 +1275,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }else if((!p.recall||p.nimbus)&&recallAudio)stopRecall()
     if(joystick!=null&&!p.hp)resetStick()
     if(aimOwner!=null&&(!p.hp||g.input.shape===burst&&!p.volley))stopAim()
+    if(cancelState==='waiting')refreshCancel()
     if(pick.id===538&&aimOwner!=null){
       if(p.chargingAt!=null)g.input.shape={kind:'line',reach:cloudReach(p,g.time)+1,width:2}
       else if(previewSlot===2)

@@ -1,6 +1,7 @@
 import {castOverride,chargedSkill,setCastOverride} from './match-keys.js'
 import {heroes} from './heroes.js'
-import {validMode,wheelPercent,radiusPercent,wheelSkin,wheelOrigin,validOrigin} from './skill-wheel.js'
+import {validMode,wheelPercent,radiusPercent,wheelSkin,wheelOrigin,validOrigin,cancelDelay} from './skill-wheel.js'
+import {wheelControls} from './assets/wheel-controls.js'
 import {gestureGuide} from './gesture-guide.js'
 
 // Lobby changes stay in a draft until Save. The pause panel commits each edit.
@@ -8,6 +9,7 @@ export function wheelSettings(panel,settings,current,changed){
   const draft={
     skillWheel:validMode(settings.skillWheel)?settings.skillWheel:'normal',
     wheelOrigin:wheelOrigin(settings),
+    cancelDelay:cancelDelay(settings.cancelDelay),
     skillRadius:radiusPercent(settings.skillRadius),
     aimByHero:{...settings.aimByHero},
     castByHero:{...settings.castByHero}
@@ -36,6 +38,13 @@ export function wheelSettings(panel,settings,current,changed){
         <small>A smaller wheel takes a shorter swipe to reach full range.</small>
       </div>
     </div>
+    <div class="cancelDelay">
+      <label>Cancel protection · All heroes<output></output>
+        <input name="cancelDelay" type="range" min="${wheelControls.minimum}" max="${wheelControls.maximum}" step="1" value="${draft.cancelDelay}">
+      </label>
+      <button type="button">Use ${wheelControls.preset} ms</button>
+      <small class="chaseHelp"></small>
+    </div>
     <div class="heroCasting" hidden>
       <small class="chaseHelp">Desktop casting · Shift previews a skill until release. Touch controls stay the same.</small>
       ${[0,1,2,3].map(i=>`<label><span></span><select name="castSlot${i}">
@@ -51,13 +60,35 @@ export function wheelSettings(panel,settings,current,changed){
   })
   const scope=box.querySelector('[name=wheelHero]'),mode=box.querySelector('[name=skillWheel]')
   const origin=box.querySelector('[name=wheelOrigin]'),help=box.querySelector('.wheelHelp')
-  const slider=box.querySelector('input'),sample=box.querySelector('.aimSample')
-  const output=box.querySelector('output'),disc=box.querySelector('.aimDisc')
+  const sample=box.querySelector('.aimSample'),slider=sample.querySelector('input')
+  const output=sample.querySelector('output'),disc=box.querySelector('.aimDisc')
   const commit=()=>Object.assign(settings,draft)
   const guide=gestureGuide(box,panel.querySelector('[name=edgeCancel]'),()=>({
     hero:roster.find(h=>h.id===Number(scope.value))||current,percent:Number(slider.value),
-    origin:wheelOrigin(draft,scope.value)
+    origin:wheelOrigin(draft,scope.value),delay:draft.cancelDelay
   }))
+  const delay=box.querySelector('[name=cancelDelay]')
+  function showDelay(){
+    const value=Number(delay.value)
+    const text=value?value+' ms':'Off'
+    box.querySelector('.cancelDelay output').textContent=text
+    box.querySelector('.cancelDelay small').textContent=value?
+      'Hold in the cancel zone until it turns red. Releasing earlier casts the skill.':
+      'Cancel immediately on release in the zone. Increase the delay to prevent accidental cancels.'
+    delay.setAttribute('aria-valuetext',text)
+  }
+  delay.oninput=showDelay
+  delay.onchange=()=>{
+    draft.cancelDelay=cancelDelay(Number(delay.value))
+    showDelay()
+    guide()
+    if(changed){commit();changed('cancelDelay')}
+  }
+  box.querySelector('.cancelDelay button').onclick=()=>{
+    delay.value=wheelControls.preset
+    delay.onchange()
+  }
+  showDelay()
   function preview(){
     const percent=Number(slider.value)
     output.textContent='Radius · '+percent+'% of button width'

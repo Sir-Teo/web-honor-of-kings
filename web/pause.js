@@ -239,7 +239,7 @@ function guide(g,desktop){
     ['Left click / Space','Attack in range'],[keys.skills.split('').join(' / '),custom?[0,1,2].map(i=>keys.skills[i]+' on '+mode(i)).join(' · ') + '. Hold Shift first to preview.':g.settings.clickCast?'Select then click the field or an enemy portrait. Hold Shift first to cast on release. Charged skills always use release.':g.settings.quickCast?'Cast on press. Hold Shift first to aim and release to cast.':'Hold to aim and release to cast'],['Right-click / Esc','Cancel aim'],
     ['1 / 2 / 3','Upgrade skills'],[keys.common,g.player.common==='teleport'?'Select a destination on the map. Press again or Esc to cancel.':custom?'Common skill on '+mode(3):g.settings.clickCast?'Select common skill and click the field to cast.':g.settings.quickCast?'Cast common skill on press. Shift + '+keys.common+' to preview.':'Common skill'],[keys.recall+' / '+keys.recovery,'Recall / Recovery'],
     ['B / V','Shop / Quick buy'],['Tab','Tap for the report. Hold for live scores and add Shift to compare builds.'],['F2 / Hero portrait','Open Stats. Press F2 again to resume.'],['P','Clash Lane portal when available']
-  ]:[['Move',g.settings.stickMode==='follow'?'Start near the joystick and drag to steer. The joystick follows your thumb.':'Drag the left joystick'],['Attack','Hold the large attack button'],['Skills',g.settings.edgeCancel?'Drag to aim. Release outside the red ring to cancel.':'Drag to aim. Release to cast or move onto Cancel.'],['Touch skill aim','Quick needs a shorter drag. Precise gives more room to place a skill.'],['Upgrade','Tap + beside an available skill'],['Map','Hold and drag to look around']]
+  ]:[['Move',g.settings.stickMode==='follow'?'Start near the joystick and drag to steer. The joystick follows your thumb.':'Drag the left joystick'],['Attack','Hold the large attack button'],['Skills',g.settings.cancelDelay?'Hold '+(g.settings.edgeCancel?'outside the ring':'over Cancel')+' for '+g.settings.cancelDelay+' ms. Release on red to cancel.':g.settings.edgeCancel?'Drag to aim. Release outside the red ring to cancel.':'Drag to aim. Release to cast or move onto Cancel.'],['Touch skill aim','Quick needs a shorter drag. Precise gives more room to place a skill.'],['Upgrade','Tap + beside an available skill'],['Map','Hold and drag to look around']]
   lines.push(['Queued skill','A ready skill can wait up to 0.5s for a dash or short disable to end. '+
     (desktop?'Right-click or press Esc to cancel.':'Tap Attack to cancel or aim a different skill.')])
   lines.push(desktop?['F3','Inspect active effects. Use ← → to browse and Esc to close. You can also hover over an effect.']:
@@ -356,7 +356,7 @@ export function pauseMenu(dialog,g,desktop,{page='Skills',resume,again,leave,cha
   layoutSettings(panel,g.settings,p.hero,changed,p.common)
   wheelSettings(panel,g.settings,p.hero,name=>{
     changed(name)
-    if(name==='castByHero')dialog.querySelector('.keyList').innerHTML=guide(g,desktop)
+    if(name==='castByHero'||name==='cancelDelay')dialog.querySelector('.keyList').innerHTML=guide(g,desktop)
   })
   const tabs=dialog.querySelectorAll('.pauseMenu > nav button')
   const pages=dialog.querySelectorAll('.pauseMenu > :is(section,dl)')

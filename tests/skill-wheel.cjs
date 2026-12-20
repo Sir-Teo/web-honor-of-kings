@@ -63,7 +63,7 @@ async function main(){
       assert.equal(await p.inputValue(scope),'152')
       assert.equal(await p.inputValue(range),'174')
       await p.selectOption('[name=wheelOrigin]','finger')
-      await p.locator('.wheelSettings').evaluate(el=>el.scrollIntoView({block:'center'}))
+      await p.locator(range).evaluate(el=>el.scrollIntoView({block:'center'}))
       assert.ok(await p.evaluate(()=>['.liveSettings','.wheelSettings','.aimSample'].every(s=>{
         const el=document.querySelector(s)
         return el.scrollWidth<=el.clientWidth+1

@@ -40,6 +40,26 @@ export const wheelSkin=name=>`<span class="wheelSkin ${name}" aria-hidden="true"
 export const dragThreshold=10
 export const edgeRatio=1.35
 
+export function cancelDelay(ms){
+  return Number.isInteger(ms)&&ms>=wheelControls.minimum&&ms<=wheelControls.maximum?ms:0
+}
+
+// Use the same clock in a live match and in the paused practice panel.
+// Repeated moves inside the zone must not restart the timer.
+export function cancelGuard(ms){
+  const delay=cancelDelay(ms)
+  let deadline=null
+  return {
+    move(inside,now=performance.now()){
+      if(!inside)deadline=null
+      else deadline??=now+delay
+    },
+    state(now=performance.now()){
+      return deadline==null?'':now<deadline?'waiting':'active'
+    }
+  }
+}
+
 export function wheelDrag(x,y,radius,edge,cancelDistance,cancelWidth){
   const d=Math.hypot(x,y)
   const scale=radius/Math.max(d,radius)

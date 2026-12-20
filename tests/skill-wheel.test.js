@@ -1,6 +1,30 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {wheelRadius,wheelPercent,wheelOrigin,wheelStart,movedFromPress} from '../web/skill-wheel.js'
+import {wheelRadius,wheelPercent,wheelOrigin,wheelStart,movedFromPress,cancelGuard,cancelDelay} from '../web/skill-wheel.js'
+
+test('cancel protection measures uninterrupted time inside the zone',()=>{
+  const guard=cancelGuard(99)
+  assert.equal(guard.state(0),'')
+  guard.move(true,0)
+  guard.move(true,75)
+  assert.equal(guard.state(98.9),'waiting')
+  assert.equal(guard.state(99),'active')
+  guard.move(false,110)
+  assert.equal(guard.state(111),'')
+  guard.move(true,112)
+  guard.move(false,140)
+  guard.move(true,180)
+  assert.equal(guard.state(211),'waiting')
+  assert.equal(guard.state(279),'active')
+})
+test('cancel protection is instant for off, missing and corrupt settings',()=>{
+  for(const value of [0,undefined,null,-1,201,Infinity,'150',0.5]){
+    const guard=cancelGuard(value)
+    guard.move(true,0)
+    assert.equal(guard.state(0),'active')
+  }
+  assert.equal(cancelDelay(200),200)
+})
 
 test('hero origin and radius overrides inherit independently',()=>{
   const settings={wheelOrigin:'fixed',skillWheel:'quick',aimByHero:{
