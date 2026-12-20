@@ -81,6 +81,14 @@ async function run(){
       await p.tap('#resume')
       console.log(width,'Screen cutouts, signal map and skill-drag origin OK')
     }
+    // The HP bar clears the animated head. Compare the same pose across
+    // the purchase while the renderer and the real touch handlers keep running.
+    await p.evaluate(async()=>{
+      const {Match}=await import('./game.js')
+      Match.prototype.tick=()=>{}
+      window.health=null
+    })
+    await p.waitForFunction(()=>window.health)
     const before=await p.evaluate(()=>health)
     await p.tap('#quick')
     await p.waitForSelector('#quick',{state:'hidden'})
