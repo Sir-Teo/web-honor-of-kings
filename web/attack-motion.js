@@ -6,9 +6,18 @@ export function swingRelease(u,at){
   const motion=u.swingMotion
   if(motion&&motion.start===u.attackAt&&motion.action===u.action){
     motion.contact=Math.max(motion.contact,at)
-    return
+    return motion.yaw
   }
   u.swingMotion={start:u.attackAt,action:u.action,contact:at,yaw:Math.atan2(u.face.x,u.face.y)}
+  return u.swingMotion.yaw
+}
+
+// The hand turns with the attack clip, even if a target changes direction
+// during windup. Only the caster's translation is sampled at release.
+export function weaponOffset(u,at,[,,forward,side]){
+  const yaw=swingRelease(u,at)
+  const x=Math.sin(yaw),y=Math.cos(yaw)
+  return {x:x*forward+y*side,y:y*forward-x*side}
 }
 
 // Record the first step after impact on the simulation clock. Releasing the

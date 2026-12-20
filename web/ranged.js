@@ -1,4 +1,4 @@
-import {swingRelease} from './attack-motion.js'
+import {weaponOffset} from './attack-motion.js'
 // Release frame, final sample, forward offset, lateral offset and height.
 // Estimated from hand bones and weapon extension in the APK battle rigs,
 // including the field's 1.25 scale. The two bow stances share a draw time.
@@ -22,8 +22,8 @@ export function rangedShot(shot,delay=0){
   const origin=shot.dryad?rightBolt:launches[u.hero.id][Number(u.action.at(-1))-1]
   const [frame,last]=origin
   shot.sourceLife=u.life
-  shot.launch={origin,at:u.attackAt+(u.busy-u.attackAt)*frame/last+delay}
-  swingRelease(u,shot.launch.at)
+  const at=u.attackAt+(u.busy-u.attackAt)*frame/last+delay
+  shot.launch={origin,at,offset:weaponOffset(u,at,origin)}
   return shot
 }
 
@@ -36,11 +36,10 @@ export function releaseRanged(shot,t,dt){
     return 0
   }
   if(t<launch.at)return 0
-  const [,,forward,side,height]=launch.origin
-  const dx=v.x-u.x,dy=v.y-u.y,d=Math.hypot(dx,dy)
-  const k=Math.min(1,d/(forward+.25))/(d||1)
-  shot.x=u.x+(dx*forward+dy*side)*k
-  shot.y=u.y+(dy*forward-dx*side)*k
+  const [,,forward,,height]=launch.origin
+  const k=Math.min(1,Math.hypot(v.x-u.x,v.y-u.y)/(forward+.25))
+  shot.x=u.x+launch.offset.x*k
+  shot.y=u.y+launch.offset.y*k
   shot.height=height
   shot.distance=Math.hypot(v.x-shot.x,v.y-shot.y)
   shot.launch=null

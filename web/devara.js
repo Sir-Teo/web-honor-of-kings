@@ -1,4 +1,4 @@
-import {swingRelease} from './attack-motion.js'
+import {weaponOffset} from './attack-motion.js'
 import {contact,thunderSound} from './impact-audio.js'
 import {basicHit} from './weapons.js'
 import {thunderClips} from './heroes.js'
@@ -36,13 +36,13 @@ export function thunderAttack(g,u,v,power){
   u.lastThunder=u.lastThunder===pair?null:pair
   if(melee){u.next=t+punchInterval(u.next-t);u.busy=Math.min(u.busy,u.next)}
   const hand=thunderHands[+legacy][thunderClips.indexOf(u.action)]
+  const at=t+(u.busy-t)*hand[0]/hand[1]
   u.thunderWindup={v,roll:u.weaponRoll,life:v.life,melee,enhanced,legacy,power,hand,
-    at:t+(u.busy-t)*hand[0]/hand[1],action:u.action}
-  swingRelease(u,u.thunderWindup.at)
+    at,action:u.action,offset:weaponOffset(u,at,hand)}
 }
 
 export function advanceThunderAttack(g,u){
-  const {v,roll,life,melee,enhanced,legacy,power,hand,at,action}=u.thunderWindup
+  const {v,roll,life,melee,enhanced,legacy,power,hand,at,action,offset}=u.thunderWindup
   if(!u.hp||!v.hp||v.life!==life||u.stun>g.time||u.action!==action||g.concealed(v,u.team)){
     u.thunderWindup=null
     return
@@ -52,11 +52,10 @@ export function advanceThunderAttack(g,u){
   const d=dist(u,v)
   if(melee&&d>4.2)return
   const dx=(v.x-u.x)/(d||1),dy=(v.y-u.y)/(d||1)
-  const [,,forward,side,height]=hand
-  const start={x:u.x+dx*forward+dy*side,y:u.y+dy*forward-dx*side}
+  const start={x:u.x+offset.x,y:u.y+offset.y}
   if(!melee){
     const wrist=enhanced?{x:v.x-2*dx,y:v.y-2*dy}:v
-    g.effect('bolt',start,wrist,'#9ffaff',enhanced?.22:.32).height=height
+    g.effect('bolt',start,wrist,'#9ffaff',enhanced?.22:.32).height=hand[4]
   }
   if(enhanced||melee)g.effect('fist',start,v,'#9ffaff',.22,enhanced?3:1.85)
   if(unit(v)&&(legacy||melee))resolve(u,legacy?2:1)
