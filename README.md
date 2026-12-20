@@ -495,6 +495,8 @@ The exporter follows the children of `Button_Signal_2`, `Button_Signal_3` and `B
 
 [Swipe up or down on those buttons](https://www.kxting.com/article/20221020/498096.html) to switch to **Enemy missing**, **On my way** and **Caution**. Swipe again to return. The second set uses this form’s buttons 6–8. On desktop use **Shift+J** for Enemy missing and **Shift+U** for On my way. The expanded map includes all six calls. In the browser, the two informational calls mark a fixed location for three seconds, share the one-second cooldown and leave the current team order and walking route intact.
 
+Field markers move above stacked hero health bars or just below the marked point. They shrink when space is tight. When both positions are blocked the call remains on the minimap. This keeps combat labels readable while preserving the target and bot orders.
+
 Tap a visible enemy portrait on the expanded map to call **Attack**, or tap yourself or an ally for **Protect**. The marker follows the hero for up to seven seconds. Losing sight of an enemy ends the call immediately. Protect responders intercept visible enemy heroes near the moving ally. When icons overlap, a tap at the center of an objective still selects the objective. Choosing a command first leaves its marker at a fixed location.
 
 Small APK signal icons on ally portraits show which bots were assigned to your call. Retreat and recall take priority and hide those badges. These coordination rules are browser adaptations.

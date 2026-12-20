@@ -2,6 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Match,dist} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
+import {signalSlot} from '../web/minimap.js'
 import {activeCall,trackCall,liveCall,mapSignal,sendSignal,signalIcon,signalTarget,latestSignal,signalCooling} from '../web/signals.js'
 
 function setup(){
@@ -10,6 +11,34 @@ function setup(){
   for(const [i,u] of [a,b,c,d].entries())Object.assign(u,{x:40+i*2,y:60})
   return {g,p,a,b,c,d,e}
 }
+
+test('field markers clear the full pulse above a health bar and reserve room for the next call',()=>{
+  const bar={left:120,right:220,top:154,bottom:180},occupied=[bar]
+  const first=signalSlot(160,200,164,occupied,320,568)
+  assert.ok(first.cy+first.r*1.16<bar.top)
+  assert.equal(occupied.length,2)
+  const second=signalSlot(160,200,164,occupied,320,568)
+  assert.ok(second.cy-second.r*1.16>200)
+  assert.equal(occupied.length,3)
+  assert.equal(signalSlot(80,200,164,occupied,320,568).cy,164)
+})
+
+test('crowded lines and screen edges keep tactical marks in view without moving their horizontal position',()=>{
+  const bars=[135,110,85].map(top=>({top,bottom:top+24,left:300,right:500}))
+  const below=signalSlot(420,195,159,bars,844,390)
+  assert.ok(below.cy>195)
+  const box=bars.at(-1)
+  assert.equal((box.left+box.right)/2,420)
+  assert.ok(box.top>=195&&box.bottom<=390)
+  const narrow=signalSlot(100,280,244,[{top:263,bottom:276,left:50,right:150},
+    {top:193,bottom:226,left:50,right:150}],568,320)
+  assert.equal(narrow.r,13)
+  assert.equal(narrow.cy,244)
+  assert.ok(signalSlot(100,16,-20,[],568,320).cy>16)
+  assert.equal(signalSlot(-10,180,144,[],568,320),undefined)
+  assert.equal(signalSlot(100,335,299,[],568,320),undefined)
+  assert.equal(signalSlot(420,195,159,[{left:300,right:500,top:0,bottom:390}],844,390),undefined)
+})
 
 test('Signals select nearby teammates for one life only and rate limit replacements',()=>{
   const {g,p,a,b,c,d,e}=setup()

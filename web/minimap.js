@@ -9,6 +9,28 @@ import {radius,inSight} from './vision.js'
 import {airSupport,supportDistance} from './projectiles.js'
 import {lowHealth} from './allies.js'
 
+// Keep the horizontal bearing. Use the space over a stack of health bars
+// or just below the marked point. Reserve the largest pulse for the entire
+// call so its icon never oscillates across a bar as the sprite grows.
+export function signalSlot(x,y,preferred,occupied,w,h){
+  if(x<0||x>w||y<0||y>h)return
+  for(const r of [19,13]){
+    const pad=Math.ceil(r*1.16)+1
+    const overlaps=(cy,b)=>x+pad>b.left&&x-pad<b.right&&cy+pad>b.top&&cy-pad<b.bottom
+    let above=preferred
+    for(let i=0;i<occupied.length;i++){
+      const b=occupied.find(b=>overlaps(above,b))
+      if(!b)break
+      above=b.top-pad
+    }
+    for(const cy of [above,y+pad+6]){
+      if(cy<pad||cy>h-pad||cy<preferred-48||occupied.some(b=>overlaps(cy,b)))continue
+      occupied.push({left:x-pad,right:x+pad,top:cy-pad,bottom:cy+pad})
+      return {cy,r}
+    }
+  }
+}
+
 // A low resolution sight mask is shared by the map and the field overlay.
 export function minimap(ctx,ground,game,portraits){
   const size=ctx.canvas.width,scale=size/100
@@ -113,12 +135,12 @@ export function minimap(ctx,ground,game,portraits){
     img.src='assets/signal-'+type+'.png'
     icons[type]=img
   }
-  function signal(field,screen,bars){
+  function signal(field,screen,bars,occupied,w,h){
     const call=liveCall(game)?game.call:riverPing(game)||gankPing(game)
-    if(call)drawSignal(field,screen,bars,call)
-    if(game.signalReport?.until>game.time)drawSignal(field,screen,bars,game.signalReport)
+    if(call)drawSignal(field,screen,bars,call,occupied,w,h)
+    if(game.signalReport?.until>game.time)drawSignal(field,screen,bars,game.signalReport,occupied,w,h)
   }
-  function drawSignal(field,screen,bars,call){
+  function drawSignal(field,screen,bars,call,occupied,w,h){
     const icon=icons[signalIcon(call)]
     const img=icon?.naturalWidth?icon:icons[call.type]
     if(!img.naturalWidth)return
@@ -131,7 +153,10 @@ export function minimap(ctx,ground,game,portraits){
     const markerY=call.y*scale
     const offset=raised?(markerY<32?21:-21):0
     const marks=[[ctx,call.x*scale,markerY+offset,raised?10:15]]
-    if(!call.heroTarget||bar)marks.push([field,x,fieldY,19])
+    if(!call.heroTarget||bar){
+      const slot=signalSlot(x,y,fieldY,occupied,w,h)
+      if(slot)marks.push([field,x,slot.cy,slot.r])
+    }
     for(const [pen,cx,cy,r] of marks){
       pen.save()
       pen.shadowColor='#04152a';pen.shadowBlur=6
