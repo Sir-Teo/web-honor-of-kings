@@ -4,6 +4,12 @@
 .combatTabs{display:flex;align-items:center;position:sticky;top:0;height:var(--tab-height);z-index:2;background:#091c34}
 .results .combatTabs>button{height:100%;background:none;border:none;color:#bcd8f4;padding:.15em 1.15em}
 .results .combatTabs>button[aria-pressed=true]{color:var(--gold);background:linear-gradient(transparent,#f7c86228)}
+.results .combat-log [data-fight]{padding:0;min-height:3em;scroll-margin-top:clamp(32px,5.7dvh,58px);
+  border:none;background:none;color:#9cd9ff;text-decoration:underline;text-underline-offset:.3em}
+.results .combat-log [data-fight]:is(:hover,:focus-visible){color:var(--gold)}
+@media(pointer:coarse){
+  .results:has(.combatTabs) #scoreHint{display:none}
+}
 .fightTools:not([hidden]){display:flex;align-items:center;gap:.5em;height:100%;margin-left:auto}
 .fightTools select{font:inherit;color:#d6eaff;background:#102c4b;border:1px solid #94bad94d;max-width:18em;height:83%;padding:0 .4em}
 .results .fightTools button{display:grid;place-items:center;height:100%;aspect-ratio:1;padding:0;background:none;border:none}

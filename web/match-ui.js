@@ -399,7 +399,7 @@ export function scoreboard(dialog,g,actions){
     }
     if(i===3){
       combatPanel(report,g,time)
-      if(signals&&report.querySelector('.combatTabs'))dialog.querySelector('#scoreHint').textContent='T · Team fights'
+      if(signals&&report.querySelector('.combatTabs'))dialog.querySelector('#scoreHint').textContent='T · Switch view'
       return
     }
     if(i===2){

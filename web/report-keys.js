@@ -43,7 +43,10 @@ export function reportKeys(root){
       if(dy>0)move(metric()||sort()||firstPlayer()||root.querySelector('.combatTabs>button[aria-pressed=true]')||root.querySelector('.report button:enabled'))
     }else if(target.matches('.combatTabs>button')){
       if(dx)across(all('.combatTabs>button'),true)
-      if(dy)move(dy<0?current():root.querySelector('.fightTools:not([hidden]) select,.defeats:not([hidden]) summary')||root.querySelector('footer .gold'))
+      if(dy)move(dy<0?current():root.querySelector('.fightTools:not([hidden]) select,.defeats:not([hidden]) :is([data-fight],summary)')||root.querySelector('footer .gold'))
+    }else if(target.matches('[data-fight]')&&dy){
+      const times=all('[data-fight]')
+      move(times[times.indexOf(target)+dy]||(dy<0?root.querySelector('.combatTabs>button'):root.querySelector('footer .gold')))
     }else if(target.matches('.toggleHighlights')){
       if(dx)across(all('.toggleHighlights'),false)
       if(dy)move(dy<0?current():target.closest('.board').querySelector('[data-player]'))

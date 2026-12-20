@@ -111,10 +111,43 @@ async function run(){
       assert.ok(await page.isHidden('.fightPanel form'))
       await press('.combatTabs>button:first-child')
       assert.equal(await page.locator('.combat-log li').count(),1)
+      await capture('log')
       await press('.combatTabs>button:nth-child(2)')
       assert.equal(await amount(),'123')
+      await press('.combatTabs>button:first-child')
+      if(touch)await press('.combat-log time')
+      else{
+        await page.focus('.combatTabs>button:first-child')
+        await key('ArrowDown')
+        assert.equal(await page.getAttribute(':focus','data-fight'),'0')
+        await key('Enter')
+      }
+      assert.equal(await page.innerText('.fightTotals small'),'01:48 – 02:02')
+      assert.equal(Number((await amount()).replaceAll(',','')),kill)
+      assert.equal(await page.inputValue('.fightTools select'),'0')
+      if(!touch){
+        await key('t')
+        assert.ok(await page.isVisible('.combat-log'))
+      }
       await press('#resume')
       await page.waitForSelector('.results',{state:'hidden'})
+      await page.evaluate(()=>{
+        const last=match.combatLog[0]
+        match.combatLog=Array.from({length:24},(_,i)=>({...last,at:last.at-23+i}))
+      })
+      await press('#score')
+      await press('[data-panel="3"]')
+      const stamp='[data-fight="10"]'
+      const offset=await page.locator(stamp).evaluate(button=>{
+        button.scrollIntoView({block:'center'})
+        return button.closest('.report').scrollTop
+      })
+      assert.ok(offset>0)
+      await press(stamp)
+      assert.equal(await page.innerText('.fightTotals small'),'01:38 – 01:52')
+      await press('.combatTabs>button:first-child')
+      assert.ok(Math.abs(await page.locator('.report').evaluate(el=>el.scrollTop)-offset)<2)
+      await press('#resume')
       assert.deepEqual(errors,[])
       console.log(width,'team fights, totals, time filters, defeat, collapse and resume passed')
       await page.close()

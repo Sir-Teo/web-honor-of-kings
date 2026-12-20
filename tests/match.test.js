@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
+import {snapshot,restoreReport} from '../web/history.js'
+import {fightMetrics,fightStats} from '../web/fight-stats.js'
 import {heroes,action} from '../web/heroes.js'
 import {readFileSync} from 'node:fs'
 
@@ -56,6 +58,15 @@ test('waves complete an unattended match',()=>{
   for(let i=0;i<27000&&g.winner===null;i++)g.tick(1/30)
   assert.notEqual(g.winner,null)
   assert.equal(g.bases[1-g.winner].hp,0)
+  const saved=restoreReport(JSON.parse(JSON.stringify(snapshot(g))))
+  for(const metric of fightMetrics){
+    const sums=Array(g.heroes.length).fill(0)
+    for(let start=0;start<=g.time;start+=15){
+      const teams=fightStats(saved.heroes,metric,start,start+14)
+      teams.flatMap(side=>side.rows).forEach(({value},i)=>sums[i]+=value)
+    }
+    assert.deepEqual(sums,g.heroes.map(u=>Math.floor(u[metric])))
+  }
 })
 
 test('assists expire, count once and exclude shield damage and overkill',()=>{

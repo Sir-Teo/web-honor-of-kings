@@ -109,6 +109,10 @@ function teamFights(panel,g,time){
     parent.scrollTop=0
   }
   preset.onchange()
+  return index=>{
+    preset.value=index
+    preset.onchange()
+  }
 }
 
 export function combatPanel(report,g,time){
@@ -117,7 +121,7 @@ export function combatPanel(report,g,time){
       <button type="button" aria-pressed="true">Defeats</button>
       <button type="button" aria-pressed="false" aria-keyshortcuts="T" title="Team fights (T)">Team fights</button>
       <div class="fightTools" hidden></div></div>`:'')+
-    `<div class="defeats">${combatReport(g,time)}</div>`
+    `<div class="defeats">${combatReport(g,time,available)}</div>`
   bindRecaps(report)
   if(!available)return
   const tabs=report.querySelector('.combatTabs')
@@ -127,14 +131,24 @@ export function combatPanel(report,g,time){
   panel.className='fightPanel'
   panel.hidden=true
   report.append(panel)
+  let showFight,logScroll=0
   function select(show){
+    if(events.hidden===show)return
+    if(show)logScroll=report.scrollTop
     events.hidden=show
     tools.hidden=panel.hidden=!show
     log.setAttribute('aria-pressed',!show)
     compare.setAttribute('aria-pressed',show)
-    if(show&&!panel.childElementCount)teamFights(panel,g,time)
-    report.scrollTop=0
+    if(show&&!showFight)showFight=teamFights(panel,g,time)
+    report.scrollTop=show?0:logScroll
   }
+  events.addEventListener('click',e=>{
+    const button=e.target.closest('[data-fight]')
+    if(!button)return
+    select(true)
+    showFight(button.dataset.fight)
+    compare.focus({preventScroll:true})
+  })
   log.onclick=()=>select(false)
   compare.onclick=()=>select(true)
 }

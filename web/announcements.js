@@ -177,11 +177,11 @@ function rewards(e){
   </section>`
 }
 
-export function combatReport(g,time){
+export function combatReport(g,time,compare=false){
   if(!g.combatLog.length)return '<p class="empty-log">Hero defeats and assists will appear here.</p>'
-  return '<ol class="combat-log">'+g.combatLog.slice().reverse().map(e=>
+  return '<ol class="combat-log">'+g.combatLog.slice().reverse().map((e,i)=>
     `<li class="${side(e)}">
-      <time>${time(e.at)}</time>
+      ${compare?`<button type="button" data-fight="${i}" title="Compare team fight" aria-label="Compare team fight at ${time(e.at)} for ${e.victim.name}"><time>${time(e.at)}</time></button>`:`<time>${time(e.at)}</time>`}
       <div>${actor(g,e)}<span>${e.by}</span></div>
       <b>${e.title}${e.aceTeam==null?'':'<br><small>Ace · '+(e.aceTeam?'Red':'Blue')+' team down</small>'}</b>
       <div>${portrait(e.victim)}<span>${e.victim.name}</span></div>
