@@ -25,7 +25,7 @@ function cast(id,i,aim={x:1,y:0},speed=0){
   return {g,u,clip,pose}
 }
 
-test('all 36 recoverable casts sample the APK clock through recovery without extending busy',()=>{
+test('all 39 recoverable casts sample the APK clock through recovery without extending busy',()=>{
   let count=0
   for(const {id} of heroes)for(let i=0;i<3;i++){
     if(!recoverableCast(id,i))continue
@@ -39,6 +39,8 @@ test('all 36 recoverable casts sample the APK clock through recovery without ext
     if(id===105){
       assert.equal(pose(.3).elapsed,27/30)
       assert.equal(pose(.5).elapsed,40/30)
+    }else if(id===193&&i<2){
+      assert.ok(Math.abs(pose(i?.35:.16).elapsed*clip.rate-(i?13:5))<1e-6)
     }else assert.ok(Math.abs(pose(duration/2).elapsed-length/2)<1e-6)
     const charged=id===114&&i===0
     assert.equal(pose(duration-.08).base,charged?'Spell1_idle':'Idle')
@@ -46,7 +48,7 @@ test('all 36 recoverable casts sample the APK clock through recovery without ext
     else assert.equal(pose(duration),undefined)
     count++
   }
-  assert.equal(count,36)
+  assert.equal(count,39)
 })
 
 test('walking during the fan throw preserves the release bearing then hands off to the current stride',()=>{

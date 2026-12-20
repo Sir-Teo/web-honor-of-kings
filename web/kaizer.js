@@ -5,6 +5,7 @@ import {shape} from './aim.js'
 import {swingRelease} from './attack-motion.js'
 import {dashLanding} from './nav.js'
 import {destination} from './lu-bu.js'
+import {brandRelease,tempestSlash,tempestLaunch} from './kaizer-motion.js'
 
 export const bladeDamage=(rank,bonus)=>300+60*rank+.85*bonus
 export const tempestDamage=(rank,bonus)=>160+rank*32+.6*bonus
@@ -25,16 +26,16 @@ export function castKaizer(g,u,i,{start,v,shift,hit,color,restore}){
   const rank=u.ranks[i]-1,t=g.time,bonus=(u.bonus?.attack||0)+armorAttack(u,t)
   if(!i){
     const {reach,width}=shape(u.hero,i)
-    u.blade={u,dx:v.x,dy:v.y,release:t+.16,left:reach,width,seen:new Set(),rate:.15+.03*rank,
+    u.blade={u,dx:v.x,dy:v.y,release:t+brandRelease,left:reach,width,seen:new Set(),rate:.15+.03*rank,
       damage:bladeDamage(rank,bonus),heal:350+70*rank+.05*(u.bonus?.health||0),
       refund:.3*(u.cd[0]-t),hit,restore,armored:u.armorUntil>t}
     return
   }
   if(i===1){
-    for(const delay of [.08,.35])g.later(u,delay,()=>{
+    for(const delay of [tempestSlash,tempestLaunch])g.later(u,delay,()=>{
       const foes=g.enemies(u,5).filter(e=>unit(e)&&(e.x-u.x)*v.x+(e.y-u.y)*v.y>=0&&
         Math.abs((e.x-u.x)*v.y-(e.y-u.y)*v.x)<3)
-      const launch=delay>.1
+      const launch=delay===tempestLaunch
       g.effect('line',u,shift(u,v,5),color,.25,3).kaizer=launch?'launch':'slash'
       const power=tempestDamage(rank,bonus)*(foes.length===1?isolatedMultiplier:1)
       for(const e of foes){

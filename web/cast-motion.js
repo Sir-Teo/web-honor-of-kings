@@ -3,11 +3,12 @@ import {winterInterval,winterPulses} from './zhaojun.js'
 import {movingCasts} from './assets/hero-transitions.js'
 import {ramMotion} from './assets/ram-motion.js'
 import {ramDuration,ramRecovery} from './lian-po.js'
+import {kaizerCastTime} from './kaizer-motion.js'
 
 // Casts that can blend directly to Idle or Run. Other
 // actions (the steerable beam, Shadow's dash) have dedicated pose clocks.
 export function recoverableCast(id,i){
-  return id===105&&i===0||[106,109,112,118,152,174,184].includes(id)||
+  return id===105&&i===0||[106,109,112,118,152,174,184,193].includes(id)||
     (id===110||id===114||id===123||id===142||id===153)&&i<2||(id===169||id===166)&&i>0
 }
 
@@ -26,6 +27,10 @@ export function beginCastMotion(u,i,t,face){
     id===152&&i===2?winterInterval*winterPulses:0
   const pair=movingCasts[id]?.[u.action]
   u.castMotion={start:t,action:u.action,yaw:Math.atan2(face.x,face.y),duration,song,pair,step:Infinity}
+  if(id===193){
+    u.castMotion.slot=i
+    u.castMotion.armored=i<2&&u.armorUntil>t
+  }
 }
 
 const blend=.16
@@ -53,17 +58,20 @@ function chargedPose(u,t,moving=u.moving){
 
 function recoveryPose(u,m,action,t,reduced,distance){
   const cast=u.castMotion
-  if(!cast||u.action!==cast.action||u.recall||!u.hp||u.stun>t||
-    action!==cast.action&&action!=='Idle'&&action!=='Run'&&
+  if(!cast||u.action!==cast.action||u.recall||!u.hp||u.stun>t)return
+  const kaizer=u.hero.id===193
+  const current=kaizer?action.replace(/_Suit$/,''):action
+  if(current!==cast.action&&current!=='Idle'&&current!=='Run'&&
     !(u.hero.id===105&&(action==='Idle_Suit'||action==='Run_Suit')))return
   // Both branches of a MoveState tree share a clock. Starting or stopping
   // mid-cast must never replay the first frame or restart the damage effect.
-  const name=cast.pair?.[u.moving?1:0]??cast.action
+  const name=cast.pair?.[u.moving?1:0]??(cast.armored?cast.action+'_Suit':cast.action)
   const clip=m.clips[name],length=(clip.rows.length-1)/clip.rate
   const duration=cast.duration||length,age=t-cast.start
   if(age<0||age>=duration)return
   let elapsed=age*length/duration
-  if(u.hero.id===105){
+  if(kaizer)elapsed=kaizerCastTime(cast.slot,cast.armored,age,clip)
+  else if(u.hero.id===105){
     // Run through the last foot plant, brace by the end of the lock,
     // then play the remaining recovery at its authored speed.
     const {plant,brace,rate}=ramMotion
@@ -79,7 +87,8 @@ function recoveryPose(u,m,action,t,reduced,distance){
   const start=Math.min(duration-blend,cast.step-cast.start)
   if(age<=start)return {name,elapsed,yaw,once:true}
   const charged=chargedPose(u,t)
-  const base=charged?.name??((u.moving?'Run':'Idle')+(u.hero.id===105&&u.ramHits===2?'_Suit':''))
+  const suit=kaizer?u.armorUntil>t:u.hero.id===105&&u.ramHits===2
+  const base=charged?.name??((u.moving?'Run':'Idle')+(suit?'_Suit':''))
   if(reduced)return charged??{name:base}
   const f=Math.min(1,(age-start)/blend),weight=1-f*f*(3-2*f)
   const delta=turn-yaw

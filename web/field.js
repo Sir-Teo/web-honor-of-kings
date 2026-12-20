@@ -869,7 +869,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           const fraction=(clock-u.attackAt)/Math.max(.01,u.busy-u.attackAt)
           elapsed=Math.min(.999,fraction)*(clip.rows.length-1)/clip.rate
         }
-        if(m.blades&&/^Spell[12](_Suit)?$/.test(a))elapsed=Math.min(.999,elapsed/.65)*(clip.rows.length-1)/clip.rate
         if(a.startsWith('Atk4_')&&u.hero?.id===167){
           const end=u.staffDash?u.attackAt+staffWindup:u.busy
           elapsed=(Math.min(frames.flight.time,end)-u.attackAt)*staffRate
