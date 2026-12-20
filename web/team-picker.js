@@ -8,7 +8,8 @@ import {editOrder} from './skill-order-ui.js'
 import {botOrder,botPreview} from './skill-order.js'
 import {editArcana} from './arcana-ui.js'
 import {pageFor,presetName} from './arcana.js'
-import {positions,laneSymbol} from './lanes.js'
+import {positions,laneSymbol,swapPlayerLane,confirmLaneSwap,bindLaneSwap} from './lanes.js'
+import {spellFor} from './loadouts.js'
 
 // Native dialog focus restoration happens during close(). Its later close
 // event must not steal focus after the player has moved to the next editor.
@@ -99,7 +100,7 @@ function gearPlan(panel,hero,spell,loadouts){
   })
 }
 
-export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell,botLoadouts){
+export function teamPicker(dialog,pick,pool,slot,apply,botSpells,settings,botLoadouts){
   // Editors replace a single entry on save. Keep edits local until Confirm teams.
   const spells={...botSpells}
   const loadouts={arcana:{...botLoadouts?.arcana},builds:{...botLoadouts?.builds},orders:{...botLoadouts?.orders}}
@@ -107,7 +108,8 @@ export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell,bot
   dialog.innerHTML=`<section class="teamPicker">
     <header><h2>Team setup</h2>
       <select id="swapLanes" aria-label="Swap lanes"></select>
-      <button aria-label="Cancel team changes">×</button></header>
+      <button aria-label="Cancel team changes">×</button>
+      <button id="swapWithMe" aria-haspopup="dialog" aria-keyshortcuts="S"><img alt="" src="assets/select-swap.png"><span>Swap with me</span></button></header>
     <div class="teamBody">
       <section class="teamPairs">
         <b>Allies</b><img alt="versus" src="assets/versus.png"><b>Enemies</b>
@@ -130,6 +132,8 @@ export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell,bot
   const $=s=>dialog.querySelector(s)
   const updateSpell=bindSpellChoice($('.teamPicker'),$('#botSpell'))
   const pairs=$('.teamPairs')
+  const offer=$('#swapWithMe')
+  bindLaneSwap(dialog,offer)
   for(const [name] of positions){
     for(const side of [0,1]){
       if(side)pairs.insertAdjacentHTML('beforeend',`<img class="laneSymbol" alt="${name}" title="${name}">`)
@@ -161,7 +165,7 @@ export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell,bot
     for(const button of pairs.querySelectorAll('button')){
       const side=Number(button.dataset.side),name=button.dataset.lane
       const h=hero(side,name)
-      const spell=h===pick?playerSpell:selectedSpell(h,spells)
+      const spell=h===pick?spellFor(h,settings):selectedSpell(h,spells)
       button.style.setProperty('--spell','url(assets/skills/common-'+spell+'.png)')
       button.title=h.name+' · '+commonSkills[spell].name
       button.disabled=h===pick
@@ -171,6 +175,18 @@ export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell,bot
     }
     $('.botChoices h3').textContent=(team?'Enemy':'Ally')+' · '+lane
     const selectedHero=hero(team,lane),select=$('#botSpell')
+    offer.hidden=!!team
+    if(!team){
+      offer.title='Swap lanes with '+selectedHero.name+' (S)'
+      offer.setAttribute('aria-label',offer.title)
+      offer.onclick=()=>confirmLaneSwap(offer,swapPlayerLane(pick,pool,lane),settings,spells,next=>{
+        pick=next.player
+        pool=next.pool
+        lane=browse=next.ally.lane
+        refresh()
+        pairs.querySelector('[aria-pressed=true]').focus({preventScroll:true})
+      })
+    }
     const popular=$('#botPopular')
     popular.setAttribute('aria-label','Popular loadouts for '+selectedHero.name)
     popular.onclick=()=>{
@@ -242,7 +258,7 @@ export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell,bot
   }
   $('.teamPicker header button').onclick=()=>dialog.close()
   $('#shuffleTeams').onclick=()=>{pool=draftPool();browse=lane;refresh()}
-  $('#applyTeams').onclick=()=>{dialog.close();apply(pool,spells,loadouts)}
+  $('#applyTeams').onclick=()=>{dialog.close();apply(pool,spells,loadouts,pick)}
   refresh()
   dialog.showModal()
   $('.teamPairs [aria-pressed=true]').focus({preventScroll:true})

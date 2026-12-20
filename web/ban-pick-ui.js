@@ -1,5 +1,4 @@
 import {BanPick} from './ban-pick.js'
-import {swapMotion} from './assets/swap-motion.js'
 import {banDisplay,boardHeading,boardIntro} from './ban-display.js'
 import {banPickStage} from './ban-pick-stage.js'
 import {heroes,art,matchTeams,skillIcon} from './heroes.js'
@@ -8,7 +7,7 @@ import {heroTotals,recent} from './history.js'
 import {wantedHeroes,frequentHeroes} from './wanted.js'
 import {editPreferences,wantedBar,banBar} from './wanted-ui.js'
 import {emblem} from './proficiency.js'
-import {laneSymbol,positions} from './lanes.js'
+import {animateSwap,laneSymbol,positions} from './lanes.js'
 import {commonSkills} from './common.js'
 import {spellFor} from './loadouts.js'
 import {chooseSpell,editLoadouts,loadoutLabel} from './loadout-ui.js'
@@ -361,8 +360,7 @@ export function banPick(root,dialog,setup,settings,save,back,play){
       b.onclick=()=>showSkillPreview(dialog,focus,i,settings,save)
     })
     if(pair){
-      if(settings.quality!=='eco'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
-        $('.bpTradePair').animate?.({opacity:swapMotion.fade},(swapMotion.fade.length-1)*1000/swapMotion.rate)
+      animateSwap($('.bpTradePair'),settings)
       for(const b of all('[data-trade]'))b.onclick=()=>{
         if(tradeKind!==b.dataset.trade){
           tradeKind=b.dataset.trade

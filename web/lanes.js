@@ -3,7 +3,8 @@ import {openingRoute} from './lane-routes.js'
 import {route} from './nav.js'
 import {teamFor,matchTeams,art} from './heroes.js'
 import {spellFor} from './loadouts.js'
-import {commonSkills} from './common.js'
+import {commonSkills,selectedSpell} from './common.js'
+import {swapMotion} from './assets/swap-motion.js'
 
 export const positions=[
   ['Clash Lane','clash',12,23,'Ranged minions give extra XP before 4:00. Contest the Teleportation Sprite.'],
@@ -40,7 +41,59 @@ export function swapPlayerLane(player,pool,to){
     ...bench.map(h=>h===spare?assigned(h,to):h)
   ]}
 }
-export function lanePicker(dialog,hero,lane,pool,settings,apply,keep=false){
+export function animateSwap(pair,settings){
+  if(settings.quality!=='eco'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    pair.animate?.({opacity:swapMotion.fade},(swapMotion.fade.length-1)*1000/swapMotion.rate)
+}
+
+// In WebKit a click can put focus on the dialog outside its content.
+export function bindLaneSwap(dialog,offer,buttons){
+  const events=new AbortController(),{signal}=events
+  dialog.addEventListener('keydown',e=>{
+    if(!offer.isConnected||e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||e.repeat||
+       e.target.matches('select,input:not([type=checkbox])'))return
+    if(e.key.toLowerCase()==='s'&&!offer.hidden){e.preventDefault();offer.click()}
+    if(buttons&&/^[1-5]$/.test(e.key)){
+      const target=buttons[+e.key-1]
+      target.click()
+      target.focus({preventScroll:true})
+    }
+  },{signal})
+  dialog.addEventListener('close',()=>{
+    if(!dialog.open||!offer.isConnected)events.abort()
+  },{signal})
+}
+
+export function confirmLaneSwap(opener,swap,settings,spells,apply){
+  opener.focus({preventScroll:true})
+  const prompt=document.createElement('dialog')
+  prompt.className='swapPrompt'
+  prompt.setAttribute('aria-labelledby','swapQuestion')
+  const cell=(h,who,spell)=>`<div class="bpRecipient">
+    <small>${who} · ${h.name}</small>
+    <span class="bpBranch"><img alt="" src="${laneSymbol(h.lane,who==='You')}"></span>
+    <b>${h.lane}</b>
+    <span><img alt="" src="assets/skills/common-${spell}.png">${commonSkills[spell].name}</span>
+  </div>`
+  prompt.innerHTML=`<h2 id="swapQuestion">Swap lanes?</h2>
+    <div class="bpTradePair">
+      ${cell(swap.player,'You',spellFor(swap.player,settings))}
+      <img src="assets/bp-swap-lanes.png" alt="">
+      ${cell(swap.ally,'Ally',selectedSpell(swap.ally,spells))}
+    </div>
+    <footer>
+      <button id="cancelSwap"><img alt="" src="assets/bp-swap-cancel.png">Cancel</button>
+      <button id="acceptSwap" autofocus><img alt="" src="assets/bp-swap-accept.png">Swap lanes</button>
+    </footer>`
+  document.body.append(prompt)
+  prompt.onclose=()=>prompt.remove()
+  prompt.querySelector('#cancelSwap').onclick=()=>prompt.close()
+  prompt.querySelector('#acceptSwap').onclick=()=>{prompt.close();apply(swap)}
+  prompt.showModal()
+  animateSwap(prompt.querySelector('.bpTradePair'),settings)
+}
+
+export function lanePicker(dialog,hero,lane,pool,settings,apply,keep=false,spells){
   let selected=lane
   dialog.innerHTML=`<section class="lanePicker">
     <header><h2>Choose lane</h2>
@@ -50,10 +103,12 @@ export function lanePicker(dialog,hero,lane,pool,settings,apply,keep=false){
       <div class="laneMap">${positions.map(([name,key,x,y])=>
         `<button data-position="${key}" aria-label="${name}" style="left:${x}%;top:${y}%"><img alt=""><span>${name}</span></button>`).join('')}</div>
       <div class="laneChoice"><h3></h3><p></p><div class="laneTeam"></div><div class="laneSpell"></div>
-        <button id="applyLane" class="gold">Confirm lane</button></div>
+        <footer><button id="offerSwap" aria-haspopup="dialog" aria-keyshortcuts="S"></button>
+          <button id="applyLane" class="gold">Confirm lane</button></footer></div>
     </div></section>`
   const $=s=>dialog.querySelector(s)
   const buttons=[...dialog.querySelectorAll('[data-position]')]
+  const offer=$('#offerSwap')
   function preview(i){
     const [name,,,,description]=positions[i]
     selected=name
@@ -67,7 +122,18 @@ export function lanePicker(dialog,hero,lane,pool,settings,apply,keep=false){
     $('.laneTeam').innerHTML=teamFor(player,pool).map((h,j)=>
       `<div><img src="${art(h)}" alt="${h.name}"><small>${j?h.lane.split(' ')[0]:'You'}</small></div>`).join('')
     $('.laneSpell').innerHTML=`<img src="assets/skills/common-${spell}.png" alt="">${commonSkills[spell].name}${name==='Jungle'&&spell!=='smite'?' · Smite recommended':''}`
+    const swap=swapPlayerLane(assigned(hero,lane),pool,name)
+    offer.hidden=!swap
+    if(swap){
+      offer.title='Swap lanes with '+swap.ally.name+' (S)'
+      offer.innerHTML=`<img alt="" src="assets/select-swap.png"><span>Swap with ${swap.ally.name}</span>`
+      offer.onclick=()=>confirmLaneSwap(offer,swap,settings,spells,next=>{
+        dialog.close()
+        apply(name,$('#keepLane').checked,next.pool)
+      })
+    }
   }
+  bindLaneSwap(dialog,offer,buttons)
   buttons.forEach((button,i)=>button.onclick=()=>preview(i))
   $('header button').onclick=()=>dialog.close()
   $('#applyLane').onclick=()=>{dialog.close();apply(selected,$('#keepLane').checked)}

@@ -89,7 +89,7 @@ function help(){
         <p>Tap the heading or press / to find a hero. In landscape, scroll the grid or use the arrow keys. Open the full gallery with the tab beside the grid.</p>
         <p>Tap Team view or press Y to see your five heroes. Tap your hero or press 1 to choose your lane. Tap an ally or press 2–5 to edit the team. Return with Hero view, Y or Escape.</p>
         <p>Tap the hero model or press Space to preview attacks. Drag or hold Shift and press the left or right arrow to rotate. Press 0 to face forward. Open View with C for a larger model. Press 1 for full body and 2 for close-up, or pinch or scroll to zoom. Press Escape to return. Choose the passive icon or press P. Tap its name or press D to compare levels 1, 8 and 15 with and without Arcana. Use the same controls on active skills to compare ranks.</p>
-        <p>Tap your lane or press L to change assignments before confirming your hero. Enable Keep lane to try other heroes in that position. Lane badges mark recommended heroes. Open Loadouts with B to prepare equipment, Arcana and a common skill together.</p>
+        <p>Tap your lane or press L and choose a position. Confirm lane updates the team. Use Swap with or press S to trade lanes and keep all ten heroes. Keep lane lets you try other heroes in that position. Lane badges mark recommended heroes. Open Loadouts with B to prepare equipment, Arcana and a common skill together.</p>
         <p>Tap the heart or press F to save a favorite. Tap a teammate or press H during hero selection to choose bots for both teams. Select a bot and choose its common skill. Use Swap lanes to trade positions with another bot on that team. Choose Gear to preview its equipment. A star marks the lane default. Tap Matchup or press S to compare attributes with the opposing laner. Choose Skills to compare abilities at the selected level.</p>
       </details>
       <details name="howTo"><summary><img src="assets/bp-vs.png" alt="">Draft and lane choices</summary>
@@ -562,12 +562,17 @@ function draft(library=false,setup){
       `<button class="ally" style="--lane-icon:url(${laneSymbol(ally.lane,!i)})" aria-haspopup="dialog" aria-label="Edit teams · ${ally.name} · ${ally.lane}" title="Team setup (H)"><span><img src="${art(ally)}" alt="${ally.name}"><i class="draftSpell" role="img"></i></span><div>${i?ally.name:'You'}<small>${ally.lane}</small></div></button>`).join('')
     root.querySelector('.team h3 button').onclick=()=>root.querySelector('.ally').click()
     root.querySelectorAll('.ally').forEach((button,i)=>{
-      button.onclick=()=>teamPicker(dialog,assignment,pool,allies[i],(next,spells,loadouts)=>{
+      button.onclick=()=>teamPicker(dialog,assignment,pool,allies[i],(next,spells,loadouts,player)=>{
         pool=next;botSpells=spells;botLoadouts=loadouts
+        if(assignment.lane!==player.lane){
+          assignment=player
+          if(fixedLane){fixedLane=player.lane;markLane()}
+          showChoice()
+        }
         updateTeam()
         const targets=teamView.active()?teamView.slots:root.querySelectorAll('.ally')
         targets[i].focus({preventScroll:true})
-      },botSpells,current(),botLoadouts)
+      },botSpells,settings,botLoadouts)
     })
     const spells=allies.map((ally,i)=>i?selectedSpell(ally,botSpells):current())
     root.querySelectorAll('.draftSpell').forEach((badge,i)=>showSpell(badge,spells[i]))
@@ -576,12 +581,13 @@ function draft(library=false,setup){
     lane.textContent=assignment.lane+' ▾'
     lane.title=fixedLane?'Keep lane enabled · Change lane (L)':'Choose lane (L)'
     lane.classList.toggle('fixedLane',!!fixedLane)
-    lane.onclick=()=>lanePicker(dialog,pick,assignment.lane,pool,settings,(name,keep)=>{
+    lane.onclick=()=>lanePicker(dialog,pick,assignment.lane,pool,settings,(name,keep,next)=>{
+      if(next)pool=next
       fixedLane=keep?name:''
       markLane()
       assignment=assigned(pick,name)
       updateTeam();showChoice()
-    },!!fixedLane)
+    },!!fixedLane,botSpells)
   }
   async function select(h){
     hint(false)

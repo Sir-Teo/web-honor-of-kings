@@ -2038,7 +2038,31 @@ dialog:has(.lanePicker){padding:.8em 1em;width:min(800px,96vw);max-height:96dvh;
 .laneTeam div:first-child small{color:var(--gold)}
 .laneSpell{gap:.6em;margin-bottom:1em;color:#bcd8f5}
 .laneSpell img{width:2.4em}
-#applyLane{width:100%}
+.laneChoice footer{display:flex;gap:.6em}
+.laneChoice footer button{min-width:0;flex:1;min-height:36px;padding:.4em}
+#offerSwap:not([hidden]),#swapWithMe:not([hidden]){
+  display:flex;align-items:center;justify-content:center;gap:.4em;color:var(--gold)
+}
+#offerSwap img,#swapWithMe img{width:1.75em}
+#offerSwap span{overflow-wrap:anywhere}
+dialog.swapPrompt{
+  font-size:clamp(13px,min(4vw,4.65dvh),19px);width:min(23em,94vw);max-height:96dvh;
+  text-align:center;border:0;padding:.9em 1.15em;background:#071730;
+  border-image:url(assets/lane-swap-panel.png) 6 37 30 75 fill/6px 37px 30px 75px
+}
+.swapPrompt h2{margin:0 0 .55em;font:1.42em Display,HoK,sans-serif}
+.swapPrompt .bpTradePair{margin:auto;width:100%;grid-template-columns:minmax(0,1fr) 1.6em minmax(0,1fr)}
+.swapPrompt .bpRecipient{gap:.35em}
+.swapPrompt .bpRecipient small{display:grid;align-items:center;min-height:2.2em}
+.swapPrompt .bpRecipient>span:last-child{display:flex;align-items:center;gap:.35em}
+.swapPrompt .bpRecipient>span:last-child img{width:1.6em;border-radius:50%}
+.swapPrompt footer{display:flex;gap:.5em;margin-top:.85em}
+.swapPrompt button{
+  display:flex;flex:1;justify-content:center;align-items:center;gap:.4em;min-height:40px;
+  margin:0;padding:.4em;background:none;border-image:url(assets/lane-swap-button.png) 4 6 34 fill/4px 6px 34px
+}
+.swapPrompt button:focus-visible{outline:2px solid var(--gold)}
+.swapPrompt button img{width:1.45em}
 @media(orientation:portrait){
  dialog:has(.lanePicker){width:min(94vw,460px);padding:.5em .75em}
  .laneBody{flex-direction:column;padding:0}
@@ -2336,6 +2360,15 @@ dialog:has(.teamPicker){width:min(920px,96vw);max-height:97dvh;padding:0;backgro
 }
 #swapLanes{margin-left:auto;--choice:url(assets/select-swap.png);--icon-size:1.65em;width:10.4em}
 .teamPicker header button{padding:.1em .55em;font-size:1.4em}
+.teamPicker header button:first-of-type{order:1}
+#swapWithMe{padding:.34em .56em;font-size:1em;min-height:34px}
+@media(max-width:480px){
+ .teamPicker header{gap:.35em}
+ .teamPicker h2{font-size:1.25em}
+ #swapWithMe{padding:.15em;min-width:39px;max-width:4.2em;font-size:.9em;line-height:1}
+ #swapWithMe img{display:none}
+ .teamPicker:has(#swapWithMe:not([hidden])) #swapLanes{width:9.8em}
+}
 .teamBody{display:grid;grid-template-columns:1.55fr 1fr;gap:1.3em;margin:.85em 0;padding:.85em 0;border-block:1px solid #aacfff42}
 .teamPairs{display:grid;grid-template-columns:minmax(0,1fr) 2.6em minmax(0,1fr);gap:.45em;align-items:center;text-align:center}
 .teamPairs>img{width:1.85em;justify-self:center}
