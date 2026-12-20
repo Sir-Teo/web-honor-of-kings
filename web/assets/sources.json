@@ -19833,5 +19833,100 @@
   "angela/d3412994211cadf6/prefab": {
     "key": "d3412994211cadf6",
     "sha256": "fb25583b15f4768ad85a270afe9f3bbf9f8a9036a7cb7e1574c0c32001be8116"
+  },
+  "winter/tracks/446f5b5156983792": {
+    "key": "446f5b5156983792",
+    "sha256": "5a543eb5511299c80fe5e24fa889cf9743fb6ef634cf58acf11913385ea965a5"
+  },
+  "winter/tracks/1fbeb9efadba8e3e": {
+    "key": "1fbeb9efadba8e3e",
+    "sha256": "1f9da6df4498d43d1c1edaf00eda6acda15ba84e28fce8220b6505760f396a1c"
+  },
+  "winter/tracks/ff3653df4d239ea2": {
+    "key": "ff3653df4d239ea2",
+    "sha256": "944d7054b01a864b69c8310f955bd625b9ecfa6518a6683bdf11fd5b73417f98"
+  },
+  "winter/tracks/6f554135dd204996": {
+    "key": "6f554135dd204996",
+    "sha256": "d2a1b428098baae62fc63528089d8291a45d8fc691fb1266b38576affc5fc726"
+  },
+  "winter/tracks/758092a407bcf1ca": {
+    "key": "758092a407bcf1ca",
+    "sha256": "244bf2b1cf65736933635718bfb1bfb30b7fa00c78f64501deb041f1608bd3ce"
+  },
+  "winter/tracks/52fdd64c40da1004": {
+    "key": "52fdd64c40da1004",
+    "sha256": "5b04a75414cc3ef74e409ed60986ad72ffc525a1cc12401f2b9690f4c7fa33ec"
+  },
+  "winter/tracks/ab2c593f995d8804": {
+    "key": "ab2c593f995d8804",
+    "sha256": "acbfd3ff3994e713c6b47969aad4844e41c490f4e2d81dd8e5837d4a4c3a565b"
+  },
+  "winter/tracks/22d2100870c0752d": {
+    "key": "22d2100870c0752d",
+    "sha256": "69f30663a975f43d70010fa28dae63c5b87d6ddb7ee73132df9dff1b502adc6f"
+  },
+  "winter/tracks/5db0cc9bafd30399": {
+    "key": "5db0cc9bafd30399",
+    "sha256": "12bf44075888cc94be8fc585ebae96fcb52b1b3e8310d67c6de9d52cd0ca2fa3"
+  },
+  "winter/tracks/9a9cf68c082f5c9a": {
+    "key": "9a9cf68c082f5c9a",
+    "sha256": "540b661a5f6055a4e1fccd0c3b026a0c843d773cbfb20d93d15bc28c7b5e0896"
+  },
+  "winter/tracks/6ea65d20bc0f10a0": {
+    "key": "6ea65d20bc0f10a0",
+    "sha256": "86005144d8812365505cc060b885a522841f9c6facfb31800f90f2f773915687"
+  },
+  "winter/tracks/b6c2431224eb7c0f": {
+    "key": "b6c2431224eb7c0f",
+    "sha256": "121b5875dc01bc1dea504750e90174ec7e34e6ef1a7b2aa90b13bbf21bd059b6"
+  },
+  "winter/tracks/c06c28e392331ebb": {
+    "key": "c06c28e392331ebb",
+    "sha256": "a7899c28e2f7214107c33c69c4cbebcd5e9c0c440e955ce15202b682a1d3f640"
+  },
+  "winter/tracks/fd2c42820f88d742": {
+    "key": "fd2c42820f88d742",
+    "sha256": "35f07df9e456cd4525d26563e73d5a0b326b670027e417c96974e435538d554c"
+  },
+  "winter/tracks/c79318cab59d5b92": {
+    "key": "c79318cab59d5b92",
+    "sha256": "d218fd5588c164d4f776a644953e47515f1de7fe0d982631aabbd41100c050db"
+  },
+  "winter/tracks/a612fa0674b94c2a": {
+    "key": "a612fa0674b94c2a",
+    "sha256": "f07cae54ac4413599302c97ebec8474c2cac13a11436a8b75da950d6f13212ec"
+  },
+  "winter/tracks/3cbb7ffe2e3ccc05": {
+    "key": "3cbb7ffe2e3ccc05",
+    "sha256": "d3432ddaad2f22a361dfc9c4eee97833b9f8cf1d2559db90d5c34da12d51befb"
+  },
+  "winter/tracks/aa9d0b04b8b2c953": {
+    "key": "aa9d0b04b8b2c953",
+    "sha256": "6dbe0f13ac2e6adcc37e30039fd52b99d3b6b62ba101543084a99c03c6f1642d"
+  },
+  "winter/tracks/b06b0ddae2b30a82": {
+    "key": "b06b0ddae2b30a82",
+    "sha256": "8806645ecfd605d3cf3448ef96503d44de74ace8213e1683baa0e3d81d9dae9e"
+  },
+  "winter/tracks/0151589873b51999": {
+    "key": "0151589873b51999",
+    "sha256": "9e16f09477f61ecef41d3143afb29c572445243646eb194619fb59d7194f32d0"
+  },
+  "winter-mist.png": {
+    "key": "f07d5435e2c700a4",
+    "sha256": "2a58c02f414d6441d73759c932fb4ffc8e3cff969a2d639f7947c5789b407f96",
+    "match": "visual"
+  },
+  "winter-wind.png": {
+    "key": "ea5d7fbcb8a622a8",
+    "sha256": "e8523eadce52d99ea68c6e51756b651dc0d59adb72b0dc251b56927cc5c560a1",
+    "match": "visual"
+  },
+  "winter-ground.png": {
+    "key": "caa7cefcd834cdba",
+    "sha256": "80c15b69f6ff683a0ae2791086a0c895c92b25c878018ad4a3c110e0d361b7bd",
+    "match": "visual"
   }
 }

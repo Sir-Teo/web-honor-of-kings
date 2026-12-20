@@ -4,6 +4,7 @@ from export import out,json,texture,source,root,rig,UnityPy,decode,Image,sources
 from zlib import crc32
 from struct import pack,unpack_from
 from level_up import particle_layer,gradient_keys
+from winter_tracks import winter_tracks
 
 def export_winter():
     models={}
@@ -36,6 +37,7 @@ def export_winter():
     models['fall']=dict(rate=flight['rate'],rows=flight['rows'],rotation=shard['rotation'])
     models['shatter']=export_shatter()
     models['warning']=export_warning()
+    models['tracks']=winter_tracks()
     (out/'winter.json').write_text(json.dumps(models,separators=(',',':'))+'\n')
     # Visual matches for the separate ETC2 streams. The long axis of Ice_xjj_04
     # points along negative X on the two longitudinal faces of fangpian_van_03.
