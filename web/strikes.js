@@ -1,3 +1,4 @@
+import {starReduction} from './starburn.js'
 import {dragonDamage,tempestBonus,frostbiteDamage} from './item-effects.js'
 import {hasWeaponEffects,weaponDamage} from './weapons.js'
 import {fearless} from './defense-items.js'
@@ -58,7 +59,7 @@ export function adjustedDamage(g,u,v,damage){
   if(v.skyUntil>t)damage*=v.dome?.65:.7
   if(v.maimed?.until>t&&v.maimed.enemy===u&&v.maimed.life===u.life)damage*=.8
   if(v.guardUntil>t)damage*=.8
-  if(v.starGuard>t)damage*=1-(.15+.15*v.ranks[2])
+  if(v.starGuard>t)damage*=1-starReduction(v.ranks[2])
   if(onPath(g,v))damage*=.9
   return damage
 }

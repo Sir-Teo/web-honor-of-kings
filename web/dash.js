@@ -5,6 +5,7 @@ import {areaLanding,reach} from './aim.js'
 import {strikePath} from './gao.js'
 import {vaultPath} from './wukong.js'
 import {cloudReach} from './ying.js'
+import {starburn} from './starburn.js'
 import {chargeInRange} from './arthur.js'
 
 // Directional movement only. Targeted leaps, area placement, common spells
@@ -33,7 +34,7 @@ export function dashGuide(g,u,i,v,manual){
       if(!manual||chargeInRange(g,u))return
       return straight(4)
     case 105:return straight(8)
-    case 538:return straight(i===1?cloudReach(u,g.time):10)
+    case 538:return straight(i===1?cloudReach(u,g.time):starburn.reach)
     case 117:return {end:hammerLanding(u,v),distance:hammerReach}
   }
 }

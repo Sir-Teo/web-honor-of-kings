@@ -1,7 +1,8 @@
 import {contact} from './impact-audio.js'
 import {basicHit} from './weapons.js'
 import {restore,shieldTotal} from './kits.js'
-import {open} from './nav.js'
+import {startStar,interruptStar,burnDamage} from './starburn.js'
+import {markLaunch} from './control.js'
 import {beginSweep} from './dash-sweep.js'
 import {cloudchaser} from './assets/cloudchaser.js'
 import {cloudSpeed} from './assets/hero-transitions.js'
@@ -84,26 +85,15 @@ export function spearAttack(g,u,target,speed){
   })
 }
 
-// Keep the simulation and model at the same point during each leg of the dash.
-// While crossing impassable ground, remember the last safe place to end a spin.
-export function advanceStar(u,t){
-  const star=u.star
-  if(!star||t>=star.returnAt)return
-  const f=Math.min(1,(t-star.start)/.16,(star.returnAt-t)/.2)
-  const {origin,tip}=star
-  u.x=origin.x+(tip.x-origin.x)*f
-  u.y=origin.y+(tip.y-origin.y)*f
-  if(open(u.x,u.y))star.safe={x:u.x,y:u.y}
-}
-
-export function castYing(g,u,i,{start,v,hit,dash,shift,repeat}){
+export function castYing(g,u,i,{start,v,hit,shift,repeat}){
   const t=g.time,rank=u.ranks[i]-1,bonus=u.bonus?.attack||0
   u.yingCast={start:t,yaw:Math.atan2(v.x,v.y)}
   gain(u,t)
   const damage=spearDamage(rank,bonus)
-  const strike=(length,width,dmg,stun=0,style='cut')=>{
-    spear(g,style,start,shift(start,v,length),.24,width)
-    for(const e of lane(g,u,start,v,length,width))hit(e,0,stun,0,false,dmg)
+  const strike=(length,width,dmg,stun=0)=>{
+    spear(g,'cut',start,shift(start,v,length),.24,width)
+    for(const e of lane(g,u,start,v,length,width))
+      if(hit(e,0,stun,0,false,dmg)&&stun)markLaunch(e,g.time,stun)
   }
   if(i===0){
     strike(6,2.2,damage,.5)
@@ -126,9 +116,9 @@ export function castYing(g,u,i,{start,v,hit,dash,shift,repeat}){
   const main=starDamage(rank,bonus)
   if(repeat){
     const circle=u.star.returnAt>t
-    if(circle&&!open(u.x,u.y)){
-      Object.assign(u,u.star.safe)
-      Object.assign(start,u.star.safe)
+    if(circle){
+      interruptStar(u,t)
+      start.x=u.x;start.y=u.y
     }
     u.star=null
     u.action=circle?'Spell3_3':'Spell3_2'
@@ -141,30 +131,10 @@ export function castYing(g,u,i,{start,v,hit,dash,shift,repeat}){
     Object.assign(spear(g,'burn',start,end,3,circle?5:3),{owner:u,life:u.life})
     for(let j=0;j<15;j++)g.later(u,j*.2,()=>{
       for(const e of circle?g.enemies(u,5,start):lane(g,u,start,v,11,3)){
-        if(e.kind!=='tower'&&e.kind!=='base')g.hurt(u,e,50+25*rank+.16*bonus,true,false,false,'Spear burn')
+        if(e.kind!=='tower'&&e.kind!=='base')g.hurt(u,e,burnDamage(rank,bonus),true,false,false,'Spear burn')
       }
     })
     return
   }
-  dash(10)
-  const tip={x:u.x,y:u.y}
-  Object.assign(u,start)
-  const star={start:t,returnAt:t+.85,until:t+4,origin:start,tip,safe:start}
-  u.star=star
-  u.action='Spell3_1'
-  u.busy=star.returnAt
-  u.indomitable=Math.max(u.indomitable||0,star.returnAt)
-  u.starGuard=star.returnAt
-  strike(11,3,main,.4,'rush')
-  for(let j=0;j<4;j++)g.later(u,.16+j*.15,()=>{
-    if(u.star!==star)return
-    spear(g,'spin',tip,tip,.15,3)
-    for(const e of g.enemies(u,3,tip))hit(e,0,0,0,false,main/2)
-  })
-  g.later(u,.85,()=>{
-    if(u.star!==star)return
-    Object.assign(u,start)
-    u.sweepLandedAt=star.returnAt
-    strike(11,3,main,.4,'return')
-  })
+  startStar(g,u,start,v,hit,main)
 }

@@ -15,6 +15,7 @@ import {grenadeDamage,rocketDamage,airDamage} from './luban.js'
 import {bombDamage,fieldDamage,timeReduction} from './sun-bin.js'
 import {staffShield,vaultStrike,staffSlam,markDamage} from './wukong.js'
 import {spearDamage,starDamage} from './ying.js'
+import {starReduction,burnDamage} from './starburn.js'
 import {legacyDamage,thunderDamage,thunderShield} from './devara.js'
 import {garudaDamage,wingShield,featherSlow} from './garuda.js'
 import {beamShield,cinderSlow,flameDamage} from './angela.js'
@@ -58,7 +59,12 @@ export function skillDetails(p,i,t){
     case 118:return [!i?value(bombDamage(r,m),'explosion damage'):i===1?percent(timeReduction(p))+' cooldown reduction':value(fieldDamage({rank:r,magic:m}),'initial damage')]
     case 167:return i===2?[value(staffSlam(r,a)),value(markDamage(r,a),'per mark')]:
       [i===1?value(vaultStrike(r,a),'vault damage'):value(staffShield(p),'shield')]
-    case 538:return [i===2?value(starDamage(r,a),'main strike'):value(spearDamage(r,a),i?'uncharged':'per hit')]
+    case 538:{
+      if(i!==2)return [value(spearDamage(r,a),i?'uncharged':'per hit')]
+      const main=starDamage(r,a)
+      return [value(main,'per dash'),value(main/2,'per stab'),percent(starReduction(r+1))+' damage reduction',
+        value(main*2/3,'spin damage'),value(burnDamage(r,a),'per burn tick')]
+    }
     case 537:if(i===2)return [value(legacyDamage(r,m),'per bolt')]
   }
   const detail=[],rank=r+1

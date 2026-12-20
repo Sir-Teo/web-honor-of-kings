@@ -72,7 +72,8 @@ import {chargeReach,chargeStrike,advanceCharge,chargeImpact,markedHit,markedSpee
 import {advanceLuban,castLuban,suppress,barrageReady,barrageShape} from './luban.js'
 import {advanceSun,bowAttack,bowHit,castBow} from './hou-yi.js'
 import {advanceSweep,afterSweep} from './dash-sweep.js'
-import {advanceStar,castYing,spearAttack,spearForms,spearCount,chargeLevel} from './ying.js'
+import {advanceStar} from './starburn.js'
+import {castYing,spearAttack,spearForms,spearCount,chargeLevel} from './ying.js'
 import {setupPortal,claimSide,sideTick,portalTick,cancelPortal,botPortal,returnToLane,beginTeleport,cancelTeleport,botTeleport} from './portal.js'
 import {reach,shape} from './aim.js'
 import {golemBuffDuration,leashRemaining,setupJungle,awakenCamp,claimWild,jungleTarget,firstCamp,wouldReset} from './jungle.js'
@@ -1260,7 +1261,7 @@ export class Match{
         castLianPo(this,u,i,{start,v,range,hit,shift})
         break
       case 538:
-        castYing(this,u,i,{start,v,hit,dash,shift,repeat:bonusCast})
+        castYing(this,u,i,{start,v,hit,shift,repeat:bonusCast})
         break
       case 174:
         castYu(this,u,i,{target,v,hit})
@@ -1560,7 +1561,7 @@ export class Match{
     for(const u of this.heroes)if(u.halberd)liftHalberd(u,t)
     for(const u of this.heroes)if(u.hp&&(u.bloodConversion||u.impactField))defensiveActiveTick(this,u)
     for(const u of this.heroes)if(u.dread&&u.dread<=t)clearDread(u)
-    for(const u of this.heroes)if(u.star)advanceStar(u,t)
+    for(const u of this.heroes)if(u.star)advanceStar(this,u)
     advanceGao(this,dt)
     for(const u of this.heroes){
       if(u.thunderWindup)advanceThunderAttack(this,u)

@@ -1,3 +1,4 @@
+import {starReduction} from './starburn.js'
 import {heroes,skillImage} from './heroes.js'
 import {passives} from './passives.js'
 import {items} from './equipment.js'
@@ -214,6 +215,7 @@ export function statusList(g,{movement='Steer',castLock}={}){
     else if(p.ramHits===2)add('heavy','Heavy strike ready',skill(id,0))
   }
   if(id===538){
+    if(p.starGuard>t)add('starGuard','Damage −'+Math.round(starReduction(p.ranks[2])*100)+'% · '+left(p.starGuard),skill(id,2),p.starGuard)
     const count=spearCount(p,t),form=spearForms[count]
     if(form)add('will',count+' · '+form.name+' '+left(p.willUntil),skill(id),p.willUntil,'spear',false,'status-53809')
     if(p.chargingAt!=null)add('chargeLevel','Charge '+Math.floor(100*chargeLevel(p,t))+'%',skill(id,1))
