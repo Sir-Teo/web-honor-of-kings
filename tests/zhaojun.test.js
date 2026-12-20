@@ -40,6 +40,23 @@ test('high rank ice skills scale separately and only reward hits during the free
   assert.equal(hp-e.hp,100)
 })
 
+test('Mana Shield cleanses the triggering prison without suppressing later chill',()=>{
+  const {g,u,step}=arena(),v=g.heroes[5]
+  Object.assign(v,{x:54,y:50,hp:3000,max:10000,shield:0,magicItems:new Set([1227]),
+    magic:210,bonus:{},invulnerable:0,hero:heroes.find(h=>h.id===109)})
+  g.cast(u,1,{x:1,y:0,distance:4})
+  const fx=g.fx.find(f=>f.kind==='prison')
+  assert.equal(fx.team,u.team)
+  assert.equal(fx.duration,.85)
+  step(25)
+  assert.ok(!v.manaShield)
+  step(1)
+  assert.ok(v.manaShield>0)
+  assert.deepEqual([v.stun,v.frozen,v.frostEnd],[0,0,0])
+  g.cast(u,0,{x:1,y:0,distance:4})
+  assert.ok(v.frostEnd>g.time)
+})
+
 test('Winter Is Here applies ten pulses to enemies inside and restores the scaled shield',()=>{
   const {g,u,e,step}=arena()
   u.shield=0

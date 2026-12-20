@@ -1197,6 +1197,8 @@ export class Match{
         }
       }
       if((id===152||id===112)&&!i)e.revealed=Math.max(e.revealed||0,this.time+2)
+      // Apply chill after spell blocking and before damage can trigger Mana Shield.
+      if(id===152)chill(u,e,this.time)
       if(damage>0){
         const hp=e.hp,shield=shieldTotal(e,this.time)
         this.hurt(u,e,damage,magic||u.hero.role==='Mage'||u.hero.role==='Support'||id===537||(id===169&&i===1),pure,secondary,u.hero.skills[i][0])

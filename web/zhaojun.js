@@ -46,6 +46,7 @@ export function chill(u,e,t){
 export const frostPenalty=(e,t)=>e.frostEnd>t?e.frostRate*(e.frostEnd-t)/2:0
 
 export const winterInterval=.5,winterPulses=10
+export const prisonDelay=.85,freezeDuration=2.5
 
 export function castIce(g,u,i,at,area,hit){
   const rank=u.ranks[i]-1,ap=u.magic||0
@@ -53,10 +54,14 @@ export function castIce(g,u,i,at,area,hit){
   const radius=[3.6,3.5,6][i]
   const strike=impacts=>{
     for(const e of area(at,radius)){
-      if(!hit(e,0,i===1?2.5:0,0,false,damage,true))continue
+      if(!hit(e,0,i===1?freezeDuration:0,0,false,damage,true))continue
       if(impacts)impacts.push({unit:e,x:e.x,y:e.y})
-      chill(u,e,g.time)
-      if(i===1&&!(e.indomitable>g.time)&&e.hp)e.frozen=g.time+2.5*controlDuration(e,g.time)
+      // The freeze bonus only starts after the prison hit. A cleanse on
+      // that same hit has already removed its stun and must also prevent ice.
+      if(i===1&&e.stun>g.time&&!(e.indomitable>g.time)&&e.hp){
+        const end=g.time+freezeDuration*controlDuration(e,g.time)
+        e.frozen=Math.max(e.frozen||0,Math.min(e.stun,end))
+      }
     }
   }
   if(i===0){
@@ -64,9 +69,9 @@ export function castIce(g,u,i,at,area,hit){
     g.effect('frost',at,at,'#aff8ff',.48,radius).iceBurst=true
     strike()
   }else if(i===1){
-    g.warn(u,at,radius,.85)
-    g.effect('prison',at,at,'#97e9ff',.85,radius)
-    g.later(u,.85,()=>{
+    g.warn(u,at,radius,prisonDelay)
+    g.effect('prison',at,at,'#97e9ff',prisonDelay,radius).team=u.team
+    g.later(u,prisonDelay,()=>{
       g.effect('frost',at,at,'#aff8ff',.5,radius)
       strike()
     })
