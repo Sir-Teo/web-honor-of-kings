@@ -102,6 +102,10 @@ const home=t=>lanes[1][8*t]
 const buildings=u=>u.kind==='tower'||u.kind==='base'
 const attackRange=(u,t)=>u.hero?.id===112&&barrageReady(u)?barrageShape.reach:u.charge>t?chargeReach:u.hero?.id===538?(spearForms[spearCount(u,t)]?.reach??u.range):u.empowered>t?(u.hero.id===129?dianReach(u):7):u.range+(u.daybreakUntil>t&&u.hero.range>4?1.25:0)
 const laneFor={'Clash Lane':0,'Mid Lane':1,'Farm Lane':2,Roaming:2,Jungle:0}
+function makeUnit(team,kind,p,hp,atk,range){
+  return {...pos(p),team,kind,hp,max:hp,atk,range,next:0,interval:1,speed:4.1,
+    face:unit(team?-1:1,team?1:-1),stun:0,slow:0,silence:0,step:team?7:1,life:1}
+}
 export class Match{
   constructor(pick,settings={},onSound=null,pool=heroes,botSpells,level=settings.difficulty,botLoadouts,practiceOpponent){
     this.springs=[springGuard(0),springGuard(1)]
@@ -127,25 +131,8 @@ export class Match{
         }
       })
       teams[team].forEach((hero,i)=>{
-        const lane=laneFor[hero.lane]
-        const spawn=spawnSlot(team,i)
-        const u=this.add(team,'hero',spawn,hero.hp,hero.atk,hero.range)
-        u.fixedSpell=!!botSpells?.[hero.id]
-        Object.assign(u,{hero,lane,spawn,spawnedAt:0,common:team||i?selectedSpell(hero,botSpells):recommended(hero),commonReady:0,
-          mana:hero.mana,maxMana:hero.mana,spirit:0,combatUntil:0,
-          ranks:[1,0,0],points:0,autoAt:0,gold:300,level:1,xp:0,kills:0,deaths:0,assists:0,damage:0,damageTo:{},taken:0,healing:0,structureDamage:0,attackers:new Map(),helpers:new Map(),bag:[],buildLog:[],cd:[0,0,0],cdDuration:[0,0,0],drain:0,haste:1,
-          shield:0,shieldUntil:0,ult:0,recall:0,recoveryReady:0,recoverUntil:0,action:'Idle',busy:0,retreat:false})
-        if((team||i)&&validBuild(botLoadouts?.builds?.[hero.id])){
-          u.botBuild=buildFor(hero,botLoadouts.builds,u.common)
-        }
-        if(settings.arcana){
-          u.arcana=pageFor(hero,!team&&!i?settings.arcana:botLoadouts?.arcana)
-          u.arcanaStats=bonuses(u.arcana)
-        }
-        u.skillOrder=team||i?botOrder(hero,botLoadouts):skillOrder(hero,settings)
-        if(u.skillOrder[0]===1)u.ranks=[0,1,0]
-        refreshGear(u)
-        if(hero.id===152)iceShield(u)
+        const u=this.makeHero(hero,team,i,botSpells,botLoadouts)
+        this.units.push(u)
         if(!team&&!i)this.player=u
       })
     }
@@ -166,9 +153,31 @@ export class Match{
     else this.notice(pick.lane+' · '+(pick.lane==='Jungle'?'Camps at 0:30':pick.lane==='Roaming'?'Support Farm Lane':'Destroy the enemy crystal'))
   }
   add(team,kind,p,hp,atk,range){
-    const u={...pos(p),team,kind,hp,max:hp,atk,range,next:0,interval:1,speed:4.1,
-      face:unit(team?-1:1,team?1:-1),stun:0,slow:0,silence:0,step:team?7:1,life:1}
+    const u=makeUnit(team,kind,p,hp,atk,range)
     this.units.push(u)
+    return u
+  }
+  makeHero(hero,team,i,botSpells,botLoadouts){
+    const {settings}=this
+    const lane=laneFor[hero.lane]
+    const spawn=spawnSlot(team,i)
+    const u=makeUnit(team,'hero',spawn,hero.hp,hero.atk,hero.range)
+    u.fixedSpell=!!botSpells?.[hero.id]
+    Object.assign(u,{hero,lane,spawn,spawnedAt:0,common:team||i?selectedSpell(hero,botSpells):recommended(hero),commonReady:0,
+      mana:hero.mana,maxMana:hero.mana,spirit:0,combatUntil:0,
+      ranks:[1,0,0],points:0,autoAt:0,gold:300,level:1,xp:0,kills:0,deaths:0,assists:0,damage:0,damageTo:{},taken:0,healing:0,structureDamage:0,attackers:new Map(),helpers:new Map(),bag:[],buildLog:[],cd:[0,0,0],cdDuration:[0,0,0],drain:0,haste:1,
+      shield:0,shieldUntil:0,ult:0,recall:0,recoveryReady:0,recoverUntil:0,action:'Idle',busy:0,retreat:false})
+    if((team||i)&&validBuild(botLoadouts?.builds?.[hero.id])){
+      u.botBuild=buildFor(hero,botLoadouts.builds,u.common)
+    }
+    if(settings.arcana){
+      u.arcana=pageFor(hero,!team&&!i?settings.arcana:botLoadouts?.arcana)
+      u.arcanaStats=bonuses(u.arcana)
+    }
+    u.skillOrder=team||i?botOrder(hero,botLoadouts):skillOrder(hero,settings)
+    if(u.skillOrder[0]===1)u.ranks=[0,1,0]
+    refreshGear(u)
+    if(hero.id===152)iceShield(u)
     return u
   }
   spawnWave(){
@@ -513,6 +522,7 @@ export class Match{
   // Pass null for an effect that has already detached from its caster.
   later(u,delay,fn){this.queue.push({u,life:u?.life,at:this.time+delay,fn})}
   hurt(u,v,damage,magic=false,pure=false,secondary=false,cause='Basic attack',critical=false,shot){
+    if(u.retired)return
     if(v.buff){
       if(!u.hero||v.returning)return
       v.aggro=u

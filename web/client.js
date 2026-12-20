@@ -512,7 +512,10 @@ function draft(library=false,setup){
       if(!b.isConnected||opponent&&!dialog.open)return
       dialog.close()
       dispose()
-      start(root,dialog,assignment,()=>draft(!!opponent,practice?{pick,practice}:undefined),spell,pool,home,botSpells,level,botLoadouts,opponent)
+      start(root,dialog,assignment,last=>{
+        if(opponent&&last)pick=heroes.find(h=>h.id===last.id)
+        draft(!!opponent,practice?{pick,practice}:undefined)
+      },spell,pool,home,botSpells,level,botLoadouts,opponent)
     }catch(err){console.error(err);b.textContent='Retry';b.disabled=false}
   }
 }

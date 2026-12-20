@@ -5,6 +5,7 @@ import {resultCall,battleCalls} from './battle-audio.js'
 import {gankPing} from './signals.js'
 import {skillTip} from './skill-tip.js'
 import {practicePanel,updatePracticeDps} from './practice-ui.js'
+import {changePracticeHero} from './practice.js'
 import {matchWakeLock} from './display.js'
 import {recastFraction} from './recast.js'
 import {maxRank,maxLevel} from './skill-order.js'
@@ -46,8 +47,8 @@ import {field,crystalStart} from './field.js'
 import {art} from './heroes.js'
 import {stickMarkup,combatMarkup,applyTouchLayout,layoutFor,controlNodes,orientation,followZone} from './touch-layout.js'
 
-export async function start(root,dialog,pick,leave,common,pool,home,botSpells,level,botLoadouts,opponent){
-  const g=new Match(pick,settings,(key,volume,pan)=>{
+export async function start(root,dialog,pick,leave,common,pool,home,botSpells,level,botLoadouts,opponent,session){
+  const g=session??new Match(pick,settings,(key,volume,pan)=>{
     if(/^\d/.test(key)&&!(key.endsWith('-attack')?voiced.has(Number(key.split('-')[0])):skillAudio(Number(key.split('-')[0]))))return
     sound(key,volume*.35,undefined,0,false,pan)
   },pool,botSpells,level,botLoadouts,opponent),p=g.player
@@ -105,7 +106,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     recallAudio?.abort()
     recallAudio=null
   }
-  function quit(next=leave){
+  function quit(next=()=>leave(pick)){
     stopRecall()
     stopSounds()
     events.abort();cancelAnimationFrame(raf);view?.dispose();dialog.close();next()
@@ -130,7 +131,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   // Loading can span an app switch. Keep that interruption even if the
   // user returns before the last model has finished loading.
-  let interrupted=document.hidden,ready=false,started=false
+  let interrupted=document.hidden,ready=false,started=!!session
   function suspend(){
     if(!ready)interrupted=true
     else if(!paused)options()
@@ -164,7 +165,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const retry=document.createElement('button')
     retry.className='gold'
     retry.textContent='Retry'
-    retry.onclick=again
+    retry.onclick=()=>loadBattle(pick,common,session)
     $('.loading footer').append(retry)
     retry.focus()
     return
@@ -382,13 +383,20 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     scoreboard(dialog,g,{copyGear,resume,again,heroes:()=>quit(),home:()=>quit(home),
       drill:()=>{setFreeCamera(false);resume()}})
   }
-  function again(){
-    quit(()=>start(root,dialog,pick,leave,common,pool,home,botSpells,g.difficulty,botLoadouts,opponent))
+  function loadBattle(hero,spell,match){
+    quit(()=>start(root,dialog,hero,leave,spell,pool,home,botSpells,g.difficulty,botLoadouts,opponent,match))
   }
+  function again(){loadBattle(pick,common)}
   const training=$('#training')
   if(training)training.onclick=()=>{
     pauseMatch()
-    practicePanel(dialog,g,{again,mini,leave:()=>quit(),resume:jumped=>{
+    // Bind the new kit to fresh controls and models while the simulation
+    // stays paused. Restart still creates a new match with the latest pick.
+    function change(hero,spell){
+      if(!changePracticeHero(g,hero,spell))return
+      loadBattle(hero,spell,g)
+    }
+    practicePanel(dialog,g,{again,mini,change,leave:()=>quit(),resume:jumped=>{
       if(jumped)setFreeCamera(false)
       refreshShop();resume()
     }})
@@ -447,7 +455,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     pauseMatch()
     equipment(dialog,settings,{player:p,time:g.time,onSave:save,onClose:()=>{refreshShop();resume()}})
   }
-  dialog.addEventListener('cancel',e=>{e.preventDefault();resume()},{signal})
+  dialog.addEventListener('cancel',e=>{
+    e.preventDefault()
+    const back=dialog.querySelector('.practicePicker footer button,.practiceMap button')
+    if(back)back.click()
+    else resume()
+  },{signal})
   $('#score').onclick=showScores
   $('#pause').onclick=()=>options();$('#shop').onclick=shop
   $('#combatStats').onclick=()=>options('Stats')
@@ -908,7 +921,17 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       }
       return
     }
-    if(paused)return
+    if(paused){
+      // In WebKit a mouse click can leave focus outside the command panel.
+      if(g.practice&&dialog.open&&!e.repeat){
+        const key=e.key.toLowerCase()
+        if(key==='h'||key==='j'){
+          const command=key==='h'?'#changeHero':'[data-jungle]'
+          dialog.querySelector('.practiceCommands:not([hidden]) '+command)?.click()
+        }
+      }
+      return
+    }
     const k=actionKey(e,settings)
     if(!recapOpen()&&picker.hidden&&!calls.open&&aimOwner==null&&!contacts.size&&p.hp&&tip.key(k,e.repeat)){
       if(k==='f4'){showDesktop();statuses.close()}

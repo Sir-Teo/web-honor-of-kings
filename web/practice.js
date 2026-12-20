@@ -1,8 +1,10 @@
-import {refreshGear} from './equipment.js'
+import {refreshGear,items} from './equipment.js'
+import {heroes} from './heroes.js'
+import {iceShield} from './zhaojun.js'
 import {maxLevel} from './skill-order.js'
-import {canTeleport} from './common.js'
+import {canTeleport,commonSkills} from './common.js'
 import {nearGround} from './nav.js'
-import {teleportTo} from './portal.js'
+import {teleportTo,cancelPortal,cancelTeleport} from './portal.js'
 import {endRecall} from './wukong.js'
 import {nextPit,spawnRiverBoss,bossName} from './river.js'
 import {beginRiverAttack} from './river-attacks.js'
@@ -44,6 +46,45 @@ function refreshSkills(u){
   u.commonReady=u.recoveryReady=0
   if(u.hero.id===153)u.shadowReady=0
   u.mana=u.maxMana
+}
+
+// Keep the same match and opponent. Replace the actor so callbacks and
+// targeted attacks on the former hero cannot act on the new one.
+export function changePracticeHero(g,hero,common){
+  const old=g.player,mode=g.practice
+  if(!mode||g.winner!==null||!heroes.includes(hero)||old.hero.id===hero.id||
+    !Object.hasOwn(commonSkills,common))return false
+  const p=g.makeHero(hero,0,0)
+  practiceSpawn(p)
+  if(old.hp)Object.assign(p,{x:old.x,y:old.y,face:{...old.face}})
+  for(const key of ['level','xp','kills','deaths','assists','damage','damageTo','taken','healing','structureDamage'])
+    p[key]=old[key]
+  p.common=common
+  p.life=old.life+1
+  p.spawnedAt=g.time
+  p.gold=old.gold+old.bag.reduce((sum,i)=>sum+items[i].price,0)
+  p.points=p.level-1
+  p.autoAt=g.time+6
+  refreshGear(p)
+  p.hp=p.max
+  if(hero.id===152)iceShield(p)
+  cancelPortal(g,old)
+  cancelTeleport(old)
+  old.hp=0
+  old.life++
+  old.retired=true
+  old.onPurchase=null
+  for(const key of ['guard','unlimited'])if(mode[key].delete(old))mode[key].add(p)
+  for(const key of ['queue','shots','notes','fireballs','cinders','daggers','dajiShots','feathers',
+    'timeShots','timeFields','judgments','sunArrows','oakBolts','bombs','rockets','airships','scouts']){
+    g[key]=g[key].filter(a=>a.u!==old&&a.shot?.u!==old)
+  }
+  g.units[g.units.indexOf(old)]=g.heroes[0]=g.player=p
+  g.input={move:{x:0,y:0},attack:false,aim:null}
+  g.lastRecap=null
+  if(g.settings.auto!==false)g.autoUpgrade(p)
+  g.notice(hero.name+' · Level '+p.level)
+  return true
 }
 
 export function refreshPractice(g){
@@ -168,7 +209,7 @@ export function recordPracticeHit(g,attacker,target,hit,type){
   let c=mode.combo
   if(!c||t-c.end>=comboGap||c.life!==target.life||c.sourceLife!==attacker.life){
     mode.previous=c
-    c=mode.combo={start:t,life:target.life,sourceLife:attacker.life,total:0,hits:0,split:[0,0,0]}
+    c=mode.combo={start:t,hero:attacker.hero.name,life:target.life,sourceLife:attacker.life,total:0,hits:0,split:[0,0,0]}
   }
   c.end=t
   c.hits++

@@ -1,28 +1,36 @@
 import {art,heroes} from './heroes.js'
+import {spellFor} from './loadouts.js'
 import {commonSkills,canTeleport} from './common.js'
 import {maxLevel} from './skill-order.js'
 import {practiceCommand,practiceTeleport,comboDps,comboGap,targetVisionSeconds} from './practice.js'
 import {bindCampGuide} from './camp-guide.js'
 
-export function chooseOpponent(dialog,pick,spell,launch){
+export function chooseOpponent(dialog,pick,spell,launch,change){
   const roster=heroes
-  let enemy=roster.find(h=>h.lane===pick.lane&&h.id!==pick.id)||roster[0]
+  let chosen=change?roster.find(h=>h.id===pick.id):roster.find(h=>h.lane===pick.lane&&h.id!==pick.id)||roster[0]
+  const heading=change?'Change hero':'Choose opponent'
   dialog.innerHTML=`<section class="practicePicker">
     <header><img src="${art(pick)}" alt=""><div><h2>Practice · ${pick.name}</h2>
-    <small>Both heroes start at level 4 in Mid Lane. Practice won’t affect your record.</small></div></header>
-    <div class="practiceOptions"><strong>Choose opponent</strong><label><img alt=""><select aria-label="Common skill">
+    <small>${change?'Keep your level and opponent. Equipment is refunded in full. Skills follow the new hero’s upgrade settings.':'Both heroes start at level 4 in Mid Lane. Practice won’t affect your record.'}</small></div></header>
+    <div class="practiceOptions"><strong>${heading}</strong><label><img alt=""><select aria-label="Common skill">
       ${Object.entries(commonSkills).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('')}
     </select></label></div>
-    <div class="opponents" role="group" aria-label="Opponent">${roster.map(h=>`<button value="${h.id}"><img src="${art(h)}" alt="">${h.name}</button>`).join('')}</div>
-    <footer><span class="opponentName"></span><button>Cancel</button><button class="gold"><img src="assets/practice-dark.png" alt="">Start practice</button></footer>
+    <div class="opponents" role="group" aria-label="${change?'Your hero':'Opponent'}">${roster.map(h=>`<button value="${h.id}"><img src="${art(h)}" alt="">${h.name}</button>`).join('')}</div>
+    <footer><span class="opponentName"></span><button>Cancel</button><button class="gold"><img src="assets/practice-dark.png" alt="">${change?heading:'Start practice'}</button></footer>
   </section>`
   const menu=dialog.firstElementChild
   const start=menu.querySelector('.gold')
   const options=menu.querySelectorAll('.opponents button')
+  const common=menu.querySelector('select')
   function select(h){
-    enemy=h
-    start.setAttribute('aria-label','Start practice against '+h.name)
-    menu.querySelector('.opponentName').textContent=h.name+(h.id===pick.id?' · Mirror':'')
+    if(change&&h.id!==chosen.id){
+      common.value=spellFor(h,change.settings)
+      common.onchange()
+    }
+    chosen=h
+    start.disabled=!!change&&pick.id===h.id
+    start.setAttribute('aria-label',(change?'Change to ':'Start practice against ')+h.name)
+    menu.querySelector('.opponentName').textContent=h.name+(h.id===(change?change.opponent:pick.id)?' · Mirror':'')
     options.forEach(b=>{
       const chosen=b.value===String(h.id)
       b.setAttribute('aria-pressed',chosen)
@@ -30,8 +38,7 @@ export function chooseOpponent(dialog,pick,spell,launch){
     })
   }
   options.forEach((b,i)=>b.onclick=()=>select(roster[i]))
-  select(enemy)
-  const common=menu.querySelector('select')
+  select(chosen)
   const grid=menu.querySelector('.opponents')
   grid.onkeydown=e=>{
     if(e.ctrlKey||e.metaKey||e.altKey)return
@@ -41,7 +48,7 @@ export function chooseOpponent(dialog,pick,spell,launch){
       return
     }
     if(e.key.toLowerCase()==='g'){common.focus();return}
-    const i=roster.indexOf(enemy)
+    const i=roster.indexOf(chosen)
     const columns=getComputedStyle(grid).gridTemplateColumns.split(' ').length
     const next={ArrowLeft:i-1,ArrowRight:i+1,ArrowUp:i-columns,ArrowDown:i+columns,Home:0,End:roster.length-1}[e.key]
     if(next==null)return
@@ -51,13 +58,15 @@ export function chooseOpponent(dialog,pick,spell,launch){
     options[next].focus({preventScroll:true})
     options[next].scrollIntoView({block:'nearest'})
   }
-  if(matchMedia('(pointer:fine)').matches)options[roster.indexOf(enemy)].autofocus=true
+  const active=options[roster.indexOf(chosen)]
+  if(matchMedia('(pointer:fine)').matches)active.autofocus=true
   common.value=spell
   common.onchange=()=>menu.querySelector('label img').src='assets/skills/common-'+common.value+'.png'
   common.onchange()
-  menu.querySelector('footer button').onclick=()=>dialog.close()
-  start.onclick=()=>launch(start,enemy,common.value)
-  dialog.showModal()
+  menu.querySelector('footer button').onclick=change?.back||(()=>dialog.close())
+  start.onclick=()=>launch(start,chosen,common.value)
+  if(!dialog.open)dialog.showModal()
+  else if(active.autofocus)active.focus({preventScroll:true})
   dialog.scrollTop=0
 }
 
@@ -134,7 +143,7 @@ function practiceMap(dialog,g,mini,resume,back){
 
 export function updatePracticeDps(label,g){
   const c=g.practice.combo
-  const text=c&&g.time-c.end<comboGap?comboDps(c)+' DPS':''
+  const text=c&&c.sourceLife===g.player.life&&g.time-c.end<comboGap?comboDps(c)+' DPS':''
   if(label.textContent!==text)label.textContent=text
 }
 
@@ -146,7 +155,7 @@ function damageReport(g){
   return `<section class="practiceDamage" id="damageStats" hidden>
     <h3>Your damage to ${g.heroes[1].hero.name}</h3>
     <table>
-      <thead><tr><th scope="col">Combo</th><th scope="col">Latest</th><th scope="col">Previous</th></tr></thead>
+      <thead><tr><th scope="col">Combo</th>${runs.map((c,i)=>`<th scope="col">${i?'Previous':'Latest'}${c&&previous&&combo.hero!==previous.hero?`<small>${c.hero}</small>`:''}</th>`).join('')}</tr></thead>
       <tbody>
         ${row('Total',c=>amount(c.total))}
         ${row('DPS',c=>amount(comboDps(c)))}
@@ -170,7 +179,8 @@ export function practicePanel(dialog,g,actions){
     <div class="practiceCommands">
     <div class="practiceSwitches"><button data-action="ai">Enemy AI</button><button data-action="waves">Minion waves</button><button data-jungle>Jungle map</button></div>
     <div class="trainees">${g.heroes.map((u,i)=>`<section aria-label="${i?'Enemy':'Your hero'}">
-      <div><img alt="" src="${art(u.hero)}"><div><b>${i?'Enemy':'You'} · ${u.hero.name}</b><small></small></div></div>
+      <div><img alt="" src="${art(u.hero)}"><div><b>${i?'Enemy':'You'} · ${u.hero.name}</b><small></small>
+        ${i?'':'<button id="changeHero" title="Change hero (H)" aria-keyshortcuts="H">Change hero ›</button>'}</div></div>
       <button data-action="level">Level +1</button>
       <button data-action="max">Max level</button>
       <button data-action="gold">+10,000 gold</button>
@@ -195,11 +205,11 @@ export function practicePanel(dialog,g,actions){
   const jungle=panel.querySelector('[data-jungle]')
   bindCampGuide(jungle,g,resume)
   jungle.setAttribute('aria-keyshortcuts','J')
-  panel.onkeydown=e=>{
-    if(e.key.toLowerCase()!=='j'||e.altKey||e.ctrlKey||e.metaKey||!report.hidden)return
-    e.preventDefault()
-    if(!e.repeat)jungle.click()
-  }
+  const change=panel.querySelector('#changeHero')
+  change.onclick=()=>chooseOpponent(dialog,g.player.hero,g.player.common,(_,hero,spell)=>actions.change(hero,spell),{
+    settings:g.settings,opponent:g.heroes[1].hero.id,
+    back:()=>{practicePanel(dialog,g,actions);dialog.querySelector('#changeHero').focus()}
+  })
   function render(){
     jump.disabled=!g.heroes.some(u=>canTeleport(g,u))
     jump.title=jump.disabled?(g.player.hp?'Wait for actions and control effects to end':'Revive first'):''
@@ -217,6 +227,7 @@ export function practicePanel(dialog,g,actions){
     const target=b.closest('.trainees section')
     practiceCommand(g,target?g.heroes[sides.indexOf(target)]:g.player,b.dataset.action)
     if(b.dataset.action==='resetDamage'){
+      for(const label of report.querySelectorAll('thead small'))label.remove()
       for(const cell of report.querySelectorAll('td'))cell.textContent='—'
       b.disabled=true
     }
