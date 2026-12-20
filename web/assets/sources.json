@@ -19983,5 +19983,98 @@
   "winter/tracks/4ad80ae598609734": {
     "key": "4ad80ae598609734",
     "sha256": "354f4e18b562f7ccdc47cfb57c29cca00301614e811b43e7e94595e9dc9f5178"
+  },
+  "profit/form": {
+    "key": "2f4295271d16eb14",
+    "sha256": "b7c04c3fddc0a8b51beb014f0619b40f5b6a6e6f9bac192b60f14289ab947ec8"
+  },
+  "profit/In": {
+    "key": "9c32a7b50e28815f",
+    "sha256": "7729b03d8e900621cc86f12a2bf52005865f8e054c01c4b9df010083c56ab3ea"
+  },
+  "profit/Out": {
+    "key": "6ac000bf787646cc",
+    "sha256": "88f232f1257cdfefbd2d65b845375cf23c66503eaca7535bb15c227366af606b"
+  },
+  "profit/graph": {
+    "key": "5a51c5f888195ccc",
+    "sha256": "468fd57e3a558640d3e2e13a8d7cbf2fc5ad1e18be434de8404e0fc3ab7358b5"
+  },
+  "profit-graph.png": {
+    "key": "237bbf7d11b33c16",
+    "sha256": "993bec35fa92a6f7f0178ceb2210d62cde8e1a2301c68e7c55cdf2a1efe76d5f",
+    "match": "visual",
+    "sprite": "PlayerInfo_Bg_DateBg",
+    "form": "profit/form"
+  },
+  "profit/stand": {
+    "key": "be55f5876cbaad28",
+    "sha256": "610a7af72a153b2a1f57fbd8ad41057ed10e29fa1218ed374ef558715a975313"
+  },
+  "profit-stand.png": {
+    "key": "f91e84008bfd189a",
+    "sha256": "5f25648a9f0b8e4dc48f4a1569427b6397b594ff061ab5769089c988e65b4a77",
+    "match": "visual",
+    "sprite": "BattleSettle_HappyHouse_Btn_Stand",
+    "form": "profit/form"
+  },
+  "profit/atlas": {
+    "key": "0a741e71988b0a79",
+    "sha256": "e91ada09bc1e36ab79e9aae32bc2d8f04681092b476589530b4a3a542c029151"
+  },
+  "profit-base.png": {
+    "atlas": "Settlement_Atlas",
+    "rect": [
+      376,
+      375,
+      384,
+      397
+    ],
+    "sprite": "BtatleeSttl_eImgE_xpeirenc_ePVPelvelO_wn",
+    "form": "profit/form"
+  },
+  "profit-gain.png": {
+    "atlas": "Settlement_Atlas",
+    "rect": [
+      360,
+      375,
+      368,
+      397
+    ],
+    "sprite": "BtatleeSttl_eImgE_xpeirenc_ePVPelvelo_ver",
+    "form": "profit/form"
+  },
+  "profit-track.png": {
+    "atlas": "Settlement_Atlas",
+    "rect": [
+      342,
+      375,
+      352,
+      399
+    ],
+    "sprite": "BtatleeSttl_eImgE_xpeirenc_eBg",
+    "form": "profit/form"
+  },
+  "profit-frame.png": {
+    "atlas": "Settlement_Atlas",
+    "rect": [
+      602,
+      233,
+      701,
+      324
+    ],
+    "sprite": "BtatleeSttl_eHapypHoues_SeflHeaFdrame",
+    "form": "profit/form"
+  },
+  "profit-line.png": {
+    "atlas": "Settlement_Atlas",
+    "rect": [
+      0,
+      106,
+      222,
+      152
+    ],
+    "sprite": "BtatleeSttl_eBg_iLne",
+    "form": "profit/form"
   }
 }

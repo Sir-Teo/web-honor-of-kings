@@ -3,6 +3,7 @@ import json
 from struct import pack
 from export import Image, UnityPy, out, source, sources, texture2ddecoder
 from motion import decode
+from profit import export_profit
 
 
 def export_settlement():
@@ -39,6 +40,7 @@ def export_settlement():
         image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/name)
     export_report_motion()
     export_highlight()
+    export_profit()
 
 
 def export_highlight():
