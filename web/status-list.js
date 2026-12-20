@@ -5,7 +5,7 @@ import {commonSkills} from './common.js'
 import {shadowThreat} from './shadow-warning.js'
 import {shadowRemaining,shadowInfo} from './gao.js'
 import {guardSpeed} from './fountain.js'
-import {protectionPercent,towerPenalty} from './structures.js'
+import {protectionPercent,towerPenalty,towerGuidance} from './structures.js'
 import {vanguardBoosted,vanguardWait} from './arthur.js'
 import {windSpeed} from './boots.js'
 import {sanctuaryStatus} from './sanctuary.js'
@@ -66,7 +66,7 @@ export function statusList(g,{movement='Steer',castLock}={}){
   }
   const penalty=towerPenalty(g,p)
   if(penalty)add('towerPenalty','Damage dealt −'+protectionPercent(penalty),
-    source('Enemy tower','notify-tower-red','Tower protection reduces the damage you deal while diving. Leave the tower’s range to remove the penalty.'),null,'danger towerPenalty',true)
+    source('Enemy tower','notify-tower-red',towerGuidance(g)),null,'danger towerPenalty',true)
   if(castLock)add('castLock',castLock,source('Skill unavailable','skill-locked','The selected skill cannot be released yet.'),null,'',true)
   timed('azure','Azure',source('Azure Golem','map-golem','Gain extra mana regeneration and reduce skill cooldowns by 20%.'),'azure')
   timed('crimson','Crimson',source('Crimson Golem','map-golem','Basic hits burn the target and stack a slow twice. Towers and crystals are unaffected.'),'crimson')

@@ -68,7 +68,10 @@ async function run(){
       await p.waitForFunction(()=>document.querySelector('.towerPenalty')?.textContent.includes('28.75%'))
       await press('#pause')
       await press('.pauseMenu nav button:nth-child(2)')
-      assert.match(await p.innerText('.pauseMenu dl'),/−28.75% damage dealt/)
+      const stats=await p.innerText('.pauseMenu dl')
+      assert.match(stats,/−28.75% damage dealt/)
+      assert.match(stats,/Tower targeting you\s*Next ×1\.6/)
+      assert.match(stats,/In flight\s*Tower shot incoming/)
       await press('#resume')
       if(process.env.CAPTURE)await p.screenshot({path:'.work/siege'+width+'.jpg'})
       await p.evaluate(()=>{

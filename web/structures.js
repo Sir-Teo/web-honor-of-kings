@@ -91,6 +91,25 @@ export function siege(g,u,target){
 
 // Chain counts shots already launched at the current hero.
 export const shotMultiplier=d=>Math.min(3,1+.6*(d.chain||0))
+export const nextShotLabel=d=>'Next ×'+shotMultiplier(d).toFixed(1)
+
+// The protection penalty can outlast a disable or a change of target.
+// At overlapping towers, describe the greatest immediate threat first.
+export function towerGuidance(g){
+  let locked,cover=false,disabled=true
+  for(const d of g.defenses){
+    if(!underTower(d,g.player))continue
+    const state=defenseWarning(d,g.player,g.time)
+    if(state==='disabled')continue
+    disabled=false
+    if(state==='locked'&&(!locked||shotMultiplier(d)>shotMultiplier(locked)))locked=d
+    if(state==='distracted'&&d.focus.kind==='minion')cover=true
+  }
+  if(locked)return 'The tower is targeting you. '+nextShotLabel(locked)+'. Leave range to reset the multiplier. Shots in flight still follow you.'
+  if(disabled)return 'Tower fire is disabled. The damage penalty lasts until you leave range.'
+  if(cover)return 'The green line marks a minion taking fire. Hitting a defending hero can turn the tower on you.'
+  return 'Leave the tower’s range to remove the penalty. Stay behind your minions when you return.'
+}
 
 export const warningMargin=7
 export function defenseWarning(d,player,t){

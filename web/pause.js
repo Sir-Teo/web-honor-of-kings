@@ -1,7 +1,7 @@
 import {layoutSettings} from './layout-editor.js'
 import {keyEditor} from './key-editor.js'
 import {defense,flatPierce,percentPierce} from './mitigation.js'
-import {protectionPercent,towerPenalty} from './structures.js'
+import {protectionPercent,towerPenalty,defenseWarning,nextShotLabel,incomingDefense} from './structures.js'
 import {arenaDefense,leapPhase,soulActive,soulConversion} from './lu-bu.js'
 import {basePower} from './strikes.js'
 import {matchKeys,castMode,castOverride} from './match-keys.js'
@@ -112,6 +112,11 @@ function stats(g){
   }
   const penaltyRate=towerPenalty(g,p)
   if(penaltyRate)list.push(['Enemy tower protection','−'+protectionPercent(penaltyRate)+' damage dealt'])
+  for(const d of g.defenses)if(d.focus===p&&defenseWarning(d,p,g.time)==='locked'){
+    list.push([d.kind==='base'?'Crystal targeting you':'Tower targeting you',nextShotLabel(d)])
+  }
+  const incoming=incomingDefense(g.shots,p)
+  if(incoming)list.push(['In flight',incoming])
   const ring=arenaDefense(p,g.time)
   const phase=leapPhase(p,g.time)
   if(phase)list.push(['Leap',phase.state+' · '+phase.label+' in '+phase.timer])

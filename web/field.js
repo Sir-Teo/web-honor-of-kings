@@ -63,7 +63,7 @@ import {hammerEffects} from './hammer-effects.js'
 import {cameraRig} from './camera.js'
 import {splitFan,vortexBlade} from './fan.js'
 import {splitArrow} from './archer.js'
-import {repairRate,repairing,shotMultiplier,incomingDefense,defenseLight,defenseWarning} from './structures.js'
+import {repairRate,repairing,nextShotLabel,incomingDefense,defenseLight,defenseWarning} from './structures.js'
 import {lightBody,shadowStage} from './lighting.js'
 import {landing} from './lu-bu.js'
 import {waveTypes,laneClips,laneAction,laneStride} from './waves.js'
@@ -539,7 +539,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         ctx.restore()
         continue
       }
-      const label=(d.kind==='base'?'Crystal':'Tower')+' · Next ×'+shotMultiplier(d).toFixed(1)
+      const label=(d.kind==='base'?'Crystal':'Tower')+' · '+nextShotLabel(d)
       warning(label,threats+(incoming?1:0))
       ctx.restore()
       threats++

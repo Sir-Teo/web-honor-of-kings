@@ -5,6 +5,7 @@ import {heroes} from '../web/heroes.js'
 import {towerAim} from '../web/assets/tower-aim.js'
 import {rangeOpacity,reticleFrame,threatPoses} from '../web/tower-aim.js'
 import {defenseWarning} from '../web/structures.js'
+import {statusList} from '../web/status-list.js'
 
 test('the warning range uses the five APK alpha keys across the approach distance',()=>{
   const tower={x:0,y:0,range:10}
@@ -44,10 +45,12 @@ test('an aggressor gets one acquisition per lock, including leaving and re-enter
   const g=new Match(heroes[0]),p=g.player
   const d=g.defenses.find(u=>u.team&&u.tier===3&&u.lane===1)
   const m=g.add(0,'minion',d,2000,0,2)
+  const tip=()=>statusList(g).find(e=>e.key==='towerPenalty')?.detail
   Object.assign(p,{x:d.x-2,y:d.y})
   g.time=5
   g.defend(d)
   assert.equal(d.focus,m)
+  assert.match(tip(),/minion taking fire/)
   assert.equal(d.focusAt,5)
   const enemy=g.heroes[5]
   Object.assign(enemy,{x:d.x-1,y:d.y})
@@ -55,13 +58,18 @@ test('an aggressor gets one acquisition per lock, including leaving and re-enter
   g.hurt(p,enemy,100)
   assert.equal(d.focus,p)
   assert.equal(d.focusAt,5.1)
+  assert.match(tip(),/Next ×1\.0/)
   g.time=7
   g.defend(d)
   assert.equal(d.focusAt,5.1)
   assert.equal(defenseWarning(d,p,g.time),'locked')
+  assert.match(tip(),/Next ×1\.6/)
+  d.stun=7.2
+  assert.match(tip(),/disabled/)
   p.x=d.x-d.range-2
   g.defend(d)
   assert.equal(d.focusAt,null)
+  assert.equal(tip(),undefined)
   g.time=9
   m.hp=0
   p.x=d.x-2
