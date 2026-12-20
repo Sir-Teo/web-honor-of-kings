@@ -2,6 +2,67 @@ import {heroes,art,cardArt} from './heroes.js'
 import {recent,sessionOnly,heroTotals} from './history.js'
 import {emblem} from './proficiency.js'
 import {positions,laneSymbol} from './lanes.js'
+import {lineupStage} from './lineup.js'
+import {loadActor,motion} from './models.js'
+
+export function heroBust(hero){
+  const painting=cardArt(hero)
+  return `<figure class="heroBust${painting?' painted':''}" aria-hidden="true"><img src="${painting||art(hero)}" alt=""></figure>`
+}
+
+// Keep the BustCircle fallback until a frame of the actual hero is ready.
+// One software stage serves every card without competing with the live
+// hero preview for WebGL contexts. Only request nearby, unfiltered cards.
+export function poseCards(grid,cards){
+  const pending=new Set(),ids=new Map()
+  let stage,loading=0,closed=false
+  const active=()=>!closed&&grid.isConnected
+  async function pose(card){
+    const id=ids.get(card)
+    try{
+      const [body,Idle]=await Promise.all([loadActor(id,'standard',false),motion(id,'Idle')])
+      if(!active())return
+      body.scale.multiplyScalar(1.25)
+      body.clips={Idle}
+      stage??=lineupStage(null)
+      stage.show(card.querySelector('.heroBust'),body,id)
+    }catch{
+      // An interrupted request leaves the portrait and selection usable.
+    }finally{
+      loading--
+      if(active())requestAnimationFrame(pump)
+    }
+  }
+  function pump(){
+    if(!active())return
+    for(const card of pending){
+      if(loading>=2)return
+      pending.delete(card)
+      if(card.hidden||grid.hidden)continue
+      observer.unobserve(card)
+      loading++
+      pose(card)
+    }
+  }
+  const observer=new IntersectionObserver(entries=>{
+    for(const {target,isIntersecting} of entries){
+      if(isIntersecting)pending.add(target)
+      else pending.delete(target)
+    }
+    pump()
+  },{root:grid,rootMargin:'64px 0px'})
+  cards.forEach((card,i)=>{
+    if(cardArt(heroes[i]))return
+    ids.set(card,heroes[i].id)
+    observer.observe(card)
+  })
+  return ()=>{
+    closed=true
+    observer.disconnect()
+    pending.clear()
+    stage?.dispose()
+  }
+}
 
 const clean=text=>text.toLowerCase().replace(/[\s.\-]/g,'')
 export function matchesHero(h,{query='',role='',lane='',favorites=false},saved){
@@ -54,12 +115,12 @@ export function gallery(dialog,pick,saved,toggle,choose,search,lane='',totals=he
   const lanes=['',...positions.map(([lane])=>lane)]
   const roles=[...new Set(heroes.map(h=>h.role))].sort()
   dialog.innerHTML=`<section class="gallery">
-    <header><h2>Heroes</h2><output aria-live="polite"></output>
+    <header><button aria-label="Close" title="Back"></button><h2>Heroes</h2><output aria-live="polite"></output>
       <select aria-label="Sort heroes">
         <option value="default">Roster order</option><option value="name">Name A–Z</option>
         <option value="points">Proficiency</option><option value="recent">Last played</option>
         <option value="games">Most played</option><option value="wins">Win rate</option>
-      </select><button aria-label="Close">×</button></header>
+      </select></header>
     <nav aria-label="Lane">${lanes.map(l=>`<button>${l?'<img alt="">':''}${l||'All'}</button>`).join('')}</nav>
     <section class="filters">
       <input type="search" placeholder="Find hero" aria-label="Find hero" enterkeyhint="go" autocomplete="off">
@@ -69,7 +130,8 @@ export function gallery(dialog,pick,saved,toggle,choose,search,lane='',totals=he
     <aside aria-live="polite" hidden></aside>
     <div>${heroes.map(h=>`<article>
       <button aria-pressed="${h===pick}" aria-label="${h.name}">
-        <img src="${cardArt(h)||art(h)}" alt="">${totals[h.id]?emblem(totals[h.id]):''}<span hidden></span><b>${h.name}</b>
+        ${heroBust(h)}
+        ${totals[h.id]?emblem(totals[h.id]):''}<span hidden></span><b>${h.name}</b>
         <small style="background-image:url(assets/role-${h.role.toLowerCase()}.png)">${h.role}</small>
       </button>
       <input type="checkbox" class="heart" aria-label="Favorite ${h.name}" ${saved.includes(h.id)?'checked':''}>
@@ -122,11 +184,23 @@ export function gallery(dialog,pick,saved,toggle,choose,search,lane='',totals=he
     if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
     const i=tabs.indexOf(e.target)
     if(i<0)return
-    const next={ArrowLeft:(i+tabs.length-1)%tabs.length,ArrowRight:(i+1)%tabs.length,Home:0,End:tabs.length-1}[e.key]
+    const prev=(i+tabs.length-1)%tabs.length,after=(i+1)%tabs.length
+    const next={ArrowLeft:prev,ArrowRight:after,ArrowUp:prev,ArrowDown:after,Home:0,End:tabs.length-1}[e.key]
     if(next==null)return
     e.preventDefault()
     tabs[next].focus()
     tabs[next].click()
+  }
+  grid.onkeydown=e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||!e.key.startsWith('Arrow'))return
+    const buttons=[...grid.querySelectorAll('article:not([hidden]) button')]
+    const i=buttons.indexOf(e.target)
+    if(i<0)return
+    const row=buttons.findIndex(b=>b.parentElement.offsetTop!==buttons[0].parentElement.offsetTop)
+    const columns=row<0?buttons.length:row
+    const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-columns,ArrowDown:columns}[e.key]
+    e.preventDefault()
+    buttons[i+step]?.focus()
   }
   field.oninput=role.onchange=()=>update()
   field.onkeydown=e=>{
@@ -148,5 +222,6 @@ export function gallery(dialog,pick,saved,toggle,choose,search,lane='',totals=he
   $('header button').onclick=()=>dialog.close()
   update()
   dialog.showModal()
+  dialog.addEventListener('close',poseCards(grid,cards),{once:true})
   if(search)field.focus()
 }

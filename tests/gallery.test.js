@@ -21,6 +21,21 @@ test('each gallery role and favorite state has APK source metadata',()=>{
   for(const name of ['favorite','favorite-on'])assert.ok(sources[name+'.png'].rect)
 })
 
+test('overview sprites preserve the APK form, source atlas and dimensions',()=>{
+  const data=path=>readFileSync(new URL('../web/assets/'+path,import.meta.url))
+  const sources=JSON.parse(data('sources.json'))
+  assert.deepEqual(sources['overview/form'].card,[180,280])
+  for(const name of ['shade','line','filigree','frame','back','selected']){
+    const key='overview-'+name+'.png'
+    const {form,atlas,control,rect}=sources[key]
+    assert.equal(form,'overview/form')
+    assert.ok(control&&sources[form].sha256&&sources[atlas].sha256)
+    const [x,y,right,bottom]=rect,image=data(key)
+    assert.equal(image.readUInt32BE(16),right-x)
+    assert.equal(image.readUInt32BE(20),bottom-y)
+  }
+})
+
 test('gallery ranks personal results independently from proficiency and the draft order',()=>{
   const match=(id,winner)=>({player:{hero:{id}},winner,finished:1})
   const rows=galleryStats([

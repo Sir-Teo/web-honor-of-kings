@@ -1,8 +1,8 @@
 import {BanPick} from './ban-pick.js'
 import {banDisplay,boardHeading,boardIntro} from './ban-display.js'
 import {banPickStage} from './ban-pick-stage.js'
-import {heroes,art,cardArt,matchTeams,skillIcon} from './heroes.js'
-import {matchesHero} from './gallery.js'
+import {heroes,art,matchTeams,skillIcon} from './heroes.js'
+import {matchesHero,heroBust,poseCards} from './gallery.js'
 import {heroTotals,recent} from './history.js'
 import {wantedHeroes,frequentHeroes} from './wanted.js'
 import {editPreferences,wantedBar,banBar} from './wanted-ui.js'
@@ -61,7 +61,7 @@ export function banPick(root,dialog,setup,settings,save,back,play){
           <button id="bpClose" aria-label="Close search" hidden>×</button>
         </nav>
         <div id="bpGrid">${heroes.map(h=>`<button data-hero="${h.id}" title="${h.name} · ${h.lane}">
-          <img class="bpPortrait" src="${cardArt(h)||art(h)}" alt="">${laneIcon(h.lane)}<span>${h.name}</span><i></i></button>`).join('')}</div>
+          ${heroBust(h)}${laneIcon(h.lane)}<span>${h.name}</span><i></i></button>`).join('')}</div>
         <div id="bpEmpty" hidden><p role="status"></p><button>Show all heroes</button></div>
         <section id="bpReady" hidden>
           <div id="bpStage" role="button" tabindex="0" aria-keyshortcuts="Space Enter ArrowLeft ArrowRight" title="Tap or press Space to attack · Drag or use the arrow keys to rotate">
@@ -80,6 +80,7 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     </footer>`
   const grid=$('#bpGrid'),ready=$('#bpReady'),confirm=$('#bpConfirm'),timer=$('#bpTurn')
   const cards=all('[data-hero]'),sides=all('[data-side]'),filters=all('[data-filter]')
+  const disposeCards=poseCards(grid,cards)
   const query=$('#bpQuery'),laneMenu=$('#bpLane'),saved=$('#bpSaved'),empty=$('#bpEmpty')
   const favorites=settings.favorites,totals=heroTotals()
   const showWanted=wantedBar($('#bpWanted'),()=>{
@@ -121,6 +122,7 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     dismissBans=null
     clearTimeout(timeout)
     events.abort()
+    disposeCards()
     preview?.dispose()
     stopSounds()
   }

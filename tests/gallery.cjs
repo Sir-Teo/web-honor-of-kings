@@ -1,7 +1,7 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
     for(const [width,height] of [[1280,720],[320,568],[740,320],[390,844]]){
       const touch=width!==1280,p=await browser.newPage({viewport:{width,height},hasTouch:touch})
@@ -11,7 +11,7 @@ async function run(){
       p.setDefaultTimeout(6500)
       const press=s=>touch?p.tap(s):p.click(s)
       const view=async name=>{
-        if(process.env.CAPTURE)await p.screenshot({path:'.work/'+name+width+'.jpg'})
+        if(process.env.CAPTURE)await p.screenshot({path:(process.env.BOW_CAPTURE||'.work/')+name+width+'.jpg'})
       }
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await p.evaluate(async()=>{
@@ -77,6 +77,8 @@ async function run(){
       assert.equal(await count(),5)
       await press('.gallery [aria-label="Kaizer"]')
       assert.equal(await p.textContent('.bio h1'),'Kaizer')
+      // Finish the selected hero's asset requests before navigating away.
+      await p.waitForLoadState('networkidle')
       await p.reload()
       await press('#play')
       await view('draft-fav')

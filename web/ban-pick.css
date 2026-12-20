@@ -97,13 +97,14 @@
 #bpGrid.filtered button{width:100%;aspect-ratio:.7;max-height:min(14.5em,42dvh)}
 #bpGrid button{position:relative;isolation:isolate;overflow:hidden;display:grid;align-items:end;justify-items:center;padding:0;
   border:1px solid #82a0c3a3;max-height:14.5em;text-shadow:0 1px 2px #000}
-#bpGrid .bpPortrait{position:absolute;inset:0;width:100%;height:100%;object-position:50% 23%;z-index:-1}
+#bpGrid .heroBust{width:100%;height:100%;z-index:-2}
+#bpGrid .heroBust :is(img,canvas){object-position:50% 23%}
 #bpGrid button::before{content:'';position:absolute;inset:0;background:linear-gradient(transparent 48%,#04112b66 64%,#000e23f5 100%);z-index:-1}
 #bpGrid button span{padding:.6em .12em .5em;font-size:.86em;line-height:1.05;overflow-wrap:anywhere}
 #bpGrid .bpLane{position:absolute;left:3px;top:3px;width:clamp(17px,1.5em,30px);aspect-ratio:1;border-radius:50%;background:#03112ace;object-fit:contain;padding:2px}
 #bpGrid button.recommend .bpLane{box-shadow:0 0 0 1px var(--gold);background:#674621}
 #bpGrid button.taken{opacity:.72}
-#bpGrid button.taken .bpPortrait{filter:grayscale(1) brightness(.58)}
+#bpGrid button.taken .heroBust{filter:grayscale(1) brightness(.58)}
 #bpGrid button>i{position:absolute;inset:0;display:grid;place-items:center}
 #bpGrid button>i img{width:38%;filter:drop-shadow(0 1px 3px #020412)}
 #bpGrid button:enabled:hover,#bpGrid [aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
@@ -113,9 +114,9 @@
 #bpGrid.single button{aspect-ratio:auto;max-height:none;align-items:center;grid-template-columns:40% 1fr;
   min-height:11em;background:linear-gradient(96deg,#265182cc,#07192fba 95%)}
 #bpGrid.single button span{display:none}
-#bpGrid.single button::before,#bpGrid.single .bpPortrait{position:static;grid-area:1/1;width:100%;height:auto;aspect-ratio:1}
-#bpGrid.single button::before{background:url(assets/bp-slot-blue.png) center/contain no-repeat}
-#bpGrid.single .bpPortrait{width:82%;border-radius:50%}
+#bpGrid.single button::before,#bpGrid.single .heroBust{position:static;grid-area:1/1;width:100%;height:auto;aspect-ratio:1}
+#bpGrid.single button::before{z-index:-3;background:url(assets/bp-slot-blue.png) center/contain no-repeat}
+#bpGrid.single .heroBust{width:82%;border-radius:50%}
 .banPick:has([data-side="0"][data-color=red]) #bpGrid.single button::before{background-image:url(assets/bp-slot-red.png)}
 #bpGrid.single button>i{right:60%}
 #bpGrid.single [aria-pressed=true]::after{width:12%;height:20%}
