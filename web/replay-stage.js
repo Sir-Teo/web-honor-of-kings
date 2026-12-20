@@ -40,8 +40,9 @@ export async function replayStage(root,report,track,progress,unavailable){
     if(!audible||!playing)audio.stop()
     else audio.update(time,speed,game.input.spectator,game.audioView)
   }
-  function draw(t,index){
-    time=t;selected=index
+  let camera
+  function draw(t,index,point){
+    time=t;selected=index;camera=point
     if(!root.isConnected||!root.clientWidth||!root.clientHeight)return
     if(width!==root.clientWidth||height!==root.clientHeight){
       width=root.clientWidth;height=root.clientHeight
@@ -50,6 +51,7 @@ export async function replayStage(root,report,track,progress,unavailable){
       if(width/height<2.6)view.zoomBy(-265)
     }
     seek(t,index)
+    if(point)game.input.camera={x:point.x,y:point.y,origin:point}
     view.positionCamera(0)
     view.render()
     return game.heroes
@@ -57,7 +59,7 @@ export async function replayStage(root,report,track,progress,unavailable){
   function refresh(){
     cancelAnimationFrame(pending)
     pending=requestAnimationFrame(()=>{
-      try{draw(time,selected)}
+      try{draw(time,selected,camera)}
       catch(error){
         if(!unavailable)throw error
         unavailable(error)

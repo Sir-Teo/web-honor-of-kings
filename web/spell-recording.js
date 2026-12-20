@@ -1,4 +1,5 @@
 import {noteTrailLife,replayTrail} from './note-trail.js'
+import {floor as frameIndex} from './replay-motion.js'
 
 // Each row starts with seconds since release. Only record fields consumed
 // by the field renderers. Keep launch vectors separate from mutable paths.
@@ -116,6 +117,56 @@ function position(path,time,floor){
     s.flight={lateral,drop,x:s.x+s.v.y*side,y:s.y-s.v.x*side,height:1.2+drop*s.left}
   }
   return s
+}
+
+// Reuse the 3D spell samples on the overview. Actor IDs include structures
+// and troops, whereas the replay controls index just the ten heroes.
+export function mapFlights(field,heroes){
+  const paths=(field?.spells??[]).filter(p=>['sunArrows','rockets','airships'].includes(p.key))
+  const contacts=(field?.events??[]).filter(f=>f.mapHit)
+  const icons=new Set(),events=[]
+  const slots=new Map()
+  if(paths.length){
+    for(const [id,a] of field.actors.entries())if(a.kind==='hero')slots.set(id,slots.size)
+  }
+  if(contacts.length)icons.add('struck')
+  const ends=new Map(contacts.map(f=>[(f.cannon?'rockets':'sunArrows')+':'+f.mapHit.team+':'+f.at,f]))
+  for(const path of paths){
+    if(path.key==='airships'){
+      icons.add('aim-normal')
+      icons.add('aim-circle')
+      continue
+    }
+    const caster=slots.get(path.from),u=heroes[caster]
+    if(!u)continue
+    const side=u.team?'red':'blue',rocket=path.key==='rockets'
+    icons.add('track-'+side)
+    icons.add(rocket?'rocket-'+side:'arrow')
+    // A miss exits the map with no impact. Older tracks only store flight.
+    const impact=ends.get(path.key+':'+u.team+':'+path.until)
+    if(!impact)continue
+    const {x,y}=impact.mapHit
+    if(Math.hypot(path.props.x-x,path.props.y-y)<=14)continue
+    const slot=rocket?1:2,name=u.hero.name+' · '+u.hero.skills[slot][0]
+    const camera=t=>{
+      if(t<path.at||t>=impact.at+1.5)return
+      return t<impact.at?position(path,t,frameIndex):impact.mapHit
+    }
+    events.push({at:path.at,caster,slot,name,camera})
+  }
+  function draw(t,painter){
+    for(const path of paths){
+      if(t<path.at||t>=path.until)continue
+      const shot=position(path,t,frameIndex)
+      if(path.key==='airships')painter.support(shot)
+      else{
+        shot.u=heroes[slots.get(path.from)]
+        if(shot.u)painter.projectile(shot,path.key==='rockets')
+      }
+    }
+    for(const f of contacts)if(f.at<=t&&t<f.until)painter.struck(f)
+  }
+  return {icons:[...icons],events,draw}
 }
 
 // Seek independently of the previous frame and reuse the live effect pools.

@@ -120,6 +120,82 @@ export function portalPainter(ctx,icons,size,game,reduced){
   return {entrance,exit,arrival}
 }
 
+// Keep the atlas registration and flight bearings identical on both maps.
+// Only a completed replay has full vision of both sides.
+export function flightPainter(ctx,icons,size,game,reduced){
+  const scale=size/100,player=game.player
+  function projectile(a,rocket){
+    const allied=a.u.team===player.team
+    if(!game.replay&&!allied&&!inSight(game,a,player.team))return
+    const side=allied?'blue':'red',track=icons['track-'+side]
+    const img=rocket?icons['rocket-'+side]:icons.arrow
+    if(!img.naturalWidth)return
+    ctx.save()
+    ctx.translate(a.x*scale,a.y*scale)
+    ctx.rotate(Math.atan2(a.dy,a.dx))
+    if(track.naturalWidth)ctx.drawImage(track,-26,-4,20,8)
+    // The blue rocket points right in the atlas and the red one points up.
+    if(rocket&&!allied)ctx.rotate(Math.PI/2)
+    if(rocket&&!allied)ctx.drawImage(img,-5,-10,10,20)
+    else ctx.drawImage(img,-10,rocket?-5:-6,20,rocket?10:12)
+    ctx.restore()
+  }
+  function stripGuide(x,y,dx,dy,reach,width,hit,pen=ctx,units=scale){
+    const distance=reach*units
+    if(distance<=0)return
+    const strip=icons[hit?'aim-red':'aim-normal']
+    pen.save()
+    pen.translate(x*units,y*units)
+    pen.rotate(Math.atan2(dy,dx))
+    const half=width*units
+    if(strip.naturalWidth){
+      // Extend the straight tail while keeping the flare near the contact.
+      const head=Math.min(distance,half*5)
+      if(head<distance)pen.drawImage(strip,0,0,12,29,0,-half,distance-head,2*half)
+      pen.drawImage(strip,12,0,60,29,distance-head,-half,head,2*half)
+    }else{
+      pen.beginPath();pen.moveTo(0,0);pen.lineTo(distance,0)
+      pen.strokeStyle='#ffda82';pen.lineWidth=3;pen.stroke()
+    }
+    pen.restore()
+  }
+  function circle(x,y,radius,pen=ctx,units=scale){
+    const arc=icons['aim-circle']
+    if(!arc.naturalWidth)return
+    const r=radius*units
+    pen.save()
+    pen.translate(x*units,y*units)
+    // Map_Skill_Indicator_Circle contains only the lower left quadrant.
+    for(let i=0;i<4;i++){
+      pen.drawImage(arc,-r,0,r,r)
+      pen.rotate(Math.PI/2)
+    }
+    pen.restore()
+  }
+  function struck(f){
+    const {team,x,y}=f.mapHit
+    if(!game.replay&&team!==player.team||!icons.struck.naturalWidth)return
+    const progress=(game.time-f.start)/f.duration
+    if(progress<0||progress>=1)return
+    const r=reduced?.matches?17:15+6*progress
+    ctx.save()
+    ctx.globalAlpha=reduced?.matches ? .6 : Math.min(1,2*(1-progress))
+    ctx.drawImage(icons.struck,x*scale-r,y*scale-r,2*r,2*r)
+    ctx.restore()
+  }
+  function support(ship){
+    const left=ship.until-game.time
+    if(!game.replay&&ship.team!==player.team||left<=0)return
+    const distance=airSupport.reach-supportDistance(airSupport.duration-left)
+    ctx.save()
+    ctx.globalAlpha=.8
+    circle(ship.x,ship.y,ship.range)
+    stripGuide(ship.x,ship.y,ship.dx,ship.dy,distance,1.5,false)
+    ctx.restore()
+  }
+  return {projectile,stripGuide,circle,struck,support}
+}
+
 // A low resolution sight mask is shared by the map and the field overlay.
 export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
   const size=ctx.canvas.width,scale=size/100
@@ -310,22 +386,7 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
       countdown({x:50,y:14/scale},seconds,'#8cffff',icons['storm-down'])
   }
   const marker=unitMarker(ctx,icons,portraits,game,reduced)
-  function projectile(a,rocket){
-    const allied=a.u.team===player.team
-    if(!allied&&!inSight(game,a,player.team))return
-    const side=allied?'blue':'red',track=icons['track-'+side]
-    const img=rocket?icons['rocket-'+side]:icons.arrow
-    if(!img.naturalWidth)return
-    ctx.save()
-    ctx.translate(a.x*scale,a.y*scale)
-    ctx.rotate(Math.atan2(a.dy,a.dx))
-    if(track.naturalWidth)ctx.drawImage(track,-26,-4,20,8)
-    // The blue rocket points right in the atlas and the red one points up.
-    if(rocket&&!allied)ctx.rotate(Math.PI/2)
-    if(rocket&&!allied)ctx.drawImage(img,-5,-10,10,20)
-    else ctx.drawImage(img,-10,rocket?-5:-6,20,rocket?10:12)
-    ctx.restore()
-  }
+  const {projectile,stripGuide,circle,struck,support}=flightPainter(ctx,icons,size,game,reduced)
   function highlight(target){
     const ring=icons['ring-yellow']
     if(!ring.naturalWidth)return
@@ -349,51 +410,8 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
     const distance=Math.min(impact?.distance??shape.reach,edge(player.x,dx),edge(player.y,dy))
     stripGuide(player.x,player.y,dx,dy,distance,shape.width,!!impact)
   }
-  function stripGuide(x,y,dx,dy,reach,width,hit,pen=ctx,units=scale){
-    const distance=reach*units
-    if(distance<=0)return
-    const strip=icons[hit?'aim-red':'aim-normal']
-    pen.save()
-    pen.translate(x*units,y*units)
-    pen.rotate(Math.atan2(dy,dx))
-    const half=width*units
-    if(strip.naturalWidth){
-      // Extend the straight tail while keeping the flare near the contact.
-      const head=Math.min(distance,half*5)
-      if(head<distance)pen.drawImage(strip,0,0,12,29,0,-half,distance-head,2*half)
-      pen.drawImage(strip,12,0,60,29,distance-head,-half,head,2*half)
-    }else{
-      pen.beginPath();pen.moveTo(0,0);pen.lineTo(distance,0)
-      pen.strokeStyle='#ffda82';pen.lineWidth=3;pen.stroke()
-    }
-    pen.restore()
-  }
-  function circle(x,y,radius,pen=ctx,units=scale){
-    const arc=icons['aim-circle']
-    if(!arc.naturalWidth)return
-    const r=radius*units
-    pen.save()
-    pen.translate(x*units,y*units)
-    // Map_Skill_Indicator_Circle contains only the lower left quadrant.
-    for(let i=0;i<4;i++){
-      pen.drawImage(arc,-r,0,r,r)
-      pen.rotate(Math.PI/2)
-    }
-    pen.restore()
-  }
   function blast(impact){
     if(impact)circle(impact.center.x,impact.center.y,impact.radius)
-  }
-  function struck(f){
-    const {team,x,y}=f.mapHit
-    if(team!==player.team||!icons.struck.naturalWidth)return
-    const progress=(game.time-f.start)/f.duration
-    if(progress<0||progress>=1)return
-    const r=reduced?.matches?17:15+6*progress
-    ctx.save()
-    ctx.globalAlpha=reduced?.matches ? .6 : Math.min(1,2*(1-progress))
-    ctx.drawImage(icons.struck,x*scale-r,y*scale-r,2*r,2*r)
-    ctx.restore()
   }
   function fallen(u){
     // Visibility was recorded before death cleared stealth. Scouting
@@ -407,16 +425,6 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
     ctx.save()
     ctx.globalAlpha=alpha
     ctx.drawImage(img,d.x*scale-w/2,d.y*scale-h/2,w,h)
-    ctx.restore()
-  }
-  function support(ship){
-    const left=ship.until-game.time
-    if(ship.team!==player.team||left<=0)return
-    const distance=airSupport.reach-supportDistance(airSupport.duration-left)
-    ctx.save()
-    ctx.globalAlpha=.8
-    circle(ship.x,ship.y,ship.range)
-    stripGuide(ship.x,ship.y,ship.dx,ship.dy,distance,1.5,false)
     ctx.restore()
   }
   function frame(cx,cy,w,h,impact){

@@ -354,6 +354,10 @@ Run `node --test tests/skill-recording.test.js` to compare movement and effects 
 
 New recordings follow skill projectiles at combat ticks, including Angela’s staggered fireballs, Xiao Qiao’s returning fan and Cai Yan’s bouncing notes. Luban’s bombs use their launch and landing points to replay the same arc. Rewinding a tower dive restores the tower’s target, shield panels and collapse pose. Older recordings still play with the data they captured. Interpolation, animation transitions and particle timing can differ from live play. Some hero-specific effects and camera gestures are omitted.
 
+In **History → Replay**, the map shows both teams’ Burning Sun Arrows, Shark Cannons and Air Support when the recording includes their paths. For new recordings, **Jump to event** lists arrow and rocket hits beyond 14 map units. Choose one, switch to **3D** and press **Play**. The camera follows the shot from release, stays at the contact point for 1.5 seconds and returns to the shooter. Choose **Back to** the shooter or select another hero to end tracking early. These camera controls are a browser addition. Older recordings lack the contact markers needed for these jumps.
+
+Run `node --test tests/map-flights.test.js` to compare flight and contact positions with the 3D replay. Run `node tests/map-flights.cjs` to check saved matches, scrubbing, hero selection and camera tracking in both WebGL and Canvas.
+
 Run `node --test tests/spell-recording.test.js` to compare 17 casts against live play in reverse order. Run `node tests/spell-replay.cjs` to check that the APK heart and feather meshes disappear on rewind and return to the same frame on a phone-sized screen.
 
 In new 3D replays, press **M** or tap the speaker to mute or enable replay audio. The toggle applies to the open replay and respects the game’s sound settings. Sound follows playback speed at 0.5×, 1× and 2×, which also changes pitch. Faster speeds and the map overview are silent. Earlier recordings without audio events still play as before.

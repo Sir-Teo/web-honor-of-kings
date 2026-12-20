@@ -1,5 +1,6 @@
-import {art} from './heroes.js'
-import {unitMarker,signalPainter,portalPainter} from './minimap.js'
+import {art,skillImage} from './heroes.js'
+import {unitMarker,signalPainter,portalPainter,flightPainter} from './minimap.js'
+import {mapFlights} from './spell-recording.js'
 import {portalAt,portalEvents} from './portal-recording.js'
 import {signalsAt} from './signal-recording.js'
 import {background} from './canvas-terrain.js'
@@ -12,7 +13,7 @@ const iconsNeeded=['golem','wild','overlord','overlord-dark','tyrant','tyrant-da
   'ring-green','ring-yellow','low-hp','vanguard','shadow','tempest',
   ...['ring','hp','troop','cannon','siege','super',...structures].flatMap(k=>sides.map(side=>k+'-'+side))]
 
-async function loadMap(g,portals){
+async function loadMap(g,portals,flights){
   const icons={},portraits={}
   const load=async(path,group,key)=>{
     const img=group[key]=new Image()
@@ -20,18 +21,19 @@ async function loadMap(g,portals){
     await img.decode()
   }
   const [ground]=await Promise.all([background('eco'),
-    ...iconsNeeded.map(k=>load('assets/map-'+k+'.png',icons,k)),
+    ...[...iconsNeeded,...flights.icons].map(k=>load('assets/map-'+k+'.png',icons,k)),
     ...(portals?['portal','exit','exit-lit']:[]).map(k=>load('assets/map-'+k+'.png',icons,k)),
     ...g.heroes.map(u=>load(art(u.hero),portraits,u.hero.id))])
   return {icons,portraits,ground:ground.image}
 }
 
-async function mapRenderer(canvas,g,{icons,portraits,ground},field){
+async function mapRenderer(canvas,g,{icons,portraits,ground},field,flights){
   const ctx=canvas.getContext('2d'),size=360
   const view={player:{team:0},input:{},replay:true},signals=field?.signals
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const marker=unitMarker(ctx,icons,portraits,view,reduced,size)
   const portal=portalPainter(ctx,icons,size,view,reduced)
+  const flight=flightPainter(ctx,icons,size,view,reduced)
   const pending=[]
   const paint=signals&&signalPainter(ctx,icons,size,reduced,pending)
   await Promise.allSettled(pending)
@@ -64,6 +66,7 @@ async function mapRenderer(canvas,g,{icons,portraits,ground},field){
     }
     if(gates)for(const cast of gates.channels)portal.exit(cast)
     if(field?.portals)for(const f of field.portals.arrivals)if(time>=f.at&&time<f.until)portal.arrival(f)
+    flights.draw(time,flight)
     if(paint)for(const c of signalsAt(signals,time,actors))paint(c,time)
   }
 }
@@ -83,12 +86,13 @@ export async function showMapReplay(report,g,clock){
   root.setAttribute('aria-label','Match replay')
   root.textContent='Loading replay…'
   report.replaceChildren(root)
-  let track,images
+  let track,images,flights,followShot
   try{
     track=await loadReplay(g.replayKey)
     if(!matchesReport(track,g))throw Error()
     if(!root.isConnected)return
-    images=await loadMap(g,track.field?.portals)
+    flights=mapFlights(track.field,g.heroes)
+    images=await loadMap(g,track.field?.portals,flights)
   }catch{
     root.textContent='Replay unavailable on this device'
     return
@@ -107,7 +111,7 @@ export async function showMapReplay(report,g,clock){
     <select aria-label="Jump to event"><option value="">Jump to event</option></select>
   </div>`
   const canvas=root.querySelector('canvas'),signals=track.field?.signals
-  const draw=await mapRenderer(canvas,g,images,track.field)
+  const draw=await mapRenderer(canvas,g,images,track.field,flights)
   if(!root.isConnected)return
   const play=root.querySelector('.trackPlay'),slider=root.querySelector('input')
   const timer=root.querySelector('.trackTools span'),[speed,jump]=root.querySelectorAll('select')
@@ -119,6 +123,7 @@ export async function showMapReplay(report,g,clock){
     ...g.combatLog.map(e=>({at:e.at,name:e.by+' → '+e.victim.name})),
     ...g.objectives.map(e=>({at:e.time,name:e.by+' · '+e.name})),
     ...portalEvents(track.field?.portals,g.heroes),
+    ...flights.events,
     ...(Array.isArray(signals?.events)?signals.events:[])
       .filter(e=>Number.isFinite(e?.at)&&typeof e.name==='string')
       .map(e=>({at:e.at,name:'Team · '+e.name,signal:true}))
@@ -128,7 +133,12 @@ export async function showMapReplay(report,g,clock){
   let selected=g.heroes.indexOf(g.player),time=0,playing=false,last,request,frame
   const dialog=report.closest('dialog')
   const toggle=root.querySelector('.trackView'),stage=root.querySelector('.trackField')
-  let field,closed=false
+  let field,returnButton,closed=false
+  function stopFollowing(){
+    if(!followShot)return
+    followShot=null
+    jump.value=''
+  }
   const observer=new MutationObserver(()=>{
     if(!root.isConnected||!dialog.open){
       observer.disconnect()
@@ -162,6 +172,17 @@ export async function showMapReplay(report,g,clock){
         if(closed)return
         field=await replayStage(stage,g,track.field,n=>toggle.textContent=n+'%',unavailable)
         if(closed)return field.dispose()
+        if(flights.events.length){
+          returnButton=document.createElement('button')
+          returnButton.className='trackReturn'
+          returnButton.innerHTML='<img alt=""><span></span>'
+          returnButton.onclick=()=>{
+            stopFollowing()
+            render()
+            play.focus({preventScroll:true})
+          }
+          stage.append(returnButton)
+        }
       }catch(error){
         unavailable(error)
         return
@@ -189,7 +210,17 @@ export async function showMapReplay(report,g,clock){
     if(stage.hidden)draw(frame,time,selected,gates)
     else{
       try{
-        actors=field.draw(time,selected)
+        const point=followShot?.camera(time)
+        actors=field.draw(time,selected,point)
+        if(returnButton){
+          returnButton.hidden=!point
+          if(point&&returnButton.title!==followShot.name){
+            const {hero}=g.heroes[selected]
+            returnButton.title=followShot.name
+            returnButton.firstElementChild.src=skillImage(hero,followShot.slot)
+            returnButton.lastElementChild.textContent='Back to '+hero.name
+          }
+        }
         if(actors)field.listen(Number(speed.value),playing)
       }
       catch(error){unavailable(error)}
@@ -255,6 +286,7 @@ export async function showMapReplay(report,g,clock){
   jump.onchange=()=>{
     if(jump.value==='')return
     const index=jump.value,event=events[+index]
+    followShot=event.camera?event:null
     if(event.caster!=null)selected=event.caster
     const exact=event.signal||event.caster!=null
     seek(exact?event.at:event.at-4)
@@ -262,6 +294,7 @@ export async function showMapReplay(report,g,clock){
     else setPlaying(true)
   }
   for(const {button,i} of cards)button.onclick=()=>{
+    stopFollowing()
     selected=i
     button.focus({preventScroll:true})
     render()
@@ -272,7 +305,7 @@ export async function showMapReplay(report,g,clock){
     let best=7
     frame.heroes.forEach((u,i)=>{
       const d=Math.hypot(x-u.x,y-u.y)
-      if(u.hp&&d<best){best=d;selected=i}
+      if(u.hp&&d<best){best=d;selected=i;stopFollowing()}
     })
     render()
   }
