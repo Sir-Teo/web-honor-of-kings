@@ -467,6 +467,26 @@ test('Divine Judgment retains three scale channels, a ring and independent impac
   assert.equal(particleFrame(burst.glow,.7),undefined)
 })
 
+test('Millennium Echo lightning uses the landing transform and two separate UV regions',async()=>{
+  const {landing}=await import('../web/echo-effects.js')
+  const data=JSON.parse(readFileSync('web/assets/echo.json')).lightning
+  const refs=JSON.parse(readFileSync('web/assets/sources.json'))
+  assert.equal(refs['echo-bolt.png'].slot,'_MainTex2')
+  assert.equal(refs['echo-bolt.png'].match,'visual')
+  const png=readFileSync('web/assets/echo-bolt.png')
+  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[256,256])
+  const y=data.position.filter((_,i)=>i%3===1)
+  assert.ok(Math.min(...y)>.5&&Math.min(...y)<.6&&Math.max(...y)>8.6)
+  assert.equal(data.rgba.length,y.length*4)
+  const alpha=data.rgba.filter((_,i)=>i%4===3)
+  assert.ok(alpha.includes(0)&&alpha.includes(1)&&alpha.some(a=>a>0&&a<1))
+  const u=data.uv.filter((_,i)=>i%2===0)
+  assert.ok(u.slice(0,4).every(x=>x>.5)&&u.slice(4).every(x=>x<=.501))
+  const calls=[]
+  landing((...args)=>calls.push(args),.25)
+  assert.deepEqual(calls.find(row=>row[0]==='lightning').slice(1,5),[0,0,0,1])
+})
+
 test('Millennium Echo has seven drawable meshes and a tracked weapon texture',()=>{
   const read=name=>JSON.parse(readFileSync('web/assets/'+name+'.json'))
   const models=read('echo'),refs=read('sources')

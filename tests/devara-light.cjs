@@ -76,7 +76,9 @@ async function run(){
         if(lit){
           const {solid,changed}=await p.evaluate(()=>compareGlow())
           console.log(mode,legacy?'Legacy':'Base',changed,'glowing pixels of',solid)
-          assert.ok(changed>5&&changed<solid*.5)
+          // Squaring the emission mask left only a handful of bright pixels
+          // on small screens. Compare against the actual rendered area.
+          assert.ok(changed>solid*.004&&changed<solid*.5)
         }
         if(process.env.CAPTURE)await p.locator('.stage').screenshot({path:'.work/deva-'+mode+(legacy?'-legacy':'')+'.jpg'})
       }

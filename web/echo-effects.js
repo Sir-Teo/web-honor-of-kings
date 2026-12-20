@@ -5,17 +5,17 @@ import {inSight} from './vision.js'
 
 export async function echoPools(scene,data){
   const loader=new T.TextureLoader()
-  const [dash,judgment,weapon,ring,flash,core,line]=await Promise.all([
+  const [dash,judgment,weapon,ring,bolt,core,line]=await Promise.all([
     fetch('assets/thunderblaze.json').then(r=>r.json()),
     judgmentLayers(scene,data.judgment),
-    ...['echo-weapon','thunder-ring','thunder-flash','thunder-core','healing-streak']
+    ...['echo-weapon','thunder-ring','echo-bolt','thunder-core','healing-streak']
       .map(name=>loader.loadAsync('assets/'+name+'.png'))])
   // Both ring meshes unwrap their circumference along U.
   line.center.set(.5,.5)
   line.rotation=Math.PI/2
   line.wrapS=line.wrapT=T.RepeatWrapping
   const pools={judgment}
-  for(const [key,map] of Object.entries({weapon,rim:line,spread:line,aura:ring,cracks:core,rise:ring,lightning:flash})){
+  for(const [key,map] of Object.entries({weapon,rim:line,spread:line,aura:ring,cracks:core,rise:ring,lightning:bolt})){
     pools[key]=effectPool(scene,data[key],map,key==='weapon'?{}:{
       blending:T.AdditiveBlending,color:map===line?0x54dfff:0xffffff
     })
@@ -43,7 +43,8 @@ export function landing(place,a,reduced=false){
   const k=1-a,r=reduced?6:6*Math.sqrt(a)
   place('cracks',0,.13,0,2.15,.9*k,-Math.PI/2)
   place('spread',0,.22,0,r/.35,.86*k,-Math.PI/2)
-  place('lightning',0,3.5,0,8,.84*k,0)
+  // The export includes the landing transform and per-vertex tip fades.
+  place('lightning',0,0,0,1,.84*k,0)
 }
 
 // The prefab poses already lean forward along local Z. Leave each pose

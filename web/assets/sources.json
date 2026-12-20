@@ -6403,8 +6403,8 @@
     "sha256": "81dda9e003db8f31fdc11f63bf4838838e2c455e04b81cd545e5c3ec939da284"
   },
   "echo/lightning/Texture2D": {
-    "key": "d624ae97c4ad508a",
-    "sha256": "71502f1ea0e5a373c491903b7ee5a22bffa7d31feed285af9e6434c28267d7e7"
+    "key": "a209e978f07ac5ff",
+    "sha256": "1bb15b8b47462f2ca983fb0719bc6ec0e397b985ea4749a80ac01f6bb3d59096"
   },
   "echo/lightning/prefab": {
     "key": "240e5345f61327fc",
@@ -16371,5 +16371,12 @@
   "hero-light/shader": {
     "key": "81a872d233f8a584",
     "sha256": "36ac6a15571422dfd3c80d4363a5fe088fe9f576373ec80e40c6de7fe3aed776"
+  },
+  "echo-bolt.png": {
+    "key": "60b91b6a726c98e2",
+    "sha256": "402f6eeff6b91c84dba64f98aa922e86a3280adef2fe5eb57a10d6a2d5fbd791",
+    "texture": "HOK_EF_53701_tex_CPXY_WXL_098",
+    "match": "visual",
+    "slot": "_MainTex2"
   }
 }

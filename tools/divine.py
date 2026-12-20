@@ -22,13 +22,53 @@ def export_divine():
         ('rim','d99fe5fb6bbc7da0','2674e9e87438babc','3e4c7d876c035d51','e9201bd31b3a78d0'),
         ('aura','3ef85c9a6c5166f4','71ac529383557c6d','0e8b3b1e1c81f735','1399a7f9210bf35a'),
         ('cracks',landing,'9e9e9b32cc1158a9','9e21d79accaaf8ad','5fc21d1fed990adb'),
-        ('lightning',landing,'fb6849d0c9efb59d','2e13310dbc7a053f','d624ae97c4ad508a'),
+        ('lightning',landing,'fb6849d0c9efb59d','2e13310dbc7a053f','a209e978f07ac5ff'),
         ('spread',landing,'ef2eaae45d6f38e2','c223528f5070c31c','c81539c7dafde00d')
     ]:
-        echo[name]=effect_mesh('echo/'+name,prefab,mesh,material,tex)
+        echo[name]=effect_mesh('echo/'+name,prefab,mesh,material,tex,vertex_alpha=name=='lightning')
+    export_bolt(echo['lightning'])
     (out/'echo.json').write_text(json.dumps(echo,separators=(',',':'),allow_nan=False)+'\n')
     # Gold and blue weapon stream identified by detail inside the UV islands.
     texture('echo-weapon.png','39007ed74b463f23',256,256)
+
+
+def export_bolt(part):
+    """Bake lighting_1 into the landing pivot. Its UVs address two atlas halves."""
+    from struct import pack,unpack_from
+    from export import Image,UnityPy,sources,source,texture2ddecoder
+    def read(role):
+        key=sources['echo/lightning/'+role]['key']
+        return list(UnityPy.load(source('echo/lightning/'+role,key)).objects)
+    objects=read('prefab')
+    mesh,=read('Mesh')
+    mat,=read('Material')
+    tex,=read('Texture2D')
+    node,=[o.path_id for o in objects if o.type.name=='GameObject'
+           and o.read(check_read=False).m_Name=='lighting_1']
+    attached={o.type.name:o for o in objects if o.type.name in ('MeshFilter','MeshRenderer','Transform')
+              and unpack_from('<q',o.get_raw_data(),4)[0]==node}
+    assert pack('<q',mesh.path_id) in attached['MeshFilter'].get_raw_data()
+    assert pack('<q',mat.path_id) in attached['MeshRenderer'].get_raw_data()
+    transform=attached['Transform'].read(check_read=False)
+    assert transform.m_LocalRotation.w==1
+    for i,v in enumerate(part['position']):
+        axis='xyz'[i%3]
+        part['position'][i]=round(v*getattr(transform.m_LocalScale,axis)+getattr(transform.m_LocalPosition,axis),6)
+    slot=dict(mat.read().m_SavedProperties.m_TexEnvs)['_MainTex2']
+    assert slot.m_Texture.path_id==tex.path_id and slot.m_Scale.x==slot.m_Scale.y==1
+    info=tex.read()
+    assert (info.m_Width,info.m_Height,info.m_TextureFormat)==(256,256,47)
+    name='echo-bolt.png'
+    data=source(name,'60b91b6a726c98e2')
+    assert len(data)==info.m_StreamData.size
+    pixels=texture2ddecoder.decode_etc2a8(data,256,256)
+    atlas=Image.frombytes('RGBA',(256,256),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+    # The glow rectangle uses the right half. Keep all four borders clear.
+    glow=atlas.getchannel('A').crop((128,0,256,256))
+    l,t,r,b=glow.getbbox()
+    assert 0<l<r<128 and 0<t<b<256
+    atlas.save(out/name)
+    sources[name].update(texture=info.m_Name,match='visual',slot='_MainTex2')
 
 
 def export_dash():
