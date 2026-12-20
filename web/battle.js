@@ -715,12 +715,13 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const commonButton=$("#common")
   commonButton.classList.toggle('smite',common==='smite')
   const casts=[...skills,commonButton]
+  let castTouch,castDragged
   casts.forEach((b,i)=>{
     if(i===3&&common==='teleport'){
       b.onclick=toggleTeleport
       return
     }
-    let originX,originY,radius,touch,edge,dragging
+    let originX,originY,radius,edge
     b.onpointerdown=e=>{
       if(e.button!==0)return
       if(aimOwner==='click'){
@@ -732,23 +733,23 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       precision.yieldToSkill(attackPointers)
       aimOwner=e.pointerId;b.setPointerCapture(aimOwner)
       originX=e.clientX;originY=e.clientY
-      touch=e.pointerType!=='mouse'
-      edge=touch&&settings.edgeCancel
-      dragging=false
-      radius=wheelRadius(settings,pick.id,b.clientWidth,touch)
+      castTouch=e.pointerType!=='mouse'
+      edge=castTouch&&settings.edgeCancel
+      castDragged=false
+      radius=wheelRadius(settings,pick.id,b.clientWidth,castTouch)
       startPreview(i)
-      if(touch&&settings.holdSkillInfo&&!chargedSkill(pick.id,i)&&!g.canRecast(p,i))tip.hold(i)
+      if(castTouch&&settings.holdSkillInfo&&!chargedSkill(pick.id,i)&&!g.canRecast(p,i))tip.hold(i)
     }
     b.onpointermove=e=>{
       if(e.pointerId!==aimOwner||tip.reading)return
       const x=e.clientX-originX,y=e.clientY-originY
       const d=Math.hypot(x,y)
-      if(!dragging){
+      if(!castDragged){
         if(d<=10)return
         tip.hide()
-        dragging=true
+        castDragged=true
         cancel.hidden=!!edge
-        if(touch){
+        if(castTouch){
           wheel.style.left=originX+'px'
           wheel.style.top=originY+'px'
           wheel.style.width=radius*2+'px'
@@ -759,7 +760,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       const [cx,cy]=offset(e,cancel)
       dragTarget=portraitCast(i)&&g.input.shape!==burst?portraits.at(e.clientX,e.clientY):null
       g.input.cancel=!dragTarget&&(edge?d>radius*1.35:Math.hypot(cx,cy)<=cancel.clientWidth*.65)
-      if(touch){
+      if(castTouch){
         const scale=radius/Math.max(d,radius)
         wheel.firstChild.style.transform='translate('+x*scale+'px,'+y*scale+'px)'
         wheel.classList.toggle('active',g.input.cancel)
@@ -768,15 +769,20 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       cancel.classList.toggle('active',g.input.cancel)
       gesture=d<3?null:{...unit(x,y),fraction:Math.min(1,d/radius)}
     }
-    b.onpointerup=e=>{
-      if(e.pointerId!==aimOwner||paused)return
-      if(g.input.cancel||tip.reading){stopAim();return}
-      if(i<3&&!p.ranks[i])g.upgrade(p,i)
-      else if(!touch&&!dragging&&casting(i)==='click')desktopAim(i,'click')
-      else releaseSkill(i,gesture)
-    }
     b.onlostpointercapture=e=>{if(e.pointerId===aimOwner)stopAim()}
   })
+  // WebKit can deliver pointerup to the field when the first touch moves
+  // the desktop skill dock. Match the initiating finger before hit testing
+  // the newly exposed controls, even if the button has pointer capture.
+  root.addEventListener('pointerup',e=>{
+    if(e.pointerId!==aimOwner||paused)return
+    const i=previewSlot
+    if(!casts[i].contains(e.target))e.stopPropagation()
+    if(g.input.cancel||tip.reading){stopAim();return}
+    if(i<3&&!p.ranks[i])g.upgrade(p,i)
+    else if(!castTouch&&!castDragged&&casting(i)==='click')desktopAim(i,'click')
+    else releaseSkill(i,gesture)
+  },{capture:true,signal})
   $('#portraits').onpointermove=e=>{
     if(typeof aimOwner==='string'&&portraitCast(previewSlot)&&g.input.shape!==burst)dragTarget=portraits.at(e.clientX,e.clientY)
   }

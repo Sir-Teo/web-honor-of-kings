@@ -193,6 +193,27 @@ async function main(){
     await p.waitForFunction(()=>game.input.attack&&!game.input.order)
     await p.mouse.up()
     await p.waitForFunction(()=>!game.input.attack)
+    // The first tap after mouse input must cast once even if the mobile
+    // layout moves the button away before the finger lifts.
+    await p.evaluate(()=>{
+      game.player.cd[0]=0
+      window.castAttempts=[]
+      const cast=game.cast
+      game.cast=function(u,i,...rest){
+        if(u===game.player)castAttempts.push(i)
+        return cast.call(this,u,i,...rest)
+      }
+    })
+    const dockSkill=await p.locator('#dock .spell.s0').boundingBox()
+    const x=dockSkill.x+dockSkill.width/2,y=dockSkill.y+dockSkill.height/2
+    if(hybrid)await p.touchscreen.tap(x,y)
+    else{
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1}]})
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+    }
+    await p.waitForSelector('#stick:visible')
+    await p.waitForFunction(()=>game.player.cd[0]>game.time&&!game.input.preview)
+    assert.deepEqual(await p.evaluate(()=>castAttempts),[0])
     assert.deepEqual(errors,[])
     console.log('Desktop draft, targeting, walking, cancellation, casting and responsive action bar OK')
   }finally{await browser.close()}
