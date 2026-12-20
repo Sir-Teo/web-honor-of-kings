@@ -48,6 +48,35 @@ def export_target_rings():
         sources[file]['match']='visual'
 
 
+def indicator_material(material, texture):
+    """Verify both the GLES expression and the serialized RGB blend factors."""
+    from export import hero_program
+    shader, code = hero_program('range-indicator/shader', '3fe33e470d7dea20')
+    raw = source('range-indicator/shader', '3fe33e470d7dea20')
+    # SerializedShaderRTBlendState for target 0, One / OneMinusSrcAlpha.
+    assert unpack_from('<f', raw, 2320)[0] == 1 and unpack_from('<f', raw, 2340)[0] == 10
+    for statement in (b'_TintColor * vec4(_TintColorMul)', b'vs_COLOR0 = u_xlat16_0 * in_COLOR0',
+                      b'SV_Target0.xyz = u_xlat16_0.www * u_xlat16_0.xyz',
+                      b'_Blend * (-u_xlat16_0.w) + u_xlat16_0.w',
+                      b'SV_Target0.w = u_xlat16_2 * _FadeFactor'):
+        assert statement in code
+    m = material.read()
+    assert m.m_Shader.path_id == shader
+    props = m.m_SavedProperties
+    assert dict(props.m_TexEnvs)['_MainTex'].m_Texture.path_id == texture.path_id
+    t = texture.read()
+    sampler = t.m_TextureSettings
+    assert t.m_MipCount == 1 and sampler.m_FilterMode == 1
+    assert sampler.m_WrapU == sampler.m_WrapV == 0
+    values = dict(props.m_Floats)
+    assert values['_FadeFactor'] == 1 and values['_IsCullPart'] == values['_CullOff'] == 0
+    tint = dict(props.m_Colors)['_TintColor']
+    gain = values['_TintColorMul']
+    assert (tint.r, tint.g, tint.b) in ((.5, .5, .5), (1, 0, 0))
+    return dict(tint=[v*gain for v in (tint.r,tint.g,tint.b)], alpha=tint.a*gain,
+                blend=values['_Blend'])
+
+
 def export_attack_range():
     """Read each Auto_attack emitter and compare the two mobile prefabs."""
     from export import UnityPy
@@ -80,10 +109,7 @@ def export_attack_range():
             image = read_object('Texture2D', tex)
             renderer = renderers[owner].get_raw_data()
             assert all(pack('<q', o.path_id) in renderer for o in (geometry, material))
-            props = material.read().m_SavedProperties
-            assert dict(props.m_TexEnvs)['_MainTex'].m_Texture.path_id == image.path_id
-            tint = dict(props.m_Colors)['_TintColor']
-            assert tint.r == tint.g == tint.b == .5
+            mix = indicator_material(material, image)
             p = systems[owner].read()
             init = p.InitialModule
             assert init.maxNumParticles == 1 and init.startSpeed.scalar == 0
@@ -91,8 +117,9 @@ def export_attack_range():
             assert init.startLifetime.scalar >= 10000 and init.startRotation.scalar == 0
             color = init.startColor.maxColor
             part, _ = effect_geometry(geometry.read())
+            assert color.a == 1
             layer = dict(mesh=part, size=init.startSize.scalar,
-                         color=[color.r, color.g, color.b], alpha=color.a*tint.a)
+                         color=[color.r, color.g, color.b], material=mix)
             if level == 4:
                 assert layer == result[name]
                 continue

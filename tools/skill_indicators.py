@@ -4,6 +4,7 @@ from struct import pack, unpack_from
 from effect_mesh import effect_geometry
 from export import Image, UnityPy, json, out, source, sources, texture2ddecoder
 from level_up import gradient_keys, particle_layer
+from target_rings import indicator_material
 
 
 def export_skill_indicators():
@@ -19,12 +20,6 @@ def export_skill_indicators():
     error = obj('Texture2D', '8dfb5156bfc5de44')
     assert filled.read().m_Name == 'xuanzeyuanhuan_van_01m'
     assert ring.read().m_Name == 'xuanzeyuanhuan_van_01'
-
-    def material(m, tex):
-        props = m.read().m_SavedProperties
-        assert dict(props.m_TexEnvs)['_MainTex'].m_Texture.path_id == tex.path_id
-        color = dict(props.m_Colors)['_TintColor']
-        return [color.r, color.g, color.b, color.a]
 
     def prefab(name, key, geometry, mat):
         data = source('skill-indicator/' + name, key)
@@ -75,7 +70,8 @@ def export_skill_indicators():
     warning, = prefab('Auto_01Ared_LOD3', 'a48eb826f68c2a08', ring, red).values()
     layers['error'] = steady(warning)
     geometry, _ = effect_geometry(filled.read(), vertex_alpha=True)
-    result = dict(mesh=geometry, layers=layers, blue=material(blue, texture), red=material(red, error))
+    result = dict(mesh=geometry, layers=layers, blue=indicator_material(blue, texture),
+                  red=indicator_material(red, error))
     (out/'skill-indicators.json').write_text(json.dumps(result, separators=(',', ':'))+'\n')
 
     # This strip's alpha matches every pixel of the attack-range blue strip.

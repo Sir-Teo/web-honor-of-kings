@@ -6,8 +6,30 @@ import {heroes} from '../web/heroes.js'
 import {shape,burst} from '../web/aim.js'
 import {skillRing,pulseFrame,personalRadius} from '../web/skill-indicators.js'
 import {dashGuide} from '../web/dash.js'
+import {paintLayer} from '../web/range-layer.js'
 
-const {mesh,layers}=JSON.parse(readFileSync(new URL('../web/assets/skill-indicators.json',import.meta.url)))
+const {mesh,layers,red,blue}=JSON.parse(readFileSync(new URL('../web/assets/skill-indicators.json',import.meta.url)))
+const {full,front}=JSON.parse(readFileSync(new URL('../web/assets/attack-range.json',import.meta.url)))
+
+test('Canvas matches each APK pass for source light and destination coverage',()=>{
+  for(const [mix,gain,cover] of [[blue,.7,.35],[red,1.4,0],[full.material,.766,.4596],[front.material,1,.52]]){
+    for(const opacity of [1,.65,.1,0]){
+      let light=0,occlusion=0
+      const ctx={drawImage(){
+        assert.ok(this.globalAlpha>0&&this.globalAlpha<=1)
+        if(this.globalCompositeOperation==='source-over'){
+          assert.equal(light,0)
+          occlusion=this.globalAlpha
+        }else assert.equal(this.globalCompositeOperation,'lighter')
+        light+=this.globalAlpha
+      }}
+      paintLayer(ctx,{mix},12,opacity)
+      assert.ok(Math.abs(light-gain*opacity)<1e-6)
+      assert.ok(Math.abs(occlusion-cover*opacity)<1e-6)
+    }
+  }
+})
+
 function hold(id,slot,common='flash'){
   const hero=heroes.find(h=>h.id===id)
   const g=new Match(hero,{},null,heroes,null,'Standard',null,heroes[0])

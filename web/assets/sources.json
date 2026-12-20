@@ -12764,6 +12764,10 @@
     "key": "8611d3f6d46136f4",
     "sha256": "8a7f33202d7537ac3dc6506a19a0f28a855238ee641f379edf716ec3b2d81bb6"
   },
+  "range-indicator/shader": {
+    "key": "3fe33e470d7dea20",
+    "sha256": "7cb5c09e02ccf5032b954ca267d95d525278fed84af26a615ee5bfa05e4c1e53"
+  },
   "attack-range-full.png": {
     "key": "2ac2eb6778343896",
     "sha256": "8de2801b54e561bcb43a1f5720304c5bc9d77c10dc025c4c03fdda989fa5e21c",
@@ -12787,6 +12791,10 @@
     "sha256": "e603a40cccc7e71ff19a096022c75e5fd1ed8dd913f02d8c29073feddc17541c",
     "match": "visual",
     "texture": "xuanzeyuanhuan_van_01_01"
+  },
+  "attack-range/LOD4": {
+    "key": "94179c134611ea1a",
+    "sha256": "2bf3ecbcd344c857438ac3918f67929384a4679a529ffaf62eb7e33cee47a488"
   },
   "skill-indicator/87954a4ab54b925e": {
     "key": "87954a4ab54b925e",
@@ -12841,10 +12849,6 @@
     "sha256": "61447875378e25ab45bba557c4870a5abe9aeb5fe955bf0ab7e2daff18bf30ab",
     "match": "visual",
     "texture": "xuanzeyuanhuan_bo_03bred"
-  },
-  "attack-range/LOD4": {
-    "key": "94179c134611ea1a",
-    "sha256": "2bf3ecbcd344c857438ac3918f67929384a4679a529ffaf62eb7e33cee47a488"
   },
   "defense-charge-blue.png": {
     "key": "784f6d5e6a27a84f",

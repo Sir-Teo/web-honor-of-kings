@@ -1,5 +1,5 @@
 import {shape,burst} from './aim.js'
-import {bake,rangeLayer} from './range-layer.js'
+import {bake,rangeLayer,paintLayer} from './range-layer.js'
 import {particleFrame} from './particle-frame.js'
 
 // This is a personal activation cue. Its size carries no combat distance.
@@ -35,7 +35,8 @@ export async function skillIndicators(scene,tex,assets){
   for(const kind of ['range','filled','error','pulse']){
     const fill=kind==='filled'||kind==='pulse'
     const color=kind==='pulse'?[1,1,1]:layers[kind].color
-    art[kind]=rangeLayer(scene,'Skill indicator '+kind,fill?mesh:attack.full.mesh,kind==='error'?red:blue,color)
+    const error=kind==='error'
+    art[kind]=rangeLayer(scene,'Skill indicator '+kind,fill?mesh:attack.full.mesh,error?red:blue,color,error?data.red:data.blue)
   }
   if(!scene)await bake(Object.values(art),192)
   let previous
@@ -48,7 +49,7 @@ export async function skillIndicators(scene,tex,assets){
     if(!pose)return
     const {kind,radius}=pose,layer=layers[kind]
     const size=radius*layer.size/10
-    const alpha=(kind==='error'?data.red:data.blue)[3]
+    const alpha=art[kind].mix.alpha
     const pulse=pulseFrame(pose,layers.pulse,reduced)
     if(scene){
       function place(m,diameter,opacity){
@@ -69,19 +70,14 @@ export async function skillIndicators(scene,tex,assets){
       ctx.save()
       ctx.translate(...screen(point,.1))
       ctx.scale(s,s*aspect)
-      ctx.globalCompositeOperation='lighter'
-      function paint(name,diameter,opacity){
-        ctx.globalAlpha=alpha*opacity
-        ctx.drawImage(art[name].image,-diameter/2,-diameter/2,diameter,diameter)
-      }
-      paint(kind,size,layer.alpha)
+      paintLayer(ctx,art[kind],size,layer.alpha)
       if(pulse){
         // Interpolate the two endpoint tints without re-rasterizing 176
         // triangles or reading the canvas back on every animation frame.
         const mix=pose.age%layers.pulse.life/layers.pulse.life
         const diameter=pulse.width*radius/10
-        paint('filled',diameter,pulse.alpha*(1-mix))
-        paint('pulse',diameter,pulse.alpha*mix)
+        paintLayer(ctx,art.filled,diameter,pulse.alpha*(1-mix))
+        paintLayer(ctx,art.pulse,diameter,pulse.alpha*mix)
       }
       ctx.restore()
     }

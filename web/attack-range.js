@@ -1,4 +1,4 @@
-import {bake,rangeLayer} from './range-layer.js'
+import {bake,rangeLayer,paintLayer} from './range-layer.js'
 
 // The forward half points along local +Y in the APK mesh. Rotate it on
 // the ground before the camera foreshortens the circle.
@@ -15,7 +15,7 @@ export async function attackIndicator(scene,tex,assets){
   const layers=[full,front].map((map,i)=>{
     const name=i?'front':'full'
     const data=art[name]
-    const layer=rangeLayer(scene,'Attack range '+name,data.mesh,map,data.color,data.alpha)
+    const layer=rangeLayer(scene,'Attack range '+name,data.mesh,map,data.color,data.material)
     // Both prefab emitters have a diameter of 20.2 for a ten-unit reach.
     layer.scale=data.size/10
     return layer
@@ -35,11 +35,7 @@ export async function attackIndicator(scene,tex,assets){
       ctx.translate(...screen(point,.05))
       ctx.scale(s,s*aspect)
       ctx.rotate(pose.angle)
-      ctx.globalCompositeOperation='lighter'
-      for(const {image,scale} of layers){
-        const size=pose.radius*scale
-        ctx.drawImage(image,-size/2,-size/2,size,size)
-      }
+      for(const layer of layers)paintLayer(ctx,layer,pose.radius*layer.scale)
       ctx.restore()
     }
   }

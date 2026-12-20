@@ -9,6 +9,7 @@ async function run(){
       const p=await browser.newPage({viewport:{width,height},hasTouch:touch,reducedMotion:'no-preference'})
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
+      p.on('console',m=>{if(m.type()==='error'&&/shader/i.test(m.text()))errors.push(m.text())})
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
       p.setDefaultTimeout(12000)
       await p.addInitScript(canvas=>{
@@ -25,8 +26,11 @@ async function run(){
         }
         proto.drawImage=function(img,...args){
           if(this.canvas.id==='overlay'&&img instanceof HTMLCanvasElement&&
-             img.width===384&&img.height===384&&this.globalCompositeOperation==='lighter')
-            layers.push({size:args[2],alpha:this.globalAlpha,image:img})
+             img.width===384&&img.height===384&&this.globalCompositeOperation==='lighter'){
+            const last=layers.at(-1)
+            if(last?.image===img&&last.size===args[2])last.alpha+=this.globalAlpha
+            else layers.push({size:args[2],alpha:this.globalAlpha,image:img})
+          }
           return draw.call(this,img,...args)
         }
       },canvas)
@@ -82,6 +86,7 @@ async function run(){
       await p.waitForFunction(()=>{
         if(!game.input.castError||poses().length!==1)return false
         if(window.world?.isScene)return poses()[0].name==='Skill indicator error'
+        if(Math.abs(poses()[0].alpha-1.4)>.001)return false
         const img=poses()[0].image,pixels=img.getContext('2d').getImageData(0,0,img.width,img.height).data
         for(let i=0;i<pixels.length;i+=4)if(pixels[i+3]>128)return pixels[i]>pixels[i+2]
         return false
