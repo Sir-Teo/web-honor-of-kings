@@ -63,7 +63,7 @@ export function canvasStage(quality,shadows=false){
           world.premultiply(mesh.matrixWorld)
         }
         project(mesh,null,points,frame,(clip||casts)&&heights,mesh.isInstancedMesh?world:mesh.matrixWorld)
-        if(casts)floor.cast(mesh.geometry,points,heights)
+        if(casts)floor.cast(mesh,points,heights)
         raster(mesh,points,frame,depth,frame.width,clip&&heights)
       }
     }

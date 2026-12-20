@@ -124,6 +124,25 @@ function mineral(base,s,amount,x,y,channel){
   return amount===1?color:Math.sqrt((1-amount)*base*base+amount*color*color)
 }
 
+function armorValue(plates,x,y,progress){
+  return repeat128(plates,x,y,1)*(.9/255)+.05+progress*1.33
+}
+
+// Kaizer's custom depth material discards hidden plates at the same UV
+// as the color pass, even when the shadow falls far from the body.
+export function shadowCutout(mesh){
+  const armor=mesh.dissolve,progress=armor?.armorProgress.value
+  if(!armor||progress>=1)return null
+  const uv=mesh.geometry.attributes.uv.array
+  const plates=diffuse(armor.armorMask.value.image).rgba,offset=armor.armorOffset.value
+  return (i,j,k,u,v)=>{
+    const r=1-u-v
+    const x=r*uv[2*i]+u*uv[2*j]+v*uv[2*k]
+    const y=r*uv[2*i+1]+u*uv[2*j+1]+v*uv[2*k+1]
+    return armorValue(plates,(x+offset.x)*128-.5,(1-y-offset.y)*128-.5,progress)>=1
+  }
+}
+
 // Orthographic projection keeps UVs and depth linear across each triangle.
 // Both sides are visible, as on the WebGL battle materials.
 export function raster(mesh,points,frame,depth,stride,heights){
@@ -210,7 +229,7 @@ export function raster(mesh,points,frame,depth,stride,heights){
           // Match the shader before writing depth. The base body must
           // remain visible through gaps opened by the scrolling mask.
           const sx=(maskX+offset.x)*128-.5,sy=(maskY-offset.y)*128-.5
-          const value=repeat128(plates,sx,sy,1)*(.9/255)+.05+progress*1.33
+          const value=armorValue(plates,sx,sy,progress)
           if(value<1)continue
           const glow=255*255*(value<1+armor.armorWidth.value?1:
             (1-repeat128(plates,sx,sy,2)/255)*(1-progress))

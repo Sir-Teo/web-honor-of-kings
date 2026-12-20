@@ -1,5 +1,6 @@
 import {groundAspect,shadowGrid,shadowTint} from './terrain.js'
 import {sunOffset} from './hero-light.js'
+import {shadowCutout} from './canvas-raster.js'
 
 const {span,density,zero,precision}=shadowGrid
 const edge=span*density,margin=(span-100)/2
@@ -20,7 +21,9 @@ export async function shadowHeights(){
 // Rasterize the highest point blocking each ray from the sun. The map is
 // local to the rig so a held pose can travel, jump or appear in the aiming
 // inset without another skinning pass.
-function cast(depth,width,height,points,geometry,left,top){
+function cast(depth,width,height,points,mesh,left,top){
+  const {geometry}=mesh
+  const cutout=shadowCutout(mesh)
   const {start,count}=geometry.drawRange,indices=geometry.index.array
   const end=Math.min(start+count,indices.length)
   for(let n=start;n+2<end;n+=3){
@@ -39,6 +42,7 @@ function cast(depth,width,height,points,geometry,left,top){
       let v=(x0-x)*dv+(row-y)*(bx-x)/det
       for(let col=x0,i=row*width+x0;col<=x1;col++,i++,u+=du,v+=dv){
         if(u<0||v<0||u+v>1)continue
+        if(cutout&&!cutout(indices[n],indices[n+1],indices[n+2],u,v))continue
         depth[i]=Math.max(depth[i],h+u*dh+v*dk)
       }
     }
@@ -66,7 +70,7 @@ export function poseShadow(frame,parts){
   const size=width*height
   const depth=frame.shadow?.depth.length>=size?frame.shadow.depth:new Float32Array(size)
   depth.fill(-Infinity,0,size)
-  for(const [mesh,points] of parts)if(mesh.castShadow)cast(depth,width,height,points,mesh.geometry,left,top)
+  for(const [mesh,points] of parts)if(mesh.castShadow)cast(depth,width,height,points,mesh,left,top)
   return {depth,width,height,left,top,high}
 }
 

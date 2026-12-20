@@ -129,14 +129,38 @@ async function main(){
         actors.paint(c,models,()=>[128,170],30,1)
         return c.getImageData(0,0,256,256).data.filter((v,i)=>i%4===3&&v).length
       })
+      // Only the plates cast here. A solid hull would leave a shadow
+      // before the first plate appears and after the last one fades.
+      const {battleShadow}=await import('./battle-shadow.js')
+      battle.suit.castShadow=true
+      const field=canvasActors('standard',null,battleShadow(null))
+      const floor=canvasStage('high',true)
+      floor.setSize(192,192)
+      camera.position.set(0,2.4,9)
+      camera.lookAt(0,0,0)
+      scene.add(cpu)
+      const ground=ages.map(age=>{
+        setArmor(battle,true,age)
+        c.fillStyle='white'
+        c.fillRect(0,0,256,256)
+        field.shade(c,models,p=>[128+p.x*30,128+p.y*30*.76],30,1,256,256)
+        return c.getImageData(0,0,256,256).data.filter((v,i)=>i%4===1&&v<220).length
+      })
+      const podium=ages.map(age=>{
+        setArmor(cpu,true,age)
+        floor.render(scene,camera)
+        const pixels=floor.domElement.getContext('2d').getImageData(0,0,384,384).data
+        return pixels.filter((v,i)=>i%4===3&&v>0&&v<200).length
+      })
+      floor.dispose()
       renderer.dispose()
-      return {skins,samples,plates,depth,software,cached}
+      return {skins,samples,plates,depth,software,cached,ground,podium}
     })
     assert.deepEqual(errors,[])
     assert.equal(result.skins,20)
     assert.ok(result.samples.every(v=>v>50),JSON.stringify(result))
     assert.ok(result.samples[0]>result.samples[2])
-    for(const [empty,start,full,end,expired,held] of [result.plates,result.depth,result.software,result.cached]){
+    for(const [empty,start,full,end,expired,held] of [result.plates,result.depth,result.software,result.cached,result.ground,result.podium]){
       assert.equal(empty,0)
       assert.equal(expired,0)
       assert.equal(full,held)

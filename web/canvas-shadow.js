@@ -1,4 +1,5 @@
 import {sunOffset,stageShadow} from './hero-light.js'
+import {shadowCutout} from './canvas-raster.js'
 
 // The preview floor is flat and the camera is orthographic. Move the
 // projected vertices along the sun ray to y=0, reusing the skinned pose.
@@ -15,7 +16,9 @@ export function canvasShadow(){
     dx=-(sx*m[0]+m[4]+sz*m[8])*w*.5
     dy=(sx*m[1]+m[5]+sz*m[9])*h*.5
   }
-  function cast(geometry,points,heights){
+  function cast(mesh,points,heights){
+    const {geometry}=mesh
+    const cutout=shadowCutout(mesh)
     const count=points.length/3
     if(!projected||projected.length<count*2)projected=new Float32Array(count*2)
     for(let i=0;i<count;i++){
@@ -43,7 +46,14 @@ export function canvasShadow(){
         const q=mid<by?ax+(mid-ay)*(bx-ax)/(by-ay):bx+(mid-by)*(cx-bx)/(cy-by)
         const x0=Math.max(0,Math.ceil(Math.min(p,q)-.5)),x1=Math.min(w,Math.ceil(Math.max(p,q)-.5))
         if(x0>=x1)continue
-        mask.fill(1,y*w+x0,y*w+x1)
+        if(cutout){
+          const det=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax)
+          for(let x=x0;x<x1;x++){
+            const u=((x+.5-ax)*(cy-ay)-(mid-ay)*(cx-ax))/det
+            const v=((mid-ay)*(bx-ax)-(x+.5-ax)*(by-ay))/det
+            if(cutout(a/2,b/2,c/2,u,v))mask[y*w+x]=1
+          }
+        }else mask.fill(1,y*w+x0,y*w+x1)
         left=Math.min(left,x0);right=Math.max(right,x1-1)
         top=Math.min(top,y);bottom=Math.max(bottom,y)
       }
