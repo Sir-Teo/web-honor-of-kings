@@ -1,3 +1,4 @@
+import {floor,move} from './replay-motion.js'
 import {Match} from './game.js'
 import {waveTypes} from './waves.js'
 import {spellPlayback} from './spell-recording.js'
@@ -9,35 +10,6 @@ function troop(a){
   return {kind:'minion',team:a.team,lane:a.lane,skin:a.skin,face:{},hp:0,
     range:2,vanguard,tempest:a.skin==='tempest',shadowVanguard:a.shadow,
     siege:vanguard||/^(ballista|cannon|siege)/.test(a.skin),super:/^(super|siege)/.test(a.skin)}
-}
-
-// Last key at or before the playhead, including after backwards seeks.
-function floor(keys,time,stride=1){
-  let lo=-1,hi=keys.length/stride
-  while(lo+1<hi){
-    const mid=(lo+hi)>>1
-    if(keys[mid*stride]<=time)lo=mid
-    else hi=mid
-  }
-  return lo*stride
-}
-
-function move(u,{times,points},time){
-  const i=floor(times,time),p=i*4,q=p+4
-  const x=points[p],y=points[p+1]
-  const span=times[i+1]-times[i]
-  let f=0
-  if(span>0&&u.hp){
-    const distance=Math.hypot(points[q]-x,points[q+1]-y)/256
-    // Blink, portal and respawn are instantaneous.
-    if(distance<=Math.min(3.5,span*23))f=(time-times[i])/span
-  }
-  const lerp=j=>f?points[p+j]+(points[q+j]-points[p+j])*f:points[p+j]
-  u.x=lerp(0)/256;u.y=lerp(1)/256
-  const yaw=(points[p+2]<<16>>16)*Math.PI/32767
-  u.face.x=Math.sin(yaw);u.face.y=Math.cos(yaw)
-  u.runYaw=u.moving?yaw:undefined
-  u.runDistance=lerp(3)/128
 }
 
 // Playback owns its own units and never ticks bots, accepts commands or
@@ -86,11 +58,24 @@ export function fieldPlayback(report,track,settings={}){
     game.fx=[]
     for(let i=floor(eventTimes,t);i>=0&&events[i].at>=t-eventSpan;i--){
       const e=events[i]
-      if(e.until>t)game.fx.push(e.kind==='meteor'?{...e,target:units[e.targetId].u}:e)
+      if(e.until<=t)continue
+      const f={...e}
+      if(e.targetId!=null)f.target=units[e.targetId].u
+      if(e.kind==='healing')f.until=e.channelUntil
+      if(e.casterId!=null){
+        f.caster=units[e.casterId].u
+        f.impacts=e.impacts.map(({id,x,y})=>({unit:units[id].u,x,y}))
+      }
+      if(e.ownerId!=null)f.owner=units[e.ownerId].u
+      if(e.dasherId!=null){
+        f.dasher=units[e.dasherId].u
+        if(e.follows)f.end={x:f.dasher.x,y:f.dasher.y}
+      }
+      game.fx.push(f)
     }
     game.fx.reverse()
-    seekSpells(t)
     game.shots=[]
+    seekSpells(t)
     for(let i=floor(shotTimes,t);i>=0&&shots[i].at>=t-shotSpan;i--){
       const path=shots[i]
       if(t>=path.until)continue

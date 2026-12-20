@@ -1,5 +1,6 @@
 import {fieldRecorder} from './field-recording.js'
 import {soundRecorder} from './sound-recording.js'
+import {floor,move} from './replay-motion.js'
 
 // A recording is separate from the simulation and cannot reveal fogged units
 // to the live minimap. One packed frame per six ticks, plus event boundaries.
@@ -86,7 +87,31 @@ export function matchesReport(track,g){
     })
 }
 
-export function frameAt({times,offsets,data,sites},time){
+// Reuse the combat samples during a dash and in the two map intervals
+// containing its start and landing. A short out-and-back may otherwise
+// disappear entirely between map frames. Older map tracks stand alone.
+const heroTracks=new WeakMap()
+function skillMarkers(field){
+  if(field?.version!==1||!Array.isArray(field.actors))return
+  if(!heroTracks.has(field)){
+    const actors=field.actors.filter(a=>a?.kind==='hero')
+    heroTracks.set(field,actors.length===10?actors:null)
+  }
+  return heroTracks.get(field)
+}
+
+function moveMarker(actor,hero,time,from,to){
+  const travel=actor?.changes?.replayTravel
+  if(!travel&&!actor?.blinks)return
+  if(!(actor.times?.[0]<=time)||actor.points?.length!==actor.times.length*4)return
+  const start=travel&&floor(travel,from,2)
+  const dash=travel&&(travel[start+1]||travel[start+2]<=to)
+  if(dash||actor.blinks?.some(t=>t>from&&t<=to)){
+    move(hero,actor,time,!!(travel&&travel[floor(travel,time,2)+1]))
+  }
+}
+
+export function frameAt({times,offsets,data,sites,field},time){
   let lo=0,hi=times.length
   while(lo+1<hi){
     const mid=(lo+hi)>>1
@@ -95,7 +120,7 @@ export function frameAt({times,offsets,data,sites},time){
   }
   let p=offsets[lo]
   const word=i=>data[i]+256*data[i+1]
-  const score=[word(p),word(p+2)],heroes=[],markers=[]
+  const score=[word(p),word(p+2)],heroes=[],markers=[],actors=skillMarkers(field)
   p+=4
   const span=times[hi]-times[lo],fraction=span>0?Math.max(0,(time-times[lo])/span):0
   for(let i=0;i<10;i++,p+=6){
@@ -109,7 +134,9 @@ export function frameAt({times,offsets,data,sites},time){
         y+=dy*fraction
       }
     }
-    heroes.push({x,y,hp,level:data[p+5]&127,recall:!!(data[p+5]&128)})
+    const hero={x,y,hp,level:data[p+5]&127,recall:!!(data[p+5]&128)}
+    if(actors&&hp&&data[q+4])moveMarker(actors[i],hero,time,times[lo],times[hi])
+    heroes.push(hero)
   }
   const defenses=sites.map(site=>({...site,hp:data[p++]}))
   for(;p<offsets[hi];p+=3){

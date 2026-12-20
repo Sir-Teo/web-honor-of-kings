@@ -52,6 +52,7 @@ function beginCharge(g,u,to,end,shot){
   if(dist(u,to)<.001)return
   const wave=g.effect('line',u,u,gold,end-g.time+.12,.7)
   wave.arthur='rush'
+  wave.dasher=u
   u.chargeDash={to,end,shot,wave,samples:chargeMotion[u.action]}
 }
 

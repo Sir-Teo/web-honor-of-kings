@@ -1,0 +1,212 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {beginRecording,captureFrame,finishRecording,frameAt} from '../web/map-recording.js'
+import {fieldPlayback} from '../web/field-playback.js'
+import {pulseVisible} from '../web/healing-effects.js'
+
+function recording(id,t=30){
+  const g=new Match(heroes.find(h=>h.id===id))
+  g.wave=Infinity
+  g.defend=g.bot=()=>{}
+  Object.assign(g.player,{x:49,y:48,ranks:[1,1,1],level:4})
+  Object.assign(g.heroes[5],{x:52,y:48,hp:1e5,max:1e5})
+  g.time=t
+  beginRecording(g)
+  return g
+}
+function advance(g){
+  g.tick(1/30)
+  captureFrame(g)
+}
+function near(a,b){assert.ok(Math.abs(a-b)<.002,`${a} != ${b}`)}
+const aim={x:1,y:0,distance:7}
+const casts=[
+  [105,0,'replayTravel'],[105,1,'magma'],[105,2,'tremor'],
+  [114,1,'claw'],[114,2,'mechSpin'],[117,0,'hammerDash'],[117,1,'quake'],[117,2,'hurricane'],
+  [123,0,'halberdSlash'],[123,2,'halberd'],[129,2,'dianMotion'],[153,0,'double'],[153,2,'strike'],
+  [166,1,'whirlUntil'],[166,2,'excalibur'],[167,1,'leap'],[167,2,'monkeyCast'],
+  [174,0,'oak'],[174,2,'vault'],[193,2,'summoning'],[537,0,'lightningDash'],[537,2,'rising'],
+  [538,1,'replayTravel'],[538,2,'star'],[167,'recall','nimbus'],
+  [166,'charge','chargeDash'],[167,'empowered','replayTravel'],[193,'empowered','tempestDash'],
+  [114,'slam','mechJump']
+]
+function state(g){
+  const u=g.player
+  return {
+    action:u.action,yaw:u.castMotion?.yaw,monkey:u.monkeyCast,
+    double:u.double?.start,copy:u.double?.v?.x,leap:u.leap?.start,
+    thunder:u.thunderCast?.origin?.x,slash:u.halberdSlash?.dir.x,arena:u.arena?.center.x,
+    star:u.star?.dir?.x,spin:u.hurricane?.face.x,vault:u.vault?.impact?.x,
+    landing:u.landedAt??null,jumps:u.nimbus?.jumps,charge:u.chargeDash?.wave.start,
+    sweeps:g.shots.filter(s=>s.sweep&&!s.done).map(s=>[s.sweep.kind,s.sweep.yaw,s.meleeAt]),
+    trails:g.fx.filter(f=>f.sweep||f.dasher||f.kind==='spear')
+      .map(f=>[f.kind,f.style,f.start,f.sweep?.index,f.dasher===u,f.owner===u])
+  }
+}
+
+for(const [id,slot,key] of casts)test(`seek ${id} ${slot} in reverse with ${key}`,()=>{
+  const g=recording(id),u=g.player,samples=[]
+  advance(g)
+  if(slot==='recall'){
+    g.toggleRecall(u)
+    g.toggleRecall(u)
+  }else if(typeof slot==='string'){
+    u[slot]=40
+    g.attack(u,g.heroes[5])
+  }else assert.ok(g.cast(u,slot,aim))
+  for(let i=0;i<100;i++){
+    advance(g)
+    samples.push({t:g.time,state:structuredClone(state(g)),x:u.x,y:u.y,
+      ends:g.fx.filter(f=>f.dasher).map(f=>({...f.end}))})
+  }
+  const track=structuredClone(finishRecording(g))
+  assert.ok(track.field.actors.find(a=>a.kind==='hero').changes[key]?.some((v,i)=>i%2&&v))
+  const {game,seek}=fieldPlayback(g,track.field)
+  for(const {t,state:expected,x,y,ends} of samples.reverse()){
+    seek(t,5)
+    assert.deepEqual(state(game),expected,`time ${t}`)
+    near(game.player.x,x)
+    near(game.player.y,y)
+    game.fx.filter(f=>f.dasher).forEach((f,i)=>{
+      near(f.end.x,ends[i].x)
+      near(f.end.y,ends[i].y)
+    })
+  }
+  seek(30,0)
+  assert.ok(!game.player[key])
+  assert.equal(game.fx.length,0)
+})
+
+test('late game Starburn stays smooth in both views, including the detached spear trail',()=>{
+  const g=recording(538,2410),u=g.player,samples=[]
+  assert.ok(g.cast(u,2,aim))
+  for(let i=0;i<36;i++){
+    advance(g)
+    samples.push({t:g.time,x:u.x})
+  }
+  const track=finishRecording(g),{game,seek}=fieldPlayback(g,track.field)
+  for(let i=0;i<samples.length-1;i++){
+    const a=samples[i],b=samples[i+1],t=(a.t+b.t)/2
+    const x=(a.x+b.x)/2
+    seek(t,0)
+    near(game.player.x,x)
+    assert.ok(Math.abs(frameAt(track,t).heroes[0].x-x)<.006)
+    const trail=game.fx.find(f=>f.follows)
+    if(trail)near(trail.end.x,x)
+  }
+  assert.ok(samples.some(s=>s.x>57))
+  assert.equal(game.player.x,49)
+  assert.equal(track.field.events.filter(e=>e.follows).length,2)
+})
+
+test('Kaizer can seek both blades across launch, rebound and catch',()=>{
+  for(const armored of [false,true]){
+    const g=recording(193),samples=[]
+    if(armored)g.player.armorUntil=36
+    Object.assign(g.heroes[6],{x:54,y:48})
+    assert.ok(g.cast(g.player,0,aim))
+    for(let i=0;i<30;i++){
+      advance(g)
+      const b=g.player.blade
+      samples.push({time:g.time,x:b?.x,release:b?.release})
+    }
+    const track=finishRecording(g).field
+    assert.ok(track.spells.filter(s=>s.key==='blade').length>=3)
+    const {game,seek}=fieldPlayback(g,track)
+    for(const {time,x,release} of samples.reverse()){
+      seek(time,0)
+      const b=game.player.blade
+      if(x==null)assert.ok(!b)
+      else{
+        near(b.x,x)
+        assert.equal(b.armored,armored)
+        assert.equal(b.release,release)
+      }
+    }
+  }
+})
+
+test('ice warning and storm restore the correct team and impact point per pulse',()=>{
+  const g=recording(152),e=g.heroes[5]
+  assert.ok(g.cast(g.player,1,{...aim,distance:3}))
+  for(let i=0;i<30;i++)advance(g)
+  assert.ok(g.cast(g.player,2,{...aim,distance:3}))
+  advance(g)
+  const contact=g.time
+  e.x=53
+  for(let i=0;i<18;i++)advance(g)
+  const {game,seek}=fieldPlayback(g,structuredClone(finishRecording(g).field))
+  for(const [t,pulse,x] of [[g.time,1,53],[contact,0,52]]){
+    seek(t,0)
+    const f=game.fx.find(f=>f.kind==='winter')
+    assert.equal(f.caster,game.player)
+    assert.equal(f.pulse,pulse)
+    assert.equal(f.impacts.find(p=>p.unit===game.heroes[5]).x,x)
+  }
+  seek(30.1,0)
+  assert.equal(game.fx.find(f=>f.kind==='prison').team,0)
+  assert.ok(!game.fx.some(f=>f.kind==='winter'))
+})
+
+test('rewinding an interrupted heal restores its channel separately from the effect expiry',()=>{
+  const g=recording(166)
+  g.player.recoverUntil=35
+  g.healingPulse(g.player,'recovery',1.6)
+  advance(g)
+  g.player.recoverUntil=0
+  for(let i=0;i<30;i++)advance(g)
+  const {game,seek}=fieldPlayback(g,structuredClone(finishRecording(g).field))
+  seek(31,0)
+  assert.ok(!game.fx.some(f=>f.kind==='healing'))
+  for(const [t,visible] of [[30.3,false],[30.05,true]]){
+    seek(t,0)
+    const f=game.fx.find(f=>f.kind==='healing')
+    assert.equal(f.target,game.player)
+    assert.equal(pulseVisible(f,new Set()),visible)
+  }
+})
+
+test('dash interpolation starts at takeoff even between regular position samples',()=>{
+  for(const [id,slot] of [[538,2],[105,0],[167,1]]){
+    const g=recording(id)
+    advance(g)
+    advance(g)
+    const start=g.time,x=g.player.x
+    assert.ok(g.cast(g.player,slot,aim))
+    advance(g)
+    const landed=g.player.x
+    assert.ok(landed>x)
+    for(let i=0;i<9;i++)advance(g)
+    const track=finishRecording(g),{game,seek}=fieldPlayback(g,track.field)
+    for(const f of [.5,0,-.5,.25,.75]){
+      const t=start+f/30,expected=x+(landed-x)*Math.max(f,0)
+      seek(t,0)
+      near(game.player.x,expected)
+      near(frameAt(track,t).heroes[0].x,expected)
+    }
+  }
+})
+
+test('a Flash that cancels Nimbus never interpolates through the intervening terrain',()=>{
+  const g=recording(167),u=g.player
+  u.common='flash'
+  g.toggleRecall(u)
+  g.toggleRecall(u)
+  for(let i=0;i<10;i++)advance(g)
+  assert.ok(u.nimbus)
+  const from=u.x
+  assert.ok(g.useCommon(u,aim))
+  assert.ok(!u.nimbus)
+  advance(g)
+  const arrival=g.time,to=u.x
+  assert.ok(to>from)
+  for(let i=0;i<10;i++)advance(g)
+  const track=finishRecording(g),{game,seek}=fieldPlayback(g,track.field)
+  for(const [t,x] of [[arrival,to],[arrival-.001,from],[arrival+.01,to]]){
+    seek(t,0)
+    near(game.player.x,x)
+    near(frameAt(track,t).heroes[0].x,x)
+  }
+})

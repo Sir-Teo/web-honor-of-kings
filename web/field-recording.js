@@ -1,6 +1,7 @@
 import {lastImpact} from './hurt.js'
 import {recentLosses} from './health-loss.js'
 import {spellRecorder} from './spell-recording.js'
+import {skillTravel,watchSkills} from './skill-recording.js'
 
 // Record only the parts of a unit that the battlefield can display. Never
 // retain a live hero, a queued callback, an input device or a target graph.
@@ -11,14 +12,17 @@ const heroKeys=[...shared,'level','maxMana','shieldUntil','veil','silence','fear
   'recallAt','armorUntil','legacyUntil','moonUntil','rush','hiddenUntil','traceUntil','beam','beamStart',
   'beamEnd','chargingAt','dianStart','ramHits','yingMoving','yingAim','recoverUntil','charge','empowered',
   'halberdStart','spinEnd','valiantUntil','slam','lastFight','songEnd','tuneEnd','tunePulse','wardEnd',
-  'meteorUntil','wingFinish']
+  'meteorUntil','wingFinish','wingSpeed','monkeyCast','landedAt','returnedAt','shroud','whirlUntil',
+  'winds','summoning','spirit','fullSpiritAt','heavyAt','overcharge','fury','rising','soulUntil',
+  'invulnerable','dewUntil','sharedDewUntil','healPulse','levelAt','fade','burning','burningUntil']
 const neutralKeys=[...shared,'next','dark','departedAt','spellAt']
 const troopKeys=[...shared,'next','speed']
 const structureKeys=['max','shield','shieldAt','shieldLostAt','destroyedAt','plates','attackAt','life',
   'stun','next','focusAt','chain']
 const effects=new Set(['number','gold','contact','melee','defenseImpact','ring','line','arrow',
   'sector','seal','bolt','hammer','frost','flash','level','heartHit','soulFade','bowHit','yuHit','earworm',
-  'strafeLane','featherRelease','formation','thunder','fist','strike','whirlwind','meteor'])
+  'strafeLane','featherRelease','formation','thunder','fist','strike','whirlwind','meteor',
+  'spear','vault','bladeSweep','prison','winter','healing','smite'])
 const properties=kind=>kind==='hero'?heroKeys:kind==='minion'?troopKeys:
   kind==='tower'||kind==='base'?structureKeys:neutralKeys
 
@@ -64,7 +68,32 @@ function motion(record,u,t){
   p.push(x,y,turn,stride)
 }
 
+function watchTravel(record,u,t,cache){
+  const travel=skillTravel(u)
+  const before=cache.before??={face:{}}
+  const previous=before.t<t&&before.alive&&before.life===u.life
+  const flash=previous&&u.common==='flash'&&u.commonReady>t&&u.commonReady>before.ready
+  // A cast can already have covered ground by its first capture. Keep the
+  // preceding tick so a dash never borrows time from earlier walking.
+  if(previous&&(travel&&!cache.travel||flash)){
+    if(record.times.at(-1)<before.t)motion(record,before,before.t)
+    if(flash){
+      record.blinks??=[]
+      record.blinks.push(t)
+    }
+  }
+  const sample=travel||cache.travel||flash
+  if(travel!==!!cache.travel)channel(record,'replayTravel',travel,travel&&previous?before.t:t)
+  cache.travel=travel
+  before.t=t;before.life=u.life;before.alive=!!u.hp;before.ready=u.commonReady||0
+  before.x=u.x;before.y=u.y;before.runDistance=u.runDistance
+  before.face.x=u.face.x;before.face.y=u.face.y
+  before.moving=u.moving;before.runYaw=u.runYaw
+  return sample
+}
+
 function watchUnit(record,u,t,due,cache){
+  if(u.hero&&watchTravel(record,u,t,cache))due=true
   const changed=cache.alive!==!!u.hp||cache.moving!==u.moving||cache.life!==u.life||
     cache.action!==u.action||cache.attackAt!==u.attackAt||cache.busy!==u.busy
   if(changed||due){
@@ -107,6 +136,11 @@ function watchUnit(record,u,t,due,cache){
     channel(record,'defeat',u.defeat?{...snapshot(u.defeat),visible:true}:null,t)
   }
   if(u.hero){
+    watchSkills(record,u,t,cache,channel)
+    if(cache.holyMark!==u.holyMark){
+      cache.holyMark=u.holyMark
+      channel(record,'holyMark',u.holyMark?{until:u.holyMark.until}:null,t)
+    }
     if(cache.volley!==u.volley){
       cache.volley=u.volley
       const v=u.volley
@@ -130,13 +164,13 @@ function watchUnit(record,u,t,due,cache){
       channel(record,'yingCast',u.yingCast?snapshot(u.yingCast):null,t)
     }
     const m=u.swingMotion
-    if(cache.swing!==m||cache.step!==m?.step||cache.fired!==m?.fired){
-      cache.swing=m;cache.step=m?.step;cache.fired=m?.fired
+    if(cache.swing!==m||cache.step!==m?.step||cache.fired!==m?.fired||cache.landed!==m?.landed){
+      cache.swing=m;cache.step=m?.step;cache.fired=m?.fired;cache.landed=m?.landed
       channel(record,'swingMotion',m?snapshot(m):null,t)
     }
     const cast=u.castMotion
-    if(cache.cast!==cast||cache.castStep!==cast?.step){
-      cache.cast=cast;cache.castStep=cast?.step
+    if(cache.cast!==cast||cache.castStep!==cast?.step||cache.castYaw!==cast?.yaw){
+      cache.cast=cast;cache.castStep=cast?.step;cache.castYaw=cast?.yaw
       channel(record,'castMotion',cast?{...snapshot(cast),pair:cast.pair?.slice()}:null,t)
     }
   }
@@ -148,7 +182,7 @@ function watchUnit(record,u,t,due,cache){
 }
 
 export function fieldRecorder(){
-  const actors=[],units=new WeakMap(),events=[],seen=new WeakMap(),shots=[],flying=new Map()
+  const actors=[],units=new WeakMap(),events=[],seen=new Map(),shots=[],flying=new Map()
   const spells=spellRecorder(units)
   let next=0
   function capture(g,force){
@@ -187,20 +221,44 @@ export function fieldRecorder(){
     }
     for(const f of g.fx){
       if(!effects.has(f.kind))continue
+      present.add(f)
       const last=seen.get(f)
+      // A moving wave follows its source only until first contact,
+      // interruption or landing. Freeze the detached tail at that point.
+      const u=f.dasher
+      const follows=u&&(u.sweepDash?.wave===f||u.star?.wave===f||u.chargeDash?.wave===f)
       // Xiao Qiao turns the existing warning into a longer vortex on hit.
       if(last&&last.start===f.start&&last.duration===f.duration&&last.active===f.active&&
-        last.text===f.text&&last.end.x===f.end.x&&last.end.y===f.end.y)continue
+        last.pulse===f.pulse&&last.p.x===f.p.x&&last.p.y===f.p.y&&
+        last.text===f.text&&last.follows===follows&&(follows||last.end.x===f.end.x&&last.end.y===f.end.y))continue
       if(last)last.until=t
       const event={...snapshot(f),p:{x:f.p.x,y:f.p.y},end:{x:f.end.x,y:f.end.y},
         at:t,until:f.start+f.duration}
       if(f.strafe)event.strafe=snapshot(f.strafe)
-      if(f.kind==='meteor'){
+      if(f.sweep)event.sweep=snapshot(f.sweep)
+      if(f.shape)event.shape=snapshot(f.shape)
+      if(u){
+        event.dasherId=units.get(u)?.id
+        event.follows=follows
+      }
+      if(f.owner)event.ownerId=units.get(f.owner)?.id
+      if(f.kind==='winter'){
+        event.casterId=units.get(f.caster)?.id
+        if(event.casterId==null)continue
+        event.impacts=(f.impacts||[]).map(({unit,x,y})=>({id:units.get(unit)?.id,x,y}))
+          .filter(p=>p.id!=null)
+      }
+      if(f.kind==='meteor'||f.kind==='healing'){
         event.targetId=units.get(f.target)?.id
         if(event.targetId==null)continue
+        if(f.kind==='healing')event.channelUntil=f.until
       }
       events.push(event)
       seen.set(f,event)
+    }
+    for(const [f,event] of seen)if(!present.has(f)){
+      event.until=Math.min(event.until,t)
+      seen.delete(f)
     }
     // Save released projectiles at combat tick frequency. An attack that
     // was interrupted before its release must never appear in playback.

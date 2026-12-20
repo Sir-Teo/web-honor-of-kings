@@ -5,13 +5,13 @@ const motion={
   sunArrows:[...xy,'travel'],rockets:[...xy,'travel'],airships:xy,
   fireballs:[...xy,'left'],dajiShots:[...xy,'left','age'],oakBolts:[...xy,'distance'],
   daggers:xy,judgments:xy,feathers:[...xy,'left'],timeShots:xy,notes:[...xy,'remaining'],
-  fan:[...xy,'dx','dy','left'],
+  fan:[...xy,'dx','dy','left'],blade:xy,melee:[],
   // Fixed centers or an analytic arc between two fixed endpoints.
   bombs:[],timeFields:[],cinders:[]
 }
-const lists=Object.keys(motion).filter(k=>k!=='fan')
+const lists=Object.keys(motion).filter(k=>!['fan','blade','melee'].includes(k))
 const fields=['x','y','dx','dy','team','color','kind','start','release','at','until','range','width',
-  'reach','slot','lane','i','order','life','launched','ultimate']
+  'reach','slot','lane','i','order','life','launched','ultimate','armored','meleeAt']
 function initial(s){
   const props={}
   for(const k of fields){
@@ -39,6 +39,7 @@ export function spellRecorder(units){
       if(from==null||s.target&&target==null)return
       if(path)path.until=t
       path={key,from,target,at:t,props:initial(s),points:[]}
+      if(key==='melee')path.props.sweep={...s.sweep}
       if(key==='timeFields')path.props.color=s.shot.color
       active.set(s,path)
       paths.push(path)
@@ -59,7 +60,11 @@ export function spellRecorder(units){
     for(const key of lists){
       for(const s of g[key])sample(key,s,g.time,key==='timeFields'?s.shot.u:s.u)
     }
-    for(const u of g.heroes)if(u.fan?.x!=null)sample('fan',u.fan,g.time,u)
+    for(const u of g.heroes){
+      if(u.fan?.x!=null)sample('fan',u.fan,g.time,u)
+      if(u.blade?.x!=null)sample('blade',u.blade,g.time,u)
+    }
+    for(const s of g.shots)if(s.sweep&&!s.done&&s.meleeAt!=null)sample('melee',s,g.time,s.u)
     for(const [s,path] of active)if(path.last!==g.time){
       path.until=g.time
       active.delete(s)
@@ -101,7 +106,7 @@ export function spellPlayback(game,units,paths=[],end,floor){
   const span=paths.reduce((max,p)=>Math.max(max,(p.until??end)-p.at),0)
   return t=>{
     for(const key of lists)game[key].length=0
-    for(const u of game.heroes)u.fan=null
+    for(const u of game.heroes)u.fan=u.blade=null
     const last=floor(times,t)
     let first=last
     while(first>0&&t-times[first-1]<=span)first--
@@ -110,7 +115,8 @@ export function spellPlayback(game,units,paths=[],end,floor){
       if(t>=path.until)continue
       const s=position(path,t,floor),u=units[path.from].u
       if(path.target!=null)s.target=units[path.target].u
-      if(path.key==='fan')u.fan=s
+      if(path.key==='fan'||path.key==='blade')u[path.key]=s
+      else if(path.key==='melee')game.shots.push({...s,u})
       else{
         if(path.key==='timeFields')s.shot={u,color:s.color}
         else s.u=u
