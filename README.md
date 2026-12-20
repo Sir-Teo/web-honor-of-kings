@@ -61,7 +61,10 @@ python3 -m venv .work/env
 .work/env/bin/python tools/catalog.py
 .work/env/bin/python tools/terrain.py
 .work/env/bin/python tools/navigation.py
+node tools/shot-origins.mjs
 ```
+
+The shot exporter samples the APK battle rigs offline for 48 ranged attack clips. Release frames and weapon attachment choices are estimates. The match and hero viewer share the resulting hand and weapon positions, including a separate right-hand track for Consort Yu’s delayed bolt.
 
 After terrain export, run `node tools/bake-terrain.cjs` with Playwright and Chrome installed. It renders the static APK scene at the battle camera angle into two WebP files using local assets and SwiftShader. Run with `--check` to compare bytes on the same Chrome version.
 

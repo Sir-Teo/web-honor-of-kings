@@ -25,7 +25,8 @@ test('Protecting Winds clears slows and guarantees the next extra bolt even on a
   assert.equal(u.action,'Atk4')
   const bolt=g.shots.find(s=>s.dryad),first=g.shots.find(s=>!s.dryad)
   assert.ok(bolt.launch.origin[3]<0&&first.launch.origin[3]>0)
-  const impact=.5*4/47+.05+Math.hypot(4-1.18,.2)/30
+  // Frame 8.7 on the APK right-hand track at a half-second attack duration.
+  const impact=.5*4/47+.05+Math.hypot(4-1.127,.229)/30
   g.tick(impact-.001)
   assert.ok(!e.dryadStacks)
   g.tick(.002)

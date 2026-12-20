@@ -41,7 +41,7 @@ export function dryadAttack(g,u,v){
   u.action='Atk4'
   const damage=boltPower(u)
   const life=v.life
-  g.shots.push(rangedShot({u,v,life,x:u.x,y:u.y,speed:30,damage,secondary:true,dryad:true},.05))
+  g.shots.push(rangedShot({u,v,life,x:u.x,y:u.y,speed:30,damage,secondary:true,dryad:true}))
 }
 export function dryadHit(g,u,v){
   if(!v.hp||v.indomitable>g.time||v.boss)return

@@ -1,3 +1,5 @@
+import {thunderHands} from './assets/shot-origins.js'
+export {thunderHands}
 import {weaponOffset} from './attack-motion.js'
 import {contact,thunderSound} from './impact-audio.js'
 import {basicHit} from './weapons.js'
@@ -17,15 +19,6 @@ export const thunderDamage=(u,i)=>240+48*(u.ranks[i]-1)+.5*(u.magic||0)
 export const thunderShield=u=>360+72*(u.ranks[0]-1)+.055*(u.bonus?.health||0)
 export const enhancedHeal=u=>75+Math.round(75*(u.level-1)/14)+.012*(u.bonus?.health||0)
 export const enhancedDamage=u=>85+Math.round(85*(u.level-1)/14)+.45*(u.magic||0)
-
-// First hand extension in each of the eight clips for both APK rigs.
-// Contact frame, last frame, forward reach, lateral displacement, height.
-export const thunderHands=[
-  [[5,47,1.47,-.12,1.6],[8,40,1.12,-.59,2.71],[6,43,.07,-.8,2.98],[6,56,.35,.21,2.61],
-   [7,43,1.25,.48,2.29],[6,43,1.14,-.07,1.82],[5,46,1.42,-.1,1.07],[8,46,.75,-.37,2.92]],
-  [[6,47,1.11,.23,2.49],[6,49,.93,.48,2.1],[7,49,1.53,.24,2.84],[6,51,.08,.15,3.59],
-   [6,43,1.39,.46,2.62],[7,43,1.46,-.41,2.67],[5,46,.27,-.98,1.9],[7,46,.33,.51,3.66]]
-]
 
 export function thunderAttack(g,u,v,power){
   const t=g.time,melee=dist(u,v)<=3.6,enhanced=u.thunderHit>t&&unit(v),legacy=u.legacyUntil>t

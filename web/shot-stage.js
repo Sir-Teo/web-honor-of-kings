@@ -1,6 +1,6 @@
 import {strafeOrigin,strafeInterval} from './luban.js'
 import {strafeLane,strafeFlash} from './shark-cannon.js'
-import {launches,rightBolt} from './ranged.js'
+import {launches,rightBolt,boltDelay} from './ranged.js'
 
 const tripleShot=(id,index)=>id===152&&index===3||id===169&&index===1
 // Allow extra space when a rotated model shoots across the screen.
@@ -97,6 +97,6 @@ export function previewShots(id,index,t,span,place,facing){
     for(let i=-1;i<=1;i++)fire(origins[index],0,i,id===152?.46*27/(27-i*5):.46)
   }else{
     fire(origins[index],0,0,id===184&&index===3?.38:.46)
-    if(id===174&&index===3)fire(rightBolt,.05,0,.46)
+    if(id===174&&index===3)fire(rightBolt(origins[index][1]/30),boltDelay,0,.46)
   }
 }
