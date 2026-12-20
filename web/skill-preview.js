@@ -1,6 +1,7 @@
 import {skillOrder} from './skill-order.js'
 import {skillCooldown} from './skill-cooldown.js'
-import {skillDetails} from './skill-details.js'
+import {skillDetails,skillRanks} from './skill-details.js'
+import {equippedSpell} from './common.js'
 import {passiveDetails} from './passive-details.js'
 import {pageFor,bonuses} from './arcana.js'
 import {buildFor,indexOf,refreshGear} from './equipment.js'
@@ -8,8 +9,28 @@ import {shadowCooldown} from './gao.js'
 
 function previewUnit(hero,settings,withArcana){
   const arcana=withArcana?pageFor(hero,settings.arcana):null
+  return baseUnit(hero,arcana)
+}
+
+function baseUnit(hero,arcana){
   return {hero,arcana,arcanaStats:arcana?bonuses(arcana):{},bag:[],ranks:[0,0,0],
     hp:hero.hp,max:hero.hp,mana:hero.mana,maxMana:hero.mana}
+}
+
+// Rebuild only from fields shared by the scoreboard and saved reports.
+// Never inspect transient buffs, cooldown timers or a player's planned build.
+export function reportSkills({hero,level,bag,arcana,common,ranks}){
+  const u=baseUnit(hero,arcana)
+  u.level=level
+  u.common=common
+  u.bag=bag.slice()
+  if(ranks)u.ranks=ranks.slice()
+  refreshGear(u)
+  const skills=hero.skills.map((_,i)=>({
+    rank:ranks?.[i]??null,rows:skillRanks(u,i,0)
+  }))
+  if(hero.id===153)skills.push({rank:ranks?1+ranks[2]:null,rows:skillRanks(u,3,0)})
+  return {skills,passive:passiveDetails(u),spell:common?equippedSpell(u):null}
 }
 
 // Recompute at the selected hero level, even when the skill itself has

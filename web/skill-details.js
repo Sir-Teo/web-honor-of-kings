@@ -6,6 +6,7 @@ import {windSpeed} from './traits.js'
 import {shadowDamage,shadowCooldown} from './gao.js'
 import {commonCooldown,smiteDamage} from './common.js'
 import {maxRank,maxLevel} from './skill-order.js'
+import {skillCooldown} from './skill-cooldown.js'
 import {frostDamage,iceCapacity} from './zhaojun.js'
 import {bladeDamage,tempestDamage,bladeDashBonus,armorAttack,armorBlock} from './kaizer.js'
 import {ramDamage,magmaShield,tremorDamage} from './lian-po.js'
@@ -130,21 +131,25 @@ export function skillSummary(g,i){
 }
 
 // Hold the current build, hero level and active buffs fixed across ranks.
-function atRank(g,i,rank){
-  const p=g.player,u={...p,ranks:p.ranks.slice()}
+function atRank(p,i,rank,time){
+  const u={...p,ranks:p.ranks.slice()}
   if(i===3){
     u.ranks[2]=rank-1
     return {rank,cooldown:shadowCooldown(u),details:[rank===1?'Starting skill':'Ultimate rank '+(rank-1)]}
   }
   u.ranks[i]=rank
-  return {rank,cooldown:g.cooldown(u,i),details:skillDetails(u,i,g.time)}
+  return {rank,cooldown:skillCooldown(u,i,time),details:skillDetails(u,i,time)}
 }
 
 export function liveSkillRanks(g,i){
+  return skillRanks(g.player,i,g.time)
+}
+
+export function skillRanks(unit,i,time){
   const rows=[]
   for(let level=1;level<=maxLevel;level++){
     const rank=i===3?1+maxRank(level,2):maxRank(level,i)
-    if(rank>rows.length)rows.push({level,...atRank(g,i,rank)})
+    if(rank>rows.length)rows.push({level,...atRank(unit,i,rank,time)})
   }
   return rows
 }
@@ -152,6 +157,6 @@ export function liveSkillRanks(g,i){
 export function upgradeSummary(g,i){
   const p=g.player
   if(!g.canUpgrade(p,i))return ''
-  const {rank,cooldown,details}=atRank(g,i,p.ranks[i]+1)
+  const {rank,cooldown,details}=atRank(p,i,p.ranks[i]+1,g.time)
   return ['Rank '+rank,+cooldown.toFixed(2)+'s cooldown',...details].join(' · ')
 }
