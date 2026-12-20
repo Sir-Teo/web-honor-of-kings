@@ -1,4 +1,4 @@
-import {rangedHeight} from './ranged.js'
+import {rangedHeight,rangedRise} from './ranged.js'
 import {effectPool} from './effect-pool.js'
 import * as T from './lib/three.module.min.js'
 import {inSight} from './vision.js'
@@ -99,10 +99,10 @@ export async function winterEffects(scene,game){
     for(const shot of game.shots){
       if(shot.launch||shot.u.hero?.id!==152||!visible(shot)||!inSight(game,shot,team))continue
       const dx=shot.v.x-shot.x,dy=shot.v.y-shot.y,d=Math.hypot(dx,dy)||1
-      const offset=(shot.offset||0)*Math.min(.66,d*.27)
+      const offset=(shot.offset||0)*Math.min(.66,d*.27,shot.travel*.42)
       const mesh=bolts.take()
       mesh.position.set(shot.x-dy/d*offset,rangedHeight(shot)+offset*.48,shot.y+dx/d*offset)
-      mesh.quaternion.setFromUnitVectors(forward,direction.set(dx/d,0,dy/d))
+      mesh.quaternion.setFromUnitVectors(forward,direction.set(dx,rangedRise(shot),dy).normalize())
       mesh.scale.setScalar(shot.ice?1.84:1.45)
     }
     for(const u of game.units){

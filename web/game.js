@@ -28,7 +28,7 @@ import {weaponRoll,weaponHit,curtainReady,darkCurtain,curtainSpeed,masterSpeed,a
 import {beginSanctuary,finishSanctuary} from './sanctuary.js'
 import {defenseHit,defenseTick,resetDefense,refreshVeil,fearless,armorSlow} from './defense-items.js'
 import {walkGround} from './locomotion.js'
-import {rangedShot,releaseRanged} from './ranged.js'
+import {advanceRangedFlight,rangedShot,releaseRanged} from './ranged.js'
 import {prepareMelee,meleeReady} from './melee.js'
 import {monsterContact} from './monster-motion.js'
 import {skillCooldown} from './skill-cooldown.js'
@@ -1576,7 +1576,8 @@ export class Match{
       if(s.meleeAt!=null&&!meleeReady(s,t))continue
       const flight=s.launch?releaseRanged(s,t,dt):s.laneType?releaseShot(this,s,dt):s.yuBolt?Math.min(dt,t-s.release):dt
       if(s.done||s.launch||s.u.windup===s)continue
-      if(s.meleeAt!=null||dist(s,s.v)<=s.speed*flight){
+      const remaining=dist(s,s.v)
+      if(s.meleeAt!=null||remaining<=s.speed*flight){
         const v=s.v
         const before=v.hp
         const shield=shieldTotal(v,t)
@@ -1625,6 +1626,7 @@ export class Match{
         // Projectiles can start outside the grid at a spring or hit a hero
         // beyond the usual two-unit terrain margin. Never clamp their flight.
         const heading=dir(s,s.v)
+        if(s.distance!=null)advanceRangedFlight(s,s.speed*flight,remaining)
         s.x+=heading.x*s.speed*flight
         s.y+=heading.y*s.speed*flight
       }

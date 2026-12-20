@@ -42,7 +42,7 @@ import {judgmentPreview} from './devara.js'
 import {swingPose} from './attack-motion.js'
 import {yingPose} from './ying-motion.js'
 import {strideWeight,signalPose,hasFollowMe,greeting,glideAction,groundRun,runSeconds,travelPose,restClips} from './locomotion.js'
-import {rangedHeight} from './ranged.js'
+import {rangedHeight,rangedRise} from './ranged.js'
 import {overlordEffect} from './overlord-effect.js'
 import {monsterClips,arriving,departing,monsterPose} from './monster-motion.js'
 import {barrageReady,barrageShape} from './luban.js'
@@ -550,11 +550,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     const frame=6+Math.floor(game.time*24)%5
     ctx.save()
     ctx.translate(...screen(p,height))
-    ctx.rotate(Math.atan2(dy*aspect,dx))
+    ctx.rotate(Math.atan2(dy*aspect-rangedRise(p)*tilt,dx))
     ctx.globalCompositeOperation='lighter'
+    const spread=triple?Math.min(.53*scale,Math.hypot(dx,dy)*.24*s,p.travel*.42*s):0
     for(let i=triple?-1:0;i<=(triple?1:0);i++){
       ctx.drawImage(arrow,64*(frame%4),64*Math.floor(frame/4),64,64,
-        -scale*1.45,(i*.53-.45)*scale,scale*2,scale*.9)
+        -scale*1.45,i*spread-.45*scale,scale*2,scale*.9)
     }
     ctx.restore()
   }
@@ -1707,12 +1708,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       if(fx.winter&&shot.u.hero?.id===152)continue
       if(shot.ice&&snow){
         const [x,y]=screen(shot,rangedHeight(shot))
-        const dx=shot.v.x-shot.x,dy=(shot.v.y-shot.y)*aspect
+        const dx=shot.v.x-shot.x,dy=(shot.v.y-shot.y)*aspect-rangedRise(shot)*tilt
         const size=Math.max(11,s*.84)
         ctx.save()
         ctx.translate(x,y)
         ctx.rotate(Math.atan2(dy,dx))
-        ctx.translate(0,shot.offset*Math.min(.7,Math.hypot(dx,dy)*.25)*s)
+        ctx.translate(0,shot.offset*Math.min(.66,Math.hypot(dx,dy)*.27,shot.travel*.42)*s)
         ctx.rotate(t*6)
         ctx.drawImage(snow,170,10,27,28,-size/2,-size/2,size,size)
         ctx.restore()

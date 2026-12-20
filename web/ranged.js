@@ -35,15 +35,19 @@ export function releaseRanged(shot,t,dt){
   const k=Math.min(1,Math.hypot(v.x-u.x,v.y-u.y)/(forward+.25))
   shot.x=u.x+launch.offset.x*k
   shot.y=u.y+launch.offset.y*k
-  shot.height=height
+  shot.height=height+.08 // field model origin above the ground
+  shot.travel=0
   shot.distance=Math.hypot(v.x-shot.x,v.y-shot.y)
   shot.launch=null
   return Math.min(dt,t-launch.at)
 }
 
-export function rangedHeight(shot){
-  if(!shot.distance)return 1.4
-  const {v,x,y}=shot
-  const end=v.kind==='minion'?.7:1.25
-  return end+(shot.height-end)*Math.min(1,Math.hypot(v.x-x,v.y-y)/shot.distance)
+export const rangedHeight=shot=>shot.height??1.4
+export const rangedRise=shot=>!shot.distance?0:(shot.v.kind==='minion'?.7:1.25)-shot.height
+
+// A dash changes the remaining slope. It cannot lift an arrow back to
+// the bow or drop it instantly to ground level. Keep planar hit timing.
+export function advanceRangedFlight(shot,step,distance){
+  shot.height+=rangedRise(shot)*step/distance
+  shot.travel+=step
 }

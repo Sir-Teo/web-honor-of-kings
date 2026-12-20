@@ -1,7 +1,7 @@
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {strafeOrigin} from './luban.js'
-import {rangedHeight} from './ranged.js'
+import {rangedHeight,rangedRise} from './ranged.js'
 import {inSight} from './vision.js'
 
 // Pair the prefab geometry with visually matching textures from the APK.
@@ -38,7 +38,7 @@ export async function rangedEffects(scene,game,camera){
       mesh.position.set(shot.x,rangedHeight(shot),shot.y)
       if(id===112){
         // Crossed streaks run along the local X axis.
-        mesh.quaternion.setFromUnitVectors(axis,dir.set(dx,0,dz).normalize())
+        mesh.quaternion.setFromUnitVectors(axis,dir.set(dx,rangedRise(shot),dz).normalize())
         mesh.scale.setScalar(.13)
       }else{
         mesh.quaternion.copy(camera.quaternion)

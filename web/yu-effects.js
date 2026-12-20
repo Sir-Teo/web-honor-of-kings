@@ -1,6 +1,6 @@
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
-import {rangedHeight} from './ranged.js'
+import {rangedHeight,rangedRise} from './ranged.js'
 import {inSight} from './vision.js'
 
 export async function yuPools(scene){
@@ -26,10 +26,11 @@ export async function yuEffects(scene,game){
     return m
   }
   // The YuJi skill3 arrow points along local +Z.
-  function bolt(p,h,dx,dy,size){
+  function bolt(p,h,dx,dy,size,rise=0){
     const yaw=Math.atan2(dx,dy)
-    place('bolt',p,h,yaw,size,1,0)
-    place('glow',p,h,yaw,size,.85,0).scale.z*=1.6
+    const pitch=-Math.atan2(rise,Math.hypot(dx,dy))
+    place('bolt',p,h,yaw,size,1,pitch)
+    place('glow',p,h,yaw,size,.85,pitch).scale.z*=1.6
     return yaw
   }
   return (hidden,visible)=>{
@@ -61,7 +62,7 @@ export async function yuEffects(scene,game){
     }
     for(const s of game.shots){
       if(s.u.hero?.id!==174||s.launch||!seen(s))continue
-      bolt(s,rangedHeight(s),s.v.x-s.x,s.v.y-s.y,s.yuBolt?1.9:s.dryad?1.1:1.4)
+      bolt(s,rangedHeight(s),s.v.x-s.x,s.v.y-s.y,s.yuBolt?1.9:s.dryad?1.1:1.4,rangedRise(s))
     }
     for(const f of game.fx){
       if(f.kind!=='yuHit'||!seen(f.p))continue

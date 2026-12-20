@@ -32,7 +32,7 @@ test('a moving caster releases every shot along the held pose before tracking mo
     for(const shot of g.shots){
       const {origin,at}=shot.launch
       assert.equal(releaseRanged(shot,at,1/30),0)
-      check(shot,u,origin)
+      check({...shot,height:shot.height-.08},u,origin)
       assert.equal(shot.distance,Math.hypot(shot.v.x-shot.x,shot.v.y-shot.y))
     }
   }

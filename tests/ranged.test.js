@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {rangedHeight} from '../web/ranged.js'
+import {rangedHeight,rangedRise} from '../web/ranged.js'
 
 function scene(id){
   const g=new Match(heroes.find(h=>h.id===id)),u=g.player
@@ -35,7 +35,7 @@ test('25 firing motions use the APK sample timeline and spawn from the moving ca
       assert.equal(shot.launch,null)
       assert.ok(Math.abs(shot.x-u.x-origin[2])<=shot.speed*.001+.0001)
       assert.ok(Math.abs(shot.y-u.y+origin[3])<=shot.speed*.001+.0001)
-      assert.ok(Math.abs(rangedHeight(shot)-origin[4])<.02)
+      assert.ok(Math.abs(rangedHeight(shot)-(origin[4]+.08))<.02)
       g.tick(.45)
       assert.ok(v.hp<hp)
       assert.equal(g.shots.length,0)
@@ -99,5 +99,33 @@ test('Wang Zhaojun cycles three normal motions around her triple icicles',()=>{
     assert.equal(g.shots.length,n===4?3:1)
     if(n===4)for(const shot of g.shots)assert.deepEqual(shot.launch.origin.slice(0,2),[7,48])
     g.tick(.85)
+  }
+})
+
+test('homing shots adjust slope without jumping or changing planar impact time after a dash',()=>{
+  for(const id of [169,112,152])for(const delta of [-3,6]){
+    const {g,u,v}=scene(id)
+    g.attack(u,v)
+    const shot=g.shots[0],hp=v.hp
+    g.tick(shot.launch.at)
+    const start=rangedHeight(shot)
+    assert.equal(shot.travel,0)
+    g.tick(shot.distance*.4/shot.speed)
+    const before=rangedHeight(shot)
+    assert.ok(Math.abs(before-(start*.6+.7*.4))<1e-8)
+    v.x+=delta
+    v.y+=1
+    assert.equal(rangedHeight(shot),before)
+    assert.ok(Math.abs(before+rangedRise(shot)-.7)<1e-8)
+    const remaining=Math.hypot(v.x-shot.x,v.y-shot.y)
+    const flight=remaining/shot.speed
+    g.tick(flight*.5)
+    assert.ok(Math.abs(rangedHeight(shot)-(before+.7)/2)<1e-8)
+    assert.ok(Math.abs(shot.travel-(shot.distance*.4+remaining*.5))<1e-8)
+    g.tick(flight*.5-.0001)
+    assert.equal(v.hp,hp)
+    g.tick(.0002)
+    assert.ok(v.hp<hp)
+    assert.ok(!g.shots.includes(shot))
   }
 })

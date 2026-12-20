@@ -1,4 +1,4 @@
-import {rangedHeight} from './ranged.js'
+import {rangedHeight,rangedRise} from './ranged.js'
 import {afterglow} from './aim.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
@@ -30,10 +30,10 @@ export async function bowPools(scene){
 export async function bowEffects(scene,game){
   const {pools:{arrows,flares,rings,beams},bird,clip,tips}=await bowPools(scene)
   // The flare quad starts at its leading edge and extends along local -X.
-  function trail(x,y,z,yaw,length,width){
+  function trail(x,y,z,yaw,length,width,slope=0){
     const light=flares.take()
     light.position.set(x,y,z)
-    light.rotation.set(-Math.PI/2,yaw,0,'YXZ')
+    light.rotation.set(-Math.PI/2,yaw,slope,'YZX')
     light.scale.set(length/.7,width/.1,1)
   }
   const tip=new T.Vector3()
@@ -44,14 +44,16 @@ export async function bowEffects(scene,game){
       const dx=shot.v.x-shot.x,dy=shot.v.y-shot.y,d=Math.hypot(dx,dy)||1
       const yaw=Math.atan2(dx,dy),size=shot.secondary?.76:1
       const count=shot.enhanced?1:0
+      const slope=Math.atan2(rangedRise(shot),d)
+      const lead=.87*size*Math.cos(slope),lift=.87*size*Math.sin(slope)
       for(let i=-count;i<=count;i++){
-        const spread=i*Math.min(.62*size,d*.24)
+        const spread=i*Math.min(.62*size,d*.24,shot.travel*.42)
         const x=shot.x-dy/d*spread,z=shot.y+dx/d*spread,y=rangedHeight(shot)+spread*.32
         const arrow=arrows.take()
         arrow.position.set(x,y,z)
-        arrow.rotation.y=yaw
+        arrow.rotation.set(-slope,yaw,0,'YXZ')
         arrow.scale.setScalar(2.4*size)
-        trail(x+dx/d*.87*size,y,z+dy/d*.87*size,yaw-Math.PI/2,(shot.volley?3.5:2.6)*size,(shot.volley?.88:.58)*size)
+        trail(x+dx/d*lead,y+lift,z+dy/d*lead,yaw-Math.PI/2,(shot.volley?3.5:2.6)*size,(shot.volley?.88:.58)*size,slope)
       }
     }
     // One Hou Yi per match. His ultimate crosses the entire map before its
