@@ -1,4 +1,5 @@
 import {Box3,Vector3} from './lib/three.module.min.js'
+import {yingFraming} from './ying-motion.js'
 
 // Measure the skinned body and its equipment in camera space, excluding
 // detached skill effects. Keep the same fit throughout an idle loop.
@@ -16,6 +17,43 @@ function measure(model,rig,camera){
 }
 
 const forms={110:'Wings',193:'Armor',537:'Legacy'}
+
+// In selection the team and loadout share the screen with the hero. Fit
+// the weapon too, allowing a small shift for an off-center silhouette.
+export function selectionFit({min,max},camera,portrait,expanded=false){
+  const halfWidth=camera.right,mid=(camera.top+camera.bottom)/2
+  const width=expanded?.74:portrait?.7:.77
+  const shift=expanded?1:.24
+  const height=expanded?2.904:portrait?2.36:2.71
+  const zoom=Math.min(expanded?1.35:1.22,height/(max.y-min.y),
+    2*width*halfWidth/(max.x-min.x),
+    (width+shift)*halfWidth/Math.max(max.x,-min.x))
+  const edge=width*halfWidth/zoom
+  const x=Math.max(max.x-edge,Math.min(0,min.x+edge))/halfWidth
+  // Keep the sole on the podium as the camera backs up.
+  const floor=expanded?Math.max(.74,(max.y-min.y)*zoom/1.65-.88):.79
+  return {zoom,x,y:(mid-min.y)/1.65-floor/zoom}
+}
+
+// These four idle variations all end on frame 181. Open the camera for
+// the weapon arc, then blend back into the exact same resting view.
+export function restFit(view,id,pose,camera){
+  if(!pose||pose.name==='Idle')return view
+  const aspect=camera.right/1.65
+  const frame=pose.elapsed*30
+  let shot=yingFraming(pose,aspect)
+  if(!shot){
+    const halberd=id===123
+    const span=halberd?Math.max(5.4,5.5/aspect):Math.max(4.95,3.6/aspect)
+    const p=Math.max(0,Math.min(1,(frame+9)/10,((halberd?190:117)-frame)/17))
+    const weight=p*p*(3-2*p)
+    shot={zoom:3.3/(3.3+(span-3.3)*weight),rise:(span-3.3)*.37*weight,weight}
+  }
+  const keep=1-shot.weight
+  const mid=(camera.top+camera.bottom)/2
+  const zoom=1/(1/shot.zoom+keep*(1/view.zoom-1))
+  return {zoom,x:view.x*keep,y:(mid-1.35-shot.rise)/1.65+keep*(view.y-(mid-1.35)/1.65)}
+}
 
 // The preview owns its geometry and animation clock. Switching the camera
 // only changes the stage bounds and the existing orthographic projection.
@@ -46,6 +84,7 @@ export function heroViewer(root,stage,actions,cycle,reduced,changeForm){
   const head=new Vector3(),touches=new Map()
   let target=0,blend=0,last=0,pinch=0,fromKeyboard
   const fits=new Map()
+  const vertical=matchMedia('(orientation: portrait)')
   const active=()=>!panel.hidden
   const held=()=>form.getAttribute('aria-pressed')==='true'
   function switchForm(on){
@@ -154,11 +193,12 @@ export function heroViewer(root,stage,actions,cycle,reduced,changeForm){
     return true
   }
   function up(e){touches.delete(e.pointerId)}
-  function frame(camera,model,hero,aspect,now,idle){
-    if(!active())return
+  function frame(camera,model,hero,aspect,now,idle,pose){
+    const expanded=active()
+    if(!expanded&&!idle)return
     const dt=Math.min(.1,(now-last)/1000)
     last=now
-    blend=reduced.matches?target:target+(blend-target)*Math.exp(-dt*14)
+    blend=!expanded||reduced.matches?target:target+(blend-target)*Math.exp(-dt*14)
     if(Math.abs(blend-target)<.001)blend=target
     const rig=model.transformed?.visible?model.transformed:model.base||model
     camera.updateMatrixWorld()
@@ -168,20 +208,12 @@ export function heroViewer(root,stage,actions,cycle,reduced,changeForm){
       // back so a different sample of the idle loop cannot shift the zoom.
       const form=rig.suit?.visible?rig.suit:rig.openWing?.visible?rig.openWing:rig
       let fit=fits.get(form)
-      if(!fit||fit.yaw!==model.rotation.y){
+      if(!fit||fit.yaw!==model.rotation.y&&(!pose||pose.name==='Idle')){
         fit=measure(model,rig,camera)
         fits.set(form,fit)
       }
-      const {min,max}=fit.box
-      const half=(camera.top-camera.bottom)/2
-      wide=Math.min(1.35,1.76*half/(max.y-min.y),1.66*camera.right/(max.x-min.x))
-      // Center the torso where possible. Only move it sideways when a
-      // long weapon would otherwise extend beyond the edge of the stage.
-      const limit=.83*camera.right/wide
-      x=Math.max(max.x-limit,Math.min(0,min.x+limit))/camera.right
-      // Rest the feet on the podium unless the head needs more space.
-      const floor=Math.max(.74,(max.y-min.y)*wide/half-.88)
-      y=((camera.top+camera.bottom)/2-min.y)/half-floor/wide
+      const view=selectionFit(fit.box,camera,vertical.matches,expanded)
+      ;({zoom:wide,x,y}=restFit(view,hero.id,pose,camera))
     }
     const portrait=Math.min([112,114,184].includes(hero.id)?1.75:2.45,aspect*3.45)
     camera.zoom=wide+(portrait-wide)*blend

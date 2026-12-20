@@ -71,7 +71,19 @@ export function variedPose(model,id,action,clock){
   }
   let elapsed=(clock-model.cycle.start)%model.cycle.length
   for(const name of names){
-    if(elapsed<normal)return {name:action,elapsed}
+    if(elapsed<normal){
+      const pose={name:action,elapsed}
+      // The selection camera can start pulling back before the first
+      // weapon sweep. The actual animation still runs on the idle clock.
+      if(model.anticipate){
+        if(normal-elapsed<model.anticipate)pose.transition={name,elapsed:elapsed-normal}
+        else if(elapsed<model.anticipate&&clock-model.cycle.start>=normal){
+          const previous=names.at(names.indexOf(name)-1)
+          pose.transition={name:previous,elapsed:duration(model.clips[previous])+elapsed}
+        }
+      }
+      return pose
+    }
     elapsed-=normal
     const length=duration(model.clips[name])
     if(elapsed<length){

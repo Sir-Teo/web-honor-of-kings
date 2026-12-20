@@ -83,14 +83,14 @@ export function yingPose(u,m,a,t){
 // The thrown spear peaks near frame 150 of Idle_Rest. Keep the floor
 // anchored while widening the view for the throw and the second vault.
 export function yingFraming(pose,aspect){
-  if(pose?.weight==null)return
+  if(pose?.name!=='Idle_Rest'&&pose?.name!=='Idle_Rest01')return
   const frame=pose.elapsed*30
   const ramp=x=>{
     const p=Math.min(1,Math.max(0,x))
     return p*p*(3-2*p)
   }
-  const visible=ramp(frame/16)*ramp((181-frame)/16)
+  const visible=ramp((frame+9)/10)*ramp((190-frame)/10)
   const toss=pose.name==='Idle_Rest'?ramp((frame-121)/25)*ramp((178-frame)/23):0
-  const span=3.3+visible*(Math.max(4.55,5.85/Math.max(.85,aspect))-3.3)+toss*4.4
-  return {zoom:3.3/span,rise:(span-3.3)*.47}
+  const span=3.3+visible*(Math.max(4.8,6.3/aspect)-3.3)+toss*4.8
+  return {zoom:3.3/span,rise:(span-3.3)*.46-.15*visible,weight:visible}
 }
