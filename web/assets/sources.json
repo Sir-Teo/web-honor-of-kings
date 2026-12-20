@@ -17080,6 +17080,22 @@
     "key": "f4b3ace126c6b8a0",
     "sha256": "09ac43f5a2b7e9b8d94890c8697015af3b8507b94c07f34fec175aba0e0ad587"
   },
+  "hero-select/FiveHeroState_Anim": {
+    "key": "7e99b1be2c5a46a8",
+    "sha256": "21eb08fb0c3cefec7bbd15976af8477517967b0f76ce433edb7848872bab10ca"
+  },
+  "hero-select/SingleHeroState_Anim": {
+    "key": "8cf948ab9ea95136",
+    "sha256": "4aea76fa713d521239810fe471291b5675bd999f02f50ab4bd2f1142114daab7"
+  },
+  "hero-select/UX_Form_MatchingBranchExhibit_Effect_tuowei_normal": {
+    "key": "e93057bd9b9a6303",
+    "sha256": "6c60dd472bd4aea12768af900ede6866d1c124fb7d9358203ac2d1d7e237d732"
+  },
+  "hero-select/PanelCenter_FadeIn": {
+    "key": "80c3146092c3c5d7",
+    "sha256": "979ed649f1b60aff136ec352c377326fd5bdd81a80f8274a1196dedd6198334a"
+  },
   "loading/Form_Loading": {
     "key": "897e0094bb01f09e",
     "sha256": "4e73f0bbbfe76bcb74ade439562bcd6bc6b6276244233a9247d85b299eb73aed"
