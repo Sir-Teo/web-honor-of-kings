@@ -27,12 +27,13 @@ async function run(){
         }
         const draw=CanvasRenderingContext2D.prototype.drawImage
         CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
-          if(this.canvas.id==='overlay'&&image.src?.endsWith('/aim-zone.png')&&
+          const sector=image.src?.endsWith('/aim-sector180.png')
+          if(this.canvas.id==='overlay'&&(sector||image.src?.endsWith('/aim-zone.png'))&&
              game.input.shape?.kind==='dash'&&game.player.halberdSlash){
             const m=this.getTransform(),[x,y,w,h]=args
-            const center=m.transformPoint({x:x+w/2,y:y+h/2})
-            const zone={x:center.x,y:center.y,a:m.a,b:m.b,r:w*104/256,dx:x+w/2}
-            if(w>10)window.arc=zone
+            const center=m.transformPoint({x:x+w*(sector?16/288:.5),y:y+h/2})
+            const zone={x:center.x,y:center.y,a:m.a,b:m.b,r:w*(sector?256/288:248/512),dx:x+w/2}
+            if(sector)window.arc=zone
             else window.blink=zone
           }
           return draw.call(this,image,...args)

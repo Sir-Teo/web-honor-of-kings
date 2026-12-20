@@ -50,6 +50,16 @@ test('Robo Smash is a forward cone, checks positions on impact and respects spel
   assert.equal(side.hp,side.max)
 })
 
+test('Robo Smash selects units inside either edge of the 120 degree preview',()=>{
+  const {g,u,e}=scene()
+  for(const side of [-1,1])for(const [angle,radius,hit] of [[59,4.99,true],[61,4,false],[0,5.01,false]]){
+    const a=side*angle*Math.PI/180
+    e.x=u.x+Math.cos(a)*radius
+    e.y=u.y+Math.sin(a)*radius
+    assert.equal(mechTargets(g,u,1,{x:1,y:0}).includes(e),hit)
+  }
+})
+
 test('spin hits six times and slows once per second while Overcharge remains usable',()=>{
   const {g,u,e,frames}=scene()
   g.cast(u,2)

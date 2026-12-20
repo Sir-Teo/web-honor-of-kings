@@ -201,7 +201,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   for(const hero of active){
     const img=new Image();img.src=art(hero);portraits[hero.id]=img
   }
-  const drawAim=indicators()
+  const drawAim=indicators(active)
   const meleeHit=new Image(),meleeCrit=new Image()
   meleeHit.src='assets/melee-hit.png'
   meleeCrit.src='assets/melee-crit.png'

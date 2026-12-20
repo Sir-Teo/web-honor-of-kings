@@ -41,8 +41,8 @@ async function run(){
         ctx.drawImage=function(image,x,y,w,h){
           if(this.canvas.id==='overlay'){
             const src=image.src?.split('/').pop()
-            if(src==='aim-zone.png'){
-              aimZones.push([x+w/2,y+h/2,w*104/256])
+            if(src==='aim-zone.png'&&this.globalCompositeOperation==='source-over'){
+              aimZones.push([x+w/2,y+h/2,w*248/512])
               if(aimZones.length>2)aimZones.shift()
             }
             if(src==='wuyan-ally.png'||src==='wuyan-enemy.png'){

@@ -8379,16 +8379,6 @@
       222
     ]
   },
-  "aim-zone.png": {
-    "key": "c82bcb3c9ae2d2b3",
-    "sha256": "f3ce5b321856af211385dfb5a2d33003b7f81c062e259cf628e578c20be623c9",
-    "rect": [
-      0,
-      0,
-      256,
-      256
-    ]
-  },
   "aim-line.png": {
     "key": "d6981151c4c87831",
     "sha256": "f8ba0f0cc51665f27f79173c87be08a8bf948afdfb042e9bfa86b44bfe49fb8c",
@@ -12849,6 +12839,70 @@
     "sha256": "61447875378e25ab45bba557c4870a5abe9aeb5fe955bf0ab7e2daff18bf30ab",
     "match": "visual",
     "texture": "xuanzeyuanhuan_bo_03bred"
+  },
+  "aim-shapes/yuan_van_02": {
+    "key": "65fa9672173f848b",
+    "sha256": "cfba437589d970ec1a10baaf33ca18553ae26e84370cde7e984cf827a5148a26"
+  },
+  "aim-shapes/YH_B2_02": {
+    "key": "8ecd24311cb013e1",
+    "sha256": "1102f9c6ea8d36776269b1987b26e9ccd5be90fa82125a8bf03260ed3f7e947c"
+  },
+  "aim-shapes/atlas": {
+    "key": "ccb1491e9eda777b",
+    "sha256": "9036c6bf9d26f56ed57532a69b68dead5022cfa333e4f9cd42f2dbd13ffceeaf",
+    "match": "visual",
+    "texture": "YH_B2_02"
+  },
+  "aim-shapes/YH_B2_01": {
+    "key": "2f80a9d71dcef760",
+    "sha256": "d19942994fbe877b93e86f7525f7508a0033ef8687ab7ecd9ee752b951104ee8"
+  },
+  "aim-shapes/Circle_01A_LOD3": {
+    "key": "2a77426b38c9d274",
+    "sha256": "77ed860800e6834bcd472a6f24d282337b40d47f6e619fff1e8d41439c42294d"
+  },
+  "aim-shapes/Circle_01A_LOD4": {
+    "key": "99c250c6abbb5418",
+    "sha256": "877b9afca3abe566433c385ed797d3eb6367efda91f2ab2803d6c4f21b683290"
+  },
+  "aim-zone.png": {
+    "atlas": "aim-shapes/atlas",
+    "mesh": "YH_B2_01",
+    "prefabs": [
+      "Circle_01A_LOD3",
+      "Circle_01A_LOD4"
+    ]
+  },
+  "aim-shapes/JD_B2_120": {
+    "key": "e153793193a64d32",
+    "sha256": "662bb73897209077ffdb04d483e4b5ce77973c1399a5f966e407437d157fabfc"
+  },
+  "aim-shapes/Sector_120A": {
+    "key": "b9f598764b843da5",
+    "sha256": "c9ed810037f0567421c2b2b3dd34c0a04f3050202350a222b4aeed78d990210c"
+  },
+  "aim-sector120.png": {
+    "atlas": "aim-shapes/atlas",
+    "mesh": "JD_B2_120",
+    "prefabs": [
+      "Sector_120A"
+    ]
+  },
+  "aim-shapes/JD_B2_180": {
+    "key": "027765b950bc7921",
+    "sha256": "304c5b7109eac6c1366e513811440a21acbf9811784f964695776b89bfacb80f"
+  },
+  "aim-shapes/Sector_180": {
+    "key": "ad68d565df6bb775",
+    "sha256": "ddc283dcb5bd442caac9b9283ce6d8cc3dbaf5f0f55da41813450fc620ad6205"
+  },
+  "aim-sector180.png": {
+    "atlas": "aim-shapes/atlas",
+    "mesh": "JD_B2_180",
+    "prefabs": [
+      "Sector_180"
+    ]
   },
   "defense-charge-blue.png": {
     "key": "784f6d5e6a27a84f",

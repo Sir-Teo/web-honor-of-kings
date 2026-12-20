@@ -43,7 +43,7 @@ async function run(){
             }
             if(this.canvas.id==='mini'&&img.src?.endsWith('map-ring-yellow.png')&&args[6]===36)
               window.mark=Math.round((args[4]+18)/2.4)
-            if(img.src?.endsWith('aim-zone.png'))window.blast=args[2]*104/256
+            if(img.src?.endsWith('aim-zone.png'))window.blast=args[2]*248/512
             if(img.src?.endsWith('aim-line.png'))window.pathLength=args[3]
             return drawImage.call(this,img,...args)
           }

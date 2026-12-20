@@ -1,0 +1,1 @@
+export const aimStyle={"mix":{"tint":[1.0,1.0,1.0],"alpha":1.2000000476837158,"blend":0.4000000059604645},"shapes":{"zone":{"origin":[256,256],"radius":248},"sector120":{"origin":[16,272],"radius":256},"sector180":{"origin":[16,272],"radius":256}}}

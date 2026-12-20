@@ -3,6 +3,8 @@ import {iceBurstRadius} from './zhaojun.js'
 import {shockAndAwe,hurricaneHammer,hammerReach} from './wuyan.js'
 import {commonSkills,flashLanding} from './common.js'
 import {airSupport} from './projectiles.js'
+import {aimStyle} from './assets/aim-style.js'
+import {paintIndicator} from './indicator-blend.js'
 // Distances are measured on the ground plane. A short drag moves an area
 // spell partway towards its maximum range, while skillshots retain full reach.
 const line=(reach,width)=>({kind:'line',reach,width})
@@ -10,7 +12,7 @@ const area=(width,reach=9)=>({kind:'area',reach,width})
 const self=reach=>({kind:'self',reach})
 const sector=reach=>({kind:'sector',reach})
 const dash=reach=>({kind:'dash',reach})
-export const clawShape={...sector(5),cosine:.45}
+export const clawShape={...sector(5),cosine:.5}
 export const afterglow={...area(4),inner:2,delay:.4}
 const barrage=line(24,2.5)
 export const burst={...self(barrage.reach),dread:5}
@@ -53,9 +55,12 @@ export function areaLanding(player,spec,aim,distance=reach(spec,aim)){
   return spec.snap?spec.snap(player,target):target
 }
 
-export function indicators(){
+export function indicators(active){
   const sprites={}
-  for(const name of ['zone','line','arrow','range']){
+  const names=['zone','line','arrow','range']
+  if(active.some(h=>h.id===114))names.push('sector120')
+  if(active.some(h=>h.id===123))names.push('sector180')
+  for(const name of names){
     const img=sprites[name]=new Image()
     img.src='assets/aim-'+name+'.png'
   }
@@ -66,12 +71,16 @@ export function indicators(){
     }
     ctx.save()
     ctx.translate(x,y);ctx.scale(scale,scale*aspect)
-    // The opaque edge of aim-zone is about 104 px from center in the
-    // 256 px texture. Keep the surrounding glow outside the hit radius.
-    const zone=(x,y,r)=>{
-      const extent=r*128/104
-      image('zone',x-extent,y-extent,2*extent,2*extent)
+    const footprint=(name,x,y,r)=>{
+      const img=sprites[name]
+      if(!img?.naturalWidth)return
+      const {origin,radius}=aimStyle.shapes[name],k=r/radius
+      ctx.save()
+      paintIndicator(ctx,img,aimStyle.mix,x-origin[0]*k,y-origin[1]*k,
+        img.naturalWidth*k,img.naturalHeight*k,ctx.globalAlpha)
+      ctx.restore()
     }
+    const zone=(x,y,r)=>footprint('zone',x,y,r)
     const r=reach(spec,aim),w=spec.width
     if(spec.landing)zone(spec.landing.x-player.x,spec.landing.y-player.y,1.2)
     if(spec.kind==='impact')zone(0,0,r)
@@ -117,13 +126,7 @@ export function indicators(){
     }else{
       ctx.rotate(Math.atan2(aim.y,aim.x))
       if(spec.kind==='sector'){
-        ctx.beginPath()
-        const halfAngle=Math.acos(spec.cosine??0)
-        ctx.moveTo(0,0)
-        ctx.arc(0,0,1.25*r,-halfAngle,halfAngle)
-        ctx.closePath()
-        ctx.clip()
-        zone(0,0,r)
+        footprint(spec===clawShape?'sector120':'sector180',0,0,r)
       }else if(spec===airSupport){
         const start=spec.offset
         image('range',start-w,-w,2*w,2*w)

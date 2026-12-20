@@ -34,8 +34,8 @@ async function main(){
           return clearRect.apply(this,args)
         }
         proto.drawImage=function(image,...args){
-          if(this.canvas.id==='overlay'&&image.src?.endsWith('/aim-zone.png'))
-            window.zones.push([args[0]+args[2]/2,Math.round(args[2]*104/256)])
+          if(this.canvas.id==='overlay'&&image.src?.endsWith('/aim-zone.png')&&this.globalCompositeOperation==='source-over')
+            window.zones.push([args[0]+args[2]/2,Math.round(args[2]*248/512)])
           return drawImage.call(this,image,...args)
         }
         const {Match}=await import('./game.js'),tick=Match.prototype.tick

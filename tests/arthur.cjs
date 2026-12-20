@@ -33,7 +33,7 @@ async function main(){
         const ctx=CanvasRenderingContext2D.prototype,draw=ctx.drawImage
         ctx.drawImage=function(image,x,y,w,h){
           if(this.canvas.id==='overlay'&&image.src?.endsWith('/aim-zone.png'))
-            window.sealAim={x:x+w/2,y:y+h/2,r:w*104/256}
+            window.sealAim={x:x+w/2,y:y+h/2,r:w*248/512}
           return draw.apply(this,arguments)
         }
         Match.prototype.tick=function(dt){

@@ -10,6 +10,7 @@ from dew import export_dew
 from spirit_eye import export_spirit_eye
 from target_rings import export_target_rings, export_attack_range
 from skill_indicators import export_skill_indicators
+from aim_shapes import export_aim_shapes
 from spawn import export_spawn
 from crystal_break import export_crystal_break
 from level_up import export_level_up
@@ -435,6 +436,7 @@ def export_field():
     export_target_rings()
     export_attack_range()
     export_skill_indicators()
+    export_aim_shapes()
     export_defense_flashes()
     export_tower_aim()
     export_hurt()
@@ -623,7 +625,6 @@ def export_field():
     for name,key,rect in [
         # Visually matched danger-zone fill and rim from the ETC2 streams.
         ('danger-zone','2dc4621adf13d516',(34,34,222,222)),
-        ('aim-zone','c82bcb3c9ae2d2b3',(0,0,256,256)),
         ('aim-line','d6981151c4c87831',(52,0,204,256)),
         ('aim-arrow','54e3ce1406d514c7',(18,108,217,153)),
         ('aim-range','5575e653e7db77a8',(36,40,218,222)),
