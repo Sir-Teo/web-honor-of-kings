@@ -131,7 +131,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const stealth=shadowWarnings(game,reduced)
   const drawShadow=game.player.hero.id===153&&shadowCircle()
   const winter=game.heroes.some(u=>u.hero.id===152)
-  let renderer,drawCoins,drawTarget,drawSpawn,drawShields,drawSanctuary,drawPortal,drawCrystals,drawBuffs,drawArea,drawHealing,drawSmite,drawRecall
+  let renderer,drawCoins,drawSpawn,drawShields,drawSanctuary,drawPortal,drawCrystals,drawBuffs,drawArea,drawHealing,drawSmite,drawRecall
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   let disposed=false,drawBreak,loading=0
   const requested=new Set()
@@ -160,7 +160,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     game.heroes.some(u=>u.common==='flash')&&flashEffects(ctx),
     active.some(h=>h.id===105)&&slamSprites(ctx,game,!!renderer),
     !renderer&&active.some(h=>h.id===166)&&arthurSprites(ctx,game),
-    !renderer&&active.some(h=>h.id===193)&&Promise.all(['arc','burst'].map(key=>glowSheet('kaizer-'+key)))
+    !renderer&&active.some(h=>h.id===193)&&Promise.all(['arc','burst'].map(key=>glowSheet('kaizer-'+key))),
+    targetRings(renderer&&scene,displayPoint)
   ]
   async function canvasEntry(){
     core.push(...controlMaps().map(job=>job.catch(console.warn)))
@@ -184,7 +185,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     }finally{lineup.dispose()}
   }
   const [map,{drawHealth,bar,drawBadge,clearBars,pickBar},arrow,lightning,frost,snow,
-    drawNumbers,drawControlParticle,drawLevel,reticles,drawFlash,slam,holy,kaizerSprites]=
+    drawNumbers,drawControlParticle,drawLevel,reticles,drawFlash,slam,holy,kaizerSprites,targets]=
     await (renderer?Promise.all(core):canvasEntry())
   const flat=renderer?null:map
   if(flat)canvasShields(scene,game,elevation,displayPoint).then(draw=>drawShields=draw).catch(console.warn)
@@ -436,7 +437,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       portalEffects(scene,game).then(draw=>drawPortal=draw),
       shieldEffects(scene,game,elevation,displayPoint).then(draw=>drawShields=draw),
       sanctuaryEffects(scene,game).then(draw=>drawSanctuary=draw),
-      targetRings(scene,displayPoint).then(draw=>drawTarget=draw),
       spawnEffects(scene,game).then(draw=>drawSpawn=draw),
       recallEffects(scene,game).then(draw=>drawRecall=draw),
       ...[0,1].flatMap(team=>[prepareStructure('tower'+team,team),prepareStructure('base'+team,team)]),
@@ -989,6 +989,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     const visible=u=>(Math.abs(u.x-cx)<w/2/s+6&&Math.abs(u.y-cy)<h/2/s/aspect+9)||!!detail&&inset.contains(u)
     frames.project(visible)
     poseActors(t,visible)
+    targets.place(marker,hidden,visible,ending==null&&player,shieldTotal(player,t)>0||player.veil>0,
+      ending==null&&game.input.spectator)
     const targeting=ending==null&&game.defenses.find(d=>d.focus===player&&defenseWarning(d,player,t)==='locked')
     const markerFrame=targeting&&reticleFrame(targeting,t,reduced.matches)
     flowers?.update(visible,reduced.matches,ending)
@@ -1006,7 +1008,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       drawCoins(visible,reduced.matches)
       drawShields(hidden,visible,reduced.matches)
       drawSanctuary(visible,reduced.matches)
-      drawTarget(marker,hidden,visible)
       reticles.place(markerFrame,displayPoint(player))
       drawSpawn(hidden,visible,reduced.matches)
       drawRecall(hidden,visible)
@@ -1023,10 +1024,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         ctx.scale(camera.zoom,camera.zoom)
         ctx.translate(-w/2,-h/2)
       }
-      inset.terrain(flat,models)
+      inset.terrain(flat,models,targets.paint)
       flat.draw(ctx,x,y,s,aspect)
       flat.actors.shade?.(ctx,models,screen,s,t,w,h)
       flowers?.paint(ctx,screen,s)
+      targets.paint(ctx,screen,s,aspect)
       if(markerFrame)reticles.paint(markerFrame,ctx,screen(player),s,aspect)
       flat.actors.paint(ctx,models,screen,s,t)
       if(ending==null&&skillScene.children.some(visiblePart))paintEffects(skillScene)
@@ -1384,10 +1386,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         }else if(u.kind==='base'||u.kind==='tower')flat.structure(ctx,u,x,y,s)
         else{ctx.fillStyle=color;ctx.fillRect(x-s*.5,y-s*.5,s,s)}
       }
-      if(!renderer&&(marker?.target===u||marker?.engagement?.target===u)){
-        const exact=marker.target===u&&marker.mode==='precise'
-        ring(x,y,(small?1.3:2.3)*s,exact?'#ffe598':'#ffcc76',exact?3:2.5)
-      }
       if(u.hero&&t-u.levelAt<1.5&&!reduced.matches){
         drawLevel(x,y-elevation(u,t)*tilt*s,s,t-u.levelAt)
       }
@@ -1418,9 +1416,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       if((!drawCrystals||!u.hero)&&u.azure>t)ring(x,y,1.8*s,'#3298ff',3)
       if((!drawCrystals||!u.hero)&&u.crimson>t)ring(x,y,2*s,'#ff5827',3)
       if(u.tempest||u.stormUntil>t)ring(x,y,(u.tempest?2.5:2.15)*s,'#95e8ff',2)
-      if(u===game.input.spectator)ring(x,y,2*s,"#ffe398",2.5)
       const shielded=shieldTotal(u,t)>0||u.veil>0
-      if(u===player||shielded&&(!drawShields||!u.hero&&u.kind!=='tower'))ring(x,y,1.65*s,shielded?'#9bfaff':'#eeffa9',2)
+      if(u!==player&&shielded&&(!drawShields||!u.hero&&u.kind!=='tower'))ring(x,y,1.65*s,'#9bfaff',2)
       // Full-health allies crowd the player's badge as the formation arrives.
       // Restore their bars as they leave, take damage or become selected.
       if(u.hero&&u!==player&&u.team===player.team&&u.hp===u.max&&u!==selected&&

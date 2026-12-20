@@ -37,6 +37,99 @@ export function targetMarker(game,lock,impact){
   return marker
 }
 
+// The bright edge of target-normal sits 77% of the way to the edge of
+// the texture. Reuse it for the browser's player and spectator indicators.
+function personalStyle(radius,color){
+  const width=2*radius/.77
+  return {scale:[width,width,width],color:new T.Color(color),opacity:1,mode:'normal'}
+}
+
+function prepareStyles(styles){
+  const result={}
+  for(const [name,modes] of Object.entries(styles)){
+    result[name]={}
+    for(const [mode,{scale,tint,multiplier}] of Object.entries(modes)){
+      const color=new T.Color().fromArray(tint).convertSRGBToLinear().multiplyScalar(multiplier)
+      result[name][mode]={scale,color,mode,opacity:Math.min(1,tint[3]*multiplier)}
+    }
+  }
+  result.personal={
+    player:personalStyle(1.65,0xeeffa9),
+    shield:personalStyle(1.65,0x9bfaff),
+    spectator:personalStyle(2,0xffe398)
+  }
+  return result
+}
+
+const groundHeight=.14
+
+function worldRings(scene,mesh,maps){
+  const normal=effectPool(scene,mesh,maps.normal)
+  const precise=effectPool(scene,mesh,maps.precise)
+  function add({scale,mode,color,opacity},name,position){
+    const ring=(mode==='normal'?normal:precise).take(opacity)
+    ring.name=name
+    ring.position.set(position.x,groundHeight,position.y)
+    ring.rotation.x=-Math.PI/2
+    // The source plane spans half a unit.
+    ring.scale.fromArray(scale).multiplyScalar(2)
+    ring.material.color.copy(color)
+  }
+  return {add,finish(){normal.finish();precise.finish()}}
+}
+
+// Match Three's sRGB texture sampling and linear material tint once per
+// distinct mask and color. Preserve the soft alpha at the ring's edges.
+function tintMask(image,color){
+  const canvas=document.createElement('canvas')
+  canvas.width=image.width
+  canvas.height=image.height
+  const ctx=canvas.getContext('2d')
+  // The APK plane's positive X edge has U=0.
+  ctx.translate(canvas.width,0)
+  ctx.scale(-1,1)
+  ctx.drawImage(image,0,0)
+  const pixels=ctx.getImageData(0,0,canvas.width,canvas.height)
+  const bytes=pixels.data
+  const sample=new T.Color()
+  const tables=[color.r,color.g,color.b].map(gain=>Uint8ClampedArray.from({length:256},
+    (_,i)=>255*sample.setScalar(i/255).convertSRGBToLinear().multiplyScalar(gain).convertLinearToSRGB().r))
+  for(let i=0;i<bytes.length;i+=4){
+    bytes[i]=tables[0][bytes[i]]
+    bytes[i+1]=tables[1][bytes[i+1]]
+    bytes[i+2]=tables[2][bytes[i+2]]
+  }
+  ctx.putImageData(pixels,0,0)
+  return canvas
+}
+
+function canvasRings(maps){
+  const cache=new Map(),layers=[]
+  let count=0
+  function add(style,name,position){
+    if(!style.mask){
+      const key=style.mode+':'+style.color.toArray().join(',')
+      if(!cache.has(key))cache.set(key,tintMask(maps[style.mode].image,style.color))
+      style.mask=cache.get(key)
+    }
+    const layer=layers[count++]??={}
+    layer.style=style
+    layer.position=position
+  }
+  function paint(ctx,screen,s,aspect){
+    ctx.save()
+    for(let i=0;i<count;i++){
+      const {style,position}=layers[i]
+      const [x,y]=screen(position,groundHeight)
+      const w=style.scale[0]*s,h=style.scale[1]*s*aspect
+      ctx.globalAlpha=style.opacity
+      ctx.drawImage(style.mask,x-w/2,y-h/2,w,h)
+    }
+    ctx.restore()
+  }
+  return {add,paint,begin(){count=0}}
+}
+
 export async function targetRings(scene,point=u=>u){
   const loader=new T.TextureLoader()
   const [{mesh,styles},normal,precise]=await Promise.all([
@@ -44,25 +137,19 @@ export async function targetRings(scene,point=u=>u){
     loader.loadAsync('assets/target-normal.png'),
     loader.loadAsync('assets/target-precise.png')
   ])
-  const pools={normal:effectPool(scene,mesh,normal),precise:effectPool(scene,mesh,precise)}
-  function draw(marker,hidden,visible){
-    if(marker&&!hidden.has(marker.target)&&visible(marker.target)){
-      const {mode,style,target}=marker
-      const {scale,tint,multiplier}=styles[style][mode]
-      const ring=pools[mode].take(Math.min(1,tint[3]*multiplier))
-      ring.name='Target '+mode+' '+style
-      const {x,y}=point(target)
-      ring.position.set(x,.14,y)
-      ring.rotation.x=-Math.PI/2
-      // The source plane spans half a unit. Convert to battlefield scale.
-      ring.scale.fromArray(scale).multiplyScalar(2)
-      ring.material.color.fromArray(tint).convertSRGBToLinear().multiplyScalar(multiplier)
+  const maps={normal,precise},art=prepareStyles(styles)
+  const rings=scene?worldRings(scene,mesh,maps):canvasRings(maps)
+  function place(marker,hidden,visible,player,shielded,spectator){
+    rings.begin?.()
+    if(player&&!hidden.has(player)&&visible(player))
+      rings.add(shielded?art.personal.shield:art.personal.player,'Player ring',point(player))
+    if(spectator&&!hidden.has(spectator)&&visible(spectator))
+      rings.add(art.personal.spectator,'Spectator ring',point(spectator))
+    for(let m=marker;m;m=m.engagement){
+      if(hidden.has(m.target)||!visible(m.target))continue
+      rings.add(art[m.style][m.mode],'Target '+m.mode+' '+m.style,point(m.target))
     }
+    rings.finish?.()
   }
-  return (marker,hidden,visible)=>{
-    draw(marker,hidden,visible)
-    if(marker?.engagement)draw(marker.engagement,hidden,visible)
-    pools.normal.finish()
-    pools.precise.finish()
-  }
+  return {place,paint:rings.paint}
 }
