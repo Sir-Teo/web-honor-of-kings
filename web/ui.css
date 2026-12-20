@@ -1691,9 +1691,6 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
   .battle #announcement:not(:empty)~#buffs span{font-size:10px;padding:2px 3px}
   .battle #portal{top:calc(clamp(95px,18vw,220px) + 8px)}
   .battle:has(#portal:not([hidden])) #buffs{top:32%;left:50%}
-  .battle:has(#summon:not([hidden])) #buffs{
-    top:calc(clamp(95px,18vw,220px) + 58px);left:1%;transform:none;align-items:start;max-width:30%
-  }
   .battle #summon:not([hidden])~#status{
     top:54%;width:94%;padding:.4em;white-space:normal
   }
@@ -1756,6 +1753,18 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
   .battle #buffs.compact,.battle #announcement:not(:empty)~#buffs.compact{
     left:max(172px,53%);right:calc(2% + var(--ping-width,0px));max-width:none;justify-content:flex-end;transform:none;gap:4px;flex-direction:row
   }
+  /* Give the lane buttons the right side and the effects strip one
+     full row below both quick purchases, above the objective banner. */
+  .battle:has(#summon:not([hidden])){
+    --summon-top:max(18%,108px);
+    --notice-top:calc(var(--summon-top) + 74px)
+  }
+  .battle #summon{top:var(--summon-top,18%)}
+  #battleControls #summon:not([hidden])~#buffs{
+    top:calc(var(--summon-top) + 41px);left:1%;right:max(52%,156px);
+    transform:none;max-width:none;align-items:start;justify-content:flex-start;flex-direction:row
+  }
+  .desktop #battleControls #summon:not([hidden])~#buffs{right:max(52%,210px)}
 }
 @media(orientation:landscape) and (max-width:539px){
   .battle #buffs,.battle #announcement:not(:empty)~#buffs{top:50px;left:31%;right:15%;transform:none;justify-content:center}

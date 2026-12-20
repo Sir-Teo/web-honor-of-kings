@@ -1,10 +1,17 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
-    for(const [width,height,hasTouch,lane] of [[1280,720,false,1],[320,568,true,2],[390,844,true,1],[740,320,true,0]]){
-      const page=await browser.newPage({viewport:{width,height},hasTouch})
+    for(const [width,height,hasTouch,lane,flat] of [[1280,720,false,1],[320,568,true,2],[390,844,true,1],[740,320,true,0],[844,390,true,2,true],[360,780,true,0,true]]){
+      const reduced=width===360
+      const page=await browser.newPage({viewport:{width,height},hasTouch,reducedMotion:reduced?'reduce':'no-preference'})
+      if(flat)await page.addInitScript(()=>{
+        const get=HTMLCanvasElement.prototype.getContext
+        HTMLCanvasElement.prototype.getContext=function(type,...args){
+          return type.startsWith('webgl')?null:get.call(this,type,...args)
+        }
+      })
       const errors=[]
       page.on('pageerror',e=>errors.push(e.message))
       page.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
@@ -44,19 +51,21 @@ async function main(){
         return box('#summon').bottom<=banner.top&&detail.bottom<=banner.bottom&&detail.right<=banner.right
       }))
       const pose=()=>page.evaluate(()=>orbit.children.find(c=>c.isSkinnedMesh).skeleton.boneMatrices.slice(0,16).join())
-      const first=await pose()
       await page.evaluate(()=>{game.player.x+=1})
-      await page.waitForFunction(()=>orbit.position.x===game.player.x&&game.time>600.55)
-      assert.notEqual(await pose(),first)
+      await page.waitForFunction(()=>Math.abs(orbit.position.x-game.player.x)<.001&&game.time>600.55)
+      const first=await pose(),time=await page.evaluate(()=>game.time)
+      await page.waitForFunction(t=>game.time>t+.3,time)
+      assert.equal(await pose()===first,reduced)
       for(const b of await page.locator('#summon button').all()){
         assert.ok(await b.evaluate(el=>{
           const r=el.getBoundingClientRect()
           return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
         }))
       }
+      if(process.env.BOW_CAPTURE)await page.screenshot({path:process.env.BOW_CAPTURE+'summon'+width+'.jpg'})
       assert.ok(await page.evaluate(()=>{
         const buff=document.querySelector('#buffs span').getBoundingClientRect()
-        return ['#status','#quick','#summon'].every(id=>{
+        return ['#status','#quick','#quickAlt','#summon','#announcement'].every(id=>{
           const r=document.querySelector(id).getBoundingClientRect()
           return r.bottom<=buff.top||r.top>=buff.bottom||r.left>=buff.right||r.right<=buff.left
         })

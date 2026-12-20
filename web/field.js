@@ -246,7 +246,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   dew.src='assets/skills/dew.png'
   const radar=minimap(mini,map.image,game,portraits,frames.flight,reduced)
   let updateTerrain
-  const drawOverlord=overlordEffect(scene,game)
+  const drawOverlord=overlordEffect(skillScene,game,displayPoint)
   function actorLighting(body){
     if(renderer)lightBody(body,quality)
     else if(shadows)body.traverse(part=>{
@@ -997,6 +997,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     flowers?.update(visible,reduced.matches,ending)
     drawSpirits?.(visible,reduced.matches,ending)
     if(renderer||ending==null)skills.draw(hidden,visible,models,reduced.matches,aspect)
+    if(renderer||ending==null)drawOverlord(hidden,visible,reduced.matches)
     drawDisrupt?.(hidden,visible,reduced.matches,ending!=null)
     if(renderer){
       if(ending==null)protection?.draw(hidden,visible,reduced.matches)
@@ -1004,7 +1005,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       drawShields(hidden,visible,reduced.matches)
       reticles.place(markerFrame,displayPoint(player))
       updateTerrain?.(t,game.heroes,hidden,visible,reduced.matches)
-      drawOverlord(hidden,visible)
       inset.world(renderer,scene)
       renderer.render(scene,camera)
       if(ending!=null)return

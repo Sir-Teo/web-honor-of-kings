@@ -1,9 +1,9 @@
 import {animate,bodyFactory,motion} from './models.js'
 
 // Only one Shadow Overlord can be claimed during a summon window.
-export function overlordEffect(scene,game){
+export function overlordEffect(scene,game,point=u=>u){
   let nextLoad=570,create,clip,body
-  return (hidden,visible)=>{
+  return (hidden,visible,reduced)=>{
     const t=game.time
     if(!create){
       if(t>=nextLoad&&t<1260){
@@ -28,7 +28,8 @@ export function overlordEffect(scene,game){
       scene.add(body)
     }
     body.visible=true
-    body.position.set(carrier.x,.1,carrier.y)
-    animate(body,clip,t-carrier.summonAt)
+    const {x,y}=point(carrier)
+    body.position.set(x,.1,y)
+    animate(body,clip,reduced?0:t-carrier.summonAt)
   }
 }
