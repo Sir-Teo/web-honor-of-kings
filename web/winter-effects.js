@@ -94,9 +94,9 @@ export async function winterEffects(scene,game){
     return m
   }
   const forward=new T.Vector3(-1,0,0),direction=new T.Vector3()
-  return (hidden,visible,reduced)=>{
+  return (hidden,visible,reduced,flight=game)=>{
     const t=game.time,team=game.player.team
-    for(const shot of game.shots){
+    for(const shot of flight.shots){
       if(shot.launch||shot.u.hero?.id!==152||!visible(shot)||!inSight(game,shot,team))continue
       const dx=shot.v.x-shot.x,dy=shot.v.y-shot.y,d=Math.hypot(dx,dy)||1
       const offset=(shot.offset||0)*Math.min(.66,d*.27,shot.travel*.42)

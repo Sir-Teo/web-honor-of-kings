@@ -341,7 +341,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   scene.add(endingScene)
   const skillScene=renderer?scene:new T.Scene()
   if(!renderer)scene.add(skillScene)
-  const skills=battleSkills(skillScene,game,camera,!renderer,displayPoint),fx=skills.fx
+  const skills=battleSkills(skillScene,game,camera,!renderer,displayPoint,frames.flight),fx=skills.fx
   const visiblePart=m=>m.visible&&(m.isMesh||m.isSprite||m.children.some(visiblePart))
   let effectStage
   function paintEffects(group){
@@ -923,6 +923,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     const detail=aimWindow(game,hidden,longShot,onScreen)
     inset.begin(detail)
     const visible=u=>(Math.abs(u.x-cx)<w/2/s+6&&Math.abs(u.y-cy)<h/2/s/aspect+9)||!!detail&&inset.contains(u)
+    frames.project(visible)
     poseActors(t,visible)
     flowers?.update(visible,reduced.matches,ending)
     drawSpirits?.(visible,reduced.matches,ending)
@@ -1692,9 +1693,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
       ctx.restore()
     }
-    for(const shot of game.shots){
-      if(shot.launch||shot.meleeAt!=null)continue
-      if(shot.laneType&&(fx.lane||shot.u.windup===shot))continue
+    for(const shot of frames.flight.shots){
+      if(shot.laneType&&fx.lane)continue
       if(!inSight(game,shot,player.team))continue
       if(shot.laneType){
         const bolt=shot.u.team===player.team?blueShot:redShot

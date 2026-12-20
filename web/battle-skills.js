@@ -40,7 +40,7 @@ const groups=[
   ['winter',winterEffects,152],['luban',lubanEffects,112],['lane',laneShots]
 ]
 
-export function battleSkills(scene,game,camera,canvas,displayPoint=u=>u){
+export function battleSkills(scene,game,camera,canvas,displayPoint=u=>u,flight=game){
   const fx={},ids=game.heroes.map(u=>u.hero.id)
   const queue=groups.filter(([key,,...owners])=>key==='winter'||!owners.length||owners.some(id=>ids.includes(id)))
   async function load([name,create]){
@@ -61,15 +61,15 @@ export function battleSkills(scene,game,camera,canvas,displayPoint=u=>u){
   }
   function draw(hidden,visible,models,reduced,aspect){
     fx.luban?.(visible)
-    fx.winter?.(hidden,visible,reduced)
-    fx.bow?.(visible)
-    fx.ranged?.(visible,aspect)
+    fx.winter?.(hidden,visible,reduced,flight)
+    fx.bow?.(visible,flight)
+    fx.ranged?.(visible,aspect,flight)
     fx.echo?.(hidden,visible,reduced)
     fx.divine?.(visible)
     fx.lightning?.(visible,reduced)
     fx.tyrant?.(visible,reduced)
     fx.garuda?.(hidden,visible,reduced,displayPoint)
-    fx.yu?.(hidden,visible,displayPoint)
+    fx.yu?.(hidden,visible,displayPoint,flight)
     fx.hammer?.(hidden,visible,reduced,models,displayPoint)
     fx.mech?.(hidden,visible,displayPoint)
     fx.qiao?.(hidden,visible,reduced,displayPoint)
@@ -84,8 +84,8 @@ export function battleSkills(scene,game,camera,canvas,displayPoint=u=>u){
     fx.slam?.(hidden,visible)
     fx.kaizer?.(hidden,visible,displayPoint)
     fx.spear?.()
-    fx.fire?.(hidden,visible)
-    fx.lane?.(visible)
+    fx.fire?.(hidden,visible,flight)
+    fx.lane?.(visible,flight)
   }
   return {preload,stream,draw,fx}
 }

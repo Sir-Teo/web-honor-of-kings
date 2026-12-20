@@ -19,8 +19,8 @@ export async function laneShots(scene,game){
   const shells=effectPool(scene,data.shell,fire,{transparent:false,depthWrite:true})
   const trails=[blue,red].map(map=>effectPool(scene,data.trail,map,{blending:T.AdditiveBlending}))
   const up=new T.Vector3(0,1,0),right=new T.Vector3(1,0,0),tangent=new T.Vector3()
-  return visible=>{
-    for(const shot of game.shots){
+  return (visible,flight=game)=>{
+    for(const shot of flight.shots){
       const {laneType:type,u,v,flightDistance}=shot
       if(!flightDistance||!visible(shot)||!inSight(game,shot,game.player.team))continue
       const [height,arc,length]=profiles[type]
@@ -43,7 +43,7 @@ export async function laneShots(scene,game){
       }else if(type==='cannon'||type==='siege'){
         const shell=shells.take()
         shell.position.set(shot.x,y,shot.y)
-        shell.rotation.x=(game.time-shot.release)*18
+        shell.rotation.x=(flight.time-shot.release)*18
         shell.scale.setScalar(type==='cannon'?.22:.29)
       }
       // The cart streak extends from -20.55 to +4.67 on local X.

@@ -17,6 +17,12 @@ async function main(){
         }
       })
       // Drive the actual battle loop with a deterministic refresh rate.
+      await p.route('**/game.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('matchTeams(pick,pool)',
+          '[[166,109,118,129,153],[123,152,174,184,142]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
+        await route.fulfill({response,body})
+      })
       await p.route('**/battle.js',async route=>{
         const response=await route.fetch()
         const body=(await response.text()).replace('raf=requestAnimationFrame(frame)',`
@@ -36,6 +42,8 @@ async function main(){
           poseActors(t,visible)
           window.actor=models.get(player)
           window.battleScene=scene
+          window.skillScene=skillScene
+          window.hasBolts=!!(fx.ranged&&fx.lane)
           window.projected=screen(player)
           window.fallback=!!flat
         `)
@@ -53,7 +61,7 @@ async function main(){
       await p.waitForFunction(()=>{
         if(!window.drawAt)return false
         drawAt(0)
-        return !!window.actor&&shieldX()!=null&&orbitX()!=null
+        return !!window.actor&&shieldX()!=null&&orbitX()!=null&&hasBolts
       })
       assert.equal(await p.evaluate(()=>fallback),flat)
       await p.keyboard.down('d')
@@ -91,15 +99,55 @@ async function main(){
       const goal=await p.evaluate(()=>game.input.order?.goal)
       close(goal.x,to.x)
       close(goal.y,to.y)
+      const shots=await p.evaluate(async()=>{
+        const {heart}=await (await fetch('assets/ranged.json')).json()
+        const {shell}=await (await fetch('assets/lane-shots.json')).json()
+        game.input.order=null
+        game.player.whirlUntil=0
+        const daji=game.heroes.find(h=>h.hero.id===109)
+        Object.assign(daji,{x:46,y:48})
+        const cannon=game.add(0,'minion',{x:46,y:52},2000,100,8)
+        cannon.skin='cannon0'
+        const targets=[48,52].map(y=>game.add(1,'minion',{x:54,y},5000,10,1))
+        for(const target of targets)target.skin='warrior1'
+        game.attack(daji,targets[0])
+        game.attack(cannon,targets[1])
+        const heroShot=game.shots.find(s=>s.u===daji)
+        cannon.windup.release=heroShot.launch.at
+        const mesh=name=>skillScene.children.find(m=>m.visible&&m.name===name)
+        for(let i=0;i<30&&heroShot.launch;i++)drawAt(1/30)
+        const snapshots=Array.from({length:5},(_,i)=>{
+          drawAt(i?1/120:0)
+          const ball=mesh(shell.name)
+          return {time:game.time,hp:targets.map(v=>v.hp),world:heroShot.x,heart:mesh(heart.name).position.toArray(),
+            shell:ball.position.toArray(),spin:ball.rotation.x}
+        })
+        for(let i=0;i<16&&game.shots.length;i++)drawAt(1/30)
+        return {snapshots,hp:targets.map(v=>v.hp),removed:!mesh(heart.name)&&!mesh(shell.name)}
+      })
+      const first=shots.snapshots[0],last=shots.snapshots[4]
+      assert.ok(last.world>first.world&&last.shell[0]>first.shell[0])
+      for(const [i,f] of shots.snapshots.entries()){
+        if(i<4){
+          close(f.time,first.time)
+          close(f.world,first.world)
+        }
+        assert.deepEqual(f.hp,[5000,5000])
+        for(let k=0;k<3;k++)close(f.heart[k],first.heart[k]+(last.heart[k]-first.heart[k])*i/4)
+        close(f.shell[0],first.shell[0]+(last.shell[0]-first.shell[0])*i/4)
+        close(f.spin,first.spin+18*i/120)
+      }
+      assert.ok(shots.hp.every(n=>n<5000)&&shots.removed)
+      await p.keyboard.down('d')
+      await p.evaluate(()=>drawAt(1/30))
       await p.emulateMedia({reducedMotion:'reduce'})
       await p.waitForFunction(()=>{
         drawAt(0)
         return actor.position.x===game.player.x
       })
-      const snap=await p.evaluate(()=>{drawAt(0);return actor.position.x})
-      close(snap,frames[4].x)
+      await p.keyboard.up('d')
       assert.deepEqual(errors,[])
-      console.log(flat?'Canvas':'WebGL','120 Hz walk, leg animation, shield, camera, mouse targeting and reduced motion passed')
+      console.log(flat?'Canvas':'WebGL','120 Hz walk, leg animation, shield, camera, mouse targeting, Daji, cannon and reduced motion passed')
       await p.close()
     }
   }finally{await browser.close()}

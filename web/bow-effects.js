@@ -37,9 +37,9 @@ export async function bowEffects(scene,game){
     light.scale.set(length/.7,width/.1,1)
   }
   const tip=new T.Vector3()
-  return visible=>{
+  return (visible,flight=game)=>{
     const team=game.player.team
-    for(const shot of game.shots){
+    for(const shot of flight.shots){
       if(shot.launch||!shot.bow||!visible(shot)||!inSight(game,shot,team))continue
       const dx=shot.v.x-shot.x,dy=shot.v.y-shot.y,d=Math.hypot(dx,dy)||1
       const yaw=Math.atan2(dx,dy),size=shot.secondary?.76:1

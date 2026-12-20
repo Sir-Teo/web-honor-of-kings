@@ -25,13 +25,13 @@ export async function flamePools(scene){
 export async function flameModels(scene,game){
   const {balls,funnels,shields,cores,beams}=await flamePools(scene)
   const up=new T.Vector3(0,1,0),direction=new T.Vector3()
-  return (hidden,visible)=>{
+  return (hidden,visible,flight=game)=>{
     const t=game.time,team=game.player.team
-    for(const shot of game.shots){
+    for(const shot of flight.shots){
       if(shot.launch||shot.u.hero?.id!==142||!visible(shot)||!inSight(game,shot,team))continue
       const ball=balls.take()
       ball.position.set(shot.x,rangedHeight(shot),shot.y)
-      ball.rotation.set(0,Math.atan2(shot.v.x-shot.x,shot.v.y-shot.y),t*11,'YXZ')
+      ball.rotation.set(0,Math.atan2(shot.v.x-shot.x,shot.v.y-shot.y),flight.time*11,'YXZ')
       ball.scale.setScalar(2.8)
     }
     for(const p of game.fireballs){

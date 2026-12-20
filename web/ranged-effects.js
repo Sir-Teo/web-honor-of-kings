@@ -30,8 +30,8 @@ export async function rangedEffects(scene,game,camera){
   if(!ids.length)return null
   const pools=await rangedPools(scene,ids)
   const axis=new T.Vector3(1,0,0),dir=new T.Vector3()
-  return (visible,aspect)=>{
-    for(const shot of game.shots){
+  return (visible,aspect,flight=game)=>{
+    for(const shot of flight.shots){
       const id=shot.u.hero?.id
       if(!pools[id]||shot.launch||!visible(shot)||!inSight(game,shot,game.player.team))continue
       const mesh=pools[id].take(),dx=shot.v.x-shot.x,dz=shot.v.y-shot.y
@@ -46,7 +46,7 @@ export async function rangedEffects(scene,game,camera){
           mesh.rotateZ(Math.atan2(-dz*aspect,dx))
           mesh.scale.set(46,3.6,1)
         }else{
-          mesh.rotateZ(id===109?.28*Math.sin(game.time*18):game.time*9)
+          mesh.rotateZ(id===109?.28*Math.sin(flight.time*18):flight.time*9)
           mesh.rotateX(id===109?-Math.PI/2:Math.PI/2)
           mesh.scale.setScalar(id===109?3.5:1.6)
         }
