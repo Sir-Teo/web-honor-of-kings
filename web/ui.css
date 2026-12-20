@@ -2529,18 +2529,28 @@ dialog:has(:is(.practicePanel,.practicePicker)){padding:0;width:min(720px,95vw);
 #practiceTeleport img{border-radius:50%}
 dialog:has(.practiceMap){width:fit-content;max-height:min(96dvh,var(--safe-height));padding:.7em}
 .practiceMap{display:flex;align-items:center;gap:1em;font-size:clamp(13px,2.2dvh,17px)}
-.practiceMap div{position:relative}
+.practiceMap .destination{position:relative}
 .practiceMap canvas{width:min(62vw,calc(var(--safe-height) - 56px),540px);display:block;cursor:crosshair;outline:1px solid #9ed7ff}
 .practiceMap img{position:absolute;width:14%;transform:translate(-50%,-50%)}
 .practiceMap h2{color:var(--gold)}
 :is(.practicePanel,.practicePicker,.practiceMap) :is(button,h2,p){margin-block:0}
-.practiceMap aside{max-width:12em;display:grid;gap:1em}
+.practiceMap aside{width:14em;display:grid;gap:.7em}
+.teleportHero{display:flex;gap:.5em}
+.teleportHero label,.targetVision:not([hidden]){cursor:pointer;display:flex;align-items:center;gap:.4em}
+.teleportHero label{position:relative;flex:1;padding:.4em;border:1px solid #90a9c472;background:#102846}
+.teleportHero input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;margin:0}
+.teleportHero label:has(:focus-visible){outline:2px solid #78e2ff}
+.teleportHero label:has(:checked){background:#695334;color:var(--gold);border-color:var(--gold)}
+.teleportHero label:has(:disabled){opacity:.45}
+.teleportHero i{width:2em;height:2em;border-radius:50%;background-position:center 20%;background-size:cover}
+.targetVision input{width:1.3em;height:1.3em;accent-color:var(--gold)}
 @media(pointer:coarse){.practiceMap small{display:none}}
 @media(orientation:portrait){
  .practiceMap{flex-direction:column}
- .practiceMap canvas{width:min(83vw,calc(var(--safe-height) - 185px),540px)}
+ .practiceMap canvas{width:min(83vw,calc(var(--safe-height) - 248px),540px)}
  .practiceMap aside{grid-template-columns:1fr auto;max-width:none;width:100%;gap:.3em}
- .practiceMap button{grid-area:1/2/3/3}
+ .practiceMap button{grid-area:1/2/2/3}
+ .practiceMap :is(.teleportHero,p,small,.targetVision){grid-column:1/-1}
 }
 
 #training small:not(:empty){display:block;color:#d2f0ff;font-size:.82em;line-height:1;white-space:nowrap}

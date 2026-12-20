@@ -1,7 +1,7 @@
 import {art,heroes} from './heroes.js'
 import {commonSkills,canTeleport} from './common.js'
 import {maxLevel} from './skill-order.js'
-import {practiceCommand,practiceTeleport,comboDps,comboGap} from './practice.js'
+import {practiceCommand,practiceTeleport,comboDps,comboGap,targetVisionSeconds} from './practice.js'
 import {bindCampGuide} from './camp-guide.js'
 
 export function chooseOpponent(dialog,pick,spell,launch){
@@ -63,23 +63,50 @@ export function chooseOpponent(dialog,pick,spell,launch){
 
 function practiceMap(dialog,g,mini,resume,back){
   dialog.innerHTML=`<section class="practiceMap">
-    <div>
+    <div class="destination">
       <canvas tabindex="0" width="480" height="480" aria-label="Teleport destination. Move with arrow keys and press Enter."></canvas>
       <img hidden src="assets/map-ring-yellow.png" alt="">
     </div>
     <aside>
       <h2>Teleport</h2>
+      <div class="teleportHero" role="group" aria-label="Move hero">
+        ${g.heroes.map((u,i)=>`<label><input type="radio" name="trainee" value="${i}" aria-keyshortcuts="${i?'E':'Y'}">
+          <i style="background-image:url('${art(u.hero)}')"></i>${i?'Enemy':'You'}</label>`).join('')}
+      </div>
+      <label class="targetVision" hidden><input type="checkbox" checked> Scout landing for ${targetVisionSeconds}s</label>
       <p role="status">Choose a spot on the map.</p>
-      <small>Arrow keys to aim · Enter to go</small>
+      <small>Y / E to select · Arrows to aim · Enter to go</small>
       <button>Back</button>
     </aside>
   </section>`
   const map=dialog.querySelector('canvas'),cursor=dialog.querySelector('img')
+  const choices=[...dialog.querySelectorAll('[name=trainee]')]
+  const scout=dialog.querySelector('.targetVision input'),status=dialog.querySelector('p')
   map.getContext('2d').drawImage(mini,0,0,map.width,map.height)
-  let x=g.player.x,y=g.player.y
+  let x,y,u
+  function select(i){
+    u=g.heroes[i]
+    choices[i].checked=true
+    scout.parentElement.hidden=i===0
+    x=u.x;y=u.y
+    status.textContent='Move '+u.hero.name+' to open ground.'
+    cursor.hidden=true
+    map.focus({preventScroll:true})
+  }
+  choices.forEach((radio,i)=>{
+    radio.disabled=!canTeleport(g,g.heroes[i])
+    radio.onchange=()=>select(i)
+  })
+  dialog.firstElementChild.onkeydown=e=>{
+    if(e.ctrlKey||e.altKey||e.metaKey)return
+    const i=['y','e'].indexOf(e.key.toLowerCase())
+    if(i<0||choices[i].disabled)return
+    e.preventDefault()
+    select(i)
+  }
   function go(){
-    if(practiceTeleport(g,x,y))resume(true)
-    else dialog.querySelector('p').textContent='Choose open ground.'
+    if(practiceTeleport(g,x,y,u,scout.checked))resume(true)
+    else status.textContent='Choose open ground.'
   }
   map.onclick=e=>{
     const box=map.getBoundingClientRect()
@@ -102,7 +129,7 @@ function practiceMap(dialog,g,mini,resume,back){
   }
   dialog.querySelector('button').onclick=back
   dialog.scrollTop=0
-  map.focus({preventScroll:true})
+  select(choices[0].disabled?1:0)
 }
 
 export function updatePracticeDps(label,g){
@@ -174,7 +201,7 @@ export function practicePanel(dialog,g,actions){
     if(!e.repeat)jungle.click()
   }
   function render(){
-    jump.disabled=!canTeleport(g,g.player)
+    jump.disabled=!g.heroes.some(u=>canTeleport(g,u))
     jump.title=jump.disabled?(g.player.hp?'Wait for actions and control effects to end':'Revive first'):''
     panel.querySelector('[data-action=ai]').setAttribute('aria-pressed',state.ai)
     panel.querySelector('[data-action=waves]').setAttribute('aria-pressed',Number.isFinite(g.wave))

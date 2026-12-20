@@ -201,3 +201,42 @@ test('mirror combos split after revives, reset keeps scoreboard damage intact',(
   assert.equal(g.practice.combo,null)
   assert.equal(g.practice.previous,null)
 })
+
+test('placing the training opponent scouts only the chosen ground and keeps ordinary vision rules',()=>{
+  const {g,p,e}=setup()
+  const order=g.input.order={goal:{x:40,y:50}}
+  g.scout(p,{x:10,y:80},5,45)
+  const other=g.scouts[0]
+  e.recall=4;e.route=[{x:55,y:55}];e.commonReady=99
+  assert.ok(practiceTeleport(g,80,52,e,true))
+  assert.deepEqual([e.x,e.y,e.route,e.recall,e.commonReady],[80,52,null,0,99])
+  assert.deepEqual([p.x,p.y,g.input.order],[48,52,order])
+  assert.equal(g.concealed(e,p.team),false)
+  assert.equal(g.practice.zone.until,30)
+  e.hiddenUntil=8
+  assert.equal(g.concealed(e,p.team),true)
+  e.hiddenUntil=0
+  e.x-=10
+  assert.equal(g.concealed(e,p.team),true)
+  e.x+=10
+  g.time=30
+  assert.equal(g.concealed(e,p.team),true)
+  assert.ok(practiceTeleport(g,78,52,e,true))
+  assert.deepEqual(g.scouts,[other,g.practice.zone])
+  assert.ok(practiceTeleport(g,82,52,e,false))
+  assert.deepEqual(g.scouts,[other])
+  assert.equal(g.concealed(e,p.team),true)
+})
+
+test('enemy placement cannot bypass movement locks or affect another mode',()=>{
+  const {g,e}=setup()
+  for(const u of [g.units[0],{...e}]){
+    assert.equal(practiceTeleport(g,78,52,u,true),false)
+  }
+  e.stun=2
+  assert.equal(practiceTeleport(g,78,52,e,true),false)
+  assert.deepEqual([e.x,e.y,g.scouts.length],[52,48,0])
+  const normal=new Match(heroes[0])
+  assert.equal(practiceTeleport(normal,78,52,normal.heroes[5],true),false)
+  assert.equal(normal.scouts.length,0)
+})

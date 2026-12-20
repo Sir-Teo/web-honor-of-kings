@@ -180,6 +180,8 @@ After a match, open **Statistics → Lead** and drag along the chart or use the 
 
 ### Hero practice
 
+To repeat a distant shot, select **Practice → Teleport → Enemy**. Tap the landing spot or press **E**, use the arrow keys and press **Enter**. **Y** switches back to your hero. Enemy placement and **Scout landing for 30s** are browser practice options. Scouting gives your side sight within eight units of that spot. An enemy can leave the area or use stealth. Placing the opponent again replaces the previous practice scout. Turn off Enemy AI to keep them stationary. Run `node tests/practice-aim.cjs` to check the complete drill, including the damage report.
+
 To practice a river fight, open the score, choose **Objectives → Attacks**, then **Try sweep**, **Try roar** or **Try slam**. On desktop, press **Tab**, **3**, then **↓**. Use **←** and **→** to pick a boss and **Enter** to open its guide. Press **↓** to reach the drills. Choose a move with the arrows and press **Enter**. Walk left from Overlord or right from Tyrant to practice clearing the red rim.
 
 This browser practice tool resets the chosen boss and moves you to the open side of the pit. After one second the boss winds up once. Attacking it starts a regular fight. The clock and other pit stay unchanged. Tempest Dragon drills require a live dragon. In a normal match, **Attacks** shows dodge tips and the time left until a visible attack hits. Run `node tests/pit-guide.cjs` with the game server running to check the controls.

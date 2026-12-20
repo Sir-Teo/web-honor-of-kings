@@ -87,13 +87,24 @@ export function practiceCommand(g,u,command){
   return true
 }
 
-export function practiceTeleport(g,x,y){
-  const u=g.player
-  if(!g.practice||!canTeleport(g,u))return false
+export const targetVisionSeconds=30
+export function practiceTeleport(g,x,y,u=g.player,scout=false){
+  if(!g.practice||!g.heroes.includes(u)||!canTeleport(g,u))return false
   const dest=nearGround(x,y,3)
   if(!dest)return false
   endRecall(u)
-  g.input.order=g.input.bufferedAttack=null
+  if(u===g.player)g.input.order=g.input.bufferedAttack=null
+  else{
+    // A fixed patch of sight lets the player practice long shots. Moving
+    // the opponent again replaces only this scout, never a skill's vision.
+    const mode=g.practice
+    if(mode.zone)g.scouts=g.scouts.filter(z=>z!==mode.zone)
+    mode.zone=null
+    if(scout){
+      mode.zone={...dest,team:g.player.team,range:8,until:g.time+targetVisionSeconds}
+      g.scouts.push(mode.zone)
+    }
+  }
   u.moving=false
   teleportTo(g,u,dest)
   return true
