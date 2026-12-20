@@ -37,7 +37,7 @@ export async function timePools(scene,quality,enemy=false){
     pools[name]=effectPool(scene,data[name],map,options)
   }
   for(const [key,map] of Object.entries({digits,face,needle,back})){
-    pools[key]=effectPool(scene,data.watch,map,key==='needle'?{blending:T.AdditiveBlending}:{})
+    pools[key]=effectPool(scene,data.watch,map,{})
   }
   const ticks=watchFace(face.image,fluxHand(clocks,.2,enemy,low).rgb)
   return {pools,clocks,low,enemy,digits:digits.image,face:ticks,needle:needle.image,back:back.image}
@@ -68,13 +68,12 @@ export async function timeEffects(scene,game){
   function clock(p,r,age,field,reduced){
     spellClock(assets,(key,scale,y,yaw,alpha)=>place(key,p,y,yaw,r*scale,alpha),age,field,reduced)
   }
-  function draw(hidden,visible,displayPoint,reduced,now){
-    const t=game.time,team=game.player.team
-    for(const shot of game.timeShots){
-      if(!visible(shot)||shot.u.team!==team&&!inSight(game,shot,team))continue
+  function draw(hidden,visible,displayPoint,reduced,flight){
+    const t=game.time,team=game.player.team,now=flight.time
+    for(const shot of flight.timeShots){
       const r=shot.ultimate?1.22:.87
-      place(shot.ultimate?'orb':'bomb',shot,1.2,t*9,r/(shot.ultimate?.88:.12),1)
-      const core=place('wave',shot,1.24,-t*7,r*1.3,1)
+      place(shot.ultimate?'orb':'bomb',shot,1.2,now*9,r/(shot.ultimate?.88:.12),1)
+      const core=place('wave',shot,1.24,-now*7,r*1.3,1)
       core.rotation.x=-Math.PI/3
     }
     for(const f of game.timeFields){
@@ -84,14 +83,14 @@ export async function timeEffects(scene,game){
       if(!(u.bomb||u.flux)||hidden.has(u)||!visible(u))continue
       if(u.bomb?.until>t)clock(displayPoint(u),4,now+3-u.bomb.until,false,reduced)
       if(u.flux?.until>t){
-        const fade=Math.min(1,(u.flux.until-t)*4)
-        place('flux',displayPoint(u),.15,t*4,2.6,fade)
-        place('helix',displayPoint(u),.3,-t*5,1.8,.62*fade)
+        const fade=Math.min(1,Math.max(0,u.flux.until-now)*4)
+        place('flux',displayPoint(u),.15,now*4,2.6,fade)
+        place('helix',displayPoint(u),.3,-now*5,1.8,.62*fade)
       }
     }
     for(const f of game.fx){
       if(!f.timeSpell||!visible(f.p)||!inSight(game,f.p,team))continue
-      const a=(t-f.start)/f.duration
+      const a=(now-f.start)/f.duration
       if(a<0||a>=1)continue
       const r=f.r*(.35+.65*Math.sqrt(a))
       if(f.timeSpell==='bomb')place('pop',f.p,.18,a*4,r/.75,1-a)

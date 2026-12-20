@@ -8,13 +8,14 @@ import {leapPoint,staffPoint} from './wukong.js'
 import {dianPoint} from './dian-motion.js'
 import {hammerPoint} from './wuyan.js'
 import {heartSpeed,soulPosition} from './daji.js'
+import {timeContact,timeShotSpeed} from './sun-bin.js'
 
 // Display only. World coordinates and collision tests stay on the match clock.
 // Capture the state before the last fixed step of each browser frame, then
 // reuse those endpoints until the next simulation step.
 export function frameMotion(game,hidden){
   const samples=new WeakMap()
-  const bolts=new WeakMap(),flight={shots:[],rockets:[],sunArrows:[],dajiShots:[],time:game.time}
+  const bolts=new WeakMap(),flight={shots:[],rockets:[],sunArrows:[],dajiShots:[],timeShots:[],time:game.time}
   let start=-Infinity,step=0,frame=0,fraction=1
   function capture(){
     start=game.time
@@ -110,6 +111,20 @@ export function frameMotion(game,hidden){
     flight.time=progress?game.time+dt*progress:game.time
     globalShots(game.sunArrows,flight.sunArrows,sunSpeed,sunRadius,dt,progress)
     globalShots(game.rockets,flight.rockets,rocketSpeed,rocketRadius,dt,progress)
+    flight.timeShots.length=0
+    for(const shot of game.timeShots||[]){
+      if(!visible(shot)||shot.u.team!==game.player.team&&!inSight(game,shot,game.player.team))continue
+      if(!progress){flight.timeShots.push(shot);continue}
+      // Avoid telegraphing an interception by a hidden unit. The actual
+      // impact is resolved against all targets at the next match tick.
+      const step=Math.min(shot.left,timeShotSpeed*dt)
+      const contact=timeContact(game,shot,step,e=>hidden?.has(e))
+      const distance=(contact?.distance??step)*progress
+      const p=copy(shot)
+      p.x+=p.dx*distance
+      p.y+=p.dy*distance
+      flight.timeShots.push(p)
+    }
     flight.dajiShots.length=0
     for(const shot of game.dajiShots||[]){
       if(!visible(shot)||!inSight(game,shot,game.player.team))continue

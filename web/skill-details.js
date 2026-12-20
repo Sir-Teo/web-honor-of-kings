@@ -13,7 +13,7 @@ import {ramDamage,magmaShield,tremorDamage} from './lian-po.js'
 import {slashDamage,soulDamage,leapDamage,sweepHealing,shieldPerSoul,soulSlow,ringDefense} from './lu-bu.js'
 import {recoveryRate} from './kits.js'
 import {grenadeDamage,rocketDamage,airDamage} from './luban.js'
-import {bombDamage,fieldDamage,timeReduction} from './sun-bin.js'
+import {bombHit,bombDamage,bombSlow,fieldDamage,fieldBlast,fluxSpeed,timeReduction} from './sun-bin.js'
 import {staffShield,vaultStrike,staffSlam,markDamage} from './wukong.js'
 import {spearDamage,starDamage} from './ying.js'
 import {starReduction,burnDamage} from './starburn.js'
@@ -57,7 +57,12 @@ export function skillDetails(p,i,t){
       return [value(leapDamage(r,a)),'+'+ringDefense(r)+' defenses',value(heal,'HP per hero')]
     }
     case 112:return [value([grenadeDamage,rocketDamage,airDamage][i](r,a),i===2?'per bomb':'damage')]
-    case 118:return [!i?value(bombDamage(r,m),'explosion damage'):i===1?percent(timeReduction(p))+' cooldown reduction':value(fieldDamage({rank:r,magic:m}),'initial damage')]
+    case 118:{
+      if(!i)return [value(bombHit(r,m),'on hit'),value(bombDamage(r,m),'explosion damage'),percent(bombSlow(r))+' slow']
+      if(i===1)return ['+'+fluxSpeed(r)+' move speed',percent(timeReduction(p))+' cooldown reduction']
+      const shot={rank:r,magic:m}
+      return [value(fieldDamage(shot),'on impact'),value(fieldBlast(shot),'after 5s')]
+    }
     case 167:return i===2?[value(staffSlam(r,a)),value(markDamage(r,a),'per mark')]:
       [i===1?value(vaultStrike(r,a),'vault damage'):value(staffShield(p),'shield')]
     case 538:{

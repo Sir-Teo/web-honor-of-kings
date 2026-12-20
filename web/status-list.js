@@ -21,6 +21,7 @@ import {stacks as bowStacks} from './hou-yi.js'
 import {chargeLevel,spearForms,spearCount} from './ying.js'
 import {onPath} from './shadow.js'
 import {captivatePenalty} from './daji.js'
+import {hourglassSpeed} from './sun-bin.js'
 
 const source=(name,file,detail)=>({name,icon:'assets/'+file+'.png',detail})
 const itemIndex=new Map(items.map(i=>[i.id,i]))
@@ -260,7 +261,15 @@ export function statusList(g,{movement='Steer',castLock}={}){
     add('song',labels,info,Math.max(p.songEnd||0,p.tuneEnd||0),'bow song')
   }
   if(p.wardEnd>t&&id!==184)add('ward','Defense +'+Math.round(p.ward),skill(184,2),p.wardEnd)
+  if(p.bomb?.until>t){
+    const {damage,slow,until}=p.bomb
+    const detail=`Move away from allies. The blast deals ${Math.round(damage)} magic damage before defenses and slows by ${Math.round(slow*100)}% for 2s. Purify or death triggers it immediately.`
+    add('timeBomb','Time Bomb · '+(until-t).toFixed(1)+'s',{...skill(118,0),detail},until,'',true)
+  }
+  if(p.lapseSlow>t)add('lapseSlow','Slow −90% · '+left(p.lapseSlow),skill(118,2),p.lapseSlow,'',true)
+  else if(p.timeSlow>t)add('timeSlow','Slow −'+Math.round(p.timeRate*100)+'% · '+left(p.timeSlow),skill(118,0),p.timeSlow,'',true)
   if(p.flux?.until>t)add('flux','Time Flux · '+(p.flux.until-t).toFixed(1)+'s',skill(118,1),p.flux.until,'bow')
+  if(p.hourglass>t)add('hourglass','Speed +'+Math.round(hourglassSpeed(p))+' · '+left(p.hourglass),skill(118),p.hourglass)
   if(p.frostEnd>t)add('chill','Chill −'+Math.ceil(100*frostPenalty(p,t))+'%',skill(152),p.frostEnd,'',true)
   if(id===167){
     timed('empowered','Staff ready',skill(id))

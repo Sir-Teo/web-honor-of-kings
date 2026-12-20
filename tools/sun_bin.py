@@ -101,6 +101,10 @@ def watch_textures():
         assert unpack_from('<5i',tex,156+(tex[144]+3)//4*4)==(128,128,len(blob),0,format_id)
         decode=texture2ddecoder.decode_etc2a8 if format_id==47 else texture2ddecoder.decode_etc2
         image=Image.frombytes('RGBA',(128,128),decode(blob,128,128),'raw','BGRA')
+        if name=='needle':
+            # The additive ETC2 texture has no alpha. Use its brightness
+            # as coverage on the transparent HUD and hero menu canvases.
+            image.putalpha(image.getchannel('G'))
         image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/('time-'+name+'.png'))
     return data
 

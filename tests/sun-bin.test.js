@@ -5,6 +5,9 @@ import {heroes} from '../web/heroes.js'
 import {shape} from '../web/aim.js'
 import {timeSpeed,timePreview} from '../web/sun-bin.js'
 import {clearSlows} from '../web/traits.js'
+import {frameMotion} from '../web/frame-motion.js'
+import {skillDetails} from '../web/skill-details.js'
+import {statusList} from '../web/status-list.js'
 
 const east={x:1,y:0}
 function arena(){
@@ -126,4 +129,58 @@ test('Time Lapse preview and deployment agree at the map edge',()=>{
   g.tick(.4)
   const {x,y}=g.timeFields[0]
   assert.deepEqual({x,y},preview.center)
+})
+
+test('The target sees the cast-time bomb damage, then the strongest active slow',()=>{
+  const {g,p,e}=arena()
+  p.magic=100
+  p.ranks[0]=3
+  assert.deepEqual(skillDetails(p,0,g.time),['300 on hit','865 explosion damage','21% slow'])
+  g.cast(p,0,east)
+  p.magic=0
+  g.tick(.4)
+  assert.ok(statusList(g).some(s=>s.key==='hourglass'))
+  g.player=e
+  const status=key=>statusList(g).find(s=>s.key===key)
+  const warning=status('timeBomb')
+  assert.ok(warning.negative)
+  assert.equal(warning.end,e.bomb.until)
+  assert.match(warning.detail,/865 magic damage.*21%.*Purify/)
+  assert.equal(e.hp,5700)
+  g.tick(3.01)
+  assert.equal(e.hp,4835)
+  assert.ok(!status('timeBomb'))
+  assert.match(status('timeSlow').label,/21%/)
+  g.cast(p,2,east)
+  g.tick(.4)
+  assert.ok(!status('timeSlow'))
+  assert.match(status('lapseSlow').label,/90%/)
+  g.tick(1.01)
+  assert.ok(status('timeSlow')&&!status('lapseSlow'))
+  clearSlows(e)
+  assert.ok(!status('timeSlow'))
+})
+
+for(const i of [0,2])test('Time projectile '+i+' interpolates to visible contacts and ignores hidden ones until impact',()=>{
+  const {g,p,e}=arena(),hidden=new Set()
+  const view=frameMotion(g,hidden)
+  g.cast(p,i,east)
+  view.capture()
+  g.tick(1/30)
+  const shot=g.timeShots[0],x=shot.x
+  function sample(progress){
+    view.prepare(progress/30)
+    view.project(()=>true)
+    return view.flight.timeShots[0].x
+  }
+  assert.ok(Math.abs(sample(.5)-x-28/60)<1e-6)
+  e.x=x+shot.width+.2
+  assert.ok(Math.abs(sample(.5)-x-.1)<1e-6)
+  hidden.add(e)
+  assert.ok(Math.abs(sample(.5)-x-28/60)<1e-6)
+  assert.equal(shot.x,x)
+  g.tick(1/30)
+  assert.equal(g.timeShots.length,0)
+  if(i)assert.equal(g.timeFields[0].x,e.x)
+  else assert.ok(e.bomb)
 })

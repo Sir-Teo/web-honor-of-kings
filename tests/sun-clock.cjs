@@ -94,6 +94,15 @@ async function run(){
       await p.waitForFunction(n=>window.shown?.(n)&&window.lastWatch===g.time,timer)
       const before=await p.evaluate(()=>lastDigit[2])
       await capture('attached')
+      await press('#pause')
+      await press('.pauseMenu nav button:nth-child(2)')
+      assert.match(await p.innerText('.pauseMenu dl'),/Time Flux speed\s*\+130 for 1\.\ds/)
+      await press('#resume')
+      await p.evaluate(()=>{lastDigit=null;enemy.revealed=0;enemy.hiddenUntil=50})
+      await p.waitForFunction(n=>!shown(n),timer)
+      assert.equal(await p.evaluate(()=>lastDigit),null)
+      await p.evaluate(()=>enemy.hiddenUntil=0)
+      await digit(0,64)
       await p.evaluate(()=>{enemy.x-=3;step(.94)})
       await digit(64,0)
       assert.ok(await p.evaluate(()=>lastDigit[2])<before)
@@ -111,6 +120,16 @@ async function run(){
       await capture('field')
       await p.evaluate(()=>step(1.1))
       await p.waitForFunction(n=>!shown(n),dial)
+      assert.ok(await p.evaluate(async()=>{
+        const {Scene}=await import('./lib/three.module.min.js')
+        const {timeEffects}=await import('./time-effects.js')
+        const scene=new Scene(),field={x:me.x,y:me.y,shot:{u:me},until:g.time+1}
+        const effects=await timeEffects(scene,{time:g.time,player:enemy,heroes:[me,enemy],settings:g.settings,
+          timeFields:[field],units:[enemy],scouts:[],fx:[]})
+        effects(new Set(),()=>true,u=>u,false,{time:g.time,timeShots:[]})
+        const warning=scene.getObjectByName('xuanzeyuanhuan_van_01')
+        return warning?.visible&&warning.material.color.r>warning.material.color.b
+      }))
       assert.deepEqual(errors,[])
       await p.close()
       console.log(width,quality,canvas?'Canvas':'WebGL','preview, moving bomb, cleanse, rewind and fixed clock passed')

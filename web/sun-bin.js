@@ -4,8 +4,13 @@ import {disable} from './rewards.js'
 import {intercept} from './projectiles.js'
 import {restore} from './kits.js'
 
+export const bombHit=(rank,magic)=>200+40*rank+.2*magic
 export const bombDamage=(rank,magic)=>575+115*rank+.6*magic
+export const bombSlow=rank=>.15+.03*rank
+export const fluxSpeed=rank=>130+26*rank
 export const fieldDamage=(b)=>500+125*b.rank+.45*b.magic
+export const fieldBlast=(b)=>1500+375*b.rank+1.35*b.magic
+export const timeShotSpeed=28
 
 export function timeReduction(u){
   if(u.hero.id!==118||!u.ranks[1])return 0
@@ -26,16 +31,16 @@ function trajectory(u,start,v,spec){
   return {x:start.x,y:start.y,u,dx,dy,left,width:spec.width}
 }
 
-function timeContact(g,b,step,preview=false){
+export function timeContact(g,b,step,hidden){
   const units=g.enemies(b.u,step+b.width,b).filter(e=>e.kind!=='tower'&&e.kind!=='base'&&
-    (!preview||!g.concealed(e,b.u.team)))
-  return intercept(g,b,step,b.width,units)?.first
+    !hidden?.(e))
+  return intercept(g,b,step,b.width,units)
 }
 
 // Aiming projects current visible positions. Flight tests every unit again each tick.
 export function timePreview(g,u,v,spec){
   const b=trajectory(u,u,v,spec)
-  const target=timeContact(g,b,b.left,true)
+  const target=timeContact(g,b,b.left,e=>g.concealed(e,u.team))?.first
   const ultimate=spec===shape(u.hero,2)
   if(!target&&!ultimate)return null
   const center=target||{x:b.x+b.dx*b.left,y:b.y+b.dy*b.left}
@@ -49,7 +54,7 @@ export function castTime(g,u,i,{start,v,hit,color}){
     g.effect('ring',u,u,color,.4,9).timeSpell='flux'
     for(const a of g.heroes){
       if(!a.hp||a.team!==u.team||Math.hypot(a.x-u.x,a.y-u.y)>9)continue
-      const flux=a.flux={damage:0,until:g.time+2,speed:130+26*rank}
+      const flux=a.flux={damage:0,until:g.time+2,speed:fluxSpeed(rank)}
       g.later(a,2,()=>{
         if(a.flux!==flux)return
         restore(g,a,flux.damage*.25,u)
@@ -79,11 +84,11 @@ function affect(g,b,center,radius,damage,slow=0){
 
 function attach(g,b,e){
   const {rank,magic}=b
-  if(!b.hit(e,0,0,0,false,200+40*rank+.2*magic))return
-  const bomb=e.bomb={until:g.time+3,color:b.color,explode(){
+  if(!b.hit(e,0,0,0,false,bombHit(rank,magic)))return
+  const bomb=e.bomb={until:g.time+3,color:b.color,damage:bombDamage(rank,magic),slow:bombSlow(rank),explode(){
     if(e.bomb!==bomb)return
     e.bomb=null
-    affect(g,b,e,4,bombDamage(rank,magic),.15+.03*rank)
+    affect(g,b,e,4,bomb.damage,bomb.slow)
   }}
   if(!e.hp)bomb.explode()
   else g.later(e,3,bomb.explode)
@@ -92,13 +97,13 @@ function attach(g,b,e){
 export function advanceTimeShots(g,dt){
   if(g.timeFields.length)g.timeFields=g.timeFields.filter(f=>{
     if(g.time<f.until)return true
-    affect(g,f.shot,f,6,1500+375*f.shot.rank+1.35*f.shot.magic)
+    affect(g,f.shot,f,6,fieldBlast(f.shot))
     return false
   })
   if(!g.timeShots.length)return
   g.timeShots=g.timeShots.filter(b=>{
-    const step=Math.min(b.left,dt*28)
-    const contact=timeContact(g,b,step)
+    const step=Math.min(b.left,dt*timeShotSpeed)
+    const contact=timeContact(g,b,step)?.first
     b.x+=b.dx*step;b.y+=b.dy*step;b.left-=step
     if(!contact&&b.left>1e-8&&b.x>0&&b.x<100&&b.y>0&&b.y<100)return true
     if(b.ultimate){

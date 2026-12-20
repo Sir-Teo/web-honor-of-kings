@@ -90,6 +90,8 @@ function stats(g){
   const {general,veil,pending}=healthSegments(p,g.time)
   if(general)list.push(['General shield',Math.ceil(general)])
   if(veil)list.push(['Magic-only shield',Math.ceil(veil)])
+  if(p.bomb?.until>g.time)list.push(['Time Bomb',Math.round(p.bomb.damage)+' before defenses in '+(p.bomb.until-g.time).toFixed(1)+'s'])
+  if(p.flux?.until>g.time&&p.flux.speed)list.push(['Time Flux speed','+'+p.flux.speed+' for '+(p.flux.until-g.time).toFixed(1)+'s'])
   if(pending)list.push(['Time Flux healing',Math.round(pending)+' HP expected'])
   if(p.maxMana)list.push(['Mana',Math.floor(p.mana)+' / '+p.maxMana])
   const display=n=>Number(n.toFixed(1))

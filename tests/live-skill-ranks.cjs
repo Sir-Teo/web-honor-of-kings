@@ -5,7 +5,8 @@ async function run(){
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
     for(const [width,height,hero,hasTouch] of [[1280,720,'Arthur',false],[320,568,'Angela',true],
-      [740,320,'Gao Changgong',true],[360,740,'Ying',true],[640,320,'Ying',true]]){
+      [740,320,'Gao Changgong',true],[360,740,'Ying',true],[640,320,'Ying',true],
+      [360,780,'Sun Bin',true],[720,320,'Sun Bin',true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
@@ -47,6 +48,11 @@ async function run(){
         else await p.keyboard.press('qer'[i])
         await p.waitForSelector('.liveRanks table')
         const row=p.locator('.liveRanks [aria-current=true]')
+        if(hero==='Sun Bin')assert.match(await row.innerText(),[
+          /264 on hit.*762 explosion damage.*18% slow/s,
+          /130 move speed.*7.5% cooldown reduction/s,
+          /554 on impact.*1662 after 5s/s
+        ][i])
         if(hero==='Ying'&&i===2)assert.match(await row.innerText(),/per dash.*per stab.*30% damage reduction.*spin damage.*per burn tick/s)
         assert.equal(await row.locator('th').innerText(),(i===3?start.ranks[2]+1:start.ranks[i])+' · Now')
         assert.equal(await p.locator('.liveRanks tbody tr').count(),[6,6,3,4][i])

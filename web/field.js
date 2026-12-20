@@ -1724,8 +1724,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       ctx.drawImage(note,-size,-size,size*2,size*2)
       ctx.restore()
     }
-    if(!fx.time)for(const shot of game.timeShots){
-      if(shot.u.team!==player.team&&!inSight(game,shot,player.team))continue
+    if(!fx.time)for(const shot of frames.flight.timeShots){
       drawShaft(shot,shot.dx,shot.dy,shot.ultimate?3*s:2*s)
       const [x,y]=screen(shot,1.4),r=shot.ultimate?s:s*.68
       if(hourglass.naturalWidth)ctx.drawImage(hourglass,x-r,y-r,2*r,2*r)
