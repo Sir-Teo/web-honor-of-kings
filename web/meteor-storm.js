@@ -28,9 +28,9 @@ export function meteorSpan({fall,trail},age){
 // through a teleport or reconstruct a path while a caster was out of sight.
 export function bloomTrail(layer){
   const history=new WeakMap()
-  return (hero,age,emit)=>{
+  return (hero,age,emit,origin=hero)=>{
     if(age==null){history.delete(hero);return}
-    const {x,y}=hero
+    const {x,y}=origin
     let last=history.get(hero)
     if(!last||age<last.age||age-last.age>.25){
       last={x,y,age,next:Math.max(0,Math.ceil((age-layer.delay)*layer.rate)),flowers:[]}

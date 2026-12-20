@@ -101,14 +101,14 @@ export async function wukongEffects(scene,game){
     mesh.scale.set(size,size,height)
     return mesh
   }
-  return (hidden,visible,models,reduced)=>{
+  return (hidden,visible,models,reduced,displayPoint=u=>u)=>{
     const t=game.time
     for(const u of game.heroes){
       if(u.hero.id!==167||!u.hp||hidden.has(u)||!visible(u))continue
       if(u.empowered>t)pools.power.attach(models.get(u)?.staff,t)
       if(u.shroud>t){
         const left=u.shroud-t
-        place('guard',u,.18,4*t,3.8,3.4,Math.min(1,left*5))
+        place('guard',displayPoint(u),.18,4*t,3.8,3.4,Math.min(1,left*5))
       }
     }
     for(const f of game.fx){

@@ -26,7 +26,7 @@ async function main(){
             window.drawAt=seconds=>frame(last+seconds*1000)
             g.bot=g.defend=()=>{}
             g.wave=Infinity
-            Object.assign(g.player,{x:45,y:50,spawnedAt:-10,guardUntil:0,shield:400,shieldUntil:20})
+            Object.assign(g.player,{x:45,y:50,spawnedAt:-10,guardUntil:0,shield:400,shieldUntil:20,whirlUntil:5})
           }`)
         await route.fulfill({response,body})
       })
@@ -47,11 +47,13 @@ async function main(){
       await p.evaluate(async()=>{
         const {models}=await (await fetch('assets/shields.json')).json()
         window.shieldX=()=>battleScene.getObjectByName(models.hero.mesh.name)?.position.x
+        const {shield}=await (await fetch('assets/arthur.json')).json()
+        window.orbitX=()=>battleScene.getObjectByName(shield.name)?.parent.position.x
       })
       await p.waitForFunction(()=>{
         if(!window.drawAt)return false
         drawAt(0)
-        return !!window.actor&&shieldX()!=null
+        return !!window.actor&&shieldX()!=null&&orbitX()!=null
       })
       assert.equal(await p.evaluate(()=>fallback),flat)
       await p.keyboard.down('d')
@@ -62,7 +64,8 @@ async function main(){
           drawAt(i?1/120:0)
           const bones=Object.values(actor.bones).filter(b=>/Foot|Calf|Thigh/.test(b.name))
           return {time:game.time,x:game.player.x,model:actor.position.x,camera:fieldView.cameraCenter().x,
-            shield:shieldX(),screen:projected,aim:fieldView.aim(640,360),pose:bones.flatMap(b=>b.quaternion.toArray())}
+            shield:shieldX(),orbit:orbitX(),screen:projected,aim:fieldView.aim(640,360),
+            pose:bones.flatMap(b=>b.quaternion.toArray())}
         })
       })
       const stride=frames[4].x-frames[0].x
@@ -71,6 +74,7 @@ async function main(){
         close(f.model,frames[0].model+i*stride/4)
         close(f.camera,f.model)
         close(f.shield,f.model)
+        close(f.orbit,f.model)
         close(f.screen[0],640)
         close(f.screen[1],360)
         close(f.aim.x,0)

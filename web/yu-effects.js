@@ -33,24 +33,25 @@ export async function yuEffects(scene,game){
     place('glow',p,h,yaw,size,.85,pitch).scale.z*=1.6
     return yaw
   }
-  return (hidden,visible)=>{
+  return (hidden,visible,displayPoint=u=>u)=>{
     const t=game.time,seen=p=>visible(p)&&inSight(game,p,game.player.team)
     for(const u of game.heroes){
       if(u.hero.id!==174||hidden.has(u)||!visible(u))continue
       if(u.winds>t){
         const left=u.winds-t,fade=Math.min(1,left*5)
-        place('winds',u,.38,left*5,2.15,.95*fade)
-        place('gust',u,.8,-left*8,2.65,.95*fade)
+        place('winds',displayPoint(u),.38,left*5,2.15,.95*fade)
+        place('gust',displayPoint(u),.8,-left*8,2.65,.95*fade)
       }
       if(u.oak){
         const {v,start,rate}=u.oak
-        const p={x:u.x+v.x,y:u.y+v.y},k=(t-start)*rate
+        const {x,y}=displayPoint(u)
+        const p={x:x+v.x,y:y+v.y},k=(t-start)*rate
         place('glow',p,1.75,t*5,.6+k,.9,0)
         place('wake',p,1.75,Math.atan2(v.x,v.y),1.2-.7*k,.8,0)
       }
       if(u.vault){
         const a=u.vault,age=t-a.start
-        place('vault',u,.95,Math.atan2(u.face.x,u.face.y),3.8,.65,0)
+        place('vault',displayPoint(u),.95,Math.atan2(u.face.x,u.face.y),3.8,.65,0)
         if(a.impact&&age<.66&&seen(a.impact))
           place('landing',a.impact,.12,0,1+4*(age-.3),(.66-age)*2.6)
       }

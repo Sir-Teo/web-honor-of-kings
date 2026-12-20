@@ -52,20 +52,22 @@ export async function arthurEffects(scene,game){
     mesh.rotation.set(-Math.PI/2,yaw,0,'YXZ')
     mesh.scale.set(radius,radius,depth)
   }
-  return (hidden,visible)=>{
+  return (hidden,visible,displayPoint=u=>u)=>{
     const t=game.time
     for(const [u,group] of rings){
       group.visible=!!u.hp&&u.whirlUntil>t&&!hidden.has(u)&&visible(u)
       if(!group.visible)continue
       const left=u.whirlUntil-t,age=5-left
-      group.position.set(u.x,1.05,u.y)
+      const {x,y}=displayPoint(u)
+      group.position.set(x,1.05,y)
       group.rotation.y=age*4
       group.scale.setScalar(1.98*Math.min(1,.4+age*5,.4+left*5))
     }
     for(const u of game.heroes){
       if(!u.hp||hidden.has(u)||!visible(u)||!(u.holyMark?.until>t))continue
       const mark=marks.take(Math.min(1,(u.holyMark.until-t)*4))
-      mark.position.set(u.x+1.15,2.75,u.y)
+      const {x,y}=displayPoint(u)
+      mark.position.set(x+1.15,2.75,y)
       mark.rotation.x=-.85
       mark.scale.setScalar(.7)
     }

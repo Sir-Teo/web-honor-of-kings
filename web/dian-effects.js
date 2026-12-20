@@ -24,7 +24,7 @@ export async function dianEffects(scene,game){
     mesh.scale.setScalar(size)
     return mesh
   }
-  return (hidden,visible,models)=>{
+  return (hidden,visible,models,displayPoint=u=>u)=>{
     const t=game.time
     for(const u of game.heroes){
       if(u.hero.id!==129||!u.hp||hidden.has(u)||!visible(u))continue
@@ -38,13 +38,14 @@ export async function dianEffects(scene,game){
         blade.matrix.copy(bone.matrixWorld)
         blade.matrixWorldNeedsUpdate=true
       }
-      if(!leap&&u.rush>t)place('rush',u,.12,t*5,1.8,Math.min(.8,(u.rush-t)*3))
-      if(!leap&&u.fury>t)place('aura',u,.05,-Math.atan2(u.face.y,u.face.x)-Math.PI/2,.86,Math.min(.55,(u.fury-t)*2))
+      if(!leap&&u.rush>t)place('rush',displayPoint(u),.12,t*5,1.8,Math.min(.8,(u.rush-t)*3))
+      if(!leap&&u.fury>t)place('aura',displayPoint(u),.05,-Math.atan2(u.face.y,u.face.x)-Math.PI/2,.86,Math.min(.55,(u.fury-t)*2))
       if(motion&&t>=motion.from){
-        const dx=motion.start.x-u.x,dy=motion.start.y-u.y
+        const {x,y}=displayPoint(u)
+        const dx=motion.start.x-x,dy=motion.start.y-y
         const distance=Math.hypot(dx,dy)
         if(distance>.1){
-          const trail=place('charge',u,.2,Math.PI/2-Math.atan2(dy,dx),1,.7)
+          const trail=place('charge',displayPoint(u),.2,Math.PI/2-Math.atan2(dy,dx),1,.7)
           trail.scale.y=distance/3.82
         }
       }

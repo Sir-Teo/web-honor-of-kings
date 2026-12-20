@@ -95,3 +95,30 @@ test('no interpolation across a respawn, stops, discontinuous movement, missing 
     assert.equal(view.point(u),u,change)
   }
 })
+
+test('walking through a target during Whirling Strike produces identical hits with or without extra frames',()=>{
+  function run(samples){
+    const {g,u,view}=scene(),enemy=g.heroes[5]
+    Object.assign(u,{x:50,y:50,ranks:[1,1,1]})
+    Object.assign(enemy,{x:52,y:50,hp:5000,max:5000,shield:0,hero:heroes[1]})
+    assert.ok(g.cast(u,1))
+    const hits=[],trace=[]
+    for(let i=0;i<155;i++){
+      const hp=enemy.hp
+      if(samples)view.capture()
+      g.input.move.x=i%30<15?1:-1
+      g.tick(tick)
+      if(enemy.hp<hp)hits.push(i)
+      for(let j=0;j<samples;j++){
+        view.prepare(tick*j/samples)
+        view.point(u)
+        view.point(enemy)
+      }
+      trace.push([u.x,u.y,u.busy,u.whirlUntil,u.cd[1],enemy.hp])
+    }
+    assert.equal(hits.length,5)
+    return {trace,hits}
+  }
+  const reference=run(0)
+  for(const samples of [1,2,3,4])assert.deepEqual(run(samples),reference)
+})

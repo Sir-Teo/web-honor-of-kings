@@ -105,7 +105,7 @@ export async function wuyanEffects(scene,game,camera,canvas=false){
     mesh.scale.setScalar(size)
     return mesh
   }
-  return (hidden,visible,reduced,models)=>{
+  return (hidden,visible,reduced,models,displayPoint=u=>u)=>{
     const t=game.time
     for(const u of game.heroes){
       if(u.hero.id!==117||!u.hp)continue
@@ -116,11 +116,11 @@ export async function wuyanEffects(scene,game,camera,canvas=false){
       if(quake)pools.hammerCharge.attach(mount(models.get(u)?.hammer),t-quake.start,reduced)
       if(dash){
         const k=Math.min(1,3*(dash.end-t)/dash.duration)
-        place(u,'dash',1.1,26,k,Math.atan2(dash.dir.x,dash.dir.y)+Math.PI,0)
+        place(displayPoint(u),'dash',1.1,26,k,Math.atan2(dash.dir.x,dash.dir.y)+Math.PI,0)
       }
       if(spin){
         const phase=Math.atan2(spin.face.x,spin.face.y)+(reduced?0:(t-spin.start)*5*Math.PI)
-        spinLayers(place.bind(null,u),phase,1)
+        spinLayers(place.bind(null,displayPoint(u)),phase,1)
       }
     }
     for(const f of game.fx){

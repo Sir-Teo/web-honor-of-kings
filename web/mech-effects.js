@@ -24,17 +24,17 @@ export async function mechEffects(scene,game){
     m.scale.setScalar(size)
     return m
   }
-  return (hidden,visible)=>{
+  return (hidden,visible,displayPoint=u=>u)=>{
     const t=game.time
     for(const u of game.heroes){
       if(u.hero.id!==114||hidden.has(u)||!visible(u))continue
-      if(u.overcharge>t&&u.shield>0)place('charge',u,1.6,3*t,6,.55)
+      if(u.overcharge>t&&u.shield>0)place('charge',displayPoint(u),1.6,3*t,6,.55)
       if(u.mechJump)place('warning',u.mechJump,.13,0,3,.45+.7*(t-u.mechJump.start))
       if(u.mechSpin){
         const age=t-u.mechSpin.start
         const fade=Math.min(1,age*6,(3-age)*6)
-        place('spin',u,.16,age*9,6.25,.75*fade)
-        place('rim',u,.2,-age*5,1,.38*fade)
+        place('spin',displayPoint(u),.16,age*9,6.25,.75*fade)
+        place('rim',displayPoint(u),.2,-age*5,1,.38*fade)
       }
     }
     for(const f of game.fx){

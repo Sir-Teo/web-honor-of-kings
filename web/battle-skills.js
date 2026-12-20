@@ -40,7 +40,7 @@ const groups=[
   ['winter',winterEffects,152],['luban',lubanEffects,112],['lane',laneShots]
 ]
 
-export function battleSkills(scene,game,camera,canvas){
+export function battleSkills(scene,game,camera,canvas,displayPoint=u=>u){
   const fx={},ids=game.heroes.map(u=>u.hero.id)
   const queue=groups.filter(([key,,...owners])=>key==='winter'||!owners.length||owners.some(id=>ids.includes(id)))
   async function load([name,create]){
@@ -68,21 +68,21 @@ export function battleSkills(scene,game,camera,canvas){
     fx.divine?.(visible)
     fx.lightning?.(visible,reduced)
     fx.tyrant?.(visible,reduced)
-    fx.garuda?.(hidden,visible,reduced)
-    fx.yu?.(hidden,visible)
-    fx.hammer?.(hidden,visible,reduced,models)
-    fx.mech?.(hidden,visible)
-    fx.qiao?.(hidden,visible,reduced)
+    fx.garuda?.(hidden,visible,reduced,displayPoint)
+    fx.yu?.(hidden,visible,displayPoint)
+    fx.hammer?.(hidden,visible,reduced,models,displayPoint)
+    fx.mech?.(hidden,visible,displayPoint)
+    fx.qiao?.(hidden,visible,reduced,displayPoint)
     fx.daji?.(hidden,visible)
-    fx.song?.(hidden,visible)
-    fx.time?.(hidden,visible)
-    fx.gao?.(hidden,visible)
-    fx.dian?.(hidden,visible,models)
-    fx.halberd?.(hidden,visible,models,reduced)
-    fx.wukong?.(hidden,visible,models,reduced)
-    fx.arthur?.(hidden,visible)
+    fx.song?.(hidden,visible,displayPoint)
+    fx.time?.(hidden,visible,displayPoint)
+    fx.gao?.(hidden,visible,displayPoint)
+    fx.dian?.(hidden,visible,models,displayPoint)
+    fx.halberd?.(hidden,visible,models,reduced,displayPoint)
+    fx.wukong?.(hidden,visible,models,reduced,displayPoint)
+    fx.arthur?.(hidden,visible,displayPoint)
     fx.slam?.(hidden,visible)
-    fx.kaizer?.(hidden,visible)
+    fx.kaizer?.(hidden,visible,displayPoint)
     fx.spear?.()
     fx.fire?.(hidden,visible)
     fx.lane?.(visible)

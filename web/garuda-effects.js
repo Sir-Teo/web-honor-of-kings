@@ -81,7 +81,7 @@ export async function garudaEffects(scene,game){
       return mesh
     }
   }
-  return (hidden,visible,reduced)=>{
+  return (hidden,visible,reduced,displayPoint=u=>u)=>{
     const t=game.time,team=game.player.team
     const required=game.feathers.length+game.fx.reduce((n,f)=>n+(f.kind==='formation'?10:0),0)
     if(required>arrows.instanceMatrix.count){
@@ -120,7 +120,8 @@ export async function garudaEffects(scene,game){
       if(!blades.visible)continue
       const elapsed=3-(hero.wingSpeed-t)
       const size=Math.min(1,elapsed*6,(hero.wingSpeed-t)*5)
-      blades.position.set(hero.x,.32,hero.y)
+      const {x,y}=displayPoint(hero)
+      blades.position.set(x,.32,y)
       blades.rotation.set(-Math.PI/2,elapsed*4,0,'YXZ')
       blades.scale.setScalar(size)
     }

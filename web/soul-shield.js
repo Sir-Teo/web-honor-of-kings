@@ -24,14 +24,14 @@ export function soulShield(scene,{shield,souls},[orb,stream,mask]){
   const shell=effectPool(scene,shield,stream,{alphaMap:mask,blending:T.AdditiveBlending})
   let used=false
   const origin=new T.Vector3()
-  function draw(age,u,bone,reduced){
+  function draw(age,u,bone,reduced,point=u){
     const time=reduced?wind.life/2:age
     const a=particleFrame(globe,time),b=particleFrame(wind,time)
     if(!a&&!b)return
     if(bone){
       bone.getWorldPosition(origin)
       origin.y-=wind.position[1]
-    }else origin.set(u?.x||0,0,u?.y||0)
+    }else origin.set(point?.x||0,0,point?.y||0)
     const scale=preview?.79:1
     const fade=preview?Math.min(1,Math.max(0,(34/30-age)*6)):1
     const strength=u?.soulSize ? .7+.3*u.shield/u.soulSize : 1

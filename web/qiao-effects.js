@@ -45,7 +45,7 @@ export async function qiaoEffects(scene,game){
     mesh.scale.setScalar(size)
     return mesh
   }
-  function draw(hidden,visible,reduced){
+  function draw(hidden,visible,reduced,displayPoint=u=>u){
     const t=game.time,seen=p=>visible(p)&&inSight(game,p,game.player.team)
     for(const u of game.heroes){
       if(u.hero.id!==106)continue
@@ -61,18 +61,21 @@ export async function qiaoEffects(scene,game){
       if(u.meteorUntil>t&&!hidden.has(u)&&visible(u)){
         const left=u.meteorUntil-t
         const fade=Math.min(1,(6-left)*4,left*3)
-        place('flower',u,.12,left*.4,shape(u.hero,2).reach*2,.28*fade)
-        storm.cast?.(6-left,u.x,u.y,scale,Math.atan2(u.face.x,u.face.y),reduced)
+        const origin=displayPoint(u)
+        place('flower',origin,.12,left*.4,shape(u.hero,2).reach*2,.28*fade)
+        storm.cast?.(6-left,origin.x,origin.y,scale,Math.atan2(u.face.x,u.face.y),reduced)
         blooms?.(u,reduced?null:6-left,(p,age)=>{
           if(seen(p))storm.bloom(age,p.x,p.y,scale,p.angle)
-        })
+        },origin)
       }else blooms?.(u,null)
     }
     for(const f of game.fx){
       if(f.kind==='meteor'&&storm.strike){
         const e=f.target
-        if(e.hp&&e.life===f.life&&!hidden.has(e)&&seen(e))
-          storm.strike(t-f.start,e.x,e.y,scale,0,reduced)
+        if(e.hp&&e.life===f.life&&!hidden.has(e)&&seen(e)){
+          const {x,y}=displayPoint(e)
+          storm.strike(t-f.start,x,y,scale,0,reduced)
+        }
         continue
       }
       if((f.kind!=='whirlwind'&&!f.flower)||!seen(f.p))continue

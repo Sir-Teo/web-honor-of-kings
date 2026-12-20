@@ -59,16 +59,16 @@ export async function halberdEffects(scene,game){
     mesh.scale.setScalar(size)
     return mesh
   }
-  return (hidden,visible,models,reduced)=>{
+  return (hidden,visible,models,reduced,displayPoint=u=>u)=>{
     const t=game.time,seen=p=>visible(p)&&inSight(game,p,game.player.team)
     for(const u of game.heroes){
       if(u.hero.id!==123||!u.hp)continue
       if(soulActive(u,t)&&!hidden.has(u)&&visible(u)){
-        pools.shield.draw(t-u.soulUntil+soulDuration,u,u.halberd&&models.get(u)?.leapRoot,reduced)
+        pools.shield.draw(t-u.soulUntil+soulDuration,u,u.halberd&&models.get(u)?.leapRoot,reduced,displayPoint(u))
       }
       if(u.halberdSlash&&!hidden.has(u)&&visible(u)){
         const slash=u.halberdSlash
-        pools.trails.draw(t-slash.at+slashContact,u,slash.dir,reduced)
+        pools.trails.draw(t-slash.at+slashContact,displayPoint(u),slash.dir,reduced)
       }
       if(u.halberd&&seen(u.halberd.to)){
         const progress=Math.min(1,(t-u.halberd.start)/landing)

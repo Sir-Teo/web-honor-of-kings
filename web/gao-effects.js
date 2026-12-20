@@ -31,7 +31,7 @@ export async function gaoEffects(scene,game){
     const dash=place('dash',start,1,-Math.atan2(dy,dx),width*2,opacity)
     dash.scale.x=length/2.18
   }
-  return (hidden,visible)=>{
+  return (hidden,visible,displayPoint=u=>u)=>{
     const t=game.time,seen=p=>visible(p)&&inSight(game,p,game.player.team)
     for(const p of game.daggers){
       if(!seen(p))continue
@@ -47,7 +47,7 @@ export async function gaoEffects(scene,game){
       if(!(e.dagger?.until>t)||hidden.has(e)||!visible(e))continue
       if(e.dagger.owner!==game.player&&e!==game.player)continue
       const remaining=(e.dagger.until-t)/3
-      place('mark',e,.72,t*4,.7+.7*remaining,e.dagger.triggered?.45:.92)
+      place('mark',displayPoint(e),.72,t*4,.7+.7*remaining,e.dagger.triggered?.45:.92)
     }
     for(const u of game.heroes){
       if(u.hero.id!==153)continue
@@ -57,8 +57,8 @@ export async function gaoEffects(scene,game){
         if(opacity)place('double',d,1,-Math.atan2(d.v.y,d.v.x)+(age-.08)*2/.31-1,4,opacity)
       }
       if(!p||hidden.has(u)||!visible(u))continue
-      if(t<p.launch)place('charge',u,.22,t*5,4,1-(p.launch-t)/.18)
-      else path(p.origin,u,p.width,1)
+      if(t<p.launch)place('charge',displayPoint(u),.22,t*5,4,1-(p.launch-t)/.18)
+      else path(p.origin,displayPoint(u),p.width,1)
     }
     for(const f of game.fx){
       if(!f.gao)continue

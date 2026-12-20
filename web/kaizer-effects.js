@@ -26,18 +26,18 @@ export async function kaizerEffects(scene,game){
     mesh.scale.setScalar(size)
     return mesh
   }
-  return (hidden,visible)=>{
+  return (hidden,visible,displayPoint=u=>u)=>{
     const t=game.time
     for(const u of game.heroes){
       if(!u.hp||u.hero.id!==193||hidden.has(u)||!visible(u))continue
       if(u.summoning>t){
         const a=1-(u.summoning-t)
-        place('coil',u,.12,t*5,(4-2*a)/2.45,.5+a*.5)
-        place('rise',u,.15+a*2.4,-t*7,(1+a)/.73,.8)
-        place('wind',u,.18,t*6,(2.8-1.4*a)/.525,.75).scale.z=5+6*a
+        place('coil',displayPoint(u),.12,t*5,(4-2*a)/2.45,.5+a*.5)
+        place('rise',displayPoint(u),.15+a*2.4,-t*7,(1+a)/.73,.8)
+        place('wind',displayPoint(u),.18,t*6,(2.8-1.4*a)/.525,.75).scale.z=5+6*a
       }else if(u.armorUntil>t){
         const remaining=u.armorUntil-t
-        place('wind',u,.18,t*4,2.9,.55*Math.min(1,remaining*3)).scale.z=3
+        place('wind',displayPoint(u),.18,t*4,2.9,.55*Math.min(1,remaining*3)).scale.z=3
       }
     }
     for(const f of game.fx){

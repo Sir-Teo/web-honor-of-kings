@@ -29,26 +29,27 @@ export async function songEffects(scene,game){
     // The sound plane is in XZ, unlike the XY ground rings.
     mesh.rotation.set(.8,rotation,0)
   }
-  return (hidden,visible)=>{
+  return (hidden,visible,displayPoint=u=>u)=>{
     const t=game.time
     for(const u of game.heroes){
       if(u.hero.id!==184||hidden.has(u))continue
       if(u.songEnd>t&&visible(u)){
         const phase=Math.min(1,(t-(u.songPulse??t))*2)
         const fade=Math.min(1,(u.songEnd-t)*4)
-        place('edge',u,.13,-t,16,.65*fade)
-        place('hymn',u,.16,t*1.5,16,.58*fade)
-        place('pulse',u,.19,-t,14*(.4+.6*phase),(1-phase)*.75)
+        place('edge',displayPoint(u),.13,-t,16,.65*fade)
+        place('hymn',displayPoint(u),.16,t*1.5,16,.58*fade)
+        place('pulse',displayPoint(u),.19,-t,14*(.4+.6*phase),(1-phase)*.75)
       }
       if(!(u.tuneEnd>t))continue
       const fade=Math.min(1,(u.tuneEnd-t)*4)
-      if(visible(u))place('tune',u,.2,t,17,.75*fade)
+      if(visible(u))place('tune',displayPoint(u),.2,t,17,.75*fade)
       const a=u.recipient
       if(!(a?.wardEnd>t)||hidden.has(a))continue
       const progress=Math.min(1,(t-u.tunePulse)*2)
-      if(visible(a))place('ward',a,.25,t*3,9,.95*fade)
+      if(visible(a))place('ward',displayPoint(a),.25,t*3,9,.95*fade)
       if(a!==u){
-        const point={x:u.x+(a.x-u.x)*progress,y:u.y+(a.y-u.y)*progress}
+        const from=displayPoint(u),to=displayPoint(a)
+        const point={x:from.x+(to.x-from.x)*progress,y:from.y+(to.y-from.y)*progress}
         if(visible(point))sound(point,1.25+Math.sin(progress*Math.PI),1.8,progress*6)
       }
     }

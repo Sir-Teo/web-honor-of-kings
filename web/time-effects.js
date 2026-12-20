@@ -40,7 +40,7 @@ export async function timeEffects(scene,game){
       place('rim',p,.12,-angle,r/.8,.75*fade)
     }
   }
-  return (hidden,visible)=>{
+  return (hidden,visible,displayPoint=u=>u)=>{
     const t=game.time,team=game.player.team
     for(const shot of game.timeShots){
       if(!visible(shot)||shot.u.team!==team&&!inSight(game,shot,team))continue
@@ -54,11 +54,11 @@ export async function timeEffects(scene,game){
     }
     for(const u of game.units){
       if(!(u.bomb||u.flux)||hidden.has(u)||!visible(u))continue
-      if(u.bomb?.until>t)clock(u,4,(u.bomb.until-t)/3,false)
+      if(u.bomb?.until>t)clock(displayPoint(u),4,(u.bomb.until-t)/3,false)
       if(u.flux?.until>t){
         const fade=Math.min(1,(u.flux.until-t)*4)
-        place('flux',u,.15,t*4,2.6,fade)
-        place('helix',u,.3,-t*5,1.8,.62*fade)
+        place('flux',displayPoint(u),.15,t*4,2.6,fade)
+        place('helix',displayPoint(u),.3,-t*5,1.8,.62*fade)
       }
     }
     for(const f of game.fx){
