@@ -5,6 +5,7 @@ import {effectPool} from './effect-pool.js'
 import {animate,bodyFactory,motion} from './models.js'
 import {inSight} from './vision.js'
 import {sunSpeed} from './hou-yi.js'
+import {bowImpacts} from './bow-impacts.js'
 
 export async function bowPools(scene){
   const loader=new T.TextureLoader()
@@ -32,7 +33,9 @@ export async function bowPools(scene){
 }
 
 export async function bowEffects(scene,game){
-  const {pools:{arrows,flares,rings,beams},bird,clip,tips,spawn}=await bowPools(scene)
+  const [{pools:{arrows,flares,rings,beams},bird,clip,tips,spawn},impacts]=await Promise.all([
+    bowPools(scene),bowImpacts(scene,game.settings.quality==='eco').catch(console.warn)
+  ])
   const birds=[{bird,tips}]
   // The flare quad starts at its leading edge and extends along local -X.
   function trail(x,y,z,yaw,length,width,slope=0){
@@ -42,7 +45,7 @@ export async function bowEffects(scene,game){
     light.scale.set(length/.7,width/.1,1)
   }
   const tip=new T.Vector3()
-  return (visible,flight=game)=>{
+  return (visible,flight=game,reduced=false)=>{
     const team=game.player.team
     for(const shot of flight.shots){
       if(shot.launch||!shot.bow||!visible(shot)||!inSight(game,shot,team))continue
@@ -82,7 +85,12 @@ export async function bowEffects(scene,game){
     for(let i=used;i<birds.length;i++)birds[i].bird.visible=false
     for(const f of game.fx){
       if(!f.solar||!visible(f.p)||!inSight(game,f.p,team))continue
-      const a=(game.time-f.start)/f.duration
+      const age=game.time-f.start
+      if(f.kind==='bowHit'||f.solar==='sun'&&impacts){
+        impacts?.draw(f,age,reduced)
+        continue
+      }
+      const a=age/f.duration
       const {x,y}=f.p
       function circle(radius,height){
         const ring=rings.take()
@@ -101,6 +109,7 @@ export async function bowEffects(scene,game){
       beam.scale.set(36*fade,32*fade,54*fade)
       beam.rotation.y=game.time*3
     }
+    impacts?.finish()
     rings.finish()
     beams.finish()
     arrows.finish()

@@ -31,6 +31,14 @@ export function bowAttack(g,u,target,power,critical=false){
 
 export function bowHit(g,shot){
   const {u,v}=shot
+  // Each target gets one burst, even when the shot carries three shafts.
+  // Only the primary hit plays the cue and advances Chastising Shot.
+  if(!g.concealed(v,g.player.team)){
+    const impact=g.effect('bowHit',v,v,gold,shot.volley?.18:.2)
+    impact.solar=shot.volley?'volley':'basic'
+    impact.height=v.kind==='minion'?.7:1.25
+    impact.yaw=Math.atan2(v.x-shot.x,v.y-shot.y)
+  }
   if(shot.secondary)return
   g.cue(v,shot.volley?'169-volley':'169-hit')
   if(!u.hp||u.life!==shot.sourceLife)return
@@ -85,7 +93,9 @@ export function advanceSun(g,arrow,dt){
   }
   const stun=.75+2.75*Math.min(1,(arrow.travel+distance)/50)
   g.cue(u===g.player?u:first,'169-sun')
-  g.effect('ring',first,first,gold,.44,sunBlast).solar='sun'
+  const impact=g.effect('ring',first,first,gold,.5,sunBlast)
+  impact.solar='sun'
+  impact.yaw=Math.atan2(dx,dy)
   for(const e of g.enemies(u,sunBlast,first)){
     if(hit(e,0,e===first?stun:0,0,false,damage))slow(g,e,.3+.15*rank,1)
   }

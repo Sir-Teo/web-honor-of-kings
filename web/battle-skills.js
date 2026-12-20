@@ -62,7 +62,7 @@ export function battleSkills(scene,game,camera,canvas,displayPoint=u=>u,flight=g
   function draw(hidden,visible,models,reduced,aspect){
     fx.luban?.(visible,flight)
     fx.winter?.(hidden,visible,reduced,flight)
-    fx.bow?.(visible,flight)
+    fx.bow?.(visible,flight,reduced)
     fx.ranged?.(visible,aspect,flight)
     fx.echo?.(hidden,visible,reduced)
     fx.divine?.(visible)
