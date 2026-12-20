@@ -9,14 +9,16 @@ async function checkRing(p,width){
     u.haste=.6
     game.time=u.cd[0]-u.cdDuration[0]/2
   })
-  const progress=percent=>p.waitForFunction(expected=>
-    document.querySelector('.spell.s0').style.getPropertyValue('--progress')===expected,percent)
-  await progress('50.00%')
-  assert.ok(await p.locator('.spell.s0').evaluate(b=>
-    getComputedStyle(b,'::before').backgroundImage.includes('conic-gradient')))
+  const progress=turn=>p.waitForFunction(expected=>
+    document.querySelector('.spell.s0').style.getPropertyValue('--sweep')===expected,turn)
+  await progress('0.50000turn')
+  assert.ok(await p.locator('.spell.s0').evaluate(b=>{
+    const shade=getComputedStyle(b,'::before')
+    return shade.backgroundImage.includes('skill-cooldown.png')&&shade.maskImage.includes('conic-gradient')
+  }))
   if(process.env.CAPTURE)await p.screenshot({path:'.work/cooldown'+width+'.jpg'})
   await p.evaluate(()=>game.player.cd[0]-=game.player.cdDuration[0]/4)
-  await progress('75.00%')
+  await progress('0.75000turn')
   await p.evaluate(()=>game.player.cd[0]=0)
   await progress('')
   assert.ok(await p.isHidden('.spell.s0.recharging'))

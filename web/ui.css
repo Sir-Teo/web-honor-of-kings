@@ -173,15 +173,17 @@ dialog[open]{inset:var(--safe-insets);max-width:var(--safe-width)}
 @media(max-width:650px){#buffs{top:12%;left:65%}}
 .spell.empty:not(.cool){border-color:#4089bf;background:#081e38cc;color:#83ccff}
 .spell i{
-  position:absolute;inset:-13%;font-size:0;pointer-events:none;
-  background:url(assets/skill-frame.png) center/99% 99% no-repeat;
+  /* The battle prefab mirrors one 48 × 96 track around the 78px skill. */
+  position:absolute;inset:-11.54%;font-size:0;pointer-events:none;
+  background:var(--track) right center/50% 100% no-repeat;
+  --track:url(assets/skill-track-6.png);
   --ring:url(assets/skill-rank-6.png)
 }
-.spell.s2 i{--ring:url(assets/skill-rank-3.png)}
-.spell i::before,.spell i::after{content:'';position:absolute;inset:0;background:var(--ring) center/100% 100% no-repeat}
-.spell i::before{filter:brightness(.34) saturate(.4)}
+.spell.s2 i{--track:url(assets/skill-track-3.png);--ring:url(assets/skill-rank-3.png)}
+.spell i::before,.spell i::after{content:'';position:absolute;inset:0}
+.spell i::before{background:inherit;transform:scaleX(-1)}
 .spell i::after{
-  filter:brightness(1.28);
+  background:var(--ring) center/100% 100% no-repeat;
   mask:conic-gradient(black var(--learned),transparent 0)
 }
 #combat .upgrade{
@@ -325,7 +327,9 @@ dialog:has(.equipment){width:min(890px,96vw);padding:0;overflow:hidden}
 :is(.skills,.viewSkills,.spell) img[src$="/kaizer-arc.png"]{
   object-position:-.82em 50%;background:#000;rotate:-40deg;filter:brightness(1.55)
 }
-.spell.cool img,.spell.empty img,#shadow.recharging img{opacity:.28}
+.spell.cool:not(.recharging) img,#shadow.recharging img{opacity:.28}
+.spell.recharging img,.spell.empty img{opacity:.8}
+.spell:is(.recharging,.empty,[data-blocked]) span{text-shadow:0 1px 3px #020b1c,0 0 5px #020b1c}
 .spell span,#shadow span{position:relative;z-index:1}
 #heroStats img,#commonPick img{width:1.7em;vertical-align:middle;margin-right:.5em;border-radius:50%}
 dialog:has(.spellbook){padding:0;width:min(880px,94vw);overflow:hidden}
@@ -887,14 +891,32 @@ dialog:has(.gallery){
   .build select{max-width:55%}
 }
 
-.spell.s2.extra::before,#recall.channel::before,.recharging:not(#roam)::before,#roam.recharging span::before{
+.spell.s2.extra::before,#recall.channel::before,.recharging:not(#roam,.spell)::before,#roam.recharging span::before{
   content:'';position:absolute;inset:-4px;border-radius:50%;pointer-events:none;
   background:conic-gradient(#96faff var(--progress),#23699766 0);
   mask:radial-gradient(closest-side,transparent calc(100% - 4px),black calc(100% - 3px))
 }
 
-.recharging:not(#roam)::before,#roam.recharging span::before{
+.recharging:not(#roam,.spell)::before,#roam.recharging span::before{
   inset:-2px;z-index:1;background:conic-gradient(#9be4ff var(--progress),#263e59b3 0)
+}
+
+/* cdAniFrame sweeps clockwise from twelve. Keep text and keycaps above it. */
+.spell.recharging::before,.spell.recharging::after,
+.spell.empty:not(.cool)::after,.spell[data-blocked]:not(.locked)::after{
+  content:'';position:absolute;inset:0;pointer-events:none;background:center/100% 100% no-repeat
+}
+.spell.recharging::before{
+  background-image:url(assets/skill-cooldown.png);
+  mask:conic-gradient(transparent var(--sweep),black 0)
+}
+.spell.recharging:not([data-blocked])::after{
+  background-image:url(assets/skill-pointer.png);
+  transform:rotate(var(--sweep)) scaleX(-1)
+}
+.spell.empty:not(.cool)::after{background-image:url(assets/skill-mana.png)}
+.spell[data-blocked]:not(.locked)::after{
+  inset:-2.56%;background-image:url(assets/skill-disabled.png)
 }
 
 .spell.s2.extra::before{

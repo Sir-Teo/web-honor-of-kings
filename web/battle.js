@@ -1120,6 +1120,24 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       button.style.removeProperty('--progress')
     }
   }
+  // Keep the pointer and mask on the same simulation frame. A recast can
+  // temporarily hide the cooldown without changing its original duration.
+  const sweeps=skills.map(()=>null)
+  function updateSweeps(){
+    for(let i=0;i<skills.length;i++){
+      const left=p.cd[i]-g.time,duration=p.cdDuration[i]
+      const turn=left>0&&duration>0&&!g.canRecast(p,i)?Math.max(0,1-left/duration):null
+      if(turn===sweeps[i])continue
+      const b=skills[i]
+      if(turn===null||sweeps[i]===null){
+        b.classList.toggle('recharging',turn!==null)
+        nextHud=0
+      }
+      if(turn===null)b.style.removeProperty('--sweep')
+      else b.style.setProperty('--sweep',turn.toFixed(5)+'turn')
+      sweeps[i]=turn
+    }
+  }
   const vote=$('#vote')
   function updateVote(){
     const v=g.vote
@@ -1284,6 +1302,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(!fraction||fraction>lastRecast)nextHud=0
       lastRecast=fraction
     }
+    updateSweeps()
     if(now<nextHud)return
     nextHud=now+100
     updateVote()
@@ -1321,7 +1340,6 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         b.setAttribute('aria-label',mode==='circle'?'Roaring Sun · Spin':mode?'Roaring Sun · Sweep':'Starburn')
       }
       const remaining=extra?0:p.cd[i]-g.time
-      cooldownRing(b,remaining,p.cdDuration[i])
       const cd=Math.ceil(remaining)
       const empty=!extra&&p.mana<pick.cost[i]
       b.classList.toggle('extra',!!extra)
