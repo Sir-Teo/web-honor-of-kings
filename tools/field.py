@@ -47,6 +47,7 @@ from dian_wei import export_dian_wei
 from lu_bu import export_lu_bu
 from wukong import export_wukong
 from wuyan import export_wuyan
+from weapon_swings import export_swings
 from garuda import export_feathers
 from hou_yi import export_bow
 from bow_impacts import export_bow_impacts
@@ -421,6 +422,7 @@ def export_field():
     export_arthur()
     export_wukong()
     export_wuyan()
+    export_swings()
     export_control_surfaces()
     export_control_particles()
     export_lu_bu()
