@@ -1,6 +1,29 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {heroes,art,cardArt} from '../web/heroes.js'
+
+test('each hero has a matched square portrait and keeps any loading card separate',()=>{
+  const file=name=>readFileSync(new URL('../web/'+name,import.meta.url))
+  const sources=JSON.parse(file('assets/sources.json'))
+  const size=name=>{
+    const png=file(name)
+    return [png.readUInt32BE(16),png.readUInt32BE(20)]
+  }
+  const keys=new Set()
+  for(const hero of heroes){
+    const portrait=art(hero),card=cardArt(hero)
+    const data=sources[portrait.slice('./assets/'.length)]
+    assert.equal(data.texture,'30'+hero.id+'00')
+    assert.equal(data.reference,'portrait/'+hero.id)
+    assert.ok(sources[data.reference].sha256&&data.meanError<20)
+    keys.add(data.key)
+    assert.deepEqual(size(portrait),[100,100])
+    if(card)assert.deepEqual(size(card),[180,280])
+  }
+  assert.equal(keys.size,heroes.length)
+  assert.equal(heroes.filter(cardArt).length,8)
+})
 
 test('normal selection controls retain the dimensions and source form of each APK sprite',()=>{
   const file=name=>readFileSync(new URL('../web/assets/'+name,import.meta.url))

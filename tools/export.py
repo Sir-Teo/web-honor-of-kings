@@ -275,8 +275,56 @@ def export_garuda_body(diffuse):
     data=texture2ddecoder.decode_etc2a8(source(file,diffuse),512,512)
     Image.frombytes('RGBA',(512,512),data,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
 
+def export_portraits():
+    """Match detached 100 px heads to named, inline 60 px Texture2Ds."""
+    import numpy as np
+    refs={
+        105:'5760e6af6548c693',106:'30ff7522e253227f',109:'0be3c641395017ef',
+        110:'7b58a2b84990714d',112:'8efdca91dcd1398d',114:'1648d51404056571',
+        117:'20f8e55b7286e3a4',118:'1fd11d77adb2bd0f',123:'3593245b477e40f6',
+        129:'6bfdc17b5941a6cb',142:'6bef3392593d1293',152:'1077e92d02c6717b',
+        153:'648f53b836babb67',166:'fc38e94deef401aa',167:'2dbc9e63df88c026',
+        169:'3a79fbad680cdbfa',174:'ca441aadd84ab150',184:'8c3e08b29ed43446',
+        193:'12bc585b0045e669',537:'7840f309eacc8d5d',538:'c72a3687f5e34e48',
+    }
+    assert refs.keys()==heroes.keys()
+    images={}
+    for path in sorted(root.iterdir()):
+        if path.stat().st_size!=10000:continue
+        pixels=texture2ddecoder.decode_etc2a8(path.read_bytes(),100,100)
+        images[path.name]=Image.frombytes('RGBA',(100,100),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+    keys=list(images)
+    small=np.stack([np.asarray(im.resize((60,60))) for im in images.values()]).astype(np.int16)
+    (out/'heads').mkdir(exist_ok=True)
+    for hero,ref in refs.items():
+        label=f'portrait/{hero}'
+        record,=[o for o in UnityPy.load(source(label,ref)).objects if o.type.name=='Texture2D']
+        tex=record.read()
+        assert tex.m_Name==f'30{hero}00' and (tex.m_Width,tex.m_Height,len(tex.image_data))==(60,60,3600)
+        sample=np.asarray(tex.image.convert('RGBA'))
+        # Ignore the transparent padding around the face. Several raw streams
+        # are duplicates, so require separation from the next distinct image.
+        mask=sample[:,:,3]>245
+        errors=np.abs(small[:,mask,:3]-sample[mask,:3]).mean((1,2))
+        best=float(errors.min())
+        tied=[keys[i] for i in np.flatnonzero(errors==best)]
+        assert best<20 and min(errors[errors>best])>40,(hero,best)
+        assert len({images[k].tobytes() for k in tied})==1
+        original=heroes[hero][0]
+        if original in tied:
+            key=original
+            name=f'{hero}.png'
+        else:
+            texture(f'{hero}.png',original,180,280)
+            name=f'heads/{hero}.png'
+            key=tied[0]
+        source(name,key)
+        sources[name].update(reference=label,texture=tex.m_Name,meanError=round(best,2))
+        images[key].save(out/name)
+
 def export_heroes():
     export_outlines()
+    export_portraits()
     from hero_motion import export_timing
     export_timing(source)
     for name,key in [('EN','096a0625fb6317fb'),('EN_Bold','449866bb5672ec1d'),('EN_Art','8a9aa58698bb48f4')]:
@@ -317,11 +365,6 @@ def export_heroes():
 
     texture('193-suit.png','215ac6ac5385af2b',256,256)
     for hero,(portrait,diffuse,model) in heroes.items():
-        if hero in (110,537,106,193,118,184,129,117,114,112,153,123,152,109,167):
-            pixels=texture2ddecoder.decode_etc2a8(source(f'{hero}.png',portrait),100,100)
-            Image.frombytes('RGBA',(100,100),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/f'{hero}.png')
-        else:
-            texture(f'{hero}.png',portrait,180,280)
         if hero==110:
             export_garuda_body(diffuse)
             texture('110-wings.png','2189cd2d53f88bdf',512,512)

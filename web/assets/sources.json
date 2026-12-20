@@ -897,7 +897,10 @@
   },
   "537.png": {
     "key": "682be0037aa90852",
-    "sha256": "d7a2c290ae69e002ed94ca8966b7fe1f594ecce6f01299cae73118f047080639"
+    "sha256": "d7a2c290ae69e002ed94ca8966b7fe1f594ecce6f01299cae73118f047080639",
+    "reference": "portrait/537",
+    "texture": "3053700",
+    "meanError": 6.93
   },
   "537-body.png": {
     "key": "0f7fc60b7dbdde5c",
@@ -1081,7 +1084,10 @@
   },
   "110.png": {
     "key": "f37e41e2c1c8c36f",
-    "sha256": "c6db63b2d2146e59540be44edf986de2b378b3c4b03ac99abcdcb302ccc3d6da"
+    "sha256": "c6db63b2d2146e59540be44edf986de2b378b3c4b03ac99abcdcb302ccc3d6da",
+    "reference": "portrait/110",
+    "texture": "3011000",
+    "meanError": 19.6
   },
   "110-body.png": {
     "key": "1541bd10a7d7b357",
@@ -1181,7 +1187,10 @@
   },
   "193.png": {
     "key": "2aaf18d1f8e3bc3b",
-    "sha256": "69c46248cce8c9632296a3eead81969f585f600a0130ef8f5fc4f21422253f39"
+    "sha256": "69c46248cce8c9632296a3eead81969f585f600a0130ef8f5fc4f21422253f39",
+    "reference": "portrait/193",
+    "texture": "3019300",
+    "meanError": 10.06
   },
   "193-body.png": {
     "key": "048510bdd64bf965",
@@ -1301,7 +1310,10 @@
   },
   "118.png": {
     "key": "9f3e367eedf675cf",
-    "sha256": "dacef12da3a3576323f19e9036e6e569850904ecbe561ac068c7e87c63ec2eb8"
+    "sha256": "dacef12da3a3576323f19e9036e6e569850904ecbe561ac068c7e87c63ec2eb8",
+    "reference": "portrait/118",
+    "texture": "3011800",
+    "meanError": 10.97
   },
   "118-body.png": {
     "key": "750bd98407d2adec",
@@ -1373,7 +1385,10 @@
   },
   "184.png": {
     "key": "461d9a01d4f76840",
-    "sha256": "005b885dda786bac85cfd87a02c2d478862010c19510f902f0fbaa6e34ee2cd3"
+    "sha256": "005b885dda786bac85cfd87a02c2d478862010c19510f902f0fbaa6e34ee2cd3",
+    "reference": "portrait/184",
+    "texture": "3018400",
+    "meanError": 10.68
   },
   "184-body.png": {
     "key": "862ffc0214329f4a",
@@ -1433,7 +1448,10 @@
   },
   "129.png": {
     "key": "3cbbef6dae2b0700",
-    "sha256": "600fa655f83847ea04a4913ed8f43b3d5ee9773b95c8de15a9d7f4b9bd633754"
+    "sha256": "600fa655f83847ea04a4913ed8f43b3d5ee9773b95c8de15a9d7f4b9bd633754",
+    "reference": "portrait/129",
+    "texture": "3012900",
+    "meanError": 7.93
   },
   "129-body.png": {
     "key": "cebae0ccdc64c859",
@@ -1497,7 +1515,10 @@
   },
   "117.png": {
     "key": "66e758d6b4375209",
-    "sha256": "f8c344c77f8335e50309c61ca2c9435fc134a726a0aa93b8f2f60e388a22c3b8"
+    "sha256": "f8c344c77f8335e50309c61ca2c9435fc134a726a0aa93b8f2f60e388a22c3b8",
+    "reference": "portrait/117",
+    "texture": "3011700",
+    "meanError": 8.55
   },
   "117-body.png": {
     "key": "c33cb1cbb1fe587b",
@@ -1577,7 +1598,10 @@
   },
   "114.png": {
     "key": "00ff72a2d2d57160",
-    "sha256": "8c15bf195ae4029e164c50a3467d1b8bd9baedf335a000c938e52f00ceada0e4"
+    "sha256": "8c15bf195ae4029e164c50a3467d1b8bd9baedf335a000c938e52f00ceada0e4",
+    "reference": "portrait/114",
+    "texture": "3011400",
+    "meanError": 7.65
   },
   "114-body.png": {
     "key": "81bf7ba533d1fe8e",
@@ -1645,7 +1669,10 @@
   },
   "112.png": {
     "key": "829d7cca9080903c",
-    "sha256": "00e27d8c2f3e4afc7505cf3c338b68a7e6154a1aabf48348da50901dd104e449"
+    "sha256": "00e27d8c2f3e4afc7505cf3c338b68a7e6154a1aabf48348da50901dd104e449",
+    "reference": "portrait/112",
+    "texture": "3011200",
+    "meanError": 9.54
   },
   "112-body.png": {
     "key": "a790f6c015618416",
@@ -1701,7 +1728,10 @@
   },
   "153.png": {
     "key": "9cde2b6d4eeefef0",
-    "sha256": "48508c6ca782de2e05152666f377c8e0ad4675812641408606d6d5f1a096e1f8"
+    "sha256": "48508c6ca782de2e05152666f377c8e0ad4675812641408606d6d5f1a096e1f8",
+    "reference": "portrait/153",
+    "texture": "3015300",
+    "meanError": 13.1
   },
   "153-body.png": {
     "key": "39c7da7acb065f75",
@@ -1777,7 +1807,10 @@
   },
   "123.png": {
     "key": "9515cd4ca79a753a",
-    "sha256": "9a3dfcf6e0b2a0127f760dd3066010a720771d7460fc68281fb5a0688febed42"
+    "sha256": "9a3dfcf6e0b2a0127f760dd3066010a720771d7460fc68281fb5a0688febed42",
+    "reference": "portrait/123",
+    "texture": "3012300",
+    "meanError": 6.81
   },
   "123-body.png": {
     "key": "6d930d371fe7c05c",
@@ -1861,7 +1894,10 @@
   },
   "152.png": {
     "key": "43e8a807318e9f37",
-    "sha256": "06ec178afaf457b5f12c7f177e109a40b306205dfda39206fb4459e468eccc13"
+    "sha256": "06ec178afaf457b5f12c7f177e109a40b306205dfda39206fb4459e468eccc13",
+    "reference": "portrait/152",
+    "texture": "3015200",
+    "meanError": 10.54
   },
   "152-body.png": {
     "key": "a301c08191e32ef2",
@@ -1921,7 +1957,10 @@
   },
   "106.png": {
     "key": "6d3b86d31f3e4daf",
-    "sha256": "4f9207876812badf528b774f6dca20f1eaddac9f5d9f0b30c429637f8cfc63b1"
+    "sha256": "4f9207876812badf528b774f6dca20f1eaddac9f5d9f0b30c429637f8cfc63b1",
+    "reference": "portrait/106",
+    "texture": "3010600",
+    "meanError": 7.9
   },
   "106-body.png": {
     "key": "2881e6113a155d82",
@@ -1977,7 +2016,10 @@
   },
   "109.png": {
     "key": "381824012a73f158",
-    "sha256": "70229e0729814b044da2fa54245e932b4e09a7d04a5a959a2fa12972c3a32832"
+    "sha256": "70229e0729814b044da2fa54245e932b4e09a7d04a5a959a2fa12972c3a32832",
+    "reference": "portrait/109",
+    "texture": "3010900",
+    "meanError": 10.41
   },
   "109-body.png": {
     "key": "b6e8ea4c64e55297",
@@ -2033,7 +2075,10 @@
   },
   "167.png": {
     "key": "2ffa8ee69dbad8b1",
-    "sha256": "ce2058ffcc0ee04925a840341c861dc8f4dbdfb41ed65ebbb07f3e13981d2091"
+    "sha256": "ce2058ffcc0ee04925a840341c861dc8f4dbdfb41ed65ebbb07f3e13981d2091",
+    "reference": "portrait/167",
+    "texture": "3016700",
+    "meanError": 10.7
   },
   "167-body.png": {
     "key": "fb217ae0c9c9fa7f",
@@ -15610,5 +15655,131 @@
     "sha256": "6aa643e9bf700d2663e0bd37df1037898ec4427517b353e823c9bf6cbb8e7016",
     "texture": "Hero_Dissolve_Mask",
     "match": "provisional noise substitute"
+  },
+  "portrait/105": {
+    "key": "5760e6af6548c693",
+    "sha256": "54931a1a14dd5760ff2a9097048a9be8b15f44a20a851b69de5c567a3de7e898"
+  },
+  "heads/105.png": {
+    "key": "27fe8761957f9ae5",
+    "sha256": "242034f5657589682f4f8e17a1b302e551a9dd30b73285f05c82514be6cbc4d1",
+    "reference": "portrait/105",
+    "texture": "3010500",
+    "meanError": 11.3
+  },
+  "portrait/106": {
+    "key": "30ff7522e253227f",
+    "sha256": "6a0cba6fc4ff10c13c2a06ebf3e60fcf806166b76883af0a375d477779e19bab"
+  },
+  "portrait/109": {
+    "key": "0be3c641395017ef",
+    "sha256": "e2ea588ecf3f3ec4fba806b1b38217c62969569027787f09ad4c464f2b38ca1f"
+  },
+  "portrait/110": {
+    "key": "7b58a2b84990714d",
+    "sha256": "bf0ca78f949b2e37dca370744afbf6b2c33b534ef1bd033e2fb283b44660f7e5"
+  },
+  "portrait/112": {
+    "key": "8efdca91dcd1398d",
+    "sha256": "ad9b6d2e4851b528c9eaa7ea0045c0032a78552264e900700f94ca183704a265"
+  },
+  "portrait/114": {
+    "key": "1648d51404056571",
+    "sha256": "fbba4ee25d02241e5662539b9240d78f6a43d56b9075038ea07e449d4e2d9a16"
+  },
+  "portrait/117": {
+    "key": "20f8e55b7286e3a4",
+    "sha256": "7f8ec21be6d5cce4d551baecc46a4331a4abfbf10f5d8174101452671a00ed48"
+  },
+  "portrait/118": {
+    "key": "1fd11d77adb2bd0f",
+    "sha256": "d0f01979a0451f50d235ec931d385c6299c21b4ccf4749c596e8161f3bfc5f22"
+  },
+  "portrait/123": {
+    "key": "3593245b477e40f6",
+    "sha256": "523cbe40b8c21bdb1713af779befccf9d2330f75200bc1dbfd8bf3336d37baf7"
+  },
+  "portrait/129": {
+    "key": "6bfdc17b5941a6cb",
+    "sha256": "c0b4e6d7bbf5c6d7126c9f3be4e55fde20a7e94f6bb5aa4ca1c2856f6936abf5"
+  },
+  "portrait/142": {
+    "key": "6bef3392593d1293",
+    "sha256": "6b51e9610404a821c0faaa9069e8f6b58bd1b01e8d86e19fef05d612aa24dc31"
+  },
+  "heads/142.png": {
+    "key": "885be896dace7089",
+    "sha256": "dacd2a0035a08290b1e17fd26d9f22d374162334c30a669ff5d260485063a73b",
+    "reference": "portrait/142",
+    "texture": "3014200",
+    "meanError": 9.07
+  },
+  "portrait/152": {
+    "key": "1077e92d02c6717b",
+    "sha256": "029bd30ffac2a8dfd75c786849250ab3ac457fa4f8da3422b7b1b7edf4baf1e3"
+  },
+  "portrait/153": {
+    "key": "648f53b836babb67",
+    "sha256": "11a26e0db428fefcf662cc3828cb8a874cae53b1323a2438974b2800f5a4df9d"
+  },
+  "portrait/166": {
+    "key": "fc38e94deef401aa",
+    "sha256": "7c34ad29c402d5169413d19b723209f80c8bfa2365ee965c0c35c8b2bcd533fa"
+  },
+  "heads/166.png": {
+    "key": "6722a735d532790a",
+    "sha256": "93d2367fee79aefa5cc471e2e0d63062cb504a5a62a9c2395950d2bfb8f61c7e",
+    "reference": "portrait/166",
+    "texture": "3016600",
+    "meanError": 8.13
+  },
+  "portrait/167": {
+    "key": "2dbc9e63df88c026",
+    "sha256": "47a4e509ed836f4b6bec069bc4ece6ba64bc77a9229958ffedd8d7834acd75e8"
+  },
+  "portrait/169": {
+    "key": "3a79fbad680cdbfa",
+    "sha256": "354ee8cf0654a116df672905a9c262a5d3699833340334b2e1af7932f78515ec"
+  },
+  "heads/169.png": {
+    "key": "609db6ed72f921a8",
+    "sha256": "9739049d9c1ffcee95ad64a5776cd9d02885089881fec0da9c059dfd9e28d54b",
+    "reference": "portrait/169",
+    "texture": "3016900",
+    "meanError": 10.54
+  },
+  "portrait/174": {
+    "key": "ca441aadd84ab150",
+    "sha256": "7dbf111c6d1f9b267c57cfcc55363b3889cb9f62a73bcba8aae8fbce4046e4d9"
+  },
+  "heads/174.png": {
+    "key": "b93c54a7cb7cdb7b",
+    "sha256": "3b961bbaefa32b13998c9d30459be62e3818350add316d6376d47641aff9eabd",
+    "reference": "portrait/174",
+    "texture": "3017400",
+    "meanError": 10.48
+  },
+  "portrait/184": {
+    "key": "8c3e08b29ed43446",
+    "sha256": "0608e1549fc954e5728352d22573408c2b144e7caa8c891e8c26715fa5b19dc3"
+  },
+  "portrait/193": {
+    "key": "12bc585b0045e669",
+    "sha256": "c63f3aeee08ac1f3849a8fe181dee2851ed69f530773b8b7287129dcb3557f32"
+  },
+  "portrait/537": {
+    "key": "7840f309eacc8d5d",
+    "sha256": "36b3ff2ca724f050c92d080c476479fa6eedb26dc6e7309139574a57f268552f"
+  },
+  "portrait/538": {
+    "key": "c72a3687f5e34e48",
+    "sha256": "68881e7a35821d8d68f987c26fcf262055bde8be0fdc8d70f33b454eba5db2c1"
+  },
+  "heads/538.png": {
+    "key": "ca23516258ee0853",
+    "sha256": "4814653b18084ab388143b68fa761c12848365a1035be241ac8cd38e15d99401",
+    "reference": "portrait/538",
+    "texture": "3053800",
+    "meanError": 9.35
   }
 }

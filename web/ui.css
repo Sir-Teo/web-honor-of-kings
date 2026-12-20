@@ -58,7 +58,7 @@ header img{width:calc(13 * var(--u))}
 .draft footer{position:absolute;inset:auto 0 0;display:flex;align-items:center;justify-content:space-between;height:19%;padding:0 3%;background:linear-gradient(#04163077,#041022);border-top:1px solid #91b9e43d}
 .roster{display:flex;max-width:75%;overflow-x:auto;touch-action:pan-x;padding:6px 0;scrollbar-width:thin;gap:calc(.9 * var(--u))}
 .roster button{flex:none;width:calc(6.9 * var(--u));height:calc(8 * var(--u));padding:0;position:relative;overflow:hidden}
-.roster img{width:100%;height:100%;object-position:center 21%}
+.roster img{width:100%;height:100%;object-fit:contain;object-position:top}
 .roster span{position:absolute;bottom:0;left:0;width:100%;padding:.9em 0 .25em;background:linear-gradient(transparent,#020815ee);font-size:.83em}
 .roster [aria-pressed=true]{border:2px solid #ffe7a2;box-shadow:0 0 12px #ffcc6666;color:#ffe7a2}
 .confirm{text-align:center;width:22%}

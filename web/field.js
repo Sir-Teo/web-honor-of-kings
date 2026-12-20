@@ -1291,7 +1291,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         if(u.hero&&portraits[u.hero.id].naturalWidth){
           const size=insideFountain(u,u.team)&&u!==player?s*.63:s
           ctx.save();ctx.beginPath();ctx.arc(x,y,1.5*size,0,7);ctx.clip()
-          ctx.drawImage(portraits[u.hero.id],x-1.5*size,y-1.8*size,3*size,4.67*size);ctx.restore()
+          ctx.drawImage(portraits[u.hero.id],x-1.5*size,y-1.5*size,3*size,3*size);ctx.restore()
         }else if(u.kind==='base'||u.kind==='tower')flat.structure(ctx,u,x,y,s)
         else{ctx.fillStyle=color;ctx.fillRect(x-s*.5,y-s*.5,s,s)}
       }

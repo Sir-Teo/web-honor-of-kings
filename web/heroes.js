@@ -57,7 +57,9 @@ export function teamFor(pick,pool=heroes){
   for(const h of pool)if(h.id!==pick.id&&!roster.has(h.lane))roster.set(h.lane,h)
   return [...roster.values()]
 }
-export const art=h=>'./assets/'+h.id+'.png'
+// Six heroes also have full-height loading art at the original URL.
+const paintedCards=new Set([105,142,166,169,174,538])
+export const art=h=>'./assets/'+(paintedCards.has(h.id)?'heads/':'')+h.id+'.png'
 export function matchTeams(pick,pool){
   const allies=teamFor(pick,pool)
   const opponents=pool.filter(h=>!allies.some(a=>a.id===h.id))
@@ -92,7 +94,7 @@ export function swapBotLanes(pick,pool,team,from,to){
 // Keep the circular minimap icons separate from the taller loading portraits.
 export function cardArt(h){
   if(h.id===110||h.id===537)return './assets/'+h.id+'-card.png'
-  return [105,142,166,169,174,538].includes(h.id)?art(h):null
+  return paintedCards.has(h.id)?'./assets/'+h.id+'.png':null
 }
 // Atk2 has a separate combat meaning for Hou Yi and Devara. Lian Po
 // switches to a separate heavy clip on every third landed strike.
