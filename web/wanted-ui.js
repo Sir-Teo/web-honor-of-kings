@@ -9,18 +9,23 @@ const short=lane=>lane.replace(' Lane','')
 
 // The three portrait slots in Form_ChooseHeroMostUsed also act as
 // shortcuts on the preselection board and during a live pick.
-export function wantedBar(node,edit,choose){
+export function wantedBar(node,edit,choose,editBans){
   node.innerHTML=`<button id="bpEditWanted" aria-haspopup="dialog" aria-keyshortcuts="P"
     title="Edit heroes you want to play (P)">Want to play <span>›</span></button>
     ${slots.map(i=>`<button class="wantShortcut" aria-keyshortcuts="${'QWE'[i]}">
-      <img alt=""><kbd>${'QWE'[i]}</kbd></button>`).join('')}`
+      <img alt=""><kbd>${'QWE'[i]}</kbd></button>`).join('')}
+    <button id="bpEditBans" aria-haspopup="dialog" aria-keyshortcuts="B"
+      title="Edit ban presets (B)"><img src="assets/ban-preset-edit.png" alt="">Ban presets</button>`
   const open=node.firstElementChild,buttons=[...node.querySelectorAll('.wantShortcut')]
   open.onclick=edit
+  const bans=node.querySelector('#bpEditBans')
+  bans.onclick=editBans
   return (draft,selected,searching)=>{
     const editing=draft.phase==='intent'
     node.hidden=searching||!editing&&(draft.phase!=='pick'||!!draft.player)
     if(node.hidden)return
     open.hidden=!editing
+    bans.hidden=!editing
     for(const [i,b] of buttons.entries()){
       const hero=draft.wanted[i]
       b.hidden=!hero&&!editing
@@ -37,14 +42,38 @@ export function wantedBar(node,edit,choose){
   }
 }
 
-export function editWanted(dialog,saved,frequent,totals,apply){
-  let automatic=!saved.length,list=automatic?frequent:saved
+export function banBar(node,choose){
+  node.innerHTML=`<span>Ban presets</span>${slots.map(i=>`<button class="banShortcut" aria-keyshortcuts="${'QWE'[i]}">
+    <img alt=""><kbd>${'QWE'[i]}</kbd></button>`).join('')}`
+  const buttons=[...node.querySelectorAll('button')]
+  return (draft,selected,searching)=>{
+    node.hidden=searching||draft.phase!=='ban'||!draft.banPresets.length
+    if(node.hidden)return
+    const fallback=!selected&&draft.timeoutBan
+    for(const [i,b] of buttons.entries()){
+      const h=draft.banPresets[i],locked=h===draft.preferred
+      b.disabled=!h||locked
+      b.classList.toggle('protected',locked)
+      b.classList.toggle('automatic',h!=null&&fallback===h)
+      const label=h?h.name+(locked?' · Your pick':fallback===h?' · On timeout':''):'Empty'
+      b.setAttribute('aria-label',label)
+      b.title=label+' ('+'QWE'[i]+')'
+      b.setAttribute('aria-pressed',!!h&&h===selected)
+      b.firstElementChild.src=h?art(h):'assets/ban-preset-unknown.png'
+      b.onclick=h?()=>choose(h):null
+    }
+  }
+}
+
+export function editPreferences(dialog,{saved,frequent,totals,ban=false,autoBan=false},apply){
+  let automatic=!ban&&!saved.length,list=automatic?frequent:saved
   let slot=list.length%3
   const lanes=['',...positions.map(([lane])=>lane)]
-  dialog.innerHTML=`<section class="wantPicker" aria-labelledby="wantTitle">
-    <header><h2 id="wantTitle">Want to play</h2><button aria-label="Cancel hero preferences">×<img alt="" src="assets/wanted-close.png"></button></header>
+  dialog.innerHTML=`<section class="wantPicker${ban?' banPicker':''}" aria-labelledby="wantTitle">
+    <header><h2 id="wantTitle">${ban?'Ban presets':'Want to play'}</h2><button aria-label="Cancel hero preferences">×<img alt="" src="assets/wanted-close.png"></button></header>
     <div class="wantHead">
-      <output aria-live="polite"></output>
+      <div><output aria-live="polite"></output>
+        ${ban?`<label><input type="checkbox" id="banTimeout" ${autoBan?'checked':''}>Use first available on timeout</label>`:''}</div>
       <div class="wantSlots">${slots.map(i=>`<div>
         <button class="wantSlot" aria-keyshortcuts="${i+1}"><img alt=""></button>
         <button class="wantRemove">×<img alt="" src="assets/wanted-remove.png"></button></div>`).join('')}</div>
@@ -54,7 +83,7 @@ export function editWanted(dialog,saved,frequent,totals,apply){
     <div class="wantGrid">${heroes.map(h=>`<button data-want="${h.id}" aria-label="${h.name}">
       <img src="${art(h)}" alt="">${totals[h.id]?emblem(totals[h.id]):''}
       <span>${h.name}</span><strong></strong></button>`).join('')}</div>
-    <footer><button id="wantAuto">Most played</button>
+    <footer>${ban?'<button id="banCancel">Cancel</button>':'<button id="wantAuto">Most played</button>'}
       <button id="wantSave" class="gold" aria-keyshortcuts="Control+Enter" title="Confirm (Ctrl + Enter)">Confirm</button></footer>
   </section>`
   const panel=dialog.firstElementChild
@@ -85,11 +114,11 @@ export function editWanted(dialog,saved,frequent,totals,apply){
       b.lastElementChild.textContent=n===-1?'':n+1
     })
     const h=list[slot]
-    panel.querySelector('output').textContent=!list.length?'Pick up to 3 heroes in order of preference.':
+    panel.querySelector('output').textContent=!list.length?(ban?'Choose up to 3 bans in order.':'Pick up to 3 heroes in order of preference.'):
       h?'Choose a hero to replace '+h.name+' or swap slots.':
       'Choose hero '+(slot+1)+' of 3. Tap a portrait above to edit it.'
-    auto.setAttribute('aria-pressed',automatic)
-    save.disabled=!automatic&&!list.length
+    auto?.setAttribute('aria-pressed',automatic)
+    save.disabled=!ban&&!automatic&&!list.length
   }
   function filter(lane){
     tabs.forEach((b,i)=>{
@@ -114,7 +143,8 @@ export function editWanted(dialog,saved,frequent,totals,apply){
     slot=list.length<3?list.length:(slot+1)%3
     draw()
   })
-  auto.onclick=()=>{
+  if(ban)panel.querySelector('#banCancel').onclick=()=>dialog.close()
+  else auto.onclick=()=>{
     automatic=true
     list=frequent
     slot=list.length%3
@@ -123,7 +153,7 @@ export function editWanted(dialog,saved,frequent,totals,apply){
   panel.querySelector('header button').onclick=()=>dialog.close()
   save.onclick=()=>{
     dialog.close()
-    apply(automatic?[]:list)
+    apply(automatic?[]:list,ban&&list.length>0&&panel.querySelector('#banTimeout').checked)
   }
   // WebKit can put focus back on the dialog after a lane tab is tapped.
   function shortcut(e){

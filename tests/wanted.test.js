@@ -74,3 +74,19 @@ test('backup preferences keep all ten seats and six bans distinct on either firs
     assert.equal(new Set(ids([...d.bans.flat(),...d.lineup().pool])).size,16)
   }
 })
+
+test('timeout bans are opt-in and skip shown heroes and preferences in order',()=>{
+  const [pick,backup,other,last]=heroes
+  const d=new BanPick({pick,wanted:[backup],banPresets:[pick,backup,other]})
+  d.start()
+  assert.equal(d.timeoutBan,undefined)
+  d.autoBan=true
+  assert.equal(d.timeoutBan,other)
+  d.wanted.push(other)
+  assert.equal(d.timeoutBan,undefined)
+  d.banPresets=[last,other,pick]
+  assert.equal(d.timeoutBan,last)
+  assert.ok(d.ban(backup))
+  assert.equal(d.bans[0][0],backup)
+  assert.equal(d.timeoutBan,undefined)
+})

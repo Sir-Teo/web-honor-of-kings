@@ -166,7 +166,11 @@ The first saved hero opens the next Draft unless Lane Pre-pick sets your startin
 
 The three slots, portrait frames, remove buttons, selected tab and selection borders come from `Form_ChooseHeroMostUsed` and its common atlas in 12.1.1.10. The detached atlas pixels are visually matched. The [official description of preferred heroes](https://www.taptap.cn/moment/15226698131833215) informed the automatic and manual choices. The report window, keyboard controls, local bot decisions and priority rules are browser adaptations. Run `node --test tests/wanted.test.js` and `node tests/wanted.cjs` to check preferences, swaps, persistence and backup picks.
 
-Use the lane tabs or tap the heart to filter by favorites saved in **Heroes**. Tap **Find** to search by name within those filters. A single match shows the hero’s role, lane, skills and availability. Tap the portrait or use **Select** for the first available result. Confirm your ban or pick separately. The draft clock keeps running during search. At expiry, only a selection you already made counts.
+Before **Show pick**, open **Ban presets** or press **B**. Save up to three heroes in order. During bans, tap a shortcut to select a hero and confirm with **Ban**. Your shown hero is locked. **Use first available on timeout** is off by default. If enabled, the first preset outside your shown hero and preferred list becomes the fallback. The footer names that hero. A manual selection takes priority. Without an eligible preset or a manual choice, a bot chooses as usual. Remove all three and confirm to clear the list.
+
+The controls come from `Form_Presetting_BanHero` and the compact `BanHeroList` in 12.1.1.10. The editor fits three 100-unit cells in a 312-unit strip. The browser uses that capacity and a horizontal shortcut row on small screens. The opt-in priority rule is a local adaptation of [smart bans](https://m-ali.gamer.dog/news/240103/207797.html). Run `node tests/ban-presets.cjs` to check both input methods and expiry.
+
+Use the lane tabs or tap the heart to filter by favorites saved in **Heroes**. Tap **Find** to search by name within those filters. A single match shows the hero’s role, lane, skills and availability. Tap the portrait or use **Select** for the first available result. Confirm your ban or pick separately. The draft clock keeps running during search. Typing alone never selects a hero at expiry.
 
 **Skip to pick** advances to your turn. Select **Lock in**, then **Finish picks** to advance to the completed lineup. Select an ally to preview a trade, then **Swap heroes** to accept. Both players keep their lanes. Drag the 3D model to rotate it. Inspect skills, choose equipment, Arcana and a common skill, or compare both teams in **Matchup**. **Start battle** loads those ten picks at the selected AI difficulty.
 
@@ -176,7 +180,8 @@ Use the lane tabs or tap the heart to filter by favorites saved in **Heroes**. T
 | Space | Preview the next attack in Final preparations when the model or confirmation button has focus |
 | / | Search the draft. Enter selects the first available match. Esc closes search |
 | P | Edit preferred heroes before bans. Choose a slot with 1–3, move with the arrows, press Enter to assign or Delete to remove. Ctrl + Enter saves. |
-| Q, W, E | Select a preferred hero before bans or during picks |
+| B before bans | Edit ban presets with the same slot controls |
+| Q, W, E | Select a ban preset during bans or a preferred hero during planning and picks |
 | 1–5 | Select your slot before bans or an ally for a trade after picks |
 | F | Change which team picks first before bans |
 | Enter | Confirm a selection or advance bot turns |

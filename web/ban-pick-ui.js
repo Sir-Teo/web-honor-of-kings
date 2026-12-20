@@ -5,7 +5,7 @@ import {heroes,art,cardArt,matchTeams,skillIcon} from './heroes.js'
 import {matchesHero} from './gallery.js'
 import {heroTotals,recent} from './history.js'
 import {wantedHeroes,frequentHeroes} from './wanted.js'
-import {editWanted,wantedBar} from './wanted-ui.js'
+import {editPreferences,wantedBar,banBar} from './wanted-ui.js'
 import {emblem} from './proficiency.js'
 import {assigned,laneSymbol,positions} from './lanes.js'
 import {commonSkills} from './common.js'
@@ -34,7 +34,8 @@ function teamPanel(side){
 export function banPick(root,dialog,setup,settings,save,back,play){
   const frequent=frequentHeroes(recent())
   let manual=wantedHeroes(settings.wanted)
-  const draft=new BanPick({...setup,wanted:manual.length?manual:frequent})
+  const draft=new BanPick({...setup,wanted:manual.length?manual:frequent,
+    banPresets:wantedHeroes(settings.banPresets),autoBan:settings.autoBan})
   if(manual.length&&!setup.fixedLane)draft.plan(manual[0])
   const all=s=>[...root.querySelectorAll(s)],$=s=>root.querySelector(s)
   const events=new AbortController(),{signal}=events
@@ -71,7 +72,10 @@ export function banPick(root,dialog,setup,settings,save,back,play){
       </section>
       ${teamPanel(1)}
     </div>
-    <footer class="bpFooter"><div id="bpChoice"></div><div id="bpWanted" role="group" aria-label="Want to play" hidden></div><div id="bpKeys" aria-hidden="true"></div>
+    <footer class="bpFooter"><div id="bpChoice"></div>
+      <div id="bpWanted" class="bpShortcuts" role="group" aria-label="Hero preferences" hidden></div>
+      <div id="bpBanList" class="bpShortcuts" role="group" aria-label="Ban presets" hidden></div>
+      <div id="bpKeys" aria-hidden="true"></div>
       <button id="bpCancel" hidden>Cancel</button><button class="gold" id="bpConfirm" aria-keyshortcuts="Enter"></button>
     </footer>`
   const grid=$('#bpGrid'),ready=$('#bpReady'),confirm=$('#bpConfirm'),timer=$('#bpTurn')
@@ -80,7 +84,7 @@ export function banPick(root,dialog,setup,settings,save,back,play){
   const favorites=settings.favorites,totals=heroTotals()
   const showWanted=wantedBar($('#bpWanted'),()=>{
     if(draft.phase!=='intent')return
-    editWanted(dialog,manual,frequent,totals,list=>{
+    editPreferences(dialog,{saved:manual,frequent,totals},list=>{
       manual=list
       settings.wanted=list.map(h=>h.id)
       save()
@@ -88,7 +92,17 @@ export function banPick(root,dialog,setup,settings,save,back,play){
       const preferred=draft.fixedLane?draft.wanted.find(h=>h.lane===draft.lane):draft.wanted[0]
       chooseWanted(preferred||draft.preferred)
     })
-  },chooseWanted)
+  },chooseWanted,()=>{
+    if(draft.phase!=='intent')return
+    editPreferences(dialog,{ban:true,saved:draft.banPresets,autoBan:draft.autoBan,totals},(list,enabled)=>{
+      settings.banPresets=list.map(h=>h.id)
+      draft.banPresets=list
+      draft.autoBan=settings.autoBan=enabled
+      save()
+      confirm.focus({preventScroll:true})
+    })
+  })
+  const showBans=banBar($('#bpBanList'),chooseWanted)
   function chooseWanted(hero){
     filter=''
     onlySaved=false
@@ -299,13 +313,15 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     const done=phase==='ready',intent=phase==='intent',ban=phase==='ban'
     const searching=!query.hidden&&!draft.player
     const h=searching?heroes[cards.indexOf(firstMatch())]:draft.player||selected
-    const note=searching?(h?h.lane:'No available match'):done?settings.difficulty+' AI · 5v5':ban?'Banned for both teams':
+    const note=searching?(h?h.lane:'No available match'):done?settings.difficulty+' AI · 5v5':
+      ban?(!h&&draft.timeoutBan?'On timeout · '+draft.timeoutBan.name:'Banned for both teams'):
       intent?'Pick '+(draft.seat+1)+' · '+lane:draft.player?'Locked in · '+lane:displaced&&!h?displaced:
       h&&h.lane!==lane?'Off lane · '+lane:lane
     $('#bpChoice').innerHTML=`${h?portrait(h):icon(ban?'ban-'+color(0):'empty')}
       <div><b>${h?.name||'Select a hero'}</b><small>${note}</small></div>`
     renderShortcuts(searching)
     showWanted(draft,selected,!query.hidden||!!dismissBans)
+    showBans(draft,selected,!query.hidden)
     $('#bpCancel').hidden=trading==null
     confirm.disabled=(ban||searching)&&!h
     confirm.textContent=searching?'Select':intent?'Show pick':ban?'Ban':mine?'Lock in':waiting?draft.player?'Finish picks':'Skip to pick':
@@ -385,7 +401,7 @@ export function banPick(root,dialog,setup,settings,save,back,play){
       draft.start()
       selected=null
     }else if(draft.phase==='ban'){
-      if(!draft.ban(selected))return
+      if(!draft.ban(selected??(automatic?draft.timeoutBan:null)))return
       selected=draft.remaining.includes(draft.preferred)?draft.preferred:null
       if(!selected)displaced=draft.preferred.name+' was banned'
     }else if(draft.waiting){
@@ -453,11 +469,13 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     if(e.target===laneMenu)return
     if(key==='/'&&draft.phase!=='ready')return click($('#bpFind'))
     if(key==='escape')return click(trading==null?$('#bpExit'):$('#bpCancel'))
-    if(!$('#bpWanted').hidden){
+    const bar=$('.bpShortcuts:not([hidden])')
+    if(bar){
       if(key==='p'&&draft.phase==='intent')return click($('#bpEditWanted'))
+      if(key==='b'&&draft.phase==='intent')return click($('#bpEditBans'))
       const shortcut='qwe'.indexOf(key)
       if(shortcut!==-1){
-        const b=all('.wantShortcut')[shortcut]
+        const b=bar.querySelectorAll('.wantShortcut,.banShortcut')[shortcut]
         if(!b.hidden)return click(b)
       }
     }

@@ -15,10 +15,12 @@ const prefer=(pool,lane)=>pool.find(h=>h.lane===lane)||
   backup[lane].map(role=>pool.find(h=>h.role===role)).find(Boolean)||pool[0]
 
 export class BanPick{
-  constructor({pick,fixedLane,pool=draftPool(),opposition=draftPool(),wanted=[]}){
+  constructor({pick,fixedLane,pool=draftPool(),opposition=draftPool(),wanted=[],banPresets=[],autoBan=false}){
     this.pools=[pool,opposition]
     this.preferred=pick
     this.wanted=wanted
+    this.banPresets=banPresets
+    this.autoBan=autoBan
     this.fixedLane=fixedLane
     this.seat=2
     this.first=0
@@ -56,6 +58,10 @@ export class BanPick{
     if(this.phase!=='intent')return false
     this.phase='ban'
     return true
+  }
+  get timeoutBan(){
+    if(this.phase!=='ban'||!this.autoBan)return
+    return this.banPresets.find(h=>h!==this.preferred&&!this.wanted.includes(h))
   }
   ban(hero){
     if(this.phase!=='ban'||hero!=null&&(!heroes.includes(hero)||hero===this.preferred))return false
