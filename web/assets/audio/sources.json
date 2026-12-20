@@ -2462,5 +2462,166 @@
     "media": 378561716,
     "sha256": "0b3ebb09f728efe712ec4450df488b4753696a8654b9c1210005fbc58b1f37f7",
     "samples": 121942
+  },
+  "battle-call-defeat-hit": {
+    "bank": "1faa845aede6da1c",
+    "event": 84100931,
+    "media": 368891039,
+    "sha256": "a24e6d66efbbacf4b17531c5da30c8bd92b88b2fe9ab8f7a85324f7ca542f1cf",
+    "samples": 74327
+  },
+  "announcer-assemble": {
+    "bank": "1faa845aede6da1c",
+    "event": 1397871057,
+    "media": 992757898,
+    "sha256": "666d77cb01cc79da06b648208033ddf047fcff822852d4e4607170b3e78fa483",
+    "samples": 31936
+  },
+  "announcer-move-out": {
+    "bank": "b9f049458b505a05",
+    "event": 2871646335,
+    "media": 536144131,
+    "sha256": "bf0599fd3762696fb4df9e4ea358378479eaad3ebbcb05bd1910399cee1d0f0c",
+    "samples": 62144
+  },
+  "announcer-tower-down": {
+    "bank": "b9f049458b505a05",
+    "event": 2871646320,
+    "media": 239986457,
+    "sha256": "32237f9082eb7a9b5d3c9b1c571118308c54b7e399639514fa7aedf8d85b2346",
+    "samples": 65856
+  },
+  "announcer-guide-move": {
+    "bank": "b9f049458b505a05",
+    "event": "Play_Tutorial_Guidance_Character0_G93_11",
+    "media": 796476122,
+    "sha256": "ebc0258ea95cc8f5a42e7093731e3064aa634c42ef5ee08e340566aa26f9175e",
+    "samples": 77504
+  },
+  "announcer-guide-minions": {
+    "bank": "b9f049458b505a05",
+    "event": "Play_Tutorial_Guidance_Character0_G93_12",
+    "media": 482192867,
+    "sha256": "e4ea2aeba1ca2185a1e88a18cb25db0b92c3b956f664464a5a505f591fd8eb67",
+    "samples": 95296
+  },
+  "announcer-guide-learn": {
+    "bank": "b9f049458b505a05",
+    "event": "Play_Tutorial_Guidance_Character0_G93_15",
+    "media": 450094000,
+    "sha256": "05a65650fb80a5003017953ecd3025e7f24cc3b8e55d31ab17587d7b399537d9",
+    "samples": 62912
+  },
+  "announcer-guide-ultimate": {
+    "bank": "b9f049458b505a05",
+    "event": "Play_Tutorial_Guidance_Character0_G93_16",
+    "media": 612957006,
+    "sha256": "9fa73451e987d2364be192df161958c234f92440e78579aca16d03b7dc7d9119",
+    "samples": 96576
+  },
+  "announcer-guide-retreat": {
+    "bank": "b9f049458b505a05",
+    "event": "Play_Tutorial_Guidance_Character0_G93_19",
+    "media": 181211176,
+    "sha256": "36b24a82618a4a2fce9dcc1afe4b6d2676cb78e6c3100e369cdf7fff52ee5e29",
+    "samples": 124224
+  },
+  "announcer-guide-recover": {
+    "bank": "b9f049458b505a05",
+    "event": "Play_Tutorial_Guidance_Character0_G93_21",
+    "media": 770510553,
+    "sha256": "53962ce63958d77f4bedcec27924f14f49b1e98d93887fe9fd9226d07d2eed55",
+    "samples": 92352
+  },
+  "announcer-guide-recall": {
+    "bank": "b9f049458b505a05",
+    "event": "Play_Tutorial_Guidance_Character0_G93_22",
+    "media": 977179607,
+    "sha256": "86bba6f591efb95fed385b909a764a20ea319e12af07b4e814eb9a26f5459b42",
+    "samples": 135232
+  },
+  "announcer-guide-buy": {
+    "bank": "b9f049458b505a05",
+    "event": "Play_Tutorial_Guidance_Character0_G93_25",
+    "media": 89169471,
+    "sha256": "88c31963392c63ae1caf1039d0005631753659642150cdda3bad68c5c7b8426c",
+    "samples": 91840
+  },
+  "announcer-guide-siege": {
+    "bank": "b9f049458b505a05",
+    "event": "Play_Tutorial_Guidance_Character0_G93_27",
+    "media": 888377088,
+    "sha256": "49a000226fb03b4e2f258a8b9d0e8fc9beda445877d206aa6b27057ebfacb243",
+    "samples": 94656
+  },
+  "announcer-guide-danger": {
+    "bank": "b9f049458b505a05",
+    "event": "Play_Tutorial_Guidance_Character0_G93_28",
+    "media": 961036148,
+    "sha256": "b64fdc84712cdf079e44e530724e48fc89f71676f65baba85ca774de355f286d",
+    "samples": 92352
+  },
+  "announcer-guide-wait": {
+    "bank": "b9f049458b505a05",
+    "event": "Play_Tutorial_Guidance_Character0_G93_29",
+    "media": 807284462,
+    "sha256": "75d7a64e27b297cb577e352d4f4fdbdfce6638dd89c74f575257901bf5e5b033",
+    "samples": 81472
+  },
+  "announcer-guide-dew": {
+    "bank": "b9f049458b505a05",
+    "event": 2871646333,
+    "media": 473829814,
+    "sha256": "c3493b0dc1b5b2fc5bdac935527374a94697e8f850607ace8345d195100905b8",
+    "samples": 68800
+  },
+  "announcer-guide-crystal": {
+    "bank": "b9f049458b505a05",
+    "event": 2871646331,
+    "media": 1010861169,
+    "sha256": "1f01c4e9d1e06cdc64596f476a5c4e92c152356cdd9cc3d166c95cae57c04350",
+    "samples": 113344
+  },
+  "announcer-guide-farm": {
+    "bank": "fb2f059d498df071",
+    "event": "Play_Tutorial_Guidance_Character0_G93_38",
+    "media": 287021058,
+    "sha256": "2d1fbe6324e682cf16b5ecf36c53e3f07d442dba9965278d932d3ddda3736046",
+    "samples": 130496
+  },
+  "announcer-guide-mid": {
+    "bank": "fb2f059d498df071",
+    "event": "Play_Tutorial_Guidance_Character0_G93_37",
+    "media": 548999743,
+    "sha256": "f1cfb28bb442343c702fbbdd4f0790a4d01c65ccb972fbec30fa6c13469ab874",
+    "samples": 128448
+  },
+  "announcer-guide-clash": {
+    "bank": "fb2f059d498df071",
+    "event": "Play_Tutorial_Guidance_Character0_G93_39",
+    "media": 898851358,
+    "sha256": "a0ac7884fbabe30893b6c24950598ea08b0ed309bdc1637c78cfb515101d9735",
+    "samples": 125120
+  },
+  "announcer-guide-respawn": {
+    "bank": "fb2f059d498df071",
+    "event": 1066794094,
+    "media": 529285789,
+    "sha256": "a7224be954a06dd760eb318404f7efcd3cbf3fb6a46898a10f4031d3912f026d",
+    "samples": 109376
+  },
+  "announcer-guide-map": {
+    "bank": "fb2f059d498df071",
+    "event": "Play_Tutorial_Guidance_Character0_G93_35",
+    "media": 650757946,
+    "sha256": "8be893c2994b018bd1c75237fecb363bff72bd2a2405d7478cf0169108e61fde",
+    "samples": 68672
+  },
+  "announcer-guide-towers": {
+    "bank": "dad891bfe88ab8df",
+    "event": 1066794091,
+    "media": 168700257,
+    "sha256": "b36fcbaea68b4de3223e5e4e623f48f6166d3fa8e9c2e25cd7b20490fa5e59fe",
+    "samples": 124224
   }
 }

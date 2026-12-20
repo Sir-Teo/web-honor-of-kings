@@ -1,4 +1,4 @@
-"""Convert selected embedded Wwise events from the supplied APK to mono PCM."""
+"""Convert selected Wwise events from the supplied APK to mono PCM."""
 import hashlib,json,struct,subprocess,sys,tempfile,wave
 from pathlib import Path
 import av
@@ -46,14 +46,28 @@ def media(bank,event,expected,base=None):
                       if t==2 and struct.pack('<I',k) in container}
             if {base,expected}<=children:break
         else:raise ValueError(f'{event}: no shared random container')
-    index=bank.index(b'DIDX')
-    data=bank.index(b'DATA',index)+8
-    for i in range(index+8,index+8+u32(bank,index+4),12):
-        key,offset,size=struct.unpack_from('<III',bank,i)
-        if key==expected:
-            raw=bank[data+offset:data+offset+size]
+    # Loose streams in an AKPK have their own table, even in a package
+    # with embedded DIDX media. Offsets in that table count blocks.
+    if bank.startswith(b'AKPK'):
+        table=28+u32(bank,12)+u32(bank,16)
+        count=u32(bank,table)
+        assert 4+20*count==u32(bank,20)
+        for j in range(count):
+            key,block,size,offset,language=struct.unpack_from('<5I',bank,table+4+j*20)
+            if key!=expected:continue
+            assert language in (0,1) and block>0
+            raw=bank[offset*block:offset*block+size]
             assert raw[:4]==b'RIFF' and len(raw)==size
             return raw
+    if b'DIDX' in bank:
+        index=bank.index(b'DIDX')
+        data=bank.index(b'DATA',index)+8
+        for i in range(index+8,index+8+u32(bank,index+4),12):
+            key,offset,size=struct.unpack_from('<III',bank,i)
+            if key==expected:
+                raw=bank[data+offset:data+offset+size]
+                assert raw[:4]==b'RIFF' and len(raw)==size
+                return raw
     raise ValueError(event)
 
 def export(tool):

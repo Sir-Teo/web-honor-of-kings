@@ -1758,5 +1758,120 @@
     "8773899135c7a886",
     "Play_YunYing_VO_get_mingdao",
     378561716
+  ],
+  "battle-call-defeat-hit": [
+    "1faa845aede6da1c",
+    84100931,
+    368891039
+  ],
+  "announcer-assemble": [
+    "1faa845aede6da1c",
+    1397871057,
+    992757898
+  ],
+  "announcer-move-out": [
+    "b9f049458b505a05",
+    2871646335,
+    536144131
+  ],
+  "announcer-tower-down": [
+    "b9f049458b505a05",
+    2871646320,
+    239986457
+  ],
+  "announcer-guide-move": [
+    "b9f049458b505a05",
+    "Play_Tutorial_Guidance_Character0_G93_11",
+    796476122
+  ],
+  "announcer-guide-minions": [
+    "b9f049458b505a05",
+    "Play_Tutorial_Guidance_Character0_G93_12",
+    482192867
+  ],
+  "announcer-guide-learn": [
+    "b9f049458b505a05",
+    "Play_Tutorial_Guidance_Character0_G93_15",
+    450094000
+  ],
+  "announcer-guide-ultimate": [
+    "b9f049458b505a05",
+    "Play_Tutorial_Guidance_Character0_G93_16",
+    612957006
+  ],
+  "announcer-guide-retreat": [
+    "b9f049458b505a05",
+    "Play_Tutorial_Guidance_Character0_G93_19",
+    181211176
+  ],
+  "announcer-guide-recover": [
+    "b9f049458b505a05",
+    "Play_Tutorial_Guidance_Character0_G93_21",
+    770510553
+  ],
+  "announcer-guide-recall": [
+    "b9f049458b505a05",
+    "Play_Tutorial_Guidance_Character0_G93_22",
+    977179607
+  ],
+  "announcer-guide-buy": [
+    "b9f049458b505a05",
+    "Play_Tutorial_Guidance_Character0_G93_25",
+    89169471
+  ],
+  "announcer-guide-siege": [
+    "b9f049458b505a05",
+    "Play_Tutorial_Guidance_Character0_G93_27",
+    888377088
+  ],
+  "announcer-guide-danger": [
+    "b9f049458b505a05",
+    "Play_Tutorial_Guidance_Character0_G93_28",
+    961036148
+  ],
+  "announcer-guide-wait": [
+    "b9f049458b505a05",
+    "Play_Tutorial_Guidance_Character0_G93_29",
+    807284462
+  ],
+  "announcer-guide-dew": [
+    "b9f049458b505a05",
+    2871646333,
+    473829814
+  ],
+  "announcer-guide-crystal": [
+    "b9f049458b505a05",
+    2871646331,
+    1010861169
+  ],
+  "announcer-guide-farm": [
+    "fb2f059d498df071",
+    "Play_Tutorial_Guidance_Character0_G93_38",
+    287021058
+  ],
+  "announcer-guide-mid": [
+    "fb2f059d498df071",
+    "Play_Tutorial_Guidance_Character0_G93_37",
+    548999743
+  ],
+  "announcer-guide-clash": [
+    "fb2f059d498df071",
+    "Play_Tutorial_Guidance_Character0_G93_39",
+    898851358
+  ],
+  "announcer-guide-respawn": [
+    "fb2f059d498df071",
+    1066794094,
+    529285789
+  ],
+  "announcer-guide-map": [
+    "fb2f059d498df071",
+    "Play_Tutorial_Guidance_Character0_G93_35",
+    650757946
+  ],
+  "announcer-guide-towers": [
+    "dad891bfe88ab8df",
+    1066794091,
+    168700257
   ]
 }
