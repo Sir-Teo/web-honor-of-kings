@@ -23,7 +23,7 @@ async function run(){
         const body=(await response.text()).replace('flat.actors.paint(ctx,models,screen,s,t)',`$&
           window.frame={t,fx,skillScene,drawn:flat.actors.drawn.has(player),fallback:false,paints:0}`)
           .replace('ctx.drawImage(recallRing,','window.frame.fallback=true;ctx.drawImage(recallRing,')
-          .replace('const sx=w/layer.width','window.frame.paints++;const sx=w/layer.width')
+          .replace('const sx=w/layer.width','if(group===skillScene)window.frame.paints++;const sx=w/layer.width')
         await route.fulfill({response,body})
       })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')

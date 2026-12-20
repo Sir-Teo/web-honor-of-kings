@@ -1,0 +1,78 @@
+const launch=require('./launch-browser.cjs')
+const assert=require('node:assert/strict')
+
+async function run(){
+  const browser=await launch()
+  try{
+    for(const [width,height,id] of [[844,390,110],[390,844,537],[1280,720,166]]){
+      const page=await browser.newPage({viewport:{width,height},hasTouch:width<1000})
+      const errors=[],requests=[]
+      page.on('pageerror',e=>errors.push(e.message))
+      page.on('request',r=>requests.push(r.url().split('/').at(-1)))
+      page.setDefaultTimeout(10000)
+      await page.addInitScript(()=>{
+        const get=HTMLCanvasElement.prototype.getContext
+        HTMLCanvasElement.prototype.getContext=function(type,...args){
+          return type.startsWith('webgl')?null:get.call(this,type,...args)
+        }
+      })
+      let resume,attempts=0
+      const hold=new Promise(done=>resume=done)
+      await page.route(/\/\d+-dead\.json$/,async route=>{
+        await hold
+        if(route.request().url().endsWith('/'+id+'-dead.json')&&++attempts===1&&width===390){
+          await route.abort()
+        }else await route.continue()
+      })
+      await page.route('**/field.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('flat.actors.paint(ctx,models,screen,s,t)',`
+          flat.actors.paint(ctx,models,screen,s,t)
+          window.drawn=new Set(flat.actors.drawn)
+          window.ready=models
+          window.current=arrivals.get(player)
+          window.frame=t`)
+        await route.fulfill({response,body})
+      })
+      await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await page.click('#play')
+      await page.evaluate(async id=>{
+        const {Match}=await import('./game.js')
+        const {heroes}=await import('./heroes.js')
+        const pick=heroes.find(h=>h.id===id)
+        document.querySelector('.roster button:nth-child('+(heroes.indexOf(pick)+1)+')').click()
+        Match.prototype.tick=function(){
+          if(window.game)return
+          window.game=this
+          window.allies=this.heroes.filter(u=>u.team===this.player.team)
+          this.time=1
+        }
+      },id)
+      await page.click('.confirm button')
+      await page.waitForFunction(()=>window.game&&window.drawn)
+      assert.equal(await page.evaluate(()=>game.player.hero.id),id)
+      await page.waitForFunction(()=>allies.every(u=>drawn.has(u))&&drawn.has(game.bases[0])&&
+        [...drawn].some(u=>u?.kind==='tower'&&u.team===0))
+      assert.ok(await page.evaluate(()=>!ready.has(game.player)&&current.last==='Idle'))
+      const body=await page.evaluateHandle(()=>current)
+      if(process.env.CAPTURE)await page.screenshot({path:(process.env.BOW_CAPTURE||'.work/entry-')+id+'-spawn.jpg'})
+      await page.evaluate(()=>{
+        Object.assign(game.player,{x:7,y:93,moving:true,runDistance:4,runYaw:.4})
+        game.time=2
+      })
+      await page.waitForFunction(()=>frame===2&&current?.last==='Run')
+      assert.ok(await page.evaluate(()=>drawn.has(game.player)&&current.position.x===7&&current.position.z===93))
+      const before=requests.filter(f=>f===id+'-run.json').length
+      resume()
+      await page.waitForFunction(()=>allies.every(u=>ready.has(u)&&drawn.has(u)))
+      assert.ok(await page.evaluate(b=>ready.get(game.player)===b&&!current,body))
+      assert.equal(before,1)
+      assert.equal(requests.filter(f=>f===id+'-run.json').length,1)
+      assert.equal(attempts,width===390?2:1)
+      assert.deepEqual(errors,[])
+      console.log(width,id,'all five opening models, live walking and same-body handoff passed')
+      await page.close()
+    }
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

@@ -121,6 +121,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const ctx=overlay.getContext('2d'),mini=root.querySelector('#mini').getContext('2d')
   const camera=new T.OrthographicCamera(-30,30,16,-16,.1,220)
   const scene=new T.Scene(),models=new Map(),props={},portraits={}
+  const arrivals=new Map(),loadingPoses=new Map(),armor=[]
   const quality=game.settings.quality
   const hidden=new Set()
   const frames=frameMotion(game,hidden),displayPoint=frames.point
@@ -135,7 +136,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   let renderer,drawShields
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   let disposed=false,drawBreak,loading=0
-  const requested=new Set()
+  const requested=new Set(),retried=new Set()
   const skillScene=renderer?scene:new T.Scene()
   if(!renderer)scene.add(skillScene)
   let drawDisrupt
@@ -149,7 +150,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   towerProtection(scene,game,tex,quality,!renderer).then(fx=>protection=fx).catch(console.warn)
   const shadows=game.settings.shadows!==false&&quality!=='eco'
   const terrain=renderer?surface(quality==='high'?'ground-hd':'ground'):
-    import('./canvas-terrain.js').then(m=>m.canvasTerrain(quality,camera,shadows))
+    import('./canvas-terrain.js').then(m=>m.canvasTerrain(quality,camera,shadows,arrivals))
   const active=game.heroes.map(u=>u.hero)
   const surfaces={canvas:!renderer},pools={}
   // Equipment can freeze a target even without Wang Zhaojun.
@@ -171,14 +172,51 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     skillIndicators(renderer&&scene,tex,rangeArt),loadGroundAim(renderer&&scene,tex,active,game.player),
     !game.practice&&laneGuide(scene,game,guide,tex).catch(console.warn)
   ]
+  // A slow combat clip should not keep a ready rig out of the fountain.
+  // Stage movement first and promote the same bones when the full set arrives.
+  function openingActor(u){
+    if(loadingPoses.has(u))return loadingPoses.get(u)
+    const id=u.hero.id
+    const job=Promise.all([loadActor(id,quality,false),motion(id,'Idle'),motion(id,'Run')])
+      .then(([body,Idle,Run])=>{
+        body.clips={Idle,Run}
+        body.scale.multiplyScalar(1.25)
+        actorLighting(body)
+        if(!disposed){
+          arrivals.set(u,body)
+          scene.add(body)
+        }
+        return body
+      }).catch(error=>{
+        loadingPoses.delete(u)
+        throw error
+      })
+    loadingPoses.set(u,job)
+    return job
+  }
   async function canvasEntry(){
     core.push(...controlMaps().map(job=>job.catch(console.warn)))
     const lineup=lineupStage(null)
-    // Use the two existing download slots while the map is in flight.
-    // Ready actors stay in the match. Stop queuing unseen heroes as soon
-    // as the battlefield is ready, even if a portrait or clip is stalled.
+    // Reserve the first two slots for the opening scene, including the
+    // shared home structures. Finish this short queue even on a fast map
+    // load. Once play starts let visibility schedule the full combat sets.
     const queue=[game.player,...game.heroes.filter(u=>u!==game.player)]
+    const team=game.player.team
+    const start=queue.filter(u=>u.team===team)
+    start.splice(1,0,game.bases[team],game.defenses.find(u=>u.team===team&&u.kind==='tower'))
     async function next(){
+      while(start.length&&!disposed&&canvas.isConnected){
+        const unit=start.shift()
+        if(!unit)continue
+        if(!unit.hero){
+          await requestActor(unit,lineup)
+          continue
+        }
+        loading++
+        try{await openingActor(unit)}
+        catch(error){console.warn(error)}
+        finally{loading--}
+      }
       while(queue.length&&!lineup.closed&&canvas.isConnected)await requestActor(queue.shift(),lineup)
     }
     next();next()
@@ -282,8 +320,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   }
   async function prepareActor(u,lineup){
     const id=u.buff||u.hero.id
-    const body=await loadActor(id,quality,!!renderer)
-    body.clips={}
+    const staged=!renderer&&u.hero&&u.team===game.player.team
+    const body=staged?await openingActor(u):await loadActor(id,quality,!!renderer)
+    body.clips??={}
     if(id===129)body.axe=body.getObjectByName('Bip001 Prop1')
     if(id===123||id===129||id===166)body.leapRoot=body.getObjectByName('Bip001')
     if(id===114)body.mechHead=Object.values(body.bones).find(b=>b.name==='Bip001 Head')
@@ -311,7 +350,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       const {Idle,Atk1,Atk2,Dead}=body.clips
       for(const clip of [Atk1,Atk2,Dead])registerVariation(body,Idle,clip)
     }
-    body.scale.multiplyScalar(u===game.sprite?2:u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.wild?1.2:u.buff?1.5:1.25)
+    if(!staged)body.scale.multiplyScalar(u===game.sprite?2:u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.wild?1.2:u.buff?1.5:1.25)
     if(id===193){
       body.blades=[body.normal,body.suit].map(vortexBlade)
       skillScene.add(...body.blades)
@@ -348,9 +387,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
       scene.add(body.double)
     }
-    actorLighting(body)
+    if(!staged)actorLighting(body)
     if(renderer)bindHurt(body)
     if(disposed)return
+    arrivals.delete(u)
+    loadingPoses.delete(u)
     models.set(u,body);scene.add(body)
     if(lineup&&!lineup.closed&&u.hero)lineup.show(heroProgress(u,100),body,id)
     if(u===game.player&&hasFollowMe(id)&&!reduced.matches){
@@ -366,7 +407,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }).catch(console.warn)
     }
   }
-  const armor=[]
   async function prepareStructure(key,team){
     if(key==='base'+team){
       props[key]=await prop(key)
@@ -389,8 +429,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     loading++
     const job=building?prepareStructure(key,u.team):u.skin?prepareMinions(u.skin):prepareActor(u,lineup)
     return job.catch(error=>{
-      // Retry a failed prefetch once the hero actually comes into view.
-      if(lineup)requested.delete(key)
+      // A staged hero's first combat request may begin on either side
+      // of match entry. Keep its walking rig and allow one visible retry.
+      if((lineup||arrivals.has(u))&&!retried.has(key)){
+        requested.delete(key)
+        retried.add(key)
+      }
       console.warn(error)
     }).finally(()=>loading--)
   }
@@ -694,6 +738,16 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     game.audioView={x:cx,y:cy,halfWidth:viewport.width/2}
   }
   function poseActors(t,visible){
+    for(const [u,m] of arrivals){
+      m.visible=u.hp>0&&!hidden.has(u)&&visible(u)
+      if(!m.visible)continue
+      const p=displayPoint(u),action=u.moving?'Run':'Idle'
+      m.position.set(p.x,fieldLift+elevation(u,t),p.y)
+      m.rotation.y=u.moving&&u.runYaw!=null?u.runYaw:Math.atan2(u.face.x,u.face.y)
+      if(m.last!==action){m.last=action;m.since=t}
+      const elapsed=groundRun(u,action)?runSeconds(u,p.runDistance):t-m.since
+      animate(m,m.clips[action],elapsed)
+    }
     for(const [u,m] of models){
       if(m.blades){
         const b=u.blade,show=b?.x!=null&&visible(b)&&inSight(game,b,player.team)

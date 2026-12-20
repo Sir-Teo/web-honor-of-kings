@@ -1,13 +1,18 @@
 import {project,raster,outlineWidth,drawOutlines} from './canvas-raster.js'
 import {poseShadow} from './battle-shadow.js'
 
-export function canvasActors(quality,camera,shadows){
+export function canvasActors(quality,camera,shadows,arrivals){
   // Reuse one depth buffer. Refresh poses at a bounded rate while drawing
   // the cached image at the current world position on every display frame.
   const low=quality==='eco',size=low?144:208
   const depth=new Float32Array(size*size)
   const frames=new WeakMap(),vertices=new WeakMap(),elevations=new WeakMap()
   const drawn=new Set(),painted=[]
+  // Keep unfinished actors out of the combat model lookup. They still
+  // share the depth, shadow and back-to-front ordering of the full cast.
+  function actors(models){
+    return arrivals?.size?[...models,...arrivals]:models
+  }
   function pose(body,frame){
     const parts=[]
     let fabric,padding=0
@@ -109,7 +114,7 @@ export function canvasActors(quality,camera,shadows){
   function shade(ctx,models,screen,s,t,w,h){
     camera?.updateMatrixWorld()
     shadows.begin(ctx,screen,s,w,h)
-    for(const [unit,body] of models){
+    for(const [unit,body] of actors(models)){
       if(body.visible){
         const f=prepare(unit,body,t)
         if(f.ready)shadows.add(body,f.shadow)
@@ -126,7 +131,7 @@ export function canvasActors(quality,camera,shadows){
     drawn.clear()
     painted.length=0
     const queue=[]
-    for(const [unit,body] of models){
+    for(const [unit,body] of actors(models)){
       if(body.visible)queue.push([unit,body])
       if(body.double?.visible)queue.push([null,body.double])
     }
