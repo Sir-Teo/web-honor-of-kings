@@ -16180,6 +16180,95 @@
       ]
     }
   },
+  "overview/form": {
+    "key": "6e8bab5afc0dea54",
+    "sha256": "3d0126b5f01395f2dd95fb608bb70873a8c198775a0077e02bb71ad9f140cd35",
+    "card": [
+      180,
+      280
+    ]
+  },
+  "overview/atlas": {
+    "key": "12747b8280ba4b57",
+    "sha256": "aa5e969c477c244ffb996183941c7317893488478ea05c37b1b9eaa2dedb9adc"
+  },
+  "overview/pixels": {
+    "key": "ea4fb766386aa4b4",
+    "sha256": "29d9af21561eb4a85e9470c210730b31aff0856a6e7eaeea6ce9253246c56891",
+    "match": "visual"
+  },
+  "overview-shade.png": {
+    "atlas": "overview/pixels",
+    "rect": [
+      0,
+      260,
+      180,
+      404
+    ],
+    "sprite": "Igm_BgH_ero",
+    "control": "heroNameBg",
+    "form": "overview/form"
+  },
+  "overview-filigree.png": {
+    "atlas": "overview/pixels",
+    "rect": [
+      531,
+      172,
+      657,
+      219
+    ],
+    "sprite": "HreoInof_Im_gHuaeWn",
+    "control": "Img_HuaWen",
+    "form": "overview/form"
+  },
+  "overview-line.png": {
+    "atlas": "overview/pixels",
+    "rect": [
+      344,
+      265,
+      356,
+      267
+    ],
+    "sprite": "Lnie_B1g",
+    "control": "heroNameBg",
+    "form": "overview/form"
+  },
+  "overview-back.png": {
+    "atlas": "hero-select/pixels",
+    "rect": [
+      110,
+      516,
+      254,
+      596
+    ],
+    "sprite": "GolbalB_tn_eRturBntn",
+    "control": "Button_Close",
+    "form": "overview/form"
+  },
+  "overview-frame.png": {
+    "atlas": "hero-select/pixels",
+    "rect": [
+      2031,
+      466,
+      2043,
+      478
+    ],
+    "sprite": "GolbalF_ram_eComomnFrmaeBg",
+    "control": "FrameBg",
+    "form": "overview/form"
+  },
+  "overview-selected.png": {
+    "atlas": "hero-select/pixels",
+    "rect": [
+      674,
+      1032,
+      689,
+      1116
+    ],
+    "sprite": "SaesonaPss_eLft_eSlecetd2",
+    "control": "Img_SelectBg",
+    "form": "overview/form"
+  },
   "hero-select/most-used": {
     "key": "9a38543348939ca8",
     "sha256": "f95b688233265d4bb652063e500fc2b49f7234f441287f280ad0671ab24bf7fd"

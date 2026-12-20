@@ -66,8 +66,45 @@ def export_selection(hero_sheet):
         raw=image(side,sprite,atlas)
         colors[side]=[round(x*255) for x in struct.unpack_from('<4f',raw,44)]
     common('select-camp.png',sprite,100,10,control='CampColor',form='hero-select/form',colors=colors)
+    export_overview(common)
     export_wanted(common)
     export_ban_presets(common,hero_sheet)
+
+
+def export_overview(common):
+    form = 'overview/form'
+    objects = list(UnityPy.load(source(form, '6e8bab5afc0dea54')).objects)
+    names = {o.path_id:o.read(check_read=False).m_Name for o in objects if o.type.name=='GameObject'}
+    assert 'Form_Hero_Overview' in names.values()
+    images = []
+    for obj in objects:
+        if obj.type.name=='RectTransform':
+            transform = obj.read()
+            if names[transform.m_GameObject.path_id]=='heroItem':
+                size = transform.m_SizeDelta
+                assert (size.x, size.y)==(180,280)
+                sources[form]['card'] = [180,280]
+        elif obj.type.name=='MonoBehaviour':
+            raw = obj.get_raw_data()
+            images.append((names[struct.unpack_from('<q',raw,4)[0]],raw))
+    assert 'card' in sources[form]
+    # The form references LOD2. The packaged HeroInfo sheet is LOD3,
+    # so resolve by sprite name and scale to the control bounds in CSS.
+    info = atlas_sheet('overview','12747b8280ba4b57','ea4fb766386aa4b4',
+                       '046_HeroInfo_GroupCommon_Atlas_LOD3',1024,512)
+    for key,control,sprite,w,h,sheet in [
+        ('shade','heroNameBg','Igm_BgH_ero',180,144,info),
+        ('filigree','Img_HuaWen','HreoInof_Im_gHuaeWn',126,47,info),
+        ('line','heroNameBg','Lnie_B1g',12,2,info),
+        ('back','Button_Close','GolbalB_tn_eRturBntn',144,80,common),
+        ('frame','FrameBg','GolbalF_ram_eComomnFrmaeBg',12,12,common),
+        ('selected','Img_SelectBg','SaesonaPss_eLft_eSlecetd2',15,84,common),
+    ]:
+        atlas = '046_HeroInfo' if sheet is info else '904_Common'
+        ref = struct.pack('<I',len(sprite))+sprite.encode()
+        assert any(n==control and ref in raw and (atlas+'_GroupCommon_Atlas_LOD2').encode() in raw
+                   for n,raw in images), control
+        sheet('overview-'+key+'.png',sprite,w,h,control=control,form=form)
 
 
 def export_ban_presets(common,hero_sheet):
