@@ -75,7 +75,9 @@ export function controlProgress(u,t){
 }
 
 function leveling(u,player,t){
-  return u.team===player.team&&t-u.levelAt<1.35
+  // SoulLevelEffect closes to zero height at frame 180 (60 Hz).
+  const age=t-u.levelAt
+  return u.team===player.team&&age>=0&&age<3
 }
 
 // A committed swing keeps its victim until contact even when aggro changes.
@@ -313,12 +315,20 @@ export async function healthBars(game,reduced){
       bar(ctx,'Battle_bgHp_Value2',93*k-w/2,-26,w,16)
       ctx.fillText(label,93*k,-14)
     }else if(leveling(u,player,t)){
-      const age=t-u.levelAt
-      ctx.globalAlpha=Math.min(1,(1.35-age)*3)
-      bar(ctx,'Battle_Hero_LevelUp',93*k-43,-31-age*5,86,33)
-      ctx.shadowColor='#422600';ctx.shadowBlur=3
-      ctx.font='bold 13px HoK'
-      ctx.fillText('Lv. '+u.level,93*k,-10-age*5)
+      const clip=clips.level
+      const index=reduced.matches?20:Math.floor((t-u.levelAt)*clip.rate)
+      const [dx,dy,sx,sy,text]=clip.frames[index]
+      if(sx>0&&sy>0){
+        ctx.translate(93*k+2*dx,-17-1.4*dy)
+        ctx.scale(sx,sy)
+        bar(ctx,'Battle_Hero_LevelUp',-43,-16.5,86,33)
+        if(text){
+          ctx.shadowColor='#422600';ctx.shadowBlur=3
+          ctx.font='bold 13px HoK'
+          ctx.fillStyle=clip.ink
+          ctx.fillText(clip.label,0,5)
+        }
+      }
     }else if(u===player&&brush(player)){
       ctx.shadowColor='black';ctx.shadowBlur=4
       const hidden=game.concealed(u,1-u.team),edge=brushEdge(u)
@@ -400,7 +410,9 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
       bar.width=Math.max(minimum,bar.width*(1-.25*Math.min(1,(bar.density-2)/3)))
     }
     const {u,y,width}=bar,k=Math.max(.32,width/186)
-    const badge=bar.channel||status(u,t)?30:bar.selection?28:leveling(u,player,t)?38:u===player&&brush(u)?24:0
+    const control=bar.channel||status(u,t)
+    bar.levelBanner=!control&&!bar.selection&&leveling(u,player,t)
+    const badge=control?30:bar.selection?28:bar.levelBanner?38:u===player&&brush(u)?24:0
     const name=!badge&&showName(u,player,names)
     // In a team fight, fit the optional text after the HP, level and
     // timed indicators. Units elsewhere on the map must have no effect.

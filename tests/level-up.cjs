@@ -1,8 +1,8 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
     for(const [width,height,quality,flat] of [[1280,720,'high'],[320,568,'eco'],[740,320,'high',true]]){
       const hasTouch=width<1000
@@ -19,16 +19,30 @@ async function main(){
       await press('#play')
       await p.evaluate(async flat=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
-        const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage,clear=proto.clearRect
+        const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage,clear=proto.clearRect,fill=proto.fillText
+        const {Battle_Hero_LevelUp:rect}=await fetch('assets/bars.json').then(r=>r.json())
         const context=HTMLCanvasElement.prototype.getContext
         if(flat)HTMLCanvasElement.prototype.getContext=function(type,...rest){
           return this.id==='world'&&type.startsWith('webgl')?null:context.call(this,type,...rest)
         }
         proto.clearRect=function(...args){
-          if(this.canvas.id==='overlay')window.particles=[]
+          if(this.canvas.id==='overlay'){
+            window.particles=[]
+            window.banners=[]
+            window.labels=0
+          }
           return clear.apply(this,args)
         }
+        proto.fillText=function(text,...args){
+          if(this.canvas.id==='overlay'&&text==='Level up!')labels++
+          return fill.call(this,text,...args)
+        }
         proto.drawImage=function(image,...args){
+          if(this.canvas.id==='overlay'&&image.src?.endsWith('/bars.png')&&rect.every((v,i)=>v===args[i])){
+            const {a,d,f}=this.getTransform()
+            banners.push([a,d])
+            window.bannerY=f
+          }
           if(this.canvas.id==='overlay'&&image.dataset?.particle)
             particles.push([image.dataset.particle,this.globalAlpha,...args])
           return draw.call(this,image,...args)
@@ -52,8 +66,20 @@ async function main(){
       assert.equal(beam[0],'guangshu')
       assert.ok(beam[1]>.6&&beam[1]<.65&&beam[5]>beam[4]*3)
       assert.equal(await p.evaluate(()=>game.player.level),2)
+      assert.equal(await p.evaluate(()=>labels),1)
+      const [[x,y]]=await p.evaluate(()=>banners)
+      assert.ok(x>0&&y>0&&x<1&&y<1)
+      const unobstructed=()=>p.evaluate(()=>{
+        const {top,bottom}=document.querySelector('#status').getBoundingClientRect()
+        return bottom<=bannerY-16.5*banners[0][1]||top>=bannerY+16.5*banners[0][1]
+      })
+      assert.ok(await unobstructed(),'notice clear of the level banner')
+      await p.evaluate(()=>game.time+=.4)
+      await p.waitForFunction(()=>banners[0]?.[0]===1)
+      assert.ok(await unobstructed(),'notice clear of the full-size banner')
       if(process.env.CAPTURE)await p.screenshot({path:'.work/level-up-'+width+'.jpg'})
       await p.evaluate(()=>{
+        game.time-=.4
         const ally=game.heroes[1],enemy=game.heroes[5]
         Object.assign(ally,{x:48,y:51,levelAt:game.time-.42})
         Object.assign(enemy,{x:54,y:50,hiddenUntil:game.time+2,levelAt:game.time-.23})
@@ -64,12 +90,19 @@ async function main(){
       await p.waitForFunction(n=>particles.length===n,3*count)
       await p.emulateMedia({reducedMotion:'reduce'})
       await p.waitForFunction(()=>!particles.length)
+      assert.equal(await p.evaluate(()=>labels),2)
+      assert.deepEqual(await p.evaluate(()=>banners),[[1,1],[1,1]])
       await p.emulateMedia({reducedMotion:'no-preference'})
       await p.waitForFunction(n=>particles.length===n,3*count)
       await p.evaluate(()=>game.time+=1.31)
       await p.waitForFunction(n=>particles.length===n,count-1)
       await p.evaluate(()=>game.time+=.3)
       await p.waitForFunction(()=>!particles.length)
+      assert.equal(await p.evaluate(()=>labels),2)
+      await p.evaluate(()=>game.time=game.player.levelAt+2.91)
+      await p.waitForFunction(()=>!labels&&banners.length===1&&banners[0][1]<.4)
+      await p.evaluate(()=>game.time=game.player.levelAt+3)
+      await p.waitForFunction(()=>!banners.length)
       assert.deepEqual(errors,[])
       console.log(width,height,quality,flat?'Canvas':'WebGL','level, independent timing, concealment and reduced motion OK')
       await p.close()

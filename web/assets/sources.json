@@ -20274,5 +20274,13 @@
   "float-text/roamLastHit": {
     "key": "20898f14b20f4c95",
     "sha256": "b265a25b1f2b2cec14e0f95af3e1e243d72bdf946172e9bf5c005efab93da746"
+  },
+  "status/level/prefab": {
+    "key": "c3ea773931f200bb",
+    "sha256": "39fc1df8b4eb2935e88ec08eb6dbc5623376ebd3ebd7b90eac59481a12956dff"
+  },
+  "status/level/motion": {
+    "key": "d446f66606bcf4d5",
+    "sha256": "183d74f7418c80ee2f2295b1f68fc47a7afa8ebd0b5c74abb22bd4abad1d02f3"
   }
 }

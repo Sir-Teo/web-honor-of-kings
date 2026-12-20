@@ -1559,11 +1559,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     const crowded=sorted.some(b=>b.u.team!==player.team&&Math.abs(b.x-w/2)<w*.17&&b.y>h*.12&&b.y<h*.32)
     root.classList.toggle('crowded',crowded)
     // The compact status banner normally sits just above the bars. Move it
-    // below the fight when it would occupy the line used for hero names.
+    // below the fight when it would cover a name or level-up banner.
     const names=game.settings.heroNames
-    root.classList.toggle('namesCrowded',(names==='enemy'||names==='all')&&
-      sorted.some(b=>!b.hideName&&(names==='all'||b.u.team!==player.team)&&Math.abs(b.x-w/2)<Math.min(190,w*.48)&&
-        b.y>h*.11&&b.y<h*.29+28))
+    // On portrait phones the notice also clears the quick-buy row.
+    const levelLimit=h*.29+38+(w<h?20:0)
+    root.classList.toggle('namesCrowded',sorted.some(b=>
+      (b.levelBanner||!b.hideName&&(names==='all'||names==='enemy'&&b.u.team!==player.team))&&
+      Math.abs(b.x-w/2)<Math.min(190,w*.48)&&b.y>h*.11&&b.y<(b.levelBanner?levelLimit:h*.29+28)))
     if(stealth)root.classList.toggle('shadowCrowded',sorted.some(b=>b.warning&&
       Math.abs(b.x-w/2)<Math.min(190,w*.48)&&b.y-b.warningTop<h*.3&&b.y-b.warningTop+b.warningSize>h*.1))
     root.classList.toggle('leaping',!!player.leap||!!player.halberd||!!player.excalibur||!!player.dianMotion&&player.action==='Spell3'||player.beam>t&&h<420)

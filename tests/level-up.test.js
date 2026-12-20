@@ -7,6 +7,21 @@ import {heroes} from '../web/heroes.js'
 
 const {guangshu:beam,glow_shan:flash}=JSON.parse(readFileSync(new URL('../web/assets/level-up.json',import.meta.url)))
 
+test('the health banner settles, hides the text, then closes vertically',()=>{
+  const {level}=JSON.parse(readFileSync(new URL('../web/assets/status-motion.json',import.meta.url)))
+  const {frames,rate,label,ink}=level
+  assert.equal(label,'Level up!')
+  assert.equal(ink,'#ffffba')
+  assert.equal(rate,60)
+  assert.equal(frames.length,182)
+  assert.deepEqual(frames[5],[.03003,-4.22924,.56059,.55475,1])
+  assert.deepEqual(frames[20],[0,0,1,1,1])
+  assert.equal(frames[169][4],1)
+  assert.equal(frames[170][4],0)
+  assert.deepEqual(frames[172],[0,-.03394,1,.55405,0])
+  assert.equal(frames[180][3],0)
+})
+
 test('beam and flash use separate lifetimes and the original key times',()=>{
   assert.equal(beam.life,1.3)
   assert.equal(flash.life,1.5)
