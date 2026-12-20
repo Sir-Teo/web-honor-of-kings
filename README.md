@@ -42,7 +42,9 @@ Ying uses separate APK tracks for stationary and moving Cloudchaser and Peacemak
 
 [Ying’s skill table](https://hub-game.com/hok/en/heroes/yunying) gives the damage for both passes, four stabs and the two Roaring Sun casts. Starburn checks the strip crossed on each combat tick and launches each enemy once per pass. The browser estimates 0.16 s going out, 0.49 s stabbing at the tip and 0.2 s returning. The knock-up lasts an estimated 0.4 s. An early spin cancels the remaining hits and protection. If the spin starts inside a wall, the fire centers on the last open ground Ying crossed. The HUD shows her 30%, 45% or 60% damage reduction. The Ranks table separates each pass, stab, spin and burn tick. Run `node --test tests/starburn.test.js` to check the contact times and recasts.
 
-Ying’s spear attacks use four particle meshes from the YunYing battle prefabs in APK 12.1.1.10. Their scale, orientation and timing are browser adaptations. The fire sprites and glow textures come from the same APK, with approximate material assignments. Starburn leaves one three-second fire zone along the lane or around the early recast point. Its fifteen damage ticks are independent of the rendering frame rate.
+Ying’s spear attacks use five meshes from the YunYing battle prefabs in APK 12.1.1.10. In Starburn, the 60 Hz `FE_01` controller turns on three blades at frames 2, 5 and 10, then a fourth emitter at frame 20. The browser samples the 30 Hz `Ye_attack_spell03D` scale, tint and texture scroll for each blade and the size and color curves for both flashes. The effect follows Ying between combat ticks. The material blending, glow and streak textures are approximate, using substitutes from the same APK.
+
+The dash preview plays the first 0.85 s of `Spell3_1`. Roaring Sun then plays its own sound and a 0.45 s animation. In both menus and battle, an early spin leaves a ring of fire and a sweep leaves two rows of flames. The flames last three seconds. The fifteen damage ticks are independent of the rendering frame rate. Run `node tests/starburn.cjs` for the 120 Hz battle replay and `node tests/starburn-preview.cjs` for both menu branches. Set `WEBKIT=1` to run these replays in WebKit.
 
 Ying gains a Spear Will stack per cast. The attack button shows the next strike, the ring shows its range and the timer shows when the stacks expire. Attack at one stack for a shield and spinning strikes, two for three healing thrusts, or three for a long-range finisher. Hold E or the second skill to charge Cloudchaser. Recast R during Starburn to spin and stop, or after returning to sweep forward. The [ability descriptions](https://liquipedia.net/honorofkings/Ying) and [damage tables](https://hub-game.com/hok/en/heroes/yunying) inform these mechanics. Stack duration, charge and recast windows, movement, passive shielding and healing, animation assignments and hit areas are approximate. Run `node tests/ying.cjs` to exercise both input layouts in Chrome.
 
@@ -351,7 +353,7 @@ All 21 heroes have previews for their three active skills. In Hero Selection or 
 | Wang Zhaojun | The prison forms after 0.85 seconds. Ice falls every half second for five seconds during the storm. |
 | Daji | Heartbreaker releases five hearts. |
 | Consort Yu | The camera rises to follow Vaulting Shot. |
-| Ying | Tap Starburn or press R again during the dash to spin. After the return, the second cast sweeps forward. |
+| Ying | Tap Starburn or press R again during the dash to spin and leave a ring of fire. Let the preview finish to see the forward sweep and its trail of fire. |
 | Lian Po | Tremor Slam’s three impacts follow the gauntlets. |
 | Garuda | Tap Wings of Judgment or press R again between 0.35 and 5 seconds to scatter the remaining arrows. |
 | Devara | Millennium Echo changes his form after 1.5 seconds. Try the first two skills again while transformed. |

@@ -1,6 +1,100 @@
 """YunYing battle particle meshes from the EN package."""
+from struct import pack, unpack_from
+from zlib import crc32
 from effect_mesh import effect_mesh
-from export import out,json,hip_travel
+from export import source, UnityPy, rig, decode, out, json, hip_travel
+from level_up import particle_layer
+
+
+def starburn():
+    # FE_01 activates four child animators. Three carry a knife. The fourth
+    # carries the delayed flash, with another flash directly under FE_01.
+    prefix='ying/starburn/'
+    prefab=source(prefix+'prefab','4cd1839d1e3e5c2f')
+    nodes=rig(prefab)[0]
+    objects=list(UnityPy.load(prefab).objects)
+    owners={o.read().m_GameObject.m_PathID:str(o.path_id) for o in objects if o.type.name=='Transform'}
+    def components(kind):
+        return {owners[unpack_from('<q',o.get_raw_data(),4)[0]]:o for o in objects if o.type.name==kind}
+    def read(label,key):
+        o,=UnityPy.load(source(prefix+label,key)).objects
+        return o
+    def uses(o,reference):
+        assert pack('<q',reference.path_id) in o.get_raw_data()
+    def animation(label,controller,key,parents):
+        ctrl=read(label+'/controller',controller)
+        clip=read(label+'/clip',key)
+        uses(ctrl,clip)
+        for parent in parents:uses(animators[parent],ctrl)
+        return decode(bytes(144)+clip.get_raw_data(),{},ui=True)
+    def transform(node):
+        return {k:node[k] for k in ('position','rotation','scale')}
+    animators=components('Animator')
+    root,=[k for k in animators if nodes[k]['name']=='FE_01']
+    parents=[k for k in animators if nodes[k]['parent']==root]
+    assert len(parents)==4
+    group=animation('group','984a198b4af3ebf2','1fac7a8bed9edf04',[root])
+    clip=animation('blade','7d4a8a2e8f4079c9','7ed4c0d12c2c87fe',parents)
+    assert (group['rate'],len(group['rows']),clip['rate'],len(clip['rows']))==(60,36,30,20)
+    switches={path:i for i,((path,prop),_) in enumerate(group['tracks']) if prop==crc32(b'm_IsActive')}
+    def activation(parent):
+        col=switches[crc32(nodes[parent]['name'].encode())]
+        on=[i for i,row in enumerate(group['rows']) if row[col]]
+        assert on==list(range(on[0],len(group['rows'])))
+        return on[0]
+    # Convert Unity's packed vector channels to a compact, sampled track.
+    prop={}
+    offset=0
+    for (path,attr),kind in clip['tracks']:
+        if path==crc32(b'Knife_CPxs_kx_006x'):
+            assert kind=='scalar'
+            prop[attr]=offset
+        if path==0 and kind=='scale':scale=offset
+        offset+=3 if kind=='scale' else 1
+    def vector(name,start):
+        return [prop[(crc32(name)&0xfffffff)|(n<<28)] for n in range(start,start+4)]
+    tint=vector(b'_TintColor',4)
+    uv=vector(b'_MainTex_ST',0)
+    assert all(r[scale]==r[scale+1]==r[scale+2] and r[uv[0]]==1 and r[uv[2]]==0 for r in clip['rows'])
+    frames=[[r[i] for i in (scale,*tint,uv[1],uv[3])] for r in clip['rows']]
+    material=read('blade/material','243bc3b7f68317a7')
+    gain=dict(material.read().m_SavedProperties.m_Floats)['_TintColorMultiplier']
+    meshes={name:read('blade/'+name,key) for name,key in [('cut','32ed4632a0064fad'),('spin','f280d566a082250a')]}
+    blades=[]
+    for key,mesh in components('MeshFilter').items():
+        node=nodes[key]
+        parent=node['parent']
+        assert node['name']=='Knife_CPxs_kx_006x' and parent in parents
+        uses(components('MeshRenderer')[key],material)
+        style,=[name for name,obj in meshes.items() if pack('<q',obj.path_id) in mesh.get_raw_data()]
+        blades.append(dict(parent=transform(nodes[parent]),child=transform(node),frame=activation(parent),style=style))
+    blades.sort(key=lambda b:b['frame'])
+    assert [b['frame'] for b in blades]==[2,5,10]
+
+    flash=effect_mesh(prefix+'flare','4cd1839d1e3e5c2f','03447f54f1a8c37e','f1ce27b8035eae3a','7eef346f6c86e99e',vertex_alpha=True)
+    flare=read('flare/Mesh','03447f54f1a8c37e')
+    mat=read('flare/Material','f1ce27b8035eae3a')
+    pulses=[]
+    for key,emitter in components('ParticleSystem').items():
+        renderer=components('ParticleSystemRenderer')[key]
+        uses(renderer,flare)
+        uses(renderer,mat)
+        node=nodes[key]
+        parent=node['parent']
+        assert node['name']=='jinxian'
+        p=emitter.read()
+        burst,=p.EmissionModule.m_Bursts
+        assert (burst.time,burst.countCurve.scalar,p.simulationSpeed,p.InitialModule.startSpeed.scalar)==(0,1,1,0)
+        assert not (p.looping or p.RotationModule.enabled)
+        pulses.append(dict(child=transform(node),parent=None if parent==root else transform(nodes[parent]),
+                           frame=0 if parent==root else activation(parent),delay=round(p.startDelay.scalar,4),
+                           **particle_layer(p)))
+    pulses.sort(key=lambda b:b['frame'])
+    assert [p['frame'] for p in pulses]==[0,20]
+    return dict(root=transform(nodes[root]),rate=group['rate'],bladeRate=clip['rate'],frames=frames,
+                gain=gain,blades=blades,flash=flash,pulses=pulses)
+
+
 
 def export_spears():
     # Spell2_2 reaches the forward hip extreme at 5. The spear follows at 6.
@@ -16,3 +110,4 @@ def export_spears():
     ]:
         parts[name]=effect_mesh('ying/'+name,prefab,mesh,material,texture)
     (out/'spears.json').write_text(json.dumps(parts,separators=(',',':'),allow_nan=False)+'\n')
+    (out/'starburn.json').write_text(json.dumps(starburn(),separators=(',',':'),allow_nan=False)+'\n')

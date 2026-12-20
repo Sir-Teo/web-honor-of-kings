@@ -11,23 +11,27 @@ import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {slamPools,ramLayers} from './lian-po-effects.js'
 import {ramMotion} from './assets/ram-motion.js'
-import {spearPools} from './spear-effects.js'
+import {spearPools,fireCell,firePattern} from './spear-effects.js'
+import {starburn,starProgress} from './starburn.js'
 import {burstAngle} from './aim.js'
 import {contacts,ramDuration,ramRecovery} from './lian-po.js'
 import {formationInterval,formationPulses} from './garuda.js'
 
 // The viewer uses the same recast windows as the battle simulation.
 export function previewRecast(id,age){
-  if(id===538&&age>=0&&age<4)return {clip:age<.85?'Spell3_3':'Spell3_2',spin:age<.85}
+  if(id===538&&age>=starburn.recast&&age<starburn.window){
+    const spin=age<starburn.duration
+    return {clip:spin?'Spell3_3':'Spell3_2',spin}
+  }
   if(id===110&&age>=.35&&age<volleyTime)return {clip:'Spell3_4',arrows:89-Math.floor(age*18)}
 }
 
 const hammerSwing=.5
 export function weaponDuration(id,slot,remaining){
   if(id===117&&slot===0)return remaining?hammerDuration(false):hammerSwing
+  if(id===538&&slot===2)return remaining?starburn.duration:starburn.sweep
   if(slot!==2||!remaining)return
   if(id===110)return remaining===2?readyTime:volleyTime-readyTime
-  if(id===538)return .85
 }
 
 const ramp=x=>Math.max(0,Math.min(1,x))
@@ -60,7 +64,14 @@ async function sprites(body,sheet,entries,extras){
 }
 
 export const weaponPools={
-  105:slamPools,538:spearPools,
+  105:slamPools,
+  538:async b=>{
+    const [fire,layers]=await Promise.all([
+      sprites(b,null,[['flame','fire-pulse',{side:3,frames:[0,1,2,3,4,5,6,7,8],additive:true}]]),
+      spearPools(b)
+    ])
+    return {...fire,...layers}
+  },
   117:async b=>{
     const [base,layers]=await Promise.all([
       sprites(b,null,[['impact','hammer-impact'],['rock','hammer-rocks',{side:2,frames:[0,1,2,3]}]]),
@@ -141,12 +152,16 @@ function spear(place,slot,t,remaining,recast){
     if(t<.48)place('spin',0,1,0,.45,fade(t,.48),-1.42,t*13)
     if(t<3)place('burn',0,.12,0,2.46,fade(t,3),-1.36,t*3)
   }else if(remaining){
-    const x=ramp(t/.64)
-    if(t<1.12)place('rush',0,.31,1-Math.abs(2*x-1),.37,fade(t,1.12),-1.3,t<.64?-Math.PI/2:Math.PI/2)
-    if(t>.42&&t<1.84)place('spin',0,.83,.75,.35,fade(t-.42,1.42),-1.39,t*11)
+    const back=t>=starburn.back,age=back?t-starburn.back:t
+    if(age<starburn.trail)place('rush',0,.31,starProgress(t),.37,ramp(3*(1-age/starburn.trail)),-1.3,back?Math.PI/2:-Math.PI/2)
   }else{
     if(t<.58)place('cut',0,1,.6,1,fade(t,.58),-1.41,-Math.PI/2).scale.set(.57,.37,1.4)
-    if(t>.16)place('burn',0,.15,.61,2.44,fade(t-.16,2.05),-1.32,t*2)
+  }
+  if(slot===2&&!remaining&&t<3){
+    const circle=recast?.spin,scale=circle?.29:.22
+    firePattern(circle?0:11,circle?5:3,(i,along,side,size)=>{
+      place('flame'+fireCell(t,i),side*scale,.18,along*scale,size*scale*2,.78*fade(t,3),-.55)
+    })
   }
 }
 

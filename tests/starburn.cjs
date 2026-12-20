@@ -21,9 +21,11 @@ replay({row:5,clip:'Spell3_1',effect:'spear'},async(p,touch,width)=>{
       drawAt(window.started?1/120:1e-7)
       window.started=true
       const trail=skillScene.children.find(m=>m.visible&&m.name===name)
+      const blades=skillScene.children.filter(m=>m.visible&&m.name.startsWith('Knife_van_01'))
+      const flash=skillScene.children.some(m=>m.visible&&m.name==='xd_va_01b')
       frames.push({t:game.time-start,x:u.x,actor:actor.position.x,cam:view.cameraCenter().x,clip:actor.last,
         trail:trail?.position.x,hit:e.hp<e.max,launched:e.launchedUntil>game.time,
-        guard:u.starGuard>game.time,stabs:u.star?.stabs})
+        guard:u.starGuard>game.time,stabs:u.star?.stabs,blades:blades.length,flash})
     }
     return frames
   },{n,name:rush.name})
@@ -44,6 +46,11 @@ replay({row:5,clip:'Spell3_1',effect:'spear'},async(p,touch,width)=>{
       assert.equal(f.stabs,[.16,.31,.46,.61].filter(t=>t<=f.t+1e-8).length)
     }
     assert.equal(f.guard,f.t<.85)
+    if(i===9)assert.equal(f.blades,1)
+    if(i===24||i===48)assert.equal(f.blades,3)
+    if(i===24||i===78)assert.ok(f.flash)
+    if(i===48||i===108)assert.ok(!f.flash)
+    if(i===108)assert.equal(f.blades,0)
     assert.equal(f.hit,f.t>=.08)
     if(i===16||i===96)assert.ok(f.launched)
     if(i===68)assert.ok(!f.launched)

@@ -4082,6 +4082,54 @@
     "key": "33fe30a101beb77e",
     "sha256": "238cd18ceb34db01e197fdde3af74cce59fbd6d14bb660b918307121cf09e231"
   },
+  "ying/starburn/prefab": {
+    "key": "4cd1839d1e3e5c2f",
+    "sha256": "b565c55058b1b144ff212a79f111753bf703ba8a9b33c3006f307217f4478ee1"
+  },
+  "ying/starburn/group/controller": {
+    "key": "984a198b4af3ebf2",
+    "sha256": "6a7f3c36e4513065d39c45a9bbe223850fe134c4340a7bc4aaa9496be8f94d50"
+  },
+  "ying/starburn/group/clip": {
+    "key": "1fac7a8bed9edf04",
+    "sha256": "92294380a9beb8be3e37e36e34e952b80e69f8c604257510cc3839762d7dd4a0"
+  },
+  "ying/starburn/blade/controller": {
+    "key": "7d4a8a2e8f4079c9",
+    "sha256": "10cb691e6cdd5fdc8367b80d22604abbcbc09a14ef783707edfedd235aa210ec"
+  },
+  "ying/starburn/blade/clip": {
+    "key": "7ed4c0d12c2c87fe",
+    "sha256": "ec85db567e866d7e1db1c4a854bab7cffdddd54681e0437e123418f00fe99a22"
+  },
+  "ying/starburn/blade/material": {
+    "key": "243bc3b7f68317a7",
+    "sha256": "37f116548065a87c469151a5f70f9633885849ea2289505eb69217380850fd0e"
+  },
+  "ying/starburn/blade/cut": {
+    "key": "32ed4632a0064fad",
+    "sha256": "e069a5909716a7c0df88545c5c15c1da112aaa0e6c2ff5eae9116be41628ff8b"
+  },
+  "ying/starburn/blade/spin": {
+    "key": "f280d566a082250a",
+    "sha256": "acb23d5b238e90cd996dabac2e8d5b28ef67ccb13ba8a3c64ae7628facaa4fb6"
+  },
+  "ying/starburn/flare/Mesh": {
+    "key": "03447f54f1a8c37e",
+    "sha256": "e1dfb9dd81045240c4dfc78409bc951b535cc95b2da5e71212e4c7ea069175c6"
+  },
+  "ying/starburn/flare/Material": {
+    "key": "f1ce27b8035eae3a",
+    "sha256": "4248d24e2f3821c9ca6a7a1c2acac8db43519b34ea7a1dd6f94d0fabab3c75b0"
+  },
+  "ying/starburn/flare/Texture2D": {
+    "key": "7eef346f6c86e99e",
+    "sha256": "0f7b24d826f8d47a9e3a5242ed3133f5c30806315f0838782fd9b8c688e42084"
+  },
+  "ying/starburn/flare/prefab": {
+    "key": "4cd1839d1e3e5c2f",
+    "sha256": "b565c55058b1b144ff212a79f111753bf703ba8a9b33c3006f307217f4478ee1"
+  },
   "kaizer/cut/Mesh": {
     "key": "cd7463b2bf98c29e",
     "sha256": "3f086ef681abff8c0c426457899ab640de1880870d589a2c881e1d2f96dfb2e6"

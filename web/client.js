@@ -11,6 +11,7 @@ import {portraitYaw,previewScale} from './lineup.js'
 import {chooseAction} from './hero-actions.js'
 import {speaker} from './voices.js'
 import {previewRecast,weaponDuration} from './weapon-stage.js'
+import {starElapsed} from './ying-motion.js'
 import {openWings} from './garuda-motion.js'
 import {beamSegment} from './ranged-stage.js'
 import {groundTempest,tempestPreviewDuration} from './kaizer.js'
@@ -312,6 +313,7 @@ function draft(library=false,setup){
     // Carry the fractional frame into the next clip on slower devices.
     let progress=0
     const hammerCombo=pick.id===117&&skillSlot===0
+    const starCombo=pick.id===538&&skillSlot===2
     while(preview){
       const length=(preview.rows.length-1)/preview.rate
       const approach=pick.id===167&&skillSlot===1&&followUps?.length
@@ -324,11 +326,12 @@ function draft(library=false,setup){
         progress=t/duration
         // Wukong's approach and Garuda's sustained barrage sample their
         // in-place loops at the original rate until the next phase begins.
-        if(!approach&&!rush&&!hammerCombo&&!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
+        if(!approach&&!rush&&!hammerCombo&&!starCombo&&!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
         break
       }
       preview=followUps?.shift()||null
       if(preview){played+=duration*1000;t-=duration}
+      if(starCombo&&preview&&t<.15&&!document.hidden)sound('538-3')
     }
     // Frame the full axe or mech at the peak of each jump.
     const jump=pick.id===114&&preview&&followUps?.length===0
@@ -375,6 +378,7 @@ function draft(library=false,setup){
     // Blade Tempest. Its follow-up has an independent attack clock.
     const kaizerCast=pick.id===193&&preview&&(skillSlot===0||skillSlot===1&&followUps.length)
     let sampleTime=t
+    if(starCombo&&preview)sampleTime=starElapsed(followUps?.length,t,clip)
     // Attacking on landing interrupts Spell1. Only the empowered swing
     // fits the whole clip to the attack window.
     if(hammerCombo&&preview&&!followUps.length)sampleTime=progress*(clip.rows.length-1)/clip.rate
@@ -399,7 +403,7 @@ function draft(library=false,setup){
     if(pick.id===153)fadeBody(model,1-.64*Math.max(0,Math.min(1,(now-shadowAt)/1500,(4300+shadowAt-now)/500)))
     viewer.frame(camera,model,pick,aspect,now,atRest&&portrait,pose?.transition||pose)
     // Area effects can outlast the casting pose.
-    const lingering=pick.id===538&&recast?.spin||[166,118,106,110,537].includes(pick.id)||skillSlot===1&&(pick.id===142||pick.id===152)||airSupport
+    const lingering=starCombo||[166,118,106,110,537].includes(pick.id)||skillSlot===1&&(pick.id===142||pick.id===152)||airSupport
     model.showSkill?.(preview||lingering?skillSlot:null,t,aspect,followUps?.length,camera,progress,(now-skillStart)/1000,recast,attacking?attackIndex:null)
     renderer.render(scene,camera)
   })
@@ -482,8 +486,8 @@ function draft(library=false,setup){
         return
       }
       const suit=i<2&&formActive(193),legacy=i<2&&formActive(537)
-      sound(legacy?'537-legacy-'+i:skillAudio(h.id)?h.id+'-'+i:'select')
       const again=i===2&&skillSlot===2&&!recast&&previewRecast(h.id,(performance.now()-skillStart)/1000)
+      sound(again&&h.id===538?'538-3':legacy?'537-legacy-'+i:skillAudio(h.id)?h.id+'-'+i:'select')
       const sequence=again?[again.clip]:previewClips(h,i,suit)
       const [clip,...follow]=await Promise.all(sequence.map(a=>motion(legacy?'legacy':h.id,a)))
       if(job===request&&token===revision&&b.getAttribute('aria-pressed')==='true'){

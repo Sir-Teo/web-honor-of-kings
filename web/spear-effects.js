@@ -2,6 +2,7 @@ import {sweepEnd} from './dash-sweep.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
+import {starburnEffects} from './starburn-effects.js'
 
 function visible(game,f){
   return f.kind==='spear'&&game.time<f.start+f.duration&&(!f.owner||f.life===f.owner.life)&&
@@ -10,8 +11,9 @@ function visible(game,f){
 
 export async function spearPools(scene){
   const loader=new T.TextureLoader()
-  const [data,streak,light]=await Promise.all([
+  const [data,flurry,streak,light]=await Promise.all([
     fetch('assets/spears.json').then(r=>r.json()),
+    fetch('assets/starburn.json').then(r=>r.json()),
     ...['blaze','ember'].map(key=>loader.loadAsync('assets/'+key+'.png'))
   ])
   const pools={}
@@ -24,14 +26,20 @@ export async function spearPools(scene){
     }
     pools[style]=effectPool(scene,part,texture,{blending:T.AdditiveBlending})
   }
+  pools.flurry=starburnEffects(scene,flurry,data,streak,light)
   return pools
 }
 
 export async function spearModels(scene,game){
   const pools=await spearPools(scene)
-  return (displayPoint,clock=game.time)=>{
+  return (displayPoint,clock=game.time,hidden,onScreen)=>{
+    for(const u of game.heroes){
+      if(!u.star?.preview||hidden?.has(u)||!onScreen(u)||!u.hp)continue
+      const p=displayPoint(u),s=u.star
+      pools.flurry.draw(clock-s.start,p.x,p.y,Math.atan2(s.dir.x,s.dir.y))
+    }
     for(const f of game.fx){
-      if(!visible(game,f))continue
+      if(f.style==='stab'||!visible(game,f))continue
       const {p,r,style}=f,end=sweepEnd(f,displayPoint),age=clock-f.start,a=age/f.duration
       const dx=end.x-p.x,dz=end.y-p.y,length=Math.hypot(dx,dz)
       if(a>=1||style==='burn'&&length)continue
@@ -62,6 +70,23 @@ export async function spearModels(scene,game){
   }
 }
 
+export const fireCell=(age,i)=>(Math.floor(age*19)+i*5)%9
+
+// World units along and across the cast. A spin leaves one ring. A sweep
+// leaves two rows along the edges of the lane. Both use the same APK sheet.
+export function firePattern(length,r,draw){
+  if(!length){
+    for(let i=0;i<12;i++){
+      const angle=i*Math.PI/6
+      draw(i,.82*r*Math.cos(angle),.82*r*Math.sin(angle),r*.32)
+    }
+  }else for(let i=0;i<6;i++){
+    const x=(i+.5)*length/6
+    draw(i,x,-r*.58,1.45)
+    draw(i+6,x,r*.58,1.45)
+  }
+}
+
 export function spearEffects(ctx){
   const [sheet,beam,light]=['fire-pulse','blaze','ember'].map(name=>{
     const image=new Image()
@@ -70,12 +95,12 @@ export function spearEffects(ctx){
   })
   function flame(t,i,x,y,r){
     if(!sheet.naturalWidth)return
-    const frame=(Math.floor(t*19)+i*5)%9
+    const frame=fireCell(t,i)
     ctx.drawImage(sheet,frame%3*42,Math.floor(frame/3)*42,42,42,x-r,y-r,2*r,2*r)
   }
-  return (game,screen,s,aspect,displayPoint,clock=game.time)=>{
+  return (game,screen,s,aspect,displayPoint,clock=game.time,layered=false)=>{
     for(const f of game.fx){
-      if(!visible(game,f))continue
+      if(layered&&f.style==='stab'||!visible(game,f))continue
       const {p,r,style}=f,end=sweepEnd(f,displayPoint),age=clock-f.start,a=age/f.duration
       const dx=end.x-p.x,dy=end.y-p.y,length=Math.hypot(dx,dy)
       if(a>=1||f.dasher&&!length)continue
@@ -85,22 +110,19 @@ export function spearEffects(ctx){
       ctx.scale(s,s*aspect)
       ctx.rotate(Math.atan2(dy,dx))
       ctx.globalAlpha=burn?.78*Math.min(1,(3-age)*4):1-a
-      if(!length){
-        const count=burn?12:5
-        for(let i=0;i<count;i++){
-          const angle=burn?i*Math.PI/6:a*Math.PI*2-i*.48
-          flame(age,i,.82*r*Math.cos(angle),.82*r*Math.sin(angle),r*(burn?.32:.43))
-        }
-      }else if(burn){
-        for(let i=0;i<6;i++){
-          const x=(i+.5)*length/6
-          if(light.naturalWidth){
+      if(burn){
+        firePattern(length,r,(i,x,y,size)=>{
+          if(length&&i<6&&light.naturalWidth){
             ctx.globalAlpha*=.38
             ctx.drawImage(light,x-r,-r,r*2,r*2)
             ctx.globalAlpha/=.38
           }
-          flame(age,i,x,-r*.58,1.45)
-          flame(age,i+6,x,r*.58,1.45)
+          flame(age,i,x,y,size)
+        })
+      }else if(!length){
+        for(let i=0;i<5;i++){
+          const angle=a*Math.PI*2-i*.48
+          flame(age,i,.82*r*Math.cos(angle),.82*r*Math.sin(angle),r*.43)
         }
       }else{
         const width=r*(style==='thrust'?.55:1.25)

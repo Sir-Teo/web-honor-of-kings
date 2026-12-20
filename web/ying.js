@@ -1,7 +1,7 @@
 import {contact} from './impact-audio.js'
 import {basicHit} from './weapons.js'
 import {restore,shieldTotal} from './kits.js'
-import {startStar,interruptStar,burnDamage} from './starburn.js'
+import {starburn,startStar,interruptStar,burnDamage} from './starburn.js'
 import {markLaunch} from './control.js'
 import {beginSweep} from './dash-sweep.js'
 import {cloudchaser} from './assets/cloudchaser.js'
@@ -122,7 +122,7 @@ export function castYing(g,u,i,{start,v,hit,shift,repeat}){
     }
     u.star=null
     u.action=circle?'Spell3_3':'Spell3_2'
-    u.busy=t+.45
+    u.busy=t+starburn.sweep
     if(circle){
       spear(g,'spin',start,start,.4,5)
       for(const e of g.enemies(u,5,start))hit(e,0,0,0,false,main*2/3)

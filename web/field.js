@@ -1081,7 +1081,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     }
     if(holy&&!fx.arthur)holy(screen,s,aspect,hidden)
     if(slam)slam(screen,s,aspect,!!fx.slam,displayPoint,frames.flight.time)
-    spear?.(game,screen,s,aspect,displayPoint,frames.flight.time)
+    spear?.(game,screen,s,aspect,displayPoint,frames.flight.time,!!fx.spear)
     if(hammer){
       for(const u of game.heroes){
         if(u.quake&&inSight(game,u.quake.center,player.team))

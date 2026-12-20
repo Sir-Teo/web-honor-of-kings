@@ -299,6 +299,7 @@ export async function stageEffects(body,id){
     }
     if(slot!=null&&t>=0){
       if(id===167)pools.power.attach(bone('Prop1'),elapsed)
+      if(id===538&&slot===2&&leftClips)pools.flurry.draw(t,0,0,0,.65)
       if(id===117&&slot===0&&leftClips)pools.dash.draw(progress,0,.7,.15,0,.34)
       if(id===117&&slot===1)pools.hammerCharge.attach(bone('Prop1'),t,reduced?.matches)
       if(id===537&&slot===1){

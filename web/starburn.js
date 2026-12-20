@@ -4,7 +4,7 @@ import {markLaunch} from './control.js'
 // The first five frames carry Ying out. Spell3_1 turns back near frame
 // 20 and brings the spear down around frame 26. Times are match estimates.
 export const starburn={reach:10,blade:1,width:3,out:.16,back:.65,duration:.85,
-  stabs:[.16,.31,.46,.61],recast:.15,window:4}
+  stabs:[.16,.31,.46,.61],recast:.15,window:4,sweep:.45,trail:.24}
 export const starReduction=rank=>.15+.15*rank
 export const burnDamage=(rank,bonus)=>50+25*rank+.16*bonus
 export const starProgress=age=>Math.max(0,Math.min(1,age/starburn.out,
@@ -19,7 +19,7 @@ export function starPoint(star,t){
 
 function trail(g,u,star,returning){
   const from=returning?star.tip:star.origin
-  const wave=g.effect('spear',from,from,'#ff9842',.24,starburn.width)
+  const wave=g.effect('spear',from,from,'#ff9842',starburn.trail,starburn.width)
   wave.start=star.start+(returning?starburn.back:0)
   Object.assign(wave,{style:returning?'return':'rush',dasher:u,owner:u,life:u.life})
   star.wave=wave
@@ -82,7 +82,7 @@ export function advanceStar(g,u){
   while(s.stabs<starburn.stabs.length&&age+1e-8>=starburn.stabs[s.stabs]){
     s.stabs++
     const pulse=g.effect('spear',s.tip,s.tip,'#ff9842',.15,3)
-    pulse.style='spin'
+    pulse.style='stab'
     for(const e of g.enemies(u,3,s.tip)){
       s.hit(e,0,0,0,false,s.main/2)
       if(u.star!==s||!u.hp)return
