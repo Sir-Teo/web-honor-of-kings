@@ -72,7 +72,7 @@ export function battleSkills(scene,game,camera,canvas){
     fx.yu?.(hidden,visible)
     fx.hammer?.(hidden,visible,reduced,models)
     fx.mech?.(hidden,visible)
-    fx.qiao?.(hidden,visible)
+    fx.qiao?.(hidden,visible,reduced)
     fx.daji?.(hidden,visible)
     fx.song?.(hidden,visible)
     fx.time?.(hidden,visible)

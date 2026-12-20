@@ -3,13 +3,18 @@ import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
 import {shape} from './aim.js'
+import {bloomTrail,stormLayers} from './meteor-storm.js'
 
 export async function qiaoPools(scene,stage=false){
   const loader=new T.TextureLoader()
-  const [data,fan,glow,light,flower,meteor]=await Promise.all([
+  const [data,fan,glow,light,flower,meteor,storm]=await Promise.all([
     fetch('assets/xiao-qiao.json').then(r=>r.json()),
     ...['blossoming-fan','soul-blast','kaizer-trail','storm-flower'].map(k=>loader.loadAsync('assets/'+k+'.png')),
-    stage&&loader.loadAsync('assets/meteor.png')
+    loader.loadAsync('assets/meteor.png'),
+    Promise.all([
+      fetch('assets/meteor-storm.json').then(r=>r.json()),
+      ...['trail','impact','cast'].map(k=>loader.loadAsync('assets/meteor-'+k+'.png'))
+    ]).catch(()=>null)
   ])
   for(const map of [light,glow])map.wrapS=map.wrapT=T.RepeatWrapping
   const pools={}
@@ -20,13 +25,19 @@ export async function qiaoPools(scene,stage=false){
   const plane=new T.PlaneGeometry()
   const sprite={position:plane.attributes.position.array,
     uv:plane.attributes.uv.array,index:Array.from(plane.index.array)}
-  if(meteor)pools.meteor=effectPool(scene,{...sprite,name:'meteor'},meteor,{blending:T.AdditiveBlending})
+  pools.meteor=effectPool(scene,{...sprite,name:'meteor'},meteor,{blending:T.AdditiveBlending})
   pools.flower=effectPool(scene,{...sprite,name:'huazhen_xjj_02_1'},flower,{blending:T.AdditiveBlending,color:0xff8add})
+  if(storm){
+    const [track,trail,impact,cast]=storm
+    stormLayers(scene,pools,sprite,track,{trail,impact,cast,flower},stage)
+  }
   return pools
 }
 
 export async function qiaoEffects(scene,game){
   const pools=await qiaoPools(scene)
+  const storm=pools.meteor,scale=1/1.11
+  const blooms=storm.track&&bloomTrail(storm.track.bloom)
   function place(name,p,y,yaw,size,opacity){
     const mesh=pools[name].take(opacity)
     mesh.position.set(p.x,y,p.y)
@@ -34,7 +45,7 @@ export async function qiaoEffects(scene,game){
     mesh.scale.setScalar(size)
     return mesh
   }
-  return (hidden,visible)=>{
+  function draw(hidden,visible,reduced){
     const t=game.time,seen=p=>visible(p)&&inSight(game,p,game.player.team)
     for(const u of game.heroes){
       if(u.hero.id!==106)continue
@@ -51,14 +62,25 @@ export async function qiaoEffects(scene,game){
         const left=u.meteorUntil-t
         const fade=Math.min(1,(6-left)*4,left*3)
         place('flower',u,.12,left*.4,shape(u.hero,2).reach*2,.28*fade)
-      }
+        storm.cast?.(6-left,u.x,u.y,scale,Math.atan2(u.face.x,u.face.y),reduced)
+        blooms?.(u,reduced?null:6-left,(p,age)=>{
+          if(seen(p))storm.bloom(age,p.x,p.y,scale,p.angle)
+        })
+      }else blooms?.(u,null)
     }
     for(const f of game.fx){
+      if(f.kind==='meteor'&&storm.strike){
+        const e=f.target
+        if(e.hp&&e.life===f.life&&!hidden.has(e)&&seen(e))
+          storm.strike(t-f.start,e.x,e.y,scale,0,reduced)
+        continue
+      }
       if((f.kind!=='whirlwind'&&!f.flower)||!seen(f.p))continue
       const age=t-f.start,a=age/f.duration
       if(a<0||a>=1)continue
       if(f.flower){
-        place('flower',f.p,.18,a*2,2*f.r*(.6+a),1-a)
+        if(storm.strike)storm.strike(age+storm.track.impact.delay,f.p.x,f.p.y,scale,0,reduced)
+        else place('flower',f.p,.18,a*2,2*f.r*(.6+a),1-a)
         continue
       }
       const fade=Math.min(1,(1-a)*5)
@@ -72,6 +94,8 @@ export async function qiaoEffects(scene,game){
     }
     for(const pool of Object.values(pools))pool.finish()
   }
+  draw.meteor=!!storm.strike
+  return draw
 }
 
 // The hero viewer has no world target. Keep the fan inside the stage and

@@ -1401,14 +1401,14 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           petal(px+Math.cos(angle)*r,py+Math.sin(angle)*r*aspect,k%16,.65*s,angle)
         }
       }
-      if(f.kind==='meteor'&&meteor.naturalWidth&&!hidden.has(f.target)&&f.target.life===f.life){
+      if(f.kind==='meteor'&&!fx.qiao?.meteor&&!reduced.matches&&meteor.naturalWidth&&!hidden.has(f.target)&&f.target.life===f.life){
         const [tx,ty]=screen(f.target,1)
         ctx.save()
         ctx.globalCompositeOperation='lighter'
         for(let j=7;j>=0;j--){
           const remaining=1-a+j*.035,r=s*(1.45-j*.14)
           ctx.globalAlpha=1-j*.12
-          ctx.drawImage(meteor,tx+remaining*4*s-r,ty-remaining*9*s-r,r*2,r*2)
+          ctx.drawImage(meteor,tx-r,ty-remaining*9*s-r,r*2,r*2)
         }
         ctx.restore()
       }

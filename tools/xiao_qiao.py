@@ -1,6 +1,7 @@
 """Xiao Qiao's thrown fan, breeze and whirlwind from the APK."""
 from struct import pack
 from effect_mesh import effect_mesh
+from meteor_storm import export_storm
 from export import out,json,texture,source,UnityPy
 
 def export_xiao_qiao():
@@ -23,3 +24,4 @@ def export_xiao_qiao():
         obj=next(o for o in UnityPy.load(data).objects if o.type.name==role)
         assert pack('<q',obj.path_id) in parent
     texture('storm-flower.png','42e0cf0bd0561ed7',128,128)
+    export_storm()

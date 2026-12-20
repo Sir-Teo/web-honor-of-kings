@@ -79,7 +79,7 @@ export async function stageEffects(body,id){
     loaders[id](body),previewProjectile(body,id),
     id===537&&lightningPools(body,true).catch(console.warn)
   ])
-  const reduced=(bolts||id===123||id===117||id===167)&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
+  const reduced=(bolts||id===123||id===117||id===167||id===106)&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
   const hands=bolts&&[body.base,body.transformed].map(form=>
     ['L','R'].map(side=>form.getObjectByName('Bip001 '+side+' Hand')))
   const pools=assets.pools||assets
@@ -224,7 +224,7 @@ export async function stageEffects(body,id){
     }
     place('sound',span*Math.cos(4*t),.9+phase,.7,.62,k*Math.sin(Math.PI*phase),1.35,t)
   }
-  function storm(slot,t,span){
+  function storm(slot,t,span,camera){
     if(slot===1&&t<1.8){
       if(t<.3){
         place('warning',0,.13,.65,2*span*(1-t/.3),.9,-1.25,t*4)
@@ -238,7 +238,21 @@ export async function stageEffects(body,id){
     if(slot!==2||t>=6)return
     place('flower',0,.17,0,2.65*span,.7*fade(t,6),-1.3).rotateZ(t*.4)
     const n=Math.floor(t*2),p=(t*2)%1,x=span*Math.cos(n*2.4)
-    if(p<.5)place('meteor',x+.36*(1-2*p),.28+2.4*(1-2*p),.7,.58,1,0)
+    if(pools.meteor.strike){
+      body.getWorldQuaternion(rotation).invert().multiply(camera.quaternion)
+      point.set(0,0,1).applyQuaternion(rotation)
+      const yaw=Math.atan2(point.x,point.z)
+      pools.meteor.cast(t,0,0,.34*span,0,reduced?.matches)
+      const {bloom}=pools.meteor.track
+      if(!reduced?.matches)for(let i=0;i<bloom.duration*bloom.rate;i++){
+        const age=t-bloom.delay-i/bloom.rate
+        if(age<0)break
+        if(age<bloom.life)pools.meteor.bloom(age,0,0,.5*span,2.4*i)
+      }
+      // The impact outlasts a half-second firing interval.
+      for(let i=n;i>=Math.max(0,n-1);i--)
+        pools.meteor.strike(t-i*.5,span*Math.cos(i*2.4),.7,.225,yaw,reduced?.matches)
+    }else if(p<.5)place('meteor',x,.28+2.4*(1-2*p),.7,.58,1,0)
     else place('flower',x,.22,.7,p,2*(1-p),-1.12,t*3)
   }
   const ranged=rangedPools[id]&&rangedStage(body,id,assets,place)
@@ -281,7 +295,7 @@ export async function stageEffects(body,id){
       const span=Math.min(1,aspect)
       if(id===118)clock(slot,t,span)
       if(id===184)song(slot,t,span)
-      if(id===106)storm(slot,t,span)
+      if(id===106)storm(slot,t,span,camera)
       if(id===109)daji(slot,t,span,camera)
       if(id===174)yu(slot,t,span)
       if(id===114)mech(slot,t,leftClips)

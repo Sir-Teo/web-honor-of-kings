@@ -6016,6 +6016,53 @@
     "key": "42e0cf0bd0561ed7",
     "sha256": "fca0de48c19bb4b7a1f937a1c1a85a23f116ce18109a2252aff76416da0610a2"
   },
+  "meteor-storm/trail/material": {
+    "key": "d9bd02fb6b735db9",
+    "sha256": "cd709d8faeb229a631a696c508441ee4631e1cf4a8a3f555c04b092bfe711ec3"
+  },
+  "meteor-storm/trail/texture": {
+    "key": "25ee1e48d7d3dc0a",
+    "sha256": "1e0e1c0defbce62ee22d94c2dc07cc1f934e8a2293a1ccfe7237e6a137a4af1a"
+  },
+  "meteor-trail.png": {
+    "key": "63af211a51253d11",
+    "sha256": "06ddee0f7a0a204db365a0526eb1c99fc6de3580a8483f6f1fe6a9d978b88c53",
+    "match": "visual"
+  },
+  "meteor-storm/impact/material": {
+    "key": "639e719651d02fd9",
+    "sha256": "5d5af6afebb513bd5ca7cefafaa42abd979a1c8b2be7e12d9aba4249fece43f9"
+  },
+  "meteor-storm/impact/texture": {
+    "key": "c41c377716d6ed78",
+    "sha256": "4aff5d6e599641f61a90789ddb035d3cf82a350694eaa2476292b4776c5f8419"
+  },
+  "meteor-impact.png": {
+    "key": "1b83ad71e9f45c95",
+    "sha256": "80a3611c6f13aaf342bb5bd704713eaf62a1fa6d0bb2996c689d3be97f06d2de",
+    "match": "visual"
+  },
+  "meteor-storm/cast/material": {
+    "key": "99dedb456b66742a",
+    "sha256": "9c9dc2ddc164c6728804730fb0e9b67ba43b1e76c2315286c32f3d37b7c5277c"
+  },
+  "meteor-storm/cast/texture": {
+    "key": "e01729d732a51f15",
+    "sha256": "24b92866bc773678df342da96884cca7578cbf39975ced8ebd49e4905ed91214"
+  },
+  "meteor-cast.png": {
+    "key": "ce91a4d6dc12ce4f",
+    "sha256": "b557782ef927b0385cd0d0ba8e79085b7ae07399b294d6daab46e77e2c106bf3",
+    "match": "visual"
+  },
+  "meteor-storm/hit": {
+    "key": "b735d1f185363744",
+    "sha256": "c1fe198e1ed4aa675762c691ee2451a08792a9983feb82691ec7689a10338c29"
+  },
+  "meteor-storm/fall": {
+    "key": "95104499a7929217",
+    "sha256": "90aa53de93dbe9f03a56f90a44fc33646057e34092ca2f39765e53c2eb38415f"
+  },
   "halberds.png": {
     "key": "ec575c597e898792",
     "sha256": "40a0e981fb44cab47dda08515c7d9525b9b6bc504d8222cb70f9186426bd174c"

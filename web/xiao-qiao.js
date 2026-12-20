@@ -52,9 +52,12 @@ export function castQiao(g,u,i,{v,range,shift,hit}){
     g.later(u,.25,()=>{
       if(!e.hp||life!==e.life||e.returning)return
       const count=hits.get(e)||0
+      // A meteor already in flight still lands, but its flash must not
+      // disclose an enemy who just entered brush or went invisible.
+      const visible=!g.concealed(e,g.player.team)
       if(hit(e,1,0,0,false,count?power*.5:power)){
         hits.set(e,count+1)
-        g.effect('ring',e,e,'#ffd5ed',.3,1.5).flower=true
+        if(visible)g.effect('ring',e,e,'#ffd5ed',.65,1.5).flower=true
       }
     })
   })
