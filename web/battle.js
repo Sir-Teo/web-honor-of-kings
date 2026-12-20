@@ -34,6 +34,7 @@ import {enemyPortraits} from './portraits.js'
 import {beginCharge,cloudReach,spearForms,spearCount} from './ying.js'
 import {beginPortal,cancelPortal,destination,teleportTarget,cancelTeleport} from './portal.js'
 import {reportIcon} from './score-signals.js'
+import {skillReports} from './skill-report-ui.js'
 import {wheelRadius} from './skill-wheel.js'
 import {shape,burst} from './aim.js'
 import {loading,scoreboard,scoreDisplay} from './match-ui.js'
@@ -289,6 +290,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     panField.release()
     stopRecall()
     calls.close()
+    reports?.close()
     allies.release()
     $('#portalMap').hidden=true
     if(!keepRoute||!g.input.order?.goal)g.input.order=null
@@ -307,6 +309,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   function setLayout(useMouse){
     root.classList.toggle('desktop',useMouse)
+    reports?.close()
+    reports?.fit()
     // Populate the newly visible panel before the next 100 ms HUD tick.
     if(useMouse)updateVitals()
     nextHud=0
@@ -479,6 +483,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const mini=$('#mini'),openingHint=$('#openingHint'),cycleHint=$('#cycleHint')
   const calls=signalPanel(root,g,view,()=>clear(true),signal)
   const portal=$('#portal'),picker=$('#portalMap'),map=picker.querySelector('canvas')
+  const reports=skillReports(root,g,signal,()=>!paused&&!recapOpen()&&picker.hidden&&!calls.open&&aimOwner==null)
   const pen=map.getContext('2d')
   let spellMap=false
   function toggleMap(spell){
@@ -871,6 +876,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function syncTouch(){
     applyTouchLayout(touchNodes,layoutFor(settings.touchLayouts,orientation(),pick.id))
     calls.fit()
+    reports?.fit()
   }
   syncTouch()
   const tip=skillTip(g,$('#dock'),casts,upgrades,shadow,basic)
@@ -951,6 +957,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       return
     }
     const k=actionKey(e,settings)
+    if(reports?.key(k,e.repeat)){e.preventDefault();return}
     if(!recapOpen()&&picker.hidden&&!calls.open&&aimOwner==null&&!contacts.size&&p.hp&&tip.key(k,e.repeat)){
       if(k==='f4'){showDesktop();statuses.close()}
       e.preventDefault()
@@ -1274,6 +1281,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(!opening)mini.title=''
     }
     calls.draw()
+    reports?.update()
     const threat=radio.update()
     announce(!calls.open&&picker.hidden&&aimOwner==null&&!recapOpen()?threat:null)
     if(desktop())updateVitals()
@@ -1463,10 +1471,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const text=message.hidden?'':g.scoreMessage.text
     const badge=message.firstElementChild,messageLabel=message.lastElementChild
     if(messageLabel.textContent!==text)messageLabel.textContent=text
-    const icon=!message.hidden&&g.scoreMessage.icon
+    const icon=!message.hidden&&(g.scoreMessage.image||g.scoreMessage.icon)
     if(icon&&badge.dataset.icon!==icon){
       badge.dataset.icon=icon
-      badge.src=reportIcon(icon)
+      badge.src=g.scoreMessage.image||reportIcon(icon)
     }
     if(badge.hidden===!!icon)badge.hidden=!icon
     const targeting=aimOwner!=null&&previewSlot===3&&common==='disrupt'&&!g.input.cancel

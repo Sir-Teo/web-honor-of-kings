@@ -1,0 +1,44 @@
+import {skillImage} from './heroes.js'
+import {equippedSpell} from './common.js'
+
+// Use the same clock as the live buttons. A recast remains available
+// even though the underlying cast is already on cooldown.
+export function skillReport(g,key){
+  const u=g.player,t=g.time
+  if(!u.hp||g.winner!==null||g.practice||typeof key!=='string'||key.length!==1)return
+  let name,image,end,state
+  const slot='qer'.indexOf(key)
+  if(slot>=0){
+    name=u.hero.skills[slot][0]
+    image=skillImage(u.hero,slot)
+    end=u.cd[slot]
+    if(!u.ranks[slot])state='Locked'
+    else if(g.canRecast(u,slot))state='Active'
+    else if(!(end>t)&&u.mana<u.hero.cost[slot])state='Low MP'
+  }else if(key==='g'){
+    const spell=equippedSpell(u)
+    if(!spell)return
+    name=spell.name
+    image='assets/skills/common-'+u.common+'.png'
+    end=u.commonReady
+    if(u.teleport)state='Channeling'
+  }else if(key==='h'){
+    name='Recovery'
+    image='assets/skills/recovery.png'
+    end=u.recoveryReady
+  }else if(key==='t'&&u.hero.id===153){
+    name='Shadow'
+    image=skillImage(u.hero,3)
+    end=u.shadowReady
+  }else return
+  state??=end>t?Math.ceil(end-t)+'s':'Ready'
+  return {name,image,state,text:u.hero.name+' · '+name+' · '+state}
+}
+
+export function shareSkill(g,key){
+  const report=skillReport(g,key)
+  if(!report||g.shareReady>g.time)return false
+  g.scoreMessage={text:report.text,image:report.image,until:g.time+3}
+  g.shareReady=g.time+1
+  return true
+}

@@ -630,6 +630,10 @@ The exporter follows the children of `Button_Signal_2`, `Button_Signal_3` and `B
 
 [Swipe up or down on those buttons](https://www.kxting.com/article/20221020/498096.html) to switch to **Enemy missing**, **On my way** and **Caution**. Swipe again to return. The second set uses this form’s buttons 6–8. On desktop use **Shift+J** for Enemy missing and **Shift+U** for On my way. The expanded map includes all six calls. In the browser, the two informational calls mark a fixed location for three seconds, share the one-second cooldown and leave the current team order and walking route intact.
 
+In 5v5, [drag the chat bubble onto a skill](https://www.18183.com/yxzjol/201912/2573473.html) to preview its status. Release to share, or tap chat then tap the skill. On desktop press **Enter** then the assigned skill key. **Esc** cancels. Common skills, Recovery and Gao’s Shadow also work. The report uses the live state on release, even if the cooldown ends during the drag. It leaves movement, attacks and bot orders alone.
+
+The chat button, drag icon, bubble and tail follow `Button_Chat` in APK 12.1.1.10. The browser adds tap selection and remapped keyboard input, displays the report for three seconds and limits it to one per second. These are local match messages. No text or audio goes to other players. Run `node --test tests/skill-report.test.js` and `node tests/skill-report.cjs` for state, layout and simultaneous touch checks.
+
 Field markers move above stacked hero health bars or just below the marked point. They shrink when space is tight. When both positions are blocked the call remains on the minimap. This keeps combat labels readable while preserving the target and bot orders.
 
 Tap a visible enemy portrait on the expanded map to call **Attack**, or tap yourself or an ally for **Protect**. The marker follows the hero for up to seven seconds. Losing sight of an enemy ends the call immediately. Protect responders intercept visible enemy heroes near the moving ally. When icons overlap, a tap at the center of an objective still selects the objective. Choosing a command first leaves its marker at a fixed location.

@@ -1390,7 +1390,7 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
 .battle{--ping-size:clamp(30px,min(10vw,9.4dvh),49px);--ping-gap:calc(.1875 * var(--ping-size))}
 #directSignals{display:var(--ping-display,none);position:absolute;top:calc(2% + 43px);right:2%;gap:var(--ping-gap);pointer-events:none}
 .battle:not(.desktop) #battleControls:has(#directSignals:not([hidden])):not(:has(#summon:not([hidden]),#portal:not([hidden]),#vote:not([hidden]))){
-  --ping-display:grid;--ping-width:calc(var(--ping-size) + 6px);--ping-height:calc(3 * (var(--ping-size) + var(--ping-gap)))
+  --ping-display:grid;--ping-width:calc(var(--ping-size) + 6px);--ping-height:calc(4 * (var(--ping-size) + var(--ping-gap)))
 }
 #directSignals button{
   width:var(--ping-size);height:var(--ping-size);border-radius:50%;display:grid;place-items:center;pointer-events:auto;
@@ -1410,6 +1410,55 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
   mask-image:conic-gradient(transparent calc(360deg - var(--remaining)),#000 0)
 }
 @media(prefers-reduced-motion:reduce){#directSignals.cooling button::after{mask-image:none}}
+
+/* The APK places chat one row below the three command buttons. */
+#shareSkill,#shareLayer{
+  --chat:var(--ping-size);--chat-y:calc(2% + 43px + 3 * (var(--ping-size) + var(--ping-gap)));
+  --chat-x:2%
+}
+@media(orientation:landscape){
+  .battle:not(.desktop) :is(#shareSkill,#shareLayer){--chat-x:max(1px,2% - 7px)}
+}
+@media(orientation:portrait) and (min-height:520px){
+  /* Keep the fifth target clear of the ultimate in the default layout. */
+  .battle:not(.desktop) #battleControls:has(#shareSkill) #portraits{
+    --space-below:calc(.93 * var(--safe-height) - 76px - var(--ping-height,0px) - 3.091 * var(--b));
+    --portrait:min(clamp(35px,min(7vw,10dvh),56px),max(28px,var(--space-below) / 5))
+  }
+}
+.desktop :is(#shareSkill,#shareLayer){--chat:36px;--chat-y:calc(2% + 53px)}
+.desktop #battleControls:has(#shareSkill) #portraits{right:calc(2% + 44px)}
+#shareSkill{
+  position:absolute;top:var(--chat-y);right:var(--chat-x);width:var(--chat);height:var(--chat);
+  display:grid;place-items:center;padding:0;margin:0;border-radius:50%;border:0;touch-action:none;
+  background:url(assets/ping-frame.png) center/100% 100%;transition:none
+}
+#shareSkill img{width:83.33%;pointer-events:none}
+#shareSkill[aria-pressed=true]{background-image:url(assets/ping-held.png)}
+#shareSkill.cooling::after{content:'';position:absolute;inset:0;background:url(assets/ping-cd.png) center/cover}
+#battleControls:has(#summon:not([hidden]),#portal:not([hidden]),#vote:not([hidden])) #shareSkill,
+.battle.respawning #shareSkill{display:none}
+#shareLayer{position:absolute;inset:0;pointer-events:none;z-index:8}
+#battleControls:has(#shareLayer:not([hidden])) #scoreMessage{display:none}
+.shareHint{
+  position:absolute;right:calc(var(--chat-x) + var(--chat) + 12px);top:calc(var(--chat-y) + var(--chat) / 2);
+  transform:translateY(-50%);max-width:min(59vw,22em);padding:.4em .7em;color:#fce4ae;
+  font:clamp(12px,1.22vw,17px)/1.22 HoK;text-align:center;border:6px solid transparent;
+  border-image:url(assets/ping-bubble.png) 6 fill
+}
+.shareHint::after{content:'';position:absolute;top:50%;right:-20px;transform:translateY(-50%) rotate(-90deg);
+  width:20px;height:12px;background:url(assets/ping-tail.png) center/cover}
+@media(orientation:landscape){
+  .battle:not(.desktop) .shareHint{top:calc(var(--chat-y) - 1.63 * var(--chat));max-width:42vw}
+  .battle:not(.desktop) .shareHint::after{top:95%;transform:rotate(-45deg);right:-12px}
+}
+.desktop .shareHint{right:calc(var(--chat-x) + var(--chat) + 75px)}
+#shareLayer button{position:fixed;pointer-events:auto;touch-action:none;background:none;
+  padding:0;margin:0;border-radius:50%;border:2px solid #8bdcff;box-shadow:0 0 7px #76d4ff}
+#shareLayer button.selected,#shareLayer button:focus-visible{border-color:#fff4c7;box-shadow:0 0 0 3px #e3ba71,0 0 12px #fff1ad}
+.shareLine{position:fixed;transform-origin:0 50%;height:2px;background:#a4e6ff;box-shadow:0 0 4px #449dff}
+.shareLine::after{content:'';position:absolute;right:0;top:50%;width:calc(1.125 * var(--chat));aspect-ratio:1;
+  transform:translate(50%,-50%);background:url(assets/ping-communicate.png) center/contain}
 #pingTarget:not([hidden]){
   display:block;position:absolute;z-index:6;right:calc(2% + var(--ping-size) + 9px);top:calc(2% + 46px);
   width:min(440px,calc(var(--safe-width) - var(--ping-size) - 28px),calc(var(--safe-height) - 66px));

@@ -1,0 +1,164 @@
+import {skillReport,shareSkill} from './skill-report.js'
+
+// Button_Chat in the battle form. Keep pointer capture on the reporting
+// control, including when a second finger is already moving the stick.
+export function skillReports(root,g,signal,allowed){
+  if(g.practice)return
+  const controls=root.querySelector('#battleControls')
+  controls.insertAdjacentHTML('beforeend',`
+    <button id="shareSkill" aria-label="Share skill status" aria-keyshortcuts="Enter" aria-pressed="false"
+      title="Drag to a skill or press Enter then its key"><img src="assets/ping-chat.png" alt=""></button>
+    <div id="shareLayer" hidden>
+      <div class="shareHint" role="status"></div>
+      <div class="shareLine" hidden></div>
+    </div>`)
+  const button=controls.querySelector('#shareSkill'),layer=controls.querySelector('#shareLayer')
+  const hint=layer.querySelector('.shareHint'),line=layer.querySelector('.shareLine')
+  const targets=new Map()
+  for(const [key,selector] of Object.entries({q:'.spell.s0',e:'.spell.s1',r:'.spell.s2',g:'#common',h:'#recovery',t:'#shadow'})){
+    const source=controls.querySelector(selector)
+    if(!source)continue
+    const mark=document.createElement('button')
+    mark.dataset.share=key
+    layer.append(mark)
+    targets.set(key,{source,mark})
+    mark.onpointerdown=e=>start(e,key)
+    mark.onclick=e=>{if(!e.detail)send(key)}
+  }
+  let press,aim,until,reportedControl
+  function close(){
+    press=null
+    aim=null
+    layer.hidden=line.hidden=true
+    button.setAttribute('aria-pressed','false')
+  }
+  function available(){
+    return g.player.hp>0&&g.winner===null&&!(g.shareReady>g.time)&&allowed()
+  }
+  function send(key){
+    if(available())shareSkill(g,key)
+    close()
+  }
+  function preview(){
+    const report=aim&&skillReport(g,aim)
+    const text=report?report.name+' · '+report.state:
+      press?.moved?'Release here to cancel':root.classList.contains('desktop')?'Select a skill or press its key':'Drag to a skill or tap it'
+    if(hint.textContent!==text)hint.textContent=text
+  }
+  function open(){
+    if(!available())return
+    until=g.time+5
+    layer.hidden=false
+    button.setAttribute('aria-pressed','true')
+    // Align transparent hit targets with the actual ability controls, even
+    // on custom layouts. A tap here cannot reach a cast or upgrade handler.
+    for(const [key,target] of targets){
+      const {source,mark}=target,r=source.getBoundingClientRect()
+      const report=skillReport(g,key)
+      target.x=r.left+r.width/2
+      target.y=r.top+r.height/2
+      target.radius=r.width/2
+      mark.hidden=!r.width||!report
+      mark.classList.remove('selected')
+      if(mark.hidden)continue
+      mark.setAttribute('aria-label','Share '+report.name)
+      Object.assign(mark.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'})
+    }
+    preview()
+  }
+  function start(e,key){
+    if(e.button!==0||press||!available())return
+    e.preventDefault()
+    const armed=!layer.hidden
+    if(!armed)open()
+    const r=button.getBoundingClientRect()
+    press={id:e.pointerId,armed,key,x:e.clientX,y:e.clientY,cx:r.left+r.width/2,cy:r.top+r.height/2}
+    e.currentTarget.setPointerCapture(e.pointerId)
+    track(e)
+  }
+  function track(e){
+    if(press?.id!==e.pointerId)return
+    const x=e.clientX,y=e.clientY
+    if(Math.hypot(x-press.x,y-press.y)>8)press.moved=true
+    let next=press.key
+    if(press.moved){
+      let best=Infinity
+      next=null
+      for(const [key,target] of targets){
+        if(target.mark.hidden)continue
+        const d=Math.hypot(x-target.x,y-target.y)
+        if(d<=target.radius+4&&d<best){best=d;next=key}
+      }
+      const dx=x-press.cx,dy=y-press.cy
+      line.hidden=false
+      Object.assign(line.style,{left:press.cx+'px',top:press.cy+'px',width:Math.hypot(dx,dy)+'px',
+        transform:'rotate('+Math.atan2(dy,dx)+'rad)'})
+    }
+    if(aim!==next){
+      targets.get(aim)?.mark.classList.remove('selected')
+      aim=next
+      targets.get(aim)?.mark.classList.add('selected')
+    }
+    preview()
+  }
+  button.onpointerdown=e=>start(e)
+  button.onclick=e=>{if(!e.detail)layer.hidden?open():close()}
+  for(const el of [button,layer]){
+    el.onpointermove=track
+    el.onpointerup=e=>{
+      if(press?.id!==e.pointerId)return
+      track(e)
+      reportedControl=targets.get(aim)?.source
+      if(aim)send(aim)
+      else if(press.armed||press.moved)close()
+      else press=null
+    }
+    el.onlostpointercapture=el.onpointercancel=e=>{if(press?.id===e.pointerId)close()}
+  }
+  // Chromium can hit-test the touch click after pointerup has hidden the
+  // marker, exposing the cast button. Discard only that compatibility click.
+  root.addEventListener('click',e=>{
+    if(!e.detail||!reportedControl?.contains(e.target))return
+    reportedControl=null
+    e.preventDefault()
+    e.stopImmediatePropagation()
+  },{signal,capture:true})
+  root.addEventListener('pointerdown',e=>{
+    reportedControl=null
+    if(layer.hidden||layer.contains(e.target)||button.contains(e.target)||e.target.closest('#stick'))return
+    close()
+  },{signal,capture:true})
+  function key(k,repeat){
+    if(k==='enter'){
+      if(layer.hidden&&!available())return false
+      if(!repeat)layer.hidden?open():close()
+      return true
+    }
+    if(layer.hidden)return false
+    if(k==='escape'){close();return true}
+    if(!targets.has(k))return false
+    if(!repeat&&!press)send(k)
+    return true
+  }
+  // Do not steal taps from a custom skill, stick or attack target. The
+  // keyboard shortcut stays available if the player occupies this slot.
+  function fit(){
+    const r=button.getBoundingClientRect()
+    const covered=!root.classList.contains('desktop')&&r.width&&
+      [...controls.querySelectorAll('.positioned:not(.upgrade)')].some(el=>{
+        const b=el.getBoundingClientRect()
+        return b.width&&Math.hypot(b.left+b.width/2-r.left-r.width/2,b.top+b.height/2-r.top-r.height/2)<(b.width+r.width)/2
+      })
+    button.style.visibility=covered?'hidden':''
+  }
+  const size=new ResizeObserver(fit)
+  size.observe(button)
+  signal.addEventListener('abort',()=>size.disconnect(),{once:true})
+  function update(){
+    button.classList.toggle('cooling',g.shareReady>g.time)
+    if(layer.hidden)return
+    if(!available()||!button.getClientRects().length||!press&&g.time>=until)close()
+    else preview()
+  }
+  return {close,key,update,fit}
+}
