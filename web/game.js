@@ -1197,6 +1197,7 @@ export class Match{
       // Keep the original duration when a refund moves the ready time forward.
       u.cdDuration[i]=this.cooldown(u,i)
       u.cd[i]=t+u.cdDuration[i]
+      if(u===this.player)this.onCooldown?.(i)
     }
     const scaling=u.hero.role==='Mage'?u.atk-(u.bonus?.attack||0)+(u.magic||0)*.3:u.atk
     const power=(scaling+u.level*13)*(1+.09*(u.ranks[i]-1))

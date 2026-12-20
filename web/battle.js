@@ -37,6 +37,7 @@ import {beginPortal,cancelPortal,destination,teleportTarget,cancelTeleport} from
 import {reportIcon} from './score-signals.js'
 import {skillReports} from './skill-report-ui.js'
 import {wheelRadius,wheelSkin,wheelDrag,dragThreshold} from './skill-wheel.js'
+import {skillFlashes} from './skill-flash.js'
 import {shape,burst} from './aim.js'
 import {loading,scoreboard,scoreDisplay} from './match-ui.js'
 import {liveScore} from './live-score.js'
@@ -204,6 +205,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   let highlighted=null
   signal.addEventListener('abort',radio.stop,{once:true})
   g.onVoice=radio.hero
+  const updateFlashes=skillFlashes(g,skills)
   p.onPurchase=id=>{if(p.hp)radio.hero('buy-'+id)}
   function startPlaying(){
     if(settings.keepAwake&&!document.hidden)awake.start()
@@ -1303,6 +1305,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       lastRecast=fraction
     }
     updateSweeps()
+    updateFlashes()
     if(now<nextHud)return
     nextHud=now+100
     updateVote()

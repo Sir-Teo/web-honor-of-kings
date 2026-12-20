@@ -29,7 +29,7 @@ from control_surfaces import export_control_surfaces, export_control_particles
 from map_units import export_map_units, export_map_indicators
 from awards import export_awards
 from lineup_badges import export_badges
-from battle_controls import export_controls
+from battle_controls import export_controls, export_cooldown_flash
 from gesture import export_gestures
 from edge_alert import export_edge_alert
 from divine import export_divine
@@ -183,6 +183,10 @@ def verify_skill_buttons(data):
         layer(face,'disableFrame','NoAction',82,82)
         shade=layer(face,'cdAniFrame','SkillCd_2',78,78,-1)
         layer(shade,'arrowSkill','SkillCd',78,78)
+        if read(button.m_GameObject).m_Name=='SkillBtn1':
+            panel=child(face,'Panel_CD')
+            ring=child(child(panel,'CD_Star'),'UI_anjian_01')
+            export_cooldown_flash(objs,panel,ring,child(ring,'Particle System'))
 
 def export_battle_hud():
     import struct

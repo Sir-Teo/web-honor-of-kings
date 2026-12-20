@@ -169,3 +169,51 @@ def export_sprite(asset,record,key,file):
         assert tex.m_TextureFormat==4
         image=Image.frombytes('RGBA',size,data)
     image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/(file))
+
+def export_cooldown_flash(objects,panel,ring,glow):
+    """CD_Star gates two centered, single-burst emitters on the skill button."""
+    from struct import pack
+    from level_up import particle_layer
+    from export import decode,json,texture
+    def component(node,kind):
+        go=objects[node.m_GameObject.path_id].read()
+        obj,=[objects[c.component.path_id] for c in go.m_Component
+              if objects[c.component.path_id].type.name==kind]
+        return obj
+    def asset(label,key):
+        data=source('skill-flash/'+label,key)
+        obj,=UnityPy.load(data).objects
+        return obj
+    clip=asset('start','3534aece4796ef79')
+    assert pack('<q',clip.path_id) in component(panel,'Animation').get_raw_data()
+    c=decode(bytes(144)+clip.get_raw_data(),{},ui=True)
+    assert c['tracks']==[[('CD_Star/UI_anjian_01','m_IsActive'),'scalar']]
+    end=c['rows'].index([0])/c['rate']
+    layers=[]
+    for node,name,mat,tex,image in [
+        (ring,'ring','d8ecaa1d0a010a09','15bb7954e7a407f7','skill-flash.png'),
+        (glow,'glow','904d53fec2078477','f2de855b20898ade','barrage-halo.png')
+    ]:
+        material=asset(name+'-material',mat)
+        record=asset(name+'-texture',tex)
+        assert pack('<q',material.path_id) in component(node,'ParticleSystemRenderer').get_raw_data()
+        assert pack('<q',record.path_id) in material.get_raw_data()
+        p=component(node,'ParticleSystem').read()
+        burst,=p.EmissionModule.m_Bursts
+        assert (burst.time,burst.countCurve.scalar,p.startDelay.scalar,p.simulationSpeed)==(0,1,0,1)
+        assert p.InitialModule.startSpeed.scalar==0 and not p.ShapeModule.enabled
+        layer=particle_layer(p)
+        a,b=layer['width']
+        # Both size curves are linear from their initial size to zero.
+        assert (a[0],b[0],b[1],a[3],b[2])==(0,1,0,-a[1],-a[1])
+        color,final=layer['color']
+        assert color[1:]==final[1:]
+        layers.append(dict(image=image,life=layer['life'],size=round(a[1],3),
+                           rgb=[round(v*255) for v in color[1:]],
+                           alpha=[[round(t,5),round(v,5)] for t,v in layer['opacity']]))
+    # Detached ETC2 circle stream matched visually. The glow is shared with
+    # Angela's barrage, which references the very same Texture2D.
+    texture('skill-flash.png','360c57a164700220',64,64)
+    sources['skill-flash.png']['match']='visual'
+    payload=dict(end=round(end,6),layers=layers)
+    (out/'skill-flash.js').write_text('export default '+json.dumps(payload,separators=(',',':'))+'\n')

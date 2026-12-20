@@ -1297,7 +1297,8 @@ Enable **Drag past wheel to cancel** to replace the Cancel target with a dashed 
 
 Drag out from a skill button to preview its direction or area using the APK indicator textures. Drag distance sets placement for area skills. Keyboard casts use the cursor's world position. Release over Cancel or press Escape while dragging to discard the cast. Line and dash indicators approximate the path, especially when blocked by terrain or for very long range attacks. Run `node tests/aim.cjs` with Chrome and Playwright to check touch placement and cancellation.
 
-
 ### Battle skill controls
 
 The three main skill buttons use the battle atlas for the half-ring behind each rank, the cooldown shade and pointer, and the low-mana and disabled overlays. The layout editor shares the same frames. The three-segment ultimate track comes from the separate `Battle_SkillLevelBg3` resource. The battle prefab defaults to the six-segment track for all three buttons. The browser mirrors the half-ring and scales the 96-unit frame and 82-unit disable marker against the 78-unit skill image. Timer text and desktop shortcuts stay above the overlays. The sweep follows match time and the original duration of the cast, including when a recast temporarily replaces the timer. Run `node tests/skill-sweep.cjs` in Chromium or set `WEBKIT=1` for WebKit.
+
+The gold flash on a new cooldown uses the two particle emitters under `CD_Star/UI_anjian_01`. The APK clip switches them off at frame 31 of 60 fps. The ring lasts 0.43 seconds and the glow fades until the clip cuts it off. The browser samples their size and opacity against match time, fits the ring to the icon at peak brightness and uses screen blending. Both light textures are visual matches from the APK. Reduced motion skips this flash.

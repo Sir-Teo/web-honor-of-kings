@@ -20160,5 +20160,30 @@
     ],
     "sprite": "Battle_NoAction",
     "form": "battle/skill-buttons"
+  },
+  "skill-flash/start": {
+    "key": "3534aece4796ef79",
+    "sha256": "eec9b96b60e8598e2e0e1049a50f218f36d951eeeb27715cce459281d521d320"
+  },
+  "skill-flash/ring-material": {
+    "key": "d8ecaa1d0a010a09",
+    "sha256": "0c4b0d53f88ef381d69e4de0ddf4dcd723a577f7bb12b490df2e99b53c45a51d"
+  },
+  "skill-flash/ring-texture": {
+    "key": "15bb7954e7a407f7",
+    "sha256": "ed03c5e1204068b6a7a2bf25c0cc221268f90217984b9d5c7d303b79b3b65ae7"
+  },
+  "skill-flash/glow-material": {
+    "key": "904d53fec2078477",
+    "sha256": "fc8e1b214b67e8a1be914eb77d416d5e221fdc2045b7e9f7a92b563aa1e589fe"
+  },
+  "skill-flash/glow-texture": {
+    "key": "f2de855b20898ade",
+    "sha256": "c6cdf69647a2f99d551dc071d922e35b7d3cb33c12577690f45961f001245363"
+  },
+  "skill-flash.png": {
+    "key": "360c57a164700220",
+    "sha256": "8fc15bfcdeea94ec8c3209622f3294cae8fd8a6361735dd527add4ad84d8fed8",
+    "match": "visual"
   }
 }
