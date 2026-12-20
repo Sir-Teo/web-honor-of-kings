@@ -128,7 +128,9 @@ def tier(low):
 
 
 def export_frost_items():
-    texture('ring','19f95874ab523e99','083210675a3e6c46')
+    # The four mirrored UV islands each cover a quarter circle,
+    # centered on the texture's bottom right corner.
+    texture('ring','19f95874ab523e99','dab8c5d3c84358cc')
     texture('line','f1c53b86833075e3','e74da21755feb963')
     texture('wave','987293754aa80a21','cddc45887f85d47c')
     texture('mask','ac487db3fe9c0110','56abace144ef258b')

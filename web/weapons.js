@@ -70,7 +70,7 @@ export function armSword(u,t){
   const arcane=!!u.magicItems?.has(1236)
   const scar=!arcane&&!!u.defenseItems?.has(13310)
   if((!arcane&&!scar&&!u.weapons?.has(1134))||u.masterReady>t)return
-  u.master={until:t+5,arcane,scar}
+  u.master={start:t,until:t+5,arcane,scar}
   if(u.weapons?.has(1134))u.masterSpeedUntil=t+2
   u.masterReady=t+(arcane?2.5:scar?1.2:3)
 }
@@ -130,8 +130,9 @@ export function weaponHit(g,u,v,roll){
   }
   if(roll.master&&roll.master===u.master)u.master=null
   if(scar){
-    g.effect('frost',v,v,'#96cdff',.45,3)
-    for(const e of g.enemies(u,3,v)){
+    const radius=3
+    g.effect('frost',v,v,'#96cdff',.6,radius).frostItem='scar'
+    for(const e of g.enemies(u,radius,v)){
       if(e.kind==='tower'||e.kind==='base'||e.invulnerable>t)continue
       if(!(e.indomitable>t||e.boss)){
         e.scarSlow=t+.5

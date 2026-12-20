@@ -88,8 +88,9 @@ export function defenseHit(g,u,attacker,lost){
     u.shockReady=t+2
     // Resolve after the incoming hit. Two bucklers cannot recurse.
     g.later(u,0,()=>{
-      g.effect('frost',u,u,'#8addff',.45,5)
-      for(const e of units(g,u,5)){
+      const radius=5
+      g.effect('frost',u,u,'#8addff',.8,radius).frostItem='shock'
+      for(const e of units(g,u,radius)){
         if(!(e.indomitable>g.time)){
           e.shockUntil=g.time+2
           e.shockRate=.15*scale(u)

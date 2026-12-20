@@ -97,9 +97,14 @@ test('Countersiege falls off with distance and cannot bounce between two wearers
 test('Frostscar consumes one charge for the whole area and halves the ranged slow',()=>{
   const {g,p,a,b}=duel(109,13310)
   armSword(p,0)
+  assert.equal(p.master.start,0)
   near(p.masterReady,1.2)
   const roll=weaponRoll(p,0)
   weaponHit(g,p,a,roll);weaponHit(g,p,b,roll)
+  const bursts=g.fx.filter(f=>f.frostItem==='scar')
+  assert.equal(bursts.length,1)
+  assert.equal(bursts[0].r,3)
+  assert.deepEqual(bursts[0].p,{x:a.x,y:a.y})
   for(const v of [a,b]){
     near(v.max-v.hp,210)
     near(v.scarRate,.075)

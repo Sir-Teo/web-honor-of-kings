@@ -1217,6 +1217,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     for(const f of game.fx){
       if(!['winter','prison','frost'].includes(f.kind)||!inSight(game,f.p,player.team))continue
       if(fx.winter&&(f.iceBurst||f.prisonHit))continue
+      if(f.frostItem&&fx.frostItems)continue
       const [x,y]=screen(f.p),a=(t-f.start)/f.duration
       const storm=f.kind==='winter',warning=f.kind==='prison'
       const enemy=(storm?f.caster.team:f.team??player.team)!==player.team

@@ -20841,8 +20841,8 @@
     "sha256": "b24763e23869fef197b4b5b8e53ba9b7df12ff9bc69f36731192323f1636ab06"
   },
   "frost-ring.png": {
-    "key": "083210675a3e6c46",
-    "sha256": "2e7f0dcdd3ac51e9f65185d4771a388781a24c3741d731050eca6d19f9483b95",
+    "key": "dab8c5d3c84358cc",
+    "sha256": "6e03c4c4fbddc972cdbab6bcf413f10814e58df93b8ef7f755dab74fc8dd8f7f",
     "match": "visual",
     "texture": "Circle_jj_01"
   },

@@ -10,6 +10,7 @@ import {buffEffects} from './buff-effects.js'
 import {areaEffects,areaSpells} from './area-effects.js'
 import {tyrantEffects} from './tyrant-effects.js'
 import {lightningEffects} from './lightning.js'
+import {frostItemEffects} from './frost-items.js'
 import {echoEffects} from './echo-effects.js'
 import {divineEffects} from './divine-effects.js'
 import {rangedEffects} from './ranged-effects.js'
@@ -92,7 +93,15 @@ export function battleSkills(scene,game,camera,canvas,{point:displayPoint,flight
     }
     return Promise.all([next(),next()])
   }
+  let loadingFrost=false
   function draw(hidden,visible,models,reduced,aspect){
+    // These items aren't equipped at spawn. Keep the existing field
+    // fallback while their mobile tier loads or if the download fails.
+    if(!loadingFrost&&game.heroes.some(u=>u.defenseItems?.has(13310)||u.defenseItems?.has(1336))){
+      loadingFrost=true
+      load(['frostItems',frostItemEffects]).catch(console.warn)
+    }
+    fx.frostItems?.(hidden,visible,models,reduced,flight.time)
     fx.luban?.(visible,flight)
     fx.winter?.(hidden,visible,reduced,flight)
     fx.bow?.(visible,flight,reduced)

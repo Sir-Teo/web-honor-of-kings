@@ -111,6 +111,10 @@ test('Frost Shock triggers on a single large HP loss, respects shields and canno
   g.hurt(e,p,p.hp*.12,false,true)
   g.tick(.01)
   near(e.max-e.hp,130)
+  const bursts=g.fx.filter(f=>f.frostItem==='shock')
+  assert.equal(bursts.length,1)
+  assert.equal(bursts[0].r,5)
+  assert.deepEqual(bursts[0].p,{x:p.x,y:p.y})
 })
 
 test('Fearless gains two stacks per hero hit and increases outgoing damage and speed for three seconds',()=>{
