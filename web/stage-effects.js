@@ -4,6 +4,7 @@ import {previewShots} from './shot-stage.js'
 import {previewProjectile} from './ranged-effects.js'
 import {previewSweep} from './swing-effects.js'
 import {tempestContact,tempestPreviewDuration} from './kaizer.js'
+import {vaultPreviewDuration} from './wukong.js'
 import {weaponFraming,weaponPools,weaponStages} from './weapon-stage.js'
 import {fighterPools,fighterFraming,fighterStage} from './fighter-stage.js'
 import {rangedPools,rangedStage,rangedFraming} from './ranged-stage.js'
@@ -292,7 +293,10 @@ export async function stageEffects(body,id){
     }else if(fighter)fighter(slot,t,leftClips,aspect)
     if(id===123&&slot===0)pools.trails.draw(t,null,null,reduced?.matches)
     if(id===123&&slot===1)pools.shield.draw(t,null,null,reduced?.matches)
-    if(strike)strike(slot,t,leftClips,reduced?.matches)
+    if(strike){
+      const age=id===167&&slot===1?progress*vaultPreviewDuration(leftClips):t
+      strike(slot,age,leftClips,reduced?.matches)
+    }
     if(slot!=null&&t>=0){
       if(id===167)pools.power.attach(bone('Prop1'),elapsed)
       if(id===117&&slot===1)pools.hammerCharge.attach(bone('Prop1'),t,reduced?.matches)

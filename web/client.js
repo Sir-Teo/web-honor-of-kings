@@ -14,6 +14,7 @@ import {previewRecast,weaponDuration} from './weapon-stage.js'
 import {openWings} from './garuda-motion.js'
 import {beamSegment} from './ranged-stage.js'
 import {groundTempest,tempestPreviewDuration} from './kaizer.js'
+import {vaultPreviewDuration} from './wukong.js'
 import {canvasStage} from './canvas-stage.js'
 import {stageEffects,stageFraming} from './stage-effects.js'
 import {restClips,variedPose} from './locomotion.js'
@@ -310,12 +311,15 @@ function draft(library=false,setup){
     let progress=0
     while(preview){
       const length=(preview.rows.length-1)/preview.rate
-      const duration=pick.id===193&&skillSlot===1?tempestPreviewDuration(followUps.length):
+      const approach=pick.id===167&&skillSlot===1&&followUps?.length
+      const duration=pick.id===167&&skillSlot===1?vaultPreviewDuration(followUps.length):
+        pick.id===193&&skillSlot===1?tempestPreviewDuration(followUps.length):
         beamSegment(pick.id,skillSlot,followUps?.length)?.duration??weaponDuration(pick.id,skillSlot,followUps?.length)??length
       if(t<duration){
         progress=t/duration
-        // Garuda sustains his loop at the authored rate for the remaining barrage.
-        if(!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
+        // Wukong's approach and Garuda's sustained barrage sample their
+        // in-place loops at the original rate until the next phase begins.
+        if(!approach&&!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
         break
       }
       preview=followUps?.shift()||null

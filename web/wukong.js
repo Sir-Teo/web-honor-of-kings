@@ -86,6 +86,8 @@ export function vaultPath(g,u,v,visibleOnly=true){
 
 // Keep a legal position at every interruption point, even over a wall.
 export const vaultDuration=.55
+// A full-range target meets the front edge before the free dash ends.
+export const vaultPreviewDuration=remaining=>remaining?approachDuration*(reach-lead)/reach:vaultDuration
 const castLock=.28
 
 // Spell2_2 already contains the entire airborne trajectory. Scale the

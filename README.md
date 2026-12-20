@@ -333,7 +333,7 @@ All 21 heroes have previews for their three active skills. In Hero Selection or 
 | Arthur | Whirling Strike’s shields and Excalibur’s field each last five seconds. |
 | Kaizer | Press **E** or tap **Blade Tempest** for both slashes and the follow-up attack. Repeat after Invincible Warrior to see the armored version. |
 | Gao Changgong | Split summons a shadow double. Strike plays both dash clips. |
-| Wukong | Furious Advance shows a dash and a vault with an attacking double. |
+| Wukong | Tap **Furious Advance** or press **E** to preview a full-range contact. The dash trail grows until the double appears, then the double attacks as Wukong vaults. |
 | Dian Wei | An empowered cleave follows the charge. |
 | Lu Bu | The arena appears on landing. |
 | Liu Shan | Overcharge leads into the mech’s jump and slam. |

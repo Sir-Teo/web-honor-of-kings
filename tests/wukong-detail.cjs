@@ -28,7 +28,11 @@ async function run(){
         ['field','    poseActors(t,visible)\n','    poseActors(t,visible);window.actor=models.get(player);window.webGL=!!renderer\n']
       ])await p.route('**/'+file+'.js',async route=>{
         const response=await route.fetch()
-        await route.fulfill({response,body:(await response.text()).replace(before,after)})
+        let body=(await response.text()).replace(before,after)
+        if(file==='client')body=body.replace('let t=(now-played)/1000',`
+          if(pick.id===167&&skillSlot===1&&window.age!=null)now=skillStart+window.age
+          let t=(now-played)/1000`)
+        await route.fulfill({response,body})
       })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
@@ -44,6 +48,22 @@ async function run(){
       },stage)
       assert.deepEqual(await meshes(true),[expected,expected,true,true])
       if(process.env.CAPTURE)await p.locator('.stage').screenshot({path:'.work/wu-detail-menu'+width+'.jpg'})
+      await p.evaluate(()=>window.age=120)
+      if(touch)await press('.skills button[title="Furious Advance"]')
+      else await p.keyboard.press('e')
+      await p.waitForFunction(()=>preview.getObjectByName('Plane_a_0002')?.visible)
+      assert.ok(await p.evaluate(()=>!preview.getObjectByName('Furious Advance double').visible))
+      const capture=async phase=>{
+        if(process.env.CAPTURE)await p.screenshot({path:(process.env.BOW_CAPTURE||'.work/')+phase+width+'.jpg'})
+      }
+      await capture('approach')
+      await p.evaluate(()=>window.age=390)
+      await p.waitForFunction(()=>preview.getObjectByName('Furious Advance double').visible)
+      assert.ok(await p.evaluate(()=>!preview.getObjectByName('Plane_a_0002').visible))
+      await capture('vault')
+      await p.evaluate(()=>window.age=750)
+      await p.waitForFunction(()=>!preview.getObjectByName('Furious Advance double').visible&&preview.getObjectByName('daoguang_van_07')?.visible)
+      await p.evaluate(()=>window.age=null)
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         Match.prototype.tick=function(dt){

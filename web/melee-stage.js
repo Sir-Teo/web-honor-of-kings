@@ -1,5 +1,5 @@
 import {doubleDuration} from './double-motion.js'
-import {staffRate} from './wukong.js'
+import {staffRate,vaultDuration,vaultPreviewDuration} from './wukong.js'
 import * as T from './lib/three.module.min.js'
 import {animate,fadeBody,motion} from './models.js'
 import {landing,slashContact} from './lu-bu.js'
@@ -114,9 +114,10 @@ export async function meleeStage(body,id,place,cudgel){
     if(!slot){
       place('guard',0,.12,0,2.3,fade(t,.7),-Math.PI/2,t*4)
     }else if(slot===1){
-      const k=fade(t,.54)
-      if(remaining)place('vault',0,.28,0,1,k).scale.set(19,38,1)
-      else place('swing',0,1.14,0,1,k,-.45,t*6).scale.set(27,27,1)
+      if(remaining){
+        const progress=ramp(t/vaultPreviewDuration(remaining))
+        place('vault',0,.28,-.5*progress,1,ramp(progress*4)*(1-progress*.7)).scale.set(19,38*progress,1)
+      }else place('swing',0,1.14,0,1,fade(t,vaultDuration),-.45,t*6).scale.set(27,27,1)
     }else cudgel(t,0,.85,.4,0,reduced)
   }
   const cast=id===129?dian:id===123?halberd:monkey

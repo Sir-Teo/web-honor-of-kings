@@ -21,7 +21,8 @@ async function main(){
           // Keep the absolute sample in Gao's second clip after the first frame
           // consumes the 16-frame charge and shifts the follow-up queue.
           if(pick.id===153&&skillSlot===2&&followUps?.length===0&&t>=16/30)t-=16/30
-          if(((pick.id===114||pick.id===129||pick.id===169)&&skillSlot===0||pick.id===167&&skillSlot===1)&&followUps?.length){
+          if(pick.id===167&&skillSlot===1)t-=(played-skillStart)/1000
+          if((pick.id===114||pick.id===129||pick.id===169)&&skillSlot===0&&followUps?.length){
             preview=followUps.at(-1);followUps=[]
           }`).replace('renderer.render(scene,camera)',`
           renderer.render(scene,camera)
@@ -182,8 +183,8 @@ async function main(){
             await p.waitForFunction(()=>stageState.visible.includes('yuanhuan_a_0004')&&!stageState.visible.includes('liu_van_01'))
           }
           if(id===167&&i===1){
-            await p.evaluate(()=>window.sample=.52)
-            await p.waitForFunction(()=>stageState.t===.52&&!stageState.double)
+            await p.evaluate(()=>window.sample=.75)
+            await p.waitForFunction(()=>stageState.slot===1&&stageState.t>.52&&!stageState.double)
           }
         }
         if(id===538||id===110){
