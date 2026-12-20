@@ -3,6 +3,23 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {skillSummary,upgradeSummary,liveSkillRanks,skillDetails} from '../web/skill-details.js'
+import {skillTags} from '../web/skill-tags.js'
+import {commonSkills} from '../web/common.js'
+
+test('the three effect slots cover each active hero skill and battle spell',()=>{
+  const check=tags=>{
+    assert.ok(tags.length>0&&tags.length<=3)
+    assert.equal(tags.length,new Set(tags).size)
+    assert.ok(tags.every(t=>t.trim().length))
+  }
+  for(const hero of heroes){
+    const p={hero}
+    assert.deepEqual(skillTags(p,'passive'),[])
+    for(const slot of hero.skills.keys())check(skillTags(p,slot))
+    if(hero.id===153)assert.deepEqual(skillTags(p,'shadow'),['Stealth','Speed'])
+  }
+  for(const common of Object.keys(commonSkills))check(skillTags({common},3))
+})
 
 test('previewing each available rank agrees with upgrading and never consumes a skill point',()=>{
   for(const hero of heroes){

@@ -4,6 +4,7 @@ import {skillSummary,upgradeSummary,commonSummary,shadowSummary} from './skill-d
 import {castInstructions} from './match-keys.js'
 import {passives} from './passives.js'
 import {passiveDetails} from './passive-details.js'
+import {tagMarkup} from './skill-tags.js'
 
 function instructions(g,i,key){
   const id=g.player.hero.id
@@ -131,8 +132,9 @@ export function skillTip(g,dock,casts,upgrades,shadow,basic){
     const i=index,button=control(i)
     const key=button.getAttribute('aria-keyshortcuts')
     const {name,description,summary,icon,next,learned}=tipDetails(g,i,button)
-    const content=`<div><img alt="" src="${icon}">
-      <div><b>${name}</b><small>${summary}</small></div></div>
+    const content=`<div class="tipTitle"><img alt="" src="${icon}">
+      <div><b>${name}</b>${tagMarkup(g.player,i)}</div></div>
+      <small>${summary}</small>
       <p>${description}</p>
       ${next?`<strong>${touch?'Upgrade ·':'Upgrade ['+(i+1)+']'} &nbsp; ${next}</strong>`:''}
       ${touch?'<span>Lift to close without casting</span>':learned?`<span>${instructions(g,i,key)}</span>`:''}

@@ -20328,5 +20328,29 @@
   "upgrade/dial/clip": {
     "key": "ff7799b24dc5c3f5",
     "sha256": "ff46ee60706670028f3f11c6bbc0ea3afe835ade088f81305a5f4ff01a6aa88c"
+  },
+  "skill-panel.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      2021,
+      606,
+      2041,
+      626
+    ],
+    "sprite": "Global_Frame_QiPao1",
+    "form": "battle/skill-buttons",
+    "border": 6
+  },
+  "skill-tag.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1075,
+      104,
+      1083,
+      112
+    ],
+    "sprite": "Battle_Frame_SkillTagBg",
+    "form": "battle/skill-buttons",
+    "border": 3
   }
 }

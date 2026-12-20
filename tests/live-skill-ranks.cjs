@@ -44,6 +44,8 @@ async function run(){
       if(process.env.CAPTURE)await p.screenshot({path:'.work/ranks-list-'+width+'.jpg'})
       const n=hero==='Gao Changgong'?4:3
       assert.equal(await p.locator('.rankToggle').count(),n)
+      assert.equal(await p.locator('.skillRows .skillTags').count(),n+1)
+      if(n===4)assert.deepEqual(await p.locator('.skillRows .skillTags').nth(3).locator('em').allTextContents(),['Stealth','Speed'])
       for(let i=0;i<n;i++){
         if(hasTouch||!i)await press('.rankToggle[data-slot="'+i+'"]')
         else await p.keyboard.press('qer'[i])

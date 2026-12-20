@@ -35,6 +35,7 @@ import {vanguardHeal,vanguardWait,vanguardBoosted} from './arthur.js'
 import {recoveryRate} from './kits.js'
 import {art,skillIcon} from './heroes.js'
 import {passives,passiveIcon} from './passives.js'
+import {tagMarkup} from './skill-tags.js'
 import {passiveDetails,stackReadout} from './passive-details.js'
 import {equippedSpell,smiteDamage} from './common.js'
 import {recallDuration,recoveryCooldown} from './game.js'
@@ -48,10 +49,10 @@ function vanguardStatus(p,t){
 function skillList(g,desktop){
   const p=g.player,h=p.hero,spell=equippedSpell(p)
   const [name,description]=passives[h.id]
-  const row=(icon,key,title,detail,text,i)=>`<article>
+  const row=(icon,key,title,detail,text,i,slot=i===3?'shadow':i)=>`<article>
     <div>${icon||key}</div><div>
     ${i==null?'':`<button class="rankToggle" data-slot="${i}" aria-label="${title} ranks" ${desktop?`aria-keyshortcuts="${key}"`:''}>${desktop?`<kbd>${key}</kbd> `:''}Ranks ›</button>`}
-    <b>${title}</b><small>${detail}</small><p>${text}</p></div>
+    <b>${title}</b>${slot==null?'':tagMarkup(p,slot)}<small>${detail}</small><p>${text}</p></div>
   </article>`
   const image=key=>`<img src="assets/skills/${key}.png" alt="">`
   const state=end=>end>g.time?Math.ceil(end-g.time)+'s left':'Ready'
@@ -65,7 +66,7 @@ function skillList(g,desktop){
     ...(h.id===153?[row(skillIcon(h,3),desktop?'T':'IV','Shadow',shadowSummary(g),shadowInfo,3)]:[]),
     ...(p.roam?.skill?[row(`<img src="assets/items/${p.roam.id}.png" alt="">`, '',p.roam.skill.name,
       (desktop?'Y · ':'')+state(g.time+roamCooldown(g,p))+' · Team cooldown',p.roam.skill.text)]:[]),
-    row(image('common-'+p.common),'',spell.name,commonSummary(g),spell.description),
+    row(image('common-'+p.common),'',spell.name,commonSummary(g),spell.description,null,3),
     row(image('recall'),'','Recall',recallDuration+'s channel',h.id===167?'Use Recall again to ride the Nimbus Cloud home. Movement, damage or another press interrupts flight.':'Stand still to return to base. Movement, combat or tapping again cancels.'),
     row(image('recovery'),'','Recovery',recoveryCooldown+'s cooldown · '+state(p.recoveryReady),'Restore health and mana over 5s. Incoming hits interrupt healing.')
   ].join('')

@@ -3227,8 +3227,8 @@ dialog:has(.prepick){width:min(96vw,1000px);max-height:min(96dvh,var(--safe-heig
 #skillTip:not([hidden]){
   display:block;position:absolute;pointer-events:none;z-index:5;right:0;bottom:calc(100% + 8px);
   width:min(32em,94vw);white-space:normal;text-align:left;font:clamp(12px,1vw,16px)/1.28 HoK,sans-serif;
-  color:#e4effc;padding:.78em 1em;border-top:1px solid #edcb8f;
-  border-image:url(assets/skill-tip.png) 4 34 38 fill / 2px 17px 19px;
+  color:#84b0eb;padding:.7em .92em;
+  border-image:url(assets/skill-panel.png) 6 fill / 5px;
   filter:drop-shadow(0 5px 10px #02101c91)
 }
 .desktop #dock:has(.upgrade:not([hidden])) #skillTip{bottom:calc(100% + max(42px,.74 * var(--key)))}
@@ -3243,11 +3243,14 @@ dialog:has(.prepick){width:min(96vw,1000px);max-height:min(96dvh,var(--safe-heig
 @media(max-height:380px){
   .battle:not(.desktop) #skillTip:not([hidden]){padding:.5em 1.2em .8em;width:min(33em,72%);font-size:11px}
 }
-#skillTip>div{display:flex;align-items:center;gap:.7em;background:url(assets/skill-header.png) left center/100% 100% no-repeat;padding:.38em .5em}
+#skillTip .tipTitle{display:flex;align-items:center;gap:.7em;margin-bottom:.44em}
+.skillTags{display:flex;gap:.36em;flex-wrap:wrap;margin:.18em 0 .1em}
+.skillRows .skillTags{margin:.22em 0 .32em}
+.skillTags em{font:inherit;font-size:.92em;color:white;padding:.12em .5em;border-image:url(assets/skill-tag.png) 3 fill / 3px}
 #skillTip img{width:3.1em;border:1px solid var(--gold);border-radius:50%}
-#skillTip b{font-size:1.22em;color:var(--gold)}
+#skillTip b{font-size:1.22em;color:white}
 #skillTip small,#skillTip strong,#skillTip span{display:block}
-#skillTip small{font-size:.96em;color:#daeefe}
+#skillTip small{font-size:1em;color:#78d5fd}
 #skillTip p{margin:.54em 0}
 #skillTip strong{color:#ffe8b6}
 #skillTip span{border-top:1px solid #8ab2cd55;margin-top:.4em;padding-top:.4em;color:#a5e8f7}
@@ -3256,6 +3259,10 @@ dialog:has(.prepick){width:min(96vw,1000px);max-height:min(96dvh,var(--safe-heig
 }
 @media(max-height:410px){
  .desktop #skillTip:not([hidden]){font-size:11px;padding:.5em 1.2em .8em;width:min(44em,94vw);left:50%;transform:translateX(-50%)}
+ #skillTip .tipTitle>div{display:flex;align-items:center;flex-wrap:wrap;column-gap:.75em}
+ #skillTip img{width:2em}
+ #skillTip p{margin:.3em 0}
+ #skillTip span{margin-top:.25em;padding-top:.25em}
 }
 
 /* The action row and section links stay in place as the settings scroll. */

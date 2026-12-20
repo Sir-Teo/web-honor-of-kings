@@ -159,6 +159,7 @@ def export_team_fights():
 
 def verify_skill_buttons(data):
     """Follow the actual skill hierarchy, since arrowSkill also names the charge indicator."""
+    import struct
     objs={o.path_id:o for o in UnityPy.load(data).objects}
     def read(ref):return objs[ref.path_id].read(check_read=False)
     def child(rect,name):
@@ -175,6 +176,25 @@ def verify_skill_buttons(data):
     buttons={g.m_Name:read(g.m_Component[0].component) for o in objs.values()
              if o.type.name=='GameObject' and (g:=o.read()).m_Name in ('SkillBtn1','SkillBtn2','SkillBtn3')}
     assert len(buttons)==3
+    panel,=[o.read() for o in objs.values() if o.type.name=='GameObject' and o.read().m_Name=='Panel_SkillTip']
+    tip=read(panel.m_Component[0].component)
+    def uses(rect,sprite):
+        return any(('/'+sprite+'.png').encode() in objs[c.component.path_id].get_raw_data()
+                   for c in read(rect.m_GameObject).m_Component)
+    assert tip.m_SizeDelta.x==468 and uses(tip,'Global_Frame_QiPao1')
+    effects=child(tip,'skillEffectObj')
+    assert len(effects.m_Children)==3
+    for i in range(1,4):
+        tag=child(effects,'EffectNode'+str(i))
+        assert uses(tag,'Battle_Frame_SkillTagBg')
+        child(tag,'Text')
+    cd=child(tip,'SkillCDText')
+    for rect,rgb in [(child(tip,'skillNameText'),(255,255,255)),(cd,(120,213,253)),
+                     (child(cd,'SkillEnergyCostText'),(120,213,253)),
+                     (child(tip,'SkillDescribeText'),(132,176,235))]:
+        parts=(objs[c.component.path_id].get_raw_data() for c in read(rect.m_GameObject).m_Component)
+        raw,=[r for r in parts if r[92:100]==struct.pack('<q',7621863231915290958)]
+        assert tuple(round(v*255) for v in struct.unpack_from('<3f',raw,44))==rgb
     for button in buttons.values():
         face=child(button,'Present')
         layer(face,'SkillLvlFrame_right','SkillLevelBg6',48,96)
@@ -328,6 +348,8 @@ def export_battle_hud():
             ('ally-low','HeadSkillTag_XueLiangDi',21,21)]),
         (ultimate,[('skill-track-3','SkillLevelBg3',54,107)]),
         (skills,[
+            ('skill-panel','Global_Frame_QiPao1',20,20),
+            ('skill-tag','Frame_SkillTagBg',8,8),
             ('skill-track-6','SkillLevelBg6',54,107),
             ('skill-cooldown','SkillCd_2',72,72),
             ('skill-pointer','SkillCd',51,51),
@@ -366,7 +388,7 @@ def export_battle_hud():
                 sources[file+'.png'].update(sprite=name,form='battle/shop',border=list(map(int,border)))
             if file.startswith(('ping-','shop-')) or name.startswith('Signal_'):
                 sources[file+'.png'].update(sprite=name,form='battle/signal-form')
-            if file.startswith('shop-') or file=='ping-bubble':
+            if file.startswith('shop-') or file in ('ping-bubble','skill-panel','skill-tag'):
                 border=struct.unpack_from('<4f',sprites,offset+24)
                 assert len(set(border))==1
                 sources[file+'.png']['border']=int(border[0])

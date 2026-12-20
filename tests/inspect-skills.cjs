@@ -51,6 +51,7 @@ async function main(){
       await hidden()
       await p.hover('.spell.s0')
       const hovered=await inspect('.spell.s0')
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/inspect-tags-'+width+'.jpg'})
       await key('F4')
       await p.mouse.move(width/2,height/2)
       await p.waitForFunction(()=>document.querySelector('#skillTip').innerText.includes('Browse skills'))
@@ -104,7 +105,7 @@ async function main(){
     await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
     for(const [width,height] of [[568,320],[740,320],[320,568],[820,420],[1280,720]]){
       await page.setViewportSize({width,height})
-      assert.deepEqual(await page.evaluate(checkTooltips),[])
+      for(const touch of [false,true])assert.deepEqual(await page.evaluate(checkTooltips,touch),[])
     }
     console.log('All heroes fit five viewport sizes')
   }finally{await browser.close()}
@@ -112,13 +113,13 @@ async function main(){
 main().catch(e=>{console.error(e);process.exitCode=1})
 
 // Exercise every text length at small sizes, including the extra upgrade row.
-async function checkTooltips(){
+async function checkTooltips(touch){
   const {heroes}=await import('./heroes.js')
   const {Match}=await import('./game.js')
   const {combatMarkup}=await import('./touch-layout.js')
   const {skillTip}=await import('./skill-tip.js')
   const main=document.querySelector('main')
-  main.className='battle desktop'
+  main.className=touch?'battle':'battle desktop'
   await document.fonts.ready
   const failures=[]
   for(const h of heroes){
@@ -131,10 +132,17 @@ async function checkTooltips(){
     const upgrades=[...main.querySelectorAll('.upgrade')]
     for(const b of upgrades)b.hidden=false
     const tip=skillTip(g,$('#dock'),casts,upgrades,$('#shadow'),$('#attack'))
-    for(let i=0;i<(h.id===153?6:5);i++){
-      tip.key(i?'arrowright':'f4')
-      tip.update(performance.now(),true)
+    const slots=['passive',0,1,2,...(h.id===153?['shadow']:[]),3]
+    for(const slot of slots){
+      if(touch)tip.hold(slot)
+      else tip.key(slot==='passive'?'f4':'arrowright')
+      tip.update(performance.now()+1300,true)
       const el=$('#skillTip'),r=el.getBoundingClientRect()
+      const tags=el.querySelectorAll('.skillTags em')
+      if(slot!=='passive'&&(!tags.length||tags.length>3))failures.push([h.name,slot,'effect tags'])
+      if(!getComputedStyle(el).borderImageSource.includes('skill-panel.png')||
+        tags.length&&!getComputedStyle(tags[0]).borderImageSource.includes('skill-tag.png'))
+        failures.push([h.name,slot,'missing battle atlas art'])
       if(!r.width||r.x<0||r.y<0||r.right>innerWidth+.1||r.bottom>innerHeight+.1||el.scrollWidth>el.clientWidth+1)
         failures.push([h.name,$('#skillTip b').textContent,r.x,r.y,r.right,r.bottom])
     }
