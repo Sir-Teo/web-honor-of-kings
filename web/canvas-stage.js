@@ -25,7 +25,7 @@ export function canvasStage(quality,shadows=false){
     frame.image=context.createImageData(width,height)
     depth=new Float32Array(width*height)
   }
-  function render(scene,camera,composite,crop=false){
+  function render(scene,camera,composite,crop=false,output=context){
     if(!depth)return
     scene.updateMatrixWorld()
     camera.updateMatrixWorld()
@@ -93,7 +93,7 @@ export function canvasStage(quality,shadows=false){
         bounds.right=bounds.bottom=-1
         return
       }
-      context.putImageData(frame.image,0,0)
+      output.putImageData(frame.image,0,0)
       composite?.(domElement,additive)
     }
     for(const mesh of overlays){
@@ -128,5 +128,6 @@ export function canvasStage(quality,shadows=false){
     shadow=heights=depth=frame.image=null
     domElement.width=domElement.height=0
   }
-  return {domElement,setSize,render,setAnimationLoop,dispose}
+  const renderCard=(scene,camera,ctx)=>render(scene,camera,null,false,ctx)
+  return {domElement,setSize,render,renderCard,setAnimationLoop,dispose}
 }

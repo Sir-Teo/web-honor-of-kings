@@ -15,6 +15,7 @@ async function run(){
       const {lineupStage}=await import('./lineup.js')
       const renderer=software?null:new T.WebGLRenderer({antialias:true})
       const stage=lineupStage(renderer)
+      const poses=[]
       document.body.innerHTML='<div id="gallery" style="display:grid;grid-template-columns:repeat(5,1fr);background:#142139;color:white"></div>'
       function checkNormals(body,name){
         body.traverse(m=>{
@@ -42,9 +43,25 @@ async function run(){
         const scene=new T.Scene()
         scene.add(body)
         stage.show(figure,body,h.id)
+        if(software)poses.push({figure,body,id:h.id})
         if(body.parent!==scene||body.rotation.y!==0)throw Error('Modified '+h.name)
       }
       window.stage=stage
+      // Read the original batch only after all cards have been drawn.
+      // Then render each in isolation, reading back before reusing the buffer.
+      window.verifyCards=()=>{
+        const pixels=c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data
+        for(const {figure,body,id} of poses){
+          const original=pixels(figure.querySelector('canvas'))
+          const isolated=document.createElement('div')
+          gallery.append(isolated)
+          stage.show(isolated,body,id)
+          const expected=pixels(isolated.querySelector('canvas'))
+          isolated.remove()
+          const mismatch=original.findIndex((v,i)=>v!==expected[i])
+          if(mismatch!==-1)throw Error('Mixed portrait '+id+' at byte '+mismatch)
+        }
+      }
     },process.env.CANVAS==='1')
     await p.waitForFunction(()=>document.querySelectorAll('#gallery canvas').length===13)
     const colors=await p.evaluate(()=>[...gallery.querySelectorAll('canvas')].map(card=>{
@@ -54,6 +71,7 @@ async function run(){
       return values.size
     }))
     assert.ok(colors.every(n=>n>64),colors.join())
+    if(process.env.CANVAS==='1')await p.evaluate(()=>verifyCards())
     await p.addStyleTag({content:'#gallery canvas{width:190px;height:auto}'})
     if(process.env.CAPTURE)await p.screenshot({path:(process.env.BOW_CAPTURE||'.work/')+'lineup-models.jpg'})
     await p.evaluate(()=>stage.dispose())

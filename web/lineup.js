@@ -56,9 +56,17 @@ export function lineupStage(renderer){
       camera.position.z+=9
       if(renderer.domElement.width!==card.width||renderer.domElement.height!==card.height)
         renderer.setSize(card.width,card.height,false)
-      renderer.render(scene,camera)
-      if(software)ctx.drawImage(scene.background.image,0,0,card.width,card.height)
-      ctx.drawImage(renderer.domElement,0,0)
+      if(software){
+        // Commit pixels to this card before reusing the raster buffer.
+        // WebKit can defer drawImage from a shared canvas across frames.
+        renderer.renderCard(scene,camera,ctx)
+        ctx.globalCompositeOperation='destination-over'
+        ctx.drawImage(scene.background.image,0,0,card.width,card.height)
+        ctx.globalCompositeOperation='source-over'
+      }else{
+        renderer.render(scene,camera)
+        ctx.drawImage(renderer.domElement,0,0)
+      }
       figure.append(card)
       figure.classList.add('posed')
     }finally{
