@@ -312,3 +312,98 @@
 .banFace>span{width:min(23cqw,22cqh);aspect-ratio:1;position:relative;background:var(--face) center/contain no-repeat}
 .banFace img:first-child{position:absolute;inset:4.55%;height:90.9%;width:90.9%;border-radius:50%}
 .banFace img+img{position:absolute;left:36.87%;top:78.28%;width:26.26%;height:28.28%}
+
+/* Three quick picks stay available after the editor closes. */
+#bpWanted{grid-column:2;display:flex;align-items:center;gap:.42em;justify-content:center;--head:clamp(34px,calc(var(--foot) * .65),66px)}
+#bpEditWanted,.wantShortcut{margin:0}
+#bpEditWanted{background:none;border:0;color:#fee5a3;padding:.15em .5em;font-size:1em}
+#bpWanted .wantShortcut{position:relative;padding:0;background:#10203b url(assets/wanted-empty.png) center/cover;
+  width:var(--head);height:var(--head);min-height:0;border:0;border-radius:50%}
+.wantShortcut img,.wantSlot img{display:block;width:100%;height:100%;border-radius:50%}
+.wantShortcut::after,.wantSlot::after{content:'';position:absolute;inset:-1px;background:url(assets/wanted-rim.png) center/100% 100%;pointer-events:none;opacity:.48}
+#bpWanted .wantShortcut[aria-pressed=true],.wantSlot[aria-pressed=true]{box-shadow:0 0 0 2px #ffe6a5,0 0 12px #fdc84f8c}
+.wantShortcut:disabled{filter:grayscale(1)}
+.wantShortcut kbd{position:absolute;bottom:0;right:0;background:#09162de8;color:#f6dfad;border:1px solid #789ec0;
+  font:.8em HoK;padding:0 .2em;min-width:1.25em;z-index:1}
+@media(pointer:coarse),(max-width:720px){.wantShortcut kbd{display:none}}
+@media (pointer:fine) and (min-width:960px) and (min-height:540px){
+  .bpFooter:has(#bpWanted:not([hidden])){grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr)}
+  #bpWanted:not([hidden])~#bpKeys{display:grid;grid-template-columns:auto auto;gap:.2em 1em;margin-left:1em}
+}
+@media(max-width:610px){
+  #bpEditWanted{max-width:5.3em;padding:0;font-size:.96em}
+  #bpEditWanted span{display:none}
+  #bpWanted{gap:.3em}
+}
+@media(max-width:519px){
+  .banPick:has(#bpWanted:not([hidden])){--foot:clamp(88px,15dvh,115px)}
+  .bpFooter:has(#bpWanted:not([hidden])){grid-template-rows:1fr 1fr;gap:0 .4em}
+  #bpWanted{grid-area:1/1/2/-1;--head:clamp(33px,5.5dvh,48px);gap:.65em}
+  #bpEditWanted{max-width:none;min-height:34px}
+  #bpWanted:not([hidden])~#bpConfirm{grid-row:2;min-height:36px}
+  .bpFooter:has(#bpWanted:not([hidden])) #bpChoice{grid-row:2}
+  .bpFooter:has(#bpWanted:not([hidden])) #bpChoice>img{width:calc(.41 * var(--foot))}
+}
+
+/* Form_ChooseHeroMostUsed has three 70 px slots and a 914 px wide grid. */
+dialog:has(.wantPicker){padding:0;overflow:hidden;width:min(968px,96vw);height:min(588px,94dvh);max-height:var(--safe-height)}
+.wantPicker{height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;
+  background:linear-gradient(120deg,#0c2847ef,#112d50df),url(assets/draft.png) center/cover;
+  font-size:clamp(13px,min(1.9vw,2.9dvh),18px);color:#dbeaff}
+.wantPicker button{margin:0;padding:0;touch-action:manipulation}
+.wantPicker button:focus-visible{outline:2px solid #ffedbd;outline-offset:-2px}
+.wantPicker header,.wantHead,.wantPicker footer{display:flex;align-items:center;padding:0 3%;justify-content:space-between}
+.wantPicker header{height:3.45em;background:linear-gradient(100deg,#255785ac,#0d24476b);border-bottom:1px solid #acd9ff51}
+.wantPicker h2{margin:0;color:#ffedc8;font:1.42em Display,HoK,sans-serif}
+.wantPicker header button{position:relative;border:none;background:none;width:2.45em;height:2.45em}
+.wantPicker button.loaded{color:transparent}
+.wantPicker header img,.wantRemove img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.wantHead{height:5.85em;gap:.6em;padding-right:6%}
+.wantHead output{max-width:24em;line-height:1.32}
+.wantSlots{display:flex;gap:1.8em}
+.wantSlots>div{position:relative}
+.wantSlot{position:relative;display:block;width:3.88em;aspect-ratio:1;border:0;border-radius:50%;background:none}
+.wantRemove{position:absolute;top:-.62em;right:-.74em;width:2.35em;aspect-ratio:1;background:none;border:none}
+.wantRemove img{padding:6%}
+.wantPicker nav{margin:0 2.7%;display:grid;grid-template-columns:repeat(6,1fr);border-bottom:1px solid #77bce070;background:#05193661}
+.wantPicker nav button{display:flex;align-items:center;justify-content:center;gap:.35em;height:3em;color:#d2e4ff;border:none;background:none}
+.wantPicker nav img{width:1.82em}
+.wantPicker nav [aria-pressed=true]{background:url(assets/wanted-tab.png) center 35%/120% 220%;color:#ffe1a0}
+.wantGrid{min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;display:grid;align-content:start;
+  grid-template-columns:repeat(8,minmax(0,1fr));gap:1em;padding:.85em .5em;margin:0 2%}
+.wantGrid button{position:relative;min-width:0;aspect-ratio:1;background:#112a42;border:1px solid #a8caeb77}
+.wantGrid button>img:first-child{display:block;width:100%;height:100%}
+.wantGrid button::before{content:'';position:absolute;inset:0;border:5px solid transparent;border-image:url(assets/select-frame.png) 5 fill}
+.wantGrid button[aria-pressed=true]::after{content:'';position:absolute;inset:0;border:9px solid transparent;border-image:url(assets/wanted-selected.png) 30 24 40 24 fill;pointer-events:none}
+.wantGrid span{position:absolute;bottom:0;left:0;right:0;background:#05172ccb;color:white;font-size:.85em;line-height:1.06;padding:.25em .08em}
+.wantGrid strong:not(:empty){position:absolute;top:0;left:0;color:#ffebae;background:#05172cf2;width:1.4em;line-height:1.45}
+.wantGrid .proficiency{position:absolute;top:0;right:0;width:30%;aspect-ratio:1;background:center/contain no-repeat}
+.wantPicker footer{justify-content:center;gap:1.4em;padding-block:.7em;border-top:1px solid #71b6ef40;background:#06172f59}
+.wantPicker footer button{width:12.44em;height:3.1em}
+#wantAuto[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+#wantSave{background:#e3bd79 url(assets/select-confirm.png) center/100% 100%;box-shadow:none;border:0}
+@media(max-width:720px){
+  .wantGrid{gap:.65em;grid-template-columns:repeat(7,minmax(0,1fr))}
+  .wantPicker nav button{gap:.05em}
+  .wantPicker nav img{width:1.55em}
+}
+@media(max-width:540px){
+  .wantHead{height:auto;flex-direction:column-reverse;gap:.6em;padding:1em 1% .65em}
+  .wantHead output{min-height:2.6em;text-align:center}
+  .wantSlots{gap:2em}
+  .wantGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .wantPicker nav button{flex-direction:column;height:3.5em;font-size:clamp(10px,3vw,12px)}
+  .wantPicker nav [aria-pressed=true]{background-position:center 42%}
+  .wantPicker footer{gap:.8em}
+}
+@media(max-height:460px){
+  .wantPicker header{height:2.7em}
+  .wantHead{height:4.35em;flex-direction:row;padding:0 5% 0 3%}
+  .wantHead output{font-size:.96em}
+  .wantSlot{width:3em}
+  .wantRemove{width:2.05em}
+  .wantPicker nav button{height:2.6em}
+  .wantPicker footer{padding-block:.32em}
+  .wantPicker footer button{height:2.65em}
+  .wantGrid{padding-block:.45em}
+}

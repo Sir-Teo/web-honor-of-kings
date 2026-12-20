@@ -3,7 +3,9 @@ import {banDisplay,boardHeading,boardIntro} from './ban-display.js'
 import {banPickStage} from './ban-pick-stage.js'
 import {heroes,art,cardArt,matchTeams,skillIcon} from './heroes.js'
 import {matchesHero} from './gallery.js'
-import {heroTotals} from './history.js'
+import {heroTotals,recent} from './history.js'
+import {wantedHeroes,frequentHeroes} from './wanted.js'
+import {editWanted,wantedBar} from './wanted-ui.js'
 import {emblem} from './proficiency.js'
 import {assigned,laneSymbol,positions} from './lanes.js'
 import {commonSkills} from './common.js'
@@ -30,7 +32,10 @@ function teamPanel(side){
 }
 
 export function banPick(root,dialog,setup,settings,save,back,play){
-  const draft=new BanPick(setup)
+  const frequent=frequentHeroes(recent())
+  let manual=wantedHeroes(settings.wanted)
+  const draft=new BanPick({...setup,wanted:manual.length?manual:frequent})
+  if(manual.length&&!setup.fixedLane)draft.plan(manual[0])
   const all=s=>[...root.querySelectorAll(s)],$=s=>root.querySelector(s)
   const events=new AbortController(),{signal}=events
   root.className='banPick'
@@ -66,13 +71,32 @@ export function banPick(root,dialog,setup,settings,save,back,play){
       </section>
       ${teamPanel(1)}
     </div>
-    <footer class="bpFooter"><div id="bpChoice"></div><div id="bpKeys" aria-hidden="true"></div>
+    <footer class="bpFooter"><div id="bpChoice"></div><div id="bpWanted" role="group" aria-label="Want to play" hidden></div><div id="bpKeys" aria-hidden="true"></div>
       <button id="bpCancel" hidden>Cancel</button><button class="gold" id="bpConfirm" aria-keyshortcuts="Enter"></button>
     </footer>`
   const grid=$('#bpGrid'),ready=$('#bpReady'),confirm=$('#bpConfirm'),timer=$('#bpTurn')
   const cards=all('[data-hero]'),sides=all('[data-side]'),filters=all('[data-filter]')
   const query=$('#bpQuery'),laneMenu=$('#bpLane'),saved=$('#bpSaved'),empty=$('#bpEmpty')
   const favorites=settings.favorites,totals=heroTotals()
+  const showWanted=wantedBar($('#bpWanted'),()=>{
+    if(draft.phase!=='intent')return
+    editWanted(dialog,manual,frequent,totals,list=>{
+      manual=list
+      settings.wanted=list.map(h=>h.id)
+      save()
+      draft.wanted=manual.length?manual:frequent
+      const preferred=draft.fixedLane?draft.wanted.find(h=>h.lane===draft.lane):draft.wanted[0]
+      chooseWanted(preferred||draft.preferred)
+    })
+  },chooseWanted)
+  function chooseWanted(hero){
+    filter=''
+    onlySaved=false
+    selectHero(hero)
+    const card=cards[heroes.indexOf(hero)]
+    card.focus({preventScroll:true})
+    card.scrollIntoView({block:'nearest'})
+  }
   let selected=draft.preferred,filter='',displaced='',trading=null,deadline=0,timeout,pausedAt,starting=false,preview
   let onlySaved=false
   const color=side=>draft.first===side?blue:red
@@ -281,6 +305,7 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     $('#bpChoice').innerHTML=`${h?portrait(h):icon(ban?'ban-'+color(0):'empty')}
       <div><b>${h?.name||'Select a hero'}</b><small>${note}</small></div>`
     renderShortcuts(searching)
+    showWanted(draft,selected,!query.hidden||!!dismissBans)
     $('#bpCancel').hidden=trading==null
     confirm.disabled=(ban||searching)&&!h
     confirm.textContent=searching?'Select':intent?'Show pick':ban?'Ban':mine?'Lock in':waiting?draft.player?'Finish picks':'Skip to pick':
@@ -325,6 +350,7 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     if(reveal){
       dismissBans=banDisplay($('.bpArena'),draft.bans,draft.first,resumePicks)
       if(dismissBans){
+        $('#bpWanted').hidden=true
         $('.bpBar h1').textContent='Banned heroes'
         $('.bpBar small').textContent='Unavailable to both teams'
         timer.hidden=true
@@ -427,6 +453,14 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     if(e.target===laneMenu)return
     if(key==='/'&&draft.phase!=='ready')return click($('#bpFind'))
     if(key==='escape')return click(trading==null?$('#bpExit'):$('#bpCancel'))
+    if(!$('#bpWanted').hidden){
+      if(key==='p'&&draft.phase==='intent')return click($('#bpEditWanted'))
+      const shortcut='qwe'.indexOf(key)
+      if(shortcut!==-1){
+        const b=all('.wantShortcut')[shortcut]
+        if(!b.hidden)return click(b)
+      }
+    }
     if(draft.phase==='intent'&&key==='f')return click($('#bpSide'))
     if((draft.phase==='intent'||draft.phase==='ready')&&/^[1-5]$/.test(key)){
       click(sides[0].querySelectorAll('button')[+key-1])

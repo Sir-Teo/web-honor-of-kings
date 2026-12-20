@@ -15,9 +15,10 @@ const prefer=(pool,lane)=>pool.find(h=>h.lane===lane)||
   backup[lane].map(role=>pool.find(h=>h.role===role)).find(Boolean)||pool[0]
 
 export class BanPick{
-  constructor({pick,fixedLane,pool=draftPool(),opposition=draftPool()}){
+  constructor({pick,fixedLane,pool=draftPool(),opposition=draftPool(),wanted=[]}){
     this.pools=[pool,opposition]
     this.preferred=pick
+    this.wanted=wanted
     this.fixedLane=fixedLane
     this.seat=2
     this.first=0
@@ -64,9 +65,10 @@ export class BanPick{
     for(let n=0;n<3;n++)for(const side of [this.first,1-this.first]){
       if(this.bans[side].length>n)continue
       const free=this.remaining
-      const candidate=this.pools[side].find(h=>free.includes(h)&&(side||h!==this.preferred)&&
+      const eligible=this.pools[side].filter(h=>free.includes(h)&&(side||h!==this.preferred)&&
         free.filter(v=>v.lane===h.lane).length>2)
-      this.bans[side].push(candidate)
+      const spare=side?null:eligible.find(h=>!this.wanted.includes(h))
+      this.bans[side].push(spare||eligible[0])
     }
     this.phase='pick'
     return true
@@ -77,6 +79,10 @@ export class BanPick{
     const pool=this.pools[team].filter(h=>free.includes(h))
     const lane=this.lanes[team][this.picks[team].length]
     if(this.mine&&free.includes(this.preferred))return this.preferred
+    if(this.mine){
+      const next=this.wanted.find(h=>h.lane===lane&&free.includes(h))
+      if(next)return next
+    }
     // Avoid consuming a teammate's lane pool to fill an off-role vacancy.
     // In the ordinary case the first condition supplies a natural laner.
     const missing=side=>this.lanes[side].slice(this.picks[side].length)

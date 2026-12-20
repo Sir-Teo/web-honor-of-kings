@@ -160,6 +160,12 @@ The exporter matches vertex streams against the combined bounds of each mesh’s
 
 Choose **Draft** beside Hero’s Gorge or press **D** for a match with nine bots. **Start Battle** still opens quick selection. In Draft, choose a portrait and an allied slot, switch first pick if desired, then select **Show pick**. Lane Pre-pick keeps your assigned position. Otherwise the hero you show sets your lane. Both teams ban three heroes. Choose one allied ban and let the bots handle the other five. If the enemy takes your hero, pick a replacement.
 
+Before bans, tap **Want to play** or press **P** to save up to three heroes in order. Filter by lane and tap a hero. To change a slot, select its portrait above the grid and choose a replacement. Choosing a hero already on your list swaps the two. Tap the small cross to remove a hero. **Confirm** saves the list in this browser. **Most played** returns to automatic choices from the last 20 local match reports, with ties settled by most recent play.
+
+The first saved hero opens the next Draft unless Lane Pre-pick sets your starting hero. Tap any available shortcut portrait to change your selection. Allies avoid banning your list where possible. If your chosen hero becomes unavailable, your turn starts with the first available backup for your lane or an ordinary lane recommendation. You can change it before locking in.
+
+The three slots, portrait frames, remove buttons, selected tab and selection borders come from `Form_ChooseHeroMostUsed` and its common atlas in 12.1.1.10. The detached atlas pixels are visually matched. The [official description of preferred heroes](https://www.taptap.cn/moment/15226698131833215) informed the automatic and manual choices. The report window, keyboard controls, local bot decisions and priority rules are browser adaptations. Run `node --test tests/wanted.test.js` and `node tests/wanted.cjs` to check preferences, swaps, persistence and backup picks.
+
 Use the lane tabs or tap the heart to filter by favorites saved in **Heroes**. Tap **Find** to search by name within those filters. A single match shows the hero’s role, lane, skills and availability. Tap the portrait or use **Select** for the first available result. Confirm your ban or pick separately. The draft clock keeps running during search. At expiry, only a selection you already made counts.
 
 **Skip to pick** advances to your turn. Select **Lock in**, then **Finish picks** to advance to the completed lineup. Select an ally to preview a trade, then **Swap heroes** to accept. Both players keep their lanes. Drag the 3D model to rotate it. Inspect skills, choose equipment, Arcana and a common skill, or compare both teams in **Matchup**. **Start battle** loads those ten picks at the selected AI difficulty.
@@ -169,6 +175,8 @@ Use the lane tabs or tap the heart to filter by favorites saved in **Heroes**. T
 | Arrow keys | Select a hero, or rotate a focused model with left and right |
 | Space | Preview the next attack in Final preparations when the model or confirmation button has focus |
 | / | Search the draft. Enter selects the first available match. Esc closes search |
+| P | Edit preferred heroes before bans. Choose a slot with 1–3, move with the arrows, press Enter to assign or Delete to remove. Ctrl + Enter saves. |
+| Q, W, E | Select a preferred hero before bans or during picks |
 | 1–5 | Select your slot before bans or an ally for a trade after picks |
 | F | Change which team picks first before bans |
 | Enter | Confirm a selection or advance bot turns |

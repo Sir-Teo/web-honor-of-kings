@@ -90,7 +90,7 @@ function help(){
         <p>Tap the heart or press F to save a favorite. Tap a teammate or press H during hero selection to choose bots for both teams. Select a bot and choose its common skill. Use Swap lanes to trade positions with another bot on that team. Choose Gear to preview its equipment. A star marks the lane default. Tap Matchup or press S to compare attributes with the opposing laner. Choose Skills to compare abilities at the selected level.</p>
       </details>
       <details name="howTo"><summary><img src="assets/bp-vs.png" alt="">Draft and lane choices</summary>
-        <p>Tap Draft or press D to play 5v5 with bans and alternating picks. Choose a hero and an allied slot, then select Show pick. On desktop, use the arrow keys for heroes, 1–5 for your slot, F to switch first pick and Enter to confirm.</p>
+        <p>Tap Draft or press D to play 5v5 with bans and alternating picks. Open Want to play (P) before bans to save three heroes. Tap their portraits or press Q, W or E to select one. Choose an allied slot, then select Show pick. On desktop, use the arrow keys for heroes, 1–5 for your slot, F to switch first pick and Enter to confirm.</p>
         <p>In the lobby, press L or tap Lane Pre-pick to choose two lanes in order. Tap a portrait to set your starting hero. Fill takes the remaining lane. Hero lane lets your pick decide.</p>
       </details>
       <details name="howTo"><summary><img src="assets/practice-light.png" alt="">Practice controls</summary>
