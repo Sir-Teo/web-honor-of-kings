@@ -152,6 +152,24 @@ export function sampleFan(){
   return [frame,clip.rows.length-1,...[z,x,y].map(n=>Number(n.toFixed(5)))]
 }
 
+// Consort Yu draws Prop1 back, then snaps it forward while Prop2 falls.
+// Track the bow from the windup through this visual release cue.
+export function sampleOak(){
+  const {nodes,parts}=load(174),clip=load('174-spell1')
+  const model=instantiate(nodes,parts,null,null,null,true)
+  model.scale.multiplyScalar(1.25)
+  const bow=model.getObjectByName('Bip001 Prop2'),string=model.getObjectByName('Bip001 Prop1')
+  const poses=clip.rows.map((_,i)=>{
+    animate(model,clip,i/clip.rate,false,true)
+    return {bow:bow.getWorldPosition(new Vector3()),string:string.getWorldPosition(new Vector3())}
+  })
+  const frame=poses.findIndex((p,i)=>i&&Math.abs(p.string.x-p.bow.x)<.15&&
+    poses[i-1].bow.y-p.bow.y>.4&&p.string.z-poses[i-1].string.z>.4)
+  if(clip.rate!==30||clip.rows.length!==77||frame!==30)throw Error('Unexpected Oak Bolt release')
+  return poses.slice(0,frame+1).map(({bow:{x,y,z}},i)=>
+    [i,clip.rows.length-1,...[z,x,y].map(n=>Number(n.toFixed(5)))])
+}
+
 export function sampleOrigins(){
   const launches={},rightHand=[]
   for(const [id,attacks] of Object.entries(motions)){
@@ -215,7 +233,7 @@ export function sampleStrikes(){
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const lines=['// Extracted by tools/shot-origins.mjs. Frame, last frame, forward, side, height.']
-  for(const [key,value] of Object.entries({...sampleOrigins(),muzzles:sampleMuzzles(),sunOrigin:sampleSun(),cannonOrigin:sampleCannon(),dajiOrigins:sampleDaji(),fanOrigin:sampleFan()})){
+  for(const [key,value] of Object.entries({...sampleOrigins(),muzzles:sampleMuzzles(),sunOrigin:sampleSun(),cannonOrigin:sampleCannon(),dajiOrigins:sampleDaji(),fanOrigin:sampleFan(),oakDraw:sampleOak()})){
     lines.push('export const '+key+'='+JSON.stringify(value))
   }
   writeFileSync(asset('shot-origins.js'),lines.join('\n')+'\n')

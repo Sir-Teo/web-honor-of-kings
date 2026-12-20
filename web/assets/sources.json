@@ -19658,5 +19658,47 @@
   "edge-alert/ci/stream": {
     "key": "aa32ea6c78d608d4",
     "sha256": "000064e9ef4a3111dd6e6d64afea49dfcb3e1aaf84248df6dabac9bfd691d404"
+  },
+  "oak/prefab": {
+    "key": "883762665aee66b5",
+    "sha256": "7ea6d633e3f9d72eff4db4a9a84a025c9727965f6022303487d9fce4f3890ef6"
+  },
+  "oak/clip": {
+    "key": "8a931ef5584e64e8",
+    "sha256": "fb8ee63ea18c700c38e10b5f8e80e456b19b3c3eadafb7c454bf2479ec941ec3"
+  },
+  "oak/ray/Material": {
+    "key": "1a245175c8c24bed",
+    "sha256": "d7046e2d7f0eb578240aa269d14024f7fb14ebea148a9e393f498c59261802d2"
+  },
+  "oak/ray/Texture2D": {
+    "key": "67ad6a87d599e1d9",
+    "sha256": "933de7d6746b897e065c1dd524eb3258b57bf288025458c35961e90438676c2e"
+  },
+  "oak-ray.png": {
+    "key": "edfdec411f1900ef",
+    "sha256": "08b49a9c5bf28052953eca7f0fc6c0a55bc45f7880bd9aaef7fe5e0cd92702a8",
+    "match": "visual"
+  },
+  "oak/trail/Material": {
+    "key": "3f37bf6f8dff550b",
+    "sha256": "36660d1e92a8b1189e51fe1513110dbbec3978c1ea7b4a823a21731518901a59"
+  },
+  "oak/trail/Texture2D": {
+    "key": "c7e51d81b5a19542",
+    "sha256": "0a35d3c3d1b943faf774aa4543796fe7d1e36f10cac1716ed87a8e8157371029"
+  },
+  "oak-trail.png": {
+    "key": "aaa8874078bde5bf",
+    "sha256": "a099ebedc404097f3b9859f1252915b1e3c97f8d0cc9bcee54010265e42c1b9e",
+    "match": "visual"
+  },
+  "oak/halo/Material": {
+    "key": "408ccf44d2d7b40a",
+    "sha256": "e1a9b02fd64b0f8e57c7a85006ba0d9a584beb9e62732c9070243c05a63a13a5"
+  },
+  "oak/halo/Texture2D": {
+    "key": "c41c377716d6ed78",
+    "sha256": "4aff5d6e599641f61a90789ddb035d3cf82a350694eaa2476292b4776c5f8419"
   }
 }
