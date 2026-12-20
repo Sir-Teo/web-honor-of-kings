@@ -60,6 +60,10 @@ async function run(){
         player:bar.parentElement.classList.contains('you')
       })))
       assert.equal(bars.length,10)
+      const value=bars.find(bar=>bar.player).value
+      assert.equal(await p.locator('.lineup [data-percent]').count(),1)
+      assert.equal(await p.getAttribute('.lineup .you span','data-percent'),value+'%')
+      assert.equal(await p.locator('.lineup em:visible').count(),9)
       for(const bar of bars){
         assert.ok(bar.player?bar.value>0&&bar.value<100:bar.value===100)
         assert.ok(Math.abs(bar.width-bar.value/100)<.015)

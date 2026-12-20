@@ -16378,5 +16378,38 @@
     "texture": "HOK_EF_53701_tex_CPXY_WXL_098",
     "match": "visual",
     "slot": "_MainTex2"
+  },
+  "loading-mine.png": {
+    "atlas": "loading/pixels",
+    "rect": [
+      527,
+      322,
+      595,
+      344
+    ],
+    "sprite": "PPVLoaidng_iMneNmaeBg",
+    "asset": "PVPLoading_MineNameBg"
+  },
+  "loading-shade.png": {
+    "atlas": "loading/common/pixels",
+    "rect": [
+      595,
+      513,
+      599,
+      555
+    ],
+    "sprite": "GolbalF_ram_eJiaBnianaMsk4",
+    "asset": "Global_Frame_JianBianMask4"
+  },
+  "loading-normal.png": {
+    "atlas": "loading/pixels",
+    "rect": [
+      380,
+      98,
+      524,
+      207
+    ],
+    "sprite": "Laodin_gBg_oNrmal",
+    "asset": "Loading_Bg_Normal"
   }
 }

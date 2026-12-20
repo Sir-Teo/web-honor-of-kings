@@ -158,7 +158,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       const bar=card.querySelector('.heroProgress')
       bar.style.transform='scaleX('+percent/100+')'
       bar.setAttribute('aria-valuenow',percent)
-      if(percent<100)return
+      const spell=card.querySelector('span')
+      if(percent<100){
+        spell.dataset.percent=percent+'%'
+        return
+      }
+      delete spell.dataset.percent
       card.setAttribute('aria-busy','false')
       return card.querySelector('.avatar')
     })

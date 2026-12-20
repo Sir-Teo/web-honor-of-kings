@@ -45,6 +45,9 @@ export function loadingScreen(screen,g,settings,signal){
   // Positive Y in RectTransform coordinates points up. Translate the row
   // as one unit, including when portrait mode stacks its five cards.
   screen.querySelectorAll('.lineup').forEach((row,i)=>{
+    const team=i?'red':'blue'
+    row.style.setProperty('--percent',clip.percent[team])
+    row.style.setProperty('--nameShade',clip.shade[team])
     const transform=(i?red:blue).map(y=>'translateY('+(-100*y/height)+'%)')
     play(row,{opacity:alpha,transform},alpha.length)
   })

@@ -14,7 +14,7 @@ def prefab(key, name):
     root, = [i for i,r in transforms.items() if names[r.m_GameObject.path_id]==name]
     rects = {names[r.m_GameObject.path_id]:r.m_SizeDelta for i,r in transforms.items()
              if i==root or r.m_Father.path_id==root}
-    owners, colors = {}, []
+    owners, colors = {}, {}
     for o in objects:
         if o.type.name=='Animation':
             component = o.read(check_read=False)
@@ -24,8 +24,11 @@ def prefab(key, name):
         # Both SelSkill and exSkill use this Image component and tint.
         if o.type.name=='MonoBehaviour':
             raw = o.get_raw_data()
-            if names.get(unpack_from('<q',raw,4)[0])=='IconFrame' and b'PVPLoading_Bg_skillFrameBg.png' in raw:
-                colors.append(unpack_from('<4f',raw,44))
+            node=names.get(unpack_from('<q',raw,4)[0])
+            if (node=='IconFrame' and b'PVPLoading_Bg_skillFrameBg.png' in raw or
+                    node=='Txt_LoadingPct' and len(raw)==172 or
+                    node=='Bg-3' and b'Global_Frame_JianBianMask4.png' in raw):
+                colors.setdefault(node,[]).append(unpack_from('<4f',raw,44))
 
     def curves(owner, title, file, rate):
         raw = source('loading/'+title, file)
@@ -51,13 +54,19 @@ def prefab(key, name):
 def export_loading():
     main, rects, curves, _ = prefab('897e0094bb01f09e','Form_Loading')
     detail, _, popup, _ = prefab('288cc0d27abf5b6d','Form_LoadingHeroSkillHintDetail')
-    motion = dict(rate=60, vsRate=30)
+    motion = dict(rate=60, vsRate=30,percent={},shade={})
     cards = {}
     for team, key in [('Blue','fba614f6c996151c'),('Red','f3b8a583c1e72350')]:
         name = 'LoadingItem'+team
         cards[team], sizes, card, colors = prefab(key,name)
-        assert len(colors)==2 and colors[0]==colors[1] and colors[0][3]==1
-        tint = '#%02x%02x%02x'%tuple(round(v*255) for v in colors[0][:3])
+        def color(node):
+            tint, = set(colors[node])
+            assert tint[3]==1
+            return '#%02x%02x%02x'%tuple(round(v*255) for v in tint[:3])
+        assert len(colors['IconFrame'])==2
+        motion['percent'][team.lower()]=color('Txt_LoadingPct')
+        motion['shade'][team.lower()]=color('Bg-3')
+        tint = color('IconFrame')
         shared_tint = motion.setdefault('spellTint',tint)
         assert shared_tint==tint
         assert sizes[name].y==rects['UpPanel'].y==rects['DownPanel'].y==312
@@ -97,6 +106,13 @@ def export_loading():
             assert (image+'.png').encode() in data and packed.encode() in data
         sheet('loading-edge-'+team.lower()+'.png','PPVLoaidng_gB'+team,36,36,asset='PVPLoading_Bg'+team)
     sheet('loading-card.png','PPVLoaidng_rfameaCrd_2',34,34,asset='PVPLoading_frameCard_2')
+    for file,atlas,asset,packed,w,h in [
+        ('mine',sheet,'PVPLoading_MineNameBg','PPVLoaidng_iMneNmaeBg',68,22),
+        ('shade',common,'Global_Frame_JianBianMask4','GolbalF_ram_eJiaBnianaMsk4',4,42),
+        ('normal',sheet,'Loading_Bg_Normal','Laodin_gBg_oNrmal',144,109)]:
+        for raw in cards.values():
+            assert (asset+'.png').encode() in raw and packed.encode() in raw
+        atlas('loading-'+file+'.png',packed,w,h,asset=asset)
     common('loading-spell.png','PPVLoaidng_gB_sklilFrmaeBg',40,40,asset='PVPLoading_Bg_skillFrameBg')
     for file, owner, atlas, name, packed, w, h in [
         ('open',main,sheet,'Global_Btn_OpenBtn','GolbalB_tn_pOenBnt',40,40),

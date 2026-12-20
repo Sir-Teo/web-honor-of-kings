@@ -6,6 +6,18 @@ import {heroes,matchTeams,swapBotLanes} from '../web/heroes.js'
 import {heroSkills} from '../web/hero-skills.js'
 import {laneMatchup,versus} from '../web/loading.js'
 
+test('both loading teams retain the APK name shade, percentage colors and sliced player strip',()=>{
+  assert.deepEqual(m.percent,{blue:'#6fa2eb',red:'#f25a5a'})
+  assert.deepEqual(m.shade,{blue:'#020417',red:'#170202'})
+  const sources=JSON.parse(readFileSync('web/assets/sources.json'))
+  for(const [asset,w,h] of [['mine',68,22],['normal',144,109],['shade',4,42]]){
+    const name='loading-'+asset+'.png'
+    const data=readFileSync('web/assets/'+name)
+    assert.deepEqual([data.readUInt32BE(16),data.readUInt32BE(20)],[w,h])
+    assert.match(sources[name].atlas,/^loading\/(common\/)?pixels$/)
+  }
+})
+
 test('both card rows start outside their slots and reach the center at frame 30',()=>{
   assert.equal(m.height,312)
   assert.equal(m.rate,60)

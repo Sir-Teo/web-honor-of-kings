@@ -38,7 +38,7 @@ export function loading(g){
       <figure class="${card?'bust':'avatar'}" style="--portrait:url(${portrait})"><img src="${portrait}" alt=""></figure>
       ${laneBadge(u,g.player)}${u===g.player?emblem(total,true):''}
       <div><b>${u.hero.name}</b><small>${u===g.player?'You · ':''}${u.hero.lane}</small></div>
-      <span><i style="--spell:url(assets/skills/common-${u.common}.png)"></i>${commonSkills[u.common].name}</span>
+      <span><i style="--spell:url(assets/skills/common-${u.common}.png)"></i><em>${commonSkills[u.common].name}</em></span>
       <i class="heroProgress" role="progressbar" aria-label="${g.practice?(u.team?'Enemy · ':'You · '):''}${u.hero.name} loading" aria-valuenow="0"></i>
     </article>`
   }).join('')}</div>`
